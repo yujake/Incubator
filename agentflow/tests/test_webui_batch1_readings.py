@@ -63,7 +63,13 @@ def _families(face: dict) -> dict[str, dict]:
 
 
 def _family_names_problems(names: list[str]) -> list[str]:
-    """面板要看得见的四族（真身是 `obligations` 的四个前缀常量，不在这里另写一份）。"""
+    """面板要看得见的四族（真身是 `obligations` 的四个前缀常量，不在这里另写一份）。
+
+    「欠优化」不另立一族：它的唯一口径是
+    `closing.statements_optimization_candidates`（收工门那一格 + 收工读数），
+    不再在义务面板上开第五族（2026-11-29 业主裁定：B 稿不与命题号耦合、
+    也不新造义务族）。
+    """
     expected = {"b-register": OB.REGISTER_PREFIX,
                 "v-resubmit": OB.RESUBMIT_PREFIX,
                 "b-awake": OB.REGISTER_WAKE_PREFIX,

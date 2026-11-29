@@ -89,8 +89,15 @@ _MACHINE_ENV_PATH = re.compile(
 #: `docs/USER-TEST-TASK-QUOTE-FORMAL.txt`（1 处）连同各自的全文移到 `draft/archive-docs/`（`docs/INDEX.md`
 #: §3.2）⇒ 它们离开本判据的扫描面（`git ls-files` 侧不再有这两份文件），登记同批减掉。
 #: 口径没放宽：现在这一条仍被跟踪、命中处是 `doctor` 的逐字输出样例；新增一处仍然会红。
+#:
+#: 2026-11-29：判据面整块重新入库（提交 `80d32944`「判据面入库（1578 个测试与夹具）」）⇒
+#: `agentflow/tests/` 又回到 `git ls-files` 的扫描面，`conftest.py` 的 `LOCAL_LEAN`
+#: fallback（那一句本机 Lean 绝对路径）重新成为"入库文档里的历史样本"。它不是配置散落：
+#: 常量本身是 2026-10-26 那批"13 份测试各写一句"收成唯一入口后的保底值，测试面仍归它管。
+#: 按本表"只许减不许增"的纪律把它逐条钉回来（新增一处仍会红；扫描面一个字没动）。
 _RESIDUE_REGISTER: dict[str, int] = {
     "agentflow/docs/USER-GUIDE-CLI.md": 1,
+    "agentflow/tests/conftest.py": 1,
     # 真机导出的证据（业主 2026-11-24：「demo 就是文件夹，完整复制」）：
     # `out/clock/state.json` 是那一趟计时器的运行态快照，里面的本机路径是证据的一部分，
     # 不是散落的配置。每加一个案例就多一行（先 sylow-4，l^p 收官后再加一行）——

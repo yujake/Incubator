@@ -109,7 +109,8 @@ def test_a_reading_map_has_one_eol_kind() -> None:
     assert reading["status"] == "ok", reading
     assert reading["tracked"] > 0, reading
     assert reading["drift"] == [], ("产品门仍报 drift：",
-                                    [(d["path"], d["index"], d["work"]) for d in reading["drift"]])
+                                    [(d["path"], d["index"], d["worktree"])
+                                     for d in reading["drift"]])
 
 
 def test_b_anti_vacuum_one_crlf_line_turns_a_red(tmp_path: pathlib.Path) -> None:

@@ -539,15 +539,15 @@ def test_poll_waiting_requires_done_request_and_processed_literature(tmp_path):
 
 
 def test_poll_treats_terminal_failure_outcomes_as_finished(tmp_path):
-    """`gave_up` / `no_results` 也是有效结论：D 必须能据此继续，而不是永远等下去。"""
+    """`search_failed`（下载不到）也是有效终局：D 必须能据此继续，而不是永远等下去。"""
     st = Store(tmp_path / "ws")
     st.init()
     add_request(st, "r-0000", done=False, result_lit_ids=[])
     add_question(st, "0000", question="q", waiting_request_ids=["r-0000"], status="needs_evidence")
     with st.tx("search_requests", actor="fake-A") as tx:
         req = tx.find("search_requests", request_id="r-0000")
-        req["outcome"] = "gave_up"
-        req["last_error"] = "上游始终不可达"
+        req["outcome"] = "search_failed"
+        req["last_error"] = "下载不到：上游始终不可达"
         tx.upsert("search_requests", req)
 
     data = RT.research_poll_waiting(st).data

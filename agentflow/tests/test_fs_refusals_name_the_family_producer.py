@@ -177,7 +177,7 @@ def test_a_the_108_cells_never_point_at_a_wrong_producer() -> None:
 def test_b_each_identity_gets_its_familys_producer() -> None:
     """b：逐族正控 —— 9 身份各写四族，点名的产出角色都含该族真产出角色。
 
-    有意的空档：E 写 `work/E/e-num-*` 是 E 的草稿正控（放行），所以 E 在 e-num 上
+    有意的空档：E 写 `manuscripts/E/e-num-*` 是 E 的草稿正控（放行），所以 E 在 e-num 上
     没有点角色的拒信；这一类"没拒"不折算成"指对了"，由族级的非空读数兜底。
     """
     got = _grid()

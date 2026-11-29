@@ -30,6 +30,13 @@ M(summon B) → B → V.verify_proof 三转（每转一次 V 判 + 一次秘书�
 B 的回执说依赖面 `deps_state="none_in_proof"`（空表 = 声明自足）、
 账本 `unattributed=0 / dangling=[] / equal=True`。
 
+2026-11-29 起 B 的收工多了一道门（业主裁定「一个 B 实例它自己负责提交的那批稿件欠
+优化则它不能收工」）：这条彩排的 B 只收录、没做优化，所以它的 final 被受控拒
+（`final_refused` ⇒ 任务行 `done/no_result`）。这一格被逐格钉住（stop_reason +
+notes 点名「欠优化」与那一行），而"优化之后 B 能收工"由
+`tests/test_optalign_optimization_is_the_b_closing_blocker.py` 的正控 c 与反真空 e
+单独钉。主链的收录判据一条没放宽。
+
 ## 反真空（第二条）
 
 把 V 的审阅回复换成「有毛病」⇒ 三签不成立 ⇒ 稿上没有签块、`statements` 0 行。
@@ -300,6 +307,13 @@ def _nontriviality_rows(ws: pathlib.Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x]
 
 
+def _run_artifact(ws: pathlib.Path, role: str) -> dict:
+    """这一趟 role 的循环档案（`runs/<role>-*.json`；最近一份）。"""
+    paths = sorted((ws / "runs").glob(f"{role}-*.json"))
+    assert paths, f"{role} 这一趟没有循环档案 ⇒ 判据失去对象（不是通过）"
+    return json.loads(paths[-1].read_text(encoding="utf-8"))
+
+
 # ============================================================ 正控：主链走通
 
 
@@ -329,8 +343,25 @@ def test_the_proof_main_chain_runs_from_the_cli_with_only_the_wire_replaced(
     tasks = {str(r.get("task_id")): r for r in _rows(st, "tasks")}
     by_role = {str(r.get("role")): r for r in tasks.values() if not str(r.get("kind") or "")}
     assert set(by_role) == {"M", "B", "V"}, sorted(by_role)
-    assert str(by_role["B"].get("called_by")) == "M" and str(by_role["B"].get("outcome")) == "ok"
+    assert str(by_role["B"].get("called_by")) == "M"
     assert str(by_role["V"].get("called_by")) == "B" and str(by_role["V"].get("outcome")) == "ok"
+    # ---- B 的收工：本批（2026-11-29 业主裁定）新增「欠优化 ⇒ B 本实例不能收工」。
+    # 这条彩排的 B 只走到「从 F 的稿收录」——收录之后 stmt:000000 的优化态仍是 false，
+    # 于是 B 的 final 被收工门受控拒（`b_optimization_pending`），循环以 `final_refused`
+    # 收尾、任务行按三档映射写 `done/no_result`。改前这里断言 `ok`：那是在新门之前
+    # 写的，现在它会把"B 被门挡住"读成通过。主链的判据没有放宽：
+    # ① 收录这件事仍然逐盘断言（statements 1 行 + 正文 + 非平凡度 T2 + 依赖面，见下）；
+    # ② B 为什么收不了工被逐格钉住（下方 stop_reason / notes 点名「欠优化」与那一行）；
+    # ③ "优化之后 B 能收工"由 `test_optalign_optimization_is_the_b_closing_blocker`
+    #    的正控 c（改正文 → V 重签 → 优化线收录 ⇒ 放行）与反真空 e 单独钉。
+    assert str(by_role["B"].get("status")) == "done", by_role["B"]
+    assert str(by_role["B"].get("outcome")) == "no_result", by_role["B"]
+    b_run = _run_artifact(ws, "B")
+    assert str(b_run.get("stop_reason") or "") == "final_refused", b_run.get("stop_reason")
+    assert str(b_run.get("final") or "") == "", "final 被拒了却留下了 final 正文"
+    notes = "\n".join(str(x) for x in (b_run.get("notes") or ()))
+    assert "欠优化" in notes and "stmt:000000" in notes, notes[-800:]
+    assert "statements_optimization_candidates" in notes, notes[-800:]
 
     # ---- 送审 + 三签：V 的 verify.verify_proof 三转全 clean，签块落回稿
     verdict = _tool_result(_events(ws), role="V", tool="verify.verify_proof")

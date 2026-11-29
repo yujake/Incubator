@@ -74,8 +74,8 @@ def _cand() -> P.Candidate:
     return P.Candidate(
         title=TITLE, year=YEAR, doi=DOI, authors=["A. Author"],
         venue="Demo Journal", type_code="J", summary="lp 球的中心截面。",
-        pdf_url=None, landing_url=None, language="en", provider="openalex",
-        raw={"provider": "openalex"},
+        pdf_url="http://example.invalid/lpball.pdf", landing_url=None, language="en",
+        provider="openalex", raw={"provider": "openalex"},
     )
 
 
@@ -115,10 +115,12 @@ def _agent(store: Store, provider: _Provider) -> AgentA:
                   config={"download": False, "lease_seconds": 900, "max_attempts": 3})
 
 
-def _fail_then_succeed(store: Store) -> tuple[AgentA, dict]:
+def _fail_then_succeed(store: Store) -> tuple[AgentA, dict, str]:
     """造真机那一串：上一轮 429（退避）→ 租约到点 → 本轮成功（判重命中）。
 
-    返回 `(agent, 本轮结束后的请求行)`。两条 429 都落在 `last_error` 里逐字可读。
+    返回 `(agent, 本轮结束后的请求行, 第一轮那句"下载不到"的读数)`。
+    2026-11-29 口径：源侧 429 的读数以「下载不到」开头（业主裁定），429 原文逐字
+    嵌在里面；两条路径要保住的是那句读数，不是旧的裸异常串。
     """
     _seed_literature(store)
     add_request(store, "r-0001", topic="central hyperplane sections of l_p balls")
@@ -131,7 +133,10 @@ def _fail_then_succeed(store: Store) -> tuple[AgentA, dict]:
     failed = _row(store)
     assert (failed["done"], failed["outcome"]) == (False, None), (
         f"夹具前提：429 那一轮是退避行（done=False / outcome=None），实得 {failed}")
-    assert str(failed["last_error"] or "") == STORED_429, failed
+    failed_text = str(failed["last_error"] or "")
+    assert failed_text.startswith("下载不到"), failed_text
+    assert "429" in failed_text and "openalex" in failed_text, failed_text
+    assert STORED_429 in failed_text, "429 原文必须逐字嵌在「下载不到」那句读数里"
 
     _expire_lease(store)
     provider.error = None
@@ -139,19 +144,19 @@ def _fail_then_succeed(store: Store) -> tuple[AgentA, dict]:
     second = agent.run_once()
     assert (second.duplicated, second.registered) == (1, 0), (
         f"夹具前提：本轮必须走到判重命中那一支，实得 {second.to_dict()}")
-    return agent, _row(store)
+    return agent, _row(store), failed_text
 
 
 # ---------------------------------------------------------------- a：另一条成功路径
 def test_a_second_round_success_keeps_the_previous_429_history(store):
     """改前红：`run_once` 的 `new_ids` 分支把 429 原文写成了 `None`。"""
-    _, row = _fail_then_succeed(store)
+    _, row, failed_text = _fail_then_succeed(store)
 
     assert row["outcome"] == "ok", row
     assert row["result_lit_ids"] == ["000001"], row
     last_error = str(row["last_error"] or "")
     assert "429" in last_error, f"第二条成功路径把 429 史擦掉了：{row}"
-    assert last_error == STORED_429, "失败原文必须逐字留着，不是改写成别的句子"
+    assert last_error == failed_text, "上一轮的失败读数必须逐字留着，不是改写成别的句子"
 
 
 # ---------------------------------------------------------------- b：正控不脏
@@ -209,7 +214,7 @@ def test_c_anti_vacuum_forcing_the_old_clear_makes_a_red(store, monkeypatch):
 
     monkeypatch.setattr(ST, "_keeps_failure_history", always_clear)
 
-    _, row = _fail_then_succeed(store)
+    _, row, _failed_text = _fail_then_succeed(store)
 
     assert seen, "① 的判定没有调用共判别据 `search_tools._keeps_failure_history`"
     assert row["outcome"] == "ok", row

@@ -41,6 +41,8 @@ _BASELINE_EXPERIMENT_FIELDS = (
     "void_reason", "void_reason_code", "voided_code_to",
     "owner_task", "owner_instance", "created_at",
     "created_by",
+    # 2026-11-29（MOVEENUM，业主授权改 FC-27 schema-migration）：行级稿指针两格。
+    "manuscript", "manuscript_sha256",
 )
 
 #: c 的基线：`EXPERIMENT_METHODS` 的值（2026-11-04 改口径之前实测，逐字）。
@@ -146,6 +148,10 @@ def test_c_the_structure_is_byte_for_byte_unchanged() -> None:
     改口径只许动说明文字：`EXPERIMENT_METHODS` 的值、`Experiment` 的字段、
     以及"formal 行不要求穷尽三件套而计算类 proof 行要求"这条既有校验，
     一个字节都不许跟着变。
+
+    2026-11-29（MOVEENUM）：业主授权改 FC-27 的 schema-migration，`Experiment` 末尾
+    追加两格 `manuscript` / `manuscript_sha256`（行级稿指针）⇒ 基线按现值重记这两格；
+    其余字段与判据强度一个字未动。
     """
     fields_now = tuple(f.name for f in dataclasses.fields(S.Experiment))
     assert fields_now == _BASELINE_EXPERIMENT_FIELDS, (

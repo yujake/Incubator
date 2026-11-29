@@ -234,13 +234,13 @@ def _backend_with_B(ws: pathlib.Path, store: Store):
 
 
 def test_e_b_run_is_injected_and_really_runs(prompts) -> None:
-    """e：`B.run` 既在"可推进的动作 10 个"里，也真的被注入并可调（真跑 `AgentB.run`）。"""
+    """e：`B.run` 既在"可推进的动作 11 个"里，也真的被注入并可调（真跑 `AgentB.run`）。"""
     _texts, sections, _reg, ws = prompts
     assert ("B", "run") in C.unmapped_actions(), C.unmapped_actions()
     assert "B.run" in C._KNOWN_UNMATCHED_ACTIONS
     line = next(ln for ln in sections["B"]["FACULTIES_02"].splitlines()
                 if "可推进的动作" in ln)
-    assert "run、" in line and "10 个" in line, line
+    assert "run、" in line and "11 个" in line, line
 
     st = Store(ws)
     backend, base = _backend_with_B(ws, st)
@@ -387,7 +387,7 @@ OWN_EDITS: tuple[tuple[str, str, str], ...] = (
      "**E 的手稿分两族，读法不同**（业主 2026-11-08）：`manuscripts/E/e-proof-<实验号>.md` 是穷举档 —— "
      "`proof_text` 只原样收 `## 证明` 那一节的穷举论证（程序地址住实验行的 `code_path`、程序设计住 "
      "`observations[\"design\"]`，都不许再塞进 `proof_text`），没有 V 签照旧受控拒 "
-     "（`proof_needs_third_party_signature`）。`work/E/e-num-<实验号>.md` 是普通数值档"
+     "（`proof_needs_third_party_signature`）。`manuscripts/E/e-num-<实验号>.md` 是普通数值档"
      "（`## 命题` + `## 数值结果`）—— 只从 `## 命题` 取命题、程序取 实验行的 `code_path`，"
      "`proof_text` 留空、`evidence_kind` 落 `cross_check`（等级 `strong_conjecture`），**不过 V**；"
      "`## 数值结果` 与别的节一个字都不录。这一档不收 `doc_id` / `line_range`（出处就是那条实验行），"

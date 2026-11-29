@@ -136,7 +136,7 @@ def fs_write_reserved_face_problems(summary: str, path_desc: str) -> list[str]:
     for anchor, why in (
         ("四族全拒", "A/B/D/F/G/L/M 四族全拒"),
         ("E 拒", "E 的那三族（`e-num-` 是它自己的族）"),
-        ("只有 E 自己能写", "`work/E/e-num-*` 只有 E 能写"),
+        ("只有 E 自己能写", "`manuscripts/E/e-num-*` 只有 E 能写"),
         ("D 另拒", "D 的另拒面"),
     ):
         if anchor not in path_desc:

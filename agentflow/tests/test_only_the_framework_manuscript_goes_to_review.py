@@ -9,7 +9,7 @@
 - 有 1 次只传 `proof_text`（不传稿）⇒ `checked=true` 但判「有毛病」、只落 pending 行；
 - 1 次参数错误（`statement_id` 长度不够）；
 - 而盘上确实有框架稿 `manuscripts/F/f-proof-P3.md` / `manuscripts/B/b-proof-000001.md` /
-  `work/E/e-num-000000.md`。
+  `manuscripts/E/e-num-000000.md`。
 
 结论：F 用 `fs.write` 写了「论文章节稿」，把章节稿当被审手稿递给 V；V 照着去读 ⇒
 入口闸全拒 ⇒ 9 次白烧。入口闸本身是对的（唯一判据），缺的是递审方与收审方的教法：

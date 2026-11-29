@@ -14,7 +14,7 @@
   候选一行没动，这一格一格没变。
 
 同一趟的次生问题：M 三次派活都显式 forbid 洗稿（它读的是 M 政策里那句「不要让 B 去润色
-F 的证明」），而 B 今天的主职就是二阶段（洗稿 → 重拿 V 签 → 精准替换）⇒ 读数在
+F 的证明」），而 B 今天的主职就是二阶段（优化 → 重拿 V 签 → 精准替换）⇒ 读数在
 （`statements_unoptimized=2`、17 条 `optimized=not_recorded`）而动作没发生
 （`open_polish_copy` 0 次），B 的回执自认「第二阶段未做」。
 
@@ -173,10 +173,10 @@ def _forbid_problems(spec_text: str, handbook_text: str) -> list[str]:
             out.append(f"派活文案里还写着「{needle}」—— 那会被读成「B 不许做二阶段」")
     # 界线必须还在：洗稿不是绕过 V 签的路（洗完仍要 V 签盖住这一版）。
     # 2026-11-29（FIX27）：真身那句从「洗稿不是绕过签的路」改写为「无签的证明 B 不处理
-    # （界线是 V 签不是洗不洗），洗稿仍要重拿 V 签盖这一版才许替换」（`specs/m.py` 的
+    # （界线是 V 签不是洗不洗），优化仍要重拿 V 签盖这一版才许替换」（`specs/m.py` 的
     # 「缺 V 签怎么处理」那一条）。两个锚点都取自这句新正文、互不为子串，所以下面 c2
     # 把那一段整句删掉时两条都会缺 ⇒ 判据必红（强度不变：两条都必须逐字在位）。
-    for needle in ("界线是 V 签不是洗不洗", "洗稿仍要重拿 V 签盖这一版"):
+    for needle in ("界线是 V 签不是洗不洗", "优化仍要重拿 V 签盖这一版"):
         if needle not in spec_text:
             out.append(f"policy 里读不到「{needle}」—— 删「禁止洗」不许把界线一起删掉")
     if "无签的证明 B 不处理" not in spec_text:
@@ -282,11 +282,11 @@ def test_c2_putting_the_old_sentence_back_turns_c_red() -> None:
     assert _forbid_problems(spec_text + "\n" + OLD_POLICY_SENTENCE, body) != [], (
         "把「不要让 B 去润色 F 的证明」塞回去之后判据仍然绿")
     # 2026-11-29（FIX27）：删的是现行那句边界（「界线是 V 签不是洗不洗」＋
-    # 「洗稿仍要重拿 V 签盖这一版」）。两个锚点都在这段里 ⇒ 删掉之后判据必须红。
+    # 「优化仍要重拿 V 签盖这一版」）。两个锚点都在这段里 ⇒ 删掉之后判据必须红。
     without_boundary = spec_text.replace(
-        "（界线是 V 签不是洗不洗），洗稿仍要重拿 V 签盖这一版才许替换", "")
+        "（界线是 V 签不是洗不洗），优化仍要重拿 V 签盖这一版才许替换", "")
     assert _forbid_problems(without_boundary, body) != [], (
-        "删掉「界线是 V 签不是洗不洗 / 洗稿仍要重拿 V 签盖这一版」之后判据仍然绿 —— "
+        "删掉「界线是 V 签不是洗不洗 / 优化仍要重拿 V 签盖这一版」之后判据仍然绿 —— "
         "边界与禁令没分开")
     without_routing = "\n".join(line for line in spec_text.splitlines()
                                 if "命题已在册而缺 V 签" not in line)

@@ -9,7 +9,7 @@
    manuscripts/E/e-proof-*。E 写自己的稿，读到的是 F / D 的规矩。
 ② _F_MANUSCRIPT_REF 的正则里写死 reports、_F_MANUSCRIPT_DIRS 里写死 manuscripts/F
    （真身分别是 _RESERVED_DIR 与 manuscriptfamily.dir_of("f-proof")）⇒ 落点再变就漂。
-③ fs.write 的 path 说明写「e-num- 只对 D 拒」—— 实测矩阵是：E 的草稿 work/E/e-num-* 可写
+③ fs.write 的 path 说明写「e-num- 只对 D 拒」—— 实测矩阵是：E 的草稿 manuscripts/E/e-num-* 可写
    （E 的正控），A/B 换目录也拒，D 只拒旧落点、notes/e-num-* 放行 ⇒ 原句会被读反。
 ④ fs.edit 的 path 说明仍是短句「相对工作区根的路径」，矩阵只接在 fs.write 上
    ⇒ 两个写口的说明面不一致。
@@ -45,7 +45,7 @@ KIND = "reserved_framework_artifact"
 
 #: E 自己那条产出链上必须被点到的三格（`E_OWN_PROOF_MESSAGE` 的出路）。
 E_CHAIN_HINTS: tuple[str, ...] = (
-    "verify.run_experiment", "exhaustionreport.land_manuscript", "work/E/")
+    "verify.run_experiment", "exhaustionreport.land_manuscript", "manuscripts/E/")
 
 #: 改前 E 在旧落点上读到的两句"别人的规矩"（反真空用）。
 F_D_POINTERS: tuple[str, ...] = ("F 的 proof 动作", "D 的交付动作")
@@ -110,7 +110,7 @@ def test_b_the_old_e_dispatch_loses_the_e_own_chain(
     2026-11-22（REFUSAL-24）：通用那句现在也按族指到 E（不再指 F/D），所以"退回旧口径就
     把人指去 F/D"这半条已经不成立；但 a 判的是"E 撞自己那一族时读到的是不是 E 自己那条
     产出链"，退回旧口径后通用那句没有 `verify.run_experiment` / `exhaustionreport` /
-    `work/E/` 三格 ⇒ a 仍然必红。通用那句的产出角色仍对（这是 REFUSAL-24 的新不变量）。
+    `manuscripts/E/` 三格 ⇒ a 仍然必红。通用那句的产出角色仍对（这是 REFUSAL-24 的新不变量）。
     """
     monkeypatch.setattr(FT, "E_OWN_PROOF_FAMILY_RULES", FT.E_OWN_PROOF_PATH_RULES)
     rel = "reports/e-proof-000002.md"
@@ -180,8 +180,8 @@ def e_num_hint_problems(hint: str) -> list[str]:
     """`path` 说明里 e-num 那一句的可读性缺口（空清单 = 不会读反）。"""
     text = str(hint or "")
     out: list[str] = []
-    if "work/E/e-num-" not in text:
-        out.append("没点 `work/E/e-num-*`（这一族只有 E 自己能写）")
+    if "manuscripts/E/e-num-" not in text:
+        out.append("没点 `manuscripts/E/e-num-*`（这一族只有 E 自己能写）")
     if "只有 E 自己能写" not in text:
         out.append("没写「只有 E 自己能写」")
     if "只对 D 拒" in text:
@@ -194,12 +194,12 @@ def test_d_e_num_is_only_writable_by_e_and_the_hint_says_so(
     """a：说明面不会读反，且与真工具一致（E 可写、别的角色一律拒）。"""
     assert e_num_hint_problems(FT.RESERVED_PATH_HINT) == [], FT.RESERVED_PATH_HINT
     root, reg = _ws(tmp_path)
-    mine = "work/E/e-num-000001.md"
+    mine = "manuscripts/E/e-num-000001.md"
     res = _write(reg, "E", mine)
     assert res.ok is True, ("E 自己的数值草稿被误伤了（它是这一族的正控）", res.to_dict())
     assert (root / mine).is_file()
     for i, role in enumerate(("A", "B", "D", "G"), start=2):
-        rel = f"work/E/e-num-{i:06d}.md"
+        rel = f"manuscripts/E/e-num-{i:06d}.md"
         res = _write(reg, role, rel)
         assert res.ok is False, (role, rel, "别的角色写 E 的草稿族却放行了", res.to_dict())
         assert not (root / rel).exists(), f"{role} 写 {rel} 被拒了却仍落盘"
@@ -218,7 +218,7 @@ def door_hint_problems(description: str) -> list[str]:
     """一个写口的 `path` 说明是否接上了同一份矩阵（空清单 = 接上了）。"""
     text = str(description or "")
     out = [f"说明面缺 {marker!r}"
-           for marker in ("保留面（`reserved_framework_artifact`）", "work/E/e-num-")
+           for marker in ("保留面（`reserved_framework_artifact`）", "manuscripts/E/e-num-")
            if marker not in text]
     if text != FT.RESERVED_PATH_HINT:
         out.append("没有与 `fs.write` 共用 `RESERVED_PATH_HINT`（说明面各写一份）")

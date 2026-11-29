@@ -307,7 +307,7 @@ def test_b_unsigned_manuscripts_are_still_writable(tmp_path) -> None:
     # 2026-11-22（B2b-1）：落点跟到 `work/E/`（`reports/` 退役），调用带上 E 的身份 ——
     # 没有角色上下文时"角色目录归属"那一档也不放行，那是另一条判据的事
     # （`tests/test_b2b1_landing_gate.py`），不是本条要测的冻结门。
-    num = "work/E/e-num-000000.md"
+    num = "manuscripts/E/e-num-000000.md"
     num_path = pathlib.Path(st.root) / num
     num_path.parent.mkdir(parents=True, exist_ok=True)
     num_path.write_text("## 命题\n\nP\n", encoding="utf-8")

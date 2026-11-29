@@ -24,12 +24,12 @@
 ## 这条链覆盖什么（业主点名的 C1）
 
 ```text
-M --summon--> A --search_literature--> 检索请求一行（查过、没有 ⇒ no_results 是有效结论）
+M --summon--> A --search_literature--> 检索请求一行（处理完、一条没收录 ⇒ all_rejected 是有效结论）
                 --ingest_local-->      books/ 下的 .txt 真登记：library/ 字节 + literature 一行
                 --summon--> B --run_once--> 真 LLMExtractor 抽概念与关系 + 逐字引文回验
 ```
 
-判据读盘（不看回执的 `ok=True`）：`search_requests` 两行（`no_results` / `ok`）、
+判据读盘（不看回执的 `ok=True`）：`search_requests` 两行（`all_rejected` / `ok`）、
 `literature` 一行且 `processed=True`、`relations` 一行且 `quote_reason` 记的是逐字命中、
 概念两行、`tasks` 的 A/B 两行 `outcome="ok"`、钱账逐分相等且无主 0。
 
@@ -329,24 +329,46 @@ def _chain_reading(got: dict[str, Any], *, books_dir: str = "books") -> dict[str
 # ============================================================ 判据本体
 
 
+def _search_request_problems(requests: list[dict[str, Any]]) -> list[str]:
+    """A 的检索终局读数（2026-11-29 词表：`no_results` / `gave_up` 已撤）。
+
+    正控：恰好一行 `all_rejected`（处理完了、一条没收录 —— 这是"有效结论"，不是
+    "没查成"），主题是 `abelian group`、`done=true`；另一行是 `ok`（本地收录那一路）。
+    反真空：把这一行换成旧的 `no_results`、换成"有收录"的 `ok`、或整行缺失 ⇒ 必红
+    （`test_the_search_terminal_reading_is_load_bearing` 直接喂合成读数）。
+    """
+    problems: list[str] = []
+    from agentflow import schema as _S
+
+    search = [r for r in requests if str(r.get("outcome") or "") == "all_rejected"]
+    if len(search) != 1:
+        problems.append(f"A 的检索请求行应恰好 1 行 all_rejected，实得 {len(search)} 行："
+                        f"{[(r.get('outcome'), r.get('topic')) for r in requests]}")
+    else:
+        req = search[0]
+        if str(req.get("outcome") or "") not in _S.SEARCH_OUTCOMES:
+            problems.append(f"终局词不在 SEARCH_OUTCOMES 里：{req.get('outcome')!r}")
+        if str(req.get("topic") or "") != "abelian group":
+            problems.append(f"A 的检索主题不对：{req.get('topic')!r}")
+        if req.get("done") is not True:
+            problems.append(f"A 的检索请求没收口：done={req.get('done')!r}")
+    # 撤掉的两档不许再从这条链写进盘（写侧 schema 也拒；这里是链级读数）。
+    retired = [r for r in requests
+               if str(r.get("outcome") or "") in ("no_results", "gave_up")]
+    if retired:
+        problems.append(f"检索请求行里又出现了撤掉的旧档："
+                        f"{[(r.get('outcome'), r.get('topic')) for r in retired]}")
+    return problems
+
+
 def _chain_problems(reading: dict[str, Any]) -> list[str]:
     """C1 的六条终态读数（空 = 通）。每条都读盘，不看回执里的 `ok`。"""
     problems: list[str] = []
     st: Store = reading["store"]
     root = pathlib.Path(st.root)
 
-    # 1. A 的检索：入队一行、查过、结论是"没有"（不是"没查成"）。
-    requests = reading["requests"]
-    search = [r for r in requests if str(r.get("outcome") or "") == "no_results"]
-    if len(search) != 1:
-        problems.append(f"A 的检索请求行应恰好 1 行 no_results，实得 {len(search)} 行："
-                        f"{[(r.get('outcome'), r.get('topic')) for r in requests]}")
-    else:
-        req = search[0]
-        if str(req.get("topic") or "") != "abelian group":
-            problems.append(f"A 的检索主题不对：{req.get('topic')!r}")
-        if req.get("done") is not True:
-            problems.append(f"A 的检索请求没收口：done={req.get('done')!r}")
+    # 1. A 的检索：入队一行、处理完、结论是"一条没收录"（不是"没查成"、也不是"搜不到"）。
+    problems += _search_request_problems(reading["requests"])
 
     # 2. A 的入库：literature 一行、已消化、字节在 library 下。
     lit = reading["literature"]
@@ -426,7 +448,7 @@ def test_the_literature_chain_runs_from_the_cli_with_only_the_wire_replaced(
     problems = _chain_problems(reading)
     assert problems == [], problems
     assert reading["requests"] and any(
-        str(r.get("outcome")) == "no_results" for r in reading["requests"])
+        str(r.get("outcome")) == "all_rejected" for r in reading["requests"])
 
     # ---- 钱：账本有行、无主为 0、没有悬空号、逐分相等
     from agentflow.modelcost import reconcile_usage

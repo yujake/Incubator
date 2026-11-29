@@ -2240,7 +2240,7 @@ def test_the_retrieval_ok_kind_needs_one_success_per_question(
     real_rows = st.rows
     reqs = [
         {"request_id": "r-1", "topic": "short proof of Fermat's Last Theorem",
-         "done": True, "outcome": "no_results"},
+         "done": True, "outcome": "all_rejected"},
         {"request_id": "r-2", "topic": "Kummer regular primes Fermat", "done": True,
          "outcome": "ok", "result_lit_ids": ["0000"]},
     ]
@@ -2251,9 +2251,9 @@ def test_the_retrieval_ok_kind_needs_one_success_per_question(
         else questions if table == "research_questions" else real_rows(table)))
     got, detail = CL._leg_reading(st, "retrieval_ok_rows", tmp_path)
     assert got == 1, detail
-    # 3 个问题 ⇒ 至少 3 次成功取回；`no_results` 的那条进明细、不进这一档的分子
+    # 3 个问题 ⇒ 至少 3 次成功取回；`all_rejected` 的那条进明细、不进这一档的分子
     assert detail["implicit_min"] == 3, detail
-    assert detail["no_results"] == 1 and detail["no_result_topics"], detail
+    assert detail["all_rejected"] == 1 and detail["all_rejected_topics"], detail
 
     # 负控：把问题减到 1 条 ⇒ 同一个读数就成立了（阈值随台账长，不是我拍的数）
     monkeypatch.setattr(st, "rows", lambda table: (

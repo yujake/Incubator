@@ -14,7 +14,7 @@ summary 只剩一句「证明稿 / 研究稿的拒写面按你的角色，见 pa
 
 | 判据 | 它要证明的事 |
 |---|---|
-| 正控（表 ↔ 说明面） | 两个写口的 `path` 说明是同一份 `RESERVED_PATH_HINT`；四族逐名且计作「四族」，A/B 四族全拒、E/G/L 前三族、`work/E/e-num-*` 只有 E、D 的另拒面、G 的正文锚都在；这些说法与表的实际判定一致 |
+| 正控（表 ↔ 说明面） | 两个写口的 `path` 说明是同一份 `RESERVED_PATH_HINT`；四族逐名且计作「四族」，A/B 四族全拒、E/G/L 前三族、`manuscripts/E/e-num-*` 只有 E、D 的另拒面、G 的正文锚都在；这些说法与表的实际判定一致 |
 | 反真空一 | 改前那句（`RESEARCH.md` 对 F/D/M 拒写）/ 「这三族」/ 少了某一族 / 少了 G 锚 ⇒ 必红 |
 | 反真空二 | 表漂了（G 的正文锚被摘、E 的 e-num 正控被表拦掉）而说明面没跟 ⇒ 必红 |
 | 内容闸逐案 | `D_PROOF_BODY_RULE` 只有一处（拒信逐字读它），D 的角色说明教同一条例外；`_d_proof_body_refusal` 与真工具逐案与它一致 |
@@ -103,7 +103,7 @@ def reserved_face_problems(hint: str,
     for anchor, why in (
         ("四族全拒", "逐角色矩阵：A/B/D/F/G/L/M 四族全拒"),
         ("E 拒", "E 的那三族（`e-num-` 是它自己的族）"),
-        ("只有 E 自己能写", "`work/E/e-num-*` 只有 E 自己能写"),
+        ("只有 E 自己能写", "`manuscripts/E/e-num-*` 只有 E 自己能写"),
         ("D 另拒", "D 的另拒面"),
     ):
         if anchor not in text:
@@ -115,8 +115,8 @@ def reserved_face_problems(hint: str,
             if FT._reserved_artifact_rule(_canonical(fam), role) is None:
                 out.append(f"表/实现里 {role} 不再拒 {_canonical(fam)}，"
                            "而说明面仍写「对 A/B 一律拒」")
-    if FT._reserved_artifact_rule("work/E/e-num-000001.md", "E") is not None:
-        out.append("表/实现把 E 自己的 `work/E/e-num-*` 也拒了，"
+    if FT._reserved_artifact_rule("manuscripts/E/e-num-000001.md", "E") is not None:
+        out.append("表/实现把 E 自己的 `manuscripts/E/e-num-*` 也拒了，"
                    "而说明面写「只有 E 自己能写」")
     if not any(role == "G" and rule in FT.G_MANUSCRIPT_PATH_RULES
                for role, rule in table):
@@ -212,7 +212,7 @@ def test_the_two_summaries_and_the_table_say_the_same_thing(
             assert got.meta.get("kind") == KIND, (role, fam, got.meta)
     # E 写自己的 e-num 是草稿正控（说明面「只有 E 自己能写」的另一半）。
     with calling_as("t-rule-e", "E"):
-        mine = reg.call("fs.write", role="E", path="work/E/e-num-000001.md",
+        mine = reg.call("fs.write", role="E", path="manuscripts/E/e-num-000001.md",
                         content="x", overwrite=True)
     assert mine.ok is True, ("E 自己的数值草稿被误伤", mine.error)
     # D 拒 `f-proof-*`（任何路径上都是这一族），但能写自己的研究手稿。
@@ -269,7 +269,7 @@ def test_table_drift_is_red(tmp_path: pathlib.Path,
     """反真空二：表变了而说明面没跟 ⇒ 必红（两个方向各一发）。
 
     ① 表里摘掉 G 的论文正文锚（G 重新变成"自己也能手写"）；
-    ② 表里把 E 自己的 `work/E/e-num-*` 也拦掉（E 的草稿正控被表吃掉）。
+    ② 表里把 E 自己的 `manuscripts/E/e-num-*` 也拦掉（E 的草稿正控被表吃掉）。
     这两条都是"说明面那句话变成假的"，而说明面本身一个字没改 —— 红的必须来自
     表 ↔ 说明面的比对，不是来自说明面的字面。`_reserved_artifact_rule` 读的是模块级
     那张表，所以这里用 monkeypatch 改表（打桩点与产品读的是同一处）。
@@ -289,7 +289,7 @@ def test_table_drift_is_red(tmp_path: pathlib.Path,
 
     e_barred = table + (("E", f"prefix:{MF.dir_of('e-num')}/e-num-"),)
     monkeypatch.setattr(FT, "RESERVED_ARTIFACT_TABLE", e_barred, raising=True)
-    assert FT._reserved_artifact_rule("work/E/e-num-000001.md", "E") is not None, (
+    assert FT._reserved_artifact_rule("manuscripts/E/e-num-000001.md", "E") is not None, (
         "夹具前提：打桩后的表真的把 E 自己的 e-num 拦住了")
     assert reserved_face_problems(live, e_barred), (
         "表里把 E 自己的 e-num 也拦了、说明面仍说「只有 E 自己能写」，"

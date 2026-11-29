@@ -2029,7 +2029,7 @@ def pytest_sessionfinish(session, exitstatus) -> None:
 #: 族 ⇒ 正文本目录（2026-11-22 落点规范；夹具共用，避免各文件抄一份字面量）。
 _MSS_DIR_OF: dict[str, str] = {
     "f-proof": "manuscripts/F", "b-proof": "manuscripts/B",
-    "e-proof": "manuscripts/E", "e-num": "work/E",
+    "e-proof": "manuscripts/E", "e-num": "manuscripts/E",
 }
 
 

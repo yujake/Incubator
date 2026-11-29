@@ -406,8 +406,15 @@ def _registry(st: Store):
     return reg, CND
 
 
-def test_k_the_production_write_face_routes_both_new_terminals(tmp_path):
-    """k：B 真会走的 `table.update` 那条路也要能写这两档（不只是直调模块）。"""
+def test_k_the_production_write_face_refuses_refuted_and_still_writes_hard_to_prove(tmp_path):
+    """k：生产写面（2026-11-29 起）：`refuted` 受控拒并指路；「难以自证」照常落优化栏。
+
+    业主裁定逐字：「refuted 类需要有证伪的证据，所以仍然需要证伪稿和证伪形态 V 签，
+    不准封。」这条把"表外入口一律不许落 refuted"钉在生产写口上（正路是
+    `refutation.refute_by_sign`，见 `tests/test_refuted_shortcut_is_closed.py` 的 b）。
+    """
+    from agentflow import secretary_statement_meta as SSM
+
     st = _ws(tmp_path)
     _put(st, "000001")
     _put(st, "000002", origin="external_lit", bits=_citation_bits(reviewed=False))
@@ -419,18 +426,24 @@ def test_k_the_production_write_face_routes_both_new_terminals(tmp_path):
                                   "construction": "取 G = 完全图 K3"})
         hard = reg.call("table.update", table="statements", id="000002",
                         patch={"hard_to_prove": "引文没给完整严密证明"})
-    assert refuted.ok is True, (refuted.error, refuted.meta)
+    assert refuted.ok is False, (refuted.error, refuted.meta)
+    assert dict(refuted.meta or {}).get("kind") == SSM.REFUTE_SHORTCUT_REFUSED, refuted.meta
+    for anchor in ("证伪通道", "证伪论证稿", "证伪形态", "V 签", "own.refute_by_sign"):
+        assert anchor in str(refuted.error or ""), (anchor, refuted.error)
     assert hard.ok is True, (hard.error, hard.meta)
     row1 = next(dict(r) for r in st.rows("statements") if r["stmt_id"] == "000001")
     row2 = next(dict(r) for r in st.rows("statements") if r["stmt_id"] == "000002")
-    assert row1["status"] == "refuted"
-    assert (row1["bits"].get("voided_by") or {}).get("kind") == "construction"
+    assert row1["status"] == "active", row1["status"]
+    assert not (row1["bits"].get("voided_by") or {}), row1["bits"]
+    assert not ((row1["bits"].get("evidence") or {}).get(EB.REFUTATION_SIGN_KEY)), row1["bits"]
     assert row2["status"] == "active"
     assert EB.optimized_state(row2, 1) == "hard_to_prove"
 
 
 def test_k2_the_write_face_refuses_the_three_shape_errors(tmp_path):
-    """k 的负控：两个终态一笔交 / refuted 还带 abandon_kind / 未知键 —— 都受控拒。"""
+    """k 的负控：两档一笔交 / refuted 带 abandon_kind / 未知键 —— 都受控拒、一行不改。"""
+    from agentflow import secretary_statement_meta as SSM
+
     st = _ws(tmp_path)
     _put(st)
     reg, CND = _registry(st)
@@ -441,10 +454,15 @@ def test_k2_the_write_face_refuses_the_three_shape_errors(tmp_path):
         kind = reg.call("table.update", table="statements", id=SID,
                         patch={"status": "refuted", "abandon_kind": "math_error",
                                "abandon_basis": "理由", "construction": "y"})
+        # 只给证伪证据格、不给 status：改前这一笔也会被转成 refute_statement ⇒ 今天同样拒。
+        evidence_only = reg.call("table.update", table="statements", id=SID,
+                                 patch={"construction": "取 n=1"})
         unknown = reg.call("table.update", table="statements", id=SID,
                            patch={"hard_to_prove": "x", "bogus_key": 1})
-    assert both.ok is False and dict(both.meta or {}).get("kind") == "retire_two_in_one_patch"
-    assert kind.ok is False and dict(kind.meta or {}).get("kind") == "refute_kind_not_needed"
+    assert both.ok is False and dict(both.meta or {}).get("kind") == SSM.REFUTE_SHORTCUT_REFUSED
+    assert kind.ok is False and dict(kind.meta or {}).get("kind") == SSM.REFUTE_SHORTCUT_REFUSED
+    assert evidence_only.ok is False
+    assert dict(evidence_only.meta or {}).get("kind") == SSM.REFUTE_SHORTCUT_REFUSED
     assert unknown.ok is False
     row = next(dict(r) for r in st.rows("statements") if r["stmt_id"] == SID)
     assert row["status"] == "active" and not (row.get("bits") or {}).get("voided_by")

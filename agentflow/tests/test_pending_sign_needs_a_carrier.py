@@ -97,7 +97,7 @@ MOUTH_SHAPES: tuple[tuple[str, bool], ...] = (
     ("manuscripts/F/f-proof-plan-0001.md", True),         # 老盘计划名（2026-11-10 只读兼容）
     ("manuscripts/B/b-proof-plan-0001.md", False),        # plan 号形只属于 f-proof
     ("notes/b-proof-000003.md", False),             # 目录不对
-    ("work/E/e-num-000012.md", False),             # 绿色通道，不签
+    ("manuscripts/E/e-num-000012.md", False),             # 绿色通道，不签
     ("out/experiments/000000/exhaustion.md", False),  # E 的穷举报告：pending 载体，不是签载体
     ("manuscripts/F/f-proof-000000-p2.md", False),          # `-pN` 老名（2026-11-11 产出侧退役）
     ("manuscripts/E/e-proof-000012.md", True),
@@ -363,7 +363,7 @@ def test_h2_the_same_rule_reads_both_ports_for_every_shape() -> None:
     shapes = (
         "manuscripts/F/f-proof-000000", "manuscripts/F/f-proof-000000.md",
         "manuscripts/F/f-proof-plan-0001", "manuscripts/F/f-proof-plan-0001.md",
-        "manuscripts/F/f-proof-000000-p2.md", "work/E/e-num-000012.md",
+        "manuscripts/F/f-proof-000000-p2.md", "manuscripts/E/e-num-000012.md",
         "manuscripts/F/f-proof-abc.md", "manuscripts/B/b-proof-plan-0001.md",
         "notes/f-proof-000000.md",
     )

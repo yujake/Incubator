@@ -5,7 +5,7 @@
 
 ```text
 stmt:000006 status=abandoned（合法：B 按 exp:000008 反例放弃，理由/时间/证据齐）
-但它的数值稿 reports/e-num-000008.md（旧落点；2026-11-22 起新落点是 work/E/）
+但它的数值稿（旧落点在 `reports/`；2026-11-29 起 canonical 是 `manuscripts/E/`）
 被 lifecycle.state_of_manuscript 读成 active
 原因：000006 行上没有 manuscript_id / manuscripts，manuscriptretire 三源反查不到
 ```
@@ -16,8 +16,8 @@ stmt:000006 status=abandoned（合法：B 按 exp:000008 反例放弃，理由/�
 |---|---|---|
 | a | `register_statement` 落库同笔写 `manuscript_id` / `manuscripts`（命题行能指回稿） | 改前只在"往在册行追加证明"那一笔写；新建那一笔不写 |
 | b | 放弃这条命题之后，它的稿必须从活跃集消失；反真空：未放弃的仍活跃 | 改前 `state_of_manuscript` 读成 active |
-| c | 「由命题反查」第四源：老行没有那两格时，`line_range.label = exp:<号>` ⇒ `work/E/e-num-<号>.md`（新落点；稿头 `- 实验号：` 优先、名字兜底） | 改前第四源扫已退役的 `reports/` ⇒ 新落点的稿回指不到 |
-| c2 | 新式名（`work/E/e-num-<E稿号>.md`，实验号只在稿头）也能回指到 `exp:` 行 | 改前只按名字拼路径 ⇒ 新式名回指不到 |
+| c | 「由命题反查」第四源：老行没有那两格时，`line_range.label = exp:<号>` ⇒ `manuscripts/E/e-num-<号>.md`（canonical 落点；稿头 `- 实验号：` 优先、名字兜底） | 改前第四源扫已退役的 `reports/` ⇒ 新落点的稿回指不到 |
+| c2 | 新式名（`manuscripts/E/e-num-<E稿号>.md`，实验号只在稿头）也能回指到 `exp:` 行 | 改前只按名字拼路径 ⇒ 新式名回指不到 |
 | b2 | 稿钉的 `exp:<号>` 在 `experiments` 台账里没有那一行 ⇒ 明确「没有对应实验行」（不折成在册、不折成空） | 改前这一档没有任何读数 |
 | b3 | 有对应实验行、但没有命题行的 `line_range.label` 指向它 ⇒ 明确「没有命题回指」 | 同上 |
 | d | 反真空：把第四源打桩掉 ⇒ 老行那份稿回到 active（先正控：不摘时确实在册） | 证明 c 的绿来自这一源 |
@@ -114,7 +114,7 @@ def _seed_exp_statement(st: object, *, exp: str, status: str) -> str:
 
 
 def _put_numeric(st: object, exp: str) -> str:
-    rel = f"work/E/e-num-{exp}.md"
+    rel = f"manuscripts/E/e-num-{exp}.md"
     path = pathlib.Path(getattr(st, "root")) / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"# 数值手稿（夹具 exp:{exp}）\n\n## 命题\n\n夹具。\n\n## 数值结果\n\n夹具。\n",
@@ -124,7 +124,7 @@ def _put_numeric(st: object, exp: str) -> str:
 
 def _put_numeric_headered(st: object, name_no: str, exp: str) -> str:
     """新式名：名字里是 E 自己的稿号，实验号只在稿头那一行（2026-11-11 之后的口径）。"""
-    rel = f"work/E/e-num-{name_no}.md"
+    rel = f"manuscripts/E/e-num-{name_no}.md"
     path = pathlib.Path(getattr(st, "root")) / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(

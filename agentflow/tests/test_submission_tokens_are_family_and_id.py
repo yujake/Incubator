@@ -149,7 +149,7 @@ def _assert_a(st: Store, tokens: list[str]) -> None:
     assert got["e-proof:000000"]["family"] == "e-proof", got
     assert got["e-num:000000"]["family"] == "e-num", got
     proof = MS.submission_reading(st, st.root, manuscript="manuscripts/E/e-proof-000000.md")
-    num = MS.submission_reading(st, st.root, manuscript="work/E/e-num-000000.md")
+    num = MS.submission_reading(st, st.root, manuscript="manuscripts/E/e-num-000000.md")
     assert proof["state"] == "submitted", proof
     assert proof["via"] == SUB.VIA_CLOSING, proof
     assert MS.parse_submission(proof["token"])["family"] == "e-proof", proof
@@ -186,7 +186,7 @@ def test_a2_another_familys_token_does_not_suppress_the_signed_family(tmp_path):
     st = _ws(tmp_path)
     _task(st, role="E")
     proof_rel = _signed(st, "e-proof", "000000")
-    num_rel = f"work/E/e-num-000000.md"
+    num_rel = f"manuscripts/E/e-num-000000.md"
     _write(st, num_rel, "e-num", "000000")
     # 盘上先有 e-num 那一枚（带族）记号：改前 `mid in submitted` 会把它读成 e-proof 也
     # 已提交（EC2 探针那一幕：另一族的记号把本族压住）。
@@ -226,7 +226,7 @@ def test_a2b_e_proofs_token_does_not_make_e_num_already_submitted(tmp_path):
     st = _ws(tmp_path)
     _task(st, role="E")
     proof_rel = _signed(st, "e-proof", "000000")
-    num_rel = "work/E/e-num-000000.md"
+    num_rel = "manuscripts/E/e-num-000000.md"
     _write(st, num_rel, "e-num", "000000")
     first = MC.auto_submit_for(store=st, root=st.root, role="E",
                                families=("e-proof", "e-num"),
@@ -253,7 +253,7 @@ def test_a3_e_proof_submitted_does_not_mean_e_num_is_submitted():
            "still_unsubmitted": [], "problems": [], "why": ""}
     pending = MC._select(
         [{"family": "e-num", "manuscript_id": "000000",
-          "manuscript": "work/E/e-num-000000.md", "signed": True,
+          "manuscript": "manuscripts/E/e-num-000000.md", "signed": True,
           "signed_sha": "a" * 64, "current_sha": "a" * 64, "state": "signed",
           "why": "夹具：已签", "file_sha": "b" * 64, "sign_sha": "c" * 64,
           "statement_id": "", "proof_no": 1, "at": TS}],
@@ -343,7 +343,7 @@ def test_d_a_legacy_token_on_a_cross_family_number_is_not_guessed(tmp_path):
     st = _ws(tmp_path)
     _task(st, role="E")
     proof_rel = _signed(st, "e-proof", "000000")
-    num_rel = "work/E/e-num-000000.md"
+    num_rel = "manuscripts/E/e-num-000000.md"
     _write(st, num_rel, "e-num", "000000")  # e-num 只落稿（绿色通道不收签）
     # 老记号：没有族、也没有载体路径（族真的定不下来）；而盘上这一号两族都有。
     legacy = (f"mss:000000#body_sha={'d' * 64}#at={TS}"

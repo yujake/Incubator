@@ -57,10 +57,8 @@ def _bad(**kw) -> dict:
 
 
 def _files(root: pathlib.Path, family: str) -> list[pathlib.Path]:
-    # 2026-11-22（B2b-2）：卷宗按角色分目录，`e-num` 不在 `manuscripts/E/` 而在
-    # `work/E/`（`manuscriptfamily.DIR_OF["e-num"]`）。两族各在自己的目录里找名，
-    # 别把 `e-num` 的稿拿到证明稿的目录下去数。
-    base = root / ("work" if family == "e-num" else "manuscripts") / "E"
+    # 2026-11-29：两族同住 `manuscripts/E/`（`manuscriptfamily.DIR_OF`），靠前缀区分。
+    base = root / "manuscripts" / "E"
     prefix = "e-proof-" if family == "e-proof" else "e-num-"
     return sorted(base.glob(f"{prefix}*.md")) if base.is_dir() else []
 

@@ -5,8 +5,8 @@
     "_keying": "按名字收（不是按 rel::name）：这一条的读数是名字级的，文件只是证据。并行开发下模块搬家不该被记成'删一个加一个'。",
     "_regenerate": "python -B temp/deadpublic/build_baseline.py --write（判据与本脚本共用 test_clean_invariant 的同一个扫描器）",
     "_frozen_at": "2026-11-20",
-    "_repinned_at": "2026-11-29",
-    "_repin_note": "2026-11-22 REDFIX-3 按现盘重钉：FULLTEXT_TIERS / STATES 已有生产读者 ⇒ 删行；新出现且确认要留的四条（CHANGE_REASONS / OfflineFixtureExtractor / SEARCH_STYLE / readings_summary）按判据失败信息补行并在 why 里写明读者。扫描器与判据一个字未放宽。2026-11-23 CONDUCTOR-DEAD-DEL：删 `Conductor._write_completion_manuscript` 后 `rows_for_task` 失去唯一生产读者 ⇒ 补 1 行；同一轮并行路在 `agent_skills.py` 摘掉技能正文里的三处实现名，`SIGN_BLOCK_KEYS` / `estimate_write_conflict` / `manuscript_proof_no` 因此各失去唯一生产侧字符串提及 ⇒ 各补 1 行（217 → 221）；四条的理由与出处都写在各行 why 里。2026-11-29 FIX27 按现盘重钉：`ALL_PROBLEM_KINDS` 已有生产读者 ⇒ 删该行；本批新模块（read_usage / shared_policy）新出现且确认要留的六条（AUDIT_GROUPS / RETIRED_FROM_MODEL_FACE / SECTION_NAME / gap_tools / notice_addressee_of / void_evidence_of）按判据失败信息补行并在 why 里写明出处（217 → 222）。扫描器与判据一个字未放宽。"
+    "_repinned_at": "2026-11-30",
+    "_repin_note": "2026-11-22 REDFIX-3 按现盘重钉：FULLTEXT_TIERS / STATES 已有生产读者 ⇒ 删行；新出现且确认要留的四条（CHANGE_REASONS / OfflineFixtureExtractor / SEARCH_STYLE / readings_summary）按判据失败信息补行并在 why 里写明读者。扫描器与判据一个字未放宽。2026-11-23 CONDUCTOR-DEAD-DEL：删 `Conductor._write_completion_manuscript` 后 `rows_for_task` 失去唯一生产读者 ⇒ 补 1 行；同一轮并行路在 `agent_skills.py` 摘掉技能正文里的三处实现名，`SIGN_BLOCK_KEYS` / `estimate_write_conflict` / `manuscript_proof_no` 因此各失去唯一生产侧字符串提及 ⇒ 各补 1 行（217 → 221）；四条的理由与出处都写在各行 why 里。2026-11-29 FIX27 按现盘重钉：`ALL_PROBLEM_KINDS` 已有生产读者 ⇒ 删该行；本批新模块（read_usage / shared_policy）新出现且确认要留的六条（AUDIT_GROUPS / RETIRED_FROM_MODEL_FACE / SECTION_NAME / gap_tools / notice_addressee_of / void_evidence_of）按判据失败信息补行并在 why 里写明出处（217 → 222）。扫描器与判据一个字未放宽。 2026-11-30 收口：本批两条新公开名（`experiment_manuscript_reading` / `repeated_no_result_topics`）按判据失败信息补行 —— 生产侧零读者、测试在读，登记为已知欠账（wire_or_delete），扫描器与判据一个字未放宽。 2026-11-30 收口：`refute_by_sign` 已由本批接线（B 的动作面 `refute_by_sign` + `agent_b/refute_by_sign.py` 的生产读者），按判据「处理掉了就把那一行删掉」收掉基线那行。 2026-11-30 收口：并发路新模块 `inherit.py` 的 `RUNTIME_TABLES` 生产零读者 ⇒ 补 1 行（223 → 224）。"
   },
   "rows": [
     {
@@ -498,6 +498,14 @@
       "why": "生产侧零读者；现有引用类别：__all__ / 测试；测试侧 3 处提及"
     },
     {
+      "name": "RUNTIME_TABLES",
+      "rel": "inherit.py",
+      "kind": "Assign",
+      "categories": "",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者（`inherit.py` 的模块级常量，只有定义行）；2026-11-30 收口按判据失败信息补行：经验继承路的运行期表清单，产品路径还没有读它；按基线语义登记为已知欠账，由 lead 裁「接线还是删」。"
+    },
+    {
       "name": "RUN_ROW_KEYS",
       "rel": "webui/readers.py",
       "kind": "Assign",
@@ -928,6 +936,14 @@
       "categories": "prose,tests",
       "action": "wire_or_delete",
       "why": "生产侧零读者；现有引用类别：注释/docstring / 测试；测试侧 11 处提及"
+    },
+    {
+      "name": "experiment_manuscript_reading",
+      "rel": "exhaustionreport.py",
+      "kind": "FunctionDef",
+      "categories": "prose,tests",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；现有引用类别：注释/docstring / 测试（测试侧 3 处）。2026-11-30 收口按判据失败信息补行：E 侧实验手稿的读数口，产品路径还没有接上；按基线语义登记为已知欠账，由 lead 裁「接线还是删」。"
     },
     {
       "name": "facts_migration_problem",
@@ -1402,14 +1418,6 @@
       "why": "生产侧零读者；`__all__` 导出已摘（DELPUB2 4/N，2026-11-20）；现有引用类别：注释/docstring；名字保留，待接线或下一批删"
     },
     {
-      "name": "refute_by_sign",
-      "rel": "refutation.py",
-      "kind": "FunctionDef",
-      "categories": "prose,tests",
-      "action": "wire_or_delete",
-      "why": "生产侧零读者；`__all__` 导出已摘（DELPUB2 4/N，2026-11-20）；现有引用类别：注释/docstring / 测试；名字保留，待接线或下一批删"
-    },
-    {
       "name": "registration_digest",
       "rel": "obligations.py",
       "kind": "FunctionDef",
@@ -1440,6 +1448,14 @@
       "categories": "tests",
       "action": "wire_or_delete",
       "why": "生产侧零读者；只被测试代码读（测试不是生产读者）；测试侧 3 处提及"
+    },
+    {
+      "name": "repeated_no_result_topics",
+      "rel": "closing.py",
+      "kind": "FunctionDef",
+      "categories": "tests",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；现有引用类别：测试（测试侧 6 处）。2026-11-30 收口按判据失败信息补行：重复无结果主题的收工读数，目前只有判据在读；按基线语义登记为已知欠账，由 lead 裁「接线还是删」。"
     },
     {
       "name": "reply_view",

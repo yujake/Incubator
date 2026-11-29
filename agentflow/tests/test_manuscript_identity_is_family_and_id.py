@@ -14,7 +14,7 @@
 ## 为什么 a / a2 在改前会红
 
 `signed_candidates` 原来按 `manuscript_id` 单键分桶：E 的 `e-proof` 与 `e-num` 各有
-独立号段、都从 `000000` 起 ⇒ `manuscripts/E/e-proof-000000.md` 与 `work/E/e-num-000000.md`
+独立号段、都从 `000000` 起 ⇒ `manuscripts/E/e-proof-000000.md` 与 `manuscripts/E/e-num-000000.md`
 被折进同一个桶 ⇒ `len(paths)>1` ⇒ `ambiguous_path` ⇒ E 的 final 被收工门拒。
 `agent_loop._v_wait_gate_reading` 的 `cands[mid]` 也同键覆盖：两处都改，a 只覆盖
 第一处；a2 把第二处单独钉住（把门退回 `cands[mid]`，a2 实测红）。V 的签与 B 的收编

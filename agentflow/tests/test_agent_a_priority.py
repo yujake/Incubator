@@ -343,7 +343,7 @@ def test_done_request_is_never_claimed_even_if_high(store):
     而漏掉的后果是已完成的请求被反复重跑（重复登记文献/重复烧检索配额）。
     """
     provider = RecordingProvider()
-    _add_req(store, "r-0001", priority="high", timestamp=T1, done=True, outcome="no_results")
+    _add_req(store, "r-0001", priority="high", timestamp=T1, done=True, outcome="all_rejected")
     _add_req(store, "r-0002", priority="low", timestamp=T2)
     a = _agent(store, provider)
     done_before = dict(_row(store, "r-0001"))
@@ -422,15 +422,17 @@ def test_claim_skip_reasons_are_four_distinct_states(store):
     assert leased.skipped_lease_active == 1 and leased.gave_up == 0
     assert leased.skipped_lease_backoff == 0, "别人持着的不得被算进'退避'"
 
-    # 再插一条已经用尽尝试次数的请求：它会被当场放弃（done=true + outcome=gave_up）
+    # 再插一条已经用尽尝试次数的请求：它会被当场收成具体终局
+    # （done=true + outcome=search_failed，读数写「下载不到：已重试 N 次」）
     _add_req(store, "r-0002", priority="low", attempts=3)
     claim = a._claim()
     assert claim.request is None and claim.pending == 2
     assert claim.skipped_reason == REASON_NOTHING_CLAIMABLE
-    assert claim.gave_up == 1, "放弃条数必须被数出来（它曾经恒为 0，见 agent_a 的注释）"
+    assert claim.gave_up == 1, "试满上限的条数必须被数出来（它曾经恒为 0，见 agent_a 的注释）"
     gave_up_row = _row(store, "r-0002")
-    assert gave_up_row["done"] is True and gave_up_row["outcome"] == "gave_up"
-    assert "超过最大尝试次数" in (gave_up_row["last_error"] or "")
+    assert gave_up_row["done"] is True and gave_up_row["outcome"] == "search_failed"
+    assert "下载不到" in (gave_up_row["last_error"] or ""), gave_up_row["last_error"]
+    assert "已重试 3 次" in (gave_up_row["last_error"] or ""), gave_up_row["last_error"]
 
     # 第四态：整队都躺在我们自己的退避租约里（claimed_by 为空 + 租约未过期）。
     # 覆盖写 r-0001 成退避形状（`_add_req` 默认 claimed_by=None）；r-0002 已 done ⇒ 不计入待办。
@@ -587,7 +589,7 @@ def test_admit_limit_default_is_high_and_is_overridable(store):
 
 def test_admit_counts_only_unfinished_requests_as_inflight(store):
     """在途的口径只有一条：`done` 为假。已完成的请求不占配额。"""
-    _add_req(store, "r-0001", done=True, outcome="no_results")
+    _add_req(store, "r-0001", done=True, outcome="all_rejected")
     _add_req(store, "r-0002")
     rows = store.rows("search_requests")
 

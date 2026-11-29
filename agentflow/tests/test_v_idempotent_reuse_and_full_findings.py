@@ -252,7 +252,13 @@ class _CountingConductor:
 
 
 def test_f_a_blocked_statement_is_refused_before_any_model_call(tmp_path):
-    """f：派 V 前先判命题层闸 ⇒ 0 次派活 / 0 次模型调用 + 原拒信原文含该码。"""
+    """f：派 V 前先判命题层闸 ⇒ 0 次派活 / 0 次模型调用 + 原拒信原文含该码。
+
+    闸要按「发起这次派活的人」算（`dispatch_precheck` 传 `caller`），因为拒信里出现的
+    工具名必须 ⊆ 收件人的动作面：F 的动作面没有 `own.refute_by_sign`，把 B 的两条正路
+    原样丢给 F 就是教它做做不到的动作。这与 `v_defect.statement_scope_gate` 的
+    `audience` 分叉是同一条口径（2026-11-30 lead 裁定：保留分叉，不退回缺省 B 尾）。
+    """
     st = _ws(tmp_path)
     _put(st)
     # 先造一条「缺陷在命题层」的判定（真走 verify_proof，秘书给 defect_scope=statement）。
@@ -261,7 +267,11 @@ def test_f_a_blocked_statement_is_refused_before_any_model_call(tmp_path):
     agent.verify_proof(statement_id=SID, proof_text=PROOF,
                        proof_manuscript=REL, proof_no=1)
     _pin_ledger_at(st)
-    gate = VR.statement_scope_gate(st.root, statement_id=SID, store=st)
+    # 闸的拒信按收件人分叉（`v_defect.refusal_tail`）：派活预判传的收件人是发起方 F
+    # （`v_defect_prior.dispatch_precheck` 的 `audience=str(caller or "B")`），所以这里
+    # 按同一个收件人算闸，才能逐字比对"原拒信原文进了 detail"。
+    gate = VR.statement_scope_gate(st.root, statement_id=SID, store=st,
+                                   audience="F")
     assert gate["blocked"] is True, gate
 
     cond = _CountingConductor()

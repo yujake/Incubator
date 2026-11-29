@@ -22,14 +22,14 @@
 ## 这条链覆盖什么（业主点名的 C3）
 
 ```text
-M --summon--> E --verify.run_experiment(numeric)-->  experiments 一行 + work/E/e-num-*.md
+M --summon--> E --verify.run_experiment(numeric)-->  experiments 一行 + manuscripts/E/e-num-*.md
                 --verify.run_experiment(exhaustive)--> experiments 一行 + manuscripts/E/e-proof-*.md
                 --summon--> V --verify.verify_proof--> 一次机械过审 clean（E 的 need=1）⇒ 签 + 稿上签块
                 --summon--> B --own.ingest_manuscript--> statements 两行（conjecture / theorem）
 ```
 
 判据读盘：`experiments` 两行（`numeric/cross_check` + `exhaustive_search/proof`）、
-`work/E/e-num-*` 有 `## 数值结果` 与 `## 命题`、`manuscripts/E/e-proof-*` 的 `## 证明` 非空、
+`manuscripts/E/e-num-*` 有 `## 数值结果` 与 `## 命题`、`manuscripts/E/e-proof-*` 的 `## 证明` 非空、
 `out/vsigns/<正文 sha>.json` 在盘上、`verifications` 一行 `path_group=1`、`statements`
 两行（数值档 `kind=conjecture` + `bits.numeric=verified`；穷举档 `kind=theorem` +
 `proof_list=[1]`）、钱账逐分相等且无主 0。
@@ -39,7 +39,7 @@ M --summon--> E --verify.run_experiment(numeric)-->  experiments 一行 + work/E
 C3 彩排此前抓到一条真产品缺陷：E 的收工门（`agent_loop._v_wait_gate_reading` →
 `manuscriptclosing.signed_candidates`）按 `manuscript_id` 单独分桶，而 E 的两族稿各有
 独立号段（`e-proof` / `e-num` 都从 `000000` 起）⇒ 同一工作区里同时有
-`work/E/e-num-000000.md` 与 `manuscripts/E/e-proof-000000.md` 时，两份候选共用同一个稿号
+`manuscripts/E/e-num-000000.md` 与 `manuscripts/E/e-proof-000000.md` 时，两份候选共用同一个稿号
 ⇒ `state="ambiguous_path"` ⇒ E 的 final 被受控拒（"这一份 e-proof 没有现行的 V 签
 （ambiguous_path）"），E 的 task outcome 落 `no_result`。
 
@@ -171,7 +171,7 @@ class _Wire:
     def _step(self, role: str, prompt: str) -> str:
         index = self._steps.get(role, 0)
         self._steps[role] = index + 1
-        numeric = _find(prompt, r"work/E/e-num-\d+\.md")
+        numeric = _find(prompt, r"manuscripts/E/e-num-\d+\.md")
         proof = _find(prompt, r"manuscripts/E/e-proof-\d+\.md")
         if role == "M":
             if index == 0:
@@ -385,13 +385,9 @@ def _chain_reading(got: dict[str, Any]) -> dict[str, Any]:
     events = _events(ws)
     experiments = _rows(st, "experiments")
     statements = _rows(st, "statements")
-    # 2026-11-23（REAL-FIX-6 ④）：两族的落点「不是同一个目录」 —— `e-proof` 是正文
-    # （`manuscripts/E`）、`e-num` 是草稿（`work/E`），由 `manuscriptfamily.DIR_OF`
-    # 唯一定义（2026-11-22 B2b-2 分目录）。改前这里只 glob `manuscripts/E`，于是
-    # "盘上两份稿都在"这一格永远看不到 `e-num-*.md`（实测 `reading["reports"]` 只有
-    # `e-proof-000000.md`，见 `temp/realfix6/probe4_c3.py`）；而同一份读数里的
-    # `_chain_problems`（第 436/448 行）早已按新落点判 —— 只有这一处停在单目录上。
-    # 按族目录取并集：这一格问的是"这一趟 E 落了几份稿、分别叫什么"，不是"某个目录里有什么"。
+    # 2026-11-29（落点迁移）：两族同住 `manuscripts/E`，靠前缀区分 —— 由
+    # `manuscriptfamily.DIR_OF` 唯一定义（`e-proof` = `e-num` = `manuscripts/E`）。
+    # 这一格问的是"这一趟 E 落了几份稿、分别叫什么"，不是"某个目录里有什么"。
     report_dirs = {ws / MF.dir_of("e-num"), ws / MF.dir_of("e-proof")}
     reports = sorted({p.name for d in report_dirs if d.is_dir() for p in d.glob("*.md")})
     return {
@@ -451,7 +447,7 @@ def _chain_problems(reading: dict[str, Any]) -> list[str]:
     numeric_path = root / numeric_rel if numeric_rel else None
     numeric_text = (numeric_path.read_text(encoding="utf-8")
                     if numeric_path is not None and numeric_path.is_file() else "")
-    if not numeric_rel.startswith("work/E/e-num-"):
+    if not numeric_rel.startswith("manuscripts/E/e-num-"):
         problems.append(f"普通数值手稿不在 e-num 族：{numeric_rel!r}")
     if "## 命题" not in numeric_text or "## 数值结果" not in numeric_text:
         problems.append("普通数值手稿缺 `## 命题` 或 `## 数值结果` 那一节")

@@ -5889,14 +5889,14 @@
         "conductor.state"
       ],
       "key": "returns",
-      "reason": "本格自压缩基线以来两次演进，本条按「现值」重记一次（`edits` 的 `from` 仍是基线里那一版）：① 2026-10-26 G2 第 ③ 条（业主）加 `programs` —— 盘上的程序进程读数，收工与停车要看它，原来「起过什么程序、还活着没有」无处可查；② 2026-10-29（业主：`conductor.state` 此前零三态，是审计点名的漏点）加 `states` —— 三态合计 `checked` / `counts`（按 state 计数）/ `by_task`（逐号）/ `reason`，数据源 `activity_snapshot`，读不成 ⇒ `checked=False` + 理由（「没查成」不许折成「一条都没有」）。为什么合成一条而不是再加一条：`returns` 是字符串标量，`set_scalar` 的 `to` 必须等于现值 —— 正控 `test_the_recorded_amendments_are_the_only_thing_they_excuse` 会把 `edits` 从**现值**退回再比一次，留旧 `to` 的账就是「账与盘上的东西对不上」。③ 2026-10-31 38cdf305（153-U-09 的 registration 半）加 `registration_refusals` —— 名册写口拒过的号有了只读读数面（`{checked,count,items,bad,owner,path}`；`checked=false` 是「这一份流水读不出来」，不是「没人被拒」）。三次演进仍合成一条，理由同上：`returns` 是字符串标量，`to` 必须等于现值。 ④ 2026-11-28（M-ASSETS）：再补 `ledger_assets` —— 成文前的资产与缺口读数（纯读、三态；`gaps` 五个顶层键元素同形）；按现值重记，`to` 逐字等于现盘值。",
-      "date": "2026-10-31",
+      "reason": "本格自压缩基线以来两次演进，本条按「现值」重记一次（`edits` 的 `from` 仍是基线里那一版）：① 2026-10-26 G2 第 ③ 条（业主）加 `programs` —— 盘上的程序进程读数，收工与停车要看它，原来「起过什么程序、还活着没有」无处可查；② 2026-10-29（业主：`conductor.state` 此前零三态，是审计点名的漏点）加 `states` —— 三态合计 `checked` / `counts`（按 state 计数）/ `by_task`（逐号）/ `reason`，数据源 `activity_snapshot`，读不成 ⇒ `checked=False` + 理由（「没查成」不许折成「一条都没有」）。为什么合成一条而不是再加一条：`returns` 是字符串标量，`set_scalar` 的 `to` 必须等于现值 —— 正控 `test_the_recorded_amendments_are_the_only_thing_they_excuse` 会把 `edits` 从**现值**退回再比一次，留旧 `to` 的账就是「账与盘上的东西对不上」。③ 2026-10-31 38cdf305（153-U-09 的 registration 半）加 `registration_refusals` —— 名册写口拒过的号有了只读读数面（`{checked,count,items,bad,owner,path}`；`checked=false` 是「这一份流水读不出来」，不是「没人被拒」）。三次演进仍合成一条，理由同上：`returns` 是字符串标量，`to` 必须等于现值。 ④ 2026-11-28（M-ASSETS）：再补 `ledger_assets` —— 成文前的资产与缺口读数（纯读、三态；`gaps` 五个顶层键元素同形）；按现值重记，`to` 逐字等于现盘值。 2026-11-30 收口（p347 之后按现值重记）：本批收口把这一格的说明/枚举/新增键按现盘追平，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
+      "date": "2026-11-30",
       "edits": [
         {
           "op": "set_scalar",
           "path": "returns",
           "from": "{'root','tables','conjectures','tasks','queues'}",
-          "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）"
+          "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）"
         }
       ],
       "date_amended": "2026-11-29"
@@ -7106,9 +7106,24 @@
         "lit.stage_reject"
       ],
       "key": "params",
-      "reason": "FIXBATCH ①（2026-11-19）：`lit.stage_reject` 加批量形参 `slots`。真机 lp-ball-11 60 条待裁跨 6 个委托，A 的 final 逐字写「逐槽判拒需 60 次调用，超出剩余预算」——而按委托分批只要 6 次。`slot` 从 `required` 移出（保留为单槽形、行为逐字不动），新增 `slots`（数组，1..200，同一个受控理由码），两种目标形二选一。判定口径一个字没改：每一条仍然走 `litstage.reject` 的逐行写口。",
-      "date": "2026-11-19",
+      "reason": "FIXBATCH ①（2026-11-19）：`lit.stage_reject` 加批量形参 `slots`。真机 lp-ball-11 60 条待裁跨 6 个委托，A 的 final 逐字写「逐槽判拒需 60 次调用，超出剩余预算」——而按委托分批只要 6 次。`slot` 从 `required` 移出（保留为单槽形、行为逐字不动），新增 `slots`（数组，1..200，同一个受控理由码），两种目标形二选一。判定口径一个字没改：每一条仍然走 `litstage.reject` 的逐行写口。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
+      "date": "2026-11-30",
       "edits": [
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "no_fulltext"
+        },
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "extract_failed"
+        },
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "metadata_only"
+        },
         {
           "op": "add_key",
           "path": "params/properties/slot/description",
@@ -7276,14 +7291,14 @@
         "manuscripts.submission_reading"
       ],
       "key": "params",
-      "reason": "2026-11-22 落点迁移（B2b-2）：证明稿的规范落点从 `reports/f-proof-*` 一族挪到 `manuscripts/<角色>/`（`manuscripts/F/f-proof-*` / `manuscripts/B/b-proof-*` / `manuscripts/E/e-proof-*`），草稿 `e-num-*` 落 `work/E/`；目录的唯一真身是 `manuscriptfamily.DIR_OF`。旧落点 `reports/*-proof-*.md` 只作老盘的读面（仍读得出），这与 `fs.write` 拒写旧落点是同一笔迁移的两面。只改说明文字，参数名/类型/required 没动。",
-      "date": "2026-11-22",
+      "reason": "2026-11-22 落点迁移（B2b-2）：证明稿的规范落点从 `reports/f-proof-*` 一族挪到 `manuscripts/<角色>/`（`manuscripts/F/f-proof-*` / `manuscripts/B/b-proof-*` / `manuscripts/E/e-proof-*`），草稿 `e-num-*` 落 `work/E/`；目录的唯一真身是 `manuscriptfamily.DIR_OF`。旧落点 `reports/*-proof-*.md` 只作老盘的读面（仍读得出），这与 `fs.write` 拒写旧落点是同一笔迁移的两面。只改说明文字，参数名/类型/required 没动。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
+      "date": "2026-11-30",
       "edits": [
         {
           "op": "set_scalar",
           "path": "params/properties/manuscript/description",
           "from": "证明稿的工作区相对路径（`reports/f-proof-*.md` / `e-proof-*` / `e-num-*` / `b-proof-*`）",
-          "to": "证明稿的工作区相对路径（`manuscripts/F/f-proof-*.md` / `manuscripts/B/b-proof-*` / `manuscripts/E/e-proof-*` / `work/E/e-num-*`；旧落点 `reports/*-proof-*.md` 是不再支持的旧布局，仍读得出）"
+          "to": "证明稿的工作区相对路径（`manuscripts/F/f-proof-*.md` / `manuscripts/B/b-proof-*` / `manuscripts/E/e-proof-*` / `manuscripts/E/e-num-*`；旧落点 `reports/*-proof-*.md` 是不再支持的旧布局，仍读得出）"
         }
       ]
     },
@@ -7992,14 +8007,14 @@
         "fs.write"
       ],
       "key": "params",
-      "date": "2026-11-27",
-      "reason": "2026-11-27 MSOWN：族表新增 `a-report` / `c-analysis` / `d-research` 三族（一种角色一套稿号），保留表的 `path` 说明是那张表的人话翻译 ⇒ 补第 ⑥⑦ 条。参数面形状一格没动，只有 description 这串字变了（本条与 2026-11-17/11-22 那两次合并）。",
+      "date": "2026-11-30",
+      "reason": "2026-11-27 MSOWN：族表新增 `a-report` / `c-analysis` / `d-research` 三族（一种角色一套稿号），保留表的 `path` 说明是那张表的人话翻译 ⇒ 补第 ⑥⑦ 条。参数面形状一格没动，只有 description 这串字变了（本条与 2026-11-17/11-22 那两次合并）。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
       "edits": [
         {
           "op": "set_scalar",
           "path": "params/properties/path/description",
           "from": "相对工作区根的路径",
-          "to": "相对工作区根的路径。你自己要写的：正文落 `manuscripts/<你的角色>/`、草稿落 `work/<你的角色>/`、记录型内容进表；旧布局（2026-11-22 起不再支持）。保留面（`reserved_framework_artifact`）：以下都按**名字**判，换目录同样拒。① 四族手稿名 `f-proof-`/`b-proof-`/`e-proof-`/`e-num-`（产出角色 F / B / E / E）——除 E 自己的 `e-num-` 一族（草稿落 `work/E/e-num-*`，只有 E 自己能写）之外，**任何角色手写都拒**，产出角色自己那一族也一样（F 的 `f-proof-`、B 的 `b-proof-`、E 的 `e-proof-` 都由各自的动作渲染）。逐角色：A/B/D/F/G/L/M 四族全拒；E 拒 `f-proof-`/`b-proof-`/`e-proof-` 三族（`e-num-` 是它自己的族）。`notes/` 下号解析不出的笔记（如 `notes/f-proof-x.md`）对 A/B 不算 —— 那是它们的正常产出面；D 另拒 `b-proof-`/`e-proof-`/`e-num-` 与自己的 `f-proof-`/`*-proof.md`。② 研究稿：`*-research.md` 对 D/M 拒（D 的每问题研究稿由 `D.write_report` 渲染、带携带单）；`RESEARCH` 名对 M 拒（D 的 `manuscripts/D/RESEARCH.md` 是它的交付物）。③ 论文对应表三份 `MAPPING.json`/`MAPPING.md`/`mapping-appendix.tex` 对**任何角色**拒（`doc.write_mapping` 从同一批行渲染）。④ 账本区 `data/`、`locks/`、`events.jsonl` 对任何角色拒（框架自己走 `Store`）。⑤ G 的论文正文（`manuscripts/G/` 下的 `.md`）G 自己也不许手写（由 `doc.build_document` 渲染，改稿走 `G.revise`、重画走 `G.refresh_markdown`）。⑥ 两族汇报稿（2026-11-27 起）：`a-report-`（A 的入库/检索汇报稿，产出角色 A）与 `c-analysis-`（C 的分析报告稿，产出角色 C）—— 它们只由各自写口落，任何角色手写都拒，产出角色自己那一族也一样（A 走自己的汇报动作、C 走报告登记那条路）。⑦ 研究稿的编号族（2026-11-27 起）：`d-research-`（D 的研究稿，产出角色 D）——只由 D 自己的产出动作落（发号 + 登记给实例 + 写稿头）；任何角色手写都拒。"
+          "to": "相对工作区根的路径。你自己要写的：正文落 `manuscripts/<你的角色>/`、草稿落 `work/<你的角色>/`、记录型内容进表；旧布局（2026-11-22 起不再支持）。保留面（`reserved_framework_artifact`）：以下都按**名字**判，换目录同样拒。① 四族手稿名 `f-proof-`/`b-proof-`/`e-proof-`/`e-num-`（产出角色 F / B / E / E）——除 E 自己的 `e-num-` 一族（落 `manuscripts/E/e-num-*`，只有 E 自己能写）之外，**任何角色手写都拒**，产出角色自己那一族也一样（F 的 `f-proof-`、B 的 `b-proof-`、E 的 `e-proof-` 都由各自的动作渲染）。逐角色：A/B/D/F/G/L/M 四族全拒；E 拒 `f-proof-`/`b-proof-`/`e-proof-` 三族（`e-num-` 是它自己的族）。`notes/` 下号解析不出的笔记（如 `notes/f-proof-x.md`）对 A/B 不算 —— 那是它们的正常产出面；D 另拒 `b-proof-`/`e-proof-`/`e-num-` 与自己的 `f-proof-`/`*-proof.md`。② 研究稿：`*-research.md` 对 D/M 拒（D 的每问题研究稿由 `D.write_report` 渲染、带携带单）；`RESEARCH` 名对 M 拒（D 的 `manuscripts/D/RESEARCH.md` 是它的交付物）。③ 论文对应表三份 `MAPPING.json`/`MAPPING.md`/`mapping-appendix.tex` 对**任何角色**拒（`doc.write_mapping` 从同一批行渲染）。④ 账本区 `data/`、`locks/`、`events.jsonl` 对任何角色拒（框架自己走 `Store`）。⑤ G 的论文正文（`manuscripts/G/` 下的 `.md`）G 自己也不许手写（由 `doc.build_document` 渲染，改稿走 `G.revise`、重画走 `G.refresh_markdown`）。⑥ 两族汇报稿（2026-11-27 起）：`a-report-`（A 的入库/检索汇报稿，产出角色 A）与 `c-analysis-`（C 的分析报告稿，产出角色 C）—— 它们只由各自写口落，任何角色手写都拒，产出角色自己那一族也一样（A 走自己的汇报动作、C 走报告登记那条路）。⑦ 研究稿的编号族（2026-11-27 起）：`d-research-`（D 的研究稿，产出角色 D）——只由 D 自己的产出动作落（发号 + 登记给实例 + 写稿头）；任何角色手写都拒。"
         }
       ]
     },
@@ -8008,14 +8023,14 @@
         "fs.edit"
       ],
       "key": "params",
-      "date": "2026-11-27",
-      "reason": "2026-11-27 MSOWN：族表新增 `a-report` / `c-analysis` / `d-research` 三族（一种角色一套稿号），保留表的 `path` 说明是那张表的人话翻译 ⇒ 补第 ⑥⑦ 条。参数面形状一格没动，只有 description 这串字变了（本条与 2026-11-17/11-22 那两次合并）。",
+      "date": "2026-11-30",
+      "reason": "2026-11-27 MSOWN：族表新增 `a-report` / `c-analysis` / `d-research` 三族（一种角色一套稿号），保留表的 `path` 说明是那张表的人话翻译 ⇒ 补第 ⑥⑦ 条。参数面形状一格没动，只有 description 这串字变了（本条与 2026-11-17/11-22 那两次合并）。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
       "edits": [
         {
           "op": "set_scalar",
           "path": "params/properties/path/description",
           "from": "相对工作区根的路径",
-          "to": "相对工作区根的路径。你自己要写的：正文落 `manuscripts/<你的角色>/`、草稿落 `work/<你的角色>/`、记录型内容进表；旧布局（2026-11-22 起不再支持）。保留面（`reserved_framework_artifact`）：以下都按**名字**判，换目录同样拒。① 四族手稿名 `f-proof-`/`b-proof-`/`e-proof-`/`e-num-`（产出角色 F / B / E / E）——除 E 自己的 `e-num-` 一族（草稿落 `work/E/e-num-*`，只有 E 自己能写）之外，**任何角色手写都拒**，产出角色自己那一族也一样（F 的 `f-proof-`、B 的 `b-proof-`、E 的 `e-proof-` 都由各自的动作渲染）。逐角色：A/B/D/F/G/L/M 四族全拒；E 拒 `f-proof-`/`b-proof-`/`e-proof-` 三族（`e-num-` 是它自己的族）。`notes/` 下号解析不出的笔记（如 `notes/f-proof-x.md`）对 A/B 不算 —— 那是它们的正常产出面；D 另拒 `b-proof-`/`e-proof-`/`e-num-` 与自己的 `f-proof-`/`*-proof.md`。② 研究稿：`*-research.md` 对 D/M 拒（D 的每问题研究稿由 `D.write_report` 渲染、带携带单）；`RESEARCH` 名对 M 拒（D 的 `manuscripts/D/RESEARCH.md` 是它的交付物）。③ 论文对应表三份 `MAPPING.json`/`MAPPING.md`/`mapping-appendix.tex` 对**任何角色**拒（`doc.write_mapping` 从同一批行渲染）。④ 账本区 `data/`、`locks/`、`events.jsonl` 对任何角色拒（框架自己走 `Store`）。⑤ G 的论文正文（`manuscripts/G/` 下的 `.md`）G 自己也不许手写（由 `doc.build_document` 渲染，改稿走 `G.revise`、重画走 `G.refresh_markdown`）。⑥ 两族汇报稿（2026-11-27 起）：`a-report-`（A 的入库/检索汇报稿，产出角色 A）与 `c-analysis-`（C 的分析报告稿，产出角色 C）—— 它们只由各自写口落，任何角色手写都拒，产出角色自己那一族也一样（A 走自己的汇报动作、C 走报告登记那条路）。⑦ 研究稿的编号族（2026-11-27 起）：`d-research-`（D 的研究稿，产出角色 D）——只由 D 自己的产出动作落（发号 + 登记给实例 + 写稿头）；任何角色手写都拒。"
+          "to": "相对工作区根的路径。你自己要写的：正文落 `manuscripts/<你的角色>/`、草稿落 `work/<你的角色>/`、记录型内容进表；旧布局（2026-11-22 起不再支持）。保留面（`reserved_framework_artifact`）：以下都按**名字**判，换目录同样拒。① 四族手稿名 `f-proof-`/`b-proof-`/`e-proof-`/`e-num-`（产出角色 F / B / E / E）——除 E 自己的 `e-num-` 一族（落 `manuscripts/E/e-num-*`，只有 E 自己能写）之外，**任何角色手写都拒**，产出角色自己那一族也一样（F 的 `f-proof-`、B 的 `b-proof-`、E 的 `e-proof-` 都由各自的动作渲染）。逐角色：A/B/D/F/G/L/M 四族全拒；E 拒 `f-proof-`/`b-proof-`/`e-proof-` 三族（`e-num-` 是它自己的族）。`notes/` 下号解析不出的笔记（如 `notes/f-proof-x.md`）对 A/B 不算 —— 那是它们的正常产出面；D 另拒 `b-proof-`/`e-proof-`/`e-num-` 与自己的 `f-proof-`/`*-proof.md`。② 研究稿：`*-research.md` 对 D/M 拒（D 的每问题研究稿由 `D.write_report` 渲染、带携带单）；`RESEARCH` 名对 M 拒（D 的 `manuscripts/D/RESEARCH.md` 是它的交付物）。③ 论文对应表三份 `MAPPING.json`/`MAPPING.md`/`mapping-appendix.tex` 对**任何角色**拒（`doc.write_mapping` 从同一批行渲染）。④ 账本区 `data/`、`locks/`、`events.jsonl` 对任何角色拒（框架自己走 `Store`）。⑤ G 的论文正文（`manuscripts/G/` 下的 `.md`）G 自己也不许手写（由 `doc.build_document` 渲染，改稿走 `G.revise`、重画走 `G.refresh_markdown`）。⑥ 两族汇报稿（2026-11-27 起）：`a-report-`（A 的入库/检索汇报稿，产出角色 A）与 `c-analysis-`（C 的分析报告稿，产出角色 C）—— 它们只由各自写口落，任何角色手写都拒，产出角色自己那一族也一样（A 走自己的汇报动作、C 走报告登记那条路）。⑦ 研究稿的编号族（2026-11-27 起）：`d-research-`（D 的研究稿，产出角色 D）——只由 D 自己的产出动作落（发号 + 登记给实例 + 写稿头）；任何角色手写都拒。"
         }
       ]
     },
@@ -8238,6 +8253,169 @@
           "op": "remove_item",
           "path": "roles",
           "item": "F"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "table.update"
+      ],
+      "key": "params",
+      "reason": "2026-11-29 修路（业主口径：V 判命题层 fault 之后，不许把改述版挂成同一命题的第二份证明继续 active；正确流程是 B 以数学错误理由判错 / 放弃，并补证伪论证）：`table.update` 的 `patch` 声明补 `statements` 的七个格 —— `status` / `kind` / `quote_reason`（`STATEMENT_META_PATCH_KEYS`）与 `construction` / `counterexample_valid` / `hard_to_prove` / `proof_no`（`STATEMENT_RETIRE_PATCH_KEYS`），四格证据键与终态白名单逐键对齐；`patch` 的 description 写清「判错写 `patch={\"status\":\"refuted\"}` + 三选一证据：`defect_ref` / `experiment_id` 走顶层、`construction` 写 patch」。这是把**已有的写口**补进声明面（不是新增写路）：handler 形参仍是 `table` / `id` / `patch` + 放弃七格，`construction` 等四格本来就走 `patch` 被 `Secretary.amend_statement_meta` 收下。`params` 其余格 / `returns` / `roles` / `tags` / `handler_name` 一字未动；`summary` 仍 ≤100 字、压缩批次比例仍 ≤75%。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
+      "date": "2026-11-30",
+      "edits": [
+        {
+          "op": "add_key",
+          "path": "params/properties/abandon_basis",
+          "value": {
+            "type": "string",
+            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到。只在 patch.status=abandoned 时用，且那时必填。"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/abandon_kind",
+          "value": {
+            "type": "string",
+            "enum": [
+              "math_error",
+              "difficulty",
+              "counterexample",
+              "space_too_large"
+            ],
+            "description": "换号理由的档（四档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）。只在 patch.status=abandoned 时用，且那时必填。"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/defect_ref",
+          "value": {
+            "type": "string",
+            "description": "math_error 档必填：`verifications/<6 位命题号>.jsonl#v-<6 位验证号>`，命题号必须是**被放弃的这条**；那一行要判「有毛病」且 proof_sha256 与现行证明一致（跨命题 / 陈旧 ⇒ 拒）。"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/difficulty",
+          "value": {
+            "type": "string",
+            "description": "difficulty 档必填：说清难在哪（缺哪条引理 / 哪一步的界对不上 / 哪条假设用不上）；秘书会判它是不是真困难、难在哪（没判成或判不是 ⇒ 拒）。"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/experiment_id",
+          "value": {
+            "type": "string",
+            "description": "counterexample 档必填：`experiments` 里那条反例实验的号 —— 那一行要 `result=refutes`、带非空反例、且检验的是被放弃的这一条（引一条不存在的实验 / 没反驳它的实验 / 另一条命题的反例 ⇒ 拒）。"
+          }
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/patch/description",
+          "from": "只写要改的字段",
+          "to": "只写要改的字段。改 `statements` 时：`status` / `kind` / `quote_reason` 就地改；**放弃**写 `{\"status\":\"abandoned\"}` + 顶层四档理由。**命题判错不在这里改**：`refuted` 只能经证伪通道（证伪论证稿 → 证伪形态 V 签 → `own.refute_by_sign`）；写 `{\"status\":\"refuted\"}` 或任何证伪证据格都会得到受控拒与指路（一个字节都不写）。"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/patch/properties",
+          "value": {
+            "status": {
+              "type": "string",
+              "description": "这一行的状态（含 refuted / abandoned 两个终态）。`refuted` 只能经证伪通道落，不在这里改。"
+            },
+            "kind": {
+              "type": "string",
+              "description": "命题类（theorem / lemma / proposition / corollary / conjecture / concept / definition）。"
+            },
+            "quote_reason": {
+              "type": "string",
+              "description": "这一行的理由正文；放弃 / 判错时不要手写时间戳。"
+            },
+            "construction": {
+              "type": "string",
+              "description": "证伪的老证据格（历史形状）：今天 `table.update` **不收**它 —— `refuted` 只能经证伪通道（证伪论证稿 → 证伪形态 V 签 → `own.refute_by_sign`）。给了它只会得到受控拒与指路（`refute_requires_refutation_channel`）。"
+            },
+            "counterexample_valid": {
+              "type": "boolean",
+              "description": "反例实验那一路的配套格（历史形状）：`table.update` 不再用它落 `refuted` —— 同上只能经证伪通道。"
+            },
+            "hard_to_prove": {
+              "type": "string",
+              "description": "「难以自证」那一档的理由（写在本 patch 里）；它不是终态，`status` 不动。"
+            },
+            "proof_no": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "`hard_to_prove` 指哪一份证明（缺省 1，写在本 patch 里）。"
+            }
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/salvaged",
+          "value": {
+            "type": "array",
+            "description": "difficulty 档可选（业主 2026-11-15：放弃时可以不指向任何引理；之后按正常流程注册新命题、再在后续动作里记成可取之处，是合法路径）。给了才逐条判：在册、status=active、kind=lemma、不是这条自己、正文与证明都在、有经手人（空壳 ⇒ abandon_salvaged_not_reviewable）；秘书同一问判它是不是从原证明拆出来的。判据不看 created_at —— 引理比被放弃的那一条晚注册不是问题。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "stmt_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stmt_id"
+              ]
+            }
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/space",
+          "value": {
+            "type": "object",
+            "description": "space_too_large 档必填：枚举参数与规模。可直接给各维区间（`[lo, hi]`）/ 枚举例数，也可给实验行那三格（`observations` / `certificate` / `search_bound`）—— 取 那一行那三格的既有规模字段；自由文本或读不出规模 ⇒ 拒。"
+          }
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/table/description",
+          "from": "17 张表之一",
+          "to": "16 张表之一"
+        },
+        {
+          "op": "remove_item",
+          "path": "params/properties/table/enum",
+          "item": "eval_results"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "lit.stage_withdraw"
+      ],
+      "key": "params",
+      "reason": "2026-11-30 收口（p347 之后）：本批修法动了这一格（params/properties/reason_code/enum：追加 'no_fulltext'；params/properties/reason_code/enum：追加 'extract_failed'；params/properties/reason_code/enum：追加 'metadata_only'）。按内容寻址把 baseline→现值 的整份差异逐项登记；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
+      "date": "2026-11-30",
+      "edits": [
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "no_fulltext"
+        },
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "extract_failed"
+        },
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "metadata_only"
         }
       ]
     }

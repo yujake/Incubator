@@ -5,7 +5,7 @@
 
 1. 五个格各自的三态：`present` / `absent` / `unreadable`。缺节必须是 `absent`
    （`value=None`、`source` 没有行号与 sha），不许拿别的节或整份全文顶替（D4 口径；
-   真机 `work/E/e-num-*` 没有 `## 证明` 就是这么被读错的）；
+   真机 `manuscripts/E/e-num-*` 没有 `## 证明` 就是这么被读错的）；
 2. `source` 是来源读数：节名 + 行号区间 + 那一格内容的 sha（`proof_text` 的 sha
    与签的 `proof_sha` 同一把尺：对正文文本、不 strip、不加换行）；
 3. 依赖表的三列必填解析（老盘带路径号那一列的四列仍读得回）与 `kind` 稿头声明；

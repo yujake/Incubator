@@ -3484,7 +3484,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "__init__.py": "包入口：包级版本号与公开面（`import agentflow` 的第一落点）",
     "__main__.py": "`python -m agentflow` 的入口（只做转发）",
     # `goal-7f5116c1` M6/M7：八个角色（除主控 M）都改成了包，一个动作一个文件
-    # （A 6 / B 10 / C 10 / D 14 / E 4 / F 5 / G 7 / H 5 个动作各自一个模块）+
+    # （A 6 / B 11 / C 10 / D 14 / E 4 / F 5 / G 7 / H 5 个动作各自一个模块）+
     # `core.py`（其余成员与 mixin 组装）+ `_support.py`（模块级 helper 与常量）+
     # `__main__.py`（`python -m agentflow.<角色>` 的自检入口）。
     # 拆法是逐字搬移（一次性证明 `temp/_m6_verify_verbatim.py`：28/28），这条清单守的是
@@ -3493,7 +3493,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # `test_packaging_action_counts_in_the_registry_match_the_live_action_tables`
     # 按 `capabilities.actions_for(角色)` 的现读核它们（改错一格就红 —— F-4，2026-11-20）。
     "agent_a/": "智能体 A：文献搜索（拆包：6 个动作各一个文件 + core + _support + __main__）",
-    "agent_b/": "智能体 B：文献整理（拆包：10 个动作各一个文件 + core + _support + __main__）",
+    "agent_b/": "智能体 B：文献整理（拆包：11 个动作各一个文件 + core + _support + __main__）",
     "agent_c/": "智能体 C：关系分析（拆包：10 个动作各一个文件 + core + _support + __main__）",
     "agent_d/": "智能体 D：研究循环（拆包：14 个动作各一个文件 + core + _support + __main__）",
     "agent_e/": "智能体 E：数值实验与形式化验证（拆包：4 个动作各一个文件 + core + _support + __main__）",
@@ -3721,6 +3721,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "v_ledger_write.py": "台账写口：追加 + 可撤回",
     "v_rowread.py": "行轴与签资格：轴只由秘书给，`ledger_axis` / `secretary_axis` 一族",
     "v_defect.py": "缺陷分类与投票（纯读）+ 硬禁令短语命中",
+    "v_defect_faultkind.py": "缺陷类别的读侧归类（2026-11-30 从 `v_defect.py` 搬出，为把那份文件拉回 800 行线内）：`fault_kind_of` + 形状谓词 —— 纯读、无副作用",
     "v_streak.py": "连续票与打回：同一份正文才算数",
     "v_sign.py": "签落位：台账与 `statements` 同一次写",
     "v_sign_flip.py": "签落位续：翻位 / 降级 / 签后义务",
@@ -3995,12 +3996,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 命题行上"的唯一写口。为什么必须是顶层：命题的写侧归秘书，而工具层 / 角色包都不许
     # 直接写 statements；判据要能被测试当普通函数直接喂 store（不建工具注册表、不起循环）。
     "statementrefute.py": "命题的另外两个终态（2026-11-13）：refute_statement（标记为错误："
-                          "证据三选一 —— 反例实验 / 一条构造 / 一行「有毛病」判词，载荷落 "
+                          "唯一的生产调用方是证伪通道 `refutation.refute_by_sign`（2026-11-29 "
+                          "收成内部实现；表外入口一律受控拒）；证据三选一 —— 反例实验 / 一条构造 / "
+                          "一行「有毛病」判词 —— 保留为内部/历史形状，载荷落 "
                           "`bits.voided_by`，证据判据全部转调 `evidencebits.void_refusal` / "
                           "`void`，不另造第二套）/ mark_hard_to_prove（优化栏写「难以自证」："
                           "只动 `bits.evidence.hard_to_prove_by_proof`，status 与占位签一个"
                           "字节不动）/ _write_row（整行重建 + `Statement.validate` + 单事务）"
-                          "—— 被 `Secretary.amend_statement_meta` 转调",
+                          "—— `refute_statement` 与证伪通道共用这一个 settle 点",
     # 2026-11-13（业主：台账命题「错误」与等级「错误」是同一个概念的两处读法，必须恒等；
     # 临时命题的 `refuted` 是另一件事，不参与这条恒等）：把"这条命题错了"收成一个读口。
     # 为什么必须是顶层：`agent_loop` / `closing` / `manuscriptretire` / `statementabandon` /
@@ -4271,6 +4274,27 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                        "paper_plan / count_manuscript_history —— 逐条命题的 kind / 稿 / 签 / "
                        "等级，加论文计划对照与 gaps（三态：读不到 = checked=false，"
                        "不折成「没有缺口」）；纯读、不注册工具",
+    # 2026-11-30（经验继承）：把一个既有工作区里被台账引用的资产复制进空工作区。
+    # 为什么必须是顶层模块而不是 `tools/` 下一件工具：它是工作区级的建库动作
+    # （写表 + 搬文件 + 重建 counters），不是模型的动作，也不该经工具面；同时
+    # `conductor.state` 的 `manuscript_assets` 读数与 `cli init --inherit-from`
+    # 都直接调它，两处要共用同一张引用面（`PATH_CELLS`）与同一个重编号算法。
+    # 按 800 行软基线拆成"入口 + 四个实现半"，入口只留编排（本仓既有拆分惯例）。
+    "inherit.py": "经验继承的入口与编排：`inherit_workspace`（先算表与文件、再建目标、"
+                  "事务写七张表、清 events/claims、重建 counters、两阶段落盘），并再导出"
+                  "四个实现半的公开名；纯读函数供 M 的 conductor.state 清点资产",
+    "inherit_closure.py": "经验继承（引用闭包）：`INHERIT_TABLES` / `PATH_CELLS` / "
+                          "`cited_closure` / `counters_for` —— 只认路径格与编号格，"
+                          "伴随件按固定规则；跳过的文件逐条带 reason（未引 / 运行时 / 表重建）",
+    "inherit_renumber.py": "经验继承（族内压实）：`renumber_plan` / `manuscript_counters` / "
+                           "单趟替换（避免重编号链被连改两次）—— "
+                           "映射先算、后落盘，与其它角色稿号无关",
+    "inherit_land.py": "经验继承（落盘半）：行重写（statements 五格 / experiments 三格）、"
+                       "稿头签块改写、签凭据与签索引路径同步、counters 写口、两阶段搬文件 —— "
+                       "不猜名字、只按算好的映射写",
+    "inherit_assets.py": "经验继承（资产清点读数）：`manuscript_assets` 的 by_family "
+                         "on_disk / cited / signed / uncited（三态：读不到给 null，不折成 0）—— "
+                         "纯读，不进收工门",
     # 2026-11-29（收口 E：体量软基线不许抬，按既有惯例拆宿主）：以下七个模块都是从
     # 越过 800 行 / 200 行线的宿主里逐字搬出的实现半，不是新能力、也不是新层级。
     # 为什么仍必须是顶层模块（而不是塞进某个包或 `tools/`）：它们服务的宿主本身就住在

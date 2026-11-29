@@ -53,7 +53,7 @@ def _row(st: Store, rel: str, *, code: str = "", roster_role: str = "") -> dict:
     ("manuscripts/F/f-proof-000001.md", "F"),
     ("manuscripts/B/b-proof-000001.md", "B"),
     ("manuscripts/E/e-proof-000001.md", "E"),
-    ("work/E/e-num-000001.md", "E"),
+    ("manuscripts/E/e-num-000001.md", "E"),
 ])
 def test_a_new_row_carries_the_path_family_role(tmp_path, rel, role):
     st = _ws(tmp_path)
@@ -75,7 +75,7 @@ def test_a_parent_roster_is_read_from_capabilities_not_a_literal():
     for rel, role in [("manuscripts/F/f-proof-000001.md", "F"),
                       ("manuscripts/B/b-proof-000001.md", "B"),
                       ("manuscripts/E/e-proof-000001.md", "E"),
-                      ("work/E/e-num-000001.md", "E")]:
+                      ("manuscripts/E/e-num-000001.md", "E")]:
         prod = MS.producer_of(rel, child_role="V")
         assert prod["in_parent_roster"] is True, (rel, prod)
         assert role in (got["parents"] or []), (role, got)

@@ -24,7 +24,7 @@ F / D / M 有各自的族，而 E / G / L 一行都没有；D 也只有自己那
 
 | 组 | 旧锚反向（保留表那一档） | 新落点反向（角色目录闸） | 正向（属于它的那一格） |
 |---|---|---|---|
-| E | 写 `reports/{f,b,e}-proof-*` ⇒ 受控拒 | 写 `manuscripts/F` / `manuscripts/B` 下的 `<族>-proof-*` ⇒ 受控拒 | 写 `work/E/e-num-*`（E 的普通数值族）⇒ 仍 ok |
+| E | 写 `reports/{f,b,e}-proof-*` ⇒ 受控拒 | 写 `manuscripts/F` / `manuscripts/B` 下的 `<族>-proof-*` ⇒ 受控拒 | 写 `manuscripts/E/e-num-*`（E 的普通数值族）⇒ 仍 ok |
 | G | 同上 ⇒ 受控拒 | 写 `manuscripts/{F,B,E}` 下的 `<族>-proof-*` ⇒ 受控拒 | 写 `out/package/main.tex`（G 的排版产物）⇒ 仍 ok |
 | L | 同上 ⇒ 受控拒 | 同上 ⇒ 受控拒 | 写 `code/formal/<名>.lean`（L 的形式化落点）⇒ 仍 ok |
 | D | 写 `reports/{b,e}-proof-*` 与 `reports/e-num-*` ⇒ 受控拒 | 写 `manuscripts/B` / `manuscripts/E` / `work/E` 下非族名的路径 ⇒ 受控拒 | 写 `manuscripts/D/RESEARCH.md`（D 的研究手稿）⇒ 仍 ok |
@@ -239,7 +239,7 @@ def test_e_may_still_write_its_own_numeric_family(tmp_path: pathlib.Path) -> Non
     与落在哪个目录无关 —— 所以只换落点，判据要证明的东西一个字没变。
     """
     root, reg = _ws(tmp_path)
-    rel = "work/E/e-num-000001.md"
+    rel = "manuscripts/E/e-num-000001.md"
     res = _call(reg, "E", "fs.write", path=rel, content="## 命题\n\n## 数值结果\n")
     assert res.ok is True, ("E 自己的数值族被误伤了", res)
     assert (root / rel).is_file()

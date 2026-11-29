@@ -94,21 +94,21 @@ def test_a_e_cannot_hand_write_its_own_proof_manuscript(tmp_path: pathlib.Path) 
     assert res.meta.get("role") == "E", res.meta
     assert not (root / rel).exists(), "被拒了却仍落盘"
     error = str(res.error or "")
-    for hint in ("verify.run_experiment", "work/E/", "exhaustionreport.land_manuscript"):
+    for hint in ("verify.run_experiment", "manuscripts/E/", "exhaustionreport.land_manuscript"):
         assert hint in error, f"拒信没给 E 的出路 {hint!r}：{error}"
 
 
-# ---------------------------------------------------------------- b：E 自己的草稿族
+# ---------------------------------------------------------------- b：E 自己的数值族
 
 
 def test_b_e_may_still_write_its_own_numeric_draft(tmp_path: pathlib.Path) -> None:
-    """b（正控）：E 写 `work/E/e-num-000000.md` 仍然放行 —— 锚只锚证明族，不锚草稿面。"""
-    rel = "work/E/e-num-000000.md"
+    """b（正控）：E 写 `manuscripts/E/e-num-000000.md` 仍然放行 —— 锚只锚证明族，不锚数值族。"""
+    rel = "manuscripts/E/e-num-000000.md"
     assert FT._reserved_artifact_rule(rel, "E") is None, (
-        "E 自己的数值草稿被表接住了 ⇒ b 的正控不成立（这一族是草稿，不是正文手稿）")
+        "E 自己的数值族被表接住了 ⇒ b 的正控不成立（这一族由 E 的产出动作落）")
     root, reg = _ws(tmp_path)
     res = _call(reg, "E", rel)
-    assert res.ok is True, ("E 自己的数值草稿被误伤了", res.to_dict())
+    assert res.ok is True, ("E 自己的数值族被误伤了", res.to_dict())
     assert (root / rel).is_file(), "放行了却没落盘"
 
 

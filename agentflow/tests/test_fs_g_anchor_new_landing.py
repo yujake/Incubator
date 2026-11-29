@@ -281,7 +281,7 @@ def _producer_barred_families() -> dict[str, str]:
     - 四族的目录取自 `manuscriptfamily.DIR_OF`（目录的唯一真身），产出角色 = 目录第二段；
     - 「产出角色自己也不可手写」= 拿该族的规范名当路径真探一次保留表
       （`_reserved_artifact_rule(规范名, 产出角色)` 不是 `None`）—— 探的是表，不是注释。
-      `e-num` 因此不在里面：`work/E/e-num-*` 是 E 的草稿正控（判据 b 的既有口径），
+      `e-num` 因此不在里面：`manuscripts/E/e-num-*` 是 E 的草稿正控（判据 b 的既有口径），
       产出者本人可写；
     - G 的论文正文不是 `manuscriptfamily` 的四族之一（它是 `documents` 的渲染产物）：
       锚是 `G_MANUSCRIPT_DIR`，产出角色 G，同一条探法。

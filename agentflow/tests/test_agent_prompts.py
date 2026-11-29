@@ -2750,7 +2750,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION = "p346"
+_FROZEN_PROMPT_VERSION = "p349"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3026,17 +3026,17 @@ _FROZEN_PROMPT_VERSION = "p346"
 #:   是因为"模型读到的 F 动作提示词"确实换了一份。这也说明这张表钉的是 system 段，
 #:   钉不住动作提示词那一面。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
-    "A": "836a1db28d1085f8924c73925286c85cbe7d96324f98a5ca0f02b82197ebbe9c",
-    "B": "88c0686239afda50ce213fef9b4c845afcf8531f5f8c4afdc6286824d7f5c2ac",
+    "A": "189c29136af578c7e2650683e2360508f34099ea32c611770252f10238308932",
+    "B": "f890e45e0359923a5d9dadfbee10dee51a07a4dcc31fb10d60de3874ca77868f",
     "C": "026446cb8edb3ed3c0c589e63541b8993803a9d318466ad5b03a9fba4c36c139",
-    "D": "320169fad5b99139a09c52d5288937537125aaa9dd41eba7046300ea95ef274e",
-    "E": "76acdaa63cec0d0103776951237a370396af172af0a1c0791d7e2f802bc7c9ca",
-    "F": "eb0da038536dfca1585d14d944273e7ea43604367d64a162bce3d2a640fdceaf",
-    "G": "9d5bf9042fd2684e92f2871356fe43b2358c306399ea639ed728afbd9d2fde79",
-    "H": "d666ecb2f6eb64fbb5a82b1702274856b052771d1be6db974d749cc45c5679b7",
+    "D": "6803368a5fafc5fa7030097b6a60fae602ffb0eadf64e9297c7828d1b48b0286",
+    "E": "160725ffb7661dadee33ef4d3f28e1ec95af39117765786e7f78c0d8796d2598",
+    "F": "3f09d651173d2b9e8819b5b437223ccc114ace68fb4e5667e2579ae21688ecdc",
+    "G": "31de699d2014ffc6468571e27a1e78a2e2126ee13c710f48cf29e990a1b1f778",
+    "H": "b8e6bb0151f717073f601920f2642c253935a27d673abd8c0e751edeeaa6e867",
     "V": "99d76ed18e93e98a08f2859d555845ee8dd11a35781044200f0a3a1bbe93f762",
     "L": "76651ffb3fbc7da49e3a0f55d314eb9e6e187d8620f728ad762cb23200aff545",
-    "M": "e360b4dce7cf99a455d34832458593aadd73356c12c04f2772bc2f0ff197f977",
+    "M": "1ee10608f4544188de8ae074468ed77afc4be649fda0a15060b61a26dca09713",
 }
 
 

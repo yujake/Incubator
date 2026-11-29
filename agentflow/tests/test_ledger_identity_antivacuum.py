@@ -84,7 +84,11 @@ def test_the_one_row_criterion_goes_red_when_the_key_goes_back_to_the_task_names
         ("secretary:V", "rc2-main-chain"), ("secretary:V", "rc2-main-chain"),
         ("secretary:V", "rc2-main-chain"), ("secretary:B", "rc2-main-chain"),
     ], reading["duplicates"]
-    assert (reading["calls"], reading["rows"]) == (16, 12), reading["calls"]
+    assert (reading["calls"], reading["rows"]) == (19, 15), (reading["calls"], reading["rows"])
+    # 结构不变量：被吞掉的每一笔 = 总调用 − 账本行（改前这里是 19−15=4，与上面那 4 笔
+    # 逐笔对上；2026-11-29 本批的链比 RC2 多 3 次真调用 —— 19 次而不是 16，吞账笔数
+    # 未变，所以这一格照样承重）。
+    assert reading["calls"] - reading["rows"] == len(reading["duplicates"]), reading
     # 判据②不受影响：键改回旧形态只吞账，不改事件落在哪个会话文件上。
     assert _session_problems(_session_split(got["ws"])) == [], (
         "这一半反真空把判据②也弄红了 ⇒ 两条判据不独立，读数分不清该修哪一处")
@@ -140,10 +144,14 @@ def test_the_exact_rc2_readings_come_back_when_all_three_halves_are_reverted(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """三半一起改回旧形态 ⇒ 逐字复现 RC2 的 6 笔吞账 + 7 条缺省会话。
 
-    这是"改前红"的忠实重现：16 次真调用、账本 10 行（+2 行召唤结算 = 12）、
+    这是"改前红"的忠实重现：19 次真调用、账本 13 行（+2 行召唤结算 = 15）、
     `duplicate` 6 笔（V ×2、secretary:V ×3、secretary:B ×1）、
     缺省会话 7 条（V ×3、secretary:V ×3、secretary:B ×1）。修复后的读数见
     `tests/test_rehearsal_cli_proof_main_chain.py` 的两条正控。
+
+    2026-11-29（本批）：链上的真调用从 RC2 的 16 次变成 19 次（多出来的 3 次是产品
+    这一批新增的判断面），吞账仍是 6 笔、缺省会话仍是 7 条 —— 读数按现口径更新，
+    判据与反真空的形态一个字没动。
     """
     got = _old_form_run(tmp_path, monkeypatch, legacy_key=True,
                         skip_v_seam=True, no_ambient_sid=True)
@@ -154,8 +162,9 @@ def test_the_exact_rc2_readings_come_back_when_all_three_halves_are_reverted(
           f"elsewhere={[c['role'] for c in split['elsewhere']]}")
     assert _one_row_per_call_problems(reading), "全旧形态下判据①仍绿 ⇒ 它不承重"
     assert _session_problems(split), "全旧形态下判据②仍绿 ⇒ 它不承重"
-    assert reading["calls"] == 16, reading["calls"]
-    assert reading["rows"] == 10, reading["rows"]
+    assert reading["calls"] == 19, reading["calls"]
+    assert reading["rows"] == 13, reading["rows"]
+    assert reading["calls"] - reading["rows"] == len(reading["duplicates"]), reading
     assert [c["role"] for c in reading["duplicates"]] == [
         "V", "secretary:V", "secretary:V", "secretary:V", "secretary:B", "V"]
     assert len(split["elsewhere"]) == 7, split["elsewhere"]

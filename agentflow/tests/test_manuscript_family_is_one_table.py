@@ -35,9 +35,10 @@ NAME_CASES: tuple[tuple[str, str, int], ...] = (
     ("e-num", "000012", 1),
 )
 
-#: 目录是身份的一部分：一族只认它自己的目录（`manuscripts/F|B|E/`；`e-num` 是
-#: `work/E/`）；其余（含没有目录）读成历史档。`CANONICAL` 是占位符 —— 由 `rel_for`
-#: 换成该族自己的目录（2026-11-22 业主裁定：正文按角色分目录）。
+#: 目录是身份的一部分：一族只认它自己的目录（`manuscripts/F|B|E/`；`e-num` 与
+#: `e-proof` 同住 `manuscripts/E/`）；其余目录读成历史档（`e-num` 例外：2026-11-29
+#: 业主裁定「不做兼容」⇒ 旧落点上的 e-num 名字读成 `unrecognized`）。`CANONICAL` 是
+#: 占位符 —— 由 `rel_for` 换成该族自己的目录（2026-11-22 业主裁定：正文按角色分目录）。
 CANONICAL = "__canonical__"
 DIRECTORIES: tuple[str, ...] = (CANONICAL, "reports", "notes", "out", "")
 
@@ -150,9 +151,10 @@ def test_every_family_suffix_and_directory_round_trips(
         family: str, manuscript_id: str, proof_no: int, directory: str) -> None:
     """四族 × 后缀 × 目录的往返读数（设计 3.6 g；这是本文件的主判据）。
 
-    `reports/` 下：`tier=family`、族 / 号 / 证明号逐字读回、签的载体按族判。
-    别的目录：同一个名字读成 `legacy`（目录是身份的一部分），`proof_no=0`、
-    规范名指回 `reports/` 那一份。
+    `CANONICAL` 下：`tier=family`、族 / 号 / 证明号逐字读回、签的载体按族判。
+    `e-num` 的非 canonical 目录：`tier=unrecognized`（2026-11-29 业主裁定「不做兼容」，
+    旧盘文件先迁移；旧落点不读成 legacy）。其余族的非 canonical 目录：同一个名字读成
+    `legacy`（目录是身份的一部分），`proof_no=0`，规范名指回 canonical 那一份。
     """
     rel = rel_for(family, manuscript_id, proof_no, directory)
     reading = MF.classify_manuscript(rel)
@@ -178,6 +180,20 @@ def test_every_family_suffix_and_directory_round_trips(
             # （可签）。新稿不再写这种名字（`AgentF.manuscript_path` 只按稿号）。
             assert carrier["ok"] is True, carrier
             assert carrier["code"] == ""
+    elif family == "e-num":
+        # 不做兼容：名字对、目录不是 canonical ⇒ 不是 e-num 稿，也不是 legacy 档。
+        assert reading["tier"] == MF.TIER_UNRECOGNIZED, reading
+        assert reading["family"] == ""
+        assert reading["name_family"] == family
+        assert reading["id"] == manuscript_id
+        assert reading["proof_no"] == 0
+        assert reading["code"] == MF.CODE_NOT_MANUSCRIPT
+        assert "manuscripts/E/" in reading["why"]
+        assert "不认成 e-num 稿" in reading["why"]
+        assert parsed["tier"] == MF.TIER_UNRECOGNIZED
+        assert parsed["is_family"] is False
+        assert carrier["ok"] is False
+        assert carrier["code"] == MF.CODE_NOT_MANUSCRIPT
     else:
         assert reading["tier"] == MF.TIER_LEGACY, reading
         assert reading["family"] == MF.LEGACY_FAMILY
@@ -257,7 +273,7 @@ def test_the_legacy_judge_rejects_a_formal_reading_of_v2() -> None:
     "manuscripts/B/b-proof-000003-p0.md",
     "manuscripts/B/b-proof-000003-pabc.md",
     "manuscripts/B/b-proof-000003-p01.md",
-    "work/E/e-num-000012-p2.md",
+    "manuscripts/E/e-num-000012-p2.md",
     "manuscripts/B/b-proof-plan-0001.md",
 ])
 def test_bad_names_are_neither_family_nor_legacy(rel: str) -> None:
@@ -307,7 +323,7 @@ def test_sign_carrier_is_exactly_three_families_in_reports() -> None:
         "manuscripts/B/b-proof-000000.md": True,
         "manuscripts/E/e-proof-000012.md": True,
         "manuscripts/F/f-proof-plan-0001.md": True,
-        "work/E/e-num-000012.md": False,
+        "manuscripts/E/e-num-000012.md": False,
         "notes/f-proof-000000.md": False,
         "notes/b-proof-000000.md": False,
         "notes/e-proof-000012.md": False,
@@ -410,7 +426,7 @@ def test_parse_keeps_the_legacy_compatibility_readings() -> None:
     """
     keys = {"checked", "family", "is_family", "manuscript_id", "proof_no", "code",
             "reason", "name", "tier", "canonical"}
-    parsed = MF.parse("work/E/e-num-000012.md")
+    parsed = MF.parse("manuscripts/E/e-num-000012.md")
     assert keys <= set(parsed)
     assert parsed["family"] == "e-num"
     assert parsed["tier"] == MF.TIER_FAMILY

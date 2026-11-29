@@ -12,7 +12,7 @@
 | # | 文案改成 | 真身（判据指向的东西） | 反真空 |
 |---|---|---|---|
 | ① | 默认路径 + 直登读数 | `readings.literature_intake`（`litstage.intake_provenance`） | 塞回「不许跳过建候选」⇒ 红 |
-| ② | 建议换规范术语 | `no_result_topics` / `no_result_repeated_topics`（`closing._leg_reading`） | 塞回「必须换规范术语」⇒ 红 |
+| ② | 建议换规范术语 | `all_rejected_topics` / `rejection_reasons`（`closing.py` 现算；旧 `no_result_repeated_topics` 随 `no_results` 撤档退场） | 塞回「必须换规范术语」⇒ 红 |
 | ③ | 开稿是框架、洗是 B；纪律不是闸 | `stage_two.washed_count` / `unwashed` / `statements_unoptimized` | 塞回「不许把先攒着当排期」⇒ 红 |
 | ④ | 模型面删 `?sleep` | 声明仍在 + `capabilities.PARAM_SEAMS`（只服务夹具） | 在渲染行塞回 `?sleep` ⇒ 红 |
 | ⑤ | 回执建议写 | `literature_pending` 第八格（blocker） | 塞回「回执里必须写」⇒ 红 |
@@ -63,10 +63,14 @@ def _p2(t: dict[str, str]) -> list[str]:
             bad.append(f"② {where}: 还写着「必须换规范术语」（只有读数、没有闸）")
         if "换规范术语再查一次" not in t[where] and "换规范术语重查一次" not in t[where]:
             bad.append(f"② {where}: 丢了「换规范术语再查一次」这个锚")
-    if "no_result_repeated_topics" not in t["A"]:
-        bad.append("② A 的题面没指向 `no_result_repeated_topics`")
-    if "no_result_repeated_topics" not in t["A-manual"]:
-        bad.append("② A 的手册没指向 `no_result_repeated_topics`")
+    # 2026-11-29：`no_result_repeated_topics` 随 `no_results` 撤档一起退场（那一格
+    # 读的是"同一 topic 在 no_results 之后又原样提交"—— 新词表下没有 no_results 行，
+    # 这条读数不再有对象）。现在真身是收工门给的两格：`all_rejected_topics` 与
+    # `rejection_reasons`（`closing.py` 现算；A 的手册已按新口径写）。
+    if "all_rejected_topics" not in t["A"]:
+        bad.append("② A 的题面没指向 `all_rejected_topics`")
+    if "all_rejected_topics" not in t["A-manual"]:
+        bad.append("② A 的手册没指向 `all_rejected_topics`")
     return bad
 
 

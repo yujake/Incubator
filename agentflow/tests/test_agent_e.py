@@ -215,7 +215,7 @@ def test_run_experiment_records_row_with_hash_and_exit_code(store):
     # `exhaustion_report`（②③ 那份读数落没落盘的事实），与 `conclusion_source`
     # 同一性质：框架自己的读数，不是脚本自报的。所以它们也排除在"逐字不动"之外。
     #
-    # 2026-11-08（业主裁定：E 的普通数值实验也落 `work/E/e-num-<实验号>.md` 手稿）：
+    # 2026-11-08（业主裁定：E 的普通数值实验也落 `manuscripts/E/e-num-<实验号>.md` 手稿）：
     # 框架再写一格 `numeric_manuscript` —— 落盘事实（path / bytes / sha256 / ok /
     # problems / experiment_id / at）。它同样不是脚本自报的读数，但不是"可以不看"的
     # 那一类：D 提交「有数值实验支持的强猜想」时指的就是这一份。所以这里把它逐格钉住
@@ -230,7 +230,7 @@ def test_run_experiment_records_row_with_hash_and_exit_code(store):
     assert {k: script[k] for k in ("grid", "max_err")} == {"grid": 64, "max_err": 1e-9}
     # 这一格必须真的在，且指的就是这一条实验的稿（落点按实验号定，判不了就红）：
     num = script["numeric_manuscript"]
-    assert num["path"] == f"work/E/e-num-{out['experiment_id']}.md", num
+    assert num["path"] == f"manuscripts/E/e-num-{out['experiment_id']}.md", num
     assert re.fullmatch(r"[0-9a-f]{64}", str(num["sha256"] or "")), num
     assert num["ok"] is True and num["problems"] == [], num
     assert num["sha256"] == hashlib.sha256(
@@ -958,3 +958,4 @@ def test_docstring_guard_negative_control_four_item_version_goes_red():
         "3. 没查成（" + " / ".join(f"`{r}`" for r in AE._NOT_CHECKED_REASONS) + "）⇒ 同上。\n",
     )
     assert AE._docstring_not_checked_reasons(fixed) >= set(AE._NOT_CHECKED_REASONS)
+

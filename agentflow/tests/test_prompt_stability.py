@@ -1562,7 +1562,7 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
                "boundary 补三条（对象是证明正文不是命题措辞 / 已签稿只读先开副本 / 一批录完"
                "紧接着做二阶段），deliverable 与 stance 各补优化面；`b_ingest_policy.py` 补"
                "「第二阶段只看逐份 optimized 那一格、不再判签」与「录完回执点名二阶段欠账」；"
-               "`b_sign_policy.py` 补「洗稿 → 重拿 V 签 → 精准替换」三步；`specs/m.py` 补一条"
+               "`b_sign_policy.py` 补「优化 → 重拿 V 签 → 精准替换」三步；`specs/m.py` 补一条"
                "派活时机（B 交回机械录入回执 ⇒ 下一步派二阶段）；`agent_skills` 的 B 手册新增"
                "「优化-登记完一批就逐个洗」。变化格 = B / M（A / D / E 的现值差异来自并行路的"
                "未提交改动，本路不认领，冻结时按现算值一并落）。本笔只换段文本，没有哪一格"
@@ -1958,6 +1958,15 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p346", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p346（2026-11-29 收口第四段）：压回 M 政策体量（26886→26883，上限 26885 未动），删的是「框架自己的产出」里冗余的「自己的」三字；键集未变"},
+    {"version": "p347", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p347（2026-11-29/30 收口）：本批六条收口修法一次进账（证伪通道入口与短路口收口、二阶段 R1/R2/R4/R5/R8、优化流程对齐与欠优化收工闸、检索终局具体化与候选入口、E 侧落点迁 manuscripts/E、术语洗稿→优化）；键集未变"},
+    {"version": "p348", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p348（2026-11-30）：把本批新增口径吃掉的篇幅压回来 —— M_policy 27833→26820、M 渲染面 113177→112083、D 的 abandon 条目 1063→896，上限一格未抬；义务条目 104 条与原子规则 90 条逐条仍在；键集未变"},
+    {"version": "p349", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p349（2026-11-30）：收口 #89 的三处模型可见文本 —— A 的 lit.admit 改成可执行形状 items=[{slot,availability}]、B 去掉 table.update(status=refuted) 的调用形、specs/b.py 的 returns 去掉实现名 refutation.py；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

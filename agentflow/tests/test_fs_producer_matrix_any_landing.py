@@ -293,7 +293,7 @@ def test_b_the_exemptions_are_exactly_as_before(tmp_path: pathlib.Path) -> None:
     assert wrong == [], ("既有豁免被本笔改动了：" + repr(wrong))
 
     # E 的 e-num 草稿正控（判据 a 已经逐格读过，这里单独钉"真的落盘"）。
-    e_rel = "work/E/e-num-000001.md"
+    e_rel = "manuscripts/E/e-num-000001.md"
     got = _call(reg, "E", e_rel)
     assert got.ok is True, ("E 自己的数值草稿被误伤了", str(got.error or "")[:120])
     assert (root / e_rel).is_file(), "E 的草稿放行了却没落盘"

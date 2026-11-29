@@ -5,7 +5,7 @@
 
 - 第一阶段 = 机械录入：F / E 的证明原文 + 那一份已有的 V 签，几乎自动录入 —— 快录。
   只有「自己分析引文落稿」那一档要花力气。
-- 第二阶段 = 逐个优化：洗稿 → 重拿 V 签 → 精准替换（旧正文进 `proof_history`）
+- 第二阶段 = 逐个优化：优化 → 重拿 V 签 → 精准替换（旧正文进 `proof_history`）
   → 置逐份的 `optimized` 为 true。
 - 业主 2026-11-02 逐字：「总之都要洗一遍。洗过的肯定能保证 V 签。所以二阶段只用看是否优化过」。
   ⇒ 第二阶段只看这一份优化过没有（逐份的 `optimized` 格），不再判签：
@@ -36,7 +36,7 @@
 |---|---|
 | a | 渲染产物的「职责是：」那一行里读到「快录」与「二阶段（逐个优化）」两个锚点 |
 | a2 | 同一个短语也在 `ROLE_BRIEFS["B"].duty` 里（是职责档，不是 policy 里那句时机） |
-| a3 | 二阶段的形状写在 B 的可见面上：洗稿 / 重拿 V 签 / 精准替换 / `proof_history` / 逐份 `optimized_by_proof` |
+| a3 | 二阶段的形状写在 B 的可见面上：优化 / 重拿 V 签 / 精准替换 / `proof_history` / 逐份 `optimized_by_proof` |
 | b | 渲染后的 M 提示词里有同一行把「B 交回登记」与「二阶段（逐个优化）」连起来的时机 |
 | c | `optimized_signature` 语义链未动：没签 ⇒ 打不上 true（`no_sign`）；签盖的不是这一版 ⇒ `sha_mismatch`；签真盖住 ⇒ `true` |
 | d | 反真空：把 a 那一段从渲染产物里抠掉 ⇒ 同一个检查器必红；把 b 那一句抠掉 ⇒ 同样必红 |
@@ -60,7 +60,7 @@ from agentflow.tools import build_registry
 DUTY_NEEDLES: tuple[str, ...] = ("快录", "二阶段（逐个优化）")
 
 #: 二阶段的形状（真源那三步 + 两个落点；都要在 B 的可见面上）。
-STAGE_TWO_SHAPE: tuple[str, ...] = ("洗稿", "重拿 V 签", "精准替换",
+STAGE_TWO_SHAPE: tuple[str, ...] = ("优化", "重拿 V 签", "精准替换",
                                     "proof_history", "optimized_by_proof")
 
 #: M 的派活时机：同一行里这两个锚点必须同时出现（「B 交回」在前、「二阶段」在后）。

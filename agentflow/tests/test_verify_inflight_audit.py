@@ -42,7 +42,7 @@ def _queue(st: Store, n: int, *, by: str = "agent-C", start: int = 1, done: bool
             row = S.SearchRequest(
                 request_id=f"r-{i:04d}", timestamp=TS, topic=f"占位主题{i}", mode="topical",
                 content_description="", done=done, submitted_by=by,
-                outcome=("no_results" if done else None),
+                outcome=("all_rejected" if done else None),
             )
             row.validate()
             tx.upsert("search_requests", row.to_dict(), note="fixture")

@@ -293,6 +293,10 @@ def test_search_literature_enqueues_and_returns_the_registered_rows(store):
     改后仍守原来那件事，拆成两拍：第一拍"入队 + 真查到 + 进待裁列表"，
     第二拍"A 逐条判收之后文献真的在库里"。两拍之间那个读数（`待裁 1 条`）是
     原来 `outcome=ok` 承担的那句话："这一问查到了，不是没查到"。
+
+    2026-11-29 业主裁定后：可下载的候选已进表 ⇒ 请求行先留 `outcome=None`
+    （"等 A 判收"不是终局档），由 `lit.admit_all` 收成 `ok` / `all_rejected`；
+    `no_results` 已从词表撤掉。
     """
     provider = StubProvider([_cand()])
     a = _agent_a(store, provider, OkDownloader())
@@ -303,7 +307,7 @@ def test_search_literature_enqueues_and_returns_the_registered_rows(store):
     assert out["ok"] is True and out["admitted"] is True, out
     assert out["request_id"] and out["request_id"].startswith("r-"), out
     assert out["done"] is True, out
-    assert out["outcome"] == "no_results", out
+    assert out["outcome"] is None, out
     assert out["registered"] == 0, out
     assert "待裁 1 条" in str(out["last_error"]), out["last_error"]
     rows = store.rows("search_requests")
@@ -324,11 +328,17 @@ def test_search_literature_enqueues_and_returns_the_registered_rows(store):
     assert got["admitted"][0]["lit_id"] == lit[0]["lit_id"]
 
 
-def test_search_literature_reports_no_results_as_an_outcome_not_an_error(store):
-    """查了但零命中 ⇒ `no_results`（有效结论），而不是错误、也不是异常。"""
+def test_search_literature_reports_zero_records_as_a_concrete_outcome(store):
+    """查了、各源正常、一条题录都没有 ⇒ `all_rejected` + 「查无此文」的具体读数。
+
+    2026-11-29 业主裁定：「no_results 是模糊读数」—— 查无此文这一档现在用请求级
+    `all_rejected`（没有可收录的）＋ `last_error` 里逐字「查无此文」表达，
+    不再折成一句谁都能用的 `no_results`。
+    """
     a = _agent_a(store, StubProvider([]), OkDownloader())
     out = a.search_literature(topic="there is no such paper anywhere")
-    assert out["ok"] is True and out["outcome"] == "no_results", out
+    assert out["ok"] is True and out["outcome"] == "all_rejected", out
+    assert "查无此文" in str(out["last_error"]), out["last_error"]
     assert out["result_lit_ids"] == [] and store.rows("literature") == []
 
 
@@ -548,7 +558,9 @@ def test_a_query_that_cannot_be_sent_is_not_retried(store):
     assert first.processed == 1, first.to_dict()
     row = store.rows("search_requests")[0]
     assert row["done"] is True, f"第三态必须当场终结，实得 done={row['done']} lease={row['lease_until']}"
-    assert row["outcome"] == "search_failed", row
+    # 2026-11-29：这一档有了自己的具体终局（`query_not_applicable`），
+    # 不再折进 `search_failed`（那是"下载不到"，两件事处置不同）。
+    assert row["outcome"] == "query_not_applicable", row
     assert row["lease_until"] is None, "终结了就不该再留退避租约"
     assert P.QUERY_NOT_APPLICABLE_CJK in str(row["last_error"]), row["last_error"]
     assert "重试不会变" in str(row["last_error"]), row["last_error"]
@@ -679,8 +691,12 @@ def test_provider_exception_marks_done_after_attempts_exhausted(store):
     assert "network down" in (req["last_error"] or "")
 
 
-def test_gives_up_after_max_attempts(store):
-    """尝试次数用尽后必须显式放弃：done=true 且 last_error 含"超过最大尝试次数"。"""
+def test_exhausted_attempts_land_in_a_concrete_terminal(store):
+    """试满上限也不写"放弃"：收成 `search_failed`（下载不到）+ 重试次数读数。
+
+    2026-11-29 业主裁定撤掉 `gave_up`（「没什么卡死的说法」）：这一档现在写
+    "下载不到：已重试 N 次仍拿不到文件"，与"限流/404"同一档、同一个处置。
+    """
     provider = StubProvider(error=RuntimeError("boom"))
     a = _agent_a(store, provider, None, max_attempts=2)
     # 模拟"前 2 次尝试已失败但没提交完成标志"（崩溃恢复路径）
@@ -689,13 +705,15 @@ def test_gives_up_after_max_attempts(store):
     a.run_once()
     req = store.rows("search_requests")[0]
     assert req["done"] is True
-    assert "超过最大尝试次数" in (req["last_error"] or "")
+    assert req["outcome"] == "search_failed", req
+    assert "下载不到" in (req["last_error"] or ""), req["last_error"]
+    assert "已重试 2 次" in (req["last_error"] or ""), req["last_error"]
     assert req["claimed_by"] is None and req["lease_until"] is None
-    assert provider.calls == [], "放弃时不应再去调 provider"
+    assert provider.calls == [], "试满上限时不应再去调 provider"
 
 
-def test_give_up_path_is_also_reached_by_extra_attempts(store):
-    """max_attempts+1 次调用后也必须是"显式放弃"状态（不能再无限重试）。"""
+def test_exhausted_path_is_also_reached_by_extra_attempts(store):
+    """max_attempts+1 次调用后也必须是具体终局（不能再无限重试）。"""
     provider = StubProvider(error=RuntimeError("boom"))
     a = _agent_a(store, provider, None, max_attempts=1)
     add_request(store, "r-0001", attempts=1)
@@ -703,18 +721,19 @@ def test_give_up_path_is_also_reached_by_extra_attempts(store):
         a.run_once()
     req = store.rows("search_requests")[0]
     assert req["done"] is True
-    assert "超过最大尝试次数" in (req["last_error"] or "")
+    assert req["outcome"] == "search_failed", req
+    assert "下载不到" in (req["last_error"] or ""), req["last_error"]
 
 
 # --------------------------------------------------------------------------- 终局语义（§1.1 / §5.3）
 
 
 def test_empty_search_result_marks_done_without_crashing(store):
-    """provider 返回空结果是合法常态：应记 done=true + outcome=no_results，而不是抛异常卡死。
+    """provider 返回空结果是合法常态：应记 done=true + 具体终局，而不是抛异常卡死。
 
-    原先实现（无结果且无报错）把 done 置真却不给任何原因，触发 schema 不变量
-    的 ValueError；异常抛出后请求仍保留租约与 done=false，队列被堵到租约过期。
-    修复后由 `outcome` 字段显式表达"搜索过了，确实没有命中"。
+    2026-11-29 业主裁定：「no_results 是模糊读数」—— 各源正常返回、0 条题录这一档
+    收成 `all_rejected`（没有可收录的），`last_error` 逐字写明「查无此文」，
+    并与「下载不到」分开。
     """
     a = _agent_a(store, StubProvider([]), None, download=False)
     add_request(store, "r-0001")
@@ -723,8 +742,10 @@ def test_empty_search_result_marks_done_without_crashing(store):
     assert res.processed == 1
     req = store.rows("search_requests")[0]
     assert req["done"] is True, "空结果也应显式完成，否则队列被堵"
-    assert req["outcome"] == "no_results"
-    assert req["last_error"] is None, "零命中不是错误，不应写进 last_error"
+    assert req["outcome"] == "all_rejected", req
+    last_error = str(req["last_error"] or "")
+    assert "查无此文" in last_error, last_error
+    assert "下载不到" in last_error, "查无此文那一句要明说它不是「下载不到」：" + last_error
     assert req["claimed_by"] is None
     assert req["lease_until"] is None
 

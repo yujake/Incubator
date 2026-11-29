@@ -123,7 +123,7 @@ def _statement_upserts(store) -> list[dict[str, Any]]:
 def _numeric_green() -> dict[str, Any]:
     """一条数值证据（`_update_numeric_evidence` 要的那份 green 读数）。"""
     return {
-        "path": "work/E/e-num-000001.md",
+        "path": "manuscripts/E/e-num-000001.md",
         "experiment_id": "000001",
         "code_path": "code/exp.py",
         "manuscript": {"sha256": "a" * 64},

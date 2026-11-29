@@ -5,7 +5,7 @@
 
 `depsection.proof_body`（`depsection.py:593-608`）在 `## 证明` 缺节时会回退到
 `## 依赖` 节正文、再回退到整份全文 ⇒ "没这一块"变成"拿了别的块"。真机实测：
-`work/E/e-num-000000.md` 的 `proof_body` = 1597 字符 = 整份文件（被绿色通道
+`manuscripts/E/e-num-000000.md` 的 `proof_body` = 1597 字符 = 整份文件（被绿色通道
 `_green.ok` 挡住，纯运气）。E 侧早就有正确口径（`exhaustionreport.proof_body_of`：
 缺节 ⇒ 空串，不许冒充）。
 

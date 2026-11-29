@@ -64,14 +64,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 干净检出上假红）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-        1795922044985450600,
-        "e4a7e00bfdfe11ff4d69b1bbe766b92b333ed2ff5d71cc2a96aa9e77ecef18b9"),
+        1795984077905658600,
+        "2518e8589692485673c5650708e02fe00d3bc6707939fd3f3d040f32ecd7cfeb"),
     "tests/golden/tool_surface_snapshot.json": (
-        1795900305554577800,
-        "da6aca24c57a525975538822338d4d14c4dd215932ca448586ca6cc3aedbc12e"),
+        1795978043830570000,
+        "d7fbb5f2f10a645406460fed267bce47934c842facf5d502364a0d69df3ba1a6"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1795899581387554100,
-        "12274fa5dd0d72906f510ba0ac4a827cd91cc7cf7e7c696e73ac460c8dcc98bb"),
+        1795971094141767300,
+        "8d668e5db9c271671097e50a50e02c2945d4b1c640125736359765e28eb96dcb"),
     "tests/fixtures/f_prompt_literals.json": (
         1795897466635967200,
         "44df09419729aea5f7880f2bddf4afd0f358c3fdd39fff9ab73b6306908bbce0"),
@@ -162,13 +162,13 @@ def test_a_policy_boundary_sentence_is_the_current_one() -> None:
     spec_text = LIT.M_SPEC.read_text(encoding="utf-8")
     body = LIT._m_handbook_body()
     assert LIT._forbid_problems(spec_text, body) == []
-    for needle in ("界线是 V 签不是洗不洗", "洗稿仍要重拿 V 签盖这一版"):
+    for needle in ("界线是 V 签不是洗不洗", "优化仍要重拿 V 签盖这一版"):
         assert needle in spec_text, f"policy 里读不到现行的边界句：{needle}"
     for banned in ("不要让 B 去润色", "不处理、不润色", "禁止洗稿", "不许洗稿"):
         assert banned not in f"{spec_text}\n{body}", f"旧禁令又回来了：{banned}"
     assert LIT._forbid_problems(spec_text + "\n" + LIT.OLD_POLICY_SENTENCE, body) != []
     without = spec_text.replace(
-        "（界线是 V 签不是洗不洗），洗稿仍要重拿 V 签盖这一版才许替换", "")
+        "（界线是 V 签不是洗不洗），优化仍要重拿 V 签盖这一版才许替换", "")
     assert LIT._forbid_problems(without, body) != []
 
 
@@ -227,7 +227,14 @@ def test_a_secretary_registry_claims_the_new_promises() -> None:
 
 
 def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
-    """a-7 死名白名单（1 条红）：六条新名字逐条带处置与理由，已接线的 `ALL_PROBLEM_KINDS` 收行。"""
+    """a-7 死名白名单（1 条红）：六条新名字逐条带处置与理由，已接线的 `ALL_PROBLEM_KINDS` 收行。
+
+    2026-11-30 收口：本批又登记两条生产侧零读者、测试在用的新公开名
+    （`experiment_manuscript_reading` / `repeated_no_result_topics`，处置 wire_or_delete），
+    收掉已接线的那行 `refute_by_sign`，并按并发路新模块 `inherit.py` 补一条
+    `RUNTIME_TABLES`（同样 wire_or_delete）⇒ 222 → 224。判据的核对面（逐条处置/理由、
+    `ALL_PROBLEM_KINDS` 必须不在）一格未动。
+    """
     raw = json.loads((REPO / "tests" / "fixtures" / "public_dead_baseline.json")
                      .read_text(encoding="utf-8"))
     rows = {str(row.get("name")): row for row in raw["rows"]}
@@ -239,7 +246,7 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
         assert str(row.get("action") or "").strip(), f"{name} 没写处置"
         assert str(row.get("why") or "").strip(), f"{name} 没写理由"
     assert "ALL_PROBLEM_KINDS" not in rows, "已有生产读者的那一行该收掉"
-    assert len(rows) == 222, len(rows)
+    assert len(rows) == 224, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

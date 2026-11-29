@@ -9,7 +9,7 @@
 ```
 
 改前三个族的稿名都不是自己的号：`manuscripts/B/b-proof-<命题号>.md`、
-`manuscripts/E/e-proof-<实验号>.md`、`work/E/e-num-<实验号>.md`。F 在 2026-11-10 已经
+`manuscripts/E/e-proof-<实验号>.md`、`manuscripts/E/e-num-<实验号>.md`。F 在 2026-11-10 已经
 先走了一步（`counters.manuscript` 一条独立号段）；这一份钉的是"另外三族跟上来"。
 
 ## 判据
@@ -223,13 +223,13 @@ def test_c_old_disk_names_still_classify_and_recognize_signs(tmp_path) -> None:
     assert read.get("ok") is True and "老盘的证明" in str(read.get("text") or ""), read
 
     for old, fam in (("manuscripts/E/e-proof-000007.md", EP_FAMILY),
-                     ("work/E/e-num-000009.md", EN_FAMILY)):
+                     ("manuscripts/E/e-num-000009.md", EN_FAMILY)):
         reading = MF.classify_manuscript(old)
         assert reading["tier"] == MF.TIER_FAMILY, (old, reading)
         assert reading["family"] == fam, (old, reading)
         assert _mid_of(old) in ("000007", "000009"), old
     # e-num 不走 V 的签（绿色通道）—— 老盘读数不变
-    assert MF.sign_carrier("work/E/e-num-000009.md")["ok"] is False
+    assert MF.sign_carrier("manuscripts/E/e-num-000009.md")["ok"] is False
 
 
 # ------------------------------------------------------------------ d 反真空

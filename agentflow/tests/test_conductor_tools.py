@@ -1005,7 +1005,7 @@ def test_state_shows_the_implicit_thresholds_of_the_two_coupled_legs(tmp_path: P
                                       "priority": "low", "submit_note": ""}, note="probe")
         tx.upsert("search_requests", {"request_id": "r-0002", "timestamp": _TS, "topic": "b",
                                       "mode": "precise", "content_description": "p",
-                                      "done": True, "outcome": "no_results",
+                                      "done": True, "outcome": "all_rejected",
                                       "submitted_by": "agent-A", "attempts": 1,
                                       "result_lit_ids": [], "priority": "low",
                                       "submit_note": ""}, note="probe")

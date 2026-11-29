@@ -546,7 +546,7 @@ class _OneCandidateProvider:
             venue="Probability Theory and Related Fields",
             type_code="J",
             summary="分支布朗运动的极值过程。",
-            pdf_url=None,          # 没有开放获取 PDF：这件事本身要如实落进 download
+            pdf_url="https://example.invalid/bbm.pdf",  # 入口要"可下载地址"（2026-11-29）
             landing_url=None,
             language="en",
             provider="stub-one",
@@ -609,7 +609,8 @@ def test_the_sources_a_returns_can_be_registered_as_a_closed_dependency(tmp_path
     """
     st = _store(tmp_path)
     provider = _OneCandidateProvider()
-    c = host.wired_conductor(st, providers=[provider])
+    c = host.wired_conductor(st, providers=[provider],
+                             config={"agent_a": {"download": False}})
 
     res = c.summon(role="A", action="search_literature",
                    params={"topic": "branching Brownian motion extremal process"},
@@ -680,7 +681,8 @@ def test_a_summoned_literature_search_really_lands_in_the_library(tmp_path: Path
     """
     st = _store(tmp_path)
     provider = _OneCandidateProvider()
-    c = host.wired_conductor(st, providers=[provider])
+    c = host.wired_conductor(st, providers=[provider],
+                             config={"agent_a": {"download": False}})
 
     res = c.summon(role="A", action="search_literature",
                    params={"topic": "branching Brownian motion extremal process"},

@@ -121,12 +121,15 @@ def test_hits_that_all_stay_pending_do_not_read_as_a_bare_no_results(store):
                    doi="10.9999/floquet", processed=True)
     add_request(store, RID, topic="floquet theory")
     cands = [_cand(f"Floquet theory for periodic differential equations vol {i}",
-                   f"10.7777/v{i}") for i in (1, 2, 3)]
+                   f"10.7777/v{i}",
+                   pdf_url=f"https://example.invalid/v{i}.pdf") for i in (1, 2, 3)]
     agent = _agent(store, _StubProvider("stub", cands))
 
     res = agent.run_once()
 
-    assert res.processed == 1 and res.registered == 0 and res.outcome == "no_results"
+    # 2026-11-29：可下载的候选进表 ⇒ 请求行先不写终局词表里的"空/失败"档
+    # （`outcome=None`，等 `lit.admit_all` 收成 ok / all_rejected）。
+    assert res.processed == 1 and res.registered == 0 and res.outcome is None
     row = _request(store)
     assert row["done"] is True
     last_error = str(row["last_error"] or "")
@@ -346,7 +349,8 @@ def test_the_default_search_state_reports_every_source_status(store):
     """
     add_request(store, RID, topic="spectral sequences")
     hit = _StubProvider("alpha", [_cand("Spectral sequences of filtered complexes",
-                                        "10.1002/alpha")])
+                                        "10.1002/alpha",
+                                        pdf_url="https://example.invalid/alpha.pdf")])
     empty = _StubProvider("beta", [])
     limited = _StubProvider("gamma", error=_RateLimited("429 Too Many Requests"))
     broken = _StubProvider("delta", error=RuntimeError("boom"))
@@ -374,14 +378,14 @@ def test_a_failed_source_with_hits_is_not_written_as_a_clean_success(store):
     """7. 一个源失败、另一个源有命中 ⇒ 不许读成一次干净的成功，且要点名失败的源。
 
     改前读数：`outcome="ok"` + `last_error=null`，失败只进 `tx.info` 的事件流。
-    Q16 之后读数又变一格：命中的那一条停在待裁（没入库），所以这一轮不进
-    `outcome=ok` 那一支 —— 请求留在"退避重试"上（`done=False`、`outcome=None`，
-    因为还可能有源补交货），而 `last_error` 里逐字留着失败源的名字。
-    这一条判据问的是"有没有把有源失败读成干净成功"，三个读数都答得出。
+    2026-11-29 业主裁定：源侧限流/不通用 ⇒ 当场终局 `search_failed`（下载不到，
+    `last_error` 点名源与冷却），不再"留在退避重试上等另一个源补交货"——
+    那正是 M 起计时器空等、A 再起检索又被限流的循环。
     """
     add_request(store, RID, topic="spectral sequences")
     good = _StubProvider("alpha", [_cand("Spectral sequences of filtered complexes",
-                                         "10.1003/good")])
+                                         "10.1003/good",
+                                         pdf_url="https://example.invalid/good.pdf")])
     bad = _StubProvider("beta", error=_RateLimited("429 Too Many Requests"))
 
     res = _agent(store, good, bad).run_once()
@@ -389,9 +393,11 @@ def test_a_failed_source_with_hits_is_not_written_as_a_clean_success(store):
     assert res.registered == 0, res.to_dict()
     row = _request(store)
     assert row["outcome"] != "ok", "有源失败、一条都没入库，却被读成了干净成功"
-    assert row["done"] is False, row
+    assert row["done"] is True, row
+    assert row["outcome"] == "search_failed", row
     last_error = str(row["last_error"] or "")
-    assert last_error, "有源失败却有命中，last_error 却是 null"
+    assert last_error, "有源失败，last_error 却是 null"
+    assert "下载不到" in last_error, last_error
     assert "beta" in last_error, last_error
 
 

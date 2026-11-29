@@ -299,7 +299,7 @@ def test_e_endorsement_turns_the_gate_green(tmp_path, monkeypatch):
 
     # ---- ③ E 补稿 → 收工（按签收工门：每一条未撤销的实验都要有 E 稿）
     report = _write_e_num_report(st)
-    assert report == f"work/E/e-num-{T3_EXPERIMENT_ID}.md", report
+    assert report == f"manuscripts/E/e-num-{T3_EXPERIMENT_ID}.md", report
     found = ER.find_manuscript_relpath(st.root, T3_EXPERIMENT_ID, family="e-num")
     assert found.get("found") is True and found.get("path") == report, found
     run = run_role("E", "给定理 1.5 的形式化做背书", store=st, registry=reg, conductor=cond,
@@ -321,7 +321,7 @@ def test_e_endorsement_turns_the_gate_green(tmp_path, monkeypatch):
 def test_finishing_without_an_e_report_is_refused(tmp_path, monkeypatch):
     """反真空：同一条背书，没有 E 稿时收工被拒（普通数值实验也要有稿）。
 
-    这条与上面那条正控只差一个 `work/E/e-num-<号>.md`，于是"门是不是真的在看稿"
+    这条与上面那条正控只差一个 `manuscripts/E/e-num-<号>.md`，于是"门是不是真的在看稿"
     不再靠自觉：摘掉稿子，门必须当场红。它钉的是新收工门（2026-11-11 业主裁定
     「按签拦收工」）对 E 的第二条判据 —— 每一条没被撤销的实验都要有一份 E 稿
     （`e-num` / `e-proof`），普通数值实验也不能空着收工。
@@ -351,7 +351,7 @@ def test_finishing_without_an_e_report_is_refused(tmp_path, monkeypatch):
     assert run.final == "", "被拒的收工不记 final"
     assert run.final_refused_beats >= 1, run.final_refused_beats
     assert any("没有落任何 E 稿" in n for n in run.notes), run.notes
-    assert any(f"work/E/e-num-{T3_EXPERIMENT_ID}.md" in n for n in run.notes), run.notes
+    assert any(f"manuscripts/E/e-num-{T3_EXPERIMENT_ID}.md" in n for n in run.notes), run.notes
     rows = st.rows("experiments")
     assert len(rows) == 1 and str(rows[0]["experiment_id"]) == T3_EXPERIMENT_ID, rows
     # 背书本身是成立的（`load_bearing` 已绿）—— 拦它的是"没有稿"，不是"没背书"

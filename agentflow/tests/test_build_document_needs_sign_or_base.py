@@ -67,7 +67,7 @@ def _statement(st: Store, stmt_id: str, *, proof: str = "", verified: bool | Non
 def _manuscript(st: Store, name: str = "f-proof-000000.md") -> str:
     """`reports/` 里一份签载体（内容无关；`vsigns.is_sign_carrier` 只看名字与目录）。"""
     (st.root / "manuscripts" / "F" / name).write_text("# 证明\n\n推导……\n", encoding="utf-8")
-    _d = "work/E" if name.startswith("e-num") else "manuscripts/F"
+    _d = "manuscripts/E" if name.startswith("e-num") else "manuscripts/F"
     return f"{_d}/{name}"
 
 
@@ -248,7 +248,7 @@ def test_the_sign_reading_counts_signs_and_pending_manuscripts(tmp_path: pathlib
 def test_a_non_carrier_manuscript_is_not_counted_as_pending(tmp_path: pathlib.Path):
     """`e-num` 不是签的载体（绿色通道）⇒ 不进"待签稿"那一格。"""
     st = _store(tmp_path)
-    (st.root / "work" / "E").mkdir(parents=True, exist_ok=True)
-    (st.root / "work" / "E" / "e-num-000012.md").write_text("# 穷举\n", encoding="utf-8")
+    (st.root / "manuscripts" / "E").mkdir(parents=True, exist_ok=True)
+    (st.root / "manuscripts" / "E" / "e-num-000012.md").write_text("# 穷举\n", encoding="utf-8")
     got = RB.signs_reading(st)
     assert got["checked"] is True and got["pending"] == 0, got

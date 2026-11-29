@@ -61,8 +61,8 @@ EXPECTED: dict[str, str] = {
     "f-proof": "manuscripts/F/f-proof-000001.md",
     "b-proof": "manuscripts/B/b-proof-000001.md",
     "e-proof": "manuscripts/E/e-proof-000001.md",
-    # 草稿：E 的普通数值稿（读数进 experiments 表，文件是草稿）
-    "e-num": "work/E/e-num-000001.md",
+    # 普通数值稿与 e-proof 同住 `manuscripts/E/`（2026-11-29 落点迁移）
+    "e-num": "manuscripts/E/e-num-000001.md",
     # G 的稿件正文（`doc.build_document` 的 default_subdir + 稿号）
     "document": "manuscripts/G/000000.md",
     # 论文包（`doc.paper_compile` / `doc.write_mapping` 的落点）
@@ -231,7 +231,7 @@ TAUGHT: dict[str, tuple[str, ...]] = {
     "f-proof": ("manuscripts/F", "f-proof"),
     "b-proof": ("manuscripts/B", "b-proof"),
     "e-proof": ("manuscripts/E", "e-proof"),
-    "e-num": ("work/E", "e-num"),
+    "e-num": ("manuscripts/E", "e-num"),
     "document": ("manuscripts/G",),
     "paper-package": ("out/package",),
     "review-report": ("out/report",),
@@ -269,7 +269,7 @@ VERDICTS: tuple[str, ...] = ("一致", "缺教法", "na（不产·只读）", "n
 
 
 def _family_owner(family: str) -> str:
-    """`manuscripts/F` / `work/E` 这种落点目录的尾段就是产出角色（现算）。"""
+    """`manuscripts/F` / `manuscripts/E` 这种落点目录的尾段就是产出角色（现算）。"""
     return MF.DIR_OF[family].rsplit("/", 1)[1]
 
 

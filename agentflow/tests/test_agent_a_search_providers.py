@@ -60,10 +60,16 @@ class _StubProvider:
 
 
 def _cand(title: str, doi: str, provider: str) -> P.Candidate:
-    """一条候选（带 DOI ⇒ 跨源合并键可判定，不会落进"无法判定"那一档）。"""
+    """一条候选（带 DOI ⇒ 跨源合并键可判定，不会落进"无法判定"那一档）。
+
+    2026-11-29 起候选入口要求"可下载地址"（业主裁定：没有 url 的题录不进候选表），
+    所以夹具给一个不联网也永远不会被下的假地址（本文件的 `_agent` 默认关下载）。
+    """
     return P.Candidate(
         title=title, year=1930, doi=doi, authors=["A. Author"], venue="V",
-        type_code="J", summary="摘要", pdf_url=None, landing_url=None,
+        type_code="J", summary="摘要",
+        pdf_url=f"http://example.invalid/{doi.replace('/', '_')}.pdf",
+        landing_url=None,
         language="en", provider=provider, raw={"provider": provider},
     )
 
@@ -181,7 +187,7 @@ def test_state_one_no_providers_uses_the_role_wiring_and_says_so(store):
 
     out = a.search_literature(topic="abelian group", mode="topical")
 
-    assert out["registered"] == 0 and out["outcome"] == "no_results", out
+    assert out["registered"] == 0 and out["outcome"] is None, out
     assert "待裁 2 条" in str(store.rows("search_requests")[0]["last_error"] or ""), \
         store.rows("search_requests")[0]
     # 判据：`providers_requested=None` 才是"没点名"。若有人把它折成"默认等于角色接线"，
@@ -211,7 +217,7 @@ def test_state_two_named_sources_are_all_asked_and_each_reading_is_there(store):
                               providers=["beta", "alpha"])
 
     # Q16：两条候选停在待裁（不再当场入库）—— 这一条问的是选源与逐源读数。
-    assert out["registered"] == 0 and out["outcome"] == "no_results", out
+    assert out["registered"] == 0 and out["outcome"] is None, out
     assert out["providers_requested"] == ["beta", "alpha"], out["providers_requested"]
     # 反折叠：点名了就不该再报"没点名"。
     assert out["providers_requested"] is not None
@@ -522,7 +528,7 @@ def test_verify_reports_the_field_as_undeclared_when_the_registry_entry_is_gone(
     with store.tx("search_requests", actor="test") as tx:
         tx.upsert("search_requests", S.SearchRequest(
             request_id="r-0001", timestamp=TS, topic="t", mode="broad",
-            providers=["alpha"], done=True, outcome="no_results",
+            providers=["alpha"], done=True, outcome="all_rejected",
         ).to_dict())
     sync_counters(store)
     clean = verify_all(store).to_dict()

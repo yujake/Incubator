@@ -191,36 +191,53 @@ def test_a2_anti_vacuum_without_the_family_the_receipt_row_is_incomplete(
 # ================================================================ b 真机那一笔
 def test_b_one_manuscript_belongs_to_one_statement_only(
         tmp_path: pathlib.Path) -> None:
-    """b：真机那一笔（F 族 / B 族同号）不许静默写成"两条命题一份稿"。"""
+    """b：真机那一笔（F 族 / B 族同号）不许静默写成"两条命题一份稿"。
+
+    2026-11-29（R3）之后这一笔的第一道答案变了：B 不再被允许在"别人已收录的证明稿"
+    上另起一份 B 号稿 —— `own.land_manuscript` 受控拒 `polish_copy_required` 并点名
+    `own.open_polish_copy`（造副本只有一个入口，副本才带 `kind=polish` 身份）。
+    所以这一条量两件事：
+
+    1. 落稿被受控拒、盘上一个字节都不写（原来那一笔会落成新号；现在连落都不落）；
+    2. 正路仍然成立：`open_polish_copy` 开副本 ⇒ 新号、不和 000022 的稿撞车、
+       000022 那一份一个字节不动（「一条稿只属于一条命题」这条不变量照旧）。
+    """
     st = _ws(tmp_path)
     _seed_two_same_number_manuscripts(st)
     before = _sha_of(st.root, B_REL)
+    f_before = _sha_of(st.root, F_REL)
+    files_before = sorted(p.name for p in (pathlib.Path(st.root) / "manuscripts" / "B").glob("*.md"))
+    row_before = _row(st, SID_F_INTAKE)
 
     got = _b(st).land_manuscript(statement_id=SID_F_INTAKE, proof_text=WASHED)
-    assert got.get("ok") is True, got
-    rel = str(got.get("path") or "")
-    assert rel and rel != B_REL, (
-        "落稿按裸稿号 + B 族拼名 ⇒ 落到了别条命题的 B 稿上", got)
-    assert rel.startswith("manuscripts/B/b-proof-"), rel
-    assert _sha_of(st.root, B_REL) == before, (
-        "000022 的稿被 000027 那一笔改写了（一份稿两条命题）")
+    assert got.get("ok") is False, got
+    assert str(got.get("refused") or "") == "polish_copy_required", got
+    why = str(got.get("why") or "")
+    assert "open_polish_copy" in why, why
+    assert "polish_copy_required" in why, why
+    # 一个字节都不写：两份稿、行、目录都原样
+    assert _sha_of(st.root, B_REL) == before, "被拒的那一笔动了 000022 的稿"
+    assert _sha_of(st.root, F_REL) == f_before, "被拒的那一笔动了源稿"
+    assert sorted(p.name for p in (pathlib.Path(st.root) / "manuscripts" / "B").glob("*.md")) == files_before
+    assert _row(st, SID_F_INTAKE) == row_before, "被拒的那一笔改了行"
 
-    row = _row(st, SID_F_INTAKE)
-    _assert_row_identity_is_coherent(row)
-    assert _paths_of(row) == [rel], (row.get("manuscripts"), rel)
-
-    # 一条稿只属于一条命题：两份命题的逐路径记录不许有交集。
-    owner = _paths_of(_row(st, SID_B_OWNER))
-    assert not (set(_paths_of(row)) & set(owner)), (row.get("manuscripts"), owner)
-    # 000022 那一行一个字没动。
-    row_owner = _row(st, SID_B_OWNER)
-    assert _paths_of(row_owner) == [B_REL], row_owner.get("manuscripts")
-    assert row_owner.get("manuscript_id") == "000004", row_owner
+    # ---- 正路：开优化副本（它会发新号、清签、并由 open_polish_copy 记来源）--------
+    cp = _b(st).open_polish_copy(statement_id=SID_F_INTAKE, source_manuscript=F_REL)
+    assert cp.get("ok") is True, cp
+    rel = str(cp.get("path") or "")
+    assert rel.startswith("manuscripts/B/b-proof-"), cp
+    assert rel != B_REL, ("开出来的副本撞上了别条命题的稿（一份稿两条命题）", cp)
+    assert str(cp.get("manuscript_id") or "") not in ("000004", ""), cp
+    assert _sha_of(st.root, B_REL) == before, "开副改动动了 000022 的稿"
 
 
 def test_b2_anti_vacuum_the_old_reading_brings_the_collision_back(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """b2 反真空：把稿号解析打桩回改前的读数 ⇒ b 的现场必须重现（红）。"""
+    """b2 反真空：把稿号解析打桩回改前的读数 ⇒ b 的现场必须重现（红）。
+
+    判据仍然钉在稿号解析上：`manuscript_id_for_statement` 的读数一坏，`open_polish_copy`
+    的源稿就会指到"别条命题的 B 稿"上（b 的正路那一半必红）。
+    """
     st = _ws(tmp_path)
     _seed_two_same_number_manuscripts(st)
     before = _sha_of(st.root, B_REL)
@@ -244,7 +261,14 @@ def test_b2_anti_vacuum_the_old_reading_brings_the_collision_back(
 
 def test_b3_anti_vacuum_without_the_three_cell_write_the_row_contradicts(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """b3 反真空：把"落稿那一刻三格同写"打桩成不写 ⇒ b 的行一致性必红。"""
+    """b3 反真空：把"落稿那一刻三格同写"打桩成不写 ⇒ 行一致性必红。
+
+    2026-11-29（R3）之后这一笔本身会被闸挡下（`polish_copy_required`），所以要量
+    "三格同写"必须先把那一道闸打桩成放行 —— 打桩点就是 `_polish_route_gate`
+    （这也顺带证明：b 的受控拒确实来自这一道闸，而不是别处）。
+    """
+    from agentflow.agent_b.land_manuscript import _LandManuscript
+
     st = _ws(tmp_path)
     _seed_two_same_number_manuscripts(st)
     real = MP.record_manuscript
@@ -258,6 +282,10 @@ def test_b3_anti_vacuum_without_the_three_cell_write_the_row_contradicts(
         return real(row, group, rel, root=root, sha256=sha256)
 
     monkeypatch.setattr(MP, "record_manuscript", _skip_the_landing_write)
+    monkeypatch.setattr(_LandManuscript, "_polish_route_gate",
+                        lambda self, **kw: {"applicable": False, "checked": True,
+                                            "refused": "", "why": "打桩：闸关掉",
+                                            "source_path": "", "source_family": ""})
     got = _b(st).land_manuscript(statement_id=SID_F_INTAKE, proof_text=WASHED)
     assert got.get("ok") is True, got
     row = _row(st, SID_F_INTAKE)
@@ -291,6 +319,7 @@ def test_c_the_second_stage_rewrite_in_the_same_family_still_lands(
     assert _paths_of(row) == [rel], row.get("manuscripts")
     assert str(row.get("manuscript_id") or "") == "000007", row
     assert str(row.get("manuscript_family") or "") == "b-proof", row
+    _assert_row_identity_is_coherent(row)
     text = (pathlib.Path(str(st.root)) / rel).read_text(encoding="utf-8")
     assert NEW_BODY in text, text[-400:]
 

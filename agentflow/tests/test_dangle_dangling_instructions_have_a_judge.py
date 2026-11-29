@@ -168,12 +168,19 @@ def test_b_anti_vacuum_swapping_the_topics_turns_the_reading_empty() -> None:
 
 
 def test_b_the_acceptance_reading_carries_the_new_detail(tmp_path: pathlib.Path) -> None:
-    """b 的落点：`retrieval_ok_rows` 的 detail 里带这两格（空的也要在，别只在有重复时出现）。"""
+    """b 的落点：`retrieval_ok_rows` 的 detail 里带四档读数与拒收理由分布（空的也要在）。
+
+    2026-11-29 业主裁定撤掉 `no_results`（模糊兜底）之后，这一格的口径改成
+    `ok` / `all_rejected` / `search_failed` / `query_not_applicable` 四档 +
+    `rejection_reasons`（具体原因在候选行 `reason_code` 上）。
+    """
     st = _store(tmp_path)
     _got, detail = CL._leg_reading(st, "retrieval_ok_rows", tmp_path)
-    assert "no_result_repeated" in detail, detail
-    assert "no_result_repeated_topics" in detail, detail
-    assert detail["no_result_repeated"] == 0, detail
+    for key in ("ok", "all_rejected", "search_failed", "query_not_applicable",
+                "rejection_reasons"):
+        assert key in detail, detail
+    assert detail["rejection_reasons"] == {}, detail
+    assert detail["all_rejected"] == 0 and detail["search_failed"] == 0, detail
 
 
 # ============================================================ c 二阶段读数

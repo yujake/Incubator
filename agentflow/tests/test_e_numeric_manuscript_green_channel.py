@@ -16,7 +16,7 @@
 
 | # | 判据 | 改前为什么红 |
 |---|---|---|
-| a | 普通数值实验（numeric）⇒ 落 `work/E/e-num-<号>.md`，且 `e-proof-*` 不出现 | E 只在 `_wants_proof` 时落稿 ⇒ 普通数值实验一条手稿都没有 |
+| a | 普通数值实验（numeric）⇒ 落 `manuscripts/E/e-num-<号>.md`，且 `e-proof-*` 不出现 | E 只在 `_wants_proof` 时落稿 ⇒ 普通数值实验一条手稿都没有 |
 | b | 穷举实验仍落 `e-proof-*`；`proof_text` 只有 ③（不含"程序："/"程序设计："），程序在 `code_path`、设计在 `observations["design"]` | 改前三段式证明栏 |
 | c | B 收 `e-num-*` ⇒ statements 一行、`proof_text` 空、档位 `cross_check`、等级 `strong_conjecture`、V 台账 0 行也收 | 改前 B 只认 F 的证明稿；普通数值证据没有入口 |
 | d | B 收穷举 `e-proof-*` ⇒ 仍要求 V 签（无 V ⇒ 拒） | 这一条是 c 的边界：绿色通道不许把穷举档也放过去 |
@@ -134,14 +134,14 @@ def _file(store: Store, *, proof_manuscript: str, statement_full: str = "",
 
 # ================================================================== a 普通数值也落稿
 def test_a_a_plain_numeric_experiment_lands_an_e_num_manuscript(tmp_path):
-    """a：普通数值实验 ⇒ `work/E/e-num-<号>.md`；`e-proof-*` 一条都不出现。"""
+    """a：普通数值实验 ⇒ `manuscripts/E/e-num-<号>.md`；`e-proof-*` 一条都不出现。"""
     store = _store(tmp_path)
     out = _run_numeric(store)
     rel = str(out["numeric_manuscript"])
     assert rel == ER.numeric_manuscript_relpath(out["experiment_id"]), out
-    assert rel.startswith("work/E/e-num-"), rel
+    assert rel.startswith("manuscripts/E/e-num-"), rel
     assert out["proof_manuscript"] == "", out["proof_manuscript"]
-    reports = sorted(p.name for p in (pathlib.Path(store.root) / "work" / "E").glob("*"))
+    reports = sorted(p.name for p in (pathlib.Path(store.root) / "manuscripts" / "E").glob("*"))
     assert reports == [rel.rsplit("/", 1)[-1]], reports
     assert not list((pathlib.Path(store.root) / "manuscripts" / "E").glob("e-proof-*"))
     read = ER.read_numeric_manuscript(store.root, rel)
@@ -337,3 +337,4 @@ def test_f2_a_three_part_parser_makes_b_red(tmp_path, monkeypatch):
 
 if __name__ == "__main__":          # pragma: no cover - 手动跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))
+

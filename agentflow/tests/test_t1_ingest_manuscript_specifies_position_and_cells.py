@@ -643,10 +643,10 @@ def test_f_legacy_is_preview_only(tmp_path: pathlib.Path) -> None:
 def test_f2_cells_are_narrowed_per_family(tmp_path: pathlib.Path) -> None:
     """每族再收窄一次：e-num 请求 `proof_text` ⇒ `cell_not_applicable_for_family`。"""
     st, b = _ws(tmp_path)
-    _write(st, "work/E/e-num-000001.md",
+    _write(st, "manuscripts/E/e-num-000001.md",
            "- 实验号：exp:000001\n\n## 命题\n\nP\n\n## 数值结果\n\n- 方法：numeric\n- 结果：ok\n")
     got = b.ingest_manuscript(
-        manuscript="work/E/e-num-000001.md", target_stmt_id="000001",
+        manuscript="manuscripts/E/e-num-000001.md", target_stmt_id="000001",
         cells=["proof_text"], mode="preview")
     assert got["ok"] is False
     assert got["refused"] == "cell_not_applicable_for_family", got
@@ -908,10 +908,10 @@ def test_i1_apply_writes_the_numeric_bit_and_points_at_the_experiment(
                                 statement_full="设 n<=3，则 P(n) 成立。",
                                 kind="conjecture")
     _seed_experiment(st, "000001")
-    _write(st, "work/E/e-num-000007.md", _numeric_manuscript())
+    _write(st, "manuscripts/E/e-num-000007.md", _numeric_manuscript())
 
     got = b.ingest_manuscript(
-        manuscript="work/E/e-num-000007.md", target_stmt_id="000007",
+        manuscript="manuscripts/E/e-num-000007.md", target_stmt_id="000007",
         cells=["numeric_evidence"], mode="apply")
 
     assert got["ok"] is True, got
@@ -950,17 +950,17 @@ def test_i2_a_missing_experiment_row_is_refused_with_zero_writes(
     conftest.seed_statement_row(st, stmt_id="000007",
                                 statement_full="设 n<=3，则 P(n) 成立。",
                                 kind="conjecture")
-    _write(st, "work/E/e-num-000007.md", _numeric_manuscript())
+    _write(st, "manuscripts/E/e-num-000007.md", _numeric_manuscript())
     before_rows = _rows(st)
     before_deps = [dict(r) for r in st.rows("dependencies")]
 
     preview = b.ingest_manuscript(
-        manuscript="work/E/e-num-000007.md", target_stmt_id="000007",
+        manuscript="manuscripts/E/e-num-000007.md", target_stmt_id="000007",
         cells=["numeric_evidence"], mode="preview")
     assert preview["ok"] is True, preview  # preview 不核台账：拒发生在 apply
 
     got = b.ingest_manuscript(
-        manuscript="work/E/e-num-000007.md", target_stmt_id="000007",
+        manuscript="manuscripts/E/e-num-000007.md", target_stmt_id="000007",
         cells=["numeric_evidence"], mode="apply")
     assert got["ok"] is False, got
     assert got["refused"] == "numeric_experiment_missing", got
@@ -986,13 +986,13 @@ def test_i3_removing_the_numeric_cell_gate_makes_i1_red(
                                 statement_full="设 n<=3，则 P(n) 成立。",
                                 kind="conjecture")
     _seed_experiment(st, "000001")
-    _write(st, "work/E/e-num-000007.md", _numeric_manuscript())
+    _write(st, "manuscripts/E/e-num-000007.md", _numeric_manuscript())
 
     monkeypatch.setattr(
         AgentB, "_ingest_apply_numeric_evidence",
         lambda *a, **k: {"written": False, "code": "", "why": ""})
     got = b.ingest_manuscript(
-        manuscript="work/E/e-num-000007.md", target_stmt_id="000007",
+        manuscript="manuscripts/E/e-num-000007.md", target_stmt_id="000007",
         cells=["numeric_evidence"], mode="apply")
 
     assert got["ok"] is True, got

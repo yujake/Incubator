@@ -1058,7 +1058,7 @@ _REF_SCAN_SUFFIXES = (".py", ".md")
 #: `node_modules` 是 2026-10-07 补的（Web 端 W0 引入 Vite 之后）：`pnpm install` 的安装结果，实测
 #: 1.2 万个文件、`.gitignore` §4b 明确排除（入库的是 `ui/pnpm-lock.yaml`）；不排除要白读这些文件，
 #: 而且第三方 README 里下划线开头的 token 写成反引号形态就会被当成"我们引用的私有符号"（假报警）。
-#: 排除的是"安装结果"，不是"我们写的前端源码"：`ui/src/**`、`ui/*.json`、`ui/*.ts` 照旧全扫。
+#: 排除的是"安装结果"，不是"我们写的前端源码"：`ui/src/`、`ui/*.json`、`ui/*.ts` 照旧全扫。
 #: 2026-11-06 之后这一档只对"回退路径"（非 git 的夹具树）与"清单里混进来的同名目录"起作用：
 #: 真仓的扫描面由 `git ls-files` 给（见 `_git_tracked_paths`），`projects/` / `out/` / `node_modules/`
 #: 本来就不在跟踪清单里。
@@ -1650,6 +1650,14 @@ _REF_KNOWN_MENTION_TOKENS = (
     "_T3_ROW",                     # 改名前那个夹具名（今天叫 `_T3_ROW_BY_THE_GENERIC_MOUTH`）：
                                    # `tests/test_review_chain_endorse.py` 的注释在讲"改前这里
                                    # 读的是它" —— 历史留痕，不指代任何现存符号
+    # —— 2026-11-30（收口 B）：一条"真符号还在、但符号面只数到 1 次"的引用 ——
+    # 判据的符号面按 `tokenize` 的 NAME 记号数（见 `_python_identifiers_in_text`），
+    # 属性访问 `模块别名.名字` 不产 NAME 记号；所以"定义一处 + 以别名调用一处"
+    # 也会被数成 1。下面这条是那个形态：定义在 `inherit.py`，调用写在
+    # `tests/test_inherit_landing.py` 的 `INH._manuscript_bytes(...)`（真调用，不是死提及）。
+    # 按本表纪律登记 `_manuscript_bytes`；引用处文本一个字未改。
+    "_manuscript_bytes",           # 定义处一次（`inherit.py`）+ 调用处一次（`tests/test_inherit_landing.py`
+                                   # 经模块别名 `INH.` 调用；属性访问不进 NAME 计数）
 )
 _TICKED_PRIVATE = re.compile(r"`(_[A-Za-z][A-Za-z0-9_]*)`")
 _TICKED_TEMP_PATH = re.compile(r"`(temp/[A-Za-z0-9_.\-]+)`")
@@ -1936,7 +1944,12 @@ def _iter_ref_scan_files(tree: pathlib.Path) -> list[pathlib.Path]:
             if p.is_file():
                 out.append(p)
         out.extend(_tests_dir_files(tree))
-        return sorted(out)
+        # 去重（2026-11-29）：`agentflow/tests/` 此前不入 git，扫描面靠 `_tests_dir_files`
+        # 补；本批把判据面入库之后，`git ls-files` 与它返回同一批路径 ⇒ 原样返回会把
+        # `tests/` 下每个文件扫两遍。后果不是"多花一次 IO"：`symbol_counts` 会把一个
+        # 只出现一次的私有符号数成 2 ⇒ 悬空判据被悄悄放宽，而 `exempted` 会多出重复条目
+        # ⇒ 记号豁免的等额断言当场红。去重后清单仍是"被跟踪文件 ∪ 盘上 tests/"，口径不变。
+        return sorted(set(out))
     out = []
     for dirpath, dirnames, filenames in os.walk(tree):
         dirnames[:] = [d for d in dirnames if d not in _REF_SCAN_SKIP_DIRS]
@@ -2039,7 +2052,7 @@ def _temp_reference_exists(ref: str, *, tree: pathlib.Path, ws_root: pathlib.Pat
 
     ## 为什么是两棵树（这是收紧，不是放宽）
 
-    注释写在交付树里的文件上（`agentflow/src/**`、`agentflow/tests/**`、`agentflow/docs/**`），
+    注释写在交付树里的文件上（`agentflow/src/`、`agentflow/tests/`、`agentflow/docs/`），
     而 `temp/…` 这个相对路径在两种工作区布局下落在不同的根：
 
     · 仓库根那一棵：`<ws_root>/temp/…`（= `D:\\Incubator\\temp\\…`）—— 判据原先只看这一棵；
@@ -2690,7 +2703,7 @@ def _probe_tree_copy(tree: pathlib.Path, ws_root: pathlib.Path):
       1. 扫描面：`_iter_ref_scan_files(tree)` 里的非 `temp/` 文件（.py / .md）；
          `temp/` 不复制 —— 它是未跟踪 scratch，判据只读它、不注入它，副本扫描
          按 `ref_tree=<真树>` 从真树读那一段（见 `_scan_ticked_references`）；
-      2. 装置面：`src/agentflow/**` 的非 .py/.md 资产（包导入时可能读到的随包文件）。
+      2. 装置面：`src/agentflow/` 的非 .py/.md 资产（包导入时可能读到的随包文件）。
     副本的扫描读数必须与真树逐字相同 —— 那一条由本用例自己的
     `copy_plain["dangling"] == plain["dangling"]` 等断言钉着（如果少复制了判据真会读的
     文件，它当场红，不会安静变绿）。实测（本机 2026-09-27 16:52:23，UTC+8）：整树

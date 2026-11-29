@@ -8,7 +8,7 @@ B 用 `fs.write` 直接写 `notes/b-proof-000003-v2.md` / `notes/b-proof-000004-
 V 审的始终是 base 稿，v2 从未进台账。
 
 根因（改前 HEAD `7e86f9d6` 的 `tools/fs_tools.py`）：`RESERVED_ARTIFACT_TABLE` 对 A / B
-只拦 `reports/{f,b,e}-proof-*` / `work/E/e-num-*` —— 规则里带 `/`，按整条路径判，
+只拦 `reports/{f,b,e}-proof-*` / `manuscripts/E/e-num-*` —— 规则里带 `/`，按整条路径判，
 于是 `notes/` 下的同名手稿完全豁免；而 `manuscriptfamily` 已经能把 `notes/` 下的
 手稿形名字判成 `family` / `legacy`。
 
@@ -62,11 +62,11 @@ KEPT_PREFIX_ROWS = {
     ("A", "prefix:manuscripts/F/f-proof-"),
     ("A", "prefix:manuscripts/B/b-proof-"),
     ("A", "prefix:manuscripts/E/e-proof-"),
-    ("A", "prefix:work/E/e-num-"),
+    ("A", "prefix:manuscripts/E/e-num-"),
     ("B", "prefix:manuscripts/F/f-proof-"),
     ("B", "prefix:manuscripts/B/b-proof-"),
     ("B", "prefix:manuscripts/E/e-proof-"),
-    ("B", "prefix:work/E/e-num-"),
+    ("B", "prefix:manuscripts/E/e-num-"),
 }
 
 

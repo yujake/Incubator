@@ -57,7 +57,7 @@ TAUGHT: str = "verify.run_experiment"
 WHEN: str = "自检可以自己跑一条实验，正式证据仍由 E 出"
 #: 教的「落到哪」：普通数值 / 穷举（要 V 签）/ 原始读数。
 WHERE: tuple[str, ...] = (
-    "work/E/e-num-<实验号>.md",
+    "manuscripts/E/e-num-<E稿号>.md",
     "manuscripts/E/e-proof-<实验号>.md",
     "out/exp-logs/<实验号>.log",
 )

@@ -34,7 +34,7 @@ import pytest
 from agentflow import depsection as DS
 
 F_REL = "manuscripts/F/f-proof-000000.md"
-E_REL = "work/E/e-num-000000.md"
+E_REL = "manuscripts/E/e-num-000000.md"
 REPORT = "manuscripts/D/000000-research.md"
 F_TEXT = ("# F 的证明手稿：甲\n\n- 计划：0001 · 子目标：s1\n\n## 命题\n\n"
           "设 f 在 [0,1] 上连续；则 f 一致连续。\n\n## 证明\n\n"
@@ -52,7 +52,7 @@ def _workspace(tmp_path: pathlib.Path, keys: list[tuple[str, str]]) -> pathlib.P
     """
     root = tmp_path / "ws"
     (root / "manuscripts" / "F").mkdir(parents=True, exist_ok=True)
-    (root / "work" / "E").mkdir(parents=True, exist_ok=True)
+    (root / "manuscripts" / "E").mkdir(parents=True, exist_ok=True)
     (root / F_REL).write_text(F_TEXT, encoding="utf-8")
     (root / E_REL).write_text(E_TEXT, encoding="utf-8")
     sha = {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest()

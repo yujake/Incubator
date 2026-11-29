@@ -110,7 +110,7 @@ def test_a_d_cannot_hand_write_the_three_families_anywhere(tmp_path: pathlib.Pat
     # 新落点的产出者目录也一起钉住：D 写 `manuscripts/B|E/…` 现在由更具体的保留表
     # 那三行先说话（受控码仍是 KIND，拒信指产出角色），不再落到笼统的落点闸。
     for rel in ("manuscripts/B/b-proof-000002.md", "manuscripts/E/e-proof-000002.md",
-                "work/E/e-num-000002.md"):
+                "manuscripts/E/e-num-000002.md"):
         res = _call(reg, "D", path=rel, content="D 手写的别人的手稿")
         assert res.ok is False, (rel, res.to_dict())
         assert res.meta.get("kind") == KIND, (rel, res.meta)
@@ -148,7 +148,7 @@ def test_a2_d_still_writes_its_own_manuscripts(tmp_path: pathlib.Path) -> None:
     ("B", "reports/b-proof-000001.md", False, KIND),
     ("E", "manuscripts/E/e-proof-000001.md", False, KIND),
     ("E", "reports/e-proof-000001.md", False, KIND),
-    ("E", "work/E/e-num-000001.md", True, ""),
+    ("E", "manuscripts/E/e-num-000001.md", True, ""),
     ("F", "manuscripts/F/f-proof-000001.md", False, KIND),
     ("F", "reports/f-proof-000001.md", False, KIND),
     ("M", "manuscripts/M/f-proof-000001.md", False, KIND),
@@ -206,7 +206,7 @@ def test_c_dropping_the_new_rows_turns_a_red(
 def test_d_the_hint_names_f_and_m_proof_refusal_and_the_table_agrees() -> None:
     """d：说明面点名 F/M 的证明稿拒写面，且这句文案说的与表的判定一致。
 
-    改前 `RESERVED_PATH_HINT` 只点名 A/B、E/G/L、`work/E/e-num-*`、D、G —— 表里 F/M
+    改前 `RESERVED_PATH_HINT` 只点名 A/B、E/G/L、`manuscripts/E/e-num-*`、D、G —— 表里 F/M
     的 `prefix:f-proof-` / `suffix:-proof.md` 两行在工具面上没有一句。这不是越权
     （行为仍拒），是"教法比表窄"：F/M 读工具面时不知道这条边界（B2FIX-FACE §3.2）。
     """

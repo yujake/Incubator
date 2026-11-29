@@ -84,7 +84,7 @@ _EDITS = (
      ("`manuscripts/B/b-proof-<号>.md`）。概念",), 1),
     ("agent_b/stage_two.py", "在 `reports/b-proof-*.md` 副本上",
      ("在 `manuscripts/B/b-proof-*.md` 副本上",), 1),
-    ("agent_loop.py", "先补 `reports/e-num-", ("先补 `work/E/e-num-",), 1),
+    ("agent_loop.py", "先补 `reports/e-num-", ("先补 `manuscripts/E/e-num-",), 1),
     ("bmanuscript.py", "`reports/b-proof-<号>.md` 已经是这一份正文的已签版",
      ("{out['path']}` 已经是这一份正文的已签版",), 1),
     ("closing.py", "② 盘上 `reports/{f,b,e}-proof-*.md`",

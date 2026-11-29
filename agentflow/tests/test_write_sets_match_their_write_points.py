@@ -248,6 +248,11 @@ _DYNAMIC_WRITE_POINTS: dict[str, str] = {
     "conceptrows.py": "`upsert_legacy_shaped` 写 `CR.LEGACY_TABLE`（过渡期表名，不是字面量）",
     "secretary_concept.py": "`write_concept_row` 顺带镜像 `CR.LEGACY_TABLE`（同上）",
     "secretary_statement_tx.py": "`_record_statement_tx` 顺带镜像 `CR.LEGACY_TABLE`（同上）",
+    "inherit.py": "继承入口的整表写入（`tx.upsert(table, row)`，`table` 取自 "
+                  "`INHERIT_TABLES` 那七张表的常量元组）：表名不是字面量、也不是任何"
+                  "角色的动作 —— 它是 `agentflow init --inherit-from` 的框架级落盘"
+                  "（`actor=\"inherit\"`），不进角色写集；真正的写权限面仍由 "
+                  "`store.direct_write_refusal` 与秘书的角色判据守",
 }
 
 

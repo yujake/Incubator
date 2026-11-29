@@ -24,7 +24,7 @@ DOCGATE1 把成文门装到 `doc.build_document` 与 `doc.write_mapping`（同�
 | d | 非成文路径 | `fs.write('notes/x.md')`、`table.create("experiments")` 照旧 | ——（正控） |
 | e | 把两道拒打桩关掉（`direct_write_refusal` 恒空 / `writing_gate` 恒放行） | a / b 必红（同一场景真写得进去） | 反真空 |
 | f | `reports/<谁>-proof-<号>.md` 的新建档（F 写 b-proof、M 写 e-proof、没挂角色写 f-proof） | 保留表拒 `reserved_framework_artifact`（"只有框架能写"） | 改前这三条 `ok=True` |
-| g | 正控：F 写 `notes/x.md`、E 写 `work/E/e-num-*` | 照旧放行（不许扩成"谁都不许写"） | —— |
+| g | 正控：F 写 `notes/x.md`、E 写 `manuscripts/E/e-num-*` | 照旧放行（不许扩成"谁都不许写"） | —— |
 | h | 反真空：把保留表里那一行摘掉 | f 那批写入必须成功（"被拒"来自那一行） | —— |
 
 ## 为什么 c 的"两条路"是两条正路
@@ -390,15 +390,15 @@ def test_g_positive_controls_for_the_proof_shape_rule(tmp_path: pathlib.Path) ->
     note = _call(reg, "F", "fs.write", path="notes/x.md", content="# 自由笔记\n")
     assert note.ok is True, (note.error, note.meta)
     # E 自己的普通数值族（不是 `-proof-` 形状）
-    e_num = _call(reg, "E", "fs.write", path="work/E/e-num-000001.md", content="## 数值结果\n")
+    e_num = _call(reg, "E", "fs.write", path="manuscripts/E/e-num-000001.md", content="## 数值结果\n")
     assert e_num.ok is True, (e_num.error, e_num.meta)
     # D 的研究手稿（既有交付物）
     research = _call(reg, "D", "fs.write", path="manuscripts/D/RESEARCH.md", content="# 研究手稿\n")
     assert research.ok is True, (research.error, research.meta)
-    for rel in ("notes/x.md", "work/E/e-num-000001.md", "manuscripts/D/RESEARCH.md"):
+    for rel in ("notes/x.md", "manuscripts/E/e-num-000001.md", "manuscripts/D/RESEARCH.md"):
         assert (st.root / rel).is_file(), rel
     # 两条旧落点反过来是否定读数：`reports/` 整棵退役（E 的数值族与 D 的研究稿都一样）。
-    # 2026-11-22（B2b-1）：E 的数值族新落点是 `work/E/e-num-*`（上面那条正控），旧落点是
+    # 2026-11-22（B2b-1）：E 的数值族新落点是 `manuscripts/E/e-num-*`（上面那条正控），旧落点是
     # `reports/e-num-*` —— 不再拿 `work/E/` 当旧落点（那会撞上刚写出来的那一份，
     # 读成 `exists`，而不是「旧布局不再支持」）。
     for rel in ("reports/e-num-000001.md", "reports/RESEARCH.md"):

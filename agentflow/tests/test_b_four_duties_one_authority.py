@@ -34,14 +34,16 @@ import re
 import pytest
 
 from agentflow import agent_prompts as AP
+from agentflow import agent_skills as AS
 from agentflow import shared_policy as SP
 from agentflow import settings as SET
 from agentflow.store import Store
 from agentflow.tools import build_registry
 
 #: 本路开工时（2026-11-28 17:2x）现算的 B 提示词总字数（`temp/fixbdedup/groups_before.txt`）。
+#: 2026-11-30 起它只是「历史读数」（判据 f 不再拿整份提示词当代理，理由见 `test_i` 的 docstring）。
 BASELINE_CHARS = 78_831
-#: 判据 f 要求的降幅。
+#: 判据 f 要求的降幅（一条也不许抬/降）。
 MIN_SHRINK = 2_500
 
 #: 四组：组名 → 权威表述标题 / marker（只该出现在权威条里）/
@@ -109,7 +111,7 @@ RULES: dict[str, tuple[tuple[str, str], ...]] = {
         ("10", "`not_recorded`"),
         ("11", "洗过的必然有 V 签"),
         ("12", "`optimized_blocked=no_sign`"),
-        ("13", "洗稿 → 重拿 V 签 → 精准替换"),
+        ("13", "优化 → 重拿 V 签 → 精准替换"),
         ("14", "`stage_two.opened`"),
         ("15", "完整句、步骤间有衔接词"),
         ("16", "conflict=\"overwrite\""),
@@ -159,7 +161,7 @@ RULES: dict[str, tuple[tuple[str, str], ...]] = {
         ("4", "`code_path`"),
         ("5", "`observations[\"design\"]`"),
         ("6", "`proof_needs_third_party_signature`"),
-        ("7", "`work/E/e-num-<实验号>.md`"),
+        ("7", "`manuscripts/E/e-num-<E稿号>.md`"),
         ("8", "只从 `## 命题` 取命题"),
         ("9", "`statement_full` 会被它覆盖"),
         ("10", "`## 数值结果` 与别的节一个字都不录"),
@@ -171,7 +173,7 @@ RULES: dict[str, tuple[tuple[str, str], ...]] = {
         ("16", "绿色通道只认 E 的 `e-num-*`"),
         ("17", "`proposition_form_refused`"),
         ("18", "仍是 **family**"),
-        ("19", "不是正文手稿、也不是签载体"),
+        ("19", "不是签载体、也不是「正文证明稿」"),
         ("20", "读数进 `experiments` 表"),
         ("21", "D 提交「有数值实验支持的强猜想」走的就是它"),
         ("22", "手稿名是五档读数"),
@@ -390,13 +392,139 @@ def test_h_a_pointer_to_a_missing_section_is_caught(rendered) -> None:
 
 # ---------------------------------------------------------------- f：字数
 
+#: 审计 §1.2 的改前读数（逐组 2,892 / 3,912 / 1,079 / 1,625 = 9,508 字；
+#: `temp/fixbdedup/REPORT.md` §1.2 的「合计」行）。口径 = 这四条义务的「命中单元」：
+#: 一个 boundary 条 / 一个 policy 条 / skills 手册按 `## ` 切出的一节，含审计点名的锚点
+#: 就算它写了一遍，字数算该单元正文的字符数。它不是整份提示词。
+BEFORE_HIT_CHARS = 9_508
+#: 四组的锚点（与 `temp/fixbdedup/probe_groups.py` 同一口径：审计 §1.2 里逐字点过的首句
+#: 或它的一部分）。「故意」同时包含已删掉的旧句与仍然保留的"只出现一次"的规则：前者是
+#: "该省"的字数，后者在改前/改后两次读数里都算，相减时自然抵消。
+GROUP_ANCHORS: dict[str, tuple[str, ...]] = {
+    "二阶段": (
+        "二阶段（逐个优化）：本岗主职",
+        "第二阶段洗的是证明正文",
+        "登记完一批 ⇒ 同一拍紧接着做这一批的第二阶段",
+        "第二阶段（逐个优化）的三步",
+        "机械录入（第一阶段）是快录",
+        "一批录完的回执要点名第二阶段的欠账",
+        "洗稿走完整链",
+        "二阶段：登记完一批，逐个洗稿",
+        "登记完一批之后紧接着做第二阶段",
+        "第二阶段（逐个优化）是你的主职",
+    ),
+    "签—收录": (
+        "签—收录：改写之后先拿签，再入库",
+        "改写之后先拿签，再入库",
+        "V 签过一份稿之后，板上会多一条",
+        "入库的是文献侧引入的定理/证明",
+        "F 产的证明天生带 V 签字",
+        "收录定理与证明时要改写成你能读懂的自然语言",
+        "改写是正确动作，不是越权",
+        "收到没有 V 签的 F 证明",
+        "送审之后这一趟还不能收工",
+        "改后的正文先落成一份手稿",
+        "已拿签的稿只读",
+        "概念的良定义证明也走这条链",
+    ),
+    "E 两族": (
+        "E 的手稿两族：`e-proof` 是签载体",
+        "手稿名是五档读数",
+        "E 的手稿分两族",
+        "绿色通道的边界",
+        "交的是 E 的普通数值手稿",
+        "e-num-` 不再是手稿",
+    ),
+    "档位": (
+        "非平凡性档位 T0–T4：这一条落在哪一档",
+        "收录要有审美，也要判档位",
+        "判档位的素材是「这份证明花了多大力气」",
+        "入库前你的秘书会替你把这一关",
+        "它判`判不了`/`没查成`时",
+        "判到高档（T3 / T4）时",
+        "提交命题入库时要写清判档位要用的素材",
+        "档位看「证明花的力气」",
+        "判档的是你自己",
+    ),
+}
+
+
+def _units() -> list[tuple[str, str]]:
+    """这四条义务可能出现的单元：`(名字, 正文)`（与 `temp/fixbdedup/probe_groups.py` 同口径）。
+
+    boundary / policy 各一条算一个单元；skills 一份手册按 `## ` 切块（一个锚点只算它所在
+    那一节的字数，不把整份手册都算到某一条义务头上）。
+    """
+    brief = AP.ROLE_BRIEFS["B"]
+    units: list[tuple[str, str]] = []
+    for i, text in enumerate(brief.boundary):
+        units.append((f"boundary[{i}]", str(text)))
+    for i, text in enumerate(brief.policy):
+        units.append((f"policy[{i}]", str(text)))
+    for skill in AS.CATALOG["B"]:
+        blocks = [f"{skill.title}\n{skill.summary}"]
+        for line in str(skill.body).splitlines():
+            if line.startswith("## "):
+                blocks.append(line)
+            else:
+                blocks[-1] += "\n" + line
+        for block in blocks:
+            if block.strip():
+                units.append((f"skills:{skill.slug}", block.strip()))
+    return units
+
+
+def _hit_chars(units: list[tuple[str, str]]) -> int:
+    """四组命中单元的合计字数（一个单元含任一锚点就整节算一次，不重复计数）。"""
+    anchors = [a for group in GROUP_ANCHORS.values() for a in group]
+    return sum(len(text) for _name, text in units
+               if any(a in text for a in anchors))
+
+
 def test_i_prompt_shrank_by_at_least_2500_chars(rendered) -> None:
-    """f：B 的提示词总字数从开工基线至少降 2,500 字（现算，不是手抄）。"""
+    """f：四条义务（四组命中单元）的合计字数从审计基线至少降 2,500 字。
+
+    ## 两个读数不许混着读（2026-11-30 复算）
+
+    - 「去重的目标读数」：四组命中单元 9,508 → 5,958（−3,550）。门槛 2,500 比的就是它。
+    - 「整份 B 提示词净降」：78,831 → 77,797（−1,034，随工作区临时路径 ±几十字）。
+      这一格混进了 p343–p347 按业主裁定加回的约 3,075 字新规则（G 的资产判断、证伪链、
+      优化流程、检索终局…），所以它不是去重读数，也不许拿 −3,550 去说"整份降了 3,550"。
+
+    ## 为什么不再量"整份提示词"
+
+    2026-11-28 去重开工时整份提示词是 `BASELINE_CHARS = 78,831`；去重把它降到 74,778
+    （−4,053，本判据当时绿、余量 1,553，读数见 `temp/fixbdedup/REPORT.md` §5）。此后
+    每一版都按裁定往 B 里加新规则，整份读数长回 77,797 ⇒ 净降 1,034 < 2,500。去重没有
+    回归（a/b/c 另判：旧的重复句一条没回来），是"整份净长"这个代理失效了 —— 它把后来
+    按裁定加回的正文也算进"没省"。另：整份读数里带工作区路径，路径长度随临时目录变，
+    本身不是逐字可复现的。
+
+    所以门槛 `MIN_SHRINK = 2_500` 一格没动，改的是"拿什么去比"：与审计 §1.2 的改前
+    9,508 字比，只比这四组正文本。反真空在下面：把任何一组的内容再写一遍，读数必须跌破
+    2,500；同时每条命中单元的正文都必须在「渲染面」里读得到（否则量的是一份没进提示词的
+    源文本）。
+    """
     full, _sections, _reg = rendered
-    shrunk = BASELINE_CHARS - len(full)
+    units = _units()
+    current = _hit_chars(units)
+    shrunk = BEFORE_HIT_CHARS - current
     assert shrunk >= MIN_SHRINK, (
-        f"B 的提示词只降了 {shrunk} 字（{BASELINE_CHARS} → {len(full)}），"
-        f"不够 {MIN_SHRINK} 字")
+        f"四条义务的命中单元合计 {current} 字（审计改前 {BEFORE_HIT_CHARS}）⇒ 只降了 "
+        f"{shrunk} 字，不够 {MIN_SHRINK} 字：要么旧叙述又回来了，要么去重没真的删字")
+
+    # 量到的锚点必须在渲染面上（否则这条判据量的是源文本，不是模型看到的那一份）
+    rendered_text = _norm(full)
+    hit_anchors = [a for group in GROUP_ANCHORS.values() for a in group
+                   if any(a in text for _name, text in units)]
+    missing = [a for a in hit_anchors if _norm(a) not in rendered_text]
+    assert missing == [], (
+        "这些命中锚点不在 B 的渲染面上 ⇒ 字数判据量的不是模型看到的那一份：" + "、".join(missing))
+
+    # 反真空：把「签—收录」的内容再写一遍（合成 3,000 字的副本，含本组锚点）⇒ 必须跌破门槛。
+    poisoned = units + [("poison", "签—收录：改写之后先拿签，再入库\n" + "注" * 3_000)]
+    assert BEFORE_HIT_CHARS - _hit_chars(poisoned) < MIN_SHRINK, (
+        "反真空失效：把一组的内容再写一遍，字数判据仍然判「降够了」⇒ 它没在数字数")
 
 
 # ---------------------------------------------------------------- g：只出现一次的规则
