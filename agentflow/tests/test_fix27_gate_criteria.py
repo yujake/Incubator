@@ -1,0 +1,405 @@
+# -*- coding: utf-8 -*-
+"""FIX27 收口判据：`-k "na or lean or load_bearing"` 那 27 条红逐类修完之后，"改后
+必须长成这样"的清单（a / b / c / d 四组，含反真空）。
+
+## 这份文件与那 27 条判据的关系
+
+那 27 条是判据，不是本文件的复制品：它们继续守着各自的读数。本文件守的是
+「这次修法的落点还在、而且换回旧形态会红」—— 因为 27 条里有 13 条的红是
+"旧期望跟不上本批别的修路改出来的新实现"，只把断言改成新口径不够：还要钉住
+（a）改后真的绿、（b）把产品口径改回旧形态真的红。
+
+| 组 | 条数 | 判什么 |
+|---|---:|---|
+| a | 8 | 七类各一条 + 关档扫描面一条：改后的读数（贴 nodeid 见报告 §3） |
+| b | 3 | 反真空：撤掉共用段关档替换 ⇒ 关档重漏 L；把 `load_bearing` 改回 `pass` ⇒ C9/C10 的负控红；撤掉一个"自己收干净"的关档助手 ⇒ 它的调用方立刻变红 |
+| c | 1 | 断言强度：`authoritative_failure_problems` 的每一条都必须还能咬（七向） |
+| d | 1 | 冻结快照那 8 份产物逐份 sha 与最近一次统一重钉（`p344` 版）相同 |
+
+## 零模型 / 不写工作区
+
+除 d 之外全部只读代码与本地开关；缓存那一条读的是已经落盘的读数文件，并把
+摘要按同一档重算一遍（`test_prompt_cache_warm` 的两个 helper，本文件不抄第二份）。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import re
+
+import pytest
+
+from agentflow import agent_prompts as AP
+from agentflow import leanscope as LS
+from agentflow import schema as S
+from agentflow import settings as SET
+from agentflow import shared_policy as SP
+from agentflow.tools import build_registry
+
+from conftest import restore_lean_baseline
+
+import test_lean_state_does_not_leak_between_tests as LEAK
+import test_lit_pending_names_its_table as LIT
+import test_model_face_has_no_impl_names as FACE
+import test_prompt_cache_warm as WARM
+import test_secretary_prompt_alignment as SEC
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+
+#: 角色名 `L` 的记号（与两份隔离判据同一条口径：ASCII 词边界，`Lean` / `ALL` 不算）。
+ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
+
+#: 判据 d 钉住的八份冻结产物：`rel -> (mtime_ns, sha256)`。
+#:
+#: 这一条钉的是「收口之后不许再动」。历史（两行都要留着，读的人要知道这张表被钉过几次）：
+#: 本路开工时钉的是「开工那一刻」的读数（证明"那 5 条冻结快照红不是本路改的"）；lead
+#: 收口时统一重冻（抬 p343、重算摘要、重生成 ROLE-GUIDE / ROLE-SPECS、重冻两份 golden）
+#: ⇒ 第一次按收口时的 sha 重钉。2026-11-29 又抬到 `p344` 并重冻了两份 golden（现 sha
+#: 见下）⇒ 两份 golden 的 pin 再重钉一次（其余六份未动）。重钉之后语义不变：这八份
+#: 冻结产物在收口那一刻是这一版，之后任何人再动它们（哪怕只是重跑一次 `--write`）都必须
+#: 在这里留一条新读数 —— 冻结面只许由人统一重钉，不许被某条路顺手改掉。
+#: 断言只钉 sha256：内容变了才是"被动过"的硬读数；`mtime_ns` 只作证据留在报告里
+#: （不参与断言 —— 一次 `git checkout` 就会把 mtime 改成检出时刻，拿它做判据会在别人的
+#: 干净检出上假红）。
+FROZEN_PINS: dict[str, tuple[int, str]] = {
+    "tests/golden/agent_surface_snapshot.json": (
+        1795922044985450600,
+        "e4a7e00bfdfe11ff4d69b1bbe766b92b333ed2ff5d71cc2a96aa9e77ecef18b9"),
+    "tests/golden/tool_surface_snapshot.json": (
+        1795900305554577800,
+        "da6aca24c57a525975538822338d4d14c4dd215932ca448586ca6cc3aedbc12e"),
+    "tests/fixtures/tool_declaration_baseline.json": (
+        1795899581387554100,
+        "12274fa5dd0d72906f510ba0ac4a827cd91cc7cf7e7c696e73ac460c8dcc98bb"),
+    "tests/fixtures/f_prompt_literals.json": (
+        1795897466635967200,
+        "44df09419729aea5f7880f2bddf4afd0f358c3fdd39fff9ab73b6306908bbce0"),
+    "tests/test_agent_surface_snapshot.py": (
+        1792851454293233900,
+        "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),
+    "tests/test_tool_surface_snapshot.py": (
+        1793549632423476000,
+        "751ae9637a05b13495bdea18f06381f8b2b7081d1d40b684a0923af759505454"),
+    "tests/test_tool_descriptions_are_compressed.py": (
+        1795357661636097200,
+        "0628f19499f0a8d269bf36d3da89379afc89078ab4cff2545ac409a1cd73b519"),
+    "tests/test_the_f_prompt_literals_are_frozen.py": (
+        1795184010695278700,
+        "ab00b99eb8fdb27a98b89f259fbe62d5d2ee8561df0368f9d9b41fa2748395a5"),
+}
+
+
+def _registry():
+    return build_registry().registry
+
+
+def _sha(rel: str) -> str:
+    return hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
+
+
+# ============================================================ a) 七类各一条 + 扫描面
+def test_a_task_signature_old_positional_call_is_gone_and_new_form_works() -> None:
+    """a-1 `Task.__init__` 签名（6 条红的根因）：`stopctl` 不再把整行 dict 当 `task_id`。
+
+    改前：`block_remaining_tasks` 里 `S.Task(patch)`（`patch` 是 dict）⇒
+    `TypeError: Task.__init__() missing 2 required positional arguments: 'role' and 'action'`。
+    改后：与 `conductor.py` 各处同一写法（只传 Task 认得的键）。这条判两半：
+    旧写法必须抛（证明这确实是个真 bug，不是"测试写错了"）、新写法必须能建出
+    一行且三格按 patch 落。
+    """
+    source = (REPO / "src" / "agentflow" / "stopctl.py").read_text(encoding="utf-8")
+    # 扫的是调用形态，不是注释里提到它：`tx.upsert("tasks", S.Task(patch)` 就是改前那一行。
+    assert 'tx.upsert("tasks", S.Task(patch)' not in source, (
+        "旧写法又回来了：整行 dict 被当成 task_id")
+    assert "S.Task.__dataclass_fields__" in source, "新写法（只传 Task 认得的键）不见了"
+
+    row = {"task_id": "t-0001", "role": "D", "action": "survey",
+           "status": "block", "kind": "delegation", "expects": "work",
+           "item_state": "block",
+           "detail": "优雅停止（user_stop）：这活停在这里、没做完"}
+    with pytest.raises(TypeError):
+        S.Task(row)                       # 旧形态：一条真 bug
+    built = S.Task(**{k: v for k, v in row.items() if k in S.Task.__dataclass_fields__})
+    built.validate()
+    assert (built.task_id, built.role, built.action, built.status) == (
+        "t-0001", "D", "survey", "block"), built
+
+
+def test_a_off_tier_renders_zero_l_for_every_visible_role(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """a-2 L 隔离（9 条红的根因）：关档下每一份可见提示词里 `L` 与 `formal.` 都是 0 次。
+
+    改前：共用段 `children` 那条的举例写着「C 的父可能是 B / D / F / G / L」、
+    F 的动作摘要写着「`formal` 归 L」⇒ 10 个角色各 2~3 处。改后：这两处只在关档
+    被 `_apply_no_lean_variant` 换掉（声明层一个字不改；开档由
+    `test_fixmguide_…` 与 `test_shared_policy_blocks_are_rendered_once` 逐字钉住）。
+    """
+    monkeypatch.setenv(SET.ENV_LEAN_ENABLED, "0")
+    AP.reset_toolchain_readings()
+    try:
+        assert AP._lean_switch()[0] is False, "R9：关档没钉住"
+        registry = _registry()
+        roles = LS.visible_roles(tuple(S.ROLES) + (S.CONDUCTOR_ROLE,))
+        assert "L" not in roles, sorted(roles)
+        texts = {role: AP.system_prompt(role, registry=registry) for role in roles}
+        dirty = {role: (len(ROLE_NAME.findall(text)), text.count("formal."))
+                 for role, text in texts.items()
+                 if ROLE_NAME.findall(text) or "formal." in text}
+        assert not dirty, f"关档下仍有角色在提示词里点名 L / formal.：{dirty}"
+        # 反真空：提示词本身不是空的（否则上一条是"扫描面坏了"）
+        assert sum(len(text) for text in texts.values()) > 20000, "关档下提示词被清空了"
+    finally:
+        restore_lean_baseline(monkeypatch)
+
+
+def test_a_policy_boundary_sentence_is_the_current_one() -> None:
+    """a-3 政策句（2 条红）：M 的派活文案不禁止洗，但「边界是 V 签」两层意思都还在。
+
+    走 `test_lit_pending_names_its_table` 的 `_forbid_problems`（同一份实现，不抄第二份）：
+    真身必须绿；把旧禁令塞回 ⇒ 必红；把现行边界整句删掉 ⇒ 必红。
+    """
+    spec_text = LIT.M_SPEC.read_text(encoding="utf-8")
+    body = LIT._m_handbook_body()
+    assert LIT._forbid_problems(spec_text, body) == []
+    for needle in ("界线是 V 签不是洗不洗", "洗稿仍要重拿 V 签盖这一版"):
+        assert needle in spec_text, f"policy 里读不到现行的边界句：{needle}"
+    for banned in ("不要让 B 去润色", "不处理、不润色", "禁止洗稿", "不许洗稿"):
+        assert banned not in f"{spec_text}\n{body}", f"旧禁令又回来了：{banned}"
+    assert LIT._forbid_problems(spec_text + "\n" + LIT.OLD_POLICY_SENTENCE, body) != []
+    without = spec_text.replace(
+        "（界线是 V 签不是洗不洗），洗稿仍要重拿 V 签盖这一版才许替换", "")
+    assert LIT._forbid_problems(without, body) != []
+
+
+def test_a_model_face_names_no_implementation_from_this_batch() -> None:
+    """a-4 模型面实现名（1 条红）：`_parent_roles` / `conductor.state.ledger_assets` 不再出现。
+
+    两处都是本批写进模型面的实现名：改前 11 个角色里 9 个带 `conductor_tools._parent_roles`，
+    M 还带 `conductor.state.ledger_assets`；`statements_unsigned` 是 M 真要读的读数键，
+    按判据自己的机制登记进 `READING_PREFIXES`（带理由），不是放宽扫描器。
+    """
+    registry = _registry()
+    a_text = AP.system_prompt("A", registry=registry)
+    m_text = AP.system_prompt("M", registry=registry)
+    assert "conductor_tools._parent_roles" not in a_text + m_text
+    assert "conductor.state.ledger_assets" not in m_text
+    assert "statements_unsigned" in FACE.READING_PREFIXES
+    assert "by_class" in FACE.READING_PREFIXES["statements_unsigned"]
+
+
+def test_a_prompt_cache_readings_are_fresh_in_both_tiers() -> None:
+    """a-5 缓存（2 条红）：两档读数都由装载入口给出，且摘要等于今天按同一档重算。
+
+    走 `test_prompt_cache_warm` 的同一对 helper（`_rendered` / `_tier_freshness_problems`）：
+    本文件不重写"什么叫新鲜"。改前的红是 p340 与 p342 的漂移 + 两档全部摘要过期，
+    处置是重跑 §14.5 的两条预热命令（不是改判据）。
+    """
+    loaded = {lean: WARM.W.cache_readings(lean) for lean in WARM.TIERS}
+    rendered = {lean: WARM._rendered(lean) for lean in WARM.TIERS}
+    assert WARM._tier_freshness_problems(loaded, rendered) == []
+    for lean in WARM.TIERS:
+        assert loaded[lean]["prompt_version"] == AP.PROMPT_VERSION, loaded[lean]["tri"]
+    # 反真空：两档真的不同（否则"都新鲜"可能只是把同一档比了两次）
+    assert WARM._RENDERED[False] != WARM._RENDERED[True]
+
+
+def test_a_secretary_registry_claims_the_new_promises() -> None:
+    """a-6 秘书措辞（1 条红）：新工具面里的"B 经秘书登记"承诺有登记、E 的新句子被认领。
+
+    改前：`table.create` / `table.update` 两段工具面（本批新增）写着
+    「只有 B 经秘书登记」却不在 `DUTIES` 里；E 的穷举支改写成「`source=exhaustion_report`，
+    不经秘书」之后旧探针「经秘书的是在册散文支」失配。
+    """
+    entry = SEC.DUTIES["statement_write_routed"]
+    assert entry["visibility"] == "prompt"
+    assert entry["code"] and entry["where"] and entry["why"]
+    registry = _registry()
+    text = AP.system_prompt("A", registry=registry)
+    assert any(str(p) in text for p in entry["probe"]), entry["probe"]
+
+    axis = SEC.DUTIES["v_axis_from_the_secretary"]
+    assert "`source=exhaustion_report`，不经秘书" in axis["probe"]
+    e_text = AP.system_prompt("E", registry=registry)
+    v_text = AP.system_prompt("V", registry=registry)
+    for role, role_text in (("E", e_text), ("V", v_text)):
+        assert any(str(p) in role_text for p in axis["probe"]), role
+
+
+def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
+    """a-7 死名白名单（1 条红）：六条新名字逐条带处置与理由，已接线的 `ALL_PROBLEM_KINDS` 收行。"""
+    raw = json.loads((REPO / "tests" / "fixtures" / "public_dead_baseline.json")
+                     .read_text(encoding="utf-8"))
+    rows = {str(row.get("name")): row for row in raw["rows"]}
+    expected = ("AUDIT_GROUPS", "RETIRED_FROM_MODEL_FACE", "SECTION_NAME",
+                "gap_tools", "notice_addressee_of", "void_evidence_of")
+    for name in expected:
+        row = rows.get(name)
+        assert row is not None, f"基线里没有 {name}"
+        assert str(row.get("action") or "").strip(), f"{name} 没写处置"
+        assert str(row.get("why") or "").strip(), f"{name} 没写理由"
+    assert "ALL_PROBLEM_KINDS" not in rows, "已有生产读者的那一行该收掉"
+    assert len(rows) == 222, len(rows)
+
+
+def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
+    """a-8 关档扫描面（1 条红）：所有"摘开关 + 渲染提示词"的函数都收干净了。
+
+    直接跑 `test_lean_state_does_not_leak_between_tests` 的扫描器与收尾判据
+    （同一份实现）：改后 `missing` 必须为空，且每个豁免条目都能自证。
+    """
+    sites = LEAK._off_tier_render_sites()
+    found = {(file_name, func) for file_name, func, _restored, _line in sites}
+    assert set(LEAK.KNOWN_OFF_RENDER_FIXED) <= found
+    missing = [(file_name, func, line) for file_name, func, restored, line in sites
+               if not restored and (file_name, func) not in LEAK.EXEMPT_TAIL_RESET]
+    assert missing == [], f"这些函数摘了开关、渲染过提示词，却没有把基线收回来：{missing}"
+    assert not (set(LEAK.KNOWN_OFF_RENDER_FIXED) & LEAK.EXEMPT_TAIL_RESET)
+
+
+# ============================================================ b) 反真空（三类）
+def test_b_dropping_the_shared_policy_replacement_leaks_l_again(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """b-1（L 隔离）：撤掉共用段的关档替换 ⇒ 关档的 C 又读出 `L`。
+
+    这是"共用段的替换在承重"的直接证明：正控 0 次，撤掉表之后 >0 次。
+    """
+    monkeypatch.setenv(SET.ENV_LEAN_ENABLED, "0")
+    AP.reset_toolchain_readings()
+    try:
+        c_ok = AP.system_prompt("C", registry=_registry())
+        assert ROLE_NAME.findall(c_ok) == [], "正控没成立：关档的 C 本来就带 L"
+        monkeypatch.setattr(SP, "NO_LEAN_REPLACEMENTS", ())
+        c_leak = AP.system_prompt("C", registry=_registry())
+        assert ROLE_NAME.findall(c_leak), (
+            "撤掉共用段的关档替换之后，关档的 C 仍然一处 L 都没有 ⇒ 那条替换是空转的")
+        assert "C 的父可能是 B / D / F / G / L" in c_leak
+    finally:
+        restore_lean_baseline(monkeypatch)
+
+
+def test_b_reverting_load_bearing_to_pass_turns_the_rehearsal_red() -> None:
+    """b-2（C9/C10 的 `na` 格）：把 `load_bearing` 改回旧的 `pass` ⇒ 负控必红。
+
+    走 `rehearsal_contract.authoritative_failure_problems`（同一份实现）：正控
+    （`load_bearing=na` + rc=5 + `final_refused` 那一档）绿；改回 `pass` 之后
+    "非 pass 的格子恰好是点名的那些"立刻咬住。
+    """
+    import rehearsal_contract as RC
+
+    cells = [
+        {"check": "contradictions", "status": "fail"},
+        {"check": "load_bearing", "status": "na", "why": "本文没有声明任何承重断言"},
+        {"check": "report_shape", "status": "pass"},
+        {"check": "user_pending", "status": "pass"},
+        {"check": "substance", "status": "pass"},
+        {"check": "acceptance", "status": "fail"},
+        {"check": "artifact_ledger", "status": "pass"},
+        {"check": "literature_pending", "status": "na", "why": "这一趟没有待裁文献"},
+    ]
+    base = {
+        "authoritative": True, "verdict": "fail", "exit_code": 1, "cells": cells,
+        "blockers": [{"code": "contradiction_unadjudicated"},
+                     {"code": "acceptance_missing_for_research"},
+                     {"code": "quote_verified_without_span"}],
+    }
+    kw = dict(red=("acceptance", "contradictions"),
+              codes=("contradiction_unadjudicated",
+                     "acceptance_missing_for_research",
+                     "quote_verified_without_span"),
+              na=("literature_pending", "load_bearing"))
+    assert RC.authoritative_failure_problems(5, base, rc_expected=5, **kw) == []
+    old = dict(base, cells=[dict(c, status="pass") if c["check"] == "load_bearing" else c
+                            for c in cells])
+    assert RC.authoritative_failure_problems(5, old, rc_expected=5, **kw), (
+        "把 load_bearing 改回 pass 之后判据仍然绿 ⇒ 那条 na 登记没有牙")
+
+
+def test_b_unregistering_a_self_cleaning_helper_makes_its_callers_red(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """b-3（关档扫描面）：撤掉一个"自己收干净"的助手登记 ⇒ 它的调用方立刻变成漏收。
+
+    这证明 a-8 的两层判定不是"一律放过调用方"：助手不认账，调用方照旧红。
+    """
+    keep = frozenset(pair for pair in LEAK.EXEMPT_TAIL_RESET
+                     if pair != ("test_g_bearing_judgement_is_the_writers.py", "_render_g"))
+    monkeypatch.setattr(LEAK, "EXEMPT_TAIL_RESET", keep)
+    sites = {(file_name, func): restored
+             for file_name, func, restored, _line in LEAK._off_tier_render_sites()}
+    assert sites.get(("test_g_bearing_judgement_is_the_writers.py", "_render_g")) is False, (
+        "撤掉 `_render_g` 的豁免之后它自己仍算收干净 ⇒ 豁免表没在承重")
+    callers = {func: restored for (file_name, func), restored in sites.items()
+               if file_name == "test_g_bearing_judgement_is_the_writers.py"
+               and func.startswith("test_")}
+    assert callers, "扫描面没有读到 `_render_g` 的调用方 ⇒ 这条反真空没有落脚点"
+    still_clean = sorted(func for func, restored in callers.items() if restored)
+    assert not still_clean, (
+        f"`_render_g` 已经不认账，它的调用方却仍算收干净 ⇒ 两层判定是空转的：{still_clean}")
+
+
+# ============================================================ c) 断言强度
+def test_c_the_shared_failure_contract_still_bites_from_seven_directions() -> None:
+    """c：`authoritative_failure_problems` 的每一条都必须还能咬（七个方向各红一次）。
+
+    这条就是"改判据时断言强度没降"的机器读数：改前它守五件事，改后守同样五件
+    再加"实际 `stop_reason`"（c9/c10 各自加的那一句）。七向任意一向失效，这里都红。
+    """
+    import rehearsal_contract as RC
+
+    cells = [
+        {"check": "contradictions", "status": "fail"},
+        {"check": "load_bearing", "status": "na", "why": "没有可判对象"},
+        {"check": "report_shape", "status": "pass"},
+        {"check": "user_pending", "status": "pass"},
+        {"check": "substance", "status": "pass"},
+        {"check": "acceptance", "status": "fail"},
+        {"check": "artifact_ledger", "status": "pass"},
+        {"check": "literature_pending", "status": "na", "why": "没有可判对象"},
+    ]
+    base = {"authoritative": True, "verdict": "fail", "exit_code": 1, "cells": cells,
+            "blockers": [{"code": "a"}, {"code": "b"}]}
+    kw = dict(red=("acceptance", "contradictions"), codes=("a", "b"),
+              na=("literature_pending", "load_bearing"))
+    assert RC.authoritative_failure_problems(5, base, rc_expected=5, **kw) == []
+    breaks = {
+        "非权威": dict(base, authoritative=False),
+        "verdict=pass": dict(base, verdict="pass"),
+        "closing.exit_code=0": dict(base, exit_code=0),
+        "缺 blocker 码": dict(base, blockers=[]),
+        "na 格其实是 fail": dict(base, cells=[dict(c, status="fail")
+                                            if c["check"] == "load_bearing" else c
+                                            for c in cells]),
+        "na 格没写 why": dict(base, cells=[{"check": c["check"], "status": c["status"]}
+                                          for c in cells]),
+    }
+    for name, verdict in breaks.items():
+        assert RC.authoritative_failure_problems(5, verdict, rc_expected=5, **kw), (
+            f"这一向还绿 ⇒ 断言被放宽了：{name}")
+    assert RC.authoritative_failure_problems(1, base, rc_expected=5, **kw), (
+        "运行退出码与期望不符时仍绿 ⇒ rc 这一向被放宽了")
+
+    # c9 / c10 已把"理由码"也钉上（只断言 rc==5 会放过 no_progress_limit / escalated）
+    for name in ("test_rehearsal_c9_concept_graph.py", "test_rehearsal_c10_writing.py"):
+        source = (REPO / "tests" / name).read_text(encoding="utf-8")
+        assert "run_end_stop_reason" in source, name
+        assert '"final_refused"' in source, name
+        assert "rc_expected=FINAL_EXIT_CODE" in source, name
+
+
+# ============================================================ d) 冻结快照未被动过
+def test_d_the_frozen_snapshot_artifacts_are_untouched() -> None:
+    """d：八份冻结产物的 sha 与最近一次统一重钉（`p344` 那一版）逐位相同。
+
+    验收读数在报告 §5 / §6：这张表第一次钉的是本路开工那一刻的读数（用来证明那 5 条
+    冻结快照红不是本路改的），lead 收口重冻之后按收口 sha 重钉；2026-11-29 抬 `p344`
+    又重冻了两份 golden ⇒ 那两份的 pin 跟着重钉（其余六份未动）。重钉是 lead 的统一
+    动作；本路不改冻结面，只把"现在这一版是哪一版"逐份钉住 —— 之后任何人再动它们
+    （哪怕只是重跑一次 `--write`）都必须在这里留一条新读数。八份的 `mtime_ns` 也在
+    报告里逐份贴着，但断言只认 sha：mtime 会被 `git checkout` 改写，拿它当判据会在
+    别人的干净检出上假红。
+    """
+    for rel, (_mtime_ns, sha256) in FROZEN_PINS.items():
+        assert (REPO / rel).exists(), f"冻结产物不见了：{rel}"
+        assert _sha(rel) == sha256, (
+            f"{rel} 的 sha 与最近一次统一重钉的读数不同 ⇒ 有人动过冻结快照"
+            "（重冻要由 lead 统一做，并同步重钉本表）")

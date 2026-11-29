@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "why": "NUMCLAIM 的 B 半（前端可见文案）登记表。每条 = (文件, 数词, 量词, 期望值来源)。期望值**由产品常量现算**（判据 import 产品侧模块真去取），本文件里不出现任何手抄的期望数字；页面上的数词与现算值对不上就红。",
+  "how_to_add": "页面上要写死一个计数时：先找它在产品里的真身（元组 / 字典 / 路由表 / 产品常量），把 expect 写成 {kind: py, module, attr, transform, arg?}，再填 why 说清这个数是什么结构。找不到产品真身 ⇒ 改文案从表达式插值（{X.length}），不要登记 —— 登记一条没有产处的数字等于给写死发许可证。",
+  "claims": [
+    {
+      "file": "ui/src/components/PromptCache.tsx",
+      "line": 428,
+      "numeral": "两",
+      "quantifier": "档",
+      "literal": "提示词缓存（两档）",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.cacheface",
+        "attr": "WARM_LEANS",
+        "transform": "len"
+      },
+      "why": "两档 = 预热只有两种 Lean 档（on / off），真身是 cacheface.WARM_LEANS；多一档时页面标题要跟着变。"
+    },
+    {
+      "file": "ui/src/pages/Acceptance.tsx",
+      "line": 214,
+      "numeral": "五",
+      "quantifier": "条",
+      "literal": "五条判据",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.reviewaccept",
+        "attr": "CRITERIA",
+        "transform": "len"
+      },
+      "why": "五条判据 = 内容级验收的 criteria 五条，真身是 reviewaccept.CRITERIA（`/api/acceptance` 的 `criteria` 键就由它派生）。加一条判据时这里必须跟着变。"
+    },
+    {
+      "file": "ui/src/pages/Acceptance.tsx",
+      "line": 428,
+      "numeral": "六",
+      "quantifier": "类",
+      "literal": "字符六类",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.texaudit",
+        "attr": "_CHAR_WHY",
+        "transform": "len"
+      },
+      "why": "字符六类 = texaudit 的字符问题分类表（cjk / control / zero_width / replacement / bidi / nbsp 六档），真身是那本字典；判决词和理由都在里面。"
+    },
+    {
+      "file": "ui/src/pages/Acceptance.tsx",
+      "line": 467,
+      "numeral": "七",
+      "quantifier": "类",
+      "literal": "七类扫描",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.texaudit",
+        "attr": "SCAN_KINDS",
+        "transform": "len"
+      },
+      "why": "七类扫描 = 正文结构扫描的七档（text_integrity / cites / inputs / refs / proofs / duplicates / ledger_match），真身是 texaudit.SCAN_KINDS。"
+    },
+    {
+      "file": "ui/src/pages/Acceptance.tsx",
+      "line": 526,
+      "numeral": "八",
+      "quantifier": "格",
+      "literal": "八格四态",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.closing",
+        "attr": "DEFAULT_CHECKS",
+        "transform": "len"
+      },
+      "why": "八格 = 收工门的八格，真身是 closing.DEFAULT_CHECKS（`/api/acceptance` 的 gates.cells 逐格由它派生）。退役一格而页面写「八格」就是把口径写死。"
+    },
+    {
+      "file": "ui/src/pages/Acceptance.tsx",
+      "line": 299,
+      "numeral": "3",
+      "quantifier": "位",
+      "literal": "第 3 位为真（签过）",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.evidencebits",
+        "attr": "BIT_NAMES",
+        "transform": "index1",
+        "arg": "reviewed"
+      },
+      "why": "「第 3 位」= 位序里 reviewed 那一位的**序号**（不是手数的 3）。位序真身是 evidencebits.BIT_NAMES；改位序时页面上的序号必须跟着变，否则指错位。"
+    },
+    {
+      "file": "ui/src/pages/Evidence.tsx",
+      "line": 203,
+      "numeral": "3",
+      "quantifier": "位",
+      "literal": "第 3 位是按证明签的",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.evidencebits",
+        "attr": "BIT_NAMES",
+        "transform": "index1",
+        "arg": "reviewed"
+      },
+      "why": "与 Acceptance 那一条同源：第 3 位 = reviewed 在 BIT_NAMES 里的序号。"
+    },
+    {
+      "file": "ui/src/pages/Evidence.tsx",
+      "line": 363,
+      "numeral": "4",
+      "quantifier": "位",
+      "literal": "第 4 位是二维的",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.evidencebits",
+        "attr": "BIT_NAMES",
+        "transform": "index1",
+        "arg": "formal"
+      },
+      "why": "第 4 位 = formal 在 BIT_NAMES 里的序号；它是一位多行的二维读数（按路径）。"
+    },
+    {
+      "file": "ui/src/pages/Evidence.tsx",
+      "line": 808,
+      "numeral": "五",
+      "quantifier": "档",
+      "literal": "五档 quote_state",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.evidencebits",
+        "attr": "QUOTE_STATES",
+        "transform": "len"
+      },
+      "why": "引文状态的五档（verbatim / semantic / mismatch / unchecked / no_evidence），真身是 evidencebits.QUOTE_STATES；加一档时页面上的「五档」必须变。"
+    },
+    {
+      "file": "ui/src/pages/Artifacts.tsx",
+      "line": 803,
+      "numeral": "六",
+      "quantifier": "件",
+      "literal": "六件产物",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.runflow",
+        "attr": "ARTIFACTS",
+        "transform": "len"
+      },
+      "why": "六件产物 = 一趟 run 落的那六件（run-manifest / transcript / evidence / claims / cost / report），真身是 runflow.ARTIFACTS；`/api/run/{sid}` 的 products 就是逐个读它。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 251,
+      "numeral": "十一",
+      "quantifier": "个",
+      "literal": "十一个角色",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.specs",
+        "attr": "builtin_specs",
+        "transform": "len",
+        "call": true
+      },
+      "why": "十一个角色 = 内置角色声明表的条数，真身是 specs.builtin_specs()（A–H、V、L、M）。加/减一个角色时帮助页这句必须跟着变 —— 它正是业主「页面上每个数字都要对上」的那类数。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 304,
+      "numeral": "十一",
+      "quantifier": "条",
+      "literal": "十一条 POST 已全部接线",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.writes",
+        "attr": "ROUTES",
+        "transform": "count_post"
+      },
+      "why": "十一条 POST = 写面的 POST 路由条数，真身是 writes.ROUTES（`routes.ROUTES` 的写面子表）。加一条写端点必须改这一句。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 320,
+      "numeral": "十",
+      "quantifier": "条",
+      "literal": "十条",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.writes",
+        "attr": "ROUTES",
+        "transform": "count_post_prefix",
+        "arg": "/api/"
+      },
+      "why": "十条写端点 = 十一条 POST 里挂在 `/api/` 下的那十条（剩下一条是 `/answer`）—— 同页另一句已经写清「/api/ 下那十条写端点与 /answer」。这个口径同样由 writes.ROUTES 现算，不是手数的十。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 539,
+      "numeral": "六",
+      "quantifier": "档",
+      "literal": "退出码六档",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.cli",
+        "attr": "EXIT_CODE_BY_STOP",
+        "transform": "distinct_values"
+      },
+      "why": "退出码六档 = `EXIT_CODE_BY_STOP` 里**不同**退出码的个数（0–5），不是停止理由的条数（那张表 25 条）。数的是档，就该用去重后的集合大小。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 391,
+      "numeral": "160",
+      "quantifier": "字",
+      "literal": "正文截到 160 字",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.readers",
+        "attr": "ROSTER_INBOX_CLIP",
+        "transform": "value"
+      },
+      "why": "160 = 名册收件箱正文的截断长度（readers.ROSTER_INBOX_CLIP）。改截断长度而帮助页写 160，就是让读者按旧的截断去读。"
+    },
+    {
+      "file": "ui/src/pages/Machine.tsx",
+      "line": 764,
+      "numeral": "四",
+      "quantifier": "条",
+      "literal": "四条只读端点",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.readers",
+        "attr": "ROUTES",
+        "transform": "count_paths",
+        "arg": [
+          "/api/live",
+          "/api/status-reports",
+          "/api/usage",
+          "/api/roster"
+        ]
+      },
+      "why": "四条 = 它紧跟着点名的那四条只读端点，在 readers.ROUTES 里现数；删一条端点时这句话必须跟着变（否则读者去点一条不存在的端点）。"
+    }
+  ]
+}

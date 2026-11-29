@@ -1,0 +1,720 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "stmt_id": "000000",
+      "origin": "own_result",
+      "kind": "conjecture",
+      "label": "P(17) 定义良好与顶点传递",
+      "statement_text": "P1 定义良好与顶点传递：P(17)（Q={1,2,4,8,9,13,15,16}⊂Z_17，u~v ⇔ (u−v) mod 17 ∈ Q）的关系对称、无自环，平移 τ_a(x)=x+a 都是自同构，且 Aut(P(17)) 在 Z_17 上传递。",
+      "statement_full": "设 Q={1,2,4,8,9,13,15,16}⊂Z_17，取模 17 的二次剩余集；在顶点集 Z_17 上令 u~v 当且仅当 (u−v) mod 17 ∈ Q。则：(i) 16≡−1∈Q 且 16Q=Q，故对任意 u,v 有 u−v∈Q ⇔ v−u∈Q，关系对称；又 0∉Q，故无自环；因此 P(17) 的关系定义良好。(ii) 对每个 a∈Z_17，τ_a(x)=x+a 是 Z_17 上的双射（逆为 τ_{−a}），且保持差：(y+a)−(x+a)≡y−x (mod 17)，故每个 τ_a 都是 P(17) 的自同构。(iii) 对任意 u,v∈Z_17 取 a≡v−u (mod 17)，得 τ_a(u)=v，故 Aut(P(17)) 在 Z_17 上传递，即 P(17) 顶点传递。",
+      "proof_text": "1. 令 Q={1,2,4,8,9,13,15,16}⊂Z_17。逐项读列表可见 0∉Q；又对任意 u∈Z_17，(u-u) mod 17=0，所以 u 与自身不相邻。关系无自环。（前提）\n2. 计算 16Q mod 17：16·1=16，16·2=32≡15，16·4=64≡13，16·8=128≡9，16·9=144≡8，16·13=208≡4，16·15=240≡2，16·16=256≡1；故 16Q=Q。由于乘 16 是 Z_17 上的双射，所以对任意 r∈Z_17，r∈Q 当且仅当 -r≡16r∈Q。（前提）\n3. 对任意 u,v∈Z_17，若 u~v，即 u-v∈Q，则由上一步 v-u=-(u-v)∈Q，即 v~u；反向同理。因此关系 u~v⇔u-v∈Q 是对称的，并结合无自环成为简单无向图关系。（前提）\n4. 对每个 a∈Z_17 定义 τ_a(x)=x+a mod 17。τ_a 是双射，因为其逆为 τ_{-a}。对任意 x,y∈Z_17，有 τ_a(y)-τ_a(x)=(y+a)-(x+a)≡y-x (mod 17)，所以 x~y 当且仅当 τ_a(x)~τ_a(y)；故每个 τ_a 都是 P(17) 的自同构。（前提）\n5. 对任意 u,v∈Z_17，取 a≡v-u (mod 17)。则 τ_a(u)=u+(v-u)≡v (mod 17)。因此平移自同构族把任意顶点 u 送到任意顶点 v，Aut(P(17)) 在 Z_17 上传递。（前提）\n6. 合并第 1 至第 5 步：关系无自环且对称，故定义良好；每个平移 τ_a 是自同构；平移族在顶点集 Z_17 上传递。于是 P1 成立：P(17) 的关系定义良好且 P(17) 顶点传递。（前提）",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": false,
+      "quote_mode": "",
+      "quote_reason": "这一行 origin=own_result，没有外部文献引文可做逐字回验（不适用外部引文那一档）；真正的证据是 V 对这份证明正文的复核——V 从 `proof_manuscript=reports/f-proof-plan-000001.md` 入口连转 3/3 全部「成立」、unresolved_errors=0，签块由秘书 secretary:F 落回手稿第 5 行（读数在 out/vsigns/8a301ef449c772719eff51d3d16fe8f92ce48b8381f90399c38040e79a0cca0e.json：signed=true、streak=3、verdict=成立）。但该签当时没有命题号可挂，因此**没有**落成 `verifications/<命题号>.jsonl` 那一行；写入期闸按 `proof_review_without_evidence` 拒收 evidence_kind=proof_review。所以这一笔如实降为 cross_check（V 已复核、但签不在 verifications 台账里）。升档路径：等本行落号后，由 V 执行 verify_proof(statement_id=<本行号>, proof_no=1) 把「成立」那一行写进 verifications/<本行号>.jsonl，再以同一份 proof_text 重交一次即升 proof_review。",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "cross_check",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": true,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 令 Q={1,2,4,8,9,13,15,16}⊂Z_17。逐项读列表可见 0∉Q；又对任意 u∈Z_17，(u-u) mod 17=0，所以 u 与自身不相邻。关系无自环。（前提）\n2. 计算 16Q mod 17：16·1=16，16·2=32≡15，16·4=64≡13，16·8=128≡9，16·9=144≡8，16·13=208≡4，16·15=240≡2，16·16=256≡1；故 16Q=Q。由于乘 16 是 Z_17 上的双射，所以对任意 r∈Z_17，r∈Q 当且仅当 -r≡16r∈Q。（前提）\n3. 对任意 u,v∈Z_17，若 u~v，即 u-v∈Q，则由上一步 v-u=-(u-v)∈Q，即 v~u；反向同理。因此关系 u~v⇔u-v∈Q 是对称的，并结合无自环成为简单无向图关系。（前提）\n4. 对每个 a∈Z_17 定义 τ_a(x)=x+a mod 17。τ_a 是双射，因为其逆为 τ_{-a}。对任意 x,y∈Z_17，有 τ_a(y)-τ_a(x)=(y+a)-(x+a)≡y-x (mod 17)，所以 x~y 当且仅当 τ_a(x)~τ_a(y)；故每个 τ_a 都是 P(17) 的自同构。（前提）\n5. 对任意 u,v∈Z_17，取 a≡v-u (mod 17)。则 τ_a(u)=u+(v-u)≡v (mod 17)。因此平移自同构族把任意顶点 u 送到任意顶点 v，Aut(P(17)) 在 Z_17 上传递。（前提）\n6. 合并第 1 至第 5 步：关系无自环且对称，故定义良好；每个平移 τ_a 是自同构；平移族在顶点集 Z_17 上传递。于是 P1 成立：P(17) 的关系定义良好且 P(17) 顶点传递。（前提）",
+          "proof_source": "own",
+          "reviewed_by": {
+            "verifier": "V",
+            "verification_id": "",
+            "round": null,
+            "verdict": "成立",
+            "evidence": "reports/f-proof-plan-000001.md#V签",
+            "findings": [],
+            "proof_no": 1,
+            "proof_sha256": "8a301ef449c772719eff51d3d16fe8f92ce48b8381f90399c38040e79a0cca0e"
+          },
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": false
+          },
+          "reviewed_by_proof": {
+            "1": true
+          },
+          "reviewed_sha_by_proof": {
+            "1": "8a301ef449c772719eff51d3d16fe8f92ce48b8381f90399c38040e79a0cca0e"
+          }
+        },
+        "voided_by": {},
+        "grade": "pre_theorem",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 1,
+        "end": 26,
+        "label": "reports/f-proof-plan-000001.md「## 命题」+「## 证明」两节（全稿 26 行）"
+      },
+      "created_at": "2026-11-03T15:13:25+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "P(17) 定义良好与顶点传递",
+        "same_as": "",
+        "basis": "候选表为空（candidates: []），没有可并的候选定理。；条件：本条给出 Q={1,2,4,8,9,13,15,16}⊂Z_17 为模 17 的二次剩余集，并按 (u−v) mod 17∈Q 连边；候选表为空，无法比对条件。；结论：本条结论为 P(17) 的关系定义良好、平移映射 τ_a 都是自同构、且 Aut(P(17)) 在 Z_17 上传递（顶点传递）；候选表为空，无法比对结论。；候选表为空，没有可与之合并的同一定理对象。",
+        "reason": "候选表为空，没有可与之合并的同一定理对象。",
+        "reused": false,
+        "at": "2026-11-03T15:13:25+08:00"
+      },
+      "proof_authors": [
+        "F"
+      ]
+    },
+    {
+      "stmt_id": "000001",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "R(3,3) ≤ 6",
+      "statement_text": "R(3,3) ≤ 6：不存在 6 顶点简单图 G 同时满足 ω(G) ≤ 2 且 α(G) ≤ 2。",
+      "statement_full": "R(3,3) ≤ 6：不存在 6 顶点简单图 G 同时满足 ω(G) ≤ 2 且 α(G) ≤ 2。",
+      "proof_text": "1. 反证假设：存在 6 顶点有限简单图 G，满足 ω(G)≤2 且 α(G)≤2；记 n=|V(G)|=6。（前提）\n2. 任取顶点 v。若 N_G(v) 内有边 xy，则 {v,x,y} 构成三角形，与 ω(G)≤2 冲突；所以 N_G(v) 是独立集。又因 α(G)≤2，得到 d_G(v)=|N_G(v)|≤2。（前提）\n3. 令 M 为 V(G) 去掉 v 与 N_G(v) 后的集合。若 M 中有两个点 x,y 不相邻，则 v 与 x、v 与 y 均无边且 x,y 无边，于是 {v,x,y} 是大小 3 的独立集，与 α(G)≤2 冲突；所以 M 是团。（前提）\n4. 因 ω(G)≤2，团 M 的大小至多 2；而 |M|=5-d_G(v)，故 5-d_G(v)≤2，即 d_G(v)≥3。（前提）\n5. 同一个顶点 v 同时满足 d_G(v)≤2 与 d_G(v)≥3，产生矛盾。（前提）\n6. 该矛盾否定了反证假设，因此不存在 6 顶点简单图同时满足 ω(G)≤2 与 α(G)≤2；按定义 R(3,3)≤6。（前提）",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "还没查：这一步按两步法只登记命题与元数据以取得 stmt 号，不带 proof_text、不作任何引文/证明/审签断言（前三次 proof_without_v_sign 互锁的教训）；引文与证明正文待第二步 V 签落成后补",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "proof_review",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": false,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 反证假设：存在 6 顶点有限简单图 G，满足 ω(G)≤2 且 α(G)≤2；记 n=|V(G)|=6。（前提）\n2. 任取顶点 v。若 N_G(v) 内有边 xy，则 {v,x,y} 构成三角形，与 ω(G)≤2 冲突；所以 N_G(v) 是独立集。又因 α(G)≤2，得到 d_G(v)=|N_G(v)|≤2。（前提）\n3. 令 M 为 V(G) 去掉 v 与 N_G(v) 后的集合。若 M 中有两个点 x,y 不相邻，则 v 与 x、v 与 y 均无边且 x,y 无边，于是 {v,x,y} 是大小 3 的独立集，与 α(G)≤2 冲突；所以 M 是团。（前提）\n4. 因 ω(G)≤2，团 M 的大小至多 2；而 |M|=5-d_G(v)，故 5-d_G(v)≤2，即 d_G(v)≥3。（前提）\n5. 同一个顶点 v 同时满足 d_G(v)≤2 与 d_G(v)≥3，产生矛盾。（前提）\n6. 该矛盾否定了反证假设，因此不存在 6 顶点简单图同时满足 ω(G)≤2 与 α(G)≤2；按定义 R(3,3)≤6。（前提）",
+          "proof_source": "own",
+          "reviewed_by": {},
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": true
+          }
+        },
+        "voided_by": {},
+        "grade": "conjecture",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 8,
+        "end": 10,
+        "label": ""
+      },
+      "created_at": "2026-11-03T15:28:35+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "R(3,3) ≤ 6",
+        "same_as": "",
+        "basis": "条件：本条条件是对 6 顶点简单图 G 同时满足 ω(G)≤2 且 α(G)≤2 的存在性排除；候选条件是在 Z_17 上用二次剩余集 Q 定义图关系，两者不一致。；结论：本条结论是 R(3,3)≤6；候选结论是 P(17) 关系定义良好且顶点传递，两者不一致。；候选 stmt_id=000000，主题、条件与结论均不同。；本条讨论 R(3,3)≤6，候选讨论 P(17) 的定义良好与顶点传递，条件组和结论组都不一致，不是同一个定理。",
+        "reason": "本条讨论 R(3,3)≤6，候选讨论 P(17) 的定义良好与顶点传递，条件组和结论组都不一致，不是同一个定理。",
+        "reused": false,
+        "at": "2026-11-03T15:28:35+08:00"
+      },
+      "_kind_upgrade": {
+        "from": "conjecture",
+        "to": "theorem",
+        "basis": "verifications/000001.jsonl#v-000010 判成立",
+        "grade": "conjecture",
+        "by": "secretary-B",
+        "at": "2026-11-03T15:55:16+08:00"
+      },
+      "_evidence_kind_upgrade": {
+        "from": "cross_check",
+        "to": "proof_review",
+        "verification_id": "v-000010",
+        "ledger": "verifications/000001.jsonl",
+        "proof_sha256_matched": true,
+        "by": "secretary-B",
+        "at": "2026-11-03T15:55:16+08:00"
+      }
+    },
+    {
+      "stmt_id": "000002",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "非邻域团定理（α(G)≤2）",
+      "statement_text": "设 G 为有限简单图，α(G) ≤ 2。则对任意顶点 v ∈ V(G)，集合 M_v = V(G) \\ (N_G(v) ∪ {v}) 在 G 中构成团：即对任意 x,y ∈ M_v，x ≠ y ⇒ xy ∈ E(G)。",
+      "statement_full": "设 G 为有限简单图，α(G) ≤ 2。则对任意顶点 v ∈ V(G)，集合 M_v = V(G) \\ (N_G(v) ∪ {v}) 在 G 中构成团：即对任意 x,y ∈ M_v，x ≠ y ⇒ xy ∈ E(G)。",
+      "proof_text": "1. 设 G 为有限简单图且 α(G) ≤ 2；任取顶点 v ∈ V(G)。记 M = V(G) \\ (N_G(v) ∪ {v})，即 M 由全体满足「与 v 不相邻、且不等于 v」的顶点组成。（前提：M 的定义）\n2. 取任意 x, y ∈ M，x ≠ y。由 x ∈ M 与 M 的集合差定义（x ∈ V(G) 且 x ∉ N_G(v) ∪ {v}）得：x ∉ N_G(v) 且 x ≠ v；同理 y ∉ N_G(v) 且 y ≠ v。再由邻域的定义（x ∈ N_G(v) ⇔ 边 xv ∈ E(G)）得 xv ∉ E(G)；同理 yv ∉ E(G)。（依据：M 的集合差定义（它同时排除 N_G(v) 与 {v}）＋ 邻域的定义）\n3. 反设 xy ∉ E(G)。结合第 2 步已得的 vx ∉ E(G) 与 vy ∉ E(G)，得集合 {v, x, y} 中任意两个不同顶点之间都没有边。（依据：第 2 步 ＋ 本步的反设）\n4. 三点 v、x、y 互不相同：x ≠ y 由第 2 步给出；x ≠ v 由第 2 步的「x ≠ v」直接给出；y ≠ v 由第 2 步的「y ≠ v」直接给出。故由第 3 步（三点两两无边）得 {v, x, y} 是 G 中一个大小为 3 的独立集。（依据：第 2 步给出的 x ≠ v、y ≠ v、x ≠ y ＋ 第 3 步 ＋ 独立集的定义）\n5. 而 α(G) ≤ 2 意为 G 中不存在大小为 3 的独立集，即任何独立集的大小都 ≤ 2。（依据：α(G) 的定义与第 1 步的假设 α(G) ≤ 2）\n6. 第 4 步与第 5 步矛盾。故第 3 步的反设不成立，即 xy ∈ E(G)。（依据：第 4、5 步）\n7. 因 x, y ∈ M 是任意取的两个不同顶点，故 M 中任意两个不同顶点在 G 中相邻，即 M 在 G 中构成团。（依据：团的定义 ＋ 第 6 步）",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "还没查：本条为自己产出的命题，不涉外部引文，正文与签由后续两步补",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "proof_review",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": false,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 设 G 为有限简单图且 α(G) ≤ 2；任取顶点 v ∈ V(G)。记 M = V(G) \\ (N_G(v) ∪ {v})，即 M 由全体满足「与 v 不相邻、且不等于 v」的顶点组成。（前提：M 的定义）\n2. 取任意 x, y ∈ M，x ≠ y。由 x ∈ M 与 M 的集合差定义（x ∈ V(G) 且 x ∉ N_G(v) ∪ {v}）得：x ∉ N_G(v) 且 x ≠ v；同理 y ∉ N_G(v) 且 y ≠ v。再由邻域的定义（x ∈ N_G(v) ⇔ 边 xv ∈ E(G)）得 xv ∉ E(G)；同理 yv ∉ E(G)。（依据：M 的集合差定义（它同时排除 N_G(v) 与 {v}）＋ 邻域的定义）\n3. 反设 xy ∉ E(G)。结合第 2 步已得的 vx ∉ E(G) 与 vy ∉ E(G)，得集合 {v, x, y} 中任意两个不同顶点之间都没有边。（依据：第 2 步 ＋ 本步的反设）\n4. 三点 v、x、y 互不相同：x ≠ y 由第 2 步给出；x ≠ v 由第 2 步的「x ≠ v」直接给出；y ≠ v 由第 2 步的「y ≠ v」直接给出。故由第 3 步（三点两两无边）得 {v, x, y} 是 G 中一个大小为 3 的独立集。（依据：第 2 步给出的 x ≠ v、y ≠ v、x ≠ y ＋ 第 3 步 ＋ 独立集的定义）\n5. 而 α(G) ≤ 2 意为 G 中不存在大小为 3 的独立集，即任何独立集的大小都 ≤ 2。（依据：α(G) 的定义与第 1 步的假设 α(G) ≤ 2）\n6. 第 4 步与第 5 步矛盾。故第 3 步的反设不成立，即 xy ∈ E(G)。（依据：第 4、5 步）\n7. 因 x, y ∈ M 是任意取的两个不同顶点，故 M 中任意两个不同顶点在 G 中相邻，即 M 在 G 中构成团。（依据：团的定义 ＋ 第 6 步）",
+          "proof_source": "own",
+          "reviewed_by": {},
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": true
+          }
+        },
+        "voided_by": {},
+        "grade": "conjecture",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": null,
+        "end": null,
+        "label": "reports/attack-000000.md"
+      },
+      "created_at": "2026-11-03T15:35:02+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "非邻域团定理（α(G)≤2）",
+        "same_as": "",
+        "basis": "目标条件：G 为有限简单图且 α(G) ≤ 2；目标结论：对任意顶点 v，M_v 在 G 中构成团。；候选 000001 条件：6 顶点简单图 G 且 ω(G) ≤ 2、α(G) ≤ 2；结论：不存在这样的图（R(3,3) ≤ 6）。条件强弱不同（多出顶点数 6 与 ω(G) ≤ 2），结论也不同，故不同。；候选 000000 条件：在 Z_17 上按二次剩余集 Q 定义关系；结论：P(17) 定义良好且顶点传递。条件和结论均不相同，故不同。；两个候选的条件与结论均与目标命题不一致，没有可并的同一命题。",
+        "reason": "两个候选的条件与结论均与目标命题不一致，没有可并的同一命题。",
+        "reused": false,
+        "at": "2026-11-03T15:35:02+08:00"
+      },
+      "proof_authors": [
+        "F"
+      ],
+      "_kind_upgrade": {
+        "from": "conjecture",
+        "to": "theorem",
+        "basis": "verifications/000002.jsonl#v-000004 判成立",
+        "grade": "conjecture",
+        "by": "secretary-B",
+        "at": "2026-11-03T15:45:05+08:00"
+      },
+      "_evidence_kind_upgrade": {
+        "from": "cross_check",
+        "to": "proof_review",
+        "verification_id": "v-000004",
+        "ledger": "verifications/000002.jsonl",
+        "proof_sha256_matched": true,
+        "by": "secretary-B",
+        "at": "2026-11-03T15:45:05+08:00"
+      }
+    },
+    {
+      "stmt_id": "000003",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "P(17) 的自补性：ω(P(17))=α(P(17))",
+      "statement_text": "P2 自补性：Q={1,2,4,8,9,13,15,16}⊂Z_17，N=Z_17^*∖Q，P(17) 按 u−v∈Q 连边；则 σ(x)=3x mod 17 是 P(17) 到其补图 P(17)^c 的图同构，从而 ω(P(17))=α(P(17))。",
+      "statement_full": "设 Q={1,2,4,8,9,13,15,16}⊂Z_17 为模 17 的非零平方元集（(Z_17^*)^2），N={3,5,6,7,10,11,12,14}=Z_17^*∖Q，在顶点集 Z_17 上令 P(17) 的边定义为 u~v ⇔ (u−v) mod 17 ∈ Q，其补图 P(17)^c 的边定义为 u~v ⇔ (u−v) mod 17 ∈ N，并令 σ(x)=3x mod 17。则：(i) 逐元计算得 3Q=N、3N=Q，且 3·6=18≡1，所以 σ 是 Z_17 上的双射（逆为乘 6），并且对任意 u,v∈Z_17 有 u−v∈Q ⇔ σ(u)−σ(v)=3(u−v)∈N；(ii) 因此 σ 同时保持并反映邻接关系，是 P(17) 到其补图 P(17)^c 的图同构；(iii) 同构把 P(17) 的团映成 P(17)^c 的团（即 P(17) 的独立集）、把独立集映成团，故 α(P(17))≥ω(P(17)) 且 ω(P(17))≥α(P(17))，合得 ω(P(17))=α(P(17))。",
+      "proof_text": "1. 前提与记号：P(17) 的顶点集取 Z_17，边 u~v 定义为 u−v∈Q，其中 Q 为非零平方元集；P(17)^c 的边定义为 u−v∈N，其中 N=Z_17^*∖Q。以下所有整数等式均按模 17 取值。（前提）\n2. 直接计算平方：1^2=1，2^2=4，3^2=9，4^2=16，5^2=25≡8，6^2=36≡2，7^2=49≡15，8^2=64≡13；并且 (−a)^2=a^2。所列 8 个值互异，所以 (Z_17^*)^2={1,2,4,8,9,13,15,16}=Q，且 |Q|=8。（前提）\n3. 3 不在 Q={1,2,4,8,9,13,15,16} 中，故 3∈N。又 Z_17^*={1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}，与 Q 互补得到 N={3,5,6,7,10,11,12,14}，且 |N|=8。（前提）\n4. σ(x)=3x mod 17。因为 3·6=18≡1，对任意 x∈Z_17 有 6·σ(x)=6·3x=18x≡x，并且 σ(6x)=3·6x=18x≡x；所以 σ 在 Z_17 上是双射，逆映射为 x↦6x mod 17，特别地 σ(0)=0。（前提）\n5. 计算 3Q：3·1=3，3·2=6，3·4=12，3·8=24≡7，3·9=27≡10，3·13=39≡5，3·15=45≡11，3·16=48≡14，故 3Q={3,6,12,7,10,5,11,14}=N。（前提）\n6. 计算 3N：3·3=9，3·5=15，3·6=18≡1，3·7=21≡4，3·10=30≡13，3·11=33≡16，3·12=36≡2，3·14=42≡8，故 3N={9,15,1,4,13,16,2,8}=Q。（前提）\n7. 对任意 u,v∈Z_17，有 u~_P v ⇔ u−v∈Q ⇔ 3(u−v)∈3Q=N ⇔ σ(u)−σ(v)∈N ⇔ σ(u)~_{P^c}σ(v)。其中 u=v 时两边均为不邻接，等式链同样成立。（前提）\n8. 由第4步 σ 是双射，由第7步 σ 保持并反映 P(17) 与 P(17)^c 的邻接关系，因此 σ 是 P(17) 到 P(17)^c 的图同构。（前提）\n9. 设 C 为 P(17) 的团。对任意不同的 u,v∈C，有 u−v∈Q，于是 σ(u)−σ(v)=3(u−v)∈3Q=N，所以 σ(C) 在 P(17)^c 中两两相邻，即在 P(17) 中两两不相邻，故 σ(C) 是 P(17) 的独立集，得 α(P(17))≥ω(P(17))。反过来，设 I 为 P(17) 的独立集。对任意不同的 x,y∈I，有 x−y∉Q；又 x−y∈Z_17^*，故 x−y∈N，于是 σ(x)−σ(y)=3(x−y)∈3N=Q，所以 σ(I) 在 P(17) 中两两相邻，是 P(17) 的团，得 ω(P(17))≥α(P(17))。合得 ω(P(17))=α(P(17))。（前提）",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": false,
+      "quote_mode": "",
+      "quote_reason": "这一行 origin=own_result，没有外部文献引文可做逐字回验（外部引文那一档不适用，故 quote_verified=false 并在此说明原因，不是把「还没查」写成通过）。真正的证据是 V 对同一份证明正文的两次逐行走查：t-000042（28 行版）与 t-000055（现行盘上版，29 行/4399 字节/sha256=72d20203…87b6），两次判「成立（未发现缺陷）」；签块 out/vsigns/7971ad3dfebe294e5f2b5388bf39ab4268c17bb66ce6fb25700903d5b98262c5.json 里 signed=true、streak=3/3、verdict=成立、objections=[]，且其 artifact_sha 口径逐字写明 = verifications.proof_sha(proof_text)（我实测把证明正文写到 tmp/calib-p2.txt 得到 sha256=7971ad3d…262c5，与签块键逐字相同）。但那一签的 statement_id 为空、没有落成 verifications/<命题号>.jsonl 那一行，所以按现行闸口径只够 cross_check，不抬 proof_review。",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "proof_review",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": true,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 前提与记号：P(17) 的顶点集取 Z_17，边 u~v 定义为 u−v∈Q，其中 Q 为非零平方元集；P(17)^c 的边定义为 u−v∈N，其中 N=Z_17^*∖Q。以下所有整数等式均按模 17 取值。（前提）\n2. 直接计算平方：1^2=1，2^2=4，3^2=9，4^2=16，5^2=25≡8，6^2=36≡2，7^2=49≡15，8^2=64≡13；并且 (−a)^2=a^2。所列 8 个值互异，所以 (Z_17^*)^2={1,2,4,8,9,13,15,16}=Q，且 |Q|=8。（前提）\n3. 3 不在 Q={1,2,4,8,9,13,15,16} 中，故 3∈N。又 Z_17^*={1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}，与 Q 互补得到 N={3,5,6,7,10,11,12,14}，且 |N|=8。（前提）\n4. σ(x)=3x mod 17。因为 3·6=18≡1，对任意 x∈Z_17 有 6·σ(x)=6·3x=18x≡x，并且 σ(6x)=3·6x=18x≡x；所以 σ 在 Z_17 上是双射，逆映射为 x↦6x mod 17，特别地 σ(0)=0。（前提）\n5. 计算 3Q：3·1=3，3·2=6，3·4=12，3·8=24≡7，3·9=27≡10，3·13=39≡5，3·15=45≡11，3·16=48≡14，故 3Q={3,6,12,7,10,5,11,14}=N。（前提）\n6. 计算 3N：3·3=9，3·5=15，3·6=18≡1，3·7=21≡4，3·10=30≡13，3·11=33≡16，3·12=36≡2，3·14=42≡8，故 3N={9,15,1,4,13,16,2,8}=Q。（前提）\n7. 对任意 u,v∈Z_17，有 u~_P v ⇔ u−v∈Q ⇔ 3(u−v)∈3Q=N ⇔ σ(u)−σ(v)∈N ⇔ σ(u)~_{P^c}σ(v)。其中 u=v 时两边均为不邻接，等式链同样成立。（前提）\n8. 由第4步 σ 是双射，由第7步 σ 保持并反映 P(17) 与 P(17)^c 的邻接关系，因此 σ 是 P(17) 到 P(17)^c 的图同构。（前提）\n9. 设 C 为 P(17) 的团。对任意不同的 u,v∈C，有 u−v∈Q，于是 σ(u)−σ(v)=3(u−v)∈3Q=N，所以 σ(C) 在 P(17)^c 中两两相邻，即在 P(17) 中两两不相邻，故 σ(C) 是 P(17) 的独立集，得 α(P(17))≥ω(P(17))。反过来，设 I 为 P(17) 的独立集。对任意不同的 x,y∈I，有 x−y∉Q；又 x−y∈Z_17^*，故 x−y∈N，于是 σ(x)−σ(y)=3(x−y)∈3N=Q，所以 σ(I) 在 P(17) 中两两相邻，是 P(17) 的团，得 ω(P(17))≥α(P(17))。合得 ω(P(17))=α(P(17))。（前提）",
+          "proof_source": "own",
+          "reviewed_by": {
+            "verifier": "agent-V",
+            "verification_id": "v-000006",
+            "round": 6,
+            "verdict": "成立",
+            "evidence": "verifications/000003.jsonl#v-000006",
+            "findings": [
+              {
+                "level": "info",
+                "step": 2,
+                "kind": "定义与计算核对",
+                "detail": "第2–3步用1^2至8^2及(−a)^2=a^2列全Q，并由Z_17^*的补集得N，与命题定义一致。"
+              },
+              {
+                "level": "info",
+                "step": 4,
+                "kind": "双射核对",
+                "detail": "3·6≡1，故x↦3x与x↦6x互逆，σ为Z_17上的双射。"
+              },
+              {
+                "level": "info",
+                "step": 5,
+                "kind": "群作用计算核对",
+                "detail": "第5–6步逐项计算3Q=N、3N=Q，两个列表无遗漏、无错项。"
+              },
+              {
+                "level": "info",
+                "step": 7,
+                "kind": "同构核对",
+                "detail": "第7步对任意u,v（含u=v）用乘3可逆得到邻接当且仅当关系，第8步由双射与邻接保持/反映推得图同构。"
+              },
+              {
+                "level": "info",
+                "step": 9,
+                "kind": "上下界核对",
+                "detail": "团C在σ下成为P(17)^c的团、即P(17)的独立集，得ω≤α；独立集I中不同点差非零且不在Q，故在N，σ(I)成为团，得α≤ω，合得等号。"
+              }
+            ],
+            "proof_no": 1,
+            "proof_sha256": "7971ad3dfebe294e5f2b5388bf39ab4268c17bb66ce6fb25700903d5b98262c5"
+          },
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": true
+          },
+          "reviewed_by_proof": {
+            "1": true
+          },
+          "reviewed_sha_by_proof": {
+            "1": "7971ad3dfebe294e5f2b5388bf39ab4268c17bb66ce6fb25700903d5b98262c5"
+          }
+        },
+        "voided_by": {},
+        "grade": "pre_theorem",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 1,
+        "end": 29,
+        "label": "reports/f-proof-plan-000002.md（全稿 29 行，整份文件 sha256=72d20203bcc94b14be5c14675396709d34af4c13f00d4374ebcee37c3f6687b6；证明正文 sha256=7971ad3dfebe294e5f2b5388bf39ab4268c17bb66ce6fb25700903d5b98262c5）"
+      },
+      "created_at": "2026-11-03T15:35:02+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "P(17) 的自补性：ω(P(17))=α(P(17))",
+        "same_as": "",
+        "basis": "候选 000000：条件：虽同样定义 P(17) 的顶点集与边关系，但未涉及 N 与 σ(x)=3x，本条条件组不同；结论：候选为关系定义良好且顶点传递，本条为 P(17) 与其补图同构因而 ω=α，结论不同。；候选 000001：条件：候选研究 6 顶点简单图的 ω、α 上界，与本条 Q、N、σ 的条件无关；结论：候选为 R(3,3)≤6，本条为 ω(P(17))=α(P(17))，结论不同。；条件：本条要求 Q 为模 17 非零平方元集、N 为其补集、P(17) 及补图按差集定义、σ(x)=3x；候选 000000 仅共享 P(17) 的基础定义，候选 000001 无此条件。；结论：本条结论是 σ 给出 P(17) 到补图的同构并推出 ω(P(17))=α(P(17))；候选 000000 结论是定义良好与顶点传递，候选 000001 结论是 R(3,3)≤6，均不一致。；本条的条件与结论均与候选 000000、000001 不同，尤其本条结论是 P(17) 的 ω=α 自补性，而候选分别是顶点传递性与 R(3,3) 上界。",
+        "reason": "本条的条件与结论均与候选 000000、000001 不同，尤其本条结论是 P(17) 的 ω=α 自补性，而候选分别是顶点传递性与 R(3,3) 上界。",
+        "reused": false,
+        "at": "2026-11-03T15:35:02+08:00"
+      },
+      "proof_authors": [
+        "F"
+      ],
+      "_kind_upgrade": {
+        "from": "conjecture",
+        "to": "theorem",
+        "basis": "verifications/000003.jsonl#v-000003 判成立",
+        "grade": "conjecture",
+        "by": "secretary-B",
+        "at": "2026-11-03T15:42:29+08:00"
+      },
+      "_evidence_kind_upgrade": {
+        "from": "cross_check",
+        "to": "proof_review",
+        "verification_id": "v-000003",
+        "ledger": "verifications/000003.jsonl",
+        "proof_sha256_matched": true,
+        "by": "secretary-B",
+        "at": "2026-11-03T15:42:29+08:00"
+      }
+    },
+    {
+      "stmt_id": "000004",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "ω≤3 图中边的公共邻域是独立集",
+      "statement_text": "设 G 为有限简单图，ω(G) ≤ 3。则对任意边 uv ∈ E(G)，公共邻域 N_G(u) ∩ N_G(v) 在 G 中是独立集：即对任意 x,y ∈ N_G(u) ∩ N_G(v)，x ≠ y ⇒ xy ∉ E(G)。",
+      "statement_full": "设 G 为有限简单图，ω(G) ≤ 3。则对任意边 uv ∈ E(G)，公共邻域 N_G(u) ∩ N_G(v) 在 G 中是独立集：即对任意 x,y ∈ N_G(u) ∩ N_G(v)，x ≠ y ⇒ xy ∉ E(G)。",
+      "proof_text": "1. 设 G 为有限简单图，ω(G) ≤ 3；取任意一条边 uv ∈ E(G)。记 C = N_G(u) ∩ N_G(v)（公共邻域）。（前提：命题假设与 C 的定义）\n2. 由邻域的定义：x ∈ N_G(u) ⇔ 边 ux ∈ E(G)；x ∈ N_G(v) ⇔ 边 vx ∈ E(G)。故 x ∈ C ⇔ ux ∈ E(G) 且 vx ∈ E(G)。（依据：邻域的定义 + C 的定义）\n3. 取任意 x, y ∈ C，x ≠ y。由第 2 步得 ux, vx, uy, vy 都是 E(G) 的边。（依据：第 2 步）\n4. 反设 xy ∈ E(G)。由第 3 步 ux ∈ E(G)、uy ∈ E(G)、vx ∈ E(G)、vy ∈ E(G)，再加上本步反设 xy ∈ E(G)，得 {u, v, x, y} 中任意两点都相邻。（依据：第 3 步 + 本步反设）\n5. 四点 u, v, x, y 互不相同：u ≠ v 因为 uv 是边而简单图无自环；x ≠ u 与 x ≠ v 因为 x ∈ C ⊆ N_G(u) 意味着 ux 是边，而简单图无自环保证 x ≠ u，同理 x ≠ v；对 y 同理；x ≠ y 由第 3 步给出。故 {u, v, x, y} 是 G 中一个大小为 4 的团，即 K_4。（依据：简单图无自环 + 第 2、3 步 + 第 4 步）\n6. 但 ω(G) ≤ 3 意为 G 中不存在大小为 4 的团：任何团的大小都 ≤ 3。（依据：ω(G) 的定义与假设 ω(G) ≤ 3）\n7. 第 5 步与第 6 步矛盾。故反设不成立，即 xy ∉ E(G)。（依据：第 5、6 步）\n8. 由第 3 步与第 7 步：对任意 x, y ∈ C 且 x ≠ y，都有 xy ∉ E(G)，即 C 中任意两个不同顶点在 G 中都不相邻。（依据：第 3、7 步）\n9. 第 8 步正是独立集的定义：C 是 G 中的独立集。由于边 uv ∈ E(G) 是任取的，结论对 G 的每条边的公共邻域都成立。（依据：独立集的定义 + 第 8 步）\n",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "还没查：本条为自己产出的命题，不涉外部引文，正文与签由后续两步补",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "proof_review",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": false,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 设 G 为有限简单图，ω(G) ≤ 3；取任意一条边 uv ∈ E(G)。记 C = N_G(u) ∩ N_G(v)（公共邻域）。（前提：命题假设与 C 的定义）\n2. 由邻域的定义：x ∈ N_G(u) ⇔ 边 ux ∈ E(G)；x ∈ N_G(v) ⇔ 边 vx ∈ E(G)。故 x ∈ C ⇔ ux ∈ E(G) 且 vx ∈ E(G)。（依据：邻域的定义 + C 的定义）\n3. 取任意 x, y ∈ C，x ≠ y。由第 2 步得 ux, vx, uy, vy 都是 E(G) 的边。（依据：第 2 步）\n4. 反设 xy ∈ E(G)。由第 3 步 ux ∈ E(G)、uy ∈ E(G)、vx ∈ E(G)、vy ∈ E(G)，再加上本步反设 xy ∈ E(G)，得 {u, v, x, y} 中任意两点都相邻。（依据：第 3 步 + 本步反设）\n5. 四点 u, v, x, y 互不相同：u ≠ v 因为 uv 是边而简单图无自环；x ≠ u 与 x ≠ v 因为 x ∈ C ⊆ N_G(u) 意味着 ux 是边，而简单图无自环保证 x ≠ u，同理 x ≠ v；对 y 同理；x ≠ y 由第 3 步给出。故 {u, v, x, y} 是 G 中一个大小为 4 的团，即 K_4。（依据：简单图无自环 + 第 2、3 步 + 第 4 步）\n6. 但 ω(G) ≤ 3 意为 G 中不存在大小为 4 的团：任何团的大小都 ≤ 3。（依据：ω(G) 的定义与假设 ω(G) ≤ 3）\n7. 第 5 步与第 6 步矛盾。故反设不成立，即 xy ∉ E(G)。（依据：第 5、6 步）\n8. 由第 3 步与第 7 步：对任意 x, y ∈ C 且 x ≠ y，都有 xy ∉ E(G)，即 C 中任意两个不同顶点在 G 中都不相邻。（依据：第 3、7 步）\n9. 第 8 步正是独立集的定义：C 是 G 中的独立集。由于边 uv ∈ E(G) 是任取的，结论对 G 的每条边的公共邻域都成立。（依据：独立集的定义 + 第 8 步）\n",
+          "proof_source": "own",
+          "reviewed_by": {},
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": true
+          }
+        },
+        "voided_by": {},
+        "grade": "conjecture",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": null,
+        "end": null,
+        "label": "attack_plans:000000 子目标 L3（自产命题，两步法第一步：只落命题，不带证明）"
+      },
+      "created_at": "2026-11-03T15:35:10+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "ω≤3 图中边的公共邻域是独立集",
+        "same_as": "",
+        "basis": "候选 000001：条件为 6 顶点简单图且 ω≤2、α≤2（反证设定），与被判命题的『有限简单图 + ω≤3 + 取一条边 uv』不一致；结论为不存在这样的 6 顶点图，与被判命题的『公共邻域为独立集』不一致，故不同。；候选 000000：条件为 Z_17 上二次剩余 Cayley 图 P(17) 的定义，与被判命题的『有限简单图 + ω≤3』不一致；结论为关系定义良好且顶点传递，与被判命题的『公共邻域为独立集』不一致，故不同。；条件：被判命题是 ω(G)≤3 且 uv 为边；两个候选分别是 6 顶点 ω≤2、α≤2 的反证设定和 P(17) 的 Cayley 图设定，均非同一条件组。结论：被判命题是公共邻域为独立集；候选分别是 R(3,3)≤6 的不存在性和 P(17) 良好定义与顶点传递，均非同一结论组。；该命题与两个候选的条件组和结论组均不一致：候选 000001 是 R(3,3)≤6 的六顶点反证设定，候选 000000 是 P(17) 的 Cayley 图性质。",
+        "reason": "该命题与两个候选的条件组和结论组均不一致：候选 000001 是 R(3,3)≤6 的六顶点反证设定，候选 000000 是 P(17) 的 Cayley 图性质。",
+        "reused": false,
+        "at": "2026-11-03T15:35:10+08:00"
+      },
+      "_kind_upgrade": {
+        "from": "conjecture",
+        "to": "theorem",
+        "basis": "verifications/000004.jsonl#v-000006 判成立",
+        "grade": "conjecture",
+        "by": "secretary-B",
+        "at": "2026-11-03T15:54:56+08:00"
+      },
+      "_evidence_kind_upgrade": {
+        "from": "cross_check",
+        "to": "proof_review",
+        "verification_id": "v-000006",
+        "ledger": "verifications/000004.jsonl",
+        "proof_sha256_matched": true,
+        "by": "secretary-B",
+        "at": "2026-11-03T15:54:56+08:00"
+      }
+    },
+    {
+      "stmt_id": "000005",
+      "origin": "own_result",
+      "kind": "conjecture",
+      "label": "R(3,4) ≤ 9",
+      "statement_text": "R(3,4) ≤ 9：不存在 9 顶点有限简单图 G 同时满足 ω(G) ≤ 3 与 α(G) ≤ 2。",
+      "statement_full": "设 G 为有限简单图，且满足：(i) |V(G)| = 9；(ii) ω(G) ≤ 3，即 G 不含 K_4；(iii) α(G) ≤ 2，即 G 不含 3 个两两不相邻的顶点。则这样的 G 不存在；等价地，R(3,4) ≤ 9。",
+      "proof_text": "",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "还没查：本条是自产的数学命题，不涉外部引文，无逐字引文可回验；证明正文与 V 签由后续两步补",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "heuristic",
+      "bits": {
+        "numeric": "pending",
+        "proof": false,
+        "reviewed": false,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "",
+          "proof_source": "",
+          "reviewed_by": {},
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {}
+        },
+        "voided_by": {},
+        "grade": "conjecture",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 1,
+        "end": 1,
+        "label": "reports/attack-000000.md:1（证明义务 L1–L5 的列举行，含 L4（R(3,4)≤9））；命题原文取自 attack_plans 000000 子目标 L4"
+      },
+      "created_at": "2026-11-03T15:36:18+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "R(3,4) ≤ 9",
+        "same_as": "",
+        "basis": "对 000001：条件：候选为 |V|=6、ω≤2、α≤2，目标为 |V|=9、ω≤3、α≤2，条件不同；结论：候选为不存在这样的 6 顶点图（R(3,3)≤6），目标为不存在这样的 9 顶点图（R(3,4)≤9），结论不同。；对 000002：条件：候选为有限简单图且 α≤2，目标额外要求 |V|=9、ω≤3、α≤2，条件不同（候选更弱）；结论：候选为任意顶点 v 的非邻域 M_v 构成团，目标为这样的 G 不存在，结论不同。；对 000004：条件：候选为有限简单图且 ω≤3，目标额外要求 |V|=9、ω≤3、α≤2，条件不同（候选更弱）；结论：候选为任意边 uv 的公共邻域是独立集，目标为这样的 G 不存在，结论不同。；对 000003：条件：候选为 Paley 图 P(17) 的平方元/非平方元构造及 σ(x)=3x，目标为有限简单图且 |V|=9、ω≤3、α≤2，条件不同；结论：候选为 ω(P(17))=α(P(17))，目标为不存在这样的 G 且 R(3,4)≤9，结论不同。；目标命题与候选表中每一条的条件组和结论组均不一致，因此不是同一个定理。",
+        "reason": "目标命题与候选表中每一条的条件组和结论组均不一致，因此不是同一个定理。",
+        "reused": false,
+        "at": "2026-11-03T15:36:18+08:00"
+      },
+      "proof_authors": [
+        "F"
+      ]
+    },
+    {
+      "stmt_id": "000006",
+      "origin": "own_result",
+      "kind": "conjecture",
+      "label": "R(4,4) ≤ 18",
+      "statement_text": "L5（主命题）：若 G 为有限简单图且 ω(G) ≤ 3、α(G) ≤ 3，则 |V(G)| ≤ 17；等价地 R(4,4) ≤ 18。",
+      "statement_full": "设 G 为有限简单图，ω(G) 表示其团数、α(G) 表示其独立数；R(4,4) 表示二色 Ramsey 数（使 K_R 的任意边二着色必含同色 K_4 的最小 R）。命题（主命题 L5）：若 ω(G) ≤ 3 且 α(G) ≤ 3，则 |V(G)| ≤ 17；等价地，对 K_18 的任意边二着色必存在红色 K_4 或蓝色 K_4，即 R(4,4) ≤ 18。证明思路（此处只记命题内容与证明路线的骨架，不作证明断言）：反设 |V(G)| = 18 且 ω(G) ≤ 3、α(G) ≤ 3；对任一顶点 v 令 B_v = V(G) \\ (N(v) ∪ {v})，论证 |B_v| ≤ 8，从而 d(v) ≥ 9；对该图 G 的补图 Ḡ 施用同一论证（Ḡ 同样满足 ω(Ḡ) = α(G) ≤ 3、α(Ḡ) = ω(G) ≤ 3），得 d_{Ḡ}(v) ≥ 9，即 d_G(v) ≤ 8，与 d_G(v) ≥ 9 矛盾。",
+      "proof_text": "",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": false,
+      "quote_mode": "",
+      "quote_reason": "还没查：本条是自产的数学命题，不涉外部引文，无逐字引文可回验；证明正文与 V 签由后续两步补",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "cross_check",
+      "bits": {
+        "numeric": "pending",
+        "proof": false,
+        "reviewed": false,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "",
+          "proof_source": "",
+          "reviewed_by": {},
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {}
+        },
+        "voided_by": {},
+        "grade": "conjecture",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": null,
+        "end": null,
+        "label": "attack_plans:000000 子目标 L5（主命题）原文：主命题：R(4,4) ≤ 18 —— 设 |V(G)|=18 且 ω(G)≤3、α(G)≤3，取任一顶点 v，B_v=V\\(N(v)∪{v})，证 |B_v|≤8，得 d(v)≥9；对补图同一论证得 d(v)≤8，矛盾。"
+      },
+      "created_at": "2026-11-03T15:36:27+08:00",
+      "created_by": "secretary-B",
+      "_proof_routes": {
+        "1": "反设 |V(G)|=18 且 ω≤3、α≤3，证任一顶点非邻域至多 8 个从而 d(v)≥9；对补图同法得 d_G(v)≤8，矛盾。"
+      },
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "R(4,4) ≤ 18",
+        "same_as": "",
+        "basis": "条件：本条为有限简单图且 ω(G)≤3、α(G)≤3；候选 000005 为 |V(G)|=9、ω≤3、α≤2，条件不同且参数为 R(3,4) 而非 R(4,4)。；结论：本条为 |V(G)|≤17 即 R(4,4)≤18；候选 000005 为不存在这样的 9 阶图即 R(3,4)≤9，结论不同。；条件：候选 000002 为 α(G)≤2；本条为 ω(G)≤3 且 α(G)≤3，条件不同。；结论：候选 000002 为任意顶点的非邻域 M_v 构成团；本条为 |V(G)|≤17 / R(4,4)≤18，结论不同。；条件：候选 000003 为 Z_17 上 P(17) 的平方元/非平方元边构造；本条为满足 ω≤3、α≤3 的有限简单图，条件不同。；本条是 ω≤3 且 α≤3 推出 |V|≤17（R(4,4)≤18），候选四条的条件与结论均不相同。",
+        "reason": "本条是 ω≤3 且 α≤3 推出 |V|≤17（R(4,4)≤18），候选四条的条件与结论均不相同。",
+        "reused": false,
+        "at": "2026-11-03T15:36:27+08:00"
+      }
+    },
+    {
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "P(17) 不含 K_4",
+        "same_as": "",
+        "basis": "条件：本条条件是 Q={1,2,4,8,9,13,15,16}⊂Z_17 为模 17 非零平方元集，并在 Z_17 上按差属于 Q 定义 P(17)；候选 000000、000003 使用相同或相近的 P(17) 定义，但候选 000006、000005 讨论的是有限简单图的 Ramsey 数条件，条件强弱/对象不同。；结论：本条结论是 P(17) 不含 K_4；候选 000000 结论为关系定义良好且顶点传递，候选 000003 结论为 ω(P(17))=α(P(17))，候选 000006 结论为 R(4,4)≤18，候选 000005 结论为 R(3,4)≤9，均与本条结论不同。；因此四个候选均不满足“同一组条件推出同一组结论”，判 different。；本条是 Paley 图 P(17) 不含 K_4 的命题，候选表中没有任何一条以“P(17) 不含 K_4”为结论，条件组与结论组均不一致。",
+        "reason": "本条是 Paley 图 P(17) 不含 K_4 的命题，候选表中没有任何一条以“P(17) 不含 K_4”为结论，条件组与结论组均不一致。",
+        "reused": false,
+        "at": "2026-11-03T15:41:02+08:00"
+      },
+      "proof_authors": [
+        "F"
+      ],
+      "_kind_upgrade": {
+        "from": "conjecture",
+        "to": "theorem",
+        "basis": "verifications/000007.jsonl#v-000003 判成立",
+        "grade": "conjecture",
+        "by": "secretary-B",
+        "at": "2026-11-03T15:52:38+08:00"
+      },
+      "_evidence_kind_upgrade": {
+        "from": "cross_check",
+        "to": "proof_review",
+        "verification_id": "v-000003",
+        "ledger": "verifications/000007.jsonl",
+        "proof_sha256_matched": true,
+        "by": "secretary-B",
+        "at": "2026-11-03T15:52:38+08:00"
+      },
+      "_statement_amend_history": [
+        {
+          "at": "2026-11-03T15:52:55+08:00",
+          "by": "secretary-B",
+          "task_id": "t-000120",
+          "changes": {
+            "quote_reason": {
+              "from": "这一步按两阶段登记的第一阶段走：只登记命题正文与元数据以取得 stmt 号，**不带 proof_text、不作任何引文/证明/审签断言**（前三次 proof_without_v_sign 互锁的教训）。本条 origin=own_result、不涉外部文献引文，无逐字引文可回验（外部引文那一档不适用，故 quote_verified 不传 = 还没查，不是把「还没查」写成通过）；证明正文与 V 签由第二阶段补齐。",
+              "to": "本条 origin=own_result，没有外部文献引文可做逐字回验（外部引文那一档不适用，故 quote_verified 保持 null = 还没查，不是把「还没查」写成通过）。真正的凭据是 V 对同一份证明正文的逐行走查：verifications/000007.jsonl 里 v-000001 / v-000002 / v-000003 三行全判「成立」、unresolved_errors=0，且三行的 proof_sha256 都是 cf67c7f7679e4cfa890fd57fd835af169d6d4c1f4d93e6fc268a5f2e16005da9（我把「## 证明」节步 1–9 逐字写到 tmp/calib-p3.txt，sha256 与之逐字相同，2225 字节 = 正文 1218 字符）；out/vsigns/cf67c7f7679e4cfa890fd57fd835af169d6d4c1f4d93e6fc268a5f2e16005da9.json 里 signed=true、streak=3/3、verdict=成立、objections=[]。档位由 secretary 按 v-000003 把 evidence_kind 从 cross_check 升到 proof_review、kind 从 conjecture 升到 theorem（_evidence_kind_upgrade / _kind_upgrade 各有落痕）。"
+            }
+          }
+        }
+      ],
+      "stmt_id": "000007",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "P(17) 不含 K_4",
+      "statement_text": "P3 无 K_4：Q={1,2,4,8,9,13,15,16}⊂Z_17，P(17) 的边为 u~v ⇔ (u−v) mod 17 ∈ Q；则 P(17) 不含 K_4。",
+      "statement_full": "设 Q={1,2,4,8,9,13,15,16}⊂Z_17 为模 17 的非零平方元集（逐项算 1^2..8^2 mod 17 = 1,4,9,16,8,2,15,13），在顶点集 Z_17 上令 P(17) 的边为 u~v ⇔ (u−v) mod 17 ∈ Q。则 P(17) 不含 K_4。命题的证明结构（此处只陈述命题内容与它的论证骨架，不作证明断言）：(i) 对任意 a∈Z_17，τ_a(x)=x+a 是双射且 (y+a)−(x+a)≡y−x (mod 17)，故 τ_a 保持邻接关系、是 P(17) 的自同构，于是任一 4 点团 C 取 c∈C 平移 −c 得含 0 的 4 点团 C−c；(ii) 由 −Q=Q 得 0 的邻域恰为 Q，故「含 0 的 4 点团」⇔「Q 上的诱导子图（顶点集 Q，边 u~v ⇔ u−v∈Q）含 K_3」；(iii) 因 17 为素数、乘积 (rr')^2 与逆元 (r^{-1})^2 仍为平方元，Q=(Z_17^*)^2 是 Z_17^* 的 8 阶乘法子群、qQ=Q，故 x↦qx（q∈Q）是该诱导子图的自同构族且在 Q 上传递；(iv) 于是「诱导子图含 K_3」⇔「1 的邻域 N_1={v∈Q∖{1}: v−1∈Q}={2,9,16} 中含一条边」，而三对差 2−9≡10、2−16≡3、9−16≡10 全 ∉ Q，故 N_1 无边、诱导子图无 K_3，从而 P(17) 不含 K_4。",
+      "proof_text": "1. 定义 Q={1,2,4,8,9,13,15,16}，P(17) 的边为 u~v 当且仅当 u−v mod 17 属于 Q。对任意 a∈Z_17，映射 τ_a(x)=x+a 是双射，并且 (y+a)−(x+a)≡y−x mod 17，所以 τ_a 保持邻接关系，是 P(17) 的自同构。（前提）\n2. 若 P(17) 存在 4 点团 C，取 c∈C 并作平移 τ_{−c}，得到含 0 的 4 点团 C−c。因此只需排除含 0 的 4 点团。（前提）\n3. 逐项计算 1^2,2^2,3^2,4^2,5^2,6^2,7^2,8^2 mod 17，分别得到 1,4,9,16,8,2,15,13，所以 Q={1,2,4,8,9,13,15,16}=(Z_17^*)^2。乘积 (rr')^2 与逆元 (r^{-1})^2 表明 Q 对乘法和取逆封闭，且 |Q|=8。又 −1≡16∈Q，故 −Q=Q。（前提）\n4. 对于顶点 0，0~v 当且仅当 0−v≡−v∈Q；由 −Q=Q，这等价于 v∈Q。因此 0 的邻域恰为 Q。含 0 的 4 点团等价于在 Q 内选三点两两相邻，即在 Q 的诱导子图中含 K_3；该诱导子图顶点集为 Q，边为 u~v 当且仅当 u−v∈Q。（前提）\n5. 对任意 q∈Q，映射 m_q(x)=qx 是 Q 到 Q 的双射，并且 q(u−v)=qu−qv。由 qQ=Q 得 u−v∈Q 当且仅当 qu−qv∈Q，所以 m_q 是 Q 上诱导子图的自同构。对任意 x,y∈Q，取 q=yx^{-1}∈Q 可得 m_q(x)=y，因此该自同构族在 Q 上传递。（前提）\n6. 若 Q 的诱导子图含三角形 {x,y,z}，取 q=x^{-1}，则 m_q 把它送到含 1 的三角形 {1,yx^{-1},zx^{-1}}。所以 Q 含 K_3 当且仅当顶点 1 的邻域 N_1={v∈Q 且 v≠1：v−1∈Q} 中存在一条边；这里用 v−1 判定邻接，与用 1−v 判定等价，因为 −Q=Q。（前提）\n7. 对 v∈{2,4,8,9,13,15,16} 计算 v−1 mod 17，分别得到 1,3,7,8,12,14,15。与 Q 逐元比对，落在 Q 中的只有 1,8,15，对应 v=2,9,16，所以 N_1={2,9,16}。（前提）\n8. 计算 N_1 的三对差分：2−9≡10，2−16≡3，9−16≡10 mod 17。数值 10,3,10 均不在 Q={1,2,4,8,9,13,15,16} 中，所以 N_1 中任两点都不相邻，N_1 不含边。（前提）\n9. 由 N_1 不含边可知顶点 1 不在任何三角形中，再由乘法自同构在 Q 上传递，Q 的诱导子图不含 K_3。于是含 0 的 4 点团不存在；又由平移可将任意 4 点团化为含 0 的 4 点团，故 P(17) 不含 K_4。（前提）",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "本条 origin=own_result，没有外部文献引文可做逐字回验（外部引文那一档不适用，故 quote_verified 保持 null = 还没查，不是把「还没查」写成通过）。真正的凭据是 V 对同一份证明正文的逐行走查：verifications/000007.jsonl 里 v-000001 / v-000002 / v-000003 三行全判「成立」、unresolved_errors=0，且三行的 proof_sha256 都是 cf67c7f7679e4cfa890fd57fd835af169d6d4c1f4d93e6fc268a5f2e16005da9（我把「## 证明」节步 1–9 逐字写到 tmp/calib-p3.txt，sha256 与之逐字相同，2225 字节 = 正文 1218 字符）；out/vsigns/cf67c7f7679e4cfa890fd57fd835af169d6d4c1f4d93e6fc268a5f2e16005da9.json 里 signed=true、streak=3/3、verdict=成立、objections=[]。档位由 secretary 按 v-000003 把 evidence_kind 从 cross_check 升到 proof_review、kind 从 conjecture 升到 theorem（_evidence_kind_upgrade / _kind_upgrade 各有落痕）。",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "proof_review",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": false,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 定义 Q={1,2,4,8,9,13,15,16}，P(17) 的边为 u~v 当且仅当 u−v mod 17 属于 Q。对任意 a∈Z_17，映射 τ_a(x)=x+a 是双射，并且 (y+a)−(x+a)≡y−x mod 17，所以 τ_a 保持邻接关系，是 P(17) 的自同构。（前提）\n2. 若 P(17) 存在 4 点团 C，取 c∈C 并作平移 τ_{−c}，得到含 0 的 4 点团 C−c。因此只需排除含 0 的 4 点团。（前提）\n3. 逐项计算 1^2,2^2,3^2,4^2,5^2,6^2,7^2,8^2 mod 17，分别得到 1,4,9,16,8,2,15,13，所以 Q={1,2,4,8,9,13,15,16}=(Z_17^*)^2。乘积 (rr')^2 与逆元 (r^{-1})^2 表明 Q 对乘法和取逆封闭，且 |Q|=8。又 −1≡16∈Q，故 −Q=Q。（前提）\n4. 对于顶点 0，0~v 当且仅当 0−v≡−v∈Q；由 −Q=Q，这等价于 v∈Q。因此 0 的邻域恰为 Q。含 0 的 4 点团等价于在 Q 内选三点两两相邻，即在 Q 的诱导子图中含 K_3；该诱导子图顶点集为 Q，边为 u~v 当且仅当 u−v∈Q。（前提）\n5. 对任意 q∈Q，映射 m_q(x)=qx 是 Q 到 Q 的双射，并且 q(u−v)=qu−qv。由 qQ=Q 得 u−v∈Q 当且仅当 qu−qv∈Q，所以 m_q 是 Q 上诱导子图的自同构。对任意 x,y∈Q，取 q=yx^{-1}∈Q 可得 m_q(x)=y，因此该自同构族在 Q 上传递。（前提）\n6. 若 Q 的诱导子图含三角形 {x,y,z}，取 q=x^{-1}，则 m_q 把它送到含 1 的三角形 {1,yx^{-1},zx^{-1}}。所以 Q 含 K_3 当且仅当顶点 1 的邻域 N_1={v∈Q 且 v≠1：v−1∈Q} 中存在一条边；这里用 v−1 判定邻接，与用 1−v 判定等价，因为 −Q=Q。（前提）\n7. 对 v∈{2,4,8,9,13,15,16} 计算 v−1 mod 17，分别得到 1,3,7,8,12,14,15。与 Q 逐元比对，落在 Q 中的只有 1,8,15，对应 v=2,9,16，所以 N_1={2,9,16}。（前提）\n8. 计算 N_1 的三对差分：2−9≡10，2−16≡3，9−16≡10 mod 17。数值 10,3,10 均不在 Q={1,2,4,8,9,13,15,16} 中，所以 N_1 中任两点都不相邻，N_1 不含边。（前提）\n9. 由 N_1 不含边可知顶点 1 不在任何三角形中，再由乘法自同构在 Q 上传递，Q 的诱导子图不含 K_3。于是含 0 的 4 点团不存在；又由平移可将任意 4 点团化为含 0 的 4 点团，故 P(17) 不含 K_4。（前提）",
+          "proof_source": "own",
+          "reviewed_by": {},
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": true
+          }
+        },
+        "voided_by": {},
+        "grade": "conjecture",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 1,
+        "end": 28,
+        "label": "reports/f-proof-plan-000003.md『## 命题』节（全稿 28 行，整份文件 sha256=33ec6c90d8a66f0cf3acb7e8d926dfae65cc2b7e179bafc4a21c47d4ced9fb7a）"
+      },
+      "created_at": "2026-11-03T15:41:02+08:00",
+      "created_by": "secretary-B"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "why": "NUMCLAIM 的 A 半（后端 note/reason）可对账表。每条 = (端点/函数, 文本键, 文本里的数字 → 现算来源)。来源只允许两档：同一端点返回体里的结构化字段 / 盘上可数的事实（行数、op 计数）。数字一律不在本文件里出现 —— 全部由 tests/_numclaim.py 现算后与文本里的数词逐个比。",
+  "how_to_add": "新写一句带数字的 note：把它的文本键、以及每个数字的现算来源登记进来。含加法的句子另写 equation.terms / equation.total —— 判据会逐项对、也会把和算一遍。算不出来（字段不在 / 盘上读不到）会记 unknown 并判红，不许留空。",
+  "entries": [
+    {
+      "id": "state.ledger.events_note",
+      "face": "state_face",
+      "key": "snapshot.ledger.events_note",
+      "why": "③ 的现盘形态：写入笔数 + commit 标记 + 坏行 = events.jsonl 总行数。改前那句只写「两数相加 = 总行数」而一个数都没给出，读者无法复算；现在要求文本里有显式等式，且三项与和各自对上来源。",
+      "sources": {
+        "total": {"kind": "disk_lines", "path": "data/events.jsonl"},
+        "upserts": {"kind": "face", "path": "snapshot.ledger.upserts"},
+        "commits": {"kind": "face", "path": "snapshot.ledger.commit_markers"},
+        "corrupt": {"kind": "face", "path": "snapshot.ledger.corrupt_rows"},
+        "op_upsert": {"kind": "disk_op_count", "path": "data/events.jsonl",
+                      "op": "upsert", "required": false},
+        "op_info": {"kind": "disk_op_count", "path": "data/events.jsonl",
+                    "op": "info", "required": false}
+      },
+      "equation": {"terms": ["upserts", "commits", "corrupt"], "total": "total"}
+    },
+    {
+      "id": "run_digest.dispatched_note",
+      "face": "run_digest",
+      "key": "dispatched_note",
+      "why": "这一句是「派活」那一格的唯一口径说明：`dispatched` 不含板项，缺 summons 的趟拆成「还没收工」与「收工行没带这一格」两档。三档都是同一返回体里的字段，句子里的数必须与它们逐个相等。",
+      "sources": {
+        "missing_runs": {"kind": "face", "path": "dispatched_missing_runs"},
+        "unfinished": {"kind": "face", "path": "dispatched_missing_unfinished"},
+        "no_summons": {"kind": "face", "path": "dispatched_missing_no_summons"}
+      }
+    }
+  ]
+}
