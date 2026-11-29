@@ -232,7 +232,8 @@ class StatementMixin:
                 self.store, proof_text=body.get("proof_text"),
                 statement_full=full, proof_no=body.get("proof_no"),
                 origin=body.get("origin"), source_lit_id=body.get("source_lit_id"),
-                defer_without_sign=_bits_bear_evidence(body.get("bits")))
+                defer_without_sign=_bits_bear_evidence(body.get("bits")),
+                manuscript_path=body.get("manuscript_path"))
             out["proof_text_gate"] = dict(_intake)
             if _intake.get("refused"):
                 out.update(checked=False, created=False, duplicate=False, upgraded=False,

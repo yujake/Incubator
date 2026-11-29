@@ -125,6 +125,9 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
         #: 这个连续数是哪一档数出来的（2026-11-17）：本格数的是台账尾部连续数
         #: ⇒ 显式 legacy（新签的组内计数在 `sign_counting`，不是这里）。
         "counted_by": "legacy:ledger_tail",
+        #: 2026-11-28（业主裁定）：签文件的（稿路径, 正文 sha）与这一行盖住的稿
+        #: 对不上时的那一条读数（不是失效通道）。
+        "sign_manuscript_mismatch": False,
         "ledger": "", "why": "",
     }
     if no < 1:
@@ -244,7 +247,49 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
         #: "没查成"与"判过了"分开（见 :func:`secretary_judged` / :func:`secretary_unjudged`）。
         "secretary_judged": secretary_judged(chosen),
         "secretary_unjudged": secretary_unjudged(chosen),
+        #: 2026-11-28（业主裁定）：签文件里的（稿路径, 正文 sha）与这一行台账盖住的稿
+        #: 对不上（读数；不新增任何失效通道）。
+        "sign_manuscript_mismatch": False,
     })
+    # ---- 2026-11-28（业主裁定）：有签文件时，必须钉住（稿路径, 正文 sha）---------
+    #
+    # `review_standing` 的这一格是"第 3 位"的读口。签文件在盘上时，它不能只看台账里
+    # 那几行——签文件自己说的 `artifact_path` 必须是这一行台账盖住的那一份稿；对不上
+    # 就当这一份没签（读数 `sign_manuscript_mismatch=True`），不拿命题号糊过去。
+    # 台账行没有记 `manuscript` 的老盘：没有可比的路径，保持原判据（历史兼容），
+    # 这不是放行——签文件仍必须在 `out/vsigns/` 里按同一 sha 复算得住。
+    try:
+        from . import vsigns as _VS
+
+        _sign_read = _VS.sign_of(root, sha)
+        if _sign_read.get("found"):
+            _doc = dict(_sign_read.get("sign") or {})
+            _sign_path = (str(_doc.get("artifact_path") or "").strip()
+                          .replace("\\", "/"))
+            if not _sign_path:
+                _sign_path = _VS._sign_ledger_manuscript(root, _doc)
+            _row_path = str(chosen.get("manuscript") or "").strip().replace("\\", "/")
+            if not _row_path:
+                _obj = str(chosen.get("object_path") or "").strip().replace("\\", "/")
+                _row_path = _obj if (_obj.startswith("manuscripts/")
+                                     and _VS.is_sign_carrier(_obj)) else ""
+            if _row_path and _sign_path and _sign_path != _row_path:
+                out.update(state="unsigned", ok=False, in_sync=False,
+                           sign_manuscript_mismatch=True,
+                           why=(f"签文件 `{_sign_read.get('path')}` 盖的是 "
+                                f"`{_sign_path}`，而这一行台账盖住的稿是 "
+                                f"`{_row_path}` ⇒ 不是这一份的签（按稿路径认，"
+                                "不凭命题号）"))
+                return out
+            if (_sign_path and _row_path and
+                    str(_doc.get("artifact_sha") or "").strip().lower() != sha):
+                out.update(state="unsigned", ok=False, in_sync=False,
+                           sign_manuscript_mismatch=True,
+                           why=(f"签文件的 artifact_sha 与这一份正文 sha 不同 "
+                                f"⇒ 不是这一版的签"))
+                return out
+    except Exception:  # noqa: BLE001 —— 签文件读不动 = 这一格没查成，不改原判据
+        pass
     if pending_mode:
         # FIX186-D1：pending 那一支的票数要按「这一份正文在尾行那一趟送审里签了几转」数
         # （与签发那一侧 `sign_counting.count_rows` 同一把尺，见 `_pending_claim_streak`）。
@@ -283,7 +328,8 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
             secretary_fault=True if obj_i >= 0 else bool(out.get("secretary_fault")),
             why=(f"{proof_label(sid, no)} 的现行正文（sha {sha[:12]}…）最近一签是 "
                  f"{str(chosen.get('verification_id') or '（没有号）')}，它落在「被打回之后"
-                 f"又起转」的那一趟送审上 ⇒ 这一签不作数（同一份正文不重复判、跨送审不累计）；"
+                 f"又起转」的那一趟送审上 ⇒ 这一签不作数（同一份正文不重复判、"
+                 "fault 立即终止、跨送审也算）；"
                  f"这一份仍是打回状态"
                  + (f"（打回在 {objection}）" if objection else "")
                  + "：按缺陷改稿之后再送，下一次送审从 0 起数"))
@@ -569,8 +615,8 @@ def _statement_reading_why(*, sid: str, state: str, reviewed: bool,
                     and e.get("secretary_unjudged")]
         return (f"{sid} 的证明签过、也判了「成立」，但门槛还没到"
                 f"（holding：{'、'.join(holding)}）"
-                "⇒ 第 3 位不发签：再送 V 走这一趟送审（门槛由框架按这一趟送审自己数；"
-                "跨趟不累计）"
+                "⇒ 第 3 位不发签：再送 V 走这一趟送审（门槛由框架按同一份正文的秘书断言现数；"
+                "按时间跨送审累计、fault 立即终止）"
                 + (f"；其中 {'、'.join(unjudged)} 是这一转秘书没判成（checked=False："
                    "没查成，不是有毛病）—— 那一档不发签，等判定接上之后重签"
                    if unjudged else ""))

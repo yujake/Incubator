@@ -150,11 +150,18 @@ def unmapped_actions() -> list[tuple[str, str]]:
 #: 约定（工具的最后一个名字段 == 动作的 `handler_name`），而它在短名上必然撞车 —— 实测 `run` 在
 #: 能力层有两个动作（`A.run` / `B.run`），工具层有一个工具（`ocr.run`）；不加这张表两条动作会被
 #: 同一个工具"对上"，于是报告里出现一条纯属拼写巧合的"不一致"（最反对的那种假报警）。
-#: 每组都写理由是因为"这个角色会不会经由这一组工具落地"是设计判断、推不出来：`B`/`ocr`（`AgentB.run`
-#: 调 OCR 读 PDF，声明 `network`）· `A`/`search`、`D`/`research`+`search`（缺口工作台归 D，A 只找文献）·
-#: `E`/`F` = `verify`/`attack` ·
-#: `G`/`H` = `doc`/`review` · 通用组（`fs`/`table`/`graph`/`trace`）任何角色都可能用到、只在唯一命中
-#: 时才算对上。表里没有的角色组合 ⇒ 报"两层声明没有比对"（info，三态里的 unknown），不猜映射。
+#: 每组都写理由是因为"这个角色会不会经由这一组工具落地"是设计判断、推不出来：`A`/`search`、
+#: `D`/`research`+`search`（缺口工作台归 D，A 只找文献）· `E`/`F` = `verify`/`attack` ·
+#: `G`/`H` = `doc`/`review` · 通用组（`fs`/`table`/`graph`/`trace`）任何角色都可能用到、只在唯一
+#: 命中时才算对上。表里没有的角色组合 ⇒ 报"两层声明没有比对"（info，三态里的 unknown），不猜映射。
+#:
+#: **`B` 的组表里刻意没有 `ocr`**（2026-11-28，B-2）：`B.run` 是角色级的连续抽取循环
+#: （`AgentB.run` → 逐篇 `run_once`），`ocr.run` 是"对一份 PDF 做一次 OCR"；两者只共享
+#: 最后一段名字 `run`。把 `ocr` 留在 B 的组表里，`B.run` 就会被 `_candidates_impl` 判成
+#: "已对上 `ocr.run`"⇒ 不进 `_KNOWN_UNMATCHED_ACTIONS` ⇒ `agent_loop._own_actions_to_expose`
+#: 不注入 `own.run`，而 B 的 FACULTIES 仍写着"可推进的动作 10 个"（含 `run`）—— 那就是
+#: "说得到、调不到"。现在 `B.run` 诚实地落进 unmatched 并登记，空动作派活时注入 `own.run`，
+#: 走 `LocalBackend.call` → `AgentB.run` 的真实现。
 _TOOL_GROUPS_BY_ROLE: dict[str, tuple[str, ...]] = {
     # A 只挂它真有的四组：`search`（找文献）+ 通用三组 `table`/`fs`/`trace`。
     # `research` 是 D 的缺口工作台（`research_tools`），`graph` 是概念关系图
@@ -162,7 +169,9 @@ _TOOL_GROUPS_BY_ROLE: dict[str, tuple[str, ...]] = {
     # （`ambiguous` 长大 ⇒ `assert_capabilities` 第 [7b] 条才报，而在那之前它只是
     # "看起来能对上"）。判据：A 的组表 == 它实际工具前缀集合（现读注册表）。
     "A": ("search", "table", "fs", "trace"),
-    "B": ("ocr", "table", "fs", "trace", "graph"),
+    # 不含 `ocr`：理由见上面那一段（B-2）。`ocr.*` 仍是 B 的工具（由 `ocr_tools` 的
+    # `roles=("B",)` 装配），只是它不是任何 B 动作的**落点**。
+    "B": ("table", "fs", "trace", "graph"),
     "C": ("graph", "table", "fs", "trace"),
     # 2026-11-13：`conjecture` 那一组随 D 的 `register_conjecture` 动作一起退役 ——
     # 猜想台账的唯一写点搬进库层（`agentflow.conjectureledger`），工具面上没有那件工具，
@@ -172,8 +181,11 @@ _TOOL_GROUPS_BY_ROLE: dict[str, tuple[str, ...]] = {
     "F": ("attack", "table", "fs"),
     "G": ("doc", "table", "fs"),
     "H": ("review", "verify", "doc", "table", "fs"),
-    # V 的落地工具只有一组：`verify_tools` 里那三件只读的验证台账工具
-    # （`verify.verify_proof` / `verify.list_verifications` / `verify.read_proof`）。
+    # V 的落地工具只有一组：`verify_tools` 里那四件验证面工具
+    # （`verify.verify_proof` / `verify.list_verifications` / `verify.read_proof` /
+    # 2026-11-28 新增的 `verify.cited_surface` —— 被引面只读口，`side_effect=read`、
+    # `roles=("V",)`；它不进 V 的动作表：动作表是"能被派活的动作"，而它是 V 审稿时
+    # 自己查的一次读数，与 `table.get` / `fs.read` 同族）。
     # 刻意不照抄 E 的 ("verify","table","fs")：这张表的用途是"名字消歧"，
     # 不是授权矩阵 —— 多写组会让同名工具更容易撞上第二个候选，
     # 而 `ambiguous` 必须为空（`assert_capabilities` 第 [7b] 条）。
@@ -1314,16 +1326,14 @@ def param_derivation_violations(
 #: 判据本体在 `tests/test_capabilities_reverse_param_gaps.py`（刻意不进导入期）；这是可见性登记、
 #: 不是"认可"：改哪一层由人定。
 _KNOWN_TOOL_ONLY_PARAMS: dict[tuple[str, str], tuple[frozenset[str], str]] = {
-    ("B", "run"): (
-        frozenset({"backend", "dpi", "languages", "max_pages", "pages", "path", "lit_id"}),
-        "`B.run` 的实现是 `ocr.run`（⑫ 的接线）：工具面那六个 OCR 参数是接线时加的，"
-        "动作面当时没同步。改它是动 `specs/b.py` 的声明面（禁改区），而"
-        "「B 的动作面该不该暴露 OCR 的后端/页数/语言」是设计判断，先让它可见。"
-        "2026-10-16 再加 `lit_id`（亲测 B 时：这一件原本只认 `path`，而 B 整个域都按"
-        "文献编号说话 ⇒ 给编号要能work；编号→路径的解析在 `ocr_tools._target_path`，"
-        "三态齐全：两者都不给 ⇒ `no_target`、编号不认得 ⇒ `unknown_lit_id` 并列出盘上有的编号）。"
-        "**这一条落在禁改区（本文件），已登记待 2 名 reviewer 批准**。",
-    ),
+    # 2026-11-28（B-2，`fix-bef-text`）：`("B", "run")` 那一对已删 —— 同一天
+    # `_TOOL_GROUPS_BY_ROLE["B"]` 摘掉了 `ocr`（`B.run` 是角色级连续抽取循环，
+    # `ocr.run` 是「一份 PDF 的一次 OCR」，两者只共享最后一段名字）⇒ `B.run` 再也没有
+    # 唯一匹配的工具，这一族「工具面有、动作面没有」的缺口失去对象。它现在诚实地
+    # 落进 `_KNOWN_UNMATCHED_ACTIONS`（`"B.run"`），空动作派活时经 `own.run` 注入。
+    # 留着这条登记会让 `stale_missing_in_action_entries()` 一直报它过期
+    # （`tests/test_capabilities_reverse_param_gaps.py::test_the_registration_has_no_stale_entries`
+    # 的现场读数），也就是登记表烂成噪音。
     ("C", "neighbors"): (
         frozenset({"max_neighbors"}),
         "`graph.neighbors` 有可选上限 `max_neighbors`，动作面只声明了必填。"
@@ -1480,9 +1490,13 @@ def stale_missing_in_action_entries(
 _KNOWN_ACTION_ONLY_PARAMS: dict[tuple[str, str], tuple[frozenset[str], str]] = {
     ("B", "run"): (
         frozenset({"max_docs"}),
-        "`B.run` 的落地工具是 `ocr.run`（⑫ 的接线），而 `ocr.run` 一次只读一份 PDF；"
-        "`max_docs` 是 `B.run` 自己的有界连续抽取上限（循环在角色级实现里）⇒ 工具面没有它。"
-        "补一个同名工具会把两件事压成一件（一次 OCR 与一轮有界抽取），所以登记。",
+        "`B.run` 没有同名工具（`_KNOWN_UNMATCHED_ACTIONS` 登记的就是这件事），"
+        "空动作派活时由 `own.run` 注入、走 `AgentB.run`；`max_docs` 是它自己的有界"
+        "连续抽取上限（循环在角色级实现里）⇒ 只活在动作面。这是第二栏（没有工具面）"
+        "的登记：值必须等于动作面声明的全部 property（`unregistered_missing_in_tools` 的"
+        "第 ② 条）。2026-11-28（B-2）之前 `B` 的组表里还有 `ocr`，这一格曾被算成"
+        "「工具面没有 `max_docs`」；摘掉 `ocr` 之后前提变了，理由串跟着改成"
+        "「没有工具层」这一档 —— property 集合不变，变的是它属于哪一栏。",
     ),
     ("C", "neighbors"): (
         frozenset({"depth", "max_nodes"}),
@@ -3218,6 +3232,13 @@ def assert_capabilities(
 #: 就无可比对 —— 这一栏记录的是"没查成"，不是"查过了没问题"。
 _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
     "A.run_once", "A.run",
+    # 2026-11-28（B-2）：`B.run` 是角色级的连续抽取循环，工具层没有同名工具；
+    # `ocr.run` 是另一件东西（一份 PDF 的一次 OCR），只共享最后一段名字。
+    # 登记在这里 ⇒ 空动作派活时 `_own_actions_to_expose` 注入 `own.run`（走
+    # `LocalBackend.call` → `AgentB.run`）；判据：`tests/test_b_e_f_text_contracts.py`
+    # 的 `test_e_b_run_is_injected_and_really_runs`。不许把它从 FACULTIES 删掉来"对齐"：
+    # 那是 B 的连续抽取主入口，删了是把一件真本事藏起来。
+    "B.run",
     "B.run_once", "B.reprocess_once", "B.run_reprocess",
     "B.decide_structural_duplicate", "B.resolve_structural_duplicate",
     "C.hottest", "C.paths", "C.cold", "C.gaps", "C.contradictions",

@@ -117,6 +117,13 @@ STOP_REASONS: dict[str, tuple[int | None, str, str, bool]] = {
     "no_checkpoint": (2, "badge-fail", "检查点读不到", True),
     "already_finished": (2, "badge-unknown", "上一趟已收工", True),
     "resume_no_transcript": (2, "badge-fail", "续跑重建不出记录", True),
+    # `loop_already_running`（2026-11-28，业主授权的收工通道改动）：同一个 (角色, 会话)
+    # 上已经有一个在跑的循环 ⇒ 第二个连跑都不许开始。归 2 而不是 4：这一趟一步都
+    # 没走（没有 `agent_step`），与"中途被叫停"是两件事。真机根因
+    # `temp/fmc/REPORT.md` R5：`projects/ode-cdc` 14:24:11 又起了一个 M 循环，
+    # 与 09:11:08 那一趟同一个 task、步序逐拍交错，而台账里那一行早已被 dispose
+    # 写成 `cancelled` —— 所以判据读"活的循环"，不读台账终态。
+    "loop_already_running": (2, "badge-fail", "同一任务已有循环在跑", True),
     # ---- 4 系统行为正常且中途停止：有人（用户 / 父 / 钱）把它叫停
     "budget": (4, "badge-unknown", "预算用尽", True),
     "stop_file": (4, "badge-unknown", "用户叫停（开关文件）", True),

@@ -173,7 +173,8 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     ## `review_pass` / `review_call`：这一行是"哪一趟送审的第几轮"（2026-11-02 定稿）
     一次 `verify_proof` = V 连判 `SIGN_STREAK_NEED` 轮；`review_call` 是那一趟调用的 id
     （每趟一个，同一趟的三行逐字相同），`review_pass` 是这趟里的第几轮（1..need）。
-    新签只认同一 `review_call` 内 `review_pass=1..need` 的那几行；跨调用绝不累计。
+    新签认的是同一份正文（稿路径 + 正文 sha）按时间跨 `review_call` 累计的秘书断言
+    （fault 立即终止）；2026-11-28 业主裁定。
     `round` 保持原样（全局台账行号，老读数仍在用），不要拿它当趟内轮次。
     不给这两个参数（老调用点 / 夹具 / 直调本函数）⇒ `review_call=""`、
     `review_pass=None` ⇒ 读侧按历史形态计（`legacy_rows`），不参与新签判断。

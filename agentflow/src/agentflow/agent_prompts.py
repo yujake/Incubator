@@ -13,6 +13,7 @@ cli 里写死四个角色，新增角色时没有任何地方报错）。所以�
 """
 from __future__ import annotations
 import hashlib
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -25,6 +26,8 @@ from . import leanscope as _LEANSCOPE
 from . import persona as P
 from . import policy as POL
 from . import schema as S
+from . import shared_policy
+from . import read_usage
 from . import specs as _SPECS_PKG
 from . import toolface as _TF
 #: A 的「检索式怎么给」那一段的正文（真身 = `specs/a.py::SEARCH_STYLE`）。
@@ -33,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p341"
+PROMPT_VERSION = "p346"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -197,9 +200,12 @@ LOOP_PROTOCOL = """\
 10) 让一个子代理退役（**父决定**：子代理自己不能退自己；按三条分支处置，别指望它一定退）：
    {"retire": {"name": "<名册标签，不是职责编码>"}}
    —— 销号是父的决定，两个入口落到**同一处**（秘书那一侧）：能调工具的父用
-   `conductor.retire_child(child_name=<名册名>, reason=<为什么销它>)`；面上没有那一件的
-   角色（只读那一档：C / H / V）就用上面这一形 —— `{"retire": …}` 对谁都成立，
-   `retire_child` 只在拿得到写工具的那一档面上。
+   `conductor.retire_child(child_name=<名册名>, reason=<为什么销它>)`；面上没有这一件的
+   角色就用上面这一形 —— `{"retire": …}` 对谁都成立。没有这一件的原因有两条、按角色分：
+   **C 与 V 没有出边**（`edges=()`）⇒ 它们当不了父、名下根本没有子代理，这一形对它们
+   没有对象；**H 有出边，但 `retire_child` 是真写工具**，而它是只读角色 —— 写面按
+   写副作用整面剥掉，所以这一件也不在它面上（销号工具自己的两处排除就是这两条，
+   同一份口径；真名留在注释里，模型面不点实现）。
    **第一道闸是"静默"**：销号只可针对**静默**子代理（无工作 ∧ 没有计时器 ∧ 没有活跃
    子代理）。不是静默 ⇒ 受控拒绝（`refusal_code=target_not_silent`，读数带 `target_state`
    与逐条 `blocking`），拒信还会把它最近报了什么端给你。这一档给出路、不给重试：
@@ -394,8 +400,9 @@ def collab_board_text() -> str:
         "工作项板（挂在你名下的「要你消的项」—— 它与「子代理名册」是两条轴，别混）：\n"
         f"- 四种 `kind`：{kinds}（现算自 `schema.ITEM_KINDS`）。开项的是别人，你只管读它、消它。\n"
         f"- 两种 `expects`（什么算做完）：{expects} —— `ack` 是「读到并回执」，"
-        "`work` 是「真去做完」。收口方式只有两种：" + closes
-        + "，且各自只配一种 expects（`acked` 配 `ack`、`completed` 配 `work`）。\n"
+        "`work` 是「真去做完」。收口方式有 " + str(len(_S.ITEM_CLOSES)) + " 种：" + closes
+        + "；`acked` 只配 `ack`、`completed` 只配 `work`，"
+        "`expired` 是作废那一档（`conductor.void_items` / 人撤销写，不配 `expects`）。\n"
         f"- 状态机 {states}，之后是**两个并列出口**：{exits} —— `done` 是「做完了」、"
         "`block` 是「做不下去」；**`block` 不是 `done` 的下一档**。`done` 之前必须先 `seen`，而 `seen` 是「这一项被读进某一步」"
         "—— 框架在你读到它的那一步**自动标**（渲染即 `seen`），你不用自己报「我读了」。"
@@ -635,80 +642,92 @@ _LOOP_EDGELESS_ONLY_BLOCKS: tuple[str, ...] = (
 _LOOP_EDGELESS_STUB = ("2) 唤起一个伙伴：**这一档你用不到** —— 你没有任何协作边，派不出活"
                        "（骨架仍见每步的 JSON 尾巴）。\n\n"
                        "2b) 一次唤起一批：同上 —— 你没有任何协作边，一个伙伴都唤不动。")
+
+
+def _loop_block_starting_with(prefix: str) -> str:
+    """从 `LOOP_PROTOCOL` 里按首行前缀取出一整块（空行分隔，与 `_block_sections` 同口径）。
+
+    为什么这三块不像 [a]/[b]/[c] 那样逐字抄一份常量：那三块是整块删掉，抄一份
+    能在它漂了时当场炸；而 8) / 9) / 10) 是整块换掉，抄一份 1,900 字等于把正文
+    存两遍、改一处要同步两处 —— 漂了的后果不是"多一行字"，是"少换半块"（模型读到
+    半段派活说明）。这里按前缀取，前缀读不到就抛：漂了同样当场炸，但没有第二份正文。
+    """
+    blocks = [b for b in LOOP_PROTOCOL.split("\n\n") if b.startswith(prefix)]
+    if len(blocks) != 1:
+        raise PromptError(
+            f"`LOOP_PROTOCOL` 里以 {prefix!r} 开头的那一块找到 {len(blocks)} 块"
+            "（应当恰好 1 块）—— 8/9/10 三块的残桩机制与协议对不上了，"
+            "先按新的块首更新 `_LOOP_EDGELESS_SHAPE_BLOCKS` 的前缀")
+    return blocks[0]
+
+
+#: 出边为空的角色用不到的 `8)` / `9)` / `10)`（名册 / 停下 / 退役：这三形的对象都是
+#: 下级，而这一档没有下级）。残桩不整块删的理由与 `_LOOP_EDGELESS_STUB` 同：表头那句
+#: 「十一种形状」是真的（`agent_loop.SHAPES` 是 11 个），整块删掉会让这一档读到
+#: "十一种"却只数得出 8 项。
+_LOOP_EDGELESS_SHAPE_BLOCKS: tuple[str, ...] = (
+    _loop_block_starting_with("8) 看自己的名册"),
+    _loop_block_starting_with("9) 让一个子代理"),
+    _loop_block_starting_with("10) 让一个子代理退役"),
+)
+
+
+#: 出边为空的角色那一版里的 `8)` / `9)` / `10)`：换一行"这一档你用不到"，并把
+#: "没有下级时怎么收工"写在最后一条（在此之前，这一档读到的是 1,900 字教它看名册 /
+#: 停下级 / 销下级、以及"在飞 ⇒ 等它收工"——那三件它一件都做不到）。
+#:
+#: 形状名与 JSON 键名刻意留着（`"roster"` / `"interrupt"` / `"retire"`）：表头那句
+#: 「十一种形状」是枚举整张表的，这三项仍是那十一种里的三项；留名字是让"表头仍然为真"，
+#: 而不是又教一遍用法 —— 每一段都明写"这一档你用不到"。
+#:
+#: 三段之间的空行保住块数 15（`_LOOP_BLOCK_NAMES` 里 `LOOP_SHAPE_08/09/10` 三个名字）。
+_LOOP_EDGELESS_SHAPES_STUB = (
+    "8) 看自己的名册（`{\"roster\": {\"of\": \"self\"}}`）：**这一档你用不到** —— "
+    "你没有任何协作边（`edges=()`），这一趟名下的子代理永远是空的，这一形对你就是空表；"
+    "不必试它，也不必因此停工。\n\n"
+    "9) 让一个子代理停下当前那一轮（`{\"interrupt\": …}`）：**这一档你用不到** —— "
+    "你没有下级，这一形没有对象（你名下不会有可停的号）。\n\n"
+    "10) 让一个子代理退役（`{\"retire\": …}`）：**这一档你用不到** —— "
+    "你没有下级，也没有要销的号。"
+    "**没有下级时你怎么收工**：把被派给你的那件事做完（做不动就把缺口写清）⇒ 就用第 7 条"
+    "输出 `final`；要交接就带 `notify` 给召唤你的那个人。名册 / 停下 / 退役这三件事，"
+    "一件都不该占你一步。"
+)
+
 assert all(LOOP_PROTOCOL.count(_blk) == 1
-           for _blk in _LOOP_CONDUCTOR_ONLY_BLOCKS + _LOOP_EDGELESS_ONLY_BLOCKS), (
+           for _blk in (_LOOP_CONDUCTOR_ONLY_BLOCKS + _LOOP_EDGELESS_ONLY_BLOCKS
+                        + _LOOP_EDGELESS_SHAPE_BLOCKS)), (
     "循环协议里那几块与 `LOOP_PROTOCOL` 对不上了：块被改过、被搬过、或在常量里出现了"
     "不止一次。漂了必须当场炸 —— 否则某一版会静默地少删半块，而主控那一版照样"
     "逐字节不变、没有任何读数会红。先按行号重新取一次那几块。")
 def loop_protocol_for(role: str) -> str:
-    """循环协议按角色渲染（`R6` §2-⑥ 的结构性搬移）。两组作用域不一样，别混。
-
-
-
-
-
-
+    """循环协议按角色渲染（`R6` §2-⑥ 的结构性搬移）。三组作用域不一样，别混。
 
     `M`：今天的常量本身 —— 直接返回 `LOOP_PROTOCOL`，一个字节都没有重新拼装。
 
-
-
-
-
-
-
     其余角色：
 
-
-
       - 任何非 M：[a] 主控留痕块 / [b] 主控例外句删掉（它们说的是"主控派活怎么留痕"
-
-
-
         与"主控的 final 不必带 notify"，对别的角色是死文本）；
 
-
-
       - 再加上：出边为空的角色把 2) 与 2b) 两块换成两行残桩（`_LOOP_EDGELESS_STUB`）
-
-
-
         —— 它教的是"一次唤起一批"，而一个伙伴都唤不动的角色写得出这个形状却没有目标
-
-
-
         可填。残桩不删表头那一项：那句"十一种形状"是真的（`agent_loop.SHAPES` 是 11 个），
-
-
-
         整块删掉会让这一档读到"八种"却只数得出 7 项。
 
-
+      - 再加一档（2026-11-28，横切审计第 7 条）：出边为空的角色还把 8) / 9) / 10) 三块
+        换成"这一档你用不到 + 没有下级时怎么收工"的残桩（`_LOOP_EDGELESS_SHAPES_STUB`）
+        —— 名册 / 停下 / 退役三形的对象都是下级，这一档一个下级都没有；旧正文里
+        1,900 字在教它看名册、停下级、销下级，还有"在飞 ⇒ 等它收工"。残桩同样保住
+        表头与 11 项枚举的自洽（`_LOOP_BLOCK_NAMES` 仍是 15 块）。
 
         判据是现算的 `capabilities.ALLOWED_EDGES[role]`（不写死角色名、也不看是不是主控）。
 
-
-
-
-
-
-
     判据在 `tests/test_agent_prompts.py`：三组各自的出现集合逐角色钉死（[c] 整段必须
-
-
-
-    恰好只在"出边非空"的角色里、残桩必须恰好只在"出边为空"的角色里），且每一版都要
-
-
-
+    恰好只在"出边非空"的角色里、两种残桩必须恰好只在"出边为空"的角色里），且每一版都要
     逐字节等于"用判据自己那份逐字副本算出来"的结果 —— 少删半块、多删一段、换行口径
-
-
-
-    不同、或者把残桩也删了，都会红。
-
-
-
+    不同、或者把残桩也删了，都会红。8/9/10 那一档的判据在
+    `tests/test_fixleft_loop_kind_review_pending.py`（a/b/c）。
     """
     if str(role) == S.CONDUCTOR_ROLE:
         return LOOP_PROTOCOL
@@ -718,6 +737,12 @@ def loop_protocol_for(role: str) -> str:
         # 合并成一行残桩（保住表头「十一种形状」与 11 项枚举的自洽）。
         old = _LOOP_EDGELESS_ONLY_BLOCKS[0]
         out = out.replace(old, _LOOP_EDGELESS_STUB + "\n\n", 1)
+        # 8) / 9) / 10) 的对象是下级：这一档没有下级 ⇒ 三块换成"用不到 + 怎么收工"。
+        shapes_old = "\n\n".join(_LOOP_EDGELESS_SHAPE_BLOCKS) + "\n\n"
+        assert out.count(shapes_old) == 1, (
+            "8) / 9) / 10) 三块在替换 2) 之后不再是连续的一块 —— "
+            "残桩机制与 `LOOP_PROTOCOL` 的块序对不上了")
+        out = out.replace(shapes_old, _LOOP_EDGELESS_SHAPES_STUB + "\n\n", 1)
     for block in _LOOP_CONDUCTOR_ONLY_BLOCKS:
         out = out.replace(block, "", 1)
     return out
@@ -884,7 +909,14 @@ FACULTY_LOCAL: dict[tuple[str, str], str] = {
     ("C", "高观点"): "枢纽、冗余、绕行：结构判断要落到读数上（度数、重复、绕行长度）。",
     ("C", "能思辨"): "两条链矛盾时追共同上游：矛盾常常来自同一个定义被两种口径使用。",
     ("C", "敢创新"): "你可以提候选缺口（那是猜想）；要不要把它变成检索请求由调用方决定。",
-    ("C", "手"): "数据面写是结构禁止的（只读角色）；草稿本 note 照写。",
+    # 2026-11-28（FIXCROSS ②）：与 `specs/c.py::SPEC.local_notes["手"]` 逐字同步。
+    # 改前是「数据面写是结构禁止的」，与 C 的 4 条登记写口互相打脸；这一格才是渲染面
+    # 真正读的那一份（`tests/test_agent_spec_reconciliation.py` 逐格比对两处）。
+    ("C", "手"): ('数据面上没有写工具（只读角色；下面四个是逐条登记的例外）：你自己侧的四个写口是 '
+                  '`analysis.register_report` / `analysis.edit_report` / `fs.write` / `fs.edit`，'
+                  '写的是你自己那一行报告与你自己登记过的 `manuscripts/C/c-analysis-<号>.md`；'
+                  '写在别人的稿上、别人的报告行上、或任何数据表上一律受控拒（判据在写口，不在提示词）。'
+                  '草稿本 note 照写。'),
     ("D", "耳朵"): "E 的反例、C 的结构读数、A 的新文献都可能推翻你上一轮的判断：听到就改做法。",
     ("D", "能互动"): "低置信度要如实说：结论强度与证据相称，不替用户把话说满；真要用户定的取舍就交回召唤者（或 `message` 给 M 请它代问）—— 只有主控能当面问用户。",
     ("D", "敢创新"): "证不出来时把猜想明确写下来，并给出可判定它真假的路径。",
@@ -1019,8 +1051,8 @@ PAPER_PACK = """\
 - **正文由 G 写**（业主 2026-10-13 裁定，逐字：「……我们要智能体写文章」）
 - **正文写在 `out/package/main.tex`；附录要么写进这一份，要么单独写成片段并被 `main.tex` `\\input` 进去**（整篇独立文档（含 `\\documentclass`）的 `appendix.tex` 不接受）；**没有"建论文包"这个动作**，也不要派渲染/核锚 —— 正文由 G 写，PDF 由 G 调 `doc.paper_compile` 编（那一件只在他面上）。——**但只在成文阶段写**：题面没说「整理成论文 /
   交付论文 / 稿件」时这一节与你无关（研究阶段只积累研究手稿、命题与证明）。项目根 `projects/<项目名>/`，工作区里
-  `out/package/main.tex` **就是论文本体** —— 从零研究那一类工作区里它由 G 用 `fs.write`
-  一段段写出来（散文体、章节自己排、`\\cite` 与定理环境随正文定）；审阅型工作区里它是
+  `out/package/main.tex` **就是论文本体** —— 从零研究那一类工作区里它由 G 一段段写出来
+  （散文体、章节自己排、`\\cite` 与定理环境随正文定；写口与落点见 G 政策「写作落点与写口一一对应」）；审阅型工作区里它是
   盘上已有的那份正文，**该改的是 G**。**你不写正文**：你读正文与回执 → 核对 → 把不对的地方落成 finding（H）或派回 G（M）；落笔只由 G 做。
 - `source/`（审阅型工作区里的基线稿）是**只读基线**：它是用来做前后对比的，
   一个字节都不许改；可改、该改的是 `out/package/main.tex`。
@@ -1079,7 +1111,7 @@ PAPER_PACK = """\
   也不要把台账表塞进正文（台账归工具面与附录）。
 - **工作循环**（G 三步；M / H 只走第 ① 步，把读到的东西拿去核对 —— 写与编都不是他们的动作）：
   ① `fs.read` 读盘上这一份正文与 `out/package/COMPILE-RECEIPT.json`（上一轮的回执）—— 这一步三个角色都走；
-  ② G 用 `fs.write` 改正文（或第一次把正文写出来）；
+  ② G 用 `fs.write` 改正文（或第一次把正文写出来）—— 哪一份稿用哪件工具、哪件写口受控拒，见 G 政策「写作落点与写口一一对应」，M / H 不落笔；
   ③ G 调 `doc.paper_compile` —— 它**在框架内**编出 `out/package/main.pdf` 并写一份框架自己产的
   回执。回执没记上 G 刚写的那一份（`tex_sha256` 对不上）就说明 PDF 是旧正文编的，G 重编一次。
 - 页数与引擎退出码**分两栏读**：本机 MiKTeX 会写完 PDF 却以 `0xC0000409` 退出 ⇒
@@ -1323,6 +1355,38 @@ ROLE_BRIEFS: dict[str, AgentBrief] = {
 #: 与 `secretary.py` 的两处 docstring。留一个别名而不是改名，是为了不去动禁改区的
 #: `agentspec.py`：那边那句话因此仍然为真。
 RoleBrief = AgentBrief
+def _shared_pointer_line(entries: tuple[tuple[str, str, str], ...]) -> str:
+    """共用段的那一句指针（写在 `ROLE_POLICY` 里，替掉原来逐条重抄的那几条）。
+
+    指针必须能落到同一份渲染面里的那一段（判据 `f` 现算：把 `「…」` 里的每个标题拿去
+    共用段里找）。所以这里引用的两样东西都是那一段自己的字面量：
+    `shared_policy.TITLE`（段首标题）与每条自己的粗体标题（条目的段首）。
+    """
+    titles = "".join(f"「{title}」" for _key, title, _prefix in entries)
+    return (f"共用政策：{titles} —— 见本页「{shared_policy.TITLE}」那一段"
+            "（这几条对所有角色是同一份文本，全仓只写那一处，不在这一节重抄）。")
+def _policy_with_shared_pointer(policy: Sequence[object]) -> list[str]:
+    """这个角色这次的 policy 条目：三条共用政策换成一句指针（位置不变）。
+
+    2026-11-28（SHAREDDEDUP）：改前那三条在 10/10/6 个角色的 policy 里逐字各存一份
+    （合计 13,402 字符，其中 12,017 是冗余）。上收成 `SHARED_POLICY` 一段之后，这里只留
+    一句指针 —— 位置留在原来第一条被摘掉的地方（读序不变：先读本岗政策，落到指针，
+    往下就是共用段）。
+
+    只摘"整条就是那一段共用政策"的条目（按段首前缀判，见 `shared_policy.prefixes()`）：
+    角色自己那条"本岗特有的一句"（M 的挂机条、A 的 `wait_for=<request_id>` 那类）不在这
+    三条前缀里，一个字都不动。
+    """
+    items = [str(item) for item in (policy or ())]
+    entries = shared_policy.entries_for(items)
+    if not entries:
+        return items
+    first = next(i for i, item in enumerate(items) if shared_policy.is_shared_policy(item))
+    kept = [item for item in items if not shared_policy.is_shared_policy(item)]
+    kept.insert(len([item for item in items[:first]
+                     if not shared_policy.is_shared_policy(item)]),
+                _shared_pointer_line(entries))
+    return kept
 def brief_sections(role: str) -> list[tuple[str, int, str]]:
     """五格身份文本的唯一渲染口：`[(段名, order, 正文)]`。
 
@@ -1358,7 +1422,8 @@ def brief_sections(role: str) -> list[tuple[str, int, str]]:
     )
     if brief.policy:
         rows.append(("ROLE_POLICY", SECTION_ORDERS["ROLE_POLICY"],
-                     "这次运行的政策：\n" + "\n".join(f"- {x}" for x in brief.policy)))
+                     "这次运行的政策：\n" + "\n".join(
+                         f"- {x}" for x in _policy_with_shared_pointer(brief.policy))))
     if brief.signature_error:
         rows.append(("SIGNATURE_ERROR", base + 50,
                      "你最需要防的那个错：" + brief.signature_error
@@ -1554,16 +1619,121 @@ def tools_lines(role: str, registry: Any) -> list[str]:
     out: list[str] = []
     for spec in _specs_for(role, registry):
         side = getattr(spec, "side_effect", "none")
-        out.append(f"- {spec.name}：{_TF.face_text(spec)}{_params_hint(spec)}；副作用 {side}")
+        line = f"- {spec.name}：{_TF.face_text(spec)}{_params_hint(spec)}；副作用 {side}"
+        # 2026-11-28（PRE-MERGE-MECH）：table.create / update / delete 的用法只印这一处。
+        # 它们此前既有本函数这条自动工具行、又有 `write_usage_lines` 另起的一条
+        # `- <name>：什么时候用…` —— 同一句话在渲染面出现两次（A/B/D/E/F/G 六个角色），
+        # `test_every_tool_on_the_face_is_listed_with_its_required_parameter_keys` 的
+        # "恰好一条"当场红。用法正文（三段 + 拒绝码）并进这一行，来源仍是
+        # `_TABLE_WRITE_USAGE` 一份；判据 `tests/test_premerge_mech_registrations.py`
+        # 钉"用法句只出现一次"，反真空端把下面这四行摘掉必须红。
+        usage = _TABLE_WRITE_USAGE.get(str(spec.name), "")
+        if usage:
+            line += f"；{usage}。"
+        out.append(line)
     return out
 def conductor_tool_count(role: str, registry: Any) -> int:
     """该角色工具面上 conductor.* 有几件（现算：加了工具提示词自己会跟上，不写死数字）。"""
     return sum(1 for spec in _specs_for(role, registry)
                if str(getattr(spec, "name", "")).startswith("conductor."))
-def actions_lines(role: str) -> list[str]:
-    """动作表逐条：动作名 + 摘要 + 参数 + 产出 + 副作用。"""
+#: 动作面「只留指针」的岗位（2026-11-28 DUPTOOLS，审计 `temp/audit-ghv` §6 第 6 条）。
+#:
+#: 读数：G 536 字 / H 224 字 / V 171 字是同一段描述在动作面与工具面各印一遍（difflib
+#: 公共块，探针 `temp/audit-ghv/p15_dupe.py`）。这三岗的动作短名在工具面上都有对应的一件
+#: （`doc.*` / `review.*` / `verify.*`），所以动作面只留「短名 + 同名工具即上表那件」一句，
+#: 参数 / 能力 / 场景正文只在工具面留一份。
+#:
+#: 为什么只动这三岗、不动 A/B/C/D/E/F/L：那些角色的动作大多没有同名工具（动作是伙伴
+#: 唤起时用的唯一入口，工具面上没有第二份），动作面就是它们唯一的描述；把它们也改成指针
+#: 会把描述整段弄丢。审计点名的逐字重复也只有这三岗有读数（G/H/V），所以本批按读数划界。
+POINTER_ACTION_ROLES: frozenset[str] = frozenset({"G", "H", "V"})
+
+#: 短名与工具名不同姓的那几件（动作面写指针时必须点名工具面那一件，否则模型找不到）。
+ACTION_TOOL_RENAMES: dict[tuple[str, str], str] = {
+    ("H", "review"): "review.review_document",
+    ("H", "review_report"): "review.report",
+}
+
+#: 动作面指针句的唯一标记（判据按它认「这一行不再复述正文」）。
+ACTION_POINTER_MARK = "同名工具即上表那件"
+
+
+def action_tool_name(role: str, action: str, registry: Any) -> str:
+    """这个动作在工具面上的那件工具（没有同名件 / 同名件有歧义 ⇒ 空串）。
+
+    唯一判据：工具名的最后一段 == 动作短名；例外逐条登记在
+    :data:`ACTION_TOOL_RENAMES`（H 的两件不同姓，2026-11-28 的审计里已点明它们是
+    同一实现的两个名字）。判据 `tests/test_fix_dup_tools.py` 与
+    `tests/test_agent_prompts.py` 都用这一个口，不在测试里另写一套后缀匹配。
+    """
+    specs = _specs_for(role, registry) if registry is not None else []
+    names = {str(getattr(s, "name", "")) for s in specs}
+    renamed = ACTION_TOOL_RENAMES.get((str(role), str(action)))
+    if renamed:
+        return renamed if renamed in names else ""
+    hits = sorted(n for n in names if n.rsplit(".", 1)[-1] == str(action))
+    return hits[0] if len(hits) == 1 else ""
+
+
+def _action_param_phrase(role: str, spec: Any, tool: Any) -> str:
+    """动作与工具的参数面关系（指针句里那一小段）。
+
+    比的是有效参数面：`C.PARAM_SEAMS` 里登记过的键只服务替身夹具、实现侧刻意不收，
+    它们不该被动作面广告（`E.run_experiment` 的 `sleep` 就是这一档；判据
+    `tests/test_dangle_prompt_copy_matches_its_judge.py` 的 ④ 钉着"不许广告 ?sleep"）。
+    """
+    seams = {p for (r, a, p) in C.PARAM_SEAMS if (r, a) == (str(role), str(spec.action))}
+    a_props = {str(k) for k in ((spec.params or {}).get("properties") or {})} - seams
+    t_props = {str(k) for k in ((tool.params or {}).get("properties") or {})}
+    a_req = {str(k) for k in ((spec.params or {}).get("required") or ())} - seams
+    t_req = {str(k) for k in ((tool.params or {}).get("required") or ())}
+    extra = sorted(a_props - t_props)
+    missing = sorted(t_props - a_props)
+    if not extra and not missing and a_req == t_req:
+        return "，参数相同"
+    bits = []
+    if a_req != t_req:
+        bits.append("必填集以两件各自声明为准")
+    if extra:
+        bits.append("本条另多 " + "、".join("?" + k for k in extra))
+    if missing:
+        bits.append("本条少 " + "、".join("?" + k for k in missing))
+    return "，" + "；".join(bits)
+
+
+def _action_pointer_line(role: str, spec: Any, tool: Any) -> str:
+    """动作面的一行：短名 + 指针句 + 产出（产出不在工具面，留在这里不算第二份）。
+
+    同名的那几件不再点名（短名 = 工具名的最后一段，模型照"同名"就能找到）；只有
+    :data:`ACTION_TOOL_RENAMES` 里那两件必须点名 —— 否则"同名工具"在它们身上是假话。
+    """
+    renamed = ACTION_TOOL_RENAMES.get((str(role), str(spec.action))) == str(tool.name)
+    where = f"（工具面那件叫 `{tool.name}`，短名与它不同）" if renamed else ""
+    ret = f"；产出：{spec.returns}" if spec.returns else ""
+    return (f"- {spec.action}：{ACTION_POINTER_MARK}{where}"
+            f"{_action_param_phrase(role, spec, tool)}{ret}。")
+
+
+def actions_lines(role: str, registry: Any = None) -> list[str]:
+    """动作表逐条：动作名 + 摘要 + 参数 + 产出 + 副作用。
+
+    2026-11-28 DUPTOOLS：:data:`POINTER_ACTION_ROLES` 那三岗、且动作在工具面上有同名件
+    （或 :data:`ACTION_TOOL_RENAMES` 里登记过）⇒ 只印指针句；正文（能力 / 场景 / 参数）
+    只在工具面留一份。`registry=None` 时退回旧形态（只有"有没有动作"这类调用会走，
+    例如 `test_agent_prompts` 的动作存在性判据）。
+    """
     out: list[str] = []
     for spec in C.actions_for(role):
+        if registry is not None and str(role) in POINTER_ACTION_ROLES:
+            tool_name = action_tool_name(role, spec.action, registry)
+            if tool_name:
+                try:
+                    tool = registry.get(tool_name)
+                except Exception:  # noqa: BLE001 - 拿不到就退回旧行（不静默丢动作）
+                    tool = None
+                if tool is not None:
+                    out.append(_action_pointer_line(role, spec, tool))
+                    continue
         returns = f"；产出：{spec.returns}" if spec.returns else ""
         # DANGLE ④：`PARAM_SEAMS` 里的键只服务替身夹具、实现侧刻意不收 ——
         # 它们不进模型面的「可选 ?」那一行（声明本身留着，见 capabilities.PARAM_SEAMS）。
@@ -1675,6 +1845,155 @@ def faculties_text(role: str, registry: Any) -> str:
     out.append("")
     out.append(SHARED_FACULTIES_NOTE)
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------- 通用写口的用法
+#: 这一段只讲 7 件"通用写口"（2026-11-28，FIXCONN-7）。
+#:
+#: 为什么要单独一段：审计 `temp/audit-cross/tools_matrix.md` 的 7 件未达
+#: （`fs.delete` / `fs.edit` / `fs.move` / `fs.write` / `table.create` / `table.delete` /
+#: `table.update`）是同一个形状 —— 面内有它，教法却只到官能行/工具行。
+#: 工具行是三段式（能力/场景/例）的自动清单，它说"有这么一件"，不说"什么时候该用、
+#: 落到哪个路径、被什么拒"；官能行的"手"那一格只报件数。于是 7 件里有 5 件对 7 个
+#: 角色只到 `faculty` 档（`probe_teach_levels` 的读数）。
+#:
+#: 受众从工具面现算（`_specs_for(role, registry)`）：面内一件都没有的角色
+#: （H / V；收掉通用写口之后的 L）不注册这一段 —— 只读角色读到"怎么写"是纯噪音，
+#: 而且会与它们"数据面上没有写工具"那一格互相打脸。
+#:
+#: 每一行三段，缺一段不算教了：什么时候用（判断点）· 落到哪（具体路径/表）·
+#: 被什么拒（受控码或拒信会说什么）。三段的真身都在 `tools/fs_tools.py` 与
+#: `tools/table_tools.py` 的写口里，这一段只复述、不另立口径；判据
+#: `tests/test_fixconn_seven_tool_connectivity.py` 的 `test_a` 逐 (工具, 角色) 量这三段，
+#: `test_i` 把这里说的后果与真身真跑一次的后果对上（教法说的 == 真身给的）。
+_WRITE_USAGE_TOOLS: tuple[str, ...] = (
+    "fs.write", "fs.edit", "fs.delete", "fs.move",
+    "table.create", "table.update", "table.delete")
+
+_WRITE_USAGE_HEAD = (
+    "写入工具怎么用（只列你面上真有的那几件；每行三段 —— 什么时候用 · 落到哪 · 被什么拒。"
+    "三段的真身都在写口，这一段只把用法说清）：")
+
+#: fs 四件共用的落点/拒写面只写一遍（它们读同一张保留表 `RESERVED_ARTIFACT_TABLE`
+#: 与同一道落点闸 `_landing_refusal`）：分开抄四份，下次改表就有三份会漂。
+_FS_COMMON_LANDING = (
+    "落到 —— 你自己那一侧的草稿面：`work/<你的角色>/…`、`notes/…`（`code/` 放脚本）；"
+    "被什么拒 —— `data/`、`locks/`、`events.jsonl` 一类框架账本（`reserved_framework_ledger`）；"
+    "任何手稿族名（`*-proof-*` / `c-analysis-*` / `d-research-*`，各族的写口才有权，"
+    "`reserved_framework_artifact`）；"
+    "`MAPPING.{json,md}` 与 `mapping-appendix.tex`（唯一写口是论文对应表那个渲染动作，"
+    "不是手写）；"
+    "`work/` 或 `manuscripts/` 里别人的角色目录（`not_your_role_directory`）")
+
+_FS_WRITE_USAGE: dict[str, str] = {
+    "fs.write": (
+        "什么时候用 —— 新建一份**你自己**的草稿 / 笔记 / 片段（台账行、别人族的稿、"
+        "成文包都不走它）；" + _FS_COMMON_LANDING
+        + "；另外两条：目标已存在而没给 `overwrite=true`（`exists`）、"
+          "覆盖前没先 `fs.read` 过它（`not_observed`）"),
+    "fs.edit": (
+        "什么时候用 —— 大文件只改一处（整份重写才用 `fs.write`：改动量与输出量成正比是这一件"
+        "存在的理由）；" + _FS_COMMON_LANDING
+        + "；另外三条：`old_string` 不唯一（`ambiguous`）、给了 `sha256` 而盘上那一版不符"
+          "（`sha_mismatch`）、单次 `new_string` 超过 2000 字节（`too_large`）"),
+    "fs.delete": (
+        "什么时候用 —— 删一份**你自己造出来、确实要作废**的草稿（不可逆，删之前先 `fs.stat` "
+        "看清是哪一份；有专用写口的产物不要手删）；" + _FS_COMMON_LANDING
+        + "；目录要 `recursive=true` 才删得掉，工作区根与 `.` 一律拒（`refuse_root`）"),
+    "fs.move": (
+        "什么时候用 —— 在自己那一侧给草稿改名或换目录（别拿它把一份东西搬进别人的角色目录"
+        "或搬进成文包）；" + _FS_COMMON_LANDING
+        + "；另外两条：目标已存在（默认不覆盖）、跨出工作区根（`path_denied`）"),
+}
+
+#: C 的 fs 写口是登记过的例外（`specs/c.py` 的 #3 边界与 #10 官能行是它的正身）：
+#: 这一行与那两处同一口径，不另立一个更宽的落点 —— 否则我这一句就成了把 C 的
+#: 写面偷偷放宽的第三条口径。
+_C_FS_WRITE_USAGE = (
+    "fs.write / fs.edit（你只有这一处可写）：什么时候用 —— 改你自己交出去、又核出问题的"
+    "那一份分析稿；落到 —— 你自己在 `analysis_reports` 里登记过的 "
+    "`manuscripts/C/c-analysis-<号>.md`；被什么拒 —— 别人的稿、别人的号、别的族一律受控拒"
+    "（`c_may_only_write_its_own_manuscript`），覆盖前没 `fs.read` 过也拒")
+
+_TABLE_WRITE_USAGE: dict[str, str] = {
+    "table.create": (
+        "什么时候用 —— 要往某张表加一条**没有专用写口**的新记录（有专用写口的表别走这里）；"
+        "落到 —— `table=<那张表>`（字段先 `table.schema` 看；主键整格别写，台账发号；"
+        "`created_by` / `owner_task` 由调用者身份现盖）；被什么拒 —— `statements` / "
+        "`dependencies` 只有 B 经秘书登记（`statements_are_registered_by_b`）、`documents` "
+        "只有成文动作能写（稿件台账那一件，不是这张通用口）、`conjectures` 只有产出侧、"
+        "`experiments` 的 "
+        "`method=\"formal\"` 只有形式化那一岗的登记口（`formal_evidence_via_record`）、"
+        "`tasks` 只能给自己落项、手填前缀号（`hand_filled_id`）、`bits` 一类派生格"
+        "（`direct_write_refused`）"),
+    "table.update": (
+        "什么时候用 —— 改正文字段 / 状态 / 已登记行的元信息（正文与证据格各有正路，"
+        "不要从这里改）；落到 —— 同一张表的那一行（主键不许改：`primary_key_change`）；"
+        "被什么拒 —— `statements` 只有 B 经秘书（`statements_are_registered_by_b`）、"
+        "`proof_text` 要再登记一次、`literature` 的身份格（`identity_cell_refused`）、"
+        "`tasks` 只改得掉自己那一趟（`tasks_row_is_not_yours`）、`bits` 一类派生格"
+        "（`direct_write_refused`）"),
+    "table.delete": (
+        "什么时候用 —— 删一条确实作废、也没被引用的行（没有回收站）；落到 —— 有行级归属的"
+        "表只删得掉**自己造的那一行**（别人的行 `row_not_yours`）；被什么拒 —— 仍被引用的行"
+        "（`referenced`：先删或改指引用）、`lit_candidates` 的『删』必须表现为『撤』"
+        "（走候选台账自己的撤回动作，不是物理删）、`research_questions` 没有删除档"
+        "（`research_questions_are_proposed_by_action`）、`tasks` 只删得掉"
+        "自己那一趟（`tasks_row_is_not_yours`）"),
+}
+
+
+#: 逐件的正文（fs 四件 + table 三件合一张表：`write_usage_lines` 只按名字取，
+#: 不关心它属于哪个模块；判据的反真空端也因此可以只摘掉其中一件而不动别处）。
+_WRITE_USAGE_BODY: dict[str, str] = {**_FS_WRITE_USAGE, **_TABLE_WRITE_USAGE}
+
+
+def write_usage_lines(role: str, registry: Any) -> list[str]:
+    """这个角色面上那几件通用写口各怎么用（面内一件都没有 ⇒ 空清单 = 这一段不存在）。
+
+    受众判据与 `faculties_text` 的「手」那一格同源（都读 `_specs_for`）：
+    工具面变了，这一段自己跟着变，不另立一张"谁该读到"的表。
+    """
+    names = {str(getattr(spec, "name", "")) for spec in _specs_for(role, registry)}
+    if not names & set(_WRITE_USAGE_TOOLS):
+        return []
+    if str(role) == "C":
+        # C 面只有 fs.write / fs.edit 两件（表写口在只读剥离里一件都拿不到）。
+        if names & {"fs.write", "fs.edit"}:
+            return [_WRITE_USAGE_HEAD, f"- {_C_FS_WRITE_USAGE}。"]
+        return []
+    bullets: list[str] = []
+    for name in ("fs.write", "fs.edit", "fs.delete", "fs.move",
+                 "table.create", "table.update", "table.delete"):
+        if name not in names:
+            continue
+        if name in _TABLE_WRITE_USAGE:
+            # 2026-11-28（PRE-MERGE-MECH）：表写口的用法句归 `tools_lines` 那一条工具行
+            # （唯一一处）。这里再起一条 `- <name>：` 就是同一句话第二次出现 ——
+            # A/B/D/E/F/G 六个角色会各多一条，判据的"恰好一条"当场红。
+            continue
+        body = _WRITE_USAGE_BODY.get(name, "")
+        if not body:
+            # 正文被摘掉（判据的反真空端会这么打桩）⇒ 这一行不存在，而不是一行半截教法：
+            # "只留名字"正是审计点名的那种形态（工具行），它不该被算成教了用法。
+            continue
+        bullets.append(f"- {name}：{body}。")
+    # 一件可教的都没有（例如 A/B/D/E/F/G：它们只有表写口，而那一档已并进工具行）
+    # ⇒ 整段不注册，而不是留一个没有下文的段首。
+    return [_WRITE_USAGE_HEAD, *bullets] if bullets else []
+
+
+def read_usage_lines(role: str, registry: Any) -> list[str]:
+    """这个角色面上「读数 / 自查 / 写口」那几件（28 件 △ 那一批）各怎么用。
+
+    受众判据与 `write_usage_lines` 同源（都读 `_specs_for`）：工具面变了，这一段自己
+    跟着变，不另立一张"谁该读到"的表。正文真身在 `read_usage.py`（唯一来源）；
+    这里只把"面内有哪些名字"现算出来交过去。
+    """
+    names = (str(getattr(spec, "name", "")) for spec in _specs_for(role, registry))
+    return read_usage.lines(role, names)
+
+
 def partners_out(role: str) -> tuple[str, ...]:
     """这个角色能唤起谁（`ALLOWED_EDGES` 的出边，排序后）。"""
     return tuple(sorted(C.ALLOWED_EDGES.get(role, frozenset())))
@@ -1755,6 +2074,81 @@ def partners_in(role: str) -> tuple[str, ...]:
     """
     return _LEANSCOPE.visible_roles(
         sorted(r for r, to in C.ALLOWED_EDGES.items() if role in to))
+#: 伙伴"各自交付什么"那一段的标题（指针引用的就是它 —— 判据 `f` 按它把指针落回这一段）。
+PARTNER_DELIVERY_TITLE = "伙伴各自交付什么"
+#: 交付两格的切点（`brief.deliverable` 的固定骨架：「交付状态 —— 交给谁：…；形态：…；
+#: 可核字段：…；算做完：…」）。切点丢了就退回家底那一段全文（不静默留空）。
+_DELIVERY_STOPS: dict[str, tuple[str, ...]] = {
+    "交给谁：": ("；形态：", "；可核字段："),
+    "形态：": ("；可核字段：", "；算做完："),
+}
+def _segment_of(text: str, start: str) -> str:
+    """取 `start` 起到下一个固定切点之间的那一段（找不到返回空串）。"""
+    at = text.find(start)
+    if at < 0:
+        return ""
+    at += len(start)
+    ends = [pos for pos in (text.find(stop, at) for stop in _DELIVERY_STOPS[start]) if pos >= 0]
+    return text[at: min(ends)] if ends else text[at:]
+def _without_action_mentions(text: str, role: str) -> str:
+    """去掉提到"这个角色自己的动作名"的括注。
+
+    2026-10-16 的业主口径（`partners_lines` 上面那段注释逐字引过）：派活的人看不到
+    别人的动作名。`brief.deliverable` 里有几处括注写着它自己的动作（C 的 `handle` / `gaps`、
+    D 的 `write_report`）—— 搬进共用段时按同一条口径删掉括注，不删整句（`形态` 与
+    `交给谁` 的主干一个字不少）。删掉哪几处由动作表现算，不写死字面量。
+    """
+    names = {str(getattr(action, "action", "")) for action in C.actions_for(role)}
+    names = {name for name in names if name}
+    if not names:
+        return text
+    def _drop(match: "re.Match[str]") -> str:
+        inner = match.group(0)
+        return "" if any(f"`{name}`" in inner for name in names) else inner
+    # 删掉括注之后会留下"一行+ `…`"这种缺空格的接缝（声明层原文就有一处"工作稿+ "），
+    # 顺手把 `+` 两边的空白规范化 —— 只动空白，一个字不增不减。
+    return re.sub(r"\s*\+\s*", " + ", re.sub(r"（[^（）]*）", _drop, text))
+def _partner_row(other: str, mark: str) -> str:
+    """伙伴表的一行：名字 + 一句职责 + 交付指针（三格，不含被抄进来的 brief 正文）。
+
+    2026-11-28（SHAREDDEDUP）：这一行改前是
+    `- <名字>：<职责>；它交付：<brief.deliverable 整段>；它自己的边界（原话）：「…」（N 条）`
+    —— 交付物与边界原话都是别的角色写给自己的那一段文本，被整段抄进每个看得到它的
+    角色那里（L 那一行的 C 一节就有 1,116 字）。拆成两件东西：
+    交付与"交给谁"进共用段 `PARTNER_DELIVERABLES`（同一份渲染面里紧跟其后，一次即可），
+    这一行只留指针；边界原文仍在 `AGENT-PROFILES.md`（怎么数、去哪儿读，共用段每行都写了）。
+    """
+    return (f"- {other}：{_duty_of(other)}{mark}"
+            f"；它交付见下面「{PARTNER_DELIVERY_TITLE}」那一段的 `{other}` 一行。")
+def _delivery_segments(other: str) -> tuple[str, str]:
+    """这个伙伴的（交给谁, 形态）两格；两格有一格抽不出来 ⇒ 退回交付物全文。"""
+    deliverable = str(ROLE_BRIEFS[other].deliverable) if other in ROLE_BRIEFS else ""
+    to = _segment_of(deliverable, "交给谁：")
+    form = _segment_of(deliverable, "形态：")
+    if not to or not form:
+        return deliverable, ""
+    return (_without_action_mentions(to, other), _without_action_mentions(form, other))
+def partner_delivery_lines(role: str) -> list[str]:
+    """共用段 `PARTNER_DELIVERABLES` 的正文：这个角色看得见的伙伴逐个一行「交付什么 + 交给谁」。
+
+    为什么单独一段而不是塞回伙伴行：判据 `d` 要求伙伴行只有三格（名字 / 一句职责 / 指针）。
+    这一段的每一格都是从声明层现算的（`ROLE_BRIEFS[other].deliverable` 的「交给谁」「形态」
+    两格），不手抄 —— 声明层改了，这里跟着变。
+    """
+    seen = visible_partners(role)
+    if not seen:
+        return []
+    out = [f"{PARTNER_DELIVERY_TITLE}（这个角色看得见的每个伙伴一行："
+           "交付什么 + 交给谁。完整的交付物 / 边界 / 立场逐条在 "
+           f"`{PROFILES_FILE}` 里，随时 `fs.read`）："]
+    for other in seen:
+        to, form = _delivery_segments(other)
+        boundary_count = len(ROLE_BRIEFS[other].boundary) if other in ROLE_BRIEFS else 0
+        body = f"{form} —— 交给：{to}" if form else to
+        out.append(f"- 交付 `{other}`：{body}"
+                   f"（它自己的边界共 {boundary_count} 条，原文在 `{PROFILES_FILE}` 的"
+                   f"「{other}」一节）")
+    return out
 def partners_lines(role: str, availability: Mapping[str, str] | None = None) -> list[str]:
     """伙伴表：出边逐个带职责、动作与参数，加上入边、接线态与不可召唤的说明。
 
@@ -1845,16 +2239,14 @@ def partners_lines(role: str, availability: Mapping[str, str] | None = None) -> 
             # 没有"它交付什么、它不许做什么"。真机代价：主控把 `ingest_local` 派给了 B
             # （那是 A 的动作，`refused/unknown_action`），也会拿"越权请求"去撞拒绝 ——
             # 这些在事前本来就能避免。数据来自声明层（`agentspec.AgentBrief`），现算。
-            extra = ""
-            brief = ROLE_BRIEFS.get(other)
-            if brief is not None:
-                first = next((str(x) for x in brief.boundary if str(x).strip()), "")
-                # 边界那几句是对它自己说的（第二人称），嵌进别人看到的伙伴表里
-                # 必须标明是引用，否则读起来像对当前角色说的。
-                extra = (f"；它交付：{brief.deliverable}"
-                         + (f"；它自己的边界（原话）：「{first}」"
-                            f"（它的边界共 {len(brief.boundary)} 条）" if first else ""))
-            out.append(f"- {other}：{_duty_of(other)}{mark}{extra}")
+            #
+            # 2026-11-28（SHAREDDEDUP）：这两格（交付物正文 + 边界原话）不再抄进这一行。
+            # 改前 11 份伙伴表合计 34,952 字，其中 15,778 字是 `brief.deliverable` 整段、
+            # 8,118 字是边界原话 —— 同一份文本在每个看得到它的角色那里各印一遍（L 那一行
+            # 光 C 的 brief 就 1,116 字）。现在这一行只留三格：名字 / 一句职责 / 交付指针；
+            # 交付与"交给谁"搬到共用段 `PARTNER_DELIVERABLES`（同一份渲染面里紧跟其后），
+            # 边界原文仍逐条在 `AGENT-PROFILES.md`（这一节的抬头已经指过去）。
+            out.append(_partner_row(other, mark))
         if "A" in outs:
             # `A` 的检索面是英文文献库（`providers.query_applicability` 对抽不出
             # 英文关键词的题面是 fail-closed：抛 `query_not_applicable_cjk`，
@@ -1936,9 +2328,9 @@ def _numbered_sections(prefix: str, lines: Sequence[str], base_order: int) -> li
 #: 循环协议（`loop_protocol_for()` 的返回值）按空行切出的 15 块的名字。
 #:
 #: 顺序与正文一一对应：前言 / 形状表头 / 11 个形状（`02B` 就是正文的 `2b)`）/ 规则表头 / 16 条规则。
-#: 十个角色的块数都是 15（实测：出边为空的 C / V 用两行残桩替掉 2) 与 2b) 两块，块数不变；
-#: M 多出来的两段专段嵌在 `2)` 与 `7)` 块内部）⇒ 名字表可以写死，
-#: 但仍然断言块数相等（见 `_block_sections`）：块数一变就当场抛，不静默少切半块。
+#: 十个角色的块数都是 15（实测：出边为空的 C / V 用两行残桩替掉 2) 与 2b) 两块、用三段残桩
+#: 替掉 8) / 9) / 10) 三块 —— 两组残桩都保住块数；M 多出来的两段专段嵌在 `2)` 与 `7)` 块内部）
+#: ⇒ 名字表可以写死，但仍然断言块数相等（见 `_block_sections`）：块数一变就当场抛，不静默少切半块。
 _LOOP_BLOCK_NAMES: tuple[str, ...] = (
     "AGENT_TOOLS_SDK", "LOOP_SHAPES_HEAD",
     "LOOP_SHAPE_01", "LOOP_SHAPE_02", "LOOP_SHAPE_02B", "LOOP_SHAPE_03", "LOOP_SHAPE_04",
@@ -2260,6 +2652,97 @@ def reset_toolchain_readings() -> None:
     _lean_switch.cache_clear()
     toolchain_facts_text.cache_clear()
     toolchain_formal_text.cache_clear()
+#: Mathlib 四档（真身 `leantoolchain.MATHLIB_STATES`）各自的「该怎么写」——唯一一份。
+#:
+#: 2026-11-28（FIX3HOLES ①，现场 `temp/audit-cross/REPORT.md` 第 3 条 / L-K2）：
+#: 改前 TOOLCHAIN_FACTS 里写着「`import Mathlib` 可用（umbrella 的 .olean 在…）」，
+#: 下一行又写「Mathlib 实测：没查成」，而 TOOLCHAIN_FORMAL（#90）也写「没查成」——
+#: 同一份提示词里一处说可用、一处说没查成。真机 §89/§101 的失败形态就是照「可用」去
+#: `import Mathlib`、落 `import_unavailable`。
+#:
+#: 根因是一句话写了两遍（文件面读数与实测读数各说一句），不是探测错了。
+#: 现在四档只有这一张表：`toolchain_facts_text()`（所有角色读到的 `TOOLCHAIN_FACTS`）
+#: 与 `toolchain_formal_text()`（L 的 `TOOLCHAIN_FORMAL`，历史段号 #90）都经
+#: :func:`mathlib_write_line` 取同一句话 —— 判据
+#: `tests/test_fix3holes_three_holes.py::test_a` 逐档现算比对这两处（外加 11 个角色渲染面）。
+#:
+#: 三态纪律（不可折平）：
+#: - `usable` / `unusable` 只能由第 ⑤ 步那一次真编译给出（`leantoolchain` 的口径）；
+#: - `unknown`（没查成）既不许写成「可用」、也不许写成「不可用」——它的正文里连这两个词
+#:   都不出现，只说「按自足文件写 + 把没查成写进 notes」；
+#: - `absent`（这台机器没有 Mathlib）是「没有库」，不是「检查器坏了」，也不是 unknown。
+MATHLIB_WRITE_BY_TIER: dict[str, str] = {
+    "usable": (
+        "**可用**（第 ⑤ 步真编译过一次：图论那条 `import` 以 0 退出且认得出 "
+        "`SimpleGraph`）⇒ 需要库里的引理或实例就直接用：这次检查显式传 "
+        "`imports: ['Mathlib']`，或把 `import Mathlib` 写进源码（两条都行）"
+    ),
+    "unusable": (
+        "**不可用**（第 ⑤ 步真编译失败：这是环境问题，不是命题问题）⇒ 写不 import "
+        "任何库的**自足文件**（只用核心语法与核心策略），并把这一句写进 `notes`；"
+        "别据它改结论"
+    ),
+    "absent": (
+        "这台机器上**没有工程根**（第 ⑤ 步按 `absent` 退回裸 `lean`）⇒ 写不 import "
+        "任何库的**自足文件**（只用核心语法与核心策略）；这是「没有库」，"
+        "不是「检查器坏了」"
+    ),
+    "unknown": (
+        "**没查成**（第 ⑤ 步没给出结论）⇒ 按不 import 任何库的**自足文件**写"
+        "（今天一定可达），并把「没查成」写进 `notes`；这一档没有结论，别替它填一个 —— "
+        "既不据它去 import，也不据它改结论"
+    ),
+}
+#: 四档的短词（只在开关关着那一档的「背景读数」里用：那时这一趟不走形式化，
+#: 给「该怎么写」是噪音；但读数仍要如实说成哪一档，尤其 `unknown` 不许说成别的）。
+MATHLIB_TIER_WORDS: dict[str, str] = {
+    "usable": "可用（第 ⑤ 步真编译过）",
+    "unusable": "不可用（第 ⑤ 步真编译失败）",
+    "absent": "这台机器上没有工程根",
+    "unknown": "没查成（第 ⑤ 步没给出结论）",
+}
+def mathlib_tier(mathlib: Mapping[str, Any] | None) -> str:
+    """把 Mathlib 读数归一成 `MATHLIB_STATES` 里的四档之一（读不出来 ⇒ `unknown`）。
+
+    只认读数自己给出的结论（`state`；老读数 / 替身读数退到 `import_mathlib_probe` 的
+    `status`，再退到它的 `verified` / `checked` 两格 —— 那是同一件事的另一份写法）。
+    词表外的值一律折成 `unknown`：那是「没查成」，不是「可用」也不是「不可用」——
+    猜一个档位正是这条洞的原始形态。
+    """
+    from . import leantoolchain as LT
+
+    got = mathlib or {}
+    state = str(got.get("state") or "").strip().lower()
+    if state in LT.MATHLIB_STATES:
+        return state
+    probe = got.get("import_mathlib_probe") or {}
+    if isinstance(probe, Mapping):
+        status = str(probe.get("status") or "").strip().lower()
+        if status in LT.MATHLIB_STATES:
+            return status
+        # 老读数 / 替身读数没有 `state`：`import_mathlib_probe` 的 `verified` / `checked`
+        # 是同一件事的两格（`toolchain._probe_from_reading` 写的就是它）。三态照旧：
+        # verified=True ⇒ usable；checked=True 而 verified=False ⇒ unusable；其余 ⇒ unknown。
+        if probe.get("verified") is True:
+            return "usable"
+        if probe.get("checked") is True and probe.get("verified") is False:
+            return "unusable"
+    return "unknown"
+def mathlib_write_line(mathlib: Mapping[str, Any] | None) -> str:
+    """Mathlib 那一行的唯一正文（`TOOLCHAIN_FACTS` 与 `TOOLCHAIN_FORMAL` 逐字共用）。
+
+    返回的字符串自带 `Mathlib：` 前缀，调用方只在前面加一个 `- `（bullet）。
+    两处都调本函数 ⇒ 「三处逐字一致」是结构上的，不是靠两处各抄一遍抄对的。
+    """
+    tier = mathlib_tier(mathlib)
+    text = MATHLIB_WRITE_BY_TIER[tier]
+    if tier == "unusable":
+        # 缺哪个包是这一次编译的原话；它属于这一档的读数，不是第二句结论。
+        probe = (mathlib or {}).get("import_mathlib_probe") or {}
+        missing = [str(m) for m in ((probe or {}).get("missing_imports") or []) if str(m)]
+        if missing:
+            text += f"（缺的包：{'、'.join(missing)}）"
+    return "Mathlib：" + text
 @lru_cache(maxsize=1)
 def toolchain_facts_text() -> str:
     """这台机器上的证明工具链读数（现算一次，之后按进程记忆）。
@@ -2376,11 +2859,12 @@ def toolchain_facts_text() -> str:
         if got is not None:
             probe, mathlib = got
             # 机器事实降级成"背景读数"：它不再决定做什么，但读的人有权知道。
+            # Mathlib 那一格只报哪一档（`mathlib_tier`），不在这里给「该怎么写」：
+            # 这一趟不走形式化，写法是噪音；但 `unknown` 也不许因此被说成别的档。
             lines.append(
                 "- 背景读数（下面这些**不改变上面的处置**）：检查器 "
                 + ("有" if probe.get("available") else "没有（或没查成）")
-                + "；Mathlib " + str(mathlib.get("import_mathlib_measured")
-                                     or mathlib.get("import_mathlib") or "没读到"))
+                + "；Mathlib " + MATHLIB_TIER_WORDS[mathlib_tier(mathlib)])
         return "\n".join(lines)
     if got is None:
         return ("这台机器上的证明工具链：没查成 —— 探测本身失败了"
@@ -2398,19 +2882,17 @@ def toolchain_facts_text() -> str:
     lines = ["- 形式化开关（`lean_enabled = true`）：**已开启** ⇒ 本会话可以走形式化这条路；"
              "这条路要不要走由**用户指定**，指定之后一条一条经 **B** 的通道安排",
              "这台机器上的证明工具链（现算读数，不是记忆）：", f"- 检查器：{found}"]
-    if not mathlib.get("root"):
-        lines.append(f"- Mathlib：没找到工程根（{mathlib.get('reason')}）"
-                     "⇒ `import Mathlib` 会落「没查成」（`import_unavailable`），"
-                     "那不是「证明不成立」")
-    else:
-        lines.append(f"- Mathlib：工程根 {mathlib['root']}；`import Mathlib` "
-                     f"{mathlib.get('import_mathlib')}")
-        # D70（`draft/83` §7）：文件面读数不算数 —— 真编译过一次才算。
-        # 真机读数（2026-10-08，T1 第 18 趟）：`_env/` 那份 Mathlib 的依赖包 junction
-        # 在环境搬迁后悬空 ⇒ umbrella 在、`import Mathlib` 报 `unknown package 'Std'`，
-        # 而上一行照样写"可用"，模型照着它试了 4 次形式化（全部没查成）。
-        lines.append(f"- Mathlib 实测（第 ⑤ 步真编译一次图论那条 import）："
-                     f"{mathlib.get('import_mathlib_measured')}")
+    # 2026-11-28（FIX3HOLES ①）：Mathlib 只写一行结论 —— 那一行由
+    # :func:`mathlib_write_line` 出（与 `TOOLCHAIN_FORMAL` 逐字共用）。改前这里是两行：
+    # 「`import Mathlib` 可用（umbrella 的 .olean 在…）」（文件面读数，被当成结论读）
+    # 与「Mathlib 实测：没查成（…）」（真编译那一次）。两行互相打架，模型信了前一行 ——
+    # 真机 §89/§101 的 `import_unavailable` 就是这么来的。文件面读数是盘面，
+    # 不是结论；真身 `toolchain.mathlib_state` 的 docstring 早写明了这一点，只是没进模型面。
+    # 工程根单独一行（L 要用它拼 `LEAN_PATH`）：它是事实，不带任何可用性判断。
+    if mathlib.get("root"):
+        lines.append(f"- Mathlib 工程根：{mathlib['root']}"
+                     f"（来源 {mathlib.get('reading_source') or '（没读到）'}）")
+    lines.append("- " + mathlib_write_line(mathlib))
     return "\n".join(lines)
 #: `TOOLCHAIN_FORMAL` 在没拿到读数时的诚实说法（与 `_NO_TOOLCHAIN` 同一形态：
 #: 「这一次没有读到读数」不是「这台机器做不到」）。
@@ -2491,26 +2973,12 @@ def toolchain_formal_text() -> str:
         return (head + "\n- 没有可用的检查器 ⇒ **本环境产不出 proof 级证据**：如实把"
                 "「本环境没有后端」写进 `notes`，不要用 `sorry`/占位、也不要把数值实验"
                 "当成 proof（五元位的第 2 位只能由真检查器签）")
-    probe_state = mathlib.get("import_mathlib_probe") or {}
-    if not mathlib.get("root"):
-        return (head + "\n- 找不到 Mathlib 工程根 ⇒ 写不 import 任何库的**自足文件**"
-                "（只用核心语法与核心策略）；`import Mathlib` 会落 `import_unavailable`，"
-                "那是「没查成」不是「命题不成立」")
-    if probe_state.get("verified"):
-        return (head + "\n- Mathlib **可用**（实测真编译过一次）⇒ 需要库里的引理或实例就"
-                "直接用：这次检查显式传 `imports: ['Mathlib']`，或把 `import Mathlib` "
-                "写进源码（两条都行）。本机装好了却绕开它、硬编核心层的替代证明，"
-                "正是 §101 之前那 11 趟的老路（真机：8 次 formal 全 `compile_error`、"
-                "一条 proof 都没落成）")
-    if probe_state.get("checked"):
-        missing = probe_state.get("missing_imports") or []
-        return (head + "\n- Mathlib **不可用**（实测编译失败"
-                + (f"，缺的包：{'、'.join(str(m) for m in missing)}" if missing else "")
-                + "）⇒ 写自足文件。这是**环境问题**，不是命题问题；把这一句写进 "
-                  "`notes`，别据它改结论")
-    return (head + "\n- Mathlib 那一轴**没查成**（探针没做成："
-            + str(probe_state.get("reason") or probe_state.get("status") or "没给理由")
-            + "）⇒ 按自足文件写（今天一定可达），并把「没查成」写进 `notes`")
+    # 2026-11-28（FIX3HOLES ①）：Mathlib 的「该怎么写」只有一句 —— 由
+    # :func:`mathlib_write_line` 按四档出，与 `TOOLCHAIN_FACTS` 那一行逐字相同。
+    # 改前这里是四条各自手写的句子（可用 / 不可用 / 没查成 / 没工程根），而
+    # `TOOLCHAIN_FACTS` 那一侧另有一句「`import Mathlib` 可用（umbrella 的 .olean 在…）」——
+    # 两处各写一份就必然漂（真机 L-K2：同一份提示词一处说可用、一处说没查成）。
+    return head + "\n- " + mathlib_write_line(mathlib)
 #: `PARENT_LIMITS` 在没拿到策略读数时的诚实说法（与 `_NO_TOOLCHAIN` 同一条纪律：
 #: 「这一次没有读到」不是「没有上限」）。
 _NO_PARENT_LIMITS = ("这一次没有读到策略读数 ⇒ 派活按最保守那一档做：一次只派一件、"
@@ -2739,7 +3207,7 @@ _COLLAB_NAMES_TEXT = (
     "销号之后**永久不再复用**。**要指称某个子代理就用它**："
     "`{\"interrupt\": {\"name\": \"D1\"}}` / `{\"retire\": {\"name\": \"D1\"}}` / "
     "`{\"roster\": {\"of\": \"D1\"}}` / `conductor.retire_child(child_name=\"D1\")` 都只认名册名"
-    "（销号两个入口落到同一处：能调工具的父走 `retire_child`，只读那一档只有 `retire` 形）；"
+    "（销号两个入口落到同一处：能当父、且拿得到这件工具的走 `retire_child`，其余只有 `retire` 形）；"
     "**这四个入口**写台账号会被受控拒绝"
     "（框架的原话：「绝对编码不是父子之间的指称」）—— 但这条只管这四个入口："
     "`message` 与 `handoff` 的 `to` **两种写法都收**（名册名，或绝对编号如 `t-NNNNNN`："
@@ -3172,6 +3640,13 @@ def role_prompt_registry(role: str, *, registry: Any = None,
     # 那几格跳过"（`provided`）；预设退役之后没有第二个来源，五格直接注册。
     for _name, _order, _text in brief_sections(role):
         reg.section(Section(_name, _order, _text))
+    # 三条共用政策（时钟 / 看直接下级 / 撤板项）：`ROLE_POLICY` 里只留一句指针，正文在这里
+    # 印一次（2026-11-28 SHAREDDEDUP）。受众从声明层现算 —— 谁的 policy 里原本有这三条，
+    # 谁就拿到这一段；没有的角色（M：它的挂机条与全树巡视条是另一套写法）不注册这一段。
+    _shared_entries = shared_policy.entries_for(ROLE_BRIEFS[role].policy)
+    if _shared_entries:
+        reg.section(Section("SHARED_POLICY", SECTION_ORDERS["SHARED_POLICY"],
+                            shared_policy.render_block(_shared_entries)))
     # 2026-11-25（PROMPT-DIFFICULTY）：紧挨职责 / 边界之后的「出边各自擅长什么」表。
     # 出边清单从 `capabilities.ALLOWED_EDGES` 现算（`out_edge_experts_text`），
     # 专长描述住在 `OUT_EDGE_SPECIALTIES`（一句一机制，报告逐条给 file:line）。
@@ -3181,6 +3656,20 @@ def role_prompt_registry(role: str, *, registry: Any = None,
     for section in _numbered_sections("TOOL", tools_lines(role, registry),
                                       SECTION_ORDERS["TOOL_GUIDANCE_BASE"]):
         reg.section(section)
+    # 通用写口的用法（2026-11-28，FIXCONN-7）：只给面内真有那 7 件的角色。
+    # 段名单独一个（不是 TOOL_*）—— 它是"怎么用"，不是"有哪一件"：
+    # `probe_teach_levels` 按段名分级，混进 TOOL_* 会让它继续被读成工具清单行。
+    _write_usage = write_usage_lines(role, registry)
+    if _write_usage:
+        reg.section(Section("WRITE_USAGE", SECTION_ORDERS["WRITE_USAGE"],
+                            "\n".join(_write_usage)))
+    # 读数 / 自查入口的用法（2026-11-28，FIXTEACH-28）：紧跟在写口用法之后。
+    # 段名与 WRITE_USAGE 分开，理由相同：它是"怎么用"，不是"有哪一件"——
+    # `probe_teach_levels` 按段名分级，混进 TOOL_* 会让它继续被读成工具清单行。
+    _read_usage = read_usage_lines(role, registry)
+    if _read_usage:
+        reg.section(Section("READ_USAGE", SECTION_ORDERS["READ_USAGE"],
+                            "\n".join(_read_usage)))
     # A 的「检索式怎么给」那一段（`specs/a.py::SEARCH_STYLE` 是唯一真身）。
     # 位置 = `SECTION_ORDERS["A_SEARCH_STYLE"]`（2000：工具指引之后、证据契约之前）——
     # 与预设时代同一个段名、同一个号，所以 A 的渲染逐字节不变。
@@ -3200,7 +3689,7 @@ def role_prompt_registry(role: str, *, registry: Any = None,
         # （它换的是第八块内部的标题行）；要改成"第八块按角色给不同文本"属于 B 轴，留到那一批。
         for section in _block_sections(paper_pack_for(role), _PAPER_BLOCK_NAMES):
             reg.section(section)
-    acts = actions_lines(role)
+    acts = actions_lines(role, registry)
     reg.section(Section("OUTPUT_CONTRACT", SECTION_ORDERS["OUTPUT_CONTRACT"],
                         ("你对外可被调用的动作（这些是伙伴唤起你时用的名字）：\n"
                          + "\n".join(acts)) if acts else
@@ -3228,6 +3717,12 @@ def role_prompt_registry(role: str, *, registry: Any = None,
     partners = partners_lines(role)
     reg.section(Section("PARTNERS", SECTION_ORDERS["PARTNERS"],
                         "可协作的伙伴：\n" + "\n".join(partners)))
+    # 伙伴"各自交付什么"（交付什么 + 交给谁）：伙伴行里只留指针，正文在这里印一次
+    # （2026-11-28 SHAREDDEDUP；改前它是逐行抄进伙伴表的 `brief.deliverable` 整段）。
+    _delivery = partner_delivery_lines(role)
+    if _delivery:
+        reg.section(Section("PARTNER_DELIVERABLES",
+                            SECTION_ORDERS["PARTNER_DELIVERABLES"], "\n".join(_delivery)))
     # 2026-10-21：这一段从「这一次的接线态」换成静态指路语（逐字节静态）。
     #
     # 根因：`host.wiring_status` 随伙伴配置变 ⇒ 这一段一变，它后面那 37% 的前缀
@@ -3361,12 +3856,22 @@ def _no_lean_tables() -> list[tuple[str, tuple, tuple, tuple]]:
     那三张表一条都应用不上。整块退役而不是留着 —— 留一份永不生效的改写表，读的人会以为
     关档有这一层保护。关掉那一档该说的话留在能行动的那两家：B 的 `PROOF_CHANNEL_NO_LEAN`
     （唯一能派 L 的人）与 G 的 `WRITING_SCOPE_NO_LEAN`（正文怎么写）。
+
+    2026-11-29（FIX27）：再收两份 —— `specs/f.py`（动作摘要里「`formal` 归 L」那一句）
+    与 `shared_policy`（共用段 `children` 那一条的举例「C 的父可能是 B / D / F / G / L」）。
+    两处都是开档事实、关档不存在：关档那一段会被渲染进 A–H / V 每一份提示词，而 L 在
+    那一档不存在 ⇒ 模型会去问一个不存在的角色。声明层一个字不改（`specs/f.py` 与十份共用段
+    副本仍逐字相同、开档渲染逐字不变），改的只是"渲染给模型看的那一份"—— 判据
+    `tests/test_l_is_isolated_when_lean_is_off.py` 与 `tests/test_lean_switch_points_at_l.py`
+    的关档零痕迹，开档由 `tests/test_fixmguide_…` 与
+    `tests/test_shared_policy_blocks_are_rendered_once.py` 钉住。
     """
     from .specs import b as _B_SPEC
     from .specs import e as _E_SPEC
+    from .specs import f as _F_SPEC
     from .specs import g as _G_SPEC
     out: list[tuple[str, tuple, tuple, tuple]] = []
-    for mod in (_B_SPEC, _E_SPEC, _G_SPEC):
+    for mod in (_B_SPEC, _E_SPEC, _G_SPEC, _F_SPEC, shared_policy):
         out.append((
             str(getattr(mod, "__name__", "")),
             tuple(getattr(mod, "NO_LEAN_DROP_BLOCKS", ())),

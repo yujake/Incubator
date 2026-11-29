@@ -68,6 +68,10 @@ def _framework_holds(root: str | Path, row: Mapping[str, Any], *, need: Any,
         #: 这个数是哪一档数出来的（`sign_counting` / `legacy:*`）：签文件与读数都写它，
         #: 老数据不许静默等价成新签。
         "counted_by": str(counted.get("counted_by") or ""),
+        #: 2026-11-28：框架数出来的那几票（同一份正文，按时间跨送审）。签文件的
+        #: `passes` 在跨送审累计那一档必须用这几行 —— 只按本趟 `review_call` 取会
+        #: 数出 2 票却报 3/3（`sign_object_gate` 的 `passes_incomplete` 当场拒）。
+        "counted_passes": [dict(one) for one in (counted.get("passes") or [])],
         "legacy": bool(counted.get("legacy")),
         "why": str(counted.get("why") or ""),
     }
@@ -439,7 +443,8 @@ def sign_statement(store: Any, *, row: Mapping[str, Any], proof_text: str,
                 out["reason"] = (f"「成立」{out['streak']}/{out['need']}"
                                  f"（同一份正文 sha {str(row.get('proof_sha256') or '')[:12]}…）"
                                  "⇒ 门槛还没到：只落了台账那一行，第 3 位不翻"
-                                 "（门槛由框架按这一趟送审自己数；跨趟不累计）")
+                                 "（门槛由框架按同一份正文的秘书断言现数："
+                                 "按时间跨送审累计、fault 立即终止）")
                 return out
             # ---- 2026-11-03（件二）：翻位前必须核"这一份正文存在，且就是签覆盖的那一份" ----
             #

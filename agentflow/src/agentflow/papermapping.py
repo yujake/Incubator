@@ -184,9 +184,9 @@ D 的报告是目录（新成果＋索引），F 的证明 / E 的报告是
 是空的）就写 `未读到`。渲染器最后这一道（`_ledger_kind_cell` / `_reviewed_print_cell`）保证
 这两格永远不会印成空白 —— 空白会被读成"没问题"，而这几档里没有一档是"没问题"。
 
-### 落差读数（D-69 ②：先让它看得见，不拦门）
+### 落差读数（D-69 ②；「没签」那一半 2026-11-28 起拦门）
 
-`mapping_reading` 多两格读数，两格都只说、不判：
+`mapping_reading` 多两格读数，两格读数本身的语义不变：
 
 - `kind_gap`：论文里以 theorem / lemma 环境出现、而台账 `kind` 仍是 `conjecture`
   的行，逐条 `label → stmt:NNNNNN`（业主原话）；
@@ -194,11 +194,18 @@ D 的报告是目录（新成果＋索引），F 的证明 / E 的报告是
   逐条 `reviewed` 那一格自己说是哪一档）；签没签读不到的那几行单列进
   `unreadable`，不算进"没签"（没查成不是结论）。
 
-两格都不进 `problems`、不进 `ALL_PROBLEM_KINDS`，所以它们不改 `state`、不改收工门的
-八格、不给 `Finding`；它们进 `reason`（成文与收工那句话读得到）与 `readings`
-（`closing.mapping_gaps` 转发）。为什么不拦：这一档量的是"论文与台账现在的关系"，
-而拦门的判据是"表与正文对不对得上" —— 把前者做成门，每一份"论文先写、账后改"的稿子
-都会红；但看不见更不行，sylow3 那三行正是这样一路静默到收工。
+两格都进 `reason`（成文与收工那句话读得到）与 `readings`（`closing.mapping_gaps`
+转发）。`kind_gap` 仍不进 `problems`、不进 `ALL_PROBLEM_KINDS`：它量的是"论文与台账
+现在的关系"，把"论文先写、账后改"做成门会让每一份这样的稿子都红。
+
+`theorem_unsigned` 的「没签」那一半（2026-11-28 UNSIGNFIX）另经
+`_unsigned_reading_problems` 折成 `mapping_load_bearing_unsigned` 进 `problems`：
+论文里排成承重环境而 V 判了未通过 / 从没送审，不是"行文习惯"，是"这条结论还没被验过
+就排成了定理"。这一支只折义务前提查得清的行（证明通道非空的承重行；`kind` 读不到的行
+前提没成立，只留读数不折红），只消费 `items`（`unreadable` 一条都不折 —— 没查成不是
+没签，也不是签了），且不重复点名 `_proof_index_problems` 已报过的行。
+为什么不早做：`_proof_index_problems` 读 `load_bearing_gaps`，而证明通道非空的承重行
+不进那一份读数，于是这一档改前只能"看得见、拦不住"。
 
 加了两格之后，旧论文包（json 里没有这两键）必须重跑一次 `doc.write_mapping`：
 md 与附录都是按列逐字比对的，列变了就是 `md_drifted` / `mapping_paper_mismatch`。
@@ -704,6 +711,43 @@ EVIDENCE_KINDS: tuple[str, ...] = (
 #: 它只回答"写表那一刻盘上这一份是谁"，由 `proof_evidence_reading` 的 `file_sha256` /
 #: `sha_drift` 那一档读；判"承重命题有没有稿与签"只看台账映射与签读数。
 PROOF_FILE_SHA_FIELD = "evidence_file_sha256"
+
+
+#: ---- 三条覆盖读数（2026-11-28 BEARINGJUDGE；业主逐字） -----------------------------
+#:
+#: 业主原话（逐字）：
+#:
+#: > 「首先不是只有承重才必须有稿，而是 G 写论文只能认为命题台账上有的才能写，
+#: >   没有的必须等到有了才能写」
+#:
+#: 这句话把「写什么」的判据从"论文里的环境"挪到"台账里有没有那一行"，于是三件事
+#: 必须分开看、各自成为一条读数（都只进读数：不进 `problems`、不进 `mapping_reading`
+#: 的 `state`、更不进收工门那八格 —— 业主的口径是"判断权在 G"，不是再给闸加一格）：
+#:
+#: - :data:`IN_PAPER_NOT_IN_LEDGER`（最重要）：论文里印成定理类环境、而台账里没有
+#:   对应命题行的那些；以及论文自己声明为结论型（`documents.claims` 里不是辅助件）却
+#:   没有任何 `stmt:` 能解析到台账行的断言。按业主的新口径，这些本来就不该写：
+#:   应当等它被登记，或者整条不写（不是"先写上、等闸来提醒"）。
+#: - :data:`IN_LEDGER_NOT_IN_PAPER`：台账里 `kind` 是定理类、而正文里没有印成环境的那几行。
+#:   这条是裁剪读数、不是缺陷 —— 台账里有不等于都要印，G 自己决定印还是裁；
+#:   裁掉时在报告里留一句"为什么裁"（业主 2026-11-28 第四条裁定）。
+#: - :data:`IN_PAPER_NOT_BACKED`：正文里印成环境的那些（以及结论型断言引到的台账行）
+#:   之中，台账有行、而那一行没有稿或没有签的。它与既有 `load_bearing` 那一格的
+#:   区别：`load_bearing` 按"正文里印成环境"反推承重集合，这三条按"台账行 ↔ 正文"两侧
+#:   逐条对（业主 2026-11-28 第一条：「谁承重不是由环境判的，应该是 G 自己根据行文逻辑判的」）。
+#:
+#: 为什么它们是读数而不是门：业主第二条逐字「且不该是闸去要求它派人补东西，而是它
+#: 自觉认为缺东西就该去补」。读数把落差摆在 G 面前（`doc.mapping_cells` 的
+#: `load_bearing_gaps.coverage` 与 `mapping_reading` 顶层都带着它们），补不补、印不印、
+#: 裁不裁由 G 判；闸只判它原来那几件可复算的事（表与正文对不对得上）。
+#: 判据：`tests/test_g_bearing_judgement_is_the_writers.py`（两条读数能报、且不进八格）。
+IN_PAPER_NOT_IN_LEDGER = "in_paper_not_in_ledger"
+IN_LEDGER_NOT_IN_PAPER = "in_ledger_not_in_paper"
+IN_PAPER_NOT_BACKED = "in_paper_not_backed"
+#: 三条读数的名字（一条元组给判据 / 报告统一取，别处不再手抄三个字符串）。
+COVERAGE_READING_NAMES: tuple[str, ...] = (
+    IN_PAPER_NOT_IN_LEDGER, IN_LEDGER_NOT_IN_PAPER, IN_PAPER_NOT_BACKED,
+)
 
 
 #: 人读那一份的问题类别（同一张表的第二个落点）。
@@ -1745,6 +1789,27 @@ def paper_documents(rows: Iterable[Mapping[str, Any]] | None) -> list[Mapping[st
     """`documents` 里 kind=paper 的那几行（多份修订 / 多篇时全部返回，由调用方并集读）。"""
     return [row for row in (rows or ()) if isinstance(row, Mapping)
             and str(row.get("kind") or "").strip() == "paper"]
+
+
+def current_paper_documents(
+        rows: Iterable[Mapping[str, Any]] | None) -> list[Mapping[str, Any]]:
+    """现行那一份论文行（多份修订时只取最新的一份；一份都没有 ⇒ 空清单）。
+
+    为什么读数只读最新那一份：`documents` 是修订账（`revise` 每改一次留下新行 / 新号），
+    而"论文里写了什么"问的是现在这一版。把旧修订也并进来，同一条断言会被数两遍，
+    更糟的是它可能已经在现行版里删掉了 —— 那会让 `in_paper_not_in_ledger` 报一条
+    正文里根本不存在的断言。三态：读不到（没有 paper 行）⇒ 空清单，调用方把它记成
+    "这一层没查成"，不是"没有断言"。
+    """
+    papers = paper_documents(rows)
+    if not papers:
+        return []
+
+    def _key(doc: Mapping[str, Any]) -> tuple[str, str]:
+        return (str(doc.get("updated_at") or doc.get("created_at") or ""),
+                str(doc.get("doc_id") or ""))
+
+    return [max(papers, key=_key)]
 
 
 def read_literature_rows(workspace_root: str | Path) -> list[Mapping[str, Any]]:
@@ -4133,6 +4198,25 @@ def _appendix_input_present(tex: str) -> bool:
     return bool(_APPENDIX_INPUT_RE.search(strip_tex_comments(str(tex or ""))))
 
 
+def appendix_input_patch(tex: str) -> str | None:
+    """正文要补插 `\\input{mapping-appendix}` 时返回补插后的整份正文；不用插 ⇒ `None`。
+
+    补插算法只有这一份：`write_appendix` 落盘用它，写口的闸（`doc_tools.paper_body_gate`
+    的"框架补插"那一档）也用它 —— 后者要判"落盘那一份字节是不是『原文 + 框架自己那一行』"，
+    自己另算一遍就成了第二个渲染口径（`temp/fixghv8edge/REPORT.md` ①）。
+
+    两种边界与 `write_appendix` 原来那两行逐字相同：有 `\\end{document}` 就插在它前面；
+    没有（半成品稿）就追加到末尾 —— 不猜它该在哪结束。
+    """
+    text = str(tex or "")
+    if _appendix_input_present(text):
+        return None
+    end = text.rfind("\\end{document}")
+    if end < 0:
+        return text.rstrip("\n") + "\n" + APPENDIX_INPUT + "\n"
+    return text[:end] + APPENDIX_INPUT + "\n" + text[end:]
+
+
 def write_appendix(project_root: str | Path) -> Path:
     """按盘上的 json 渲染附录，并保证 `main.tex` 里有那一行 `\\input`。
 
@@ -4165,15 +4249,9 @@ def write_appendix(project_root: str | Path) -> Path:
     tex = package_dir(root) / PC.TEX_NAME
     if tex.is_file():
         text = tex.read_text(encoding="utf-8")
-        if not _appendix_input_present(text):
-            end = text.rfind("\\end{document}")
-            if end < 0:
-                # 正文还没有 `\end{document}`（半成品稿）：追加到末尾，不猜它该在哪结束。
-                # 这样"先写正文、再补附录"与"一次写完"两条路都能走通。
-                text = text.rstrip("\n") + "\n" + APPENDIX_INPUT + "\n"
-            else:
-                text = text[:end] + APPENDIX_INPUT + "\n" + text[end:]
-            tex.write_bytes(text.encode("utf-8"))
+        patched = appendix_input_patch(text)
+        if patched is not None:
+            tex.write_bytes(patched.encode("utf-8"))
     return frag
 
 
@@ -5049,6 +5127,98 @@ def _proof_index_problems(rows: Sequence[Row],
     return out
 
 
+def _unsigned_reading_problems(problems: Sequence[Mapping[str, Any]],
+                               unsigned: Mapping[str, Any],
+                               rows: Sequence[Row],
+                               ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None
+                               ) -> list[dict[str, Any]]:
+    """把 `theorem_unsigned` 的「没签」读数折成拦门的问题（2026-11-28 UNSIGNFIX）。
+
+    ## 为什么需要这一支
+
+    `_proof_index_problems` 读的是 `load_bearing_gaps`，而那一份读数对两类承重行
+    不产出缺口：
+
+    1. 证明通道非空（数值 / 形式化）⇒ 证据义务按设计转给凭据格那一族，`gaps` 里没有它；
+    2. 台账那一行的 `kind` 读不到 ⇒ `load_bearing_evidence_required` 三态
+       `checked=False`（"这一项判不了"），`gaps` 里也没有它。
+
+    第 1 类行照样可能「论文里排成 theorem / lemma / proposition / corollary，而 V 的签
+    是 `未审` / `未通过`」。改前它们只出现在 `theorem_unsigned` 读数里：`state` 仍
+    `pass`、收工门一条 blocker 都没有 —— "看得见"不等于"拦得住"。这一支补的就是它。
+
+    ## 为什么第 2 类不折（三态纪律）
+
+    `kind` 读不到 ⇒ 台账连"这一行算不算命题"都没回答；"承重行必须有签"这条义务的
+    前提本身没成立。"前提没查成"不是"前提不成立"，更不是"结论是坏的"——把它折成红
+    就是替台账下结论。这一类继续走 `load_bearing.unreadable` 与 `theorem_unsigned.why`
+    的读数（没查成看得见），但不进 `problems`。
+
+    判据只有一处：`load_bearing_evidence_required(row, ledger)["checked"]` 为真 ——
+    这一条与 `_proof_index_problems` 用的是同一个函数，不另判一次"这一行要不要签"。
+
+    ## 只消费 `items`，不碰 `unreadable`
+
+    签读不到（`unreadable`）的行一条都不折：那是"没查成"，既不是"没签"也不是"签了"。
+    把它折成红等于替 V 下一个它没下过的结论；把它折成绿等于把没查成读成没问题。
+    它们仍在 `theorem_unsigned["unreadable"]` 与 `why` 里，并随 `reason` 被读到。
+
+    ## 去重
+
+    `_proof_index_problems` 已经按行报过同 kind 的 label 不再重复点名：同一件事只留
+    一条问题（重复点名会让 `problem_counts` 虚高，也不再是"一件事一个落点"）。
+
+    ## 三态与开关
+
+    折完为空 ⇒ 返回空（不是"漏报"，是"没有这一档"）。调用点按
+    `LOAD_BEARING_UNSIGNED in ALL_PROBLEM_KINDS` 开关这一支：把这个 kind 从词表里摘掉
+    就是关掉它 —— 反真空用例靠这一条证明它真的靠这一支。
+
+    `detail` 前 5 条逐条点名 `label → ledger_id`（并带各自的 `reviewed` 那一档），
+    其余只给计数：一条 `mapping_*` 的 detail 是给人看的，超过 5 条就该去读
+    `theorem_unsigned.items`，不是把整张表印在一句话里。
+    """
+    covered = {str(item.get("label") or "") for item in problems
+               if str(item.get("kind") or "") == LOAD_BEARING_UNSIGNED}
+    by_label = {str(row.label or ""): row for row in rows}
+    items: list[dict[str, Any]] = []
+    for one in (unsigned.get("items") or ()):
+        if not isinstance(one, Mapping):
+            continue
+        label = str(one.get("label") or "")
+        row = by_label.get(label)
+        if row is None or label in covered:
+            continue
+        # 义务前提本身没查成（台账 `kind` 读不到）⇒ 不折成红，留在读数里。
+        try:
+            want = load_bearing_evidence_required(row, ledger)
+        except Exception:  # noqa: BLE001 —— 判不了义务就不折（"没查成"不是"没签"）
+            continue
+        if not want.get("checked"):
+            continue
+        items.append(dict(one))
+    if not items:
+        return []
+
+    def _named(one: Mapping[str, Any]) -> str:
+        return (f"{one.get('label')} → {one.get('ledger_id')}"
+                f"（{one.get('reviewed')}）")
+
+    shown = "、".join(_named(one) for one in items[:5])
+    if len(items) > 5:
+        shown += f" 等共 {len(items)} 条"
+    counts = {state: sum(1 for one in items
+                         if _split_reviewed(one.get("reviewed"))[0] == state)
+              for state in ("not_passed", "unreviewed")}
+    return [_problem(
+        LOAD_BEARING_UNSIGNED,
+        "论文里排成定理类环境（theorem / lemma / proposition / corollary）而 V 没签的"
+        f"承重结论：{len(items)} 条（{REVIEWED_UNREVIEWED} "
+        f"{counts['unreviewed']} 条、{REVIEWED_NOT_PASSED} {counts['not_passed']} 条）"
+        f"—— {shown}。签没下来之前它们不许被当成已成立的结论",
+        where=MAPPING_JSON_NAME)]
+
+
 def is_numeric_row(row: Row,
                    ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None,
                    experiments: Sequence[Mapping[str, Any]] | None = None) -> bool:
@@ -5817,9 +5987,11 @@ def kind_gap_reading(rows: Iterable[Row],
     报成没签）。
 
     返回 `(kind_gap, theorem_unsigned)` 两份读数，形状都是
-    `{"count", "items", "unreadable"?, "why"}`。这两条本身不改 `state`：业主的边界是
-    "先让它看得见"；"稿在未签"拦不拦由 `_proof_index_problems` 的
-    `mapping_load_bearing_unsigned` 判（那是另一格，判的是"承重命题有没有签"）。
+    `{"count", "items", "unreadable"?, "why"}`。这一格本身不改 `state`：读数只说
+    "论文与台账现在的关系"。`theorem_unsigned` 的 `items`（签读得到、结论是没签）另由
+    `mapping_reading` 经 `_unsigned_reading_problems` 折成
+    `mapping_load_bearing_unsigned` 进 `problems` —— 折的是另一格，不是把这一份
+    读数变成门；`unreadable` 永远不折。
     """
     gap: list[dict[str, Any]] = []
     unsigned: list[dict[str, Any]] = []
@@ -6156,7 +6328,11 @@ def load_bearing_gaps(project_root: str | Path, *,
     out: dict[str, Any] = {"checked": False, "project_root": str(project),
                            "workspace_root": str(workspace), "rows": 0,
                            "gaps": [], "items": [], "complete": 0, "unreadable": [],
-                           "mismatches": [], "checked_rows": 0, "why": ""}
+                           "mismatches": [], "checked_rows": 0, "why": "",
+                           #: 三条覆盖读数（2026-11-28 BEARINGJUDGE，`ledger_paper_coverage` 的
+                           #: 同一份返回值）：G 成文前读它 —— 正文写的台账上有没有 / 台账里的
+                           #: 印不印 / 印出来的有没有据。只进读数，不进 `gaps`、不进收工门。
+                           "coverage": _empty_coverage()}
     # ---- 正文：定理类环境（第 1 处输入）
     _statement_envs: list[BodyEnv] = []
     tex_problems: list[dict[str, Any]] = []
@@ -6252,7 +6428,21 @@ def load_bearing_gaps(project_root: str | Path, *,
         else:
             one["cited_at"].append({"where": "claims", "source": where,
                                     "raw": str(item.get("raw") or "")})
+    # 2026-11-28（缺陷 ④「不传 workspace_root 会假绿」）：正文与台账两处都读不到时
+    # 不许给 `checked=True` + `rows=0` —— 那一对读数读起来就是"没有缺口"，而实际是
+    # "这份工作区根本没读到"。判据：正文空 ∧ 台账四表全空 ⇒ `checked=False` + why。
+    _ledger_present = bool(known) and any(bool(rows_) for rows_ in known.values())
+    if not str(text or "").strip() and not _ledger_present:
+        out["checked"] = False
+        out["why"] = ("正文与台账都读不到（`project_root` 可能不是这个工作区；"
+                      "没给 `workspace_root` 时它按 `project_root` 找台账）⇒ 稿与签这一项没查成；"
+                      "没查成不是「没有缺口」")
+        out["workspace_root_source"] = "explicit" if workspace_root is not None else "default"
+        # 三条覆盖读数与"稿与签"同一条三态：这一趟没查成，不是"两边都齐"。
+        out["coverage"] = _empty_coverage("正文与台账都读不到 ⇒ 覆盖读数没查成（不是没有缺口）")
+        return out
     out["checked"] = True
+    out["workspace_root_source"] = "explicit" if workspace_root is not None else "default"
     judged = _judge_load_bearing(cand, known, workspace)
     # 前半段（表行解析不到 / 正文有环境而表里没有行）收的 unreadable 不能被后半段盖掉：
     # 两段都是"这一项没查成"，只是发现的阶段不同。
@@ -6260,12 +6450,453 @@ def load_bearing_gaps(project_root: str | Path, *,
                          + list(judged.pop("unreadable", []) or ()))
     out.update(judged)
     # ---- 末尾 why（一句话读数）
-    out["why"] = (f"这篇论文的承重命题 {out['rows']} 条：{len(out['gaps'])} 条缺稿或签"
+    out["why"] = _load_bearing_why(out)
+    # ---- 三条覆盖读数（2026-11-28 BEARINGJUDGE）：G 成文前的读数面。
+    # 与「承重命题的稿与签」同族、同一条取数链，但问的是另外三件事：
+    # 正文里的定理台账上有没有 / 台账里的定理正文印不印 / 印出来的有没有据。
+    # 它们只进读数（这里的返回值经 `doc.mapping_cells` 到 G 手上），不改 `gaps`、
+    # 不进 `problems`、不进收工门八格。
+    out["coverage"] = ledger_paper_coverage(
+        project, workspace_root=workspace, ledger=known, tex=text, rows=rows)
+    return out
+
+
+def _load_bearing_why(out: Mapping[str, Any]) -> str:
+    """`load_bearing_gaps` 末尾那一句读数（承重条数 / 缺几 / 几条没查成 / 几处两态不一致）。
+
+    从 `load_bearing_gaps` 整段抽出（只为把那个函数压回 200 行以内）：字符串拼接与
+    四个读数的取法逐字未改。
+    """
+    return (f"这篇论文的承重命题 {out['rows']} 条：{len(out['gaps'])} 条缺稿或签"
                   f"（{out['complete']} 条齐）"
                   + (f"；另有 {len(out['unreadable'])} 条这一项没查成"
                      "（没查成不是「没有缺口」）" if out["unreadable"] else "")
                   + (f"；稿与正文两态不一致 {len(out['mismatches'])} 条"
                      if out["mismatches"] else ""))
+
+
+def _empty_coverage(why: str = "") -> dict[str, Any]:
+    """三条覆盖读数的空形状（`checked=False` = 没查成，不是"没有缺口"）。"""
+    out: dict[str, Any] = {"checked": False, "why": str(why)}
+    for name in COVERAGE_READING_NAMES:
+        out[name] = {"checked": False, "count": 0, "items": [], "why": str(why)}
+    return out
+
+
+def _claim_is_result(claim: Mapping[str, Any]) -> bool:
+    """这条论文断言是不是"结论型"（不是定义 / 例 / 注 / 反例 / 已降级 / 作废）。
+
+    判据的真身是 `agent_g.hard_to_prove.is_load_bearing`（「这条断言在这篇论文里是
+    什么角色」的唯一实现）—— 这里只转发，不抄第二份阈值。为什么惰性导入：`agent_g`
+    整包会拉起工具层，而 `papermapping` 被工具层反过来 import；函数调用期再导入，
+    模块加载期没有环。
+
+    读不到（导入失败 / 形状坏）时按"结论型"读：宁可在读数里多看见一条，也不把
+    一条要了结论的断言静默放过（这一层是读数，多看见不是拦门）。
+    """
+    try:
+        from .agent_g import hard_to_prove as _GTP
+
+        return bool(_GTP.is_load_bearing(claim))
+    except Exception:  # noqa: BLE001 —— 判断力不可用时不许沉默放行
+        return True
+
+
+def _claim_citations(claim: Mapping[str, Any]) -> list[Any]:
+    """一条断言声明的引用清单（`citations` 是列表的常态；写成空白分隔的字符串也认）。
+
+    为什么两种都认：`documents.claims[].citations` 在真机上两种写法都出现过（写口平时
+    归一成列表，旧行/手写行里有整串的）。这一层是读数 —— 为一种历史写法漏读一批
+    断言，读数就会静默地说"这条没有引用"。
+    """
+    raw = claim.get("citations")
+    if isinstance(raw, str):
+        return raw.split()
+    if isinstance(raw, Sequence):
+        return [item for item in raw]
+    return []
+
+
+def _coverage_envs(
+    text: str | None, tex: str | None, package: Path,
+) -> tuple[list[BodyEnv], dict[tuple[str, int], int]]:
+    """正文里的定理类环境（章号能跟上就跟：按 `\\input` 的内联顺序切段）。"""
+    envs: list[BodyEnv] = []
+    section_of: dict[tuple[str, int], int] = {}
+    if not str(text or "").strip():
+        return envs, section_of
+    if tex is None:
+        env_list, statement_envs, sections, _files, _problems = (
+            _body_envs_with_sections(package, package / PC.TEX_NAME, text))
+        for env, sec in zip(env_list, sections):
+            section_of.setdefault((str(env.file), int(env.line)), int(sec))
+        return list(statement_envs), section_of
+    return statement_envs_of_text(text), section_of
+
+
+def _coverage_rows(
+    parsed: Sequence[Row], known: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> tuple[dict[str, Row], dict[str, Row]]:
+    """表里的行按 label 对回正文环境；`env_no=0` 的被引行只算「被提及」。"""
+    row_by_label: dict[str, Row] = {}
+    cited_only_rows: dict[str, Row] = {}
+    for row in parsed:
+        if not is_load_bearing_row(row):
+            continue
+        try:
+            env_no = int(row.env_no)
+        except (TypeError, ValueError):
+            env_no = 1
+        if env_no == EXPERIMENT_ENV_NO:
+            resolved = resolve_ledger_id(row.ledger_id, known)
+            if resolved["ok"] and str(resolved.get("table") or "") == "statements":
+                cited_only_rows[str(resolved["row_id"])] = row
+        else:
+            row_by_label.setdefault(str(row.label), row)
+    return row_by_label, cited_only_rows
+
+
+def _coverage_target_of(
+    ledger_id: Any, known: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> tuple[Mapping[str, Any] | None, str]:
+    """`ledger_id` → `statements` 那一行；解析不到时给出原因（逐条记 `why`）。"""
+    resolved = resolve_ledger_id(ledger_id, known)
+    if not resolved["ok"] or str(resolved.get("table") or "") != "statements":
+        return None, str(resolved.get("reason") or "不是 statements 行")
+    target = statement_by_id(known, str(resolved["row_id"]))
+    if not isinstance(target, Mapping):
+        return None, f"台账 `statements` 里没有 stmt:{resolved['row_id']} 这一行"
+    return target, ""
+
+
+def _coverage_paper_side(
+    *,
+    project: Path,
+    workspace: Path,
+    text: str | None,
+    known: Mapping[str, Sequence[Mapping[str, Any]]],
+    envs: Sequence[BodyEnv],
+    section_of: Mapping[tuple[str, int], int],
+    row_by_label: Mapping[str, Row],
+    cited_only_rows: Mapping[str, Row],
+) -> tuple[list[dict[str, Any]], set[str], dict[str, set[str]], list[Mapping[str, Any]]]:
+    """读数 ①：正文里印成定理类环境 / 结论型断言、而台账上没有对应行。"""
+    # ---- 正文里提到了哪些 `stmt:`（正文文本 + `documents.claims` 两处并集）
+    mentioned: dict[str, set[str]] = {}
+    for item in paper_citations(project, workspace_root=workspace, tex=text):
+        if item["prefix"] != "stmt":
+            continue
+        mentioned.setdefault(str(item["code"]).split("#", 1)[0], set()).add("paper")
+    for sid in cited_only_rows:
+        mentioned.setdefault(sid, set()).add("mapping")
+
+    in_paper_not_in_ledger: list[dict[str, Any]] = []
+    printed_sids: set[str] = set()
+    seen_envs: set[str] = set()
+    for env in envs:
+        key = f"{env.kind}|{env.label or (str(env.file) + ':' + str(env.line))}"
+        if key in seen_envs:
+            continue
+        seen_envs.add(key)
+        item: dict[str, Any] = {
+            "label": str(env.label), "env": str(env.kind), "file": str(env.file),
+            "line": int(env.line),
+            "section": int(section_of.get((str(env.file), int(env.line)), 0)),
+            "stmt_id": "", "ledger_kind": "", "claim_id": "", "text": "", "why": "",
+        }
+        row = row_by_label.get(str(env.label)) if env.label else None
+        if row is None:
+            item["why"] = ("正文里印成定理类环境，而对应表里没有这一行 ⇒ 台账上没有它的"
+                           "对应命题：先让它登记再写，或者把这一条删掉（不许先写上等闸提醒）")
+            in_paper_not_in_ledger.append(item)
+            continue
+        target, why = _coverage_target_of(row.ledger_id, known)
+        if target is None:
+            item["why"] = f"对应表那一行的 `ledger_id` 解析不到台账命题：{why}"
+            in_paper_not_in_ledger.append(item)
+            continue
+        item["stmt_id"] = str(target.get("stmt_id") or "")
+        item["ledger_kind"] = str(target.get("kind") or "")
+        printed_sids.add(item["stmt_id"])
+        if str(target.get("kind") or "").strip() not in STATEMENT_ENV_KINDS:
+            item["why"] = (f"台账那一行的 kind 是 {item['ledger_kind']!r}、不是定理类 ⇒ "
+                           "这条定理在台账上还没有对应的命题行（等它登记，或删掉）")
+            in_paper_not_in_ledger.append(item)
+    # ---- 读数 ①（第二层）：论文自己声明为结论型、而引不到任何台账行的断言
+    docs = current_paper_documents(read_document_rows(workspace))
+    for doc in docs:
+        doc_id = str(doc.get("doc_id") or "")
+        for claim in (doc.get("claims") or ()):
+            if not isinstance(claim, Mapping) or not _claim_is_result(claim):
+                continue
+            cited: list[tuple[str, Mapping[str, Any] | None]] = []
+            for raw in _claim_citations(claim):
+                prefix, code = T.citation_ref_parts(raw)
+                if prefix != "stmt" or not code:
+                    continue
+                sid = str(code).split("#", 1)[0]
+                cited.append((sid, statement_by_id(known, sid)))
+            dangling = sorted(sid for sid, target in cited
+                              if not isinstance(target, Mapping))
+            if cited and not dangling:
+                # 至少一条指到台账行：它不是"台账上没有"这一档
+                continue
+            lead_text = str(claim.get("text") or "")
+            item = {
+                "label": str(claim.get("claim_id") or ""), "env": "claim",
+                "file": f"documents#{doc_id}" if doc_id else "documents", "line": 0,
+                "section": claim.get("section") or "", "stmt_id": "",
+                "ledger_kind": "", "claim_id": str(claim.get("claim_id") or ""),
+                "text": lead_text[:120], "why": "",
+            }
+            if dangling:
+                item["why"] = ("这条断言引的命题在台账里没有："
+                               + "、".join(f"stmt:{sid}" for sid in dangling)
+                               + " ⇒ 先让它登记再写")
+            else:
+                item["why"] = ("这条断言被当作本文的结论使用，而它的引用里没有一条能解析到 "
+                               "`statements` 行（按文献重述的定理也不行：先让 D 登记，"
+                               "等它有了再写）")
+            in_paper_not_in_ledger.append(item)
+    return in_paper_not_in_ledger, printed_sids, mentioned, docs
+
+
+def _coverage_ledger_side(
+    *,
+    workspace: Path,
+    statements: Sequence[Mapping[str, Any]],
+    printed_sids: set[str],
+    mentioned: Mapping[str, set[str]],
+) -> list[dict[str, Any]]:
+    """读数 ②：台账里有、正文里没印（裁剪读数，不是缺陷）。"""
+    in_ledger_not_in_paper: list[dict[str, Any]] = []
+    for target in statements:
+        sid = str(target.get("stmt_id") or "")
+        if not sid or sid in printed_sids:
+            continue
+        if str(target.get("status") or "") not in ("", "active"):
+            continue
+        kind = str(target.get("kind") or "").strip()
+        if kind not in STATEMENT_ENV_KINDS:
+            continue
+        raw_mss = target.get("manuscripts")
+        has_paths = isinstance(raw_mss, Mapping) and any(raw_mss.values())
+        has_proof = signed = False
+        manuscript = ""
+        if has_paths:
+            paths = manuscript_paths_reading(
+                target, workspace, review_ledger=reviewed_ledger_state(workspace, sid))
+            has_proof = bool(paths.get("has_proof"))
+            signed = bool(paths.get("signed"))
+            manuscript = next((str(one.get("manuscript") or "")
+                               for one in (paths.get("paths") or ())
+                               if one.get("manuscript") and one.get("on_disk")), "")
+        mention = set(mentioned.get(sid) or ())
+        if has_proof and signed:
+            mention.add("sibling")
+        if has_proof and signed:
+            why = ("台账里有这条定理、正文里没有印 —— 它已经有稿有签：印还是裁由你判，"
+                   "裁掉就在报告里写一句「为什么裁」")
+        elif has_proof:
+            why = ("台账里有这条定理、正文里没有印 —— 它有稿还没签：先拿签再决定印不印，"
+                   "或者裁掉（写清为什么）")
+        else:
+            why = ("台账里有这条定理、正文里没有印 —— 它还没有稿/签：按「只能写台账上有的」"
+                   "它不是不能写，但写进正文就得有据；用不到就裁掉（写清为什么）")
+        in_ledger_not_in_paper.append({
+            "stmt_id": sid, "ledger_id": f"stmt:{sid}",
+            "label": str(target.get("label") or ""), "kind": kind,
+            "mention": sorted(mention), "has_proof": bool(has_proof),
+            "signed": bool(signed), "manuscript": manuscript, "why": why})
+    return in_ledger_not_in_paper
+
+
+def _coverage_backed_side(
+    *,
+    workspace: Path,
+    known: Mapping[str, Sequence[Mapping[str, Any]]],
+    envs: Sequence[BodyEnv],
+    section_of: Mapping[tuple[str, int], int],
+    row_by_label: Mapping[str, Row],
+    docs: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """读数 ③：正文里印成环境 / 结论型断言引到的台账行，没有稿或没有签。"""
+    in_paper_not_backed: list[dict[str, Any]] = []
+    backed_seen: set[str] = set()
+
+    def _backing_item(target: Mapping[str, Any], *, label: str, env: str,
+                      file: str, line: int, section: Any, claim_id: str = "") -> None:
+        sid = str(target.get("stmt_id") or "")
+        if not sid or sid in backed_seen:
+            return
+        backed_seen.add(sid)
+        paths = manuscript_paths_reading(
+            target, workspace, review_ledger=reviewed_ledger_state(workspace, sid))
+        missing: list[str] = []
+        if not paths.get("has_proof"):
+            missing.append("稿")
+        if not paths.get("signed"):
+            missing.append("签")
+        if not missing:
+            return
+        manuscript = next((str(one.get("manuscript") or "")
+                           for one in (paths.get("paths") or ())
+                           if one.get("manuscript") and one.get("on_disk")), "")
+        in_paper_not_backed.append({
+            "stmt_id": sid, "ledger_id": f"stmt:{sid}", "label": label, "env": env,
+            "file": file, "line": int(line), "section": section,
+            "claim_id": claim_id, "missing": missing, "manuscript": manuscript,
+            "why": ("台账有这一行、而那一行缺" + "与".join(missing)
+                    + "：交付必须有据 —— 补稿、补签，或者把它从正文里裁掉")})
+
+    for env in envs:
+        row = row_by_label.get(str(env.label)) if env.label else None
+        if row is None:
+            continue
+        target, _why = _coverage_target_of(row.ledger_id, known)
+        if target is None:
+            continue
+        _backing_item(target, label=str(env.label), env=str(env.kind),
+                      file=str(env.file), line=int(env.line),
+                      section=section_of.get((str(env.file), int(env.line)), 0))
+    for doc in docs:
+        for claim in (doc.get("claims") or ()):
+            if not isinstance(claim, Mapping) or not _claim_is_result(claim):
+                continue
+            for raw in _claim_citations(claim):
+                prefix, code = T.citation_ref_parts(raw)
+                if prefix != "stmt" or not code:
+                    continue
+                sid = str(code).split("#", 1)[0]
+                target = statement_by_id(known, sid)
+                if not isinstance(target, Mapping):
+                    continue
+                _backing_item(target, label=str(claim.get("claim_id") or ""),
+                              env="claim", file="documents.claims", line=0,
+                              section=claim.get("section") or "",
+                              claim_id=str(claim.get("claim_id") or ""))
+    return in_paper_not_backed
+
+
+def _coverage_payload(
+    in_paper_not_in_ledger: list[dict[str, Any]],
+    in_ledger_not_in_paper: list[dict[str, Any]],
+    in_paper_not_backed: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """把三条读数折成返回值（只进读数：不改 `gaps` / `problems` / 收工门八格）。"""
+    return {
+        IN_PAPER_NOT_IN_LEDGER: {
+            "checked": True, "count": len(in_paper_not_in_ledger),
+            "items": in_paper_not_in_ledger,
+            "why": (f"正文里印成定理类 / 写成结论、而台账上没有对应行："
+                    f"{len(in_paper_not_in_ledger)} 条"
+                    + ("（" + "、".join(str(one.get("label") or one.get("claim_id") or "?")
+                                       for one in in_paper_not_in_ledger) + "）"
+                       if in_paper_not_in_ledger else "")),
+        },
+        IN_LEDGER_NOT_IN_PAPER: {
+            "checked": True, "count": len(in_ledger_not_in_paper),
+            "items": in_ledger_not_in_paper,
+            "why": (f"台账里 theorem 类、正文里没印成环境：{len(in_ledger_not_in_paper)} 条"
+                    "（裁剪读数，不是缺陷 —— G 自己决定印还是裁）"),
+        },
+        IN_PAPER_NOT_BACKED: {
+            "checked": True, "count": len(in_paper_not_backed),
+            "items": in_paper_not_backed,
+            "why": (f"正文里印成环境 / 断言引到的台账行里，缺稿或缺签："
+                    f"{len(in_paper_not_backed)} 条"),
+        },
+        "why": (
+            "正文里印成定理而台账上没有对应行 "
+            f"{len(in_paper_not_in_ledger)} 条；台账里有而正文没印 {len(in_ledger_not_in_paper)} 条；"
+            f"台账有行而缺稿或缺签 {len(in_paper_not_backed)} 条"),
+    }
+
+
+def ledger_paper_coverage(
+    project_root: str | Path, *,
+    workspace_root: str | Path | None = None,
+    ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    tex: str | None = None,
+    rows: Sequence[Row] | None = None,
+) -> dict[str, Any]:
+    """三条覆盖读数：`in_paper_not_in_ledger` / `in_ledger_not_in_paper` / `in_paper_not_backed`。
+
+    业主 2026-11-28 的裁定（逐字）：「首先不是只有承重才必须有稿，而是 G 写论文
+    只能认为命题台账上有的才能写，没有的必须等到有了才能写」。于是"论文里的
+    定理"与"台账里的命题"两套集合要逐条对上，对不上的两个方向各是一条读数：
+    正文多了（`in_paper_not_in_ledger`，该删 / 该等登记）、台账多了
+    （`in_ledger_not_in_paper`，是裁剪，不是缺陷）；第三条问"台账有行、而那一行
+    没有稿或没有签"（`in_paper_not_backed`）。
+
+    ## 取数链（与 `load_bearing_gaps` 同一条，不另立一套）
+
+    - 正文：`main.tex` ＋ 递归 `\\input`（`_body_envs_with_sections`；只给 `tex=` 文本时
+      按 `statement_envs_of_text` 扫，章号读不到 ⇒ `section=0`）；
+    - 表：对应表（`rows=` 给了就用它，否则读包里的 `MAPPING.json`）；
+    - 台账：`statements`（`statement_by_id` 是唯一读口）；稿与签走
+      `manuscript_paths_reading`（「任一证明路径有稿」＋「那一份的签」两问）；
+    - 论文自己的结论型断言：`documents(kind="paper")` 的 `claims`，结论型由
+      `_claim_is_result`（转发 `agent_g.hard_to_prove.is_load_bearing`）判。
+
+    ## 每条读数的形状
+
+    `{"checked", "count", "items": [...], "why"}`；外层再加 `checked` / `why`。
+    逐条字段见三个 `_..._item` 的构造点（`label` / `env` / `file` / `line` /
+    `section` / `stmt_id` / `missing` …）—— 读者要能用它指回"正文哪一处、台账哪一行"。
+
+    ## 三态
+
+    `checked=False` 只在"正文、表、台账三处都读不到"时出现（没查成，不是"没有缺口"）；
+    单条读不到（`ledger_id` 解析不到 / 章号读不到）逐条记 `why`，不折成"没有"。
+
+    这一份只读：不写盘、不改 `problems`、不改 `state`。业主 2026-11-28 第二条：
+    「不该是闸去要求它派人补东西，而是它自觉认为缺东西就该去补」。
+    """
+    project = Path(project_root)
+    workspace = Path(workspace_root) if workspace_root is not None else project
+    package = package_dir(project)
+    known = ledger if ledger is not None else read_ledger_tables(workspace)
+    out = _empty_coverage()
+    text = tex
+    if text is None:
+        tex_path = package / PC.TEX_NAME
+        try:
+            text = tex_path.read_text(encoding="utf-8") if tex_path.is_file() else ""
+        except OSError:
+            text = ""
+    parsed: list[Row] = []
+    if rows is not None:
+        parsed = [row for row in rows]
+    else:
+        json_path = package / MAPPING_JSON_NAME
+        if json_path.is_file():
+            try:
+                payload = json.loads(json_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                payload = None
+            if payload is not None:
+                parsed, _row_problems = parse_rows(payload)
+    statements = [row for row in (known.get("statements") or ()) if isinstance(row, Mapping)]
+    if not str(text or "").strip() and not statements and not parsed:
+        out["why"] = ("正文、对应表、台账三处都读不到 ⇒ 三条覆盖读数没查成"
+                      "（没查成不是「没有缺口」）")
+        return out
+    envs, section_of = _coverage_envs(text, tex, package)
+    out["checked"] = True
+    row_by_label, cited_only_rows = _coverage_rows(parsed, known)
+    in_paper_not_in_ledger, printed_sids, mentioned, docs = _coverage_paper_side(
+        project=project, workspace=workspace, text=text, known=known,
+        envs=envs, section_of=section_of, row_by_label=row_by_label,
+        cited_only_rows=cited_only_rows)
+    in_ledger_not_in_paper = _coverage_ledger_side(
+        workspace=workspace, statements=statements,
+        printed_sids=printed_sids, mentioned=mentioned)
+    in_paper_not_backed = _coverage_backed_side(
+        workspace=workspace, known=known, envs=envs, section_of=section_of,
+        row_by_label=row_by_label, docs=docs)
+    out.update(_coverage_payload(
+        in_paper_not_in_ledger, in_ledger_not_in_paper, in_paper_not_backed))
     return out
 
 
@@ -6611,7 +7242,9 @@ def mapping_reading(project_root: str | Path, *,
                  "target_kinds": list(LEAN_TARGETED_KINDS), "reason": lean_reason},
         "empty_files": [],
         # ---- 台账那两格与两条落差读数（D-69）：先给空形状，填不到就是"没读到"。
-        # 它们都不进 `problems`：业主的边界是"先让它看得见"，不拦门。
+        # `kind_gap` 与 `theorem_unsigned` 读数本身不改 state；`theorem_unsigned`
+        # 的「没签」项另折成 `mapping_load_bearing_unsigned` 进 `problems`
+        # （2026-11-28 UNSIGNFIX，见 `_unsigned_reading_problems`）。
         "ledger_cells": {"checked": False, "rows": 0, "filled": 0,
                          "missing": [], "stale": []},
         # 论文侧写了哪些 stmt/exp/lit（两处来源取并集；§`paper_citations`）。
@@ -6623,6 +7256,13 @@ def mapping_reading(project_root: str | Path, *,
         #: `_proof_index_problems` 折成 `mapping_load_bearing_*` 进 `problems`。
         "load_bearing": {"checked": False, "rows": 0, "gaps": [], "complete": 0,
                          "unreadable": [], "checked_rows": 0, "why": ""},
+        #: 三条覆盖读数（2026-11-28 BEARINGJUDGE）：业主逐字「G 写论文只能认为命题台账上
+        #: 有的才能写，没有的必须等到有了才能写」。三条都只是读数 —— 不改 `state`、
+        #: 不进 `problems`、不进收工门八格（判断权在 G）。逐条口径见
+        #: `ledger_paper_coverage` 的 docstring。
+        IN_PAPER_NOT_IN_LEDGER: {"checked": False, "count": 0, "items": [], "why": ""},
+        IN_LEDGER_NOT_IN_PAPER: {"checked": False, "count": 0, "items": [], "why": ""},
+        IN_PAPER_NOT_BACKED: {"checked": False, "count": 0, "items": [], "why": ""},
         #: 顺序那一轴（2026-11-26 GMAP）：依赖 DAG 的拓扑序 + 编号按 C 的路径。
         #: `checked` = 两问都真的判了；缺材料的那一问 `checked=False`（没查成，不是通过）。
         "order": {"checked": False,
@@ -6715,12 +7355,12 @@ def mapping_reading(project_root: str | Path, *,
     # 审校台账那份三态按命题号归并读一遍（`reviewed` 那一格的四档要用它，
     # 渲染函数自己不读盘 —— 见 `reviewed_cell`）。
     review_states = _review_ledger_states(workspace, rows, known)
-    # ---- 台账那两格与两条落差读数（D-69）：都是纯读、都不拦门。
+    # ---- 台账那两格与两条落差读数（D-69）：都是纯读；读数本身不动门。
     #
     # 位置在 `known` 之后、逐行校验之前：这三项问的是"论文与台账现在的关系"，
-    # 与"表与正文对不对得上"是两件事 —— 混进 `problems` 就等于把它们当门，
-    # 而业主的口径是先让它看得见（`kind_gap` / `theorem_unsigned` 都不在
-    # `ALL_PROBLEM_KINDS` 里）。
+    # 与"表与正文对不对得上"是两件事。`kind_gap` 不进 `problems`（"论文先写、账后改"
+    # 不是缺陷）；`theorem_unsigned` 的读数也不改 state，但它的「没签」项在下面
+    # 另折成 `mapping_load_bearing_unsigned` —— 那是另一格，不是把读数变成门。
     reading["ledger_cells"] = ledger_cells_reading(rows, known,
                                                    review_states=review_states)
     # 论文侧引用 ↔ 表行（2026-11-25，MAPPING-COMPLETE）：只有这一趟真的登记过论文行
@@ -6756,9 +7396,23 @@ def mapping_reading(project_root: str | Path, *,
     # 收工门读同一份（`_proof_index_problems` 只把它折成问题，不另判一次）。
     reading["load_bearing"] = load_bearing_gaps(
         project, workspace_root=workspace, ledger=known, tex=tex_text, rows=rows)
+    # 三条覆盖读数：与 `load_bearing_gaps` 同一份返回值（G 侧 `doc.mapping_cells` 读到的是
+    # 同一份）—— 这里只是提到顶层，让读侧不必知道它埋在哪。只读、不折成 problems。
+    _coverage = dict(reading["load_bearing"].get("coverage") or {})
+    for _name in COVERAGE_READING_NAMES:
+        reading[_name] = dict(_coverage.get(_name) or {
+            "checked": False, "count": 0, "items": [], "why": ""})
     if EVIDENCE_KINDS:
         problems += _proof_index_problems(rows, reading["load_bearing"],
                                           known, workspace)
+    # 2026-11-28（UNSIGNFIX）：`theorem_unsigned` 的「没签」不再是只有读数、没有门。
+    # `_proof_index_problems` 只覆盖 `load_bearing_gaps` 点名的行；台账 `kind` 读不到、
+    # 或证明通道非空的承重行不进那一份读数（见 `_unsigned_reading_problems`），于是
+    # 改前它们在 `theorem_unsigned` 上看得见、`state` 却是 `pass`。这里只把签读得到、
+    # 结论是"没签"的那些折成问题；`unreadable`（签读不到）一条都不折。
+    if LOAD_BEARING_UNSIGNED in ALL_PROBLEM_KINDS:
+        problems += _unsigned_reading_problems(problems, reading["theorem_unsigned"],
+                                               rows, known)
     gap_notes = [str(reading["kind_gap"].get("why") or ""),
                  str(reading["theorem_unsigned"].get("why") or "")]
     gap_notes = [text for text in gap_notes if text]
@@ -6838,12 +7492,21 @@ def mapping_reading(project_root: str | Path, *,
     if reading["warnings"]:
         reading["reason"] += "；另有警告 " + "、".join(
             sorted({str(w.get("kind") or "") for w in reading["warnings"]}))
-    # 落差读数（D-69 ②）：两条都在 `reason` 里点名，且都写明"读数，不拦门"——
-    # 它们是"看得见"的那一半，拦不拦由 H 与收工门另外判（都不进 `problems`）。
+    # 落差读数（D-69 ②）：两条都在 `reason` 里点名。`kind_gap` 只读数不拦门；
+    # `theorem_unsigned` 的读数也不改 state，但它的「没签」项已在上折成
+    # `mapping_load_bearing_unsigned` 进 `problems`（2026-11-28 UNSIGNFIX）——
+    # 读数照旧点名，门那一侧看 problems。
     if gap_notes:
-        reading["reason"] += "；落差读数（不拦门）：" + "；".join(gap_notes)
+        reading["reason"] += ("；落差读数（`kind_gap` 只读数；`theorem_unsigned` 的没签项"
+                              "另折成 `mapping_load_bearing_unsigned` 进 problems）："
+                              + "；".join(gap_notes))
     if load_note:
         reading["reason"] += "；承重缺口读数：" + load_note
+    # 三条覆盖读数（2026-11-28 BEARINGJUDGE）：只点名，不折成 problems、不进八格。
+    # 业主第二条：「不该是闸去要求它派人补东西，而是它自觉认为缺东西就该去补」。
+    _coverage_note = str(_coverage.get("why") or "")
+    if _coverage_note:
+        reading["reason"] += "；覆盖读数（只读，不进收工门八格）：" + _coverage_note
     # 顺序那一轴：checked=False 必须在这句话里显形 —— `pass` 那句话不能说成"顺序没问题"。
     order = reading["order"]
     if order.get("checked"):

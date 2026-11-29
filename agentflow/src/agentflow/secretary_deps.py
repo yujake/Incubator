@@ -453,6 +453,29 @@ class DepsMixin:
             scan={"refs": int(scan.get("refs") or 0)})
         return out
 
+    def _empty_table_dependency_reading(self, proof_text: Any) -> dict[str, Any]:
+        """空依赖表这一档的机械闸（判据本体在 `depsection.empty_table_reading`）。
+
+        ## 为什么必须有这一格（2026-11-28，真机 `projects/ode-cdc`）
+
+        改前 `record_manuscript_dependency_face` 在 `groups` 为空时直接
+        `checked=True` 返回「这一份手稿的依赖段是空的（自足证明合法，不写边）」——
+        它根本没读 `proof_text`。于是「稿的 `## 依赖` 表是空的、而 `## 证明` 正文里
+        写着 `stmt:NNNNNN`」这一形态被当成合法声明收下：`dependencies` 里命题→命题的
+        边一条都不会有（那一趟 71 条命题 `derived_from` 全空、依赖 7 行全是文献引用）。
+        空表只有在正文一条 `stmt:` 都没点时才是合法声明。
+
+        ## 三态（不折平）
+
+        `ok=True` ⇒ 放行（`no_cites` 是合法声明）；
+        `ok=False` + `refused=deps_table_disagrees_with_proof` ⇒ 正文点了号、表空着；
+        `ok=False` + `refused=dependency_empty_table_body_unreadable` ⇒ 正文读不出来
+        （没交正文 / 稿里没有 `## 证明`）：不许折成「没有引用」而静默放行。
+        """
+        from . import depsection as _DS
+
+        return dict(_DS.empty_table_problem(proof_text=proof_text))
+
 
 def _assign_path_group_in_tx(tx: Any, *, root: Any, statement_id: str,
                              manuscript: str = "", body_sha: str = "") -> dict:

@@ -35,12 +35,14 @@ V 只产审稿意见：在册档发不发签由 V 的秘书决定（连续 3 次
 `agent_loop.v_rejections_digest` 与 `deliver_v_verdicts` 打回给 F；V 自己的结论不是
 「成立」那一档也立刻停（它本身就是打回）。
 
-跨两次送审绝不累计：一次 `verify_proof` = 同一次调用内连判 `SIGN_STREAK_NEED` 轮，每一
-趟从第 1 轮重数；台账每一行带 `review_pass`（这一趟的第几轮）与 `review_call`（这一趟
-的调用 id）；秘书的发签门槛 = `sign_counting` 现数（系统计次：同一 `review_call` 内
-`review_pass=1..need` 连续 clean 的轮数）—— 调用方自报的 `within_call` 只是读数；台账
-尾部的历史连续数（`consecutive_holds` / `legacy_rows`）只作历史读数；旧台账没有
-`review_call` / `review_pass` 的行 = 历史形态，读得出、但不按新规则重算成签。
+同一份正文连续起 count（2026-11-28 业主裁定，逐字：「三次会审就是三次 V→V秘书→
+V秘书分析为没问题则计数+1，有毛病终止并打回」）：一次 `verify_proof` 里连判
+`SIGN_STREAK_NEED` 转，台账每一行带 `review_pass`（这一趟的第几轮）与 `review_call`
+（这一趟的调用 id）；秘书的发签门槛 = `sign_counting` 现数 —— 计数单位是同一份正文
+（稿路径 + 正文 sha），按时间跨送审累计的秘书断言，任一 fault 立即终止
+（streak 归零、不发签、finding 打回作者，跨送审也算）。调用方自报的 `within_call`
+只是读数；台账尾部的历史连续数（`consecutive_holds` / `legacy_rows`）只作历史读数；
+旧台账没有 `review_call` / `review_pass` 的行 = 历史形态，读得出、但不按新规则重算成签。
 
 秘书的语义判定只有两档：拿不准、只挑出一处小记号问题、只说"我没逐行验证"——统统算
 `fault`。词表里也只有两格（`secretary.V_REPLY_VERDICTS`）：模型若答词表外的写法（包括
@@ -136,6 +138,10 @@ V_VERIFY_PROOF_KINDS: tuple[str, ...] = (
     "proof_text_mismatch",
     "proof_unregistered_rejected",
     "proof_unregistered_signed",
+    # 2026-11-28（业主裁定）：签之前的「稿文件匹配闸」—— 号与稿不是同一份
+    "statement_manuscript_mismatch",
+    # 2026-11-28（fixvidem A1）：同一份正文已有终局判词 ⇒ 复用那一份（零模型调用）
+    "reused_verdict",
 )
 
 #: `verify.verify_proof` 会写进返回值的 `reason` 码全集（受控拒绝 / 终局读数）。
@@ -144,10 +150,11 @@ V_VERIFY_PROOF_KINDS: tuple[str, ...] = (
 #: 的码在 :data:`V_VERIFY_PROOF_SUFFIXED_REASONS` 里说明形状 —— 实现写的是
 #: `<code>：<detail>`，声明里不许再把它印成裸码。
 #:
-#: `already_signed` 是 `checked=True` 的终局（已签过、这一趟零转）；其余都是
-#: `checked=False` 的没查成码。`judge_not_wired` / `empty_reply` 是模型缝自己的
-#: problem，经 `_review_pass` 原样透传进 `reason`，所以也在全集里。
+#: `already_signed` / `already_judged` 是 `checked=True` 的终局（已签 / 已判过 ⇒ 这一趟
+#: 零转）；其余都是 `checked=False` 的没查成码。`judge_not_wired` / `empty_reply` 是模型缝
+#: 自己的 problem，经 `_review_pass` 原样透传进 `reason`，所以也在全集里。
 V_VERIFY_PROOF_REASONS: tuple[str, ...] = (
+    "already_judged",
     "already_signed",
     "bad_manuscript_name",
     "bad_manuscript_path",
@@ -170,6 +177,7 @@ V_VERIFY_PROOF_REASONS: tuple[str, ...] = (
     "proof_text_needs_a_manuscript",
     "secretary_unjudged",
     "statement_id_missing",
+    "statement_manuscript_mismatch",
     "statement_scope_fault_unamended",
     "statement_scope_ledger_unreadable",
     "unparsable",
@@ -781,10 +789,13 @@ def _pending_ledger_ref(row: Mapping[str, Any]) -> str:
     """pending 台账行 ⇒ 锚点 `verifications/pending/<key>.jsonl#<verification_id>`。
 
     为什么单独一格（2026-11-05 晚）：没号先签那一档的"背书"就是这一串，签文件、签块、
-    返回值三处都要指向同一行 —— 三处各拼一次，拼法迟早分家（`object_sha256` 与
-    `proof_sha256` 谁在前、`u-` 前缀带不带）。全仓只在这里拼。
+    返回值三处都要指向同一行 —— 三处各拼一次，拼法迟早分家（文件名取哪一把 sha、
+    `u-` 前缀带不带）。全仓只在这里拼。
+
+    2026-11-28：文件名键改由 `verifications.pending_ledger_key` 一处给（新盘 = 正文 sha，
+    老盘 = 载体 sha）—— 这一格不再自己决定"谁在前"。
     """
-    key = str(row.get("object_sha256") or row.get("proof_sha256") or "").strip()
+    key = VR.pending_ledger_key(row)
     vid = str(row.get("verification_id") or "").strip()
     if not key or not vid:
         return ""
@@ -1541,6 +1552,8 @@ class AgentV:
     def verify_proof(self, statement_id: str = "", proof_text: str = "",
                      readonly_facts: str = "", proof_no: Any = 1,
                      proof_manuscript: str = "",
+                     force_recheck: bool = False,
+                     defect_scope: str = "",
                      **kw: Any) -> dict[str, Any]:
         """把一份证明整体重读一遍，落一行验证台账（`v-NNNN`）。
 
@@ -1591,6 +1604,19 @@ class AgentV:
         "上一趟留了 2 行 clean、这一趟第 1 轮 clean"不再凑成一张签 —— 业主逐字：「不允许
         跨两次送审累计成功数」。
 
+        ## 这一次送审自带的 `defect_scope`：重送闸出路 (ii) 的显式入口（2026-11-28）
+
+        `defect_scope` ∈ `statement` / `proof` / `style`（词表 `v_vocab.DEFECT_SCOPES`；
+        空串 = 没分类）。它只说一件事：这一次送审认为缺陷落在哪一层。
+
+        在册那一档，`v_defect.statement_scope_gate` 会在问模型之前挡掉「上一次判成命题层、
+        而命题之后没改过」的重送。改前它的出路 (ii) 写的是「V 后续判定的 defect_scope
+        写成 proof / style 即视为撤回」—— 而"后续判定"要先落一行台账，落行又必须先过这道闸
+        ⇒ 带号那一侧根本退不了归类（真机 `t-000303` 三次死在同一个码上）。
+        现在 `defect_scope="proof"` / `"style"` 本身就是那条出路的撤回信号：闸放行，
+        这一趟照常判（读数在 `statement_scope_gate.retraction.source == "this_submission"`）；
+        `defect_scope="statement"` 或不给，闸照旧挡。词表外的值按「没分类」处理（fail-closed）。
+
         ## 已经签过的命题不再送审（2026-10-31）
 
         命题行上这一份证明的第 3 位已经为真 ⇒ 这一趟不进连判循环，直接返回
@@ -1599,6 +1625,10 @@ class AgentV:
         为什么必须落在这个位置，见下面那一段注释。
         """
         del kw  # 声明层没有别的参数；多给的键在这里不静默生效
+        #: 显式翻案通道（2026-11-28，A1）：调用方要求「不管台账上有没有同 sha 同判词，
+        #: 这一趟都真判」时传 True。工具面（FC-27 的 `verify_tools.py`）没有这一格，
+        #: 它是给内部调用方 / 判据用的显式意图；默认 False 不改变任何既有行为。
+        force_recheck = bool(force_recheck)
         out: dict[str, Any] = {
             "checked": False,
         "kind": "",          # 三条返回路径键集合一致（没查成时空串）
@@ -1694,6 +1724,21 @@ class AgentV:
         # 交回的 fail-closed 读数也要带对命题号，而不是空串。
         # （2026-11-11：`proof_no` 在 V 签侧退役 —— 顶层与 sign_issuance 都不再写它。）
         out["sign_issuance"]["statement_id"] = sid
+        # ---- 2026-11-28（业主裁定）：发签前先核「号那一行的稿 == 这一份稿文件」-------
+        #
+        # 现场：`projects/ode-cdc` 的 `verify_proof(statement_id="000002",
+        # proof_manuscript="manuscripts/F/f-proof-000002.md")` —— `000002` 是 concept 行
+        # （无稿、proof_text 为空），而 `f-proof-000002.md` 是 `000070` 的稿；三连全成立
+        # ⇒ 发出了一份 `statement_id=000002` 的签，账上 `000070` 却没有签。
+        # 本闸只认「稿文件」：行上那一格记的路径必须逐字等于这一趟传的
+        # `proof_manuscript`；号错了但稿路径对也拒（要钉死的是稿文件）。
+        # 位置在已签短接、模型调用、任何台账写入之前 ⇒ 拒绝是零字节写。
+        _ms_gate = self._statement_manuscript_gate(
+            sid=sid, no=no, manuscript=str(proof_manuscript or ""))
+        if _ms_gate is not None:
+            out.update(_ms_gate)
+            self._emit(f"verify_proof({sid})：号与稿不是同一份 —— 不审、不落签")
+            return out
         # ---- 2026-11-15（D）：这个正文 sha 已经有正式颁发的签 ⇒ 不重复买同一份判定 ----
         #
         # 现场（`temp/analysis/10-concurrency-budget.md` §3/§4）：同一份 `f-proof-000001.md`
@@ -1767,7 +1812,8 @@ class AgentV:
             # 2026-11-04（业主裁定 A 甲）：B 的改写手稿若没带命题号（B 只交稿），
             # 也走「签在稿上」这一支。
             b_got = self._review_b_manuscript(
-                text=text, manuscript=proof_manuscript, no=no)
+                text=text, manuscript=proof_manuscript, no=no,
+                force_recheck=force_recheck)
             if b_got is not None:
                 return self._finish_unregistered(out, no=no, got=b_got)
             exhaust = self._review_unregistered_exhaustion(
@@ -1784,7 +1830,8 @@ class AgentV:
             # 落点有两处、互不替代：签块在 `reports/(f|b|e)-proof-<数字>.md` 上，
             # 独立背书在 `verifications/pending/<正文 sha>.jsonl`（三转三行）。
             unregistered = self._review_unregistered_prose(
-                text=text, manuscript=proof_manuscript, no=no)
+                text=text, manuscript=proof_manuscript, no=no,
+                force_recheck=force_recheck)
             if unregistered is not None:
                 return self._finish_unregistered(out, no=no, got=unregistered)
         else:
@@ -2196,12 +2243,13 @@ class AgentV:
                 "detail": (
                     "这一份正文已经被打回过 ⇒ 这一趟不问模型、不落台账行、不签发。"
                     "业主 2026-11-06（裁定 3）的口径：判有毛病就立刻打回、不再起新一轮，"
-                    "等下一次提交时重新数 —— 打回之后又重开的那一趟不是同一趟送审，"
-                    "所以同一份正文（同一个 sha）重送不会把门槛续上、也不会被当成"
-                    "「另一次送审攒够了门槛」（跨趟不累计）。"
+                    "等下一次提交时重新数 —— 同一份正文（同一个 sha）重送不会把门槛续上："
+                    "那一份正文在发签之前出现过 fault，框架的累计里它仍然是终止符"
+                    "（**fault 立即终止、跨送审也算**，2026-11-28 业主裁定），"
+                    "所以「另一次送审攒够了门槛」不成立。"
                     f"台账读数：{str(standing.get('why') or '（没有理由）')}。"
                     "处置：按 findings / 洗过的转达改稿；改过字（正文 sha 变了）之后重送，"
-                    "门槛由框架按那一趟送审自己数；签到位才算过。"
+                    "门槛由框架按那一份正文的秘书断言现数；签到位才算过。"
                     "这一条不是「没查成」，也不是「又签住了」：它是打回。" ),
             })
             self._emit(f"verify_proof({sid})：{VR.proof_label(sid, no)} 这一份正文已经被"
@@ -2219,10 +2267,13 @@ class AgentV:
         # ③ 判据本体在 `v_defect.statement_scope_gate`（纯读、零模型），这里只做返回形状
         #    与受控码。它读的是「最后一次把缺陷归到命题层的判定」之后、命题行有没有被
         #    真改过（`_statement_amend_history`）或 V 有没有把归类撤回（后续 clean /
-        #    proof / style）。
+        #    proof / style），或这一次送审自己带了 `defect_scope=proof|style`
+        #    （2026-11-28 FIX3HOLES ②：改前那条"后续判定"的出路在带号这一侧走不通 ——
+        #    落一行新判定要先过这道闸；现在 `defect_scope` 就是那条出路的显式入口）。
         if sid:
             _scope_gate = VR.statement_scope_gate(
-                self.workspace_root, statement_id=sid, store=self.store)
+                self.workspace_root, statement_id=sid, store=self.store,
+                incoming_scope=defect_scope)
             out["statement_scope_gate"] = dict(_scope_gate)
             if _scope_gate.get("blocked"):
                 #: 两枚受控码按本文件既有写法写成字面量（`V_VERIFY_PROOF_REASONS` 的
@@ -2238,6 +2289,17 @@ class AgentV:
                 self._emit(f"verify_proof({sid})：上一次判定把缺陷归到命题层、而命题"
                            "之后没改过 —— 这一趟不受理（不调模型、不落台账行、不签发）")
                 return out
+
+        # ---- A1 的位置说明（2026-11-28，fixvidem）--------------------------------
+        #
+        # 在册这一支不需要新短路：同一份正文的「成立」由上面的 `already_signed` 挡、
+        # 「有毛病」由 `_rejection_stands` 挡（`review_standing` 只对在册命题读台账）。
+        # 缺的是「未在册」那一支：pending 台账按正文 sha 分文件，却没有任何一处拿它
+        # 短路 —— 真机 35 次重复判里有 31 次落在这一档（`p12_novelty.py`）。所以 A1
+        # 的入口在 `_review_unregistered_prose`（模型调用之前），不在这里。
+        # 这样也保住了 `test_v_rejection_stands_for_the_same_body` 的反真空：把
+        # `_rejection_stands` 摘掉时，在册那一支必须真的重新起转（不许被第二道短路
+        # 悄悄接住，否则那条反真空就不再量它声称要量的东西）。
 
         # ---- 引用核实的材料（业主 2026-10-26：V 要核 F 的引用，而 F 的引用不是逐字引文）----
         #
@@ -2345,15 +2407,20 @@ class AgentV:
             #: `kind=""` 有两种含义：clean 行（含 report_gap），或没判成 —— 两者由
             #: `axis` 分开（`axis` 为空才是没判成）。四条后果都从这两格读得出。
             _kind_reading = VR.fault_kind_of(once["row"])
+            #: 2026-11-28：连续次数的正本是框架从台账现数的那一格（同一份正文、按时间
+            #: 跨送审累计）；本循环自己的 `streak` 只在秘书没给计数时作读数。
+            _issuance = once.get("issuance") or {}
+            _fw_count = (int(_issuance.get("streak") or 0)
+                         if str(_issuance.get("decided_by") or "") else streak)
             passes.append({
                 "pass": pass_no,
                 "axis": axis,
                 "fault_kind": str(_kind_reading.get("kind") or ""),
                 "fault_cause": str(_kind_reading.get("cause") or ""),
                 "decision": str(once["issuance"].get("decision") or ""),
-                "streak": streak,
+                "streak": _fw_count,
                 "need": int(need),
-                "streak_ok": bool(streak >= int(need)),
+                "streak_ok": bool(_fw_count >= int(need)),
                 "issue": bool(once["issuance"].get("issue")),
                 "issued": bool(once["issuance"].get("issued")),
                 "verdict": str(once["row"].get("verdict") or ""),
@@ -2451,6 +2518,24 @@ class AgentV:
                 passes[-1]["terminal"] = stopped
                 stop_why = ("签上了" if once["issuance"].get("issued")
                             else "秘书判了签发，但翻位没落成（落地是秘书的事）")
+                break
+            _blocked = once["issuance"].get("blocked_by_fault")
+            if isinstance(_blocked, Mapping) and _blocked:
+                # ---- 2026-11-28（业主裁定）：同一份正文发签前出现过 fault ⇒ 打回 ----
+                #
+                # 这一转自己的秘书断言是 clean，但这一份正文（同一稿路径 + 同一正文
+                # sha）在本趟之前已经被判过「有毛病」。`sign_counting` 把 fault 当终止符
+                # （跨 `review_call` 也算），于是这里不发签，并把那一轮的 finding 交回
+                # 作者。改前 fault 只终止它所在那个 `review_call` 那一组，别的组里的
+                # fault 既不终止也不进分组 —— 真机 `ode-cdc` 14:06:04 那份签这么发出去的。
+                stopped = "rejected"
+                passes[-1]["terminal"] = stopped
+                stop_why = (
+                    "同一份正文在发签之前已经被秘书断言判过「有毛病」（"
+                    f"{_blocked.get('ledger') or _blocked.get('path') or '（没有文件）'}"
+                    f" @ {_blocked.get('at') or '（没记时刻）'}"
+                    f"，defect_step={_blocked.get('defect_step')}）"
+                    "⇒ streak 归零、不发签，把这一轮的 finding 交回作者（打回）")
                 break
         # 循环之后：这一趟的读数一律取"最后那一转"（前面的每一转都在 `review_passes` 里）。
         row = dict(last.get("row") or {})
@@ -2589,12 +2674,86 @@ class AgentV:
                       + (f"；本轮无有效判定（{_row_kind or _row_cause}）："
                          "这一份正文没有被指出数学缺陷，可原样再送同一 sha"
                          "（不锁 sha、不必改稿换 sha）" if stopped == "report" else "")
+                      + (f"；同一份正文在发签前已被判过「有毛病」"
+                         f"（{(issuance.get('blocked_by_fault') or {}).get('ledger') or '（没有文件）'}"
+                         f" @ {(issuance.get('blocked_by_fault') or {}).get('at') or '（没记时刻）'}）"
+                         "⇒ streak 归零、不发签，把那一轮的 finding 交回作者（打回）"
+                         if isinstance(issuance.get("blocked_by_fault"), Mapping)
+                         and issuance.get("blocked_by_fault") else "")
                       + (f"；引用核实挡下 {len(gate.get('blocking') or [])} 条"
                          if gate.get("blocking") else ""),
             # 引用核实那一句原话（挡签时它点名哪一条、差在哪；只有弱形式时它点名那一条）。
             "detail": str(gate.get("why") or ""),
         })
         return out
+
+    def _reused_verdict(self, *, sid: str, text: str, no: int,
+                        manuscript: str = "", force: bool = False
+                        ) -> dict[str, Any] | None:
+        """A1 幂等短路：同一份正文已有终局判词 ⇒ 复用那一份（零模型调用、零新台账行）。
+
+        ## 现场（`temp/vcost` §③ / `p12_novelty.py`）
+
+        81 次首轮判定里 35 次是「同一份正文 sha、同一判词」的重复（43%，29 次跨趟）；
+        最硬的一例 `t-000303` 同一份 `ae613602286a` 在一次送审里被判 3 遍（结论全同），
+        成因是上一条判词转达被截断。复用的前提是「这一次没有新输入」：正文 sha 没变、
+        上一次是终局判词、且判词不是「没查成」。
+
+        ## 判据不在这一格（唯一读口在 `v_defect.previous_judgment`）
+
+        本方法只做返回形状：把台账那一行的结论 / findings 原样搬回，`kind` 写
+        `reused_verdict`、`reason` 写 `already_judged`，`review_passes=[]`。
+
+        ## 翻案通道（一个都不封）
+
+        - 正文 sha 变了 ⇒ `previous_judgment` 找不到那一行 ⇒ 照旧真判；
+        - 调用方显式 `force_recheck=True` ⇒ 这里直接返回 `None`；
+        - 上一次是「没查成」（`checked=False` / 非终局结论 / 没有秘书轴）⇒ 不复用；
+        - 程序性 / 文风 fault ⇒ 不复用（那两类不是对正文的判定，可原样再送）；
+        - 台账读不出来 ⇒ 不复用（三态：读不到 ≠ 没有新输入）。
+        """
+        if force:
+            return None
+        body = str(text or "")
+        if not body.strip():
+            return None
+        from .. import v_defect as _VD      # 惰性：与 `statement_scope_gate` 同一处依赖
+
+        sha = _PR.proof_sha(body)
+        got = _VD.previous_judgment(
+            self.workspace_root, proof_sha256=sha, statement_id=sid,
+            proof_no=no, manuscript=manuscript)
+        if not got.get("reusable"):
+            return None
+        row = dict(got.get("row") or {})
+        vid = str(got.get("verification_id") or "")
+        ledger = str(got.get("ledger") or "")
+        return {
+            "checked": True,
+            "kind": "reused_verdict",
+            "statement_id": sid,
+            "verification_id": vid,
+            "verdict": str(got.get("verdict") or ""),
+            "defect_step": row.get("defect_step"),
+            "findings": list(got.get("findings") or []),
+            "unresolved_errors": int(row.get("unresolved_errors") or 0),
+            "proof_sha256": sha,
+            "proof_chars": len(body),
+            "signed_bit3": False,
+            #: 这一趟零转：没有模型调用、没有新台账行。
+            "review_passes": [],
+            "secretary_judge": dict(row.get("secretary_judge") or {}),
+            "ledger": ledger,
+            "reason": "already_judged",
+            "detail": (str(got.get("why") or "") + "。这一趟不起模型调用、不落新台账行；"
+                       "要翻案：改正文（sha 变了就不短接）或调用方显式 "
+                       "`force_recheck=True`；上一次是「没查成」时也照旧真判。"),
+            "review_write": {
+                "written": False, "rolled_back": False,
+                "reason": "复用上一次判词：这一次没有新输入 ⇒ 不写新行",
+                "already_judged": True, "reused_from": f"{ledger}#{vid}",
+            },
+        }
 
     def _review_pass(self, *, sid: str, text: str, no: int, prompt: str,
                      citations: list[dict[str, Any]], citations_problem: str,
@@ -2881,9 +3040,9 @@ class AgentV:
         """这一签的台账锚点路径（在册 `verifications/<号>.jsonl`；未在册 pending）。"""
         vid = str(row.get("verification_id") or "")
         if vid.startswith(VR.PENDING_PREFIX):
-            #: 文件名与 `_pending_ledger_ref` 同一把尺：对象 sha 优先（`record_pending_sign`
-            #: 就是按"对象内容的 sha"分文件的），没有对象格才退到正文 sha —— 老行兼容。
-            sha = str(row.get("object_sha256") or row.get("proof_sha256") or "")
+            #: 文件名与 `_pending_ledger_ref` 同一把尺（`verifications.pending_ledger_key`：
+            #: 新盘 = 正文 sha，老盘 = 载体 sha）。
+            sha = VR.pending_ledger_key(row)
             return f"{VR.VERIFICATIONS_DIR}/{VR.PENDING_DIR_NAME}/{sha}.jsonl"
         return f"{VR.VERIFICATIONS_DIR}/{statement_id}.jsonl"
 
@@ -3087,6 +3246,106 @@ class AgentV:
         return ("这一转秘书没判成（checked=False）⇒ 不发签；这是框架失败（没查成），"
                 "既不是「有毛病」，也不是「没问题」："
                 f"{str(judgment.get('reason') or '没有给理由')[:200]}")
+
+    def _statement_manuscript_gate(self, *, sid: str, no: int,
+                                   manuscript: str) -> dict[str, Any] | None:
+        """发签前的「稿文件匹配闸」（2026-11-28 业主裁定）。
+
+        ## 判据（只认稿文件，不认号）
+
+        `statement_id` 那一行自己记着的、第 `no` 份稿必须是传入的 `proof_manuscript`
+        这一条路径（逐字）。三种拒绝：
+
+        - 行上有 `manuscripts`，但 `manuscripts[no]` 与传入路径不同 / 缺这一份；
+        - 行上既没有 `manuscripts`、也没有 `manuscript_id`，而它是 concept 行（或
+          `proof_text` 为空）—— 这一行没有稿；
+        - 行上有（族, `manuscript_id`），而传入路径的族 / 号与它不同。
+
+        号错了但稿路径对也拒：本闸要钉死的是稿文件，不是"号对不对"。行上什么都没
+        记的老盘（theorem 行、有 `proof_text`）保持既有路径（`_registered_manuscript_body`
+        的旧口径）—— 那是历史兼容，不是放行：它仍要过载体 / 正文 sha / 同一条稿的判据。
+
+        返回 `None` = 放行；否则是一份受控拒读数（`checked=False`、`kind` / `reason`
+        都是 `statement_manuscript_mismatch`）。这一档在任何模型调用 / 台账写入 /
+        发签之前，所以是零字节写。
+        """
+        from .. import statementledger as _SL
+        from .. import vsigns as _VS
+
+        if not str(sid or "").strip():
+            return None
+        if self.store is None:
+            # 没有 store 就读不到那一行：不凭空拒（未在册那一支本来就不走这里）。
+            return None
+        try:
+            got = _SL.by_id(self.store, stmt_id=str(sid))
+        except Exception:  # noqa: BLE001 —— 读不成不在这里拒（下游会如实报没查成）
+            return None
+        if not got.get("checked") or not got.get("found"):
+            # 行不存在：旧口径允许「未在册 + 手稿」正常审；这里不改成拒。
+            return None
+        row = dict(got.get("row") or {})
+        want = _VS._norm_rel(manuscript)
+        if not want:
+            return None  # 没给稿：`_manuscript_gate` 会按既有受控拒处理
+        recorded = _VS.row_manuscript_paths(row)
+        mss = row.get("manuscripts")
+        picked = ""
+        if isinstance(mss, Mapping):
+            picked = str(mss.get(str(no)) or mss.get(no) or "").strip()
+        # 2026-11-28：B 登记文献侧命题时落的是 b-proof（引文携带稿），而 V 要签的是
+        # F 自己写的那份 f-proof（同一条命题、同一个稿号）—— 这一档是「引文稿 →
+        # 证明稿」的正常交接，不是把另一族的同号稿借过来。放行条件三件都要成立：
+        # 行上记的是 b-proof、传入的是 f-proof、两份的稿号都等于这一行的稿号。
+        _parsed_want = _VS.parse_manuscript_name(want)
+        _want_mid = str(_parsed_want.get("manuscript_id") or "")
+        _row_mid = str(row.get("manuscript_id") or "").strip()
+        _parsed_rec = _VS.parse_manuscript_name(picked or (recorded[0] if recorded else ""))
+        _rec_mid = _row_mid or str(_parsed_rec.get("manuscript_id") or "")
+        # 同一条命题的稿号 = 这一行 `manuscript_id`（F / B 各自那一族可以同号：
+        # `f-proof-000000` 与 `b-proof-000000` 都是 stmt 的稿）；只要传入稿的稿号
+        # 等于它，就是「这一条命题的另一份稿」（改稿 / B 改写 / 引文稿→证明稿）。
+        # 稿号不同 ⇒ 不是这一行的稿（受控拒）。
+        _same_mid = bool(_row_mid and _want_mid and _want_mid == _row_mid)
+        if picked:
+            if _VS._norm_rel(picked) != want and not _same_mid:
+                return self._manuscript_mismatch_refusal(
+                    sid=sid, no=no, want=want, recorded=picked)
+            return None
+        if recorded and not _same_mid:
+            # 行上记了别的证明路径，但没有第 `no` 份 ⇒ 这一份不是这一行的稿。
+            return self._manuscript_mismatch_refusal(
+                sid=sid, no=no, want=want, recorded="、".join(recorded))
+        kind = str(row.get("kind") or "")
+        if kind == "concept" and not recorded and not _row_mid:
+            # 概念行的正文只来自良定义证明（b-proof）；没有稿记录就是「这一行没有稿」。
+            return self._manuscript_mismatch_refusal(
+                sid=sid, no=no, want=want, recorded="（这一行没有稿：无 manuscripts / 无 manuscript_id）")
+        if _row_mid:
+            if not _same_mid:
+                return self._manuscript_mismatch_refusal(
+                    sid=sid, no=no, want=want,
+                    recorded=f"稿号 {_row_mid}（{row.get('manuscript_family') or '?'}）")
+        return None
+
+    def _manuscript_mismatch_refusal(self, *, sid: str, no: int, want: str,
+                                     recorded: str) -> dict[str, Any]:
+        """受控拒读数的唯一拼法（`kind` / `reason` 同名，见 `V_REFUSAL_CODES` 纪律）。"""
+        return {
+            "checked": False,
+            "kind": "statement_manuscript_mismatch",
+            "reason": "statement_manuscript_mismatch",
+            "detail": (
+                f"stmt:{sid} 的第 {int(no)} 份稿按这一行记的是 {recorded!r}，"
+                f"而这一趟传的 `proof_manuscript` 是 `{want}` ⇒ 不是同一份稿，"
+                "不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，"
+                "签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` "
+                "或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条"
+                "命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，"
+                "先让 B 把这一份稿收录进这一行（写对它那一格）再送。"
+                "不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 "
+                "`f-proof-000002` 是两个不同的号）。"),
+        }
 
     def _manuscript_gate(self, *, sid: str, text: str, manuscript: str) -> dict[str, Any] | None:
         """在册命题的载体闸（业主 2026-11-04 裁定 甲）：没稿 ⇒ 受控拒绝。
@@ -3346,7 +3605,8 @@ class AgentV:
                 "identity": dict(identity)}
 
     def _review_b_manuscript(self, *, text: str, manuscript: str = "", no: int = 1,
-                             statement_full: str = "") -> dict[str, Any] | None:
+                             statement_full: str = "",
+                             force_recheck: bool = False) -> dict[str, Any] | None:
         """B 的改写手稿：与 F / E 同一条链（三轮成立 + 收方秘书落签块）。
 
         ## 业主裁定（逐字，2026-11-04）
@@ -3371,11 +3631,13 @@ class AgentV:
             return None
         return self._review_unregistered_prose(
             text=text, manuscript=rel, no=no, b_manuscript=True,
-            statement_full=str(statement_full or ""))
+            statement_full=str(statement_full or ""),
+            force_recheck=force_recheck)
 
     def _review_unregistered_prose(self, *, text: str, manuscript: str = "",
                                    no: int = 1, b_manuscript: bool = False,
-                                   statement_full: str = "") -> dict[str, Any] | None:
+                                   statement_full: str = "",
+                                   force_recheck: bool = False) -> dict[str, Any] | None:
         """未在册的一份散文证明：三转判完把签块盖回它那一份手稿（2026-11-02 起）。
 
         业主 2026-11-05 晚逐字（这一版的口径）：
@@ -3498,6 +3760,17 @@ class AgentV:
                         "already": True,
                         "reason": (f"`{rel}` 里已经有盖住这一份正文的签块"
                                    f"（{already.get('why')}）⇒ 不重复审、不重复写")}
+        # ---- A1（2026-11-28，fixvidem）：未在册这一支的幂等短路 ----------------
+        #
+        # pending 台账本来就是按正文 sha 分文件的（`verifications/pending/<sha>.jsonl`），
+        # 同一份正文被判过几次是读得出来的；这一档原先没有任何「判过就不再判」的闸
+        # （`review_standing` 只在有命题号的在册那一支调用）—— 真机 31/35 次重复判
+        # 落在这里。已签那一档由上面 `manuscript_sign_standing` 先挡。
+        _reuse = self._reused_verdict(sid="", text=body, no=no, manuscript=rel,
+                                      force=force_recheck)
+        if _reuse is not None:
+            return {"reused": _reuse, "sha": sha, "manuscript": rel,
+                    "verdict": _reuse.get("verdict"), "text": body}
         if b_manuscript:
             # B 的改写手稿：命题可能已经在册（改写就是在册那一版的替身），但被签的
             # 对象始终是这份稿里「## 证明」那一节 —— 审阅口径与 F/E 同一份提示词，
@@ -4261,6 +4534,16 @@ class AgentV:
         `secretary_judge` 同形。改前它只躺在 `review_passes` 与 pending 台账行上，
         调用方读返回值拿不到"轴是什么、谁判的"。
         """
+        # ---- A1（2026-11-28，fixvidem）：未在册这一支的复用读数 ----------------
+        #
+        # `_review_unregistered_prose` 在模型调用之前返回 `reused`（同一份正文已判过、
+        # 这次没有新输入）；这里把它原样交回，`kind=reused_verdict` / `reason=already_judged`。
+        if bool(got.get("reused")):
+            _r = dict(got.get("reused") or {})
+            out.update(_r)
+            self._emit(f"verify_proof(未在册)：复用 `{_r.get('ledger')}` 的判词"
+                       "（这次没有新输入；不调模型、不落新行）")
+            return out
         if bool(got.get("failed")):
             out.update(checked=False, reason=str(got.get("reason") or ""),
                        detail=str(got.get("detail") or ""),

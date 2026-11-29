@@ -29,7 +29,17 @@
 
 用法：python tools/verify_role_specs.py python tools/verify_role_specs.py --json
 python tools/verify_role_specs.py --write python tools/verify_role_specs.py --write --only appendix
+python tools/verify_role_specs.py --write --date-stamp 2026-11-28 --version-stamp p343
 python tools/verify_role_specs.py --roles N,O,Q --doc docs/ROLE-SPECS-DRAFT-N-O-Q.md
+
+## 观测声明（"现读于 <日期>（p<版本>"）为什么不再由本工具自己定
+
+那两个槽不是读数：工具算得出"现在有几件工具"，算不出"谁在哪天逐格看过这些数字"。
+2026-11-28 之前它们写死成 `DATE_STAMP = "2026-10-26"` / `VERSION_STAMP = "p210"`，
+于是 `--write` 每次都把附录里的日期改回 `2026-10-26（p210` —— 包括人刚手改过的
+`2026-11-28（p343`（实测只报"1 处"）。而附录判据只判那句的形态、不判数值，
+所以怎么写都不会红。现在：人给 `--date-stamp/--version-stamp` 就按给的值写，
+不给就沿用文档里现有的那一行，一个字都不改，并在写入读数里写明"保留"。
 """
 
 from __future__ import annotations
@@ -40,6 +50,8 @@ import os
 import re
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 DOC_REL = Path("docs") / "ROLE-SPECS.md"
@@ -118,12 +130,149 @@ def project_root(start: Path | None = None) -> Path:
     return here.parents[1]
 
 
-#: 观测日期与版本号（写进附录每节第一行与标题里那行日期）。
-#: 版本号写真值，不写"待抬"—— 写"待抬"就是一句假读数（抬版本时必须同时改这里）。
-#: 日期用机器时间，不抄别人那一行的日期。
-#: （`tests/test_role_specs_appendix_is_live.py` 的两档都收。）
-DATE_STAMP = "2026-10-26"
-VERSION_STAMP = "p210"
+# ------------------------------------------------------------------ 观测声明
+#
+# 附录里那句"现读于 <日期>（p<版本>"不是读数：工具算得出"现在有几件工具"，
+# 算不出"谁在哪天逐格看过这些数字"。2026-11-28 之前这里写死两个常量
+# （`DATE_STAMP = "2026-10-26"` / `VERSION_STAMP = "p210"`），`--write` 每次都把它们
+# 写回附录 ⇒ 手改过的 `2026-11-28（p343` 跑一次就被退回 `2026-10-26（p210`，
+# 而工具只报"1 处"（实测见 `temp/fixstamp/REPORT.md` §1）。更糟的是附录判据
+# （`tests/test_role_specs_appendix_is_live.py::_READ_ON`）只判形态不判数值，
+# 写回旧日期不会有任何东西变红 ⇒ 这份"实测附录"可以一直顶着旧日期，装着一批新数字。
+#
+# 所以现在：这两个槽只能由人给。
+#   - `--date-stamp/--version-stamp` 显式给了 ⇒ 按给的那一对重写（= 声明一次真的走过的走查）；
+#   - 没给 ⇒ 沿用文档里现有的那一行，一个字都不改（"保留"），并在这一次写入的读数里
+#     写明"没改"；读不出的行原样不动（`stamp_unreadable`），绝不回落到某个写死的旧值。
+#
+# 为什么不是"不传就受控拒（exit 2、零写入）"：那会让 `--write` 因为一个人审槽而整份
+# 不写 —— 追平上百个数值槽是它正当的活，被一条与它无关的声明卡住，现场的下一步必然是
+# "在脚本里塞今天日期"，而那恰恰是这条要禁止的伪造走查。保留是第三种状态：不是"查过"，
+# 也不是"没查成"，是"这一次没有重新观测，所以不碰它"。
+
+@dataclass(frozen=True)
+class Stamp:
+    """一对观测声明：`date`（`YYYY-MM-DD`）与 `version`（`pNNN`）。`None` = 人没给。"""
+
+    date: str | None = None
+    version: str | None = None
+
+    @property
+    def explicit(self) -> bool:
+        """人是否显式给了这一次的观测声明（成对校验由 `parse_stamp` 负责）。"""
+        return self.date is not None
+
+    def core(self) -> str:
+        """文档里的写法：`2026-11-28（p343`；只有日期那一槽时就是那个日期。"""
+        return f"{self.date}（{self.version}" if self.version else str(self.date)
+
+
+def parse_stamp(date_stamp: str | None, version_stamp: str | None) -> tuple[Stamp | None, str]:
+    """解析 `--date-stamp/--version-stamp`。返回 `(Stamp, "")` 或 `(None, 理由)`。
+
+    三档（与全仓的三态纪律同一条）：
+
+    - 两个都不给 ⇒ `Stamp(None, None)`：保留文档里现有的观测声明，不改它；
+    - 两个都给、且形态成立 ⇒ 就是这一对；
+    - 只给一个 / 形态不成立 ⇒ `(None, 理由)`。不许拿另一半去猜："哪天"与"哪一版"
+      是同一句观测声明的两半，缺一半它就不成立。调用方按受控拒处理（exit 2、零写入）。
+    """
+    if date_stamp is None and version_stamp is None:
+        return Stamp(), ""
+    if date_stamp is None or version_stamp is None:
+        return None, (
+            f"观测声明要成对给：收到 --date-stamp={date_stamp!r}、"
+            f"--version-stamp={version_stamp!r}。只给一半就得替另一半猜 —— "
+            "要改就两个都给（`--date-stamp 2026-11-28 --version-stamp p343`）；"
+            "不改就两个都不给（沿用文档里现有的那一行，一个字都不动）"
+        )
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_stamp):
+        return None, f"--date-stamp 必须是 `YYYY-MM-DD`，收到 {date_stamp!r}"
+    try:
+        date.fromisoformat(date_stamp)
+    except ValueError as exc:
+        return None, f"--date-stamp 不是有效日期：{date_stamp!r}（{exc}）"
+    if not re.fullmatch(r"p\d+", version_stamp):
+        return None, f"--version-stamp 必须是 `pNNN`（例如 p343），收到 {version_stamp!r}"
+    return Stamp(date_stamp, version_stamp), ""
+
+
+#: 文档里观测声明的两种写法：
+#:   `现读于 2026-10-26（p210，`AGENTFLOW_LEAN_ENABLED=1`）` —— 日期 + 版本（附录 14 处）
+#:   `现读于 2026-10-26；Lean 关着时…`                    —— 只有日期（§S3 #1 那一行）
+_STAMP_PAIR_RE = re.compile(r"(现读于\s*)(\d{4}-\d{2}-\d{2})(\s*（\s*)(p\d+)")
+_STAMP_DATE_ONLY_RE = re.compile(r"(现读于\s*)(\d{4}-\d{2}-\d{2})(?=\s*[；;，,）)])")
+#: §S3 第 1 行（`cli tools` 的原样输出）—— 唯一一个只带日期的观测槽。
+_S3_ROW_RE = re.compile(r"^\| 1 \| `python -m agentflow\.cli tools` \|")
+
+
+def _stamp_match(line: str) -> tuple[re.Match[str] | None, str]:
+    """在一行里找观测声明，返回 `(match, "pair"|"date"|"")`。
+
+    两个正则只有这一个调用点：读（`_read_stamp`）与写（`_restamp_line`）必须看同一个跨度，
+    否则"读出来的值"与"换掉的那几个字符"可以不是同一处 —— 那就成了另一种猜。
+    """
+    m = _STAMP_PAIR_RE.search(line)
+    if m:
+        return m, "pair"
+    m = _STAMP_DATE_ONLY_RE.search(line)
+    if m:
+        return m, "date"
+    return None, ""
+
+
+def _read_stamp(line: str) -> Stamp | None:
+    """读出这一行现有的观测声明；读不出返回 `None`（不是给一个缺省值）。"""
+    m, kind = _stamp_match(line)
+    if m is None:
+        return None
+    return Stamp(m.group(2), m.group(4)) if kind == "pair" else Stamp(m.group(2), None)
+
+
+def _observation_for_write(line: str, stamp: Stamp | None) -> tuple[Stamp | None, str]:
+    """这一行的观测声明该写成什么 —— 全文件唯一一处判断。
+
+    - 人显式给了（`stamp.explicit`）⇒ 就是给的那一对；
+    - 没给 ⇒ 沿用这一行现有的那一对（"保留"：不改它）；
+    - 这一行读不出现有的那一对 ⇒ `(None, 理由)`，调用方不许猜，这一行原样不动。
+
+    四个观测槽（§R0.1 标题 / handler 形态行 / 11 个 `.4` 首行 / §S3 第 1 行）全走这里。
+    "不传就保留、绝不猜"因此只有一个实现点 —— 判据的反真空也就只需要摘这一处
+    （`tests/test_role_specs_stamp_is_an_observation.py::test_removing_the_preserve_rule_brings_back_p210`）。
+    """
+    if stamp is not None and stamp.explicit:
+        return stamp, ""
+    got = _read_stamp(line)
+    if got is None:
+        return None, (f"这一行读不出现读于的日期/版本（不许猜，原样不写）：{line.strip()[:80]!r}")
+    return got, ""
+
+
+def _restamp_line(line: str, want: Stamp) -> tuple[str, str | None]:
+    """把一行里的日期与版本那几个字符换成 `want`，其余一个字不动。
+
+    返回 `(新行, 旧的核心写法或 None)`。只换跨度、不重排整行 ⇒ 保留那一档下
+    "读到的值 == 写回的值"，这一行逐字节不变（手改的 `p343 待抬` 之类尾巴也不会被抹掉）。
+    """
+    m, kind = _stamp_match(line)
+    if m is None:
+        return line, None
+    if kind == "pair":
+        old = f"{m.group(2)}（{m.group(4)}"
+        new = (line[: m.start(2)] + str(want.date)
+               + line[m.end(2): m.start(4)] + str(want.version) + line[m.end(4):])
+    else:
+        old = m.group(2)
+        new = line[: m.start(2)] + str(want.date) + line[m.end(2):]
+    return new, old
+
+
+def _is_observation_slot(line: str) -> bool:
+    """这一行是不是"现读于"那类观测槽（四个生成点 + 11 个 `.4` 首行）。"""
+    return (line.startswith("**现读于 ")
+            or line.startswith("## R0.1 [附录·实测]")
+            or line.startswith("**handler 的形态**")
+            or bool(_S3_ROW_RE.match(line)))
 
 
 def _counts(items: list) -> tuple[dict[str, int], dict[str, int], int]:
@@ -424,7 +573,8 @@ def check(doc: Path, *, roles: tuple[str, ...] | None = None,
 # 只写两类东西，散文一个字不碰：
 #   1. 数值槽：标题里的条数、表格里的读数、逐件清单/拿不到的分组与合计、LIVE-READINGS
 #      的 `cli_tools_*` 那几个键；
-#   2. 那几节第一行的观测日期与版本号（`DATE_STAMP` / `VERSION_STAMP`）。
+#   2. 观测声明（`现读于 <日期>（p<版本>`）—— 只在人显式给 `--date-stamp/--version-stamp`
+#      时才写；不给就沿用文档里现有的那一行、一个字都不改（见文件上方"观测声明"那一段）。
 # 手写散文里的口径、理由、历史留痕一律原样留着 —— 它们不是读数。
 
 _SE_ORDER = ("read", "write_local", "none")
@@ -552,13 +702,16 @@ def _group_line(names: set[str]) -> str:
     return " · ".join(parts)
 
 
-def _readon_line(role: str) -> str:
+def _readon_line(role: str, stamp: Stamp) -> str:
     """每一节第一行那句"现读于 …"，带一条能跑的复跑命令。
+
+    `stamp` 必须是显式给的那一对（或这一行现有的那一对）—— 本函数不提供缺省值：
+    观测声明没有"默认"。
 
     主控 M 是特例：`cli tools --role` 的 choices 里没有 M（它只收十个可召唤角色），
     所以 M 那一节给的是进程内那条 `for_role("M")`，与正文 §M.4 的说法一致。
     """
-    head = (f"**现读于 {DATE_STAMP}（{VERSION_STAMP}，`AGENTFLOW_LEAN_ENABLED=1`）**：")
+    head = f"**现读于 {stamp.core()}，`AGENTFLOW_LEAN_ENABLED=1`）**："
     if role == "M":
         return head + '`build_registry(...).for_role("M")`（`cli tools --role` 的 choices 里没有 M）'
     return head + f"`python -m agentflow.cli tools --role {role}`"
@@ -599,8 +752,17 @@ def refresh_role_specs(text: str, face: dict) -> tuple[str, int]:
     return "\n".join(out) + ("\n" if text.endswith("\n") else ""), hits
 
 
-def refresh_appendix(text: str, face: dict) -> tuple[str, int]:
-    """重写附录里的数值槽：11 节五格与两张清单、§R0.1、§R0.2 标题、§R0.3 五格、§S3 第 1 行。"""
+def refresh_appendix(text: str, face: dict, *,
+                     stamp: Stamp | None = None) -> tuple[str, int]:
+    """重写附录里的数值槽：11 节五格与两张清单、§R0.1、§R0.2 标题、§R0.3 五格、§S3 第 1 行。
+
+    ## 观测声明（`现读于 …`）这一档
+
+    `stamp` 显式给了 ⇒ 四个观测槽（§R0.1 标题 / handler 形态行 / 11 个 `.4` 首行 /
+    §S3 第 1 行）按给的那一对重写；没给 ⇒ 沿用每一行现有的那一对，一个字都不改。
+    读不出观测声明的行原样不动（不猜）—— 见 `_observation_for_write()`。
+    数值槽的写法与改前逐字相同，`stamp` 只决定那半句"谁在哪天看过哪一版"。
+    """
     lines = text.splitlines()
     out: list[str] = []
     role: str | None = None
@@ -615,15 +777,23 @@ def refresh_appendix(text: str, face: dict) -> tuple[str, int]:
         elif ln.startswith("## "):
             role = None
             if ln.startswith("## R0.1 "):
-                new = (f"## R0.1 [附录·实测] {face['total']} 个工具的公共事实"
-                       f"（机械读数，现读于 {DATE_STAMP}（{VERSION_STAMP}，"
-                       f"`AGENTFLOW_LEAN_ENABLED=1`））")
+                want, _why = _observation_for_write(ln, stamp)
+                new = ln if want is None else (
+                    f"## R0.1 [附录·实测] {face['total']} 个工具的公共事实"
+                    f"（机械读数，现读于 {want.core()}，`AGENTFLOW_LEAN_ENABLED=1`））")
             elif ln.startswith("## R0.2 "):
                 new = re.sub(r"与总数 \d+ 无关", f"与总数 {face['total']} 无关", ln)
         elif role is not None:
             own = face["by_role"][role]
             if ln.startswith("**现读于 "):
-                new = _readon_line(role)
+                want, _why = _observation_for_write(ln, stamp)
+                if want is None:
+                    new = ln  # 不许猜：这一行原样不动
+                else:
+                    # 只换日期/版本那几个字符；显式给了值而这一行形态坏了，才用规范行修好它。
+                    new, old_core = _restamp_line(ln, want)
+                    if old_core is None and stamp is not None and stamp.explicit:
+                        new = _readon_line(role, want)
             elif ln.startswith("| 总数 |"):
                 new = f"| 总数 | **{own['total']}** |"
             elif ln.startswith("| `side_effect` |"):
@@ -642,11 +812,15 @@ def refresh_appendix(text: str, face: dict) -> tuple[str, int]:
                 new = (f"**{role} 拿不到**：另 {len(missing)} 件 —— {_group_line(missing)}"
                        "（逐件见正文 §R0 全表；本节只给条数）。")
         if role is None and ln.startswith("**handler 的形态**"):
-            forms = face["forms"]
-            new = (f"**handler 的形态**（现读于 {DATE_STAMP}（{VERSION_STAMP}，"
-                   f"`AGENTFLOW_LEAN_ENABLED=1`））：`functools.partial` "
-                   f"**{forms.get('partial', 0)}** / `lambda` **{forms.get('lambda', 0)}** / "
-                   f"具名闭包 **{forms.get('closure', 0)}**（共 {face['total']}）。")
+            want, _why = _observation_for_write(ln, stamp)
+            if want is None:
+                new = ln  # 不许猜：这一行原样不动
+            else:
+                forms = face["forms"]
+                new = (f"**handler 的形态**（现读于 {want.core()}，"
+                       f"`AGENTFLOW_LEAN_ENABLED=1`））：`functools.partial` "
+                       f"**{forms.get('partial', 0)}** / `lambda` **{forms.get('lambda', 0)}** / "
+                       f"具名闭包 **{forms.get('closure', 0)}**（共 {face['total']}）。")
         elif role is None and ln.startswith("**八角色共有**"):
             new = (f"**八角色共有**（A–H 的交集）：{face['shared_total']} 件 —— "
                    f"{_group_line(set(face['shared_names']))}。")
@@ -674,20 +848,24 @@ def refresh_appendix(text: str, face: dict) -> tuple[str, int]:
                    f"`{_pairs_text(off['ext'], _EXT_ORDER)}` ⇒ {off_non_none} 件） | ⚠️ |")
         elif role is None and re.match(r"^\| 需审批 \|", ln):
             new = f"| 需审批 | 17 / 55 | **{face['appr']} / {face['total']}** | ⚠️ |"
-        elif role is None and re.match(r"^\| 1 \| `python -m agentflow\.cli tools` \|", ln):
-            leaks = "{" + ", ".join(
-                f"'{r}': [{', '.join(repr(n) for n in sorted(w))}]"
-                for r, w in (
-                    (r, {n for n in face["by_role"][r]["names"]
-                         if face["side_by_name"].get(n) == "write_local"})
-                    for r in ("C", "H", "V"))) + "}"
-            dict_text = "{" + ", ".join(
-                f"'{r}': {n}" for r, n in face["counts_by_role"].items()) + "}"
-            verdict = "空 = 正常" if not any(face["leaks"].values()) else "!! 有泄漏"
-            new = (f"| 1 | `python -m agentflow.cli tools` | `工具总数：{face['total']}"
-                   f"（已装模块 {face['modules']}…）`；`各角色工具数：{dict_text}`；"
-                   f"`只读角色写工具泄漏：{leaks}（{verdict}）`（现读于 {DATE_STAMP}；"
-                   f"Lean 关着时是 `工具总数：{face['lean_off']['total']}`） | 0 |")
+        elif role is None and _S3_ROW_RE.match(ln):
+            want, _why = _observation_for_write(ln, stamp)
+            if want is None:
+                new = ln  # 不许猜：这一行原样不动
+            else:
+                leaks = "{" + ", ".join(
+                    f"'{r}': [{', '.join(repr(n) for n in sorted(w))}]"
+                    for r, w in (
+                        (r, {n for n in face["by_role"][r]["names"]
+                             if face["side_by_name"].get(n) == "write_local"})
+                        for r in ("C", "H", "V"))) + "}"
+                dict_text = "{" + ", ".join(
+                    f"'{r}': {n}" for r, n in face["counts_by_role"].items()) + "}"
+                verdict = "空 = 正常" if not any(face["leaks"].values()) else "!! 有泄漏"
+                new = (f"| 1 | `python -m agentflow.cli tools` | `工具总数：{face['total']}"
+                       f"（已装模块 {face['modules']}…）`；`各角色工具数：{dict_text}`；"
+                       f"`只读角色写工具泄漏：{leaks}（{verdict}）`（现读于 {want.date}；"
+                       f"Lean 关着时是 `工具总数：{face['lean_off']['total']}`） | 0 |")
         if new != ln:
             hits += 1
         out.append(new)
@@ -727,38 +905,135 @@ def refresh_dev_spec(text: str, face: dict) -> tuple[str, int]:
     return "\n".join(out) + ("\n" if text.endswith("\n") else ""), hits
 
 
-#: `--write` 的三个落点：(短名, 相对路径, 重写函数)。
+#: `--write` 的三个落点：(短名, 相对路径, 重写函数, 有没有观测声明槽)。
 #: 短名给 `--only` 用：并发的每一条路只写自己负责的生成物，别因为"顺手"就把别人
 #: 正改着的那份文档按另一档重写一遍。
-_WRITE_TARGETS: tuple[tuple[str, Path, Callable[[str, dict], tuple[str, int]]], ...] = (
-    ("role-specs", DOC_REL, refresh_role_specs),
-    ("appendix", _APPENDIX_REL, refresh_appendix),
-    ("dev-spec", _DEV_SPEC_REL, refresh_dev_spec),
+#: 第四格显式分开"这份生成物里有没有 `现读于` 那一类槽"，比给另外两个重写函数塞一个
+#: 用不上的 `stamp` 参数诚实：只有附录带观测声明，`ROLE-SPECS.md` 与 `DEVELOPMENT-SPEC.md`
+#: 里一个都没有。
+_WRITE_TARGETS: tuple[tuple[str, Path, Callable[..., tuple[str, int]], bool], ...] = (
+    ("role-specs", DOC_REL, refresh_role_specs, False),
+    ("appendix", _APPENDIX_REL, refresh_appendix, True),
+    ("dev-spec", _DEV_SPEC_REL, refresh_dev_spec, False),
 )
 
 
+class WriteReport(list):
+    """`write_readings()` 的返回值：`[(相对路径, 改了几处)]` + 一条观测声明读数 `.stamp`。
+
+    为什么是 `list` 的子类：既有判据
+    `tests/test_role_specs_complete.py::test_adding_one_tool_costs_exactly_one_row`
+    对着返回值做 `dict(write_readings(...))`，换形状会把它弄红 —— 那与本改动的题目无关。
+    所以"可迭代、可 `dict()`"保持不变，把这一次写入有没有动"现读于"挂成 `.stamp`
+    （键名见 `_stamp_reading()` 的返回值）。
+    """
+
+    def __init__(self, rows: list[tuple[str, int]], stamp: dict):
+        super().__init__(rows)
+        self.stamp = stamp
+
+
+def _stamp_reading(pairs: list[tuple[str, str | None, str | None]],
+                   kept: int, unreadable: list[dict],
+                   *, stamp: Stamp) -> dict:
+    """把逐行比出来的差异折成这次的观测声明读数（键名就是给下游读的接口）。
+
+    键：
+    - `stamp_mode`：`"preserve"`（人没给 ⇒ 沿用文档里现有的）或 `"explicit"`；
+    - `stamp_written`：这一次写入有没有改任何一处观测声明；
+    - `stamp_lines_changed` / `stamp_lines_kept`：改了几处 / 原样留了几处；
+    - `target_date_stamp` / `target_version_stamp`：人显式给的那一对（保留档为 `None`）；
+    - `stamp_changes`：`[{"file", "old", "new", "lines"}]` —— 改了的话新旧值都在这儿；
+    - `stamp_unreadable`：`[{"file", "line"}]` —— 是观测槽但读不出日期/版本 ⇒ 原样未写
+      （不许猜）。空表示每一处观测槽都读得出来。
+    """
+    changes: dict[tuple[str | None, str | None], dict] = {}
+    for rel, old, new in pairs:
+        rec = changes.setdefault((old, new), {"file": rel, "old": old, "new": new, "lines": 0})
+        rec["lines"] += 1
+    return {
+        "stamp_mode": "explicit" if stamp.explicit else "preserve",
+        "target_date_stamp": stamp.date,
+        "target_version_stamp": stamp.version,
+        "stamp_written": bool(changes),
+        "stamp_lines_changed": sum(r["lines"] for r in changes.values()),
+        "stamp_lines_kept": kept,
+        "stamp_changes": list(changes.values()),
+        "stamp_unreadable": unreadable,
+    }
+
+
+def format_stamp_reading(reading: dict) -> str:
+    """把 `_stamp_reading()` 的读数折成一行人话（`--write` 打在 stderr 的那一行）。"""
+    if reading["stamp_written"]:
+        moved = "；".join(f"{c['old']} → {c['new']} × {c['lines']} 处"
+                          for c in reading["stamp_changes"])
+        text = f"已改 {moved}；保留 {reading['stamp_lines_kept']} 处"
+    elif reading["stamp_mode"] == "explicit":
+        got = Stamp(reading["target_date_stamp"], reading["target_version_stamp"]).core()
+        if reading["stamp_lines_kept"]:
+            text = f"已改 0 处（文档里本来就等于传入的 {got}）；保留 {reading['stamp_lines_kept']} 处"
+        else:
+            text = "已改 0 处：这份文档里一处`现读于`槽都没找到（传了值也没有落点）"
+    elif reading["stamp_lines_kept"]:
+        text = (f"保留（{reading['stamp_lines_kept']} 处观测声明一字未改："
+                "不传 --date-stamp/--version-stamp ⇒ 观测声明要人给，工具不猜）")
+    else:
+        text = "保留（这份文档里一处`现读于`槽都没有，本次没有观测声明可保留）"
+    if reading["stamp_unreadable"]:
+        where = "、".join(f"{u['file']}:{u['line']}" for u in reading["stamp_unreadable"])
+        text += f"；另有 {len(reading['stamp_unreadable'])} 处观测槽读不出日期/版本，原样未写（{where}）"
+    return text
+
+
 def write_readings(*, root: Path, face: dict,
-                   only: tuple[str, ...] | None = None) -> list[tuple[str, int]]:
-    """把生成物的数值槽重写成 `face` 的现算值；返回 `[(相对路径, 改了几处)]`。
+                   only: tuple[str, ...] | None = None,
+                   stamp: Stamp | None = None) -> WriteReport:
+    """把生成物的数值槽重写成 `face` 的现算值；返回 `WriteReport`。
+
+    `WriteReport` 是 `[(相对路径, 改了几处)]`（可直接 `dict()`）+ 观测声明读数 `.stamp`
+    （键名见 `_stamp_reading()`）：这一次写入有没有动"现读于"那一行、动了写新旧值。
 
     幂等：同一份 `face` 跑两遍，第二遍每一项都是 0 处改动。
-    只碰数值槽与那几节第一行的观测日期，散文与历史留痕一个字不动。
+    数值槽照改；观测声明只在 `stamp` 显式给出时才写，否则沿用文档里现有的那一行
+    （`stamp=None` = 保留，与改前的缺省行为相比只少写了那一句、不多写一个字）。
+    散文与历史留痕一个字不动。
 
-    `only` 给短名（见 `_WRITE_TARGETS`），`None` = 三份都写。缺省行为与改前一致；
+    `only` 给短名（见 `_WRITE_TARGETS`），`None` = 三份都写；
     并发的路用 `--only` 把写面收到自己负责的那一份上。
     """
+    st = stamp if stamp is not None else Stamp()
     docs = [t for t in _WRITE_TARGETS if only is None or t[0] in only]
     changed: list[tuple[str, int]] = []
-    for _name, rel, fn in docs:
+    moved: list[tuple[str, str | None, str | None]] = []
+    unreadable: list[dict] = []
+    kept = 0
+    for _name, rel, fn, has_stamp in docs:
         path = root / rel
         if not path.is_file():
             continue
         old = path.read_text(encoding="utf-8")
-        new, hits = fn(old, face)
+        new, hits = fn(old, face, stamp=st) if has_stamp else fn(old, face)
+        old_lines, new_lines = old.splitlines(), new.splitlines()
+        # 观测声明读数：逐行对齐，只比"日期（版本"这一小段，不看数值槽 ——
+        # 一行可能既带数值又带声明（§R0.1 标题），那时"数字被追平"与"声明被改"是两件事。
+        if len(old_lines) == len(new_lines):
+            for i, (a, b) in enumerate(zip(old_lines, new_lines), 1):
+                if not _is_observation_slot(a) and not _is_observation_slot(b):
+                    continue
+                ca, cb = _read_stamp(a), _read_stamp(b)
+                if ca is None and cb is None:
+                    unreadable.append({"file": rel.as_posix(), "line": i})
+                elif ca is not None and cb is not None and ca.core() == cb.core():
+                    kept += 1
+                else:
+                    moved.append((rel.as_posix(),
+                                  ca.core() if ca is not None else None,
+                                  cb.core() if cb is not None else None))
         if new != old:
             path.write_text(new, encoding="utf-8", newline="\n")
         changed.append((rel.as_posix(), hits))
-    return changed
+    return WriteReport(changed, _stamp_reading(moved, kept, unreadable, stamp=st))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -773,7 +1048,9 @@ def main(argv: list[str] | None = None) -> int:
         "--write", action="store_true",
         help=("把生成物里的数值槽重写成这一次的现算值（幂等）：正文 §R0 标题与 11 个 `.4` 标题、"
               "附录 §R0.1/§R0.2 标题/§R0.3 五格/§S3 第 1 行/11 节五格与两张清单、"
-              f"`{_DEV_SPEC_REL.as_posix()}` 的 `cli_tools_*` 键。只碰数值槽与观测日期，"
+              f"`{_DEV_SPEC_REL.as_posix()}` 的 `cli_tools_*` 键。只碰数值槽，"
+              "**观测声明（现读于 …）只在显式给 --date-stamp/--version-stamp 时才写**；"
+              "不给就沿用文档里现有的那一行、一个字都不改。"
               "散文与历史留痕一个字不动。装配前先钉到生成物声明的那一档（Lean 开）："
               "没声明档位就自设，显式声明关档就受控拒（退出码 2，一个字都不写）。"
               "写完照常跑一次门并返回它的退出码 —— "
@@ -781,9 +1058,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--only", action="append", default=None,
-        choices=[name for name, _rel, _fn in _WRITE_TARGETS],
+        choices=[t[0] for t in _WRITE_TARGETS],
         help=("只重写其中一份生成物（可重复）：role-specs / appendix / dev-spec。缺省三份都写。"
               "并发的路各写各的生成物时用它，别顺手把别人正改着的文档按另一档重写一遍。"
+              "只对 --write 有意义。"),
+    )
+    ap.add_argument(
+        "--date-stamp", default=None, metavar="YYYY-MM-DD",
+        help=("附录里那句『现读于 <日期>（p<版本>』的**日期**，例如 2026-11-28。"
+              "它是观测声明（谁在哪天逐格看过这些数字），工具算不出来，只能人给。"
+              "与 `--version-stamp` 必须成对给。**不给就沿用文档里现有的那一行，一个字都不改**"
+              "（不传时不许猜）。只对 --write 有意义。"),
+    )
+    ap.add_argument(
+        "--version-stamp", default=None, metavar="pNNN",
+        help=("上面那半句的**版本号**，例如 p343。与 `--date-stamp` 必须成对给；"
+              "只给一个会以退出码 2 受控拒（零写入）—— 缺一半就得替另一半猜。"
               "只对 --write 有意义。"),
     )
     ap.add_argument(
@@ -810,6 +1100,19 @@ def main(argv: list[str] | None = None) -> int:
         # 以为"只检查了其中一份"——那是一次静默的空操作，按没查成处理。
         print("[unknown] --only 只对 --write 有意义：不给 --write 时它一份都不会写", file=sys.stderr)
         return 2
+    stamp_given = args.date_stamp is not None or args.version_stamp is not None
+    if stamp_given and not args.write:
+        # 同上：观测声明那两个开关只对 `--write` 有意义。不给 `--write` 时收下它们
+        # 却什么也不做，是最容易读成"已经按这一天重写过"的假绿。
+        print("[unknown] --date-stamp/--version-stamp 只对 --write 有意义："
+              "不给 --write 时它们一个字节都不会写", file=sys.stderr)
+        return 2
+    stamp, stamp_why = parse_stamp(args.date_stamp, args.version_stamp)
+    if stamp is None:
+        # 受控拒：缺一半 / 形态不成立。在任何写盘动作之前返回，零写入。
+        print(f"[refused] {stamp_why}", file=sys.stderr)
+        return 2
+    write_report: WriteReport | None = None
     if args.write:
         # 装配之前先钉档：生成物的标签声明的是 Lean 开，而产品缺省是关。
         # 不钉的话，默认 shell 里跑 --write 就是"关档数字 + 开档标签"。
@@ -828,11 +1131,15 @@ def main(argv: list[str] | None = None) -> int:
             print("[refused] 装配出来的不是生成物声明的那一档 ⇒ 一个字都不写："
                   + "；".join(tier_problems), file=sys.stderr)
             return 2
-        for rel, hits in write_readings(root=root, face=face,
-                                       only=tuple(args.only) if args.only else None):
+        write_report = write_readings(root=root, face=face,
+                                      only=tuple(args.only) if args.only else None,
+                                      stamp=stamp)
+        for rel, hits in write_report:
             # 走 stderr：`--write` 与 `--json` 同时给时，stdout 只许留那份 JSON
             # （外壳四格 / 下游 `json.loads` 都不接受前面多一行人话）。
             print(f"[write] {rel}: {hits} 处", file=sys.stderr)
+        # 这一次写入到底有没有动"现读于"：改了写新旧值，没改写"保留"。
+        print(f"[write] 现读于：{format_stamp_reading(write_report.stamp)}", file=sys.stderr)
     live: dict[str, int] | None = None
     live_reason = ""
     live_role_list: tuple[str, ...] | None = None
@@ -881,6 +1188,12 @@ def main(argv: list[str] | None = None) -> int:
     code = {"ok": 0, "incomplete": 1, "unknown": 2}[result["verdict"]]
 
     if args.json:
+        if write_report is not None:
+            # 机器读数：这次写入了哪几份、各改几处、以及有没有动"现读于"（新旧值）。
+            result["write"] = {
+                "files": [{"path": rel, "hits": hits} for rel, hits in write_report],
+                "stamp": write_report.stamp,
+            }
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print(f"[{result['verdict']}] {doc}")

@@ -22,57 +22,67 @@ from ..agentspec import (
 )
 from ..experiment_methods import COMPUTATIONAL_METHODS
 
+#: `run_experiment` 的参数面：**唯一一份**。`run_script_experiment` 与它同一份
+#: （2026-11-28，E-2）：别名一旦只有"三个必填"，模型就会以为「脚本」是一条独立的弱入口，
+#: 穷举证据从那一格交不进去（传 `exhaustive` / `certificate` 会被
+#: `additionalProperties: false` 拒）—— 同一个实现、两套参数面，就是"说得到、做不到"。
+#: 现在两个动作共用这一个 dict 对象，判据要求 `params` 逐键相等（不是"差不多"）。
+_RUN_EXPERIMENT_PARAMS = _obj(
+    {"claim": _S, "claim_key": _S, "script_path": _S, "params": _OBJ,
+     # `method` 的枚举是 E 收得下的三种计算法（`COMPUTATIONAL_METHODS`），
+     # 不是 `schema.EXPERIMENT_METHODS` 全表：`formal` 仍留在 schema 里（L 的
+     # `formal.record` 要写那张表），但 `AgentE.run_experiment` 第一句就以
+     # `formal_not_in_e` 拒它 ⇒ 广告一个必然被拒的值，模型就会按 schema 传参、
+     # 再拿回一次拒绝。工具面同轮改
+     # （`verify_tools.py` 的 `verify.run_experiment`）；常量落在中立模块
+     # `experiment_methods.py`，因为从 `agent_e._support` 取它会成环。
+     "method": {"type": "string", "enum": list(COMPUTATIONAL_METHODS)},
+     "for_question_id": _S, "timeout": _I,
+     # `sleep` 不在真实 `AgentE.run_experiment` 的具名形参里，它也不收
+     # `inspect.Parameter.VAR_KEYWORD`（`inspect.signature` 上
+     # 既没有 sleep、也没有那一档）⇒ 它是本表与替身夹具之间唯一的接缝，
+     # 逐条登记在下面的 `PARAM_SEAMS` 里（带理由串）。
+     # 保留声明而不是删掉它的理由（两个方向都写在接缝表那一行里）：
+     # 替身/夹具按同一份 schema 声明参数时，"多传一个 sleep 就被拒"
+     # 会逼测试去绕过参数校验 —— 而绕过校验的测试就不再测那条链路了。
+     # 导入期交叉断言（`assert_capabilities` 第 [8] 条）核这一格：
+     # 声明了而实现不收、又不登记 ⇒ `import agentflow.capabilities` 直接失败。
+     # `run_script_experiment` 的实现收 `**kw`，所以它那一侧不需要再接缝。
+     "sleep": _N,
+     # `certificate` / `search_bound` 是
+     # `schema.Experiment` 硬约束 2c/2d 要求的事实，而「这一层不声明它们」
+     # ⇒ 模型看不见、也就永远满足不了（method='exhaustive_search' 会直接
+     # 报「必须给出 certificate」）。方法层与工具层同轮接上。
+     "certificate": _OBJ,
+     "search_bound": _OBJ,
+     # 穷举证明的三格凭据必须在声明面上：提示词要求 E 跑之前先报三件套 + 把
+     # `exhaustive` 写成布尔，声明面没有这几格 ⇒ 模型只能传空 params，②③ 落不成
+     # （穷举实验只能落成 cross_check）。
+     # 四格全部可选（非穷举的实验不该被逼填），但穷举那一档要收得下：
+     # 工具 schema（`verify_tools.py` 的 `verify.run_experiment`）与
+     # `AgentE.run_experiment` 同轮加了同名同类型的四格 —— 两层对账会强制一致。
+     # 缺 design / enumeration / exhaustive 任何一格 ⇒ 这条证据落 cross_check
+     # （判据本体是 `numericproof.exhaustion_problems`，不在这张表里重写一份）。
+     "design": _S,
+     "enumeration": _S,
+     "exhaustive": _B,
+     "search_space": _S,
+     # 这一条命题的种类标签（theorem / lemma /
+     # proposition / corollary / conjecture / example），可选。它只进形态闸的
+     # `kind` 与 e-proof 手稿的 `- 证据种类：` 那一行（B 收录时按它落
+     # `statements.kind`），不参与等级判定 —— `example` 与 `lemma` 走同一条
+     # 升档路，为它单开一档就是给一个标签加特殊分支。工具 schema 与
+     # `AgentE.run_experiment` 同轮加同名同类型的一格（两层对账会强制一致）。
+     "kind": _S},
+    ("claim", "claim_key", "script_path"))
+
 #: 本角色的动作表。
 ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
         "E", "run_experiment",
-        "跑一个实验脚本并登记一行 experiments（证据等级由凭据机械约束，不由脚本自报）",
-        _obj({"claim": _S, "claim_key": _S, "script_path": _S, "params": _OBJ,
-              # `method` 的枚举是 E 收得下的三种计算法（`COMPUTATIONAL_METHODS`），
-              # 不是 `schema.EXPERIMENT_METHODS` 全表：`formal` 仍留在 schema 里（L 的
-              # `formal.record` 要写那张表），但 `AgentE.run_experiment` 第一句就以
-              # `formal_not_in_e` 拒它 ⇒ 广告一个必然被拒的值，模型就会按 schema 传参、
-              # 再拿回一次拒绝。工具面同轮改
-              # （`verify_tools.py` 的 `verify.run_experiment`）；常量落在中立模块
-              # `experiment_methods.py`，因为从 `agent_e._support` 取它会成环。
-              "method": {"type": "string", "enum": list(COMPUTATIONAL_METHODS)},
-              "for_question_id": _S, "timeout": _I,
-              # `sleep` 不在真实 `AgentE.run_experiment` 的具名形参里，它也不收
-              # `inspect.Parameter.VAR_KEYWORD`（`inspect.signature` 上
-              # 既没有 sleep、也没有那一档）⇒ 它是本表与替身夹具之间唯一的接缝，
-              # 逐条登记在下面的 `PARAM_SEAMS` 里（带理由串）。
-              # 保留声明而不是删掉它的理由（两个方向都写在接缝表那一行里）：
-              # 替身/夹具按同一份 schema 声明参数时，"多传一个 sleep 就被拒"
-              # 会逼测试去绕过参数校验 —— 而绕过校验的测试就不再测那条链路了。
-              # 导入期交叉断言（`assert_capabilities` 第 [8] 条）核这一格：
-              # 声明了而实现不收、又不登记 ⇒ `import agentflow.capabilities` 直接失败。
-              "sleep": _N,
-              # `certificate` / `search_bound` 是
-              # `schema.Experiment` 硬约束 2c/2d 要求的事实，而「这一层不声明它们」
-              # ⇒ 模型看不见、也就永远满足不了（method='exhaustive_search' 会直接
-              # 报「必须给出 certificate」）。方法层与工具层同轮接上。
-              "certificate": _OBJ,
-              "search_bound": _OBJ,
-              # 穷举证明的三格凭据必须在声明面上：提示词要求 E 跑之前先报三件套 + 把
-              # `exhaustive` 写成布尔，声明面没有这几格 ⇒ 模型只能传空 params，②③ 落不成
-              # （穷举实验只能落成 cross_check）。
-              # 四格全部可选（非穷举的实验不该被逼填），但穷举那一档要收得下：
-              # 工具 schema（`verify_tools.py` 的 `verify.run_experiment`）与
-              # `AgentE.run_experiment` 同轮加了同名同类型的四格 —— 两层对账会强制一致。
-              # 缺 design / enumeration / exhaustive 任何一格 ⇒ 这条证据落 cross_check
-              # （判据本体是 `numericproof.exhaustion_problems`，不在这张表里重写一份）。
-              "design": _S,
-              "enumeration": _S,
-              "exhaustive": _B,
-              "search_space": _S,
-              # 这一条命题的种类标签（theorem / lemma /
-              # proposition / corollary / conjecture / example），可选。它只进形态闸的
-              # `kind` 与 e-proof 手稿的 `- 证据种类：` 那一行（B 收录时按它落
-              # `statements.kind`），不参与等级判定 —— `example` 与 `lemma` 走同一条
-              # 升档路，为它单开一档就是给一个标签加特殊分支。工具 schema 与
-              # `AgentE.run_experiment` 同轮加同名同类型的一格（两层对账会强制一致）。
-              "kind": _S},
-             ("claim", "claim_key", "script_path")),
+        "跑一个实验脚本并登记一行 experiments（证据等级由凭据机械约束，不由脚本自报）；"
+        "`method` 三档：numeric / symbolic / exhaustive_search",
+        _RUN_EXPERIMENT_PARAMS,
         "dict（experiment_id / result / evidence_kind / …）",
         side_effect="write_local", handler_name="run_experiment",
         # 它执行调用方给的脚本，所以逐动作的 external 就是 `exec`。
@@ -106,9 +116,14 @@ ACTIONS: tuple[ActionSpec, ...] = (
 
     ActionSpec(
         "E", "run_script_experiment",
-        "`run_experiment` 的便捷封装（脚本路径必填）",
-        _obj({"claim": _S, "claim_key": _S, "script_path": _S},
-             ("claim", "claim_key", "script_path")),
+        # E-2（2026-11-28）：参数面与 `run_experiment` **同一份**（同一个 dict 对象）。
+        # 摘要不再写"便捷封装（脚本路径必填）"—— 那句话会让模型以为"脚本"是一条只收三个
+        # 必填的独立入口，从而在穷举证据上撞 `additionalProperties: false`。它是别名，
+        # 不是弱一档的第二条路：穷举的三格凭据（`method` / `exhaustive` / `certificate`）
+        # 在这一格上一样交得进去。
+        "`run_experiment` 的别名：参数面与它**同一份**（穷举证据也走 `method` / "
+        "`exhaustive` / `certificate`）",
+        _RUN_EXPERIMENT_PARAMS,
         "dict", side_effect="write_local", handler_name="run_script_experiment",
     ),
 )
@@ -144,8 +159,8 @@ SPEC = AgentSpec(
             "不必证明叫不醒（`why` 必填、逐字进留痕）。",
             "**方法学（一条断言怎么拆成可判实验）**：① 先把它写成可判 claim —— 对象、范围、判据三样都写进 "
             "`verify.run_experiment` 的 `claim` 与 `params`，写不全就先别跑（跑出来的数没人能判）；"
-            "② 选方法并说清为什么够 —— `experiments.method` 取 numeric / exhaustive / formal，只有穷举才给 "
-            "`exhaustive=true` 与 `certificate` / `search_bound`（别的 method 填它们会被拒）；"
+            "② 选方法并说清为什么够 —— `experiments.method` 只取 numeric / symbolic / exhaustive_search，"
+            "只有穷举才给 `exhaustive=true` 与 `certificate` / `search_bound`（别的 method 填它们会被拒）；"
             "③ 反例优先 —— 先设计能推翻的方案，`result=refutes` 必须带非空 "
             "`experiments.counterexample`，没有反例的证否不许交；④ 脚本先说结论 —— 程序落 `code/`，"
             "stdout 打一行 `REPRO_RESULT: {...}` 报 result / bound / strategy / scaling，读数记进 "
@@ -207,43 +222,26 @@ SPEC = AgentSpec(
             # （签名与档位）与 `exhaustionreport`（`out/experiments/<实验号>/exhaustion.md`
             # 那份读数）；这一段只是把那一份口径写进 E 的提示词，不另立判据。它与后面那几条
             # 的分工：这一条讲穷举的协议，上面那几条讲数值实验的写法。
-            "**穷举要按一份协议跑**（业主 2026-10-23：纯数值实验把整个命题穷尽验证掉时也算证明，理由是穷举、签名是那份程序）："
-            "① 跑之前先报三件套 —— 搜索空间（多大、这个数是怎么算出来的）、穷尽的判据（`exhaustive` 要写成布尔 "
-            "`true`（**顶格参数**，不是塞进 `observations` 里），并说清为什么不漏：用了哪些对称性 / 剪枝、为什么这些剪枝不丢解）、边界处理（n 的上界或区间端点在哪儿、"
-            "边界那一档由谁覆盖）；三件都要写进实验结果，缺一件就不算穷举。② 证明栏只写 ③ 穷举论证"
-            "（2026-11-08：① 程序地址住实验行的 `code_path`、② 程序设计思路住 `observations[\"design\"]`，"
-            "两段都不再抄进证明栏）；落点固定是 `out/experiments/<实验号>/exhaustion.md` —— 三块齐全、署名 `作者：E`、"
-            "并写出那条 `exp:<实验号>` 编号；报告没落成或三块不齐，这一条最多是「有数值实验支持」。③ 跑出穷举证据之后"
-            "立刻派 V 会审（E → V 是直接边，用 `summon` 唤起 V）：送审要把**手稿路径**一起交上去 —— "
-            "`verify_proof(..., proof_manuscript=...)`（这时不给 `statement_id`：这一条还没在册），与证明栏（那一段穷举论证）、只读读数一起交给它；"
-            "不带稿 ⇒ 这一档只给「看过、没签」（`numeric_evidence_reviewed_not_signed`），"
-            "`verifications/pending/` 也不落一行。真凭据是 **V 台账那一行**"
-            "（`verifications/pending/<对象sha>.jsonl` 或 `verifications/<号>.jsonl`）；`observations.e_signature` 只是**结构标记**，"
-            "不算第三方签字，你自己签不了。"
-            # 收工门按签拦、不按计时器拦；签成立那一刻稿就置为已提交（签触发，复用 `mss:` 记号）。
-            "**送审之后这一趟还不能收工**：收工门按签拦 —— `e-proof` 稿没有现行的 V 签、"
-            "且这一条没被撤销 ⇒ 受控拒（`e-num` 那一档只拦无稿：有稿无签是正常的）。"
-            "**V 判「成立」的那一刻这份穷举稿就已经置为已提交**（框架在签发时写 `mss:` 记号、"
-            "`via=sign_issued`，收工再扫一次、幂等不重复），不需要你再手动提交；"
-            "判「有毛病」就按缺陷改稿/补读数、重送 V 再等下一次结论。要等就挂 "
-            "`clock.timer_start(wait_for=<V 的名册名或刚派出的 V 的编号>, "
-            "reason=<等它回什么结论>)`，别空转、也别「过一会儿再看」。"
-            "④ 不完全的实验（抽样、只扫了一批点、`exhaustive` 不是布尔 `true`）"
-            "只能记「有数值实验支持」（`strong_conjecture`），不许写成「已证明」或「定理」，也不许自己把这一条的等级报到 `theorem` —— 这是业主点名的分界。"
-            "⑤ 普通数值实验也落一份手稿（业主 2026-11-08）：`run_experiment` 会给每一次有命题的实验落 "
-            "`work/E/e-num-<实验号>.md`（`## 命题` + `## 数值结果`；程序只引用实验行的 `code_path`，不抄进正文）。"
-            "这一族**不过 V** —— 它是给 D 提交「有数值实验支持的强猜想」时引用的；穷举那一档仍落 "
-            "`manuscripts/E/e-proof-<实验号>.md`，并照 ③ 派 V。"
-            # ④ 之后还差最后一步：上报（不是自己去入库）。代码侧的真身是
-            # `numericproof.INDEX_*` 那四格（D 报告里的一行）＋ B 的入库闸
-            # （`numericproof.filing_problems` 顺索引取对象、核 `evidence_sha256` 与 `v_signature`）。
-            "⑥ 拿到 V 的签之后**上报父代理，不要自己去入库**：把（那份程序的相对路径 + 你写的 ②③ + V 的签）"
-            "一起交上去 —— **父是 D 就报 D；父是 M 就报 M，由 M 派 D/B**。这是**上报**（向上找 D）而不是向下派 D："
-            "D 会把这一条写进它的报告的**索引四格**（论文对应表由 G 落；`evidence_kind`＝`report`、`evidence_path`＝你那份 "
-            "`out/experiments/<实验号>/exhaustion.md`、`evidence_sha256`＝它的字节 sha256、`v_signature`＝"
-            "`{verdict, sha256}`），再由 D 派 B 入库。**你既不要写对应表，也不要自己去找 B 的 "
-            "`register_statement`**：B 认的是 D 报告里那一行索引，缺了它，你这份证据只能被记成「有数值实验支持」——"
-            "那不是证据不行，是目录里没有 E 那本的条目。",
+            "**穷举要按一份协议跑**（业主 2026-10-23：纯数值实验把整个命题穷尽验证掉时也算证明，理由是穷举、签名是那份程序）：① 跑之前先报三件套 —— 搜索空间（多大、这个数是怎么算出来的）、穷尽的判据（`exhaustive` 要写成布尔 `true`（**顶格参数**，不是塞进 `observations` 里），并说清为什么不漏：用了哪些对称性 / 剪枝、为什么这些剪枝不丢解）、边界处理（n 的上界或区间端点在哪儿、边界那一档由谁覆盖）；"
+            "三件都要写进实验结果，缺一件就不算穷举。② 证明栏只写 ③ 穷举论证（2026-11-08：① 程序地址住实验行的 `code_path`、② 程序设计思路住 `observations[\"design\"]`，两段都不再抄进证明栏）；"
+            "落点固定是 `out/experiments/<实验号>/exhaustion.md` —— 三块齐全、署名 `作者：E`、并写出那条 `exp:<实验号>` 编号；报告没落成或三块不齐，这一条最多是「有数值实验支持」。"
+            "跑完的**回执三格**各回答一件事：`experiment_id`（`experiments` 那一行 —— 跑没跑、读数多少）、`report_path`＋`report_sha256`（②③ 报告）、`proof_manuscript`＋`manuscript_sha256`（**V 的签盖在这一份正文上**，`## 证明` 那一节就是证明栏三段）；"
+            "把 `proof_manuscript` 记下来，下一步要用它。③ 跑出穷举证据之后立刻派 V 会审（E → V 是直接边，用 `summon` 唤起 V）：送审要把**手稿路径**一起交上去 —— `verify_proof(..., proof_manuscript=...)`（这时不给 `statement_id`：这一条还没在册），与证明栏（那一段穷举论证）、只读读数一起交给它；"
+            "不带稿 ⇒ 这一档只给「看过、没签」（`numeric_evidence_reviewed_not_signed`），`verifications/pending/` 也不落一行。真凭据是 **V 台账那一行**（`verifications/pending/<对象sha>.jsonl` 或 `verifications/<号>.jsonl`；"
+            "没号也能签，B 登记拿到号后按正文 sha 认领，`verification_id` / `at` / `proof_sha256` 三票齐）；`observations.e_signature` 只是**结构标记**，不算第三方签字，你自己签不了。"
+            "**V 对穷举证据走七项机械会审**（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝理由 / 边界 / 是不是真穷尽 / 类别格），这一支的轴由机械会审自己给（`source=exhaustion_report`，不经秘书）；"
+            "**签到位才算过** —— `checked=True` + `proof_unregistered_signed` ⇒ 收方（`secretary:E`）已把签块落进那份稿；`proof_unregistered_rejected` ⇒ 按 `defect_step` 补材料、**再派 V 重审**；"
+            "`checked=False` + `missing_material` ⇒ 没查成、**不是「成立」**；稿上已有盖住同一份正文的签 ⇒ 不重复判、不重复写（一稿一签）。**送审之后这一趟还不能收工**：收工门按签拦 —— `e-proof` 稿没有现行的 V 签、且这一条没被撤销 ⇒ 受控拒（`e-num` 那一档只拦无稿：有稿无签是正常的）。"
+            "**V 判「成立」的那一刻这份穷举稿就已经置为已提交**（框架在签发时写 `mss:` 记号、`via=sign_issued`，收工再扫一次、幂等不重复），不需要你再手动提交；判「有毛病」就按缺陷改稿/补读数、重送 V 再等下一次结论。"
+            "要等就挂 `clock.timer_start(wait_for=<V 的名册名或刚派出的 V 的编号>, reason=<等它回什么结论>)`，别空转、也别「过一会儿再看」。④ 不完全的实验（抽样、只扫了一批点、`exhaustive` 不是布尔 `true`）只能记「有数值实验支持」（`strong_conjecture`），不许写成「已证明」或「定理」，也不许自己把这一条的等级报到 `theorem` —— 这是业主点名的分界。"
+            "**两档不许写成同一级**：一般数值实验（`method` 为 numeric / symbolic / exhaustive_search 之一、抽样、`exhaustive` 不是布尔 `true`）的证据是 `cross_check`、等级最多 `strong_conjecture`；"
+            "穷举证书 + V 的签 ⇒ **`theorem`**（与 Lean **同级**，历史列 `evidence_kind=proof`），**不是** `pre_theorem`（文字证明 + V 的签才停在 `pre_theorem`，它的历史列名是 `proof_review`）；"
+            "穷举那一档不要求先有一份文字证明，V 也不逐行走查它（走七项机械会审）；落签那一刻等级按**现行签**重算（只升不降）—— 所以「穷举 + 签」之后别再按 `pre_theorem` 去理解那一行。"
+            "⑤ 普通数值实验也落一份手稿（业主 2026-11-08）：`run_experiment` 会给每一次有命题的实验落 `work/E/e-num-<实验号>.md`（`## 命题` + `## 数值结果`；"
+            "程序只引用实验行的 `code_path`，不抄进正文）。这一族**不过 V、不拿签** —— 它是给 D 提交「有数值实验支持的强猜想」时引用的；穷举那一档仍落 `manuscripts/E/e-proof-<实验号>.md`，并照 ③ 派 V。"
+            "⑥ 拿到 V 的签之后**上报父代理，不要自己去入库**：把（那份程序的相对路径 + 你写的 ②③ + V 的签）一起交上去 —— **父是 D 就报 D；父是 M 就报 M，由 M 派 D/B**。"
+            "这是**上报**（向上找 D）而不是向下派 D：D 会把这一条写进它的报告的**索引四格**（论文对应表由 G 落；`evidence_kind`＝`report`、`evidence_path`＝你那份 `out/experiments/<实验号>/exhaustion.md`、`evidence_sha256`＝它的字节 sha256、`v_signature`＝`{verdict, sha256}`），再由 D 派 B 入库；"
+            "B 收录时按地址读到这份稿、从稿上读到那一签，并记下它还没洗过（第二阶段再优化、重拿一次 V 签）。**你既不要写对应表，也不要自己去找 B 的 `register_statement`**：B 认的是 D 报告里那一行索引，缺了它，你这份证据只能被记成「有数值实验支持」——那不是证据不行，是目录里没有 E 那本的条目。",
             "**你发现的例子要交出去**：数值实验里撞见的反例 / 玩具例先落 `experiments`（`refutes` 必须带非空 `counterexample`），"
             "**再交 D** 写进研究手稿的「例子与反例」那一节（`E → D` 是直接边）：撞见的那个例子**不落下来就等于没发现**。",
             # 判据：`tests/test_agent_e.py::test_schema_rejects_refutes_without_counterexample`
@@ -255,9 +253,15 @@ SPEC = AgentSpec(
             # tests/test_every_role_knows_it_can_watch_its_children.py。
             "**你能监控自己的直接下级，但只看得见一层**：`trace.children`（不传参数就是看你这一趟名下）"
             "逐个给子任务的状态、被拒次数与类目（`subtask_refusals`）、最近几步（`recent_steps`）、产出是否真落盘"
-            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层。要看更深（例如你想看"
-            "「下级的下级的下级」）就用 `conductor.escalate` 向 M 请求 —— M 的指导**沿绝对编号链逐级由秘书转发**，"
-            "**内容只有链尾（你）看得到**，中间各跳只转发、不读内容；你看到的是指导，不是原始全树数据。",
+            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层（没有出边的角色（C）"
+            "名下不会有子代理 ⇒ 这一件正常就是空的，空 ≠ 没查成）。要看更深（例如「下级的下级的下级」）不是"
+            "`trace.children` 能给的：用 `conductor.escalate` 交给**你的直接父** —— 收件人是这一趟的召唤者，"
+            "**不是 M**；谁召唤你，就发给谁（可能是 M，也可能是中间层：C 的父可能是 B / D / F / G / L，L 的父"
+            "正常是 B）。`need` 一句话说清要父做什么（≤300 字）、`kind` 从受控词表里挑；成功回执是 "
+            "`state=escalated`，**这一趟就此以 `stop_reason=escalated` 收工（退出码 5）** —— 它是把判断交回父，"
+            "不是「问一句再回来接着干」：还想接着做的事必须在调用之前做完。父办不了的会继续往它的父转；"
+            "M 的指导下来时**沿绝对编号链逐级由秘书转发**，**内容只有链尾（你）看得到**，中间各跳只转发、"
+            "不读内容；你看到的是指导，不是原始全树数据。",
             # 计时口径进**每个角色**的政策（不只是 M）：计时类任务申请的形式 = 等待时间
             # （或等待谁）+ 目的（必填）；忘填目的不报错、只要求追加；到点发回「目的 +
             # 等待时间 + 时间到」。工具面的真身是 `tools/clock_tools.py` 那九件

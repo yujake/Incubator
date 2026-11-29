@@ -37,6 +37,9 @@ from .secretary_vocab import (  # noqa: F401 — 这些名字由 secretary_vocab
     V_REPLY_AXIS,
     V_REPLY_VERDICTS,
 )
+from .secretary_signreply import (  # noqa: F401 — 实现在 secretary_signreply.py
+    v_reply_fault_reading,
+)
 
 
 class SignMixin:
@@ -168,14 +171,18 @@ class SignMixin:
                              ) -> dict[str, Any]:
         """这一签发不发（发签决定权在 V 的秘书；2026-11-16 裁定 ①②③）。
 
-        ## 判据只有一层：同一趟送审内的连续 clean 达到门槛
+        ## 判据只有一层：同一份正文的秘书断言累计到门槛
+
         `verifications.review_standing` 现算的读数只作历史回放。门槛 = `sign_counting`
-        现数（系统计次，2026-11-17 业主裁定）：同一 `review_call` 内 `review_pass=1..need`
-        连续 clean 的台账轮数（:func:`sign_counting.count_registered` 从台账现读；跨送审
-        不累计、同号重放不增加）。`within_call` 只是调用方自报的读数 —— 它多了 / 少了一轮
-        都不改变发不发签。门槛够了且这一签的轴是 clean ⇒ 由秘书直接发签，不再问模型
-        （裁定 ③ 删掉了那次"模型点头"）。次数不够 ⇒ `不签发`，同样不问模型（省一次调用，
-        也不给它推翻门槛的机会）。
+        现数（2026-11-17 业主「系统计数落签」；2026-11-28 更正为）同一份正文
+        （稿相对路径 + 正文 sha）按时间跨 `review_call` 累计的秘书断言
+        （:func:`sign_counting.count_registered` → :func:`sign_counting.count_manuscript_history`）：
+        每一轮的 clean / fault 只取自 `secretary_judge.axis`；clean 累计、同号重放不增加；
+        任一 fault 立即终止（跨送审也算）：streak 归零、不发签，把那一轮的 finding
+        交回作者（打回）；读不到不算 clean。`within_call` 只是调用方自报的读数 ——
+        它多了 / 少了一轮都不改变发不发签。门槛够了且这一签的轴是 clean ⇒ 由秘书直接
+        发签，不再问模型（裁定 ③ 删掉了那次"模型点头"）。次数不够或出现过 fault ⇒
+        `不签发`，同样不问模型（省一次调用，也不给它推翻门槛的机会）。
 
         不给 `within_call`、行上也没有 `review_call`（旧直调路径 / 夹具）⇒ 保持历史台账
         地板（`sign_counting.legacy_tail`：台账尾部连续 clean 的条数）；那一档仍要求
@@ -225,6 +232,11 @@ class SignMixin:
             #: 2026-11-17（系统计数）：这一签的门槛是框架从台账现数的那几格。
             #: 键无条件存在（两条分支都写；不给的旧直调那一支是空串 = 没数过）。
             "counted_by": "", "sign_count": {},
+            #: 2026-11-28（业主裁定）：判定主体是秘书断言（`decided_by`），计数单位是
+            #: 同一份正文（`count_unit`，按时间跨送审累计）；发签被历史 fault 拦住时
+            #: `blocked_by_fault` 带着那一轮的 finding（交回作者的材料）。
+            "decided_by": "", "count_unit": "", "crossed_calls": 0,
+            "blocked_by_fault": {}, "fault": False,
             "basis": [], "reading": {}, "cost": {}, "material": {},
             "statement_id": str(statement_id or ""),
             # 2026-11-11：`proof_no` 在 V 签侧退役 —— 这一格不再写（顶层读数同口径）。
@@ -301,8 +313,8 @@ class SignMixin:
         if within is not None or _row_call:
             # ---- 2026-11-17（业主：「是系统计数落签」）----------------------
             #
-            # 门槛只有一个来源：框架从台账现数（同一 `review_call` 内
-            # `review_pass=1..need` 连续 clean，跨送审不累计、同号重放不增加）。
+            # 门槛只有一个来源：框架从台账现数（同一份正文按时间跨送审累计的秘书断言，
+            # fault 立即终止并打回、同号重放不增加、读不到不算 clean）。
             # `within_call`（V 那一趟的 `pass_no`）只作读数：它多一轮 / 少一轮都不
             # 改变发不发签 —— 这正是"决定权在框架"那一条的可测形态。
             from . import sign_counting as _SC
@@ -313,6 +325,10 @@ class SignMixin:
                 review_call=_row_call or str(review_call or ""), need=out["need"])
             out["sign_count"] = dict(counted)
             out["counted_by"] = str(counted.get("counted_by") or "")
+            #: 2026-11-28：判定主体 / 计数单位 / 跨了几个 review_call（读数）。
+            out["decided_by"] = str(counted.get("decided_by") or "")
+            out["count_unit"] = str(counted.get("count_unit") or "")
+            out["crossed_calls"] = int(counted.get("crossed_calls") or 0)
             #: 2026-11-17（业主）：门槛随这一档走 —— E 的单轮会审是 1（实验侧报告不承重），
             #: F / B 仍是 3。计数层给了它用的数，读数就报那个数（不许"数用 1、报 3"）。
             out["need"] = int(counted.get("need") or out["need"])
@@ -321,6 +337,9 @@ class SignMixin:
             out["streak_ok"] = bool(counted.get("ok")) and candidate_ok
             out["basis"] = [
                 f"system_count={out['streak']}", f"need={out['need']}",
+                f"decided_by={out['decided_by'] or '（没读到）'}",
+                f"count_unit={out['count_unit'] or '（没读到）'}",
+                f"crossed_calls={out['crossed_calls']}",
                 (f"within_call={within}（调用方自称，只作读数）" if within is not None
                  else f"review_call={_row_call or '（空）'}"),
                 f"counted_by={out['counted_by'] or '（没读到）'}",
@@ -330,6 +349,26 @@ class SignMixin:
                            reason=("系统计数没查成（"
                                    + str(counted.get("why") or "没有任何读数")
                                    + "）⇒ 不放签（不是「没问题」，也不是「次数不够」）"))
+                self._note_sign_issuance(out, task_id=task_id)
+                return out
+            fault = dict(counted.get("fault") or {})
+            if fault:
+                # ---- 2026-11-28（业主裁定）：同一份正文发签前出现过 fault ⇒ 打回 ----
+                #
+                # 这一支排在"数不够"之前：两者处置不同 —— 这一档不是"再判几轮就到了"，
+                # 而是把那一轮的 finding 交回作者（打回），streak 归零、不发签。
+                out.update(checked=True, issue=False, issued=False,
+                           decision=SIGN_WITHHOLD, streak=0, projected=0,
+                           streak_ok=False, fault=True, blocked_by_fault=fault,
+                           basis=list(out["basis"]) + [
+                               f"fault={fault.get('ledger') or fault.get('path') or '（没文件）'}"
+                               f"@{fault.get('at') or '（没时刻）'}"],
+                           reason=("同一份正文在发签之前已经被秘书断言判过「有毛病」（"
+                                   f"{fault.get('ledger') or fault.get('path') or '（没有文件）'}"
+                                   f" @ {fault.get('at') or '（没记时刻）'}"
+                                   f"，defect_step={fault.get('defect_step')}）"
+                                   "⇒ 不发签并打回：把这一轮的 finding 交回作者；"
+                                   "streak 归零，改稿换正文 sha 之后重新起算"))
                 self._note_sign_issuance(out, task_id=task_id)
                 return out
         else:
@@ -366,8 +405,9 @@ class SignMixin:
                 "candidate_verdict": str(v.get("verdict") or ""),
                 "candidate_axis": candidate_axis,
                 "candidate_defect_step": v.get("defect_step"),
-                "reading_why": ("这一签的门槛由框架按这一趟送审自己数（跨趟不累计、"
-                                "同号重放不增加）；调用方递进来的轮数只作读数"),
+                "reading_why": ("这一签的门槛由框架按同一份正文的秘书断言现数"
+                                "（按时间跨送审累计、同号重放不增加、fault 立即终止并打回、"
+                                "读不到不算 clean）；调用方递进来的轮数只作读数"),
             }
         else:
             material = {
@@ -736,61 +776,3 @@ class SignMixin:
             fail_open=False,
         )
 
-
-def v_reply_fault_reading(*, decision: str, defect_kind: Any = "",
-                          report_gap: Any = "", reason: Any = "") -> dict[str, Any]:
-    """把 `v_reply_defect` 那一问的答案读成 `(axis, fault_kind, fault_cause, report_gap)`。
-
-    这是写侧分类的第一半（纯函数，零 IO、不碰模型）：秘书那一问的
-    `decision` / `defect_kind` / `report_gap` 三格 + 它自己的 `reason`，在这里翻译成
-    台账 `secretary_judge` 格里要落的那几个键。第二半（写行处的护栏与兜底）在
-    `agent_v/core.py` 的 `_write_fault_cell`：那里才拿得到 findings / defect_step。
-
-    判据（与 D3 §3.1 / §5.3 逐条对得上）：
-
-    1. `decision` 不在两档词表里（`判不了` / 空 / 别的写法）⇒ `axis=""`：那不是一种
-       结论（"没有判不了"这条纪律），四个类别格全部留空，由调用方按"没查成"处置。
-    2. `decision=没问题` ⇒ `axis="clean"`、`kind=""`；`report_gap` 非空时
-       `cause="report_gap"`（报告质量读数，不影响投票）。模型若同时给了 `defect_kind`
-       ⇒ 不采信（clean 行带 kind 是自相矛盾行；`is_a_vote` 会 fail-closed 把它吞掉，
-       所以归一必须在写侧做 —— D3 §5.3）。
-    3. `decision=有缺陷要指出` ⇒ `axis="fault"`，`kind` 只认
-       `verifications.FAULT_KINDS` 里的四类；不认识的写法一律留空（写行处按 `math`
-       兜底 —— 缺 kind 的新行不许静默解锁，D3 §5.3）。
-    4. `defect_kind="report_gap"`（模型把"只缺反例尝试记录"写进这一格）⇒ 归到
-       `kind=""`、`cause="report_gap"`：它不是缺陷。`axis` 这里仍是 `fault`，
-       由写行处（拿到 findings / defect_step 之后）决定要不要翻成 clean ——
-       只有"没有数学证据"时才翻（护栏只许往更严的方向折）。
-    5. `kind="procedural"` ⇒ `cause="self_declared"`（V 自己说没逐行验证）；
-       其余类别 `cause=""`。
-
-    返回键固定四个，每一行都写：`fault_kind` 可以为空串、
-    `fault_cause` 可以为空串，但键必须在 —— 键在不在是"新行 / 老行"的唯一分界
-    （`verifications.fault_kind_of` 读的就是它）。
-    """
-    out: dict[str, Any] = {
-        "axis": "", "fault_kind": "", "fault_cause": "", "report_gap": "",
-    }
-    gap = str(report_gap or "").strip()
-    kind = str(defect_kind or "").strip()
-    axis = V_REPLY_AXIS.get(str(decision or "").strip(), "")
-    if axis == "clean":
-        out.update(axis="clean", fault_kind="",
-                   fault_cause=("report_gap" if gap else ""), report_gap=gap)
-        return out
-    if axis != "fault":
-        # 词表外（`判不了` / 空串 / 历史写法）：不是一种结论 ⇒ 没有轴、没有类别。
-        return out
-    if kind == "report_gap":
-        # 模型把"只缺反例尝试记录"写进 kind（批 1 的旧写法）：按裁定 ① 归到 cause。
-        out.update(axis="fault", fault_kind="", fault_cause="report_gap",
-                   report_gap=(gap or str(reason or "").strip()))
-        return out
-    from . import verifications as _VR   # 惰性：词表本体只有一处（`FAULT_KINDS`）
-
-    if kind not in _VR.FAULT_KINDS:
-        # 不认识的写法 / 没给：kind 留空，写行处按 math 兜底（缺 kind 的新行不许静默解锁）。
-        kind = ""
-    cause = "self_declared" if kind == "procedural" else ""
-    out.update(axis="fault", fault_kind=kind, fault_cause=cause, report_gap=gap)
-    return out

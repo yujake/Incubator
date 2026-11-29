@@ -21,13 +21,41 @@ def pending_dir(root: str | Path) -> Path:
 
 
 def pending_ledger_path(root: str | Path, key: str) -> Path:
-    """一份 pending 台账：`verifications/pending/<内容 sha>.jsonl`（按对象内容分文件）。"""
+    """一份 pending 台账：`verifications/pending/<内容 sha>.jsonl`（按内容分文件）。
+
+    文件名键由写入侧 :func:`v_pending_write.pending_file_key` 决定（2026-11-28 起 =
+    正文 sha）；老盘上是载体 sha（`object_sha256`）。两代数都在盘上，读侧按
+    :func:`pending_ledger_key` 选。
+    """
     text = str(key or "").strip().lower()
     if len(text) != 64 or any(ch not in "0123456789abcdef" for ch in text):
         raise VerificationError(
-            "pending 台账的文件名必须是 64 位十六进制的 sha256（按对象内容分文件），"
+            "pending 台账的文件名必须是 64 位十六进制的 sha256（按内容分文件），"
             f"收到 {key!r}")
     return pending_dir(root) / f"{text}.jsonl"
+
+
+def pending_ledger_key(row: Mapping[str, Any], root: str | Path | None = None) -> str:
+    """一行 pending 住在哪一份台账：文件名键（读侧的唯一口径）。
+
+    为什么读侧要单独一格（2026-11-28，横切审计第 4 条的第二半）：写入侧把文件名从
+    "载体 sha"改成"正文 sha"之后，盘上同时住着两代数 —— 老文件按 `object_sha256`、
+    新文件按 `proof_sha256`。拼锚点的地方若一律按新口径拼，老行会指到一份不存在的
+    文件（`sign_ledger_backing` 会把一份真签判成"盘上没有"）。
+
+    判据：
+    - 给了 `root` ⇒ 先试正文 sha、再试载体 sha，取盘上真有那一份的键；
+    - 没给 `root`（纯字符串拼装，服务的都是这一趟刚落下的新行）⇒ 按新口径取
+      `proof_sha256`，空才退到 `object_sha256`（与写入侧同一顺序）。
+    """
+    one = row or {}
+    proof = str(one.get("proof_sha256") or "").strip().lower()
+    obj = str(one.get("object_sha256") or "").strip().lower()
+    if root is not None:
+        for key in (proof, obj):
+            if key and (pending_dir(root) / f"{key}.jsonl").is_file():
+                return key
+    return proof or obj
 
 
 def _pending_ledgers(
@@ -58,9 +86,9 @@ def pending_stacks(
 ) -> tuple[list[tuple[Path, list[dict[str, Any]]]], list[str]]:
     """`verifications/pending/` 的逐份台账（公开读口，实现在 :func:`_pending_ledgers`）。
 
-    为什么需要它（2026-11-17，PASSROWS1 的现场）：pending 台账按"载体"分文件
-    （`record_pending_sign` 的键是 `object_sha256 or proof_sha256`），而同一份正文
-    可以有两个载体 ⇒ 它的几行会住在两叠台账里。回写认领（`vsigns.bind_pending_claim`）
+    为什么需要它（2026-11-17，PASSROWS1 的现场）：pending 台账按"内容 sha"分文件
+    （文件名键见 :func:`pending_ledger_key`），而同一份正文的不同载体在老盘上可以
+    住在两叠台账里。回写认领（`vsigns.bind_pending_claim`）
     必须知道"哪一行住在哪一份文件里"才写得回去；摊平之后的 `pending_rows` 只剩行，
     写回去就无从定位。这里只是把那个私有读口公开，判据与行序一个字没动。
     """
@@ -145,7 +173,8 @@ def _pending_stack_of_row(
 
     ## 为什么取整叠，而不是只取已认领的行（2026-11-20，READUNIFY）
 
-    签是「一叠」的事：`record_pending_sign` 按载体分文件，签发那一刻数的是同一份文件里
+    签是「一叠」的事：`record_pending_sign` 按正文 sha 分文件（老盘上按载体 sha），
+    签发那一刻数的是同一份文件里
     的几转。同一份正文后来又被 V 审了一转、而那一转还没认领时，它仍是这一签之后的
     那一转 —— V2FIX 的第二路只读已认领的行，于是「锚行之后有 fault」这一档永远读不出来
     （真机 `lp-ball-12` 的 000071：u-000045 判 `fault`、而 u-000042..44 已认领）。
@@ -155,10 +184,11 @@ def _pending_stack_of_row(
     vid = str(row.get("verification_id") or "")
     at = str(row.get("at") or "")
     sha = str(row.get("proof_sha256") or "")
-    #: 文件名的键就是 `record_pending_sign` 的 `object_sha256 or proof_sha256`：先按它定位
-    #: （同一个 `u-` 号在不同叠里会重复，见 lp-ball-10 的三叠都有 u-000001），再核这一行
-    #: 真的在那份文件里；对不上才退回逐行扫描。
-    key = str(row.get("object_sha256") or sha or "").strip().lower()
+    #: 文件名的键见 :func:`pending_ledger_key`（新盘 = 正文 sha，老盘 = 载体 sha）：
+    #: 先按新口径定位，再试老口径（同一个 `u-` 号在不同叠里会重复，见 lp-ball-10 的
+    #: 三叠都有 u-000001），都对不上才退回逐行扫描。
+    keys = [k for k in (sha.strip().lower(),
+                        str(row.get("object_sha256") or "").strip().lower()) if k]
 
     def _has(rows: Sequence[Mapping[str, Any]]) -> bool:
         return any(str(one.get("verification_id") or "") == vid
@@ -166,9 +196,10 @@ def _pending_stack_of_row(
                    and str(one.get("proof_sha256") or "") == sha
                    for one in rows)
 
-    for _file, rows in stacks:
-        if key and Path(str(_file)).stem.lower() == key and _has(rows):
-            return [dict(r) for r in rows]
+    for key in keys:
+        for _file, rows in stacks:
+            if Path(str(_file)).stem.lower() == key and _has(rows):
+                return [dict(r) for r in rows]
     for _file, rows in stacks:
         if _has(rows):
             return [dict(r) for r in rows]
@@ -342,7 +373,7 @@ def pending_sign(root: str | Path, *, object_sha256: Any = "",
                #: 这一签所在那一叠台账的全部行（票数 / 同一份正文的判据处，p284）。
                passes=[dict(r) for r in hit_rows],
                ledger=(f"{VERIFICATIONS_DIR}/{PENDING_DIR_NAME}/"
-                       f"{str(hit.get('object_sha256') or hit.get('proof_sha256') or '')[:64]}"
+                       f"{pending_ledger_key(hit, root)}"
                        f".jsonl#{hit.get('verification_id') or '?'}"))
     out["why"] = (f"{out['ledger']} 是按对象内容 sha 认领到的那一签，"
                   f"verdict={out['verdict']!r}")

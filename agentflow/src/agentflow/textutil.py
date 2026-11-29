@@ -519,6 +519,32 @@ def citation_ref_parts(citation: Any) -> tuple[str, str]:
 #: 这条正则只负责"把长得像引用的那一小段切出来"。
 _TEXT_CITATION = re.compile(r"(?<![\w:/])([A-Za-z][A-Za-z0-9_]*):([A-Za-z0-9][A-Za-z0-9_\-]*)(#[^\s，。；、）)\]】\"']*)?")
 
+#: LaTeX 的零宽断行宏：`\allowbreak` / `\allowbreak{}`（可带空白）。
+#:
+#: 为什么必须先在字符流里抹掉它：G 在真机正文里的写法是
+#: `\texttt{stmt:\allowbreak000037}`（`projects/ode-cdc` 的 `out/package/main.tex`，
+#: 9 条台账记号全是这一形态；`\allowbreak{}` 带空花括号是 `mapping-appendix.tex` 那一份的
+#: 形态）。`\allowbreak` 在排版里不占宽度，但在字符流里正好夹在 `stmt:` 与六位号之间
+#: ⇒ `_TEXT_CITATION` 一条也匹配不到，`find_citations(真稿)` 读出 `[]`。
+#: 这不是"正文没写引用"，是读侧看不见（`closing.paper_ledger_reading` 的
+#: `result_citations` / `check_citations` 也为同一个原因读出 `[]`）。
+#:
+#: 只抹这一个类零宽宏，不抹花括号、不删空白：抹宽了会把 `\texttt{prefix:number}` 这类
+#: 说明格式的文字也读成"论文引了 number"—— 那是把"没有引用"与"引用写坏了"
+#: 折成同一种错的另一条路。抽取之后"认不认这个前缀/号"仍由 `schema.CITATION_PREFIXES`
+#: 与调用方的收窄面决定（`find_citations` 自己不新增任何合法形态）。
+_TEX_BREAK_MACROS = re.compile(r"\\allowbreak\s*(?:\{\s*\})?")
+
+
+def _strip_tex_break_macros(text: str) -> str:
+    """抹掉 LaTeX 零宽断行宏（`\\allowbreak` / `\\allowbreak{}`），其余字符原样。
+    
+    单独成函数是为了让"这一层只做零宽宏"这件事有一个可指针的名字 —— 判据
+    `tests/test_ghv8_body_citations_are_readable.py` 的负控要把它 monkeypatch 成
+    恒等函数，看抽取是否退回 0 条。
+    """
+    return _TEX_BREAK_MACROS.sub("", text)
+
 
 def find_citations(text: Any, *, prefixes: Iterable[str] | None = None) -> list[dict[str, str]]:
     """从自由文本里扫出引用记号，按出现次序返回（同一个记号只出现一次）。
@@ -529,7 +555,9 @@ def find_citations(text: Any, *, prefixes: Iterable[str] | None = None) -> list[
 
     返回 `[{"raw", "prefix", "code", "table"}]`：
 
-    - `raw` 是原文里那一段（含 `#锚点`，便于读数里回指）；
+    - `raw` 是原文里那一段（含 `#锚点`，便于读数里回指）；LaTeX 的零宽断行宏
+      （`\allowbreak` / `\allowbreak{}`）在切之前抹掉 —— 所以 `\texttt{stmt:\allowbreak000037}`
+      的 `raw` 是 `stmt:000037`，`code` 是六位完整的 `000037`（不是四位截断）；
     - `prefix` / `code` 由 `citation_ref_parts` 切出来（同一套口径，不在这里抄第二份）；
     - `table` 由 `schema.CITATION_PREFIXES` 给（不认识的前缀不进结果 ——
       "认不认"只有那一处说了算）。`prefixes` 给了就只认那几个（调用方想收窄时的显式口）。
@@ -543,7 +571,10 @@ def find_citations(text: Any, *, prefixes: Iterable[str] | None = None) -> list[
     wanted = None if prefixes is None else {str(p) for p in prefixes}
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for m in _TEXT_CITATION.finditer(str(text or "")):
+    # 零宽断行宏在切记号之前抹掉（理由见 `_TEX_BREAK_MACROS` 的注释）：不抹的话
+    # `stmt:\allowbreak000037` 这种真机写法一条也抽不到 —— 读侧会把"有 9 条引用"
+    # 读成"一条都没有"。
+    for m in _TEXT_CITATION.finditer(_strip_tex_break_macros(str(text or ""))):
         raw = m.group(0)
         prefix, code = citation_ref_parts(raw)
         if wanted is not None and prefix not in wanted:

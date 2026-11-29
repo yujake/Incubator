@@ -472,7 +472,8 @@ class MergeMixin:
             _mgate = proof_text_manuscript_sign_gate(
                 self.store, statement_id=sid, proof_text=proof,
                 proof_no=int(target), origin=str(body.get("origin") or ""),
-                source_lit_id=str(body.get("source_lit_id") or ""))
+                source_lit_id=str(body.get("source_lit_id") or ""),
+                manuscript_path=str(body.get("manuscript_path") or ""))
             out["proof_text_gate"] = dict(_mgate)
             if _mgate.get("refused"):
                 out.update(checked=False, created=False, duplicate=False, merged=False,

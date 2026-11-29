@@ -319,7 +319,30 @@ class HandoffMixin:
             return out
         groups = [list(g) for g in (groups or []) if isinstance(g, (list, tuple))]
         if not groups and not reserve:
-            out.update(checked=True, reason="这一份手稿的依赖段是空的（自足证明合法，不写边）")
+            # ---- 空表不是默认合法的收尾（2026-11-28） --------------------------
+            #
+            # 改前这一支直接 `checked=True` 返回「自足证明合法」，根本没读 `proof_text`：
+            # 稿的 `## 依赖` 表是空的、而 `## 证明` 正文里写着 `stmt:NNNNNN`，于是
+            # 空表成了最省事的收尾 —— `dependencies` 里命题→命题的边一条都不会有。
+            # 判据本体只有一处（`depsection.empty_table_reading`，经
+            # `secretary_deps.DepsMixin._empty_table_dependency_reading`）：
+            # 正文点了号 ⇒ 受控拒；正文读不出来 ⇒ 受控拒（不折成「没有引用」）；
+            # 正文确实一条 `stmt:` 都没点 ⇒ 才是合法声明（照旧放行）。
+            _gate = self._empty_table_dependency_reading(proof_text)
+            if not _gate.get("ok"):
+                out.update(
+                    checked=False,
+                    refused=str(_gate.get("refused") or "dependency_face_not_written"),
+                    reason=str(_gate.get("reason") or ""),
+                    refs_in_proof=list(_gate.get("refs") or ()),
+                    empty_table_reading={
+                        "state": str(_gate.get("state") or ""),
+                        "total": int(_gate.get("total") or 0),
+                        "shown": list(_gate.get("shown") or ()),
+                    })
+                return out
+            out.update(checked=True,
+                       reason="这一份手稿的依赖段是空的（自足证明合法，不写边）")
             return out
         if not groups and reserve:
             # 只分号 / 只核对号、不写边（实现在 `_reserve_path_only`）。
@@ -344,77 +367,11 @@ class HandoffMixin:
                                reason=(f"台账里没有 stmt:{sid} ⇒ 依赖面挂不到任何一行"
                                        "（收方读稿登记的是在册命题的依赖面）"))
                     return out
-                # ---- 路径号：这一笔的依赖面属于「第几条证明」，由秘书在锁里分 ----
-                #
-                # 只有在调用方给了这一份稿的身份（`manuscript` / `body_sha`）时才分号：
-                # 没有身份就无法认"同一份正文已经在第几条路径上"，硬分号会把同一份稿的
-                # 第二遍携带记成新路径（D3 的幂等就是这条）。没有身份 ⇒ 按材料给的号落
-                # （老调用面 / 夹具的既定口径）。
-                # 只请求依赖格（没读证明正文）时 `body_sha` 是空的 ⇒ 用这一行在册的
-                # 正文补上：这一笔收的就是它那一份稿，不许因此另开一条路径。
-                if not str(body_sha or "").strip():
-                    from . import verifications as _VR_canon
-
-                    _canon_row = SL.by_id(rows=tx.rows("statements"), stmt_id=sid)["row"]
-                    _canon_text = str((_canon_row or {}).get("proof_text") or "")
-                    if _canon_text.strip():
-                        body_sha = _VR_canon.text_sha(_canon_text)
-                _has_identity = bool(str(body_sha or "").strip()
-                                     or str(manuscript or "").strip())
-                if _named_group >= 1:
-                    # 优化线：号不分配，只核对"第 n 条路径确实存在且对得上这一份稿"。
-                    if not _has_identity:
-                        out.update(refused="bad_path_identity",
-                                   reason=("优化线要给已存在的路径号，也要给这一份稿的身份"
-                                           "（`manuscript` / `body_sha`）：没有身份就核不了"
-                                           "它是不是那条路径的稿"))
-                        return out
-                    _alloc = _existing_path_group_in_tx(
-                        tx, root=self.root, statement_id=sid,
-                        path_group=_named_group, manuscript=manuscript,
-                        body_sha=body_sha)
-                    if _alloc.get("refused"):
-                        out.update(refused=str(_alloc.get("refused") or "path_group_refused"),
-                                   reason=str(_alloc.get("reason") or ""))
-                        return out
-                    if not _alloc.get("checked"):
-                        out.update(refused="path_group_unreadable",
-                                   reason=("路径数读不出来 ⇒ 这一份的依赖面不落（不猜第几条）："
-                                           + str(_alloc.get("why") or "未知原因")))
-                        return out
-                    group_no = int(_alloc.get("path_group") or _named_group)
-                    _note_path_material(out, _path_material_numbers(groups),
-                                        decided=group_no)
-                    out["path_group"] = group_no
-                    out["path_group_reading"] = dict(_alloc)
-                elif _has_identity:
-                    _alloc = _assign_path_group_in_tx(
-                        tx, root=self.root, statement_id=sid,
-                        manuscript=manuscript, body_sha=body_sha)
-                    if not _alloc.get("checked"):
-                        out.update(refused="path_group_unreadable",
-                                   reason=("路径数读不出来 ⇒ 这一份的依赖面不落（不猜第几条）："
-                                           + str(_alloc.get("why") or "未知原因")))
-                        return out
-                    group_no = int(_alloc.get("path_group") or 1)
-                    # 材料（手稿依赖表第 4 列）与秘书定的号不一致 ⇒ 点名；号以秘书为准。
-                    _note_path_material(out, _path_material_numbers(groups),
-                                        decided=group_no)
-                    out["path_group"] = group_no
-                    out["path_group_reading"] = dict(_alloc)
-                else:
-                    group_no = int(proof_no or 1)
-                    out["path_group"] = group_no
-                    out["path_group_reading"] = {
-                        "checked": False, "path_group": group_no,
-                        "why": ("没有稿身份（`manuscript` / `body_sha` 都没给）"
-                                "⇒ 按材料给的号落，不去认第几条")}
-                if int(proof_no or 0) >= 1 and int(proof_no or 0) != group_no:
-                    out["path_group_ignored"] = {
-                        "given": int(proof_no), "by": "调用方",
-                        "why": ("证明号 / 路径号由秘书在收录事务里分配"
-                                "（`assign_path_group`）⇒ 调用方给的这个数不采信"),
-                    }
+                group_no, _has_identity = self._dependency_path_group(
+                    tx, out=out, sid=sid, groups=groups, proof_no=proof_no,
+                    path_group=_named_group, manuscript=manuscript, body_sha=body_sha)
+                if group_no is None:
+                    return out
                 # ---- 「难以自证」的空号 ⇒ 整条替换（业主 2026-11-13 裁定）------------
                 #
                 # 位置在"号已经定下来、依赖边还没写"这一刻：替换要换的四样东西必须
@@ -462,6 +419,91 @@ class HandoffMixin:
             out.update(checked=False, refused="write_failed",
                        reason=f"依赖面落盘没成（{type(exc).__name__}: {exc}）⇒ 这一笔按'没写成'读")
         return out
+
+    def _dependency_path_group(self, tx: Any, *, out: dict[str, Any], sid: str,
+                               groups: list[list[Any]], proof_no: int,
+                               path_group: int, manuscript: str,
+                               body_sha: str) -> tuple[int | None, bool]:
+        """这一笔的依赖面属于「第几条证明」：在事务锁里定号，返回 `(号, 有没有稿身份)`。
+
+        从 `record_manuscript_dependency_face` 整段抽出（只为把那个方法压回 200 行
+        以内）：三条分支（优化线 / 新路径 / 无身份按材料号）、号与材料不一致时的点名、
+        以及四处早退与受控码与抽出前逐条相同。`号 is None` ⇒ 这一笔已被拒、理由已
+        写进 `out`，调用方直接返回。
+        """
+        # ---- 路径号：这一笔的依赖面属于「第几条证明」，由秘书在锁里分 ----
+        #
+        # 只有在调用方给了这一份稿的身份（`manuscript` / `body_sha`）时才分号：
+        # 没有身份就无法认"同一份正文已经在第几条路径上"，硬分号会把同一份稿的
+        # 第二遍携带记成新路径（D3 的幂等就是这条）。没有身份 ⇒ 按材料给的号落
+        # （老调用面 / 夹具的既定口径）。
+        # 只请求依赖格（没读证明正文）时 `body_sha` 是空的 ⇒ 用这一行在册的
+        # 正文补上：这一笔收的就是它那一份稿，不许因此另开一条路径。
+        if not str(body_sha or "").strip():
+            from . import verifications as _VR_canon
+
+            _canon_row = SL.by_id(rows=tx.rows("statements"), stmt_id=sid)["row"]
+            _canon_text = str((_canon_row or {}).get("proof_text") or "")
+            if _canon_text.strip():
+                body_sha = _VR_canon.text_sha(_canon_text)
+        _has_identity = bool(str(body_sha or "").strip()
+                             or str(manuscript or "").strip())
+        _named_group = int(path_group or 0)
+        if _named_group >= 1:
+            # 优化线：号不分配，只核对"第 n 条路径确实存在且对得上这一份稿"。
+            if not _has_identity:
+                out.update(refused="bad_path_identity",
+                           reason=("优化线要给已存在的路径号，也要给这一份稿的身份"
+                                   "（`manuscript` / `body_sha`）：没有身份就核不了"
+                                   "它是不是那条路径的稿"))
+                return None, False
+            _alloc = _existing_path_group_in_tx(
+                tx, root=self.root, statement_id=sid,
+                path_group=_named_group, manuscript=manuscript,
+                body_sha=body_sha)
+            if _alloc.get("refused"):
+                out.update(refused=str(_alloc.get("refused") or "path_group_refused"),
+                           reason=str(_alloc.get("reason") or ""))
+                return None, False
+            if not _alloc.get("checked"):
+                out.update(refused="path_group_unreadable",
+                           reason=("路径数读不出来 ⇒ 这一份的依赖面不落（不猜第几条）："
+                                   + str(_alloc.get("why") or "未知原因")))
+                return None, False
+            group_no = int(_alloc.get("path_group") or _named_group)
+            _note_path_material(out, _path_material_numbers(groups),
+                                decided=group_no)
+            out["path_group"] = group_no
+            out["path_group_reading"] = dict(_alloc)
+        elif _has_identity:
+            _alloc = _assign_path_group_in_tx(
+                tx, root=self.root, statement_id=sid,
+                manuscript=manuscript, body_sha=body_sha)
+            if not _alloc.get("checked"):
+                out.update(refused="path_group_unreadable",
+                           reason=("路径数读不出来 ⇒ 这一份的依赖面不落（不猜第几条）："
+                                   + str(_alloc.get("why") or "未知原因")))
+                return None, False
+            group_no = int(_alloc.get("path_group") or 1)
+            # 材料（手稿依赖表第 4 列）与秘书定的号不一致 ⇒ 点名；号以秘书为准。
+            _note_path_material(out, _path_material_numbers(groups),
+                                decided=group_no)
+            out["path_group"] = group_no
+            out["path_group_reading"] = dict(_alloc)
+        else:
+            group_no = int(proof_no or 1)
+            out["path_group"] = group_no
+            out["path_group_reading"] = {
+                "checked": False, "path_group": group_no,
+                "why": ("没有稿身份（`manuscript` / `body_sha` 都没给）"
+                        "⇒ 按材料给的号落，不去认第几条")}
+        if int(proof_no or 0) >= 1 and int(proof_no or 0) != group_no:
+            out["path_group_ignored"] = {
+                "given": int(proof_no), "by": "调用方",
+                "why": ("证明号 / 路径号由秘书在收录事务里分配"
+                        "（`assign_path_group`）⇒ 调用方给的这个数不采信"),
+            }
+        return group_no, _has_identity
 
     def _stamp_and_replace_group_in_tx(
             self, tx: Any, *, steps: list[dict[str, Any]], sid: str,

@@ -258,6 +258,132 @@ def _trace_mark_of(row: Mapping[str, Any], prefix: str) -> dict[str, str]:
     return {}
 
 
+# ---------------------------------------------------------------- 「要交付的活凭什么可以撤」
+#
+# 业主 2026-11-28 裁定（逐字）：「我只给了 1.数学错误、2.过分困难、3.不再需要」。
+# 作废 / 放弃一条 `expects="work"` 的板项只许这三档，且每档必须带对应证据：
+#
+# | 档 | 必须带的那一格 | 证据长什么样 |
+# |---|---|---|
+# | 数学错误 | `defect` | 指到判词 / 缺陷台账的引用（如 `verifications/000070.jsonl#u-000069`） |
+# | 困难 | `salvaged` | 把可取之处拆成的引理，用 `|` 分隔（一条都不拆 ⇒ 缺这一格） |
+# | 不再需要 | `withdrawn` | 被撤掉的那条需求（哪一条需求撤了，逐字写） |
+#
+# 为什么闸必须落在 `Conductor.void_items` 里、而且不许被 `revoke` 绕开：真机
+# 2026-11-28 ode-cdc 14:20:35 一笔 void 掉 20 项，其中 6 条是 `expects=work` 的
+# "必须重送"义务；工具 `conductor.void_items` 恒传 `revoke=True`，而旧代码里
+# "要交付的活不许作废"只在 `revoke=False` 那一支生效 ⇒ 那道保护对工具面是空的。
+# 现在这一档判据不看 `revoke`：两档都得先过它。
+WORK_VOID_TIERS: tuple[str, ...] = ("数学错误", "困难", "不再需要")
+#: 每一档必须带的那一格证据（缺它 ⇒ 受控拒，拒信点名这一格）。
+WORK_VOID_EVIDENCE: dict[str, str] = {
+    "数学错误": "defect", "困难": "salvaged", "不再需要": "withdrawn"}
+#: 三档证据落进板项 `inputs` 的前缀（append-only；与 `void-trace|` 分开一族，
+#: 读侧 `void_evidence_of` 只读这一条，不去解析自由文本）。
+VOID_EVIDENCE_PREFIX: str = "void-evidence|"
+
+
+def parse_work_void_reason(why: Any) -> dict[str, Any]:
+    """把一条 `expects=work` 的作废理由拆成「三档 + 证据」（唯一判据，纯函数）。
+
+    写法（`why` 一整句：机器读前半，人读后半）：:
+
+        [数学错误] defect=<判词 / 台账引用> :: <错在哪>
+        [困难] salvaged=<引理1>|<引理2> :: <难在哪>
+        [不再需要] withdrawn=<被撤掉的那条需求> :: <为什么不再需要>
+
+    返回 `{checked, tier, field, value, lemmas, rationale, missing, why}`。
+    `checked=False` 时 `missing` 点名缺的是哪一格（`档` / `理由` / `defect` /
+    `salvaged` / `withdrawn`）—— 拒信直接用它说话，不许只说一句"理由不合规"：
+    模型下一拍要照着补的正是那一格。
+
+    为什么不用"自由文本 + 关键词匹配"：真机现场那 6 条被撤的义务，`why` 写的是
+    「未签是读数、不是 blocker…撤销只为让名册能销号」—— 里面一个三档词都没有，
+    关键词匹配会把它们全读成"没给档"，于是"给了证据"与"没给证据"分不开。结构化
+    头 + 固定字段让这两件事在第一个字节就能分开。
+    """
+    text = " ".join(str(why or "").split())
+    out: dict[str, Any] = {
+        "checked": False, "tier": "", "field": "", "value": "", "lemmas": [],
+        "rationale": "", "missing": "档", "why": ""}
+    if not text.startswith("["):
+        out["why"] = ("why 没有三档之头：要交付的活只许按「数学错误 / 困难 / 不再需要」"
+                      "三档之一撤，写法 `[<档>] <证据格>=<值> :: <理由>`")
+        return out
+    end = text.find("]")
+    if end < 0:
+        out["why"] = "why 的档名没有收尾的 `]`（三档头写坏了）"
+        return out
+    tier = text[1:end].strip()
+    if tier not in WORK_VOID_TIERS:
+        out["missing"] = "档"
+        out["why"] = (f"[{tier}] 不是三档之一（只认 {' / '.join(WORK_VOID_TIERS)}）")
+        return out
+    out["tier"] = tier
+    head, sep, rationale = text[end + 1:].partition("::")
+    out["rationale"] = " ".join(rationale.split())
+    if not sep or not out["rationale"]:
+        out["missing"] = "理由"
+        out["why"] = (f"[{tier}] 之后要用 `::` 接一句理由（为什么这一档成立）—— "
+                      "只给档与引用、不给理由，读的人无法复核这一笔")
+        return out
+    field, eq, value = head.strip().partition("=")
+    field = field.strip()
+    value = " ".join(value.split()) if eq else ""
+    expected = WORK_VOID_EVIDENCE[tier]
+    if not eq or not field:
+        out["missing"] = expected
+        out["why"] = (f"[{tier}] 这一档要 `{expected}=<证据>` —— 一个 `=` 都没读到"
+                      f"（读到的是 {head.strip()!r}）")
+        return out
+    if field != expected:
+        out["missing"] = expected
+        out["why"] = (f"[{tier}] 这一档要 `{expected}=<证据>`，收到的是 `{field}=` —— "
+                      "档与证据格对不上")
+        return out
+    if not value:
+        out["missing"] = expected
+        out["why"] = f"`{expected}=` 后面是空的 —— 空的证据等于没有证据"
+        return out
+    out["field"] = field
+    out["value"] = value
+    if tier == "困难":
+        lemmas = [x.strip() for x in value.split("|") if x.strip()]
+        if not lemmas:
+            out["missing"] = "salvaged"
+            out["why"] = ("`salvaged=` 里一条引理都没有拆出来（用 `|` 分隔可取之处）—— "
+                          "「过分困难」要能把可取之处拆成引理，否则就只是「做不动」")
+            return out
+        out["lemmas"] = lemmas
+    out["checked"] = True
+    out["why"] = ""
+    return out
+
+
+def work_void_refusal_why(parsed: Mapping[str, Any]) -> str:
+    """一条 `expects=work` 的作废被拒时那句拒信（点名缺哪一格 + 三档写法）。"""
+    missing = str((parsed or {}).get("missing") or "档")
+    detail = str((parsed or {}).get("why") or "")
+    return (f"expects='work'：要交付的活只许按三档撤（{' / '.join(WORK_VOID_TIERS)}），"
+            f"且每档带证据 —— 缺「{missing}」。{detail}"
+            " ｜写法：[数学错误] defect=<判词/台账引用> :: <错在哪>；"
+            "[困难] salvaged=<引理1>|<引理2> :: <难在哪>；"
+            "[不再需要] withdrawn=<被撤的那条需求> :: <为什么不再需要>")
+
+
+def void_evidence_of(row: Mapping[str, Any]) -> dict[str, Any]:
+    """一行板项上的三档证据（没有 ⇒ 空表；旧行 / 非 work 项本来就没有这一条）。"""
+    got = _trace_mark_of(row, VOID_EVIDENCE_PREFIX)
+    if not got:
+        return {}
+    return {"tier": got.get("tier", ""), "field": got.get("field", ""),
+            "value": got.get("value", ""),
+            # 引理之间用 `;`（不是 `|`）：`_trace_value` 会把值里的 `|` 换成 `/`，
+            # 用 `|` 当分隔符的话这一格读回来永远是空表（一行落痕里两种分隔符不许混）。
+            "lemmas": [x for x in got.get("lemmas", "").split(";") if x],
+            "rationale": got.get("rationale", ""), "source": "void-evidence"}
+
+
 def settle_recon_of(*, task_id: Any, run_doc: Any = None, run_path: str = "",
                     run_error: str = "", ledger_rows: Sequence[Mapping[str, Any]] = (),
                     ledger_error: str = "") -> dict[str, Any]:
@@ -416,6 +542,62 @@ def void_trace_of(row: Mapping[str, Any]) -> dict[str, Any]:
                 "close": "expired", "at": legacy.get("at", ""),
                 "reason": legacy.get("reason", ""), "source": "revoke-mark"}
     return {}
+
+def ack_obligation_state(row: Mapping[str, Any] | None, *,
+                         acked: bool = False) -> dict[str, Any]:
+    """一条停止通知欠的 ack 是不是**了结**了 —— 全仓唯一判据（三态）。
+
+    ## 为什么要有这一条（2026-11-28 真机 ode-cdc 的互锁）
+
+    同一个板项被三处判成三套口径：
+
+    - `void_items` 作废它（`item_close="expired"`，六格留痕）⇒ 这件事已经结束了；
+    - `note_edge_release` 只认 `item_close == "acked"` 且有 ack 落痕
+      （`conductor.py` 的那一句 `close != "acked" or not acked`）⇒ 作废过的项永远
+      "还没被确认"；
+    - `conductor.ack` 只许收件人自己 ack（`not_yours`）⇒ 父也代不了。
+
+    ⇒ 三者互锁：作废过的那条通知既不能 ack、又不被认作传达到，整棵树永远清不完
+    （真机：`t-000442` 在 14:20:34 被撤销，14:35 的销号仍逐字报
+    「item_close='expired'、ack 落痕=没有」）。这一条就是那三个地方共用的判据：
+    **ack 与"有留痕的作废"都算这件事了结**，别处不再各写一份。
+
+    ## 三态（`state`）
+
+    - `settled`：了结。`how` 说清靠的是哪一条 —— `acked`（`item_close="acked"` 且有
+      ack 落痕）或 `voided`（`item_close="expired"` 且有六格作废留痕：`by` / `at` /
+      `mode` 都在，`void_trace_of` 是唯一读法）；
+    - `open`：没了结（既没 ack、也没作废留痕）—— `why` 逐字说清现在是什么状态；
+    - `unknown`：读不到（台账里没有这一行），或"作废了却没有留痕"
+      （`item_close="expired"` 而 `void_trace_of` 空表）—— 后者不当作传达到了：
+      没有 `by` 与 `why` 的 expired 答不出"谁作废的、为什么"，比 ack 还弱。
+
+    `acked` 由调用方给（父行 `inputs` 里的 `stop-acked:` 落痕 / 通知项的 `seen_by`）：
+    这一格是"边"的事实，不在板项行上，本函数只做判定、不读父行。
+    """
+    if row is None:
+        return {"state": "unknown", "how": "", "close": "", "void": {},
+                "why": "读不到这一项（台账里没有它那一行）⇒ 判不了它欠不欠 ack"}
+    close = str(row.get("item_close") or "")
+    if close == "acked":
+        if acked:
+            return {"state": "settled", "how": "acked", "close": close, "void": {},
+                    "why": "item_close=acked 且父行有 ack 落痕"}
+        return {"state": "open", "how": "", "close": close, "void": {},
+                "why": "item_close=acked 而父行没有 ack 落痕（谁读到的读不出来）"}
+    if close == "expired":
+        void = void_trace_of(row)
+        if str(void.get("mode") or "") and str(void.get("by") or "") and str(void.get("at") or ""):
+            return {"state": "settled", "how": "voided", "close": close, "void": void,
+                    "why": (f"item_close=expired，作废留痕齐全（{void.get('mode')} by="
+                            f"{void.get('by')} at={void.get('at')}）⇒ 这一件事已经结束")}
+        return {"state": "unknown", "how": "", "close": close, "void": void,
+                "why": ("item_close=expired，却读不到完整的作废留痕（by / at / mode 有缺）"
+                        "⇒ 不知道谁作废的、为什么，不当作传达到")}
+    return {"state": "open", "how": "", "close": close, "void": {},
+            "why": (f"item_close={close or '（空）'}：既不是 acked，也没有作废留痕"
+                    "（这件事还没了结）")}
+
 
 # ---------------------------------------------------------------- 三态（在飞 / 待机 / 静默）
 #
@@ -938,6 +1120,10 @@ def clock_waiters(workspace: str | Path) -> dict[str, Any]:
                 "wait_any_checked": wait_any_checked,
                 "wait_any_by_task": wait_any_by_task,
                 "wait_any_reason": wait_any_reason,
+                # 「等任意计时器返回」那一档要回答"还有哪几条没回来"：只给一个数
+                # （`pending_total`）的话，拒信只能写"还有 3 条"，父没法照着去撤。
+                # 这里逐条给编号（前 8 条；条数以 `pending_total` 为准）。
+                "pending_ids": [str(r.get("id") or "") for r in rows[:8] if str(r.get("id") or "")],
                 "handoff_checked": bool(hand.get("checked")),
                 "handoff_by_task": dict(hand.get("by_task") or {}),
                 "handoff_reason": str(hand.get("reason") or ""),
@@ -1022,6 +1208,11 @@ def waiters_of(clock: Mapping[str, Any], task_ids: Iterable[str]) -> dict[str, A
                      "wait_id": str(mine_any.get("wait_id") or ""),
                      "purpose": str(mine_any.get("purpose") or ""),
                      "at": str(mine_any.get("at") or ""),
+                     # 时钟上还有哪几条没回来 / 一共几条（`agent_state` 的 ⑧ 与
+                     # `retire_blocking` 的"它等的是什么"读的是同一格）。
+                     "pending": [str(x) for x in (clock.get("pending_ids") or ())
+                                 if str(x)],
+                     "pending_total": int(clock.get("pending_total") or 0),
                      "reason": wait_any_reason},
     }
     base.update({"stall": mine_stall,
@@ -1436,12 +1627,35 @@ def retire_blocking(reading: Mapping[str, Any], *,
         # "等任意计时器返回"那一档：它名下可能一条钟都没有（程序计时器常常不挂名字），
         # 于是上面那一圈会一条都不吐 —— 少了这一条，一个挂着等任意表的待机代理
         # 会在销号闸上看成"没人拦"，而销号不可逆。
+        #
+        # 2026-11-28（真机 ode-cdc 的 7 条空心拒信）：这一档原先漏了一句**它等的
+        # 是哪一条 / 还有几条没回来**。真机上 `activity_snapshot.by_task` 根本没把
+        # `wait_any` 这一格带下来（见 `activity_snapshot` 的注释），于是
+        # `reading.get("wait_any")` 是空 dict ⇒ 这里连一条都不吐、`retire_blocking`
+        # 返回 `[]`、拒信只剩「它在待机（还在等）」—— 父读不到"还有三条计时器没回来"，
+        # 只能把同一个动作重试 7 次（sessions L6958…L7101）。现在两半都补上：
+        # ① 读数把它带下来；② 这一句逐条点名意图 id、还有哪几条没回来、怎么解开。
         wa = dict(reading.get("wait_any") or {})
         if wa.get("requested"):
+            want_id = str(wa.get("wait_id") or "").strip() or "（账上没有编号）"
+            purpose = str(wa.get("purpose") or "").strip() or "（没写目的）"
+            pending = [str(x) for x in (wa.get("pending") or ()) if str(x)]
+            try:
+                total = max(int(wa.get("pending_total") or 0), len(pending))
+            except (TypeError, ValueError):
+                total = len(pending)
+            if pending:
+                more = f" 等 {total} 条" if total > len(pending) else ""
+                still = f"时钟上还有 {total} 条没回来（{'、'.join(pending)}{more}）"
+            elif total:
+                still = (f"时钟上还有 {total} 条没回来"
+                         "（逐条编号这一格没读到：读数里没有 pending 清单）")
+            else:
+                still = "而时钟上现在一条都没回来（这一格是意图账上的残留）"
             out.append({"kind": "waiting",
-                        "detail": (f"它挂着等任意计时器返回"
-                                   f"（wait_any={wa.get('wait_id') or '在账上'}）："
-                                   "任意一条回来它还会醒 ⇒ 让那件事先发生，或显式让它停")})
+                        "detail": (f"它名下挂着等任意计时器返回（wait_any={want_id}：{purpose}）："
+                                   f"{still} ⇒ 任意一条回来它还会醒；要么让那件事先发生，"
+                                   "要么显式让它停（停止≠销号）")})
         waiting_for = [str(x) for x in (reading.get("waiting_for") or ())]
         for kid in waiting_for:
             out.append({"kind": "waiting",
@@ -1451,6 +1665,17 @@ def retire_blocking(reading: Mapping[str, Any], *,
                 continue
             out.append({"kind": "working",
                         "detail": f"这一支里 {label_of(busy)} 还在干活"})
+        if not out:
+            # 四格全空而状态是待机 ⇒ 读数自相矛盾（`agent_state` 只有"挂着什么"才会判
+            # 待机）。这一档不许返回空表：空表在销号门上等于"没有挡路的"，而销号不可逆。
+            # 三态纪律：说清"读不到"，并给出读数来源（哪一格、为什么是空的）。
+            reason = str(reading.get("state_reason") or reading.get("reason") or "").strip()
+            out.append({"kind": "unknown",
+                        "detail": ("读不到它在等什么：state=standby，而 waiters / waiting_for / "
+                                   "busy_roots / wait_any 四格全空"
+                                   f"（state_reason={reason or '（读数里没给理由）'}；"
+                                   "读数来源 activity_snapshot.by_task）⇒ 不折成"
+                                   "『没有挡路的』（fail-closed）")})
         return out
     if state == AGENT_STATE_SILENT:
         return out
@@ -1471,12 +1696,16 @@ def retire_refusal(reading: Mapping[str, Any], *, tid: str = "", name: str = "",
     ## 三档拒信各自必须说清的那一件事
     - 在飞：它还在干活（status=…），销号等于把它手上的活扔掉 —— 先让它收工；
       外加"销号 ≠ 停止"，因为父最容易把这两件事当成一件事；
-    - 待机：挂着几条计时器（逐条：编号 / 种类 / 目的 / 到点时刻），它还会醒过来 ——
-      要么让那些计时器等的事先发生，要么显式让它停（停止 ≠ 销号）；
+    - 待机：挂着几条计时器（逐条：编号 / 种类 / 目的 / 到点时刻）、或挂着"等任意
+      计时器返回"（意图 id + 还有哪几条没回来），它还会醒过来 —— 要么让那些计时器等
+      的事先发生，要么显式让它停（停止 ≠ 销号）；四格全空的待机**不许**给空表，
+      而是如实说"读不到它在等什么"并给读数来源（三态纪律，真机 ode-cdc 的 7 条空心拒信）；
     - 未读到：读不到它是不是静默 ⇒ 不许销（fail-closed）。
     待机还有一小档是"它在等活跃子代理"：那一条拒信点名是哪个子让它非静默，
     并把"级联永远是先子后父"写出来（业主同一批裁定给的不变量：有活跃子代理 ⇒
     必存在一条等待该子代理的计时器 ⇒ 父非静默 ⇒ 父不许销）。
+    返回的 `missing` 在"不是静默"的每一档**都不为空**（要么逐条点名挡路的东西，
+    要么说清"读不到"）—— 真机那 7 条 `missing=[]` 的拒信就是这条纪律的反面。
     """
     lead = (f"{name}（{tid}）" if name and tid else (name or tid or "这个子代理"))
     label = str(reading.get("state_label") or "")
@@ -1487,6 +1716,7 @@ def retire_refusal(reading: Mapping[str, Any], *, tid: str = "", name: str = "",
     waiters = [dict(x) for x in (reading.get("waiters") or ())]
     waiting_for = [str(x) for x in (reading.get("waiting_for") or ())]
     busy = [str(x) for x in (reading.get("busy_roots") or ())]
+    wait_any = dict(reading.get("wait_any") or {})
     missing: list[str] = []
     if state == AGENT_STATE_FLYING:
         why = (f"{lead}现在是{label}：{blocking[0]['detail']}；销号只针对静默子代理。"
@@ -1499,34 +1729,47 @@ def retire_refusal(reading: Mapping[str, Any], *, tid: str = "", name: str = "",
                "销号只针对静默子代理")
         missing = [f"读不到 {tid or lead} 是不是静默"]
     elif state == AGENT_STATE_STANDBY:
-        parts: list[str] = []
-        if waiters:
-            listed = "；".join(f"{w.get('id') or '（没有编号）'}（{w.get('kind') or '未知种类'}）："
-                               f"{str(w.get('purpose') or '').strip() or '（没写目的）'}，"
-                               f"到点 {str(w.get('at') or '').strip() or '（没读到到点时刻）'}"
-                               for w in waiters)
-            parts.append(f"它挂着 {len(waiters)} 条计时器（{listed}），它还会醒过来 —— "
-                         "要么让那些计时器等的事先发生，要么显式让它停（停止≠销号）")
-            missing.extend(f"计时器 {w.get('id') or '（没有编号）'} 到点 "
-                           f"{str(w.get('at') or '').strip() or '（没读到）'}" for w in waiters)
-        if waiting_for:
-            named = "、".join(_agent_label(k, names) for k in waiting_for)
-            parts.append(f"它名下有 {len(waiting_for)} 个还活跃的子代理（{named}），"
-                         "它在等它们 —— 先让那些子代理收工、或者先销它们"
-                         "（级联永远是先子后父）")
-            missing.extend(f"{_agent_label(k, names)} 还活跃" for k in waiting_for)
+        # 逐条理由只从 `blocking` 取（`retire_blocking` 是唯一实现）：这里不再自己
+        # 拼一遍计时器清单 —— 那样两处会漂，而漂的后果是"拒信没点名、blocking 里有"
+        # （真机那 7 条：reason 只说「它在待机（还在等）」、blocking 是空表）。
+        details = [str(b.get("detail") or "") for b in blocking if str(b.get("detail") or "")]
+        body = "；".join(details) or "读不到它在等什么"
+        tail = ""
+        if waiters or wait_any.get("requested"):
+            # 只有"挂着计时器 / 等任意计时器"这两档才要说"它还会醒过来"：等子代理那一档
+            # 的 blocking 自己已经写了这句，再说一遍是重复。
+            tail = "；它还会醒过来 —— 要么让那些计时器等的事先发生，要么显式让它停（停止≠销号）"
+        # 等子代理那一档必须给出下一步（"先让那些子代理收工"）：父读到拒信后能照着做的
+        # 正是这一句 —— `tests/test_cascade_retire_closes_the_tree.py::test_b` 钉着它。
+        sub = ("；先让那些子代理收工、或者先销它们（级联永远是先子后父）"
+               if waiting_for else "")
+        why = f"{lead}现在是{label}：{body}{sub}{tail}；销号只针对静默子代理"
+        for w in waiters:
+            missing.append(f"计时器 {w.get('id') or '（没有编号）'} 到点 "
+                           f"{str(w.get('at') or '').strip() or '（没读到）'}")
+        if wait_any.get("requested"):
+            pending = [str(x) for x in (wait_any.get("pending") or ()) if str(x)]
+            missing.append(
+                f"等待意图 {wait_any.get('wait_id') or '（账上没有编号）'}：时钟上还有 "
+                f"{len(pending) or wait_any.get('pending_total') or 0} 条没回来"
+                + (f"（{'、'.join(pending)}）" if pending else ""))
+        missing.extend(f"{_agent_label(k, names)} 还活跃" for k in waiting_for)
         for one in busy:
             if one in waiting_for:
                 continue
-            # `_agent_label` 是纯函数（只读 `names`），同一格句子与拒信各要一次。
-            who = _agent_label(one, names)
-            parts.append(f"这一支里 {who} 还在干活")
-            missing.append(f"{who} 还在干活")
-        body = "；".join(parts) or "它在待机（还在等）"
-        why = f"{lead}现在是{label}：{body}；销号只针对静默子代理"
+            missing.append(f"{_agent_label(one, names)} 还在干活")
+        if not missing:
+            # 三态：读数说不出"它在等什么"也是一条拒信理由 —— 不许留空表
+            # （空表在调用方那一侧等于"没有挡路的"，而销号不可逆）。
+            reason = str(reading.get("state_reason") or reading.get("reason") or "").strip()
+            missing.append(f"读不到 {tid or lead} 在等什么（state=standby；"
+                           f"state_reason={reason or '（读数里没给理由）'}；"
+                           "读数来源 activity_snapshot.by_task）⇒ 不折成『没有挡路的』")
     else:
         why = (f"{lead}现在是{label}：{'; '.join(b['detail'] for b in blocking)}；"
                "销号只针对静默子代理")
+        if not missing:
+            missing.append(f"读不到 {tid or lead} 现在能不能销（state={state}）")
     return {"code": RETIRE_REFUSAL_TARGET_NOT_SILENT, "state": state,
             "state_label": label, "blocking": blocking, "why": why,
             "missing": missing}
@@ -2474,7 +2717,13 @@ class LocalBackend:
                     f"它只接 {sorted(declared)}。静默丢弃会让'我传了但它没看'看起来像成功"
                 )
         # `G-1`：把 signal 送进 handler 的执行上下文；已取消 ⇒ 不进 handler
-        token.raise_if_cancelled()
+        # 作用面（2026-11-28）：子树停只该拦那一支里的召唤 —— 用台账号判，
+        # 与 `_summon_preflight` 的 `cancelled_for` 同一个判据。
+        _ask = getattr(token, "raise_if_cancelled_for", None)
+        if callable(_ask):
+            _ask(str(task_id or ""))
+        else:
+            token.raise_if_cancelled()
         var = CX._CURRENT_TOKEN
         reset = var.set(token)
         # `R1-A1-a`：召唤号与取消令牌同构（同一个临界区、同一个 finally 复位）——
@@ -5377,16 +5626,40 @@ class Conductor:
           `notification_problems`，撤销本身不回滚。`REVOKE_POSTS_NOTICE_ROW=True` 那一档
           落的是真通知行，所以它那一档才带 `notice_id`（那时它指得出是哪一行）。
 
-        丙件：撤销后 `expects` 清空、原值写进 `expects_was`（`schema.Task` 末尾那一格；
+        丙件：作废后 `expects` 清空、原值写进 `expects_was`（`schema.Task` 末尾那一格；
         `validate` 只允许 `done` + `expired` 的行为空）。留着 `expects="ack"` 会让读侧
         看着它像还欠一个 ack，而盘上只许留"账上不欠"这一句。
+
+        ## `expects="work"` 的三档闸（业主 2026-11-28 裁定）
+
+        裁定逐字：「我只给了 1.数学错误、2.过分困难、3.不再需要」。所以一条要交付的活
+        只许这三档撤，且每档带对应证据（`parse_work_void_reason` 是唯一判据）：
+
+        - `[数学错误] defect=<判词/台账引用> :: <错在哪>`；
+        - `[困难] salvaged=<引理1>|<引理2> :: <难在哪>`；
+        - `[不再需要] withdrawn=<被撤掉的那条需求> :: <为什么不再需要>`。
+
+        缺档 / 缺证据格 / 空值 / 没拆出引理 / 档与证据格对不上 ⇒ 受控拒
+        （`code="work_void_needs_evidence"`），拒信点名缺的是哪一格并给出三档写法。
+        这一档判据刻意放在 `if not revoke:` 之前、也不读 `revoke`：旧代码里那道
+        "要交付的活不许作废"只在 `revoke=False` 生效，而工具恒传 `revoke=True`
+        （`conductor_tools.conductor_void_items`）⇒ 保护对工具面是空的（真机
+        2026-11-28 ode-cdc 14:20:35 一笔撤掉 6 条 `expects=work` 的重送义务）。
+        现在工具那一路要撤 work 项，只能把三档证据写进 `why`（工具的参数面不新增
+        一格：那是冻结面，重冻要人审）。
+
+        证据同时落两处：`inputs` 里一条 `void-evidence|tier=…|field=…|value=…`（读侧
+        `void_evidence_of` 逐条读回），返回的 `traces[i]["work_evidence"]` 同形。
+        写盘还一并落 `status="done"` / `outcome="voided"` / `ended_at`（②：读数面
+        不许再说谎 —— 真机 434 行 `status=block` 而 `item_state=done`）。
 
         返回：`{"checked","voided":[id],"refused":[{"id","why"}],"traces":[…],
         "notified":[…],"notification_problems":[…],"reason"}`；
         拒信只有 `unknown_retired` 那一档多一个 `code` 格（`{"id","code","why"}` ——
         理由码是机器读的那一格：只写一句"它只是静默"是没有根据的结论、也没有理由码）；
         权限拒绝那一档也带 `code`（`no_actor` / `unknown_actor` / `not_authorized`）；
-        `expects` 为空的行带 `no_obligation`（它没有可撤的义务）。
+        `expects` 为空的行带 `no_obligation`（它没有可撤的义务）；`expects=work`
+        缺三档证据的行带 `work_void_needs_evidence`。
         三态：读不成 ⇒ `checked=False`，不许折成"没有要作废的"。
         """
         self._refuse_write_in_snapshot("作废板项（void_items）")
@@ -5395,7 +5668,10 @@ class Conductor:
             return {"checked": True, "voided": [], "refused": [], "traces": [],
                     "notified": [], "notification_problems": [],
                     "reason": "没有给要作废的项"}
-        reason_text = " ".join(str(why).split())[:120]
+        # 300 = 工具面 `why` 的上限：三档证据是机器读的前半段，截到 120 会把
+        # `:: 理由` 或证据值切掉 ⇒ 拒信与留痕都会缺格。行上那条 mark 由
+        # `_trace_value` 再按 240 收（它只影响正文，不影响判据）。
+        reason_text = " ".join(str(why).split())[:300]
         at = S.now_iso()
         # 边界 2：收件人必须静默/已退役（只对 `revoke=False` 那一档成立）。
         # `revoke=True` 那一档的正当性是权限，不是"它叫不醒" —— 见 docstring。
@@ -5408,16 +5684,21 @@ class Conductor:
             rows = {str(r.get("task_id")): r for r in tx.rows("tasks")}
             for iid in ids:
                 row = rows.get(iid)
+                # 三档证据只在 `expects=work` 那一档要（其余行读了也不看）；逐条现算，
+                # 让"这一条是 work、那一条是 ack"的混合批次各走各的判据。
+                work_evidence = (parse_work_void_reason(reason_text)
+                                 if str((row or {}).get("expects") or "") == "work"
+                                 else {})
                 refusal, cur, authority = self._void_item_gate(
                     iid=iid, row=row, rows=rows, by_task_id=by_task_id, revoke=revoke,
-                    by_human=by_human)
+                    work_evidence=work_evidence, by_human=by_human)
                 if refusal is not None:
                     out["refused"].append(refusal)
                     continue
                 self._void_item_apply(
                     tx=tx, row=row, rows=rows, iid=iid, cur=cur, authority=authority,
                     out=out, by_task_id=by_task_id, reason_text=reason_text, at=at,
-                    revoke=revoke)
+                    revoke=revoke, work_evidence=work_evidence)
         verb = "撤销" if revoke else "作废"
         if out["refused"] and not out["voided"]:
             out["reason"] = f"一条都没{verb}（拒绝理由见 refused）"
@@ -5501,7 +5782,7 @@ class Conductor:
 
     def _void_item_gate(self, *, iid: str, row: Mapping[str, Any] | None,
                         rows: Mapping[str, Mapping[str, Any]], by_task_id: str,
-                        revoke: bool,
+                        revoke: bool, work_evidence: Mapping[str, Any] | None = None,
                         by_human: bool = False) -> tuple[dict[str, Any] | None, str,
                                                         dict[str, Any]]:
         """`void_items` 的逐项前置判据。
@@ -5510,6 +5791,14 @@ class Conductor:
         `out["refused"]` 并跳过；否则 `cur` 是写之前的状态、`authority` 是权限读数
         （写盘那一段的留痕要用它）。刻意用元组而不是再定义一种 dict 返回形状：
         它只在 `void_items` 的一次循环里活着。
+
+        `work_evidence` 是 `parse_work_void_reason(why)` 的读数，只对
+        `expects="work"` 那一档起作用；这一档的判据刻意放在 `if not revoke:`
+        之前（也不看 `revoke`）—— 旧代码里"要交付的活不许作废"只在
+        `revoke=False` 那一支生效，而工具恒传 `revoke=True`，那道保护对工具面是
+        空的（真机 2026-11-28 ode-cdc 14:20:35：6 条 `expects=work` 的重送义务
+        被一笔撤销）。现在：`expects=work` + 三档之一 + 对应证据 ⇒ 放行；
+        缺任何一格 ⇒ 受控拒（码 `work_void_needs_evidence`，拒信点名缺哪一格）。
         """
         if row is None:
             return {"id": iid, "why": "没有这一项（不是'已经作废'）"}, "", {}
@@ -5541,6 +5830,15 @@ class Conductor:
                 "id": iid, "code": "no_obligation",
                 "why": ("它不要求任何动作（expects 为空）⇒ 没有可撤的义务"
                         "（撤销不是删行）")}, cur, authority
+        if str(row.get("expects") or "") == "work":
+            # 三档闸（业主 2026-11-28 裁定）。刻意不看 `revoke`：两档都要过它。
+            evidence = dict(work_evidence or {})
+            if not evidence.get("checked"):
+                return {"id": iid, "code": "work_void_needs_evidence",
+                        "why": work_void_refusal_why(evidence)}, cur, authority
+            # 有权限 + 三档之一 + 对应证据 ⇒ 放行。这一档不需要再证"收件人叫不醒"：
+            # 证据替代了那道证明（业主的三档就是"凭什么可以放弃"的全部答案）。
+            return None, cur, authority
         if not revoke:
             # 作废那一档：只收 expects=ack 的通知，而且收件人必须叫不醒。
             if str(row.get("expects") or "") != "ack":
@@ -5594,20 +5892,41 @@ class Conductor:
                          rows: Mapping[str, Mapping[str, Any]], iid: str, cur: str,
                          authority: Mapping[str, Any], out: dict[str, Any],
                          by_task_id: str, reason_text: str, at: str,
-                         revoke: bool) -> None:
+                         revoke: bool,
+                         work_evidence: Mapping[str, Any] | None = None) -> None:
         """`void_items` 的写盘那一段（`out` 就是调用方的返回体：`voided` / `traces` /
         `notified` / `notification_problems` 由这里按原有顺序追加）。
+
+        ## ② 读数面不许说谎：作废必须写终态
+
+        真机 2026-11-28 ode-cdc：`tasks.json` 434 行 `status=block`，434/434 的
+        `item_state` 都已是 `done` —— 作废只改 `item_state` / `item_close` /
+        `expects`，`status` / `outcome` 停在原地，于是"已作废"与"待办"在行级读数上
+        分不开（读 `status` 的人以为板没清）。现在两条轴一起落：
+
+        - `status="done"` / `outcome="voided"` / `ended_at` 有值；
+        - `item_state="done"` / `item_close="expired"` / `expects=""`（原值进
+          `expects_was`）。
+
+        `outcome="voided"` 是 `schema.TASK_OUTCOMES` 里新增的那一档：它不是 `refused`
+        （框架对一个没做的动作说了"不"）、也不是 `cancelled`（有人叫停了一趟正在跑
+        的活），而是"这条义务被三档之一放弃了"。三件事在台账上必须分得开。
         """
         # ---- 写盘：两档共用"直写 + 终态"，留痕各记各的 -------------------
         owner = str(row.get("parent_task_id") or "")
         new = dict(row)
         new["item_state"] = "done"
         new["item_close"] = "expired"
-        if revoke:
-            # 丙件：撤销之后这一行不再欠任何动作 ——
-            # `expects` 清空、原值进 `expects_was`（schema 只允许 done/expired
-            # 的行为空）。留着 `expects="ack"` 会让读的人看着它像还欠一个 ack，
-            # 而读侧（open_items_of / board / ack_items）其实都已经不数它了。
+        # ② 行级那两根轴一起落（作废不是"待办"）：`status` / `outcome` / `ended_at`。
+        # 真机 434 行 `status=block` + `item_state=done` 就是缺这一段造成的自相矛盾。
+        new["status"] = "done"
+        new["outcome"] = "voided"
+        new["ended_at"] = str(row.get("ended_at") or at)
+        if str(row.get("expects") or ""):
+            # 作废之后这一行不再欠任何动作 —— `expects` 清空、原值进 `expects_was`
+            # （schema 只允许 done/expired 的行为空）。两档共用：留着 `expects`
+            # 会让读的人看着它像还欠一个 ack / 一件活，而读侧
+            # （open_items_of / board / ack_items）其实都已经不数它了。
             new["expects_was"] = str(row.get("expects") or "")
             new["expects"] = ""
         inputs = list(new.get("inputs") or [])
@@ -5647,9 +5966,24 @@ class Conductor:
             "by": by_task_id, "owner": owner or "（顶层）", "from": cur, "to": "done",
             "close": "expired", "at": at, "reason": reason_for_row,
             "authority": str(authority.get("mode") or "")}))
+        evidence = dict(work_evidence or {})
+        if evidence.get("checked"):
+            # 三档证据的机器可读落点（只有 `expects=work` 那一档有）：档、那一格、
+            # 值、拆出来的引理、理由。读侧 `void_evidence_of` 只认这一条前缀。
+            inputs.append(_trace_line(VOID_EVIDENCE_PREFIX, {
+                "item": iid, "tier": str(evidence.get("tier") or ""),
+                "field": str(evidence.get("field") or ""),
+                "value": str(evidence.get("value") or ""),
+                "lemmas": ";".join(str(x) for x in (evidence.get("lemmas") or ())),
+                "rationale": str(evidence.get("rationale") or "")}))
         # `inputs` 是集合类字段：schema 的不变量要求升序去重（两处读侧按前缀找留痕，
         # 顺序不是语义，但重复与乱序会被 `check_array_invariants` 当场拒）。
         new["inputs"] = sorted(set(str(x) for x in inputs))
+        if not str(new.get("detail") or "").strip():
+            # `status="done"` 要求 detail 非空（schema）。老行 / 手工行可能空着 ——
+            # 不补这一句会让整批作废在第一行上抛，后面那些条一条都写不进去。
+            new["detail"] = (f"板项作废（{'撤销' if revoke else '作废'}）："
+                             f"{reason_for_row}")
         task = S.Task(**{k: v for k, v in new.items()
                          if k in S.Task.__dataclass_fields__})
         task.validate()
@@ -5664,6 +5998,13 @@ class Conductor:
             # 说"曾经有过一条通知行"。`REVOKE_POSTS_NOTICE_ROW=True` 那一档真落了行，
             # 它才补上这一格。
         }
+        if evidence.get("checked"):
+            trace["work_evidence"] = {
+                "tier": str(evidence.get("tier") or ""),
+                "field": str(evidence.get("field") or ""),
+                "value": str(evidence.get("value") or ""),
+                "lemmas": [str(x) for x in (evidence.get("lemmas") or ())],
+                "rationale": str(evidence.get("rationale") or "")}
         out["traces"].append(trace)
         if not revoke:
             return
@@ -6231,6 +6572,17 @@ class Conductor:
         3. 状态机仍然只往后走：没 `seen` 的项先补记一次 `seen`（见下面那一段），
            绝不跳过 `seen` 直接 `done`（业主 A5 的空口 ack 闸不拆）。
 
+        ## 第 0 条：这一条已经了结 ⇒ ack 是幂等空操作（2026-11-28）
+
+        「了结」的判据与销号闸、`void_items` 是同一个（`ack_obligation_state`）：
+        `item_close="acked"` 且有 ack 落痕，或 `item_close="expired"` 且有六格作废留痕。
+        后者原先在这里落到第 1 条上 ⇒ 父去 ack 一条已作废的通知会吃 `not_yours`，
+        而销号闸又只认 ack ⇒ 互锁（真机 ode-cdc：`t-000442` 被撤销后销号逐字报
+        「item_close='expired'、ack 落痕=没有」）。作废是**别人**作的决定，不是
+        "你替收件人 ack"—— 所以它排在收件人判据之前，回 `already_settled_by_void`
+        与"谁作废的、为什么"，一个字节都不写。`item_close="expired"` 而留痕不齐
+        ⇒ 受控拒绝 `state_error`（读不到，不许折成"已了结"）。
+
         ## 为什么 `queued` 的项也能 ack（这一条是 D-68 的关键取舍）
         ack 是收件人的动作，不是投递器的：真机那 3 条 `queued` 是旧代码没投出去的项，
         若 ack 只认 `seen`，它们就永远清不掉 ⇒ 销号门与 final 门会把整棵树永久卡死。
@@ -6287,34 +6639,8 @@ class Conductor:
                                        "reason": (f"{tid} 不是板项（kind 为空）⇒ "
                                                   "它的状态不由状态机管")})
                 continue
-            owner_of = str(row.get("parent_task_id") or "")
-            if owner_of != me:
-                # 收件地址也可以只写在行上（K9）：`instance` == 我这个实例 ⇒ 这一项
-                # 就是投给我的（父台账号可能为空：那一趟不在飞，地址仍然成立）。
-                mine_instance = _instance_of_task(self, me)
-                addressed = str(row.get("instance") or "")
-                if not (addressed and mine_instance and addressed == mine_instance):
-                    out["not_yours"].append(tid)
-                    out["refused"].append({
-                        "item_id": tid, "code": "not_yours",
-                        "reason": (f"{tid} 的收件人是 {owner_of or '（顶层）'}"
-                                   f"{('/实例 ' + addressed) if addressed else ''}，不是你 ⇒ "
-                                   "只有收件人自己能确认（替别人 ack 会让'它还没看'消失）")})
-                    continue
             before = str(row.get("item_state") or "queued")
-            # 2026-10-29：收口方式与 expects 的配对必须在动盘之前校验。
-            # 改前 `close="acked"` 给一条 `expects="work"` 的项：seen 那笔已经落盘，
-            # 到 `_set_item(done)` 才被 `S.Task.validate()` 抛出来 ⇒ 工具回 unknown
-            # （"落没落盘不知道"），而盘上其实已经半笔写好。这是本仓最忌讳的形态：
-            # 半笔事务 + 读数说不知道。所以先判、再写；判不过就逐条拒，一个字节不动。
-            expects_of = str(row.get("expects") or "")
-            if (close == "acked" and expects_of != "ack") or \
-                    (close == "worked" and expects_of != "work"):
-                out["refused"].append({
-                    "item_id": tid, "code": "bad_close",
-                    "reason": (f"{tid} 的 expects={expects_of or '（空）'} 与 close={close!r} "
-                               "不配对（acked 只收 ack 类、completed 只收 work 类）⇒ "
-                               "这一条一个字都没动")})
+            if self._ack_pre_checks(out, tid, row, me, close):
                 continue
             # ---- 2026-11-05（业主）：义务项不许被 ack 关掉 --------------------
             #
@@ -6398,6 +6724,71 @@ class Conductor:
         out["refusal_codes"] = list(dict.fromkeys(str(x.get("code") or "")
                                                  for x in out["refused"]))
         return out
+
+    def _ack_pre_checks(self, out: dict[str, Any], tid: str, row: Mapping[str, Any],
+                        me: str, close: str) -> bool:
+        """ack 的三道逐条前置判据：已了结 / 不是你的 / close 与 expects 不配对。
+
+        返回 True ⇒ 这一条已被拒（理由已逐条写进 `out`），调用方 continue；
+        False ⇒ 三条都过，照旧往下走状态机。从 `ack_items` 整段抽出（只为把那个
+        函数压回 200 行以内）：判定顺序、留痕与早退与抽出前逐条相同。
+        """
+        # ---- 这一条已经了结（ack 了 / 有留痕地作废了）⇒ ack 是幂等空操作 ----------
+        #
+        # 判据与销号闸、`void_items` 同一个（`ack_obligation_state`）：同一件事只用
+        # 一个判据。2026-11-28（真机 ode-cdc）：一条已被作废的停止通知，父去 ack 会
+        # 吃到 `not_yours`，而销号闸又只认 ack ⇒ 谁也解不开。这里把"已经了结"排在
+        # 收件人判据**之前**：它一个字节都不写（没有替谁 ack 这件事），只是如实回
+        # "这一条靠作废了结了、谁作废的、为什么"。
+        settled_now = ack_obligation_state(row)
+        if settled_now["state"] == "settled" and settled_now["how"] == "voided":
+            out["already_done"].append(tid)
+            out["acked"].append(tid)
+            out["results"].append({"item_id": tid, "ok": True,
+                                   "code": "already_settled_by_void",
+                                   "state_before": str(row.get("item_state") or ""),
+                                   "state_after": "done", "step": None,
+                                   "seen_backfilled": False,
+                                   "settled_why": settled_now["why"]})
+            return True
+        if settled_now["state"] == "unknown" and settled_now["close"] == "expired":
+            # 作废了却读不到六格留痕：不当作"已知会结束"，也不当作"不是你的"——
+            # 这是"读不到"，要让调用方去重读那一行（三态，不许折平）。
+            # 理由码沿用既有的 `state_error`（不新造模型面码：那一张表在
+            # `errorstats.CODE_TABLE`，本轮不动它）。
+            out["refused"].append({
+                "item_id": tid, "code": "state_error",
+                "reason": f"{tid}：{settled_now['why']}；先重读那一行再决定要不要 ack"})
+            return True
+        owner_of = str(row.get("parent_task_id") or "")
+        if owner_of != me:
+            # 收件地址也可以只写在行上（K9）：`instance` == 我这个实例 ⇒ 这一项
+            # 就是投给我的（父台账号可能为空：那一趟不在飞，地址仍然成立）。
+            mine_instance = _instance_of_task(self, me)
+            addressed = str(row.get("instance") or "")
+            if not (addressed and mine_instance and addressed == mine_instance):
+                out["not_yours"].append(tid)
+                out["refused"].append({
+                    "item_id": tid, "code": "not_yours",
+                    "reason": (f"{tid} 的收件人是 {owner_of or '（顶层）'}"
+                               f"{('/实例 ' + addressed) if addressed else ''}，不是你 ⇒ "
+                               "只有收件人自己能确认（替别人 ack 会让'它还没看'消失）")})
+                return True
+        # 2026-10-29：收口方式与 expects 的配对必须在动盘之前校验。
+        # 改前 `close="acked"` 给一条 `expects="work"` 的项：seen 那笔已经落盘，
+        # 到 `_set_item(done)` 才被 `S.Task.validate()` 抛出来 ⇒ 工具回 unknown
+        # （"落没落盘不知道"），而盘上其实已经半笔写好。这是本仓最忌讳的形态：
+        # 半笔事务 + 读数说不知道。所以先判、再写；判不过就逐条拒，一个字节不动。
+        expects_of = str(row.get("expects") or "")
+        if (close == "acked" and expects_of != "ack") or \
+                (close == "worked" and expects_of != "work"):
+            out["refused"].append({
+                "item_id": tid, "code": "bad_close",
+                "reason": (f"{tid} 的 expects={expects_of or '（空）'} 与 close={close!r} "
+                           "不配对（acked 只收 ack 类、completed 只收 work 类）⇒ "
+                           "这一条一个字都没动")})
+            return True
+        return False
 
     def open_items_of(self, task_id: str) -> list[dict]:
         """挂在 `task_id` 名下、还没消的工作项（板项轴）。
@@ -6880,6 +7271,13 @@ class Conductor:
                             "state_reason": str(cell.get("reason") or ""),
                             "parked": bool(cell.get("parked")),
                             "waiters": list(cell.get("waiters") or []),
+                            # 「等任意计时器返回」那一格（2026-11-28，真机 ode-cdc）：
+                            # `agent_state` 会因为它判待机（第 ⑧ 步），而这一格原先没有
+                            # 把 `wait_any` 带下来 ⇒ `retire_state_of` 读到
+                            # state=standby、waiters/waiting_for/busy_roots 全空，
+                            # `retire_blocking` 于是返回空表（拒信说不出谁挡着）。
+                            # 待机那 7 条空心拒信就是这一步丢的读数。
+                            "wait_any": dict(cell.get("wait_any") or {}),
                             # 停滞读数（`agent_state` 的同一格）：`state` 仍是 flying，
                             # 只是"它这一拍没动静"。它不是第四态、也不进销号门。
                             "stalled": bool(cell.get("stalled")),
@@ -6936,7 +7334,7 @@ class Conductor:
                  "status": "", "role": "", "state": AGENT_STATE_UNKNOWN,
                  "state_label": "", "state_reason": "", "parked": False,
                  "stalled": False, "stalled_sec": None, "stalled_reason": "",
-                 "note": ""}
+                 "wait_any": {}, "note": ""}
         if not snap.get("checked"):
             blank["reason"] = str(snap.get("reason") or "台账读不成")
             return blank
@@ -6973,6 +7371,9 @@ class Conductor:
                 "state_reason": str(cell.get("state_reason") or ""),
                 "parked": bool(cell.get("parked")),
                 "waiters": list(cell.get("waiters") or []),
+                # 与 `activity_snapshot.by_task` 同一格：「等任意计时器返回」的意图
+                # 必须传到这里，否则 `retire_blocking` 读不到"它等的是什么"。
+                "wait_any": dict(cell.get("wait_any") or {}),
                 # 疑似停滞（`agent_state` 的同一格）：它是读数，不是第四态 ——
                 # 销号门照样按"在飞"拒绝（见 `retire_blocking` 的那一条）。
                 "stalled": bool(cell.get("stalled")),
@@ -6990,11 +7391,13 @@ class Conductor:
         拼成销号门要的那一份。
 
         返回 `{"checked","task_id","state","state_label","state_reason","status","role",
-        "silent","blocking","waiters","waiting_for","busy_roots","deferred",
+        "silent","blocking","waiters","waiting_for","busy_roots","wait_any","deferred",
         "stalled","stalled_sec","reason"}`：
         - `silent`：`state == silent` 且这一格真的读成了（`unknown` 一律 False，
           所以"读不到"在销号门上就是"不许销"，fail-closed）；
-        - `blocking`：`retire_blocking` 的逐条清单（静默时是空表）；
+        - `blocking`：`retire_blocking` 的逐条清单（静默时是空表；**不是静默时一定非空**）；
+        - `wait_any`：`{"checked","requested","wait_id","purpose","pending","pending_total"}` ——
+          "等任意计时器返回"那一档的意图与"还有哪几条没回来"（`blocking` 与拒信点名它）；
         - `stalled` / `stalled_sec`：疑似停滞（`agent_state` 的同一格）。它是读数：
           停滞不等于静默，`silent` 一个字都不看它（折平会让它可销 —— 销号不可逆）；
         - `state_reason`：为什么判成这一格（`unknown` 时就是"读不到什么"的那一句，
@@ -7022,6 +7425,9 @@ class Conductor:
                 "silent": bool(checked and state == AGENT_STATE_SILENT),
                 "blocking": blocking, "waiters": waiters,
                 "waiting_for": waiting_for, "busy_roots": busy,
+                # 「等任意计时器返回」那一格（意图 id / 还有哪几条没回来）：待机而
+                # 四格全空的那一档，唯一的证据就在它里面（真机 ode-cdc 的 7 条空心拒信）。
+                "wait_any": dict(got.get("wait_any") or {}),
                 "deferred": deferred,
                 "stalled": bool(got.get("stalled")),
                 "stalled_sec": got.get("stalled_sec"),
@@ -7497,8 +7903,11 @@ class Conductor:
         # 判据见 `open_items_many` 的 docstring 与 `tests/test_board_batch_write.py`。
         # 代价换成一条新纪律：整批同成同败（一条边开不成 ⇒ 这一批一条都不开）。
         if todo:
-            detail = (f"停止通知（{reason or 'stop'}）沿边下发；"
-                      f"收到即 ack（ack 才算传达到，`draft/84` §2.2）")
+            # ③ 正文写收件人的名字：一行通知只挂着一个人，正文里那个角色名必须
+            # 就是它（现场：F 名下的停机通报写着"A 这一趟"、D 名下的写着"F 这一趟" ——
+            # 写的是发送者）。逐条拼，不拿一条模板发给所有人。
+            details = [f"停止通知（{reason or 'stop'}）沿边下发给 {t['role']}："
+                       f"收到即 ack（ack 才算传达到，`draft/84` §2.2）" for t in todo]
             try:
                 item_ids = self.open_items_many(
                     [{"kind": "notice", "role": t["role"], "expects": "ack",
@@ -7507,7 +7916,7 @@ class Conductor:
                       "called_by": str(by or S.CONDUCTOR_ROLE),
                       "parent_task_id": t["tid"], "depth": t["depth"],
                       "input_key": f"stop-notice@{mine}->{t['tid']}"} for t in todo],
-                    details=[detail for _ in todo])
+                    details=details)
             except Exception as exc:  # noqa: BLE001 —— 整批不落盘，逐条如实报"没开成"
                 for t in todo:
                     skipped.append({"child_task_id": t["tid"],
@@ -7653,9 +8062,19 @@ class Conductor:
             # `seen_by` 指出来。两处读法必须一致，否则"门放行了、读数说没 ack"。
             acked_at = str(acked_marks.get(child)
                            or acked_marks.get(str(item.get("seen_by") or "")) or "")
+            # `settled` / `settled_how`：这一条通知是不是了结了、靠什么了结的 ——
+            # 判据与 `note_edge_release` 同一个（`ack_obligation_state`）：ack 与
+            # "有六格留痕的作废"都算。`acked_at` 那一格一个字不动（既有读侧在用）。
+            settled = ack_obligation_state(
+                item if item_id else None,
+                acked=bool(acked_marks.get(child)
+                           or acked_marks.get(str(item.get("seen_by") or ""))))
             out.append({"edge": {"parent_task_id": str(parent_task_id),
                                  "child_task_id": child},
                         "notified_at": at, "acked_at": acked_at,
+                        "settled": settled["state"],
+                        "settled_how": settled["how"],
+                        "settled_why": settled["why"],
                         "settled_at": ended, "item_id": item_id,
                         "item_state": str(item.get("item_state") or ""),
                         "timeout": bool(at and not ended)})
@@ -7723,21 +8142,36 @@ class Conductor:
                 who, _, stamp = text[len(self._STOP_ACKED_PREFIX):].partition("@")
                 if who == child_task_id or (reader and who == reader):
                     acked_at = stamp
-            if pending and (close != "acked" or not acked):
+            # 这一条边欠不欠 ack：判据只有 `ack_obligation_state` 一处（三态）。
+            # 2026-11-28（真机 ode-cdc）：原先这里内联 `close != "acked" or not acked`
+            # ⇒ 作废（`item_close="expired"` + 六格留痕）过的通知项永远过不了这一闸，
+            # 而 `conductor.ack` 又不许父代 ack ⇒ 三者互锁。现在与 `void_items` /
+            # `ack_items` 读同一个判据：ack 与"有留痕的作废"都算这件事了结。
+            settled = ack_obligation_state(item, acked=acked)
+            if pending and settled["state"] != "settled":
                 return "", (f"{child_task_id} 的停止通知还没被确认（通知项 "
                             f"{item_id or '未记'}：item_close={close!r}、"
-                            f"ack 落痕={'有' if acked else '没有'}）"
-                            "⇒ 不许消边：ack 才算传达到（`draft/84` §2.2）")
+                            f"ack 落痕={'有' if acked else '没有'}；"
+                            f"{settled['why']}）⇒ 不许消边：ack 才算传达到，"
+                            "作废要有六格留痕才算数（`draft/84` §2.2）")
             marks = [str(x) for x in (parent.get("inputs") or [])]
             if mark in marks:
                 return "", "已经记过（幂等：不写第二份）"
             # 落痕（TRACEFIX）：这条边是谁 ack 的、哪条通知、什么时候 —— 与
             # `edge-released:` 同笔事务写一条 `edge-release|…`（`edge-released:` 的
             # 格式被两处读侧按 `#` 切，一个字不动）。
+            # `settled_by` / `void_*` 是 2026-11-28 新加的两格：让事后读得出这一条边
+            # 是靠 ack 了结的，还是靠一次有留痕的作废了结的（否则"作废也算数"这件事
+            # 在落痕上一点痕迹都没有）。
+            void = dict(settled.get("void") or {})
             trace = _trace_line(EDGE_RELEASE_TRACE_PREFIX, {
                 "parent": parent_task_id, "child": child_task_id,
                 "attempt": int(attempt), "notified": notified_at,
-                "acked_at": acked_at, "ack_by": reader, "item": item_id})
+                "acked_at": acked_at, "ack_by": reader, "item": item_id,
+                "settled_by": str(settled.get("how") or ""),
+                "void_by": str(void.get("by") or ""),
+                "void_at": str(void.get("at") or ""),
+                "void_mode": str(void.get("mode") or "")})
             # `inputs` 是集合类字段：schema 的不变量要求升序去重
             # （`check_array_invariants` 会当场拒；实测：直接 append 会报
             # "inputs 声明为集合但未升序去重"）⇒ 这里排一次序。
@@ -7843,16 +8277,21 @@ class Conductor:
                        "notified_at": str(e.get("notified_at") or ""),
                        "acked_at": str(e.get("acked_at") or ""),
                        "ack_by": str((by_id.get(item_id) or {}).get("seen_by") or ""),
+                       "settled": str(e.get("settled") or ""),
+                       "settled_how": str(e.get("settled_how") or ""),
                        "settled_at": str(e.get("settled_at") or ""),
                        "item_state": str(e.get("item_state") or ""),
                        "released": child in (released_of.get(pid) or set()),
                        "release_trace": dict(trace_of.get(child) or {})}
                 out["edges"].append(row)
-                if row["notified_at"] and not row["acked_at"]:
+                # 判据与门同一个（`ack_obligation_state`）：ack 与"有留痕的作废"都算
+                # 了结 ⇒ 只有真没了结的才进 missing（改前只认 ack 落痕，于是一条
+                # 已作废的通知在这里永远被点名"永远不许消边"，与门的新口径分家）。
+                if row["notified_at"] and row["settled"] != "settled":
                     out["missing"].append({
                         "kind": "stop-acked", "parent": pid, "child": child,
                         "item": item_id,
-                        "why": ("停止通知发出去了，但父行没有任何 stop-acked 落痕 ⇒ "
+                        "why": ("停止通知发出去了，但没有 ack 落痕、也没有带留痕的作废 ⇒ "
                                 "这条边永远不许消边（ack 才算传达到）")})
         # 认过、却没有通知项的边（正常退役那一档）：也要逐条列出来 —— "哪条边已经
         # 被认掉"本身就是一条落痕读数，不能因为"没有通知项"就从表里消失。
@@ -9326,6 +9765,39 @@ class Conductor:
             roster_considered=True,
         )
 
+    # ---------------------------------------------------------------- 派活前看取消信号（作用面）
+    def _cancel_reason_for_dispatch(self, token: Any,
+                                    parent_task_id: str | None) -> Any:
+        """这次派活是不是落在一条生效中的取消里；是 ⇒ 那条理由，否 ⇒ None。
+
+        作用面与 `stopctl.stop_scope` 同一条：全局取消谁都算；子树取消只算
+        "新任务会挂在那一位名下、且那一位在子树里"。真机根因（fmc R1）：
+        盘上开关是 subtree，内存 token 是全局 ⇒ M 给别的支派活也被拒。
+        这里不新造概念：判据仍只有 token 的 `cancelled_for` 一条。
+        """
+        if token is None:
+            return None
+        want = str(parent_task_id or "")
+        inside = self._inside_predicate()
+        ask = getattr(token, "cancelled_for", None)
+        if callable(ask):
+            try:
+                hit = bool(ask(want, inside=inside))
+            except Exception:  # noqa: BLE001 —— 判不了就退回全局那一格（保守）
+                hit = bool(getattr(token, "cancelled", False))
+            if hit:
+                reason_for = getattr(token, "reason_for", None)
+                if callable(reason_for):
+                    try:
+                        return reason_for(want, inside=inside)
+                    except Exception:  # noqa: BLE001
+                        pass
+                return getattr(token, "reason", None)
+            return None
+        if bool(getattr(token, "cancelled", False)):
+            return getattr(token, "reason", None)
+        return None
+
     # ---------------------------------------------------------------- 派活前看停机开关（A / B2）
     def _dispatch_stop_gate(self, *, parent_task_id: str | None) -> dict[str, Any]:
         """派活前读一次停机开关：这一趟还该不该产生新的子代理（A / B2，2026-11-15）。
@@ -9788,8 +10260,11 @@ class Conductor:
         #
         # 名册那三格照旧要写：没被受理 ⇒ 不登记，但要留理由（"没跑成"与"不需要登记"
         # 与"登记过了"是三件事，折平了就没法读数）。
-        if token.cancelled:
-            r = token.reason
+        # 作用面（2026-11-28）：全局取消谁都停；子树取消只看"新任务会挂在谁名下"
+        # —— 这就是"置位与判停同一个作用域"的判停半边（fmc R1）。
+        _cancel_reason = self._cancel_reason_for_dispatch(token, parent_task_id)
+        if _cancel_reason is not None:
+            r = _cancel_reason
             with self._lock:
                 self._cancelled_total += 1
             return SummonResult(
@@ -10716,8 +11191,13 @@ class Conductor:
             self._log(f"派活前扫队失败：{type(exc).__name__}: {exc}")
 
     # ---------------------------------------------------------------- 停止
-    def _signal_stop(self, code: str, detail: str, *, by: str) -> str:
+    def _signal_stop(self, code: str, detail: str, *, by: str,
+                     ttl_sec: float | None = None) -> str:
         """喊一次停：设置共享 token，并记下第一次的说明。
+
+        `ttl_sec`（2026-11-28）：这一条取消的 drain 窗口。给了正数 ⇒ 到点
+        自动失效（`CancelToken.cancel_state()` 里写"已到点失效"）。`conductor.stop`
+        把 `drain_sec` 传进来；`dispose` 不传（进程要走了，老行为永久生效）。
 
         为什么记"第一次"：FC-20 第 2 条（终态先到先得）。后来者不能改写
         "为什么停的" —— 两个答案等于没有答案。`CancelToken.cancel` 自身
@@ -10726,23 +11206,80 @@ class Conductor:
         """
         if code not in CANCEL_CODES:
             raise ValueError(f"未知取消原因 {code!r}（受控词表 {CANCEL_CODES}）")
-        r = self.token.cancel(code, detail=detail, by=by)
+        r = self.token.cancel(code, detail=detail, by=by, ttl_sec=ttl_sec)
         with self._lock:
             if self._cancel_detail is None:
                 self._cancel_detail = detail or detail_of(r)
             return self._cancel_detail
 
-    def cancel(self, reason: str = "user", *, detail: str = "", by: str = "user") -> dict:
+    def cancel(self, reason: str = "user", *, detail: str = "", by: str = "user",
+               ttl_sec: float | None = None) -> dict:
         """一个共享 signal 覆盖所有在飞与待启动的任务（FC-20 第 1 条）。
 
         不逐个取消 —— 逐个会漏。返回此刻的在飞任务列表（供调用方观察，
         但不需要拿它去做什么：取消是协作式的，任务自己会读到同一个 token）。
+
+        `ttl_sec`：只对"发起新活"这一面的窗口（见 `CancelToken.cancel`）。
         """
-        text = self._signal_stop(reason, detail, by=by)
+        text = self._signal_stop(reason, detail, by=by, ttl_sec=ttl_sec)
         with self._lock:
             inflight = sorted(self._running)
         self._log(f"取消：{text}", inflight=inflight)
-        return {"reason": reason, "detail": text, "inflight": inflight}
+        return {"reason": reason, "detail": text, "inflight": inflight,
+                "cancel_state": self.token.cancel_state()}
+
+    def cancel_subtree(self, root_task_id: str, reason: str = "user", *,
+                       detail: str = "", by: str = "user",
+                       ttl_sec: float | None = None) -> dict:
+        """只取消 `root_task_id` 那一支（S4 子树停；与 `cancel` 同一作用面口径）。
+
+        真机根因（`temp/fwin/REPORT.md` §7.1 / `temp/fmc/REPORT.md` R1）：
+        `conductor.stop(root_task_id=X)` 的开关是 subtree，而它调的 `cancel()`
+        是全局 signal ⇒ "只管一支"的停在内存里变成"整棵树永久焊死"。
+        这里让置位与判停用同一个作用面：§`CancelToken.cancel_scope` 只让
+        那一支的 `cancelled_for()` 为真，全局 `cancelled` 不变。
+        """
+        scope = str(root_task_id or "")
+        if not scope:
+            return self.cancel(reason, detail=detail, by=by, ttl_sec=ttl_sec)
+
+        def _inside(scope_tid: str, task_id: str) -> bool:
+            got = self.inside_subtree(scope_tid, task_id)
+            return bool(got.get("checked") and got.get("inside"))
+
+        r = self.token.cancel_scope(scope, reason, detail=detail, by=by,
+                                    ttl_sec=ttl_sec, inside=_inside)
+        with self._lock:
+            inflight = [tid for tid in sorted(self._running)
+                        if _inside(scope, tid)]
+        self._log(f"取消（只管 {scope} 那一支）：{detail_of(r)}", inflight=inflight)
+        return {"reason": reason, "detail": detail_of(r), "inflight": inflight,
+                "scope": scope, "cancel_state": self.token.cancel_state(scope)}
+
+    def _inside_predicate(self) -> Any:
+        """给取消 token 的 `inside(scope, task_id)` 回调（读不成 ⇒ 保守 False）。"""
+        def _inside(scope_tid: str, task_id: str) -> bool:
+            try:
+                got = self.inside_subtree(scope_tid, task_id)
+            except Exception:  # noqa: BLE001 —— 判不了就不算命中
+                return False
+            return bool(got.get("checked") and got.get("inside"))
+        return _inside
+
+    def release_cancel(self, scope_task_id: str = "", *, by: str = "",
+                       why: str = "") -> dict:
+        """释放取消信号（显式终点）：子树 ⇒ 只释放那一支；空 ⇒ 全局失效。
+
+        调用点：① `conductor.stop` 的 drain 窗口到点（`expires_at` 惰性路径
+        自己会失效，不需要谁调）；② 停机开关被那一支的根消费/撤走
+        （`AgentLoop._user_stop_reason` 读到 `removed=true` 时调它）——
+        "开关没了，闩还在"正是真机 14:24:01→14:24:40 的那一段（fmc R1）。
+        """
+        scope = str(scope_task_id or "")
+        out = self.token.release_scope(scope, by=by, why=why) if scope else \
+            self.token.release(by=by, why=why)
+        self._log(f"释放取消信号（{scope or '全局'}）：{out.get('released_why') or out.get('reason')}")
+        return out
 
     def cancel_inflight(self) -> list[str]:
         """给当前在飞任务合成的取消说明的便捷入口（dispose 用）。
@@ -10755,8 +11292,14 @@ class Conductor:
             return sorted(self._running)
 
     # ---------------------------------------------------------------- dispose
-    def dispose(self) -> dict:
+    def dispose(self, *, scope_task_id: str = "") -> dict:
         """幂等销毁：把仍在 `pending`/`running` 的任务合成 end 事件（`cancelled`）。
+
+        `scope_task_id`（2026-11-28，fmc R1）：只收那一支里的行，且**不**把
+        `Conductor` 标记成全局 disposed、**不**置全局取消 token。真机读数：M
+        只想停 D1 那一支，`disposed.closed` 里却含 `t-000001`（M 自己），
+        之后 M 的每次派活都先撞全局 token、再撞 `_disposed` —— 两个永久闩。
+        子树停必须只关那一支的行；"进程要走了"的全局语义仍走无参调用（老行为）。
 
         三条纪律全在这里落地：每个 start 有且仅有一个 end —— 即使是被强杀的任务，也必须合成一个 `cancelled` 的 end
         （否则台账里会有永远"在跑"的僵尸）；结果未知 —— `detail` 必须写明"因 dispose 而终止，结果未知"，一个被中途
@@ -10770,9 +11313,24 @@ class Conductor:
         A1=甲 之后必须避免的形态。所以板项行原样留着（它的收口只由"父决定退役"那一路发生，见 `draft/90` §1.9），并在
         读数里补一格 `board_items_left`："进程要走了，还有几条项没被谁消掉" —— 如实说，不折成"都消了"。
         """
-        first = not self._disposed
-        self._disposed = True
-        text = self._signal_stop("dispose", "因 dispose 而终止，结果未知", by="conductor.dispose")
+        scope = str(scope_task_id or "")
+        inside = self._inside_predicate()
+        first = (not self._disposed) and not scope
+        text = ""
+        if not scope:
+            self._disposed = True
+            # 已经有一条取消信号（含它的 drain 窗口已到点）⇒ 不再用 dispose 覆盖理由：
+            # 第二次 `stop(reason=...)` 的理由由开关那一路 first-wins 决定，dispose
+            # 只是收行。改前它会在 token 过期后写一条 "dispose"，把用户第一次的
+            # 理由改写掉（真机 `test_p11_stop_resume` 的负控当场抓住）。
+            _cancel_state = self.token.cancel_state()
+            if _cancel_state.get("cancelled") or _cancel_state.get("expired"):
+                text = self._cancel_detail or "因 dispose 而终止，结果未知"
+            else:
+                text = self._signal_stop("dispose", "因 dispose 而终止，结果未知",
+                                         by="conductor.dispose")
+        else:
+            text = f"因只停 {scope} 那一支而终止，结果未知"
         closed: list[str] = []
         board_left: list[str] = []
         for row in self._tasks():
@@ -10783,6 +11341,8 @@ class Conductor:
             if not BR.row_is_open(row):
                 continue
             tid = str(row["task_id"])
+            if scope and not inside(scope, tid):
+                continue
             if self._is_board_item(row):
                 # 工作项：不是僵尸（它没有"一次调用"要收口），留给父决定退役那一路
                 board_left.append(tid)
@@ -10795,15 +11355,100 @@ class Conductor:
                 detail=f"{text}（dispose 时该任务仍在 {row.get('status')}，结果未知）",
             )
             closed.append(tid)
+        # ---- 调用者自己那一行（2026-11-28，`temp/fmc/REPORT.md` R5 修法 ②）----
+        # `stop(root_task_id=X)` 的作用面是 X 那一支，而**发起停的那一趟**（M 自己）
+        # 不在 X 里 ⇒ 上面那一圈不会写它。真机形态（`projects/ode-cdc`）：M 那一行
+        # 停在 `running`（或反向：旧的无参 dispose 把它写成 `cancelled` 而循环又跑了
+        # 15 分钟），两种都是"台账与循环各说各话"。这里把调用者那一行也落终态，
+        # 并由循环在下一个步边界读到它之后停下（`AgentLoop._own_row_stop_reason`）。
+        caller = self._dispose_caller(scope, inside, text)
+        if caller.get("closed") and caller.get("task_id") not in closed:
+            closed.append(str(caller["task_id"]))
         # 在飞集合由 worker 的 `finally` 清空；dispose 不替它们清 ——
         # 清了会让一个仍在跑的 worker 在自己写终态时找不到那一行吗？不会：
         # 它写的是磁盘上的行，而这里已经把它写成终态，于是 `finish` 走幂等分支。
         with self._lock:
             still = sorted(self._running)
-        self._log(f"dispose：关闭 {len(closed)} 个未完成任务"
+        self._log(f"dispose（{scope or '全局'}）：关闭 {len(closed)} 个未完成任务"
                   f"（板项留 {len(board_left)} 条未消，交给退役那一路）", closed=closed)
         return {"disposed_was_first": first, "closed": closed,
-                "board_items_left": len(board_left), "still_running": still}
+                "board_items_left": len(board_left), "still_running": still,
+                "scope": scope, "caller": caller}
+
+    def _dispose_caller(self, scope: str, inside: Any, text: str) -> dict[str, Any]:
+        """把"发起这次 dispose 的那一趟"自己也写终态（修法 ②的唯一实现）。
+
+        返回 `{"checked","task_id","closed","status","ended_at","why"}`。
+
+        口径（业主授权的收工通道改动，2026-11-28）：
+        - **谁算调用者**：`current_task_id()`（工具调用期间由 `calling_as` 挂上的那个
+          台账号）。空串 = 这次 dispose 不是某一趟循环发起的（CLI 收尾 / 判据直接调）
+          ⇒ 这一格没有对象，`checked=False` 并写明；
+        - **只写代理行**：板项行不碰（与上面那一圈同一条纪律，S1e）；
+        - **已经在作用面里的**（调用者就是 X，或在 X 的子树里）：上面那一圈已经写过它，
+          这一格只报读数（`closed=False`），不重复写；
+        - **已经是终态的**：幂等，`closed=False`、`why` 写"它本来就是终态"。
+
+        为什么必须落在 `dispose` 里而不是让循环自己收尾时写：`conductor.stop` 是
+        "停"这个动作本身 —— 它返回之后立刻读 `tasks.json`，调用者那一行就必须是终态
+        （判据 `tests/test_fixfinal_stop_writes_the_callers_row.py`）。等到循环收尾才写，
+        中间那一段就是真机里"task_end 写了但循环还在跑"（或反过来）的窗口。
+        """
+        cond_caller = str(current_task_id() or "")
+        out: dict[str, Any] = {"checked": True, "task_id": cond_caller, "closed": False,
+                               "status": "", "ended_at": "", "why": ""}
+        if not cond_caller:
+            out["checked"] = False
+            out["why"] = ("这次 dispose 不是某一趟循环发起的（没有台账号）⇒ "
+                          "没有「调用者自己那一行」可写")
+            return out
+        if scope and (cond_caller == scope or inside(scope, cond_caller)):
+            out["why"] = f"调用者 {cond_caller} 就在被停的那一支里 ⇒ 上面那一圈已经写过它"
+            out["already_in_scope"] = True
+            return out
+        if scope:
+            # 2026-11-28 业主口径（`temp/fmc/REPORT.md` R1 / 本轮修法）：子树停只停 X
+            # 那一支 —— **调用者自己不在那一支里时不许把它也收掉**。真机现场正是
+            # `disposed.closed` 里含 `t-000001`（M 自己），于是 M 的循环在下一个步边界
+            # 被自己的终态行停掉，连"停完 D1 再派一个 D"都做不到。
+            # 全局停（scope 为空）仍走下面那一支：整棵树停时调用者当然也是终态。
+            out["why"] = (f"调用者 {cond_caller} 在被停的 {scope} 那一支之外 ⇒ "
+                          "不写它（子树停不许停到调用者；它的行由它自己的收尾写）")
+            out["outside_scope"] = True
+            return out
+        row = None
+        for cand in self._tasks():
+            if str(cand.get("task_id") or "") == cond_caller:
+                row = cand
+                break
+        if row is None:
+            out["checked"] = False
+            out["why"] = f"台账里没有 {cond_caller} 这一行 ⇒ 调用者这一格没查成（不猜）"
+            return out
+        if self._is_board_item(row):
+            out["why"] = f"{cond_caller} 是板项行 ⇒ 不写（板项的收口只由退役那一路）"
+            return out
+        if not BR.row_is_open(row):
+            out["why"] = (f"调用者 {cond_caller} 那一行本来就是终态"
+                          f"（status={row.get('status')}、ended_at={row.get('ended_at')}）")
+            out["status"] = str(row.get("status") or "")
+            out["ended_at"] = str(row.get("ended_at") or "")
+            return out
+        _stop = S.child_ending(stop_code="dispose")
+        self.finish(
+            cond_caller, status=_stop["status"], outcome=_stop["outcome"],
+            detail=f"{text}（调用者自己被这次停收口：dispose 时它仍在 "
+                   f"{row.get('status')}，结果未知）",
+        )
+        fresh = None
+        for cand in self._tasks():
+            if str(cand.get("task_id") or "") == cond_caller:
+                fresh = cand
+                break
+        out.update(closed=True, status=str((fresh or {}).get("status") or _stop["status"]),
+                   ended_at=str((fresh or {}).get("ended_at") or ""),
+                   why=f"调用者 {cond_caller} 自己那一行已落终态")
+        return out
 
     # ---------------------------------------------------------------- 链式寻址（裁定 2026-10-26）
     def agent_rows(self) -> list[dict]:

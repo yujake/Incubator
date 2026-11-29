@@ -45,6 +45,9 @@ from .secretary_vocab import (  # noqa: F401 — 这些名字由 secretary_vocab
     PROPOSAL_KEYS,
     REJECT_PROPOSAL,
 )
+from .secretary_reach import (  # noqa: F401 — 实现在 secretary_reach.py
+    reach_fit,
+)
 
 
 class OutboundMixin:
@@ -236,19 +239,26 @@ class OutboundMixin:
                 r_to = str(original.get("to") or original.get("role") or "")
                 r_params = (original.get("params") if isinstance(original.get("params"),
                                                                  Mapping) else {})
-                r_tool = str(original.get("name") or original.get("tool") or "")
+                # 工具名只从 `tool_name_of` 取（同一个判据：`name` 不是工具名）。
+                r_tool_reading = tool_name_of(shape, original)
+                r_tool = str(r_tool_reading.get("name") or "")
                 alarms = self.prescreen(to=r_to, action=str(original.get("action") or ""),
                                         params=r_params or {}, tool=r_tool)
+                hard_reason = "；".join([str(wash.get("reason") or ""), *alarms]).strip("；")
+                if r_tool_reading.get("state") == "missing":
+                    # 同一个三态：抽不出工具名要如实报（不是"建议不派"）。
+                    hard_reason = f"{hard_reason}；{r_tool_reading['why']}".strip("；")
                 rec = self.note_decision(
                     duty=1, kind=KIND_OPTIMIZED, decision="洗不动 ⇒ 受控拒绝",
-                    reason="；".join([str(wash.get("reason") or ""), *alarms]).strip("；"),
+                    reason=hard_reason,
                     basis=["specs/<role>.py 的参数表", "tools.build_registry() 的真名"],
                     target={"to": r_to, "action": str(original.get("action") or "")},
                     before=json.dumps(original, ensure_ascii=False, sort_keys=True, default=str)[:2000],
                     changes=list(wash.get("changes") or ()), fail_open=False)
-                return {"problem": "；".join([str(wash.get("reason") or ""), *alarms]).strip("；"),
+                return {"problem": hard_reason,
                         "payload": original, "after": original, "wash": wash, "changes": [],
                         "washed": False, "refused": True, "alarms": alarms,
+                        "tool_name": dict(r_tool_reading),
                         "surface": self.surface_readings(shape, original, base=base),
                         "judge": {"checked": False, "reason": "硬拒：没有可判的载荷"},
                         "engaged": False, "fail_open": False, "seq": rec.get("seq")}
@@ -259,7 +269,11 @@ class OutboundMixin:
             to = str(washed.get("to") or washed.get("role") or "")
             action = str(washed.get("action") or "")
             params = (washed.get("params") if isinstance(washed.get("params"), Mapping) else {})
-            tool = str(washed.get("name") or washed.get("tool") or "")
+            # 工具真名的「唯一」取法：`tool_name_of`（`name` 在 summon / handoff /
+            # message 里是实例名 / 复用名，不是工具名 —— 2026-11-28 真机 42 条
+            # 「建议不派」里 24 条实例照样起来，根就在这一行原先读的是 `name`）。
+            tool_reading = tool_name_of(shape, washed)
+            tool = str(tool_reading.get("name") or "")
             # ---- 发出口的第二件事（业主 2026-10-26）：这一份内容与它的收件面相符吗。
             # 纯机械、零模型调用；`face=` 是收件面读数（名册成员 + 公告里点名了谁），
             # 由调用方注入 —— 与 `admission=` 同一种做法，判据本体不在这里。
@@ -300,6 +314,11 @@ class OutboundMixin:
             proposal_arg: str | None = None
             fingerprint = ""
             reason = "；".join(alarms) or "没有触发预筛报警（原样放行）"
+            if tool_reading.get("state") == "missing":
+                # "抽不出工具名"要如实报进台账，但「不是」"建议不派"：实例名不是
+                # 工具真名这件事说明"这一格判不了"，不说明"这次不该派"。
+                # 判"该不该派 / 派给谁"的其他判据（动作表、必填、重复、收件面）照旧。
+                reason += f"；{tool_reading['why']}"
             if face_refused:
                 # 这一条不出去了：台账里的那一句就是退回本体的理由（逐字含拆分方案 / 改法）。
                 reason = str(face_reading.get("reason") or reason)
@@ -331,6 +350,9 @@ class OutboundMixin:
                 proposal_arg = plan["proposal_id"]
                 reason = "按原稿执行（parent 拒绝了秘书的格式洗）"
             judge_cell = dict(judged)
+            # 工具真名这一格原样落盘（三态）：`missing` / `absent` 也要在纸上留得下来 ——
+            # 否则"这一格没判"与"判过了没问题"在台账上长得一样。
+            judge_cell["tool_name"] = dict(tool_reading)
             if face_reading.get("checked"):
                 # 这一格与 `judge` 是同一行里的两件不同的事：判"这活该怎么派"叫了模型，
                 # 判"内容与收件面配不配"没叫。`fits` 三态（True / False / None）必须原样落盘，
@@ -371,6 +393,9 @@ class OutboundMixin:
                    "wash": wash, "changes": changes,
                    "washed": bool(wash.get("washed")), "refused": False,
                    "alarms": alarms, "judge": judge_cell, "engaged": bool(engage),
+                   # 工具真名的三态读数（同一份也进 `judge` 那一格）：
+                   # `named` / `resolved` / `missing`（抽不出）/ `absent`（这一问不适用）。
+                   "tool_name": dict(tool_reading),
                    "surface": self.surface_readings(shape, washed, base=base),
                    "fail_open": False, "seq": rec.get("seq")}
             if face_reading.get("checked"):
@@ -650,78 +675,77 @@ def dispatch_targets(text: Any,
     return found
 
 
-def reach_fit(role: str, action: str) -> dict[str, Any]:
-    """这件活由被派的人（连同它出边上的子代理们）合起来做不做得成（纯计算，只报不改）。
 
-    业主 2026-10-14：「秘书侧……评估派发出的任务能否由子代理及子代理的出边共同完成」。`surface_fit` 判的是
-    路径面，这一条判的是能力面：那个动作，被派人自己有没有？没有的话，它出边上的伙伴（再由伙伴的出边……直到
-    `policy.max_depth`）里有谁有？走哪几跳？四档（与三态纪律同形，`unknown` 不许折成"做得到"）：
-    | `verdict` | 意思 |
-    |---|---|
-    | `in_self` | 被派人自己的动作表里就有这一件（一跳都不用） |
-    | `via_edges` | 要靠出边上的伙伴：`hops` 给出那条链（含每一跳的 role） |
-    | `unreachable` | 它那一支闭包里没有任何人有这一件 ⇒ 「面内做不成」，该改派或走上报那一档 |
-    | `unknown` | 角色或动作名认不出（`capabilities` 里没有）⇒ 判不了 |
-    为什么按"闭包"而不是按"角色"="能做什么"的静态印象：真机形态是二层、三层地派（M→B→H 这种）—— 子代理
-    自己拿不到某件工具，但它的伙伴拿得到，而那正是"派得出去"与"派不出去"的分界。旧口径只看被派人自己的动作
-    表，于是「B 要把引文交给 H 判语义」会被读成"面内做不成"，而它其实是走得通的（`B → H` 那条边 +
-    `H.judge_quote_semantics`）。与 `surface_fit` 的分工：这一条判"谁能做"，`surface_fit` 判"在哪做"（路径落点）。
+#: 工具真名的形态：`组.动作`（注册表里的键就是这个形状，例如 `fs.read`）。
+#:
+#: 为什么用它当判据而不是"非空字符串"：判"该不该派 / 派给谁"只能用工具真名，
+#: 而实例名 / 复用名（`V4` / `v-sign-000034` / `B2` …）不是工具名 —— 它们不落在这个
+#: 形态里，于是"抽不出来"这件事在读数上分得开（三态，见 :func:`tool_name_of`）。
+TOOL_NAME_PATTERN = re.compile(
+    r"(?<![0-9A-Za-z_.])([A-Za-z][A-Za-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*)(?![0-9A-Za-z_.])")
+
+
+def tool_name_of(shape: str, payload: Mapping[str, Any]) -> dict[str, Any]:
+    """这一条载荷要判的「工具真名」（唯一取法；实例名/复用名不再冒充它）。
+
+    ## 为什么要有这一条（2026-11-28 真机 ode-cdc）
+
+    改前 `optimize_outbound` 取的是 `washed.get("name") or washed.get("tool")`：
+    而 `name` 在 `summon` / `handoff` / `message` 这几条发出口形状里是实例名 /
+    复用名（`V4` / `v-sign-000034` / `B2` …），被当成工具名送进 `prescreen`
+    ⇒ 必然报「不是注册表里的真名」⇒ 叫一次模型判 ⇒ 模型判「建议不派」。
+    真机读数：42 条「建议不派」里 24 条被判死的实例「照样起来了」
+    （`sessions` 的 `agent_run_start` 同一秒有它）；另外 15 条连名字都抽不出来。
+    这不是"派活不准"，是同一件事两个口径：一边是名册名、一边被读成了工具名。
+
+    ## 取法（按形状，三态不折平）
+
+    - `shape == "tool"`：「`payload["name"]` 就是工具名」（工具形状的 schema 如此）；
+    - 其余形状：显式 `payload["tool"]` 优先（真名 / 拼错都算"本体给了工具名"）；
+      再否则从 `name` / `reuse` 里「解析」一个 `组.动作` 形态的记号
+      （复用名里带真工具名时解析得出来）；再没有 ⇒ `missing`（"抽不出工具名"）。
+      「不许」把实例名当成工具名，也不许据此判"不派"。
+
+    返回 `{"state","name","source","where","why"}`：
+
+    | `state` | 含义 | `name` |
+    |---|---|---|
+    | `named` | 显式给了工具名（`tool` 形状的 `name` / 其余形状的 `tool`） | 那个名字 |
+    | `resolved` | 从实例名 / 复用名里解析出了真名形态 | 解析出来的记号 |
+    | `missing` | 点了名，但抽不出 `组.动作`（实例名 / 复用名） | 空串（调用方据此「不」判那一条） |
+    | `absent` | 这一段载荷本来就没有工具名这一格（role 级派活 / handoff / message） | 空串 |
+
+    `missing` / `absent` 一律不产"不是注册表里的真名"这条 alarm：前者如实报
+    "抽不出"，后者这一问不适用 —— 两者都不是"建议不派"的证据。
     """
-    from . import capabilities as C
-    from . import policy as P
+    got = dict(payload or {})
+    if str(shape or "") == "tool":
+        name = str(got.get("name") or "").strip()
+        if name:
+            return {"state": "named", "name": name, "source": "payload.name",
+                    "where": "tool 形状的 name（工具真名）", "why": ""}
+        return {"state": "absent", "name": "", "source": "", "where": "",
+                "why": "这一条工具调用没有点名工具 ⇒ 工具名这一格不适用"}
+    explicit = str(got.get("tool") or "").strip()
+    if explicit:
+        return {"state": "named", "name": explicit, "source": "payload.tool",
+                "where": "载荷的 tool 一格", "why": ""}
+    for field in ("name", "reuse"):
+        raw = str(got.get(field) or "").strip()
+        if not raw:
+            continue
+        hit = TOOL_NAME_PATTERN.search(raw)
+        if hit:
+            return {"state": "resolved", "name": hit.group(1), "source": f"{field}",
+                    "where": f"{field}={raw!r} 里解析出的 `组.动作` 形态",
+                    "why": ""}
+        # 点了名却抽不出工具真名：如实报（这一格判不了），不判"不派"。
+        return {"state": "missing", "name": "", "source": field,
+                "where": f"{field}={raw!r}",
+                "why": (f"抽不出工具名：{field}={raw!r} 是实例名 / 复用名，"
+                        "不是 `组.动作` 形态的工具真名 ⇒ 这一格判不了"
+                        "（不当作『没有真名』，也不当作『该派』）")}
+    return {"state": "absent", "name": "", "source": "", "where": "",
+            "why": ("这一条载荷没有点名工具名（role 级派活 / 稿子 / 留言）"
+                    "⇒ 工具名这一问不适用")}
 
-    who = str(role or "").strip()
-    want = str(action or "").strip()
-    out: dict[str, Any] = {"checked": False, "verdict": "unknown", "hops": [],
-                           "reason": ""}
-    roles = set(C.CAPABILITIES)
-    if who not in roles:
-        out["reason"] = f"角色 {who!r} 不在能力表里（{sorted(roles)}）⇒ 判不了"
-        out["checked"] = True
-        return out
-    if want == "":
-        out["reason"] = "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
-        out["checked"] = True
-        return out
-    known = {a.action for acts in C.CAPABILITIES.values() for a in acts}
-    if want not in known:
-        out["reason"] = f"动作 {want!r} 不在任何角色的动作表里 ⇒ 判不了"
-        out["checked"] = True
-        return out
-
-    def _has(r: str) -> bool:
-        return any(a.action == want for a in C.CAPABILITIES.get(r, ()))
-
-    if _has(who):
-        out.update({"checked": True, "verdict": "in_self", "hops": [who],
-                    "reason": f"{who} 自己的动作表里就有 {want}"})
-        return out
-
-    # BFS：一层一层看出边上的伙伴（闭包），并把最短那条链记下来。
-    # 深度上限取策略本体的默认值（唯一来源：`policy.Policy`），不从调用方另带一份。
-    depth_cap = int(getattr(P.Policy(), "max_depth", 5) or 5)
-    seen = {who}
-    frontier: list[tuple[str, list[str]]] = [(who, [who])]
-    for _step in range(max(0, depth_cap - 1)):
-        nxt: list[tuple[str, list[str]]] = []
-        for node, path in frontier:
-            for peer in sorted(C.ALLOWED_EDGES.get(node, ())):
-                if peer in seen:
-                    continue
-                seen.add(peer)
-                chain = path + [peer]
-                if _has(peer):
-                    out.update({"checked": True, "verdict": "via_edges", "hops": chain,
-                                "reason": (f"{who} 自己没有 {want}，但出边上的 "
-                                           f"{' → '.join(chain[1:])} 有（"
-                                           f"{len(chain) - 1} 跳）")})
-                    return out
-                nxt.append((peer, chain))
-        frontier = nxt
-        if not frontier:
-            break
-    out.update({"checked": True, "verdict": "unreachable", "hops": sorted(seen),
-                "reason": (f"{who} 那一支（{'、'.join(sorted(seen))}）里没有任何角色有 "
-                           f"{want} ⇒ 这一件在它的面内做不成：改派给有它的那一支，"
-                           "或如实记成「职责之外」那一边")})
-    return out

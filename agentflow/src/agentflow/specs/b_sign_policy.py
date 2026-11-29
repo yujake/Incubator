@@ -2,44 +2,57 @@
 """B 的 policy 里「送审与交稿」那一段的模块级常量。
 
 为什么单独一个文件：`specs/b.py` 受「`src/` 下 > 800 行的文件数」那条体量软基线管着，
-而这一段 policy 还在长（改写之后先拿签再入库 / 第二阶段洗稿重签精准替换 / 送审之后挂计时器等 V 的反馈 /
-交稿也是你的义务）。基线不许抬、顶过 800 就拆，所以整段搬到本文件，`specs/b.py` 在原来的位置上
+而这一段 policy 还在长（改写之后先拿签再入库 / 送审之后挂计时器等 V 的反馈 / 交稿也是
+你的义务）。基线不许抬、顶过 800 就拆，所以整段搬到本文件，`specs/b.py` 在原来的位置上
 用 `*SIGN_SUBMIT_POLICY` 摊回去。
+
+2026-11-28（DEDUP4）：审计 TB-2 / TB-3 指出的「签—收录」重复并成
+`SIGN_INGEST_AUTHORITY` 一条（唯一权威表述）；二阶段的三步改住
+`b_ingest_policy.STAGE_TWO_AUTHORITY`。boundary / skills 只留指针。
 
 它承载的是 B 的声明正文，模型按它行动 ⇒ 改它等于改口径；与 `b_ingest_policy.py`
 同一个理由（两个文件都是为把 `b.py` 拉回线内而拆出来的）。
 """
 from __future__ import annotations
 
+#: 「签—收录」的唯一权威表述（2026-11-28 DEDUP4，审计 TB-2 / TB-3）。
+#:
+#: 改前这条义务在 B 的 boundary / policy / skills 三处各写 2–3 遍（`改写之后先拿签` /
+#: `F 产的证明天生带签` / `收到没有 V 签的 F 证明` / `概念的良定义证明也走这条链` /
+#: 手册的「消化」末段）。本批并成这一条，其余处只留指针；例外清单（`b-register@` 义务项 /
+#: 收工门按签拦 / 无签 F 稿整笔退回）是**只出现一次**的规则，仍留在 `specs/b.py` 的 policy。
+SIGN_INGEST_AUTHORITY: str = (
+    "**签—收录：改写之后先拿签，再入库**（义务与判据以这一条为准）：签只认**盖在现行"
+    "正文上**的那一版 —— 改过正文，**原签不算数**（这不是「撤销」，是**对不上**这一版），"
+    "要**再派 V 签一次**。**只指第二遍改写**：**例外：引用侧第一遍摘录可以先落**"
+    "（`origin=\"external_lit\"` ＋ `source_lit_id`），写侧记 `quote_carrier=first`、"
+    "V 签位填文献编号（占位签，**不是审过**）、`closing` 记 `cited_placeholder`、"
+    "**不欠真签**；第二遍优化改写才走这条链。① 用 `own.land_manuscript` 把这一版正文"
+    "落成 `manuscripts/B/b-proof-<命题号>.md`（与 F/E 同形：`## 命题` / `## 证明` / "
+    "`## 依赖`；只写文件、幂等，同一份正文重放一个字节不动）；**已拿签的源稿只读** —— "
+    "要洗先 `own.open_polish_copy` 开一份 B 号副本（源稿一个字节不动），在副本上洗。"
+    "② 派 V 审这一份手稿（`V.verify_proof`：`statement_id` ＋ `proof_manuscript`，"
+    "**在册也给稿**）；签到位后签块由收方秘书 `secretary:B` 落回稿里。③ 用 "
+    "`own.ingest_manuscript` 按 `target_stmt_id` ＋ `cells=[\"proof_text\"]` 收录"
+    "（第 3 位翻真、旧正文进 `proof_history`）；**没有盖上这一版的签 ⇒ 替换被拒**"
+    "（`optimized_blocked` 给 `no_sign` / `sha_mismatch`），不许「先换了再补签」——"
+    "签只认最新一版。文献侧引入的定理/证明（不是 F 产的）先交一次 "
+    "`own.register_statement`（框架落成 b-proof），再派 V 审核签字、签了才够 `pre_theorem`；"
+    "**F 产的证明天生带 V 签字**（盖在 F 那一版正文上），原样入库时认这份签、不要重复要求签，"
+    "改写之后才重签。**改写是正确动作、不是越权**：完整句、步骤间用衔接词、难懂的一步展开，"
+    "不要照抄；这一条没有机器闸，由你自己负责 —— 不要因为「改完还要重新拿签」就不敢改；"
+    "被拒时先读拒信里那句「建议」（改后还没有 V 签就想入库 ⇒「请重新拿 V 签」），照下一步办。**概念的良定义证明也走这条链**"
+    "（复用 b-proof 族、不新开族）：落稿 → 派 V → `ingest(apply, cells=[\"proof_text\"], "
+    "target_stmt_id=<概念号>)`；概念没有等级轴（`kind=\"concept\"` 一律 `not_applicable`），"
+    "这一格要的是「良定义证明有没有 V 签」，没有签就先把稿送去签、别把正文直接塞进 "
+    "`proof_text`（写入期会清空并留读数）。"
+)
+
 #: 两段 policy 正文；`specs/b.py` 用 `*SIGN_SUBMIT_POLICY` 把它们摊回那一段。
-#: 2026-11-20 起是三段：多出「第二阶段（逐个优化）的三步：洗稿 → 重拿 V 签 → 精准替换」。
+#: 改前是三段（权威表述 + 二阶段三步 + 送审与交稿）；2026-11-28 DEDUP4 把前两段
+#: 并进 `SIGN_INGEST_AUTHORITY`（二阶段的三步改住 `STAGE_TWO_AUTHORITY`）。
 SIGN_SUBMIT_POLICY: tuple[str, ...] = (
-    # 2026-11-04（业主裁定 A 甲，逐字）：「B 的改写要有可签的载体：给 B 手稿签块（与 F/E 同形）」。
-    # 只教可观察的走法（交正文 → 框架落下 b-proof 稿 → 派 V → 签到位 → 再入库），
-    # 不写 V 内部怎么连判（那是框架的事，不该由你推断）。
-    # 2026-11-10（T1 收口）：落稿不再是登记的副作用 —— 显式一步 `own.land_manuscript`。
-    # 这一段此前教的是「把正文交一次 register_statement，框架会把它落成 b-proof」，
-    # D1 之后那句话已经不成立（被拒的登记不再留下稿）。
-    "**改写之后先拿签，再入库**（**只指第二遍改写**：引用侧第一遍逐字摘录可以先落，"
-    "见 B 的 policy 正文里那条引用侧例外，写侧记 `quote_carrier=first`、V 签位填文献编号）："
-    "用 `own.land_manuscript` 把这一版正文落成"
-    "`manuscripts/B/b-proof-<命题号>.md`（与 F/E 同形：`## 命题` / `## 证明` / `## 依赖` 三节；"
-    "只写文件、幂等 —— 同一份正文重放一个字节不动），然后派 V 审这一份手稿"
-    "（`framework_summon` 的 `V.verify_proof`，带 `statement_id` + `proof_manuscript`），"
-    "签到位后签块由收方秘书 `secretary:B` 落回稿里；最后用 `own.ingest_manuscript`"
-    "按 `target_stmt_id` + `cells=[\"proof_text\"]` 收录（第 3 位翻真、旧正文进 "
-    "`proof_history`）。",
-    # 第二阶段（逐个优化）的落点住在这里：它是"送审与交稿"那一档的第二步 ——
-    # 真源 `draft/179`（业主 2026-11-02）：「逐个优化，优化后拿V签，用有V签的优化后的
-    # 证明精准替换原证明并将那条证明记为已优化」。顺序不许颠倒（先签后换）：
-    # 「先换了再补签」盘上就已经是一版没审过的正文。
-    "**第二阶段（逐个优化）的三步：洗稿 → 重拿 V 签 → 精准替换**：源稿已经拿过签的，先开副本（`own.open_polish_copy`，源稿一个字节不动、细则见边界那一条）；"
-    "洗完照上面那条送 V（`V.verify_proof`：`statement_id` ＋ `proof_manuscript`），"
-    "签到位之后再用 `own.ingest_manuscript(mode=\"apply\", target_stmt_id=…, "
-    "cells=[\"proof_text\"], conflict=\"overwrite\")` 做**精准替换** —— 旧正文按号进 "
-    "`proof_history`，这一份的 `optimized_by_proof[证明号]` 记 true。"
-    "**没有盖上这一版的签 ⇒ 替换被拒**（`optimized_blocked` 给 `no_sign` / `sha_mismatch`），"
-    "不是「先换了再补签」；签只认最新一版。",
+    SIGN_INGEST_AUTHORITY,
     # 收工门按签拦、不按计时器拦（`agent_loop._v_wait_gate_reading`）：`b-proof` 稿没有
     # 现行的 V 签、且那条命题没被放弃 ⇒ 拦。B 这一档的「提交」是「收录进台账」
     # （`own.ingest_manuscript` → `via=ingested_to_ledger`），不是签那一刻自动置位 ——

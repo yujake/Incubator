@@ -319,7 +319,8 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
                                     statement_full: Any = "",
                                     statement_id: Any = "", proof_no: Any = 1,
                                     origin: Any = "", source_lit_id: Any = "",
-                                    defer_without_sign: bool = False
+                                    defer_without_sign: bool = False,
+                                    manuscript_path: Any = ""
                                     ) -> dict[str, Any]:
     """这一份要写进 `statements.proof_text` 的正文，有没有一份"手稿签"覆盖它。
 
@@ -425,7 +426,8 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
     from . import vsigns as _VS
 
     sign = _VS.sign_reading(store.root, statement_id=out["statement_id"],
-                            proof_text=text, proof_no=no, store=store)
+                            proof_text=text, proof_no=no, store=store,
+                            manuscript_path=str(manuscript_path or ""))
     out["sign"] = dict(sign)
     if not bool(sign.get("checked")):
         out.update(checked=False, ok=False, refused=PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN,

@@ -26,6 +26,7 @@ create 时字段为空就补，update 时依赖变了且调用方没显式给就
 from __future__ import annotations
 
 import dataclasses
+import difflib
 import types
 import typing
 from dataclasses import dataclass, replace
@@ -33,6 +34,7 @@ from functools import partial
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .. import dedup as _dedup
+from .. import identity as _IDENT
 from .. import rowscope as _RS
 from .. import schema as S
 from .. import statementabandon as _SA
@@ -47,6 +49,25 @@ ALL_TABLES: tuple[str, ...] = tuple(S.TABLES)
 
 #: 按 DESIGN-TOOLS.md §1.1，表与文件的 CRUD 对 A/B/C/D 全部开放。
 TOOL_ROLES: tuple[str, ...] = ("A", "B", "C", "D")
+
+#: 通用表写口整组不给的角色（2026-11-28，FIXCONN-7）。
+#:
+#: 依据是审计 `temp/audit-cross/tools_matrix.md` 那 7 件 ✗ 里属于 L 的三行
+#: （`table.create` / `table.update` / `table.delete` 记为「L 的写集只有 experiments；
+#: `#3` 边界说不许动台账」）与 `specs/l.py::SPEC.write_set ==
+#: frozenset({"experiments"})`：L 落的唯一一行由 `formal.record` 经它自己的写口落
+#: （现跑检查器 → 对账 → 盖归属），通用写口既不跑检查器也不对账。
+#:
+#: 这条与 `NO_GENERIC_FS_WRITE_ROLES`（`fs_tools`）是同一件事的两半：L 的写面 =
+#: `formal.formalize`（盘上）+ `formal.record`（台账）。读口
+#: （`table.list` / `get` / `count` / `schema` / `search`）**不动** —— 反真空：
+#: L 仍要读台账才知道 `statement_id` 指向哪一条。
+#:
+#: 与 `table_tools` 里 FIXCROSS 那道 `_formal_evidence_refusal`（`experiments` 的
+#: `method="formal"` 一律受控拒）的关系：那一道判**载荷**、对所有角色生效；这一条判
+#: **面**、只对 L。两条互不替代 —— 前者挡的是"别人替 L 伪造"，后者挡的是"L 自己走
+#: 通用写口"。两层同时在场时先说话的是面（`unknown_tool` 那一档在调用之前）。
+NO_GENERIC_TABLE_WRITE_ROLES: tuple[str, ...] = ("L",)
 
 #: `table.list` / `table.search` 的 limit 边界。上限 500 是防"一次把整表灌进上下文"：
 #: 工具层的读者是 LLM，返回 1 万行对它是纯噪声（还会顶掉真正有用的内容）。
@@ -1220,6 +1241,76 @@ def _wild_road_reason(table: str, why: str) -> str:
     return (f"{_store_mod.DIRECT_WRITE_REFUSED}：这一笔写请求没有由通用写口落盘，"
             f"也没有兜底方接得住（表 {table!r}）：{why}"
             "整笔不写：盘上那一行一个字节都没变。")
+
+
+#: `research_questions` 的通用写口归属（2026-11-28，FIXADP D-①，FC-27 先斩后奏）。
+#:
+#: 审计 §3.3 D13 的实测：`table.create(table="research_questions", row={question, kind})`
+#: 不带主键号、`kind` 合法 ⇒ `ok=True`，台账发 `000000` / `000001`，`research.list_gaps`
+#: 当场看到 2 行 —— 而 `question` / `kind` / `gap_reason` / `priority` 四格与号分配本该由
+#: D 的 `propose_question` 现算并校验。绕过去的后果是安静的那种：盘上那一行看起来完全
+#: 合法（与 `statements` / `documents` 被 `store.direct_write_refusal` 收进拒表前同一个病）。
+#:
+#: 2026-11-28 追补（同一份审计的口径、业主「同一个洞有三个口」）：**三个口一起关**
+#: （`table.create` / `table.update` / `table.delete`）。理由与 create 同一个形状：
+#:   - update 能改 `question` / `kind` / `priority` / `gap_reason`（`propose_question`
+#:     立行那一刻才算一次的四格）与 `status`（`research.set_status` 按受控迁移表判，
+#:     `needs_evidence` 还要求一起写 `waiting_request_ids`）⇒ 手改把来路与校验整条换掉；
+#:   - delete 让台账里那条问题消失，`search_requests.for_question_id` 变悬空引用，
+#:     而"问题没有删除这一档"（判不下去是 `set_status(status="dropped", notes=…)`）。
+#: 三口的正路都在 `tools/research_tools.py`（`set_status` / `write_note` / `submit_gap`）
+#: 与动作 `propose_question`，它们都直接走 `store.tx`、不经过通用写口 ⇒ 关掉这三格不误伤。
+#:
+#: 为什么判据落在这里而不是 `store.direct_write_refusal`：那张拒表是**全表级**的
+#: （`lit_candidates` 那样按意图路由），而这张表的 `table.list` / `table.get` / `table.search`
+#: 仍是合法只读面 —— 要关的只是三件写口。
+RESEARCH_QUESTIONS_ARE_PROPOSED_BY_ACTION = "research_questions_are_proposed_by_action"
+
+#: 这一档的拒信（逐字，按口分三份）：点名**你自己**的写口，并说清为什么通用写口不接。
+RESEARCH_QUESTIONS_REFUSALS: dict[str, str] = {
+    "create": (
+        "`research_questions` 这张表由 D 的动作 `propose_question`（手册里写作 "
+        "`D.propose_question`，工具名 `own.propose_question`）写 —— 号由台账分配，"
+        "`question` / `kind` / `priority` / `gap_reason` 四格由那一笔现算并校验；"
+        "通用写口（`table.create`）不接这张表的新行：手写一行能落盘，却绕过了必填格与号分配，"
+        "而盘上那一行看起来完全合法。要立一个问题：改交 `propose_question(question=…, "
+        "kind=…, priority=…, gap_reason=…)`。整笔不写：盘上一个字节都没变。"
+    ),
+    "update": (
+        "`research_questions` 这张表没有通用改行口（`table.update` 不接）：状态经 "
+        "`research.set_status`（它按受控迁移表判，`needs_evidence` 还要一起写 "
+        "`waiting_request_ids`）、备注经 `research.write_note`（只追加）、要检索证据经 "
+        "`research.submit_gap`；`question` / `kind` / `priority` / `gap_reason` 四格只在 "
+        "`propose_question` 立行那一刻算一次。手改这四格等于把那条问题的来路与校验整条"
+        "换掉，而盘上那一行看起来完全合法。整笔不写：盘上一个字节都没变。"
+    ),
+    "delete": (
+        "`research_questions` 这张表没有删除这一档（`table.delete` 不接）：删掉一行 = "
+        "台账里那条问题消失，`search_requests.for_question_id` 会变成悬空引用，事后查不出"
+        "原来指向哪一条。问题判不下去就如实收口：`research.set_status(question_id=<号>, "
+        "status=\"dropped\", notes=<为什么>)`。整笔不写：盘上一个字节都没变。"
+    ),
+}
+
+
+def _research_questions_write_refusal(*, table: str, op: str,
+                                      role: str) -> ToolResult | None:
+    """`research_questions` 的三个通用写口一律受控拒（返回 None = 不是这张表）。
+
+    `op` 取 `create` / `update` / `delete`，各给一份点名正路的拒信。三份都不许折成
+    "参数不对"：模型读到的是"这条路不存在、该走哪条"，不是"再猜一次参数"。
+
+    反真空的判据只有这一处（`tests/test_fixadp_a_chain_and_d_gate.py` 的 e/e2/e3/g 四格）：
+    把它打桩成 `None` ⇒ 同一笔 `table.create` / `table.update` / `table.delete` 必须又能落行
+    （证明"拒"真的来自这一闸，不是别的参数门碰巧拦下）。
+    """
+    if str(table or "") != "research_questions":
+        return None
+    key = str(op or "").strip() or "create"
+    message = RESEARCH_QUESTIONS_REFUSALS.get(key, RESEARCH_QUESTIONS_REFUSALS["create"])
+    return fail(message, table=str(table or ""),
+                kind=RESEARCH_QUESTIONS_ARE_PROPOSED_BY_ACTION,
+                actor_role=str(role or ""))
 
 
 def _route_code(backstop: str, state: str = "") -> str:
@@ -2413,11 +2504,73 @@ def _route_to_lit_backstop(ctx: TableContext, *, entry: str, intent: str,
 # ---------------------------------------------------------------- 工具实现
 
 
+#: `statements` 行上模型最常点、而盘上没有对应列的**三格读侧派生列**
+#: （2026-11-28 FIXSMALL-2，真机 31 次投影拒里前两名就是 `proof_sha256` 9 次 /
+#: `manuscript_id` 8 次；这两格在表里根本不存在 ⇒ 只列白名单，模型只能换一个
+#: 近义词再撞一次）。三格都**不新增表字段**，值从既有读数现算：
+#:
+#: - `proof_sha256`：`proofregistry.proof_sha(row["proof_text"])` —— 与 V 签盖的是
+#:   同一把尺（"这一版正文的 sha"），不是整份文件的字节 sha；
+#: - `manuscript_id`：`statementledger.statement_manuscript_identity(row)` —— 行上
+#:   记的稿号（跨族，`family:number` 那一格另见 `manuscript_family`）；
+#: - `optimized`：`evidencebits.optimized_state(row, 1)` 的三态（`true` / `false` /
+#:   `not_recorded`，唯一读侧口径），针对 canonical 那一份证明。
+#:
+#: 只在**投影点名时**才现算（`_with_proof_routes(..., fields=…)`）：默认整行输出
+#: 逐字不变 —— 那一条契约由 `tests/test_table_list_projects_fields.py` 的 b 钉着。
+_DERIVED_STATEMENT_EXTRA: tuple[str, ...] = ("proof_sha256", "manuscript_id", "optimized")
+
 #: 读侧派生格的键（`_with_proof_routes` 现算的那几格）：投影可以点名它们，
 #: 否则"我只想看命题的名字与路线"这件事在 `table.list` 上做不到。
+#:
+#: 2026-11-28（审计 `temp/audit-ghv/REPORT.md` §2.3 的 ③ 落地方案 A）：`grade`
+#: 也进这一格 —— 它与 `route` 同层现算（每一次读都从 `bits` 重算，不新增表字段），
+#: 所以既在默认行里（模型读 `table.get` 就看得到等级），也能被投影点名。
 _DERIVED_ROW_KEYS: dict[str, tuple[str, ...]] = {
-    "statements": ("route", "proof_routes", "proof_routes_problem"),
+    "statements": ("route", "proof_routes", "proof_routes_problem", "grade",
+                   "grade_problem",
+                   *_DERIVED_STATEMENT_EXTRA),
 }
+
+#: 真正不在表里的那几格：拒信直接回答"这一格不存在，要看 X 请用 Y"
+#: （白名单只说明"这里没有"，不说明"那去哪里拿" —— 真机同一个问法在 8 个角色上
+#: 重复了 20 次，正是缺这一句）。键是**模型点过的不存在的名字**，值是那一句指路。
+_TABLE_FIELD_HINTS: dict[str, dict[str, str]] = {
+    "statements": {
+        "proof_no": ("这一格不存在：证明的份数与逐路径稿号在行上的 `manuscripts` 那一格"
+                     "（`{证明号: 相对路径}`）；逐份签的读数是文件账本 "
+                     "`verifications/<命题号>.jsonl`（不是表）"),
+        "manuscripts": ("这一格不存在为可投影列：稿号用派生列 `manuscript_id`，"
+                        "稿正文用 `manuscripts.read`（按路径读）"),
+        "manuscript_sha256": "这一格不存在：正文 sha 用派生列 `proof_sha256`",
+        "level": ("这一格不存在：等级由五元位现算（`bits`），历史列名是 "
+                  "`evidence_kind`；两者都在本表里"),
+        "source_lit_ids": "这一格不存在：出处是单值 `source_lit_id`；多条来源请分开查",
+    },
+}
+
+
+def _nearest_columns(name: str, allowed: Iterable[str], n: int = 3) -> list[str]:
+    """与 `name` 编辑距离最近的已声明列（照 `tools/base._undeclared_hint` 的做法）。
+
+    与参数门那一侧同一条口径：只列允许清单时，模型得自己把"我传的是什么"与
+    "表里有什么"对一遍 —— 而真机读数显示它做不到。这里用 `difflib` 把"最近的那个键"
+    直接说出来。
+    """
+    return difflib.get_close_matches(str(name), sorted(str(x) for x in allowed),
+                                     n=max(1, int(n)), cutoff=0.5)
+
+
+def _missing_column_hint(table: str, name: str, allowed: Iterable[str]) -> str:
+    """"这一格不存在"之后的那一句：先去登记的指路表，再退到"最近的键"。"""
+    known = (_TABLE_FIELD_HINTS.get(str(table)) or {}).get(str(name))
+    if known:
+        return known
+    near = _nearest_columns(name, allowed)
+    if near:
+        more = f"（还有 {near[1:]}）" if len(near) > 1 else ""
+        return f"{name!r} 不存在；最接近的已声明键是 {near[0]!r}{more} —— 是不是想投它？"
+    return f"{name!r} 不存在，也没有相近的已声明键（把不认识的键删掉再交）"
 
 
 def _projection_problem(table: str, names: Sequence[str] | None, *,
@@ -2427,6 +2580,11 @@ def _projection_problem(table: str, names: Sequence[str] | None, *,
     三态纪律：名字认不出就受控拒绝，不许"悄悄少一格"（那会让调用方以为台账里没有这字段）；
     空列表也拒 —— 它会把每一行删成 `{}`，与"省略投影（整行）"是两件完全不同的事。
     `derived` 决定要不要把读侧派生格算进可用名：`table.list` 会补那几格，`table.search` 不会。
+
+    拒信除了白名单，还要回答两件事（2026-11-28 FIXSMALL-2）：**最近的那个键是哪个**
+    （`_nearest_columns`，与参数门同一套 difflib）；**这一格是不是派生列、该去哪个读口拿**
+    （`table.search` 不派生它 ⇒ 指路 `table.list`）。只给白名单时，模型会换一个近义词
+    再撞一次 —— 真机 31 次投影拒里 20 次是同一个问法在 8 个角色上重复。
     """
     if names is None:
         return ""
@@ -2439,8 +2597,19 @@ def _projection_problem(table: str, names: Sequence[str] | None, *,
                 f"给出要回的字段（{table} 的可用字段：{sorted(allowed)}）")
     bad = sorted({name for name in given if name not in allowed})
     if bad:
+        hints: list[str] = []
+        for name in bad:
+            if not derived and name in _DERIVED_ROW_KEYS.get(table, ()):
+                # 派生列在这一条读口上是"存在、但这一路不算" —— 要指路，不是"没有"。
+                hints.append(
+                    f"{name!r} 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；"
+                    "`table.search` 不派生它 —— 要看它请改用 `table.list`"
+                    "（并把名字写进 `fields`）")
+            else:
+                hints.append(_missing_column_hint(table, name, allowed))
         return (f"{table} 没有字段 {bad}；可投影的字段：{sorted(allowed)}"
-                "（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）")
+                "（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。"
+                + "；".join(hints))
     return ""
 
 
@@ -2456,8 +2625,63 @@ def _project_row(row: Mapping[str, Any], fields: Sequence[str] | None) -> dict[s
     return {str(name): row.get(name) for name in fields}
 
 
-def _with_proof_routes(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
-    """`statements` 行的读侧派生格：这一份证明走的是哪条路（读侧接线点）。
+def _statement_extra_reading(row: Mapping[str, Any]) -> dict[str, Any]:
+    """`statements` 行上那三格派生列（`_DERIVED_STATEMENT_EXTRA`）的现值。
+
+    只从**既有读数**现算，不新增表字段（schema 一个字没动）：
+    `proof_sha256` 走 `proofregistry.proof_sha`（与 V 签同一把尺）；`manuscript_id` 走
+    `statementledger.statement_manuscript_identity`（行上的稿号，跨族）；`optimized` 走
+    `evidencebits.optimized_state` 的三态。
+
+    三态纪律：算不出来给空串，**不**折成 `None`／`false`（`optimized` 的 "没有这一份"
+    与 "没洗过" 是两件事，后者由 `optimized_state` 的 `not_recorded` 表达）。
+    """
+    out: dict[str, Any] = {"proof_sha256": "", "manuscript_id": "", "optimized": ""}
+    text = str(row.get("proof_text") or "")
+    try:
+        from .. import proofregistry as _PR
+
+        if text.strip():
+            out["proof_sha256"] = str(_PR.proof_sha(text))
+    except Exception:  # noqa: BLE001 —— 派生格读不成不许把整行读数带走
+        out["proof_sha256"] = ""
+    try:
+        from .. import statementledger as _SL
+
+        out["manuscript_id"] = str(
+            _SL.statement_manuscript_identity(row).get("manuscript_id") or "")
+    except Exception:  # noqa: BLE001
+        out["manuscript_id"] = ""
+    try:
+        from .. import evidencebits as _EB
+
+        out["optimized"] = str(_EB.optimized_state(row, 1))
+    except Exception:  # noqa: BLE001
+        out["optimized"] = ""
+    return out
+
+
+def _statement_grade_of(row: Mapping[str, Any]) -> str:
+    """一条 `statements` 行的等级（现算；唯一读口是 `depsection.statement_grade`）。
+
+    为什么单独一个函数而不是在 `_with_proof_routes` 里直接调：它是"等级从哪来"的唯一
+    转发点，反真空判据（`tests/test_v_cited_surface_and_grade.py` 的 b）就钉在这一格上
+    —— 把它打桩成恒空串，等级派生当场消失，a 必须跟着红。转发而不是另写一份：
+    `depsection.statement_grade` 是全仓唯一的等级读口（它内部走 `bits_from_row`，含占位签 /
+    旧稿 / 形式化过期那三档读侧降档），这里再写一份就会漂。
+    """
+    from .. import depsection as _DS
+
+    return _DS.statement_grade(row)
+
+
+def _with_proof_routes(table: str, row: Mapping[str, Any], *,
+                       fields: Sequence[str] | None = None) -> dict[str, Any]:
+    """`statements` 行的读侧派生格：这一份证明走的是哪条路 + 这一行的等级（读侧接线点）。
+
+    `fields` 给了才现算 `_DERIVED_STATEMENT_EXTRA` 那三格（投影点名它们时）；
+    `route` / `proof_routes` / `grade` 三格**每一条读法都有**（`table.get` 与
+    `table.list` 不带投影的那一路也走同一只函数）。
 
     为什么必须有这一格：路子住在 `secretary.PROOF_ROUTES_KEY` 里（由 `Secretary.record_statement`
     写进那一行，键名带下划线），而它在任何工具读数上都没有被翻出来过 ——
@@ -2470,7 +2694,17 @@ def _with_proof_routes(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
     `{证明号: 一句话}` 的全量（JSON 键必须是字符串）。下划线那个内部键原样留着
     （它是写侧的形态，读的人有权看见原样）；两只派生格由同一处算，不各写一份。
 
-    三态：算不出来也如实落一格（`proof_routes_problem`），不折成"没有路线"。
+    ## 等级那一格（2026-11-28，审计 §2.3 的 ③ 落地方案 A）
+
+    `grade` 与 `route` 同层派生：从 `bits` **现算**（唯一读口
+    `depsection.statement_grade` → `evidencebits.bits_from_row`，含占位签 / 旧稿 /
+    形式化过期那三档读侧降档），**不新增表字段**。为什么必须有它：`specs/v.py` 的
+    policy 教 V「等级 `pre_theorem` 及以上当既定事实」，而 `schema.Statement` 里没有
+    `grade` 这一列（盘上只有历史列 `evidence_kind` 与五位 `bits`）⇒ 模型读不到等级，
+    那条口径在读数面上做不到。改前真机 `table.get` 的返回 34 个键里没有 `grade`。
+
+    三态：算不出来也如实落一格（`grade_problem`），并把 `grade` 留成空串
+    —— 空串是「判不了」，不是「最弱的猜想」，调用方必须 fail-closed。
     """
     out = dict(row)
     if str(table or "") != "statements":
@@ -2485,12 +2719,23 @@ def _with_proof_routes(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
         out["proof_routes"] = {}
         out["route"] = ""
         out["proof_routes_problem"] = f"{type(exc).__name__}: {exc}"
+    try:
+        out["grade"] = _statement_grade_of(row)
+    except Exception as exc:  # noqa: BLE001 —— 同上：判不了就说判不了，不猜一档
+        out["grade"] = ""
+        out["grade_problem"] = f"{type(exc).__name__}: {exc}"
+    wanted = {str(x) for x in (fields or ())}
+    extra = [name for name in _DERIVED_STATEMENT_EXTRA if name in wanted]
+    if extra:
+        got = _statement_extra_reading(row)
+        for name in extra:
+            out[name] = got.get(name, "")
     return out
 
 
 @tool(
     "table.list",
-    "列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route / proof_routes（算不出见 proof_routes_problem）。",
+    "列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。",
     _obj(
         {
             "table": _TABLE_PROP,
@@ -2546,8 +2791,11 @@ def table_list(
         return fail(str(e), tool="table.list", kind="tool_error", **_scope_meta(ctx, table))
     matched = _match_filter(narrowed, filter)
     page = matched[offset : offset + limit]
-    # 默认路径（`fields is None`）逐字保留改前的样子：整行 + `statements` 的派生格。
-    rows = [_with_proof_routes(table, row) for row in page]
+    # 默认路径（`fields is None`）逐字保留改前的样子：整行 + `statements` 的派生格
+    # （`route` / `proof_routes` / `grade` —— 2026-11-28 起 `grade` 与 `route` 同层派生）。
+    # 2026-11-28 FIXSMALL-2：投影点名了 `_DERIVED_STATEMENT_EXTRA` 那三格时才现算
+    # （`fields=None` 传下去等于"不现算"，那三格在默认行里因此不出现）。
+    rows = [_with_proof_routes(table, row, fields=fields) for row in page]
     data: dict[str, Any] = {
         "table": table,
         "rows": rows,
@@ -2576,7 +2824,7 @@ def table_list(
 
 @tool(
     "table.get",
-    "按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route / proof_routes（算不出时说明）。",
+    "按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。",
     _obj({"table": _TABLE_PROP, "id": {
         "type": "string",
         "description": (f"主键值（{S.ID_DIGITS} 位十进制字符串如 `000000`，"
@@ -2668,6 +2916,79 @@ def table_get(ctx: TableContext, *, table: str, id: str) -> ToolResult:
                             me=task_me, instance=task_instance, target=target))
 
 
+#: `table.create` / `table.update` 把形式化证据写成 `experiments` 行的受控理由码
+#: （2026-11-28 FIXCROSS ①）。判据读它：`tests/test_fixcross_c_l_table_formal_shared_partners.py`。
+FORMAL_EVIDENCE_VIA_RECORD = "formal_evidence_via_record"
+
+
+def _formal_evidence_refusal(table: str, payload: Mapping[str, Any]) -> ToolResult | None:
+    """`experiments` 的 `method="formal"` 只经 `formal.record` 落 —— 通用写口一律受控拒。
+
+    ## 为什么要这一道（现场：`temp/audit-cross/_runtime.json`）
+
+    L 的写集只有 `experiments`（`specs/l.py`），而它的工具面有通用的 `table.create`。
+    审计实测：L 用
+    `table.create(table="experiments", row={..., method="formal", evidence_kind="proof",
+    verifier_output="fake output"})` **成功**落了一行（`experiment_id=500000`），
+    绕开了 `formal.record` 的三件现跑读数：
+
+    - 现跑检查器（`formal.record` 会重跑并写 `exit_code` / `verifier_output` / `runtime_sec`）；
+    - 对账 `verifier_subject_key` 与 `code_hash`（那一行必须对应盘上真源码的 sha）；
+    - 归属（`created_by` 由调用者身份现盖，见下面 `_row_author`）。
+
+    所以「形式化证据」这一族**没有**通用写口：专用口是唯一一条，通用写口连"先建 numeric、
+    再改 formal"的第二步也一起拒（`table.update` 的 `patch.method` 同一道判据）。
+
+    判据是**载荷里的 method**，不是调用者角色：E 的 numeric / symbolic /
+    exhaustive_search 照旧可以经通用写口落（那不是形式化证据）；只有 `formal` 这一档没有。
+    """
+    if str(table or "") != "experiments":
+        return None
+    if str(dict(payload or {}).get("method") or "").strip() != "formal":
+        return None
+    return fail(
+        "拒绝：`experiments` 的 `method=\"formal\"` 行只经 `formal.record` 落 —— "
+        "形式化证据的唯一写口是 `formal.formalize`（写盘 + 现跑检查器 + 三态）→ "
+        "`formal.record`（现跑对账后落 `experiments`，并写 `code_hash` / `verifier_output` / 归属）。"
+        "通用写口不跑检查器、也不对账：照这条写进去的 `verifier_output` 只是一句话，"
+        "而下游（V / B / G）会把它当成核验过的证明证据读。"
+        "要落形式化证据请走 `formal.record`；数值 / 符号 / 穷举实验不受这道闸管。",
+        table=table, kind=FORMAL_EVIDENCE_VIA_RECORD, method="formal",
+        next_steps=["formal.formalize(claim=…, source=…, statement_id=…)",
+                    "formal.record(statement_id=…, code_path=…)"])
+
+
+def _row_author(table: str, *, role: str, instance: str, task_id: str,
+                actor: str) -> str:
+    """这一行的 `created_by` 该写谁：**谁写的就是谁**（2026-11-28 FIXCROSS ① 第二半）。
+
+    ## 为什么要有这一格（现场：`_runtime.json`）
+
+    审计实测：L 建 `experiments` 行，落盘的 `created_by` 是 `agent-E` ——
+    那只是 schema 的字段缺省（`ExperimentsRow.created_by = "agent-E"`），
+    而通用写口一个字节都没往这一格盖。后果有两层：读数上"这条证据是谁造的"错成另一个
+    角色；行级归属（`rowscope`）虽然另有 `owner_task` / `owner_instance` 两格，但
+    `agenttrace` / `proofauthors` / 各角色的"这是不是我那一行"判据都读 `created_by`。
+
+    ## 取值次序（与装配期 `host._actor_for` / `identity.actor_for` 同一个拼法）
+
+    1. 装配期显式注入的 `actor` 如果就是**本角色**的形态（`agent-<role>` /
+       `agent-<role>-<实例>`）⇒ 原样用（CLI / 判据直调走这条，读数稳定）；
+    2. 否则按调用者身份现拼：`instance` 优先，没有实例标签就用角色桶
+       `agent-<role>`（与 `specs/<role>.py::_build` 的 `or "agent-<role>"` 同一口径）。
+
+    只对**有行级归属的表**（`rowscope.OWNED_TABLES`）生效；别的表的 `created_by`
+    另有各自的登记口语义（`statements` 是 secretary 的登记口，不能在这里改）。
+    """
+    if not _RS.owned(table):
+        return ""
+    want = f"agent-{role}"
+    got = str(actor or "").strip()
+    if role and (got == want or got.startswith(want + "-")):
+        return got
+    return _IDENT.actor_for(role, instance or "")
+
+
 # TOOLFACESHARD2（2026-11-22，工具面分片2 · 接 TOOLFACE-CLEAN「实现只留在代码注释里」）
 # 原文（旧 summary）：「主键由台账分配（整格别写），校验通过才落盘」。发号走哪本账
 # （`_allocate_id`：`counters` 号段 `tx.alloc_id` / 前缀号 `_next_process_id`）、
@@ -2695,9 +3016,9 @@ def table_get(ctx: TableContext, *, table: str, id: str) -> ToolResult:
              "被兜底接管那一档 data 是对象：{backstop, routed_to, routed_from, state, "
              "what_happened, row, id, requested_id, dropped_keys, refused_by_backstop}"),
     scenario="要往某张表加一条新记录时用它；改已有的行用 table.update。",
-    example="新提一个研究问题，只写问题本身；返回新分配的号。",
-    example_code='table.create(table="research_questions", '
-                 'row={"question": "紧性与可数紧性何时等价？"})',
+    example="新登记一条关系；返回台账新分配的号。",
+    example_code='table.create(table="relations", row={"concept_ids": ["000000", "000001"], '
+                 '"description": "群与域都由交换性刻画", "lit_id": "000000"})',
     tags=("table", "crud", "write"),
 )
 def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> ToolResult:
@@ -2741,6 +3062,19 @@ def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> To
     if owner_refused is not None:
         kind_code, message = owner_refused
         return fail(message, table=table, kind=kind_code)
+    # ---- `research_questions` 的新行只由 D 的 `propose_question` 写（2026-11-28，FIXADP D-①）。
+    # 位置与另两条闸一致：都在兜底路由之前 —— 这张表没有兜底方，路由层不会替它说话；
+    # 而路由会把模型的输入静默改道（那正是"看起来完全合法的一行"的来路）。
+    research_refused = _research_questions_write_refusal(table=table, op="create",
+                                                         role=who["role"])
+    if research_refused is not None:
+        return research_refused
+    # ---- 形式化证据的唯一写口（2026-11-28 FIXCROSS ①）：`method="formal"` 只经 `formal.record`。
+    # 位置与另两条闸一致：在兜底路由之前（路由会把输入改道，那正是"看起来合法的一行"的来路），
+    # 也在发号之前（被拒的这一笔连一个 4 位号都不该烧掉）。
+    formal_refused = _formal_evidence_refusal(table, dict(row or {}))
+    if formal_refused is not None:
+        return formal_refused
     # ---- 直写兜底（2026-10-24 业主裁定）：这两张表不由通用写口直写 —— 请求转交正路执行。
     # 判据只有一处（见 `_direct_write_disposal`）：能兜底的由兜底方办、兜不了的才拒。
     refused = _direct_write_disposal(ctx, table=table, op="create",
@@ -2752,6 +3086,13 @@ def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> To
     # 归属两格由调用者身份现盖（载荷里自带的已在校验里核过一致）。
     _RS.stamp(table, data, role=who["role"], task_id=who["task_id"],
               instance=who["instance"])
+    # ---- `created_by`（2026-11-28 FIXCROSS ① 第二半）：有行级归属的表里"谁写的就是谁"。
+    # 改前这一格没人盖 ⇒ L 建的 `experiments` 行落成 schema 缺省 `agent-E`（审计实测）：
+    # 归属读数点名了另一个角色，而 `proofauthors` / `agenttrace` 一类判据读的就是这一格。
+    author = _row_author(table, role=who["role"], instance=who["instance"],
+                         task_id=who["task_id"], actor=ctx.actor)
+    if author:
+        data["created_by"] = author
     # ---- `literature.path` 写入前归一化（M4，2026-11-05）：剥掉多余的 `library/` 前缀。
     # 位置与集合字段归一同一处（预演校验之前）⇒ 预演看到的就是要落盘的那一份；
     # 只剥一层、其余形状不猜的边界见 `_normalize_literature_path`。
@@ -2950,6 +3291,13 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
     # 秘书会按 `verifications` 里那一签决定升不升档（升档就地改那一行、不新建）。
     if not patch:
         return fail("patch 不能为空（空 patch 只会更新 updated_at，通常是调用方写错了）", table=table, id=id, kind="param_error")
+    # ---- `research_questions` 没有通用改行口（2026-11-28，FIXADP D-① 的口②）。
+    # 位置与 create 同一处（`_research_questions_write_refusal` 三份拒信那一处），
+    # 且在直写处分与动盘之前：状态机与来路校验不该被一个"通用改行"绕过去。
+    research_refused = _research_questions_write_refusal(table=table, op="update",
+                                                         role=_caller_role())
+    if research_refused is not None:
+        return research_refused
     # ---- 换号理由七格：只在写 `statements` 时并进载荷（别的表没有这一档）---------
     extra_abandon = {k: v for k, v in (
         ("abandon_kind", abandon_kind), ("abandon_basis", abandon_basis),
@@ -2964,6 +3312,12 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
                 f"这一笔改的是 {table!r}，那几格没有落点。整笔不写。",
                 table=table, id=id, kind="param_error")
         payload.update(extra_abandon)
+    # ---- 形式化证据的同一个口（2026-11-28 FIXCROSS ①）：`method="formal"` 只能经
+    # `formal.record`。位置在直写处分之前、动盘之前：与 create 同一道判据（`_formal_evidence_refusal`），
+    # 堵的是"先建 numeric、再改 formal"那第二步（它绕的是同一件东西：不跑检查器）。
+    formal_refused = _formal_evidence_refusal(table, payload)
+    if formal_refused is not None:
+        return formal_refused
     # ---- `tasks` 台账的写侧判据（D12）：与 `table.create` 同一处判据、同一组理由码。
     # 这一格堵的是同一形状的第二个口子：update 可以把一行直接改成 `item_state="done"`，
     # 而那条路的语义是"绕过状态机伪造收口"，与 create 写的 done 是同一件事。
@@ -3105,6 +3459,13 @@ def table_delete(ctx: TableContext, *, table: str, id: str) -> ToolResult:
     except ToolError as e:
         return fail(str(e), table=table, kind="unknown_table")
     idf: str = spec["id_field"]
+    # ---- `research_questions` 没有删除这一档（2026-11-28，FIXADP D-① 的口③）。
+    # 位置在兜底处分与动盘之前：删一行 = 让 `search_requests.for_question_id` 变悬空引用，
+    # 而问题台账的收口是"推到 dropped"，不是"把行抹掉"。
+    research_refused = _research_questions_write_refusal(table=table, op="delete",
+                                                         role=_caller_role())
+    if research_refused is not None:
+        return research_refused
     # ---- 删除也走一次兜底：`lit_candidates` 的行「删掉」按意图分派成「撤掉」（见
     # `_direct_write_disposal`）—— 物理删会把"第 3 号被撤了哪一篇、为什么"永久抹掉，
     # 而序号不复用只有在那一行还在盘上时才成立。别的表的删除不制造证据 ⇒ 判据放行。
@@ -3188,7 +3549,12 @@ def table_delete(ctx: TableContext, *, table: str, id: str) -> ToolResult:
     # 豁免清单成员：data 是整数行数（标量），声明不出键集合。
     # 依据在实现里逐字写着（`table_count` 的 docstring："计数不该受 limit 影响"）。
     returns="data=整数行数（**标量，无键集合**）。",
-    scenario="只要数量、不要行本身时用它；计数不受 limit 影响。",
+    # 2026-11-28 DUPTOOLS（审计 §横切二 G2）：`table.count` 与 `table.list` 的重叠本批取 (b) ——
+    # 两件都留在面上（`for_role` 现算），但这一件的场景段收成「只在 …（走主入口）」一种形态。
+    # 判据 `tests/test_fix_dup_tools.py::test_a_*` 逐角色读渲染出来的这一行；反真空把
+    # 「只在」那一句换成"任何时候都能用"必须红。为什么不再加一行政策：`READ_USAGE`
+    # 的 400 字预算是另一条判据钉着的（D/F/H 已到 393/383/396），加一行就把它顶红。
+    scenario="只在只要数量时用它（要行 / 分页 / 投影走 table.list）；计数不受 limit 影响。",
     example="数一数还有多少条待办任务；返回一个整数。",
     example_code='table.count(table="tasks", filter={"item_state": "queued"})',
     tags=("table", "crud"),
@@ -3511,7 +3877,10 @@ def _effective_roles(base: ToolSpec, injected: tuple[str, ...]) -> tuple[str, ..
     from . import READ_ONLY_ROLES, SIDE_EFFECTS_WRITE
 
     if base.side_effect in SIDE_EFFECTS_WRITE:
-        return tuple(r for r in injected if r not in READ_ONLY_ROLES)
+        out = tuple(r for r in injected if r not in READ_ONLY_ROLES)
+        # 2026-11-28（FIXCONN-7）：L 的通用表写口整组不给（理由见
+        # `NO_GENERIC_TABLE_WRITE_ROLES`）。只收写副作用那几件：读口照旧。
+        return tuple(r for r in out if r not in NO_GENERIC_TABLE_WRITE_ROLES)
     return injected
 
 def register(
@@ -3696,49 +4065,82 @@ def _selftest() -> int:
         check("statements.count = 3", r.ok and r.data == 3, f"count={r.data}")
 
         # ---- (2) create → get → update → get，确认未给字段被保留
-        # 样品从 `statements` 换成 `research_questions`：那两张表已不由通用写口直写
-        # （见 [4]），而本节判的是「部分更新」这条机制，与样品挂在哪张表无关。
+        # 样品从 `statements` 换成 `analysis_reports`（2026-11-28，FIXADP D-①）：
+        # 本节判的是「部分更新」这条机制，与样品挂在哪张表无关；而 `research_questions`
+        # 的新行已由 `table_create` 的 `_research_questions_write_refusal` 受控拒
+        # （那一档在 [4] 里单独判一次），不能再当"能建行"的样品。
         print("\n[3] create → get → update → get（未给字段必须保留）")
         r = reg.call(
             "table.create",
-            table="research_questions",
-            row={"question": "环为什么可交换？", "origin": "fixture", "priority": "high",
-                 "notes": "原始笔记", "gap_reason": "没查到", "_probe": "诊断字段"},
+            table="analysis_reports",
+            row={"kind": "hottest", "summary": "原始摘要", "request": "环为什么可交换？",
+                 "payload": {"top": "000000"}, "_probe": "诊断字段"},
         )
         new_id = r.data
-        check("建 research_questions 行", r.ok and new_id == S.format_id(0),
+        check("建 analysis_reports 行", r.ok and bool(new_id),
               f"id={new_id} err={r.error}")
-        g1 = reg.call("table.get", table="research_questions", id=new_id)
-        check("get 取回", g1.ok and g1.data["notes"] == "原始笔记",
-              f"notes={g1.data.get('notes') if g1.ok else None}")
-        u = reg.call("table.update", table="research_questions", id=new_id,
-                     patch={"notes": "改过的笔记"})
+        g1 = reg.call("table.get", table="analysis_reports", id=new_id)
+        check("get 取回", g1.ok and g1.data["summary"] == "原始摘要",
+              f"summary={g1.data.get('summary') if g1.ok else None}")
+        u = reg.call("table.update", table="analysis_reports", id=new_id,
+                     patch={"summary": "改过的摘要"})
         check("update 改一格", u.ok, f"err={u.error}")
-        g2 = reg.call("table.get", table="research_questions", id=new_id)
+        g2 = reg.call("table.get", table="analysis_reports", id=new_id)
         row2 = g2.data or {}
-        check("改名生效", row2.get("notes") == "改过的笔记", repr(row2.get("notes")))
-        check("未给的 question 被保留", row2.get("question") == "环为什么可交换？",
-              repr(row2.get("question")))
-        check("未给的 gap_reason 被保留", row2.get("gap_reason") == "没查到",
-              repr(row2.get("gap_reason")))
+        check("改名生效", row2.get("summary") == "改过的摘要", repr(row2.get("summary")))
+        check("未给的 request 被保留", row2.get("request") == "环为什么可交换？",
+              repr(row2.get("request")))
+        check("未给的 kind 被保留", row2.get("kind") == "hottest",
+              repr(row2.get("kind")))
         check("诊断字段 _probe 未被抹掉", row2.get("_probe") == "诊断字段",
               repr(row2.get("_probe")))
         check("created_at 已自动补", bool(row2.get("created_at")), repr(row2.get("created_at")))
-        check("status 落成受控词表的默认档", row2.get("status") == "open", repr(row2.get("status")))
 
         # ---- 负面：改主键 / 校验失败 / 未知字段 / 野路受控拒绝
         print("\n[4] 负面用例（写操作）")
-        bad = reg.call("table.update", table="research_questions", id=new_id,
-                       patch={"question_id": S.format_id(9)})
+        bad = reg.call("table.update", table="analysis_reports", id=new_id,
+                       patch={"report_id": S.format_id(9)})
         check("改主键被拒", not bad.ok and "不允许修改主键" in (bad.error or ""), f"error={bad.error}")
         bad = reg.call("table.create", table="literature",
                        row={"title": "", "type": "J", "summary": "s",
                             "path": "selftest/bad.pdf"})
         check("空 title 校验失败返回 fail 而不是抛异常",
               not bad.ok and "校验失败" in (bad.error or ""), f"error={bad.error}")
-        bad = reg.call("table.create", table="research_questions",
-                       row={"question": "q", "origin": "f", "nmae": "拼错"})
+        bad = reg.call("table.create", table="analysis_reports",
+                       row={"kind": "hottest", "nmae": "拼错"})
         check("未知字段被拒", not bad.ok and "没有字段" in (bad.error or ""), f"error={bad.error}")
+        # ---- `research_questions` 的新行只由 D 的 `propose_question` 写（2026-11-28，FIXADP D-①）。
+        # 审计 §3.3 D13 实测：不带主键号 + 合法 `kind` ⇒ 旧版 `ok=True`、台账发号、`list_gaps`
+        # 当场多两行。这一档的拒信必须点名 `propose_question`（不是一句"参数不对"）。
+        bad = reg.call("table.create", table="research_questions",
+                       row={"question": "手写一行", "kind": "gap", "status": "open",
+                            "priority": "medium"})
+        check("research_questions 的新行被受控拒（点名 propose_question）",
+              not bad.ok
+              and bad.meta.get("kind") == RESEARCH_QUESTIONS_ARE_PROPOSED_BY_ACTION
+              and "propose_question" in (bad.error or ""),
+              f"ok={bad.ok} kind={bad.meta.get('kind')} err={bad.error}")
+        check("被拒之后 research_questions 仍为 0 行",
+              reg.call("table.count", table="research_questions").data == 0,
+              f"count={reg.call('table.count', table='research_questions').data}")
+        # ---- 同一个洞的三个口（2026-11-28 追补）：`update` / `delete` 一并不接。
+        # 正路（`research.set_status` / `write_note` / `submit_gap` / `propose_question`）
+        # 都直接走 `store.tx`，不经通用写口 ⇒ 关掉这两格不误伤；
+        # 这里只钉"通用写口被拒且点名正路"，正路的真跑在 `tests/test_propose_question.py`
+        # 与 `tests/test_fixadp_a_chain_and_d_gate.py` 的 f 格。
+        upd = reg.call("table.update", table="research_questions", id=S.format_id(0),
+                       patch={"status": "dropped"})
+        check("research_questions 的改行被受控拒（点名 set_status）",
+              not upd.ok
+              and upd.meta.get("kind") == RESEARCH_QUESTIONS_ARE_PROPOSED_BY_ACTION
+              and "research.set_status" in (upd.error or ""),
+              f"ok={upd.ok} kind={upd.meta.get('kind')} err={upd.error}")
+        dele = reg.call("table.delete", table="research_questions", id=S.format_id(0))
+        check("research_questions 的删行被受控拒（点名 dropped）",
+              not dele.ok
+              and dele.meta.get("kind") == RESEARCH_QUESTIONS_ARE_PROPOSED_BY_ACTION
+              and "dropped" in (dele.error or ""),
+              f"ok={dele.ok} kind={dele.meta.get('kind')} err={dele.error}")
         # ---- 直写兜底（2026-10-24 业主裁定）：`statements` / `dependencies` 的直写请求
         # 由系统转交正路执行 —— 通用写口不再自己写，也不再"拒 + 指路"。
         for tname in ("statements", "dependencies"):
@@ -3852,7 +4254,7 @@ def _selftest() -> int:
         g = reg.call("table.get", table="statements", id=S.format_id(9))
         check("get 未命中 → ok=True / found=False",
               g.ok and g.data is None and g.meta.get("found") is False)
-        v = reg.call("table.update", table="research_questions", id=new_id, patch={})
+        v = reg.call("table.update", table="analysis_reports", id=new_id, patch={})
         check("空 patch → fail", not v.ok, f"error={v.error}")
 
         # ---- 交叉验证：工具写出来的库必须能过 verify 的错误级检查。

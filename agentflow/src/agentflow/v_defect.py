@@ -13,6 +13,9 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 import datetime as _dt
+import hashlib as _hashlib
+import json as _json
+import re as _re
 
 
 def _findings_of(row: Mapping[str, Any]) -> list[Mapping[str, Any]]:
@@ -440,6 +443,18 @@ def defect_scope_of(row: Mapping[str, Any]) -> str:
 #: 「命题层缺陷没改就重送」的受控码（`verify_proof` 的 `reason`，见 `agent_v/core.py`）。
 REFUSED_STATEMENT_SCOPE = "statement_scope_fault_unamended"
 
+#: 这一次送审自带的 `defect_scope` 里，哪几档算「撤回上一次的命题层归类」。
+#:
+#: 2026-11-28（FIX3HOLES ②，现场 `temp/audit-ghv/REPORT.md` §6 第 2 条）：闸的出路 (ii)
+#: 原文写「V 后续判定的 `defect_scope` 写成 proof / style 即视为撤回」，而要走到那一步
+#: 就必须带 `statement_id`，一带就被同一道闸拒（真机 `t-000303` 三次）——
+#: 那条出路只能靠"再落一行台账"实现，而落行必须先过闸。死循环。
+#:
+#: 所以闸现在认「这一次送审自己带的归类」：`verify_proof(defect_scope="proof"|"style")`
+#: 就是那条出路的显式入口（词表本体仍是 `v_vocab.DEFECT_SCOPES`，这里只挑出算撤回的两档）。
+#: `statement` 不在里面：它说的是「缺陷仍在命题层」，正是闸要挡的那一侧。
+RETRACTING_SCOPES: tuple[str, ...] = ("proof", "style")
+
 #: 想查「命题改过没有」而命题台账读不出来（没查成 ≠ 改过了）。
 REFUSED_SCOPE_LEDGER = "statement_scope_ledger_unreadable"
 
@@ -496,7 +511,8 @@ def _iso_after(later: Any, earlier: Any) -> bool:
     return a > b
 
 
-def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None) -> dict[str, Any]:
+def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
+                         incoming_scope: str = "") -> dict[str, Any]:
     """重送闸：上一次判的是「缺陷在命题层」而命题没改过 ⇒ 这一趟不许重送（CLAIM-INTEGRITY ②）。
 
     ## 它挡的是什么形状（真机 lp-ball-18 的 000060）
@@ -512,11 +528,15 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None) -> 
     所以"改弱命题"只能发生在稿里，台账那一行原封不动 —— 这一格就是问：
     最后一次把缺陷归到命题层的判定之后，台账那一行有没有被真改过。
 
-    ## 判据（三条，任一成立即放行）
+    ## 判据（四条，任一成立即放行）
 
     1. 台账里没有「轴 fault 且 `defect_scope=statement`」的行 ⇒ 闸不适用（老行 / 判的是证明层）；
     2. 那条判定之后有更新的判定把它撤回 / 降级了：后续任一行的轴是 `clean`，
        或 `defect_scope ∈ {proof, style}`（V 自己说缺陷不在命题层）⇒ 放行；
+    2b. 这一次送审自己带 `defect_scope ∈ {proof, style}`（`incoming_scope`，
+       来自 `verify_proof(defect_scope=…)`）⇒ 放行。这正是出路 (ii) 的可走形态：
+       改前它只能靠「再落一行台账」实现，而落行必须先过闸（真机 `t-000303` 三次死循环）。
+       `incoming_scope="statement"` 不算撤回 —— 它说的是「缺陷仍在命题层」，照旧挡；
     3. 那条判定之后，命题行的 `_statement_amend_history` 多了一条改「命题本身」的记录
        （`_amend_cells`：`status` 改成 abandoned / refuted / superseded，或正文 / 名字变了）⇒ 放行。
 
@@ -538,9 +558,15 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None) -> 
     `defect_scope` 那一格判得准不准，不取决于这里。
     """
     sid = str(statement_id or "").strip()
+    #: 这一次送审自带的归类（词表外 / 没给 ⇒ 空串 = 「没分类」，不猜）。
+    #: `_scope_cell` 是写行那一侧的同一套归一；这里不 import agent_v（会造环）。
+    incoming = str(incoming_scope or "").strip().lower()
+    if incoming not in DEFECT_SCOPES:
+        incoming = ""
     out: dict[str, Any] = {
         "checked": False, "blocked": False, "refused": "", "why": "",
         "statement_id": sid, "rows": 0, "problems": [],
+        "incoming_scope": incoming,
         "trigger": {}, "retraction": {}, "amend": {},
     }
     if not sid:
@@ -587,6 +613,22 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None) -> 
                     f"V 又在 {str(row.get('verification_id') or '?')} 判了 "
                     f"{axis or '（无轴）'} / scope={scope or '（未分类）'} ⇒ 归类已撤回 / 降级"))
             return out
+    # ---- ②b 这一次送审自己带的归类（2026-11-28 FIX3HOLES ②：出路 (ii) 的可走形态）
+    #
+    # 改前这一段不存在：出路 (ii) 只能靠「后续再落一行 proof / style 的判定」实现，
+    # 而落行必须先过这道闸（带号就拒）⇒ V 在带号那一侧永远退不了归类（真机 3 次）。
+    # 现在把「这一次送审的归类」当成撤回信号：`proof` / `style` 放行，`statement` 照旧挡。
+    # 为什么可信：这是 V 自己的声明（它就是判定者），而且它会进返回值
+    # （`statement_scope_gate.retraction` / `incoming_scope`），留痕可查；
+    # 若它下一趟又判成 statement 层，闸会用那一行重新立 trigger（口径不因此松动）。
+    if incoming in RETRACTING_SCOPES:
+        out.update(checked=True, retraction={
+            "source": "this_submission", "verification_id": "", "at": "",
+            "axis": "fault", "defect_scope": incoming,
+        }, why=(f"这一次送审自己带 `defect_scope={incoming}`：V 说缺陷不在命题层 ⇒ "
+                f"上一次的命题层归类（{out['trigger']['verification_id'] or '?'}）算撤回"
+                "（出路 (ii)）；这一趟照常判"))
+        return out
     # ---- ③ 命题行在这条判定之后被真改过（`_statement_amend_history`）
     try:
         got = statementledger.by_id(store, stmt_id=sid)
@@ -627,6 +669,16 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None) -> 
                                     for one in amend_after[:3])
                         + "）⇒ 放行"))
         return out
+    tail = ("出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记"
+            "（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，"
+            "而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；"
+            "(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 "
+            "`defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判"
+            "（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，"
+            "而落行要先过这道闸，所以它在带号那一侧根本走不通）。")
+    if incoming == "statement":
+        tail += ("（这一次送审带的就是 `defect_scope=\"statement\"`：它说的是"
+                 "「缺陷仍在命题层」，不是撤回 —— 所以照旧按上面挡。）")
     out.update(checked=True, blocked=True, refused=REFUSED_STATEMENT_SCOPE,
                why=(f"V 上一次把缺陷归到了命题层（{out['trigger']['verification_id'] or '?'}，"
                     f"{out['trigger']['at']}）：命题本身不成立 / 表述错 —— 改证明改不掉它。"
@@ -634,11 +686,7 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None) -> 
                     f"改命题本身的记录（status→{list(TERMINAL_AMEND_STATUSES)} 或 "
                     f"{list(AMEND_CELLS)} 任一；现有 {len(history)} 条）。"
                     "所以这一趟重送受控拒：不问模型、不落台账行、不签发。"
-                    "出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记"
-                    "（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，"
-                    "而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；"
-                    "(ii) 让 V 收回归类 —— V 后续判定的 `defect_scope` 写成 proof / style"
-                    "（或判 clean）即视为撤回。"))
+                    + tail))
     return out
 
 
@@ -678,4 +726,8 @@ from .v_rowread import (  # noqa: F401 — 实现在 v_rowread.py
     row_signable,
     secretary_judged,
     signing_gate_problem,
+)
+from .v_defect_prior import (  # noqa: F401 — 实现在 v_defect_prior.py
+    REUSABLE_VERDICTS, _DISPATCH_SID_KEYS, _DISPATCH_SID_PATTERNS, _ledger_label,
+    dispatch_precheck, findings_fingerprint, previous_judgment, statement_id_in_dispatch,
 )

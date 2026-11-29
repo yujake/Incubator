@@ -357,7 +357,22 @@ def _vsign_payload(*, root: Any, ledger: Path, statement_id: str, proof_no: int,
     # 后者会把旧台账里的 clean 行拼进本次的签（实测：2 行历史 + 本次第 1 轮，tail=3
     # 会捞到 runs=3/2/1 的三行，其中两行是历史行）。
     call_id = str(holds.get("review_call") or "")
-    if call_id:
+    #: 2026-11-28：框架从台账现数的那几票（同一份正文、按时间跨送审）就是这一签的票。
+    #: 只按本趟 `review_call` 取会漏掉前面几趟的那几张 —— 累计到 3 却只有 2 票，
+    #: `sign_object_gate` 会以 `passes_incomplete` 拒掉（这一签就发不出来）。
+    counted_passes = [dict(one) for one in (holds.get("counted_passes") or [])
+                      if isinstance(one, Mapping)]
+    if len(counted_passes) >= want:
+        for one in counted_passes[-want:]:
+            passes.append({
+                "verification_id": str(one.get("verification_id") or ""),
+                "at": str(one.get("at") or ""),
+                "proof_sha256": str(one.get("proof_sha256") or ""),
+                "why": str(one.get("why") or ""),
+                "review_call": str(one.get("review_call") or call_id),
+                "review_pass": int(one.get("review_pass") or 0),
+            })
+    elif call_id:
         picked = [r for r in mine
                   if str(r.get("review_call") or "") == call_id
                   and int(r.get("review_pass") or 0) >= 1]
@@ -428,13 +443,9 @@ def _vsign_payload(*, root: Any, ledger: Path, statement_id: str, proof_no: int,
                 out["artifact_path"] = named
             # 点名了而盘上没有 ⇒ 不退回扫盘：签会盖到另一份稿上，那比"没有落点"更坏。
             # 这一档由 `_registered_manuscript_body` 在更早处拒掉，到这里只作兜底。
-        else:
-            from . import depsection as _DS
-
-            for rel in _DS.manuscript_relpaths(statement_ids=[statement_id]):
-                if (Path(str(root)) / rel).is_file():
-                    out["artifact_path"] = str(rel)
-                    break
+        # 2026-11-28（业主裁定）：没点名就留空 —— 不再按命题号拼
+        # `f-proof-<命题号>.md` 去扫（那会混淆命题号与稿号，也会把另一族的同号稿当成
+        # 落点）。签文件仍会由 `vsigns.issue` 从台账行的 `manuscript` 取路径。
     except Exception:  # noqa: BLE001 —— 定位那一格读不成不算失败（它不参与判据）
         out["artifact_path"] = ""
     return out
@@ -677,7 +688,7 @@ def _vsigns_write_after_flip(store: Any, *, row: Mapping[str, Any], ledger: Path
         got = _VS.issue(
             root, artifact_sha=sha,
             streak=int(holds.get("streak") or 0), need=need,
-            artifact_path=str(payload.get("artifact_path") or ""),
+            artifact_path=(str(payload.get("artifact_path") or "").strip() or None),
             ledger=str(payload.get("ledger") or ""),
             statement_id=str(statement_id or ""), proof_no=int(proof_no),
             passes=list(payload.get("passes") or []),

@@ -310,13 +310,14 @@ def _flatten_one_level(result: Mapping[str, Any]) -> dict[str, Any]:
     return flat
 
 
-def _clip_fields(result: Mapping[str, Any], limit: int = RESULT_CHARS) -> str:
-    """把一步的结果渲染出来，但逐字段限长，而不是整体切掉尾部。
+def _render_fields(result: Mapping[str, Any], limit: int = RESULT_CHARS
+                   ) -> tuple[dict[str, Any], dict[str, int]]:
+    """把一步的结果摊平、逐字段限长：返回（渲染字典, 被剪字段的实给字数）。
 
-    为什么不是 `_clip(result)`：`meta`（里面有 `total_bytes` / 续读位置）与同批到达的
-    新消息都在 JSON 的尾部，整体截断正好把它们切掉 ⇒ 模型只知道"内容很长"，
-    不知道"怎么读剩下的"，于是反复重读同一个开头。逐字段限长保证每个键都在，
-    代价是每个键都短一点。
+    第二个返回值是「观测层到底给了模型多少」的唯一读数来源：键是**被剪过**的字段，
+    值是它实际给出的字数（不含截断说明）。没被剪的字段不在里面，调用方用原值长度即可。
+    `fs.read` 的三格读数（`observed_chars` / `file_chars` / `cut`）与续读建议都从它算
+    —— 不许各处再按字符串长度各数一遍：那正是"两个截断口径"的老病根。
 
     预算按"便宜的先给满、贵的再平分"来分，而不是等分：等分在两头都错 ——
     一个 `data` 独大的结果（`fs.read`）会被压到 1/5，而十几个键的结果（验收表）
@@ -332,6 +333,7 @@ def _clip_fields(result: Mapping[str, Any], limit: int = RESULT_CHARS) -> str:
     left = max(FIELD_CHARS_MIN, limit - sum(len(rendered[key]) for key in cheap))
     per = max(FIELD_CHARS_MIN, left // len(big)) if big else 0
     out: dict[str, Any] = {}
+    observed: dict[str, int] = {}
     for key, value in flat.items():
         text = rendered[key]
         budget = len(text) if key in cheap else per
@@ -339,11 +341,95 @@ def _clip_fields(result: Mapping[str, Any], limit: int = RESULT_CHARS) -> str:
             out[key] = (text[:budget] +
                         f"…（该字段原 {len(text)} 字，这里只给了前 {budget} 字 —— 这是**观测层**的截断，"
                         f"不是内容没了；要后面的部分见下面的续读办法）")
+            observed[key] = budget
         else:
             # 没被截的字段保持原样（结构还在），只有被截的那个退化成"带说明的字符串"。
             out[key] = value
-    text = json.dumps(out, ensure_ascii=False, default=str)
+    return out, observed
+
+
+def _dump_fields(rendered: Mapping[str, Any], limit: int = RESULT_CHARS) -> str:
+    """渲染字典 → 模型看到的那段 JSON 文本（整体超长时再兜一刀，见 `_clip`）。"""
+    text = json.dumps(dict(rendered), ensure_ascii=False, default=str)
     return text if len(text) <= limit * 2 else _clip(text, limit * 2)
+
+
+def _clip_fields(result: Mapping[str, Any], limit: int = RESULT_CHARS) -> str:
+    """把一步的结果渲染出来，但逐字段限长，而不是整体切掉尾部。
+
+    为什么不是 `_clip(result)`：`meta`（里面有 `total_bytes` / 续读位置）与同批到达的
+    新消息都在 JSON 的尾部，整体截断正好把它们切掉 ⇒ 模型只知道"内容很长"，
+    不知道"怎么读剩下的"，于是反复重读同一个开头。逐字段限长保证每个键都在，
+    代价是每个键都短一点。字段预算与"实给多少字"的唯一实现是 `_render_fields`。
+    """
+    out, _observed = _render_fields(result, limit)
+    return _dump_fields(out, limit)
+
+
+#: `fs.read` 观测读数的键（`_file_read_readings` 的产出；`_observe` 照这个顺序并进返回）。
+FILE_READING_KEYS: tuple[str, ...] = ("observed_chars", "file_chars", "cut",
+                                      "read_state", "next_line", "lines_seen")
+
+
+def _file_read_readings(result: Mapping[str, Any],
+                        observed: Mapping[str, int]) -> dict[str, Any] | None:
+    """`fs.read` 那一次观测的读数：看了多少 / 全文多少 / 剪没剪 / 三态。
+
+    口径只在这里定一次（工具侧的 `file_chars` / `shown_chars` / `line_range` 由
+    `tools/fs_tools.fs_read` 给，见它的 docstring）：
+
+    - `observed_chars`：模型这次真的看到的正文字符数。工具的分段窗口与观测层的
+      逐字段剪裁取小的那个（`observed["data"]` 是被剪过的实给字数；没剪就是窗口长度）。
+    - `file_chars`：整份文件的字符数（不是字节数）。字节上限先读过一刀时读不出来
+      ⇒ `None` —— 不知道不等于 0，更不等于读完。
+    - `cut`：`observed_chars < file_chars`。`file_chars is None` 时一律 `True`：
+      未知不是完整。
+    - `read_state`：complete / partial / unknown / failed。读失败不许折成"读完了"，
+      没读完不许折成"完成"（三态纪律）。
+    - `next_line` / `lines_seen`：下一条该从第几行起、这次观测真的到了哪一行的区间。
+      工具窗口（`meta.line_range`）说的是"取了多少行"，这里是"看见了多少行" ——
+      观测层在字符上先剪一刀时两者不同，两块数不许混用。
+
+    不是 `fs.read` 的结果返回 `None`（本函数不替别的工具编读数）。
+    """
+    meta = result.get("meta")
+    if not isinstance(meta, Mapping) or "file_chars" not in meta:
+        return None
+    total = meta.get("file_chars")
+    total = int(total) if isinstance(total, int) else None
+    if result.get("ok") is False:
+        # 失败这一档 `data` 是 None（没读到正文）—— 先判它，别被"不是字符串"当成
+        # "这不是一次读文件"漏掉：三态里最不能折的那一折就是"没读成"。
+        return {"observed_chars": 0, "file_chars": total, "cut": True,
+                "read_state": "failed", "next_line": None, "lines_seen": []}
+    data = result.get("data")
+    if not isinstance(data, str):
+        return None
+    cap = observed.get("data")
+    seen_chars = int(cap) if isinstance(cap, int) else len(data)
+    seen_chars = max(0, min(seen_chars, len(data)))
+    start = int(meta.get("start_line") or 1)
+    if seen_chars < len(data):
+        # 观测层剪在字符上：给了哪些行要现算（这是"看见"的行区间，不是工具取的窗口）。
+        prefix = data[:seen_chars]
+        whole = prefix.count("\n")
+        mid_line = bool(prefix) and not prefix.endswith("\n")
+        end = start + whole - 1 if not mid_line else start + whole
+        seen = [start, end] if end >= start else []
+        next_line = start + whole
+    else:
+        rng = meta.get("line_range")
+        seen = ([int(rng[0]), int(rng[1])]
+                if isinstance(rng, (list, tuple)) and len(rng) == 2 else [])
+        nxt = meta.get("next_line")
+        next_line = int(nxt) if isinstance(nxt, int) else None
+    if total is None:
+        return {"observed_chars": seen_chars, "file_chars": None, "cut": True,
+                "read_state": "unknown", "next_line": None, "lines_seen": seen}
+    cut = seen_chars < total
+    return {"observed_chars": seen_chars, "file_chars": total, "cut": cut,
+            "read_state": "partial" if cut else "complete",
+            "next_line": next_line if cut else None, "lines_seen": seen}
 
 
 def _for_record(result: Mapping[str, Any]) -> dict[str, Any]:
@@ -357,38 +443,85 @@ def _for_record(result: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _continue_hint(result: Mapping[str, Any]) -> str:
+def _continue_hint(result: Mapping[str, Any],
+                   readings: Mapping[str, Any] | None = None) -> str:
     """从结果里读出"还要更多怎么办"，写成一句可执行的话。
 
     没有续读办法时返回空串（不编造）。这是上一个坑的正面：截断必须附带出路，
     否则"少给一点并说清楚"仍然等于"给不出来"。
+
+    `readings` 是观测层对 `fs.read` 现算的那几格（见 `_file_read_readings`）。
+    它在的时候，这一句里的数字与"下一条从第几行起"一律以它为准：工具的
+    `meta.next_line` 说的是"窗口取到哪一行"，而观测层可能先在字符上剪了一刀 ——
+    两者不是一回事，混用就会把模型引到一段它其实没看过的行上。
     """
     meta = result.get("meta")
     if not isinstance(meta, Mapping):
         return ""
-    tool = str(result.get("tool") or "该工具")
+    tool = "fs.read" if readings else str(result.get("tool") or "该工具")
     # 续读那一格与总行数各只读一次（`total_lines` 原先三处各 `.get` 一遍）。
-    next_line = meta.get("next_line")
+    window_next = meta.get("next_line")
     total_lines = meta.get("total_lines")
-    if next_line is not None:
-        return (f"【续读】{tool} 本次到第 {meta.get('start_line')}–"
-                f"{meta.get('start_line', 1) + max(0, int(meta.get('lines_read') or 0)) - 1} 行"
-                f"（共 {total_lines} 行）：再调一次 {tool}(path=…, "
-                f"start_line={next_line}) 接着读")
+    first = int(meta.get("start_line") or 1)
+    last = None
+    if readings and readings.get("lines_seen"):
+        first, last = int(readings["lines_seen"][0]), int(readings["lines_seen"][1])
+    if last is None:
+        last = first + max(0, int(meta.get("lines_read") or 0)) - 1
+    size = ""
+    if readings and readings.get("file_chars") is not None:
+        size = f"；本次 {readings['observed_chars']} 字 / 全文 {readings['file_chars']} 字"
+    if window_next is not None:
+        # 工具自己就是分段读的：下一段从工具说的地方起；但若观测层在这一次窗口里
+        # 又剪了一刀，就以观测读数为准（否则会把模型引到它没看过的行上）。
+        next_line = window_next
+        if readings and readings.get("next_line") is not None:
+            next_line = readings["next_line"]
+        return (f"【续读】{tool} 本次到第 {first}–{last} 行（共 {total_lines} 行）{size}："
+                f"再调一次 {tool}(path=…, start_line={next_line}) 接着读")
     if meta.get("truncated"):
-        return (f"【没读完】{tool} 只读了前 {meta.get('bytes_read')} / {meta.get('total_bytes')} 字节："
+        unknown = ""
+        if readings and readings.get("file_chars") is None:
+            unknown = "；全文多少字这一次读不出来（不是读完了）"
+        return (f"【没读完】{tool} 只读了前 {meta.get('bytes_read')} / "
+                f"{meta.get('total_bytes')} 字节{unknown}："
                 f"要剩余部分就再调一次并给更大的 max_bytes")
-    if total_lines and not meta.get("windowed"):
-        return (f"【分段】{tool} 这次给的是整段（共 {total_lines} 行）："
-                f"要后面的部分再调一次 {tool}(path=…, start_line=N, max_lines=M) —— "
-                f"别反复重读同一个开头")
+    if readings and readings.get("read_state") == "failed":
+        return (f"【没读成】{tool} 这一次一个字的正文都没拿到（不是读完了，也不是文件是空的）："
+                "先照上面的错误改路径或换一件工具，再来读")
+    if readings and readings.get("read_state") == "partial":
+        n, m = readings["observed_chars"], readings["file_chars"]
+        nxt = readings.get("next_line")
+        if nxt is not None:
+            # 从第 1 行起的整段读才算"前 N 字"；从中间起的窗口如实说是"第 a–b 行这 N 字"。
+            seen = (f"你只看到前 {n} 字" if first <= 1
+                    else f"你只看到第 {first}–{last} 行这 {n} 字")
+            return (f"【分段】{seen}，全文 {m} 字，剩余用 {tool}(path=…, "
+                    f"start_line={nxt}) 取（下一条从第 {nxt} 行起）")
+        if n == 0:
+            # `start_line` 越过文件尾：空窗口不是"文件是空的"（工具那侧的 note 已这么说）。
+            return (f"【分段】你只看到 0 字（第 {first} 行起已经超出文件尾），全文 {m} 字；"
+                    "文件本身不是空的 —— 要正文从第 1 行起再读一次")
+        return (f"【分段】你只看到第 {first}–{last} 行这 {n} 字，全文 {m} 字；"
+                "已经到文件尾 —— 前面的行还没给过，要从第 1 行起再读一次")
     return ""
 
 
 def _observe(result: Mapping[str, Any]) -> str:
-    """一步的结果 → 模型看得见的那段文本（`data` 可截，`meta` 与续读提示必须到）。"""
-    text = _clip_fields(result)
-    hint = _continue_hint(result)
+    """一步的结果 → 模型看得见的那段文本（`data` 可截，`meta` 与续读提示必须到）。
+
+    `fs.read` 多一步：把「看了多少 / 全文多少 / 剪没剪」三格（外加三态、下一行、
+    这次真的到了哪些行）写进同一份 JSON 的顶层，再让 `_continue_hint` 生成那句
+    逐字的"你只看到前 N 字，全文 M 字，剩余用 fs.read(path=…, start_line=X) 取"。
+    读数与提示由同一个函数算（`_file_read_readings`）—— 于是不会再有
+    "正文剪了、提示还说整段给了"这种两个口径打架的形态。
+    """
+    out, observed = _render_fields(result)
+    readings = _file_read_readings(result, observed)
+    if readings:
+        out.update({key: readings[key] for key in FILE_READING_KEYS})
+    text = _dump_fields(out)
+    hint = _continue_hint(result, readings=readings)
     return text + ("\n" + hint if hint else "")
 
 
@@ -3028,12 +3161,16 @@ def _v_rejection_detail(sid: str, e: Mapping[str, Any], sign: Mapping[str, Any],
     findings = sign.get("findings") or ()
     steps: list[int] = []
     first: dict[str, Any] = {}
+    relay_findings: list[dict[str, Any]] = []
     for f in findings:
+        if not isinstance(f, Mapping):
+            continue
+        relay_findings.append(dict(f))
         step_no = f.get("step")
         if not isinstance(step_no, int):
             continue
         steps.append(int(step_no))
-        if not first and isinstance(f, Mapping):
+        if not first:
             first = dict(f)
     defect = sign.get("defect_step")
     if isinstance(defect, int) and defect not in steps:
@@ -3064,6 +3201,11 @@ def _v_rejection_detail(sid: str, e: Mapping[str, Any], sign: Mapping[str, Any],
                         (steps[0] if steps else None)),
         "finding": {"step": first.get("step"), "kind": str(first.get("kind") or ""),
                     "detail": str(first.get("detail") or "")} if first else {},
+        #: 全部 findings（不是只第一条）：每条保留 `step` / `kind` / `detail` / `quote` /
+        #: `level` / `suggestion` 等原键 —— 转达那一侧要把「改哪几步、改什么」一次交全。
+        #: 静默截断正是 `t-000303` 里作者拿不到全量、同正文重判 3 次的根因。
+        "findings": relay_findings,
+        "findings_total": len(relay_findings),
         # 「它的 proof_text 是否与现文一致」：`in_sync=True` 且 state=rejected
         # 就是「这一签盖的正是现在这一份、结论不是成立」。
         "in_sync": bool(e.get("in_sync")),
@@ -3076,6 +3218,63 @@ def _v_rejection_detail(sid: str, e: Mapping[str, Any], sign: Mapping[str, Any],
         #: 按它决定措辞 —— 两档在板上不许长得一样。
         "via": via,
     }
+
+
+#: 一条转达里逐条列 findings 时，每条正文的长度上限（不是条数上限）。
+RELAY_FINDING_CHARS = 240
+#: 一条转达里最多逐条列出几条 findings；多出来的按编号指回台账（不静默截断）。
+RELAY_FINDING_INLINE = 6
+
+
+def _findings_relay_text(detail: Mapping[str, Any], *, limit: int | None = None,
+                         per: int = RELAY_FINDING_CHARS) -> str:
+    """把一条判词的全部 findings 排成可读的一段（B 的转达那一格）。
+
+    ## 缺陷现场（`t-000303`）
+
+    改前 `_v_rejection_detail` 的 `finding` 只放第一条（`agent_loop.py` 原 `:3065`），
+    于是作者拿到的转达只有「第 6 步」一条；作者回话「那条判词经转达时被截断…不足以
+    改稿」，同一份正文被重判 3 次。这一格把 findings 全量列出来：
+
+    - 每条给 `第 N 步` + `〔kind〕` + `detail`（有 `quote` 时补 `原句：…`）；
+    - 超过 `limit` 条时明写「共 N 条，这里列前 k 条；其余按编号在台账 `#vid` 的
+      findings 里取」—— 截断必须写明还有几条、怎么取，不许只留省略号；
+    - 空 findings ⇒ 空串（"没有 finding"不是一段话）。
+    """
+    fs = [dict(f) for f in (detail.get("findings") or ()) if isinstance(f, Mapping)]
+    total = int(detail.get("findings_total") or len(fs))
+    if total <= 0 and not fs:
+        return ""
+    if total < len(fs):
+        total = len(fs)
+    cap = max(1, int(RELAY_FINDING_INLINE if limit is None else limit))
+    rows: list[str] = []
+    for i, f in enumerate(fs[:cap], start=1):
+        step = (f"第 {f['step']} 步" if isinstance(f.get("step"), int)
+                else "步号未给")
+        kind = f"〔{f.get('kind')}〕" if str(f.get("kind") or "") else ""
+        body = str(f.get("detail") or f.get("quote") or "").strip()
+        if len(body) > per:
+            body = body[:per] + "…"
+        one = f"{i}. {step}{kind}{body}"
+        quote = str(f.get("quote") or "").strip()
+        if quote and quote != body:
+            one += f"（原句：{quote[:per]}）"
+        rows.append(one)
+    head = f"判词 findings 共 {total} 条"
+    if not rows:
+        return (f"{head}；逐条在台账 `{detail.get('ledger') or ''}`"
+                f"#{detail.get('verification_id') or '?'} 的 findings 里取")
+    head += "：" + "；".join(rows)
+    left = total - len(rows)
+    if left > 0:
+        head += (f"；还有 {left} 条（第 {len(rows) + 1}–{total} 条）按编号在台账 "
+                 f"`{detail.get('ledger') or ''}`#{detail.get('verification_id') or '?'} "
+                 "的 findings 里取（不静默截断）")
+    else:
+        head += (f"（逐条原文与步号见台账 `{detail.get('ledger') or ''}`"
+                 f"#{detail.get('verification_id') or '?'}）")
+    return head
 
 
 def v_rejections_digest(root: str | Path, rows: Sequence[Mapping[str, Any]],
@@ -3227,13 +3426,16 @@ def v_rejections_digest(root: str | Path, rows: Sequence[Mapping[str, Any]],
             # 渲染集合 = 投递集合：洗过的那一份也必须在这里出现（否则"板上是洗过的、
             # 开场事实是原文"—— 两份说法，而 F 只信它先读到的那一份）。
             what = str(d.get("washed") or (d.get("finding") or {}).get("detail") or "")
+            #: B（2026-11-28）：全部 findings 一次交全（不再只转第一条）。
+            findings_note = _findings_relay_text(d)
             if d.get("via") == "secretary_fault":
                 lines.append(
                     f"- {d['label']}：V 的结论写的是 {d['verdict']}，秘书判定它的回复指出了"
                     f"缺陷（最近一签 {d['verification_id'] or '（没读到编号）'}，"
                     f"{d['ledger']}）；错在{step}"
                     + (f"（{what}）" if what else "") + "；"
-                    f"这一签盖的就是现在这一份（proof_text 与现文一致）："
+                    + (f"{findings_note}；" if findings_note else "")
+                    + f"这一签盖的就是现在这一份（proof_text 与现文一致）："
                     f"{'True' if d['in_sync'] else 'False'}；"
                     f"下一步：补齐{step}之后把这一份重新送 V（`verify.verify_proof`）重签，"
                     "不许绕开")
@@ -3243,7 +3445,8 @@ def v_rejections_digest(root: str | Path, rows: Sequence[Mapping[str, Any]],
                 f"unresolved_errors={d['unresolved_errors']}、最近一签 "
                 f"{d['verification_id'] or '（没读到编号）'}（{d['ledger']}）；"
                 f"错在{step}" + (f"（{what}）" if what else "") + "；"
-                f"这一签盖的就是现在这一份（proof_text 与现文一致）："
+                + (f"{findings_note}；" if findings_note else "")
+                + f"这一签盖的就是现在这一份（proof_text 与现文一致）："
                 f"{'True' if d['in_sync'] else 'False'}；"
                 f"下一步：补齐{step}之后把这一份重新送 V（`verify.verify_proof`）重签，不许绕开")
         backlog = len(details) - len(details[:max(1, int(limit))])
@@ -3446,6 +3649,14 @@ def deliver_v_verdicts(conductor: Any, *, task_id: str, depth: int, role: str = 
             out["existing"].append(legacy)
             continue
         step = (f"第 {d['defect_step']} 步" if d.get("defect_step") else "步号没读到")
+        #: B（2026-11-28）：板项摘要必须写出 findings 总数与完整取法 —— 板项正文有
+        #: 480 字上限，逐条正文放不进时不许只留省略号（那会让作者以为只有一条）。
+        _n_findings = int(d.get("findings_total") or 0)
+        _where_findings = (f"{d.get('ledger') or '（台账）'}"
+                           f"#{d.get('verification_id') or '?'}")
+        findings_line = (
+            f"判词 findings 共 {_n_findings} 条（逐条 step / 原句 / 问题见台账 "
+            f"`{_where_findings}` 的 findings）" if _n_findings > 0 else "")
         # `washed` 非空 ⇒ 递的是秘书洗过的意见（V 的原文不转达）。
         # 空 ⇒ 递 V 的原话，并写明"这一条没洗过"（洗过与没洗过不许在板上长得一样）。
         washed = str(d.get("washed") or "").strip()
@@ -3468,9 +3679,12 @@ def deliver_v_verdicts(conductor: Any, *, task_id: str, depth: int, role: str = 
                     + (f"{what}\n" if what else "")
                     + f"下一步该补的就是{step}；补完把这一份重新送 V"
                     f"（`verify.verify_proof`）重签 —— 不许绕开 V 直接当定理用。\n"
-                    f"这一签盖的就是现在这一份（proof_text 与现文一致）："
+                    + (f"{findings_line}\n" if findings_line else "")
+                    + f"这一签盖的就是现在这一份（proof_text 与现文一致）："
                     f"{'True' if d.get('in_sync') else 'False'}")
-            summary = f"V 的意见指出缺陷：{d['label']}（错在{step}）"
+            summary = (f"V 的意见指出缺陷：{d['label']}（错在{step}"
+                       + (f"；findings 共 {_n_findings} 条" if _n_findings else "")
+                       + "）")
         elif via == "report":
             # ---- 程序性 / 文风那一档的回执 ---------------------------------
             #
@@ -3505,9 +3719,12 @@ def deliver_v_verdicts(conductor: Any, *, task_id: str, depth: int, role: str = 
                     + (f"{what}\n" if washed and what else "")
                     + f"下一步该补的就是{step}；补完把这一份重新送 V"
                     f"（`verify.verify_proof`）重签 —— 不许绕开 V 直接当定理用。\n"
-                    f"这一签盖的就是现在这一份（proof_text 与现文一致）："
+                    + (f"{findings_line}\n" if findings_line else "")
+                    + f"这一签盖的就是现在这一份（proof_text 与现文一致）："
                     f"{'True' if d.get('in_sync') else 'False'}")
-            summary = f"V 判「有毛病」：{d['label']}（错在{step}）"
+            summary = (f"V 判「有毛病」：{d['label']}（错在{step}"
+                       + (f"；findings 共 {_n_findings} 条" if _n_findings else "")
+                       + "）")
         # 附加读数：替人送审那一档必须出现在收件人读得到的地方。
         # 放在正文最前面而不是末尾：`set_item_detail` 只留前 400 字，接在末尾等于丢掉。
         if note:
@@ -5665,6 +5882,273 @@ def closing_final_authority(
     return out
 
 
+#: 交 final 的那一刻，手里那份权威收工读数的 `machine_pass` 是假时的受控拒理由码。
+#:
+#: 与 22B 的 `CLOSING_NOT_RUN_CODE`、FINALAUTH 的 `CLOSING_NOT_AUTHORITATIVE_CODE`
+#: 同一族、同一处：都长在 `_final_gate_reading` 上，都走 `final_refused` 那条补救拍
+#: （连着被拒满 `max_final_refused` 拍 ⇒ 退出码 5）。
+#:
+#: 为什么要有这一档（`temp/fmc/REPORT.md` R2 / 建议 3）：改前那道闸的注释自己写着
+#: 「跑过门之后，"门说了什么"**不影响**这道闸……这一道只问"有没有把门问过"」
+#: ⇒ `machine_pass=false` 只改退出码（`final_stop_reason` ⇒ `closing_failed`），
+#: `final` 照样被记下、交接手稿照样落。真机 `projects/ode-cdc`：三次读数一致
+#: `machine_pass=false`（acceptance fail + 3 条 blocker），4 次 `final_refused` 的
+#: `why` 里**一次都没提到它**（只提名册销号）。
+CLOSING_MACHINE_FAIL_CODE = "closing_machine_fail_before_final"
+
+#: 门没查成（拿不到可判的 `machine_pass` / 只拿到 false 而没有逐格读数）时的受控拒理由码。
+#:
+#: 三态不许折平：没查成既不是"可以 final"，也不是"门说 fail"。所以它有自己的码、
+#: 自己的措辞，且**照样拒**（把"没查成"放行，等于把三态折成"可以交"）。
+#:
+#: 注意它与"`machine_pass=false` 只由 unknown 格造成"是两件事：后者逐格读数都在、
+#: 只是有一格没查成 ⇒ 不拒（判断权归 M）；这一档是连"谁拖假的"都读不到 ⇒ 判不了 ⇒ 拒。
+CLOSING_MACHINE_UNCHECKED_CODE = "closing_machine_unchecked_before_final"
+
+
+def closing_machine_gate(
+        loop: "AgentLoop", *, gate_req: Mapping[str, Any] | None = None,
+        consulted: Mapping[str, Any] | None = None,
+        exemption: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """交 final 的那一刻，收工门那八格说了什么（`machine_pass` 是唯一判据，三态）。
+
+    ## 为什么要这一格（业主授权的收工通道改动，2026-11-28）
+
+    `_final_gate_reading` 此前只问"有没有把门问过"（22B），"门说了什么"由 M 自己判。
+    真机 `projects/ode-cdc` 的形态：门三次都说 `machine_pass=false`（`acceptance` 那一格
+    fail + 3 条 blocker：5 条 open findings 未复核 / `claim-1` 引 `lit:000002` 实词无交集 /
+    正文结果章节没引台账），而 M 每一次 final 都被"名册销号"拦下 —— 拒信只提名册，
+    于是它一直在销号，**始终没看见门在说什么**。这一格把门自己的结论接进同一道闸：
+    `machine_pass=false` ⇒ final 受控拒，拒信逐格点名"哪几格不是 pass、各自为什么"。
+
+    三态（本函数自己的口径，写在这里就是定义）：
+
+    - `machine_pass is True` ⇒ `state="pass"`，不拒（门说可以交）；
+    - `machine_pass is False` ⇒ **先看它是被谁拖假的**（`machine_pass` 是"八格全 pass"
+      且没有 blocker 的旧读数；**它本身不是门**，业主 2026-11-28：「不是闸去要求」）：
+      * 由 **fail** 造成（有 `status=fail` 的格，或有 blocker）⇒ `state="fail"`、
+        `code=CLOSING_MACHINE_FAIL_CODE`，**拒**：拒信点名所有 fail 的格与 blocker
+        及它们的 `why`（保留 `fix-final-gate` 的行为与逐格点名）；
+      * 只由 **unknown** 造成（没有 fail / blocker，有 `status=unknown` 的格）⇒
+        `state="unknown"`、**不拒**：逐格点名"哪一格没查成、为什么"；带不带这个未知
+        收工是 **M 的判断权**（业主：「究竟最后写什么由 M 判断」），不是闸的；
+      * 只由 **na** 造成（没有 fail / blocker / unknown，有 `status=na` 的格）⇒
+        `state="na"`、**不拒**：`na` 是"没有可判对象"，不是缺陷、也不是通过；
+      * 只拿到 false、逐格读数读不到 ⇒ `state="unchecked"`、
+        `code=CLOSING_MACHINE_UNCHECKED_CODE`，**拒**：判不了"是谁拖假的"就不许
+        读成"可以 final"；
+    - 拿不到可判的 `machine_pass`（最后一次调用没回 `readings.verdict` / 那一格不是布尔 /
+      老版本没这一格）⇒ `state="unchecked"`、`code=CLOSING_MACHINE_UNCHECKED_CODE`，
+      **拒**：没查成不是过，也不是不过。
+
+    为什么只拦 fail 而不拦 unknown / na（2026-11-28，两份半成品撞车的修法）：
+    `fix-readings-truth` 把"零承重断言"记成 `unknown`（"没有可判对象不许记 pass"，
+    这一半对），`fix-final-gate` 又让 `machine_pass=false`（含 `verdict=unknown`）
+    一律拒 final ⇒ 合起来，一份没有承重断言的论文永远收不了工（rc=5）。业主三条口径
+    是唯一依据：「不是闸去要求」「不许把它变成 fail」「究竟最后写什么由 M 判断」。
+    所以闸只拦确定的坏（fail / blocker）；unknown 与 na 逐格点名、不单独构成
+    "不许 final"。零承重断言那一格本身改记 `na`（`closing._check_load_bearing`），
+    `unknown` 只留给"有对象、却查不成"。
+
+    没有对象的三档**不拒**（这三档交给已有的闸说，别在这里重复报同一个病）：
+    `required=False`（非研究型 ⇒ 没有门）、`NO-GATE.json` 已声明、`consulted=False`
+    （从未跑过门 ⇒ 22B 的 `CLOSING_NOT_RUN_CODE` 负责拒）。
+
+    为什么单开一个函数（与 :func:`closing_final_authority` 同一条纪律）：反真空用例
+    只打这一处桩 —— 把它打桩成 `{"refuse": False}`（等价于"只看问过没有"）⇒
+    "`machine_pass=false` 由 fail 造成被拒"那条判据必须红。
+    （`tests/test_fixfinal_machine_pass_blocks_final.py`、`tests/test_load_bearing_na_and_final_gate.py`）
+
+    返回 `{"refuse","code","checked","state","machine_pass","verdict","cells",
+    "fail_cells","unknown_cells","na_cells","blockers","reason","why","how_to_fix","last"}`。
+    """
+    gate = dict(gate_req) if gate_req is not None else closing_gate_requirement(loop)
+    calls = dict(consulted) if consulted is not None else closing_gate_consulted(loop)
+    exempt = (dict(exemption) if exemption is not None
+              else no_gate_declaration(gate.get("root")))
+    last = dict((calls.get("last") or {}).get("verdict") or {})
+    call = dict(calls.get("last") or {})
+    # 老回执的兼容：`_do_tool` 在记 `readings.verdict` 之外，还把工具回执顶层的
+    # `machine_pass` 单独记了一格。早期/替身回执可能只有顶层那一格（没有 `readings.verdict`）
+    # ⇒ 用它当同一份判据，但"逐格读数"仍按"没读到"处理（不许把"没逐格读数"折成"八格全 pass"）。
+    if not isinstance(last.get("machine_pass"), bool) \
+            and isinstance(call.get("machine_pass"), bool):
+        last = {"machine_pass": bool(call["machine_pass"]),
+                "verdict": str(last.get("verdict") or ""),
+                "cells": list(last.get("cells") or ()),
+                "blockers": list(last.get("blockers") or ()),
+                "reason": str(last.get("reason") or "")}
+    out: dict[str, Any] = {
+        "refuse": False, "code": "", "checked": False, "state": "",
+        "machine_pass": None, "verdict": "", "cells": [],
+        "fail_cells": [], "unknown_cells": [], "na_cells": [],
+        "blockers": [], "reason": "", "why": "", "how_to_fix": "", "last": last,
+    }
+    if not gate.get("required"):
+        out["state"] = "no_object"
+        out["why"] = ("非研究型、也没有门 ⇒ 这一格没有对象（门那八格不是这一趟的交付口径）")
+        return out
+    if exempt.get("declared"):
+        out["state"] = "exempt"
+        out["why"] = f"这一趟按 no_gate 声明放行：{exempt.get('reason') or '（已声明）'}"
+        return out
+    if not calls.get("consulted"):
+        out["state"] = "not_consulted"
+        out["why"] = "这一趟没跑过收工门 ⇒ 这一格没有可判的读数（22B 那一档负责拒）"
+        return out
+    if not last:
+        out.update(
+            checked=False, state="unchecked", refuse=True,
+            code=CLOSING_MACHINE_UNCHECKED_CODE,
+            why=("还没收工：最后一次 `conductor.closing` **没回** `readings.verdict` ⇒ "
+                 "门那八格说了什么在盘上读不到（这一格按『没查成』拦，不按『干净』放行，"
+                 "也不折成『门说 fail』）⇒ 重跑一次 `conductor.closing`，确认它回了 "
+                 "`readings.verdict.machine_pass`，再发 final（收工门这一格）"),
+            how_to_fix=("重跑 `conductor.closing`（带 `project_dir` / `report_path`），"
+                        "看回执里的 `readings.verdict.machine_pass` 与 `failed`；"
+                        "拿不到这两格就说明这一版门的回执形状变了，先修门再收工"),
+        )
+        return out
+    out["verdict"] = str(last.get("verdict") or "")
+    cells = [dict(c) for c in (last.get("cells") or ()) if isinstance(c, Mapping)]
+    out["cells"] = cells
+    out["fail_cells"] = [str(c.get("check") or "") for c in cells
+                         if str(c.get("status") or "") == "fail"]
+    out["unknown_cells"] = [str(c.get("check") or "") for c in cells
+                            if str(c.get("status") or "") == "unknown"]
+    out["na_cells"] = [str(c.get("check") or "") for c in cells
+                       if str(c.get("status") or "") == "na"]
+    out["blockers"] = [dict(b) for b in (last.get("blockers") or ())
+                       if isinstance(b, Mapping)]
+    out["reason"] = str(last.get("reason") or "")
+    mp = last.get("machine_pass")
+    if not isinstance(mp, bool):
+        out.update(
+            checked=False, state="unchecked", refuse=True,
+            code=CLOSING_MACHINE_UNCHECKED_CODE,
+            why=("还没收工：最后一次 `conductor.closing` 的 "
+                 "`readings.verdict.machine_pass` **不是布尔**"
+                 f"（读到 {mp!r}）⇒ 门那八格说没说可以交，这一格判不了 "
+                 "（按『没查成』拦：不折成『可以 final』，也不折成『门说 fail』）"
+                 "⇒ 重跑一次门；若仍然没有这一格，说明这一版门的回执形状变了"),
+            how_to_fix="重跑 `conductor.closing`（带 `project_dir` / `report_path`）再发 final",
+        )
+        return out
+    out["machine_pass"] = mp
+    if mp is True:
+        out.update(checked=True, state="pass",
+                   why="门自己的机器口径是 pass（`machine_pass=true`）")
+        return out
+    # ---- machine_pass=false：先看它是被谁拖假的，再决定拒不拒 ----
+    #
+    # 2026-11-28（业主口径 + 两条路撞车后的口径合一）：`machine_pass` 是"八格全 pass"
+    # 的旧读数，**它本身不是门**。旧行为把 `machine_pass=false` 一律拒，于是两份半成品
+    # 合起来成了：零承重断言 ⇒ `load_bearing=unknown` ⇒ `machine_pass=false` ⇒ 一份
+    # 没有承重断言的论文永远收不了工。业主三条口径：「不是闸去要求」「不许把它变成
+    # fail」「究竟最后写什么由 M 判断」。
+    #
+    # 现在按 **原因** 分三档：
+    #   - fail（有 fail 格 / 有 blocker）⇒ 拒（确定的坏，保留 fix-final-gate 的逐格点名）；
+    #   - 只由 unknown 造成 ⇒ 不拒，逐格点名"哪一格没查成"（M 判带不带这个未知收工）；
+    #   - 只由 na 造成 ⇒ 不拒，逐格点名（`na` 是"没有可判对象"，不是缺陷也不是通过）；
+    #   - 逐格读数读不到、只拿到一个 false ⇒ 判不了原因 ⇒ 拒（没查成，不是可以 final）。
+    def _cell_line(c: Mapping[str, Any]) -> str:
+        return (f"{c.get('check')}（{c.get('status')}）："
+                f"{str(c.get('why') or '门没给这一格的原因')}")
+
+    group_lines: list[str] = []
+    if out["fail_cells"]:
+        group_lines.append("判 fail 的格 —— " + "；".join(
+            _cell_line(c) for c in cells if str(c.get("status") or "") == "fail"))
+    if out["unknown_cells"]:
+        group_lines.append("没查成的格 —— " + "；".join(
+            _cell_line(c) for c in cells if str(c.get("status") or "") == "unknown"))
+    if out["na_cells"]:
+        group_lines.append("不适用的格（`na` 不是 pass、也不是缺陷）—— " + "；".join(
+            _cell_line(c) for c in cells if str(c.get("status") or "") == "na"))
+    if out["blockers"]:
+        group_lines.append("blocker —— " + "；".join(
+            f"{b.get('check')}/{b.get('code')}：{str(b.get('why') or '')}"
+            for b in out["blockers"]))
+    if out["reason"]:
+        group_lines.append(f"门自己的结论是 `verdict={out['verdict'] or '?'}`（{out['reason']}）")
+    detail = "。".join(line for line in group_lines if line) or "门没给逐格读数"
+    # ---- ①～④：按原因分档决定拒不拒（判定本体在 `_closing_machine_verdict`）------
+    return _closing_machine_verdict(out, detail=detail)
+
+
+def _closing_machine_verdict(out: dict[str, Any], *, detail: str) -> dict[str, Any]:
+    """`machine_pass=false` 之后按「被谁拖假」分档：fail / blocker 拒，unknown / na 只点名。
+
+    从 :func:`closing_machine_gate` 整段抽出（只为把那个函数压回 200 行以内）：
+    四档的判定顺序、逐格点名的文案与 `out` 的赋值与抽出前逐条相同；`checked` / `refuse`
+    在每一档里都显式写。
+    """
+    # ---- ① 确定的坏：fail 格 / blocker / 门自己的结论就是 fail ⇒ 拒 --------------
+    #
+    # `verdict == "fail"` 也算 fail 造成：它可能是 `m_says_done=false` / retire 不干净 /
+    # 程序没停拖出来的（那几档不改变 `machine_pass` 的布尔值，但门自己的结论已经说
+    # "这一趟不能交"）。`unknown` / `na` 两档不在这里 —— 它们只点名、不拦（见下）。
+    if out["fail_cells"] or out["blockers"] or out["verdict"] == "fail":
+        out.update(
+            checked=True, state="fail", refuse=True,
+            code=CLOSING_MACHINE_FAIL_CODE,
+            why=("还没收工：收工门自己的机器口径是 **`machine_pass=false`** —— "
+                 "门说这一趟**还不能交**，所以不许记 final（这一格此前只问"
+                 "「有没有把门问过」，门说了什么被丢掉了；真机 `projects/ode-cdc` 的 4 次 final "
+                 "被拒时，拒信一次都没提到门在说什么）。拖假 `machine_pass` 的是 fail 格 / "
+                 f"blocker / 门自己的 `verdict=fail`（确定的坏）。逐格读数：{detail}。处置：按上面点名的每一条把格修绿、"
+                 "或明确说清为什么不认那一格（`conductor.closing` 的读数会记下逐格理由），"
+                 "再跑一次门拿到 `machine_pass=true` 的权威读数，然后才发 final"),
+            how_to_fix=("逐条处置上面点名的格与 blocker（缺签就补签、缺引用就补引用、"
+                        "有人工项就按那一格的要求做），改完之后重跑 `conductor.closing`"
+                        "（带 `project_dir` / `report_path`），确认 `machine_pass=true` 再发 final"),
+        )
+        return out
+    # ---- ② 只由 unknown 造成 ⇒ 不单独拦 final（读数点名，判断权归 M）------------
+    if out["unknown_cells"]:
+        out.update(
+            checked=True, state="unknown", refuse=False,
+            code="",
+            why=("门那一格**没查成**（`machine_pass=false` 只由 unknown 造成、没有 fail / "
+                 f"blocker）：没查成既不是「过」也不是「不过」。逐格读数：{detail}。"
+                 "带不带这个未知收工由 M 判（读数不是门）；要消掉它：按上面点名的每一格"
+                 "补读数（缺台账就补台账、缺签就补签），再跑一次 `conductor.closing` "
+                 "拿到 `machine_pass=true` 的权威读数"),
+            how_to_fix=("按上面点名的 unknown 逐格补读数；这一格不单独拒 final —— "
+                        "M 判要不要带着它收工。补完之后重跑 `conductor.closing`"
+                        "（带 `project_dir` / `report_path`）"),
+        )
+        return out
+    # ---- ③ 只由 na 造成 ⇒ 不拦 final（没有可判对象，不是缺陷）------------------
+    if out["na_cells"]:
+        out.update(
+            checked=True, state="na", refuse=False,
+            code="",
+            why=("门那一格**没有可判对象**（`machine_pass=false` 只由 na 造成、没有 fail / "
+                 f"unknown / blocker）：`na` 不是 pass，也不是 fail。逐格读数：{detail}。"
+                 "这不是「不许 final」：没有可判对象不等于判过且不合格，也不许把这一格"
+                 "变成 fail（业主口径「不是闸去要求」）；带不带这一格收工由 M 判"),
+            how_to_fix=("这一格不需要补：`na` = 没有可判对象。要让它有对象，按那一格的"
+                        "`why` 补出可判的东西（例如声明一条承重断言），再跑一次 "
+                        "`conductor.closing`；不补也不拦 final"),
+        )
+        return out
+    # ---- ④ 只拿到 false、逐格读数读不到 ⇒ 判不了原因 ⇒ 拒（没查成）------------
+    out.update(
+        checked=True, state="unchecked", refuse=True,
+        code=CLOSING_MACHINE_UNCHECKED_CODE,
+        why=("还没收工：收工门的 `machine_pass=false` 拿不到逐格读数 ⇒ 判不了它是被 "
+             "fail / unknown / na 哪一档拖假的（这一档按『没查成』拦，不按『门说 fail』）"
+             " ⇒ 重跑一次 `conductor.closing`（带 `project_dir` / `report_path`），"
+             "让回执带上 `readings.verdict.cells` 再发 final"),
+        how_to_fix=("重跑 `conductor.closing`（带 `project_dir` / `report_path`），"
+                    "看回执里的 `readings.verdict.cells`；拿不到逐格读数说明这一版门的"
+                    "回执形状变了，先修门再收工"),
+    )
+    return out
+
+
 def no_gate_declaration(project_root: Any) -> dict[str, Any]:
     """这一趟有没有显式声明"不设门"（`out/report/NO-GATE.json`）。
 
@@ -5844,6 +6328,52 @@ def loop_instance(loop: Any) -> dict[str, Any]:
             "source": str(got.get("source") or ""),
             "actor": str(got.get("actor") or ""),
             "why": str(got.get("conflict") or "")}
+
+
+#: 手册里的短名（动作名）⇒ 该角色工具面上「同一动作」的真工具名。
+#:
+#: 2026-11-28（审计 `temp/audit-ghv/REPORT.md` §4.1 冲突 ② 与 §6 第 7 条）：
+#: H 的动作 `review` / `review_report` 的真实现分别是 `review.review_document` /
+#: `review.report`，而这两个动作声明成 `write_local` ⇒ 只读角色 H 的 `own.<动作>`
+#: 被 `for_role` 结构性剥掉（真机 `own.*` 调用 0 次 / 68 趟），别名那一格只映
+#: `own.<短名>` ⇒ 模型照手册喊 `review` 时得到「没有这件工具」，真机 30 次失败里
+#: 13 次是这两个短名。
+#:
+#: 只登记「短名与本名不同形」的那些：同形的那一族（`verify_proof` / `verify_fixes`
+#: / `list_findings` …）由 :func:`short_name_tool_target` 的后缀唯一匹配兜住，不在这里
+#: 手抄第二份名单。
+_SHORT_NAME_TOOL_ALIASES: dict[str, str] = {
+    "review": "review.review_document",
+    "review_report": "review.report",
+}
+
+
+def short_name_tool_target(raw: str, known: Iterable[str]) -> str:
+    """短名 ⇒ 这一趟工具面上一件真工具的名字（认不出 / 不唯一 ⇒ 空串）。
+
+    两档，都不打开任何权限（返回的名字必须已经在这一趟的注册表里）：
+
+    1. 显式表 `_SHORT_NAME_TOOL_ALIASES`：短名与本名不同形的两条（`review` /
+       `review_report`）—— 它们没有「同后缀」可匹配；
+    2. 后缀唯一匹配：`<组>.<短名>` 恰好一件（`verify_proof` ⇒
+       `verify.verify_proof`、`verify_fixes` ⇒ `review.verify_fixes`）。多于一件
+       （`read` / `list` 这种）就**不猜**：猜错等于把一次调用派到另一件工具上。
+
+    三态：空串 = 这一趟没有对应的真工具（调用方照旧按 `unknown_tool` 拒），
+    不许把「认不出」折成「随便挑一件」。
+    """
+    name = str(raw or "").strip()
+    if not name:
+        return ""
+    have = {str(item) for item in (known or ())}
+    alias = str(_SHORT_NAME_TOOL_ALIASES.get(name) or "")
+    if alias and alias in have:
+        return alias
+    suffix = "." + name
+    hits = sorted(item for item in have if item.endswith(suffix))
+    if len(hits) == 1:
+        return hits[0]
+    return ""
 
 
 def dispatch_arg_refusal(name: str, args: Mapping[str, Any]) -> dict[str, str]:
@@ -6148,6 +6678,57 @@ def _lifeline_wake_with(cond: Any, task_id: str) -> dict[str, Any]:
     out.setdefault("started", False)
     out["task_id"] = tid
     return out
+
+
+#: 收工 / 停机通报的抬头（`<收件人> 收：<发送者> 这一趟…`）。单独一个常量：
+#: 判据要能从正文里把"抬头那一个角色名"读回来，而它不是自然语言的一部分。
+NOTICE_ADDRESSEE_SUFFIX: str = " 收："
+
+
+def settlement_body_for_recipient(final: Any, *, sender_role: str,
+                                  to_role: str) -> str:
+    """收工 / 停机通报的正文：先写收件人，再写"谁这一趟"。
+
+    ## 现场（2026-11-28 ode-cdc，业主点名的第三个病）
+
+    F 名下那条停机通报的正文写着「A 这一趟：主控 M 自己叫停…第 0 步之后收工」，
+    D 名下的那条写着「F 这一趟…」—— 正文开头那个角色名是发送者，而这一行板项
+    是收件人名下的通报。收件人读到的是"A 这一趟"，看不出这条通报是挂给自己的。
+
+    根因不在 `_stop_note`：它写 `self.role` 是对的（那是发送者自己那一趟的 `final`，
+    人要读的就是"A 这一趟停在这里"）。根因在 `_emit_settlement` 把这句 `final` 逐字
+    搬进收件人的板项时没有换抬头。所以修在这一处：`<收件人> 收：<原正文>`，
+    发送者仍在正文里（"A 这一趟"照旧可读），收件人的名字进第一个角色位。
+
+    只对"框架停机那一句"（`<发送者> 这一趟：…` 开头）动手：普通收工结论是模型自己
+    写的，逐字落板（`tests/test_report_is_mandatory.py` 钉着"body 就是模型那一句"），
+    不给它加抬头 —— 那会把模型的内容淹在框架模板里。
+    """
+    text = str(final or "").strip()
+    if not text:
+        return ""
+    sender = str(sender_role or "")
+    to = str(to_role or "")
+    if not to:
+        return text
+    if sender and text.startswith(f"{sender} 这一趟"):
+        return f"{to}{NOTICE_ADDRESSEE_SUFFIX}{text}"
+    return text
+
+
+def notice_addressee_of(body: Any) -> str:
+    """通报正文抬头上那个角色名（没有抬头 ⇒ 空串，不猜）。读侧与判据共用这一处。
+
+    格式 `"<角色> 收：…"`：`收：` 之前那一段就是收件人。为什么读侧也要一条：
+    "正文里的角色名 == 收件人角色"这条判据不许在判据里手写一遍切分 —— 两处各切一次，
+    格式一改就只剩一处红（而另一处照样绿）。
+    """
+    text = str(body or "")
+    head, sep, _rest = text.partition(NOTICE_ADDRESSEE_SUFFIX)
+    if not sep:
+        return ""
+    head = head.strip()
+    return head if head and " " not in head else ""
 
 
 @dataclass
@@ -10010,6 +10591,10 @@ class AgentLoop:
             # 两格都常驻（形状稳定）：`code` 空 = 这一格没拒；`how_to_fix` 是逐字的改法
             # （拒信要说得清"把 project_dir 与 report_path 传给 conductor.closing"）。
             "how_to_fix": "", "closing_authority": {},
+            # MACHINEPASS（2026-11-28）：门那八格自己的结论（`closing_machine_gate` 的
+            # 原样读数）。同样常驻（形状稳定）：`state` / `machine_pass` / 逐格点名都在里面，
+            # 事后复核"这一次 final 是被门拦的、还是被名册拦的"只读这一格。
+            "closing_machine": {},
         }
         # ---- 按签拦收工：见 `_v_wait_gate_reading` ----
         #
@@ -10089,6 +10674,29 @@ class AgentLoop:
                            code=str(authority.get("code") or ""),
                            why=str(authority.get("why") or ""),
                            how_to_fix=str(authority.get("how_to_fix") or ""))
+            if run is not None:
+                run.notes.append(reading["why"])
+            return reading
+        # ---- MACHINEPASS（2026-11-28，业主授权改 FC-27）：门自己说了什么，这一道也要看。
+        #
+        # 改前这里只看"有没有把门问过"（见上面 22B 那一段的注释与真机 lp-ball-2）。
+        # 真机 `projects/ode-cdc` 的形态是另一半漏洞：门三次都说 `machine_pass=false`
+        # （acceptance fail + 3 条 blocker），final 却只被"名册销号"拦 —— 拒信从不提门，
+        # 于是 M 一直在销号，始终没看见门在说什么（`temp/fmc/REPORT.md` R2）。
+        # 三态（`closing_machine_gate` 的 docstring 是唯一定义）：pass 放行；
+        # machine_pass=false 只由 fail 格 / blocker 造成 ⇒ 拒并逐格点名；
+        # 只由 unknown / na 造成 ⇒ **不拒**（逐格点名进 `closing_machine` 读数，
+        # 带不带这个未知收工由 M 判 —— 业主「读数不是门」）；
+        # 拿不到逐格读数 / 拿不到 machine_pass ⇒ 判不了 ⇒ 拒。`closing_machine`
+        # 读数常驻（`refuse` 真假都写），所以"这一趟被什么拦的"事后仍读得出来。
+        machine = closing_machine_gate(
+            self, gate_req=gate_req, consulted=consulted, exemption=exemption)
+        reading["closing_machine"] = dict(machine)
+        if machine.get("refuse"):
+            reading.update(applicable=True, checked=True, complete=False,
+                           code=str(machine.get("code") or ""),
+                           why=str(machine.get("why") or ""),
+                           how_to_fix=str(machine.get("how_to_fix") or ""))
             if run is not None:
                 run.notes.append(reading["why"])
             return reading
@@ -10287,19 +10895,48 @@ class AgentLoop:
         return reading
 
     def _budget_text(self) -> str:
-        """给模型看的那一句"还剩多少钱"。
+        """给模型看的那一句"预算是多少、花了多少、还剩多少"。
 
-        2026-10-15 业主裁定 B2：这里此前报的是 `self.seam.spend.usd`
-        （这一条缝自己的累计），而 `usd_budget` 是这一趟的总预算 ——
-        模型据以决策的那个数因此是偏大的（别的角色花的钱它看不见）。
-        现在读的是全局口径（`seam.spent_usd()`），并把口径来源写在括号里：
-        "还剩 0.4 美元"这句话必须能回答"这是谁的账"。
+        ## 三个数分开写（2026-11-28，读数说谎的 ④）
+
+        改前的返回串是 `"{left} 美元（上限 {budget}，已用 {spent}…）"`，而
+        `_step_report_wording` 在它前面又拼了一句「花销 」⇒ 模型读到的是
+        「花销 16.59 美元（上限 20，已用 3.41）」：**「花销」那一格装的是剩余额**。
+        真机 ode-cdc 的 M 在信箱里读到 G 的「花销 16.591480（已用 3.408520）」，
+        以为 G 花了 16.59、实际只花 3.41。两个数都为真，但被标签读反了。
+
+        现在每个数都带自己的名字：**余额 / 上限 / 已用**，顺序固定；`已用` 这个词
+        沿用（每步那条 user 消息的现有判据按它判"数字是新的"），只是把它放回它该在的位置。
+
+        ## 上限读寄存器，不读构造期那个数
+
+        改前只读 `self.seam.usd_budget`（构造期注入的静态上限）。而"用户可追加预算"
+        落在盘上寄存器（`budget.json`），`LlmSeam.budget_limit()` 才是"寄存器 > 静态
+        上限 > 不限"的唯一读口（`llmseam.py` 的 docstring）。所以**有寄存器时必须报
+        寄存器那个数**，不许因为它没被注入到 `usd_budget` 就说「未设置上限」——
+        那正是"有寄存器却说没写"的形态。
+
+        三态：上限为 None ⇒ 明说"未设置上限"（余额算不出来），已用那一格照报；
+        已用读成 `ledger_unreadable` ⇒ `读数来自` 那一格逐字带出来（不是"花了 0"）。
         """
         spent, src = self._global_spend()
-        if self.seam.usd_budget is None:
-            return f"未设置上限（全局已用 {spent:.6f} 美元，读数来自 {src}）"
-        left = max(0.0, self.seam.usd_budget - spent)
-        return f"{left:.6f} 美元（上限 {self.seam.usd_budget:.6f}，已用 {spent:.6f}，读数来自 {src}）"
+        limit: float | None
+        fn = getattr(self.seam, "budget_limit", None)
+        if callable(fn):
+            try:
+                got = fn()
+            except Exception:  # noqa: BLE001 —— 读不成退回静态上限（见 `budget_limit`）
+                got = None
+            limit = (float(got) if got is not None
+                     else getattr(self.seam, "usd_budget", None))
+        else:
+            limit = getattr(self.seam, "usd_budget", None)
+        if limit is None:
+            return (f"余额算不出来（未设置上限）；已用 {spent:.6f} 美元，"
+                    f"读数来自 {src}")
+        left = max(0.0, float(limit) - spent)
+        return (f"余额 {left:.6f} 美元（上限 {float(limit):.6f}，"
+                f"已用 {spent:.6f}，读数来自 {src}）")
 
     def _global_spend(self) -> tuple[float, str]:
         """全局已花 + 口径来源。缝上有 `spent_usd()` 就用它（权威账）；
@@ -10871,7 +11508,7 @@ class AgentLoop:
                     f"步数报告（第 {reports_sent} 次，仅上报）：已用 {step + 1} 步"
                     f"（阈值 {self.max_steps}，不是上限）；"
                     "最近三步：" + "；".join(_call_brief(s.shape, s.payload) for s in run.steps[-3:])
-                    + f"；花销 {self._budget_text()}；到这一步为止没有 final。"
+                    + f"；预算：{self._budget_text()}；到这一步为止没有 final。"
                 )
                 SS.append(self.session_root, {
                     "kind": "agent_note", "role": self.role, "note": step_note,
@@ -12681,6 +13318,32 @@ class AgentLoop:
                                         "explicit": str(explicit or ""),
                                         "programs": dict(programs or {})}
 
+    def _release_cancel_for_stop(self, state: Mapping[str, Any] | None, *,
+                                 why: str) -> str:
+        """停机开关被消费/撤走之后，让取消 token 的同一作用面一起失效。
+
+        真机读数（`temp/fmc/REPORT.md` R1）：开关 14:24:01 已被 `removed=true`
+        撤走，而全局 token 永不失效 ⇒ 循环 B 读到 `exists=false` 后写下
+        "No stop switch file exists. So I'm free to act." 却被 token 拒了三次。
+        "开关没了、闩还在"是同一个作用面被拆成两处的后果；这里把它们接回一处。
+
+        返回一句读数（空串 = 没什么要报的 / 已经失效）。不抛：释放失败只留读数，
+        不改"这一趟已经停了"这个事实。
+        """
+        cond = self.conductor
+        fn = getattr(cond, "release_cancel", None)
+        if not callable(fn):
+            return ""
+        scope = str((state or {}).get("root_task_id") or "")
+        try:
+            out = fn(scope, by=self.role, why=str(why or "停机开关已消费"))
+        except Exception as exc:  # noqa: BLE001 —— 释放失败只留读数
+            return (f"取消信号没释放成（{type(exc).__name__}: {exc}）⇒ "
+                    "开关已撤但 token 可能还挂着")
+        if out.get("checked") is False:
+            return ""
+        return ""
+
     def _consume_stop_at_teardown(self) -> str:
         """树根收工时撤掉那把全工作区开关；返回一句读数（空串 = 没什么要报的）。
 
@@ -12711,6 +13374,8 @@ class AgentLoop:
             note = (f"收工撤停机开关失败（{type(exc).__name__}: {exc}）"
                     "⇒ 开关可能还在盘上，下一趟会被它再停一次")
         else:
+            # 开关已由我撤走 ⇒ 取消闩也必须一起失效（fmc R1：不许"开关没了、闩还在"）。
+            self._release_cancel_for_stop(pending, why="树根收工撤掉停机开关（removed=true）")
             if not record:
                 note = ("收工撤停机开关：走到收尾时开关已经不在盘上了"
                         "（别处 `--clear` 或另一个进程撤走了）⇒ 这一笔不是我撤的")
@@ -12798,6 +13463,128 @@ class AgentLoop:
                                f"（{type(exc).__name__}: {exc}）⇒ 这一格没查成，"
                                "别把它读成「没人在跑」")}
 
+    def _cancel_stop_reason(self) -> str:
+        """取消 token 这一面叫停了吗（作用域感知；空串 = 不停）。
+
+        与 `_user_stop_reason` 里那条"停机开关"是同一件事的两个入口，不许各判各的：
+        - 全局取消（`dispose` / `conductor.cancel` / 全局 `stop`）⇒ 谁都停；
+        - 子树取消（`stop(root_task_id=X)`）⇒ 只有 X 那一支里的循环停。
+        真机根因（`temp/fmc/REPORT.md` R1）：置位是全局、判停却是 subtree（或反过来），
+        于是"M 停 D1"把 M 自己也挡了。这里让两边用同一个 `cancelled_for(my_task_id)`。
+
+        为什么必须有这一条：开关文件是一次性信号（14:24:01 已被消费撤走），
+        而 token 若只挡 summon、不挡步循环，循环会继续跑 73 步（fwin §1）。
+        它排在停机开关那两段之后：开关在盘上时，理由与撤开关的责任仍走那一支。
+        """
+        tok = self.token
+        if tok is None:
+            return ""
+        mine = str(self.my_task_id or "")
+        inside = None
+        cond = self.conductor
+        if cond is not None and hasattr(cond, "inside_subtree"):
+            def _inside(scope: str, tid: str) -> bool:
+                try:
+                    got = cond.inside_subtree(scope, tid) or {}
+                except Exception:  # noqa: BLE001 —— 判不了就不算命中
+                    return False
+                return bool(got.get("checked") and got.get("inside"))
+            inside = _inside
+        ask = getattr(tok, "cancelled_for", None)
+        hit = False
+        if callable(ask):
+            try:
+                hit = bool(ask(mine, inside=inside))
+            except Exception:  # noqa: BLE001 —— 判不了退回全局那一格
+                hit = bool(getattr(tok, "cancelled", False))
+        else:
+            hit = bool(getattr(tok, "cancelled", False))
+        if not hit:
+            return ""
+        reason = None
+        reason_for = getattr(tok, "reason_for", None)
+        if callable(reason_for):
+            try:
+                reason = reason_for(mine, inside=inside)
+            except Exception:  # noqa: BLE001
+                reason = None
+        if reason is None:
+            reason = getattr(tok, "reason", None)
+        code = str(getattr(reason, "code", "") or "")
+        state = {}
+        cancel_state = getattr(tok, "cancel_state", None)
+        if callable(cancel_state):
+            try:
+                state = cancel_state("")
+            except Exception:  # noqa: BLE001
+                state = {}
+        # 归属读数：`_stop_headline` / `_stop_note` 读 `_stop_payload` 的
+        # `by` / `reason` / `detail` 三格；`at` 与 `source` 是这一档新增的读数。
+        self._stop_payload = {
+            "by": str(getattr(reason, "by", "") or ""),
+            "reason": code,
+            "detail": str(getattr(reason, "detail", "") or ""),
+            "at": str(state.get("set_at") or ""),
+            "source": "cancel_token",
+        }
+        # 理由码映射到既有 `STOP_REASONS`（不新造档：退出码表在 `cli.py` 一处）。
+        if code == "budget":
+            return "budget"
+        return "stop_file"
+
+    def _own_row_stop_reason(self) -> str:
+        """我自己那一行还是不是"未终态"（终态行与活着的循环不许并存）。
+
+        真机根因（`temp/fmc/REPORT.md` R5、`temp/fwin/REPORT.md` §6 #1）：`t-000001`
+        在 14:21:44 已经被 `dispose` 写成 `cancelled`，而同一趟 M 循环一直跑到
+        14:36:37（4 次 final、73 步）。台账说"停了"、循环还在跑 —— 读的人只能二选一
+        猜，而 `startup.speak` 那类"M 在不在跑"的判据正是据台账决定"要不要另起一趟"
+        （14:24:11 那第二个 M 循环就是这么起来的）。
+        这一格把两边对齐：**我的行一旦不是未终态，我在下一个步边界停下**。
+
+        三态（与全仓同一条纪律）：
+        - 台账读不成 / 没有 `conductor` / 没有台账号 ⇒ 空串（判不了不停，判据不据此收工）；
+        - 我那一行不在台账里 ⇒ 空串 + 一句读数（"查不到"不等于"已经停了"）；
+        - 读过、且 `boardrows.row_is_open(row)` 为假 ⇒ 返回 `stop_file`（停意来自外面
+          那一笔 `conductor.stop`，与开关文件同一族理由码；归属读数由 `_stop_payload`
+          的 `source="own_row"` 说清，不改退出码表）。
+
+        为什么不新造一个 `stop_reason`：退出码表在 `stop_reasons.py` 一处，加一档等于
+        改口径（还要同步徽标、CLI 文案与三条判据）；而这一档的语义（外面叫停本趟）
+        与 `stop_file` 逐字相同，差的只是"那一笔停落在哪一行上"——那由 `_stop_payload` 说。
+        """
+        mine = str(self.my_task_id or "")
+        cond = self.conductor
+        if not mine or cond is None:
+            return ""
+        look = getattr(cond, "_tasks", None)
+        if not callable(look):
+            return ""
+        try:
+            rows = list(look())
+        except Exception:  # noqa: BLE001 —— 读不成 ⇒ 不据此收工（判不了不是"停了"）
+            return ""
+        row = None
+        for cand in rows:
+            if str(cand.get("task_id") or "") == mine:
+                row = cand
+                break
+        if row is None:
+            return ""
+        from . import boardrows as _BR  # 惰性：与 conductor 用同一个"还欠着活"的判据
+
+        if _BR.row_is_open(row):
+            return ""
+        self._stop_payload = {
+            "by": "conductor.dispose",
+            "reason": "dispose",
+            "detail": (f"台账里我这一行已经落终态（status={row.get('status')}，"
+                       f"ended_at={row.get('ended_at')}）"),
+            "at": str(row.get("ended_at") or ""),
+            "source": "own_row",
+        }
+        return "stop_file"
+
     def _user_stop_reason(self, run: "AgentLoop.LoopRun") -> str:
         """人叫停了吗（`draft/37` §125）。返回停止原因（空串 = 没叫停，继续跑）。
 
@@ -12819,6 +13606,14 @@ class AgentLoop:
         生效就调 `stopctl.consume_stop(...)`（审计进 `runs/stop-history.jsonl`）。全工作区那一档的删除再往后挪一格（业
         主裁定「M 停整棵树」）：树根的删除推迟到这一趟收尾（`_consume_stop_at_teardown`，排在 `agent_run_end` 之后）。
         """
+        # ---- 读"我自己的行"这一格的口径（2026-11-28，fmc R5 的循环那一半）----
+        #
+        # 为什么不放在函数开头就判：停机开关那两段带着"读到就消费/撤走"的责任（§140
+        # 一次性信号）—— 开头抢先把循环停掉，盘上那把开关就没人撤，下一趟会在第 0 步
+        # 被它停掉（`tests/test_stop_end_to_end.py` 的负控钉着这一条）。
+        # 所以顺序是：父叫停 / 停机开关 / 取消 token 先走（它们各自带消费与归属读数），
+        # 走到"没人叫停"或"开关不管我"两个出口时再看台账里我那一行是不是终态
+        # （`_own_stop_reading`：写它的人不只 dispose，父的 retire_child / 人改盘也算）。
         # ---- S-H（裁定 14）：父叫停某一个孩子当前那一轮的那一份信号。
         #
         # 为什么排在全局开关之前：工作区那把开关说的是"所有人停"，而这一份只针对我 ——
@@ -12853,7 +13648,7 @@ class AgentLoop:
                 verdict = self._stop_applies(state)
                 if not verdict["stop"]:
                     run.notes.append(f"停机开关在盘上，但{verdict['why']}")
-                    return ""
+                    return self._own_stop_reading(run)
                 reason = "force_stop" if bool(state.get("force")) else "stop_file"
                 # R9FIX-D6：把开关负载留在这一趟上 —— `_stop_note` 要用它区分
                 # 「用户按的」与「主控自己按保留线停的」。停止理由码不动。
@@ -12874,6 +13669,11 @@ class AgentLoop:
                         stopctl.consume_stop(self.session_root, sid=self.sid, level=reason,
                                              explicit=self.stop_file, remove=verdict["remove"],
                                              programs=programs)
+                        if verdict.get("remove"):
+                            _rel = self._release_cancel_for_stop(
+                                state, why="那一支的根消费停机开关（removed=true）")
+                            if _rel:
+                                run.notes.append(_rel)
                     except Exception:  # noqa: BLE001 —— 记账失败不让"停下"这件事失效
                         pass
                 return reason
@@ -12888,7 +13688,7 @@ class AgentLoop:
             verdict = self._stop_applies(state)
             if not verdict["stop"]:
                 run.notes.append(f"停机开关在盘上，但{verdict['why']}")
-                return ""
+                return self._own_stop_reading(run)
             reason = "force_stop" if bool(state.get("force")) else "stop_file"
             # R9FIX-D6：与上面显式路径那一支同一格（`_stop_note` 的归属读数）。
             self._stop_payload = dict(state)
@@ -12904,9 +13704,27 @@ class AgentLoop:
 
                     stopctl.consume_stop(self.session_root, sid=self.sid, level=reason,
                                          remove=verdict["remove"], programs=programs)
+                    if verdict.get("remove"):
+                        _rel = self._release_cancel_for_stop(
+                            state, why="那一支的根消费停机开关（removed=true）")
+                        if _rel:
+                            run.notes.append(_rel)
                 except Exception:  # noqa: BLE001 —— 记账失败不让"停下"这件事失效
                     pass
             return reason
+        # ---- 取消 token 那一面（与上面两段同一把尺，只是作用面由 token 说）
+        _token_stop = self._cancel_stop_reason()
+        if _token_stop:
+            run.notes.append(
+                f"取消信号已置位（{self._stop_payload.get('reason') or '?'}，"
+                f"by={self._stop_payload.get('by') or '?'}）⇒ 第 {len(run.steps)} 步之后收工；"
+                "这一趟不再发起新活，也不再执行收口之外的步骤")
+            return _token_stop
+        # 走到这里：父没叫停、开关不在盘上（或不管我）、token 也没说停 ——
+        # 只剩最后一格：台账里我这一行还在不在（终态行与活着的循环不许并存）。
+        own = self._own_stop_reading(run)
+        if own:
+            return own
         started = str(getattr(run, "started_at", "") or "")
         if not started:
             return ""
@@ -12921,6 +13739,16 @@ class AgentLoop:
                 continue
             break                      # 只看"开始之后最近的那一条"
         return ""
+
+    def _own_stop_reading(self, run: "AgentLoop.LoopRun") -> str:
+        """`_own_row_stop_reason` + 那一句读数（三处出口共用：文案只写一处）。"""
+        own = self._own_row_stop_reason()
+        if own:
+            run.notes.append(
+                "台账里我这一行已经不是未终态（"
+                f"{self._stop_payload.get('detail') or '停意来自外面那一笔 stop'}）"
+                "⇒ 这一趟不再往前走：终态行与活着的循环不许并存")
+        return own
 
     def _stop_headline(self, stop_reason: str) -> str:
         """叫停那一句的"谁/为什么"（与 `_stop_note` 同源，R9FIX-D6）。"""
@@ -12947,8 +13775,22 @@ class AgentLoop:
         from . import stopctl
 
         attr = stopctl.stop_attribution_of(getattr(self, "_stop_payload", None))
+        _src = str((getattr(self, "_stop_payload", None) or {}).get("source") or "")
         if stop_reason == "force_stop":
             what = f"{attr['actor'] or '用户'}强制停止（直接停，不等待收尾）"
+        elif _src == "own_row":
+            # 台账里我那一行已经落终态（dispose / 父销号 / 人改盘）⇒ 这一趟停在这儿。
+            # 与"开关文件"那一档分开说：盘上可能压根没有开关（conductor.stop(root_task_id=X)
+            # 的开关只对 X 那一支生效，我这一行是被 dispose 收口的）。
+            detail = str((getattr(self, "_stop_payload", None) or {}).get("detail") or "")
+            what = ("这一趟在台账里已经被收口（不是我交的 final）："
+                    f"{detail}；没有再往前走一步（终态行与活着的循环不许并存）")
+        elif _src == "cancel_token":
+            # 没有开关文件的那一档：取消信号本身叫停（窗口到点会失效，见读数）。
+            what = (f"{attr['label']}（取消信号"
+                    + (f"；`by={attr['by']}`、`reason={attr['reason']}`"
+                       if attr.get("checked") else "")
+                    + "）")
         else:
             where = self.stop_file or ".agentflow-stop"
             what = (f"{attr['label']}（开关文件 {where}"
@@ -13620,8 +14462,9 @@ class AgentLoop:
         targets = payload.get("targets") or []
         if self.conductor is None:
             return {"summoned": [], "ok": False, "error": "本次运行没有接线主控（summon_many 不可用）"}
-        if self.token is not None and getattr(self.token, "cancelled", False):
-            return {"summoned": [], "ok": False, "error": "取消信号已置位：不再发起新的召唤"}
+        _cancel_err = self._cancel_dispatch_error(self._summon_owner())
+        if _cancel_err:
+            return {"summoned": [], "ok": False, "error": _cancel_err}
         from . import scheduler as SC
 
         c = self.conductor
@@ -13949,6 +14792,20 @@ class AgentLoop:
         # 认账不静默：`aliased_from` 随结果回给模型，读数上看得见谁在用短名。
         if name not in known and f"own.{raw}" in known:
             name, aliased_from = f"own.{raw}", raw
+        # ---- 拿不到 `own.<短名>` 时，映到这一面里「同一动作」的真工具（2026-11-28）----
+        #
+        # 审计 `temp/audit-ghv/REPORT.md` §4.1 冲突 ②：H 的动作 `review` /
+        # `review_report` 声明成 `write_local` ⇒ 它们的 `own.*` 被只读面剥掉，
+        # 而真实现一直在面上（`review.review_document` / `review.report`，真机
+        # 43 / 64 次）。改前这一格只映 `own.<短名>` ⇒ 短名一律 `unknown_tool`，
+        # 真机 30 次失败里 13 次是这两个短名。
+        #
+        # 判据（正/反真空）在 `tests/test_v_cited_surface_and_grade.py` 的 g / h：
+        # 摘掉这张映射，同一条短名调用必须退回 `unknown_tool`。
+        if name not in known:
+            mapped = short_name_tool_target(raw, known)
+            if mapped and mapped != name:
+                name, aliased_from = mapped, raw
         args = dict(payload.get("args") or {})
         # ---- 信封被多包一层 ⇒ 受控拒（R10FIX-D3，判据本体 `dispatch_arg_refusal`）
         reserved = dispatch_arg_refusal(name, args)
@@ -14163,6 +15020,52 @@ class AgentLoop:
                                 "面外一律不做：要别的目录就请父给你切一块（业主 T23）")
         return "；".join(refusals)
 
+    def _cancel_dispatch_error(self, parent_task_id: str) -> str:
+        """取消信号挡不挡这一笔派活（作用面与 `stop(root_task_id=X)` 一致）。
+
+        真机根因（`temp/fmc/REPORT.md` R1）：盘上开关是 subtree，内存 token 是
+        全局 ⇒ M 给别的支派活也被「取消信号已置位」拒。这里让判停与置位用
+        同一个作用面：全局取消谁都挡；子树取消只挡"新任务会挂在那一支里"的那些。
+        """
+        tok = self.token
+        if tok is None:
+            return ""
+        want = str(parent_task_id or "")
+        inside = None
+        cond = self.conductor
+        if cond is not None and hasattr(cond, "inside_subtree"):
+            def _inside(scope: str, tid: str) -> bool:
+                try:
+                    got = cond.inside_subtree(scope, tid) or {}
+                except Exception:  # noqa: BLE001 —— 判不了就不算命中
+                    return False
+                return bool(got.get("checked") and got.get("inside"))
+            inside = _inside
+        ask = getattr(tok, "cancelled_for", None)
+        hit = False
+        if callable(ask):
+            try:
+                hit = bool(ask(want, inside=inside))
+            except Exception:  # noqa: BLE001 —— 判不了退回全局那一格
+                hit = bool(getattr(tok, "cancelled", False))
+        else:
+            hit = bool(getattr(tok, "cancelled", False))
+        if not hit:
+            return ""
+        reason = None
+        reason_for = getattr(tok, "reason_for", None)
+        if callable(reason_for):
+            try:
+                reason = reason_for(want, inside=inside)
+            except Exception:  # noqa: BLE001
+                reason = None
+        if reason is None:
+            reason = getattr(tok, "reason", None)
+        if reason is not None:
+            return (f"取消信号已置位：不再发起新的召唤"
+                    f"（{getattr(reason, 'code', '')}：{getattr(reason, 'detail', '')}）")
+        return "取消信号已置位：不再发起新的召唤"
+
     def _summon_owner(self) -> str:
         """这一笔派活的父的绝对编号（空串 = 这一趟没有台账编号 ⇒ 不许派）。
 
@@ -14332,8 +15235,9 @@ class AgentLoop:
         if self.conductor is None:
             out.update(ok=False, error="本次运行没有接线主控（summon 不可用）")
             return out
-        if self.token is not None and getattr(self.token, "cancelled", False):
-            out.update(ok=False, error="取消信号已置位：不再发起新的召唤")
+        _cancel_err = self._cancel_dispatch_error(self._summon_owner())
+        if _cancel_err:
+            out.update(ok=False, error=_cancel_err)
             return out
         # 这里此前构造 `budget = {"usd": 剩余}` 传给 `conductor.summon` ——
         # 那是一个哑闸（2026-10-15 裁定 B2 的同一族）：
@@ -14362,6 +15266,38 @@ class AgentLoop:
         if not owner:
             out.update(self._no_owner_refusal(f"把「{task_arg[:40]}」派给 {role}："))
             return out
+        # ---- A2（2026-11-28，fixvidem）：派 V 之前先判命题层闸 ----------------
+        #
+        # 现场（`temp/vcost` §③）：47 次送审被 `statement_scope_fault_unamended` 挡死、
+        # 26 趟整趟空跑 —— 每一次都要 V 先起跑、用一次模型调用产出 `verify_proof`
+        # 调用，才在工具入口被拒。那道闸的判据是纯确定性的
+        # （`v_defect.statement_scope_gate`），派活这一侧就读得到。判不过 ⇒ 直接
+        # 返回受控拒（`detail` 是闸的原拒信原文），这一趟 V 一个模型调用都不起。
+        #
+        # 只对「本来就能派 V」的角色做（`ALLOWED_EDGES` 现读）：M 派 V 是
+        # `forbidden_edge`，那条拒绝不许被这道预判抢先改写成命题层拒。
+        if str(role) == "V" and "V" in C.ALLOWED_EDGES.get(str(self.role), ()):
+            from . import v_defect as _VD   # 惰性：与 `verify_proof` 那一侧同一个判据本体
+            try:
+                _pre = _VD.dispatch_precheck(
+                    str(self.workspace_root or getattr(self.store, "root", "") or ""),
+                    role=role, params=params, task=task_arg, store=self.store)
+            except Exception as exc:  # noqa: BLE001 —— 预判读不成 ⇒ 不拦（送审时闸照旧）
+                _pre = {"checked": False, "blocked": False,
+                        "why": f"派活前预判读不成（{type(exc).__name__}: {exc}）"}
+            if _pre.get("blocked"):
+                _why = str(_pre.get("why") or "")
+                _code = str(_pre.get("refused") or "statement_scope_fault_unamended")
+                out.update(
+                    ok=False,
+                    error=(f"{_code}：{_why}（派活前就判过 ⇒ 这一趟不派、"
+                           "不起模型调用）"),
+                    refusal_reason=_code,
+                    detail=_why,
+                    statement_scope_gate=dict(_pre.get("gate") or {}),
+                    prechecked=True,
+                )
+                return out
         try:
             if PREEMPTIBLE_DISPATCH and not _patched_on_instance(self.conductor, "summon"):
                 # ---- 可抢占（D-64）：派完就拿到句柄，只在本步里等一小段
@@ -14391,38 +15327,7 @@ class AgentLoop:
                                detail=("还在跑：本步先不等（可抢占）。它回来之后结论会在"
                                        "你下一次被问之前以【子代理返场】投给你 —— "
                                        "不要因为 status=running 就重派；收工会被拒到它回齐"))
-                    # ---- 名册读数不许随这一支丢掉（`draft/160` 二-2，丙案第 3 点）
-                    #
-                    # 登记发生在 `summon_begin` 的 [5b]（子代理跑起来之前），所以"登记成没成"
-                    # 在这一刻已经有值（`SummonHandle.roster_reading` 就是它）。改前这里直接
-                    # return，名册两格只在"孩子落定之后"那一条路上才交回 —— 而真机上绝大多数
-                    # 派活落在这条早返支（81 趟实测：2419 个 `agent_step` 只有 9 个带任何
-                    # `roster_*` 键；`t-000106` 被 `name_taken` 拒的那一步一个都没有）。
-                    # 收工门的 `roster_registration` 数的正是这一格 ⇒ 丢了它，"名册有 N 处
-                    # 没登记"这个已有读数本身不可信，而那正是 `draft/160` 里 t-000106
-                    # 永久无名却收工门只报 1 处的原因。
-                    # 三态照旧：`roster_considered` 一起交回，"走过了、结论是不登记"与
-                    # "根本没走过"在下游才分得开（`_roster_reading` 的判据就是它）。
-                    cells = getattr(handle, "roster_reading", None)
-                    if callable(cells):
-                        try:
-                            got_cells = cells()
-                        except Exception:  # noqa: BLE001 —— 读数坏了不许带走这次派活
-                            got_cells = {}
-                        if isinstance(got_cells, Mapping):
-                            out["roster_considered"] = bool(
-                                got_cells.get("roster_considered"))
-                            # 与 `_roster_reading` 同一口径：有 problem 时不交名字
-                            # （回执里的 name 是"它点名要的那个"，不是"登记成了的那个"；
-                            # 两个都写会让 `roster_registration.registered` 把一次被拒
-                            # 数成一次登记成功 —— 本批的合成会话读数抓到的就是这一档）。
-                            problem = str(got_cells.get("roster_problem") or "")
-                            if problem:
-                                out["roster_problem"] = problem
-                            else:
-                                name = str(got_cells.get("roster_name") or "")
-                                if name:
-                                    out["roster_name"] = name
+                    self._carry_roster_reading(out, handle)
                     return out
                 # 回来了：结果照旧写进这一步的返回值（"汇报 = 返回值"那条契约），
                 # 挂账摘掉（否则返场点会把它再投一次）。
@@ -14490,6 +15395,45 @@ class AgentLoop:
         if got_problem:
             out["roster_problem"] = got_problem
         return out
+
+    def _carry_roster_reading(self, out: dict[str, Any], handle: Any) -> None:
+        """把这一次派活的名册读数交回 `out`（三态：`roster_considered` 一起交回）。
+
+        从 `_do_summon` 的早返支整段抽出（只为把那个函数压回 200 行以内）：
+        读数坏了不许带走这次派活、有 problem 时不交名字这两条与抽出前逐字相同。
+        """
+        # ---- 名册读数不许随这一支丢掉（`draft/160` 二-2，丙案第 3 点）
+        #
+        # 登记发生在 `summon_begin` 的 [5b]（子代理跑起来之前），所以"登记成没成"
+        # 在这一刻已经有值（`SummonHandle.roster_reading` 就是它）。改前这里直接
+        # return，名册两格只在"孩子落定之后"那一条路上才交回 —— 而真机上绝大多数
+        # 派活落在这条早返支（81 趟实测：2419 个 `agent_step` 只有 9 个带任何
+        # `roster_*` 键；`t-000106` 被 `name_taken` 拒的那一步一个都没有）。
+        # 收工门的 `roster_registration` 数的正是这一格 ⇒ 丢了它，"名册有 N 处
+        # 没登记"这个已有读数本身不可信，而那正是 `draft/160` 里 t-000106
+        # 永久无名却收工门只报 1 处的原因。
+        # 三态照旧：`roster_considered` 一起交回，"走过了、结论是不登记"与
+        # "根本没走过"在下游才分得开（`_roster_reading` 的判据就是它）。
+        cells = getattr(handle, "roster_reading", None)
+        if callable(cells):
+            try:
+                got_cells = cells()
+            except Exception:  # noqa: BLE001 —— 读数坏了不许带走这次派活
+                got_cells = {}
+            if isinstance(got_cells, Mapping):
+                out["roster_considered"] = bool(
+                    got_cells.get("roster_considered"))
+                # 与 `_roster_reading` 同一口径：有 problem 时不交名字
+                # （回执里的 name 是"它点名要的那个"，不是"登记成了的那个"；
+                # 两个都写会让 `roster_registration.registered` 把一次被拒
+                # 数成一次登记成功 —— 本批的合成会话读数抓到的就是这一档）。
+                problem = str(got_cells.get("roster_problem") or "")
+                if problem:
+                    out["roster_problem"] = problem
+                else:
+                    name = str(got_cells.get("roster_name") or "")
+                    if name:
+                        out["roster_name"] = name
 
     def _needs_relay(self, role: str, reason: str) -> bool:
         """这次拒绝该不该转成"请主控代唤"。
@@ -15545,6 +16489,11 @@ class AgentLoop:
         # 收件人：父的台账号与角色（`run` 里算好的；替身/裸对象没有这两格时落回旧行为）。
         to_id = str(getattr(self, "parent_task_id", "") or self.my_task_id or "")
         to_role = str(getattr(self, "parent_role", "") or S.CONDUCTOR_ROLE)
+        # ③：停机的正文先写收件人（`<收件人> 收：<发送者> 这一趟…`）—— 发送者的
+        # `_stop_note` 里那个角色名是"谁这一趟"，直接搬进收件人的板项会让收件人
+        # 读到"A 这一趟"却看不出这条是挂给自己的。判据：`tests/test_notify_body_names_the_recipient.py`。
+        body = settlement_body_for_recipient(
+            body, sender_role=str(self.role or ""), to_role=to_role)
         # 板项是收件人的子行 ⇒ 深度 = 收件人的深度 + 1（`verify` 的
         # `task_depth_discontinuous` 判这一条，实测：写成"我的深度"会让顶层那一趟红）。
         #   · 挂在真父名下（子这一趟）⇒ 父的深度 + 1 = 我的深度；
@@ -16709,6 +17658,71 @@ def _secretary_seam(role: str, *, root: Path | str, seam: Any, sid: str | None,
                    budget_of=getattr(seam, "budget_of", None)), f"secretary（{where}）"
 
 
+#: 同一个 (角色, 会话) 上已经有在跑的循环时，`run_start` 的受控拒理由码（2026-11-28）。
+#:
+#: 归 2（研究启动失败：连跑都没开始）而不是 4（中途被叫停）：这一趟一步都没走。
+#: 登记在 `stop_reasons.STOP_REASONS` 一处（退出码表只有一个落点）。
+LOOP_ALREADY_RUNNING_STOP = "loop_already_running"
+
+
+def loop_conflict_reading(root: Any, *, role: str, sid: str = "") -> dict[str, Any]:
+    """这一趟要开循环之前，同一个 (角色, 会话) 上是不是已经有一个在跑的循环。
+
+    真机根因（`temp/fmc/REPORT.md` R5 / 建议 3，`projects/ode-cdc`）：14:24:11 又起了
+    一个 M 循环，与 09:11:08 那一趟**同一个 `task_id`、步序逐拍交错**；两条
+    `agent_run_start`、一条 `agent_run_end`、两次 `task_end`（14:21:44 与 14:33:10）。
+    台账里那一行在 14:21:44 就被 dispose 写成 `cancelled` 了 ⇒ "台账是终态"不能当
+    "没有循环在跑"的判据。所以判据是 :func:`stopctl.live_loop_reading` 的那一份
+    （会话面配平 + 进程面探活），不是台账。
+
+    三态（本函数的口径）：
+    - `refuse=True`：真的有一个在跑的循环 ⇒ 拒信点名它的 `sid` / `pid` / 起始时刻
+      （以及 `task_id` 与证据来源）。第二个循环**不许静默开**；
+    - `checked=False`（会话读不成、且没有活着的进程登记）：**不据此拒**（"没查成"
+      不是"有人"），但 `reason` 写明没查成，调用方必须把它留在读数里；
+    - `refuse=False, checked=True`：没有人在跑，放行。
+
+    为什么"没查成"在这里选"不拒"而不是 fail-closed：这一格挡的是"多开一个循环"，
+    而会话文件读不成是**常见**的（手写/截断/换版）；fail-closed 会让一个坏会话把整个
+    工作区永久锁死。真正有循环在跑时，进程面（`runs/*.pid` + `alive()`）是独立证据，
+    读不成会话也照样拒 —— 两路里总有一路说得清。
+
+    返回 `{"checked","refuse","role","sid","task_id","live","reason","why"}`；
+    `live` 是 `stopctl.live_loop_reading` 的原样行（`role/sid/task_id/since/instance/pid/evidence`）。
+    """
+    from . import stopctl
+
+    got = stopctl.live_loop_reading(root, role=str(role or ""), sid=str(sid or ""))
+    live = [dict(x) for x in (got.get("live") or ())]
+    out: dict[str, Any] = {
+        "checked": bool(got.get("checked")), "refuse": False,
+        "role": str(role or ""), "sid": str(sid or ""), "task_id": "",
+        "live": live, "reason": str(got.get("reason") or ""), "why": "",
+    }
+    if not live:
+        return out
+    first = live[0]
+    out["task_id"] = str(first.get("task_id") or "")
+    who = (f"角色 {first.get('role') or role}、会话 {first.get('sid') or sid or '（空）'}、"
+           f"pid {first.get('pid') or '（没有进程登记）'}、"
+           f"起始时刻 {first.get('since') or '（会话里没记时刻）'}")
+    more = f"（另有 {len(live) - 1} 条）" if len(live) > 1 else ""
+    out.update(
+        refuse=True,
+        why=("还没开工：同一个 (角色, 会话) 上已经有一个在跑的循环 —— "
+             f"{who}{more}；它的 task_id={first.get('task_id') or '（没有台账号）'}，"
+             f"证据={first.get('evidence') or '会话面'}。"
+             "这一趟不另起第二个循环：真机 `projects/ode-cdc` 的形态就是同一 task 上"
+             "两个 M 循环步序逐拍交错（2 条 `agent_run_start`、1 条 `agent_run_end`、"
+             "两次 `task_end`），于是 14:24 之后那段「M 的决定」不是一个决策者的决定"
+             "（同一个 task 上，一个说「做完了」、另一个说「没做完」）。"
+             "处置：等它收工；或用 `conductor.stop` / `agentflow stop` 停掉它，"
+             "`agentflow --status` 报「没有人在跑」之后再起这一趟。"
+             "（台账里那一行就算是 `cancelled` 也不算「没人跑」—— 判据读的是活的循环）"),
+    )
+    return out
+
+
 def run_role(role: str, task: str, *, store: Any, registry: Any,
              session_root: Path | str | None = None,
              conductor: Any = None, seam: LlmSeam | None = None, gateway: Any | None = None,
@@ -16789,6 +17803,36 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
     loop.monitor_of = str(monitoring_of or "")
     summoned_by = S.CONDUCTOR_ROLE if role == S.CONDUCTOR_ROLE else ""
     start_depth = 1 if role == S.CONDUCTOR_ROLE else 2
+    # ---- 同一个 task 不许两个循环并发（2026-11-28，业主授权的收工通道改动）
+    #
+    # 真机根因（`temp/fmc/REPORT.md` R5 / 建议 3，`projects/ode-cdc`）：14:24:11 又起了
+    # 一个 M 循环（`summoned_by=user`），与 09:11:08 那一趟**同一个 `task_id`、
+    # 步序逐拍交错**：A 的 idx=103/104/105… 与 B 的 idx=0/1/9/10… 交替落盘，
+    # 2 条 `agent_run_start`、1 条 `agent_run_end`、两次 `task_end`。而台账里那一行
+    # 早已被 dispose 写成 `cancelled`（14:21:44）⇒ **台账终态不能当"没人跑"的判据**，
+    # 判据必须是"活的循环"（`stopctl.live_loop_reading`：会话面配平 + 进程面探活）。
+    #
+    # 为什么放在开行之前（而不是开行之后）：`open_top_level_run` 会顺手把同角色遗留的
+    # `running` 顶趟标成 `failed`（`_sweep_stale_top_running`，它假设"一个进程一趟"）——
+    # 那会把**正在跑的那一趟**标死。所以先判、拒了就不开行（也不产生第二行台账）。
+    conflict = loop_conflict_reading(root, role=role, sid=sid)
+    if conflict.get("refuse"):
+        why_text = str(conflict.get("why") or "")
+        _note_resume_refusal(root, role, task, sid, LOOP_ALREADY_RUNNING_STOP,
+                             task_id=str(conflict.get("task_id") or ""))
+        SS.append(root, {"kind": "agent_note", "role": role, "note": why_text}, sid=sid)
+        refused = LoopRun(role=role, task=task,
+                          # 字面量与 :data:`LOOP_ALREADY_RUNNING_STOP` 必须一致：退出码表那条
+                          # 扫描面（`tests/test_run_agent_exit_code_table.py`）只认字面量生产点，
+                          # 常量在那里扫不到。漂了由 `test_fixfinal_*` 那一条当场红。
+                          stop_reason="loop_already_running", final=why_text)
+        refused.notes.append(why_text)
+        return refused
+    if not conflict.get("checked") and conflict.get("reason"):
+        SS.append(root, {"kind": "agent_note", "role": role,
+                         "note": ("同一个 task 有没有第二个循环在跑：这一格没查成"
+                                  f"（{conflict.get('reason')}）⇒ 不据此拒，但也不把它"
+                                  "读成「没有人在跑」")}, sid=sid)
     # ---- F1（`44 J-32` 的"往前走"半）：给这一趟开一条 tasks 行，并让它成为
     # 这一趟每一次模型调用的 `task_id`。
     #

@@ -57,6 +57,21 @@ L 的产出是三样：盘上的 `.lean`、检查器原话、以及 `record` 落
 刻意不含 `statements`：那一格是"命题升档"的位置，只有 V 的签字与 F/B 的登记能碰。
 写集里没有它，"L 绕过 V 签"在结构上不可能（不是靠纪律）。
 
+## 通用写口不在面内（2026-11-28，FIXCONN-7）
+
+`fs.write` / `fs.edit` / `fs.delete` / `fs.move` 与 `table.create` / `table.update` /
+`table.delete` 这七件**不在 L 的模型面上**（两处声明同源：
+`tools/fs_tools.py::NO_GENERIC_FS_WRITE_ROLES`、`tools/table_tools.py::NO_GENERIC_TABLE_WRITE_ROLES`）。
+动手前 L 的面是 39 件、含这七件；审计 `temp/audit-cross/tools_matrix.md` 把它们全记成 ✗
+（"L 面有，但 L 只写 `code/formal/` 与 experiments；删文件不在交付链上"）。
+收掉之后写面只剩两条正路：`formal.formalize`（源码 + `steps.jsonl` + sha 同一笔落盘）
+与 `formal.record`（`experiments` 一行）。读口一件没动（`fs.list/read/search/stat`、
+`table.list/get/count/schema/search`）—— 反真空：L 仍要读台账才知道 `statement_id`
+指向哪一条，判据 `tests/test_fixconn_seven_tool_connectivity.py` 的 `test_c` 钉这一条。
+
+「这一格该不该由 L 自己写」的判据不在写集里（写集是并发轴的读数），而在上面那两处
+声明面：写集说"L 只写这张表"，声明面说"L 只经那两条路写"—— 两句同时成立才是这一岗的写面。
+
 ## 忠实复述是机器读数，不是一句自述
 
 `formalize` 的 `claim` 是一段自由文本，于是"它形式化的到底是不是 B 登记的那一条"
@@ -217,6 +232,21 @@ SPEC = AgentSpec(
             "没跑成就是没跑成，退出码绝不用 0 冒充跑过。",
             "不许自己动台账里的命题与证明：B 的登记是唯一来源；发现命题本身站不住，"
             "交回 B（登记）或 D（方向），不要自己改别人的结论。",
+            # 2026-11-28（FIXCONN-7，业主已授权改 FC-27，先斩后奏）：把"通用写口不在你面上"
+            # 这件事写进**模型面**，理由是审计那 7 件 ✗ 里属于 L 的五行说的同一件事：
+            # 面（有 fs.*/table.* 写工具）与教法（只写 code/formal/ 与 experiments）相反，
+            # 而模型看不到"为什么没有"时会把缺件读成"框架漏了"，然后绕路去凑。
+            # 声明面那一半在 `tools/fs_tools.py::NO_GENERIC_FS_WRITE_ROLES` 与
+            # `tools/table_tools.py::NO_GENERIC_TABLE_WRITE_ROLES`（两处同一条口径）。
+            # 判据：`tests/test_fixconn_seven_tool_connectivity.py` 的 `test_c` / `test_d` /
+            # `test_g`（后者是反真空：把写口塞回 L 的面 ⇒ 这条与判据一起红）。
+            "你没有通用写口（`fs.write` / `fs.edit` / `fs.delete` / `fs.move` 与"
+            "`table.create` / `table.update` / `table.delete` 都不在你面上，缺它们不是漏接线）："
+            "盘上写东西只有 `formal.formalize` 一条路 —— 它把源码、逐步对照 "
+            "`code/formal/<名>.steps.jsonl` 与 sha **同一笔**落盘（手写或改 `.lean` 会让对照表"
+            "与源码脱钩，而「忠实复述」正是你被验的那一条）；台账里只有 `formal.record`"
+            "落的那一行 `experiments`（写集只有这一格）。要改源码就再交一次 `formalize`，"
+            "不要找别的写入口。",
         ),
         policy=(
             "形式化只认检查器真的说过的话：桥接层读不到检查器就说读不到，不许用模型的话代替。",
@@ -266,11 +296,24 @@ SPEC = AgentSpec(
             # 只写这一实现里真有的两件 —— `trace.children` 与
             # `conductor.escalate` 都在本角色的工具面上。判据：
             # tests/test_every_role_knows_it_can_watch_its_children.py。
+            # 2026-11-28（FIXMGUIDE）：escalate 的教法与实现对齐（审计 audit-cross §L-2
+            # 的 L-P5）：收件人是**运行期解析出的父**（`Conductor.escalate` 的 `_resolve_parent`）。
+            # L 的入边只有 B（`capabilities.ALLOWED_EDGES`）⇒ 正常这一趟的父是 B、不是 M；
+            # 成功即本趟以 `stop_reason=escalated` 收工（`conductor_tools.py:1807-1808`）。
+            # 这一段是共用政策（`shared_policy.py` 的 children 一条）的十份逐字副本之一：
+            # 改就要 A/B/C/D/E/F/G/H/L/V 十份一起改（渲染面只印规范那一份）。
+            # 判据：tests/test_fixmguide_guide_and_escalate_teach_the_implementation.py 的 e/f。
             "**你能监控自己的直接下级，但只看得见一层**：`trace.children`（不传参数就是看你这一趟名下）"
             "逐个给子任务的状态、被拒次数与类目（`subtask_refusals`）、最近几步（`recent_steps`）、产出是否真落盘"
-            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层。要看更深（例如你想看"
-            "「下级的下级的下级」）就用 `conductor.escalate` 向 M 请求 —— M 的指导**沿绝对编号链逐级由秘书转发**，"
-            "**内容只有链尾（你）看得到**，中间各跳只转发、不读内容；你看到的是指导，不是原始全树数据。",
+            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层（没有出边的角色（C）"
+            "名下不会有子代理 ⇒ 这一件正常就是空的，空 ≠ 没查成）。要看更深（例如「下级的下级的下级」）不是"
+            "`trace.children` 能给的：用 `conductor.escalate` 交给**你的直接父** —— 收件人是这一趟的召唤者，"
+            "**不是 M**；谁召唤你，就发给谁（可能是 M，也可能是中间层：C 的父可能是 B / D / F / G / L，L 的父"
+            "正常是 B）。`need` 一句话说清要父做什么（≤300 字）、`kind` 从受控词表里挑；成功回执是 "
+            "`state=escalated`，**这一趟就此以 `stop_reason=escalated` 收工（退出码 5）** —— 它是把判断交回父，"
+            "不是「问一句再回来接着干」：还想接着做的事必须在调用之前做完。父办不了的会继续往它的父转；"
+            "M 的指导下来时**沿绝对编号链逐级由秘书转发**，**内容只有链尾（你）看得到**，中间各跳只转发、"
+            "不读内容；你看到的是指导，不是原始全树数据。",
             # 计时口径进**每个角色**的政策（不只是 M）：计时类任务申请的形式 = 等待时间
             # （或等待谁）+ 目的（必填）；忘填目的不报错、只要求追加；到点发回「目的 +
             # 等待时间 + 时间到」。工具面的真身是 `tools/clock_tools.py` 那九件

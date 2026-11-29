@@ -209,6 +209,7 @@ from .v_pending_read import (  # noqa: F401 — 再导出：pending 读侧（哪
     _pending_stack_of_row,
     _pending_standing_rows,
     pending_dir,
+    pending_ledger_key,
     pending_ledger_path,
     pending_rows,
     pending_sign,

@@ -1085,8 +1085,8 @@ def _ocr_backends(ctx, refresh=False):
     tags=("ocr", "detect"),
 
     scenario="抽不出文字时先判它是不是扫描件；判完是扫描件就走 ocr.run。",
-    example="判一份 PDF（`path` 填登记产生的扁平名）→ has_text_layer / pages / pages_with_text / suggested_next。",
-    example_code="ocr.detect_text_layer(path=\"<扁平名>\")",
+    example="判一份 PDF → has_text_layer / pages / pages_with_text / suggested_next。",
+    example_code="ocr.detect_text_layer(path=\"000001/paper.pdf\")",
 )
 def _ocr_detect_text_layer(ctx, path="", lit_id=""):
     """ocr.detect_text_layer 的工具体（`T-8`：从 `register` 里搬出来，判据一条没改）。
@@ -1146,8 +1146,8 @@ def _ocr_detect_text_layer(ctx, path="", lit_id=""):
     external="egress",
 
     scenario="扫描件或图片没有文字层时用它；有文字层的 PDF 让 A 抽取更快。",
-    example="OCR 第 2、3 页（`path` 填登记产生的扁平名）→ backend / pages_processed / pages[].text / total_chars。",
-    example_code="ocr.run(path=\"<扁平名>\", pages=[2, 3], backend=\"auto\")",
+    example="OCR 第 2、3 页 → backend / pages_processed / pages[].text / total_chars。",
+    example_code="ocr.run(path=\"000001/paper.pdf\", pages=[2, 3], backend=\"auto\")",
 )
 def _ocr_run(ctx, path="", pages=None, backend="auto", languages=None, dpi=200, max_pages=20,
              lit_id=""):

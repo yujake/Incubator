@@ -50,10 +50,21 @@ from .base import ToolRegistry, ToolSpec, fail, ok, tool
 
 #: G 写稿；H 审稿（因此需要同一套判定函数 —— 审校者与撰写者必须用同一套判据，
 #: 否则会出现"G 认为合规、H 认为违规"的静默分裂，而双方都不算错）；
-#: F/D 需要读稿件的开问题清单。
-_ROLES = ("G", "H", "F", "D")
+#: D 需要读稿件的开问题清单。
+#:
+#: 2026-11-28（FIXFUSAGE）：**F 从这三件的角色面摘掉**（`doc.scan_claim` /
+#: `doc.compose_claim` / `doc.list_documents` —— 本模块只有这三件的角色面是 `_ROLES`）。
+#: 理由不是"这一趟 0 次调用"（真机读数：9 趟 / 214 次工具调用，`doc.*` 三件全 0 ——
+#: 单趟 0 次只能说明这一趟没发生，说明不了归属），而是这三件服务的对象 F 根本不产：
+#: `documents` 那一族（论文稿 / 论文断言）由 G 写、H 审，而 F 的产物是
+#: `manuscripts/F/f-proof-<稿号>.md` 与 `attack_plans`（它的写集里没有 `documents`）；
+#: `doc.compose_claim` 要的 `citations` 是文献侧的 `lit:`，F 引的是 `stmt:`。
+#: 把它们摆在 F 面上，模型要么不碰（白装配），要么按工具行去写一条它不该写的断言。
+#: F 那一侧的对口入口一个都没少：证明由 V 审（`verify_proof`）、依赖面由 B 读稿登记。
+#: 判据：`tests/test_f_three_groups_have_one_disposition.py`（a / b / c 三条 + 反真空）。
+_ROLES = ("G", "H", "D")
 
-#: 只有 G 能写稿。H 是审校（角色面必须全只读），F/D 是消费者。
+#: 只有 G 能写稿。H 是审校（角色面必须全只读），D 是消费者（F 已摘，见上）。
 #: 把写工具的角色收窄到 ("G",) 而不是沿用 _ROLES：一旦 H 手里有
 #: `doc.build_document`，"发现问题的人"与"改写稿件的人"就变成了同一个，
 #: 于是"发现问题"与"掩盖问题"在结构上无法区分。
@@ -470,7 +481,7 @@ FORMAL_PAPER_KIND = "paper"
 #: `write_report` → `record_research_report` 落。
 #:
 #: `doc.list_documents` 的 kind 仍是 `list(S.DOC_KINDS)`：那一格是「读面」（"这张表里
-#: 有什么"），而 D / H / F 也拿这个工具 —— 遮住 `research` 会让 D 的工具面与 D 的
+#: 有什么"），而 D / H 也拿这个工具 —— 遮住 `research` 会让 D 的工具面与 D 的
 #: 教法（研究稿落 `kind=research`）当场打架。写面收口、读面派生。
 BUILDABLE_DOC_KINDS = tuple(k for k in S.DOC_KINDS if k != S.RESEARCH_DOC_KIND)
 
@@ -1162,6 +1173,257 @@ def check_proofs(
         "problems": problems,
         "resolved": resolved,
     }
+
+
+# ---------------------------------------------------------------- 正文写口的引用核对（GHV8-8）
+#
+# 2026-11-28（审计 ghv 第 8 条）：`out/package/main.tex` 是 `main.pdf` 的源文件，而它是
+# G 链上唯一"只过成文门（签/地基）"的正文写口 —— `doc.build_document` 核引用与证据锚，
+# `fs.write` / `fs.edit` 不核。本段把那两件判据接到 `out/package/**` 的写口上，判据一条
+# 不重写：存在性交 `check_citations`，证据锚交 `check_proofs`。
+#
+# 为什么不能"把 claims 喂给 check_citations"了事（实测读数在 `temp/ghv8/check-cost.txt`）：
+# 那两个函数的入参是 `documents` 行的 `claims`，不是正文。正文里塞一句
+# `\texttt{stmt:\allowbreak999999}`（不存在的命题号）而 claims 干净时，`check_citations`
+# 仍报"没有坏引用"、`mapping_reading` 仍报 `state=pass` —— 所以必须先**从正文抽出记号**
+# 再喂给它，否则这道闸对交付物是真空的。
+
+#: 正文里的台账引用记号。`\allowbreak` 是 G 在真机上实际用的断行写法
+#: （`\texttt{stmt:\allowbreak000037}`；`projects/ode-cdc` 正文里 9 条全是这一形态）。
+#: 不先抹掉它，抽到的就是 0 条 ⇒ 整道闸真空通过（反真空那条就是为这个形态写的）。
+TEX_CITATION_TOKEN = re.compile(
+    r"\b(stmt|lit|rel|exp|eval|doc)\s*:\s*(?:\\allowbreak\s*)?(\d{1,8})")
+
+
+def tex_citations(tex: Any) -> list[str]:
+    """从正文抽出台账引用（去重、保序）。
+
+    只认 `前缀:号` 这一形态 —— `\cite{siegmund2016}` 那种 bib 键不在此列（它由
+    `texaudit` 的 cites 那一类管），所以"引一篇真论文"不会被误判成台账引用。
+    """
+    out: list[str] = []
+    for m in TEX_CITATION_TOKEN.finditer(str(tex or "")):
+        one = f"{m.group(1)}:{m.group(2)}"
+        if one not in out:
+            out.append(one)
+    return out
+
+
+#: `paper_body_gate(origin=…)` 的两个身份：正文这次要落盘的字节是谁写进来的。
+#:
+#: 2026-11-28（GHV8-EDGE-1）：`doc.write_mapping` 经 `papermapping.write_appendix` 往正文
+#: 补插一行 `\input{mapping-appendix}` —— 那一次 `tex.write_bytes` 落的与 `fs.write` /
+#: `fs.edit` / `fs.move` 是同一个文件，所以它必须过同一道闸（此前不过：`temp/fixghv8/
+#: REPORT.md` §⑧ 的「已知边界」，复算在 `temp/fixghv8edge/`）。但它补的是它自己的
+#: 那一行，正文本身一个字都没动；若把这一笔判成 `body_citations_missing`，G 的正常四步
+#: 动作序列（`doc.build_document` → 写正文 → `doc.write_mapping`）会在最后一步被自己的闸
+#: 拦死。两端的区分要两件事同时成立：写入口身份（`origin`）+ 写入形态
+#: （:func:`_framework_appendix_insertion`：落盘那一份必须与「原文 + 框架那一行」逐字相同）。
+#: 只认身份等于给这个写口开一张空头豁免；只认形态等于任何"恰好只加了一行 `\input`"的
+#: 调用都能冒名 —— 所以两条一起。
+BODY_ORIGIN_HANDWRITTEN = "handwritten"
+BODY_ORIGIN_FRAMEWORK_APPENDIX = "framework_appendix_input"
+
+
+def _framework_appendix_insertion(prior: Any, after: Any) -> bool:
+    """`after` 是不是「`prior` 加上框架自己那一行 `\\input{mapping-appendix}`」。
+
+    判据只有一处实现：拿 `papermapping.appendix_input_patch`（`write_appendix` 落盘时用的
+    同一个函数）对 `prior` 算一遍，逐字相同才算。另写一遍补插算法来比对，等于多出
+    第二个渲染口径 —— 那种"判据与实现各算一套"的漂移在本仓库反复踩过。
+    """
+    if prior is None:
+        return False
+    patched = PM.appendix_input_patch(str(prior))
+    return patched is not None and str(after or "") == patched
+
+
+def paper_body_gate(
+    rows_of: Any, *, root: Any, tex: Any,
+    rel: str = "out/package/main.tex",
+    package_dir: Any = None,
+    prior: Any = None,
+    origin: str = BODY_ORIGIN_HANDWRITTEN,
+    mapping_rows: int | None = None,
+) -> dict:
+    """`out/package/**` 写口的前置判据：正文引用存在性 + 证据锚 + 反真空。
+
+    返回 `{checked, refuse, kind, reason, citations, missing, problems,
+    anti_vacuum, mapping_rows, framework_insert, details}`。`refuse=True` 的三档：
+
+    1. `kind="dangling_citation"`：正文里有指向不存在行的记号（`missing` 逐条给出，
+       措辞就是 `check_citations` 的原话）；
+    2. `kind="proof_evidence_not_found"`：`documents` 里 `kind=paper` 那几行的 claims
+       过不了 `check_proofs`（证据锚落到盘外 / 引的实验被降档 / 缺 `proof_location`）——
+       防的是"成文之后台账变了，正文还挂着旧锚"；
+    3. `kind="body_citations_missing"`（反真空）：`MAPPING.json` 已经有行，而正文一条
+       台账记号都没有 ⇒ 不许把"一条引用都没有"读成"引用都对"。
+
+    三态：`rows_of is None` ⇒ `checked=False`（没查成；与 `_paper_writing_refusal` 的
+    no-store 边界同一条：没有台账就不叫"核对过"）。`package_dir` 下读不到
+    `MAPPING.json` ⇒ 反真空那一问记 `anti_vacuum="no_mapping_yet"`，不拒。
+
+    ## `prior` / `origin`：这次落盘的是谁写的字节（2026-11-28，GHV8-EDGE-1）
+
+    默认（`origin="handwritten"`、`prior=None`）就是"正文的字节由写口自己带来"那一档，
+    与 GHV8-8 落地时的行为逐字相同。`doc.write_mapping` 补插 `\\input{mapping-appendix}`
+    那一趟给的是"原文 + 那一行"：`prior` 是补插前的正文，`origin` 是
+    :data:`BODY_ORIGIN_FRAMEWORK_APPENDIX`。两件事同时成立时记 `framework_insert=True`，
+    只免掉反真空那一问（`body_citations_missing`）—— 框架补的那一行正是"正文能指回
+    台账"的入口（附录由它 `\\input` 进来），所以不能反过来判它"一条引用都没有"。
+    引用存在性与证据锚照旧核：正文里手写的坏引用不能借这一趟溜过去
+    （`tests/test_ghv8edge_mapping_and_move.py` 的 c 就是这一格）。
+
+    ## `mapping_rows`：这一次调用将要写进表里的行数
+
+    给 `doc.write_mapping` 这一档用：那一次调用在补插正文之前就写好了 `MAPPING.json`
+    （`write_package` 的顺序是 json → md → 附录 → 正文），所以"表里已经有行"在正文落盘的
+    那一刻为真。传 `None` 才去盘上读 `package_dir/MAPPING.json`（`fs.*` 三条写口那一档）。
+    """
+    if rows_of is None:
+        return {
+            "checked": False, "refuse": False, "kind": "", "reason": "",
+            "citations": [], "missing": [], "problems": [],
+            "anti_vacuum": "no_store", "mapping_rows": None,
+            "framework_insert": False, "details": {},
+        }
+    cites = tex_citations(tex)
+    #: 「这次落盘的是框架自己那一行 `\input`」—— 身份与形态两件事同时成立才算
+    #: （见 :func:`_framework_appendix_insertion` 与 :data:`BODY_ORIGIN_FRAMEWORK_APPENDIX`）。
+    framework_insert = (
+        str(origin) == BODY_ORIGIN_FRAMEWORK_APPENDIX
+        and _framework_appendix_insertion(prior, tex))
+    got = check_citations(
+        rows_of, [{"claim_id": f"tex:{rel}", "citations": cites}],
+        citing_kind=FORMAL_PAPER_KIND)
+    if not got["checked"]:
+        return {
+            "checked": False, "refuse": False,
+            "kind": "citation_check_not_possible",
+            "reason": str(got.get("reason") or ""),
+            "citations": cites, "missing": [], "problems": [],
+            "anti_vacuum": "", "mapping_rows": None,
+            "framework_insert": framework_insert,
+            "details": {"citation_check": got},
+        }
+    # ---- 反真空：表里已经有行，正文却一条记号都没有
+    # `mapping_rows` 给了就是"这一次调用要写进表里的行数"（`doc.write_mapping` 那一档，
+    # 它在补插正文之前已经写好 json）—— 那比"盘上旧表有几行"更贴近落盘那一刻的事实。
+    if mapping_rows is not None:
+        try:
+            mapping_rows = int(mapping_rows)
+        except (TypeError, ValueError):
+            mapping_rows = None
+    if mapping_rows is None and package_dir is not None:
+        json_path = Path(str(package_dir)) / PM.MAPPING_JSON_NAME
+        try:
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+            mapping_rows = len(PM.parse_rows(payload)[0])
+        except FileNotFoundError:
+            mapping_rows = None
+        except (OSError, ValueError):
+            # 表在盘上但读不懂：这是"没查成"，不是"没有表" —— 不拒，读数说清。
+            mapping_rows = None
+    if mapping_rows and not cites and not framework_insert:
+        return {
+            "checked": True, "refuse": True, "kind": "body_citations_missing",
+            "reason": (
+                f"`{rel}` 里一条台账引用（`stmt:` / `lit:` / `rel:` / `exp:`）都没有，"
+                f"而 `out/package/MAPPING.json` 已经有 {mapping_rows} 行 ⇒ 这份正文"
+                "没有任何一处能指回台账，读者无法从稿件追溯到「每条断言 → 证据 → 签」。"
+                "这不是「引用都对」，是「一条都没有」—— 反真空下限。"
+                "处置：① 正文的证据段与附录要写出该行的 `stmt:` / `exp:` 记号（附录那份"
+                "由 `doc.write_mapping` 渲染，别手写）；② 若这一趟本来就还没有对应表，"
+                "按四步动作序列走（`doc.build_document` → 写正文 → `doc.write_mapping`）。"),
+            "citations": cites, "missing": [], "problems": [],
+            "anti_vacuum": "missing", "mapping_rows": mapping_rows,
+            "framework_insert": framework_insert,
+            "details": {"mapping_rows": mapping_rows},
+        }
+    if got["missing"]:
+        bad = "；".join(
+            f"[{m['claim_id']}] {m['citation']!r}：{m['why']}" for m in got["missing"])
+        return {
+            "checked": True, "refuse": True, "kind": "dangling_citation",
+            "reason": (
+                f"正文 `{rel}` 里有 {len(got['missing'])} 条引用指向**不存在**的对象，"
+                f"一个字节都没写：{bad}。正文是 `main.pdf` 的源文件，写一个不存在的代号"
+                "等于把外部结论当成自己的结论（FC-02）—— `fs.write` / `fs.edit` / "
+                "`fs.move` / `doc.write_mapping` 这四条写口共用这一个判据"
+                "（`check_citations`，与 `doc.build_document` 同一份实现）。"),
+            "citations": cites, "missing": got["missing"], "problems": [],
+            "anti_vacuum": "ok", "mapping_rows": mapping_rows,
+            "framework_insert": framework_insert,
+            "details": {"citation_check": got},
+        }
+    # ---- 证据锚：`documents` 里 paper 行的 claims 再过一遍 check_proofs
+    problems: list[dict] = []
+    paper_rows = 0
+    for row in rows_of("documents"):
+        if str((row or {}).get("kind")) != FORMAL_PAPER_KIND:
+            continue
+        claims = [dict(c) for c in (row.get("claims") or []) if isinstance(c, Mapping)]
+        if not claims:
+            continue
+        paper_rows += 1
+        proof = check_proofs(rows_of, claims, workspace_root=root)
+        if not proof["checked"]:
+            return {
+                "checked": False, "refuse": False,
+                "kind": "proof_check_not_possible",
+                "reason": str(proof.get("reason") or ""),
+                "citations": cites, "missing": [], "problems": [],
+                "anti_vacuum": "ok", "mapping_rows": mapping_rows,
+                "framework_insert": framework_insert,
+                "details": {"proof_check": proof},
+            }
+        problems.extend(proof["problems"])
+    if problems:
+        bad = "；".join(f"[{p['claim_id']}] {p['detail']}" for p in problems)
+        return {
+            "checked": True, "refuse": True, "kind": "proof_evidence_not_found",
+            "reason": (
+                f"这份论文在台账上的 {paper_rows} 行 claims 里有 {len(problems)} 条 proof 级"
+                f"断言的证据不成立，一个字节都没写：{bad}。正文与台账必须互相指得通 ——"
+                "成文之后台账变了（实验被降档 / 落点被挪走），正文不能还挂着旧锚"
+                "（判据与 `doc.build_document` 同一个 `check_proofs`）。"),
+            "citations": cites, "missing": [], "problems": problems,
+            "anti_vacuum": "ok", "mapping_rows": mapping_rows,
+            "framework_insert": framework_insert,
+            "details": {"proof_check": problems},
+        }
+    return {
+        "checked": True, "refuse": False, "kind": "", "reason": "",
+        "citations": cites, "missing": [], "problems": [],
+        "anti_vacuum": ("framework_appendix_input" if (framework_insert and not cites)
+                        else "ok" if cites
+                        else ("no_mapping_yet" if not mapping_rows else "missing")),
+        "mapping_rows": mapping_rows,
+        "framework_insert": framework_insert,
+        "details": {"resolved": got["resolved"], "paper_rows": paper_rows,
+                    "citation_check": got},
+    }
+
+
+def paper_body_refusal_result(got: Mapping[str, Any], rel: str = "") -> Any:
+    """把 :func:`paper_body_gate` 的拒绝折成工具层的受控失败 —— 唯一形状。
+
+    四个写口（`fs.write` / `fs.edit` / `fs.move` / `doc.write_mapping`）都经这里：
+    受控码、`written=False`、`citations` / `missing` / `problems` / `anti_vacuum`
+    四格读数，以及"怎么补"的下一步清单，只有这一份字面量。不拒（或没查成）⇒ `None`。
+    """
+    if not got.get("refuse"):
+        return None
+    return fail(str(got.get("reason") or "正文与台账对不上"),
+                path=str(rel or ""), kind=str(got.get("kind") or "body_gate"),
+                written=False,
+                citations=list(got.get("citations") or []),
+                missing=list(got.get("missing") or []),
+                problems=list(got.get("problems") or []),
+                anti_vacuum=str(got.get("anti_vacuum") or ""),
+                next_steps=["fs.read(path=\"out/package/MAPPING.json\") 看这一行该填哪格",
+                            "doc.build_document（把断言与引用一起重交）",
+                            "doc.write_mapping（附录里的记号由它渲染）"])
 
 
 # ---------------------------------------------------------------- 构造一条断言
@@ -3303,7 +3565,12 @@ def _mapping_declaration_texts(
             "ledger_unreadable（台账读不到 ⇒ 没查成）—— 后两档另带 "
             "research_base（那份读数的全文：三态 state、逐格计数、缺哪一格，"
             "字段名只有一处真身，见 researchbase.research_base）"
-            "与 next_steps（人话清单，含「扩大研究面」与「不许杜撰」）"
+            "与 next_steps（人话清单，含「扩大研究面」与「不许杜撰」）；"
+            # GHV8-EDGE-1（2026-11-28）：补插 `\input` 之前核正文那一档 —— 与 `fs.write` /
+            # `fs.edit` / `fs.move` 同一个判据、同一份拒信形状（`paper_body_refusal_result`）。
+            "dangling_citation / proof_evidence_not_found / body_citations_missing"
+            "（补插附录那一行之前核正文：引用存不存在、证据锚、反真空；**三份与正文"
+            "一个字节都没写**，另带 citations / missing / problems / anti_vacuum）"
         ),
         "mapping_cells_returns": (
             "{'ok','cells','sources','problems','channel','checked','load_bearing_gaps','note'}；"
@@ -3413,6 +3680,63 @@ _MAPPING_ROW_PARAMS: dict[str, Any] = {
 }
 
 
+def _workspace_rel(base: Path, path: Path) -> str:
+    """`path` 相对工作区根的那一串（一律 `/` 分隔；跑不出去就退回绝对形态）。
+
+    与 `fs_tools._rel` 同一个口径：拒信里那份路径必须和 `fs.write` / `fs.edit` /
+    `fs.move` 说出来的**同一个字符串**，否则模型拿两条拒信对不上号。
+    """
+    try:
+        return path.resolve().relative_to(Path(base).resolve()).as_posix()
+    except (ValueError, OSError):
+        return path.as_posix()
+
+
+def _mapping_body_refusal(store: Any, workspace: Path | None, root: Path,
+                          parsed: Sequence[Any]) -> Any:
+    """`doc.write_mapping` 补插正文之前的那一道正文核（GHV8-EDGE-1，2026-11-28）。
+
+    `doc.write_mapping` → `papermapping.write_package` → `write_appendix` 里那条
+    `tex.write_bytes`（补一行 `\\input{mapping-appendix}`）与 `fs.write` / `fs.edit` /
+    `fs.move` 落的是同一个文件。此前它不经 `fs_tools`，所以那道闸对它真空
+    （复算：`temp/fixghv8edge/before-probe.txt` E1 / E2 —— 同一个工作区里 `fs.write`
+    拒 `body_citations_missing` / `dangling_citation`，这条写口照样改掉正文的字节）。
+
+    位置在 `write_package` 之前：拒的时候一个字节都没写（`MAPPING.json` / `MAPPING.md` /
+    附录 / 正文都还没落）。判据不在这里重写 —— 交 `paper_body_gate`，与那三条 `fs.*`
+    写口同一个函数、同一份拒信形状（`paper_body_refusal_result`）。
+
+    两处"不判"，都是三态而不是放行：
+
+    - 正文里已经有 `\\input{mapping-appendix}` ⇒ 这一次调用根本不写正文（
+      `papermapping.appendix_input_patch` 返回 `None`），没有写口要守；
+    - 没有 store ⇒ 闸自己 `checked=False`（与 `_paper_writing_refusal` 的 no-store 边界
+      同一条：没有台账就不叫"核对过"），`paper_body_refusal_result` 不拒。
+    """
+    tex_path = PM.package_dir(root) / PC.TEX_NAME
+    if not tex_path.is_file():
+        return None
+    try:
+        prior = tex_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        # 读不出来 ⇒ 这一次的补插本来也走不到 `tex.write_bytes`（`write_appendix` 读它
+        # 时会是同一个错误）。这不是"没查成"该由本闸报的事：让写口自己如实报那一句。
+        return None
+    after = PM.appendix_input_patch(prior)
+    if after is None:
+        return None
+    base = Path(workspace) if workspace is not None else Path(root)
+    rel = _workspace_rel(base, tex_path)
+    got = paper_body_gate(
+        getattr(store, "rows", None), root=base, tex=after, rel=rel,
+        package_dir=PM.package_dir(root),
+        prior=prior, origin=BODY_ORIGIN_FRAMEWORK_APPENDIX,
+        # 这一次调用将要写进表里的行数：`write_package` 的顺序是 json → md → 附录 →
+        # 正文，所以正文落盘那一刻表里确实已经有这几行。
+        mapping_rows=len(parsed))
+    return paper_body_refusal_result(got, rel)
+
+
 def _doc_write_mapping(workspace: Path | None, project: str,
                        rows: Sequence[Mapping[str, Any]], *,
                        path_order: Sequence[Any] | None = None,
@@ -3481,6 +3805,13 @@ def _doc_write_mapping(workspace: Path | None, project: str,
     if not parsed:
         return fail("对应表是空的 ⇒ 没有写盘（正文里每个定理类环境都该有一行）",
                     kind="mapping_empty", written=False)
+    # ---- 正文引用/证据锚（GHV8-EDGE-1，2026-11-28）：这条写口也补插一行 `\input` 到正文，
+    # 与 `fs.write` / `fs.edit` / `fs.move` 同一道判据、同一份拒信形状；位置在 `write_package`
+    # 之前 ⇒ 拒的时候三份与正文一个字节都没写。框架自己补的那一行不算"正文缺引用"
+    # （见 `_mapping_body_refusal` / `paper_body_gate` 的 `framework_insert`）。
+    body = _mapping_body_refusal(store, workspace, root, parsed)
+    if body is not None:
+        return body
     try:
         # `workspace_root=workspace`：台账（`data/`）在工作区那一层，而论文包挂在项目
         # 子目录下 —— D-69 那两格（`ledger_kind` / `reviewed`）要按台账现读现填，

@@ -3158,7 +3158,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
     def _unsigned_proof_gate(*, origin: str, lit_id: str, proof_text: str,
                              proofs_listed: Any, row: Mapping | None,
                              v_sign: Mapping, store: Any,
-                             proof_no: Any = 1) -> dict:
+                             proof_no: Any = 1,
+                             manuscript_path: str = "") -> dict:
         """这一笔要写进台账的证明正文，每一份都得有一份覆盖它的签。
 
         ## 为什么闸设在这里、且不看 kind / 不看来源
@@ -3259,6 +3260,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 one["sign"] = "placeholder_lit"
             return out
         signed: dict[int, str] = {}
+        cover_readings: dict[int, dict] = {}
         if bool((v_sign or {}).get("applied")):
             # 手稿签块认下来的一签：它盖的就是这一笔交来的那一份正文（`bits_after_sign`
             # 按同一个证明号记账），所以免签只开给那一个号。
@@ -3269,7 +3271,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             if no in signed:
                 continue
             got = _RegisterStatement._signature_covers(
-                store, stmt_id=str(now.get("stmt_id") or ""), proof_no=no, text=text)
+                store, stmt_id=str(now.get("stmt_id") or ""), proof_no=no, text=text,
+                manuscript_path=manuscript_path)
+            cover_readings[int(no)] = dict(got)
             if got.get("signed"):
                 signed[no] = "verification_ledger"
         for one in out["reading"]["proofs"]:
@@ -3281,7 +3285,16 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             out["reading"]["why"] = "每一份要写的正文都有签覆盖（" + "、".join(
                 f"#{no}:{how}" for no, how in sorted(signed.items())) + "）"
             return out
-        out["refused"] = "proof_without_v_sign"
+        # 2026-11-28（签钉在稿文件上）：签在盘上、而它没有记稿路径（内联签那一档）
+        # ⇒ 拒因是「这份正文还缺一份手稿签」，不是「一份签都没有」。两个码分开，
+        # 下游给的下一步不同（前者去补手稿，后者去派 V）。
+        _inline_only = bool(missing) and all(
+            str((cover_readings.get(int(no)) or {}).get("state")) == "borrowed"
+            and not str(((cover_readings.get(int(no)) or {}).get("manuscript") or {})
+                        .get("effective_path") or "")
+            for no, _text in pending if int(no) in missing)
+        out["refused"] = ("proof_text_needs_a_manuscript_sign" if _inline_only
+                          else "proof_without_v_sign")
         no_list = "、".join(f"#{no}" for no in missing)
         out["reason"] = (
             f"这一笔要写进台账的证明正文里，{no_list} 没有一份覆盖它的 V 签 ⇒ 整笔不写。"
@@ -3301,7 +3314,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         return out
 
     @staticmethod
-    def _signature_covers(store: Any, *, stmt_id: str, proof_no: Any, text: str) -> dict:
+    def _signature_covers(store: Any, *, stmt_id: str, proof_no: Any, text: str,
+                          manuscript_path: str = "") -> dict:
         """这一份正文有没有一份覆盖它的 V 签（D268 批 2 起判据只有 `sign_reading`）。
 
         业主 2026-11-02 的两阶段录入把"洗过"与"有签"绑成一句话：「洗过的肯定能保证V签」。
@@ -3314,7 +3328,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         ⇒ false，并给 `why`（拒收理由由调用方原话带回）。
         """
         out: dict = {"checked": False, "signed": False, "state": "unreadable",
-                     "votes": 0, "need": 0, "why": ""}
+                     "votes": 0, "need": 0, "why": "", "manuscript": {}}
         root = getattr(store, "root", None) if store is not None else None
         sid = str(stmt_id or "").strip()
         if root is None:
@@ -3326,14 +3340,16 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             # `sid` 可以为空（未在册）：那一档按正文 sha 找 pending 凭据
             # （`sign_reading` 的 `statement_id=""` 支），不要求先有号。
             got = dict(_VS.sign_reading(root, statement_id=sid, proof_text=text,
-                                        proof_no=proof_no))
+                                        proof_no=proof_no,
+                                        manuscript_path=str(manuscript_path or "")))
         except Exception as exc:  # noqa: BLE001 —— 读不出来要如实说，不许折成"没签过"
             out["why"] = f"签的读数没读成（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
             return out
         state = str(got.get("state") or "unsigned")
         out.update(checked=bool(got.get("checked")), state=state,
                    votes=int(got.get("votes") or 0), need=int(got.get("need") or 0),
-                   why=str(got.get("why") or ""))
+                   why=str(got.get("why") or ""),
+                   manuscript=dict((got.get("credential") or {}).get("manuscript") or {}))
         out["signed"] = state == "signed"
         return out
 
@@ -5484,7 +5500,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             _pg = self._unsigned_proof_gate(
                 origin=str(origin), lit_id=lit_id, proof_text=str(proof_text or ""),
                 proofs_listed=proofs_listed, row=redelivery, v_sign=v_sign,
-                proof_no=proof_no_placement, store=self.store)
+                proof_no=proof_no_placement, store=self.store,
+                manuscript_path=str(manuscript_path or ""))
             if _pg.get("refused"):
                 # ---- 拒信要带"认签那一格"的读数 ------------------
                 #
@@ -7804,11 +7821,18 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: 这一份稿的身份：传了正文就用它；只递指针（正文空）⇒ 用这一行在册的正文
         #: （收方读稿登记收的是"这一条命题的那一份稿"，号必须认回它，不许另开一条）。
         _carried_body = str(proof_text or "") or str(row.get("proof_text") or "")
+        #: 2026-11-28：只递指针时 `proof_text` 是空的，而这一行在册的正文就在
+        #: `_carried_body` 里。空依赖表那道闸（「正文点了 `stmt:` ⇒ 拒」/「正文
+        #: 读不出来 ⇒ 不折成没有引用」）必须看见正文 —— 传空串会把「没交正文」
+        #: 折成「正文没有引用」，正好让漏写的空表静默通过。
+        #: 只在依赖组为空（那道闸唯一会跑的档）时补正文；依赖组非空时 `proof_text`
+        #: 还喂给同种证明 / 空号替换两处，改它等于顺手改别的口径。
+        _gate_body = _carried_body if not deps_groups else str(proof_text or "")
         written = dict(sec.record_manuscript_dependency_face(
             stmt_id, deps_groups, note="b.receive_carried_manuscript",
             manuscript=str((manuscript or {}).get("path") or ""),
             body_sha=_PR.proof_sha(_carried_body),
-            proof_text=str(proof_text or "")) or {})
+            proof_text=_gate_body) or {})
         if not written.get("checked"):
             return _refuse(str(written.get("refused") or "dependency_face_not_written"),
                            str(written.get("reason") or ""))
@@ -8765,7 +8789,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             proof_text=(text if no == 1 else ""),
             proofs_listed=([{"proof_no": no, "text": text}]
                            if no >= 2 else None),
-            row=row, v_sign={}, store=self.store, proof_no=no)
+            row=row, v_sign={}, store=self.store, proof_no=no,
+            manuscript_path=str(manuscript or ""))
         if gate.get("refused"):
             return {"written": False, "code": str(gate["refused"]),
                     "why": str(gate.get("reason") or "")}

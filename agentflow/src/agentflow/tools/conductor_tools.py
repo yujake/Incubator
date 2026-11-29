@@ -654,12 +654,26 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
     if notify:
         notified = ("已退役：叫停不再广播（沿边逐层下发由各代理在自己步边界做；"
                     "真正让在飞工作停下的是停机开关）")
-    receipt = c.cancel(code, detail=("强制停止（主控 M）" if force else "优雅停止（主控 M）"),
-                       by=S.CONDUCTOR_ROLE)
+    receipt = (c.cancel_subtree(root_task_id, code,
+                                detail=("强制停止（主控 M）" if force else "优雅停止（主控 M）"),
+                                by=S.CONDUCTOR_ROLE,
+                                ttl_sec=(0.0 if force else max(0.0, float(drain_sec))))
+               if root_task_id else
+               c.cancel(code, detail=("强制停止（主控 M）" if force else "优雅停止（主控 M）"),
+                        by=S.CONDUCTOR_ROLE,
+                        ttl_sec=(0.0 if force else max(0.0, float(drain_sec)))))
     # 回报首次生效的那个原因（FC-20 第 2 条：终态先到先得、reason 只许一个答案）。
     # 本次请求的 code 可能不是它 —— 那就把两个都写出来，别让"我请求了 budget"
-    # 被读成"停止原因是 budget"。
-    effective = str(getattr(c.token.reason, "code", "") or code)
+    # 被读成"停止原因是 budget"。作用域停那一档的理由在 token 的 `scoped` 读数里
+    # （全局 `reason` 不许被它占用 —— 那正是"只管一支"变成"全树焊死"的入口）。
+    _cs = c.token.cancel_state(root_task_id)
+    _reason_d = ((_cs.get("for_scope") or {}).get("reason") or {}
+                 if root_task_id else (_cs.get("reason") or {}))
+    # 开关那一路是 first-wins 的权威（第二次 stop 不改写第一次的理由）；
+    # token 那一路只用来补"开关没带 reason"的档。
+    effective = str(switch.get("reason") or "") or str(_reason_d.get("code") or "")
+    if not effective:
+        effective = str(getattr(c.token.reason, "code", "") or code)
     if effective != code and not mapped_from:
         mapped_from = code
     code = effective
@@ -677,7 +691,7 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
             CLK.await_io(0.05, "等正在跑的活收工（优雅停止）",
                          kind="drain", where="conductor.stop")
         waited = round(time.monotonic() - t0, 3)
-    disposed = c.dispose()
+    disposed = c.dispose(scope_task_id=root_task_id)
     killed = {}
     if force:
         # 「直接杀掉」那一半：按登记把子进程连子孙一起杀，「排除自己」
@@ -693,19 +707,47 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
     # 自动变成 block」—— 这一条是 M 的优雅停止操作，所以「整趟」还没终态的任务与委托
     # 在这里由框架翻成 `block`（不留"谁该收尾"的模糊），读数随结果回去，M 汇总进交付说明。
     try:
-        blocked_remaining = stopctl.block_remaining_tasks(
-            c.store, why=code, all_runs=True)
+        if root_task_id:
+            # 子树停（fmc R1）：只翻那一支，不把 M 自己的行也翻成 block。
+            _order = c.subtree_postorder(root_task_id) or {}
+            _ids = {str(x) for x in (_order.get("order") or ()) if str(x)}
+            blocked_remaining = stopctl.block_remaining_tasks(
+                c.store, why=code, task_ids=(_ids or {str(root_task_id)}))
+        else:
+            blocked_remaining = stopctl.block_remaining_tasks(
+                c.store, why=code, all_runs=True)
     except Exception as exc:  # noqa: BLE001 —— 翻不动是"没查成"，如实报，不吞
         blocked_remaining = {"checked": False, "blocked": [], "blocked_items": [],
                              "why": code,
                              "reason": f"剩余任务翻 block 没走成：{type(exc).__name__}: {exc}"}
+    # 读数三格（业主 2026-11-28 / fmc ②.1–②.3）：停的时候"钱还剩多少 / 还有几件在飞 /
+    # 板上还欠几条"——只做读数、不拦，让"为什么停"可以复核，而不是只留一句散文。
+    # 三格嵌进 `stop_switch`（不新增顶层键：工具面的 `returns=` 是冻结契约）。
+    switch_reading = dict(switch)
+    try:
+        _budget = c.budget.state(c.policy)
+    except Exception as exc:  # noqa: BLE001 —— 读不到就如实写没读成
+        _budget = {"checked": False, "reason": f"{type(exc).__name__}: {exc}"}
+    try:
+        _board = c.board_readings()
+    except Exception as exc:  # noqa: BLE001
+        _board = {"checked": False, "reason": f"{type(exc).__name__}: {exc}"}
+    switch_reading["readings"] = {
+        "budget_remaining_usd": _budget.get("remaining_usd", _budget.get("usd_left")),
+        "budget_checked": bool(_budget.get("checked", True)),
+        "inflight_count": len(list(receipt.get("inflight") or ())),
+        "board_open_items": (_board.get("open_rows") if _board.get("checked") else None),
+        "board_checked": bool(_board.get("checked")),
+    }
+    # 取消信号三格（用户判据 g）：置位时刻 / 到期时刻 / 是否已失效。
+    switch_reading["cancel_signal"] = c.token.cancel_state(root_task_id)
     data = {"reason": code, "reason_mapped_from": mapped_from,
             "blocked_remaining": blocked_remaining,
             "detail": receipt.get("detail", ""),
             "inflight_at_stop": list(receipt.get("inflight") or ()),
             "drained_sec": waited, "disposed": disposed,
             "resume_brief": brief, "verify": c.verify_tasks(),
-            "stop_switch": switch, "notified": notified, "killed_children": killed}
+            "stop_switch": switch_reading, "notified": notified, "killed_children": killed}
     return ok(data, **data)
 
 @tool(
@@ -1061,7 +1103,16 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
     side_effect="read",
     roles=("M",),
     returns="{'root','tables','conjectures','tasks','queues','programs',"
-            "'states','registration_refusals','wall_clock','budget'}；"
+            "'states','registration_refusals','wall_clock','budget',"
+            "'ledger_assets'}；"
+            "`ledger_assets` 是成文前的资产与缺口读数："
+            "{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,"
+            "why_sign} —— `statements.rows` 每条是"
+            "{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,"
+            "has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；"
+            "`gaps` 每条是{code,stmt_id,want,item,detail}"
+            "（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账"
+            "没查成」，逐条 `has_sign` 为 null（不是「没有签」）；"
             "`registration_refusals` 是"
             "{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 "
             "{task_id,requested_name,refusal_code,problem,at}；checked=false 是"
@@ -1177,11 +1228,34 @@ def conductor_state(_conductor, ) -> ToolResult:
               "remaining_usd": note.get("usd_left"),
               "over_budget": bool(note.get("over_budget")),
               "reason": str(note.get("reason") or "")}
+    # ---- 台账资产读数（2026-11-28 业主裁定：M 判「能不能成文」时看的那一屏） ----
+    #
+    # 为什么挂在 `conductor.state` 里而不是另开一件工具：M 每一趟的第一次调用就是
+    # 它，而「盘上有哪些资产」与「还剩多少墙钟 / 预算」是同一类「还能不能安排下一段
+    # 活」的读数（同一族的理由见上面墙钟那一段）。**只读**：这一格不判够不够 ——
+    # 「够不够、写不写、写多宽」是 M 的判断（裁定逐字：「究竟最后写什么由 M 判断」），
+    # 所以读数里没有 ready / sufficient 这类结论键，只有资产、缺口与派活当时有没有
+    # 成文依据这三样事实。判据：`tests/test_m_asset_reading.py`。
+    #
+    # 读失败时**不许**把这一格折成「没有缺口」（那是这一族最贵的假绿）：读不到就
+    # `checked=false` + `why` 点名缺哪一条，与上面 `programs` / `wall_clock` 同一套
+    # 三态纪律。它也绝不因为它自己读失败而把 `conductor.state` 整件打崩 ——
+    # 一个读数的失败不该让开工那一屏消失。
+    try:
+        from .. import ledgerassets as _LA
+
+        assets = dict(_LA.ledger_assets(store_, str(getattr(store_, "root", "") or "")))
+    except Exception as exc:  # noqa: BLE001 —— 读不成是「没查成」，不是「没有缺口」
+        assets = {"checked": False,
+                  "why": f"台账资产读数没取到（{type(exc).__name__}: {exc}）",
+                  "gaps": [{"code": "reading_unavailable",
+                            "detail": "整条读数没取到 ⇒ 这一屏没有可读的资产判断"}],
+                  "counts": {}}
     data = {"root": str(getattr(store_, "root", "")), "tables": tables,
             "conjectures": conjectures, "tasks": len(c.tree()),
             "queues": _queue_backlog(store_), "programs": programs,
             "states": _states_reading(c), "registration_refusals": refused,
-            "wall_clock": wall, "budget": budget}
+            "wall_clock": wall, "budget": budget, "ledger_assets": assets}
     return ok(data, **data)
 
 @tool(
@@ -2825,6 +2899,20 @@ def conductor_void_items(_conductor: Any, item_ids: list, why: str) -> ToolResul
     旧口径（deaf 才许作废）仍在 `Conductor.void_items(revoke=False)` 那一档，
     但工具面不再调它：agent 能触及的那一路只有"有权限的撤销"。
 
+    ## 2026-11-28（ode-cdc 现场）：`revoke=True` 不再能绕过"要交付的活不许作废"
+
+    真机现场：14:20:35 一笔作废掉 20 项，其中 6 条是 `expects=work` 的"必须重送"义务。
+    根因是旧的"要交付的活不许作废"写在 `Conductor._void_item_gate` 的
+    `if not revoke:` 分支里，而本工具恒传 `revoke=True` ⇒ 那道保护对工具面是空的。
+
+    修法不是"本工具不再恒传 `revoke=True`"（那一档的正当性是权限，见上面 2026-11-06
+    裁定），而是把 `expects="work"` 的三档闸搬到 `revoke` 之外：现在无论哪一档，
+    `expects=work` 的行都必须过"三档之一 + 对应证据"（业主裁定：
+    数学错误 / 过分困难 / 不再需要），缺格 ⇒ `work_void_needs_evidence` 受控拒。
+    证据写在 `why` 里（`[数学错误] defect=<引用> :: <错在哪>` 等三种写法），
+    本工具的参数面不新增一格：那是冻结面（`tests/golden/*`），重冻要人审。
+    判据：`tests/test_void_policy_three_tiers.py`（a–f，含反真空）。
+
     block 板项的出路仍是主控的 `conductor.wake_blocked`（撤销撤的是「不再需要做」的项，
     不是唤醒）：唤醒解除的是「叫不醒」，不是「挡住销号」。
 
@@ -3444,7 +3532,7 @@ def conductor_watch(_conductor: Any, store: Any, *, task_id: str = "",
     # 数组 ⇒ 逐跳键观察不到（那会让 `declared ⊆ actual` 假红）。逐跳的形状写在
     # 上面的摘要里（模型面只渲染 summary；`returns` 不进 description —— 见
     # `tools/base.py:674-679`），所以这里只声明顶层键。
-    returns=("{'checked','ok','status','to','chain','chain_text','names','roles','to_role',"
+    returns=("{'checked','ok','delivered','status','to','chain','chain_text','names','roles','to_role',"
              "'delivered_to','hops','item_id','relay_id','refused','error','skipped',"
              "'text','note'}"),
     scenario='要给某个子代理一句指导、又不想惊动中间层时用它',
@@ -3492,6 +3580,13 @@ def conductor_guide(_conductor: Any, store: Any, *, to: str, text: str) -> ToolR
     resolved = c.resolve_chain(to, sender_task_id=sender, sender_role=sender_role)
     data: dict[str, Any] = {
         "checked": bool(resolved.get("checked")), "ok": True,
+        # `delivered` 是「这句话到底发出去没有」的**唯一可判读数**（2026-11-28 FIXMGUIDE，
+        # 审计 M13）：改前这一格不存在，受控拒绝 / 没查成都走 `ok(...)`，于是模型手里
+        # 是 `ok=true` + `chain_text=""` + `delivered_to=[]` + 空 `note` —— 它据此认为
+        # 「已经发出去了」。`ok` 表示"这次调用跑完了"，`delivered` 表示"正文真的到了链尾"，
+        # 两件事分开放之后，仍保留 `status` 的三态（delivered / refused / unknown），
+        # 不把「没查成」折成「失败」也不折成「成功」（三态纪律）。
+        "delivered": False,
         "status": "refused", "to": str(to or ""),
         "chain": list(resolved.get("chain") or ()),
         "chain_text": str(resolved.get("chain_text") or ""),
@@ -3507,6 +3602,7 @@ def conductor_guide(_conductor: Any, store: Any, *, to: str, text: str) -> ToolR
         """把解析/转发读数并进同一张 payload（三档共用一套键，声明才对得上）。"""
         status = str(reading.get("status") or "unknown")
         data["status"] = status if status in ("delivered", "refused", "unknown") else "unknown"
+        data["delivered"] = data["status"] == "delivered"
         data["refused"] = str(reading.get("refused") or "")
         data["error"] = str(reading.get("error") or "")
         data["relay_id"] = str(reading.get("relay_id") or data.get("relay_id") or "")
@@ -3521,11 +3617,17 @@ def conductor_guide(_conductor: Any, store: Any, *, to: str, text: str) -> ToolR
 
     if str(resolved.get("status") or "") != "resolved":
         payload = _fill(resolved)
+        # 一句话把结论按模型能判的措辞写在 `note` 里（`delivered=false` 是同一件事的
+        # 机器读数）：模型不该从 `ok=true` 推出"已经送达"。
+        payload["note"] = "没发出去：" + (
+            payload["error"]
+            or f"链没解析成（{payload['refused'] or payload['status']}），正文一步都没动")
         return ok(payload, **payload)
     if not root:
         payload = _fill({"status": "unknown", "checked": False,
                          "refused": "store_unreadable",
                          "error": "工作区根读不出来 ⇒ 造不出转发链上的秘书（没查成）"})
+        payload["note"] = "没发出去：" + payload["error"]
         return ok(payload, **payload)
     from .. import secretary as SEC
 
@@ -3550,9 +3652,11 @@ def conductor_guide(_conductor: Any, store: Any, *, to: str, text: str) -> ToolR
                            f"{len(payload['hops'])} 位秘书各经手一次，"
                            f"只有链尾 {payload['delivered_to'][-1]} 读到了正文")
     elif payload["status"] == "refused":
-        payload["note"] = "受控拒绝：正文一步都没动"
+        payload["note"] = (f"没发出去：受控拒绝（{payload['refused'] or 'refused'}）"
+                           "—— 正文一步都没动")
     else:
-        payload["note"] = payload["note"] or "没查成：正文没有交给任何人（不是「送到了」）"
+        payload["note"] = ("没发出去：没查成 —— "
+                           + (payload["error"] or "正文没有交给任何人（这不是「送到了」）"))
     return ok(payload, **payload)
 
 

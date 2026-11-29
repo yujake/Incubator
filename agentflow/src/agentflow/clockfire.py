@@ -59,6 +59,7 @@ from .clockpatrol import (  # noqa: F401 — 这些名字由 clockpatrol 定义
     patrol_section,
     patrol_sop_text,
 )
+from .clockrearm import _rearm_deferred
 from .clockrun import (  # noqa: F401 — 这些名字由 clockrun 定义
     _BOOKS,
     _PROBE_CALLS,
@@ -614,20 +615,26 @@ def fire_due(workspace: str | Path | None = None) -> dict[str, Any]:
                        probes=_PROBE_CALLS[0] - probes_before, bucket=bucket,
                        reading=reading, reconcile=0, early_exit=False)
             continue
-        # 全表对账（第一拍 / 对账到点 / 时钟没走动 / 读不全）：与改前逐字相同。
+        # 全表对账（第一拍 / 对账到点 / 时钟没走动 / 读不全）：与改前逐字相同
+        # —— 除了"被推迟的那几条要重新进热表"这一件（见 `_rearm_deferred`）。
         pending = bucket.pending()
         targets = _probe_targets(pending)
+        deferred_here: list[Timer] = []
         for timer in pending:
             key = _target_key(timer)
             reason, detail = timer.due_reason(reading, targets.get(key))
             if not reason:
                 _remember_wait_state(bucket, timer, targets.get(key), detail)
                 continue
-            _deliver_one(bucket, timer, reason, detail, reading, report)
+            if not _deliver_one(bucket, timer, reason, detail, reading, report):
+                # 与堆路径同一处置（上面那两处 `mark_hot`）：没投成的那一条仍然是
+                # 到点的。全表对账之后热表要清空，所以这里先收着、清完再放回去。
+                deferred_here.append(timer)
         report["periodic_fired"].extend(
             _fire_periodics(bucket, reading, report))
         # 对账已经把每一条都判过一遍 => 热表清空（它的意义是"判过、还没投"）。
         bucket.clear_hot()
+        _rearm_deferred(bucket, deferred_here)
         bucket.mark_reconciled(reading)
         _cost_note(root, source="fire_due", checked=True, reason="",
                    scan_ms=(time.perf_counter() - started) * 1000.0,

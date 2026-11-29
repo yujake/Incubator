@@ -1654,8 +1654,148 @@ def running_loops(root: str | Path) -> dict[str, Any]:
                               "的残留，不能只凭它就断定\"有人在跑\"")}
 
 
+def live_loop_reading(root: str | Path, *, role: str = "",
+                      sid: str = "") -> dict[str, Any]:
+    """同一个 (角色, 会话) 上已经有一个在跑的循环吗（`run_start` 的唯一判据）。
+
+    真机根因（`temp/fmc/REPORT.md` R5 / 建议 3，`projects/ode-cdc`）：14:24:11 又起了
+    一个 M 循环，与 09:11:08 那一趟同一个 `task_id`、步序逐拍交错（2 条
+    `agent_run_start`、1 条 `agent_run_end`、2 次 `task_end`）。而台账里那一行早已被
+    `dispose` 写成 `cancelled`（14:21:44）⇒ 台账终态不能当"没有循环在跑"的判据。
+    所以这里读的是"活的循环"，两路取并集（与 :func:`running_loops` 同一套纪律）：
+
+    1. 会话面：这一趟会话里该角色最后一条 `agent_run_start` 之后没有对应的
+       `agent_run_end`（按 `(role, task_id)` 配平，老会话退回按角色配平）；
+       带 `resume_refused` 的 start 不算起点（它一步都没跑）；
+    2. 进程面：`runs/*.pid` 里登记着、且 `alive()` 为真的进程（比会话面强的证据）。
+
+    与 :func:`running_loops` 的差别只有一处、是刻意的：它读一个会话（`sid`），
+    因为"同一个 task"的粒度就是这一次会话 —— 同一角色换一个会话是另一趟，不是并发。
+
+    三态（不许折平）：
+    - `checked=False`：这一趟的会话读不成。此时没有活着的进程登记 ⇒ 不据此拒
+      （"没查成"不是"有人"），`reason` 写明没查成；有活着的进程登记 ⇒ 按在飞报
+      （进程面证据独立于会话面）；
+    - `checked=True` 且 `live` 非空：真的有人在跑（拒信点名 `sid` / `pid` / 起始时刻）；
+    - `checked=True` 且 `live` 空：没人跑。
+
+    返回 `{"checked","role","sid","live","stale","answer","reason","evidence_note"}`；
+    `live` 每一行 `{"role","sid","task_id","since","instance","pid","pid_alive","evidence"}`。
+    """
+    want_role = str(role or "")
+    want_sid = str(sid or "")
+    out: dict[str, Any] = {
+        "checked": True, "role": want_role, "sid": want_sid,
+        "live": [], "stale": [], "answer": "没有", "reason": "",
+        "evidence_note": ("live 每一行带 evidence（会话面 / 进程面）：只有会话面证据的行，"
+                          "可能是强杀/退出后没写 agent_run_end 的残留；进程面是更强的证据"),
+    }
+    # ---- 进程面：这一趟会话登记过、且真的活着的进程（与角色对齐）----
+    alive_pids: list[dict[str, Any]] = []
+    registered = 0
+    for entry in _registered_pids(root):
+        if str(entry.get("sid") or "") != want_sid:
+            continue
+        registered += 1
+        pid = int(entry.get("pid") or 0)
+        if not alive(pid):
+            continue
+        if want_role and str(entry.get("role") or "") != want_role:
+            continue
+        alive_pids.append({**entry, "evidence": "进程面"})
+    sid_dead = bool(registered) and not alive_pids
+    # ---- 会话面：按 (role, task_id) 配平 ----
+    from . import sessions as _SESS
+    events: list[dict[str, Any]] = []
+    problems: list[str] = []
+    if want_sid:
+        events, problems = _SESS.read_session(root, want_sid)
+    else:
+        problems = ["没给会话号（判不了这一趟是哪一个会话）"]
+    if problems:
+        out["checked"] = False
+        out["reason"] = f"会话 {want_sid or '（空）'} 读不成：{problems[0]}"
+        if alive_pids:
+            # 进程面独立成立：会话读不成不改变"有一个活着的进程"。
+            out.update(live=list(alive_pids), answer="有")
+        return out
+    open_rows: dict[tuple[str, str], dict[str, Any]] = {}
+    closed_keys: set[tuple[str, str]] = set()
+    legacy_start: dict[str, dict[str, Any]] = {}
+    legacy_closed: set[str] = set()
+    for e in events:
+        r = str(e.get("role") or "")
+        kind = e.get("kind")
+        tid = str(e.get("task_id") or "")
+        if kind == "agent_run_start":
+            if e.get("resume_refused"):
+                continue
+            if tid:
+                open_rows[(r, tid)] = e
+                closed_keys.discard((r, tid))
+            else:
+                legacy_start[r] = e
+                legacy_closed.discard(r)
+        elif kind == "agent_run_end":
+            if tid:
+                closed_keys.add((r, tid))
+            else:
+                legacy_closed.add(r)
+                for k in [k for k in open_rows if k[0] == r]:
+                    closed_keys.add(k)
+    live_pid_by_role: dict[str, dict[str, Any]] = {}
+    for p in alive_pids:
+        live_pid_by_role.setdefault(str(p.get("role") or ""), p)
+    live: list[dict[str, Any]] = []
+    stale: list[dict[str, Any]] = []
+    for (r, tid), start in open_rows.items():
+        if (r, tid) in closed_keys:
+            continue
+        if want_role and r != want_role:
+            continue
+        row = {"role": r, "sid": want_sid, "task_id": tid,
+               "since": str(start.get("ts") or ""),
+               "instance": str(start.get("instance") or ""),
+               "pid": int((live_pid_by_role.get(r) or {}).get("pid") or 0),
+               "pid_alive": False, "evidence": "会话面"}
+        if row["pid"]:
+            row["pid_alive"] = True
+        if sid_dead and not row["pid"]:
+            # 这一趟登记的进程全都不在了 ⇒ 那些"没关的行"是死读数（与 running_loops 同口径）
+            stale.append({**row, "why": "这一趟登记的进程已经不在了"
+                                        "（强杀 / 进程退出没写 agent_run_end）⇒ 不算在飞"})
+            continue
+        live.append(row)
+    for r, start in legacy_start.items():
+        if r in legacy_closed:
+            continue
+        if want_role and r != want_role:
+            continue
+        legacy_pid = int((live_pid_by_role.get(r) or {}).get("pid") or 0)
+        row = {"role": r, "sid": want_sid, "task_id": "",
+               "since": str(start.get("ts") or ""),
+               "instance": str(start.get("instance") or ""),
+               "pid": legacy_pid, "pid_alive": bool(legacy_pid),
+               "evidence": "会话面"}
+        if sid_dead and not row["pid"]:
+            stale.append({**row, "why": "同上：进程全不在 ⇒ 不算在飞"})
+            continue
+        live.append(row)
+    out["live"] = live
+    out["stale"] = stale
+    out["answer"] = "有" if (live or alive_pids) else "没有"
+    # 进程面有、会话面配不上的（例如会话里那条 start 已经写了 end 而进程还在）：
+    # 它是"盘上有活进程"这条独立证据，原文报出去，但不冒充"同一个 task 的循环"。
+    if alive_pids:
+        for p in alive_pids:
+            if not any(str(x.get("pid") or "") == str(p.get("pid") or "") for x in live):
+                out.setdefault("process_only", []).append(p)
+    return out
+
+
 def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
-                          all_runs: bool = False) -> dict[str, Any]:
+                          all_runs: bool = False,
+                          task_ids: "set[str] | None" = None) -> dict[str, Any]:
     """优雅停止：把这一趟还没做完的任务与委托由框架翻成 `block`。
 
     口径：接收到停的时候，剩余任务委托状态自动变成 block，最终由 M 整理汇报用户。
@@ -1685,7 +1825,12 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
     except Exception as exc:  # noqa: BLE001 —— 读不到是"没查成"
         return {"checked": False, "blocked": [], "blocked_items": [], "why": why,
                 "reason": f"tasks 读不到：{type(exc).__name__}: {exc}"}
-    if all_runs:
+    if task_ids is not None:
+        # 子树停（2026-11-28，fmc R1）：只翻那一支里的行。给空集 = 一个都不翻
+        # （不退回 all_runs —— 那会把"停 D 一支"变成"停整棵树"）。
+        _allow = {str(x) for x in task_ids}
+        targets = [r for r in rows if str(r.get("task_id") or "") in _allow]
+    elif all_runs:
         # 主控那条优雅停止操作要停的是整趟（它的树就是工作区里这一趟的全部召唤）
         # ⇒ 按"所有还没终态的行"翻，而不是只翻自己那一条与直接子代。
         targets = rows
@@ -1709,7 +1854,14 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
                     "queued", "claimed", "seen"):
                 patch["item_state"] = "block"
                 blocked_items.append(str(r.get("task_id") or ""))
-            tx.upsert("tasks", S.Task(**patch).to_dict())
+            # 2026-11-29（FIX27）：本批别的修路把这里从 `S.Task(**patch)` 误写成
+            # `S.Task(patch)`（丢掉 `**`）—— 整行字典被当成 `task_id`，而 `role` /
+            # `action` 一直是 `schema.Task` 的必填格 ⇒ `TypeError`（不是签名变了）。
+            # 这里是「读一行 → 改三格 → 写回」，与 `conductor.py` 各处的写回同一写法：
+            # 只把 Task 认得的键传进去，别的键（若有）不进构造函数。
+            tx.upsert("tasks", S.Task(
+                **{k: v for k, v in patch.items()
+                   if k in S.Task.__dataclass_fields__}).to_dict())
             blocked.append(str(r.get("task_id") or ""))
     return {"checked": True, "blocked": blocked, "blocked_items": blocked_items, "why": why,
             "reason": f"{len(blocked)} 条任务/委托翻了 block"}

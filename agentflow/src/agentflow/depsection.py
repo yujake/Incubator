@@ -230,6 +230,11 @@ REFUSED_TABLE_DISAGREES = "deps_table_disagrees_with_proof"
 #: 依赖段那一行"用在哪一步"与证明正文那一步的 `cites` 对不上（表述错误里的 b 类）。
 #: 这个字面量此前只是两个调用点各写的，现在收成一个常量（值一个字不改）。
 REFUSED_STEP_MISMATCH = "dependency_step_mismatch"
+#: 正文（`## 证明`）读不出来（没交正文 / 稿里没有这一节）、而依赖表是空的 ⇒ 受控拒。
+#: 三态里的「没读到」：不许折成「正文没有引用」——后者才是「空表 = 声明」的合法形态。
+#: 2026-11-28：`deps_missing_reading` 早就把「带正文而依赖 0 行」读成「说不一致」，
+#: 但读数不拦人；这一格把它变成空表两种形态之间的机械闸（扫了确实是空 / 没扫成）。
+REFUSED_EMPTY_TABLE_UNREADABLE = "dependency_empty_table_body_unreadable"
 
 #: 引文与被引命题的原文对不上（表述错误里的 a 类：引错内容）。
 #:
@@ -275,6 +280,7 @@ CITATION_KIND_LABELS: dict[str, str] = {
     REFUSED_QUOTE_MISMATCH: "表述错误·引文与被引命题的原文对不上",
     REFUSED_SECTION: "依赖段读不懂（格式不对）",
     REFUSED_SECTION_MISSING: "依赖段缺失（正文引了、手稿里没有这一节）",
+    REFUSED_EMPTY_TABLE_UNREADABLE: "正文读不出来（空表判不了）",
 }
 
 #: `manuscript_not_washed` 的下一步。
@@ -1475,6 +1481,114 @@ def dependency_consistency_problem(
     if not got:
         return "", ""
     return str(got[0]["kind"]), "；".join(str(f["detail"]) for f in got)
+
+
+#: 拒信里点名前几条引用（业主口径：列前 5 个足够定位，其余的用总数收口）。
+EMPTY_TABLE_SHOWN_REFS = 5
+
+
+def empty_table_with_citations_reason(refs: Iterable[Any]) -> str:
+    """「正文引了 N 条 `stmt:`、而依赖表是空的」的拒信正文（一处实现，两个入口共用）。
+
+    拒信必须一次说清三件事（读的人照着就能改对，不必回去数）：
+    ① 正文引用了哪几个号（列前 5 个，多出来的用总数收口）；
+    ② 依赖表是空的（0 行）—— 空表只有在正文一条 `stmt:` 都没点时才是合法声明；
+    ③ 怎么补：每一行按「引用原话 / 命题号 / 用在哪一步」补上再交。
+    """
+    ids = [str(x).strip() for x in (refs or ()) if str(x).strip()]
+    shown = ids[:EMPTY_TABLE_SHOWN_REFS]
+    listed = "、".join(f"stmt:{x}" for x in shown)
+    more = f" 等 {len(ids)} 条" if len(ids) > len(shown) else ""
+    return (
+        f"正文引用了 {len(ids)} 条 `stmt:` 号（前 {len(shown)} 个：{listed}{more}），"
+        "而交来的依赖表是空的（0 行）⇒ 表与正文说的不是同一件事。"
+        "空表只有在正文一条 `stmt:` 都没点时才是合法声明；"
+        "请把每一行按「引用原话 / 命题号 / 用在哪一步」补上再交"
+        "（正文里写 `stmt:…` 不等于登记了依赖：框架只读 `## 依赖` 那张三列表）")
+
+
+def empty_table_reading(*, refs: Iterable[Any] = (), dependency_rows: Any = (),
+                        proof_state: str = "") -> dict[str, Any]:
+    """「正文点了 `stmt:`、而依赖行是空的」这一形态的三态判据（唯一实现）。
+
+    ## 为什么必须有这一道闸（2026-11-28，真机 `projects/ode-cdc` 的读数）
+
+    那一趟 `statements` 71 条、`derived_from` 全空，`dependencies` 7 行全是文献引用
+    （`source_stmt_id` 0 条）—— 稿的 `## 依赖` 表是空的，被当成「这一份证明没有引用
+    任何在册命题」的合法声明，而它的 `## 证明` 正文里明明写着 `stmt:NNNNNN`。
+    空表于是成了最省事的收尾：命题→命题的边一条都不会有，"依赖深度 0" 就是这么来的。
+
+    ## 三态（不折平）
+
+    | `state` | 什么时候 | `ok` |
+    |---|---|---|
+    | `table_has_rows` | 交来的依赖行非空 ⇒ 这一格不适用 | True |
+    | `no_cites` | 表空、而正文一条 `stmt:` 都没点 | True（合法声明） |
+    | `cites_without_rows` | 表空、正文点了 N 条 `stmt:` | False + `REFUSED_TABLE_DISAGREES` |
+    | `body_unreadable` | 表空、而正文读不出来（`proof_state != present`） | False + `REFUSED_EMPTY_TABLE_UNREADABLE` |
+
+    `body_unreadable` 走受控拒而不是放行：把「没读到正文」折成「正文没有引用」，
+    正好让一张漏写的空表静默通过 —— 那正是这道闸要堵的形态。调用方若拿不出正文，
+    应当去补正文（不是把空表读成声明）。
+
+    ## `proof_state` 的缺省
+
+    传空串 = 调用方没给这一格（旧调用面 / 夹具）⇒ 不因它拒；给了就必须是
+    :data:`PROOF_PRESENT` 才继续往下判。真读稿的两条入口
+    （`manuscriptintake._extract_dependencies` 与 :func:`empty_table_problem`）都会给。
+    """
+    rows = [r for r in (dependency_rows or ()) if isinstance(r, Mapping)]
+    ids = [str(x).strip() for x in (refs or ()) if str(x).strip()]
+    out: dict[str, Any] = {
+        "checked": True, "ok": True, "state": "table_has_rows", "refused": "",
+        "reason": "", "refs": ids, "shown": [], "total": len(ids),
+    }
+    if rows:
+        out["reason"] = f"交来的依赖行有 {len(rows)} 行 ⇒ 这一格不适用（只判空表）"
+        return out
+    if proof_state and proof_state != PROOF_PRESENT:
+        out.update(
+            checked=False, ok=False, state="body_unreadable",
+            refused=REFUSED_EMPTY_TABLE_UNREADABLE,
+            reason=("依赖表是空的，而证明正文读不出来（稿里没有 `## 证明` 那一节 / "
+                    "没交正文）⇒ 读不出「正文引了谁」，不许把它折成「没有引用」："
+                    "空表只有在正文一条 `stmt:` 都没点时才是合法声明"
+                    "（不拿 `## 依赖` 或整份全文顶替正文）。请把 `## 证明` 那一节"
+                    "补上再交。"))
+        return out
+    if not ids:
+        out["state"] = "no_cites"
+        out["reason"] = ("正文里一条 `stmt:` 引用都没有 ⇒ 空表是合法声明"
+                         "（「扫了、确实是空」，不是「没扫」）")
+        return out
+    shown = ids[:EMPTY_TABLE_SHOWN_REFS]
+    out.update(ok=False, state="cites_without_rows", shown=shown,
+               refused=REFUSED_TABLE_DISAGREES,
+               reason=empty_table_with_citations_reason(ids))
+    return out
+
+
+def empty_table_problem(*, proof_text: Any = "", dependency_rows: Any = ()) -> dict[str, Any]:
+    """把「一份稿的正文 + 它交来的依赖行」喂给 :func:`empty_table_reading`。
+
+    正文的读法与 `## 证明` 那几处同一条口径（:func:`proof_body_reading`）：
+    只认 `## 证明` 那一节；调用方交来的若已经是那一节的正文（整段没有任何 `## `
+    标题）就按它读。整份稿里没有 `## 证明` 那一节（却带着别的标题）⇒ `absent`
+    —— 不拿 `## 依赖` 或整份全文顶替（那会把依赖表里的号读成正文引用，自己给自己作证）。
+    """
+    raw = str(proof_text or "")
+    body = ""
+    state = PROOF_ABSENT
+    if raw.strip():
+        reading = proof_body_reading(raw)
+        state = str(reading.get("state") or PROOF_ABSENT)
+        if reading.get("present"):
+            body = str(reading.get("body") or "")
+        elif not any(heading_level(line) > 0 for line in raw.split("\n")):
+            # 调用方交来的就是 `## 证明` 那一节的正文（没有标题）：按它读。
+            body, state = raw, PROOF_PRESENT
+    return empty_table_reading(refs=stmt_refs(body), dependency_rows=dependency_rows,
+                               proof_state=state)
 
 
 def _section_problem_fix(why: str) -> str:

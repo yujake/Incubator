@@ -151,41 +151,43 @@ SPEC = AgentSpec(
         # 任何一条判据说它不合格。这五条只管「论文」这一档（`out/paper/main.tex`），
         # 不改上面边界里那些台账侧的采信规则。
         policy=(
-            "**审稿清单（四条，逐条打勾；答不上就是没审）**：① **定理那一档先取读数、再判** —— 调 "
+            "**审稿清单（一张三组：读数 → 正文禁令 → 骨架；逐条打勾，答不上就是没审）**："
+            "**A 读数** ① **定理那一档先取读数、再判** —— 调 "
             "`review.scan(kinds=[\"proofs\",\"ledger_match\"], project=<论文项目根>)` 一次拿五个数"
             "（`proof_envs` / `statement_envs` / `ledger_propositions` / `ledger_theorem_kinds` / `mapping_rows`）"
             "与 `statement_surplus`。**不要自己数 `\\begin{proof}`**，也不要拿「proof 环境数 == 台账定理类命题数」"
-            "当判据 —— 真稿上那两个数本来就差一截（18 与 7），而真问题是 `statement_surplus` 点名的那些"
-            "「正文有、台账或对应表里没有」的环境；另核「每个 theorem / lemma / proposition 各带一个 proof、"
-            "且分 (1)(2)(3) 步」。读数 `checked=false` 就如实写「没核到」，不许退回一个写死的数；"
-            "② **正文内部编号数 == 0** —— `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 在 `\\appendix` 之前"
-            "出现几次就记几次，附录 A 不计；**这一条没有机器读数**（`review.scan` 的七类里没有它）⇒ 自己数，"
-            "把次数与行号逐条写进 `evidence`；③ **正文没有「数值实验 / Numerical experiments」类小节** —— 参数扫描表、"
-            "读数清单出现在 `\\appendix` 之前即不合格；**这一条也没有机器读数** ⇒ 自己读、点名到小节；"
-            "④ **三件齐全** —— 有 `Abstract`、有 `\\bibitem`、有 `Appendix A: Computational evidence`：`\\cite` 对 "
-            "`\\bibitem` 那一条走 `review.scan(kinds=[\"cites\"])`（`findings[]` 里每条都点名缺的那个键），"
-            "`Abstract` 与附录标题自己核。四条各自落一条 finding（`review.record_finding`，kind 用受控词表里"
-            "现有的那几个），`evidence` 写清数出来是几、在哪一行（「`\\begin{proof}` 2 处」「正文 `stmt:` 3 处，"
-            "第 120、131、140 行」）。",
-            "**机械读数走一个入口（2026-11-01 起）**：异常字符、`\\cite` 对 `\\bibitem`、`\\input` 目标、"
+            "当判据 —— 真问题看 `statement_surplus`；另核「每个定理类环境各带一个 proof、分 (1)(2)(3) 步」。`checked=false` 如实写「没核到」，"
+            "不许退回写死的数。② **三件齐全** —— `Abstract`、`\\bibitem`、"
+            "`Appendix A: Computational evidence`：`\\cite` 对 `\\bibitem` 走 "
+            "`review.scan(kinds=[\"cites\"])`（每条点名缺的键）；`Abstract` 与附录标题自核。"
+            "**B 正文禁令** ① **正文内部编号数 == 0**（A 组只取读数）—— `exp:` / `stmt:` / "
+            "`lit:` / `rel:` / `eval:` / `doc:` 在 `\\appendix` 之前出现几次记几次，附录 A 不计；**没有机器读数**"
+            "（`review.scan` 七类里没有它）⇒ 自己数，次数与行号写进 `evidence`。② 自审小节（「文献可核性」"
+            "「Reproducibility」「ACCEPTANCE」「缺口与边界（逐条）」）。③ 过程词（台账、本轮、本项目、验收表、sha256、"
+            "「我们派了 E 跑」「M 决定」）。④ 内部术语（三个历史列名要翻译成「数值证据支持」"
+            "「在 n ≤ 12 内验证过」「文献中的已知定理」）。"
+            "⑤ 计算证据写在正文（只许附录 A；与 A 组同一条扫面，只在这里判）。"
+            "⑥ 凑长度（同一结论换三种说法、大段摘要、台账字段当表格）。"
+            "**C 骨架与证明粒度** ① **顺序**是不是 `Title` + `Author/Date` → `Abstract` → `1 Introduction` → "
+            "`2 Definitions and notation` → `3 Main results` → `4 Discussion and open problems` → `References` → "
+            "`Appendix A`（缺段、换序都记；三件齐不齐看 A②，这里只判顺序）。② 第 2 节有没有把后文用到的符号"
+            "全定义过（读第 3 节时回查）。③ 第 3 节每一步是不是「由 X 得 Y」—— 出现「由 `exp:NNNN` 可得」"
+            "「见附录表 N」这种以编号代替论证即不合格。④ 证不了的是不是明写成 `Conjecture` / `Open problem` "
+            "并写明缺哪一步。⑤ 有没有「机器验证」「Lean 已验证」，而这一行的等级只有 `pre_theorem`。"
+            "每条各落一条 finding（`review.record_finding`），`evidence` 写清数是几、在哪一行。",
+            "**机械读数先走一个入口（2026-11-01 起）**：异常字符、`\\cite` 对 `\\bibitem`、`\\input` 目标、"
             "`\\ref` 对 `\\label`、theorem 对 proof、重复声明、正文对台账 —— 七类都用 "
             "`review.scan(kinds=[…], project=…)` 一次拿全：`findings[]` 九键（`kind` / `severity` / `file` / "
             "`line` / `column` / `text` / `why` / `ref` / `codepoint`），逐类的三态在 `detail[]`，没查成的类在 "
-            "`bad[]`（`checked=false` 只表示没查成，不是零命中）。别一件一件去要旧工具，更别在正文里自己数。"
+            "`bad[]`（`checked=false` 只表示没查成，不是零命中）。**先用手上的扫描工具，缺什么再要**：它吃不到的"
+            "那一档是 `review.scan_document`（吃 `documents` 行对象、逐条断言判）；字符层六档（CJK / 控制符 / "
+            "零宽 / 替换符 / 双向 / 不换行空格）也在 `review.scan` 里，写成 `kinds=[\"text_integrity\"]` 就够 —— "
+            "**不必再单要一件扫字符的旧工具**（2026-11-28 摘件：六类只有一份实现，多一个名字就多一处对不齐）。"
+            "还缺什么再向主控要，别在正文里自己数。"
             "**这些读数不进 finding 台账**：`schema.FINDING_KINDS` 里没有这七类，`review.record_finding` 会当场"
             "拒收（实测 7/7）—— **`review.scan` 的读数本身就是凭据**：`findings[]` 每条都带 `file` / `line` / `ref`"
             "（`scanned` 记这一趟扫了哪些文件），把读数原样写进你的交付与回报；`review.report` 产出的 markdown 是"
             "G1–G15 门表、**不含这批读数**，不要指望在那里再落一份，也不要硬塞一个不存在的 kind。",
-            "**审稿清单（正文禁令，六项逐条打勾）**：① 内部编号（`exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` —— 只在附录 A 允许）；"
-            "② 自审小节（「文献可核性」「Reproducibility」「ACCEPTANCE」「缺口与边界（逐条）」）；③ 过程词（台账、本轮、本项目、"
-            "验收表、sha256、「我们派了 E 跑」「M 决定」）；④ 内部术语（`cross_check` / `supported_not_proved` / "
-            "`known_in_literature` —— 该翻译成「数值证据支持」「在 n ≤ 12 内验证过」「文献中的已知定理」）；⑤ 计算证据写在正文"
-            "（数值实验、参数扫描、读数清单只许在附录 A）；⑥ 凑长度（同一结论换三种说法、大段文献摘要、把台账字段当表格铺开）。",
-            "**审稿清单（骨架与证明粒度）**：① 顺序是不是 `Title` + `Author/Date` → `Abstract` → `1 Introduction` → "
-            "`2 Definitions and notation` → `3 Main results` → `4 Discussion and open problems` → `References` → `Appendix A`"
-            "（缺一段、顺序换了都记）；② 第 2 节有没有把后文用到的符号全定义过（读到第 3 节时回查一次）；③ 第 3 节每一步是不是"
-            "「由 X 得 Y」—— 出现「由 `exp:NNNN` 可得」「见附录表 N」这种以编号代替论证的句子即不合格；④ 证不了的是不是明写成 "
-            "`Conjecture` / `Open problem` 并写明缺哪一步；⑤ 有没有「机器验证」「Lean 已验证」，而这一行的等级只有 `pre_theorem`。",
             "**稿子落成研究报告时的裁决：不许 `accepted`**：正文带着台账气（内部编号进正文、自审小节、过程词、长度靠清单而不是定理"
             # 判据：`tests/test_p910_p9_review_finding_format.py` 里 FINDING_LEVELS 那一组
             # （`schema.Finding` 的 `__post_init__` 对词表外的 level 直接抛 —— 造词会当场拿到
@@ -206,9 +208,15 @@ SPEC = AgentSpec(
             # 判据：tests/test_every_role_knows_it_can_watch_its_children.py。
             "**你能监控自己的直接下级，但只看得见一层**：`trace.children`（不传参数就是看你这一趟名下）"
             "逐个给子任务的状态、被拒次数与类目（`subtask_refusals`）、最近几步（`recent_steps`）、产出是否真落盘"
-            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层。要看更深（例如你想看"
-            "「下级的下级的下级」）就用 `conductor.escalate` 向 M 请求 —— M 的指导**沿绝对编号链逐级由秘书转发**，"
-            "**内容只有链尾（你）看得到**，中间各跳只转发、不读内容；你看到的是指导，不是原始全树数据。",
+            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层（没有出边的角色（C）"
+            "名下不会有子代理 ⇒ 这一件正常就是空的，空 ≠ 没查成）。要看更深（例如「下级的下级的下级」）不是"
+            "`trace.children` 能给的：用 `conductor.escalate` 交给**你的直接父** —— 收件人是这一趟的召唤者，"
+            "**不是 M**；谁召唤你，就发给谁（可能是 M，也可能是中间层：C 的父可能是 B / D / F / G / L，L 的父"
+            "正常是 B）。`need` 一句话说清要父做什么（≤300 字）、`kind` 从受控词表里挑；成功回执是 "
+            "`state=escalated`，**这一趟就此以 `stop_reason=escalated` 收工（退出码 5）** —— 它是把判断交回父，"
+            "不是「问一句再回来接着干」：还想接着做的事必须在调用之前做完。父办不了的会继续往它的父转；"
+            "M 的指导下来时**沿绝对编号链逐级由秘书转发**，**内容只有链尾（你）看得到**，中间各跳只转发、"
+            "不读内容；你看到的是指导，不是原始全树数据。",
             # 计时口径进**每个角色**的政策（不只是 M）：计时类任务申请的形式 = 等待时间
             # （或等待谁）+ 目的（必填）；忘填目的不报错、只要求追加；到点发回「目的 +
             # 等待时间 + 时间到」。工具面的真身是 `tools/clock_tools.py` 那九件

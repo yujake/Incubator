@@ -46,8 +46,17 @@ from .base import ToolRegistry, ToolSpec, fail, ok, tool
 from .doc_tools import OVERCLAIM_MARKERS, dependencies_for_doc, guard_result as _guard_result
 
 #: H 审校；G 需要看到发现才能修订（看不到发现的 G 无法闭环）；
-#: F/D 需要知道哪些结论还带着未闭合的发现。
-_ROLES = ("H", "G", "F", "D")
+#: D 需要知道哪些结论还带着未闭合的发现。
+#:
+#: 2026-11-28（FIXFUSAGE）：**F 摘掉**（本模块只有 `review.scan_document` /
+#: `review.list_findings` 两件的角色面是 `_ROLES`，其余是 `_WRITER_ROLES`）。真机读数：
+#: 9 趟 / 214 次工具调用，`review.*` 两件 0 —— 但理由不是 0：两件都吃 `documents`
+#: 那一族的行（`review.list_findings` 要 `doc_id`；`scan_document` 要稿件对象），
+#: 而 F 没有、也不该有 `documents` 行（写集里没有它，产物是 `manuscripts/F/f-proof-*`）。
+#: 审 F 的稿的入口是 V 的 `verify_proof`；稿里依赖面的机械闸在 B 读稿那一步
+#: （`dependency_section_missing` / `citation_below_proof_review`），F 的 policy 都在教。
+#: 判据：`tests/test_f_three_groups_have_one_disposition.py`。
+_ROLES = ("H", "G", "D")
 
 #: 写盘入口的角色。刻意只挂 H：写发现是审校者的本职，而不是让作者替审校者记账。
 _WRITER_ROLES = ("H",)
@@ -3324,46 +3333,23 @@ def _review_record_finding_tool(_not_wired, store, actor, **kw):
     )
 
 
-@tool(
-    "review.scan_text_integrity",
-    (
-        "扫文本里的异常字符（CJK 混入、控制符、零宽、替换符、双向、不换行空格），"
-        "逐条给位置与码位；读不成如实报 checked=False，不是零命中"
-    ),
-    {
-        "type": "object",
-        "properties": {
-            "paths": {
-                "type": "array",
-                "items": {"type": "string"},
-                "description": "工作区内的相对路径（文件或目录；目录递归 .tex/.md/.txt/.bib）",
-            },
-            "limit": {
-                "type": "integer",
-                "minimum": 1,
-                "description": ("这一次最多返回多少条 findings（缺省 200）；"
-                                "counts 是盘上的真总数，不受它限制"),
-            },
-        },
-        "required": ["paths"],
-        "additionalProperties": False,
-    },
-    side_effect="read",
-    roles=("H",),
-    scenario="怀疑正文或草稿混进不可见字符时（manuscripts/、work/）",
-    example="扫一个目录；读不成如实报 checked=False，不是零命中",
-    example_code='review.scan_text_integrity(paths=["out/package"])',
-    returns="{'checked','reason','scanned','findings','counts','detail'}",
-    tags=("review", "read", "gate"),
-)
-def _review_scan_text_integrity_tool(root, paths, limit=None):
-    """`review.scan_text_integrity` 的工具体（注入值是工作区根 `root`）。
-
-    返回值就是 `scan_text_integrity()` 的那六个键，一个不多一个不少：
-    三条路径（扫成 / 一条都没扫成 / 部分扫成）的键集必须一致，否则调用方
-    得先判 `ok` 才知道能不能读 `counts` —— 那正是三态纪律要避免的形态。
-    """
-    return ok(scan_text_integrity(root, paths, limit=limit))
+#: 2026-11-28（横切审计 `temp/audit-ghv` §6 第 5 条）：`review.scan_text_integrity` 摘件。
+#:
+#: 为什么摘：它与 `review.scan(kinds=["text_integrity"])` 是**同一份实现**（`scan` 的
+#: `kinds` 七类里第一类就是它，`_review_scan_tool` 直接按引用调用
+#: :func:`scan_text_integrity`），而 H 的教法从 2026-11-01 起就写着"机械读数走一个入口"
+#: —— 面里留着一件旧工具，等于教法与面互相打脸。真机读数：`review.scan` 75 次、
+#: `review.scan_document` 35 次，而这一件 15 次且**正文教法 0 次**（教档探针的读数）。
+#:
+#: 六类字符的判据一个字没动，只是不再有第二个名字：实现仍在本模块
+#: :func:`scan_text_integrity`，入口只剩 `review.scan(kinds=["text_integrity"])`
+#: 与吃稿件行的 `review.scan_document`。判据见
+#: `tests/test_fixleft_loop_kind_review_pending.py` 的 f（H 面不含该件）与 g（真跑一次
+#: 统一入口，六类读数与旧实现逐格相同）。
+#:
+#: 为什么不在 `roles` 里只去掉 H：`roles=("H",)` 去掉之后就只剩一条"没有角色的工具"
+#: （`for_role` 谁都拿不到、`build_registry` 照样登记），那是"摘了名字却没摘面"的形态
+#: —— 下一个人会以为它还活着。摘件 = 声明与装配清单一起摘。
 
 
 #: `review.scan` 这一趟真的接上了的类（块 1 只接 `text_integrity`，块 2 扩到七类）。
@@ -3439,8 +3425,8 @@ def _review_scan_tool(root, kinds, paths=None, project=None, limit=None):
     """`review.scan` 的工具体（注入值是工作区根 `root`）。
 
     这一层只做三件工具层该做的事，读数一律由 `texaudit.scan_tex()` 给：
-    ① 路径解析与目录递归（复用 `_resolve_under` / `_expand`，与 `review.scan_text_integrity`
-    同一道闸 —— 只读不等于无边界）；② 解析失败逐条记成 `path_problems`（不静默跳过）；
+    ① 路径解析与目录递归（复用 `_resolve_under` / `_expand`，与字符层扫描
+    （`scan_text_integrity` 纯函数）同一道闸 —— 只读不等于无边界）；② 解析失败逐条记成 `path_problems`（不静默跳过）；
     ③ 把 `scan_text_integrity` 这件既有实现按引用传进去（六类字符只有一份实现，
     这里不另写一套）。
     """
@@ -3488,11 +3474,10 @@ def _review_scan_tool(root, kinds, paths=None, project=None, limit=None):
 _READ_TOOL_FUNCTIONS: tuple[tuple[Callable[..., Any], tuple[str, ...]], ...] = (
     (_review_scan_document_tool, ()),
     (_review_list_findings_tool, ('_not_wired', 'store')),
-    # 2026-10-30（业主：「给 H 加个工具审」）：唯一一件要工作区根的审校工具 ——
-    # 其余四件的输入都是台账行或稿件对象，只有它按相对路径去盘上读正文。
-    (_review_scan_text_integrity_tool, ('root',)),
     # 2026-11-01（业主：「将 H 的所有机械扫描工具统一成一个方便 H 使用」）：
     # 统一入口。默认面因此多一件只读工具（两条写死名单的判据要有人认一次账）。
+    # 2026-11-28：`review.scan_text_integrity` 已摘件（理由见它原来那个声明位置的注释）——
+    # 字符层六类就在这一件的 `kinds` 里，不再有第二个名字。
     (_review_scan_tool, ('root',)),
 )
 
@@ -3521,10 +3506,11 @@ def register(
 ) -> None:
     """装配审校工具。
 
-    `root`（2026-10-30 加）：工作区根，只喂给 `review.scan_text_integrity` 那一件
-    —— 它按相对路径去盘上读正文，其余四件的输入是台账行或稿件对象，不需要根。
+    `root`（2026-10-30 加）：工作区根，喂给 `review.scan` 那一件（它按相对路径去盘上
+    读正文；字符层 `text_integrity` 也是它调的）；2026-11-28 起不再有第二件吃根的工具
+    —— 其余三件的输入是台账行或稿件对象，不需要根。
     由 `build_registry` 的装配期注入（`deps["workspace_root"]`）；直接调
-    `register()` 而不给根时那件工具会如实报 `checked=False`（「没查成」），
+    `register()` 而不给根时那一类会如实报 `checked=False`（「没查成」），
     不会静默按当前工作目录去读一个别的项目。
 
     ## 为什么写工具默认不注册

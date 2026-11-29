@@ -36,367 +36,17 @@
 from __future__ import annotations
 
 import contextvars
+import datetime
 import subprocess
 import threading
 import time
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
-
-
-class CancelRequested(Exception):
-    """协作式取消信号。
-
-    它不是错误。`Conductor` 抓到它之后写的是
-    `status="cancelled"`（不是 `failed`）—— 见 `schema.TASK_STATUSES` 的说明：
-    `done` 与 `failed`/`cancelled` 必须分开，否则无法回答"这条结论是在一次
-    成功完成的召唤里产出的、还是在一次崩溃里被顺手写下的"。
-
-    继承 `Exception` 而不是 `BaseException`：它需要能被普通的
-    `except Exception` 边界捕获（否则会穿过 `finish()` 的兜底逻辑，
-    让任务永远停在 running —— 一个僵尸）。
-    """
-
-    def __init__(self, reason: str = "cancelled") -> None:
-        super().__init__(reason)
-        self.reason = reason
-
-
-@dataclass(frozen=True)
-class CancelReason:
-    """一次取消的完整理由。没有任何字段可以是"猜的"。"""
-
-    #: 受控的原因词。自由文本的原因无法统计，也无法被 verify 检查。
-    code: str
-    #: 人可读的补充说明。
-    detail: str = ""
-    #: 结果是否已知。被中途砍掉的任务它必须是 False ——
-    #: 一个跑了一半的实验可能已经写了半张表，声称它"失败"是过度声称。
-    outcome_known: bool = False
-    #: 谁发起的取消。取值见 `CANCEL_BY_VALUES`（不是硬枚举，理由见那里）。
-    by: str = "unknown"
-
-    def __post_init__(self) -> None:
-        """`code` 必须是受控词表里的一员。
-
-        ## 为什么这一条必须在这里，而不是只在 `Conductor._signal_stop` 里
-
-        `_signal_stop` 早就有 `if code not in CANCEL_CODES: raise ValueError(...)`
-        —— 但那只覆盖编排层那一个入口。`CancelReason` 是公开的值对象，
-        任何地方都能直接构造它，所以不在这里校，编外的 code 就会被原样记下。
-
-        词表自己的 docstring 写着"自由文本的原因无法统计，也无法被 verify 检查"
-        —— 那句话只有在对所有构造路径成立时才是真的。同一族的 `policy.Refusal`
-        在 `__post_init__` 里就拒词表外的值，`CancelReason` 必须同一条强度：
-        同一件纪律两种强度，正是本项目点名的"同一件事两个落位"的形态。
-
-        ## 只校 `code`，刻意不校 `by`
-
-        `by` 回答的是"谁喊的停"，它是一个审计标签：`Conductor.cancel(..., by=...)`
-        是公开参数，调用方用自定义标签标自己是谁（`tests/test_cancellation.py`
-        里有 `by="caller-1"` 这类用法，`CANCEL_BY_VALUES` 的注释逐字写明
-        "不是『别人不许传别的』的闸门"）。把 `by` 也锁成枚举会让审计信息变少
-        —— 抓一条缺陷的时候不许顺手砍掉另一条已登记的约定。
-        """
-        if self.code not in CANCEL_CODES:
-            raise ValueError(
-                f"CancelReason.code={self.code!r} 不在受控词表 {CANCEL_CODES} 里。"
-                "取消的理由必须可枚举：自由文本的原因无法被统计，也无法被 verify 检查"
-                "（`G-10`）。若这是一个新的、真实的停止来源，请先把它登记进 "
-                "`CANCEL_CODES` 并写出它的产出点；不要用自由文本绕过词表。"
-            )
-
-    def to_dict(self) -> dict:
-        return {
-            "code": self.code,
-            "detail": self.detail,
-            "outcome_known": self.outcome_known,
-            "by": self.by,
-        }
-
-
-#: 受控的取消原因。与 `schema.REFUSAL_REASONS` 分开：拒绝是策略的决定，
-#: 取消是外部的决定（人按了停止、时间到了、钱花光了）。
-CANCEL_CODES: tuple[str, ...] = (
-    "user",              # 人/调用方显式取消
-    "deadline",          # 墙钟截止
-    "budget",            # 钱花光了（`budget` 注册表 / M 主动喊停）—— 不是 token
-    "dispose",           # Conductor 被销毁
-    "cancelled",         # 未分类（不要用它：它等于没写原因）
+from typing import Any, Callable, Mapping, Sequence
+from .cancellation_token import (  # noqa: F401 — 实现在 cancellation_token.py
+    CANCEL_BY_VALUES, CANCEL_CODES, CancelReason, CancelRequested, CancelToken,
+    _kill, _wall_at, _wall_now, detail_of,
 )
 
-#: `CancelReason.by` 的受控词表：本模块与 `Conductor` 自己会产出的那些取值。
-#:
-#: 与 `CANCEL_CODES` 是两个字段、两件事，不许互换：
-#: `code` 回答"为什么停"（封闭词表，`Conductor._signal_stop` 会拒绝词表外的 code）；
-#: `by` 回答"谁喊的停"，它是一个审计标签。
-#:
-#: 为什么 `by` 刻意不做成硬枚举（与 `code` 不同）：
-#: `Conductor.cancel(..., by=...)` 是公开参数，调用方用它标自己是谁
-#: （`tests/test_cancellation.py` 里就有 `by="caller-1"` / `by="t1"` 这类
-#: 调用方自定义标签）。把它锁成枚举会拒掉合法的调用方，并且会让"谁喊的停"
-#: 这条审计信息变少，而不是变准。所以这里是"我们自己产出哪些值"的登记，
-#: 不是"别人不许传别的"的闸门。
-#:
-#: 每一条的产出点（改这里时同改，`tests/test_cancellation.py` 有对齐用例）：
-#:   unknown            —— `CancelReason.by` 的默认值（没记谁喊的）
-#:   user               —— `Conductor.cancel` 的默认 `by="user"`
-#:   deadline           —— `CancelToken.reason` 的惰性路径 + `Conductor` 的 `_signal_stop("deadline", ...)`
-#:   budget             —— `agent_loop` 的美元预算停止点（`by="budget"`；不再由
-#:                         `CancelToken` 的 token 预算产出）
-#:   conductor.dispose  —— `Conductor.dispose` 合成终态时
-CANCEL_BY_VALUES: tuple[str, ...] = (
-    "unknown",
-    "user",
-    "deadline",
-    "budget",
-    "conductor.dispose",
-)
-
-
-class CancelToken:
-    """一个可以被多方共享的取消开关。
-
-    ## 线程安全
-
-    `Conductor` 会在主线程 `cancel()`，而 `scheduler` 的工作线程在读
-    `cancelled`。所有读写都在同一把 `threading.Lock` 里 ——
-    不加锁的后果不是"偶尔读到旧值"那么轻：CPython 里 `bool` 赋值是原子的，
-    但"先设 flag 再设 reason"是两步，中间被读到就会得到一个
-    "已取消但没有理由"的状态，而那个状态会被写进台账。
-
-    ## 可选上限
-
-    - `deadline`（单调时钟的绝对时刻）：到点后 `cancelled` 自己变 True，
-      不需要任何人来按按钮。为什么用 `time.monotonic` 而不是墙钟：
-      系统时间被 NTP 往回拨时，墙钟会让"到点"变成"还没到"（或反之），
-      而这种抖动在测试里表现为偶发失败。
-
-    `token_budget` 这一格不存在：本仓「不卡 token，只卡总花销的钱」。
-    不许把它做成强杀路径（`_tokens_used >= _token_budget` ⇒ `cancelled`）：
-    那会把"想得多"变成一种过错。`tokens_used` 仍然记（`consume_tokens`），
-    它只是读数，不再有任何一处在它上面说"停"。
-    钱的闸门在 `tokenmeter.TokenMeter.guard()`（那才是现在唯一会拒绝的地方）。
-    """
-
-    __slots__ = ("_lock", "_reason", "_deadline", "_tokens_used",
-                 "_cancelled_flag", "_spawned")
-
-    def __init__(self, *, deadline: float | None = None) -> None:
-        self._lock = threading.Lock()
-        self._reason: CancelReason | None = None
-        self._deadline = deadline
-        self._tokens_used = 0
-        self._cancelled_flag = False
-        #: 本 token 名下正在跑的子进程。`cancel()` 会主动杀掉它们 ——
-        #: 一个跑 600 秒的 Lean 检查不会自己发现"有人按了停止"。
-        self._spawned: list[Any] = []
-
-    # ------------------------------------------------- 子进程出生表
-    def _is_cancelled_locked(self) -> bool:
-        """持锁状态下的三态取消判定（`cancelled` 与登记子进程共用这一处）。
-
-        为什么要单独一个"持锁版"：`_register_spawned` 已经在锁里，
-        而 `cancelled` 自己会再抢一次同一把非重入锁 ⇒ 直接调它会死锁
-        （`deadline` 到点时 `run_cancellable` 会永久卡住）。
-        所以两处都走这一个判据，条件只写一遍。
-        """
-        if self._cancelled_flag:
-            return True
-        if self._deadline is not None and time.monotonic() >= self._deadline:
-            return True
-        return False
-
-    def _register_spawned(self, proc: Any) -> None:
-        with self._lock:
-            # 守卫必须与 `cancelled` 逐条一致：只判 `_cancelled_flag` 会漏掉
-            # `deadline` 到点这条惰性取消路径，于是新起的子进程照样被登记进表、
-            # 没有人会去杀它。判据必须覆盖两条路。
-            if self._is_cancelled_locked():
-                # 取消与起进程的竞态：已经取消了就别留下一个没人管的进程。
-                _kill(proc)
-                return
-            self._spawned.append(proc)
-
-    def _unregister_spawned(self, proc: Any) -> None:
-        with self._lock:
-            try:
-                self._spawned.remove(proc)
-            except ValueError:
-                # 已经被 `cancel()` 从表里摘掉了（它清空整张表）—— 这正是
-                # "取消与收尾同时发生"的形态，摘不到是期望的结果，不是错误。
-                # 唯一不能做的是因此抛出去：那会让一次正常的收尾看起来像失败。
-                pass
-
-    def _kill_spawned(self) -> int:
-        """杀掉本 token 名下所有在跑的子进程，返回杀掉的个数。"""
-        with self._lock:
-            procs = list(self._spawned)
-            self._spawned.clear()
-        for p in procs:
-            _kill(p)
-        return len(procs)
-
-    @property
-    def spawned_count(self) -> int:
-        """当前在跑的子进程数（`0` = 没有）。诊断/报告用，不是判据。"""
-        with self._lock:
-            return len(self._spawned)
-
-    # ---------------------------------------------------------------- 构造
-    @classmethod
-    def with_deadline(cls, seconds: float, **kw) -> "CancelToken":
-        """在 `seconds` 秒后自动取消（单调时钟）。"""
-        if seconds is None or seconds <= 0:
-            raise ValueError(f"with_deadline 的秒数必须为正，收到 {seconds!r}")
-        return cls(deadline=time.monotonic() + float(seconds), **kw)
-
-    # ---------------------------------------------------------------- 状态
-    @property
-    def cancelled(self) -> bool:
-        """是否已取消。到点的 deadline 也算取消（不需要谁来按按钮）。"""
-        with self._lock:
-            return self._is_cancelled_locked()
-
-    @property
-    def reason(self) -> CancelReason | None:
-        """取消的理由；没取消时是 `None`（不是空串，也不是"默认理由"）。
-
-        deadline 到点时的理由在这里才生成（惰性），因为可能没有线程
-        去"通知"它 —— 这不是缺陷：`deadline` 的性质就是"没人按按钮它也会到"。
-        """
-        with self._lock:
-            if self._reason is not None:
-                return self._reason
-            if self._deadline is not None and time.monotonic() >= self._deadline:
-                return CancelReason(
-                    "deadline",
-                    f"墙钟截止已到（deadline={self._deadline:.3f}，单调时钟）",
-                    outcome_known=False,
-                    by="deadline",
-                )
-            return None
-
-    @property
-    def tokens_used(self) -> int:
-        """这一趟花了多少 token —— 读数，不再是判据。"""
-        with self._lock:
-            return self._tokens_used
-
-    # ---------------------------------------------------------------- 动作
-    def cancel(self, reason: str = "user", *, detail: str = "", by: str = "unknown") -> CancelReason:
-        """取消。幂等且 first-wins：第二次调用不改变第一次的理由。
-
-        为什么 reason 也不能改：它会被写进台账的 `detail`，而
-        "为什么停的"必须只有一个答案 —— 两个答案等于没有答案。
-        （`Task.validate` 的"终态先到先得"防的是同一件事的另一面：
-        先写下的 `ended_at` 决定了这一行说什么，后来的取消只能什么都不做。）
-
-        返回第一次定下的那个理由（而不是 None）：调用方拿它去写台账，
-        于是"是谁先喊的停"是可审计的。
-
-        ## 取消同时杀掉本 token 名下的子进程
-
-        在锁内先收集、在锁外杀（`kill` 是系统调用，持锁做它会拖住所有读
-        `cancelled` 的线程）。取消位只在第一次调用时置，但子进程表每次都清：
-        第二次取消时若又起了新进程，那一个也该被杀（"先到先得"管的是 reason，
-        不是"以后新起的进程就没人管了"）。
-
-        ## `reason` 由 `CancelReason` 校一次受控词表
-
-        这里不另写一份 `if reason not in CANCEL_CODES` —— 判断只在
-        `CancelReason.__post_init__` 一处（同一件事两个落位是本项目反复踩的形态）。
-        于是词表外的 code 会在这里以 `ValueError` 结束，而不会留下一个
-        半取消的状态：`CancelReason` 构造失败发生在 `self._reason` 赋值之前，
-        `_cancelled_flag` 也没被置位。
-
-        为什么这条校验是必要的而不是多余的：`_signal_stop` 那一层的守卫只覆盖
-        编排层入口，而 `cancel()` 本身是公开 API —— 任何调用方都能传编外的 code，
-        它会原样写进台账的 `detail`。
-        """
-        with self._lock:
-            if self._reason is None:
-                # 先写理由，再置 flag。反过来会让"由 deadline/预算路径先看到
-                # flag 为 True"的线程读到一个 `_reason is None` 的中间态，
-                # 于是 `detail_of(None)` 把"预算耗尽"写成"未给出理由" ——
-                # 一条内容错误但看起来正常的台账。锁保护的是读的原子性，
-                # 而写入顺序保护的是状态的中间态不存在。
-                self._reason = CancelReason(
-                    code=reason, detail=detail, outcome_known=False, by=by
-                )
-                self._cancelled_flag = True
-            reason_obj = self._reason
-        # 杀子进程这一步走 `_kill_spawned`（"持锁取表 → 清表 → 锁外逐个杀"的唯一实现）。
-        # 不要在这里再内联一份；那个公开方法 `cancel_children()` 已经退场。
-        # 注意顺序：`_kill_spawned` 自己会抢同一把非重入锁，所以必须等上面那个 `with` 退出。
-        self._kill_spawned()
-        return reason_obj
-
-    def consume_tokens(self, n: int) -> int:
-        """记一笔 token 消耗，返回累计值（读数，不是判据）。
-
-        这个方法的语义是记账，不是判据：它不返回 bool、也不在超预算时把
-        `cancelled` 置起来 —— 那会是一条强杀路径。现在它只记账：
-        "这一趟花了多少"必须看得见，但花多少都不会让这一趟停。
-
-        为什么仍然返回一个数而不是 `None`：调用方就地能拿到累计值
-        （写成 `None` 的话，想看这个数的人得再抢一次锁读属性），
-        而且"返回一个数"本身就把"这里不再说停"写在了签名上。
-        """
-        with self._lock:
-            self._tokens_used += max(0, int(n))
-            return self._tokens_used
-
-    def raise_if_cancelled(self) -> None:
-        """在 handler 的关键点调用它 —— 协作式取消的全部实现。
-
-        为什么不做抢占式（`threading.Thread.kill` 之类）：本项目不自己 spawn
-        进程/线程去跑角色（那会让离线、确定性、可复现全部失守，设计 §1.3）。
-        更实际的理由是：在事务中间强杀会让"已写了半张表"成为常态，
-        而半张表比"慢一点"危险得多。所以取消是请求，执行单元在
-        它能安全停下的点上响应。
-
-         子进程是这条纪律的例外：一个跑 600 秒的 Lean 检查
-        "能在安全停下的点上响应"这件事不成立 —— 它根本没有那样的点。
-        所以由 `cancel()` 主动杀（`_kill_spawned`），而不是等它自己发现。
-        杀子进程不破坏上面那条理由：子进程不写我们的表，它写的是自己的工作目录。
-        """
-        with self._lock:
-            # 判据与理由在同一次持锁里取（判据即 `_is_cancelled_locked` 那两条）。
-            reason = self._reason
-            if (reason is None and self._deadline is not None
-                    and time.monotonic() >= self._deadline):
-                reason = CancelReason(
-                    "deadline",
-                    f"墙钟截止已到（deadline={self._deadline:.3f}，单调时钟）",
-                    outcome_known=False,
-                    by="deadline",
-                )
-            if not self._cancelled_flag and reason is None:
-                return
-        raise CancelRequested(detail_of(reason) if reason else "cancelled")
-
-    def to_dict(self) -> dict:
-        """台账/日志形态。`reason` 为 None 时原样是 None（不折叠成默认理由）。
-
-        `tokens_used` 是唯一与取消同处一处的读数；它不参与判定。
-        """
-        r = self.reason
-        return {
-            "cancelled": self.cancelled,
-            "reason": r.to_dict() if r is not None else None,
-            "tokens_used": self.tokens_used,
-        }
-
-
-def detail_of(reason: CancelReason | None) -> str:
-    """把理由渲染成人可读的一句话。None ⇒ 明确写"未给出理由"。
-
-    这里不返回空串：空串在台账里与"这一列没填"长得一样，
-    而"取消了但说不出为什么"是一件需要被看见的事。
-    """
-    if reason is None:
-        return "取消（未给出理由）"
-    return f"取消[{reason.code}] {reason.detail}".strip()
 
 
 # ---------------------------------------------------------------- 取消要到达 handler
@@ -466,7 +116,25 @@ def raise_if_cancelled() -> None:
     """
     tok = _CURRENT_TOKEN.get()
     if tok is not None:
-        tok.raise_if_cancelled()
+        task_id = _ambient_task_id()
+        if task_id and hasattr(tok, "raise_if_cancelled_for"):
+            tok.raise_if_cancelled_for(task_id)
+        else:
+            tok.raise_if_cancelled()
+
+
+def _ambient_task_id() -> str:
+    """当前 handler 的台账号（由 `Conductor.LocalBackend.call` 挂在 ContextVar 上）。
+
+    取消的作用面需要它：子树停只该让那一支里的 handler 抛。读不到 ⇒ 空串
+    （退回"只看全局取消"的老口径，不猜）。
+    """
+    try:
+        from .conductor import current_task_id
+
+        return str(current_task_id() or "")
+    except Exception:  # noqa: BLE001 —— 导入期/上下文外读不到 ⇒ 空串
+        return ""
 
 
 def run_cancellable(
@@ -477,6 +145,7 @@ def run_cancellable(
     stdin_devnull: bool = True,
     workspace: str | None = None,
     purpose: str = "",
+    task_id: str = "",
 ) -> dict:
     """起一个可被取消的子进程，返回与 `formalgw._default_run` 同形的 dict。
 
@@ -487,7 +156,8 @@ def run_cancellable(
 
     实现：`Popen` + `communicate(timeout=...)`，并在 `finally` 里把进程从
     token 的出生表摘掉。取消不靠轮询：`CancelToken.cancel()` 会主动 kill
-    已注册的进程（见 `_kill_spawned`），所以这个函数等到的是"进程被杀"，
+    已注册的进程（杀子进程那一步的唯一实现在 `cancellation_token` 模块里），
+    所以这个函数等到的是"进程被杀"，
     而不是"下一次轮询发现取消了"。
 
     ## 程序计时器
@@ -502,8 +172,23 @@ def run_cancellable(
     两者都没有时程序照跑，但会留一条"没登记"的读数（`programs()["unbooked"]`）。
     """
     tok = token if token is not None else _CURRENT_TOKEN.get()
+    # 作用域：显式给的最优先；否则读当前 handler 的台账号（子树停只杀那一支的进程）。
+    owner = str(task_id or "") or _ambient_task_id()
+
+    def _cancelled_now() -> bool:
+        if tok is None:
+            return False
+        ask = getattr(tok, "cancelled_for", None)
+        if owner and callable(ask):
+            return bool(ask(owner))
+        return bool(getattr(tok, "cancelled", False))
+
     if tok is not None:
-        tok.raise_if_cancelled()  # 已经取消了就别起了
+        ask = getattr(tok, "raise_if_cancelled_for", None)
+        if owner and callable(ask):
+            ask(owner)                 # 已经取消了就别起了（只判我这一支）
+        else:
+            tok.raise_if_cancelled()
     from . import clock as CLK
 
     program = str(cmd[0]) if cmd else ""
@@ -520,7 +205,7 @@ def run_cancellable(
         )
         prog.attach_pid(int(getattr(proc, "pid", 0) or 0) or None)
         if tok is not None:
-            tok._register_spawned(proc)
+            tok._register_spawned(proc, owner)
         try:
             # 等待必须是分段的，且每一段之后都看一次"这次取消了吗"。
             # 一次 `communicate(timeout=timeout_sec)` 有两个后果：
@@ -544,7 +229,7 @@ def run_cancellable(
                 except subprocess.TimeoutExpired:
                     _note_process_wait(time.monotonic() - t_call)
                     waited += slice_sec
-                    if tok is not None and tok.cancelled:
+                    if _cancelled_now():
                         _kill(proc)
                         out, err = _drain_after_kill(proc)
                         return _result(prog, out, err, timed_out=False, cancelled=True,
@@ -557,7 +242,7 @@ def run_cancellable(
             if timed_out:
                 return _result(prog, out, err, timed_out=True, cancelled=False,
                                outcome="timed_out")
-            if tok is not None and tok.cancelled:
+            if _cancelled_now():
                 # 取消是在 `communicate` 返回前发生的（kill 由 `cancel()` 发出）⇒
                 # 退出码是 -15/-9 那一类，不是检查器对这份输入给出的结论。
                 return _result(prog, out, err, timed_out=False, cancelled=True,
@@ -576,14 +261,6 @@ def _result(prog: Any, out: Any, err: Any, *, timed_out: bool, cancelled: bool,
     return {"exit_code": exit_code, "stdout": out or "", "stderr": err or "",
             "timed_out": timed_out, "cancelled": cancelled,
             "program_timer": prog.reading()}
-
-
-def _kill(proc: "subprocess.Popen") -> None:
-    """尽力杀掉一个子进程；杀不掉不抛（真正的失败由调用方那一条报出来）。"""
-    try:
-        proc.kill()
-    except Exception:  # noqa: BLE001 - 已经退出 / 句柄关了，都无所谓
-        pass
 
 
 def _drain_after_kill(proc: "subprocess.Popen", grace: float | None = None) -> tuple[str, str]:

@@ -3348,14 +3348,25 @@ class _Core:
         try:
             from .. import depsection as _DS
 
+            # 2026-11-28（业主裁定）：不再按命题号拼 `f-proof-<命题号>.md` ——
+            # 命题号与稿号是两套号。调用方点名的稿路径（F 自己的稿号）优先；
+            # 计划名那一档是历史兼容（计划不拥有稿件）。
             plan_paths = list(_DS.manuscript_relpaths(
-                statement_ids=[statement_id] if statement_id else (),
                 plan_id=str(self.cfg.get("plan_id") or "")))
         except Exception:  # noqa: BLE001 - 定位不到手稿 ⇒ 只少读一处，不许带走这一轮
             plan_paths = []
         #: 这一轮自己那一份稿（F 的稿号）必须是候选之一：它不按命题号也不按计划号命名，
         #: 只靠上面的约定名找不到它。
         _mp = str(manuscript_path or "")
+        if not _mp and statement_id:
+            # 2026-11-28（业主裁定）：没点名时从这一条命题行自己记着的稿找
+            # （`manuscript_id` → `manuscripts/F/f-proof-<稿号>.md`），不按命题号拼。
+            try:
+                _mp = str(self._output_body(
+                    str(statement_id),
+                    plan_id=str(self.cfg.get("plan_id") or "")).get("manuscript") or "")
+            except Exception:  # noqa: BLE001 —— 找不到只是少一处候选
+                _mp = ""
         if _mp and _mp not in plan_paths:
             plan_paths.insert(0, _mp)
         try:
@@ -3574,10 +3585,11 @@ class _Core:
                 statement = self._statement_row(sid)
             else:
                 body = self._output_body(sid, plan_id=plan_id)
-                got = self._read_sign(statement_id=sid,
-                                      proof_text=str(body.get("text") or ""))
-                reading = dict(got.get("reading") or {})
                 manuscript = str(body.get("manuscript") or "")
+                got = self._read_sign(statement_id=sid,
+                                      proof_text=str(body.get("text") or ""),
+                                      manuscript_path=manuscript)
+                reading = dict(got.get("reading") or {})
                 statement = dict(body.get("statement") or {})
             # 明确放弃的那一条不再算「未签」（业主：也可以选择放弃那些命题）。
             abandoned = _DL.abandoned_of(statement)
@@ -3927,8 +3939,17 @@ class _Core:
                 _refused_sign = _VS_FROZEN.delivery_reading(
                     self.store.root, statement_id="", proof_text=_text_now)
                 _delivery_frozen = self._delivery_reading(
-                    plan, assessment=(product.get("self_assessment")
-                                      if isinstance(product, Mapping) else None))
+                    plan,
+                    # 2026-11-28（签钉在稿文件上）：这一轮没写成（稿已拿签、只读），
+                    # 但那一份稿本身就是一条已签成果 ⇒ 交差读数要把它算进来，
+                    # 否则「已签 0/0」会被读成「这一份没交差」。
+                    current={"statement_id": _owner_stmt, "reading": _refused_sign,
+                             "manuscript": _rel_now,
+                             "round": int(plan.get("rounds") or 0) + 1,
+                             "subgoal": str(sg.get("sid") or ""),
+                             "action": "proof"},
+                    assessment=(product.get("self_assessment")
+                                if isinstance(product, Mapping) else None))
                 _frozen_detail = (
                     f"{_frozen_msg}；这一轮没有落稿、没有登记、没有送审"
                     f"；V 签：{_refused_sign.get('label')}"
@@ -3954,11 +3975,16 @@ class _Core:
                                         "statement_id=…)` 复制成新的 B 号稿")},
                     "delivered": bool(_delivery_frozen.get("delivered")),
                     "delivery": _delivery_frozen,
+                    "delivery_state": str(_delivery_frozen.get("state") or ""),
+                    "delivery_label": str(_refused_sign.get("label")
+                                          or _delivery_frozen.get("label") or ""),
+                    "statement_id": _owner_stmt,
                     "signed_count": _delivery_frozen.get("signed_count"),
                     "pending_count": _delivery_frozen.get("pending_count"),
                     "unsigned_count": _delivery_frozen.get("unsigned_count"),
                     "coverage": _delivery_frozen.get("coverage"),
                     "proof_count": _delivery_frozen.get("proof_count"),
+                    "proof_statements": list(_delivery_frozen.get("proof_statements") or []),
                     "draft_count": _delivery_frozen.get("draft_count"),
                     "manuscript_path": _rel_now,
                     "manuscript_washed": False,

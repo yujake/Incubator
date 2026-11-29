@@ -123,6 +123,9 @@ class VacantMixin:
         claimed, sign = _VS.bits_after_sign(
             row.get("bits") or {}, root=self.root, proof_text=text,
             statement_id=str(sid), proof_no=no, kind=str(row.get("kind") or ""),
+            # 2026-11-28（业主裁定）：认签按（稿路径, 正文 sha）—— 这一笔交来的
+            # 就是 `manuscript` 这一份新稿，不能拿行上旧路径去认。
+            manuscript_path=str(manuscript or ""),
             store=self.store)
         out["replacement_sign"] = {
             "checked": bool(sign.get("checked")),

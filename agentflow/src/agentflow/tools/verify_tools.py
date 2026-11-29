@@ -729,7 +729,8 @@ def _agent_for(store: Any, root: str | Path | None):
 
 @tool(
     "verify.code_hash",
-    "计算工作区内一个脚本文件的 sha256（前 16 位），用于实验的可复现性绑定。",
+    "计算工作区内一个脚本文件的 sha256（**前 16 位**短哈希）：`fs.stat` 给**完整 64 位**"
+    " sha256，短哈希 = 它的前 16 位，同一把尺、比对按前缀。",
     {
            "type": "object",
            "properties": {"path": {"type": "string", "description": "工作区内的相对路径"}},
@@ -1108,6 +1109,23 @@ _ROLES_V = ("V",)
             # 业主 2026-10-22（多证明模型）：签的是"第几条证明"。缺省 1 = canonical（行上的 proof_text）。
             # 不加它，V 在"只派活不点名动作"的召唤下只能签 #p1，而 #p2 永远签不了 —— 且没有任何判据会报。
             "proof_no": {"type": "integer", "minimum": 1, "description": "第几条证明（1 = canonical，缺省 1）"},
+            # 2026-11-28（FIX3HOLES ②，FC-27 `prover-bridge`）：重送闸的撤回入口。
+            # 现场：`v_defect.statement_scope_gate` 的出路 (ii) 说「V 后续判定的
+            # `defect_scope` 写成 proof / style 即视为撤回」，而带 `statement_id` 的送审
+            # 要先过同一道闸 ⇒ 那一侧永远退不了归类（真机 `t-000303` 3 次被
+            # `statement_scope_fault_unamended` 挡死）。这一格把「这一次送审的归类」
+            # 前移到调用上：proof / style = 撤回信号（放行），statement = 仍在命题层（照旧挡）。
+            # 词表本体是 `v_vocab.DEFECT_SCOPES`；这里列 enum 只为让模型第一眼看到三档。
+            "defect_scope": {
+                "type": "string",
+                "enum": ["statement", "proof", "style"],
+                "description":
+                    "这一次送审认为缺陷落在哪一层（不填 = 没分类）："
+                    "`statement` = 命题本身不成立 / 表述错（那要改命题，重送证明改不掉它）；"
+                    "`proof` / `style` = 缺陷不在命题层 —— **这也是上一次命题层归类（重送闸）"
+                    "的撤回信号**：带号重送时填这两档之一，闸才放行；填 `statement` 或不填，"
+                    "闸照旧挡。这一个格说的是这一次送审的归类，不改台账上已经落下的判定。",
+            },
     # 只读读数由调用方现取现传（`verifications.cold_start_prompt` 只收字符串）：
     # 这是 I12 冷启动在接口上的那一半 —— 传字符串而不是传 store，
     # "它能碰什么"就被固定在签名里，而不是靠一句"它会守规矩"。
@@ -1236,7 +1254,8 @@ _ROLES_V = ("V",)
     example_code="verify.verify_proof(statement_id=\"000042\", proof_manuscript=\"manuscripts/F/f-proof-000042.md\", proof_text=\"1. …\")",
 )
 def _verify_verify_proof(_need_store, _agent_v, statement_id="", proof_text=None,
-                        readonly_facts=None, proof_no=None, proof_manuscript=None):
+                        readonly_facts=None, proof_no=None, proof_manuscript=None,
+                        defect_scope=None):
     """verify.verify_proof 的工具体。
 
     注入值（_need_store, _agent_v）由装配期用 `partial` 绑定，
@@ -1256,7 +1275,8 @@ def _verify_verify_proof(_need_store, _agent_v, statement_id="", proof_text=None
                                              proof_text=proof_text or "",
                                              proof_no=proof_no,
                                              readonly_facts=readonly_facts or "",
-                                             proof_manuscript=proof_manuscript or ""))
+                                             proof_manuscript=proof_manuscript or "",
+                                             defect_scope=defect_scope or ""))
     )
 
 
@@ -1323,6 +1343,62 @@ def _verify_read_proof(_need_store, _agent_v, statement_id):
     )
 
 
+#: 2026-11-28（审计 `temp/audit-ghv/REPORT.md` §2.3 的 ② 落地方案 B）：被引面那件只读工具。
+#:
+#: 为什么必须有它：`specs/v.py` 的 policy 教 V「其它命题只读被引面」，而工具面此前
+#: 没有任何一件能给出「这一份稿的被引面」——`fs.read` 只吃路径，`table.get` 取整行
+#: （带 `statement_full` + `proof_text`，真机 4266 字节 / 34 个键）⇒ 那条口径在工具面
+#: 上做不到。这一件只回被引命题的五个字段，任何一份证明全文都不进返回。
+#:
+#: 角色面只给 V：被引面是 V 审一份稿时用的读数（`roles=_ROLES_V`），别的角色要看引用
+#: 有各自的入口（B 的登记、H 的审校、F 的可引池）。
+#:
+#: 三态：读不到那一份稿 / 依赖段读不懂 / 台账读不出来 ⇒ `checked=False` + `why`
+#: （信封仍是 ok=True —— 「没查成」不是「工具坏了」，与 `verify.verify_proof` 同一纪律）。
+@tool(
+    "verify.cited_surface",
+    "列出一份证明手稿引到的命题（号/标签/等级/依赖原话），不含任何证明全文。",
+    {
+           "type": "object",
+           "properties": {
+            "proof_manuscript": {
+                "type": "string",
+                "description": ("要读被引面的那一份**证明手稿**（工作区相对路径、盘上那一份文件）："
+                                "被引面从它的 `## 依赖` 段与 `## 证明` 里的 `stmt:` 引用现读"),
+            },
+           },
+           "required": ["proof_manuscript"],
+           "additionalProperties": False,
+           },
+    side_effect="read",
+    roles=_ROLES_V,
+    # 三条返回路径键集合相同（读不到也照样给全，由 `checked` 说清是哪一档）。
+    # `surface` 每一条只有那五个键 —— 刻意没有 `proof_text` / `statement_full`：
+    # 把整份证明带回来正是这一件要消掉的那件事。
+    returns=(
+            "{'checked','proof_manuscript','surface','surface_n','not_in_ledger',"
+            "'why','problems'}（`surface` 每条：{'stmt_id','label','statement_text',"
+            "'grade','dep_quote'}；`grade` 按五位现算，`not_in_ledger` 是册子里没有的那几条；"
+            "checked=False = 没查成，why 说明是哪一档；checked=True 且 surface=[] = "
+            "查过了、这一份稿一条都没引）"
+            ),
+    tags=("verification", "citation"),
+    scenario="要核这一份稿引了谁、引的够不够格，又不想读整行台账时。",
+    example="按稿读被引面 → 每条命题的号/标签/等级/依赖原话；读不到就说没查成。",
+    example_code='verify.cited_surface(proof_manuscript="manuscripts/F/f-proof-000042.md")',
+)
+def _verify_cited_surface(_need_store, _cited_surface_reading, proof_manuscript=""):
+    """verify.cited_surface 的工具体（注入值由装配期用 `partial` 绑定）。
+
+    路径解析、读文件、读台账三件事在 `register()` 的闭包里做（那里才有工作区根与
+    store）；这一层只把「没接线」折成结构化失败，其余原样交回。
+    """
+    return (
+    _need_store("verify.cited_surface")
+               or ok(_cited_surface_reading(proof_manuscript or ""))
+    )
+
+
 #: 装配清单（`T-8`）：`(工具体函数, 需要从装配期注入的名字)`。
 #: 声明随函数走（`@tool` 写进 `fn.__tool_spec__`），这里只列装配要做的事。
 _TOOL_FUNCTIONS: tuple[tuple[Callable[..., Any], tuple[str, ...]], ...] = (
@@ -1334,7 +1410,45 @@ _TOOL_FUNCTIONS: tuple[tuple[Callable[..., Any], tuple[str, ...]], ...] = (
     (_verify_verify_proof, ('_need_store', '_agent_v')),
     (_verify_list_verifications, ('_agent_v',)),
     (_verify_read_proof, ('_need_store', '_agent_v')),
+    (_verify_cited_surface, ('_need_store', '_cited_surface_reading')),
 )
+
+
+def _cited_surface_of(store: Any, resolve: Any, proof_manuscript: str) -> dict[str, Any]:
+    """`verify.cited_surface` 的实现：路径闸 + 读文件 + 读台账 + 纯函数算被引面。
+
+    从 `register()` 的嵌套函数整段抽出（只为把那个装配函数压回 200 行以内）：
+    路径闸仍然只用调用方那份 `_resolve`（`register` 的闭包），所以越界判据与别的
+    `verify.*` 工具同一条。写盘面那一侧不在这里：这一件只读。
+    """
+    from .. import statementledger as _SL
+    from .. import v_surface as _VS
+
+    rel = str(proof_manuscript or "").strip().replace("\\", "/")
+    if not rel:
+        data = _VS.empty_surface_reading(
+            "没有给 `proof_manuscript`（工作区相对路径）⇒ 不知道要读哪一份稿")
+        return data
+    try:
+        target = resolve(rel)
+    except ToolError as exc:
+        data = _VS.empty_surface_reading(f"路径越出工作区：{rel!r}（{exc}）")
+        data["proof_manuscript"] = rel
+        return data
+    try:
+        text = target.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        # `UnicodeDecodeError` 不是 `OSError`：二进制稿 / 别的编码也是一档"读不出来"，
+        # 不许逃成工具层的 `unexpected`（那会让这条读数与"框架坏了"同形）。
+        data = _VS.empty_surface_reading(
+            f"读不出来 {rel!r}（{type(exc).__name__}: {exc}）⇒ 被引面读不出来")
+        data["proof_manuscript"] = rel
+        return data
+    # `rows_of` 的三态就是这一件的三态：读成了（可能空表）/ 读不成（拿理由当 why）。
+    rows, problem, _detail = _SL.rows_of(store)
+    data = _VS.surface_of(text, statement_rows=rows, ledger_problem=problem)
+    data["proof_manuscript"] = rel
+    return data
 
 
 def register(
@@ -1509,6 +1623,10 @@ def register(
         return AgentV(store, workspace_root=base, llm=default_llm(),
                       config=({"actor": _actor} if _actor else {}))
 
+    def _cited_surface_reading(proof_manuscript: str) -> dict[str, Any]:
+        """`verify.cited_surface` 的实现：转给模块级同一份读数（路径闸 + 读文件 + 读台账）。"""
+        return _cited_surface_of(store, _resolve, proof_manuscript)
+
     _bound: dict[str, Any] = {}
     _bound['_hash_of'] = _hash_of
     _bound['base'] = base
@@ -1517,6 +1635,7 @@ def register(
     _bound['_read_rows'] = _read_rows
     _bound['store'] = store
     _bound['_agent_v'] = _agent_v
+    _bound['_cited_surface_reading'] = _cited_surface_reading
     for _fn, _deps in _TOOL_FUNCTIONS:
         registry.register(replace(_fn.__tool_spec__,
                                   handler=partial(_fn, *[_bound[k] for k in _deps])))

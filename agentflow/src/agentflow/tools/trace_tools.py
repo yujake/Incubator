@@ -646,7 +646,7 @@ def trace_chain(_g, relation_ids: list[str]) -> ToolResult:
              "'children','count','deeper','session'}；每个子任务里有 "
              "{'task_id','role','status','outcome','recent_steps','subtask_refusals',"
              "'products','last_handoff'}"),
-    scenario='要了解直接下级进展时；要更深就把请求交给主控',
+    scenario='要了解直接下级进展时；要更深就把请求交给你的直接父（上行给父，不是找主控）',
     example='看我的直接下级：回 children 与 count；非主控只有一层',
     example_code='trace.children(depth=1, window=5)',
 )
@@ -688,7 +688,8 @@ def trace_children(store, root, *, task_id: str = "", depth: int = 1,
         if my_task and mine != my_task:
             return fail(
                 f"非主控角色只能看自己的直接下级（你这一趟是 {my_task}，传的是 {mine}）"
-                "⇒ 一层不是'换一个 task_id'就能绕过的。要看别人那一支请向 M 请求："
+                "⇒ 一层不是'换一个 task_id'就能绕过的。要看别人那一支请把请求交给"
+                "你的直接父（上行给父，不是直接找 M）："
                 "`conductor.escalate(need=\"深看请求：…\", kind=\"other\")`",
                 kind="not_mine", checked=True, task_id=mine)
     data = AT.children_with_facts(store, root or getattr(store, "root", None) or ".",

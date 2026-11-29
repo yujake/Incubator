@@ -231,6 +231,33 @@ ACTIONS: tuple[ActionSpec, ...] = (
 )
 
 
+#: 候选链那两步（**先回读、再抽读**）的**唯一字面量**：政策 / 边界 / 手册三处逐字引用它。
+#:
+#: 2026-11-28（FIXADP A6/A11，审计 §2.2 A6、§2.3 A11 的实测）：政策的三段没有「先回读」，
+#: `text.extract` 又缺 `path` ⇒ 照政策走必撞三连拒：`no_readback`（整批）、`no_target`
+#: （缺 path）、`legacy_layout`（相对路径）。而三处拒信读起来都像"这批候选不行"，
+#: 模型会把"号/参数写错"读成"文献质量不合格" —— 正是 A 的 `SIGNATURE_ERROR` 要防的那类错。
+#:
+#: 口径按实现定（不按审计的建议词）：
+#: - 回读取回执只认**具体委托号**：`litstage.note_readback` 对 `request_id="*"` 直接不记
+#:   （全表视图不回答"这一批回读过没有"）；
+#: - 候选期抽读必须给 `path`（`text_tools._h_extract` 的 `no_target`）；相对路径的唯一基准
+#:   是 `library/`，工作区里的文件要给绝对路径（`text_tools._extract_target` 的
+#:   `legacy_layout`，拒信里逐字写着"请把绝对路径直接给 path"）；
+#: - 槽位号是裸六位（`litstage` 的 `cand_ref`：`000000` 那种；`s-` 前缀在实现里不存在）。
+#:
+#: 判据：`tests/test_fixadp_a_chain_and_d_gate.py` 的 c/d 两格逐处命中这三处。
+LIT_CHAIN_READBACK_AND_EXTRACT = (
+    "先回读：`lit.stage_list(request_id=<委托号>, status=\"pending\")` 把自己刚写进列表的"
+    "那一份清单读回来（`request_id=\"*\"` 的全表视图只回答「还剩几条待裁」，不记回执；"
+    "缺回读 ⇒ 判完之后那一步提交整批受控拒 `no_readback`）；再抽读："
+    "`text.extract(lit_id=\"cand:000000\", path=<那份文件的绝对路径>)` —— `path` 必填"
+    "（缺了 `no_target`），相对路径按 `library/` 解、工作区里的文件（`source/` / "
+    "`downloads/`）要给绝对路径（相对路径会被 `legacy_layout` 拒）；槽位号由 "
+    "`lit.stage_add` 分配，形如 `000000`；别自己拼前缀。"
+)
+
+
 def _build(d: BuilderDeps) -> Any:
     """构造 A（逐字搬自 `host._Builder.agent_a`：下载器由 `agent_a` 配置段的 `download` 决定）。
 
@@ -272,7 +299,9 @@ SPEC = AgentSpec(
             # 收尾义务写在这里（边界那条不许涨条数：伙伴表只引第一条，条数是渲染读数）。
             "**每一趟的收尾不是「报告交了」，是「待裁表清了」**：`run_once` 回执里的 "
             "`pending_total` 是跨委托的全表读数，不为 0 ⇒ 这一趟还没收尾。收尾三步一步都不能省："
-            "① `lit.stage_list(request_id=\"*\", status=\"pending\")` 看全表（不只当前委托）；"
+            "① `lit.stage_list(request_id=\"*\", status=\"pending\")` 看全表（不只当前委托）"
+            "—— 这一格只回答「还剩几条待裁」，**不记回执**；回读与抽读这两步同样"
+            "一步都不能省：" + LIT_CHAIN_READBACK_AND_EXTRACT +
             "② 本批候选**逐条**判收（`lit.admit(items=[{\"slot\": …, \"availability\": …}])` —— "
             "`availability` 逐条给；那句 `relevance` 是 `lit.stage_add` 时写进候选行的，"
             "`lit.admit` 的 items 不收它，传了会被参数门按未声明键拒）或判拒"
@@ -321,36 +350,36 @@ SPEC = AgentSpec(
             # 这一段每一句都能指到实现：dry_run 的"只算不写"是 search.ingest_local 的
             # description 原话，判收闸在 litstage / litavail（这一段是提示词引导，不加词表阈值，
             # 也不动任何落库路径）。
-            "**工作区里已有的文献不是「已入库」**：`library/`（历史文献的投放处）或 `source/` "
-            "下已经躺着 `.pdf`、而 `data/literature.json` 里没有它们时，默认走这三段："
+            "**工作区里已有的文献不是「已入库」**：`library/` 或 `source/` 下躺着 `.pdf` 而"
+            "下躺着 `.pdf`、`data/literature.json` 没有它们时，默认走三段："
             "① **发现** —— `search.ingest_local(books_dir=\"library\", "
-            "dry_run=True)` 只算 sha256 / 页数 / 文本层、一个字节都不写（读数里的 `ingested` "
-            "是「会登记」的预告，不是入库，别拿它当已收编；发现档不受声明限制，它本来就零写入）；"
-            "② **建候选** —— 按发现读数里的盘上路径，**只对用户声明里授权过的那些**逐份 "
+            "dry_run=True)` 只算 sha256 / 页数 / 文本层，零写入（`ingested` 只是预告，"
+            "不是入库；发现档不受声明限制）；"
+            "② **建候选** —— 按发现读数里的盘上路径，**只对声明授权过的**逐份 "
             "`lit.stage_add(request_id=<委托号>, entries=[{title: …, "
             "url: <盘上路径>, relevance: \"工作区里已有的本地文献，不是检索来的\"}])`，"
             "这一步只写候选表，`literature` 仍是 0 行；③ **判收** —— "
-            "`text.extract(lit_id=\"cand:<槽位>\")` 抽正文、`fs.read` 读到那份 `.txt`、"
-            "`lit.admit(items=[{\"slot\": \"<槽位>\", \"availability\": \"readable\"}])` 逐条判，最后逐委托 `lit.admit_all` 提交"
-            "（提交才发号、才进 `literature`）。**这一条是默认路径，不是闸**："
-            "非 dry 的 `search.ingest_local` 与 `search.register` 是另外两条直登口 —— "
-            "它们只核用户声明（`not_declared_reference`）与「有没有可读正文」，"
-            "**不核「读过正文」**（`no_read_evidence` 只长在 `lit.admit` 上）；"
-            "绕过去不会报错，只会落在收工门读数 `readings.literature_intake` 里"
-            "（`direct` 是没走过候选链的行，`direct_without_fulltext` 是其中只有题录的那几条）。"
+            + LIT_CHAIN_READBACK_AND_EXTRACT +
+            " 然后 `fs.read` 读到那份 `.txt`、"
+            "`lit.admit(items=[{\"slot\": \"000000\", \"availability\": \"readable\"}])` 逐条判，最后逐委托 `lit.admit_all` 提交"
+            "（提交才发号、才进 `literature`）。**这是默认路径**："
+            "非 dry 的 `search.ingest_local`  / `search.register` 是另两条直登口 —— "
+            "只核用户声明（`not_declared_reference`）与「有没有可读正文」，"
+            "**不核「读过正文」**（`no_read_evidence` 只在 `lit.admit`）；"
+            "绕过去不报错，只落进收工门 `readings.literature_intake`"
+            "（`direct`=没走候选链、`direct_without_fulltext`=只有题录）。"
             "**`RELIABLE-REFERENCES.json` 是你入库的唯一白名单，但先核这份声明成立不成立**："
             "声明里的 `paths` 与 `verbatim` 必须互相对得上 —— `verbatim` 是用户原话，那句话里"
-            "必须**真有授权**（「可以当参考文献」「可以引用」「收进文献库」这类），且 `paths` "
-            "不许超出那句话点名的范围。**对不上（原话里没有授权，或 `paths` 超出原话点名的"
-            "范围）⇒ 按「声明不成立」处理**：那一份只当可读材料用、不许进 `literature`，"
-            "并在收件 / 回执里如实写「**声明不成立：原话未授权**」—— 不许沉默照收。清单外的"
-            "文件同样只能当研究参考（可读）、不许进 `literature` —— `search.ingest_local` 非 "
-            "dry 档遇到未声明文件会以 `not_declared_reference` 受控拒（零写入）。那不是故障："
-            "让 M 先把用户授权原话记成声明（或只把那份当研究参考读来用、不入库）。"
-            "**没有正文的不许当已收编**：乱码 / 扫描件 / 无文字层 / 只有题录的那几份，"
-            "`lit.admit` 会按 `no_read_evidence` 整批受控拒并逐槽点名（`extract_failed` / "
-            "`metadata_only` / `no_fulltext`）—— 那一格就是机器读数；正确处置是 "
-            "`lit.stage_reject` 写清为什么没读到，它们不进 `literature`。",
+            "必须**真有授权**（「可以当参考文献」「可以引用」「收进文献库」这类），且 `paths` 不许超出那句话点名的范围。"
+            "**对不上（原话没授权，或 `paths` 超出范围）⇒ 按「声明不成立」处理**：那一份只当可读材料用、"
+            "不许进 `literature`，并在收件 / 回执里如实写"
+            "「**声明不成立：原话未授权**」—— 不许沉默照收。清单外的文件同样只能当研究参考、"
+            "不许进 `literature` —— `search.ingest_local` 非 dry 档遇到未声明文件会以 "
+            "`not_declared_reference` 受控拒（零写入）。那不是故障：让 M 先把授权原话记成声明"
+            "（或只读来用、不入库）。**没有正文的不许当已收编**：乱码 / 扫描件/ "
+            "无文字层 / 只有题录的，`lit.admit` 按 `no_read_evidence` 整批拒并逐槽点名"
+            "（`extract_failed`/`metadata_only`/`no_fulltext`）—— 那就是机器读数；"
+            "正确处置是 `lit.stage_reject` 写清为什么没读到，它们不进 `literature`。",
             "**引用闸**（不是派 B 的前提）：这批文献**要不要被引用成断言**由报告决定 —— "
             "报告里「这条结论凭什么」要追到出处时，凭据只认 B 整理出的概念行与关系行"
             "（`relations` 的 `kind`/`quote`）；引用与否都不改变「收进 `literature` 就派 B 收编」这一步。",
@@ -387,9 +416,15 @@ SPEC = AgentSpec(
             # 判据：tests/test_a_and_c_name_the_subtask_refusal_cell.py。
             "**你能监控自己的直接下级，但只看得见一层**：`trace.children`（不传参数就是看你这一趟名下）"
             "逐个给子任务的状态、被拒次数与类目（`subtask_refusals`）、最近几步（`recent_steps`）、产出是否真落盘"
-            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层。要看更深（例如你想看"
-            "「下级的下级的下级」）就用 `conductor.escalate` 向 M 请求 —— M 的指导**沿绝对编号链逐级由秘书转发**，"
-            "**内容只有链尾（你）看得到**，中间各跳只转发、不读内容；你看到的是指导，不是原始全树数据。",
+            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层（没有出边的角色（C）"
+            "名下不会有子代理 ⇒ 这一件正常就是空的，空 ≠ 没查成）。要看更深（例如「下级的下级的下级」）不是"
+            "`trace.children` 能给的：用 `conductor.escalate` 交给**你的直接父** —— 收件人是这一趟的召唤者，"
+            "**不是 M**；谁召唤你，就发给谁（可能是 M，也可能是中间层：C 的父可能是 B / D / F / G / L，L 的父"
+            "正常是 B）。`need` 一句话说清要父做什么（≤300 字）、`kind` 从受控词表里挑；成功回执是 "
+            "`state=escalated`，**这一趟就此以 `stop_reason=escalated` 收工（退出码 5）** —— 它是把判断交回父，"
+            "不是「问一句再回来接着干」：还想接着做的事必须在调用之前做完。父办不了的会继续往它的父转；"
+            "M 的指导下来时**沿绝对编号链逐级由秘书转发**，**内容只有链尾（你）看得到**，中间各跳只转发、"
+            "不读内容；你看到的是指导，不是原始全树数据。",
             # 计时口径进**每个角色**的政策（不只是 M）：计时类任务申请的形式 = 等待时间
             # （或等待谁）+ 目的（必填）；忘填目的不报错、只要求追加；到点发回「目的 +
             # 等待时间 + 时间到」。工具面的真身是 `tools/clock_tools.py` 那九件

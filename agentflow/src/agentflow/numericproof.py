@@ -1645,7 +1645,7 @@ def latest_third_party_sign(root: Any, *, proof_text: Any = "",
     if stale_row:
         out.update(stale=True, stale_row=dict(stale_row),
                    stale_ledger=(f"{_VR.VERIFICATIONS_DIR}/{_VR.PENDING_DIR_NAME}/"
-                                 f"{str(stale_row.get('object_sha256') or stale_row.get('proof_sha256') or '')[:64]}"
+                                 f"{_VR.pending_ledger_key(stale_row, root)}"
                                  f".jsonl#{stale_row.get('verification_id') or '?'}"))
         out["why"] = (f"`{_VR.VERIFICATIONS_DIR}/{_VR.PENDING_DIR_NAME}/` 里有一签盖的是"
                       f"这份对象的旧版（{stale_row.get('object_path')!r}，签的 sha 与"

@@ -11,6 +11,21 @@ from pathlib import Path
 from .. import statementledger as SL
 
 
+def _sha_cell(value: object) -> str:
+    """拒信里印 sha 的那一格：原样给完整值，不许再截 12 位 + `…`。
+
+    单独一只函数不是为了抽象，是为了让"完整 sha"这件事只有一处、并且可被打桩：
+    反真空判据（`tests/test_fixsmall_three_gate_fixes.py` 的 f）把它打桩成截断形态，
+    正向判据（e）必须当场变红 —— 否则"拒信里有 64 位"可能来自别处（例如路径或行号
+    里碰巧出现 64 个十六进制字符），判据就没在量这件事。
+
+    2026-11-28（FIXSMALL-3）：真机 B/t-000029 同一任务撞 5 次 `stale_target`，
+    5 次都改对了，但每次都还要再读一次盘才能拿到完整 sha —— 盘上那一版的 sha 本来
+    就是完整 64 位，截断只发生在打印面。
+    """
+    return str(value or "")
+
+
 class _LandManuscript:
     def land_manuscript(self, *, statement_id: str, statement_full: str = "",
                         proof_text: str, label: str = "", proof_no: int = 1,
@@ -155,10 +170,37 @@ class _LandManuscript:
                      if _mid_now else {"exists": False, "entry": {}})
             current = str((entry.get("entry") or {}).get("sha256") or "")
             if not _mid_now or not entry.get("exists") or current != str(if_match_sha256).strip().lower():
+                want = str(if_match_sha256 or "").strip().lower()
+                # 2026-11-28（FIXSMALL-3）：真机 5 次 `stale_target`、5 次都改对了，但
+                # 每一次都要再走一趟 `fs.read` / `table.get` 才能拿到盘上那一版的完整
+                # sha —— 因为拒信只印 `current[:12] + '…'`。`current` 本来就是完整 64 位，
+                # 截断只发生在打印面。现在把两串完整 sha 并排印出（都可直接复制），
+                # 另给稿路径、这一版的字节/行数与各 `## ` 小节的行号，让"哪一版、差在哪"
+                # 在拒信里就能对拍，不必再读一次盘。
+                if not _mid_now or not entry.get("exists"):
+                    now_cell = "没有这一份稿"
+                    lines_now = 0
+                    sections_now: list[str] = []
+                else:
+                    now_cell = _sha_cell(current) or "（盘上这一版没有 sha 读数）"
+                    text_now = str(entry.get("text") or "")
+                    lines_now = len(text_now.splitlines())
+                    sections_now = [f"L{i}:{ln.strip()}"
+                                    for i, ln in enumerate(text_now.splitlines(), 1)
+                                    if ln.startswith("## ")]
                 out.update(path=str(_target or ""), kind="stale_target",
-                           why=("`if_match_sha256` 与盘上那一版不符 ⇒ 不覆盖"
-                                f"（盘上现在 {('没有这一份稿' if not _mid_now or not entry.get('exists') else current[:12] + '…')}）"))
+                           why=("`if_match_sha256` 与盘上那一版不符 ⇒ 不覆盖（一个字节都不写）。"
+                                f"盘上现在这一版（完整 sha）：{now_cell}；"
+                                f"你给的 if_match_sha256：{_sha_cell(want) or '（空）'}；"
+                                f"稿：{str(_target or '') or '（没有可认的稿路径）'}；"
+                                f"盘上这一版 {lines_now} 行，"
+                                f"`## ` 小节：{('、'.join(sections_now) if sections_now else '（无）')}。"
+                                "两串 sha 都可直接复制对拍：把 `if_match_sha256` 换成上面"
+                                "那一串完整值再交，就能落成新一版；12 位前缀不足以定位版本。"))
                 out["refused"] = "stale_target"
+                out["sha256"] = current
+                out["sha"] = current
+                out["if_match_sha256"] = want
                 return out
         out = dict(self._land_b_manuscript(
             statement_id=sid, statement_full=proposition,

@@ -21,6 +21,18 @@ from ..agentspec import (
     BuilderDeps,
     _obj,
 )
+from .. import schema as S
+
+#: `analysis_reports.kind` 的受控词表在提示词里的写法 —— **从唯一来源现算，不手抄**。
+#:
+#: 为什么不许手抄（2026-11-28，横切审计第 8 条）：C 的主战动作叫 `proof_chain`，而边界
+#: 第 2 条此前把枚举写死成 `hottest|paths|cold|gaps` 四个 —— 少列的那一个恰好是它自己的
+#: 主力 kind，模型可能把 proof_chain 报告标成 `paths`，D 按 kind 分派时分错。
+#: `analysis_tools.REPORT_KINDS` 与 `schema.REPORT_KINDS` 是同一份元组（前者直接取后者）；
+#: 这里取 `schema` 那一份：`specs/` 是权限面的声明侧，不从 `tools/` 反向 import（会成环）。
+#: 判据 `tests/test_fixleft_loop_kind_review_pending.py` 的 d：渲染面里的枚举 ==
+#: `analysis_tools.REPORT_KINDS`（现算），e：把枚举换成旧的四值 ⇒ d 红。
+_KIND_ENUM = "|".join(S.REPORT_KINDS)
 
 #: 本角色的动作表。
 ACTIONS: tuple[ActionSpec, ...] = (
@@ -87,7 +99,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
         "C", "handle",
         "自然语言需求 -> 分派到上面某个分析器；**它同时是本角色的产出登记口**："
-        "报告 ok 时由它收口落盘（`analysis_reports` 一行 + `work/C/<rid>-<kind>.md`），"
+        "报告 ok 时由它收口落盘（`analysis_reports` 一行 + `manuscripts/C/c-analysis-<号>.md`），"
         "并把 `report_id` / `markdown_path` 带回来",
         _obj({"request_text": _S}, ("request_text",)),
         "AnalysisReport（带 `report_id` / `markdown_path`；`kind='unknown'` 那种失败报告不落库）",
@@ -134,13 +146,16 @@ SPEC = AgentSpec(
             "你是只读角色 —— **对其它智能体的产出只读**：不许改别人的稿、台账、报告，也不许直接向别人发请求"
             "（你的出边是空的：别人可以召唤你，你唤不起任何人）。**你可写的是你自己侧的产物**：`analysis.register_report`（你算出来的分析"
             "登记成 `analysis_reports` 一行 —— 那是你的产出）、`analysis.edit_report`（**改你自己交过的那一份报告** ——"
-            "交出去之后又核出问题时就改它，不是另起一份）、`conductor.ack` / `conductor.post_task`"
+            "交出去之后又核出问题时就改它，不是另起一份）、`fs.write` / `fs.edit`（**只写你自己登记过的分析稿**"
+            " `manuscripts/C/c-analysis-<号>.md` —— 那个号必须是你本实例在 `analysis_reports` 里登记过的；"
+            "别人的稿、别人的号、别的族一律受控拒，拒信会点名是哪一样对不上）、"
+            "`conductor.ack` / `conductor.post_task`"
             "（你自己的板项与回执）、`clock.*`（你自己的计时器）。这些写的是你自己的产出与簿记；"
             "知识表（文献 / 命题 / 关系 —— 概念行就是 `statements` 里 `kind=concept` 的那些行）在你这里零写入点，"
             "别人的产出你一个字节都改不了。"
             "另有一处**登记过的例外**：**调用方**开 `submit_requests=true` 时 `gaps` 写 `search_requests`"
             "（它带主题去重、单次上限与在途闸门）。",
-            "**你算出来的东西要用 `analysis.register_report` 登记**（业主 2026-10-18：只读角色的产出要能进台账）：你的动作（`gaps` / `handle` / `paths` / …）**不在你自己的工具面上**（它们只能由派你的人用 `summon` 唤起），所以你被派一个**空动作**的自由任务、自己用 `graph.*` / `table.*` 算出图读数之后，只有这一件工具能把结论落成 `analysis_reports` 一行（`kind` 从 `hottest|paths|cold|gaps` 里挑、`summary` 一句话、`markdown` 写正文与边界）。**不登记 = 在台账上没发生**：真机读数（`projects/mp3` 末节第 5 条）就是 `analysis_reports` = 0，而图读数只活在你的回复与别人的手稿里 —— 别人接手时读不到它。只写这一张表，不碰知识表。",
+            f"**你算出来的东西要用 `analysis.register_report` 登记**（业主 2026-10-18：只读角色的产出要能进台账）：你的动作（`gaps` / `handle` / `paths` / …）**不在你自己的工具面上**（它们只能由派你的人用 `summon` 唤起），所以你被派一个**空动作**的自由任务、自己用 `graph.*` / `table.*` 算出图读数之后，只有这一件工具能把结论落成 `analysis_reports` 一行（`kind` 从 `{_KIND_ENUM}` 里挑、`summary` 一句话、`markdown` 写正文与边界）。**不登记 = 在台账上没发生**：真机读数（`projects/mp3` 末节第 5 条）就是 `analysis_reports` = 0，而图读数只活在你的回复与别人的手稿里 —— 别人接手时读不到它。只写这一张表，不碰知识表。",
             "计数、索引、图搜索、路径枚举、去重、评分、溯源全部由代码算，你不许用模型重算它们。",
             "模型的输出只能给一个排列或一个判断（值不值得研究），不许改分数、不许删路径。",
             "钩子没接线或返回坏结果时必须回退到确定性顺序，并在结论里写明这次排序的来源。",
@@ -228,11 +243,24 @@ SPEC = AgentSpec(
             # registration_refusals 三义分开）—— 提示词里必须写这个名字；写成 `refusals`
             # 模型会去 `trace.children` 的返回里找一个不存在的键。
             # 判据：tests/test_a_and_c_name_the_subtask_refusal_cell.py。
+            # 2026-11-28（FIXMGUIDE）：escalate 的教法与实现对齐（审计 audit-cross §C-2
+            # 的 C-K4）：收件人是**运行期解析出的父**（`Conductor.escalate` 的 `_resolve_parent`，
+            # 不是 M）、成功即本趟以 `stop_reason=escalated` 收工（`conductor_tools.py:1807-1808`），
+            # 所以不能写成"向 M 请求"（那是另一条通道 `conductor.guide` 的下行方向）。
+            # 这一段是共用政策（`shared_policy.py` 的 children 一条）的十份逐字副本之一：
+            # 改就要 A/B/C/D/E/F/G/H/L/V 十份一起改（渲染面只印规范那一份）。
+            # 判据：tests/test_fixmguide_guide_and_escalate_teach_the_implementation.py 的 d/f。
             "**你能监控自己的直接下级，但只看得见一层**：`trace.children`（不传参数就是看你这一趟名下）"
             "逐个给子任务的状态、被拒次数与类目（`subtask_refusals`）、最近几步（`recent_steps`）、产出是否真落盘"
-            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层。要看更深（例如你想看"
-            "「下级的下级的下级」）就用 `conductor.escalate` 向 M 请求 —— M 的指导**沿绝对编号链逐级由秘书转发**，"
-            "**内容只有链尾（你）看得到**，中间各跳只转发、不读内容；你看到的是指导，不是原始全树数据。",
+            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层（没有出边的角色（C）"
+            "名下不会有子代理 ⇒ 这一件正常就是空的，空 ≠ 没查成）。要看更深（例如「下级的下级的下级」）不是"
+            "`trace.children` 能给的：用 `conductor.escalate` 交给**你的直接父** —— 收件人是这一趟的召唤者，"
+            "**不是 M**；谁召唤你，就发给谁（可能是 M，也可能是中间层：C 的父可能是 B / D / F / G / L，L 的父"
+            "正常是 B）。`need` 一句话说清要父做什么（≤300 字）、`kind` 从受控词表里挑；成功回执是 "
+            "`state=escalated`，**这一趟就此以 `stop_reason=escalated` 收工（退出码 5）** —— 它是把判断交回父，"
+            "不是「问一句再回来接着干」：还想接着做的事必须在调用之前做完。父办不了的会继续往它的父转；"
+            "M 的指导下来时**沿绝对编号链逐级由秘书转发**，**内容只有链尾（你）看得到**，中间各跳只转发、"
+            "不读内容；你看到的是指导，不是原始全树数据。",
             # 计时口径进**每个角色**的政策（不只是 M）：计时类任务申请的形式 = 等待时间
             # （或等待谁）+ 目的（必填）；忘填目的不报错、只要求追加；到点发回「目的 +
             # 等待时间 + 时间到」。工具面的真身是 `tools/clock_tools.py` 那九件
@@ -260,7 +288,7 @@ SPEC = AgentSpec(
         signature_error="把模型给的排序当成算出来的评分。",
         deliverable="交付状态 —— 交给谁：派你这趟活的那一方（报告随返回值交回）"
                     "+ 读这张表的 D / 编排层；形态：`analysis_reports` 一行"
-                    "（你的登记动作 `handle` / `gaps` 落库）+ `work/C/<report_id>-<kind>.md`；"
+                    "（你的登记动作 `handle` / `gaps` 落库）+ `manuscripts/C/c-analysis-<号>.md`；"
                     "可核字段：`analysis_reports.report_id` / `analysis_reports.kind` / "
                     "`analysis_reports.summary` / `analysis_reports.markdown_path`；"
                     "算做完：登记动作回了 `report_id`、且 `analysis_reports` 里按号读得到这一行；"
@@ -292,10 +320,19 @@ SPEC = AgentSpec(
         '敢创新': '你可以提候选缺口（那是猜想）；要不要把它变成检索请求由调用方决定。',
         # 这一条不能删：`tests/test_agent_prompts.py::
         # test_read_only_roles_do_not_advertise_hands_on_the_data_plane` 守着官能行里必须
-        # 出现「结构禁止」，行为那一侧另有
+        # 出现「数据面上没有写工具」或「结构禁止」，行为那一侧另有
         # `test_real_registry_gives_no_write_tool_to_read_only_roles`。
         # 删这句 = 改判据 ⇒ 按纪律留下。
-        '手': '数据面写是结构禁止的（只读角色）；草稿本 note 照写。',
+        # 2026-11-28（FIXCROSS ②）：改前这一句写「数据面写是结构禁止的」，与 C 的
+        # 4 条登记写口（`analysis.register_report` / `analysis.edit_report` /
+        # `fs.write` / `fs.edit`）在同一份提示词里互相打脸。现在改成与实现一致的三分：
+        # 数据表 / 别人的产出仍不许写；自己侧的四个写口写的是自己登记过的那一份稿与
+        # 那一行报告。判据：`tests/test_fixcross_c_l_table_formal_shared_partners.py`。
+        '手': '数据面上没有写工具（只读角色；下面四个是逐条登记的例外）：你自己侧的四个写口是 '
+               '`analysis.register_report` / `analysis.edit_report` / `fs.write` / `fs.edit`，'
+               '写的是你自己那一行报告与你自己登记过的 `manuscripts/C/c-analysis-<号>.md`；'
+               '写在别人的稿上、别人的报告行上、或任何数据表上一律受控拒（判据在写口，不在提示词）。'
+               '草稿本 note 照写。',
         '眼睛': '读的是关系图与计数：形状、度数、重复、绕行，不是文献本身。',
         '脑子': "把'图长什么样'变成'哪条链值得下钻'：判断要可复算。",
         # 判据：`tests/test_dispatch_without_action.py::test_a_blank_action_still_checks_the_edge`

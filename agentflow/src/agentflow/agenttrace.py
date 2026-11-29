@@ -563,15 +563,16 @@ def _request_text(task_id: str, depth: Any) -> dict[str, str]:
     requested = 1 if depth is None else max(1, int(depth))
     return {
         "tool": "conductor.escalate",
-        "call": ('conductor.escalate(need="深看请求：请 M 用 conductor.watch '
+        "call": ('conductor.escalate(need="深看请求：请父代理用 conductor.watch '
                  f'看 {task_id or "我这一支"} 的第 2 层以下分支", kind="other")'),
-        "who": "M",
+        "who": "直接父",
         "note": (
             f"你只能向下看 {DESCEND_LIMIT_FOR_NON_M} 层（追子代理的层数，"
             f"与召唤链的深度锁不是同一个数）；"
             f"你传的 depth={requested} 已被按 {DESCEND_LIMIT_FOR_NON_M} 处理。"
-            "要看更深的分支请向 M 请求：用已有的上行工具 conductor.escalate"
-            "（它把请求写进召唤者的收件箱并沿链上行到 M，不新造一条边）；"
+            "要看更深的分支就把请求交给你的直接父（不是直接找 M）：用已有的上行工具 "
+            "conductor.escalate —— 它把请求写进召唤者的收件箱，这一趟随即以 "
+            "stop_reason=escalated 收工等父处理（父办不了会继续往它的父转）；"
             "M 用 conductor.watch 看全树（每行都带 chain / chain_text：从顶趟到这个节点的"
             "绝对编号链），再用 conductor.guide 把指导意见沿秘书链逐级传到那一个代理手上"
             "（`to` 直接贴那一行的 chain 即可；中间各级代理本人看不到内容）。"

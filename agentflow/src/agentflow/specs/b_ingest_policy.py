@@ -4,16 +4,19 @@
 ## 为什么单独一个文件
 
 `specs/b.py` 越过了「`src/` 下 > 800 行的文件数」那条软判据的基线，处置是让那一份文件
-回到线内，而不是抬基线。放在这里的是 policy 里主题自成一格的十三条（E 手稿两族 /
+回到线内，而不是抬基线。放在这里的是 policy 里主题自成一格的十二条（
 收录先查 / D 只递指针 / `## 证明` 三态 / 手稿名五档 / 签的两格读数 / 签块第 9 格 /
 两根轴判不了 / 短证明照样判 / 命题节不是定理陈述走动作 / 第一阶段快录与第二阶段只看
 optimized 那一格 / 一批录完的回执要点名第二阶段欠账 / 文献侧命题的引文与实词读数），逐字不动：它们在
 `SPEC.brief.policy` 里的位置由 `specs/b.py` 用 `*INGEST_POLICY` 原样摊回去，所以渲染
 出来的提示词一个字都不差。
 
-p310 起同一个文件里还放着两个模块级字符串 `STAGE_TWO_DUTY` / `STAGE_TWO_BOUNDARY`
-（B 的职责档与二阶段边界那一条）—— 搬出理由与 `INGEST_POLICY` 完全相同：让
-`specs/b.py` 留在 800 行线内，而渲染逐字不变。
+p310 起同一个文件里还放着模块级字符串 `STAGE_TWO_DUTY`（B 的职责档）—— 搬出理由与
+`INGEST_POLICY` 完全相同：让 `specs/b.py` 留在 800 行线内，而渲染逐字不变。
+
+2026-11-28（DEDUP4）：四条义务（二阶段 / 签—收录 / E 两族 / 档位）各并成一条权威
+表述，其中 `STAGE_TWO_AUTHORITY` / `E_FAMILY_AUTHORITY` / `TIER_AUTHORITY` 住本文件；
+签—收录那条住 `b_sign_policy.py`。boundary / skills / stance 只留指针。
 
 ## 为什么它也在 FC-27 清单里
 
@@ -21,17 +24,91 @@ p310 起同一个文件里还放着两个模块级字符串 `STAGE_TWO_DUTY` / `
 登记在 `.noai-paths`（判据 `tests/test_agent_spec_reconciliation.py` 守着"不漏一个"）。
 """
 
-#: 十三条 policy 正文；`specs/b.py` 的 policy 用 `*INGEST_POLICY` 把它们摊回那一段。
+#: 四条义务的唯一权威表述（2026-11-28 DEDUP4）。
+#:
+#: 审计 `temp/audit-bef/REPORT.md` §1.2 点名：二阶段 / 签—收录 / E 两族 / 档位
+#: 这四条义务在 boundary、policy、skills 三处各写 2–5 遍。本批把它们各并成**一条**
+#: 权威表述，落在 B 的 policy（system prompt 的稳定前缀）里；boundary / skills / stance
+#: 里只留一句指针（`见 policy 的「…」那一条`），不重抄。
+#:
+#: 为什么正文在本文件而不在 `specs/b.py`：与 `INGEST_POLICY` 同一条理由 —— 把
+#: `specs/b.py` 留在 800 行线内。正文由 `specs/b.py` 以 `*` 摊回 policy。
+STAGE_TWO_AUTHORITY: str = (
+    "**二阶段（逐个优化）：本岗主职，自驱、不必等 M 派**（义务与判据以这一条为准）："
+    "第一阶段是机械录入（快录）—— E/F 交来的「证明原文 ＋ 那一份已有的 V 签」几乎自动进台账，"
+    "只有「自己分析引文落稿」要花力气；文献侧第一趟也机械录入，V 签位填文献编号"
+    "（占位签，不是审过）。第二阶段洗的是**证明正文**（不是命题措辞）："
+    "「表述精炼 / 统一术语 / 与相邻命题去重」不是这份活。入口是 `own.run_once` 回执里的 "
+    "`stage_two.unwashed`（逐条点名这一批还有哪几条没洗：`stmt_id` ＋ 证明号；每一拍现算；"
+    "`stage_two.washed_count / proofs_total` 与 `stage_two.opened` 是同族的读数），"
+    "**它不是空的就当场用 `own.open_polish_copy` 开副本、洗、送 V、精准替换** —— "
+    "快录交回那一刻二阶段就归你，「本委托只做快录」不是停下理由，也不要攒到最后"
+    "（这是纪律，不是闸：不洗只停在 `stage_two.unwashed` 与 `statements_unoptimized` 读数上）。"
+    "做哪几份只看逐份的 `optimized` 那一格（`bits.evidence.optimized_by_proof[证明号]`，"
+    "三态 `true` / `false` / `not_recorded`）：`true` 不再动，`false` 与 `not_recorded` "
+    "都要洗（缺格不等于洗过）；**洗不洗不由有没有签决定**（「洗过的必然有 V 签」，"
+    "业主 2026-11-02），但写 `true` 那一刻签必须盖住这一版"
+    "（否则 `optimized_blocked=no_sign`）。三步顺序不许颠倒：① 洗 —— 源稿已拿签的先 "
+    "`own.open_polish_copy(statement_id=…)` 开 B 号副本（源稿一个字节不动；回执 `stage_two.opened` 里已有 "
+    "`path` 就直接接着洗，别开第二份），洗法是完整句、步骤间有衔接词、难懂的一步展开；"
+    "② 重拿 V 签 —— `V.verify_proof`（`statement_id` ＋ `proof_manuscript=<副本>`），"
+    "签只认最新一版；③ 精准替换 —— `own.ingest_manuscript(mode=\"apply\", "
+    "target_stmt_id=…, cells=[\"proof_text\"], conflict=\"overwrite\")`，旧正文按号进 "
+    "`proof_history`，`optimized_by_proof[证明号]` 记 true。回执照 "
+    "`stage_two.washed_count` 与 `unwashed` 抄「这一批洗了几份 / 还剩几份没洗」，"
+    "「这一批看过了」不算处置；「这一批录完了」不等于这一批的活完了。"
+)
+
+#: E 的两族（`e-proof` 要签、`e-num` 绿色通道）的唯一权威表述（TB-4）。
+E_FAMILY_AUTHORITY: str = (
+    "**E 的手稿两族：`e-proof` 是签载体、`e-num` 不是**（业主 2026-11-08）："
+    "`manuscripts/E/e-proof-<实验号>.md` 是穷举档 —— `## 命题` / `## 证明` / `## 依赖`，"
+    "`proof_text` 只原样收 `## 证明` 那一节的穷举论证（程序地址去实验行的 `code_path` 读、"
+    "程序设计住 `observations[\"design\"]`，都不许再塞进 `proof_text`），"
+    "**没有 V 签照旧整笔拒**（`proof_needs_third_party_signature`），签了才到 `theorem`。"
+    "`work/E/e-num-<实验号>.md` 是普通数值档 —— `## 命题` / `## 数值结果`："
+    "只从 `## 命题` 取命题（调用方另传的 `statement_full` 会被它覆盖），"
+    "`## 数值结果` 与别的节一个字都不录，`proof_text` 留空、`evidence_kind` 落 "
+    "`cross_check`、等级 `strong_conjecture`，**不过 V（绿色通道）**；"
+    "这一档不收 `doc_id` / `line_range`（出处就是那条实验行），`kind` 写 `conjecture`。"
+    "绿色通道只认 E 的 `e-num-*`（F / B / e-proof 走原路），收录那一刻仍过**一次**"
+    "命题形态闸（`secretary:B` 判「条件 → 结论」；判不过 ⇒ `proposition_form_refused`）。"
+    "`e-num` 仍是 **family**，但它不是正文手稿、也不是签载体（读数进 `experiments` 表、"
+    "草稿在 `work/E/`）；D 提交「有数值实验支持的强猜想」走的就是它。"
+)
+
+#: 非平凡性档位 T0–T4 的唯一权威表述（TB-5）。
+#:
+#: 五档的原文定义留在 skills 的《审美》手册（业主原话，判据 `test_the_aesthetic_skill_
+#: shows_the_arithmetic` 认它）；**谁判、看什么、判不了怎么办、T3/T4 的梯子**在本条。
+TIER_AUTHORITY: str = (
+    "**非平凡性档位 T0–T4：这一条落在哪一档由你的秘书判，你只交素材**"
+    "（业主 2026-10-29「全交给模型判」）：收录要有审美，也要判档位 —— 判到最低那一档就是 "
+    "T0（基础定理或初步结论）—— "
+    "这不是拒绝，是分档；判不了的写「未判」并给出理由；**档位只有 T0–T4 这五档 ＋"
+    "「未判」，没有第六种说法**。判档的素材是「这份证明花了多大力气」的五项参考读数"
+    "（体量 / 步骤 / 引理 / 跨度 / 绕路；定义与分数落格见《审美》手册）；"
+    "「后面哪一步会用到它」「比已知的那条强在哪」可以写，但不作判据。"
+    "**入库前你的秘书会替你把这一关**：它给出档位、照旧收录、不再拒收 —— **只有 T0 会在"
+    "工具结果里带读数**（`tier=T0` ＋ `downgraded=true` ＋ 一句 `basis`），T1–T4 不额外回"
+    "读数（档位去 `out/secretary/` 的 `nontriviality` 台账看）；它没查成时回 `unjudged` "
+    "＋ 理由，那一格**没有档位**（不是「合格」）；它说的「哪一项力气读数缺」就是你升档的路："
+    "把证明正文交全（或补上缺的那几项读数）之后重交。"
+    "**判到高档（T3 / T4）时，`basis` 里要写「这条要造哪几层梯子」，不是只复述分数**："
+    "逐层写 —— 哪一条承重引理、哪一件工具、哪个特例要先立，每层能不能**独立签**、缺哪一层。"
+    "**篇幅不是档位**：写长 / 拆步骤 / 复述几遍都不升档，也不算补梯子 —— 梯子的每一层必须是"
+    "**能独立签的新命题**（有自己的正文与签），复述与**注水**不算。"
+    "**审美的对象是档位，不是引文对不对**（后者是另一道门）。"
+    "**同一个命题 + 同一份证明原样再交一次不会有别的结论**（这一条落在哪一档，你的秘书"
+    "记得这一趟已经判过它；第二次直接沿用、不花钱），要升档就得改材料。"
+    "这条只教 `basis` 里写什么，**不改任何读数或判据的强度**。"
+)
+
+#: policy 正文；`specs/b.py` 的 policy 用 `*INGEST_POLICY` 把它们摊回那一段。
 INGEST_POLICY: tuple[str, ...] = (
-    # 2026-11-08（业主三条裁定）：E 的手稿分两族，B 读法不同。
-    "**E 的手稿分两族，读法不同**（业主 2026-11-08）：`manuscripts/E/e-proof-<实验号>.md` 是穷举档 —— "
-    "`proof_text` 只原样收 `## 证明` 那一节的穷举论证（程序地址住实验行的 `code_path`、程序设计住 "
-    "`observations[\"design\"]`，都不许再塞进 `proof_text`），没有 V 签照旧受控拒 "
-    "（`proof_needs_third_party_signature`）。`work/E/e-num-<实验号>.md` 是普通数值档"
-    "（`## 命题` + `## 数值结果`）—— 只从 `## 命题` 取命题、程序取 实验行的 `code_path`，"
-    "`proof_text` 留空、`evidence_kind` 落 `cross_check`（等级 `strong_conjecture`），**不过 V**；"
-    "`## 数值结果` 与别的节一个字都不录。这一档不收 `doc_id` / `line_range`（出处就是那条实验行），"
-    "`kind` 写 `conjecture`；D 提交「有数值实验支持的强猜想」走的就是它。",
+    # 2026-11-08（业主三条裁定）：E 的手稿分两族 —— 权威表述是上面的
+    # `E_FAMILY_AUTHORITY`（2026-11-28 DEDUP4 起；改前 fixbeftext 把它从 policy
+    # 摘到 skills，本批按"权威表述留在 policy、skills 只留指针"重新收口）。
     # 2026-11-08（业主）：收录时先按语义查一圈"是不是在册的同一条"。
     "**收录先查「是不是在册的同一条」**（业主 2026-11-08）：普通数值手稿在台账上永远是 "
     "`conjecture`（调用方给的 kind 不参与，等级由五元位现算）；收录前秘书会挑数学关键词在 "
@@ -51,11 +128,14 @@ INGEST_POLICY: tuple[str, ...] = (
     "`## 依赖` 那一段顶替 —— 那一档按「稿不完整」受控拒。",
     # 2026-11-09（提示词-工具面一致性审计 L2-4）：族名早就教了，五档读数没教。
     "**手稿名是五档读数，不是「像不像手稿」**："
-    "`manuscripts/` 下的 `f-proof-` / `b-proof-` / `e-proof-` 才是 `family`（`e-num-` 不再是手稿：读数进 `experiments` 表、草稿在 `work/E/`）；"
+    "`manuscripts/` 下的 `f-proof-` / `b-proof-` / `e-proof-` 才是 `family`；"
     "同一个名字换到 `notes/` 或带 `-vN` ⇒ `legacy`（可列出、不可签、不可收录）；"
     "像手稿但号解析不出（如 `f-proof-abc`）⇒ `bad_name`；`RESEARCH.md` / `notes/A.md` "
     "这类不是手稿形 ⇒ `unrecognized`。只有 `family` 这一档可收；其中要签的 "
-    "`f/b/e-proof` 三族才可签（`e-num` 走绿色通道，不签）。",
+    "`f/b/e-proof` 三族才可签（`e-num` 不是手稿、走绿色通道，见 policy 的"
+    "「E 的手稿两族」那一条）。",
+    # TB-4 的权威表述（E 的两族怎么读、要不要签、绿色通道的边界）。
+    E_FAMILY_AUTHORITY,
     # 2026-11-08（业主「V 只对手稿负责」）：签的两格读数是分开的，六档各有名字。
     "**签的两格读数（稿上已签 / 已入台账）与六档各有名字**（业主 2026-11-08「V 只对手稿负责」）："
     "稿上已签看稿里的 `- V 签：` 签块（`已签` / `连续` / `正文sha`），已入台账看 "
@@ -88,34 +168,10 @@ INGEST_POLICY: tuple[str, ...] = (
     "与 V 的签不动），再把这份稿重交一次。命题形态的判据在 B 的秘书，"
     "**D 对命题台账只有只读权限** —— 他没有这条判据，"
     "把「让 F 重落一版还是走改写重签」交给他裁不算处置。",
-    # 业主 2026-11-20（逐字）：「B登记命题是快的（除非自己分析引文落稿，其它都是几乎自动
-    # 录入 E,F 侧成果），它的重要职责就是二阶段」。真源 `draft/179` §二之一 / 二之二：
-    # 两阶段录入、第二阶段只看 optimized 那一格、不再判签。这条落在「收录」这一档：
-    # 收录完一批不等于这一段活完了 —— 交回之后紧接着是第二阶段。
-    # 2026-11-21（业主裁定「B 应该自动做，而不是 M 派」）：把"紧接着"写成自驱动作 ——
-    # 入口是 `own.run_once` 回执里的 `stage_two.unwashed`，不是等 M 派。
-    "**机械录入（第一阶段）是快录；它交回之后同一拍紧接着做第二阶段（逐个优化），不必等 M 派**"
-    "（业主 2026-11-20：「B登记命题是快的……它的重要职责就是二阶段」）：E/F 侧交来的成果"
-    "按「证明原文 ＋ 那一份已有的 V 签」几乎自动录入，只有「自己分析引文落稿」那一档要花力气；"
-    "文献侧第一趟也是机械录入 —— V 签位填文献编号（占位签，**不是审过**）。"
-    "**第二阶段只看逐份的 `optimized` 那一格**（`bits.evidence.optimized_by_proof[proof_no]`，"
-    "读侧 `evidencebits.optimized_state` 的三态 `true` / `false` / `not_recorded`）："
-    "为 true 的不再动，false 与 not_recorded 的**都要洗一遍**（业主 2026-11-02"
-    "「总之都要洗一遍」）。**洗不洗不由「它有没有签」决定**——「洗过的必然有 V 签」，"
-    "第二阶段不再判签；但打 true 那一刻仍要签盖住这一版"
-    "（`evidencebits.optimized_signature`，没签 ⇒ `optimized_blocked=no_sign`）。",
-    # 同一条口径的收口：一批录完的回执要带"这一批还剩几份没洗"，否则第二阶段又消失成
-    # "下一趟再说"（真机 lp-ball-13：13 条命题 `optimized` 一条 true 都没有）。
-    # 2026-11-21：入口落到 B 自己的回执上（`run_once.stage_two.unwashed`）—— 有欠账就当场
-    # 开稿洗，不再报给 M 等派（真机 lp-ball-15：19 次 run_once、`open_polish_copy` 0 次）。
-    "**一批录完的回执要点名第二阶段的欠账（自驱入口）**：这一批洗了几份、还剩哪几份没洗"
-    "—— 回执里 `stage_two.washed_count / proofs_total` 与 `unwashed` 就是这两格的读数"
-    "（`washed_count` 只数 optimized=true 的，`unwashed` 逐份给证明号与 `optimized_blocked` "
-    "的原话）；`own.run_once` 的回执里 `stage_two.unwashed` 逐条点名「还有哪几条没洗」—— "
-    "**它不是空的就当场开稿**（`own.open_polish_copy`），不是报给 M 等派。"
-    "**这一条没有闸**：洗不洗不会红，只停在 `stage_two.unwashed` 与收工门的 "
-    "`statements_unoptimized` 读数上（后者是 warning，不拦门）；「这一批录完了」不等于"
-    "这一批的活完了 —— 留到收工前再洗，等于让它一次都不发生。",
+    # 二阶段（TB-1）：改前这里是两段（「机械录入是快录…」＋「一批录完的回执…」），
+    # 2026-11-28 DEDUP4 并成 `STAGE_TWO_AUTHORITY` 一条；两条原文的每一条规则
+    # 仍逐条在它里面（对照表见 `temp/fixbdedup/REPORT.md` §4）。
+    STAGE_TWO_AUTHORITY,
     # 2026-11-21（BQUOTE 路）：收工门那条「断言与它引的证据对不上」只在 documents 上现算，
     # B 登记那一刻看不到（真机 lp-ball-14：documents/000000 的 claim-2 / 10 / 11 / 12
     # 全因「引了 lit:000000 而正文与《Cube Slicing in R n》的实词无交集」被点名）。
@@ -149,29 +205,18 @@ STAGE_TWO_DUTY: str = (
     "第二阶段（逐个优化）是你的主职，**自驱、不必等 M 派** —— "
     "洗稿 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。")
 
-#: 二阶段的边界那一条（同一口径的收口：同一拍自驱、不许把"本委托只做快录"当停下理由）。
-#: 与 `STAGE_TWO_DUTY` 同一条搬出理由；正文逐字是原来 `specs/b.py` 里那一条。
-#:
-#: 2026-11-21（COL2 合稿）：把 PA34 从职责档里拿掉的**调用形**搬回这里 —— 职责档是伙伴表
-#: 逐字引用的那一行（A/D/E/F/M 都读），边界只渲染给 B 自己。`own.run_once` 的回执 /
-#: `stage_two.unwashed` / `own.open_polish_copy` / 「不必等 M 派」四个锚点必须在**同一条**
-#: 边界句里（判据 `tests/test_b_stage_two_self_drives.py::test_d_the_prompt_carries_the_self_drive_as_an_action`
-#: 要求同一行；分散在职责、工具摘要、手册索引三处就是"描述"，真机 lp-ball-15 的 B 读到的
-#: 正是这种分散的描述，然后停在快录）。
-STAGE_TWO_BOUNDARY: str = (
-    "**登记完一批 ⇒ 同一拍紧接着做这一批的第二阶段（自驱、不必等 M 派）**：`own.run_once` 的"
-    "回执里 `stage_two.unwashed` 逐条点名「这一批还有哪几条没洗」（stmt_id ＋ 证明号）；"
-    "它不是空的就当场 `own.open_polish_copy` 开副本、洗、送 V、精准替换 —— **不许把「本委托只做快录」当停下理由**"
-    "（快录交回那一刻，二阶段就归你）；不要把「先攒着最后一起洗」当排期（这是纪律，"
-    "不是闸：不洗只停在 `stage_two.unwashed` / `statements_unoptimized` 读数上，门不拿它拦）；"
-    "回执里写「这一批洗了几份 / 还剩几份没洗」就是照 `stage_two.washed_count` 与 "
-    "`unwashed` 抄，「这一批看过了」不算处置。")
-
 #: 方法学那一条（PA4 规矩 5：一条结果怎么登记成可复核的台账条目）。
 #:
 #: 2026-11-21（COL2 合稿）逐字从 `specs/b.py` 的 policy 首条搬到这里：搬出理由与
 #: `INGEST_POLICY` 完全相同（把 `b.py` 拉回 800 行线内），渲染位置与逐字文本一个字没动
 #: （`specs/b.py` 在 policy 开头用 `*B_METHOD_POLICY` 原样摊回）。
+#:
+#: 2026-11-29（收口 F / 判据 `test_the_delivery_state_is_checkable.py::test_*[B]`）：
+#: 2026-11-28 的 DEDUP4 把原来的 ④ 洗稿走完整链删掉、⑤ 自检改号成 ④，方法学只剩 4 步
+#: （判据下限 5），`own.open_polish_copy` 这个锚点也跟着从方法学里消失（它仍在
+#: `STAGE_TWO_AUTHORITY` 的正文里，但"方法学"这一条读不到第 4 步了）。这里把它按**一步**
+#: 补回：方法学要的是"洗稿在整条方法里的位置与它的入口"，三步的细节仍只由
+#: `STAGE_TWO_AUTHORITY` 一处权威表述承担 —— 所以这一步写成入口 + 指回权威，不重抄细节。
 B_METHOD_POLICY: tuple[str, ...] = (
     "**方法学（一条结果怎么登记成可复核的台账条目）**：① 先定位再登记 —— 在原文里逐字找到那一句"
     "（位置记进 `statements.quote_span` 与 `statements.page_range`），找不到就写「未核到」，"
@@ -181,7 +226,9 @@ B_METHOD_POLICY: tuple[str, ...] = (
     "`relations.quote` 与 `relations.page_range`；③ 逐字回验：`statements.quote_verified` 与 "
     "`relations.quote_verified` 只认回验得到的 true / false / 未核到 三态，不许自报「核过了」；"
     "④ 洗稿走完整链：`own.open_polish_copy` 开副本 → 洗 → 派 V 重签 → 精准替换"
-    "（旧正文进 `proof_history`、`optimized_by_proof` 记 true），签没到就不许替换；"
+    "（旧正文进 `proof_history`、`optimized_by_proof` 记 true），签没到就不许替换 —— "
+    "做哪几份只看逐份的 `optimized` 那一格，三步的入口与判据见 policy 的「二阶段（逐个优化）」"
+    "那一条（那一条是这三步的唯一权威表述，这一节只点出它在方法里的位置）；"
     "⑤ 自检：这一批每一份证明在 `statements.bits` 的 proof 位与 `optimized_by_proof` 各有一格结论，"
     "没洗的在 `optimized_blocked` 点名卡在哪 —— 两样都空的那一份等于没处置。",
 )

@@ -107,6 +107,33 @@ def _next_pending_verification_id(root: str | Path) -> str:
     return f"{PENDING_PREFIX}{S.format_id(top + 1)}"
 
 
+def pending_file_key(proof_sha: str, object_sha: str = "") -> str:
+    """pending 台账的文件名键：正文 sha（`proofregistry.proof_sha` 那把尺，与 V 签同一把）。
+
+    2026-11-28（横切审计 `temp/audit-ghv` §6 第 5 条）：改前是 `object_sha256 or
+    proof_sha256`（载体字节优先）。后果是"同一份正文、两个载体 ⇒ 两叠 pending 台账"：
+    改稿刷一次抬头、或同一段证明换一份手稿，`u-…` 号就分家，票数也数不到一起 ——
+    真机 `projects/ode-cdc/verifications/pending/` 的 34 份台账全部按载体 sha 命名
+    （0 份按正文 sha），审计点名的那一对是 `bc95f478…` / `e2374d07…`。
+
+    改用正文 sha 之后：
+    - 只改抬头（正文一个字节没动）⇒ 同一份文件（`proof_sha256` 不变）；
+    - 正文改一个字 ⇒ `proofregistry.proof_sha` 变 ⇒ 必须换一份文件。
+
+    载体 sha 仍然写进行里（`object_sha256` / `object_path`）：它回答"被审的是盘上哪一份
+    文件"，但不决定"哪一叠台账"。没有正文 sha（空串：这一行说不清是哪份正文）时才退到
+    载体 sha —— 那是防御，不是"按载体分文件"的旧口径（行上的 `proof_sha256` 同时是空串，
+    读侧按三态报）。
+
+    判据：`tests/test_fixleft_loop_kind_review_pending.py` 的 h / i（两端）与 j（反真空：
+    把这个函数换回 `object_sha or proof_sha` ⇒ h 必红）。
+    """
+    text = str(proof_sha or "").strip().lower()
+    if text:
+        return text
+    return str(object_sha or "").strip().lower()
+
+
 def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[str, Any],
                         verifier: str = "V", object_sha256: Any = "",
                         object_path: Any = "",
@@ -124,9 +151,10 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
     `record_verification` 要一个合法命题号才写得出 `verifications/<号>.jsonl`，于是那一签
     没有落点，结论只能 escalation 掉。结论丢了不是"没审"，是"审了没处记"。
 
-    落点按对象内容的 sha 分文件：`object_sha256`（那份报告 / 证明文件的字节 sha256）给了
-    就用它，没给就退到证明正文的 sha（`proof_sha256`）。两个 sha 都写进行里，所以 B 后来
-    认领时按哪一个都找得到（"顺序不再重要"）。
+    落点按正文的 sha 分文件（`proofregistry.proof_sha`，与 V 签同一把）：改抬头不换
+    文件、正文改一个字就换文件（2026-11-28 起；改前按载体 sha 分文件，见
+    :func:`pending_file_key`）。两个 sha 都写进行里，所以 B 后来认领时按哪一个都找得到
+    （"顺序不再重要"）。
 
     结论一样要过 `parse_verdict`（结构解析；p247 起它不判定、不折档）。
     `secretary_judge`（p247）随同一行落盘 —— axis 是这一行唯一的轴来源；不给 ⇒ 这一行
@@ -148,7 +176,8 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
 
     - `review_call` —— 这一趟送审的调用 id（同一趟的几行逐字相同）；
     - `review_pass` —— 这一趟的第几轮（1..need）；
-    - `object_sha256` —— 被审那一份稿的字节 sha（认领 / 签文件按它找）；
+    - `object_sha256` —— 被审那一份稿的字节 sha（"被审的是盘上哪一份"按它；
+      台账文件名按正文 sha，见 :func:`pending_file_key`）；
     - `at` —— 这一轮判词落下的时刻（调用方把判词时刻递进来；不给才取写行时刻）。
       改前三行是一次批量写的、`at` 取写行时刻 ⇒ 三行必然同秒，盘上分不出
       "三次独立审阅"与"一次审阅、三行重述"。
@@ -168,7 +197,8 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
     text = str(proof_text or "")
     sha = _sign_sha(text)
     obj = str(object_sha256 or "").strip().lower()
-    key = obj or sha
+    # 文件名（= 哪一叠台账）取正文 sha：载体变了（刷抬头 / 换一份手稿）不该换台账。
+    key = pending_file_key(sha, obj)
     path = pending_ledger_path(root, key)
     path.parent.mkdir(parents=True, exist_ok=True)
     with verifications.pending_write_lock(root):

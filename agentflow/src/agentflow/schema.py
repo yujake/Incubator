@@ -2995,11 +2995,19 @@ TASK_STATUSES = ("pending", "running", "done", "cancelled", "failed", "block")
 #: cancelled（被取消）· cut_off_by_parent（父代理退场时它还在跑，由父的退场结算写成终态 ——
 #: 结果未知，不许记成 ok）。`refused` 单列是刻意的："我们没做"与"做了没成"是最容易被混为一谈的一对
 #: （引文校验、OCR、D 溯源、C 预算截断四处都踩过），拒绝是策略的决定、失败是执行的结果。
+#: `voided`（2026-11-28 新增）：这条义务被作废了，不是这次召唤跑出了一个结果。
+#: 它只由 `Conductor.void_items` / `void_items_by_user` 在板项作废时写，并与
+#: `status="done"` / `item_close="expired"` 一起落（读数面不许再说谎：真机 2026-11-28
+#: ode-cdc 434 行 `status=block` 而 `item_state=done`）。为什么不是 `refused` 或
+#: `cancelled`：前者是"框架对一个动作说了不"（越权/预算/循环那几档），后者是"有人叫停
+#: 了一趟正在跑的活"；作废是第三种事 —— 一条要交付的义务被三档之一放弃了（数学错误 /
+#: 过分困难 / 不再需要，各带证据）。折进前两档，读台账的人就再也分不出"这活做完了没"
+#: 与"这活不许做了"。
 #: 别与 `SEARCH_OUTCOMES` 串了（两套命名空间只差一个字母）：本词表（`tasks.outcome`）用单数
 #: `no_result`，那里（`search_requests.outcome`）用复数 `no_results`。两处必须成对读 —— "错一个
 #: 字母"在两边都只会得到一句"不在词表里"，而不会告诉你串了哪一套（见 `SEARCH_OUTCOMES` 上面那段）。
 TASK_OUTCOMES = ("ok", "no_result", "not_applicable", "refused", "failed", "cancelled",
-                 "cut_off_by_parent")
+                 "cut_off_by_parent", "voided")
 
 #: 一个子代理的结局（三档，见 :func:`child_ending`）。它是"这个子到底怎么结束的"这一问的
 #: 唯一答案面 —— 正常交付 / 被父代理退场掐断 / 被叫停。三档各有各的台账落点：

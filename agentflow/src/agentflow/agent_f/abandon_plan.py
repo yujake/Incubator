@@ -107,9 +107,14 @@ class _AbandonPlan:
                    "「需要调整」是操作，不是理由）。"))
         said = str(basis or "").strip()
         if got in PLAN_ABANDON_EVIDENCE_REASONS and not said:
+            # 2026-11-28（FIXSMALL-1）：拒信要把「缺的是哪一格」说在明面上，并点明
+            # `reason` 没选错 —— 否则模型的下一个动作会去换理由码，而不是补这一格。
             raise PlanError(
                 f"拒绝放弃（{SA.ABANDON_REASON_MISSING}）：reason={got!r} 必须给 `basis`"
-                "（说清是哪一步、错/难在哪）—— 这一档与命题级放弃共用同一条证据口径")
+                "（说清是哪一步、错/难在哪）—— 这一档与命题级放弃共用同一条证据口径。"
+                f"你的 `reason` 没错（{got!r} 是词表里的一档），要补的就是 `basis` 这一格；"
+                "别为了让闸放过而把理由码改成 `不再需要`（那一档只适用于"
+                "「plan 没毛病、只是不再是推进目标所必需」）")
         hard = ""
         salvaged_rows: list[dict[str, str]] = []
         if got == SA.ABANDON_KIND_DIFFICULTY:
@@ -117,17 +122,35 @@ class _AbandonPlan:
             if not hard:
                 raise PlanError(
                     f"拒绝放弃（{SA.ABANDON_DIFFICULTY_REQUIRED}）：reason='difficulty' "
-                    "必须给 `difficulty`（一句：卡在哪条引理 / 哪一步 / 哪条假设）")
+                    "必须给 `difficulty`（一句：卡在哪条引理 / 哪一步 / 哪条假设）。"
+                    "你的 `reason` 没错，缺的就是 `difficulty` 这一格 —— 别改用"
+                    "`不再需要` 绕过（那一档只适用于「plan 没毛病」）")
             salvaged_rows, why = SA.salvaged_items(salvaged)
             if why or not salvaged_rows:
                 # 2026-11-15：命题级的 `salvaged` 改成可空（业主语义：放弃之后再注册
                 # 新命题），但 plan 级不变 —— 这一档仍要求把旧证明里可取之处拆成
                 # 引理写清。别把"命题级可选"读成"plan 级也可选"。
+                #
+                # 2026-11-28（FIXSMALL-1）：真机 3 次 `difficulty` 被拒、3 次都把
+                # `reason` 改成 `不再需要` 绕过去，`salvaged` 一次没补 —— 因为拒信只说了
+                # "缺 salvaged"，没说明这句是 plan 级的必填格，而 F 的 policy 里
+                # 确实另有一句「`salvaged` 可以先不指」（那是命题级、B 走
+                # `table.update` 那一档）。闸的判据与手册的 plan 级口径是同一条
+                # （动作摘要与工具描述都写着 `difficulty` 要 `salvaged`），差的只是
+                # 拒信没把两件事分开；所以这里把「缺哪一格」与「不许换码绕」写进正文。
                 raise PlanError(
                     f"拒绝放弃（{SA.ABANDON_SALVAGED_MISSING}）："
-                    + (why or "没给 salvaged（plan 级的 difficulty 仍要求把旧证明里"
-                              "可取之处拆成引理写清，每条给 label 与 stmt_id）")
-                    + "（业主口径：difficulty 要把旧证明里可取之处拆成引理、留存量写清）")
+                    + (why or "缺 `salvaged` 这一格（一条都没给）")
+                    + "（plan 级的 difficulty 仍要求把旧证明里可取之处拆成引理写清，"
+                      "每条给 `label` 与 `stmt_id`、在册且 active/lemma/有正文有证明有经手人）"
+                    + "。**这是 plan 级的必填格**：手册里那句「`salvaged` 可以先不指」"
+                      "说的是**命题级**（B 走 `table.update` 那一档），plan 级不在那一档里。"
+                    + f"你的 `reason` 没错（{got!r} 是词表里的一档），缺的就是 `salvaged`；"
+                      "**不要改用 `reason='不再需要'` 绕过这一格** —— 那一档只适用于"
+                      "「plan 没毛病、只是不再是推进目标所必需」，因为难而放弃却写成"
+                      "`不再需要` 是不实陈述，台账与收工盘点都对不上。"
+                      "补一格 `salvaged` 再交即可（例："
+                      "`salvaged=[{\"label\": \"…\", \"stmt_id\": \"000042\"}]`）")
         rows = [dict(r) for r in self.store.rows("attack_plans")]
         row = next((r for r in rows if str(r.get("plan_id") or "") == pid), None)
         if row is None:

@@ -40,6 +40,9 @@ from typing import Any
 
 from . import depsection as _DS  # 切节的唯一实现（`section_lines` / `heading_level`）
 from . import manuscriptkind as _MK  # 命题类型那一轴（标签 / 交叉核对 / 收录计划）
+from .manuscriptintake_text import (  # noqa: F401 — 实现在 manuscriptintake_text.py
+    _head_lines, _normalise, _section, _sha, _span,
+)
 
 #: 收录格的闭集（与 `manuscriptfamily.INGEST_CELLS` 同一份口径；判据钉住两处相等）。
 INGEST_CELLS: tuple[str, ...] = (
@@ -143,59 +146,7 @@ _HEAD_FIELD_RE = re.compile(r"^\s*-\s*(?P<key>[^：:]+?)\s*[：:]\s*(?P<value>.*
 _EXPERIMENT_ID_RE = re.compile(r"^exp:(\d{4,6})$")
 
 
-# ---------------------------------------------------------------- 切节（纯函数）
-
-
-def _normalise(text: Any) -> tuple[str | None, str]:
-    """入参 ⇒ `(规范化后的文本 或 None, 为什么读不出)`。
-
-    三态纪律：`None` / bytes / 非字符串不是"空文本"，是 unreadable。空串是合法的
-    "稿里什么都没有"，会走 `absent` 那一支（每一节都不在）。
-    """
-    if text is None:
-        return None, "没有稿正文（None）⇒ 这一格没读到，不是「稿里没有这一节」"
-    if isinstance(text, (bytes, bytearray)):
-        return None, "稿正文是字节串而不是文本 ⇒ 这一格没读到（不猜编码）"
-    if not isinstance(text, str):
-        return None, (f"稿正文是 {type(text).__name__} 而不是文本 ⇒ "
-                      "这一格没读到（不把它读成空稿）")
-    return text.replace("\r\n", "\n").replace("\r", "\n"), ""
-
-
-def _section(text: str, heading: str) -> tuple[list[tuple[int, str]], int]:
-    """取某一节的正文行 ⇒ `([(行号, 原文)], 标题所在行号)`；没有这一节 ⇒ `([], 0)`。
-
-    唯一实现是 :func:`depsection.section_lines`。
-    标题行必须逐字以 `heading` 开头（后面可以跟括号说明或空白）；节从标题下一行开始、
-    到下一个同级或更高级的标题或文末为止，`### ` 及更深的小标题算节内内容。
-    入参已由 :func:`_normalise` 规范过换行，所以这里直接交给它。
-    """
-    body, start = _DS.section_lines(text, heading)
-    return list(body), start
-
-
-def _head_lines(text: str) -> list[tuple[int, str]]:
-    """第一个二级标题（`## 小节`）之前的行（稿头元信息只在那一小段里认）。
-
-    为什么不是"第一个 `#`"：e-num 稿以一级标题 `# E 的数值实验手稿：…` 开头，稿头
-    元信息在它下面、`## 命题` 上面；按"任何 `#`"停会把标题下面那一段整段漏掉。
-    """
-    out: list[tuple[int, str]] = []
-    for index, line in enumerate(text.split("\n"), 1):
-        if line.strip().startswith("##"):
-            break
-        out.append((index, line))
-    return out
-
-
-def _span(heading_line: int, body: Sequence[tuple[int, str]]) -> list[int]:
-    """一节在稿里的行号区间（闭区间）；空节 ⇒ 只有标题那一行。"""
-    return [int(heading_line), int(body[-1][0]) if body else int(heading_line)]
-
-
-def _sha(text: Any) -> str:
-    """文本的 sha256（与 `verifications.text_sha` 同一把尺：不 strip、不加换行）。"""
-    return hashlib.sha256(str(text or "").encode("utf-8")).hexdigest()
+# ---------------------------------------------------------------- 切节（纯函数已搬到 manuscriptintake_text.py）
 
 
 def _reading(cell: str, outcome: str, *, lines: Sequence[int] = (), sha: str = "",
@@ -355,21 +306,27 @@ def _extract_proof(text: str) -> dict[str, Any]:
 
 
 def _extract_dependencies(text: str) -> dict[str, Any]:
-    """`## 依赖` ⇒ 三列表的行（老盘带路径号那一列的四列表仍读得回）；缺节时把正文的 `stmt:` 引用带出（判缺节要不要拒）。"""
+    """`## 依赖` ⇒ 三列表的行（老盘带路径号那一列的四列表仍读得回）；缺节时把正文的 `stmt:` 引用带出（判缺节要不要拒）。
+
+    `proof_state` 是 `## 证明` 那一节的提取三态：空表这一档要判「正文读不出来」
+    （`absent` / `unreadable`）与「正文扫过、确实没有引用」两件事，
+    不许把前者折成后者（三态；判据本体在 `depsection.empty_table_reading`）。
+    """
     body, heading = _section(text, SECTION_BY_CELL["dependencies"])
     proof = _extract_proof(text)
     refs = _stmt_refs(proof["value"]) if proof["outcome"] == EXTRACT_PRESENT else []
     if not heading:
         return _absent("dependencies",
                        "稿里没有 `## 依赖` 那一节（缺节本身不是拒，要看证明正文有没有引用）",
-                       refs=refs, rows=0, problems=[])
+                       refs=refs, rows=0, problems=[], proof_state=proof["outcome"])
     rows, problems = _parse_dependency_table(body)
     raw_table = "\n".join(raw for _line, raw in body if raw.strip().startswith("|"))
     return _reading("dependencies", EXTRACT_PRESENT, lines=_span(heading, body),
                     sha=_sha(raw_table), value=rows,
                     why=(f"`## 依赖` 第 {heading} 行起：{len(rows)} 行"
                          + (f"，{len(problems)} 处读不懂" if problems else "")),
-                    rows=len(rows), problems=problems, refs=refs)
+                    rows=len(rows), problems=problems, refs=refs,
+                    proof_state=proof["outcome"])
 
 
 def _extract_numeric(text: str) -> dict[str, Any]:
@@ -607,6 +564,17 @@ def _plan_dependencies(reading: Mapping[str, Any], row: Mapping[str, Any], *,
                        definition_supplement: int = 0) -> dict[str, Any]:
     """`dependencies`：按这一份稿的依赖段整段替换同一路径组；缺节看有没有引用。
 
+    ## 空表不是默认合法的收尾（2026-11-28）
+
+    改前「稿里的依赖表是空表 ⇒ 没有要写的行」是无条件放行：只要 `## 依赖` 那一节在，
+    0 行就被读成「这一份证明没有引用任何在册命题」的声明。于是稿的 `## 证明` 正文里
+    写着 `stmt:NNNNNN`、而表是空的这一形态整笔静默通过 —— `dependencies` 里命题→
+    命题的边一条都不会有（真机 `projects/ode-cdc`：71 条命题 `derived_from` 全空，
+    依赖 7 行全是文献引用）。现在空表先过 :func:`depsection.empty_table_reading`：
+    正文点了 `stmt:` ⇒ 受控拒（`deps_table_disagrees_with_proof`，点名前 5 个号）；
+    正文读不出来 ⇒ 受控拒（`dependency_empty_table_body_unreadable`，不折成「没有引用」）；
+    正文确实一条 `stmt:` 都没点 ⇒ 才是合法声明（照旧放行）。
+
     ## 2026-11-26（业主口径）：从「只追加、永不删」改成「整段替换」
 
     改前的口径逐字是「永远是追加 + 去重（依赖是集合，不是版本）」「依赖永不删」——
@@ -619,6 +587,8 @@ def _plan_dependencies(reading: Mapping[str, Any], row: Mapping[str, Any], *,
     稿里的依赖表是 0 行、而 B 已经按业主的口径算出"必要的定义类条目"（读数在
     `depsection.definition_supplement_reading`，逐条带证据）⇒ 这一格是 `filled`，
     理由里写明补几条。补不出来（0 条）⇒ 照旧 `unchanged`（不写、不静默改口径）。
+    补单只在正文一条 `stmt:` 都没点时生效：正文自己点了号、表却空着，那是漏写，
+    不是"等 B 补"。
     """
     if reading.get("outcome") == EXTRACT_UNREADABLE:
         return _refused(reading, True, CODE_UNREADABLE,
@@ -638,6 +608,18 @@ def _plan_dependencies(reading: Mapping[str, Any], row: Mapping[str, Any], *,
                                                   for one in problems))
     rows = list(reading.get("value") or [])
     if not rows:
+        # ---- 空表：先判「正文引了谁」与「正文读不读得出来」，再谈补单 / 放行 ----
+        _empty = _DS.empty_table_reading(
+            refs=reading.get("refs") or (), dependency_rows=rows,
+            proof_state=str(reading.get("proof_state") or ""))
+        if not _empty.get("ok"):
+            return _refused(
+                reading, True,
+                str(_empty.get("refused") or _DS.REFUSED_TABLE_DISAGREES),
+                str(_empty.get("reason") or ""),
+                empty_table_state=str(_empty.get("state") or ""),
+                refs_in_proof=list(_empty.get("refs") or ()),
+                shown_refs=list(_empty.get("shown") or ()))
         extra = int(definition_supplement or 0)
         if extra > 0:
             return _planned(
@@ -648,7 +630,9 @@ def _plan_dependencies(reading: Mapping[str, Any], row: Mapping[str, Any], *,
                 rows_written=extra, definition_supplement=extra,
                 refs=list(reading.get("refs") or []))
         return _planned(reading, PLAN_UNCHANGED, writable=True,
-                        reason="稿里的依赖表是空表 ⇒ 没有要写的行")
+                        reason=("稿里的依赖表是空表，而证明正文一条 `stmt:` 引用都没有 "
+                                "⇒ 这是「这一份证明没有引用任何在册命题」的合法声明"
+                                "（没有要写的行）"))
     return _planned(reading, PLAN_FILLED, writable=True,
                     reason=(f"按这一份稿的依赖段整段替换这一条路径的依赖面：写 "
                             f"{len(rows)} 行（同一路径组内不在这一份里的旧边会被删掉、"

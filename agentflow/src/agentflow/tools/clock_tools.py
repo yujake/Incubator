@@ -1147,7 +1147,11 @@ def clock_timer_start(store: Any, root: Any, conductor: Any,
              "'parked_sec','parked_steps','parked_calls','purpose','purpose_missing',"
              "'purpose_prompt'}"),
     tags=("clock", "alarm", "communication"),
-    scenario='要在某个具体时刻被叫醒、而不是「过多少秒」时用它',
+    # 2026-11-28 DUPTOOLS（审计 §横切二 G9）：`clock.alarm_start` 与 `clock.timer_start` 同落点，
+    # 差别只在「时间怎么给」（绝对时刻 at vs 相对秒数 / 等谁）。本批取 (b)：两件都留在面上，
+    # 这一件的场景段收成「只在 …（走主入口）」一种形态。判据 `tests/test_fix_dup_tools.py`；
+    # 反真空把「只在」那一句换回"任何时候都能用"必须红。
+    scenario="只在要按绝对时刻（at=ISO）叫醒时（按秒数 / 等人走 clock.timer_start）。",
     example='明早 9 点叫醒自己：回 timer_id / due_at / remaining_sec',
     example_code='clock.alarm_start(at="2026-11-23T09:00:00+08:00", reason="开工")',
 )

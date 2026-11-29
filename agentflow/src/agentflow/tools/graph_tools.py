@@ -758,7 +758,11 @@ def _coerce_holder(graph: Any, store: Any) -> _GraphHolder:
         "'quote_verified_counts','concepts_missing_from_table'}"
     ),
 
-    scenario="第一次查图、或怀疑图与台账不同步时先建一次；日常读数用 graph.stats。",
+    # 2026-11-28 DUPTOOLS（审计 §横切二 G3）：`graph.build` 与 `graph.stats` 的重叠取 (b) ——
+    # 两件都留在面上，但这一件的场景段收成「只在 …（走主入口）」一种形态。判据见
+    # `tests/test_fix_dup_tools.py`；`graph.stats` 已经在没建图时顺手建一次，所以日常
+    # 读数不必先调这一件。
+    scenario="只在首建、或疑图与台账不同步时建一次（日常读数走 graph.stats）。",
     example="空库上也给零规模摘要 → concept_count / relation_count / isolated_count。",
     example_code="graph.build()",
 )

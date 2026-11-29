@@ -4019,7 +4019,11 @@ _LIT_PARAMS_ENTRY = {
         "'requires_new_content','reason'}；"
         "失败：ok=False + kind(no_store/store_error) + checked=False（**重叠没查**，不是「没有重叠」）"
     ),
-    scenario="候选入库前查重：重叠高的那条必须说清「要的新内容」。",
+    # 2026-11-28 DUPTOOLS（审计 §横切二 G8）：`lit.overlap_check` 与 `search.dedup_check` 都
+    # 做 DOI / 题名重叠，但口径不同（前者：DOI 同即重复 + 题名 Jaccard ≥0.60 要 new_content；
+    # 后者：三级硬键判"会不会被判成已有那篇"）。本批取 (b)：两件都留在面上，这一件的场景段
+    # 收成「只在 …（走主入口）」一种形态。判据 `tests/test_fix_dup_tools.py`。
+    scenario="只在候选入库前查重时用它（检索结果去重用 search.dedup_check）。",
     example="问一条：回 duplicate / overlap_score / requires_new_content / overlap_with。",
     example_code='lit.overlap_check(title="Cube slicing in R^n", doi="10.1007/BF02764936")',
     tags=("lit", "stage", "overlap"),
@@ -4032,7 +4036,7 @@ def _lit_overlap_check(ctx, title, doi=None):
 @tool(
     "lit.stage_add",
     "把广搜结果追加进本次委托的待新增列表（单次最多 500 条；同一委托内同一篇只占一个槽，"
-    "补 relevance 就更新原槽）。",
+    "补 relevance 就更新原槽）。回执里的槽位号由本工具分配（裸六位如 000000），别加前缀。",
     {
         "type": "object",
         "properties": {
@@ -4082,7 +4086,8 @@ def _lit_stage_add(ctx, request_id, entries, batch=None):
         "type": "object",
         "properties": {
             "request_id": {"type": "string", "maxLength": 40,
-                           "description": "哪一次委托（不给 = 当前委托；*= 全部委托）"},
+                           "description": "哪一次委托（不给 = 当前委托；*= 全部委托，"
+                                          "那一档不记回执）"},
             "batch": {"type": "integer", "minimum": 1, "maximum": 100000},
             "status": {"type": "string", "enum": list(S.CANDIDATE_STATUSES),
                        "description": "`cleared` / `withdrawn` 是历史档（读成 `rejected`），"
@@ -4139,7 +4144,7 @@ def _lit_stage_list(ctx, request_id=None, batch=None, status=None):
     ),
     scenario="这条不该收、又不能留待裁时用它收口（终态判断）。",
     example="撤一槽并写一句理由：回 slot/status/reason_code 与那一行 title。",
-    example_code='lit.stage_withdraw(slot="s-0007", reason_code="withdrawn_by_reviewer", note="与本次主题无关")',
+    example_code='lit.stage_withdraw(slot="000007", reason_code="withdrawn_by_reviewer", note="与本次主题无关")',
     tags=("lit", "stage", "withdraw"),
 )
 def _lit_stage_withdraw(ctx, slot, reason_code, note=""):
@@ -4185,7 +4190,7 @@ def _lit_stage_withdraw(ctx, slot, reason_code, note=""):
     ),
     scenario="读过正文、判定这篇不该收（跑题 / 低质 / 重叠）时。",
     example="批量判拒：rejected[] 逐条落盘，refused[] 点名无效槽。",
-    example_code='lit.stage_reject(slots=["s-0003", "s-0004"], reason_code="rejected_off_topic", note="与立方体截面无关")',
+    example_code='lit.stage_reject(slots=["000003", "000004"], reason_code="rejected_off_topic", note="与立方体截面无关")',
     tags=("lit", "stage", "reject"),
 )
 def _lit_stage_reject(ctx, slot=None, reason_code="", note="", slots=None):
@@ -4233,7 +4238,7 @@ def _lit_stage_reject(ctx, slot=None, reason_code="", note="", slots=None):
     scenario="待审列表里的一条已判收，逐条放行用它；整批走 lit.admit_all。",
     example="放行一槽（带 availability）：回 admitted[] 的 lit_id 与 refused[]。",
     example_code=(
-        'lit.admit(slots=["s-0007"], items=[{"slot": "s-0007", "availability": "readable", '
+        'lit.admit(slots=["000007"], items=[{"slot": "000007", "availability": "readable", '
         '"new_content": "截面体积的新上界"}])'
     ),
     tags=("lit", "admit"),
@@ -4290,7 +4295,7 @@ def _lit_admit(ctx, slots=None, items=None, request_id=None, batch=None, new_con
     ),
     scenario="一批判完就整体提交入库并出报告；剩下的 pending 进下一批。",
     example="提交本批：回 admitted[]/pending_total 与报告 work/A/lit-<r>.md（reports/ 已退役）。",
-    example_code='lit.admit_all(request_id="r-NNNNNN", slots=["s-0001", "s-0002"])',
+    example_code='lit.admit_all(request_id="r-NNNNNN", slots=["000001", "000002"])',
     tags=("lit", "admit", "report"),
 )
 def _lit_admit_all(ctx, request_id=None, new_content="", slots=None):

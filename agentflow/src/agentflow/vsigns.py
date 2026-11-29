@@ -179,17 +179,23 @@ PASSES_INCOMPLETE = "passes_incomplete"
 #:
 #: 改前 `issue` 只比一个整数（`streak < need`）—— 那个数由 V 那一趟递进来
 #: （`pass_no` / `len(judged)`）或由台账尾部凑出来，框架一个字都不核。现在 `issue`
-#: 自己调 `sign_counting.count_ledger_file`：同一趟 `review_call` 内
-#: `review_pass=1..need` 连续 clean 才算数。三档分开（三态纪律，不许折平）：
+#: 自己调 `sign_counting.count_ledger_file`：2026-11-28 起单位是同一份正文
+#: （稿相对路径 + 正文 sha），按时间跨 `review_call` 累计秘书断言，fault 立即终止。
+#: 三档分开（三态纪律，不许折平）：
 #:
 #: | 码 | 什么被拒 | 判据 |
 #: |---|---|---|
-#: | `sign_count_short` | 数出来了、不够 | 组内连续 clean < need（少一轮 / 中途 fault / 同号重放不够） |
+#: | `sign_count_short` | 数出来了、不够 | 同一份正文连续 clean < need（少一轮 / 中途 unknown / 同号重放不够） |
 #: | `sign_count_unreadable` | 没查成 | 台账读不出来 / 锚点那一行不在 ⇒ 不放签（不是「0 次」） |
-#: | `sign_count_anchor_not_last` | 锚点不是这一组的最后一轮 | 拿第 1 轮的锚点去签三票（"先签后补票"的形状） |
+#: | `sign_count_anchor_not_last` | 锚点不是最后一条断言 | 拿旧断言去签（"先签后补票"的形状） |
+#: | `sign_blocked_by_fault` | 发签之前已经出现过 fault | 同一份正文任一 fault（跨 `review_call` 也算）⇒ streak 归零、打回作者 |
 SIGN_COUNT_SHORT = "sign_count_short"
 SIGN_COUNT_UNREADABLE = "sign_count_unreadable"
 SIGN_COUNT_ANCHOR_NOT_LAST = "sign_count_anchor_not_last"
+#: 2026-11-28（业主裁定）：同一份正文在发签之前出现过 fault ⇒ 不发签并打回。
+#: 改前 fault 只终止"它所在那个 review_call"那一组；别的 review_call 里的 fault
+#: 既不终止、也不进分组 —— 真机 `projects/ode-cdc` 14:06:04 那份签就是这么发出去的。
+SIGN_BLOCKED_BY_FAULT = "sign_blocked_by_fault"
 
 #: 2026-11-21（SIGNMAL）：签文件格式闸的受控拒绝码 —— 「这一签的读数字段不是能用的形状」。
 #:
@@ -212,6 +218,15 @@ HOW_TO_FIX_MALFORMED_SIGN = (
     "`record_verification(object_sha256=…, object_path=…)`，未在册那一支走 "
     "`record_pending_sign(…)`）；③ 两格都不许空、不许缩写、不许填路径 —— 读的人按 "
     "`object_sha256` 去找「被审的是哪一份文件」，空串等于这一票说不清自己审的是什么。")
+
+#: 2026-11-28（业主裁定：严格钉死 V 签对稿文件的匹配）—— 签的 `statement_id` 与它
+#: 指的稿 / 这一行的稿对不上时的那一条读数。
+#:
+#: 它不是「签失效 / 撤销」通道：签名文件本身仍是事实，本码只把「签的号与稿不同源」
+#: 这件事写进读数。认签的唯一键是（`artifact_path`, `artifact_sha`）；`statement_id`
+#: 降为读数。现场：`projects/ode-cdc` 的 `e4dde6b1….json` 号写 `000002`（concept 行、
+#: 无稿），而它盖的是 `manuscripts/F/f-proof-000002.md`（真正持有它的是 `000070`）。
+SIGN_MANUSCRIPT_MISMATCH = "sign_manuscript_mismatch"
 
 #: 认签时「这一签没有独立台账背书」的那几个码（业主 2026-11-05 晚：真假只看背书）。
 #:
@@ -391,6 +406,138 @@ def rel(path: Path, root: Any) -> str:
         return str(Path(path).relative_to(Path(str(root)))).replace("\\", "/")
     except (ValueError, OSError):
         return str(path).replace("\\", "/")
+
+
+def _norm_rel(value: Any) -> str:
+    """比较用的稿路径归一：反斜杠换正斜杠、去掉开头的 `./`（不碰盘）。"""
+    text = str(value or "").strip().replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    return text
+
+
+def row_manuscript_paths(row: Mapping[str, Any] | None) -> list[str]:
+    """这一条命题行自己记着的稿路径（路径 / 族+号；不再按命题号猜一份）。
+
+    2026-11-28（业主裁定）：「不要只凭稿号，更不能混淆不同角色的稿号」。所以这里只读
+    行上已经记下的路径（`manuscripts` 逐路径记录 / `line_range.label`）或
+    （族, 号）（`manuscript_family` + `manuscript_id`）拼出的那一条；行上什么都没记
+    ⇒ 空列表（由调用方如实说「这一行没有稿」，不许拿 `f-proof-<命题号>.md` 去撞）。
+    """
+    out: list[str] = []
+    row = row or {}
+
+    def _add(value: Any) -> None:
+        one = _norm_rel(value)
+        if one and one not in out:
+            out.append(one)
+
+    mss = row.get("manuscripts")
+    if isinstance(mss, Mapping):
+        for one in mss.values():
+            _add(one)
+    label = row.get("line_range")
+    if isinstance(label, Mapping):
+        label = label.get("label")
+    for hit in re.findall(r"(?:manuscripts|work)/[\w./-]+\.md", str(label or "")):
+        _add(hit)
+    mid = str(row.get("manuscript_id") or "").strip()
+    fam = str(row.get("manuscript_family") or "").strip()
+    if mid and fam:
+        from . import manuscriptfamily as _MF
+
+        directory = _MF.DIR_OF.get(fam, "")
+        if directory:
+            _add(f"{directory}/{fam}-{mid}.md")
+    return out
+
+
+def _sign_ledger_manuscript(root: Any, sign: Mapping[str, Any]) -> str:
+    """这一签的台账锚点那一行记的稿路径（空串 = 那一行没记 / 读不成）。
+
+    为什么允许拿它当「签指向哪份稿」的第二个来源：签文件是 2026-11-11 之后才默认写
+    `artifact_path` 的，更早的签只有台账行上这一格。它仍然是路径，不是命题号；
+    行上的 `manuscript` 记的就是这一签当时审的那一份稿。`object_path` 只在这一签
+    没有 `manuscript`、且它本身是签载体时才算（E 的报告不是手稿）。
+    """
+    anchor = _ledger_rows_at(root, sign.get("ledger"))
+    if not anchor.get("checked"):
+        return ""
+    vid = str(anchor.get("vid") or "")
+    for row in anchor.get("rows") or []:
+        if str(row.get("verification_id") or "") != vid:
+            continue
+        named = _norm_rel(row.get("manuscript"))
+        if named:
+            return named
+        other = _norm_rel(row.get("object_path"))
+        if other and is_sign_carrier(other):
+            return other
+        return ""
+    return ""
+
+
+def sign_manuscript_matches(sign: Mapping[str, Any], *, target_path: Any,
+                            target_sha: Any, ledger_path: Any = "") -> dict[str, Any]:
+    """认签的唯一键：（稿相对路径, 正文 sha）逐字相等（2026-11-28 业主裁定）。
+
+    ## 判据（只有这一条）
+
+    `artifact_path == 目标稿路径` 且 `artifact_sha == 目标稿正文 sha`
+    （`proofregistry.proof_sha`，与签同一把尺）。`statement_id` 不参与这一格。
+
+    ## 三个来源与三态
+
+    - 签自己写的 `artifact_path` 是第一位；更早的签没有这一格时，退到它台账锚点
+      那一行的 `manuscript`（仍是路径，不是命题号）；
+    - `ledger_path` 与签路径同时存在而不相等 ⇒ 这一签自己说不清盖的是哪份稿
+      （不算匹配：宁可判「不签」，不许拿一个号把它糊过去）；
+    - `checked=False` 只在目标路径 / 目标 sha 认不出时出现（没查成），不是「不匹配」。
+
+    返回 `{checked, matched, path_matched, sha_matched, sign_path, effective_path,
+    ledger_path, target_path, target_sha, code, why}`。`code` 只在"查成了、不匹配"
+    时是 :data:`SIGN_MANUSCRIPT_MISMATCH`；它是读数，不是失效通道。
+    """
+    sign_path = _norm_rel(sign.get("artifact_path"))
+    ledger_rel = _norm_rel(ledger_path)
+    effective = sign_path or ledger_rel
+    want = _norm_rel(target_path)
+    sha = str(sign.get("artifact_sha") or "").strip().lower()
+    want_sha = str(target_sha or "").strip().lower()
+    out: dict[str, Any] = {
+        "checked": bool(want and want_sha), "matched": False,
+        "path_matched": False, "sha_matched": False,
+        "sign_path": sign_path, "effective_path": effective,
+        "ledger_path": ledger_rel, "target_path": want, "target_sha": want_sha,
+        "code": "", "why": "",
+    }
+    if not out["checked"]:
+        out["why"] = ("目标稿路径 / 目标正文 sha 认不出 ⇒ 这一格没查成"
+                      "（不是「不匹配」）")
+        return out
+    out["path_matched"] = bool(effective and effective == want)
+    out["sha_matched"] = bool(sha and sha == want_sha)
+    ledger_ok = (not ledger_rel) or (not effective) or (ledger_rel == effective)
+    out["matched"] = bool(out["path_matched"] and out["sha_matched"] and ledger_ok)
+    if out["matched"]:
+        out["why"] = (f"签的稿路径 {effective} 与目标稿逐字相同，正文 sha "
+                      f"{sha[:12]}… 也相同")
+        return out
+    out["code"] = SIGN_MANUSCRIPT_MISMATCH
+    if not effective:
+        out["why"] = ("这一签没有记稿路径（签文件与台账行都没有）⇒ 不能凭 statement_id "
+                      "认签（要钉死稿文件）")
+    elif not out["path_matched"]:
+        out["why"] = (f"签盖的是 `{effective}`，而要认的稿是 `{want}` "
+                      "⇒ 稿路径对不上，不算这一份的签")
+    elif not out["sha_matched"]:
+        out["why"] = (f"签盖的正文 sha {sha[:12] or '（空）'}… 与目标稿的 "
+                      f"{want_sha[:12]}… 不同 ⇒ 不是同一版正文")
+    else:
+        out["why"] = (f"签的 `artifact_path` 是 `{sign_path}`，而它台账锚点那一行记的稿是 "
+                      f"`{ledger_rel}` ⇒ 这一签自己说不清盖的是哪份稿")
+    return out
+
 
 
 # ---------------------------------------------------------------- 落盘（原子，唯一实现）
@@ -729,18 +876,24 @@ def signed_table(root: Any) -> dict[str, Any]:
 
 
 def signed_manuscripts(root: Any, *, statement_id: Any = "", manuscript_id: Any = "",
-                       artifact_path: Any = "") -> dict[str, Any]:
+                       family: Any = "", artifact_path: Any = "") -> dict[str, Any]:
     """这一条命题 / 这一份稿「拿过签没有」—— 乙的读口（业主 2026-11-11 裁定 ②）。
 
-    三个键给一个就够（给多个则任一命中即算），按 `vsigns.signed_table` 那张表过滤：
+    ## 2026-11-28（业主裁定）：按「（族, 稿号）或路径」认，不按裸稿号
 
-    - `statement_id`：签文件里记的命题号（未在册的签是空串）；
-    - `manuscript_id`：稿号（从 `artifact_path` 的名字读）；
-    - `artifact_path`：稿路径（逐字比较）。
+    改前 `manuscript_id` 是裸号（`000002`）—— `b-proof-000002` 与 `f-proof-000002` 会
+    被当成同一份稿。现在：
+
+    - `artifact_path`：稿路径逐字比较（最准，推荐）；
+    - `manuscript_id`：必须同时给 `family`（`f-proof` / `b-proof` / `e-proof`），
+      且签的 `artifact_path` 的名字族 / 号都要对上；只给裸号 ⇒ `checked=False`
+      （「这个号属于哪一族」没查成，不猜）；
+    - `statement_id`：只作过滤条件；命中项还必须带非空 `artifact_path` 与 64 位
+      `artifact_sha`（签必须钉在一份稿上，不是只凭一个号）。
 
     返回 `{checked, found, count, signed, entries, latest, why, matched_by}`：
 
-    - `checked=False` ⇒ 这一格没查成（表列不出来），不许读成"没有"；
+    - `checked=False` ⇒ 这一格没查成（表列不出来 / 只给了裸稿号），不许读成"没有"；
     - `found=False` + `checked=True` ⇒ 查过了、这一条/这份稿没有签
       （`why` 逐字说"没有"）；
     - `found=True` ⇒ `entries` 是它拿到过的每一份签（同一份稿改版后再签会是两行，
@@ -756,35 +909,66 @@ def signed_manuscripts(root: Any, *, statement_id: Any = "", manuscript_id: Any 
         return out
     sid = str(statement_id or "").strip()
     mid = str(manuscript_id or "").strip()
-    path = str(artifact_path or "").strip().replace("\\", "/")
+    fam = str(family or "").strip()
+    path = _norm_rel(artifact_path)
     if not (sid or mid or path):
-        out["why"] = ("没有给命题号 / 稿号 / 稿路径 ⇒ 不知道问的是哪一份"
+        out["why"] = ("没有给命题号 / （族, 稿号）/ 稿路径 ⇒ 不知道问的是哪一份"
                       "（不是「没有签」）")
         return out
+    if mid and not path:
+        # 2026-11-28：只给裸稿号时必须能唯一确定族。表里恰好只有一族的这个号
+        # ⇒ 用那一族（读数 `family_inferred`）；两族同号（`b-proof-000002` 与
+        # `f-proof-000002`）⇒ 没查成，绝不把两份折成一份。
+        if fam:
+            pass
+        else:
+            families = {
+                str(parse_manuscript_name(entry.get("artifact_path") or "").get("family") or "")
+                for entry in (table.get("entries") or [])
+                if str(parse_manuscript_name(entry.get("artifact_path") or "").get("manuscript_id") or "") == mid
+            }
+            families.discard("")
+            if len(families) == 1:
+                fam = next(iter(families))
+                out["family_inferred"] = fam
+            elif len(families) > 1:
+                out["checked"] = False
+                out["why"] = (f"裸稿号 {mid!r} 在表里跨了 {sorted(families)} 几族 ⇒ "
+                              "不知道问的是哪一份稿；请给（族, 稿号）或稿路径 —— "
+                              "这一格没查成，不是「没有签」")
+                return out
     hits: list[dict[str, Any]] = []
     matched: set[str] = set()
     for entry in table.get("entries") or []:
+        entry_path = _norm_rel(entry.get("artifact_path"))
+        entry_sha = str(entry.get("artifact_sha") or "").strip().lower()
+        if not entry_path or len(entry_sha) != 64:
+            # 签必须钉在一份稿上：没有稿路径 / 没有 64 位 sha 的那一行不进结论。
+            continue
         keep = False
         if sid and str(entry.get("statement_id") or "") == sid:
             keep = True
             matched.add("statement_id")
-        if mid and str(entry.get("manuscript_id") or "") == mid:
-            keep = True
-            matched.add("manuscript_id")
-        if path and str(entry.get("artifact_path") or "") == path:
+        if path and entry_path == path:
             keep = True
             matched.add("artifact_path")
+        if mid and fam:
+            parsed = parse_manuscript_name(entry_path)
+            if (str(parsed.get("manuscript_id") or "") == mid
+                    and str(parsed.get("family") or "") == fam):
+                keep = True
+                matched.add("family+manuscript_id")
         if keep:
             hits.append(dict(entry))
     out["count"] = len(hits)
     out["matched_by"] = ",".join(sorted(matched))
     if not hits:
         out.update(why=(f"查过了：{SIGNS_DIR}/ 里没有一份签指到 "
-                        f"{sid or mid or path} ⇒ 这一条还没有签"))
+                        f"{path or (fam + ':' + mid if mid else sid)} ⇒ 这一条还没有签"))
         return out
     out.update(found=True, signed=True, entries=hits,
                latest=dict(hits[-1]),
-               why=(f"{len(hits)} 份签指到 {sid or mid or path}"
+               why=(f"{len(hits)} 份签指到 {path or (fam + ':' + mid if mid else sid)}"
                     f"（最新签于 {str(hits[-1].get('at') or '（没有 at）')}）"))
     return out
 
@@ -1785,17 +1969,23 @@ def write_manuscript_sign(root: Any, manuscript_path: Any, *,
 
 def manuscript_path_for(root: Any, *, artifact_sha: Any = "", statement_id: str = "",
                         manuscript: str = "") -> dict[str, Any]:
-    """这一份正文的签块落点（三处按序找；只算路径，不建也不写）。
+    """这一份正文的签块落点（两处按序找；只算路径，不建也不写）。
 
     次序与 :func:`_vsign_payload` 同一口径（那一条是"签该盖在哪一份稿"的唯一判据）：
 
     1. 调用方点名的那一份（`manuscript`，本行台账带来的载体）—— 在盘上才算；
-    2. 签文件里的 `artifact_path`（颁发那一刻写下的载体）—— 在盘上才算；
-    3. 按号扫盘（`depsection.manuscript_relpaths`，只在这一份正文真有签文件时才扫：
-       没有签文件就不可能有块，"扫盘猜一份"在这里只会把别人的稿当成落点）。
+    2. 签文件里的 `artifact_path`（颁发那一刻写下的载体）—— 在盘上才算。
 
-    返回 `{checked, found, path, source, why}`。三态：`checked=False` 只在第 3 步扫盘
-    抛异常时出现（"没查成"），其余两档是"找到了 / 没有"。
+    ## 2026-11-28（业主裁定）：不再按命题号扫盘猜一份稿
+
+    改前第 3 步是 `depsection.manuscript_relpaths(statement_ids=[statement_id])` ——
+    按命题号拼 `f-proof-<命题号>.md` 去找。那既混淆了命题号与稿号，也混淆了族
+    （`b-proof-000002` / `f-proof-000002` 同号）。现在找不到就如实说找不到：
+    「签文件里的载体不在盘上，按号也不许猜一份」。`statement_id` 参数保留只为旧调用面
+    能调，不参与定位。
+
+    返回 `{checked, found, path, source, why}`。三态：`checked=False` 只在 sha 认不出时
+    出现（"没查成"），其余两档是"找到了 / 没有"。
     """
     out: dict[str, Any] = {"checked": True, "found": False, "path": "", "source": "",
                            "why": ""}
@@ -1821,25 +2011,8 @@ def manuscript_path_for(root: Any, *, artifact_sha: Any = "", statement_id: str 
     if from_file and (root_p / from_file).is_file():
         out.update(found=True, path=from_file, source="sign_file")
         return out
-    if not str(statement_id or "").strip():
-        out["why"] = (f"签文件里有签，但 `artifact_path` 是 {from_file!r}（不在盘上），"
-                      "而这一签没有命题号可扫 ⇒ 找不到落点")
-        return out
-    try:
-        from . import depsection as _DS
-
-        for rel in _DS.manuscript_relpaths(statement_ids=[str(statement_id)]):
-            if (root_p / str(rel)).is_file():
-                out.update(found=True, path=str(rel), source="scan",
-                           why=(f"签文件里的载体 {from_file!r} 不在盘上 ⇒ 按号扫到 "
-                                f"`{rel}`"))
-                return out
-    except Exception as exc:  # noqa: BLE001 —— 扫盘抛异常 = 这一格没查成
-        out.update(checked=False,
-                   why=f"按号扫盘时抛了（{type(exc).__name__}: {exc}）⇒ 这一格没查成")
-        return out
-    out["why"] = (f"签文件里的载体 {from_file!r} 不在盘上，按号也没扫到一份稿 "
-                  "⇒ 这一格的落点找不到")
+    out["why"] = (f"签文件里的载体 {from_file!r} 不在盘上 ⇒ 找不到落点；"
+                  "不按命题号扫盘猜一份稿（那会混淆不同角色的稿号）")
     return out
 
 
@@ -1905,7 +2078,9 @@ def ledger_anchor(root: Any, *, statement_id: Any, proof_no: Any = 1,
         """
         vid = str(one.get("verification_id") or "")
         if vid.startswith(_VR.PENDING_PREFIX):
-            key = str(one.get("object_sha256") or one.get("proof_sha256") or "").strip().lower()
+            # 文件名键由 `verifications.pending_ledger_key` 一处给（给了 root ⇒ 先试盘上
+            # 真有那一份的键）：老盘按载体 sha、2026-11-28 起按正文 sha。
+            key = _VR.pending_ledger_key(one, root)
             if len(key) == 64 and all(ch in _HEX for ch in key):
                 return (f"{_VR.VERIFICATIONS_DIR}/{_VR.PENDING_DIR_NAME}/"
                         f"{key}.jsonl#{vid}")
@@ -2374,13 +2549,16 @@ def _existing_sign_update(root: Any, key: str,
 
 def _system_count_update(root: Any, *, backing: Mapping[str, Any], key: str,
                          need: int) -> tuple[dict[str, Any], bool]:
-    """框架从台账现数这一签够不够（2026-11-17 业主「系统计数落签」）。
+    """框架从台账现数这一签够不够（2026-11-17 业主「系统计数落签」；11-28 更正）。
 
-    数只有一个来源：`sign_counting.count_ledger_file` —— 同一份正文、同一个
-    `review_call` 内 `review_pass=1..need` 连续 clean（跨送审不累计、同号重放不增加）。
-    返回 `(要并进返回值的格, 能不能写签)`。三种拒绝都发生在建目录 / 写文件之前：
-    读不出来 ⇒ `sign_count_unreadable`（没查成，不是 0 次）；数出来不够 ⇒
-    `sign_count_short`；锚点不是这一组的第 need 轮 ⇒ `sign_count_anchor_not_last`。
+    数只有一个来源：`sign_counting.count_ledger_file` —— 2026-11-28 起单位是同一份
+    正文（稿相对路径 + 正文 sha），按时间跨 `review_call` 累计秘书断言
+    （`decided_by=secretary_judge`）；任一 fault 立即终止（跨 `review_call` 也算）。
+    返回 `(要并进返回值的格, 能不能写签)`。四种拒绝都发生在建目录 / 写文件之前：
+    读不出来 ⇒ `sign_count_unreadable`（没查成，不是 0 次）；出现过 fault ⇒
+    `sign_blocked_by_fault`（把那一轮的 finding 交回作者）；数出来不够 ⇒
+    `sign_count_short`；锚点不是这一份正文的最后一条断言 ⇒
+    `sign_count_anchor_not_last`。
     """
     from . import sign_counting as _SC
 
@@ -2391,27 +2569,51 @@ def _system_count_update(root: Any, *, backing: Mapping[str, Any], key: str,
         "counting": dict(counting), "counted_by": str(counting.get("counted_by") or ""),
         "count": int(counting.get("count") or 0), "legacy": bool(counting.get("legacy")),
         "counted_passes": [dict(p) for p in (counting.get("passes") or [])],
+        #: 2026-11-28：判定的主体 / 计数单位 / 跨了几个 review_call（读数）。
+        "decided_by": str(counting.get("decided_by") or ""),
+        "count_unit": str(counting.get("count_unit") or ""),
+        "crossed_calls": int(counting.get("crossed_calls") or 0),
     }
     if not counting.get("checked"):
         out.update(code=SIGN_COUNT_UNREADABLE, reason=(
             "系统计数没查成（" + (str(counting.get("why") or "没有任何读数")) + "）"
             " ⇒ 这一签不颁发（一个字节都不写）：没查成不是「0 次」，更不是「够」"))
         return out, False
+    fault = dict(counting.get("fault") or {})
+    if fault:
+        # ---- 2026-11-28：发签之前出现过 fault ⇒ 不发签并打回 ---------------------
+        #
+        # 这一支必须排在"数不够"之前：`count=0` 也长得像"数不够"，但两者的处置不同 ——
+        # 这一档要把 findng 交回作者（打回），不是"再判几轮就到了"。
+        out.update(code=SIGN_BLOCKED_BY_FAULT, refused_below_need=False,
+                   blocked_by_fault=fault, fault=True, reason=(
+                       "同一份正文在发签之前已经被秘书断言判过「有毛病」（"
+                       f"`{fault.get('ledger') or fault.get('path') or '（没有文件）'}`"
+                       f" @ {fault.get('at') or '（没记时刻）'}"
+                       f"，defect_step={fault.get('defect_step')}）⇒ 这一签不颁发"
+                       "（一个字节都不写）：streak 归零、把这一轮的 finding 交回作者"
+                       "（打回）；改稿换正文 sha 之后重新起算"))
+        return out, False
     if not counting.get("ok"):
         out.update(refused_below_need=True, code=SIGN_COUNT_SHORT, reason=(
             f"系统计数只到 {int(counting.get('count') or 0)}/{int(need)}"
-            f"（{str(counting.get('why') or '')}）⇒ 一个字节都不写：门槛由框架按这一趟"
-            "送审自己数（跨趟不累计、同号重放不增加），不是由调用方说的那个整数决定"))
+            f"（{str(counting.get('why') or '')}）⇒ 一个字节都不写：门槛由框架按同一份"
+            "正文的秘书断言现数（按时间跨送审累计、同号重放不增加、读不到不算 clean），"
+            "不是由调用方说的那个整数决定"))
         return out, False
     if not counting.get("legacy") and (
             int(counting.get("anchor_pass") or 0) != int(need)
             or str(counting.get("anchor_call") or "")
             != str(counting.get("review_call") or "")):
-        out.update(code=SIGN_COUNT_ANCHOR_NOT_LAST, reason=(
-            f"`ledger` 锚在第 {int(counting.get('anchor_pass') or 0)} 轮"
-            f"（`{str(counting.get('anchor_call') or '')}`），而这一组要签的是第 "
-            f"{int(need)} 轮 ⇒ 这一签不颁发：先签后补票的形状"))
-        return out, False
+        _anchor_last = counting.get("anchor_is_last")
+        _cross_call = int(counting.get("crossed_calls") or 0) > 1
+        if not _cross_call or not bool(_anchor_last):
+            out.update(code=SIGN_COUNT_ANCHOR_NOT_LAST, reason=(
+                f"`ledger` 锚在第 {int(counting.get('anchor_pass') or 0)} 轮"
+                f"（`{str(counting.get('anchor_call') or '')}`），而这一份正文的累计"
+                f"要的是最后一条断言（锚点是否最后一条：{bool(_anchor_last)}）⇒ "
+                "这一签不颁发：先签后补票的形状"))
+            return out, False
     return out, True
 
 
@@ -2541,7 +2743,7 @@ def complete_object_identity(doc: dict[str, Any], root: Any) -> list[str]:
 
 
 def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
-          artifact_path: str = "", ledger: str = "", statement_id: str = "",
+          artifact_path: Any = None, ledger: str = "", statement_id: str = "",
           proof_no: int = 1, passes: Sequence[Mapping[str, Any]] = (),
           objections: Sequence[Mapping[str, Any]] = (), at: str = "",
           by: str = "", store: Any = None,
@@ -2570,9 +2772,12 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
 
     ## 2026-11-17 业主裁定：「是系统计数落签」—— 门槛不只比一个数
     上面那个 `streak` 只是"调用方自称的数"的廉价 fail-closed；真正决定发不发签的是
-    `_system_count_update`（框架按同一 `review_call` 现数 `review_pass=1..need`，跨送审
-    不累计、同号重放不增加）。三种拒绝都发生在写任何字节之前，签文件另写 `counted_by` /
-    `count` / `legacy` 三格：这一签的 3 是数出来的还是老形态复算的，读的人一眼看得到。
+    `_system_count_update`（2026-11-28 起：同一份正文按时间跨送审累计秘书断言，
+    fault 立即终止；同号重放不增加）。拒绝都发生在写任何字节之前，签文件另写
+    `counted_by` / `decided_by` / `count_unit` / `crossed_calls` /
+    `count` / `legacy` 几格：这一签的 3 是数出来的还是老形态复算的、判定主体是谁，
+    读的人一眼看得到。被历史 fault 拦住时 `code=sign_blocked_by_fault` +
+    `blocked_by_fault`（那一轮的 finding：文件 / 时刻 / step），把材料交回作者。
 
     ## `proof_no` 在写侧退役
 
@@ -2614,7 +2819,12 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
                            #: （空串 = 没被格式闸拒）。与 `code` 一起读。
                            "how_to_fix": "",
                            #: 2026-11-17（系统计数）：门槛是框架从台账现数的读数（键无条件存在）。
-                           "counting": {}, "counted_by": "", "count": 0, "legacy": False}
+                           "counting": {}, "counted_by": "", "count": 0, "legacy": False,
+                           #: 2026-11-28（业主裁定）：判定主体 / 计数单位 / 跨了几个
+                           #: review_call；发签被历史 fault 拦住时，`blocked_by_fault`
+                           #: 带着那一轮的 finding（交回作者的材料）。
+                           "decided_by": "", "count_unit": "", "crossed_calls": 0,
+                           "blocked_by_fault": {}, "fault": False}
     # ---- 收方秘书这一格先验（零字节）：拒绝要发生在建目录之前 ----
     who = str(by or "").strip()
     if who and who not in SECRETARY_OF:
@@ -2644,7 +2854,7 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
     # （与上面 `by` 与 sha 两道前置判据同一条纪律）。三档各自有码，调用方按码分句。
     gate = sign_object_gate(artifact_sha=key, statement_id=statement_id,
                             ledger=ledger, passes=passes, need=need,
-                            artifact_path=artifact_path)
+                            artifact_path=str(artifact_path or ""))
     if not gate.get("ok"):
         out.update(code=str(gate.get("code") or ""),
                    reason=str(gate.get("reason") or ""))
@@ -2661,6 +2871,18 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
                    reason=(str(backing.get("why") or "") + " ⇒ 这一签不颁发"
                            "（一个字节都不写）：签没有独立台账背书，就只是一句话"))
         return out
+    # ---- 2026-11-28（业主裁定）：签必须钉在「稿文件」上 --------------------------
+    #
+    # 调用方没点名载体（`artifact_path is None`）时，从这一签的台账锚点那一行记的
+    # `manuscript` 取路径 —— 仍然是路径，不是命题号。显式传 `""` 表示这一签没有载体
+    # （直调 / 夹具那一档：签照发、块不盖），保持旧行为不变。
+    if artifact_path is None:
+        derived = _norm_rel((backing.get("row") or {}).get("manuscript"))
+        if not derived:
+            other = _norm_rel((backing.get("row") or {}).get("object_path"))
+            derived = other if (other and is_sign_carrier(other)) else ""
+        artifact_path = derived
+
     # ---- 2026-11-17（业主：「是系统计数落签」）：门槛由框架从台账现数（见 helper）----
     _gate, _count_ok = _system_count_update(
         root, backing=backing, key=key, need=int(need))
@@ -2748,10 +2970,15 @@ def _sign_document(key: str, *, artifact_path: str, ledger: str, statement_id: s
         "verdict": "成立",
         "streak": int(streak), "need": int(need),
         #: 2026-11-17（业主：「是系统计数落签」）：`streak` 那个数是从哪来的，逐字写清。
-        #: `counted_by="sign_counting"` = 框架按同一 `review_call` 内 `review_pass=1..need`
-        #: 现数；`legacy:*` = 老形态（没有 `review_call` 的历史行 / 登记在册的单轮会审）
+        #: `counted_by="sign_counting"` = 框架从台账现数；`decided_by="secretary_judge"`
+        #: = 每一轮 clean / fault 取自秘书分析后的断言（2026-11-28 业主裁定）；
+        #: `count_unit` = 计数单位（同一份正文，按时间跨送审累计）。
+        #: `legacy:*` = 老形态（没有 `review_call` 的历史行 / 登记在册的单轮会审）
         #: 按台账尾部复算 —— 老数据不许静默等价成新签。
         "counted_by": str(gate.get("counted_by") or ""),
+        "decided_by": str(gate.get("decided_by") or ""),
+        "count_unit": str(gate.get("count_unit") or ""),
+        "crossed_calls": int(gate.get("crossed_calls") or 0),
         "count": int(gate.get("count") or 0),
         "legacy": bool(gate.get("legacy")),
         # 逐转读数（「不是全文」：全文在台账，见 source_note）。
@@ -3543,6 +3770,7 @@ def backed_reading(root: Any, rows: Iterable[Mapping[str, Any]],
                            "orphan_signs": [], "problems": [], "reason": ""}
     signed: list[str] = []
     used_by: dict[str, list[str]] = {}
+    row_paths_by_sid: dict[str, list[str]] = {}
     for row in rows:
         sid = str(row.get("stmt_id") or row.get("statement_id") or "")
         if not sid:
@@ -3556,6 +3784,7 @@ def backed_reading(root: Any, rows: Iterable[Mapping[str, Any]],
             bits = _EB.bits_from_row(dict(row))
         except Exception:  # noqa: BLE001 —— 位算不出来是"这一条没查成"，不影响别的行
             continue
+        row_paths_by_sid[sid] = row_manuscript_paths(row)
         sha = ""
         try:
             sha = _sign_sha(str(row.get("proof_text") or ""))
@@ -3585,17 +3814,26 @@ def backed_reading(root: Any, rows: Iterable[Mapping[str, Any]],
     out["tri"] = "computed" if out["checked"] else "unreadable"
     # 命题行现在的正文 sha ⇒ 哪些签文件有主（`used_by` 已经算好，这里只反向查）。
     #
-    # 归属判据只有一处（`_sign_names_statement`，与 `_sign_is_for_this_path` 同源）：
-    # 签发生在收录之前是常态，那时签文件里那一格 `statement_id` 是空串 —— 空串是
-    # "还没有号"，不是"别人的号"。这一格从前自己写了一遍"逐字相等"，于是同一份签
-    # 在复算读口里"签了"、在这一格读成"无侧文件"（真机 lp-ball-11 / lp-ball-12 的
-    # 全部 7 份签都是这一档）。判据同源之后，两个读口对同一份签给同一个归属。
+    # 2026-11-28（业主裁定）：归属按（稿路径, 正文 sha）判 —— 签的 `artifact_path`
+    # 必须是这一行记着的那一份稿（行上没记路径的老行才退回 `_sign_names_statement`
+    # 那一档，且签仍必须有非空 `artifact_path`）。按号认 = 把 `b-proof-000002` 的签
+    # 借给 `f-proof-000002`，正是这次要堵的形态。
     backed: list[str] = []
     for sid in signed:
         sha = next((s for s, ids in out["used_by"].items() if sid in ids), "")
-        if (sha and sha in on_disk
-                and _sign_names_statement(on_disk[sha].get("statement_id"), sid)):
-            backed.append(sid)
+        doc = on_disk.get(sha) if sha else None
+        if not isinstance(doc, Mapping):
+            continue
+        sign_path = _norm_rel(doc.get("artifact_path")) or _sign_ledger_manuscript(root, doc)
+        if not sign_path or not _is_sha64(str(doc.get("artifact_sha") or "")):
+            continue
+        row_paths = row_paths_by_sid.get(sid) or []
+        if row_paths:
+            if sign_path not in row_paths:
+                continue
+        elif not _sign_names_statement(doc.get("statement_id"), sid):
+            continue
+        backed.append(sid)
     out["backed"] = backed
     out["without_sign"] = [sid for sid in signed if sid not in backed]
     out["orphan_signs"] = sorted(sha for sha in on_disk
@@ -3609,6 +3847,115 @@ def backed_reading(root: Any, rows: Iterable[Mapping[str, Any]],
 
 
 # ---------------------------------------------------------------- 签 → 五元位（B 收录时用）
+
+def sign_without_statement_reading(root: Any, rows: Iterable[Mapping[str, Any]],
+                                   store: Any = None) -> dict[str, Any]:
+    """签文件的 `statement_id` 为空、或指向的命题不持有这份稿时列出来（读数）。
+
+    ## 为什么它只是读数（业主 2026-11-28 的先前裁定）
+
+    认签的唯一键是（稿路径, 正文 sha）：`sign_manuscript_matches` /
+    `backed_reading` 都按它判，`statement_id` 只回答"这一签自称属于哪一条命题"。
+    所以本函数「不改任何状态、不进任何门」：它只把"自称"与"这一份稿现在归谁"
+    的差集列出来，让"4 份签的 `statement_id` 是空串、第 5 份挂在一条 concept 上"
+    这种事在收工读数里看得见。
+
+    ## 四个桶（每一份签只进一个）
+
+    - `ok`：`statement_id` 非空，且它指的那条命题「现在持有」这份稿（`row_manuscript_paths`）；
+    - `statement_id_empty`：签文件里 `statement_id` 是空串（签发时还没收录——这是
+      合法形态，但"它属于哪一条"在读数上就是空的）；
+    - `points_elsewhere`：`statement_id` 指向一条命题，而那条命题没记着这份稿
+      （例：签挂在 `concept` 行上，真正持有这份稿的是另一条命题）；
+    - `no_holder`：盘上没有任何命题记着这份稿（`statement_id` 指谁都无法核）。
+
+    ## 三态
+
+    `checked=False` 只在 `out/vsigns/` 里的签文件读不出来时出现（`problems` 逐条给）；
+    目录不在 ⇒ `tri="not_applicable"`（这个工作区还没有签的侧文件，不是"检查通过"）。
+    `statement_id` 指向的号在 `statements` 里找不到时，仍按 `points_elsewhere`
+    报出来，并带 `points_missing=True`（"指向一个不存在的命题"比"指向别条"更重）。
+    """
+    out: dict[str, Any] = {
+        "checked": False, "tri": "unreadable", "signs": 0,
+        "ok": [], "statement_id_empty": [], "points_elsewhere": [], "no_holder": [],
+        "problems": [], "why": "",
+    }
+    d = signs_dir(root)
+    if not d.is_dir():
+        out.update(checked=True, tri="not_applicable",
+                   why=(f"`{SIGNS_DIR}/` 不在盘上 ⇒ 没有签的侧文件可读"
+                        "（历史签补不出侧文件，这一档不红也不是通过）"))
+        return out
+    files = sorted(p for p in d.glob("*.json") if p.name != INDEX_NAME)
+    rows = list(rows or ())
+    holders: dict[str, list[str]] = {}
+    by_id: dict[str, Mapping[str, Any]] = {}
+    for row in rows:
+        sid = str(row.get("stmt_id") or row.get("statement_id") or "").strip()
+        if sid:
+            by_id[sid] = row
+        for rel in row_manuscript_paths(row):
+            holders.setdefault(_norm_rel(rel), []).append(sid)
+    if store is not None and not by_id:
+        # 取数走查口（`statementledger.rows_of`），不在这里自己扫全表：角色文件里
+        # 出现 `.rows("statements")` 就是「查口之外又长出第二条取数路」，判据
+        # `tests/test_the_statement_ledger_has_two_ways_to_be_asked.py::test_n_...`
+        # 按 AST 逐文件钉着。读不出来只影响"这个号在不在册"那一句 ⇒ 保持原语义：
+        # 空表继续往下面按 `points_elsewhere` 报（不是把整条读数判死）。
+        ledger_rows, _problem, _error = SL.rows_of(store)
+        for row in ledger_rows or ():
+            sid = str(row.get("stmt_id") or row.get("statement_id") or "").strip()
+            if sid:
+                by_id[sid] = row
+    for path in files:
+        doc, problem = _read_json(path)
+        if doc is None:
+            out["problems"].append(f"{path.name}：{problem}")
+            continue
+        out["signs"] += 1
+        sid = str(doc.get("statement_id") or "").strip()
+        rel = _norm_rel(doc.get("artifact_path")) or _sign_ledger_manuscript(root, doc)
+        mine = sorted(set(holders.get(rel) or []))
+        base = {
+            "sign": path.name,
+            "artifact_sha": str(doc.get("artifact_sha") or ""),
+            "artifact_path": rel,
+            "statement_id": sid,
+            "verdict": str(doc.get("verdict") or ""),
+            "at": str(doc.get("at") or ""),
+            "holders": mine,
+        }
+        if not sid:
+            out["statement_id_empty"].append(dict(base, why=(
+                "签文件里 `statement_id` 是空串（签发时还没收录；认签仍按（稿路径, "
+                "正文 sha）），" + (f"而这份稿现在归 stmt:{'、stmt:'.join(mine)}"
+                                  if mine else "而盘上没有任何命题记着这份稿"))))
+        elif not mine:
+            # 没有持有者时只进这一桶（不再同时进 `points_elsewhere`：一份签只进一个桶）。
+            out["no_holder"].append(dict(base, why=(
+                "盘上没有任何命题记着这份稿（`statement_id` 指谁都无法核）")))
+        elif sid in mine:
+            out["ok"].append(dict(base, why=f"签自称 stmt:{sid}，而这份稿正是它持有的"))
+        else:
+            points = by_id.get(sid)
+            out["points_elsewhere"].append(dict(base, why=(
+                f"签自称 stmt:{sid}"
+                + ("（台账里没有这一行）" if points is None
+                   else f"（kind={str(points.get('kind') or '')}）")
+                + "，而这份稿现在归 "
+                + "、".join(f"stmt:{x}" for x in mine)
+                + " ⇒ `statement_id` 指向别处（认签仍按（稿路径, 正文 sha），这一格只是读数）"),
+                points_missing=points is None,
+                points_kind=("" if points is None else str(points.get("kind") or ""))))
+    out["checked"] = not out["problems"]
+    out["tri"] = "computed" if out["checked"] else "unreadable"
+    out["why"] = (f"签 {len(files)} 份：自称对上持有者 {len(out['ok'])}、`statement_id` 为空 "
+                  f"{len(out['statement_id_empty'])}、指向别条 {len(out['points_elsewhere'])}、"
+                  f"没有持有者 {len(out['no_holder'])}"
+                  + ("；读不出来的签文件 " + str(len(out["problems"])) if out["problems"] else ""))
+    return out
+
 
 def _mark_pending_candidate(out: dict[str, Any], *, statement_id: Any,
                             code: Any, why: str = "") -> None:
@@ -4459,6 +4806,44 @@ def _recomputable(root: Any, sign: Mapping[str, Any]) -> dict[str, Any]:
 
     calls = {str(p.get("review_call") or "").strip() for p in passes}
     numbered = all(p.get("review_pass") is not None for p in passes)
+    # ---- 2026-11-28：跨送审累计那一档（同一份正文、几个 review_call 的票）----------
+    #
+    # 票不再要求"同一趟 1..need"：计数单位是同一份正文（稿路径 + 正文 sha），按时间
+    # 跨送审累计。复算必须用发签那一侧同一个实现（`sign_counting.count_manuscript_history`），
+    # 否则读侧会拿旧尺（同一 call）把一份合法的新签判成"复算不上"。
+    if numbered and len(calls) > 1 and "" not in calls:
+        out["tier"] = "manuscript"
+        from . import sign_counting as _SC
+
+        anchor_vid = str(got.get("vid") or "")
+        anchor_row = by_vid.get(anchor_vid) or {}
+        counted = _SC.count_manuscript_history(
+            root, manuscript=_SC.manuscript_of(anchor_row), proof_sha256=sha,
+            need=need, until=_SC._row_at(anchor_row), anchor_vid=anchor_vid)
+        if not counted.get("checked"):
+            out.update(checked=False, code=str(counted.get("code") or "ledger_unreadable"),
+                       why=("跨送审那一档的台账没读成（"
+                            + str(counted.get("why") or "") + "）"))
+            return out
+        if not counted.get("ok"):
+            out.update(code=str(counted.get("terminated") or "not_recomputable"),
+                       why=("跨送审累计复算不上：" + str(counted.get("why") or "")))
+            return out
+        want = [str(p.get("verification_id") or "") for p in sorted(
+            passes, key=lambda p: (str(p.get("at") or ""),
+                                   str(p.get("review_call") or ""),
+                                   int(p.get("review_pass") or 0)))]
+        have = [str(p.get("verification_id") or "")
+                for p in (counted.get("passes") or [])]
+        if want != have:
+            out.update(code="manuscript_pass_mismatch", why=(
+                f"签文件的 `passes` 是 {want}，而按同一份正文跨送审现数出来的是 {have}"
+                "⇒ 票与框架的计数不是同一批"))
+            return out
+        out.update(got=len(have), verification_ids=list(have), ok=True, why=(
+            f"跨送审 {out['got']}/{need} 份同源（同一份正文，"
+            f"跨 {int(counted.get('crossed_calls') or 0)} 个 review_call；每行签得住）"))
+        return out
     if numbered and len(calls) == 1 and "" not in calls:
         out["tier"] = "call"
         if len(passes) < need:
@@ -4521,6 +4906,22 @@ def _recomputable(root: Any, sign: Mapping[str, Any]) -> dict[str, Any]:
                                  f"（call={sorted(calls)[0]}）"))
         return out
     # ---- legacy 形态：passes 不带号（2026-11-02 之前）----
+    return _recomputable_legacy(out, rows=rows, by_vid=by_vid, got=got,
+                                need=need, sha=sha, sign=sign)
+
+
+def _recomputable_legacy(out: dict[str, Any], *,
+                         rows: Sequence[Mapping[str, Any]],
+                         by_vid: Mapping[str, Any], got: Mapping[str, Any],
+                         need: int, sha: str,
+                         sign: Mapping[str, Any]) -> dict[str, Any]:
+    """legacy 形态（`passes` 不带号）的复算：锚点往前数 need 行、同 sha、每行签得住。
+
+    从 `_recomputable` 整段抽出（只为把那个函数压回 200 行以内）：调用顺序、受控码与
+    三处早退与抽出前逐条相同。
+    """
+    from . import verifications as _VR
+
     out["tier"] = "legacy"
     vid = str(got.get("vid") or "")
     row = by_vid.get(vid)
@@ -4643,17 +5044,23 @@ def credentials_reading(root: Any) -> dict[str, Any]:
     return out
 
 
-def _any_credential(root: Any, *, statement_id: str, proof_no: int) -> dict[str, Any]:
-    """同一条命题、同一证明号的别版签（只读；给 `stale` 用，取 `at` 最晚那份）。
+def _any_credential(root: Any, *, statement_id: str, proof_no: int,
+                    artifact_path: str = "", exclude_sha: str = "") -> dict[str, Any]:
+    """同一份稿的别版签（只读；给 `stale` 用，取 `at` 最晚那份）。
 
-    为什么不只读 `issued.json`：派生归档的条目里没有 `proof_no`（`_entry_of` 的形状），
-    拿它判会"猜"证明号。这里直接读签文件本身 —— 文件是真身，归档只是索引。
+    ## 2026-11-28（业主裁定）：按稿路径找，不按命题号 + 证明号找
+
+    改前这里按 `statement_id` + `proof_no` 过滤签文件 —— 而 `b-proof-000002` 与
+    `f-proof-000002` 的裸稿号相同，按号找就会把另一族的那一份签算到这一份头上。
+    现在给了 `artifact_path` 就按路径逐字过滤（这是「同一份稿改版后再签」的第二种
+    版本）；没给路径时才退回旧口径（只为老调用方保留读数，不参与认签）。
     """
     out: dict[str, Any] = {"checked": True, "found": False, "artifact_sha": "",
                            "at": "", "path": "", "why": ""}
     d = signs_dir(root)
     if not d.is_dir():
         return out
+    want_path = _norm_rel(artifact_path)
     best: dict[str, Any] = {}
     for path in sorted(d.glob("*.json")):
         if path.name == INDEX_NAME:
@@ -4661,20 +5068,27 @@ def _any_credential(root: Any, *, statement_id: str, proof_no: int) -> dict[str,
         doc, _problem = _read_json(path)
         if not doc:
             continue
-        if str(doc.get("statement_id") or "") != statement_id:
+        got_sha = str(doc.get("artifact_sha") or "").strip().lower()
+        if exclude_sha and got_sha == str(exclude_sha or "").strip().lower():
             continue
-        try:
-            if int(doc.get("proof_no") or 1) != int(proof_no):
+        if want_path:
+            if _norm_rel(doc.get("artifact_path")) != want_path:
                 continue
-        except (TypeError, ValueError):
-            continue
+        else:
+            if str(doc.get("statement_id") or "") != statement_id:
+                continue
+            try:
+                if int(doc.get("proof_no") or 1) != int(proof_no):
+                    continue
+            except (TypeError, ValueError):
+                continue
         at = str(doc.get("at") or "")
         if not best or at >= str(best.get("at") or ""):
-            best = {"artifact_sha": str(doc.get("artifact_sha") or "").lower(),
-                    "at": at, "path": rel(path, root)}
+            best = {"artifact_sha": got_sha, "at": at, "path": rel(path, root)}
     if best:
         out.update(found=True, **best,
-                   why=f"同一条命题的 #p{proof_no} 另有签（{best['artifact_sha'][:12]}…）")
+                   why=(f"同一份稿（`{want_path or statement_id}`）另有签"
+                        f"（{best['artifact_sha'][:12]}…）"))
     return out
 
 
@@ -4741,6 +5155,13 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
             "path": "", "artifact_sha": "", "at": "", "verification_id": "",
             "review_call": "", "recomputable": False, "problem": "", "found": False,
             "tier": "", "got": 0, "why": "",
+            #: 2026-11-28：认签的唯一键（稿路径, 正文 sha）的读数。
+            "manuscript": {"checked": False, "matched": False, "path_matched": False,
+                           "sha_matched": False, "sign_path": "", "effective_path": "",
+                           "ledger_path": "", "target_path": "", "target_sha": "",
+                           "code": "", "why": ""},
+            #: 签文件里那一格命题号（读数；不参与认签）。
+            "sign_statement_id": "",
             #: 换锚之后"签是谁的"的第二份读数（2026-11-13）：签文件里那一格与本行不符
             #: 时才查这一格。`used=False` = 没查（不需要：签文件自己那一格相符 / 未在册）；
             #: `used=True, checked=False` = 没查成；`owned=True` = 本行的那份稿。
@@ -4758,6 +5179,8 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
             "fault_kind": "", "kind_source": "", "fault_at": "", "void_rows": 0,
             "last_call": "", "secretary_unjudged": False, "secretary_fault": False},
         "filed": None, "abandoned": None, "filed_why": "", "body_why": "", "why": "",
+        #: 2026-11-28：签的 `statement_id` 与它盖的稿不同源（读数；不是失效通道）。
+        "sign_manuscript_mismatch": False,
     }
     sid = out["statement_id"]
     try:
@@ -4835,7 +5258,7 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
                                         store=store,
                                         manuscript_path=manuscript_path)
     return _reading_from_rows(out, root, sid=sid, no=no, sha=sha, mine=mine,
-                              covering=covering)
+                              covering=covering, manuscript_path=manuscript_path)
 
 
 def _filed_reading(*, store: Any, statement_id: str, sha: str,
@@ -5325,34 +5748,46 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                    why=f"这一份签没查成：{cred.get('why') or ''}")
         return out
     if cred.get("recomputable"):
-        same_path, why_not = _sign_is_for_this_path(sign, sid=sid, no=no)
-        anchored: dict[str, Any] = {}
-        # 老签的"号绑定"优先：签文件里带 `proof_no`（2026-11-11 之前发的）而号对不上，
-        # 那是 `_sign_is_for_this_path` 的老口径（借光），新锚不去覆盖它 —— 那一格是那些
-        # 文件唯一可用的归属凭据。新锚只补"号这一半没有 / 对得上、只是命题号不同"那一档。
-        _raw_no = sign.get("proof_no")
-        _number_binds = _raw_no not in (None, "")
-        if _number_binds:
-            try:
-                _number_binds = int(_raw_no) != int(no)
-            except (TypeError, ValueError):
-                _number_binds = True
-        if not same_path and not _number_binds:
-            anchored = _manuscript_owns_the_sign(
-                root, store=store, statement_id=sid,
-                manuscript_path=manuscript_path,
-                artifact_sha=str(cred.get("artifact_sha") or ""),
-                cred_statement_id=str(sign.get("statement_id") or ""))
-            out["credential"]["anchor"] = {**anchored, "used": True}
-            if anchored.get("owned"):
-                same_path = True
-                why_not = ""
-        if not same_path:
-            out.update(state="borrowed", votes=0,
-                       votes_source=(cred["tier"] or "none"),
-                       why=(f"`{cred['path']}` 复算通过，但{why_not} ⇒ 借光不算签"))
-            out["need"] = int(cred["need"] or out["need"])
-            return out
+        # ---- 2026-11-28（业主裁定）：认签的唯一键 =（稿相对路径, 正文 sha）--------
+        #
+        # `statement_id` 降为读数：它不参与这一格。目标稿路径的来路按优先级：
+        # ① 调用方点名的那一份；② 这一行 `statements.manuscripts` / `manuscript_id`
+        # + `manuscript_family` 记着的那一份；③ 签自己台账锚点那一行记的 `manuscript`
+        # （仍是路径，不是命题号）。三级都取不到 ⇒ 这一格「没查成」，不拿号去猜。
+        want_path = _norm_rel(manuscript_path)
+        row_paths: list[str] = []
+        sign_named = _norm_rel(sign.get("artifact_path"))
+        ledger_named = _sign_ledger_manuscript(root, sign)
+        if not want_path:
+            # 先认这一签自己台账锚点那一行记的稿：它是这一签实际盖过的那一份
+            # （改稿 / B 改写 / 新路径收录时，行上的 `manuscripts` 还是旧路径）。
+            _ledger_text = str(sign.get("ledger") or "").strip()
+            _for_sid = bool(sid) and _ledger_text.startswith(
+                f"verifications/{sid}.jsonl#")
+            _pending = "/pending/" in _ledger_text
+            if (_for_sid or _pending) and (sign_named or ledger_named) and not (
+                    sign_named and ledger_named and sign_named != ledger_named):
+                want_path = sign_named or ledger_named
+            else:
+                rec = _row_manuscript_record(root, store, statement_id=sid)
+                row_paths = [p for p in (rec.get("paths") or []) if _norm_rel(p)]
+                if len(row_paths) == 1:
+                    want_path = row_paths[0]
+                elif sign_named and sign_named in row_paths:
+                    want_path = sign_named
+                elif ledger_named and ledger_named in row_paths:
+                    want_path = ledger_named
+                elif not sid and (sign_named or ledger_named):
+                    # 未在册那一档（F 的新一轮还没有命题号）：签的身份就是正文 sha，
+                    # 签自己的 `artifact_path` 就是目标稿（仍要求路径非空；不按号猜）。
+                    want_path = sign_named or ledger_named
+        ledger_path = ledger_named
+        match = sign_manuscript_matches(
+            sign, target_path=want_path,
+            target_sha=str(cred.get("artifact_sha") or ""),
+            ledger_path=ledger_path)
+        out["credential"]["manuscript"] = match
+        out["credential"]["sign_statement_id"] = str(sign.get("statement_id") or "")
         # ---- 正文回指核对（2026-11-21 RECONFIX2）------------------------------
         # 地址（statement_id）对得上 ≠ 这一行持有这份正文：真机 lp-ball-15 第 4 份签
         # 的号指向一个 concept 行，而签盖的正文不在那一行里。三态：对不上才否签；
@@ -5362,34 +5797,44 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
             artifact_sha=str(cred.get("artifact_sha") or ""),
             cred_statement_id=str(sign.get("statement_id") or ""),
             manuscript_path=str(manuscript_path or sign.get("artifact_path") or ""))
-        if anchored.get("owned"):
-            # 换锚那条正路已经核过更强的同一件事：这一行记着的那份稿，其正文 sha 就是签的
-            # 那一份（`_manuscript_owns_the_sign` 里逐字比过）。那一档不拿行上的
-            # `proof_text` 再否一次 —— 否则「行上的稿记录说它是、行上的旧正文说它否」
-            # 会被读成对不上，而两个读数里只有前者是这一签的归属凭据。
-            body_backing = {**body_backing, "checked": True, "state": "matched",
-                            "why": ("手稿记录认归本行"
-                                    f"（{anchored.get('why') or ''}）⇒ 正文回指由那一格作证")}
         out["credential"]["body_backing"] = body_backing
-        if body_backing.get("enforced") and str(body_backing.get("state") or "") == "mismatched":
+        enforced = bool(body_backing.get("enforced")
+                        and str(body_backing.get("state") or "") == "mismatched")
+        cred_sid = str(sign.get("statement_id") or "").strip()
+        sid_claims_other = bool(sid and cred_sid and cred_sid != sid)
+        #: `sign_manuscript_mismatch` 是读数，不是失效通道：签仍是事实，只是它的号与
+        #: 稿不同源（或号说「是这一行」而稿路径说「不是」）。两种来路都记。
+        out["sign_manuscript_mismatch"] = bool(
+            enforced or (cred_sid and (sid_claims_other or not match.get("matched"))))
+        if enforced:
             out.update(checked=True, state=SIGN_DOES_NOT_BACK_ROW, votes=0,
                        votes_source=(cred["tier"] or "none"),
-                       why=(f"`{cred['path']}` 复算通过、地址也对得上，但它签的正文"
+                       why=(f"`{cred['path']}` 复算通过，但它签的正文"
                             f"（{str(cred.get('artifact_sha') or '')[:12]}…）不回指这一行："
                             f"{body_backing.get('why') or ''} ⇒ 这一签不背这一行，不算签"))
             out["need"] = int(cred["need"] or out["need"])
             return out
+        if not match.get("matched"):
+            out.update(state="borrowed", votes=0,
+                       votes_source=(cred["tier"] or "none"),
+                       why=(f"`{cred['path']}` 复算通过，但"
+                            f"{match.get('why') or '签的稿路径 / 正文 sha 与这一行对不上'} "
+                            "⇒ 借光不算签"))
+            out["need"] = int(cred["need"] or out["need"])
+            return out
         need = int(cred["need"] or out["need"])
         anchored_why = ""
-        if anchored.get("owned"):
+        if sid_claims_other:
             anchored_why = ("；签文件里的命题号是 "
-                            f"{str(sign.get('statement_id') or '（空）')!r}，而手稿记录说"
-                            f"`{anchored.get('path')}`（手稿号 {anchored.get('manuscript_id')}）"
-                            "就是这一行的稿 ⇒ 按新锚认归本行")
+                            f"{cred_sid!r}（这是读数，不参与认签），而签盖的 "
+                            f"`{match.get('effective_path')}` 正是这一行的稿 ⇒ "
+                            "按（稿路径, 正文 sha）认归本行")
         out.update(checked=True, state="signed", votes=need, need=need,
                    votes_source=(cred["tier"] or "call"),
                    why=(f"凭据 `{cred['path']}` 复算通过："
-                        f"{cred['got']}/{need} 转同源、每行签得住 ⇒ 这一份签了"
+                        f"{cred['got']}/{need} 转同源、每行签得住；"
+                        f"稿路径 `{match.get('effective_path')}` 与正文 sha "
+                        f"{str(match.get('target_sha') or '')[:12]}… 都对上 ⇒ 这一份签了"
                         f"（{need}/{need} 才算签）{anchored_why}"))
         out["evidence"].update(last_call=out["credential"]["review_call"])
         return out
@@ -5403,19 +5848,23 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
 
 def _reading_from_rows(out: dict[str, Any], root: Any, *, sid: str, no: int,
                        sha: str, mine: Sequence[Mapping[str, Any]],
-                       covering: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+                       covering: Sequence[Mapping[str, Any]],
+                       manuscript_path: Any = "") -> dict[str, Any]:
     """没有签文件这一支的结论（`stale` / `rejected` / `retry_report` / `unissued` /
     `holding` / `unsigned`）：票只数 `verifications.is_a_vote`，停在第一个非票行。"""
     from . import verifications as _VR
 
     out["checked"] = True
     if not covering:
-        other = _any_credential(root, statement_id=sid, proof_no=no) if sid else {
+        other = _any_credential(root, statement_id=sid, proof_no=no,
+                                artifact_path=str(manuscript_path or ""),
+                                exclude_sha=sha) if (sid or manuscript_path) else {
             "found": False}
         if other.get("found"):
             out.update(state="stale", votes=0, votes_source="none",
-                       why=(f"这一版（{sha[:12]}…）没有任何台账行；同一条命题的 #p{no} "
-                            f"另有一份签（{other['artifact_sha'][:12]}…，签于 "
+                       why=(f"这一版（{sha[:12]}…）没有任何台账行；同一份稿"
+                            f"（`{manuscript_path or sid}`）另有签"
+                            f"（{other['artifact_sha'][:12]}…，签于 "
                             f"{other['at'] or '（没有时间）'}）⇒ 签的是旧版，要重送"))
             return out
         if mine:

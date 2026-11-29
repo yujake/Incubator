@@ -87,6 +87,9 @@ from .proofoutcomes import (  # 登记这一步的三段结局读数
 from .proofrevisions import (  # 收工读数那一半
     entries_on_disk, proof_revisions, registration_note,
 )
+from .proofversions import (  # noqa: F401 — 实现在 proofversions.py
+    _VERSION_SEP, _legacy_proof_no_of, _versions_block, render_version,
+)
 
 #: 手稿头里的元信息标记（与 `manuscriptform` 的既有标记同一个风格；只增不改）。
 #: 「命题类型」那一行 2026-11-14 前叫 `- 证据种类：`（借了等级那根轴的词）；
@@ -121,8 +124,6 @@ HEAD_META_ORDER = (FAMILY_MARK, OWNER_MARK, SHA_MARK, FINGERPRINT_MARK, KIND_MAR
 MODE_REGISTERED = "registered"
 MODE_REWRITTEN = "rewritten"
 
-#: `- 版本：` 那一格的条目分隔符。
-_VERSION_SEP = "；"
 
 _SECTION_RE = re.compile(r"^##\s+(?P<name>.+?)\s*$")
 
@@ -403,24 +404,6 @@ def parse_entry(text: Any) -> dict[str, Any]:
     return out
 
 
-def render_version(proof_no: Any, at: Any, sha: Any) -> str:
-    """一版 ⇒ `- 版本：` 那一行里的一段（canonical 不写 `pN`）。
-
-    「一个稿号就相当于是该稿的文件名，不再细分 version 几」⇒ 新写
-    canonical（`N=1`）渲染成 `<时刻>@<sha>`，`proof_no` 不在写侧产生。显式 `N>=2`
-    是老盘 `-pN` 的写侧兼容（旧读侧按号分组），照旧写 `p<N>@…` —— 新写路径不再
-    产生这个 N，但盘上已有的那几份不能被一次重写改了身份。读侧两种格式都认
-    （`parse_entry` 的 `- 版本：` 那一支）。
-    """
-    try:
-        no = int(proof_no or 0)
-    except (TypeError, ValueError):
-        no = 0
-    if no >= 2:
-        return f"p{no}@{str(at or '')}@{str(sha or '')}"
-    return f"{str(at or '')}@{str(sha or '')}"
-
-
 def _rewrite_head(head: str, values: Mapping[str, str]) -> str:
     """就地改写头部的那几行（缺的插在头部最后一行之前）。
 
@@ -459,46 +442,6 @@ def _rewrite_head(head: str, values: Mapping[str, str]) -> str:
         for mark in reversed(missing):
             out.insert(at, f"{mark}{values[mark]}")
     return "\n".join(out)
-
-
-def _versions_block(entry: Mapping[str, Any], *, proof_no: int, at: str,
-                    sha: str) -> tuple[str, list[dict[str, Any]]]:
-    """把这一版记进 `- 版本：` 那一行（同一个证明号就是同一份稿 ⇒ 就地替换那一格，不追加）。
-
-    「同稿号多个版本是错误的，一个稿号就相当于是该稿的文件名，
-    不再细分 version 几，应该在改正文时 edit 它」⇒ 新写路径的稿号只有一个证明号，
-    重写就是就地改这一版：版本行只留当前那一格（恰好 1 条），不涨"版本"。
-
-    老盘 `-pN`（N≥2）那几份各有自己的号：不同号仍各留一格（它们是各自独立的老文件，
-    不是同一份的第 N 版）；同号重写只替换同号那一格，号与文件名一起保持身份。
-
-    同一版重复写（号与 sha 都相同）⇒ 返回空串，调用方据此不动那一行（幂等）。
-    """
-    versions = [dict(v) for v in (entry.get("versions") or [])]
-    if not versions and int(entry.get("proof_no") or 0) >= 1 and entry.get("sha256"):
-        versions.append({"proof_no": int(entry["proof_no"]),
-                         "at": str(entry.get("registered_at") or ""),
-                         "sha256": str(entry.get("sha256") or "")})
-    want = int(proof_no)
-
-    def _vno(one: Mapping[str, Any]) -> int:
-        """这一版是哪一号；新版 `- 版本：<时刻>@<sha>` 没有号段 ⇒ canonical（1）。
-
-        canonical 的版本段不写 `p1@`，所以"缺省"必须读成 1 而不是 0
-        —— 否则一次重写会把同一版当成"新的一版"再追加一格（版本历史重又涨起来）。
-        """
-        return int(one.get("proof_no") or 0) or 1
-
-    if versions and _vno(versions[-1]) == want \
-            and str(versions[-1].get("sha256") or "") == str(sha):
-        return "", versions
-    current = {"proof_no": want, "at": str(at), "sha256": str(sha)}
-    if versions and _vno(versions[-1]) == want:
-        versions[-1] = current           # 同一个证明号 ⇒ 就地改这一版，不涨"版本"
-    else:
-        versions.append(current)
-    return _VERSION_SEP.join(render_version(v.get("proof_no"), v.get("at"), v.get("sha256"))
-                            for v in versions), versions
 
 
 # ---------------------------------------------------------------- 槽位识别（A1/A2）
@@ -614,17 +557,43 @@ def read_entry(root: Any, *, family: Any, statement_id: Any = "",
 
 # ---------------------------------------------------------------- 登记 / 重写（唯一写入口）
 
-def _legacy_proof_no_of(rel: Any, entry: Mapping[str, Any]) -> int:
-    """这一份稿的证明号：恒 1（一个稿号 = 一份文件 = 一份证明）。
-
-    名字里不再有 `-pN`（解析侧也不认它），重写也不涨号；于是这一格只剩一个取值。
-    函数名保留只为调用点不必改（它此前是"老盘 `-pN` 沿用 N"那一支的落点）。
-    """
-    return 1
-
-
 # 头部改写实现住在 `proofoutcomes.head_for_new_version`（控本文件体量）。
 _head_for_new_version = head_for_new_version
+
+
+def _render_registered_from_template(
+        *, template: str, new_sha: str, proof_text: str, family: Any, title: Any,
+        statement_id: Any, proposition: str, deps_section: str, plan_id: Any,
+        sid: Any, label: str, proof_no: int,
+        rows: Sequence[Mapping[str, Any]]) -> str:
+    """新命题以调用方那一份为基稿：换 `## 证明`、缺 `## 依赖` 时补上，其余字节不动。
+
+    从 `register_or_rewrite` 里整段抽出（只为把那个函数压回 200 行以内）：先换证明段
+    （`_replace_section` 说换不了 ⇒ 退回整份重渲染），再看依赖段在不在、不在就补。
+    调用顺序与两处受控分支与抽出前逐条相同。
+    """
+    # 调用方刚渲染并洗过的那一份：拿它当基稿（洗稿行 / 依赖段原样保留）。
+    text = str(template).replace("\r\n", "\n")
+    # `## 证明` 的内容以参数为准：template 也可能是一份"骨架"（B 的改写拿
+    # F 的稿当底稿时就是这样，正文必须换成 B 交来的那一份）。
+    # `proof_body` 缺节 ⇒ 空串（不回退到依赖段 / 全文）⇒ 与参数正文的 sha 不同
+    # ⇒ 走 `_replace_section`；基稿若没有那一节，下面会受控拒 / 整份重渲染
+    # （`_replace_section` 的 `ok` 说了算）。左边那把尺 = 调用方算好的 `new_sha`。
+    if str(proof_text or "").strip() and new_sha != proof_sha(_DS.proof_body(text)):
+        text, _ok_proof = _replace_section(text, "证明", str(proof_text))
+        if not _ok_proof:
+            text = _MF.render_proof_manuscript(
+                family, title=title, statement_id=statement_id,
+                proposition=proposition, proof_text=proof_text,
+                dependency_section=deps_section, plan_id=plan_id, sid=sid,
+                label=label, proof_no=proof_no)
+    if rows and not _DS.parse_dependency_section(text).get("present"):
+        deps_body = (deps_section[len(_DS.SECTION_HEADING):]
+                     if deps_section.startswith(_DS.SECTION_HEADING) else deps_section)
+        text, _added = _replace_section(text, "依赖", deps_body)
+    return text
+
+
 def register_or_rewrite(
     root: Any, *, family: Any, label: str, proposition: str, proof_text: str,
     dependency_rows: Sequence[Mapping[str, Any]] = (),
@@ -752,25 +721,11 @@ def register_or_rewrite(
         versions_line = render_version(1, at_text, new_sha)
         versions = [{"proof_no": 1, "at": at_text, "sha256": new_sha}]
         if str(template or "").strip():
-            # 调用方刚渲染并洗过的那一份：拿它当基稿（洗稿行 / 依赖段原样保留）。
-            text = str(template).replace("\r\n", "\n")
-            # `## 证明` 的内容以参数为准：template 也可能是一份"骨架"（B 的改写拿
-            # F 的稿当底稿时就是这样，正文必须换成 B 交来的那一份）。
-            # `proof_body` 缺节 ⇒ 空串（不回退到依赖段 / 全文）⇒ 与参数正文的 sha 不同
-            # ⇒ 走 `_replace_section`；基稿若没有那一节，下面会受控拒 / 整份重渲染
-            # （`_replace_section` 的 `ok` 说了算）。左边那把尺 = 上面算好的 `new_sha`。
-            if str(proof_text or "").strip() and new_sha != proof_sha(_DS.proof_body(text)):
-                text, _ok_proof = _replace_section(text, "证明", str(proof_text))
-                if not _ok_proof:
-                    text = _MF.render_proof_manuscript(
-                        family, title=title, statement_id=statement_id,
-                        proposition=proposition, proof_text=proof_text,
-                        dependency_section=deps_section, plan_id=plan_id, sid=sid,
-                        label=label, proof_no=proof_no)
-            if rows and not _DS.parse_dependency_section(text).get("present"):
-                deps_body = (deps_section[len(_DS.SECTION_HEADING):]
-                             if deps_section.startswith(_DS.SECTION_HEADING) else deps_section)
-                text, _added = _replace_section(text, "依赖", deps_body)
+            text = _render_registered_from_template(
+                template=str(template), new_sha=new_sha, proof_text=proof_text,
+                family=family, title=title, statement_id=statement_id,
+                proposition=proposition, deps_section=deps_section, plan_id=plan_id,
+                sid=sid, label=label, proof_no=proof_no, rows=rows)
         else:
             text = _MF.render_proof_manuscript(
                 family, title=title, statement_id=statement_id,

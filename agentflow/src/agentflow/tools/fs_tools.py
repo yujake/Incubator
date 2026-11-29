@@ -33,6 +33,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable, Iterator, Mapping
 
 from .. import fs_observation as OBS
+from .. import identity as _IDENT
 from .. import papercompile as PC
 from .base import ToolError, ToolRegistry, ToolResult, ToolSpec, fail, ok, tool
 
@@ -52,6 +53,32 @@ TOOL_ROLES: tuple[str, ...] = ("A", "B", "C", "D")
 #: 所以"不可逆"那条不适用 —— 仍然不给的是 `fs.delete`（真删）与 `fs.move`（换位置）。
 CONDUCTOR_FS_TOOLS: tuple[str, ...] = ("fs.list", "fs.read", "fs.search", "fs.stat", "fs.write",
                                        "fs.edit")
+
+#: 通用 fs 写口整组不给的角色（2026-11-28，FIXCONN-7）。
+#:
+#: 依据是审计 `temp/audit-cross/tools_matrix.md` 那 7 件 ✗ 里属于 L 的四行
+#: （`fs.delete` / `fs.move` / `fs.write` / `fs.edit` 记为「L 面有，但 L 只写
+#: `code/formal/` 与 experiments；删文件不在交付链上」），以及
+#: `specs/l.py::SPEC.write_set == frozenset({"experiments"})` 与
+#: `tests/test_rehearsal_c11_formal.py` 写的设计意图（「L 的工具面没有 `table.*`
+#: （结构上碰不到命题行）」）—— 那一侧的口径一直是"L 的写只有两条正路"：
+#:
+#:   · `formal.formalize`：源码、逐步对照 `code/formal/<名>.steps.jsonl` 与 sha
+#:     **同一笔**落盘（手写/改 `.lean` 会让对照表与源码脱钩，而"忠实复述"正是
+#:     L 的判据）；
+#:   · `formal.record`：`experiments` 那一行（写集里唯一的一格）。
+#:
+#: 所以 `fs.delete` / `fs.move`（不可逆，交付链上没有一步需要它们）与
+#: `fs.write` / `fs.edit`（能绕过上面那一笔"三样同落"）都不进 L 的模型面。
+#: 读口（`fs.list` / `fs.read` / `fs.search` / `fs.stat`）**不动** —— 反真空：这一条
+#: 只收写口，不许把 L 的眼睛一起收掉（判据 `tests/test_fixconn_seven_tool_connectivity.py`
+#: 的 `test_c`）。
+#:
+#: 与 `READ_ONLY_ROLES` 的区别：那一档是"只读角色的结构性剥离"（C/H/V 的写面整面剥掉，
+#: 口径在 `tools/base.py`）；这一档是"这个角色**有**写面，但它的写只有专用写口"，
+#: 所以它写在声明面（`_effective_roles`）而不是权限闸里 —— 调用期不放行任何额外的东西
+#: （L 调这些名字会拿到"不在你面上"，不是"被拒"）。
+NO_GENERIC_FS_WRITE_ROLES: tuple[str, ...] = ("L",)
 
 #: 单次读的默认上限（字节）。默认值刻意偏小：多数调用只是想"看一眼开头"，
 #: 真需要全文的场景（如引文复核）应该走 `extract.py` 的抽取链，而不是把原文灌进上下文。
@@ -2171,6 +2198,62 @@ def _paper_writing_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
                 next_steps=list((gate.get("details") or {}).get("next_steps") or []))
 
 
+def _paper_body_refusal(ctx: FsContext, rel: str, text: str) -> ToolResult | None:
+    """`out/package/**` 写口的前置引用/证据锚核对（判据全在 `doc_tools.paper_body_gate`）。
+
+    2026-11-28（审计 ghv 第 8 条）：`fs.write` / `fs.edit` / `fs.move` 是论文正文这个目录
+    仅剩的三个"只问签/地基"的写口。判据一条不在这里重写 —— 引用存在性交
+    `doc_tools.check_citations`、证据锚交 `doc_tools.check_proofs`（与
+    `doc.build_document` 同一份实现）；本函数只做"取字节 → 问一次 → 受控码原样交回"。
+
+    边界与 `_paper_writing_refusal` 同一条：没有 store 的装配（脚本 / 单测旧入口）
+    整组不装这道闸；生产装配（`build_registry(store=…)`）一定带 store。
+    """
+    if not _is_paper_artifact(rel):
+        return None
+    store = getattr(ctx, "store", None)
+    if store is None:
+        return None
+    from . import doc_tools as DT   # 惰性：工具层内部互相 import，模块级接上会成环
+
+    package = ctx.root / PurePosixPath(rel).parent
+    got = DT.paper_body_gate(store.rows, root=ctx.root, tex=text, rel=rel,
+                             package_dir=package)
+    # 拒信形状只有一份（`doc_tools.paper_body_refusal_result`）：`doc.write_mapping`
+    # 那条写口经的是同一个入口，模型拿到的两条拒信才对得上号（GHV8-EDGE-1）。
+    return DT.paper_body_refusal_result(got, rel)
+
+
+def _moved_paper_text(path: Path) -> tuple[str, str]:
+    """要搬进论文包的那一份 → `(正文, 不做正文核的理由)`；理由是空串 = 它是文本。
+
+    2026-11-28（GHV8-EDGE-2）：`fs.move` 此前对源无脑 `_decode_text(...)[0]` 再交给
+    `tex_citations` —— 而 `_decode_text` 对二进制不抛错，它返回带替换字符的文本 ⇒
+    0 条台账记号 ⇒ 一份 `main.pdf` 搬进已经有 `MAPPING.json` 的包里会被判
+    `body_citations_missing`（复算：`temp/fixghv8edge/before-probe.txt` E3）。二进制不是正文，
+    不该过正文核；它照样要过保留表与成文门（那两道在上面、对它与文本一视同仁）。
+
+    三档判据，与 `fs.read` / `fs.search` 同一套（不另立一份名单）：
+    后缀在 `_BINARY_SUFFIXES`（`.pdf` 这类"扩展名就是先验"）→ 头部嗅探出 NUL / 控制字节
+    占比过高 → `_decode_text` 两个编码都解不开（`had_errors`）。三档任一命中就跳过正文核；
+    空文件与纯文本照旧交闸（空正文也是正文，`body_citations_missing` 该管它）。
+    """
+    suffix = path.suffix.casefold()
+    if suffix in _BINARY_SUFFIXES:
+        return "", f"binary_suffix:{suffix}"
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        return "", f"unreadable:{type(exc).__name__}"
+    is_bin, why = _looks_binary(raw[:SNIFF_BYTES])
+    if is_bin:
+        return "", f"binary_content:{why}"
+    text, encoding, had_errors = _decode_text(raw)
+    if had_errors:
+        return "", f"not_text:{encoding}"
+    return text, ""
+
+
 def _rel(ctx: FsContext, path: Path) -> str:
     """工作区内的相对路径（一律 `/` 分隔）。返回给调用方的路径都长这样 ——
     绝对路径会泄露机器布局，且让"同样的调用在不同机器上结果不同"。"""
@@ -2434,16 +2517,31 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
     1200 字），而它没有办法读后面的部分。观测层的截断发生在这一步之后（见
     `agent_loop._observe`），所以"能分段"必须由本工具提供：`meta.next_line` 是下一段的
     起点，读到尾时为 `None`；按行而不是按字节分段，因为按字节切会把一行切两半。
+
+    第五件事是"看得见多少"的读数（2026-11-28，观测口径并轨）：`meta.file_chars` 是整份
+    文件的字符数（不是字节数；被字节上限先切过一刀时为 `None` —— 不知道不等于 0），
+    `meta.shown_chars` 是本次窗口给出的字符数，`meta.line_range` 是本次窗口的行区间
+    `[起, 止]`。观测层还会在 `RESULT_CHARS` 处再剪一刀，并把 `observed_chars` /
+    `file_chars` / `cut` / `read_state` 写进同一份返回 —— 工具的分段与观测的剪裁从此
+    是同一个口径，不再出现"工具说没截断、观测其实剪了、提示还说整段给了"。
     """
     target = _resolve(ctx, path)
     if not target.exists():
-        # 先记"确认缺失"、再抛（逐字照 DSH `TFS:276` 的顺序）：
+        # 先记"确认缺失"、再返回（逐字照 DSH `TFS:276` 的顺序）：
         # 反过来会让"读一个不存在的路径以授权带防护的创建"这条路断掉。
+        #
+        # 为什么这里是 `fail(...)` 而不是 `raise ToolError`：三态要能落到读数上。
+        # 抛出去会被 `_guard` 兜成同一个 `fail`，但兜出来的那一份没有 `file_chars`
+        # 这一格 —— 观测层于是分不出"没读成"与"这根本不是一次读文件"。受控的失败
+        # 在这里自己写全：`file_chars=None` 是"全文多少字不知道"，不是 0
+        # （0 会被读成"空文件、读完了"，那正是三态里最不能犯的那一折）。
         OBS.observed_gate().note_absent(OBS.current_owner(), target)
-        raise ToolError(f"文件不存在：{_rel(ctx, target)}"
-                        "；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）")
+        return fail(f"文件不存在：{_rel(ctx, target)}"
+                    "；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）",
+                    kind="path_denied", tool="fs.read", file_chars=None)
     if target.is_dir():
-        raise ToolError(f"{_rel(ctx, target)} 是目录（要列出内容请用 fs.list）")
+        return fail(f"{_rel(ctx, target)} 是目录（要列出内容请用 fs.list）",
+                    kind="path_denied", tool="fs.read", file_chars=None)
 
     st = target.stat()
     size = st.st_size
@@ -2474,6 +2572,7 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
                     f"同名纯文字稿读不出来（{type(exc).__name__}）：{sibling_rel} ⇒ "
                     "这一格没读成，不是「没有纯文字稿」；可让 **A** 重跑 `text.extract`。",
                     path=sibling_rel, kind="route_unreadable", size=size,
+                    file_chars=None,
                 )
             # 形状与正常读取「逐字同形」：`data` 是标量文本，其余进 `meta`
             # （`fs.read` 在声明判据里是"data 无键集合"的豁免成员 —— 自造 data 键会破那条豁免）。
@@ -2494,6 +2593,9 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
                 had_errors=False,
                 sha256=None,
                 routed_from=target_rel,
+                file_chars=len(routed_text),
+                shown_chars=len(routed_text),
+                line_range=[1, len(routed_lines)] if routed_lines else None,
                 note=("你要读的是二进制 PDF；按业主口径**自动路由到同名纯文字稿**"
                       f"（`routed_from={target_rel}` 是你原本要读的那一份）"
                       "—— 其它角色不必自己做 OCR/抽取。"),
@@ -2507,6 +2609,7 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
             kind="binary",
             size=size,
             reason=why,
+            file_chars=None,
         )
 
     # 硬上限夹紧而不是拒绝：见 MAX_READ_BYTES 的说明。夹紧这件事必须说出来。
@@ -2527,6 +2630,10 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
     total_lines = len(lines)
     begin = max(1, int(start_line)) - 1
     windowed = begin > 0 or max_lines > 0
+    # 整份文件多少"字"：观测层的预算按字符算（`RESULT_CHARS`），字节数不是同一个数
+    # （中文一个字符三字节）。被字节上限先切过一刀时全文读不出来 ⇒ `None`，
+    # 不许拿已读那一段的长度冒充全文。
+    file_chars = None if truncated else len(text)
     if windowed:
         end = total_lines if max_lines <= 0 else min(total_lines, begin + int(max_lines))
         picked = lines[begin:end]
@@ -2535,6 +2642,7 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
         # `"".join(picked)` 再 `splitlines(keepends=True)` 得到的就是 `picked` 本身
         # （每一段都以行边界结尾，除最后一段；重切不会多出/少掉一行）⇒ 直接用长度。
         lines_read = len(picked)
+        line_range = [begin + 1, end] if picked else None
         # 空窗口（start_line 超过行数）要如实说，且不能说成"文件是空的"。
         seg = (f"第 {begin + 1}–{end} 行" if picked else f"第 {begin + 1} 行起是空的")
         note = (note + "；" if note else "") + f"本次给{seg}（共 {total_lines} 行）"
@@ -2543,6 +2651,7 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
     else:
         shown = text
         next_line = None
+        line_range = [1, total_lines] if total_lines else None
         # 不按行截时 `shown` 就是整份 `text`，它的行数已经算过（`total_lines`），
         # 不再把整份正文重切一遍给 `splitlines`。
         lines_read = total_lines
@@ -2568,6 +2677,11 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
         windowed=windowed,
         had_errors=had_errors,
         note=note,
+        # 三格"看得见多少"的读数（观测层据此写 observed_chars / cut / read_state；
+        # 口径见本函数 docstring 的第五段）。
+        file_chars=file_chars,
+        shown_chars=len(shown),
+        line_range=line_range,
         sha256=_sha256(target) if size <= MAX_READ_BYTES else None,
     )
 
@@ -2731,6 +2845,32 @@ def manuscript_write_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
         family=family, my_numbers=have)
 
 
+def _c_writer_actor(ctx: FsContext) -> str:
+    """C 的这一笔写是谁（实例级 actor；与 `AgentC` / `AnalysisReport.persist` 同一拼法）。
+
+    ## 为什么不能只看 `ctx.actor`（2026-11-28 FIXCROSS ② 的现场）
+
+    `c_manuscript_refusal` 原先按 `ctx.actor.startswith("agent-C")` 判"这是不是 C 的写"。
+    生产装配**不传** `actor`（`host.wired_tool_registry` / `wired_llm_conductor` /
+    `_registry_for_face` 三处都只传 store / conductor / workspace_root...；见
+    `tools/__init__.py::build_registry` 的 `actor: str = ""`）⇒ `ctx.actor` 是缺省 `"tool"`。
+    于是生产里这条闸**整条不生效**：C 写自己的稿虽然能落（保留表因 `_role_of(ctx)` 读到
+    调用期角色 `C` 而让路），但"别人的 c-analysis 稿"也不再有归属判据 ——
+    与业主口径「对别的实例产出的稿无写权」相反。
+
+    所以这里把"谁"从**调用上下文**现读：
+    - 装配期显式注入了本角色 actor（判据 / CLI 直调那一档）⇒ 原样用；
+    - 生产：`calling_as(..., instance=…)` 挂着这一趟的实例标签（`agent_loop.py` 的
+      工具调用点），`identity.current_instance()` 读它 ⇒ `agent-C-<实例>`；
+    - 没有实例标签 ⇒ 角色桶 `agent-C`（与 `specs/c.py::_build` 的
+      `d.config.get("actor") or "agent-C"` 同一口径）。
+    """
+    who = str(getattr(ctx, "actor", "") or "").strip()
+    if who.startswith("agent-C"):
+        return who
+    return _IDENT.actor_for("C", str(_IDENT.current_instance() or "").strip())
+
+
 def c_manuscript_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
     """C 用 `fs.write` / `fs.edit` 写一份稿：只许它自己登记过的 `c-analysis-<号>`。
 
@@ -2744,11 +2884,14 @@ def c_manuscript_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
        （拒信把这份清单列出来）；
     3. 读不到台账 ⇒ 受控拒（查不出 ≠ 可以写）。
 
-    不是 C 的调用（actor 不是 `agent-C*`）⇒ 返回 None：别的角色的写面由保留表管。
+    2026-11-28（FIXCROSS ②）：「C 的写」按**调用期角色**判（`_role_of(ctx)`），
+    "谁"按 `_c_writer_actor(ctx)` 现读 —— 改前两者都只看 `ctx.actor`，而生产不传它
+    ⇒ 整条闸在生产里不生效（见 `_c_writer_actor` 的 docstring）。不是 C 的调用
+    ⇒ 返回 None：别的角色的写面由保留表管。
     """
-    who = str(getattr(ctx, "actor", "") or "").strip()
-    if not who.startswith("agent-C"):
+    if _role_of(ctx) != "C":
         return None
+    who = _c_writer_actor(ctx)
     want = str(rel or "").strip().replace("\\", "/")
     from .. import manuscriptfamily as _MFAM
     from .. import manuscriptown as _OWN
@@ -2820,7 +2963,8 @@ def c_manuscript_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
     returns=(
         "{'path','bytes','sha256','created'}"
         "；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/"
-        "path_denied/exists/too_large/not_observed/stale_version/standalone_appendix) + data=None"
+        "path_denied/exists/too_large/not_observed/stale_version/standalone_appendix/"
+        "dangling_citation/proof_evidence_not_found/body_citations_missing) + data=None"
     ),
     tags=("fs", "write"),
 
@@ -2852,6 +2996,11 @@ def fs_write(ctx: FsContext, *, path: str, content: str, overwrite: bool = False
     writing = _paper_writing_refusal(ctx, _rel(ctx, target))
     if writing is not None:
         return writing
+    # ---- 正文引用/证据锚（GHV8-8，2026-11-28）：位置在成文门之后、附录闸之前，
+    # 同样在任何写入之前（零字节落盘）。判据见 `doc_tools.paper_body_gate`。
+    body = _paper_body_refusal(ctx, _rel(ctx, target), content)
+    if body is not None:
+        return body
     # 附录只收片段：整篇 `\documentclass` 文档不是附录（写进去也不会被 `\input` 印出来）。
     # 范围只到**论文包族**（`_is_paper_artifact`）：`notes/appendix.tex` 这类非论文包路径
     # 不归这道闸管（业主 2026-11-23 拍板：P3c 收窄到 `out/package` 及论文包族）。
@@ -2963,7 +3112,8 @@ def fs_write(ctx: FsContext, *, path: str, content: str, overwrite: bool = False
         "{'path','sha256_before','sha256_after','replacements','bytes_before','bytes_after','note'}"
         "；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/"
         "path_denied/not_found/too_large/not_utf8/empty_old_string/not_found_old_string/"
-        "ambiguous/sha_mismatch/not_observed/stale_version/standalone_appendix) + data=None"
+        "ambiguous/sha_mismatch/not_observed/stale_version/standalone_appendix/"
+        "dangling_citation/proof_evidence_not_found/body_citations_missing) + data=None"
     ),
     tags=("fs", "write", "edit"),
 
@@ -2998,6 +3148,12 @@ def fs_edit(ctx: FsContext, *, path: str, old_string: str, new_string: str,
     denied = _reserved_refusal(rel, _role_of(ctx), root=ctx.root, edit=True)
     if denied is not None:
         return denied
+    # ---- 成文门（可选 hunk：2026-11-28 对齐 `fs.write`；**这一条不是 ghv8-8 要求的**，
+    # 它改的是"门的形状" —— 同一目录上"新建"要签/地基、"改一处"不要，是 DOCGATE2
+    # 想封的那条侧门的另一半。业主拍板前不要把这一段并进方案 A。）
+    writing = _paper_writing_refusal(ctx, rel)
+    if writing is not None:
+        return writing
     # 读后写那一闸在最前面（policy 层先于 provider 层，逐字照 DSH `POL:64-70` → `FSL:840`）：
     # DSH 的编辑闸跑在逐字匹配之前，为的是"陈旧的编辑绝不报成误导性的「找不到」"。
     owner = OBS.current_owner()
@@ -3093,6 +3249,11 @@ def fs_edit(ctx: FsContext, *, path: str, old_string: str, new_string: str,
             path=rel, kind="standalone_appendix", written=False,
             next_steps=["fs.write(path=\"out/package/main.tex\") 里写附录那一节",
                         "doc.write_mapping（渲染 mapping-appendix.tex 并补 \\input）"])
+    # ---- 正文引用/证据锚（GHV8-8，2026-11-28）：判**落盘那一份**（`after_text`），
+    # 与上面那道附录闸同一口径；位置在任何写入之前。
+    body = _paper_body_refusal(ctx, rel, after_text)
+    if body is not None:
+        return body
     after_bytes = after_text.encode("utf-8")
     _atomic_write_bytes(target, after_bytes)
     # 改完之后重新观察"改后版本"（DSH `FSL:850`、`TFS:810`）——
@@ -3229,6 +3390,16 @@ def fs_move(ctx: FsContext, *, src: str, dst: str) -> ToolResult:
     writing = _paper_writing_refusal(ctx, _rel(ctx, d))
     if writing is not None:
         return writing
+    # ---- 正文引用/证据锚（GHV8-8，2026-11-28）：只判目标，且只判"搬进来的是一份文本"。
+    # 2026-11-28（GHV8-EDGE-2）：二进制（`main.pdf` / 图片 / 压缩包）不是正文 ⇒ 不过正文核
+    # （理由与三档判据见 `_moved_paper_text`；改前它对 PDF 会误拒 `body_citations_missing`）。
+    # 保留表与成文门在上面、对它照旧生效 —— 这一处只免掉"把二进制当文本核"这一刀。
+    if _is_paper_artifact(_rel(ctx, d)) and s.is_file():
+        moved_text, body_skip = _moved_paper_text(s)
+        if not body_skip:
+            body = _paper_body_refusal(ctx, _rel(ctx, d), moved_text)
+            if body is not None:
+                return body
     if not s.exists() and not s.is_symlink():
         return fail(f"源不存在：{_rel(ctx, s)}", src=_rel(ctx, s), kind="not_found")
     if s == d:
@@ -3257,7 +3428,8 @@ def fs_move(ctx: FsContext, *, src: str, dst: str) -> ToolResult:
 
 @tool(
     "fs.stat",
-    "查看路径的大小 / 类型 / 修改时间；文件另给 sha256。",
+    "查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256"
+    "（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。",
     _obj({"path": {"type": "string"}}, required=("path",)),
     side_effect="read",
     roles=TOOL_ROLES,
@@ -3463,6 +3635,10 @@ def _effective_roles(base: ToolSpec, injected: tuple[str, ...]) -> tuple[str, ..
         # 两处必须同源，否则"调用期放行、工具面没有"又是一处自相矛盾。
         if base.name in ("fs.write", "fs.edit") and "C" in injected:
             out = (*out, "C")
+        # 2026-11-28（FIXCONN-7）：L 的通用 fs 写口整组不给（理由见
+        # `NO_GENERIC_FS_WRITE_ROLES`）。放在 C 那一条之后：两档互不相干，
+        # 顺序只影响"读这段的人先看到哪一条口径"。
+        out = tuple(r for r in out if r not in NO_GENERIC_FS_WRITE_ROLES)
     else:
         out = tuple(injected)
     # 主控的成员资格逐工具给（见 `CONDUCTOR_FS_TOOLS` 的说明）：

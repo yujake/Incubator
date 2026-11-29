@@ -198,7 +198,8 @@ def _bit3_blockers(row: Mapping[str, Any], *, streak: Any = None) -> str:
         got = _streak_number(streak)
         why.append(("门槛没读出来（这一格没查成 ⇒ 不发签）"
                     if got is None else
-                    "门槛还没到（门槛由框架按这一趟送审自己数；跨趟不累计）"))
+                    "门槛还没到（门槛由框架按同一份正文的秘书断言现数："
+                    "按时间跨送审累计、fault 立即终止、读不到不算 clean）"))
     return "；".join(why) or "判据判不了（读数不全）"
 
 
@@ -631,8 +632,9 @@ def proof_review_gap(root: str | Path, row: Mapping[str, Any],
         out["checked"] = checked
         out["why"] = (f"命题 {sid} 的证明签过、也判了「成立」，但门槛还没到"
                       "⇒ 签还没到位（V 判过「成立」，但这一版正文上还没有签块），"
-                      "不能当「审过」。建议：再送 V 走这一趟送审（门槛由框架按这一趟"
-                      "送审自己数；跨趟不累计），直到签到位；"
+                      "不能当「审过」。建议：再送 V 走这一趟送审（门槛由框架按同一份"
+                      "正文的秘书断言现数：按时间跨送审累计、fault 立即终止、"
+                      "读不到不算 clean），直到签到位；"
                       "不许把这几票当成一次签")
         return out
     if state == "unsigned":

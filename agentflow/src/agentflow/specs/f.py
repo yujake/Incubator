@@ -90,8 +90,8 @@ ACTIONS: tuple[ActionSpec, ...] = (
         # 不再需要；「需要调整」不是理由，是"用不再需要放弃原 plan + 新开一条"的组合操作。
         # 摘要里把三档写全，否则模型会自己造理由（或把"需要调整"当理由填进来）。
         ("明确放弃一条计划，理由**三档**：`math_error`（命题有实质数学错误，`basis` 点出错误）/"
-         "`difficulty`（难以逾越的困难，`basis` 说清难在哪 ＋ `difficulty` ＋ `salvaged` "
-         "把旧证明可取之处拆成引理写清）/ `不再需要`（plan 没毛病、但已不是推进目标所必需）。"
+         "`difficulty`（难以逾越的困难，`basis` 说清难在哪 ＋ `difficulty` ＋ `salvaged`"
+         "（**plan 级必填**）把旧证明可取之处拆成引理写清）/ `不再需要`（plan 没毛病、但已不是推进目标所必需）。"
          "**「需要调整」不是理由**：它是「用不再需要放弃原 plan ＋ 另设一条新 plan」的组合操作。"
          "写成 `status=abandoned` ＋ `history` 一行；**已终态的不许再放弃**"
          "（finish / 已放弃 / stalled / 有支持未证 都算不再推进）—— 想重新攻就另立一条计划。"
@@ -160,8 +160,8 @@ SPEC = AgentSpec(
             "（能独立核真假），写清第一个该试的筛选测试；③ 一轮一步 —— 每轮用 `attack.step` 只推一个"
             "子目标，读回 `v_sign` 与计划状态：没有新事实就换路（「又跑完一轮」不算进展）；"
             "④ 写成 V 能逐行审的形态 —— `manuscripts/F/f-proof-<稿号>.md` 三节 `## 命题` / `## 证明` / "
-            "`## 依赖`：证明每一步一行、写清依据（`statements.stmt_id` 或引理号），依赖按四列写"
-            "（依赖号 / 用途 / 位置 / 状态）；⑤ 登记与交回 —— `attack_plans.status` 与 "
+            "`## 依赖`：证明每一步一行、写清依据（`statements.stmt_id` 或引理号）；"
+            "⑤ 登记与交回 —— `attack_plans.status` 与 "
             "`attack_plans.history` 如实记终止原因，出了稿立刻派 V（没签不算交差），把稿路径交回父。",
             # 2026-11-25（PROMPT-LADDER）：攻坚的产物优先是「可签的中间层」，不是更长的证明；
             # 停手时 `best_partial` 里的「梯子」要逐条对得上 id。
@@ -276,8 +276,11 @@ SPEC = AgentSpec(
             "它逐份列「有稿无签」清单（`unsigned_manuscripts`：族 / 号 / sha / 为什么没签）——"
             "清单不是门，但清单上每一份都是下一次委托要重做的活。两条出路：① 重送 V 拿到干净的「成立」；② 这条命题确实攻不动 ⇒ 派 **B** 把它**明确放弃**"
             "（B 走 `table.update`：`status=abandoned`，理由按四档之一给 —— **`math_error`**：指出错在第几步、错的是什么 ＋ "
-            "`defect_ref`（`verifications/<号>.jsonl#v-00000N`）；**`difficulty`**：说清难在哪（`salvaged` 可以先不指："
-            "放弃之后按正常流程注册新命题去攻坚 —— 加强条件版 / 中间逻辑链 / 负面事实 / 其它，不机械；事后要记成可取之处再给 `salvaged`，每条 `label` 与 `stmt_id`、在册且 active/lemma/有正文有证明有经手人）；**`counterexample`**：给 `experiment_id`（那条真跑过、"
+            "`defect_ref`（`verifications/<号>.jsonl#v-00000N`）；**`difficulty`**：说清难在哪（**命题级**的 "
+            "`salvaged` 可以先不指："
+            "放弃之后按正常流程注册新命题去攻坚 —— 加强条件版 / 中间逻辑链 / 负面事实 / 其它，不机械；事后要记成可取之处再给 `salvaged`，每条 `label` 与 `stmt_id`、在册且 active/lemma/有正文有证明有经手人。**plan 级 `difficulty` 仍必须给 `salvaged`**"
+            "（`attack.abandon_plan` 缺 ⇒ `abandon_salvaged_missing`）；**不要用 `不再需要` 绕过**）；"
+            "**`counterexample`**：给 `experiment_id`（那条真跑过、"
             "`result=refutes` 且检验的是这条命题的反例实验）＋ 说清哪一个参数组让它假；**`space_too_large`**："
             "给 `space`（枚举参数与规模）＋ 说清为什么在合理成本内做不到。那一段理由的落盘形状是 "
             "`quote_reason=abandoned@<ISO8601>@<结构化理由>`（标记与时间戳由系统拼，你只给这几档理由那几格）。"
@@ -336,18 +339,14 @@ SPEC = AgentSpec(
             # 射程：只改教法。不改任何读数 / 判据强度 / 写集，也不动可引池（概念能不能引
             # 是 `depsection` 那一侧的门槛，属代码路）。措辞一般化（R6）：不写任务名、
             # 不写真机稿名。判据：`tests/test_prompt_deps.py` 的 a / b / c / d / e / f / g / h。
-            "**用到的定义 / 概念也要写进依赖面**：你在正文里用到的每一条在册定义 / 概念，"
-            "**就是你的依赖** —— 写进 `## 依赖` 段，**一行一个 `stmt:` 号 + 一句「用在哪一步」**；"
-            "概念也照写，不因为它是「定义」就免掉（台账里 `kind=concept` 的在册概念同样是命题，"
-            "同样是你用过的东西）。**在正文里当本地记号不算记账**：同一个术语在你这一稿里第一次"
-            "出现时，要么是**本稿第一次定义**（那就把定义在正文里写出来），要么是**台账里某条 "
-            "`stmt:` 概念**（那就必须出现在依赖表里）。**引用的义务照旧**：引用了在册命题"
-            "（定理 / 引理 / 猜想）一样要写进 `## 依赖` 段 —— 这一条补的是「定义」这一类，"
-            "不是替换引用那一类。**空表只在真的没用到任何在册定义时成立**：表里 0 行、正文却"
-            "出现了某条在册概念的名字，那不是自足，是漏登。**交稿前按这一句自检**：我正文里"
-            "出现的每个术语，要么是本稿第一次定义，要么是台账里某条 `stmt:` 概念 ⇒ 后者必须"
-            "出现在依赖表里（一行一个号，一条都不能只活在正文里）。这条只教你怎么记账，"
-            "不改任何读数或判据的强度。",
+            "**用到的定义 / 概念也一样写进 `cites`**（权威写法见上面「依赖面」）：定义 / 概念都是依赖 —— "
+            "写进**用到它们那一步的 `cites`**，框架照它渲染 `## 依赖`；**不要在正文里手写那一节**。"
+            "**在正文里当本地记号不算记账**：同一个术语第一次出现时，要么是本稿第一次定义（把定义写出来），"
+            "要么是台账里某条 `stmt:` 概念（必须出现在那一步的 `cites` 里）。**引用的义务照旧**：引用了"
+            "在册命题（定理 / 引理 / 猜想）一样写进 `cites`。**空表只在正文无 `stmt:` 时成立**：正文出现了"
+            "在册概念而那一节是空的，是漏登、不是自足。**交稿前自检**：我正文里出现的每个术语，要么是本稿"
+            "第一次定义，要么是台账里某条 `stmt:` 概念 ⇒ 后者必须出现在那一步的 `cites` 里。"
+            "这条只教记账，不改任何读数或判据的强度。",
             # 根因是 `attack.step` 的 schema 只有 `plan_id` 一格
             # （`additionalProperties: false`）⇒ F 没有"把证明正文交进来"的入口，只能写一份
             # 自述"不是框架手稿"的草稿。这一条把入口与它的边界一起教给它：交进来的是产物
@@ -443,9 +442,15 @@ SPEC = AgentSpec(
             # tests/test_every_role_knows_it_can_watch_its_children.py。
             "**你能监控自己的直接下级，但只看得见一层**：`trace.children`（不传参数就是看你这一趟名下）"
             "逐个给子任务的状态、被拒次数与类目（`subtask_refusals`）、最近几步（`recent_steps`）、产出是否真落盘"
-            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层。要看更深（例如你想看"
-            "「下级的下级的下级」）就用 `conductor.escalate` 向 M 请求 —— M 的指导**沿绝对编号链逐级由秘书转发**，"
-            "**内容只有链尾（你）看得到**，中间各跳只转发、不读内容；你看到的是指导，不是原始全树数据。",
+            "（`products`）、最近一次交接（`last_handoff`）；传 `depth` 大于 1 也只给一层（没有出边的角色（C）"
+            "名下不会有子代理 ⇒ 这一件正常就是空的，空 ≠ 没查成）。要看更深（例如「下级的下级的下级」）不是"
+            "`trace.children` 能给的：用 `conductor.escalate` 交给**你的直接父** —— 收件人是这一趟的召唤者，"
+            "**不是 M**；谁召唤你，就发给谁（可能是 M，也可能是中间层：C 的父可能是 B / D / F / G / L，L 的父"
+            "正常是 B）。`need` 一句话说清要父做什么（≤300 字）、`kind` 从受控词表里挑；成功回执是 "
+            "`state=escalated`，**这一趟就此以 `stop_reason=escalated` 收工（退出码 5）** —— 它是把判断交回父，"
+            "不是「问一句再回来接着干」：还想接着做的事必须在调用之前做完。父办不了的会继续往它的父转；"
+            "M 的指导下来时**沿绝对编号链逐级由秘书转发**，**内容只有链尾（你）看得到**，中间各跳只转发、"
+            "不读内容；你看到的是指导，不是原始全树数据。",
             # 计时口径进**每个角色**的政策（不只是 M）：计时类任务申请的形式 = 等待时间
             # （或等待谁）+ 目的（必填）；忘填目的不报错、只要求追加；到点发回「目的 +
             # 等待时间 + 时间到」。工具面的真身是 `tools/clock_tools.py` 那九件
@@ -469,6 +474,26 @@ SPEC = AgentSpec(
             "要么先起一条表再起这个意图，要么既无计时而手头也没活，就按交差处理"
             "（框架向父代理报告、父代理记为静默），别空转着等。"
             "**计时只有时钟这一处**：旧的计时工具已经退役，别去找别的等待 / 定时入口。",
+            # 2026-11-28（FIXFUSAGE）：PF-4 / GF-4 —— 这一件真在 F 的工具面上
+            # （`verify_tools` 的 `_ROLES_WRITE = ("E","F","G")`，`tests/test_agent_e.py`
+            # 把这一组钉着），而 policy / 手册此前一句用法都没有（真机 9 趟 0 次）。
+            # 处置是「教」不是「移」：工具面把 F 列进写侧是刻意的（只排除了只读的 H），
+            # 证明卡在一个具体数值事实上时为一个数派一整趟 E 不划算；**正式证据**仍归 E。
+            # 判据：`tests/test_f_three_groups_have_one_disposition.py` 的 a（三段）/ b（反真空）。
+            "**自检可以自己跑一条实验，正式证据仍由 E 出**：证明的某一步卡在一个具体的数值事实 / "
+            "小规模枚举上、要当场决定往哪走时，自己调 `verify.run_experiment`（不要再为一个数派一整趟 E）："
+            "`claim` / `claim_key` / `script_path` 三格必填，`script_path` 是工作区内的相对路径。"
+            "**落到哪**：`experiments` 一行（实验号按 E 的号段取，不是你的稿号）＋ 普通数值 "
+            "`work/E/e-num-<实验号>.md`（不要 V 签）/ 穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签）＋ "
+            "原始读数 `out/exp-logs/<实验号>.log`，穷举再落 `out/experiments/<实验号>/` 那三块。"
+            "**被什么拒**：`method` 只收三种计算法（`formal` 归 L，不在这条工具的词表里 ⇒ 参数门整笔拒、"
+            "拒信列出三个合法值）；`method='exhaustive_search'` 缺 `certificate`、或给了 `certificate` "
+            "却缺 `search_bound` ⇒ 在跑脚本之前就整笔拒（`experiment_error`，一行都不落）；"
+            "凭据三块 `design` / `enumeration` / `exhaustive` 缺任一格 ⇒ 这条仍落行，但只到 "
+            "`cross_check`（有数值实验支持，不构成证明）；脚本越界 / 超时 / 跑不过 ⇒ 受控拒 "
+            "（`experiment_error`，那一笔不落行）。"
+            "**边界**：自己跑出来的最多是「支持」—— 你交出去的那一份证明仍要 V 签；"
+            "要做成一条正式证据（要送审、要进论文强度声明的）交 E 跑，别拿自检读数当证明。",
         ),
         signature_error="把无变化写成有进展。",
         deliverable="交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名，通常是 D）"
@@ -560,4 +585,21 @@ SPEC = AgentSpec(
     actions=ACTIONS,
     peers=('E',),
     build=_build,
+)
+
+
+#: 关档那一档把「`formal` 归 L」换成不点名 L 的说法（2026-11-29 FIX27）。
+#:
+#: 为什么需要：这一句在 F 的模型面里（动作摘要），而关着时 `L` 不存在
+#: （`leanscope.LEAN_ONLY_ROLES`）。声明本身一个字不改（它派生权限面的四张表、被冻结
+#: 快照钉着），随开关变的只是"渲染给模型看的那一份文本" —— 与 `specs/b.py` /
+#: `specs/e.py` / `specs/g.py` 的三张表同一机制（`agent_prompts._apply_no_lean_variant`）。
+#:
+#: 开档零替换：`_apply_no_lean_variant` 在开档逐字返回原文（负控 `tests/test_lean_switch.py`）。
+#: 判据 `tests/test_l_isolated_when_lean_is_off.py::test_off_no_role_prompt_mentions_l`
+#: 与 `tests/test_lean_switch_points_at_l.py::test_off_leaves_no_trace_of_l`
+#: （关档 role_L 命中必须是 0）。
+NO_LEAN_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    ("`formal` 归 L，不在这条工具的词表里",
+     "`formal` 归形式化那一岗，不在这条工具的词表里"),
 )
