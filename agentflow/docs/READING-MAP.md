@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-11-24 B2R21-BOOKKEEPING 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **434 个 `.py`、344,244 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，17,122 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **446 个 `.py`、353,140 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，18,166 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 > **2026-11-21 COL2 合稿路（p313 一次冻结，观测 19:4x）：三格 418 / 319,694 / 72。**
 > `>800` 的 **73 → 72**：`specs/b.py` 821 → **798**（PA4 的方法学条与「同一条定理多种证明」
 > 条**逐字搬进** `specs/b_ingest_policy.py` 的 `B_METHOD_POLICY` / `MULTI_PROOF_POLICY`，
@@ -1159,6 +1159,7 @@
 | `readouts.py` | **四个只读读数的统一外层**（`draft/145`，业主 2026-10-24 的 B/F 两格）：`errors_readout` / `flow_readout` / `cost_readout` / `gates_readout` 共用同一个外层五键（`checked` / `state` / `reason` / `data` / `problems`）—— 同一份口径同时供 CLI 与网页读，"没读到"不折成 0。判据 `tests/test_readouts_are_the_single_shape.py` |
 | `dispatchpolicy.py` | **D 派活文本的机械判据**（块乙，业主 2026-11-08 逐字：「那条猜想只是参考意见，D不能直接把自己的猜想登记到命题台账，也不能命令E或F必须把它做出来，这只是研究方向参考」）：`d_dispatch_records` 从 `sessions/*.jsonl` 的 `agent_step` 事件里取 D 真的交给 E/F 的那一段（`role="D"`、`shape="summon"` 的 `payload`，三态 `checked`）；`dispatch_text_problems` 判两半 —— ① 派活文本里出现 D 自己登记的某条 `conjecture_id`（`conj:NNNNNN` 或裸 6 位，且那个号真在 `conjectures` 台账里）⇒ `violations` 逐条点名 sid / index / 猜想号；② 归属到某段派活文本的 `attack_plans`（`problem` 是那段文本的子串，或 `problem_key` 就是它给的值）同样点名；认不出归属的计划记 `self_authored_plans`、不算违规（F 自己想证不算 D 的命令）。只写研究方向（不提号）⇒ 绿；会话记录读不出来 ⇒ `checked=False`（没查成 ≠ 没有违规）。纯函数、不注册工具、零模型调用、不写盘；判据 `tests/test_d_gives_a_direction_not_a_conjecture_order.py` |
 | `statementfission.py` | **形态读数：一条定理有没有被拆成多条独立命题**（D-54，只报不拦；业主 2026-10-24 在 `projects/sylow3` 看到同一条 Sylow 定理被登记成三条、第 2 份证明一份没用）：`suspected_splits` 用并查集把"表述不同、其实是同一条"的候选并起来，`describe` / `summary` 出人读读数；判重仍归 `secretary` 的 `_same_proposition_candidate`，本模块只出读数、不改台账 |
+| `ledgerassets.py` | **台账资产读数**（2026-11-28 业主裁定：「M 有责任根据命题台账的资产情况设定研究方向派人研究，直至认为资产足够再派 G 成文」）：`ledger_assets(store, root)` 逐条给出命题行的 `kind` / 有无稿 / 有无签（按（稿路径, 正文 sha）认，索引搬用 `closing._signed_manuscript_index`，本模块不写第二份认签判据）/ 等级，并与「论文计划要写什么」对照（`asset_basis_of` 读 M 自己写在 `out/report/` 下的成文依据 `ASSET-BASIS`，`paper_plan` 读它 + 论文包里的论文对应表 `MAPPING.json` 并给两向差集）。**只给资产与缺口、不给结论**（没有 `ready` / `sufficient` 这类键 —— 「够不够」是 M 的判断），三态：`statements` / 签台账 / 论文计划任一处读不到 ⇒ `checked=false` + `gaps` 里一条对应码，绝不折成「没有缺口」。挂载点是 `conductor.state` 的 `ledger_assets` 那一格（M 的读数面）。判据 `tests/test_m_asset_reading.py`、`tests/test_m_dispatch_asset_basis.py` |
 
 **仓库根还有四处不属于 `src/`，但改代码时会碰到**：
 `agentflow/tests/`（判据）、`agentflow/tools/`（发布门）、`agentflow/scripts/`（lint 与 FC-27 门）、
@@ -1179,7 +1180,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `clockcost.py` | 160 | 到点判定的成本读数：最近一拍花了多少、下一拍该在多少秒后醒 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
-| `clockfire.py` | 789 | 到点那一整层：`_DUE_HANDLER` / `fire_due` / 投递 / 周期补拍 / 成本读数 / 假时钟 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
+| `clockfire.py` | 796 | 到点那一整层：`_DUE_HANDLER` / `fire_due` / 投递 / 周期补拍 / 成本读数 / 假时钟 | 第 6 层 · 时钟零件（`clock.py` 拆出；2026-11-29 收口 I 把 `_rearm_deferred` 搬到 `clockrearm.py`，825 → 796） |
 | `clockmem.py` | 396 | 计时器 / 闹钟 / 周期巡查的申请面：起表、补目的、取消、读清单 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockpatrol.py` | 445 | 巡查文案与异常清单：`patrol_*` 那一整层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockprobe.py` | 99 | 「等谁」的探针与判定：把外部读口折成三态的那一层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
@@ -1195,17 +1196,17 @@
 | `secretary_axis.py` | 235 | 秘书的行轴与活口（唯一判据，U08 尾段） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_concept.py` | 639 | 秘书的概念行：一个概念一行（U24） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_decl.py` | 144 | 秘书的共享声明面：命题 / 档位 / 证明 / 概念几个轴共用的键与形状 | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_deps.py` | 773 | 秘书的依赖面：不少一环（U23） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_evidence.py` | 701 | 秘书的证据升档与正文签闸（U22 证据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_handoff.py` | 682 | 秘书的交接稿与稿通道（U11） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_deps.py` | 796 | 秘书的依赖面：不少一环（U23） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_evidence.py` | 703 | 秘书的证据升档与正文签闸（U22 证据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_handoff.py` | 724 | 秘书的交接稿与稿通道（U11） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_identity.py` | 683 | 秘书的命题同一性判定：判不了不许新建 / 合并（U21 前半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_identity_side.py` | 500 | 秘书的挑词、形态闸与修稿同一性（U21 后半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_inbox.py` | 482 | 秘书的收件箱与闭环提醒：两栏不混（U10+U28+U29） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_judge.py` | 605 | 秘书的判断内核：一次模型判断的整条链（U15+U14） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_label.py` | 192 | 秘书的标签洗：内部工作名 → 名字（U20） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_ledger.py` | 428 | 秘书的台账底座：落点、追加口、发号、名册写临界区（U01+U02+U03） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_merge.py` | 742 | 秘书的并进在册：同一命题 / 第 N 份证明（U22 合并侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_outbound.py` | 727 | 秘书的发件口：不替本体表态（U17） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_merge.py` | 743 | 秘书的并进在册：同一命题 / 第 N 份证明（U22 合并侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_outbound.py` | 751 | 秘书的发件口：不替本体表态（U17） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_port.py` | 53 | 秘书的装配口：造一名 `Secretary` 只经这一处（混入模块那一侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_prompts.py` | 354 | 秘书的判断提示词：system 段逐字节稳定（U16） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_proofkind.py` | 335 | 秘书的同种证明判定（U22 证明种侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
@@ -1214,8 +1215,8 @@
 | `secretary_roster_read.py` | 649 | 秘书的名册读侧与视图：事件流折叠与三态读数（U04） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_roster_write.py` | 708 | 秘书的名册写口与名字身份（U06+U05） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_session.py` | 292 | 秘书的实例台账读写：一实例一片（U13） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_sign.py` | 796 | 秘书的签：决定 ≠ 落地（U26） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_statement.py` | 506 | 秘书的登记外壳与形状闸（U22 外壳） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_sign.py` | 778 | 秘书的签：决定 ≠ 落地（U26） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_statement.py` | 507 | 秘书的登记外壳与形状闸（U22 外壳） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_statement_meta.py` | 556 | 秘书的元数据改写与两个新终态（U22 元数据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_statement_tx.py` | 770 | 秘书的登记事务：一笔全落或一字节不落（U22 事务侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_surface.py` | 489 | 秘书的读写面池：一槽一主（U07） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
@@ -1223,28 +1224,31 @@
 | `secretary_tier_ledger.py` | 800 | 秘书的档位读侧：折叠与三态（U25 中段） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_tier_record.py` | 275 | 秘书的档位落行：一个路径一行（U25 后半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_time.py` | 61 | 秘书台账的时间戳口径（U29） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_vacant.py` | 262 | 秘书的空号替换：四样一起换（U22 空号侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_vacant.py` | 265 | 秘书的空号替换：四样一起换（U22 空号侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_vocab.py` | 485 | 秘书的受控词表：一个词只有一个定义（U15/U17/U18/U25/U26 等单元的常量） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_wash.py` | 776 | 秘书的两段式洗 / 请示 / 确认（U18+U19+U23 洗侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `v_citation.py` | 316 | 引用核实：V 核 F 在 `dependencies` 上登记的引用，够不够格被引 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_defect.py` | 681 | 缺陷分类与投票（纯读） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_defect.py` | 733 | 缺陷分类与投票（纯读） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_evidence.py` | 173 | 证据同一性：同一份读数只算一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_gap_read.py` | 784 | 凭据缺口读数（pending / 短回路） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_gap_read.py` | 786 | 凭据缺口读数（pending / 短回路） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_grades.py` | 282 | 等级反算（apply 才写盘） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_ledger_write.py` | 532 | 台账写口：追加 + 可撤回 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_ledger_write.py` | 533 | 台账写口：追加 + 可撤回 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_paths.py` | 385 | 台账路径 + 证明号 / 哈希 / 判词解析 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_pending_read.py` | 540 | pending 读侧：哪一行算那一签 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_pending_write.py` | 266 | pending 写口：两层锁 + 跨文件发号 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_prompt.py` | 363 | 冷启动提示词：只有对象，没有句柄 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_pending_read.py` | 571 | pending 读侧：哪一行算那一签 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_pending_write.py` | 296 | pending 写口：两层锁 + 跨文件发号 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_prompt.py` | 367 | 冷启动提示词：只有对象，没有句柄 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_rowread.py` | 709 | 行轴与签资格：轴只由秘书给 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_selftest.py` | 101 | 自检 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_sign.py` | 634 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_sign_flip.py` | 759 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_standing.py` | 641 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_sign.py` | 639 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_sign_flip.py` | 770 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_standing.py` | 687 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_streak.py` | 270 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
 | `v_unverified.py` | 476 | 未审命题：在册 / pending 两路 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_vocab.py` | 459 | 词表与常量 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_vocab.py` | 461 | 词表与常量 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `refusalfault.py` | 413 | 拒信必须说真话：框架内部错误的分档、落库事实、诊断不丢、审计痕迹 | 第 3 层 · 工具面（GUARDFIX 新建；`tools/attack_tools.py` 的 `_guard` 与 `agent_f/step.py` 两处共用） |
+| `shared_policy.py` | 159 | 三条共用政策（时钟 / 看直接下级 / 撤板项）的唯一渲染来源；正文真身仍在 `specs/*.py`，本模块只把同一段取出来印一次 | 第 4 层 · 公共零件（`agent_prompts` 的 `SHARED_POLICY` 段；判据 `tests/test_shared_policy_blocks_are_rendered_once.py`） |
+| `read_usage.py` | 296 | 28 件 △ 里读数 / 自查 / 写口的用法唯一渲染来源（什么时候用 · 落到哪 · 被什么拒；同组只留一个主入口） | 第 3 层 · 工具面（`agent_prompts` 的 `READ_USAGE` 段，受众从 `registry.for_role` 现算） |
 
 ### §1.2 2026-11-21 新建的两个模块（新模块在这里有位置）
 
@@ -1284,6 +1288,39 @@
 | `statussteps.py` | 102 | 状态报告的「下一步」派生（`_next_steps` 的真身）：把 `collect` 的读数折成"哪张表 0 行 / 哪一格没查成 / 哪一轮没交产物"的具体空格，纯函数、零模型 | 第 4 层 · 角色面（`statusreport.py` 拆出；后者在原位按名字回引） |
 | `texcorpus.py` | 324 | `texaudit` 的读盘与展开层：`_read_text` / `_rel` / `_Corpus` —— 把 `main.tex` 递归 `\input` 展开成带文件与起始行号的片段，"读不成"如实记 `problems`、不拿空串冒充空文件 | 第 3 层 · 工具面（`texaudit.py` 拆出；判据仍是 `tests/test_texaudit.py`） |
 | `toolface.py` | 144 | 工具面的三段（能力 / 场景 / 案例）唯一渲染口径：三段都不许出现实现细节，字数上限与固定标签只在这里定义一次 | 第 3 层 · 工具面（新建；`tools/base.py` / `agent_prompts.tools_lines` / `llmseam.build_tool_face` 三层共用） |
+
+### §1.5 2026-11-29 收口 E 拆出的七个模块（新模块在这里有位置）
+
+> 这七件都是**从越过 800 行软基线的宿主里逐字搬出**的实现半（业主铁律：不许抬基线），
+> 不是新能力、也不是新层级。宿主在原位按名字回引，`dir(宿主)` 的公开面一个字没变；
+> 同一笔里七个越过 200 行的函数也各自抽了一块成局部纯函数（`agent_loop.closing_machine_gate`
+> → `_closing_machine_verdict`、`agent_loop._do_summon` → `_carry_roster_reading`、
+> `conductor.ack_items` → `_ack_pre_checks`、`papermapping.load_bearing_gaps` →
+> `_load_bearing_why`、`secretary_handoff.record_manuscript_dependency_face` →
+> `_dependency_path_group`、`tools/verify_tools.register` → `_cited_surface_of`、
+> `vsigns._recomputable` → `_recomputable_legacy`）。行数一律现算（2026-11-29 05:5x）——
+> 这张表的行与 §3 同形，`tests/test_reading_map.py` 的行数判据顺带盯着它们。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `cancellation_token.py` | 701 | 取消令牌本体：`CancelRequested` / `CancelReason` / `CancelToken` / `CANCEL_CODES` / `CANCEL_BY_VALUES` / `detail_of` —— 入口只留 ContextVar 读写口与 `run_cancellable` | 第 2 层 · 编排零件（`cancellation.py` 329 行拆出；宿主按名字回引） |
+| `manuscriptintake_text.py` | 69 | 手稿切节的五个纯函数：`_normalise` / `_section` / `_head_lines` / `_span` / `_sha` | 第 4 层 · B 的抽取零件（`manuscriptintake.py` 761 行拆出） |
+| `proofversions.py` | 87 | 登记条目的版本段与证明号：`render_version` / `_versions_block` / `_legacy_proof_no_of` / `_VERSION_SEP` | 第 5 层 · 稿面（`proofregistry.py` 787 行拆出） |
+| `secretary_reach.py` | 92 | 能力面的闭包判定 `reach_fit`：被派人连同出边伙伴做不做得到 | 第 4 层 · 秘书零件（`secretary_outbound.py` 751 行拆出） |
+| `secretary_signreply.py` | 77 | V 回复那一问的写侧四格 `v_reply_fault_reading`：`decision` / `defect_kind` / `report_gap` → `axis` / `fault_kind` / `fault_cause` / `report_gap` | 第 4 层 · 秘书零件（`secretary_sign.py` 778 行拆出） |
+| `sign_rows.py` | 177 | 签计数的行词汇与空壳：`row_call` / `row_pass` / `row_sha` / `fault_stands` / `mechanical_judgment` / `ticket` / `_out` 等 | 第 4 层 · V 的计数零件（`sign_counting.py` 696 行拆出） |
+| `v_defect_prior.py` | 274 | V 判词的复用与派活前预判：`previous_judgment` / `findings_fingerprint` / `statement_id_in_dispatch` / `dispatch_precheck` | 第 4 层 · V 的台账零件（`v_defect.py` 733 行拆出） |
+
+### §1.6 2026-11-29 收口 I 拆出的一个模块（新模块在这里有位置）
+
+> 从越过 800 行软基线的宿主里逐字搬出的实现半（业主铁律：不许抬基线），不是新能力、
+> 也不是新层级。宿主在原导入处按名字回引，`dir(宿主)` 的公开面一个字没变；
+> 行数现算（2026-11-29 10:5x）—— 与 §3 同形，`tests/test_reading_map.py` 的行数判据
+> 顺带盯着这一行。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `clockrearm.py` | 58 | 延后重挂 `_rearm_deferred`：全表对账清完热表之后，把「到点了但没投成」的那几条逐条 `mark_hot` 放回热表（与堆路径同一处置） | 第 6 层 · 时钟零件（`clockfire.py` 796 行拆出；宿主按名字回引） |
 
 ---
 
@@ -1329,12 +1366,13 @@
 |---|---:|---|---|
 | `agent_d/core.py` | 1754 | D 的全部动作（14 个，**拆包**：一个动作一个文件；`agent_d/core.py` 是其余成员（含 core 自身共 1707 行）；`agent_d/_support.py` 是模块级 helper 与常量，867 行）：摄入 / 溯源 / 评估 / 提问（`propose_question`）/ 裁决 / 研究 / 汇报（批 R22 把两处请求账本收成一处 `_d_requests`，1702 → 1772 行） | 每个动作都自带"数据面前置检查 + 落库 + 三态"三段，15 个叠起来就是几千行 |
 | `agent_loop.py` | 17,115 | 角色循环：模型决定调哪个工具 / 唤起谁 / 给谁留言，框架负责执行与留痕（**批 R40 补进本表** —— 它此前只在 §2 的用途表里；2026-11-16 读数：全仓最大的是 `secretary.py`，本表里最大的一行仍是它）。批 R62：`max_output_tokens` 8,192 → 32,768（严格口径 T1 的 `ModelReplyNotOk` 与 2026-10-03 第八趟的整份重写被截断，是同一格）。批 R68：新增一档 `no_reply`（"没拿到可用的回复"：超时与"思考吃光输出预算"分开计数、分开收场，各配一句只对它说的纠正）。批 R105：新增 `_registry_with_own_action`（把"我这一趟被派的那个动作"包成 `own.<动作>` 交给循环 —— `--subagents` 那一档的收尾）。批 R119：新增 B 入库前的秘书判档（只在那件动作**真在注册表里**时才问）；NT2（2026-11-15）判/落拆段之后，判在 `Secretary.judge_statement`、落行在 `Secretary.record_nontriviality`（拿到命题号与路径号之后），本文件只把回执抬成 `out["tier"]` | 一次循环要管八种形状、每一步的提醒/闸门/读数与续跑重建 |
+| `papermapping.py` | 7532 | **论文对应表 + 三条覆盖读数**：逐行给 `kind` / `label` / `env_no` / `ledger_id` / `proof_no` / `file` / `citation_loc` / `lean_file` 各格的口径与校验，`write_mapping` 是唯一写口；数值实验定理那一行另有 `numeric_evidence` / `exhaustion_note` 两格（判据在 `numerictheorem.py`）；`ledger_paper_coverage` 给 G 成文前的三条读数（`in_paper_not_in_ledger` / `in_ledger_not_in_paper` / `in_paper_not_backed`） | 一张表的每一格都要有来路与拒信码，另加三条覆盖读数各自的取数链（2026-11-28 BEARINGJUDGE 新增，已按 ≤200 行拆成五个 helper） |
 | `agent_c/core.py` | 1139 | C 的 10 个纯读分析动作（**拆包**：一个动作一个文件；`agent_c/core.py` 是其余成员（含 core 自身共 1087 行）（批 R54 的 CS-10 ② 加了 `_report` 的产出即登记）；`agent_c/_support.py` 是模块级 helper 与常量，268 行）（批 R22 把 payload 里那句取不到的 `graph.*` 换成 `detail_reading`） | 分析类动作的**输出形状**很宽（每条都要给人读的措辞 + 给机器读的结构） |
-| `capabilities.py` | 3440 | 动作表 + 写集 + 边表 + 导入期交叉断言（批 R21 加了空写集的并发含义表 `EMPTY_WRITE_SETS` 与它的两条反真空断言：2490 → 2569 行；2026-10-15 加 `A.walk_citations` 之后两层对账的读数更新为 61 = 22 + 39 + 0；2026-11-09 T1 加 B 的两条动作之后两层对账读数更新为 66 = 25 + 41 + 0；2026-11-11 `open_polish_copy` 进 unmatched 之后现算 67 = 25 + 42 + 0，只动注释、+2 行；2026-11-22 PROMPTFIX 把 L 补进 `_INDIRECT_FROM_M`，+6 行） | 声明本身不长，长的是**逐条理由**与断言（禁改区，必须写清为什么） |
-| `agent_skills.py` | 5027 | 各智能体的 skills（2026-11-22 业主裁定「skills 应该在系统内而非在工作区」）：**50 条**操作手册的**目录 + 正文**（一处定义）、`SURVEY`（38 个来源 skill 的调研记录）、`validate()`（动作可达 + 工具在**本角色**的面上 + **正文里点名**的动作/工具也算 + **落点必须在登记过的根下** + slug 可当文件名，配一张具名的"指到别人"豁免表）与导出用的 `materialize()`（2026-10-15：A/C/B/D 各补手册 + A 一条讲引文图，38 → 40；同日再加 `shared/取数-编号一律从台账读`，40 → 41 条 shared→**44 条**；2026-10-16：第 10 趟 T5 真机读数驱动 D 的攻坚口径更正；2026-10-30：F 的两份手册从三态收成两态；2026-11-21 SKILLFIX：删 `B/重抽取`（场景不存在）、并 `V/假设轴` 进 `V/复核` ⇒ 52 → **50 条**，四处语义错与三条零读取的触发点同笔改；2026-11-21 FINALIZE p315：PA6 的规矩 7 两处技能正文压缩 —— `产出-只产意见-签分两档` §一 340 → 221 字、`找文献-换招法而不是换说法` 1270 → 204 字 ⇒ 4,859 → **4,828** 行，条数仍 50；2026-11-22 PROMPTFIX：正文改由 `index_block` 随提示词渲染、工作区不再落 `skills/`；关档提示词另走 `PROMPT_ONLY_NO_LEAN_REPLACEMENTS`，导出件保留 D-40 原话） | 正文是**给人（模型）读的操作手册**，一条一大段；2026-11-22 起它随提示词渲染（手册就在模型面前），不再靠工作区文件"现做现读" |
+| `capabilities.py` | 3461 | 动作表 + 写集 + 边表 + 导入期交叉断言（批 R21 加了空写集的并发含义表 `EMPTY_WRITE_SETS` 与它的两条反真空断言：2490 → 2569 行；2026-10-15 加 `A.walk_citations` 之后两层对账的读数更新为 61 = 22 + 39 + 0；2026-11-09 T1 加 B 的两条动作之后两层对账读数更新为 66 = 25 + 41 + 0；2026-11-11 `open_polish_copy` 进 unmatched 之后现算 67 = 25 + 42 + 0，只动注释、+2 行；2026-11-22 PROMPTFIX 把 L 补进 `_INDIRECT_FROM_M`，+6 行） | 声明本身不长，长的是**逐条理由**与断言（禁改区，必须写清为什么） |
+| `agent_skills.py` | 4830 | 各智能体的 skills（2026-11-22 业主裁定「skills 应该在系统内而非在工作区」）：**50 条**操作手册的**目录 + 正文**（一处定义）、`SURVEY`（38 个来源 skill 的调研记录）、`validate()`（动作可达 + 工具在**本角色**的面上 + **正文里点名**的动作/工具也算 + **落点必须在登记过的根下** + slug 可当文件名，配一张具名的"指到别人"豁免表）与导出用的 `materialize()`（2026-10-15：A/C/B/D 各补手册 + A 一条讲引文图，38 → 40；同日再加 `shared/取数-编号一律从台账读`，40 → 41 条 shared→**44 条**；2026-10-16：第 10 趟 T5 真机读数驱动 D 的攻坚口径更正；2026-10-30：F 的两份手册从三态收成两态；2026-11-21 SKILLFIX：删 `B/重抽取`（场景不存在）、并 `V/假设轴` 进 `V/复核` ⇒ 52 → **50 条**，四处语义错与三条零读取的触发点同笔改；2026-11-21 FINALIZE p315：PA6 的规矩 7 两处技能正文压缩 —— `产出-只产意见-签分两档` §一 340 → 221 字、`找文献-换招法而不是换说法` 1270 → 204 字 ⇒ 4,859 → **4,828** 行，条数仍 50；2026-11-22 PROMPTFIX：正文改由 `index_block` 随提示词渲染、工作区不再落 `skills/`；关档提示词另走 `PROMPT_ONLY_NO_LEAN_REPLACEMENTS`，导出件保留 D-40 原话） | 正文是**给人（模型）读的操作手册**，一条一大段；2026-11-22 起它随提示词渲染（手册就在模型面前），不再靠工作区文件"现做现读" |
 | `providers.py` | 3474 | 每个数据源一个 `_parse_*` + 查询编排 + 限速重试（2026-10-15 两件：① `_europepmc_urls` 不再把 Europe PMC 报来的 `?pdf=render` 网站页当下载直链 —— 它永远 403；有 `pmcid` 且 `isOpenAccess=Y` 时走 EBI 的 OA 全文路由，T5 的可读语料 6 → 11 篇；② 新增 `walk_citations` / `_fetch_one_work` 给新动作 `A.walk_citations`，`SELECT_FIELDS` 加 `referenced_works`；**取不到源记录时抛错而不是返回空表**） | 上游越多、字段越脏，解析越长（禁改区） |
 | `gates.py` | 2914 | G1–G15 十五道独立检查器 | 一道门一个函数，每道门都带判据说明与负控 |
-| `schema.py` | 4567 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
+| `schema.py` | 4575 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
 | `runflow.py` | 1733 | 一次 `run` 的全流程（取材料 → 跑模型 → 落六件产物） | 主路径把每个阶段的失败分支都写全了；`run_topic` 已按 `T-7` 拆成 6 个 `_phase_*`（最长 228 行）+ 130 行编排层。批 R113：单价改成按**这一趟自己的时间戳**取（`price_of(cfg, at=stamp)`），不再读结账时的墙钟 |
 | `evidence.py` | 1909 | 检索 + 逐字回验 + 来源登记 | 三档回验级别各一套路径 |
 | `cli.py` | 6565 | 29 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
@@ -1366,5 +1404,6 @@
 1. **图里出现的每个文件名都真实存在**（相对 `agentflow/` 或仓库根解析得到）；
 2. **`src/agentflow` 的每个模块都被这张图提到过**（不许有"孤儿文件"）——
    新增一个模块却忘了在这张图上给它位置，判据会红。
+
 
 

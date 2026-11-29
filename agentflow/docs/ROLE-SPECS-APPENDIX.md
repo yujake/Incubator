@@ -15,6 +15,13 @@
 > 生成（幂等；只写数值槽与这一行日期，散文一个字不动）⇒ 下一次再进一件工具，只需要人写
 > 正文 §R0 表的那一行契约，其余数字跑一条命令就全部跟上。
 > 上一版那一批读数（`2026-10-27（p206）` 那几行）是别人的留痕，日期与数字一律照原样留着。
+> **2026-11-28 更正（观测声明改由人给）**：上面"只写数值槽与这一行日期"到此为止 ——
+> `--write` 现在**不再**写"现读于 <日期>（p<版本>"那一句。它是**观测声明**（谁在哪天逐格看过
+> 这些数字），工具算不出来：要写就显式给 `--date-stamp <日期> --version-stamp <pNNN>`（成对给，
+> 只给一半受控拒、零写入）；不给就**沿用本文件现有的那一行、一个字都不改**，本次写入改没改它
+> 写在 stderr 的 `[write] 现读于：…`（`--json` 在 `write.stamp`）。所以本文件 13 个带版本的
+> 生成槽（另 1 处 `S3` 只带日期）**目前仍是 `2026-10-26（p210`** —— 那是上一次的声明；
+> 没有新的走查就不要替它改。判据：`tests/test_role_specs_stamp_is_an_observation.py`。
 > 当前总数 **112 / Lean 关 109**（`conductor.post_task` 进册；Q15 裁定（2026-10-26）之后它登记进
 > `UNIVERSAL_TOOLS` ⇒ 只读角色 C/H/V 也拿得到它：那三个角色的条数各加 1、只读泄漏清单各少一件）。
 > **没有跟着重算的是**：`R0.2` 正文（9 件自注册面的逐条对账）、`A.10`–`M.10`（自检入口当次读数）、
@@ -105,7 +112,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 | 项 | `INVENTORY.md`（abflow） | 本文实测（agentflow，2026-10-27 p206） | 是否一致 |
 |---|---|---|---|
 | 工具总数 | 55 | **127**（`python -m agentflow.cli tools`；Lean 关着时 124） | ⚠️ |
-| 各角色工具数 | `A20 B18 C17 D37 E21 F32 G32 H23`（§1.2） | `A54 B39 C42 D58 E40 F53 G55 H47 V29 L39 M41`（同一命令读"各角色工具数"那一行） | ⚠️ |
+| 各角色工具数 | `A20 B18 C17 D37 E21 F32 G32 H23`（§1.2） | `A54 B39 C42 D58 E40 F48 G55 H46 V30 L32 M41`（同一命令读"各角色工具数"那一行） | ⚠️ |
 | `side_effect` 分布 | `read 30 / write_local 15 / none 5 / network 0`；`external`：`none 44 / egress 4 / exec 2` | **127 口径**：`read 61 / write_local 61 / none 5`；`external`：`none 116 / egress 6 / exec 5`（非 `none` 共 11 件；Lean 关着时 `read 60 / write_local 59 / none 5`、`none 116 / egress 6 / exec 2` ⇒ 8 件） | ⚠️ |
 | 需审批 | 17 / 55 | **65 / 127** | ⚠️ |
 | 只读角色泄漏 | 0 | **39 件**：`H` 14 件（4 件落库代理 `review.review_document` / `review.verify_fixes` / `review.report` / `review.record_finding` + 10 件通用能力：`clock.*` 的七件写工具 + `conductor.ack` + `conductor.escalate` + `conductor.post_task`）+ `C` 14 件（`analysis.register_report` / `analysis.edit_report` 两件落库代理 + `fs.write` / `fs.edit` 两件（只对自己登记过的那一份稿）+ 同样那 10 件通用能力）+ `V` 11 件（`verify.verify_proof` 一件自己的凭据写入面 + 那 10 件通用能力） | ⚠️ |
@@ -133,7 +140,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > 本节自 2026-10-27 起**五格一律现读**；旧版那几张手抄逐件表已漂过（写过 `network`、写过 "26 个工具"），所以这里只写"现读命令 + 分组清单"，不再手抄会变的分份数。
 
-**A 拿不到**：另 73 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 8（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**A 拿不到**：另 73 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 9（`cited_surface` `code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：29 → 37 → 45 → **49**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
@@ -154,7 +161,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > 本节自 2026-10-27 起五格一律现读（旧版手抄表已折成下面那行历史读数）。
 
-**B 拿不到**：另 88 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 8（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**B 拿不到**：另 88 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 9（`cited_surface` `code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：31 → **35**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
@@ -175,7 +182,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > **C 的计数有两层，别把第二层加进 `cli tools`**：`cli tools --role C` 报的是走 `build_registry` 那一层；`agent_c.register_tools` 自注册的 9 个 `graph.*`（`hottest` `paths` `cold` `gaps` `svc_neighbors` `svc_relations_between` `contradictions` `structural_duplicates` `check_conflict`）**不在它的计数里**，也不进 `build_registry` 的角色校验（见 §R0.2）。旧版本节写"21 = 第一层 19 + 自注册 9"，那道算术不成立（19+9≠21）。
 
-**C 拿不到**：另 85 件 —— `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 21 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 2（`delete` `move`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `program.*` 1（`stop`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 8（`dedup_check` `download` `ingest_local` `literature` `providers` `register` `retry_pending` `walk_citations`） · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `verify.*` 8（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**C 拿不到**：另 85 件 —— `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 21 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 2（`delete` `move`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `program.*` 1（`stop`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 8（`dedup_check` `download` `ingest_local` `literature` `providers` `register` `retry_pending` `walk_citations`） · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `verify.*` 9（`cited_surface` `code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：21 → 23 → 30 → **34**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
@@ -198,7 +205,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > 本节自 2026-10-27 起五格一律现读（旧版手抄表已折成下面那行历史读数）。
 
-**D 拿不到**：另 69 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 3（`abandon_plan` `create_plan` `step`） · `conductor.*` 19 · `doc.*` 5（`build_document` `mapping_cells` `paper_compile` `register_dependency` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `review.*` 6（`record_finding` `report` `review_document` `scan` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `verify.*` 8（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**D 拿不到**：另 69 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 3（`abandon_plan` `create_plan` `step`） · `conductor.*` 19 · `doc.*` 5（`build_document` `mapping_cells` `paper_compile` `register_dependency` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `review.*` 5（`record_finding` `report` `review_document` `scan` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `verify.*` 9（`cited_surface` `code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：42 → 50 → **54**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
@@ -219,28 +226,28 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > **`verify.check_formal` 不在工具面上**：它在 2026-10-23 那批里被**整条删除**（不是把 `roles` 收成空集），形式化入口归 L 的 `formal.check_formal`。E 自己的形式化那一支也已摘掉：`run_experiment(method="formal")` 以受控拒绝码 `formal_not_in_e`（`agent_e._support.E_NO_FORMAL_REASON`）拒绝；`formal_moved_to_l` 只是词表里的历史码，E 今天不再产出它。E 的**表级**写面只有 `experiments` 一张（`capabilities.WRITE_SETS`；工具面上的 `write_local` 件数见本节上面那五格）。
 
-**E 拿不到**：另 87 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 4（`detect_verifier` `list_verifications` `read_proof` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**E 拿不到**：另 87 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 5（`cited_surface` `detect_verifier` `list_verifications` `read_proof` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：25 → 32 → **36**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
 ---
 
-## F.4 [附录·实测] 工具面明细（53 件）
+## F.4 [附录·实测] 工具面明细（48 件）
 
 **现读于 2026-10-26（p210，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role F`
 
 | 维度 | 读数 |
 |---|---|
-| 总数 | **53** |
-| `side_effect` | `read 24 / write_local 24 / none 5` |
-| `external` | `none 52 / exec 1`（`verify.run_experiment`） |
+| 总数 | **48** |
+| `side_effect` | `read 22 / write_local 24 / none 2` |
+| `external` | `none 47 / exec 1`（`verify.run_experiment`） |
 | 需审批 | **24** |
 
-**逐件清单（按模块，共 53）**：`attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 5（`ack` `escalate` `post_task` `retire_child` `void_items`） · `doc.*` 3（`compose_claim` `list_documents` `scan_claim`） · `fs.*` 8（`delete` `edit` `list` `move` `read` `search` `stat` `write`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 2（`list` `stop`） · `review.*` 2（`list_findings` `scan_document`） · `table.*` 8（`count` `create` `delete` `get` `list` `schema` `search` `update`） · `trace.*` 1（`children`） · `verify.*` 5（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `run_experiment`）。
+**逐件清单（按模块，共 48）**：`attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 5（`ack` `escalate` `post_task` `retire_child` `void_items`） · `fs.*` 8（`delete` `edit` `list` `move` `read` `search` `stat` `write`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 2（`list` `stop`） · `table.*` 8（`count` `create` `delete` `get` `list` `schema` `search` `update`） · `trace.*` 1（`children`） · `verify.*` 5（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `run_experiment`）。
 
 > **F 自己的写面只有 `attack_plans`**：其余写工具都是共用的（`fs.*` 的四件 + `table.*` 的三件 + `conductor.broadcast` 一类），`statements` 与 `dependencies` **都不在** F 的写集里 —— 命题由秘书 / B 登记，依赖边由 B 读 F 的证明手稿落（`specs/f.py` 的 `write_set` 是这一格的真身）。
 
-**F 拿不到**：另 74 件 —— `analysis.*` 2（`edit_report` `register_report`） · `conductor.*` 19 · `doc.*` 5（`build_document` `mapping_cells` `paper_compile` `register_dependency` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 6（`record_finding` `report` `review_document` `scan` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 3（`list_verifications` `read_proof` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**F 拿不到**：另 79 件 —— `analysis.*` 2（`edit_report` `register_report`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 4（`cited_surface` `list_verifications` `read_proof` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：36 → 44 → **48**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
@@ -261,70 +268,70 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > 本节自 2026-10-27 起五格一律现读（旧版手抄表已折成下面那行历史读数）。
 
-**G 拿不到**：另 72 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 3（`abandon_plan` `create_plan` `step`） · `conductor.*` 19 · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 6（`record_finding` `report` `review_document` `scan` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 3（`list_verifications` `read_proof` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**G 拿不到**：另 72 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 3（`abandon_plan` `create_plan` `step`） · `conductor.*` 19 · `formal.*` 3（`check_formal` `formalize` `record`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 5（`record_finding` `report` `review_document` `scan` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 4（`cited_surface` `list_verifications` `read_proof` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：38 → 46 → **50**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
 ---
 
-## H.4 [附录·实测] 工具面明细（47 件）
+## H.4 [附录·实测] 工具面明细（46 件）
 
 **现读于 2026-10-26（p210，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role H`
 
 | 维度 | 读数 |
 |---|---|
-| 总数 | **47** |
-| `side_effect` | `read 28 / write_local 14 / none 5` |
-| `external` | `none 47` |
+| 总数 | **46** |
+| `side_effect` | `read 27 / write_local 14 / none 5` |
+| `external` | `none 46` |
 | 需审批 | **14** |
 
-**逐件清单（按模块，共 47）**：`attack.*` 4（`check_budget` `list_plans` `pick_next_subgoal` `status`） · `clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 3（`ack` `escalate` `post_task`） · `doc.*` 3（`compose_claim` `list_documents` `scan_claim`） · `fs.*` 4（`list` `read` `search` `stat`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 1（`list`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 2（`local` `shelf`） · `table.*` 5（`count` `get` `list` `schema` `search`） · `trace.*` 1（`children`） · `verify.*` 4（`code_hash` `detect_verifier` `evidence_for` `list_experiments`）。
+**逐件清单（按模块，共 46）**：`attack.*` 4（`check_budget` `list_plans` `pick_next_subgoal` `status`） · `clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 3（`ack` `escalate` `post_task`） · `doc.*` 3（`compose_claim` `list_documents` `scan_claim`） · `fs.*` 4（`list` `read` `search` `stat`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 1（`list`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 2（`local` `shelf`） · `table.*` 5（`count` `get` `list` `schema` `search`） · `trace.*` 1（`children`） · `verify.*` 4（`code_hash` `detect_verifier` `evidence_for` `list_experiments`）。
 
 > **H 的 `write_local` 分两族，别混算**：① `READONLY_CALL_EXCEPTIONS['H']` 里登记的 4 件**落库代理**（`review.review_document` / `review.verify_fixes` / `review.report` / `review.record_finding`）；② `UNIVERSAL_TOOLS` 里的通用能力（`clock.*` 的写工具 + `conductor.ack`，十一个角色全体都有，业主 2026-10-26：「通用能力根本不该出现谁能用这个说法」）。`cli tools` 的"只读角色写工具泄漏"那一行把两族都打出来并标 `!! 有泄漏` —— **那是声明面的读数**；行为面由 `for_role` 挡住：H 仍拿不到 `fs.*` / `table.*` 的任何写工具。
 
-**H 拿不到**：另 80 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 3（`abandon_plan` `create_plan` `step`） · `conductor.*` 21 · `doc.*` 5（`build_document` `mapping_cells` `paper_compile` `register_dependency` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 4（`delete` `edit` `move` `write`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `program.*` 1（`stop`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `search.*` 8（`dedup_check` `download` `ingest_local` `literature` `providers` `register` `retry_pending` `walk_citations`） · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 4（`list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**H 拿不到**：另 81 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 3（`abandon_plan` `create_plan` `step`） · `conductor.*` 21 · `doc.*` 5（`build_document` `mapping_cells` `paper_compile` `register_dependency` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 4（`delete` `edit` `move` `write`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `program.*` 1（`stop`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `search.*` 8（`dedup_check` `download` `ingest_local` `literature` `providers` `register` `retry_pending` `walk_citations`） · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 5（`cited_surface` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：31 → 38 → **42**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
 ---
 
-## V.4 [附录·实测] 工具面明细（29 件）
+## V.4 [附录·实测] 工具面明细（30 件）
 
 **现读于 2026-10-26（p210，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role V`
 
 | 维度 | 读数 |
 |---|---|
-| 总数 | **29** |
-| `side_effect` | `read 18 / write_local 11 / none 0` |
-| `external` | `none 29` |
+| 总数 | **30** |
+| `side_effect` | `read 19 / write_local 11 / none 0` |
+| `external` | `none 30` |
 | 需审批 | **11** |
 
-**逐件清单（按模块，共 29）**：`clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 3（`ack` `escalate` `post_task`） · `fs.*` 4（`list` `read` `search` `stat`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 1（`list`） · `table.*` 5（`count` `get` `list` `schema` `search`） · `trace.*` 1（`children`） · `verify.*` 3（`list_verifications` `read_proof` `verify_proof`）。
+**逐件清单（按模块，共 30）**：`clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 3（`ack` `escalate` `post_task`） · `fs.*` 4（`list` `read` `search` `stat`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 1（`list`） · `table.*` 5（`count` `get` `list` `schema` `search`） · `trace.*` 1（`children`） · `verify.*` 4（`cited_surface` `list_verifications` `read_proof` `verify_proof`）。
 
 > **V 的 `write_local` 不是落库代理**：全部是 `UNIVERSAL_TOOLS` 里的通用能力（`clock.*` 的写工具 + `conductor.ack`），业主 2026-10-26 口径。V 一件 `READONLY_CALL_EXCEPTIONS` 都没有 —— 它唯一的产物是 `verifications/<命题号>.jsonl` 这个**文件**，不是表。
 
-**V 拿不到**：另 98 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 21 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 4（`delete` `edit` `move` `write`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `program.*` 1（`stop`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 5（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `run_experiment`）（逐件见正文 §R0 全表；本节只给条数）。
+**V 拿不到**：另 97 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 21 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 4（`delete` `edit` `move` `write`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `program.*` 1（`stop`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 10 · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 5（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `run_experiment`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：15 → 22 → **26**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
 ---
 
-## L.4 [附录·实测] 工具面明细（39 件）
+## L.4 [附录·实测] 工具面明细（32 件）
 
 **现读于 2026-10-26（p210，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role L`
 
 | 维度 | 读数 |
 |---|---|
-| 总数 | **39** |
-| `side_effect` | `read 17 / write_local 22 / none 0` |
-| `external` | `none 36 / exec 3`（`formal.check_formal` / `formal.formalize` / `formal.record`） |
-| 需审批 | **23** |
+| 总数 | **32** |
+| `side_effect` | `read 17 / write_local 15 / none 0` |
+| `external` | `none 29 / exec 3`（`formal.check_formal` / `formal.formalize` / `formal.record`） |
+| 需审批 | **16** |
 
-**逐件清单（按模块，共 39）**：`clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 5（`ack` `escalate` `post_task` `retire_child` `void_items`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 8（`delete` `edit` `list` `move` `read` `search` `stat` `write`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 2（`list` `stop`） · `table.*` 8（`count` `create` `delete` `get` `list` `schema` `search` `update`） · `trace.*` 1（`children`）。
+**逐件清单（按模块，共 32）**：`clock.*` 9（`alarm_start` `now` `periodic_start` `periodic_stop` `timer_cancel` `timer_list` `timer_purpose` `timer_start` `wait_any`） · `conductor.*` 5（`ack` `escalate` `post_task` `retire_child` `void_items`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 4（`list` `read` `search` `stat`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `program.*` 2（`list` `stop`） · `table.*` 5（`count` `get` `list` `schema` `search`） · `trace.*` 1（`children`）。
 
 > **L 的工具面 = 通用能力 + 三件 `formal.*`**：`formal.formalize` / `formal.check_formal` / `formal.record` 只挂给 L（`formal_tools._ROLES_L == ("L",)`）；写集只有 `experiments` 一格（`record` 落 `method="formal"` 的行），刻意**不含** `statements` ⇒ "L 绕过 V 的签给命题升档"在结构上不可能。**Lean 关着时这一节是 0 件**（`leanscope.LEAN_ONLY_ROLES` 决定这个角色存不存在，不是它的工具被剥）。
 
-**L 拿不到**：另 88 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 8（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**L 拿不到**：另 95 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `conductor.*` 19 · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `fs.*` 4（`delete` `edit` `move` `write`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 10 · `table.*` 3（`create` `delete` `update`） · `text.*` 1（`extract`） · `trace.*` 4（`chain` `concept` `literature` `relation`） · `verify.*` 9（`cited_surface` `code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 ---
 
@@ -343,7 +350,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 > **M 的工具面是三层相加**，拆开写才看得出哪一层在变：编排面 / 通用时钟 / 文件面白名单。**没有** `fs.delete` / `fs.move`（一个真删、一个换位置，都不可逆），也不碰任何表。三个拆项各是几件，见正文 §M.4 标题里那个等号右边（与本节同一批数，都由 `--write` 现算重写）。
 
-**M 拿不到**：另 86 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 2（`delete` `move`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 8（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `scan_text_integrity` `verify_fixes`） · `search.*` 10 · `table.*` 8（`count` `create` `delete` `get` `list` `schema` `search` `update`） · `text.*` 1（`extract`） · `trace.*` 5（`chain` `children` `concept` `literature` `relation`） · `verify.*` 8（`code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
+**M 拿不到**：另 86 件 —— `analysis.*` 2（`edit_report` `register_report`） · `attack.*` 7（`abandon_plan` `check_budget` `create_plan` `list_plans` `pick_next_subgoal` `status` `step`） · `doc.*` 8（`build_document` `compose_claim` `list_documents` `mapping_cells` `paper_compile` `register_dependency` `scan_claim` `write_mapping`） · `formal.*` 3（`check_formal` `formalize` `record`） · `fs.*` 2（`delete` `move`） · `graph.*` 4（`build` `neighbors` `relations_between` `stats`） · `ledger.*` 2（`expand` `resolve`） · `lit.*` 7（`admit` `admit_all` `overlap_check` `stage_add` `stage_list` `stage_reject` `stage_withdraw`） · `manuscripts.*` 3（`list` `read` `submission_reading`） · `ocr.*` 3（`backends` `detect_text_layer` `run`） · `research.*` 5（`list_gaps` `poll_waiting` `set_status` `submit_gap` `write_note`） · `review.*` 7（`list_findings` `record_finding` `report` `review_document` `scan` `scan_document` `verify_fixes`） · `search.*` 10 · `table.*` 8（`count` `create` `delete` `get` `list` `schema` `search` `update`） · `text.*` 1（`extract`） · `trace.*` 5（`chain` `children` `concept` `literature` `relation`） · `verify.*` 9（`cited_surface` `code_hash` `detect_verifier` `evidence_for` `list_experiments` `list_verifications` `read_proof` `run_experiment` `verify_proof`）（逐件见正文 §R0 全表；本节只给条数）。
 
 > 历史读数：21 → 30 → **34**（2026-10-21 / 10-25 那两次重算的链；逐条旧叙述已折成这一行，本节自 2026-10-27 起五格一律现读）。
 
@@ -1032,7 +1039,7 @@ python -m agentflow.agent_a   # 以及 agent_b … agent_h、agent_v、pipeline�
 | `agent_e` | `SELF-CHECK DONE（agent_e）：22 项通过 / 0 项失败` | **0** | 35 |
 | `agent_f` | `SELF-CHECK DONE（agent_f）：失败 0 项` | **0** | 40 |
 | `agent_g` | `SELF-CHECK DONE（agent_g）` | **0** | 46 |
-| `agent_h` | `SELF-CHECK DONE（agent_h）` | **0** | 89 |
+| `agent_h` | `SELF-CHECK DONE（agent_h）` | **0** | 88 |
 | `agent_v` | `SELF-CHECK DONE（agent_v）：18 项通过 / 0 项失败` | **0** | 19 |
 | `pipeline` | `SELF-CHECK DONE（pipeline）` | **0** | 46 |
 | `llm` | `SELF-CHECK DONE` | **0** | 41 |
@@ -1142,7 +1149,7 @@ $env:PYTHONPATH='src'; $env:PYTHONIOENCODING='utf-8'; $env:PYTHONUTF8='1'
 
 | # | 命令 | 当次实测输出（摘要） | 退出码 |
 |---:|---|---|---:|
-| 1 | `python -m agentflow.cli tools` | `工具总数：127（已装模块 18…）`；`各角色工具数：{'A': 54, 'B': 39, 'C': 42, 'D': 58, 'E': 40, 'F': 53, 'G': 55, 'H': 47, 'V': 29, 'L': 39, 'M': 41}`；`只读角色写工具泄漏：{'C': ['analysis.edit_report', 'analysis.register_report', 'clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'fs.edit', 'fs.write'], 'H': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'review.record_finding', 'review.report', 'review.review_document', 'review.verify_fixes'], 'V': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'verify.verify_proof']}（!! 有泄漏）`（现读于 2026-10-26；Lean 关着时是 `工具总数：124`） | 0 |
+| 1 | `python -m agentflow.cli tools` | `工具总数：127（已装模块 18…）`；`各角色工具数：{'A': 54, 'B': 39, 'C': 42, 'D': 58, 'E': 40, 'F': 48, 'G': 55, 'H': 46, 'V': 30, 'L': 32, 'M': 41}`；`只读角色写工具泄漏：{'C': ['analysis.edit_report', 'analysis.register_report', 'clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'fs.edit', 'fs.write'], 'H': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'review.record_finding', 'review.report', 'review.review_document', 'review.verify_fixes'], 'V': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'verify.verify_proof']}（!! 有泄漏）`（现读于 2026-10-26；Lean 关着时是 `工具总数：124`） | 0 |
 | 2 | `python -m agentflow.cli tools --role E` | 正常输出 E 的工具清单（**不再是 `invalid choice`**） | 0 |
 | 3 | `python -m pytest --collect-only -q` | `5433/5461 tests collected (28 deselected) in 8.28s` | 0 |
 | 4 | `python -m agentflow.agent_a` | `[agent_a 自检] 24/24 项通过` | 0 |
