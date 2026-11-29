@@ -18,9 +18,12 @@ class _SearchLiterature:
         `precise` 而不是 `topical`：语义是"给我这条命题的来源"而不是领域全景（实测
         `precise` 明显更对题，差别在 `keyword_hit` 后置过滤）。
 
-        三态落点：准入被拒 ⇒ `admitted=False` + 原因、零写入；零命中 ⇒
-        `outcome="no_results"`（有效结论）；搜索失败 ⇒ `outcome="search_failed"` +
-        `errors`（不许当"没有这篇"）；题面抽不出英文关键词 ⇒ 入队前返回
+        三态落点：准入被拒 ⇒ `admitted=False` + 原因、零写入；零题录 ⇒
+        `outcome="no_results"`（「查无此文」：各源都正常返回、确实没有任何可登记题录，
+        这一档几乎不可能出现）；源侧拿不到文件（限流/HTTP 错误/超时/404/回来只有题录、
+        没有可下载地址）⇒ `outcome="search_failed"` = 下载不到 + `last_error`
+        点名哪一源、什么错、冷却多少秒（合法终局，不许当"没有这篇"、也不许当"我方没做完"）；
+        题面抽不出英文关键词 ⇒ 入队前返回
         `outcome="query_not_applicable"` + `kind="query_not_applicable_cjk"`、零写入。
         `providers=[…]` 也是三态（`None` / 合法源名 / 不认识的源名，后者
         `kind="unknown_provider"`）：名字落进 `SearchRequest.providers`、领取侧按行上的
@@ -189,13 +192,27 @@ class _SearchLiterature:
             "pending_by_delegation": list(scope.get("by_delegation") or []),
             "pending_scope_note": L.pending_scope_note(scope),
             "rounds": rounds,
+            # 入口挡掉的两档（2026-11-29 业主裁定）：没有题录标识符的"查无此文"
+            # 与有题录、没有可下载地址的"下载不到" —— 两者都零行落盘，
+            # 不许为了"有东西可判"把它们塞进候选表。
+            "not_found_unregistrable": sum(int(r.get("not_found_unregistrable") or 0)
+                                           for r in rounds),
+            "download_unavailable": sum(int(r.get("download_unavailable") or 0)
+                                        for r in rounds),
+            "entry_refused": [dict(it) for r in rounds for it in (r.get("entry_refused") or [])],
             "note": (
-                "这一条已经入队并跑过；`outcome=no_results` 是有效结论（查了、没有），"
-                "`search_failed` 不是结论（这条请求还没结束，会按退避规则重试）。"
+                "这一条已经入队并跑过；`outcome=no_results` 是「查无此文」：各源都正常返回、"
+                "0 条题录可登记（几乎不可能出现 —— 真有这篇文献时源侧会回题录）。"
+                "`search_failed` 是**下载不到**：源侧限流/HTTP 错误/超时/404，或者回来的题录"
+                "没有一条有可下载地址 —— 它是合法终局（可收工），`last_error` 里逐条写着"
+                "哪一源、什么错、冷却多少秒；等冷却或换源/换术语再问才算新的一问，"
+                "**不许**把同一题面原样重派。"
                 "`sources[]` 是这一轮的逐源三态，取自 `sources_round` 那一轮；"
-                "点名源的那一态与按角色接线查的那一态都逐源报（改前第一态是空数组，"
-                "于是「两个源被限流」与「都 0 命中」同形）。"
+                "点名源的那一态与按角色接线查的那一态都逐源报。"
                 "`providers_requested=None` 才是「没点名」，不许用 `sources` 空不空去推断。"
+                "`not_found_unregistrable` / `download_unavailable` 是入口挡掉的条数："
+                "前者没有题录标识符（查无此文），后者只有题录、没有可下载地址（下载不到）；"
+                "两者都没有落候选行。"
                 "`pending_total` / `pending_scope_note` 是**全表**待裁读数：不为 0 ⇒ 这一趟"
                 "还没收尾（逐条 `lit.admit` / `lit.stage_reject` → 逐委托 `lit.admit_all`），"
                 "交给召唤方的结论里要照抄还剩几条。"

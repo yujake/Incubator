@@ -25,7 +25,7 @@
 | `statements.manuscript_id` | 最近一次收录的那份 | `agent_b/proof_receipt.py` |
 | `statements.manuscripts`（`{路径号: 稿路径}`） | 逐路径记录 | `manuscriptpaths.PER_PATH_KEY` |
 | `verifications[].manuscript` | 所有签行点过的稿 | `verifications.record_verification` 写的 `manuscript` |
-| `line_range.label = "exp:<号>"`（第四源） | E 的普通数值稿 `work/E/e-num-<号>.md` | `exhaustionreport.experiment_id_of_manuscript` / `numeric_manuscript_relpath` |
+| `line_range.label = "exp:<号>"`（第四源） | E 的普通数值稿 `manuscripts/E/e-num-<号>.md` | `exhaustionreport.experiment_id_of_manuscript` / `numeric_manuscript_relpath` |
 
 ## 第五源（2026-11-22 `A-0c-2` CONTRACT-DRESEARCH）：D 的研究稿
 
@@ -214,7 +214,7 @@ def manuscripts_of_statement(store: Any, statement_id: Any) -> dict[str, Any]:
 def _exp_id_of(row: Mapping[str, Any]) -> str:
     """命题行上记的「它来自哪一条实验」（`line_range.label = "exp:<号>"`；没有 ⇒ 空串）。
 
-    E 的数值稿按实验号命名（`work/E/e-num-<实验号>.md`，族人一册、见
+    E 的数值稿按族名 + 稿号命名（`manuscripts/E/e-num-<E稿号>.md`，族人一册、见
     `agent_skills` 的「手稿从哪来」那张表）。这一格只把那一枚写好了的号读回来，
     不猜任何路径 —— 猜路径等于给"稿↔命题"造第二个真身。前缀从
     `exhaustionreport.EVIDENCE_PREFIX` 现取，不在这里写第二份 `"exp:"`。
@@ -227,23 +227,38 @@ def _exp_id_of(row: Mapping[str, Any]) -> str:
     return label[len(prefix):].strip() if label.startswith(prefix) else ""
 
 
-def _numeric_exp_of(store: Any, rel: Any) -> str:
-    """E 的普通数值稿 ⇒ 它钉的那条实验号（`""` = 不是这一族 ⇒ 第四源不适用）。
+def _numeric_exp_of(store: Any, rel: Any) -> tuple[str, str]:
+    """E 的普通数值稿 ⇒ `(它钉的实验号, 读数)`；不是这一族 ⇒ `("", "")`。
 
     「钉哪条实验」只有两个读口，都在 `exhaustionreport`（目录 / 前缀由
-    `manuscriptfamily.DIR_OF` 派生，这里不写 `work/E` 或 `e-num-` 的字面量）：
+    `manuscriptfamily.DIR_OF` 派生，这里不写字面量）：
     - 稿头 `- 实验号：exp:<号>` 优先（2026-11-11 之后 E 的稿号独立，新稿名字里是
       E 自己的稿号，实验号只在稿头）；
     - 稿头读不到（稿不在盘上 / 老盘手写）⇒ 名字里的号（老盘稿名里的号就是实验号）。
-    落点形态先由 `is_numeric_manuscript_relpath` 判：只认 `work/E/e-num-<号>.md`。
+
+    落点形态先由 `is_numeric_manuscript_relpath` 判：只认 canonical 目录
+    （`manuscripts/E/`）。旧落点不做兼容读（2026-11-29 业主裁定）：名字是 e-num
+    规范名、目录却不是 `manuscripts/E/` 时，返回一句明确读数（`why`），而不是静默
+    当成"不是这一族"。
     """
-    from . import exhaustionreport as _ER
+    from . import manuscriptfamily as _MFAM
 
     text = str(rel or "").strip().replace("\\", "/")
-    if not text or not _ER.is_numeric_manuscript_relpath(text):
-        return ""
+    if not text:
+        return "", ""
+    reading = _MFAM.classify_manuscript(text)
+    if (str(reading.get("name_family") or "") == "e-num"
+            and str(reading.get("tier") or "") != _MFAM.TIER_FAMILY):
+        return "", (
+            f"`{text}` 的名字是 e-num 的规范名，但目录不是 "
+            f"`{_MFAM.dir_of('e-num')}/` ⇒ 不认成 e-num 稿（旧落点不做兼容读；"
+            "盘上旧文件要先跑一次性迁移）")
+    from . import exhaustionreport as _ER
+
+    if not _ER.is_numeric_manuscript_relpath(text):
+        return "", ""
     root = str(getattr(store, "root", "") or "")
-    return _ER.experiment_id_of_manuscript(root or None, text)
+    return _ER.experiment_id_of_manuscript(root or None, text), ""
 
 
 def _experiment_ids(store: Any) -> tuple[set[str] | None, str]:
@@ -471,7 +486,7 @@ def statement_of_manuscript(store: Any, *, rel: Any = "",
     前三源都要求"稿↔命题"在某处被记过。新行现在由 `register_statement` 同笔写
     `manuscript_id` / `manuscripts`；存量行（lp-ball-11 的 `stmt:000006`）没有这两格，
     但命题行上记着来路：`line_range.label = "exp:<号>"` ⇒ E 的数值稿就是
-    `work/E/e-num-<号>.md`（目录 / 前缀从 `manuscriptfamily.DIR_OF` 派生；稿钉的实验号由
+    `manuscripts/E/e-num-<号>.md`（目录 / 前缀从 `manuscriptfamily.DIR_OF` 派生；稿钉的实验号由
     `exhaustionreport.experiment_id_of_manuscript` 读：稿头优先、名字兜底）。
 
     这一源只在前两源都没命中时走（签行那一源在它之后），于是它不会盖过任何一条真的
@@ -513,10 +528,11 @@ def statement_of_manuscript(store: Any, *, rel: Any = "",
     if not hits and text:
         # 第四源：由命题反查（`exp:<号>` ⇒ E 的普通数值稿）。稿钉的实验号由
         # `exhaustionreport` 读（稿头优先、名字兜底），落点目录 / 前缀从
-        # `manuscriptfamily.DIR_OF` 派生 —— 这里不写 `work/E` / `e-num-` 的字面量。
+        # `manuscriptfamily.DIR_OF` 派生 —— 这里不写字面量。旧落点不做兼容读：
+        # `_numeric_exp_of` 会在那种形态上带回一句明确读数（`numeric_why`）。
         from . import exhaustionreport as _ER
 
-        exp = _numeric_exp_of(store, text)
+        exp, numeric_why = _numeric_exp_of(store, text)
         if exp:
             exp_ids, ex_why = _experiment_ids(store)
             if exp_ids is None:
@@ -560,7 +576,7 @@ def statement_of_manuscript(store: Any, *, rel: Any = "",
             return out
         # ---- 第五源（D 的研究稿）：它不属于任何命题，但"有没有台账行"必须说出来。
         #
-        # 位置在四源全空之后、`numeric_unchecked` 之前：D 的稿不在 `work/E/`，第四源对它
+        # 位置在四源全空之后、`numeric_unchecked` 之前：D 的稿不在 `manuscripts/E/`，第四源对它
         # 不说话，所以这里不会被那条"没查成"抢走；而四源都没命中时若它是 D 的报告，
         # 拿"本判据对它不说话"作答等于把"有行 / 没行"这件真事藏起来（真机 45 次
         # `write_report` 的形态就是这么静默过去的）。

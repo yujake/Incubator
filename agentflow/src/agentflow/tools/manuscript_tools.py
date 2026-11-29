@@ -113,7 +113,7 @@ def manuscripts_list(store, to: str = "", sender: str = "", limit: int = 50) -> 
          "manuscript": {"type": "string",
                         "description": "证明稿的工作区相对路径（`manuscripts/F/f-proof-*.md` / "
                                        "`manuscripts/B/b-proof-*` / `manuscripts/E/e-proof-*` / "
-                                       "`work/E/e-num-*`；旧落点 `reports/*-proof-*.md` 是"
+                                       "`manuscripts/E/e-num-*`；旧落点 `reports/*-proof-*.md` 是"
                                        "不再支持的旧布局，仍读得出）"},
          "manuscript_id": {"type": "string",
                            "description": "六位稿号；与路径二选一（给了路径就以路径为准）"},

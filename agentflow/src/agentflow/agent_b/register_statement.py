@@ -107,6 +107,14 @@ from .. import verifications as _VR
 from .. import proofregistry as _PR
 from ..refusals import refuse as _refuse
 
+#: `_attach_proofs` 的命题层重送闸只管「仍 active」的那一档（2026-11-29 业主裁定逐字
+#: 「refuted 类需要有证伪的证据，所以仍然需要证伪稿和证伪形态 V 签，不准封」）：
+#: 终态行（refuted / abandoned / superseded）必须还能挂证伪稿 —— 那是证据，不是改写。
+#: 为什么独立成常量：反真空判据（`tests/test_refute_by_sign_alignment.py` 的 f）要能把它
+#: 暂时扩到终态，证明「闸一旦扩到终态，终态行就挂不上证伪稿」。判据本体仍只有
+#: `v_defect.statement_scope_gate` 一处；这一格只回答"哪几档受它管"。
+_SCOPE_GATE_STATUSES: tuple[str, ...] = ("active",)
+
 #: 一条命题一开始允许声明成的那几个 kind（业主 2026-10-22 裁定 B-2）。
 #:
 #: 裁定原文：「没有引文 / 自己编的命题必须从『猜想』注册」。于是
@@ -141,7 +149,7 @@ def _should_promote_to_formal(rel: str) -> bool:
     它还没有正式稿号，搬到 F 自己的号下是"第一次编号"，不是"按命题号改名"。
 
     不搬的三种：已经是 `reports/f-proof-*`（它已经有 F 的稿号，收录不改名）、
-    `reports/{b,e}-proof-*` / `reports/e-num-*`（不是 F 的稿）、不认识的路径。
+    `reports/{b,e}-proof-*` / `manuscripts/E/e-num-*`（不是 F 的稿）、不认识的路径。
     `reports/f-proof-plan-*` 是老盘上的只读兼容名：不再新写、也不再搬。
     """
     text = _norm_manuscript_rel(rel)
@@ -1293,7 +1301,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
     # 不录入其它内容）」＋「专门给普通数值实验开绿色通道就行」＋「乙」（② 程序设计
     # 挪进 experiments.observations["design"]，证明栏只剩 ③）。
     #
-    # 这条通道只认 E 的 `reports/e-num-<实验号>.md`（穷举档 `e-proof-*` 走原来那条
+    # 这条通道只认 E 的 `manuscripts/E/e-num-<E稿号>.md`（穷举档 `e-proof-*` 走原来那条
     # 第三方签字闸，不在这一条上）：
     #   · 命题：手稿 `## 命题` 那一节（不录 `## 数值结果` / 任何别的内容）；
     #   · 程序：`experiments.code_path` 那一格（手稿里只写"见实验行"，不抄一遍）；
@@ -1307,7 +1315,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
     def _numeric_manuscript_channel(self, *, proof_manuscript: Any) -> dict[str, Any]:
         """这一笔递进来的是不是 E 的普通数值手稿；是 ⇒ 把该取的两样取出来。
 
-        只认路径（`reports/e-num-<号>.md`）；认不出/读不到/实验行对不上 ⇒ `ok=False`
+        只认路径（`manuscripts/E/e-num-<号>.md`）；认不出/读不到/实验行对不上 ⇒ `ok=False`
         并把原因逐条写进 `problems`（调用方据此走普通登记路，不把"没认出"当"不是"）。
         """
         from .. import exhaustionreport as _ER
@@ -2555,6 +2563,53 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                              "第 2 份起无处可写）")
             out["canonical_pending"] = bool(want)
             return out
+        # ---- 2026-11-29 修路（业主口径）：命题层 fault 没改过，不许「再挂一份稿」继续 active ----
+        #
+        # 真机 `projects/ode-cdc-p346` 的 `stmt:000039`：V 的 v-000004 判
+        # `defect_scope=statement`（原命题未排除 Ω=R^n），B 没把命题判错，而是把改述版的
+        # 证明挂成同一行的 `#p2`、把 `kind` 降成 conjecture、`status` 仍是 active ——
+        # 台账上于是出现「命题原文没改、证明证明的是另一句话」的形状。
+        #
+        # 判据本体不在这里新写：复用 `v_defect.statement_scope_gate`（它已经回答
+        # 「最后一次命题层 fault 之后，这一行有没有被真改过」），本格只接「挂证明」这个口。
+        # 两条正路写在拒信里：判错走证伪通道（先有证伪论证稿 + 证伪形态 V 签，再
+        # `own.refute_by_sign`）或放弃（`math_error`）；改述版是另一条命题，另立一行。
+        if entries or want:
+            # 经门面取：这一格被打桩的名字是 `verifications.statement_scope_gate`
+            # （`tests/test_v_facade_patch_reaches_every_read_point.py`）。函数内
+            # `from ..v_defect import ...` 拿到的是导入那一刻的快照，打桩到不了这里
+            # —— 那正是"门面补丁到不了读点"的一种（改前裸名读点，判据当场红）。
+            _scope_gate = _VR.statement_scope_gate(
+                store.root, statement_id=stmt_id, store=store)
+            if _scope_gate.get("blocked"):
+                # 取行走唯一查口（`statementledger.by_id`），不自己扫全表：判据
+                # `test_the_statement_ledger_has_two_ways_to_be_asked` 的 n 盯的就是这件事。
+                _current_got = SL.by_id(store, stmt_id=stmt_id)
+                _current = (dict(_current_got.get("row") or {})
+                            if _current_got.get("found") else None)
+                # 没查成 ⇒ 按"这一行还在"处理（fail-closed：旧实现会直接抛，不许折成放行）；
+                # 查成了而现行状态已不是 active（放弃 / 判错 / 被取代）⇒ 不是同一条命题还在重送。
+                _live = (not _current_got.get("checked")) or (
+                    _current is not None
+                    and str(_current.get("status") or "") in _SCOPE_GATE_STATUSES)
+                if _live:
+                    _trigger = _scope_gate.get("trigger") or {}
+                    _vid = str((_trigger or {}).get("verification_id") or "?")
+                    out["refused"] = str(_scope_gate.get("refused")
+                                         or "statement_scope_fault_unamended")
+                    out["reason"] = (
+                        f"V 已经把缺陷归到命题层（{_vid}），"
+                        "而这条命题之后没被真改过 ⇒ 不能再用「另挂一份稿」让它继续 active："
+                        "命题本身不成立 / 表述错，换证明或换稿都改不掉它。两条正路："
+                        "① 判为错误：**先拿证伪稿与证伪形态 V 签，再走证伪通道** —— 写一份 "
+                        "`manuscripts/B/b-proof-<B稿号>.md` 的证伪论证，派 V `verify_proof` 签"
+                        "那份论证，然后 `own.refute_by_sign(statement_id=…, manuscript=<那份 b-proof 稿>)`。"
+                        "不许用 `table.update(patch={{\"status\":\"refuted\"}})` 跳过稿与签；"
+                        "② 明确放弃：`patch={{\"status\":\"abandoned\"}}` + "
+                        "`abandon_kind=\"math_error\"` + `defect_ref`。"
+                        "改述后的命题是另一条命题，另立一行（旧行先 refuted / abandoned）。")
+                    out["statement_scope_gate"] = dict(_scope_gate)
+                    return out
         # ---- 2026-11-04（业主裁定：正文必须由手稿承载）：这一格也写 `proof_text` ----
         #
         # `_attach_proofs` 是 B 的写侧唯一一处直接改 `statements`（秘书的字段白名单里没有
@@ -3839,7 +3894,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         full = str(statement_full or "").strip()
         # ---- 普通数值手稿的绿色通道 ----------------
         #
-        # 只认 E 的 `reports/e-num-<实验号>.md`（其余路径 / 正文一律走原路）。认出来了：
+        # 只认 E 的 `manuscripts/E/e-num-<E稿号>.md`（其余路径 / 正文一律走原路）。认出来了：
         # 命题取手稿 `## 命题`（覆盖调用方传的 statement_full —— 业主：「在手稿里找命题」），
         # 证明正文空着（业主明令），档位固定成"有数值实验支持"。
         # 认出来但读不成 / 实验行对不上 ⇒ 受控拒（fail-closed，不退回"当成正文"）。

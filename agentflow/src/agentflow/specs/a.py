@@ -127,7 +127,8 @@ ACTIONS: tuple[ActionSpec, ...] = (
             "query_description / providers_requested / role_providers / sources / "
             "sources_round / cost / registered / duplicated / downloaded / download_failed / "
             "attempts / last_error / queue_pending / pending_total / pending_by_delegation / "
-            "pending_scope_note / rounds / note）；"
+            "pending_scope_note / rounds / not_found_unregistrable / download_unavailable / "
+            "entry_refused / note）；"
             "三个非成功档（`refuse(...)` / `outcome=query_not_applicable` / "
             "`outcome=rejected_by_gate`）各自返回更短的读数，键集与上面这一档不同"
         ),
@@ -329,7 +330,26 @@ SPEC = AgentSpec(
             "继续搜还是收手由预算与命中率决定：预算耗尽时必须收手并在结论里写明预算读数。"
             "检索的价值不在跑了几次，而在找到能改变判断的那几篇：命中后要写清它**支撑 / 推翻**了台账里的哪一条"
             "（`stmt:` / `rel:` 号，写进结论与 `note`）；只登记元数据不说影响的，不算有价值。",
-            # 2026-11-21（ASEARCH）：真机 lp-ball-14 的 14 条检索请求里 13 条 no_results，
+            # 2026-11-29 业主两次裁定的流程模型（逐字：「A 侧的职责是检索文献 → 分别
+            # 尽力尝试下载 → 对下载成功的审内容，内容符合目的则判收录，下载失败或乱码
+            # 或内容不符目的的拒收，然后提交收工。没什么卡死的说法。」）：
+            # 请求级不再写"搜不到/放弃"，具体原因落在候选行 reason_code 上。
+            "**你的活是「检索 → 逐条尝试下载 → 只审下载成功的 → 收录或拒收 → 提交收工」，"
+            "不是「搜到/搜不到」**：检索回来的题录里，有可下载地址的那些才进候选表"
+            "（没有地址的题录在入口就被挡，不会让你逐条去拒）；进表之后对**下载成功**的"
+            "才审内容 —— 内容符合目的就判收录，不符合就拒收（`rejected_off_topic` / "
+            "`rejected_low_quality`）；**下载不到**（源侧不通 / 429 / HTTP 错误 / 超时 / "
+            "404 / 没有地址）写 `no_fulltext`，**文件乱码**（有字节但抽取失败 / 无文字层）"
+            "写 `extract_failed`，只有题录写 `metadata_only`。最后逐委托 `lit.admit_all` "
+            "提交，请求就收口（有收录 = `ok`，全被拒 = `all_rejected`）—— "
+            "**不许**把源侧拿不到文件写成「查不到」，更**不许**为了清表把整批题录逐条"
+            "判拒（那是把源侧的毛病转成下游垃圾）。",
+            # `no_results` 那一套口径已随 2026-11-29 裁定退场；这里只说"存不存在"这档
+            # 为什么几乎不可能出现，以及它不许被拿来兜底。
+            "**「查无此文」几乎不会出现，也不许拿它兜底**：真查不到时上游连题录都不会回；"
+            "能回题录就说明这篇文献在网上的信息存在。所以 `search_requests.outcome` 里"
+            "没有「搜不到」这一档 —— 源侧拿不到文件是**下载不到**（`search_failed`，"
+            "`last_error` 点名哪一源、什么错、冷却多少秒），不是「没有这篇」。",
             # 8 条 no_result_topics 是题面式说法（"Ball cube slicing" / "Meyer Pajor sections" /
             # "central hyperplane sections of the l_p ball" / …）。纪律此前只活在手册正文里，
             # A 的职责面（policy）一个字都没写。这一条是提示词引导，不做词表阈值。
@@ -338,11 +358,11 @@ SPEC = AgentSpec(
             "**规范术语 + 关键词组合**：去掉题面里的通用词，换成那条路在文献里通行的数学术语 / "
             "定理名 / 作者名（例：`cube slicing`、`hyperplane sections`、`central section`、"
             "`ℓ_p ball`、`Meyer-Pajor`、`Koldobsky`、`Brunn-Minkowski`）。"
-            "**`no_results` 之后建议换规范术语再查一次**（同一个题面原样重试不算）：换掉哪个词、"
-            "换成哪个术语、两次的 `topic` 各是什么，逐次写进结论。**这一条是纪律，不是闸**："
-            "收工门只给 `no_result_topics`（每个 `no_results` 的题面）与 "
-            "`no_result_repeated_topics`（同一题面原样重提的那几条，机械可判）；"
-            "「换的是不是规范术语」语义上判不了，所以一条 `no_results` 不会因为没换词而红。",
+            "一次没取到可下载的候选时，换规范术语 / 换源再查一次（同一个题面原样重派不算）："
+            "换掉哪个词、换成哪个术语、两次的 `topic` 各是什么，逐次写进结论。"
+            "**这一条是纪律，不是闸**：收工门只给 `all_rejected_topics` 与 "
+            "`rejection_reasons`（按候选行 `reason_code` 统计）两格读数；"
+            "「换的是不是规范术语」语义上判不了。",
             # 2026-11-21（SEEDDOC）：工作区里已经躺着历史文献时，A 的可见面此前一个字都没写
             # 这条路 —— 下一趟真机把 25 份 PDF 投进 library/（未入库、未判收），A 只能自己
             # 想怎么办；而两种最省事的错法（把发现读数当已入库、用非 dry 档一次性登记）

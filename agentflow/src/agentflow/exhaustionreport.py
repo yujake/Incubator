@@ -419,8 +419,9 @@ def land_report(root: str | Path, *, experiment_id: Any, claim: Any, claim_key: 
 #: E 的证明手稿落在哪：`manuscripts/E/`（正文手稿按角色分目录，2026-11-22 裁定）。
 #: 2026-11-09（T2 收编）：目录与两个前缀都从 `manuscriptfamily` 派生（设计 3.2 第 7 处）。
 PROOF_DIR = _MFAM.dir_of("e-proof")
-#: 普通数值那一档的落点：`work/E/`（它不是正文手稿 —— 读数进 `experiments` 表，
-#: 文件是草稿；B 仍按同一条读口从它取 `## 命题`）。
+#: 普通数值那一档的落点：`manuscripts/E/`（2026-11-29 业主裁定：落点从 `work/` 迁回
+#: `manuscripts/`，与 `e-proof` 同目录、靠前缀区分）。它仍不是签载体（读数进
+#: `experiments` 表、B 按同一条读口取 `## 命题`），但是手稿族的一族，不再是草稿。
 NUMERIC_DIR = _MFAM.dir_of("e-num")
 #: 文件名前缀（`manuscripts/E/e-proof-<实验号>.md`）。
 #:
@@ -433,9 +434,9 @@ MANUSCRIPT_PREFIX = _MFAM.prefix_of("e-proof")
 #
 # 业主逐字：「E侧普通数值实验也需写报告，即命题+数值实验结果，和F侧命题+证明一致，
 # E侧普通数值实验不用过V」＋「乙」（② 程序设计挪进 `observations["design"]`）。
-# 于是手稿分两族、不混用：
+# 于是手稿分两族、不混用（2026-11-29 起同住 `manuscripts/E/`，靠前缀区分）：
 #   · `manuscripts/E/e-proof-<实验号>.md`：穷举档（命题 + 程序 + 穷举论证 + V 签）；
-#   · `work/E/e-num-<实验号>.md`：普通数值档（命题 + 数值结果；程序只引用
+#   · `manuscripts/E/e-num-<E稿号>.md`：普通数值档（命题 + 数值结果；程序只引用
 #     `experiments.code_path` 那一格，不抄进正文；不过 V）。
 # 为什么另起一族而不是复用 `e-proof-`：两族的内容契约不同（`## 证明` vs
 # `## 数值结果`）、签不签不同（V 会审 vs 不过 V）—— 同名会让读侧按"有没有 V 签"去猜
@@ -462,7 +463,7 @@ MANUSCRIPT_DEPENDENCY_HEADER = (
 
 
 def _dir_of_prefix(prefix: str) -> str:
-    """前缀 ⇒ 它那一族的落点目录（`e-proof` ⇒ `manuscripts/E`；`e-num` ⇒ `work/E`）。"""
+    """前缀 ⇒ 它那一族的落点目录（`e-proof` / `e-num` 都是 `manuscripts/E`）。"""
     return PROOF_DIR if prefix == MANUSCRIPT_PREFIX else NUMERIC_DIR
 
 
@@ -506,10 +507,10 @@ def proof_manuscript_relpath(experiment_id: Any) -> str:
 
 
 def numeric_manuscript_relpath(experiment_id: Any) -> str:
-    """普通数值那一档的老盘稿名（`work/E/e-num-<实验号>.md`；2026-11-08 新族）。
+    """普通数值那一档的老盘稿名（`manuscripts/E/e-num-<实验号>.md`）。
 
     与 :func:`proof_manuscript_relpath` 同一条说明：新写路径按 E 自己的稿号命名，
-    本函数只为老盘的既存量保留。
+    本函数只为老盘的既存量保留（迁到 `manuscripts/E/` 之后仍叫这个名字的那一批）。
     """
     return _manuscript_relpath_of(experiment_id, NUMERIC_PREFIX)
 
@@ -606,10 +607,12 @@ def experiment_id_of_manuscript(root: str | Path | None, rel: Any) -> str:
 
 
 def is_manuscript_relpath(value: Any, *, prefix: Any = "") -> bool:
-    """这一串字是不是 E 的手稿形态（缺省 `reports/e-proof-<数字>.md`）。
+    """这一串字是不是 E 的手稿形态（缺省 `manuscripts/E/e-proof-<数字>.md`）。
 
     与 :func:`is_report_relpath` 同一条纪律：只判形态、不判它在不在盘上；
     绝对路径 / 含 `..` / 盘符 / 别的目录一律不认（"稿在哪"不许随机器变）。
+    2026-11-29 起两族同住 `manuscripts/E/`：旧落点（草稿区）与退役的 `reports/`
+    一律不认（不做兼容读；旧盘文件先跑一次性迁移）。
 
     `prefix` 只收 `MANUSCRIPT_PREFIX` / `NUMERIC_PREFIX` 两族（两族不混用：
     `is_manuscript_relpath(x)` 说的是"这是 V 要签的那一份"，而普通数值稿不在 V 的射程里）。
@@ -633,7 +636,7 @@ def is_manuscript_relpath(value: Any, *, prefix: Any = "") -> bool:
 
 
 def is_numeric_manuscript_relpath(value: Any) -> bool:
-    """这一串字是不是"普通数值实验手稿"那一形态（`reports/e-num-<数字>.md`）。"""
+    """这一串字是不是"普通数值实验手稿"那一形态（`manuscripts/E/e-num-<数字>.md`）。"""
     return is_manuscript_relpath(value, prefix=NUMERIC_PREFIX)
 
 
@@ -1110,12 +1113,12 @@ def compose_numeric_manuscript(*, experiment_id: Any, claim: Any, claim_key: Any
 
 
 def land_numeric_manuscript(root: str | Path, **facts: Any) -> dict[str, Any]:
-    """把普通数值实验手稿写进 `reports/e-num-<E稿号>.md`，读回来记下事实。
+    """把普通数值实验手稿写进 `manuscripts/E/e-num-<E稿号>.md`，读回来记下事实。
 
     `e-num` 是第三族、有自己的号段（`counters.enummanuscript`）——
-    与 `e-proof` 不共用计数器（两族各自的号各自自增、互不干扰；
-    业主 2026-11-11：「E 两族」）。稿与实验的对应关系同样记在稿头
-    `- 实验号：exp:<号>` 那一行。
+    与 `e-proof` 不共用计数器（两族各自的号各自自增、互不干扰；两族同住
+    `manuscripts/E/`，靠前缀区分；业主 2026-11-11：「E 两族」）。稿与实验的对应
+    关系同样记在稿头 `- 实验号：exp:<号>` 那一行。
 
     ## 2026-11-13（统一开稿四步）：新稿由开稿口先落骨架
 
@@ -1286,6 +1289,91 @@ def read_numeric_manuscript(root: str | Path | None, rel: Any) -> dict[str, Any]
         return out
     out["state"] = "present"
     out["ok"] = True
+    return out
+
+
+#: `experiments` 行上那份手稿的指针两格（路径 + 正文 sha）。名字沿用既有的
+#: 「稿指针」形状（`statements.numeric_evidence` 里就是 `manuscript` /
+#: `manuscript_sha256` 这一对；见 `agent_b.register_statement` 的 `_numeric_entry`）。
+EXPERIMENT_MANUSCRIPT_FIELD = "manuscript"
+EXPERIMENT_MANUSCRIPT_SHA_FIELD = "manuscript_sha256"
+
+
+def experiment_manuscript_reading(root: str | Path | None, row: Mapping[str, Any]
+                                  ) -> dict[str, Any]:
+    """`experiments` 行 ⇒ 它那份手稿的可核指针读数（路径 + 正文 sha 与盘上对账）。
+
+    为什么需要它：`observations.numeric_manuscript` 是落盘那一刻的读数，它可能
+    与台账行分家（真机 `projects/ode-cdc-p346` 的 exp:000000：盘上现在那份
+    `e-num-000000.md` 的 sha 与 `observations.numeric_manuscript.sha256` 不一致 ——
+    稿在落行之后又被改过）。要回答"台账指不指得到稿、指的 sha 对不对"，必须有一处
+    从行上两格出发、落到盘上现算的读口；这就是那一处。
+
+    三态：`checked=False` ⇒ 没给根（没查成，不折成"没有指针"）；
+    `found=False` ⇒ 查过了、行上没有指针；`found=True` ⇒ `path` 是行上那一格。
+    指针在、盘上那份不在 ⇒ `state="missing"`、`sha_matches=False`（不是 `found=False`）。
+
+    只认 canonical 落点（`manuscripts/<角色>/` 下的规范名）：行上指到旧落点
+    （`work/…` / `reports/…`）⇒ `found=False` + 明确「不是规范名、旧落点不做兼容读」——
+    2026-11-29 业主裁定「E 侧不做兼容，做对齐」。
+    """
+    from . import manuscriptfamily as _MFAM
+
+    out: dict[str, Any] = {
+        "checked": False, "found": False, "path": "", "sha256": "",
+        "disk_sha256": "", "sha_matches": False, "state": "unchecked",
+        "problems": [], "why": "",
+    }
+    if root is None or str(root) == "":
+        out["why"] = "这一趟没有工作区根 ⇒ 指针查不了（不是「行上没有指针」）"
+        return out
+    if not isinstance(row, Mapping):
+        out["checked"] = True
+        out["why"] = "没有实验行 ⇒ 没有可查的指针（不是「指针是空的」）"
+        return out
+    out["checked"] = True
+    raw = str(row.get(EXPERIMENT_MANUSCRIPT_FIELD) or "").strip().replace("\\", "/")
+    sha = str(row.get(EXPERIMENT_MANUSCRIPT_SHA_FIELD) or "").strip().lower()
+    if not raw:
+        out.update(state="absent", why="这一行没有 `manuscript` 指针（不在盘上引用任何稿）")
+        return out
+    out["path"] = raw
+    out["sha256"] = sha
+    reading = _MFAM.classify_manuscript(raw)
+    if str(reading.get("tier") or "") != _MFAM.TIER_FAMILY:
+        out.update(
+            state="off_landing",
+            why=(f"行上的稿指针 `{raw}` 不是规范落点（tier={reading.get('tier')}）："
+                 "只认 `manuscripts/<角色>/` 下的规范名；旧落点不做兼容读，"
+                 "盘上旧文件要先跑一次性迁移"))
+        return out
+    target, why = _resolve(root, raw)
+    if target is None:
+        out.update(state="outside", problems=[f"稿指针解析不了：{why}"],
+                   why=f"稿指针解析不了：{why}")
+        return out
+    if not target.is_file():
+        out.update(state="missing",
+                   why=f"行上有指针，但盘上没有这份稿：{raw}")
+        return out
+    try:
+        payload = target.read_bytes()
+    except OSError as exc:
+        out.update(state="unreadable",
+                   why=f"稿读不出来：{raw}（{type(exc).__name__}: {exc}）")
+        return out
+    disk_sha = hashlib.sha256(payload).hexdigest()
+    out["disk_sha256"] = disk_sha
+    out["found"] = True
+    out["state"] = "present"
+    out["sha_matches"] = bool(sha) and sha == disk_sha
+    if not sha:
+        out["why"] = f"行上只记了路径 `{raw}`、没有正文 sha ⇒ 对不上账（不是「对上了」）"
+    elif out["sha_matches"]:
+        out["why"] = f"行上的 sha 与盘上 `{raw}` 一致（{disk_sha}）"
+    else:
+        out["why"] = (f"行上记的 sha `{sha}` 与盘上 `{raw}` 现在这一份 "
+                      f"`{disk_sha}` 不一致 ⇒ 稿在落行之后被改过（或指针指错了）")
     return out
 
 

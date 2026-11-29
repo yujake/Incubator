@@ -1104,7 +1104,7 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
     roles=("M",),
     returns="{'root','tables','conjectures','tasks','queues','programs',"
             "'states','registration_refusals','wall_clock','budget',"
-            "'ledger_assets'}；"
+            "'ledger_assets','manuscript_assets'}；"
             "`ledger_assets` 是成文前的资产与缺口读数："
             "{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,"
             "why_sign} —— `statements.rows` 每条是"
@@ -1120,7 +1120,10 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
             "{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}"
             "（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是"
             "{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}"
-            "（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）",
+            "（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；"
+            "`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，"
+            "`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}"
+            "（读不到的族给 null，不折成 0；这一格不进收工门）",
     scenario='开工或巡查前想要一屏全局读数时用它；细节去 ledger',
     example='冷启动前一屏全局：回各表计数 / 猜想 / 台账 / 程序四组读数',
     example_code='conductor.state()',
@@ -1251,11 +1254,27 @@ def conductor_state(_conductor, ) -> ToolResult:
                   "gaps": [{"code": "reading_unavailable",
                             "detail": "整条读数没取到 ⇒ 这一屏没有可读的资产判断"}],
                   "counts": {}}
+    # ---- 手稿资产清点（2026-11-30 经验继承）：`tables` 数行、`ledger_assets` 数"行上有稿"，
+    # 两者都回答不了「盘上有几份稿」。继承来的工作区没有会话记录但有一批稿 —— 这一格给
+    # by_family 的 on_disk / cited / signed / uncited（逐份点名）。它是读数，不是门：
+    # `uncited > 0` 在继承来的工作区里是正常形态，所以**不进** `closing.DEFAULT_CHECKS`。
+    try:
+        from .. import inherit as _INHERIT
+
+        manuscript_assets = dict(_INHERIT.manuscript_assets(
+            str(getattr(store_, "root", "") or ""), store_))
+    except Exception as exc:  # noqa: BLE001 —— 读不成 = 没查成，不折成「没有稿」
+        manuscript_assets = {"checked": False,
+                             "why": f"手稿资产读数没取到（{type(exc).__name__}: {exc}）",
+                             "by_family": [], "totals": {"on_disk": None, "cited": None,
+                                                         "signed": None, "uncited": None},
+                             "problems": [str(exc)]}
     data = {"root": str(getattr(store_, "root", "")), "tables": tables,
             "conjectures": conjectures, "tasks": len(c.tree()),
             "queues": _queue_backlog(store_), "programs": programs,
             "states": _states_reading(c), "registration_refusals": refused,
-            "wall_clock": wall, "budget": budget, "ledger_assets": assets}
+            "wall_clock": wall, "budget": budget, "ledger_assets": assets,
+            "manuscript_assets": manuscript_assets}
     return ok(data, **data)
 
 @tool(

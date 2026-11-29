@@ -1284,6 +1284,15 @@ class Store:
                 f"{spec['file']} 不是合法 JSON（{e}）。可用 `agentflow rebuild` 从 events.jsonl 重建。"
             ) from e
         self._check_version(doc, spec["file"])
+        if table == "search_requests" and isinstance(doc, dict):
+            # 2026-11-29 业主裁定撤掉 `no_results` / `gave_up` 两档：盘上的历史行
+            # 在**读侧**折成新档（`schema.fold_search_request_row`，惰性迁移），
+            # 否则老工作区第一次提交时整表校验会被自己的历史行拦下。
+            # 写入侧仍只认新词表（见 `SearchRequest.validate`）。
+            rows = doc.get("rows")
+            if isinstance(rows, list):
+                doc = {**doc, "rows": [S.fold_search_request_row(dict(r))
+                                       if isinstance(r, dict) else r for r in rows]}
         if cache:
             self._load_cache[table] = (str(p), key, doc)
         return doc

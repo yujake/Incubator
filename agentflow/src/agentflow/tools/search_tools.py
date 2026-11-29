@@ -2773,23 +2773,29 @@ def _keeps_failure_history(req: Mapping[str, Any]) -> bool:
     """这一行上已有的 `last_error` 是不是一份失败读数（是 ⇒ 成功登记不许清掉它）。
 
     为什么不猜文本、只看 `outcome` / `done`：`last_error` 在这一格上是两种东西 ——
-    失败原文（`run_once` 的退避支 / 放弃支写）与"命中 N 条、入库 0 条（待裁）"的
-    命中读数（`outcome=no_results` 那一支写）。用关键词去分辨它们，等于给
-    "这句话算不算失败"再造一份口径；而上面两档各自由写者决定，`outcome`
-    已经把答案写在行上了：
+    失败原文（`run_once` 的退避支写）与"命中 N 条、待裁 N 条"的命中读数
+    （候选进表那一支写）。用关键词去分辨它们，等于给"这句话算不算失败"再造一份
+    口径；而上面几档各自由写者决定，`outcome` 已经把答案写在行上了：
 
-    * `search_failed` / `gave_up`：schema 的校验要求这两档必须带 `last_error`，
-      所以那一格一定是失败原文；
+    * `search_failed`：schema 的校验要求这一档必须带 `last_error`（下载不到：
+      源/错/冷却），所以那一格一定是失败原文；
     * `outcome is None` 且 `done` 不为真：退避中的请求，写的是这一轮失败的原文；
+    * `outcome is None` 且 `done` 为真：候选已进表、等 A 判收的那一拍，那一格是
+      命中读数（不是失败，也不是终局），成功登记之后它可以作废；
     * `ok`：已经成功过的行 —— 这次成功不负责清历史（重复登记时读数保持不变）；
-    * `no_results`：那一格是命中读数，不是失败，它随 `outcome=ok` 一起作废。
+    * `all_rejected` / `query_not_applicable`：各自的具体终局，不是"失败原文"，
+      也不该被当成"可以清掉历史"的干净成功。
+
+    2026-11-29 业主裁定后 `no_results` / `gave_up` 已从词表撤掉；历史行由
+    `Store` 在读侧折成新档（`schema.fold_search_request_row`），所以这里不再
+    需要兼容两个旧词。
 
     真机读数（lp-ball-13）：r-000002 seq162 的 429 与 r-000004 seq1724 的 429
     都是被后面的 `search.register` 擦成 None 的；r-000003 的 429 史能活下来，
     是因为 seq807 有一次人手 `table.update` 补写。
     """
     outcome = req.get("outcome")
-    if outcome in ("search_failed", "gave_up"):
+    if outcome == "search_failed":
         return True
     if outcome is None:
         return req.get("done") is not True
@@ -2827,6 +2833,11 @@ def _link_request(tx: Any, request_id: str | None, lit_id: str | None, warnings:
     # 不替历史作证。保留与否的判据只有一处（`_keeps_failure_history`）。
     keep_failure_history = _keeps_failure_history(req)
     req["outcome"] = "ok"
+    # 有文献登记进来 = 这一批处理完了（业主 2026-11-29：A 的职责到"提交收工"为止，
+    # 请求不以"搜不到"结束）。`run_once` 暂存候选时把 `done` 留在 true / outcome 留空，
+    # 这里与 `litstage.settle_request_outcome` 是把它收成具体终局的仅有两个写点。
+    req["done"] = True
+    req["lease_until"] = None
     if not keep_failure_history:
         req["last_error"] = None
     try:

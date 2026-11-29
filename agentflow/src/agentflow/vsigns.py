@@ -1143,7 +1143,7 @@ def parse_manuscript_name(path: Any) -> dict[str, Any]:
     |---|---|
     | `reports/f-proof-000000.md` | `family="f-proof", id=000000, proof_no=1` |
     | `notes/b-proof-000003-v2.md` | `tier=legacy, family="legacy", proof_no=0` |
-    | `reports/e-num-000012.md` | `family="e-num"`（进族） |
+    | `manuscripts/E/e-num-000012.md` | `family="e-num"`（进族） |
     | `notes/b-proof-000003.md` | `tier=legacy`（目录不对） |
 
     计划名仍是合法的落稿名（`reports/f-proof-plan-0001.md` ⇒ `id=plan-0001`）；

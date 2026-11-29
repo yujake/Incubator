@@ -720,9 +720,9 @@ blocker），但读错会派错人：`from_lit` 的活归 B 按文献侧原口�
   **M 没有 V 签的编辑权，也没有获取 V 签的义务**。缺签的现场分两种：**命题已在册而缺 V 签
   ⇒ 那是 B 侧的问题，让 B 处理**（重送 / 补证 / 明确放弃，B 不许推给 F）；**F 产出但没签
   ⇒ 那是 F 侧的工作异常**，经 D 让 F 先拿 V 签（谁产出谁送审），**无签的证明 B 不处理**。
-  界线是 V 签，不是洗不洗：B 的二阶段本来就要对**证明正文**洗一遍（洗稿 → 重拿 V 签 →
+  界线是 V 签，不是洗不洗：B 的二阶段本来就要对**证明正文**洗一遍（优化 → 重拿 V 签 →
   精准替换），洗过的版本仍要 V 签盖住这一版才许替换 —— 所以派 B 做二阶段是正路，
-  洗稿不是绕过签的路（2026-11-21：真机 lp-ball-14 的派活把这条读成了「B 不许碰证明正文」，
+  优化不是绕过签的路（2026-11-21：真机 lp-ball-14 的派活把这条读成了「B 不许碰证明正文」，
   B 的二阶段一次没发生 —— 读错的代价是动作不发生，不是读数难看）。
   **E 的穷举稿同理**：D 的携带单只带已签的那一份，没签的稿连 D 那一关都过不去 ——
   经 D 让 E 先把稿拿去签。
@@ -820,7 +820,7 @@ A → B → C → D → F → V；再 D → B(收录证明)
 | **D** 定可判方向 | C 报了候选路径（**C 的那份报告已经在盘上**） | `research_questions` 一行 ＋ 给 E / F 的派活文本（**不写 `conjectures`**：待登记命题由 E / F / B 在产出那一刻落行，D 不写这张表 —— 与 A 那一条「不造概念」政策同一条口径）；写清"若成立则省掉哪一步" | 方向是**可执行/可判**的（不是"值得研究"这种） | 定不出就逐条写"C 的哪一条为什么定不出"，不许跳过不读 |
 | **F** 攻坚 | 有一条 `testable` 猜想 | `attack_plans` 的 `history` 每一轮一个受控产物：reduction / proof / counterexample_request / dead_end | 每一轮都让**卡点更具体一步**；`no_change` **不是产物** | 走不通落 dead_end：写清卡在哪一步、缺什么才能往下 |
 | **V** 走查 | F 交出了证明级断言 | `verifications/<命题号>.jsonl` 一行（`verdict` / `unresolved_errors` / `proof_sha256` / `citation_checks`） | 只有「成立」且 `unresolved_errors=0`、且引用核实那四格没有挡签的档（`stronger` / `unrelated` / `inadmissible` / `unknown`）才算签过；**先判哪一步承重**并指出步号与原句 | 签不了就让它空着，不许拿"我大致看过了"补 |
-| **B** 收录证明 | V 已签「成立」且 `proof_sha256` 与现行正文相符，**且那一份稿在盘上**（`manuscripts/F/f-proof-*` / `manuscripts/E/e-proof-*` / `manuscripts/B/b-proof-*`）；**普通数值那一档例外**：`work/E/e-num-*`（`## 命题` + `## 数值结果`）**不过 V**，`proof_text` 留空、等级最多 `strong_conjecture` | `statements` 一行：等级按凭据给（文字证明 + V 签 ⇒ `pre_theorem`；**穷举程序 + V 签 ⇒ `theorem`**，与 Lean 同级；普通数值 ⇒ `strong_conjecture`；`evidence_kind` 只是历史列，由等级反算）、`proof_text` 从稿上收进（`e-num` 那一档为空）、`origin=own_result` | 走 B 自己的入库正路（工具名逐字 own.register_statement）：同一份内容再交一次即**就地升档、不新建行**；`bits` 由秘书算 | 闸拒收就把**拒收理由原话**写进报告，不许硬降档、不许虚报 |
+| **B** 收录证明 | V 已签「成立」且 `proof_sha256` 与现行正文相符，**且那一份稿在盘上**（`manuscripts/F/f-proof-*` / `manuscripts/E/e-proof-*` / `manuscripts/B/b-proof-*`）；**普通数值那一档例外**：`manuscripts/E/e-num-*`（`## 命题` + `## 数值结果`）**不过 V**，`proof_text` 留空、等级最多 `strong_conjecture` | `statements` 一行：等级按凭据给（文字证明 + V 签 ⇒ `pre_theorem`；**穷举程序 + V 签 ⇒ `theorem`**，与 Lean 同级；普通数值 ⇒ `strong_conjecture`；`evidence_kind` 只是历史列，由等级反算）、`proof_text` 从稿上收进（`e-num` 那一档为空）、`origin=own_result` | 走 B 自己的入库正路（工具名逐字 own.register_statement）：同一份内容再交一次即**就地升档、不新建行**；`bits` 由秘书算 | 闸拒收就把**拒收理由原话**写进报告，不许硬降档、不许虚报 |
 
 ### B 的正文与签从哪来（F 与 E 同一套）
 
@@ -1094,7 +1094,7 @@ D 的研究手稿里「## 携带的证明手稿」四列表带过来的那一份
   「proof_review级及以上才可引用」，按**等级是唯一的轴**就是 `pre_theorem`）：不够 ⇒ 整笔拒 `citation_below_proof_review`；
   手稿没有那一节而证明正文引了 `stmt:` ⇒ 整笔拒 `dependency_section_missing`
   （一条在册引用都没有的自足证明不适用这一条，读数是 `not_applicable`，不是"缺"）；
-- **稿要是框架渲染的那一份**（头部带洗稿元信息）：手写、或换名绕过的 ⇒ 整笔拒
+- **稿要是框架渲染的那一份**（头部带框架渲染的元信息行）：手写、或换名绕过的 ⇒ 整笔拒
   `manuscript_not_washed`。退回 D、由 D 让 F 重写那一份手稿，不要自己补元信息、
   也不要自己补一节 `## 依赖` 冒充 F 写的；
 - 拒收理由**原话**带回去（哪一条、差在哪、查过哪三处），不要硬降档、不要重发同一笔。
@@ -1103,7 +1103,7 @@ D 的研究手稿里「## 携带的证明手稿」四列表带过来的那一份
 
 `e-proof-*`（穷举，要 V 签）与 `e-num-*`（普通数值，绿色通道不签）的族名、取哪一节、
 `proof_text` / `evidence_kind` / 等级，以及 `e-num` 不是签载体（读数进 `experiments` 表、
-草稿在 `work/E/`），全部见 policy 的「E 的手稿两族」那一条 —— 这一节只留指针，不重抄。
+与 `e-proof` 同住 `manuscripts/E/`），全部见 policy 的「E 的手稿两族」那一条 —— 这一节只留指针，不重抄。
 
 绿色通道的适用范围也以那一条为准（只认 E 的 `e-num`、仍过一次命题形态闸）。
 
@@ -1152,8 +1152,8 @@ D 的研究手稿里「## 携带的证明手稿」四列表带过来的那一份
 
 `own.ingest_manuscript` 的坐标（与动作声明的 `params` 同一份，一个不多一个不少）：
 
-- `manuscript`：稿的路径（只收 `manuscripts/<角色>/` 下的 `f-proof-*` / `b-proof-*` / `e-proof-*`；
-  `e-num-*` 不再是手稿：读数进 `experiments` 表、草稿在 `work/E/`；`notes/` 与 `-v2` 是 legacy —— 可 preview、不可收录）；
+- `manuscript`：稿的路径（只收 `manuscripts/<角色>/` 下的 `f-proof-*` / `b-proof-*` / `e-proof-*` / `e-num-*`；
+  `e-num-*` 不是签载体：读数进 `experiments` 表、与 `e-proof` 同住 `manuscripts/E/`；`notes/` 与 `-v2` 是 legacy —— 可 preview、不可收录）；
 - `target_stmt_id`：**位置**（录到哪一条命题）。它是权威：**稿里没有命题号**（2026-11-13
   裁定，任何稿都没有那一行）—— 别从稿头找号，工具也**不会替你换一行**（位置只由你给的这个号决定）；
 - `proof_no`：**已退役** —— 路径号由 B 收录时分配，产出侧不写证明号、稿名不带 `-pN`，
@@ -1235,6 +1235,19 @@ outcome 与理由（`diff.filled_not_requested` 恒空：没有一格越权写�
 （`abandon_reason_missing` / `abandon_difficulty_not_genuine` / `abandon_salvaged_not_reviewable` …），
 盘上一个字节不改。`quote_reason` 里那条标记与时间戳由系统按你给的这几格拼，不用你手写。
 
+## 命题本身被判错：走证伪通道，不走「再挂一份稿」，也不走 `table.update` 直接写 `status` 的短路口
+
+V 的判词指到命题本身（假设缺失 / 表述为假 / 反例打掉命题）时，**不要用这一节的放弃**，
+也不要开第二份稿接着挂：按 policy 的「命题本身被判错」那一条走 ——
+① 写一份**证伪论证稿**（b-proof，`manuscripts/B/b-proof-<B稿号>.md`；论证可派 D 再下派 F 起草，
+E 的反例让 F 写成理论论证）；② 送 V 拿**证伪形态 V 签**（`V.verify_proof` 的 `proof_manuscript`
+点那份论证，签必须盖在那一份正文上）；③ 走证伪通道
+`own.refute_by_sign(statement_id=<命题号>, manuscript=<那份 b-proof>)` —— 通道把 V 签翻译成
+证伪签、`proof` 栏换成证伪论证、`status` 落 `refuted`、等级打「错误」。
+**不许用 `table.update(patch={"status":"refuted"})` 跳过证伪稿与签**（那样没有证伪签，
+读数分得出两种作废凭据）。`defect_ref` 只说明「哪一轮判词触发了这件事」，不是证据本身。
+只有 `difficulty` / 反例 / 枚举空间那几档才走本节上面的放弃。
+
 ## 等级不许自报
 
 `conjecture` / `pre_theorem` / `theorem` 是从**五元位现算**的，盘上那一格只是缓存。
@@ -1247,10 +1260,10 @@ outcome 与理由（`diff.filled_not_requested` 恒空：没有一格越权写�
             # （业主 2026-11-02：「逐个优化，优化后拿V签，用有V签的优化后的证明精准替换原证明
             # 并将那条证明记为已优化」）。
             # 为什么要独立一条手册而不是塞进「登记」那一份：它不是登记的一步，是另一阶段，
-            # 而且有自己的入口判据（逐份 optimized 那一格）与三步顺序（洗稿 → 重签 → 替换）。
+            # 而且有自己的入口判据（逐份 optimized 那一格）与三步顺序（优化 → 重签 → 替换）。
             slug="优化-登记完一批就逐个洗",
-            title="二阶段：快录交回后自己接着洗稿、重拿 V 签、精准替换（不必等 M 派）",
-            summary="第一阶段快录；第二阶段逐个优化 —— 洗稿 → 重拿 V 签 → 精准替换 → 记 optimized",
+            title="二阶段：快录交回后自己接着优化、重拿 V 签、精准替换（不必等 M 派）",
+            summary="第一阶段快录；第二阶段逐个优化 —— 优化 → 重拿 V 签 → 精准替换 → 记 optimized",
             when="读 `own.run_once` 的回执时**逐拍检查** `stage_two.unwashed`：非空就**先读这一份再做**（快录交回那一刻它就是你的活，不必等 M 派）",
             actions=("B.open_polish_copy", "B.land_manuscript", "B.ingest_manuscript",
                      "V.verify_proof"),
@@ -1888,7 +1901,7 @@ def _e_skills() -> tuple[Skill, ...]:
 
 ## 这一份稿交出去之后（下游口径）
 
-B 收录时按地址读到这份稿、从稿上读到那一签，并把它记成「**还没洗过**」：**第二阶段**再逐个**优化**（洗稿），优化后**重拿**一次 **V 签** 再替换（第 ⑥ 款最后一句）。你交出去的是「可优化的起点」，不是终版 —— 别把「签到了」读成「这条证明到此为止」。
+B 收录时按地址读到这份稿、从稿上读到那一签，并把它记成「**还没洗过**」：**第二阶段**再逐个**优化**（改正文），优化后**重拿**一次 **V 签** 再替换（第 ⑥ 款最后一句）。你交出去的是「可优化的起点」，不是终版 —— 别把「签到了」读成「这条证明到此为止」。
 """,
         ),
         Skill(
@@ -2549,8 +2562,9 @@ def _a_skills() -> tuple[Skill, ...]:
         Skill(
             slug="找文献-换招法而不是换说法",
             title="查不到时换什么：四个旋钮、五条代换、三档缺口，以及引文图怎么走",
-            summary="检索式怎么变（题面式说法不是查询词→规范术语→对象→参考文献）；`no_results` 建议换规范术语重查一次（读数不是闸）；每趟收尾逐条判收/判拒、逐委托 `lit.admit_all` 清表；工作区里已有的文献先 `ingest_local(dry_run=True)` 发现 → `lit.stage_add` 建候选 → 判收链（手册 §0.2）",
-            when=("一次检索什么都没查到、一条 `no_results` 要按纪律换说法重查、或要收尾清待裁表时；"
+            summary="检索式怎么变（题面式说法不是查询词→规范术语→对象→参考文献）；`all_rejected` 之后换规范术语重查一次（读数不是闸）；检索→逐条尝试下载→只审下载成功的→收录/拒收→提交收工（具体原因：下载不到=no_fulltext、乱码=extract_failed、内容不符=rejected_off_topic）；每趟收尾逐条判收/判拒、逐委托 `lit.admit_all` 清表；工作区里已有的文献先 `ingest_local(dry_run=True)` 发现 → `lit.stage_add` 建候选 → 判收链（手册 §0.2）",
+            when=("一次检索回来一批题录、要逐条尝试下载并判收 / 判拒时；"
+                  "源侧限流或不通、要读出「下载不到」而不是「查不到」时；"
                   "工作区里已经投了一批历史文献（输入区 `reference/` 下的 PDF、`reference/SEED-README.md`）要逐份判收时；"
                   "只查到一堆自称证明了某定理的条目、要为一个方向做一轮系统调研，"
                   "或**已经攥住一篇关键文献、想顺着引文往上/下游走**时"),
@@ -2582,17 +2596,43 @@ the l_p ball` / `Brunn concavity sections centrally symmetric body` /
    性质 + 方法）。例：`Ball cube slicing` → `cube slicing`（Ball 1986 的题名就是这两个词）；
    `Meyer Pajor sections` → `Meyer-Pajor` + `sections of convex bodies`；
    `Koldobsky Fourier transform sections` → `Koldobsky` + `Fourier transform` + `sections`。
-2. **`no_results` 之后建议换规范术语再查一次**（同一个题面原样重试不算；这是纪律、不是闸：收工门只给 `no_result_topics` 与 `no_result_repeated_topics` 两格读数）。换什么：
+2. **一次没取到可下载的候选之后，换规范术语再查一次**（同一个题面原样重试不算；这是纪律、不是闸：收工门只给 `all_rejected_topics` 与 `rejection_reasons` 两格读数）。换什么：
    - **去掉题面里的通用词**（of / and / in / the / central / sections 单独查不区分方向）；
    - **加数学术语**：`hyperplane sections` / `central section` / `cross-sectional volume` /
      `Brunn-Minkowski` / `isoperimetric inequality` / `unit cube` / `ℓ_p ball`；
    - **加作者名或定理名**：`Ball` / `Meyer-Pajor` / `Koldobsky` / `König` / `Brunn`；
    - **换 `mode`**（`precise` ⇄ `topical`）或**换 `providers`**（同一式换一个库 = 换一批语料）。
-3. **换法要留痕**：结论里逐次写「原 `topic` → 新 `topic` → 为什么换」；一条 `no_results`
-   只有在换过规范术语之后才算终局。收工门的 `no_result_topics` 就是核这件事的读数 ——
-   留在盘上的题面式说法会被逐条读出来。
+3. **换法要留痕**：结论里逐次写「原 `topic` → 新 `topic` → 为什么换」；一次没取到可下载的候选不等于这个方向没有文献。收工门的 `all_rejected_topics` / `rejection_reasons` 就是核这件事的读数 ——
+   留在盘上的题面式说法会被逐条读出来（`no_fulltext` = 下载不到、`extract_failed` = 乱码、`rejected_off_topic` = 内容不符）。
 
 ⚠️ 这一条是提示词口径，不是词表阈值：判"换没换"由写结论的人与收工门读，工具不打分。
+
+### 0.1b 检索之后的正路：下载 → 审内容 → 收录 / 拒收 → 提交收工（2026-11-29）
+
+业主口径（逐字）：「A 侧的职责是检索文献 → 分别尽力尝试下载 → 对下载成功的审内容，
+内容符合目的则判收录，下载失败或乱码或内容不符目的的拒收，然后提交收工。」
+
+所以一次委托的流程是死的，只有一条：
+
+1. **检索**（`search.literature` / `A.search_literature`）：回来的题录里，只有带可下载
+   地址的才进候选表；没有地址的题录在入口就被挡（不是"进了再拒"）。
+2. **逐条尝试下载**：`search.download` / 自动链路已经下过的看 `download.status`；
+   下不到就如实写"没拿到"。
+3. **只审下载成功的**：读到正文（`text.extract` + `fs.read` + 抽读回执）才谈得上"内容
+   符不符合目的"。没正文的**不审内容**，直接按下载档拒收。
+4. **收录 / 拒收**，理由码只有这些具体档（复用既有受控词，不许自造）：
+   - 收录：`lit.admit(items=[{"slot": "<槽位>", "availability": "readable"}])` + 逐条 `relevance`；
+   - **下载不到**（源侧不通 / 429 / HTTP 错误 / 超时 / 404 / 没有地址）⇒ `no_fulltext`；
+   - **文件乱码**（有字节但抽取失败 / 无文字层 / 扫描件）⇒ `extract_failed`；
+   - 只有题录 ⇒ `metadata_only`；
+   - **内容不符目的** ⇒ `rejected_off_topic` / `rejected_low_quality`。
+5. **提交收工**：逐委托 `lit.admit_all`。有收录 ⇒ 请求 `ok`；全被拒 ⇒ `all_rejected`，
+   理由逐条在候选行的 `reason_code` 上（请求行 `last_error` 里还有一份分布读数）。
+
+**没有"放弃 / 搜不到"这一说**：源侧拿不到文件是**下载不到**（`search_failed`，
+`last_error` 点名哪一源、什么错、冷却多少秒），不是"没有这篇"，也不是"我方没做完"。
+`search_failed` / `all_rejected` 都是合法终局，可以收工；不许为了把表清空就把整批
+题录逐条判拒 —— 那是把源侧的毛病转成下游垃圾。
 
 ### 0.2 工作区里已有的文献不是「已入库」（SEEDDOC）
 
@@ -3318,7 +3358,7 @@ D 的收获（数值实验结果、理论攻坚成果）→ 立新猜想 → 再
 命题台账你只读（见上）—— 要把一条强猜想交给 B 登记时，走的不是你自己写那一行：
 
 1. 先让 E 跑一次普通数值实验（`E.run_experiment`）⇒ 它会落一份
-   `work/E/e-num-<实验号>.md`（`## 命题` + `## 数值结果`；程序只引用实验行的 `code_path`）；
+   `manuscripts/E/e-num-<E稿号>.md`（`## 命题` + `## 数值结果`；程序只引用实验行的 `code_path`）；
    **E 不需要 V 的签**（业主：「E侧普通数值实验不用过V」）；
 2. 把**那份稿的路径**交给 B（`summon` 派 B 的 `register_statement`，`proof_manuscript` 给这个
    路径、`kind=conjecture`）；B 从 `## 命题` 取命题、从实验行取程序，`proof_text` 空着、

@@ -159,13 +159,19 @@ class _Core:
                     continue
                 attempts = int(r.get("attempts") or 0)
                 if attempts >= self.max_attempts:
-                    # 显式放弃：done=true + last_error，避免无限重试
+                    # 试满上限：不再"放弃"（`gave_up` 已从词表撤掉 —— 业主 2026-11-29
+                    # 「没什么卡死的说法」）。但也不能无限重试：把它收成具体档
+                    # `search_failed` = 下载不到，`last_error` 写清"重试了几次仍拿不到"。
                     r["done"] = True
-                    r["outcome"] = "gave_up"
-                    r["last_error"] = f"超过最大尝试次数 {self.max_attempts}，已放弃。上一次错误：{r.get('last_error')}"
+                    r["outcome"] = "search_failed"
+                    r["last_error"] = (
+                        f"下载不到：已重试 {self.max_attempts} 次仍拿不到文件"
+                        f"（最后一次错误：{r.get('last_error')}）。"
+                        "等冷却 / 换源 / 换术语后再问；这不是「查无此文」，也不是「放弃」。"
+                    )[:500]
                     r["claimed_by"] = None
                     r["lease_until"] = None
-                    tx.upsert("search_requests", r, note="give_up")
+                    tx.upsert("search_requests", r, note="exhausted")
                     gave_up += 1
                     continue
                 r["claimed_by"] = self.actor

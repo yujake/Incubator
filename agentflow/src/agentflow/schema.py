@@ -97,15 +97,66 @@ LIT_TYPES = ("J", "M", "C", "D", "R", "S", "P", "N", "EB", "Z")
 #: 关系/概念的复核状态。suspect 是"几乎相同"判定的中间态，保留可审计性。
 RELATION_STATUS = ("active", "suspect", "rejected")
 
-#: 一次搜索请求的终局类型：回答"这一行是怎么结束的"，不是"有没有出错" —— 二者必须分开，
-#: 否则"搜索了但没有结果"会被当成故障，而"所有 provider 都失败"会被当成正常完成。
-#:   ok —— 至少登记了一篇文献；no_results —— 搜索正常执行但确实没有命中（这是一个有效结论）；
-#:   search_failed —— 所有 provider 都失败且已用尽重试；gave_up —— 超过最大尝试次数被放弃。
+#: 一次搜索请求的终局类型：回答"这一批文献处理到哪一步"，不是"有没有出错"。
 #:
-#: 别与 `TASK_OUTCOMES` 串了（两套命名空间只差一个字母）：本词表（`search_requests.outcome`）
-#: 用复数 `no_results`，`TASK_OUTCOMES`（`tasks.outcome`）用单数 `no_result`。错一个字母不会
-#: 有任何东西变红 —— 两处 `validate` 都只说"不在词表里"，不会告诉你串了哪一套。
-SEARCH_OUTCOMES = ("ok", "no_results", "search_failed", "gave_up")
+#: 2026-11-29 业主裁定（逐字）：「`no_results` 是模糊读数，需清晰定成下载不到、文件乱码
+#: 这些具体原因」「`gave_up` 同理是模糊的，撤掉该档。A 侧的职责是检索文献 → 分别尽力
+#: 尝试下载 → 对下载成功的审内容，内容符合目的则判收录，下载失败或乱码或内容不符目的的
+#: 拒收，然后提交收工。没什么卡死的说法。」
+#:
+#: 于是请求级不再承担"失败分类"：**具体原因落在候选行的 `reason_code` 上**
+#: （下载不到 = `no_fulltext`；乱码 = `extract_failed`；内容不符 = `rejected_off_topic` /
+#: `rejected_low_quality`，都是既有受控码）。请求级只说这一批最后怎么收的：
+#:   ok                    —— A 处理完了，且至少收录了一条（`result_lit_ids` 非空）；
+#:   all_rejected          —— A 处理完了，一条都没收录（全被拒；理由分布见候选行
+#:                            `reason_code`，请求行读数里也给一份）；
+#:   search_failed         —— 源侧拿不到文件（"下载不到"：限流 / HTTP 错误 / 超时 / 404 /
+#:                            没有可下载地址），这一批没有可判的候选；`last_error` 点名
+#:                            哪一源、什么错、冷却多少秒。它是合法终局，不是"卡死"；
+#:   query_not_applicable  —— 这一问**没有发给上游**（题面抽不出英文关键词 / 空查询），
+#:                            确定性的一档，零写入。
+#:
+#: 撤掉的 `no_results` / `gave_up` 都是模糊兜底：前者把"下载不到"读成"查无此文"，
+#: 后者把"我不试了"读成一种结论。两档都不许再写进 `search_requests.outcome`。
+#:
+#: 别与 `TASK_OUTCOMES`（`tasks.outcome`，单数 `no_result`）串了：那套是任务级口径，
+#: 不在本次裁定范围内。本词表只管 `search_requests.outcome`。
+SEARCH_OUTCOMES = ("ok", "all_rejected", "search_failed", "query_not_applicable")
+
+#: 历史行上还读得到的两个旧档 → 新档的折算表（**只读兼容，不是新写入的合法取值**）。
+#:
+#: 为什么要它：撤词表不等于盘上那 15 条 `no_results` / 5 条 `gave_up` 会自己消失
+#: （真机 `projects/ode-cdc-p346` 的读数）。`Store` 读 `search_requests` 时按这张表
+#: 折一次，于是老工作区照常打开、下一次提交就把新词写回去（惰性迁移，不跑迁移脚本）；
+#: **写入侧仍然拒这两个词**（`SearchRequest.validate` 只认 `SEARCH_OUTCOMES`）——
+#: "读得进历史"与"写得进新行"是两件事。
+LEGACY_SEARCH_OUTCOMES: dict[str, str] = {
+    "no_results": "all_rejected",
+    "gave_up": "search_failed",
+}
+
+
+def fold_search_request_row(row: dict) -> dict:
+    """把一行历史 `search_requests` 折成新词表（返回副本；不是旧档就原样复制）。
+
+    读侧唯一折算点：`Store._read_doc` 对 `search_requests` 调它。折算要保住两格：
+    - `outcome` 换成新档（`no_results`→`all_rejected`、`gave_up`→`search_failed`）；
+    - `search_failed` 必须有 `last_error`（schema 的硬规则）—— 历史 `gave_up` 行
+      原本就带着"超过最大尝试次数"的原文，丢了就补一句可复核的迁移读数。
+    """
+    out = dict(row)
+    old = str(out.get("outcome") or "")
+    new = LEGACY_SEARCH_OUTCOMES.get(old)
+    if not new:
+        return out
+    out["outcome"] = new
+    if not str(out.get("last_error") or "").strip():
+        out["last_error"] = (
+            f"下载不到：历史 {old} 行折成 {new}（原文缺失；旧档已撤，处置是换源/等冷却后再问）"
+            if new == "search_failed"
+            else f"全被拒（{new}）：历史 {old} 行折成新档（原文缺失）"
+        )
+    return out
 
 #: `literature.download.status` 的受控词表。
 #:
@@ -140,6 +191,12 @@ CANDIDATE_STATUSES: tuple[str, ...] = ("pending", "withdrawn", "rejected", "qual
 #: `duplicate_doi` / `overlap_without_new_content` / `overlap_ok_false` / `registration_failed`
 #: （过了筛但没给出 `lit_id`，入库失败不是成功）/ `over_cap`（本次委托配额已满，≤10 篇）/
 #: `not_screened`（一键迁移结算时仍未审完，随委托一并清空）。
+#:
+#: 2026-11-29 业主裁定（「下载失败或乱码或内容不符目的的拒收」）：把 `litavail` 那一套
+#: 可读性档位接进拒收理由码 —— **下载不到 = `no_fulltext`、文件乱码 = `extract_failed`、
+#: 只有题录 = `metadata_only`**（`litavail.NOT_ADMITTABLE_REASONS` 的同一批词，不新造）。
+#: 这三档此前只活在可读性台账（`lit_availability.jsonl`）里，候选行上写不进去；
+#: 现在它们是拒收理由的合法取值，于是"为什么没收这一条"在候选行上直接读得到。
 CANDIDATE_REASON_CODES: tuple[str, ...] = (
     "withdrawn_by_reviewer",
     "rejected_off_topic",
@@ -150,6 +207,9 @@ CANDIDATE_REASON_CODES: tuple[str, ...] = (
     "registration_failed",
     "over_cap",
     "not_screened",
+    "no_fulltext",
+    "extract_failed",
+    "metadata_only",
 )
 
 #: 理由码的中文标签（写进行上的那一栏、并进报告的括号里）。
@@ -166,6 +226,10 @@ CANDIDATE_REASON_LABELS: dict[str, str] = {
     "registration_failed": "没入库（登记路径没给出 lit_id）",
     "over_cap": "未入库（本次委托的入库配额已满，≤10 篇）",
     "not_screened": "未入库（迁移结算时仍未审完）",
+    # 2026-11-29：与 `litavail` 的可读性档位同一批词（下载不到 / 乱码 / 只有题录）。
+    "no_fulltext": "拒收（下载不到：源侧不通 / HTTP 错误 / 超时 / 404 / 没有地址）",
+    "extract_failed": "拒收（文件乱码：有字节但抽取失败 / 无文字层）",
+    "metadata_only": "拒收（只有题录，拿不到正文）",
 }
 
 assert set(CANDIDATE_REASON_LABELS) == set(CANDIDATE_REASON_CODES), (
@@ -395,20 +459,27 @@ class SearchRequest:
             require_id(i, "result_lit_ids[]")
         if self.outcome is not None and self.outcome not in SEARCH_OUTCOMES:
             raise ValueError(f"outcome 必须是 {SEARCH_OUTCOMES} 之一或 None，收到 {self.outcome!r}")
-        # done 的语义：必须能说清"是怎么结束的"。
-        # 这里不强制 outcome 必填（历史数据与测试夹具可能只有 result_lit_ids /
-        # last_error），但明确拒绝"三样都没有"的情况：搜索正常返回空结果时既不写
-        # lit_ids 也不写 error，于是无法与"没跑过"区分。
+        # done 的语义：必须能说清"这一批是怎么收的"。
+        # 2026-11-29 业主裁定之后，终局词表只剩具体档（ok / all_rejected /
+        # search_failed / query_not_applicable）—— "待 A 判收"不是终局，请求行在
+        # 候选进表那一刻保持 done=false，等 `lit.admit_all` 提交（ok / all_rejected）
+        # 或 `search.register` 收录（ok）才收工。
+        # 这里仍不强制 outcome 必填（历史数据与测试夹具可能只有 result_lit_ids /
+        # last_error），但明确拒绝"三样都没有"的情况。
         if self.done:
             if self.outcome is None and not (self.result_lit_ids or self.last_error):
                 raise ValueError(
-                    "done=true 时必须给出 outcome（ok/no_results/search_failed/gave_up），"
-                    "或至少给出 result_lit_ids / last_error"
+                    "done=true 时必须给出 outcome（ok/all_rejected/search_failed/"
+                    "query_not_applicable），或至少给出 result_lit_ids / last_error"
                 )
             if self.outcome == "ok" and not self.result_lit_ids:
                 raise ValueError("outcome=ok 时 result_lit_ids 不能为空")
-            if self.outcome in ("search_failed", "gave_up") and not self.last_error:
-                raise ValueError(f"outcome={self.outcome} 时必须记录 last_error")
+            # 只有"下载不到"这一档必须带错误原文（哪一源、什么错、冷却几秒）；
+            # `all_rejected` 与 `query_not_applicable` 不是错误，不强制 last_error
+            # （业主 2026-11-29：「全被拒时 last_error 不必填（那不是错误，是正常
+            # 处理结果）」）。
+            if self.outcome == "search_failed" and not self.last_error:
+                raise ValueError("outcome=search_failed 时必须记录 last_error（下载不到：源/错/冷却）")
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -1890,6 +1961,19 @@ class Experiment:
     owner_instance: str = ""
     created_at: str = ""
     created_by: str = "agent-E"
+    #: ——— 行级稿指针（2026-11-29 业主裁定：E 侧落稿迁到 `manuscripts/` 那一笔）———
+    #:
+    #: 这一条实验落成的那份手稿：`manuscript` 是工作区相对路径（规范落点
+    #: `manuscripts/<角色>/<族>-<号>.md`），`manuscript_sha256` 是那一份文件**字节**的
+    #: sha256。两格必须成对：只记路径不记 sha ⇒ "稿是这一份"无法复核（稿被改过也
+    #: 判不出来）；只记 sha 不记路径 ⇒ 找不到是哪一个文件。
+    #:
+    #: 键名不是新发明的：`statements.numeric_evidence` 的稿指针就是
+    #: `manuscript` / `manuscript_sha256` 这一对（`agent_b.register_statement` 的
+    #: `_numeric_entry`），本表照同一形落两格。读侧唯一实现：
+    #: `exhaustionreport.experiment_manuscript_reading`（从行上两格出发、落盘现算 sha）。
+    manuscript: str = ""
+    manuscript_sha256: str = ""
 
     def validate(self) -> None:
         require_id(self.experiment_id, "experiment_id")
@@ -2063,6 +2147,29 @@ class Experiment:
                     "给了 code_path 就必须给 code_hash —— 没有哈希的'可复现'只是口号"
                     "（脚本一改，记录就指向了另一段代码）"
                 )
+        # ---- 硬约束 8：稿指针两格必须成对（2026-11-29，E 侧落稿迁到 manuscripts）
+        #
+        # 只记路径不记 sha ⇒ "稿是这一份"无法复核（稿被改过也判不出来）；只记 sha 不记
+        # 路径 ⇒ 找不到是哪一个文件。两格成对是"可核指针"的最低条件；与 `code_path` /
+        # `code_hash` 那条硬约束同一形状（一处校验、所有写口共用）。
+        _man = str(self.manuscript or "").strip()
+        _man_sha = str(self.manuscript_sha256 or "").strip().lower()
+        if bool(_man) != bool(_man_sha):
+            raise ValueError(
+                "manuscript 与 manuscript_sha256 必须成对：给了路径就要给正文 sha，"
+                f"收到 manuscript={self.manuscript!r} / manuscript_sha256={self.manuscript_sha256!r}"
+            )
+        if _man:
+            _p = _man.replace("\\", "/")
+            if _p.startswith("/") or ":" in _p or ".." in _p.split("/"):
+                raise ValueError(
+                    f"manuscript 必须是工作区内的相对路径，收到 {self.manuscript!r}")
+            if not _p.endswith(".md"):
+                raise ValueError(
+                    f"manuscript 必须是 `.md` 手稿，收到 {self.manuscript!r}")
+            if len(_man_sha) != 64 or any(c not in "0123456789abcdef" for c in _man_sha):
+                raise ValueError(
+                    f"manuscript_sha256 必须是 64 位十六进制正文 sha，收到 {self.manuscript_sha256!r}")
         # `for_question_id` 的编号形态由上面那次 `experiment_preflight_problems()` 判过
         # —— 同一处口径，不在这里重复判。
 

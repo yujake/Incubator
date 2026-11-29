@@ -9,7 +9,21 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Sequence
 
-from ._support import ARunResult, D, Path, S, T, X, make_lease, shutil, tempfile
+from ._support import (
+    ARunResult, D, Path, S, T, X, make_lease, shutil, tempfile,
+    _SOURCE_TERMINAL_KINDS as _SOURCE_TERMINAL_KINDS,
+    _auto_intake_declaration_refusal as _auto_intake_declaration_refusal,
+    _candidate_identity as _candidate_identity,
+    _claim_pending as _claim_pending,
+    _declined_reason_counts as _declined_reason_counts,
+    _download_unavailable_reading as _download_unavailable_reading,
+    _fill_pending as _fill_pending,
+    _hits_reading as _hits_reading,
+    _keeps_failure_history as _keeps_failure_history,
+    _pending_scope as _pending_scope,
+    _source_failure_reading as _source_failure_reading,
+    _wanted_request_ids as _wanted_request_ids,
+)
 from .clear_stage import _finish
 # 落点回执的三件（2026-11-26 LANDINGIDENT ②③）住在 `agent_a/landing.py`：本文件贴着
 # `src_files_gt800_lines` 的 800 行软基线，把这三个带长 docstring 的 helper 加在这里会把
@@ -22,249 +36,6 @@ from .landing import (
 
 from .. import litstage as L
 from .. import sysresidue as _SR    # SYSRESIDUE ④：两个去重格（`_keys` / `dedup_key`）只有一处算
-
-
-def _candidate_identity(title: Any, doi: Any) -> tuple[str, str | None]:
-    """一条候选在"同一次委托"里的身份：(规范化标题, 规范化 DOI)。
-
-    为什么两格都要规范化：候选行上存的是原始字符串，而同一次检索里同一个源
-    可能把同一篇交回两次（大小写、URL 前缀、句末标点不同）。直接比原串会让
-    "同一篇"又多堆一行，而堆出来的行在读数上与"真的又检索到一篇"同形。
-    """
-    return T.normalize(str(title or "")), D.normalize_doi(doi)
-
-
-def _declined_reason_counts(rows: Iterable[dict]) -> dict[str, int]:
-    """本次委托里没入库的候选行，按受控理由码分组计数（没给码的按状态记）。
-
-    只数没入库的那些：`admitted` 的行没有"为什么没入库"这一格，把它们混进
-    分布会让理由分布里出现一个不存在的理由。
-    """
-    out: dict[str, int] = {}
-    for row in rows:
-        status = str(row.get("status") or "")
-        if status == "admitted":
-            continue
-        key = str(row.get("reason_code") or "") or f"status={status}"
-        out[key] = out.get(key, 0) + 1
-    return out
-
-
-def _hits_reading(hits: int, rows: Sequence[dict], *, registered: int) -> str:
-    """「检索到几条、入库几条、几条还待裁、其余为什么没入」的一句话读数。
-
-    为什么它必须进 `last_error`：`search_requests.outcome` 的词表是禁改区契约
-    （`schema.SEARCH_OUTCOMES`），里面没有"找到了但一条都没入库"这一档 ——
-    那种情形只能落在 `no_results` 上。不补一句读数的话，它与"一条都没检索到"
-    在盘上完全同形：审计读数就是 `registered=0` / `outcome=no_results`，
-    而同一次的三条候选其实全被本地重叠闸拒收（`overlap_without_new_content`）。
-
-    读数里必须有"命中数"与"理由码分布"两格：只给一个总数答不出"是被挡了
-    还是丢了"，只给理由分布答不出"一共找回几条"。
-
-    还要有 `待裁 N 条`：A 的自动链路不再能整批入库（候选没有 `relevance` 就进不了库），
-    于是"入库 0 条"最常见的原因是"这几条还在等 A 逐条判" —— 不写这一格，它就会与
-    "全被重叠闸挡掉"同形。
-    """
-    declined = _declined_reason_counts(rows)
-    distribution = ("、".join(f"{code}={n}" for code, n in sorted(declined.items()))
-                    or "无（候选行还停在 pending）")
-    waiting = sum(1 for row in rows if L.judged_state(row) == "pending")
-    return (f"检索命中 {int(hits)} 条、入库 {int(registered)} 条、待裁 {waiting} 条"
-            f"（待裁的还没逐条判过：没有 relevance 进不了库）；"
-            f"未入库理由分布：{distribution}")[:480]
-
-
-def _auto_intake_declaration_refusal(store: Any, entry: dict) -> str:
-    """自动入库这一笔的声明判据；返回空串 = 放行，否则是一句可落盘的理由读数。
-
-    ## 为什么自动链路也要过这道判据（DGWIDE ②）
-
-    改前这条路在事务里直接 `tx.upsert("literature", rowd, note=f"provider:…")`：
-    声明闸（`search.register`）与候选链的准入依据（候选行 + 读过正文）它一条都不经过，
-    于是检索队列可以绕开"只有用户点名的文献才可入库"。现在它过与
-    `search.register` / `search.ingest_local` 同一份实现
-    （`locallib.declaration_verdict`），未声明 ⇒ 不写 `literature`。
-
-    ## 核对对象
-
-    这一笔要收编的字节是 `_stage_download` 留在 staging 里的那份文件
-    （`entry["download"]["_staged_path"]`，位于 `library/agentflow-stage-*`）。
-    它的工作区相对路径就是核对对象；题录/未下载（没有 staged 字节）⇒ 没有文件可核
-    ⇒ 与 `search.register(path=None)` 同口径拒。工作区外的 staged 路径 ⇒ 声明表达
-    不了它 ⇒ 拒。声明在盘上但读不出来 ⇒ 第三态（unchecked），不折成"未声明"。
-
-    ## 落在哪一档
-
-    拒因写进 `fail_by_slot`，由 `litstage.decisions_from_plan` 落成候选行的
-    `status="rejected"` + 受控 `reason_code="registration_failed"`
-    （= 登记路径没有给出 lit_id，字面属实），`reject_reason` 逐字带
-    `not_declared_reference` / `declaration_unreadable` 与"只当研究参考，不入库"。
-    同时 `tx.info("declaration_refusal", …)` 在事件流里留一条只读读数。
-    """
-    from .. import locallib as LL
-
-    if store is None:
-        return ("not_declared_reference：没有 store ⇒ 用户声明也读不到 "
-                "⇒ 这一条只当研究参考，不入库")
-    staged = str((entry.get("download") or {}).get("_staged_path") or "").strip()
-    rel = ""
-    if staged:
-        try:
-            rel = Path(staged).resolve().relative_to(Path(store.root).resolve()).as_posix()
-        except (OSError, ValueError):
-            return (f"not_declared_reference：这一笔的字节不在工作区里（{staged}）"
-                    "⇒ 用户声明表达不了它 ⇒ 这一条只当研究参考，不入库")
-    verdict = LL.declaration_verdict(store.root, [rel] if rel else [])
-    state = str(verdict["state"])
-    declaration = str(verdict["declaration"])
-    if state == LL.DECLARATION_UNREADABLE:
-        return (f"declaration_unreadable：工作区根的 `{declaration}` 读不出来"
-                f"（{verdict['problem']}）⇒ 声明状态是 unchecked（没查成，"
-                "不是「用户没点名」）⇒ 这一条只当研究参考，不入库")
-    if not rel:
-        return ("not_declared_reference：这一条没有用户点名的工作区文件"
-                f"（题录/未下载；声明在 `{declaration}`）"
-                "⇒ 只当研究参考，不入库")
-    undeclared = list(verdict["undeclared"])
-    if undeclared:
-        return (f"not_declared_reference：{rel} 没有被用户点名（声明在 "
-                f"`{declaration}`）⇒ 只当研究参考，不入库")
-    return ""
-
-
-def _source_failure_reading(errors: Sequence[str], sources: Sequence[dict]) -> str:
-    """「哪几个源失败了」的一句话读数（没有源失败时返回空串）。
-
-    为什么有命中也要写：`outcome=ok` 只说"至少登记了一篇"，它答不出
-    "这一问是不是还有源没交货"。不写这一格的话，"两个源被限流、第三个源交回 1 篇"
-    与"三个源都正常、其中两个 0 命中"在盘上同形，而前者意味着这篇文献的证据面
-    可能少了一半来源。
-    """
-    failed: list[str] = []
-    refused: list[str] = []
-    for s in sources:
-        name = str(s.get("name") or "")
-        if not name:
-            continue
-        if str(s.get("status") or "") == "failed":
-            failed.append(name)
-        if bool(s.get("refused")):
-            refused.append(name)
-    parts: list[str] = []
-    if failed:
-        parts.append(f"{len(failed)} 个源失败：{'、'.join(failed)}")
-    if refused:
-        parts.append(f"{len(refused)} 个源没把这一问发出去：{'、'.join(refused)}")
-    if parts:
-        return ("本次检索有 " + "；".join(parts)
-                + "；其余源交回的结果已登记（这一条不是「检索正常」）")[:480]
-    if errors:
-        return ("本次检索有源级报错（逐源读数里没有失败行）："
-                + "; ".join(str(e) for e in errors))[:480]
-    return ""
-
-
-def _keeps_failure_history(row: dict) -> bool:
-    """这一行上已有的 `last_error` 是不是失败原文（是 ⇒ 成功路径不许清掉它）。
-
-    判据的真身只有一处：`tools/search_tools.py::_keeps_failure_history`。
-    `search.register` 的 `_link_request` 与本文件的成功路径回答的是同一个问题，
-    不是两个问题 —— FIX429 把"成功登记不擦史"实现在工具层之后，`done=False`
-    的退避行仍会在本文件这一条路上被重新擦成 `None`（r-000004 就是这一形），
-    于是盘上出现"一处保留、一处擦"：两处看起来都合法，而"最近一次失败"被
-    后一条路径抹掉。
-
-    所以这里只做惰取转发，不复制那两行 `outcome`/`done` 判断 —— 复制出去就是
-    第二份规则，必然漂，而漂的表现是静默擦史（不会报错）。惰取而不是模块级
-    导入：与 `core.py::_not_sent_states` 同一条理由（不在导入期去碰工具层，
-    免得凭空多一条导入边）。
-    """
-    from ..tools.search_tools import _keeps_failure_history as shared
-
-    return bool(shared(row))
-
-
-def _wanted_request_ids(request_ids: Sequence[str] | None) -> list[str]:
-    """调用方点名的那些委托号（去空、去重、保序）。"""
-    out: list[str] = []
-    for raw in request_ids or ():
-        rid = str(raw or "").strip()
-        if rid and rid not in out:
-            out.append(rid)
-    return out
-
-
-def _pending_scope(store: Any) -> dict:
-    """全表待裁的按委托读数（唯一实现是 `litstage.pending_all_delegations`）。
-
-    这一格是"旧委托的 pending 对 A 隐身"那条缺陷的出口：A 的每一轮都读全表，
-    而不是只读"槽位号最大那一行所属的委托"。
-    """
-    return L.pending_all_delegations(store.rows("lit_candidates"))
-
-
-def _fill_pending(store: Any, result: ARunResult) -> None:
-    """把全表待裁读数落进这一轮的结果（每一轮都填；读不到就让它抛，不折成 0）。
-
-    除了两个数字（`pending_total` / `pending_by_delegation`），还落一句人能照做的
-    `pending_note`：0 条也写成一句话 —— "没有遗留"与"没报"必须分得开（2026-11-21
-    ASEARCH：真机 lp-ball-14 的 24 条 pending 在交给召唤方的回执里一句话都没有）。
-    """
-    scope = _pending_scope(store)
-    result.pending_total = int(scope.get("total") or 0)
-    result.pending_by_delegation = [dict(g) for g in scope.get("by_delegation") or []]
-    result.pending_note = (L.pending_scope_note(scope)
-                           or "全表待裁 0 条：候选已逐条判完、逐委托提交清表。")
-
-
-def _claim_pending(store: Any, actor: str, wanted: Sequence[str],
-                   result: ARunResult) -> list[str]:
-    """认领"还有待裁行的委托"（行上落认领 + `lit.claim_pending` 事件）并填 `claim_note`。
-
-    `wanted` 空 ⇒ 认领全部还有 pending 的委托（真机那段"队列全 done、30 条没人判"
-    就靠这一档被看见）；非空 ⇒ 只认领点名的那些。点名了却没有待裁行的，如实写进
-    `claim_note`（"已判完或已清表"），不冒充成"清过了"。
-
-    ## AL-11（2026-11-19）：认领要落在行上，不只落事件
-
-    改前这里只 `tx.info("lit.claim_pending", …)`：事件是 append-only 的审计面，它答不了
-    "这一批现在归谁"（不是"现在"）。两个 A 实例同时进来（队列空、还有 pending 行）时二者
-    都"认领"同一批委托，盘上没有一处互斥 —— 而这正是审计要的那条读数。现在每一笔认领都过
-    `litstage.claim_delegation`：租约还在别人手上 ⇒ 不写一个字节（`state="other"`），
-    行上的 `claimed_by` / `lease_until` / `claimed_at` 就是"这一批归谁"的那一处。
-    事件照旧写（可回放的那一半不丢），但它不再是唯一落点。
-    """
-    scope = _pending_scope(store)
-    by = {str(g.get("request_id") or ""): g for g in scope.get("by_delegation") or []}
-    targets = list(wanted) or list(by)
-    claimed: list[str] = []
-    denied: list[str] = []
-    for rid in targets:
-        if rid not in by:
-            continue
-        got = L.claim_delegation(store, rid, actor=actor)
-        if got.get("claimed"):
-            claimed.append(rid)
-        else:
-            denied.append(rid)
-    clean = [rid for rid in targets if rid not in by]
-    result.claimed_delegations = claimed
-    note = ""
-    if claimed:
-        note = ("已认领 " + str(len(claimed)) + " 个还有待裁行的委托："
-                + "、".join(f"{rid}={int(by[rid].get('pending') or 0)}" for rid in claimed)
-                + "。这些行不在这一次自动链路里判：逐条 `lit.admit` 判收 / "
-                "`lit.stage_reject` 判拒，再逐委托 `lit.admit_all` 提交（清表）。")
-    if denied:
-        note += (" " if note else "") + (
-            "另一个 A 实例还持着这些委托（行上的租约未到期），这一轮不认领："
-            + "、".join(denied) + "。")
-    if clean:
-        note += (" " if note else "") + (
-            "点名但没有待裁行（已判完或已清表）：" + "、".join(clean) + "。")
-    result.claim_note = note
-    return claimed
 
 
 class _RunOnce:
@@ -345,12 +116,25 @@ class _RunOnce:
         try:
             # ---- 阶段 0（无锁、只写候选表）：候选先规范化，再「暂存进待新增列表」。
             # 这里不分配 lit_id、不写 literature，因此失败/崩溃都不会留下半成品文献行。
+            #
+            # ## 入口先过两道判据（2026-11-29 业主裁定）
+            #
+            # 一条检索回来的题录能不能进候选表，先要回答两问：
+            #   ① 它存在吗（有题录 + 一个指得出来的标识符）—— `litstage.existence_problem`；
+            #   ② 它拿得到吗（有可下载地址）—— `litstage.download_problem`。
+            # 答不上来的在入口就挡，不落候选行：让它们进表，下游只能逐条
+            # `lit.stage_reject`，那是把源侧问题转成下游垃圾（真机那个工作区
+            # `lit_candidates` 218 行里 209 行 url 为空，45 条被 A 逐条判拒清表）。
+            # 两档读数分开记：`not_found_unregistrable`（查无此文/无标识符）与
+            # `download_unavailable`（有题录、没地址）—— 后者决定请求行落 `search_failed`。
             prepared: list[dict] = []
+            entry_refused: list[dict] = []
             for cand in candidates:
                 title = getattr(cand, "title", "") or ""
                 if not title.strip():
                     continue
-                prepared.append({
+                url = str(getattr(cand, "pdf_url", "") or "").strip()
+                entry = {
                     "title": title,
                     "type": getattr(cand, "type_code", "Z") or "Z",
                     "summary": T.clip(getattr(cand, "summary", ""), 1200),
@@ -365,7 +149,29 @@ class _RunOnce:
                     # 以前按下标去 `candidates[i]` 取，而 `prepared` 会跳过空题名的
                     # 候选 ⇒ 下标一错位就下错文件；挂在这里之后映射只有一份。
                     "cand": cand,
-                })
+                    # 候选行上的地址（入口判据与暂存读同一格）。
+                    "url": url,
+                    # 只有标题、没有标识符的"题录"不算文献：它在 `existence_problem`
+                    # 那一档被挡（`not_found_unregistrable`）。
+                    "pdf_url": url,
+                }
+                blocked = L.existence_problem(entry)
+                if not blocked:
+                    blocked = L.download_problem(entry)
+                if blocked:
+                    entry_refused.append({
+                        "code": blocked,
+                        "title": title,
+                        "provider": str(entry["provider"]),
+                        "doi": str(entry["doi"] or ""),
+                    })
+                    continue
+                prepared.append(entry)
+            result.not_found_unregistrable = sum(
+                1 for it in entry_refused if it["code"] == L.NOT_FOUND_UNREGISTRABLE)
+            result.download_unavailable = sum(
+                1 for it in entry_refused if it["code"] == L.DOWNLOAD_UNAVAILABLE)
+            result.entry_refused = [dict(it) for it in entry_refused]
 
             # ---- 阶段 1a：暂存（`lit_candidates`，按委托）+ 入库判断（上限 + 重叠）。
             # 暂存之前先做一次"本次委托已有哪些 pending"的 find：同一委托重跑
@@ -392,7 +198,9 @@ class _RunOnce:
                     self.store,
                     [{"title": e["title"], "doi": e["doi"], "provider": e["provider"],
                       "year": e["year"], "type_code": e["type"], "summary": e["summary"],
-                      "url": str(getattr(e["raw"], "get", lambda *_: None)("pdf_url") or "")}
+                      # 入口判据与暂存读同一格（`prepared` 的 `url`）：
+                      # 不在这里再读一次 `raw.pdf_url` —— 两处读两格必然漂。
+                      "url": e["url"]}
                      for e in fresh_entries],
                     request_id=req["request_id"], actor=self.actor, note="a.run_once.stage",
                 )
@@ -677,63 +485,109 @@ class _RunOnce:
                     elif not _keeps_failure_history(fresh):
                         fresh["last_error"] = None
                 elif search_errors:
-                    # DESIGN.md §5.3：搜索失败不等于这条请求结束。
-                    # 如果这里就置 done，那么"租约到期重试"和"超过 max_attempts 才放弃"
-                    # 两条规则就都失效了 —— 一次网络抖动会把请求永久判死。
+                    # ## 源侧失败 = 「下载不到」，不是「查无此文」，也不是「我们没做完」
                     #
-                    # 但"这一问根本没发出去"（第三态）不在这条规则里：它是确定性的，
-                    # 重试不会变。混进重试那一档的代价是白烧三次配额 + 读数上"没问"与
-                    # "问了失败"长得一样（`draft/28` §205）。所以先分档：
+                    # 业主 2026-11-29 裁定（逐字）：「源侧不通下不下来的读数应该是下载不到。
+                    # 搜不到这个理由几乎是不可能的，搜不到的语义是根本没查到网上有这篇文献
+                    # 的信息」。
+                    #
+                    # 所以这一支的 `last_error` 一律以「下载不到」开头，逐条带源名 / 错 /
+                    # 冷却秒数（`_download_unavailable_reading`）。`no_results` 不再在这条路上
+                    # 出现 —— 它是「查无此文」那一档（各源正常返回、0 条题录），见下面 else。
+                    #
+                    # 终局分档：
+                    #   * 确定性源侧失败（`_SOURCE_TERMINAL_KINDS`：限流 / 被挡 / 凭证 / 死链）
+                    #     ⇒ 当场终局。429 再试仍是 429，退避重试只会让 M 起计时器空等
+                    #     （真机 `ode-cdc-p346` 20:22–20:34 的 r-000020 就是这样烧掉 4 分 35 秒）。
+                    #   * 「这一问根本没发出去」（第三态）⇒ 当场终局，原文照旧。
+                    #   * 其余（超时 / 连不上 / 5xx / 归不了档）⇒ 按可重试处理，退避租约照旧；
+                    #     读数同样写「下载不到」，试满 `max_attempts` 再固化。
                     not_sent, transient = self._split_errors(search_errors)
+                    unavailable = _download_unavailable_reading(result.sources, search_errors)
+                    terminal = [
+                        s for s in result.sources
+                        if str(s.get("status") or "") == "failed"
+                        and str(s.get("error_kind") or "") in _SOURCE_TERMINAL_KINDS
+                    ]
                     exhausted = int(fresh.get("attempts") or 0) >= self.max_attempts
-                    if not_sent and not transient:
+                    if not_sent and not transient and not terminal:
                         fresh["done"] = True
-                        # 词表里没有第四档（`schema.SEARCH_OUTCOMES` 是禁改区契约），
-                        # 所以 outcome 仍是 `search_failed`；区别写在 `last_error` 里，
-                        # 逐字带第三态名，并明说"不重试"。
-                        fresh["outcome"] = "search_failed"
+                        # 这一问没有发给上游（第三态）：它不是"下载不到"，也不是
+                        # "查无此文" —— 是查询本身不成立。2026-11-29 起它有自己的
+                        # 具体档 `query_not_applicable`（与 `search_literature` 入队前
+                        # 那一档同名同义），不再折进 `search_failed`。
+                        fresh["outcome"] = "query_not_applicable"
                         fresh["lease_until"] = None
                         fresh["last_error"] = (
                             "这一问没有发给上游（第三态，重试不会变）：" + "; ".join(not_sent))[:500]
-                    elif not_sent and transient:
-                        # 一部分 provider 没发出去、另一部分发出去失败了：
-                        # 按可重试处理（那一条真失败的可能下次就好了），
-                        # 但把"没发出去"的那几条也如实写进同一个字段。
-                        fresh["done"] = False
-                        fresh["outcome"] = None
-                        fresh["lease_until"] = make_lease(self.retry_backoff_seconds)
-                        fresh["last_error"] = "; ".join(search_errors)[:500]
-                    elif exhausted:
+                    elif terminal or exhausted:
                         fresh["done"] = True
                         fresh["outcome"] = "search_failed"
                         fresh["lease_until"] = None
-                        fresh["last_error"] = "; ".join(search_errors)
+                        fresh["last_error"] = (unavailable or "; ".join(search_errors))[:500]
                     else:
                         fresh["done"] = False
                         fresh["outcome"] = None
                         # 退避租约：既让重试可行，又不会在本进程里立刻重打同一个 API
                         fresh["lease_until"] = make_lease(self.retry_backoff_seconds)
-                        fresh["last_error"] = "; ".join(search_errors)
+                        fresh["last_error"] = (unavailable or "; ".join(search_errors))[:500]
                 else:
-                    # 搜索正常执行但零命中 —— 这是一个有效结论，不是错误。
-                    # 但"零命中"只在真的没有候选时才成立：有候选、只是全被本地
-                    # 重叠闸/配额挡掉，`outcome` 词表里没有对应的一档（它是禁改区
-                    # 契约），所以读数的区别必须落在 `last_error` 上：
-                    # 命中数 / 入库数 / 理由码分布。否则"找到了、全被拒"与
-                    # "什么都没找到"在盘上同形（审计读数：registered=0、
-                    # outcome=no_results，而同一次三条候选全是
-                    # overlap_without_new_content）。
+                    # ## 各源都正常返回：候选进表（等判收）/ 下载不到 / 查无此文
+                    #
+                    # 业主 2026-11-29 的流程模型：「检索文献 → 分别尽力尝试下载 →
+                    # 对下载成功的审内容，内容符合目的则判收录，下载失败或乱码或内容
+                    # 不符目的的拒收，然后提交收工。没什么卡死的说法。」
+                    #
+                    # 所以请求本身不以"搜不到"结束：
+                    #   * 有可下载地址的候选 ⇒ 进候选表、等 A 逐条判收；请求行先记
+                    #     `done=true` + `outcome=null` + 一句"待判 N 条"的读数
+                    #     （`lit.admit_all` 提交时再把它收成 `ok` / `all_rejected`）——
+                    #     不写 `no_results`，那是模糊兜底；
+                    #   * 有题录、没有一条有可下载地址 ⇒ `search_failed`（下载不到）；
+                    #   * 一条题录都没有 ⇒ `all_rejected`（没有可收录的；`last_error`
+                    #     写明「查无此文」，与「下载不到」分开）。
                     fresh["done"] = True
-                    fresh["outcome"] = "no_results"
                     fresh["lease_until"] = None
                     cand_rows = [
                         row for row in tx.rows("lit_candidates")
                         if str(row.get("request_id")) == req["request_id"]
                     ]
-                    fresh["last_error"] = (
-                        _hits_reading(len(prepared), cand_rows, registered=len(new_ids))
-                        if prepared else None
-                    )
+                    if not candidates:
+                        fresh["outcome"] = "all_rejected"
+                        fresh["last_error"] = (
+                            "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的"
+                            "（不是「下载不到」，也不是「放弃」）。"
+                        )
+                    elif not prepared:
+                        if result.download_unavailable:
+                            fresh["outcome"] = "search_failed"
+                            fresh["last_error"] = (
+                                f"下载不到：检索回来 {len(candidates)} 条题录、"
+                                f"0 条有可下载地址（{result.download_unavailable} 条只有题录），"
+                                "候选表 0 行。这不是「查无此文」；换源 / 等冷却后重问，"
+                                "或把这几条当研究参考（不入库）。"
+                            )[:500]
+                        else:
+                            fresh["outcome"] = "all_rejected"
+                            fresh["last_error"] = (
+                                f"查无此文（无法登记）：检索回来 {len(candidates)} 条候选、"
+                                f"没有一条有题录标识符（DOI/URL），"
+                                f"{result.not_found_unregistrable} 条被入口挡掉、候选表 0 行。"
+                                "这不是「下载不到」。"
+                            )[:500]
+                    else:
+                        # 可下载的候选已进表，等 A 逐条判收；这一行先不写终局词表里的
+                        # "失败/空"档 —— A 处理完之后由 `lit.admit_all` 收成 ok/all_rejected。
+                        fresh["outcome"] = None
+                        reading = _hits_reading(len(prepared), cand_rows,
+                                                registered=len(new_ids))
+                        if entry_refused:
+                            reading += (f"；另有 {len(entry_refused)} 条被入口挡掉"
+                                        f"（{result.not_found_unregistrable} 条查无此文/无标识符、"
+                                        f"{result.download_unavailable} 条下载不到）")
+                        fresh["last_error"] = (
+                            reading + "；候选已进表，等逐条判收后 `lit.admit_all` 提交收工"
+                            "（现在不是终局，也不是「查无此文」）")[:500]
 
                 if search_errors:
                     tx.info("search_errors", request_id=req["request_id"], errors=search_errors)

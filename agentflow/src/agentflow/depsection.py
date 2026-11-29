@@ -313,14 +313,16 @@ MANUSCRIPT_FAMILY_PREFIXES: tuple[str, ...] = tuple(
 
 
 def is_framework_manuscript(rel: Any) -> bool:
-    """`rel` 是不是框架渲染的手稿（四族：`reports/{f,b}-proof-*` / `e-proof-*` / `e-num-*`）。
+    """`rel` 是不是框架渲染的手稿（四族：`manuscripts/{F,B,E}/` 下的规范名）。
 
-    判据只用一处定义（前缀与目录名都从本模块的常量读）：调用方拿它区分
+    判据只用一处定义（前缀与目录名都从 `manuscriptfamily` 读）：调用方拿它区分
     "这是框架约定的那份稿"与"别的文件" —— 兜底审计只在它是的那一档上生效。
-    空串 / 非 `.md` / 不在 `reports/` 下 / 名字不带任何一族前缀 ⇒ False（宁可不动手）。
+    空串 / 非 `.md` / 不在族的 canonical 目录下 / 名字不带任何一族前缀 ⇒ False
+    （宁可不动手）。2026-11-29 起 `e-num` 与 `e-proof` 同住 `manuscripts/E/`；
+    旧落点（`work/` 下的草稿区、退役的 `reports/`）不认（不做兼容读）。
 
-    2026-11-08（业主裁定）：E 的普通数值手稿 `reports/e-num-<实验号>.md` 也是框架渲染的
-    —— 它必须与 `e-proof-*` 一样挡住手写（A/B 换个名字绕过那条口子）。要不要洗稿
+    2026-11-08（业主裁定）：E 的普通数值手稿也是框架渲染的 —— 它必须与
+    `e-proof-*` 一样挡住手写（A/B 换个名字绕过那条口子）。要不要洗稿
     是另一件事（只有 F 的稿走 `- 依赖面洗稿：` 那一行，见 :func:`needs_wash`）。
     """
     parts = [p for p in str(rel or "").replace("\\", "/").split("/") if p not in ("", ".")]
@@ -1077,7 +1079,7 @@ def proof_body_reading(text: Any) -> dict[str, Any]:
 
     ## 为什么必须有这一格
     若 :func:`proof_body` 在缺节时回退到 `## 依赖` 节正文、再回退到整份全文 ⇒
-    "没这一块"变成"拿了别的块"：真机 `reports/e-num-000000.md`（没有 `## 证明`）的
+    "没这一块"变成"拿了别的块"：真机那一份 `e-num-000000.md`（没有 `## 证明`）的
     `proof_body` 是 1597 字符的整份文件，只是被绿色通道 `_green.ok` 挡住，纯属运气。
     回退删除之后，"缺节"必须是读数，而不是另一个块。
 
@@ -1981,7 +1983,7 @@ def _family_of_carrier(rel: Any) -> str:
     """载体路径 ⇒ 这一份稿的族（名字里的族前缀）；认不出 ⇒ 空串（不猜）。
 
     老键 `mss:<号>` 没有族那一格，族只能从它指的那份稿的名字读出来
-    （`reports/e-num-000000.md` ⇒ `e-num`）。名字不是手稿形（`notes/foo.md`）⇒ 空串 ——
+    （`manuscripts/E/e-num-000000.md` ⇒ `e-num`）。名字不是手稿形（`notes/foo.md`）⇒ 空串 ——
     那时"族唯一确定"不成立，读侧不许替它挑一族。
     """
     got = _MFAM.classify_manuscript(str(rel or ""))
@@ -2156,7 +2158,7 @@ def render_carried_section(rows: Iterable[Mapping[str, Any]],
     `exp:`）/ `manuscript_id`（F 的稿还没拿到命题号时，`mss:<族>-<号>`）其中之一做键；
     都给时按 命题号 → 实验号 → 稿号 的次序取（命题已在册时它更精确）。
 
-    稿的族优先读行上的 `family`，没有就从 `path` 的名字读（`reports/e-num-000000.md`
+    稿的族优先读行上的 `family`，没有就从 `path` 的名字读（`manuscripts/E/e-num-000000.md`
     ⇒ `e-num`）—— 两条都认不出时才写老形 `mss:<号>`（读侧按唯一性裁定，不猜一族）。
     """
     lines = [CARRIED_HEADING, "",

@@ -29,7 +29,7 @@
    现算 `python -c "import sys;sys.path.insert(0,'src');from agentflow import schema as s;print(len(s.ROLES),s.ROLES,s.CONDUCTOR_ROLE)"`）。
 2. **16 张在用表**（另有 1 张退役表 `eval_results`，见 `schema.RETIRED_TABLES`）：`schema.TABLES`（`schema.py::TABLES`；现算 `python -c "import sys;sys.path.insert(0,'src');from agentflow import schema as s;print(len(s.TABLES))"`）＋一份只追加的
    `data/events.jsonl`（`store.py::Tx.raise_counter_to`）。
-3. **67 个动作**：`capabilities.CAPABILITIES` 的动作总数（`capabilities.py::CAPABILITIES`；现算
+3. **68 个动作**：`capabilities.CAPABILITIES` 的动作总数（`capabilities.py::CAPABILITIES`；现算
    `python -c "import sys;sys.path.insert(0,'src');from agentflow import capabilities as c;print(sum(len(v) for v in c.CAPABILITIES.values()))"`）。
 4. **8 格收工门**：`closing.DEFAULT_CHECKS`（`closing.py::DEFAULT_CHECKS`；现算 `python -c "import sys;sys.path.insert(0,'src');from agentflow import closing as C;print(len(C.DEFAULT_CHECKS))"`）。
 5. **三态纪律**：`0` = 查过且好 / `1` = 查过且坏 / `2` = **没查成**（`stop_reasons.EXIT_CODE_UNIFIED`，`stop_reasons.py::EXIT_CODE_UNIFIED`）。
@@ -147,7 +147,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 | **B** 文献整理 | 第一阶段机械录入；第二阶段逐个优化（洗稿→重拿 V 签→精准替换），自驱 | A、D、E、F、M | C、D、H、L、V | `statements`、`relations`、`conjectures`、`literature`、`reprocess_requests` | 10 | 概念行/命题行、关系行、`manuscripts/B/b-proof-*.md` 副本 |
 | **C** 关系分析 | 用确定性代码算图与计数，只在排序与措辞上用模型 | B、D、F、G、L、M | （空） | `analysis_reports`、`search_requests` | 10 | `analysis_reports` 一行 + `work/C/<report_id>-<kind>.md` |
 | **D** 研究循环 | 把一个方向收敛成有证据的结论，或如实说证据不足 | B、F、G、M | A、B、C、E、F | `research_questions`、`search_requests` | 14 | `manuscripts/D/RESEARCH.md`、问题状态、检索/实验请求 |
-| **E** 数值实验 | 把一条断言变成可复现的实验或反例 | D、F、H、M | B、D、V | `experiments`、`conjectures` | 4 | `experiments` 行 + `out/exp-logs/*.log` + `work/E/e-num-*.md` |
+| **E** 数值实验 | 把一条断言变成可复现的实验或反例 | D、F、H、M | B、D、V | `experiments`、`conjectures` | 4 | `experiments` 行 + `out/exp-logs/*.log` + `manuscripts/E/e-num-*.md` |
 | **F** 多轮攻坚 | 在预算内一轮轮逼近平息或反例，并如实报告进展 | D、M | A、C、D、E、V | `attack_plans`、`conjectures`、`search_requests`、`reprocess_requests` | 5 | `attack_plans` 行 + `work/F/attack-*.md` + `manuscripts/F/f-proof-*.md` + V 签 |
 | **G** 论文撰写 | 把台账里的结论汇编成可审校的稿件，附每条断言的来路 | M | C、D、H | `documents`、`dependencies`、`review_findings` | 7 | `documents` 行 + `manuscripts/G/paper-<doc_id>.md` + `out/package/*` + `MAPPING.json` |
 | **H** 审校（只读） | 只判稿件有没有把自己说清楚，不判数学对不对 | B、G、M | A、E | `documents`、`review_findings` | 5 | `review_findings` 行、`documents.status`、`out/report/<doc>-review.md` |
@@ -221,7 +221,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 - **吐**：`experiments` 行（`experiment_id`、`method`、`result ∈ supports/refutes/inconclusive`、
   `exit_code`、`code_path`、`code_hash`、`artifact_paths`、`counterexample`、`verifier_output`）＋
   `out/exp-logs/<实验号>.log`；穷举档另有三件套（搜索空间 / 穷尽的判据 / 边界处理）与
-  `out/experiments/<号>/exhaustion.md` ＋ `work/E/e-num-<号>.md`，送 V 会审（need=1）。
+  `out/experiments/<号>/exhaustion.md` ＋ `manuscripts/E/e-num-<E稿号>.md`，送 V 会审（need=1）。
 - **硬约束**：数值判读是确定性的，不许过模型；脚本自报的"proof 级"一律降级（计算类最多到
   `strong_conjecture`）；跑不过/读不到就 `inconclusive` 或 `failed/unknown`，不许补写结论。
 - **为什么 E 能到 `theorem`**：穷举证书与 Lean 核查**同级**（`src/agentflow/evidencebits.py` 的模块 docstring「等级机械派生（不许任何角色自报等级）」一节）。
@@ -976,7 +976,7 @@ git check-ignore -v agentflow/tests/whatever.py
 |---|---|---|---|
 | 1 | 11 角色 = 10 + M；L 关时隐藏 | 跑 `schema` / `tools` 现算；读 `leanscope.py::LEAN_ONLY_ROLES` | ✅ |
 | 2 | 16 张在用表（另有 1 张退役表 `eval_results`）；`{"schema_version","rows"}` 契约 | 跑 `len(TABLES)`；读 `store.py::Store._load_for_write` | ✅ |
-| 3 | 67 个动作；32 条边；25 个写集格 | 跑 `capabilities` 现算 | ✅ |
+| 3 | 68 个动作；32 条边；25 个写集格 | 跑 `capabilities` 现算 | ✅ |
 | 4 | 八格名字与顺序 == docstring 表 | 跑 `DEFAULT_CHECKS`；`src/agentflow/closing.py` 的模块 docstring 表逐行 | ✅ |
 | 5 | 四态语义与 `verdict` 规则 | 读 `src/agentflow/closing.py` 的模块 docstring、`closing.py::machine_caliber` | ✅ |
 | 6 | `can_close` / `machine_pass` / `tri_state_exit_code` 同源 | 读 `closing.py::closing_verdict`；跑 lp-ball-15 收工 | ✅ |

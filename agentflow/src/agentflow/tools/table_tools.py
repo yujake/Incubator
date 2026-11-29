@@ -2363,14 +2363,17 @@ def _secretary_keys() -> frozenset[str]:
 
     换号理由那七格（`statementabandon.ABANDON_PARAM_KEYS`）也算"认得"：它们不是可写的
     列，而是 `Secretary.amend_statement_meta` 在写之前要判的那几格 —— 不列在这里，
-    它们会出现在 `dropped_keys` 读数里被当成"白给了"。
+    它们会出现在 `dropped_keys` 读数里被当成"白给了"。终态那一路的证据格
+    （`STATEMENT_RETIRE_PATCH_KEYS`：`construction` / `counterexample_valid` 等）同理。
     """
     try:
-        from ..secretary import STATEMENT_KEY_ALIASES, STATEMENT_PARAM_KEYS
+        from ..secretary import (STATEMENT_KEY_ALIASES, STATEMENT_PARAM_KEYS,
+                                 STATEMENT_RETIRE_PATCH_KEYS)
     except Exception:  # noqa: BLE001
         return frozenset()
     out = set(STATEMENT_PARAM_KEYS)
     out.update(_SA.ABANDON_PARAM_KEYS)
+    out.update(STATEMENT_RETIRE_PATCH_KEYS)
     for alts in STATEMENT_KEY_ALIASES.values():
         out.update(alts)
     return frozenset(out)
@@ -3173,12 +3176,68 @@ def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> To
 # 仍在注释里、且不在模型可见面上。
 @tool(
     "table.update",
-    "改一行：`statements` 只可改 status/kind/quote_reason（正文走登记）；放弃命题按四档给证据与理由，缺即拒。",
+    "改一行：statements 改 status/kind/quote_reason；放弃按四档给证据；"
+    "refuted 只经证伪通道：证伪论证稿 + V 签 → own.refute_by_sign。",
     _obj(
         {
             "table": _TABLE_PROP,
             "id": {"type": "string", "description": "要改的行主键"},
-            "patch": {"type": "object", "description": "只写要改的字段"},
+            "patch": {
+                "type": "object",
+                "description": ("只写要改的字段。改 `statements` 时：`status` / `kind` / "
+                                "`quote_reason` 就地改；**放弃**写 `{\"status\":\"abandoned\"}`"
+                                " + 顶层四档理由。**命题判错不在这里改**：`refuted` 只能经"
+                                "证伪通道（证伪论证稿 → 证伪形态 V 签 → "
+                                "`own.refute_by_sign`）；写 `{\"status\":\"refuted\"}` 或任何"
+                                "证伪证据格都会得到受控拒与指路（一个字节都不写）。"),
+                # 声明面与 `secretary_statement` 的白名单逐键对齐：这三格就地改
+                # （`STATEMENT_META_PATCH_KEYS`），下面四格是终态那一路的「证据格」
+                # （`STATEMENT_RETIRE_PATCH_KEYS`，只用来判证据，不是可写列）。
+                "properties": {
+                    "status": {
+                        # 这里**不写 `enum`**：`table.update` 是通用写口，`status` 的词表
+                        # 按表而异（statements 是 STATEMENT_STATUSES、lit_candidates 是
+                        # CANDIDATE_STATUSES …）。声明层的 enum 只能是一张表的词表，写上去
+                        # 就会把别的表的合法状态挡在参数校验（`param_error`）—— 实测：
+                        # `lit_candidates` 的 `{"status": "withdrawn"}` 被 statement 那一套
+                        # 词表拒掉，路由表里 withdraw 那条正路整条不通。逐表的词表由行类
+                        # `validate()` 在落盘前判（下面 `_build_row` 那一处）。
+                        "type": "string",
+                        "description": "这一行的状态（含 refuted / abandoned 两个终态）。"
+                                       "`refuted` 只能经证伪通道落，不在这里改。",
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "命题类（theorem / lemma / proposition / corollary / "
+                                       "conjecture / concept / definition）。",
+                    },
+                    "quote_reason": {
+                        "type": "string",
+                        "description": "这一行的理由正文；放弃 / 判错时不要手写时间戳。",
+                    },
+                    "construction": {
+                        "type": "string",
+                        "description": ("证伪的老证据格（历史形状）：今天 `table.update` **不收**"
+                                        "它 —— `refuted` 只能经证伪通道（证伪论证稿 → "
+                                        "证伪形态 V 签 → `own.refute_by_sign`）。给了它只会"
+                                        "得到受控拒与指路（`refute_requires_refutation_channel`）。"),
+                    },
+                    "counterexample_valid": {
+                        "type": "boolean",
+                        "description": ("反例实验那一路的配套格（历史形状）：`table.update` 不再"
+                                        "用它落 `refuted` —— 同上只能经证伪通道。"),
+                    },
+                    "hard_to_prove": {
+                        "type": "string",
+                        "description": ("「难以自证」那一档的理由（写在本 patch 里）；它不是终态，"
+                                        "`status` 不动。"),
+                    },
+                    "proof_no": {
+                        "type": "integer", "minimum": 1,
+                        "description": "`hard_to_prove` 指哪一份证明（缺省 1，写在本 patch 里）。",
+                    },
+                },
+            },
             "abandon_kind": {
                 "type": "string", "enum": list(_SA.ABANDON_KINDS),
                 "description": "换号理由的档（四档）：math_error（命题有实质数学错误）/ "
@@ -3281,6 +3340,17 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
     四档各有各的证据：math_error 要 `defect_ref`、difficulty 要 `difficulty`（`salvaged`
     可空：放弃之后按正常流程注册新命题是合法路径）、counterexample 要 `experiment_id`、
     space_too_large 要 `space`。
+
+    ## 标记为错误（`status="refuted"`）**不在这条路**（业主 2026-11-29 裁定）
+    `table.update(patch={"status": "refuted"})` 受控拒（`refute_requires_refutation_channel`），
+    拒信原文点名三步正路：证伪论证稿（`manuscripts/B/b-proof-<稿号>.md`）→ 送 V 拿对
+    那份论证的证伪形态签 → `own.refute_by_sign`。判据本体只有一处：
+    `secretary_statement_meta.refute_shortcut_refusal`（拒信也在那里）；这一笔在
+    `_direct_write_disposal` 之后、动盘之前就被兜底方拒，盘上一个字节都不变。
+    改前那套"三选一证据"（`defect_ref` / `experiment_id` / `construction`）不再能把一行推成
+    `refuted`：它们只是「哪一轮判词 / 哪一条反例触发了这次证伪」的读数，证伪稿与 V 签一样
+    不能少（裁定逐字：「refuted 类需要有证伪的证据，所以仍然需要**证伪稿**和**证伪形态
+    V 签**，**不准封**」——"不准封"指终态行仍能挂证伪稿，不是指这里可以留短路口）。
     """
     try:
         idf = _spec_of(table)["id_field"]

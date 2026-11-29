@@ -401,13 +401,13 @@ D_ATTACK_RECORD_DIR = "out/proofs/"
 # 为什么不是一条 `manuscripts/*/.*-proof-.*` 的大正则：
 #   · A / B 的 `manuscript:` 行已经按名字判，但名字档的拒信是「手稿形名字」；族级行
 #     要保的是「这一族只有框架能写」那句，两者是两档，拒信也不许互相顶掉；
-#   · `work/<角色>/` 是草稿面 —— A / B 对别人的草稿族要拒、E 对自己的 `work/E/e-num-`
-#     要放（判据 b 的正控）。大正则会把这两件事一起折平。
+#   · `work/<角色>/` 是草稿面 —— A / B 对别人的族要拒；E 自己的 `e-num-` 由 E 的写口落
+#     （判据 b 的正控）。族级锚只锚 A/B/F/M 的"别人的族"，不把 E 自己的写路折平。
 def _new_landing_rule(family: str) -> str:
     """族 ⇒ 它在新落点上的路径前缀规则（`prefix:<族目录>/<族>-`）。
 
     目录的唯一真身是 `manuscriptfamily.DIR_OF`（`f-proof` ⇒ `manuscripts/F`、
-    `e-num` ⇒ `work/E`），这里不另立第二份目录表。延迟 import 与
+    `e-num` ⇒ `manuscripts/E`），这里不另立第二份目录表。延迟 import 与
     `_manuscript_name_matches` 同一条理由：本模块被 `tools` 包在导入期拉起，
     这里不制造导入期环。
     """
@@ -416,24 +416,23 @@ def _new_landing_rule(family: str) -> str:
     return f"prefix:{dir_of(family)}/{family}-"
 
 
-#: A / B 要拒的四族新落点（三族正文 + `e-num` 草稿）。A / B 为什么也有 `e-num`：
-#: `work/E/e-num-*` 在 E 自己那一侧是草稿正控（可写），对 A / B 却是"别人的族"——
-#: 手写它等于替 E 落稿（旧落点 `reports/e-num-` 那一行是同一句话）。
+#: A / B 要拒的四族新落点（三族证明稿 + `e-num`）。A / B 为什么也有 `e-num`：
+#: 它是 E 的一族，对 A / B 就是"别人的族"—— 手写它等于替 E 落稿。
 NEW_LANDING_FAMILY_RULES: tuple[str, ...] = tuple(
     _new_landing_rule(fam) for fam in ("f-proof", "b-proof", "e-proof", "e-num"))
 
 #: E 自己那一族的新落点（`manuscripts/E/e-proof-`）：E 自己也不许手写。
 #: 与 A / B 的 `NEW_LANDING_FAMILY_RULES` 分开：那几行是"别人的族"这一档，
 #: 这一行是"你自己那一族也是框架产物"（2026-11-17 甲类点名的口径推到产出侧）。
-#: `work/E/e-num-*` 刻意不在这里：那是 E 的草稿面（`land_numeric_manuscript` 的落点，
-#: 读数进 `experiments` 表），本路口径下 E 写自己的草稿保持可写（判据 b 的正控）。
+#: `e-num` 刻意不在这里：它是 E 自己的普通数值族（`land_numeric_manuscript` 的落点，
+#: 读数进 `experiments` 表），由 E 的写口落、本路口径下保持可写（判据 b 的正控）。
 #: 报告 ⑤ 留开的另一格（G 的论文正文）已由 2026-11-22 G-ANCHOR 补上，见下一节。
 E_OWN_PROOF_PATH_RULES: tuple[str, ...] = (_new_landing_rule("e-proof"),)
 
 #: E 自己那一族在**两处落点**上的规则（旧落点 `reports/e-proof-` + 新落点
 #: `manuscripts/E/e-proof-`）。表里那两行各归各的批次（旧落点来自 AU2b 甲类、新落点来自
 #: E-ANCHOR），这里只是把"哪条规则用哪句拒信"收成一处：E 撞上自己那一族时，出路必须是
-#: E 自己的产出链（`E_OWN_PROOF_MESSAGE`：跑 `verify.run_experiment`、草稿 `work/E/`、
+#: E 自己的产出链（`E_OWN_PROOF_MESSAGE`：跑 `verify.run_experiment`、落点 `manuscripts/E/`、
 #: 记录进表），而不是 F / D 的规矩。
 #:
 #: 2026-11-22（REFUSAL-TEXT-2 ①）：改前分派只认 `E_OWN_PROOF_PATH_RULES`（新落点），
@@ -586,7 +585,7 @@ _BASE_RESERVED_ARTIFACT_TABLE: tuple[tuple[str, str], ...] = (
     ("A", f"prefix:{_RESERVED_DIR}/f-proof-"),
     ("A", f"prefix:{_RESERVED_DIR}/b-proof-"),
     ("A", f"prefix:{_RESERVED_DIR}/e-proof-"),
-    # 2026-11-08（业主三条裁定）：E 的普通数值手稿 `reports/e-num-<实验号>.md` 是**新族**、
+    # 2026-11-08（业主三条裁定）：E 的普通数值手稿（`e-num-*`）是**新族**、
     # 同样是框架渲染的 —— 与 e-proof 一样，A / B 不许手写（否则"B 的绿色通道按族名认稿"
     # 这条判据会被一份手写稿喂假内容）。
     ("A", f"prefix:{_RESERVED_DIR}/e-num-"),
@@ -872,8 +871,8 @@ E_OWN_PROOF_MESSAGE = (
     "`## 依赖` 三节都在那一步写），`## 证明` 那一节还要 V 的签。手写它等于把开稿、号段与 "
     "V 签一起跳过，而 B 的收录按 sha 认领会把这份手写稿当成真稿。"
     "要出这一份只有一条正路：跑 E 的穷举实验（`verify.run_experiment`；稿是回执里的 "
-    "`proof_manuscript`，不是入参）。你自己要写的：普通数值稿落草稿 "
-    "`work/E/e-num-<号>.md`、其余草稿写 `work/E/`，正文写 `manuscripts/E/`"
+    "`proof_manuscript`，不是入参）。你自己要写的：普通数值稿落 `manuscripts/E/e-num-<号>.md`、"
+    "其余草稿写 `work/<角色>/`，正文写 `manuscripts/E/`"
     "（`e-proof-` 这一族除外），记录型内容进表（`search_requests` / `experiments` / "
     "`attack_plans` / `review_findings`）。"
 )
@@ -962,7 +961,7 @@ def _producer_refusal(template: str, rel: str, family: str) -> str:
     """把族注入拒信模板 —— **唯一一处格式化**（三条模板共用，不再各写一份 if/else）。
 
     `producer` 来自 `PRODUCER_OF_FAMILY`，`landing` 来自 `manuscriptfamily.dir_of`
-    （`f-proof` ⇒ `manuscripts/F`、`e-num` ⇒ `work/E`），都是现读真身。
+    （`f-proof` ⇒ `manuscripts/F`、`e-num` ⇒ `manuscripts/E`），都是现读真身。
     """
     from ..manuscriptfamily import dir_of
 
@@ -2738,9 +2737,9 @@ def _atomic_write_bytes(target: Path, payload: bytes) -> None:
 #:
 #: 2026-11-22（REFUSAL-TEXT-2 ③④）：
 #: ③ 「`e-num-` 只对 D 拒」那句会被读反（读成"只有 D 不能写"），而实测（探针
-#:    `temp/refusaltext2/probe_before.py`）是：E 的草稿 `work/E/e-num-*` 可写（E 的正控），
-#:    A/B 换目录也拒，D 只拒旧落点 `reports/e-num-`（`notes/e-num-*` 放行）。改成点明
-#:    "`work/E/e-num-*` 只有 E 自己能写；别的角色一律拒"—— 期望值从表与落点闸现算，不写死。
+#:    `temp/refusaltext2/probe_before.py`）是：E 自己写 `e-num-*` 可写（E 的正控），
+#:    A/B 换目录也拒，D 只拒旧落点上的 `e-num-`（`notes/e-num-*` 放行）。改成点明
+#:    "`e-num-*` 只有 E 自己能写；别的角色一律拒"—— 期望值从表与落点闸现算，不写死。
 #: ④ `fs.edit` 的 `path` 说明原是一句「相对工作区根的路径」，矩阵只接在 `fs.write` 上 ⇒
 #:    两个写口的说明面不一致。现在两件共用这一个常量（同一份矩阵，不抄第二份）。
 #:
@@ -2766,7 +2765,7 @@ RESERVED_PATH_HINT = (
     "`work/<你的角色>/`、记录型内容进表；旧布局（2026-11-22 起不再支持）。"
     "保留面（`reserved_framework_artifact`）：以下都按**名字**判，换目录同样拒。"
     "① 四族手稿名 `f-proof-`/`b-proof-`/`e-proof-`/`e-num-`（产出角色 F / B / E / E）——"
-    "除 E 自己的 `e-num-` 一族（草稿落 `work/E/e-num-*`，只有 E 自己能写）之外，**任何角色"
+    "除 E 自己的 `e-num-` 一族（落 `manuscripts/E/e-num-*`，只有 E 自己能写）之外，**任何角色"
     "手写都拒**，产出角色自己那一族也一样（F 的 `f-proof-`、B 的 `b-proof-`、E 的 "
     "`e-proof-` 都由各自的动作渲染）。逐角色：A/B/D/F/G/L/M 四族全拒；E 拒 "
     "`f-proof-`/`b-proof-`/`e-proof-` 三族（`e-num-` 是它自己的族）。"
@@ -2799,8 +2798,8 @@ C_OWN_MANUSCRIPT_KIND = "c_may_only_write_its_own_manuscript"
 WRTITE_NUMBER_KIND = "manuscript_number_not_mine"
 
 #: 有"自己的一套稿号"的族（会写稿的角色各有一套；别的路径由保留表管）。
-#: 只收**正文手稿**族（`e-num` 是 E 的草稿面，不是"稿号"那一档：它的落点是 `work/E/`，
-#: 交稿由 E 自己的产出动作管，不在"一个角色一套稿号"这条政策里）。
+#: 只收**正文手稿**族（`e-num` 是 E 的普通数值族，不是"稿号"那一档：它由 E 自己的产出
+#: 动作落，不在"一个角色一套稿号"这条政策里）。
 ROLE_FAMILIES: tuple[str, ...] = ("f-proof", "b-proof", "e-proof",
                                   "a-report", "c-analysis", "d-research")
 

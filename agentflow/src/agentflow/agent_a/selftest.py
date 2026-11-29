@@ -109,7 +109,7 @@ def _selftest() -> int:
             for r in tx.rows("search_requests"):
                 if not r.get("done"):
                     r["done"] = True
-                    r["outcome"] = "no_results"
+                    r["outcome"] = "all_rejected"
                     r["claimed_by"] = None
                     r["lease_until"] = None
                     tx.upsert("search_requests", r, note="selftest_drain")
@@ -184,8 +184,11 @@ def _selftest() -> int:
         check("主路径：候选真的进了待裁列表（注册即待裁，不是被丢掉）",
               len(cands) == 1 and first_cand.get("status") == "pending"
               and LS.judged_state(first_cand) == "pending", f"candidates={len(cands)}")
-        check("主路径：请求以 no_results 收尾，且读数里写明'待裁 1 条'",
-              first.outcome == "no_results"
+        # 2026-11-29 裁定后：可下载的候选进了待裁列表 ⇒ 这一行「不收终局词」
+        # （`outcome=None`，等 A 逐条判收后由 `lit.admit_all` 收成 ok / all_rejected）。
+        # 改前这里写 `no_results`（"查无此文"），那是把"待判"读成"没有"。
+        check("主路径：候选待裁时请求不写终局词（outcome=None），且读数里写明'待裁 1 条'",
+              first.outcome is None and _req(st, "r-0002")["outcome"] is None
               and "待裁 1 条" in str(_req(st, "r-0002")["last_error"]),
               f"outcome={first.outcome}")
         check("主路径：没判过的候选根本没去下载（下载器一次都没被调用）",
@@ -296,10 +299,11 @@ def _selftest() -> int:
                      claimed_by="agent-A-other", lease_until=make_lease(900))
         c = AgentA(st, providers=[_StubProvider([_cand(title="never used")])], downloader=_Downloader(), config=cfg)
         fourth = c.run_once()
-        check("超过 max_attempts ⇒ 显式放弃并计入 gave_up（不是静默什么都不做）",
+        check("超过 max_attempts ⇒ 收成具体终局并计入 exhausted（不是静默什么都不做）",
               fourth.gave_up == 1 and fourth.request_id is None and fourth.skipped_reason == "no_claimable_request")
-        check("放弃是可读的终局：done=true + outcome=gave_up",
-              _req(st, "r-0004")["done"] is True and _req(st, "r-0004")["outcome"] == "gave_up")
+        check("试满上限是可读的具体终局：done=true + outcome=search_failed（下载不到）",
+              _req(st, "r-0004")["done"] is True
+              and _req(st, "r-0004")["outcome"] == "search_failed")
         check("'被有效租约占着'单独计数，且与'队列空了'是不同的 skipped_reason",
               fourth.skipped_lease_active == 1 and fourth.skipped_reason != "no_pending_request")
         check("被有效租约占着的行不会被抢走（claimed_by 原样保留）",

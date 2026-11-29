@@ -33,8 +33,60 @@ from .secretary_statement import (  # noqa: F401 — 这些名字由 secretary_s
 )
 
 
+#: 表外入口想把一行推成 `refuted` 时的受控拒码（唯一一处；业主 2026-11-29 裁定）。
+#:
+#: 为什么要有这一格（裁定逐字）：「refuted 类需要有证伪的证据，所以仍然需要**证伪稿**和
+#: **证伪形态 V 签**，**不准封**。」——"不准封"说的是终态行仍能挂证伪稿（那是证据），不是
+#: 说表外入口可以留。所以 `table.update(patch={"status":"refuted"})` 这条短路口关掉：
+#: 受控拒 + 指路，整笔不写。
+REFUTE_SHORTCUT_REFUSED = "refute_requires_refutation_channel"
+
+#: 短路口那一封拒信（模型读得到的原文；`table_tools` 把它原样带回）。
+#:
+#: 三条硬要求（业主 2026-11-29）：① 说清 `refuted` 只能经证伪通道；② 说清三步正路
+#: （证伪论证稿 → 送 V 拿对那份论证的签 → `refute_by_sign`）；③ **不得**出现
+#: "用 `table.update` 直接改"这种自相矛盾的指路。
+REFUTE_SHORTCUT_REFUSAL = (
+    "`refuted` 只能经证伪通道落下 —— `table.update` 不是它的入口（这一笔一个字节都没写）。\n"
+    "证伪一条命题要有两样东西：① 一份**证伪论证稿**（B 的 "
+    "`manuscripts/B/b-proof-<稿号>.md`；E 的反例由 F 写成理论论证、由 B 正常录入）；"
+    "② V 对**那份论证**的**证伪形态签**。\n"
+    "三步正路：F 起草证伪论证稿 → B 录入 → 送 V 拿对这份论证的签 → B 调 "
+    "`own.refute_by_sign(statement_id=..., manuscript=\"manuscripts/B/b-proof-<稿号>.md\")`；"
+    "系统把那份签翻译成这条命题的证伪签（`bits.evidence.refutation_sign`），"
+    "proof 栏换成该证伪论证、`status` 落 `refuted`、等级打「错误」。\n"
+    "`construction` / `defect_ref` / `experiment_id` 不是这条终态的证据：它们最多只是"
+    "「哪一轮判词 / 哪一条反例触发了这次证伪」的读数 —— 证伪论证稿与证伪形态 V 签一样不能少。"
+)
+
+
+def refute_shortcut_refusal(wanted: Mapping[str, Any],
+                            given: Mapping[str, Any]) -> dict[str, Any] | None:
+    """这一次表外改写是不是在要 `refuted`（唯一判据；None = 不是这一档）。
+
+    两个触发面都算（缺一个就漏一条短路）：
+
+    1. `status="refuted"` —— 显式要终态；
+    2. 只给 `construction` / `counterexample_valid` 而不给 `status` —— 改前这一笔会
+       被 `_retire_statement` 转成 `refute_statement`，一样能落 `refuted`（业主裁定
+       之前的旧形状）。今天它也进这一档。
+
+    `hard_to_prove`（「难以自证」）不是终态（status 不动），不受这一档管：它照旧经
+    `mark_hard_to_prove` 落优化栏。
+    """
+    wants_refuted = str(wanted.get("status") or "") == "refuted"
+    evidence = sorted(str(k) for k in given
+                      if str(k) in ("construction", "counterexample_valid"))
+    if not (wants_refuted or evidence):
+        return None
+    return {"refused": REFUTE_SHORTCUT_REFUSED,
+            "reason": REFUTE_SHORTCUT_REFUSAL,
+            "form": {"wanted_status": str(wanted.get("status") or ""),
+                     "evidence_keys": evidence}}
+
+
 class StatementMetaMixin:
-    """元数据改写与两个新终态（从 secretary.py 搬出的混入类）。"""
+    """元数据改写与两个终态（从 secretary.py 搬出的混入类）。"""
 
     def _abandon_reason_gate(self, row: Mapping[str, Any], wanted: Mapping[str, Any],
                              given: Mapping[str, Any]) -> dict[str, Any]:
@@ -167,54 +219,55 @@ class StatementMetaMixin:
         return {"quote_reason": marker, "form": form}
 
     def _retire_statement(self, *, sid: str, wanted: Mapping[str, Any],
-                          given: Mapping[str, Any], abandon_given: Mapping[str, Any],
+                          given: Mapping[str, Any],
                           role: str, task_id: str) -> dict[str, Any]:
-        """`refuted` / `hard_to_prove` 两个新终态的转调口（唯一实现不在本文件）。
+        """终态证据格的唯一受理点：`refuted` 受控拒，`hard_to_prove` 转调。
+
+        ## 2026-11-29（业主裁定）：这里的 `refuted` 分支关掉了
+        裁定逐字：「refuted 类需要有证伪的证据，所以仍然需要**证伪稿**和**证伪形态 V 签**，
+        **不准封**。」"不准封"说的是终态行仍能挂证伪稿（那是证据），**不是**说表外入口可以留。
+        所以这一格对 `refuted` 只剩一件事：受控拒 + 指路（判据 `refute_shortcut_refusal`，
+        拒信原文 `REFUTE_SHORTCUT_REFUSAL`）。改前这一格的 `else` 分支会把任何一笔
+        `status=refuted`（甚至只带 `construction` 的一笔）转给 `statementrefute.refute_statement`，
+        于是**没有证伪稿、没有 V 签**也能落终态 —— 那条短路正是本批关掉的东西。
+
+        `refute_statement` 因此不再有第二个生产调用方：唯一的生产入口是
+        `refutation.refute_by_sign`（把 V 签翻译成证伪签的那条通道）。判据见
+        `tests/test_refuted_shortcut_is_closed.py` 的 d（AST 现算调用图）。
+
+        ## `hard_to_prove`（「难以自证」）不受影响
+        它不是终态（`status` 不动，只写优化栏 `bits.evidence.hard_to_prove_by_proof`），
+        仍由 `statementrefute.mark_hard_to_prove` 落盘：两件事都要动 `bits`，而 `bits`
+        是派生面，`STATEMENT_META_PATCH_KEYS` 的白名单里没有它（也不该有）。
 
         ## 为什么另立一格而不是塞进 `amend_statement_meta` 那笔事务
-        两件事都要动 `bits`（作废载荷 / 优化栏口袋），而 `bits` 是派生面：
-        `STATEMENT_META_PATCH_KEYS` 的白名单里没有它，也不该有（否则通用写口就能
-        绕开 `evidencebits` 的推导）。所以这一格只做三件本层该做的事：判"一次只交
-        一件"、判 role/task 那一侧的形状、把读数翻成本层既有的返回形状；写盘由
-        `statementrefute` 在它自己的事务里做完（受控拒 = 一个字节都没写）。
+        这一格只做本层该做的事：受控拒 / 判 role/task 那一侧的形状 / 把读数翻成本层
+        既有的返回形状；写盘由 `statementrefute` 在它自己的事务里做完（受控拒 = 一个
+        字节都没写）。
 
-        ## 三条形状拒（都在转调之前）
-        - 同时给 `status="refuted"` 与 `hard_to_prove` ⇒ 拒：两个终态不能一笔办；
-        - `status="refuted"` 又给 `abandon_kind` ⇒ 拒：证据格本身就是档
-          （`defect_ref` / `construction` ⇒ math_error，`experiment_id` ⇒ counterexample），
-          再给一个档名会让"凭哪一条"有两个说法；
-        - `hard_to_prove` 的基理由空 ⇒ 拒（由 `mark_hard_to_prove` 给码，这里不另判）。
+        ## 形状拒
+        - `hard_to_prove` 的基理由空 ⇒ 拒（由 `mark_hard_to_prove` 给码，这里不另判）；
+        - 只带 `proof_no`（没有 `hard_to_prove`）⇒ 拒「没说要做哪一件」，不猜。
         """
         from . import statementrefute as _SR
 
-        wants_refuted = str(wanted.get("status") or "") == "refuted"
-        wants_hard = "hard_to_prove" in given
-        if wants_refuted and wants_hard:
-            return {"checked": False, "amended": False, "refused": "retire_two_in_one_patch",
-                    "reason": ("这一笔同时要 `status=refuted` 与「难以自证」⇒ 两件事拆开交："
-                               "refuted 是终态（命题错了），难以自证不是终态（命题留着、"
-                               "只是这一份优化不出来）"),
-                    "stmt_id": sid, "changes": [], "row": {}, "form": {}}
-        if wants_refuted and "abandon_kind" in abandon_given:
-            return {"checked": False, "amended": False, "refused": "refute_kind_not_needed",
-                    "reason": ("标记为错误不用另给 `abandon_kind`：证据格本身就是档 —— "
-                               "`defect_ref` / `construction` 是「数学错误」，"
-                               "`experiment_id` 是「发现反例」。一次只认一种说法"),
-                    "stmt_id": sid, "changes": [], "row": {}, "form": {}}
+        gate = refute_shortcut_refusal(wanted, given)
+        if gate is not None:
+            return {"checked": False, "amended": False, "already": False,
+                    "stmt_id": sid, "changes": [], "row": {}, **gate}
+        if "hard_to_prove" not in given:
+            return {"checked": False, "amended": False, "already": False,
+                    "stmt_id": sid, "changes": [], "row": {},
+                    "refused": "retire_terminal_unspecified",
+                    "reason": (f"这一笔带了终态证据格 {sorted(str(k) for k in given)} "
+                               "却没说要做哪一件：`refuted` 只能经证伪通道"
+                               "（证伪论证稿 → 证伪形态 V 签 → `own.refute_by_sign`）；"
+                               "「难以自证」写 `hard_to_prove`（`status` 不动）"),
+                    "form": {}}
         actor = f"secretary-{self.role}"
-        if wants_hard:
-            got = _SR.mark_hard_to_prove(
-                self.store, statement_id=sid, basis=given.get("hard_to_prove"),
-                proof_no=given.get("proof_no") or 1, actor=actor)
-        else:
-            got = _SR.refute_statement(
-                self.store, statement_id=sid,
-                reason=abandon_given.get("abandon_basis"),
-                experiment_id=abandon_given.get("experiment_id", ""),
-                construction=given.get("construction", ""),
-                defect_ref=abandon_given.get("defect_ref", ""),
-                counterexample_valid=given.get("counterexample_valid"),
-                actor=actor)
+        got = _SR.mark_hard_to_prove(
+            self.store, statement_id=sid, basis=given.get("hard_to_prove"),
+            proof_no=given.get("proof_no") or 1, actor=actor)
         out = dict(got)
         out.setdefault("amended", False)
         out["task_id"] = str(task_id or "")
@@ -326,14 +379,16 @@ class StatementMetaMixin:
                     "「为什么还没查」后重交（空串不是一种理由）"))
                 return out
             wanted["quote_reason"] = text
-        # ---- 2026-11-13（业主裁定）：两个新终态转调唯一实现 ------------------------
+        # ---- 2026-11-13（业主裁定）：终态证据格不落进下面那一笔事务;
+        # 2026-11-29（业主裁定）：其中 `refuted` 只受控拒、不落盘。
         #
         # 为什么必须在这里分出去、不能落进下面那一笔：`_abandon_reason_gate` 只认
         # `status="abandoned"`（其它目标直接返回空字典）⇒ 一条 `status="refuted"` 的
-        # patch 会绕过全部证据判据、把一行直接推成"被证否"而拿不出任何凭据。
+        # patch 会绕过全部证据判据。今天它不会被落成终态：`_retire_statement` 的第一件事
+        # 就是 `refute_shortcut_refusal` 受控拒并指路到证伪通道（`refutation.refute_by_sign`），
+        # 整笔不写。`hard_to_prove` 仍照旧落优化栏。
         if retire_given or str(wanted.get("status") or "") == "refuted":
             return self._retire_statement(sid=sid, wanted=wanted, given=retire_given,
-                                          abandon_given=abandon_given,
                                           role=role, task_id=task_id)
         try:
             with self.store.tx("statements", actor=f"secretary-{self.role}",

@@ -174,7 +174,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
                            "external_lit（论文里的）⇒ 必须给 source_lit_id + page_range；"
                            "own_result（我们自己的）⇒ 必须给 doc_id 或 line_range 之一，"
                            "**并且**交一份证明手稿（`proof_manuscript`；在册命题也给稿）；"
-                           "交的是 E 的普通数值手稿（`work/E/e-num-<实验号>.md`）时例外："
+                           "交的是 E 的普通数值手稿（`manuscripts/E/e-num-<E稿号>.md`）时例外："
                            "出处就是那条实验行，不用 doc_id / line_range，把那份稿交给 `proof_manuscript` 即可"},
                 # 自产概念在动作面本来没有入口：`kind="concept"` + `origin="own_result"`
                 # 会被硬拒，而参数面没有 `self_authored` 可传 ⇒ 「从零起的工作区自己定义
@@ -248,7 +248,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
                                      "给的是**工作区相对路径**而 `statement_full` 留空时，这一笔按"
                                      "「手稿路径收录」—— **这条指针支只收 `manuscripts/<角色>/` 下的规范名**："
                                      "`manuscripts/F/f-proof-…` / `manuscripts/B/b-proof-…` / `manuscripts/E/e-proof-…` / "
-                                     "`work/E/e-num-…`；`notes/…` 是 `legacy` 档（目录不是 `manuscripts/`）⇒ "
+                                     "`manuscripts/E/e-num-…`；`notes/…` 是 `legacy` 档（目录不是 `manuscripts/`）⇒ "
                                      "受控拒 `manuscript_legacy_name`，要让 B 收它得走 B 自己带 "
                                      "`statement_full` 的自登记支、并由它改写成 `manuscripts/B/b-proof-…`。"
                                      "命题取 `## 命题`、证明取 `## 证明`、`kind` 取稿头"
@@ -319,7 +319,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "proof_sha256 / proof_authors / stmt_id）：它们由框架洗、由签现算、或是写口回执。`mode=apply` "
         "刻意不跑同一性判定 —— 录到哪一条由你点名的 `target_stmt_id` 决定，工具不会把这一笔并到别的行。",
         _obj({
-            "manuscript": {**_S, "description": "工作区相对路径；只收 `manuscripts/<角色>/` 下过族表的规范名（`f-proof-*` / `b-proof-*` / `e-proof-*`；`e-num-*` 归 `work/E/`）；`notes/` 与 `-v2` 是 legacy（可 preview、不可收录）"},
+            "manuscript": {**_S, "description": "工作区相对路径；只收 `manuscripts/<角色>/` 下过族表的规范名（`f-proof-*` / `b-proof-*` / `e-proof-*` / `e-num-*`；后两族同住 `manuscripts/E/`）；`notes/` 与 `-v2` 是 legacy（可 preview、不可收录）"},
             "target_stmt_id": {**_S, "description": "录入位置：录到**哪一条**命题（`statements.stmt_id`）。`mode=apply` / `preview` 必填；`mode=register` 必须空"},
             "cells": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": list(_MI.INGEST_CELLS)},
                       "description": "录入格（闭集）。`mode=register` 缺省按族给全（f/e-proof: statement_full+proof_text+dependencies；e-num: statement_full+numeric_evidence）；每族只收它允许的格（e-num 不收 proof_text）"},
@@ -365,6 +365,47 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "dict（ok / checked / refused / why / source_path / path / manuscript_id / cleared / "
         "signed_before / signed_after / matched_by …）",
         side_effect="write_local", handler_name="open_polish_copy", external="none",
+    ),
+
+    # ---- `refute_by_sign`：证伪通道的模型面入口（2026-11-29 对齐既有设计）---------
+    # 库层通道 2026-11-13 就落成了（`refutation.refute_by_sign` 九步），那份 commit 把
+    # 声明面逐字留给下一笔：「`specs/b.py` 新动作（FC-27，p282）+ `AgentB` 上的转调方法
+    # + 两份 golden 快照重冻 + B 的 policy 文案」。本次只补"声明面 + 转调方法 + 文案"
+    # （goldens 与版本按业主口径「全修完一起抬」）；名字逐字取库层唯一入口的名字，判据一条不复刻（见 `agent_b/refute_by_sign.py`）。
+    ActionSpec(
+        "B", "refute_by_sign",
+        "判一条命题为错误（refuted）的**唯一正路**：锁「被证伪的命题号」+「证伪论证稿」"
+        "（`manuscripts/B/b-proof-<B稿号>.md`，V 已对**那份正文**签过）⇒ 走证伪通道。"
+        "通道把 V 的签翻译成证伪签，把 `proof` 栏替换成证伪论证（旧正文按号进 `proof_history`）、"
+        "`status` 落 `refuted`、等级打「错误」（证伪签在则否决其它等级）。"
+        "**先有证伪稿、再拿证伪形态 V 签，最后才走这一格**；不许用 "
+        "`table.update(patch={\"status\":\"refuted\"})` 跳过稿与签（那样没有证伪签）。",
+        _obj({
+            "statement_id": {**_S, "description":
+                             "被证伪的那条命题号（`statements.stmt_id`），必须已经在册；"
+                             "全程锁它 —— 不重定向、不按正文猜"},
+            "manuscript": {**_S, "description":
+                           "证伪论证稿路径，只收 `manuscripts/B/b-proof-<B稿号>.md`"
+                           "（`b-proof` 族）；**必须正是 V 签盖住的那一份正文**"},
+            "proof_no": {**_I, "minimum": 1, "description":
+                         "替换第几份正文：缺省 1（canonical 的 `proof_text`）；"
+                         ">1 换 `proofs[]` 里对应那条（找不到 ⇒ 受控拒）"},
+            "reason": {**_S, "description":
+                       "可选：一句话说明为什么判错（只进返回的 `reason`，不参与判据）"},
+        }, ("statement_id", "manuscript")),
+        "dict（checked / wrote / already / refused / why / statement_id / manuscript / "
+        "proof_no / sha / ledger / at / sign / grade / old_sha / changes / deps / reason）"
+        "；写成后 `status=refuted`、proof 栏换成证伪论证、等级「错误」"
+        "；受控拒码与证伪通道的码表逐键同名："
+        "`refutation_missing_id` / `no_store` / `refutation_missing_manuscript` / "
+        "`refutation_bad_manuscript` / `refutation_unknown_statement` / "
+        "`refutation_on_retired` / `refutation_state_unreadable` / "
+        "`refutation_not_a_proposition` / `refutation_draft_unreadable` / "
+        "`refutation_proof_absent` / `refutation_dependency_section_missing` / "
+        "`refutation_dependency_section_unreadable` / `refutation_sign_unreadable` / "
+        "`refutation_not_signed` / `refutation_sign_missing` / "
+        "`refutation_unknown_proof_path`",
+        side_effect="write_local", handler_name="refute_by_sign", external="none",
     ),
 )
 
@@ -516,6 +557,27 @@ SPEC = AgentSpec(
             "且改 `status=abandoned` 时**会触发作废**（`v-resubmit` 项随之 `done` + `expired`）；"
             "正文仍需走证明入口。"
             "这三格是 `table.update` 的 `patch` 里的列，不是调用参数 —— 顶层必填是 `table` / `id` / `patch`。",
+            # 2026-11-29 对齐（业主 2026-11-13 既有设计 + 本次裁定逐字「refuted 类需要有
+            # 证伪的证据，所以仍然需要证伪稿和证伪形态 V 签，不准封」）：判错只走证伪通道
+            # `refutation.refute_by_sign` 的模型面入口 `own.refute_by_sign`；状态词仍是
+            # `errorstate.ERROR_WORD`（今天 refuted），等级由证伪签现算「错误」。
+            # 判据：`tests/test_refute_by_sign_alignment.py` 的 e。
+            "**命题本身被判错（V 的判词指到命题：假设缺失 / 表述为假 / 反例打掉命题）时，只有一条正路 —— 走证伪通道**："
+            "① **写证伪论证稿（b-proof）**：由你发起，落 `manuscripts/B/b-proof-<B稿号>.md`"
+            "（论证可派 D 再下派 F 起草；E 的反例也让 F 拿着它写理论论证），"
+            "`## 依赖` 照常写（形式要有、可为空），稿里的依赖面写清它引了哪几条；"
+            "② **送 V 拿证伪形态 V 签**：派 V `verify_proof`，`proof_manuscript` 点**那份证伪论证稿** —— "
+            "签必须盖在那一份正文上（`signed` 是唯一凭据，盖在旧证明上不算）；"
+            "③ **走证伪通道**：`own.refute_by_sign(statement_id=<被证伪的命题号>, manuscript=<那份 b-proof 稿>)`。"
+            "通道把 V 的签翻译成证伪签，把 `proof` 栏替换成证伪论证（旧正文按号进 `proof_history`）、"
+            "`status` 落 `refuted`、等级打「错误」（证伪签在则否决其它等级）。"
+            "**不许用 `table.update(patch={\"status\":\"refuted\"})` 跳过证伪稿与签**：那样落下的「错误」没有"
+            "`bits.evidence.refutation_sign`，读数分得出两种作废凭据。V 的判词行（`verifications/<号>.jsonl#v-…`）"
+            "只回答「哪一轮判词触发了这件事」，它不是证伪证据本身。"
+            "确实只能放下时才是另一条路：`patch={\"status\":\"abandoned\"}` + `abandon_kind=\"math_error\"` + "
+            "`defect_ref` + `abandon_basis`（点名 `defect_step`）。"
+            "**这两条之外，不许把「改过表述的命题」当成同一条命题的第二份证明挂上去**：命题没变、只是另给一份证明，"
+            "才按多证明路径各开一份稿；命题本身被判错时，第二份稿不是新证明，是另一条命题（旧行必须先 refuted / abandoned）。",
             # 2026-11-28（DEDUP4）：文献侧先登记再签 / F 产的证明天生带签 / 改写要重签 /
             # 「改写是正确动作」这几条已并进 `b_sign_policy.SIGN_INGEST_AUTHORITY`（唯一
             # 权威表述）；`*SIGN_SUBMIT_POLICY` 摊回的就是它 + 收工门按签拦那一条。

@@ -66,15 +66,15 @@ E_FAMILY_AUTHORITY: str = (
     "`proof_text` 只原样收 `## 证明` 那一节的穷举论证（程序地址去实验行的 `code_path` 读、"
     "程序设计住 `observations[\"design\"]`，都不许再塞进 `proof_text`），"
     "**没有 V 签照旧整笔拒**（`proof_needs_third_party_signature`），签了才到 `theorem`。"
-    "`work/E/e-num-<实验号>.md` 是普通数值档 —— `## 命题` / `## 数值结果`："
+    "`manuscripts/E/e-num-<E稿号>.md` 是普通数值档 —— `## 命题` / `## 数值结果`："
     "只从 `## 命题` 取命题（调用方另传的 `statement_full` 会被它覆盖），"
     "`## 数值结果` 与别的节一个字都不录，`proof_text` 留空、`evidence_kind` 落 "
     "`cross_check`、等级 `strong_conjecture`，**不过 V（绿色通道）**；"
     "这一档不收 `doc_id` / `line_range`（出处就是那条实验行），`kind` 写 `conjecture`。"
     "绿色通道只认 E 的 `e-num-*`（F / B / e-proof 走原路），收录那一刻仍过**一次**"
     "命题形态闸（`secretary:B` 判「条件 → 结论」；判不过 ⇒ `proposition_form_refused`）。"
-    "`e-num` 仍是 **family**，但它不是正文手稿、也不是签载体（读数进 `experiments` 表、"
-    "草稿在 `work/E/`）；D 提交「有数值实验支持的强猜想」走的就是它。"
+    "`e-num` 仍是 **family**，它不是签载体、也不是「正文证明稿」（读数进 `experiments` 表、"
+    "与 `e-proof` 同住 `manuscripts/E/`）；D 提交「有数值实验支持的强猜想」走的就是它。"
 )
 
 #: 非平凡性档位 T0–T4 的唯一权威表述（TB-5）。
@@ -203,7 +203,7 @@ STAGE_TWO_DUTY: str = (
     "文献整理：第一阶段是快录 —— E/F 侧交来的成果几乎自动录入"
     "（机械录入：证明原文 ＋ 那一份已有的 V 签；只有「自己分析引文落稿」那一档要花力气）；"
     "第二阶段（逐个优化）是你的主职，**自驱、不必等 M 派** —— "
-    "洗稿 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。")
+    "优化 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。")
 
 #: 方法学那一条（PA4 规矩 5：一条结果怎么登记成可复核的台账条目）。
 #:
@@ -212,10 +212,10 @@ STAGE_TWO_DUTY: str = (
 #: （`specs/b.py` 在 policy 开头用 `*B_METHOD_POLICY` 原样摊回）。
 #:
 #: 2026-11-29（收口 F / 判据 `test_the_delivery_state_is_checkable.py::test_*[B]`）：
-#: 2026-11-28 的 DEDUP4 把原来的 ④ 洗稿走完整链删掉、⑤ 自检改号成 ④，方法学只剩 4 步
+#: 2026-11-28 的 DEDUP4 把原来的 ④ 优化走完整链删掉、⑤ 自检改号成 ④，方法学只剩 4 步
 #: （判据下限 5），`own.open_polish_copy` 这个锚点也跟着从方法学里消失（它仍在
 #: `STAGE_TWO_AUTHORITY` 的正文里，但"方法学"这一条读不到第 4 步了）。这里把它按**一步**
-#: 补回：方法学要的是"洗稿在整条方法里的位置与它的入口"，三步的细节仍只由
+#: 补回：方法学要的是"优化在整条方法里的位置与它的入口"，三步的细节仍只由
 #: `STAGE_TWO_AUTHORITY` 一处权威表述承担 —— 所以这一步写成入口 + 指回权威，不重抄细节。
 B_METHOD_POLICY: tuple[str, ...] = (
     "**方法学（一条结果怎么登记成可复核的台账条目）**：① 先定位再登记 —— 在原文里逐字找到那一句"
@@ -225,7 +225,7 @@ B_METHOD_POLICY: tuple[str, ...] = (
     "出处（`statements.source_lit_id` 与 `statements.page_range`）；关系行要有 "
     "`relations.quote` 与 `relations.page_range`；③ 逐字回验：`statements.quote_verified` 与 "
     "`relations.quote_verified` 只认回验得到的 true / false / 未核到 三态，不许自报「核过了」；"
-    "④ 洗稿走完整链：`own.open_polish_copy` 开副本 → 洗 → 派 V 重签 → 精准替换"
+    "④ 优化走完整链：`own.open_polish_copy` 开副本 → 优化 → 派 V 重签 → 精准替换"
     "（旧正文进 `proof_history`、`optimized_by_proof` 记 true），签没到就不许替换 —— "
     "做哪几份只看逐份的 `optimized` 那一格，三步的入口与判据见 policy 的「二阶段（逐个优化）」"
     "那一条（那一条是这三步的唯一权威表述，这一节只点出它在方法里的位置）；"

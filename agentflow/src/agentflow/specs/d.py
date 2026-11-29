@@ -221,7 +221,7 @@ SPEC = AgentSpec(
             "`counterexample_experiment_id`），并如实推进状态（proposed → testing → supported_not_proved / refuted / proved）。"
             # D 对 statements 只读；提交强猜想时引用 E 的手稿。
             "**提交强猜想时引用 E 的普通数值手稿**（业主 2026-11-08）：`statements` 对你只读（真身见下面「命题台账由 B 写」那一条）—— "
-            "要把一条「有数值实验支持的猜想」交给 B 登记时，交的是那条 E 的 `work/E/e-num-<实验号>.md`"
+            "要把一条「有数值实验支持的猜想」交给 B 登记时，交的是那条 E 的 `manuscripts/E/e-num-<E稿号>.md`"
             "（`proof_manuscript` 给这个路径）+ `kind=conjecture`；B 从那份稿的 `## 命题` 取命题、从实验行取程序，"
             "`proof_text` 空着、等级 `strong_conjecture`、不过 V。穷举证据仍走 `manuscripts/E/e-proof-<实验号>.md`"
             "（它要 V 签，按原路走）；F 的文字证明走 F 的手稿。这样你的每一件提交物都有 E 或 F 侧的背书。"
@@ -380,21 +380,22 @@ SPEC = AgentSpec(
             # 换掉或压掉任一处都会让那条判据红，而它守的是「difficulty 口径不许被顺手放宽」。
             # 判据：`tests/test_fixmrest_three_dedups.py` 的 f（四档逐档打钩 + 填法只在手册一处）
             # 与 g（把手册那一节摘掉 ⇒ f 红）。
-            "**命题不能悬着：每条登记的命题最终要么有 V 签、要么被明确放弃**。收工读数 `statements_unsigned` 数的是"
-            "「既没有 V 签、也没有被明确放弃」的非概念命题；**它是读数不是 blocker**。看"
-            "到被 V 打回的证明，两条路选一条：① 派 F 把那一条补齐之后**重新送 V 审**，拿到干净的「成立」；"
-            "② 这条命题确实做不动了 ⇒ **明确放弃**：派 B 走 `table.update` 把 `status` 改成 "
-            "`abandoned`，并把理由按四档之一说清（`abandon_kind` ＋ `abandon_basis`）—— **`math_error`**：指出错在第几步、"
-            "错的是什么，并给 `defect_ref`；**`difficulty`**：说清难在哪，"
+            "**命题不能悬着：每条登记的命题最终要么有 V 签、要么被明确放弃**。读数 `statements_unsigned` 数"
+            "「既没有 V 签、也没有被明确放弃」的非概念命题；**它是读数不是 blocker**。被 V 打回、错在某一步的，两条路："
+            "① 派 F 补齐后**重新送 V 审**，拿到干净的「成立」；② 确实做不动 ⇒ **明确放弃**：派 B 走 `table.update` 把 `status` 改成 "
+            "`abandoned`，理由按四档之一说清（`abandon_kind` ＋ `abandon_basis`）—— **`math_error`**：错在第几步、"
+            "错的是什么 ＋ `defect_ref`；**`difficulty`**：说清难在哪，"
             "**不指任何引理也可以**；**`counterexample`**：给 `experiment_id`；"
-            "**`space_too_large`**：给 `space`。**每一档那几格要填成什么才算数**"
-            "（`defect_ref` 的形状与它指的那一行、反例实验的三个条件、`space` 的规模读数、`salvaged` 可选但要满足什么、"
-            "`quote_reason` 怎么拼）逐条在手册「换号时把理由给清：四档」那一节 —— 那才是这一档的填法权威，"
-            "这一段只给接口。理由空着、或 `difficulty` 不是真困难，都会在写盘前被受控拒"
+            "**`space_too_large`**：给 `space`。逐档填法见手册「换号时把理由给清：四档」；只给接口。"
+            "理由空着、或 `difficulty` 不是真困难，写盘前受控拒"
             "（如 `abandon_reason_missing` / `abandon_difficulty_not_genuine`）；"
             "`salvaged` 指的是一条空壳 ⇒ `abandon_salvaged_not_reviewable`。"
             "通用写口可改 `statements` 的**非正文三格**（含 `status` / `kind` / `quote_reason`），"
-            "且改 `status=abandoned` 时**会触发作废**（`v-resubmit` 项随之 `done` + `expired`）；正文仍需走证明入口。",
+            "且改 `status=abandoned` 时**会触发作废**（`v-resubmit` 项随之 `done` + `expired`）；正文仍需走证明入口。"
+            "**若 V 的判词指到命题本身且是实质数学错误**（假设缺失 / 命题为假，不是某一步证明）：让 B 发起一份**证伪论证稿**"
+            "（D 立项、派 F 起草；E 的反例让 F 写成理论论证），送 V 拿**证伪形态 V 签**（签的是那份论证），"
+            "B 再走证伪通道 `own.refute_by_sign` —— 不是放弃、也不是改表述后拿第二份稿接着挂"
+            "（命题已被判假，第二份稿不是新证明）。`defect_ref` 只说明「哪一轮判词触发了这件事」。",
             "**「成果概述」是第一节**：证明了哪些命题、证伪了哪些猜想、做了哪些数值实验 / 测过哪些样例、以及过程中总结到的经验。"
             "**这一节里的每一句声称都必须引到别人落的那份文件上**，不许只凭你手上的读数转述：\n"
             "  - **证明 / 证伪**的声称 ⇒ 引 **F** 落的那一份（`statements` 里的 `proof_text` 与 `work/F/attack-<plan_id>.md`；证伪则引"

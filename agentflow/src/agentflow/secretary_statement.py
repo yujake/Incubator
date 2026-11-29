@@ -429,14 +429,17 @@ STATEMENT_ABANDON_PATCH_KEYS: tuple[str, ...] = (
     "experiment_id", "space")
 
 
-#: 另外两个终态（2026-11-13 业主裁定）随 `table.update` 交上来的那几格。
+#: 终态那一档随 `table.update` 交上来的证据格（2026-11-13 起；2026-11-29 收窄）。
 #:
-#: - `status="refuted"`（标记为错误）：证据三选一 —— `defect_ref` / `construction` /
-#:   `experiment_id`（前两格里的 `defect_ref` / `experiment_id` 与放弃那几格同名同义，
-#:   所以只在下面补 `construction` 与 `counterexample_valid`），理由正文复用
-#:   `abandon_basis`；
+#: - `status="refuted"`（标记为错误）：**不再接受**（业主 2026-11-29 裁定逐字：
+#:   「refuted 类需要有证伪的证据，所以仍然需要**证伪稿**和**证伪形态 V 签**，**不准封**。」
+#:   "不准封"指终态行仍能挂证伪稿，**不是**指表外入口可以留）。今天这一格写什么都不落
+#:   `refuted`：`secretary_statement_meta.refute_shortcut_refusal` 受控拒并指路到证伪通道
+#:   （`refutation.refute_by_sign`：证伪论证稿 + 证伪形态 V 签）。`construction` /
+#:   `counterexample_valid` 因此只保留为"这一笔是在要 `refuted`"的识别格 —— 给了它们，
+#:   这一格同样进受控拒，不会转成终态；
 #: - `hard_to_prove`（「难以自证」）：它的值是那句理由，另可给 `proof_no` 指哪一份
-#:   （缺省 1：引文侧的行只有一份证明）。
+#:   （缺省 1：引文侧的行只有一份证明）。它不是终态，`status` 不动。
 #:
 #: 与 `STATEMENT_ABANDON_PATCH_KEYS` 同一条纪律：它们不是可写列，判过之后落进
 #: `bits` / `quote_reason` 的口袋里；多给一格就受控拒（一个字节都不写）。

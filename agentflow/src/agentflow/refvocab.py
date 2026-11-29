@@ -462,7 +462,8 @@ def _verification_rows(root: Path, target: str, cache: dict[Any, Any]) -> dict[s
 
 
 def _manuscript_index(root: Path, cache: dict[Any, Any]) -> dict[str, Any]:
-    """三族正文目录（`manuscripts/F|B|E/`）+ `e-num` 的 `work/E/` ⇒ 在盘证明稿索引。
+    """四族手稿目录（`manuscripts/F|B|E/`；`e-proof` / `e-num` 同住 `manuscripts/E/`）
+    ⇒ 在盘证明稿索引。
 
     目录不写字面量：逐族取 `manuscriptfamily.dir_of(family)`（族 → 目录的唯一真身）。
     一个目录都不在盘上 ⇒ `checked=False`（读不到 ≠ 没有这一份稿）；有至少一个在盘上

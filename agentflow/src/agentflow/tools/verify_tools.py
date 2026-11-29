@@ -790,7 +790,7 @@ def _verify_detect_verifier():
 @tool(
     "verify.run_experiment",
     (
-            "登记一条实验记录；穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签），普通数值 `work/E/e-num-<实验号>.md`（不需 V 签）。"
+            "登记一条实验记录；穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签），普通数值 `manuscripts/E/e-num-<E稿号>.md`（不需 V 签）。"
             ),
     {
            "type": "object",
@@ -923,7 +923,7 @@ def _verify_detect_verifier():
     # （`test_no_tool_returns_a_top_level_key_it_does_not_declare` 会红）。
     # 键清单从实现的真返回读出（`tests/test_tools_returns_declaration.py` 的探针那条路）。
     # 2026-11-08（业主裁定「E 侧普通数值实验也需写报告」）：普通数值实验（非穷举）
-    # 也落一份 `reports/e-num-<实验号>.md`（命题 + 数值结果，不过 V），返回值再多三格 ——
+    # 也落一份 `manuscripts/E/e-num-<E稿号>.md`（命题 + 数值结果，不过 V），返回值再多三格 ——
     # `numeric_manuscript`（D 提交「有数值实验支持的强猜想」时指的那一格，与
     # `proof_manuscript` 不重名、不混用）/ `numeric_manuscript_sha256` /
     # `numeric_manuscript_problems`。同样只加不减：没有这一段实验时三格是空串 / 空表，

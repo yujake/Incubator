@@ -65,8 +65,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "（checked / finished / unfinished_count / items / why）—— `finished=false` ⇒ 这条计划的稿还没拿到"
         " V 签、不许进终态，下一拍是派 V 或按 findings 改稿；`plan_status_reopened`（原先的终态不成立、"
         "这一轮按推进态继续时给原状态）；**product 那一支被受控拒 manuscript_frozen 时**，"
-        "refusal.next_step 说清下一步：这一份已经拿签、只读 —— 别就地改它；要写第二份证明就另开"
-        "一份稿（新稿号），要润色已签正文则走 B 的 open_polish_copy（复制成 B 号稿））",
+        "refusal.next_step 说清下一步：这一份已经拿签、只读 —— 别就地改它；**命题没变、只是要写第二份证明**"
+        "就另开一份稿（新稿号），要润色已签正文则走 B 的 open_polish_copy（复制成 B 号稿）；命题本身被判错时"
+        "不是第二份证明：由 B 发起一份**证伪论证稿**（你起草「P 不成立」的论证；E 的反例也由你写成理论论证），"
+        "V 对**那份论证**签（证伪形态 V 签），B 再走证伪通道 `own.refute_by_sign`；旧行落了 refuted / abandoned 之后才是另一条命题）",
         side_effect="write_local", handler_name="step",
     ),
 
@@ -203,7 +205,10 @@ SPEC = AgentSpec(
             # `tests/test_v_unregistered_manuscript_review.py`。
             "**证明写完之后由你派 V 审这一份证明稿（proof manuscript）**（`framework_summon` 形状：`role=\"V\"`，`task` 写清要审**哪一份** —— "
             "**只能点 `F.step` 返回的 `manuscript_path`**：`manuscripts/F/f-proof-<你的稿号>.md`（**稿号是你自己的**，"
-            "不用命题号、不用计划号；同一份稿改稿仍是同一个稿号；**要写第二份证明就另开一份稿（新稿号）**），"
+            "不用命题号、不用计划号；同一份稿改稿仍是同一个稿号；**命题没变、只是要写第二份证明，就另开一份稿"
+            "（新稿号）** —— 命题本身被判错时不是第二份证明：由 B 发起证伪论证稿（你起草「P 不成立」的论证），"
+            "V 对**那份论证**签（证伪形态 V 签），B 再走证伪通道 `own.refute_by_sign`；旧行落了 "
+            "refuted / abandoned 之后才是另一条命题），"
             "**收录前后都点同一份稿**）。"
             "**你自己用 `fs.write` 写的论文章节稿（`work/F/P1-*.md` / `work/F/P2-*.md` / `notes/*.md` 这类）不是手稿**："
             "它不是框架渲染的、没有 `## 命题` / `## 证明` / `## 依赖` 这三节，入口闸会整笔拒（真机实测 9 次全拒、签一发未发）——"
@@ -266,7 +271,11 @@ SPEC = AgentSpec(
             "**改命题表述不申请新稿号**（2026-11-16 裁定 6）：V 的 finding 指到命题本身时，新表述要**再过命题表述闸**"
             "（闸判不过 ⇒ `proposition_form_refused`，逐条点名缺什么、盘上不动），过了则由框架**自动改写稿里 `## 命题`**、"
             "**稿号沿用原来那一份**；没有 finding（或最新一行不是 fault）⇒ 受控拒 `proposition_text_changed` —— 那是另一条"
-            "命题（登记 / 换号）或「放弃 + 换号」。命题有实质数学错误 ⇒ 走 `abandon_kind=\"math_error\"`，别用改表述绕过去。",
+            "命题（登记 / 换号）或「标记为错误 / 放弃 + 换号」。命题有**实质数学错误**"
+            "（假设缺失 / 命题为假，不是只改表述）⇒ 由 B 发起一份**证伪论证稿**：你起草「命题不成立」的论证，"
+            "送 V 拿**证伪形态 V 签**（签的是那份论证），B 再走证伪通道 `own.refute_by_sign`；"
+            "`defect_ref` 只回答「哪一轮判词触发了这件事」，它不是证伪证据本身。确实只能放下时"
+            "再走 `abandon_kind=\"math_error\"`；别用改表述绕过去。",
             # 未签闭环在 F 这一侧的落点 —— 它产的证明是「命题」这一类欠签的主要来源。
             "**你的证明最终要有 V 签，或者那条命题被明确放弃**：既没有签、也没有被放弃的命题会进收工读数的 "
             "`statements_unsigned`（**全趟的收工报告（`closing` 那一侧）的读数，不是 blocker**：`machine_pass` 不因它变假、"
@@ -291,7 +300,9 @@ SPEC = AgentSpec(
             # 台账侧的多证明机制（`proofs` / `used_by="stmt:<号>#pN"` / `path_group` /
             # `reviewed_by_proof` / 对应表的 `proof_no`）一个字没变：B 收录时按正文 sha
             # 各认各的，路径号 `path_group` 由 B 收录时分配。
-            "**一条定理要几种证明，就是几份稿（几个稿号），不是几条命题、也不是同一份稿的第 N 个证明**：D 或用户要「几种证明"
+            "**一条定理要几种证明，就是几份稿（几个稿号），不是几条命题、也不是同一份稿的第 N 个证明**"
+            "（前提是**命题本身没变**：命题被判错时第二份稿不是新证明，是另一条命题 —— 判错走证伪通道"
+            "`own.refute_by_sign`，先有证伪论证稿与证伪形态 V 签）：D 或用户要「几种证明"
             "语言 / 几条独立路径」时，**每份证明各开一份稿（新稿号）**，各份各自送 V 签"
             "（`verify_proof` 只点那份稿的 `proof_manuscript`，不传 `proof_no`）、各自被 B 收录成"
             "该命题的一条证明路径（`path_group` 由 B 收录时分配），不许拿一份的签替另一份背书。"
@@ -484,7 +495,7 @@ SPEC = AgentSpec(
             "小规模枚举上、要当场决定往哪走时，自己调 `verify.run_experiment`（不要再为一个数派一整趟 E）："
             "`claim` / `claim_key` / `script_path` 三格必填，`script_path` 是工作区内的相对路径。"
             "**落到哪**：`experiments` 一行（实验号按 E 的号段取，不是你的稿号）＋ 普通数值 "
-            "`work/E/e-num-<实验号>.md`（不要 V 签）/ 穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签）＋ "
+            "`manuscripts/E/e-num-<E稿号>.md`（不要 V 签）/ 穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签）＋ "
             "原始读数 `out/exp-logs/<实验号>.log`，穷举再落 `out/experiments/<实验号>/` 那三块。"
             "**被什么拒**：`method` 只收三种计算法（`formal` 归 L，不在这条工具的词表里 ⇒ 参数门整笔拒、"
             "拒信列出三个合法值）；`method='exhaustive_search'` 缺 `certificate`、或给了 `certificate` "

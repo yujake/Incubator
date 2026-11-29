@@ -75,7 +75,7 @@ flowchart TD
 ### 3.3 回填 `statements` 的两条路
 
 1. **E 的报告 → D 的目录行 → B**：D 在报告里写索引四格（`evidence_kind=report` / `evidence_path=out/experiments/<号>/exhaustion.md` / 字节 sha256 / `v_signature`），B 顺索引取对象核 sha 与签（`specs/d.py::SPEC.brief.policy`、`numericproof.py::resolve_index`、`numericproof.py::filing_problems`）。
-2. **E 的普通数值手稿 → D 提交强猜想 → B**：`reports/e-num-<号>.md` 带 `## 命题`，B 从那份稿取命题、从实验行取程序，等级 `strong_conjecture`、`proof_text` 空、**不过 V**（`specs/d.py::SPEC.brief.policy`、`specs/e.py::SPEC.brief.policy`）。
+2. **E 的普通数值手稿 → D 提交强猜想 → B**：`manuscripts/E/e-num-<E稿号>.md` 带 `## 命题`，B 从那份稿取命题、从实验行取程序，等级 `strong_conjecture`、`proof_text` 空、**不过 V**（`specs/d.py::SPEC.brief.policy`、`specs/e.py::SPEC.brief.policy`）。
 
 两条路都要求"命题行只经 B 的收录口写"（`secretary_statement.py::STATEMENT_WRITER_ROLES`，第二道防线 `store.py::direct_write_refusal`）；F 的稿与 E 的稿都不许自己进表。
 

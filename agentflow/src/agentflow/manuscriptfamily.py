@@ -31,20 +31,33 @@ from typing import Any
 
 #: 正文手稿的根（2026-11-22 业主裁定：正文按角色分目录 `manuscripts/<角色>/`）。
 #:
-#: 目录是身份的一部分：名字对了、目录不对 ⇒ `legacy`。一族的目录由 :data:`DIR_OF`
-#: 给出（`f-proof` ⇒ `manuscripts/F` 等）；`e-num` 不再是正文手稿（读数进
-#: `experiments` 表、草稿在 `work/E/`），但 B 仍按同一条读口从那里取 `## 命题`。
+#: 目录是身份的一部分：名字对了、目录不对 ⇒ 不是那一族（`e-num` 直接是
+#: `unrecognized`；其余族是 `legacy`）。一族的目录由 :data:`DIR_OF` 给出
+#: （`f-proof` ⇒ `manuscripts/F` 等）。
+#:
+#: 2026-11-29 业主裁定（逐字「歪的只有 E 侧落稿这一路，歪进了 work 文件夹，请将
+#: 落点迁移到 manuscripts」）：`e-num` 与 `e-proof` 同住 `manuscripts/E/`，靠名字前缀
+#: 区分；旧落点（草稿区 `work/` 下的 `E/`）不做兼容读（旧文件先跑一次性迁移，见
+#: `temp/moveenum/migrate_enum_landing.py`）。
 MANUSCRIPT_ROOT = "manuscripts"
 
-#: 草稿区根（`work/<角色>/`）。
+#: 草稿区根（`work/<角色>/`）。它不是任何手稿族的落点（只用于 C 的工作稿等）。
 WORK_ROOT = "work"
 
-#: 族 ⇒ 它唯一允许的目录（族与根一一对应：同一族不得同时出现在两个根下）。
+#: `e-num` 的旧落点（草稿区根下的 `E/`）：2026-11-29 业主裁定迁到 `manuscripts/E/`，
+#: 旧文件不做兼容读。继承要把旧落点上的 e-num 一并搬进新落点，所以这一个目录名
+#: 只在继承那一层用到；其余读侧一律走 :data:`DIR_OF`（落点的唯一来源仍是这张族表，
+#: 判据 `tests/test_moveenum_landing.py` 的 f 盯的就是"别处不许再手写旧落点"）。
+LEGACY_E_NUM_DIR = f"{WORK_ROOT}/E"
+
+#: 族 ⇒ 它唯一允许的目录（族与目录一一对应；同一族不得同时出现在两个目录下）。
 DIR_OF: Mapping[str, str] = MappingProxyType({
     "f-proof": f"{MANUSCRIPT_ROOT}/F",
     "b-proof": f"{MANUSCRIPT_ROOT}/B",
     "e-proof": f"{MANUSCRIPT_ROOT}/E",
-    "e-num": f"{WORK_ROOT}/E",
+    # 与 `e-proof` 同目录：前缀 `e-num-` / `e-proof-` 互不为前缀，族判定仍只看名字，
+    # 目录判定只看这一格 —— 两族不撞（判据 `test_moveenum_landing.py` 的 c）。
+    "e-num": f"{MANUSCRIPT_ROOT}/E",
     # 2026-11-27（MSOWN，业主口径「一种角色一套稿号」）：A 的入库汇报稿与 C 的分析报告稿
     # 各占一个目录、各有一套号 —— 它们不是「签的载体」（不参与 V 签与收录），
     # 所以 `needs_sign=False`、`allowed=()`：只按族名 + 稿号落在自己的目录里。
@@ -131,8 +144,8 @@ class FamilySpec:
 #:
 #: 各列的含义：
 #: - `prefix` / `directories` / `id_pattern`：身份（每族的 `directories` 是唯一允许目录：
-#:   证明稿 `manuscripts/<角色>/`、`e-num` 的草稿 `work/E/`；`f-proof` 的号可以是 `plan-<数字>`）。
-#:   证明号不是身份列：产出侧一个稿号 = 一份文件 = 一份证明，写路径不拼 `-pN`；
+#:   证明稿 `manuscripts/<角色>/`；`e-num` 也住 `manuscripts/E/`，与 `e-proof` 同目录、
+#:   靠前缀区分）。证明号不是身份列：产出侧一个稿号 = 一份文件 = 一份证明，写路径不拼 `-pN`；
 #: - `needs_sign`：要不要 V 的签（`e-num` 走绿色通道）；
 #: - `allowed` / `default`：可请求格与缺省格（`statement_full` 只在 register 可写）；
 #: - `derived`：写口顺带写的列（五元位 / 证明号 / 正文 sha / 签后升档的 kind / proofs）；
@@ -366,6 +379,9 @@ def classify_manuscript(rel: Any) -> dict[str, Any]:
 
     - `manuscripts/<角色>/<四族规范名>` ⇒ `tier=family`，`family` 是族名；
     - 同一个名字换到别的目录（退役的 `reports/`、`notes/`、`out/`）⇒ `tier=legacy`（名字对、目录不对）；
+    - `e-num` 的规范名出现在非 `manuscripts/E/` 的目录（含旧落点、退役的
+      `reports/`）⇒ `tier=unrecognized`（不认）—— 2026-11-29 业主裁定「不做兼容」：
+      旧盘上的文件先跑一次性迁移，迁移前它们不是 e-num 稿，读数要说清为什么；
     - `-vN` ⇒ `tier=legacy`，`proof_no=0`；
     - `f-proof-abc` ⇒ `tier=bad_name`（像手稿、号解析不出）；
     - `RESEARCH.md` / `notes/A.md` ⇒ `tier=unrecognized`。
@@ -388,14 +404,26 @@ def classify_manuscript(rel: Any) -> dict[str, Any]:
     if tier == TIER_FAMILY:
         spec = _spec(family)
         if directory not in spec.directories:
-            tier = TIER_LEGACY
-            code = CODE_LEGACY
-            proof_no = 0
-            canonical = _canonical_of(family, str(shape["manuscript_id"]),
-                                      int(shape["suggested_no"]))
-            why = (f"名字是 {family} 的规范名，但目录 {directory or '(根)'!r} 不是 "
-                   f"`{spec.directories[0]}/` ⇒ 读成历史档：可列出、可 preview、不可签、不可收录；"
-                   f"规范名是 {canonical or '（拼不出）'}")
+            if family == "e-num":
+                # 2026-11-29 业主裁定「不做兼容」：e-num 只认 canonical 目录
+                # `manuscripts/E/`。名字对、目录不对 ⇒ 不是 e-num 稿（unrecognized），
+                # 不读成 legacy（legacy 仍是"可列出的历史手稿"，会让人以为还能用）。
+                tier = TIER_UNRECOGNIZED
+                code = CODE_NOT_MANUSCRIPT
+                proof_no = 0
+                why = (f"名字是 e-num 的规范名，但目录 {directory or '(根)'!r} 不是 "
+                       f"`{spec.directories[0]}/` ⇒ 不认成 e-num 稿（e-num 只住 "
+                       f"`{spec.directories[0]}/`；旧落点不做兼容读，盘上旧文件要先跑"
+                       "一次性迁移）")
+            else:
+                tier = TIER_LEGACY
+                code = CODE_LEGACY
+                proof_no = 0
+                canonical = _canonical_of(family, str(shape["manuscript_id"]),
+                                          int(shape["suggested_no"]))
+                why = (f"名字是 {family} 的规范名，但目录 {directory or '(根)'!r} 不是 "
+                       f"`{spec.directories[0]}/` ⇒ 读成历史档：可列出、可 preview、不可签、不可收录；"
+                       f"规范名是 {canonical or '（拼不出）'}")
     elif tier == TIER_LEGACY:
         canonical = _canonical_of(family, str(shape["manuscript_id"]),
                                   int(shape["suggested_no"]))

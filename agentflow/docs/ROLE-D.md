@@ -23,7 +23,7 @@
 | 入 | C · 逐条问答 | `qid` + `qrow` 对象 | 写回本问题行 | `specs/d.py::ACTIONS` |
 | 入 | 证据包（`relations` / `literature` / L1-L3） | 只读 | `trace_question` / `trace_l3` / `assess` | `specs/d.py::ACTIONS` |
 | 入 | A · 检索请求被认领后的结果 | 只读（`relations` 行） | `poll` → 问题行 | `specs/d.py::ACTIONS` |
-| 入 | E · 实验行 + `reports/e-num-<号>.md` | `exp:` 行 + 手稿 | 报告"已确定的结论"的目录行 | `specs/d.py::SPEC.brief.policy` |
+| 入 | E · 实验行 + `manuscripts/E/e-num-<E稿号>.md` | `exp:` 行 + 手稿 | 报告"已确定的结论"的目录行 | `specs/d.py::SPEC.brief.policy` |
 | 入 | F · `reports/f-proof-<稿号>.md` + V 的签 | 三节手稿 + 稿路径 | 携带单 → B | `specs/d.py::SPEC.brief.policy` |
 | 出 | `research_questions` 行（问题/状态/等待集） | 表行 | `WRITE_SETS['D']` 第一张 | `specs/d.py::SPEC.write_set` |
 | 出 | `search_requests` 行（缺口 → 检索请求） | 表行 | `WRITE_SETS['D']` 第二张 | `specs/d.py::SPEC.write_set` |
@@ -116,7 +116,7 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 |---|---|---|---|
 | A | `summon`（检索请求已在你名下落地：`search_requests`） | 检索回执、入库号 | 缺口 / 泛化三档检索要求（`specs/d.py::SPEC.brief.policy`） |
 | C | `summon`（C **没有出边**，只能被点名干活） | 分析报告 / 结构读数 | 问题 + `qrow`（`specs/d.py::SPEC.brief.policy`） |
-| E | `summon`（`E.run_experiment`） | `experiments` 行、`reports/e-num-<号>.md`、反例（`refutes` + 非空 `counterexample`） | 可判 claim / 判据 / 参数（`specs/e.py::SPEC.brief.policy`） |
+| E | `summon`（`E.run_experiment`） | `experiments` 行、`manuscripts/E/e-num-<E稿号>.md`、反例（`refutes` + 非空 `counterexample`） | 可判 claim / 判据 / 参数（`specs/e.py::SPEC.brief.policy`） |
 | F | `summon`（`F.create_plan` + `F.step`），`attack.status` / `attack.list_plans` 只读回看 | `manuscript_path`、`v_sign`、计划终局原因 | **一个方向一条派活**，不点名猜想号（`specs/d.py::SPEC.brief.policy`） |
 | B | 携带单 + 索引四格（`evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`） | 入库等级、拒信点名 | 稿路径（不转章节稿）（`specs/d.py::SPEC.brief.policy`） |
 | 父/召唤者 | 收工 `final.notify` | — | 交付状态（`specs/d.py::SPEC.brief.deliverable`） |

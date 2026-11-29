@@ -18,8 +18,10 @@
 
 「不通过秘书」在这里是结构上的：本模块不调 `Secretary.extract_manuscript`、
 不读签块、不认"稿上自称已签"，只读两样机器凭据（`## 证明` 的正文 sha + `out/vsigns/`
-里那一份签的复算/背书）。入口也不经 ActionSpec —— 那是声明面（p282/FC-27）。
-判据走本模块的 `refute_by_sign`。
+里那一份签的复算/背书）。判据走本模块的 `refute_by_sign`；模型面只有一层薄壳
+（`B.refute_by_sign` → `agent_b/refute_by_sign.py`，只搬参数、判据一条不复刻），
+声明面那一格是 2026-11-13 commit 留给下一笔的 FC-27 事项（p282），2026-11-29 按
+业主「仍然需要证伪稿和证伪形态 V 签」补齐。判据与写入都不在声明面里。
 
 ## 它「不」做的事（每一条都是刻意的）
 
@@ -30,8 +32,9 @@
 - 不判"P 到底错没错"：那是 V 对那份论证的结论（`state="signed"` 才有资格往下走）。
 - 不要求依赖面「有行」：业主对 B 侧稿的要求是「形式要有，可为空」⇒ 只要求
   `## 依赖` 那一节在（`present=True`）且读得懂（`refused` 为空）。
-- 不做级联：`cascade_void` 的读数由 `statementrefute.refute_statement` 那条路给；
-  本模块只落"根"这一条，`closing` 的 `pollution` 那一栏会按依赖倒排扫出来。
+- 不做级联：`cascade_void` 的读数只由"三选一"那条内部路径给（`statementrefute`
+  的 `refute_statement` 不带证伪签时）；本模块只落"根"这一条，`closing` 的
+  `pollution` 那一栏会按依赖倒排扫出来。
 
 ## 三态（与 `statementrefute` 同一条纪律）
 
@@ -391,11 +394,17 @@ def _write(store: Any, *, row: Mapping[str, Any], sid: str, rel: str, body: str,
            reason: str, out: dict[str, Any]) -> dict[str, Any]:
     """⑧ 那一笔：正文替换 + 终态 + 两个口袋，「同一个事务」。
 
-    事务本身走 `statementrefute._write_row`（今晚刚落的那一笔：整行重建 → 过
-    `schema.Statement.validate` → `store.tx` 里再按号核一次 → `tx.upsert`）。
-    为什么转调而不是另写一份：`voided_by` 非空时 status 不许是 active 这条约束
-    （`schema.py` 的 `Statement.validate`）就落在那一步的 validate 上，第二份实现
-    会让"状态与口袋同时落盘"这件事有两个说法。
+    ## 写入口唯一：`statementrefute.refute_statement`（2026-11-29 收口）
+    改前这里直接调 `statementrefute._write_row`；那样 `refuted` 有两条并列的写路
+    （本模块一条、`refute_statement` 一条），"表外入口一律不许落 refuted"这条裁定
+    就没有一个唯一的受理点可断言。现在本模块只把"翻译好的证伪签 + 已换正文的行"
+    交给 `refute_statement(..., refutation_sign=..., merged_row=...)`，终态纪律与写入
+    都归它一处 —— 它也因此只有一个生产调用方（本函数；判据 `tests/refuted_shortcut` 的 d
+    现算调用图，连同 `_write` 的调用方一起钉住 `refute_by_sign`）。
+
+    为什么不是另写一份：`voided_by` 非空时 status 不许是 active 这条约束
+    （`schema.py` 的 `Statement.validate`）就落在 `_write_row` 的 validate 上，
+    第二份实现会让"状态与口袋同时落盘"这件事有两个说法。
     """
     from . import statementrefute as _SR
 
@@ -419,17 +428,25 @@ def _write(store: Any, *, row: Mapping[str, Any], sid: str, rel: str, body: str,
     merged["bits"] = _EB.normalize_raw(bits,
                                        origin=str(row.get("origin") or "own_result"),
                                        kind=kind)
-    #: status（错误那一档）/ `voided_by` / 等级三件事由 `_write_row` 一处 settle：
-    #: 它写完会在同一个事务里读回校验"状态=错误 ∧ 等级=错误"，否则整笔回滚。
-    data, code, why = _SR._write_row(
-        store, before=row, merged=merged,
-        note=f"statement:refutation_sign:{stamp}", actor=f"refutation:{actor}",
-        payload=dict(payload))
-    if code:
+    #: status（错误那一档）/ `voided_by` / 等级三件事由 `refute_statement` 一处 settle
+    #: （它转 `_write_row`，写完在同一个事务里读回校验"状态=错误 ∧ 等级=错误"，否则整笔回滚）。
+    res = _SR.refute_statement(
+        store, statement_id=sid, reason=reason, at=stamp,
+        actor=f"refutation:{actor}", refutation_sign=dict(payload),
+        merged_row=merged)
+    if not res.get("amended"):
+        if res.get("already"):
+            # 竞态：外层的终态检查之后、写之前它已成了这一档 ⇒ 幂等读法。
+            out.update(checked=True, already=True,
+                       why=str(res.get("reason") or ""))
+            return out
+        code = str(res.get("refused") or "refute_write_failed")
+        why = str(res.get("why") or res.get("reason") or "")
         # `statements_unreadable` 是"没查成"；其余是受控拒（校验不过 / 写不进去）。
         out.update(checked=(code != "statements_unreadable"),
                    refused=code, why=why)
         return out
+    data = dict(res.get("row") or {})
     out.update(checked=True, wrote=True, statement_id=sid, manuscript=rel,
                at=stamp, old_sha=entry.get("sha", ""),
                grade=_EB.derive_grade(dict(data.get("bits") or {}), kind=kind),

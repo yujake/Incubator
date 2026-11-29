@@ -430,11 +430,12 @@ LEG_CHECK_KINDS: dict[str, str] = {
     "retrieval_ok_rows": "**真的取回了东西**的检索次数（`search_requests` 里 `outcome=ok` 的行）"
                          "—— 缺省阈值 = `research_questions` 的行数（每个立起来的问题至少要被一次"
                          "成功取回服务过；这个数由台账算出来，不是我拍的）。它与 `retrieval_attempts` "
-                         "分开：「查过」与「查到了」是两件事 —— 前者把 `no_results` 也算进去。"
-                         "为什么单列（`draft/39` §6.47 的 D60）：T5 第 6 趟 `p8f` 里 4 次检索有 2 次 "
-                         "`no_results`（都是题面式说法，没按纪律换规范术语重查），`literature` 只 8 行，"
-                         "而 M 自己在报告的「未决问题」里写着「未按纪律用规范术语再查一轮」——"
-                         "纪律写在 brief 里，可**没有读数的地方纪律管不住**",
+                         "分开：「查过」与「查到了」是两件事。2026-11-29 业主裁定后 `outcome` 只剩具体档"
+                         "（`ok` / `all_rejected` / `search_failed` / `query_not_applicable`，"
+                         "`no_results` 与 `gave_up` 撤掉）：其余三档都不算取回，但也不是「没做」"
+                         "—— 它们都是 `done=true` 的处理结果，明细里逐档给条数与题面，"
+                         "`all_rejected` 另给拒收理由分布（下载不到 = `no_fulltext`、乱码 = "
+                         "`extract_failed`、内容不符 = `rejected_off_topic`）",
     "document_rows": "交付的稿件份数（`documents` 的行数）—— 任务说「交付进展手稿 / 清单 / 综述」时，"
                      "这一档就是「那份东西在不在」的读数。为什么单列（`draft/39` §6.47 的 D59）："
                      "T5 第 6 趟 `p8f` 里 `documents` **0 行**（一次稿子都没写），而 M 把 "
@@ -3360,28 +3361,45 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
         # 阈值不是拍出来的数：它等于台账里 `research_questions` 的行数 ——
         # 「每个立起来的问题至少要被一次成功取回服务过」。问题数由台账算，
         # 所以这条判据随项目自己长（立了 3 个问题 ⇒ 至少 3 次成功取回）。
+        #
+        # 2026-11-29 业主裁定后 `search_requests.outcome` 只剩具体档
+        # （`ok` / `all_rejected` / `search_failed` / `query_not_applicable`）：
+        # `no_results` 与 `gave_up` 都撤掉了。这一格因此给出四档读数，`ok` 仍是
+        # 分子（"真的取回了东西"），其余三档如实列出来 —— 它们既不算 ok，
+        # 也不该被读成"没做"（那三档的行 `done=true`，确实处理过）。
         reqs = [dict(r) for r in store.rows("search_requests")]
         ok = [r for r in reqs if str(r.get("outcome") or "") == "ok"]
-        empty = [r for r in reqs if str(r.get("outcome") or "") == "no_results"]
+        rejected = [r for r in reqs if str(r.get("outcome") or "") == "all_rejected"]
+        failed = [r for r in reqs if str(r.get("outcome") or "") == "search_failed"]
+        not_applicable = [r for r in reqs
+                          if str(r.get("outcome") or "") == "query_not_applicable"]
         questions = list(store.rows("research_questions"))
-        repeated = repeated_no_result_topics(reqs)
+        # 全被拒那一档的理由分布（具体原因在候选行 reason_code 上；这里只汇总，
+        # 口径复用 `litstage.rejection_distribution`，不另写一份计数）。
+        from . import litstage as _LS
+        rejected_ids = {str(r.get("request_id") or "") for r in rejected}
+        cand_rows = [dict(r) for r in store.rows("lit_candidates")
+                     if str(r.get("request_id") or "") in rejected_ids]
+        reasons = _LS.rejection_distribution(cand_rows)
         return len(ok), {
-            "search_requests": len(reqs), "ok": len(ok), "no_results": len(empty),
+            "search_requests": len(reqs), "ok": len(ok),
+            "all_rejected": len(rejected), "search_failed": len(failed),
+            "query_not_applicable": len(not_applicable),
             "research_questions": len(questions),
             "ok_topics": [str(r.get("topic") or "")[:60] for r in ok[:8]],
-            "no_result_topics": [str(r.get("topic") or "")[:60] for r in empty[:8]],
-            # 可机械判的那一半（DANGLE ②）：同一 topic 在 no_results 之后原样重提。
-            # 「换的是不是规范术语」语义上判不了 —— 这里只报"原样重试"这一种。
-            "no_result_repeated": len(repeated),
-            "no_result_repeated_topics": repeated[:8],
+            "all_rejected_topics": [str(r.get("topic") or "")[:60] for r in rejected[:8]],
+            "search_failed_topics": [str(r.get("topic") or "")[:60] for r in failed[:8]],
+            "rejection_reasons": reasons,
             "implicit_min": len(questions),
-            "note": ("这一档数的是「查到了」：`no_results` 的请求不算。缺省阈值 = 立起来的研究问题"
-                     "条数（每个问题至少要被一次成功取回服务过）。一条 `no_results` 是合法终局，"
-                     "但按纪律它要用**规范术语**再查一次（题面式说法查不到不等于这个方向没有文献）"
-                     "—— `no_result_topics` 就是用来核这件事的读数。"
-                     "`no_result_repeated_topics` 只量可机械判的那一半：同一个 `topic` 在 "
-                     "`no_results` 之后原样重提（空列表 ≠ 换过规范术语；换的词规范不规范，"
-                     "语义上判不了，这一档没有闸）"),
+            "note": ("这一档数的是「查到了且收录了」：`ok` 的行（`result_lit_ids` 非空）"
+                     "才算。缺省阈值 = 立起来的研究问题条数（每个问题至少要被一次成功取回"
+                     "服务过）。其余三档都不进分子，但也不是「没做」——它们同样是 `done=true` 的"
+                     "处理结果：`all_rejected` = A 处理完了、一条都没收录（具体原因在"
+                     "`rejection_reasons` 与候选行的 `reason_code` 上：下载不到 = `no_fulltext`、"
+                     "乱码 = `extract_failed`、内容不符 = `rejected_off_topic`）；"
+                     "`search_failed` = 下载不到（源侧限流 / HTTP 错误 / 超时 / 404 / 无地址，"
+                     "`last_error` 点名哪一源、什么错、冷却多少秒）；`query_not_applicable` = "
+                     "这一问没发给上游（题面抽不出英文关键词）。"),
         }
     if kind == "document_body_rows":
         # 「有正文的稿件」那一档：有 sections 却每节都空 ⇒ 骨架，不是手稿。

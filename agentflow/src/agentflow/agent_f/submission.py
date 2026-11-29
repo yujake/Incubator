@@ -86,7 +86,7 @@ VIA_CLOSING = "closing_auto_submit"
 # 跨族是常态，单号做身份会把两族的稿折成一份。这里的三个纯函数是 `mss:` 记号那一侧
 # 的身份读法：记号头怎么拆、字典键怎么拼、从读数里按 (族, 号) 取哪一枚。
 def _family_of_carrier(rel: Any) -> str:
-    """载体路径 ⇒ 族（`work/E/e-num-000000.md` ⇒ `e-num`）；认不出 ⇒ 空串（不猜）。
+    """载体路径 ⇒ 族（`manuscripts/E/e-num-000000.md` ⇒ `e-num`）；认不出 ⇒ 空串（不猜）。
 
     老记号 `mss:<号>` 没有族那一格，族只能从它的 `path=` 读出来。名字不是手稿形
     （`notes/foo.md`）或根本没有 `path=` ⇒ 空串 —— 那时"族唯一确定"不成立。
@@ -250,7 +250,7 @@ def submission_token(*, manuscript_id: Any, family: Any = "", path: Any = "",
     头写 `mss:<族>-<号>`（`mss:e-num-000000`）：四族各有自己的号段、都从 `000000`
     起 ⇒ 单号做身份会把两族的稿折成一份。族名取 `manuscriptfamily.FAMILY_ORDER`
     那一套（与 `refvocab` / 携带单同一形）。`family` 没给或认不出时退到载体的
-    路径族（`path=work/E/e-num-000000.md` ⇒ `e-num`）；两条都认不出才写老形
+    路径族（`path=manuscripts/E/e-num-000000.md` ⇒ `e-num`）；两条都认不出才写老形
     `mss:<号>` —— 读侧仍认老形，但新写一律带族（只要族认得出来）。
 
     为什么要一格带四样东西（稿号 + 正文 sha + 签 sha + 文件字节 sha + 时刻）：

@@ -373,7 +373,8 @@ def _check_2(rep, lit_by_id, literature, requests, store):
             rep.issues.append(
                 Issue("error", "search_requests", rid, "done_without_result",
                       "done=true、outcome 缺失、且既无 result_lit_ids 也无 last_error —— "
-                      "无法判断是真的搜索过还是空转。请补 outcome（ok/no_results/search_failed/gave_up）")
+                      "无法判断是真的搜索过还是空转。请补 outcome（ok/all_rejected/"
+                      "search_failed/query_not_applicable）")
             )
 
     # ---- I7 在途上限的事后读数（CS-1 的乙半边，批 R19 新增；本段其余部分是 T-5 的逐字搬移）

@@ -56,6 +56,10 @@ class _Run:
             total.downloaded += r.downloaded
             total.download_failed += r.download_failed
             total.download_suspect += r.download_suspect
+            # 入口挡掉的条数按趟累加；逐条读数跟着趟往后接（它回答"这一趟挡了哪些"）。
+            total.not_found_unregistrable += r.not_found_unregistrable
+            total.download_unavailable += r.download_unavailable
+            total.entry_refused.extend(dict(it) for it in r.entry_refused)
             total.outcome = r.outcome
             n += 1
         return total.to_dict()

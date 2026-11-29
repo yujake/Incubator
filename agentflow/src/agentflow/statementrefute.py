@@ -22,6 +22,22 @@
 本模块不另造第二套：它只做"把那一套接到命题行的写入口上"这一件事，证据判据逐个
 转调上面那些函数（`void_refusal` / `void`），一条都不重写。
 
+## 2026-11-29（业主裁定）：`refute_statement` 收成内部实现
+
+裁定逐字：「refuted 类需要有证伪的证据，所以仍然需要证伪稿和证伪形态 V 签，
+不准封。」"不准封"指终态行仍能挂证伪稿（那是证据），不是指表外入口可以留。
+因此：
+
+- 表外入口（`table.update` / 任何经 `Secretary.amend_statement_meta` 的改写）一律不再落
+  `refuted`：`secretary_statement_meta.refute_shortcut_refusal` 受控拒并指路；
+- 唯一的生产调用方是 `refutation.refute_by_sign`（证伪通道：把 V 对那份证伪论证的签翻译成
+  这条命题的证伪签，再经本模块同一个 `_write_row` 落盘）。它传 `refutation_sign=` 进来，
+  于是"三选一证据"那一支在生产上不再可达；
+- "三选一"（`construction` / `experiment_id` / `defect_ref`）保留为内部/历史形状：
+  它是同一条终态纪律的第二份表达（单测与旧盘兼容读法仍喂它），但不是任何模型入口的
+  证据。为什么不把它当等价证据：业主 2026-11-13 同一段裁定写着「如果是 E 反例，让 F 拿着
+  这个反例写理论论证」—— 反例是写论证的输入，不是论证与签的替代品。
+
 ## 三态（与 `statementabandon.apply_abandonment` 同一条纪律）
 
 - `checked=True`：写成了（`amended=True`），或本来就是这一档（`already=True`，幂等）；
@@ -157,8 +173,20 @@ def _experiment_row(store: Any, experiment_id: str) -> tuple[dict | None, str]:
 def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any = "",
                      experiment_id: Any = "", construction: Any = "",
                      defect_ref: Any = "", counterexample_valid: Any = None,
-                     actor: str = "secretary-B") -> dict[str, Any]:
+                     actor: str = "secretary-B",
+                     refutation_sign: Mapping[str, Any] | None = None,
+                     merged_row: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """把一条命题标记为错误（`status=错误那一档` + `bits.voided_by` 载荷）。
+
+    ## 生产调用方只有一处：`refutation.refute_by_sign`
+    它把 `refutation_sign=`（V 对那份证伪论证的签，翻译后的证伪签）与 `merged_row=`
+    （正文已换成证伪论证、`bits.evidence.refutation_sign` 已落袋的那一行）交进来；
+    本函数只负责终态纪律与那笔写入。判据见 `tests/test_refuted_shortcut_is_closed.py` 的 d。
+
+    ## 三选一证据（内部/历史形状，不是模型入口的证据）
+    `construction` / `experiment_id` / `defect_ref` 仍按下面三条判（单测与旧盘兼容读法
+    会用它）；但表外入口（`table.update` 那一类）自 2026-11-29 起一律受控拒 ——
+    `refuted` 只能经证伪通道（见模块 docstring）。
 
     状态词取 :data:`errorstate.ERROR_WORD`（今天是 `refuted`，词表补丁落地后自动 `error`），
     与等级「错误」是同一个概念的两处读法：写完由 `_write_row` 在同一个事务里读回校验。
@@ -168,6 +196,9 @@ def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any
     - `construction`：一条构造（"它为什么假"的正文）；
     - `defect_ref`：`verifications/<6位命题号>.jsonl#v-<6位验证号>`，那一行判词「有毛病」
       且审的是现行正文（判据本体 `statementabandon._defect_refusal`，这里只转调）。
+
+    `refutation_sign=` 非空 ⇒ 跳过"三选一"（判据不在这一层：签名与稿都是证伪通道判过的），
+    直接用那份载荷；它自带 `at`（V 签的时刻），不再被写盘时刻覆盖。
 
     ## 终态纪律
     错误那一档与 `abandoned` 都是终态：再作废一次是改写历史 ⇒ 受控拒（不是幂等放行）。
@@ -195,26 +226,28 @@ def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any
     if store is None:
         out.update(refused="store_unavailable", why="这一层没有 store ⇒ 写不了")
         return out
-    if not text:
+    if not text and refutation_sign is None:
         out.update(refused="refute_reason_missing",
                    why=("标记为错误必须给理由（`refute_basis`）：只标一个 status='refuted' "
                         "等于把'为什么错'记成一笔没人能接手的账"))
         return out
-    given = {"experiment_id": str(experiment_id or "").strip(),
-             "construction": str(construction or "").strip(),
-             "defect_ref": str(defect_ref or "").strip()}
-    picked = [k for k, v in given.items() if v]
-    if not picked:
-        out.update(refused="refute_evidence_required",
-                   why=("标记为错误必须给一件可核的证据，三选一：`experiment_id`"
-                        "（反例实验）/ `construction`（一条构造）/ `defect_ref`"
-                        "（一行「有毛病」的判词）—— 只写一句「我觉得错了」不算"))
-        return out
-    if len(picked) > 1:
-        out.update(refused="refute_evidence_ambiguous",
-                   why=("这一笔同时给了 " + "、".join(picked) + " ⇒ 说不清凭哪一条作废；"
-                        "一次只交一件，读写的人都对得上"))
-        return out
+    given: dict[str, str] = {}
+    if refutation_sign is None:
+        given = {"experiment_id": str(experiment_id or "").strip(),
+                 "construction": str(construction or "").strip(),
+                 "defect_ref": str(defect_ref or "").strip()}
+        picked = [k for k, v in given.items() if v]
+        if not picked:
+            out.update(refused="refute_evidence_required",
+                       why=("标记为错误必须给一件可核的证据，三选一：`experiment_id`"
+                            "（反例实验）/ `construction`（一条构造）/ `defect_ref`"
+                            "（一行「有毛病」的判词）—— 只写一句「我觉得错了」不算"))
+            return out
+        if len(picked) > 1:
+            out.update(refused="refute_evidence_ambiguous",
+                       why=("这一笔同时给了 " + "、".join(picked) + " ⇒ 说不清凭哪一条作废；"
+                            "一次只交一件，读写的人都对得上"))
+            return out
     stamp = str(at or "").strip() or _S.now_iso()
     row, why, checked = _by_id(store, sid)
     if not checked:
@@ -243,10 +276,14 @@ def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any
                    why=(f"这一行现在读不出状态（{reading['conflict'] or '未知'}："
                         f"{reading['why']}）⇒ 整笔不写：先把它读出来，再判它错"))
         return out
-    # ---- 证据：三选一，全部转调既有判据 -------------------------------------
+    # ---- 证据：证伪通道直接给翻译好的证伪签；否则三选一转调既有判据 ----------
     payload: dict[str, Any] = {}
     detail: dict[str, Any] = {}
-    if given["experiment_id"]:
+    if refutation_sign is not None:
+        # 证伪通道：签名 / 稿 / 台账都在 `refutation.refute_by_sign` 的九步里判过，
+        # 这里只收那份载荷（`kind` 已是 `refutation_sign`）。零判据复制。
+        payload = dict(refutation_sign)
+    elif given["experiment_id"]:
         exp, ewhy = _experiment_row(store, given["experiment_id"])
         if exp is None:
             out.update(refused="refute_experiment_unreadable", why=ewhy,
@@ -274,7 +311,7 @@ def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any
         d, code, dwhy = _SA._defect_refusal(store, root, ref, text,
                                             statement_id=sid, statement=row)
         if code:
-            out.update(refused=code, why=dwhy, form={detail, d})
+            out.update(refused=code, why=dwhy, form={**detail, **d})
             return out
         payload = _EB.void({}, defect_ref=ref, reason=text)
         detail = dict(d)
@@ -282,13 +319,18 @@ def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any
         out.update(refused="refute_evidence_required",
                    why="证据那一格没拼出作废载荷 ⇒ 整笔不写（不猜）")
         return out
-    #: 作废时刻随载荷落盘（`voided_by.at`）：读数要能回答"几时判它错的"。
-    #: 只标状态不写时刻，与放弃那一档"理由与时间缺一不可"是同一条纪律。
-    payload["at"] = stamp
+    if refutation_sign is None:
+        #: 作废时刻随载荷落盘（`voided_by.at`）：读数要能回答"几时判它错的"。
+        #: 只标状态不写时刻，与放弃那一档"理由与时间缺一不可"是同一条纪律。
+        #: 证伪签自带 `at`（V 签的时刻）⇒ 不被写盘时刻覆盖。
+        payload["at"] = stamp
     #: status / 载荷 / 等级三件事由 `_write_row` 一处 settle（同一事务）⇒ 调用方不再各自拼。
-    data, code, rwhy = _write_row(store, before=row, merged=dict(row),
-                                 note=f"statement:error:{stamp}", actor=actor,
-                                 payload=dict(payload))
+    sign_path = refutation_sign is not None
+    data, code, rwhy = _write_row(
+        store, before=row, merged=(dict(merged_row) if merged_row is not None else dict(row)),
+        note=(f"statement:refutation_sign:{stamp}" if sign_path
+              else f"statement:error:{stamp}"),
+        actor=actor, payload=dict(payload))
     if code:
         out.update(refused=code, why=rwhy, form={**detail, "voided_by": dict(payload)})
         return out
@@ -299,9 +341,13 @@ def refute_statement(store: Any, *, statement_id: Any, reason: Any = "", at: Any
                         f"bits.grade: → {_EB.GRADE_ERROR}"],
                reason=(f"命题 {sid} 已标记为错误（{_ES.ERROR_WORD}，{stamp}）：凭据是 "
                        f"{str(payload.get('kind') or '')}"))
-    out["cascade"] = _cascade_reading(store, sid, reason=text)
-    out["resubmits"] = _SA.close_resubmits(store, statement_id=sid,
-                                          why=f"命题 {sid} 已被标记为错误")
+    if not sign_path:
+        #: 级联读数与重送义务只在"三选一"那条内部路径上给；证伪通道的返回形状与
+        #: `refutation.refute_by_sign` 的契约一致（它只落根这一条，级联由 `closing`
+        #: 的 `pollution` 栏按依赖倒排扫），所以证伪签那一笔不在这里加两格。
+        out["cascade"] = _cascade_reading(store, sid, reason=text)
+        out["resubmits"] = _SA.close_resubmits(store, statement_id=sid,
+                                               why=f"命题 {sid} 已被标记为错误")
     return out
 
 

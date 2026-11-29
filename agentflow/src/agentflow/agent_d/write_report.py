@@ -27,7 +27,7 @@ def _carried_key(kind: str, ident: Any, family: Any = "") -> str:
 
 
 def _entry_family(rel: Any) -> str:
-    """手稿路径 ⇒ 族（`reports/e-num-000000.md` ⇒ `e-num`）；认不出 ⇒ 空串（不猜）。"""
+    """手稿路径 ⇒ 族（`manuscripts/E/e-num-000000.md` ⇒ `e-num`）；认不出 ⇒ 空串（不猜）。"""
     from .. import manuscriptfamily as _MFAM
 
     return str(_MFAM.classify_manuscript(str(rel or "")).get("name_family") or "")

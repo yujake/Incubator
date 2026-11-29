@@ -3,12 +3,31 @@
 只写文件、不写台账；签名与返回口径见 :meth:`_LandManuscript.land_manuscript`。
 本类只由 `agent_b/register_statement.py` 的 `_RegisterStatement` 混入，成员装配面在
 `core.py`。
+
+## 这一格与「优化副本」的边界（R3，2026-11-29）
+
+B 的落稿口也曾在真机上被当成"另起一份副本"用：命题的现行证明稿是别人（F/E）产出的、
+已收录在 `statements.manuscripts` 里，B 却在这个命题上又落一份新的 `b-proof` ——
+落出来的东西就是优化副本，但它没有 `open_polish_copy` 那条来源记录
+（`tasks.artifacts` 的 `kind=polish`）⇒ 之后没有任何一格记着"这是某条的副本、还欠一次
+优化"，收工门 / 义务面板 / 名册全看不见它。
+
+所以这一格加了一道窄判据（`_polish_route_gate`）：只有当"这一条命题已经有别人的
+证明稿在册、而它自己还没有 B 稿"时，才受控拒并点名 `own.open_polish_copy`。
+不误伤的两条正路都留着：
+
+- 同一命题多份证明（`#p2` 及以后）—— 走 `own.register_statement(proofs=[...])` 那条
+  按份追加的车道（它不新建 B 稿），或由产出方交稿；
+- 同一份 B 稿的下一版（就地重写）—— `manuscript_id_for_statement` 找得到本族稿就照旧放行；
+- 优化线点名了路径（`path_group >= 1`）—— 载体由逐路径记录点名，不走这道判据。
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 from .. import statementledger as SL
+
 
 
 def _sha_cell(value: object) -> str:
@@ -75,7 +94,8 @@ class _LandManuscript:
         out: dict = {"ok": False, "path": "", "written": False, "preserved": False,
                      "signed": False, "sha256": "", "sha": "", "proof_no": 0,
                      "path_group": 0, "path_basis": "",
-                     "text": "", "why": "", "problem": {}, "refused": ""}
+                     "text": "", "why": "", "problem": {}, "refused": "",
+                     "polish_route": {}}
         if not sid:
             out.update(kind="statement_missing",
                        why="落稿要指定一条在册命题（`statement_id`）；没有号就没有稿名")
@@ -94,6 +114,15 @@ class _LandManuscript:
             out["refused"] = "bad_path_group"
             return out
         out["path_group"] = path_no
+        # ---- 优化副本的唯一入口（R3）：别人在册的证明稿上，B 不许用这一格另起一份 ----
+        gate = self._polish_route_gate(statement_id=sid, path_group=path_no)
+        if gate.get("refused"):
+            out.update(kind=str(gate.get("refused") or ""),
+                       why=str(gate.get("why") or ""),
+                       path=str(gate.get("source_path") or ""))
+            out["refused"] = str(gate.get("refused") or "")
+            out["polish_route"] = dict(gate)
+            return out
         got = SL.by_id(self.store, stmt_id=sid)
         if not got["checked"]:
             err = got.get("error") or {}
@@ -211,9 +240,168 @@ class _LandManuscript:
         out.setdefault("ok", False)
         out["path_group"] = path_no
         out["path_basis"] = _path_basis
+        out["polish_route"] = dict(gate)
         out["preview"] = False
+        return self._finish_landing(out, proof_text=proof_text, proof_no=proof_no)
+
+    def _finish_landing(self, out: dict, *, proof_text: str, proof_no: int) -> dict:
+        """落稿回执的最后三格（sha 尺 / 稿号）—— 拆出来只为把主方法留在 200 行内。"""
+        from .. import proofregistry as _PR
+
         out["sha256"] = str(out.get("sha256")
                             or _PR.proof_sha(str(proof_text or "")))
         out["sha"] = out["sha256"]
         out["proof_no"] = int(out.get("proof_no") or proof_no or 0)
         return out
+
+    #: 这一道闸的受控码（拒信的第一句就是它；判据按它认）。
+    POLISH_ROUTE_REFUSAL = "polish_copy_required"
+
+    def _polish_route_gate(self, *, statement_id: str, path_group: int) -> dict:
+        """这一笔落稿会不会变成「一份没有身份的优化副本」（R3 的唯一判据；纯读）。
+
+        ## 判什么（三档，不折平）
+
+        - 不适用（`applicable=False`，放行）：`path_group >= 1`（优化线点名了路径，
+          载体由逐路径记录回答）；命题不在册 / 台账读不出来（后面的受控拒会说清）；
+          这一条命题还没有在册的证明稿（B 是第一个交稿的人）；或者它已经有一份本族
+          的 B 稿（下一版就地重写同一份，不是新副本）。
+        - 放行（`applicable=False, checked=True`）：上面这几档，`why` 说清是哪一档。
+        - 受控拒（`applicable=True, refused="polish_copy_required"`）：这一条命题的
+          逐路径记录 / 稿身份里已经有一份别人产出的证明稿（非 `b-proof` 族，例如 F 的
+          `f-proof-*`），而它还没有自己的 B 稿 —— 这时再落一份 B 号稿，落出来的就是
+          "在别人的证明上另起的副本" ⇒ 必须走 `own.open_polish_copy`（它复制源稿、发 B 号、
+          清 V 签，并写下 `kind=polish` 的来源记录）。
+
+        ## 为什么判据这么窄（不误伤"同一命题多份证明"）
+
+        同一命题的多份证明走的是"按份追加"那条路（`own.register_statement(proofs=[...])`，
+        由产出方交稿）；那一档的 B 稿本来就不该由这一格新建。而"这一条已经有自己的 B 稿"
+        与"这一条还什么都没交"两档都照旧放行 —— 它们都不会产出"无身份的副本"。
+
+        ## 三态
+
+        `checked=False` 只出现在"台账读不出来"那一档：那不算"没有别人的稿"，但也不拦
+        —— 这一格不抢后面 `ledger_unreadable` 的受控拒（一句话只说一次）。
+        """
+        out: dict = {"applicable": False, "checked": False, "refused": "",
+                     "why": "", "source_path": "", "source_family": ""}
+        try:
+            path_no = int(path_group or 0)
+        except (TypeError, ValueError):
+            path_no = 0
+        if path_no >= 1:
+            out.update(checked=True, why=(
+                f"第 {path_no} 条路径的载体由逐路径记录点名 ⇒ 不走这道判据"))
+            return out
+        sid = str(statement_id or "").strip()
+        if not sid:
+            out["why"] = "没有命题号 ⇒ 这一格没有对象（后面的 statement_missing 会说清）"
+            return out
+        got = SL.by_id(getattr(self, "store", None), stmt_id=sid)
+        if not got.get("checked"):
+            out["why"] = "`statements` 读不出来 ⇒ 判不了这一条有没有别人的在册证明稿（没查成）"
+            return out
+        if not got.get("found"):
+            out.update(checked=True, why=f"`statements` 里没有 stmt:{sid} ⇒ 这一格没有对象")
+            return out
+        out["checked"] = True
+        row = dict(got.get("row") or {})
+        foreign = self._foreign_proof_of_row(row)
+        if not foreign:
+            out["why"] = ("这一条命题还没有别人产出的在册证明稿（或它自己的 B 稿已在册）"
+                          "⇒ 这一笔是正常落稿")
+            return out
+        from .. import bmanuscript as _BM
+
+        found = _BM.manuscript_id_for_statement(
+            getattr(getattr(self, "store", None), "root", ""), sid,
+            store=getattr(self, "store", None))
+        if not found.get("checked"):
+            out.update(checked=False,
+                       why=("这一条命题自己那份 B 稿读不出来（"
+                            + str(found.get("why") or "没给原因")
+                            + "）⇒ 判不了这一笔是不是新副本（没查成）"))
+            return out
+        if found.get("found"):
+            out["why"] = (f"这一条命题已经有自己的 B 稿 `{found.get('path')}` ⇒ "
+                          "这一笔是同一份稿的下一版（就地重写，不新建副本）")
+            return out
+        group, rel = next(iter(foreign.items()))
+        from .. import manuscriptids as _MID
+
+        out.update(applicable=True, refused=self.POLISH_ROUTE_REFUSAL,
+                   source_path=str(rel), source_family=str(
+                       _MID.family_of_rel(rel) or "（族认不出）"),
+                   why=self._polish_route_refusal_text(sid=sid, rel=str(rel),
+                                                       group=group))
+        return out
+
+    @staticmethod
+    def _foreign_proof_of_row(row: Mapping) -> dict[str, str]:
+        """这一条命题在册的别人产出的证明稿：`{路径号: 路径}`（空 = 没有）。
+
+        判据只读收录记录那两处（`statements.manuscripts` 的逐路径记录、以及老行的
+        `manuscript_id` + 稿身份），不读签表：签表回答"谁签过它"，而这里问的是
+        "这一行的证明载体是谁的稿"。两处都只认非 `b-proof` 族的那几份 —— B 自己的稿
+        （`manuscripts/B/b-proof-*`）是"本族稿"，下一版就地改它是正路。
+        """
+        from .. import manuscriptids as _MID
+
+        out: dict[str, str] = {}
+        per = row.get("manuscripts")
+        if isinstance(per, Mapping):
+            for group, rel in per.items():
+                text = str(rel or "").strip().replace("\\", "/")
+                if not text:
+                    continue
+                fam = str(_MID.family_of_rel(text) or "")
+                if fam == "b-proof":
+                    continue
+                out[str(group)] = text
+        if out:
+            return out
+        # 老行：只记了 `manuscript_id`（没有逐路径记录）。族从行上 / 正文核出来；
+        # 认不出族时不猜（下面只认"明确不是 b-proof"的那一档）。
+        mid = str(row.get("manuscript_id") or "").strip()
+        if not mid:
+            return out
+        ident = SL.statement_manuscript_identity(row)
+        fam = str(ident.get("family") or "")
+        if fam and fam != "b-proof":
+            from .. import manuscriptfamily as _MFAM
+
+            # 老行只记了 `manuscript_id`（没有逐路径记录）：它对应第 1 条路径。
+            # 改前这里写的是 `out[""] = …`（空键）⇒ 拒信里"逐路径记录第 条"那一段
+            # 永远读不到号。
+            out["1"] = f"{_MFAM.dir_of(fam)}/{_MFAM.prefix_of(fam)}{mid}.md"
+        return out
+
+    @staticmethod
+    def _polish_route_refusal_text(*, sid: str, rel: str, group: str) -> str:
+        """受控拒的正文：点名 `own.open_polish_copy`，并给出两条正路与"多份证明"那条车道。
+
+        拒信是模型下一次行动的唯一依据（它不会读到这份代码）⇒ 三件事必须写全：
+        为什么拒、正路是哪一条动作、以及"我不是在优化、我是要交另一份证明"时该走哪。
+        """
+        where = f"（逐路径记录第 {group} 条）" if str(group or "") else ""
+        return (
+            f"polish_copy_required：这一条命题（stmt:{sid}）的证明稿是别人产出的、"
+            f"已经在册：`{rel}`{where} —— 在别人的证明上再落一份 B 号稿，落出来的就是"
+            "「优化副本」（一份抄自源稿的副本），而优化副本只有一个入口："
+            f"`own.open_polish_copy(statement_id=\"{sid}\")`。本格受控拒，盘上一个字节都没写。\n"
+            "两条正路：\n"
+            f"① 要优化这份别人的稿 ⇒ `own.open_polish_copy(statement_id=\"{sid}\")` 开 B 号副本"
+            "（它复制源稿、发 B 号、清掉复制件里的 V 签，并在 `tasks.artifacts` 写下 "
+            "`kind=polish` 的来源记录；之后 `closing.statements_optimization_candidates` "
+            "与收工门都看得见它）"
+            "→ 在副本上改正文 → 派 V 重签 → `own.ingest_manuscript(mode=\"apply\", "
+            "cells=[\"proof_text\"], ...)` 精准替换（旧正文进 `proof_history`、"
+            "`optimized_by_proof[证明号]` 翻真）。\n"
+            "② 要交的是**另一份证明**（同一命题多份证明）⇒ 走按份追加那条车道："
+            "`own.register_statement(proofs=[{\"proof_no\": N, \"text\": ...}])`"
+            "（`#pN` 按份追加，不新建 B 稿），或由产出方（F / E）落稿后经 `own.ingest_manuscript` 收录。\n"
+            "如果这一条命题已经有一份自己的 B 稿（`manuscripts/B/b-proof-*`），"
+            "`own.land_manuscript` 仍是「就地改那一份」的正路 —— 这道判据只挡"
+            "「在别人的证明上另起一份 B 稿」。")
+

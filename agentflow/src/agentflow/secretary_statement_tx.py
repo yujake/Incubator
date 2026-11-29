@@ -503,7 +503,7 @@ class StatementTxMixin:
             # （`_attach_proofs`）那一笔写；新建那一笔（尤其 E 的 `e-num-*` 数值稿）
             # 一个字节都不写 ⇒ 稿↔命题的对应关系断了：`manuscriptretire` 三源都反查
             # 不到，放弃那条命题之后它的稿仍被 `lifecycle.state_of_manuscript` 读成
-            # 活跃（lp-ball-11 的 stmt:000006 ↔ reports/e-num-000008.md 就是这一形态）。
+            # 活跃（lp-ball-11 的 stmt:000006 ↔ 那份 e-num 数值稿就是这一形态）。
             # 路径号是这一笔刚分配的（`_new_path_no`，唯一来源），稿号由稿路径现认
             # （`vsigns.manuscript_id_of`，与签块 / 收录回执同一口径）。
             # 概念 / 定义行只写 `manuscript_id`，不写逐路径那一格：那一格是"每条证明

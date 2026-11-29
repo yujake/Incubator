@@ -60,6 +60,7 @@ __all__ = [
     "ProviderStat",
     "PROVIDER_STAT_STATUSES",
     "provider_error_kind",
+    "provider_cooldown_left",
     "default_user_agent",
 ]
 
@@ -118,6 +119,16 @@ def start_provider_cooldown(name: str, seconds: float | None = None) -> float:
 def clear_provider_cooldowns() -> None:
     """清空冷却表（判据与交互式排障用；生产路径不调）。"""
     _PROVIDER_COOLDOWN.clear()
+
+
+def provider_cooldown_left(name: str) -> float:
+    """该源还要冷却多少秒（<=0 = 没在冷却）。
+
+    公开只读入口：检索请求的终局读数要把"等多久再问"写进 `last_error`
+    （业主 2026-11-29：源侧不通下不下来的读数 = 下载不到，点名源、错、冷却）。
+    冷却表只有 `_PROVIDER_COOLDOWN` 一处，这里不copy判据、也不让调用方去读私有表。
+    """
+    return _provider_cooling(str(name))
 
 
 RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})

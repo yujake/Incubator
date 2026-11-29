@@ -39,6 +39,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from . import errorstate as _ES   # 「这条命题是不是错了」的唯一读口（三态）
@@ -286,9 +287,26 @@ def _defect_refusal(store: Any, root: str, ref: str, basis: str, *,
     （跨命题），也可以引用一条对旧正文的判词（改稿后它已经 stale）。两条都不是
     「指出这条命题的错误」。除此之外：
     - ref 里的命题号必须等于 `statement_id`（`abandon_defect_ref_other_statement`）；
-    - 那一行的 `proof_sha256` 必须与现行证明正文（按那一行的 `proof_no` 取）
-      的 sha 相同（`abandon_defect_ref_stale`）。没有 sha 的行同样按 stale 拒 ——
-      "确认不了审的是哪一份"不许折成"审的就是这一份"。
+    - 那一行的 `proof_sha256` 必须与这一条命题现行正文相同（`abandon_defect_ref_stale`）。
+      没有 sha 的行同样按 stale 拒 —— "确认不了审的是哪一份"不许折成"审的就是这一份"。
+
+    ## 现行正文认副本（2026-11-29 修 R2）
+
+    改前第 4 步只从命题行取正文（`proof_text_of(statement, #pN)`），而 V 判的
+    可以是盘上另一份稿 —— B 的优化副本（真机 `b-proof-000010.md`，v-000004 盖的是
+    副本的 `c013168b…`，命题行 `#p1` 是原稿 `b66b68d2…`）⇒ 副本判词永远 stale，
+    `abandon(math_error)` 对副本结构性不可用。现在：
+
+    - 判词行点名的稿（`manuscript` / `object_path`）经既有唯一反查口
+      `manuscriptretire.statement_of_manuscript` 判归属；
+    - 归属是这一条命题 ⇒ 以那份稿的现行正文（`## 证明` 一节的 sha）为准：
+      仍与 `proof_sha256` 相同 ⇒ 这一行不是陈旧判词，放行；
+    - 归属是别的命题 ⇒ 仍 stale（反真空：拿别人的稿当这条命题的证据）；
+    - 归属查不到（稿不在册 / 台账读不出来 / 文件不在盘上）⇒ 仍 stale（fail-closed）。
+
+    副本自身后来又被改过（真机 16:37:08 副本改到 `024d4655…`）⇒ 那份稿的现行正文
+    也对不上 v-000004 的 `c013168b…`，照样 stale —— 这一档是"判词对旧稿"的原义，
+    不是放宽。
     """
     m = DEFECT_REF_RE.match(str(ref or "").strip())
     if not m:
@@ -321,21 +339,67 @@ def _defect_refusal(store: Any, root: str, ref: str, basis: str, *,
     current_sha = _PR.proof_sha(current_text)
     row_sha = str(row.get("proof_sha256") or "").strip().lower()
     step = row.get("defect_step")
+    #: 判词行点名的稿（V 审的是盘上哪一份文件；老行没有这两格 ⇒ 空串）。
+    manuscript_rel = str(row.get("manuscript") or row.get("object_path")
+                         or "").strip().replace("\\", "/")
+    manuscript_owner = ""
+    manuscript_sha = ""
+    owner_checked = False
+    if manuscript_rel:
+        try:
+            from . import manuscriptretire as _MR
+
+            owner = _MR.statement_of_manuscript(store, rel=manuscript_rel)
+            owner_checked = bool(owner.get("checked"))
+            manuscript_owner = str(owner.get("stmt_id") or "") if owner_checked else ""
+            if (owner_checked and str(owner.get("stmt_id") or "") == target
+                    and str(root or "").strip()):
+                path = Path(str(root)) / manuscript_rel
+                if path.is_file():
+                    manuscript_sha = _PR.proof_sha(path.read_text(encoding="utf-8"))
+        except OSError:
+            manuscript_sha = ""
+        except Exception:  # noqa: BLE001 —— 归属读不成 = 没查成（下面按 stale 拒）
+            owner_checked = False
     detail: dict[str, Any] = {"defect_step": step if isinstance(step, int) else None,
                               "verdict": verdict, "axis": axis,
                               "verification": str(row.get("verification_id") or ""),
                               "proof_no": no,
                               "defect_proof_sha256": row_sha,
-                              "current_proof_sha256": current_sha}
+                              "current_proof_sha256": current_sha,
+                              "defect_manuscript": manuscript_rel,
+                              "manuscript_owner": manuscript_owner,
+                              "manuscript_proof_sha256": manuscript_sha}
     if not row_sha:
         return detail, "abandon_defect_ref_stale", (
             f"{ref} 这一行没有 `proof_sha256` ⇒ 说不出它审的是哪一份正文（没查成不许"
             "折成「审的就是现在这一份」）")
     if row_sha != current_sha:
-        return detail, "abandon_defect_ref_stale", (
-            f"{ref} 审的是 sha256={row_sha[:12]}… 那一份，而命题 {target} 现行 "
-            f"proof #{no} 的 sha256={current_sha[:12]}… ⇒ 这一行「有毛病」是对旧稿的，"
-            "改稿之后它已经陈旧，不能拿来当「这一份证明有数学错误」的依据")
+        #: 先看判词点名的稿是不是这条命题名下的（含 B 的优化副本）。
+        if manuscript_rel and not owner_checked:
+            return detail, "abandon_defect_ref_stale", (
+                f"{ref} 点名审的是 `{manuscript_rel}`，而这份稿归属哪条命题这一格"
+                "没查成（命题台账读不出来）⇒ 不能确认它是这一条的稿（没查成不是通过）")
+        if manuscript_rel and manuscript_owner and manuscript_owner != target:
+            return detail, "abandon_defect_ref_stale", (
+                f"{ref} 点名审的是 `{manuscript_rel}`，而那份稿按台账归命题 "
+                f"{manuscript_owner}、不是这一条（{target}）⇒ 不能拿别的命题的稿当"
+                "「这一条证明有数学错误」的依据")
+        if manuscript_rel and manuscript_owner == target:
+            if manuscript_sha and manuscript_sha == row_sha:
+                #: 副本判词：那份稿的现行正文就是 V 判过的那一份 ⇒ 不是陈旧判词。
+                pass
+            else:
+                return detail, "abandon_defect_ref_stale", (
+                    f"{ref} 审的是 `{manuscript_rel}` 的 sha256={row_sha[:12]}…，而那份稿"
+                    f"现在的正文 sha256={manuscript_sha[:12] or '（读不到）'}… ⇒ 这一行"
+                    "「有毛病」是对旧稿的（判词之后这份稿又改过），不能拿来当「这一份"
+                    "证明有数学错误」的依据")
+        else:
+            return detail, "abandon_defect_ref_stale", (
+                f"{ref} 审的是 sha256={row_sha[:12]}… 那一份，而命题 {target} 现行 "
+                f"proof #{no} 的 sha256={current_sha[:12]}… ⇒ 这一行「有毛病」是对旧稿的，"
+                "改稿之后它已经陈旧，不能拿来当「这一份证明有数学错误」的依据")
     if isinstance(step, int) and step >= 1:
         if not _step_pattern(step).search(str(basis or "")):
             return detail, "abandon_defect_step_mismatch", (

@@ -202,6 +202,20 @@ _DISPATCH_SID_PATTERNS: tuple[_re.Pattern[str], ...] = (
 #: `params` 里可能装命题号的键（越明确越先读；不读 `manuscript_id` / `稿号`）。
 _DISPATCH_SID_KEYS: tuple[str, ...] = ("statement_id", "stmt_id", "statement", "sid")
 
+#: `params` 里发起方声明「这一次缺陷归到哪一层」的键（撤回信号）。
+#:
+#: 为什么读顶层这一格：B 唯一能"说"的地方就是召唤 V 时的 `params`（B→V 的边是通的），
+#: 而 `verify_proof` 的 `defect_scope` 参数只有 V 有（`tools/verify_tools.py` 的
+#: `_ROLES_V`）。真机 `ode-cdc-p346` 的 16:41:32 与 16:44 之后两次，B 已经把
+#: `defect_scope:"proof"` 写进 `params`，闸-B 却只读命题号 ⇒ 同一个 555 字拒信再来一次。
+#: 嵌套在 `params["verify_proof"]["defect_scope"]` 里不算：那不是本层声明的键
+#: （真机第 3 次就是套在这一层，照旧被拒；见 `temp/stagetwo/REPORT.md` §1.1）。
+_DISPATCH_SCOPE_KEYS: tuple[str, ...] = ("defect_scope",)
+
+#: `params` 里可能装「这一趟审的是哪份稿」的键（拒信留痕用；读不到就空着，不猜）。
+_DISPATCH_MS_KEYS: tuple[str, ...] = ("proof_manuscript", "manuscript", "proof_path")
+
+
 
 def statement_id_in_dispatch(params: Any = None, task: Any = "") -> tuple[str, str]:
     """从派活载荷里读命题号：`(号, 来源)`；读不到 ⇒ `("", "")`。
@@ -227,8 +241,39 @@ def statement_id_in_dispatch(params: Any = None, task: Any = "") -> tuple[str, s
     return "", ""
 
 
+def defect_scope_in_dispatch(params: Any = None) -> tuple[str, str]:
+    """从派活 `params` 里读发起方声明的 `defect_scope`：`(归类, 来源)`；读不到 ⇒ `("", "")`。
+
+    只认 :data:`_DISPATCH_SCOPE_KEYS` 里的顶层键，且值必须落在
+    :data:`DEFECT_SCOPES` 词表里（`proof` / `style` / `statement`）；词表外的值不猜。
+    这就是闸-B 的撤回信号入口：B 在召唤 V 的 `params` 里写 `defect_scope="proof"`
+    ⇒ 闸按"这一次送审自己带的归类"放行（与 `verify_proof` 的 `incoming_scope`
+    是同一格语义、同一个判据）。
+    """
+    got = params if isinstance(params, Mapping) else {}
+    for key in _DISPATCH_SCOPE_KEYS:
+        val = got.get(key)
+        if isinstance(val, bool) or val is None:
+            continue
+        text = str(val).strip().lower()
+        if text in DEFECT_SCOPES:
+            return text, f"params.{key}"
+    return "", ""
+
+
+def manuscript_in_dispatch(params: Any = None) -> str:
+    """派活 `params` 里点名的稿路径（工作区相对）；读不到 ⇒ 空串（留痕用，不猜）。"""
+    got = params if isinstance(params, Mapping) else {}
+    for key in _DISPATCH_MS_KEYS:
+        text = str(got.get(key) or "").strip().replace("\\", "/")
+        if text:
+            return text
+    return ""
+
+
 def dispatch_precheck(root: Any, *, role: Any, params: Any = None, task: Any = "",
-                      store: Any = None) -> dict[str, Any]:
+                      store: Any = None, caller: Any = "",
+                      task_id: Any = "") -> dict[str, Any]:
     """派活前对「这一趟 V 会不会一送审就被命题层闸挡死」做一次确定性预判（零模型）。
 
     ## 为什么要有这一格（A2）
@@ -237,6 +282,22 @@ def dispatch_precheck(root: Any, *, role: Any, params: Any = None, task: Any = "
     但它原先是 V 真跑起来、用一次模型调用产出 `verify_proof` 调用之后才被拒 —— 47 次
     闸拒 / 26 趟整趟空跑就是这么烧掉的。把同一道判据挪到「派活入口」先判：判不过 ⇒
     调用方直接拿到受控拒（带原拒信原文），这一趟 V 一个模型调用都不起。
+
+    ## 撤回信号：读 `params.defect_scope`（2026-11-29 修 R1）
+
+    改前这里只读命题号（`statement_id_in_dispatch`），于是「B 在召唤 `params` 里写
+    `defect_scope="proof"`」这条撤回信号在派活口就丢了：真机 16:41:32 / 16:44 两次
+    `params` 里明明带着 `defect_scope`，闸照旧按"命题层缺陷没改"拒，三次拒信逐字节相同。
+    现在把那一格读出来传成 `incoming_scope`：它与 `verify_proof` 的 `defect_scope`
+    落在同一道判据上（`RETRACTING_SCOPES`），`statement` 照旧挡。不给仍照旧拦。
+
+    ## 受控拒留痕（2026-11-29 修 R5）
+
+    闸判 `blocked=True` 时，同一句拒信同时落进 `out/secretary/refusals.jsonl`
+    （既有受控拒原文台账，`refusals.record_refusal` 是唯一写口）—— 改前它只活在
+    调用方 run 的 `summons_refused` 里。留痕键：`kind`（拒信码）/ `why`（拒信原文）/
+    `role`（发起方）/ `where`（哪道闸）/ `statement_id` / `manuscript` / `refused_to`。
+    留痕不许改变处置：写不进去时 `record_refusal` 自己返回 `None`（不抛）。
 
     ## 三态
 
@@ -248,27 +309,60 @@ def dispatch_precheck(root: Any, *, role: Any, params: Any = None, task: Any = "
     out: dict[str, Any] = {
         "checked": True, "applies": False, "blocked": False, "refused": "",
         "why": "", "statement_id": "", "source": "", "gate": {},
+        "incoming_scope": "", "scope_source": "", "caller": str(caller or ""),
+        "refusal_record": None,
     }
     if str(role or "") != "V":
         out.update(why=f"只对派 V 预判（收到 {role!r}）")
         return out
     sid, source = statement_id_in_dispatch(params, task)
-    out.update(statement_id=sid, source=source)
+    incoming, scope_source = defect_scope_in_dispatch(params)
+    out.update(statement_id=sid, source=source,
+               incoming_scope=incoming, scope_source=scope_source)
     if not sid:
         out.update(why=("派活里没有可读的命题号 ⇒ 不在这层预判"
                         "（送审时 `verify_proof` 的闸照旧会判）"))
         return out
     out["applies"] = True
-    gate = verifications.statement_scope_gate(root, statement_id=sid, store=store)
+    #: 收件人是"发起这次派活的人"：V 的 `verify_proof` 那一侧没有这一层，只有派活口有。
+    gate = verifications.statement_scope_gate(
+        root, statement_id=sid, store=store, incoming_scope=incoming,
+        audience=str(caller or "B"))
     out["gate"] = dict(gate)
     out.update(checked=bool(gate.get("checked")), blocked=bool(gate.get("blocked")),
                refused=str(gate.get("refused") or ""),
                why=str(gate.get("why") or ""))
+    if out["blocked"]:
+        out["refusal_record"] = _record_refusal(root, out, role=str(role),
+                                                caller=str(caller),
+                                                task_id=str(task_id or ""),
+                                                manuscript=manuscript_in_dispatch(params))
     return out
+
+
+def _record_refusal(root: Any, pre: Mapping[str, Any], *, role: str, caller: str,
+                    task_id: str, manuscript: str) -> dict[str, Any] | None:
+    """把一条派活前的受控拒写进既有受控拒台账；写不成返回 `None`（不抛、不改处置）。"""
+    try:
+        from . import refusals as _RF
+
+        return _RF.record_refusal(
+            root,
+            kind=str(pre.get("refused") or ""),
+            why=str(pre.get("why") or ""),
+            role=(caller or role),
+            task_id=task_id,
+            where="v_defect_prior.dispatch_precheck",
+            gate="statement_scope_gate",
+            statement_id=str(pre.get("statement_id") or ""),
+            manuscript=manuscript,
+            refused_to=role)
+    except Exception:  # noqa: BLE001 —— 留痕不是判据：写不进去不许改变处置
+        return None
 
 
 # 跨模块引用放在文件末尾（同 `v_defect.py` 的理由：互相引用要在定义之后才解得开）。
 from . import verifications  # 门面字典：被打桩的名字经它取
 from .v_defect import _findings_of  # findings 的可读形状（唯一实现仍在 v_defect.py）
 from .v_paths import proof_no_of  # 证明号的唯一读口
-from .v_vocab import VERIFICATIONS_DIR  # 台账目录名的唯一来源
+from .v_vocab import DEFECT_SCOPES, VERIFICATIONS_DIR  # 台账目录名 / 归类词表的唯一来源

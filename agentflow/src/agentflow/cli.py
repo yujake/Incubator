@@ -457,8 +457,44 @@ def cmd_init(args) -> int:
     实现方式一句话：本函数只解析 `--root/--force/--allow-foreign-entries`，真正的守卫
     与建表全在 :func:`init_workspace`（外来条目那一档在那里 fail-closed）。
     退出码：`0` 建成 / `2` 没查成（目录里有外来条目而没给开关、或 `data/` 已在盘上）。
+
+    ## `--inherit-from`：经验继承（2026-11-30）
+
+    给一个既有工作区，把"被台账引用"的文献、命题台账、所引手稿、程序与实验产物复制
+    进这个空工作区（未引稿与其余文件一律剔除），并按族压实重编号、同步台账。
+    读数与拒信由 `agentflow.inherit.inherit_workspace` 给：源工作区缺哪张表 / 哪个文件
+    都逐条点名；`--dry-run` 一个字节都不写；`--json` 打机器读数。
     """
     root = _root_of(args)
+    inherit_from = str(getattr(args, "inherit_from", "") or "").strip()
+    if inherit_from:
+        from . import inherit as INHERIT
+
+        source = Path(inherit_from).expanduser()
+        dry_run = bool(getattr(args, "dry_run", False))
+        if not dry_run and (root / "data").exists() and not bool(args.force):
+            print(tty.paint(
+                f"[init] 拒绝继承：{root} 已经有 data/ —— 继承要写进一个空工作区。"
+                "换一个 `--root`（或删掉那个 data/）；确定要覆盖就加 `--force`。", "red"),
+                file=sys.stderr)
+            return 2
+        if not dry_run:
+            _warn_if_code_checkout(root)
+            st = make_store(root)
+            code = init_workspace(
+                st, root,
+                allow_foreign_entries=bool(getattr(args, "allow_foreign_entries", False)),
+                cmd="init", force=bool(args.force),
+                seed_literature=bool(getattr(args, "seed_literature", False)))
+            if code != 0:
+                return code
+        got = INHERIT.inherit_workspace(source, root, dry_run=dry_run,
+                                        force=bool(args.force))
+        if bool(getattr(args, "json", False)):
+            print(json.dumps(got, ensure_ascii=False, indent=2, default=str))
+        else:
+            _print_inherit_reading(got, dry_run=dry_run)
+        return 0 if got.get("checked") else 2
     _warn_if_code_checkout(root)
     st = make_store(root)
     code = init_workspace(st, root,
@@ -469,6 +505,33 @@ def cmd_init(args) -> int:
         return code
     print(f"[init] 已初始化：{st.data}")
     return 0
+
+
+def _print_inherit_reading(got: dict, *, dry_run: bool) -> None:
+    """把一次继承的读数印成人话（逐格；JSON 那一档由调用方自己打）。"""
+    if not got.get("checked"):
+        print(tty.paint("[inherit] 没查成（一个字节都没写）：", "red"), file=sys.stderr)
+        for problem in got.get("problems") or []:
+            print(f"  - {problem}", file=sys.stderr)
+        return
+    plan = got.get("plan") or {}
+    readings = got.get("readings") or {}
+    closure = readings.get("closure") or {}
+    written = got.get("written") or {}
+    print(f"[inherit] {'试运行（没有写盘）' if dry_run else '已继承'}："
+          f"源 {got.get('closure', {}).get('root', '')} ⇒ {written.get('files', 0)} 个文件")
+    print(f"  文件：拷 {closure.get('copied', 0)} / 跳 {closure.get('skipped', 0)}"
+          f"（源全量 {closure.get('total_files', 0)}），拷贝 {closure.get('copied_bytes', 0)} 字节")
+    print("  表：" + "、".join(f"{t} {n}" for t, n in (written.get("tables") or {}).items()))
+    for family, pairs in sorted((plan.get("renamed") or {}).items()):
+        names = "、".join(f"{p['old']}→{p['new']}" for p in pairs)
+        print(f"  重编号[{family}] {len(pairs)} 次：{names}")
+    print("  counters：" + json.dumps(got.get("counters") or {}, ensure_ascii=False,
+                                      default=str))
+    for one in readings.get("manuscript_id_repairs") or []:
+        print(tty.paint(
+            f"  台账顺手修对：stmt:{one.get('stmt_id')} manuscript_id "
+            f"{one.get('from')}→{one.get('to')}（{one.get('why')}）", "grey"))
 
 
 def cmd_interject(args: argparse.Namespace) -> int:
@@ -5650,6 +5713,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--seed-literature", action="store_true",
                     help="新建工作区时把历史真机下载的种子文献投进输入区 reference/"
                          "（只放文件，不写台账；默认关。已有 data/ 的热启动不投）")
+    sp.add_argument("--inherit-from", default=None, metavar="源工作区",
+                    help="经验继承：把这个既有工作区里**被台账引用**的资产复制进新工作区"
+                         "（文献库 / 命题台账 / 所引手稿 / 程序与实验产物；未引稿与其它文件"
+                         "剔除），手稿按族压实重编号并同步台账。源的缺表/缺文件会逐条点名")
+    sp.add_argument("--dry-run", action="store_true",
+                    help="与 --inherit-from 连用：只算引用闭包、映射与读数，一个字节都不写")
+    sp.add_argument("--json", action="store_true",
+                    help="与 --inherit-from 连用：把继承读数打成 JSON")
     sp.set_defaults(func=cmd_init)
 
     sp = sub.add_parser(

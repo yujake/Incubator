@@ -1446,6 +1446,54 @@ def _top_up(row: dict, raw: Mapping[str, Any]) -> list[str]:
     return wrote
 
 
+#: 候选入口的两档读数（不是候选行状态；`schema.CANDIDATE_STATUSES` 一个字没动）。
+#:
+#: 为什么要有这两档：一条候选"能不能进表"与它后来"判收还是判拒"是两件事。
+#: 进表之前先要回答"它存在吗"与"它拿得到吗"—— 这两问答不上来时让它进表，只会把
+#: "源侧给不了"转成下游的逐条判拒（真机 `projects/ode-cdc-p346` 20:30–20:43 的
+#: 45 条题录全部没有 url，A 只能逐条 `lit.stage_reject` 清表）。
+#:
+#: - `not_found_unregistrable` —— 没有题录可核（空标题），或没有任何标识符
+#:   （DOI / URL）：网上根本没有这篇文献的可得信息（胡诌 / 未发表 / 内部文献），
+#:   连候选表都不该进（业主 2026-11-29 裁定：这一档"无论如何它都无法被登记进候选表"）。
+#: - `download_unavailable` —— 有题录、有标识符，但没有可下载地址（只有 DOI/题录）：
+#:   知道有这篇、拿不到文件。它进不了判收链（判收要正文），要落成检索请求的
+#:   `search_failed`（"下载不到"）读数，不是 `no_results`（"查无此文"）。
+NOT_FOUND_UNREGISTRABLE = "not_found_unregistrable"
+DOWNLOAD_UNAVAILABLE = "download_unavailable"
+
+#: 入口两档的固定说明（报告/拒信里点名用；不是候选行状态）。
+ENTRY_REFUSAL_LABELS: dict[str, str] = {
+    NOT_FOUND_UNREGISTRABLE: "查无此文（没有题录/标识符，登记不了）",
+    DOWNLOAD_UNAVAILABLE: "下载不到（有题录、没有可下载地址）",
+}
+
+
+def existence_problem(entry: Mapping[str, Any]) -> str:
+    """候选的「存在性已证实」判据：返回空串 = 过，否则是 `NOT_FOUND_UNREGISTRABLE`。
+
+    唯一实现：候选表入口（`stage_entries`）与自动检索链（`agent_a/run_once.py`）都调它。
+    判据是 `litavail.locator_of`（题录 + 一个指得出来的标识符：DOI 或 URL）——
+    没有标识符的题录既不能引用、也不能重取，不是文献、是一条噪声
+    （业主 2026-11-29：「搜不到的语义是根本没查到网上有这篇文献的信息……它都无法
+    被登记进候选表」）。
+    """
+    if not str(entry.get("title") or "").strip():
+        return NOT_FOUND_UNREGISTRABLE
+    return "" if LAV.locator_of(entry) else NOT_FOUND_UNREGISTRABLE
+
+
+def download_problem(entry: Mapping[str, Any]) -> str:
+    """候选的「拿得到」判据：没有可下载地址 ⇒ `DOWNLOAD_UNAVAILABLE`，否则空串。
+
+    只认 `pdf_url` / `url`（本地文件路径 `reference/…` 也算：SEEDDOC 的种子文献
+    走这一格）。只有 DOI 的题录拿不到正文 —— 判收要正文，所以它留在入口外，
+    由检索请求行落 `search_failed`（"下载不到"），而不是进表等 A 逐条判拒。
+    """
+    url = str(entry.get("pdf_url") or entry.get("url") or "").strip()
+    return "" if url else DOWNLOAD_UNAVAILABLE
+
+
 def stage_entries(
     store: Store | None,
     entries: Iterable[Mapping[str, Any]],
@@ -1504,6 +1552,10 @@ def stage_entries(
         for r in same:
             if str(r.get("status")) == "pending":
                 open_slots.setdefault(candidate_identity(r.get("title"), r.get("doi")), dict(r))
+        #: 入口被挡的条目（零行落盘；读数随回执交回，`run_once` 用它决定请求行的终局）。
+        #: 只挡"存在性证实不了"这一档；"有题录、没有可下载地址"由检索链自己判
+        #: （`download_problem`）—— 那条入口的读数要落到请求行上，不是每次 stage 都要说。
+        refused: list[dict] = []
         for raw in items:
             title = str(raw.get("title") or "").strip()
             if not title:
@@ -1512,6 +1564,16 @@ def stage_entries(
                     kind="bad_entry",
                     detail={"entry": {k: raw.get(k) for k in ("doi", "provider")}},
                 )
+            blocked = existence_problem(raw)
+            if blocked:
+                refused.append({
+                    "code": blocked,
+                    "label": ENTRY_REFUSAL_LABELS.get(blocked, blocked),
+                    "title": title,
+                    "doi": str(raw.get("doi") or ""),
+                    "url": str(raw.get("url") or raw.get("pdf_url") or ""),
+                })
+                continue
             ident = candidate_identity(title, raw.get("doi"))
             open_row = open_slots.get(ident)
             if open_row is not None:
@@ -1557,7 +1619,7 @@ def stage_entries(
     # （否则"回读过"这句话会覆盖一份它没见过的清单 —— 那正是 AH6 里 12 条 relevance 的形态）。
     _drop_readback(store, rid)
     return {"request_id": rid, "batch": the_batch, "count": len(staged),
-            "staged": staged, "updated": updated}
+            "staged": staged, "updated": updated, "refused": refused}
 
 
 def _scoped_rows(rows: Sequence[Mapping[str, Any]], rid: str) -> list[dict]:
@@ -3201,6 +3263,104 @@ def empty_batch_reason(*, request_id: str, target: Sequence[str],
             f"（重叠 / 重复 / 不可读 / 登记失败，逐条见 `refused[]`）（{counts}）。{tail}")
 
 
+def rejection_distribution(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """这一批没收录的候选按受控理由码分组计数（`all_rejected` 的读数）。
+
+    只数 `rejected` 的行：`admitted` 的行没有"为什么没收录"，把它们混进来会让分布里
+    出现一个不存在的理由。理由码是候选行上的 `reason_code`（下载不到 = `no_fulltext`、
+    乱码 = `extract_failed`、内容不符 = `rejected_off_topic` / `rejected_low_quality`，
+    都是既有受控码 —— 这一格不新造词）。
+    """
+    out: dict[str, int] = {}
+    for row in rows:
+        if str(row.get("status") or "") != "rejected":
+            continue
+        code = str(row.get("reason_code") or "") or "rejected_without_code"
+        out[code] = out.get(code, 0) + 1
+    return out
+
+
+def settle_request_outcome(store: Store | None, request_id: str, *,
+                           rows: Sequence[Mapping[str, Any]] = (),
+                           admitted_lit_ids: Sequence[str] = (),
+                           actor: str = "agent-A") -> dict:
+    """把检索请求行收成终局（A 处理完这一批之后）。
+
+    ## 为什么写在这里，而不是 `run_once` 暂存那一刻
+
+    业主 2026-11-29 的流程：「A 侧的职责是检索文献 → 分别尽力尝试下载 → 对下载成功的
+    审内容，内容符合目的则判收录，下载失败或乱码或内容不符目的的拒收，然后提交收工。
+    没什么卡死的说法。」所以请求的终局是"这一批处理完了"，不是"检索返回了"：
+    `run_once` 只把可下载的候选放进表（请求行保持 `outcome=None`），
+    `lit.admit_all` 提交时（这条路径）或 `search.register` 收录时（那条路径）才收口。
+
+    ## 三态
+
+    - 有收录 ⇒ `ok`（`result_lit_ids` 非空；schema 的硬规则）；
+    - 一条都没收录、且本委托没有 pending 了 ⇒ `all_rejected` + 拒收理由分布
+      （`reason_code` 逐档几条）—— 它不是错误，`last_error` 只放这份读数；
+    - 还有 pending（分多批提交）⇒ 不动（这一批不是终点，请求仍是"未收工"）。
+
+    返回 `{request_id, outcome, done, distribution, why}`；`outcome=""` = 没有动这一行。
+    """
+    rid = str(request_id or "").strip()
+    if store is None or not rid:
+        return {"request_id": rid, "outcome": "", "done": False,
+                "distribution": {}, "why": "没有 store / 委托号 ⇒ 收不了口（不是「已收工」）"}
+    items = [dict(r) for r in rows if str(r.get("request_id") or "") == rid] \
+        if rows else [dict(r) for r in store.rows("lit_candidates")
+                      if str(r.get("request_id") or "") == rid]
+    if not items:
+        return {"request_id": rid, "outcome": "", "done": False, "distribution": {},
+                "why": "本委托一行候选都没有 ⇒ 没有可收的批（这一行不是它收的）"}
+    with store.tx("search_requests", actor=actor, note="lit.settle_request") as tx:
+        req = tx.find("search_requests", request_id=rid)
+        if req is None:
+            return {"request_id": rid, "outcome": "", "done": False, "distribution": {},
+                    "why": "search_requests 里没有这一行 ⇒ 收不了口"}
+        ids = sorted({str(x) for x in (req.get("result_lit_ids") or [])
+                      if str(x)} | {str(x) for x in admitted_lit_ids if str(x)})
+        if ids:
+            req["done"] = True
+            req["outcome"] = "ok"
+            req["result_lit_ids"] = ids
+            req["lease_until"] = None
+            tx.upsert("search_requests", req, note="lit.settle_request")
+            return {"request_id": rid, "outcome": "ok", "done": True,
+                    "distribution": rejection_distribution(items), "why": ""}
+        waiting = [r for r in items if judged_state(r) == "pending"]
+        if waiting:
+            return {"request_id": rid, "outcome": "", "done": bool(req.get("done")),
+                    "distribution": rejection_distribution(items),
+                    "why": f"还有 {len(waiting)} 条没判 ⇒ 这一批不是终点，请求不收口"}
+        dist = rejection_distribution(items)
+        under = "、".join(f"{code}={n}" for code, n in sorted(dist.items())) or "无"
+        req["done"] = True
+        req["outcome"] = "all_rejected"
+        req["lease_until"] = None
+        # 全被拒不是错误（业主：last_error 不必填）—— 这一格只放"为什么没收"的分布读数，
+        # 具体理由在候选行 reason_code 上（各条自述，不会被这一句盖掉）。
+        req["last_error"] = (f"全被拒（all_rejected）：{len(items)} 条候选一条都没收录；"
+                             f"拒收理由分布：{under}")[:500]
+        tx.upsert("search_requests", req, note="lit.settle_request")
+        return {"request_id": rid, "outcome": "all_rejected", "done": True,
+                "distribution": dist, "why": ""}
+
+
+def _registration_refusals(plan: Mapping[str, Any],
+                           failures: Mapping[str, str]) -> list[dict]:
+    """这一批注册失败的那些行 ⇒ 受控拒清单（`_refusal` 的唯一拼法）。
+
+    拆出来只为把 `admit_all` 留在 200 行内；判据与拼法一个字没动。
+    """
+    refused = list(plan.get("refused") or [])
+    for slot, why in failures.items():
+        refused.append(_refusal(slot, next((i["row"].get("title") for i in plan["admitted"]
+                                           if str(i["slot"]) == slot), ""),
+                                why, "registration_failed"))
+    return refused
+
+
 def admit_all(
     store: Store | None,
     *,
@@ -3355,11 +3515,13 @@ def admit_all(
                          "new_content": item.get("new_content"),
                          "content_read": True})
     closed = clear_delegation(store, rid, actor=actor, mapping=done, only_slots=target)
-    refused = list(plan.get("refused") or [])
-    for slot, why in failures.items():
-        refused.append(_refusal(slot, next((i["row"].get("title") for i in plan["admitted"]
-                                           if str(i["slot"]) == slot), ""),
-                                why, "registration_failed"))
+    # 提交这一批之后把检索请求收口（2026-11-29 业主流程模型：A 处理完这一批 = 请求收工）。
+    # 有收录 ⇒ ok；一条都没收录且没有 pending ⇒ all_rejected + 理由分布；
+    # 还有 pending（多批）⇒ 不动。判据只有 `settle_request_outcome` 一处。
+    settle_request_outcome(store, rid, rows=settled,
+                           admitted_lit_ids=[str(it.get("lit_id") or "") for it in done],
+                           actor=actor)
+    refused = _registration_refusals(plan, failures)
     # 这一批之后的全表待裁读数（按委托分组）：没交的槽仍 pending，A 照它进下一批。
     left = pending_all_delegations(_rows(store), current=rid)
     # 一条都没入库时，回执必须是「做完了、但没得收」而不是「既没做事也没理由」：

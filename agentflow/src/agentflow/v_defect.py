@@ -18,232 +18,6 @@ import json as _json
 import re as _re
 
 
-def _findings_of(row: Mapping[str, Any]) -> list[Mapping[str, Any]]:
-    """这一行的 findings 里形状可读的那几条（坏形状静默跳过 —— 读侧只做分类，不改历史）。"""
-    raw = row.get("findings")
-    if not isinstance(raw, (list, tuple)):
-        return []
-    return [one for one in raw if isinstance(one, Mapping)]
-
-
-def _fault_kind_text(row: Mapping[str, Any]) -> str:
-    """分类时要读的那段话：优先秘书的 `reason`，没有再退到 V 的 `why`。
-
-    为什么先读秘书：98b 的 4 条程序性 fault 全部写在 `secretary_judge.reason` 里，
-    行上的 findings 是空的（D3 §2.1：这不是"V 找到了程序性缺陷"，是秘书从"报告里没有
-    出现某个句式"推出 fault）。读 `why` 只是兜底：老行没有 `reason` 时不要把整行读成
-    "没有依据"，那会把它按 math 兜底（保守方向可接受，但读数会失真）。
-    """
-    got = row.get(SECRETARY_JUDGE_KEY)
-    if isinstance(got, Mapping):
-        reason = str(got.get("reason") or "").strip()
-        if reason:
-            return reason
-    return str(row.get("why") or "").strip()
-
-
-def _looks_like_report_gap(text: str) -> bool:
-    """这句话是不是只在说「没有记录反例尝试」那一档（98b 的 4 条）。"""
-    if "反例" not in text:
-        return False
-    return any(marker in text for marker in _REPORT_GAP_MARKERS)
-
-
-def says_only_a_report_gap(text: str) -> bool:
-    """写侧入口（D3 批 2）：这句话是不是只在说「没记录反例尝试」。
-
-    为什么要有这一格公开的名字：业主 2026-11-09 裁定 ① 把这一档从 fault 判据里移出，
-    而判据本体只有 :data:`_REPORT_GAP_MARKERS` 一处（98b 的 4 条逐字命中）。写侧
-    （`agent_v/core.py` 的写行处）要用同一条判据做归类，不许另抄一张关键词表 ——
-    两处各写一份，下一次改判据就会只改一处。读侧仍走
-    :func:`fault_kind_of` 的 `legacy_shape` 那一支，两处共用这同一个谓词。
-    """
-    return _looks_like_report_gap(str(text or ""))
-
-
-def _looks_like_self_declared(text: str) -> bool:
-    """这句话是不是 V 自己说「我没逐行验证 / 我判不了」。"""
-    return any(marker in text for marker in _SELF_DECLARED_MARKERS)
-
-
-def _looks_like_style(text: str) -> bool:
-    """这句话的依据是不是落在排版 / 术语 / 文风 / 价值判断上。"""
-    return any(marker in text for marker in _STYLE_MARKERS)
-
-
-def _has_math_evidence(row: Mapping[str, Any]) -> bool:
-    """行上有没有数学证据：任一 `level=error` 的 finding，或 `defect_step` 非空。"""
-    if row.get("defect_step") is not None:
-        return True
-    return any(str(one.get("level") or "") == "error" for one in _findings_of(row))
-
-
-def fault_kind_of(row: Mapping[str, Any]) -> dict[str, Any]:
-    """这一行的缺陷类别（纯读；D3 批 1 的唯一入口）。
-
-    → `{kind, cause, source, why, report_gap}`
-
-    - `kind` ∈ :data:`FAULT_KIND_VALUES`，或 `""`（不是缺陷 / 明确的 clean）；
-    - `cause` ∈ :data:`FAULT_CAUSES` 或 `""`；`report_gap` 只在这里出现，不在 kind 里；
-    - `source` ∈ :data:`FAULT_KIND_SOURCES`；`""` = 老行且不是 fault 行；
-    - `report_gap`：`secretary_judge.report_gap` 的原话（干净行上的报告质量读数；
-      老行没有这一格 ⇒ 空串）；
-    - `why`：人读的一句依据（它引哪一条判据、读了哪几个字段）。
-
-    ## 判据（按 D3 §3.1；业主 2026-11-09 裁定 ① 的收口版）
-
-    0. 先看 `secretary_judge` 里有没有 `fault_kind` 这个键（键在不在 = 新行 / 老行，
-       不新增字段）：
-       - 键在 + 值为空 ⇒ `kind=""`，`source="row"`：明确的 clean（可投票）；
-       - 键在 + 值为四类之一 ⇒ 那一类，`source="row"`；
-       - 键在 + 值是 `report_gap`（批 1 的旧写法）或 `procedural` 且
-         `fault_cause="report_gap"` ⇒ 归到 `kind=""`、`cause="report_gap"`（它不是缺陷）；
-       - 键在 + 值不认识 ⇒ 按 `math` 收（fail-closed：一个拼错的 kind 不许静默解锁）。
-    1. 键不在 ⇒ 老行，走下面三档读侧推定（不写盘、不改历史）。
-    2. 行上有数学证据（`level=error` 的 finding 或 `defect_step`）⇒ `math`，
-       `source="legacy_math_evidence"`。这一条永远优先于下面几条：任何
-       "procedural/style 带着步号"的行都被折回 math（只往更严的方向折，D3 §5.3）。
-    3. 秘书的话只在说「没有记录反例构造尝试」⇒ `kind=""`、`cause="report_gap"`、
-       `source="legacy_shape"`。业主 2026-11-09 裁定 ①：它不是缺陷（不锁 sha、不挡签）；
-       `kind` 留空是刻意的——这样 `is_a_vote` 不会把它当"矛盾行"吞掉。
-    4. 依据落在排版 / 术语 / 文风 / 价值判断 ⇒ `style`，`source="legacy_shape"`。
-    5. V 自己说「我没逐行验证 / 我判不了」⇒ `procedural`，`source="legacy_shape"`，
-       `cause="self_declared"`。
-    6. 上面都不命中、但形状是「verdict=成立 + findings 空 + unresolved_errors=0」⇒
-       `procedural`，`source="legacy_shape"`（D3 §5.3 的第 2 条：98b 那 4 行就是它）。
-    7. 其余 ⇒ `math`，`source="legacy_default"`（保守兜底：说不清的老行继续锁）。
-
-    ## 为什么 `contract` 只从显式 kind 来
-
-    `contract`（缺 `## 证明` / 引用不可核 / sha 不符 / 稿名解析不出）在现行架构里
-    不经秘书：它由 `citation_gate` / `row_signable` / 依赖审计这些机械闸分走
-    （D3 §3.4）。一行台账的字段里没有"稿名解析不出"这种事实，读侧硬猜只会把
-    数学行误判成契约行（那会静默解锁）。所以老行不推定 `contract`——它只来自新行
-    显式写下的那一格（`source="row"`）。这与"旧行一律 math 兜底"同一条纪律。
-
-    ## 为什么 `verdict` 只在旧行推定里读
-
-    新行有 `fault_kind` 这一格（哪怕值为空）时，`verdict` 一个字节都不读
-    （p247：V 的判词只是陈述）。旧行没有那一格，才用 `verdict=成立` 当
-    "V 没指出缺陷"的形状证据；它不是轴。
-    """
-    got = row.get(SECRETARY_JUDGE_KEY)
-    has_key = isinstance(got, Mapping) and "fault_kind" in got
-    report_gap = (str(got.get("report_gap") or "").strip()
-                  if isinstance(got, Mapping) else "")
-    if has_key:
-        explicit = str(got.get("fault_kind") or "").strip()
-        if not explicit:
-            # D3 批 2：clean 行也会带一格 `cause`（唯一取值 `report_gap`）—— 它回答
-            # 「这条 clean 判决为什么报告写得薄」。它不参与投票（`is_a_vote` 只读
-            # axis / kind / checked / row_signable），只让裁定 ① 的那一档在读数里可查。
-            clean_cause = str(got.get("fault_cause") or "").strip()
-            clean_cause = clean_cause if clean_cause in FAULT_CAUSES else ""
-            return {
-                "kind": "", "cause": clean_cause, "source": "row",
-                "report_gap": report_gap,
-                "why": ("行上显式写了 fault_kind='' ⇒ 明确的 clean（键在 = 新行；"
-                        "不套用老行的形状规则）"
-                        + (f"；cause={clean_cause}" if clean_cause else "")
-                        + (f"；报告质量读数 report_gap={report_gap!r}" if report_gap else "")),
-            }
-        if explicit == "report_gap":
-            # 批 1 的旧写法：report_gap 曾放在 kind 里。读到它按新口径归到 cause，
-            # 不按"不认识的 kind"折成 math（那会把一条报告缺口锁成数学缺陷）。
-            return {
-                "kind": "", "cause": "report_gap", "source": "row",
-                "report_gap": report_gap,
-                "why": ("行上显式写着 fault_kind='report_gap'（批 1 旧写法）⇒ 按新口径"
-                        "归到 cause=report_gap、kind 留空（它不是缺陷，可算票）"),
-            }
-        if explicit in FAULT_KIND_VALUES:
-            cause = ""
-            if explicit == "procedural":
-                raw_cause = str(got.get("fault_cause") or "").strip()
-                cause = raw_cause if raw_cause in FAULT_CAUSES else ""
-                if cause == "report_gap":
-                    return {
-                        "kind": "", "cause": "report_gap", "source": "row",
-                        "report_gap": report_gap,
-                        "why": ("行上显式写着 procedural + cause=report_gap ⇒ 按新口径"
-                                "归到 kind=''、cause=report_gap（它不是缺陷，可算票）"),
-                    }
-            # 只往更严的方向折：带数学证据的行不许被说成"不锁"的那几类。
-            if explicit in ("procedural", "style") and _has_math_evidence(row):
-                return {
-                    "kind": "math", "cause": "", "source": "guard:carries_math_evidence",
-                    "report_gap": report_gap,
-                    "why": ("行上显式写着 "
-                            f"{explicit}，但它同时带着数学证据（error finding 或 defect_step）"
-                            " ⇒ 强制折回 math（护栏只许往更严的方向折）"),
-                }
-            return {
-                "kind": explicit, "cause": cause, "source": "row",
-                "report_gap": report_gap,
-                "why": f"行上显式写了 fault_kind={explicit!r}（source=row）",
-            }
-        return {
-            "kind": "math", "cause": "", "source": "row", "report_gap": report_gap,
-            "why": (f"行上显式写了不认识的 fault_kind={explicit!r} ⇒ 按 math 收"
-                    "（fail-closed：一个拼错的类别不许静默解锁）"),
-        }
-
-    axis = verifications.ledger_axis(row)
-    if axis != "fault":
-        return {
-            "kind": "", "cause": "", "source": "", "report_gap": report_gap,
-            "why": (f"这一行不是 fault 行（axis={axis or '空'}）⇒ 没有缺陷类别"
-                    if axis else "这一行没有秘书轴（未判成 / 老行没有这一格）⇒ 没有缺陷类别"),
-        }
-
-    findings = _findings_of(row)
-    if _has_math_evidence(row):
-        step = row.get("defect_step")
-        return {
-            "kind": "math", "cause": "", "source": "legacy_math_evidence",
-            "report_gap": report_gap,
-            "why": (f"行上带数学证据（defect_step={step!r}，"
-                    f"error finding={sum(1 for f in findings if str(f.get('level') or '') == 'error')} 条）"
-                    " ⇒ math（证据在行上，不是形状推定）"),
-        }
-
-    text = _fault_kind_text(row)
-    if _looks_like_report_gap(text):
-        return {
-            "kind": "", "cause": "report_gap", "source": "legacy_shape",
-            "report_gap": report_gap,
-            "why": ("秘书的话只在说「没有记录反例构造尝试」，行上没有数学证据 ⇒ "
-                    "cause=report_gap、kind 留空（业主 2026-11-09 裁定 ①：不算缺陷，"
-                    "不锁 sha、不挡签；kind 留空是为了让 clean 行照常算票）"),
-        }
-    if _looks_like_style(text):
-        return {
-            "kind": "style", "cause": "", "source": "legacy_shape",
-            "report_gap": report_gap,
-            "why": "依据落在排版/术语/文风/价值判断（不归 V 判的面）⇒ style",
-        }
-    if _looks_like_self_declared(text):
-        return {
-            "kind": "procedural", "cause": "self_declared", "source": "legacy_shape",
-            "report_gap": report_gap,
-            "why": "V 自己说「没逐行验证 / 判不了」⇒ procedural（它没有做出判定）",
-        }
-    if (str(row.get("verdict") or "").strip() == "成立"
-            and not findings
-            and int(row.get("unresolved_errors") or 0) == 0):
-        return {
-            "kind": "procedural", "cause": "", "source": "legacy_shape",
-            "report_gap": report_gap,
-            "why": ("verdict=成立 + findings 空 + unresolved_errors=0 ⇒ procedural"
-                    "（legacy_shape：按 D3 §5.3 的行形状推定）"),
-        }
-    return {
-        "kind": "math", "cause": "", "source": "legacy_default",
-        "report_gap": report_gap,
-        "why": ("既不显式带 fault_kind、也没有可判的形状 ⇒ math"
-                "（legacy_default：保守兜底，继续锁 sha）"),
-    }
-
 
 def _mechanical_gate_of(row: Mapping[str, Any]) -> str:
     """`row_signable` 为假时，点名是哪一道机械闸挡的（只给 :func:`vote_reading` 的 `why`）。"""
@@ -474,11 +248,15 @@ AMEND_CELLS: tuple[str, ...] = ("statement_full", "label")
 
 
 def _amend_cells(entry: Mapping[str, Any]) -> list[str]:
-    """一条 amend 历史记录算不算「命题被改过」；算就返回命中的那几格（纯函数）。
+    """一条 amend 历史记录动了哪几格（纯函数；不含「这算不算解锁」的判断）。
 
-    两档任一即算：
+    两档任一即命中：
     - `status` 改成 :data:`TERMINAL_AMEND_STATUSES` 之一（这条命题不再在册）；
     - `statement_full` / `label` 变了（命题那句话本身变了）。
+
+    命中只说明"这一格被写过"，不说明"解锁"：终态可以被下一笔改回 `active`
+    （真机 17:53:54 superseded → 18:05:18 active 就是这么翻回来的）。解锁的判据
+    在 :func:`_amend_unlock_entries`：改回非终态会把先前那条临时终态作废。
     """
     changes = entry.get("changes")
     if not isinstance(changes, Mapping):
@@ -493,6 +271,140 @@ def _amend_cells(entry: Mapping[str, Any]) -> list[str]:
         if cell in changes:
             hit.append(str(cell))
     return hit
+
+
+def _status_to(entry: Mapping[str, Any]) -> str:
+    """一条 amend 记录把 `status` 改成了什么（没动 status ⇒ 空串）。"""
+    changes = entry.get("changes")
+    if not isinstance(changes, Mapping):
+        return ""
+    got = changes.get("status")
+    return str(got.get("to") or "").strip() if isinstance(got, Mapping) else ""
+
+
+def _amend_unlock_entries(history: list[Mapping[str, Any]],
+                          trigger_at: Any) -> tuple[list[dict[str, Any]],
+                                                     list[dict[str, Any]]]:
+    """触发之后真正解开闸的 amend 记录 / 被翻回去的那些（纯函数）。
+
+    ## 为什么不能只看「有没有出现过终态」
+
+    真机现场（`projects/ode-cdc-p346` 的 `stmt:000039`）：
+
+    - 17:53:54 `active → superseded`（B 自述是为了"解开 V 的重送闸"）；
+    - 18:05:18 `superseded → active`（同一行又回来了）。
+
+    改前 `statement_scope_gate` 只扫「判定之后有没有一条 `status→终态`」⇒ 17:53
+    那条永远算数，18:05 把状态翻回 active 也不撤销它。于是"点一下状态"就能永久
+    解锁 —— 与 `TERMINAL_AMEND_STATUSES` 注释里"`disputed` 不算：点一下就能过"
+    要防的是同一类形状，只是这次翻的是另一格。
+
+    ## 判据
+
+    按 `_statement_amend_history` 的写入序（不是 `at` 排序：同一毫秒不猜先后）重放，
+    只看判定时刻之后的记录：
+
+    - 动了 `statement_full` / `label` ⇒ 命题那句话真的变了，永久解锁；
+    - `status → abandoned / refuted / superseded` ⇒ 记一条临时解锁；
+    - `status →` 任何非终态（`active` / `disputed` / …）⇒ 把此前所有临时解锁
+      作废（题注：`disputed` 仍然断言着那句话，翻回 `active` 更是把它重新在册）；
+    - 没有任何一格命中（`quote_reason` / `kind` 这类）⇒ 不算解锁。
+
+    返回 `(解锁记录, 被翻回去的记录)`；两条都带 `{at, by, cells}`，供拒信 / 读数
+    逐条点名。被翻回去的那条不会消失（它是"翻过烧饼"的证据），只是不再解锁。
+    """
+    unlocked: list[dict[str, Any]] = []
+    revoked: list[dict[str, Any]] = []
+    for entry in history:
+        if not isinstance(entry, Mapping):
+            continue
+        if not _iso_after(entry.get("at"), trigger_at):
+            continue
+        changes = entry.get("changes")
+        if not isinstance(changes, Mapping):
+            continue
+        cells = _amend_cells(entry)
+        one = {"at": str(entry.get("at") or ""), "by": str(entry.get("by") or ""),
+               "cells": cells}
+        if any(cell in AMEND_CELLS for cell in cells):
+            #: 命题正文 / 名字变了 —— 这一笔与状态无关，不会被后续状态翻动撤销。
+            unlocked.append(one)
+            continue
+        to = _status_to(entry)
+        if to in TERMINAL_AMEND_STATUSES:
+            unlocked.append({**one, "temporary": True})
+            continue
+        if not isinstance(changes.get("status"), Mapping):
+            #: 没动 status、也没动正文 / 名字（`quote_reason` / `kind` 一类）⇒ 不解锁。
+            continue
+        #: status 被改成了非终态（`active` / `disputed` / …）：此前那些靠临时终态
+        #: 解锁的记录全部作废 —— "改回 active"不撤销锁（真机 17:53→18:05 的翻烧饼）。
+        keep: list[dict[str, Any]] = []
+        for cand in unlocked:
+            if cand.get("temporary"):
+                revoked.append({k: v for k, v in cand.items() if k != "temporary"})
+            else:
+                keep.append(cand)
+        unlocked = keep
+    return ([{k: v for k, v in one.items() if k != "temporary"} for one in unlocked],
+            revoked)
+
+
+#: 闸的拒信按发起这次送审的角色分叉：V 保留原话，其余角色给它们真能走的两种。
+#:
+#: 空串按 `"B"` 读：除 V 之外唯一会走到 `statement_scope_gate` 的入口是 B 的
+#: `_attach_proofs`（`agent_b/register_statement.py`）；V 自己的 `verify_proof` 与
+#: 派活预判都会显式传 `audience`。
+_TAIL_FOR_OTHER = (
+    "两条正路（都由 B 落到命题台账上，你负责把证据备齐交给 B）："
+    "(i) 判为错误 —— 走证伪通道：写一份证伪论证稿，派 V 对那份正文签（证伪形态），"
+    "再把那份稿与这条命题号交给 B 走证伪通道；"
+    "(ii) 明确放弃 —— 把「这条命题有实质数学错误」的证据交给 B，由 B 落 "
+    "`status=abandoned` + `abandon_kind=\"math_error\"` + `defect_ref`"
+    "（`defect_ref` 要指向这一条命题现行正文的「有毛病」判词，`abandon_basis` "
+    "点名第 N 步）。改述后的命题是另一条命题，另立一行（旧行先 refuted / abandoned）。")
+
+#: B 的拒信：两条正路都点出 B 自己动作面上的名字（`own.refute_by_sign` / `table.update`）。
+_TAIL_FOR_B = (
+    "两条正路："
+    "(i) 判为错误 —— 走证伪通道：写一份 `manuscripts/B/b-proof-<B稿号>.md` 的证伪论证稿，"
+    "派 V 对那份正文签（证伪形态），然后 `own.refute_by_sign(statement_id=…, "
+    "manuscript=<那份 b-proof 稿>)`；不许用 `table.update(patch={\"status\":\"refuted\"})` "
+    "跳过证伪稿与签；"
+    "(ii) 明确放弃 —— `table.update(patch={\"status\":\"abandoned\"}, "
+    "abandon_kind=\"math_error\", defect_ref=…, abandon_basis=…)`："
+    "`defect_ref` 要指向这一条命题现行正文的「有毛病」判词，`abandon_basis` 点名第 N 步。"
+    "改述后的命题是另一条命题，另立一行（旧行先 refuted / abandoned）。")
+
+#: V 的原话（逐字保留；`verify_proof` 是 V 自己的工具，这一档的路它走得到）。
+_TAIL_FOR_V = (
+    "出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记"
+    "（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，"
+    "而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；"
+    "(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 "
+    "`defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判"
+    "（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，"
+    "而落行要先过这道闸，所以它在带号那一侧根本走不通）。")
+
+
+def refusal_tail(audience: Any = "") -> str:
+    """按收件人给拒信里的出路（`audience="V"` 保留原话；其余给两条真走得到的路）。
+
+    为什么必须分叉（真机 `ode-cdc-p346` 的三次受控拒）：改前那一段只写
+    "在 `verify_proof` 里给 `defect_scope`"，而 `verify_proof` 的 `roles` 只有 V
+    （`tools/verify_tools.py` 的 `_ROLES_V`）—— B 的 10 个动作里没有它。于是
+    B 读到一条自己做不到的路，三次按同一形状重撞（其中一次还把它套进
+    `verify_proof` 对象里）。拒信是模型面文本：教它做不到的动作，等于让它在原地打转。
+
+    收件人判定只有一处（本函数）：`"V"` 走原话，其余（含空串 ⇒ B 的挂稿口）
+    走 :data:`_TAIL_FOR_B` / :data:`_TAIL_FOR_OTHER`。
+    """
+    who = str(audience or "B").strip()
+    if who == "V":
+        return _TAIL_FOR_V
+    if who == "B":
+        return _TAIL_FOR_B
+    return _TAIL_FOR_OTHER
 
 
 def _iso_after(later: Any, earlier: Any) -> bool:
@@ -512,7 +424,7 @@ def _iso_after(later: Any, earlier: Any) -> bool:
 
 
 def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
-                         incoming_scope: str = "") -> dict[str, Any]:
+                         incoming_scope: str = "", audience: Any = "") -> dict[str, Any]:
     """重送闸：上一次判的是「缺陷在命题层」而命题没改过 ⇒ 这一趟不许重送（CLAIM-INTEGRITY ②）。
 
     ## 它挡的是什么形状（真机 lp-ball-18 的 000060）
@@ -538,7 +450,15 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
        改前它只能靠「再落一行台账」实现，而落行必须先过闸（真机 `t-000303` 三次死循环）。
        `incoming_scope="statement"` 不算撤回 —— 它说的是「缺陷仍在命题层」，照旧挡；
     3. 那条判定之后，命题行的 `_statement_amend_history` 多了一条改「命题本身」的记录
-       （`_amend_cells`：`status` 改成 abandoned / refuted / superseded，或正文 / 名字变了）⇒ 放行。
+       （`_amend_unlock_entries`：`status` 改成 abandoned / refuted / superseded 且之后
+       没有被改回 active 一类非终态，或正文 / 名字变了）⇒ 放行。
+
+    ## 拒信按收件人分叉（`audience`）
+
+    `audience="V"` 保留原话（出路 (ii) 是 `verify_proof(defect_scope=…)`，V 走得到）；
+    其余角色（B / E / F）拿到的是 `refusal_tail` 里那两条真走得到的路 —— 它们没有
+    `verify_proof`，教它做不到的动作只会让它在原地重撞（真机三次同一个拒信）。
+    `audience` 缺省按 B 读（除 V 之外唯一不显式传的入口是 B 的挂稿口）。
 
     其余 ⇒ `blocked=True` + 受控码 `statement_scope_fault_unamended`（不问模型、不落台账行）。
 
@@ -651,16 +571,10 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
     row_now = dict(got.get("row") or {})
     history = [h for h in (row_now.get("_statement_amend_history") or [])
                if isinstance(h, Mapping)]
-    amend_after: list[dict[str, Any]] = []
-    for entry in history:
-        if not _iso_after(entry.get("at"), out["trigger"]["at"]):
-            continue
-        cells = _amend_cells(entry)
-        if cells:
-            amend_after.append({"at": str(entry.get("at") or ""),
-                                "by": str(entry.get("by") or ""),
-                                "cells": cells})
-    out["amend"] = {"history": len(history), "after": amend_after}
+    amend_after, amend_revoked = _amend_unlock_entries(history,
+                                                      out["trigger"]["at"])
+    out["amend"] = {"history": len(history), "after": amend_after,
+                    "revoked": amend_revoked}
     if amend_after:
         out.update(checked=True,
                    why=(f"那条命题层判定（{out['trigger']['verification_id'] or '?'}，"
@@ -669,16 +583,18 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
                                     for one in amend_after[:3])
                         + "）⇒ 放行"))
         return out
-    tail = ("出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记"
-            "（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，"
-            "而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；"
-            "(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 "
-            "`defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判"
-            "（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，"
-            "而落行要先过这道闸，所以它在带号那一侧根本走不通）。")
+    tail = refusal_tail(audience)
     if incoming == "statement":
         tail += ("（这一次送审带的就是 `defect_scope=\"statement\"`：它说的是"
                  "「缺陷仍在命题层」，不是撤回 —— 所以照旧按上面挡。）")
+    revoked_note = ""
+    if amend_revoked:
+        revoked_note = (
+            "注意：这条判定之后出现过终态、但随后又被改回非终态（"
+            + "；".join(f"{one['at']} 改 {'/'.join(one['cells'])}"
+                       for one in amend_revoked[:3])
+            + "）—— 翻回去不撤销锁：命题若真的不再成立，要走放弃 / 判错的证据路，"
+            "不是把状态改回 active。")
     out.update(checked=True, blocked=True, refused=REFUSED_STATEMENT_SCOPE,
                why=(f"V 上一次把缺陷归到了命题层（{out['trigger']['verification_id'] or '?'}，"
                     f"{out['trigger']['at']}）：命题本身不成立 / 表述错 —— 改证明改不掉它。"
@@ -686,7 +602,7 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
                     f"改命题本身的记录（status→{list(TERMINAL_AMEND_STATUSES)} 或 "
                     f"{list(AMEND_CELLS)} 任一；现有 {len(history)} 条）。"
                     "所以这一趟重送受控拒：不问模型、不落台账行、不签发。"
-                    + tail))
+                    + tail + revoked_note))
     return out
 
 
@@ -699,6 +615,16 @@ def banned_markers_in(proof_text: str) -> list[str]:
 # 跨模块引用放在文件末尾：这些名字的实现在别的模块里，而两个模块可能互相
 # 引用（顶层 `from .x import y` 在环里会在对方还没定义完时执行）。引用点
 # 全部在函数体里，所以只要定义都跑完了，谁先被导入都拿得到。
+from .v_defect_faultkind import (  # noqa: F401 — 实现在 v_defect_faultkind.py
+    _fault_kind_text,
+    _findings_of,
+    _has_math_evidence,
+    _looks_like_report_gap,
+    _looks_like_self_declared,
+    _looks_like_style,
+    fault_kind_of,
+    says_only_a_report_gap,
+)
 from . import verifications  # 门面字典：被打桩的名字经它取
 from . import statementledger  # 命题台账的取数口（`statement_scope_gate` 读 amend 留痕）
 from .v_vocab import (  # noqa: F401 — 实现在 v_vocab.py

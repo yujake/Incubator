@@ -4,7 +4,7 @@
 ## 这一层回答三个问题（三块共用，别各写一份）
 
 1. 这份稿的产出方是谁：事实来源只有手稿路径的族前缀
-   （`manuscripts/F/f-proof-*` ⇒ F；`manuscripts/E/e-proof-*` / `work/E/e-num-*` ⇒ E；
+   （`manuscripts/F/f-proof-*` ⇒ F；`manuscripts/E/e-proof-*` / `manuscripts/E/e-num-*` ⇒ E；
    `manuscripts/B/b-proof-*` ⇒ B；`reports/*` 是退役布局 ⇒ 产出方 `unknown`）
    —— :func:`producer_of`。它再拿
    `capabilities.ALLOWED_EDGES` 现算「V 的父名单」做校验（不写死一张字面量表）。

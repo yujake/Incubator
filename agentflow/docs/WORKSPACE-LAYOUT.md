@@ -109,7 +109,7 @@
 | `work/A/lit-r-<文献号>.md` | `litstage.py:156` | `work/A/lit-r-000001.md` |
 | `work/A/lit-<请求号>.submitted.md` | `litstage.py:158/164` | `work/A/lit-r-000001.submitted.md` |
 | `work/C/<报告号>-<kind>.md` | `agent_c/_support.py:233` | `work/C/000000-gaps.md` |
-| `work/E/e-num-<实验号>.md` | `manuscriptfamily.py:47` | `work/E/e-num-000000.md` |
+| `manuscripts/E/e-num-<E稿号>.md` | `manuscriptfamily.dir_of("e-num")` | `manuscripts/E/e-num-000000.md` |
 | `work/F/attack-<计划号>.md` | `agent_f/core.py:2153-2157` | `work/F/attack-000000.md` |
 | `notes/<角色>[-<实例>].md` | `agent_loop.py:2218-2229` | `notes/A-A1.md` |
 | `doc-signatures/<文档号>-<16位hash>-<序号>.json` | `signatures.py:504-515` | `doc-signatures/000001-66c671e9a0e7361f-002.json` |

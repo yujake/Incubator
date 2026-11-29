@@ -1547,6 +1547,14 @@ _KNOWN_ACTION_ONLY_PARAMS: dict[tuple[str, str], tuple[frozenset[str], str]] = {
         "它同样只活在动作面（没有同名工具），一并登记。"
         "判据：登记集合必须等于动作面声明的集合（`unregistered_missing_in_tools` 第 ③ 条）。",
     ),
+    ("B", "refute_by_sign"): (
+        frozenset({"statement_id", "manuscript", "proof_no", "reason"}),
+        "这条动作没有同名工具（`_KNOWN_UNMATCHED_ACTIONS` 登记的就是这件事）："
+        "证伪通道的九步判据全在 `refutation.refute_by_sign`，模型面只由 "
+        "`own.refute_by_sign` 注入、走 `AgentB.refute_by_sign` 的参数搬运。"
+        "四个 property 都只活在动作面（锁命题号 / 锁稿 / 换第几份正文 / 一句理由）"
+        "⇒ 这是第二栏（没有工具面）的登记：值必须等于动作面声明的全部 property。",
+    ),
     # 2026-10-22 第二班曾在这里登记 `("L", "formalize"): {"statement_id"}`
     # （动作面有、工具面没有）。第三班把 `statement_id` 补进工具面
     # `formal.formalize` 的 params 与 handler 之后，这一对不再有缺口 ——
@@ -3324,6 +3332,14 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
     # 它不是通用写口，"复制哪一份、清哪一行"由这一格只读 + 受控拒绝判，塞进 `fs.*` 等于
     # 把「拿签稿只读」这条边界重新交回通用文件工具。
     "B.open_polish_copy",
+    # 2026-11-29（按既有设计补声明面）：`refute_by_sign` 是证伪通道
+    # （`refutation.refute_by_sign`，2026-11-13）的模型面入口 —— 那份 commit 把声明面
+    # 逐字留给下一笔（"`specs/b.py` 新动作（FC-27，p282）+ `AgentB` 上的转调方法"）。
+    # 工具层没有同名工具：它不是 `table.update` 的一格（那格没有稿、没有签），而是
+    # "锁命题号 + 锁 b-proof 稿 ⇒ 把 V 签翻译成证伪签"这件事本身。只由
+    # `_registry_with_own_action` 包成 `own.refute_by_sign`；不凑同名工具的理由与
+    # `register_statement` 同族：判据（九步）全在库层，工具面只是搬运。
+    "B.refute_by_sign",
     # 2026-10-13：`G.paper_package` 已从这里拿掉（业主裁定「paper_package 里那些东西都是
     # 古早废案了，我们要智能体写文章」）—— 动作本身、它的三个工具与渲染锚那一格一起退场，
     # 所以"这一格没比对上"的登记也不再需要它。退场面与理由见 `draft/117`。

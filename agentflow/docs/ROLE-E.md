@@ -23,7 +23,7 @@
 | 出 | `conjectures` 行（"我提出过这条命题"） | 表行 | 同事务里落 | `specs/e.py::SPEC.write_set` |
 | 出 | 脚本原样输出 | `out/experiments/<实验号>.log` | 文件 | `specs/e.py::SPEC.brief.policy` |
 | 出 | 穷举三块 + 签名 | `out/experiments/<实验号>/exhaustion.md` | 文件 | `specs/e.py::SPEC.brief.policy` |
-| 出 | 普通数值手稿（**不过 V**） | `reports/e-num-<E稿号>.md`（`## 命题` + `## 数值结果`） | 文件 | `specs/e.py::SPEC.brief.policy`、`exhaustionreport.py::land_numeric_manuscript` |
+| 出 | 普通数值手稿（**不过 V**） | `manuscripts/E/e-num-<E稿号>.md`（`## 命题` + `## 数值结果`） | 文件 | `specs/e.py::SPEC.brief.policy`、`exhaustionreport.py::land_numeric_manuscript` |
 | 出 | 穷举手稿（**要 V 签**） | `reports/e-proof-<E稿号>.md`（三节：`## 命题`/`## 证明`/`## 依赖`） | 文件 | `specs/e.py::SPEC.brief.policy`、`exhaustionreport.py::MANUSCRIPT_PREFIX`、`exhaustionreport.py::land_manuscript` |
 | 上报 | 拿到签之后**报父**（父是 D 就报 D），不自己去入库 | 回执（程序路径 + ②③ + V 的签） | 父的收件箱 | `specs/e.py::SPEC.brief.policy` |
 
@@ -116,7 +116,7 @@ flowchart TD
     H -- "supports" --> K["evidence_kind=cross_check<br/>→ statements 最多 strong_conjecture"]
     H -- "inconclusive" --> L["evidence_kind=heuristic<br/>不抬任何档"]
     K --> M{"⑥ 是穷举档且三件套齐？"}
-    M -- "否" --> N["落 reports/e-num-号.md<br/>★ 判收：这一趟到此为止"]
+    M -- "否" --> N["落 manuscripts/E/e-num-号.md<br/>★ 判收：这一趟到此为止"]
     M -- "是" --> O["落 exhaustion.md 三块 + e-proof-号.md"]
     O --> P["派 V 会审（带 proof_manuscript）"]
     P --> Q{"★ 判收：V 台账有『成立』行？"}

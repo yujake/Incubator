@@ -64,7 +64,7 @@ B 把 A 交来的 `literature` 行、E/D 交来的手稿（F 的稿经 D 转到 
 | A | A 派 B 收编 | 收：本批 `literature` 行；发：概念行/关系行条数与未消化原因 | `A → B`：`src/agentflow/specs/a.py::SPEC.edges` |
 | M | `conductor.summon` 派 `run_once` / `register_statement` | 收：委托；发：回执与 `stage_two.unwashed` | `M → B`：`src/agentflow/specs/m.py::SPEC.edges` |
 | D | D 派 B 收稿/收录；B 判断缺陷在路线本身时派 D 做研究 | 收：手稿指针；发：收录结果或「这条路线的研究问题」 | `D → B` 与 `B → D`：`src/agentflow/specs/d.py::SPEC.edges`、`specs/b.py::SPEC.edges` |
-| E | E 交数值/证明实验手稿 | 收：`reports/e-num-*` / `e-proof-*`；发：`statements` 行 | `E → B`：`src/agentflow/specs/e.py::SPEC.edges`（`edges` 含 B，权威表 `src/agentflow/capabilities.py::ALLOWED_EDGES`） |
+| E | E 交数值/证明实验手稿 | 收：`manuscripts/E/e-num-*` / `e-proof-*`；发：`statements` 行 | `E → B`：`src/agentflow/specs/e.py::SPEC.edges`（`edges` 含 B，权威表 `src/agentflow/capabilities.py::ALLOWED_EDGES`） |
 | F | F 交证明稿（B 收，不反向派） | 收：`reports/f-proof-*`；发：收录行、概念/关系 | `F → B` **已撤**；F 只把稿交给 D，由 D 派 B（`src/agentflow/specs/f.py::SPEC.edges`） |
 | V | B 派 V 审这份稿，签回来再收录/替换 | 发：`statement_id` + `proof_manuscript`；收：`verifications/<号>.jsonl` 的签 | `B → V`：`src/agentflow/specs/b.py::SPEC.edges` |
 | H | 逐字不中但语义相同的引文交 H 判 | 发：引文 + 来源；收：`quote_verified=true` + `quote_mode=semantic` 的凭据 | `B → H`：`src/agentflow/specs/b.py::SPEC.edges` |

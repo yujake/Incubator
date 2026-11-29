@@ -5704,7 +5704,8 @@ def live_face(root: str | Path) -> dict[str, Any]:
 # ====================================================================== 8b 义务与板项
 #: 四族义务：`(族名, 幂等键前缀, 负责人角色, 一句话)`。前缀的真身在
 #: `obligations`（`REGISTER_PREFIX` / `RESUBMIT_PREFIX` / `REGISTER_WAKE_PREFIX` /
-#: `HANDOFF_PREFIX`），本层不另写一份字面量 —— 那一份漂了，页面会显示一族不存在的义务。
+#: `HANDOFF_PREFIX`），本层不另写一份字面量 —— 那一份漂了，页面会
+#: 显示一族不存在的义务。
 #:
 #: 第四族 `d-handoff` 是 2026-11-24 补的：E 把一条「有数值支持、还没证明」的猜想落成
 #: `supported_not_proved` 时，`obligations.ensure_handoff` 为 D 开一条待递交义务

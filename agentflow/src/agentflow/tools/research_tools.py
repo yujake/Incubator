@@ -37,10 +37,11 @@ LEDGER_FILE = "research_request_ledger.json"
 
 #: 视为"请求已结束"的 outcome（``schema.SEARCH_OUTCOMES``）。
 #:
-#: 为什么 ``search_failed`` / ``gave_up`` 也算结束：它们同样是有效结论
-#: ——"这批文献查不到"。D 必须能据此继续（要么降低置信度、要么重新提问），
-#: 而不是永远停在 needs_evidence 上等一个永远不会来的答案。
-_TERMINAL_OUTCOMES = ("ok", "no_results", "search_failed", "gave_up")
+#: 为什么 `search_failed`（下载不到）/ `all_rejected`（全被拒）也算结束：它们同样是
+#: 有效结论 —— "这批文献没拿到 / 没收录"。D 必须能据此继续（要么降低置信度、要么
+#: 重新提问），而不是永远停在 needs_evidence 上等一个永远不会来的答案。
+#: 2026-11-29 业主裁定撤掉 `no_results` / `gave_up` 之后，终结档就是这四档。
+_TERMINAL_OUTCOMES = ("ok", "all_rejected", "search_failed", "query_not_applicable")
 
 
 # ---------------------------------------------------------------- 内部工具

@@ -2273,7 +2273,7 @@ class AgentV:
         if sid:
             _scope_gate = VR.statement_scope_gate(
                 self.workspace_root, statement_id=sid, store=self.store,
-                incoming_scope=defect_scope)
+                incoming_scope=defect_scope, audience="V")
             out["statement_scope_gate"] = dict(_scope_gate)
             if _scope_gate.get("blocked"):
                 #: 两枚受控码按本文件既有写法写成字面量（`V_VERIFY_PROOF_REASONS` 的
@@ -2286,6 +2286,32 @@ class AgentV:
                             if not _scope_gate.get("checked")
                             else "statement_scope_fault_unamended"),
                     detail=str(_scope_gate.get("why") or ""))
+                #: 受控拒留痕（R5）：与闸-B 共用既有台账 `out/secretary/refusals.jsonl`
+                #: （`refusals.record_refusal` 是唯一写口）。改前这一档只活在 V 的
+                #: 本轮工具调用里，事后审计"拒了几次、哪条命题/哪份稿"要翻会话记录。
+                try:
+                    from .. import refusals as _RF
+
+                    _task_id = ""
+                    try:
+                        from ..conductor import current_task_id as _current_task_id
+
+                        _task_id = str(_current_task_id() or "")
+                    except Exception:  # noqa: BLE001 —— 读不到挂点不妨碍留痕
+                        _task_id = ""
+                    _RF.record_refusal(
+                        str(self.workspace_root or getattr(self.store, "root", "")
+                            or ""),
+                        kind=str(out.get("reason") or ""),
+                        why=str(out.get("detail") or ""),
+                        role="V", task_id=_task_id,
+                        where="agent_v.verify_proof",
+                        gate="statement_scope_gate",
+                        statement_id=sid,
+                        manuscript=str(manuscript_rel or ""),
+                        refused_to="V")
+                except Exception:  # noqa: BLE001 —— 留痕不是判据：写不进去不许改变处置
+                    pass
                 self._emit(f"verify_proof({sid})：上一次判定把缺陷归到命题层、而命题"
                            "之后没改过 —— 这一趟不受理（不调模型、不落台账行、不签发）")
                 return out

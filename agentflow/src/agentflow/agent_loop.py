@@ -5685,7 +5685,7 @@ def _sign_gate_e(store: Any, root: str, cands: Mapping[str, Mapping[str, Any]],
         out["problems"].append({
             "where": f"实验 {eid}",
             "what": ("这一条实验没有落任何 E 稿（`e-num` / `e-proof`）⇒ 普通数值"
-                     "实验也必须有稿（业主 2026-11-08）：先补 `work/E/e-num-"
+                     "实验也必须有稿（业主 2026-11-08）：先补 `manuscripts/E/e-num-"
                      f"{eid}.md`；这一族无签是正常的"),
         })
 
@@ -5730,6 +5730,92 @@ CLOSING_NOT_AUTHORITATIVE_CODE = "closing_not_authoritative"
 #: 「这一趟不设门」的显式声明落点（项目根相对）。它必须带理由 ——
 #: 一个可以由模型随手写、又不写理由的豁免，等于没有这道闸。
 NO_GATE_DECLARATION_NAME = "out/report/NO-GATE.json"
+
+#: B 的收工门在「本实例自己负责提交的那批稿件还欠优化」时的受控拒理由码
+#: （OPT-ALIGN，2026-11-29 业主裁定「一个 B 实例它自己负责提交的那批稿件欠洗稿
+#: （应该叫优化）则它不能收工」）。
+#:
+#: 与 `CLOSING_NOT_RUN_CODE` / `CLOSING_NOT_AUTHORITATIVE_CODE` 同一族、同一处：
+#: 都长在 `_final_gate_reading` 上，都走 `final_refused` 那条补救拍。
+B_OPTIMIZATION_PENDING_CODE = "b_optimization_pending"
+
+
+def optimization_submitter(root: str, rel: str, *, instance: str = "",
+                           actor: str = "") -> dict[str, Any]:
+    """这一份稿的「提交者」是不是我（纯读；只读既有的两处实例痕迹）。
+
+    ## 两处痕迹（K8 / K17 已经在写，不新造第三处）
+
+    - 产物台账：`agent_f.pending.manuscript_producer` 的 `producer_instance` /
+      `producer_actor`（稿是我写的那一档，写稿口 `manuscriptform.commit_manuscript`
+      落的是它）；
+    - 收编占用：`manuscriptids.intake_claim` 的 `instance` / `owner`（稿是我收进台账
+      的那一档，`own.ingest_manuscript` 落的是它）。
+
+    ## 「我」是谁
+
+    `instance` / `actor` 是这一趟的实例标签（`AgentLoop._b_optimization_gate_reading`
+    从 `loop_instance` 取，与 K8 的 `signed_candidates(owner=…)` 同一枚标签）。
+    判定只有一条：**哪一处痕迹的标签与我的标签逐字相同，这份稿就是我提交的**。
+    两处都没有标签时按「同一个角色只有那一个实例」读成我的（单实例工作区的常态）——
+    这一档不是猜：我的标签也是空，两个空相同。
+
+    ## 三态
+
+    `checked=False` = 产物台账读不出来（"没查成"不是"不是我提交的"）；这一档由调用方
+    按 fail-closed 处置。`mine=False` 是查过了的结论（归属是别人的 / 没有归属人）。
+
+    返回 `{checked, mine, instance, owner, source, why}`。
+    """
+    out: dict[str, Any] = {"checked": False, "mine": False, "instance": "",
+                           "owner": "", "source": "", "why": ""}
+    rel_txt = str(rel or "").strip().replace("\\", "/")
+    if not rel_txt:
+        out.update(checked=True, why="没有稿路径 ⇒ 这一行没有可归属的稿")
+        return out
+    from . import manuscriptids as _MID
+
+    try:
+        from .agent_f.pending import manuscript_producer as _producer
+    except Exception as exc:  # noqa: BLE001 —— 读口接不上按「没查成」
+        out["why"] = f"产物台账读口接不上（{type(exc).__name__}: {exc}）"
+        return out
+    try:
+        prod = dict(_producer(root, rel_txt) or {})
+    except Exception as exc:  # noqa: BLE001 —— 读不成不是「没有归属」
+        out["why"] = f"产物台账读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    if not prod.get("checked"):
+        out["why"] = str(prod.get("why") or "产物台账读不出来")
+        return out
+    out["checked"] = True
+    prod_instance = str(prod.get("producer_instance") or "")
+    prod_actor = str(prod.get("producer_actor") or "")
+    ledger_producer = str(prod.get("ledger_producer") or "")
+    claim = {}
+    try:
+        claim = dict(_MID.intake_claim(root, rel_txt) or {})
+    except Exception:  # noqa: BLE001 —— 收编占用读侧不抛，读不到就只按产物台账
+        claim = {}
+    claim_instance = str(claim.get("instance") or "")
+    claim_owner = str(claim.get("owner") or "")
+    out["instance"] = prod_instance or claim_instance
+    out["owner"] = prod_actor or ledger_producer or claim_owner
+    if instance and (prod_instance == instance or claim_instance == instance):
+        out.update(mine=True, source="instance")
+        return out
+    if actor and (prod_actor == actor or ledger_producer == actor
+                  or claim_owner == actor):
+        out.update(mine=True, source="actor")
+        return out
+    if not instance and not actor and not (prod_instance or claim_instance
+                                           or prod_actor or claim_owner):
+        out.update(mine=True, source="single_instance")
+        return out
+    out["source"] = "other"
+    out["why"] = (f"这一份稿的提交者标签是 {out['instance'] or out['owner'] or '（空）'}，"
+                  f"不是这一趟的 {instance or actor or '（空）'} ⇒ 别人的欠账不是我的欠账")
+    return out
 
 
 def closing_gate_consulted(loop: "AgentLoop") -> dict[str, Any]:
@@ -10373,6 +10459,151 @@ class AgentLoop:
                          "查过了：证明稿有签或已撤销；普通数值实验都有稿")
         return out
 
+    def _b_optimization_gate_reading(self) -> dict[str, Any]:
+        """收工门：本实例自己负责提交的那批稿件里还有「待优化」的 ⇒ 收工受控拒。
+
+        ## 业主裁定（2026-11-29 逐字）
+
+        「一个 B 实例它自己负责提交的那批稿件欠洗稿（**应该叫优化**）则它**不能收工**。」
+
+        ## 口径只有一处，不另立一族
+
+        「欠优化」= `closing.statements_optimization_candidates`（候选面：未放弃 /
+        未退休，且「没有原稿」或「至少一份正文的优化态不是 true / hard_to_prove」）。
+        它与收工读数 `readings.statements_optimization_candidates` 是同一份函数，
+        也是「系统自动抓待优化稿 → 开 B 稿」的那一处清单（`B.open_optimization_drafts`）。
+        本门不新造命题号身份、不开义务族，只把这一份清单与「我提交的那批」取交集。
+
+        ## 范围 = 本实例自己负责提交的那批（不是全工作区）
+
+        逐条用 :func:`optimization_submitter` 判归属（产物台账的
+        `producer_instance` / 收编占用的 `instance`，两处都是既有的实例痕迹）：
+        标签相同的才算我的。归属是别人的 ⇒ 跳过并记进 `not_mine`（别人的欠账不是
+        我的欠账，与 K8 的「我名下」同一取舍）；没有任何实例标签的 ⇒ 记进
+        `unattributed`（不静默算给谁）。
+
+        ## 三态
+
+        `statements_optimization_candidates` 读不出来 ⇒ `checked=False` +
+        `complete=False`（收工受控拒）：拿"没查成"当"没有待优化"就是把没查成折成通过。
+        归属读不出来也走这一档 —— 不知道这一份是不是我提交的，就不许当成"不是我的"。
+
+        返回 `{applicable, checked, complete, role, instance, candidates,
+        candidates_checked, pending, pending_count, not_mine, unattributed,
+        unattributed_count, code, why, reason}`。
+        """
+        out: dict[str, Any] = {
+            "applicable": False, "checked": True, "complete": True,
+            "role": str(getattr(self, "role", "")), "instance": "",
+            "candidates": 0, "candidates_checked": False,
+            "pending": [], "pending_count": 0, "not_mine": [],
+            "unattributed": [], "unattributed_count": 0,
+            "code": "", "why": "", "reason": "",
+        }
+        if str(getattr(self, "role", "")) != "B":
+            out["reason"] = "不是 B 那一趟 ⇒ 优化这一格没有对象"
+            return out
+        store = getattr(self, "store", None)
+        root = str(getattr(store, "root", "") or getattr(self, "workspace_root", "")
+                   or "")
+        if store is None or not root:
+            missing = "没有 store" if store is None else "没有工作区根"
+            out.update(applicable=True, checked=False, complete=False,
+                       code=B_OPTIMIZATION_PENDING_CODE, reason=missing,
+                       why=(f"还没收工：欠优化这一格读不成 —— 这一趟{missing} ⇒ "
+                            "不知道有没有待优化的稿 ⇒ 按『没查成』挡"
+                            "（不是『都优化过了』）"))
+            return out
+        me = loop_instance(self)
+        my_instance = str(me.get("instance") or "")
+        #: 我这一趟的归属标签：实例标签优先；没有实例标签时用角色级 actor
+        #: （`identity.actor_for` 是这枚字符串的唯一格式定义 —— `agent-B` /
+        #: `agent-B-B1`）。收编占用与产物台账里写的都是同一族标签。
+        from . import identity as _IDENTITY
+
+        my_actor = str(me.get("actor") or "") or _IDENTITY.actor_for(
+            "B", my_instance)
+        out["instance"] = my_instance or my_actor
+        try:
+            from . import closing as _CL
+
+            cand = _CL.statements_optimization_candidates(store)
+        except Exception as exc:  # noqa: BLE001 —— 读不成按「没查成」挡
+            out.update(applicable=True, checked=False, complete=False,
+                       code=B_OPTIMIZATION_PENDING_CODE,
+                       reason=f"{type(exc).__name__}: {exc}",
+                       why=(f"还没收工：「未优化清单」读不出来"
+                            f"（{type(exc).__name__}: {exc}）⇒ 按『没查成』挡"))
+            return out
+        out["candidates"] = int(cand.get("count") or 0)
+        if not cand.get("checked"):
+            why = str(cand.get("reason") or "「未优化清单」没查成")
+            out.update(applicable=True, checked=False, complete=False,
+                       code=B_OPTIMIZATION_PENDING_CODE, reason=why,
+                       why=(f"还没收工：「未优化清单」没查成（{why}）⇒ "
+                            "不知道有没有该项优化的稿 ⇒ 按『没查成』挡"
+                            "（不是『都优化过了』）"))
+            return out
+        out["candidates_checked"] = True
+        for row in cand.get("rows") or ():
+            sid = str(row.get("stmt_id") or "")
+            draft = dict(row.get("draft") or {})
+            rel = str(draft.get("path") or "")
+            who = optimization_submitter(root, rel, instance=my_instance,
+                                         actor=my_actor)
+            if not who.get("checked"):
+                out.update(applicable=True, checked=False, complete=False,
+                           code=B_OPTIMIZATION_PENDING_CODE,
+                           reason=str(who.get("why") or "归属没查成"),
+                           why=(f"还没收工：stmt:{sid} 那一份稿的提交者归属没查成"
+                                f"（{who.get('why') or '没给原因'}）⇒ "
+                                "判不了它是不是我提交的 ⇒ 按『没查成』挡"))
+                return out
+            one = {"stmt_id": sid, "kind": str(row.get("kind") or ""),
+                   "prompt_class": str(row.get("prompt_class") or ""),
+                   "optimized_state": str(row.get("optimized_state") or ""),
+                   "manuscript": rel, "draft_source": str(draft.get("source") or ""),
+                   "unoptimized_proofs": list(row.get("unoptimized_proofs") or ())}
+            if who.get("mine"):
+                out["pending"].append(one)
+            elif rel:
+                out["not_mine"].append({**one, "owner_instance": str(
+                    who.get("instance") or who.get("owner") or "")})
+            else:
+                # 没有原稿的那一档：没有可归属的稿（它不欠优化，欠的是产出方的稿）。
+                out["unattributed"].append(one)
+        out["pending_count"] = len(out["pending"])
+        out["unattributed_count"] = len(out["unattributed"])
+        if not out["pending_count"]:
+            out["reason"] = (
+                "查过了：本实例自己负责提交的那批稿件里没有待优化的"
+                f"（全工作区候选 {out['candidates']} 条，其中 "
+                f"{len(out['not_mine'])} 条是别的实例的、"
+                f"{out['unattributed_count']} 条还没有原稿）")
+            return out
+        names = "；".join(
+            f"stmt:{one['stmt_id']}（{one['manuscript']}，优化态 "
+            f"{one['optimized_state'] or '未记录'}）"
+            for one in out["pending"][:5])
+        more = (f"（另有 {out['pending_count'] - 5} 条见读数）"
+                if out["pending_count"] > 5 else "")
+        out.update(applicable=True, complete=False,
+                   code=B_OPTIMIZATION_PENDING_CODE,
+                   reason=f"{out['pending_count']} 条待优化",
+                   why=(
+                       f"还没收工：本实例自己负责提交的 {out['pending_count']} 条稿件"
+                       f"还欠优化 —— {names}{more}。"
+                       "「欠优化」只有一处口径：`closing.statements_optimization_"
+                       "candidates`（与收工读数同一份清单）。两条正路："
+                       "① 让系统自己开稿：`run` / `run_once` 每一拍都会按这份清单调 "
+                       "`open_optimization_drafts`（也可以逐条点名 "
+                       "`own.open_polish_copy(statement_id=…)`），B 号副本会连提示词一起"
+                       "交到你手上；② 在 B 稿上改正文 → 派 V 重签 → 用优化线收录"
+                       "（`own.ingest_manuscript(…, path_group=<这条路径的号>)`）—— "
+                       "`optimized_by_proof` 翻真之后这一条才不再挡收工。"
+                       "别人的那批不在这一道门的对象里。"))
+        return out
+
     def _auto_retire_ready(self, cond: Any, root: str,
                            run: "AgentLoop.LoopRun | None" = None) -> dict[str, Any]:
         """收工前替 M 把「静默」的子树销掉（R9FIX-D5，方向：停前自动收尾）。
@@ -10539,7 +10770,14 @@ class AgentLoop:
 
         返回 `{"checked","applicable","complete","root","nodes","dirty","count",
         "total","root_open_items","stalled","stalled_count","states","programs",
-        "programs_ok","why","reason","how_to_fix","closing_authority"}`：
+        "programs_ok","why","reason","how_to_fix","closing_authority",
+        "optimization"}`：
+
+        - `optimization`：B 那一趟的「欠优化」门读数（`_b_optimization_gate_reading`
+          的原样读数）。业主 2026-11-29：「一个 B 实例它自己负责提交的那批稿件欠洗稿
+          （应该叫优化）则它不能收工」。`applicable=True, complete=False` ⇒ 收工受控拒；
+          口径只有 `closing.statements_optimization_candidates` 一处（不另立义务族、
+          不新造 B 稿身份）。非 B 那一趟是空 dict；
 
         - `applicable`：这道闸对这一趟有没有对象 —— 只有主控 M 有（其余角色名下没有
           "整棵树"这回事），所以非 M 一律 `applicable=False, complete=True`（放行，且
@@ -10595,6 +10833,9 @@ class AgentLoop:
             # 原样读数）。同样常驻（形状稳定）：`state` / `machine_pass` / 逐格点名都在里面，
             # 事后复核"这一次 final 是被门拦的、还是被名册拦的"只读这一格。
             "closing_machine": {},
+            # B 的欠优化门（OPT-ALIGN，2026-11-29）：`_b_optimization_gate_reading` 的
+            # 原样读数常驻（形状稳定）；非 B 那一趟留空 dict。
+            "optimization": {},
         }
         # ---- 按签拦收工：见 `_v_wait_gate_reading` ----
         #
@@ -10610,6 +10851,25 @@ class AgentLoop:
                     if run is not None:
                         run.notes.append(str(reading.get("why") or ""))
                     return reading
+        # ---- B 的欠优化门（OPT-ALIGN，2026-11-29 业主裁定「不能收工」）------------
+        #
+        # 位置在"是不是主控"那一条之前，与上面按签拦收工同一处：非 M 一律
+        # `applicable=False` 返回，放在后面就永远走不到。判的是「本实例自己负责提交的
+        # 那批稿件里还有没有待优化的」—— 口径只有 `closing.statements_optimization_
+        # candidates` 一处（义务 / 门 / 读数都从那一处算），这里只做实例裁剪与拒信。
+        if str(self.role) == "B":
+            poly = self._b_optimization_gate_reading()
+            reading["optimization"] = dict(poly)
+            if poly.get("applicable") and not poly.get("complete"):
+                if run is not None:
+                    run.notes.append(str(poly.get("why") or ""))
+                reading.update(applicable=True,
+                               checked=bool(poly.get("checked")),
+                               complete=False,
+                               code=str(poly.get("code") or ""),
+                               why=str(poly.get("why") or ""),
+                               reason=str(poly.get("reason") or ""))
+                return reading
         if str(self.role) != S.CONDUCTOR_ROLE:
             reading["reason"] = "不是主控那一趟 ⇒ 名下没有整棵树可销（这道闸对它没有对象）"
             return reading
@@ -15281,7 +15541,10 @@ class AgentLoop:
             try:
                 _pre = _VD.dispatch_precheck(
                     str(self.workspace_root or getattr(self.store, "root", "") or ""),
-                    role=role, params=params, task=task_arg, store=self.store)
+                    role=role, params=params, task=task_arg, store=self.store,
+                    #: 发起方 = 这一趟的角色；`task_id` = 父任务的绝对编号。两者只进
+                    #: 受控拒台账（R5）：audit 要回答"谁被拒、哪条命题/哪份稿"。
+                    caller=str(self.role), task_id=str(owner or ""))
             except Exception as exc:  # noqa: BLE001 —— 预判读不成 ⇒ 不拦（送审时闸照旧）
                 _pre = {"checked": False, "blocked": False,
                         "why": f"派活前预判读不成（{type(exc).__name__}: {exc}）"}

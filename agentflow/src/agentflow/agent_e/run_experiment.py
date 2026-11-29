@@ -720,6 +720,17 @@ class _RunExperiment:
                 # 手稿事实补进这一行的 `observations`：`build_experiment` 那一刻它还不存在
                 # （手稿现在才落），而 B / V 读的正是这一格（`proof_manuscript`）。
                 row.observations[_ER.MANUSCRIPT_KEY] = manuscript
+                # ---- 行级稿指针（2026-11-29）：路径 + 正文 sha 落在实验行上 --------
+                # 为什么必须另给两格（`observations` 里已经有同一份读数）：台账要能
+                # 直接从行上反查到稿并核 sha，不必先知道 observations 的私有形状；
+                # 键名沿用既有「稿指针」那一对（`manuscript` / `manuscript_sha256`，
+                # 与 `statements.numeric_evidence` 同形），不另发明字段。
+                row.manuscript = str(manuscript.get("path") or "")
+                # 两格必须成对（`Experiment.validate` 的硬约束 8）：落稿失败时 path 可能
+                # 有值而 sha 为空 ⇒ 行级指针留空，失败读数仍在 observations / notes 里。
+                row.manuscript_sha256 = str(manuscript.get("sha256") or "")
+                if not (row.manuscript and row.manuscript_sha256):
+                    row.manuscript = row.manuscript_sha256 = ""
             elif str(claim or "").strip():
                 # ---- 普通数值实验也落手稿（2026-11-08 业主裁定） -------------------
                 #
@@ -751,6 +762,13 @@ class _RunExperiment:
                         + " ⇒ 这一条没有可引用的手稿（D 侧提交强猜想时会缺这一份）")
                     row.notes = (str(row.notes or "") + "\n" + _num_note).strip()
                 row.observations[_ER.NUMERIC_MANUSCRIPT_KEY] = numeric_manuscript
+                # ---- 行级稿指针（2026-11-29）：普通数值手稿的路径 + 正文 sha ------
+                # 这一格就是业主点名的那个缺口：落稿函数返回了 path/sha，但实验行
+                # 只有 `observations` 的嵌套读数，台账上没有可直接反查的指针。
+                row.manuscript = str(numeric_manuscript.get("path") or "")
+                row.manuscript_sha256 = str(numeric_manuscript.get("sha256") or "")
+                if not (row.manuscript and row.manuscript_sha256):
+                    row.manuscript = row.manuscript_sha256 = ""
             tx.upsert("experiments", row.to_dict(), note=f"experiment:{claim_key}")
             # ---- [6] 这条命题的台账行 -------------------------------------------
             #
@@ -833,7 +851,7 @@ class _RunExperiment:
             "manuscript_sha256": str(manuscript.get("sha256") or ""),
             "manuscript_proof_sha256": str(manuscript.get("proof_sha256") or ""),
             "manuscript_problems": [str(p) for p in manuscript.get("problems") or []],
-            # 普通数值手稿（2026-11-08 新族 `reports/e-num-<实验号>.md`）：
+            # 普通数值手稿（2026-11-08 新族；2026-11-29 落点迁到 `manuscripts/E/`）：
             # D → B 提交「有数值实验支持的强猜想」时指的就是这一份（不过 V）。
             "numeric_manuscript": str(_num_ms.get("path") or ""),
             "numeric_manuscript_sha256": str(_num_ms.get("sha256") or ""),

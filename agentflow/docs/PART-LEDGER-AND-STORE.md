@@ -632,7 +632,7 @@ python -B -c "import json,pathlib,collections;rows=json.loads(pathlib.Path('proj
 | | `status-report` | M 的项目状态报告 markdown（`statusreport.write_status_report`） |
 | | `status-report-readout` | 同一份状态报告的机器读数 JSON |
 | | `report` | **历史的"台账渲染表"**：`out/SCRIPTS.md`，M 的 A4/R-52 登记；不指任何审校报告 |
-| 手稿 | `f-proof-manuscript` / `b-proof-manuscript` / `e-proof-manuscript` / `e-num-manuscript` | `manuscriptfamily.FAMILY_ORDER` 四族的手稿（`reports/<族>-<号>.md`） |
+| 手稿 | `f-proof-manuscript` / `b-proof-manuscript` / `e-proof-manuscript` / `e-num-manuscript` | `manuscriptfamily.FAMILY_ORDER` 四族的手稿（`manuscripts/<角色>/<族>-<号>.md`） |
 | | `manuscript` | 无族手稿的泛称（`family` 为空时的兜底；今天 0 行） |
 | 报告与成稿 | `research-report` | D 的初步研究报告（`reports/<号>-research.md`） |
 | | `review-report` | H 的审校报告（`out/review/<doc>-review.md`，G1–G15 全量） |
