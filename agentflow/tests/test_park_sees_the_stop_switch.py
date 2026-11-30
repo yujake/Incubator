@@ -423,22 +423,44 @@ def test_d_a_slow_slice_is_short_pieces_under_the_fake_clock(
 
 def test_e_the_per_piece_stop_check_is_load_bearing(
         tmp_path: pathlib.Path, bench, monkeypatch: pytest.MonkeyPatch) -> None:
-    """e) 反真空：把"每片之后查停机"打桩成永远不停 ⇒ a 的读数必须红。
+    """e) 反真空：把"每片之后查停机"打桩成永远不停 ⇒ a 读的那两格必须消失。
 
-    打桩之后挂机会一直睡到 `EVENT_AFTER_SEC` 那道上限（那是另一条收工路，不是判据 a
-    要的那条），于是"开关之后的等待量"必然远超一片 —— 这一条钉的是"a 读的正是那处"。
+    判据 a 实际读的是两格：`run.park["stopped_in_park"]` / `stopped_sec`，以及
+    `run.notes` 里那句"在挂机中被叫停（等了 X 秒）"。所以反真空也钉这两格：
+    打桩之后（这一趟改由"这一拍睡满、下一拍循环头读开关"收工 —— 那是另一条收工路，
+    `_user_stop_reason`，不是 a 要的那处），两格必须一格都不出现；
+    不打桩那一趟则必须都在，且 `stopped_sec` 不超过一片。
+
+    ## 为什么不再断言"开关之后的等待量 > 一片"（2026-12-01）
+
+    挂机的拍长不是常量：`_park_sleep_once` 用主时钟的"下一拍到点"封顶，实测是
+    `0.5,1,2,4,8,14.5,29,1,2,…,30` 一串。开关投在 600 秒那一格、而某拍的末片正好
+    覆盖它时，打桩之后这一趟也只等一片就到拍尾 —— 实测两条 lane 的
+    `asked_sec` 都是 601.5、`switch_at` 都是 596.5，`latency` 都是 5.0（旧断言
+    `latency > POLL_SEC` 因此在 `5.0 > 5.0` 上红）。那个数字测的是"开关离拍尾多远"，
+    不是"a 读的是哪一处"；把它留着只会让这条判据随拍长漂。
+
+    改钉读数之后，两端的差别是结构性的（不是时间余量）：打桩 ⇒ 两格都不存在；
+    不打桩 ⇒ 两格都在且 `stopped_sec <= POLL_SEC`。三段式（正控 / 反真空 / 行为面）
+    在这里一段没少。
     """
     live = _park_run(tmp_path, bench, monkeypatch, name="q21e-live",
                      switch_at_sec=SWITCH_AT_SEC)
     assert live["asked_sec"] - float(live["state"]["switch_at"]) <= POLL_SEC + 1e-6
+    rd_live = live["run"].park
+    assert int(rd_live.get("stopped_in_park") or 0) >= 1, (
+        "正控：不打桩那一趟没有 `stopped_in_park` ⇒ 下面的反真空没有对象", rd_live)
+    assert float(rd_live.get("stopped_sec") or 0.0) <= POLL_SEC + 1e-6, rd_live
+    assert [n for n in live["notes"] if "在挂机中被叫停" in n], live["notes"]
 
     stubbed = _park_run(tmp_path, bench, monkeypatch, name="q21e-stub",
                         switch_at_sec=SWITCH_AT_SEC, stub_stop_check=True)
     assert stubbed["state"]["stubbed"] is True, (
         "反真空的打桩点不存在（`_park_stop_reading`）⇒ 挂机期间根本没有'每片查停机'这一处")
-    latency = stubbed["asked_sec"] - float(stubbed["state"]["switch_at"])
-    assert latency > POLL_SEC, (
-        "把'每片查停机'打桩掉之后仍然 5 秒内收工 ⇒ 判据 a 读的不是这一处",
-        latency, stubbed["asked_sec"])
+    rd_stub = stubbed["run"].park
+    assert int(rd_stub.get("stopped_in_park") or 0) == 0, (
+        "把'每片查停机'打桩掉之后读数里仍写着'在挂机中被叫停' ⇒ 判据 a 读的不是这一处",
+        rd_stub)
+    assert float(rd_stub.get("stopped_sec") or 0.0) == 0.0, rd_stub
     assert stubbed["run"].stop_reason == "stop_file", stubbed["run"].to_dict()
     assert not [n for n in stubbed["notes"] if "在挂机中被叫停" in n], stubbed["notes"]

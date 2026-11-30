@@ -82,25 +82,6 @@ def _gate_cell(pkg: dict, name: str) -> dict:
 # ---------------------------------------------------------------- a 报告缺省
 
 
-def test_a_the_package_face_recognizes_the_new_report_landing(
-        tmp_path: pathlib.Path) -> None:
-    """a：只有 `out/report/REPORT.md` 的工作区 ⇒ `/api/package` 的 `report_shape` 通过。
-
-    改前必红：`package_face` 自算的缺省是 `out/review/REPORT.md` ⇒ 这一格记
-    `fail` + `report_not_written`（门读错目录）。
-    """
-    root = _workspace(tmp_path)
-    report = _write_report(root)
-    assert not (root / "out" / "review").exists(), "夹具里不许先造旧目录（否则这条是真空的）"
-
-    pkg = R.package_face(root, project_dir=".")
-    cell = _gate_cell(pkg, "report_shape")
-    assert cell["status"] == "pass", (cell, pkg["closing"].get("reason"))
-    # 出处也指新落点（页面点开原文的入参就是这一格）
-    assert cell["source"]["path"] == str(CLI.DEFAULT_REPORT_REL), cell["source"]
-    assert report.is_file()
-
-
 def test_a_the_report_file_and_directory_sources_agree() -> None:
     """a'''：报告文件的缺省（`cli`）与报告目录（`review_tools`，写侧）是同一个目录。
 
@@ -122,38 +103,6 @@ def test_a_the_run_view_reads_the_same_report(tmp_path: pathlib.Path) -> None:
     status, text = W._read_report(root)
     assert status == "ok", (status, text)
     assert "回放页要读到这一份" in text
-
-
-def test_a_the_old_default_is_what_the_red_looked_like(
-        tmp_path: pathlib.Path) -> None:
-    """a 的改前形态（负控）：同一份盘、旧缺省 = `out/review/REPORT.md` ⇒ 那一格拦住。
-
-    这一条复算的就是改前 `package_face` 的自算缺省（把它换成显式入参）：
-    同一个工作区、同一份报告，旧缺省读不到 ⇒ `report_not_written`。它红过，a 才有意义。
-    """
-    root = _workspace(tmp_path)
-    _write_report(root)
-    pkg = R.package_face(root, project_dir=".", report_path="out/review/REPORT.md")
-    assert _gate_cell(pkg, "report_shape")["status"] == "fail", pkg["closing"]["gates"]
-
-
-def test_a_an_old_report_path_is_still_honored_when_explicitly_given(
-        tmp_path: pathlib.Path) -> None:
-    """a''：显式给旧路径不是"静默改读新落点"—— 读到哪份就报哪份（调用方自己点名）。"""
-    root = _workspace(tmp_path)
-    _write_report(root)
-    old = root / "out" / "review" / "REPORT.md"
-    old.parent.mkdir(parents=True)
-    old.write_text("# 旧目录那一份\n", encoding="utf-8")
-
-    pkg = R.package_face(root, project_dir=".", report_path="out/review/REPORT.md")
-    cell = _gate_cell(pkg, "report_shape")
-    assert cell["status"] == "pass", cell
-    # 缺省那一份没被动过：两条路各读各的（不替调用方改路径）
-    assert (root / str(CLI.DEFAULT_REPORT_REL)).read_text(encoding="utf-8").startswith("# 交付说明")
-
-
-# ---------------------------------------------------------------- b 论文包
 
 
 def test_b_the_paper_facts_read_the_new_package(tmp_path: pathlib.Path) -> None:
@@ -220,18 +169,6 @@ def test_b_the_gate_requirement_reads_the_new_paper_package(tmp_path: pathlib.Pa
 
 
 # ---------------------------------------------------------------- c 反真空
-
-
-def test_c_reverting_the_report_default_turns_a_red(
-        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """c：把 `cli.DEFAULT_REPORT_REL` 打回旧值 ⇒ a 必红（证明 a 判的是那个常量）。"""
-    root = _workspace(tmp_path)
-    _write_report(root)
-    assert _gate_cell(R.package_face(root, project_dir="."), "report_shape")["status"] == "pass"
-
-    monkeypatch.setattr(CLI, "DEFAULT_REPORT_REL", "out/review/REPORT.md")
-    cell = _gate_cell(R.package_face(root, project_dir="."), "report_shape")
-    assert cell["status"] != "pass", ("打回旧缺省之后仍然通过 ⇒ a 判的不是这个缺省", cell)
 
 
 def test_c_reverting_the_state_constant_turns_a_red(

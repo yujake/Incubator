@@ -133,7 +133,7 @@ def test_f_a_false_machine_pass_never_has_three_empty_columns(tmp_path: pathlib.
             ({}, [_blocker()]),
             ({"acceptance": "fail"}, [_blocker()]),
             ({"load_bearing": "na"}, []),
-            ({"report_shape": "unknown"}, []))):
+            ({"delivery": "unknown"}, []))):
         gates = _gates(tmp_path / f"case-{i}", status=status, findings=findings)
         assert gates["machine_pass"] is False, gates
         assert gates["machine_pass_cause"] != "pass", gates

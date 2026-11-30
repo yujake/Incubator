@@ -192,80 +192,72 @@ def test_a_content_complete_review_passes(tmp_path):
 
 # ============================================================ 五条负控（各自单独红）
 
-def test_the_report_shape_criterion_lives_in_exactly_one_module(tmp_path):
-    """R9（`draft/52` 裁决 1 = C''）：报告形状判据只住一个模块，而且不再自带节名。
+def test_report_shape_is_retired_and_delivery_is_the_cell(tmp_path):
+    """2026-11-30（align-m-delivery）：`report_shape` 那一格作废，交付那一格叫 `delivery`。
 
-    三件事一起判（这条是 R9 的负控，改前必红）：
+    四件事一起判（这一条替换了原来那三条"体例核对"的判据 —— 被替换的是一个已作废的
+    约定，替换后的形状比它更强：它钉的是"交付有收件人、有投递/已读读数、有本体"）：
 
-    ① `reviewaccept` 里不许再有 `report_sections_have_readings` 这条判据
-       （它连同 `closing.REPORT_SECTIONS` / `SPLIT_MARKERS` 一起废除）；
-    ② `closing` 里不许再有自带节名清单（`REPORT_SECTIONS` / `SPLIT_MARKERS` 都没了）；
-    ③ 门对报告形状说话的落点是M 声明的体例（`REPORT-STYLE.json`）。
-    """
-    import pathlib
-
-    from agentflow import closing as CL
-    from agentflow import reviewaccept as RX
-
-    assert not hasattr(CL, "REPORT_SECTIONS"), "九节清单还在 closing 里（R9 要求废除）"
-    assert not hasattr(CL, "SPLIT_MARKERS"), "分栏标记还在 closing 里（R9 要求废除）"
-    assert not hasattr(RX, "_c_report"), "九节判据的实现还在 reviewaccept 里（R9 要求连同删掉）"
-    assert "report_sections_have_readings" not in {k for k, _ in RX.CRITERIA}
-    assert "report_sections_have_readings" not in RX.ReviewAcceptance().criteria
-    assert CL.REPORT_STYLE_NAME.endswith("REPORT-STYLE.json")
-
-    # 反真空：体例声明真的被门读、且只读声明的那几节
-    st, report = _good(tmp_path)
-    (report.parent / "REPORT-STYLE.json").write_text(
-        json.dumps({"sections": ["一、任务与范围", "二、逐条读数"]}, ensure_ascii=False),
-        encoding="utf-8", newline="\n")
-    rep = CL.check_closing(st, project_dir=str(st.root),
-                           report_path=str(report), checks=("report_shape",))
-    assert rep.status["report_shape"] == "pass", rep.to_dict()
-    assert rep.readings["report_shape"]["declared_sections"] == ["一、任务与范围", "二、逐条读数"]
-    assert rep.readings["report_shape"]["missing_declared_sections"] == []
-
-
-def test_the_report_shape_is_not_judged_when_m_declares_nothing(tmp_path):
-    """R9 的另一半：M 没声明体例 ⇒ 门不判体例（读数里如实写 `none`）。
-
-    这不是"通过"，是"这一趟没有体例声明"：读数 `style_source: "none"` 说得清。
+    ① 门里没有 `report_shape`，也没有读 `REPORT-STYLE.json` 的那套实现
+       （`declared_report_sections` / `_check_report_shape`）——
+       `REPORT-STYLE.json` 本身还能被网页读，但它不是交付约定；
+    ② 单点名 `delivery` 那一格跑得起来，读数里有收件人（`to`）与
+       投递 / 已读（`delivered` / `read`）两格；
+    ③ 反真空（本体）：一个工作区既没有 `final`、也没有 `documents` / 论文包 ⇒ `fail`；
+    ④ 反真空（记录）：写一条真的 M 收工行 ⇒ `to_source="event"`、`delivered=True`、
+       `read="unread"`；再补一条用户动作 ⇒ `read="read"`（`read_source="user_returned"`）。
     """
     from agentflow import closing as CL
+    from agentflow import sessions as SS
 
+    assert "report_shape" not in CL.DEFAULT_CHECKS
+    assert not hasattr(CL, "_check_report_shape")
+    assert not hasattr(CL, "declared_report_sections")
+    assert "delivery" in CL.DEFAULT_CHECKS
+
+    # ② 正控：夹具里报告与验收表都在 ⇒ 交付本体成立；这一段会话里没有 M 的收工行，
+    # 所以收件人由 role=M 推出（`to_source="role"`），读数如实写"没有交付记录"。
     st, report = _good(tmp_path)
-    (report.parent / "REPORT-STYLE.json").unlink()
-    rep = CL.check_closing(st, project_dir=str(st.root),
-                           report_path=str(report), checks=("report_shape",))
-    assert rep.status["report_shape"] == "pass", rep.to_dict()
-    rd = rep.readings["report_shape"]
-    assert rd["style_source"] == "none" and rd["declared_sections"] == []
-    # 附件三件套仍然判实（它不是排版）
-    assert rd["missing_attachment_fields"] == []
+    rep = CL.check_closing(st, project_dir=str(st.root), report_path=str(report),
+                           sid=None, checks=("delivery",))
+    rd = rep.readings["delivery"]
+    assert rep.status["delivery"] == "pass", rep.to_dict()
+    # 没有收工行 ⇒ 收件人那一格空着（不是编一个"用户"）：读数里如实写"没有交付记录"。
+    assert rd["record"] == {} and rd["to"] == "", rd
+    assert any(f.code == "no_delivery_record" for f in rep.findings), rep.findings
+    assert rd["delivered"] in (True, False) and rd["read"] in ("read", "unread", "unknown"), rd
+    assert rd["bodies"]["documents"]["rows"] >= 1, rd["bodies"]
+    assert rd["bodies"]["paper"]["tex"] and rd["bodies"]["paper"]["pdf"], rd["bodies"]
 
+    # ③ 反真空（本体）：换一个空工作区，只让它有一段会话（有 `user_question`、
+    # 没有 M 的收工行）⇒ 没有交付本体 ⇒ fail + blocker。
+    bare = Store(tmp_path / "bare")
+    bare.init()
+    q = U.ask_user(bare.root, role="M", question="做什么？", timeout_sec=0.0, qid="q9")
+    assert q.problem == "user_no_answer", q
+    rep_bare = CL.check_closing(bare, project_dir=str(bare.root), checks=("delivery",))
+    assert rep_bare.status["delivery"] == "fail", rep_bare.to_dict()
+    assert any(f.code == "nothing_delivered" for f in rep_bare.findings), rep_bare.findings
 
-def test_m_s_declared_style_is_judged_section_by_section(tmp_path):
-    """R9 + 裁定 9：M 声明了体例 ⇒ 逐节核出缺哪一节（读数），但不拦门。
-
-    业主 2026-10-09：「工作内容和交付形式由 M 决定……不卡机械判据」⇒ 这一格从
-    `fail` + `report_incomplete`（blocker）收窄成 `pass` + warning：
-    "你说的和你写的不一致"要被看见，但不是一条不许收工的理由。
-    """
-    from agentflow import closing as CL
-
-    st, report = _good(tmp_path)
-    (report.parent / "REPORT-STYLE.json").write_text(
-        json.dumps({"sections": list(STYLE_SECTIONS) + ["十、M 自己加的一节"]},
-                   ensure_ascii=False),
-        encoding="utf-8", newline="\n")
-    rep = CL.check_closing(st, project_dir=str(st.root),
-                           report_path=str(report), checks=("report_shape",))
-    assert rep.status["report_shape"] == "pass", rep.to_dict()
-    assert rep.readings["report_shape"]["missing_declared_sections"] == ["十、M 自己加的一节"]
-    assert rep.blockers == [], [f.to_dict() for f in rep.blockers]
-    codes = [f.code for f in rep.findings if f.level == "warning"]
-    assert "declared_sections_missing" in codes, codes
-
+    # ④ 反真空（记录）：写一条真的 M 收工行 ⇒ 收件人来自事件本身。
+    SS.append(bare.root, {"kind": "agent_run_end", "role": "M", "final": "交差了：清单在 documents 里",
+                          "to": U.USER, "task_id": "t-000001"}, sid="s-deliver")
+    rep_ok = CL.check_closing(bare, project_dir=str(bare.root), checks=("delivery",),
+                              sid="s-deliver")
+    rd_ok = rep_ok.readings["delivery"]
+    assert rep_ok.status["delivery"] == "pass", rep_ok.to_dict()
+    assert rd_ok["to"] == U.USER and rd_ok["to_source"] == "event", rd_ok
+    assert rd_ok["delivered"] is True and rd_ok["delivered_at"], rd_ok
+    assert rd_ok["read"] == "unread" and rd_ok["read_source"] == "no_receipt", rd_ok
+    # 用户回来过一次（插话）⇒ 已读翻成 read（来源如实写"用户回来过"，不是"逐条已读"）
+    SS.append(bare.root, {"kind": "agent_interjection", "from": U.USER, "to": "M",
+                          "body": "收到"}, sid="s-deliver")
+    rep_read = CL.check_closing(bare, project_dir=str(bare.root), checks=("delivery",),
+                                sid="s-deliver")
+    rd_read = rep_read.readings["delivery"]
+    assert rd_read["read"] == "read", rd_read
+    assert rd_read["read_source"] == "user_returned", rd_read
+    assert rd_read["read_at"], rd_read
 
 def test_a_statement_without_a_page_range_fails(tmp_path):
     """负控②（判据 b 档）：引文型命题有假设、有出处，但没有页码 ⇒ 红。

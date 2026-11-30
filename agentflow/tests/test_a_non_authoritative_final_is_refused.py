@@ -65,7 +65,7 @@ import test_rehearsal_a_literature_flow as LIT
 NON_AUTHORITATIVE: dict[str, Any] = {
     "verdict": "fail", "exit_code": 1, "authoritative": False,
     "cells": [{"check": "substance", "status": "fail", "why": "五张实质表全 0"},
-              {"check": "report_shape", "status": "unknown", "why": "没给报告路径"},
+              {"check": "delivery", "status": "unknown", "why": "没给报告路径"},
               {"check": "acceptance", "status": "unknown", "why": "没给项目根"},
               {"check": "artifact_ledger", "status": "unknown", "why": "没给项目根"}],
     "blockers": [{"check": "substance", "code": "no_substantive_output", "why": "五张表全 0"}],
@@ -324,7 +324,7 @@ def test_d2_stripping_the_two_parameters_turns_c_red(
     """d2：把彩排 M 的两个参数去掉 ⇒ 退回非权威，c 的读数必红。
 
     同一份工作区、同一条链，只摘 `project_dir` / `report_path`：权威门那三格
-    （`report_shape` / `acceptance` / `artifact_ledger`）只能记 unknown ⇒
+    （`delivery` / `acceptance` / `artifact_ledger`）只能记 unknown ⇒
     `authoritative=False`、`verdict` 不再是 pass ⇒ c 的两条判据（pass / 权威）都红。
     （rc 仍可能是 0：没有门对象的项目按裁定 ① 允许 —— 所以 c 的 rc 那条在这一档
     不是红点，红的是"权威"与"pass"。）

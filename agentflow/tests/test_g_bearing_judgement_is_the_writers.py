@@ -413,7 +413,7 @@ def test_h_a_manuscript_without_a_sign_is_visible_and_stays_out_of_the_gate(
     assert set(PM.COVERAGE_READING_NAMES).isdisjoint(set(CL.DEFAULT_CHECKS)), (
         f"覆盖读数混进了收工门八格：{sorted(CL.DEFAULT_CHECKS)}")
     assert set(CL.DEFAULT_CHECKS) == {
-        "contradictions", "load_bearing", "report_shape", "user_pending",
+        "contradictions", "load_bearing", "delivery", "user_pending",
         "substance", "acceptance", "artifact_ledger", "literature_pending",
     }, f"收工门八格被改过：{list(CL.DEFAULT_CHECKS)}"
     # 读数不是问题（不许偷偷变成拦门）：`problems` 里没有这三条 readout 的名字

@@ -91,16 +91,21 @@ def test_the_paper_pack_style_section_speaks_to_the_right_role(store: Store):
     负控（同一条里）：把条件渲染去掉（三个角色都拿完整段）⇒ G/H 那两条断言必红。
     """
     tex = {r: _prompt(r, store) for r in AP.PAPER_PACK_ROLES}
-    assert "体例由你（M）裁定" in tex["M"], "M 该拿到完整那节（含第二人称的体例裁定）"
+    # 2026-11-30（align-m-delivery）：第八节不再是"体例由 M 裁定"（体例声明那一套作废），
+    # 而是"交付说明 = 这一趟的 `final`"；M 拿到完整那节，G/H 只拿"交付说明归 M"。
+    assert "交付说明（这一趟的 `final`）" in tex["M"], "M 该拿到完整那节（交付说明 = final）"
     for role in ("G", "H"):
-        assert "报告体例由 M 裁定" in tex[role], f"{role}：没拿到「体例归 M」那一句"
+        assert "交付说明归 M（这一趟的 `final`）" in tex[role], (
+            f"{role}：没拿到「交付说明归 M」那一句")
         assert "体例由你（M）裁定" not in tex[role], (
             f"{role}：提示词里还有第二人称的体例表述（由你（M））—— G/H 会把「你」读成自己")
         # 其余各节对 G/H 仍应保留（这一改只换第八节的标题行，不截断后文）
         assert "完成定义" in tex[role], f"{role}：换标题行时把后面的节也弄丢了"
-    # 反负控：把条件渲染换回"三个角色都给完整段" ⇒ G/H 那两条必须红
+    # 反负控：把条件渲染换回"三个角色都给完整段" ⇒ G/H 那两条必须红。
+    # 2026-11-30（align-m-delivery）：区分两档的那一句从"体例由你（M）裁定"换成
+    # "交付说明（这一趟的 `final`）"（M 的完整版标题；G/H 版是"交付说明归 M"）。
     naive = {r: AP.PAPER_PACK for r in AP.PAPER_PACK_ROLES}
-    bad = [r for r in ("G", "H") if "体例由你（M）裁定" in naive[r]]
+    bad = [r for r in ("G", "H") if "交付说明（这一趟的 `final`）" in naive[r]]
     assert bad == ["G", "H"], "反负控失效：完整段喂给 G/H 时判据认不出第二人称"
 
 
@@ -120,7 +125,7 @@ def test_the_paper_pack_section_carries_the_four_required_facts(store: Store):
     摘要里凑齐五个标记与"一篇更好的论文"是两件事，判据必须钉后者。
     """
     text = _prompt("G", store)
-    for fact in ("由智能体自己写出来的论文正文", "可改、该改", "只读基线", "appendix.tex",
+    for fact in ("由智能体自己写出来的论文正文", "用户点名的文件自己去读、自己判断", "appendix.tex",
                  "out/package/ACCEPTANCE.md", "P1–P11", "逐条回应那十行",
                  "cross_check", "不构成证明", "结论不许强于它挂的证据",
                  "doc.paper_compile", "COMPILE-RECEIPT.json",
@@ -146,7 +151,7 @@ def test_the_paper_pack_section_carries_the_four_required_facts(store: Store):
     # `R6` 缺陷 4：第八节的收件人要对 —— 这一段注入 M/G/H，而"体例由你（M）裁定"
     # 是对 M 说的（G/H 读到会把"你"当成自己）。本用例取的是 G 的提示词 ⇒
     # 这里断言 G 侧口径（M 侧由 `test_the_paper_pack_style_section_speaks_to_the_right_role` 覆盖）。
-    assert "报告体例由 M 裁定" in text, "G 没拿到「体例归 M」那一句"
+    assert "交付说明归 M（这一趟的 `final`）" in text, "G 没拿到「交付说明归 M」那一句"
     assert "体例由你（M）裁定" not in text, "G 的提示词里有第二人称的体例表述 —— 它会以为体例归自己定"
     # 第九节（无人值守那一档的口径，`draft/37` §66）：判据在这一档上是 fail，
     # 而"fail 不是缺陷、也不许靠不问绕开"这件事必须写在模型看得到的地方 ——

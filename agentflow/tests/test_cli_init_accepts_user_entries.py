@@ -16,7 +16,8 @@
 | 判据 | 落点 |
 |---|---|
 | ① 带 `--allow-foreign-entries` ⇒ init 成功，用户的文件一个字节不动 | `cli.main(["init", ...])` 退出码 0 + `data/` 齐 + `.agentflow-workspace` 落盘 |
-| ② 不带这个开关 ⇒ 仍然拒绝，且拒绝文案里教这条开关 | 退出码 2 + stderr 里有 `--allow-foreign-entries` |
+| ② 不带这个开关 ⇒ 也收编（2026-11-30 业主口径：非空不是拒绝理由），原文件逐字节不变、逐条记进项目卡 | 退出码 0 + `project.json` 的 `user_files` |
+| ③ 对照（真正的拒）：目录里有与系统默认同名的路径（重名）⇒ 非交互按「未确认」退出、点名路径、零写入 | 退出码 2 + stderr 里有路径名与 `--yes` |
 
 `run-agent` 那一侧：同一份初始化助手 + 同一个开关名（`--allow-foreign-entries`
 在它的 `--help` 里），且它先落标记再 init。那一条不走真模型调用（会花钱）：
@@ -31,6 +32,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 
 import pytest
@@ -91,14 +93,15 @@ def test_init_with_the_switch_accepts_a_folder_holding_user_files(
     assert "[init] 已初始化" in out.out, out.out
 
 
-# ====================================================================== ② 不带 ⇒ 仍拒，且教开关
-def test_without_the_switch_it_still_refuses_and_teaches_the_switch(
+# ====================================================================== ② 不带 ⇒ 也收编
+def test_without_the_switch_it_adopts_and_keeps_every_byte(
         tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """判据 ②（同一条边界的另一侧）：不给开关 ⇒ 仍拒，且拒绝文案里教这条开关。
+    """判据 ②（另一端）：不给开关 ⇒ 也收编，用户的文件逐字节不变。
 
-    没有这一条，"把守卫放宽到一切目录"也能让①通过 —— 两条必须成对存在。
-    改前红：文案里只有 `--force` 与 `projects.ensure_project` 两条出路，
-    没有一个字提到 `--allow-foreign-entries`（那个开关当时还不存在）。
+    业主 2026-11-30 的统一口径：「在已有文件夹上初始化」是正路，不是例外 ——
+    `init` / `project run` / `project create` 三条入口在同一目录上给同一结论。
+    收编做的事只有：落 `.agentflow-workspace` + `project.json`（原条目逐条记进
+    `user_files`）、补表；一个字节都不覆盖。
     """
     d = _user_folder(tmp_path)
     before = _tree(d)
@@ -106,14 +109,43 @@ def test_without_the_switch_it_still_refuses_and_teaches_the_switch(
     code = cli.main(["--root", str(d), "init"])
 
     out = capsys.readouterr()
+    assert code == 0, (code, out.err, out.out)
+    assert (d / "data" / "counters.json").is_file(), "init 没有建出 data/"
+    assert (d / ".agentflow-workspace").is_file(), "没有落工作区标记"
+    card = json.loads((d / "project.json").read_text(encoding="utf-8"))
+    assert [u["name"] for u in card["user_files"]] == ["note.txt", "paper.pdf"], card
+    after = _tree(d)
+    for name, body in before.items():
+        assert after.get(name) == body, f"用户的文件被动了：{name}"
+    assert "补齐" in out.out, out.out
+
+
+# ====================================================================== ③ 真正的拒
+def test_init_refuses_an_unconfirmed_name_collision(
+        tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """对照（2026-11-30 口径里的拒）：盘上已有与系统默认同名的路径（这里是 `library/`）。
+
+    非交互（`--no-ask`）不许默认放行：退出码 2、逐条点名、零写入（marker / data 都没多）。
+    `--yes` 才补缺，且 `library/` 里的用户文件逐字节不变。
+    """
+    d = _user_folder(tmp_path)
+    (d / "library").mkdir()
+    (d / "library" / "用户自己放的.pdf").write_bytes(b"%PDF user\n")
+    before = _tree(d)
+
+    code = cli.main(["--root", str(d), "init", "--no-ask"])
+
+    out = capsys.readouterr()
     assert code == 2, (code, out.err, out.out)
-    assert "--allow-foreign-entries" in out.err, (
-        "拒绝文案里没有教这条开关 —— 用户只能看到'里面有 2 个不属于我们的条目'，"
-        f"然后自己去猜该怎么办。stderr 全文：\n{out.err}")
-    assert "不属于我们的条目" in out.err, out.err
-    assert "拒绝 init" in out.err, out.err
-    assert not (d / "data").exists(), "拒绝之后不许留下 data/"
-    assert _tree(d) == before, "拒绝之后文件集合/内容必须逐字节不变"
+    assert "library" in out.err and "--yes" in out.err, out.err
+    assert _tree(d) == before, "未确认时文件集合/内容必须逐字节不变"
+    assert not (d / ".agentflow-workspace").exists(), "未确认时不许落标记"
+
+    code = cli.main(["--root", str(d), "init", "--yes"])
+    out = capsys.readouterr()
+    assert code == 0, (code, out.err, out.out)
+    assert (d / ".agentflow-workspace").is_file()
+    assert (d / "library" / "用户自己放的.pdf").read_bytes() == b"%PDF user\n"
 
 
 # ====================================================================== run-agent 那一侧

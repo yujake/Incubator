@@ -376,14 +376,20 @@ def test_d_removing_the_start_arm_turns_a_red_and_restoring_it_green(tmp_path,
 
 
 def test_e_a_delivery_to_a_live_loop_renews_but_never_starts_a_second_loop(tmp_path) -> None:
-    """活跃期负控：循环在跑时投递/事件命中兜底表 ⇒ 只续（或整条跳过）、不叫、登记不增。
+    """活跃期负控：循环在跑时投递/事件命中兜底表 ⇒ 只续、不另起同号循环、登记不增。
 
     两个半边分别对应两条实现：
 
     - 一条与它有关的事件（`task_id=<它>`，例如它自己发出的一条消息）在活跃期命中
-      兜底表 ⇒ `_renew_lifeline` 续一条、`loop_is_live` 让叫醒那一步不执行；
-    - 一条投递（板项落在它名下）在活跃期被扫描看到 ⇒ 整条跳过（它自己的循环
-      下一步会读到，替它续表只是白转计时器账）。
+      兜底表 ⇒ `_renew_lifeline` 续一条、`loop_is_live` 让"另起一趟跑"那一步不执行；
+    - 一条投递（板项落在它自己名下）在活跃期被它自己的推时钟看到 ⇒ 这一拍不替
+      自己敲（`_sweep_lifelines` 的自我豁免：`_deliver_mailbox` 紧跟着就 `mailbox_digest`
+      读收件箱），于是不落唤醒标记、不白换一条表。
+
+    2026-11-30 业主裁定之后，"在跑"只挡"另起一趟跑"，不挡"叫醒"：投递若由
+    别的循环推时钟看到，铃照敲、唤醒标记照落（`sweep_lifelines` 的 `kept_wakes`），
+    那一趟自己会读到 —— 判据在 `test_interjection_lifeline_wakes_a_parked_recipient.py`
+    （a/b/d），本条的职责只是"同一号不许有第二个循环"。
 
     两半的共同不变量：`resume` 一次都没被叫、`live_loops()` 里始终只有它自己。
     """
@@ -406,7 +412,7 @@ def test_e_a_delivery_to_a_live_loop_renews_but_never_starts_a_second_loop(tmp_p
             CLK.observe_event("message", task_id=tid, from_task_id=tid,
                               content="我自己发的一条", message_id="m-self")
             seen.append("|".join(CLK.live_loops()))
-            # 一条投递（板项落在它名下）——活跃期应该被扫描整条跳过。
+            # 一条投递（板项落在它自己名下）——它自己的下一拍就会读，不该替自己敲。
             cond.open_item(kind="notice", role="B", expects="ack", action="notice",
                            summary="给在跑的它一条", called_by="M",
                            parent_task_id=tid, depth=3, input_key="relay:live")
@@ -421,6 +427,8 @@ def test_e_a_delivery_to_a_live_loop_renews_but_never_starts_a_second_loop(tmp_p
     assert calls == [], ("它在跑，却被另起了一个同号循环", calls)
     assert seen == [tid, tid], ("进程内登记在活跃期变了", seen)
     assert CLK.live_loops() == [], ("收工之后登记没注销", CLK.live_loops())
+    # 自我豁免：它自己那一条投递不落唤醒标记（不替自己敲）
+    assert CLK.read_wakes(ws)["count"] == 0, CLK.read_wakes(ws)
     after = CLK.lifeline_of(ws, tid)
     assert len(after) == 1, after
     # 事件命中那一下续了一条新的（不是同一条留在原地）

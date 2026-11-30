@@ -858,7 +858,10 @@ def test_interject_writes_one_event_for_the_conductor(tmp_path: pathlib.Path) ->
 
     assert rows[0]["to"] == "M" and rows[0]["from"] == U.USER, rows[0]
     assert rows[0]["body"] == "第二段请改弱一点", rows[0]
-    assert rows[0]["is_stop"] is False, rows[0]
+    # 写入侧不分类（2026-11-30 业主裁定：词表触发是错误的）⇒ 事件里没有"框架判出来"的那一格。
+    # 键集白名单钉死：塞回任何一个分类键都会红。
+    assert set(rows[0]) <= {"kind", "interjection_id", "from", "to", "subject", "body",
+                            "ts", "inbox_item_id", "inbox_state", "inbox_note"}, sorted(rows[0])
     # 业主口径：「插话和智能体间通信几乎一致，一样走收件箱」—— 会话那条之外，
     # 主控名下必须多一条 kind="message" 的板项（页面据此显示它绑给谁）。
     from agentflow.store import Store
@@ -899,8 +902,14 @@ def test_an_interjection_with_no_running_conductor_starts_a_run(
     assert [e for e in _events(root) if e.get("kind") == "agent_interjection"] == []
 
 
-def test_a_stop_words_interjection_is_marked_as_stop(tmp_path: pathlib.Path) -> None:
-    """叫停类插话要额外落 `is_stop`（那份读数是"收到之后有没有改变做法"的锚）。"""
+def test_a_stop_words_interjection_is_recorded_verbatim_not_classified(
+        tmp_path: pathlib.Path) -> None:
+    """反真空：旧词表会命中的那一句（标题「叫停」+ 正文带停意）也不再被框架分类。
+
+    2026-11-30 业主裁定（逐字）：「用词表触发是错误的！！去除这个设计！！应该 M 自己分析
+    用户语义做这些」。这里判两件事：① 原文逐字落盘（用户说了什么，盘上就是什么）；
+    ② 事件里没有"框架判出来这是叫停"的那一格 —— 判断权在 M。
+    """
     root = _mk(tmp_path)
     _seed_conductor(root)
     with _server(root) as base:
@@ -909,4 +918,7 @@ def test_a_stop_words_interjection_is_marked_as_stop(tmp_path: pathlib.Path) -> 
                                   "confirm": "1", "sid": "t"})
         assert code == 200, code
     rows = [e for e in _events(root) if e.get("kind") == "agent_interjection"]
-    assert rows and rows[0]["is_stop"] is True, rows
+    assert rows, rows
+    assert rows[0]["subject"] == "叫停" and rows[0]["body"] == "别做这一档了", rows[0]
+    assert set(rows[0]) <= {"kind", "interjection_id", "from", "to", "subject", "body",
+                            "ts", "inbox_item_id", "inbox_state", "inbox_note"}, sorted(rows[0])

@@ -210,6 +210,40 @@ def test_inbox_and_answer_round_trip_through_the_cli(tmp_path: pathlib.Path, cap
     assert [r["answer"] for r in replies] == ["用 B"]
 
 
+def test_inbox_does_not_fold_an_unreadable_session_into_no_questions(
+        tmp_path: pathlib.Path, capsys):
+    """三态（criterion g）：读不到"有没有待答"⇒ unknown（退出码 2），不许折成"没有"。
+
+    两条负控各挡一种折平：
+    - `--sid` 指向一个不存在的会话 ⇒ 不是"没有待答"，是"没查成"；
+    - 会话文件存在但读不出来（非 UTF-8）⇒ 待答清单不全，同样不是"没有"。
+    正控（已知为空）：一段读得出来、确实没有待答的会话 ⇒ 仍然说"没有"、退出码 0 ——
+    否则这条判据会把"unknown"变成"永远 unknown"，也就不再是判据。
+    """
+    root = tmp_path / "ws"
+    (root / "sessions").mkdir(parents=True)
+    empty = root / "sessions" / "empty.jsonl"
+    empty.write_text("", encoding="utf-8")
+    rc_empty = cli.cmd_inbox(_args(tmp_path, sid="empty"))
+    out_empty = capsys.readouterr().out
+    assert rc_empty == 0, out_empty
+    assert "没有待回答的问题" in out_empty, out_empty
+
+    rc_missing = cli.cmd_inbox(_args(tmp_path, sid="no-such-session"))
+    out_missing = capsys.readouterr().out
+    assert rc_missing == 2, out_missing
+    assert "不知道有没有待回答的问题" in out_missing, out_missing
+    assert "会话文件不在盘上" in out_missing, out_missing
+
+    broken = root / "sessions" / "broken.jsonl"
+    broken.write_bytes(b"\xff\xfe\x00not utf8\n")
+    rc_broken = cli.cmd_inbox(_args(tmp_path, sid="broken"))
+    out_broken = capsys.readouterr().out
+    assert rc_broken == 2, out_broken
+    assert "待答清单没查全" in out_broken and "读不出来" in out_broken, out_broken
+    assert "不知道有没有待回答的问题" in out_broken, out_broken
+
+
 def test_answering_an_unknown_question_is_not_checked(tmp_path: pathlib.Path, capsys):
     """负控（三态）：回答一个不在待答清单里的问题号 ⇒ 退出码 2（没查成），不写事件。"""
     root = tmp_path / "ws"

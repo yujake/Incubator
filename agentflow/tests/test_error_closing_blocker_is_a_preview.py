@@ -66,6 +66,12 @@ def _write_ws(tmp_path: pathlib.Path) -> pathlib.Path:
     (root / "sessions" / "B-1.jsonl").write_text(
         "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in _STEP_ROWS),
         encoding="utf-8")
+    # 2026-11-30（align-m-delivery）：交付那一格的红要有一条 M 的收工行（`final` 为空）
+    # —— 改前那条红来自"报告文件不在盘上"，那个约定已作废。写进缺省会话
+    # （`sid=None` 读的就是它），于是这一趟的 blocker 仍是两条：一条交付、一条别的。
+    from agentflow import sessions as _SS
+    _SS.append(root, {"kind": "agent_run_end", "role": "M", "steps": 0, "final": ""},
+               sid=None)
     return root
 
 

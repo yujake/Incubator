@@ -50,6 +50,7 @@ from agentflow import agent_loop as AL
 from agentflow import cli as CLI
 from agentflow import closing as CL
 from agentflow import schema as S
+from agentflow import userio as U
 from agentflow.store import Store
 
 #: 彩排任务行的固定时刻（与 REH8 同一天；只用于台账行的可读性）。
@@ -142,14 +143,28 @@ def test_c_any_unknown_cell_makes_the_whole_verdict_unknown(
 # ============================================================ 五 判据 d：八格逐格有牙
 
 
-def test_d_every_cell_has_a_tooth_in_the_one_verdict(tmp_path: pathlib.Path) -> None:
+def test_d_every_cell_has_a_tooth_in_the_one_verdict(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """八格逐条各弄坏一次 ⇒ 该格 fail、`verdict=fail`、`can_close=false`、exit 1。"""
     for cell in CL.DEFAULT_CHECKS:
         case = tmp_path / cell
         case.mkdir()
         store, root = REH8.build(case)
-        REH8._break(root, store, cell)
-        rep = REH8.gate(store)
+        if cell == "delivery":
+            # 2026-11-30（align-m-delivery）：交付那一格没有盘上可弄坏的东西 ——
+            # 它的红来自"会话里没有收工行 且 本体一件都没有"，而本体那几件与
+            # substance / artifact_ledger 共用。所以把唯一读口打空（与
+            # `test_rehearsal_closing_eight_cells` 的 delivery 反真空同一手法），
+            # 只影响这一格。
+            with monkeypatch.context() as mp:
+                mp.setattr(CL, "_delivery_bodies", lambda *a, **k: {
+                    "documents": {"checked": True, "rows": 0},
+                    "optional_report": {"given": False, "path": "", "chars": 0}})
+                mp.setattr(U, "newest_delivery", lambda *a, **k: {})
+                rep = REH8.gate(store)
+        else:
+            REH8._break(root, store, cell)
+            rep = REH8.gate(store)
         got = CL.closing_verdict(rep)
         one = {c["check"]: c for c in got["cells"]}[cell]
         assert one["status"] == "fail", (cell, one, got)

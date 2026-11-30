@@ -56,7 +56,7 @@ from test_closing_gate import _gate, _good
 
 #: 八格基线（`closing.py::DEFAULT_CHECKS` 的逐字内容，`g` 钉的就是这一份）。
 DEFAULT_CHECKS_BASELINE = (
-    "contradictions", "load_bearing", "report_shape", "user_pending",
+    "contradictions", "load_bearing", "delivery", "user_pending",
     "substance", "acceptance", "artifact_ledger", "literature_pending",
 )
 

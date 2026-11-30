@@ -93,7 +93,13 @@ def _seed_candidates(store: Store, statuses: list[str]) -> list[dict]:
 
 
 def _seed_digested_literature(store: Store) -> dict:
-    """一条"已经消化过、但 processed 仍为假"的文献行（B 手工登记的那一形）。"""
+    """一条"已经消化过、但 processed 仍为假"的文献行（B 手工登记的那一形）。
+
+    两条 external_lit 行里至少一条带逐字比对结论（`quote_verified=True` + 区间）：
+    2026-12-01（C7）起收工门的内容判据只看台账 —— 有 `external_lit` 行而一条
+    `quote_verified=True` 都没有就红。这一条判据量的是 C9 的未消化理由，不是引文面，
+    所以夹具给一条真的核过的引文，把别的腿排除掉。
+    """
     from conftest import add_literature, add_relation, seed_statement_row
 
     add_literature(store, LIT_ID, title="q,k-Generalized Gamma and Beta Functions",
@@ -101,7 +107,9 @@ def _seed_digested_literature(store: Store) -> dict:
     for i in (0, 1):
         seed_statement_row(
             store, stmt_id=f"00014{7 + i}", kind="concept", origin="external_lit",
-            statement_full=f"夹具概念 {i}", label=f"概念 {i}", source_lit_id=LIT_ID)
+            statement_full=f"夹具概念 {i}", label=f"概念 {i}", source_lit_id=LIT_ID,
+            quote_verified=(True if i == 0 else None),
+            quote_span=("Euler beta integral" if i == 0 else ""))
     add_relation(store, "000136", ["000147", "000148"], LIT_ID,
                  quote="Euler beta integral", quote_verified=True)
     return next(dict(r) for r in store.rows("literature") if r["lit_id"] == LIT_ID)

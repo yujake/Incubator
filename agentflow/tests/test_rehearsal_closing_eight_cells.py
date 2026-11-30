@@ -177,7 +177,12 @@ def _seed_session(root: pathlib.Path) -> None:
     assert U.answer_question(root, qid="q-1", answer="够", sid=SID) == ""
     SESS.append(root, {"kind": "agent_run_end", "role": "M", "stop_reason": "final",
                        "steps": 1, "final_chars": 6, "summons": 1, "messages": 1,
-                       "elapsed_sec": 2.0, "ts": TS}, sid=SID)
+                       "elapsed_sec": 2.0, "ts": TS,
+                       # 2026-11-30（align-m-delivery）：交付那一格要的"收件人=用户 +
+                       # 投递"由写侧同一处合成（`userio.delivery_record`）。这一趟的
+                       # 收工行带 `final` 与 `to` ⇒ 那一格有真读数（不是靠本体兜底）。
+                       "final": "REH8：八格逐格有读数，交付在盘上", "to": "用户"},
+                  sid=SID)
 
 
 def _seed_tables(store: Store) -> None:
@@ -365,7 +370,7 @@ def _write_paper_package(root: pathlib.Path) -> None:
 
 
 def _write_report(root: pathlib.Path) -> pathlib.Path:
-    """M 的交付说明 + 体例声明（`report_shape` 的附件三件套与声明节名都要兑现）。"""
+    """M 写的一份可选工作报告 + 体例声明（2026-11-30 起报告不再交付约定）。"""
     lines = ["# 审核报告", ""]
     for name in STYLE_SECTIONS:
         lines += [f"## {name}", f"{name.split('、', 1)[1]}的读数：逐条见台账。", ""]
@@ -460,12 +465,11 @@ def _key_readings(rep: CL.ClosingReport) -> dict[str, Any]:
                 "claims_without_t3"),
             "state": (rep.readings.get("load_bearing") or {}).get("state"),
         },
-        "report_shape": {
-            "path": (rep.readings.get("report_shape") or {}).get("path"),
-            "missing_declared_sections": (rep.readings.get("report_shape") or {}).get(
-                "missing_declared_sections"),
-            "missing_attachment_fields": (rep.readings.get("report_shape") or {}).get(
-                "missing_attachment_fields"),
+        "delivery": {
+            "to": (rep.readings.get("delivery") or {}).get("to"),
+            "delivered": (rep.readings.get("delivery") or {}).get("delivered"),
+            "read": (rep.readings.get("delivery") or {}).get("read"),
+            "has_body": (rep.readings.get("delivery") or {}).get("has_body"),
         },
         "user_pending": {
             "pending": (rep.readings.get("user_pending") or {}).get("pending"),
@@ -506,7 +510,7 @@ def test_the_workspace_covers_every_default_cell() -> None:
     少了它，"八格全过"可以靠"这一份只跑它自己挑的三格"变绿 —— 那正是这一路要防的形态。
     """
     assert tuple(CL.DEFAULT_CHECKS) == (
-        "contradictions", "load_bearing", "report_shape", "user_pending", "substance",
+        "contradictions", "load_bearing", "delivery", "user_pending", "substance",
         "acceptance", "artifact_ledger", "literature_pending"), CL.DEFAULT_CHECKS
     assert len(CL.DEFAULT_CHECKS) == 8
 
@@ -542,9 +546,12 @@ def test_the_eight_cells_all_pass_in_the_rehearsal_workspace(tmp_path: pathlib.P
     assert got["contradictions"]["own_hole"] == []
     assert got["load_bearing"]["claims_with_proof"] == 1
     assert got["load_bearing"]["claims_without_t3"] == 0
-    assert got["report_shape"]["path"], got["report_shape"]
-    assert got["report_shape"]["missing_declared_sections"] == []
-    assert got["report_shape"]["missing_attachment_fields"] == []
+    # 交付那一格（2026-11-30 align-m-delivery）：收工行带 `final` 与收件人 ⇒ 三格有
+    # 真读数；本体（论文包 + `documents` 行）也在。
+    assert got["delivery"]["has_body"] is True, got["delivery"]
+    assert got["delivery"]["to"] == "用户", got["delivery"]
+    assert got["delivery"]["delivered"] is True, got["delivery"]
+    assert got["delivery"]["read"] in ("read", "unread"), got["delivery"]
     assert got["user_pending"]["pending"] == []
     assert got["user_pending"]["answered"] == 1
     assert all(int(got["substance"].get(t) or 0) > 0
@@ -573,7 +580,7 @@ def test_the_eight_cells_all_pass_in_the_rehearsal_workspace(tmp_path: pathlib.P
 BREAKS: dict[str, str] = {
     "contradictions": "在 dependencies 里加一行 status=disputed（一条来源争议）",
     "load_bearing": "把承重断言的引文从 T3 实验 exp:0001 改成数值实验 exp:0002",
-    "report_shape": "删掉 out/report/REPORT.md（给了 report_path 而盘上没这份文件）",
+    "delivery": "把交付本体的读数打桩成空（`closing._delivery_bodies`）—— 会话里也没有收工行",
     "user_pending": "再登记一个没人回答的问题（q-2）",
     "substance": "清空 substance 认的五张表（documents/relations/experiments/review_findings/statements）",
     "acceptance": "把验收行 R12 的 min 抬到台账给不出的条数（99）",
@@ -600,8 +607,10 @@ def _break(root: pathlib.Path, store: Store, which: str) -> None:
                 claim["citations"] = ["exp:0002"]      # 数值行不是 T3
         _upsert(store, "documents", doc)
         return
-    if which == "report_shape":
-        (root / "out" / "report" / "REPORT.md").unlink()
+    if which == "delivery":
+        # 交付那一格没有盘上可弄坏的东西：它的红来自"会话里没有收工行 + 本体一件都没有"，
+        # 而本体那几件与 substance / artifact_ledger 共用 —— 所以由判据 monkeypatch
+        # `closing._delivery_bodies` 打空（只影响这一格）。
         return
     if which == "user_pending":
         got = U.ask_user(root, role="M", question="要不要再加一轮枚举？",
@@ -671,11 +680,22 @@ def test_breaking_load_bearing_turns_that_cell_red(tmp_path: pathlib.Path):
     assert rep.failed == ["load_bearing"], rep.failed
 
 
-def test_breaking_report_shape_turns_that_cell_red(tmp_path: pathlib.Path):
-    rep = _run_broken(tmp_path, "report_shape")
-    _assert_one_cell_red(rep, "report_shape")
-    assert rep.readings["report_shape"]["exists"] is False, rep.readings["report_shape"]
-    assert rep.failed == ["report_shape"], rep.failed
+def test_breaking_the_delivery_cell_turns_that_cell_red(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    """反真空（交付）：本体读数打空、会话里也没有收工行 ⇒ 只有这一格红。
+
+    打桩的是 `closing._delivery_bodies`（交付本体的唯一读口）—— 只影响这一格，
+    其余七格读的是各自的表 / 文件。
+    """
+    monkeypatch.setattr(CL, "_delivery_bodies", lambda *a, **k: {
+        "documents": {"checked": True, "rows": 0},
+        "optional_report": {"given": False, "path": "", "chars": 0}})
+    # 收工行也要打掉：交付那一格的红是"会话里没有收工行 且 本体一件都没有"。
+    monkeypatch.setattr(U, "newest_delivery", lambda *a, **k: {})
+    rep = _run_broken(tmp_path, "delivery")
+    _assert_one_cell_red(rep, "delivery")
+    assert rep.readings["delivery"]["has_body"] is False, rep.readings["delivery"]
+    assert rep.failed == ["delivery"], rep.failed
 
 
 def test_breaking_user_pending_turns_that_cell_red(tmp_path: pathlib.Path):

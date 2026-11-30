@@ -28,7 +28,7 @@ b 是这条判据的存在理由：只做 a 的话，两个入口碰巧数得一
 空工作区：命令行 `{pass:2, fail:1, unknown:4, na:1}`；网页 `{pass:5, fail:1, unknown:1, na:1}`）：
 
 - 命令行（`cmd_closing` / `stats gates`）：`project_dir=""`、`report_path=""`
-  ⇒ `paper` / `report_shape` / `acceptance` / `artifact_ledger` 四格记 `unknown`
+  ⇒ `paper` / `delivery` / `acceptance` / `artifact_ledger` 四格记 `unknown`
   （“没给项目根”是没查成，不是通过 —— 退出码因此是 2）；
 - 网页（`package_face` / `acceptance_face`）：缺省取工作区根 `.` 与
   `out/report/REPORT.md` ⇒ 同一批格子按真实落点判出 `pass`。

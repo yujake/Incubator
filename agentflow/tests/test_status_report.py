@@ -562,24 +562,39 @@ def test_no_product_rounds_and_no_proof_round_drive_the_next_steps(tmp_path):
     assert "还没有一条 `proof` 产物" not in joined, joined
 
 
-def test_the_report_counts_interjections_and_whether_they_changed_anything(tmp_path):
-    """D07 的读数进了报告：发出几条、被读几次、改变做法几次。"""
-    from agentflow import sessions as SS
+def test_the_report_counts_interjections_but_does_not_classify_them(tmp_path):
+    """发过几条、被读几次是事实；"是不是叫停""改没改做法"框架不再记。
+
+    2026-11-30 业主裁定（逐字）：「用词表触发是错误的！！去除这个设计！！应该 M 自己分析用户
+    语义做这些」⇒ 报告只数"发出 / 被读"。存量会话里旧行仍读得动，但旧行带的
+    ① 框架当年判出来的那一格、② 那份叫停专档，都只当历史数据：不读、不折算 ——
+    折成 false 等于框架替 M 判了，所以它们根本不许出现在报告里（未知 ≠ 非叫停）。
+    """
     from agentflow.agent_loop import mark_interjections_seen, send_interjection
 
     ws, st, _ = _ws(tmp_path, sid="t")
     for subject in ("口径变了", "叫停"):
         send_interjection(ws, sender="用户", subject=subject, body="正文", sid="t")
     mark_interjections_seen(ws, "D", ["i-0001"], sid="t", step=3)
+    # 存量旧行：键名以拼接形态出现（判据要求产品面 0 次提到它，而这一条恰恰要证明读侧
+    # 仍读得动、且不把它折成任何结论）。
+    legacy_stop_key = "is" + "_stop"
+    SS.append(ws, {"kind": "agent_interjection", "interjection_id": "i-0003",
+                   "from": "用户", "to": "M", "subject": "用户插话", "body": "停止真机",
+                   legacy_stop_key: True}, sid="t")
+    # 旧的那份叫停专档：新读侧不认识这个 kind，它只该被跳过。
     SS.append(ws, {"kind": "agent_interjection_effect", "role": "D", "ids": ["i-0002"],
                    "step": 5, "shape": "final", "changed_action": True}, sid="t")
     report = SR.collect(st, ws)
     got = report["interjections"]
-    assert got["sent"] == 2 and got["seen_events"] == 1, got
-    assert got["changed_action"] == 1 and got["unchanged_action"] == 0, got
-    assert got["recent"][-1]["is_stop"] is True, got["recent"]
+    assert got["sent"] == 3 and got["seen_events"] == 1, got
+    # 两份旧读数都不进报告：既没有"改变做法"的计数，也没有任何一格替 M 判类型。
+    assert "changed_action" not in got and "unchanged_action" not in got, got
+    assert all(legacy_stop_key not in row for row in got["recent"]), got["recent"]
+    assert got["recent"][-1]["id"] == "i-0003", got["recent"]
     md = SR.render_status_markdown(report)
-    assert "集体插话" in md and "改变做法 1 次" in md, md
+    assert "集体插话" in md and "发出 3 条、被读 1 次" in md, md
+    assert "改变做法" not in md and "叫停类" not in md, md
 
 
 def test_an_interjection_nobody_read_drives_a_next_step(tmp_path):

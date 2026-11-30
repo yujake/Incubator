@@ -117,12 +117,12 @@ def test_a_single_target_keeps_one_row_addressed_to_it(tmp_path: pathlib.Path):
     assert rows[0]["to"] == "D", rows[0]
 
 
-def test_the_model_written_notify_still_goes_out_as_one_public_note(tmp_path: pathlib.Path):
-    """模型自己写了 `notify`（没写 to）⇒ 缺省 `to="ALL"` ⇒ 受控拒绝 `broadcast_retired`。
+def test_the_model_written_notify_without_to_falls_back_to_per_target_rows(tmp_path: pathlib.Path):
+    """模型自己写了 `notify`（没写 to）⇒ 不再补 `to="ALL"`，按目标派生两条。
 
-    广播通道面退场（2026-11-20）之后，"多目标默认发公共频道"这一档不再是可写的
-    收件面：写入口受控拒绝、一行都不落。旧账本里 `to="ALL"` 的历史行仍读得出
-    （本用例末段给读数正控）。
+    2026-11-30（BCCLEAN）：写侧不再有 `ALL` 缺省。多目标且模型没指定收件人时，框架
+    不替它选一个广播收件人，退回"按目标派生"（与没填 notify 同一支）：两个目标各一条
+    `to=<角色>`。旧账本里 `to="ALL"` 的历史行仍读得出（本用例末段给读数正控）。
     """
     payload = {**TWO, "summon_many": {**TWO["summon_many"],
                                       "notify": {"summary": "派两条活",
@@ -133,12 +133,12 @@ def test_the_model_written_notify_still_goes_out_as_one_public_note(tmp_path: pa
                                      {"tool": "conductor.retire_child",
                                       "args": {"child_name": "E1"}}, FINISH])
     rows = MS.rows(ws)
-    assert rows == [], rows
+    assert len(rows) == 2, rows
+    assert [r["to"] for r in rows] == ["D", "E"], rows
+    assert "ALL" not in [r["to"] for r in rows], rows
     handoff = run.steps[0].result.get("dispatch_handoff") or {}
-    assert handoff.get("ok") is False, handoff
-    assert handoff.get("refused") == "broadcast_retired", handoff
-    assert handoff.get("to") == "ALL", handoff
-    assert handoff.get("handoff") == "未写成", handoff
+    assert handoff.get("ok") is True, handoff
+    assert handoff.get("to") != "ALL", handoff
     # 旧行读侧兼容：退场只关写入口，历史行仍按原样读得出来。
     legacy = MS.write(ws, sender="M", recipient="ALL", summary="旧广播手稿",
                       body="旧正文。\n")

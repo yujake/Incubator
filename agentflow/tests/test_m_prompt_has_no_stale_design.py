@@ -65,7 +65,7 @@ ROOT = "D:/x"
 #: 2026-11-16（Q1）：加第八格 `literature_pending` —— 只列七格会让「八格全过」这句失去
 #: 第八格的落点（与 `test_the_completion_definition_counts_blockers` 同一口径）。
 CLOSING_GATES: tuple[str, ...] = (
-    "contradictions", "load_bearing", "report_shape",
+    "contradictions", "load_bearing", "delivery",
     "user_pending", "substance", "acceptance", "artifact_ledger",
     "literature_pending",
 )
@@ -120,6 +120,10 @@ _STALE_IN_PROMPT: tuple[tuple[int, str, pathlib.Path, str], ...] = (
     (6, "收工看 `closure_reminders`", M_SPEC,
      '要写成 `conductor.ledger(view="stats")` 的 `stats.closure_reminders`'),
     (7, "`manuscript_edited``source/`", M_SPEC, "句子断了（渲染出来就是这几个字）"),
+    (7, "审阅型工作区", M_SPEC,
+     "2026-12-01 拆掉那套「项目类型」：按任务类型分档的教法一个字都不许留在 M 的提示词里"),
+    (7, "只读基线", M_SPEC,
+     "同一条：`source/` 那份「只读基线」不再是任何一档的口径"),
     (8, "C 没有出边", M_SPEC,
      "理由不成立（M 的出边含 C）；真正的理由是 C 不做结论、只给确定性读数"),
     (9, "（每推进一段就看一次）", M_SPEC, "没点任何 clock 工具"),
@@ -161,7 +165,8 @@ _REQUIRED_IN_PROMPT: tuple[tuple[int, str, pathlib.Path, str], ...] = (
     (3, "三个入口", M_SPEC, "数得出三个"),
     (5, "`conductor.board` 读得到", M_SPEC, "只用真工具点名"),
     (6, "stats.closure_reminders", M_SPEC, "点出读数在哪一格"),
-    (7, "`source/main.tex`", M_SPEC, "把断掉的那半句补回来"),
+    (7, "用户点名的文件自己去读、自己判断", PROMPTS,
+     "拆掉「审阅型工作区」之后，读被点名的文件、自己判断做什么这条一般口径要读得到"),
     (8, "C 不做结论", M_SPEC, "理由换成成立的那一半"),
     (9, "clock.timer_start", M_SPEC, "「定期」要落到一个 clock 工具上"),
     (9, "clock.timer_list", M_SPEC, "同上（查还有哪些在计时）"),

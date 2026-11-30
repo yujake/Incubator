@@ -699,15 +699,19 @@ def test_acceptance_negative_control_catches_a_page_that_writes_unknown_as_pass(
 
 def test_acceptance_page_passes_the_project_root_and_the_backend_defaults_the_report(
         artifacts_ws: pathlib.Path, tmp_path: pathlib.Path) -> None:
-    """块 1：页面把 `project_dir` 传下去，报告路径由后端缺省读（页面不自算）。
+    """块 1：页面把 `project_dir` 传下去；报告路径不再是门的缺省输入。
 
     改前现场（2026-11-01 实测）：页面只拼 `capUsd` ⇒ `acceptance_face` 的
     `project_dir` 恒为空 ⇒ `_auxiliary` 的 `tex_sha256` / `pdf_pages` /
     `receipt_matches_tex` 三格按构造永远空/unknown，连一份有 24 页 PDF 的成品
     工作区也一样。块 4 之后页面走 `/api/package`，同一个调用姿势必须传
-    `project_dir`；`report_path` 不再由页面传（2026-11-22，`draft/197` §十四 ①）：
-    真身在 `cli.DEFAULT_REPORT_REL`（`out/report/REPORT.md`），页面抄一份
-    `out/review/REPORT.md` 就会把新落点上写好的交付说明读成"没写"。
+    `project_dir`；`report_path` 不由页面传。
+
+    2026-11-30（align-m-delivery）：`report_shape` 那一格作废（"M 每趟写一份报告"的
+    约定作废，交付 = 这一趟的 `final`）⇒ 这里改钉三件事：① 格表里没有 `report_shape`、
+    有 `delivery`；② `delivery` 那一格的 `source.path` 不为空（页面点得开"交付在哪" ——
+    它指会话，交付记录住在那里）；③ 报告文件在盘上时，`attachment_is_honest` 仍读得到它
+    （老工作区不回退：那一份文件仍然算交付本体里的一件）。
 
     - 正控：页面源码读了 `projectDir` 且没有抄 `reportPath`；两个端点只带
       `project_dir` 时 aux 五格都有值、附件诚实那一格 `pass`；
@@ -734,11 +738,16 @@ def test_acceptance_page_passes_the_project_root_and_the_backend_defaults_the_re
         assert aux["concept_graph_rows"].isdigit(), aux
         # 报告在盘上（缺省 = 新落点）⇒ 附件诚实那一格从 unknown 变成 pass
         assert acc["criteria"]["attachment_is_honest"] == "pass", acc["criteria"]
-        # 同一个页面姿势打 `/api/package`：`report_shape` 认的是新落点（正控 a）
+        # 同一个页面姿势打 `/api/package`
         code, pkg, raw = _get(base, "/api/package?project_dir=.")
         assert code == 200, (code, raw[:400])
+        # 2026-11-30（align-m-delivery）：`report_shape` 那一格作废，换成 `delivery`
+        # （交付 = 这一趟的 `final`，收件人/投递/已读三格读数 + 交付本体）。
         cells = {c["name"]: c["status"] for c in pkg["closing"]["gates"]["cells"]}
-        assert cells["report_shape"] == "pass", pkg["closing"]["gates"]["cells"]
+        assert "report_shape" not in cells and "delivery" in cells, cells
+        # 每一格都必须有出处（页面那栏点得开原文）：`delivery` 指到会话，不是空串。
+        src = {c["name"]: c["source"]["path"] for c in pkg["closing"]["gates"]["cells"]}
+        assert src["delivery"], src
 
     with _server(root) as base:
         code, bare, raw = _get(base, "/api/acceptance")
@@ -1082,7 +1091,7 @@ def test_the_evidence_and_artifacts_pages_drop_the_dead_readings() -> None:
     「引文回验」：`quote_verified` 的比对对象是 `proof_text`，而概念行结构上没有逐字摘录 ⇒ 那一档是不适用，不是「未查」（旧版把两者印成同一个词）；3. 秘书决策「判据」：
     盘上它是整份判定记录（对象）或 `null` ⇒ 只读"经不经判据、判过没有"，不把对象 `cell()` 出去、也不把 `null` 印成 `unknown`；4. 产物台账「退出码」：格式里有这一栏，但真机登记的
     `out/tasks/*.json` 没有退出码⇒ 整列恒 `unknown`，撤掉（真落点在「证据链 → 实验」那张表）；5. 「验收表的机器可判行」/「报告体例兑现」：没有那份文件时一句话说清它是谁写的、什么时候会有，
-    不铺一屏"不适用"；6. 「六件产物」：那是 `project run` 那条流水线的产物面，审阅型项目里恒 `不适用`⇒ 整卡换成一句导引（真有 `out/run-N/` 时照旧画表）；7. 叫停按钮：`Live` 与
+    不铺一屏"不适用"；6. 「六件产物」：那是 `project run` 那条流水线的产物面，没跑过那条流水线的工作区里恒 `不适用`⇒ 整卡换成一句导引（真有 `out/run-N/` 时照旧画表；卡片文案不再断言"本项目是审阅型"—— 2026-12-01 拆掉那套项目类型之后，那句话对任何没跑过 `project run` 的工作区都是错的）；7. 叫停按钮：`Live` 与
     `Run` 两页共用同一份实现（此前只长在 Run 页，而人要叫停时待的是「在飞」）。
     """
     ev = _page_text("Evidence")
@@ -1097,7 +1106,10 @@ def test_the_evidence_and_artifacts_pages_drop_the_dead_readings() -> None:
     assert '"exit_code"' not in art, "产物台账里那一列退出码还在（真机恒 unknown）"
     assert "还没走到那一步就没有它" in art, "验收表缺席时没有说清那是哪一步的产物"
     assert "M 还没声明交付说明的体例" in art, "体例缺席时没有说清那是谁写的"
-    assert "属于另一条流水线" in art, "六件产物整卡还在（审阅型里恒不适用）"
+    assert "属于另一条流水线" in art, "六件产物整卡不见了（那是另一条流水线的产物面）"
+    assert "本项目是审阅型" not in art, (
+        "页面又按「项目类型」给了一句断言 —— 2026-12-01 拆掉那套特化之后，"
+        "没跑过 `project run` 的工作区都会被告知同一句假话")
     assert "StopButtons" in live and "StopButtons" in run, \
         "叫停按钮没有共用一份实现（Live / Run 两页）"
 

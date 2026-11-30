@@ -1979,6 +1979,15 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p353", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p353（2026-11-30）：把「优化时补依赖面」改成业主的原意 —— 正文每处「根据 X」都先去台账查一遍（尽力补是义务），查不到留空是尽力之后的妥协；只改提示词侧，不新增读数；键集未变"},
+    {"version": "p354", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p354（2026-12-01）：拆「审阅型项目」特化（D4）—— PAPER_PACK 删掉「审阅型工作区里该改的是 G」与「source/ 是只读基线」两条、补上「用户点名的文件自己去读、自己判断」这条一般口径；M 的受控档位清单去掉 manuscript_edited、第四态说明改成一般口径；A 的两处 source/ 例子改 reference/。facts 落点一格未动，键集未变"},
+    {"version": "p355", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p355（2026-12-01）：真机前的清洗与对齐一次进账 —— 删掉词表触发叫停（INTERJECTION_STOP_MARKERS/is_stop/叫停类指令块）；lifeline 只在收件箱有来信时结束待机（按号查，不再扫全表）；M 的交付=final+收件人/投递读数（REPORT.md 约定作废）；审阅型项目特化整体拆除（CLI --paper 与两个函数）；键集未变"},
+    {"version": "p356", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p356（2026-12-01）：收口 #97 的唯一工具面文本改动 —— conductor.ensure_project 的摘要从 143 字压到 98 字（业主 100 字预算），四件事都在；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

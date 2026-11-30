@@ -12,7 +12,7 @@
 
 | # | 钉什么 | 怎么判 |
 |---|---|---|
-| a | 那条硬口径逐字进了 M 的 policy（`specs/m.py`）与 M 的手册（`agent_skills.py`） | 两处渲染出来的文本都含那五段字面量 |
+| a | 那条硬口径逐字进了 M 的 policy（`specs/m.py`）与 M 的手册（`agent_skills.py`） | 两处渲染出来的文本都含那四段字面量 |
 | b | 反真空：把那段话从任一处删掉 ⇒ a 必红 | 删过的副本喂同一个检查函数 ⇒ 点名缺的是哪一侧 |
 | c | 收工门 `acceptance` 的「验收表缺失」那一档拒信里带着预算余量读数 | 拒信里有"已花 / 上限 / 还剩"；`readings["acceptance"]["budget"]` 三格齐；写得不对那一档不带 |
 
@@ -43,11 +43,13 @@ from agentflow.tools import build_registry
 
 #: 业主 2026-11-17 那条硬口径的逐字段（判据按段钉，不按整句钉：
 #: 整句钉会把"标点换一个"判成红，而段钉抓的正是"口径有没有被弱化" ——
-#: 五段里任何一段被删掉、被改写成"尽量""建议"，这一条都会红）。
+#: 四段里任何一段被删掉、被改写成"尽量""建议"，这一条都会红）。
+#: 2026-11-30（align-m-delivery）：原第五段 `out/report/REPORT.md` 随"M 每趟都要
+#: 交报告"的约定一起作废 —— 交付 = 这一趟的 `final`；硬口径本身只剩收工必需物
+#: （验收表）那四段（`budget.PAPERWORK_FIRST_RULE` 的现文）。
 _ANCHOR_FRAGMENTS: tuple[str, ...] = (
     "预算余量低于阈值时，先把收工必需物落盘",
     "`out/package/ACCEPTANCE-TARGETS.json`",
-    "`out/report/REPORT.md`",
     "再回去继续攻证明",
     "宁可少证一条，不许交不出验收表",
 )
@@ -89,12 +91,18 @@ def _anchor_problems(policy_text: str, handbook_text: str) -> list[str]:
 
 # ================================================================ a 逐字锚点
 def test_a_the_hard_rule_is_verbatim_in_m_policy_and_handbook() -> None:
-    """a：M 的 policy 与 M 的手册都含那条硬口径（五段逐字都在）。"""
+    """a：M 的 policy 与 M 的手册都含那条硬口径（四段逐字都在）。"""
     policy = _m_policy_text()
     handbook = _m_handbook_text()
     assert _anchor_problems(policy, handbook) == [], (
         "M 的两处落点没有同时含那条硬口径："
         + "；".join(_anchor_problems(policy, handbook)))
+
+    # 2026-11-30（align-m-delivery）：硬口径不再要求写 `out/report/REPORT.md`
+    # （交付 = 这一趟的 `final`）。渲染面里若又冒出那个落点，这一条当场红。
+    for label, text in (("policy", policy), ("handbook", handbook)):
+        assert "out/report/REPORT.md" not in text, (
+            f"M 的 {label} 仍带着已作废的报告落点 `out/report/REPORT.md`")
 
     # 反真空的一半（不是"读了一遍自己"）：两处真的是两份不同的文本。
     assert policy != handbook, "两处读到的是同一段文本 ⇒ 这条判据只判了一个落点"

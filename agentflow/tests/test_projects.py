@@ -60,15 +60,45 @@ def test_explicit_warm_refuses_a_missing_project(tmp_path: Path) -> None:
         P.resolve(tmp_path / "projects", "project1", start="warm")
 
 
-def test_a_foreign_directory_is_neither_cold_nor_warm(tmp_path: Path) -> None:
-    """负控：别人的目录不许被当成工作区初始化进去（那会往里写一堆表文件）。"""
+def test_a_foreign_directory_is_adopted_not_refused(tmp_path: Path) -> None:
+    """2026-11-30 业主口径：非空、非工作区的目录是收编，不是拒绝。
+
+    改前：`resolve(start="auto")` 抛 `ProjectNotAWorkspace`（"既不能冷、也不能热"）。
+    改后：`auto` 给出"收编"判定（`adopted` 非空），收编时原有文件一个字节都不动、
+    逐条记进项目卡（名字 / 字节数 / mtime_ns）。显式 `--start cold` 仍是"必须不存在"
+    那一档 —— 负控在同一份夹具上量（下一条）。
+    """
     root = tmp_path / "projects"
     junk = root / "project1"
     junk.mkdir(parents=True)
     (junk / "我的资料.txt").write_text("don't touch", encoding="utf-8")
-    with pytest.raises(P.ProjectNotAWorkspace):
-        P.resolve(root, "project1", start="auto")
+
+    ref = P.resolve(root, "project1", start="auto")
+    assert ref.mode == "cold" and ref.exists is True
+    assert [e.name for e in ref.adopted] == ["我的资料.txt"], ref.adopted
+    assert not (junk / ".agentflow-workspace").exists(), "resolve 只扫描，不写字节"
+
+    got = P.adopt_project(root, name="project1")
+    assert got["created"] is True and got["adopted"] == ["我的资料.txt"], got
     assert (junk / "我的资料.txt").read_text(encoding="utf-8") == "don't touch"
+    assert P.classify(junk)[0] == "workspace"
+    user = got["card"]["user_files"][0]
+    assert user["name"] == "我的资料.txt" and user["bytes"] == len("don't touch")
+    assert user["mtime_ns"] > 0, user
+
+
+def test_explicit_cold_still_refuses_a_nonempty_directory(tmp_path: Path) -> None:
+    """负控（另一端）：显式 `--start cold` 是"落点必须不存在"那一档 ⇒ 受控拒、零写入。"""
+    root = tmp_path / "projects"
+    junk = root / "project1"
+    junk.mkdir(parents=True)
+    (junk / "我的资料.txt").write_text("don't touch", encoding="utf-8")
+    with pytest.raises(P.ProjectExists) as exc:
+        P.resolve(root, "project1", start="cold")
+    assert "一个字节都没动" in str(exc.value), "拒信必须写清不会毁什么"
+    assert "auto" in str(exc.value), "拒信必须给出一条能过的参数"
+    assert (junk / "我的资料.txt").read_text(encoding="utf-8") == "don't touch"
+    assert not (junk / "data").exists() and not (junk / ".agentflow-workspace").exists()
 
 
 def test_empty_existing_folder_counts_as_cold(tmp_path: Path) -> None:

@@ -21,7 +21,7 @@ closing 侧（rep.status 逐格）  pass2 fail1 unknown4 na1
 
 | # | 判据 | 守的是 |
 |---|---|---|
-| ① | 真工作区端到端：空工作区上六格记 `na`（没有可判对象），`counts` 与 `closing` 逐格相等（格数跟 `DEFAULT_CHECKS` 走） | 业主原话「同一现场两读口 counts 逐格相等」；用的是真的 `check_closing`，不是打桩门 |
+| ① | 真工作区端到端：空工作区上六格记 `na`（没有可判对象），2026-11-30 起 `delivery` 也记 `na`（没有会话记录、也没有交付本体），`counts` 与 `closing` 逐格相等（格数跟 `DEFAULT_CHECKS` 走） | 业主原话「同一现场两读口 counts 逐格相等」；用的是真的 `check_closing`，不是打桩门 |
 | ② | 打桩混合（pass4/fail1/unknown1/na1）：`data.counts` 与 `Counter(rep.status)` 字典相等 | 不是"sum 相等"：折一格时总数照样等于格数，只有逐格比对看得见 |
 | ③ | 负控：把 `CELL_STATES` 打回改前三项 ⇒ 同一条比对必红（`na` 消失、`unknown` +1） | 业主原话「把 na 映射回 unknown ⇒ 红」；也证明 ①② 不是恒绿 |
 | ④ | 类判据：AST 扫 `closing.py` 里 `rep.status[…] = <字面量>`（含 `IfExp` 两支）⇒ 集合 ⊆ `CELL_STATES`，且 `na` 在集合里 | 下一个新状态加进 `closing` 而忘了读数层 ⇒ 红；同时守住 2026-11-20 那一刀（"没有可判对象"必须有自己的状态，不许折进 pass / unknown） |
@@ -48,6 +48,10 @@ closing 侧（rep.status 逐格）  pass2 fail1 unknown4 na1
 说的是另一件事：「这一格依赖的东西整个不存在」（表不在 / 表在盘上零行 / 没有会话记录）
 ⇒ 没有可判对象。空工作区上六格 `pass` 的真空通过（`counts={pass:6, fail:2}`）
 就是它要拆的东西：状态栏说"过"，而其实一格都没判过。
+
+2026-11-30（align-m-delivery）：第三格 `report_shape` 改成 `delivery`（交付 = 这一趟的
+`final` + 既有本体落点）。空工作区没有会话记录、也没有本体 ⇒ 那一格也落 `na`
+（不是 `unknown`：不存在"有对象、但没查成"）；于是这一份现场是 `na=7 / fail=1`。
 
 于是两条口径同时成立：`na` 不是 pass（八格全 na ⇒ `closing_verdict` 落 unknown）、
 也不是 fail / unknown（真 fail 的格照样 fail）；它不进 pass / fail 计数，也不进分母。
@@ -76,7 +80,7 @@ CLOSING = REPO / "src" / "agentflow" / "closing.py"
 #: 2026-11-16（Q1）：加第八格 `literature_pending`（待入库文献表清空才许收工）。
 MIXED: dict[str, str] = {
     "contradictions": "pass", "load_bearing": "na",
-    "report_shape": "unknown", "user_pending": "pass", "substance": "pass",
+    "delivery": "unknown", "user_pending": "pass", "substance": "pass",
     "acceptance": "fail", "artifact_ledger": "pass", "literature_pending": "pass",
 }
 
@@ -111,10 +115,11 @@ def test_a_real_gate_on_an_empty_workspace_writes_na_and_the_reading_side_still_
     2026-11-20（EMPTYCELL）：改前这六格是 `pass`（"没有东西可判"冒充"判过且合格"）。
     这一条钉四件事：
 
-    ① 空工作区上六格 `na`；`substance` 仍 `fail`、没给报告路径时 `report_shape` 是
-      `unknown` —— 真 fail 与真没查成都留在自己的档里，没有被 `na` 吞掉；
+    ① 空工作区上七格 `na`（EMPTYCELL 那六格 + `delivery`：没有会话记录、也没有交付
+      本体 ⇒ 没有可判对象）；`substance` 仍 `fail` —— 真 fail 留在自己的档里，没有被
+      `na` 吞掉；
     ② 每一格 `na` 都带 why（`closing_verdict` 的 `cells[].why` 说出"没有可判对象"）；
-    ③ `gates_readout` 与 `closing` 的逐格 counts 仍相等，`counts["na"] == 6`；
+    ③ `gates_readout` 与 `closing` 的逐格 counts 仍相等，`counts["na"] == 7`；
     ④ `machine_pass` 是假（没有一格判过 —— `na` 不是 `pass`）。
     """
     ws = tmp_path / "ws"
@@ -123,20 +128,25 @@ def test_a_real_gate_on_an_empty_workspace_writes_na_and_the_reading_side_still_
     assert SET.lean_enabled()[0] is False, "夹具前提变了：Lean 关不掉就测不到缺省那一档"
 
     # 两个出口给同一批入参（`project_dir="."` 才会跑到 acceptance / artifact_ledger 两格；
-    # `report_path` 不给 ⇒ report_shape 记 unknown，正好用来证明 na 没把 unknown 吞掉）。
+    # `report_path` 不给 ⇒ delivery 没有可判对象：这一趟没有会话记录、本体也一件没有，
+    # 2026-11-30 起那记 `na`（改前 `report_shape` 在没给路径时记 unknown）。
     rep = CL.check_closing(Store(ws), project_dir=".", sid=None)
     na_want = ("contradictions", "load_bearing", "user_pending", "acceptance",
                "artifact_ledger", "literature_pending")
     assert {n: rep.status.get(n) for n in na_want} == {n: "na" for n in na_want}, rep.status
     assert rep.status.get("substance") == "fail", rep.status
-    assert rep.status.get("report_shape") == "unknown", rep.status
+    assert rep.status.get("delivery") == "na", rep.status
 
     verdict = CL.closing_verdict(rep)
-    assert verdict["counts"] == {"pass": 0, "fail": 1, "unknown": 1, "na": 6}, verdict["counts"]
+    assert verdict["counts"] == {"pass": 0, "fail": 1, "unknown": 0, "na": 7}, verdict["counts"]
     verdict_cells = {c["check"]: c for c in verdict["cells"]}
     for name in na_want:
         assert verdict_cells[name]["status"] == "na", verdict_cells[name]
         assert "没有可判对象" in str(verdict_cells[name]["why"]), verdict_cells[name]
+    # delivery 的 why 用同一档的另一句（"没有交付记录可判"）说清它为什么没有可判对象；
+    # 这一格不是 unknown（unknown 只留给"有对象、但没查成"）。
+    assert verdict_cells["delivery"]["status"] == "na", verdict_cells["delivery"]
+    assert "没有交付记录可判" in str(verdict_cells["delivery"]["why"]), verdict_cells["delivery"]
     assert rep.machine_pass is False, rep.to_dict()
 
     # 会话号显式给 `None`（运维口径：读缺省会话）：读数缺省现在是"没给运行号"的
@@ -146,8 +156,8 @@ def test_a_real_gate_on_an_empty_workspace_writes_na_and_the_reading_side_still_
     assert got["checked"] is True, got["reason"]
 
     state = dict(rep.status)
-    # 反真空：这一份现场真的混着三档（na / fail / unknown），不是"全是 na"的空转。
-    assert set(state.values()) == {"na", "fail", "unknown"}, state
+    # 反真空：这一份现场真的混着两档（na / fail），不是"全是 na"的空转。
+    assert set(state.values()) == {"na", "fail"}, state
     # 逐格相等：cell 一格不差；counts 那一栏是"四档一张表"（0 也占一格），所以拿掉
     # 零值再比 —— 比的是同一份分布，不是让读数的形状跟着门的分布走。
     cells_by_name = {str(c["name"]): str(c["status"]) for c in got["data"]["cells"]}
@@ -155,8 +165,8 @@ def test_a_real_gate_on_an_empty_workspace_writes_na_and_the_reading_side_still_
     assert {k: v for k, v in got["data"]["counts"].items() if v} == _closing_counts(state), (
         got["data"]["counts"], _closing_counts(state))
     assert set(got["data"]["counts"]) == set(R.CELL_STATES), got["data"]["counts"]
-    # na 不进 pass 计数、也不进 fail 计数：空工作区上两格都是 0。
-    assert got["data"]["counts"] == {"pass": 0, "fail": 1, "unknown": 1, "na": 6}, \
+    # na 不进 pass 计数、也不进 fail 计数：空工作区上 pass 是 0，fail 只有 substance 一格。
+    assert got["data"]["counts"] == {"pass": 0, "fail": 1, "unknown": 0, "na": 7}, \
         got["data"]["counts"]
 
 

@@ -217,7 +217,7 @@ class _Wire:
             # `report_path` 必须是真身算出来的落点：2026-11-22 起 C 的报告落在
             # `work/C/<rid>-<kind>.md`（`AnalysisReport.persist`），旧 `reports/` 已退役。
             # 这里此前写死 `reports/000002-paths.md`，于是收工门判
-            # `report_shape=fail / report_not_written` —— 报告确实在盘上，只是替身指错了地方。
+            # `delivery=fail / report_not_written` —— 报告确实在盘上，只是替身指错了地方。
             # 现在照抄 C 的 `analysis.register_report` 回执里的 `markdown_path`（下面 `_c`
             # 最后一步收下），不在替身里重写一遍 `<rid>-<kind>.md` 的拼法。
             assert self.paths_report_path, (

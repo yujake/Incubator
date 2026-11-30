@@ -32,7 +32,7 @@ from agentflow import closing as C
 BASELINE: tuple[str, ...] = (
     "contradictions",
     "load_bearing",
-    "report_shape",
+    "delivery",
     "user_pending",
     "substance",
     "acceptance",

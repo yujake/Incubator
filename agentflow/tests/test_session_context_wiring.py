@@ -42,8 +42,9 @@ def _ws(tmp_path: Path, *, sid: str | None, answered: bool = False) -> Path:
 
     这一组判据读的是「会话身份」那两格；夹具刻意是最小工作区 ⇒
     收工门里新加的 `substance`（实质产出，`draft/37` §86）在这份夹具上是
-    预期为 fail 的（它本来就没有产出）—— 相关的断言把这一格显式排除掉，
-    而不是靠"整份门恰好没有别的红"来间接表达。
+    预期为 fail 的（它本来就没有产出）；2026-11-30（align-m-delivery）之后
+    `delivery` 也是预期为 fail 的（最小夹具没有交付本体、会话里也没有 M 的收工行）
+    —— 相关的断言把这两格显式写出来，而不是靠"整份门恰好没有别的红"来间接表达。
     """
     (tmp_path / "data").mkdir(parents=True, exist_ok=True)
     st = S.Store(tmp_path)
@@ -112,7 +113,9 @@ def test_both_readings_flip_together_after_the_user_answers(tmp_path: Path):
     assert data["status"]["user_pending"] == "pass", data["status"]
     assert outside.status["user_pending"] == "pass", outside.to_dict()
     assert data["failed"] == outside.failed, (data["failed"], outside.failed)
-    assert set(data["failed"]) <= {"substance"}, data["failed"]  # substance 是这份夹具预期的红
+    # 这份最小夹具预期两格红：`substance`（没有产出）与 `delivery`（没有交付本体、
+    # 会话里也没有 M 的收工行）。写成精确集合：再多一格红就说明这条判据没在量它该量的东西。
+    assert set(data["failed"]) == {"delivery", "substance"}, data["failed"]
 
 
 # -------------------------------------------- 负控：没有身份 ⇒ 没查成，不是 pass

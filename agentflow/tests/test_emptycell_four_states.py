@@ -29,10 +29,10 @@
 
 | # | 判据 | 反真空 / 负控 |
 |---|---|---|
-| a | 空工作区 ⇒ 六格 `na`（带 why）、真 fail 仍 fail、真 unknown 仍 unknown | 改前六格是 `pass` ⇒ 这一条必红 |
+| a | 空工作区 ⇒ 六格 `na`（带 why）+ `delivery` 也 `na`（没有会话记录、也没有本体 ⇒ 没有可判对象）、真 fail 仍 fail | 改前六格是 `pass`、`report_shape` 是 `fail` ⇒ 这一条必红 |
 | b | 非空工作区（`test_closing_gate._good` 的正控）⇒ 该 pass 的八格仍 pass | 证明 a 不是"把 pass 也改成 na" |
 | c | 表在盘上但读不成 ⇒ `unknown`（不折成 `na` / `pass`） | 坏 JSON 落在盘上 |
-| d | 反真空：把 `_record_not_applicable` 打桩回"记 pass" ⇒ a 的检查必红 | 复现改前的 `counts={pass:6, fail:2}` |
+| d | 反真空：把 `_record_not_applicable` 打桩回"记 pass" ⇒ a 的检查必红 | 七格 `na` 一起打回 `pass`，复现 `counts={pass:7, fail:1}` |
 | e | `na` 不进 `pass` 计数、不进 `fail` 计数、不进分母；八格全 na ⇒ `unknown` | 甲 规则（至少一格 pass）的逐档读数 |
 
 `closing_verdict` 对 `na` 的规则选「甲」（没有 fail / unknown 且至少一格 pass ⇒ pass），
@@ -52,6 +52,7 @@ from agentflow.store import Store
 from test_closing_gate import _gate, _good
 
 #: 网页 `/api/package` 同形的那两个入参（`_closing_block` 就是这么调的）。
+#: `report_path` 仍然给：2026-11-30 起它只是"可选报告"，不再是必交的交付说明。
 PROJECT = "."
 REPORT = "out/report/REPORT.md"
 
@@ -66,7 +67,10 @@ VACUOUS: tuple[str, ...] = (
 
 
 def _empty_gate(ws: pathlib.Path, *, m_says_done: bool = False) -> CL.ClosingReport:
-    """空工作区上跑一次门（与网页同形入参：`project_dir="."`、报告路径给了但文件不在）。
+    """空工作区上跑一次门（与网页同形入参：`project_dir="."`；可选报告路径给了但文件不在）。
+
+    2026-11-30（align-m-delivery）起 `report_path` 只是可选的"手里那份说明"，
+    不再是收工门要求的交付说明 —— 那个落点作废了，所以"文件不在"不再让 delivery 红。
 
     `m_says_done=True` 时把机器读数两个喂参也喂齐（`retire` 干净 / 程序已停），于是
     `closing_verdict` 走到"八格那一半"—— 用来证明 `na` 藏不住真正的 `fail`。
@@ -105,10 +109,13 @@ def _a_problems(rep: CL.ClosingReport) -> list[str]:
     if rep.status.get("substance") != "fail":
         problems.append(f"substance 记的是 {rep.status.get('substance')!r}，真 fail 要仍 fail")
     counts = CL.closing_verdict(rep)["counts"]
-    if counts.get("na") != len(VACUOUS):
-        problems.append(f"counts.na 是 {counts.get('na')!r}，要 {len(VACUOUS)}")
+    # 第七格 na 是 delivery：2026-11-30（align-m-delivery）起交付 = 这一趟的 `final`
+    # + 既有本体落点；空工作区没有会话记录、本体也一件没有 ⇒ 没有可判对象。
+    # 改前那一格叫 `report_shape`，判的是"给了报告路径而文件不在"⇒ fail —— 那条约定已作废。
+    if counts.get("na") != len(VACUOUS) + 1:
+        problems.append(f"counts.na 是 {counts.get('na')!r}，要 {len(VACUOUS) + 1}")
     if counts.get("pass") != 0:
-        problems.append(f"counts.pass 是 {counts.get('pass')!r}，六格都改成 na 之后要 0")
+        problems.append(f"counts.pass 是 {counts.get('pass')!r}，na 之后要 0")
     return problems
 
 
@@ -159,11 +166,16 @@ def test_a_empty_workspace_turns_the_six_vacuous_passes_into_not_applicable(
     rep = _empty_gate(ws)
 
     assert _a_problems(rep) == [], _a_problems(rep)
-    # 真 fail 仍 fail：substance（五张表全空）与 report_shape（给了报告路径、文件不在）
+    # 真 fail 仍 fail：substance（五张表全空）。
     assert rep.status["substance"] == "fail", rep.status
-    assert rep.status["report_shape"] == "fail", rep.status
+    # delivery 在空工作区上是 na（没有会话记录、本体也一件没有 ⇒ 没有可判对象），
+    # 不是改前的 report_shape fail（"给了报告路径而文件不在"那条约定已作废）。
+    assert rep.status["delivery"] == "na", rep.status
+    delivery = rep.readings.get("delivery") or {}
+    assert delivery.get("state") == "not_applicable", delivery
+    assert "没有交付记录可判" in str(delivery.get("reason") or ""), delivery.get("reason")
     verdict = CL.closing_verdict(rep)
-    assert verdict["counts"] == {"pass": 0, "fail": 2, "unknown": 0, "na": 6}, verdict["counts"]
+    assert verdict["counts"] == {"pass": 0, "fail": 1, "unknown": 0, "na": 7}, verdict["counts"]
     # 没有一格判过 ⇒ machine_pass 是假（na 不是 pass）
     assert rep.machine_pass is False, rep.to_dict()
     # 没人判过 ⇒ 结论仍是 unknown（真空通过拆掉之后也不许变成"可以交"）
@@ -185,7 +197,7 @@ def test_a2_not_applicable_does_not_hide_a_real_fail(tmp_path: pathlib.Path) -> 
     assert verdict["exit_code"] == 1, verdict
     assert verdict["can_close"] is False, verdict
     assert "格 fail" in verdict["reason"], verdict["reason"]
-    assert "substance" in verdict["reason"] or "report_shape" in verdict["reason"], \
+    assert "substance" in verdict["reason"] or "delivery" in verdict["reason"], \
         verdict["reason"]
 
 
@@ -262,8 +274,8 @@ def test_d_stubbing_not_applicable_back_to_pass_makes_a_red(
     problems = _a_problems(stubbed)
     assert problems, "打桩回 pass 之后 a 的检查居然还是绿的 ⇒ a 没有接线到 na 这个落点"
     assert any("要 na" in p for p in problems), problems
-    # 打桩之后复现的就是改前那份读数：六格 pass、两格 fail、机器说不过。
-    assert stubbed.verdict["counts"] == {"pass": 6, "fail": 2, "unknown": 0, "na": 0}, \
+    # 打桩之后复现的就是改前那一份读数：七格 pass（六格真空 + delivery）、一格 fail、机器说不过。
+    assert stubbed.verdict["counts"] == {"pass": 7, "fail": 1, "unknown": 0, "na": 0}, \
         stubbed.verdict["counts"]
 
 

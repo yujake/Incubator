@@ -88,16 +88,18 @@ def _loop(ws: Path) -> SimpleNamespace:
 
 # ---------------------------------------------------------------- ① report 缺省
 
-def test_a_the_default_report_path_is_the_new_layout(tmp_path: Path) -> None:
-    """a（正控）：新布局里 `out/report/REPORT.md` 在盘上 ⇒ 缺省读它 ⇒ `report_shape` 通过。
+def test_a_the_closing_cli_has_no_report_default_any_more(tmp_path: Path) -> None:
+    """a（2026-11-30 align-m-delivery）：`agentflow closing` 不再有报告缺省。
 
-    改前这一条必红：缺省指 `out/review/REPORT.md` ⇒ `report_not_written`（门读错目录）。
+    "M 每趟写一份报告"这个约定作废之后，门那一格叫 `delivery`（收件人 / 投递 / 已读
+    三格读数 + 交付本体）；报告路径只在调用方显式给时才算本体里的一件。这一条钉：
+    不给 `--report` 也照样有交付那一格，而且输出里没有以报告为输入的那一格。
     """
     ws = _ws(tmp_path / "ws", report_new=True)
     _code, out = _close_cli(ws)
-    assert "report_shape：通过" in out, out
+    assert "delivery：" in out, out
+    assert "report_shape" not in out, out
     assert "report_not_written" not in out, out
-    assert "out\\review" not in out.lower() and "out/review" not in out.lower(), out
 
 
 def test_a_an_explicit_retired_report_path_is_refused_verbatim(tmp_path: Path) -> None:
@@ -113,27 +115,28 @@ def test_a_an_explicit_retired_report_path_is_refused_verbatim(tmp_path: Path) -
     code, out = _close_cli(ws, "--report", str(old))
     assert code == 2, (code, out)
     assert "旧布局不再支持" in out, out
-    assert "out/report/REPORT.md" in out, out
-    # 门没跑：连 report_shape 这个格名都不该出现在输出里。
-    assert "report_shape" not in out, out
+    assert "交付" in out, out
+    # 门没跑：连那一格的格名都不该出现在输出里。
+    assert "report_shape" not in out and "delivery：" not in out, out
 
     # 相对路径（按工作区根解析）同样按路径身份拒，不靠"绝对/相对"两种写法分家。
     code2, out2 = _close_cli(ws, "--report", "out/review/REPORT.md")
     assert code2 == 2 and "旧布局不再支持" in out2, (code2, out2)
 
 
-def test_d1_reverting_the_report_default_turns_a_red(tmp_path: Path,
-                                                     monkeypatch) -> None:
-    """d（对 a 的反真空）：把缺省路径常量改回 `out/review/` ⇒ 同一条 a 必红。
+def test_d1_the_report_default_constant_is_not_wired_into_closing(
+        tmp_path: Path, monkeypatch) -> None:
+    """d（对 a 的反真空）：把 `DEFAULT_REPORT_REL` 改到别处 ⇒ 输出一个字都不变。
 
-    它同时证明"缺省只认 `DEFAULT_REPORT_REL` 这一处"：如果实现里另写了一个字面量，
-    改这个常量不会影响读数，这条会绿（于是反真空当场失败）。
+    它证明"门不再拿报告路径当缺省输入"：如果实现里又把它接回缺省，改这个常量会把
+    读数带红 —— 而这一条要求两次输出逐字相同。
     """
     ws = _ws(tmp_path / "ws", report_new=True)
+    _code, before = _close_cli(ws)
     monkeypatch.setattr(cli, "DEFAULT_REPORT_REL", "out/review/REPORT.md")
-    _code, out = _close_cli(ws)
-    assert "report_shape：拦住" in out, out
-    assert "report_not_written" in out, out
+    _code2, after = _close_cli(ws)
+    assert after == before, "`DEFAULT_REPORT_REL` 又被当成门的缺省输入了"
+    assert "report_not_written" not in after, after
 
 
 # ------------------------------------------------------------ ② 验收表探测器

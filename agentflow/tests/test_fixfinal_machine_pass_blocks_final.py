@@ -33,7 +33,7 @@ SID = "fixfinal"
 
 #: 八格的基线（`closing.py::DEFAULT_CHECKS`）。判据 h 钉的就是这份名单不许动。
 DEFAULT_CHECKS_BASELINE = (
-    "contradictions", "load_bearing", "report_shape", "user_pending",
+    "contradictions", "load_bearing", "delivery", "user_pending",
     "substance", "acceptance", "artifact_ledger", "literature_pending",
 )
 

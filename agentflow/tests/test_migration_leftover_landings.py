@@ -10,7 +10,8 @@
 
 - a：运行期代码里的 `out/paper` / `out/review` 字面量为 0（注释与 docstring 不算，
   它们记的是历史对照）；正控是同一批文件里新落点字面量的条数（不许靠"什么都没扫到"变绿）。
-- b：五处落点各一条功能读数 —— `fs.write` 的论文层判定、`projects.seed_source_paper`、
+- b：五处落点各一条功能读数 —— `fs.write` 的论文层判定、`out/package` 这个论文包落点
+  （2026-12-01 起不再有人往那里铺副本，所以这一格改钉"落点真身 + 建项目不再凭空造正文"）、
   M 的报告/状态报告缺省路径、`wellformed` 的验收表读口、`texaudit` 的缺省正文。
 - c：反真空 —— 把任一处落点真身改回旧值，a / b 必红。
 
@@ -272,21 +273,28 @@ def test_b_fs_write_guards_the_paper_body_at_the_new_landing(tmp_path):
     assert FT._is_paper_artifact("out/paper/main.tex") is False
 
 
-def test_b_seed_source_paper_lands_the_editable_copy_at_the_new_location(tmp_path):
-    """b：`projects.seed_source_paper` 的可改副本落 `out/package/main.tex`，旧目录不建。"""
+def test_b_creating_a_project_does_not_seed_a_manuscript(tmp_path):
+    """b：论文包的落点真身仍是 `out/package`，但"建项目时顺手铺一份可改副本"这条路没了。
+
+    2026-12-01 拆「审阅型项目」特化之前，这一格钉的是那条铺副本的入口把可改正文落在
+    `out/package/main.tex`（不是退役的 `out/paper`）。铺副本这条路已按裁定删除 ⇒ 今天钉两端：
+    ① 落点真身仍由 `papercompile.PACKAGE_REL` 算（`out/package`）；② 建一个工作区不会凭空
+    出现正文（没有 `source/` 基线，也没有 `out/package/main.tex` 副本），用户丢进来的文件
+    一个字节都不动。
+    """
     proj = tmp_path / "proj"
     proj.mkdir()
-    paper = tmp_path / "in.pdf"
-    paper.write_bytes(b"%PDF-1.4 fake\n")
-    (tmp_path / "in.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
+    (proj / "用户丢进来的.pdf").write_bytes(b"%PDF-1.4 user dropped\n")
+    before = (proj / "用户丢进来的.pdf").read_bytes()
 
-    got = P.seed_source_paper(proj, paper=paper)
+    got = P.adopt_landing(proj, name="proj")
 
-    assert got["manuscript"] == "out/package/main.tex", got
-    assert (proj / "out" / "package" / "main.tex").is_file(), got
-    assert (proj / "out" / "package" / "main.tex").read_text(encoding="utf-8") \
-        == "\\documentclass{article}\n"
+    assert got["created"] is True, got
+    assert PC.package_dir(proj) == proj / "out" / "package", PC.package_dir(proj)
+    assert not (proj / "out" / "package" / "main.tex").exists(), "建项目不再铺可改副本"
     assert not (proj / "out" / "paper").exists(), "旧落点不该被建出来"
+    assert not (proj / "source").exists(), "只读基线随这套特化一起没了"
+    assert (proj / "用户丢进来的.pdf").read_bytes() == before, "用户的文件一个字节都不许动"
 
 
 def test_b_the_status_report_default_lands_in_out_report(tmp_path):
@@ -381,17 +389,25 @@ def test_c_reverting_the_paper_dir_constant_lets_the_body_through(tmp_path, monk
     assert (root / "out" / "package" / "main.tex").is_file()
 
 
-def test_c_reverting_the_package_constant_lands_the_copy_in_the_old_dir(tmp_path, monkeypatch):
-    """c：`PC.PACKAGE_REL` 打回 `("out","paper")` ⇒ 可改副本又铺回退役目录（b 必红）。"""
+def test_c_the_package_dir_constant_is_the_single_source(tmp_path, monkeypatch):
+    """c：`PC.PACKAGE_REL` 打回 `("out","paper")` ⇒ 读者跟着回旧目录（b 必红）。
+
+    铺副本那条路拆掉之后，`out/package` 这个落点仍由 `papercompile` 的两个消费者
+    （`package_dir` → `read_receipt` / `receipt_matches_tex`）真的读。所以这一格的反真空
+    改成：把常量打回旧值，读者就看不见落在 `out/package` 的那一份 —— 谁在别处把
+    `out/package` 写死，这条就会抓住它。
+    """
     proj = tmp_path / "proj"
-    proj.mkdir()
-    paper = tmp_path / "in.pdf"
-    paper.write_bytes(b"%PDF-1.4 fake\n")
-    (tmp_path / "in.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
+    pkg = PC.package_dir(proj)
+    pkg.mkdir(parents=True)
+    (pkg / PC.RECEIPT_NAME).write_text('{"tex_sha256": "00"}\n', encoding="utf-8")
+    receipt, why = PC.read_receipt(proj)
+    assert receipt is not None, why
+
     monkeypatch.setattr(PC, "PACKAGE_REL", ("out", "paper"))
-    got = P.seed_source_paper(proj, paper=paper)
-    assert got["manuscript"] == "out/paper/main.tex", got
-    assert (proj / "out" / "paper" / "main.tex").is_file(), got
+    moved, why2 = PC.read_receipt(proj)
+    assert moved is None, "落点常量打回旧值之后读者还能看见 ⇒ 有人把 out/package 写死了"
+    assert "paper" in why2 and "out" in why2, why2
 
 
 def test_c_reverting_the_report_constant_moves_the_status_report(tmp_path, monkeypatch):

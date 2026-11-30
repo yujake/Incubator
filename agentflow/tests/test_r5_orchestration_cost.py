@@ -1655,6 +1655,14 @@ _REF_KNOWN_MENTION_TOKENS = (
     # （rewrite_manuscript_bytes）改名之后，全树已无这个 token（_manuscript_bytes_sha
     # 是另一个名字，不被本表的正则捕获），登记留着会被反向等额判成"登记过期"。
     # 这里刻意不写反引号：本说明自己不能变成一条新的 ticked 引用。
+    # —— 2026-12-01（report_shape 退役）：_check_report_shape 登记 ——
+    # 它随 `report_shape` 那一格一起从 `closing.py` 删掉了（交付那一格改叫 `delivery`）。
+    # 唯一那处 ticked 提及在 `tests/test_review_acceptance.py:202` 的 docstring：
+    # 那条判据断言"门里既没有那一格、也没有读 `REPORT-STYLE.json` 的那套实现"
+    # （`assert not hasattr(CL, "_check_report_shape")` 是字符串实参，不算真符号）——
+    # 负向断言必须点名被删的东西，否则读的人不知道"没有什么"。留痕不受理改指真名，
+    # 按本表纪律逐条登记，不改那条 docstring。
+    "_check_report_shape",
 )
 _TICKED_PRIVATE = re.compile(r"`(_[A-Za-z][A-Za-z0-9_]*)`")
 _TICKED_TEMP_PATH = re.compile(r"`(temp/[A-Za-z0-9_.\-]+)`")

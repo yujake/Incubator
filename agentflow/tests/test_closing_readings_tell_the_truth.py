@@ -531,6 +531,6 @@ def test_antivacuum_fixing_the_statement_ids_turns_the_reading_green(
 def test_the_gate_still_has_exactly_the_same_eight_cells() -> None:
     """本路的改动一格都没动 `DEFAULT_CHECKS`（格数与内容逐字相同）。"""
     assert CL.DEFAULT_CHECKS == (
-        "contradictions", "load_bearing", "report_shape", "user_pending", "substance",
+        "contradictions", "load_bearing", "delivery", "user_pending", "substance",
         "acceptance", "artifact_ledger", "literature_pending")
     assert len(CL.DEFAULT_CHECKS) == 8

@@ -2750,7 +2750,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION = "p353"
+_FROZEN_PROMPT_VERSION = "p356"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3026,17 +3026,17 @@ _FROZEN_PROMPT_VERSION = "p353"
 #:   是因为"模型读到的 F 动作提示词"确实换了一份。这也说明这张表钉的是 system 段，
 #:   钉不住动作提示词那一面。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
-    "A": "189c29136af578c7e2650683e2360508f34099ea32c611770252f10238308932",
-    "B": "2e235cc4da2cb64e5ccee137793fee9f18b2a80abe52111e0b421b7fd38dfec0",
-    "C": "026446cb8edb3ed3c0c589e63541b8993803a9d318466ad5b03a9fba4c36c139",
-    "D": "1a5be8402fdee66aba68775092e6d0cee3c3856533c70d5aa731425d3f046f1b",
-    "E": "8e39eb4b1d09b3aa897ce27934a61634d354b210601c62df7eac1d3f86011fa1",
-    "F": "c272a10120733440b1a46ced7d7a73e09392835f27ec9f7d38ad83576fb02a3b",
-    "G": "31de699d2014ffc6468571e27a1e78a2e2126ee13c710f48cf29e990a1b1f778",
-    "H": "5470ef0887bb870aa2d53168d9e0d49b26ff30fe512cfb12d397c33c0a9787b2",
-    "V": "99d76ed18e93e98a08f2859d555845ee8dd11a35781044200f0a3a1bbe93f762",
-    "L": "c9bb0be6c9de699e51959a4e0179bc965e7fd3570ac5cfd8564fd0c022772005",
-    "M": "ddb8f41c8644ad404ed486b3d928d172a2e5b7314a9d2a38f84a17fe0deed1f0",
+    "A": "9a47584d4aa0f0642f30c9157bb786097aad8bbc47ac7fe6a45ccdb561b22a8f",
+    "B": "c5b8924735f8f4e8558ae435b9afb7cd659982c3e4fb31d2753399e45060d34b",
+    "C": "5e92b672c99dc1cfa1ff52743d9c8fdaa3f9d27210bf4e17f2a30ee2f95d69b5",
+    "D": "8d1cd830ac2649b2255ae98a7d38cd893ea7f50aeef9a99e49f791b999372cdb",
+    "E": "585557f6f51dc69542e9254746cde2c305ccd105d295506222da74d7a766a59f",
+    "F": "f6a49a9b368f91aa8ca54a0c4c23099c1d78e90b067aeda7ae21482759c4e80d",
+    "G": "d4885f8a37fec532695113604d55ab2671f6547b047e27f897591fed151bf07a",
+    "H": "be39a22f6f6faf857d1419945e2f73c643add4941fed4ad000de1bae576e38f3",
+    "V": "38e0931e79bdc458838e5b5173b7c15146e5a66b747a76ba194d6e4cf2974cc5",
+    "L": "7124b13b8b11b16793a106fcdc1075836fabb608b4c89c0862f2f45f4d03addd",
+    "M": "b1a50609bff0ea68f8d40b562ccf814ff7924ad4bcc56d33fbc3562ee9b3e515",
 }
 
 

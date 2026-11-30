@@ -64,14 +64,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 干净检出上假红）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-        1796031790071174100,
-        "0e5f8005d5b80ef66c2cf54cd2fb2c3120cee6a42ea967c0dd2ebbe82f628119"),
+        1796061692929904100,
+        "6ef9404a816f07377b025e9c77367f41b675431e4bc92b3300020efcea57fdb8"),
     "tests/golden/tool_surface_snapshot.json": (
-        1796010633526622700,
-        "f4ef366f4ca80ed1a3dbbaab1093b489b81608d5c8ce2f62074cd4579cae6b06"),
+        1796061336454487100,
+        "edd448854d414d7c3142449b1caea75aad2d6bf17971177a1b134181b4fc4423"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1796003985127714700,
-        "67a20c200c53c4263720ff3b705198e442c9928b42223dd96ace3eaaf4fc2f8a"),
+        1796051372085040800,
+        "7010d546380dbbff23b897a5fdf5efa80db27eb05cf0a68c3734c219d318b8a8"),
     "tests/fixtures/f_prompt_literals.json": (
         1795897466635967200,
         "44df09419729aea5f7880f2bddf4afd0f358c3fdd39fff9ab73b6306908bbce0"),
@@ -297,7 +297,7 @@ def test_b_reverting_load_bearing_to_pass_turns_the_rehearsal_red() -> None:
     cells = [
         {"check": "contradictions", "status": "fail"},
         {"check": "load_bearing", "status": "na", "why": "本文没有声明任何承重断言"},
-        {"check": "report_shape", "status": "pass"},
+        {"check": "delivery", "status": "pass"},
         {"check": "user_pending", "status": "pass"},
         {"check": "substance", "status": "pass"},
         {"check": "acceptance", "status": "fail"},
@@ -356,7 +356,7 @@ def test_c_the_shared_failure_contract_still_bites_from_seven_directions() -> No
     cells = [
         {"check": "contradictions", "status": "fail"},
         {"check": "load_bearing", "status": "na", "why": "没有可判对象"},
-        {"check": "report_shape", "status": "pass"},
+        {"check": "delivery", "status": "pass"},
         {"check": "user_pending", "status": "pass"},
         {"check": "substance", "status": "pass"},
         {"check": "acceptance", "status": "fail"},

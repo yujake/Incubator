@@ -54,7 +54,7 @@ def test_an_interjection_lands_in_the_conductor_inbox(tmp_path: pathlib.Path) ->
     assert str(row.get("called_by") or "") == "用户", row
     assert iid in str(row.get("input_key") or ""), row
     # 两条落点分工，不许互相替代：
-    #   · 会话事件 = 送达语义（下一步开头单列【插话】段，`changed_action` 读数挂在它上面）
+    #   · 会话事件 = 送达语义（下一步开头单列【插话】段；框架不判类型，判断权在 M）
     #   · 收件箱那行 = 送达收据（页面上看得到它绑给谁、兜底表按"来信"扫得到）
     events, _ = SS.read_session(root, sid=sid)
     assert [e for e in events if e.get("kind") == "agent_interjection"], events

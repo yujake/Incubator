@@ -5,7 +5,8 @@
 1. M 的工具面非空且只有编排面（只读角色一件也拿不到）；
 2. 派活过闸门、被拒留痕（越权 / 未接线 / 非法目标都是 refused，不是静默成功）；
 3. 优雅停止五条：不再新开任务、无僵尸行、有续跑简报、幂等、不自动重试；
-4. 冷/热由 M 决定，四态如实给（别人的目录绝不被当工作区初始化）。
+4. 冷/热/收编由 M 决定，四态如实给（`auto` 落到非空、非工作区 ⇒ 收编：原有文件
+   一个字节都不动、逐条记进项目卡；"拒绝"只剩显式 `start="cold"` 与冲突表两档）。
 
 刻意不测计划质量：那由 K 线与人工复核看，工具层只保证"合法且可审计"。
 """
@@ -717,7 +718,13 @@ def test_ensure_project_decides_cold_then_warm(tmp_path: Path, monkeypatch: pyte
 
 
 def test_ensure_project_refuses_foreign_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """负控：目录不空且不是本框架的工作区 ⇒ 明确失败，绝不被当工作区初始化。"""
+    """负控（显式档）：`start="cold"` 是"落点必须不存在"那一档 ⇒ 非空目录受控拒、零写入。
+
+    改前的这一条用 `start="auto"` 断言"非空但不是工作区 ⇒ 拒"；2026-11-30 业主口径
+    把 `auto` 下的这一档改成收编（见下一条 `..._adopts_...`），所以"拒绝"的语义
+    只剩显式 `--start cold` 这一档 —— 断言反而更强了：它同时量"受控失败"与
+    "一个字节都不写"。
+    """
     root = tmp_path / "projects"
     foreign = root / "manual-notes"
     foreign.mkdir(parents=True)
@@ -725,10 +732,35 @@ def test_ensure_project_refuses_foreign_directory(tmp_path: Path, monkeypatch: p
     monkeypatch.setenv("AGENTFLOW_PROJECTS_DIR", str(root))
     _store, _c, reg = _wired(tmp_path)
 
-    res = reg.call("conductor.ensure_project", role="M", project_name="manual-notes", start="auto")
-    assert res.ok is False, "存在但不是工作区时必须失败"
+    res = reg.call("conductor.ensure_project", role="M", project_name="manual-notes",
+                   start="cold")
+    assert res.ok is False, "显式冷启动撞上非空目录时必须失败"
     assert "manual-notes" in str(res.error)
     assert sorted(p.name for p in foreign.iterdir()) == ["notes.txt"], "绝不往别人的目录里写东西"
+
+
+def test_ensure_project_adopts_a_user_made_directory_on_auto(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """正控（2026-11-30 业主口径）：`start="auto"` 落到非空、非工作区 ⇒ 收编。
+
+    与 CLI 的 `init` / `project run` / `project create` 同一份判定与同一份动作：
+    原有文件不动、逐条记进项目卡（名字 / 字节数 / mtime_ns），骨架照铺。
+    """
+    root = tmp_path / "projects"
+    foreign = root / "manual-notes"
+    foreign.mkdir(parents=True)
+    (foreign / "notes.txt").write_text("别人的东西", encoding="utf-8")
+    monkeypatch.setenv("AGENTFLOW_PROJECTS_DIR", str(root))
+    _store, _c, reg = _wired(tmp_path)
+
+    res = reg.call("conductor.ensure_project", role="M", project_name="manual-notes",
+                   start="auto")
+    assert res.ok, res.error
+    assert res.data["created"] is True and res.data["mode"] == "cold"
+    assert res.data["state"] == "workspace"
+    assert (foreign / "notes.txt").read_text(encoding="utf-8") == "别人的东西"
+    card = json.loads((foreign / "project.json").read_text(encoding="utf-8"))
+    assert [u["name"] for u in card["user_files"]] == ["notes.txt"], card
 
 
 def test_ensure_project_refuses_inside_an_existing_workspace(

@@ -149,13 +149,16 @@ def test_c_old_rows_with_all_still_read_as_broadcast(tmp_path: pathlib.Path):
 
 def test_d_stubbing_the_refusal_makes_a_red(tmp_path: pathlib.Path,
                                            monkeypatch: pytest.MonkeyPatch):
-    """判据 d（反真空）：把 a 的拒打桩成"永远不拒" ⇒ a 那一条当场红。
+    """判据 d（反真空）：把 a 的两道"不认 ALL"都打桩成放行 ⇒ a 那一条当场红。
 
-    不复制一份旧实现：把 `_broadcast_retired_refusal` 换成恒返回 `{}`，于是写入口照旧往下走
-    （= 改前的行为）⇒ `to=ALL` 又被接受。若 a 仍然绿，说明 a 量的不是这道闸。
+    不复制一份旧实现：`_broadcast_retired_refusal` 换成恒返回 `{}`，同时把
+    `message_admission` 换回"什么都放行"（2026-11-30 起 `ALL` 也不再由准入那一层
+    兜底放行，两道都得摘掉才是改前的行为）⇒ `to=ALL` 又被接受。若 a 仍然绿，
+    说明 a 量的不是这两道闸。
     """
     env = _env(tmp_path)
     monkeypatch.setattr(AL, "_broadcast_retired_refusal", lambda **_kw: {})
+    monkeypatch.setattr(AL, "message_admission", lambda *_a, **_kw: "")
     again = env["loop"]._do_message({"to": AL.ALL, "subject": "公告", "body": "全树一句话"})
     assert again.get("refused") != AL.BROADCAST_RETIRED, (
         "打桩之后仍然拿到 broadcast_retired ⇒ 这道拒不是那个谓词产生的：", again)

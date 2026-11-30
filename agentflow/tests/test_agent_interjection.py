@@ -9,11 +9,14 @@
 
 这一组把四件事钉住（全部离线可复跑）：插话是一次事件、编号由脚本发，只有用户能发、只有 M 收得到
 （被拒时零写入）；读者只拿到"自己没读过的那些"；循环在下一步才看到它（当步不被打断）且确实出现
-在那一步的提示词里；叫停类插话落 `agent_interjection_effect`：`changed_action` 按"调用键与上一步
-是否不同"判。"""
+在那一步的提示词里；而框架不分类（2026-11-30 业主裁定：「用词表触发是错误的！！去除这个设计！！
+应该 M 自己分析用户语义做这些」）—— 写入侧没有"是不是叫停"那一格，读数也不再按类分叉，
+【插话】块对所有插话同一形状。"""
 from __future__ import annotations
 
 import json
+import os
+import pathlib
 from typing import Any
 
 from agentflow import schema as S
@@ -92,9 +95,16 @@ def test_an_interjection_is_an_event_with_a_script_allocated_id(tmp_path):
     assert not bad, bad
     got = [e for e in events if e.get("kind") == "agent_interjection"]
     assert len(got) == 2, got
-    # 收件人一律是主控：即使调用方写的是默认的 `to="ALL"`（T18 之后的归一）
+    # 收件人一律是主控：缺省就是 M（写侧没有 `ALL` 缺省了，显式 `to="ALL"` 也会被拒）
     assert got[0]["to"] == "M" and got[0]["from"] == "用户", got[0]
-    assert got[1]["is_stop"] is True, got[1]
+    # 写入侧不分类（2026-11-30 业主裁定：词表触发是错误的）：第二条的标题就写着「叫停」，
+    # 但事件里不许出现"框架判出来这是不是叫停"的那一格 —— 键集两条相同，且都在白名单里，
+    # 塞回任何一个分类键都会红。判断权在 M。
+    allowed = {"kind", "interjection_id", "from", "to", "subject", "body", "ts",
+               "inbox_item_id", "inbox_state", "inbox_note"}
+    assert set(got[0]) == set(got[1]), (sorted(got[0]), sorted(got[1]))
+    assert set(got[1]) <= allowed, sorted(set(got[1]) - allowed)
+    assert got[1]["subject"] == "叫停" and got[1]["body"] == "请各自收工。", got[1]
 
 
 def test_only_the_user_may_interject_and_only_the_conductor_receives(tmp_path):
@@ -171,42 +181,58 @@ def test_e7_an_interjection_arrives_at_the_next_step_not_mid_step(tmp_path):
     assert not bad, bad
     seen = [e for e in events if e.get("kind") == "agent_interjection_seen"]
     assert seen and seen[0]["step"] == 2 and seen[0]["ids"] == [f"i-{S.format_id(1)}"], seen
-    effect = [e for e in events if e.get("kind") == "agent_interjection_effect"]
-    assert effect, [e.get("kind") for e in events]
-    assert effect[0]["step"] == 2 and effect[0]["ids"] == [f"i-{S.format_id(1)}"], effect[0]
+    # 读数统一：那条"叫停类才落"的专档已经删掉（2026-11-30：框架不判类型），任何一类插话
+    # 都不再落它 —— 这里一条都不许有。
+    assert [e for e in events if e.get("kind") == "agent_interjection_effect"] == [], (
+        [e.get("kind") for e in events])
+    # 反真空：标题里明写「叫停」，块里也不许冒出"（叫停类）"或那段"你必须做的动作"——
+    # 旧实现正是靠它们把"停"讲成一句指令，而判断权本该在 M。
+    block = prompts[2][prompts[2].index("【插话】"):]
+    assert "（叫停类）" not in block, block[-600:]
+    assert "这一条是叫停" not in block, block[-600:]
+    assert "conductor.stop" not in block, block[-600:]
 
 
-def test_e7_the_effect_reading_says_whether_the_step_changed(tmp_path):
-    """E7 的读数：`changed_action` 按"这一步的调用键与上一步不同"判（自述不算数）。
+def test_the_block_is_the_same_whether_the_step_changed_or_not(tmp_path):
+    """反真空：删掉分类之后，"插话有没有改变做法"不再是框架的读数 —— 两个方向形状相同。
 
-    这一条造两次：① 收到插话后改了做法（换了一张表）⇒ `true`；
-    ② 收到插话后照旧做同一件事 ⇒ `false` —— 两个方向都要能判，
-    否则这条读数会退化成"永远是 true"。
+    旧实现按"框架判成叫停类"才落 `agent_interjection_effect`，`changed_action` 分真/假两向。
+    业主 2026-11-30 裁定删掉这套（「用词表触发是错误的！！去除这个设计！！应该 M 自己分析用户
+    语义做这些」）。所以同一个问题反过来问：插话之后 M 换不换做法，事件流与【插话】块
+    都不许跟着变 —— 一变就说明框架又在替 M 分类/打分。两个方向都造：① 换了一张表；② 照旧
+    同一张表。夹具用真机那一趟的形状：subject 恒为「用户插话」，停意写在 body 里。
     """
     def run_case(tmp_path_, *, second_table: str, name: str):
         holder: dict[str, Any] = {}
 
         def on_call(n: int) -> None:
             if n == 1:
-                send_interjection(holder["ws"], sender="用户", subject="叫停",
-                                  body="停下手上的事，改做别的。", sid="ij")
+                send_interjection(holder["ws"], sender="用户", subject="用户插话",
+                                  body="停止真机", sid="ij")
 
         holder["ws"] = tmp_path_ / name / "ws"
         # 三步工具 + 收工：插话在第 1 步的 ask 期间落下 ⇒ 它影响的是第 2 步
         # （那一步的回复就是这里第三条），于是"改没改做法"比较的正是第 1 步与第 2 步。
-        ws, run, _gw = _world(tmp_path_ / name, [
+        ws, run, gw = _world(tmp_path_ / name, [
             {"tool": "table.list", "args": {"table": "tasks"}, "why": "先看一眼"},
             {"tool": "table.list", "args": {"table": "tasks"}, "why": "照旧做同一件事"},
             {"tool": "table.list", "args": {"table": second_table}, "why": "接着做"},
             _final(),
         ], on_call=on_call, role="M")
         events, _bad = SS.read_session(ws, sid="ij")
-        return next(e for e in events if e.get("kind") == "agent_interjection_effect")
+        prompt = next(p for p in gw.prompts if "【插话】" in p)
+        return events, prompt[prompt.index("【插话】"):]
 
-    changed = run_case(tmp_path, second_table="documents", name="changed")
-    assert changed["changed_action"] is True, changed
-    same = run_case(tmp_path, second_table="tasks", name="same")
-    assert same["changed_action"] is False, same
+    changed_events, changed_block = run_case(tmp_path, second_table="documents", name="changed")
+    same_events, same_block = run_case(tmp_path, second_table="tasks", name="same")
+    # ① 事件流：两个方向都没有那份专档（一条都不许有）。
+    assert [e for e in changed_events if e.get("kind") == "agent_interjection_effect"] == []
+    assert [e for e in same_events if e.get("kind") == "agent_interjection_effect"] == []
+    # ② 渲染面：两个方向的块逐字相同（同一句插话 ⇒ 同一个块，框架不按"M 做没做"改口）。
+    assert changed_block == same_block, (changed_block, same_block)
+    # ③ 块里只有用户的原话，没有框架推出来的结论（判断权在 M）。
+    assert "停止真机" in changed_block, changed_block
+    assert "（叫停类）" not in changed_block, changed_block
 
 
 def test_a_stop_broadcast_is_a_message_not_an_interjection(tmp_path):
@@ -252,3 +278,116 @@ def test_a_stop_broadcast_is_a_message_not_an_interjection(tmp_path):
     assert [e for e in everything if e.get("kind") == "agent_interjection"] == []
     # 开关必须落了（这才是"让在飞工作停下"的那一件）
     assert (ws / ".agentflow-stop").exists(), "停机开关没落盘"
+
+
+# ============================================================ 词表没了（业主 2026-11-30 裁定）
+#
+# 逐字：「用词表触发是错误的！！去除这个设计！！应该 M 自己分析用户语义做这些」
+# 同日第二句定了这一笔的边界（只删机制、不加教法）：「不必再教 M 了，它明显是会的」
+# ⇒ 这一组守三件事，每件都带反真空：产品面没有那两个已删除的名字；【插话】块逐字等于
+# 去掉叫停支之后的既有文本（多加一行"判断指南"也红）；读数侧没有按类分叉的专档。
+
+#: 已删除的两个名字。拼接成串，不写字面量：产品面那条判据要求 0 次，而本文件（判据）
+#: 也会被全仓 grep 扫到 —— 写字面量等于让那条判据永远红（自指）。要守的对象不变：
+#: 谁把它们塞回产品，判据就红。
+_REMOVED_CONSTANT = "INTERJECTION_STOP" + "_MARKERS"
+_REMOVED_KEY = "is" + "_stop"
+
+#: 已删除的读数：事件 kind 与它带的"改没改做法"那一格。
+_REMOVED_KINDS = ("agent_interjection_effect", "changed_action")
+
+#: 产品面 = 会被交付的目录。`agentflow/tests/` 按 `.gitignore` §16 不随仓库交付，
+#: 且判据为了守"它不在"必须写出名字（本仓 `DANGLING_ALLOWED` 已登记同一先例）。
+_PRODUCT_DIRS = ("src", "docs", "ui")
+_PRODUCT_SUFFIXES = {".py", ".md", ".json", ".jsonl", ".ts", ".tsx", ".html"}
+_SKIP_DIRS = {"node_modules", "dist", "__pycache__", ".pytest_cache", ".git", "build"}
+
+
+def _product_files() -> list[pathlib.Path]:
+    root = pathlib.Path(__file__).resolve().parents[1]
+    out: list[pathlib.Path] = []
+    for top in _PRODUCT_DIRS:
+        base = root / top
+        if not base.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
+            for name in filenames:
+                path = pathlib.Path(dirpath) / name
+                if path.suffix in _PRODUCT_SUFFIXES:
+                    out.append(path)
+    return out
+
+
+def test_no_word_list_anywhere_in_the_product():
+    """产品面 0 次：写入侧的分类键与驱动它的常量都不在了（反真空：塞回一处 ⇒ 红）。"""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    files = _product_files()
+    # 反真空（测量面）：扫不到文件时"0 次"是假的 —— 先钉住测量面本身够大。
+    assert len(files) > 300, f"扫描面只有 {len(files)} 个文件，这条判据会退化成真空"
+    hits: list[str] = []
+    for path in files:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for needle in (_REMOVED_CONSTANT, _REMOVED_KEY):
+            if needle in text:
+                hits.append(f"{path.relative_to(root)}:{needle}")
+    assert hits == [], hits
+
+
+def test_the_reading_kind_and_its_verdict_key_are_gone_from_the_source():
+    """读数侧：src 里没有"叫停类才落"的那个事件 kind，也没有它带的读数键。"""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hits = [f"{path.relative_to(root)}:{needle}"
+            for path in (root / "src").rglob("*.py")
+            for needle in _REMOVED_KINDS
+            if needle in path.read_text(encoding="utf-8", errors="replace")]
+    assert hits == [], hits
+
+
+#: 去掉叫停支之后的既有文本（既有 = 删那一支之前就在的三行：抬头、优先级那一句、
+#: 每条插话一行）。逐字钉住 —— 不是"包含这些字"。
+_EXPECTED_BLOCK = (
+    "\n" + "=" * 60 + "\n"
+    "【插话】以下是用户/主控发给你的插话，**优先于你自己的计划**（收到它不代表"
+    "当前这一步被中断：这一步照常做完，但做之前先按它调整做法）：\n"
+    "- [i-000001] 来自 用户：用户插话 —— 优雅停止\n"
+    + "=" * 60 + "\n"
+)
+
+
+def _item(body: str = "优雅停止") -> dict[str, str]:
+    # 真机形状：web 端的 subject 恒为「用户插话」，停意写在 body 里。
+    return {"interjection_id": "i-000001", "from": "用户", "subject": "用户插话", "body": body}
+
+
+def test_the_block_is_exactly_the_pre_existing_text():
+    """逐字相等：删掉那一支之后没有多一行、也没有少一行（加了教法也红）。"""
+    from agentflow.agent_loop import _interjection_block
+
+    got = _interjection_block([_item()])
+    assert got == _EXPECTED_BLOCK, got
+    # 形状复核（反真空的真跑在 temp/rmstop/REPORT.md）：补一句"若正文含「停止」则…"
+    # 或补一段"三档语义指南"，都会让上面那句逐字相等变红 —— 相等是整段比，不是子串比。
+    with_guide = got.replace(
+        "调整做法）：\n",
+        "调整做法）：\n【判断】若正文含「停止」则调 conductor.stop；否则按语义分三档。\n")
+    assert with_guide != _EXPECTED_BLOCK, "逐字相等没有咬住'多加一段指南'这一档"
+
+
+def test_the_block_carries_no_framework_verdict_for_a_stop_worded_body():
+    """反真空：正文就是「优雅停止」，块里也不许冒出面相（不标类、不指工具）。"""
+    from agentflow.agent_loop import _interjection_block
+
+    got = _interjection_block([_item("优雅停止")])
+    for banned in ("叫停类", "conductor", "你必须", "这一条是叫停"):
+        assert banned not in got, (banned, got)
+
+
+def test_the_block_is_the_same_shape_for_a_neutral_body():
+    """同一段插话换成中性正文：块除正文那一处外同形（框架不按语义打分）。"""
+    from agentflow.agent_loop import _interjection_block
+
+    stop = _interjection_block([_item("优雅停止")])
+    neutral = _interjection_block([_item("继续，但更多依赖自足证明")])
+    assert stop != neutral, "两段正文不同，块却一模一样 —— 夹具或渲染有问题"
+    assert stop.replace("优雅停止", "继续，但更多依赖自足证明") == neutral, (stop, neutral)

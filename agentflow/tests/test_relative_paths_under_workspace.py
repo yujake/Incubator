@@ -76,14 +76,12 @@ def test_a_relative_report_path_resolves_under_the_workspace(tmp_path: Path, mon
     st = Store(ws)
     st.init()
     rep = CL.check_closing(st, project_dir=".", report_path="out/report/REPORT.md")
-    assert rep.status["report_shape"] == "pass", rep.to_dict()
-    r = rep.readings["report_shape"]
-    # R9 之后报告形状只剩两件可判的事：附件三件套判实 + M 声明的体例有没有兑现。
-    # 两件都要"报告真的按工作区根被读到了"才可能为空。
-    assert r["missing_attachment_fields"] == [], r
-    assert r["declared_sections"] == list(STYLE["sections"]), r
-    assert r["missing_declared_sections"] == [], r
-    assert r["chars"] > 100, r
+    assert rep.status["delivery"] == "pass", rep.to_dict()
+    # 2026-11-30（align-m-delivery）：报告不再是交付约定，它作为"可选工作报告"仍按
+    # 工作区根解析 —— 给了相对路径、文件在工作区里 ⇒ 读到它（`chars` 不为 0）。
+    # 这一条钉的正是"按进程 cwd 解析会读成 0 字节 / 读不到"那个形态。
+    opt = rep.readings["delivery"]["bodies"]["optional_report"]
+    assert opt["given"] is True and opt["chars"] > 100, opt
 
 
 def test_a_relative_project_dir_resolves_under_the_workspace(tmp_path: Path, monkeypatch):
@@ -128,7 +126,12 @@ def test_reviewaccept_resolves_the_same_way(tmp_path: Path, monkeypatch):
 
 
 def test_a_missing_report_is_still_unknown_not_pass(tmp_path: Path, monkeypatch):
-    """负控：真的读不到报告时，那一格必须是 `unknown`（解析路径不许把它变成 pass）。"""
+    """负控：真的读不到报告时，那一格必须是 `unknown`（解析路径不许把它变成 pass）。
+
+    2026-11-30（align-m-delivery）：报告不再是交付物 ⇒ 报告读不到时退到交付说明
+    （收工那句 `final`）。这一段工作区没有会话记录 ⇒ 交付说明也读不到 ⇒ 仍是
+    `unknown`（不是通过）。
+    """
     ws = _ws(tmp_path / "ws")
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
@@ -137,7 +140,8 @@ def test_a_missing_report_is_still_unknown_not_pass(tmp_path: Path, monkeypatch)
     st.init()
     acc = RA2.check_review(st, project_dir=".", report_path="out/report/NOPE.md")
     assert acc.criteria["attachment_is_honest"] == "unknown", acc.details
-    assert "不在盘上" in acc.details["attachment_is_honest"], acc.details
+    detail = acc.details["attachment_is_honest"]
+    assert "没有交付说明可核" in detail or "读不到交付说明" in detail, detail
 
 
 def test_an_absolute_path_is_left_alone(tmp_path: Path):
@@ -146,7 +150,7 @@ def test_an_absolute_path_is_left_alone(tmp_path: Path):
     st = Store(ws)
     st.init()
     rep = CL.check_closing(st, project_dir=str(ws), report_path=str(ws / "out" / "report" / "REPORT.md"))
-    assert rep.status["report_shape"] == "pass", rep.to_dict()
+    assert rep.status["delivery"] == "pass", rep.to_dict()
 
 
 # ------------------------------------------------- 第三个落点：`conductor.acceptance`
@@ -155,7 +159,7 @@ def _acceptance_ws(tmp_path: Path) -> Path:
     """一个工作区，里面有主控要读的那张验收表（`out/package/ACCEPTANCE.md`）。"""
     ws = _ws(tmp_path / "ws")
     (ws / "out" / "package" / "ACCEPTANCE.md").write_text(
-        "# 验收表（P1–P2）\n\n结论：**部分成立**（1/2）\n\n"
+        "# 验收表（P1–P2）\n\n结论：部分成立（1/2）\n\n"
         "| 判据 | 名称 | 结论 | 读数 |\n|---|---|---|---|\n"
         "| P1 | 报告九节 | 成立 | 报告九节齐全、每栏有读数 |\n"
         "| P2 | 形式化覆盖 | 不成立 | 形式化实验 0 条（unknown 不是通过）|\n",

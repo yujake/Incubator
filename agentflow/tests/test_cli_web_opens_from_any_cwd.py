@@ -194,13 +194,50 @@ def test_web_serves_the_nearest_workspace_from_any_cwd(tmp_path: pathlib.Path,
         child.stop()
 
 
+def _hold_the_starting_port(port: int) -> socket.socket | None:
+    """让 `port` 处于"忙"的状态：自己绑住它，或者它已经被别人占着。
+
+    返回我们自己那个 socket（要关）或 `None`（别人的，不许动）。
+
+    ## 为什么不是直接 `bind`
+
+    这条判据的夹具前提是"起点端口是忙的"，不是"这个测试进程正好占着它"。
+    2026-12-01 实测：本机 8700 上挂着一个真的 `agentflow web`（PID 12380，
+    2026-11-30 21:28 起，`--root projects/paper-rewrite-1 --allow-writes`）⇒
+    直接 `bind` 会以 `OSError WinError 10048` 把判据炸掉，而产品那句"自动挑端口"
+    一个字都没错。杀别人的服务不是这个测试该做的事。
+
+    ## R9 的进 / 断 / 出
+
+    - 进：自己绑住它（绑上了 ⇒ 忙；绑不上 ⇒ 已经是别人在听）；
+    - 断：立刻用一次 `connect` 证明"它真的有人在听"—— 绑不上又没人听
+      （例如 Windows 上被 `SO_EXCLUSIVEADDRUSE` 或防火墙挡住的形态）是"前提没成立"，
+      那一档必须报错，不许静默当成"忙"（"没查成" ≠ "通过"）；
+    - 出：只有我们自己绑的那个 socket 才关。
+    """
+    holder = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        holder.bind(("127.0.0.1", port))
+        holder.listen(1)
+        return holder
+    except OSError:
+        holder.close()
+    # 断：绑不上 ⇒ 必须有人真的在听，否则这条判据没有夹具前提。
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=5.0):
+            pass
+    except OSError as exc:
+        raise AssertionError(
+            f"{port} 绑不上（{exc}）却也没有人在听 ⇒ 这条判据的夹具前提不成立"
+            "（不是'产品换号了'）") from exc
+    return None
+
+
 # ====================================================================== ② 自动换号
 def test_web_moves_to_the_next_port_when_the_starting_port_is_taken(tmp_path: pathlib.Path) -> None:
     """② 8700 起挑；被占就换下一个，并且说清换成哪个号。"""
     ws = _workspace(tmp_path / "ws")
-    holder = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    holder.bind(("127.0.0.1", PORT_START))
-    holder.listen(1)
+    holder = _hold_the_starting_port(PORT_START)
     try:
         child = _Child(ws, "--json")
         try:
@@ -217,7 +254,8 @@ def test_web_moves_to_the_next_port_when_the_starting_port_is_taken(tmp_path: pa
         assert "自动挑端口" in blob, f"换号了却没说：\n{blob[-2000:]}"
         assert str(used) in blob, f"说明里没点名换成哪个号：\n{blob[-2000:]}"
     finally:
-        holder.close()
+        if holder is not None:
+            holder.close()
 
 
 # ====================================================================== ④ 显式端口被占

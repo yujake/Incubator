@@ -449,8 +449,7 @@ OBLIGATIONS: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
     # ---- M63 受控档位
     ("M63-01", "M", ("受控档位逐字列在这里", "`quote_verified_rows`", "`run_evidence_backed_rows`"),
      "档位清单"),
-    ("M63-02", "M", ("`manuscript_edited`", "`not_applicable`（第四态）", "不是整张表没查成"),
-     "第四态"),
+    ("M63-02", "M", ("`not_applicable`（第四态）", "不是整张表没查成"), "第四态"),
     # ---- M64 挑哪一档
     ("M64-01", "M", ("挑哪一档要看你实际做的是什么", "`method=numeric`",
                      "`search_frontier_rows`", "`enumeration_optimization_rows`"), "按方法挑档"),

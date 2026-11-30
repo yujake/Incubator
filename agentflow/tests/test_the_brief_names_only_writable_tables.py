@@ -39,6 +39,29 @@ def _tables_named_in(text: str) -> set[str]:
     return {t for t in S.TABLES if t not in _NOT_DELIVERABLES and t in str(text or "")}
 
 
+#: 2026-11-30（align-m-delivery）：M 的 `deliverable` 在「形态：」里点名交付本体的
+#: 落点（`documents` 一行 / `main.tex`+`main.pdf` + 编译回执）—— 那是 G 的产出，
+#: 不是 M 自己要写的表（M 的写集仍是空：交付 = 这一趟的 `final`）。
+#: 判据要分得清"本体落在哪"与"M 要写哪张表"：这里只放行紧跟这句的那个括注，
+#: `documents` 出现在 deliverable 的任何别处仍然算越界（负控见 `test_anti_vacuum_4`）。
+_BODY_LANDING = "交付本体落在既有落点"
+
+
+def _declaration_for_scan(role: str, deliverable: object) -> str:
+    """要扫的声明正文：M 的「本体落点」括注不参与越界判定，其余原样返回。"""
+    text = str(deliverable or "")
+    if role != "M":
+        return text
+    at = text.find(_BODY_LANDING)
+    if at < 0:
+        return text
+    start = text.find("（", at)
+    end = text.find("）", start + 1) if start >= 0 else -1
+    if start < 0 or end < 0:
+        return text
+    return text[:start] + text[end + 1:]
+
+
 def _violations(specs: dict) -> list[str]:
     """哪些角色的 `deliverable` 点了自己写不了的表（判据本体，供负控直接喂假声明）。"""
     bad: list[str] = []
@@ -46,7 +69,8 @@ def _violations(specs: dict) -> list[str]:
         brief = getattr(spec, "brief", None)
         if brief is None:
             continue
-        named = _tables_named_in(getattr(brief, "deliverable", ""))
+        named = _tables_named_in(
+            _declaration_for_scan(role, getattr(brief, "deliverable", "")))
         writable = C.WRITE_SETS.get(role, frozenset())
         for t in sorted(named - set(writable)):
             bad.append(f"{role}.deliverable 点了 {t}，而 {role} 的写集里没有它"
@@ -103,6 +127,44 @@ def test_anti_vacuum_3_the_criterion_only_looks_at_deliverable() -> None:
 
     assert _violations({"Z": _Spec()}) == [] or all("deliverable" in b for b in _violations({"Z": _Spec()})), \
         _violations({"Z": _Spec()})
+
+
+def test_anti_vacuum_4_the_body_landing_clause_is_the_only_exemption_for_m() -> None:
+    """反真空④：M 的「本体落点」括注只放行那一段；别处写表名照样红。
+
+    2026-11-30（align-m-delivery）：M 的交付 = 这一趟的 `final` + 既有本体落点
+    （`documents` 一行 / `main.tex`+`main.pdf`），写集仍空。判据必须分得清
+    "本体落在哪"与"M 自己要写哪张表" —— 后者仍然越界。
+    """
+    class _Brief:
+        deliverable = ("交付状态 —— 交给谁：用户；形态：交付本体落在既有落点"
+                       "（`documents` 一行 / `out/package/main.tex`）；"
+                       "可核字段：`tasks.status`；算做完：这一趟的 `final` 交了。")
+
+    class _Spec:
+        brief = _Brief()
+
+    assert _violations({"M": _Spec()}) == [], _violations({"M": _Spec()})
+
+    class _BadBrief:
+        deliverable = _Brief.deliverable + " 另外把结论写进 `statements`。"
+
+    class _BadSpec:
+        brief = _BadBrief()
+
+    bad = _violations({"M": _BadSpec()})
+    assert len(bad) == 1 and "statements" in bad[0], bad
+
+    # 摘掉「本体落点」那一句之后，`documents` 仍然算越界（豁免绑在那句话上，不是绑在角色上）
+    class _NoClauseBrief:
+        deliverable = ("交付状态 —— 交给谁：用户；形态：`documents` 一行；"
+                       "可核字段：`tasks.status`；算做完：交了。")
+
+    class _NoClauseSpec:
+        brief = _NoClauseBrief()
+
+    problems = _violations({"M": _NoClauseSpec()})
+    assert any("documents" in b for b in problems), problems
 
 
 # ---------------------------------------------------------------- 第二类扫描面：退役的表名（CS-13）

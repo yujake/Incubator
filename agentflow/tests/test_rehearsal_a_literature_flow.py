@@ -172,7 +172,7 @@ EXTRA_ENTRY = {"title": "A third paper nobody judged", "doi": "10.9/unjudged-3",
 #: 权威门的两个参数（工具契约：相对工作区；业主 2026-11-19 裁定 ②）。
 #:
 #: 为什么 M 必须带这两个参数：不带 ⇒ `ClosingReport.authoritative=False`、
-#: `report_shape` / `acceptance` / `artifact_ledger` 只能说「没查成」⇒ 那份读数不是
+#: `delivery` / `acceptance` / `artifact_ledger` 只能说「没查成」⇒ 那份读数不是
 #: "这一趟能不能交"的结论 ⇒ 交 final 时会被受控拒（`closing_not_authoritative`，
 #: 判据见 `tests/test_a_non_authoritative_final_is_refused.py`）。彩排照真机形态带全。
 PROJECT_DIR = "."
@@ -404,7 +404,7 @@ def _seed_prior_products(store: Store) -> None:
 
 
 def _seed_report_style(root: pathlib.Path) -> None:
-    """M 的体例声明（`report_shape` 那格的"你说的和你写的一致"）。
+    """M 的体例声明（`delivery` 那格的"你说的和你写的一致"）。
 
     `out/report/REPORT-STYLE.json` 写的是 `STYLE_SECTIONS` —— 那三节正是
     `litstage.write_report` 真会写出来的小标题（`## 已入库` / `## 未入库` / `## 待裁`），

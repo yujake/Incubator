@@ -151,7 +151,7 @@ class _Wire:
             # （`out/package/main.tex`）⇒ 门对它有对象；漏传的话交 final 会被受控拒。
             # `report_path` 指到 G 真写出来的那份渲染稿上（存在性那一格才有对象）。
             # 2026-11-22（G-ANCHOR / B2b-1）：G 的正文按角色分目录落 `manuscripts/G/`；
-            # `documents/` 是旧布局（已退役）—— 指旧落点时 `report_shape` 会多出一格红，
+            # `documents/` 是旧布局（已退役）—— 指旧落点时 `delivery` 会多出一格红，
             # 而那不是这一条彩排要量的东西。
             return _json({"tool": "conductor.closing", "args": {
                 "project_dir": ".",

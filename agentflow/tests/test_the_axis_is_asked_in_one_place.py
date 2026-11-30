@@ -54,6 +54,10 @@ _ASKS_ANOTHER_KIND: dict[str, str] = {
     "_end_from_payload":
         "读的是**模型载荷**里的 `kind`（`handler_ok=False kind=…` 那一句），不是台账行；"
         "且它属 O1 那一批的改动面",
+    "_is_incoming_board_item":
+        "问的是'这一条板项是哪一种投递'（message / 带 `relay@` 的 notice）—— 那是"
+        "**来信判据**（`unread_incoming_of` 与 lifeline 扫描共用），不是'板项还是实例行'"
+        "那根轴；它判出来的每一行都已经是板项（2026-11-30 lifeline 按号查时新增）",
 }
 
 #: 读了轴、但本轮按纪律不许动的函数（O1 在改"事件消账"）：只登记，不判它违规。
