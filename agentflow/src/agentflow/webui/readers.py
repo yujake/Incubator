@@ -4231,6 +4231,7 @@ def _gate_source(name: str, root_p: Path) -> dict[str, Any]:
         "contradictions": _src("data/relations.json", label="矛盾闭环"),
         "load_bearing": _src(_paper_rel(_PC.TEX_NAME), label="承重结论"),
         "report_shape": _src(_report_rel(), label="交付说明"),
+        "delivery": _src(session or "sessions/", label="交付记录（收件人/投递/已读）"),
         "user_pending": _src(session or "sessions/", label="待答问题"),
         "substance": _src("data/statements.json", label="实质产出"),
         "acceptance": _src(_checks_rel(), label="验收表 C1–C16"),

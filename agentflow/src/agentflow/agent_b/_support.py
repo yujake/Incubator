@@ -302,3 +302,30 @@ class BClaimOutcome:
         return self.literature is not None
 from ..specs.b import SPEC  # noqa: E402,F401
 
+def _page_range_of(value: Any) -> Any:
+    """`page_range` 的入参归一：`PageRange` / dict / 别的 ⇒ `PageRange` 或 `None`。
+
+    概念行的页码有两个来路（概念草稿的 `page`、该概念所属关系行的 `page_range`），
+    关系行那一侧既可能是 `schema.PageRange`（`_ground_relations` 的产物）也可能是 dict
+    （替身抽取器 / 旧夹具）。归一只有这一处 —— 各写一份转换就会在"dict / 对象"这两种形态上分家，
+    表现是"有的概念有页码、有的没有"。
+    """
+    if isinstance(value, S.PageRange):
+        return value
+    if isinstance(value, Mapping):
+        return S.PageRange.from_dict(dict(value))
+    return None
+
+
+def _page_range_of_page(page: Any) -> Any:
+    """`concepts[].page`（1-based 整数）⇒ 单页区间；没有 / 不是正数 ⇒ `None`。
+
+    不兜底到第 1 页：概念行的这一格是"定义在第几页"，编一个数会让读侧静默通过，
+    而空着会被审稿验收逐条点名（宁可被点名，不许假绿）。
+    """
+    try:
+        no = int(page)
+    except (TypeError, ValueError):
+        return None
+    return S.PageRange(no, no, f"p. {no}") if no >= 1 else None
+

@@ -14,7 +14,8 @@
    四张表（证据等级 / 否定 / 依赖 / 猜想）与 51,285 B `main.tex`、14 页 PDF 都在
    （`temp/paperpkg/REPORT.md` B2）。判据只在"论文包里有台账渲染物"时说话：`tables/`
    四张表与 `MAPPING.json` 都是从这份工作区的台账渲染出来的，台账全空时它们只能是
-   空占位；而 `source/main.tex` 是只读基线也不能当台账（被审对象不是研究成果）。
+   空占位；而用户丢进来的稿子（盘上在 `source/main.tex` 也照此办）不能当台账
+   —— 别人写的东西不是我们的研究成果。
 
 ## 与写口的分工
 
@@ -146,5 +147,5 @@ def _rule_ledger(ctx: _Ctx) -> list[Finding]:
         f"研究台账全空：data/ 下这 {len(counts)} 张表都是 0 行"
         f"（{'、'.join(empty)}）、`events.jsonl` {events_bytes} 字节 —— 论文没有一行台账"
         "托着。处置：先把台账/证据落下来（A 检索入库 / B 收命题 / D 出手稿 / E 跑实验），"
-        "再重生成论文包；只读基线 `source/main.tex` 不是台账，不能拿来顶。",
+        "再重生成论文包；用户丢进来的稿子（例如 `source/main.tex`）不是台账，不能拿来顶。",
         "error", "paper_without_ledger")]

@@ -900,8 +900,8 @@ def declaration_verdict(workspace_root: Path | str,
 # 自己写的中间产物，留在原处会变成"既不在书架、也不在投放处"的游离文件。
 
 #: 投放处的名字：`reference/` 是新落点（`seedinject.SEED_SUBDIR`），`source/` 是旧名
-#: （也是审阅型工作区的只读基线）。与 `scripts/check_declaration.py` 的 `DROP_ZONES`
-#: 是同一份口径，由 `tests/test_the_declared_seed_stays_in_its_drop_zone.py` 钉住。
+#: （早期按"用户把材料丢进 `source/`"的用法留下的别名）。与 `scripts/check_declaration.py`
+#: 的 `DROP_ZONES` 是同一份口径，由 `tests/test_the_declared_seed_stays_in_its_drop_zone.py` 钉住。
 DROP_ZONES: tuple[str, ...] = ("reference", "source")
 
 

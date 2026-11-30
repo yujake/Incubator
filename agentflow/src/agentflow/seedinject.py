@@ -79,11 +79,11 @@ MARKER_NAME = "SEED-README.md"
 
 #: 投到工作区里的位置：输入区（不是已登记书架 `library/`）。
 #:
-#: 为什么是 `reference/` 而不是 `library/`：见模块 docstring。为什么不是 `source/`：
-#: `source/` 在代码与提示词里是审阅型工作区的只读基线（`source/main.tex`，
-#: `agent_prompts.PAPER_PACK` / `closing._leg_reading`），把研究型工作区的输入也叫
-#: `source/` 会让"只读基线"与"待判收的参考材料"同名；`reference/` 只表达"用户提供的
-#: 参考材料"，与审阅基线不撞名。
+#: 为什么是 `reference/` 而不是 `library/`：见模块 docstring。为什么名字保持 `reference/`
+#: 而不改成别的：这个目录名已经出现在投放标记（`reference/SEED-README.md`）、用户声明
+#: 原话（`DECLARATION_VERBATIM`）与既有工作区里 —— 改一次名要同时搬存量、改声明原文，
+#: 收益只是换个字。2026-12-01 拆「审阅型项目」特化之前它还要躲 `source/`（那一类工作区的
+#: 只读基线）同名；那条约束已经没了，但名字照旧 —— 这里只表达"用户提供的参考材料"。
 SEED_SUBDIR = "reference"
 
 #: 标记文件的工作区相对路径（`reference/SEED-README.md`）。

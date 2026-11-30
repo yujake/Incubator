@@ -87,11 +87,16 @@ def _foreign_entries(root: Path) -> list[str]:
     return sorted(p.name for p in root.iterdir() if p.name not in _WORKSPACE_ROOT_ENTRIES)
 
 
-def _marker_text(root: Path, *, by: str) -> str:
-    """标记文件的内容：谁落的、什么时候落的、认了几个外来条目。"""
+def marker_text(root: Path, *, by: str, at: str | None = None) -> str:
+    """标记文件的内容：谁落的、什么时候落的、认了几个外来条目。
+
+    只有一个实现：`init_workspace` 与 `projects.create_project` 都读它 —— 两份
+    标记文本漂移的形态是"`init` 建的目录认不出收编记录"，而两边都不会报错。
+    `at` 只为判据注入固定时间戳（缺省现取）。
+    """
     foreign = _foreign_entries(root)
     lines = ["agentflow workspace",
-             f"created_at={S.now_iso()}",
+             f"created_at={at or S.now_iso()}",
              f"created_by={by}",
              f"accepted_foreign_entries={len(foreign)}"]
     if foreign:
@@ -124,7 +129,7 @@ def init_workspace(st: Store, root: Path, *, allow_foreign_entries: bool,
         marker = Path(root) / WORKSPACE_MARKER
         if not marker.exists():
             marker.parent.mkdir(parents=True, exist_ok=True)
-            marker.write_text(_marker_text(Path(root), by=f"cli {cmd} {ALLOW_FOREIGN_FLAG}"),
+            marker.write_text(marker_text(Path(root), by=f"cli {cmd} {ALLOW_FOREIGN_FLAG}"),
                               encoding="utf-8", newline="\n")
     try:
         st.init(force=force)

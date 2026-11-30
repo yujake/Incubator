@@ -144,6 +144,145 @@ STATE_PENDING = "pending"
 STATE_CANCELLED = "cancelled"
 STATE_REFUSED = "refused"
 
+# ---------------------------------------------------------------- M→用户交付记录
+#
+# 2026-11-30（align-m-delivery）：`out/report/REPORT.md` 不再是交付物。「M 向用户交付」
+# 的第一类载体是这一趟的 `final`（它落在收工事件 `agent_run_end` 上，网页按
+# `role==M` 已经读得到，见 `webui/readers._chat_line`），而交付物本体仍用既有表
+# （`documents` 一行 / `out/package/main.tex` + 编译回执），见 `closing._check_delivery`。
+#
+# 这一节只做一件事：给交付事件补上收件人与投递 / 已读两格，且只有这一处
+# 合成它 —— 写侧（`agent_loop` 的收工事件）与读侧（`closing` / `webui`）都调
+# :func:`delivery_record`，不许各拼一份（取证：`agentflow/temp/probe-up-vs-child/REPORT.md`
+# §2 ②⑧ 与 §7 第 1 条：改前 `agent_run_end` 连 `to` 都没有，网页只能按"发信人是不是 M"
+# 猜这一条说给谁听）。
+
+#: 交付记录挂在哪个事件上（收工那一行；`final` 与它同源）。
+DELIVERY_EVENT_KIND = "agent_run_end"
+#: 收件人那一格的唯一写法：M 的 `final` 是交给用户的，不是交给某个角色的。
+DELIVERY_TO = USER
+#: 「已读」三态。没有逐条已读回执这一档 —— 把"写进盘了"折成"用户看到了"
+#: 是本项目反复踩的假绿。
+READ_READ = "read"
+READ_UNREAD = "unread"
+READ_UNKNOWN = "unknown"
+
+
+def _is_user_activity(event: Mapping[str, Any]) -> bool:
+    """这一条事件能不能算"用户回来过"（已读的唯一证据）。
+
+    三档，都是用户在同一个会话里真的做过的事：答了一次提问（`user_answer`）、
+    插了一次话（`agent_interjection`）、或起了一趟新的运行（M 的 `agent_run_start`）。
+    它证明的是"用户回到过这个对话"，不是"逐条读过那一行" —— 所以
+    :func:`delivery_record` 把来源写成 `read_source="user_returned"`，不许升级成别的说法。
+    """
+    kind = str(event.get("kind") or "")
+    if kind in (ANSWER_KIND, "agent_interjection"):
+        return True
+    if kind == "agent_run_start":
+        return str(event.get("role") or "") == str(S.CONDUCTOR_ROLE)
+    return False
+
+
+def delivery_record(*, role: str, final: str, ts: str = "", to: str = "",
+                    later_events: Sequence[Mapping[str, Any]] = (),
+                    conductor: str = "") -> dict[str, Any]:
+    """M→用户交付记录（唯一合成点）：收件人 + 投递 / 已读。
+
+    参数：
+
+    - `role` / `final` / `ts`：收工那一行自己的三格（写侧与读侧都从这里进）；
+    - `to`：事件上显式记的收件人（老事件没有这一格，给空串）；
+    - `later_events`：这条交付之后的会话事件（调用方按位置切好再给 ——
+      不在这里比时间戳：同一秒多条事件的先后只有位置说得清）；
+    - `conductor`：主控的角色名（缺省取 `schema.CONDUCTOR_ROLE`，判据里可打桩）。
+
+    读数（逐格说清它证明什么）：
+
+    - `to` / `to_source`：收件人。`event` = 事件上真有；`role` = 由"M 的 final"推出；
+      空 = 不是向用户交付（别的角色的收工行、或没有 `final` 的收工行）。
+    - `delivered` / `delivered_at`：投递 = 这条交付已落进用户面读得到的那条流
+      （`agent_run_end.final`）。它只说明"写进去了"，不说明"人看到了"。
+    - `read` / `read_at` / `read_source`：已读三态 —— `read`（交付之后用户在同一个
+      会话里有过动作，`read_source="user_returned"`）/ `unread`（没有那个证据，
+      `read_source="no_receipt"`）/ `unknown`（不是向用户交付的那一行，这一格没有对象）。
+      `unread` 不等于"用户没读过"：我们只有"用户回来过"这一种证据，没有逐条回执。
+    """
+    conductor = conductor or str(S.CONDUCTOR_ROLE)
+    body = str(final or "")
+    recipient = str(to or "")
+    to_source = "event" if recipient else ""
+    if not recipient and str(role or "") == conductor:
+        # M 的 final 没有收件人那一栏可写（它没有上级）；收件人就是用户。
+        recipient, to_source = DELIVERY_TO, "role"
+    delivered = bool(recipient) and bool(body.strip())
+    record: dict[str, Any] = {
+        "kind": DELIVERY_EVENT_KIND,
+        "from": str(role or ""),
+        "to": recipient,
+        "to_source": to_source,
+        "carrier": "final",
+        "body_chars": len(body),
+        "delivered": delivered,
+        "delivered_at": str(ts or "") if delivered else "",
+        "read": READ_UNKNOWN,
+        "read_at": "",
+        "read_source": "",
+        "later_user_events": 0,
+    }
+    if str(role or "") != conductor or not body.strip():
+        # 别的角色的收工行不是"向用户交付"（它们向上交差走 handoff / 板项），
+        # 没有 final 的收工行也没有交付可读 —— 两档都记 `read=unknown`（没有对象）。
+        record["note"] = ("不是 M 向用户的交付（这一行没有 `final`，或说话的不是主控）"
+                          "⇒ 投递/已读两格没有对象，记 unknown（不是 unread）")
+        return record
+    acts = [one for one in later_events if _is_user_activity(one)]
+    if acts:
+        record.update(read=READ_READ, read_at=str(acts[0].get("ts") or ""),
+                      read_source="user_returned",
+                      later_user_events=len(acts))
+    else:
+        record.update(read=READ_UNREAD, read_source="no_receipt",
+                      later_user_events=0)
+    record["note"] = (
+        "投递 = 这条交付已落进用户面读得到的会话流（`agent_run_end.final`）；"
+        "已读 = 这条交付之后用户在同一个会话里有过动作（回答 / 插话 / 再起一趟）"
+        "（`read_source=user_returned`）。没有逐条已读回执：`unread` 只说明"
+        "「没看到用户回来」，不说明「用户没读过」")
+    return record
+
+
+def newest_delivery(events: Sequence[Mapping[str, Any]], *,
+                    conductor: str = "") -> dict[str, Any]:
+    """这一段会话里 M 最后一条收工行的交付记录（没有就返回 `{}`）。
+
+    收工门那一格（`closing._check_delivery`）、内容级验收的附件诚实（`reviewaccept`）
+    与判据都从这里取 —— "哪一条是这一趟的交付"只有这一处判（最后一条 `agent_run_end`，
+    按位置取，不比时间戳：同一秒的多条只有先后说得清）。
+
+    返回的 dict 比 :func:`delivery_record` 多两格：`event_index`（它在事件列表里的位置）
+    与 `events_after`（这条之后还有多少条事件 —— 已读就是从那些里现算的）。
+    交付正文不放进来（`final` 动辄上万字，读数会被它撑爆）：调用方用
+    `events[record["event_index"]]["final"]` 取。
+    """
+    wanted = conductor or str(S.CONDUCTOR_ROLE)
+    idx = -1
+    for i, ev in enumerate(events):
+        if (str(ev.get("kind") or "") == DELIVERY_EVENT_KIND
+                and str(ev.get("role") or "") == wanted):
+            idx = i
+    if idx < 0:
+        return {}
+    ev = events[idx]
+    record = delivery_record(role=str(ev.get("role") or ""),
+                             final=str(ev.get("final") or ""),
+                             ts=str(ev.get("ts") or ""),
+                             to=str(ev.get("to") or ""),
+                             later_events=events[idx + 1:],
+                             conductor=wanted)
+    record.update(event_index=idx, events_after=len(events) - idx - 1)
+    return record
+
 
 @dataclass(frozen=True)
 class Option:

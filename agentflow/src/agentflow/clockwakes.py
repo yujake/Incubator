@@ -28,6 +28,7 @@ import `_renew_lifeline`。纯搬移，逐名 AST dump 全等，`clock.py` 原�
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Mapping
 import json
@@ -377,6 +378,26 @@ def _knock_lifeline(bucket: TimerBook, timer: Timer) -> dict[str, Any]:
     return {"timer_id": str(timer.timer_id or ""), "task_id": str(timer.task_id or "")}
 
 
+#: 收件箱来信打掉兜底表时，那条唤醒标记的"为什么醒"。
+#:
+#: 为什么是一句人话、而不是 `WOKE_REASONS` 里再加一格：那张表是"到点判定的五种触发"
+#: （事件 / 收口 / 超时 / 销号 / 程序结束），兜底表不是到点 —— 它被打掉的理由就是
+#: "收件箱里有未读的来信"，这句话本来就是读的人要的那一句（`_sweep_lifelines` 的
+#: 正文与这里同字）。`record_wake` 抄的是 timer 的 `reason`／`purpose`，而
+#: `agent_wake.reasons` 读的正是这一格 ⇒ 它必须说的是"为什么醒"，不是"这条表是谁"。
+INBOX_WAKE_REASON: str = "收件箱里有未读的来信"
+
+
+def _inbox_wake_timer(timer: Timer) -> Timer:
+    """把"被打掉的那条兜底表"投影成一条唤醒记录：只换 `reason`（为什么醒）。
+
+    兜底表那一行自己的 `reason` 是框架口径的保活目的（`LIFELINE_REASON`），它回答不了
+    "为什么这一次被打掉"。用 `replace` 复制一份：台账那一行一个字不改（`state` /
+    `triggered_by` / `woke_reason` 是 `_knock_lifeline` 落的），唤醒事件自带真话。
+    """
+    return replace(timer, reason=INBOX_WAKE_REASON)
+
+
 def sweep_lifelines(workspace: str | Path, *, unread: Mapping[str, Any]) -> dict[str, Any]:
     """投递侧：收件箱里有未读板项 ⇒ 按"有与我有关的东西来了"打掉兜底表。
 
@@ -389,20 +410,29 @@ def sweep_lifelines(workspace: str | Path, *, unread: Mapping[str, Any]) -> dict
     `task:<收件人>` 这个键：现场的读数就是兜底表挂着、指导已在收件箱里
     （`item_state=queued`），却没有任何东西把它打掉、续上、叫醒。
 
-    本函数把"收件箱里有未读"当成那个"与我有关的东西"，只处理本进程没有活着的
-    循环的那些号：
+    本函数把"收件箱里有未读"当成那个"与我有关的东西"。在跑与不在跑都要敲铃，
+    两者的差别只在"要不要另起一趟跑"（2026-11-30 业主裁定：应该用 lifeline 被打掉去
+    触发唤醒 —— "它自己的循环还活着"这件事只该决定要不要另起跑，不该决定要不要叫醒）：
 
-    - 不在跑 ⇒ 打掉 + 记一条唤醒标记（`record_wake`）+ 续一条 + 交给叫醒钩子；
-      钩子起不来（已销号 / 没接执行侧）⇒ 把那条唤醒标记撤回，不积压；
-    - 在跑 ⇒ 整条跳过。它自己的循环下一步就会读到那条板项，替它续一条只是白转
-      计时器账（这里刻意不续：投递敲的是"该叫谁"，不是"该记一笔账"）。
+    - 打掉（`_knock_lifeline`：`state=fired`、`triggered_by="inbox"`）+ 记一条唤醒标记
+      （`record_wake`，它的 `reason` 说"收件箱里有未读的来信"）+ 续一条（`_renew_lifeline`
+      里那一步，一次一条、打完立刻续）；
+    - 不在跑 ⇒ 交给叫醒钩子起一趟跑；钩子起不来（已销号 / 没接执行侧）⇒ 把那条唤醒
+      标记撤回，不积压（今天的行为，一个字没改）；
+    - 在跑 ⇒ 唤醒标记留着：那 0.5 s 一片的 `_wait_for_children` 读 `_wake_pending`
+      就会当场出来（`agent_loop.py` 的那一格本来就是为此设的）；不另起同号循环
+      —— 那道闸在 `_renew_lifeline`（`loop_is_live`）里照旧拒，读数写在 `reason` 上。
+
+    同一号已经有一条唤醒标记在等它（还没被消费）⇒ 不再敲：一个号名下恰好一条 pending
+    的兜底表，敲一次就换一条新的；重复敲只会白换表、并把同一次唤醒记成两条。收件人
+    消费掉那条标记之后，下一次扫描照旧会敲（"一次来信叫一次"）。
 
     三态：读不成 ⇒ `checked=False`（不是"没有要打掉的"）；一条都没命中是
     `knocked=[]` 的正常返回。从不抛 —— 推时钟那一拍不许被这一层带走。
     """
     owners = {str(k) for k, v in (unread or {}).items() if int(v or 0) > 0}
     out: dict[str, Any] = {"checked": True, "knocked": [], "renewed": [],
-                           "woke": [], "skipped": [], "reason": ""}
+                           "woke": [], "kept_wakes": [], "skipped": [], "reason": ""}
     if not owners:
         return out
     try:
@@ -417,12 +447,20 @@ def sweep_lifelines(workspace: str | Path, *, unread: Mapping[str, Any]) -> dict
         tid = str(timer.task_id or "")
         if tid not in owners:
             continue
+        already = pending_wakes(workspace, task_id=tid)
+        if already.get("checked") and int(already.get("count") or 0) > 0:
+            out["skipped"].append({
+                "task_id": tid, "why": "already_woken",
+                "wake_ids": [str(e.get("wake_id") or "")
+                             for e in (already.get("events") or ())
+                             if isinstance(e, Mapping)]})
+            continue
         knocked = _knock_lifeline(bucket, timer)
         out["knocked"].append(knocked)
         dirty = True
         wake: dict[str, Any] = {}
         try:
-            wake = record_wake(workspace, timer)
+            wake = record_wake(workspace, _inbox_wake_timer(timer))
         except Exception as exc:  # noqa: BLE001 —— 唤醒标记写不成也要继续（钩子还能叫）
             out["reason"] = (str(out["reason"] or "")
                              + f"唤醒标记没写成（{type(exc).__name__}: {exc}）；")
@@ -433,10 +471,18 @@ def sweep_lifelines(workspace: str | Path, *, unread: Mapping[str, Any]) -> dict
                    "wake_reason": f"{type(exc).__name__}: {exc}"}
         if got.get("armed"):
             out["renewed"].append({"task_id": tid, "timer_id": str(got.get("timer_id") or "")})
+        live = loop_is_live(tid)
         if got.get("started"):
             out["woke"].append({"task_id": tid})
+        elif wake and live:
+            # 它自己的循环在跑：标记留着给那一趟 0.5 s 一片的读口，不另起同号循环
+            # （`_renew_lifeline` 的那道闸已经拒了，理由在下面 `reason` 那一句里）。
+            out["kept_wakes"].append({"task_id": tid,
+                                      "wake_id": str(wake.get("wake_id") or ""),
+                                      "timer_id": str(timer.timer_id or "")})
         elif wake:
-            # 没叫起来 ⇒ 把刚记的那条唤醒标记撤回（否则它会在收件箱里积成假唤醒）。
+            # 没叫起来（没有接执行侧 / 已销号）且它自己的循环也没在跑
+            # ⇒ 把刚记的那条唤醒标记撤回（否则它会在收件箱里积成假唤醒）。
             try:
                 consume_wakes(workspace, tid, wake_ids=[str(wake.get("wake_id") or "")])
             except Exception:  # noqa: BLE001 —— 撤不回只是多一条标记，不许带走推时钟

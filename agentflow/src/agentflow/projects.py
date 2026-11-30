@@ -8,20 +8,28 @@
    `workspace.projects_dir` 换）。
 2. 默认命名 `project1` / `project2` / …：取"已有编号的最大值 + 1"，不重用已删掉的号
    （重用一个号会让两次不同的运行共用一个路径，历史就对不上了）。
-3. 每次运行可选冷启动 / 热启动，判据就是那个项目的文件夹在不在：
-   - `cold`：文件夹必须不存在（存在就报错并给出下一步，绝不替你删）；
-   - `warm`：文件夹必须已存在且是一个初始化过的工作区；
-   - `auto`（缺省）：在就在（热），不在就不在（冷）—— 这就是用户描述的那条判据。
+3. 每次运行可选冷启动 / 热启动；`auto`（缺省）按文件夹的现状判，不是按"干不干净"判：
+   - 不存在 / 空的 ⇒ 冷启动（建骨架）；
+   - 已是本框架的工作区 ⇒ 热启动（复用）；
+   - 存在、非空、且不是工作区 ⇒ 收编：写 `.agentflow-workspace` + `project.json`，
+     把原有条目逐条记进项目卡（名字 / 字节数 / mtime_ns），一个字节都不覆盖，再铺骨架。
+     "已有文件夹"不是拒绝理由 —— 用户自己在 `projects/` 里建文件夹、丢几个文件进去，
+     这是正常用法（业主 2026-10-13 的原话见 :func:`adopt_project`）。
+   - 只该拒两种情形：① 里面已有另一套框架表且与这次要写的表冲突（点名哪张表、
+     哪几行）；② 调用方显式要求"必须是空目录"（`--start cold`：落点必须不存在）。
+   - 显式 `cold` / `warm` 仍是两档严格选择：条件不满足就报错并给出下一步，不互相顶替。
 4. 项目文件夹里放的东西：`data/`（store 的表）、`library/`（书）、`out/run-<n>/`
-   （每次运行六件产物）、`project.json`（项目卡：建了什么、跑过几次、每次冷还是热）。
+   （每次运行六件产物）、`project.json`（项目卡：建了什么、跑过几次、每次冷还是热、
+   收编时带进来的原条目）。
 
 ## 为什么"冷/热"必须显式说出来，而不是自己猜
 
 "这次是第一次跑"与"这次是在上次的结果上继续"是两件不同的事，产物上的读法也不同
 （前者没有历史可比，后者的增量才有意义）。让脚本自己猜"文件夹在就算热"会把
 "我本想新建一个项目、但名字撞了"静默地变成"我在别人的项目里又跑了一遍"。
-所以：`--start` 显式选，`auto` 只是把判据（文件夹在不在）自动化，
-且两种显式选择在条件不满足时都报错，不互相顶替。
+所以：`--start` 显式选，`auto` 只是把判据（文件夹的现状）自动化：
+`absent` / `empty` / `workspace` / `not_a_project` 四档里，最后一档不再报错而是收编；
+两种显式选择在条件不满足时都报错，不互相顶替。
 
 ## 边界
 
@@ -56,18 +64,27 @@ from .locallib import (
 from .store import Store
 
 __all__ = [
+    "CONFIRM_QUESTION",
     "DEFAULT_PROJECTS_DIR",
+    "Landing",
     "ProjectRef",
     "RunRecord",
+    "UserEntry",
+    "WorkspaceFill",
+    "adopt_landing",
+    "adopt_project",
     "books_declaration_refusal",
     "classify",
     "create_project",
+    "ensure_initialized",
+    "inspect_landing",
     "list_projects",
     "next_name",
     "plan",
     "resolve",
     "run_project",
     "selftest",
+    "system_paths",
 ]
 
 #: 默认落点。刻意放在交付物外面（`agentflow/` 之外）：
@@ -138,6 +155,87 @@ def next_name(root: Path | str) -> str:
 
 
 @dataclass(frozen=True)
+class UserEntry:
+    """收编之前就在文件夹里的一项：名字 / 字节数 / mtime_ns（只读地量一次）。
+
+    为什么带字节数与 mtime：项目卡要能回答"初始化时那篇 PDF 是哪一版" ——
+    只记名字的话，事后有人改过它也看不出来（而初始化的承诺是"一个字节都不覆盖"）。
+    目录记它下面所有文件的字节数之和（0 表示空目录）；`kind` 分开写清是哪一种。
+    """
+
+    name: str
+    kind: str
+    bytes: int
+    mtime_ns: int
+
+    def to_dict(self) -> dict[str, Any]:
+        """落进项目卡 `user_files` 的形状（逐条，不合并、不猜内容）。"""
+        return {"name": self.name, "kind": self.kind, "bytes": self.bytes,
+                "mtime_ns": self.mtime_ns}
+
+
+@dataclass(frozen=True)
+class WorkspaceFill:
+    """一次初始化的读数：盘上原本有什么、补了哪些、原有表行数有没有变。
+
+    "只补缺"不是一句承诺，是这三格读数：`added` 是这次新建的系统路径，
+    `kept` 是原来就有、这次一个字节都没改写的系统路径，`tables_before/after`
+    是每张已有表的行数（初始化前后必须相同）。
+    """
+
+    before: tuple[str, ...] = ()
+    added: tuple[str, ...] = ()
+    kept: tuple[str, ...] = ()
+    loose: tuple[UserEntry, ...] = ()
+    tables_before: dict[str, int] = field(default_factory=dict)
+    tables_after: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def changed(self) -> bool:
+        """这次有没有真的补出东西（没有 ⇒ 初始化是一个 no-op）。"""
+        return bool(self.added)
+
+    def to_dict(self) -> dict[str, Any]:
+        """打印 / 机器读数用的形状（逐条，不用合计替代分栏）。"""
+        return {
+            "before": list(self.before), "added": list(self.added),
+            "kept": list(self.kept),
+            "loose": [e.to_dict() for e in self.loose],
+            "tables_before": dict(self.tables_before),
+            "tables_after": dict(self.tables_after),
+        }
+
+
+@dataclass(frozen=True)
+class Landing:
+    """只读扫描的结果：系统默认路径哪些在盘上、哪些缺、以及不属于系统名的顶条目。
+
+    注意：这里没有"这是老工作区 / 继承来的 / 散落文件"这一格 —— 业主 2026-11-30
+    的口径是「系统初始化时无法读出究竟哪种情况，一律扫一遍」。所以扫描只回答
+    "盘上有什么 / 缺什么"，不回答"这是哪一类"。
+    """
+
+    name: str
+    path: Path
+    exists: bool
+    is_dir: bool
+    empty: bool = False
+    system_existing: tuple[str, ...] = ()
+    system_missing: tuple[str, ...] = ()
+    loose: tuple[UserEntry, ...] = ()
+
+    @property
+    def collisions(self) -> tuple[str, ...]:
+        """重名集 = 系统默认名单 ∩ 盘上同名同路径（这里就是已存在的系统路径）。"""
+        return self.system_existing
+
+    @property
+    def needs_confirmation(self) -> bool:
+        """有重名、且这次确实要补缺 ⇒ 必须问一次；没有要补的就不发生初始化，也不问。"""
+        return bool(self.system_existing) and bool(self.system_missing)
+
+
+@dataclass(frozen=True)
 class ProjectRef:
     """一个项目的解析结果：在哪、在不在、这次算冷还是热、为什么。"""
 
@@ -147,26 +245,39 @@ class ProjectRef:
     mode: str
     reason: str
     requested: str = "auto"
+    #: `classify()` 的只读状态（展示用；初始化的判定不读它）。
+    state: str = ""
+    #: 顶层里不属于系统默认名的条目（要逐条记进项目卡）。
+    adopted: tuple[UserEntry, ...] = ()
+    #: 重名集（系统默认名单 ∩ 盘上同名同路径）；非空且要补缺 ⇒ 初始化前要确认。
+    collisions: tuple[str, ...] = ()
+    needs_confirmation: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         """落进项目卡 / 打印用的形状（含"这次算冷还是热"与理由）。"""
         return {
             "name": self.name, "path": str(self.path), "exists": self.exists,
             "mode": self.mode, "reason": self.reason, "requested": self.requested,
+            "state": self.state,
+            "adopted": [e.name for e in self.adopted],
+            "user_files": [e.to_dict() for e in self.adopted],
+            "collisions": list(self.collisions),
+            "needs_confirmation": bool(self.needs_confirmation),
         }
 
 
 def classify(path: Path | str) -> tuple[str, str]:
-    """判定一个项目文件夹当前是什么状态。
+    """只看不改地判一个文件夹的展示状态（不参与初始化判定）。
 
     返回 `(状态, 理由)`，状态取值：
-    - `absent`：文件夹不存在（冷启动的合法前提）；
-    - `empty`：文件夹存在但是空的（当冷启动用：没有任何东西可毁）；
-    - `workspace`：文件夹存在，且里面有初始化过的 store（热启动的合法前提）；
+    - `absent`：文件夹不存在；
+    - `empty`：文件夹存在但是空的；
+    - `workspace`：文件夹存在，且里面有初始化过的 store（`data/counters.json` 或标记）；
     - `not_a_project`：文件夹存在、不空，但它不是本框架的工作区。
 
-    第四档必须单独存在：把"别人的目录"当成自己的工作区初始化进去，
-    会在用户不知情的情况下往里面写一堆表文件。
+    初始化的唯一算法在 :func:`ensure_initialized`：它不调用本函数、也不按这四档
+    切分支（业主 2026-11-30：「无法读出究竟哪种情况，一律扫一遍」）。本函数只留给
+    `project list` / 网页 / 显式 `--start warm` 这类"读一个词给人看"的地方。
     """
     base = Path(path)
     if not base.exists():
@@ -181,50 +292,214 @@ def classify(path: Path | str) -> tuple[str, str]:
     return "not_a_project", f"文件夹存在但不空、也不是本框架的工作区（里面有 {len(entries)} 项）"
 
 
+def _rel(path: Path, base: Path) -> str:
+    """系统路径的相对写法（拒信与读数里都用它，不印绝对路径）。"""
+    try:
+        return path.relative_to(base).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def system_paths(root: Path | str) -> tuple[Path, ...]:
+    """初始化会碰到的"系统默认文件/目录"名单（唯一来源，不手抄）。
+
+    三个来源各管一段，拼起来就是 `Store.init()` 自己会建的东西：
+
+    - `Store` 实例自己的路径属性（`data` / `library` / `locks` / `events_path`）；
+    - `Store.init()` 里新建的 `work/` 与工作区标记 `.agentflow-workspace`
+      （前者在 `_WORKSPACE_ROOT_ENTRIES` 里登记过，后者是 `store` 守卫的白名单出口）；
+    - `schema.TABLES` 的每张表文件 + `data/counters.json`。
+
+    判据 `test_the_system_path_list_is_what_init_really_creates` 把这份名单与
+    真跑一次 `Store.init()` 建出来的路径逐条比对 —— 名单漂了会红。
+    """
+    from . import schema as S
+
+    st = Store(Path(root))
+    paths = [st.data, st.library, st.root / "work", st.locks,
+             st.root / ".agentflow-workspace", st.data / "counters.json", st.events_path]
+    paths += [st.data / str(spec["file"]) for spec in S.TABLES.values()]
+    return tuple(paths)
+
+
+def _read_table_rows(file: Path) -> list | None:
+    """读一张表文件的行；读不出来 / 不是表形状 ⇒ `None`（"没查成"，不是"没有行"）。"""
+    try:
+        doc = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    rows = doc.get("rows") if isinstance(doc, dict) else None
+    return rows if isinstance(rows, list) else None
+
+
+def _table_row_counts(path: Path) -> dict[str, int]:
+    """已有表的行数（`-1` = 文件在但读不出来；缺的表不在字典里）。"""
+    from . import schema as S
+
+    out: dict[str, int] = {}
+    for name, spec in S.TABLES.items():
+        f = Path(path) / "data" / str(spec["file"])
+        if not f.is_file():
+            continue
+        rows = _read_table_rows(f)
+        out[name] = len(rows) if rows is not None else -1
+    return out
+
+
+def _scan_loose_entries(path: Path) -> tuple[UserEntry, ...]:
+    """顶层里不属于本框架的条目（只读；在写任何字节之前调用）。
+
+    "系统名"取两处唯一来源：`store._WORKSPACE_ROOT_ENTRIES`（框架自己在根上放的东西，
+    含 `data` / `library` / `work` / `runs` / `projects` / `reference` / `manuscripts` /
+    标记）与项目卡 `project.json`。这两类不是"用户带进来的料"，不记 `user_files`。
+    """
+    from .store import _WORKSPACE_ROOT_ENTRIES
+
+    skip = set(_WORKSPACE_ROOT_ENTRIES) | {"project.json"}
+    out: list[UserEntry] = []
+    for p in sorted(path.iterdir(), key=lambda x: x.name):
+        if p.name in skip:
+            continue
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        if p.is_dir():
+            total = 0
+            for f in p.rglob("*"):
+                try:
+                    if f.is_file():
+                        total += f.stat().st_size
+                except OSError:
+                    continue
+            out.append(UserEntry(p.name, "dir", total, st.st_mtime_ns))
+        else:
+            out.append(UserEntry(p.name, "file", st.st_size, st.st_mtime_ns))
+    return tuple(out)
+
+
+def inspect_landing(path: Path | str, *, name: str | None = None) -> Landing:
+    """只读地扫一遍落点（不做情况分类）：盘上有什么、缺什么、哪些顶条目不是系统名。
+
+    这是初始化的第①步；它不建目录、不写字节，也不回答"这是老工作区还是散落文件"。
+    """
+    base = Path(path)
+    existing: list[str] = []
+    missing: list[str] = []
+    for p in system_paths(base):
+        (existing if p.exists() else missing).append(_rel(p, base))
+    loose = _scan_loose_entries(base) if base.is_dir() else ()
+    empty = base.is_dir() and not any(base.iterdir())
+    return Landing(name=name or base.name, path=base, exists=base.exists(),
+                   is_dir=base.is_dir(), empty=empty,
+                   system_existing=tuple(sorted(existing)),
+                   system_missing=tuple(sorted(missing)), loose=loose)
+
+
+#: 确认分支要问的那一句话（逐字；CLI 的提示与拒信都读它）。
+CONFIRM_QUESTION = "这些同名目录/文件里有没有用户零散放置的、非系统产出的东西？"
+
+
+def _confirmation_text(path: Path, collisions: tuple[str, ...]) -> str:
+    listed = "、".join(f"`{c}`" for c in collisions)
+    return (
+        f"{path} 里已经有 {len(collisions)} 个与系统默认同名的路径：{listed}。\n"
+        "初始化只补缺：已存在的一律不覆盖、不改写。但系统读不出这些路径里装的是不是你的东西。\n"
+        f"请确认：{CONFIRM_QUESTION}\n"
+        "回答「有问题」⇒ 不初始化、退出、一个字节都不写（先把那些东西移走/改名再跑）；"
+        "确认无误 ⇒ 继续补缺。\n"
+        "非交互（CI / --no-ask）碰到这一档按「未确认」退出，绝不默认放行；"
+        "确认无误时用 --yes（或交互时答 y）。"
+    )
+
+
+def _refused_text(path: Path, collisions: tuple[str, ...]) -> str:
+    listed = "、".join(f"`{c}`" for c in collisions)
+    return (
+        f"{path} 的初始化被叫停：你对「{CONFIRM_QUESTION}」答了「有问题」。\n"
+        f"没有初始化、没有写任何字节（同名路径：{listed}）。\n"
+        "先把那些用户零散放置的东西移走或改名，再跑同一条命令。"
+    )
+
+
+def _file_refusal(path: Path) -> str:
+    """同名的是一个文件（不是文件夹）⇒ 不能当落点。"""
+    return (f"{path} 是一个文件，不是文件夹 ⇒ 不能当项目落点。"
+            "我不会动它：一个字节都没写。换一个项目名，或 --projects-dir 指到别处。")
+
+
+def _cold_refusal(path: Path) -> str:
+    """显式 `--start cold` 撞上已存在的落点 ⇒ 说清"不会毁什么 / 为什么拒 / 换什么能过"。"""
+    return (
+        f"{path} 已经存在 ⇒ 这次调用显式要求一个干净落点（--start cold：落点必须不存在）。\n"
+        "我不会毁什么：这个文件夹一个字节都没动、也没有被删。\n"
+        "你为什么被拒：--start cold 的语义是「必须不存在」，不是「必须是空的」。\n"
+        "换什么参数能过：① 去掉 --start cold —— auto 会扫一遍：没有重名就静默初始化，"
+        "有重名（系统默认名撞上盘上同名路径）就先提醒你确认，确认后只补缺、不覆盖任何文件；"
+        "② --start warm（复用这个已有工作区）；③ 换一个项目名 / --projects-dir 指到别处。"
+    )
+
+
+def _warm_refusal(path: Path, land: Landing) -> str:
+    """显式 `--start warm` 撞上"盘上没有任何系统文件"的落点 ⇒ 同三条。"""
+    detail = ("文件夹不存在" if not land.exists
+              else ("同名的是一个文件" if not land.is_dir
+                    else "盘上一个系统默认文件/目录都没有"))
+    return (
+        f"{path} 不能热启动（{detail}）⇒ 热启动要求这个落点已经有本框架的系统文件。\n"
+        "我不会动它：一个字节都没写。\n"
+        "换什么参数能过：① --start auto（扫一遍：没有重名静默初始化，有重名先确认、确认后只补缺）；"
+        "② 要新建就用 --start cold（落点必须不存在）；③ 想换个地方就换项目名 / --projects-dir。"
+    )
+
+
 def resolve(root: Path | str, name: str | None = None, *,
             start: str = "auto") -> ProjectRef:
-    """解析这次要跑的项目。`start` 取 `auto` / `cold` / `warm`。
+    """解析这次要跑的项目名与落点。`start` 取 `auto` / `cold` / `warm`。
 
-    三种选择的行为差异就是本功能的判据本身，所以每一条都在这里显式判、显式报错：
-    显式 `cold` 撞上存在的文件夹 ⇒ 抛 `ProjectExists`；显式 `warm` 撞上不存在
-    ⇒ 抛 `ProjectMissing`；`auto` 一律照文件夹在不在走，只有"存在但不是工作区"
-    这一档才报错（那一档没有安全的默认动作）。
+    `start` 只回答落点存不存在这一档政策，不回答"里面是哪种情况"：
+
+    - `cold`：落点必须不存在（显式要求干净落点；撞上就抛 `ProjectExists`，绝不替你删）；
+    - `warm`：落点必须有系统文件（否则抛 `ProjectMissing`）；
+    - `auto`（缺省）：交给 :func:`ensure_initialized` 扫一遍再定（本函数只做只读扫描）。
+
+    初始化的唯一算法（扫描 / 重名确认 / 只补缺）在 :func:`ensure_initialized`：
+    三个入口（`init` / `project run` / `project create`）都走它，不各判一套。
     """
     base = Path(root)
     chosen = name or next_name(base)
-    path = base / chosen
-    state, why = classify(path)
-
     if start not in ("auto", "cold", "warm"):
         raise ValueError(f"--start 只能是 auto/cold/warm，收到 {start!r}")
+    path = base / chosen
 
     if start == "cold":
-        if state in ("workspace", "not_a_project"):
-            raise ProjectExists(
-                f"{path} 已经存在（{why}）⇒ 冷启动要一个干净的落点。"
-                "换一个项目名（不写 --name 就是自动取下一个号），或显式 --start warm 复用它。"
-                "我不会替你删这个文件夹。"
-            )
-        return ProjectRef(chosen, path, False, "cold", f"冷启动：{why}", start)
+        if path.exists():
+            raise ProjectExists(_cold_refusal(path))
+        return ProjectRef(chosen, path, False, "cold", "冷启动（--start cold）：落点不存在",
+                          start, state="absent")
 
+    land = inspect_landing(path, name=chosen)
     if start == "warm":
-        if state == "workspace":
-            return ProjectRef(chosen, path, True, "warm", f"热启动：{why}", start)
-        raise ProjectMissing(
-            f"{path} 不能热启动（{why}）⇒ 热启动要求这个项目已经存在且初始化过。"
-            "要新建一个就 --start cold（或干脆不写 --start，走 auto）。"
-        )
+        if not land.is_dir or not land.system_existing:
+            raise ProjectMissing(_warm_refusal(path, land))
+        return ProjectRef(chosen, path, True, "warm", "热启动（--start warm）：已有系统文件",
+                          start, state="workspace")
 
-    # auto
-    if state == "workspace":
-        return ProjectRef(chosen, path, True, "warm", f"热启动（auto）：{why}", start)
-    if state in ("absent", "empty"):
-        return ProjectRef(chosen, path, False, "cold", f"冷启动（auto）：{why}", start)
-    raise ProjectNotAWorkspace(
-        f"{path} 存在，但{why} ⇒ 既不能当冷启动的落点（它会毁掉里面的东西），"
-        "也不能当热启动的工作区（里面没有本框架的表）。换一个项目名，或先用 "
-        "--projects-dir 指到别处。"
-    )
+    # auto：模式只是"要不要补"的读数 —— 有缺就 cold（这次会初始化），没缺就 warm。
+    mode = "cold" if land.system_missing else "warm"
+    if not land.exists:
+        reason = "冷启动：落点不存在"
+    elif land.needs_confirmation:
+        reason = "初始化：扫到重名，先确认再只补缺"
+    elif land.empty:
+        reason = f"初始化：空文件夹（无重名），静默补 {len(land.system_missing)} 个缺失的系统文件"
+    elif land.system_missing:
+        reason = f"初始化：无重名，静默补 {len(land.system_missing)} 个缺失的系统文件"
+    else:
+        reason = "热启动：文件夹已是一个初始化过的工作区（系统文件齐全，只补缺 = 没有要补的）"
+    return ProjectRef(chosen, path, land.exists, mode, reason, start, state="",
+                      adopted=land.loose, collisions=land.collisions,
+                      needs_confirmation=land.needs_confirmation)
 
 
 class ProjectExists(RuntimeError):
@@ -236,7 +511,25 @@ class ProjectMissing(RuntimeError):
 
 
 class ProjectNotAWorkspace(RuntimeError):
-    """目标文件夹存在，但它既不是空的、也不是本框架的工作区。"""
+    """目标文件夹不能当落点（同名是文件 / 初始化需要确认 / 被叫停）。"""
+
+
+class ProjectNeedsConfirmation(ProjectNotAWorkspace):
+    """盘上有系统默认名的同名路径，且这次要补缺 ⇒ 必须先确认（未确认 = 零写入）。"""
+
+    def __init__(self, path: Path, collisions: tuple[str, ...]) -> None:
+        super().__init__(_confirmation_text(path, collisions))
+        self.path = path
+        self.collisions = collisions
+
+
+class ProjectInitializationRefused(ProjectNotAWorkspace):
+    """用户对确认问题的回答是「有问题」⇒ 不初始化、零写入。"""
+
+    def __init__(self, path: Path, collisions: tuple[str, ...]) -> None:
+        super().__init__(_refused_text(path, collisions))
+        self.path = path
+        self.collisions = collisions
 
 
 class BudgetNotLandable(RuntimeError):
@@ -292,205 +585,185 @@ def _load_card(path: Path) -> dict:
     return {}
 
 
-def create_project(ref: ProjectRef, *, now: str | None = None,
-                   force_nonempty: bool = False,
-                   seed_literature: bool = False) -> dict:
-    """按 `ref` 建/初始化工作区，并写一张项目卡。冷启动/收编才调用它。
+def ensure_initialized(path: Path | str, *, confirm: Any = None,
+                       now: str | None = None) -> WorkspaceFill:
+    """初始化一个有（或没有）文件的落点。唯一算法，四步，不做情况分类。
 
-    `force_nonempty=True` 只由 `adopt_project` 在"用户自己往文件夹里丢过东西"
-    那一档传进来（口径）；它只是对 `Store.init` 那道
-    "外来目录"守卫开一次口子，不改变本函数对文件的任何行为。
+    业主 2026-11-30 的逐字口径：「系统初始化时无法读出究竟哪种情况，一律扫一遍，
+    没重名则静默初始化，有则提醒，确认后补缺。」
 
-    `seed_literature=True` 时（默认关）在建好骨架之后把历史真机种子投进输入区
-    `reference/`（含其中的 `SEED-README.md`）。投放只写文件、不写任何台账
-    （`data/literature.json` 保持 0 行），也不往已登记书架 `library/` 里放文件 ——
-    判收是 A 的事，见 :mod:`agentflow.seedinject` 的模块 docstring。开关缺省关，
-    普通建工作区一个字节都不多投。
+    ① `inspect_landing` 扫一遍盘（不猜来源）；
+    ② 重名集 = 系统默认名单（`system_paths`，唯一来源）∩ 盘上同名同路径；
+    ③ 重名集为空 ⇒ 静默初始化；非空且确有缺失 ⇒ 调 `confirm(重名集)`：
+       没给 `confirm`（非交互）⇒ 抛 `ProjectNeedsConfirmation`（零写入）；
+       `confirm` 返回 False（用户答「有问题」）⇒ 抛 `ProjectInitializationRefused`（零写入）；
+    ④ 初始化 = 只补缺：缺的标记与表才写，已存在的一律不覆盖、不改写。
+
+    "续跑"与"继承来的工作区"只是扫描结果恰好如此（已存在的系统文件正好被
+    `kept` 收下），不是本函数的第三条分支 —— 本函数里没有任何 `classify` /
+    `not_a_project` / `data 表` / 标记的存在性分支。
+
+    `confirm` 的签名：`confirm(collisions: tuple[str, ...]) -> bool`。
     """
-    from . import schema as S
+    base = Path(path)
+    land = inspect_landing(base)
+    if base.exists() and not base.is_dir():
+        raise ProjectNotAWorkspace(_file_refusal(base))
+    if land.needs_confirmation:
+        if confirm is None:
+            raise ProjectNeedsConfirmation(base, land.collisions)
+        if not bool(confirm(land.collisions)):
+            raise ProjectInitializationRefused(base, land.collisions)
 
-    ref.path.mkdir(parents=True, exist_ok=True)
-    store = Store(ref.path)
-    store.init(force=bool(force_nonempty))
-    # 推进编号水位：删掉中间的项目之后，那个号也不许被下一次自动命名捡回去。
-    m = _NAME_RE.match(ref.name)
-    if m:
-        high = max(_sequence_high(ref.path.parent), int(m.group(1)))
-        (ref.path.parent / SEQUENCE_FILE).write_text(str(high), encoding="utf-8", newline="\n")
-    # 落一个显式标记：`classify` 靠它区分"本框架的工作区"与"恰好也有 data/ 的目录"。
-    (ref.path / ".agentflow-workspace").write_text(
-        f"agentflow project workspace\nname={ref.name}\ncreated_at={now or S.now_iso()}\n",
-        encoding="utf-8", newline="\n")
-    card = _load_card(ref.path)
-    card.setdefault("name", ref.name)
-    card.setdefault("created_at", now or S.now_iso())
-    card["card_version"] = CARD_VERSION
-    card["projects_dir_policy"] = "一个项目一个文件夹；默认命名 project1..N"
-    runs = card.setdefault("runs", [])
-    card["cold_runs"] = sum(1 for r in runs if r.get("mode") == "cold")
-    (ref.path / "project.json").write_text(
-        json.dumps(card, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
-    if seed_literature:
-        # 放在骨架与项目卡之后：种子只是输入区 reference/ 下的文件，不是工作区的一部分；
-        # 先投种子会让 store.init 判态时多看到一个目录（种子的落点已在白名单里，
-        # 但"先建骨架再投料"这个顺序与用户的投料形态一致）。
-        from . import seedinject as SI
+    before = _table_row_counts(base)
+    base.mkdir(parents=True, exist_ok=True)
+    marker = base / ".agentflow-workspace"
+    if not marker.exists():
+        # 先落标记：它是 `Store.init()` 守卫自己明写的白名单出口，于是不需要
+        # `force=True`（那会覆盖已有表）—— 收编的"一个字节都不覆盖"靠这一条成立。
+        from .startup import marker_text
 
-        SI.seed_workspace(ref.path)
-    return card
+        marker.write_text(marker_text(base, by="projects.ensure_initialized",
+                                      at=now or _now_iso()),
+                          encoding="utf-8", newline="\n")
+    Store(base).init(force=False)
+    after = _table_row_counts(base)
+    existing_now = {_rel(p, base) for p in system_paths(base) if p.exists()}
+    added = tuple(sorted(existing_now - set(land.system_existing)))
+    return WorkspaceFill(before=land.system_existing, added=added,
+                         kept=land.system_existing, loose=land.loose,
+                         tables_before=before, tables_after=after)
 
 
-def adopt_project(root: str | Path, *, name: str | None = None, now: str | None = None,
-                  allow_nonempty: bool = True,
-                  seed_literature: bool = False) -> dict[str, Any]:
-    """把一个用户自己建的、里面已经有东西的文件夹收编成项目。
-
-    业主的原话：「要知道有时候用户会自己在 projects 里建文件夹，然后把几个文件丢进去，
-    就用系统开始工作的。也就是项目中除了系统成体系的产出，其他内容不会是结构化的」。
-
-    于是"正常的创建逻辑"必须分三种落点，一条都不许拿"不干净"当理由拒绝：
-
-    ====================  ==================================================
-    落点现状              动作
-    ====================  ==================================================
-    不存在 / 空的          普通冷启动（`create_project` 那套骨架）
-    不空、不是工作区   收编：把原有条目逐条记进项目卡（`user_files`，
-                          它们就是这一趟的输入材料），再铺骨架；一个字节都不动
-    已经是工作区          热启动复用（不重铺、不报错）
-    ====================  ==================================================
-
-    "不动用户的文件"不是口号，是这一条的三处机械保证：① 只 `mkdir` 与写我们自己的
-    三件（`data/`、`.agentflow-workspace`、`project.json`），从不删改别的路径；
-    ② 原有条目逐条记进项目卡（`user_files`），事后能回答"哪些是用户带进来的"；
-    ③ 返回的读数里逐条列出它们（`adopted`），而不是悄悄吞掉。
-
-    `allow_nonempty=False` 时才回到旧口径（拒绝非空的外来目录）—— 那是给"我要一个干净落点"
-    的调用方留的，不再是默认。
-    """
-    base = Path(root)
-    chosen = name or next_name(base)
-    path = base / chosen
-    state, why = classify(path)
-    if state == "not_a_project" and not allow_nonempty:
-        raise ProjectNotAWorkspace(
-            f"{path} 存在，但{why} ⇒ 这次调用要求一个干净的落点（allow_nonempty=False）。")
-    before: list[str] = []
-    if state == "not_a_project":
-        before = sorted(p.name for p in path.iterdir())
-    if state == "workspace":
-        return {"project": ProjectRef(chosen, path, True, "warm",
-                                      f"热启动：{why}", "auto").to_dict(),
-                "card": _load_card(path), "adopted": [], "created": False}
-    # 收编/冷启动：骨架照铺；`force=True` 这一处只为"非空"开（用户自己的文件不动）
-    card = create_project(ProjectRef(chosen, path, False, "cold", f"收编：{why}", "auto"),
-                          now=now, force_nonempty=_nonempty_ok(path, state),
-                          seed_literature=seed_literature)
-    if before:
-        card = _remember_user_files(path, before, now=now)
-    return {"project": ProjectRef(chosen, path, True, "warm",
-                                  f"收编完成：{why}", "auto").to_dict(),
-            "card": card, "adopted": before, "created": True}
-
-
-def _nonempty_ok(path: Path, state: str) -> bool:
-    """要不要对 store 的"外来目录"守卫开口子：只有"用户自己丢过东西"这一档才开。"""
-    return state == "not_a_project"
-
-
-def _remember_user_files(project: Path, names: list[str], *, now: str | None = None) -> dict:
-    """把用户原有的条目记进项目卡（`user_files`）—— 收编的唯一痕迹，不猜内容。"""
-    import json as _json
-
-    card = _load_card(project)
-    card["user_files"] = [{"name": n, "at": now or _now()} for n in names]
-    card["user_files_note"] = ("这些是收编之前就在文件夹里的东西（用户带进来的输入材料）："
-                              "框架不解析、不改动、不删除它们；系统的产出另在 data/ 与 out/ 下")
-    (project / "project.json").write_text(
-        _json.dumps(card, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return card
-
-
-def _now() -> str:
+def _now_iso() -> str:
     from . import schema as S
 
     return S.now_iso()
 
 
-def seed_source_paper(project: str | Path, *, paper: str | Path,
-                      force: bool = False) -> dict[str, Any]:
-    """把一篇外部论文铺进项目：`source/` = 只读基线，`out/package/main.tex` = 可改副本。
+def _ensure_card(path: Path, ref: ProjectRef, *, now: str | None = None,
+                 user_entries: tuple[UserEntry, ...] = (),
+                 seed_literature: bool = False,
+                 only_if_missing: bool = False) -> dict:
+    """写/合并项目卡；`only_if_missing=True` 时已存在的卡一个字节都不改（init 的口径）。
 
-    为什么要有这一条（「打通正常的创建项目逻辑」）：`create_project` 只铺
-    工作区骨架，没有任何受支持的路径把"那篇论文"放进项目 —— 于是 T1 的夹具是手搓的，
-    而绕过守卫手抄（`init --force`）会留下一个没有项目卡、产物归属也接不上的文件夹。
-
-    口径三条：
-    1. 只读基线不许被覆盖：`source/main.*` 已在盘上时拒绝（`force=True` 才覆盖）——
-       它是"前后对比"的分母，覆盖它等于把这一趟的判据毁掉；
-    2. 可改正文只从基线复制：给了同目录的 `.tex` 就复制成 `out/package/main.tex`；
-       只给 PDF 时不替它编正文（如实说"可改正文还没写"），那是 G 的活；
-    3. 返回读数 `{project, source, manuscript, note}` —— 铺了哪些、没铺什么、为什么。
+    `user_files` 按名字合并（幂等：对同一目录再次初始化不会重复记条目）。
     """
-    import shutil
+    from . import schema as S
 
-    proj = Path(project)
-    if not proj.is_dir():
-        raise ProjectMissing(f"项目目录不在盘上：{proj}")
-    src = Path(paper)
-    if not src.is_file():
-        raise FileNotFoundError(f"论文不在盘上：{src}")
-    src_dir = proj / "source"
-    # 可改正文的落点只认一处真身（2026-11-22 MIGRATION-LEFTOVER：此前这里写 `out/paper`，
-    # 而同一函数的 docstring 与返回读数、以及收工门 `paper` 那一格早已是 `out/package`
-    # ⇒ 铺出来的副本落在退役目录里，门看不见）。
-    from . import papercompile as PC
+    existed = (path / "project.json").is_file()
+    card = _load_card(path)
+    if only_if_missing and existed:
+        return card
+    card.setdefault("name", ref.name)
+    card.setdefault("created_at", now or S.now_iso())
+    card["card_version"] = CARD_VERSION
+    card["projects_dir_policy"] = "一个项目一个文件夹；默认命名 project1..N"
+    if user_entries:
+        merged = [dict(u) for u in (card.get("user_files") or []) if isinstance(u, Mapping)]
+        known = {str(u.get("name") or "") for u in merged}
+        for entry in user_entries:
+            if entry.name not in known:
+                merged.append(entry.to_dict())
+                known.add(entry.name)
+        card["user_files"] = merged
+        card["user_files_note"] = (
+            "这些是初始化之前就在文件夹里的东西（用户带进来的输入材料）：框架不解析、"
+            "不改动、不删除它们；名字 / 字节数 / mtime_ns 是初始化那一刻的读数。")
+    runs = card.setdefault("runs", [])
+    card["cold_runs"] = sum(1 for r in runs if r.get("mode") == "cold")
+    (path / "project.json").write_text(
+        json.dumps(card, ensure_ascii=False, indent=1, default=str) + "\n",
+        encoding="utf-8", newline="\n")
+    # 推进编号水位：删掉中间的项目之后，那个号也不许被下一次自动命名捡回去。
+    m = _NAME_RE.match(ref.name)
+    if m:
+        high = max(_sequence_high(path.parent), int(m.group(1)))
+        (path.parent / SEQUENCE_FILE).write_text(str(high), encoding="utf-8", newline="\n")
+    if seed_literature:
+        # 种子只是输入区 reference/ 下的文件，不是工作区骨架；放在卡片之后投。
+        from . import seedinject as SI
 
-    pkg_dir = PC.package_dir(proj)
-    man_rel = f"{'/'.join(PC.PACKAGE_REL)}/{PC.TEX_NAME}"
-    pdf_dst = src_dir / f"main{src.suffix.lower() or '.pdf'}"
-    tex_src = src.with_suffix(".tex")
-    tex_dst = src_dir / "main.tex"
-    man_dst = pkg_dir / PC.TEX_NAME
-    clashes = [p for p in (pdf_dst, tex_dst if tex_src.is_file() else None, man_dst)
-               if p is not None and p.exists()]
-    if clashes and not force:
-        raise ProjectExists(
-            "这些落点已在盘上 ⇒ 不覆盖（只读基线是判据的分母）："
-            + ", ".join(str(p.relative_to(proj)) for p in clashes)
-            + "。要覆盖就显式 force=True")
-    src_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, pdf_dst)
-    out: dict[str, Any] = {"project": str(proj), "source": [f"source/{pdf_dst.name}"],
-                           "manuscript": "", "note": ""}
-    if tex_src.is_file():
-        pkg_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(tex_src, tex_dst)
-        shutil.copy2(tex_src, man_dst)
-        out["source"].append("source/main.tex")
-        out["manuscript"] = man_rel
-    else:
-        out["note"] = ("给的是一份 PDF、同目录没有 .tex ⇒ 只铺了只读基线；"
-                       f"可改正文要由 G 自己写进 {man_rel}（这一步不替它编正文）")
-    return out
+        SI.seed_workspace(path)
+    return card
 
 
-def create_review_project(root: str | Path, *, paper: str | Path,
-                          name: str | None = None, now: str | None = None,
-                          force: bool = False,
-                          seed_literature: bool = False) -> dict[str, Any]:
-    """正常地建一个审阅型项目：走 `resolve(start="cold")` 的守卫 + 骨架 + 铺那篇论文。
+def create_project(ref: ProjectRef, *, now: str | None = None,
+                   user_entries: tuple[UserEntry, ...] = (),
+                   seed_literature: bool = False,
+                   confirm: Any = None,
+                   only_if_missing: bool = False) -> dict:
+    """按 `ref` 初始化工作区（只补缺）并写一张项目卡。冷启动/收编才调用它。
 
-    与手抄的区别（这才是"打通"）：外来目录/已存在的目录在 `resolve` 那一层就被拒
-    （不是靠 `init --force` 绕过去）；建出来的文件夹带 `.agentflow-workspace` 与 `project.json`，
-    于是 `classify` / 产物归属 / `project list` 都认得它。
+    初始化本体是 :func:`ensure_initialized`（唯一算法）；本函数只多写项目卡。
+    卡片里逐条记 `user_entries`（名字 / 字节数 / mtime_ns）。
     """
-    # 用户自己建的目录（里面已经有东西）也走这条路：`adopt_project` 收编它、
-    # 把原有条目记进项目卡，再铺论文（口径）。
-    got = adopt_project(root, name=name, now=now, seed_literature=seed_literature)
-    proj = Path(got["project"]["path"])
-    seeded = seed_source_paper(proj, paper=paper, force=force)
-    return {"project": got["project"], "card": got["card"],
-            "seeded": seeded, "adopted": got["adopted"]}
+    fill = ensure_initialized(ref.path, confirm=confirm, now=now)
+    return _ensure_card(ref.path, ref, now=now, user_entries=user_entries,
+                        seed_literature=seed_literature,
+                        only_if_missing=only_if_missing)
+
+
+def _adoption_reason(fill: WorkspaceFill) -> str:
+    if fill.added:
+        tail = (f"；{len(fill.loose)} 个用户顶条目逐条记进项目卡" if fill.loose else "")
+        return (f"初始化完成：补了 {len(fill.added)} 个系统文件，"
+                f"原有系统文件 {len(fill.kept)} 个一个字节都没覆盖{tail}")
+    return "热启动：文件夹已是一个初始化过的工作区（系统文件齐全，只补缺 = 没有要补的）"
+
+
+def adopt_landing(path: str | Path, *, name: str | None = None, now: str | None = None,
+                  seed_literature: bool = False, confirm: Any = None,
+                  card: bool = True, only_if_missing_card: bool = False) -> dict[str, Any]:
+    """初始化一个落点并（可选）写项目卡。`init` / `project run` / `project create` 共用。
+
+    判定与动作都只有一处：:func:`ensure_initialized`。于是"有 data 表但缺标记"与
+    "只有零散文件"走的是同一条代码路径 —— 差别只在扫描结果（一个 `kept` 非空、
+    一个 `before` 为空），不在分支上。
+    """
+    base = Path(path)
+    fill = ensure_initialized(base, confirm=confirm, now=now)
+    ref = ProjectRef(name or base.name, base, True,
+                     "warm" if not fill.changed else "cold",
+                     _adoption_reason(fill), "auto", state="workspace",
+                     adopted=fill.loose)
+    card_doc = _load_card(base)
+    if card:
+        card_doc = _ensure_card(base, ref, now=now, user_entries=fill.loose,
+                                seed_literature=seed_literature and fill.changed,
+                                only_if_missing=(only_if_missing_card or not fill.changed))
+    return {"project": ref.to_dict(), "card": card_doc,
+            "adopted": [e.name for e in fill.loose],
+            "created": bool(fill.changed), "fill": fill.to_dict()}
+
+
+def adopt_project(root: str | Path, *, name: str | None = None, now: str | None = None,
+                  allow_nonempty: bool = True,
+                  seed_literature: bool = False, confirm: Any = None) -> dict[str, Any]:
+    """初始化一个用户自己建的、里面已经有东西的文件夹（收编），并写项目卡。
+
+    业主的原话：「要知道有时候用户会自己在 projects 里建文件夹，然后把几个文件丢进去，
+    就用系统开始工作的。也就是项目中除了系统成体系的产出，其他内容不会是结构化的」。
+    2026-11-30 的补充：「系统初始化时无法读出究竟哪种情况，一律扫一遍，没重名则静默
+    初始化，有则提醒，确认后补缺。」
+
+    所以这里没有"三种落点"的分支：一律走 :func:`ensure_initialized`（扫一遍 →
+    重名确认 → 只补缺），再把不属于系统默认名的顶条目逐条记进项目卡（`user_files`）。
+    原文件一个字节都不覆盖、不改写；目录记的是它下面文件字节数之和。
+
+    `allow_nonempty=False` 时才回到旧口径（拒绝有零散条目的目录）—— 那是给
+    "我要一个干净落点"的调用方留的显式档（与 `--start cold` 同义），不再是默认。
+    """
+    base = Path(root)
+    chosen = name or next_name(base)
+    land = inspect_landing(base / chosen, name=chosen)
+    if land.loose and not allow_nonempty:
+        raise ProjectNotAWorkspace(
+            f"{land.path} 里有 {len(land.loose)} 个不属于系统默认名的条目 ⇒ 这次调用要求一个"
+            "干净的落点（allow_nonempty=False）。我不会动它：一个字节都没写。"
+            "去掉这个参数（或走 --start auto）就会初始化：只补缺、原有文件一个字节都不覆盖。")
+    return adopt_landing(base / chosen, name=chosen, now=now,
+                         seed_literature=seed_literature, confirm=confirm)
 
 
 def _next_run_index(path: Path) -> int:
@@ -504,20 +777,37 @@ def _next_run_index(path: Path) -> int:
 
 def plan(root: Path | str, name: str | None = None, *, start: str = "auto",
          books_dir: str | Path | None = None, topic: str = "") -> dict:
-    """只读地说明"这次会怎么跑"（不建目录、不写字节）。给 `project plan` 用。"""
+    """只读地说明"这次会怎么跑"（不建目录、不写字节）。给 `project plan` 用。
+
+    预检也照初始化的四步说明：会补哪几个缺失的系统文件、有没有重名要先确认。
+    它不写字节，但要把"你的 PDF 会不会被动 / 要不要先确认"讲清楚。
+    """
     ref = resolve(root, name, start=start)
+    land = inspect_landing(ref.path, name=ref.name)
+    if land.needs_confirmation:
+        note = (
+            f"重名确认：盘上已有 {len(land.system_existing)} 个与系统默认同名的路径"
+            f"（{'、'.join(land.system_existing[:6])}{' …' if len(land.system_existing) > 6 else ''}）"
+            "⇒ 初始化前会先问一句；答「有问题」就退出、零写入。确认后只补缺"
+            f"（缺 {len(land.system_missing)} 个系统文件），已存在的一律不覆盖。"
+        )
+    elif land.system_missing:
+        note = (f"静默初始化：盘上没有重名，会补 {len(land.system_missing)} 个缺失的系统文件"
+                "（原有文件一个字节都不覆盖）。")
+    else:
+        note = "系统文件齐全：只补缺 = 没有要补的（不写任何字节）。"
     return {
         "projects_dir": str(Path(root)),
         "project": ref.to_dict(),
         "run_index": _next_run_index(ref.path) if ref.exists else 1,
         "books_dir": str(books_dir) if books_dir else "",
         "topic": topic,
-        "will_create": ref.mode == "cold",
+        "will_create": bool(land.system_missing),
+        "will_adopt": bool(land.loose),
+        "will_confirm": bool(land.needs_confirmation),
+        "collisions": list(land.collisions),
         "will_ingest": bool(books_dir),
-        "note": (
-            "冷启动：会新建文件夹、初始化工作区、登记书；"
-            "热启动：复用已有工作区（已登记的书按内容 hash 跳过），产物写进新的 out/run-N"
-        ),
+        "note": note,
     }
 
 
@@ -923,6 +1213,49 @@ def extract_with_model(store: Store, *, books_limit: int | None = None,
     return out
 
 
+def _run_extraction(store: Store, *, ref: ProjectRef,
+                    books_dir: str | Path | None, books_limit: int | None,
+                    extract: bool, extract_rounds: int,
+                    notes: list[str]) -> dict[str, Any]:
+    """`project run --extract` 那一步：模型读库 → 概念/关系进库；读数与台账号一起带回。
+
+    为什么单独一段（2026-12-01）：`run_project` 越过 200 行的软基线（体量判据
+    `test_repo_survey_does_not_get_worse` 只许降不许涨）。拆出来的是自成一段的
+    那一步：它在主题那一跑之前、自己开一条 `tasks` 行、失败不毁后面那一跑 ——
+    边界本来就在，只是原先写在主流程里。
+    """
+    extraction: dict[str, Any] = {}
+    if not extract:
+        return extraction
+    # 抽取这一步也要有一条自己的 `tasks` 行。
+    #
+    # 为什么：`modelclient` 按 `task_id` 把花销记进 `usage_ledger`，而
+    # `task_id=f"{ref.name}-extract"`（例如 `first-extract`）既不是合法台账号
+    # （`t-NNNN`），台账里也没有对应的行 ⇒ 用户跑完 `project run --extract` 再跑
+    # `verify`，会看到两条 `dangling_usage_task`（error）加一条
+    # `usage_task_total_mismatch`（warning）。那一撞的形态：
+    # 「刚跑成功的那一跑，自查说数据不一致」—— 那会直接毁掉用户对读数的信任。
+    extract_task = _open_extract_task(store, ref.name,
+                                      input_key=str(books_dir) if books_dir else "")
+    try:
+        extraction = extract_with_model(
+            store, books_limit=books_limit, extract_text_fn=memo_extract_fn(),
+            max_rounds=extract_rounds,
+            task_id=extract_task,
+        )
+    except Exception as exc:  # noqa: BLE001 —— 抽取失败不该毁掉后面的主题那一跑
+        extraction = {"error": f"{type(exc).__name__}: {exc}"}
+        notes.append(f"模型抽取那一步失败了（{type(exc).__name__}）⇒ 库里没有新的概念/关系；"
+                     "主题那一跑照旧，但材料只有摘录")
+    finally:
+        # 把台账号写进这一跑的结果里：用户看到"这一步花了 0.017 USD"之后，
+        # 下一步一定会问"这笔钱挂在哪条任务上"。让卡里直接有这个号，
+        # 比让人去 `tasks.json` 里按 role/action 反查可靠（并发下 role 会重复）。
+        extraction.setdefault("task_id", extract_task)
+        _close_extract_task(store, extract_task, extraction)
+    return extraction
+
+
 def run_project(root: Path | str, *, name: str | None = None, start: str = "auto",
                 topic: str, books_dir: str | Path | None = None, books_limit: int | None = None,
                 budget_usd: float = 0.5, max_calls: int = 2,
@@ -932,22 +1265,29 @@ def run_project(root: Path | str, *, name: str | None = None, start: str = "auto
                 text_store_dir: str | Path | None = None,
                 budget_usd_explicit: bool = False,
                 run_topic_fn: Any = None,
-                seed_literature: bool = False) -> dict:
-    """跑一个项目：解析工作区 → （冷启动则建）→ 登记本地书 → 端到端一次 → 记项目卡。
+                seed_literature: bool = False, confirm: Any = None) -> dict:
+    """跑一个项目：扫一遍落点 → 初始化（只补缺；有重名先确认）→ 登记本地书 →
+    端到端一次 → 记项目卡。
+
+    初始化本体是 :func:`ensure_initialized`（唯一算法，不做情况分类）；`confirm`
+    原样传给它：`None`（非交互）遇到重名补缺会抛 `ProjectNeedsConfirmation`，
+    返回 False（用户答「有问题」）抛 `ProjectInitializationRefused` —— 两种都是零写入。
 
     `budget_usd_explicit=True` 表示这个额度是调用方（CLI 的 `--budget-usd`）显式给的：
     这一趟会把它落进 `<项目根>/budget.json`（C4，见 :func:`_land_budget_register`）。
-    为什么落盘点在这里而不是调用方：冷启动的工作区是在本函数里 `create_project` 出来的，
+    为什么落盘点在这里而不是调用方：冷启动的工作区是在本函数里初始化出来的，
     在那之前往那个文件夹里写 `budget.json` 会让 `Store.init()` 的外来条目守卫判它不干净
     （新目录上先写寄存器，`run --budget-usd` 会直接以 store 错误退出）；而写晚了，
     这一趟就已经花过钱了。所以"工作区已存在、还没花钱"那个时刻只在这个函数里。
 
     `run_topic_fn` 是给测试用的接缝（不传就用真的 `runflow.run_topic`）。
-    `seed_literature=True` 只在冷启动那一趟生效：把历史真机种子投进输入区
+    `seed_literature=True` 只在这一次真的补出了骨架时投：把历史真机种子投进输入区
     `reference/`（只放文件、不写台账），读数落在返回值的 `seed` 格里。默认关。
-    返回 `{"project", "run", "result", "budget", "seed", "books_declaration"}`；
-    `result` 就是 `run_topic` 的那份字典
+    返回 `{"project", "run", "result", "budget", "seed", "books_declaration",
+    "workspace_fill"}`；`result` 就是 `run_topic` 的那份字典
     （含 `exit_code` / `reason` / `artifacts` / `spent_usd_this_run`）。
+    `workspace_fill` 是初始化的读数（`before` / `added` / `kept` / `tables_before` /
+    `tables_after`）—— 它回答"这次补了哪几个文件、原有表行数有没有变"。
 
     ## `books_dir` 要过用户声明闸（BOOKPORT ①，2026-11-21）
 
@@ -968,22 +1308,28 @@ def run_project(root: Path | str, *, name: str | None = None, start: str = "auto
 
     ref = resolve(root, name, start=start)
     notes: list[str] = []
-    # ---- 用户声明闸（BOOKPORT ①）：位置在 `create_project` 之前 ⇒ 被拒时盘上零写入
+    # ---- 用户声明闸（BOOKPORT ①）：位置在初始化之前 ⇒ 被拒时盘上零写入
     # （一个 literature 行、一个 library/ 目录、一个字节都不动），与 `search.ingest_local`
     # 的"本次零写入"是同一句承诺、同一处兑现。
     books_refusal, books_note = _books_gate(ref.path, books_dir) if books_dir else ({}, "")
     if books_note:
         notes.append(books_note)
-    if ref.mode == "cold":
-        create_project(ref, now=now, seed_literature=seed_literature)
-    # 种子读数只读地取：`create_project` 已经投过（只在新工作区投），这里再问一次是为了
+    fill = ensure_initialized(ref.path, confirm=confirm, now=now)
+    ref = ProjectRef(ref.name, ref.path, True,
+                     "warm" if not fill.changed else "cold",
+                     _adoption_reason(fill), ref.requested, state="workspace",
+                     adopted=fill.loose, collisions=ref.collisions)
+    card = _ensure_card(ref.path, ref, now=now, user_entries=fill.loose,
+                        seed_literature=seed_literature and fill.changed,
+                        only_if_missing=(not fill.changed))
+    # 种子读数只读地取：`_ensure_card` 已经投过（只在新补出骨架时投），这里再问一次是为了
     # 拿到"这一次到底投成了没有"的读数 —— 投过时 `seed_workspace` 只回 already（幂等），
     # 没投成时它会把问题原样带回来（不把坏种子折成"没有种子"）。
     seed_reading: dict[str, Any] = {}
     if seed_literature:
         from . import seedinject as SI
 
-        attempt = SI.seed_workspace(ref.path) if ref.mode == "cold" else {}
+        attempt = SI.seed_workspace(ref.path) if fill.changed else {}
         seed_reading = SI.read_seed_reading(ref.path)
         if attempt.get("problem"):
             seed_reading["problem"] = attempt["problem"]
@@ -1024,34 +1370,9 @@ def run_project(root: Path | str, *, name: str | None = None, start: str = "auto
 
     # 模型读库这一步排在主题作答之前：先把概念/关系抽进库里，
     # 主题那一跑的材料才不只是"一页摘录"，而是有图可查的知识面。
-    extraction: dict[str, Any] = {}
-    if extract:
-        # 抽取这一步也要有一条自己的 `tasks` 行。
-        #
-        # 为什么：`modelclient` 按 `task_id` 把花销记进 `usage_ledger`，而
-        # `task_id=f"{ref.name}-extract"`（例如 `first-extract`）既不是合法台账号
-        # （`t-NNNN`），台账里也没有对应的行 ⇒ 用户跑完 `project run --extract` 再跑
-        # `verify`，会看到两条 `dangling_usage_task`（error）加一条
-        # `usage_task_total_mismatch`（warning）。那一撞的形态：
-        # 「刚跑成功的那一跑，自查说数据不一致」—— 那会直接毁掉用户对读数的信任。
-        extract_task = _open_extract_task(store, ref.name,
-                                          input_key=str(books_dir) if books_dir else "")
-        try:
-            extraction = extract_with_model(
-                store, books_limit=books_limit, extract_text_fn=memo_extract_fn(),
-                max_rounds=extract_rounds,
-                task_id=extract_task,
-            )
-        except Exception as exc:  # noqa: BLE001 —— 抽取失败不该毁掉后面的主题那一跑
-            extraction = {"error": f"{type(exc).__name__}: {exc}"}
-            notes.append(f"模型抽取那一步失败了（{type(exc).__name__}）⇒ 库里没有新的概念/关系；"
-                         "主题那一跑照旧，但材料只有摘录")
-        finally:
-            # 把台账号写进这一跑的结果里：用户看到"这一步花了 0.017 USD"之后，
-            # 下一步一定会问"这笔钱挂在哪条任务上"。让卡里直接有这个号，
-            # 比让人去 `tasks.json` 里按 role/action 反查可靠（并发下 role 会重复）。
-            extraction.setdefault("task_id", extract_task)
-            _close_extract_task(store, extract_task, extraction)
+    extraction = _run_extraction(store, ref=ref, books_dir=books_dir,
+                                 books_limit=books_limit, extract=extract,
+                                 extract_rounds=extract_rounds, notes=notes)
 
     spec = spec_from_env()
     if not spec.configured:
@@ -1115,6 +1436,7 @@ def run_project(root: Path | str, *, name: str | None = None, start: str = "auto
 
     return {"project": ref.to_dict(), "run": record.to_dict(), "result": result,
             "budget": budget_landing, "seed": seed_reading,
+            "workspace_fill": fill.to_dict(),
             # 空 dict = 这一趟没有给 `books_dir`、或它过了声明闸（放行）；
             # 非空 = 这一批书的受控拒读数（`kind` / `declaration_state` / `undeclared` …）。
             "books_declaration": books_refusal}
@@ -1126,8 +1448,8 @@ def run_project(root: Path | str, *, name: str | None = None, start: str = "auto
 
 
 def selftest() -> int:
-    """七条：默认命名递增 / 不重用已删号 / auto 冷热 / 显式 cold 撞车报错 /
-    显式 warm 缺目录报错 / 存在但非工作区报错 / plan 不写字节。"""
+    """八条：默认命名递增 / 不重用已删号 / auto 冷热 / 显式 cold 撞车报错 /
+    显式 warm 缺目录报错 / 有零散文件 ⇒ 初始化（只补缺、原文件不动） / plan 不写字节。"""
     import tempfile
 
     print("=" * 72)
@@ -1178,11 +1500,14 @@ def selftest() -> int:
         junk = root / "project7"
         junk.mkdir()
         (junk / "别的东西.txt").write_text("x", encoding="utf-8", newline="\n")
-        try:
-            resolve(root, "project7", start="auto")
-            problems.append("存在但不是工作区时应当报错")
-        except ProjectNotAWorkspace as exc:
-            print(f"[7] 存在但不是工作区 -> ProjectNotAWorkspace：{str(exc)[:60]}…")
+        ref7 = resolve(root, "project7", start="auto")
+        print(f"[7] 存在但不是工作区 -> mode={ref7.mode} "
+              f"adopted={[e.name for e in ref7.adopted]}")
+        if ref7.mode != "cold" or [e.name for e in ref7.adopted] != ["别的东西.txt"]:
+            problems.append(f"有零散文件的目录应当按初始化（只补缺）：{ref7.to_dict()}")
+        adopt_landing(junk, name="project7", now="2026-01-01T00:00:00+08:00")
+        if not (junk / "别的东西.txt").is_file():
+            problems.append("初始化之后用户的文件不见了")
 
         before = sorted(p.name for p in root.iterdir())
         p = plan(root, None, start="auto", books_dir="D:\\books", topic="谱不决定图")

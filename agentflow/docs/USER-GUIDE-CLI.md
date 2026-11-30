@@ -1115,8 +1115,8 @@ projects 落点 …\ws\projects
 EXIT=0
 ```
 
-`project` 另外四条：`plan`（只说怎么跑、不写字节）/ `run`（真跑）/ `create`（建审阅型
-项目，`--paper` 给那篇外部论文）/ `rebuild-run-index`（建网页读的趟次索引，幂等）。
+`project` 另外四条：`plan`（只说怎么跑、不写字节）/ `run`（真跑）/ `create`（只建工作区，
+不跑模型）/ `rebuild-run-index`（建网页读的趟次索引，幂等）。
 
 **不花钱建一个项目工作区**（不给 `--topic` 就只做登记与冷启动，不跑模型）：
 

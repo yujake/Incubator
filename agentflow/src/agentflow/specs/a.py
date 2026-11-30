@@ -253,7 +253,7 @@ LIT_CHAIN_READBACK_AND_EXTRACT = (
     "那一份清单读回来（`request_id=\"*\"` 的全表视图只回答「还剩几条待裁」，不记回执；"
     "缺回读 ⇒ 判完之后那一步提交整批受控拒 `no_readback`）；再抽读："
     "`text.extract(lit_id=\"cand:000000\", path=<那份文件的绝对路径>)` —— `path` 必填"
-    "（缺了 `no_target`），相对路径按 `library/` 解、工作区里的文件（`source/` / "
+    "（缺了 `no_target`），相对路径按 `library/` 解、工作区里的文件（`reference/` / "
     "`downloads/`）要给绝对路径（相对路径会被 `legacy_layout` 拒）；槽位号由 "
     "`lit.stage_add` 分配，形如 `000000`；别自己拼前缀。"
 )
@@ -370,8 +370,8 @@ SPEC = AgentSpec(
             # 这一段每一句都能指到实现：dry_run 的"只算不写"是 search.ingest_local 的
             # description 原话，判收闸在 litstage / litavail（这一段是提示词引导，不加词表阈值，
             # 也不动任何落库路径）。
-            "**工作区里已有的文献不是「已入库」**：`library/` 或 `source/` 下躺着 `.pdf` 而"
-            "下躺着 `.pdf`、`data/literature.json` 没有它们时，默认走三段："
+            "**工作区里已有的文献不是「已入库」**：`library/` 或 `reference/` 下躺着 `.pdf`、而"
+            "`data/literature.json` 没有它们时，默认走三段："
             "① **发现** —— `search.ingest_local(books_dir=\"library\", "
             "dry_run=True)` 只算 sha256 / 页数 / 文本层，零写入（`ingested` 只是预告，"
             "不是入库；发现档不受声明限制）；"

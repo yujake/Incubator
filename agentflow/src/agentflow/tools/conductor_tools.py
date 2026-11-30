@@ -810,7 +810,7 @@ def conductor_cancel(_conductor, reason: str = "user", detail: str = "") -> Tool
 
 @tool(
     "conductor.ensure_project",
-    '冷/热启动：start=auto|cold|warm，回四态与 mode。cold 才建目录；warm 必须已是工作区。已在项目里又没给 projects_dir ⇒ 拒，别另建',
+    '冷/热/收编：start=auto|cold|warm；auto 落非空非工作区 ⇒ 收编（不覆盖）；cold 要不存在；warm 须已是工作区；已在项目里又没给 projects_dir ⇒ 拒',
     {
         "type": "object",
         "properties": {
@@ -834,7 +834,15 @@ def conductor_cancel(_conductor, reason: str = "user", detail: str = "") -> Tool
 def conductor_ensure_project(store, project_name: str = "", start: str = "auto",
                              books_dir: str = "", books_limit: int | None = None,
                              projects_dir: str = "") -> ToolResult:
-    """工具体：冷/热启动由主控决定，四态如实返回（不替它猜）。
+    """工具体：冷/热/收编由主控决定，四态如实返回（不替它猜）。
+    ## 非空、非工作区的落点：收编，不是拒（业主 2026-11-30 的统一口径）
+
+    `start="auto"` 落到一个存在、非空、又不是本框架工作区的文件夹 ⇒ 与 CLI 的
+    `init` / `project run` / `project create` 走同一份判定（`projects.inspect_landing`）
+    与同一份动作（`projects.create_project(adopt=True)`）：写 `.agentflow-workspace` +
+    `project.json`，把原有条目逐条记进项目卡（名字 / 字节数 / mtime_ns），一个字节都不
+    覆盖，再补表。只有"里面已有另一套框架表且与这次要写的表冲突"才受控拒（点名哪张
+    表哪几行），拒时零写入。
     ## 为什么"已经在项目里"要直接拒（2026-10-02 真机读数逼出来的守卫）
     `projects_dir` 的缺省不是当前工作区，而是 `projects.projects_dir(None)`—— 一个与工作区无关的默认落点（本机读数 `projects/`，工作区根相对；
     `projects.DEFAULT_PROJECTS_DIR` 是"由本包位置推出的工作区根 + `projects/`"，也可用设置文件的 `workspace.projects_dir` 覆盖）。
@@ -898,13 +906,13 @@ def conductor_ensure_project(store, project_name: str = "", start: str = "auto",
             payload = {k: v for k, v in refusal.items() if k != "message"}
             return fail(refusal["message"], **payload)
     ref = P.resolve(root, project_name or None, start=start)
+    # 初始化只有一条算法（`projects.ensure_initialized`：扫一遍 → 重名则确认 → 只补缺）。
+    # 这里不另判"老工作区 / 继承来的 / 散落文件"：三种情形都由扫描结果自然决定。
+    got = P.adopt_landing(ref.path, name=ref.name, now=None,
+                          only_if_missing_card=(ref.mode != "cold"))
+    created = bool(got["created"])
     state, why = P.classify(ref.path)
-    created = False
     ingested: dict[str, Any] = {}
-    if ref.mode == "cold":
-        P.create_project(ref, now=None)
-        created = True
-        state, why = P.classify(ref.path)
     if books_dir:
         from ..locallib import ingest_directory
         from ..store import Store
@@ -914,7 +922,8 @@ def conductor_ensure_project(store, project_name: str = "", start: str = "auto",
         rep = ingest_directory(store_, books_dir, limit=books_limit,
                                note=f"{ref.name} 登记本地藏书（主控 M）")
         ingested = rep.to_dict()
-    data = {"name": ref.name, "path": str(ref.path), "mode": ref.mode,
+    mode = str(got["project"]["mode"])
+    data = {"name": ref.name, "path": str(ref.path), "mode": mode,
             "requested": ref.requested, "state": state, "why": why,
             "created": created, "ingested": ingested}
     return ok(data, **data)
@@ -1521,7 +1530,9 @@ def conductor_acceptance(store, project_dir: str = "", rel_path: str = "",
                                            "—— 传 out/package 目录会把 out/package 拼两次；不给 ⇒ "
                                            "论文那一格是 unknown）"},
             "report_path": {"type": "string",
-                            "description": "报告路径（不给 ⇒ 报告形状那一格是 unknown）"},
+                            "description": "**可选**的工作报告路径（工作区相对）：只算交付本体"
+                                           "里的一件。报告已不是交付约定（交付 = 这一趟的 "
+                                           "`final`）⇒ 不给是正常的"},
             "cap_usd": {"type": "number", "minimum": 0,
                         "description": "这一趟的成本上限（美元）—— 内容级验收的"
                                        "「在成本上限内」那一格用它判；不给 ⇒ 那一格是"
@@ -1577,9 +1588,13 @@ def conductor_acceptance(store, project_dir: str = "", rel_path: str = "",
              "`closable` 是给调用方的那个布尔（会不会交）；"
              "M 给了判据 ⇒ 那一次调用把它落到 `out/report/m-verdicts.jsonl`"
              "（运行外那一趟/发布门读同一份），落盘结果在 `verdict_written` 里；"
-             "status 的键是八格检查（contradictions/load_bearing/report_shape/"
+             "status 的键是八格检查（contradictions/load_bearing/delivery/"
              "user_pending/substance/acceptance/artifact_ledger/literature_pending），"
              "值是三态之一（通过 / 拦住 / 没查成）；"
+             "`delivery` 那一格给的是这一趟的交付读数：收件人（`to`=用户）、"
+             "`delivered`（投递，含 `delivered_at`）与 `read`（已读三态）两格，"
+             "外加 `bodies`（交付本体：`final` / `documents` 行 / `main.tex`+`main.pdf`），"
+             "**报告文件不再是交付物**（2026-11-30：`final` 是第一类载体）；"
              "`paper` 不是门的一格：它落在 `readings.paper`（verdict 四档），由 M 判断该不该出论文；"
              "acceptance 那一格的 readings 里逐行给出：判据号、名称、受控档位、阈值、"
              "台账现算值、是否满足（不满足的那几行同时进 findings）；"

@@ -429,13 +429,19 @@ def _attack_rounds(plans: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _interjections(root: str | Path) -> dict[str, Any]:
-    """集体插话的读数（`draft/39` §3.11 二 D07）：发出几条、被读了几次、有没有改变做法。"""
+    """集体插话的读数（`draft/39` §3.11 二 D07）：发出几条、被读了几次。
+
+    框架不再判断插话的类型（2026-11-30 业主裁定：「用词表触发是错误的！！去除这个设计！！
+    应该 M 自己分析用户语义做这些」）：判断权在 M，所以这里不再有"叫停类"这一档，也不再有
+    "收到之后有没有改变做法"的专档（它当年只对框架判成叫停的那一类落读数，而那一类恒为空）。
+
+    存量会话里的旧行照样读得动：旧行里"框架自己判出来的那一格"与那份叫停专档只当历史数据，
+    不读、不折算 —— 于是旧行落进"未知"，而不是被折成某一类结论（折成 false 等于替 M 判了）。
+    """
     from . import sessions as _SESS
 
     sent: list[dict[str, Any]] = []
     seen = 0
-    changed = 0
-    unchanged = 0
     for info in _SESS.list_sessions(root):
         events, problems = _SESS.read_session(root, str(info.get("sid") or ""))
         if problems:
@@ -444,17 +450,10 @@ def _interjections(root: str | Path) -> dict[str, Any]:
             if e.get("kind") == "agent_interjection":
                 sent.append({"id": str(e.get("interjection_id") or ""),
                              "from": str(e.get("from") or ""), "to": str(e.get("to") or ""),
-                             "subject": str(e.get("subject") or ""),
-                             "is_stop": bool(e.get("is_stop"))})
+                             "subject": str(e.get("subject") or "")})
             elif e.get("kind") == "agent_interjection_seen":
                 seen += 1
-            elif e.get("kind") == "agent_interjection_effect":
-                if e.get("changed_action") is True:
-                    changed += 1
-                else:
-                    unchanged += 1
-    return {"sent": len(sent), "seen_events": seen, "changed_action": changed,
-            "unchanged_action": unchanged, "recent": sent[-RECENT_LIMIT:]}
+    return {"sent": len(sent), "seen_events": seen, "recent": sent[-RECENT_LIMIT:]}
 
 
 def _row_time(row: Mapping[str, Any]) -> str:
@@ -632,9 +631,8 @@ def render_status_markdown(report: Mapping[str, Any]) -> str:
         + (f"；**没有产物的轮次 {report['attack_rounds']['no_product_count']} 条**"
            f"（{report['attack_rounds']['no_product_rounds']}）"
            if (report.get("attack_rounds") or {}).get("no_product_count") else ""),
-        f"- 集体插话：发出 {report['interjections']['sent']} 条、被读 {report['interjections']['seen_events']} 次；"
-        f"其中改变做法 {report['interjections']['changed_action']} 次 / 未改变 "
-        f"{report['interjections']['unchanged_action']} 次",
+        f"- 集体插话：发出 {report['interjections']['sent']} 条、被读 "
+        f"{report['interjections']['seen_events']} 次",
         # EE-04：官能机械半进报告（同一份读数既写 .json 也写 .md —— 只写一边等于"落盘了但没人看得见"）。
         f"- 官能机械半：猜想卫生 {hygiene.get('verdict') or '（没读数）'}"
         f"（{len(hygiene.get('findings') or [])} 条读数）；"

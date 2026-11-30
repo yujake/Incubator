@@ -95,10 +95,19 @@ PERIODIC_STATES: tuple[str, ...] = ("running", "stopped", "until_reached", "canc
 #:   返回的那个 Timer 对象）。
 WAIT_FOR_KINDS: tuple[str, ...] = ("agent", "task", "program")
 
-#: 到点判定的五种触发。它们可以同时成立（等时间 + 等谁，先到者报醒）；
+#: 到点判定的触发。它们可以同时成立（等时间 + 等谁，先到者报醒）；
 #: `program_exit` 是程序计时器那一档：程序结束（成功/失败/超时/被杀）就是它到点。
+#:
+#: `inbox` 是"因收件箱有未读而打掉"这一档（2026-11-30，X-0 止血）：
+#: `clockwakes._knock_lifeline` 把兜底表转成 `fired` 时写的就是它，理由只有一句 ——
+#: 收件箱里有未读的来信（投递侧 `sweep_lifelines` 认的那一格）。它不是"时间到了"，
+#: 而是"为什么被打掉"；与另外五个值同住这张表，是因为 `Timer.triggered_by` 只认这张表
+#: （`clocktimer.Timer.__post_init__`）：值不在表里，构造当场拒收 ⇒ `TimerBook.load`
+#: 跳过那一行并留下 `load_error` ⇒ `require_loaded` / `save` 双双抛 `ClockStateError`，
+#: 整份时钟账从下一个进程起既读不成也写不回。所以它是必须能往返的落盘取值，
+#: 不是只活在内存里的读数。
 DUE_TRIGGERS: tuple[str, ...] = ("deadline", "target_closed", "target_event", "cap",
-                                 "program_exit")
+                                 "program_exit", "inbox")
 
 #: "为什么醒了"的受控词表（业主 2026-10-25 的 `woke_reason`）：
 #: 等到了对方的事件 / 对方收口 / 到点没等到 / 被等对象已销号 / 程序跑完了。

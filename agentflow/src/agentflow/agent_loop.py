@@ -166,19 +166,9 @@ JSON_TAIL = (
     '{"final": "<结论>", "evidence": ["<你实际用到的 id>"]}'
 )
 
-#: 公共频道（公告栏）的历史写法。写入口不再接受它（见 :func:`_broadcast_retired_refusal`）：
-#: 2026-11-16 工具面退场（`conductor.broadcast` 那个工具全面退场）、2026-11-20 通道面一起退
-#: （业主口径「确认没用的东西就删，不要保留」+「收件人必须是实例」）、2026-11-25 连写侧代码
-#: 一起删（业主「删代码，不设闸」）。
-#: 它今天只剩两件事，两件都不是"一条通道"：
-#: ① 读旧数据时把历史行（`to=ALL` / legacy `#public`）折成同一个值（:func:`_legacy_all`，
-#:    读侧折算不许删）；
-#: ② 让写入口那道受控拒绝认得出这个写法（:func:`_is_all_recipient`）—— 认得出才拒得掉。
-#: 2026-11-25 复核（CLEAN-AUDIT）：今天没有任何一条生产写入会以这个值当收件人落盘。
-#: 框架自己的 `send_message(by_framework=True)`（叫停那一路）已随 `conductor.stop` 改成
-#: 沿边逐层下发而没有调用点；`_dispatch_notify` 给"多目标 + 模型没填 to"补的缺省 `"ALL"`
-#: 与 `_derived_dispatch_notify` 的两处兜底都会一路撞到受控拒绝（零落盘）；插话那条通道
-#: 的同名参数两个合法取值最终都落 `to="M"`。
+#: 公共频道的历史写法：**只读旧数据 + 写入口认得出才拒得掉**，写侧不再产生它。
+#: 读侧折算在 :func:`_legacy_all`，拒信识别在 :func:`_is_all_recipient`；退场来历
+#: 只说一次，见 :func:`_broadcast_retired_refusal` 的 docstring。
 ALL = "ALL"
 
 #: 广播通道退场的受控拒绝码（写入口 `message` / `handoff` 共用一份）。
@@ -192,11 +182,12 @@ _BROADCAST_RETIRED_HOW_TO_FIX = (
 
 
 def _legacy_all(token: Any) -> str:
-    """读旧数据时把 legacy 写法折算成 `ALL`。
+    """**只读旧数据**：把 legacy `#public` 折算成 `ALL`（历史行里的那个写法）。
 
-    只为读旧数据，不再产生新写法：历史会话里落过那个 legacy 字面量的 `to`
-    （旧实现按它判公共频道），读侧折过来就够；写侧一律写 `ALL`，
-    本模块再没有第二种写法，也没有任何"两种写法等价"的分支。
+    写侧不再产生任何一种"给所有人"的写法（2026-11-16 工具面 / 2026-11-20 通道面 /
+    2026-11-25 写侧代码），所以这里没有"写前归一"的调用点；它只服务
+    `read_messages` / `read_interjections` / `message_source` 那几条读口，以及
+    `_is_all_recipient` 的拒信识别（认得出旧写法才拒得掉）。
     """
     want = str(token or "").strip()
     return ALL if want.lower() == "#public" else want
@@ -1979,28 +1970,29 @@ class LoopRun:
 
 # ------------------------------------------------------------------ 消息
 # ------------------------------------------------------------------ 集体插话
-#: 插话里"叫停类"的那一档：只有它额外落"谁在第几步收到、有没有改变做法"的读数
-#: （`draft/39` §3.11 二 D07 第 3 条）—— 全量插话都落读数会让这一格淹掉。
-INTERJECTION_STOP_MARKERS: tuple[str, ...] = ("叫停", "停止", "停止指令")
+#: 2026-11-30 业主裁定（逐字）：「用词表触发是错误的！！去除这个设计！！应该 M 自己分析用户
+#: 语义做这些」⇒ 写入侧不分类：插话事件里只有"用户说了什么"，没有"框架判出来这是不是
+#: 叫停"的那一格。判断权在 M —— 它读正文语义，自己决定要不要调 `conductor.stop`。
+#: 为什么那条词表注定失效（历史读数）：web 端的插话 subject 恒为「用户插话」，语义全在 body；
+#: 旧实现只扫 subject ⇒ 写在正文里的"优雅停止""停止真机"永远匹配不上，那一格恒落 false，
+#: 而由它驱动的那份"有没有改变做法"的读数在各趟里恒为 0 条。
 
 
 def send_interjection(session_root: Path, *, sender: str, subject: str, body: str,
-                      to: str = "ALL", sid: str | None = None) -> tuple[str, str]:
+                      to: str = S.CONDUCTOR_ROLE,
+                      sid: str | None = None) -> tuple[str, str]:
     """写一条插话：只有用户能发，只有主控 M 会收到（所有者 2026-10-08 裁定）。返回 `(编号, 问题)`。
 
-    逐字：「插话只有 M 可能受到用户的插话，处理学 dsh。」⇒ 这条通道收窄成用户 → M 一条，对应 DSH 里"人在中途
-    说话、在最近步边界被 steer"那一档（`draft/84` §8.3）；同伴之间传话走留言/交接手稿（`draft/85` §2.1 的工
-    作项）。权限判据落在这一层：拒绝时零写入并给一条可执行的说明。
+    逐字：「插话只有 M 可能受到用户的插话，处理学 dsh。」⇒ 这条通道收窄成用户 → M 一条，
+    对应 DSH 里"人在中途说话、在最近步边界被 steer"那一档（`draft/84` §8.3）；同伴之间
+    传话走留言/交接手稿（`draft/85` §2.1 的工作项）。权限判据落在这一层：拒绝时零写入
+    并给一条可执行的说明。
 
-    历史（免得后人以为这条通道一直这么窄）：`draft/39` §3.11 二 D07，用户 2026-10-05 的口径是"广播改成集体插
-    话发送"；T18 收窄它之后 `conductor.stop(notify=True)` 的叫停广播改回留言（见 `conductor_tools`）。插话的
-    送达方式（下一步开头单列一段【插话】、不打断当前步）一个字没改。编号由脚本按会话内顺序发（`i-0001`…），
-    模型不许自己编号。
+    送达方式（下一步开头单列一段【插话】、**不打断当前步**）一个字没改。编号由脚本按
+    会话内顺序发（`i-0001`…），模型不许自己编号。
 
-    `to` 这一个是历史参数、今天不改变落盘（2026-11-25 复核）：它只被下面那句"只送给主控"的准入
-    判据用到，两个合法取值（`"ALL"` / `S.CONDUCTOR_ROLE`）最终都落 `"to": S.CONDUCTOR_ROLE`。
-    默认值写成 `"ALL"` 是 D07 那一版"集体插话"留下的形状，不是一条公共频道 —— 收件人永远是 M。
-    要删这个参数得连调用方一起改（`cli.py` 显式传 `to=`，`startup.speak` 走缺省），不在本轮写面。
+    `to` 只为兼容旧调用点而留：缺省就是主控，也只接受主控（写侧不再有 `ALL` 缺省，
+    也不再收 `ALL`）。它不改变落盘 —— 事件里的收件人恒为 `S.CONDUCTOR_ROLE`。
     """
     # 传进来的必须是工作区根：`sessions/` 由本函数自己拼（`sessions.append` 里那段）。
     # 传 `sessions/` 不会报错 —— 它会安安静静写出 `<工作区>/sessions/sessions/<sid>.jsonl`，
@@ -2015,8 +2007,8 @@ def send_interjection(session_root: Path, *, sender: str, subject: str, body: st
         return "", (f"插话只有用户能发（所有者 2026-10-08：「插话只有 M 可能受到用户的插话」），"
                     f"收到 sender={who!r}。角色之间的传话走留言（`message.send`）或交接手稿 —— "
                     "那两条都有收件人可查的落点，插话没有。")
-    target = str(to or "ALL").strip()
-    if target not in (S.CONDUCTOR_ROLE, "ALL"):
+    target = str(to or S.CONDUCTOR_ROLE).strip()
+    if target != S.CONDUCTOR_ROLE:
         return "", (f"插话只送给主控（{S.CONDUCTOR_ROLE}），收到 to={target!r} —— "
                     "所有者 2026-10-08：只有 M 会收到用户的插话。要指定别的角色请用 `message.send`。")
     events, problems = SS.read_session(session_root, sid=sid)
@@ -2024,9 +2016,7 @@ def send_interjection(session_root: Path, *, sender: str, subject: str, body: st
     iid = f"i-{S.format_id(n)}"
     payload = {"kind": "agent_interjection", "interjection_id": iid, "from": str(sender),
                "to": str(S.CONDUCTOR_ROLE), "subject": str(subject or ""),
-               "body": str(body or ""),
-               # 叫停类要额外落读数（见 `INTERJECTION_STOP_MARKERS`）
-               "is_stop": any(m in str(subject or "") for m in INTERJECTION_STOP_MARKERS)}
+               "body": str(body or "")}
     # 先投收件箱、再落会话事件：事件要带上"这一份投没投成"的三档读数
     # （`inbox_state`），所以不能先落盘再补 —— 那两格永远进不了盘。
     inbox, inbox_problem = _deliver_interjection_to_inbox(
@@ -2035,8 +2025,8 @@ def send_interjection(session_root: Path, *, sender: str, subject: str, body: st
         payload["inbox_item_id"] = inbox
         payload["inbox_state"] = "delivered"
         failure = ""
-        # 送达语义仍在会话事件那一侧（下一步开头单列【插话】段，E7 判据钉着它，
-        # 还带 `changed_action` 读数）；收件箱那一条是**送达收据**，不重复正文。
+        # 送达语义仍在会话事件那一侧（下一步开头单列【插话】段，E7 判据钉着它）；
+        # 收件箱那一条是**送达收据**，不重复正文。
         # 所以这里**不**标 seen：标了就等于把插话从"未读"里摘掉，模型那一段就没了。
     else:
         payload["inbox_state"] = ("no_conductor" if "没有正在跑的主控" in inbox_problem
@@ -2137,29 +2127,18 @@ def mark_interjections_seen(session_root: Path, role: str, ids: list[str], *,
 
 
 def _interjection_block(items: list[Mapping[str, Any]]) -> str:
-    """插话在简报里的那一段：摆在最显眼的位置，并标明优先级。"""
+    """插话在简报里的那一段：摆在最显眼的位置，并标明优先级。
+
+    这一段对所有插话同一形状：框架不再判断插话的类型（2026-11-30 业主裁定：词表触发是
+    错误的），所以这里既不标"这一条是叫停"，也不写"你必须调哪个工具"的指令块 —— 判断权在 M。
+    它只把用户说的原话念到，改不改做法、要不要停，由 M 按语义自己定。
+    """
     lines = ["", "=" * 60,
              "【插话】以下是用户/主控发给你的插话，**优先于你自己的计划**（收到它不代表"
              "当前这一步被中断：这一步照常做完，但做之前先按它调整做法）："]
-    stops: list[Mapping[str, Any]] = []
     for it in items:
-        mark = "（叫停类）" if it.get("is_stop") else ""
-        lines.append(f"- [{it.get('interjection_id')}]{mark} 来自 {it.get('from')}："
+        lines.append(f"- [{it.get('interjection_id')}] 来自 {it.get('from')}："
                      f"{it.get('subject')} —— {_clip(str(it.get('body') or ''), 400)}")
-        if it.get("is_stop"):
-            stops.append(it)
-    if stops:
-        # 业主 2026-10-17 的裁定（逐字）："优雅停是主控的工具/动作 —— 用户表达出意思，
-        # 主控就会启动 `conductor.stop`"。所以叫停类插话必须把**动作**写进块里：
-        # 只说"叫停"不会让主控去调工具（真机 web-mini-2 实测：它改成
-        # `clock.wait_any` 等孩子回来，等于把叫停读成"再等等"）。
-        lines.append("")
-        lines.append("【这一条是叫停 —— 你必须做的动作，不许用「等孩子」顶替】：")
-        lines.append("① 立刻调 `conductor.stop`（优雅停：框架会把这一趟没做完的任务与委托"
-                     "翻成 block，并把停机开关落盘）；")
-        lines.append("② 然后调 `conductor.guide` 让在跑的子代理收敛（不要强杀）；")
-        lines.append("③ 孩子回来或宽限期到，就按 `final` 收工，把未完成项如实写进交付说明。")
-        lines.append("停机开关已由框架落下（这一条的用户意图不需要你再确认一遍）。")
     lines.append("=" * 60)
     return "\n".join(lines) + "\n"
 
@@ -2269,12 +2248,8 @@ def message_source(record: Mapping[str, Any]) -> dict[str, str]:
     为真，即 `_emit_settlement` 那一类）、`broadcast`（`channel == "public"`）、`user`（发信人是用户/主控以
     外的用户频道）、`message`（其余：角色之间的一条普通留言）。
 
-    `broadcast` 这一档 2026-11-20 起只剩读历史数据一种来源：广播通道退场之后，代理的
-    写入口（`message` / `handoff`）不再接受 `to=ALL`（受控拒绝 `broadcast_retired`）⇒
-    新写入不再产生 `channel="public"` 的代理留言。框架自己的通报（`by_framework=True`，
-    叫停那一路）走上面第一支、读数是 `subagent-settled`，不落进 `broadcast`。所以这一支
-    保留是为了旧行（`projects/*/sessions/*.jsonl` 里 2026-11-20 之前的 public 消息）读得出来，
-    不是给新写入用的。
+    `broadcast` 这一档只读历史数据：新写入不再产生 `channel="public"`（退场来历见
+    :func:`_broadcast_retired_refusal`），保留它是为了让 2026-11-20 之前的旧行读得出来。
     """
     channel = str(record.get("channel") or "")
     sender = str(record.get("from") or "")
@@ -2296,8 +2271,7 @@ def send_message(session_root: Path, *, sender: str, to: str, subject: str, body
     """发一条消息（append-only）。返回 `(msg_id, 问题)`。
 
     收件人这一层不做判据：`to` 原样落盘，能不能发在写入口（:func:`_broadcast_retired_refusal`
-    与寻址那两道）。`to=ALL` 因此不会由这里"变成一条公共频道"—— 写入口在调本函数之前就把它
-    受控拒绝了，`channel` 也在下面写死成 `private`（读旧的 `channel="public"` 行是读侧的事，
+    与寻址那两道）。`channel` 写死成 `private`（读旧的 `channel="public"` 行是读侧的事，
     见 :func:`message_source`）。
 
     编号口径：取现有最大号 + 1（`draft/83` D79）。旧写法"数一数有多少条 `agent_message` 再加一"在正常
@@ -2310,9 +2284,8 @@ def send_message(session_root: Path, *, sender: str, to: str, subject: str, body
     `escalation{need,kind,evidence}`；不另发一条事件，因为收件箱是按 `agent_message` 收的（:func:
     `read_messages` 只认这一种 kind），"父收到了"与"父拿到细节"必须是同一条。
 
-    `to` 原样落盘（本函数不折算）：盘上的规范写法只有 `ALL` 一种，legacy 那个字面量只在
-    读侧由 :func:`_legacy_all` 折算（见 `read_messages`）—— 写侧没有第二种写法，也就没有
-    "落盘前先归一"这一步。改前这里那句"`to` 先过 `_legacy_all`"是过期的：代码从来是原样写。
+    `to` 原样落盘：历史写法 `#public` 只在读侧由 :func:`_legacy_all` 折算，写侧没有
+    "落盘前先归一"这一步。
     """
     events, _problems = SS.read_session(session_root, sid=sid)
     used = [str(e.get("msg_id") or "") for e in events if e.get("kind") == "agent_message"]
@@ -2676,6 +2649,11 @@ def _wake_event_payload(events: Any) -> dict[str, Any]:
                       if str(r.get("timer_id") or "")],
         "waiting_on": [str(r.get("wait_for") or "") for r in rows
                        if str(r.get("wait_for") or "")],
+        # 时钟侧的既有取值：`"inbox"` = 收件箱来信打掉兜底表（`_knock_lifeline`），
+        # `"target_event"` / `"deadline"` 一类 = 到点判定。唤醒标记消费后就不在盘上了，
+        # 这一格让"被什么叫醒的"事后还能从会话事件里复算（含 Web UI 的面板）。
+        "triggered_by": [str(r.get("triggered_by") or "") for r in rows
+                         if str(r.get("triggered_by") or "")],
         "waited_sec": round(max(waited) if waited else 0.0, 3),
         "reasons": [str(r.get("purpose") or r.get("reason") or r.get("message") or "")[:200]
                     for r in rows],
@@ -4345,12 +4323,6 @@ def _with_notify(payload: dict[str, Any], raw: Mapping[str, Any]) -> dict[str, A
     return {**payload, "notify": raw.get("notify")}
 
 
-#: 「给所有人」只有一个写法：`ALL`。这一格是它唯一的判据来源 ——
-#: `_is_all_recipient` / `_known_recipient` / `_recipient_for_channel` 三处都从这里取，
-#: `message` / `handoff` / `notify` 三条通道也都调它们 —— 不许再各写一份。
-#: 旧数据里那个 legacy 写法只在 `_legacy_all` 一处被折算（读侧兼容，写侧不再产生）。
-
-
 def _is_all_recipient(token: Any) -> bool:
     """这个写法是不是"给所有人"（`ALL`，大小写不敏感；legacy 写法折算后也算）。
 
@@ -4361,39 +4333,21 @@ def _is_all_recipient(token: Any) -> bool:
 
 
 def _broadcast_retired_refusal(*, to: Any, shape: str) -> dict[str, Any]:
-    """写入口对 `to=ALL` 的受控拒绝（`{}` = 放行）。
+    """写入口对 `to=ALL` 的受控拒绝（`{}` = 放行）—— 唯一一处产生 `broadcast_retired`。
 
-    这是广播通道退场后唯一一处产生结构化 `broadcast_retired` 拒绝（`refused=...`）的判据：
-    三个发出口都先问它，谁也不许自己写一份"收件人是不是广播"的比对（同
-    :func:`_is_all_recipient` 的口径，旧写法 `#public` / 小写 `all` 也算）。它之前还有一道
-    形状闸（:func:`notify_shape_problem`）会在 `notify.to` 上先点名这个码，但那一处只回一句
-    形状问题（没有 `refused` 结构，也不落盘）—— 两处的分工是"形状不对"与"收件面不存在"。三个调用点（2026-11-25 逐个核过）：
+    三个发出口（`_do_message` / `_outbound_hook` / `_do_handoff`）都先问它，谁也不许
+    自己写一份"收件人是不是广播"的比对（判据是 :func:`_is_all_recipient`，旧写法
+    `#public` / 小写 `all` 也算）。框架自己也不再补 `ALL` 缺省：`_dispatch_notify` /
+    `_derived_dispatch_notify` 的多目标留痕改成逐目标拆条或交给主控。
 
-    1. `_do_message`  —— 模型写 `{"message": {"to": "ALL"}}` 时它先撞这道闸；
-    2. `_outbound_hook` —— 同一份载荷在秘书那一道之前先撞它（于是拒因码只有一条，
-       不会因为"正文有没有点名"落到两个码上）；
-    3. `_do_handoff` —— 模型写 `{"handoff": {"to": "ALL"}}`，以及框架自己在
-       `_dispatch_notify` / `_derived_dispatch_notify` 里给多目标 notify 补的缺省 `"ALL"`。
-
-    可达性（2026-11-25 复核，结论是"不可删"）：`_decode_shape` 里 `_known_recipient`
-    刻意仍然认 `ALL`（读旧数据要认得出这个写法），所以模型写出来的 `ALL` 一路到得了上面
-    三个发出口 —— 这道闸就是唯一的拦点。**框架自己也会产出它**：`_dispatch_notify` 给
-    "多目标 + 模型没填 `to`"补的缺省就是 `"ALL"`（判据
-    `tests/test_forced_notify.py::test_a_multi_target_dispatch_defaults_the_handoff_to_the_public_channel`
-    正面钉着它撞闸）。删掉这个函数 ⇒ 那两条路都静默放行。
-
-    为什么退：业主 2026-11-16 工具面「广播工具…全面退场」；2026-11-20 通道面一起退
-    （「确认没用的东西就删，不要保留」+「收件人必须是实例（按角色桶归属已废）」）。
-    新写入从此不再产生 `channel="public"` 的代理留言 —— 事件层那个
-    `kind="broadcast"` 读数因此只剩"读历史行"一种来源（见 :func:`message_source`）。
-
+    退场来历只说这一次：2026-11-16 工具面（「广播工具…全面退场」）→ 2026-11-20
+    通道面（「确认没用的东西就删」+「收件人必须是实例」）→ 2026-11-25 写侧代码。
     读侧一个字没动：`_legacy_all` 仍把旧写法折成 `ALL`，`read_messages` /
     `message_source` 照旧读得出历史行（兼容不许破）。
     """
     if not _is_all_recipient(to):
         return {}
     error = (f"广播已退场（受控拒绝 `{BROADCAST_RETIRED}`）：`to={ALL}` 不再是一个收件人 —— "
-             "2026-11-16 工具面退场之后，这条通道面 2026-11-20 也退了。"
              "这一条一个字节都没落盘（受控拒绝不是「稍后再试」）。")
     base: dict[str, Any] = {
         "ok": False, "to": str(to or ""), "refused": BROADCAST_RETIRED,
@@ -4433,6 +4387,8 @@ def message_admission(role: str, to: str, reply_to: str = "") -> str:
     它的文件里不出现 `partners_out`（判据：`tests/test_secretary.py` 用 AST 扫）。
 
     `reply_to` 非空 ⇒ 放行：那是"回一条已经存在的对话"，协作边早在对方开口时成立过。
+    `ALL`（广播）在**活写入口**已经被 `_broadcast_retired_refusal` 拒掉；这一层仍认它，
+    只因为 `_message_legacy`（判据对照的旧管道）直接调本函数 —— 那是死默认值，不是活路。
     """
     to = _legacy_all(to)
     if to == ALL:
@@ -4441,7 +4397,7 @@ def message_admission(role: str, to: str, reply_to: str = "") -> str:
     if allowed:
         return ""
     return (f"{role} 与 {to} 之间没有协作边（{role} 能叫的是 {sorted(AP.partners_out(role))}）"
-            f"⇒ 私聊不成立；要么发到公共频道（to={ALL}），要么先公开开口。")
+            f"⇒ 私聊不成立；要指定收件人就点名册名/绝对编号，要跟主控说话就写 M 的本号。")
 
 
 def _callable_members(secretary: Any, *, owner: str
@@ -4721,14 +4677,13 @@ def _retired_member(out: dict[str, Any], member: Mapping[str, Any]) -> dict[str,
 
 
 def _recipient_for_channel(token: Any) -> str:
-    """收件人归一成规范写法：`ALL`（大小写不敏感，legacy 写法也折成它）或大写角色名。
+    """收件人归一成"大写写法"（legacy `#public` 先由 :func:`_legacy_all` 折算）。
 
-    只归一，不判"能不能发"：等价/合法与否的真身是 `_is_all_recipient` / `_known_recipient`。
-    改前这里有一个 `all_as=` 参数，只为"两条通道认的写法不同"而存在 —— 现在只有 `ALL`
-    这一种写法，那个参数连同它服务的第二份口径一起删了。
+    只归一，不判"能不能发"：等价/合法与否的真身是 `_is_all_recipient` / `_known_recipient`；
+    `ALL` 是否可发由写入口的 `_broadcast_retired_refusal` 答（2026-11-20 起一律拒）。
+    改前这里有一个 `all_as=` 参数、只为"两条通道认的写法不同"而存在 —— 已删。
     """
-    want = _legacy_all(token)
-    return ALL if want.upper() == ALL else want.upper()
+    return _legacy_all(token).upper()
 
 
 def notify_shape_problem(notify: Any, *, address_of: Any = None) -> str:
@@ -7509,38 +7464,38 @@ class AgentLoop:
         return self.lifeline_wake_reading
 
     def _sweep_lifelines(self, *, step: int) -> dict[str, Any]:
-        """把"收件箱里有未读的来信"交给兜底表（`clock.sweep_lifelines` 的生产调用点）。
+        """把"本实例收件箱里有未读来信"交给兜底表（`clock.sweep_lifelines` 的生产调用点）。
 
-        ## 为什么投递要单独喂一次（真机 lp-ball-21 的读数）
+        ## 它做/不做的事（业主 2026-11-30 的用词纠正）
 
-        一条指导落在收件人名下（`kind="notice"` 的板项），但时钟侧没有一条以**收件人**
-        为 `task_id` 的事件：消息事件的 `task_id` 是发信人，`to_task_id` 刻意不进
-        `_event_hits` 的键集。于是"来信"撞不到兜底表的 `task:<收件人>` 键 —— 兜底表
-        挂着，指导已在收件箱里，却没有任何东西把它打掉、续上、叫醒。这一层把未读的
-        **来信**当作"与我有关的东西"（判据 `tests/test_lifeline_arms_at_the_start.py`
-        的 b）。
+        来信到达时，兜底表被打掉只做两件事：**结束待机**（挂机/等子片在下一个
+        片边界退出，让这一趟在**下一个步边界**读到来信）＋ **落一条唤醒标记**。
+        **不**做第三件：不打断它手上正在做的那一步（不抢占、不中止当前模型调用、
+        不抢扇出）。`clockevents._close_waiters_for_event` 的"不做当场投递"记的也是
+        同一条理由：当场投递会让每次扇出被第一件回来的子代理抢占。
 
-        ## 什么算"来信"（2026-11-24 全量 #21 的教训：不能只看"未读"）
+        ## 扫描面：按号查本实例收件箱
 
-        只看 `item_state ∈ queued/claimed` 会把**收工/状态汇报**也算进来 ——
-        `input_key="notice@<角色>:<号>"` 那一族（"第 N 步收工：这一轮做完了"）
-        是子代理写给它父的完成汇报，HEAD 的行为是"躺在收件箱里等父下一轮自己读"，
-        从不因此把父叫起来。按"未读"扫它 ⇒ 每推一次时钟就把父叫起来一次：
-        `test_d19_a_user_stop_stops_the_next_round` 的负控因此多跑一轮监控回合
-        （多出的 wake 在轮次用尽后被 `autonomy.WAKE_ALLOWANCE` 折成一整轮）。
+        改前这里 `rows = cond._tasks()` 读整张 `tasks` 表，再自己按 `kind` /
+        `input_key` / `item_state` / `parent_task_id` 筛一遍 —— 那是"抓公共数据"。
+        现在逐个兜底表拥有者调 `Conductor.unread_incoming_of(号)`：判据（来信两条 +
+        未读一档 + 收件地址）只有那一处实现。收工汇报 `notice@…`、`clock:<timer>`
+        到点通知、progress 都不算来信；"被等的是我"（target / join）**不实现** ——
+        那是别人的事，本方法不查。
 
-        所以只认两条**别人要它办/看**的投递路：
+        ## 在跑的号也要扫（业主 2026-11-30 裁定）
 
-        - `kind="message"`：一条发给它的留言；
-        - `kind="notice"` 且 `input_key` 以 `relay@` 开头：指导沿秘书链下发的链尾落点
-          （`secretary_relay.deliver_local` 的唯一写入形状）。
+        "收件人循环还活着"只决定要不要**另起一趟跑**（`_renew_lifeline` 的
+        `loop_is_live` 闸），不决定要不要叫醒它：铃照样敲、唤醒标记照样落
+        （`clockwakes.sweep_lifelines` 的 `kept_wakes`），挂机中的那一趟
+        0.5 s 一片的 `_wait_for_children` 就会读到（`_wake_pending`）。
 
-        其余（`notice@…` 的收工汇报、`clock:<timer>` 的到点通知、它自己的状态报告）
-        不算"来信"：它们要么是收件人自己产出的，要么是 HEAD 就不叫人的那一档。
-        省钱的三处照旧：① 一条兜底表都没有 ⇒ 连台账都不读；② 只在有"不在跑的号"
-        时才读台账（都在跑 ⇒ 它们自己会读收件箱）；③ 同一拍只扫一次（一步里的多个
-        动作条目各推一次时钟，读的是同一份台账）。2026-11-24 实测单次扫描约
-        25–30 ms（`test_agent_loop.py` 51 条：ON 40.9s / OFF 38.4s，103 次扫）。
+        自己在推时钟的这一拍不替自己敲：紧跟着的 `_deliver_mailbox` 会读收件箱
+        （同一个方法里），替自己敲只会多换一条兜底表、多记一条会被下一拍当
+        "唤醒"消费掉的标记。别的循环推时钟时照敲（`me` 只是推时钟的那一个）。
+
+        省钱的两处：① 一条兜底表都没有 ⇒ 连台账都不读；② 同一拍只扫一次
+        （一步里的多个动作条目各推一次时钟，读的是同一份台账）。
         """
         root = self._clock_root()
         cond = self.conductor
@@ -7548,7 +7503,7 @@ class AgentLoop:
             return {"checked": False, "knocked": [], "reason": "没有时钟根或主控 ⇒ 扫不了"}
         # 每步最多扫一次：一步里的多个动作条目各会推一次时钟（`stepdispatch` 那条
         # 调用点），同一拍的台账读没有区别 —— 重复扫只是把 O(步×任务) 乘上"动作数"。
-        # 2026-11-24 全量 #21 的耗时对拍：`test_agent_loop.py` 51 条ON 40.9s /
+        # 2026-11-24 全量 #21 的耗时对拍：`test_agent_loop.py` 51 条 ON 40.9s /
         # OFF 38.4s、103 次扫 ⇒ 约 25–30 ms/次（小工作区）；这一步去重把同一拍里
         # 的重复读按"动作数"倍砍掉。
         if int(step) == int(self._lifeline_swept_at_step):
@@ -7559,38 +7514,23 @@ class AgentLoop:
         except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
             return {"checked": False, "knocked": [],
                     "reason": f"兜底表读不成：{type(exc).__name__}: {exc}"}
-        # 只关心**不在跑**的号：在跑的号下一步自己会把收件箱读掉，替它读台账
-        # 没有用（`sweep_lifelines` 里也会跳过它们）。先做这一个便宜的过滤，
-        # 于是"所有号都在跑"的常见情形根本不会读一次 tasks 表 —— 这是本方法
-        # 从"每步一次台账读"降到"只有真有空转号时才读"的那一刀。
-        wanted = {str(o) for o in owners if not CLK.loop_is_live(str(o))}
+        # 挂着兜底表的每一个号都要看 —— 包括正在跑的那些（见 docstring 那一节）。
+        wanted = {str(o) for o in owners}
         if not wanted:
             return {"checked": True, "knocked": [],
-                    "reason": "挂着兜底表的号都在跑 ⇒ 它们自己会读收件箱"}
-        try:
-            rows = cond._tasks()
-        except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
-            return {"checked": False, "knocked": [],
-                    "reason": f"台账读不成：{type(exc).__name__}: {exc}"}
+                    "reason": "没有挂着兜底表的号 ⇒ 没有要扫的"}
+        me = str(self.my_task_id or "")
         unread: dict[str, int] = {}
-        for row in rows:
-            # 收件人写在这一行的 `parent_task_id`（与 `webui.readers._roster_inbox`
-            # 同一条归属判据：`item_state ∈ queued/claimed`）。
-            if str(row.get("item_state") or "") not in ("queued", "claimed"):
+        for owner in sorted(wanted):
+            if owner == me:
                 continue
-            kind = str(row.get("kind") or "")
-            if kind == "message":
-                incoming = True
-            elif kind == "notice":
-                # 只有经秘书链送来的指导算来信；收工汇报（notice@…）不算（见 docstring）。
-                incoming = str(row.get("input_key") or "").startswith("relay@")
-            else:
-                incoming = False
-            if not incoming:
-                continue
-            owner = str(row.get("parent_task_id") or "")
-            if owner in wanted:
-                unread[owner] = int(unread.get(owner) or 0) + 1
+            try:
+                got = cond.unread_incoming_of(owner)
+            except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+                return {"checked": False, "knocked": [],
+                        "reason": f"收件箱读不成（{type(exc).__name__}: {exc}）"}
+            if got:
+                unread[owner] = len(got)
         if not unread:
             return {"checked": True, "knocked": [], "reason": ""}
         try:
@@ -7598,6 +7538,7 @@ class AgentLoop:
         except Exception as exc:  # noqa: BLE001 —— 推时钟那一拍不许被这一层带走
             return {"checked": False, "knocked": [],
                     "reason": f"兜底表扫描失败：{type(exc).__name__}: {exc}"}
+
 
     def _clock_root(self) -> str:
         """本实例的时钟根（`<根>/out/clock/…` 就在它下面）。
@@ -7698,10 +7639,18 @@ class AgentLoop:
                 "兜底表：收件箱里有未读 ⇒ 打掉+续上 "
                 f"{len(sweep.get('knocked') or [])} 条"
                 + (f"、叫醒 {len(sweep.get('woke') or [])} 个"
-                   if sweep.get("woke") else "（没有一个被叫醒）"))
+                   if sweep.get("woke") else "（没有另起一趟跑的）")
+                + (f"、给正在跑的 {len(sweep.get('kept_wakes') or [])} 个落了唤醒标记"
+                   "（它自己的循环会读到；不另起同号循环）"
+                   if sweep.get("kept_wakes") else ""))
         elif not sweep.get("checked", True):
             run.notes.append(f"兜底表扫描没查成（{sweep.get('reason') or '没查成'}）"
                              "⇒ 这一格是 unknown，不是「没有要打掉的」")
+        if sweep.get("knocked") and str(sweep.get("reason") or ""):
+            # 这一句此前只活在返回值里（`_deliver_mailbox` 把返回值丢掉 ⇒ 盘上读不到）：
+            # "它自己的循环在跑 ⇒ 只落标记、不另起跑"与"唤醒标记没写成 ⇒ 不算已叫醒"
+            # 都写在这格 `reason` 上，如实进 notes 才分得开"叫了"与"没叫成"。
+            run.notes.append(f"兜底表：{sweep.get('reason')}")
         return report
 
     def _take_wakes(self, *, step: int, run: "AgentLoop.LoopRun") -> dict[str, Any]:
@@ -7743,6 +7692,10 @@ class AgentLoop:
                 "kind": "agent_wake", "role": self.role, "task_id": str(self.my_task_id or ""),
                 "step": int(step), "wake_ids": [str(e.get("wake_id") or "") for e in events],
                 "reasons": [str(e.get("reason") or "") for e in events],
+                # 这一格是时钟侧既有的取值（`_knock_lifeline` 打的是 `"inbox"`，"inbox"
+                # 就是"有未读来信"那条路）。摊到事件上是因为唤醒标记被消费之后就没了
+                # —— 事后只能从这一格复算出"这一次是被来信叫醒的，不是轮查"。
+                "triggered_by": [str(e.get("triggered_by") or "") for e in events],
                 "mailbox_item_ids": [str(e.get("mailbox_item_id") or "") for e in events],
                 "checked": bool(consumed.get("checked")),
                 # 读模型只放行 `payload`：这一拍被谁叫醒、等谁、等了多久、为什么。
@@ -8673,6 +8626,11 @@ class AgentLoop:
         `stopped_in_park` / `stopped_sec`），收尾仍由下一拍的循环头做
         （`_user_stop_reason` → 既有的 `stop_file` / `force_stop` 两档）。
 
+        每一片之后也读一次唤醒标记（`_wake_pending`）：命中就带着 `woke=True`
+        提前返回（**结束待机**，不是在片里读收件箱）。这样"来信到达 ⇒ 兜底表被打掉
+        ⇒ 唤醒标记落盘"对**纯挂机等计时器**那一档也成立（等子那一档本来就在
+        `_wait_for_children` 里每 0.5 s 读一次）。
+
         睡完不在这里判断"醒了没有"：下一拍照旧从 `_deliver_mailbox` 开始（推时钟、
         消费唤醒、读信箱），判定只在一处（`_park_gate`）。
         """
@@ -8710,11 +8668,12 @@ class AgentLoop:
         except Exception as exc:  # noqa: BLE001 —— 睡不下去要如实说，不许静默空转
             problem = f"{type(exc).__name__}: {exc}"
         stopped = bool(slept.get("stopped")) and not problem
+        woke = bool(slept.get("woke")) and not problem
         waited = 0.0 if problem else seconds
         piece = 0.0
-        if stopped:
+        if stopped or woke:
             # 这一片没睡满：只记真睡了的那一段（`_park_slice` 报的是它自己请的秒数）；
-            # `piece` 是"叫停之后又等了多久"的上界（开关落在这一片里 ⇒ 最多一片）。
+            # `piece` 是"叫停/叫醒之后又等了多久"的上界（开关落在这一片里 ⇒ 最多一片）。
             waited = min(seconds, max(0.0, float(slept.get("asked_sec") or seconds)))
             piece = min(waited, max(0.0, float(slept.get("piece_sec") or waited)))
         run.park["asked_sec"] = round(asked + waited, 6)
@@ -8729,9 +8688,18 @@ class AgentLoop:
             run.park["stopped_in_park"] = int(run.park.get("stopped_in_park") or 0) + 1
             run.park["stopped_sec"] = round(
                 float(run.park.get("stopped_sec") or 0.0) + piece, 6)
+        elif woke:
+            # 「结束待机」：这一片读到唤醒标记就退出，**不**在这里读收件箱、也不中止
+            # 任何东西 —— 下一拍照旧从 `_deliver_mailbox` 开始（推时钟 → 消费唤醒 →
+            # 读信箱），判定仍只在 `_park_gate` 一处。
+            note = (f"挂机中被叫醒（{slept.get('woke_reason') or '收件箱里有未读的来信'}）："
+                    f"这一片在 {piece:.1f} 秒后退出，下一拍从 `_deliver_mailbox` 起读")
+            run.notes.append(note)
+            run.park["woke_in_park"] = int(run.park.get("woke_in_park") or 0) + 1
         return {"waited_sec": waited, "asked_sec": run.park["asked_sec"],
-                "stopped": stopped, "note": note,
-                "reason": note or problem}
+                "stopped": stopped, "woke": woke,
+                "woke_reason": str(slept.get("woke_reason") or ""),
+                "note": note, "reason": note or problem}
 
     def _park_slice(self, *, seconds: float, purpose: str) -> dict[str, Any]:
         """挂机的一拍真睡（唯一落点，进主时钟的等待账），并且每片之后看一次停机开关。
@@ -8771,6 +8739,15 @@ class AgentLoop:
                         "stop_reason": str(hit.get("stop_reason") or ""),
                         "piece_sec": round(piece, 6),
                         "why": str(hit.get("why") or "")}
+            if self._wake_pending():
+                # 信到了（兜底表被打掉、唤醒标记落盘）⇒ 结束这一拍待机。
+                # 只退出睡眠，不在这里读收件箱、不中止任何东西（下一拍
+                # `_deliver_mailbox` 照旧推时钟 / 消费唤醒 / 读信箱）。
+                return {"checked": True, "asked_sec": round(waited, 6),
+                        "stopped": False, "stop_reason": "",
+                        "woke": True,
+                        "woke_reason": str(CLKW.INBOX_WAKE_REASON),
+                        "piece_sec": round(piece, 6), "why": ""}
         return {"checked": True, "asked_sec": round(waited, 6), "stopped": False,
                 "stop_reason": "", "piece_sec": 0.0, "why": ""}
 
@@ -11872,8 +11849,6 @@ class AgentLoop:
         nudged_calls = 0
         nudged_stalls = 0
         counters_reset_at = start_step        # 最近一次清零发生在第几步（可复核"这一次委托从哪算起"）
-        #: 这一步收到的插话（叫停类要在这一步做完之后落一条"有没有改变做法"的读数）。
-        pending_interjections: dict[str, Any] | None = None
         #: D-68 收工门被拒之后用来分辨"试过没有"的那一份读数（Q12，2026-10-26）。
         #:
         #: 第一封拒信原样留一份：收尾时要拿它比"在册节点少了没有"—— 少了 = 它动过
@@ -12019,10 +11994,6 @@ class AgentLoop:
                                                                sid=self.sid, step=step)
                     if seen_problem:
                         run.notes.append(f"插话消费登记失败：{seen_problem}")
-                    if any(i.get("is_stop") for i in new_interjections):
-                        # 叫停类：这一步做完之后要落"有没有改变做法"（下面按 key 比）
-                        pending_interjections = {"ids": ids, "step": step,
-                                                 "prev_key": prev_key, "prev_reading": prev_reading}
                     # ---- 新用户消息 ⇒ 进度计数清零（裁定 12-F；只有主控有这条通道）
                     #
                     # 逐字理由（DSH 的承诺，照搬）：「A new user message clears the count,
@@ -12540,10 +12511,6 @@ class AgentLoop:
                 blocked_note = self._note_blocked_declaration(payload)
                 if blocked_note:
                     step_result = {**step_result, "blocked": blocked_note}
-                # 收工也是对插话的一种回应（"照插话收工"是最常见的形态）⇒ 同样落读数。
-                self._record_interjection_effect(run, pending_interjections, step=step,
-                                                 shape=shape, payload=payload)
-                pending_interjections = None
                 if step == 0 and board_ids:
                     # 开场提示词里就带了板项 ⇒ 这一步顺带报"哪几项可以退役了"
                     # （只报不动作；写盘在 S1k）。收工这一步的结果是另一只字典
@@ -12619,12 +12586,10 @@ class AgentLoop:
             dispatch_notify: dict[str, Any] | None = None
             wash_audit: dict[str, Any] | None = None
             if isinstance(retired_note, Mapping):
-                # 广播通道退场（2026-11-20）：写入口的受控拒在秘书那一道之前就生效，
-                # 一个字节都没落（手稿一行没写、留言一条没发）。
+                # 写入口的受控拒在秘书那一道之前就生效，一个字节都没落。
                 result = {**dict(retired_note), "outcome": "refused", "washed": False}
                 run.notes.append(
-                    "广播通道已退场 ⇒ 这一步的收件人 `ALL` 被受控拒绝"
-                    "（broadcast_retired）：改点具体实例，或对 M 发")
+                    "收件人 `ALL` 被受控拒绝（broadcast_retired）：改点具体实例，或对 M 发")
             elif secretary_note.get("wash", {}).get("refused"):
                 # 硬拒（只有"连派给谁/做什么都不全"这一格）：一行都不落（`draft/90` §1.2）。
                 # 其它"洗不动"（缺必填参数…）照旧交给闸门 —— 那一档还会落 `refused` 行
@@ -12855,10 +12820,6 @@ class AgentLoop:
             # 被 final 拒的步走的是同一个函数 —— 于是"换个闸又是同一个死循环"不必再修一次。
             refusal_verdict = self._refusal_beat(run, result, step=step,
                                                  brief=_call_brief(shape, payload))
-            # ---- 插话读数（`draft/39` §3.11 二 D07 第 3 条）：谁在第几步收到、有没有改变做法。
-            self._record_interjection_effect(run, pending_interjections, step=step,
-                                             shape=shape, payload=payload)
-            pending_interjections = None
             run.same_call_max = max(run.same_call_max, same_call)
             run.dead_loop_max = max(run.dead_loop_max, dead)
             run.stalled_max = max(run.stalled_max, stalled if stall_key else 0)
@@ -13240,9 +13201,25 @@ class AgentLoop:
         # 取值的口径与 start 那条逐字相同：`self.my_task_id` 就是 `run_role` 为这一趟
         # 开出来的 tasks 行号（子代理那条路是 `row["task_id"]`），不是新编的号。
         # 空串照落（不造一个假编号）：没拿到台账号的那一趟，读侧要看得见"没拿到"。
+        # ---- M→用户交付：收件人 + 投递/已读两格（2026-11-30 align-m-delivery）----
+        #
+        # 改前这一行没有 `to`：网页只能按"发信人是不是 M"把 `final` 分到 conductor 栏
+        # （`webui/readers._chat_delivery_who`），于是"M 交给用户"没有一个带收件人的
+        # 记录（取证 `temp/probe-up-vs-child/REPORT.md` §2 ②⑧ 与 §7 第 1 条）。
+        # 收件人与交付记录由 `userio.delivery_record` **一处**合成，写侧与读侧都调它。
+        # 落盘那一格里 `read` 是交付**当时**的读数（还没有"之后的事件"可读）；
+        # 读侧（`closing._check_delivery` / `webui`）拿整段会话现算。
+        from datetime import datetime as _dt, timezone as _tz
+        _end_ts = _dt.now(_tz.utc).astimezone().isoformat(timespec="seconds")
+        _delivery_to = (U.DELIVERY_TO if self.role == S.CONDUCTOR_ROLE
+                        and str(run.final or "").strip() else "")
+        _delivery = U.delivery_record(role=self.role, final=run.final,
+                                      ts=_end_ts, to=_delivery_to)
         SS.append(self.session_root, {
             "kind": "agent_run_end", "role": self.role,
             "task_id": str(self.my_task_id or ""),
+            # 收工那一行的时刻显式落：交付记录的 `delivered_at` 与它同一格。
+            "ts": _end_ts,
             # 与 `agent_run_start` 同一格（K1/SH-24）：收工那条也回答「是哪个实例」。
             "instance": str(self.instance or ""),
             "stop_reason": run.stop_reason, "steps": len(run.steps), "summons": run.summons,
@@ -13261,6 +13238,10 @@ class AgentLoop:
             # 让"有没有被截断"一眼可见。
             "final": run.final, "final_sha256": _sha(run.final)[:16],
             "final_chars": len(run.final), "spend": dict(run.spend),
+            # M→用户交付记录（`userio.delivery_record` 那一段的 docstring 逐格说清了
+            # 投递/已读各证明什么）。`to` 单独留一格：读侧按收件人分桶，不必再猜。
+            "to": _delivery_to,
+            "delivery": _delivery,
             # ---- D-52 / D-53 的收口读数：这一趟投递了多少条 / 唤醒了几次。
             #
             # 与 `agent_mailbox` / `agent_wake` 两条事件同源：事件流可以逐条复算
@@ -14246,9 +14227,9 @@ class AgentLoop:
         生、谁是执笔"两个标记仍然分得开）。
 
         2026-10-28：返回值从"一个载荷"改成"一个列表" —— 派生那一支按目标拆条（多目标 ⇒ 每个孩子只收到
-        自己那一条；`to="ALL"` 的通报在公共频道里是"给直接子们"，那会让三个孩子各读另两路的派活全文）。
-        模型自己写了 `notify` 的那一支仍是一条（它可能就是要一份共同通报，不归框架替它决定）；缺省 `to` 仍是
-        "被派的那个角色"，多目标时不再折成 `ALL`，而是逐条填各自的角色。
+        自己那一条）。模型自己写了 `notify` 的那一支：单目标缺省填那个目标；**多目标且没写 `to`**
+        不再折成公共频道（`ALL` 已退场），而是退回"按目标派生"（与没填 notify 同一支）——
+        框架不替模型选一个广播收件人。
         """
         notify = payload.get("notify")
         targets = self._dispatch_targets(payload)
@@ -14259,17 +14240,10 @@ class AgentLoop:
                     self._derived_dispatch_notify(payload, targets))
         patched = dict(notify)
         if not str(patched.get("to") or "").strip():
-            # 模型自己写的这一条缺省仍是"单目标 ⇒ 那个角色 / 多目标 ⇒ ALL"：
-            # 它写的是一段共同的话，可能是刻意的通报；归它决定。判据
-            # `tests/test_forced_notify.py::test_a_multi_target_dispatch_defaults_the_handoff_to_the_public_channel`
-            # 钉的就是这一格（与"派生支按目标拆条"并存，两支各说各的）。
-            #
-            # 2026-11-25（CLEAN-AUDIT）复核：`"ALL"` 这一格是写侧最后一处"框架自己产出 ALL"
-            # 的地方 —— 它今天唯一的可见效果是下面那条受控拒绝（`broadcast_retired`，零落盘）。
-            # "多目标 + 模型没填 to"到底该逐目标拆条、还是该让框架派生的那一份兜底，是业主
-            # 口径（会改 `test_a_multi_target_dispatch_defaults_the_handoff_to_the_public_channel`
-            # 的断言），所以本轮只把现场钉在注释里，不动行为。
-            patched["to"] = targets[0] if len(targets) == 1 else "ALL"
+            # 单目标：缺省填那个目标（老行为）。多目标：不替模型选收件人 ⇒ 按目标派生。
+            if len(targets) != 1:
+                return "", self._derived_dispatch_notify(payload, targets)
+            patched["to"] = targets[0]
         problem = notify_shape_problem(patched, address_of=self._address_of)
         if problem:
             if _is_all_recipient(str(patched.get("to") or "")):
@@ -14296,22 +14270,14 @@ class AgentLoop:
                                  targets: list[str]) -> list[dict[str, Any]]:
         """没填 `notify` 时，从派活本身派生留痕：一个目标一条（事实是什么就写什么）。
 
-        ## 为什么按目标拆（2026-10-28 真机，业主：「明明应该是两次单独派活」）
-
-        `projects/paper-rewrite-78c` 第 13 步一次 `summon_many` 派了 A、D、D 三个目标，
-        派生出来的是一条 `to="ALL"` 的通报，正文把三条派活拼在一起（6147 字节）。
-        而 `ALL` 在公共频道的可见面是"发信人的直接子"（`public_visibility` 的
-        `instance` 那一档）⇒ 三个孩子各自读到的是另外两路的派活全文；页面又把 `to`
-        直译成 "ALL"，读起来像"发给所有人"。两头都不对：
-
-        - 留痕与派活不一一对应（三条互不相同的活共用一条通报，按任务号查不到自己那张）；
-        - 每个孩子读到不属于它的研究指令（A 是只读检索者，读到"方向A 的攻坚任务"）；
-
-        所以这一支按目标拆条：每条 `to=<该目标的角色>`、正文只含它自己那一条。
-        单目标照旧一条（老行为逐字不变）；模型自己写了 `notify` 的那一支不动 ——
-        它可能就是要一份共同通报，那不归框架替它决定。
+        按目标拆条：每条 `to=<该目标的角色>`、正文只含它自己那一条。单目标照旧一条
+        （老行为逐字不变）。模型的这条留痕不是"公共频道通报"——`ALL` 已退场，拆条
+        才让"留痕与派活一一对应"（真机 `projects/paper-rewrite-78c` 第 13 步：一条
+        `to="ALL"` 把三条派活拼成 6147 字节，三个孩子各读到另外两路的指令）。
+        目标自身连角色都解析不出来时，留痕交给主控（`S.CONDUCTOR_ROLE`）——不再
+        补一个 `ALL` 缺省。
         """
-        items = [t for t in ((payload.get("targets") or []) if "targets" in payload
+        items = [t for t in ((payload.get("targets") or ()) if "targets" in payload
                              else [payload]) if isinstance(t, Mapping)]
         why = str(payload.get("why") or "").strip()
         out: list[dict[str, Any]] = []
@@ -14332,18 +14298,15 @@ class AgentLoop:
                       "模型这一句派活没有填 `notify` 表 ⇒ 框架据派活本身派生（"
                       "谁派了谁做什么、参数、为什么），内容全部取自这一句派活；"
                       "执笔的是本角色自己的秘书（智能体侧只保留『查』，`draft/55` §3.2）。"]
-            # `role or "ALL"` 这一格是兜底：目标自己连角色都没解析出来时，收件人面只剩那个
-            # 历史写法。它今天的结果与上面那条缺省一样 —— 撞 `_broadcast_retired_refusal`，
-            # 受控拒绝、零落盘（2026-11-25 复核；不改成"不发"是因为那会丢掉一条该留的拒信）。
-            out.append({"to": role or "ALL",
+            out.append({"to": role or S.CONDUCTOR_ROLE,
                         "summary": f"派活：{_dispatch_label(item)}",
                         "body": "\n".join(lines) + "\n", "refs": [], "why": why,
                         "note": ("留痕来源：框架据派活派生（模型这一句没填 notify）；"
                                  "执笔=本角色的秘书")})
         if out:
             return out
-        # 一个目标都没解析出来时的最后兜底：同样撞受控拒绝（理由同上一条）。
-        return [{"to": (targets[0] if len(targets) == 1 else "ALL"),
+        # 一个目标都没解析出来时的最后兜底：交给主控留痕（不产生 `ALL`）。
+        return [{"to": S.CONDUCTOR_ROLE,
                  "summary": "派活：（没有目标）",
                  "body": "## 派了什么活\n\n（这一句派活一个目标都没解析出来）\n",
                  "refs": [], "why": why,
@@ -15250,8 +15213,7 @@ class AgentLoop:
         tscope: Any = None
         try:
             # S6-b：工具调用也带上"我是谁"（`conductor.guide` / `conductor.escalate` /
-            # `trace.children` 的收件人/身份都靠这一格；2026-11-16 起广播工具已退场，
-            # 但同一条挂点还在用）。用 `calling_as`
+            # `trace.children` 的收件人/身份都靠这一格）。用 `calling_as`
             # 而不是给 conductor 塞属性：同一角色的两个并发实例共享对象。
             from .conductor import calling_as
 
@@ -16180,24 +16142,11 @@ class AgentLoop:
 
     def _message_legacy(self, payload: Mapping[str, Any], to: str,
                         reply_to: str) -> dict[str, Any]:
-        """按名字发的那条老路（`_do_message` 已不再回退到这里：名册不可用是受控拒绝）。
+        """按名字发的那条老路（判据的"改前行为"对照物；生产侧没有调用点）。
 
-        改前它是"名册读不成"那一档的回退 —— 2026-10-22 按业主口径改成 fail-closed 之后，
-        那一档不再投放（见 `roster_addresses` 的 `roster_unavailable`）。函数与它逐字保留
-        旧行为，因为「回退必须是逐字的老行为」这条纪律仍然成立：判据要能拿它对照
-        （`tests/test_roster_registration_holes.py` 直接打它，量 `to="ALL"` 那一支）。
-
-        `to="ALL"` 今天只有一种含义，而且是一种历史含义：公共频道（公告栏）的读侧折算。
-        所以它不再是一支"内部直调的广播"—— 改前那条 `broadcast_only` 拒信是"两种写法"的
-        产物：解码层把 `ALL` 归一成另一种写法，于是直调里的 `ALL` 就只剩内部调用。只剩一种
-        写法之后，`ALL` 一律走 `_message_by_channel`；逐项开板项的广播语义曾只归
-        `conductor.broadcast`（那个工具 2026-11-16 已全面退场；`Conductor.broadcast` 这个方法
-        还在，但它是"给名下直接子代理逐条开板项"，不是本函数这条公共频道老路）。
-
-        2026-11-25（CLEAN-AUDIT）复核：**生产侧已经没有调用点** —— `_do_message` 在寻址之前
-        就拒了 `ALL`，`_message_legacy` 只剩判据在读（`test_inbox_delivery` /
-        `test_the_public_channel_is_the_senders_children` / `test_roster_registration_holes`）。
-        保留它是为了让那三条判据有一个"改前行为"的对照物，不是一条活通道。
+        `_do_message` 名册不可用是受控拒绝（fail-closed），不再回退到这里；保留函数是
+        为了让判据拿它逐字对照旧行为（`test_roster_registration_holes` 量 `to="ALL"`
+        那一支）。`ALL` 今天只有历史含义（读侧折算），不是一条活通道。
         """
         if to and not _is_all_recipient(to) and to not in (*S.ROLES, S.CONDUCTOR_ROLE,
                                                            "user", "用户"):
@@ -16236,11 +16185,8 @@ class AgentLoop:
         reply_to = str(payload.get("reply_to") or "")
         marker = payload.get("roster_addressing")
         written = str(marker.get("written") or "") if isinstance(marker, Mapping) else ""
-        # ---- 广播通道退场（2026-11-20）：`to=ALL` 在寻址之前就受控拒绝
-        #
-        # 为什么放在寻址之前：这一档不是"发给谁"的问题，是"这个收件面已经不存在了"。
-        # 先寻址会得到一个 `not_in_roster` 之类的伪读数（`ALL` 本来就不在名册上），
-        # 于是拒信说的不是真原因，模型拿到的改法也不对。
+        # `ALL` 在寻址之前就拒：先说"收件面不存在"，而不是给一个
+        # `not_in_roster` 伪读数（判据见 `_broadcast_retired_refusal`）。
         _retired = _broadcast_retired_refusal(to=written or to, shape="message")
         if _retired:
             return _retired
@@ -16345,9 +16291,7 @@ class AgentLoop:
         `_do_message` 不走这里（判据在 `roster_addresses`）；它只有两个调用点：
         `_message_legacy`（判据拿来逐字对照旧行为的那条路）与判据文件对这条实现本身的
         直接调用（`tests/test_the_name_face_is_wired.py`）。`to="ALL"` 也不进这里：`ALL`
-        是公共频道的历史写法（读侧折算，见 `_message_by_channel`），不是名册上的名字；
-        逐项开板项的广播语义曾只归 `conductor.broadcast` 那个工具（2026-11-16 已全面退场），
-        `Conductor.broadcast` 这个方法本身是"给名下直接子代理逐条开板项"，与这里无关。
+        是公共频道的历史写法（读侧折算），不是名册上的名字。
         """
         if self.secretary is None or self.conductor is None:
             return {"message": "未发出", "to": name, "ok": False, "receipt": "unknown",
@@ -16366,18 +16310,12 @@ class AgentLoop:
 
     def _message_by_channel(self, payload: Mapping[str, Any], to: str,
                             reply_to: str) -> dict[str, Any]:
-        """用户 / 主控 M 那一档（以及判据专用的老管道）：留言落 `send_message`（append-only），准入逐字不动。
+        """用户 / 主控 M 那一档（以及判据专用的老管道）：留言落 `send_message`（append-only）。
 
-        2026-11-20（广播通道退场）之后 `ALL` 在代理的写入口已经走不到 —— `_do_message`
-        在寻址之前就以 `broadcast_retired` 受控拒绝（`_broadcast_retired_refusal`）。
-        这一格保留两条路：① `_message_legacy` 这条老管道（判据直接打它，量的是旧行为逐字
-        不变 —— 它是唯一的 `is_all=True` 入口）；② 用户 / 主控 M 的私聊（`to` 是用户或
-        `M`，`is_all=False`）。框架自己的叫停通报既不在这里也不在 `conductor_tools`：
-        它已改成 `Conductor.notify_children_of_stop` 的沿边逐层下发。
-
-        下面这一整段（可见面 = 发信人的直接子代理、公告栏判据、`board_kind`）描述的是
-        `is_all=True` 那一支 —— 它今天是读侧老管道的行为，不是一条活通道：写侧已经没人能
-        走到。改它要先答"老管道这条判据对照还要不要"，所以 2026-11-25 的清理只改文字。
+        `ALL` 在代理的写入口已经走不到（`_do_message` 在寻址之前就受控拒绝）；这一格
+        保留两条路：① `_message_legacy` 老管道（判据直接打它，量旧行为逐字不变）；
+        ② 用户 / 主控 M 的私聊。下面描述 `is_all=True` 那一支的是**老管道的行为**，
+        不是一条活通道。
 
         公共频道的可见面 = 发信人的直接子代理 ⇒ 发公聊必须带发信人的实例号，没有编号就受
         控拒绝（不许退回"全角色可见"—— 那等于随手一条公聊就是全树广播）。谁能走到这一支：只有
@@ -16614,12 +16552,8 @@ class AgentLoop:
         """
         if self.secretary is None or shape not in SECRETARY_OUTBOUND_SHAPES:
             return {}
-        # ---- 广播通道退场（2026-11-20，BCRETIRE）：`to=ALL` 在秘书那一道之前就拒。
-        #
-        # 为什么必须抢在 `optimize_outbound` 之前：同一份发往 `ALL` 的内容，若先过秘书
-        # 的内容面判据，会因"点名与否"落到两个不同的码上（点名 ⇒
-        # `public_is_not_a_conversation`，不点名 ⇒ 才轮到 `broadcast_retired`）——
-        # 而"这个收件面已经不存在了"与正文写了什么无关。拒因码因此只有一条。
+        # `ALL` 在秘书那一道之前就拒：拒因码只有一条，与正文写了什么无关
+        # （判据见 `_broadcast_retired_refusal`）。
         if shape in ("handoff", "message"):
             _retired = _broadcast_retired_refusal(to=str(payload.get("to") or ""),
                                                   shape=shape)
@@ -16966,13 +16900,11 @@ class AgentLoop:
         # D-63（2026-10-24）：解码层把名册写法（名册名 / 绝对编号）翻成了角色的同时，
         # 把原写法留在 `roster_addressing.written` 里。寻址要问的是原写法 —— 问角色
         # 只会得到"落到角色通道"，而业主的口径是"写名册名就是写给那一个实例"。
-        # 没有这一格（照旧按角色名 / M / ALL 写）时逐字走改前的路。
+        # 没有这一格（照旧按角色名 / M 写）时逐字走改前的路。
         _marker = payload.get("roster_addressing")
         written = str(_marker.get("written") or "") if isinstance(_marker, Mapping) else ""
-        # ---- 广播通道退场（2026-11-20）：`to=ALL` 在写任何东西之前受控拒绝
-        #
-        # 为什么必须在 `_handoff_address` 与 `handoff_add` 之前：半份状态（手稿写了、
-        # 人没收到 / 通知写了、手稿没写）比没写更贵；`to=ALL` 这一档连"收件人面"都不存在了。
+        # 写任何东西之前先拒 `to=ALL`（半份状态比没写更贵；判据见
+        # `_broadcast_retired_refusal`）。
         _retired = _broadcast_retired_refusal(to=written or to, shape="handoff")
         if _retired:
             return _retired
@@ -16986,14 +16918,9 @@ class AgentLoop:
         # （判据与理由见 `_handoff_address`：手稿的收件人面是角色，名册给的是实例）。
         # 拒绝发生在写任何东西之前：半份状态（手稿写了、人没收到）比没写更贵。
         _addr, _gate = self._handoff_address(written or to)
-        # 手稿那一行的收件人 = 名册解析出的角色（台账的口径）。
-        # `ALL` 走不到这一格：本方法开头就把它受控拒绝了（2026-11-20），所以这里不再有
-        # "公共频道"那一档可写 —— 改前那句"`ALL` 走公共频道"是过期文案。
-        # 这一格只算一次（改前门口算一遍、写完再算一遍，两处一漂就会出现"回执里的
-        # 收件人不是落库那个收件人"）。
+        # 手稿那一行的收件人 = 名册解析出的角色（台账的口径）。只算一次（改前门口算
+        # 一遍、写完再算一遍，两处一漂就会出现"回执里的收件人不是落库那个收件人"）。
         manuscript_to = str(_addr.get("manuscript_to") or to)
-        # 广播那一档已退场（`to=ALL` 在本方法开头就受控拒绝）⇒ 这一格只剩"写解析出来的
-        # 那个收件人"。改前的 `ALL if _is_all_recipient(to) else manuscript_to` 是死分支。
         channel = manuscript_to
         if _gate:
             return {"handoff": "未写成", "ok": False, "to": channel,
@@ -17020,12 +16947,8 @@ class AgentLoop:
                     reason=why, note=str(payload.get("note") or ""))
             else:
                 # 收件人的绝对编码（2026-10-26，Q2「发 / 收两栏要显示绝对编码」）：
-                # 从「解析处」一路带进行里，读侧只做展示，不许自己拼。
-                #   具体收件人 ⇒ `_handoff_address` 已经解析出来的那个实例的 `task_id`。
-                # 广播那一档（`_broadcast = _is_all_recipient(to)` + 直接子代理编号列表）
-                # 2026-11-20 随广播通道退场一起删了：`to=ALL` 在本方法开头就受控拒绝
-                # （`_broadcast_retired_refusal`）⇒ 这个分支再也走不到，留着就是死分支。
-                # 历史上落过 `to_task_ids` 的旧行读侧不动（`manuscripts.read` 照旧渲染）。
+                # 从「解析处」一路带进行里，读侧只做展示，不许自己拼。广播那一档
+                # （`to_task_ids`）随 `to=ALL` 退场已删；旧行读侧照旧渲染。
                 rec = self.secretary.handoff_add(
                     to=manuscript_to, summary=one_line, body=str(payload.get("body") or ""),
                     refs=list(payload.get("refs") or []), sid=self.sid or "",
@@ -17094,28 +17017,6 @@ class AgentLoop:
                          if notify_how == "event" else
                          ("收件人下次运行时（或本步之后）会在收件箱/板上看到编号；"
                           "它用 `manuscripts.read` 读全文"))}
-
-    def _record_interjection_effect(self, run: LoopRun, pending: dict[str, Any] | None,
-                                    *, step: int, shape: str, payload: Mapping[str, Any]) -> None:
-        """落"叫停类插话有没有改变这一步的做法"（`draft/39` §3.11 二 D07 第 3 条）。
-
-        "改变做法"的判据是机械的、可复核的：这一步的调用键与收到插话之前那一步不同
-        （`_call_key` 是"同形状 + 同参数"的指纹）。它不是"模型说它听了"——自述不是事实。
-        收工（`final`）也要记：那一趟最常见的回应就是"照插话收工"，而它正好是最该被看到的形态。
-        """
-        if pending is None:
-            return
-        key = _call_key(shape, payload)
-        changed = key != str(pending.get("prev_key") or "")
-        SS.append(self.session_root, {
-            "kind": "agent_interjection_effect", "role": self.role,
-            "ids": list(pending["ids"]), "step": int(step), "shape": shape,
-            "call_key": key, "changed_action": bool(changed),
-            "what_it_did": _call_brief(shape, payload),
-        }, sid=self.sid)
-        run.notes.append(
-            f"插话 {pending['ids']} 在第 {step} 步收到 ⇒ 这一步"
-            + ("换了做法" if changed else "仍然做同一件事（读数里记 changed_action=false）"))
 
     def _do_ask_user(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         """问用户一个问题：默认「停着」等回答，而不是"超时之后继续"。

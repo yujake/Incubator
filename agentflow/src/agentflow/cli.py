@@ -446,6 +446,73 @@ from .startup import (ALLOW_FOREIGN_FLAG, WORKSPACE_MARKER,  # noqa: E402
                       init_workspace)
 
 
+# ---------------------------------------------------------------- 初始化的重名确认
+#
+# 业主 2026-11-30：「若已存在某些文件或文件夹与默认系统文件命名相同，需在初始化时
+# 提醒用户确认那些文件夹中没有用户零散放置的非系统产出的文件或文件夹…如果本身就没有
+# 重名文件夹…则根本不需弹出提醒直接初始化。」
+#
+# 三个入口（init / project run / project create）共用这一份确认策略：
+# - `--yes`：人明确说"确认无误"；
+# - `--no-ask`：非交互（CI）—— 碰到需要确认的一档按"未确认"退出，绝不默认放行；
+# - 缺省：stdin 是终端才问；不是终端（管道 / CI）同样按"未确认"退出，不阻塞。
+
+def _collision_confirmer(args) -> tuple[object, str]:
+    """返回 `(confirm 或 None, 拒信)`。`confirm(collisions) -> bool`；None = 不问、按未确认退出。"""
+    yes = bool(getattr(args, "yes", False))
+    no_ask = bool(getattr(args, "no_ask", False))
+    if yes and no_ask:
+        return None, ("没查成：--yes 与 --no-ask 说的是相反的（一个确认无误、一个绝不确认）"
+                      " ⇒ 二选一，一个字节都没写。")
+    if yes or bool(getattr(args, "allow_foreign_entries", False)):
+        return (lambda collisions: True), ""
+    if no_ask:
+        return None, ""
+    try:
+        if not (sys.stdin and sys.stdin.isatty()):
+            return None, ""
+    except (AttributeError, OSError, ValueError):
+        return None, ""
+    return _ask_collisions, ""
+
+
+def _ask_collisions(collisions: tuple[str, ...]) -> bool:
+    """交互式确认：逐条点名，问业主原话那一句；只有明确答"是"才继续。"""
+    from . import projects as P
+
+    print(tty.paint("初始化前需要确认（只补缺：已存在的一律不覆盖、不改写）：", "yellow"))
+    for name in collisions:
+        print(f"  - {name}")
+    print(f"请确认：{P.CONFIRM_QUESTION}")
+    try:
+        answer = input("确认无误？答 y 继续，其它键停止： ").strip().lower()
+    except (EOFError, KeyboardInterrupt, OSError):
+        return False
+    return answer in ("y", "yes", "是", "确认", "确认无误")
+
+
+def _print_fill(cmd: str, fill: dict) -> None:
+    """把一次初始化的读数印成两行：补了哪些、原有表行数有没有变。"""
+    added = list(fill.get("added") or [])
+    kept = list(fill.get("kept") or [])
+    if added:
+        head = "、".join(added[:8]) + (" …" if len(added) > 8 else "")
+        print(tty.paint(
+            f"[{cmd}] 补齐：新增 {len(added)} 个系统文件/目录（{head}）；"
+            f"已存在 {len(kept)} 个，一个字节都没覆盖", "grey"))
+    else:
+        print(tty.paint(
+            f"[{cmd}] 系统文件齐全：只补缺 = 没有要补的（已存在 {len(kept)} 个，"
+            "一个字节都没改写）", "grey"))
+    before = dict(fill.get("tables_before") or {})
+    after = dict(fill.get("tables_after") or {})
+    if before:
+        same = all(after.get(k) == v for k, v in before.items())
+        print(tty.paint(
+            f"[{cmd}] 原有表行数：{'不变' if same else '变了（这是缺陷）'}；"
+            + "、".join(f"{k}={v}" for k, v in sorted(before.items())), "grey"))
+
+
 # ---------------------------------------------------------------- 子命令
 
 
@@ -454,9 +521,10 @@ def cmd_init(args) -> int:
 
     读写：写 `<root>/data/`（各表文件 + `events.jsonl`）与 `library/`，并在根上落
     工作区标记文件；用户的投料（例如一篇 PDF）不删不改。
-    实现方式一句话：本函数只解析 `--root/--force/--allow-foreign-entries`，真正的守卫
-    与建表全在 :func:`init_workspace`（外来条目那一档在那里 fail-closed）。
-    退出码：`0` 建成 / `2` 没查成（目录里有外来条目而没给开关、或 `data/` 已在盘上）。
+    实现方式一句话：初始化只有一条算法 `projects.ensure_initialized`（扫一遍 →
+    重名则确认 → 只补缺），与 `project run` / `project create` 共用；`--force` 是
+    "清空重建"那一档（显式要求覆盖表），仍走旧路。
+    退出码：`0` 建成 / `2` 没查成（重名未确认、或用户答「有问题」—— 两者都零写入）。
 
     ## `--inherit-from`：经验继承（2026-11-30）
 
@@ -505,14 +573,40 @@ def cmd_init(args) -> int:
             _print_inherit_reading(got, dry_run=dry_run)
         return 0 if got.get("checked") else 2
     _warn_if_code_checkout(root)
-    st = make_store(root)
-    code = init_workspace(st, root,
-                          allow_foreign_entries=bool(getattr(args, "allow_foreign_entries", False)),
-                          cmd="init", force=bool(args.force),
-                          seed_literature=bool(getattr(args, "seed_literature", False)))
-    if code != 0:
-        return code
-    print(f"[init] 已初始化：{st.data}")
+    # 初始化只有一条算法（`projects.ensure_initialized`）：扫一遍 → 重名则确认 →
+    # 只补缺。`init` / `project run` / `project create` 三个入口都走它。
+    # `--force` 是"清空重建"那一档（显式要求覆盖表）⇒ 仍走旧路，不删用户的文件。
+    from . import projects as _P
+
+    if bool(args.force):
+        st = make_store(root)
+        code = init_workspace(st, root,
+                              allow_foreign_entries=bool(getattr(args, "allow_foreign_entries", False)),
+                              cmd="init", force=True,
+                              seed_literature=bool(getattr(args, "seed_literature", False)))
+        if code != 0:
+            return code
+        print(f"[init] 已初始化（--force 覆盖已有表）：{st.data}")
+        return 0
+    confirm, problem = _collision_confirmer(args)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 2
+    try:
+        got = _P.adopt_landing(
+            root, name=root.name, now=None, confirm=confirm,
+            only_if_missing_card=True,
+            seed_literature=bool(getattr(args, "seed_literature", False)))
+    except _P.ProjectNotAWorkspace as exc:
+        print(f"[init] 没查成：{exc}", file=sys.stderr)
+        return 2
+    print(f"[init] 已初始化：{root / 'data'}")
+    _print_fill("init", got["fill"])
+    if got["adopted"]:
+        print(tty.paint(
+            f"[init] 原有 {len(got['adopted'])} 个顶条目不属于系统名，已逐条记进 "
+            f"project.json 的 user_files（名字 / 字节数 / mtime_ns），一个字节都没动："
+            + "、".join(got["adopted"]), "grey"))
     return 0
 
 
@@ -888,7 +982,7 @@ RETIRED_COMMANDS: dict[str, str] = {
     "demo": (
         "离线演示已彻底移除，不只是命令行这一层（2026-11-22 业主裁定 DEMORETIRE）："
         "`agentflow.demo`、它的产物（`demo/run/`）与夹具（`demo/sources/`、"
-        "`demo/fixtures/`、`demo/selftest/`）一并退场，库里**不再有**可调用的替代实现。"
+        "`demo/fixtures/`、`demo/selftest/`）一并退场，库里不再有可调用的替代实现。"
         "替代做法：`agentflow doctor` 看这台机器行不行；端到端记录链路走 "
         "`agentflow start` / `project run`（需要模型 key）。离线检索仍可用 "
         "`--provider fixture`，候选清单放在 `<工作区>/fixtures/candidates.json`"
@@ -2534,14 +2628,17 @@ def _spec_of_start(args) -> tuple[RunSpec | None, str]:
             ref = P.resolve(base, None, start=start)
         except (P.ProjectExists, P.ProjectMissing, P.ProjectNotAWorkspace) as exc:
             return None, f"[start] 没查成：{exc}"
-    if ref.mode == "cold":
-        return _spec_from(args, mode=MODE_PROJECT, origin="start",
-                          project_start="cold", task=task), ""
+    # 先看台账（它决定"这是接着跑的研究"还是"只跑一趟主题"）：旧工作区可能缺几张
+    # 表（`resolve` 的 mode 因此是 cold），但它已经有 tasks 行 ⇒ 仍按十角色循环续跑。
+    # 这一格是 `start` 的落点推断，不是初始化的判定（初始化只有一条算法）。
     has_ledger, _why = _has_ledger(ref.path)
     if has_ledger:
         return _spec_from(args, mode=MODE_ROLE, origin="start",
                           project_start="warm", role=role or S.CONDUCTOR_ROLE,
                           research=True), ""
+    if ref.mode == "cold":
+        return _spec_from(args, mode=MODE_PROJECT, origin="start",
+                          project_start="cold", task=task), ""
     return _spec_from(args, mode=MODE_PROJECT, origin="start",
                       project_start="warm", task=task), ""
 
@@ -3042,7 +3139,7 @@ def cmd_artifacts(args) -> int:
             print(f"[artifacts] 没查成：{e}", file=sys.stderr)
             return 2
         if not rows:
-            print(tty.bullet(f"{targets[0]} 在台账里**没有**归属登记 —— "
+            print(tty.bullet(f"{targets[0]} 在台账里没有归属登记 —— "
                              "这不是'没人产过'，是'没人登记过'（两件事必须分开说）"))
             return 1
         for line in tty.table(("生产者", "类别", "召唤", "时刻", "sha256"),
@@ -3073,7 +3170,7 @@ def cmd_artifacts(args) -> int:
         except A.ArtifactError as e:
             print(f"[artifacts] 没查成：{e}", file=sys.stderr)
             return 2
-        print(tty.bullet(f"查了 {len(files)} 个文件，其中 {len(missing)} 个**没有**归属登记"))
+        print(tty.bullet(f"查了 {len(files)} 个文件，其中 {len(missing)} 个没有归属登记"))
         for m in missing:
             print(tty.bullet(m))
         return 1 if missing else 0
@@ -3116,7 +3213,7 @@ def cmd_artifacts(args) -> int:
         if status in bad_statuses:
             bad_rows.append(c)
     if not records and not bad:
-        print(tty.bullet("台账里一条记录都没有 —— **没查成**，不是'都对得上'"
+        print(tty.bullet("台账里一条记录都没有 —— 没查成，不是'都对得上'"
                          "（先 `artifacts record` 登记，别把空台账读成绿灯）"))
         return 2
     for c in bad_rows:
@@ -3195,10 +3292,10 @@ def cmd_project(args) -> int:
     这里是唯一把 `--projects-dir` 与 `--start` 翻译成动作的地方；
     真正的判定与执行在 `agentflow.projects`（那里有它自己的负控自检）。
 
-    读写：读写 `projects/<名字>/` 下那一整套工作区：`list` / `plan` 只读，`run` / `create` 会建目录、写表、落报告；
-    `rebuild-run-index` 只写 `<工作区>/index/run-index.json`（派生数据）与 `data/events.jsonl` 的一行审计，
-    不碰任何表。
-    实现方式一句话：`projects` 模块（`list_projects` / `project_plan` / `run_project` / `create_project`）；
+    读写：读写 `projects/<名字>/` 下那一整套工作区：`list` / `plan` 只读，`run` 会建目录、写表、落报告，
+    `create` 只建目录与表（不调模型、不落报告）；`rebuild-run-index` 只写
+    `<工作区>/index/run-index.json`（派生数据）与 `data/events.jsonl` 的一行审计，不碰任何表。
+    实现方式一句话：`projects` 模块（`list_projects` / `plan` / `run_project` / `adopt_project`）；
     `rebuild-run-index` 走 `conductor.run_index_rebuild`（与顶趟收工成功那一步同一个函数）。
     """
     from . import projects as P
@@ -3207,6 +3304,7 @@ def cmd_project(args) -> int:
         return _rebuild_run_index_command(args)
 
     root = P.projects_dir(args.projects_dir)
+    confirm, confirm_problem = _collision_confirmer(args)
     try:
         if args.action == "list":
             rows = P.list_projects(root)
@@ -3224,24 +3322,33 @@ def cmd_project(args) -> int:
             return 0
 
         if args.action == "create":
-            if not args.paper:
-                print("[project] 没查成：`create` 要 `--paper <那篇外部论文>`"
-                      "（它是这个项目的输入；不给就不知道该铺什么）", file=sys.stderr)
+            # 2026-12-01 拆「审阅型项目」特化：`create` 不再要求一篇论文，也不再铺
+            # `source/` 基线与 `out/package/main.tex` 副本 —— 那套动作是照着"审阅一篇
+            # 外部论文"这一次的题面造的。今天它只是"建一个工作区（不跑模型）"：
+            # 与 `init` / `project run` 同一份初始化（`ensure_initialized`：扫一遍 →
+            # 重名则确认 → 只补缺），于是用户自己在文件夹里丢过什么就照原样收编
+            # （逐条记进项目卡 `user_files`，一个字节都不覆盖）。
+            if confirm_problem:
+                print(f"[project] {confirm_problem}", file=sys.stderr)
                 return 2
-            res = P.create_review_project(
-                root, paper=args.paper, name=args.name,
-                seed_literature=bool(getattr(args, "seed_literature", False)))
-            seeded = res["seeded"]
+            got = P.adopt_project(
+                root, name=args.name,
+                seed_literature=bool(getattr(args, "seed_literature", False)),
+                confirm=confirm)
+            pj, fill = got["project"], got["fill"]
+            adopted = list(got["adopted"])
             for line in tty.panel(
-                f"建好项目：{res['project']['name']}",
-                [("落点", res["project"]["path"]),
-                 ("只读基线", ", ".join(seeded["source"])),
-                 ("可改正文", seeded["manuscript"] or "(还没写：G 的活)")],
-                body=[seeded["note"] or "论文已铺好：source/ 只读，out/package/main.tex 可改。",
-                      "下一步：`agentflow --root <工作区> run-agent M --task …` 派活。"],
+                f"建好项目：{pj['name']}",
+                [("落点", pj["path"]),
+                 ("初始化", pj["reason"]),
+                 ("收编的原条目", (f"{len(adopted)} 项：" + "、".join(adopted))
+                  if adopted else "(没有：落点里没有非系统名的条目)")],
+                body=["只建工作区，不调模型。要真跑就 "
+                      "`agentflow --root <工作区> run-agent M --task …` 派活。"],
                 tone="green",
             ):
                 print(line)
+            _print_fill("project create", fill)
             return 0
 
         if args.action == "plan":
@@ -3249,12 +3356,28 @@ def cmd_project(args) -> int:
                           topic=args.topic or "")
             pj = info["project"]
             print("")
+            if info.get("will_confirm"):
+                create_line = (f"先确认（有 {len(info.get('collisions') or [])} 个与系统默认同名的"
+                               "路径；确认后只补缺、不覆盖）")
+            elif info.get("will_adopt") and info["will_create"]:
+                create_line = (f"会（补 {len(pj.get('user_files') or [])} 个原条目的记录，"
+                               "只补缺、不覆盖）")
+            elif info["will_create"]:
+                create_line = "会（静默补缺）"
+            else:
+                create_line = "不会（系统文件齐全，只补缺 = 没有要补的）"
+            panel = [
+                ("会新建文件夹吗", create_line),
+                ("判据", f"请求 {pj['requested']} ⇒ 判定 {tty.badge(pj['mode'])}（{pj['reason']}）"),
+                ("本地书架", info["books_dir"] or "(没给 --books)"),
+                ("主题", info["topic"] or "(没给 --topic ⇒ 只登记、不调模型)"),
+            ]
+            if info.get("will_confirm"):
+                panel.append(("重名路径", "、".join(info.get("collisions") or [])))
+            if pj.get("adopted"):
+                panel.append(("非系统名的顶条目", "、".join(pj["adopted"])))
             for line in tty.panel(
-                f"计划：{pj['name']}",
-                [("会新建文件夹吗", "会（冷启动）" if info["will_create"] else "不会（热启动，复用）"),
-                 ("判据", f"请求 {pj['requested']} ⇒ 判定 {tty.badge(pj['mode'])}（{pj['reason']}）"),
-                 ("本地书架", info["books_dir"] or "(没给 --books)"),
-                 ("主题", info["topic"] or "(没给 --topic ⇒ 只登记、不调模型)")],
+                f"计划：{pj['name']}", panel,
                 body=[info["note"], "这一步只说明会怎么做，不写任何字节。"],
                 verbatim=[("落点：", pj["path"]), ("产物目录：", f"out/run-{info['run_index']}")],
                 tone="cyan",
@@ -3277,6 +3400,10 @@ def _exec_project(spec: RunSpec, args) -> int:
     from . import projects as P
 
     root = P.projects_dir(getattr(args, "projects_dir", None))
+    confirm, confirm_problem = _collision_confirmer(args)
+    if confirm_problem:
+        print(f"[project] {confirm_problem}", file=sys.stderr)
+        return 2
     try:
         # ---- 第一屏：Lean 工具链开机自检（与 `run-agent` / `run` 同一档，业主 2026-10-22）。
         lean_reading = _lean_first_screen(root)
@@ -3300,6 +3427,7 @@ def _exec_project(spec: RunSpec, args) -> int:
             # 不给就由 `run_project` 用项目根下的 `.fulltext/`（T0-6 的默认）
             text_store_dir=getattr(args, "text_store_dir", None),
             seed_literature=bool(getattr(args, "seed_literature", False)),
+            confirm=confirm,
         )
     except P.BudgetNotLandable as exc:
         # 显式额度没落进寄存器 ⇒ 一个字节都不往下走（拿旧额度接着跑等于让它静默压过 flag）。
@@ -3319,14 +3447,18 @@ def _exec_project(spec: RunSpec, args) -> int:
     pj, run, result = res["project"], res["run"], res["result"]
     emit = print
     emit("")
+    head = [("本次启动", f"{tty.badge(pj['mode'])}  {pj['reason']}")]
+    if pj.get("adopted"):
+        head.append(("收编的原条目", f"{len(pj['adopted'])} 项：" + "、".join(pj["adopted"])))
     for line in tty.panel(
         f"项目 {pj['name']}",
-        [("本次启动", f"{tty.badge(pj['mode'])}  {pj['reason']}")],
+        head,
         verbatim=[("落点：", pj["path"]),
                   ("产物目录：", run.get("out_dir") or "(本次没跑模型那一步)")],
         tone="cyan",
     ):
         emit(line)
+    _print_fill("project", res.get("workspace_fill") or {})
 
     ing = run.get("ingest") or {}
     seed = res.get("seed") or {}
@@ -4185,7 +4317,7 @@ def _exec_role(spec: RunSpec, args) -> int:
             pending = [r.index for r in auto.reports if r.stop_reason == "waiting_for_user"]
             print(tty.paint(
                 f"[run-agent] 停在等待用户：第 {pending} 轮问了人、还停在等回答 —— "
-                "后续轮次**没有**再开（不许替人把取舍定了）。"
+                "后续轮次没有再开（不许替人把取舍定了）。"
                 f"用 `agentflow --root {root} inbox{_sid_suffix(args.sid)}` 看，"
                 f"答完再用 `--resume` 接着跑。", "bold"))
             return code
@@ -4196,7 +4328,7 @@ def _exec_role(spec: RunSpec, args) -> int:
         if auto.stop_reason == "escalated":
             print(tty.paint(
                 "[run-agent] 已上报召唤者：最后一轮把孩子卡住的那件事写进了父的收件箱，"
-                "后续轮次**没有**再开（不许替父把判断定了）。"
+                "后续轮次没有再开（不许替父把判断定了）。"
                 "等父处理完再 `--resume` 接着跑。", "bold"))
             return code
         return code
@@ -4302,6 +4434,37 @@ def _latest_run_stop(root: Path, *, sids: list[str] | None = None) -> str:
             f"{event.get('stop_reason')}（步数 {event.get('steps')}）{extra}")
 
 
+def _inbox_unreadable(root: Path, *, sid: str | None) -> list[str]:
+    """待答清单的「没查成」那一档：哪些会话读不出来（空表 = 全读到了）。
+
+    为什么必须有它：`userio.pending_questions` 对读不出来的会话返回空表，而
+    「这段会话里确实没有待答」与「这段会话根本没读成」在读数上长得一模一样。
+    三态纪律要求后者写成 `unknown`，不许折成 `none`（折了就会让人以为
+    "没有人在等"，而实际上可能正有一趟卡在一个看不见的问题上）。
+
+    `--sid` 给了就只看那一段（文件不在盘上也算没查成，不是"没有待答"）；
+    没给就逐段看 `sessions/*.jsonl`。目录不存在 = 还没有会话（合法初态），不是错误。
+    """
+    from . import sessions as SS
+
+    if sid:
+        path = SS.session_path(root, sid)
+        if not path.is_file():
+            return [f"{sid}：会话文件不在盘上（{path}）"]
+        _events, problems = SS.read_session(root, sid=sid)
+        return [f"{sid}：{p}" for p in problems]
+    if not SS.sessions_dir(root).is_dir():
+        return []
+    out: list[str] = []
+    for row in SS.list_sessions(root):
+        one = str(row.get("sid") or "")
+        if not one:
+            continue
+        _events, problems = SS.read_session(root, sid=one)
+        out.extend(f"{one}：{p}" for p in problems)
+    return out
+
+
 def cmd_inbox(args) -> int:
     """列出等着用户回答的问题（只读）。
 
@@ -4311,10 +4474,15 @@ def cmd_inbox(args) -> int:
     而它在我们自己的结构里同样成立：`DESIGN-CONDUCTOR.md` §1.1「用户只对主控说话」，
     所以人需要一个不挑会话的入口）。而真机每一趟都有自己的 sid ⇒ 只看缺省会话
     会把"它在等什么"读成"没有待答"。
-    退出码 0 = 查过了（有待答与没有待答都算查过了）。
+
+    退出码三态（`pending_questions` 只回答"读得出来的那些"）：
+    - `0` = 查过了（有待答 / 没有待答都算查过了）；
+    - `2` = 有会话读不出来（`_inbox_unreadable`）⇒ 待答清单不全，不许说"没有"。
+      这一档仍然把读得出来的那些列出来（有用），但把"没查全"写在醒目的那一行。
 
     读写：只读 `questions` / `user_answer` 与 `sessions/*.jsonl`（一个字节都不写）。
-    实现方式一句话：`userio.pending_questions`（按会话扫，缺省扫全部会话）。
+    实现方式一句话：`userio.pending_questions`（按会话扫，缺省扫全部会话）+
+    `_inbox_unreadable`（把"没查成"从"没有"里分出来）。
     """
     from . import userio as U
 
@@ -4322,14 +4490,30 @@ def cmd_inbox(args) -> int:
     sid = getattr(args, "sid", None)
     sids = [sid] if sid else U.session_ids_with_questions(root)
     rows = [(s, q) for s in sids for q in U.pending_questions(root, sid=s)]
+    unknown = _inbox_unreadable(root, sid=sid)
     if args.json:
         print(json.dumps([{**q.to_dict(), "sid": s} for s, q in rows],
                          ensure_ascii=False, indent=2, default=str))
+        if unknown:
+            # stdout 保持"可解析的待答清单"这一既有形状；"没查全"走 stderr + 退出码 2
+            # （三态在这一条命令上的落点：读的人不能只看 [] 就当成"没人等"）。
+            print("待答清单没查全（这些会话读不出来 ⇒ 不知道里面有没有待答）："
+                  + "；".join(unknown[:5]), file=sys.stderr)
+            return 2
         return 0
+    if unknown:
+        print(tty.paint(
+            "（待答清单没查全：有会话读不出来 ⇒ 不知道它们里面有没有待答；"
+            "下面列出的只是读得出来的那些）", "yellow"))
+        for problem in unknown[:5]:
+            print(tty.bullet(problem))
+        if len(unknown) > 5:
+            print(tty.bullet(f"（还有 {len(unknown) - 5} 段读不出来的会话没列）"))
     if not rows:
-        print(tty.bullet("没有待回答的问题。"))
+        print(tty.bullet("不知道有没有待回答的问题（有会话读不出来）。"
+                         if unknown else "没有待回答的问题。"))
         print(tty.bullet(_latest_run_stop(root, sids=sids or None)))
-        return 0
+        return 2 if unknown else 0
     for line in tty.table(("会话号", "问题号", "谁在问", "问了多久", "问题", "选项"),
                           [(s, q.qid, q.role, _ago(q.ts), q.text[:60],
                             "、".join(_option_text(o) for o in q.options) or "—")
@@ -4339,7 +4523,7 @@ def cmd_inbox(args) -> int:
                      f"（选选项用 `--select`，"
                      f"写正文用 `--custom`）回答；共 {len(rows)} 条"))
     print(tty.bullet(_latest_run_stop(root, sids=sids)))
-    return 0
+    return 2 if unknown else 0
 
 
 def cmd_answer(args) -> int:
@@ -4727,7 +4911,7 @@ def cmd_doctor(args) -> int:
         prov = rep["provers"]
         print(tty.paint("这台机器的体检", "bold"))
         print(tty.bullet(("模型 key：已配置" if rep["model"]["key_present"]
-                          else "模型 key：**没配**（设 AGENTFLOW_MODEL_API_KEY，或写进 "
+                          else "模型 key：没配（设 AGENTFLOW_MODEL_API_KEY，或写进 "
                                "agentflow/settings.json 的 model.api_key）")
                          + f"；base={rep['model']['base_url']}；model={rep['model']['model']}"))
         if prov["available"]:
@@ -5081,7 +5265,7 @@ def cmd_budget(args) -> int:
         left = "—" if snap["remaining_usd"] is None else f"${snap['remaining_usd']:.6f}"
         print(tty.paint(f"[budget] {root}", "bold"))
         print(f"  总预算：{total}（来源 {snap['source']}）；已花：{used}；剩余：{left}"
-              + ("（**已超**）" if snap["exceeded"] else ""))
+              + ("（已超）" if snap["exceeded"] else ""))
         print(f"  追加历史 {len(snap['added'])} 条；寄存器：{snap['path']}"
               + (f"；问题：{snap['problem']}" if snap["problem"] else ""))
         if not wrote and snap["total_usd"] is None:
@@ -5181,7 +5365,7 @@ def cmd_stop(args) -> int:
           f"（reason={state['reason']}{'，force' if state['force'] else ''}）")
     if not mine:
         print(f"[stop] 这把开关不是你写的（{state.get('by', '?')} 在 {state.get('at', '?')} 落的）"
-              f"⇒ 退出码 3：只追加升级、**不许清**", file=sys.stderr)
+              f"⇒ 退出码 3：只追加升级、不许清", file=sys.stderr)
     if not force:
         if mine:
             print("[stop] 优雅停止：正在跑的那一趟会在下一步之前收工"
@@ -5463,12 +5647,14 @@ def _nontriviality_line(nt: Mapping[str, Any]) -> str:
         + f"；T3/T4 {nt.get('high_tier_total', 0)} 条）")
 
 
-#: `agentflow closing` 缺省读的报告（相对项目根）。
+#: 网页「交付说明」那一栏读的可选文件（相对项目根），不是交付约定。
 #:
-#: 2026-11-22（`draft/197` §十四 ①）：M 按新教法把交付说明写到 `out/report/REPORT.md`，
-#: 而这里的缺省此前还指退役目录 `out/review/REPORT.md` ⇒ 新布局下 `report_shape`
-#: 永远报"报告没写"（是门读错了地方，不是报告没交）。
-#: 单独成常量：反真空判据要把它改回旧布局再跑一遍，证明"新布局被认"不是恒绿。
+#: 2026-11-30（align-m-delivery）：M 的交付 = 这一趟的 `final`（收件人=用户，落在
+#: `agent_run_end` 上），交付本体用 `documents` 行 / `out/package/main.tex`+`main.pdf`。
+#: "每趟都要交一份 `REPORT.md`"这个约定已作废：`agentflow closing` 不再拿它当缺省
+#: （`--report` 只在调用方显式给时才收，算"可选工作报告"那一件本体）。这个常量只剩
+#: 一个读者：网页那一栏（`webui.state.REPORT_REL` / `webui.readers._report_rel`）——
+#: 老工作区里那份文件照样展示，新工作区没有它也不是"没交付"。
 DEFAULT_REPORT_REL = "out/report/REPORT.md"
 
 
@@ -5537,16 +5723,19 @@ def cmd_closing(args) -> int:
     root = _root_of(args)
     st = Store(root)
     project = args.project_dir or ""
-    report = args.report or (str(Path(project) / DEFAULT_REPORT_REL)
-                             if project else "")
+    # 报告不再有缺省（2026-11-30 align-m-delivery）：交付 = 这一趟的 `final`。
+    # `--report` 显式给时才收，它只算"交付本体"里的可选那一件（见
+    # `closing._delivery_bodies`）。
+    report = args.report or ""
     # 显式给了退役布局 ⇒ 受控拒绝（与"会话号不在盘上"同一档：门不跑、退出码 2）。
     # 不许静默把它归一成新路径，也不许照旧去读 `out/review/` —— 那会把"调用方指了
     # 旧目录"这件事折成一句看起来正常的读数（draft/197 §十四 ①）。
     if args.report and _is_retired_report_path(args.report):
         print(tty.bullet(
             f"报告路径 {args.report} 用的是退役布局 `out/review/` —— 旧布局不再支持"
-            "（draft/197 §十四 ①）：门不跑（exit 2），也没有替你改指新路径。"
-            f"新落点是 `<项目根>/{DEFAULT_REPORT_REL}`：改指它再跑一次"))
+            "（draft/197 §十四 ①）：门不跑（exit 2），也没有替你改指别处。"
+            "注意报告本身已不是交付约定（2026-11-30）：交付 = 这一趟的 `final`；"
+            "要给门多算一件本体，显式 `--report` 指一份现盘上的文件即可"))
         return 2
     identity = CL.closing_session_identity(root, getattr(args, "sid", None))
     if identity.problem:
@@ -5875,15 +6064,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("init", help="初始化数据目录与空表")
     sp.add_argument("--force", action="store_true", help="覆盖已有数据（危险）")
+    sp.add_argument("--yes", action="store_true",
+                    help="确认无误：遇到与系统默认同名的已有路径时，不再问、直接只补缺"
+                         "（已存在的一律不覆盖、不改写）")
+    sp.add_argument("--no-ask", action="store_true",
+                    help="绝不交互确认：遇到'有重名且要补缺'这一档按'未确认'退出（零写入），"
+                         "绝不默认放行（CI 用）")
     sp.add_argument(ALLOW_FOREIGN_FLAG, action="store_true",
-                    help="这个目录里已经有用户的投料（例如一篇 PDF），仍然按工作区初始化："
-                         f"先落 {WORKSPACE_MARKER}（`store` 的白名单出口）再 init；"
-                         "用户的文件不删不改。不给这个开关时，'有外来条目'那一档照旧拒绝")
+                    help="兼容保留：今天非空目录默认就初始化（只补缺、原有文件一个字节都不覆盖），"
+                         "这个开关等价于 --yes；`run-agent` 那一侧仍认它")
     sp.add_argument("--seed-literature", action="store_true",
                     help="新建工作区时把历史真机下载的种子文献投进输入区 reference/"
                          "（只放文件，不写台账；默认关。已有 data/ 的热启动不投）")
     sp.add_argument("--inherit-from", default=None, metavar="源工作区",
-                    help="经验继承：把这个既有工作区里**被台账引用**的资产复制进新工作区"
+                    help="经验继承：把这个既有工作区里被台账引用的资产复制进新工作区"
                          "（文献库 / 命题台账 / 所引手稿 / 程序与实验产物；未引稿与其它文件"
                          "剔除），手稿按族压实重编号并同步台账。源的缺表/缺文件会逐条点名")
     sp.add_argument("--dry-run", action="store_true",
@@ -6170,32 +6364,41 @@ def build_parser() -> argparse.ArgumentParser:
                          "依据 draft/30 §T0-7）")
     sp.set_defaults(func=cmd_run, budget_usd_given=False)
 
-    # 项目式用法：`projects/<名字>` 一个项目一个文件夹，冷/热启动按文件夹在不在。
+    # 项目式用法：`projects/<名字>` 一个项目一个文件夹；冷/热/收编按落点现状判
+    # （`projects.inspect_landing` 是唯一一处判定，`run` / `create` / `init` 共用它）。
     sp = sub.add_parser(
         "project",
-        help="项目工作区：list / plan / run / create（一个项目一个文件夹，冷启动还是热启动看文件夹在不在）",
+        help="项目工作区：list / plan / run / create（一个项目一个文件夹；"
+             "文件夹已存在但非空 ⇒ 收编，不覆盖任何文件）",
     )
     sp.add_argument("action", choices=["list", "plan", "run", "create", "rebuild-run-index"],
                     help="list 列出现有项目；plan 只说明这次会怎么跑（不写字节）；"
-                         "run 真跑；create 正常地建一个审阅型项目（--paper 给那篇外部论文）；"
+                         "run 真跑；create 只建工作区（不调模型；与 run 同一份初始化）；"
+                         "run/create 落到一个非空、非工作区的文件夹 ⇒ 收编"
+                         "（写标记 + 项目卡、原条目逐条记卡、一个字节都不覆盖）；"
                          "rebuild-run-index 给一个工作区建趟次索引"
                          "（页面 /api/run-index 读的那份派生表；幂等）")
     sp.add_argument("--workspace", default="",
                     help="rebuild-run-index 的目标工作区（任意目录；不写就用 --name 到 "
                          "--projects-dir 下找）。只对那一条动作有意义")
     sp.add_argument("--name", default=None,
-                    help="项目名（缺省=自动取下一个 projectN；run 时也接受已有名字=热启动）")
+                    help="项目名（缺省=自动取下一个 projectN；run 时也接受已有名字=热启动/收编）")
     sp.add_argument("--projects-dir", default=None,
                     help=_projects_dir_help(follows_root=False))
+    sp.add_argument("--yes", action="store_true",
+                    help="确认无误：遇到与系统默认同名的已有路径时不再问、直接只补缺"
+                         "（已存在的一律不覆盖、不改写）")
+    sp.add_argument("--no-ask", action="store_true",
+                    help="绝不交互确认：遇到'有重名且要补缺'这一档按'未确认'退出（零写入），"
+                         "绝不默认放行（CI 用）")
     sp.add_argument("--start", default="auto", choices=["auto", "cold", "warm"],
-                    help="auto=看文件夹在不在（缺省）；cold=必须不存在；warm=必须已存在且初始化过")
+                    help="auto=看落点现状（缺省：不存在/空 ⇒ 冷启动，已是工作区 ⇒ 热启动，"
+                         "非空但不是工作区 ⇒ 收编）；cold=落点必须不存在（显式要求干净落点，"
+                         "撞上就拒、绝不替你删）；warm=必须已存在且初始化过")
     sp.add_argument("--books", default=None,
                     help=r"本地书架目录（例如 D:\books）：里面的 PDF 会被登记进项目库")
     sp.add_argument("--books-limit", type=_non_negative_int, default=None,
                     help="本次最多登记几本（超出的一本都不登记，清单里写明理由）")
-    sp.add_argument("--paper", default=None,
-                    help="审阅型项目要铺进去的那篇外部论文（.pdf；同目录有同名 .tex 就一并铺成"
-                         "只读基线与可改正文）—— 只对 `project create` 有意义")
     sp.add_argument("--topic", default=None, help="研究主题（给了才会调模型；缺省只做登记）")
     sp.add_argument("--budget-usd", type=float, default=0.5, action=_BudgetUsdAction,
                     help="这一次运行的美元额度（每次调用之前检查）；"
@@ -6248,7 +6451,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser(
         "artifacts",
         help="产物归属：record 登记 / list 列出 / verify 核对哈希 / owners 问这个路径归谁 / "
-             "unowned 找出**没有**归属的路径 / report 渲染成表",
+             "unowned 找出没有归属的路径 / report 渲染成表",
     )
     sp.add_argument("action",
                     choices=["record", "list", "verify", "owners", "unowned", "report"],
@@ -6300,7 +6503,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--drive", action="append", default=[],
                     help="把某个 (角色.动作) 交给模型驱动，可重复；不写则不改变确定性行为")
     sp.add_argument("--subagents", action="store_true",
-                    help="把**所有已声明的角色动作**都交给模型驱动（=「各角色像 subagent」）；"
+                    help="把所有已声明的角色动作都交给模型驱动（=「各角色像 subagent」）；"
                          "注意它会替换掉确定性动作（例如 B 的按行整理），批量消化这类活建议"
                          "改用「确定性动作 + 同角色多实例并发」（`conductor.summon_many`）")
     sp.add_argument("--semantic-review", action="store_true",
@@ -6340,7 +6543,7 @@ def build_parser() -> argparse.ArgumentParser:
     # 我没传这个参数 ⇒ 用了缺省 3600 ⇒ 1 小时整切断，而那一刻 M 正要派 B 登记命题
     # （`t-000010 B refused：墙钟截止已过（wall_clock_sec=3600.0）`）⇒ `conjectures 3 / statements 0`。
     sp.add_argument("--wall-clock-sec", type=float, default=None,
-                    help="这次运行的墙钟上限（秒）。**不给 = 不设上限**；给了多少就是多少"
+                    help="这次运行的墙钟上限（秒）。不给 = 不设上限；给了多少就是多少"
                          "（到点后新召唤一律被拒，已在跑的走协作式取消；<=0 同样视为不设）")
     sp.add_argument("--rounds", type=_non_negative_int, default=1,
                     help="跑几轮（>1 走自主轮：按 --report-every 向公共频道汇报）")
@@ -6363,8 +6566,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "不是「通过」，更不许降级成「问一下试试」")
     sp.add_argument("--stop-file", default=None,
                     help="停止开关（人可随时按停）：这个文件一出现就停 —— 单趟运行时在"
-                         "**步与步之间**查（做完当前这一步再收工，留步检查点与运行记录）；"
-                         "`--rounds > 1` 时在**每轮之间**查（当前这一轮跑完再停）")
+                         "步与步之间查（做完当前这一步再收工，留步检查点与运行记录）；"
+                         "`--rounds > 1` 时在每轮之间查（当前这一轮跑完再停）")
     sp.add_argument("--json", action="store_true", help="把运行记录打成 JSON")
     sp.set_defaults(func=cmd_run_agent, budget_usd_given=False)
 
@@ -6430,9 +6633,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--project-dir", default="",
                     help="项目根目录（正文与编译回执在 <它>/out/package/；不给 ⇒ 论文那一格是「没查成」）")
     sp.add_argument("--report", default="",
-                    help=("报告路径（缺省 `<项目根>/" + DEFAULT_REPORT_REL + "`；不给且没给"
-                          " --project-dir ⇒ 报告形状那一格是「没查成」。显式指退役布局"
-                          " `out/review/` ⇒ 受控拒绝，退出码 2）"))
+                    help=("可选：一份想让门一起算进「交付本体」的工作报告路径（工作区相对）。"
+                          "报告已不是交付约定（2026-11-30：交付 = 这一趟的 `final`）⇒ 不给是正常的；"
+                          "显式指退役布局 `out/review/` ⇒ 受控拒绝，退出码 2）"))
     sp.add_argument("--sid", default=_CL.NO_SESSION, metavar="SID",
                     help="这一趟的会话号（「待答问题」那一格读 sessions/<SID>.jsonl 那一段）；"
                          "不给 ⇒ 这一次调用没有会话身份（该格「没查成」），"
@@ -6497,7 +6700,7 @@ def build_parser() -> argparse.ArgumentParser:
             _sp.add_argument("--project-dir", default="",
                              help="（gates/all）项目根：论文 / 验收 / 产物台账那几格要它")
             _sp.add_argument("--report", default="",
-                             help="（gates/all）报告路径：报告形状那一格要它")
+                             help="（gates/all）可选的工作报告路径：只算交付本体里的一件，不再是必须的")
         if _name == "errors":
             # 老形态的兼容出口：不给这个开关时按 `errorstats` 的原样打（逐字节不变）。
             _sp.add_argument("--readout", action="store_true",

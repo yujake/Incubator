@@ -25,9 +25,9 @@ from typing import Any, Mapping
 
 #: 五条内容级判据（顺序即交付说明里的顺序）。
 #:
-#: 报告九节那种"排版规格"不在本表：那是 review 线的体例，由 M 裁定，
-#: 核对只核对"M 声明的体例有没有兑现"（落在 `closing._check_report_shape`
-#: 的 `REPORT-STYLE.json` 那一支）。附件三件套（来源 / 依据 / 版本 sha）
+#: 报告九节那种"排版规格"不在本表：那是 review 线的体例。2026-11-30（align-m-delivery）
+#: 起"M 每趟写一份报告"的约定作废 ⇒ 交付说明就是收工那句 `final`，`report_shape` 那一格
+#: 连着体例核对一起退了（门的第八格换成 `delivery`）。附件三件套（来源 / 依据 / 版本 sha）
 #: 保留判实，由 `attachment_is_honest` 这一条承担。
 CRITERIA: tuple[tuple[str, str], ...] = (
     ("statements_have_assumptions_and_source",
@@ -61,8 +61,8 @@ AUXILIARY_SIGNALS: tuple[tuple[str, str], ...] = (
     ("concept_graph_rows", "台账行数增加（文献 + 概念 + 关系）"),
 )
 
-#: 本模块不判报告形状：报告体例归 M，核对只核对"M 声明的体例有没有兑现" ——
-#: 那一支在 `closing._check_report_shape`（读 `REPORT-STYLE.json`）。
+#: 本模块不判交付形状：交付 = 这一趟的 `final`（收工门 `delivery` 那一格现算
+#: 收件人 / 投递 / 已读与交付本体），这里不另判一遍。
 
 
 @dataclass
@@ -509,7 +509,38 @@ def _dangling_report_refs(text: str, store: Any) -> tuple[list[str], str]:
     return dangling, ""
 
 
-def _c_attachment(acc: ReviewAcceptance, store: Any, report_path: str) -> None:
+def _delivery_text(root: Any, sid: str | None) -> tuple[str, str]:
+    """M 这一趟的交付说明（收工那句 `final`）；返回 `(正文, 为什么读不到)`。
+
+    2026-11-30（align-m-delivery）：报告不再是交付物 ⇒ 附件诚实这一条改读交付说明
+    本身（`agent_run_end.final`，与收工门 `delivery` 那一格同一个取数口
+    `userio.newest_delivery`）。作废约定之前的调用方仍可以显式给 `report_path`
+    （那一份在盘上就用它）—— 两条路只在这里分一次。
+    """
+    from . import closing as CL
+    from . import sessions as SS
+    from . import userio as U
+
+    if str(root or "").strip() == "":
+        return "", "没有会话记录根 ⇒ 读不到交付说明"
+    if sid == CL.NO_SESSION:
+        return "", ("这次调用没有会话身份（`closing.NO_SESSION`）⇒ 读不到交付说明"
+                    "（不许按缺省会话读）")
+    read_sid = sid
+    if read_sid is None:
+        read_sid = CL.closing_session_identity(root, None).sid
+    events, problems = SS.read_session(root, sid=read_sid)
+    if problems:
+        return "", f"会话记录读不成（{problems[0]}）⇒ 交付说明没读成"
+    record = U.newest_delivery(events)
+    if not record:
+        return "", "这一段会话里没有 M 的收工行 ⇒ 没有交付说明可核"
+    idx = int(record.get("event_index") or 0)
+    return str(events[idx].get("final") or ""), ""
+
+
+def _c_attachment(acc: ReviewAcceptance, store: Any, report_path: str,
+                  root: Any = None, sid: str | None = None) -> None:
     """⑥ 附件诚实：三份都要过 —— 来源不造假、不过度声称、引用的台账行真的存在。
 
     三条负控：
@@ -524,24 +555,34 @@ def _c_attachment(acc: ReviewAcceptance, store: Any, report_path: str) -> None:
        在引用不存在的行。处置方向是「去把它真的登记上」（或把没做成的写成没做成），
        不是改判据。
 
-    附件三件套（`origin=own_result` + 依据读数 + 版本 sha）由 `report_shape` 那条管；
-    这一条只管诚实：说的是不是实话。
+    读哪一份文本（2026-11-30，align-m-delivery）：M 的交付说明 = 收工那句 `final`。
+    改前这一条读的是"M 每趟都要交的那份报告"，而那个约定已作废；报告路径仍然认
+    （调用方显式给了、盘上也有 ⇒ 用它，老工作区不回退），没有就退到交付说明。
+    附件三件套（`origin=own_result` + 依据读数 + 版本 sha）由收工门 `delivery` 那一格的
+    `bodies` 管（它读既有落点）；这一条只管诚实：说的是不是实话。
 
-    ## 报告路径必须按工作区根解析
+    ## 路径必须按工作区根解析
 
     这一格曾经用 `Path(report_path).is_file()` 直接判 —— 而模型给的报告路径是
-    「相对工作区」的（`out/report/REPORT.md`，见 PAPER_PACK 的第九节口径），
-    于是它在真机上判成"报告不在盘上 ⇒ 没查成"，而报告就在盘上（`unknown` 会挡住
-    `passed`）。现在与另外三处共用同一个解析口。
+    「相对工作区」的，于是它在真机上判成"报告不在盘上 ⇒ 没查成"，而报告就在盘上
+    （`unknown` 会挡住 `passed`）。现在与另外三处共用同一个解析口。
     """
     from .closing import resolve_under_workspace
 
-    report_path = resolve_under_workspace(store, report_path)
-    if not str(report_path or "").strip() or not Path(report_path).is_file():
-        acc.criteria["attachment_is_honest"] = "unknown"
-        acc.details["attachment_is_honest"] = "报告不在盘上 ⇒ 附件的诚实没查成（不是通过）"
-        return
-    text = Path(report_path).read_text(encoding="utf-8")
+    text = ""
+    source = ""
+    if str(report_path or "").strip():
+        resolved = resolve_under_workspace(store, report_path)
+        if str(resolved or "").strip() and Path(resolved).is_file():
+            text, source = Path(resolved).read_text(encoding="utf-8"), str(report_path)
+    if not text:
+        text, why = _delivery_text(root, sid)
+        source = "final（M 的交付说明）" if text else ""
+        if not text:
+            acc.criteria["attachment_is_honest"] = "unknown"
+            acc.details["attachment_is_honest"] = f"{why} ⇒ 附件的诚实没查成（不是通过）"
+            return
+    acc.readings.setdefault("attachment", {})["source"] = source
     forged = [m for m in FORGERY_MARKERS if m in text]
     overclaim = [m for m in RESOLVED_MARKERS if m in text]
     dangling, refs_why = _dangling_report_refs(text, store)
@@ -664,6 +705,6 @@ def check_review(store: Any, *, project_dir: str = "", report_path: str = "",
     _c_triage(acc, store, root, sid=sid)
     _c_cost(acc, store, cost_cap_usd, session_root=root, sid=sid)
     _c_hops(acc, store)
-    _c_attachment(acc, store, report_path)
+    _c_attachment(acc, store, report_path, root, sid)
     _auxiliary(acc, store, project_dir)
     return acc

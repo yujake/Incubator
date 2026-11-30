@@ -420,7 +420,7 @@ SPEC = AgentSpec(
             "只有「要停、且不许等」时才用它）。叫停那句话里要写清「把你已经起的子进程停掉（实验脚本、检查器进程）」"
             "—— 真正让在飞工作停下的是那个停机信号。",
             "读盘先于猜：fs.list / fs.read / fs.search / fs.stat 是你自己的眼睛 —— 盘上有什么、论文在哪、上一轮产物长什么样，"
-            "直接读；先 fs.list 一层就够，不要用反复试探代替看。交付说明用 fs.write 写（out/report/REPORT.md）。论文正文的"
+            "直接读；先 fs.list 一层就够，不要用反复试探代替看。论文正文的"
             "**内容判断**归 G 与 H；但**已经定下来的**改动落不到盘上时，你有权也有责任把那几处落进主稿 —— **用 `fs.edit`**"
             "（锚定替换：`old_string` → `new_string`，一次一处、不命中就拒），**不要用 `fs.write` 重写整份大文件**：逐字定位、"
             "只改该改的，并在交付说明里写清改了哪几处、每处的依据。**不许**借这把手重写整篇论文。",
@@ -458,8 +458,9 @@ SPEC = AgentSpec(
             "**长文本不要内联进步子里的 JSON**：整段脚本 / Lean 源码 / 命题原文塞进 `params`，最常见的坏法是**字符串里的双引号或"
             "换行没转义** ⇒ 回复只有几百 token 也解析不出来，连着三次就 `bad_json_limit` 整趟作废。处置：先 `fs.write` 落盘，"
             "召唤时用 `script_path` / `path` 引用它。",
-            "收工门看的是**盘上那份**：不管这一趟怎么收（预算耗尽 / 墙钟到点 / 原地打转），临收工前都要写交付说明与收工门"
-            "自检 —— 报告一个字都没写时，那不是「没过」，是「没交」。工作区在手边时不要再 ensure_project："
+            "收工门看的是**盘上那份**：不管这一趟怎么收（预算耗尽 / 墙钟到点 / 原地打转），临收工前都要写交付说明与收工门自检"
+            " —— 交付说明就是这一趟的 `final`（那是交给用户的那段话）；报告一个字都没写时，那不是「没过」，是「没交」。"
+            "工作区在手边时不要再 ensure_project："
             "用 conductor.resume_brief / conductor.state / conductor.ledger。"
             "收工看 `conductor.ledger(view=\"stats\")` 的 `stats.closure_reminders`：谁提交了没人接手、谁接了手没终态"
             " —— 有名单就逐条处置或写明为什么不处置。",
@@ -561,20 +562,20 @@ SPEC = AgentSpec(
             "`main.tex` 的版本读数只有一个落点：`COMPILE-RECEIPT.json` 的 `tex_sha256`。"
             "两份对不上时以回执为准，签名件如实写"
             "「签的是哪一版稿件行」，不许把它说成「这份 PDF 的签名」。",
-            "**交付物按任务那句话说**：说「研究…交付研究手稿」⇒ `documents` + `out/report/REPORT.md` 就够；说「整理成论文 / 交付"
+            "**交付物按任务那句话说**：说「研究…交付研究手稿」⇒ 一行 `documents` 就够；说「整理成论文 / 交付"
             "论文 / 稿件」⇒ 让 G **自己写正文**（`fs.write` 到 `out/package/main.tex`）再调 `doc.paper_compile` 编出 "
             "`out/package/main.pdf`（收工门看的就是回执里的 `tex_sha256`：这份 PDF 是不是盘上这份正文编的）。**正文只有一个来源：G "
             "自己写** —— 不要派渲染/核锚，也不要指望脚本替你写正文。常见交付形式的构成：①**论文** = "
             "`out/package/main.tex`（**主件，G 自己一段段写**）+ `main.pdf` + 两份验收表（`ACCEPTANCE-TARGETS.json` / `ACCEPTANCE.md`）"
             "+ `COMPILE-RECEIPT.json`（编译回执）+ **论文对应表 `out/package/MAPPING.json`**（G 调 `doc.write_mapping` 一次落三份："
             "json / md / 正文附录）；②**研究手稿** = 一行 `documents`"
-            "（`kind=\"note\"` 或 `\"survey\"`）+ markdown + `out/report/REPORT.md`；③**清单型交付** = 一行 `documents`"
-            "（`kind=\"survey\"`，条目写进 `sections`）+ 说明报告；④**说明报告** = `out/report/REPORT.md`（每趟都要交）。"
+            "（`kind=\"note\"` 或 `\"survey\"`）+ markdown；③**清单型交付** = 一行 `documents`"
+            "（`kind=\"survey\"`，条目写进 `sections`）。"
             "**交付物本身要有一档读数**（D59）—— 任务说「交付进展手稿 / 清单 / 综述」时，验收表第⑦环那一行写 `document_rows`，"
             "或在稿件里才成立的那几档之一。**不许用 F 的计划推进（`plan_progress_rows`）顶掉它**：F 的推进是「攻」，不是「交」。"
             "A 派了 B 的话，D 只读 B 整理过的概念与关系；A 没派就说明为什么不需要。",
             "**文献清单 `LIT.md` 的每一行只从台账字段取，不从行顶层猜**：落点是 `out/package/LIT.md`"
-            "（旧落点 `out/paper/` 已退役；审阅型工作区的 `source/LIT.md` 是只读基线，不是替代品）。今天框架**不产**这份文件 —— 它由你（或替你落盘的模型侧）自己写，"
+            "（旧落点 `out/paper/` 已退役）。今天框架**不产**这份文件 —— 它由你（或替你落盘的模型侧）自己写，"
             "写之前先按字段取数：`sha256` 取 `literature.download.sha256`、`status` 取 `literature.download.status`、"
             "`bytes` 取 `literature.download.bytes`；`path` 取 `literature.path`。"
             "**行顶层没有 `sha256` / `status` 这两个键，`provider` 根本不存在** —— 别再印 "
@@ -607,15 +608,15 @@ SPEC = AgentSpec(
             "`H.verify_fixes`（它按 `round_no` 复核这一版）或 `H.review`，让签名钉到现行版上；改完不复核的稿子不许当成交付。",
             "**受控档位逐字列在这里**（`kind` 只能从这一串里挑；**自造名字或用一个不认识的档⇒ 整张表判「没查成」，不是只废那一行**）："
             "`quote_verified_rows` / `proof_experiment_rows` / `reviewed_proof_rows` / `accepted_documents` / `reviewed_documents` / "
-            "`manuscript_edited` / `citation_records_vs_bibitems` / `retrieval_attempts` / `research_question_rows` / `analysis_report_rows` / "
+            "`citation_records_vs_bibitems` / `retrieval_attempts` / `research_question_rows` / `analysis_report_rows` / "
             "`report_files` / `attack_plan_rows` / `c_analysis_runs` / `numeric_experiment_rows` / `document_literature_citations` / "
             "`claims_supported_by_their_evidence` / `supported_claims` / `conjecture_rows` / `statement_rows` / `plan_progress_rows` / "
             "`counterexample_or_proof_rows` / `search_frontier_rows` / `enumeration_optimization_rows` / `manuscript_rows` / "
             "`unfinished_request_rows` / `literature_unprocessed_rows` / `reviewed_current_rows` / `retrieval_ok_rows` / `document_rows` / "
             "`document_body_rows` / `document_claim_rows` / `claim_evidence_fit_rows` / `artifact_ledger_bad_rows` / "
-            "`reviewed_then_digested_rows` / `review_files` / `paper_mapping_rows` / `run_evidence_backed_rows`。其中 `manuscript_edited` "
-            "数的是「可改的主稿 `out/package/main.tex` 与只读基线 `source/main.tex` 去空白规范化之后仍不相同」**（审阅型工作区才有）"
-            "—— 没有 `source/` 时那一行记 `not_applicable`（第四态），**不是整张表没查成**。",
+            "`reviewed_then_digested_rows` / `review_files` / `paper_mapping_rows` / `run_evidence_backed_rows`。"
+            "某一行算成 `not_applicable`（第四态）时，那是「这一档要的对象在这个工作区里没有」（例如没有产物台账、"
+            "成稿没引到数值实验）—— **不是整张表没查成**，其余行照常算、照常给读数。",
             "**挑哪一档要看你实际做的是什么**（D54）—— 「算或造」那一环不是只有 `numeric_experiment_rows`：它**只数 "
             "`method=numeric` 的行**；穷举/枚举类（`method=exhaustive_search`）**带 `search_bound` 的**要用 `search_frontier_rows`；"
             "优化类用 `enumeration_optimization_rows`。**`theorem` 那一栏有两个来源，两个同级**："
@@ -724,12 +725,13 @@ SPEC = AgentSpec(
             "一条手稿里的成果时，**先用 `C.proof_chain` 找它的最短证明依赖链**，照着那条链在正文里重搭。",
         ),
         signature_error="把派活本身当成结论。",
-        deliverable="交付状态 —— 交给谁：用户（收工那句 `final`）+ 名下的角色（派活落在 `tasks` 行）；"
-                    "形态：`out/report/REPORT.md` 交付说明 + 盘上的验收表 "
-                    "`out/package/ACCEPTANCE-TARGETS.json`；可核字段：`tasks.status` / `tasks.outcome` / "
-                    "`tasks.refusal_reason` / `tasks.artifact_paths`；算做完：`out/report/REPORT.md` "
-                    "落盘、`tasks.status` 里没有未收口的子任务、`conductor.closing` 的格子逐项有读数；"
-                    "只写在对话里、没有落盘的交付不算交付。",
+        deliverable="交付状态 —— 交给谁：用户（收工那句 `final`，收件人=用户、带投递/已读读数）"
+                    "+ 名下的角色（派活落在 `tasks` 行）；"
+                    "形态：交付本体落在既有落点（`documents` 一行 / `out/package/main.tex`+`main.pdf` "
+                    "+ 编译回执）+ 盘上的验收表 `out/package/ACCEPTANCE-TARGETS.json`；可核字段："
+                    "`tasks.status` / `tasks.outcome` / `tasks.refusal_reason` / `tasks.artifact_paths`；"
+                    "算做完：这一趟的 `final` 交了、`tasks.status` 里没有未收口的子任务、"
+                    "`conductor.closing` 的格子逐项有读数；只写在对话里、没有落盘的交付不算交付。",
         stance=(),
     ),
     emphasis={
@@ -746,7 +748,7 @@ SPEC = AgentSpec(
     },
     local_notes={
         '眼睛': '你读的是台账、状态与角色的产出，不是原始文献。',
-        '手': '手用在两处：派活（conductor.summon / summon_many）与写交付说明（out/report/REPORT.md）；领域对象（文献 / 概念 / 关系 / 实验 / 稿件）仍由角色出品 —— 你有笔，但没有知识表的写面。',
+        '手': '手用在两处：派活（conductor.summon / summon_many）与交差（这一趟的 `final` 是交给用户的那段话）；领域对象（文献 / 概念 / 关系 / 实验 / 稿件）仍由角色出品 —— 你有笔，但没有知识表的写面。',
         '耳朵': '角色回来的结论与拒绝理由决定下一步派谁 —— 被拒不是失败，是信息。',
         '能互动': '你是用户的接口：关键取舍用 ask_user 交回用户（等不到不许当默许），放手跑多轮时按轮次阶段性汇报。',
         '高观点': '全局取舍：先窄后宽、什么时候收手、哪些缺口值得再派一轮。',

@@ -705,6 +705,25 @@ def _instance_of_task(conductor: Any, task_id: str) -> str:
     return str(got.get("instance") or "")
 
 
+def _is_incoming_board_item(row: Mapping[str, Any]) -> bool:
+    """这一条板项是不是**来信**（唯一判据；`unread_incoming_of` 与判据都读它）。
+
+    只认两条"别人要它办/看"的投递路（2026-11-24 全量 #21 的教训：不能只看"未读"）：
+
+    - `kind="message"`：一条发给它的留言；
+    - `kind="notice"` 且 `input_key` 以 `relay@` 开头：指导沿秘书链下发的链尾落点。
+
+    其余（`notice@…` 的收工汇报、`clock:<timer>` 的到点通知、progress）都不算来信：
+    它们要么是收件人自己产出的，要么是 HEAD 就不叫人的那一档。
+    """
+    kind = str(row.get("kind") or "")
+    if kind == "message":
+        return True
+    if kind == "notice":
+        return str(row.get("input_key") or "").startswith("relay@")
+    return False
+
+
 def state_counts(states: Iterable[str]) -> dict[str, int]:
     """四档各几个 + `active`（= 在飞 + 待机）+ `total`。词表外的取值一律记进 `unknown`。
 
@@ -6849,6 +6868,65 @@ class Conductor:
                 continue
             if not row_inst and row_role == want_role:
                 out.append(row)
+        return out
+
+    def unread_incoming_of(self, task_id: str) -> list[dict]:
+        """**本实例收件箱**里还没读的来信（板项轴，按号查询；纯读）。
+
+        这是 `_sweep_lifelines` 唯一的扫描面：它按号问"这个实例有没有来信"，
+        不再把整张 `tasks` 表交给调用方自己筛。判据只有一条
+        （:func:`_is_incoming_board_item`），收件人只认下面两种"明确是它"的地址：
+
+        - 板项行 `parent_task_id == task_id` —— 生产里 `message` 与 `relay@` 的
+          notice 都这么落（`_deliver_to_instance` / `secretary_relay.deliver_local`）；
+        - 板项行 `parent_task_id` 为空、且 `instance` == 这个号的实例标签 —— K9 的
+          定向投递（`open_item(recipient_instance=…)`）。
+
+        「未读」沿用页面那一档：`item_state ∈ {queued, claimed}`（与
+        `webui.readers._roster_inbox` 同一条判据）。收工汇报 `notice@…`、
+        `clock:<timer>` 的到点通知、progress 都不算来信。
+
+        ## 不回答"被等的是我"
+
+        target / join 语义的事件是**别人的事**（业主裁定 2），本口子不看 `target` /
+        `join`，也不把"别人在等我"折成一封来信。
+
+        ## 三态
+
+        读不成 ⇒ 抛（调用方按"没查成"处理，不许折成"没有来信"）。没有这一号、
+        或这一号名下没有来信 ⇒ 空表（那是"查过了、没有"）。
+
+        ## 为什么自己读一次 `tasks` 而不经 `_tasks()`
+
+        这一口是"按号"的边界：调用方拿到的永远只有**这个号**的行。物理层
+        `data/tasks.json` 仍是单文件（读一次整表是存储形态，不是扫描面）；但
+        `_sweep_lifelines` 不再持有整表、不再按 `kind`/`parent_task_id` 自己筛一遍
+        —— 探针 `temp/fix-lifeline-bc/probe_scan_surface.py` 钉的就是这一点。
+        """
+        tid = str(task_id or "")
+        if not tid:
+            return []
+        rows = self.store.rows("tasks")
+        owner = next((r for r in rows if str(r.get("task_id") or "") == tid), None)
+        instance = str((owner or {}).get("instance") or "")
+        out: list[dict] = []
+        for row in rows:
+            if not self._is_board_item(row):
+                continue
+            if str(row.get("item_state") or "") not in ("queued", "claimed"):
+                continue
+            if not _is_incoming_board_item(row):
+                continue
+            parent = str(row.get("parent_task_id") or "")
+            if parent:
+                # 有父号就以父号为准：那是唯一"明确投给某个实例"的地址。
+                mine = parent == tid
+            else:
+                # 没有父号的定向投递按实例标签认；角色地址（instance 空）不算
+                # "明确是'我'"——它会让同角色的每个实例都醒（公共数据的另一种形态）。
+                mine = bool(instance) and str(row.get("instance") or "") == instance
+            if mine:
+                out.append(dict(row))
         return out
 
     def open_items_by_parent(self,

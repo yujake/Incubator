@@ -12,38 +12,15 @@ from pathlib import Path as _Path
 from typing import Any, Mapping
 
 
-def _page_range_of(value: Any) -> Any:
-    """`page_range` 的入参归一：`PageRange` / dict / 别的 ⇒ `PageRange` 或 `None`。
-
-    概念行的页码有两个来路（概念草稿的 `page`、该概念所属关系行的
-    `page_range`），关系行那一侧既可能是 `schema.PageRange`（`_ground_relations`
-    的产物）也可能是 dict（替身抽取器 / 旧夹具）。归一只有这一处 —— 各写一份
-    转换就会在"dict / 对象"这两种形态上分家，表现是"有的概念有页码、有的没有"。
-    """
-    if isinstance(value, S.PageRange):
-        return value
-    if isinstance(value, Mapping):
-        return S.PageRange.from_dict(dict(value))
-    return None
-
-
-def _page_range_of_page(page: Any) -> Any:
-    """`concepts[].page`（1-based 整数）⇒ 单页区间；没有 / 不是正数 ⇒ `None`。
-
-    不兜底到第 1 页：概念行的这一格是"定义在第几页"，编一个数会让读侧静默通过，
-    而空着会被审稿验收逐条点名（宁可被点名，不许假绿）。
-    """
-    try:
-        no = int(page)
-    except (TypeError, ValueError):
-        return None
-    return S.PageRange(no, no, f"p. {no}") if no >= 1 else None
+# 两个页码归一 helper 搬进 `_support`（2026-12-01，守 800 行线）；这里只做再导出。
+from ._support import _page_range_of, _page_range_of_page  # noqa: E402,F401
 
 
 class _RunOnce(_BE._BudgetedExtract):
-    #: 工作区里那份「正文」的候选落点（审阅型项目：`out/package/main.tex` 是可改稿，
-    #: `source/main.tex` 是只读基线）。逐字档先试它 —— 理由见 `_manuscript_doc`。
-    MANUSCRIPT_RELS: tuple[str, ...] = ("out/package/main.tex", "source/main.tex")
+    #: 工作区里那份「正文」的候选落点。逐字档先试它 —— 理由见 `_manuscript_doc`。
+    #: 2026-12-01 拆「审阅型项目」特化：这里原来还有一项 `source/main.tex`（那一类工作区里
+    #: 「别人给的基线稿」）。那个目录不再有代码读它 ⇒ 候选面只剩 G 写的那一份正文。
+    MANUSCRIPT_RELS: tuple[str, ...] = ("out/package/main.tex",)
 
     #: 预算的注入点（夹具用；生产路径恒为 `None`）。判据不能拿裸 `sleep` 造时间（R5）
     #: ⇒ 夹具塞一个假钟进来。`factory(lit_id) -> Budget`。
@@ -53,7 +30,7 @@ class _RunOnce(_BE._BudgetedExtract):
         """工作区那份正文的文本视图：返回 `(doc, 用的是哪一份, 读不出来的原因)`。
 
         为什么要它（业主 2026-10-14 的两档口径）：「逐字命中是第一档、且不花模型钱」，
-        而审阅型项目里的引文常常逐字取自工作区那份 LaTeX 正文（作者自己的稿子）——
+        而工作区那份 LaTeX 正文（G 写的那份）里常常逐字躺着引文 ——
         文献 PDF 却因为页码是估算的、或者正文在 LaTeX 源里而不在 PDF 的可抽层里，
         于是"真逐字"的引文落到第二档去问模型（既有判错的风险，又白花钱）。
 
@@ -76,7 +53,7 @@ class _RunOnce(_BE._BudgetedExtract):
             if not text.strip():
                 continue
             return _DT(text=text, pages=[text], source_kind="tex"), rel, ""
-        return None, "", "工作区里没有 out/package/main.tex 也没有 source/main.tex"
+        return None, "", "工作区里没有 out/package/main.tex（也没有别的正文落点）"
 
     def run_once(self) -> BRunResult:
         """处理至多一篇未处理文献，返回本轮的完整审计结果。
@@ -311,7 +288,7 @@ class _RunOnce(_BE._BudgetedExtract):
 
         # ---- 引文校验（无锁；只依赖文档）
         # 逐字那一档先试文献 PDF；「没中再试工作区那份正文」（同一份 `check_quote`，
-        # 只换材料）—— 审阅型项目的引文常常逐字取自 `out/package/main.tex` 那份 LaTeX，
+        # 只换材料）—— 引文常常逐字取自 `out/package/main.tex` 那份 LaTeX，
         # 而 PDF 的页码是估算的，于是"真逐字"被推到第二档去花模型钱（还可能判错）。
         mdoc, mrel, mwhy = self._manuscript_doc()
         verified_rels: list[dict] = []

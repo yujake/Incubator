@@ -217,8 +217,10 @@ M  （空）
 ### E. 门与收工（B22–B27）
 
 **B22 — 收工门 `closing.DEFAULT_CHECKS` 是 8 格：**
-`contradictions` / `load_bearing` / `report_shape` / `user_pending` / `substance` / `acceptance` /
+`contradictions` / `load_bearing` / `delivery` / `user_pending` / `substance` / `acceptance` /
 `artifact_ledger` / `literature_pending`。**`paper` 不在格内。**
+（第三格 2026-11-30 由 `report_shape` 改为 `delivery`：交付 = 这一趟的 `final` + 既有本体落点，
+不再要求每趟写一份 `out/report/REPORT.md`；登记见 `closing.DEFAULT_CHECKS`。）
 裁定 **2026-11-14**，业主逐字：「是否出 paper 退出收工判定，由 M 自行判断是否到这个时机」。
 `literature_pending` 是 **2026-11-16 Q1** 加的第 8 格（业主口径：「清空待入库文献表及文献 → 真正收工」；
 待入库列表还有 `pending`、或当前委托提交后没清表 ⇒ 拦）。

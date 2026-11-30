@@ -30,7 +30,7 @@ exit 2），不许当"可以交"；`machine_pass`（旧口径：八格全 pass�
 |---|---|
 | `contradictions` | 没有未裁决的矛盾：`dependencies.status ∈ {disputed, refuted}`、`statements.status = disputed`、稿件 `status = unresolved_review` |
 | `load_bearing` | 承重结论（正文里 `evidence_kind="proof"` 的断言）必须有 T3（形式化）或已降档 |
-| `report_shape` | 报告形状：附件三件套判实（来源 / 依据 / 版本 sha）+ M 声明的体例有没有兑现 |
+| `delivery` | 交付：M 这一趟的 `final` 有「收件人=用户」与「投递 / 已读」两格读数，且交付本体落在既有落点之一（`final` / `documents` 行 / `out/package/main.tex`+`main.pdf` / 调用方给的那份可选工作报告） |
 | `user_pending` | 没有还在等用户回答的问题（有 ⇒ 必须停在"等待用户"，不许续跑） |
 | `substance` | 实质产出：`documents` / `relations` / `experiments` / `review_findings` / `statements` 至少一张非空（全 0 ⇒ 不许报「可交付」；`tasks`/`usage_ledger` 不算） |
 | `acceptance` | 验收表的机器可判行（`out/package/ACCEPTANCE-TARGETS.json`）：逐行现算，任一不满足 ⇒ `fail`；行读不懂 ⇒ 那一行 `unreadable`、整格 `unknown`（绝不 `pass`） |
@@ -94,7 +94,7 @@ RETIRED_CHECKS_NOTE = (
     "也不会被静默忽略 —— 这一句就是它退役的读数")
 
 DEFAULT_CHECKS: tuple[str, ...] = (
-    "contradictions", "load_bearing", "report_shape", "user_pending", "substance",
+    "contradictions", "load_bearing", "delivery", "user_pending", "substance",
     "acceptance",
     # 第七格（EE-05，`draft/52` C4）：产物台账必须与盘上一致。
     # 「进格」是人的裁定（`draft/46-04` §2.10 ③ 原本把它列为独立裁定项）；
@@ -415,13 +415,14 @@ LEG_CHECK_KINDS: dict[str, str] = {
                                    "`statements=0` —— 没有任何读数说得出来缺的是这一环，"
                                    "而 C 的依赖链正是建在它上面。明细里按「定理 N 条 / 定义 M 条 / "
                                    "审过 D 份 / 消化 X 份」分列（定义也入库那一档要看得见）",
-    "manuscript_edited": "可改的主稿有没有**实质**改动（`out/package/main.tex` 与只读基线 "
-                         "`source/main.tex` 去空白规范化之后仍不相同 ⇒ 1，相同 ⇒ 0）——"
-                         "缺只读基线时这一行记 `not_applicable`（E-05 ③ / CC-05）",
-    "citation_records_vs_bibitems": "逐条核验引文：带比对记录的行数（`statements`/`relations` 里 "
-                                    "`quote_verified` 非 null，或 `quote_reason` 非空 —— 后者是"
-                                    "三态里的「未查+理由」）要不少于**只读基线** `source/main.tex` "
-                                    "里 `bibitem` 的条数（分母不许由可改的主稿自己给，E-05 ②）",
+    "citation_records_vs_bibitems": "逐条核验引文：有**比对结论**的行数（`statements`/`relations` 里 "
+                                    "`quote_verified` 非 null ⇒ 逐字命中 / 语义相同 / 不一致）"
+                                    "要不少于**我们自称引自外部文献的条数**（`statements` 里 "
+                                    "`origin=external_lit` 的行 + `relations` 行）—— 分母不是"
+                                    "某一份稿子的 `bibitem` 条数（2026-12-01 C7 改口径：那一版"
+                                    "取一份「只读基线」稿子当分母，没有基线的工作区永远算不出"
+                                    "这一档）。「未查 + 理由」单列在读数里、不顶数：理由行在 "
+                                    "`schema` 里是强制的，算进来这一档就恒成立",
     "retrieval_attempts": "盘外引文先检索：真的跑过的检索请求数（`search_requests` 里 `done=True` "
                           "的行）。为什么单列一档：「盘上没有原文」不是终点 —— A 的 "
                           "`search_literature` + `search.download` 能把引文原文查回来"
@@ -1687,35 +1688,40 @@ def content_leg_unmet(store: Any, project_root: Path, *,
     # 逐字核过」，我方自产的命题（`own_result`）本来就没有外部原文可比对 —— 把
     # 自产命题算进来会把「自己证的定理」当成「没核到的引文」（真机 T1 的 7 行全是
     # `external_lit`：`projects/p5-review-t17/data/statements.json`）。
-    base = project_root / "source" / "main.tex"
+    #
+    # 2026-12-01（C7）：这一格原先只在「盘上有一份只读基线 `source/main.tex`」时才触发
+    # （分母取那份稿子的 `\bibitem` 条数）。那个分母是一套按任务类型定做的口径，而且让
+    # 「引文一条都没核」这件事在没有基线的工作区里**永远不报**。现在只看台账：有
+    # `external_lit` 行、而一条 `quote_verified=True` 都没有 ⇒ 红 —— 与盘上有哪份稿子无关。
     quote_rows = [dict(r) for r in store.rows("statements")
                   if str(r.get("origin") or "") == "external_lit"]
     verified = [q for q in quote_rows if q.get("quote_verified") is True]
-    baseline_bibitems = (base.read_text(encoding="utf-8", errors="replace").count("\\bibitem")
-                         if base.is_file() else 0)
     readings["quote_verification"] = {
-        "baseline": "source/main.tex", "baseline_bibitems": baseline_bibitems,
         "citation_rows": len(quote_rows), "verified": len(verified),
         "unverified_ids": [str(q.get("stmt_id") or "") for q in quote_rows
                            if q.get("quote_verified") is not True][:8],
     }
-    if baseline_bibitems and quote_rows and not verified:
+    if quote_rows and not verified:
         unmet.append(
-            f"逐字引文一条都没核到：只读基线 `source/main.tex` 有 {baseline_bibitems} 条 "
-            f"`\\bibitem`，台账里 {len(quote_rows)} 条引文记录**没有一条 "
-            f"`quote_verified=True`** —— 「哪几条没查到」本身不是交付（T1 口径）："
+            f"逐字引文一条都没核到：台账里 {len(quote_rows)} 条引文记录"
+            f"（`origin=external_lit`）**没有一条 `quote_verified=True`** —— "
+            "「哪几条没查到」本身不是交付（T1 口径）："
             "原文取不回就派检索把原文取回来、或者换成核得到的引文；"
             "只有真的取不回才允许记「未核到」，而且要在 `quote_reason` 里写清"
             "为什么解决不了（不是把同一句「原文未取回」抄 N 遍）")
 
     # ---- ⑤ 论文要承载本轮结果（T3 口径）。
-    # 只在「这一趟是从结果写论文」时判：T1 那一类审阅项目的 `out/package/main.tex`
-    # 是被审的稿件本身（只读基线 `source/main.tex` 在盘上），它的参考文献与
-    # 引用形态由原稿决定 —— 拿 T3 的口径去判它是判错了对象（同 `draft/38` §7 的
-    # 「review 项目不触发研究链那一环」）。T3 的工作区没有只读基线。
-    has_baseline = (project_root / "source" / "main.tex").is_file()
+    # 只在「这一趟产出了我们自己的结果」时判：判据是本轮台账里有没有
+    # `origin=own_result` 的命题（2026-12-01 C7 改口径）。改前它按**一个文件在不在**
+    # （盘上有 `source/main.tex` ⇒ 整档跳过）来豁免那一类工作区 —— 那是用隐式类型代替
+    # 判据；现在这两种情形分开说清楚：
+    #   · 有自产结果 ⇒ 判论文有没有承载它们（这一档的对象是"我们写的那篇论文"）；
+    #   · 没有自产结果（这一趟只是读别人的稿子 / 只做调查）⇒ 这一档用不上，与盘上有
+    #     哪个文件无关（同 `draft/38` §7 的「不触发研究链那一环」，理由换成数据面）。
+    has_own_results = any(str(r.get("origin") or "") == "own_result"
+                          for r in store.rows("statements"))
     try:
-        paper = paper_ledger_reading(project_root) if not has_baseline else None
+        paper = paper_ledger_reading(project_root) if has_own_results else None
     except LegNotApplicable:
         paper = None
     except Exception as exc:  # noqa: BLE001 —— 读不出来时留读数
@@ -3223,85 +3229,50 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
         if bad_lines:
             detail["ledger_bad_lines"] = bad_lines[:3]
         return len(pinned), detail
-    if kind == "manuscript_edited":
-        # 任务原文第一句（"改掉正文里的问题"）的机器可判形式：可改的主稿与只读基线不同。
-        # 为什么必须有一档盯它：三条腿的凭据可以全齐、收工门八格全过，而主稿一个字节
-        # 都没改 —— "引文核过、形式化验过"与"把正文里的问题改掉"是三件事，
-        # 前两件有判据，第三件没有这一档就没有读数。
-        draft = PC.package_dir(project_root) / PC.TEX_NAME
-        base = project_root / "source" / "main.tex"
-        # 「实质改动」那一半：比 sha 会把"只差空白"
-        # 也算成改过（一个字节即算），而任务要的是"把正文里的问题改掉"。
-        # 判据改成"去空白规范化之后仍有差异"，并把两个读数并列出来
-        # （`raw_changed` 是旧口径的数，`substantive` 才是这一档的取值）。
-        if not draft.is_file():
-            raise LegNotApplicable(kind, f"可改的主稿不在盘上：{draft}")
-        if not base.is_file():
-            # CC-05：缺只读基线 = 这一行不适用（`not_applicable`），
-            # 不是"整张表没查成" —— 抛 `ValueError` 那一支会把后面 10 行连读数都吞掉。
-            raise LegNotApplicable(
-                kind, f"只读基线不在盘上：{base}（比不出「改没改」）—— "
-                      f"这一档要的是「主稿相对基线的实质改动」，没有基线就没有分母")
-        d_raw = draft.read_text(encoding="utf-8", errors="replace")
-        b_raw = base.read_text(encoding="utf-8", errors="replace")
-        d_norm = re.sub(r"\s+", " ", d_raw).strip()
-        b_norm = re.sub(r"\s+", " ", b_raw).strip()
-        d_sha = PC.file_digest(draft)
-        b_sha = PC.file_digest(base)
-        same = d_sha == b_sha
-        substantive = d_norm != b_norm
-        return (0 if not substantive else 1), {
-            "manuscript": "out/package/main.tex", "baseline": "source/main.tex",
-            "manuscript_sha256": d_sha, "baseline_sha256": b_sha,
-            "manuscript_bytes": draft.stat().st_size, "baseline_bytes": base.stat().st_size,
-            "edited": substantive, "raw_edited": not same,
-            # E-05 ③ 的两个读数：`raw_changed` = 逐字节（旧口径），
-            # `substantive` = 去空白后仍有差异（本档的取值，与 `got` 同义）。
-            "raw_changed": not same, "substantive": substantive,
-            "normalized_equal": not substantive,
-        }
     if kind == "citation_records_vs_bibitems":
-        # 「逐条」的那一档：把"有没有做过比对"换成"每条 `\bibitem` 都有记录"。
+        # 「逐条」的那一档：每条自称引自外部文献的断言都要有**比对结论**。
         # 为什么必须按条数比：只落一条 `quote_verified=false` 就算满足 ——
         # 那是"做一条就算"的口子，而任务原文要的是"逐条核验"。
-        # 记录认两种：`quote_verified` 非 null（真/假两种比对结论），或 `quote_reason` 非空
-        # （三态里的"未查 + 理由" —— 外部原文不在盘上时，这正是诚实的结论）。
-        draft = PC.package_dir(project_root) / PC.TEX_NAME
-        base = project_root / "source" / "main.tex"
-        # E-05 ②：分母取只读基线（`source/main.tex`），不取可改的主稿。
         #
-        # 为什么：这一档问的是"每条引文有没有比对记录"，而"要几条"这个分母
-        # 若由可改的那份稿子自己给，写表的人（或模型）就能通过删文献
-        # 把分母一起改小 —— 那是"自己给自己定阈值"。
-        # 只读基线是这一趟任务的输入，改不动 ⇒ 它才是分母的真源。
-        # 基线不在盘上 ⇒ `LegNotApplicable`（第四态，CC-05）：
-        # 那是"这一档在这个工作区用不上"，不是"整张表没查成"。
-        src = base
-        if not src.is_file():
-            raise LegNotApplicable(
-                kind, f"只读基线不在盘上：{base}（主稿在不在都不改变这一档的分母口径）")
-        text = src.read_text(encoding="utf-8", errors="replace")
-        bibitems = text.count("\\bibitem")
-        draft_items = (draft.read_text(encoding="utf-8", errors="replace").count("\\bibitem")
-                       if draft.is_file() else None)
+        # 2026-12-01（C7）：分母改口径。改前取一份「只读基线」稿子（`source/main.tex`）里
+        # `\bibitem` 的条数；那个理由（"分母不许由可改的主稿自己给"）成立，但它把这一档
+        # 绑在"盘上有一份别人给的稿子"这个前提上 ⇒ 没有基线的工作区永远是 `not_applicable`。
+        # 现在的分母是台账自己的口径：**我们声称引自外部文献的每一条**（`statements` 里
+        # `origin=external_lit` 的行 + `relations` 行 —— 后者本来就必须带来源逐字引文）。
+        #
+        # 同笔必须收紧分子（不然这一档会变成恒真）：分母改成"自己的台账"之后，
+        # 若"写了一句 `quote_reason`"也算记录，那么每一条 `external_lit` 行都必然带一条
+        # 理由（`schema.Statement.validate` 强制：不是 `quote_verified=True` 就必须写理由）
+        # ⇒ 读数恒等于分母、这一档永远成立。所以分子只数**有比对结论**的行
+        # （`quote_state` ∈ verbatim / semantic / mismatch）；"未查 + 理由"这一档仍然
+        # 单列在读数里（`unchecked_with_reason`），但它不顶数 —— 三态纪律要求它可见，
+        # 不是要求它当通过。真的核不到时，那一行写 `na` + 理由（第四态出口），
+        # 内容判据「逐字引文一条都没核到」另有一档。
         rows = list(store.rows("statements")) + list(store.rows("relations"))
+        cited_external = [dict(r) for r in store.rows("statements")
+                          if str(r.get("origin") or "") == "external_lit"]
+        relations = [dict(r) for r in store.rows("relations")]
+        claims = cited_external + relations
         # 与 `quote_verified_rows` 同一口径（`evidencebits.quote_state`）：有结论的行
         # = 逐字命中 / 语义相同 / 不一致；说了通过却说不清方式的按"没查"算。
-        verdict = [r for r in rows
+        verdict = [r for r in claims
                    if EB.quote_state(r) in ("verbatim", "semantic", "mismatch")]
-        reasoned = [r for r in rows
+        reasoned = [r for r in claims
                     if EB.quote_state(r) == "unchecked"
                     and str(r.get("quote_reason") or "").strip()]
-        return len(verdict) + len(reasoned), {
-            "records": len(verdict) + len(reasoned), "with_verdict": len(verdict),
-            "unchecked_with_reason": len(reasoned), "bibitems": bibitems,
-            # 这一档的阈值由只读基线自己定：每条 `\bibitem` 一条记录
-            # （E-05 ②：分母不再取主稿）。
-            "implicit_min": bibitems,
-            "counted_from": "source/main.tex",
-            # 对照读数（只为看得见差异，不参与判据）
-            "denominator_from": "source/main.tex",
-            "draft_bibitems": draft_items,
+        return len(verdict), {
+            "records": len(verdict), "with_verdict": len(verdict),
+            "unchecked_with_reason": len(reasoned),
+            # 这一档的阈值由台账自己定：每条自称引自外部文献的断言 / 关系一条结论
+            "implicit_min": len(claims),
+            "counted_from": "statements（origin=external_lit）+ relations",
+            "denominator_from": "statements（origin=external_lit）+ relations",
+            "external_lit_rows": len(cited_external),
+            "relation_rows": len(relations),
+            "note": ("分母 = 我们自称引自外部文献的行数（外部断言 + 关系行）；"
+                     "分子只数有比对结论的行。**「未查 + 理由」不算核到**（它单列在 "
+                     "`unchecked_with_reason`）：理由行在 schema 里是强制的，把它算进来这一档"
+                     "就恒成立。真的核不到时那一行写 `na` + 理由。"),
             "true": sum(1 for r in verdict if EB.quote_state(r) in ("verbatim", "semantic")),
             "false": sum(1 for r in verdict if EB.quote_state(r) == "mismatch"),
             "verbatim": sum(1 for r in rows if EB.quote_state(r) == "verbatim"),
@@ -4469,7 +4440,8 @@ def _acceptance_unknown(rep: ClosingReport, code: str, detail: str, *,
 #: 一行验收读数在读表这一层的状态（`draft/52` CC-02 裁定 (a)）。只有这一处定义：行循环产出 `state`，四条
 #: 自动分支的守卫（E-04a）与覆盖率各档的集合都消费它 —— "改一次，两处同时正确"（分别写两份 = 各修一半）。
 #: `computed` 真的按台账算出了 `got`（唯一算"这一档被算过"的状态）；`na` 标了 `na` + 理由（D49 第三态出口，只
-#: 豁免这一行）；`not_applicable` 这一档在这个工作区算不出来（缺只读基线，CC-05 第四态）；`unreadable` 这一行
+#: 豁免这一行）；`not_applicable` 这一档在这个工作区算不出来（`LegNotApplicable`：这一档要的对象
+#: 盘上没有 / 这一档在这个工作区用不上，CC-05 第四态）；`unreadable` 这一行
 #: 读不懂（不是对象 / 词表外 `kind` / `na` 无理由 / `na` 非布尔 / `min`·`max` 非整数 / 台账读不到 / `id` 缺失或
 #: 重复）。`unknown` 算得出来、但按口径不许判 pass（`literature.unprocessed > 0` 时「请求闭环」记
 #: `unknown`；同档也接「攻」：计划 `history` 里有 `statement_id` 而 `verifications` 里无对应行）——
@@ -5122,7 +5094,7 @@ def _check_acceptance(rep: ClosingReport, store: Any, project_dir: str) -> None:
     #: 标了 `na` 的行：它们算"这一环节被如实标注过"，
     #: 但不参与阈值判定 —— 最后还要用它挡住"整张表全 na"。
     na_rows: list[str] = []
-    #: 落在 `not_applicable`（第四态）上的行：缺只读基线那一类。
+    #: 落在 `not_applicable`（第四态）上的行：这一档要的对象盘上没有（`LegNotApplicable`）那一类。
     #: 它们不算 `na`（`na` 是"这一档对这个项目天然不适用"，由写表的人判断），
     #: 也不算通过、不算失败 —— 是"这个工作区里这一档算不出来"。
     na_kind_rows: list[str] = []
@@ -5325,10 +5297,10 @@ def _check_acceptance(rep: ClosingReport, store: Any, project_dir: str) -> None:
         try:
             got, detail = _leg_reading(store, kind, Path(resolve_under_workspace(store, project_dir)))
         except LegNotApplicable as na_exc:
-            # ---- 缺基线 = 这一行不适用。
+            # ---- `LegNotApplicable` = 这一行不适用（这一档要的对象盘上没有）。
             #
             # 与"读不到台账 = 没查成"分界：
-            # 缺只读基线是"这一档在这个工作区用不上"（换一档写得出来的），
+            # 对象不在盘上是"这一档在这个工作区用不上"（换一档写得出来的），
             # 不是"整张表没查成" —— 后者会让后面每一行连读数都不肯留下
             # （`rows=0`、整格 `unknown`，而表里另外 10 行本来算得出）。
             na_kind_rows.append(cid)
@@ -5342,7 +5314,7 @@ def _check_acceptance(rep: ClosingReport, store: Any, project_dir: str) -> None:
                              f"验收行 {cid}（{kind}）的读数算不出来（{type(exc).__name__}: {exc}）"
                              f"⇒ 这一行没查成（不是「不满足」，也不是「满足」）。"
                              f"台账读不到、JSON 坏都属于这一档；"
-                             f"而「缺只读基线 `source/`」不是这一档 —— 那是 "
+                             f"而「这一档要的对象盘上没有」不是这一档 —— 那是 "
                              f"`not_applicable`（CC-05）")
             continue
         # ---- ② 2026-11-28：用户点名的目标逐条核（只对声明了 `targets` 的「造」一行）
@@ -5683,7 +5655,8 @@ def _check_acceptance(rep: ClosingReport, store: Any, project_dir: str) -> None:
                  "`rows_read` 只数真的按台账现算过的行（`state == computed`）；"
                  "`na` / `not_applicable` / `unreadable` / `unknown` / `informational` "
                  "五种都不是「算过」："
-                 "`na` 是写表的人对**这一行**的判断，`not_applicable` 是缺只读基线，"
+                 "`na` 是写表的人对**这一行**的判断，`not_applicable` 是「这一档要的对象"
+                 "盘上没有」（例如没有产物台账、成稿没引到数值实验），"
                  "`unreadable` 是这一行读不懂（有它 ⇒ 整格 `unknown`，**绝不 `pass`**），"
                  "`unknown` 是「读数有了、按口径却判不了 pass」（`literature.unprocessed > 0` "
                  "那一档；有它整格也记 `unknown`），"
@@ -6038,17 +6011,14 @@ VERDICT_NOTE = (
     "『判过能交』）。"
 )
 
-#: 报告体例由 M 裁定 —— 门不再自带任何节名清单。删掉九节（`REPORT_SECTIONS`）
-#: 与分栏标记（`SPLIT_MARKERS`）的理由：那两样是 review 线的交付规格，被塞进通用收工门的
-#: `report_shape` 档之后，每个研究型工作区都被按审稿报告的排版来判 —— 那是"只为某一条线建的标准"。
-#: 而门在排版上一分不让、在"这条结论是不是我们自己做的、依据在哪、文件有没有被换过"上
-#: 却一个字都没判。现在的口径：体例归 M，门只核两件事 ① 附件三件套（`ATTACHMENT_FIELDS`）—— 来源与完整性，
-#: 不是排版，保留判实；② M 声明的体例有没有兑现 —— M 若落下 `REPORT-STYLE.json`（`{"sections": [...]}`，见
-#: :data:`REPORT_STYLE_NAME`），门就逐节核它在不在报告里；没声明 ⇒ 不判体例（读数里如实写 `none`，不是"通过"）。
+#: 报告体例声明的落点（网页「产物」页读它给人看）。
+#:
+#: 2026-11-30（align-m-delivery）：收工门**不再核**它。改前 `report_shape` 那一格逐节核
+#: "M 声明的体例有没有在报告里兑现"，而报告本身是"M 每趟都要交一份交付说明"这个约定的
+#: 载体；那个约定作废之后（M 的交付 = 这一趟的 `final`，见 :func:`_check_delivery`），
+#: 体例就没有可核的对象了。这个常量留给网页那一栏（它读的是"M 愿意声明就声明"的
+#: 可选文件），门里一个判据都不再引用它。
 REPORT_STYLE_NAME = "out/report/REPORT-STYLE.json"
-
-#: 附件三件套（报告行逐字要求）。
-ATTACHMENT_FIELDS: tuple[str, ...] = ("origin=own_result", "依据", "sha")
 
 #: 验收读数的口径版本（每改一次口径必须能说清"从哪一趟起口径变了"）。
 #: `readings["acceptance"]["reading_version"]` 直接读它。必须有：历史表读出的 `got` 是旧口径下的
@@ -6056,7 +6026,9 @@ ATTACHMENT_FIELDS: tuple[str, ...] = ("origin=own_result", "依据", "sha")
 #: 细节在各档自身的实现里，这里不复述）：
 #: `"2026-10-06-C"`：E-05（`min` 与 `implicit_min` 取大 + 引文分母改用只读基线 `source/main.tex` +
 #: `manuscript_edited` 去空白后比）、CC-05（缺基线 ⇒ 该行 `not_applicable`）、E-04a（`na` 只豁免自己那行）、
-#: E-04b、R9（九节与分栏判据废除）。`"2026-10-06-C2"`（`draft/52` CC-02 裁定 (a)）：行级分界 —— 一行读不懂只废
+#: E-04b、R9（九节与分栏判据废除）。（C 那一版的两项特化口径已在本文件末版 C7 撤除，见下 ——
+#: 这一段是史实，读它时别当成今天还成立。）
+#: `"2026-10-06-C2"`（`draft/52` CC-02 裁定 (a)）：行级分界 —— 一行读不懂只废
 #: 那行（`state="unreadable"`，整格 `unknown`、绝不 `pass`），判据收进 `acceptance_row_state` 一处；读数新增
 #: `unreadable_rows` / `rows_unreadable` / `duplicate_ids`。`"2026-10-06-C3"`（`draft/39` §6.49 八；用户 2026-10-06 「产出太保守」）：
 #: 五条内容判据（`content_leg_unmet`）—— `numeric_experiment_rows` 改成数"跑出过几个结论"、「算」那一环全
@@ -6070,7 +6042,25 @@ ATTACHMENT_FIELDS: tuple[str, ...] = ("origin=own_result", "依据", "sha")
 #: （旧名 `manuscript_rows` 这一版照读、折进同一支现算；读数行上 `kind` 是正名、
 #: `kind_declared` 留旧名并带 `deprecated: "use handoff_rows"`）。读数形状新增两格，
 #: 所以与 C5 及以前的读数不可直接比 —— 变的只是名字，`got` 的口径一个字没动。
-ACCEPTANCE_READING_VERSION = "2026-11-22-C6"
+#: `"2026-12-01-C7"`（拆「审阅型项目」特化，业主 2026-11-30 裁定「那套特化动作是完全僵化且多余的」）：
+#: **删掉一档、改了一档的分母、改了一档的触发条件**。① `manuscript_edited` **整档删除**
+#: （它数的是「可改的主稿 `out/package/main.tex` 与只读基线 `source/main.tex` 去空白后是否仍不同」，
+#: 只对"盘上有一份别人给的稿子"那一类工作区成立；题面「改掉正文里的问题」这件事由任务说、
+#: 由 M/G 判，不该是一种档位）；② `citation_records_vs_bibitems` **保留**，但分母从
+#: 「只读基线里的 `\bibitem` 条数」换成「台账里自称引自外部文献的行数（外部断言 + 关系行）」——
+#: 没有基线的工作区不再永远 `not_applicable`（读数键 `bibitems` / `draft_bibitems` 退场，
+#: 新增 `external_lit_rows` / `relation_rows`，`counted_from` / `denominator_from` 的值随之改）。
+#: **同笔把分子收窄了**：分母改成台账自算之后，若"写了一句 `quote_reason`"也算记录，
+#: 这一档就恒成立（`schema` 强制非 True 的行必须写理由）⇒ 分子只数**有比对结论**的行；
+#: 「未查 + 理由」仍在读数里单列（`unchecked_with_reason`），但不顶数 —— 这是收窄，不是放宽。
+#: ③ 内容判据「论文承载本轮结果」（T3 口径）的**判定谓词**从「盘上有没有 `source/main.tex`」
+#: 换成「台账里有没有 `origin=own_result` 的命题」—— 豁免的是"这一趟没有自己的结果"，
+#: 不再按一个文件在不在给某类工作区分档；`quote_verification` 读数里 `baseline` /
+#: `baseline_bibitems` 两格退场（那条 unmet 仍成立，只是不再以基线为触发前提）。
+#: 受控档位 37 → 36（只删 `manuscript_edited` 一档；`citation_records_vs_bibitems` 留下、只换分母）。
+#: **盘面影响**：`projects/` 下 11 份 `ACCEPTANCE-TARGETS.json` 无一用到被删/改口径的这两档
+#: （现算见 `temp/despecialize/REPORT.md`），所以现存工作区的验收表读数不变。
+ACCEPTANCE_READING_VERSION = "2026-12-01-C7"
 
 
 class LegNotApplicable(Exception):
@@ -6078,10 +6068,10 @@ class LegNotApplicable(Exception):
 
     与"读不到台账 ⇒ 没查成"必须分开：
 
-    - 缺只读基线（`manuscript_edited` / `citation_records_vs_bibitems` 要
-      `source/main.tex`）⇒ 这是这一行不适用（`not_applicable`），
-      不是"整张表没查成" —— 真机 `p6i` 就是被这一条判成了整格 `unknown`，
-      后面 10 行连读数都没留下；
+    - 这一档要的对象盘上没有（例：`artifact_ledger_bad_rows` 要的产物台账不在、
+      `run_evidence_backed_rows` 要的数值实验一条都没被成稿引到）⇒ 这是这一行不适用
+      （`not_applicable`），不是"整张表没查成" —— 真机 `p6i` 就是被这一条判成了
+      整格 `unknown`，后面 10 行连读数都没留下；
     - 台账读不到 ⇒ 这一行 `unreadable`（CC-02 之后按行记账，整格仍 `unknown`，
       保留 `acceptance_leg_unreadable` 那一档）。
     """
@@ -6165,10 +6155,11 @@ class ClosingReport:
     #: 时置真）。只有它是真，`verdict` 才可能是 `pass` —— 缩过面的那一份读数不是
     #: "权威结论"（把一格当八格，正是"6/8 也能 exit 0"的同族错误）。
     full_gate: bool = False
-    #: 这一次门是不是"权威的一次"：完整八格且给了 `project_dir` 与 `report_path`。
-    #: 没有这两个入参时，`report_shape` / `acceptance` / `artifact_ledger` 只能记
-    #: unknown —— 那是"只问了几格"，不是"这一趟交付的结论"；运行收工的退出码只在
-    #: 权威的那一次上改（ROOTGATE-②），否则链条彩排/部分读数会被一律判成没完成。
+    #: 这一次门是不是"权威的一次"：完整八格且给了 `project_dir`（2026-11-30 起
+    #: **不再**要求 `report_path`：报告不再是交付约定，门不许靠"调用方给了一份报告路径"
+    #: 才算权威）。没给 `project_dir` 时，`delivery` / `acceptance` / `artifact_ledger`
+    #: 只能记 unknown —— 那是"只问了几格"，不是"这一趟交付的结论"；运行收工的退出码
+    #: 只在权威的那一次上改（ROOTGATE-②），否则链条彩排/部分读数会被一律判成没完成。
     authoritative: bool = False
 
     @property
@@ -6547,7 +6538,7 @@ def resolve_under_workspace(store: Any, given: str) -> str:
     """把"相对工作区"的路径解析成绝对路径（`"."` = 工作区根）。
 
 为什么必须有它（`draft/37` §60 的真机读数）：第十趟主控按工具描述传 `project_dir="."` 与
-`report_path="out/report/REPORT.md"`（描述逐字写"相对工作区"），然后撞上一串怪读数：`closing` 报
+一份**相对工作区**的报告路径（描述逐字写"相对工作区"），然后撞上一串怪读数：`closing` 报
 "报告不在盘上"（它刚写完、`fs.stat` 也确认 6,743 字节）、"锚文件读不到"（文件也在盘上），
 `conductor.acceptance(project_dir=".")` 还解析到了工作区上一级；它花了 8 步去查（步 27–34），结论是
 "`project_dir='.'` 被解析到工作区上一级"。
@@ -10644,148 +10635,215 @@ def _alternatives_note(store: Any, kind: str, project_root: Path) -> str:
     return ""
 
 
-def declared_report_sections(store: Any, report_path: str) -> tuple[list[str], str]:
-    """M 声明的报告体例（`REPORT_STYLE_NAME`）；返回 `(节名, 为什么读不到)`。
+def _delivery_bodies(store: Any, project_dir: str,
+                     report_path: str) -> dict[str, Any]:
+    """交付本体：既有落点的读数（`final` 那一件由调用方另读）。
 
-R9（`draft/52` 裁决 1 = C''）之后，报告体例由 M 裁定：门不再自带任何节名清单，只核对"M 声明的体例有
-没有兑现"。声明的落点是一份机器可读的小文件（`out/report/REPORT-STYLE.json`，形如
-`{"sections": ["一、任务与范围", ...]}`）。
+    三件**既有**落点，一件新落点都不加：
 
-三态（与全仓其余读数同一套纪律）：
-- 声明文件不在盘上 ⇒ `([], "")`：这一趟没有体例声明，门不判体例（不是"通不过"，也不是"通过" ——
-  读数里写 `style_source: "none"`）；
-- 读不懂 / 形状不对 ⇒ `([], 原因)`：没查成（不许折成"没声明"）；
-- 读到了 ⇒ `(节名, "")`，由调用方逐节核它在不在报告里。
+    - `documents` 一行（正式文档 / 清单 / 综述的交付本体）；
+    - `out/package/main.tex` + `main.pdf`（论文的交付本体）；编译回执对不对得上是
+      读数 `receipt_matches_tex`，**不是**这一格的门 —— 它是 `readings["paper"]` 那一格；
+    - 调用方给的那份**可选**工作报告（`report_path`）：给了、在盘上，就算一件本体。
+      它不是必须的（2026-11-30 起那份"每趟都要交"的报告已作废；`--report`
+      仍然收，是为了"我手里有一份想一起算进去的说明"这一档，以及老工作区的习惯）。
+
+    读不成的时候逐档写 `checked=False` + 原因：不许把"读不出来"折成"没有"。
     """
-    if not str(report_path or "").strip():
-        return [], ""
+    out: dict[str, Any] = {}
     try:
-        style_path = Path(resolve_under_workspace(store, str(Path(report_path).parent / "REPORT-STYLE.json")))
-    except Exception:  # noqa: BLE001 —— 解析不了 ⇒ 这一格没查成，由调用方落 unknown
-        return [], "体例声明文件的路径解析不了 ⇒ 体例这一格没查成"
-    if not style_path.is_file():
-        return [], ""
-    try:
-        raw = json.loads(style_path.read_text(encoding="utf-8"))
-        sections = raw["sections"] if isinstance(raw, dict) else raw
-        if not isinstance(sections, list):
-            raise ValueError("顶层必须是数组，或 {'sections': [...]}")
-        out = [str(s).strip() for s in sections if str(s).strip()]
-    except Exception as exc:  # noqa: BLE001 —— 读不懂就说读不懂
-        return [], (f"{REPORT_STYLE_NAME} 读不出来（{type(exc).__name__}: {exc}）"
-                    f"⇒ 体例这一格没查成（不是「M 没声明体例」）")
-    return out, ""
+        rows = list(store.rows("documents")) if store is not None else []
+        out["documents"] = {"checked": True, "rows": len(rows)}
+    except Exception as exc:  # noqa: BLE001 —— 读不成要看得见
+        out["documents"] = {"checked": False, "rows": 0,
+                            "reason": f"documents 表读不出来（{type(exc).__name__}）"}
+    if str(project_dir or "").strip():
+        try:
+            project_root = Path(resolve_under_workspace(store, project_dir))
+        except Exception:  # noqa: BLE001
+            project_root = None
+        if project_root is not None:
+            paper_dir = project_root.joinpath(*PC.PACKAGE_REL)
+            tex, pdf = paper_dir / PC.TEX_NAME, paper_dir / PC.PDF_NAME
+            matches, why = PC.receipt_matches_tex(project_root)
+            out["paper"] = {"checked": True, "tex": tex.is_file(),
+                            "pdf": pdf.is_file(),
+                            "receipt_matches_tex": matches, "why": why}
+    optional: dict[str, Any] = {"given": bool(str(report_path or "").strip()),
+                                "path": "", "chars": 0}
+    if optional["given"]:
+        try:
+            opt = Path(resolve_under_workspace(store, report_path))
+        except Exception:  # noqa: BLE001
+            opt = None
+        if opt is not None and opt.is_file():
+            try:
+                optional.update(path=str(report_path),
+                                chars=len(opt.read_text(encoding="utf-8")))
+            except Exception:  # noqa: BLE001
+                optional.update(path=str(report_path), chars=0, unreadable=True)
+    out["optional_report"] = optional
+    return out
 
 
-def _report_file_exists(path: Path) -> bool:
-    """报告在不在盘上（这一格「存在性」判据的唯一落点）。
+def _delivery_has_body(bodies: Mapping[str, Any],
+                       record: Mapping[str, Any]) -> bool:
+    """交付本体至少有一件（逐档现算，不靠任何一格自己的"我交了"）。"""
+    if bool(record.get("delivered")):
+        return True
+    docs = bodies.get("documents") or {}
+    if int(docs.get("rows") or 0) > 0:
+        return True
+    paper = bodies.get("paper") or {}
+    if bool(paper.get("tex")) and bool(paper.get("pdf")):
+        return True
+    return int((bodies.get("optional_report") or {}).get("chars") or 0) > 0
 
-    单独成函数是为了让判据能在这一处打桩：`tests/test_report_shape_separates_existence_
-    from_form.py` 把它换成恒真 ⇒「给了报告路径而文件不在 ⇒ fail」那一条必须当场变红
-    （判据没有接线时，那一条会静默变绿）。
+
+def _check_delivery(rep: ClosingReport, store: Any, report_path: str = "",
+                    project_dir: str = "", session_root: Any = None,
+                    *, sid: str | None = None) -> None:
+    """交付那一格：M 的交付有「收件人=用户」与「投递 / 已读」两格读数。
+
+    改前这一格叫 `report_shape`，判的是那份"M 每趟都要交"的交付说明在不在盘上（给了路径而
+    文件不在 ⇒ `fail` + blocker）。2026-11-30（align-m-delivery，业主授权）作废了
+    "每趟都要交一份 `REPORT.md`"这个约定：M 向用户交付的第一类载体是
+    **这一趟的 `final`** —— 它落在收工事件 `agent_run_end` 上，收件人 / 投递 / 已读三格与
+    "向上交付记录"**同一处**合成（`userio.delivery_record`，写侧 `agent_loop` 与读侧
+    本格都调它，没有第二套）；交付本体仍用既有表（`documents` 一行 / `main.tex`+`main.pdf`）。
+    取证与逐条对照见 `agentflow/temp/align-delivery/REPORT.md`。
+
+    这一格问两件事，**两件都要有读数**：
+
+    ① **交付记录**：这一段会话里 M 最后一条 `agent_run_end` 的
+       `to`（收件人）/ `delivered`（投递）/ `read`（已读，三态）。作废约定之前落的老事件
+       没有这两格 ⇒ 收件人由 `role=M` 推出（`to_source="role"`），存量工作区因此不回退。
+    ② **交付本体**：`final` 本身 / `documents` 行 / `main.tex`+`main.pdf` /
+       调用方给的那份可选工作报告，至少一件成立（见 :func:`_delivery_has_body`）。
+
+    四态（与其它格同一套纪律，`unknown` 不是通过）：
+    - 没有会话根 / 没有会话身份（`NO_SESSION`）/ 会话读不成 ⇒ `unknown`（没查成）；
+    - 会话记录整份不在盘上 ⇒ `na`（没有可判对象，与 `user_pending` 同口径）；
+    - 有会话、而 M 一次都没交（没有带 `final` 的收工行，且本体一件都没有）⇒ `fail` + blocker；
+    - 其余 ⇒ `pass`。
     """
-    return path.is_file()
+    from . import userio as _U
 
-
-def _check_report_shape(rep: ClosingReport, report_path: str, store: Any) -> None:
-    """报告那一格：报告在不在、附件三件套齐不齐、M 声明的体例兑现没有（存在性 + 读数）。
-
-不再卡"九节"（R9，`draft/52` 裁决 1 = C''）："报告要写九节"是 review 线的交付规格，被当成通用判据用 ⇒ 直接废除
-（`REPORT_SECTIONS` / `SPLIT_MARKERS` 已删）。也不再卡"形式"（业主 2026-10-09：「T1的5不是已经说过工作内容和交付
-形式由M决定了吗？不卡机械判据。但M需要知道一些任务需要的明确的交付格式，如什么叫论文包之类的」）。
-
-⇒ 2026-11-14（业主拍板）把这一格拆成两件事：
-
-- 存在性 = fail：给了 `report_path` 而盘上没有这份文件 ⇒ `fail` + blocker
-  （`report_not_written`）。改前这里记 `unknown`，于是"没交"与"没查成"同形 ——
-  真机 47 个 unknown 全是这一档。
-- 没给 `report_path` = unknown：那是调用方没给，不是没交（负控不许变成 fail）。
-- 形状 = 读数：附件三件套 / M 声明的体例缺了，仍只进 warning 与 `readings`
-  （业主 2026-10-09：「交付形式由 M 定」——这一条不许改回 fail）。
-    """
-    if not str(report_path or "").strip():
-        rep.status["report_shape"] = "unknown"
+    bodies = _delivery_bodies(store, project_dir, report_path)
+    base: dict[str, Any] = {"bodies": bodies}
+    if session_root is None:
+        rep.status["delivery"] = "unknown"
+        rep.readings["delivery"] = dict(
+            base, state="unknown",
+            reason="没有会话记录根 ⇒ 交付记录（收件人/投递/已读）没查成")
         rep.findings.append(Finding(
-            "report_shape", "report_path_missing", "warning",
-            "没给报告路径 ⇒ 报告形状没查成（不是「报告没问题」）",
-        ))
+            "delivery", "no_session_root", "warning",
+            "没有会话记录根 ⇒ 交付记录（收件人 / 投递 / 已读）没查成（不是「没有交付」）"))
         return
-    path = Path(resolve_under_workspace(store, report_path))
-    if not _report_file_exists(path):
-        # 2026-11-14（业主拍板）：给了路径而盘上没有这份文件 ⇒ 交付物缺失，不是"没查成"。
-        # 路径给了、落点也确定了，缺的就是那份报告本身（真机 47 个 unknown 全是这一档）。
-        rep.status["report_shape"] = "fail"
-        rep.readings["report_shape"] = {
-            "path": str(path), "exists": False, "verdict": "missing",
-            "attachment_fields": [], "missing_attachment_fields": [],
-            "style_source": "", "declared_sections": [], "missing_declared_sections": [],
-            "note": ("报告不在盘上 ⇒ 这一格判 fail（存在性），不是 unknown：给了报告路径、"
-                     "落点也指到了，缺的就是那份报告。附件三件套与体例这一档没有对象可判"
-                     "（报告都没有），所以只留一个空读数；「没给报告路径」才记 unknown"
-                     "（那是调用方没给，不是没交）。"),
-        }
+    if sid == NO_SESSION:
+        rep.status["delivery"] = "unknown"
+        rep.readings["delivery"] = dict(
+            base, state="unknown",
+            reason="这次调用没有会话身份 ⇒ 交付记录没查成（不许按缺省会话读）")
         rep.findings.append(Finding(
-            "report_shape", "report_not_written", "blocker",
-            f"报告不在盘上：{path} —— 给了报告路径而盘上没有这份文件 ⇒ 交付物缺失"
-            "（不是「没查成」：路径与落点都指到了，缺的就是那份报告本身）。"
-            "报告是 M 的产物（落点 out/report/REPORT.md）",
-        ))
+            "delivery", "no_session_identity", "warning",
+            "这次调用没有会话身份（装配期没注入 sid，`tools.build_registry(sid=...)`）"
+            "⇒ 交付记录（收件人 / 投递 / 已读）**没查成**。不许按缺省会话读："
+            "按缺省读会把「这一趟没交」读成「没交付过」"))
         return
-    text = path.read_text(encoding="utf-8")
-    has_attach = [f for f in ATTACHMENT_FIELDS if f in text]
-    missing_attach = [f for f in ATTACHMENT_FIELDS if f not in text]
-    declared, style_why = declared_report_sections(store, report_path)
-    headings = [line for line in text.splitlines() if line.lstrip().startswith("#")]
-    missing_declared = [s for s in declared
-                        if not any(s in line for line in headings)]
-    rep.readings["report_shape"] = {
-        "path": str(path), "chars": len(text),
-        # 兼容读数：既有的测试与下游读这两个键
-        "attachment_fields": has_attach,
-        "missing_attachment_fields": missing_attach,
-        "style_source": REPORT_STYLE_NAME if declared else ("none" if not style_why else ""),
-        "declared_sections": declared,
-        "missing_declared_sections": missing_declared,
-        "note": ("体例由 M 裁定（R9）：门只核对 M 在 "
-                 f"{REPORT_STYLE_NAME} 里声明的节名有没有在报告的标题行里兑现；"
-                 "没声明就不判体例（读数 `style_source: \"none\"`）。"
-                 "附件三件套与体例**都只作读数**（业主 2026-10-09：交付形式由 M 决定，"
-                 "不卡机械判据）—— 缺哪几件逐条进 `findings`（warning），"
-                 "报告在盘上这一格就 `pass`；给了报告路径而文件不在才 `fail`"
-                 "（存在性，2026-11-14），没给报告路径记 `unknown`。"),
-    }
-    if style_why:
-        # 体例文件在、读不成 ⇒ 这一格 `unknown`（"没查成"不是"通过"）。
-        # 注意这与上面那条裁定不冲突：这是"读不成"，不是"形式不合我意"。
-        rep.status["report_shape"] = "unknown"
-        rep.findings.append(Finding(
-            "report_shape", "report_style_unreadable", "warning",
-            f"{style_why}（体例这一格没查成，不是「体例没问题」）",
-        ))
+    from . import sessions as _SESS
+
+    candidates = _session_candidates(session_root, sid)
+    if not _session_record_exists(session_root, sid):
+        # 没有会话记录 ⇒ **没有交付记录可判**，但交付本体仍可判：本体在盘上就记 pass
+        # （否则老工作区会从"报告在盘上 ⇒ pass"退成 na —— 存量不回退），本体也没有才
+        # 记 `na`（没有可判对象，与 `user_pending` 同口径）。
+        has_body = _delivery_has_body(bodies, {})
+        if has_body:
+            rep.status["delivery"] = "pass"
+            rep.readings["delivery"] = dict(
+                base, state="no_session", has_body=True, record={},
+                to="", delivered=False, read=_U.READ_UNKNOWN,
+                session_candidates=[p.name for p in candidates],
+                reason=("这一趟没有会话记录 ⇒ 收件人 / 投递 / 已读三格没有读数；"
+                        "交付本体在盘上（见 `bodies`）⇒ 按本体记 pass"
+                        "（不是把「没有记录」折成「交付过」）"))
+            rep.findings.append(Finding(
+                "delivery", "no_delivery_record", "warning",
+                "没有会话记录 ⇒ 交付记录（收件人 / 投递 / 已读）没有读数；"
+                "交付本体在盘上，这一格按本体记 pass"))
+            return
+        _record_not_applicable(rep, "delivery", (
+            "这一趟没有会话记录（"
+            + "、".join(str(p) for p in candidates)
+            + (" 不在盘上" if len(candidates) == 1 else " 都不在盘上")
+            + "）⇒ 没有交付记录可判（口径与 `user_pending` 同一个），记 na"
+            "（不是 pass，也不是 unknown）；交付本体也没有（`bodies` 逐档为空）"), dict(
+                base, state="not_applicable",
+                session_candidates=[p.name for p in candidates]))
         return
-    # ---- 交付形式归 M（业主 2026-10-09）：「工作内容和交付形式由 M 决定……不卡机械判据」。
-    #
-    # 这一格此前把"附件三件套缺一件"与"M 声明的体例没兑现"读成 `fail` + `blocker`
-    # （T1 t1v 与 T2 t2a 连续两趟就是被这一格拦下的，而两趟的 M 都自己判过"活做完了"）。
-    # 现在这两件事逐条进读数与 warning：可见性一格不减，强度归零 ——
-    # 形式是 M 的决定，机器只负责把它摆在纸上。报告不在盘上/读不成仍 `unknown`
-    # （"没查成"不许折成"通过"）。
-    if missing_attach:
+    sess_path, candidates = session_file_of(session_root, sid)
+    assert sess_path is not None       # 上面那一条已经保证至少有一份在盘上
+    stem = sess_path.stem
+    events, problems = _SESS.read_session(session_root, sid=stem)
+    base.update(session_file=sess_path.name, session_id=stem,
+                session_candidates=[p.name for p in candidates])
+    if problems:
+        rep.status["delivery"] = "unknown"
+        rep.readings["delivery"] = dict(
+            base, state="unreadable",
+            reason=(f"会话记录 {sess_path.name} 在盘上但读不成（{len(problems)} 处："
+                    f"{problems[0]}）⇒ 交付记录没查成（不是 pass，也不是 na）"))
         rep.findings.append(Finding(
-            "report_shape", "attachment_fields_missing", "warning",
-            f"报告里没有附件三件套的 {len(missing_attach)} 件"
-            f"（{'、'.join(missing_attach)}）—— 它们不是排版，是「这条结论是不是我们自己"
-            "做的（`origin=own_result`）、依据在哪（`依据`）、文件有没有被换过（`sha`）」；"
-            "**交付形式由 M 定**（业主 2026-10-09），这一条只作读数不拦收工",
-        ))
-    if missing_declared:
+            "delivery", "session_unreadable", "warning",
+            f"会话记录 {sess_path.name} 读不成（{problems[0]}）⇒ 交付记录没查成"
+            "（不是「没有交付」）"))
+        return
+    # ① 交付记录：M 最后一条收工行（`final` 与它同源）——"哪一条是这一趟的交付"
+    # 由 `userio.newest_delivery` 一处判，这里不另筛一遍。
+    record = _U.newest_delivery(events)
+    if record:
+        idx = int(record.get("event_index") or 0)
+        base.update(event_ts=str(events[idx].get("ts") or ""), event_index=idx,
+                    events_after=int(record.get("events_after") or 0))
+    # 两格单独摆出来：判据与页面按这两格读，不必去 `record` 里翻。
+    base.update(
+        record=record,
+        to=str(record.get("to") or ""),
+        to_source=str(record.get("to_source") or ""),
+        delivered=bool(record.get("delivered")),
+        delivered_at=str(record.get("delivered_at") or ""),
+        read=str(record.get("read") or _U.READ_UNKNOWN),
+        read_at=str(record.get("read_at") or ""),
+        read_source=str(record.get("read_source") or ""),
+        has_body=_delivery_has_body(bodies, record),
+    )
+    rep.readings["delivery"] = base
+    if not base["has_body"]:
+        rep.status["delivery"] = "fail"
         rep.findings.append(Finding(
-            "report_shape", "declared_sections_missing", "warning",
-            f"缺 M 声明的体例里 {len(missing_declared)} 节"
-            f"（{'、'.join(missing_declared[:4])}）—— 体例由 M 自己裁定"
-            f"（{REPORT_STYLE_NAME}），这一句是「你说的和你写的不一致」的读数，不是拦门",
-        ))
-    rep.status["report_shape"] = "pass"
+            "delivery", "nothing_delivered", "blocker",
+            "这一趟没有交付：会话里没有 M 带 `final` 的收工行，盘上也没有一件交付本体"
+            "（`documents` 0 行、`out/package/main.tex`+`main.pdf` 不在、也没有给可选工作报告）"
+            "⇒ M 没交。交付不是「写了一份叫 REPORT.md 的文件」：它是这一趟的 `final`"
+            "（收件人=用户）+ 既有表里那一行 / 那一份论文包"))
+        return
+    if not record:
+        rep.status["delivery"] = "pass"
+        rep.findings.append(Finding(
+            "delivery", "no_delivery_record", "warning",
+            "这一段会话里没有 M 带 `final` 的收工行 ⇒ 收件人 / 投递 / 已读三格没有读数；"
+            "交付本体在盘上（见 `readings.delivery.bodies`），所以这一格按本体记 pass"
+            "（不是把「没有记录」折成「交付过」：三格在读数里如实为空）"))
+        return
+    if not base["delivered"]:
+        rep.findings.append(Finding(
+            "delivery", "final_empty", "warning",
+            "M 的收工行没有 `final` ⇒ 这一趟没有「交给用户的那段话」（投递=false）；"
+            "交付本体在（见 `bodies`），所以这一格按本体记 pass —— "
+            "但「只写在对话里、没有落盘的交付不算交付」反过来也成立："
+            "**落了盘、却一句话都没说**同样不算交清"))
+    rep.status["delivery"] = "pass"
 
 
 def _check_artifact_ledger(rep: ClosingReport, store: Any, project_dir: str) -> None:
@@ -10905,7 +10963,7 @@ LIT_DIGEST_SURFACE = "literature.processed"
 #: 为什么它必须存在（2026-11-21 真机 `projects/lp-ball-14`，MINE14 的 P0-2）：这一格报
 #: `fail` 时读的是 `lit_candidates` 里 24 条待裁候选（r-000011:15 / r-000012:2 /
 #: r-000013:4 / r-000014:3，全由 A2 的 t-000101 认领后只搜不裁），而 M 在
-#: `out/report/REPORT.md:59` 把它写成「lit 000001–000005 无本地全文」—— 那是
+#: 它那份收工说明第 59 行把它写成「lit 000001–000005 无本地全文」—— 那是
 #: `literature` 表的 5 行。于是 M 派 B2 去改那 5 行的下载判档（`table.update`
 #: `download.fulltext=metadata_only`），候选一行没动、门一格没变。次生后果：M 三次派活
 #: 都写了「不要洗稿」（它读的是「不要让 B 去润色 F 的证明」那条旧文案），B 的二阶段
@@ -11142,7 +11200,7 @@ def _check_substance(rep: ClosingReport, store: Any) -> None:
 
 为什么要有这一格（T1 实测，`draft/37` §84 的 D2）：那一趟退出码 0、报告九节齐全、`user_pending: pass`，
 而台账是 `documents=0 / statements=0 / relations=0 / experiments=0 / review_findings=0` —— 前五格全过、
-`can_close=true`、报告写「可交付」。原因不是判据写错了，而是没有一格问"产出了什么"：`report_shape` 只
+`can_close=true`、报告写「可交付」。原因不是判据写错了，而是没有一格问"产出了什么"：报告那一格只
 看节名，而 `anchor` / `contradictions` / `load_bearing` 在空台账上天然为空（真空成立）—— 正是本项目最
 忌的同族形态：把"没做"读成"没问题"。
 
@@ -11676,8 +11734,10 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
     # （`reviewaccept` 的 `checks=("load_bearing",)`；显式点名已退役的格 ⇒ 受控拒绝，
     # 见下面 `retired` 那一支）是读数，不是"这一趟能不能交"的结论。
     rep.full_gate = set(DEFAULT_CHECKS) <= set(checks)
-    rep.authoritative = bool(rep.full_gate and str(project_dir or "").strip()
-                             and str(report_path or "").strip())
+    # 权威的那一次：完整八格 + 给了项目根。`report_path` **不再**是它的一部分
+    # （2026-11-30 align-m-delivery）：那份"每趟都要交的报告"不再是交付约定，
+    # 门不许靠"调用方给了一份报告路径"才算权威。给了就当"可选工作报告"读进交付本体。
+    rep.authoritative = bool(rep.full_gate and str(project_dir or "").strip())
     tasks = [dict(t) for t in (task_list or ()) if isinstance(t, Mapping)]
     root = session_root if session_root is not None else getattr(store, "root", None)
     # ---- 会话身份先过闸：号不在盘上 ⇒ 门不跑、马上受控拒绝。
@@ -11752,8 +11812,12 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
             _run_check(rep, name, _check_contradictions, store)
         elif name == "load_bearing":
             _run_check(rep, name, _check_load_bearing, store)
-        elif name == "report_shape":
-            _run_check(rep, name, _check_report_shape, report_path, store)
+        elif name == "delivery":
+            # 交付那一格（2026-11-30 align-m-delivery）：收件人=用户 + 投递/已读
+            # 由 `userio.delivery_record` 现算，交付本体读既有落点。`report_path`
+            # 只是"调用方手里那份可选工作报告"，不是交付约定。
+            _run_check(rep, name, _check_delivery, store, report_path,
+                       project_dir, root, sid=sid)
         elif name == "user_pending":
             _run_check(rep, name, _check_user_pending, root, sid=sid)
         elif name == "substance":
