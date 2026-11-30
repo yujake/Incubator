@@ -598,7 +598,10 @@ def _plan_dependencies(reading: Mapping[str, Any], row: Mapping[str, Any], *,
         if refs:
             return _refused(reading, True, CODE_DEP_MISSING,
                             "证明正文引了在册命题，而稿里没有 `## 依赖` 那一节 ⇒ 整笔拒"
-                            f"（引用：{', '.join('stmt:' + one for one in refs)}）")
+                            f"（引用：{', '.join('stmt:' + one for one in refs)}）。"
+                            "改法：在稿里补一节 `## 依赖`（三列表头：引用 / 命题号 / "
+                            "用在哪一步），把正文点的号逐条登记进去，再把这份稿重交一次；"
+                            "一条在册引用都没有的自足证明不需要这一节。")
         return _planned(reading, PLAN_NOT_APPLICABLE, writable=True,
                         reason="稿里没有 `## 依赖`，证明正文也没有引用 ⇒ 这一格不适用")
     problems = list(reading.get("problems") or [])

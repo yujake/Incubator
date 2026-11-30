@@ -12,6 +12,9 @@
    读数里的 `source_sign` 逐条说清源稿是哪一档（`signed` / `unsigned` / `none`）；
 2. 复制一份 —— 源稿那一份文件逐字复制（一份对一份，不带 `-pN`）；源稿是行上正文
    （没有文件）时，按 `manuscriptform.render_proof_manuscript` 渲染出初始稿；
+   非命题类（概念 / 定义）连行上正文都没有时，也按同一函数渲染一份空白 b 稿：
+   `## 命题` 逐字取台账原文、`## 证明` 只放"待写：良定性证明（四件）"一句占位
+   （定理 / 穷举 / 数值类没有这一档，仍受控拒 `no_source_draft`）；
 3. 注册成 B 号 —— 号由 `manuscriptids.next_manuscript_id(root, family="b-proof")`
    发（B 自己那条号段），落点 `reports/b-proof-<B稿号>.md`；
 4. 清除复制版本内的 V 签 —— 删掉 `- V 签：…` 那一行（`vsigns.SIGN_MARK`）。
@@ -188,6 +191,13 @@ class _OpenPolishCopy:
             path=target_rel,
             source_sign=str(out.get("source_sign") or ""))
         out.update(ok=True, why="")
+        if str(out.get("source_kind") or "") == "blank":
+            # 空白 b 稿的提示词随单条回执一起给（批量那条在
+            # `open_optimization_drafts` 里按 `prompt_class` 发；两处同一份注册表）。
+            prompt = _optimization_prompt("well_defined")
+            out.update(prompt_class="well_defined", prompt=prompt,
+                       prompt_status=str(prompt.get("status") or ""),
+                       draft_source="blank")
         return out
 
     #: 优化副本来源记录里 `kind` 那一格的值（与 `agent_f.submission.POLISH_SOURCE_KIND`
@@ -213,11 +223,15 @@ class _OpenPolishCopy:
         - 清单只有一处口径：`closing.statements_optimization_candidates`（候选面，
           与收工读数同一份函数，不另判一次）；
         - 有原稿的逐条调 `open_polish_copy`（源稿没签也开，`source_sign` 记档）；
-        - 没原稿的不开（`skipped_no_draft`）—— 概念那一档要先有良定义论证，见
-          `next_step`；已经在开过稿的不重复开（`skipped_open`，幂等）；
+        - 没原稿的非命题类（`concept` / `definition`）走窄门：按台账原文渲染一份空白
+          b 稿（`draft.source="blank"`）并带 `well_defined` 档提示词；定理 / 穷举 /
+          数值类没原稿仍不开（`skipped_no_draft`）—— 不许拿空白稿糊弄定理；
+        - 已经在开过稿的不重复开（`skipped_open`，幂等）；
         - 每一份新稿带一条 `prompt`：按 `prompt_class` 取的那一档优化提示词
-          （`agent_b.optimize_prompts`）。良定义那一档只有草案、还没落（`status`
-          写着 `draft_pending`），绝不拿 F 侧那套"把证明写清楚"硬套上去。
+          （`agent_b.optimize_prompts`）。良定义那一档（`well_defined`）不给 F 侧
+          「把证明写清楚」那套，而是良定义性证明的四件（存在 / 与选择无关 / 范围与类型 /
+          无循环）；2026-11-30 业主口径「定义类至少在优化轮会给良定性证明」起它是
+          `ready`（2026-11-14 的 `draft_pending` 已收口）。
 
         写盘只发生在这里（`open_polish_copy` 的四步）与它自己那条来源记录里：
         收工读数一个字都不写。返回 `{checked, enabled, count, opened, refused,
@@ -254,7 +268,8 @@ class _OpenPolishCopy:
             if not draft.get("available"):
                 out["skipped_no_draft"].append({
                     "stmt_id": sid, "prompt_class": prompt_class,
-                    "why": "没有可复制的原稿（概念先落良定义论证；定理/穷举先让产出方落稿）",
+                    "why": ("没有可复制的原稿（定理 / 穷举 / 数值类先让产出方落稿；"
+                            "非命题类会走空白 b 稿窄门，正常不该出现在这里）"),
                     "next_step": str(row.get("next_step") or "")})
                 continue
             open_state = dict(row.get("optimization_open") or {})
@@ -270,10 +285,14 @@ class _OpenPolishCopy:
                    "manuscript_id": str(got.get("manuscript_id") or ""),
                    "source_sign": str(got.get("source_sign") or ""),
                    "source_kind": str(got.get("source_kind") or ""),
+                   "matched_by": str(got.get("matched_by") or ""),
                    "cleared": int(got.get("cleared") or 0),
                    "prompt_class": prompt_class, "why": str(got.get("why") or "")}
             if rec["ok"]:
                 rec["prompt"] = _optimization_prompt(prompt_class)
+                rec["prompt_status"] = str((rec.get("prompt") or {}).get("status") or "")
+                rec["draft_source"] = (
+                    "blank" if str(rec.get("source_kind") or "") == "blank" else "manuscript")
                 out["opened"].append(rec)
                 key = prompt_class or "theorem"
                 out["by_prompt_class"][key] = int(out["by_prompt_class"].get(key) or 0) + 1
@@ -492,9 +511,10 @@ class _OpenPolishCopy:
                                 out: dict[str, Any]) -> dict[str, Any]:
         """没签的原稿（行上稿号那一份 / 行上的 `proof_text`）；都没有 ⇒ `found=False`。
 
-        `source_sign` 一律 `unsigned`（这一档没有可核的签）；两种 `source_kind`：
-        `unsigned_manuscript`（盘上有稿，逐字复制）与 `statement_proof_text`
-        （没有文件，按同一份正文用 `manuscriptform.render_proof_manuscript` 渲染初始稿）。
+        三种 `source_kind`：`unsigned_manuscript`（盘上有稿，逐字复制）、
+        `statement_proof_text`（没有文件，按行上正文用 `manuscriptform.
+        render_proof_manuscript` 渲染初始稿）、`blank`（非命题类连行上正文都没有：
+        按台账原文渲染空白 b 稿；`source_sign="none"` —— 它没有源稿，也没有签）。
 
         原稿只由行上的两处证据回答（见 :meth:`_row_source_rel`）：`manuscripts[路径号]`
         优先，退一步才是 `manuscript_id` 逐族核盘；不按 `kind` 猜族。稿号只在号段内
@@ -505,6 +525,7 @@ class _OpenPolishCopy:
 
         这是"优化侧自己造初始稿"的落点：录入侧可能找不到素材，而优化不该因此停摆。
         """
+        from .. import closing as _CL
         from .. import manuscriptform as _MF
         from .. import statementledger as _SL
 
@@ -531,6 +552,21 @@ class _OpenPolishCopy:
             out.update(found=True, path="", text=text, sign_sha="", block={},
                        refused="", why="", matched_by="statement_proof_text",
                        source_sign="unsigned", source_kind="statement_proof_text")
+            return out
+        # 非命题类无源稿的窄门（2026-11-30 业主「定义类至少在优化轮会给良定性证明」）：
+        # 系统按台账那条定义 / 概念的原文渲染一份空白 b 稿，`## 证明` 只放一句待写
+        # 占位，四件要求由 `well_defined` 档提示词交给 B。定理类不进这一支
+        # （`_blank_optimization_source` 的 kind 判据是唯一闸口）。
+        blank = _CL._blank_optimization_source(row)
+        if blank is not None:
+            text = _MF.render_proof_manuscript(
+                "B", proposition=str(blank.get("proposition") or ""),
+                proof_text=str(_CL.BLANK_WELL_DEFINED_PLACEHOLDER),
+                label=str(row.get("label") or ""))
+            out.update(found=True, path="", text=text, sign_sha="", block={},
+                       refused="", why="", matched_by="blank_non_proposition",
+                       source_sign="none",
+                       source_kind=str(blank.get("source") or "blank"))
             return out
         return out
 

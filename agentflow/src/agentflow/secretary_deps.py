@@ -553,7 +553,9 @@ def _existing_path_group_in_tx(tx: Any, *, root: Any, statement_id: str,
         out.update(checked=True,
                    refused="path_not_found",
                    reason=(f"第 {n} 条路径还没在册（路径号只能指已存在的路径；"
-                           "新路径由秘书在收录事务里分配）"))
+                           "新路径由秘书在收录事务里分配）。改法：普通登记不传 "
+                           "`path_group`（默认 0），先按普通收录把这份稿落成一条新路径，"
+                           "再带它的号重交。"))
         return out
     out.update(checked=True, existing=True)
     # 路径身份不写稿头（业主：「路径在产出侧也不标注」），稿里也没有命题号

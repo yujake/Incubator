@@ -523,7 +523,8 @@ def uncitable_statement_finding(
             expected=(f"在册且等级 ≥ {CITATION_MIN_LEVEL}（这一层只拿得到可引池，"
                       "看不到每一条的状态与等级）"),
             got="不在这一轮的可引池里",
-            fix=("核对号：把这一格换成 `attack.step` 返回值里本轮可引的 id；"
+            fix=("核对号：把这一格换成台账里真实存在的一条在册命题号"
+                 "（在册号用 `table.search` 查）；"
                  "若它本来就该在册，先让 B 登记、让 V 签，再来引"),
             step=step)
     index = SL.index_by_id(statement_rows)
@@ -535,7 +536,7 @@ def uncitable_statement_finding(
             got=(f"不在册（台账里现有 {len(index)} 条命题）—— F 读不到它，"
                  "这不是待接的悬空边"),
             fix=("改号：把这一格的 `stmt:" + str(sid) + "` 换成台账里真实的一条在册命题号"
-                 "（`attack.step` 的返回值里有本轮可引的 id 清单）；"
+                 "（在册号用 `table.search` 查）；"
                  "若这一条本来就该在册，先让 B 登记它、再引"),
             step=step)
     status = str(anchor.get("status") or "").strip()

@@ -2604,8 +2604,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                         "① 判为错误：**先拿证伪稿与证伪形态 V 签，再走证伪通道** —— 写一份 "
                         "`manuscripts/B/b-proof-<B稿号>.md` 的证伪论证，派 V `verify_proof` 签"
                         "那份论证，然后 `own.refute_by_sign(statement_id=…, manuscript=<那份 b-proof 稿>)`。"
-                        "不许用 `table.update(patch={{\"status\":\"refuted\"}})` 跳过稿与签；"
-                        "② 明确放弃：`patch={{\"status\":\"abandoned\"}}` + "
+                        "不许用 `table.update(patch={\"status\":\"refuted\"})` 跳过稿与签；"
+                        "② 明确放弃：`patch={\"status\":\"abandoned\"}` + "
                         "`abandon_kind=\"math_error\"` + `defect_ref`。"
                         "改述后的命题是另一条命题，另立一行（旧行先 refuted / abandoned）。")
                     out["statement_scope_gate"] = dict(_scope_gate)

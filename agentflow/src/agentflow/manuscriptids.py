@@ -446,15 +446,38 @@ def claim_intake(root: Any, rel: Any, *, owner: Any = "", role: Any = "B",
         family=family, target=target, takeover=True)
 
 
-def intake_claim(root: Any, rel: Any) -> dict[str, Any]:
-    """读回"这一份稿最近一笔收编"（没登记过 ⇒ `{}`；读不出来也 `{}` —— 读侧不抛）。"""
+def intake_claim_reading(root: Any, rel: Any) -> dict[str, Any]:
+    """读回"这一份稿最近一笔收编"的三态读数：`{checked, holder, why}`。
+
+    与 :func:`intake_claim` 读的是同一份登记（同一个键、同一把读侧函数），区别只在
+    三态：`intake_claim` 为兼容旧调用方把"读不出来"折成 `{}`；而收工门要回答
+    "这一份稿是不是我提交的"，读不出来必须看得见 —— 把"归属没查成"折成"不是我的"，
+    就等于让 B 在占用登记坏掉时躲过它自己那批欠优化的账。
+
+    `checked=False` = `runs/manuscript-claims.json` 读不出来 / 顶层不是对象；
+    `checked=True, holder={}` = 查过了、这一份没有收编登记（不是"没查成"）。
+    """
+    out: dict[str, Any] = {"checked": True, "holder": {}, "why": ""}
     rel_txt = str(rel or "").strip().replace("\\", "/")
     if not rel_txt:
-        return {}
+        out["why"] = "没有稿路径 ⇒ 这一行没有收编占用可读"
+        return out
     claims, ok = _read_claims(root)
     if not ok:
-        return {}
-    return dict(claims.get(f"{INTAKE_PURPOSE}:{rel_txt}") or {})
+        out.update(checked=False,
+                   why=(f"`{CLAIMS_REL}` 读不出来 ⇒ 这一份稿的收编者没查成"
+                        "（不是「没有收编者」）"))
+        return out
+    out["holder"] = dict(claims.get(f"{INTAKE_PURPOSE}:{rel_txt}") or {})
+    return out
+
+
+def intake_claim(root: Any, rel: Any) -> dict[str, Any]:
+    """读回"这一份稿最近一笔收编"（没登记过 ⇒ `{}`；读不出来也 `{}` —— 读侧不抛）。
+
+    需要分清"没登记"与"没查成"的调用方用 :func:`intake_claim_reading`（三态）。
+    """
+    return dict(intake_claim_reading(root, rel).get("holder") or {})
 
 
 def claim_refusal(claim: Mapping[str, Any], rel: Any, *, path_taken: str,

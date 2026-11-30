@@ -64,7 +64,11 @@ class _StageTwoSelfDrive:
           （全表有正文的证明份数 / 其中 `optimized=true` 的份数；不含已放弃与已退休的命题）。
           它们是"累计洗过多少"，不是"这一拍洗了几份" —— 后者只有 `opened` 那一格回答
           （这一拍开了几份稿），优化本身是文本判断，框架不替你做、也不拿它拦门；
-        - `debt`：`unwashed` 里还没开过优化稿、且有原稿可开的那几条（这一拍要开的就是它）；
+        - `blank`：非命题类、没有源稿、系统可渲染空白 b 稿、且还没开过的那几条
+          （`draft.source == "blank"`）—— 它们没有正文可洗，所以不进 `unwashed`；
+          已开过的不在这里（`optimization_open.found=True`），不会重复开；
+        - `debt`：`unwashed` / `blank` 里还没开过优化稿、且有稿可开的那几条（这一拍要
+          开的就是它；空白稿由开稿口按台账原文渲染）；
         - `opened` / `skipped_open` / `skipped_no_draft` / `refused`：沿用开稿那一笔的读数；
         - `next_action`：非空时是一句可执行的下一步（洗 → 送 V → 精准替换）。
 
@@ -75,6 +79,7 @@ class _StageTwoSelfDrive:
             "checked": False, "enabled": False, "in_task": False,
             "candidates": 0, "debt_count": 0, "debt": [],
             "unwashed_count": 0, "unwashed": [],
+            "blank_count": 0, "blank": [],
             "proofs_total": 0, "washed_count": 0,
             "opened": [], "skipped_open": [], "skipped_no_draft": [], "refused": [],
             "next_action": "", "why": "",
@@ -98,11 +103,10 @@ class _StageTwoSelfDrive:
         out["enabled"] = bool(self._stage_two_self_drive_enabled())
         # ---- 只把"有正文、还没洗"的命题算进这一格（候选面里"还没原稿"的那些不是等洗）
         unwashed: list[dict] = []
+        blank: list[dict] = []
         debt: list[dict] = []
         for row in (cand.get("rows") or []):
             unoptimized = [int(n) for n in (row.get("unoptimized_proofs") or [])]
-            if not unoptimized:
-                continue
             draft = dict(row.get("draft") or {})
             open_state = dict(row.get("optimization_open") or {})
             one = {
@@ -115,11 +119,22 @@ class _StageTwoSelfDrive:
                 "opened": bool(open_state.get("found")),
                 "next_step": str(row.get("next_step") or ""),
             }
+            if not unoptimized:
+                # 非命题类无源稿：没有正文可洗，但这一拍该给它开一份空白 b 稿
+                # （`closing._blank_optimization_source` 是唯一判据）。`blank` 只收
+                # "还没开过"的那几条 —— 已开过的是"有稿待写"，不是"待开"。
+                if (str(draft.get("source") or "") == _CL.BLANK_DRAFT_SOURCE
+                        and not one["opened"] and one["draft_available"]):
+                    blank.append(one)
+                    debt.append(one)
+                continue
             unwashed.append(one)
             if not one["opened"] and one["draft_available"]:
                 debt.append(one)
         out["unwashed"] = unwashed
         out["unwashed_count"] = len(unwashed)
+        out["blank"] = blank
+        out["blank_count"] = len(blank)
         out["debt"] = debt
         out["debt_count"] = len(debt)
         # ---- 不在任务上下文 ⇒ 不写盘（没有"自己那一行"记来源，重复开稿无法幂等）
@@ -157,9 +172,9 @@ class _StageTwoSelfDrive:
             out["debt"] = [one for one in debt if one["stmt_id"] not in opened_ids]
             out["debt_count"] = len(out["debt"])
         out["why"] = (
-            "这一拍查过：%d 条候选里 %d 条有正文还没洗（全表已洗 %d/%d 份；逐条见 "
-            "`unwashed`）；"
-            "%s" % (out["candidates"], out["unwashed_count"],
+            "这一拍查过：%d 条候选里 %d 条有正文还没洗、%d 条是空白 b 稿待开（全表已洗 "
+            "%d/%d 份；逐条见 `unwashed` / `blank`）；"
+            "%s" % (out["candidates"], out["unwashed_count"], out["blank_count"],
                     out["washed_count"], out["proofs_total"],
                     ("自己开了 %d 份优化稿、跳过 %d 条已开的、拒绝 %d 条；"
                      % (len(out["opened"]), len(out["skipped_open"]), len(out["refused"]))

@@ -24,7 +24,8 @@ class _Run:
         # 「系统取未优化的命题号及相关信息、命题类型、原证明稿，自动注册 B 侧稿号并给出
         # 初始稿」⇒ 这一趟先按未优化清单把该开的优化稿开出来，不等人点。写盘只发生在
         # `open_polish_copy` 的四步里（收工读数纯读，一个字节都不写）；一轮有上限
-        # （`OPTIMIZATION_ROUND_MAX`），下一轮接着开。没有原稿的概念不开，只进读数。
+        # （`OPTIMIZATION_ROUND_MAX`），下一轮接着开。没有源稿的非命题类（概念 / 定义）
+        # 按台账原文渲染空白 b 稿 + `well_defined` 档；定理 / 穷举 / 数值类没源稿不开。
         drafts = self.open_optimization_drafts()
         n = 0
         while max_docs is None or n < max_docs:

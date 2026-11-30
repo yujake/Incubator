@@ -5740,6 +5740,70 @@ NO_GATE_DECLARATION_NAME = "out/report/NO-GATE.json"
 B_OPTIMIZATION_PENDING_CODE = "b_optimization_pending"
 
 
+def _instance_label_of_actor(actor: Any) -> str:
+    """`agent-<角色>-<实例>` 形态给出实例标签；角色级 / 自由文本 ⇒ 空串。
+
+    只认 `identity.actor_for` 拼出来的那一种（`ACTOR_PREFIX` + 角色 + "-" + 标签），
+    不拿自由文本里随便一个"-"当实例标签。为什么要这一格：产物台账老行可能只写了
+    实例级 actor（`agent-F-F1`）而没写 `instance` 字段（`manuscript_producer` 会拆，
+    但收编占用的老 holder 不一定），这时"有没有实例标签"仍要判得出来。
+    """
+    text = str(actor or "").strip()
+    if not text:
+        return ""
+    try:
+        from . import identity as _ID
+
+        prefix = str(getattr(_ID, "ACTOR_PREFIX", "agent-"))
+    except Exception:  # noqa: BLE001 —— 读不到前缀就按唯一契约值（identity 的常量）
+        prefix = "agent-"
+    if not text.startswith(prefix):
+        return ""
+    rest = text[len(prefix):]
+    role, sep, instance = rest.partition("-")
+    return instance if (sep and role and instance) else ""
+
+
+def _owner_instance_label(who: Mapping[str, Any]) -> str:
+    """归属读数的「谁的」那一格：实例标签优先，其次从 actor 拆，最后原样回 owner。
+
+    归属不明（`attribution_known=False`）⇒ 空串：没有实例级标签时，`agent-F` /
+    `agent-unknown` 也不是「谁的实例」，不许拿它冒充 owner_instance。
+    """
+    if not who.get("attribution_known"):
+        return ""
+    return str(who.get("instance") or _instance_label_of_actor(who.get("owner"))
+               or who.get("owner") or "")
+
+
+def optimization_bucket(who: Mapping[str, Any], *,
+                        has_manuscript: bool) -> str:
+    """一条候选该进哪一格（四格互斥；`attribution_unknown` 不折成 `not_mine`）。
+
+    - `pending`：这一份是**我**提交的（`who.mine`）；
+    - `unattributed`：候选没有原稿（`has_manuscript=False`）—— 它不欠优化，
+      欠的是产出方的稿；
+    - `not_mine`：查过了，提交者是**另一个实例**（两处痕迹里有实例级标签）；
+    - `attribution_unknown`：有原稿，但两处痕迹都**没有实例级标签**（例如只有角色级
+      `agent-F`、或什么都没有）⇒ 归属不明，单列一格，**不折成「不是我提交的」**。
+    """
+    if who.get("mine"):
+        return "pending"
+    if not has_manuscript:
+        return "unattributed"
+    return "not_mine" if who.get("attribution_known") else "attribution_unknown"
+
+
+def optimization_attribution_note(rows: list[Mapping[str, Any]]) -> str:
+    """「归属不明」那一句（进收工读数的 `notes`；逐条点名；**不据此拒收工**）。"""
+    names = "；".join(
+        f"stmt:{str(one.get('stmt_id') or '')}（{str(one.get('manuscript') or '')}）"
+        for one in list(rows)[:5])
+    more = (f"（另有 {len(rows) - 5} 条见读数）" if len(rows) > 5 else "")
+    return (f"另有 {len(rows)} 条归属不明（没有实例标签），"
+            f"未计入你的欠优化：{names}{more}")
+
+
 def optimization_submitter(root: str, rel: str, *, instance: str = "",
                            actor: str = "") -> dict[str, Any]:
     """这一份稿的「提交者」是不是我（纯读；只读既有的两处实例痕迹）。
@@ -5762,13 +5826,22 @@ def optimization_submitter(root: str, rel: str, *, instance: str = "",
 
     ## 三态
 
-    `checked=False` = 产物台账读不出来（"没查成"不是"不是我提交的"）；这一档由调用方
-    按 fail-closed 处置。`mine=False` 是查过了的结论（归属是别人的 / 没有归属人）。
+    `checked=False` = 产物台账**或收编占用**读不出来（"没查成"不是"不是我提交的"）；
+    这一档由调用方按 fail-closed 处置（`_b_optimization_gate_reading` 就是拒收工）。
 
-    返回 `{checked, mine, instance, owner, source, why}`。
+    `mine=False` 再分两档（由 `attribution_known` 回答，别在调用方重猜一遍）：
+
+    - `attribution_known=True`：查过了，提交者是**另一个实例**（两处痕迹里有实例级
+      标签，例如 `instance="B2"` 或 actor `agent-B-B2`）⇒ 「别人的」；
+    - `attribution_known=False`：有稿，但两处痕迹都**没有实例级标签**（只有角色级
+      `agent-F` / `agent-unknown`，或什么都没有）⇒ **归属不明**。调用方必须单列
+      （`attribution_unknown`），不许把它折成「不是我提交的」。
+
+    返回 `{checked, mine, instance, owner, attribution_known, source, why}`。
     """
     out: dict[str, Any] = {"checked": False, "mine": False, "instance": "",
-                           "owner": "", "source": "", "why": ""}
+                           "owner": "", "attribution_known": False,
+                           "source": "", "why": ""}
     rel_txt = str(rel or "").strip().replace("\\", "/")
     if not rel_txt:
         out.update(checked=True, why="没有稿路径 ⇒ 这一行没有可归属的稿")
@@ -5792,15 +5865,32 @@ def optimization_submitter(root: str, rel: str, *, instance: str = "",
     prod_instance = str(prod.get("producer_instance") or "")
     prod_actor = str(prod.get("producer_actor") or "")
     ledger_producer = str(prod.get("ledger_producer") or "")
-    claim = {}
+    claim_read: dict[str, Any] = {}
     try:
-        claim = dict(_MID.intake_claim(root, rel_txt) or {})
-    except Exception:  # noqa: BLE001 —— 收编占用读侧不抛，读不到就只按产物台账
-        claim = {}
+        claim_read = dict(_MID.intake_claim_reading(root, rel_txt) or {})
+    except Exception as exc:  # noqa: BLE001 —— 读不成是「没查成」，不是「没有收编者」
+        claim_read = {"checked": False,
+                      "why": f"收编占用读不出来（{type(exc).__name__}: {exc}）"}
+    if not claim_read.get("checked"):
+        # 三态：这一份稿的收编者读不出来 ⇒ 判不了「是不是我提交的」。
+        # 把它折成「不是我提交的」会让 B 在占用登记坏掉时躲过自己那批欠优化的账，
+        # 所以由调用方按 fail-closed 处置（与产物台账读不出来同一档）。
+        out["checked"] = False
+        out["why"] = str(claim_read.get("why") or "收编占用读不出来")
+        return out
+    claim = dict(claim_read.get("holder") or {})
     claim_instance = str(claim.get("instance") or "")
     claim_owner = str(claim.get("owner") or "")
     out["instance"] = prod_instance or claim_instance
     out["owner"] = prod_actor or ledger_producer or claim_owner
+    #: 两处痕迹里有没有**实例级**标签（角色级 actor `agent-F` 不算）。
+    #: 这一格是「归属不明」的唯一判据：调用方不许再按 `owner` 非空当「归属已查清」——
+    #: `agent-F` / `agent-unknown` 都是非空字符串，却都不指向任何实例。
+    out["attribution_known"] = bool(
+        prod_instance or claim_instance
+        or _instance_label_of_actor(prod_actor)
+        or _instance_label_of_actor(ledger_producer)
+        or _instance_label_of_actor(claim_owner))
     if instance and (prod_instance == instance or claim_instance == instance):
         out.update(mine=True, source="instance")
         return out
@@ -5813,8 +5903,15 @@ def optimization_submitter(root: str, rel: str, *, instance: str = "",
         out.update(mine=True, source="single_instance")
         return out
     out["source"] = "other"
-    out["why"] = (f"这一份稿的提交者标签是 {out['instance'] or out['owner'] or '（空）'}，"
-                  f"不是这一趟的 {instance or actor or '（空）'} ⇒ 别人的欠账不是我的欠账")
+    if out["attribution_known"]:
+        out["why"] = (
+            f"这一份稿的提交者标签是 {_owner_instance_label(out)}，"
+            f"不是这一趟的 {instance or actor or '（空）'} ⇒ 别人的欠账不是我的欠账")
+    else:
+        out["why"] = (
+            "这一份稿的两处痕迹都没有实例标签"
+            f"（owner={out['owner'] or '（空）'}）⇒ 归属不明"
+            "（不是「不是我提交的」）")
     return out
 
 
@@ -10478,26 +10575,42 @@ class AgentLoop:
 
         逐条用 :func:`optimization_submitter` 判归属（产物台账的
         `producer_instance` / 收编占用的 `instance`，两处都是既有的实例痕迹）：
-        标签相同的才算我的。归属是别人的 ⇒ 跳过并记进 `not_mine`（别人的欠账不是
-        我的欠账，与 K8 的「我名下」同一取舍）；没有任何实例标签的 ⇒ 记进
-        `unattributed`（不静默算给谁）。
+        标签相同的才算我的。读数拆成**四格互斥**（每一格各自带条数 + 逐条点名）：
+
+        - `pending`：我提交的那批还欠优化 ⇒ 收工受控拒；
+        - `not_mine`：查过了，提交者是**另一个实例**（两处痕迹里有实例级标签）——
+          别人的欠账不是我的欠账（与 K8 的「我名下」同一取舍）；
+        - `attribution_unknown`：有原稿，但两处痕迹都**没有实例级标签**（例如只有
+          角色级 `agent-F`，或什么都没有）⇒ **归属不明**。它**不折成 `not_mine`**、
+          不静默算给谁，也**不据此拒收工**（继承工作区没有实例标签，全员拒会把
+          另一个实例的活全卡死）；但收工读数的 `notes` 里必须逐条点名
+          「另有 N 条归属不明（没有实例标签），未计入你的欠优化：…」；
+        - `unattributed`：候选没有原稿 —— 它不欠优化，欠的是产出方的稿
+          （没有可归属的稿，不按「归属不明」算）。
 
         ## 三态
 
         `statements_optimization_candidates` 读不出来 ⇒ `checked=False` +
         `complete=False`（收工受控拒）：拿"没查成"当"没有待优化"就是把没查成折成通过。
-        归属读不出来也走这一档 —— 不知道这一份是不是我提交的，就不许当成"不是我的"。
+        归属**读不出来**（`optimization_submitter.checked=False`）也走这一档 ——
+        不知道这一份是不是我提交的，就不许当成"不是我的"。
+        「归属不明」（`attribution_known=False`）是**查过了、两处痕迹都没有实例标签**，
+        不是"没查成"：它进 `attribution_unknown` 单列，不拒收工。
 
         返回 `{applicable, checked, complete, role, instance, candidates,
-        candidates_checked, pending, pending_count, not_mine, unattributed,
-        unattributed_count, code, why, reason}`。
+        candidates_checked, pending, pending_count, not_mine, not_mine_count,
+        attribution_unknown, attribution_unknown_count, unattributed,
+        unattributed_count, notes, code, why, reason}`。
         """
         out: dict[str, Any] = {
             "applicable": False, "checked": True, "complete": True,
             "role": str(getattr(self, "role", "")), "instance": "",
             "candidates": 0, "candidates_checked": False,
-            "pending": [], "pending_count": 0, "not_mine": [],
+            "pending": [], "pending_count": 0,
+            "not_mine": [], "not_mine_count": 0,
+            "attribution_unknown": [], "attribution_unknown_count": 0,
             "unattributed": [], "unattributed_count": 0,
+            "notes": [],
             "code": "", "why": "", "reason": "",
         }
         if str(getattr(self, "role", "")) != "B":
@@ -10516,6 +10629,18 @@ class AgentLoop:
             return out
         me = loop_instance(self)
         my_instance = str(me.get("instance") or "")
+        if not my_instance and not me.get("checked"):
+            # 三态：这一趟连「我是哪个实例」都没查成（台账 / 名册读不出来），
+            # 再退到角色级 `agent-B` 去比标签，就是拿一个猜出来的名字判归属 ——
+            # 带实例标签的稿会全被读成「别人的」，于是欠优化那批静默放行。
+            # 不知道我是谁 ⇒ 不知道这些稿是不是我提交的 ⇒ 按「没查成」挡。
+            out.update(applicable=True, checked=False, complete=False,
+                       code=B_OPTIMIZATION_PENDING_CODE,
+                       reason=str(me.get("why") or "实例身份读不出来"),
+                       why=(f"还没收工：这一趟的实例身份没查成"
+                            f"（{me.get('why') or '没给原因'}）⇒ 判不了这批稿是不是"
+                            "我提交的 ⇒ 按『没查成』挡（不是『别人的欠账』）"))
+            return out
         #: 我这一趟的归属标签：实例标签优先；没有实例标签时用角色级 actor
         #: （`identity.actor_for` 是这枚字符串的唯一格式定义 —— `agent-B` /
         #: `agent-B-B1`）。收编占用与产物台账里写的都是同一族标签。
@@ -10564,21 +10689,34 @@ class AgentLoop:
                    "optimized_state": str(row.get("optimized_state") or ""),
                    "manuscript": rel, "draft_source": str(draft.get("source") or ""),
                    "unoptimized_proofs": list(row.get("unoptimized_proofs") or ())}
-            if who.get("mine"):
+            bucket = optimization_bucket(who, has_manuscript=bool(rel))
+            if bucket == "pending":
                 out["pending"].append(one)
-            elif rel:
-                out["not_mine"].append({**one, "owner_instance": str(
-                    who.get("instance") or who.get("owner") or "")})
+            elif bucket == "not_mine":
+                out["not_mine"].append({**one,
+                                        "owner_instance": _owner_instance_label(who)})
+            elif bucket == "attribution_unknown":
+                # 归属不明：有原稿，但两处痕迹都没有实例级标签。单列一格 ——
+                # 不折成「不是我提交的」，也不据此拒收工；notes 里逐条点名。
+                out["attribution_unknown"].append(
+                    {**one, "owner_instance": ""})
             else:
                 # 没有原稿的那一档：没有可归属的稿（它不欠优化，欠的是产出方的稿）。
                 out["unattributed"].append(one)
         out["pending_count"] = len(out["pending"])
+        out["not_mine_count"] = len(out["not_mine"])
+        out["attribution_unknown_count"] = len(out["attribution_unknown"])
         out["unattributed_count"] = len(out["unattributed"])
+        if out["attribution_unknown_count"]:
+            note = optimization_attribution_note(out["attribution_unknown"])
+            if note:
+                out["notes"].append(note)
         if not out["pending_count"]:
             out["reason"] = (
                 "查过了：本实例自己负责提交的那批稿件里没有待优化的"
                 f"（全工作区候选 {out['candidates']} 条，其中 "
-                f"{len(out['not_mine'])} 条是别的实例的、"
+                f"{out['not_mine_count']} 条是别的实例的、"
+                f"{out['attribution_unknown_count']} 条归属不明（没有实例标签）、"
                 f"{out['unattributed_count']} 条还没有原稿）")
             return out
         names = "；".join(
@@ -10860,9 +10998,13 @@ class AgentLoop:
         if str(self.role) == "B":
             poly = self._b_optimization_gate_reading()
             reading["optimization"] = dict(poly)
+            #: 「归属不明」那一句进 `run.notes`（进拒信那一支时排在自己的 why 之后）：
+            #: 不据此拒收工，但收工读数里必须显式可见（业主 2026-11-30 裁定 ②）。
+            poly_notes = [str(n) for n in (poly.get("notes") or ()) if str(n)]
             if poly.get("applicable") and not poly.get("complete"):
                 if run is not None:
                     run.notes.append(str(poly.get("why") or ""))
+                    run.notes.extend(n for n in poly_notes if n not in run.notes)
                 reading.update(applicable=True,
                                checked=bool(poly.get("checked")),
                                complete=False,
@@ -10870,6 +11012,8 @@ class AgentLoop:
                                why=str(poly.get("why") or ""),
                                reason=str(poly.get("reason") or ""))
                 return reading
+            if run is not None:
+                run.notes.extend(n for n in poly_notes if n not in run.notes)
         if str(self.role) != S.CONDUCTOR_ROLE:
             reading["reason"] = "不是主控那一趟 ⇒ 名下没有整棵树可销（这道闸对它没有对象）"
             return reading

@@ -8415,11 +8415,14 @@ def statements_unoptimized_reading(store: Any) -> dict[str, Any]:
 
 #: 优化提示词的三档（`statements_optimization_candidates` 的 `prompt_class` 词表）。
 #:
-#: `well_defined` = 概念行（`statements.kind == "concept"`）—— 它要的是良定义论证，
-#: 与定理的"把证明写清楚"不是一件事（业主 2026-11-14：「良定义类需再做设计」）。
+#: `well_defined` = 非命题行（`statements.kind` ∈ `schema.STATEMENT_NON_PROPOSITION_KINDS`
+#: = `concept` / `definition`）—— 它要的是良定义论证，与定理的"把证明写清楚"不是
+#: 一件事（业主 2026-11-14：「良定义类需再做设计」；2026-11-30：「定义类至少在优化轮
+#: 会给良定性证明」⇒ `agent_b/optimize_prompts` 的 `well_defined` 档已落成 `ready`）。
 #: `exhaustive` = 证明栏是穷举型证据的那一档，判据只有 `exhaustionreport.
 #: is_exhaustion_column` 一处（穷举不是一种 `kind`，它是证明写法）。
-#: 其余一律 `theorem`。`kind` 是"概念 / 非概念"的权威：概念行没有稿、稿头也读不出它。
+#: 其余一律 `theorem`。`kind` 是"概念 / 定义 / 命题"的权威：概念与定义行没有等级轴、
+#: 稿头也读不出它。
 OPTIMIZATION_PROMPT_CLASSES: tuple[str, ...] = ("theorem", "exhaustive", "well_defined")
 
 
@@ -8427,7 +8430,7 @@ def _optimization_prompt_class(row: Mapping[str, Any]) -> str:
     """这一条该发哪一档优化提示词（`OPTIMIZATION_PROMPT_CLASSES` 之一）。"""
     from . import exhaustionreport as _XR
 
-    if str(row.get("kind") or "") == "concept":
+    if str(row.get("kind") or "") in S.STATEMENT_NON_PROPOSITION_KINDS:
         return "well_defined"
     if _XR.is_exhaustion_column(row):
         return "exhaustive"
@@ -8453,6 +8456,70 @@ def _optimization_state_of(states: Mapping[int, str]) -> str:
     return "hard_to_prove"
 
 
+#: 非命题类（`concept` / `definition`）没有源稿时，系统渲染的空白 b 稿在 `## 证明`
+#: 里放的那一句（业主 2026-11-30：「定义类至少在优化轮会给良定性证明」⇒ 空白稿 +
+#: `well_defined` 档，四件由 B 写）。候选面的 `next_step` 与开稿回执都读这一句。
+BLANK_WELL_DEFINED_PLACEHOLDER = (
+    "待写：良定性证明（存在 / 与选择无关 / 范围与类型 / 无循环）")
+
+#: 空白 b 稿在候选面 `draft.source` / 开稿回执 `draft_source` 里的取值
+#: （既有 `draft.source` 词表的扩展：`none` / `manuscript` / `signed_manuscript` /
+#: `statement_proof_text` 之外多这一档；`none` 仍是"连空白稿都渲染不出来"）。
+BLANK_DRAFT_SOURCE = "blank"
+
+
+def _blank_draft_enabled() -> bool:
+    """非命题类无源稿时要不要渲染空白 b 稿（反真空打桩点；默认开）。
+
+    与 `open_polish_copy._optimization_round_enabled` 同形：判据只回答"这个窄门开不开"，
+    不回答"开哪一条"。把它打成 False ⇒ 候选面把这类行读回 `source="none"`、开稿口
+    退回 `skipped_no_draft` / `no_source_draft`（证明"空白稿"不是恒真读数）。
+    """
+    return True
+
+
+def _blank_draft_kinds() -> tuple[str, ...]:
+    """允许走空白 b 稿窄门的 `kind`（默认只有非命题两类；定理类永远不在里面）。
+
+    反真空把它放宽到 `S.STATEMENT_KINDS`（含 `theorem`）⇒ 定理类无源稿也会被开出
+    空白稿，`tests/test_definition_gets_a_well_defined_draft.py` 的 c 端当场红。
+    """
+    return tuple(S.STATEMENT_NON_PROPOSITION_KINDS)
+
+
+def _blank_optimization_source(row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """非命题类、且没有任何源稿时，返回空白 b 稿的正文来源；否则 `None`。
+
+    窄门的四道条件（少一条都不开；定理类永远不进）：
+
+    1. `kind ∈ _blank_draft_kinds()`（默认 `STATEMENT_NON_PROPOSITION_KINDS`）；
+    2. 行上没有 `manuscript_id`、也没有逐路径 `manuscripts` 记录 —— 有记录但文件不在
+       仍按"有源稿但读不到"拒，不许拿空白稿把一份缺失的稿糊过去；
+    3. 行上 `proof_text` 为空 —— 有正文就走"复制原稿"那条老路，不被新窄门改道；
+    4. 行上 `statement_full`（或 `statement_text`）非空 —— 没有定义正文就渲染不出
+       `## 命题`，也就不该开一份空壳。
+
+    返回 `{proposition, source}`：`proposition` 是台账原文（开稿侧逐字放进 `## 命题`），
+    `source` 是 `BLANK_DRAFT_SOURCE`。这是候选面与开稿口共用的唯一判据（同一份事实）。
+    """
+    if not _blank_draft_enabled():
+        return None
+    if str(row.get("kind") or "") not in _blank_draft_kinds():
+        return None
+    if str(row.get("manuscript_id") or "").strip():
+        return None
+    records = row.get("manuscripts")
+    if isinstance(records, Mapping) and records:
+        return None
+    if str(row.get("proof_text") or "").strip():
+        return None
+    proposition = str(row.get("statement_full")
+                      or row.get("statement_text") or "").strip()
+    if not proposition:
+        return None
+    return {"proposition": proposition, "source": BLANK_DRAFT_SOURCE}
+
+
 def _optimization_draft(root: str, sid: str, row: Mapping[str, Any],
                         proofs: list[tuple[int, str]], *,
                         signed_paths: Mapping[str, str] | None = None) -> dict:
@@ -8460,29 +8527,51 @@ def _optimization_draft(root: str, sid: str, row: Mapping[str, Any],
 
     三档的次序就是 `agent_b.open_polish_copy` 找源稿的次序（同一份事实、同一条口径）：
 
-    1. `manuscript_id` 指到的那一份 —— 族按 kind 定（概念行是 B 的 `b-proof`，其余
-       按 `f-proof`；E 的 `e-proof` 落在行上正文那一档，因为稿号不带族）；
+    1. 行上记录的那一份稿 —— `manuscripts[proof_no]` 优先（收录时写的逐路径记录），
+       没有这一格才按 `manuscript_id` 逐族试规范名；两档都要求稿的 `## 证明` 与这一
+       行的正文对得上。族由记录与盘上正文回答，**不按 kind 猜**：唯一实现是
+       `manuscriptpaths.source_manuscript_rel`。数值证明类的稿是 E 的
+       `manuscripts/E/e-proof-<号>.md`，按 kind 猜成 `f-proof` 会去同号的别族稿
+       （稿号只在族内唯一），或者够不着它、白退到行上正文；
     2. V 的颁发表里 `statement_id` 指向的那一份（概念已签、还没收录的那一档）；
     3. 行上的 `proof_text`（多份按证明号拼起来）—— 机械录入的定理多半只有这一档；
-    4. 都没有 ⇒ `source="none"`（这是"没有可复制的原稿"，不是"没查成"）。
+    4. 都没有时：**非命题类（`concept` / `definition`）且行上没有稿号 / 逐路径记录 /
+       正文** ⇒ `source="blank"`（系统按台账原文渲染一份空白 b 稿，见
+       `_blank_optimization_source`）；定理 / 穷举 / 数值类仍是 `source="none"`
+       （这是"没有可复制的原稿"，不是"没查成"）。
+
+    `source_key` 与开稿那一笔写进 `tasks.artifacts` 的 `source` 是同一枚记号：命中
+    手稿档时是那份稿的号（不是命题号），只有这样第二轮才认得出"这一条开过优化稿"。
     """
-    from . import manuscriptids as _MID
+    from . import manuscriptpaths as _MP
     from . import vsigns as _VS
 
     out: dict[str, Any] = {"available": False, "source": "none", "manuscript_id": "",
                            "path": "", "chars": 0, "source_key": f"stmt:{sid}"}
     mid = str(row.get("manuscript_id") or "").strip()
-    if mid:
-        family = "b-proof" if str(row.get("kind") or "") == "concept" else "f-proof"
-        try:
-            rel = _MID.canonical_rel(mid, family=family)
-        except Exception:  # noqa: BLE001 —— 号拼不出名字 = 这一档核不上，不是崩溃
-            rel = ""
-        if rel and (Path(root) / rel).is_file():
-            out.update(available=True, source="manuscript", manuscript_id=mid,
-                       path=rel, chars=sum(len(t.strip()) for _n, t in proofs),
-                       source_key=mid)
-            return out
+    records = row.get("manuscripts")
+    if mid or (isinstance(records, dict) and records):
+        own = _MP.source_manuscript_rel(root, row)
+        rel = str(own.get("rel") or "")
+        if own.get("found") and rel:
+            # 「原证明稿」要有 `## 证明` 那一节：普通数值档（e-num）的稿只有
+            # `## 数值结果`、没有证明栏，它不是可复制的原稿（复制它开不出证明优化稿）。
+            # 这一格与开稿侧同一条口径（`open_polish_copy` 拿到的正文也要能当证明改）。
+            try:
+                body_now = _VS.manuscript_proof_body(
+                    (Path(root) / rel).read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError):
+                body_now = ""
+            if str(body_now or "").strip():
+                try:
+                    got_mid = str(_VS.manuscript_id_of(rel) or "")
+                except Exception:  # noqa: BLE001 —— 认不出号就退回行上那一格
+                    got_mid = ""
+                mid = got_mid or mid
+                out.update(available=True, source="manuscript", manuscript_id=mid,
+                           path=rel, chars=sum(len(t.strip()) for _n, t in proofs),
+                           source_key=mid)
+                return out
     signed = str((signed_paths or {}).get(sid) or "")
     if signed and (Path(root) / signed).is_file():
         try:
@@ -8498,12 +8587,30 @@ def _optimization_draft(root: str, sid: str, row: Mapping[str, Any],
         out.update(available=True, source="statement_proof_text", manuscript_id=mid,
                    path="", chars=len(text))
         return out
+    # 非命题类无源稿的窄门：系统按台账原文渲染一份空白 b 稿（定理类不进这一支）。
+    blank = _blank_optimization_source(row)
+    if blank is not None:
+        out.update(available=True, source=BLANK_DRAFT_SOURCE, manuscript_id="",
+                   path="", chars=0, source_key=f"stmt:{sid}")
+        return out
     return out
 
 
 def _optimization_next_step(*, sid: str, kind: str, origin: str, draft: Mapping[str, Any],
                             unoptimized: Iterable[int]) -> str:
     """这一条下一步该干什么（逐条点名，按"有没有原稿"分两支、概念再按来源分两小支）。"""
+    if draft.get("source") == BLANK_DRAFT_SOURCE:
+        # 窄门那一档：这一条不是"没有原稿、等产出方落稿"，而是"系统会替它渲染一份
+        # 空白 b 稿 + well_defined 档提示词"。next_step 必须把这件事实读出来。
+        step = (
+            "开优化稿：系统按台账这条定义/概念的原文渲染一份空白 b 稿（`## 命题` 逐字取"
+            "台账原文、`## 证明` 是「待写：良定性证明（存在 / 与选择无关 / 范围与类型 / "
+            "无循环）」）→ 提示词档 well_defined、prompt_status=ready → B 在占位处写四件 "
+            "→ 派 V 拿签 → 用优化线收录（`ingest_manuscript` 的 path_group≥1）；"
+            f"`B.open_polish_copy(statement_id={sid})` 单条也走这一支")
+        if origin == "external_lit":
+            step += "；文献术语另可补 `quote_span` / `page_range`（来源面），但它不挡这一份空白稿"
+        return step
     if draft.get("available"):
         which = ("手稿 " + str(draft.get("path") or draft.get("manuscript_id") or "")
                  if draft.get("source") != "statement_proof_text"
@@ -8511,7 +8618,7 @@ def _optimization_next_step(*, sid: str, kind: str, origin: str, draft: Mapping[
         return (f"开优化稿：`B.open_polish_copy(statement_id={sid})` 从{which}复制一份 "
                 "B 号稿（清 V 签）→ 按对应档的优化提示词改正文 → 重派 V 拿签 → "
                 "用优化线收录（`ingest_manuscript` 的 path_group≥1）")
-    if kind == "concept":
+    if kind in S.STATEMENT_NON_PROPOSITION_KINDS:
         if origin == "external_lit":
             return ("文献术语：补 `quote_span` / `page_range`（或改成 own_result 再落 "
                     "b-稿）—— 两样都没有，这一条就是「没有可复制的原稿」")
@@ -8537,8 +8644,10 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
 
     - 那一格是作业面：已经有正文、还没洗的那几份（按证明号逐份）；
     - 这一格是候选面：该开稿的那几条命题（按命题，含"还没有原稿"的）。
-      一条概念没有良定义论证时只在候选面上（`draft.source == "none"`），不在作业面上
-      —— 后者按正文排除，见 `statements_unoptimized_reading` 的 docstring。
+      一条概念没有良定义论证时仍在候选面上：非命题类无源稿读成 `draft.source ==
+      "blank"`（系统会渲染一份空白 b 稿，2026-11-30 业主「定义类至少在优化轮会给
+      良定性证明」），定理 / 穷举 / 数值类仍读成 `"none"`；它不在作业面上 —— 后者按
+      正文排除，见 `statements_unoptimized_reading` 的 docstring。
 
     ## 判据与三态
 
@@ -8633,13 +8742,20 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
             "「已经开过优化稿没有」没查成（"
             f"{opened.get('why') or '没给原因'}）⇒ 逐条的 `optimization_open.checked` 是假："
             "没查成不是「没开过」")
+    if not out["count"]:
+        out["reason"] = "查过了：没有该开优化稿的命题（候选 0 条）"
+        return out
+    n_blank = sum(1 for r in out["rows"]
+                  if (r.get("draft") or {}).get("source") == BLANK_DRAFT_SOURCE)
+    n_copy = sum(1 for r in out["rows"]
+                 if (r.get("draft") or {}).get("available")
+                 and (r.get("draft") or {}).get("source") != BLANK_DRAFT_SOURCE)
+    n_none = sum(1 for r in out["rows"]
+                 if not (r.get("draft") or {}).get("available"))
     out["reason"] = (
-        "查过了：没有该开优化稿的命题（候选 0 条）" if not out["count"] else
-        (f"查过了：{out['count']} 条命题该开优化稿（按提示词档：{out['by_prompt_class']}；"
-         f"按来源：{out['by_origin']}）；其中有原稿的 "
-         f"{sum(1 for r in out['rows'] if (r.get('draft') or {}).get('available'))} 条、"
-         "还没有原稿的 "
-         f"{sum(1 for r in out['rows'] if not (r.get('draft') or {}).get('available'))} 条"))
+        f"查过了：{out['count']} 条命题该开优化稿（按提示词档：{out['by_prompt_class']}；"
+        f"按来源：{out['by_origin']}）；其中有可复制原稿的 {n_copy} 条、"
+        f"可渲染空白 b 稿的 {n_blank} 条、还没有原稿的 {n_none} 条")
     return out
 
 
