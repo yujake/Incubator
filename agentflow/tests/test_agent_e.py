@@ -206,7 +206,8 @@ def test_run_experiment_records_row_with_hash_and_exit_code(store):
     row = rows[0]
     # 哈希必须是那个文件内容的哈希（不是随便一个非空字符串）
     assert row["code_hash"] == hashlib.sha256((Path(store.root) / rel).read_bytes()).hexdigest()[:16]
-    assert row["code_path"] == "probes/honest.py", "记录的必须是工作区内相对路径"
+    assert row["code_path"] == f"code/exp/exp-{row['experiment_id']}.py", (
+        "程序名的号必须就是台账行号（业主 2026-11-30）", row["code_path"])
     # E-11：`observations` 里多了一条框架自己的读数 `conclusion_source`
     # （结论从哪来：`line` / `json_key` / `missing` / …）；脚本自报的那几个键逐字不动。
     #
@@ -220,7 +221,10 @@ def test_run_experiment_records_row_with_hash_and_exit_code(store):
     # problems / experiment_id / at）。它同样不是脚本自报的读数，但不是"可以不看"的
     # 那一类：D 提交「有数值实验支持的强猜想」时指的就是这一份。所以这里把它逐格钉住
     # （改前只比脚本那两格 —— 框架多写一格，那个比较式看不见）。
-    _framework_keys = {"conclusion_source", "e_signature", "exhaustion_report"}
+    # 2026-11-30：`program` 是"这一行指的那份程序的规范路径 + 它从哪个源路径落进来"
+    # （业主：程序名走六位编号），属框架写的读数，不是脚本自报的键。
+    _framework_keys = {"conclusion_source", "e_signature", "exhaustion_report",
+                       "program"}
     _script_keys = {"grid", "max_err", "numeric_manuscript"}
     obs = row["observations"]
     assert set(obs) <= _framework_keys | _script_keys, obs

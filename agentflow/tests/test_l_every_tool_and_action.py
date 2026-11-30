@@ -47,9 +47,9 @@ STMT_ID = "000001"
 LABEL = "加零不改变自然数"
 #: 证明链步数：空行分段口径切出 12 步（业主口径里的"真 12 步"）。
 STEPS = 12
-#: 盘上两个产物的名字（声明名决定文件名）。
-LEAN_REL = "code/formal/add_zero_probe.lean"
-STEPS_REL = "code/formal/add_zero_probe.steps.jsonl"
+#: 盘上两个产物的名字（2026-11-30 起由 `formal` 号段决定：新工作区第一次是 000000）。
+LEAN_REL = "code/formal/formal-000000.lean"
+STEPS_REL = "code/formal/formal-000000.steps.jsonl"
 DECL_SHORT = "add_zero_probe"
 DECL_FULL = "LProbe.add_zero_probe"
 
@@ -192,9 +192,9 @@ def _lean_files(ws: pathlib.Path) -> list[pathlib.Path]:
     return sorted(folder.glob("*.lean"))
 
 
-def _steps_rows(ws: pathlib.Path) -> list[dict]:
-    """把 `.steps.jsonl` 读回来（逐行 JSON）。"""
-    text = (ws / STEPS_REL).read_text(encoding="utf-8")
+def _steps_rows(ws: pathlib.Path, rel: str = "") -> list[dict]:
+    """把 `.steps.jsonl` 读回来（逐行 JSON）；`rel` 缺省是第一次那一份的规范名。"""
+    text = (ws / (rel or STEPS_REL)).read_text(encoding="utf-8")
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
@@ -293,7 +293,8 @@ def test_tool_formal_formalize_missing_step_and_sorry_are_unknown(
     full = _call(reg, "formal.formalize", claim=CLAIM, source=_source(),
                  declaration_name=DECL_SHORT, statement_id=STMT_ID)
     assert full["status"] == "verified", full["status"]
-    assert [p.name for p in _lean_files(ws)] == ["add_zero_probe.lean"], _lean_files(ws)
+    _files_now = _lean_files(ws)
+    assert [p.name for p in _files_now] == [pathlib.Path(str(full["path"])).name], _files_now
 
     # ---- 漏第 12 步：盘上不许出现第二份 .lean，那一份被同名覆盖
     missed = _call(reg, "formal.formalize", claim=CLAIM, source=_source(STEPS - 1),
@@ -308,15 +309,19 @@ def test_tool_formal_formalize_missing_step_and_sorry_are_unknown(
     assert missed["checker_status"] == "verified", missed["checker_status"]
 
     lean_files = _lean_files(ws)
-    assert len(lean_files) == 1, f"漏一步那一趟多写了 .lean：{lean_files}"
-    assert lean_files[0].name == "add_zero_probe.lean", lean_files
-    miss_size, miss_digest = _artifact(ws / LEAN_REL)
+    # 程序名走六位号：这一趟是新号，不是覆盖上一份（两版各留一份、各回指自己）
+    want = sorted({pathlib.Path(str(full["path"])).name,
+                   pathlib.Path(str(missed["path"])).name})
+    assert [p.name for p in lean_files] == want, lean_files
+    assert (ws / str(full["path"])).read_bytes() == _source().encode("utf-8"), \
+        "上一版被这一趟改动了"
+    miss_size, miss_digest = _artifact(ws / str(missed["path"]))
     assert str(missed["sha256"]) == miss_digest, (missed["sha256"], miss_digest)
     assert int(missed["bytes"]) == miss_size, (missed["bytes"], miss_size)
-    assert (ws / LEAN_REL).read_bytes() == _source(STEPS - 1).encode("utf-8"), \
-        "同名覆盖之后盘上那一份不是这一趟的源码"
+    assert (ws / str(missed["path"])).read_bytes() == _source(STEPS - 1).encode("utf-8"), \
+        "这一趟落的那一份不是它的源码"
     # 对照表仍是 12 行（证明链是 12 步），只是第 12 步没有落点
-    rows = _steps_rows(ws)
+    rows = _steps_rows(ws, str(missed["steps_path"]))
     assert len(rows) == STEPS, len(rows)
     assert rows[STEPS - 1]["how"] == "未映射", rows[STEPS - 1]
     assert rows[STEPS - 1]["lean_lines"] == [], rows[STEPS - 1]
@@ -331,7 +336,8 @@ def test_tool_formal_formalize_missing_step_and_sorry_are_unknown(
     assert holes["faithfulness"] == "holes", holes["faithfulness"]
     assert holes["status"] != "verified", "含 sorry 的源码被读成了 verified"
     assert str(holes["checker_status"]) != "", holes["checker_status"]
-    assert len(_lean_files(ws)) == 1, _lean_files(ws)
+    assert str(holes["path"]) in {str(p.relative_to(ws)).replace("\\", "/")
+                                   for p in _lean_files(ws)}, _lean_files(ws)
 
 
 def test_tool_formal_formalize_refuses_an_unknown_statement_and_writes_nothing(

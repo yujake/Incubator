@@ -153,7 +153,8 @@ def _index_for_e_report(store: Store, env: dict, **over) -> list[dict]:
     """E 报告那一路的索引四格（`evidence_kind=report`，对象是那份报告文件）。"""
     report = pathlib.Path(store.root) / env["report_rel"]
     sha = _bytes_sha(report)
-    cells = {"numeric_evidence": f"exp:{env['experiment_id']}",
+    cells = {"file": env["row"]["code_path"],
+             "numeric_evidence": f"exp:{env['experiment_id']}",
              "exhaustion_note": env["report_rel"],
              "evidence_kind": NP.INDEX_KIND_REPORT,
              "evidence_path": env["report_rel"],
@@ -231,10 +232,13 @@ def _mapping_workspace(root: pathlib.Path, *, cells: dict | None = None) -> path
     report = pathlib.Path(store.root) / env["report_rel"]
     sha = _bytes_sha(report)
     row = {"kind": "theorem", "label": "thm:r34", "env_no": 1,
-           "ledger_id": f"stmt:{sid}", "proof_no": 1, "file": SCRIPT_REL,
+           "ledger_id": f"stmt:{sid}", "proof_no": 1, "file": env["row"]["code_path"],
            # 2026-11-04：`lean_file` 是「机器核验凭据」那一格 —— 数值证明通道填的就是
            # 证明栏第 ① 段那份程序（与 `file` 同一份），不再只是 Lean 源码的位置。
-           "lean_file": SCRIPT_REL,
+           # 2026-11-30（程序命名六位号）：那一份程序现在是实验行的 `code_path`
+           # （`code/exp/exp-<实验号>.py`），索引行必须指它 —— 指调用方递进来的
+           # 旧草稿名，读侧会判"同一件事两个地址"（判据 ① 正是在核这一致性）。
+           "lean_file": env["row"]["code_path"],
            "numeric_evidence": f"exp:{env['experiment_id']}",
            "exhaustion_note": env["report_rel"],
            "evidence_kind": NP.INDEX_KIND_REPORT,

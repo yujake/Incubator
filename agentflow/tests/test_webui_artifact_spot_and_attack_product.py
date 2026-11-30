@@ -54,9 +54,13 @@ def _log_cell_problems(rows: list[dict], *, eid: str = "000000") -> list[str]:
     不是「读侧有没有写这行代码」—— 改前那一版在这份夹具上读不出任何行，
     所以它在第一条就报。
     """
-    want = f"out/exp-logs/{eid}.log"
+    from agentflow import programpaths as PP
+    want = PP.experiment_log_rel(eid)
+    # 旧夹具写的是 `out/exp-logs/<号>.log`（读侧仍认），所以两形态都算命中；
+    # 号必须对得上（不靠字符串前缀猜）。
     problems: list[str] = []
-    hit = [r for r in rows if r.get("kind") == "log" and str(r.get("path") or "") == want]
+    hit = [r for r in rows if r.get("kind") == "log"
+           and PP.log_id_of_name(pathlib.Path(str(r.get("path") or "")).name) == eid]
     if not hit:
         return [f"产物页没有日志那一行（{want}）—— 那一格永远空着"]
     row = hit[0]
@@ -71,8 +75,10 @@ def _log_cell_problems(rows: list[dict], *, eid: str = "000000") -> list[str]:
 
 def _missing_log_is_explicit_problems(rows: list[dict], *, eid: str = "000001") -> list[str]:
     """没有日志时也必须留一行（`exists=false`）：静默不出现 = 读的人只能猜。"""
-    want = f"out/exp-logs/{eid}.log"
-    hit = [r for r in rows if r.get("kind") == "log" and str(r.get("path") or "") == want]
+    from agentflow import programpaths as PP
+    want = PP.experiment_log_rel(eid)
+    hit = [r for r in rows if r.get("kind") == "log"
+           and PP.log_id_of_name(pathlib.Path(str(r.get("path") or "")).name) == eid]
     if not hit:
         return [f"没有日志时整行都不出现（{want}）—— 「没有日志」没有说出口"]
     row = hit[0]

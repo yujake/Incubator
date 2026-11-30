@@ -64,14 +64,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 干净检出上假红）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-        1795984077905658600,
-        "2518e8589692485673c5650708e02fe00d3bc6707939fd3f3d040f32ecd7cfeb"),
+        1796010624782134900,
+        "459210d40a2023a68b65494e731155a474863ffbed70819e6ba9f49b3c5a269a"),
     "tests/golden/tool_surface_snapshot.json": (
-        1795978043830570000,
-        "d7fbb5f2f10a645406460fed267bce47934c842facf5d502364a0d69df3ba1a6"),
+        1796010633526622700,
+        "f4ef366f4ca80ed1a3dbbaab1093b489b81608d5c8ce2f62074cd4579cae6b06"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1795971094141767300,
-        "8d668e5db9c271671097e50a50e02c2945d4b1c640125736359765e28eb96dcb"),
+        1796003985127714700,
+        "67a20c200c53c4263720ff3b705198e442c9928b42223dd96ace3eaaf4fc2f8a"),
     "tests/fixtures/f_prompt_literals.json": (
         1795897466635967200,
         "44df09419729aea5f7880f2bddf4afd0f358c3fdd39fff9ab73b6306908bbce0"),
@@ -246,7 +246,7 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
         assert str(row.get("action") or "").strip(), f"{name} 没写处置"
         assert str(row.get("why") or "").strip(), f"{name} 没写理由"
     assert "ALL_PROBLEM_KINDS" not in rows, "已有生产读者的那一行该收掉"
-    assert len(rows) == 224, len(rows)
+    assert len(rows) == 227, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

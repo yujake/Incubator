@@ -228,8 +228,11 @@ def test_a_proof_text_only_call_needs_a_manuscript_sign(tmp_path):
     # 2026-11-18（K6④ 稿族）：`manuscript_family` 与 `manuscript_id` 同一笔写
     # （`secretary.STATEMENT_LAND_OPS["attach_proofs"]` 在册，读侧合成 `(族, 稿号)`）—— 同一族，
     # 从"只差内部留痕"的集合里排除，不新增 schema 字段。
+    # 2026-11-30（P2）：首次落稿也写逐路径稿记录，`manuscriptpaths.record_manuscript`
+    # 同时把"记录时那份稿的字节 sha"写在 `manuscript_sha256` 上（信息读数，与
+    # `manuscripts` 同键；不是 `schema.Statement` 字段，与 `manuscript_id` 同族）。
     allowed = {"_kind_upgrade", VR.GRADE_RECOMPUTED_KEY, "proof_no", "proof_sha256",
-               "manuscript_id", "manuscripts", "manuscript_family"}
+               "manuscript_id", "manuscripts", "manuscript_family", "manuscript_sha256"}
     assert set(row_old) - allowed == set(S.Statement.__dataclass_fields__), sorted(row_old)
     assert set(row_new) - allowed == set(S.Statement.__dataclass_fields__), sorted(row_new)
     for row, store in ((row_old, st_old), (row_new, st_new)):

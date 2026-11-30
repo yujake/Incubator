@@ -40,6 +40,7 @@ from agentflow import capabilities as CAP  # noqa: E402
 from conftest import seed_proposition_form_ok  # noqa: E402
 from agentflow import exhaustionreport as ER  # noqa: E402
 from agentflow import numericproof as NP  # noqa: E402
+from agentflow import programpaths as PP  # noqa: E402
 from agentflow.agent_e import AgentE  # noqa: E402
 from agentflow.conductor import Conductor, LocalBackend  # noqa: E402
 from agentflow.store import Store  # noqa: E402
@@ -282,7 +283,12 @@ def test_6_the_r34b_shape_reads_back_as_proof(tmp_path: pathlib.Path) -> None:
     # 证明栏只剩 ③（2026-11-08），② 在 observations、① 在 code_path：三处与报告同一份
     column = NP.parse_proof_column(NP.proof_column(row), code_path=row["code_path"])
     assert column["problems"] == [], column
-    assert column["script"] == _SCRIPT_REL == row["code_path"]
+    # 2026-11-30（程序命名六位号）：实验行的 `code_path` 是 E 落程序时按实验号发的
+    # 规范名（`code/exp/exp-<6位>.py`），不是调用方递进来的那份草稿名。证明栏 ① 与
+    # 实验行必须指同一份程序 —— 判的是"同一份"，不是"同一个字符串"。
+    assert column["script"] == row["code_path"], column
+    assert row["code_path"] == PP.experiment_program_rel(row["experiment_id"]), row
+    assert (ws / row["code_path"]).is_file(), row["code_path"]
     assert column["design"] == "", column
     assert column["enumeration"] == _ENUM
     assert str((row.get("observations") or {}).get("design") or "") == _DESIGN, row

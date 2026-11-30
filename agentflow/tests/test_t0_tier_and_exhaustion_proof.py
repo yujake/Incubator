@@ -48,6 +48,7 @@ from agentflow import conductor as CND  # noqa: E402
 from agentflow import depsection as DS  # noqa: E402
 from agentflow import evidencebits as EB  # noqa: E402
 from agentflow import numericproof as NP  # noqa: E402
+from agentflow import programpaths as PP  # noqa: E402
 from agentflow import schema as S  # noqa: E402
 from agentflow import secretary as SEC  # noqa: E402
 from agentflow import verifications as VR  # noqa: E402
@@ -441,8 +442,10 @@ def test_criterion1_an_exhaustive_run_is_proof_signed_by_v_with_an_exhaustion_co
     column = NP.proof_column(row)
     parts = NP.parse_proof_column(column, code_path=row["code_path"])
     assert parts["problems"] == [], parts
-    assert parts["script"] == "code/enum_ramsey34.py", parts
+    # 2026-11-30（程序命名六位号）：`code_path` 是 E 落程序时按实验号发的规范名
+    # （`code/exp/exp-<6位>.py`）；证明栏 ① 与实验行必须指同一份程序。
     assert parts["script"] == row["code_path"], parts
+    assert row["code_path"] == PP.experiment_program_rel(row["experiment_id"]), row["code_path"]
     assert parts["design"] == "", "② 程序设计不许再出现在证明栏里（它住 observations）"
     assert parts["enumeration"].strip(), parts
     assert "程序设计：" not in column and "程序：" not in column, column

@@ -92,11 +92,11 @@ def test_assets_unreadable_family_directory_is_unknown(monkeypatch, tmp_path):
 def test_m_policy_teaches_inventory_before_supplement(registry):
     """⑥ 教法：M 的渲染面有一句"进新工作区先清点已有资产再补充"（不写任务名）。"""
     text = AP.system_prompt("M", registry=registry)
-    assert "**进新工作区先清点已有资产**" in text
+    assert "进新工作区先清点已有资产" in text
     assert "`manuscript_assets`" in text
     assert "不要从头再来" in text
     # 反真空：这一句只出现一次（不是别处抄来的第二份口径）
-    assert text.count("**进新工作区先清点已有资产**") == 1
+    assert text.count("进新工作区先清点已有资产") == 1
 
 
 def test_cli_dry_run_writes_nothing_and_reports_57(tmp_path, capsys):
@@ -135,7 +135,7 @@ def test_cli_refusal_names_the_missing_table_or_directory(tmp_path, capsys):
 
 
 def test_cli_real_run_creates_an_asset_workspace(tmp_path, capsys):
-    """④ CLI 真跑：建出目标工作区、表与资产都在；再跑一次要拒（不是静默叠加）。"""
+    """④ CLI 真跑：建出目标工作区、表与资产都在；再跑一次是幂等（不叠加、不重压）。"""
     target = tmp_path / "ws"
     code = cli.main(["--root", str(target), "init", "--inherit-from", str(SRC)])
     out = capsys.readouterr().out
@@ -144,10 +144,23 @@ def test_cli_real_run_creates_an_asset_workspace(tmp_path, capsys):
     assert (target / "data/statements.json").is_file()
     assert (target / "manuscripts/F/f-proof-000009.md").is_file()
     assert (target / "manuscripts/F/f-proof-000013.md").is_file() is False
-    # 第二次跑：目标已有 data/ ⇒ 拒（除非 --force），一个字节都不写
-    before = (target / "data/statements.json").stat().st_mtime_ns
+    # 第二次跑：编号申领让"再继承一次"是安全的（业主 2026-11-30 裁定）——
+    # 已继承的行不重领号，读数里"这一趟新引入"全 0；目标表与稿号一个都没变。
+    statements_before = (target / "data/statements.json").read_bytes()
+    counters_before = (target / "data/counters.json").read_bytes()
     code = cli.main(["--root", str(target), "init", "--inherit-from", str(SRC)])
-    captured = capsys.readouterr()
-    assert code == 2
-    assert "已经有 data/" in captured.err
-    assert (target / "data/statements.json").stat().st_mtime_ns == before
+    second = capsys.readouterr().out
+    assert code == 0, second
+    assert "已继承" in second
+    assert "表（这一趟新引入的行）：statements 0" in second
+    assert (target / "data/statements.json").read_bytes() == statements_before
+    assert (target / "data/counters.json").read_bytes() == counters_before
+    assert (target / "data/inherit-ledger.json").is_file()
+    # 反真空：第三次用 `--dry-run` 也只能报 0 个新引入（不是"又发了一批号"）
+    code = cli.main(["--root", str(target), "init",
+                     "--inherit-from", str(SRC), "--dry-run", "--json"])
+    got = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert all(value == 0 for value in got["written"]["tables"].values())
+    assert got["readings"]["allocated"]["tables"] == {}
+    assert got["readings"]["allocated"]["manuscripts"] == {}

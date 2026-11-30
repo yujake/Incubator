@@ -41,6 +41,7 @@ from conftest import e_form_gate_ok, seed_proposition_form_ok  # noqa: E402
 from agentflow import evidencebits as EB  # noqa: E402
 from agentflow import exhaustionreport as ER  # noqa: E402
 from agentflow import numericproof as NP  # noqa: E402
+from agentflow import programpaths as PP  # noqa: E402
 from agentflow import secretary as SEC  # noqa: E402
 from agentflow.agent_b import AgentB  # noqa: E402
 from agentflow.agent_e import AgentE  # noqa: E402
@@ -151,7 +152,8 @@ def test_a_a_plain_numeric_experiment_lands_an_e_num_manuscript(tmp_path):
     assert "## 数值结果" in read["text"] and "## 命题" in read["text"], read["text"]
     row = next(r for r in _rows(store, "experiments")
                if r["experiment_id"] == out["experiment_id"])
-    assert row["code_path"] == SCRIPT_REL, row["code_path"]
+    assert row["code_path"] == PP.experiment_program_rel(row["experiment_id"]), (
+        "程序名的号必须就是台账行号", row["code_path"])
     assert "见实验行" in read["text"], "程序路径只许引用 code_path 那一格"
     assert SCRIPT_REL not in read["text"], "程序路径不许被抄进手稿正文"
 
@@ -174,7 +176,8 @@ def test_b_an_exhaustive_experiment_keeps_the_old_family_and_a_single_part_colum
     assert "程序：" not in column and "程序设计：" not in column, column
     assert parts["design"] == "", parts
     assert parts["enumeration"].strip(), parts
-    assert parts["script"] == row["code_path"] == EXHAUSTIVE_REL, parts
+    assert parts["script"] == row["code_path"] == PP.experiment_program_rel(
+        row["experiment_id"]), parts
     assert str((row.get("observations") or {}).get("design") or "").strip(), row
     manuscript = ER.read_proof_manuscript(store.root, rel)
     assert manuscript["ok"] is True, manuscript
@@ -199,7 +202,7 @@ def test_c_b_collects_the_e_num_proposition_without_a_v_signature(tmp_path):
     assert (row.get("bits") or {}).get("numeric") == "verified", row.get("bits")
     channel = dict(got.get("numeric_channel") or {})
     assert channel.get("experiment_id") == out["experiment_id"], channel
-    assert channel.get("code_path") == SCRIPT_REL, channel
+    assert channel.get("code_path") == PP.experiment_program_rel(out["experiment_id"]), channel
     # V 台账 0 行也能收（业主：「E侧普通数值实验不用过V」）
     ledger = pathlib.Path(store.root) / "verifications"
     assert not ledger.is_dir() or not list(ledger.rglob("*.jsonl")), list(

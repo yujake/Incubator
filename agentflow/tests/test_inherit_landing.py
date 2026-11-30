@@ -180,20 +180,37 @@ def test_renamed_manuscript_headers_carry_the_new_number(inherited):
                                for row in Store(target).rows("statements"))
 
 
-def test_manuscript_number_is_the_only_thing_rewritten_in_the_header(tmp_path):
-    """e 反真空：`_manuscript_bytes` 只动签块那一行的 `手稿号=`，命题号与正文一字不碰。"""
+def test_manuscript_header_cells_are_rewritten_and_the_body_is_untouched(tmp_path):
+    """e 稿头：`手稿号=` 与 `命题号=stmt:` 一起改；正文一个字节不碰（它是被签的那一份）。
+
+    为什么只改稿头：`正文sha` 是 `## 证明` 那一节的 sha（`depsection.proof_body`），
+    改正文会让 V 那一签不再覆盖它 —— 继承没有签发的权力。
+    """
     path = tmp_path / "f-proof-000007.md"
     body = "正文第一段\n正文第二段\n"
     sign = ("- V 签：已签=true；判词=成立；连续=3/3；正文sha=" + "a" * 64
             + "；时间=2026-01-01T00:00:00+08:00；签名者=secretary:F；"
             "台账=verifications/pending/" + "a" * 64 + ".jsonl#u-000001；"
             "手稿号=000007；命题号=stmt:000035\n")
-    path.write_text(body + sign, encoding="utf-8")
-    data = INH._manuscript_bytes(path, "000007", "000005")
-    text = data.decode("utf-8").replace("\r\n", "\n")
-    assert text.startswith(body)
-    assert "手稿号=000005" in text and "手稿号=000007" not in text
-    assert "命题号=stmt:000035" in text
+    text = ("# 标题\n\n" + sign + "\n## 证明\n\n" + body)
+    path.write_text(text, encoding="utf-8")
+    data = INH.rewrite_manuscript_bytes(
+        path.read_bytes(), old_id="000007", new_id="000005",
+        rel_map={}, id_maps={"stmt": {"000035": "000001"}})
+    out = data.decode("utf-8").replace("\r\n", "\n")
+    head, _sep, proved = out.partition("## 证明")
+    assert "手稿号=000005" in head and "手稿号=000007" not in head
+    assert "命题号=stmt:000001" in head and "命题号=stmt:000035" not in head
+    assert proved == "\n\n" + body          # 正文逐字保留
+    # 反真空：没有 `## 证明` 的稿只改 `- ` 起头的稿头行，别的行不碰
+    plain = tmp_path / "e-num-000001.md"
+    plain.write_text("# 实验稿\n\n- 实验号：exp:000001\n\n结论正文 exp:000001 不变。\n",
+                     encoding="utf-8")
+    got = INH.rewrite_manuscript_bytes(
+        plain.read_bytes(), old_id="000001", new_id="000009",
+        rel_map={}, id_maps={"exp": {"000001": "000004"}}).decode("utf-8")
+    assert "- 实验号：exp:000004" in got
+    assert "结论正文 exp:000001 不变。" in got      # 非稿头行不动
 
 
 def test_e_numeric_manuscripts_land_in_manuscripts_E(inherited):
@@ -262,7 +279,7 @@ def test_runtime_state_is_empty_and_counters_have_no_holes(inherited):
                     and low <= int(str(row[field])) <= high]
             if used:
                 assert counters[S.id_counter_key(kind, label)] == max(used) + 1
-    # 手稿号：每族 = 新最大号 + 1（压实后就是稿数）
+    # 手稿号：每族 = 新最大号 + 1（分配器发完号自己推的那一格）；空族没有键
     for family in MF.FAMILY_ORDER:
         folder = MF.dir_of(family)
         files = [path for path in (target / folder).rglob("*.md")
@@ -272,7 +289,8 @@ def test_runtime_state_is_empty_and_counters_have_no_holes(inherited):
                for path in files if MF.classify_manuscript(
                    path.relative_to(target).as_posix())["id"].isdigit()]
         key = MIDS.FAMILY_COUNTERS[family]
-        assert counters[key] == (max(ids) + 1 if ids else 0), (family, counters)
+        assert counters.get(key, 0) == (max(ids) + 1 if ids else 0), (family, counters)
+        assert (key in counters) == bool(ids), (family, "空族不该凭空有一条计数器")
     assert counters["stmt"] == 385 and counters["lit"] == 2 and counters["experiment"] == 3
 
 

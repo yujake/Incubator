@@ -8418,6 +8418,21 @@
           "item": "metadata_only"
         }
       ]
+    },
+    {
+      "tools": [
+        "formal.record"
+      ],
+      "key": "params",
+      "reason": "2026-11-30（程序命名六位编号，业主裁定「把数值实验程序与 Lean 程序的命名统一走 6 位编号」）：`formal.record` 的 `code_path` 描述从 `code/formal/<名>.lean` 改成 `code/formal/formal-<6位号>.lean`，并点名「由 `formal.formalize` 返回的那一格」——名字不再由人拼，而是分配器发号后拼出来的唯一形状。为什么必须记账：声明面是模型看到的字，路径形状换了而描述没换，模型会继续按旧形状自己造名字，正是这次要消灭的冲突源。",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/code_path/description",
+          "from": "工作区里的 `.lean` 相对路径（`code/formal/<名>.lean`）",
+          "to": "工作区里的 `.lean` 相对路径（`code/formal/formal-<6位号>.lean`，`formal.formalize` 返回的那一格）"
+        }
+      ]
     }
   ],
   "summary_lens_before": {

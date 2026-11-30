@@ -47,7 +47,7 @@ def test_raw_output_becomes_an_artifact(tmp_path: Path):
     assert len(rows) == 1, rows
     row = rows[0]
     arts = list(row.get("artifact_paths") or [])
-    assert arts == [f"out/exp-logs/{row['experiment_id']}.log"], arts
+    assert arts == [f"out/exp-logs/exp-{row['experiment_id']}.log"], arts
     text = (root / arts[0]).read_text(encoding="utf-8")
     assert "hello from the certificate" in text, text
     assert "a second line of raw output" in text, text
@@ -94,7 +94,7 @@ def test_the_run_log_is_registered_as_an_owned_artifact(tmp_path: Path):
     e = AgentE(st, workspace_root=root, config={"max_downloads_per_request": 1})
     e.run_experiment("原始输出要有归属", "T0-12-owned", "code/probe.py")
     row = st.rows("experiments")[0]
-    rel = f"out/exp-logs/{row['experiment_id']}.log"
+    rel = f"out/exp-logs/exp-{row['experiment_id']}.log"
     rows = [r for r in A.read_ledger(root)[0] if r.get("path") == rel]
     assert rows, f"{rel} 没有进产物台账（unowned）"
     assert rows[-1]["sha256"] == A.sha256_of(root / rel)
@@ -116,7 +116,7 @@ def test_stubbing_the_recorder_makes_the_log_registration_red(
     monkeypatch.setattr(A, "record", lambda *a, **k: {})
     e.run_experiment("归属失败要说出来", "T0-12-unowned", "code/probe.py")
     row = st.rows("experiments")[0]
-    rel = f"out/exp-logs/{row['experiment_id']}.log"
+    rel = f"out/exp-logs/exp-{row['experiment_id']}.log"
     assert (root / rel).is_file(), "打桩只该改登记行为，日志照样要落盘"
     assert [r for r in A.read_ledger(root)[0] if r.get("path") == rel] == []
 
@@ -134,7 +134,7 @@ def test_a_registration_failure_is_named_in_the_experiment_row(
     monkeypatch.setattr(A, "record", _boom)
     e.run_experiment("归属失败要说出来", "T0-12-named", "code/probe.py")
     row = st.rows("experiments")[0]
-    rel = f"out/exp-logs/{row['experiment_id']}.log"
+    rel = f"out/exp-logs/exp-{row['experiment_id']}.log"
     assert (root / rel).is_file()
     notes = str(row.get("notes") or "")
     assert "[artifact]" in notes and "没登记成" in notes, notes

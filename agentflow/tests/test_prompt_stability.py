@@ -1967,6 +1967,12 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p349", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p349（2026-11-30）：收口 #89 的三处模型可见文本 —— A 的 lit.admit 改成可执行形状 items=[{slot,availability}]、B 去掉 table.update(status=refuted) 的调用形、specs/b.py 的 returns 去掉实现名 refutation.py；键集未变"},
+    {"version": "p350", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p350（2026-11-30）：程序命名统一走六位编号的落点文案（L 的 code/formal/<声明名>.lean → formal-<6位号>.lean、E 的 code/exp/<描述名>.py → exp-<实验号>.py、日志同名），契约账补一条 formal.record.params 的演进理由；键集未变"},
+    {"version": "p351", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p351（2026-11-30）：收口 #91 的唯一模型可见文本改动 —— `formal.formalize` 的 summary 由 115 字压到 99 字（契约账 100 字预算），描述的是六位号命名之后它返回的那一格；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

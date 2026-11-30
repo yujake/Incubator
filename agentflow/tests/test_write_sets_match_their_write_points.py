@@ -204,6 +204,12 @@ NOT_ROLE_CHANNELS: dict[str, str] = {
                    "不是任何角色的实现路径",
     "conceptrows.py": "过渡层：`upsert_legacy_shaped` 写的是过渡期表名（`LEGACY_TABLE`），"
                       "表名不是字面量 ⇒ 见 `_DYNAMIC_WRITE_POINTS`",
+    "statementrowcells.py": "`agentflow repair --fix-proof-text / --fix-manuscript-id` 的两格"
+                            "回写（`repair_cells._write_rows`，`actor=\"repair\"`）：修复命令"
+                            "不是任何角色的动作，不进角色写集。它写的 `statements` 两格"
+                            "（`proof_text` / `manuscript_id`）不在 `STATEMENT_LAND_OPS` 的"
+                            "收录面上，但走的是同一条 `store.tx` 写口；写权限面仍由"
+                            "`store.direct_write_refusal` 与秘书的角色判据守",
     "tokenmeter.py": "用量记账（tasks / usage_ledger），框架级，不是角色写点",
     "runflow.py": "运行流水账（tasks），框架级",
     "stopctl.py": "停机时改 tasks 的剩余项，框架级",
@@ -253,6 +259,12 @@ _DYNAMIC_WRITE_POINTS: dict[str, str] = {
                   "角色的动作 —— 它是 `agentflow init --inherit-from` 的框架级落盘"
                   "（`actor=\"inherit\"`），不进角色写集；真正的写权限面仍由 "
                   "`store.direct_write_refusal` 与秘书的角色判据守",
+    "inherit_land.py": "继承落盘半的整表写入（`tx.upsert(table, ...)`，`table` 取自 "
+                       "`INHERIT_TABLES`）：与 `inherit.py` 同一条框架级落盘通道"
+                       "（`actor=\"inherit\"`），表名不是字面量，不进角色写集",
+    "programmigrate.py": "程序命名迁移的整表改写（`tx.upsert(table, row)`，`table` 取自 "
+                         "`INHERIT_TABLES`）：`agentflow repair --fix-program-names` 的"
+                         "框架级落盘（`actor=\"repair\"`），不是任何角色的动作",
 }
 
 

@@ -41,6 +41,7 @@ import pathlib
 
 import pytest
 
+from agentflow import programpaths as PP
 from agentflow import schema as S
 from agentflow.store import Store
 
@@ -201,7 +202,11 @@ def test_twelve_mapped_steps_allow_verified(mapped_run: dict) -> None:
     assert list(cov.get("sorry_lines") or []) == [], cov
     assert list(cov.get("extra_steps") or []) == [], cov
     assert str(data.get("faithfulness")) == "complete", data.get("faithfulness")
-    assert str(data.get("steps_path")) == f"code/formal/faithful_chain.steps.jsonl", data
+    # 2026-11-30（程序命名六位号）：逐步对照跟着 `.lean` 同一个号
+    # （`code/formal/formal-<6位>.steps.jsonl`），不再按声明名命名。
+    _program = PP.program_reading(str(data.get("path") or ""))
+    assert _program["kind"] == "formal" and _program["id"], data.get("path")
+    assert str(data.get("steps_path")) == PP.formal_steps_rel(_program["id"]), data
     assert (mapped_run["ws"] / str(data["steps_path"])).is_file(), "逐步对照没有落盘"
     assert data.get("written") is True, data
 

@@ -290,7 +290,7 @@ def test_run_agent_l_does_the_whole_job_in_one_specified_run(
                              "statement_id": STMT_ID}}, ensure_ascii=False),
         json.dumps({"tool": "formal.record",
                     "args": {"statement_id": STMT_ID,
-                             "code_path": "code/formal/add_zero_probe.lean",
+                             "code_path": "code/formal/formal-000000.lean",
                              "declaration_name": "add_zero_probe"}}, ensure_ascii=False),
         json.dumps({"final": "形式化并登记完成", "evidence": []}, ensure_ascii=False),
     ]
@@ -305,7 +305,7 @@ def test_run_agent_l_does_the_whole_job_in_one_specified_run(
     assert formalize, f"这一趟没有调到 formal.formalize（步骤：{run['steps']}）"
     got = formalize[0]
     rel = str(got.get("path") or "")
-    assert rel == "code/formal/add_zero_probe.lean", got
+    assert rel == "code/formal/formal-000000.lean", got
     target = ws / rel
     assert target.is_file(), f"返回值说有文件，盘上没有：{target}"
     raw = target.read_bytes()

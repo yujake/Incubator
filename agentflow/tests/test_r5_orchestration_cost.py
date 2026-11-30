@@ -1650,14 +1650,11 @@ _REF_KNOWN_MENTION_TOKENS = (
     "_T3_ROW",                     # 改名前那个夹具名（今天叫 `_T3_ROW_BY_THE_GENERIC_MOUTH`）：
                                    # `tests/test_review_chain_endorse.py` 的注释在讲"改前这里
                                    # 读的是它" —— 历史留痕，不指代任何现存符号
-    # —— 2026-11-30（收口 B）：一条"真符号还在、但符号面只数到 1 次"的引用 ——
-    # 判据的符号面按 `tokenize` 的 NAME 记号数（见 `_python_identifiers_in_text`），
-    # 属性访问 `模块别名.名字` 不产 NAME 记号；所以"定义一处 + 以别名调用一处"
-    # 也会被数成 1。下面这条是那个形态：定义在 `inherit.py`，调用写在
-    # `tests/test_inherit_landing.py` 的 `INH._manuscript_bytes(...)`（真调用，不是死提及）。
-    # 按本表纪律登记 `_manuscript_bytes`；引用处文本一个字未改。
-    "_manuscript_bytes",           # 定义处一次（`inherit.py`）+ 调用处一次（`tests/test_inherit_landing.py`
-                                   # 经模块别名 `INH.` 调用；属性访问不进 NAME 计数）
+    # —— 2026-11-30（编号申领）：_manuscript_bytes 那条登记按等额纪律删掉 ——
+    # 它原来是"定义在 inherit.py、以 INH. 别名调用一次"的形态；编号申领
+    # （rewrite_manuscript_bytes）改名之后，全树已无这个 token（_manuscript_bytes_sha
+    # 是另一个名字，不被本表的正则捕获），登记留着会被反向等额判成"登记过期"。
+    # 这里刻意不写反引号：本说明自己不能变成一条新的 ticked 引用。
 )
 _TICKED_PRIVATE = re.compile(r"`(_[A-Za-z][A-Za-z0-9_]*)`")
 _TICKED_TEMP_PATH = re.compile(r"`(temp/[A-Za-z0-9_.\-]+)`")
@@ -1748,6 +1745,17 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
     ("tests/test_demo_end_to_end.py",
      "已删的 demo 端到端判据（DEMORETIRE：demo.py 连同产物与夹具整条线退场）："
      "cli.py 的废案留痕与 agent_b/core.py 的误伤实例都点名它"),
+    # ④ 2026-11-30 收口（登记缺口路）：下面这一条不是"已删判据的出处"，是从没写出来的判据。
+    #    `src/agentflow/agent_b/refute_by_sign.py` 的模块 docstring 说「判据
+    #    tests/test_refby_sign_alignment.py 的 d 会把它打桩」，而这份判据全仓从未存在过
+    #    （`git log --all` 里没有它、盘上也没有）。按本表纪律，"点名一份不在盘上的判据"
+    #    的正当引用逐条登记；这一条的处置留给 lead 裁 —— 补那条判据（打桩断言返回值
+    #    就是 `refutation.refute_by_sign` 那一份），或把那句 docstring 改成"判据面还欠一条"。
+    #    名字不写反引号：上面那段说明自己不能变成一处新的 ticked 引用。
+    ("tests/test_refby_sign_alignment.py",
+     "从未存在的判据：agent_b/refute_by_sign.py 的 docstring 声称它的 d 会打桩"
+     " refutation.refute_by_sign —— 本批落地的只有那个转调薄壳，判据面还欠一条（登记为"
+     "已知缺口，由 lead 裁「补判据还是改 docstring」）"),
 )
 
 

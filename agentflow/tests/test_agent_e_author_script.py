@@ -25,6 +25,7 @@ import json
 from pathlib import Path
 
 from agentflow import llmseam
+from agentflow import programpaths as PP
 from agentflow.agent_e import AgentE
 from agentflow.agent_f import AgentF
 from agentflow.store import Store
@@ -120,7 +121,12 @@ def test_author_script_lands_under_code_and_the_reading_path_can_run_it(store: S
     assert res["recorded"] is True, res
     assert res["result"] == "supports", res
     row = next(r for r in store.rows("experiments") if r["experiment_id"] == res["experiment_id"])
-    assert row["code_path"] == "code/attack_s2.py", row["code_path"]
+    # 2026-11-30（程序命名六位号）：登记行上的 `code_path` 是 E 落程序那一刻按实验号
+    # 发的规范名（`code/exp/exp-<6位>.py`），不是调用方递进来的那份草稿名 ——
+    # 同一份程序由"字节逐字相同"认，不由"字符串相同"认（`programpaths` 的规矩 3）。
+    assert row["code_path"] == PP.experiment_program_rel(row["experiment_id"]), row["code_path"]
+    assert (Path(store.root) / row["code_path"]).read_bytes() == (
+        Path(store.root) / "code" / "attack_s2.py").read_bytes(), row["code_path"]
 
 
 # --------------------------------------------------------------- 条件 1：判读路径无缝调用

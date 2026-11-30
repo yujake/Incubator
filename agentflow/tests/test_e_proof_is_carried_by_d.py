@@ -42,6 +42,7 @@ from conftest import add_literature, e_form_gate_ok  # noqa: E402
 from agentflow import conductor as CND  # noqa: E402
 from agentflow import depsection as DS  # noqa: E402
 from agentflow import numericproof as NP  # noqa: E402
+from agentflow import programpaths as PP  # noqa: E402
 from agentflow import schema as S  # noqa: E402
 from agentflow import vsigns as VS  # noqa: E402
 from agentflow.agent_b import AgentB  # noqa: E402
@@ -224,7 +225,11 @@ def test_e_a_delivery_for_a_registered_statement_lands_on_that_row(
     # 2026-11-08：证明栏只剩 ③（穷举论证）；程序在实验行的 `code_path`
     assert str(row.get("proof_text") or "").startswith("穷举论证："), row.get("proof_text")
     exp = [dict(r) for r in env["store"].rows("experiments")][0]
-    assert NP.norm_rel(exp["code_path"]) == NP.norm_rel(SCRIPT_REL), exp.get("code_path")
+    # 2026-11-30（程序命名六位号）：实验行的 `code_path` 是落程序那一刻按实验号发的
+    # 规范名（`code/exp/exp-<6位>.py`），不是调用方递进来的那份草稿名 —— "还是同一份
+    # 程序"由规范名 + 盘上那份文件认，不由调用时那个字符串认。
+    assert exp["code_path"] == PP.experiment_program_rel(exp["experiment_id"]), exp.get("code_path")
+    assert (pathlib.Path(env["store"].root) / exp["code_path"]).is_file(), exp.get("code_path")
 
 
 # ============================================================ f 反真空：归属判断

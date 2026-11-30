@@ -35,6 +35,7 @@ if str(SRC) not in sys.path:
 from conftest import add_literature, e_form_gate_ok  # noqa: E402
 from agentflow import exhaustionreport as ER  # noqa: E402
 from agentflow import numericproof as NP  # noqa: E402
+from agentflow import programpaths as PP  # noqa: E402
 from agentflow import schema as S  # noqa: E402
 from agentflow.agent_e import AgentE  # noqa: E402
 from agentflow.store import Store  # noqa: E402
@@ -184,7 +185,11 @@ def test_1b_the_column_and_the_report_say_the_same_two_blocks(tmp_path: pathlib.
     design = str((row.get("observations") or {}).get("design") or "")
     assert design.strip() and design in report["text"], "observations 里的程序设计在报告里读不到"
     assert parts["enumeration"] in report["text"], "证明栏里的穷举论证在报告里读不到"
-    assert parts["script"] == SCRIPT_REL == row["code_path"]
+    # 2026-11-30（程序命名六位号）：① 程序在实验行的 `code_path` 上，形状是 E 落程序
+    # 那一刻按实验号发的规范名（`code/exp/exp-<6位>.py`）；证明栏 ① 必须与它同一份。
+    assert parts["script"] == row["code_path"], (parts["script"], row["code_path"])
+    assert row["code_path"] == PP.experiment_program_rel(row["experiment_id"]), row["code_path"]
+    assert (pathlib.Path(store.root) / row["code_path"]).is_file(), row["code_path"]
 
 
 # ------------------------------------------------------------------ ② 负控：报告缺 ⇒ 不 proof

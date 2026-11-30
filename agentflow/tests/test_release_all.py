@@ -2959,6 +2959,11 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 以及将来任何一族在写盘前问"这份稿是不是我的"），放进任何一个角色包都会让另外
     # 两条 import 一个角色模块；它也不该经工具面（那不是模型的动作，是写前的判据）。
     "manuscriptown.py": ("读一份稿的 `产出者` 并判「这一笔写允不允许」：新建 / 本实例 / 不属于本实例（受控拒）/ 归属不明（受控拒，三态不折平）"),
+    # 2026-11-30（收口 #91）：多证明路径号的两条判据从 `manuscriptpaths.py` 搬出，
+    # 为把那份文件挡回 800 行软基线（业主口径：线一格不许抬）。为什么仍留在顶层：
+    # 「这份稿自己是不是签载体」是写盘前与读组时的判据（不经过工具面），
+    # 而 `manuscriptpaths` 只做再导出 —— 判据口径与调用方名字都没变。
+    "manuscriptpaths_sign.py": ("「这一签盖的是不是这一份稿」与「逐路径记录只补组、不造组」两条判据（从 `manuscriptpaths` 搬出）"),
     # 2026-11-13（业主裁定「D 不该立项临时命题，猜想台账的唯一写点搬到产出侧」）：
     # `conjectures` 的唯一写点从 D 的工具层搬到库层，成为三族（E 的实验 / F 的稿命题 /
     # B 的收录）共用的一个落账口。为什么必须是顶层模块而不是 `tools/` 下的一件工具：
@@ -3727,6 +3732,15 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "v_sign_flip.py": "签落位续：翻位 / 降级 / 签后义务",
     "v_standing.py": "五元位第 3 位读数：签的是哪一份",
     "v_gap_read.py": "凭据缺口读数：pending / 短回路",
+    # 2026-11-30（BASE-FIX-2）：`v_gap_read.py` 到 840 行，越过 800 行软基线 ⇒ 把
+    # "pending 台账认到签之后摊开读数"那一支两个函数逐字搬成这一格。为什么仍是顶层
+    # 模块：它们被 `v_gap_read.proof_review_gap`、`v_unverified` 与 `numericproof`
+    # 三处按名字取用，且与 `v_gap_read` 之间没有新的方向依赖（宿主末尾回引）；
+    # 挂进 `v_gap_read` 里就是这次要拆掉的那个形态。
+    "v_gap_pending.py": "凭据缺口的 pending 实现半（2026-11-30 从 `v_gap_read.py` 逐字搬出）："
+                        "`_gap_from_pending`（pending 台账认到那一签之后把读数摊开，含 p283/p284 "
+                        "的认领与票数口径）与 `_bit3_blockers`（签不住时逐条说清被哪一条挡住）——"
+                        "宿主 `v_gap_read.py` 末尾按名字回引，`verifications` 门面的公开面不变",
     "v_grades.py": "等级反算：apply 才写盘",
     "v_unverified.py": "未审命题：在册 / pending 两路",
     "v_evidence.py": "证据同一性：同一份读数只算一份",
@@ -4281,20 +4295,28 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 都直接调它，两处要共用同一张引用面（`PATH_CELLS`）与同一个重编号算法。
     # 按 800 行软基线拆成"入口 + 四个实现半"，入口只留编排（本仓既有拆分惯例）。
     "inherit.py": "经验继承的入口与编排：`inherit_workspace`（先算表与文件、再建目标、"
-                  "事务写七张表、清 events/claims、重建 counters、两阶段落盘），并再导出"
+                  "事务写七张表、清 events/claims、两阶段落盘、记继承台账），并再导出"
                   "四个实现半的公开名；纯读函数供 M 的 conductor.state 清点资产",
     "inherit_closure.py": "经验继承（引用闭包）：`INHERIT_TABLES` / `PATH_CELLS` / "
-                          "`cited_closure` / `counters_for` —— 只认路径格与编号格，"
+                          "`cited_closure` —— 只认路径格与编号格，"
                           "伴随件按固定规则；跳过的文件逐条带 reason（未引 / 运行时 / 表重建）",
-    "inherit_renumber.py": "经验继承（族内压实）：`renumber_plan` / `manuscript_counters` / "
-                           "单趟替换（避免重编号链被连改两次）—— "
-                           "映射先算、后落盘，与其它角色稿号无关",
-    "inherit_land.py": "经验继承（落盘半）：行重写（statements 五格 / experiments 三格）、"
-                       "稿头签块改写、签凭据与签索引路径同步、counters 写口、两阶段搬文件 —— "
-                       "不猜名字、只按算好的映射写",
+    "inherit_renumber.py": "经验继承（编号申领）：`allocation_order` / `allocate_manuscripts` / "
+                           "`allocate_tables`（号全由既有分配器现场发，不写 counters）+ "
+                           "引用重写（路径 / 裸号格 / `前缀:号` / 稿头格；单趟替换，避免"
+                           "重编号链被连改两次）—— 被 V 签绑定的正文保持原字节并留读数",
+    "inherit_land.py": "经验继承（落盘半）：一笔事务写七张表 + 两阶段搬文件 + "
+                       "签凭据与签索引路径同步 —— 不猜名字、不产生编号，只按算好的映射写",
     "inherit_assets.py": "经验继承（资产清点读数）：`manuscript_assets` 的 by_family "
                          "on_disk / cited / signed / uncited（三态：读不到给 null，不折成 0）—— "
                          "纯读，不进收工门",
+    # 2026-11-30（并发 inherit 路，收口时补登）：继承的前置守卫 —— 目标必须为空 / 同一源
+    # 可以再继承 / 源与目标必须同版。为什么必须是顶层模块：它要在 `inherit` 的入口 import
+    # 它之前就能判（受控拒要在"还没开始搬"时给出），且只读（不写盘、不发号、不改一行），
+    # 判据要能不建工具面直接调它核三档拒信码。
+    "inherit_guard.py": "经验继承（前置守卫，纯读）：`preflight` 三档 —— 空目标（`empty_reading`）/ "
+                        "非空但整份台账都是这个源继承来的（放行，同源再继承幂等或增量）/ 其余"
+                        "（受控拒 `target_not_empty`）；另逐表比 `schema_version`（`version_reading`，"
+                        "不等 ⇒ `schema_version_mismatch`），不写盘、不发号、不改任何一行",
     # 2026-11-29（收口 E：体量软基线不许抬，按既有惯例拆宿主）：以下七个模块都是从
     # 越过 800 行 / 200 行线的宿主里逐字搬出的实现半，不是新能力、也不是新层级。
     # 为什么仍必须是顶层模块（而不是塞进某个包或 `tools/`）：它们服务的宿主本身就住在
@@ -4320,6 +4342,29 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "v_defect_prior.py": "V 判词的复用与派活前预判（`v_defect.py` 搬出）：previous_judgment / "
                          "findings_fingerprint / statement_id_in_dispatch / dispatch_precheck —— "
                          "不落一行、先读旧账的那两件读侧",
+    # 2026-11-30（业主「数值实验程序和 lean 程序的命名统一走 6 位编号」+「行内两格修复」）：
+    # 下面三件是并行两路新落的顶层模块，都不是从既有文件拆出来的实现半。
+    # 为什么必须留在顶层：`programpaths` 是「程序路径怎么拼」的唯一实现，读口分散在
+    # `webui.readers` / `wellformed.naming` / `inherit` 三处（放进任何一层都会让这三处
+    # 反向 import 那一层）；`programmigrate` 是工作区级的迁移动作（`repair
+    # --fix-program-names`），它的"改台账路径格"必须复用 `inherit_renumber.rewrite_obj`
+    # 这一份实现，不能经工具面；`statementrowcells` 是 `statements` 两格自洽的唯一判据
+    # （两把尺并列在那里），CLI 的 `repair --fix-proof-text` 直接调它，也不该装配工具面。
+    "programpaths.py": "程序文件的命名（唯一实现）：`exp_path` / `formal_path` / "
+                       "`steps_path` / `log_path` 拼 `code/exp/exp-<6位>.py`、"
+                       "`code/formal/formal-<6位>.lean`（+ `.steps.jsonl` / `__p<n>`）、"
+                       "`out/exp-logs/exp-<6位>.log`；L 的 `formal` 号段发号（六位用尽受控抛错，"
+                       "不静默升位宽）—— 全仓拼程序路径只许调它",
+    "programmigrate.py": "程序命名的迁移（`repair --fix-program-names`，幂等、缺省干跑）："
+                         "旧描述式名 → 六位号形状，搬 `code/exp/` / `code/formal/` 的程序与 "
+                         "`out/exp-logs/` 的日志，并按同一张映射改七张表的路径格（复用 "
+                         "`inherit_renumber.rewrite_obj`）；两个阶段都先记 `undo`，任何一步抛错"
+                         "按它搬回去",
+    "statementrowcells.py": "`statements` 行内两格的自洽判据与修复（`repair "
+                            "--fix-proof-text` / `--fix-manuscript-id`）：`proof_text` 的正文 sha "
+                            "对 `proof_sha256`、`manuscript_id` 对 `proof_no` 指向的那份稿的号"
+                            "（号从路径取）；两把尺（正文 sha / 整文件字节 sha）并列写进读数，"
+                            "缺省干跑、`--apply` 一行一笔事务、修完逐格回读",
 }
 
 

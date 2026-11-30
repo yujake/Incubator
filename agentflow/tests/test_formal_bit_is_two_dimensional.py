@@ -31,6 +31,7 @@
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 _SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
@@ -471,12 +472,13 @@ def test_the_second_path_gets_its_own_file_name(tmp_path: pathlib.Path,
     got = agent.formalize(_FULL, source=_SOURCE, statement_id=sid, proof_no=2,
                           declaration_name="probe", path_source="C")
     assert got.get("proof_no") == 2 and got.get("path_source") == "C", got
-    assert str(got.get("path")).endswith("code/formal/probe__p2.lean"), (
-        "#p2 的产物名必须带 __p2", got.get("path"))
-    assert (tmp_path / "ws" / "code" / "formal" / "probe__p2.lean").is_file(), (
+    path = str(got.get("path") or "")
+    assert re.fullmatch(r"code/formal/formal-\d{6}__p2\.lean", path), (
+        "#p2 的产物名必须带 __p2（号由 formal 号段发）", path)
+    assert (tmp_path / "ws" / path).is_file(), (
         "盘上没有 __p2 那一份", _formal_files(tmp_path))
-    assert str(got.get("steps_path") or "").endswith("code/formal/probe__p2.steps.jsonl") or \
-        got.get("steps_path") == "", got.get("steps_path")
+    steps = str(got.get("steps_path") or "")
+    assert steps == "" or steps == path[: -len(".lean")] + ".steps.jsonl", steps
 
 
 # ============================================================ ⑥ 忠实（sha / path_source）
@@ -490,12 +492,12 @@ def test_record_keeps_the_four_path_readings_and_they_are_faithful(
     st, sid, _b = _two_path_fixture(tmp_path)
     lean_dir = tmp_path / "ws" / "code" / "formal"
     lean_dir.mkdir(parents=True, exist_ok=True)
-    (lean_dir / "probe__p2.lean").write_bytes(_SOURCE.encode("utf-8"))
+    (lean_dir / "formal-000000__p2.lean").write_bytes(_SOURCE.encode("utf-8"))
     agent = AgentL(st, workspace_root=st.root)
 
     # 三值逐个落盘（业主补裁：B 指定 / 照 C 的建议 / L 自己决定）。
     for source in ("B", "C", "L"):
-        got = agent.record(sid, "code/formal/probe__p2.lean", proof_no=2,
+        got = agent.record(sid, "code/formal/formal-000000__p2.lean", proof_no=2,
                            path_id="p2g1", path_source=source, declaration_name="probe")
         assert got.get("recorded") is True, got
         assert got.get("proof_no") == 2, got
@@ -514,7 +516,7 @@ def test_record_keeps_the_four_path_readings_and_they_are_faithful(
         assert obs["params"]["proof_sha256"] == VR.text_sha(P2), obs["params"]
 
     # 号与产物对不上 ⇒ 受控拒绝（登记进去的会是另一条路径的源码）。
-    wrong = agent.record(sid, "code/formal/probe.lean", proof_no=2, declaration_name="probe")
+    wrong = agent.record(sid, "code/formal/formal-000000.lean", proof_no=2, declaration_name="probe")
     assert wrong.get("reason") == "proof_path_artifact_mismatch", wrong
 
 
@@ -592,12 +594,13 @@ def test_d28_a_verified_formalization_reaches_the_fourth_bit(tmp_path: pathlib.P
 
     formalized = agent.formalize(_FULL, source=_SOURCE, statement_id=sid, proof_no=1,
                                  declaration_name="probe", path_source="B")
-    assert formalized.get("path") == "code/formal/probe.lean", (
-        "#p1 的落盘名必须逐字是 code/formal/<名字>.lean", formalized.get("path"))
+    _lean_rel = str(formalized.get("path") or "")
+    assert re.fullmatch(r"code/formal/formal-\d{6}\.lean", _lean_rel), (
+        "#p1 的落盘名必须是 code/formal/formal-<6位号>.lean", _lean_rel)
     assert formalized.get("status") == "verified", (
         "真 Lean 没验过这一份（那这一条判据无从谈起）", formalized)
 
-    recorded = agent.record(sid, "code/formal/probe.lean", proof_no=1,
+    recorded = agent.record(sid, _lean_rel, proof_no=1,
                             declaration_name="probe", path_source="B")
     assert recorded.get("recorded") is True, recorded
     assert recorded.get("evidence_kind") == "proof", recorded

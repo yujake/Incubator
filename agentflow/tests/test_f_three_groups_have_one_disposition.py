@@ -59,7 +59,9 @@ WHEN: str = "自检可以自己跑一条实验，正式证据仍由 E 出"
 WHERE: tuple[str, ...] = (
     "manuscripts/E/e-num-<E稿号>.md",
     "manuscripts/E/e-proof-<实验号>.md",
-    "out/exp-logs/<实验号>.log",
+    # 2026-11-30（程序命名六位号）：日志名也走 `exp-<6位>.log`，与
+    # `programpaths.experiment_log_rel` 同一形状（改前是裸 `<实验号>.log`）。
+    "out/exp-logs/exp-<实验号>.log",
 )
 #: 教的「被什么拒」：方法词表只三种 / 缺证书整笔拒 / 缺凭据降级 / 跑不过受控拒。
 #: 这四个锚点逐条对得上彩排的实测拒法（`temp/fixfusage/_rehearsal.txt`）：

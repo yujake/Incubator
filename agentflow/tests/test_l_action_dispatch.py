@@ -48,8 +48,8 @@ CLAIM = "forall n : Nat, n + 0 = n"
 STMT_ID = "000001"
 LABEL = "加零不改变自然数"
 STEPS = 12
-LEAN_REL = "code/formal/add_zero_probe.lean"
-STEPS_REL = "code/formal/add_zero_probe.steps.jsonl"
+LEAN_REL = "code/formal/formal-000000.lean"
+STEPS_REL = "code/formal/formal-000000.steps.jsonl"
 DECL_SHORT = "add_zero_probe"
 DECL_FULL = "LProbe.add_zero_probe"
 #: 工具层那一份返回值里的关键格（动作层的返回体是它的超集，逐格要比）。
@@ -579,8 +579,12 @@ def test_action_failure_and_refusal_paths_do_not_claim_ok(
     assert missed["reason"] == "faithfulness_incomplete", missed["reason"]
     assert dict(missed["coverage"])["unmapped"] == [STEPS], missed["coverage"]
     lean_files = sorted((ws2 / "code" / "formal").glob("*.lean"))
-    assert [p.name for p in lean_files] == ["add_zero_probe.lean"], lean_files
-    size, digest = _artifact(ws2 / LEAN_REL)
+    # 程序名走六位号：两趟 = 两个号（旧名口径下第二趟覆盖第一份；现在各占一个号，
+    # 两版都留在盘上、各自回指自己那一份）
+    want = sorted({pathlib.Path(str(full["path"])).name,
+                   pathlib.Path(str(missed["path"])).name})
+    assert [p.name for p in lean_files] == want, lean_files
+    size, digest = _artifact(ws2 / str(missed["path"]))
     assert str(missed["sha256"]) == digest, (missed["sha256"], digest)
     assert int(missed["bytes"]) == size, (missed["bytes"], size)
 

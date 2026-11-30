@@ -6,7 +6,7 @@
     "_regenerate": "python -B temp/deadpublic/build_baseline.py --write（判据与本脚本共用 test_clean_invariant 的同一个扫描器）",
     "_frozen_at": "2026-11-20",
     "_repinned_at": "2026-11-30",
-    "_repin_note": "2026-11-22 REDFIX-3 按现盘重钉：FULLTEXT_TIERS / STATES 已有生产读者 ⇒ 删行；新出现且确认要留的四条（CHANGE_REASONS / OfflineFixtureExtractor / SEARCH_STYLE / readings_summary）按判据失败信息补行并在 why 里写明读者。扫描器与判据一个字未放宽。2026-11-23 CONDUCTOR-DEAD-DEL：删 `Conductor._write_completion_manuscript` 后 `rows_for_task` 失去唯一生产读者 ⇒ 补 1 行；同一轮并行路在 `agent_skills.py` 摘掉技能正文里的三处实现名，`SIGN_BLOCK_KEYS` / `estimate_write_conflict` / `manuscript_proof_no` 因此各失去唯一生产侧字符串提及 ⇒ 各补 1 行（217 → 221）；四条的理由与出处都写在各行 why 里。2026-11-29 FIX27 按现盘重钉：`ALL_PROBLEM_KINDS` 已有生产读者 ⇒ 删该行；本批新模块（read_usage / shared_policy）新出现且确认要留的六条（AUDIT_GROUPS / RETIRED_FROM_MODEL_FACE / SECTION_NAME / gap_tools / notice_addressee_of / void_evidence_of）按判据失败信息补行并在 why 里写明出处（217 → 222）。扫描器与判据一个字未放宽。 2026-11-30 收口：本批两条新公开名（`experiment_manuscript_reading` / `repeated_no_result_topics`）按判据失败信息补行 —— 生产侧零读者、测试在读，登记为已知欠账（wire_or_delete），扫描器与判据一个字未放宽。 2026-11-30 收口：`refute_by_sign` 已由本批接线（B 的动作面 `refute_by_sign` + `agent_b/refute_by_sign.py` 的生产读者），按判据「处理掉了就把那一行删掉」收掉基线那行。 2026-11-30 收口：并发路新模块 `inherit.py` 的 `RUNTIME_TABLES` 生产零读者 ⇒ 补 1 行（223 → 224）。"
+    "_repin_note": "2026-11-22 REDFIX-3 按现盘重钉：FULLTEXT_TIERS / STATES 已有生产读者 ⇒ 删行；新出现且确认要留的四条（CHANGE_REASONS / OfflineFixtureExtractor / SEARCH_STYLE / readings_summary）按判据失败信息补行并在 why 里写明读者。扫描器与判据一个字未放宽。2026-11-23 CONDUCTOR-DEAD-DEL：删 `Conductor._write_completion_manuscript` 后 `rows_for_task` 失去唯一生产读者 ⇒ 补 1 行；同一轮并行路在 `agent_skills.py` 摘掉技能正文里的三处实现名，`SIGN_BLOCK_KEYS` / `estimate_write_conflict` / `manuscript_proof_no` 因此各失去唯一生产侧字符串提及 ⇒ 各补 1 行（217 → 221）；四条的理由与出处都写在各行 why 里。2026-11-29 FIX27 按现盘重钉：`ALL_PROBLEM_KINDS` 已有生产读者 ⇒ 删该行；本批新模块（read_usage / shared_policy）新出现且确认要留的六条（AUDIT_GROUPS / RETIRED_FROM_MODEL_FACE / SECTION_NAME / gap_tools / notice_addressee_of / void_evidence_of）按判据失败信息补行并在 why 里写明出处（217 → 222）。扫描器与判据一个字未放宽。 2026-11-30 收口：本批两条新公开名（`experiment_manuscript_reading` / `repeated_no_result_topics`）按判据失败信息补行 —— 生产侧零读者、测试在读，登记为已知欠账（wire_or_delete），扫描器与判据一个字未放宽。 2026-11-30 收口：`refute_by_sign` 已由本批接线（B 的动作面 `refute_by_sign` + `agent_b/refute_by_sign.py` 的生产读者），按判据「处理掉了就把那一行删掉」收掉基线那行。 2026-11-30 收口：并发路新模块 `inherit.py` 的 `RUNTIME_TABLES` 生产零读者 ⇒ 补 1 行（223 → 224）。 2026-11-30 收口（登记缺口路）：并发路新拆出的 `inherit_renumber.py` 里三个公开名（`PREFIX_OF_TABLE` / `SIGNED_TEXT_CELLS` / `merge_maps`）生产零读者 ⇒ 各补 1 行（224 → 227），理由与出处写在各行 why 里；扫描器与判据一个字未放宽。"
   },
   "rows": [
     {
@@ -410,6 +410,14 @@
       "why": "生产侧零读者；现有引用类别：测试 / 文档；测试侧 2 处提及；文档侧 2 处提及"
     },
     {
+      "name": "PREFIX_OF_TABLE",
+      "rel": "inherit_renumber.py",
+      "kind": "Assign",
+      "categories": "import,prose",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；现有引用类别：re-export / 注释/docstring（`inherit.py` 的再导出行与 `inherit_renumber` 的模块 docstring 提到它，两者都不是实读）。2026-11-30 收口（登记缺口路）按判据失败信息补行：`inherit_renumber.py` 是并发路拆出的实现半，前缀号重写已改走 `CITATION_RE`、不再查这张反查表 —— 按基线语义登记为已知欠账，由 lead 裁「接线还是删」（删要与 `inherit.py` 的再导出行同笔）。"
+    },
+    {
       "name": "PROOF_NO_PREFIX",
       "rel": "bmanuscript.py",
       "kind": "Assign",
@@ -544,6 +552,14 @@
       "categories": "tests,docs",
       "action": "wire_or_delete",
       "why": "生产侧零读者；现有引用类别：测试 / 文档；测试侧 1 处提及；文档侧 2 处提及"
+    },
+    {
+      "name": "SIGNED_TEXT_CELLS",
+      "rel": "inherit_renumber.py",
+      "kind": "Assign",
+      "categories": "prose",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；现有引用类别：注释/docstring（`inherit_renumber` 的模块 docstring 说按它保留被签正文，而实现里只硬编码了 `proof_text` 一格并另记 `signed_body_kept`）。2026-11-30 收口（登记缺口路）按判据失败信息补行：同一笔重构的声明与实现尚未收口 ⇒ 已知欠账，由 lead 裁「让那两处逐格走这张表，还是删」。"
     },
     {
       "name": "SIGN_BLOCK_KEYS",
@@ -1184,6 +1200,14 @@
       "categories": "prose,tests",
       "action": "wire_or_delete",
       "why": "生产侧零读者；现有引用类别：注释/docstring / 测试；测试侧 2 处提及"
+    },
+    {
+      "name": "merge_maps",
+      "rel": "inherit_renumber.py",
+      "kind": "FunctionDef",
+      "categories": "import",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；现有引用类别：re-export（`inherit.py` 从 `inherit_renumber` 再导出，全仓无调用方）。2026-11-30 收口（登记缺口路）按判据失败信息补行：它与同文件的 `merge_nested` 功能重叠、重构后只剩后者在用 —— 已知欠账，由 lead 裁「接线还是删」（删要与 `inherit.py` 的再导出行同笔）。"
     },
     {
       "name": "message_sequence_problem",

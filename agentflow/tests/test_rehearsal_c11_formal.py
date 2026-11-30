@@ -66,7 +66,7 @@ theorem c11_add_zero (n : Nat) : n + 0 = n := rfl
 end LProbe
 """
 DECL = "c11_add_zero"
-LEAN_REL = f"code/formal/{DECL}.lean"
+LEAN_REL = "code/formal/formal-000000.lean"
 
 
 # ====================================================================== 夹具

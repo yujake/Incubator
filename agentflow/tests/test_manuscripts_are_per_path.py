@@ -341,3 +341,173 @@ def test_e_the_write_whitelist_is_what_lets_the_per_path_record_land(
               if dict(one.get("manuscripts") or {})]
     assert landed == [], (
         "白名单里没有这一格，盘上却写进去了 ⇒ 这条反真空量不到写面：", landed)
+
+# ====================================================================== e 落稿 ≠ 路径
+def test_e_a_landed_manuscript_is_not_a_proof_path_until_there_is_a_proof(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """⑤ 首次落稿只写逐路径稿记录（还没有正文）⇒ 还不算一条「证明路径」。
+
+    2026-11-30（P2）：`_record_landed_manuscript` 在首次落稿时也写
+    `statements.manuscripts[proof_no]`（继承的引用闭包只认这一格）。那一格回答的是
+    「这一号路径的载体是哪份稿」，不是「这一条路径存在」。若读侧把"有记录"当成
+    "有路径"，紧接着的真收录就会被 `assign_path_group` 排成 #p2
+    （`used_by=stmt:<号>#p2`）—— 现场读数见 `tests/test_dependency_wiring_is_live.py`
+    与 `tests/test_b_inline_register_path_group.py`。
+
+    反真空（两端）：同一行补上正文之后，同一个读法必须立刻数出这一条路径、且稿仍
+    认回落稿写的那一份；`assign_path_group` 也必须认回 #p1（不是新开一条）。
+    """
+    st = Store(tmp_path / "ws")
+    st.init()
+    row = conftest.seed_statement_row(
+        st, statement_full=PROPOSITION, label="落稿未收录（判据夹具）",
+        manuscripts={"1": REL1}, manuscript_id=MID1)
+    sid = str(row["stmt_id"])
+
+    before = MP.path_reading(st, st.root, statement_id=sid)
+    assert before["checked"] is True, before
+    assert before["count"] == 0 and before["paths"] == [], (
+        "只有逐路径稿记录、还没有正文，却被数成一条证明路径：", before)
+    assert before.get("problems") in (None, []), before
+
+    # 反真空（红端）：把"签事实"那道窄门摘掉（退成"裸格也造组"）⇒ 同一个读法数出 1 条。
+    with monkeypatch.context() as mp:
+        mp.setattr(MP, "_apply_per_path", _old_per_path_merge)
+        leaked = MP.path_reading(st, st.root, statement_id=sid)
+    assert leaked["count"] == 1 and leaked["paths"][0]["manuscript"] == REL1, (
+        "裸落稿格被数成一条证明路径之后仍然数不出来 ⇒ 这条判据没咬住 §8.1：", leaked)
+
+    with st.tx("statements", actor="test") as tx:
+        one = tx.find("statements", stmt_id=sid)
+        one["proof_text"] = P1
+        tx.upsert("statements", one)
+
+    after = MP.path_reading(st, st.root, statement_id=sid)
+    assert after["count"] == 1, after
+    assert int(after["paths"][0]["path_group"]) == 1, after
+    assert after["paths"][0]["manuscript"] == REL1, after
+    assigned = MP.assign_path_group(store=st, root=st.root, statement_id=sid,
+                                    manuscript=REL1, body_sha=VR.text_sha(P1))
+    assert int(assigned["path_group"]) == 1 and assigned["existing"] is True, assigned
+
+# ====================================================================== f 先落载体再收录
+def _old_per_path_merge(by_group, per_path, root=None) -> None:
+    """守卫的旧形态（反真空用）：逐路径稿记录自己造一组（裸落稿格也算）。"""
+    for group, rel in per_path.items():
+        one = by_group.setdefault(group, {"path_group": int(group), "manuscript_id": "",
+                                          "body_sha": "", "manuscript": "", "sources": []})
+        if not one["manuscript"]:
+            one["manuscript"] = rel
+
+
+def test_f_a_carrier_record_is_not_a_proof_path_so_the_first_proof_keeps_one(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """⑥ 先落载体（写 `manuscripts[1]`）再分配路径号 ⇒ 第 1 份证明仍是 #1。
+
+    这是 P2 那次真回归的判据本体：`register_statement` 的正文支先落 B 的改写载体
+    （写 `manuscripts[1]`），秘书随后在同一笔里分配路径号；旧读侧把"有载体记录"
+    数成"已有 1 条路径" ⇒ 真证明被排成 #2，canonical 被搬进 `proofs[#2]`、
+    `proof_text` 空、两份证明互换号（`used_by=stmt:<号>#p2`）。
+
+    反真空（两端）：把 `_apply_per_path` 换回旧的 `by_group.setdefault` 形态 ⇒
+    同一个 `assign_path_group` 当场给出 #2。
+    """
+    st = Store(tmp_path / "ws")
+    st.init()
+    row = conftest.seed_statement_row(
+        st, statement_full=PROPOSITION, label="先落载体（判据夹具）",
+        manuscripts={"1": REL1}, manuscript_id=MID1)
+    sid = str(row["stmt_id"])
+
+    def _assign() -> dict:
+        return MP.assign_path_group(store=st, root=st.root, statement_id=sid,
+                                    manuscript=REL2, body_sha=VR.text_sha(P1))
+
+    good = _assign()
+    assert int(good["path_group"]) == 1, good
+    assert good["existing"] is False and int(good["count"] or 0) == 0, good
+
+    # 反真空在“收录之前”量：那时行上只有载体记录、没有正文 —— 旧读侧会把它数成
+    # 已有 1 条路径 ⇒ 同一个分配器给出 #2。收录之后再量就没有区分度（正文已造组）。
+    with monkeypatch.context() as mp:
+        mp.setattr(MP, "_apply_per_path", _old_per_path_merge)
+        bad = _assign()
+    assert int(bad["path_group"]) == 2, (
+        "把守卫退回 `by_group.setdefault` 之后仍然是 #1 ⇒ 这条判据没咬住 P2：", bad)
+
+    # 收录：canonical 正文与它的载体一起落行（#1 是行上的 `proof_text`，不是 proofs 清单）。
+    with st.tx("statements", actor="test") as tx:
+        one = tx.find("statements", stmt_id=sid)
+        one["proof_text"] = P1
+        one["manuscripts"] = {"1": REL2}
+        one["manuscript_id"] = MID2
+        tx.upsert("statements", one)
+    final = _row(st, sid)
+    assert str(final.get("proof_text") or "") == P1, final
+    assert [n for n, _body in VR.proof_list(final)] == [1], VR.proof_list(final)
+    reading = MP.path_reading(st, st.root, statement_id=sid)
+    assert reading["count"] == 1 and int(reading["paths"][0]["path_group"]) == 1, reading
+    assert reading["paths"][0]["manuscript"] == REL2, reading
+
+
+# ====================================================================== g pending 补号
+def test_g_an_unclaimed_pending_still_gets_its_number_from_the_carrier_record(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """⑦ 未认领 pending + 行上 `manuscripts` 有稿 ⇒ 补号仍成立（守卫最可能压坏的语义）。
+
+    现场：V 在命题还没收录时审了正文 P（pending 台账里那一行 `statement_id` 是空的、
+    也还没有 `path_group`），行上只有 P2 落的载体记录 `manuscripts[1]`。B 收录时
+    `assign_path_group` 必须给 #1、`stamp_verification_path_group` 必须把这一号
+    写回那条 pending 行；之后 `path_reading` 仍要靠 `manuscripts` 认出这条路径的稿
+    （未认领的 pending 行读不进 `list_verifications`，稿只能来自这一格）。
+
+    反真空（两端）：
+    - 把 `_apply_per_path` 退回旧 `setdefault` ⇒ `assign_path_group` 给 #2（号错了）；
+    - 把逐路径稿记录这一路切断 ⇒ 这条路径的 `manuscript` 读成空（稿丢了）。
+    """
+    st = Store(tmp_path / "ws")
+    st.init()
+    # 行上记的那份稿要真在盘上：窄门的判据是"这份稿的 `## 证明` 正文有签事实"，
+    # 而那把尺只有从稿现算才算得出（`proofregistry.proof_sha`）。
+    _write(st, REL1, _manuscript("", P1))
+    row = conftest.seed_statement_row(
+        st, statement_full=PROPOSITION, label="pending 补号（判据夹具）",
+        manuscripts={"1": REL1}, manuscript_id=MID1)
+    sid = str(row["stmt_id"])
+    conftest.sign_before_registration(st.root, proof_text=P1)
+    pending_before = [r for path in _pending_files(st.root) for r in _jsonl_rows(path)]
+    assert pending_before, "夹具前提崩了：pending 台账里一行都没有"
+    target = [r for r in pending_before
+              if str(r.get("proof_sha256") or "") == VR.text_sha(P1)]
+    assert target, pending_before
+    assert not str(target[0].get("path_group") or ""), (
+        "夹具前提崩了：收录之前这一行就已经有路径号：", target[0])
+
+    assigned = MP.assign_path_group(store=st, root=st.root, statement_id=sid,
+                                    manuscript=REL1, body_sha=VR.text_sha(P1))
+    assert int(assigned["path_group"]) == 1, assigned
+    stamped = MP.stamp_verification_path_group(
+        root=st.root, statement_id=sid, body_sha=VR.text_sha(P1),
+        manuscript=REL1, path_group=int(assigned["path_group"]))
+    assert stamped.get("checked") is True, stamped
+    assert int(stamped.get("pending_stamped") or 0) == 1, stamped
+    after = [r for path in _pending_files(st.root) for r in _jsonl_rows(path)]
+    hit = [r for r in after if str(r.get("proof_sha256") or "") == VR.text_sha(P1)]
+    assert len(hit) == 1 and int(hit[0].get("path_group") or 0) == 1, hit
+    assert not str(hit[0].get("statement_id") or ""), (
+        "盖号不是认领：`statement_id` 那一格不许被这一笔写上：", hit[0])
+
+    # 收录之后：正文在行上，稿仍由 `manuscripts` 那一格认回（pending 未认领 ⇒ 签行读不到）。
+    with st.tx("statements", actor="test") as tx:
+        one = tx.find("statements", stmt_id=sid)
+        one["proof_text"] = P1
+        tx.upsert("statements", one)
+    reading = MP.path_reading(st, st.root, statement_id=sid)
+    assert reading["count"] == 1, reading
+    assert reading["paths"][0]["manuscript"] == REL1, reading
+
+    with monkeypatch.context() as mp:
+        mp.setattr(MP, "_apply_per_path", lambda by_group, per_path, root=None: None)
+        cut = MP.path_reading(st, st.root, statement_id=sid)
+    assert cut["paths"] and cut["paths"][0]["manuscript"] == "", (
+        "把窄门（`manuscripts` 补稿这一路）整段切断之后稿还在 ⇒ 稿不是它给的：", cut)

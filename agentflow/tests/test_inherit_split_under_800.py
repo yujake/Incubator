@@ -45,12 +45,16 @@ def test_entry_is_orchestration_and_every_module_is_at_most_800_lines():
     sizes = {name: _lines(PKG / name) for name in MODULES}
     assert all(size <= 800 for size in sizes.values()), sizes
     assert sizes[ENTRY] <= ENTRY_SOFT_CAP, sizes
-    # 公开面不变：拆分前从 `agentflow.inherit` 直接取得到的东西，今天仍然取得到
-    for name in ("cited_closure", "renumber_plan", "inherit_workspace",
-                 "manuscript_assets", "counters_for", "manuscript_counters",
+    # 公开面：拆分前从 `agentflow.inherit` 直接取得到的东西，今天仍然取得到
+    # （`counters_for` / `manuscript_counters` 是按"抄 max+1"算号的旧口，随编号申领一起退役）
+    for name in ("cited_closure", "allocation_order", "inherit_workspace",
+                 "manuscript_assets", "allocate_manuscripts", "allocate_tables",
+                 "rewrite_text", "rewrite_row", "rewrite_manuscript_bytes",
                  "cited_manuscript_paths", "PATH_CELLS", "INHERIT_TABLES",
-                 "RUNTIME_TABLES"):
+                 "ID_TABLES", "RUNTIME_TABLES"):
         assert hasattr(INH, name), f"拆分后入口少了公开名 {name}"
+    for retired in ("counters_for", "manuscript_counters", "renumber_plan"):
+        assert not hasattr(INH, retired), f"按 max+1 算号的旧口还在：{retired}"
 
 
 def test_moving_a_half_back_into_the_entry_turns_the_survey_red(tmp_path):
