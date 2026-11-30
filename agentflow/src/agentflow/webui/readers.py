@@ -92,6 +92,7 @@ from ..jsonlfile import read_jsonl_state
 from . import facecache
 from . import state as _state
 from .. import proofregistry as _PR
+from .. import programpaths as _PP   # 程序/日志名的唯一实现（产物页照它认名字）
 
 __all__ = [
     "ADMISSION_BASIS_CANDIDATE",
@@ -2509,9 +2510,10 @@ _CODE_HASH_MAX_BYTES = 8 * 1024 * 1024
 
 #: 实验产物的落点（`agent_e` / `exhaustionreport` 写的那些目录与文件）。
 _EXPERIMENT_SPOT_DIR = ("out", "experiments")
-#: 原始输出日志的落点：一个实验号一份文件（`out/exp-logs/<号>.log`），不是每实验一个目录。
+#: 原始输出日志的落点：一个实验号一份文件（`out/exp-logs/exp-<号>.log`），不是每实验一个目录。
 #:
-#: 写点只有一处：`agent_e.run_experiment` 的 `log_rel = f"out/exp-logs/{eid}.log"`。
+#: 写点只有一处：`agent_e.run_experiment` 的 `log_rel = programpaths.experiment_log_rel(eid)`
+#: （2026-11-30 起是 `exp-<6位>.log`；旧形态 `<号>.log` 仍读得懂，见 `log_id_of_name`）。
 #: 2026-11-22 起读侧只认这一处 —— 旧口径 `out/experiments/<号>/*.log` 已经没有任何写点，
 #: 继续去那里 glob 的后果是产物页那一格永远空着（夹具就是这种形态：盘上只有
 #: `out/exp-logs/000000.log`），而"空着"与"这一趟还没写日志"在页面上分不开。
@@ -2563,9 +2565,16 @@ def experiment_spots(root: str | Path) -> dict[str, Any]:
         except OSError as exc:
             problems.append(f"{base} 读不出来：{type(exc).__name__}: {exc}")
     log_ids: list[str] = []
+    log_files: dict[str, Path] = {}
     if logs_dir.is_dir():
         try:
-            log_ids = sorted(p.stem for p in logs_dir.glob("*.log") if p.is_file())
+            # 名字形状只有一个实现（`programpaths.experiment_log_rel`）：
+            # `exp-<6位>.log` 是现行写法，旧形态 `<号>.log` 也认（迁移之前的工作区）。
+            for one in sorted(p for p in logs_dir.glob("*.log") if p.is_file()):
+                eid = _PP.log_id_of_name(one.name)
+                if eid:
+                    log_ids.append(eid)
+                    log_files.setdefault(eid, one)
         except OSError as exc:
             problems.append(f"{logs_dir} 读不出来：{type(exc).__name__}: {exc}")
     dir_ids = [one.name for one in found]
@@ -2575,7 +2584,8 @@ def experiment_spots(root: str | Path) -> dict[str, Any]:
         if eid in dir_ids:
             for name, _why in _EXPERIMENT_SPOT_FILES:
                 rows.append(_spot_row(base / eid / name, root_p, name.split(".")[0]))
-        rows.append(_spot_row(logs_dir / f"{eid}.log", root_p, "log"))
+        rows.append(_spot_row(log_files.get(eid) or (root_p / _PP.experiment_log_rel(eid)),
+                              root_p, "log"))
     code_exp: list[dict[str, Any]] = []
     if code_dir.is_dir():
         try:

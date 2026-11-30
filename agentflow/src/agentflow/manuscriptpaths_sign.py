@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""「这份稿自己是不是签载体」与「按路径归组」两条判据。
+
+## 为什么单独一个模块
+
+2026-11-30 收口 #91 时这两条判据把 `manuscriptpaths.py` 推过了 800 行软基线
+（业主口径：线一格不许抬）。搬的只是函数体，判据口径一个字没改。
+
+## 两条判据
+
+- `_apply_per_path`：只给"已有组"补稿、不造组。逐路径稿记录
+  （`statements.manuscripts`）回答的是"这一条路径的载体是哪份稿"，不是"这一条路径存在"。
+  2026-11-30（P2）：首次落稿也会写一格 `manuscripts`（继承的引用闭包只认这一格），
+  若"有记录就算一条路径"，那次落稿会把真正的第 1 份证明排成 #p2。
+- `_manuscript_has_sign_fact`：造组的窄门 —— 那一签盖的必须是这一份稿
+  （pending 行的 `object_path` / `manuscript`，或 vsign 的 `artifact_path`，与这份稿逐字相等），
+  不是"它的正文 sha 在别处被签过"（后者会误放 B 的改写载体，2026-11-30 实测复红 12 条）。
+
+三态：读不到稿 / 算不出 sha / 台账读不出来 ⇒ `False`（不猜；不造组）。
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from .manuscriptproducers import _manuscript_id_of
+
+
+def _manuscript_has_sign_fact(root: Any, rel: Any) -> bool:
+    """这份稿自己有没有签事实：盘上有签 / pending 行「以它为载体」。
+
+    判据不是"它的正文 sha 在别处被签过"，而是"那一签盖的就是这一份稿"——
+    签文件看 `artifact_path`，pending 行看 `object_path` / `manuscript`。两者都逐字
+    对路径（归一后）。
+
+    为什么要这一格（2026-11-30，close91-a §8.2）：未认领的 pending 签不属于任何命题，
+    `verifications.list_verifications(statement_id=…)` 读不到它 ⇒ 那一条路径在签行那一面
+    是空的，只剩 `statements.manuscripts` 那一格记着"稿在哪"。所以 `manuscripts`
+    必须能为"确有签事实、只是未认领"的那条路径造组。
+
+    为什么不能只看"正文 sha 有签"（2026-11-30 实测定过）：P2 首次落稿写的那一格是
+    B 的改写载体（`manuscripts/B/b-proof-*.md`），它的 `## 证明` 与刚交进来的
+    那一份正文同 sha —— 按 sha 判会把它数成一条路径，真证明又被排成 #p2（本簇 12 条
+    当场复红）。按"签的载体 = 这一份稿"判就不会：那一签盖的是 F 的稿（或别的载体），
+    不是 B 刚落的这份改写稿。裸落稿格（没有以它为载体的签）仍不许造组。
+
+    三态：读不到稿 / 算不出 sha / 台账读不出来 ⇒ `False`（不猜；不造组）。
+    """
+    if not root or not str(rel or "").strip():
+        return False
+    from . import proofregistry as _PR
+
+    def _norm(value: Any) -> str:
+        return str(value or "").strip().replace("\\", "/")
+
+    want = _norm(rel)
+    try:
+        text = (Path(str(root)) / want).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    sha = _PR.proof_sha(text)
+    if not sha:
+        return False
+    try:
+        from . import verifications as _VR
+
+        pending = _VR.pending_ledger_path(root, sha)
+        if pending.is_file():
+            for line in pending.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except (TypeError, ValueError):
+                    continue
+                if not isinstance(row, dict):
+                    continue
+                if _norm(row.get("object_path") or row.get("manuscript")) == want:
+                    return True
+    except (OSError, ValueError, TypeError):
+        return False
+    try:
+        from . import vsigns as _VS
+
+        sign = _VS.sign_path(root, sha)
+        if sign.is_file():
+            doc = json.loads(sign.read_text(encoding="utf-8"))
+            if isinstance(doc, dict) and _norm(doc.get("artifact_path")) == want:
+                return True
+    except (OSError, ValueError, TypeError):
+        return False
+    return False
+
+
+def _apply_per_path(by_group: dict[int, dict[str, Any]],
+                    per_path: Mapping[Any, str], root: Any = None) -> None:
+    """把逐路径稿记录并进 `path_reading` 的组表。
+
+    逐路径稿记录（`statements.manuscripts`）回答的是"这一条路径的载体是哪份稿"，
+    不是"这一条路径存在"：一条路径存在，要有这一条路径的证明事实（正文在
+    `proof_list` 里，或依赖行 / 签行给出了这个号）。2026-11-30（P2）：首次落稿也会
+    写一格 `manuscripts`（继承的引用闭包只认这一格），若"有记录就算一条路径"，那次
+    落稿会把真正的第 1 份证明排成 #p2（`used_by=stmt:<号>#p2`）—— 落稿不是证明。
+
+    窄门（一律不回到旧 `setdefault`）：记录指向的那份稿「确有签事实」时，才允许
+    它造出这一组（`_manuscript_has_sign_fact`）。这一条补的是"未认领 pending 读不进
+    `list_verifications`、稿只剩这一格"那一段；裸落稿格（无签）仍不许造组。
+
+    单独成函数是为了让反真空测得了这一条：判据
+    `tests/test_manuscripts_are_per_path.py::test_f_* / test_g_*` 把本函数换成旧的
+    `by_group.setdefault` 形态，新号必须当场变成 #2。
+    """
+    for group, path_rel in (per_path or {}).items():
+        key = int(group)
+        one = by_group.get(key)
+        if one is None:
+            if not _manuscript_has_sign_fact(root, path_rel):
+                continue
+            one = by_group[key] = {"path_group": key, "manuscript_id": "",
+                                   "body_sha": "", "manuscript": "", "sources": []}
+        if not one["manuscript"]:
+            one["manuscript"] = path_rel
+            one["manuscript_id"] = _manuscript_id_of(path_rel)
+
+
+__all__ = ["_apply_per_path", "_manuscript_has_sign_fact"]

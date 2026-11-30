@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""经验继承（inherit）：把一个既有工作区里"被台账引用"的资产复制进空工作区。
+"""经验继承（inherit）：把一个既有工作区里"被台账引用"的资产复制进目标工作区。
 
 ## 为什么要有这一层
 
@@ -8,28 +8,33 @@
 继承之后的新工作区没有会话记录，但已经有一批资产 —— 智能体系统处理新需求时先清点
 已有资产再补充完善。
 
-这一层只回答三个问题，答案各由一个公开函数给出：
+## 编号：每一个带号的东西都走系统分配器（业主 2026-11-30 裁定）
 
-- :func:`cited_closure` —— 源工作区里哪些文件被台账引用（引用面是常量表，见
-  :data:`PATH_CELLS`；自由文本不算）；
-- :func:`renumber_plan` —— 手稿按族压实到 ``0..n-1`` 的映射（先算好，再落盘）；
-- :func:`inherit_workspace` —— 按映射把资产与表写进目标工作区。
+「文献号、稿号等可让系统现场注册计算 …… 走申请下一个文献号恰好得到 000011，
+同时走编号申领可完美规避编号跳跃或重复的问题」。
 
-## 为什么"引用"只认路径格与编号格
+所以这一层不计算下一个号：手稿逐族调 :func:`manuscriptids.next_manuscript_id`、
+七张表的实体逐条调 :meth:`store.Tx.alloc_id`，`counters` 由分配器自己维护。于是：
 
-`tasks.detail` / `attack_plans.history[].detail` / `conjectures.notes` / 稿正文里的路径都是
-叙述，不是引用。把它们当引用，会把上一趟的废稿（真机 `ode-cdc-p346` 里 6 份 B 稿、
-5 份 F 稿、17 份 `work/F/attack-*.md`）读成资产。所以引用面写死成 :data:`PATH_CELLS`
-（`(表, 取路径的函数)` 的常量表），表外的格一个都不认；编号格（`stmt:` / `lit:` /
-`exp:` / `doc:` / `rel:`）只用于解析到行并报告悬挂，不新增第二种口径。
+- 第一次继承 10 篇文献 ⇒ 文献号是分配器发的前 10 个；
+- 第二次继承 ⇒ 分配器从"当前那条计数器"接着发，既不跳号也不撞号，且不需要先算出
+  "下一个号是多少"；
+- 同一族内与其它族无关（每族一条计数器）。
+
+## 幂等：源 → 目标 的继承只发生一次（`data/inherit-ledger.json`）
+
+"哪些源实体已经继承过"是这个目标工作区自己的账（源工作区只读，不能往源里写标记）。
+台账按源工作区绝对路径分段，记三样：表主键映射、手稿映射、已搬过的文件。
+第二次继承（同一源、同一目标）读它 ⇒ 已继承的行不重领号、不重压、不重搬；
+源里新增的实体才领号。缺台账（第一次继承）⇒ 全部当新实体。
 
 ## 三条纪律（都是既有判据推出来的，不是本模块自定的）
 
 1. 映射必须落盘前算好：`statements.manuscripts` 没有运行期写口
    （`secretary_statement.py` 的白名单只有 status/kind/quote_reason），所以继承在
    生成新工作区的 statements 行时就写新值，不"先拷后改"；
-2. 文献按原编号：`literature.path` 相对 `library/`，改号会牵动所有 `lit:` 引用；文献这一档
-   一个文件都不动，只重建 `counters.lit = max+1`；
+2. 被 V 签绑定的正文不改：`statements.proof_sha256` 是 `proof_text` 的 sha，改一个字
+   那一签就不再覆盖它（继承没有签发的权力）⇒ 那几格保持原字节并逐格留读数；
 3. 程序与 Lean 原样迁移：`code_hash` 是内容 sha256（E 取前 16、L 取全长），
    路径一字不改 ⇒ 复制后仍成立（反过来说，为了"整理目录"挪路径就得改 `code_path`）。
 
@@ -39,9 +44,9 @@
 |---|---|
 | 证明手稿 | `manuscripts/<角色>/<前缀><新号>.md`（族与目录的唯一真身：`manuscriptfamily.DIR_OF`） |
 | e-num 手稿 | `manuscripts/E/e-num-<号>.md`（旧落点：草稿区 `work/` 下的 `E/`；不做兼容读，继承时顺手搬） |
-| E 的数值脚本 | `code/exp/<名>.py`（原样，不重命名） |
-| L 的 Lean | `code/formal/<声明名>.lean`（+ 同名 `.steps.jsonl`；本模块不猜名字，只按台账路径复制） |
-| 实验日志 | `out/exp-logs/<实验号>.log`（`experiments.artifact_paths`） |
+| E 的数值脚本 | `code/exp/exp-<6位>.py`（业主 2026-11-30：程序名走六位编号；本模块按台账路径原样复制，不猜名字、不改名） |
+| L 的 Lean | `code/formal/formal-<6位>.lean`（+ 同名 `.steps.jsonl`；号源 `formal` 由 `inherit_land` 抬到"搬进来的最大号 + 1"） |
+| 实验日志 | `out/exp-logs/exp-<6位>.log`（`experiments.artifact_paths`） |
 | 签凭据 | `verifications/pending/<正文sha>.jsonl` + `out/vsigns/<正文sha>.json` |
 
 ## 落盘三列表
@@ -51,168 +56,209 @@
 - 清空重建：其余运行时表由目标工作区 `init` 出空表；`data/events.jsonl` 必须为空
   （否则 `rebuild()` 会按旧事件把清掉的表复活）、`runs/manuscript-claims.json` 不存在、
   `ARTIFACTS.jsonl` 为空；
-- 重映射：statements 的 `manuscripts` / `manuscript_id` / `quote_carrier` /
-  `line_range.label` / `bits.evidence.numeric.*`，experiments 的 `manuscript` /
-  `observations.numeric_manuscript.*`，以及签凭据里的路径字段。
+- 重映射：主键、`statements.manuscripts` / `manuscript_id` / `quote_carrier` /
+  `line_range.label` / `bits.evidence.numeric.*`、`experiments.manuscript` /
+  `observations.numeric_manuscript.*`、`literature.path`、`dependencies` 的两侧号、
+  `documents.claims[].citations`、正文里的 `stmt:` / `rel:` / `exp:` / `doc:` / `lit:`，
+  以及签凭据里的路径字段。
 
 ## 拆分（2026-11-30，业主 800 行软基线）
 
 本文件只留入口与编排；算法在四个实现半里：`inherit_closure`（引用闭包）、
-`inherit_renumber`（族内压实映射）、`inherit_land`（行/文件落盘）、
-`inherit_assets`（`manuscript_assets` 读数）。公开面在这里再导出，行为逐字节等价。
+`inherit_renumber`（领号顺序 + 分配 + 引用重写）、`inherit_land`（文件落盘）、
+`inherit_assets`（`manuscript_assets` 读数）。公开面在这里再导出。
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Any, Mapping
 
+from . import schema as S
+from . import inherit_guard as GUARD
+from . import inherit_land as LAND
 from .inherit_assets import (_family_files, cited_manuscript_paths,  # noqa: F401
                              manuscript_assets)
 from .inherit_closure import (IGNORE_DIRS, INHERIT_TABLES, KNOWN_TOPS,  # noqa: F401
-                              PATH_CELLS, RUNTIME_TABLES, _as_rel, cited_closure,
-                              counters_for)
-from .inherit_land import (_commit_counters, _dump_json, _dump_jsonl,  # noqa: F401
-                           _manuscript_bytes, _rewrite_pending, _rewrite_row,
+                              PATH_CELLS, RUNTIME_TABLES, _as_rel, cited_closure)
+from .inherit_land import (_dump_json, _dump_jsonl, _rewrite_pending,  # noqa: F401
                            _rewrite_sign, _rewrite_verification, _stage_and_move)
-from .inherit_renumber import (_family_and_id, _id_of_rel,  # noqa: F401
-                               _rewrite_obj, _rewrite_text, manuscript_counters,
-                               renumber_plan)
+from .inherit_renumber import (BARE_ID_CELLS, ID_TABLES,  # noqa: F401
+                               PREFIX_OF_TABLE, SIGN_CELL_RE, allocate_manuscripts,
+                               allocate_tables, allocation_order, filing_paths,
+                               merge_maps, merge_nested, rel_map_of, renamed_readings,
+                               rewrite_manuscript_bytes, rewrite_obj, rewrite_row,
+                               rewrite_text)
+from .inherit_renumber import _family_and_id, _id_of_rel  # noqa: F401
 from .store import Store, StoreError
 
+#: 继承台账（目标工作区自己的账，不是表）：`{schema_version, sources: {源: {...}}}`。
+LEDGER_REL = "data/inherit-ledger.json"
 
+
+# ---------------------------------------------------------------- 台账（幂等）
+
+def _source_key(source: Path) -> str:
+    """台账按源工作区绝对路径分段（同一份源、同一份目标才复用已继承的号）。"""
+    return str(Path(source).expanduser().resolve())
+
+
+def _read_ledger(root: Path) -> dict[str, Any]:
+    """读目标工作区的继承台账；没有 ⇒ 空台账；有但读不成 ⇒ 受控失败（三态）。"""
+    path = Path(root) / LEDGER_REL
+    if not path.is_file():
+        return {"checked": True, "problems": [], "doc": {"schema_version": S.SCHEMA_VERSION,
+                                                         "sources": {}}}
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return {"checked": False,
+                "problems": [f"{LEDGER_REL} 读不出来（{type(exc).__name__}: {exc}）—— "
+                             "它记着哪些源实体已经领过号；读不成就不敢再发一次号"
+                             "（那会撞号或重压已继承行）"],
+                "doc": {"sources": {}}}
+    if not isinstance(doc, dict) or not isinstance(doc.get("sources"), dict):
+        return {"checked": False,
+                "problems": [f"{LEDGER_REL} 里没有 sources 字典 —— 不能当成'没继承过'"],
+                "doc": {"sources": {}}}
+    return {"checked": True, "problems": [], "doc": doc}
+
+
+def _write_ledger(root: Path, source: Path, view: Mapping[str, Any]) -> str:
+    """把这一趟的继承记进台账（按源分段覆盖）；返回写进去的相对路径。"""
+    path = Path(root) / LEDGER_REL
+    doc = {"schema_version": S.SCHEMA_VERSION, "sources": {}}
+    if path.is_file():
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(old, dict) and isinstance(old.get("sources"), dict):
+                doc["sources"] = dict(old["sources"])
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            doc["sources"] = {}
+    doc["sources"][_source_key(source)] = dict(view)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True,
+                               default=str) + "\n", encoding="utf-8", newline="\n")
+    return LEDGER_REL
+
+
+def _view_of(known: Mapping[str, Any]) -> dict[str, Any]:
+    """台账里某一份源的三段读数（缺 ⇒ 空映射）。"""
+    return {"tables": dict(known.get("tables") or {}),
+            "manuscripts": dict(known.get("manuscripts") or {}),
+            "files": dict(known.get("files") or {})}
+
+
+def _merge_nested(base: Mapping[str, Any], extra: Mapping[str, Any]) -> dict[str, dict]:
+    """`{键: {旧: 新}}` 叠加（后写覆盖前写）；不改入参。"""
+    return merge_nested(base, extra)
+
+
+# ---------------------------------------------------------------- 入口
 
 def inherit_workspace(source_root: str | Path, target_root: str | Path, *,
                       dry_run: bool = False, force: bool = False) -> dict[str, Any]:
     """把源工作区里被引用的资产继承进目标工作区（`dry_run=True` 时一个字节都不写）。
 
-    返回一份读数：`{checked, problems, closure, plan, counters, written, readings}`。
+    返回一份读数：`{checked, problems, closure, plan, counters, ledger, written, readings}`。
     拒绝（`checked=false`）时 `problems` 指名缺哪张表 / 哪个文件，并且不写任何东西。
     """
     source = Path(source_root).expanduser().resolve()
     target = Path(target_root).expanduser().resolve()
+    if not dry_run:
+        return _inherit_into(source, target, force=force, dry_run=False)
+    # 试运行也要走同一份分配器（否则"下一个号是多少"会变成第二份实现）：
+    # 在一个临时工作区里照目标当前状态跑一遍，再整个删掉 —— 目标一个字节都不碰。
+    scratch = _scratch_from(target)
+    try:
+        return _inherit_into(source, scratch, force=force, dry_run=True)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def preflight(source_root: str | Path, target_root: str | Path, *,
+              force: bool = False) -> dict[str, Any]:
+    """继承前的守卫读数（目标必须空 / 同源可再继承 / 源与目标同版）。
+
+    公开给 CLI 在 `init_workspace` 之前调用：非空目标的受控拒必须赶在任何写盘
+    （建表 / 落工作区标记）之前，否则"一个字节都没写"就成了假话。实现只有一处
+    （`inherit_guard.preflight`），`:func:`_inherit_into` 里再调一次是防御深度。
+    """
+    return GUARD.preflight(source_root, target_root, force=force)
+
+
+def _scratch_from(target: Path) -> Path:
+    """按目标的当前状态造一个临时工作区（只拷 `data/` 与小文件的形状）。"""
+    scratch = Path(tempfile.mkdtemp(prefix="agentflow-inherit-dryrun-"))
+    if (target / "data").is_dir():
+        shutil.copytree(target / "data", scratch / "data")
+    manuscripts = target / "manuscripts"
+    if manuscripts.is_dir():
+        for path in manuscripts.rglob("*.md"):
+            dest = scratch / path.relative_to(target)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"")      # 占号检查只看"这一份在不在"
+    claims = target / "runs" / "manuscript-claims.json"
+    if claims.is_file():
+        (scratch / "runs").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(claims, scratch / "runs" / "manuscript-claims.json")
+    return scratch
+
+
+def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool) -> dict[str, Any]:
+    """真跑（`work` 是目标或试运行的临时工作区；两者走同一段代码）。"""
+    guard = GUARD.preflight(source, work, force=force)
+    if not guard.get("checked"):
+        return {"checked": False, "problems": list(guard.get("problems") or []),
+                "closure": {}, "plan": {}, "counters": {}, "ledger": {},
+                "written": {}, "readings": {}, "guard": guard}
     closure = cited_closure(source)
     if not closure.get("checked"):
         return {"checked": False, "problems": list(closure.get("problems") or []),
-                "closure": closure, "plan": {}, "counters": {}, "written": {},
-                "readings": {}}
-    plan = renumber_plan(closure)
-    if not plan.get("checked"):
-        return {"checked": False, "problems": ["手稿重编号映射算不出来"],
-                "closure": closure, "plan": plan, "counters": {}, "written": {},
-                "readings": {}}
+                "closure": closure, "plan": {}, "counters": {}, "ledger": {},
+                "written": {}, "readings": {}, "guard": guard}
+    order = allocation_order(closure)
+    if not order.get("checked"):
+        return {"checked": False, "problems": ["领号顺序算不出来"],
+                "closure": closure, "plan": order, "counters": {}, "ledger": {},
+                "written": {}, "readings": {}}
 
-    rel_map = dict(plan.get("rel_map") or {})
-    copied_source = {rel: rel_map.get(rel, rel) for rel in (closure.get("files") or {})}
-    audits: list[dict[str, str]] = []
-
-    # ---- ① 先算文件字节（稿的签块 `手稿号=` 在这里定稿；表的 `manuscript_sha256`
-    # 要用落盘后的字节 sha，所以文件字节必须先算）
-    staged: dict[str, bytes] = {}
-    for rel, dest_rel in copied_source.items():
-        source_path = source / rel
-        if not source_path.is_file():
-            continue
-        if dest_rel.startswith("manuscripts/"):
-            _family, old_id = _family_and_id(rel)
-            _family, new_id = _family_and_id(dest_rel)
-            data = _manuscript_bytes(source_path, old_id, new_id)
-        else:
-            data = source_path.read_bytes()
-        staged[dest_rel] = data
-    copied_sha = {rel: hashlib.sha256(data).hexdigest() for rel, data in staged.items()}
-    copied_sizes = {rel: len(data) for rel, data in staged.items()}
-
-    # ---- ② 先算表（落盘前就把新值写对；`statements.manuscripts` 没有运行期写口）
-    tables: dict[str, list[dict]] = {}
-    for table in INHERIT_TABLES:
-        rows = [_rewrite_row(table, row, rel_map, copied_sha, audits)
-                for row in (closure.get("tables") or {}).get(table, [])]
-        tables[table] = rows
-
-    # 签凭据（按正文 sha 命名，文件名不随稿改名而变，内容里的路径要改）
-    for rel in list(closure.get("files") or {}):
-        source_path = source / rel
-        if rel.startswith("verifications/pending/"):
-            rows = _rewrite_pending(source_path, rel_map, copied_sha, audits)
-            staged[rel] = _dump_jsonl(rows).encode("utf-8")
-        elif rel.startswith("verifications/") and rel.endswith(".jsonl") and "/pending/" not in rel:
-            rows = _rewrite_verification(source_path, rel_map, copied_source, audits)
-            staged[rel] = _dump_jsonl(rows).encode("utf-8")
-        elif rel.startswith("out/vsigns/") and rel.endswith(".json") and not rel.endswith("issued.json"):
-            got = _rewrite_sign(source_path, rel_map, copied_sha, copied_sizes, audits)
-            staged[rel] = _dump_json(got).encode("utf-8")
-
-    issued = source / "out/vsigns/issued.json"
-    if "out/vsigns/issued.json" in (closure.get("files") or {}) and issued.is_file():
-        doc = json.loads(issued.read_text(encoding="utf-8"))
-        kept = []
-        dropped = 0
-        for entry in doc.get("signs") or []:
-            mapped = _rewrite_obj(dict(entry), rel_map)
-            path = _as_rel(mapped.get("artifact_path"))
-            if path in copied_sha:
-                kept.append(mapped)
-            else:
-                dropped += 1
-        doc = dict(doc)
-        doc["signs"] = kept
-        staged["out/vsigns/issued.json"] = _dump_json(doc).encode("utf-8")
-        audits.append({"table": "out/vsigns/issued.json", "id": "signs",
-                       "field": "kept", "from": str(len(doc.get("signs") or []) + dropped),
-                       "to": str(len(kept)),
-                       "why": "只保留继承来的稿的签（其余指向未继承稿）"})
-
-    # ---- ③ 统计要写的表与 counters
-    counters = counters_for(tables)
-    counters.update(manuscript_counters(plan))
-    written = {
-        "tables": {table: len(rows) for table, rows in tables.items()},
-        "files": len(staged),
-        "file_bytes": sum(len(data) for data in staged.values()),
-        "renamed": sum(len(v) for v in plan.get("renamed", {}).values()),
-    }
-    result = {"checked": True, "problems": [], "closure": closure, "plan": plan,
-              "counters": counters, "written": written,
-              "readings": {"closure": closure.get("readings") or {},
-                           "renamed": plan.get("renamed") or {},
-                           "manuscript_id_repairs": [a for a in audits
-                                                     if a.get("field") == "manuscript_id"],
-                           "other_audits": [a for a in audits
-                                            if a.get("field") != "manuscript_id"],
-                           "counters": counters}}
-    if dry_run:
-        result["readings"]["dry_run"] = True
-        return result
-
-    # ---- ④ 建目标工作区（只建空表；继承写入在下一段）
-    store = Store(target)
+    store = Store(work)
     try:
         store.init(force=force)
     except StoreError as exc:
         return {"checked": False, "problems": [f"目标工作区没能初始化：{exc}"],
-                "closure": closure, "plan": plan, "counters": counters,
+                "closure": closure, "plan": order, "counters": {}, "ledger": {},
                 "written": {}, "readings": {}}
+    if force:
+        stale = work / LEDGER_REL
+        if stale.is_file():
+            stale.unlink()          # 覆盖式重建：旧台账与旧号一起作废
+    ledger = _read_ledger(work)
+    if not ledger.get("checked"):
+        return {"checked": False, "problems": list(ledger.get("problems") or []),
+                "closure": closure, "plan": order, "counters": {}, "ledger": {},
+                "written": {}, "readings": {}}
+    known = _view_of((ledger["doc"].get("sources") or {}).get(_source_key(source)) or {})
+    audits: list[dict[str, str]] = []
 
-    # ---- ⑤ 七张表：用事务整表写入（提交时逐行 `validate_table`；任一失败整笔不落）
-    table_rows = {table: rows for table, rows in tables.items()}
-    with store.tx(*INHERIT_TABLES, actor="inherit",
-                  note=f"inherit:{source.name}") as tx:
-        for table in INHERIT_TABLES:
-            for row in table_rows[table]:
-                tx.upsert(table, row)
-    # 继承不是"跑过一趟"：事件流是运行时会话的记忆，必须为空（否则 rebuild 会复活清掉的表）
-    (target / "data" / "events.jsonl").write_text("", encoding="utf-8", newline="\n")
-    # counters 按新号重建（台账号走 Store 公开口，手稿族号走 manuscriptids 自己的写口）
-    _commit_counters(store, target, counters)
-    # 运行时占位：稿件占用登记必须不存在（旧写者会占着新号 ⇒ claim_for_write 受控拒）
-    claims = target / "runs" / "manuscript-claims.json"
-    if claims.exists():
-        claims.unlink()
+    # ---- ① 手稿号：逐族逐份 `next_manuscript_id`（它自己推 counters，发完落盘）
+    ms_alloc = allocate_manuscripts(order, root=work, known=known)
+    ms_maps = _merge_nested(known.get("manuscripts") or {}, ms_alloc)
+    # ---- ② 台账号 + 映射 + 行/稿头重写 + 落盘（在 `inherit_land` 里；与搬文件同一处）
+    got = LAND.write_plan(closure, order, store, work, source, dry_run=dry_run,
+                          known=known, ms_maps=ms_maps, ms_alloc=ms_alloc,
+                          audits=audits)
+    if not got.get("checked"):
+        return got
+    # ---- ③ 继承台账（目标自己的账；源工作区只读，标记不能往源里写）
+    ledger_view = got.pop("_ledger_view")
+    ledger_written = _write_ledger(work, source, ledger_view)
+    got["ledger"] = {"path": ledger_written, "sources": sorted(ledger_view.keys())}
+    got["guard"] = guard
+    return got
 
-    # ---- ⑥ 文件两阶段落盘（映射已算好，改名在这里一次完成）
-    _stage_and_move(target, staged)
-    (target / "ARTIFACTS.jsonl").write_text("", encoding="utf-8", newline="\n")
-    result["written"]["files"] = len(staged)
-    return result
+

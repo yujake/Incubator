@@ -24,7 +24,7 @@
 | **派生读数的校验** | `verify.py`（不变量审计）、`closing.py`（收工门）、`gates.py` / `judges.py` / `judge.py` / `obligations.py` |
 | **产物健全性** | `wellformed/`（21 个 `.py`：台账、稿件、签、roster、acceptance 各一档）。见 [`wellformed/README.md`](wellformed/README.md) |
 | **稿件族** | `manuscript*.py`（14 个：形态、号、冻结、收编、退役、提交…） |
-| **命题族** | `statement*.py`（6 个）与 `claimanatomy.py` / `claims.py` |
+| **命题族** | `statement*.py`（7 个；`statementrowcells.py` 守一行 `proof_text`/`manuscript_id` 两格与修复）与 `claimanatomy.py` / `claims.py` |
 | **证明族** | `proof*.py`（6 个）、`v_*.py`（18 个，V 的逐项判据） |
 | **秘书（跨角色消息与名册）** | `secretary*.py`（37 个）+ `interactions.py`（冻结契约与闸门） |
 | **时间与预算** | `clock*.py`（17 个）、`budget.py` / `modelcost.py` / `tokenmeter.py` |

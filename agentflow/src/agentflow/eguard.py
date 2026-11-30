@@ -49,8 +49,9 @@ from pathlib import Path
 #: （`exhaustionreport.REPORT_DIR`）。只说前者 ⇒ 模型照它把报告也写到 `out/exp-logs/`
 #: 下，而框架只从 `out/experiments/<号>/exhaustion.md` 读 ②③ ⇒ 这一条拿不到 proof；
 #: 只说后者 ⇒ 模型以为日志还在老地方，去改一份框架已经不再写的那条路径。
-WAY_OUT = ("实验读数落 out/exp-logs/<实验号>.log（原始输出）；穷举三件套（搜索空间 / "
+WAY_OUT = ("实验读数落 out/exp-logs/exp-<实验号>.log（原始输出）；穷举三件套（搜索空间 / "
            "穷尽的判据 / 边界处理）仍落 out/experiments/<实验号>/exhaustion.md；"
+           "程序文件本身由 run_experiment 按号落成 code/exp/exp-<实验号>.py；"
            "data/ 只由表工具写")
 
 #: `open` 的 mode 里出现这些字符就是写（含 `+`：读写）。

@@ -215,6 +215,14 @@ def recorded_manuscript(row: Any, group: int, root: Any = None) -> dict[str, Any
     return out
 
 
+# 「这份稿自己是不是签载体」两格搬进 `manuscriptpaths_sign`（2026-11-30，为守住 800 行线）；
+# 这里只做再导出，判据口径一个字没改。
+from .manuscriptpaths_sign import (  # noqa: E402  （再导出：调用方与判据的既有名字不变）
+    _apply_per_path,
+    _manuscript_has_sign_fact,
+)
+
+
 def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     """一条命题现在有几条「证明路径」、每条是哪份稿（稿号 + 正文 sha）。
 
@@ -365,13 +373,7 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     # 那条路径只剩正文 sha、没有稿号 —— 靠这一格才认得出它是第几条路径的稿。
     _per_path, _per_bad = _per_path_manuscripts(row_self)
     problems.extend(_per_bad)
-    for group, path_rel in _per_path.items():
-        one = by_group.setdefault(group, {"path_group": group, "manuscript_id": "",
-                                          "body_sha": "", "manuscript": "",
-                                          "sources": []})
-        if not one["manuscript"]:
-            one["manuscript"] = path_rel
-            one["manuscript_id"] = _manuscript_id_of(path_rel)
+    _apply_per_path(by_group, _per_path, root)
     for group, rel in objects_only.items():
         one = by_group.get(int(group))
         if one is not None and not one["manuscript"]:

@@ -201,7 +201,7 @@ SPEC = AgentSpec(
             "（判据是 `criterion` / `params` / `expected_bound` 三样）就照着那份判据写：脚本要判的正是那条判据（别换成更容易算的"
             "问题），落点用 `code/`，并让它按上一段那行的协议打印结论 ——「有判据、没脚本」这一档不许原地不动。",
             "**每条实验都要留下两样原话**：`exit_code`（进程真实退出码；没跑成时是 "
-            "`None`，**绝不用 0 冒充「跑过」**）与脚本的原样输出（框架把它落进 `out/exp-logs/<实验号>.log`）。"
+            "`None`，**绝不用 0 冒充「跑过」**）与脚本的原样输出（框架把它落进 `out/exp-logs/exp-<实验号>.log`）。"
             "这两样在实验行落库的那一刻就要在；只写「我跑过了」不算证据 —— 读数要能被别人按同一份脚本重跑出来。",
             "**数值实验可以慢，但要留下「搜到哪儿/花了多少/用什么策略」**：脚本要在 `REPRO_RESULT` 里报三样 —— `bound`（这次搜到"
             "哪个界）、`strategy`（枚举策略名：brute force / canonical form / iso rejection / symmetry breaking / incremental+pruning / "
@@ -289,7 +289,7 @@ SPEC = AgentSpec(
         signature_error="把跑不过的代码块当成通过。",
         deliverable="交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名，"
                     "父是 D 就写 D）+ 收方 V（穷举那一档送审）；形态：`experiments` 行 + "
-                    "`out/exp-logs/<实验号>.log` + 穷举的 `out/experiments/<实验号>/exhaustion.md` + "
+                    "`out/exp-logs/exp-<实验号>.log` + 穷举的 `out/experiments/<实验号>/exhaustion.md` + "
                     "`manuscripts/E/e-num-<E稿号>.md`；可核字段：`experiments.experiment_id` / "
                     "`experiments.method` / `experiments.result` / `experiments.exit_code` / "
                     "`experiments.artifact_paths` / `experiments.counterexample`；"

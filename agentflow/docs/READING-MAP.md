@@ -2,9 +2,9 @@
 
 > **这份文件回答一个问题：我现在要改的东西，代码在哪、判据在哪。**
 >
-> 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-11-24 B2R21-BOOKKEEPING 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
+> 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-11-30 BASE-FIX-2 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **453 个 `.py`、356,453 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，18,429 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **459 个 `.py`、359,554 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，18,429 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1236,18 +1236,18 @@
 | `v_citation.py` | 316 | 引用核实：V 核 F 在 `dependencies` 上登记的引用，够不够格被引 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_defect.py` | 659 | 缺陷分类与投票（纯读） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_evidence.py` | 173 | 证据同一性：同一份读数只算一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_gap_read.py` | 786 | 凭据缺口读数（pending / 短回路） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_gap_read.py` | 659 | 凭据缺口读数（pending / 短回路）；pending 那一支的实现半在 `v_gap_pending.py`，这里末尾回引 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_grades.py` | 282 | 等级反算（apply 才写盘） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_ledger_write.py` | 533 | 台账写口：追加 + 可撤回 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_paths.py` | 385 | 台账路径 + 证明号 / 哈希 / 判词解析 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_pending_read.py` | 571 | pending 读侧：哪一行算那一签 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_pending_read.py` | 643 | pending 读侧：哪一行算那一签 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_pending_write.py` | 296 | pending 写口：两层锁 + 跨文件发号 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_prompt.py` | 367 | 冷启动提示词：只有对象，没有句柄 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_rowread.py` | 709 | 行轴与签资格：轴只由秘书给 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_selftest.py` | 101 | 自检 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign.py` | 639 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign_flip.py` | 770 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_standing.py` | 687 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_standing.py` | 741 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_streak.py` | 270 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
 | `v_unverified.py` | 476 | 未审命题：在册 / pending 两路 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
@@ -1277,7 +1277,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `eguard.py` | 160 | 实验脚本的数据目录守卫（B2f 路）：`sys.addaudithook` 拦写 `data/` 的 `open` 与 `os.rename`/`os.replace`/`os.remove`/`os.unlink`；读放行、解析失败放行、`install` 幂等 | 第 6 层 · 编排与接线面（由 `_experiment_guard/sitecustomize.py` 在实验子进程装；理由见 `docs/GUARDS.md` §4） |
+| `eguard.py` | 161 | 实验脚本的数据目录守卫（B2f 路）：`sys.addaudithook` 拦写 `data/` 的 `open` 与 `os.rename`/`os.replace`/`os.remove`/`os.unlink`；读放行、解析失败放行、`install` 幂等 | 第 6 层 · 编排与接线面（由 `_experiment_guard/sitecustomize.py` 在实验子进程装；理由见 `docs/GUARDS.md` §4） |
 | `sessionnames.py` | 70 | 会话号的写法与落点（`sessions/` 目录、`<sid>.jsonl` 文件名）：写侧只认 ISO 一种写法（`session_id` / `session_path`），旧紧凑名只**点名**不读（`is_legacy_sid` / `legacy_session_files`）—— "旧布局"是读数，不折成"盘上没有这个文件" | 第 1 层 · 数据面（B2b-2 从 `sessions.py` 拆出：读侧只往它要「号长什么样、文件在哪」，事件 / 索引 / 锁仍归 `sessions.py`） |
 
 ### §1.4 2026-11-22 拆出 / 新建的四个模块（新模块在这里有位置）
@@ -1338,12 +1338,43 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `inherit.py` | 218 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区，剔除未被引的手稿与其它文件；`cited_closure` / `renumber_plan` 的公开名从这里再导出 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_closure.py` / `tests/test_inherit_landing.py`） |
+| `inherit.py` | 264 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区，剔除未被引的手稿与其它文件；`cited_closure` / `renumber_plan` 的公开名从这里再导出 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_closure.py` / `tests/test_inherit_landing.py`） |
 | `inherit_assets.py` | 149 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_closure.py` | 465 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读：不写盘、不解析模型、不依赖 `conductor`） | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_land.py` | 286 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账 / 签索引的路径同步、`counters` 写口与文件两阶段落盘 | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_renumber.py` | 160 | 族内压实重编号：先算 `{族: {旧号: 新号}}` 与 `rel_map`，文本 / 行的重写帮手（单趟替换，避免重编号链被连改两次） | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_closure.py` | 479 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读：不写盘、不解析模型、不依赖 `conductor`） | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_land.py` | 352 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账 / 签索引的路径同步、`counters` 写口与文件两阶段落盘 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_renumber.py` | 652 | 族内压实重编号：先算 `{族: {旧号: 新号}}` 与 `rel_map`，文本 / 行的重写帮手（单趟替换，避免重编号链被连改两次） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `v_defect_faultkind.py` | 254 | 缺陷类别的读侧归类：`fault_kind_of` 与它要的形状谓词（从 `v_defect.py` 逐字搬出；宿主末尾按名字回引，公开面不变） | 第 4 层 · V 的台账零件（`v_defect.py` 733 行拆出） |
+
+### §1.8 2026-11-30 收口补登的四个模块（新模块在这里有位置）
+
+> 收口（登记缺口）开工时，`src/agentflow/` 顶层有三个模块从没过任何登记：`programmigrate.py` /
+> `programpaths.py`（"程序命名六位编号"那一路）与 `statementrowcells.py`（"行内两格修复"那一路）——
+> 顶层模块注册表、这张读图、以及"每个模块都要在图里有位置"那条判据，三处都没有它们的名字。
+> `inherit_guard.py` 是并发 inherit 路卡在本路收口中间（2026-11-30 08:47 落盘、08:5x 仍在改）
+> 新落的；同一形状（未登记）会让注册表那条判据红 ⇒ 一并在这里给位置，不替它写实现说明。
+> 行数一律现算（与 §3 同形，`tests/test_reading_map.py` 的行数判据顺带盯着这四行；
+> 收口判据 `tests/test_cleanup_registry_gaps.py` 钉住三个新模块必须有这一格）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `programpaths.py` | 511 | 程序文件命名的唯一实现：`exp_path` / `formal_path` / `steps_path` / `log_path` 拼 `code/exp/exp-<6位>.py`、`code/formal/formal-<6位>.lean`（带同号的 steps 对照文件与 `__p<n>` 后缀）、`out/exp-logs/exp-<6位>.log`；L 的 `formal` 号段在 `data/counters.json` 里发号（六位用尽受控抛错，不静默升位宽） | 第 1 层 · 数据面（`webui.readers` / `wellformed.naming` / `inherit` 三处读口共用这一份形状，不各拼一遍） |
+| `programmigrate.py` | 342 | 程序命名迁移（`repair --fix-program-names`，幂等、缺省干跑）：旧描述式名 → 六位号形状，搬程序与日志、按同一张映射改七张表的路径格；两个阶段都先记 `undo`，任一步抛错按它搬回去 | 第 1 层 · 数据面（工作区级迁移动作，不是模型的动作；改台账路径格复用 `inherit_renumber.rewrite_obj`，不另写一份） |
+| `statementrowcells.py` | 481 | `statements` 行内两格的自洽判据与修复（`repair --fix-proof-text` / `--fix-manuscript-id`）：`proof_text` 的正文 sha 对 `proof_sha256`、`manuscript_id` 对 `proof_no` 指向的那份稿的号（号从路径取）；两把尺（正文 sha / 整文件字节 sha）并列进读数，缺省干跑、`--apply` 一行一笔事务、修完逐格回读 | 第 1 层 · 数据面（两把尺都来自数据面；`v_vocab.PROOFS_KEY` 只是键名常量，不引入角色依赖） |
+| `inherit_guard.py` | 295 | 经验继承的前置守卫（纯读）：`preflight` 三档 —— 空目标 / 非空但整份台账都是这个源继承来的（放行）/ 其余受控拒 `target_not_empty`；另逐表比 `schema_version`（不等 ⇒ `schema_version_mismatch`） | 第 1 层 · 数据面（要在 `inherit` 入口 import 它之前就能判；不写盘、不发号、不改一行） |
+
+---
+
+### §1.9 2026-11-30 从 `v_gap_read.py` 拆出的一个模块（新模块在这里有位置）
+
+> `v_gap_read.py` 到 840 行，越过 800 行软基线（业主铁律：体量基线一格不许抬 ⇒ 只能拆）。
+> 把"pending 台账认到签之后摊开读数"那一支两块**逐字搬出**；宿主末尾按名字回引，
+> `verifications` 门面的公开面一个字不变。行数现算（与 §3 同形；
+> `tests/test_reading_map.py` 的行数判据与 `tests/test_fixbase2_survey_closure_pins.py`
+> 都盯着这两行）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `v_gap_pending.py` | 213 | 凭据缺口的 pending 实现半：`_gap_from_pending`（认到那一签之后摊开读数，含认领与票数口径）与 `_bit3_blockers`（签不住时逐条说清挡在哪）——从 `v_gap_read.py` 逐字搬出 | 第 4 层 · V 的台账零件（`v_gap_read.py` 拆出；`verifications` 门面再导出） |
 
 ---
 
@@ -1398,12 +1429,13 @@
 | `schema.py` | 4682 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
 | `runflow.py` | 1733 | 一次 `run` 的全流程（取材料 → 跑模型 → 落六件产物） | 主路径把每个阶段的失败分支都写全了；`run_topic` 已按 `T-7` 拆成 6 个 `_phase_*`（最长 228 行）+ 130 行编排层。批 R113：单价改成按**这一趟自己的时间戳**取（`price_of(cfg, at=stamp)`），不再读结账时的墙钟 |
 | `evidence.py` | 1909 | 检索 + 逐字回验 + 来源登记 | 三档回验级别各一套路径 |
-| `cli.py` | 6636 | 29 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
+| `cli.py` | 6821 | 29 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
 | `claimanatomy.py` | 1885 | 断言解剖学（每条断言的可判定性）；批 R71 加了第 5 族的第二个码 `uncontrolled_disclaimer`（自造免责声明不再过关，见 `draft/116`） | 判据多且互相独立 |
 | `agent_b/core.py` | 1540 | B 的 10 个动作（**拆包**：一个动作一个文件；`agent_b/core.py` 是其余成员（含 core 自身共 1525 行）；`agent_b/_support.py` 是模块级 helper 与常量，273 行）：入库 / 重抽取 / 结构重复裁决 / 登记命题 / 显式落稿 / 按位置与格收录 | 回验是"每条关系都要过"，代码密度高 |
-| `verify.py` | 2247 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数） | 40 多条不变量平铺（禁改区，见 T-5） |
+| `verify.py` | 2347 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数） | 40 多条不变量平铺（禁改区，见 T-5） |
 | `tools/text_tools.py` | 566 | 文字层抽取 `text.extract`（2026-10-17 新增；业主口径：**A 负责搜索/下载/转纯文字稿入库**，其它角色只读那份纯文字稿；**原 PDF 原样保留**）—— 读 PDF 自带文字层、页间插 `===== page N =====`、写 `library/<编号>.txt`；**写盘前核质量**（NUL/替换字符/控制字符占比超标 ⇒ `garbled_text`，不写盘） | 不读写任何表 |
 | `startup.py` | 353 | 唯一入口 `speak`（用户对 M 说话） | 2026-11-25 新建：CLI 与网页共用同一条投递/起跑路径，两侧差异收在 `launch` 参数里 |
+| `manuscriptpaths_sign.py` | 128 | 「这一签盖的是不是这一份稿」与「逐路径记录只补组、不造组」两条判据（从 `manuscriptpaths` 搬出，为守住 800 行软基线） | 第 1 层 · 数据面 |
 
 ---
 

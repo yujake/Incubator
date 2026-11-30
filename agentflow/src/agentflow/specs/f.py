@@ -496,7 +496,7 @@ SPEC = AgentSpec(
             "`claim` / `claim_key` / `script_path` 三格必填，`script_path` 是工作区内的相对路径。"
             "**落到哪**：`experiments` 一行（实验号按 E 的号段取，不是你的稿号）＋ 普通数值 "
             "`manuscripts/E/e-num-<E稿号>.md`（不要 V 签）/ 穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签）＋ "
-            "原始读数 `out/exp-logs/<实验号>.log`，穷举再落 `out/experiments/<实验号>/` 那三块。"
+            "原始读数 `out/exp-logs/exp-<实验号>.log`，穷举再落 `out/experiments/<实验号>/` 那三块。"
             "**被什么拒**：`method` 只收三种计算法（`formal` 归 L，不在这条工具的词表里 ⇒ 参数门整笔拒、"
             "拒信列出三个合法值）；`method='exhaustive_search'` 缺 `certificate`、或给了 `certificate` "
             "却缺 `search_bound` ⇒ 在跑脚本之前就整笔拒（`experiment_error`，一行都不落）；"

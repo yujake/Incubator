@@ -11,7 +11,7 @@ exhaustive_search，L 写 formal。本模块写的是 formal 那一类机器核�
 所以本格只做一件事：把"这次真的跑过的形式化检查"写成 `experiments` 的一行。
 
 与 `formalize` 的分工（为什么两格而不是一格）：`formalize` 的产物是盘上的文件
-（`code/formal/<名>.lean` + sha256 + 检查器原话），`record` 的产物是台账里的一行。
+（`code/formal/formal-<6位号>.lean` + sha256 + 检查器原话），`record` 的产物是台账里的一行。
 两者失败得不一样：`formalize` 可以写盘成功而检查器不在（结论 unknown）—— 那时文件
 是真的、行不该有；`record` 会自己现跑一次检查器，于是它可以独立于 `formalize` 被调用，
 也可以接在它之后复核同一份文件。合成一格会让"写没写盘"与"登记没登记"互相遮蔽，
@@ -204,16 +204,17 @@ class _Record:
                 statement_id=sid, claim=claim, claim_key=claim_key, path=rel)
         # ---- 2a. 产物文件名与证明号必须对得上（`formalize` 的命名约定是同一件事）
         #
-        # `#p1` 的产物是 `code/formal/<声明名>.lean`，`#p2` 起是 `...__p<n>.lean`
-        # （见 `agent_l/formalize.py` 的落盘名）。这一条判据守的是"登记进去的那份源码
-        # 到底是不是这条路径的"：`#p2` 配一份 `#p1` 的文件时，检查器验的是另一份源码，
-        # 而台账上会写着"第 2 条路径 verified" —— 那条读数没有任何东西能反驳。
+        # 产物名是 `code/formal/formal-<6位号>.lean`（业主 2026-11-30：lean 程序也走
+        # 六位编号），`#p2` 起是 `...__p<n>.lean`（见 `agent_l/formalize.py` 的落盘名）。
+        # 这一条判据守的是"登记进去的那份源码到底是不是这条路径的"：`#p2` 配一份
+        # `#p1` 的文件时，检查器验的是另一份源码，而台账上会写着"第 2 条路径 verified"
+        # —— 那条读数没有任何东西能反驳。
         if path_number > 1 and not Path(rel).stem.endswith(f"__p{path_number}"):
             return self._record_refuse(
                 "proof_path_artifact_mismatch",
                 (f"这一行绑的是第 {path_number} 份证明，而产物 {rel!r} 的文件名不带 "
-                 f"`__p{path_number}`（`formalize` 的约定：`#p1` = `<声明名>.lean`，"
-                 f"`#p2` 起 = `<声明名>__p<n>.lean`）⇒ 检查器验的是另一份源码，"
+                 f"`__p{path_number}`（`formalize` 的约定：`#p1` = `formal-<号>.lean`，"
+                 f"`#p2` 起 = `formal-<号>__p<n>.lean`）⇒ 检查器验的是另一份源码，"
                  "这一行不登记：号与产物不许对不上"),
                 statement_id=sid, claim=claim, claim_key=claim_key, path=rel)
         try:

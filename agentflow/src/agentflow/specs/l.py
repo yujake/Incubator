@@ -36,7 +36,7 @@ L 只搬形式化这一路（E 的动作表里那一格），并把它拆成三�
    （桥接层的唯一实现）真跑一次，按检查器原话给出判定。L 只是多一道前置自检
    （见 `agent_l` 的 docstring），所以两边口径不会分家；
 2. `formalize` —— 写形式化那一格：把一条命题写成 Lean 源码、落到
-   `code/formal/<声明名>.lean`、再交给同一个桥接层真跑，结论三态
+   `code/formal/formal-<6位号>.lean`（号由 `formal` 号段发）、再交给同一个桥接层真跑，结论三态
    （`verified` / `failed` / `unknown`）。E 那边这一格是"先 `fs.write` 再
    `run_experiment(method=formal)`"两步拼出来的（E 的 policy 逐字要求把内联源码
    落进工作区）；L 把它收成一个动作，是因为两步拼装的路径在"写没写盘"这件事上
@@ -127,10 +127,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "忠实复述是可核的读数，不是一句自述：被形式化的那一条由 statement_id 钉住"
         "（不给编号时只认「claim 与台账正文逐字相同且唯一」这一种来源，转述过的 claim 认不出来），"
         "源码里每一步用独占一行的 `-- step <k>` 标出落点、补的假设用 `-- assume <文本>` 标出，"
-        "逐步对照写进 code/formal/<名字>.steps.jsonl；返回的 coverage 给出"
+        "逐步对照写进 code/formal/formal-<6位号>.steps.jsonl；返回的 coverage 给出"
         "steps_total / steps_mapped / unmapped / sorry_lines。漏一步或有 sorry ⇒ 结论只能是 unknown。"
         "有一条定理好几份证明时，必须用 proof_no 指明验的是哪一份（第 4 位是二维的：每条证明"
-        "一格；#p1 落 code/formal/<名字>.lean，其余落 code/formal/<名字>__p<n>.lean）："
+        "一格；程序名走六位编号：`#p1` 落 code/formal/formal-<6位号>.lean，其余落 code/formal/formal-<6位号>__p<n>.lean）："
         "号不在册 ⇒ proof_path_not_found；有好几份而不给号 ⇒ proof_path_unspecified（一个字节都不写）。"
         "path_source 记这个号是谁选的（B 指定 / 照 C 的建议 / L 自己决定），"
         "空 = 没交代 —— 不许替调用方编一个来源",
@@ -243,7 +243,7 @@ SPEC = AgentSpec(
             "你没有通用写口（`fs.write` / `fs.edit` / `fs.delete` / `fs.move` 与"
             "`table.create` / `table.update` / `table.delete` 都不在你面上，缺它们不是漏接线）："
             "盘上写东西只有 `formal.formalize` 一条路 —— 它把源码、逐步对照 "
-            "`code/formal/<名>.steps.jsonl` 与 sha **同一笔**落盘（手写或改 `.lean` 会让对照表"
+            "`code/formal/formal-<6位号>.steps.jsonl` 与 sha **同一笔**落盘（手写或改 `.lean` 会让对照表"
             "与源码脱钩，而「忠实复述」正是你被验的那一条）；台账里只有 `formal.record`"
             "落的那一行 `experiments`（写集只有这一格）。要改源码就再交一次 `formalize`，"
             "不要找别的写入口。",
@@ -340,7 +340,7 @@ SPEC = AgentSpec(
         ),
         signature_error="把没跑成的检查写成 verified 或 failed（unknown 被折进另外两档，读者分不出命题可疑还是我们没验）。",
         deliverable="交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）"
-                    "+ 收方 B（回执）；形态：`code/formal/<声明名>.lean` + 检查器原话 + `experiments` 行；"
+                    "+ 收方 B（回执）；形态：`code/formal/formal-<6位号>.lean` + 检查器原话 + `experiments` 行；"
                     "可核字段：`experiments.method` / `experiments.code_path` / `experiments.code_hash` / "
                     "`experiments.exit_code` / `experiments.verifier_output`；"
                     "算做完：文件在盘上且 `experiments` 有一行 formal，三态结论（verified / failed / "

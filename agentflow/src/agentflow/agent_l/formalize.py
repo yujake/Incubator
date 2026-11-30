@@ -89,11 +89,11 @@ from .. import statementbody as _SB
 from .. import statementledger as SL   # 命题台账的查口（按号 / 按关键词，只读、零模型）
 from .. import verifications as _VR   # 证明号 / 证明清单 / 正文 sha 的口径各只有一处
 from .. import proofregistry as _PR
+from .. import programpaths as _PP   # 程序名（六位号）的唯一实现
 from ..agent_e._support import ExperimentError
 from ..canonical import json_default
 from ._support import (
     DECLARATION_NAME_RX,
-    FORMAL_DIR,
     normalize_source,
     one_line,
     sha256_of_bytes,
@@ -336,10 +336,9 @@ class _Formalize:
         #: 这一份正文的指纹：`record` 把它写进 `experiments.observations.proof_sha256`，
         #: 读侧拿它与现行正文比 —— 不符就是"验过、过期了"（`evidencebits` 的 stale）。
         proof_sha256 = _PR.proof_sha(proof_text)
-        #: 落盘名跟着证明号走：`#p1` 逐字不变（`code/formal/<声明名>.lean`），
-        #: `#p2` 起加 `__p<n>` —— 不加就等于第二条覆盖第一条（`#p1` 的产物被静默换掉）。
-        suffix = "" if path_no == 1 else f"__p{path_no}"
-        file_stem = f"{stem}{suffix}"
+        #: 落盘名 = 六位号（业主 2026-11-30）：「命名不规范的 lean 程序出现命名重复」
+        #: 的根治办法是号 —— 号由 `programpaths` 的 `formal` 号段发，同内容沿用同一个号。
+        #: `#p2` 起仍加 `__p<n>` 后缀（既有约定：不加就等于第二条覆盖第一条）。
         #: 每条分支都要带的路径四格（见 `FAITHFULNESS_KEYS`）。
         path_extra = {"proof_no": path_no, "proof_sha256": proof_sha256,
                       "path_source": wanted_source}
@@ -356,19 +355,31 @@ class _Formalize:
         coverage["verdict"] = _verdict(coverage)
         coverage["why"] = _verdict_why(coverage)
 
-        rel = f"{FORMAL_DIR}/{file_stem}.lean"
+        payload = text.encode("utf-8")
+        # ---- 程序名：`code/formal/formal-<6位>.lean`（形状的唯一实现是 `programpaths`）
+        #
+        # 先问一句"盘上已经有一份字节逐字相同的同后缀程序吗"：有就沿用它的号 ——
+        # 重跑一次 `formalize`（台账上还没有行可绑定）不该烧掉一个新号、也不该在程序目录
+        # 里放两份同内容的文件。没有才发新号（占用检查看 `code/formal/` 里的文件）。
+        reused_rel = _PP.reuse_formal_program(self.store.root, proof_no=path_no,
+                                              payload=payload)
+        if reused_rel:
+            rel = reused_rel
+            program_id = str(_PP.program_reading(reused_rel).get("id") or "")
+        else:
+            program_id = _PP.next_formal_id(self.store.root)
+            rel = _PP.formal_program_rel(program_id, path_no)
         try:
             target = self._resolve(rel)
         except ExperimentError as exc:
             return self._with_report(
                 self._formal_attach(
                     self._refusal(claim, "path_outside_workspace", str(exc)),
-                    name=file_stem, written=False,
+                    name=stem, written=False,
                     extra={"statement_id": stmt_id, "statement_source": stmt_source,
                            "coverage": coverage, "faithfulness": _verdict(coverage),
                            "b_library": b_library, **path_extra}),
                 coverage=coverage, b_library=b_library)
-        payload = text.encode("utf-8")
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(payload)
@@ -378,19 +389,20 @@ class _Formalize:
                     self._refusal(
                         claim, "tool_failed",
                         f"写不出 {rel}（{type(exc).__name__}: {exc}）⇒ 这次没有落盘，也没有查"),
-                    name=file_stem, written=False,
+                    name=stem, written=False,
                     extra={"statement_id": stmt_id, "statement_source": stmt_source,
                            "coverage": coverage, "faithfulness": _verdict(coverage),
                            "b_library": b_library, **path_extra}),
                 coverage=coverage, b_library=b_library)
         self._log("formalize wrote",
-                  **{"path": rel, "sha256": sha256_of_bytes(payload), "bytes": len(payload)})
+                  **{"path": rel, "program_id": program_id,
+                     "sha256": sha256_of_bytes(payload), "bytes": len(payload)})
 
-        # ---- 逐步对照落盘（与 .lean 同目录、同名字干）
+        # ---- 逐步对照落盘（与 .lean 同目录、同号同后缀）
         steps_rel = ""
         rows = list(reading.get("rows") or [])
         if rows:
-            steps_rel = f"{FORMAL_DIR}/{file_stem}.steps.jsonl"
+            steps_rel = _PP.formal_steps_rel(program_id, path_no)
             try:
                 steps_target = self._resolve(steps_rel)
                 steps_target.write_bytes(_jsonl_bytes(rows))
@@ -401,7 +413,7 @@ class _Formalize:
                             claim, "tool_failed",
                             f"{rel} 已落盘，但逐步对照 {steps_rel} 写不出来"
                             f"（{type(exc).__name__}: {exc}）⇒ 这一趟没有可核的对照表"),
-                        name=file_stem, checker=checker, payload=payload,
+                        name=stem, checker=checker, payload=payload, rel=rel,
                         extra={"statement_id": stmt_id, "statement_source": stmt_source,
                                "coverage": coverage, "faithfulness": _verdict(coverage),
                                "b_library": b_library, **path_extra}),
@@ -414,7 +426,7 @@ class _Formalize:
             out["problems"] = [one_line(why)]
             return self._with_report(
                 self._formal_attach(
-                    out, name=file_stem, checker=checker, payload=payload,
+                    out, name=stem, checker=checker, payload=payload, rel=rel,
                     extra={"statement_id": stmt_id, "statement_source": stmt_source,
                            "coverage": coverage, "faithfulness": _verdict(coverage),
                            "steps_path": steps_rel, "b_library": b_library, **path_extra}),
@@ -450,7 +462,7 @@ class _Formalize:
             out["problems"] = [detail]
         return self._with_report(
             self._formal_attach(
-                out, name=file_stem, checker=checker, payload=payload,
+                out, name=stem, checker=checker, payload=payload, rel=rel,
                 extra={"statement_id": stmt_id, "statement_source": stmt_source,
                        "coverage": coverage, "faithfulness": _verdict(coverage),
                        "steps_path": steps_rel, "b_library": b_library, **path_extra}),
@@ -546,16 +558,21 @@ class _Formalize:
             statement_label=str((b_library or {}).get("label") or ""))
         return out
 
-    def _formal_attach(self, out: dict, *, name: str, checker: str = "",
-                       payload: bytes = b"", written: bool | None = None,
+    def _formal_attach(self, out: dict, *, name: str = "", rel: str = "",
+                       checker: str = "", payload: bytes = b"",
+                       written: bool | None = None,
                        extra: Mapping[str, Any] | None = None) -> dict:
-        """把"盘上那五格 + 忠实复述八格"补进任意一条分支（键集合因此处处成立）。"""
-        rel = f"{FORMAL_DIR}/{name}.lean" if name and (payload or written) else ""
+        """把"盘上那五格 + 忠实复述八格"补进任意一条分支（键集合因此处处成立）。
+
+        `rel` 是已经算好的程序路径（形状由 `programpaths` 给，本函数不拼路径）；
+        `name` 只是声明名的兜底（`checker` 为空时用它）。
+        """
+        path = rel if (rel and (payload or written)) else ""
         out.setdefault("status", "unknown")
         for key, neutral in _NEUTRAL_FAITHFULNESS.items():
             out.setdefault(key, neutral() if callable(neutral) else neutral)
         out.update({
-            "path": rel,
+            "path": path,
             "sha256": sha256_of_bytes(payload) if payload else "",
             "bytes": len(payload),
             "declaration_name": checker or name,

@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p349"
+PROMPT_VERSION = "p351"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -2925,7 +2925,7 @@ def toolchain_formal_text() -> str:
 
     - 输入：B 登记的那一条（`statement_full` 与逐字的 `proof_text`）；
     - 过程：逐步映射（B 的每一步在 Lean 源码里落在哪儿）；
-    - 落点：`code/formal/<声明名>.lean`；
+    - 落点：`code/formal/formal-<6位号>.lean`（号由 `formal` 号段发，不按声明名起名）；
     - 结论：三态（`verified` / `failed` / `unknown`），凭据是检查器原话与真实退出码。
 
     这四样写在 head 里，不写在某一个分支里：分支讲的是"这台机器这一次走哪条写法"，
@@ -2961,7 +2961,7 @@ def toolchain_formal_text() -> str:
             "- 输入是 B 登记的那一条，不是你的灵感：先读 `statements` 里的 `statement_full`"
             "（含全部假设）与 `proof_text`（逐字），再**逐步**把 B 的每一步对上你打算写的声明或策略"
             "（对不上的那一步如实记成缺口，别用 sorry 堵住）；\n"
-            "- 落点固定 `code/formal/<声明名>.lean`：源码落盘、算 sha256、把同一个文件交给检查器真跑；"
+            "- 落点固定 `code/formal/formal-<6位号>.lean`：源码落盘、算 sha256、把同一个文件交给检查器真跑；"
             "结论只有**三态**（`verified` / `failed` / `unknown`），凭据是检查器原话与真实退出码")
     if got is None:
         return head + "\n" + _NO_TOOLCHAIN_FORMAL

@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -264,6 +265,44 @@ def _walk_files(root: Path) -> list[str]:
     return sorted(out)
 
 
+#: 源工作区 manifest 摘要的口径版本（改算法就改它：旧值不再可解释）。
+MANIFEST_DIGEST_SCHEMA = "agentflow.inherit-source-manifest.v1"
+
+
+def _content_sha256(path: Path) -> tuple[int, str]:
+    """一份文件的（字节数, 内容 sha256）—— 同一次读盘，不先 `stat` 再 `sha`。"""
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            size += len(chunk)
+            digest.update(chunk)
+    return size, digest.hexdigest()
+
+
+def _source_manifest_digest(root: str | Path,
+                          rels: Iterable[str] | None = None) -> str:
+    """源工作区 manifest 的 sha256：把"哪些文件、各多少字节、各是什么字节"压成一个读数。
+
+    口径（:data:`MANIFEST_DIGEST_SCHEMA`，按路径升序）：第一行是版本串，之后每个文件
+    一行 ``<rel>\\0<size>\\0<content-sha256>\\n``，逐行喂进同一个 sha256。路径集与
+    :func:`_walk_files` / :data:`IGNORE_DIRS` 完全一致 —— 也就是 :func:`cited_closure`
+    的 `readings.total_files` / `readings.total_bytes` 数的那一批，不各算一套。
+
+    为什么把「内容 sha」也放进摘要：只钉"路径 + 字节数"时，"改一个字节但长度不变"
+    躲得过；加上内容 sha 之后，那一种改动也当场红。它比只钉 `total_bytes` 强，而且
+    未来解释得清："这个值是 907 份文件的路径、长度与内容 sha 的逐行累积"。
+    """
+    base = Path(root)
+    rel_list = sorted(_walk_files(base) if rels is None else rels)
+    outer = hashlib.sha256()
+    outer.update(f"{MANIFEST_DIGEST_SCHEMA}\n".encode("utf-8"))
+    for rel in rel_list:
+        size, digest = _content_sha256(base / rel)
+        outer.update(f"{rel}\0{size}\0{digest}\n".encode("utf-8"))
+    return outer.hexdigest()
+
+
 def _add(files: dict[str, set[str]], rel: str, why: str) -> None:
     if rel:
         files.setdefault(rel, set()).add(why)
@@ -434,32 +473,7 @@ def cited_closure(source_root: str | Path) -> dict[str, Any]:
         "other_manuscripts": other,
         "missing": missing,
         "closure": _id_closure(tables),
-        "counters": counters_for(tables),
     }
     return {"checked": True, "problems": [], "root": str(root), "tables": tables,
             "files": {rel: _REASON_JOIN.join(sorted(whys)) for rel, whys in sorted(files.items())},
             "skipped": skipped, "readings": readings}
-# ---------------------------------------------------------------- counters
-
-
-def counters_for(tables: Mapping[str, list[dict]]) -> dict[str, int]:
-    """按表里的已用号重建 counters：每个号段 `max+1`（空段不写）。
-
-    `verify` 的 `counter_behind` 判据（`verify.py` 的 counters 段）是"落后 = error"，
-    所以继承后第一件要写对的就是这一格；`len(rows)` 只在号连续时等于 `max+1`。
-    """
-    counters: dict[str, int] = {}
-    for kind, field in S.ID_COUNTERS.items():
-        table = next((t for t in INHERIT_TABLES
-                      if S.TABLES.get(t, {}).get("id_field") == field), None)
-        if table is None:
-            continue
-        rows = tables.get(table) or []
-        for label, (low, high) in sorted(S.counter_bands(kind).items(),
-                                         key=lambda kv: kv[1][0]):
-            used = [int(row[field]) for row in rows
-                    if str(row.get(field) or "").isdigit()
-                    and low <= int(str(row[field])) <= high]
-            if used:
-                counters[S.id_counter_key(kind, label)] = max(used) + 1
-    return counters

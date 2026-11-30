@@ -223,7 +223,7 @@ _RE_VREVIEW = re.compile(r"^v-review-\d{6}\.md$")
 _RE_INVALID = re.compile(r"^[A-Za-z0-9_.-]+-step\d+\.txt$")
 _RE_SESSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.jsonl$")
 _RE_RUN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:json|jsonl)$")
-_RE_EXP_LOG = re.compile(r"^\d{4,6}\.log$")
+_RE_EXP_LOG = re.compile(r"^(?:exp-)?\d{4,6}\.log$")
 _RE_TASK_STEP = re.compile(r"^t-\d{6}\.jsonl$")
 _RE_TASK_JSON = re.compile(r"^t-\d{6}\.json$")
 _RE_TEXT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.txt$")
@@ -333,7 +333,8 @@ def _judge_out(parts: list[str], is_dir: bool) -> Verdict:
     if sub == "exp-logs":
         if len(rest) == 1 and _RE_EXP_LOG.fullmatch(name):
             return Verdict()
-        return _unknown_in("out/exp-logs", name, "`<实验号>.log`（4-6 位十进制）")
+        return _unknown_in("out/exp-logs", name,
+                           "`exp-<实验号>.log`（6 位十进制；旧写法 `<实验号>.log` 也认）")
     if sub == "experiments":
         if len(rest) == 2 and _RE_SIX.fullmatch(name) and rest[1] == "exhaustion.md":
             return Verdict()

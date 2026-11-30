@@ -42,6 +42,7 @@ from ..agent_e._support import (  # noqa: F401 - 别名再导出：L 与 E 共�
     _relpath,
     ExperimentError,
 )
+from .. import programpaths as _PP   # 程序名的唯一实现（目录与形状都从那里取）
 
 #: E 那一侧的收口表也再导出一份（L 的 `check_formal` 直接用它，不另抄一份）。
 FORMAL_REASON_BY_TOOL_REASON = _FORMAL_REASON_BY_TOOL_REASON
@@ -106,8 +107,11 @@ DECLARATION_NAME_RX = re.compile(r"^[A-Za-z_][A-Za-z0-9_']{0,63}$")
 #:
 #: 这一格是 `lean_file` 那一格三个落点里「源码真实在哪」的唯一真身 ——
 #: `papermapping.LEAN_ARTIFACT_DIRS` 把 `code/formal` 加进扫描面，而 `lean_file`
-#: 收的就是这个前缀的项目根相对路径（`code/formal/<声明名>.lean`）。
-FORMAL_DIR = "code/formal"
+#: 收的就是这个前缀的项目根相对路径（`code/formal/formal-<6位号>.lean`）。
+#:
+#: 2026-11-30（业主：lean 程序也走 6 位编号）：这个目录的值与程序名的形状一起
+#: 收在 `programpaths` 里（路径拼装只有那一个实现），这里只做别名，不另写一份字符串。
+FORMAL_DIR = _PP.FORMAL_DIR
 
 #: 一条 formal（Lean 核验）行的机器可读键：`experiments.claim_key` 取这个形态。
 #:

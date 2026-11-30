@@ -1881,6 +1881,103 @@ def active_stmt_needs_quote_check(row: Mapping[str, Any]) -> bool:
             and row.get("quote_verified") is not True)
 
 
+def _statement_manuscript_carrier(root: Any, row: Mapping[str, Any]) -> dict[str, Any]:
+    """命题行的 `manuscript_id` 指向的稿在不在盘上（`statement_manuscript_missing` 的判据本体）。
+
+    【FC-27 禁改区 · 本文件登记为 auth-audit；本次改动所有者授权、主控代改】
+    （2026-11-30，P2 缺口）`statements.manuscript_id` 是一个**裸稿号**，它的载体是
+    `manuscripts/<族目录>/<前缀><号>.md`（族目录与前缀的唯一真身是 `manuscriptfamily`，
+    经 `manuscriptids.canonical_rel` 拼名）。这条号可以被继承 / 落稿 / 收录写成
+    "指向一份盘上不存在的稿"——`agentflow/temp/inherit-gaps2/REPORT.md` §2 的剧本：
+    落了稿没写 `manuscripts` 路径格 ⇒ 再继承时闭包看不见那份稿 ⇒ 号被留下而稿没跟过来。
+    这种悬挂号在审计里必须是 red：下游（V 的载体面 / B 的改写 / 收录）读到它都会当成
+    "这条命题有稿可签"，而实际上没有任何文件。
+
+    三态（本项目的硬纪律）：
+    - `applicable=False`：这一行没有 `manuscript_id`（不适用，不是"查过没问题"）；
+    - `checked=True` + `present`：这一格的结论（`present=False` 就是悬挂）；
+    - `checked=False`：族与规范名都认不出来（这一档不折成悬挂，也不折成通过）。
+
+    族从 `manuscript_family` 取；它缺时从逐路径记录 `manuscripts` 里证明号最大的那一份
+    现认（与 `inherit_renumber._derive_manuscript_id` 同一口径：`manuscripts` 是真相）；
+    两处都没有就逐族试规范名（任一族在盘上即算存在，不猜"应该是哪一族"）。
+    """
+    from . import manuscriptids as _MID
+
+    mid = str(row.get("manuscript_id") or "").strip()
+    out: dict[str, Any] = {"applicable": bool(mid), "checked": False, "manuscript_id": mid,
+                           "family": "", "rel": "", "present": False, "why": ""}
+    if not mid:
+        return out
+    if not _MID.is_manuscript_id(mid):
+        # 老盘 / 手改可能把整条路径写在这一格（不是裸号）：路径形态按路径存在性核。
+        text = mid.replace("\\", "/")
+        if "/" in text:
+            out.update(checked=True, rel=text, present=(Path(str(root)) / text).is_file(),
+                       why="`manuscript_id` 这一格是路径形态 ⇒ 按该路径核存在性")
+            return out
+        out.update(checked=True,
+                   why=f"`manuscript_id={mid}` 不是合法的六位稿号 ⇒ 它指不到任何稿")
+        return out
+    fam = str(row.get("manuscript_family") or "").strip()
+    if not fam:
+        mss = row.get("manuscripts")
+        if isinstance(mss, Mapping) and mss:
+            key = sorted(mss, key=lambda k: int(str(k)) if str(k).isdigit() else -1)[-1]
+            fam = str(_MID.family_of_rel(str(mss.get(key) or "")) or "")
+    if fam:
+        rel = _MID.canonical_rel(mid, family=fam)
+        out.update(family=fam, rel=rel, checked=bool(rel),
+                   present=bool(rel) and (Path(str(root)) / rel).is_file())
+        out["why"] = (f"`manuscript_id={mid}`（{fam} 族）的规范名是 `{rel}`："
+                      + ("盘上在" if out["present"] else "盘上不在"))
+        return out
+    rels = [r for r in (_MID.canonical_rel(mid, family=f) for f in _MID.families()) if r]
+    present = [r for r in rels if (Path(str(root)) / r).is_file()]
+    out.update(checked=bool(rels), rel=(present[0] if present else (rels[0] if rels else "")),
+               present=bool(present),
+               why=("行上没有 `manuscript_family` ⇒ 逐族试规范名："
+                    + ("盘上在 `" + present[0] + "`" if present
+                       else "四族同名稿都不在盘上")))
+    return out
+
+
+def _check_statement_manuscript_carriers(rep, statements: list[dict], root: Any) -> None:
+    """命题行的 `manuscript_id` 必须指到盘上一份真稿（P2 缺口，2026-11-30）。
+
+    这一格与 `dangling_doc_ref` 同族，但对象是"命题自己的证明稿"：裸稿号 + 族拼出的
+    规范名不在盘上 ⇒ 悬挂号。判据本体只有一处（:func:`_statement_manuscript_carrier`），
+    本函数只把读数翻成 `Issue`。
+
+    为什么单独成函数（不是并进 `_check_13` 的主循环）：`_check_13` 已接近 200 行，
+    加进去会越过函数体量软基线（`tests/test_repo_survey_does_not_get_worse.py` 的
+    `src_functions_gt200_lines`）。这一格是独立的第二趟扫描（只读 statements），
+    拆开不改变判据，只是不改那一格的读数。
+
+    不新增 `rep.checked` 键：`tests/golden/verify_all_snapshot.json` 逐键对拍，加键须
+    由人重冻（与 `proof_review` 那一格同一条纪律）。
+    """
+    for s in statements:
+        sid = str(s.get("stmt_id") or "")
+        carrier = _statement_manuscript_carrier(root, s)
+        if not carrier.get("applicable") or not carrier.get("checked") \
+                or carrier.get("present"):
+            continue
+        fam = str(carrier.get("family") or "")
+        rel = str(carrier.get("rel") or "")
+        rep.issues.append(Issue(
+            "error", "statements", sid, "statement_manuscript_missing",
+            (f"命题 {sid} 的 `manuscript_id={carrier.get('manuscript_id')}`"
+             + (f"（{fam} 族）" if fam else "")
+             + "指向的稿在盘上找不到"
+             + (f"：`{rel}`" if rel else "")
+             + " ⇒ 这是一个悬挂号（稿没被继承 / 被删 / 号记错了），而下游会把它"
+             "当成「这条命题有稿可签」：V 的载体面、B 的改写与收录都读这一格，"
+             "验签 / 改写因此没有载体。处置：把那份稿放回该路径，或把本行的 "
+             "`manuscript_id` / `manuscripts` 改成盘上真有的那一份。"),
+        ))
+
+
 def _check_13(rep, store) -> None:
     """`verify_all` 的第 13 段：命题台账（`statements`）的不变量。
 
@@ -2002,6 +2099,9 @@ def _check_13(rep, store) -> None:
                 ))
         if str(s.get("status") or "") == "active":
             usable += 1
+    # ---- `manuscript_id` 的载体必须真的在盘上（P2 缺口，2026-11-30） -------------
+    # 判据本体只有一处（`_statement_manuscript_carrier`），这一趟只读 statements。
+    _check_statement_manuscript_carriers(rep, statements, getattr(store, "root", "."))
     rep.checked["statements_usable"] = usable
     rep.checked["bit_ledger_gaps"] = bit_gaps
     # ---- 假 `proof_review`：definition 写了，必须有代码核它。

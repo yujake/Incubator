@@ -461,9 +461,13 @@ def cmd_init(args) -> int:
     ## `--inherit-from`：经验继承（2026-11-30）
 
     给一个既有工作区，把"被台账引用"的文献、命题台账、所引手稿、程序与实验产物复制
-    进这个空工作区（未引稿与其余文件一律剔除），并按族压实重编号、同步台账。
+    进这个工作区（未引稿与其余文件一律剔除），并按系统分配器现场领新号、同步台账。
     读数与拒信由 `agentflow.inherit.inherit_workspace` 给：源工作区缺哪张表 / 哪个文件
     都逐条点名；`--dry-run` 一个字节都不写；`--json` 打机器读数。
+
+    目标已有资产时允许再继承一次（业主 2026-11-30 裁定「编号申领可完美规避编号
+    跳跃或重复」）：已继承的行不重领号、不重压，只有这次新引入的实体才领新号；
+    `--force` 是另一种语义（清空重建），会把旧台账与旧号一起作废。
     """
     root = _root_of(args)
     inherit_from = str(getattr(args, "inherit_from", "") or "").strip()
@@ -472,13 +476,18 @@ def cmd_init(args) -> int:
 
         source = Path(inherit_from).expanduser()
         dry_run = bool(getattr(args, "dry_run", False))
-        if not dry_run and (root / "data").exists() and not bool(args.force):
-            print(tty.paint(
-                f"[init] 拒绝继承：{root} 已经有 data/ —— 继承要写进一个空工作区。"
-                "换一个 `--root`（或删掉那个 data/）；确定要覆盖就加 `--force`。", "red"),
-                file=sys.stderr)
-            return 2
         if not dry_run:
+            # 守卫必须赶在建表 / 落工作区标记之前：非空目标的受控拒承诺"一个字节都没写"，
+            # 而 `init_workspace` 会补建缺失的表。实现只有一处（`inherit_guard.preflight`）。
+            pre = INHERIT.preflight(source, root, force=bool(args.force))
+            if not pre.get("checked"):
+                print(tty.paint("[inherit] 没查成（一个字节都没写）：目标不满足继承前提：",
+                                "red"), file=sys.stderr)
+                for problem in pre.get("problems") or []:
+                    print(f"  - {problem}", file=sys.stderr)
+                if bool(getattr(args, "json", False)):
+                    print(json.dumps(pre, ensure_ascii=False, indent=2, default=str))
+                return 2
             _warn_if_code_checkout(root)
             st = make_store(root)
             code = init_workspace(
@@ -518,20 +527,34 @@ def _print_inherit_reading(got: dict, *, dry_run: bool) -> None:
     readings = got.get("readings") or {}
     closure = readings.get("closure") or {}
     written = got.get("written") or {}
+    allocated = readings.get("allocated") or {}
     print(f"[inherit] {'试运行（没有写盘）' if dry_run else '已继承'}："
           f"源 {got.get('closure', {}).get('root', '')} ⇒ {written.get('files', 0)} 个文件")
     print(f"  文件：拷 {closure.get('copied', 0)} / 跳 {closure.get('skipped', 0)}"
           f"（源全量 {closure.get('total_files', 0)}），拷贝 {closure.get('copied_bytes', 0)} 字节")
-    print("  表：" + "、".join(f"{t} {n}" for t, n in (written.get("tables") or {}).items()))
+    print("  表（这一趟新引入的行）：" + "、".join(
+        f"{t} {n}" for t, n in (written.get("tables") or {}).items()))
+    for table, count in sorted((allocated.get("tables") or {}).items()):
+        if count:
+            print(f"  领号[{table}] {count} 个")
+    for family, count in sorted((allocated.get("manuscripts") or {}).items()):
+        if count:
+            print(f"  领号[{family}] {count} 个")
     for family, pairs in sorted((plan.get("renamed") or {}).items()):
         names = "、".join(f"{p['old']}→{p['new']}" for p in pairs)
-        print(f"  重编号[{family}] {len(pairs)} 次：{names}")
-    print("  counters：" + json.dumps(got.get("counters") or {}, ensure_ascii=False,
-                                      default=str))
+        print(f"  换号[{family}] {len(pairs)} 次：{names}")
+    print("  counters（分配器维护）：" + json.dumps(got.get("counters") or {},
+                                                    ensure_ascii=False, default=str))
     for one in readings.get("manuscript_id_repairs") or []:
         print(tty.paint(
             f"  台账顺手修对：stmt:{one.get('stmt_id')} manuscript_id "
             f"{one.get('from')}→{one.get('to')}（{one.get('why')}）", "grey"))
+    for one in readings.get("other_audits") or []:
+        if one.get("field") in ("proof_text", "proofs[].text",
+                                "bits.evidence.proof_process"):
+            print(tty.paint(
+                f"  被签正文没改（{one.get('table')}[{one.get('id')}].{one.get('field')}）："
+                f"{one.get('why')}", "grey"))
 
 
 def cmd_interject(args: argparse.Namespace) -> int:
@@ -857,7 +880,10 @@ RETIRED_COMMANDS: dict[str, str] = {
         "读侧由 `relations` 现算，没有可重算的落点。核对图与关系的偏离用 "
         "`agentflow verify`（`related_drift` 那一档）；要重放老库同样用库接口 "
         "`Store.rebuild()`。按现行 V 签重算等级仍可用：`agentflow repair --backfill-grades`"
-        "（缺省 dry-run，`--apply` 才写）。"
+        "（缺省 dry-run，`--apply` 才写）。行内两格的脏值走同一族的子动作："
+        "`--fix-proof-text`（`proof_text` 对齐到 `proof_sha256`）与 "
+        "`--fix-manuscript-id`（`manuscript_id` 对齐到 `proof_no` 指向的稿号），"
+        "同样缺省 dry-run、`--apply` 才写。"
     ),
     "demo": (
         "离线演示已彻底移除，不只是命令行这一层（2026-11-22 业主裁定 DEMORETIRE）："
@@ -917,28 +943,88 @@ def cmd_repair(args) -> int:
 
 
 def _repair_dispatch(args) -> int:
-    """`repair` 的前置分派：带 `--backfill-grades` 走仍在的那条实现，否则受控退场。
+    """`repair` 的前置分派：三族子动作各自一条路，都不带 ⇒ 受控退场。
 
-    留下的那一半是"按现行 V 签重算 `evidence_kind`"（`cmd_repair_backfill_grades`）；
+    留下的三半：
+    - 按现行 V 签重算 `evidence_kind`（`cmd_repair_backfill_grades`）；
+    - 行内两格对齐：`proof_text` ↔ `proof_sha256`、`manuscript_id` ↔ 现行稿号
+      （`cmd_repair_cells`；2026-11-30 真机两处脏值）。
+
     退场的那一半是重算派生列 `related_concepts`（那一列随老表退役，读侧由
     `relations` 现算，没有落点）。所以这里不是"整条命令消失"：带旗标照旧有活干，
     不带旗标得到的是明确错误 + 替代指引（退出码 2），不是 argparse 的不认识。
 
-    `--apply` 单独出现是用法错（退出码 2）：它只与 `--backfill-grades` 连用，
-    静默忽略会让"我以为写了"变成一次没发生的写操作。
+    `--apply` 单独出现是用法错（退出码 2）：它只与某一族子动作连用，
+    静默忽略会让"我以为写了"变成一次没发生的写操作。两族子动作同时给也是用法错：
+    一次只跑一族 —— 它们的写后回读是两套读数，混在一趟里会让"哪一格改没改"读不准。
 
-    读写：这一层自己不读不写任何文件；带旗标时交给 `cmd_repair_backfill_grades`
-    （dry-run 只读、`--apply` 写 `statements`），不带旗标时交给退场层（不碰盘）。
-    实现方式一句话：一个二选一的分派，判据仍是 `args.backfill_grades`。
+    读写：这一层自己不读不写任何文件；带旗标时交给对应的实现（dry-run 只读、
+    `--apply` 写 `statements`），不带旗标时交给退场层（不碰盘）。
+    实现方式一句话：三个二选一的分派，判据是 `args.<旗标>`。
     """
+    cells: list[str] = []
+    if bool(getattr(args, "fix_proof_text", False)):
+        cells.append("proof_text")
+    if bool(getattr(args, "fix_manuscript_id", False)):
+        cells.append("manuscript_id")
+    prog = bool(getattr(args, "fix_program_names", False))
+    if cells:
+        if bool(getattr(args, "backfill_grades", False)) or prog:
+            print("[用法错误] `--backfill-grades` / `--fix-program-names` 与 "
+                  "`--fix-proof-text` / `--fix-manuscript-id` 一次只跑一族：两族的写后"
+                  "回读是两套读数，混在一趟里会让「哪一格改没改」读不准。", file=sys.stderr)
+            return 2
+        return cmd_repair_cells(args, cells)
+    if prog:
+        if bool(getattr(args, "backfill_grades", False)):
+            print("[用法错误] `--fix-program-names` 与 `--backfill-grades` 一次只跑一族："
+                  "前者搬文件与程序路径、后者重算等级，混在一趟里会让写后回读分不清。",
+                  file=sys.stderr)
+            return 2
+        return cmd_repair_program_names(args)
     if bool(getattr(args, "backfill_grades", False)):
         return cmd_repair_backfill_grades(args)
     if bool(getattr(args, "apply", False)):
-        print("[用法错误] `--apply` 只与 `--backfill-grades` 连用；不带旗标时 `repair` "
-              "已退场（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
+        print("[用法错误] `--apply` 只与 `--backfill-grades` / `--fix-proof-text` / "
+              "`--fix-manuscript-id` / `--fix-program-names` 之一连用；不带旗标时 "
+              "`repair` 已退场"
+              "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
         return 2
     return cmd_repair(args)
+
+
+def cmd_repair_program_names(args) -> int:
+    """`repair --fix-program-names [--apply]`：把程序名搬成六位号形状（幂等；缺省干跑）。
+
+    业主 2026-11-30：「命名不规范的数值实验程序和 lean 程序……统一走 6 位编号」。
+    判定与落盘全在 :func:`programmigrate.migrate`，本函数只把旗标翻成参数、把读数
+    印出来，并把"有没有问题"翻成退出码。
+
+    读写：`--apply` 时搬 `code/exp/` / `code/formal/` 下的程序与 `out/exp-logs/` 的日志，
+    并写 `experiments` / `statements` 等七张表里被旧路径引用的行；不带 `--apply` 时
+    只读（一个字节都不写 —— 连 `counters.json` 都不碰）。
+    退出码：`0` 查过了（含"0 变化"）/ `1` 查过了、有问题 / `2` 没查成（由 `main` 接）。
+    """
+    from . import programmigrate as _PM   # 惰性：`cli --help` 不必为它装配
+
+    root = _root_of(args)
+    try:
+        got = _PM.migrate(root, apply=bool(getattr(args, "apply", False)))
+    except Exception as exc:  # noqa: BLE001 —— 没查成要说出口，不许打印一个空读数
+        print(f"[fix-program-names] 没查成（{type(exc).__name__}: {exc}）", file=sys.stderr)
+        return 2
+    if bool(getattr(args, "json", False)):
+        print(json.dumps(got, ensure_ascii=False, indent=2, default=str))
+    else:
+        for line in _PM._human(got):
+            print(line)
+    problems = [p for p in (got.get("problems") or []) if str(p).strip()]
+    if not got.get("checked") or problems:
+        if not got.get("checked"):
+            return 2
+        return 1
+    return 0
 
 
 def _backfill_state_key(entry: Mapping[str, Any]) -> str:
@@ -1066,6 +1152,89 @@ def cmd_repair_backfill_grades(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     _print_grade_backfill(out)
+    return code
+
+
+def _print_cell_repair(out: Mapping[str, Any]) -> None:
+    """把 `repair --fix-…` 的逐格读数打成人能读的表（`--json` 不走这里）。
+
+    逐行给的六格是：`stmt_id` / `cell` / 改前 / 改后 / 两把 sha（`proof_text` 那一格）/
+    依据。三态分两栏打：`会动`（该改、有可信目标）与 `该改但找不到可信目标（不改）`。
+    """
+    mode = "apply（会写盘）" if out.get("apply") else "dry-run（一个字节都不写）"
+    print(f"按 `proof_sha256` / 现行稿号对齐两格：{out.get('root') or '（没给根）'}    {mode}")
+    if not out.get("checked"):
+        print(f"没查成：{out.get('why') or '（没有理由）'}", file=sys.stderr)
+        return
+    names = {
+        "proof_text": "proof_text（行内正文 ↔ proof_sha256）",
+        "manuscript_id": "manuscript_id（行号 ↔ proof_no 指向的稿号）",
+    }
+    print(f"读 statements：{out.get('rows')} 行")
+    for name in out.get("cells_requested") or []:
+        counts = dict((out.get("cells") or {}).get(name) or {})
+        print(f"  {names.get(name, name)}：不一致 {counts.get('dirty', 0)} / "
+              f"一致 {counts.get('consistent', 0)} / "
+              f"不适用 {counts.get('not_applicable', 0)} / "
+              f"没查成 {counts.get('unknown', 0)}")
+    changes = list(out.get("changes") or [])
+    print(f"会动 {len(changes)} 格：")
+    for entry in changes:
+        if str(entry.get("cell")) == "proof_text":
+            print(f"  - stmt:{entry.get('stmt_id')}  proof_text  正文 sha "
+                  f"{str(entry.get('before_sha') or '（空）')[:12]}… → "
+                  f"{str(entry.get('after_sha') or '（空）')[:12]}…"
+                  f"（{len(str(entry.get('after') or ''))} 字）")
+        else:
+            print(f"  - stmt:{entry.get('stmt_id')}  manuscript_id  "
+                  f"{entry.get('before') or '（空）'} → {entry.get('after') or '（空）'}")
+        print(f"      依据：{entry.get('basis') or '（没有依据）'}")
+    unresolved = list(out.get("unresolved") or [])
+    print(f"该改但找不到可信目标（不改）{len(unresolved)}：")
+    for entry in unresolved:
+        print(f"  - stmt:{entry.get('stmt_id')}  {entry.get('cell')}：{entry.get('why')}")
+    if out.get("apply"):
+        written = list(out.get("written") or [])
+        unmoved = list(out.get("unmoved") or [])
+        failed = list(out.get("failed") or [])
+        print(f"写后回读：已写 {len(written)} 格 / 未动 {len(unmoved)} / "
+              f"写失败 {len(failed)}")
+        for entry in written:
+            if str(entry.get("cell")) == "proof_text":
+                tail = f"（改后正文 sha {str(entry.get('after_sha') or '—')[:12]}…）"
+            else:
+                tail = f"（改后 {entry.get('after') or '（空）'}）"
+            print(f"  已写 stmt:{entry.get('stmt_id')} {entry.get('cell')}{tail}")
+        for entry in unmoved:
+            print(f"  未动 stmt:{entry.get('stmt_id')}：{entry.get('why')}")
+        for entry in failed:
+            print(f"  写失败 stmt:{entry.get('stmt_id')}：{entry.get('why')}")
+
+
+def cmd_repair_cells(args, cells) -> int:
+    """行内两格对齐：`repair --fix-proof-text` / `--fix-manuscript-id`（缺省 dry-run）。
+
+    判据只有一处在 `statementrowcells`：`proof_text` 的正文 sha（同一把尺
+    `proofregistry.proof_sha`）对 `proof_sha256`，`manuscript_id` 对 `proof_no`
+    指向的那份稿的号（号从路径取）。两格各自幂等：改完再跑一次，`changes` 为空。
+
+    读写：dry-run 只读 `statements` 与 `manuscripts/`，一个字节都不写；`--apply`
+    逐条走 `store.tx("statements")`（一行一笔），写完逐格再读一次盘落"已写 / 未动"。
+    退出码：0 = 查成了且没有写失败（dry-run 的"会动"不是失败）；1 = 有行没查成 /
+    有该改而找不到可信目标的格 / 有写失败；2 = 整张表读不出来（或用法错）。
+    """
+    from . import statementrowcells as SRC   # 惰性：只有这一条命令要它的两把尺
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = SRC.repair_cells(root, st, cells=cells, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("failed") or out.get("unresolved")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    _print_cell_repair(out)
     return code
 
 
@@ -5769,15 +5938,31 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-backup", action="store_true")
     sp.set_defaults(func=cmd_rebuild)
 
-    sp = sub.add_parser("repair", help="已退场：等级重算走 --backfill-grades（无旗标 ⇒ 退出码 2）")
+    sp = sub.add_parser("repair", help="已退场：等级/两格重算走 --backfill-grades / --fix-*（无旗标 ⇒ 退出码 2）")
     sp.add_argument("--related", action="store_true", help="已退场（related_concepts 随并表退役）")
     # 2026-11-04：`--backfill-grades` 接进 CLI（只做 dry-run 入口；`--apply` 是写入口）。
-    # 分派在 `_repair_dispatch`：带旗标 ⇒ 仍在这一半（`cmd_repair_backfill_grades`），
-    # 不带旗标 ⇒ 退场层（明确错误 + 替代指引，退出码 2）。
+    # 分派在 `_repair_dispatch`：带旗标 ⇒ 走对应的那一族；不带旗标 ⇒ 退场层
+    # （明确错误 + 替代指引，退出码 2）。
     sp.add_argument("--backfill-grades", action="store_true",
                     help="按现行 V 签重算 evidence_kind（缺省 dry-run，一个字节都不写）")
+    # 2026-11-30：行内两格对齐接成同族的两个子动作（真机 stmt:000039 的两处脏值）。
+    # `proof_text` 只从"能用同一把尺算回 proof_sha256"的候选里取（proofs[proof_no]
+    # 或现行稿的 `## 证明`）；`manuscript_id` 的号从 proof_no 指向的稿路径取。
+    sp.add_argument("--fix-proof-text", action="store_true",
+                    help="把 proof_text 对齐到 proof_sha256 指向的那一版正文"
+                         "（缺省 dry-run，一个字节都不写）")
+    sp.add_argument("--fix-manuscript-id", action="store_true",
+                    help="把 manuscript_id 对齐到 proof_no 指向的稿号（号从路径取；"
+                         "缺省 dry-run，一个字节都不写）")
+    # 2026-11-30（业主：程序名也走 6 位编号）：把真机上描述式的程序名搬成
+    # `code/exp/exp-<行号>.py` / `code/formal/formal-<号>.lean`，并同步台账与日志名。
+    # 幂等：已经是规范名时第二次跑 0 变化。缺省 dry-run。
+    sp.add_argument("--fix-program-names", action="store_true",
+                    help="把程序名搬成六位号形状（数值实验 = 行号；Lean = formal 号段），"
+                         "并同步 code_path / artifact_paths / 日志名（缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
-                    help="与 --backfill-grades 连用：真的写盘（一行一笔、幂等）")
+                    help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
+                         "--fix-program-names 之一连用：真的写盘（一行一笔、幂等）")
     sp.add_argument("--json", action="store_true", help="四栏读数打成 JSON")
     sp.set_defaults(func=_repair_dispatch)
 

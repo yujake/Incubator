@@ -10,6 +10,7 @@ from .. import exhaustionreport as _ER
 from .. import identity as _IDENTITY
 from .. import numericproof as _NP
 from .. import obligations as _OBL
+from .. import programpaths as _PP
 from .. import rowscope as _RS
 from .. import verifications as VR
 
@@ -353,8 +354,29 @@ class _RunExperiment:
 
         # ---- [1] 路径解析（越界即拒绝）
         path = self._resolve(script_path)
+        _src_rel = _relpath(path, self.workspace_root)
+        _renamed_from = ""
+        if not path.is_file():
+            # 源路径不在盘上，但台账里记着"它已经按号落成哪一份" ⇒ 按那一份跑。
+            #
+            # 为什么需要这一支：程序目录（`code/exp/`）里的草稿在首次落库时被搬成
+            # `exp-<号>.py`（业主：程序名统一走六位号），于是"再跑一次同一个实验"如果
+            # 还传自己原来那个路径，就会撞一句"脚本不存在"。台账里那一格记着
+            # `observations.program.adopted_from` ⇒ 它就是同一份程序，照它跑
+            #（不新造第二份、不撞名 —— 那正是"再跑一次"该有的读数）。
+            _renamed_from = _PP.bound_program(self._own_experiment_rows(), _src_rel)
+            if _renamed_from:
+                path = self._resolve(_renamed_from)
         if not path.is_file():
             raise ExperimentError(f"脚本不存在：{script_path!r}（解析为 {path}）")
+        _src_rel = _relpath(path, self.workspace_root)
+        # ---- 程序身份：形状的唯一实现是 `programpaths`（本文件不拼一条程序路径）。
+        #
+        # 业主 2026-11-30：「数值实验程序……统一走 6 位编号」。程序文件的号 = 台账行号，
+        # 所以真正的落名要等发号（`eid`）之后；这里先问一个只读的问题：「这份源路径
+        # 以前落过库吗」—— 落过就沿用它那一份的号（重跑同一份程序不许换号，否则
+        # 「改脚本 ⇒ 撤销老登记」那条按 `code_path` 相等识别同一份程序的判据会失效）。
+        _prog_hint = _PP.bound_program(self._own_experiment_rows(), _src_rel) or _src_rel
 
         # ---- [2] 可复现性绑定：复用 verify_tools.code_hash，不另写一份
         try:
@@ -384,7 +406,7 @@ class _RunExperiment:
         # ---- [4a] 与"同一条 claim_key 上的历史实验"比一比（§133）：
         # 用户口径是"数值实验可以慢，靠发现模式与优化枚举策略把时间压下去"。框架据此做的
         # 不是限时，而是「把这个事实说出来」：这次比上次推进了没有（界 / 耗时 / 策略）。
-        repeat = self._progress_note(claim_key=claim_key, code_path=_relpath(path, self.workspace_root),
+        repeat = self._progress_note(claim_key=claim_key, code_path=_prog_hint,
                                      runtime_sec=run["runtime_sec"], timed_out=bool(run.get("timed_out")),
                                      derived=derived)
         if repeat:
@@ -413,7 +435,7 @@ class _RunExperiment:
         toy = _toy_example_reading(
             params=params, observations=derived.get("observations"),
             exit_code=run["exit_code"],
-            code_path=_relpath(path, self.workspace_root), code_hash=chash)
+            code_path=_prog_hint, code_hash=chash)
         if toy is not None:
             derived["observations"][TOY_EXAMPLE_KEY] = toy
 
@@ -514,11 +536,39 @@ class _RunExperiment:
                            note="e.run_experiment") as tx:
             eid = tx.alloc_id("experiment",
                               segment=S.segment_for_role("experiment", "E"))
+            # ---- 程序按号落盘（业主 2026-11-30）：`code/exp/exp-<实验号>.py`。
+            #
+            # 位置：发号之后、写行之前。三条规矩都在 `programpaths.adopt_experiment_program`
+            # 里（唯一实现）：已经是规范名 ⇒ 原样指它；以前落过库 ⇒ 沿用那一份的号；否则
+            # 按本行号新落一份（字节逐字复制 ⇒ `code_hash` 不变）。落不成 ⇒ 受控拒，
+            # 这一趟不落库（宁可没有行，也不许有一行指向一份来路不明的程序）。
+            try:
+                _prog = _PP.adopt_experiment_program(
+                    self.workspace_root, source_rel=_src_rel,
+                    experiment_id=eid, rows=tx.rows("experiments"))
+            except _PP.ProgramNameError as exc:
+                raise ExperimentError(
+                    f"实验程序没能按号落成（{exc}）⇒ 这一趟不落库："
+                    "程序文件名 = 台账行号，是一份程序的身份，不许含糊") from exc
+            _prog_rel = str(_prog.get("rel") or "")
+            if _prog.get("adopted"):
+                notes.append(
+                    f"[program] 程序按号落盘 {_prog_rel}（源 {_src_rel}；"
+                    f"号 = exp:{eid} —— 程序文件的号就是台账行号）")
+            elif _prog_rel != _src_rel:
+                notes.append(f"[program] 这一趟跑的是既有程序 {_prog_rel}（源 {_src_rel}）；"
+                             "同一份程序沿用同一个号，不新造第二份")
+            if _renamed_from:
+                notes.append(
+                    f"[program] 传进来的 {script_path!r} 不在盘上，但它已经按号落成 "
+                    f"{_prog_rel}（台账记着这份源路径的落点）⇒ 这一趟跑同一份程序，"
+                    "不新造第二份")
             # 原始输出落成产物文件（`draft/30` §T0-12）：上面那条"支持类不贴
             # stdout 摘要"是刻意的（噪声），但 P4/P5 要求"每条带 code_hash + 退出码 +
             # 原始输出，且能重跑得到同一读数"。摘要不进 notes，原始输出落文件；
             # 文件名用实验号 —— 同一脚本跑两次（不同种子）输出不同，按脚本哈希命名会撞。
-            log_rel = f"out/exp-logs/{eid}.log"
+            # 名字形状的唯一实现仍是 `programpaths`（`out/exp-logs/exp-<号>.log`）。
+            log_rel = _PP.experiment_log_rel(eid)
             log_error = _write_run_log(self.workspace_root / log_rel, claim=claim,
                                        claim_key=claim_key, script_path=script_path,
                                        chash=chash, run=run)
@@ -573,7 +623,7 @@ class _RunExperiment:
                                           certificate=certificate, search_bound=bound_arg)
                 report = _ER.land_report(
                     self.workspace_root, experiment_id=eid, claim=claim, claim_key=claim_key,
-                    script_path=_relpath(path, self.workspace_root), script_sha256=chash,
+                    script_path=_prog_rel, script_sha256=chash,
                     design=_blocks["design"], enumeration=_blocks["enumeration"],
                     search_space=_blocks["search_space"],
                     environment=_ER.environment_reading(exit_code=run["exit_code"],
@@ -620,7 +670,7 @@ class _RunExperiment:
                     "这是「没查成」，不是「没有旧登记」")
             else:
                 _replaced, _unclear = _void_superseded_rows(
-                    _existing, code_path=_relpath(path, self.workspace_root),
+                    _existing, code_path=_prog_rel,
                     code_hash=chash, actor=self.actor, at=S.now_iso(),
                     writer=_writer_ident)
                 for _old in _replaced:
@@ -642,14 +692,29 @@ class _RunExperiment:
                         _why = "它归另一支笔（实例 / 台账号都不是你这一趟的）"
                     notes.append(
                         f"[void] exp:{_old.get('experiment_id')} 与本次同一个脚本"
-                        f"（{_relpath(path, self.workspace_root)}），但{_why} ⇒ "
+                        f"（{_prog_rel}），但{_why} ⇒ "
                         "没有撤销（判不了 / 不是你的，都不动手）")
+            # ---- 程序读数落进 observations（`program`）：
+            # ① `rel` 是这一行指的那份程序的规范路径（与 `code_path` 同一份）；
+            # ② `adopted_from` 是"这份程序从哪个源路径落进来的" —— 下一次从同一个源路径
+            #    重跑时靠它沿用同一个号（`programpaths.bound_program`）；
+            # ③ 玩具例子读数里的 `script_path` 若在发号之前算过，按规范名改回来
+            #    （它也是台账里的一个路径格：`inherit_closure._experiment_paths` 读它）。
+            derived["observations"]["program"] = {
+                "rel": _prog_rel,
+                "adopted_from": str(_prog.get("adopted_from") or ""),
+                "adopted": bool(_prog.get("adopted")),
+            }
+            _toy_now = derived["observations"].get(TOY_EXAMPLE_KEY)
+            if isinstance(_toy_now, Mapping) and str(_toy_now.get("script_path") or "") != _prog_rel:
+                derived["observations"][TOY_EXAMPLE_KEY] = {
+                    **dict(_toy_now), "script_path": _prog_rel}
             row = build_experiment(
                 eid,
                 claim,
                 claim_key,
                 method=method,
-                code_path=_relpath(path, self.workspace_root),
+                code_path=_prog_rel,
                 code_hash=chash,
                 derived=derived,
                 exit_code=run["exit_code"],
@@ -695,7 +760,7 @@ class _RunExperiment:
                 manuscript = _ER.land_manuscript(
                     self.workspace_root, experiment_id=eid, claim=claim,
                     claim_key=claim_key,
-                    script_path=_relpath(path, self.workspace_root), script_sha256=chash,
+                    script_path=_prog_rel, script_sha256=chash,
                     design=_blocks["design"], enumeration=_blocks["enumeration"],
                     search_space=_blocks["search_space"],
                     result=derived.get("result"),

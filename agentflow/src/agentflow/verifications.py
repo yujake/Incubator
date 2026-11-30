@@ -199,6 +199,7 @@ from .v_pending_write import (  # noqa: F401 — 再导出：pending 写口（�
 )
 
 from .v_pending_read import (  # noqa: F401 — 再导出：pending 读侧（哪一行算那一签）
+    _claimed_pending_evidence,
     _claimed_pending_rows,
     _issued_anchor_of_pending,
     _pending_claim_of,

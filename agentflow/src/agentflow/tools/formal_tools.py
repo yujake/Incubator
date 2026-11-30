@@ -123,7 +123,7 @@ def _record_tool(store: Any, root: Any, *, statement_id: str, code_path: str,
 @tool(
     "formal.formalize",
     (
-        "把命题写成 Lean 源码落 `code/formal/<名>.lean` 并真跑：三态 verified/failed/unknown，带 path/sha256/exit_code/检查器原话。"
+        "把命题写成 Lean 源码落 `code/formal/formal-<6位号>.lean` 并真跑：三态 verified/failed/unknown，path/sha256/exit_code"
     ),
     {
         "type": "object",
@@ -247,7 +247,7 @@ def _formal_check_formal(_store, _root, **kw: Any) -> Any:  # pragma: no cover -
             },
             "code_path": {
                 "type": "string",
-                "description": "工作区里的 `.lean` 相对路径（`code/formal/<名>.lean`）",
+                "description": "工作区里的 `.lean` 相对路径（`code/formal/formal-<6位号>.lean`，`formal.formalize` 返回的那一格）",
             },
             "declaration_name": {"type": "string",
                                  "description": "要核的声明名（不给时取源码里唯一那条）"},

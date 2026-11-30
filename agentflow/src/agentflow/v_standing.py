@@ -106,6 +106,17 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
     `rows` / `review_source` 都指回真的那一份文件；判定仍走本函数同一套
     （`_hold_runs` / `row_signable` / `signs_bit3`），票数按尾行那一趟送审数
     （`_pending_claim_streak`，与签发那一侧同一把尺）。
+
+    ## 在册台账有行、但没有一行盖住现行这一份 ⇒ 已认领的 pending 行算在册（2026-11-30）
+    真机 `projects/ode-cdc-p346` 的 `stmt:000039#p2`：在册台账四行全是 `#p1`、
+    签的是更早的正文；现行正文的六行「成立」住在
+    `verifications/pending/<正文 sha>.jsonl`、`statement_id` 已回写（`claimed_at`
+    有值）。改前这一支只在"在册台账一行都没有"时回退 ⇒ 这一形态读成 `unsigned`，
+    与设计（认领之后它就是本条命题自己的签）对不上。现在多一档：在册台账没有一行
+    盖住现行这一份时，把 `_claimed_pending_evidence` 交回的已认领行并进来
+    （`review_source="ledger+claimed_pending"`），判定仍只有下面那一套；
+    两处都有同一份正文时仍以正本为准。三态：一行都没认到、而 pending 目录里有
+    读不出来的行 ⇒ `checked=False` / `state="unreadable"`（不折成"没复核"）。
     """
     sid = str(statement_id or "").strip()
     no = _read_proof_no(proof_no)
@@ -194,6 +205,39 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
     mine = [r for r in rows if proof_no_of(r) == no]
     out["proof_rows"] = len(mine)
     out["legacy_rows"] = sum(1 for r in mine if _is_legacy_row(r))
+    # ---- 2026-11-30（PROMOTE）：已认领的 pending 行算在册（接线，不搬家）----------
+    #
+    # 设计口径（`_claimed_pending_rows` / `list_verifications` / `v_vocab`）：收录之后那一签
+    # 物理位置不变，读侧按"已认领"并进在册台账。但本函数此前只在在册台账一行都没有
+    # 时回退（FIX186-D1 的 `pending_mode`）—— 于是"在册台账有旧版的签、现行正文的签只在
+    # 已认领的 pending 叠里"读成 unsigned/stale（真机 000039#p2：在册 4 行全是旧版、
+    # pending 6 行已认领、行上 `reviewed_by_proof["2"]=true`）。
+    #
+    # 只在"在册台账没有一行盖住现行这一份"时并：两处都有同一份正文时以正本为准
+    # （`tests/test_review_standing_reads_the_pending_sign.py::test_e` 钉着这一档）。
+    # 三态：一行都没认到、而 pending 目录里有读不出来的行 ⇒ 那一行可能藏着签，
+    # 记"没查成"（`checked=False`），不折成"没复核"；已认到签 ⇒ 坏行不连坐。
+    claimed_added = 0
+    if not pending_mode and not any(
+            str(r.get("proof_sha256") or "") == sha for r in mine):
+        claimed = verifications._claimed_pending_evidence(
+            root, statement_id=sid, sha=sha)
+        _cprob = list(claimed.get("problems") or [])
+        _crows = list(claimed.get("rows") or [])
+        if _cprob and not _crows:
+            out.update(state="unreadable", checked=False, problems=_cprob,
+                       why=(f"在册台账 `{out['ledger']}` 里没有盖住这一份的签，而 "
+                            f"`{VERIFICATIONS_DIR}/{PENDING_DIR_NAME}/` 有读不出来的行"
+                            f"（{_cprob[:3]}）⇒ 这一格没查成（不是「没复核」）"))
+            return out
+        if _crows:
+            mine = mine + _crows
+            claimed_added = len(_crows)
+            out.update(proof_rows=len(mine),
+                       legacy_rows=sum(1 for r in mine if _is_legacy_row(r)),
+                       claimed_pending_rows=claimed_added,
+                       review_source="ledger+claimed_pending",
+                       claimed_pending_ledger=str(claimed.get("ledger") or ""))
     if not mine:
         out.update(why=(f"`{out['ledger']}` 里没有 #{no} 这一份证明的签"
                         "（别的证明签过也不算 —— 不许借光）"))
@@ -290,15 +334,23 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
                 return out
     except Exception:  # noqa: BLE001 —— 签文件读不动 = 这一格没查成，不改原判据
         pass
-    if pending_mode:
+    if pending_mode or claimed_added:
         # FIX186-D1：pending 那一支的票数要按「这一份正文在尾行那一趟送审里签了几转」数
         # （与签发那一侧 `sign_counting.count_rows` 同一把尺，见 `_pending_claim_streak`）。
         # 不用 `_hold_runs` 的跨送审累计数：那会把"上一趟 2 转 + 这一趟 3 转"读成 5/3，
         # 而签发那一侧只认这一趟的 3 转 —— 判定与读数不许各说一个数。
+        # 2026-11-30（PROMOTE）：已认领的 pending 行并进来之后同走这一支（尾行是
+        # `u-` 行，`review_call` 在它上面）；在册那几行没有 `review_call` ⇒ 不进这一趟。
         _counted = verifications._pending_claim_streak(mine, sha)
         chosen_run = int(_counted.get("votes") or 0)
         out.update(streak=chosen_run, streak_ok=bool(_counted.get("ok")),
                    counted_by=f"pending:{_counted.get('counted_by') or 'issued_call'}")
+        if (claimed_added and str(out.get("verification_id") or "").startswith(
+                PENDING_PREFIX)):
+            # 这一签的正本住 `verifications/pending/`（文件不搬）：`ledger` 指回真的那一份，
+            # 否则 `verification_id`（`u-…`）+ 在册台账路径会拼出一个打不开的锚点。
+            out["ledger"] = str(out.get("claimed_pending_ledger")
+                                or out.get("ledger") or "")
     if covering and 0 <= cut < len(runs_void) and runs_void[cut]:
         # ---- 2026-11-06（业主裁定 3 的准确含义）：这一签落在"打回之后又起转"的那一趟上 --
         #
@@ -663,6 +715,8 @@ def statement_grade(root: str | Path, row: Mapping[str, Any]) -> str:
 # 全部在函数体里，所以只要定义都跑完了，谁先被导入都拿得到。
 from . import verifications  # 门面字典：被打桩的名字经它取
 from .v_vocab import (  # noqa: F401 — 实现在 v_vocab.py
+    PENDING_DIR_NAME,
+    PENDING_PREFIX,
     VERIFICATIONS_DIR,
 )
 from .v_paths import (  # noqa: F401 — 实现在 v_paths.py

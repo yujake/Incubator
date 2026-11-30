@@ -420,6 +420,78 @@ def _claimed_pending_rows(root: str | Path, *, statement_id: str = ""
     return out, problems
 
 
+def _claimed_pending_evidence(root: str | Path, *, statement_id: str,
+                              sha: str) -> dict[str, Any]:
+    """已认领给本命题、且盖住这一份正文的 pending 行（"未在册 ⇒ 在册"的唯一并入口）。
+
+    ## 为什么需要这一格（2026-11-30，真机 `projects/ode-cdc-p346` 的 stmt:000039#p2）
+
+    现场形态：`verifications/000039.jsonl` 有 4 行，全是 `#p1`、签的是更早的正文
+    （`a6a5b733…` / `c013168b…`）；现行正文 `015e6b9a…` 的 6 行「成立」住在
+    `verifications/pending/015e6b9a….jsonl`，而且 `statement_id` / `stmt_id` 已经回写成
+    `000039`（`claimed_at=2026-11-29T17:49:08`）。行上 `bits.reviewed_by_proof["2"]=true`。
+
+    `_claimed_pending_rows` 的口径是"已认领的行算在册"，`list_verifications` 已经并了它；
+    但 `review_standing` / `proof_review_gap` 的 pending 回退只在在册台账一行都没有
+    时发生 ⇒ 上面那一形态两个读口都读成 `unsigned` / `stale`，与设计
+    （`evidencebits.kind_following_grade` docstring：认领之后 `proof_review_gap` 报
+    `pending=False / claimed=True`）对不上。本函数只回答"哪几行"，判定仍只有一处。
+
+    ## 认哪些行
+
+    - 只认已认领给本命题的行（`_claimed_pending_rows` 的唯一口径；未认领的行不算
+      任何命题的记录 —— 否则任何 pending 签都能替任意命题背书）；
+    - 按正文 sha 认，不按 `proof_no`：V 签侧 2026-11-11 起不写 `proof_no`
+      （`record_pending_sign`：新行没有这一格），一份正文的 sha 就是它的身份；
+      调用方问的是"哪一份证明"，号由调用方那一边给（`proof_review_gap` 的 `proof_no`）；
+    - 文件不搬：这些行物理上仍在 `verifications/pending/`（与 `bind_pending_claim`
+      的"只回写 `statement_id`"同一条纪律）。
+
+    ## 三态
+
+    返回 `problems`（`verifications/pending/` 里读不出来的行）—— 不在这里判定承重：
+    调用方按"答案是不是由它给"决定（`v_unverified` 的 `pending_bad` 同一条纪律）：
+    已认到一行签 ⇒ 坏行不连坐；一行都没认到 ⇒ 那一行坏行可能藏着签，必须记"没查成"。
+
+    返回 `{rows, passes, ledger, problems}`：`rows` 是已认领且盖住这一份正文的行
+    （追加序）；`passes` 是它们所在的那一整叠（票数只能在同一叠里数，
+    `_pending_claim_streak` 的输入）；`ledger` 是那一叠的锚点
+    （`verifications/pending/<key>.jsonl#<verification_id>`）。
+    """
+    out: dict[str, Any] = {"rows": [], "passes": [], "ledger": "", "problems": []}
+    want = str(sha or "").strip().lower()
+    if not want:
+        return out
+    # 经门面读（本模块自己也定义了这个名字）：测试把 `verifications._claimed_pending_rows`
+    # 打桩时，裸名读的是定义时那一份快照，补丁到不了这里（判据见
+    # `tests/test_v_facade_patch_reaches_every_read_point.py` 的裸名读点扫描）。
+    rows, problems = verifications._claimed_pending_rows(root, statement_id=statement_id)
+    out["problems"] = list(problems)
+    want_sid = str(statement_id or "").strip()
+    mine = [dict(r) for r in rows
+            if str(r.get("proof_sha256") or "").strip().lower() == want
+            # `_claimed_pending_rows` 已按号过滤；这里再逐行核一次"借光"那一档
+            # （同一叠里混着"认给别的命题"的行时不许算进来）。
+            and _pending_claim_of(r) in ("", want_sid)]
+    if not mine:
+        return out
+    out["rows"] = mine
+    key = pending_ledger_key(mine[-1], root)
+    out["ledger"] = (f"{VERIFICATIONS_DIR}/{PENDING_DIR_NAME}/{key}.jsonl"
+                     f"#{mine[-1].get('verification_id') or '?'}")
+    try:
+        stacks, _bad = pending_stacks(root)
+    except OSError:
+        stacks = []
+    passes: list[dict[str, Any]] = []
+    for file, srows in stacks:
+        if Path(str(file)).stem.lower() == str(key).lower():
+            passes = [dict(r) for r in srows]
+            break
+    out["passes"] = passes or [dict(r) for r in mine]
+    return out
+
+
 def _pending_standing_rows(root: str | Path, *, statement_id: str, sha: str,
                            proof_no: int, proof_text: str) -> dict[str, Any] | None:
     """`review_standing` 的 pending 回退：把「先签后收录」那一叠行交出来（FIX186-D1）。

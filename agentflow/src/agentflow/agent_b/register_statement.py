@@ -7417,7 +7417,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
     def _land_rewrite_manuscript(self, row: Mapping, *, proof_text: str,
                                  proof_manuscript: str,
                                  manuscript_id: str = "",
-                                 path_group: int = 0) -> dict:
+                                 path_group: int = 0,
+                                 proof_no: int = 0) -> dict:
         """把这一版 B 的证明落进 `reports/b-proof-<B稿号>.md`（就地重写那一节）。
 
         `manuscript_id`（2026-11-11）：B 自己那条号段发的稿号 —— 落点只按它拼。
@@ -7454,6 +7455,18 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
         _b_ident = _IDENTITY_B.resolve_identity(
             self.store, "B", actor=str(getattr(self, "actor", "") or ""))
+        #: 重放读数（P3，2026-11-30）：同一笔重放时 `proofregistry` 可能把同一份字节
+        #: 再原子写一遍并报 `written=True`（字节幂等、读数不幂等）。落盘前后各读一次
+        #: 目标字节逐字节没变 ⇒ `written=False / preserved=True / already=True`。
+        #: 判据是"盘上那份稿的字节变没变"，不是"有没有调用写盘"。
+        _target_hint = (_PR.entry_relpath(family="B", manuscript_id=str(manuscript_id or ""))
+                        if str(manuscript_id or "").strip() else "")
+        _target_path = (Path(str(self.store.root)) / _target_hint) if _target_hint else None
+        try:
+            _bytes_before = (_target_path.read_bytes()
+                             if _target_path is not None and _target_path.is_file() else None)
+        except OSError:  # noqa: BLE001 —— 读不出来就不做这一格比较（不冒充"字节没变"）
+            _bytes_before = None
         got = _PR.register_or_rewrite(
             self.store.root, family=_MF.FAMILY_B, label=label,
             proposition=proposition, proof_text=str(proof_text or ""),
@@ -7467,8 +7480,16 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             identity=_b_ident)
         out = dict(got)
         out["text"] = ""
-        target = str(got.get("manuscript_path") or "")
+        target = str(got.get("manuscript_path") or _target_hint or "")
         if got.get("ok") and target:
+            try:
+                _bytes_after = (Path(str(self.store.root)) / target).read_bytes()
+            except OSError:  # noqa: BLE001
+                _bytes_after = None
+            if _bytes_before is not None and _bytes_after == _bytes_before:
+                out.update(written=False, preserved=True, already=True,
+                           why=("同一笔重放：这份稿的字节一个都没变（already=True；"
+                                "不报 written=True）"))
             try:
                 out["text"] = (Path(str(self.store.root)) / target).read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError) as exc:
@@ -7476,24 +7497,39 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                            why=f"重写稿读不回来（{type(exc).__name__}: {exc}）")
             if out.get("ok") and sid:
                 out["landed_record"] = self._record_landed_manuscript(
-                    sid, target, path_group=path_group)
+                    sid, target, path_group=path_group, proof_no=proof_no)
         return out
 
     def _record_landed_manuscript(self, stmt_id: str, rel: str, *,
-                                  path_group: int = 0) -> dict:
+                                  path_group: int = 0,
+                                  proof_no: int = 0) -> dict:
         """落稿那一刻把「命题号 → 这份稿」写成一条 durable 记录（不新表）。
 
         记在哪一格，取决于这一笔知不知道"第几条路径"：
 
         - `path_group >= 1`（优化线，路径在册）⇒ 写 `statements.manuscripts[组号]`
           （逐路径记录；`manuscriptpaths` 的唯一读口就在那一格）；
-        - `path_group == 0`（老调用面 / 首次落稿）⇒ 只写 `manuscript_id`（"这一条
-          命题现在那份稿"）。「不写 `manuscripts`」：那一格是"每条证明路径各一份稿"，
-          落稿时正文还没挂进台账、路径号也还没分配 —— 提前写一格会让
-          `manuscriptpaths.path_reading` 把这一份算成"已有第 1 条路径"，
-          接着的真收录就被排成第 2 条（`used_by=stmt:<号>#p2` 那个形态）。
-        写口与收录回执同一白名单（`STATEMENT_LAND_OPS["attach_proofs"]` 收这两格）：
-        B 不直接改盘，只交"这一行要改成什么"。
+        - `path_group == 0`（老调用面 / 落稿）⇒ 写 `manuscript_id`（"这一条
+          命题现在那份稿"）并同时写 `statements.manuscripts[proof_no]`。
+
+        ## 2026-11-30（P2）：首次落稿也要写逐路径记录
+
+        改前这一支只写 `manuscript_id` / `manuscript_family`，理由写在下面的旧注释里：
+        "正文还没挂进台账、路径号也还没分配，提前写一格会让 `path_reading` 把这一份
+        算成已有第 1 条路径"。那个理由在真实读侧上不成立：`path_reading` 只在
+        `proof_list(row)` 给出正文、或签行 / 依赖行给出路径时才把那一组算成一条路径；
+        落稿写的那一格只是"这一号路径的载体是哪份稿"，`assign_path_group` 会按
+        `manuscripts` 的同一路径认回原号（`same_path` 那一支），不会把真收录排成 #p2。
+
+        而不写那一格的代价已经实测（`agentflow/temp/inherit-gaps2/REPORT.md` §2）：
+        继承的引用闭包只认路径格，不认裸 `manuscript_id` ⇒ "落了稿、还没收录"的工作区
+        再被继承时那份稿被丢掉、`manuscript_id` 变成悬挂号，号段回压后同一个号还会
+        再发给另一条命题（台账撞号）。业主要的是"落稿那一刻就把载体记在能被继承的
+        那一格"（`manuscripts` 是"每条路径各一份稿"的既有形状），所以这一支补写它。
+
+        写口与收录回执同一白名单（`STATEMENT_LAND_OPS["attach_proofs"]` 收这三格）：
+        B 不直接改盘，只交"这一行要改成什么"；写这一格的唯一实现是
+        `manuscriptpaths.record_manuscript`（路径 + 记录时的字节 sha 一起写）。
         三态：`checked=False` ⇒ 这一格没写成（不冒充写过了）。
         """
         from .. import vsigns as _VS_LAND
@@ -7540,18 +7576,16 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                         "result": {"written": True, "path_group": group,
                                    "manuscript_sha256": str(wrote.get("sha256") or ""),
                                    "sha_known": bool(wrote.get("sha_known"))}}
-            # ---- `path_group=0`（老调用面）：这一笔不知道"第几条路径" ----------------
+            # ---- `path_group=0`（老调用面 / 首次落稿） ------------------------------
             #
             # 改前这一支只写 `manuscript_id` / `manuscript_family`，「不动」`manuscripts`
             # ⇒ 真机 sunflower-digest-3 的 stmt:000027 落出「路径是 F 族、族是 B 族」
             # 那种自相矛盾的行（`seq 6841`）。
             #
-            # 「不写 `manuscripts`」的理由只对「首次落稿」成立：那一格是"每条路径各一份
-            # 稿"，正文还没挂进台账时写一格会让 `path_reading` 多算一条路径。而这里如果
-            # 这一号路径「已经有」记录（`manuscripts` 非空），这一笔就是给那条路径换载体
-            # —— 再写一格不新增路径，只是把那条路径的稿改成刚落的这一份，三格于是同源。
+            # 当这一号路径「已经有」记录（`manuscripts` 非空）时，这一笔是给那条路径
+            # 换载体 —— 再写一格不新增路径，只是把那条路径的稿改成刚落的这一份。
             _per_now = row.get(_MP_LAND.PER_PATH_KEY)
-            _no_now = int(row.get("proof_no") or 1) or 1
+            _no_now = int(proof_no or 0) or int(row.get("proof_no") or 1) or 1
             if (mid and fam and isinstance(_per_now, Mapping) and _per_now
                     and (str(row.get("manuscript_id") or "") != mid
                          or str(row.get("manuscript_family") or "") != fam
@@ -7560,6 +7594,23 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                          or str(_per_now.get(str(_no_now)) or "") != str(rel))):
                 wrote = _MP_LAND.record_manuscript(
                     new, _no_now, str(rel), root=getattr(self.store, "root", ""))
+                new["manuscript_id"] = mid
+                new["manuscript_family"] = fam
+                return {"write": True, "row": new,
+                        "result": {"written": True, "manuscript_id": mid,
+                                   "manuscript_family": fam,
+                                   "path_group": _no_now,
+                                   "manuscript_sha256": str(wrote.get("sha256") or ""),
+                                   "sha_known": bool(wrote.get("sha_known"))}}
+            #: 首次落稿（这一行还没有任何逐路径记录）：把载体写进
+            #: `manuscripts[proof_no]` —— 这一格是继承引用闭包唯一认的"稿在哪"。
+            if mid and fam and not (isinstance(_per_now, Mapping) and _per_now):
+                wrote = _MP_LAND.record_manuscript(
+                    new, _no_now, str(rel), root=getattr(self.store, "root", ""))
+                if not wrote.get("written"):
+                    return {"write": False, "result": {
+                        "written": False,
+                        "reason": str(wrote.get("why") or "这一格没写成")}}
                 new["manuscript_id"] = mid
                 new["manuscript_family"] = fam
                 return {"write": True, "row": new,
@@ -8211,6 +8262,82 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             problem=dict(got.get("problem") or {}))
         return out
 
+    @staticmethod
+    def _landing_shape_precheck(*, statement_full, proof_text, statement_id,
+                                label, proof_no, source_manuscript, title,
+                                plan_id, sid, wash_actor, wash_filled) -> dict:
+        """落稿前的形态预判（纯读；P3：受控拒不许先发号）。
+
+        ## 为什么要在发号之前判
+
+        2026-11-30 实测（`agentflow/temp/inherit-gaps2/REPORT.md` §4）：同一笔
+        "正文里自带一节 `## 证明`"的落稿连交三次，三次都受控拒
+        （`multiple_proof_sections`），而 `bmanuscript` 计数器从 8 被推到 11 ——
+        三个号没发出任何稿。号段守恒的修法不能是"失败回滚计数器"（那要直接改
+        `data/counters.json`，且与并发发号抢同一格），只能先判形状、后发号。
+
+        判据本体不在这里：`manuscriptform.formal_shape_problem` 是"这份稿能不能当
+        一份正式手稿"的唯一实现，来源稿的校验是 `manuscriptform.validate_manuscript`；
+        这里只按 `_land_b_manuscript` 真正要落的那份文本（`bmanuscript.render` 的
+        同一个渲染口）先跑一遍。返回 `{"problem": {}, "why": ""}` = 形状没问题。
+        """
+        from .. import bmanuscript as _BM
+        from .. import manuscriptform as _MF
+
+        source = str(source_manuscript or "")
+        if source.strip() and any(h in source for h in ("## 命题", "## 证明", "## 依赖")):
+            verdict = _MF.validate_manuscript(source)
+            if not verdict.get("ok"):
+                return {"problem": {"kind": str(verdict.get("code") or ""),
+                                    "stage": "source",
+                                    "why": str(verdict.get("why") or "")},
+                        "why": str(verdict.get("why") or "")}
+        try:
+            text = _BM.render(statement_full=statement_full, proof_text=proof_text,
+                              statement_id=str(statement_id or ""), label=label,
+                              proof_no=proof_no, plan_id=plan_id, sid=sid,
+                              wash_actor=wash_actor, wash_filled=wash_filled,
+                              title=title)
+            kind, why = _MF.formal_shape_problem(text)
+        except Exception:  # noqa: BLE001 —— 预判自己出错不该把落稿拦死（真闸在落稿里）
+            return {"problem": {}, "why": ""}
+        if kind:
+            return {"problem": {"kind": kind, "stage": "shape", "why": why}, "why": why}
+        return {"problem": {}, "why": ""}
+    def _allocate_b_manuscript_or_refuse(self, *, root, out, statement_full, proof_text,
+                                        statement_id, label, proof_no, source_manuscript,
+                                        head, from_source) -> str:
+        """发号前的形状判 + 发号（P3：受控拒不许先发号）。
+
+        形状不合格 ⇒ 把拒信写进 `out`、返回空串（调用方据此 return，一个号都不发）；
+        形状合格 ⇒ `next_manuscript_id` 发号；号发不出来也把读数写进 `out`、返回空串。
+        判据本体是 `manuscriptform.formal_shape_problem`（与真正落稿同一处），
+        渲染用的是 `bmanuscript.render`（与 `land_rewrite` 同一个渲染口）。
+        """
+        pre = self._landing_shape_precheck(
+            statement_full=statement_full, proof_text=proof_text,
+            statement_id=statement_id, label=label, proof_no=proof_no,
+            source_manuscript=source_manuscript,
+            title=(str(head.get("title") or "") if from_source else str(label or "")),
+            plan_id=str(head.get("plan_id") or ""), sid=str(head.get("sid") or ""),
+            wash_actor=str(head.get("wash_actor") or ""),
+            wash_filled=str(head.get("wash_filled") or ""))
+        if pre.get("problem"):
+            problem = dict(pre.get("problem") or {})
+            out.update(ok=False, checked=True, written=False, preserved=False,
+                       signed=False, why=str(pre.get("why") or ""), problem=problem,
+                       refused=str(problem.get("kind") or ""))
+            return ""
+        from .. import manuscriptids as _MID_ALLOC
+
+        try:
+            return _MID_ALLOC.next_manuscript_id(root, family="b-proof")
+        except Exception as exc:  # noqa: BLE001 —— 号发不出来要如实说
+            out.update(checked=False,
+                       why=(f"B 的稿号发不出来（{type(exc).__name__}: {exc}）⇒ "
+                            "这一份没有可签的载体"))
+            return ""
+
     def _land_b_manuscript(self, *, statement_id: str, statement_full: str,
                            proof_text: str, label: str = "", proof_no: int = 1,
                            path_group: int = 0,
@@ -8257,7 +8384,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         out: dict = {"ok": False, "checked": True, "path": "", "manuscript_id": "",
                      "path_group": int(path_group or 0),
                      "written": False,
-                     "preserved": False, "signed": False, "text": "",
+                     "preserved": False, "already": False, "signed": False, "text": "",
                      "sha256": "", "proof_no": 0, "preview": False,
                      "why": "", "problem": {}}
         root = getattr(getattr(self, "store", None), "root", "") or ""
@@ -8290,14 +8417,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: 优化线（`path_group >= 1`）：mid 已由调用方按路径认过；空 = 这一条路径还没有
         #: B 改写稿 ⇒ 直接发新号。绝不回退到"按命题找"（那会把两条路径合成一份稿）。
         if not mid:
-            from .. import manuscriptids as _MID_ALLOC
-
-            try:
-                mid = _MID_ALLOC.next_manuscript_id(root, family="b-proof")
-            except Exception as exc:  # noqa: BLE001 —— 号发不出来要如实说
-                out.update(checked=False,
-                           why=(f"B 的稿号发不出来（{type(exc).__name__}: {exc}）⇒ "
-                                "这一份没有可签的载体"))
+            mid = self._allocate_b_manuscript_or_refuse(
+                root=root, out=out, statement_full=statement_full, proof_text=proof_text,
+                statement_id=statement_id, label=label, proof_no=proof_no,
+                source_manuscript=source_manuscript, head=head, from_source=from_source)
+            if not mid:
                 return out
         out["manuscript_id"] = mid
         out["legacy_path"] = legacy_rel
@@ -8314,7 +8438,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 {"stmt_id": statement_id, "statement_full": statement_full,
                  "label": label, "kind": ""},
                 proof_text=proof_text, proof_manuscript=source_manuscript,
-                manuscript_id=mid, path_group=int(path_group or 0))
+                manuscript_id=mid, path_group=int(path_group or 0),
+                proof_no=int(proof_no or 0))
             if landed.get("ok"):
                 from .. import vsigns as _VS_READ
 
@@ -8330,6 +8455,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                            written=bool(landed.get("written")),
                            preserved=bool(landed.get("preserved")
                                           or not bool(landed.get("written"))),
+                           already=bool(landed.get("already")),
                            signed=bool(_block.get("found") and _block.get("signed")),
                            text=_text, why="", problem={},
                            proof_no=int(landed.get("proof_no") or 0),
@@ -8386,7 +8512,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                  "label": (str(head.get("label") or "") if from_source
                            else str(label or "")), "kind": ""},
                 proof_text=proof_text, proof_manuscript=str(out.get("path") or ""),
-                manuscript_id=mid, path_group=int(path_group or 0))
+                manuscript_id=mid, path_group=int(path_group or 0),
+                proof_no=int(proof_no or 0))
             if stamped.get("ok"):
                 _rel = str(stamped.get("manuscript_path") or out.get("path") or "")
                 try:

@@ -92,8 +92,8 @@ class _LandManuscript:
 
         sid = str(statement_id or "").strip()
         out: dict = {"ok": False, "path": "", "written": False, "preserved": False,
-                     "signed": False, "sha256": "", "sha": "", "proof_no": 0,
-                     "path_group": 0, "path_basis": "",
+                     "already": False, "signed": False, "sha256": "", "sha": "",
+                     "proof_no": 0, "path_group": 0, "path_basis": "",
                      "text": "", "why": "", "problem": {}, "refused": "",
                      "polish_route": {}}
         if not sid:
