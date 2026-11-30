@@ -8,7 +8,8 @@
 >  命题类型、原证明稿，自动注册 B 侧稿号并给出初始稿（就是原证明稿的复制版）……」
 
 ⇒ 候选面按"有没有原稿"划，不按 kind 划；概念只是 `prompt_class == "well_defined"`
-那一档。
+那一档。2026-11-30 起，非命题类连行上正文都没有时也不再读成 `draft.source="none"`：
+系统按台账原文渲染空白 b 稿（`draft.source="blank"`），`next_step` 逐支写明。
 
 ## 这一份钉什么（每条都能单独红）
 
@@ -105,14 +106,21 @@ def _candidate_problems(reading: dict) -> list[str]:
     for sid, row in rows.items():
         if row.get("prompt_class") != "well_defined":
             problems.append(f"{sid} 的 prompt_class 不是 well_defined：{row.get('prompt_class')!r}")
-        if (row.get("draft") or {}).get("available") is not False:
-            problems.append(f"{sid} 没有原稿却读成有：{row.get('draft')!r}")
-        if not str(row.get("next_step") or "").strip():
+        draft = dict(row.get("draft") or {})
+        # 2026-11-30 窄门：非命题类无源稿不是"没有原稿"，而是"系统可渲染空白 b 稿"。
+        if draft.get("available") is not True:
+            problems.append(f"{sid} 没有源稿却没读成可开空白稿：{draft!r}")
+        if str(draft.get("source") or "") != "blank":
+            problems.append(f"{sid} 的 draft.source 不是 blank：{draft!r}")
+        step = str(row.get("next_step") or "")
+        if not step.strip():
             problems.append(f"{sid} 没有 next_step")
+        if "well_defined" not in step or "prompt_status=ready" not in step:
+            problems.append(f"{sid} 的 next_step 读不出 well_defined / prompt_status=ready：{step!r}")
     own = next(r for r in rows.values() if r.get("origin") == "own_result")
     lit = next(r for r in rows.values() if r.get("origin") == "external_lit")
-    if "b-稿" not in str(own.get("next_step") or ""):
-        problems.append(f"own_result 支的 next_step 不指向落 b-稿：{own.get('next_step')!r}")
+    if "b 稿" not in str(own.get("next_step") or ""):
+        problems.append(f"own_result 支的 next_step 不指向空白 b 稿：{own.get('next_step')!r}")
     if "quote_span" not in str(lit.get("next_step") or ""):
         problems.append(f"external_lit 支的 next_step 不指向补 quote_span：{lit.get('next_step')!r}")
     if own["next_step"] == lit["next_step"]:

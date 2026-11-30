@@ -13,9 +13,9 @@
 | # | 判据 | 反真空 |
 |---|---|---|
 | a | 正控：有原稿的定理（源稿没签）⇒ 批量开 1 份 B 号稿，`source_sign="unsigned"`、初始稿 = 原证明正文的复制 | 把 `_optimization_round_enabled` 打成假 ⇒ 一份都不开、盘上不新增 |
-| b | 负控：没有原稿的概念 ⇒ 不开（`skipped_no_draft`），且 `next_step` 指向"先落 b-稿" | 给它塞一份正文 ⇒ 它立刻变成开得出来的那一条 |
+| b | 负控：没有原稿的定理 ⇒ 不开（`skipped_no_draft`），单条动作受控拒 `no_source_draft`（定理类不许拿空白稿糊弄） | 给它塞一份正文 ⇒ 它立刻变成开得出来的那一条 |
 | c | 幂等：同一轮跑两次 ⇒ 第二次 `opened=0`、`skipped_open` 点名已开的那一份，盘上不新增 | 摘掉来源记录 ⇒ 第二次又开一份（证明 `skipped_open` 量的是记录） |
-| d | 提示词分派：theorem / exhaustive 两档 `status="ready"` 且有正文；`well_defined` 是 `draft_pending` 且 `prompt==""`（业主：良定义类需再做设计） | 把 well_defined 塞一句 F 侧的话 ⇒ 红 |
+| d | 提示词分派：theorem / exhaustive / well_defined 三档 `status="ready"` 且有正文；`well_defined` 的正文逐条写着良定义性证明的四件（存在 / 与选择无关 / 范围与类型 / 无循环），并明写不改定义正文、不拿定理那套顶替（业主 2026-11-30「定义类至少在优化轮会给良定性证明」） | 把 well_defined 退回 `draft_pending` / 塞一句 F 侧的话 ⇒ 红 |
 | e | 词表只有一处：`closing.OPTIMIZATION_PROMPT_CLASSES` 与注册表的 `PROMPT_CLASSES` 逐字相同 | — |
 
 全部 tmp 工作区、零模型调用，不读写 `projects/` 与 `temp/realrun-*`。
@@ -48,16 +48,18 @@ P1 = "1. 由定义直接得到。\n2. 由 1 与假设 n ≥ 3 得结论。"
 # ------------------------------------------------------------------ 夹具
 
 def _ws(tmp_path: pathlib.Path) -> Store:
-    """一条有原稿的定理（无签）+ 一条没有原稿的概念 + B 自己的任务行。"""
+    """一条有原稿的定理（无签）+ B 自己的任务行。
+
+    没有源稿的概念走的是另一条窄门（空白 b 稿），判据在
+    `tests/test_definition_gets_a_well_defined_draft.py`；这一份只量"有原稿 ⇒ 复制"与
+    "定理没原稿 ⇒ 受控拒"两端。
+    """
     st = Store(tmp_path / "ws")
     st.init()
     (pathlib.Path(st.root) / "manuscripts" / "B").mkdir(parents=True, exist_ok=True)
     conftest.seed_statement_row(
         st, stmt_id="000000", kind="theorem", origin="own_result",
         statement_full="命题（夹具）：弦长函数不是常值。", proof_text=P1)
-    conftest.seed_statement_row(
-        st, stmt_id="000001", kind="concept", origin="own_result",
-        statement_full="定义（夹具）：夹具概念的定义正文。")
     with st.tx("tasks", actor="fixture") as tx:
         tx.upsert("tasks", S.Task(
             task_id=TASK_ID, role="B", action="run", called_by="user",
@@ -108,9 +110,8 @@ def test_a_the_round_opens_one_draft_from_an_unsigned_source(tmp_path) -> None:
     opened = opened_polish_sources(st)
     assert opened["checked"] is True and opened["count"] == 1, opened
     assert opened["by_source"] == {"stmt:000000": ["000000"]}, opened["by_source"]
-    # 概念没有原稿 ⇒ 不开，但要给出下一步
-    assert [x["stmt_id"] for x in got["skipped_no_draft"]] == ["000001"], got["skipped_no_draft"]
-    assert "b-稿" in str(got["skipped_no_draft"][0].get("next_step") or ""), got["skipped_no_draft"]
+    # 这一份夹具里没有"没有原稿"的行 ⇒ `skipped_no_draft` 是空的（不是恒真读数）
+    assert got["skipped_no_draft"] == [], got["skipped_no_draft"]
 
 
 def test_a_stubbing_the_round_off_opens_nothing(tmp_path,
@@ -129,24 +130,33 @@ def test_a_stubbing_the_round_off_opens_nothing(tmp_path,
     assert "反真空" in str(got.get("why") or ""), got
 
 
-# ================================================================ b 负控：无原稿才不开
+# ================================================================ b 负控：定理无原稿仍拒
 
-def test_b_a_concept_without_a_draft_is_not_opened_but_gets_a_next_step(tmp_path) -> None:
-    """b：概念没有良定义论证 ⇒ 不开稿（不是受控拒，是"还轮不到开"），next_step 是可执行的。"""
+def _seed_theorem_without_draft(st: Store) -> str:
+    conftest.seed_statement_row(
+        st, stmt_id="000001", kind="theorem", origin="own_result",
+        statement_full="命题（夹具）：这一条还没有证明稿。")
+    return "000001"
+
+
+def test_b_a_theorem_without_a_draft_is_not_given_a_blank_copy(tmp_path) -> None:
+    """b：定理没有原稿 ⇒ 不开稿（`skipped_no_draft`），且 `next_step` 指向产出方落稿。"""
     st = _ws(tmp_path)
+    sid = _seed_theorem_without_draft(st)
     got = _round(st)
     skipped = {str(x["stmt_id"]): x for x in got["skipped_no_draft"]}
-    assert set(skipped) == {"000001"}, skipped
-    assert "没有可复制的原稿" in str(skipped["000001"].get("why") or ""), skipped
-    assert "ingest_manuscript" in str(skipped["000001"].get("next_step") or ""), skipped
-    assert all(str(x["stmt_id"]) != "000001" for x in got["opened"]), got["opened"]
+    assert set(skipped) == {sid}, skipped
+    assert "没有可复制的原稿" in str(skipped[sid].get("why") or ""), skipped
+    assert "产出方落稿" in str(skipped[sid].get("next_step") or ""), skipped
+    assert all(str(x["stmt_id"]) != sid for x in got["opened"]), got["opened"]
 
 
-def test_b_the_action_itself_refuses_only_when_there_is_no_source(tmp_path) -> None:
-    """b 的第二半（无源稿才拒）：单条动作这一档是 `no_source_draft`，不是"没签"。"""
+def test_b_the_action_itself_refuses_a_theorem_without_a_source(tmp_path) -> None:
+    """b 的第二半（定理无源稿才拒）：单条动作这一档是 `no_source_draft`，不是"没签"。"""
     st = _ws(tmp_path)
+    sid = _seed_theorem_without_draft(st)
     with CND.calling_as(TASK_ID, "B"):
-        got = _b(st).open_polish_copy(statement_id="000001")
+        got = _b(st).open_polish_copy(statement_id=sid)
     assert got.get("ok") is False, got
     assert got.get("refused") == "no_source_draft", got
     assert "没有可复制的原稿" in str(got.get("why") or ""), got
@@ -198,26 +208,53 @@ def test_d_the_two_ready_prompts_say_what_to_optimize() -> None:
         assert "signed" in one["done_when"], one["done_when"]
 
 
-def test_d_well_defined_is_still_a_draft_not_a_prompt() -> None:
-    """d：良定义档不落（业主「良定义类需再做设计」）⇒ `draft_pending` 且正文为空。"""
+#: 良定义档必须逐条写到的四件（与 `conceptrows.well_definedness_reading` 的既有稿形
+#: 同源：量词域非空 / 判定与代表元无关 / 无循环）。
+_WELL_DEFINED_REQUIREMENTS: tuple[str, ...] = ("存在", "与选择无关", "范围", "无循环")
+
+
+def _well_defined_problems(prompt: dict) -> list[str]:
+    """良定义档的判据（绿 = 空列表）：ready、正文非空、四件逐条在、边界写清。
+
+    两个用例调同一把尺子：正控在真注册表上必须空，反真空的桩上必须非空。
+    """
+    problems: list[str] = []
+    if prompt.get("status") != "ready":
+        problems.append(f"status 不是 ready：{prompt.get('status')!r}")
+    text = str(prompt.get("prompt") or "")
+    if not text.strip():
+        problems.append("良定义档没有提示词正文（只有草案）")
+    for word in _WELL_DEFINED_REQUIREMENTS:
+        if word not in text:
+            problems.append(f"正文里没有「{word}」这一件")
+    if "一个字节不动" not in text:
+        problems.append("正文没有写「定义正文一个字节不动」")
+    if "不是重证定义" not in text:
+        problems.append("正文没有与「重证定义 / 定理证明」划界")
+    if "把证明写清楚" in text:
+        problems.append("正文里出现了 F 侧「把证明写清楚」那套原话")
+    if "这个定义有用" not in text:
+        problems.append("正文没有把「定义有用 / 重要」排除在外")
+    return problems
+
+
+def test_d_well_defined_is_a_ready_prompt_with_the_four_requirements() -> None:
+    """d：良定义档已落（2026-11-30 业主「定义类至少在优化轮会给良定性证明」）。"""
     got = OP.optimization_prompt("well_defined")
-    assert got["status"] == "draft_pending", got["status"]
-    assert got["prompt"] == "", got["prompt"]
+    problems = _well_defined_problems(got)
+    assert problems == [], "；".join(problems)
     assert "良定义" in got["goal"], got["goal"]
+    assert "optimized=true" in got["done_when"], got["done_when"]
 
 
-def test_d_stuffing_an_f_style_prompt_into_well_defined_turns_it_red() -> None:
-    """d 反真空：给良定义档塞一句 F 侧的话（"把证明写清楚"）⇒ 上面那条判据当场红。"""
-    stubbed = dict(OP.PROMPTS["well_defined"])
-    stubbed.update(status="ready", prompt="把证明写清楚：每步给理由。")
-    assert stubbed["prompt"] != "" and stubbed["status"] == "ready", stubbed
-    # 同一把尺子（上面那条判据的三句）在桩上必须红
-    problems = []
-    if stubbed["status"] != "draft_pending":
-        problems.append("status 不再是 draft_pending")
-    if stubbed["prompt"]:
-        problems.append("良定义档出现了提示词正文")
-    assert problems, "塞回去之后判据没红 ⇒ 这条反真空失效"
+def test_d_reverting_well_defined_to_draft_pending_turns_it_red() -> None:
+    """d 反真空：退回 `draft_pending` / 只塞一句 F 侧的话 ⇒ 上面那把尺子当场红。"""
+    reverted = dict(OP.PROMPTS["well_defined"])
+    reverted.update(status="draft_pending", prompt="")
+    assert _well_defined_problems(reverted), "退回草案竟然还绿 ⇒ 这条反真空失效"
+    stuffed = dict(OP.PROMPTS["well_defined"])
+    stuffed.update(status="ready", prompt="把证明写清楚：每步给理由。")
+    assert _well_defined_problems(stuffed), "拿 F 侧那套顶替竟然还绿 ⇒ 这条反真空失效"
 
 
 def test_d_an_unknown_class_is_not_silently_a_theorem() -> None:

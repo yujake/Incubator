@@ -80,8 +80,10 @@ _PATTERNS = (
 _EDITS = (
     ("agent_b/optimize_prompts.py", "`reports/b-proof-<B稿号>.md`",
      ("`manuscripts/B/b-proof-<B稿号>.md`",), 1),
-    ("agent_b/optimize_prompts.py", "`reports/b-proof-<号>.md`）。概念",
-     ("`manuscripts/B/b-proof-<号>.md`）。概念",), 1),
+    # 2026-11-30（p352）：定义那一档的正文被重写成「`## 命题` 是定义正文（只读…」，
+    # 落点那半句跟着变；这里登记的仍是同一个落点（B 侧优化稿目录），只把锚点对到现文。
+    ("agent_b/optimize_prompts.py", "`reports/b-proof-<B稿号>.md`：`## 命题` 是定义正文",
+     ("`manuscripts/B/b-proof-<B稿号>.md`：`## 命题` 是定义正文",), 1),
     ("agent_b/stage_two.py", "在 `reports/b-proof-*.md` 副本上",
      ("在 `manuscripts/B/b-proof-*.md` 副本上",), 1),
     ("agent_loop.py", "先补 `reports/e-num-", ("先补 `manuscripts/E/e-num-",), 1),
