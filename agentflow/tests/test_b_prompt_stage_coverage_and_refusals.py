@@ -78,7 +78,7 @@ MATRIX: tuple[tuple[str, tuple[str, ...], str], ...] = (
      "specs/b.py（policy：等级按凭据）/ specs/b_ingest_policy.py::TIER_AUTHORITY"),
     ("依赖面", (
         "洗的时候顺手核一遍 `## 依赖`",
-        "不强求非空"),
+        "尽力补是义务"),
      "specs/b_ingest_policy.py::STAGE_TWO_AUTHORITY"),
     ("欠优化不能收工", (
         "欠优化不能收工",
@@ -180,7 +180,7 @@ def test_a2_the_optimization_tier_prompts_carry_the_same_workway() -> None:
             blob = "\n".join(str(one.get(k) or "")
                              for k in ("goal", "prompt", "done_when", "deps"))
             for needle in ("判「优化好了」只看三件可复核的事",
-                           "依赖面要顺手核一遍"):
+                           "依赖面要尽力补"):
                 if needle not in blob:
                     bad.append(f"{cls} 档没有「{needle}」")
         return bad
@@ -196,7 +196,7 @@ def test_a2_the_optimization_tier_prompts_carry_the_same_workway() -> None:
     stub = {k: dict(v) for k, v in OP.PROMPTS.items()}
     stub["exhaustive"].pop("deps", None)
     stub["exhaustive"]["prompt"] = str(
-        stub["exhaustive"].get("prompt") or "").replace("依赖面要顺手核一遍", "")
+        stub["exhaustive"].get("prompt") or "").replace("依赖面要尽力补", "")
     assert any(p.startswith("exhaustive") for p in problems(stub)), problems(stub)
 
 

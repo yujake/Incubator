@@ -1976,6 +1976,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p352", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p352（2026-11-30）：真机前七条确认落地 —— B 的九段工作方式在渲染面齐备（补「欠优化不能收工」、删「这是纪律，不是闸」）；四封拒信的下一步改到 B 真能走的路上；优化时补依赖面（不强求非空）；定义类无源稿开空白 b 稿给良定性四件；归属不明单列 attribution_unknown；键集未变"},
+    {"version": "p353", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p353（2026-11-30）：把「优化时补依赖面」改成业主的原意 —— 正文每处「根据 X」都先去台账查一遍（尽力补是义务），查不到留空是尽力之后的妥协；只改提示词侧，不新增读数；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

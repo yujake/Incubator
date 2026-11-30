@@ -50,9 +50,9 @@ import conftest
 #: a 的逐字锚点（渲染面那一句，见 `specs/b_ingest_policy.STAGE_TWO_AUTHORITY`）。
 TEACH_ANCHOR = "洗的时候顺手核一遍 `## 依赖`"
 #: b 的逐字锚点（`specs/b.py` 的证伪论证稿那一句，既有口径）。
-EMPTY_ANCHOR = "形式要有、可为空"
+EMPTY_ANCHOR = "可为空"
 #: c 的逐字锚点（`optimize_prompts._DEPS_COMMON`）。
-OPT_ANCHOR = "依赖面要顺手核一遍"
+OPT_ANCHOR = "依赖面要尽力补"
 
 PROP = "设 f 在 [0,1] 上连续；则 f 在该区间上一致连续。"
 BODY1 = "由定义：任取 x,y ∈ [0,1]，按连续性展开即得。"
@@ -73,7 +73,7 @@ def _supplement_teach_problems(text: str) -> list[str]:
     out: list[str] = []
     if TEACH_ANCHOR not in text:
         out.append("渲染面里没有「洗的时候顺手核一遍 `## 依赖`」这一句")
-    for word in ("缺的补进去", "号写错的改成真正的那一条"):
+    for word in ("在册就补进那一节", "查这一步是你的义务"):
         if word not in text:
             out.append(f"渲染面里没有「{word}」")
     return out
@@ -84,8 +84,8 @@ def _empty_ok_problems(text: str) -> list[str]:
     out: list[str] = []
     if EMPTY_ANCHOR not in text:
         out.append("渲染面里没有「形式要有、可为空」")
-    if "不强求非空" not in text:
-        out.append("渲染面里没有「不强求非空」")
+    if "尽力补是义务" not in text or "空是尽力之后的妥协" not in text:
+        out.append("渲染面里没有「尽力补是义务 / 空是妥协」这两句")
     return out
 
 
@@ -98,8 +98,8 @@ def _tier_deps_problems(tiers: dict) -> list[str]:
                          for k in ("goal", "inputs", "prompt", "done_when", "deps"))
         if "依赖面" not in blob:
             out.append(f"{cls} 档没有「依赖面」这一项")
-        if "不强求非空" not in blob:
-            out.append(f"{cls} 档没有写「不强求非空」")
+        if "尽力补是义务" not in blob:
+            out.append(f"{cls} 档没有写「尽力补是义务」")
     return out
 
 
