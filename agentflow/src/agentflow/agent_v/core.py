@@ -3224,6 +3224,10 @@ class AgentV:
 
             sign = dict(wb.get("vsign") or {})
             land = dict(wb.get("land") or {})
+            # 签文件那一份 doc（`vsign/1`）：签 id（路径）、签于、判词都从它读 ——
+            # 不在这里另拼一份"签"。业主 2026-12-01：通知正文要带齐
+            # 稿路径 / 正文 sha / 签 id 与时刻 / 判词「成立」/「无须再送审」。
+            doc = dict(sign.get("sign") or {})
             got = _VRV.deliver_signed(
                 self.store, root=self.workspace_root,
                 manuscript=str(manuscript or row.get("manuscript") or ""),
@@ -3233,9 +3237,13 @@ class AgentV:
                 verification_id=str(row.get("verification_id") or ""),
                 streak=int(issuance.get("streak") or 0),
                 need=int(issuance.get("need") or VR.SIGN_STREAK_NEED),
-                by=str(land.get("by") or sign.get("by") or ""),
+                by=str(land.get("by") or doc.get("written_by") or sign.get("by") or ""),
                 review_call=str(issuance.get("review_call")
                                 or row.get("review_call") or ""),
+                sign_at=str(doc.get("at")
+                            or (doc.get("envelope") or {}).get("at") or ""),
+                verdict=str(doc.get("verdict") or row.get("verdict") or "成立"),
+                label=str(row.get("label") or ""),
                 actor=str(self.actor or "agent-V"))
             self._emit(f"verify_proof({statement_id or '未在册'})：签好的稿交付 "
                        f"{got.get('state') or '（没投）'}（{got.get('reason') or ''}）")

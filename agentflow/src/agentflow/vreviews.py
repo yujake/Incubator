@@ -423,45 +423,79 @@ def _conductor_for(store: Any) -> Any:
     return cached_conductor(store)
 
 
+#: 投递结论的三态（与 `state` 的机械档分开：`state` 说"开项那一步走到了哪"，本格说
+#: "这一条通知送到了没有"）。三个取值缺一就会出现"没人投"与"投了没人读"同形：
+#: - `delivered`：收件人名下真有这一条（`existing=True` 也算 —— 它已经在板上）；
+#: - `undeliverable_named`：读得到该投给谁、但读不到收件人（父号为空 /
+#:   只给了编号没给角色）—— 通知没有静默丢：投给谁、稿与正文 sha 都写进 `reason`；
+#: - `unknown`：这一格没查成（没有主控 / 开项抛了）—— 不是「没送到」也不是「送到了」。
+DELIVERY_RECEIPTS: tuple[str, ...] = ("delivered", "undeliverable_named", "unknown")
+
+#: `state`（机械档）⇒ `receipt`（三态结论）的唯一映射。别处不许再写第二份映射。
+_RECEIPT_OF: dict[str, str] = {
+    "dispatched": "delivered",
+    "undelivered": "undeliverable_named",
+    "pending": "unknown",
+    "error": "unknown",
+}
+
+
+def delivery_receipt(state: Any) -> str:
+    """把 `state` 折成三态收据；词表外的 state 一律 `unknown`（不猜成送到）。"""
+    return _RECEIPT_OF.get(str(state or ""), "unknown")
+
+
 def _deliver(store: Any, root: str | Path, *, key: str, summary: str,
              detail: str, role_hint: str = "", actor: str = "agent-V",
-             depth: int = 1) -> dict[str, Any]:
-    """开一条不要求 ack 的 notice 板项 + 写 detail（V 稿 / 签好的稿共用）。"""
+             depth: int = 1, dedupe: bool = True,
+             context: str = "") -> dict[str, Any]:
+    """开一条不要求 ack 的 notice 板项 + 写 detail（V 稿 / 签好的稿共用）。
+
+    `dedupe=False` 是「签落」那一档：业主 2026-12-01 裁定「幂等是没必要的」——
+    有 finding ⇒ 产出侧会改稿（sha 变）；签落了 ⇒ 产出侧 final、不会再送审。
+    状态机已经保证了"一次签落只发生一次"，所以这一档照开、不去重；
+    打回那一档（`deliver_review`）仍按 `key` 去重（同一次判定只该有一条 V 稿）。
+    """
     out: dict[str, Any] = {
-        "checked": False, "state": "", "item_id": "", "key": key,
+        "checked": False, "state": "", "receipt": "unknown", "item_id": "", "key": key,
         "role": "", "parent_task_id": "", "reason": "",
         "detail_path": "", "existing": False,
     }
     conductor = _conductor_for(store)
     if conductor is None:
-        out.update(state="pending", reason="这一趟没有已装配的主控 ⇒ 板项开不了"
-                                            "（不是「已经送到」）")
+        out.update(state="pending", receipt=delivery_receipt("pending"),
+                   reason="这一趟没有已装配的主控 ⇒ 板项开不了"
+                          "（不是「已经送到」，也不是「没送到」）")
         return out
     from . import conductor as _CND
 
     parent_id, parent_role = _CND.current_parent()
     if not str(parent_id or ""):
-        out.update(state="undelivered",
-                   reason="这一趟调用不在任何召唤里（`current_parent` 是空）⇒ "
-                          "读不到被审者；不拿「谁醒着」当收件人")
+        out.update(state="undelivered", receipt=delivery_receipt("undelivered"),
+                   reason=("这一趟调用不在任何召唤里（`current_parent` 是空）⇒ "
+                           "读不到该通知谁；不拿「谁醒着」当收件人"
+                           + (f"（{context}）" if context else "")))
         return out
     role = str(parent_role or role_hint or "")
     out.update(role=role, parent_task_id=str(parent_id))
     if not role:
-        out.update(state="undelivered",
-                   reason="读不到被审者的角色（`current_parent` 只给了编号）⇒ "
-                          "不拿一个默认角色去猜收件人")
+        out.update(state="undelivered", receipt=delivery_receipt("undelivered"),
+                   reason=(f"读不到召唤者 {parent_id} 的角色（`current_parent` 只给了编号）⇒ "
+                           "不拿一个默认角色去猜收件人"
+                           + (f"（{context}）" if context else "")))
         return out
-    try:
-        board = [dict(r) for r in conductor._board_rows()]
-    except Exception:  # noqa: BLE001 —— 读不成就不去重（宁多一条，不静默丢）
-        board = []
-    have = next((r for r in board if str(r.get("input_key") or "") == key), None)
-    if have is not None:
-        out.update(checked=True, state="dispatched", existing=True,
-                   item_id=str(have.get("task_id") or ""),
-                   reason=f"这一条已经在板上（{have.get('task_id') or '没读到编号'}）⇒ 不重开")
-        return out
+    if dedupe:
+        try:
+            board = [dict(r) for r in conductor._board_rows()]
+        except Exception:  # noqa: BLE001 —— 读不成就不去重（宁多一条，不静默丢）
+            board = []
+        have = next((r for r in board if str(r.get("input_key") or "") == key), None)
+        if have is not None:
+            out.update(checked=True, state="dispatched",
+                       receipt=delivery_receipt("dispatched"), existing=True,
+                       item_id=str(have.get("task_id") or ""),
+                       reason=f"这一条已经在板上（{have.get('task_id') or '没读到编号'}）⇒ 不重开")
+            return out
     try:
         item_id = conductor.open_item(
             kind="notice", role=role, expects="ack", action="notice",
@@ -469,10 +503,11 @@ def _deliver(store: Any, root: str | Path, *, key: str, summary: str,
             depth=max(1, int(depth or 1)), input_key=key)
         got, problem = conductor.set_item_detail(item_id, detail)
     except Exception as exc:  # noqa: BLE001 —— 投递失败是框架失败，不许带走判定
-        out.update(state="error",
+        out.update(state="error", receipt=delivery_receipt("error"),
                    reason=f"板项没开成（{type(exc).__name__}: {exc}）")
         return out
     out.update(checked=bool(got), state=("dispatched" if got else "pending"),
+               receipt=delivery_receipt("dispatched" if got else "pending"),
                item_id=str(item_id), detail_path=str(detail or ""),
                reason=(str(problem) if problem else
                        f"已投给 {parent_id} 的板项 {item_id}"))
@@ -515,17 +550,47 @@ def deliver_signed(store: Any, *, root: str | Path, manuscript: str,
                    proof_sha256: str, sign_rel: str, ledger: str,
                    verification_id: str, streak: int, need: int,
                    by: str = "", review_call: str = "",
+                   sign_at: str = "", verdict: str = "", label: str = "",
                    actor: str = "agent-V", depth: int = 1) -> dict[str, Any]:
-    """把签好的稿作为 notice 交给送审者（不要求 ack）。"""
-    key = f"{SIGNED_PREFIX}{review_call or str(proof_sha256)[:16] or 'unknown'}"
+    """签落这一刻 ⇒ 通知召唤者（`current_parent`，通常就是作者 F）一条 notice。
+
+    ## 业主裁定（2026-12-01，逐字）
+
+    「F 侧必须能看到 V 签落了，至少系统帮忙通知一声（毕竟发 V 签时没有 finding
+    报告可能 F 不知道）」／「V 发签时通知父代理，不只针对角色 F」／
+    「幂等是没必要的（有 finding ⇒ 产出侧改稿；签落 ⇒ 产出侧 final 不再送审）」。
+
+    所以这里做三件事，别的都不做：
+
+    1. 收件人 = 这一趟 V 任务的召唤者，与打回那两档（`deliver_review` /
+       `agent_loop.deliver_v_verdicts`）同一个取法：`conductor.current_parent()`。
+       不硬编码 "F"；父号为空 ⇒ 读数说清"该投给谁读不到"（`receipt` 三态），不静默丢。
+    2. 正文带齐五样：稿路径 / 正文 sha / 签 id 与时刻 / 判词「成立」/ 「无须再送审」。
+       少哪一样，读的人就少一条能自己核对的事实（这正是"F 不知道签落了"的成因）。
+    3. 不去重：`dedupe=False`。签落是事件；状态机已经保证同一份正文签落一次
+       （有 finding ⇒ 改稿换 sha；签落 ⇒ final 不再送审），所以不需要再拿
+       (稿路径, 正文 sha) 造一个幂等键 —— 那个键只会在两个父共用一份稿时把通知吞掉。
+
+    三态收据：`receipt` ∈ `delivered` / `undeliverable_named` / `unknown`（见 `_deliver`）。
+    """
     detail = (
         f"V 已经把签签进稿里：`{manuscript}`\n"
+        f"- 稿路径：`{manuscript}`\n"
         f"- 正文 sha256：`{proof_sha256}`\n"
-        f"- 签文件：`{sign_rel or '（没读到）'}`\n"
-        f"- 门槛：由框架按这一趟送审自己数（这一签已到位）\n"
-        f"- 落签者：{by or '（没读到）'}\n"
-        f"- 台账：`{ledger}#{verification_id}`\n"
-        "这一份稿已经签好，可以直接交给 B 收录（按正文 sha 认领）。\n"
+        f"- 签 id：`{sign_rel or '（没读到签文件）'}`"
+        f"{'' if not label else f'（{label}）'}\n"
+        f"- 签于：{sign_at or '（没读到时刻）'}\n"
+        f"- 判词：{verdict or '成立'}（零 finding）\n"
+        f"- 落签者：{by or '（没读到）'}；台账：`{ledger}#{verification_id}`\n"
+        f"- 门槛：{int(streak or 0)}/{int(need or 0)}（由框架按这一趟送审自己数，这一签已到位）\n"
+        "结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；"
+        "下一步是交给 B 收录（按正文 sha 认领）。\n"
     )
-    return _deliver(store, root, key=key, summary="V 签好的稿",
-                    detail=detail, role_hint="", actor=actor, depth=depth)
+    return _deliver(
+        store, root, key=f"{SIGNED_PREFIX}{review_call or str(proof_sha256)[:16] or 'unknown'}",
+        summary=f"V 已落签：{label or manuscript}（无须再送审）",
+        detail=detail, role_hint="", actor=actor, depth=depth,
+        # 业主 2026-12-01：「幂等是没必要的」⇒ 签落这一档照开，不按 key 去重。
+        dedupe=False,
+        context=f"签落通知：稿 `{manuscript}`、正文 sha `{proof_sha256}`、"
+                f"签 `{sign_rel or '（没读到）'}`")

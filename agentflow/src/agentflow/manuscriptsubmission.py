@@ -116,14 +116,35 @@ def _proof_sha(text: str) -> str:
     return _PR.proof_sha(text)
 
 
+#: 签状态的三态（业主 2026-12-01：「读不到 ⇒ unknown（不折成未签）」）。
+#: 词表只有这一处；`sign_state_of` 是读一份 `submission_reading` 的唯一判据。
+SIGN_SIGNED = "signed"
+SIGN_UNSIGNED = "unsigned"
+SIGN_UNKNOWN = "unknown"
+SIGN_STATES: tuple[str, ...] = (SIGN_SIGNED, SIGN_UNSIGNED, SIGN_UNKNOWN)
+
+
 def _sign_reading(root: Any, body_sha: str) -> dict[str, Any]:
-    """V 的颁发表里那一份签（逐份文件；`issued.json` 只是派生归档，不拿它下结论）。"""
+    """V 的颁发表里那一份签（逐份文件；`issued.json` 只是派生归档，不拿它下结论）。
+
+    `state` 是签状态的三态，判据只有这一处：
+
+    - `signed`：签文件在、复算通过（`recomputable`）—— 盘上那份签能自证；
+    - `unsigned`：查过了、盘上没有这一份正文的签（`checked=True, found=False`）；
+    - `unknown`：没查成（签表读不出来 / 没有可查的正文 sha），或者签文件在而复算
+      不上（那是"签与台账对不上"的冲突，不是"没签"）。
+
+    改前 `signed` 是裸 bool，`unknown` 与 `unsigned` 都落成 `False` —— F 读它的读口
+    会把"我没查成"读成"这份稿没签"，于是又去送审一遍。
+    """
     from . import vsigns as _VS
 
     sha = str(body_sha or "").strip().lower()
     if len(sha) != 64:
         return {"checked": False, "found": False, "signed": False, "sign": {},
-                "sign_sha": "", "at": "", "why": "没有可查的正文 sha"}
+                "sign_sha": "", "at": "", "state": SIGN_UNKNOWN,
+                "artifact_sha": "",
+                "why": "没有可查的正文 sha ⇒ 签状态 unknown（不是「没签」）"}
     got = _VS.credential_reading(root, sha)
     doc = dict(got.get("sign") or {})
     sign_sha = ""
@@ -133,14 +154,40 @@ def _sign_reading(root: Any, body_sha: str) -> dict[str, Any]:
             sign_sha = hashlib.sha256((Path(str(root)) / path).read_bytes()).hexdigest()
         except OSError:
             sign_sha = ""
+    checked = bool(got.get("checked"))
+    found = bool(got.get("found"))
+    recomputable = bool(got.get("recomputable"))
+    if found and recomputable:
+        state = SIGN_SIGNED
+    elif checked and not found:
+        state = SIGN_UNSIGNED
+    else:
+        state = SIGN_UNKNOWN
     return {
-        "checked": bool(got.get("checked")), "found": bool(got.get("found")),
-        "signed": bool(doc) and bool(got.get("recomputable")),
-        "recomputable": bool(got.get("recomputable")),
+        "checked": checked, "found": found,
+        "signed": state == SIGN_SIGNED,
+        "recomputable": recomputable,
         "sign": doc, "sign_sha": sign_sha, "at": str(doc.get("at") or ""),
         "artifact_sha": str(got.get("artifact_sha") or ""),
+        "state": state,
         "why": str(got.get("why") or ""),
     }
+
+
+def sign_state_of(reading: Mapping[str, Any]) -> str:
+    """一份 `submission_reading` 的签状态 `signed` / `unsigned` / `unknown`（唯一判据）。
+
+    判据落在那一格的值上：`True` ⇒ signed、`False` ⇒ unsigned、`None` ⇒ unknown。
+    为什么让它算一个函数而不是各调用点自己 `if reading["signed"]:`：`bool(None)` 是
+    `False`，把 unknown 读成 unsigned 只需要一次不经意的 `if` —— 那是本仓最贵的缺陷
+    形态（"没查成"冒充"查过了、没有"）。要判签，就调这一处。
+    """
+    value = (reading or {}).get("signed")
+    if value is True:
+        return SIGN_SIGNED
+    if value is False:
+        return SIGN_UNSIGNED
+    return SIGN_UNKNOWN
 
 
 def _read_tasks(store: Any) -> tuple[list[dict[str, Any]], str]:
@@ -616,7 +663,8 @@ def submission_reading(store: Any, root: Any, *, manuscript: Any = "",
             signed_sha = ""
     sign = _sign_reading(root, signed_sha) if signed_sha else {
         "checked": False, "found": False, "signed": False, "sign": {},
-        "sign_sha": "", "at": "", "why": "没有正文 sha ⇒ 签查不了"}
+        "sign_sha": "", "at": "", "artifact_sha": "", "state": SIGN_UNKNOWN,
+        "why": "没有正文 sha ⇒ 签查不了（unknown，不是「没签」）"}
     role = str(prod.get("producer_role") or UNKNOWN)
     if rec:
         # 记号自己带着 `via`（三条路各写各的）；老记号没有这一格 ⇒
@@ -633,7 +681,14 @@ def submission_reading(store: Any, root: Any, *, manuscript: Any = "",
         "producer_code": str(producer_code or prod.get("producer_code") or ""),
         "state": state, "submitted_at": str(rec.get("submitted_at") or ""),
         "via": via,
-        "signed": bool(sign.get("signed")),
+        # 签状态是三态（业主 2026-12-01）：
+        #   True  ⇒ 已签（签文件在且复算通过）
+        #   False ⇒ 查过了、盘上没有这一份正文的签
+        #   None  ⇒ 没查成（unknown）—— 绝不折成 False
+        # 为什么不加一格 `sign_state`：`returns` 会被拼进模型面（`tools/base.py`），
+        # 改它就是改模型可见文本；而"unknown"作为第三态在这一格里是值，不是新键。
+        "signed": (True if sign.get("state") == SIGN_SIGNED
+                   else (None if sign.get("state") == SIGN_UNKNOWN else False)),
         "signed_sha": str(sign.get("artifact_sha") or signed_sha),
         "sign_sha": str(sign.get("sign_sha") or ""),
         "sign_at": str(sign.get("at") or ""),
@@ -664,4 +719,13 @@ def submission_reading(store: Any, root: Any, *, manuscript: Any = "",
     else:
         out["why"] = (f"已提交（族={family or '（老记号没写族）'}，via={via}，"
                       f"submitted_at={out['submitted_at'] or '未记录'}）")
+    # 签状态的那一句放在 `why` 最前面（`why` 是读的人先看到的那一格）：
+    # 三态逐字写出来，于是"没查成"在读面上与"没签"长得不一样；unknown 另进 `problems`
+    # （"没读成"不许静默 —— 与 `ambiguous` 那一档同一条纪律）。
+    _sign_state = sign_state_of(out)
+    out["why"] = f"签状态 {_sign_state}：{out['why']}"
+    if _sign_state == SIGN_UNKNOWN:
+        out["problems"].append(
+            f"签状态没读成（{sign.get('why') or '没有读数'}）⇒ unknown，不是「没签」"
+            f"（正文 sha `{out['signed_sha'] or '（没读到）'}`）")
     return out
