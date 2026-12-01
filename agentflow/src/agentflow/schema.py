@@ -3606,6 +3606,13 @@ class UsageEntry:
     attempts: int = 1
     at: str = ""
     note: str = ""
+    #: 输入里命中前缀缓存的那一部分（上游 `usage.prompt_cache_hit_tokens`）。
+    #: 三态：`None` = 上游没报这一格（不是 0），`0` = 明说零命中，正数 = 命中量。
+    #: 它此前只活在 `note=cache=billed;in_hit=…`（那是单价，不是 token 数）与会话事件里，
+    #: 账本自己算不出命中率 ⇒ 只能拿事件流反推（2026-12-02 业主裁定：补两格）。
+    cache_hit_tokens: int | None = None
+    #: 输入里未命中前缀缓存的那一部分（上游 `usage.prompt_cache_miss_tokens`）。三态同上。
+    cache_miss_tokens: int | None = None
     #: 幂等键：同一个非空值在整张表里只能出现一次。
     #: 空串 = "这一行没有幂等身份"（历史行、以及直接调 `TokenMeter.charge` 的行），
     #: 不受唯一性约束 —— 把它也算进唯一性会让所有历史行互相冲突、整表提交炸掉。
@@ -3632,6 +3639,15 @@ class UsageEntry:
                 f"tokens_total={self.tokens_total} 小于 tokens_in+tokens_out="
                 f"{self.tokens_in + self.tokens_out}（总量口径必须覆盖分项）"
             )
+        #: 缓存两格的三态：`None` = 上游没报（不折成 0），非负整数 = 真读数。
+        for name, value in (("cache_hit_tokens", self.cache_hit_tokens),
+                            ("cache_miss_tokens", self.cache_miss_tokens)):
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} 必须是非负整数或 None，收到 {value!r}")
+            if value < 0:
+                raise ValueError(f"{name} 不能为负（收到 {value}）")
         if not str(self.at or "").strip():
             raise ValueError("at 不能为空（没有时间戳的账目无法按时间对账）")
         if self.tokens_total == 0 and self.usd == 0 and not str(self.note or "").strip():

@@ -809,8 +809,93 @@ def _manuscript_owner_row(*, store: Any, rel: str = "",
     return out
 
 
+#: `registration_gap` 的 `claim_source`：这一行的"是哪一份稿"是按正文 sha 认出来的。
+CLAIM_BY_SHA = "proof_sha256"
+
+
+def _manuscript_of_body_sha(*, root: str | Path, proof_sha: str) -> dict[str, Any]:
+    """这一份被签的正文（sha）属于哪一份稿：V 的台账逐行记着"审的是哪份稿"。
+
+    ## 为什么需要这一格（B-OWED，2026-12-02，真机 `projects/paper-rewrite-2`）
+
+    现场：`b-register@000001@c2924780…` 停在 `item_state=seen` 收不了口，而同一份
+    正文早在 20:16:14 就收录进 `000010#p1` 了（台账里 5 条「成立」、行上正文与
+    reviewed 都在）。为什么认不出：键里那个 `000001` 是稿号，而 `statements` 里
+    也真有一条 `stmt_id=000001` 的行 ⇒ 只给号时"两个号段"都命中 ⇒ `registration_gap`
+    按设计判 `ambiguous` + `gap=True`（这一档是对的：不许拿别人的行冒充"已收录"）。
+    而收工对账（`reconcile_registrations`）恰好只给号、不给稿路径 ⇒ 这条义务永远
+    清不掉，收工门于是永久报一条已经办完的欠账。
+
+    号会撞，正文 sha 不会：一条 sha 只对应一份正文。V 的台账行里同时有
+    `proof_sha256`、`manuscript` 与 `stmt_id` ⇒ 有 sha 就把"哪一份稿"认出来，再交给
+    既有的"按稿认行"（`_manuscript_owner_row`，唯一实现）去认那一行 —— 本函数不
+    另写一份"稿归哪条命题"的判据。
+
+    ## 三态
+
+    - 没给工作区根 / 没给 sha ⇒ `checked=False`（"这一格没查成"，不是"没有这一份稿"）；
+    - 查成了而没有一行盖着这个 sha ⇒ `found=False` + 理由（"这份正文没有台账行"，
+      不是"已经收录了"）；
+    - 同一个 sha 在台账里指向两份不同的稿 ⇒ `found=False` + 理由（真二义，不猜）。
+
+    返回 `{checked, found, manuscript, stmt_id, proof_no, why}`。
+    """
+    out: dict[str, Any] = {"checked": False, "found": False, "manuscript": "",
+                           "stmt_id": "", "proof_no": None, "why": ""}
+    sha = str(proof_sha or "").strip().lower()
+    if not str(root or "").strip():
+        out["why"] = ("没有工作区根 ⇒ 读不到 V 台账（认不出这一份正文属于哪一份稿；"
+                      "按号问会掉进「两个号段都命中」，所以不猜）")
+        return out
+    if not sha:
+        out["why"] = "没有正文 sha ⇒ 认不出这一份正文属于哪一份稿（不猜）"
+        return out
+    from . import jsonlfile as _JF
+    from . import verifications as _VR
+
+    base = _VR.verifications_dir(root)
+    if not base.is_dir():
+        out["why"] = (f"`{base}` 不在盘上 ⇒ 没有可读的 V 台账（不是「这份正文没有台账行」）")
+        return out
+    out["checked"] = True
+    files = sorted(base.glob("*.jsonl"))
+    # 未在册那一档的落点是 `verifications/pending/<正文 sha>.jsonl`：文件名就是 sha，
+    # 直接点开那一份即可，不必把整个 pending 目录扫一遍。
+    pending = base / _VR.PENDING_DIR_NAME / f"{sha}.jsonl"
+    if pending.is_file():
+        files.append(pending)
+    hits: list[dict[str, Any]] = []
+    for path in files:
+        rows, _bad = _JF.read_jsonl(path)
+        for row in rows:
+            if str(row.get("proof_sha256") or "").strip().lower() == sha:
+                hits.append(dict(row))
+    if not hits:
+        out["why"] = (f"`{base.name}/` 里没有一行盖着 sha={sha[:12]}… ⇒ 这份正文没有"
+                      "台账行（不是「已经收录了」）")
+        return out
+    rels = sorted({str(h.get("manuscript") or "").strip().replace("\\", "/")
+                   for h in hits if str(h.get("manuscript") or "").strip()})
+    if len(rels) > 1:
+        out["why"] = (f"sha={sha[:12]}… 在台账里同时指向 {len(rels)} 份稿（{rels}）"
+                      " ⇒ 认不出是哪一份（不猜）")
+        return out
+    first = hits[0]
+    out.update(found=True, manuscript=(rels[0] if rels else ""),
+               stmt_id=str(first.get("stmt_id") or first.get("statement_id") or ""),
+               proof_no=_VR.as_proof_no(first.get("proof_no")))
+    if not out["manuscript"]:
+        out["why"] = (f"sha={sha[:12]}… 的台账行没有记稿路径 ⇒ 认不出是哪一份稿"
+                      "（那一行只当读数，不拿它认行）")
+    else:
+        out["why"] = (f"正文 sha {sha[:12]}… 在 V 台账里属于 `{out['manuscript']}`"
+                      f"（命题 {out['stmt_id'] or '（没读到）'}，"
+                      f"第 {out['proof_no']} 份证明）")
+    return out
+
+
 def registration_gap(*, store: Any, label: str, proof_sha: str = "",
-                     manuscript: str = "") -> dict[str, Any]:
+                     manuscript: str = "", root: str | Path = "") -> dict[str, Any]:
     """这一份签过的正文入库了没有（收口判据的唯一实现；纯读、不写任何东西）。
 
     判据（缺一不可）：`statements` 那一行拿得出这一份证明的正文，且那一份被
@@ -831,6 +916,16 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
     读数里 `matched_by`（`statement_id` / `manuscript_id` / `ambiguous`）与
     `resolved_statement_id` 让"这一问走的是哪个号段"看得见。
 
+    ## 只给号时，先按正文 sha 认一次稿（B-OWED，2026-12-02）
+
+    上面 ③ 那一档（`ambiguous` + `gap=True`）是 fail-closed 的正确处置，但它会把
+    "其实早就收录了"的义务永久锁死：真机上稿号 `000001` 与在册命题 `000001` 撞号，
+    而收工对账只给号。正文 sha 是这一份正文的指纹（一号只对一份正文），V 台账里
+    逐行记着它属于哪份稿 ⇒ `rel` 为空而给了 sha 时，先由
+    :func:`_manuscript_of_body_sha` 把那一份稿认出来，再走 ① 的"按稿认行"。
+    读数里 `claim_source` 写明这一次的"哪一份稿"是不是按 sha 认的（`proof_sha256`），
+    没认出来时仍走原来的三档（一点没放宽：认清不出的照旧 `ambiguous` + `gap=True`）。
+
     「明确不收录并给理由」那一档：`status="abandoned"` 且 `quote_reason` 是一条可解析的
     放弃标记（理由与时间都在）⇒ `abandoned=True, gap=False`（义务作废，不是"收录了"）。
     只写 `status=abandoned` 而没有可解析标记 ⇒ 不算明确不收录，`gap` 仍为真
@@ -840,8 +935,8 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
     它说的是"这一格没查成"，不许折成"已经收录了"。
 
     返回键：`checked` / `gap` / `abandoned` / `body` / `reviewed` / `status` /
-    `statement_id` / `resolved_statement_id` / `matched_by` / `proof_no` /
-    `manuscript` / `reviewed_why` / `reason`。
+    `statement_id` / `resolved_statement_id` / `matched_by` / `claim_source` /
+    `proof_no` / `manuscript` / `reviewed_why` / `reason`。
     """
     from . import statementabandon as _SA
 
@@ -849,7 +944,7 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
     out: dict[str, Any] = {"checked": False, "gap": None, "abandoned": False,
                            "body": False, "reviewed": False, "status": "",
                            "statement_id": sid, "resolved_statement_id": sid,
-                           "matched_by": "",
+                           "matched_by": "", "claim_source": "",
                            "proof_no": no,
                            "manuscript": str(manuscript or ""),
                            "reviewed_why": "", "reason": ""}
@@ -867,6 +962,16 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                          f"{err.get('message', '?')}）⇒ 这一格没查成")
         return out
     rel = str(manuscript or "").strip().replace("\\", "/")
+    if rel:
+        out["claim_source"] = "manuscript"
+    else:
+        # 只给号：先按正文 sha 认一次"这是哪一份稿"（号会撞，sha 不会）。
+        # 认不出就照旧走下面那三档（`ambiguous` 那一档一个字都没放宽）。
+        by_sha = _manuscript_of_body_sha(root=root, proof_sha=proof_sha)
+        if by_sha.get("manuscript"):
+            rel = str(by_sha["manuscript"])
+            out["claim_source"] = CLAIM_BY_SHA
+            out["manuscript"] = rel
     claim = _manuscript_owner_row(store=store, rel=rel,
                                   manuscript_id="" if rel else sid)
     if not claim.get("checked"):
@@ -1367,7 +1472,7 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
                           "是否已经收录由 B 收录时消账 / 收工扫盘判")}
     else:
         gap = registration_gap(store=store, label=label, proof_sha=sha,
-                               manuscript=manuscript)
+                               manuscript=manuscript, root=root)
     if not gap.get("checked"):
         out.update(state="skipped",
                    reason=(f"{gap.get('reason')}；不拿'读不出来'当'还没收录'去开一条待办"))
@@ -1613,10 +1718,11 @@ def settle_registration(*, store: Any, root: str | Path, stmt_id: str,
         num = key[len(REGISTER_PREFIX):].partition("@")[0]
         sha = register_sha_of(key)
         if num == sid:
-            gap = registration_gap(store=store, label=f"{sid}#p1", proof_sha=sha)
+            gap = registration_gap(store=store, label=f"{sid}#p1", proof_sha=sha,
+                                   root=root)
         elif mid and num == mid:
             gap = registration_gap(store=store, label=f"{mid}#p1", proof_sha=sha,
-                                   manuscript=rel)
+                                   manuscript=rel, root=root)
         else:
             continue  # 不是这一份稿 / 这一条命题的义务：原样留在板上
         if not gap.get("checked") or gap.get("gap") or \
@@ -1671,7 +1777,7 @@ def reconcile_registrations(*, store: Any, root: str | Path) -> dict[str, Any]:
         if "#p" not in label:
             label = f"{label}#p1"
         gap = registration_gap(store=store, label=label,
-                              proof_sha=register_sha_of(key))
+                              proof_sha=register_sha_of(key), root=root)
         if not gap.get("checked"):
             out["left"].append({"key": key, "why": str(gap.get("reason") or "查不成")})
             continue

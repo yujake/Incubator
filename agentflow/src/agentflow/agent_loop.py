@@ -5694,6 +5694,155 @@ NO_GATE_DECLARATION_NAME = "out/report/NO-GATE.json"
 #: 都长在 `_final_gate_reading` 上，都走 `final_refused` 那条补救拍。
 B_OPTIMIZATION_PENDING_CODE = "b_optimization_pending"
 
+#: B 的收工门在「本实例名下还开着『必须收录』的义务」时的受控拒理由码
+#: （B-OWED，2026-12-02）。
+#:
+#: 与 `B_OPTIMIZATION_PENDING_CODE` 同一族、同一处：都长在 `_final_gate_reading` 上，
+#: 都走 `final_refused` 那条补救拍。真机 `projects/paper-rewrite-2` 的现场：收工
+#: `can_close=false` 的头一条 blocker 是「6 条收录/重送义务还开着」，六条全部
+#: `item_state=seen`、`seen_by` / `seen_step` 都在 —— 信送到了、B 也念到了，而
+#: **只有 M 的收工门会报**：B 自己每一趟照常收工，义务留在板上等下一个人想起来。
+B_REGISTRATION_OWED_CODE = "b_registration_owed"
+
+
+def b_owed_registration_reading(loop: Any) -> dict[str, Any]:
+    """B 的收工门：本实例名下还开着「必须收录」义务 ⇒ 收工受控拒（B-OWED）。
+
+    ## 为什么这道门必须有
+
+    真机 `projects/paper-rewrite-2`（2026-12-01 18:54 → 12-02 01:35，$15.38）：收工时
+    `can_close=false`，头一条 blocker 是「6 条收录/重送义务还开着」。那 6 条全部
+    `item_state=seen`（`seen_by` / `seen_step` 都落在 B 的台账号上）—— 不是没送到，
+    是送到了、也没人办；而 **B 自己的收工门从来不看这一格**：t-000311 / t-000560 /
+    t-000910 每一趟都照常 `done`。M 在收工门才看见，那时已经没人能办了。
+
+    ## 判据只有一处
+
+    「还欠不欠」= `obligations.registration_gap`（唯一实现、三态）。板上那一行是
+    **地址与来路**，不是判据：板上开着而盘上事实已了结（正文 + reviewed，或命题被
+    明确放弃）的进 `cleared`，**不拦**（同一次 `conductor.closing` 紧跟着的
+    `obligations.reconcile` 会按证据收口）。
+
+    ## 谁的活（地址三档，与 `Conductor.open_items_of` 同一口径）
+
+    板项 `parent_task_id == 我`、或 `instance == 我的实例标签`、或按角色落在 B
+    （`instance` 为空 —— 这是常态：`ensure_registration` 认不出收件实例时按角色开项）。
+    别的实例名下的不拦（与 `_b_optimization_gate_reading` 的「别人的欠账不是我的欠账」
+    同一条取舍）。
+
+    ## 三态
+
+    `tasks` / `statements` 读不出来 ⇒ `checked=False` 而**照样拦**：拿"没查成"当
+    "没有欠账"就是把没查成折成通过。
+
+    返回 `{applicable, checked, complete, role, instance, open, owed, cleared,
+    unknown, code, why, reason}`。
+    """
+    out: dict[str, Any] = {"applicable": False, "checked": True, "complete": True,
+                           "role": str(getattr(loop, "role", "")), "instance": "",
+                           "open": 0, "owed": [], "cleared": [], "unknown": [],
+                           "code": "", "why": "", "reason": ""}
+    if str(getattr(loop, "role", "")) != "B":
+        out["reason"] = "不是 B 那一趟 ⇒ 收录义务这一格没有对象"
+        return out
+    store = getattr(loop, "store", None)
+    root = str(getattr(store, "root", "") or getattr(loop, "workspace_root", "") or "")
+    if store is None or not root:
+        missing = "没有 store" if store is None else "没有工作区根"
+        out.update(applicable=True, checked=False, complete=False,
+                   code=B_REGISTRATION_OWED_CODE, reason=missing,
+                   why=(f"还没收工：收录义务这一格读不成 —— 这一趟{missing} ⇒ "
+                        "不知道有没有签了还没收录的 ⇒ 按『没查成』挡"
+                        "（不是『都收录过了』）"))
+        return out
+    from . import obligations as _OBL
+
+    try:
+        rows = [dict(r) for r in store.rows("tasks")]
+    except Exception as exc:  # noqa: BLE001 —— 读不成按「没查成」挡
+        out.update(applicable=True, checked=False, complete=False,
+                   code=B_REGISTRATION_OWED_CODE,
+                   reason=f"{type(exc).__name__}: {exc}",
+                   why=(f"还没收工：板项读不出来（{type(exc).__name__}: {exc}）⇒ "
+                        "不知道有没有签了还没收录的 ⇒ 按『没查成』挡"))
+        return out
+    me = loop_instance(loop)
+    my_instance = str(getattr(loop, "instance", "") or me.get("instance") or "")
+    my_task = str(getattr(loop, "my_task_id", "") or "")
+    out["instance"] = my_instance
+    picked: list[tuple[dict[str, Any], str]] = []
+    for row in rows:
+        if not str(row.get("kind") or ""):
+            continue                      # 板项 = `kind` 非空的行为
+        if not str(row.get("input_key") or "").startswith(_OBL.REGISTER_PREFIX):
+            continue
+        if str(row.get("item_state") or "") == "done" or str(row.get("item_close") or ""):
+            continue
+        parent = str(row.get("parent_task_id") or "")
+        inst = str(row.get("instance") or "")
+        if parent and parent == my_task:
+            how = "parent"
+        elif inst and my_instance and inst == my_instance:
+            how = "instance"
+        elif not inst:
+            how = "role"
+        else:
+            continue                      # 别的实例名下：不是我的欠账
+        picked.append((row, how))
+    out["open"] = len(picked)
+    if not picked:
+        out["reason"] = "查过了：板上没有开着的「必须收录」义务"
+        return out
+    for row, how in picked:
+        key = str(row.get("input_key") or "")
+        label = key[len(_OBL.REGISTER_PREFIX):].partition("@")[0]
+        if "#p" not in label:
+            label = f"{label}#p1"
+        sha = _OBL.register_sha_of(key)
+        gap = _OBL.registration_gap(store=store, root=root, label=label, proof_sha=sha)
+        one = {"task_id": str(row.get("task_id") or ""), "key": key, "label": label,
+               "sha": sha, "addressed_by": how,
+               "matched_by": str(gap.get("matched_by") or ""),
+               "claim_source": str(gap.get("claim_source") or ""),
+               "why": str(gap.get("reason") or "")}
+        if not gap.get("checked"):
+            one["why"] = str(gap.get("reason") or "查不成")
+            out["unknown"].append(one)
+        elif not gap.get("gap"):
+            out["cleared"].append(one)
+        else:
+            out["owed"].append(one)
+    if not (out["owed"] or out["unknown"]):
+        out.update(applicable=True,
+                   reason=(f"查过了：开着的 {out['open']} 条收录义务都已由盘上事实了结"
+                           + (f"（{len(out['cleared'])} 条只差板项收口）"
+                              if out["cleared"] else "")))
+        return out
+    if out["unknown"]:
+        out["checked"] = False
+    names = "；".join(
+        f"{one['task_id']}（{one['label']}，sha {one['sha'][:12]}…，按 {one['addressed_by']} 投给我）"
+        for one in (out["owed"] + out["unknown"])[:6])
+    more = (f"（另有 {len(out['owed']) + len(out['unknown']) - 6} 条见读数）"
+            if len(out["owed"]) + len(out["unknown"]) > 6 else "")
+    out.update(applicable=True, complete=False, code=B_REGISTRATION_OWED_CODE,
+               reason=(f"{len(out['owed'])} 条该收录而没收录"
+                       + (f"、{len(out['unknown'])} 条查不成" if out["unknown"] else "")),
+               why=(f"还没收工：本实例名下 {len(out['owed'])} 条「必须收录」义务还开着 —— "
+                    f"{names}{more}。这些稿上有成立的 V 签，而 `statements` 那一行还"
+                    "拿不出正文 + reviewed=true：那是你欠的活，不是别人的通知。"
+                    "两条正路：① 把正文收进那一行 —— `own.register_statement`"
+                    "（`proof_manuscript` 点那份稿）/ `own.ingest_manuscript`"
+                    "（`manuscript` + `target_stmt_id`，按位置回填）；"
+                    "② 确实不收录就明确放弃那一条命题（`status=abandoned` + 可解析的"
+                    "放弃标记，理由与时间缺一不可）—— 届时这一项作废 expired。"
+                    "办完之后这一项由框架按证据收口，不需要 ack。"
+                    + (f"（另有 {len(out['unknown'])} 条查不成："
+                       + "、".join(f"{o['task_id']}（{o['why']}）"
+                                  for o in out["unknown"][:3])
+                       + "）" if out["unknown"] else "")))
+    return out
+
 
 def _instance_label_of_actor(actor: Any) -> str:
     """`agent-<角色>-<实例>` 形态给出实例标签；角色级 / 自由文本 ⇒ 空串。
@@ -10987,6 +11136,12 @@ class AgentLoop:
           口径只有 `closing.statements_optimization_candidates` 一处（不另立义务族、
           不新造 B 稿身份）。非 B 那一趟是空 dict；
 
+        - `registration_owed`：B 那一趟的「欠收录」门读数
+          （:func:`b_owed_registration_reading` 的原样读数）。业主 2026-12-01：
+          「不许『义务开着却报能收』：V 签了而 B 没收录 ⇒ 那是欠账」。判据只有
+          `obligations.registration_gap` 一处（三态）；板上开着而盘上事实已了结的
+          不拦（`cleared`）。非 B 那一趟是空 dict；
+
         - `applicable`：这道闸对这一趟有没有对象 —— 只有主控 M 有（其余角色名下没有
           "整棵树"这回事），所以非 M 一律 `applicable=False, complete=True`（放行，且
           不落噪声）；"不是 M"是查过了的结论，不是"没查成"；
@@ -11048,6 +11203,9 @@ class AgentLoop:
             # B 的欠优化门（OPT-ALIGN，2026-11-29）：`_b_optimization_gate_reading` 的
             # 原样读数常驻（形状稳定）；非 B 那一趟留空 dict。
             "optimization": {},
+            # B 的欠收录门（B-OWED，2026-12-02）：`b_owed_registration_reading` 的原样
+            # 读数常驻（形状稳定）；非 B 那一趟留空 dict。
+            "registration_owed": {},
             # 这一趟会不会零交付（2026-12-01，R1）：`autoretire.delivery_risk` 的读数
             # （`ok` / `would_refuse` 逐号点名 / `unknown`）。它只在这道闸读到名册之后
             # 才有对象；更早的几道闸（收工门没跑 / 权威性 / 门自己 fail）挡住时留空 dict。
@@ -11092,6 +11250,24 @@ class AgentLoop:
                 return reading
             if run is not None:
                 run.notes.extend(n for n in poly_notes if n not in run.notes)
+        # ---- B 的「欠收录」门（B-OWED，2026-12-02）--------------------------------
+        #
+        # 位置与上面那两条同一处（按签拦收工 / 欠优化）：非 M 一律 `applicable=False`
+        # 返回，放在"是不是主控"之后就永远走不到。判的是「本实例名下还开着『必须收录』
+        # 的义务」—— 判据只有 `obligations.registration_gap` 一处（三态），这里只做
+        # 地址裁剪与拒信。真机 `projects/paper-rewrite-2` 的 6 条义务全部 `seen`、
+        # 而只有 M 的收工门报 —— 那一趟就是从这里缺掉的一格漏过去的。
+        if str(self.role) == "B":
+            reg = b_owed_registration_reading(self)
+            reading["registration_owed"] = dict(reg)
+            if reg.get("applicable") and not reg.get("complete"):
+                if run is not None:
+                    run.notes.append(str(reg.get("why") or ""))
+                reading.update(applicable=True, checked=bool(reg.get("checked")),
+                               complete=False, code=str(reg.get("code") or ""),
+                               why=str(reg.get("why") or ""),
+                               reason=str(reg.get("reason") or ""))
+                return reading
         if str(self.role) != S.CONDUCTOR_ROLE:
             reading["reason"] = "不是主控那一趟 ⇒ 名下没有整棵树可销（这道闸对它没有对象）"
             return reading

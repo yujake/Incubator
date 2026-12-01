@@ -639,6 +639,10 @@ class _Step:
         # 靠它判断"这是不是同一种形状的第 N 次"，否则重试永远是静默的。
         if deploy.get("refusal"):
             history_row["refusal"] = dict(deploy["refusal"])
+        # 2026-12-02（业主裁定）：已签预检的读数也进 history ——
+        # `signed=unknown` 那一档不拒，但"没查成"必须留得下来（不是"没签"）。
+        if deploy.get("signed_precheck"):
+            history_row["signed_precheck"] = dict(deploy["signed_precheck"])
         if deploy.get("deps_washing"):
             history_row["deps_washing"] = [dict(x) for x in (deploy["deps_washing"] or [])]
         # ---- 2026-11-07（业主裁定）：手稿登记条目的身份进 history --------------------

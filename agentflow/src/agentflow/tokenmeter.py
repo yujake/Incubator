@@ -61,6 +61,7 @@ __all__ = [
     "TokenMeter",
     "MeterReading",
     "NOTE_SEP",
+    "cache_reading",
     "marker_of",
     "note_tokens",
     "reconcile_usage",
@@ -165,6 +166,12 @@ class Charge:
     attempts: int = 1
     task_id: str | None = None
     note: str = ""
+    #: 输入里命中/未命中前缀缓存的 token 数（随行落 `usage_ledger` 两格）。
+    #: 三态：`None` = 上游没报（不折成 0），`0` = 明说零，正数 = 真读数。
+    #: 为什么放在 `Charge` 上而不是只写 `note`：账本要能只靠自己复算命中率
+    #: （`cache_reading`），文本标记只能给人读。
+    cache_hit_tokens: int | None = None
+    cache_miss_tokens: int | None = None
 
     def __post_init__(self) -> None:
         if self.scope not in S.USAGE_SCOPES:
@@ -175,6 +182,14 @@ class Charge:
             raise ValueError("usd 不能为负")
         if self.attempts < 1:
             raise ValueError(f"attempts 从 1 开始（收到 {self.attempts}）")
+        for name, value in (("cache_hit_tokens", self.cache_hit_tokens),
+                            ("cache_miss_tokens", self.cache_miss_tokens)):
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} 必须是非负整数或 None，收到 {value!r}")
+            if value < 0:
+                raise ValueError(f"{name} 不能为负（收到 {value}）")
 
     @property
     def per_attempt_tokens(self) -> int:
@@ -407,6 +422,8 @@ class TokenMeter:
             at=at,
             note=note,
             idem_key=idem_key,
+            cache_hit_tokens=c.cache_hit_tokens,
+            cache_miss_tokens=c.cache_miss_tokens,
         )
 
     # ---------------------------------------------------------------- 回写 tasks
@@ -752,3 +769,7 @@ class TokenMeter:
             extra += per * (a - 1)
             retried += 1
         return {"extra_tokens": extra, "entries_with_retry": retried}
+
+
+# 缓存命中读数搬进 `tokenmeter_cache`（守 800 行基线）；这里只做再导出。
+from .tokenmeter_cache import cache_reading  # noqa: E402,F401

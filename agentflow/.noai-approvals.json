@@ -1,6 +1,6 @@
 {
   "ledger_version": 1,
-  "generated_at": "2026-11-30T04:10:51+08:00",
+  "generated_at": "2026-12-02T04:53:48+08:00",
   "entries": [
     {
       "path": ".noai-approvals.json",
@@ -856,7 +856,7 @@
       "path": "tests/golden/run_topic_snapshot.json",
       "glob": "tests/golden/run_topic_snapshot.json",
       "category": "eval-criteria",
-      "sha256": "8db0a45c952fd3aa054178a5111c994ed40fd6f316abeeee5a4145be02f98046",
+      "sha256": "20bf3016a3c4045f9631873906b2f3be07f8664c60affc6b992265b50eccafc3",
       "authored": "unknown",
       "authored_basis": "inferred",
       "change_note": "2026-11-17 AL1 补登记：台账自 2026-11-06 起 stale（台账 04d96875fbc8 / 盘上 8db0a45c952f 的差异未见登记）。本笔只登记当前版本的 sha256，reviewers 仍为空（登记≠批准）：冻结快照仍需人逐格看过",

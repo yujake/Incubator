@@ -825,6 +825,10 @@ def charge_reply(meter: TokenMeter | None, reply: Any, *, role: str = DEFAULT_RO
             attempts=attempts,
             task_id=task_id,
             note=note,
+            # 缓存两格随行落账（与 `llmseam._charge_ledger` 同一条口径）：
+            # 上游没回这一格时是 `None`（不是 0），逐位照抄 `reply`。
+            cache_hit_tokens=getattr(reply, "cache_hit_tokens", None),
+            cache_miss_tokens=getattr(reply, "cache_miss_tokens", None),
         ),
         idem_key=key,
         now=now,

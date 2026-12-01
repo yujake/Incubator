@@ -8498,6 +8498,7 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
                            "sign_after_abandon": [], "voided_after_sign": [],
                            "voided_while_owed": [], "completed_while_owed": [],
                            "settled": [], "unknown_rows": [], "delivery_risk": [],
+                           "stale_open": [],
                            "register_items": 0, "resubmit_items": 0, "gate": {}}
     if store is None:
         out["reason"] = "没有 store ⇒ 板项读不出来（不是「没有收录欠账」）"
@@ -8551,7 +8552,7 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
             })
     for entry in (out["open_owed"] + out["sign_without_row"]
                   + out["sign_after_abandon"] + out["voided_after_sign"]
-                  + out["voided_while_owed"]):
+                  + out["voided_while_owed"] + out["stale_open"]):
         # `completed_while_owed` 那一档的交付风险在 `hard` 上方单写（它的措辞不同：
         # 历史账不重开，但也不是「已收录」）。
         risk = str(entry.get("delivery_risk") or "")
@@ -8613,7 +8614,11 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
         "state": "pass", "blocker": False,
         "why": (f"收录义务 {out['register_items']} 条 + 重送义务 {out['resubmit_items']} 条："
                 f"开着的 0 条；作废 {len(out['voided_after_sign'])} 条都发生在签之后"
-                f"（合法放弃，已列进交付风险）"),
+                f"（合法放弃，已列进交付风险）"
+                + (f"；另有 {len(out['stale_open'])} 条板上还开着而盘上事实已了结"
+                   f"（{'、'.join(str(e['task_id']) for e in out['stale_open'][:6])}）"
+                   "—— 账面滞后，不算欠账，已列进交付风险"
+                   if out["stale_open"] else "")),
     }
     return out
 
@@ -8626,8 +8631,9 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
 
     判据与主函数逐字相同：对账走 `obligations.registration_gap`（与
     `reconcile_registrations` 同一条调用），模糊命中时按稿再认一次；
-    还开着的进 `open_owed`，已经了结的按 `item_close` / 放弃标记分档。
-    搬出来只为把 `v_sign_obligations_reading` 留在 200 行内 —— 块内逐字未改。
+    还开着的进 `open_owed`，已经了结的按 `item_close` / 放弃标记分档；
+    **板上开着而盘上事实已了结**的进 `stale_open`（账面滞后，不算 blocker）。
+    搬出来只为把 `v_sign_obligations_reading` 留在 200 行内。
     """
     from . import obligations as _OBL
     from . import statementabandon as _SA
@@ -8636,8 +8642,9 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
     norm = label if "#p" in label else f"{label}#p1"
     rel = _manuscript_rel_of(root, label)
     # 与 `reconcile_registrations` 逐字同一条调用（不带稿路径）—— 门要判的正是
-    # "按收工对账那条路，这一条还能不能收口"。
-    gap = _OBL.registration_gap(store=store, label=norm, proof_sha=sha)
+    # "按收工对账那条路，这一条还能不能收口"。`root` 给的是同一条路的"按正文 sha
+    # 认稿"那一格（B-OWED）：给了它，撞号的那条义务才和收工对账读到同一个结论。
+    gap = _OBL.registration_gap(store=store, label=norm, proof_sha=sha, root=root)
     if str(gap.get("matched_by") or "") == "ambiguous" and rel:
         # 只给一个裸号时两个号段都命中 ⇒ 对账判不了；这一格再按稿认一次：
         # 稿属于哪一行是 1:1（`_manuscript_owner_row`），认得上就不算"判不了"。
@@ -8657,8 +8664,26 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
               and bool(gap.get("gap")))
     reason = str(gap.get("reason") or "")
     if owed:
+        if not bool(gap.get("gap")):
+            # 板上还开着，而**盘上的事实已经了结**（正文 + reviewed，或已被明确放弃）。
+            # 这是"板项没来得及收口"的账面滞后，不是欠账 —— 业主口径是「V 签了而 B
+            # 没收录才是欠账」，真收录了就不是。所以它不算 blocker，但必须逐条点名
+            # （`stale_open`），不许静默放行；同一次 `conductor.closing` 紧跟着的
+            # `obligations.reconcile` 会按证据把那一项收口成 done。
+            #
+            # 为什么需要这一档（2026-12-02，真机 `projects/paper-rewrite-2`）：那条
+            # `b-register@000001@c2924780…` 的正文 20:16 就收录进 `000010#p1` 了，
+            # 而收工读数把它报成"还开着" —— 收工门于是永久 `can_close=false`。
+            out["stale_open"].append({
+                **base, "why": reason,
+                "matched_by": str(gap.get("matched_by") or ""),
+                "claim_source": str(gap.get("claim_source") or ""),
+                "delivery_risk": (f"{item_id}（{label}#p1，sha {sha[:12]}…）：板上还开着，"
+                                  f"而盘上已了结（{reason}）—— 账面滞后，不是欠账")})
+            return
         entry = {**base, "why": reason,
                  "matched_by": str(gap.get("matched_by") or ""),
+                 "claim_source": str(gap.get("claim_source") or ""),
                  "sign_without_row": no_row,
                  "delivery_risk": (f"{item_id}（{label}#p1，sha {sha[:12]}…）"
                                    f"的收录义务还开着：{reason}")}

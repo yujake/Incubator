@@ -14,9 +14,11 @@ from .create_plan import _CreatePlan
 from .manuscript import (
     _Manuscript,
     PROPOSITION_MISSING,
+    proof_body_text,
     proposition_missing_why,
     proposition_text,
 )
+from . import signedprecheck as _SP
 from .step import _Step
 from .status import _Status
 from .list_plans import _ListPlans
@@ -1914,6 +1916,33 @@ class _Core:
             }
 
         product = dict(got.get("product") or {})
+        # ---- 2026-12-02（业主裁定）：出手前的「已签就不要再送」预检 --------------
+        #
+        # 位置刻意在引用存在性（R-03）与 `_apply_round` 之前：这一格是"这一份还要
+        # 不要送"的判断，与"这一份引的 id 对不对"是两件事；先问前者能省掉后面所有
+        # 工作（含命题形态闸那一次秘书调用）。
+        #
+        # 判据只在 `signedprecheck.precheck` 一处（它自己调
+        # `manuscriptsubmission.sign_state_of` 的三态）。这里只负责：
+        #   ① 这一轮会不会落成一份稿（proof 档 + 已有稿号）；
+        #   ② 这一轮要交的正文 sha 由 `proof_body_text` 现算（与写盘同一段字节）；
+        #   ③ 受控拒 `already_signed` 的拒信与读数。
+        signed_pre = None
+        if str(product.get("product") or "") == "proof":
+            _mid_pre = self._known_manuscript_id(plan=plan, sid=sid, product=product)
+            if _mid_pre:
+                from .. import proofregistry as _PR_PRE
+
+                _root_pre = (self.cfg.get("workspace_root")
+                             or getattr(self.store, "root", "") or ".")
+                _body_pre = _PR_PRE.proof_sha(proof_body_text(product))
+                signed_pre = _SP.precheck(
+                    store=self.store, root=_root_pre, manuscript_id=_mid_pre,
+                    manuscript_path=self.manuscript_path(_mid_pre),
+                    body_sha=_body_pre)
+                if signed_pre.get("verdict") == "refuse":
+                    return self._already_signed_round(
+                        pre=signed_pre, sid=sid, label=label)
         hits = self._foreign_cite_hits(product)
         if hits:
             # 合法 id 清单与提示词同源（`_evidence_digest` + `citable_statements`），
@@ -1955,12 +1984,70 @@ class _Core:
             }
 
         out = self._apply_round(product, sg, plan=plan, owner=owner)
+        # 「没查成」也要进读数（业主 2026-12-02）：unknown 不拒，但必须留下
+        # `checked=False` + `state=unknown`，免得"预检没跑"与"预检说没签"同形。
+        if signed_pre is not None:
+            out["signed_precheck"] = dict(signed_pre)
         note = ("这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份"
                 + (f"（label={label}）" if label else ""))
         out["detail"] = (str(out.get("detail") or "").rstrip()
                          + ("" if str(out.get("detail") or "").endswith("。") else "。")
                          + note)
         return out
+
+    def _already_signed_round(self, *, pre: Mapping[str, Any], sid: str,
+                              label: str) -> dict:
+        """已签 + 正文 sha 未变 ⇒ 这一轮受控拒（`already_signed`）。
+
+        拒信必须能让人按图索骥：签 id / 签于何时 / 这一份无须再送审。三样都来自
+        `signedprecheck.precheck` 的读数（它从 `manuscriptsubmission.submission_reading`
+        的签状态与签文件里现读，不在这里另拼一份身份）。
+        """
+        from . import signedprecheck as _SP_REFUSE
+
+        sign_id = str(pre.get("sign_id") or "（签文件）")
+        sign_at = str(pre.get("sign_at") or "（未记录）")
+        signed_sha = str(pre.get("signed_sha") or "")
+        rel = str(pre.get("manuscript_path") or "")
+        mid = str(pre.get("manuscript_id") or "")
+        next_step = ("换下一个子目标；要改这一份稿就先 `B.open_polish_copy("
+                     "statement_id=…)` 开一份新的优化副本，不要在已签稿上重交")
+        detail = (
+            f"子目标 {sid} 的这一轮**拒收**：这一份正文已经拿签（已有的 V 签）——\n"
+            f"- 签 id：{sign_id}\n"
+            f"- 签于：{sign_at}\n"
+            f"- 正文 sha：{signed_sha or '（没读到）'}\n"
+            f"- 手稿：{rel or '（没读到）'}\n"
+            "同一份正文**无须再送审**（再送只会拿到同一条结论、多花一笔）；"
+            "这一轮**没有落稿、没有登记、没有送审**。\n"
+            f"下一步：{next_step}。"
+        )
+        problem = (f"这一份正文已签（签 id {sign_id}，签于 {sign_at}）⇒ "
+                   "同一份正文无须再送审")
+        return {
+            "action": "no_change",
+            "outcome": "no_change",
+            "detail": detail,
+            "evidence": [],
+            "status": "blocked",
+            "blocked_reason": problem,
+            # 不是"这一轮之后没有新事情可做"：换一个子目标 / 开副本就能接着做。
+            "in_flight": False,
+            "count_attempt": False,
+            "refusal": {
+                "kind": _SP_REFUSE.ALREADY_SIGNED,
+                "problems": [problem],
+                "next_step": next_step,
+                "label": label,
+                "manuscript_id": mid,
+                "manuscript_path": rel,
+                "sign_id": sign_id,
+                "sign_at": sign_at,
+            },
+            "manuscript_id": mid,
+            "manuscript_path": rel,
+            "signed_precheck": dict(pre),
+        }
 
     def _self_dead_end(self, sg: Mapping[str, Any], *, owner: str, reason: str,
                        evidence: str, why_strategy: str, blocked_reason: str) -> dict:

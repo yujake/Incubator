@@ -822,6 +822,10 @@ class LlmSeam:
             role=self.role, scope=self.scope,
             tokens_in=tokens_in, tokens_out=tokens_out,
             usd=float(call.usd or 0.0), attempts=1, task_id=tid, note=note,
+            # 缓存两格随行落账（`UsageEntry.cache_hit_tokens` / `cache_miss_tokens`）：
+            # 三态照抄 `SeamCall`（`None` = 上游没报），不在这里折成 0。
+            cache_hit_tokens=getattr(call, "cache_hit_tokens", None),
+            cache_miss_tokens=getattr(call, "cache_miss_tokens", None),
         )
         # 键的命名空间：与 `_next_call_index` 的计数键同源（工作区 + 会话 + 角色 +
         # 召唤号）。只写召唤号会让同一召唤上两条不同的缝撞键 —— 见 `_idem_namespace`。
