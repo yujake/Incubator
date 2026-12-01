@@ -331,10 +331,15 @@ def test_d_a_signed_manuscript_lets_the_plan_close(tmp_path: pathlib.Path,
 
 def test_d2_a_signed_manuscript_is_refused_by_the_freeze_not_by_the_plan_status(
         tmp_path: pathlib.Path, monkeypatch) -> None:
-    """d②：计划仍在推进（不是终态）时重写已签稿 ⇒ `manuscript_frozen`（按稿级冻结）。
+    """d②：计划仍在推进（不是终态）时重写已签稿 ⇒ 稿级拒，不是计划状态拒。
 
-    这是"写口不因计划状态被关"的反向负控：关写口的只能是「稿级」冻结，
+    这是"写口不因计划状态被关"的反向负控：关写口的只能是「稿级」事实，
     不能是 gate 顺手把计划判成终态。
+
+    2026-12-02（业主裁定「已签就不要再送」）：同一份正文重交时，F 的已签预检
+    比写口更早给出 `already_signed`（拒信仍点名"已经拿签"、稿仍一个字节没动）；
+    写口的 `manuscript_frozen` 没有被撤掉，它仍是预检放行之后的兜底
+    （`test_a_signed_manuscript_is_frozen.py` 的 a / a2 / a4 钉着）。
     """
     _gate_ok(monkeypatch)
     st = _ws(tmp_path / "d2")
@@ -352,7 +357,9 @@ def test_d2_a_signed_manuscript_is_refused_by_the_freeze_not_by_the_plan_status(
     assert (pathlib.Path(st.root) / rel).read_bytes() == before, "被拒的那一笔动了稿"
     hist = list(_row(st, plan_id).get("history") or [])
     refusal = dict((hist[-1] or {}).get("refusal") or {})
-    assert refusal.get("kind") == "manuscript_frozen", refusal
+    assert refusal.get("kind") == "already_signed", refusal
+    # 拒它的是"这一份稿已签"这个稿级读数，不是计划状态。
+    assert dict((hist[-1] or {}).get("signed_precheck") or {}).get("state") == "signed", hist[-1]
     # 计划没有被这道拒信顺手关掉（它仍是一条在推的计划）。
     assert _row(st, plan_id).get("status") == "attacking", _row(st, plan_id)
 

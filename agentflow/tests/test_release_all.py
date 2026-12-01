@@ -3895,6 +3895,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "store.py": "共享存储：锁、原子写、事务、事件日志、ID 分配、重建",
     "textutil.py": "文本规范化、相似度、slug、页码解析",
     "tokenmeter.py": "FC-19：token / 花销预算（硬约束，重试也计入）",
+    "tokenmeter_cache.py": "usage_ledger 的缓存命中读数（从 tokenmeter 搬出，守 800 行体量基线）",
     "toolchain.py": "这台机器上的证明工具链（一处定义）：显式配置（`AGENTFLOW_LEAN_BIN` 等）→ "
                     "`AGENTFLOW_PROVER_PATH` → PATH 三档查找 + 三态探测 + Mathlib 那一轴；"
                     "探测（`tools/verify_tools.detect_verifier`，禁改区）与调用（`formalgw.find_lean`）"

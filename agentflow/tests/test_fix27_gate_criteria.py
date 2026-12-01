@@ -64,8 +64,8 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 干净检出上假红）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-        1796119234574158600,
-        "a8a3ead5f5954d9407fc47eac4c173ef02250990fd5613735df69669d4846755"),
+        1796150785847067000,
+        "a4f65070401f34cd64e0893ea72b3d8a85f8dd0e300af696628b9b410f697a11"),
     "tests/golden/tool_surface_snapshot.json": (
         1796119244542973400,
         "a24252986b8a1082fe12ea03cae5fba87a5583f9138b6959c66c6d3ad815fc29"),
@@ -73,8 +73,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796116785767957100,
         "36b8c8c0f4db2a0221b16503937101e995e587402b6ac6fa93bfc610e05d8922"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796116516601448200,
-        "612298345deca6cbffd940a8360ad8737a7300a39cd71c5673198ac63c736a0d"),
+        1796154987515894200,
+        "e88914019dbd3fea5379a90dbb28e68929e51e3949f4d1b0bca2134221ee1cb0"),
     "tests/test_agent_surface_snapshot.py": (
         1792851454293233900,
         "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),
@@ -248,7 +248,7 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     assert "ALL_PROBLEM_KINDS" not in rows, "已有生产读者的那一行该收掉"
     # 2026-12-01 收口：本批新增四行（依赖面三类的声明、R9 的 kind→环境生成、验收数字刷新口、
     # 副本来源读口），逐行带处置与理由；同时收掉一条已接线的 grade_index。227 → 230。
-    assert len(rows) == 230, len(rows)
+    assert len(rows) == 233, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

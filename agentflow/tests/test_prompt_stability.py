@@ -2000,6 +2000,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p360", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p360（2026-12-01）：把 p359 前一次机械去粗体事故的残留从教法里彻底还原（1010 行/14 文件），并让 lean 关档替身的针与还原后的正文逐字一致（否则关档漏出 6 处 L）；补 conductor.state 的 proof_chain_report 返回键；键集未变"},
+    {"version": "p361", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p361（2026-12-02）：真机第一趟之后两笔 —— 签落通知召唤者（正文五样 + 三态收据 + F 读口三态）；F 提交前「已签就不要再送」预检（already_signed 拒信）；账本补 cache_hit/miss 两格；B 的收录义务清账改按正文 sha 认稿（t-000902 那类号歧义不再永不清账）；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

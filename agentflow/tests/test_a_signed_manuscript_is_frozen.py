@@ -16,7 +16,7 @@
 |---|---|---|
 | a | 已签 ⇒ `fs.write` / `fs.edit` 受控拒，拒信逐字点名"已经拿签（签 sha=…），只读；要改就开 B 的优化副本" | 写口 1/2 |
 | a2 | 签后改过正文（签 sha ≠ 稿当前正文 sha）⇒ 同一句拒 + 把"签后改过正文"如实报出来 | 违规态不许静默 |
-| a3 | `attack.step(product=…)` 重交同一稿号 ⇒ 受控拒，稿一个字节没动 | 写口 3 |
+| a3 | `attack.step(product=…)` 重交同一稿号 ⇒ 受控拒，稿一个字节没动（2026-12-02 起这一档由更早的已签预检给出 `already_signed`；冻结闸仍在写口兜底） | 写口 3 |
 | a4 | `promote`（老盘搬家）不许动已签的稿 | 写口 4 |
 | b | 未签 ⇒ 冻结闸放行：拒 `fs.write` / `fs.edit` 的是保留表那一档（`kind` 不是 `manuscript_frozen`）；e-num / `promote` / B 自己那份未签 b 稿照旧能写 | 冻结只拦已签的 |
 | c | 「暂无引用权」：未收录 ⇒ 已有的可引门（`refvocab` 的 `stmt:` 那一档）已经挡，本批不新加门 | 只确认 |
@@ -240,11 +240,14 @@ def test_a3_attack_step_cannot_reland_a_signed_manuscript(
     assert "已经拿签" in str(again.get("reason") or ""), again
     assert "open_polish_copy" in str(again.get("reason") or ""), again
     assert (pathlib.Path(st.root) / rel).read_bytes() == before
-    # 这一档受控拒要进 history（不许无声）：`refusal.kind` 与写口同一格
+    # 这一档受控拒要进 history（不许无声）：`refusal.kind` 与写口同一格。
+    # 2026-12-02：同一份正文重交现在先被 F 的已签预检挡下（`already_signed`），
+    # 而不是等写口报 `manuscript_frozen` —— 拒信仍逐字点名"已经拿签"与
+    # "open_polish_copy"，稿仍一个字节没动；写口那条冻结闸没有被撤掉。
     plan_row = next(dict(r) for r in st.rows("attack_plans")
                     if str(r.get("plan_id")) == plan_id)
     refusal = dict((plan_row.get("history") or [])[-1].get("refusal") or {})
-    assert refusal.get("kind") == FZ.MANUSCRIPT_FROZEN, refusal
+    assert refusal.get("kind") == "already_signed", refusal
     assert str(plan_row["subgoals"][0].get("status")) == "blocked", plan_row["subgoals"]
 
 

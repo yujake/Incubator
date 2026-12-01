@@ -157,6 +157,8 @@
    {
     "at": "2026-01-01T00:00:00+00:00",
     "attempts": "1",
+    "cache_hit_tokens": "None",
+    "cache_miss_tokens": "None",
     "idem_key": "idem-86c5d306d4b9",
     "note": "modelgw;call_index=0;outcome=ok；run_topic:阿贝尔群；idem-86c5d306d4b9",
     "role": "modelgw",
@@ -171,6 +173,8 @@
    {
     "at": "2026-01-01T00:00:00+00:00",
     "attempts": "1",
+    "cache_hit_tokens": "None",
+    "cache_miss_tokens": "None",
     "idem_key": "idem-af0447bc8af8",
     "note": "modelgw;call_index=1;outcome=ok；run_topic:阿贝尔群；idem-af0447bc8af8",
     "role": "modelgw",
@@ -185,6 +189,8 @@
    {
     "at": "2026-01-01T00:00:00+00:00",
     "attempts": "1",
+    "cache_hit_tokens": "None",
+    "cache_miss_tokens": "None",
     "idem_key": "idem-4978d4e5e011",
     "note": "modelgw;call_index=2;outcome=ok；run_topic:阿贝尔群；idem-4978d4e5e011",
     "role": "modelgw",

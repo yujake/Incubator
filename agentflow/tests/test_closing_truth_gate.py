@@ -42,7 +42,10 @@ from agentflow import schema as S
 from agentflow import sessions as SS
 from agentflow.store import Store
 
-PROJECT = pathlib.Path(__file__).resolve().parents[2] / "projects" / "paper-rewrite-2"
+# 真机第一趟（2026-12-01 18:54 → 12-02 01:35）跑完后，projects/paper-rewrite-2 已重建为第二趟的现场；
+# 这一格要的是第一趟那一刻的盘面，所以钉在按趟留档的副本上（不在盘上就整条 skip）。
+PROJECT = (pathlib.Path(__file__).resolve().parents[1]
+           / "temp" / "paper-rewrite-2-old" / "workspace-run1")
 
 OPEN_FINDING = dict(
     finding_id="000777", doc_id="000001", kind="unsupported_claim", level="warning",

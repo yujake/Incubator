@@ -36,7 +36,10 @@ from agentflow.agent_b import open_polish_copy as OPC
 from agentflow.conductor import calling_as
 from agentflow.store import Store
 
-STOCK = pathlib.Path(r"D:\Incubator\projects\paper-rewrite-2")
+# 第一趟真机（2026-12-01 18:54 → 12-02 01:35）跑完后，`projects/paper-rewrite-2` 已重建为第二趟现场；
+# 这一格要的是第一趟那一刻的盘点，所以钉在按趟留档的副本上（不在盘上就整条 skip）。
+STOCK = (pathlib.Path(__file__).resolve().parents[1]
+         / "temp" / "paper-rewrite-2-old" / "workspace-run1")
 
 BODY_F = "1. 取 δ=ε：对任意 x,y∈[0,1]，|x-y|<δ ⇒ |f(x)-f(y)|<ε。\n2. δ 只依赖 ε。"
 BODY_WASHED = ("1. 取 δ=ε（只依赖 ε，与点无关）：任意 x,y∈[0,1] 满足 |x-y|<δ 时，\n"
