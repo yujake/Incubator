@@ -213,6 +213,10 @@ class Landing:
     注意：这里没有"这是老工作区 / 继承来的 / 散落文件"这一格 —— 业主 2026-11-30
     的口径是「系统初始化时无法读出究竟哪种情况，一律扫一遍」。所以扫描只回答
     "盘上有什么 / 缺什么"，不回答"这是哪一类"。
+
+    `evidence` 不是"哪一类"，是同一件事的硬证据：盘上有没有本框架自己落的那两处
+    戳记（见 :func:`workspace_evidence`）。它只回答"这些同名的系统路径是谁写的"，
+    用来把 :attr:`collisions` 算准 —— 系统自己建出来的 `data/` 不是用户的同名条目。
     """
 
     name: str
@@ -223,16 +227,26 @@ class Landing:
     system_existing: tuple[str, ...] = ()
     system_missing: tuple[str, ...] = ()
     loose: tuple[UserEntry, ...] = ()
+    #: 盘上本框架自己落的戳记（相对路径；空 = 看不出这些同名路径是谁写的）。
+    evidence: tuple[str, ...] = ()
 
     @property
     def collisions(self) -> tuple[str, ...]:
-        """重名集 = 系统默认名单 ∩ 盘上同名同路径（这里就是已存在的系统路径）。"""
-        return self.system_existing
+        """重名集 = 系统默认名单 ∩ 盘上同名同路径，减去能证明是我们自己建的那些。
+
+        为什么不能直接用 `system_existing`：`Store.init()` 会建出 `data/`、`library/`、
+        `work/` 与每张表，但不落 `.agentflow-workspace`（标记是
+        `projects.ensure_initialized` 这一步落的）。于是"已经是我们的工作区、只差标记
+        或者只缺一张表"的目录，盘上每一个系统路径都与默认名相同 —— 把它们全算成重名，
+        就等于把系统自己写的东西当成"用户零散放置的同名条目"，`start` / `run-agent`
+        在初始化闸就退出（2026-12-01 实测：22 个同名路径、rc=2、连一个模型调用都没走）。
+        """
+        return () if self.evidence else self.system_existing
 
     @property
     def needs_confirmation(self) -> bool:
         """有重名、且这次确实要补缺 ⇒ 必须问一次；没有要补的就不发生初始化，也不问。"""
-        return bool(self.system_existing) and bool(self.system_missing)
+        return bool(self.collisions) and bool(self.system_missing)
 
 
 @dataclass(frozen=True)
@@ -322,6 +336,33 @@ def system_paths(root: Path | str) -> tuple[Path, ...]:
     return tuple(paths)
 
 
+#: 盘上"这个工作区是我们建的"的两处戳记（唯一来源，不手抄）。
+#:
+#: 为什么是这两处、而不是"有 `data/` 就算"：
+#:
+#: - `.agentflow-workspace` —— `projects.ensure_initialized` 与
+#:   `startup.init_workspace` 落的标记，写了就是"按工作区初始化过"；
+#: - `data/counters.json` —— `Store.init()` 落的那份号段寄存器。`Store.init()` 建
+#:   `data/` / `library/` / `work/` 与每张表，但不落标记；所以它是"这是
+#:   `Store.init()` 建出来的工作区"的唯一盘上痕迹（判据夹具正是这种形态）。
+#:
+#: 反过来，用户自己随手建的 `data/`（里面没有 `counters.json`）仍然算重名 ——
+#: 那一档读不出是谁写的，按业主口径要提醒确认。
+WORKSPACE_EVIDENCE: tuple[str, ...] = (".agentflow-workspace", "data/counters.json")
+
+
+def workspace_evidence(path: Path | str) -> tuple[str, ...]:
+    """这个目录上能证明"系统路径是我们自己建的"的戳记（只读；空 = 证明不了）。
+
+    它只服务于重名集的算法（:attr:`Landing.collisions`）：有戳记 ⇒ 同名的系统路径
+    是系统自己写的，不构成"用户零散放置的同名条目"；没有 ⇒ 读不出是谁写的，
+    按业主 2026-11-30 的口径提醒确认。
+    """
+    base = Path(path)
+    return tuple(rel for rel in WORKSPACE_EVIDENCE if (base / rel).is_file())
+
+
+
 def _read_table_rows(file: Path) -> list | None:
     """读一张表文件的行；读不出来 / 不是表形状 ⇒ `None`（"没查成"，不是"没有行"）。"""
     try:
@@ -366,12 +407,17 @@ def _scan_loose_entries(path: Path) -> tuple[UserEntry, ...]:
             continue
         if p.is_dir():
             total = 0
-            for f in p.rglob("*"):
-                try:
-                    if f.is_file():
-                        total += f.stat().st_size
-                except OSError:
-                    continue
+            # `os.walk(..., onerror=...)` 而不是 `rglob`：2026-12-01 实测，`--root`
+            # 指到一个带超长路径的目录（`temp/longpath/aaaa…`，Windows 260 上限）时
+            # `rglob` 在迭代途中抛 `FileNotFoundError`，整条 `run-agent` 以 traceback
+            # 收场 —— 而它只是一份"这个目录里有什么"的读数。读不到的子树按"没读到"
+            # 略过（与上面 `stat()` 失败那一条同一档），字节数因此是下界，不是承诺。
+            for dirpath, _dirnames, filenames in os.walk(p, onerror=lambda _exc: None):
+                for name in filenames:
+                    try:
+                        total += (Path(dirpath) / name).stat().st_size
+                    except OSError:
+                        continue
             out.append(UserEntry(p.name, "dir", total, st.st_mtime_ns))
         else:
             out.append(UserEntry(p.name, "file", st.st_size, st.st_mtime_ns))
@@ -382,6 +428,8 @@ def inspect_landing(path: Path | str, *, name: str | None = None) -> Landing:
     """只读地扫一遍落点（不做情况分类）：盘上有什么、缺什么、哪些顶条目不是系统名。
 
     这是初始化的第①步；它不建目录、不写字节，也不回答"这是老工作区还是散落文件"。
+    它多读一格 `evidence`：盘上有没有本框架自己落的戳记 —— 那一格只用来把重名集算准
+    （系统自己建的 `data/` 不是用户的同名条目），不是第四种"情况"。
     """
     base = Path(path)
     existing: list[str] = []
@@ -393,7 +441,8 @@ def inspect_landing(path: Path | str, *, name: str | None = None) -> Landing:
     return Landing(name=name or base.name, path=base, exists=base.exists(),
                    is_dir=base.is_dir(), empty=empty,
                    system_existing=tuple(sorted(existing)),
-                   system_missing=tuple(sorted(missing)), loose=loose)
+                   system_missing=tuple(sorted(missing)), loose=loose,
+                   evidence=workspace_evidence(base) if base.is_dir() else ())
 
 
 #: 确认分支要问的那一句话（逐字；CLI 的提示与拒信都读它）。
@@ -409,7 +458,7 @@ def _confirmation_text(path: Path, collisions: tuple[str, ...]) -> str:
         "回答「有问题」⇒ 不初始化、退出、一个字节都不写（先把那些东西移走/改名再跑）；"
         "确认无误 ⇒ 继续补缺。\n"
         "非交互（CI / --no-ask）碰到这一档按「未确认」退出，绝不默认放行；"
-        "确认无误时用 --yes（或交互时答 y）。"
+        "确认无误时用 --yes（`--allow-foreign-entries` 与它同义；交互时答 y）。"
     )
 
 
@@ -593,7 +642,9 @@ def ensure_initialized(path: Path | str, *, confirm: Any = None,
     没重名则静默初始化，有则提醒，确认后补缺。」
 
     ① `inspect_landing` 扫一遍盘（不猜来源）；
-    ② 重名集 = 系统默认名单（`system_paths`，唯一来源）∩ 盘上同名同路径；
+    ② 重名集 = 系统默认名单（`system_paths`，唯一来源）∩ 盘上同名同路径，
+       减去盘上戳记能证明是我们自己建的那些（`workspace_evidence`：标记或
+       `data/counters.json`）。没有戳记才按"读不出是谁写的"算重名；
     ③ 重名集为空 ⇒ 静默初始化；非空且确有缺失 ⇒ 调 `confirm(重名集)`：
        没给 `confirm`（非交互）⇒ 抛 `ProjectNeedsConfirmation`（零写入）；
        `confirm` 返回 False（用户答「有问题」）⇒ 抛 `ProjectInitializationRefused`（零写入）；
@@ -786,11 +837,15 @@ def plan(root: Path | str, name: str | None = None, *, start: str = "auto",
     land = inspect_landing(ref.path, name=ref.name)
     if land.needs_confirmation:
         note = (
-            f"重名确认：盘上已有 {len(land.system_existing)} 个与系统默认同名的路径"
-            f"（{'、'.join(land.system_existing[:6])}{' …' if len(land.system_existing) > 6 else ''}）"
+            f"重名确认：盘上已有 {len(land.collisions)} 个与系统默认同名的路径"
+            f"（{'、'.join(land.collisions[:6])}{' …' if len(land.collisions) > 6 else ''}）"
             "⇒ 初始化前会先问一句；答「有问题」就退出、零写入。确认后只补缺"
             f"（缺 {len(land.system_missing)} 个系统文件），已存在的一律不覆盖。"
         )
+    elif land.system_missing and land.evidence:
+        note = (f"静默初始化：盘上已有本框架自己的戳记（{'、'.join(land.evidence)}）⇒ "
+                f"同名路径是系统自己建的、不是重名；补 {len(land.system_missing)} 个缺失的"
+                "系统文件（原有文件一个字节都不覆盖）。")
     elif land.system_missing:
         note = (f"静默初始化：盘上没有重名，会补 {len(land.system_missing)} 个缺失的系统文件"
                 "（原有文件一个字节都不覆盖）。")

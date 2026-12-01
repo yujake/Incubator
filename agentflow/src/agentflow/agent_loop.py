@@ -6514,10 +6514,37 @@ def short_name_tool_target(raw: str, known: Iterable[str]) -> str:
     return ""
 
 
-def dispatch_arg_refusal(name: str, args: Mapping[str, Any]) -> dict[str, str]:
-    """模型把调用信封又包了一层时，给一句受控拒信（空 dict = 形状没问题）。
+#: `ToolRegistry.call` 自己的形参里，模型把它当工具参数写进 `args` 就会在分发点
+#: `call(name, role=..., **args)` 撞成裸 `TypeError` 的那两个名字。
+#:
+#: 为什么只这两格：`args` 会被 `call` 当成参数映射就地合并、`budget` 是
+#: `attack.check_budget` / `attack.create_plan` 真正声明过的工具参数、`spill_root`
+#: 今天没有任何工具声明 —— 它们不崩，就不在"受控拒"的射程里（射程只认会崩的键）。
+_RESERVED_DISPATCH_KEYS: tuple[str, ...] = ("name", "role")
 
-    ## 现场（R10FIX-D3，真机 lp-ball-10 会话行 3419，2026-11-19 14:18:09）
+
+def _role_param_name(params: Mapping[str, Any] | None) -> str:
+    """这一件工具把"角色"写在哪个参数名下（空串 = 这件工具没有角色参数）。
+
+    只认两个约定名（`target_role` / `role_name`）与 `<x>_role` / `role_<x>` 这一族：
+    不猜别的键 —— 猜错等于把模型引到另一个错参数上，比不指路更糟。
+    """
+    props = params if isinstance(params, Mapping) else {}
+    for name in ("target_role", "role_name"):
+        if name in props:
+            return name
+    for name in props:
+        text = str(name)
+        if text.endswith("_role") or text.startswith("role_"):
+            return text
+    return ""
+
+
+def dispatch_arg_refusal(name: str, args: Mapping[str, Any],
+                         params: Mapping[str, Any] | None = None) -> dict[str, str]:
+    """模型把调用信封多包一层 / 用了分发器自己的形参名时，给一句受控拒信（空 dict = 形状没问题）。
+
+    ## 现场一（R10FIX-D3，真机 lp-ball-10 会话行 3419，2026-11-19 14:18:09）
 
     M 那一拍给 `conductor.closing` 的 `args` 是 `{"name": "conductor.closing",
     "args": {…全量实参…}}` —— 整个调用信封被多包了一层。分发点是
@@ -6526,32 +6553,70 @@ def dispatch_arg_refusal(name: str, args: Mapping[str, Any]) -> dict[str, str]:
     结果里（没有 `data` / `meta` / `kind`，也没有"怎么改"）。11 秒后 M 按正确形状
     重发才成功 —— 一次真调用白花，而读数里只有一行 Python 异常。
 
-    形状判据（只认会崩的那一个键，不顺带改别的）：`args` 里出现 `name`。它不是
-    任何工具的声明参数（`tools/base.py` 的 docstring 把"吞参数"的两个名字列为
-    `role` / `args`，`name` 不在其中），所以它一定是被多包的那一层。
+    ## 现场二（FIXSUMMON，2026-12-01：审计 S2 的 `role="C"`）
+
+    M 的成文政策教它 `conductor.summon(role="C")`，而 `conductor.summon` 的收件人
+    参数叫 `target_role`；`role` 是分发器自己的形参（"调用方是谁"）。同一句
+    `call(name, role=..., **args)` 于是又撞一次：
+    `TypeError: ... got multiple values for keyword argument 'role'`。与现场一同一类
+    "信封撞名"，只是撞的是另一格 —— 所以判据从"只认 `name`"扩到会崩的那两个名字
+    （`_RESERVED_DISPATCH_KEYS`）。
+
+    形状判据（只认会崩的那两个键，不顺带改别的）：
+
+    - `args` 里出现 `name`：它不是任何工具的声明参数，一定是被多包的那一层；
+    - `args` 里出现 `role` 且这件工具没有声明 `role`：`role` 是分发器的保留形参，
+      工具自己的角色参数另有名字（`conductor.summon` 是 `target_role`）。
 
     返回 `{"kind", "how_to_fix", "reason"}`：
 
     - `kind="param_error"`（与参数门那一档同一个词，下游按它分类处置）；
-    - `how_to_fix` 是逐字的改法（把内层实参直接当这件工具的实参）；
+    - `how_to_fix` 是逐字的改法（把内层实参直接当这件工具的实参 / 把 `role` 换成
+      这件工具真正的角色参数名）；
     - `reason` 是给模型看的整句。
     """
-    if not isinstance(args, Mapping) or "name" not in args:
+    if not isinstance(args, Mapping):
         return {}
-    inner = args.get("args")
-    detail = ""
-    if isinstance(inner, Mapping):
-        keys = "、".join(str(k) for k in list(inner)[:8])
-        detail = f"（内层 `args` 里是这 {len(inner)} 个键：{keys}）"
+    hits = [k for k in _RESERVED_DISPATCH_KEYS if k in args]
+    if not hits:
+        return {}
+    if "name" in hits:
+        inner = args.get("args")
+        detail = ""
+        if isinstance(inner, Mapping):
+            keys = "、".join(str(k) for k in list(inner)[:8])
+            detail = f"（内层 `args` 里是这 {len(inner)} 个键：{keys}）"
+        return {
+            "kind": "param_error",
+            "how_to_fix": ("把内层 `args` 里的那几个键**直接**作为这件工具的实参传"
+                           "（`{\"name\": \"<工具名>\", \"args\": {…}}` 这层信封只属于"
+                           "`SHAPES` 的调用记录，不属于工具实参）；工具名只写在调用的 "
+                           "`name` 字段，别再放进 `args`"),
+            "reason": (f"参数形状不对：`args` 里带了 `name`（={args.get('name')!r}）{detail} "
+                       f"⇒ 工具分发会把 `name` 与工具名重名、直接崩在解释器上"
+                       f"（这一次没有执行 {name}）。"),
+        }
+    # 工具自己声明了 `role` ⇒ 那一格属于工具（`tools/base.py::call` 的同一条规则），
+    # 不拒；没声明而模型写了 `role` ⇒ 它写的是分发器的保留形参，这一笔必崩。
+    if "role" not in hits or "role" in (params or {}):
+        return {}
+    hint = _role_param_name(params)
+    if hint == "target_role":
+        fix = ("把 `role` 删掉、改成 `target_role`：`conductor.summon(target_role=\"C\", "
+               "task=\"…\")`。`role` 是分发器自己的形参（调用方是谁），不是工具参数。")
+    elif hint:
+        fix = (f"把 `role` 删掉、改成 `{hint}`：`{name}({hint}=\"C\")`。"
+               "`role` 是分发器自己的形参（调用方是谁），不是工具参数。")
+    else:
+        fix = ("把 `role` 删掉：`role` 是分发器自己的形参（调用方是谁），不是工具参数。"
+               "派活的收件人写 `conductor.summon(target_role=\"C\", task=\"…\")`；"
+               "查角色描述写 `conductor.role_spec(role_name=\"C\")`。")
     return {
         "kind": "param_error",
-        "how_to_fix": ("把内层 `args` 里的那几个键**直接**作为这件工具的实参传"
-                       "（`{\"name\": \"<工具名>\", \"args\": {…}}` 这层信封只属于"
-                       "`SHAPES` 的调用记录，不属于工具实参）；工具名只写在调用的 "
-                       "`name` 字段，别再放进 `args`"),
-        "reason": (f"参数形状不对：`args` 里带了 `name`（={args.get('name')!r}）{detail} "
-                   f"⇒ 工具分发会把 `name` 与工具名重名、直接崩在解释器上"
-                   f"（这一次没有执行 {name}）。"),
+        "how_to_fix": fix,
+        "reason": (f"参数形状不对：`args` 里带了保留参数名 `role`（={args.get('role')!r}）"
+                   f"—— 分发点是 `registry.call(name, role=..., **args)`，`role` 已经被"
+                   f"「调用方是谁」占住 ⇒ 这一笔会直接崩在解释器上（这一次没有执行 {name}）。"),
     }
 
 
@@ -6919,6 +6984,12 @@ class AgentLoop:
     #: 它与 `max_bad_args` 同一个量级（都是"说对了要做什么、只是那件事还没办成"，交回去
     #: 再给三次），并且刻意不接进 `max_steps` 那套口径 —— 那是"跑了多少步"的报数量，
     #: 不是"补救几次"的判据（步数本来没有硬闸，钱由预算与墙钟管）。
+    #:
+    #: ## 计数口径（2026-12-01，R1）：`final_refused_beats` == 实际发出的拒信数
+    #:
+    #: 先自增再判 `>=`：上限 N 意味着第 N 封拒信之后停（恰好 N 次被判、N 次被拒），
+    #: 不是"先判再自增"（那一版上限 3 会真的发出 4 封拒信，读数与实物差一拍 ——
+    #: 真机 paper-rewrite-2 的三次拒信后面还跟了 4 步，取证读不出它到底按哪一拍停的）。
     max_final_refused: int = 3
     #: 收工前是否自动收尾（R9FIX-D5）：把「静默且无未消项」的子树替 M 销掉。
     #: 默认开；判据里要专门测"模型自己销号"那条路的，可以把它关掉复现旧现场。
@@ -10754,6 +10825,14 @@ class AgentLoop:
         本身在 `autoretire.ready_now` / `voidable_items`（`closing.machine_feeders`
         读同一份）。
 
+        ## 静默那一格与写口同一份（2026-12-01，R1）
+
+        `ready_now` 现在还要读 `cond.retire_state_of`（时钟感知的三态，与
+        `Secretary.retire` 的静默闸同一格）：待机 + 挂着 timer 的节点不进候选、
+        不试写口，`kept` 里逐字带 `conductor.retire_refusal` 那句"它还会醒过来"。
+        改前投影只读 `retire_ready`（台账 `status`，不看时钟）⇒ 收工门说"能收"、
+        final 闸说"还有 8 个在册"（真机 paper-rewrite-2 的零交付）。
+
         返回读数：`checked` / `retired` / `voided` / `kept` / `problems` / `rounds`。
         """
         out: dict[str, Any] = {"checked": False, "retired": [], "voided": [],
@@ -10788,8 +10867,22 @@ class AgentLoop:
             for tid in ordered:              # 深 → 浅：父在子之后
                 if tid not in ready and tid not in info:
                     continue
-                # 这一节点"销号后要作废"的未消项（空表 ⇒ 不是这一档）。
-                void_ids = _AR.voidable_items(info.get(tid) or {})
+                one = info.get(tid) or {}
+                void_ids = _AR.voidable_items(one)
+                # ---- 写口那一格的静默判据先说话（2026-12-01，R1）--------------
+                #
+                # 判据只有一处：`autoretire.ready_now` 已经读过 `retire_state_of`
+                # （与 `Secretary.retire` 的静默闸同源）。不是静默（待机 + 挂着 timer /
+                # 在飞 / 读不到）⇒ 连试都不试：反正写口会拒，而"试一次"会让
+                # `kept` 里丢掉那句原话（真机 paper-rewrite-2 的 6 个 standby+timer
+                # 就是在这一支里被写成"名下有 0 条未消项"的）。
+                if one.get("silent") is not True and (
+                        str(one.get("branch") or "") == "waiting_no_children"
+                        or void_ids):
+                    out["kept"].append({"task_id": tid, "why": (
+                        str(one.get("silence_why") or "")
+                        or "读不到它是不是静默 ⇒ 不许销（fail-closed）")})
+                    continue
                 if tid not in ready and not void_ids:
                     one = info.get(tid) or {}
                     if (int(one.get("items_open") or 0) > 0
@@ -10886,7 +10979,7 @@ class AgentLoop:
         返回 `{"checked","applicable","complete","root","nodes","dirty","count",
         "total","root_open_items","stalled","stalled_count","states","programs",
         "programs_ok","why","reason","how_to_fix","closing_authority",
-        "optimization"}`：
+        "optimization","delivery_risk"}`：
 
         - `optimization`：B 那一趟的「欠优化」门读数（`_b_optimization_gate_reading`
           的原样读数）。业主 2026-11-29：「一个 B 实例它自己负责提交的那批稿件欠洗稿
@@ -10913,6 +11006,10 @@ class AgentLoop:
           必须写"没查成"；无主程序与"账说收口了而进程还在"的那两类只点名、不拦
           （无主进程读数是读数，不是门）；
         - `why`：不干净时那一句人话（逐节点点名 + 未消项条数 + 还在跑的程序 + 处置路径）；
+        - `delivery_risk`：`autoretire.delivery_risk` 的读数（`ok` / `would_refuse` 逐号
+          点名 / `unknown`）—— 收工门那一格读的是同一份（2026-12-01，R1：收工门与
+          final 闸对同一现场给同一结论；更早几道闸挡住时这一格是空 dict，因为那时
+          名册还没读）；
         - `how_to_fix` / `closing_authority`：FINALAUTH（2026-11-19 裁定 ②）那一档的
           改法与判据读数。`how_to_fix` 非空时 `code` 是
           `closing_not_authoritative`，点名"把 `project_dir` 与 `report_path` 传给
@@ -10951,6 +11048,10 @@ class AgentLoop:
             # B 的欠优化门（OPT-ALIGN，2026-11-29）：`_b_optimization_gate_reading` 的
             # 原样读数常驻（形状稳定）；非 B 那一趟留空 dict。
             "optimization": {},
+            # 这一趟会不会零交付（2026-12-01，R1）：`autoretire.delivery_risk` 的读数
+            # （`ok` / `would_refuse` 逐号点名 / `unknown`）。它只在这道闸读到名册之后
+            # 才有对象；更早的几道闸（收工门没跑 / 权威性 / 门自己 fail）挡住时留空 dict。
+            "delivery_risk": {},
         }
         # ---- 按签拦收工：见 `_v_wait_gate_reading` ----
         #
@@ -11231,6 +11332,13 @@ class AgentLoop:
                         "读数，不拦收工；巡查时按它点名")
         if not reading["programs_ok"]:
             reading["complete"] = False
+        # 这一趟会不会零交付：判据与收工门同一处（`autoretire.delivery_risk`）。
+        # 喂进去的是销号之后的那一份读数（上面已经重读过），所以：
+        #   `ok` ⇒ final 会收；`would_refuse` ⇒ 会拒并逐号点名；`unknown` ⇒ 名册没读成。
+        reading["delivery_risk"] = _AR.delivery_risk(
+            reading,
+            programs_ok=bool(reading.get("programs_ok")),
+            programs_checked=bool(dict(reading.get("programs") or {}).get("checked")))
         if reading["complete"]:
             return reading
         nodes = [dict(n) for n in (reading.get("nodes") or [])]
@@ -12426,6 +12534,12 @@ class AgentLoop:
                     # 为什么是"给回合"而不是"框架替它销"：销号是一次有对象的写（销错节点
                     # 不可逆），谁该被销只有它自己按板项与静默读数判得出来。框架能做的只有
                     # 两件：把清单交到它手上、不许它在树没清时记 final —— 两件都还在。
+                    # 先计数、再判上限（2026-12-01，R1）：`max_final_refused=3` 必须
+                    # 与实际拒信数相等 —— 第 3 封拒信之后停，不再多跑一封。
+                    # 改前先判 `beats >= 上限` 再自增（beats 从 0 数到 3），于是上限 3
+                    # 实际发出 4 封拒信（第 4 封才收尾）：真机 paper-rewrite-2 的
+                    # 三次拒信 + "之后还有 4 步"就是这么来的 —— 读数说 3、实际 4。
+                    run.final_refused_beats += 1
                     if run.final_refused_beats >= self.max_final_refused:
                         # ---- 补救窗口用尽：这才是"以 final_refused 结束"的那一刻
                         #
@@ -12444,7 +12558,6 @@ class AgentLoop:
                             f"补救上限是 `max_final_refused={self.max_final_refused}`，"
                             "三盏灯（整棵树销号 / 未消项 / 静默判定）的读数都在上面那句 why 里")
                         break
-                    run.final_refused_beats += 1
                     # 拒信真的进下一步的 prompt（这一支改前连 `messages.append` 都没有）：
                     # `_result_half` 与其余每一支同一个拼法，于是"当时那份"与"续跑重建那份"
                     # 逐字相同（`resume_messages` 认的是下面那条 `agent_step` 事件）。
@@ -15174,8 +15287,15 @@ class AgentLoop:
             if mapped and mapped != name:
                 name, aliased_from = mapped, raw
         args = dict(payload.get("args") or {})
-        # ---- 信封被多包一层 ⇒ 受控拒（R10FIX-D3，判据本体 `dispatch_arg_refusal`）
-        reserved = dispatch_arg_refusal(name, args)
+        # ---- 信封被多包一层 / 用了分发器的保留形参名 ⇒ 受控拒
+        #      （R10FIX-D3 + FIXSUMMON；判据本体 `dispatch_arg_refusal`）
+        # 传工具自己的声明面进去：`role` 的"正路"要按真正的角色参数名指
+        # （`conductor.summon` ⇒ `target_role`、`conductor.role_spec` ⇒ `role_name`）。
+        try:
+            _tool_props = dict((self.registry.get(name).params or {}).get("properties") or {})
+        except Exception:  # noqa: BLE001 —— 拿不到声明面就按"没有角色参数"判（fail-closed）
+            _tool_props = {}
+        reserved = dispatch_arg_refusal(name, args, params=_tool_props)
         if reserved:
             return {"tool": name, "ok": False, "error": reserved["reason"],
                     "kind": reserved["kind"],

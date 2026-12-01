@@ -1,6 +1,6 @@
 {
   "ledger_version": 1,
-  "generated_at": "2026-11-27T09:32:20+08:00",
+  "generated_at": "2026-11-30T04:10:51+08:00",
   "entries": [
     {
       "path": ".noai-approvals.json",
@@ -375,10 +375,10 @@
       "path": "src/agentflow/specs/b.py",
       "glob": "src/agentflow/specs/b.py",
       "category": "auth-audit",
-      "sha256": "ffb0dc815f35d7fd07fa98ed61028c83ddc6c167b6d27d433660388f1f53567b",
-      "authored": "unknown",
+      "sha256": "84d666de32024ada449fbdcd6ef6089c68f6c499bb1f5320410e5fe544d2ca4d",
+      "authored": "ai-agent",
       "authored_basis": "inferred",
-      "change_note": "（未提供变更说明：内容 hash 从 38389b92c859 变为 ffb0dc815f35，改动内容需人补 —— 登记只记 hash，不假装知道改了什么）",
+      "change_note": "c89a（2026-11-30）：B 的 refute_by_sign returns 文案去掉实现路径名 \refutation.py（判据 test_model_face_has_no_impl_names 点名）；改的是模型可见声明正文，不动码表/权限。reviewers 待人类走查",
       "changed_this_session": null,
       "reviewers": [],
       "audits": [],

@@ -3683,7 +3683,7 @@ def acceptance_face(root: str | Path, store: Any = None, *, project_dir: str = "
     同一份缺省。改前这里把空串原样传下去 ⇒ `attachment_is_honest` 永远是 `unknown`
     （"没查成"），页面把它显示成一条不过的读数。
     """
-    from ..closing import resolve_under_workspace
+    from ..closing import NO_SESSION, resolve_under_workspace
     from ..reviewaccept import AUXILIARY_SIGNALS, CRITERIA, check_review
     from ..store import Store
 
@@ -3692,9 +3692,16 @@ def acceptance_face(root: str | Path, store: Any = None, *, project_dir: str = "
         store = Store(root_p)
     project_root = resolve_under_workspace(store, project_dir)
     report = report_path or (str(Path(project_root) / _report_rel()) if project_root else "")
+    # 不给 `sid` 就是"这一面不知道读哪一段会话" ⇒ 显式传 `NO_SESSION`（没查成），
+    # 不按缺省会话读：那样会把"别处的提问"算成这一趟的（`draft/37` §58 的假绿形态）。
+    # 2026-12-01 起这一句同时是 `triage_branch_recorded` 的输入口径 ——
+    # `reviewaccept` 已经不再把"一次没问过"记成 unknown（业主裁定：结构性 unknown
+    # 不许留），所以"没给 sid"这一档必须由调用方明确说出（NO_SESSION），否则
+    # 页面会把"不知道读哪一段"显示成 pass。
     try:
         acc = check_review(store, project_dir=project_dir, report_path=report,
-                           session_root=root_p, cost_cap_usd=cap_usd, sid=sid)
+                           session_root=root_p, cost_cap_usd=cap_usd,
+                           sid=(NO_SESSION if sid is None else sid))
     except Exception as exc:  # noqa: BLE001 - 读数层：读不到就如实说没查成
         return {"tri": TRI_UNREADABLE, "reason": f"reviewaccept.check_review 读不出来："
                                                 f"{type(exc).__name__}: {exc}",

@@ -670,102 +670,11 @@ def _strip_sign_lines(text: Any) -> tuple[str, list[str]]:
     return "\n".join(kept), removed
 
 
-def polish_source_reading(store: Any, *, manuscript: Any = "") -> dict[str, Any]:
-    """这份稿有没有「优化副本」来源记录（`open_polish_copy` 写的那一枚）。
-
-    读口只有 `tasks.artifacts`（与 `mss:` 同一张表、同一族记号）：扫所有行，找
-    `kind=polish` 且稿号 / 路径对得上这一份的那一枚。三态：
-      · `checked=True, found=True`  ⇒ 它是优化副本，`source_manuscript_id` 是源稿号；
-      · `checked=True, found=False` ⇒ 查过，没有这份稿的记录（按"不是优化副本"处置）；
-      · `checked=False`             ⇒ 没查成（没有 store / tasks 读不出来）——
-        调用方不许把这一档折成"没有记录"再当成"不是优化副本"而不留痕。
-    """
-    out: dict[str, Any] = {"checked": False, "found": False, "manuscript_id": "",
-                           "source_manuscript_id": "", "token": "", "why": ""}
-    rel = str(manuscript or "").strip().replace("\\", "/")
-    if not rel:
-        out["why"] = "没给稿路径 ⇒ 不知道问哪一份"
-        return out
-    try:
-        from .. import vsigns as _VS
-
-        mid = str(_VS.manuscript_id_of(rel) or "")
-    except Exception:  # noqa: BLE001 —— 认不出号就只按路径匹配
-        mid = ""
-    if store is None:
-        out["why"] = "没有 store ⇒ 读不到 `tasks.artifacts`"
-        return out
-    try:
-        rows = [dict(r) for r in store.rows("tasks")]
-    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
-        out["why"] = f"`tasks` 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
-        return out
-    out["checked"] = True
-    for row in rows:
-        for token in row.get("artifacts") or ():
-            text = str(token or "").strip()
-            if not text.startswith("mss:"):
-                continue
-            chunks = text.split("#")
-            head = chunks[0][len("mss:"):].strip()
-            fields: dict[str, str] = {}
-            for chunk in chunks[1:]:
-                key, sep, value = chunk.partition("=")
-                if sep:
-                    fields[key.strip()] = value.strip()
-            if fields.get("kind") != _OpenPolishCopy.POLISH_KIND:
-                continue
-            if (mid and head == mid) or (rel and fields.get("path") == rel):
-                out.update(found=True, manuscript_id=head, token=text,
-                           source_manuscript_id=str(fields.get("source") or ""),
-                           why="")
-                return out
-    out["why"] = "`tasks.artifacts` 里没有这份稿的优化副本来源记录"
-    return out
-
-
-def opened_polish_sources(store: Any) -> dict[str, Any]:
-    """已经开过优化稿的源稿 ⇒ `{checked, by_source: {源标记: [新稿号…]}, count, why}`。
-
-    「源标记」与 `_record_polish_source` 写的那一枚 `source` 是同一个记号：源稿有稿号
-    就是稿号，没有稿号（行上正文那一档）就是 `stmt:<命题号>`。`closing.
-    statements_optimization_candidates` 用它给逐条 `optimization_open`，幂等判据只用
-    这一处（"这一条开过没有"不许各判一次）。
-
-    三态：`checked=False`（没有 store / `tasks` 读不出来）不是"一条都没开过"。
-    """
-    out: dict[str, Any] = {"checked": False, "by_source": {}, "count": 0, "why": ""}
-    if store is None:
-        out["why"] = "没有 store ⇒ 读不到 `tasks.artifacts`"
-        return out
-    try:
-        rows = [dict(r) for r in store.rows("tasks")]
-    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
-        out["why"] = f"`tasks` 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
-        return out
-    out["checked"] = True
-    by: dict[str, list[str]] = {}
-    for row in rows:
-        for token in row.get("artifacts") or ():
-            text = str(token or "").strip()
-            if not text.startswith("mss:"):
-                continue
-            chunks = text.split("#")
-            head = chunks[0][len("mss:"):].strip()
-            fields: dict[str, str] = {}
-            for chunk in chunks[1:]:
-                key, sep, value = chunk.partition("=")
-                if sep:
-                    fields[key.strip()] = value.strip()
-            if fields.get("kind") != _OpenPolishCopy.POLISH_KIND:
-                continue
-            src = str(fields.get("source") or "").strip()
-            if not src:
-                continue
-            if head not in by.setdefault(src, []):
-                by[src].append(head)
-    out["by_source"] = {k: sorted(v) for k, v in sorted(by.items())}
-    out["count"] = sum(len(v) for v in out["by_source"].values())
-    if not out["count"]:
-        out["why"] = "`tasks.artifacts` 里一条优化副本来源记录都没有"
-    return out
+# 来源记录的三个读口与唯一解析口在拆分件里（2026-12-01，SPLIT4）：宿主末尾按名字
+# 回引，`open_polish_copy` / `open_optimization_drafts` 与公开面一个字没变。
+from ..open_polish_read import (  # noqa: F401 — 实现在 open_polish_read.py
+    _polish_tokens,
+    opened_polish_sources,
+    polish_copies_of_statement,
+    polish_source_reading,
+)

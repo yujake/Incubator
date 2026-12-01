@@ -325,6 +325,11 @@ def merge_dependency_audit(verdict: Mapping[str, Any],
     - `unresolved_errors` 重算 ⇒ `row_signable` 不放签（双重保险）。
 
     审计为空（`ok=True` / 没有 findings）⇒ 结论一个字不动（好稿不许被挡）。
+
+    2026-12-01（概念 / 定义是合法依赖）：合法的定义 / 概念引用不会再让
+    `depsection.dependency_review` 产出 finding（它按
+    `depsection.dependency_entry_class` 判"在册 ∧ active"），所以这里也不会再把它们
+    改判成「有毛病」。这一格本身不另判依赖类 —— 判据只有 `depsection` 那一份。
     """
     out = dict(verdict)
     findings = [dict(f) for f in (out.get("findings") or [])]
@@ -556,6 +561,18 @@ def _cited_manuscripts(root: Any, deps_rows: Sequence[Mapping[str, Any]],
     `signed` = :func:`vsigns.manuscript_sign_standing` 对这份稿现在这一份正文
     判出的 `signed`：可引门槛 `pre_theorem` 的口径就是"有 V 签"，所以这一格同时回答
     "够不够格被引"，不需要读 `statements.bits` 的等级。
+
+    ## 2026-12-01（概念 / 定义是合法依赖）：三格可引资格读数
+
+    `status` / `dependency_class` / `dependency_ok`：台账那一行的 `status`，以及
+    :func:`depsection.non_proposition_dependency_ok`（它内部用
+    :func:`depsection.dependency_entry_class`，与 F 的洗稿闸 / B 的登记入口 /
+    收工门同一个判据）给出的"这一条是不是合法的定义 / 概念依赖"。
+
+    为什么要它们：概念没有等级轴（`derive_grade` 短路成 `not_applicable`），名下
+    永远不会有证明稿；拿"盘上没有稿"判 `inadmissible`，模型唯一能过的动作就是删引用。
+    概念 / 定义在册且 `active` ⇒ `dependency_ok=True`，引用核按这一格放行；V 侧
+    不自己写 "kind in (concept, definition)"（那会是第二份判据）。
     """
     from .. import depsection as _DS
     from .. import evidencebits as _EB
@@ -580,6 +597,11 @@ def _cited_manuscripts(root: Any, deps_rows: Sequence[Mapping[str, Any]],
         #: 台账那一行的三格（E7：`kind=concept` ⇒ 它不进可引池，不是"读不出等级"）。
         row_kind = ""
         row_origin = ""
+        row_status = ""
+        #: 概念 / 定义的可引资格（2026-12-01）：由 `depsection` 的唯一判据现算，
+        #: 不在这里写第二套 "kind in …"。`dependency_class` 也留着给提示词印类别。
+        dep_class = ""
+        dep_ok = False
         in_ledger = False
         if store is not None:
             try:
@@ -592,6 +614,10 @@ def _cited_manuscripts(root: Any, deps_rows: Sequence[Mapping[str, Any]],
                 row_mid = str(_row.get("manuscript_id") or "").strip()
                 row_kind = str(_row.get("kind") or "").strip()
                 row_origin = str(_row.get("origin") or "").strip()
+                row_status = str(_row.get("status") or "").strip()
+                _dep = _DS.non_proposition_dependency_ok(sid, index={sid: _row})
+                dep_class = str(_dep.get("dep_class") or "")
+                dep_ok = bool(_dep.get("ok"))
         # 2026-11-09（T2 收编）：拼名只走 `manuscriptfamily.relpath`（设计 3.2 第 11 处）。
         # 2026-11-10：行上稿号的 f/b 两族排在最前（稿号只说"哪一份"，不说"哪一族"）。
         cands: list[str] = []
@@ -619,6 +645,8 @@ def _cited_manuscripts(root: Any, deps_rows: Sequence[Mapping[str, Any]],
                 "evidence_kind": "", "tried": tried,
                 "row_manuscript_id": row_mid,
                 "in_ledger": in_ledger, "kind": row_kind, "origin": row_origin,
+                "status": row_status,
+                "dependency_class": dep_class, "dependency_ok": dep_ok,
                 "why": ("盘上没有这一条命题的手稿（找过 "
                         + " / ".join(f"`{one}`" for one in tried) + "）"),
             }
@@ -642,6 +670,8 @@ def _cited_manuscripts(root: Any, deps_rows: Sequence[Mapping[str, Any]],
             "proof_body_state": str(proof_reading.get("state") or ""),
             "row_manuscript_id": row_mid,
             "in_ledger": in_ledger, "kind": row_kind, "origin": row_origin,
+            "status": row_status,
+            "dependency_class": dep_class, "dependency_ok": dep_ok,
             "why": str(block.get("why") or ""), "tried": tried,
         }
     return out
@@ -658,6 +688,11 @@ def _citation_material(*, rel: str, deps: Mapping[str, Any],
     `manuscript` / `manuscript_missing`。判据本体仍在 `verifications.reconcile_citation_checks`
     与 `citation_gate`，这里只换材料来源。
 
+    2026-12-01（概念 / 定义是合法依赖）：再多三格 `dependency_class` / `dependency_ok` /
+    `statement_status`。`admissible` 从"有 V 签"扩成"有 V 签 或 是合法的定义 / 概念
+    依赖"—— 后者没有等级轴、永远不会有稿，`grade` 恒为空，不能拿命题门槛去判它。
+    这两个布尔来自 `_cited_manuscripts` 里 `depsection` 的唯一判据，本函数不另判。
+
     三态：`statement_missing` 明确保持 `False` —— V 读不到台账，"不在册"是它没查过的话；
     读不到被引手稿由 `manuscript_missing=True` + `admissible=False` 表达（机械改判
     `inadmissible`，挡住这一签），不冒充"没有引用"。
@@ -673,13 +708,28 @@ def _citation_material(*, rel: str, deps: Mapping[str, Any],
             "dep_ids": [],
             "statement_full": str(info.get("statement_full") or ""),
             # 读不到稿时给一句实话：不许让提示词把它读成"被引命题的正文是空的"。
+            # 概念 / 定义没有证明稿是结构（它们没有等级轴），不是"缺材料"：这一句
+            # 必须与"合法依赖"同口径，否则 V 会照着"盘上找不到手稿"去判 inadmissible。
             "statement_digest": (
-                "（V 只读手稿：盘上找不到这一条命题的手稿，读不到它的正文与签）"
-                if not bool(info.get("found")) else str(info.get("statement_digest") or "")),
+                (f"（这是 `{str(info.get('dependency_class') or '定义 / 概念')}` 类依赖："
+                 "概念 / 定义与命题同级、没有等级轴；按「在册 ∧ active」核 —— "
+                 "名下没有证明稿是结构，不是缺材料）")
+                if bool(info.get("dependency_ok")) else
+                ("（V 只读手稿：盘上找不到这一条命题的手稿，读不到它的正文与签）"
+                 if not bool(info.get("found"))
+                 else str(info.get("statement_digest") or ""))),
             "statement_missing": False, "statement_label": "",
             "evidence_kind": str(info.get("evidence_kind") or ""),
-            "admissible": bool(info.get("signed")),
+            #: 概念 / 定义是合法依赖（2026-12-01）：这一格由
+            #: `depsection.non_proposition_dependency_ok` 现算（`_cited_manuscripts`
+            #: 的 `dependency_ok`），不在 V 侧另写一套 kind 判据。
+            "admissible": bool(info.get("signed")) or bool(info.get("dependency_ok")),
             "grade": str(info.get("grade") or ""),
+            #: 依赖类（concept / definition / proposition / 空 = 判不了）；
+            #: 提示词按它印"合法依赖、不按等级门槛"，引用核按它解释 inadmissible。
+            "dependency_class": str(info.get("dependency_class") or ""),
+            "dependency_ok": bool(info.get("dependency_ok")),
+            "statement_status": str(info.get("status") or ""),
             #: 被引命题的手稿（V 读到的正文 / 签都在这一份上）；空串 = 盘上没有。
             "manuscript": str(info.get("manuscript") or ""),
             "manuscript_missing": not bool(info.get("found")),
@@ -1524,6 +1574,12 @@ class AgentV:
         ①② 不再说"未在册"（V 读不到册，说那句话就是编），改成"盘上没有这一条命题的
         手稿 / 手稿上没有签"；④⑤⑦（表与正文一致 / 步号 / 引文归属）仍用被引手稿的
         `## 命题` 合成行来核。读不到稿 ⇒ 如实说 `checked=False`，不冒充"核过、没问题"。
+
+        2026-12-01（概念 / 定义是合法依赖）：`cited` 现在带 `status` /
+        `dependency_class` / `dependency_ok`（都来自 `_cited_manuscripts` 与
+        `depsection` 的唯一判据）。定义 / 概念在册且 active ⇒
+        `manuscript_uncitable_finding` 直接放行（它们没有等级轴、永远没有稿）；
+        本方法不另判 kind，也不把它们折成"不在可引池"。
         """
         from .. import depsection as _DS
 
@@ -2123,8 +2179,11 @@ class AgentV:
                 rel=manuscript_rel, deps=_deps, cited=_cited, proof_no=no)
             for item in citations:
                 # 可引判据走可打桩的那一格（`_citation_admissibility`，与循环里同一处）。
-                item["admissible"] = bool(
-                    self._citation_admissibility(item.get("grade") or ""))
+                # 概念 / 定义已经由 `depsection` 的唯一判据判过（`dependency_ok`）：
+                # 它们没有等级轴，不许拿 `grade` 空空如也再判一次。
+                if not bool(item.get("dependency_ok")):
+                    item["admissible"] = bool(
+                        self._citation_admissibility(item.get("grade") or ""))
             # 引用闸也是纯函数（`citation_gate`）：台账只在"这一档没查成"时存那一格
             # （`problem` 非空，见 `record_verification`），其余情况按行上的逐条结论现算
             # —— 两处读法必须与循环里那一趟相同，否则回放出来的闸与那一签当时的闸不同。
@@ -2344,7 +2403,10 @@ class AgentV:
             rel=manuscript_rel, deps=_deps, cited=_cited, proof_no=no)
         for item in citations:
             # 可引判据走可打桩的那一格（`_citation_admissibility`），材料里存的是它的答案。
-            item["admissible"] = bool(self._citation_admissibility(item.get("grade") or ""))
+            # 概念 / 定义已由 `depsection` 的唯一判据给出 `dependency_ok`：它们没有
+            # 等级轴（`grade` 恒为空），不许在这里拿命题门槛再判一次（那正是 R1 的病理）。
+            if not bool(item.get("dependency_ok")):
+                item["admissible"] = bool(self._citation_admissibility(item.get("grade") or ""))
         out["citations"] = citations
         facts = str(readonly_facts or "") or _manuscript_facts(
             manuscript_rel, manuscript_raw, _deps, block=_sign_block)

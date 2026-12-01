@@ -340,7 +340,8 @@ def render_proof_manuscript(
         "",
         str(proof_text or "").strip(),
         "",
-        dependency_section or _DS.render_dependency_section(dependency_rows),
+        dependency_section or _DS.render_dependency_section(
+            dependency_rows, proof_text=str(proof_text or "")),
     ])
     return "\n".join(head)
 

@@ -221,26 +221,47 @@ D:\...\ws\library\
 | 开关 | 干什么 | 什么时候用 |
 |---|---|---|
 | `--force` | 覆盖已有数据（**危险**） | 只在这个目录的数据确认可以丢时 |
-| `--allow-foreign-entries` | 目录里已经有你的东西（PDF、笔记），仍然按工作区初始化 | 第一次把工作区建在自己的资料目录里 |
+| `--allow-foreign-entries` | 重名确认的另一个名字（与 `--yes` 同义）：盘上已有与系统默认同名的路径时，表示"确认无误" | 只有在出现重名提醒时才需要它 |
 | `--seed-literature` | 把历史真机下载的种子文献投进**输入区** `reference/`（**只放文件，不写台账**） | 想要一批现成的文献种子时 |
 
-**外来目录默认拒绝**（这条守卫是刻意的：在别人的目录里凭空建出整套 `data/`+`library/`
-是不可逆的）：
+**非空不是拒绝理由**（2026-12-01 业主裁定）：「在对已有工作区进行初始化时，只补充构建
+缺失的系统文件……如果本身就没有重名文件夹，更别说重名同路径的系统默认文件，则根本不需
+弹出提醒直接初始化，特别地，空文件夹启动和无文件夹启动属于这类特例。」
 
-```text
-$ python -m agentflow --root $WS-foreign init
-[init] 拒绝 init：…\ws-foreign 既不是工作区（没有 data/）、又不是空目录 ——
-里面有 1 个不属于我们的条目：['我的笔记.txt']。…三条出路：① 换一个空目录；
-② `init --force`；③ 走工具层：`projects.ensure_project`。
-[init] …若它就是要用的工作区：加 --allow-foreign-entries 再跑一次 …
-EXIT=2
+所以初始化只有一条算法（`init` / `project run` / `project create` / `run-agent` /
+`start` 共用）：**扫一遍盘 → 重名集非空才提醒确认 → 只补缺**。
 
-$ python -m agentflow --root $WS-foreign init --allow-foreign-entries
-[init] 已初始化：…\ws-foreign\data
-EXIT=0
-```
+- 盘上**没有**与系统默认同名的路径（`data/`、`library/`、`work/`、`locks/`、
+  `.agentflow-workspace`、`data/*.json` …）⇒ **静默初始化**；你原有的文件一个字节
+  都不覆盖、不改写、不改名。**空文件夹 / 没有文件夹是这一类里的特例**：
 
-加开关之后，你的文件**不删不改**，只是从此算这个工作区的条目；同时落一个白名单标记
+  ```text
+  $ python -m agentflow --root $WS-foreign init
+  [init] 已初始化：…\ws-foreign\data
+  [init] 补齐：新增 23 个系统文件/目录（.agentflow-workspace、data、…）；已存在 0 个，一个字节都没覆盖
+  [init] 原有 1 个顶条目不属于系统名，已逐条记进 project.json 的 user_files（名字 / 字节数 / mtime_ns），一个字节都没动：我的笔记.txt
+  EXIT=0
+  ```
+
+- 盘上**有**与系统默认同名的路径（例如你自己先建了一个 `library/`）⇒ 先提醒确认。
+  非交互（CI / `--no-ask`）按「未确认」退出、逐条点名、零写入：
+
+  ```text
+  $ python -m agentflow --root $WS-collide init --no-ask
+  [init] 没查成：…\ws-collide 里已经有 1 个与系统默认同名的路径：`library`。
+  初始化只补缺：已存在的一律不覆盖、不改写。但系统读不出这些路径里装的是不是你的东西。
+  请确认：这些同名目录/文件里有没有用户零散放置的、非系统产出的东西？
+  回答「有问题」⇒ 不初始化、退出、一个字节都不写（先把那些东西移走/改名再跑）；确认无误 ⇒ 继续补缺。
+  非交互（CI / --no-ask）碰到这一档按「未确认」退出，绝不默认放行；确认无误时用 --yes（`--allow-foreign-entries` 与它同义；交互时答 y）。
+  EXIT=2
+
+  $ python -m agentflow --root $WS-collide init --yes
+  [init] 已初始化：…\ws-collide\data
+  [init] 补齐：新增 22 个系统文件/目录（…）；已存在 1 个，一个字节都没覆盖
+  EXIT=0
+  ```
+
+确认之后，你的文件**不删不改**，只是从此算这个工作区的条目；同时落一个白名单标记
 `.agentflow-workspace`（`store` 认它就是"这是工作区"）。
 
 **种子文献**（`--seed-literature`）：
@@ -353,17 +374,21 @@ $ cd <任意目录>; python -m agentflow start --project cwd-proj --task t --dry
 两份 if 各写一遍就是没对齐 —— 那会让「网页投递了、CLI 又起一趟」变成两个主控抢同一个
 工作区，而没有任何一层会报错。
 
-「工作区准备好」的判据（`startup.ensure_workspace`）：
+「工作区准备好」的判据（`startup.ensure_workspace` → `projects.ensure_initialized`，
+与 `init` / `project run` / `project create` / `run-agent` 同一条路）：
 
-1. 空目录 ⇒ 先 `init`（建 `data/` 与各表）；
-2. 根上只有本框架自己写的文件（`web-actions.jsonl` / `budget.json` /
-   `.agentflow-stop`）⇒ 落 `.agentflow-workspace` 后 init —— 网页自己写的审计台账
-   不该被当成「别人的目录」；
-3. 根上还有别的条目（你自己的 `notes.txt`、一篇 PDF…）⇒ **退出码 2**，文案点名
-   那几个条目并教 `--allow-foreign-entries`；给了它才把这些条目算进这个工作区
-   （文件不删、不改）。
+1. 一律扫一遍盘（不猜"这是老工作区还是散落文件"）；
+2. 重名集 = 系统默认名单 ∩ 盘上同名同路径；
+3. 重名集为空 ⇒ **静默初始化**（缺什么补什么，原有的文件一个字节都不覆盖）——
+   空目录 / 目录不存在 / 只有你自己的 `notes.txt` 或一篇 PDF，都是这一档；
+4. 重名集非空且有缺 ⇒ 先提醒确认：非交互（CI / `--no-ask`）按「未确认」退出、
+   逐条点名、零写入；确认无误（`--yes`，或与它同义的 `--allow-foreign-entries`）
+   才继续只补缺。
 
-`--dry-run` 不写一个字节，所以第 1–3 步一步都不做；它只把「将要投 / 将要起」的计划
+`--allow-foreign-entries` 不再是"能不能用这个目录"的开关 —— 那由重名集决定；
+它只在第 4 步表示"用户已确认"。
+
+`--dry-run` 不写一个字节，所以这几步一步都不做；它只把「将要投 / 将要起」的计划
 打出来。
 
 ### 2.0.1 `start --help` 原文
@@ -391,7 +416,7 @@ usage: agentflow start [-h] [--task TASK]
                        [--no-fulltext] [--retrieval-limit RETRIEVAL_LIMIT]
                        [--extract] [--extract-rounds EXTRACT_ROUNDS]
                        [--model MODEL] [--drive DRIVE] [--subagents]
-                       [--semantic-review] [--experiment-reasoning]
+                       [--semantic-review] [--experiment-reasoning] [--yes]
                        [--allow-foreign-entries] [--provider PROVIDER]
                        [--max-steps MAX_STEPS]
                        [--wall-clock-sec WALL_CLOCK_SEC] [--rounds ROUNDS]
@@ -403,7 +428,7 @@ usage: agentflow start [-h] [--task TASK]
 
 M 已经在跑（台账里有 status=running 的主控）⇒ 这句话投进它的收件箱，不另起第二趟；M 没在跑 ⇒ 用这句话起一趟（run-agent M --task …）。网页的 /api/run 与 /api/task、CLI 的这条 start 走同一个实现（startup.speak），所以「发话起真机」与「插话」没有区别。
 
-工作区准备好 = 空目录就 init；网页自己写在根上的 web-actions.jsonl / budget.json / .agentflow-stop 这类本框架的文件放行；别的外来条目仍拒，拒绝文案教你加 --allow-foreign-entries。
+工作区准备好 = 一律扫一遍盘：没有与系统默认同名的路径就静默初始化（只补缺，原有文件一个字节都不覆盖；空文件夹 / 没有文件夹是这一类里的特例）；有重名就先提醒确认，确认后只补缺。--allow-foreign-entries 与 --yes 同义，只在重名确认那一步表示「已确认」—— 它不是「能不能用这个目录」的开关。
 
 缺参数时报的是人话并点名该给哪个旗标（不是 argparse 那句 the following arguments are required）。
 
@@ -485,8 +510,10 @@ options:
   --semantic-review     给 H 接上语义判据
   --experiment-reasoning
                         给 E 接上写脚本的推理
+  --yes                 重名确认：盘上已有与系统默认同名的路径时，表示「确认无误」、继续只补缺（已存在的一律不覆盖、不改写）
   --allow-foreign-entries
-                        这个目录里已经有用户的投料也照样按工作区初始化
+                        重名确认的另一个名字（与 --yes 同义）：只在「盘上已有与系统默认同名的路径、这次又要补缺」那一步表示「
+                        已确认」。它不是「能不能用这个目录」的开关 —— 目录非空但没有重名时本来就静默收编（只补缺、不覆盖）
   --provider PROVIDER   A 的检索后端（逗号分隔）
   --max-steps MAX_STEPS
                         每满几步向父代理报一次步数账（不是闸；0 = 不上报，闸本来就没有）
@@ -729,7 +756,8 @@ EXIT=0
 > **行为提示**：`status` 会顺手 `st.init()` —— 对一个空目录跑 `status` 会**把这个工作区建起来**。
 > 不给 `--root` 时缺省就是当前目录（§0.4 ②），所以这条落点就是"你站的那个目录"；于是
 > 在一个"有外来条目的目录"里跑 `status` 会以退出码 **2** 报 `[store 错误] 拒绝 init：…有 1 个
-> 不属于我们的条目…`（与 `init` 同一道守卫，不会往别人的目录里建东西）。
+> 不属于我们的条目…`（这是 `Store.init()` 的底层守卫；`init` / `start` / `run-agent` 那几条
+> 入口自己走"扫一遍 → 重名确认 → 只补缺"，不撞这一道）。
 > 只读体检请用 §3.5 的 `verify` / `doctor`。
 
 ### 3.2 `stats gates`：八格四态一张表（**最该先看的一条**）
@@ -1248,7 +1276,7 @@ $ python -m agentflow evidence migrate $WS → EXIT=2
 | 症状 | 原因 | 怎么办 |
 |---|---|---|
 | `unrecognized arguments: --root …` （exit 2） | `--root` 写在子命令**后面**，而这条命令自己没有 `--root` | 挪到子命令前：`agentflow --root X status` |
-| `[init] 拒绝 init：…不是空目录` （exit 2） | 目录里有你的投料 | 换空目录，或加 `--allow-foreign-entries` |
+| `[init] 没查成：… 里已经有 N 个与系统默认同名的路径` （exit 2） | 盘上已有与系统默认同名的路径（例如你自己先建了 `library/`），而这次没确认 | 先看点名的那几个路径；确认里面没有你零散放的东西 ⇒ 加 `--yes`（或与它同义的 `--allow-foreign-entries`） |
 | `[answer] 没查成：没有 q-999 这个问题` （exit 2） | 问题号不对 / 落在别的 `--sid` | 先 `inbox`（`--sid` 可指定） |
 | `[closing] 拒绝：没有会话 'x'` （exit 2） | `--sid` 不在盘上 | `inbox` 或看 `sessions/` 目录 |
 | `[start] 缺一样要跑的东西` （exit 2） | 没给 `--task`（且不是 `--watch`） | 给 `--task`，或 `--mode role --role M` |
@@ -1322,8 +1350,8 @@ python -m agentflow --root $WS doctor
 | 7 | `python -m agentflow --help-legacy` | 0 | 29 行新旧对照 |
 | 8 | `python -c "…build_parser()…len(choices)"` | 0 | `{29}` |
 | 9 | `python -m agentflow --root $WS init` | 0 | `[init] 已初始化：…\ws\data` |
-| 10 | `python -m agentflow --root $WS-foreign init` | **2** | `[init] 拒绝 init：…有 1 个不属于我们的条目：['我的笔记.txt']` |
-| 11 | `… init --allow-foreign-entries` | 0 | `[init] 已初始化：…\ws-foreign\data` |
+| 10 | `python -m agentflow --root $WS-foreign init`（非空、无重名） | 0 | `[init] 已初始化：…\ws-foreign\data`；`原有 1 个顶条目…一个字节都没动：我的笔记.txt`（2026-12-01 起非空不是拒绝理由） |
+| 11 | `… --root $WS-collide init --no-ask`（盘上已有 `library/`） | **2** | `[init] 没查成：… 里已经有 1 个与系统默认同名的路径：`library``（零写入） |
 | 12 | `python -m agentflow --root $WS-seed init --seed-literature` | 0 | `[init] 种子文献：25 份投到 …\reference` |
 | 13 | `… --root $WS-seed status` | 0 | `literature │ 0 │ processed=0 downloaded=0` |
 | 14 | `cd $WS; … status`（**无** `--root`） | 0 | `工作区 D:\...\ws`（CLIFIX ① 之后缺省 = 当前目录；改前这里是 `D:\Incubator\agentflow`） |

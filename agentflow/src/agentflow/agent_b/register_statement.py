@@ -5636,7 +5636,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             b_manuscript = self._land_b_manuscript(
                 statement_id=stmt_id_now, statement_full=full,
                 proof_text=str(proof_text or ""), label=label,
-                proof_no=proof_no_placement, source_manuscript=_b_source_text)
+                proof_no=proof_no_placement, source_manuscript=_b_source_text,
+                # 登记这一笔自己会在后面按携带稿写一次依赖面
+                # （`_receive_carried_manuscript`）：落稿口径不重复写，否则同一条边
+                # 会落成 `stmt:X` 与 `stmt:X#p2` 两行（两个路径组）。
+                write_dependency_edges=False)
             _manuscript_landed = bool(
                 b_manuscript.get("written") or b_manuscript.get("preserved"))
             if not _manuscript_landed and not _b_source_text.strip():
@@ -8264,7 +8268,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
     @staticmethod
     def _landing_shape_precheck(*, statement_full, proof_text, statement_id,
-                                label, proof_no, source_manuscript, title,
+                                label, proof_no, source_text, title,
                                 plan_id, sid, wash_actor, wash_filled) -> dict:
         """落稿前的形态预判（纯读；P3：受控拒不许先发号）。
 
@@ -8280,11 +8284,15 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         一份正式手稿"的唯一实现，来源稿的校验是 `manuscriptform.validate_manuscript`；
         这里只按 `_land_b_manuscript` 真正要落的那份文本（`bmanuscript.render` 的
         同一个渲染口）先跑一遍。返回 `{"problem": {}, "why": ""}` = 形状没问题。
+
+        `source_text` 是已经解析好的来源稿正文（`bmanuscript.source_manuscript_reading`）：
+        改前这一格收的是 `source_manuscript` 原件，于是"线上给的是路径"这一档在这里
+        也把路径当正文（一句 `## ` 都不含 ⇒ 静默跳过校验）。
         """
         from .. import bmanuscript as _BM
         from .. import manuscriptform as _MF
 
-        source = str(source_manuscript or "")
+        source = str(source_text or "")
         if source.strip() and any(h in source for h in ("## 命题", "## 证明", "## 依赖")):
             verdict = _MF.validate_manuscript(source)
             if not verdict.get("ok"):
@@ -8305,7 +8313,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             return {"problem": {"kind": kind, "stage": "shape", "why": why}, "why": why}
         return {"problem": {}, "why": ""}
     def _allocate_b_manuscript_or_refuse(self, *, root, out, statement_full, proof_text,
-                                        statement_id, label, proof_no, source_manuscript,
+                                        statement_id, label, proof_no, source_text,
                                         head, from_source) -> str:
         """发号前的形状判 + 发号（P3：受控拒不许先发号）。
 
@@ -8317,7 +8325,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         pre = self._landing_shape_precheck(
             statement_full=statement_full, proof_text=proof_text,
             statement_id=statement_id, label=label, proof_no=proof_no,
-            source_manuscript=source_manuscript,
+            source_text=source_text,
             title=(str(head.get("title") or "") if from_source else str(label or "")),
             plan_id=str(head.get("plan_id") or ""), sid=str(head.get("sid") or ""),
             wash_actor=str(head.get("wash_actor") or ""),
@@ -8342,6 +8350,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                            proof_text: str, label: str = "", proof_no: int = 1,
                            path_group: int = 0,
                            source_manuscript: str = "",
+                           dependencies: Any = None,
+                           write_dependency_edges: bool = True,
                            manuscript_id: str = "") -> dict:
         """把 B 的改写正文落成 `reports/b-proof-<B稿号>.md`（可签的载体）。
 
@@ -8355,6 +8365,23 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
         一个字节都不写的那几档（目标已签且是另一份正文 / 目标读不出来）不许折成
         "写成了"：签另算不是毁签。
+
+        ## `source_manuscript`：路径还是正文，一处定死（R5）
+
+        线上口径是路径（`specs/b.py`），进程内调用方（登记入口的预览支）历史上
+        传的是正文。解析只有一处（`bmanuscript.source_manuscript_reading`），
+        本方法拿它的 `text` 做三件事（页头 / 形状预判 / 抄依赖段）；路径读不到
+        ⇒ 受控拒 `source_manuscript_unreadable`。改前这三件事都直接拿原件当正文：
+        一个路径串既不含 `## ` 也不含页头，于是页头读成"没有来源稿"、依赖段读成
+        0 行 —— 真机 29 份 B 稿里 28 份是空表就是这条静默错误。
+
+        ## `dependencies`：B 的"补依赖面"参数格（R5 的第二半）
+
+        显式给的行优先于来源稿抄下来的行（`bmanuscript.dependency_rows_param` 收
+        行序列 / 一段 `## 依赖` 表 / `cells` 那本登记的形状）。行进稿的 `## 依赖`
+        段，并经 `_land_dependency_writer` 落台账（`commit_manuscript` 的同一次事务）。
+        回执在 `dependencies` 那一格里给读数（`rows` / `written` / `duplicates`）。
+        改前这一格根本没有 `dependencies` 形参 ⇒ B 想补也补不了。
 
         ## 稿号（B 稿号与命题号解耦）
 
@@ -8374,8 +8401,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         ## 页头三格从来源稿读出来传全（2026-11-05 走查 D4）
         改前这里只传 `label`，于是运行期落下来的 b-稿缺 `- 计划：`、缺洗稿行、还多
         一行 `- 标签：` —— 与 f-族不是同一个骨架。页头那几格只活在来源稿里，所以
-        这里先把来源稿的页头读出来（`bmanuscript.header_reading`），把
-        `plan_id` / `sid` / `wash_actor`（以及 `wash_filled` / 标题 / `- 标签：`）
+        这里先把来源稿的页头读出来（`bmanuscript.header_reading`，喂的是解析后的正文），
+        把 `plan_id` / `sid` / `wash_actor`（以及 `wash_filled` / 标题 / `- 标签：`）
         原样交给 `land_rewrite` ⇒ 两族除前缀与角色名外逐字相同。
         没有来源稿（B 只给内联正文）⇒ 沿用调用方的 `label`（老形状）。
         """
@@ -8386,13 +8413,24 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                      "written": False,
                      "preserved": False, "already": False, "signed": False, "text": "",
                      "sha256": "", "proof_no": 0, "preview": False,
+                     "dependencies": {}, "source_manuscript_reading": {},
                      "why": "", "problem": {}}
         root = getattr(getattr(self, "store", None), "root", "") or ""
         if not root:
             out.update(checked=False,
                        why="这一趟没有 store ⇒ B 的改写手稿没有落点（不是「没有改写」）")
             return out
-        head = _BM.header_reading(source_manuscript)
+        # ---- 来源稿：路径 / 正文一处解析（R5）；读不到 ⇒ 受控拒，不许静默空表 ----
+        src = _BM.source_manuscript_reading(root, source_manuscript)
+        out["source_manuscript_reading"] = dict(src)
+        if not src.get("checked"):
+            out.update(checked=False, refused=_BM.SOURCE_UNREADABLE,
+                       why=str(src.get("why") or ""),
+                       problem={"kind": _BM.SOURCE_UNREADABLE, "stage": "source",
+                                "why": str(src.get("why") or "")})
+            return out
+        source_text = str(src.get("text") or "")
+        head = _BM.header_reading(source_text)
         from_source = bool(head.get("checked"))
         from .. import proofregistry as _PR
 
@@ -8420,7 +8458,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             mid = self._allocate_b_manuscript_or_refuse(
                 root=root, out=out, statement_full=statement_full, proof_text=proof_text,
                 statement_id=statement_id, label=label, proof_no=proof_no,
-                source_manuscript=source_manuscript, head=head, from_source=from_source)
+                source_text=source_text, head=head, from_source=from_source)
             if not mid:
                 return out
         out["manuscript_id"] = mid
@@ -8433,43 +8471,26 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # 重渲 `## 依赖`），`proof_no` 递增、正文 sha256 重算，不新落第二个文件
         # （不出现 `b-proof-000041-v2.md` 这类新名）。
         _target = _PR.entry_relpath(family="B", manuscript_id=mid)
-        if _target and (Path(str(root)) / _target).is_file():
-            landed = self._land_rewrite_manuscript(
-                {"stmt_id": statement_id, "statement_full": statement_full,
-                 "label": label, "kind": ""},
-                proof_text=proof_text, proof_manuscript=source_manuscript,
-                manuscript_id=mid, path_group=int(path_group or 0),
-                proof_no=int(proof_no or 0))
-            if landed.get("ok"):
-                from .. import vsigns as _VS_READ
-
-                _rel = str(landed.get("manuscript_path") or _target)
-                _text = str(landed.get("text") or "")
-                if not _text:
-                    try:
-                        _text = (Path(str(root)) / _rel).read_text(encoding="utf-8")
-                    except (OSError, UnicodeDecodeError):
-                        _text = ""
-                _block = _VS_READ.manuscript_sign_reading(_text, manuscript_path=_rel)
-                out.update(ok=True, path=_rel,
-                           written=bool(landed.get("written")),
-                           preserved=bool(landed.get("preserved")
-                                          or not bool(landed.get("written"))),
-                           already=bool(landed.get("already")),
-                           signed=bool(_block.get("found") and _block.get("signed")),
-                           text=_text, why="", problem={},
-                           proof_no=int(landed.get("proof_no") or 0),
-                           sha256=str(landed.get("sha256")
-                                      or _PR.proof_sha(str(proof_text or ""))))
-                return out
-            out.update(ok=False, checked=bool(landed.get("checked", True)),
-                       written=False, preserved=False, signed=False,
-                       path=str(landed.get("manuscript_path") or _target),
-                       why=str(landed.get("why") or ""),
-                       sha256=_PR.proof_sha(str(proof_text or "")),
-                       problem={"kind": str(landed.get("refused") or ""),
-                                "why": str(landed.get("why") or "")})
-            return out
+        #: 依赖面的写口（R5 第二半）：行进 `## 依赖` 段的那一次事务里一起落台账。
+        #: `rel` 是这一份稿的落点（`_target`），`body_sha` 是这一版正文的签尺 ——
+        #: 秘书按它们认「这是第几条路径的依赖面」，不按调用方给的号。
+        #:
+        #: `write_dependency_edges=False` 那一档（登记入口用）：登记那一笔自己会在
+        #: 后面按携带稿写一次依赖面（`_receive_carried_manuscript`），这里再写一遍
+        #: 只会把同一条边落成两个路径组（真机形态：`stmt:X` 与 `stmt:X#p2` 各一行）。
+        _dep_writer = (self._land_dependency_writer(
+            stmt_id=str(statement_id or ""), proof_text=str(proof_text or ""),
+            rel=str(_target or ""), body_sha=_PR.proof_sha(str(proof_text or "")),
+            path_group=int(path_group or 0), proof_no=int(proof_no or 0))
+            if write_dependency_edges else None)
+        _existing = self._land_rewrite_existing_carrier(
+            root=root, out=out, target=_target, mid=mid,
+            statement_id=statement_id, statement_full=statement_full, label=label,
+            proof_text=proof_text, source_text=source_text,
+            path_group=int(path_group or 0), proof_no=int(proof_no or 0),
+            dep_writer=_dep_writer)
+        if _existing is not None:
+            return _existing
         try:
             got = _BM.land_rewrite(
                 root, statement_id=statement_id,
@@ -8479,7 +8500,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 label=(str(head.get("label") or "") if from_source else str(label or "")),
                 title=(str(head.get("title") or "") if from_source else str(label or "")),
                 proof_no=proof_no,
-                source_manuscript=source_manuscript,
+                # 来源稿已经在这一层解析过一次（`source_manuscript_reading`）：
+                # 把 `## 依赖` 行 / `dependencies` 形参 / 落边写口一起交给落稿事务。
+                source_text=source_text,
+                dependencies=dependencies,
+                write_dependencies=_dep_writer,
                 plan_id=str(head.get("plan_id") or ""),
                 sid=str(head.get("sid") or ""),
                 wash_actor=str(head.get("wash_actor") or ""),
@@ -8492,6 +8517,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             return out
         out.update({k: got.get(k) for k in ("path", "written", "preserved",
                                             "signed", "text", "why")})
+        out["dependencies"] = dict(got.get("dependency_face") or {})
         out["manuscript_id"] = str(got.get("manuscript_id") or mid)
         out["problem"] = dict(got.get("problem") or {})
         out["ok"] = bool(got.get("ok"))
@@ -8506,34 +8532,262 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # （`proof_no` 回到 1、版本历史从 1 重来）—— 这正是 A1 那条真缺陷在 B 侧的同一形态。
         # 骨架落成之后立刻过一遍登记入口（正文逐字不变，只补头部登记元信息），
         # 于是"同一份命题的后续每一版证明"都落成 `mode=rewritten`。
-        if out.get("ok") and str(out.get("path") or ""):
-            stamped = self._land_rewrite_manuscript(
-                {"stmt_id": statement_id, "statement_full": statement_full,
-                 "label": (str(head.get("label") or "") if from_source
-                           else str(label or "")), "kind": ""},
-                proof_text=proof_text, proof_manuscript=str(out.get("path") or ""),
-                manuscript_id=mid, path_group=int(path_group or 0),
-                proof_no=int(proof_no or 0))
-            if stamped.get("ok"):
-                _rel = str(stamped.get("manuscript_path") or out.get("path") or "")
+        return self._stamp_registered_identity(
+            root=root, out=out, statement_id=statement_id,
+            statement_full=statement_full, label=label, proof_text=proof_text,
+            head=head, from_source=from_source, mid=mid,
+            path_group=int(path_group or 0), proof_no=int(proof_no or 0))
+
+    def _land_rewrite_existing_carrier(
+            self, *, root: str, out: dict, target: str, mid: str,
+            statement_id: str, statement_full: str, label: str,
+            proof_text: str, source_text: str, path_group: int,
+            proof_no: int, dep_writer: Any) -> dict | None:
+        """目标稿已在盘上 ⇒ 就地重写那一支（同一命题的下一版证明）。
+
+        返回 `None` = 盘上没有这一份稿（调用方走"新落一份"那一支）；返回 dict = 已经
+        把 `out` 收口好（成功与失败两种结局都在里面），调用方原样 `return` 它。
+        搬出来只为把主方法留在 200 行内 —— 块内逐字未改。
+
+        `target` 是这一份稿的落点，`mid` 是它的稿号（`_target` / `mid` 在调用方那侧
+        由"按路径 / 按命题 / 优化副本"三档认出来）；`dep_writer` 是依赖面写口，`None`
+        表示这一笔的依赖面由别的入口写（登记入口那一档）。
+        """
+        if not (target and (Path(str(root)) / target).is_file()):
+            return None
+        landed = self._land_rewrite_manuscript(
+            {"stmt_id": statement_id, "statement_full": statement_full,
+             "label": label, "kind": ""},
+            proof_text=proof_text,
+            # 已解析的正文（路径在这一层之前已经读过一次；不把路径再当正文解析一遍）
+            proof_manuscript=source_text,
+            manuscript_id=mid, path_group=path_group,
+            proof_no=proof_no)
+        if landed.get("ok"):
+            from .. import vsigns as _VS_READ
+
+            _rel = str(landed.get("manuscript_path") or target)
+            _text = str(landed.get("text") or "")
+            if not _text:
                 try:
                     _text = (Path(str(root)) / _rel).read_text(encoding="utf-8")
                 except (OSError, UnicodeDecodeError):
-                    _text = str(out.get("text") or "")
-                from .. import vsigns as _VS_STAMP
-
-                _block = _VS_STAMP.manuscript_sign_reading(_text, manuscript_path=_rel)
-                out.update(path=_rel, text=_text,
-                           preserved=bool(stamped.get("preserved")),
-                           signed=bool(_block.get("found") and _block.get("signed")),
-                           proof_no=int(stamped.get("proof_no") or proof_no or 0),
-                           sha256=str(stamped.get("sha256")
-                                      or _PR.proof_sha(str(proof_text or ""))))
-            else:
+                    _text = ""
+            _block = _VS_READ.manuscript_sign_reading(_text, manuscript_path=_rel)
+            out.update(ok=True, path=_rel,
+                       written=bool(landed.get("written")),
+                       preserved=bool(landed.get("preserved")
+                                      or not bool(landed.get("written"))),
+                       already=bool(landed.get("already")),
+                       signed=bool(_block.get("found") and _block.get("signed")),
+                       text=_text, why="", problem={},
+                       proof_no=int(landed.get("proof_no") or 0),
+                       sha256=str(landed.get("sha256")
+                                  or _PR.proof_sha(str(proof_text or ""))))
+            # ---- 依赖面：就地重写这一支也要把行落成台账边（R5） ----------------
+            #
+            # 这一支写的是 `proofregistry.register_or_rewrite`（只把行渲进稿），
+            # 台账一条边都不动。改前"B 稿有 1 行、台账 0 条边"就是这么来的
+            # （真机 `b-proof-000010`：收工门读成「说不一致」）。行数取自这一笔
+            # 真正要落的那份稿（现读盘上的 `## 依赖`），不再另算一遍。
+            out["dependencies"] = (self._land_dependencies_after_write(
+                writer=dep_writer, text=_text) if dep_writer is not None
+                else {"checked": True, "rows": 0, "written": 0,
+                      "source": "（登记入口：依赖面由登记那一笔自己写）",
+                      "why": ""})
+            if dep_writer is not None and not out["dependencies"].get("checked", True):
                 out.update(ok=False,
-                           why=("b-稿骨架写成了，而登记元信息没补上（"
-                                + str(stamped.get("why") or "未知原因")
-                                + "）⇒ 下一轮会把同一命题重新登记一次"))
+                           why=("这份稿写成了，而它 `## 依赖` 段的行没落成台账边"
+                                "（" + str(out["dependencies"].get("why")
+                                           or "没给原因")
+                                + "）⇒ 稿与台账对不上：先补齐依赖面再交"))
+            return out
+        out.update(ok=False, checked=bool(landed.get("checked", True)),
+                   written=False, preserved=False, signed=False,
+                   path=str(landed.get("manuscript_path") or target),
+                   why=str(landed.get("why") or ""),
+                   sha256=_PR.proof_sha(str(proof_text or "")),
+                   # 2026-12-01（R3）：受控码要带到顶层。改前只写进
+                   # `problem.kind`，而 `refused` 那一格是空的 ⇒ 工具层与判据
+                   # 都只看到"ok=false 但没说为什么"（命题表述闸拒的那一笔就是
+                   # 这样：拒信里写着指纹不一致，`refused` 却是空串）。
+                   refused=str(landed.get("refused") or ""),
+                   problem={"kind": str(landed.get("refused") or ""),
+                            "why": str(landed.get("why") or "")})
+        return out
+
+    def _stamp_registered_identity(
+            self, *, root: str, out: dict, statement_id: str, statement_full: str,
+            label: str, proof_text: str, head: Mapping[str, Any],
+            from_source: bool, mid: str, path_group: int, proof_no: int) -> dict:
+        """骨架落成之后再走一遍登记入口，把头部元信息补上（A1；`out` 原样收口）。
+
+        只在 `out["ok"]` 且 `out["path"]` 非空时动；其余原样返回 —— 没写成的那一笔
+        不许被这一格盖成"写成了"。搬出来只为把主方法留在 200 行内，块内逐字未改。
+        """
+        if not (out.get("ok") and str(out.get("path") or "")):
+            return out
+        stamped = self._land_rewrite_manuscript(
+            {"stmt_id": statement_id, "statement_full": statement_full,
+             "label": (str(head.get("label") or "") if from_source
+                       else str(label or "")), "kind": ""},
+            proof_text=proof_text, proof_manuscript=str(out.get("path") or ""),
+            manuscript_id=mid, path_group=path_group,
+            proof_no=proof_no)
+        if stamped.get("ok"):
+            _rel = str(stamped.get("manuscript_path") or out.get("path") or "")
+            try:
+                _text = (Path(str(root)) / _rel).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                _text = str(out.get("text") or "")
+            from .. import vsigns as _VS_STAMP
+
+            _block = _VS_STAMP.manuscript_sign_reading(_text, manuscript_path=_rel)
+            out.update(path=_rel, text=_text,
+                       preserved=bool(stamped.get("preserved")),
+                       signed=bool(_block.get("found") and _block.get("signed")),
+                       proof_no=int(stamped.get("proof_no") or proof_no or 0),
+                       sha256=str(stamped.get("sha256")
+                                  or _PR.proof_sha(str(proof_text or ""))))
+        else:
+            out.update(ok=False,
+                       why=("b-稿骨架写成了，而登记元信息没补上（"
+                            + str(stamped.get("why") or "未知原因")
+                            + "）⇒ 下一轮会把同一命题重新登记一次"))
+        return out
+
+    # ---------------------------------------------------- 落稿时的依赖面写口（R5）
+    #
+    # 业主 2026-11-26 的口径（`optimize_prompts.py:141-149`）：「B 会有意识地在优化时
+    # 补充依赖面，但不强求依赖面非空」—— 而真机 9 次 `own.ingest_manuscript` 的
+    # `cells` 里从来没有出现过 `dependencies`，`land_manuscript` 形参面上根本没有
+    # 这一格 ⇒ 那条义务发不下去。下面两只函数就是"能干得出来"的那两步：
+    #   · `_land_dependency_writer`：落稿事务里的写口（`commit_manuscript` 调它，
+    #     落边失败 ⇒ 稿回滚）；
+    #   · `_land_dependencies_after_write`：就地重写那一支（`proofregistry` 只把行
+    #     渲进稿、不写台账）在写成功之后补一次。
+
+    def _land_dependency_writer(self, *, stmt_id: str, proof_text: str,
+                                rel: str = "", body_sha: str = "",
+                                path_group: int = 0, proof_no: int = 0) -> Any:
+        """把这一份稿的 `## 依赖` 行落成台账边的写口（`land_rewrite` 的 `write_dependencies`）。
+
+        ## 判据只有一处
+
+        `depsection.gate_rows(rows, stmt_rows, definition_face=True)`（能不能引、
+        号在不在册、等级够不够；"定义类可进依赖面"那一档就是 `definition_face=True`，
+        与 `ingest_manuscript` 的依赖格同一处），写盘走
+        `secretary.record_manuscript_dependency_face`（台账两个写口之一，只有秘书有）。
+        本函数不重写任何一条判据。
+
+        ## 为什么 `proof_text` 只在"行是空的"时候传
+
+        与 `_receive_carried_manuscript`（:`_gate_body`，本文件另一处）同一条纪律：
+        `record_manuscript_dependency_face` 在 `proof_text` 非空时还会问"这份证明与在册
+        各路径是不是同种"（`PROOF_SAME_KIND` / `PROOF_KIND_UNJUDGED`）—— 那一问是
+        收录的决定（要不要新开一条路径），不是"这一份稿的依赖面能不能落"。落稿这
+        一步问它会让"同一套证法的第二版正文"被拒在落稿口上，而那一笔本来就有自己的
+        路径号（`path_group`）。所以这里按收录侧同一形状：有行 ⇒ 不喂正文。
+
+        ## 三态
+
+        返回 `{checked, refused, reason, deps_written, duplicates, path_group}`；
+        `checked=False` ⇒ 调用方按"没写成"读（`commit_manuscript` 会回滚刚写的稿）。
+        """
+        from .. import depsection as _DS
+
+        def write(rows: Any) -> dict:
+            one = [dict(r) for r in (rows or []) if isinstance(r, Mapping)]
+            if not one:
+                return {"checked": True, "deps_written": 0, "duplicates": 0,
+                        "path_group": int(path_group or 0), "reason": "这一笔没有要落的依赖行"}
+            sec = self._statement_secretary()
+            if sec is None:
+                return {"checked": False, "deps_written": 0,
+                        "reason": ("这一趟没有秘书 ⇒ 依赖面写不了（不是「已经写过」）："
+                                   + str(getattr(self, "secretary_problem", "") or "没有原因"))}
+            stmt_rows, problem, error = SL.rows_of(self.store)
+            if problem:
+                return {"checked": False, "deps_written": 0,
+                        "reason": (f"`statements` 读不出来（{error.get('type') or '?'}: "
+                                   f"{error.get('message') or problem}）⇒ "
+                                   "判不了这些依赖能不能引（没查成 ≠ 可以落）")}
+            gate = _DS.gate_rows(one, stmt_rows, definition_face=True)
+            if not gate.get("ok"):
+                return {"checked": False, "deps_written": 0,
+                        "refused": str(gate.get("refused") or _DS.REFUSED_LEVEL_TOO_LOW),
+                        "reason": str(gate.get("reason") or "")}
+            # ---- 幂等（与 `_dep_step_key` 同一条身份）：同一使用点 + 同一来源 = 同一条边 --
+            #
+            # 落稿可以在收录之前重复跑（B 改一版重交一次）。而 `path_reading` 在收录之前
+            # 认不出"同一份正文"（路径的 `body_sha` 由收录/签行给）⇒ `assign_path_group`
+            # 会给重放的那一笔分一个新组，同一条边就在两个组里各落一行。
+            # 边的身份只有 `secretary_wash._dep_step_key` 一处（used_by / 组 / 来源号）：
+            # "同一对 (使用点, 来源) 图上是一条边"（2026-11-05 走查 D3）。所以这里按
+            # 来源号过滤已经在本命题台账里的那几条 —— 落稿这一步不新增组，只补真新边。
+            try:
+                _existing = [dict(r) for r in self.store.rows("dependencies")
+                             if str(r.get("used_by") or "").split("#", 1)[0]
+                             == f"stmt:{stmt_id}"]
+            except Exception as exc:  # noqa: BLE001 —— 读不到就不许猜"已经写过"
+                return {"checked": False, "deps_written": 0,
+                        "reason": (f"`dependencies` 读不出来（{type(exc).__name__}: {exc}）"
+                                   "⇒ 判不了这几条边是不是已经在表里（没查成 ≠ 已经写过）")}
+            _have = {str(r.get("source_stmt_id") or "") for r in _existing}
+            fresh = [r for r in one if str(r.get("stmt_id") or "") not in _have]
+            if not fresh:
+                return {"checked": True, "deps_written": 0, "duplicates": len(one),
+                        "path_group": int(path_group or 0),
+                        "reason": ("这一份稿的依赖边都已在表里（同一使用点 + 同一来源）"
+                                   "⇒ 一条都没有重复落")}
+            one = fresh
+            kinds = {str(x.get("stmt_id") or ""): _DS.dep_kind_of(str(x.get("kind") or ""))
+                     for x in stmt_rows}
+            groups = _DS.deps_groups(one, kinds)
+            written = dict(sec.record_manuscript_dependency_face(
+                str(stmt_id or ""), groups, proof_no=int(proof_no or 1),
+                path_group=int(path_group or 0),
+                note=f"own.land_manuscript:dependencies:{stmt_id}",
+                manuscript=_norm_manuscript_rel(rel), body_sha=str(body_sha or ""),
+                proof_text=("" if one else str(proof_text or ""))) or {})
+            if not written.get("checked"):
+                return {"checked": False, "deps_written": 0,
+                        "refused": str(written.get("refused") or "dependency_face_not_written"),
+                        "reason": str(written.get("reason") or "")}
+            return {"checked": True,
+                    "deps_written": int(written.get("deps_written") or 0),
+                    "duplicates": len(written.get("duplicates") or []),
+                    "path_group": int(written.get("path_group") or path_group or 0),
+                    "path_groups": int(written.get("path_groups") or 0),
+                    "reason": str(written.get("reason") or "")}
+
+        return write
+
+    def _land_dependencies_after_write(self, *, writer: Any, text: str) -> dict:
+        """就地重写那一支：稿写成之后，把稿里 `## 依赖` 那几行落成台账边。
+
+        读数形状与 `land_rewrite` 的 `dependency_face` 同族（`checked` / `rows` /
+        `written` / `duplicates` / `source`），于是两条落稿支的回执读得一样。
+        稿里 0 行 ⇒ `checked=True, written=0`（空表是声明，不是没写成）。
+        """
+        from .. import depsection as _DS
+
+        out: dict = {"checked": True, "rows": 0, "written": 0, "duplicates": 0,
+                     "source": "稿的 `## 依赖` 段（就地重写支）", "why": ""}
+        rows: list[dict] = []
+        section = _DS.parse_dependency_section(str(text or ""))
+        if section.get("present") and not section.get("refused"):
+            rows = [dict(r) for r in (section.get("rows") or [])]
+        out["rows"] = len(rows)
+        if not rows:
+            out["why"] = "这一份稿的 `## 依赖` 表是空的（空表也是声明）⇒ 没有要落的边"
+            return out
+        got = dict(writer(rows) or {})
+        out["write"] = got
+        out["written"] = int(got.get("deps_written") or 0)
+        out["duplicates"] = int(got.get("duplicates") or 0)
+        out["checked"] = bool(got.get("checked", True))
+        out["why"] = str(got.get("reason") or "")
         return out
 
 
@@ -9347,17 +9601,23 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         trace = dict(row.get("_kind_upgrade") or {})
         derived = (bool(trace.get("to"))
                    and str(trace.get("to")) == str(row.get("kind") or "")
+                   and str(trace.get("to") or "") in _EB.KIND_UPGRADE_TARGETS
                    and str(trace.get("from") or "") in _EB.KIND_UPGRADABLE_FROM
                    and not bool(trace.get("downgraded")))
         probe_kind = (str(trace.get("from") or "") if derived
                       else str(row.get("kind") or ""))
         probe = dict(new, bits=new_bits, kind=probe_kind)
+        #: 重放时要用留痕里落过的那个名字（R9）：`kind_following_grade` 的
+        #: `requested` 缺省会落成 `theorem`，一条登记成 `lemma` 的命题就会在下一次
+        #: 证据重算时被静默改叫定理。`derived` 已限定在 `KIND_UPGRADE_TARGETS` 内
+        #: （`example` 等作者写下的名字不归这一格管）。
+        requested = str(trace.get("to") or "") if derived else ""
         try:
             # `allow_pending=False`：与 `_attach_proofs` 同一口径 —— B 这一支写的是
             # 这一条命题，升档依据必须是它自己的台账那一签（pending 只够过准入闸）。
             kind_read = _EB.kind_following_grade(
                 probe, root=getattr(self.store, "root", None),
-                allow_pending=False)
+                allow_pending=False, requested=requested)
         except Exception as exc:  # noqa: BLE001 —— 判不了就不动（不折成"不够格"）
             kind_read = {"checked": False, "state": "unreadable",
                          "why": f"{type(exc).__name__}: {exc}"}
@@ -9834,14 +10094,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         不是权威。`record_manuscript_dependency_face` 在同一把锁里分配，并把号回传
         给这里 —— 正文 / 证据 / `verifications` 回写都用回执里的那个号。
 
-        ## 两条 2026-11-26 的口径（业主设计）
+        ## 两条 2026-11-26 的口径（业主设计；第一条已被 2026-12-01 的口径吸收）
 
-        1. 窄旁路：`gate_rows(..., definition_face=True)` 与
-           `record_manuscript_dependency_face(..., allow_definition_rows=True)` ——
-           这一格是唯一打开"依赖面可以挂定义类条目"的地方（B 把稿的依赖段落成边
-           那一格）。F 的只读预览与 V 的依赖面审计不传这两个开关，判定逐字不变。
-           证明正文里把概念当定理引（`refs` 那一条）走的仍是
-           `uncitable_statement_finding`，`citation_below_proof_review` 一个字不改。
+        1. 依赖面收定义 / 概念：概念与定义是合法依赖（2026-12-01 业主逐字
+           「明确：概念是合法依赖」）⇒ 判定不在这里另设开关，判据只有一处
+           （`depsection.non_proposition_dependency_ok`：在册 ∧ active ∧ 是依赖类）；
+           `gate_rows` / `record_manuscript_dependency_face` 都读它。
+           证明正文里把概念当命题引那一档不变：概念 / 定义不进可引池，落表的
+           `dependencies.kind` 记成 `definition` —— 类型是显式的。
         2. 补定义义务：计划层已经把"依赖表 0 行 + 补得出 N 条"变成 `filled`
            （理由与逐条证据在 `depsection.definition_supplement_reading` 的读数里）；
            这一格把那些行拼进 `rows` 一起过闸、一起落盘，并把读数写回回执
@@ -9884,6 +10144,10 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         for ref in refs:
             if ref in pool:
                 continue
+            #: 概念 / 定义是合法依赖（2026-12-01 业主：「明确：概念是合法依赖」）：
+            #: 它们不进可引池（没有等级轴），但正文点它们不是"当定理引"。
+            if _DS.non_proposition_dependency_ok(ref, index=index).get("ok"):
+                continue
             got = _DS.uncitable_statement_finding(
                 ref, list(index.values()), where="证明正文")
             return {"written": False,
@@ -9902,7 +10166,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             target, groups, proof_no=want_no, path_group=int(path_group or 0),
             note=f"own.ingest_manuscript:dependencies:{target}",
             manuscript=_norm_manuscript_rel(path), body_sha=str(body_sha or ""),
-            proof_text=str(proof_text or ""), allow_definition_rows=True) or {})
+            proof_text=str(proof_text or "")) or {})
         if not written.get("checked"):
             return {"written": False,
                     "code": str(written.get("refused") or "dependency_face_not_written"),
@@ -9939,18 +10203,19 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
         与 `_land_b_manuscript` 用同一套渲染（`bmanuscript.render`），差别只在：
         不 `commit`、不搬签、不补登记元信息；`path` 只是落点（`preview=True`）。
+
+        `source_manuscript` 的解析与真落稿同一处（`bmanuscript.source_manuscript_reading`）：
+        改前这里直接把原件当正文 `parse_dependency_section` —— 线上给的是路径，于是
+        预览的 `## 依赖` 也是空表，而依赖面闸看的就是这份预览（"闸看不见行" ⇒ 放行）。
         """
         from .. import bmanuscript as _BM
         from .. import proofregistry as _PR
 
-        head = _BM.header_reading(source_manuscript)
+        src = _BM.source_manuscript_reading(
+            getattr(getattr(self, "store", None), "root", ""), source_manuscript)
+        head = _BM.header_reading(str(src.get("text") or ""))
         from_source = bool(head.get("checked"))
-        rows: list[dict] = []
-        source = str(source_manuscript or "")
-        if source.strip():
-            section = _DS.parse_dependency_section(source)
-            if section.get("present") and not section.get("refused"):
-                rows = [dict(x) for x in (section.get("rows") or [])]
+        rows: list[dict] = _BM.dependency_rows(str(src.get("text") or ""))
         text = _BM.render(
             statement_full=statement_full, proof_text=str(proof_text or ""),
             statement_id=statement_id,
@@ -9959,7 +10224,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             title=(str(head.get("title") or "") if from_source
                    else str(label or "")),
             proof_no=proof_no,
-            dependency_section=_DS.render_dependency_section(rows),
+            dependency_section=_DS.render_dependency_section(
+                rows, proof_text=str(proof_text or "")),
             plan_id=str(head.get("plan_id") or ""),
             sid=str(head.get("sid") or ""),
             wash_actor=str(head.get("wash_actor") or ""),

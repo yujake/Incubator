@@ -93,21 +93,71 @@ def _b_entry_is_this_proposition(root: Any, rel: Any, row: Mapping[str, Any]) ->
 
     为什么不是"正文 sha 对上"：B 的改写稿正是"正文要换"的那一份，正文 sha 与行上
     现值本来就不同；命题指纹才是"这一份稿讲的是不是同一件事"。
+
+    实现只有一处：:func:`_entry_owner_reading`（它还要给"为什么对不上"的人话）。
+    """
+    return bool(_entry_owner_reading(root, rel, row).get("owns"))
+
+
+def _entry_owner_reading(root: Any, rel: Any, row: Mapping[str, Any]) -> dict[str, Any]:
+    """`rel` 这份稿讲的是不是 `row` 这一条命题（纯读；三态）。
+
+    ## 为什么这一格必须存在（R3，2026-12-01）
+
+    `manuscript_id_for_statement` 的最后一条退路是"老盘按命题号拼的名字"
+    （`manuscripts/B/b-proof-<命题号>.md`）。可新布局的 B 稿号是独立号段
+    （`counters.bmanuscript`），那个名字随时可能撞上别条命题的 B 稿：
+    真机 `paper-rewrite-2` 的 `manuscripts/B/b-proof-000009.md` 是 stmt:000011 证明的
+    副本（稿头 `- 命题指纹：2e44e32b…`），而 B 要优化的是 stmt:000009
+    （指纹 `b9939458…`）。旧退路照裸号认 ⇒ `land_manuscript` 拿那份稿的 sha 去比
+    （受控拒 `stale_target` 里印的是 04790f21…，那是别人的正文），并把它 `## 命题`
+    的指纹当成"登记条目里那一条"（受控拒 `refused`：2e44e32b… → b9939458…）。
+    两次拒都指错行。
+
+    所以"按名字认稿"必须再核一次内容身份：稿头 `- 命题指纹：`（
+    `proofregistry.parse_entry` 的既有读数），稿头没有就退到稿里 `## 命题` 那一节
+    的正文现算。两样都认不出 ⇒ `owns=False`（宁可发新号，不覆盖别人的稿）。
+
+    返回 `{checked, owns, how, fingerprint, want, why}`：
+    `checked=False` 只出现在"这份稿读不出来"那一档（没查成，不是"不是它的"）。
     """
     from . import proofregistry as _PR
 
-    want = str(row.get("statement_full") or "").strip()
-    if not want or not str(rel or "").strip():
-        return False
+    out: dict[str, Any] = {"checked": True, "owns": False, "how": "",
+                           "fingerprint": "", "want": "", "why": ""}
+    want_text = str(row.get("statement_full") or "").strip()
+    if not want_text:
+        out["why"] = ("这一行没有命题正文（`statement_full` 是空的）⇒ 没有指纹可比，"
+                      "不认这份稿（不是「它就是这一行的」）")
+        return out
+    out["want"] = _PR.proposition_fingerprint(want_text)
     try:
         text = (Path(str(root)) / str(rel)).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return False
-    entry = _PR.parse_entry(text)
-    if not entry.get("checked"):
-        return False
+    except (OSError, UnicodeDecodeError) as exc:
+        out.update(checked=False,
+                   why=(f"`{rel}` 读不出来（{type(exc).__name__}: {exc}）⇒ "
+                        "核不了它是谁的稿（没查成）"))
+        return out
+    entry = _PR.parse_entry(text) or {}
     got = str(entry.get("fingerprint") or "").strip().lower()
-    return bool(got) and got == _PR.proposition_fingerprint(want)
+    how = "稿头 `- 命题指纹：`"
+    if not got:
+        _head, sections = _PR.split_sections(text)
+        prop = next((str(body) for name, body in sections if name == "命题"), "").strip()
+        got = _PR.proposition_fingerprint(prop) if prop else ""
+        how = "稿里 `## 命题` 那一节的正文"
+    out["fingerprint"] = got
+    out["how"] = how if got else ""
+    if not got:
+        out["why"] = (f"`{rel}` 的身份核不出来：稿头没有 `- 命题指纹：`、稿里也没有 "
+                      "`## 命题` 那一节 ⇒ 不按裸号认（同号的两族稿是两个号段）")
+        return out
+    out["owns"] = got == out["want"]
+    out["why"] = (
+        f"`{rel}` 的{how}对上这一行的命题" if out["owns"]
+        else (f"盘上有 `{rel}`，但它的{how}是 {got[:12]}…，而这一行（stmt 命题）是 "
+              f"{out['want'][:12]}… ⇒ 不是它的稿（B 的稿号与命题号是两套号段，裸号撞上了）"))
+    return out
 
 
 def manuscript_id_for_statement(root: Any, statement_id: Any, *,
@@ -187,6 +237,8 @@ def manuscript_id_for_statement(root: Any, statement_id: Any, *,
     # 族缺失的老行退一步按「稿头命题指纹」核「这份 B 稿就是这一条命题的」——
     # 指纹也是既有读数（`proofregistry.read_entry` 的 `fingerprint`），不新开一格。
     # 两样都对不上 ⇒ `found=False`（调用方发新号），绝不拿别条命题的稿顶上。
+    #: 这一条命题的台账行（读不到就是空 dict；下面"按名字认稿"那一步要用它核身份）。
+    _row: dict[str, Any] = {}
     if store is not None:
         try:
             from . import statementledger as _SL
@@ -224,9 +276,28 @@ def manuscript_id_for_statement(root: Any, statement_id: Any, *,
                                     "（落稿那一刻记的）"))
                     return out
     # ---- 老盘的只读兼容：按命题号拼的名字（新写路径不再产生这一形状） -----------
+    #
+    # 2026-12-01（R3）：这一条退路必须核内容身份才认。新布局的 B 稿号是独立号段
+    # （`counters.bmanuscript`）⇒ `b-proof-<命题号>.md` 这个名字随时撞上别条命题的稿：
+    # 真机 paper-rewrite-2 的 `manuscripts/B/b-proof-000009.md` 是 stmt:000011 的副本，
+    # 而 B 要优化 stmt:000009 ⇒ `land_manuscript` 拿那份稿的 sha 去比（`stale_target`
+    # 印的是别人的 04790f21…），并把它的 `## 命题` 当成"登记条目里那一条"
+    # （`refused`：2e44e32b… → b9939458…）。两次拒都指错行。
+    # 所以这里先问 `_entry_owner_reading`：指纹是这一行的才认。
     legacy_rel = f"{MANUSCRIPT_DIR}/{PREFIX}{sid}.md"
     legacy_path = Path(str(root)) / legacy_rel
     if legacy_path.is_file():
+        owner = _entry_owner_reading(root, legacy_rel, _row)
+        if not owner.get("checked"):
+            out.update(checked=False, why=(
+                str(owner.get("why") or "")
+                + " ⇒ 这一格没查成（不是「没有这份稿」，也不按裸号认）"))
+            return out
+        if not owner.get("owns"):
+            out.update(checked=True, why=(
+                str(owner.get("why") or "")
+                + f" ⇒ `stmt:{sid}` 还没有自己的 B 稿（按裸号认会改写别人的正文）"))
+            return out
         try:
             text = legacy_path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
@@ -234,12 +305,11 @@ def manuscript_id_for_statement(root: Any, statement_id: Any, *,
         block = _VS.manuscript_sign_reading(text, manuscript_path=legacy_rel) if text else {}
         out.update(checked=True, found=True, manuscript_id=sid, path=legacy_rel,
                    candidates=[legacy_rel], signed=bool(block.get("found")),
-                   why=(f"老盘按命题号命名的稿 `{legacy_rel}`（只读兼容）"))
+                   why=(f"老盘按命题号命名的稿 `{legacy_rel}`（只读兼容；{owner.get('how')}对上）"))
         return out
     out.update(checked=True,
                why=(f"stmt:{sid} 的逐路径记录里没有 B 稿、老盘名字 `{legacy_rel}` 也不在盘上 "
                     "⇒ 这一条命题还没有 B 稿"))
-    return out
     return out
 
 
@@ -365,64 +435,6 @@ def is_relpath(value: Any) -> bool:
     return str(parsed.get("name") or "").startswith(PREFIX)
 
 
-def _dependency_rows(source_manuscript: Any) -> list[dict[str, Any]]:
-    """从来源手稿抄下 `## 依赖` 那一节的数据行；没有 ⇒ 空列表（空表也是声明）。"""
-    text = str(source_manuscript or "")
-    if not text.strip():
-        return []
-    section = _DS.parse_dependency_section(text)
-    if section.get("present") and not section.get("refused"):
-        return [dict(r) for r in (section.get("rows") or [])]
-    return []
-
-
-def header_reading(text: Any) -> dict[str, Any]:
-    """读一份稿的页头元信息（纯读；B 的改写稿据此与来源稿同骨架）。
-
-    ## 为什么需要它
-
-    B 的改写稿与 F 的证明手稿必须"除前缀与角色名外逐字相同"，而页头那几行不是渲染
-    函数自己能猜出来的：`- 计划：` / 洗稿行 / `- 标签：` / 标题那一段都只活在来源稿
-    里。运行期必须由调用点把它们读出来传全，否则 b-稿会缺 `- 计划：`、缺洗稿行，
-    或凭 `label` 多出一行 `- 标签：`。
-
-    返回 `{checked, title, plan_id, sid, label, wash_actor, wash_filled}`：
-    读不出来的格子回空串（不猜）；`checked=False` = 这一份没有页头可读（空稿）。
-
-    稿里没有命题号（业主 2026-11-13）⇒ 改前那一格 `statement_id` 随稿头那一行删除。
-    """
-    raw = str(text or "").replace("\r\n", "\n")
-    out: dict[str, Any] = {
-        "checked": bool(raw.strip()), "title": "",
-        "plan_id": "", "sid": "", "label": "", "wash_actor": "", "wash_filled": ""}
-    if not raw.strip():
-        return out
-    lines = raw.split("\n")
-    for line in lines[:16]:
-        stripped = line.strip()
-        if stripped.startswith("#") and not out["title"]:
-            # `# <族> 的证明手稿：<标题>`：取最后一个全角冒号之后那一段（标题里允许有冒号）。
-            head, sep, tail = stripped.rpartition("：")
-            out["title"] = tail.strip() if sep else stripped.lstrip("# ").strip()
-            continue
-        if stripped.startswith(_MF.PLAN_MARK):
-            body = stripped[len(_MF.PLAN_MARK):].strip()
-            parts = [p.strip() for p in body.split("·")]
-            for part in parts:
-                if part.startswith("子目标："):
-                    out["sid"] = part[len("子目标："):].strip()
-                elif part:
-                    out["plan_id"] = part
-            continue
-        if stripped.startswith(_MF.LABEL_MARK):
-            out["label"] = stripped[len(_MF.LABEL_MARK):].strip()
-            continue
-    wash = _DS.manuscript_wash_reading(raw)
-    out["wash_actor"] = str(wash.get("actor") or "")
-    out["wash_filled"] = str(wash.get("filled") or "")
-    return out
-
-
 def render(*, statement_full: Any, proof_text: Any, statement_id: Any = "",
            label: Any = "", proof_no: Any = 0,
            dependency_section: str = "", proposition: Any = None,
@@ -450,7 +462,9 @@ def render(*, statement_full: Any, proof_text: Any, statement_id: Any = "",
 
 def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
                  proof_text: Any, label: Any = "", proof_no: Any = 0,
-                 source_manuscript: Any = "", plan_id: Any = "",
+                 source_manuscript: Any = "", source_text: Any = "",
+                 dependencies: Any = None,
+                 plan_id: Any = "",
                  sid: Any = "", wash_actor: Any = "", wash_filled: Any = "",
                  title: Any = "", manuscript_id: Any = "",
                  write_dependencies: Callable[
@@ -463,14 +477,26 @@ def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
     （`reports/b-proof-<命题号>.md`），那是老调用方的形状，新写路径一律给号。
 
     返回 `{ok, path, written, preserved, signed, text, why, problem, code, refused,
-    manuscript_id}`；`problem` 非空时一个字节都不写（已签的是另一份正文 / 目标读不出来）。
+    manuscript_id, dependency_face, deps_written}`；`problem` 非空时一个字节都不写
+    （已签的是另一份正文 / 目标读不出来）。
 
-    `source_manuscript` 给了就先用与 F 同一套 `validate_manuscript` 判它（形状 /
-    依赖段）：来源稿多命题或没有依赖段 ⇒ 两族同一个受控码与同一句 detail。
+    ## `source_manuscript` / `source_text`（一条口径，一处解析）
 
-    `plan_id` / `sid` / `wash_actor` / `wash_filled` / `title` / `label` 是页头那几格：
-    运行期由调用点从来源稿读出来传全，于是 b-稿与 f-稿除前缀与角色名外逐字相同。
-    不给就照旧（老调用方的返回形状不变）。
+    `source_manuscript` 按 :func:`source_manuscript_reading` 解析（线上是路径，
+    进程内调用方也可以给正文）。解析出来的正文先过与 F 同一套 `validate_manuscript`
+    （形状 / 依赖段）：来源稿多命题或没有依赖段 ⇒ 两族同一个受控码与同一句 detail。
+    路径读不到 ⇒ 受控拒 `source_manuscript_unreadable`（改前它被当成正文静默
+    解析成 0 行，B 稿的依赖段因此恒为空表）。
+
+    已经解析过的正文走 `source_text`（显式，不再二次解释 —— 调用方
+    `_land_b_manuscript` 已经用同一个解析口读过一次）。
+
+    ## `dependencies`（B 的"补依赖面"参数格）
+
+    显式给的行优先于来源稿抄下来的行（`dependency_rows_param` 接受行序列 /
+    一段 `## 依赖` 表 / `cells` 那本登记的形状）；不给 ⇒ 抄来源稿那一节。
+    行进了稿的 `## 依赖` 段，同时经 `write_dependencies` 落台账（`commit_manuscript`
+    的同一次事务：落边失败 ⇒ 稿回滚），回执在 `dependency_face` 里逐格读数。
     """
     sid_text = str(statement_id or "").strip()
     mid = str(manuscript_id or "").strip()
@@ -482,7 +508,8 @@ def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
     out: dict[str, Any] = {"ok": False, "path": str(name.get("path") or ""),
                            "manuscript_id": mid, "written": False, "preserved": False,
                            "signed": False, "text": "", "why": "", "problem": {},
-                           "code": "", "refused": ""}
+                           "code": "", "refused": "",
+                           "dependency_face": {}, "deps_written": 0}
     if not name.get("ok"):
         out.update(code=str(name.get("code") or _MF.BAD_MANUSCRIPT_NAME),
                    refused=str(name.get("code") or _MF.BAD_MANUSCRIPT_NAME),
@@ -493,9 +520,22 @@ def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
     if not str(proof_text or "").strip():
         out["why"] = "这一笔没有要改写的正文 ⇒ 不落 B 的手稿"
         return out
-    source = str(source_manuscript or "")
-    if source.strip() and any(h in source for h in
-                              ("## 命题", "## 证明", "## 依赖")):
+    # ---- 来源稿：路径 / 正文一处解析（线上是路径；读不到 ⇒ 受控拒） -------------
+    if str(source_text or "").strip():
+        src_reading = {"checked": True, "kind": SOURCE_BODY, "path": "",
+                       "text": str(source_text or ""),
+                       "why": "调用方已经解析过来源稿（`source_text`）"}
+    else:
+        src_reading = source_manuscript_reading(root, source_manuscript)
+    out["source_manuscript_reading"] = dict(src_reading)
+    if not src_reading.get("checked"):
+        out.update(code=SOURCE_UNREADABLE, refused=SOURCE_UNREADABLE,
+                   why=str(src_reading.get("why") or ""),
+                   problem={"kind": SOURCE_UNREADABLE, "stage": "source",
+                            "why": str(src_reading.get("why") or "")})
+        return out
+    source = str(src_reading.get("text") or "")
+    if source.strip() and any(h in source for h in _SECTION_MARKS):
         verdict = _MF.validate_manuscript(source)
         if not verdict.get("ok"):
             out.update(code=str(verdict.get("code") or ""),
@@ -504,16 +544,35 @@ def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
                        problem={"kind": str(verdict.get("code") or ""),
                                 "stage": "source", "why": str(verdict.get("why") or "")})
             return out
-    rows = _dependency_rows(source)
+    # ---- 依赖面：显式给的行优先；否则抄来源稿那一节 -----------------------------
+    explicit_rows, expl_reading = dependency_rows_param(dependencies)
+    if explicit_rows:
+        rows, rows_from = explicit_rows, f"dependencies 形参（{expl_reading.get('source')}）"
+    else:
+        rows, rows_from = dependency_rows(source), (
+            f"来源稿那一节（{src_reading.get('kind') or 'absent'}）")
+    out["dependency_face"] = {
+        "checked": True, "rows": len(rows), "source": rows_from,
+        "source_kind": str(src_reading.get("kind") or ""),
+        "source_path": str(src_reading.get("path") or ""),
+        "source_why": str(src_reading.get("why") or ""),
+        "param_reading": dict(expl_reading),
+        "write": {}, "written": 0,
+    }
     text = render(statement_full=statement_full, proof_text=proof_text,
                   statement_id=sid_text, label=label, proof_no=proof_no,
-                  dependency_section=_DS.render_dependency_section(rows),
+                  dependency_section=_DS.render_dependency_section(
+                      rows, proof_text=str(proof_text or "")),
                   plan_id=plan_id, sid=sid,
                   wash_actor=wash_actor, wash_filled=wash_filled, title=title)
     got = _MF.commit_manuscript(
         root, family=_MF.FAMILY_B, text=text, statement_id=sid_text,
         manuscript_id=mid, proof_no=1, old_rel="", retitle="none",
         dependency_rows=rows, write_dependencies=write_dependencies)
+    out["dependency_face"]["written"] = int(got.get("deps_written") or 0)
+    out["deps_written"] = int(got.get("deps_written") or 0)
+    if str(got.get("refused") or "") == _MF.DEPENDENCY_EDGES_NOT_WRITTEN:
+        out["dependency_face"]["write"] = dict(got.get("deps") or {})
     out["text"] = str(got.get("text") or text)
     out["path"] = str(got.get("path") or out["path"])
     out["manuscript_id"] = str(name.get("manuscript_id") or mid)
@@ -589,3 +648,19 @@ def read_rewrite(root: Any, rel: Any) -> dict[str, Any]:
     out.update(ok=True, state="present", why="")
     return out
 
+
+# 来源稿与依赖面的纯读侧在拆分件里（2026-12-01，SPLIT4）：宿主末尾按名字回引，
+# `land_rewrite` / `read_rewrite` 与公开面一个字没变。
+from .bmanuscript_read import (  # noqa: F401 — 实现在 bmanuscript_read.py
+    SOURCE_ABSENT,
+    SOURCE_BODY,
+    SOURCE_PATH,
+    SOURCE_UNREADABLE,
+    _SECTION_MARKS,
+    _root_text,
+    dependency_rows,
+    dependency_rows_param,
+    header_reading,
+    looks_like_manuscript_path,
+    source_manuscript_reading,
+)

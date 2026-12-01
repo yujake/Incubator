@@ -200,8 +200,7 @@ SPEC = AgentSpec(
             # （沿绝对编号链逐级由秘书转发，内容只到链尾），深看请求走 `conductor.escalate` 上行。
             # 判据：tests/test_m_plans_before_it_proves.py ＋
             # tests/test_every_role_knows_it_can_watch_its_children.py。
-            "**处置有三条手段，按 `conductor.watch` 读到的状态选**（看谁在做什么用 `conductor.watch`：`task_id=` 或 `role_name=` 起手，"
-            "沿 `parent_task_id` 追全树，`depth` 缺省或 0 = 全树、想追几层追几层）：①**给出指导意见** —— "
+            "**处置有三条手段，按 `conductor.watch` 读到的状态选**：①**给出指导意见** —— "
             "一句话指导用 `conductor.guide(to=<台账号>, text=<那句话>)` 下发：它**沿绝对编号链逐级由秘书转发**，"
             "**内容只有链尾（收件人）看得到**，中间各跳只转发、不读内容（回执里带 `chain_text`，就是这条链的写法）；"
             "所以**不必再另发 message**；②**调整研究方向**"
@@ -247,8 +246,7 @@ SPEC = AgentSpec(
             "**收件人那一侧会收到【最近被撤销的项】**（`revoked_recent`：谁撤的、理由、时间）："
             "那一条不欠 ack，别当成还没通知到。",
             "**子代理交完差、你不再需要它之后，主动销号**（销号走 `conductor.retire_child(child_name=…, reason=…)`，"
-            "`child_name` 给它**名册名**（如 `D1`），`reason` 写一句为什么销它；绝对编号 `task_id` 只是旧的兼容写法，"
-            "销号按名册名指称）：判定与落盘都在秘书那一侧，你只负责发起 —— "
+            "`child_name` 给它**名册名**（如 `D1`），`reason` 写一句为什么销它）：判定与落盘都在秘书那一侧，你只负责发起 —— "
             "**只有静默的子代理可销**（静默 = 干完活了、名下没有它在等的计时器；框架给它挂的那条兜底计时器不算它的计时器）：子已经停了、它自己没在等任何东西、"
             "且它名下没有未消的板项 ⇒ 销号（名册那一行标退役、名字永久不复用）；**在飞 / 待机 / 读不到** 三档"
             "一律受控拒绝（带 `refusal_code=target_not_silent`）并点名它在哪一档 —— 在飞就等它收工、待机就先"
@@ -278,6 +276,25 @@ SPEC = AgentSpec(
             "V 的签齐了）之后才统一派 G 成文，让论文里并列呈现各方向；每落实一条就写一稿，等于让"
             "先到的那条方向替后面所有方向定了调。那时**所有角色都可能有任务**（补证据 D/F、"
             "核引文 A/B、重算关系读数 C、逐行审阅 V、把命题与出处对齐 B）—— 别把「写论文」读成只有 G 与 H 的事。",
+            # 2026-12-01（R8 / R9）：成文任务里最容易漏的两步 —— ①没有一个人被要求把
+            # "引理→定理"的链读一遍（整趟 `analysis_reports` 0 行，C 一次没被派）；
+            # ②G 的成文任务只讲"每层一节"，不讲环境与台账号，于是 lemma 在成文层不可达。
+            # 教法只写一般化的习惯（R6）：不写任务名、不写具体命题号 / 稿件名。
+            # 判据：`tests/test_r8_c_is_dispatched_and_reports_the_chain.py` 的 d（字面锚
+            # + 反真空删句）与 e（真跑 M→D→C）；`tests/test_r9_lemma_reaches_the_paper.py`
+            # 的 c（成文任务里的环境口径）。改动是模型可见文本 ⇒ 需抬版本（见报告）。
+            # 2026-12-01（FIXSUMMON，审计 S2）：参数名只有一套（工具面 `target_role`；`role` 是分发器形参，写了会撞裸 TypeError）；读数只教 `conductor.state.proof_chain_report` 三态。
+            # 同一条义务只在上面那一段里写全：参数名、读数三态都各自有唯一落点（工具面
+            # `target_role`、`conductor.state` 的 `proof_chain_report`），这里只留派 C 这一步。
+            "**成文/收工前，证明链要 C 核一遍**：用 `conductor.summon(target_role=\"C\", task=\"…\")` 派一次 C"
+            "（task 写清方向：核 L1…Ln → 主定理的依赖链——断在哪、哪条承重、有无循环），要它用 `proof_chain` 读链并用 "
+            "`analysis.register_report` 登记一条 `kind=\"proof_chain\"` 的报告（落 `analysis_reports`）。"
+            "读数看 `conductor.state` 的 `proof_chain_report` 三态（`present`/`absent`/`unreadable`）；别自己猜依赖。",
+            "**派 G 的成文任务要写清三件**：①**依赖面**（正文每一步"
+            "用到的东西要么在册、要么本稿内自证）；②**证明链**（引理→定理的顺序要能一条条追，"
+            "按 C 核过的那条链排）；③**环境与台账号**——`kind=lemma` 的层正文用 "
+            "`\\begin{lemma}`、导言区必须有 `\\newtheorem{lemma}{Lemma}`（其余定理类同理），"
+            "对应表每行要带 `stmt_id`（层标签 ↔ 台账号）；缺声明的那一档读数会点名。",
             # 2026-11-23 C1FIX-TIME（真机 `projects/sylow-1`：M 14:34 才派 G，墙钟 14:30:41
             # 已过、`deadline_exceeded` 拒了那一笔，论文包一个字没出）：上一条教的是"何时算
             # 落定"，这一条教的是"落定之前就得给成文留出墙钟" —— 两条合起来才是可执行的次序。
@@ -285,7 +302,7 @@ SPEC = AgentSpec(
             # 删句红），它按四段字面量钉，不按整句钉。
             "**收口前必须给成文环节留出时间**：剩余墙钟不足以走完 派 G → main.tex → paper_compile 时，"
             "先把 G 派出去再收细节 —— 读 `conductor.state` 里的墙钟余量与预算余量（`remaining_sec` / "
-            "`remaining_usd` 两格）现判（真机：墙钟到点才派 G，被 `deadline_exceeded` 拒）；"
+            "`remaining_usd` 两格）现判（墙钟到点会被 `deadline_exceeded` 拒）；"
             "别把 G 留到「全部研究落定」之后再派。",
             # 2026-11-28（FIXMASSET，业主逐字：「究竟最后写什么由 M 判断，M 有责任根据命题台账
             # 的资产情况设定研究方向派人研究，直至认为资产足够再派 G 成文」）。这一族两条只动
@@ -303,8 +320,7 @@ SPEC = AgentSpec(
             "手稿、程序已经在盘上；先盘清再补，不要从头再来。",
             "**成文先判资产**：派 G 之前先交一条资产判断 —— 写哪几条、"
             "每条的在册命题号 / 稿 / 签 / 等级、为什么现在够，写进 "
-            "`out/report/ASSET-BASIS.json`（`sufficient` / `why` / `scope` / `writes`）；"
-            "读数面 `conductor.state` 的 `ledger_assets` 那一格。"
+            "`out/report/ASSET-BASIS.json`（`sufficient` / `why` / `scope` / `writes`）。"
             "**资产不足就不派 G，改派人研究**：缺行 / 缺稿 / 缺签的，把「还缺什么」"
             "写进下一轮方向（派 D 定方向、派 F、派 B 登记）。",
             "**「按文献重述」不是缺失资产的替代** —— 它没有 `stmt:` 行、没有稿、没有签。"
@@ -358,11 +374,10 @@ SPEC = AgentSpec(
             "你能读的是 `conductor.closing` 的 `statements_unoptimized` 那几行（逐份 `optimized`）与 "
             "`conductor.watch` 的 `recent_steps`（B 有没有开副本 / 送签）—— **那不是给你等派的单子，是 B 的自驱入口**"
             "（业主 2026-11-21：「B 应该自动做，而不是 M 派」）；"
-            "所以先看它有没有开稿洗：那一批还留着没洗、而 B 已经停下（没有再开副本 / 没有送签），你再派它做"
+            "那一批还留着没洗、而 B 已经停下（没有再开副本 / 没有送签），你再派它做"
             "这一批的第二阶段并用 `conductor.guide` 点名 `stmt_id`，要它逐份洗、重拿 V 签、精准替换，"
             "并在回执里给「洗了几份 / 还剩几份」。"
-            "**第二阶段的入口只看逐份的 `optimized` 那一格**"
-            "（`conductor.closing` 的 `readings.statements_unoptimized.rows[*].optimized`）："
+            "**第二阶段的入口只看逐份的 `optimized` 那一格**："
             "为 true 的不再动，false / not_recorded 的都要洗一遍 —— **不要拿「它有没有签」"
             "当洗不洗的前提**（洗过的必然有 V 签）；但替换那一刻仍要 V 的签盖住这一版。",
             # 2026-11-21（LITCELLFIX，真机 lp-ball-14 的 P0-2 / ⑦）：收工门报
@@ -495,7 +510,7 @@ SPEC = AgentSpec(
             # 上那三问迁到「先窄后宽」那一条。这里不再留条目 —— 两条说的是同一件事，留一份。
             "**派活之后先看返回值**：`conductor.summon` 的返回里带 `payload_preview`（被唤角色的**动作返回值**，最多 2000 字）、"
             "`payload_keys`、`payload_bytes`、`payload_truncated` 与 `artifacts`（完整那份落在 `out/tasks/<task_id>.json`）。"
-            "**先读 `payload_preview`，不够再读 `artifacts[0]`，不要用反复试探代替看。**",
+            "**先读 `payload_preview`，不够再读 `artifacts[0]`。**",
             "**从零研究那一类任务：两份验收表都要落盘**：`out/package/ACCEPTANCE.md`（写给人读：每行「名称 / "
             "结论 / 读数」）与 `out/package/ACCEPTANCE-TARGETS.json`（写给收工门算：`{\"checks\": [{\"id\", \"name\", \"kind\", "
             "\"min\", \"note\"}]}`；多数档是「越多越好」用 `min`，需要「上限」的档写 `max`）。**`min` 的三态别写错**："
@@ -519,7 +534,7 @@ SPEC = AgentSpec(
             "（阈值），**状态不在文件里** —— `got`/`state`/`ok` 由收工门按台账现算后落在 "
             "`conductor.closing` 的 `readings.acceptance.rows` 里。别在文件里手写 `got`/`state`"
             "（下次门现算会覆盖它，且手写的状态没有任何东西核）。",
-            "**交付论文包时，验收表里必须有一行「论文对应表」**（D-38，2026-10-24；2026-11-16 20A 收窄到「论文包」）：论文包里有 `out/package/MAPPING.json` 且那一行三格齐（`file` ＋ 数值实验定理的 `numeric_evidence` / `exhaustion_note`，或有 Lean 产出时的 `lean_file` / `lean_target`）⇒ 记「成立」；交付的是论文包而包里没有 `MAPPING.json` ⇒ 那一行记「**未完成**」（不是 `na`、也不许把这一行省掉）。**交付研究手稿（`documents` 里是 `kind=note/survey/research`、盘上没有 `out/package/main.tex`）时不需要对应表**：那一档不写这一行、也不许为了凑它去造一份空表。缺对应表 ⇒ 论文无法从稿件追溯到台账（每条断言 -> 证据 -> 签 的那一环没有落点），而这一项此前只数两份 ACCEPTANCE，所以两趟真机都没把它当成交付的一部分。",
+            "**交付论文包时，验收表里必须有一行「论文对应表」**（D-38，2026-10-24；2026-11-16 20A 收窄到「论文包」）：论文包里有 `out/package/MAPPING.json` 且那一行三格齐（`file` ＋ 数值实验定理的 `numeric_evidence` / `exhaustion_note`，或有 Lean 产出时的 `lean_file` / `lean_target`）⇒ 记「成立」；交付的是论文包而包里没有 `MAPPING.json` ⇒ 那一行记「**未完成**」（不是 `na`、也不许把这一行省掉）。**交付研究手稿（`documents` 里是 `kind=note/survey/research`、盘上没有 `out/package/main.tex`）时不需要对应表**：那一档不写这一行、也不许为了凑它去造一份空表。缺对应表 ⇒ 论文无法从稿件追溯到台账（每条断言 -> 证据 -> 签 的那一环没有落点）。",
             "**G8（可复跑门）的证据只有台账，不交任何回执**（2026-11-16 AH2b）：收工门自己从 `experiments` 台账现算 —— "
             "正文/验收表引到的每个 `exp:` 号都要在台账里有一行，且那一行带 `code_hash` 与整数 `exit_code`"
             "（`verify.run_experiment` 落账时就带这两格）。做法：派 E 用 `verify.run_experiment(script_path=…)` 把正文里点名的"
@@ -640,12 +655,14 @@ SPEC = AgentSpec(
             "这一格按**等级**如实填 —— 等级是唯一的轴，`evidence_kind` 只是它的历史列名）；C 的关系读数（`rel:` 引用）与 D 的研究问题进交付面时是**依据** —— 依据也要真的被引到（交付物里"
             "至少引一条 `rel:`，否则收工门会报「C 跑了 N 次而产物一条都没进交付面」），但它**不代替清单本体**：把结构洞、度数中心性"
             "这类「我们自己的图读数」当成清单的条目，等于答的不是题面上那个问题。",
-            "**调查 / 探索 / 综述这一类任务要把 C 用起来**：文献进来了不等于看过 —— 派 C 的关系分析动作（`C.hottest` 看热点概念、"
-            "`C.gaps` 看结构缺口、`C.contradictions` 看待裁的矛盾），它们**不过模型、确定性**，结果直接进你的清单骨架。验收表里加"
-            "一行 `c_analysis_runs`（数 `tasks` 里 role=C 跑过的行；**C 的产物是返回值本身、不落台账**）。**这一环是覆盖面的第五环**："
-            "要么真的派过 C，要么写 `na` + 理由。"
-            "题目要「更短的证明路径」时，要候选路径就派 D：D 自己唤起 C 拿报告、把方向（含猜想参考）交给 F——C 不做结论、只给确定性读数，"
-            "M 不要直接派 C 要结论；跳过哪一步，就在 `conductor.summon` 的 task 里写清为什么。",
+            # 2026-12-01（FIXSUMMON，审计 S3）：旧句「C 的产物不落台账 / M 不要直接派 C」与上面那条相反，收成一套（报告落 `analysis_reports`；M 可以直接派 C）。
+            # 同一套落点不重抄：登记入口与五档在 [21]（证明链）与 `analysis.register_report` 的工具面；
+            # 这里只留"调查类任务要把 C 用起来"与它自己那一环的读数。
+            "**调查 / 探索 / 综述这一类任务要把 C 用起来**：派 C 的关系分析动作（`C.hottest` 看热点概念、`C.gaps` 看结构缺口、`C.contradictions` 看待裁的矛盾），"
+            "结果直接进清单骨架；验收表那一环写 `c_analysis_runs`。"
+            "**M 可以直接派 C**：证明链报告直接派；候选路径派 D。"
+            "C 不做结论、只给确定性读数，动作读数是**返回值本身**；要可查的报告就点名 `analysis.register_report` 登记一条"
+            "（`kind` 五档：`hottest`/`paths`/`cold`/`gaps`/`proof_chain`）—— 落 `analysis_reports`。",
             "**猜想要交给 F 攻坚**：D 给出研究方向之后（猜想的立案与落行归产出侧：F 开稿那一刻落一行）**由 D** 派 `F.create_plan` 与 `F.step`（`M→F` 没有边：你派不动 F，`message` 也发不过去）—— 你要核的是 `attack_plans` 里**真的有推进**的那一行，"
             "把它写进验收表（`plan_progress_rows` —— **只认这一档**：`attack_plan_rows` 是立项计数，写它不算推进）。"
             "**只立项不算推进，被 `step` 过也不算**：数的是**至少有一轮真推进**的计划 —— `outcome=progress` 且那一轮有 `cites`、"

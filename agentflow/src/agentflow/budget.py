@@ -48,6 +48,7 @@ __all__ = [
     "PAPERWORK_RESERVE_USD",
     "REGISTER_NAME",
     "add_usd",
+    "cost_cap_reading",
     "limit_usd",
     "paperwork_first_reading",
     "read_register",
@@ -153,6 +154,50 @@ def limit_usd(root: str | Path, *, fallback: float | None = None) -> float | Non
     if reg["total_usd"] is not None:
         return float(reg["total_usd"])
     return fallback
+
+
+def cost_cap_reading(root: str | Path, given: Any = None) -> dict[str, Any]:
+    """`within_cost_cap` 那一格的上限从哪来（唯一读口；2026-12-01 R12）。
+
+    ## 为什么要有这一格
+
+    `reviewaccept` 的「在成本上限内」原先只看调用方有没有传 `cap_usd`。真机
+    `paper-rewrite-2` 04:06 那次 `review_acceptance.cost = {"cap_usd": null, …}`
+    ⇒ 那一格记 `unknown`（"没给成本上限"），而同一份收工读数的
+    `readings.acceptance.budget` 里明明写着 `usd: 20.0`（`budget.json`，03:16 由 cli 写入）
+    —— 同一件事两个预算源，谁传谁算。业主口径：预算寄存器里有，就该现读。
+
+    ## 口径（三档，不折平）
+
+    - 调用方给了 `given`（>=0 的数字）⇒ `source="caller"`：入参优先（它更具体：
+      可以是这一趟自己算的上限，而不是全工作区总额）；
+    - 没给 / 给了非法值 ⇒ 现读寄存器（`read_register`）：有 `total_usd` ⇒
+      `source="register"`，人话里点名 `budget.json` 与它的大小；
+    - 寄存器不在盘上 / 读不懂 / 没有 `total_usd` ⇒ `checked=False`：
+      "读不到"不是"没有上限"，调用方据此把那一格记 `unknown`。
+
+    返回 `{checked, cap_usd, source, path, why}`。`checked=False` 时 `cap_usd` 一定是
+    `None`（不许拿 0 冒充"上限极低"）。
+    """
+    out: dict[str, Any] = {"checked": False, "cap_usd": None, "source": "",
+                           "path": "", "why": ""}
+    val = _coerce_usd(given)
+    if val is not None:
+        out.update(checked=True, cap_usd=val, source="caller",
+                   why=f"调用方给了成本上限 ${val:.6f}")
+        return out
+    reg = read_register(root)
+    out["path"] = str(reg.get("path") or "")
+    if reg.get("total_usd") is not None:
+        val = float(reg["total_usd"])
+        out.update(checked=True, cap_usd=val, source="register",
+                   why=(f"调用方没给成本上限 ⇒ 现读预算寄存器 "
+                        f"`{REGISTER_NAME}` 的总额度 ${val:.6f}"))
+        return out
+    out["why"] = ("调用方没给成本上限，而预算寄存器里也读不到"
+                  f"（{reg.get('problem') or '寄存器不在盘上或没有 total_usd'}）⇒ "
+                  "这一格没查成（不是「没有上限」、也不是「在上限内」）")
+    return out
 
 
 def write_initial(root: str | Path, total_usd: float, *, by: str = "user",

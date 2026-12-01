@@ -39,6 +39,25 @@
 活跃子都在候选里时，子销完之后它也会就绪（``_auto_retire_ready`` 是靠"销一轮、再读
 一轮"发现这件事的；这里不写盘，只能用闭包把同一件事算出来，轮数上限与
 ``_auto_retire_ready`` 同为 ``MAX_ROUNDS``）。
+
+## 「待机 + timer」必须与写口读同一份事实（2026-12-01，R1）
+
+真机 ``projects/paper-rewrite-2`` 的形态：收工门（本模块的 ``project_retire``）说
+"162 个都会销掉 ⇒ 干净"，而同一份 ``retire_integrity`` 里还有 6 个节点挂着 timer
+在待机；final 闸真的去销时，``Secretary.retire`` 按 ``conductor.retire_state_of``
+（时钟感知的三态）判它们"不是静默 ⇒ 不许销"，于是只销掉其余节点、final 连拒三次，
+整趟 ``no_result``、用户零交付。
+
+改前本模块只读 ``retire_ready``（它看的是台账 ``status``，不读时钟）⇒ 投影把
+"待机 + 挂着 timer"当成"静默可销"。现在候选判据多读一格、而且读的是写口那一格
+（``cond.retire_state_of``，``Secretary.retire`` 的静默闸同源）：不是静默 ⇒ 不进候选，
+``kept`` 里逐条写 ``conductor.retire_refusal`` 的原话（"它还会醒过来"）。于是
+
+- 收工门能提前看见"这一支收不干净"（不再等 final 才拒）；
+- 两个读者（``closing`` 只读投影 / ``final`` 闸实物写口）对同一现场给同一结论。
+
+``delivery_risk`` 是这一份事实的可读结论：``ok`` / ``would_refuse``（逐号点名）/
+``unknown``，回答的正是"这一趟会不会零交付"。
 """
 from __future__ import annotations
 
@@ -110,16 +129,126 @@ def dirty_voidables(cell: Mapping[str, Any]) -> list[str]:
     return ids
 
 
+def _refusal_why(got: Mapping[str, Any], tid: str) -> str:
+    """写口那一句拒信的原话（``conductor.retire_refusal`` 是唯一措辞来源）。
+
+    为什么不在本模块另写一句：同一件事（"它现在是待机 / 在飞 / 读不到"）如果这里
+    自己拼，两处措辞迟早漂；而漂的后果是收工门说"等它"，final 闸说"再等一会儿"，
+    模型读到的是两份不一样的下一步。读不到措辞就退回一句只含读数的保底串
+    （不折成"没有挡路的"）。
+    """
+    try:
+        from .conductor import retire_refusal
+
+        return str(retire_refusal(got, tid=str(tid)).get("why") or "")
+    except Exception:  # noqa: BLE001 —— 措辞读不成不许把整格带走
+        return (f"{tid} 现在不是静默（state={got.get('state') or 'unknown'}）"
+                "⇒ 不许销（fail-closed）")
+
+
+def _silence_of(cond: Any, tid: str,
+                snapshot: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """这一节点销号门的静默读数（``conductor.retire_state_of``，时钟感知）。
+
+    为什么必须读这一格：``retire_ready`` 只台账 ``status``，一个已落终态、但时钟上
+    还挂着 timer 的节点在它眼里就是 ``waiting_no_children``（"可销"）；而真正的写口
+    ``Secretary.retire`` 读的是 ``retire_state_of``（``agent_state``，时钟感知），
+    它会以 ``target_not_silent`` 拒掉。两个读者读的不是同一份事实，收工门就会把
+    "销不掉的节点"投影成"会销掉"（真机 paper-rewrite-2：162 vs 8/163）。
+
+    ``snapshot`` 可复用一次 ``activity_snapshot``：整个子树的静默判定只读一次盘。
+    返回 ``{"checked","silent","state","state_label","why","waiters","wait_any",
+    "waiting_for"}``；``checked=False`` / ``silent=None`` 是"读不到"，不是"静默"
+    （fail-closed：读不到就不许投影成可销）。
+    """
+    out: dict[str, Any] = {"checked": False, "silent": None, "state": "",
+                           "state_label": "", "why": "", "waiters": [],
+                           "wait_any": {}, "waiting_for": []}
+    fn = getattr(cond, "retire_state_of", None)
+    if not callable(fn):
+        out["why"] = ("这个 conductor 没有 `retire_state_of`（销号门的静默判据没接上）"
+                      "⇒ 读不到它是不是静默，不许把它投影成可销（fail-closed）")
+        return out
+    try:
+        if snapshot is not None:
+            got = fn(tid, snapshot=snapshot)
+        else:
+            got = fn(tid)
+    except TypeError:
+        # 旧签名（不接 `snapshot`）：退回逐节点读，判据不变。
+        try:
+            got = fn(tid)
+        except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+            out["why"] = (f"静默读数没读成（{type(exc).__name__}: {exc}）"
+                          "⇒ 不许销（fail-closed）")
+            return out
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        out["why"] = (f"静默读数没读成（{type(exc).__name__}: {exc}）"
+                      "⇒ 不许销（fail-closed）")
+        return out
+    if not isinstance(got, Mapping):
+        out["why"] = ("销号门的静默读数不是对象（这一格的契约变了）"
+                      "⇒ 读不到它是不是静默，不许销（fail-closed）")
+        return out
+    checked = bool(got.get("checked"))
+    out.update(checked=checked,
+               silent=(bool(got.get("silent")) if checked else None),
+               state=str(got.get("state") or ""),
+               state_label=str(got.get("state_label") or ""),
+               waiters=[dict(w) for w in (got.get("waiters") or ())],
+               wait_any=dict(got.get("wait_any") or {}),
+               waiting_for=[str(x) for x in (got.get("waiting_for") or ()) if str(x)])
+    if not checked:
+        out["why"] = (f"读不到 {tid} 是不是静默（{got.get('reason') or '没给原因'}）"
+                      "⇒ 不许销（fail-closed）")
+    elif not out["silent"]:
+        out["why"] = _refusal_why(got, tid)
+    return out
+
+
+def _retirable(one: Mapping[str, Any], cand: Any) -> bool:
+    """这一节点在"销完之后"会不会是静默（闭包用；判据仍是 ``retire_state_of``）。
+
+    - 已经静默 ⇒ 是；
+    - 读不到 ⇒ 否（fail-closed，不猜）；
+    - 待机、但名下没有自己的时钟等待、且 ``waiting_for`` 的那几个子全在候选里
+      ⇒ 子销完之后它就静默了（这正是 ``_auto_retire_ready`` 靠"销一轮再读一轮"
+      发现的那件事，这里只读地把它算出来）；
+    - 其余（在飞 / 挂着自己的 timer / 等任意计时器）⇒ 否。
+    """
+    if one.get("silent") is True:
+        return True
+    if one.get("checked") is not True or one.get("silent") is None:
+        return False
+    if str(one.get("state") or "") != "standby":
+        return False
+    if one.get("waiters"):
+        return False
+    if dict(one.get("wait_any") or {}).get("requested"):
+        return False
+    waiting = [str(x) for x in (one.get("waiting_for") or ()) if str(x)]
+    return bool(waiting) and set(waiting) <= set(cand)
+
+
 def ready_now(cond: Any, root: str, order: list[str]) -> dict[str, Any]:
     """当前这一拍真的可销的节点（逐父读 ``retire_ready``，只读）。
 
     返回 ``{"checked", "ready": {task_id: {task_id, owner, role}}, "info": {...},
     "problems": []}``。``info`` 是每个被读过就绪读数的节点（不只候选）——
-    ``plan_retire`` 的闭包要用它的 ``branch`` / ``items_open`` / 逐条 ``expects``。
+    ``plan_retire`` 的闭包要用它的 ``branch`` / ``items_open`` / 逐条 ``expects``
+    与静默那一格（``retire_state_of``）。
+
+    「可销」现在是两个事实的合取（2026-12-01，R1）：
+
+    1. 结构上就绪：``branch == "waiting_no_children"`` 且名下无未消项；
+    2. 实物上静默：``retire_state_of.silent is True`` —— 与 ``Secretary.retire``
+       的静默闸同一格。挂着 timer 的待机节点在这一格是 False，于是它不进候选，
+       ``kept`` 里逐条写写口那句原话（真机 paper-rewrite-2 的 6 个 standby+timer）。
     """
     out: dict[str, Any] = {"checked": True, "ready": {}, "info": {},
                            "problems": []}
     parents = [str(root)] + [str(t) for t in order if str(t) and str(t) != str(root)]
+    snap = _activity_snapshot(cond)
     for pid in parents:
         try:
             got = cond.retire_ready(pid)
@@ -134,6 +263,7 @@ def ready_now(cond: Any, root: str, order: list[str]) -> dict[str, Any]:
             if not tid:
                 continue
             reading = dict(item.get("reading") or {})
+            silence = _silence_of(cond, tid, snap)
             info = {"branch": str(item.get("branch") or ""),
                     "items_open": int(reading.get("items_open") or 0),
                     "items_open_ids": [str(x) for x in (reading.get("items_open_ids") or [])],
@@ -141,13 +271,34 @@ def ready_now(cond: Any, root: str, order: list[str]) -> dict[str, Any]:
                                            dict(reading.get("items_open_expects") or {}).items()},
                     "items_open_states": {str(k): str(v) for k, v in
                                           dict(reading.get("items_open_states") or {}).items()},
+                    "checked": bool(silence.get("checked")),
+                    "silent": silence.get("silent"),
+                    "state": str(silence.get("state") or ""),
+                    "state_label": str(silence.get("state_label") or ""),
+                    "silence_why": str(silence.get("why") or ""),
+                    "waiters": list(silence.get("waiters") or ()),
+                    "wait_any": dict(silence.get("wait_any") or {}),
+                    "waiting_for": list(silence.get("waiting_for") or ()),
                     "owner": str(pid), "role": str(item.get("role") or "")}
             # 同一节点只应出现在它父的那一次读数里；重复时保留第一次（确定性）。
             out["info"].setdefault(tid, info)
-            if info["branch"] == "waiting_no_children" and info["items_open"] == 0:
+            if (info["branch"] == "waiting_no_children" and info["items_open"] == 0
+                    and info.get("silent") is True):
                 out["ready"][tid] = {"task_id": tid, "owner": info["owner"],
                                      "role": info["role"]}
     return out
+
+
+def _activity_snapshot(cond: Any) -> dict[str, Any] | None:
+    """一次 ``activity_snapshot``（整个子树的静默判定共用；读不成 ⇒ None，逐节点读）。"""
+    fn = getattr(cond, "activity_snapshot", None)
+    if not callable(fn):
+        return None
+    try:
+        got = fn()
+    except Exception:  # noqa: BLE001 —— 快照读不成退回逐节点读（判据不变）
+        return None
+    return dict(got) if isinstance(got, Mapping) else None
 
 
 def _children_map(order: list[str], parent_of: Mapping[str, str]) -> dict[str, list[str]]:
@@ -160,6 +311,16 @@ def _children_map(order: list[str], parent_of: Mapping[str, str]) -> dict[str, l
 
 
 def _kept_why(info: Mapping[str, Any]) -> str:
+    # 静默那一格排在最前：写口（`Secretary.retire`）先过静默闸，拒信也先说这一句。
+    # 把它排在"未消项"之后会让收工门说"去 ack"，而 final 闸说"它还会醒过来" ——
+    # 同一现场两句下一步（真机 paper-rewrite-2 就是这么把 M 引到销号上的）。
+    if info.get("silent") is not True:
+        why = str(info.get("silence_why") or "")
+        if why:
+            return why
+        if info.get("silent") is None:
+            return "读不到它是不是静默 ⇒ 不许销（fail-closed）"
+        return f"{info.get('state_label') or info.get('state') or '不是静默'} ⇒ 不许销"
     branch = str(info.get("branch") or "")
     if int(info.get("items_open") or 0) > 0:
         return f"名下还有 {int(info['items_open'])} 条未消项"
@@ -208,12 +369,18 @@ def plan_retire(cond: Any, root: str, retire: Mapping[str, Any] | None = None
     can_void = callable(getattr(cond, "void_items", None))
     kids = _children_map(order, parent_of)
     # 候选 = 无未消项的静默节点 ＋ 名下只剩 ack 通知的静默节点（销号后作废那几条）。
+    # 「静默」读的是写口那一格（`retire_state_of`）：挂着 timer 的待机节点不进候选，
+    # 否则投影会把它算成"会销掉"，而 final 闸的 `Secretary.retire` 会拒掉它
+    # （真机 paper-rewrite-2：投影说 162 个全能销，实物还有 8/163 在册）。
     cand: set[str] = {tid for tid, one in info.items()
-                      if one["branch"] == "waiting_no_children" and one["items_open"] == 0}
+                      if one["branch"] == "waiting_no_children" and one["items_open"] == 0
+                      and _retirable(one, ())}
     void_plan: dict[str, list[str]] = {}
     for tid in roster:
         one = info.get(tid)
         if not one or one["branch"] != "waiting_no_children" or one["items_open"] == 0:
+            continue
+        if not _retirable(one, ()):
             continue
         ids = voidable_items(one) if can_void else []
         if ids:
@@ -231,13 +398,15 @@ def plan_retire(cond: Any, root: str, retire: Mapping[str, Any] | None = None
             if one["items_open"] != 0 and not ids:
                 continue
             if one["branch"] == "waiting_no_children":
+                if not _retirable(one, cand):
+                    continue
                 cand.add(tid)
                 if ids:
                     void_plan[tid] = ids
                 added = True
             elif one["branch"] == "waiting_with_children":
                 left = [c for c in kids.get(tid, ()) if c in roster and c not in cand]
-                if not left:
+                if not left and _retirable(one, cand):
                     cand.add(tid)
                     if ids:
                         void_plan[tid] = ids
@@ -325,3 +494,69 @@ def project_retire(cond: Any, root: str,
         base["complete"] = False
         base["reason"] = ("retire 不干净：" + str(plan.get("reason") or "还有节点没销"))
     return base
+
+
+def delivery_risk(retire: Mapping[str, Any] | None, *,
+                  programs_ok: bool = True, programs_checked: bool = True
+                  ) -> dict[str, Any]:
+    """这一趟会不会零交付：``ok`` / ``would_refuse`` / ``unknown``。
+
+    现场（真机 paper-rewrite-2，2026-12-01）：``conductor.closing`` 报
+    ``can_close=true``、八格 7 pass，8 分钟后 final 连拒三次、整趟 ``no_result`` ——
+    论文与台账都在、交付物为零。收工读数当时没有一格回答"这一趟会不会零交付"。
+
+    这一格问的就是那一句，判据与 ``closing_verdict`` / ``final`` 闸同一份：
+
+    - ``ok``：``retire.checked`` 且 ``complete``（已经含"待机 + timer 不许销"那一档），
+      且程序那一格没有在跑（``programs_ok``）⇒ final 会收；
+    - ``would_refuse``：会拒。``named`` 逐号点名"还挂在册的号"（收尾之后仍在册的：
+      投影那一侧只看 ``auto_retire.kept``，实物那一侧看 ``nodes`` / ``dirty``），
+      ``reason`` 是 retire 那一句原话（或程序那一句）；
+    - ``unknown``：``retire`` 没喂进来 / 没查成 ⇒ 不知道，不是 ``ok``。
+
+    为什么 `programs_checked=False` 不折成 ``would_refuse``：final 闸对"程序那一格没
+    查成"只留痕、不拦（见 `_final_gate_reading` 的第 ③ 条），这一格与它同口径 ——
+    "没查成"在 ``ok`` 与 ``would_refuse`` 之间不许二选一。
+    """
+    got = dict(retire) if isinstance(retire, Mapping) else {}
+    out: dict[str, Any] = {"state": "unknown", "checked": False, "complete": False,
+                           "would_refuse": False, "named": [], "reason": ""}
+    if retire is None:
+        out["reason"] = ("retire_integrity 没喂进来 ⇒ 这一趟会不会零交付算不出来"
+                         "（不是 ok，也不是 would_refuse）")
+        return out
+    if not got.get("checked"):
+        out["reason"] = (f"retire_integrity 没查成（{got.get('reason') or '没给原因'}）"
+                         "⇒ 这一趟会不会零交付算不出来")
+        return out
+    out["checked"] = True
+    complete = bool(got.get("complete"))
+    out["complete"] = complete
+    if complete and (programs_ok or not programs_checked):
+        out["state"] = "ok"
+        return out
+    # 「还挂在册的号」只数收尾之后仍在册的：
+    #   · 收工门喂进来的是 `project_retire` 的投影（`auto_retire` 里带 `would_retire`）——
+    #     那些会被销掉的节点不许点名（它们不是"还挂在册"），只剩 `kept` 与 dirty 里的；
+    #   · final 闸喂进来的是实物读数（`auto_retire` 带 `retired`）：`nodes` / `dirty`
+    #     就是真的还在册。
+    auto = dict(got.get("auto_retire") or {})
+    if "would_retire" in auto:
+        leftover = [dict(x) for x in (auto.get("kept") or ())]
+    else:
+        leftover = ([dict(x) for x in (got.get("nodes") or ())]
+                    + [dict(x) for x in (got.get("dirty") or ())])
+    named: list[str] = []
+    for one in leftover:
+        tid = str((one or {}).get("task_id") or "")
+        if tid and tid not in named:
+            named.append(tid)
+    out["state"] = "would_refuse"
+    out["would_refuse"] = True
+    out["named"] = named
+    if complete and not programs_ok:
+        out["reason"] = ("名册已经干净，但这一支名下还有程序在跑 ⇒ final 闸会拒"
+                         "（先 `program.stop` 或等它自己结束）")
+    else:
+        out["reason"] = str(got.get("reason") or "retire 不干净 ⇒ final 闸会拒")
+    return out

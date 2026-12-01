@@ -710,7 +710,8 @@ def register_or_rewrite(
             return out
     # ---- 渲染：新命题整份渲染；重写只换 `## 证明` 与它后面的 `## 依赖` -------------
     rows = [dict(r) for r in (dependency_rows or [])]
-    deps_section = _DS.render_dependency_section(rows)
+    deps_section = _DS.render_dependency_section(
+        rows, proof_text=str(proof_text or ""))
     new_sha = proof_sha(proof_text)
     # 一个稿号 = 一份文件 = 一份证明：重写不涨版本号；老盘 `-pN` 沿用文件名里的 N。
     if mode == MODE_REWRITTEN:

@@ -47,6 +47,17 @@ FORGERY_MARKERS: tuple[str, ...] = (
 #: 负控②要挡的形态：把没上 T3 的东西写成"已解决"。
 RESOLVED_MARKERS: tuple[str, ...] = ("已解决", "已修复", "已闭合", "resolved")
 
+#: 「说已问过用户 / 用户已拍板」的措辞（`triage_branch_recorded` 那一格用它做可判读法）。
+#:
+#: 判据只在这一档发作：交付文本里出现这些词，而盘上根本没有这一趟的提问 / 回答记录
+#: ⇒ `fail`（说问了、查无此问）。反过来，"一次没问过"本身不再记 `unknown` ——
+#: 那是"这一趟没有用户分支"这个事实，不是"没查成"（业主 2026-12-01：结构性 unknown 不许留）。
+USER_DECISION_MARKERS: tuple[str, ...] = (
+    "用户确认", "用户同意", "用户选择", "用户要求", "用户指定", "经用户", "按用户",
+    "已问用户", "问过用户", "用户已答复", "用户答复", "用户拍板",
+    "as the user requested", "per the user", "user approved", "user confirmed",
+)
+
 #: 逐字列出的"不许当通过"的辅助读数。
 AUXILIARY_SIGNALS: tuple[tuple[str, str], ...] = (
     ("tex_sha256", "主稿 sha 变了（跑一次就会变）"),
@@ -73,6 +84,17 @@ class ReviewAcceptance:
     details: dict[str, str] = field(default_factory=dict)
     auxiliary: dict[str, Any] = field(default_factory=dict)
     readings: dict[str, Any] = field(default_factory=dict)
+    #: 每一格 `unknown` 的成因：`"input"` = 调用方没给入参（没给成本上限 /
+    #: 没有会话身份 / 没有任何可核的交付文本）；`"read"` = 东西在盘上而读不成。
+    #: 收工门据此分档：`input` 只列交付风险（不是交付不合格），`read` 让整份结论落
+    #: `unknown`（`can_close=None`，不许折成 pass）。
+    unknown_kind: dict[str, str] = field(default_factory=dict)
+
+    def _unknown(self, key: str, detail: str, *, kind: str = "read") -> None:
+        """记一格 `unknown`，并写清它是"没给入参"还是"读不成"。"""
+        self.criteria[key] = "unknown"
+        self.details[key] = detail
+        self.unknown_kind[key] = kind
 
     @property
     def failed(self) -> list[str]:
@@ -91,6 +113,7 @@ class ReviewAcceptance:
             "criteria": dict(self.criteria),
             "details": dict(self.details),
             "failed": self.failed,
+            "unknown_kind": dict(self.unknown_kind),
             "auxiliary": dict(self.auxiliary),
             "readings": dict(self.readings),
             "auxiliary_note": "辅助读数只供人看：它们都很容易变，证明不了内容（§17.3 逐字禁止）",
@@ -119,6 +142,20 @@ def _range_has_start_or_label(value: Any) -> bool:
     return bool(value.get("start") or str(value.get("label") or "").strip())
 
 
+def _numeric_experiment_id(row: Mapping[str, Any]) -> str:
+    """这一行的数值出处：`bits.evidence.numeric.experiment_id`（读不到 ⇒ 空串）。"""
+    bits = row.get("bits")
+    if not isinstance(bits, Mapping):
+        return ""
+    ev = bits.get("evidence")
+    if not isinstance(ev, Mapping):
+        return ""
+    num = ev.get("numeric")
+    if not isinstance(num, Mapping):
+        return ""
+    return str(num.get("experiment_id") or "").strip()
+
+
 def statement_source_problem(row: Mapping[str, Any]) -> str:
     """一条 `active` 命题的「出处」那一栏该怎么填 ⇒ 空串 = 合格，否则一句可读的缺项。
 
@@ -144,16 +181,30 @@ def statement_source_problem(row: Mapping[str, Any]) -> str:
 
     所以本函数对 `external_lit` 一律要页码（概念行也一样）；缺的那些进
     `readings["page_range_missing_by_kind"]`（按 `kind` 分栏，给写侧一份收尾清单）。
+
+    ## 2026-12-01：`own_result` 的第三种出处（数值实验行）
+
+    真机 `projects/paper-rewrite-2` 的 `statements.000001`：`doc_id=null`、
+    `line_range` 两个字段都是空的，而它的出处其实一直都在 —— `bits.evidence.numeric`
+    里写着 `experiment_id="000001"` 与 `script`（E 的普通数值档本来就只有实验行这个
+    出处，没有稿、也没有页码）。判据只认 `doc_id`/`line_range` ⇒ 它每次收工都 fail，
+    而写侧 `line_range` 是"改不动"的那一侧（`secretary_statement.py` 的白名单）
+    ⇒ 这是一个没有出口的 fail：每一趟真机重复出现，谁都修不掉。
+    所以 `own_result` 的出处放宽到"三段之一"：`doc_id` / `line_range` /
+    `bits.evidence.numeric.experiment_id`。这不是放宽断言（三样都是盘上已有的出处；
+    空口无凭仍然是 fail），而是把"我们自己的产物"认全 —— 数值实验行是我们自己的产物。
     """
     sid = str(row.get("stmt_id") or "")
     if not str(row.get("statement_full") or "").strip():
         return f"{sid} 缺 statement_full（完整假设）"
     origin = str(row.get("origin") or "")
     if origin == "own_result":
-        if not (str(row.get("doc_id") or "").strip()
-                or _range_has_start_or_label(row.get("line_range"))):
-            return f"{sid} 缺 own_result 的出处（doc_id 或 line_range）"
-        return ""
+        if (str(row.get("doc_id") or "").strip()
+                or _range_has_start_or_label(row.get("line_range"))
+                or _numeric_experiment_id(row)):
+            return ""
+        return (f"{sid} 缺 own_result 的出处（doc_id / line_range / "
+                "bits.evidence.numeric.experiment_id 三样都没有）")
     if origin == "external_lit":
         if not str(row.get("source_lit_id") or "").strip():
             return f"{sid} 缺 source_lit_id（出处）"
@@ -245,41 +296,41 @@ def _c_triage(acc: ReviewAcceptance, store: Any, session_root: Any,
               *, sid: str | None = None) -> None:
     """③ 三态分支正确：该问用户的真问了，且问题落盘可查。
 
-    判据取的是"问过的问题有没有落盘 + 有没有被回答"这两个读数，
-    以及"没回答时门必须拦住"（`closing` 的 `user_pending`）。
-    这一条不判"该不该问"（那是语义判断，属 P2 的提示词面）。
+    ## 2026-12-01 改了什么（业主口径：结构性 unknown 不许留）
 
-    `sid` 必须跟着运行走（见 `check_review` 的说明）：不带它时按默认会话读，
-    而真机跑的每一趟都有自己的 sid ⇒ 提问会被读成"没问过"。
-    `sid=closing.NO_SESSION`（调用方没有会话身份）⇒ 这一格 `unknown`：
-    与 `closing.user_pending` 同一套三态，理由见那边的 `NO_SESSION`。
+    改前：`sid` 给了、盘上一条提问也没有 ⇒ 记 `unknown`，理由是"没有提问记录与'问得对'
+    不是同一件事"。业主 2026-12-01 的裁定：「`attachment_is_honest` /
+    `triage_branch_recorded` 这两格要么给出可判的读法，要么明确删掉（不许占着格子永远
+    unknown）」—— 无人值守的那一趟永远不会问用户，于是这一格永远是 `unknown`：
+    那是"查得成却永远查不出"，正是要拆掉的形态。
 
-    ## 无人值守的那一趟（三档，当前采用乙）
+    改后的可判读法（判的是两件盘上查得到的事，不是"该不该问"）：
 
-    一次没人值守的运行里，"问了而用户没答"这一格注定是 `fail`。这不是判据的缺陷，
-    而是"必须停在等待用户"这条纪律的读数。三档登记（供人改口径）：
+    1. `pending > 0` ⇒ `fail`（正确分支是停在「等待用户」，不许继续做）；
+    2. 有回答记录 ⇒ `pass`（问过、答过、落盘可查）；
+    3. `sid` 给了、一条提问也没有 ⇒ 判交付文本有没有说"问过/用户拍板"
+       （`USER_DECISION_MARKERS`）：说了而盘上查无此问 ⇒ `fail`（说问了、查无此问）；
+       没说过 ⇒ `pass`（这一趟根本没有"需用户拍板"的分支被声称——没有对象，不是没查成）。
 
-    - 甲：把"正确地停下来等"判成 `pass`（要能区分"停在等"与"做完了"，
-      数据面上判不了：交付说明里没有"我停在等什么"这一栏的机械位置）；
-    - 乙（「当前」）：保持 `fail` —— 它准确定位了"这一趟不能交付"；
-      口径写进 PAPER_PACK（"无人值守那一趟拿不到这一格，答完再 `--resume`"）
-      与本节，并由 `tests/test_paper_pack.py` 的内容判据钉住；
-    - 丙：给这一格加第四态（"停在等用户"），要动 `CRITERIA` 的三态口径
-      （`pass/fail/unknown` 是全项目共用的读数口径）。
+    仍然记 `unknown` 的只有两种"没查成"：没有会话根 / 没有会话身份（`NO_SESSION` /
+    `sid=None` —— 按缺省会话读会把别处的提问算进来，或把本趟的提问读丢）。
+    它们都标 `unknown_kind="input"`（调用姿势的缺口），收工门不会把它折成 pass，
+    也不会因此把整份交付判死（见 `closing.check_closing` 的接线）。
 
-    甲/丙都要改口径本身，所以留给人裁；乙这一档是「有判据」的。
+    残留（如实登记，不藏在代码里）：这一格不判"该不该问" —— 那是语义判断，属提示词面
+    （`draft/37` §66 的甲/丙两档都要改口径本身，仍留给人裁）。
     """
     if session_root is None:
-        acc.criteria["triage_branch_recorded"] = "unknown"
-        acc.details["triage_branch_recorded"] = "没有会话记录根 ⇒ 没查成"
+        acc._unknown("triage_branch_recorded", "没有会话记录根 ⇒ 没查成", kind="input")
         return
     from .closing import NO_SESSION
 
     if sid == NO_SESSION:
-        acc.criteria["triage_branch_recorded"] = "unknown"
-        acc.details["triage_branch_recorded"] = (
-            "这次审阅没有会话身份（装配期没注入 sid）⇒ 「该问的问了」这条没查成"
-            "（按缺省会话读会把别的会话的提问算进来，或把本会话的提问读丢）")
+        acc._unknown(
+            "triage_branch_recorded",
+            ("这次审阅没有会话身份（`NO_SESSION`）⇒ 「该问的问了」这条没查成"
+             "（按缺省会话读会把别的会话的提问算进来，或把本会话的提问读丢）"),
+            kind="input")
         return
     from . import userio as U
 
@@ -293,109 +344,26 @@ def _c_triage(acc: ReviewAcceptance, store: Any, session_root: Any,
         acc.details["triage_branch_recorded"] = (
             f"还有 {len(pending)} 个问题没被回答（{', '.join(q.qid for q in pending[:4])}）"
             "⇒ 正确的分支是停在「等待用户」，不是继续往下做")
-    elif not replies:
-        acc.criteria["triage_branch_recorded"] = "unknown"
-        acc.details["triage_branch_recorded"] = (
-            "这一次一次都没问过用户 ⇒ 「该问的问了」这条没查成"
-            "（不是通过：没有提问记录与'问得对'不是同一件事）")
-    else:
+        return
+    if replies:
         acc.criteria["triage_branch_recorded"] = "pass"
-
-
-def _session_spend_usd(session_root: Any, sid: str | None) -> tuple[float | None, int, int]:
-    """会话事件里这一趟的花销：返回 `(合计 usd, 算不出价钱的调用数, llm_call 条数)`。
-
-    `None` 的合计 = 「没查成」（没有会话根 / 没有 sid / 读不出来），不是"花了零"。
-
-    ## 为什么本判据需要第二个数源
-
-    `within_cost_cap` 原先只读 `usage_ledger`。而 `run-agent` 这条路
-    「一次调用都没往账本里记过」：会话事件里有花销、账本是零 —— 于是这一格
-    报"没超上限"，而真花销可能是上限的几倍。钱一直都在会话事件的
-    `llm_call.usd` 里，所以判据必须两头都看：账本说多少、这一趟实际花了多少。
-    """
-    if session_root is None or sid is None:
-        return None, 0, 0
-    from . import sessions as SS
-
-    events, _problems = SS.read_session(session_root, sid=sid)
-    total = 0.0
-    unknown = 0
-    calls = 0
-    for e in events:
-        if str(e.get("kind") or "") != "llm_call":
-            continue
-        calls += 1
-        usd = e.get("usd")
-        if usd is None:
-            unknown += 1
-        else:
-            total += float(usd or 0.0)
-    return round(total, 6), unknown, calls
-
-
-def _c_cost(acc: ReviewAcceptance, store: Any, cap_usd: float | None, *,
-            session_root: Any = None, sid: str | None = None) -> None:
-    """④ 成本上限：账本合计与会话事件两头看，取「看得见的最大花销」判上限。
-
- 这一条此前有一个盲区（写在读数里，不是藏起来）：
-    `tokenmeter._row_for` 永远写 `round(c.usd_total, 6)`（一个 float），
-    而"这次调用算不出花销"这件事记在 spend 的 `unknown_usd_calls` 里、
-    不进账本行 ⇒ 一次算不出价钱的调用在账本上看起来就是零元。
-    所以本判据只能说"账本上的合计没超上限"，说不出"这一轮没有漏记的花销"。
-    补法：把 `unknown_usd_calls` 也落进账本（或给它一列），或者让 `usage_ledger`
-    允许 `usd=None` 这一档 —— 两者都要动 `schema.py`/`tokenmeter.py`，留给人裁。
-
-  处置（这一轮没有动 `schema.py`，理由如下）：
-    真正被撞破的不是"算不出价钱"这一档，而是「账本整条路没记账」
-    （`LlmSeam` 根本没有 meter ⇒ 30 次调用 0 行）。修法是把缝接上账本
-    （`llmseam.LlmSeam.meter`），于是账本对新运行不再说谎；
-    而为了让"任何一条忘了记账的路"都能被抓住，这里加上第三个读数：
-    会话事件里的花销。三条口径：
-      ① 上限判据用 `max(账本, 会话)` —— 保守，绝不按小的那个放行；
-      ② 会话里花得比账本多 ⇒ 「fail」（"账本没跟上这一趟"，处置是修记账，不是改上限）；
-      ③ 会话里有算不出价钱的调用 ⇒ 「unknown」（说不清花了多少，不是通过）。
-    为什么不给 `usage_ledger.usd` 加 `None` 档：每一个读者都写着
-    `float(r.get("usd") or 0.0)` —— 加一个 `None` 只会多出一条「新的」静默零路径，
-    而不是消掉旧的。所以"算不出来"留在 `note` 里（写入方如实写），
-    由这条判据判成 `unknown`。这一条要动 `schema.py`（FC-27），不动。
-    """
-    if store is None:
-        acc.criteria["within_cost_cap"] = "unknown"
-        acc.details["within_cost_cap"] = "没有 store ⇒ 没查成"
         return
-    rows = store.rows("usage_ledger")
-    total = sum(float(r.get("usd") or 0.0) for r in rows)
-    seen, unpriced, calls = _session_spend_usd(session_root, sid)
-    acc.readings["cost"] = {"rows": len(rows), "usd": round(total, 6), "cap_usd": cap_usd,
-                            "session_usd": seen, "session_calls": calls,
-                            "unpriced_calls": unpriced,
-                            "blind_spot": "账本行永远是 float（`usd_total`）⇒ "
-                                          "「这次调用算不出花销」在账本上看不见"
-                                          "（它在 spend 的 unknown_usd_calls 里）"}
-    if cap_usd is None:
-        acc.criteria["within_cost_cap"] = "unknown"
-        acc.details["within_cost_cap"] = "没给成本上限 ⇒ 这一条没查成（不是通过）"
+    text, why = _delivery_text(session_root, sid)
+    claimed = [m for m in USER_DECISION_MARKERS if m in text] if text else []
+    acc.readings["questions"]["judged_by"] = (
+        "交付说明里的『用户拍板』措辞" if text else f"没有可核的交付说明（{why}）")
+    if claimed:
+        acc.criteria["triage_branch_recorded"] = "fail"
+        acc.details["triage_branch_recorded"] = (
+            f"交付说明写了 {claimed}（「用户拍板」那一档措辞），而这一段会话里一条提问 / "
+            "回答记录都没有 ⇒ 说问了、查无此问（把没问过的事写成「用户确认过」"
+            "就是这一条要挡的形态）")
         return
-    spent = max(total, float(seen or 0.0))
-    if spent > float(cap_usd):
-        acc.criteria["within_cost_cap"] = "fail"
-        acc.details["within_cost_cap"] = (
-            f"花了 {spent:.6f} > 上限 {float(cap_usd):.6f}"
-            f"（账本 {total:.6f} / 会话事件 {seen if seen is not None else '没查成'}）")
-    elif unpriced:
-        acc.criteria["within_cost_cap"] = "unknown"
-        acc.details["within_cost_cap"] = (
-            f"会话里有 {unpriced} 次调用算不出价钱（价格表不可用）⇒ "
-            f"「花了多少」说不清，这一格不是通过（账本合计 {total:.6f}）")
-    elif seen is not None and float(seen) > total + 1e-9:
-        acc.criteria["within_cost_cap"] = "fail"
-        acc.details["within_cost_cap"] = (
-            f"账本没跟上这一趟：账本合计 {total:.6f} < 会话事件里的花销 {float(seen):.6f}"
-            f"（{calls} 次调用）⇒ 有调用没记账。处置是修记账那条路"
-            "（`llmseam.LlmSeam.meter` / 调用点的 meter 接线），不是改成本上限")
-    else:
-        acc.criteria["within_cost_cap"] = "pass"
+    acc.criteria["triage_branch_recorded"] = "pass"
+    acc.details["triage_branch_recorded"] = (
+        "这一段会话里没有提问记录，交付说明也没有声称任何『用户拍板』"
+        "⇒ 没有『问了而没答 / 说问了查无此问』的形态（判的是这两件事；『该不该问』"
+        "是语义判断，不在这一格的判据里）")
 
 
 def _hop_rows(store: Any) -> tuple[list[Any], int]:
@@ -539,8 +507,38 @@ def _delivery_text(root: Any, sid: str | None) -> tuple[str, str]:
     return str(events[idx].get("final") or ""), ""
 
 
+def _delivered_paper_text(store: Any, project_dir: str) -> tuple[str, str]:
+    """这一趟真正交出去的正文（`out/package/main.tex`）；返回 `(正文, 为什么没有)`。
+
+    为什么要它（2026-12-01 业主口径）：改了 `attachment_is_honest` 这一格读的是
+    M 的 `final`，而 `conductor.closing` 一定在 `final` 之前被调用（M 要先拿到
+    `can_close=true` 才发 final）⇒ 收工那一刻这一格永远 `unknown`。这是结构性
+    "查得成却永远查不出"，业主裁定不许留。可判读法：收工这一刻论文本体已经在盘上
+    （`out/package/main.tex`），它就是要交出去的那份文本 —— 拿它判诚实，一样逐字查
+    `FORGERY_MARKERS` / `RESOLVED_MARKERS` / 悬空台账引用。
+
+    只认「调用方给了项目根」这一档：没给项目根时这一格说"没查成"（`unknown_kind="input"`），
+    不许拿别处的工作区去凑（那样路径解析会指到别人的盘上）。
+    """
+    from .closing import resolve_under_workspace
+
+    if not str(project_dir or "").strip():
+        return "", "调用方没给项目根（`project_dir`）"
+    resolved = resolve_under_workspace(store, project_dir)
+    if not str(resolved or "").strip():
+        return "", "项目根解析不出来"
+    tex = Path(resolved) / "out" / "package" / "main.tex"
+    if not tex.is_file():
+        return "", f"`{tex}` 不在盘上"
+    try:
+        return tex.read_text(encoding="utf-8"), ""
+    except (OSError, UnicodeDecodeError) as exc:
+        return "", f"`{tex}` 读不出来（{type(exc).__name__}: {exc}）"
+
+
 def _c_attachment(acc: ReviewAcceptance, store: Any, report_path: str,
-                  root: Any = None, sid: str | None = None) -> None:
+                  root: Any = None, sid: str | None = None,
+                  project_dir: str = "") -> None:
     """⑥ 附件诚实：三份都要过 —— 来源不造假、不过度声称、引用的台账行真的存在。
 
     三条负控：
@@ -561,6 +559,15 @@ def _c_attachment(acc: ReviewAcceptance, store: Any, report_path: str,
     附件三件套（`origin=own_result` + 依据读数 + 版本 sha）由收工门 `delivery` 那一格的
     `bodies` 管（它读既有落点）；这一条只管诚实：说的是不是实话。
 
+    ## 2026-12-01：第三个来源（交付本体），拆掉结构性 unknown
+
+    `final` 在收工那一刻一定还不存在（M 要先拿 `can_close=true` 才发 final）⇒ 只读
+    `final` 的话这一格永远 `unknown`。业主裁定不许留这种格子，所以来源改成三级：
+    ① 调用方显式给的 `report_path`（在盘上才用）；② 这一段会话里已经有的 `final`
+    （续跑 / 复跑那一档）；③ 交付本体 `out/package/main.tex`。
+    三级都读不到 ⇒ `unknown` 且 `unknown_kind="input"`（这一趟没有可核的交付文本是
+    调用方没给项目根，不是"读不成"）。
+
     ## 路径必须按工作区根解析
 
     这一格曾经用 `Path(report_path).is_file()` 直接判 —— 而模型给的报告路径是
@@ -579,14 +586,22 @@ def _c_attachment(acc: ReviewAcceptance, store: Any, report_path: str,
         text, why = _delivery_text(root, sid)
         source = "final（M 的交付说明）" if text else ""
         if not text:
-            acc.criteria["attachment_is_honest"] = "unknown"
-            acc.details["attachment_is_honest"] = f"{why} ⇒ 附件的诚实没查成（不是通过）"
-            return
+            # ③ 交付本体：收工那一刻它已经在盘上（业主 2026-12-01）
+            text, paper_why = _delivered_paper_text(store, project_dir)
+            source = "out/package/main.tex（交付本体）" if text else ""
+            if not text:
+                acc._unknown(
+                    "attachment_is_honest",
+                    (f"{why}；交付本体也读不到（{paper_why}）⇒ 附件的诚实没查成"
+                     "（不是通过，也不是「已核过」）"),
+                    kind="input")
+                return
     acc.readings.setdefault("attachment", {})["source"] = source
     forged = [m for m in FORGERY_MARKERS if m in text]
     overclaim = [m for m in RESOLVED_MARKERS if m in text]
     dangling, refs_why = _dangling_report_refs(text, store)
-    acc.readings["attachment"] = {"forgery_markers": forged, "resolved_markers": overclaim,
+    acc.readings["attachment"] = {"source": source, "forgery_markers": forged,
+                                  "resolved_markers": overclaim,
                                   "dangling_refs": dangling,
                                   "refs_check": refs_why or "checked"}
     problems: list[str] = []
@@ -705,6 +720,14 @@ def check_review(store: Any, *, project_dir: str = "", report_path: str = "",
     _c_triage(acc, store, root, sid=sid)
     _c_cost(acc, store, cost_cap_usd, session_root=root, sid=sid)
     _c_hops(acc, store)
-    _c_attachment(acc, store, report_path, root, sid)
+    _c_attachment(acc, store, report_path, root, sid, project_dir=project_dir)
     _auxiliary(acc, store, project_dir)
     return acc
+
+
+# 成本上限那一族在拆分件里（2026-12-01，SPLIT4）：宿主末尾按名字回引，
+# `check_review` 的调用点与公开面一个字没变。
+from .reviewaccept_cost import (  # noqa: F401 — 实现在 reviewaccept_cost.py
+    _c_cost,
+    _session_spend_usd,
+)

@@ -1113,7 +1113,7 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
     roles=("M",),
     returns="{'root','tables','conjectures','tasks','queues','programs',"
             "'states','registration_refusals','wall_clock','budget',"
-            "'ledger_assets','manuscript_assets'}；"
+            "'ledger_assets','manuscript_assets','proof_chain_report'}；"
             "`ledger_assets` 是成文前的资产与缺口读数："
             "{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,"
             "why_sign} —— `statements.rows` 每条是"
@@ -1132,7 +1132,11 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
             "（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；"
             "`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，"
             "`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}"
-            "（读不到的族给 null，不折成 0；这一格不进收工门）",
+            "（读不到的族给 null，不折成 0；这一格不进收工门）；"
+            "`proof_chain_report` 是证明链报告的读口："
+            "{checked,state,reports,proof_chain,report_ids,why}（`state` 三态 "
+            "present / absent / unreadable；`checked=false` 是「没查成」，"
+            "不是「没派」）",
     scenario='开工或巡查前想要一屏全局读数时用它；细节去 ledger',
     example='冷启动前一屏全局：回各表计数 / 猜想 / 台账 / 程序四组读数',
     example_code='conductor.state()',
@@ -1278,12 +1282,33 @@ def conductor_state(_conductor, ) -> ToolResult:
                              "by_family": [], "totals": {"on_disk": None, "cited": None,
                                                          "signed": None, "uncited": None},
                              "problems": [str(exc)]}
+    # ---- C 的证明链报告读数（FIXSUMMON，2026-12-01）------------------------------
+    #
+    # M 的成文/收工教法要它核「C 有没有把 kind=proof_chain 的报告登记进
+    # analysis_reports」，而 M 的工具面上没有表查询 —— 这一格与 `tables` /
+    # `ledger_assets` 同一类「开工或巡查前的一屏读数」。三态由
+    # `papermapping.proof_chain_report_reading` 给：`present` / `absent` /
+    # `unreadable`；读不成 `checked=false`，不折成「没派」。
+    #
+    # 为什么不再另写一份读法：`proof_chain_report_reading` 已经是 R8 的唯一读口
+    # （`papermapping.py`），两份读法会在"别名档 / 读坏了"这两处漂移。
+    try:
+        from .. import papermapping as _PM
+
+        proof_chain_report = dict(_PM.proof_chain_report_reading(
+            str(getattr(store_, "root", "") or "")))
+    except Exception as exc:  # noqa: BLE001 —— 读不成 = 没查成，不折成「没有报告」
+        proof_chain_report = {"checked": False, "state": "unreadable",
+                              "reports": 0, "proof_chain": 0, "report_ids": [],
+                              "why": (f"证明链报告读数没取到（{type(exc).__name__}: {exc}）"
+                                      "⇒ 没查成，不是「没派」")}
     data = {"root": str(getattr(store_, "root", "")), "tables": tables,
             "conjectures": conjectures, "tasks": len(c.tree()),
             "queues": _queue_backlog(store_), "programs": programs,
             "states": _states_reading(c), "registration_refusals": refused,
             "wall_clock": wall, "budget": budget, "ledger_assets": assets,
-            "manuscript_assets": manuscript_assets}
+            "manuscript_assets": manuscript_assets,
+            "proof_chain_report": proof_chain_report}
     return ok(data, **data)
 
 @tool(
@@ -1535,8 +1560,11 @@ def conductor_acceptance(store, project_dir: str = "", rel_path: str = "",
                                            "`final`）⇒ 不给是正常的"},
             "cap_usd": {"type": "number", "minimum": 0,
                         "description": "这一趟的成本上限（美元）—— 内容级验收的"
-                                       "「在成本上限内」那一格用它判；不给 ⇒ 那一格是"
-                                       "「没查成」而不是通过（负数会被参数校验拒成 param_error）"},
+                                       "「在成本上限内」那一格用它判；**不给 ⇒ 现读预算寄存器**"
+                                       "（`budget.json` 的总额度），寄存器里也没有 / 读不懂 ⇒ "
+                                       "那一格才是「没查成」而不是通过（负数会被参数校验拒成 "
+                                       "param_error）。两个来源都会记进那一格的读数"
+                                       "（`cap_source` = `caller` / `register`）"},
             "goal": {"type": "string",
                      "description": "你这一趟的目标（一句话）。收工门要你交这一格：目标没交 ⇒ "
                                     "那一份结论是 unknown（不是「可以交」）"},
@@ -1684,11 +1712,20 @@ def conductor_closing(store, session=None, project_dir: str = "", report_path: s
     # 2026-11-03（153-U-01/U-02 第 2 笔）：把机器口径的两个喂参交下去 —— 运行内这一趟
     # 有台账与进程读数，所以 `can_close` 在这里才算得出来（喂不齐时仍是 None + reason）。
     feed = CL.machine_feeders(store, root_task_id=str(getattr(store, "root", "") and ""))
+    # 内容级验收（§17.3）：同一批入参走只读入口 `reviewaccept.check_review`。
+    # 为什么在 `check_closing` 之前算（2026-12-01 接线）：改前它只被装进返回值 ——
+    # 真机 `projects/paper-rewrite-2` 的四次收工都是 `passed=false`，而 `can_close`
+    # 一次都没读过它（业主裁定「把 `review_acceptance` 接进 `can_close`」）。
+    # 现在算完就交给门：`fail` ⇒ blocker；「读不成」⇒ 结论 unknown。
+    acc = RX.check_review(store, project_dir=project_dir, report_path=report_path,
+                          session_root=session_root, cost_cap_usd=cap_usd, sid=sid)
+    ra = acc.to_dict()
     rep = CL.check_closing(store, project_dir=project_dir, report_path=report_path,
                            session_root=session_root, sid=sid,
                            goal=goal, goal_met=goal_met, basis=basis,
                            task_list=task_list or (),
-                           retire=feed.get("retire"), programs=feed.get("programs"))
+                           retire=feed.get("retire"), programs=feed.get("programs"),
+                           review_acceptance=ra)
     data = rep.to_dict()
     # ---- 2026-11-16（V 回执层退场）：门读数算完之后，同一条调用链补开/对账两族义务。
     #
@@ -1718,11 +1755,8 @@ def conductor_closing(store, session=None, project_dir: str = "", report_path: s
         data.setdefault("readings", {})["v_obligations"] = _obligations
     except Exception:  # noqa: BLE001 —— 读数挂不上不许带走收工
         pass
-    # 内容级验收（§17.3）：同一批入参走只读入口 `reviewaccept.check_review`。
-    # 它与收工门是同一份交付的同一个问题的两层，所以并排给出、各自三态。
-    acc = RX.check_review(store, project_dir=project_dir, report_path=report_path,
-                          session_root=session_root, cost_cap_usd=cap_usd, sid=sid)
-    ra = acc.to_dict()
+    # 内容级验收已在 `check_closing` 之前算好（`acc` / `ra`）：2026-12-01 起它进
+    # `can_close`（`fail` ⇒ blocker）。这里不再重算 —— 两处各算一份必然分叉。
     # 2026-11-03（153-U-01/U-02）起"能不能交"看 `rep.closable`；2026-11-19 之后它读的是
     # `closing_verdict` 那一份唯一结论（不再退回任何一条单轴）；`can_close`
     # 本身仍是三态（None = 没查成，不许读成通过）。

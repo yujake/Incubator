@@ -25,7 +25,7 @@ import sys
 import textwrap
 import time
 from collections.abc import Mapping
-from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from contextlib import contextmanager, nullcontext, redirect_stderr, redirect_stdout
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -443,7 +443,7 @@ def _print_lean_selfcheck(sc: Mapping) -> None:
 # 搬家的理由：网页与 CLI 都要先"进工作区"再对 M 说话，两处各写一份就是没对齐。
 
 from .startup import (ALLOW_FOREIGN_FLAG, WORKSPACE_MARKER,  # noqa: E402
-                      init_workspace)
+                      init_workspace, print_fill)
 
 
 # ---------------------------------------------------------------- 初始化的重名确认
@@ -461,10 +461,13 @@ def _collision_confirmer(args) -> tuple[object, str]:
     """返回 `(confirm 或 None, 拒信)`。`confirm(collisions) -> bool`；None = 不问、按未确认退出。"""
     yes = bool(getattr(args, "yes", False))
     no_ask = bool(getattr(args, "no_ask", False))
-    if yes and no_ask:
-        return None, ("没查成：--yes 与 --no-ask 说的是相反的（一个确认无误、一个绝不确认）"
-                      " ⇒ 二选一，一个字节都没写。")
-    if yes or bool(getattr(args, "allow_foreign_entries", False)):
+    # `--allow-foreign-entries` 与 `--yes` 同义（2026-12-01 业主裁定：它只表示"重名
+    # 确认那一步已确认"，不再是"能不能用这个目录"的开关）。
+    confirmed = yes or bool(getattr(args, "allow_foreign_entries", False))
+    if confirmed and no_ask:
+        return None, ("没查成：--yes / --allow-foreign-entries 与 --no-ask 说的是相反的"
+                      "（一个确认无误、一个绝不确认） ⇒ 二选一，一个字节都没写。")
+    if confirmed:
         return (lambda collisions: True), ""
     if no_ask:
         return None, ""
@@ -491,26 +494,56 @@ def _ask_collisions(collisions: tuple[str, ...]) -> bool:
     return answer in ("y", "yes", "是", "确认", "确认无误")
 
 
+def _prepare_workspace_root(args, root, *, cmd: str) -> int:
+    """把 `--root` 这个目录准备成工作区：唯一算法 `projects.ensure_initialized`。
+
+    `run-agent` 这条主入口此前走 `startup.init_workspace`（`Store.init` 的外来条目守卫），
+    于是"只放了一份 PDF、与系统默认名没有任何重名"的目录被拒 —— 而 `init` /
+    `project run` / `project create` 2026-11-30 起就走同一条算法了。业主 2026-12-01 逐字：
+
+    > 「如果本身就没有重名文件夹，更别说重名同路径的系统默认文件，则根本不需弹出提醒
+    > 直接初始化，特别地，空文件夹启动和无文件夹启动属于这类特例」
+
+    所以三件事按序发生（`startup.ensure_workspace` 里那四步）：扫一遍 → 重名集非空才
+    调 `confirm`（没给＝非交互 ⇒ 未确认退出、点名路径、零写入）→ 只补缺。
+
+    退出码：0 = 就绪；2 = 没查成（重名未确认 / 用户答「有问题」/ 落点是文件）。
+    三档都由 `projects` 给"为什么拒"的原文，这里只加 `[cmd]` 前缀。
+
+    `--json` 时把这一段的读数（`补齐…` / `系统文件齐全…` / `收编…`）改道到 stderr：
+    那条命令的 stdout 是一份机器读的 JSON，初始化读数是诊断，不是它的结果。2026-12-01
+    实测：不挪 ⇒ `run-agent --json` 的 stdout 以 `[run-agent] …` 开头，
+    `json.loads` 当场 `JSONDecodeError`（这条是 fix-runagent-adopt 带进来的，与重名集无关）。
+    """
+    from . import startup as SU
+
+    key = str(Path(root).resolve())
+    if str(getattr(args, "_workspace_ready", "")) == key:
+        return 0      # 同一条命令里已经准备过这个落点（不重复印读数、不重复问）
+    _warn_if_code_checkout(Path(root))
+    confirm, problem = _collision_confirmer(args)
+    if problem:
+        print(f"[{cmd}] {problem}", file=sys.stderr)
+        return 2
+    json_mode = bool(getattr(args, "json", False))
+    with redirect_stdout(sys.stderr) if json_mode else nullcontext():
+        prep = SU.ensure_workspace(
+            root, cmd=cmd, confirm=confirm,
+            seed_literature=bool(getattr(args, "seed_literature", False)))
+    if prep.code != 0:
+        print(prep.message, file=sys.stderr)
+        return 2
+    args._workspace_ready = key
+    return 0
+
+
 def _print_fill(cmd: str, fill: dict) -> None:
-    """把一次初始化的读数印成两行：补了哪些、原有表行数有没有变。"""
-    added = list(fill.get("added") or [])
-    kept = list(fill.get("kept") or [])
-    if added:
-        head = "、".join(added[:8]) + (" …" if len(added) > 8 else "")
-        print(tty.paint(
-            f"[{cmd}] 补齐：新增 {len(added)} 个系统文件/目录（{head}）；"
-            f"已存在 {len(kept)} 个，一个字节都没覆盖", "grey"))
-    else:
-        print(tty.paint(
-            f"[{cmd}] 系统文件齐全：只补缺 = 没有要补的（已存在 {len(kept)} 个，"
-            "一个字节都没改写）", "grey"))
-    before = dict(fill.get("tables_before") or {})
-    after = dict(fill.get("tables_after") or {})
-    if before:
-        same = all(after.get(k) == v for k, v in before.items())
-        print(tty.paint(
-            f"[{cmd}] 原有表行数：{'不变' if same else '变了（这是缺陷）'}；"
-            + "、".join(f"{k}={v}" for k, v in sorted(before.items())), "grey"))
+    """把一次初始化的读数印成两行：补了哪些、原有表行数有没有变。
+
+    实现只有一份（`startup.print_fill`）：`run-agent` / `start` 那条路也读它 ——
+    两条入口对同一个目录报出两份"补了什么"的形态，没人能复核哪一份是真的。
+    """
+    print_fill(cmd, fill)
 
 
 # ---------------------------------------------------------------- 子命令
@@ -1699,6 +1732,9 @@ START_FLAG_MODES: dict[str, tuple[str, ...]] = {
     "--no-ask": (MODE_ROLE,),
     "--stop-file": (MODE_ROLE,),
     "--allow-foreign-entries": (MODE_ROLE,),
+    # 重名确认（与 `--allow-foreign-entries` 同义）：只对"会准备工作区"的那几档有意义
+    # （`topic` 那一档落在临时目录、不走初始化）。
+    "--yes": (MODE_ROLE, MODE_PROJECT),
     "--seed-literature": (MODE_PROJECT, MODE_ROLE),
     "--sid": (MODE_ROLE, MODE_WEB),
     "--model": (MODE_TOPIC,),
@@ -2705,9 +2741,9 @@ def _is_speak_to_m(spec: RunSpec) -> bool:
 def _speak_to_conductor(spec: RunSpec, args, *, launch=None):
     """CLI 侧的"用户对 M 说话"：进工作区 → 投递或起一趟（与网页同一个函数）。
 
-    返回 `(退出码, startup.Speech)`：0 = 投成 / 起成；2 = 没查成（外来条目、投不进去、
-    resume 与正在跑的 M 冲突）。`--resume` 真正跑起来时，执行体自己的六档原样带回
-    （4 仍是"正常中途停"）。
+    返回 `(退出码, startup.Speech)`：0 = 投成 / 起成；2 = 没查成（初始化碰上重名而没
+    确认、投不进去、resume 与正在跑的 M 冲突）。`--resume` 真正跑起来时，执行体自己
+    的六档原样带回（4 仍是"正常中途停"）。
     `--json` 那一档的回执走 stderr：stdout 只留执行体那一份 JSON。
     `launch` 只有"带 --watch"那一档会换（它交给 `_dispatch`，不再重进 `_run_spec`）。
     """
@@ -2715,6 +2751,13 @@ def _speak_to_conductor(spec: RunSpec, args, *, launch=None):
 
     root, _project = _target_workspace(spec, args)
     stream = sys.stderr if spec.as_json else sys.stdout
+    # 这一条入口的"进工作区"发生在 `speak` 里（`startup.ensure_workspace`）；警告要在
+    # 它之前、只印一次 —— `_exec_role` 里那次同源准备会被 `_workspace_ready` memo 掉。
+    _warn_if_code_checkout(root)
+    confirm, confirm_problem = _collision_confirmer(args)
+    if confirm_problem:
+        print(tty.paint(confirm_problem, "yellow"), file=sys.stderr)
+        return 2, SU.Speech("refused", 2, confirm_problem)
 
     def _in_process(argv: list[str]) -> SU.Launch:
         sid = str(getattr(args, "sid", "") or "") or "当天"
@@ -2723,12 +2766,19 @@ def _speak_to_conductor(spec: RunSpec, args, *, launch=None):
             "grey"), file=stream)
         return SU.Launch(code=_run_spec(spec, args))
 
+    # `speak` 里先做"进工作区"（`startup.ensure_workspace`），之后才调用 `launch`；
+    # 而 CLI 的 `launch` 就是 `_run_spec → _exec_role`。所以这一格必须在 `speak`
+    # 调用之前记下：否则 `_exec_role` 里那次同源准备会把同一份收编读数再印一遍。
+    # `speak` 失败（重名未确认 / resume 冲突）时这一趟直接返回 2，`_exec_role` 不会跑，
+    # 于是这条 memo 不会被任何"没准备过"的落点读到。
+    args._workspace_ready = str(root)
     speech = SU.speak(
         root, spec.task, sid=str(getattr(args, "sid", "") or ""),
         subject="用户指令", resume=bool(getattr(args, "resume", False)),
         origin="cli",
-        # 网页一直放行自己写在根上的文件（与它起跑 argv 里的同名开关同义）；
-        # CLI 默认更严：别的外来条目仍然拒，用户显式给了才放行。
+        # 重名确认那一步按 `--yes` / `--no-ask` / 终端三态现造（与 `init` 同一个
+        # `_collision_confirmer`）；`--allow-foreign-entries` 是它的同义开关。
+        confirm=confirm,
         allow_foreign_entries=bool(getattr(args, "allow_foreign_entries", False)),
         seed_literature=bool(getattr(args, "seed_literature", False)),
         launch=(launch or _in_process),
@@ -2750,9 +2800,11 @@ def cmd_start(args) -> int:
     业主逐字：「用户发话起真机，以及用户插话，这两件事都是用户对 M 说话，实现上不该
     有区别。」所以 `start --task X` 不再是"把任务交给某个执行体"，而是：
 
-    1. 先确保工作区就绪（`startup.ensure_workspace`）：空目录就 init；网页自己写的
-       `web-actions.jsonl` / `budget.json` / `.agentflow-stop` 这类本框架的文件放行；
-       别的外来条目仍拒，拒绝文案教 `--allow-foreign-entries`；
+    1. 先确保工作区就绪（`startup.ensure_workspace` → `projects.ensure_initialized`）：
+       一律扫一遍盘，没有与系统默认同名的路径就静默初始化（只补缺，原有文件一个字节都
+       不覆盖）；有重名就先提醒确认，确认后只补缺。空目录 / 无目录是这一类里的特例；
+       重名确认的答复按 `--yes` / `--no-ask` / 终端三态来，`--allow-foreign-entries`
+       与 `--yes` 同义（它不是"能不能用这个目录"的开关）；
     2. 台账里有正在跑的 M ⇒ 把 X 投进它的收件箱，不另起一趟；
     3. 没有 ⇒ 用 X 起一趟（`run-agent M --task X`）。
 
@@ -4059,6 +4111,12 @@ def cmd_run_agent(args) -> int:
     task_code = _task_text_of(args)
     if task_code is not None:
         return task_code
+    # 工作区准备必须赶在 `_run_spec` 之前：`_run_spec` 的第一件事是往 `runs/` 写一行
+    # 缓存读数（`_announce_cache_line`），而"初始化碰上重名、未确认"这一档承诺
+    # "一个字节都不写"。准备成功之后 `_exec_role` 里那一次同源调用会被 memo 掉
+    # （`args._workspace_ready`），所以读数与警告都只印一遍。
+    if _prepare_workspace_root(args, _root_of(args), cmd="run-agent") != 0:
+        return 2
     return _run_spec(_spec_from(args, mode=MODE_ROLE, origin="run-agent"), args)
 
 
@@ -4116,13 +4174,20 @@ def _exec_role(spec: RunSpec, args) -> int:
         print(tty.paint(f"[run-agent] --subagents：已把 {len(table)} 个 (角色,动作) 交给模型驱动"
                         "（含确定性动作 —— 那会被 LLM 循环替换，见 --help 的说明）", "bold"))
     root = _root_of(args)
-    _warn_if_code_checkout(root)
     st = make_store(root)
-    # `D5`：这条命令也会 init，所以它带的开关与 `init` 逐字相同（同一个助手、同一个名字）。
-    if init_workspace(st, root,
-                      allow_foreign_entries=bool(getattr(args, "allow_foreign_entries", False)),
-                      cmd="run-agent",
-                      seed_literature=bool(getattr(args, "seed_literature", False))) != 0:
+    # 工作区准备只有一条算法（`projects.ensure_initialized`：扫一遍 → 重名则确认 →
+    # 只补缺），与 `init` / `project run` / `project create` 完全同一份。
+    #
+    # 改前这里调的是 `startup.init_workspace`，也就是 `Store.init()` 的 `R-32` 外来条目
+    # 守卫按"根上有任何非白名单条目"拒 —— 于是一个只放了一份 PDF、与系统默认名没有任何
+    # 重名的目录会被拒（业主 2026-12-01：「如果本身就没有重名文件夹…根本不需弹出提醒
+    # 直接初始化」）。旧守卫没有消失：它还守着"这个目录里有没有与系统默认同名同路径的
+    # 东西"那一格（`projects.ensure_initialized` 的重名确认），`--allow-foreign-entries`
+    # 降级成那一步的"已确认"（与 `--yes` 同义）。
+    #
+    # `start --mode role --role <非 M>` 从这条执行体进来；`run-agent` 那一侧已经在
+    # `cmd_run_agent` 里准备过（那时还没写 `runs/`），这里 memo 掉、不重复印读数。
+    if _prepare_workspace_root(args, root, cmd="run-agent") != 0:
         return 2
     # 显式额度在这里落盘：工作区已经存在、还没花一分钱（见 `_land_budget` 的注释）。
     # `--json` 那一档把它打到 stderr，理由与下面那句第一屏相同（stdout 必须可解析）。
@@ -6071,8 +6136,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="绝不交互确认：遇到'有重名且要补缺'这一档按'未确认'退出（零写入），"
                          "绝不默认放行（CI 用）")
     sp.add_argument(ALLOW_FOREIGN_FLAG, action="store_true",
-                    help="兼容保留：今天非空目录默认就初始化（只补缺、原有文件一个字节都不覆盖），"
-                         "这个开关等价于 --yes；`run-agent` 那一侧仍认它")
+                    help="重名确认的另一个名字（与 --yes 同义）：只在「盘上已有与系统默认"
+                         "同名的路径、这次又要补缺」那一步表示「已确认」。它不是「能不能用"
+                         "这个目录」的开关 —— 目录非空但没有重名时本来就静默收编"
+                         "（只补缺、不覆盖）")
     sp.add_argument("--seed-literature", action="store_true",
                     help="新建工作区时把历史真机下载的种子文献投进输入区 reference/"
                          "（只放文件，不写台账；默认关。已有 data/ 的热启动不投）")
@@ -6218,9 +6285,10 @@ def build_parser() -> argparse.ArgumentParser:
             "第二趟；M 没在跑 ⇒ 用这句话起一趟（run-agent M --task …）。网页的 /api/run 与 "
             "/api/task、CLI 的这条 start 走同一个实现（startup.speak），所以「发话起真机」"
             "与「插话」没有区别。\n\n"
-            "工作区准备好 = 空目录就 init；网页自己写在根上的 web-actions.jsonl / "
-            "budget.json / .agentflow-stop 这类本框架的文件放行；别的外来条目仍拒，"
-            "拒绝文案教你加 --allow-foreign-entries。\n\n"
+            "工作区准备好 = 一律扫一遍盘：没有与系统默认同名的路径就静默初始化（只补缺，"
+            "原有文件一个字节都不覆盖；空文件夹 / 没有文件夹是这一类里的特例）；有重名就"
+            "先提醒确认，确认后只补缺。--allow-foreign-entries 与 --yes 同义，只在重名确认"
+            "那一步表示「已确认」—— 它不是「能不能用这个目录」的开关。\n\n"
             "缺参数时报的是人话并点名该给哪个旗标（不是 argparse 那句 "
             "the following arguments are required）。\n\n"
             "--dry-run 只打印将要发生的一切：不建目录、不写字节、一次模型都不调、"
@@ -6312,8 +6380,14 @@ def build_parser() -> argparse.ArgumentParser:
                        help="把所有已声明的角色动作都交给模型驱动（research 缺省就是它）")
     _more.add_argument("--semantic-review", action="store_true", help="给 H 接上语义判据")
     _more.add_argument("--experiment-reasoning", action="store_true", help="给 E 接上写脚本的推理")
+    _more.add_argument("--yes", action="store_true",
+                       help="重名确认：盘上已有与系统默认同名的路径时，表示「确认无误」、"
+                            "继续只补缺（已存在的一律不覆盖、不改写）")
     _more.add_argument(ALLOW_FOREIGN_FLAG, action="store_true",
-                       help="这个目录里已经有用户的投料也照样按工作区初始化")
+                       help="重名确认的另一个名字（与 --yes 同义）：只在「盘上已有与系统"
+                            "默认同名的路径、这次又要补缺」那一步表示「已确认」。它不是"
+                            "「能不能用这个目录」的开关 —— 目录非空但没有重名时本来就"
+                            "静默收编（只补缺、不覆盖）")
     _more.add_argument("--provider", default=None, help="A 的检索后端（逗号分隔）")
     _more.add_argument("--max-steps", type=_non_negative_int, default=30,
                        help="每满几步向父代理报一次步数账（不是闸；0 = 不上报，闸本来就没有）")
@@ -6517,10 +6591,14 @@ def build_parser() -> argparse.ArgumentParser:
                          "F 的攻坚推理不是开关（2026-10-26 业主裁定：那本来就是 F 的工作方式），"
                          "所以这里没有给 F 的那一条：F 出场就有缝，而 E 这一条默认关"
                          "（与 `--semantic-review` 同一条纪律）")
+    sp.add_argument("--yes", action="store_true",
+                    help="重名确认：盘上已有与系统默认同名的路径时，表示「确认无误」、"
+                         "继续只补缺（已存在的一律不覆盖、不改写）")
     sp.add_argument(ALLOW_FOREIGN_FLAG, action="store_true",
-                    help="这个目录里已经有用户的投料（例如一篇 PDF），仍然按工作区初始化："
-                         f"先落 {WORKSPACE_MARKER} 再 init（与 `init` 的开关逐字同一个）；"
-                         "不给这个开关时，'有外来条目'那一档照旧拒绝")
+                    help="重名确认的另一个名字（与 --yes 同义）：只在「盘上已有与系统默认"
+                         "同名的路径、这次又要补缺」那一步表示「已确认」。它不是「能不能用"
+                         "这个目录」的开关 —— 目录非空但没有重名时本来就静默收编"
+                         "（只补缺，原有文件一个字节都不覆盖）")
     sp.add_argument("--seed-literature", action="store_true",
                     help="新建工作区时把历史真机下载的种子文献投进输入区 reference/"
                          "（只放文件，不写台账；默认关。已有 data/ 的热启动不投）")

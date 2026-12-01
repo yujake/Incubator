@@ -280,7 +280,7 @@ def _formal_dispatch_facts() -> dict[str, Any]:
 
 
 def product_kind(product: Mapping[str, Any]) -> str:
-    """这一轮 `proof` 产物自己声明的命题种类标签（可选 `kind`；认不出 ⇒ 空串，不猜）。
+    """这一轮 `proof` 产物自己声明的命题种类标签（可选；认不出 ⇒ 空串，不猜）。
 
     业主 2026-11-07（`_canon_F_manuscript_protocol.md` 第六节）：「example 只是给人看的
     标签，处理与普通命题一致」。F 是作者，能表达「这一条是玩具例子」的唯一既有落点是
@@ -288,19 +288,30 @@ def product_kind(product: Mapping[str, Any]) -> str:
     读到了就交给手稿登记（`- 命题类型：` 那一行，B 收录时按它落 `statements.kind`；
     没读到就照旧由 `sg` / 在册那一行决定。
 
-    只认 `secretary.PROPOSITION_KINDS`（theorem / lemma / proposition / corollary /
+    ## 读哪一格（2026-12-01 R9 入口）
+
+    先读 `proposition_kind`（`attackround.HANDED_PROPOSITION_KIND_KEY`）—— 那是
+    `attack.step(product=…)` 里声明命题种类的那一格（另一个键，不与产物类别 `kind`
+    混用）。再退回 `kind`：框架自己那一轮的原样 JSON 里没有"产物类别"这一格
+    （类别写的是 `product`），所以历史/老写法把命题种类写在 `kind` 上；那一格照读，
+    但只在词表内（`kind=proof` / `reduction` 这类产物类别值天然不在词表里）。
+
+    只认 `attackround.HANDED_PROPOSITION_KINDS`（唯一来源是
+    `schema.STATEMENT_PROPOSITION_KINDS`：theorem / lemma / proposition / corollary /
     conjecture / example）：词表外的值一律读成"没声明"，不拿作者写错的字节去落 kind。
     """
     if not isinstance(product, Mapping):
         return ""
-    raw = str(product.get("kind") or "").strip().lower()
+    from .. import attackround as _AR
+    raw = str(product.get(_AR.HANDED_PROPOSITION_KIND_KEY)
+              or product.get("kind") or "").strip().lower()
     if not raw:
         return ""
     try:
-        from ..secretary import PROPOSITION_KINDS
+        vocab = _AR.HANDED_PROPOSITION_KINDS
     except Exception:  # noqa: BLE001 —— 词表读不到 ⇒ 不据此落 kind（不猜）
         return ""
-    return raw if raw in PROPOSITION_KINDS else ""
+    return raw if raw in vocab else ""
 
 
 def parse_handed_product(product: Any) -> dict[str, Any]:
@@ -329,6 +340,12 @@ def parse_handed_product(product: Any) -> dict[str, Any]:
     `label` 只进台账（不参与命名），`strategy` 给了就必须在九招里，
     `manuscript_id` 给了就必须是六位稿号（否则 `proof_manuscript` 会在写盘那一步
     才拒，而那时这一轮已经动过盘了 —— 前移到入口拒，盘上一个字节都没写）。
+
+    `proposition_kind`（2026-12-01 R9 入口）是另一个键：`kind` 是产物类别
+    （proof / reduction），这一条命题的种类（theorem / lemma / …）写在
+    `proposition_kind`。只在 `proof` 那一支有意义；受控词表见
+    `attackround.HANDED_PROPOSITION_KINDS`，词表外受控拒。它落进 `product` 后由
+    `product_kind` 读成 `- 命题类型：` 那一行。
     """
     from .. import manuscriptids as _MID
     from .. import attackround as AR
@@ -353,6 +370,19 @@ def parse_handed_product(product: Any) -> dict[str, Any]:
             f"`kind` 只能是 {' / '.join(f'`{k}`' for k in AR.HANDED_PRODUCT_KINDS)} 之一，"
             f"收到 {kind!r}；`counterexample_request` / `dead_end` 不走这个入口"
             "（它们是框架那一轮自己产出的，不是一份可以交进来的手稿）")
+
+    # ---- 命题种类（2026-12-01 R9 入口）：另一个键，不复用 `kind` ----------------
+    #
+    # `kind` 已经是产物类别（proof / reduction）；这一条命题的种类（theorem / lemma /
+    # …）写在 `proposition_kind`。判据与 `parse_round` 同源
+    # （`attackround.proposition_kind_problem`）—— 两处各写一份名单必然漂，而漂了的
+    # 那天正是"教法说能写、工具门按另一个名单拒"。词表外的值受控拒，不静默吞掉。
+    raw_prop_kind = product.get(AR.HANDED_PROPOSITION_KIND_KEY)
+    prop_kind_problem = AR.proposition_kind_problem(raw_prop_kind)
+    if prop_kind_problem:
+        problems.append(prop_kind_problem)
+    proposition_kind = (str(raw_prop_kind).strip().lower()
+                        if isinstance(raw_prop_kind, str) else str())
 
     label_raw = product.get("label")
     if label_raw is not None and not isinstance(label_raw, str):
@@ -408,6 +438,11 @@ def parse_handed_product(product: Any) -> dict[str, Any]:
         # 读数（不是判据）：与 `parse_round` 同一格 —— "推导步被声明成前提"在交进来
         # 的那一份上同样要看得见（下一轮读 history 的人据此知道哪一步被读成了没做）。
         clean["problems"] = [str(s.get("problem") or "") for s in steps if s.get("problem")]
+        # 命题种类：只在 `proof` 这一支有落点（`_proof_outlet` 写进手稿头的
+        # `- 命题类型：`；B 收 V 签之后按它落 `statements.kind`）。空串 = 没声明，
+        # 不往 clean 里塞一格空值（与 `strategy` / `manuscript_id` 同一写法）。
+        if proposition_kind:
+            clean[AR.HANDED_PROPOSITION_KIND_KEY] = proposition_kind
     elif kind == "reduction":
         goals, goal_problems = AR.clean_new_subgoals(product.get("new_subgoals"))
         problems.extend(goal_problems)
@@ -523,7 +558,8 @@ def _attack_prompt(*, plan: Mapping[str, Any], sg: Mapping[str, Any], owner: str
         # ---- 第 4 段：引用纪律 + 当轮可引用 id（R-03：mp4-6 计划 000001 编了一条 §A5）
         "## 4. 引用纪律（`cites` / `best_partial[].ids` 里能写什么）",
         AR.CITE_DISCIPLINE,
-        f"本轮**可引用的 id**（现算自台账，只许从这里挑）：{AR.citable_ids_line(citable_ids)}",
+        f"本轮可引用作命题依据的 id（现算自台账，命题依据只许从这里挑；"
+        f"概念 / 定义按 §4.1 那条走依赖面，它们不是命题依据）：{AR.citable_ids_line(citable_ids)}",
         "",
         # ---- 第 4.1 段：写证明时可读可引的在册命题（业主 2026-10-24：「依赖由 F 写」）
         #
@@ -542,12 +578,14 @@ def _attack_prompt(*, plan: Mapping[str, Any], sg: Mapping[str, Any], owner: str
         "落 `stmt:<命题号>#p2` 那一组）。",
         "**引用门槛是 proof_review 级及以上**（业主同一天加码裁定，逐字："
         "「proof_review级及以上才可引用」）：下面列出来的**命题**都是够格的；标着 "
-        "`kind=concept` 的那几条是**已签概念**——**可读但不可引**（可引门只放命题："
-        "概念没有等级轴，不在可引池里），别把它们的号写进 `cites`。档位更低的"
+        "`kind=concept` 的那几条是**已签概念**——**可读，也可以作为依赖写进 `cites`**"
+        "（概念 / 定义是合法依赖，和命题同级；它们没有等级轴），但它**不可当命题引**："
+        "可引门只放命题（概念不在可引池里），它顶替不了一条命题依据。档位更低的"
         "（cross_check / heuristic）或档位读不到的，B 读稿时会整笔拒收并点名。",
         "**引了却不写进 `cites`、也不写依赖段，B 会整笔拒收**：手稿没有 `## 依赖` 那一节而正文里"
         "引用了在册命题时，B 的受控码是 `dependency_section_missing`（补上那一节再交）；"
-        "一条在册引用都没有的自足证明不适用这一条（`deps_missing` 读 `not_applicable`）。",
+        "**正文每一次「根据 / 由」都要落一行引用；空表只在正文确实一次在册引用都没有时才是"
+        "合法声明**（框架按正文核过才这么读 —— 概念 / 定义也算引用）。",
     ]
     if statements:
         lines += [f"- {line}" for line in statements]

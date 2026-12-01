@@ -796,7 +796,7 @@ export function Artifacts() {
       {/* 「六件产物」属于 **`agentflow project run` 那条流水线**
           （`run-manifest.json` / `model-transcript.jsonl` / `evidence.json` /
           `claims.json` / `cost.json` / `report.md` 落在 `out/run-N/` 下），
-          审阅型项目里一张都不会有 ⇒ 没有那个目录时整卡只给一句导引；
+          没跑过那条流水线的工作区里一张都不会有 ⇒ 没有那个目录时整卡只给一句导引；
           真有那个目录时（`project run` 跑过的项目）照旧画表。 */}
       {art.run_dir === "" ? (
         <Card title={ARTIFACT_CARDS.products} subtitle="属于另一条流水线">
@@ -806,8 +806,8 @@ export function Artifacts() {
             <span class="mono">evidence.json</span> / <span class="mono">claims.json</span> /
             <span class="mono">cost.json</span> / <span class="mono">report.md</span>）
             是 <span class="mono">agentflow project run</span> 那条流水线落在
-            <span class="mono">out/run-N/</span> 下的运行产物。本项目是审阅型，
-            没有那个目录 —— 这一趟的产物看上面的台账、交接手稿与
+            <span class="mono">out/run-N/</span> 下的运行产物。这个工作区没有那个目录
+            （`project run` 没在这里跑过）—— 这一趟的产物看上面的台账、交接手稿与
             <span class="mono">out/package/</span>。
           </div>
         </Card>

@@ -44,6 +44,7 @@ exit 2），不许当"可以交"；`machine_pass`（旧口径：八格全 pass�
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -4860,6 +4861,295 @@ def _acceptance_budget_reading(store: Any) -> dict[str, Any]:
     return got
 
 
+# ---------------------------------------------------------------- 验收表上的「盘上现读数」
+#
+# R9（2026-12-01，真机 paper-rewrite-2）：`out/package/ACCEPTANCE.md` 是人读的交付文档，
+# 里面写着几个盘上现读数（`main.tex` / `main.pdf` 的字节数、`experiments` 行数、
+# 审校轮次与 open findings 的分档）。这些数字会随最后一次编译 / 最后一次实验 / 最后一轮
+# 审校而变，而写表的人是在那之前写的。现场：表写于 05:54，`main.tex` 06:32 重编过 ⇒
+# 表上 54910 B / 365206 B，盘上 56711 B / 371532 B；表上"2 条实验"，盘上 3 行；
+# 表上"第 2 轮 open 15 error 3"，盘上 10 轮 / open 4 / error 0。
+#
+# 这三段的处置只有一条：数字从盘上现读，不许写死。落点是本段三件：
+#   :func:`acceptance_disk_numbers`   —— 现读（唯一来源）；
+#   :func:`acceptance_numbers_reading` —— 表上的数 vs 盘上的数（三态，收工读数用，只报）；
+#   :func:`refresh_acceptance_numbers` —— 把表上那几个数字改成现读值（唯一写口）。
+#
+# 为什么把"写"放在收工门这个只读模块里：函数在这里，但收工门不会调用它
+# （`check_closing` 一个字节都不写，那是钉住的纪律）。它是给"写完表之后要把它对齐盘上"
+# 的那一步（G 的成稿 / M 的收尾）用的：口径只有一处，谁也不许再手抄一份数字。
+
+#: 人读验收表的落点（工作区根相对；与 `conductor.acceptance` 的缺省同一处）。
+ACCEPTANCE_HUMAN_REL = "out/package/ACCEPTANCE.md"
+
+#: 表上那几个数字的形状（每一格一条正则；认不出的格子不改，见 `refresh_...`）。
+#:
+#: 为什么是正则而不是"按行号改"：表是人写的，行序与措辞都会变；按形状定位是唯一
+#: 不依赖行号的做法。三条都刻意收得很窄（前后各自的字面量都在），认不出就不动。
+_ACCEPTANCE_NUMBER_SHAPES: tuple[tuple[str, str, str], ...] = (
+    # (格子名, 正则（第 1 组是数字）, 人话里那一格叫什么)
+    ("tex_bytes", r"(main\.tex[`*\s]{0,8})([\d][\d,]*)(\s*B\b)", "`main.tex` 的字节数"),
+    ("pdf_bytes", r"(main\.pdf[`*\s]{0,8})([\d][\d,]*)(\s*B\b)", "`main.pdf` 的字节数"),
+    ("experiments", r"(数值实验\s*)(\d+)(\s*条)", "experiments 的行数"),
+)
+
+
+def acceptance_disk_numbers(store: Any, *, project_dir: str = "") -> dict[str, Any]:
+    """验收表里那三组数字的**盘上现值**（唯一来源；三态）。
+
+    ## 读什么、从哪读
+
+    | 格子 | 来源 | 读不到时 |
+    |---|---|---|
+    | `tex_bytes` / `pdf_bytes` | `<项目>/out/package/main.{tex,pdf}` 的文件大小 | `None` |
+    | `experiments` | `experiments` 的行数 | `None` + problem |
+    | `review_rounds` / `verdict` / `status` | `documents` 里轮次最大的那一行 | `None` |
+    | `open_findings` / `open_errors` | `review_findings` 里 `status=open` 的条数（按 level 分档） | `None` |
+
+    `checked` 是"这三组里至少有一组读成了"；`problems` 逐条点名哪一组没读成
+    ——"没读成"绝不折成 0（0 是一个真数字：0 条实验、0 条 open）。
+    """
+    out: dict[str, Any] = {"checked": False, "project_dir": project_dir,
+                           "tex_bytes": None, "pdf_bytes": None, "experiments": None,
+                           "review_rounds": None, "review_verdict": "",
+                           "document_status": "", "open_findings": None,
+                           "open_errors": None, "problems": [], "why": ""}
+    root = str(getattr(store, "root", "") or "")
+    if not root:
+        out["why"] = "没有工作区根 ⇒ 读不到盘上的现读数（不是「没有数字」）"
+        return out
+    base = Path(str(resolve_under_workspace(store, str(project_dir or "."))))
+    pkg = base / "out" / "package"
+    for key, name in (("tex_bytes", PC.TEX_NAME), ("pdf_bytes", PC.PDF_NAME)):
+        path = pkg / name
+        try:
+            out[key] = int(path.stat().st_size)
+        except OSError as exc:
+            out["problems"].append(f"`{name}` 读不到大小（{type(exc).__name__}: {exc}）")
+    try:
+        out["experiments"] = len(list(store.rows("experiments")))
+    except Exception as exc:  # noqa: BLE001 —— 读不到 ≠ 0 条
+        out["problems"].append(f"`experiments` 读不出来（{type(exc).__name__}: {exc}）")
+    try:
+        docs = [dict(r) for r in store.rows("documents")]
+    except Exception as exc:  # noqa: BLE001
+        docs = []
+        out["problems"].append(f"`documents` 读不出来（{type(exc).__name__}: {exc}）")
+    if docs:
+        def _rounds(row: Mapping[str, Any]) -> int:
+            try:
+                return int(row.get("review_rounds") or 0)
+            except (TypeError, ValueError):
+                return 0
+
+        latest = max(docs, key=lambda r: (_rounds(r), str(r.get("reviewed_at") or "")))
+        out["review_rounds"] = _rounds(latest)
+        out["review_verdict"] = str(latest.get("review_verdict") or "")
+        out["document_status"] = str(latest.get("status") or "")
+    try:
+        rows = [dict(r) for r in store.rows("review_findings")]
+    except Exception as exc:  # noqa: BLE001
+        rows = []
+        out["problems"].append(f"`review_findings` 读不出来（{type(exc).__name__}: {exc}）")
+    opened = [r for r in rows if str(r.get("status") or "") == "open"]
+    out["open_findings"] = len(opened)
+    out["open_errors"] = sum(1 for r in opened
+                             if str(r.get("level") or "").lower() == "error")
+    out["checked"] = any(out[k] is not None for k in
+                         ("tex_bytes", "pdf_bytes", "experiments", "review_rounds"))
+    if not out["checked"]:
+        out["why"] = "；".join(out["problems"]) or "三组现读数一组都没读成"
+    return out
+
+
+def acceptance_numbers_from_text(text: Any) -> dict[str, Any]:
+    """从验收表正文里认出那几个数字（认不出 ⇒ 该格 `None`，不猜）。
+
+    返回 `{tex_bytes, pdf_bytes, experiments, review_rounds, open_findings,
+    open_errors, located}`：`located` 是认得出来的格子名清单（"改了哪几格"由它回答）。
+    """
+    raw = str(text or "")
+    out: dict[str, Any] = {"tex_bytes": None, "pdf_bytes": None, "experiments": None,
+                           "review_rounds": None, "open_findings": None,
+                           "open_errors": None, "located": []}
+    for key, pattern, _label in _ACCEPTANCE_NUMBER_SHAPES:
+        found = re.search(pattern, raw)
+        if found:
+            try:
+                out[key] = int(str(found.group(2)).replace(",", ""))
+                out["located"].append(key)
+            except (TypeError, ValueError):
+                # 这一格是读数：正则命中了但数字解析不出来 ⇒ 留空（不猜），
+                # 由 `located` 的缺席如实体现"没读到"，不是"读到了 0"。
+                pass
+    # 审校那一句：「第 2 轮裁决 … （open findings 15，error 3）」
+    rounds = re.search(r"(第\s*)(\d+)(\s*轮)", raw)
+    if rounds:
+        out["review_rounds"] = int(rounds.group(2))
+        out["located"].append("review_rounds")
+    opened = re.search(r"(open(?:\s*findings)?\s*)(\d+)", raw)
+    if opened:
+        out["open_findings"] = int(opened.group(2))
+        out["located"].append("open_findings")
+    errors = re.search(r"(error\s*)(\d+)", raw)
+    if errors:
+        out["open_errors"] = int(errors.group(2))
+        out["located"].append("open_errors")
+    return out
+
+
+def _acceptance_human_path(store: Any, project_dir: str = "") -> Path:
+    """人读验收表的绝对路径（工作区相对，与 `conductor.acceptance` 同一处解析）。"""
+    base = Path(str(resolve_under_workspace(store, str(project_dir or "."))))
+    return base / ACCEPTANCE_HUMAN_REL
+
+
+def acceptance_numbers_reading(store: Any, *, project_dir: str = "") -> dict[str, Any]:
+    """验收表上的数字 vs 盘上的现值（三态；只报不拦）。
+
+    - `checked=True, drift=[]` ⇒ 表与盘一致（只对认得出来的格子负责：
+      `compared` 逐格列出比了哪几格，没认出来的格子不在里面 —— 不许当作"一致"）；
+    - `checked=False` ⇒ 表不在盘上 / 表读不出来 / 一组现读数都没读成（没查成）。
+
+    `drift` 每条是 `{cell, written, disk, label}`：表上写的是什么、盘上现在是什么。
+    这一格进 `readings`，不进 `status`（R9 只要求"数字与盘上一致"，
+    它不改门的强度）。
+    """
+    path = _acceptance_human_path(store, project_dir)
+    out: dict[str, Any] = {"checked": False, "path": str(path), "drift": [],
+                           "compared": [], "written": {}, "disk": {}, "why": ""}
+    if not path.is_file():
+        out["why"] = f"验收表不在盘上（`{ACCEPTANCE_HUMAN_REL}`）⇒ 没有可比的数字（不是「一致」）"
+        return out
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        out["why"] = f"验收表读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
+        return out
+    disk = acceptance_disk_numbers(store, project_dir=project_dir)
+    out["disk"] = dict(disk)
+    if not disk.get("checked"):
+        out["why"] = f"盘上的现读数一组都没读成（{disk.get('why') or '没有理由'}）⇒ 没查成"
+        return out
+    written = acceptance_numbers_from_text(text)
+    out["written"] = dict(written)
+    labels = {key: label for key, _p, label in _ACCEPTANCE_NUMBER_SHAPES}
+    labels.update({"review_rounds": "审校轮次", "open_findings": "open findings 条数",
+                   "open_errors": "open 里 error 那一档"})
+    for key in ("tex_bytes", "pdf_bytes", "experiments", "review_rounds",
+                "open_findings", "open_errors"):
+        mine = written.get(key)
+        if mine is None or disk.get(key) is None:
+            continue
+        out["compared"].append(key)
+        if int(mine) != int(disk[key]):
+            out["drift"].append({"cell": key, "label": labels.get(key) or key,
+                                 "written": int(mine), "disk": int(disk[key])})
+    out["checked"] = True
+    out["why"] = ("查过了：表上这几格与盘上一致（比了 "
+                  f"{len(out['compared'])} 格）" if not out["drift"]
+                  else f"查过了：表上 {len(out['drift'])} 格的数字与盘上不一致")
+    if not out["compared"]:
+        out["checked"] = False
+        out["why"] = ("验收表上那几个数字一个都没认出来 ⇒ 没查成（不是「一致」）；"
+                      f"认得出来的形状写在 `_ACCEPTANCE_NUMBER_SHAPES`，"
+                      f"表里现有的格：{sorted(written.get('located') or [])}")
+    return out
+
+
+def refresh_acceptance_numbers(store: Any, *, project_dir: str = "") -> dict[str, Any]:
+    """把验收表上那几个数字改成**盘上现读**的值（唯一写口；三态）。
+
+    ## 只改它认得出的格子
+
+    `_ACCEPTANCE_NUMBER_SHAPES` 那三条 + 审校那一句，逐格替换；认不出的格子一个字节
+    都不动，并在 `skipped` 里点名 —— "没改"与"改了但一样"必须分得开（否则下一次读的人
+    以为对齐过了）。
+
+    ## 三态
+
+    - `checked=True, changed=False` ⇒ 查过了，表已经是盘上那一版；
+    - `checked=True, changed=True`  ⇒ 改了 `cells` 这几格（`before` / `after` 并排给）；
+    - `checked=False`              ⇒ 表不在盘上 / 盘上现读数读不到（没查成，一个字节不写）。
+    """
+    path = _acceptance_human_path(store, project_dir)
+    out: dict[str, Any] = {"checked": False, "path": str(path), "changed": False,
+                           "cells": [], "before": {}, "after": {}, "skipped": [],
+                           "why": ""}
+    if not path.is_file():
+        out["why"] = f"验收表不在盘上（`{ACCEPTANCE_HUMAN_REL}`）⇒ 没有可改的表"
+        return out
+    disk = acceptance_disk_numbers(store, project_dir=project_dir)
+    if not disk.get("checked"):
+        out["why"] = ("盘上的现读数一组都没读成（" + str(disk.get("why") or "没有理由")
+                      + "）⇒ 不写（拿读不到的数字改表就是把表写坏）")
+        return out
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        out["why"] = f"验收表读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
+        return out
+    before = acceptance_numbers_from_text(text)
+    new_text = text
+    for key, pattern, label in _ACCEPTANCE_NUMBER_SHAPES:
+        want = disk.get(key)
+        if want is None:
+            out["skipped"].append({"cell": key, "why": "盘上这一格读不到 ⇒ 不改"})
+            continue
+        if re.search(pattern, new_text) is None:
+            out["skipped"].append({"cell": key, "why": f"表上认不出「{label}」那一格 ⇒ 不改"})
+            continue
+        new_text = re.sub(pattern,
+                          lambda m, _w=int(want): f"{m.group(1)}{_w}{m.group(3)}",
+                          new_text, count=1)
+    # 审校那一句（轮次 / open 条数 / error 条数）：三格各自定位、各自改。
+    # 三条形状的组数不同（轮次那条多一个"轮"字），所以各自一个替换器，不硬凑一个。
+    for key, pattern, label, rebuild in (
+            ("review_rounds", r"(第\s*)(\d+)(\s*轮)", "审校轮次",
+             lambda m, w: f"{m.group(1)}{w}{m.group(3)}"),
+            ("open_findings", r"(open(?:\s*findings)?\s*)(\d+)", "open findings 条数",
+             lambda m, w: f"{m.group(1)}{w}"),
+            ("open_errors", r"(error\s*)(\d+)", "open 里 error 那一档",
+             lambda m, w: f"{m.group(1)}{w}")):
+        want = disk.get(key)
+        if want is None:
+            out["skipped"].append({"cell": key, "why": "盘上这一格读不到 ⇒ 不改"})
+            continue
+        if re.search(pattern, new_text) is None:
+            out["skipped"].append({"cell": key, "why": f"表上认不出「{label}」那一格 ⇒ 不改"})
+            continue
+        new_text = re.sub(pattern, lambda m, _w=int(want), _r=rebuild: _r(m, _w),
+                          new_text, count=1)
+    after = acceptance_numbers_from_text(new_text)
+    out["before"] = {k: before.get(k) for k in
+                     ("tex_bytes", "pdf_bytes", "experiments", "review_rounds",
+                      "open_findings", "open_errors")}
+    out["after"] = {k: after.get(k) for k in out["before"]}
+    out["changed"] = new_text != text
+    out["checked"] = True
+    if not out["changed"]:
+        out["why"] = "查过了：表上那几个数字已经是盘上现读值（一个字节都没改）"
+        return out
+    try:
+        _atomic_replace_text(path, new_text)
+    except OSError as exc:
+        out.update(checked=False, changed=False,
+                   why=f"验收表没写成（{type(exc).__name__}: {exc}）⇒ 还是旧的那一版")
+        return out
+    out["cells"] = [k for k in out["before"] if before.get(k) != after.get(k)]
+    out["why"] = ("查过了：把表上这几格的数字改成了盘上现读值（"
+                  + "、".join(f"{k}: {before.get(k)} → {after.get(k)}" for k in out["cells"])
+                  + "）")
+    return out
+
+
+def _atomic_replace_text(path: Path, text: str) -> None:
+    """原子替换一份文本文件（同目录临时文件 + `os.replace`）。"""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
+
+
 def _literature_unprocessed_reasons(store: Any) -> dict[str, Any]:
     """未消化 literature 行自己写的 `unprocessed_reason`（只读；三态）。
 
@@ -6507,13 +6797,18 @@ class ClosingReport:
                              "（这一格没查成，不是没签）")
         # 依赖面那一格（2026-11-05）：读数本身是一句话（`present N / 自足 M / 缺节 K / 未读 U`）。
         # 这一屏里必须能读到它 —— 「依赖面 0 行」之所以静默，正是因为收工那一行从来没提过。
-        # 它不拦门：只在读数里点名，`m_says_done` 与退出码一格不动。
+        # 2026-12-01 起它分两档：`inconsistent`（正文引了号而依赖面 0 行）是 blocker，
+        # 这一屏照实说"拦门"；`自足 / 缺节 / 未读` 仍是读数、不动退出码。
         dep = self.readings.get("dependency_face") or {}
         dep_note = ""
         if isinstance(dep, Mapping) and dep.get("note"):
             dep_note = f"；{dep['note']}"
             if dep.get("checked") and int(dep.get("inconsistent") or 0):
-                dep_note += f"（说不一致 {int(dep['inconsistent'])} 条，读数不拦门）"
+                _gate_state = str(dict(dep.get("gate") or {}).get("state") or "")
+                dep_note += (f"（说不一致 {int(dep['inconsistent'])} 条，"
+                             + ("拦门：正文引了在册命题而依赖面 0 行"
+                                if _gate_state == "fail" else "读数（这一格闸没查成）")
+                             + "）")
         if not self.m_verdict:
             return (head + f"收工门：{machine} —— M 没有提交自己的判据（它按自己列的任务列表判"
                     f"『活做完了没有』）⇒ `m_says_done=false`{sum_note}{ros_note}{cc_note}"
@@ -7466,6 +7761,41 @@ TYPE_AHEAD_OF_GRADE_KINDS: tuple[str, ...] = ("theorem", "lemma", "proposition")
 #: 那一档的受控名字（读的人按它去查这一条判据，报告里也印它）。
 TYPE_AHEAD_OF_GRADE_CODE = "type_ahead_of_grade"
 
+#: 声明档 ⇒ 这一档自称的最低等级（"声明强于证据"的比较基准；2026-12-01 R6）。
+#:
+#: ## 为什么是一张表、而不是一句 `grade != "conjecture"`
+#:
+#: 改前那一句只把"现算是最弱那一档"算成"声明强于证据"。可 `strong_conjecture`
+#: 也在 `pre_theorem` 之下（`evidencebits.GRADE_ORDER`：错误 < conjecture <
+#: strong_conjecture < pre_theorem < theorem）—— 一条 `kind=theorem`、
+#: `grade=strong_conjecture` 的行当场从这一格里漏掉。真机 2026-12-01 的现场就是它：
+#: `statements.000000`（`kind=theorem`、`grade=strong_conjecture`、正文自述
+#: "纯文本化任务，不含任何数学或数值判定"）06:47 被升成 theorem，两分钟后收工读数
+#: 说"没有「声明强于证据」的行"。
+#:
+#: ## 基准为什么是 `pre_theorem`（不是 `theorem`）
+#:
+#: `evidencebits.kind_following_grade` 的 docstring 逐字写着："V 签成立 + 证明 ⇒
+#: `theorem`（等级现算是 `pre_theorem`，但那一签就是「这份证明站得住」的结论，名字
+#: 不该比它低一档）"。所以"叫定理"的最低凭据是 V 签下的文字证明（`pre_theorem`）
+#: —— 拿 `theorem` 当基准会把"有 V 签、没形式化"的正路定理也点成"声明强于证据"。
+#:
+#: 三档都在表里（`TYPE_AHEAD_OF_GRADE_KINDS` 的每一档都要有一格，缺一格就是"这一档
+#: 不判"）：`lemma` / `proposition` 与 `theorem` 同一条基准 —— 它们是同一句话的三种
+#: 名字（`depsection` 的可引门槛对三者一视同仁），证据门槛不该因为叫法不同而变。
+KIND_DECLARED_GRADE_FLOOR: dict[str, str] = {
+    "theorem": "pre_theorem",
+    "lemma": "pre_theorem",
+    "proposition": "pre_theorem",
+}
+
+#: 不进"声明强于证据"的那些等级（每一格都要有理由）。
+#:
+#: `GRADE_ERROR`（证伪签 / 反例 / 判词）是另一族缺陷：它不是"证据不足"，而是
+#: "证据反过来了"，由 `errorstate.statement_refuted` / `statements_abandoned` 那两格
+#: 点名。把它也算进这一格会让 `why` 里那句"补上撑起它的那几位"变成假话（补不动）。
+GRADE_NOT_COUNTED_AS_AHEAD: tuple[str, ...] = (EB.GRADE_ERROR,)
+
 
 def type_ahead_of_grade_rows(store: Any) -> dict[str, Any]:
     """读侧判据（B-2 的另一半）：我方自产、没有引文撑着的行里，声明成定理/引理/命题
@@ -7480,7 +7810,13 @@ def type_ahead_of_grade_rows(store: Any) -> dict[str, Any]:
     2. 有效 `kind ∈ TYPE_AHEAD_OF_GRADE_KINDS`：有效档由
        `evidencebits.kind_projection` 现算（读侧投影，2026-11-20）—— 它调的仍是
        写侧唯一判据 `kind_at_registration`，历史行盘上的旧词不参与这一问；
-    3. `evidencebits.derive_grade` 现算出来是 `"conjecture"`。
+    3. `evidencebits.derive_grade` 现算出来的等级低于这一档自称的最低等级
+       （`KIND_DECLARED_GRADE_FLOOR[kind]`，三档都是 `pre_theorem`）：比较走
+       `evidencebits.grade_index`（唯一的等级序 `GRADE_ORDER`），不是
+       "`== "conjecture"`" 一句 —— `strong_conjecture` 也在 `pre_theorem` 之下，
+       它同样算"声明强于证据"（R6，2026-12-01）。等级算不出来（不在 `GRADE_ORDER`
+       里）⇒ 也点名（"没判成"不是"合格"）；`错误` 那一档不在这里（见
+       `GRADE_NOT_COUNTED_AS_AHEAD`）。
 
     命中就逐条点名（`stmt_id` / `kind` / `kind_projected` / `grade` / `why`），
     `kind` 是盘上原值、`kind_projected` 是这一格判的有效档（两者不同时
@@ -7545,22 +7881,48 @@ def type_ahead_of_grade_rows(store: Any) -> dict[str, Any]:
                                     f"（{type(exc).__name__}: {exc}）⇒ 等级没判成。"
                                     "没判成不是合格：把 bits 补齐再读")})
             continue
-        if grade != "conjecture":
+        # ---- 声明档 vs 现算等级：按等级表判，不按"是不是 conjecture"一句 -----
+        #
+        # R6（2026-12-01）：改前这里是 `if grade != "conjecture": continue` ⇒
+        # `strong_conjecture` 那一档（它也在 `pre_theorem` 之下）当场漏掉。
+        need = str(KIND_DECLARED_GRADE_FLOOR.get(kind) or "")
+        if not need:
+            # 表里没有这一档 ⇒ 这一档不判。`TYPE_AHEAD_OF_GRADE_KINDS` 与这张表是
+            # 逐档对应的（同一批两条常量），缺一格是"这一档没判据"，不是"合格"。
             continue
-        flagged.append({
-            "stmt_id": sid, "kind": declared_kind,
-            "kind_projected": kind,
-            "kind_projection_changed": bool(projection.get("changed")),
-            "grade": grade,
-            "class": TYPE_AHEAD_OF_GRADE_CODE,
-            "why": (f"{kind} 是声明，而五元位现算出来只是 {grade}"
-                    f"（proof={bool(bits.get('proof'))}、"
-                    f"reviewed={bool(bits.get('reviewed'))}、"
-                    f"formal={(bits.get('evidence') or {}).get('formal_reason') or ''}"
-                    f"{'…' if (bits.get('evidence') or {}).get('formal_reason') else ''}）⇒ "
-                    "门第先于证据：要么补上撑起它的那几位（证明过程 + V 的签名 / 形式化），"
-                    "要么按现算的档位改 kind（从 conjecture 长起来）"),
-        })
+        got_index = EB.grade_index(grade)
+        if got_index < 0 or not str(grade or "").strip():
+            # 等级不在 `GRADE_ORDER` 里（`unjudged` / `not_applicable` / 空串）：
+            # 那是"等级没判成"，不是"够格"。三态不折平 —— 点名并说清差什么。
+            flagged.append({"stmt_id": sid, "kind": declared_kind,
+                            "kind_projected": kind,
+                            "kind_projection_changed": bool(projection.get("changed")),
+                            "grade": str(grade or ""),
+                            "class": TYPE_AHEAD_OF_GRADE_CODE,
+                            "why": (f"{kind} 是声明，而这一行的五元位现算不出等级"
+                                    f"（`{grade or '空'}` 不在 `evidencebits.GRADE_ORDER` 里）"
+                                    "⇒ 等级没判成。没判成不是合格：把 bits 补齐再读")})
+            continue
+        if grade in GRADE_NOT_COUNTED_AS_AHEAD:
+            # 「错误」是另一族（证伪签 / 反例 / 判词），由 `errorstate.statement_refuted`
+            # 与 `statements_abandoned` 点名；这一格说的是"证据不足"，不是"证据反了"。
+            continue
+        if got_index >= EB.grade_index(need):
+            continue
+        flagged.append({"stmt_id": sid, "kind": declared_kind, "kind_projected": kind,
+                        "kind_projection_changed": bool(projection.get("changed")),
+                        "grade": grade,
+                        "required_grade": need,
+                        "class": TYPE_AHEAD_OF_GRADE_CODE,
+                        "why": (f"{kind} 是声明（这一档至少要 {need}），而五元位现算出来只是 "
+                                f"{grade}"
+                                f"（proof={bool(bits.get('proof'))}、"
+                                f"reviewed={bool(bits.get('reviewed'))}、"
+                                f"formal={(bits.get('evidence') or {}).get('formal_reason') or ''}"
+                                f"{'…' if (bits.get('evidence') or {}).get('formal_reason') else ''}）⇒ "
+                                "门第先于证据：要么补上撑起它的那几位（证明过程 + V 的签名 / 形式化），"
+                                f"要么按现算的档位改 kind（从 {grade} 长起来）"),
+                        })
     return {
         "state": "computed",
         "reason": ("查过了："
@@ -7568,6 +7930,9 @@ def type_ahead_of_grade_rows(store: Any) -> dict[str, Any]:
                       else "没有「声明强于证据」的行")),
         "checked": len(rows), "rows": flagged, "checked_from": "statements",
         "kinds": list(TYPE_AHEAD_OF_GRADE_KINDS),
+        # 判据表随读数一起给：读的人不必翻常量就知道"基准是哪一档"（R6）。
+        "grade_floor": dict(KIND_DECLARED_GRADE_FLOOR),
+        "grades_not_counted": list(GRADE_NOT_COUNTED_AS_AHEAD),
         # 射程读数（只报不判）：射程外的行有多少、按哪一份判据收窄的。
         # 没有这一格时"这一格不点名"与"射程把整张表都筛掉了"看起来一样。
         "scope": {
@@ -7842,6 +8207,516 @@ def document_versions_reading(store: Any) -> dict[str, Any]:
                   + (f"{len(out['groups'])} 组「同一份论文两行及以上」"
                      if out["groups"] else "没有同一份论文占两行的情形"))
     return out
+
+
+# ---------------------------------------------------------------- 交付真话那两格（2026-12-01）
+#
+# 现场（`temp/forensic-pr2/REPORT.md` 的 R2 / R4，`projects/paper-rewrite-2` 06:49:16 那一趟
+# `sessions:8302` 的同一份读数）：
+#
+# · `documents.000001` 的 `review_verdict="有毛病"`（第 10 轮，06:41:51），
+#   `review_findings` 里 4 条 open（000018–000021）点名 `main.tex:368-370` 与 `:530`，
+#   而 `main.tex` 的 mtime 是 06:32:05 —— 落 finding 之后没有任何人再改过正文；
+#   八格里没有一格读 `review_verdict` / open findings ⇒ `can_close=true`。
+# · 板上有 7 条「V 签成立、B 还没收录」的义务（`b-register@`），
+#   `readings.v_obligations.registration_reconcile.reason` 只写一句「仍开着 7 条」，
+#   不进 blocker；其中 t-000635 那样的一条被 `expired` 掉，理由只进事件 note。
+#
+# 两格都按 `dependency_face` 那套形状接：读数 ⇒ 三态闸 ⇒ blocker，判据只在各自的
+# `*_reading` 里（唯一一处），接线只在 :func:`check_closing` 里。为什么不加第九格：
+# 八格的格表、语义与退出码分布是既有契约（`DEFAULT_CHECKS` /
+# `tests/test_rehearsal_closing_eight_cells.py`），加第九格会追溯性改写"收工门几格"。
+
+def _delivered_documents(documents: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]],
+                                                                         list[dict[str, Any]]]:
+    """把 `documents` 折成「这一趟交出去的那几行」与「被它取代的那几行」。
+
+    判据与 :func:`document_versions_reading` 的 `current` 逐字相同（`kind` + 去空白标题
+    相同的算同一份论文，`created_at` 最晚、同刻取号大的那一行），只是这里还要回答
+    "旧行上挂着的 open finding 要不要拦门"—— 不拦：旧行不是交出去的那一份，
+    它的 finding 由新行取代（2026-11-28 ode-cdc 的现场就是两行并存）。旧行的一律
+    在 `superseded_open` 里逐条点名，不许静默。
+    """
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    singles: list[dict[str, Any]] = []
+    for row in documents:
+        one = dict(row)
+        title = " ".join(str(one.get("title") or "").split())
+        if not title:
+            # 无题稿并成一组会把不相干的几行读成"同一份论文" ⇒ 各自算一份
+            singles.append(one)
+            continue
+        groups.setdefault((str(one.get("kind") or ""), title), []).append(one)
+    delivered: list[dict[str, Any]] = []
+    superseded: list[dict[str, Any]] = []
+    for members in groups.values():
+        ordered = sorted(members, key=lambda r: (str(r.get("created_at") or ""),
+                                                 str(r.get("doc_id") or "")))
+        delivered.append(ordered[-1])
+        superseded.extend(ordered[:-1])
+    delivered.extend(singles)
+    return delivered, superseded
+
+
+def review_verdict_reading(store: Any) -> dict[str, Any]:
+    """R2 那一格：交付出去的那几行稿件，审校判词与 open findings 现在是什么。
+
+    ## 判据（业主 2026-12-01 的口径）
+
+    「不许把『带着未解决的审稿意见』的论文当交付」；「有 open finding（尤其 error 级）
+    ⇒ 该格 fail 或至少 blocker（`can_close=false`）」。两端都要能走：
+
+    - `fail`：交付行的 `review_verdict == "有毛病"`（审校者说它还有毛病，而它就要被交出去），
+      或交付行名下还有 `status="open"` 的 finding。逐条点名 doc_id / 判词 / 轮数 /
+      finding 号与 `level`，并把 finding 指到的那一行（`target` / `line`）一起带上 ——
+      读者要能一眼看到"哪一条、在哪一行、凭什么"。
+    - `pass`：交付行没有「有毛病」判词，也没有 open finding（正控：全 closed 或无 finding）。
+    - `unknown`：`documents` / `review_findings` 读不出来；或交付行的判词是历史值
+      「看不出来」（`schema.read_review_verdict` 把它读成"没查成"）—— 没查成不是通过。
+
+    三态不许折平：`review_verdict` 是空串（还没人审过）不算 `unknown` 也不算 fail ——
+    它是"没有可判的裁决"这个事实，照实写进读数；只有"有裁决而读不懂"才是 unknown。
+
+    旧行（被新行取代的那几行）的 open findings 不拦门，进 `superseded_open` 逐条点名
+    （2026-11-28 ode-cdc：旧行 5 条 open、新行 accepted，拦旧行等于把已取代的那一版当交付）。
+    """
+    out: dict[str, Any] = {"checked": False, "reason": "", "documents": 0,
+                           "delivered": [], "superseded_open": [], "orphan_open": [],
+                           "open_findings": [], "gate": {}}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 稿件行读不出来（不是「没有审校意见」）"
+        out["gate"] = {"state": "unknown", "blocker": False,
+                       "why": out["reason"]}
+        return out
+    try:
+        documents = [dict(r) for r in store.rows("documents")]
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["reason"] = f"`documents` 读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        out["gate"] = {"state": "unknown", "blocker": False, "why": out["reason"]}
+        return out
+    out["checked"] = True
+    out["documents"] = len(documents)
+    open_by_doc: dict[str, list[dict[str, Any]]] = {}
+    try:
+        for one in store.rows("review_findings"):
+            if str(one.get("status") or "") != "open":
+                continue
+            f = dict(one)
+            open_by_doc.setdefault(str(f.get("doc_id") or ""), []).append(f)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成（不是「没有 open」）
+        out["checked"] = False
+        out["reason"] = (f"`review_findings` 读不出来（{type(exc).__name__}: {exc}）⇒ "
+                         "「还有没有 open findings」这一问没查成（不是「没有」）")
+        out["gate"] = {"state": "unknown", "blocker": False, "why": out["reason"]}
+        return out
+    delivered, superseded = _delivered_documents(documents)
+    bad: list[dict[str, Any]] = []
+    unreadable: list[dict[str, Any]] = []
+    for row in delivered:
+        did = str(row.get("doc_id") or "")
+        axis = S.read_review_verdict(row)
+        opens = open_by_doc.get(did, [])
+        entry = {
+            "doc_id": did,
+            "kind": str(row.get("kind") or ""),
+            "title": str(row.get("title") or ""),
+            "status": str(row.get("status") or ""),
+            "review_verdict": str(axis.get("raw") or ""),
+            "verdict_checked": bool(axis.get("checked")),
+            "review_rounds": int(row.get("review_rounds") or 0),
+            "reviewed_at": str(row.get("reviewed_at") or ""),
+            "reviewed_by": str(row.get("reviewed_by") or ""),
+            "content_sha256": str(row.get("content_sha256") or "")[:12],
+            "open_findings": len(opens),
+            "open_levels": sorted({str(f.get("level") or "") for f in opens}),
+            "open_ids": [str(f.get("finding_id") or "") for f in opens],
+            "why": str(axis.get("reason") or ""),
+        }
+        if opens or entry["review_verdict"] == "有毛病":
+            bad.append(entry)
+        elif not axis.get("checked") and str(axis.get("raw") or ""):
+            # 有裁决而读不懂（历史值「看不出来」/ 词表外的值）⇒ 没查成
+            unreadable.append(entry)
+        out["delivered"].append(entry)
+    for row in superseded:
+        did = str(row.get("doc_id") or "")
+        opens = open_by_doc.get(did, [])
+        if not opens:
+            continue
+        for f in opens:
+            out["superseded_open"].append({
+                "doc_id": did,
+                "finding_id": str(f.get("finding_id") or ""),
+                "level": str(f.get("level") or ""),
+                "kind": str(f.get("kind") or ""),
+                "target": str(f.get("target") or ""),
+                "line": f.get("line"),
+                "why": "这一行已被同一份论文的新行取代 ⇒ 不拦门（旧版不是交付物）",
+            })
+    #: `doc_id` 对不上的 open findings：不静默丢（2026-12-01）
+    #:
+    #: 一条 finding 的 `doc_id` 是空串 / 指向盘上没有的稿件行时，它既不在交付行、
+    #: 也不在旧行里 —— 改前这一档会被"按 doc_id 分组"整个吞掉（一条都不报）。
+    #: 它不拦门（说不清它挂在哪一份交付上，不能拿它把交付判死），但必须逐条点名。
+    known = {str(r.get("doc_id") or "") for r in documents}
+    for did in sorted(k for k in open_by_doc if k not in known):
+        for f in open_by_doc[did]:
+            out["orphan_open"].append({
+                "doc_id": did or "（空）",
+                "finding_id": str(f.get("finding_id") or ""),
+                "level": str(f.get("level") or ""),
+                "kind": str(f.get("kind") or ""),
+                "target": str(f.get("target") or ""),
+                "why": "这一条 open finding 的 doc_id 在 `documents` 里找不到 ⇒ 说不清它挂在哪一份交付上",
+            })
+    for entry in bad:
+        for f in open_by_doc.get(entry["doc_id"], []):
+            out["open_findings"].append({
+                "doc_id": entry["doc_id"],
+                "finding_id": str(f.get("finding_id") or ""),
+                "level": str(f.get("level") or ""),
+                "kind": str(f.get("kind") or ""),
+                "round": f.get("round"),
+                "created_at": str(f.get("created_at") or ""),
+                "target": str(f.get("target") or ""),
+                "line": f.get("line"),
+                "message": str(f.get("message") or ""),
+            })
+    if bad:
+        named = "；".join(
+            f"{e['doc_id']}（{e['status']}，判词「{e['review_verdict'] or '无'}」，"
+            f"第 {e['review_rounds']} 轮，审于 {e['reviewed_at'] or '无'}，"
+            f"open {e['open_findings']} 条"
+            + (f"，级别 {e['open_levels']}" if e["open_levels"] else "") + "）"
+            for e in bad[:6])
+        finds = "；".join(
+            f"{f['finding_id']}（{f['level'] or '?'}/{f['kind'] or '?'}："
+            f"{f['target'] or '没写位置'}{(':' + str(f['line'])) if f['line'] else ''}）"
+            for f in out["open_findings"][:8])
+        out["gate"] = {
+            "state": "fail", "blocker": True,
+            "why": ("交出去的那几行稿件带着未解决的审校意见：" + named
+                    + (("。open findings：" + finds) if finds else "")
+                    + " ⇒ 这不是「论文已验收」，是「审校者点名的毛病还在」。"
+                    "改法：按最后那一轮 findings 逐条修正文（改完重编），再让 H 重审到"
+                    "「成立」且 findings 全部 closed —— 修不动就如实降档并改措辞，"
+                    "不许带着 open findings 交付"),
+        }
+        return out
+    if unreadable:
+        named = "、".join(f"{e['doc_id']}（{e['review_verdict']}）" for e in unreadable[:6])
+        out["gate"] = {
+            "state": "unknown", "blocker": False,
+            "why": (f"交付行的审校判词读不懂：{named} ⇒ 没查成（不是「通过」，"
+                    "也不是「有毛病」）"),
+        }
+        return out
+    out["gate"] = {
+        "state": "pass", "blocker": False,
+        "why": ("交付行没有「有毛病」判词、也没有 open findings（"
+                + (f"交付 {len(out['delivered'])} 行，判词 "
+                   + "、".join(f"{e['doc_id']}「{e['review_verdict'] or '未审'}」"
+                              for e in out["delivered"][:6])
+                   if out["delivered"] else "没有稿件行")
+                + "）"),
+    }
+    return out
+
+
+def _manuscript_rel_of(root: Any, label_id: str) -> str:
+    """稿号 → 稿在盘上的相对路径（认不出 ⇒ 空串；两个载体族都试）。"""
+    rid = str(label_id or "").strip()
+    if not rid or not str(root or "").strip():
+        return ""
+    from . import obligations as _OBL
+
+    base = Path(str(root))
+    for prefix in _OBL.REGISTRATION_CARRIERS:
+        rel = f"{prefix}{rid}.md"
+        if (base / rel).is_file():
+            return rel
+    return ""
+
+
+def _sign_at_of_manuscript(root: Any, label_id: str) -> str:
+    """这一份稿上的 V 签落在哪一刻（读不到 ⇒ 空串，不猜）。"""
+    rid = str(label_id or "").strip()
+    if not rid or not str(root or "").strip():
+        return ""
+    from . import obligations as _OBL
+    from . import vsigns as _VS
+
+    base = Path(str(root))
+    for prefix in _OBL.REGISTRATION_CARRIERS:
+        rel = f"{prefix}{rid}.md"
+        path = base / rel
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        block = _VS.manuscript_sign_standing(text, manuscript_path=rel)
+        if str(block.get("state") or "") == "signed":
+            return str(block.get("at") or "")
+    return ""
+
+
+def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, Any]:
+    """R4 那一格：板上「V 签已成立、B 还没收录」的义务现在是什么（**只读**）。
+
+    ## 为什么这一格必须拦门
+
+    06:49:16 的同一份读数里，`v_obligations.registration_reconcile.reason` 逐字写着
+    「仍开着 7 条」，而 `can_close=true`。业主口径（2026-12-01）：
+
+    - 「不许『义务开着却报能收』：V 签了而 B 没收录 ⇒ 那是欠账，要么拦、要么显式列为
+      『交付风险』」；
+    - 「V 签成立但无 statements 行 ⇒ 显式报『签而无行』（不是静默 `expired`）」。
+
+    所以这一格只回答两件事，且都逐条点名：
+
+    - 还开着的（`item_state != "done"`）：`open_owed`。每一条给键、任务号、为什么还开着
+      （`registration_gap` / `resubmit_cleared` 的原话，含"两个号段都命中 ⇒ 判不了"那一档）。
+    - 已经了结的（`item_close == "expired"`）：逐条分档 ——
+      `voided_after_sign`（签之后才明确放弃：合法作废，但仍列进交付风险）、
+      `sign_after_abandon`（放弃在签之前：V 给一条已废止的命题盖了「成立」⇒ 缺陷）、
+      `sign_without_row`（`statements` 里根本没有这一行 ⇒ 签而无行，缺陷）、
+      `voided_while_owed`（作废了，而按盘上事实义务其实还没清 ⇒ 缺陷）。
+
+    ## 三态
+
+    板项 / `statements` 读不出来 ⇒ `unknown`（`checked=False`，不是"没有欠账"）。
+    `fail` 的四种形态各给一条 blocker；`pass` 只给"该收的都收了"。
+
+    与 `obligations.reconcile` 的分工：那个函数写盘（补开 / 收口 / 作废），只有它跑过
+    `conductor.closing` 才有 `v_obligations` 读数；这一格只读，所以
+    `agentflow closing`（运行外那一路）与 `readouts` 也读得到，且它不以"对账刚好跑过"为前提。
+    """
+    out: dict[str, Any] = {"checked": False, "reason": "",
+                           "open_owed": [], "sign_without_row": [],
+                           "sign_after_abandon": [], "voided_after_sign": [],
+                           "voided_while_owed": [], "completed_while_owed": [],
+                           "settled": [], "unknown_rows": [], "delivery_risk": [],
+                           "register_items": 0, "resubmit_items": 0, "gate": {}}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 板项读不出来（不是「没有收录欠账」）"
+        out["gate"] = {"state": "unknown", "blocker": False, "why": out["reason"]}
+        return out
+    from . import obligations as _OBL
+    from . import statementabandon as _SA
+
+    root = resolve_under_workspace(store, str(project_root or "")) or str(
+        getattr(store, "root", "") or "")
+    try:
+        tasks = [dict(r) for r in store.rows("tasks")]
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["reason"] = f"`tasks` 读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        out["gate"] = {"state": "unknown", "blocker": False, "why": out["reason"]}
+        return out
+    out["checked"] = True
+    for row in tasks:
+        key = str(row.get("input_key") or "")
+        is_reg = key.startswith(_OBL.REGISTER_PREFIX)
+        is_res = key.startswith(_OBL.RESUBMIT_PREFIX)
+        if not (is_reg or is_res):
+            continue
+        if not str(row.get("kind") or ""):
+            continue                       # 不是板项（板项 = kind 非空）
+        item_id = str(row.get("task_id") or "")
+        state = str(row.get("item_state") or "")
+        close = str(row.get("item_close") or "")
+        owed = state != "done" and not close
+        label = key[len(_OBL.REGISTER_PREFIX if is_reg else _OBL.RESUBMIT_PREFIX):] \
+            .partition("@")[0]
+        sha = (key.rpartition("@")[2] if "@" in key else "")
+        if is_reg:
+            _v_obligation_registration_item(
+                out=out, store=store, root=root, item_id=item_id, key=key,
+                label=label, sha=sha, state=state, close=close, owed=owed,
+                called_by=str(row.get("called_by") or ""))
+        else:
+            out["resubmit_items"] += 1
+            if not owed:
+                continue
+            got = _OBL.resubmit_cleared(root=root, label=f"{label}#p1", proof_sha=sha)
+            why = str(got.get("why") or "义务还在（还没有更新的干净「成立」）")
+            out["open_owed"].append({
+                "task_id": item_id, "key": key, "label": label,
+                "item_state": state, "item_close": close,
+                "called_by": str(row.get("called_by") or ""),
+                "why": why, "matched_by": "", "sign_without_row": False,
+                "delivery_risk": (f"{item_id}（{label}#p1，sha {sha[:12]}…）"
+                                  f"的重送义务还开着：{why}"),
+            })
+    for entry in (out["open_owed"] + out["sign_without_row"]
+                  + out["sign_after_abandon"] + out["voided_after_sign"]
+                  + out["voided_while_owed"]):
+        # `completed_while_owed` 那一档的交付风险在 `hard` 上方单写（它的措辞不同：
+        # 历史账不重开，但也不是「已收录」）。
+        risk = str(entry.get("delivery_risk") or "")
+        if not risk:
+            risk = (f"{entry.get('task_id')}（{entry.get('label')}）："
+                    f"{entry.get('why')}")
+        out["delivery_risk"].append(risk)
+    hard: list[str] = []
+    if out["open_owed"]:
+        hard.append(
+            f"{len(out['open_owed'])} 条收录/重送义务还开着（"
+            + "、".join(str(e["task_id"]) for e in out["open_owed"][:8])
+            + "）—— V 签了而 B 没收录就是欠账，不许报「能收」")
+    if out["sign_without_row"]:
+        hard.append(
+            f"{len(out['sign_without_row'])} 条是「签而无行」（"
+            + "、".join(f"{e['task_id']}→{e['label']}" for e in out["sign_without_row"][:8])
+            + "）：稿上有成立的 V 签，而 `statements` 里没有它能收口的那一行")
+    if out["sign_after_abandon"]:
+        hard.append(
+            f"{len(out['sign_after_abandon'])} 条是「签在废止之后」（"
+            + "、".join(f"{e['task_id']}→{e['label']}：放弃 {e.get('abandoned_at')} "
+                        f"早于签 {e.get('sign_at')}" for e in out["sign_after_abandon"][:6])
+            + "）：V 给一条已经废止的命题盖了「成立」")
+    if out["voided_while_owed"]:
+        hard.append(
+            f"{len(out['voided_while_owed'])} 条被作废（expired）而义务其实还没清（"
+            + "、".join(str(e["task_id"]) for e in out["voided_while_owed"][:8])
+            + "）：那是静默豁免")
+    if out["completed_while_owed"]:
+        # 已在板上收口的历史账：不重开（重开一个 `done` 项会把销号闸锁死），所以它只进
+        # 「交付风险」逐条点名（上面那个循环已经为每一条写了一句），不作 blocker ——
+        # 业主口径允许这一档「显式列为交付风险」。
+        for entry in out["completed_while_owed"]:
+            out["delivery_risk"].append(
+                f"{entry['task_id']}（{entry.get('label')}）：板上写着 "
+                f"{entry.get('item_close') or '已收口'}，盘上却读不出这一份稿的收录 —— "
+                f"历史账，不重开；但它不是「已收录」")
+    if hard:
+        out["gate"] = {
+            "state": "fail", "blocker": True,
+            "why": ("；".join(hard)
+                    + "。逐条读数见 `readings.v_sign_obligations`（open_owed / "
+                    "sign_without_row / sign_after_abandon / voided_after_sign，"
+                    "每条都带 `delivery_risk` 那一句）。处置：让 B 按正文 sha 收录"
+                    "（`own.register_statement`），或对确实不收录的那一条写明放弃理由 —— "
+                    "`expired` 只对那些**签之前**就已废止的命题合法，且照样列进交付风险"),
+        }
+        return out
+    if out["unknown_rows"]:
+        out["gate"] = {
+            "state": "unknown", "blocker": False,
+            "why": ("这些收录义务查不成（不是「没有欠账」）："
+                    + "、".join(f"{e['task_id']}（{e['why']}）"
+                               for e in out["unknown_rows"][:6])),
+        }
+        return out
+    out["gate"] = {
+        "state": "pass", "blocker": False,
+        "why": (f"收录义务 {out['register_items']} 条 + 重送义务 {out['resubmit_items']} 条："
+                f"开着的 0 条；作废 {len(out['voided_after_sign'])} 条都发生在签之后"
+                f"（合法放弃，已列进交付风险）"),
+    }
+    return out
+
+
+def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: str,
+                                    item_id: str, key: str, label: str, sha: str,
+                                    state: str, close: str, owed: bool,
+                                    called_by: str) -> None:
+    """一条「登记」板项的收录义务读数（写进 `out` 的那几个桶；搬出主函数的整段）。
+
+    判据与主函数逐字相同：对账走 `obligations.registration_gap`（与
+    `reconcile_registrations` 同一条调用），模糊命中时按稿再认一次；
+    还开着的进 `open_owed`，已经了结的按 `item_close` / 放弃标记分档。
+    搬出来只为把 `v_sign_obligations_reading` 留在 200 行内 —— 块内逐字未改。
+    """
+    from . import obligations as _OBL
+    from . import statementabandon as _SA
+
+    out["register_items"] += 1
+    norm = label if "#p" in label else f"{label}#p1"
+    rel = _manuscript_rel_of(root, label)
+    # 与 `reconcile_registrations` 逐字同一条调用（不带稿路径）—— 门要判的正是
+    # "按收工对账那条路，这一条还能不能收口"。
+    gap = _OBL.registration_gap(store=store, label=norm, proof_sha=sha)
+    if str(gap.get("matched_by") or "") == "ambiguous" and rel:
+        # 只给一个裸号时两个号段都命中 ⇒ 对账判不了；这一格再按稿认一次：
+        # 稿属于哪一行是 1:1（`_manuscript_owner_row`），认得上就不算"判不了"。
+        by_manuscript = _OBL.registration_gap(
+            store=store, label=norm, proof_sha=sha, manuscript=rel)
+        if by_manuscript.get("checked") and not by_manuscript.get("gap"):
+            gap = by_manuscript
+            gap["matched_by"] = "manuscript_id"
+    base = {"task_id": item_id, "key": key, "label": label,
+            "item_state": state, "item_close": close,
+            "manuscript": rel,
+            "called_by": called_by}
+    if not gap.get("checked"):
+        out["unknown_rows"].append({**base, "why": str(gap.get("reason") or "查不成")})
+        return
+    no_row = (not gap.get("matched_by") and not gap.get("resolved_statement_id")
+              and bool(gap.get("gap")))
+    reason = str(gap.get("reason") or "")
+    if owed:
+        entry = {**base, "why": reason,
+                 "matched_by": str(gap.get("matched_by") or ""),
+                 "sign_without_row": no_row,
+                 "delivery_risk": (f"{item_id}（{label}#p1，sha {sha[:12]}…）"
+                                   f"的收录义务还开着：{reason}")}
+        out["open_owed"].append(entry)
+        if no_row:
+            out["sign_without_row"].append(
+                {**base, "why": reason,
+                 "sign_at": _sign_at_of_manuscript(root, label)})
+        return
+    if close != "expired":
+        # 板上写着已完成/已确认：按盘上事实回读一次 —— 事实说还欠着，那就是
+        # "收口不能由 ack 或过期完成"这条纪律被绕过的形态。
+        if bool(gap.get("gap")):
+            out["completed_while_owed"].append({
+                **base,
+                "why": (f"板上写着 {close or '已收口'}，而按盘上事实义务还在：{reason}"),
+            })
+        else:
+            out["settled"].append({**base, "close": close, "why": reason})
+        return
+    if no_row:
+        # 先判这一档：`statements` 里根本没有这一行（签而无行）比"作废而义务还在"
+        # 更具体 —— 它说的正是"V 签了，而没有任何一行能收下这份签"。
+        out["sign_without_row"].append(
+            {**base, "why": reason, "item_close": close,
+             "sign_at": _sign_at_of_manuscript(root, label)})
+        return
+    if bool(gap.get("gap")):
+        out["voided_while_owed"].append(
+            {**base, "why": (f"这一条被作废（expired），而按盘上事实义务还在：{reason}")})
+        return
+    if not gap.get("abandoned"):
+        out["settled"].append({**base, "close": close, "why": reason})
+        return
+    parsed = _SA.parse_abandon(
+        _statement_quote_reason(store, str(gap.get("resolved_statement_id") or label)))
+    at = str(parsed.get("at") or "") if parsed.get("checked") else ""
+    sign_at = _sign_at_of_manuscript(root, label)
+    entry = {**base, "why": reason, "abandoned_at": at, "sign_at": sign_at,
+             "resolved_statement_id": str(gap.get("resolved_statement_id") or "")}
+    if sign_at and at and at < sign_at:
+        out["sign_after_abandon"].append(entry)
+    else:
+        out["voided_after_sign"].append(entry)
+
+
+def _statement_quote_reason(store: Any, stmt_id: str) -> Any:
+    """一条命题的 `quote_reason`（放弃标记就住在那里；读不到 ⇒ None，不猜）。"""
+    sid = str(stmt_id or "").strip()
+    if not sid:
+        return None
+    try:
+        got = SL.by_id(store, stmt_id=sid)
+    except Exception:  # noqa: BLE001 —— 读不到就是读不到，不猜
+        return None
+    if not got.get("checked") or not got.get("found"):
+        return None
+    return (got.get("row") or {}).get("quote_reason")
 
 
 def _sign_without_statement_reading(store: Any) -> dict[str, Any]:
@@ -8789,6 +9664,11 @@ def _manuscripts_by_statement(root: Path) -> dict[str, list[dict[str, Any]]]:
 
     2026-11-22（B2b-2）：扫描面从 `reports/` 一棵树换成三族各自的目录
     （`manuscripts/F|B|E/`）；旧 `reports/` 不再读。
+
+    ⚠ 这一格的键是稿号，不是命题号（稿名里那个数字是稿号）。所以它只能当
+    "同一号"的退路；权威绑定是台账行上记着的 `manuscripts`（见
+    :func:`_row_manuscript_files`）—— 改前只读这一格，于是"B 稿的号 ≠ 命题号"
+    时那一行被读成"未读"，而"B 稿的号 == 命题号"时又会把 B 的副本当成 F 原稿。
     """
     from . import manuscriptfamily as _MFAM
     from .vsigns import parse_manuscript_name
@@ -8816,7 +9696,8 @@ def _manuscripts_by_statement(root: Path) -> dict[str, list[dict[str, Any]]]:
             if not sid or sid.startswith("plan-"):
                 continue
             out.setdefault(sid, []).append({
-                "name": path.name, "path": path,
+                "name": path.name, "rel": f"{rel_dir}/{path.name}",
+                "path": path,
                 "proof_no": int(got.get("proof_no") or 1)})
     for items in out.values():
         # 优先级：证明号升序（#p1 先）→ 名字（确定性）。同一号排在后面的只作 `also`。
@@ -8824,15 +9705,70 @@ def _manuscripts_by_statement(root: Path) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
+def _row_manuscript_files(root: Path, row: Mapping[str, Any],
+                          same_number: Sequence[Mapping[str, Any]] = ()) -> list[dict[str, Any]]:
+    """这一条命题的证明手稿候选（**按台账行记着的载体**认，不按谁写的认）。
+
+    ## 为什么要有这一格（业主 2026-12-01 口径）
+
+    「收工门不区分谁的稿：只要台账那一行有条目、有稿就算 —— 不要去要求"必须是 F
+    原稿"或"必须是 B 稿"。」所以绑定的第一来源是行上记着的那一格：
+    `statements.manuscripts`（路径号 ⇒ 稿路径，`manuscriptpaths` 的唯一读口）以及
+    老行的 `manuscript_id` + `manuscript_family`。谁来写都算，写了哪份就读哪份。
+
+    `same_number` 是"稿名里的号 == 命题号"那批（:func:`_manuscripts_by_statement`）：
+    它只是退路，而且只在"行上一条可读的载体记录都没有"时才用 —— 稿号与命题号
+    是两个号段，按号相同去认稿会把别人的稿认成这一行的（真机
+    `projects/paper-rewrite-2` 实测：`stmt:000009` 命中了 `manuscripts/F/f-proof-000009.md`，
+    而那份稿是 `stmt:000081` 的载体）。所以"有记录"就只用记录。
+
+    返回 `[{name, path, rel, proof_no, basis}]`，`basis` 说清这是按哪一格认到的
+    （`manuscripts` / `manuscript_id` / `same_number`），读数里逐条可复算。
+    """
+    from . import manuscriptids as _MID
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def _add(rel: Any, *, proof_no: int, basis: str) -> None:
+        text = str(rel or "").strip().replace("\\", "/")
+        if not text or text in seen:
+            return
+        full = Path(root) / text
+        if not full.is_file():
+            return
+        seen.add(text)
+        out.append({"name": Path(text).name, "path": full, "rel": text,
+                    "proof_no": int(proof_no or 0), "basis": basis})
+
+    per = row.get("manuscripts")
+    if isinstance(per, Mapping):
+        groups = sorted(per, key=lambda g: (not str(g).isdigit(),
+                                            int(g) if str(g).isdigit() else 0, str(g)))
+        for group in groups:
+            _add(per.get(group), proof_no=int(group) if str(group).isdigit() else 0,
+                 basis="manuscripts")
+    mid = str(row.get("manuscript_id") or "").strip()
+    if mid:
+        fam = str(row.get("manuscript_family") or "").strip()
+        rel = _MID.canonical_rel(mid, family=fam) if fam else ""
+        _add(rel, proof_no=1, basis="manuscript_id")
+    if not out:
+        # 行上一条可读的载体记录都没有（老盘 / 这一行还没绑稿）才走"号相同"这条退路。
+        for one in same_number or ():
+            _add(one.get("rel") or "", proof_no=int(one.get("proof_no") or 0),
+                 basis="same_number")
+    return out
+
+
 def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, Any]:
-    """收工门的依赖面那一格：`present N / 自足 M / 缺节 K / 未读 U`（只报不拦）。
+    """收工门的依赖面那一格：`present N / 自足 M / 缺节 K / 未读 U` + **能拦的三态闸**。
 
     ## 为什么需要这一格
 
     收工门与读侧都不数 `dependencies`，于是「写 0 条与写 5 条在收工读数上同价」：
     `verify` 对 0 行不产生一条 issue、收工门也没有一格点名 —— 依赖面 0 行是静默的。
-    这一格只做"让 0 被看见"这件事：它是一格读数（`readings`），不进 `status`、
-    不产生 blocker、不动退出码 —— 自足的证明仍然是合法形态，必须放行。
+    这一格先做"让 0 被看见"（四个桶），再做"0 行要能拦"（`gate`，见下）。
 
     ## 四个桶（口径只有一处：`depsection.deps_missing_reading`）
 
@@ -8841,25 +9777,45 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
     | `present N` | 台账里这一条命题有 ≥1 条依赖边（`dependencies.used_by = stmt:<号>[#pN]`） |
     | `自足 M` | 有证明正文、依赖 0 条，而手稿里 `## 依赖` 那一节在、表是空的（0 行、正文 0 条 `stmt:` 引用） |
     | `缺节 K` | 有证明正文、依赖 0 条，而手稿里没有 `## 依赖` 那一节（这是"格式没交"，与自足分开） |
-    | `未读 U` | 读不到：`statements` / `dependencies` 表读不出来，或这一条命题在 `reports/` 里找不到手稿、那一节读不懂 |
+    | `未读 U` | 读不到：`statements` / `dependencies` 表读不出来，或这一条命题找不到手稿、那一节读不懂 |
 
     另有两个子因单独数（都只在非 0 时出现在 `note` 里）：
     `说不一致`（正文有 `stmt:` 引用而表 0 行；或表里有行而台账 0 条边）与
     `表读不懂`（那一节在、但 `parse_dependency_section` 报了格式问题/受控拒绝）。
     它们是 `missing` 里的两种子因，不是第四态，所以不并进上面四个数。
 
+    ## `gate`（2026-12-01，业主口径：0 行要能拦）
+
+    改前这一格自述「只报不拦 … 不动退出码，自足的证明仍然是合法形态，必须放行」，
+    于是真机 `projects/paper-rewrite-2` 06:49:16 那一趟：同一份读数里
+    `dependency_face` 是 `warning`（`000010（b-proof-000010.md）` 表 1 行、台账 0 条边），
+    而 `can_close=true`、`verdict=pass`（`sessions:8302`）。业主 2026-12-01 裁定：
+    「依赖面为 0 行这件事要能拦，前提是正文确实引用了在册命题/定义类条目」。
+
+    所以这一格多一格三态的 `gate`（不是把四个桶改成判红 —— 自足仍然放行）：
+
+    | `gate.state` | 判据 | 收工门怎么接 |
+    |---|---|---|
+    | `fail` | 有 `inconsistent` 行：正文引了号而 `## 依赖` 表 0 行，或表里有行而台账 0 条边 | 一条 blocker（`dependency_face_inconsistent`）⇒ `can_close=false`、退出码 1 |
+    | `unknown` | 这一格没查成（两张表读不出来），或表读不懂（`malformed`） | 不改 `can_close`、也不放成 pass：整份结论落 `unknown`（`closing_verdict` 读 `gate.state`） |
+    | `pass` | 其余 | 不拦（`自足 / 缺节 / 未读` 照旧只是读数） |
+
+    `fail` 行的 `refs` / `refs_registered` / `refs_dangling` 三格逐条点名"正文点的是哪几个
+    号、哪几个在册"（业主口径里的"确实引用了在册命题/定义类条目"就是这个读数；概念 /
+    定义类行也在 `statements` 里 ⇒ 一样算在册，与修路 A 的语义对齐）。
+
     ## 三态（这一格本身）
 
     `statements` / `dependencies` 读不出来 ⇒ `checked=False` + `reason`，四个计数是
     `None` 而不是 0，`note` 写「未读到」—— 没查成不是「依赖面都建起来了」。
-    逐条读数在 `rows` 里（`stmt_id` / `bucket` / `edges` / `manuscript` / `refs` /
-    `table_rows` / `why`），读的人据此知道每个数是哪几条凑出来的。
 
-    ## 手稿从哪读
+    ## 手稿从哪读（2026-12-01：不区分谁的稿）
 
-    依赖段只在手稿里（命题行的 `proof_text` 是证明正文，不含那一节）。所以这一格读
-    `<项目>/reports/` 下这一条命题的手稿；同一命题有多份稿时优先读有 `## 依赖` 那一节
-    的那一份，其余按证明号升序 —— 读数里 `manuscript` 逐条点名读的是哪一份（不猜）。
+    绑定走台账行记着的载体（`_row_manuscript_files`：`statements.manuscripts` 逐路径
+    记录 / 老行 `manuscript_id` + `manuscript_family`），"稿名里的号 == 命题号"只当退路。
+    谁来写都算：F 的原稿、B 的改写稿、E 的稿，只要行上挂着它就进这一格（业主 2026-12-01：
+    「收工门不区分谁的稿：只要台账那一行有条目、有稿就算」）。改前只读"号相同"那一批，
+    于是真机把 B 的副本当成这一行唯一的稿，而"B 稿的号 ≠ 命题号"的那一行被读成「未读」。
     """
     from . import depsection as _DS
     from . import verifications as _VR
@@ -8870,6 +9826,9 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
         "present": None, "self_sufficient": None, "section_missing": None, "unread": None,
         "inconsistent": None, "malformed": None,
         "scanned": 0, "rows": [], "problems": [],
+        "gate": {"state": "unknown", "why": "这一格还没跑", "blocker": False,
+                 "fail_rows": [], "unknown_rows": [], "refs_cited": 0,
+                 "refs_registered": 0},
     }
     rows_by_id, why = _statement_rows(store)
     if rows_by_id is None:
@@ -8897,96 +9856,13 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
     counts["inconsistent"] = 0
     counts["malformed"] = 0
     for sid in sorted(rows_by_id):
-        row = rows_by_id[sid] or {}
-        # 没有正文的行（概念 / 定义 / 还没写证明）不进这一格：依赖面那一格对它是
-        # "不适用"，不是"零依赖"（与 `_deps_missing_reading` 的三态逐字对齐）。
-        if not any(str(text or "").strip() for _no, text in _VR.proof_list(row)):
+        item = _dependency_face_row(
+            sid=sid, row=rows_by_id[sid] or {},
+            edges=int(edges_by_id.get(sid) or 0),
+            manuscripts=manuscripts, root=root, counts=counts)
+        if item is None:
             continue
         out["scanned"] += 1
-        edges = int(edges_by_id.get(sid) or 0)
-        item: dict[str, Any] = {
-            "stmt_id": sid, "kind": str(row.get("kind") or ""), "edges": edges,
-            "manuscript": "", "refs": None, "table_rows": None, "bucket": "", "why": ""}
-        if edges > 0:
-            item.update(bucket="present",
-                        why=f"台账里这一条命题有 {edges} 条依赖边（依赖面建起来了）")
-            counts["present"] += 1
-            out["rows"].append(item)
-            continue
-        files = manuscripts.get(sid) or []
-        if not files:
-            item.update(bucket="unread",
-                        why=("有证明正文，而 `manuscripts/` 里没有这一条命题的手稿 ⇒ "
-                             "依赖面那一节读不到（不是「依赖为零」）"))
-            counts["unread"] += 1
-            out["rows"].append(item)
-            continue
-        # 优先"有那一节"的那一份：同一命题多份稿时，缺节的那一份不该把整条命题
-        # 判成缺节（另一份可能把依赖交齐了）。同级按证明号升序（`files` 已排好）。
-        chosen = files[0]
-        section: dict[str, Any] = {}
-        body = ""
-        for cand in files:
-            try:
-                text = cand["path"].read_text(encoding="utf-8", errors="replace")
-            except OSError as exc:  # noqa: BLE001 —— 这一份读不到，试下一份
-                item["why"] = f"手稿 {cand['name']} 读不到（{type(exc).__name__}）"
-                continue
-            got = _DS.parse_dependency_section(text)
-            if got.get("present") or not section:
-                chosen, section, body = cand, got, text
-            if got.get("present"):
-                break
-        item["manuscript"] = str(chosen.get("name") or "")
-        if not section and item["why"]:
-            item["bucket"] = "unread"
-            counts["unread"] += 1
-            out["rows"].append(item)
-            continue
-        #: 2026-11-09（D4）：`## 证明` 缺节 ⇒ 引用数 0（不拿 `## 依赖` / 全文顶替），
-        #: 但三态读数跟着这一行走 —— "稿里没有证明那一节"不许被读成"自足的证明"。
-        _proof_reading = _DS.proof_body_reading(body)
-        item["proof_body_state"] = str(_proof_reading.get("state") or "")
-        refs = len(_DS.stmt_refs(str(_proof_reading.get("body") or "")))
-        item["refs"] = refs
-        table_rows = len(section.get("rows") or [])
-        item["table_rows"] = table_rows
-        if section.get("refused") or section.get("problems"):
-            item.update(bucket="malformed",
-                        why=("手稿里的依赖段读不懂（"
-                             + str(section.get("reason") or "; ".join(
-                                 str(x.get("why") or "") for x in
-                                 (section.get("problems") or [])[:2]))
-                             + "）⇒ 读不懂就不许说它「自足」"))
-            counts["malformed"] += 1
-            out["rows"].append(item)
-            continue
-        if not section.get("present"):
-            item.update(bucket="section_missing",
-                        why=(f"有证明正文、依赖边 0 条，而手稿 {chosen['name']} 里没有 "
-                             "`## 依赖` 那一节 ⇒ 这是格式没交（与「自足」分开）"))
-            counts["section_missing"] += 1
-            out["rows"].append(item)
-            continue
-        if table_rows == 0 and refs > 0:
-            item.update(bucket="inconsistent",
-                        why=(f"说不一致：证明正文里有 {refs} 条 `stmt:` 引用，而手稿的 "
-                             "`## 依赖` 表 0 行 ⇒ 表与正文对不上（不该读成自足）"))
-            counts["inconsistent"] += 1
-            out["rows"].append(item)
-            continue
-        if table_rows == 0:
-            item.update(bucket="self_sufficient",
-                        why=("这一份有正文、0 条依赖边，作者在手稿里交了一张空的 "
-                             "`## 依赖` 表（声明自足）⇒ 合法形态，只记读数，不判红"))
-            counts["self_sufficient"] += 1
-            out["rows"].append(item)
-            continue
-        # 表里有行、台账 0 条边 ⇒ B 没把这一份稿的依赖落成边（表与台账对不上）。
-        item.update(bucket="inconsistent",
-                    why=(f"说不一致：手稿的 `## 依赖` 表里有 {table_rows} 行，而 "
-                         f"`dependencies` 台账里这一条命题 0 条边 ⇒ 表没落成边"))
-        counts["inconsistent"] += 1
         out["rows"].append(item)
     out["checked"] = True
     for key in counts:
@@ -9004,6 +9880,208 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
         note += f" / 表读不懂 {counts['malformed']}"
     out["note"] = note
     out["reason"] = (f"查过了：扫了 {out['scanned']} 条带正文的命题；" + note.split("：", 1)[1])
+    #: 闸要回答"正文点的号在不在册"：在册 = statements 里那一行存在，任何 kind 都算
+    #: （概念 / 定义类一样算 —— 与修路 A 的语义对齐：「概念/定义可进依赖面」）。
+    out["registered_ids"] = sorted(rows_by_id)
+    out["gate"] = dependency_face_gate(out)
+    return out
+
+
+def _dependency_face_row(*, sid: str, row: Mapping[str, Any], edges: int,
+                         manuscripts: Mapping[str, list[dict[str, Any]]],
+                         root: Path, counts: dict[str, int]) -> dict[str, Any] | None:
+    """一条命题的依赖面读数（返回 `None` = 这一条不进这一格）。
+
+    判据与口径逐字来自 `dependency_face_reading` 的原循环：桶只有
+    `present` / `self_sufficient` / `section_missing` / `unread` + 两个子因
+    （`inconsistent` / `malformed`），`counts` 是调用方的累加器。
+    搬出来只为把 `dependency_face_reading` 留在 200 行内 —— 块内逐字未改。
+    """
+    from . import depsection as _DS
+    from . import verifications as _VR
+
+    # 没有正文的行（概念 / 定义 / 还没写证明）不进这一格：依赖面那一格对它是
+    # "不适用"，不是"零依赖"（与 `_deps_missing_reading` 的三态逐字对齐）。
+    if not any(str(text or "").strip() for _no, text in _VR.proof_list(row)):
+        return None
+    item: dict[str, Any] = {
+        "stmt_id": sid, "kind": str(row.get("kind") or ""), "edges": edges,
+        "manuscript": "", "manuscript_rel": "", "manuscript_basis": "",
+        "refs": None, "table_rows": None, "bucket": "", "why": ""}
+    if edges > 0:
+        item.update(bucket="present",
+                    why=f"台账里这一条命题有 {edges} 条依赖边（依赖面建起来了）")
+        counts["present"] += 1
+        return item
+    files = _row_manuscript_files(
+        root, row, manuscripts.get(str(row.get("stmt_id") or sid)) or [])
+    if not files:
+        item.update(bucket="unread",
+                    why=("有证明正文，而 `manuscripts/` 里没有这一条命题的手稿 ⇒ "
+                         "依赖面那一节读不到（不是「依赖为零」）"))
+        counts["unread"] += 1
+        return item
+    # 优先"有那一节"的那一份：同一命题多份稿时，缺节的那一份不该把整条命题
+    # 判成缺节（另一份可能把依赖交齐了）。同级按候选顺序（行上记录优先）。
+    chosen = files[0]
+    section: dict[str, Any] = {}
+    body = ""
+    for cand in files:
+        try:
+            text = cand["path"].read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:  # noqa: BLE001 —— 这一份读不到，试下一份
+            item["why"] = f"手稿 {cand['name']} 读不到（{type(exc).__name__}）"
+            continue
+        got = _DS.parse_dependency_section(text)
+        if got.get("present") or not section:
+            chosen, section, body = cand, got, text
+        if got.get("present"):
+            break
+    item["manuscript"] = str(chosen.get("name") or "")
+    item["manuscript_rel"] = str(chosen.get("rel") or "")
+    item["manuscript_basis"] = str(chosen.get("basis") or "")
+    if not section and item["why"]:
+        item["bucket"] = "unread"
+        counts["unread"] += 1
+        return item
+    #: 2026-11-09（D4）：`## 证明` 缺节 ⇒ 引用数 0（不拿 `## 依赖` / 全文顶替），
+    #: 但三态读数跟着这一行走 —— "稿里没有证明那一节"不许被读成"自足的证明"。
+    _proof_reading = _DS.proof_body_reading(body)
+    item["proof_body_state"] = str(_proof_reading.get("state") or "")
+    refs_list = [str(x) for x in
+                 _DS.stmt_refs(str(_proof_reading.get("body") or ""))]
+    refs = len(refs_list)
+    item["refs"] = refs
+    item["refs_all"] = refs_list
+    table_rows = len(section.get("rows") or [])
+    item["table_rows"] = table_rows
+    item["table_stmt_ids"] = [str(x.get("stmt_id") or "")
+                              for x in (section.get("rows") or [])]
+    if section.get("refused") or section.get("problems"):
+        item.update(bucket="malformed",
+                    why=("手稿里的依赖段读不懂（"
+                         + str(section.get("reason") or "; ".join(
+                             str(x.get("why") or "") for x in
+                             (section.get("problems") or [])[:2]))
+                         + "）⇒ 读不懂就不许说它「自足」"))
+        counts["malformed"] += 1
+        return item
+    if not section.get("present"):
+        item.update(bucket="section_missing",
+                    why=(f"有证明正文、依赖边 0 条，而手稿 {chosen['name']} 里没有 "
+                         "`## 依赖` 那一节 ⇒ 这是格式没交（与「自足」分开）"
+                         + (f"；而正文引了 {refs} 条 `stmt:` ⇒ 这不是格式问题，"
+                            "是依赖面整节缺席（闸按 fail 记）" if refs > 0 else "")))
+        counts["section_missing"] += 1
+        return item
+    if table_rows == 0 and refs > 0:
+        item.update(bucket="inconsistent",
+                    why=(f"说不一致：证明正文里有 {refs} 条 `stmt:` 引用，而手稿的 "
+                         "`## 依赖` 表 0 行 ⇒ 表与正文对不上（不该读成自足）"))
+        counts["inconsistent"] += 1
+        return item
+    if table_rows == 0:
+        item.update(bucket="self_sufficient",
+                    why=("这一份有正文、0 条依赖边，作者在手稿里交了一张空的 "
+                         "`## 依赖` 表（声明自足）⇒ 合法形态，只记读数，不判红"))
+        counts["self_sufficient"] += 1
+        return item
+    # 表里有行、台账 0 条边 ⇒ B 没把这一份稿的依赖落成边（表与台账对不上）。
+    item.update(bucket="inconsistent",
+                why=(f"说不一致：手稿的 `## 依赖` 表里有 {table_rows} 行，而 "
+                     f"`dependencies` 台账里这一条命题 0 条边 ⇒ 表没落成边"))
+    counts["inconsistent"] += 1
+    return item
+
+
+def dependency_face_gate(reading: Mapping[str, Any]) -> dict[str, Any]:
+    """那一格的读数 ⇒ 三态闸（`pass` / `fail` / `unknown`）—— 判据只在这一处。
+
+    ## 业主口径（2026-12-01）
+
+    「依赖面为 0 行这件事要能拦（不许只在读数里 warning 一句就放行），前提是正文确实
+    引用了在册命题/定义类条目」；「不区分谁的稿」；「没查成仍记 unknown（三态不折平）」。
+
+    ## 判据
+
+    - `fail`：两种"依赖面 0 行而正文确实引了号"的形态，都逐条点名：
+      ① `inconsistent` 行（正文引了号而 `## 依赖` 表 0 行；或表里有行而台账 0 条边）；
+      ② `section_missing` 行而正文有引用（整节没交 —— 那是同一件事的更强形态：
+      改前它只记"缺节"，正文引了号也照旧放行，正是"把正文与表一起删"那条绕过里
+      "只删表"的那一半）。
+      这类行里"正文点的号"逐条记在 `refs_all`、`table_stmt_ids` 上；
+      `refs_registered` 给出其中在册（含概念 / 定义类）的条数 —— 业主那句
+      "确实引用了在册命题/定义类条目"就是这一格读数。引了不在册的号也照样 `fail`
+      （那不是"自足"，是引了一个查无此号的东西；detail 分得清两种）。
+    - `unknown`：这一格没查成（`checked=False`），或表读不懂（`malformed > 0`）——
+      读不懂不等于空表，也不等于表与正文对得上。
+    - `pass`：没有这两种；`自足 / 缺节（正文 0 引用）/ 未读` 不动门
+      （业主 2026-10-24 的口径：自足证明合法；"未读"是读不到手稿，不是"依赖面建起来了"）。
+
+    返回 `{state, why, blocker, fail_rows, unknown_rows, refs_cited, refs_registered}`：
+    `fail_rows` / `unknown_rows` 是逐条点名的 `stmt_id`，收工门据此写 blocker。
+    """
+    out: dict[str, Any] = {"state": "unknown", "why": "", "blocker": False,
+                           "fail_rows": [], "unknown_rows": [],
+                           "refs_cited": 0, "refs_registered": 0,
+                           "table_rows_unlanded": 0, "sections_missing": 0}
+    if not reading.get("checked"):
+        out["why"] = ("这一格没查成（" + str(reading.get("reason") or "没给原因")
+                      + "）⇒ 没查成不是「依赖面都建起来了」，也不是「依赖面 0 行」")
+        return out
+    rows = [dict(x) for x in (reading.get("rows") or []) if isinstance(x, Mapping)]
+    in_state = {str(k) for k in (reading.get("registered_ids") or ())}
+    fail_rows: list[str] = []
+    refs_cited = 0
+    refs_registered = 0
+    unlanded = 0
+    missing_section = 0
+    for one in rows:
+        bucket = str(one.get("bucket"))
+        if bucket == "inconsistent":
+            fail_rows.append(str(one.get("stmt_id") or ""))
+            cited = [str(x) for x in (one.get("refs_all") or [])]
+            table_ids = [str(x) for x in (one.get("table_stmt_ids") or []) if str(x)]
+            if table_ids:
+                unlanded += 1
+            refs_cited += len(cited) + len(table_ids)
+            refs_registered += len([x for x in cited + table_ids if x in in_state])
+        elif bucket == "section_missing":
+            cited = [str(x) for x in (one.get("refs_all") or [])]
+            if not cited:
+                continue                 # 缺节而正文一条 `stmt:` 都没有 = 合法形态（自足）
+            fail_rows.append(str(one.get("stmt_id") or ""))
+            missing_section += 1
+            refs_cited += len(cited)
+            refs_registered += len([x for x in cited if x in in_state])
+    out["fail_rows"] = fail_rows
+    out["refs_cited"] = refs_cited
+    out["refs_registered"] = refs_registered
+    out["table_rows_unlanded"] = unlanded
+    out["sections_missing"] = missing_section
+    unknown_rows = [str(x.get("stmt_id") or "") for x in rows
+                    if str(x.get("bucket")) == "malformed"]
+    out["unknown_rows"] = unknown_rows
+    if fail_rows:
+        out.update(state="fail", blocker=True,
+                   why=(f"依赖面 0 行（表 0 行 / 整节缺席 / 表没落成边）而正文或表里有 "
+                        f"{refs_cited} 条引用（其中在册 {refs_registered} 条）："
+                        + "、".join(f"stmt:{x}" for x in fail_rows[:6])
+                        + ("…" if len(fail_rows) > 6 else "")
+                        + ("（其中 " + str(missing_section) + " 条是整节缺席）"
+                           if missing_section else "")
+                        + " ⇒ 这不是「自足」，是依赖面没建起来"))
+        return out
+    if unknown_rows:
+        out.update(state="unknown",
+                   why=("有 " + str(len(unknown_rows)) + " 条命题的依赖段读不懂（"
+                        + "、".join(f"stmt:{x}" for x in unknown_rows[:6])
+                        + "）⇒ 读不懂不等于空表，也不等于对得上"))
+        return out
+    out.update(state="pass",
+               why=(f"没有「表与正文/台账说不一致」的命题；自足 {int(reading.get('self_sufficient') or 0)} / "
+                    f"缺节 {int(reading.get('section_missing') or 0)} / 未读 "
+                    f"{int(reading.get('unread') or 0)} 都只是读数"))
     return out
 
 
@@ -11701,6 +12779,7 @@ def check_closing(store: Any, *, project_dir: str = "", report_path: str = "",
                   goal: str = "", goal_met: bool | None = None, basis: str = "",
                   task_list: Iterable[Mapping[str, Any]] = (),
                   retire: Any = None, programs: Any = None,
+                  review_acceptance: Any = None,
                   ) -> ClosingReport:
     """跑收工门，返回读数（不抛业务异常 —— 没查成落成 `unknown`）。
 
@@ -11728,6 +12807,13 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
   （`not_wired`，既不是过也不是不过）。见 :func:`machine_caliber`。
   `goal` / `basis` 是自述。八格照旧逐格现算作读数（`status` / `machine_pass` / `overrode` 逐格点名不一致，
   `verdict_conflicts` 再点名自述与任务列表对不上）—— 判据归 M，读数的可见性不减。
+
+  ## `readings.delivery_risk`（2026-12-01，R1）
+
+  这一格回答"这一趟会不会零交付"：`ok` / `would_refuse`（`named` 逐号点名还挂在册
+  的号）/ `unknown`。判据只有一处（`autoretire.delivery_risk`），喂的是投影之后
+  的 `retire`，所以 `ok` 才真的等于"final 会收"；它不是门（不改 `can_close`），
+  但它是"收工门说能收、final 却拒"这件事在读数面上的唯一出口。
     """
     rep = ClosingReport()
     # 只有完整的八格门才可能给出权威结论 `pass`（ROOTGATE-①）：缩过面的那一份
@@ -11792,6 +12878,19 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
     # `m_says_done`，所以放在这里而不是函数开头。没喂 ⇒ None（`not_wired`）。
     rep.readings["machine_caliber"] = machine_caliber(
         m_says_done=rep.m_says_done, retire=retire, programs=programs)
+    # ---- 这一趟会不会零交付（2026-12-01，R1）-----------------------------------
+    #
+    # 现场：`can_close=true` + 八格 7 pass，8 分钟后 final 连拒三次、`outcome=no_result`
+    # —— 论文与台账都在、交付物为零。当时收工读数里没有一格回答那一句。
+    #
+    # 判据只有一处（`autoretire.delivery_risk`），与 final 闸读同一份事实：喂进来的
+    # `retire` 是 `machine_feeders` 投影过的那一份（"待机 + timer 不许销"已经算进去），
+    # 所以 `ok` 才真的等于"final 会收"。三态：`ok` / `would_refuse`（`named` 逐号点名）/
+    # `unknown`（没喂 / 没查成，不是 ok）。
+    _prog_cell = _programs_cell(programs)
+    rep.readings["delivery_risk"] = _AR.delivery_risk(
+        retire, programs_ok=bool(_prog_cell.get("ok")),
+        programs_checked=bool(_prog_cell.get("checked")))
     # ---- 退役格先拒（③）：显式点名 `paper` 的调用方拿到一句「已退役」——门不跑，
     # 受控拒绝（exit 2），但不是静默跳过。它不再是一格、也不再是一条读数。
     retired = sorted({str(n) for n in checks if str(n) in RETIRED_CHECKS})
@@ -11905,6 +13004,16 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
     # `grade` / `class=TYPE_AHEAD_OF_GRADE_CODE`）。
     rep.readings["statement_grade"] = _run_reading(
         rep, "statement_grade", type_ahead_of_grade_rows, store)
+    # ---- 验收表上那几个数字 vs 盘上现值（R9，2026-12-01；只落 readings，不动八格）--
+    #
+    # 与上面几格同一套纪律：只落 `readings`、不产生 `Finding`、不动 `status` 与退出码。
+    # 它要回答的是"交付给人的那张验收表上的数字，是不是盘上现在的数字" ——
+    # 真机 paper-rewrite-2 的现场是三个数字全过期（54910/365206 B、2 条实验、
+    # 第 2 轮 open 15 error 3），而盘上是 56711/371532 B、3 条、10 轮 open 4 error 0。
+    # 只报不改：改写那几格的唯一入口是 `refresh_acceptance_numbers`（本门不写盘）。
+    rep.readings["acceptance_numbers"] = _run_reading(
+        rep, "acceptance_numbers", acceptance_numbers_reading, store,
+        project_dir=project_dir)
     # ---- 命题的签收尾那一格（业主 2026-11-01 裁定；本笔先只落读数）
     #
     # 业主逐字：「每个命题和证明的产出最终必须以V签收尾，拿不到V签就得一直改，
@@ -12051,40 +13160,59 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
             "suspected_splits", "suspected_splits_unreadable", "warning",
             f"「疑似拆命题」那一格没查成（{_sp.get('reason') or '没给原因'}）⇒ "
             "这个形态数不出来（没查成不是「没有拆命题」）"))
-    # ---- 依赖面那一格（2026-11-05）：present / 自足 / 缺节 / 未读 ----------------
+    # ---- 依赖面那一格（2026-11-05 起读数；2026-12-01 起"0 行能拦"） -------------
     #
-    # 与上面两格同一套纪律：只落 `readings`、不产生 blocker、不动 `status` 与退出码
-    # ⇒ 门的强度一格没改。为什么必须接：`secretary.py` 那一段的源码自证写着
-    # 「收工门不数 `dependencies`、读侧也没有一格问过这件事 ⇒ 依赖面 0 行是静默的」，
-    # 于是盘上 35 份空表的手稿（`temp/dep_probe/REPORT-dependency-surface.md` 第三节）
-    # 在收工输出上一格都看不见 —— 写 0 条与写 5 条同价。
+    # 改前这一格只落 `readings`：自述「不产生 blocker、不动 `status` 与退出码 ⇒ 门的
+    # 强度一格没改」。真机 `projects/paper-rewrite-2` 06:49:16 的同一份读数里
+    # `dependency_face` 是 `warning` 而 `can_close=true`（`sessions:8302`）——业主
+    # 2026-12-01 裁定「依赖面为 0 行这件事要能拦」。
     #
-    # 口径在 `dependency_face_reading`：三态照 `depsection.deps_missing_reading`，
-    # 自足仍然放行（业主 2026-10-24 的口径：自足证明合法），只把"0 行"变成可见读数；
-    # 读不到写「未读到」，不许折成 0（三态纪律）。
+    # 现在这一格按 `dependency_face_reading` 的 `gate` 三态接进结论：
+    #   · `fail`   ⇒ 一条 blocker（`dependency_face_inconsistent`）⇒ `can_close=false`；
+    #   · `unknown`⇒ 不改 `can_close`、也不当 pass：整份结论落 `unknown`（见
+    #                `closing_verdict` 的 `gate_unknown` 那一支）；
+    #   · `pass`   ⇒ 不拦（`自足 / 缺节 / 未读` 照旧只是读数，业主 2026-10-24：自足合法）。
+    # 判据本体只有一处（`dependency_face_gate`）；这里只做接线与措辞。
     rep.readings["dependency_face"] = _run_reading(
         rep, "dependency_face", dependency_face_reading, store, project_dir)
     _df = rep.readings["dependency_face"]
+    _df_gate = dict(_df.get("gate") or {})
     if _df.get("checked"):
         for _p in list(_df.get("problems") or []):
             rep.findings.append(Finding(
                 "dependency_face", "dependency_face_self_inconsistent", "warning",
                 f"依赖面那一格自相矛盾：{_p}"))
-        # 说不一致 / 表读不懂只在真的出现时留一条 warning（它们不是寻常日子：
-        # 盘上 41 份手稿里这个形态今天是 0 份）。不升 blocker —— 这一格是读数。
-        if int(_df.get("inconsistent") or 0):
-            _named = [f"{one.get('stmt_id')}（{one.get('manuscript') or '手稿读不到'}）"
-                      for one in (_df.get("rows") or [])
-                      if str(one.get("bucket")) == "inconsistent"][:6]
+        # 说不一致 / 整节缺席 / 表读不懂：文案与档位都按 `gate` 分（判据只有那一处）。
+        if str(_df_gate.get("state")) == "fail":
+            _by_sid = {str(one.get("stmt_id")): one for one in (_df.get("rows") or [])}
+            _named = []
+            for _sid in list(_df_gate.get("fail_rows") or [])[:6]:
+                _one = _by_sid.get(str(_sid)) or {}
+                _named.append(f"{_sid}（{_one.get('bucket') or '?'}："
+                              f"{_one.get('manuscript') or '手稿读不到'}）")
+            _detail = (f"依赖面 0 行而正文/表里确实引了号：{int(_df_gate.get('refs_cited') or 0)} "
+                       f"条引用（其中在册 {int(_df_gate.get('refs_registered') or 0)} 条）；"
+                       f"逐条：{'、'.join(_named)}。{str(_df_gate.get('why') or '')}。"
+                       "改法：把正文里引用的号补进 `## 依赖` 表（`own.land_manuscript` 的 "
+                       "`dependencies` 形参 / `own.ingest_manuscript` 的 "
+                       "`cells=[\"dependencies\"]`），或把表里那几行落成台账边"
+                       "（`own.ingest_manuscript(mode=\"apply\", cells=[\"dependencies\"])`）")
             rep.findings.append(Finding(
-                "dependency_face", "dependency_face_inconsistent", "warning",
-                f"依赖面有 {int(_df['inconsistent'])} 条「表与正文/台账说不一致」："
-                f"{'、'.join(_named)}（读数，不拦门）"))
+                "dependency_face", "dependency_face_inconsistent", "blocker", _detail))
+        if int(_df.get("malformed") or 0) and str(_df_gate.get("state")) == "unknown":
+            _bad = [f"{one.get('stmt_id')}（{one.get('manuscript') or '手稿读不到'}）"
+                    for one in (_df.get("rows") or [])
+                    if str(one.get("bucket")) == "malformed"][:6]
+            rep.findings.append(Finding(
+                "dependency_face", "dependency_face_malformed", "warning",
+                f"依赖面有 {int(_df['malformed'])} 条「表读不懂」：{'、'.join(_bad)} ⇒ "
+                "读不懂不等于空表，也不等于对得上：这一格按 unknown 记（不许读成通过）"))
     else:
         rep.findings.append(Finding(
             "dependency_face", "dependency_face_unreadable", "warning",
             f"依赖面那一格没查成（{_df.get('reason') or '没给原因'}）⇒ "
-            "「present / 自足 / 缺节 / 未读」四个数数不出来（没查成不是全 0）"))
+            "「present / 自足 / 缺节 / 未读」四个数数不出来（没查成不是全 0；"
+            "这一格按 unknown 记，不许读成通过）"))
     # ---- 读数：「有稿无签」清单（业主 2026-11-16 裁定 3 + 追加裁定 B） --------------
     #
     # 改前（业主 2026-11-01 的旧裁定「每个命题和证明的产出最终必须以V签收尾」）：
@@ -12249,6 +13377,125 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
             f"本篇有 {_nt['high_tier_total']} 条 T3/T4 的命题（{_ids}）—— 它们的价值在于"
             "逼研究侧造梯子把非平凡性降下来（造出来后要重新判档，正文改成"
             "工具在前、结果作推论）；**这一格不拦门**，它是读数"))
+    # ---- R2：审校判词与 open findings 那一格（业主 2026-12-01） -------------------
+    #
+    # 现场：`documents.000001` 判词「有毛病」+ 4 条 open findings，而八格里没有一格读它。
+    # 现在这一格按 `review_verdict_reading` 的 `gate` 三态接进结论：`fail` ⇒ blocker
+    # （`can_close=false`）；`unknown` ⇒ 不改 `can_close`、整份结论落 unknown
+    # （`GATE_READINGS`）；`pass` ⇒ 不拦。判据只有 `review_verdict_reading` 一处。
+    rep.readings["review_verdict"] = _run_reading(
+        rep, "review_verdict", review_verdict_reading, store)
+    _rv = rep.readings["review_verdict"]
+    _rv_gate = dict(_rv.get("gate") or {})
+    if str(_rv_gate.get("state")) == "fail":
+        # 两个码分开：有 open finding 是"审校者点名的毛病还在"；只有「有毛病」判词是
+        # "审校者说它还有毛病，而它就要被交出去"。处置方向不同（前者逐条修，后者要重审），
+        # 所以不合并成一个码。
+        _rv_opens = list(_rv.get("open_findings") or [])
+        rep.findings.append(Finding(
+            "review_verdict",
+            ("review_verdict_open_findings" if _rv_opens
+             else "review_verdict_not_accepted"),
+            "blocker",
+            str(_rv_gate.get("why") or "交付行带着未解决的审校意见")))
+    elif str(_rv_gate.get("state")) == "unknown":
+        rep.findings.append(Finding(
+            "review_verdict", "review_verdict_unreadable", "warning",
+            f"审校判词那一格没查成（{_rv_gate.get('why') or '没给原因'}）⇒ "
+            "不许读成「论文已验收」"))
+    _rv_old = list(_rv.get("superseded_open") or [])
+    if _rv_old:
+        rep.findings.append(Finding(
+            "review_verdict", "review_verdict_superseded_open", "warning",
+            f"{len(_rv_old)} 条 open findings 挂在已被取代的稿件行上（"
+            + "、".join(f"{one.get('doc_id')}·{one.get('finding_id')}" for one in _rv_old[:6])
+            + "）⇒ 旧版不是交付物，所以不拦门；但它们是真的没处置过的意见，"
+            "逐条在 `readings.review_verdict.superseded_open`"))
+    _rv_orphan = list(_rv.get("orphan_open") or [])
+    if _rv_orphan:
+        rep.findings.append(Finding(
+            "review_verdict", "review_verdict_orphan_open", "warning",
+            f"{len(_rv_orphan)} 条 open findings 的 doc_id 在 `documents` 里找不到（"
+            + "、".join(f"{one.get('doc_id')}·{one.get('finding_id')}" for one in _rv_orphan[:6])
+            + "）⇒ 说不清它挂在哪一份交付上：不拦门，但也不许当成没有（"
+              "逐条在 `readings.review_verdict.orphan_open`）"))
+    # ---- R4：收录义务那一格（业主 2026-12-01） -----------------------------------
+    #
+    # 现场：7 条「V 签成立、B 还没收录」的义务开着而 `can_close=true`；其中一条被
+    # `expired` 掉、理由只进事件 note。这一格只读（`v_sign_obligations_reading`），
+    # 所以运行外那一路（`agentflow closing`）也读得到；`fail` ⇒ blocker + 逐条交付风险。
+    rep.readings["v_sign_obligations"] = _run_reading(
+        rep, "v_sign_obligations", v_sign_obligations_reading, store, project_dir)
+    _vo = rep.readings["v_sign_obligations"]
+    _vo_gate = dict(_vo.get("gate") or {})
+    if str(_vo_gate.get("state")) == "fail":
+        rep.findings.append(Finding(
+            "v_sign_obligations", "v_sign_obligations_owed", "blocker",
+            str(_vo_gate.get("why") or "收录义务还开着")))
+    elif str(_vo_gate.get("state")) == "unknown":
+        rep.findings.append(Finding(
+            "v_sign_obligations", "v_sign_obligations_unreadable", "warning",
+            f"收录义务那一格没查成（{_vo_gate.get('why') or '没给原因'}）⇒ "
+            "不许读成「没有欠账」"))
+    _vo_risks = [str(x) for x in (_vo.get("delivery_risk") or [])]
+    if _vo_risks:
+        rep.findings.append(Finding(
+            "v_sign_obligations", "v_sign_obligations_delivery_risk", "warning",
+            f"交付风险 {len(_vo_risks)} 条（逐条点名）：" + "；".join(_vo_risks[:6])
+            + ("…" if len(_vo_risks) > 6 else "")
+            + " ⇒ 这些是『签了而没收录 / 签在废止之后』的欠账：要么让 B 收进去，"
+              "要么写明为什么确实不收录（`expired` 只在『签之前就已废止』时合法）"))
+    # ---- R5：内容级验收接进结论（业主 2026-12-01） -------------------------------
+    #
+    # 改前 `review_acceptance` 只被装进 `conductor.closing` 的返回值：`passed=false`
+    # 四次收工都在，`can_close` 一次都没读过它。现在：
+    #   · 任一判据 `fail` ⇒ 一条 blocker（`review_acceptance_failed`）⇒ `can_close=false`；
+    #   · `unknown` 里「读不成」那一档（`unknown_kind != "input"`）⇒ 整份结论 unknown
+    #     （登记在 `GATE_READINGS`）；「调用方没给入参」那一档（没传成本上限 /
+    #     没有会话身份）只列交付风险 —— 那是调用姿势的缺口，不是交付不合格；
+    #   · `pass` ⇒ 不拦。
+    # 运行外那一路（`agentflow closing`）不传这一格：它拿不到运行内那个 sid，
+    # 传进来只会把整份结论钉成 unknown。那一路照旧把内容级验收单独打出来。
+    if review_acceptance is not None:
+        _ra = dict(review_acceptance) if isinstance(review_acceptance, Mapping) else {}
+        _crit = {str(k): str(v) for k, v in dict(_ra.get("criteria") or {}).items()}
+        _det = {str(k): str(v) for k, v in dict(_ra.get("details") or {}).items()}
+        _kinds = {str(k): str(v) for k, v in dict(_ra.get("unknown_kind") or {}).items()}
+        _fails = sorted(k for k, v in _crit.items() if v == "fail")
+        _unks = sorted(k for k, v in _crit.items() if v == "unknown")
+        _read_unks = [k for k in _unks if _kinds.get(k) != "input"]
+        _input_unks = [k for k in _unks if _kinds.get(k) == "input"]
+        _ra_state = ("fail" if _fails else ("unknown" if _read_unks else "pass"))
+        rep.readings["review_acceptance"] = {
+            "checked": bool(_crit),
+            "passed": bool(_ra.get("passed")),
+            "criteria": _crit, "details": _det,
+            "failed": _fails, "unchecked": _unks,
+            "unknown_kind": _kinds,
+            "gate": {"state": _ra_state, "blocker": bool(_fails),
+                     "why": ("内容级验收未通过：" + "、".join(_fails) if _fails else
+                             ("内容级验收有判据查不成：" + "、".join(_read_unks)
+                              if _read_unks else
+                              ("内容级验收通过（判据全 pass）" if _crit else
+                               "调用方没给内容级验收的读数")))},
+        }
+        if _fails:
+            rep.findings.append(Finding(
+                "review_acceptance", "review_acceptance_failed", "blocker",
+                f"内容级验收有 {len(_fails)} 条判据不通过（"
+                + "、".join(f"{k}（{_det.get(k) or '没给原因'}）" for k in _fails[:6])
+                + "）⇒ 交付的内容层没验过：这不只是「读数」，`can_close` 现在读它。"
+                  "逐条见 `readings.review_acceptance`"))
+        if _read_unks:
+            rep.findings.append(Finding(
+                "review_acceptance", "review_acceptance_unreadable", "warning",
+                "内容级验收有判据没查成（不是通过）："
+                + "、".join(f"{k}（{_det.get(k) or '没给原因'}）" for k in _read_unks[:6])))
+        if _input_unks:
+            rep.findings.append(Finding(
+                "review_acceptance", "review_acceptance_input_gap", "warning",
+                "这些判据没查成是**调用方没给入参**（不是交付不合格，也不折成通过）："
+                + "、".join(f"{k}（{_det.get(k) or '没给原因'}）" for k in _input_unks[:6])))
     return rep
 
 
@@ -12383,6 +13630,15 @@ def machine_feeders(store: Any, *, root_task_id: str = "") -> dict[str, Any]:
     lp-ball-15 的 `t-000047` / `t-000122` 就是被那 3 条 ack 通知挡住的两笔），
     `retire.complete` 是"销完之后干不干净"。有要交付的未消项（`expects=work`）时
     投影仍是不干净（反真空）。
+
+    ## 「待机 + timer」也是同一份事实（2026-12-01，R1）
+
+    投影的候选判据在 2026-12-01 起多读一格 `conductor.retire_state_of`（写口
+    `Secretary.retire` 的静默闸同源）：已落终态、但时钟上还挂着 timer 的节点
+    不进 `would_retire`，而是进 `kept` 并逐字写 `conductor.retire_refusal` 那句
+    "它还会醒过来"。改前投影只读 `retire_ready`（台账 `status`，不看时钟），于是
+    真机 paper-rewrite-2 上收工门说"162 个都会销掉 ⇒ 干净"、final 闸却说"还有 8/163
+    个代理在册"，整趟零交付。
     """
     root = str(root_task_id or "")
     out: dict[str, Any] = {"retire": None, "programs": None, "root": root, "why": "",
@@ -12472,11 +13728,19 @@ def latest_top_level_task_id(store: Any) -> str:
 
 
 def _retire_cell(retire: Any) -> dict[str, Any]:
-    """retire 那个喂参的可读三态（不把整棵树的 `nodes` 抄进结论）。"""
+    """retire 那个喂参的可读三态（不把整棵树的 `nodes` 抄进结论）。
+
+    `count` / `total` 是"还在册几个 / 这一支一共几个节点"（`retire_integrity` 的同名格）。
+    2026-12-01（R1）补这两格：收工读数要能直接读出"6/163 在册"这类话，而不是只在
+    `reason` 的长句里找编号。没查成时两格都是 `None`（不是 0 —— "0/0"会被读成"干净"）。
+    """
     got = dict(retire) if isinstance(retire, Mapping) else {}
-    return {"checked": bool(got.get("checked")), "complete": bool(got.get("complete")),
+    checked = bool(got.get("checked"))
+    return {"checked": checked, "complete": bool(got.get("complete")),
             "projected": bool(got.get("projected")),
-            "state": ("不适用" if not got.get("checked")
+            "count": (int(got.get("count") or 0) if checked else None),
+            "total": (int(got.get("total") or 0) if checked else None),
+            "state": ("不适用" if not checked
                       else ("干净" if got.get("complete") else "不干净")),
             "reason": str(got.get("reason") or ""),
             "auto_retire": dict(got.get("auto_retire") or {})}
@@ -12572,6 +13836,38 @@ def _cell_why(rep: ClosingReport, name: str) -> str:
             if reason:
                 parts.append(reason)
     return "；".join(p for p in parts if p)
+
+
+#: 读数里"能拦的闸"：`readings[<name>]["gate"]["state"]` 是三态
+#: （`pass` / `fail` / `unknown`），`fail` 已经落成 blocker，`unknown` 由
+#: :func:`closing_verdict` 折成 `unknown`（不许读成通过，也不许读成不通过）。
+#:
+#: 为什么登记在读数这一层而不是加进 `DEFAULT_CHECKS`：八格的格表、语义与退出码分布
+#: 是既有契约（`closing.py` 模块 docstring 与 `tests/test_closing_gate.py`），加第九格
+#: 会追溯性改写"收工门几格"。这一格与 `mapping` 同形（读数 + Finding），差别只在
+#: "没查成"也要进结论 —— 所以单列这一张登记表，判据仍然只有一处。
+GATE_READINGS: tuple[str, ...] = ("dependency_face", "review_verdict",
+                                  "v_sign_obligations", "review_acceptance")
+
+
+def gate_unknown_readings(rep: ClosingReport) -> list[dict[str, Any]]:
+    """那些"闸没查成"的读数（`[{name, why}]`；空 = 没有这一档）。
+
+    只读 `readings[name]["gate"]["state"] == "unknown"`；`fail` 不在这一档
+    （它已经由 blocker 落成 fail，结论里 fail 优先 —— 三态不折平）。
+    """
+    out: list[dict[str, Any]] = []
+    for name in GATE_READINGS:
+        got = rep.readings.get(name)
+        if not isinstance(got, Mapping):
+            continue
+        gate = got.get("gate")
+        if not isinstance(gate, Mapping):
+            continue
+        if str(gate.get("state") or "") == "unknown":
+            out.append({"name": name,
+                        "why": str(gate.get("why") or got.get("reason") or "没给原因")})
+    return out
 
 
 def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
@@ -12704,6 +14000,14 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
         reasons.append("这些格没查成：" + "、".join(
             f"{c['check']}（{c['why'] or '没给原因'}）" for c in cells
             if c["status"] == "unknown"))
+    elif gate_unknown_readings(rep):
+        # 读数里的闸（今天只有依赖面那一格）没查成 ⇒ 整份结论 unknown。
+        # 为什么不是"不管它"：那一格是这次专门接进来能拦的闸（"依赖面 0 行要能拦"），
+        # 它没查成时把它当"没有 0 行"就是三态折平（`checked=False` 折成 pass）。
+        # 为什么也不是 fail：没查成不是"查过了、结论是坏"。所以 exit 2 / `can_close=None`。
+        verdict = "unknown"
+        reasons.append("这些闸没查成（没查成不是通过，也不是不通过）：" + "、".join(
+            f"{one['name']}（{one['why']}）" for one in gate_unknown_readings(rep)))
     elif not pass_cells:
         # 四态：八格全是 na（没有 fail / unknown，也没有一格 pass）⇒ 一格都没判过。
         # 甲 规则要求"至少一格 pass"，所以这不是"可以交"；它也不是"被拦住"（没有证据

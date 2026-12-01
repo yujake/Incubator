@@ -1058,6 +1058,15 @@ class Row:
     experiment_negation_kind: str = ""
     experiment_params: str = ""
     experiment_exit_code: int | None = None
+    #: 这一行在台账里的命题号（`stmt:NNNNNN` 的号，不带前缀；非命题行为空）。
+    #:
+    #: 为什么单列一格而不复用 `ledger_id`：`ledger_id` 是「行的第三列」（写表的人填的
+    #: 指针），而"层号 ↔ 台账号"要的是一条「每一行都带、且由框架现读现填」的对应关系
+    #: —— 层标签（`l1` / `thm:l1`）与 `stmt:000010` 必须在一行上同时可见，否则论文
+    #: 里出现的层标签永远只活在正文里（R7 的现场）。这一格与 `ledger_kind` 同一档：
+    #: 由 `fill_ledger_cells` 按台账现读现填，G 手填的值会被盖掉；旧表没有这一键时
+    #: 读成空串（`layer_stmt_reading` 会点名"没有 stmt 号"，不折成"对上了"）。
+    stmt_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """写回 json 的形状（字段顺序固定，diff 才读得懂）。"""
@@ -1112,6 +1121,10 @@ class Row:
             out[EXPERIMENT_PARAMS_FIELD] = self.experiment_params
         if self.experiment_exit_code is not None:
             out[EXPERIMENT_EXIT_FIELD] = int(self.experiment_exit_code)
+        # `stmt_id`（R7）：写在末尾、且只在有值时写 —— 追加在最后保证既有键的位置
+        # 一个都不动（读侧按位置读的那几处不会错位）；旧表没有这一键时读成空串。
+        if self.stmt_id:
+            out["stmt_id"] = str(self.stmt_id)
         return out
 
 
@@ -1391,6 +1404,46 @@ def env_title_of(kind: Any) -> str:
     return ENV_TITLES.get(str(kind or "").strip().lower(), "")
 
 
+def newtheorem_lines(kinds: Iterable[Any] | None = None) -> tuple[str, ...]:
+    """按 kind→环境映射生成导言区的 `\\newtheorem` 声明（G 的配方；空表 = 不猜）。
+
+    这是「G 能不能写出 lemma 环境」这一问的「生成侧」：`ENV_TITLES` 有几档就生成几行
+    （`\\newtheorem{lemma}{Lemma}` 在其中）；摘掉某一档的映射 ⇒ 那一行不再生成 ——
+    反真空判据量的正是这条依赖，而不是一句写死的字符串。
+
+    给了 `kinds` 就只生成那几档（按顺序、去重、认不出的跳过）；不给 = `ENV_KINDS`
+    全量。返回的是「导言区片段」（一行一条），不是整篇文档。
+    """
+    wanted = list(ENV_KINDS if kinds is None else kinds)
+    out: list[str] = []
+    for raw in wanted:
+        kind = str(raw or "").strip().lower()
+        if not kind or kind in out:
+            continue
+        title = env_title_of(kind)
+        if not title:            # 认不出这一档 ⇒ 不生成（不拿别的抬头顶替）
+            continue
+        out.append(f"\\newtheorem{{{kind}}}{{{title}}}")
+    return tuple(out)
+
+
+def environment_block(kind: Any, *, label: Any = "", body: Any = "") -> str:
+    """按 kind→环境映射生成一个定理类环境的 `\\begin{...}` 片段（G 的正文侧）。
+
+    `kind` 必须在 `ENV_TITLES` 里（认不出 ⇒ `ValueError`，不猜一个环境名：猜错会
+    生成一个读者看见的、但对应表里没有的定理类环境）。`label` 给了就带 `\\label{...}`，
+    `body` 原样夹在环境里（不转义：调用方给的是 LaTeX 正文）。
+    """
+    key = str(kind or "").strip().lower()
+    title = env_title_of(key)
+    if not title:
+        raise ValueError(
+            f"`{kind!r}` 没有环境抬头映射（`ENV_TITLES` 里认不出这一档）⇒ "
+            "生成不了环境；先把 kind→环境映射补上（`papermapping.ENV_TITLES`）")
+    head = f"\\label{{{label}}}" if str(label or "").strip() else ""
+    return f"\\begin{{{key}}}{head}\n{body}\n\\end{{{key}}}"
+
+
 def _newtheorem_titles(tex: str) -> dict[str, str]:
     """导言区 `\\newtheorem{名字}{标题}` ⇒ `{名字: 标题第一个词（小写）}`。
 
@@ -1432,25 +1485,219 @@ def environment_titles(rows: Iterable[Row], *, tex: str = "") -> dict[str, Any]:
     为什么按 `row.kind` 找 `declared`：对应表与正文的对齐口径是"环境名 = kind"
     （`_orphan_problems` 按 `(kind, label)` 配），所以 `kind=example` 那一行对的就是
     `\\begin{example}` 与 `\\newtheorem{example}{…}`。
+
+    ## `undeclared`（2026-12-01，R9）：导言区有 `\\newtheorem` 时逐档核
+
+    只有"导言区一个 `\\newtheorem` 都没有"才是三态里的"没查成"（夹具与大部分手稿的
+    环境由文档类直接给）。一旦导言区「声明过任何一个」 `\\newtheorem`，这一格就按
+    "声明过的配方"读：表里用到的每一档（`kind`）都必须在导言区有同名声明 ——
+    缺的那一档进 `undeclared`、`ok=False`（`kind=lemma` 的行而导言区只有
+    `\\newtheorem{theorem}` ⇒ 这一行当场红，而不是"没查成"）。真机 R9 的现场就是
+    正文 7 个 theorem 环境、导言区只声明 theorem，而 MAPPING 里没有 lemma 行 ——
+    这一格让"有 lemma 行、没 lemma 声明"不再静默。
+
+    `needed` 给判据/写侧一份可直接用的导言区片段（`newtheorem_lines`，含 `lemma`）：
+    它不是"建议"，是这张表用到的档按 kind→环境映射算出来的那几行。
     """
     declared_titles = _newtheorem_titles(tex)
+    preamble_declares = bool(declared_titles)
+    needed: list[str] = []
+    needed_kinds: list[str] = []
     items: list[dict[str, Any]] = []
     unknown: list[str] = []
+    undeclared: list[str] = []
     mismatched: list[dict[str, str]] = []
     for row in rows:
         kind = str(row.kind or "").strip().lower()
         title = env_title_of(kind)
         declared = str(declared_titles.get(kind) or "")
-        ok = bool(title) and (not declared or declared == title.lower())
+        # 三态：没有导言区声明可对 ⇒ 这一格不判红（"没查成"不是"印错了"）；
+        # 导言区声明过别的档 ⇒ 这一档没声明就是真的缺（R9）。
+        if not title:
+            ok = False
+        elif declared:
+            ok = declared == title.lower()
+        elif preamble_declares:
+            ok = False
+            if kind not in undeclared:
+                undeclared.append(kind)
+        else:
+            ok = True
+        if kind not in needed_kinds:
+            needed_kinds.append(kind)
+            needed.extend(newtheorem_lines([kind]))
         items.append({"kind": kind, "label": str(row.label or ""),
                       "env_title": title, "declared": declared, "ok": ok})
         if not title:
             unknown.append(kind)
-        elif not ok:
+        elif not ok and declared:
             mismatched.append({"kind": kind, "label": str(row.label or ""),
                                "env_title": title, "declared": declared})
     return {"checked": True, "titles": {k: v for k, v in ENV_TITLES.items()},
-            "rows": items, "unknown": unknown, "mismatched": mismatched}
+            "preamble_declares": preamble_declares,
+            "needed": needed, "rows": items, "unknown": unknown,
+            "undeclared": undeclared, "mismatched": mismatched}
+
+
+#: 正文里"层标签"与台账 `stmt:` 号要能互相找到（R7）的读数字段名。
+LAYER_STMT_FIELD = "stmt_id"
+
+
+def _layer_tag(label: Any) -> str:
+    """把一个 LaTeX label 读成"层标签"：`thm:l1` / `lem:l3` ⇒ `l1` / `l3`。
+
+    为什么取最后一段：层标签在正文里既可能写成 `\\label{thm:l1}`（带命名空间），
+    也可能写成 `\\label{l1}`；两种写法指的是同一层。反过来的映射（层标签 → 行）
+    一律按整条 label 比，只有「报读数的名字」用这个短形态。
+    """
+    text = str(label or "").strip()
+    return text.rsplit(":", 1)[-1] if ":" in text else text
+
+
+def layer_stmt_reading(rows: Iterable[Row], *, tex: str = "") -> dict[str, Any]:
+    """层标签 ↔ `stmt:` 号的「双向」读数（R7 的判据本体）。
+
+    ## 它回答的两问（缺任何一向都不算对上）
+
+    1. 「MAPPING → 正文」：表里每一条定理类行（`STATEMENT_ENV_KINDS`）的 `label`
+       都要在正文里真的有一个环境（`body_envs` 的 `label`），并且这一行要带
+       `stmt_id`（框架按台账现读现填的那一格）；
+    2. 「正文 → MAPPING」：正文里每一个定理类环境的 `label` 都要在表里有一行。
+
+    两问分开记（`rows_without_body` / `body_without_row`）：一个是"表里写了正文没有"，
+    一个是"正文写了表里没有"，修法不同。`missing_stmt_id` 单独一列 —— 它是"层标签
+    只活在正文里、指不回台账号"的那一档（旧表没有 `stmt_id` 键时全部落这里；
+    真机 `paper-rewrite-2` 的 7 行就是这样，读书里点得出 `l1 / l3 / l7`）。
+
+    ## 三态
+
+    `checked=False` 只有"没有正文可读"这一档（`tex` 空）：没查成不是"都对上了"。
+    其余情况都是查过了：`state ∈ {ok, mismatch}`。
+
+    返回键：`checked` / `state` / `why` / `body_labels` / `row_labels` /
+    `missing_stmt_id` / `rows_without_body` / `body_without_row` / `rows_without_label`。
+    `missing_stmt_id` 每项带 `label` / `layer` / `ledger_id` / `why`（点名到层标签）。
+    """
+    items = list(rows)
+    out: dict[str, Any] = {
+        "checked": bool(str(tex or "").strip()), "state": "mismatch", "why": "",
+        "body_labels": [], "row_labels": [], "missing_stmt_id": [],
+        "rows_without_body": [], "body_without_row": [], "rows_without_label": [],
+    }
+    if not out["checked"]:
+        out["why"] = ("正文读不到（`tex` 是空的）⇒ 层标签与表行的对应没查成"
+                      "（没查成不是「都对上了」）")
+        return out
+    envs = [e for e in body_envs(str(tex))
+            if str(e.kind or "").strip().lower() in STATEMENT_ENV_KINDS]
+    body_labels = [str(e.label) for e in envs if str(e.label or "").strip()]
+    out["body_labels"] = body_labels
+    stmt_rows = [r for r in items
+                 if str(getattr(r, "kind", "") or "").strip().lower() in STATEMENT_ENV_KINDS]
+    out["row_labels"] = [str(r.label) for r in stmt_rows if str(r.label or "").strip()]
+    for row in stmt_rows:
+        label = str(row.label or "").strip()
+        if not label:
+            out["rows_without_label"].append({
+                "kind": str(row.kind), "ledger_id": str(row.ledger_id),
+                "why": "这一行没有 `label` ⇒ 正文与表之间没有可对的标签"})
+            continue
+        sid = str(getattr(row, LAYER_STMT_FIELD) or "").strip()
+        if not sid:
+            out["missing_stmt_id"].append({
+                "label": label, "layer": _layer_tag(label),
+                "ledger_id": str(row.ledger_id),
+                "why": (f"层标签 `{_layer_tag(label)}` 没有 `{LAYER_STMT_FIELD}` 那一格 ⇒ "
+                        "它只活在正文/表行的 label 里，指不回台账号（`ledger_id` 是另一格："
+                        "它说「这一行指哪条台账」，不是说「层标签对应的 stmt 号」）")})
+        if label not in body_labels:
+            out["rows_without_body"].append({
+                "label": label, "layer": _layer_tag(label),
+                "ledger_id": str(row.ledger_id),
+                "why": f"表里有 `{label}`，正文里没有这个环境（或它的 label 拼法不同）"})
+    row_labels = set(out["row_labels"])
+    for label in body_labels:
+        if label not in row_labels:
+            out["body_without_row"].append({
+                "label": label, "layer": _layer_tag(label),
+                "why": f"正文里有 `{label}`，对应表里没有这一行"})
+    bad = (out["missing_stmt_id"] or out["rows_without_body"]
+           or out["body_without_row"] or out["rows_without_label"])
+    out["state"] = "mismatch" if bad else "ok"
+    if not bad:
+        out["why"] = (f"正文 {len(body_labels)} 个定理类环境与表里 {len(stmt_rows)} 行双向对上，"
+                      "每行都带台账号")
+    else:
+        out["why"] = (f"正文 {len(body_labels)} 个环境 / 表里 {len(stmt_rows)} 行："
+                      f"没有 stmt 号 {len(out['missing_stmt_id'])} 行、"
+                      f"表有正文没有 {len(out['rows_without_body'])} 行、"
+                      f"正文有表没有 {len(out['body_without_row'])} 行")
+    return out
+
+
+#: C 的证明链报告在 `analysis_reports.kind` 里唯一合法的取值（R8）。
+#:
+#: 只有 `proof_chain` 一档：它是 `schema.REPORT_KINDS` 里那一档，也是 C 的
+#: `proof_chain` 动作 / `proof_path.plan_report` 实际登记的那一档。
+#:
+#: 2026-12-01（S7）删掉了 `proof_path` 这个别名。现场：读侧把
+#: `("proof_chain", "proof_path")` 两档都算"证明链报告存在"，而 `proof_path`
+#: 没有任何写者 —— `schema.REPORT_KINDS` 不收它、`analysis.register_report` 的
+#: enum 不收它、C 的动作表也没有这一档，`AnalysisReport.persist` 会当场拒。于是
+#: 一张历史 `proof_path` 行就能让 R8 的读数变绿，而这一批要的"派 C 核链"其实
+#: 没发生；M 照教法去要求 `kind="proof_path"` 又会被工具 enum 拒。读侧只认写侧
+#: 真能产出的名字，才谈得上"有 = 派过"（判据：`tests/test_lemma_entry_from_f.py` 的 e/g）。
+PROOF_CHAIN_REPORT_KINDS: tuple[str, ...] = ("proof_chain",)
+
+
+def proof_chain_report_reading(workspace_root: str | Path) -> dict[str, Any]:
+    """`analysis_reports` 里有没有 C 的证明链报告（R8 的读数）。
+
+    判据只问一件事：`kind == "proof_chain"` 的行有没有。「没有 = 没派」：
+    C 的写口只有 `analysis.register_report` 一个（`tools/analysis_tools.py`，
+    `roles=("C",)`），一条报告都没登记 ⇒ 这一趟没有人让 C 交过证明链。
+
+    历史档 `proof_path` 不算（2026-12-01 S7）：那一档没有写者，历史行不能当
+    "派过"的凭据；要它就去把那一行改登记成 `proof_chain`。
+
+    三态：
+    - `state="present"`：有那一行（`report_ids` 点名是哪一份）；
+    - `state="absent"`：台账读得到、确实一条都没有（"查过了、没有"）；
+    - `state="unreadable"` + `checked=False`：`data/analysis_reports.json` 在盘上却
+      读不成（"没查成"），不许折成 `absent`。
+
+    `why` 写清是哪一档，读的人不必去猜。返回 `{checked, state, reports,
+    proof_chain, report_ids, why}`。
+    """
+    out: dict[str, Any] = {"checked": True, "state": "absent", "reports": 0,
+                           "proof_chain": 0, "report_ids": [], "why": ""}
+    name = str((S.TABLES.get("analysis_reports") or {}).get("file") or "")
+    path = Path(str(workspace_root or "")) / "data" / name if name else Path("")
+    if not name or not path.is_file():
+        out["why"] = ("`data/analysis_reports.json` 不在盘上 ⇒ 一份 C 报告都没有"
+                      "（这是「查过了、没有」，不是「没查成」）—— 证明链没派 C 核过")
+        return out
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        out.update(checked=False, state="unreadable",
+                   why=(f"`data/analysis_reports.json` 读不成"
+                        f"（{type(exc).__name__}: {exc}）⇒ 有没有证明链报告「没查成」"
+                        "（没查成不许折成「没有」）"))
+        return out
+    rows = [r for r in (payload.get("rows") or []) if isinstance(r, Mapping)]
+    chain = [r for r in rows
+             if str(r.get("kind") or "").strip().lower() in PROOF_CHAIN_REPORT_KINDS]
+    out.update(reports=len(rows), proof_chain=len(chain),
+               report_ids=[str(r.get("report_id") or "") for r in chain[:8]],
+               state="present" if chain else "absent")
+    out["why"] = (f"`analysis_reports` {len(rows)} 行里有 {len(chain)} 条证明链报告"
+                  f"（{PROOF_CHAIN_REPORT_KINDS}）"
+                  if chain else
+                  f"`analysis_reports` {len(rows)} 行里没有 `kind=proof_chain` 那一行 ⇒ "
+                  "C 没有被派过「证明链核一遍」（历史档 `proof_path` 不算：那一档没有写者）")
+    return out
+
 
 
 def _env_where(env: BodyEnv) -> str:
@@ -2241,10 +2488,17 @@ def fill_ledger_cells(ledger_root: str | Path,
         cells = ledger_cells(target, row.proof_no,
                              review_ledger=_review_ledger_of(resolved, states),
                              table=str(resolved["table"]) if resolved["ok"] else "statements")
+        # `stmt_id`（R7）：命题行的台账号由这一次现读给出 —— 与 `ledger_kind` 同一档
+        # （写侧按台账现读现填，G 手填的值会被盖掉）。非命题行没有"层号 ↔ 台账号"
+        # 这一问 ⇒ 空串（不是"查不到"）。
+        stmt_id = (str(resolved.get("row_id") or "")
+                   if (resolved.get("ok")
+                       and str(resolved.get("table") or "") == "statements") else "")
         out.append(replace(row, ledger_kind=cells[LEDGER_KIND_FIELD],
                            reviewed=cells[REVIEWED_FIELD],
                            optimized=cells[OPTIMIZED_FIELD],
-                           proof_source=cells[PROOF_SOURCE_FIELD]))
+                           proof_source=cells[PROOF_SOURCE_FIELD],
+                           stmt_id=stmt_id))
     return out
 
 
@@ -3419,7 +3673,10 @@ def parse_rows(payload: Any) -> tuple[list[Row], list[dict[str, Any]]]:
                             item.get(EXPERIMENT_NEGATION_FIELD) or "").strip(),
                         experiment_params=str(item.get(EXPERIMENT_PARAMS_FIELD) or "").strip(),
                         experiment_exit_code=(int(raw_exit) if isinstance(raw_exit, int)
-                                              and not isinstance(raw_exit, bool) else None)))
+                                              and not isinstance(raw_exit, bool) else None),
+                        # 层号 ↔ stmt 号（R7）：旧表没有这一键 ⇒ 空串（读侧点名"没有
+                        # stmt 号"，不拿 ledger_id 冒充 —— 两者是不同的两格）。
+                        stmt_id=str(item.get("stmt_id") or "").strip()))
     return rows, problems
 
 
@@ -7325,6 +7582,15 @@ def mapping_reading(project_root: str | Path, *,
     # 六类环境"该印什么抬头"的读数（纯读，不进 problems）：`kind=example` 的行要在
     # 正文里印成 Example —— 这一格把"该印什么"与"导言区真声明成什么"逐行摆在一起。
     reading["environments"] = environment_titles(rows, tex=tex_text)
+    # 层标签 ↔ `stmt:` 号的双向读数（R7）：表里每行的 `label` 与正文环境的 `label`
+    # 必须互相找得到，且每一行要带框架现读现填的 `stmt_id`。它是读数（与
+    # `kind_gap` / `theorem_unsigned` 同族），不进 `problems`、不改 `state`：
+    # 存量论文包（旧表没有 `stmt_id` 键）要能照读，判红的是调用方 / 判据。
+    reading["layer_stmt"] = layer_stmt_reading(rows, tex=tex_text)
+    # C 的证明链报告有没有（R8）：没有 = 没派（`analysis_reports` 里没有
+    # `kind=proof_chain` 那一行；历史档 `proof_path` 不算，见 S7）。同族：纯读，
+    # 不进 problems。
+    reading["proof_chain_report"] = proof_chain_report_reading(workspace)
     # 正文读不完（成环 / 超深 / \\input 指的文件读不到）与表无关，但它决定了
     # "正文里有没有这个环境"这一格能不能信 —— 所以它与表的问题一起进 problems。
     problems += body_problems

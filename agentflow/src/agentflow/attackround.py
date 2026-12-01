@@ -98,9 +98,11 @@ PRODUCT_SPECS: dict[str, str] = {
         "**前提步**才可以声明成前提（`assumption: true`）；**推导步声明成前提 = 这一步没做**"
         "（V 会按这个读）："
         "**缝是正确的事实变成错误证明的地方**，不许用措辞跳过去。"
-        "可选 `kind`：这一条命题的种类标签（theorem / lemma / proposition / corollary / "
-        "conjecture / example）—— 玩具例子写 `example`（业主 2026-11-07：它只是给人看的标签，"
-        "处理与普通命题一致）。给了就落进手稿头的 `- 命题类型：`、等级仍按凭据算；不给就照旧。"),
+        "可选 `proposition_kind`：这一条命题的种类标签（theorem / lemma / proposition / "
+        "corollary / conjecture / example）—— 玩具例子写 `example`（业主 2026-11-07：它只是"
+        "给人看的标签，处理与普通命题一致）。给了就落进手稿头的 `- 命题类型：`、等级仍按"
+        "凭据算；不给就照旧。**注意它不叫 `kind`**：`kind` 在这一份产物里是产物类别"
+        "（proof / reduction 那一格），一个键只有一种意思。"),
     "dead_end": (
         "这一轮走不下去。要给受控 `reason`（" + "、".join(DEAD_END_REASONS) + " 之一）、"
         "`evidence`（哪一步不行）、`best_partial`（已证的引理／缩小的范围／排除的法，"
@@ -121,6 +123,40 @@ PRODUCT_MENU: str = " / ".join(f"`{name}`" for name in PRODUCT_SPECS)
 #: `dead_end` 是"这一轮走不下去"的自述 —— 两者都不是"手稿"，没有"落稿"这一层。
 #: 它们照旧走框架那一轮自己产出的老路（不给 `product` 的老路一个字没变）。
 HANDED_PRODUCT_KINDS: tuple[str, ...] = ("proof", "reduction")
+
+#: `attack.step(product=…)` 里声明「这一条命题的种类」的那一格（2026-12-01 R9 入口）。
+#:
+#: 为什么不复用 `kind`：`kind` 在这一份 schema 里已经占给了产物类别
+#: （`HANDED_PRODUCT_KINDS`：proof / reduction）。一个键只许有一个意思 ——
+#: F 写 `"kind": "lemma"` 会被参数门按产物类别拒，而写 `"kind": "proof"` 又无处
+#: 声明引理。所以命题种类另开一格，名字按 `schema.STATEMENT_PROPOSITION_KINDS`
+#: 的同一根轴取（`proposition_kind`），词表就是那一份（`theorem` / `lemma` / …）。
+HANDED_PROPOSITION_KIND_KEY: str = "proposition_kind"
+
+#: 命题种类那一格的受控词表：唯一来源是 `schema.STATEMENT_PROPOSITION_KINDS`
+#: （数据契约的真身；与 `secretary.PROPOSITION_KINDS` 逐字相同，由
+#: `tests/test_b2d_kind_vocabularies.py` 钉住）。这里不另抄一份字面量。
+HANDED_PROPOSITION_KINDS: tuple[str, ...] = tuple(_S.STATEMENT_PROPOSITION_KINDS)
+
+
+def proposition_kind_problem(raw: Any) -> str:
+    """`proposition_kind` 那一格的受控判据（空串 = 合格，三态不折平）。
+
+    为什么校验在 `attackround` 这一层：`parse_round`（框架自己那一轮）与
+    `agent_f.core.parse_handed_product`（交进来那一份）都要读同一格 —— 两处各写一份
+    判据必然漂，而漂了的那天是"提示词说能写、工具门按另一个名单拒"。
+    """
+    if raw is None:
+        return ""
+    if not isinstance(raw, str):
+        return (f"`{HANDED_PROPOSITION_KIND_KEY}` 必须是字符串，收到 "
+                f"{type(raw).__name__}（它写命题种类：{list(HANDED_PROPOSITION_KINDS)} 之一或空串）")
+    text = raw.strip().lower()
+    if not text or text in HANDED_PROPOSITION_KINDS:
+        return ""
+    return (f"`{HANDED_PROPOSITION_KIND_KEY}` 必须是 {list(HANDED_PROPOSITION_KINDS)} 之一"
+            f"或空串，收到 {raw!r} —— 它是命题种类（这一条长什么样），不是产物类别"
+            f"（产物类别写在 `kind`：{' / '.join(HANDED_PRODUCT_KINDS)}）")
 
 
 #: `attack.step(product=…)` 的参数面（工具层与 `specs/f.py` 的动作表共用这一处）。
@@ -149,6 +185,20 @@ HANDED_PRODUCT_SCHEMA: dict[str, Any] = {
                 "description": (
                     "这一份的档：`proof` = 逐步论证（给 `steps`）；`reduction` = 把目标"
                     "归约成 1–3 条新子目标（给 `new_subgoals` 与 `reason`）。"),
+            },
+            # 2026-12-01（R9 入口）：命题种类另开一格。`kind` 已经是产物类别，一个键
+            # 只许有一个意思（业主 2026-11-17：「两者不许混用一个键」）。这一格只在
+            # `kind=proof` 那一档有意义：它给手稿头 `- 命题类型：`，B 收 V 签之后按它落
+            # `statements.kind`。词表同 `secretary.PROPOSITION_KINDS`。
+            HANDED_PROPOSITION_KIND_KEY: {
+                "type": "string",
+                "enum": list(HANDED_PROPOSITION_KINDS),
+                "description": (
+                    "`kind=proof` 的这一条命题的种类（可选）：下层的引理写 `lemma`、"
+                    "主定理写 `theorem`（其余还有 proposition / corollary / conjecture / "
+                    "example）。给了就落进手稿头的 `- 命题类型：`，B 收 V 签之后按它落 "
+                    "`statements.kind`；**不给就按 `conjecture` 落**（证据齐了只会被抬成 "
+                    "`theorem`）。它**不是** `kind`：`kind` 是产物类别（proof / reduction）。"),
             },
             # 2026-11-13（业主裁定 B）：proof 档必填；description 随 p281 落（工具参数门
             # 先认类型，否则 `attack.step` 在参数门就拒，
@@ -495,6 +545,15 @@ def parse_round(text: str) -> dict[str, Any]:
         # 读数（不是判据）：把"前提步"与"推导步被声明成前提"分开交回去 ——
         # 后者一进 `history` 的 `product_detail`，下一轮谁读这一轮都看得见。
         out["problems"] = [str(s["problem"]) for s in out["steps"] if s.get("problem")]
+        # 命题种类（可选）：2026-11-07 起它是"给人看的标签"，2026-12-01（R9）起它也是
+        # 引理层能被登记成 lemma 的唯一入口。与 `parse_handed_product` 同一格、同一判据
+        # （`proposition_kind_problem`）—— 两处各写一份名单就必然漂。
+        declared_kind = got.get(HANDED_PROPOSITION_KIND_KEY)
+        kind_problem = proposition_kind_problem(declared_kind)
+        if kind_problem:
+            raise RoundError(kind_problem)
+        if str(declared_kind or "").strip():
+            out[HANDED_PROPOSITION_KIND_KEY] = str(declared_kind).strip().lower()
     elif product == "counterexample_request":
         spec = got.get("script_spec")
         if not isinstance(spec, Mapping):
@@ -605,122 +664,6 @@ def inherit_defects(round_row: Mapping[str, Any], *, clean_ids: Iterable[str]) -
     return out
 
 
-#: 预算读数读不到时要说的话。
-#:
-#: 它是"一处口径"而不是"两处措辞"：代码侧（F 写进 `why_strategy` 与返回值的
-#: `budget_reading.why`）与提示词侧（`agent_prompts.ROLE_BRIEFS["E"].policy`）
-#: 引用的是这一个常量 —— 哪一处被改成别的说法，
-#: `tests/test_agent_f_inference.py::test_p09_the_framework_written_why_strategy_carries_the_same_sentence`
-#: 就会红。
-#:
-#: 为什么不能写成"那时按最保守的做法办"（提示词里曾经就是那个方向）：
-#: 读不到不等于不许花。把"读数缺失"折成"全局停摆"是相反的方向，
-#: 而且那正是本项目最贵的缺陷形态（把 null 与 0 折成同一个值）。
-BUDGET_UNREADABLE_NOTE = (
-    "代价读数读不到时如实说读不到；那是「读不到」，不是「没有代价」，"
-    "也不因此把所有的路都堵死"
-)
-
-#: 读数读不到时，钱由谁管（写成常量，好让"证据"本身可被引用与断言）。
-#:
-#: 只点符号名、不点行号：行号在这棵树里几十分钟就漂，且没有任何判据在读它们
-#: （唯一的读者是 `why` 字符串里那几条文件名断言，行号漂了它照样绿）。
-#: 现在由 `tests/test_agent_f_inference.py::test_p09_the_guard_note_names_live_symbols`
-#: 逐符号证明：`Conductor._meter_guard` 与 `policy.check` 都还在，且行号不许回来。
-BUDGET_GUARD_NOTE = (
-    "钱仍由全局预算守卫管：conductor.py 的 `Conductor._meter_guard`（`[4a]` 开工前守卫，"
-    "`guard()` 在写 running 行之前跑）与 policy.py 的 `policy.check` 判出的 "
-    "budget_exceeded / usd_budget 那一档"
-)
-
-#: 预算读数的真源为什么还没接上（缺口登记：不许"永远 unknown 但没人说"）。
-#:
-#: 缺的上下文是当前这一次召唤的 `task_id`：`conductor.py:1140-1144` 把它交给了后端，
-#: `agent_loop.py:2652-2656` 的循环也拿得到，但工具层拿不到 ——
-#: `tools/base.py:1304-1313` 的 `ToolRegistry.call` 没有任务上下文的形参，
-#: 于是 `tools/attack_tools.py:281-300` 的 `_agent_for(store)` 只有 `store`。
-BUDGET_GAP_NOTE = (
-    "真源还没接上：工具路径拿不到当前这一次召唤的 task_id"
-    "（缺的是这个上下文：tools/base.py:1304 的 ToolRegistry.call 没有任务上下文的形参，"
-    "tools/attack_tools.py:281-300 的 _agent_for(store) 只能拿到 store）"
-    "⇒ 注入点暂时没有值可注入；它是残余集 R1 的「P-09 粒度口径」的前置"
-    "（记账粒度是召唤级：tokenmeter.py:250-286 的 usd_for / usd_reading 都以 task_id 为键）"
-)
-
-
-def pre_spend_gate(*, goal: str, testable: str = "", deps_refuted: Sequence[str] = (),
-                   tried_strategies: Sequence[str] = (), budget_left_usd: float | None = None,
-                   ) -> dict[str, Any]:
-    """花钱之前的确定性闸门（I9 + 已批准的第 3 条：先做便宜的证伪）。
-
-    返回 `{"spend": bool, "reasons": [...], "checks": {...}}`：`spend=False` 时调用方
-    不许发模型调用（省下的钱正是这一层要省的）。每一条都是盘上/参数里就有的事实，
-    不需要模型参与。
-    """
-    checks: dict[str, Any] = {}
-    reasons: list[str] = []
-    checks["goal_nonempty"] = bool(str(goal or "").strip())
-    if not checks["goal_nonempty"]:
-        reasons.append("子目标为空 ⇒ 先让 D/M 把它说清楚（这一轮不该花钱）")
-    checks["testable_given"] = bool(str(testable or "").strip())
-    if not checks["testable_given"]:
-        reasons.append("子目标没有可检验形式（`testable` 空）⇒ 先落 `needs_evidence` 并写清为什么")
-    refuted = [str(x) for x in deps_refuted]
-    checks["deps_refuted"] = refuted
-    if refuted:
-        reasons.append(f"引到的命题里有已被作废/反驳的：{refuted} ⇒ 先把依赖换掉再花这一轮的钱")
-    tried = {str(x) for x in tried_strategies}
-    remaining = [s for s in STRATEGIES if s not in tried]
-    checks["strategies_tried"] = {
-        "tried": sorted(tried), "remaining": remaining, "exhausted": not remaining,
-        # 代价读数：这句话是读数，不是否决 —— 见下面那段边界说明。
-        "note": (f"{len(STRATEGIES)} 招里试过 {len(tried)} 招、还剩 {len(remaining)} 招"
-                 + ("（已穷尽：再试只能是同一批招）" if not remaining else "")),
-    }
-    # ---- 计数不否决花钱。
-    #
-    # 这里曾经写 `checks["all_strategies_tried"] = len(set(tried)) >= len(STRATEGIES)`
-    # 并把它写进 `reasons` ⇒ `spend=False`。那是"该模型抉择的事被写死成一个死旋钮"：
-    # 九招试完该不该再花一轮（换子目标 vs 再试同一批招）是代价判断，不是事实。
-    # 现在它只是一条读数（`strategies_tried`：试过哪几招 / 还剩哪几招 / 是否穷尽、
-    # 以及一句代价读数），由 F 自己按代价裁量并把裁量写进 `why_strategy`（留痕）。
-    #
-    # 上面四条检查（空目标 / 没有可检验形式 / 引到已作废的命题 / 预算耗尽）照旧是事实，
-    # 仍然 `spend=False` —— 删它们会让"缺定义也去花钱"，那不是同一条裁定管的事。
-    checks["budget_known"] = budget_left_usd is not None
-    if budget_left_usd is not None:
-        checks["budget_ok"] = float(budget_left_usd) > 0
-        if not checks["budget_ok"]:
-            reasons.append("预算已耗尽 ⇒ 一轮都不许再开（如实写进交付，不许静默截断）")
-    return {"spend": not reasons, "reasons": reasons, "checks": checks}
-
-
-def budget_decision(*, cost_usd: float, cap_usd: float | None, spent_usd: float = 0.0) -> dict[str, Any]:
-    """I16：超上限的一轮要显式阻塞（`too_large`），不许静默截断。
-
-    "拆子目标"是编排方（M/D）的活，这一层不自己切 —— 所以它只回一个状态与一句人话，
-    让调用方把它如实写进计划历史。
-    """
-    if cap_usd is None:
-        return {"status": "unbounded", "note": "没有上限：按调用方自己的预算四键管"}
-    projected = float(spent_usd) + float(cost_usd)
-    if projected > float(cap_usd):
-        return {"status": "too_large",
-                "note": (f"这一轮预计 ${projected:.4f} 超过上限 ${float(cap_usd):.4f} ⇒ "
-                         "如实阻塞（`too_large`），**不截断**这一轮；要拆子目标请找 M/D —— "
-                         "拆解是编排方的活，不是 F 的"),
-                "projected_usd": round(projected, 6)}
-    return {"status": "ok", "projected_usd": round(projected, 6)}
-
-
-def pick_parallel_routes(n: int, *, tried: Sequence[str] = ()) -> list[str]:
-    """已批准的第 6 条：同轮跑不同策略的多路（先挑没试过的），避免"多路=同一招三遍"。"""
-    want = max(0, int(n))
-    tried_set = {str(x) for x in tried}
-    fresh = [s for s in STRATEGIES if s not in tried_set]
-    return (fresh or list(STRATEGIES))[:want]
-
-
 def dead_end_row(*, strategy: str, reason: str, evidence: str,
                  best_partial: Sequence[Mapping[str, Any]],
                  why_strategy: str = "") -> dict[str, Any]:
@@ -798,3 +741,15 @@ def selftest() -> int:
 
 if __name__ == "__main__":  # pragma: no cover - 自检入口
     raise SystemExit(selftest())
+
+
+# 预算与花钱前闸门那一族在拆分件里（2026-12-01，SPLIT4）：宿主末尾按名字回引，
+# `selftest` 的调用点与公开面一个字没变。
+from .attackround_budget import (  # noqa: F401 — 实现在 attackround_budget.py
+    BUDGET_GAP_NOTE,
+    BUDGET_GUARD_NOTE,
+    BUDGET_UNREADABLE_NOTE,
+    budget_decision,
+    pick_parallel_routes,
+    pre_spend_gate,
+)

@@ -278,8 +278,7 @@ class HandoffMixin:
                                           manuscript: str = "",
                                           body_sha: str = "",
                                           reserve: bool = False,
-                                          proof_text: str = "",
-                                          allow_definition_rows: bool = False
+                                          proof_text: str = ""
                                           ) -> dict[str, Any]:
         """收方读稿登记：把一份手稿的依赖段落成那条在册命题的 `dependencies` 行。
 
@@ -382,9 +381,7 @@ class HandoffMixin:
                         out=out, manuscript=manuscript, group=group_no):
                     return out
                 body = {"deps": groups, "proof_no": group_no}
-                steps = self._resolve_write_steps(
-                    tx, body, out, groups,
-                    allow_definition_rows=bool(allow_definition_rows))
+                steps = self._resolve_write_steps(tx, body, out, groups)
                 if steps is None:
                     return out
                 # 号盖在已解析的步骤上：手稿依赖段那一路 `used_by` 尾巴与

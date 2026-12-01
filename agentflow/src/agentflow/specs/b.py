@@ -259,14 +259,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
                                      "三列必填："
                                      "`| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |`"
                                      "（路径号是第四列，由 B 收录时分配、不进稿）。"
-                                     "被引命题必须在册、且等级站到 `pre_theorem` 及以上"
-                                     "（不够 ⇒ 整笔受控拒绝 `citation_below_proof_review` 并点名；"
-                                     "等级算不出来 ⇒ 也不放行）。缺列 / 列数不对 / 命题号或路径号"
-                                     "形状不对 ⇒ 整笔受控拒绝 `dependency_section_unreadable` 并"
-                                     "点明第几行。**手稿里没有这一节而证明正文引用了在册命题 ⇒ "
-                                     "整笔受控拒绝 `dependency_section_missing`**（依赖面必须写进"
-                                     "手稿，B 按它入库；补上那一节再交）—— 一条在册引用都没有的"
-                                     "自足证明不适用这一条（`deps_missing=not_applicable`，不拒收）"},
+                                     "被引命题必须在册、且等级站到 `pre_theorem` 及以上（不够 ⇒ 整笔受控拒绝 `citation_below_proof_review` 并点名；等级算不出来 ⇒ 也不放行）。**概念 / 定义是合法依赖**（业主 2026-12-01：「明确：概念是合法依赖」）：没有等级轴，只核在册 ∧ active，落表的 `kind` 记 `definition` —— 不是「把概念当定理引」（后者仍按命题那一档判）。"
+                                     "缺列 / 列数不对 / 命题号或路径号形状不对 ⇒ 整笔受控拒绝 `dependency_section_unreadable` 并点明第几行。"
+                                     "**手稿里没有这一节而证明正文引用了在册命题 / 概念 / 定义 ⇒ 整笔受控拒绝 `dependency_section_missing`**（补上那一节再交）；空表只在正文确实一次在册引用都没有时才是合法声明（不拿「没查」顶「没有引用」）"},
                 "doc_id": {**_S, "description":
                            "origin='own_result' 时与 line_range **二者必居其一**：我方稿件那一行的 id。"
                            f"**格式：{S.ID_DIGITS} 位十进制字符串（如 \"{S.format_id(0)}\"；旧数据里的 4 位号仍可读）** —— 写成 \"doc:0000\" 会被拒"},
@@ -286,22 +281,27 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # 两件效果轴都是 `write_local`（land 只写盘上那份稿；ingest 只写既有三个写口），外部轴 none。
     ActionSpec(
         "B", "land_manuscript",
-        "把一条**已登记**命题的某一版证明落成 `manuscripts/B/b-proof-<B稿号>.md`（只写文件，不写台账；"
+        "把一条**已登记**命题的某一版证明落成 `manuscripts/B/b-proof-<B稿号>.md`（写这份稿，"
+        "以及它 `## 依赖` 段对应的台账 `dependencies` 边；**命题行不动**；"
         "同一份正文重放 ⇒ `preserved=true`、一个字节不动）。**稿号是 B 自己的号段**（六位号，"
         "与命题号 / 计划号都无关）：新写路径**不产生 `-p<N>`** —— 同一命题的第二份证明是"
         "**另一份稿**（另一个 B 稿号），不是同一份稿的第 N 个版本。这是「先拿签」"
         "那条正路的第一步：落稿 → 派 V 审这一份稿（`V.verify_proof` 带 `proof_manuscript`）→ 再用 "
         "`own.ingest_manuscript` 按位置收录。**命题拿已经登记的**（`statement_full` 可以不给，"
-        "框架从台账那一行取）；稿名由号拼出，不接受调用方给路径。",
+        "框架从台账那一行取）；稿名由号拼出，不接受调用方给路径。"
+        "**改写不是把依赖面抹掉**：来源稿（`source_manuscript`）的 `## 依赖` 段会被原样带进 "
+        "B 稿；要补/换依赖面就显式给 `dependencies`。",
         _obj({
             "statement_id": {**_S, "description": "这条命题的号（必须已经在册；没有号 ⇒ 先登记）"},
             "proof_text": {**_S, "description": "这一版证明正文（逐字）。作者交内容、框架渲染落稿；与在册那一版不同时旧正文进 `proof_history`、旧签按 sha 现算成 stale"},
             "statement_full": {**_S, "description": "可以不传：不传就取在册那一行的命题正文（业主 2026-11-07：「命题拿已经登记的待优化的」）"},
             "label": {**_S, "description": "可选：只在台账那一行没有 label 时用；传了也不洗名（洗名仍归登记那一笔）"},
-            "source_manuscript": {**_S, "description": "可选：来源稿路径（页头元信息从它读；没有就按台账与入参渲染）"},
+            "source_manuscript": {**_S, "description": "可选：**来源稿路径**（工作区相对；页头元信息与 `## 依赖` 段都从那份稿的正文读，原样带进 B 稿；读不到 ⇒ 受控拒 `source_manuscript_unreadable`，不会静默落成空表）"},
+            "dependencies": {**_ARR_OBJ,
+                             "description": "可选：**把依赖面带过去**（B 的补依赖面动作）。一行一条 `{stmt_id, quote, step}`（`stmt` 也认）；给了它优先于来源稿那一节。行进 B 稿的 `## 依赖` 段，同时由秘书落成台账 `dependencies` 边（回执 `dependencies.rows` / `.written` / `.duplicates`）。不要求非空：空表是合法声明 —— 但正文引了在册命题时不许留空表（收工门按 `dependency_face` 拦）。"},
             "if_match_sha256": {**_S, "description": "可选（并发纪律）：我以为目标稿现在的正文 sha 是它；不符 ⇒ 受控拒 `stale_target`、一个字节都不写"},
         }, ("statement_id", "proof_text")),
-        "dict（ok / path / written / preserved / signed / sha256 / sha / why）",
+        "dict（ok / path / written / preserved / signed / sha256 / sha / why / dependencies（rows / written / duplicates / source）/ source_manuscript_reading（kind：path / body / absent / unreadable））",
         side_effect="write_local", handler_name="land_manuscript", external="none",
     ),
 

@@ -112,6 +112,11 @@ def reconcile_citation_checks(checks: Sequence[Mapping[str, Any]],
       :func:`evidence_kind_admissible`（禁止词表从 `schema.EVIDENCE_KINDS` 现算）；
     - 被引命题不在册（`statement_missing`）⇒ 若 V 写了 `consistent` / `weaker`，
       改判 `unknown`（它读不到的那条命题，判不了"一致"；这一格不许凭印象签字）；
+    - 概念 / 定义（材料里 `dependency_class` 落在
+      `depsection.DEP_CLASSES_NOT_PROPOSITION`）没有等级轴：它们不可引时缺的是
+      "在册 ∧ active"，不是等级。材料给的 `admissible` 已经由
+      `depsection.non_proposition_dependency_ok` 现算，这里只在它为假时改判并如实
+      说"不在册 / 不是 active"，不冒充"档位低于门槛"；
     - V 多给的（材料里没有那条被引命题）仍然交回去，但标 `in_material=False`：
       它不是这一份证明登记的引用，不计入挡不挡签字（挡签字只认材料里的那几条）。
     """
@@ -150,9 +155,19 @@ def reconcile_citation_checks(checks: Sequence[Mapping[str, Any]],
                         else evidence_kind_admissible(item.get("evidence_kind")))
         if not bool(item.get("statement_missing")) and not admitted:
             tail = f"（V 原文：{got['note']}）" if got["note"] else ""
-            got = dict(got, verdict="inadmissible",
-                       note=(f"被引命题 {sid} 现在只是 {grade or '（空：等级算不出来）'}，"
-                             f"够不上 {CITATION_EVIDENCE_FLOOR} 级 ⇒ 不够格被引{tail}"))
+            dep_class = str(item.get("dependency_class") or "")
+            if dep_class in _DS.DEP_CLASSES_NOT_PROPOSITION:
+                #: 概念 / 定义没有等级轴（业主 2026-12-01：「明确：概念是合法依赖」）：
+                #: 它们不可引时缺的是"在册 ∧ active"，不是等级 —— 不许把这一档说成
+                #: "档位低于门槛"（那句下一步是"让它过签升档"，对概念永远不成立）。
+                got = dict(got, verdict="inadmissible",
+                           note=(f"被引的 {sid} 是 `{dep_class}` 类依赖，但它不在册 / "
+                                 f"不是 active ⇒ 不能当合法依赖（概念 / 定义本身与命题"
+                                 f"同级，判据是在册 ∧ active，不是等级）{tail}"))
+            else:
+                got = dict(got, verdict="inadmissible",
+                           note=(f"被引命题 {sid} 现在只是 {grade or '（空：等级算不出来）'}，"
+                                 f"够不上 {CITATION_EVIDENCE_FLOOR} 级 ⇒ 不够格被引{tail}"))
         out.append(dict(got, in_material=True))
     for sid, got in by_id.items():
         out.append(dict(got, in_material=False))
@@ -190,7 +205,8 @@ def citation_gate(checks: Sequence[Mapping[str, Any]], *, problem: str = "") -> 
             for e in blocking)
         why = (f"引用核实挡下了「成立」：{shown} —— "
                "stronger 是引用被夸大、unrelated 是引错了、"
-               f"inadmissible 是被引命题的档位低于 {CITATION_EVIDENCE_FLOOR}（不够格被引）、"
+               f"inadmissible 是被引条目不够格被引（命题按 {CITATION_EVIDENCE_FLOOR} "
+               "等级门槛；概念 / 定义按在册且 active，不看等级）、"
                "unknown 是判不了，四档都不许签")
     elif weaker:
         shown = "；".join(
@@ -270,8 +286,9 @@ def apply_citation_gate(verdict: Mapping[str, Any],
             detail = (f"引用核实：被引命题 {sid} 判不了（unknown）{tail}"
                       "；引用核不了 ⇒ 这一档没查成、这一份不签发（不是「没问题」）")
         elif verdict_text == "inadmissible":
-            detail = (f"引用核实：被引命题 {sid} 的档位够不上 {CITATION_EVIDENCE_FLOOR}{tail}"
-                      "；档位不够格是事实，与原文一致不一致无关 ⇒ 这一份不能判「成立」")
+            detail = (f"引用核实：被引条目 {sid} 不够格被引（命题按 {CITATION_EVIDENCE_FLOOR} "
+                      f"等级门槛，概念 / 定义按在册且 active）{tail}"
+                      "；不够格是事实，与原文一致不一致无关 ⇒ 这一份不能判「成立」")
         else:
             detail = (f"引用核实：被引命题 {sid} 判 {verdict_text}"
                       f"{tail or '：V 没有写理由'}"

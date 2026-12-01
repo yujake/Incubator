@@ -22,6 +22,7 @@ def citations_block(citations: Sequence[Mapping[str, Any]],
     被引命题现在的档位（够不够格被引）。
     """
     lines: list[str] = ["## 引用核实（F 在依赖面登记的引用；逐条核 F 是不是这么用的）"]
+    from . import depsection as _DS       # 合法依赖类（概念 / 定义）的唯一定义
     if problem:
         lines.append(f"- 依赖台账读不出来（{problem}）⇒ 这一档没查成：没有材料就不能判"
                      "「一致」，判不了就写 unknown（它挡住「成立」）。")
@@ -42,6 +43,20 @@ def citations_block(citations: Sequence[Mapping[str, Any]],
         lines.append(f"### {i}. {sid}（路径组 {groups}）")
         if item.get("statement_missing"):
             lines.append("- 册子里没有这条命题（不在册）⇒ 只能判 unknown，不许判一致。")
+        elif str(item.get("dependency_class") or "") in _DS.DEP_CLASSES_NOT_PROPOSITION:
+            #: 概念 / 定义是合法依赖（业主 2026-12-01：「明确：概念是合法依赖」）：
+            #: 它们没有等级轴、名下永远没有证明稿，所以这一档不按等级门槛判。
+            dep_class = str(item.get("dependency_class") or "")
+            if item.get("admissible"):
+                lines.append(
+                    f"- 依赖类：`{dep_class}`（合法依赖，与命题同级、没有等级轴；"
+                    "按「在册 ∧ active」核，**不按** "
+                    f"`{CITATION_EVIDENCE_FLOOR}` 等级判 ⇒ 不要写 inadmissible）")
+            else:
+                lines.append(
+                    f"- 依赖类：`{dep_class}`，但它现在不在册 / 不是 active ⇒ "
+                    "不能当依据：这一条判 unknown（缺的是可用状态，不是等级）。")
+            lines.append(f"- 被引条目正文：{item.get('statement_digest') or '（无正文）'}")
         else:
             kind = str(item.get("evidence_kind") or "")
             if item.get("admissible"):
@@ -345,8 +360,10 @@ def cold_start_prompt(statement_full: str, proof_text: str,
         "但 note 要写清只用到哪一部分；\n"
         "- `stronger`：F 用到的结论比命题本身更强（把结论说强了、或悄悄去掉了它要的假设）；\n"
         "- `unrelated`：这条命题与这一步无关（引错了）；\n"
-        f"- `inadmissible`：被引命题的**等级**低于 `{CITATION_EVIDENCE_FLOOR}`（"
-        "`conjecture` / `strong_conjecture` / 空）⇒ 不够格被当作依据引，不管用法一致不一致；\n"
+        f"- `inadmissible`：被引命题的等级低于 `{CITATION_EVIDENCE_FLOOR}`（"
+        "`conjecture` / `strong_conjecture` / 空）⇒ 不够格被当作依据引，不管用法一致不一致；"
+        "**概念 / 定义不是命题**：它们是合法依赖（与命题同级、没有等级轴，按「在册 ∧ active」核），"
+        "不要因为它们没有证明稿、没有等级就判 `inadmissible`；\n"
         "- `unknown`：材料不足判不了（不在册 / 正文读不到）—— 它不是 `consistent`。\n"
         "- `quote_verbatim` 只当信息记（F 那句话是不是逐字抄的），它不影响结论、也不影响签字。\n"
         "- 有一条 `stronger` / `unrelated` / `inadmissible` / `unknown` ⇒ 这一份不许判 `成立`"

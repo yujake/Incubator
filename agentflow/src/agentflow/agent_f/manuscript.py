@@ -297,18 +297,20 @@ class _Manuscript:
         # ---- 已签概念：列出来，但只进"可读面"，不进 `ids`
         shown_concepts = signed_concepts[: self.CITABLE_STATEMENTS]
         if shown_concepts:
-            # 先说清这一批是什么：混在可引命题里而不加这句，模型会照着引（而那是注定
-            # 被拒的）。"可引门只放命题"是原因，"可以读"是它能做的事。
-            lines.append("以下概念已签（`reviewed=true`），可读但不可引：可引门只放"
-                         "命题（概念没有等级轴，不在可引池里）—— 读得到，但写进 `cites` "
-                         "会被拒。")
+            # 先说清这一批是什么：概念 / 定义是合法依赖（2026-12-01 业主：「明确：
+            # 概念是合法依赖」），但可引门（命题、按等级）不放它们 —— 两件事必须同时
+            # 说清，否则模型会把"能写进 cites"读成"能当定理引"，或反过来干脆不引。
+            lines.append("以下概念已签（`reviewed=true`）：**可读，也可以作为依赖写进 "
+                         "`cites`**（概念 / 定义是合法依赖，和命题同级）；但**不可当命题引**："
+                         "可引门只放命题（概念没有等级轴，不在可引池里）。")
             for row in shown_concepts:
                 sid = str(row.get("stmt_id") or "")
                 label = " ".join(str(row.get("label") or "").split())
                 body = " ".join(str(row.get("statement_text")
                                     or row.get("statement_full") or "").split())
                 line = (f"stmt:{sid}（kind=concept，label={label or '（没有标签）'}；"
-                        f"可读但不可引：可引门只放命题）—— 正文：{body or '（没有正文）'}")
+                        f"可读，可作定义类依赖写进 `cites`，不可当命题引：可引门只放命题）"
+                        f"—— 正文：{body or '（没有正文）'}")
                 if len(line) > self.STATEMENT_ITEM_CHARS:
                     line = _short(line, self.STATEMENT_ITEM_CHARS)
                 lines.append(line)

@@ -502,12 +502,21 @@ def citation_finding(*, stmt_id: str, where: str, kind: str, expected: str,
 
 def uncitable_statement_finding(
         sid: str, statement_rows: Iterable[Mapping[str, Any]] | None, *,
-        where: str = "", line: int = 0, step: Any = None) -> dict[str, Any]:
+        where: str = "", line: int = 0, step: Any = None,
+        non_proposition: bool = True) -> dict[str, Any]:
     """`stmt:<sid>` 为什么不可引 ⇒ 六格；空字典 = 可引（在册 ∧ 等级够）。
 
     三态不折平：不在册 / 状态不可用 / 等级算不出来 / 等级不够，各有各的受控码与
     期望 / 实得 / 怎么改 —— 把它们折成一句"不够格"，读的人就不知道该去登记、
     该去签、还是该改号（业主 2026-11-06："不许把两类混成一句"）。
+
+    概念 / 定义不在这条等级链上（业主 2026-12-01：「明确：概念是合法依赖」）：
+    它们在籍且 active ⇒ 空字典（可引），判据是 :func:`dependency_entry_class`
+    （与 V 的审计、F 的洗稿闸、收工门同一处），不是在这里再写一套 "kind in …"。
+
+    `non_proposition=False` 是反真空开关（生产恒用默认 `True`；`gate_rows` 的
+    `definition_face` 就传它）：摘掉之后概念 / 定义回到命题的等级门，判据才能复算
+    "把非命题类从允许集合里摘掉 ⇒ 它被拒"。
 
     不在册那一档的实得逐字带着「F 读不到它，这不是待接的悬空边」：那是业主那一句
     「F 应该无法读到尚未在册的命题」的落点，读的人据此知道该改号而不是去补一条边。
@@ -548,6 +557,12 @@ def uncitable_statement_finding(
             fix=("补登记：让 B 把这条命题重新登记成 active（或换一条已收录的号），"
                  "再来引"),
             step=step)
+    #: 概念 / 定义是合法依赖（业主 2026-12-01：「明确：概念是合法依赖」）：
+    #: 它们跟命题同级，但没有等级轴（`evidencebits.derive_grade` 对 `kind=concept`
+    #: 短路成 `not_applicable`）⇒ 这一格按「在册 ∧ active」判，不拿命题的等级门拦。
+    #: 判据与 V 的审计 / F 的洗稿闸 / 收工门同源（`dependency_entry_class`）。
+    if non_proposition and dependency_entry_class(anchor) in DEP_CLASSES_NOT_PROPOSITION:
+        return {}
     level = statement_grade(anchor)
     if not level:
         return citation_finding(
@@ -604,18 +619,109 @@ def dep_kind_of(statement_kind: str) -> str:
     }.get(got, "theorem")
 
 
-# ------------------------------------------------- 依赖面挂定义类条目（窄旁路）
+# --------------------------------------------- 依赖面的三类对象（概念 / 定义是合法依赖）
 #
-# 业主 2026-11-26（逐字）：「如果第一版提交的依赖面为空、且自身不是定义，B 在优化时
-# 应当把必要的定义类条目补进依赖面」「最根源的依赖是定义 —— 引文成果与自足证明
-# 也会依赖几个定义」。
+# 业主 2026-12-01（逐字）：「明确：概念是合法依赖」；2026-11-26（逐字）：「最根源的
+# 依赖是定义 —— 引文成果与自足证明也会依赖几个定义」。
 #
-# 为什么必须是窄旁路：概念行的等级被 `evidencebits.derive_grade` 短路成
-# `not_applicable`，于是它进不了可引池；而依赖面要的从来不是"一条可引的命题"，而是
-# "这一份证明用到的定义"。两件事混成一条判据只有两种结局 —— 要么依赖面永远装不下
-# 定义（今天盘上真实边里 `kind=definition` 的 0 条），要么概念变成可引的命题（政策被
-# 改宽）。所以：「定义可依赖、不可当定理引」；后者的判据
-# （`uncitable_statement_finding` 的 `citation_below_proof_review`）一个字都不动。
+# 三类同级、都合法：命题（有等级轴，引用门槛 `pre_theorem`）、定义
+# （`kind=definition`）、概念（`kind=concept`）。后两类没有等级轴
+# （`evidencebits.derive_grade` 对它们短路成 `not_applicable`）—— 拿命题的等级门去拦
+# 它们，那条出路在结构上不存在，模型只能把引用删掉（真机 2026-12-01 03:34–03:49
+# 五次打回、随后六次删空引用过闸；`temp/forensic-deps/REPORT.md` R1）。
+#
+# 「概念不能当定理引」仍是一条判据，但它由类型表达、不由「拒收这一行」表达：
+# 概念 / 定义不进可引池（`citable_pool` 只放 `pre_theorem` 及以上的命题），落表时
+# `dependencies.kind` 记成 `definition`（`dep_kind_of`）—— 谁都能看出这一行是定义、
+# 不是定理。命题那一档的门槛（`citation_below_proof_review`）一个字不改。
+
+#: 依赖面的三类对象（依赖类 = 台账那一行的 `kind` 经 `dep_kind_of` 落在哪一档）。
+DEP_CLASS_PROPOSITION = "proposition"
+DEP_CLASS_DEFINITION = "definition"
+DEP_CLASS_CONCEPT = "concept"
+#: 三类都合法（没有"例外"这一档）。
+DEP_CLASSES: tuple[str, ...] = (DEP_CLASS_PROPOSITION, DEP_CLASS_DEFINITION,
+                                DEP_CLASS_CONCEPT)
+#: 非命题类：没有等级轴，判据是「在册 ∧ active ∧ 类判得出来」。
+DEP_CLASSES_NOT_PROPOSITION: tuple[str, ...] = (DEP_CLASS_DEFINITION, DEP_CLASS_CONCEPT)
+
+
+def dependency_entry_class(row: Any) -> str:
+    """台账那一行属于依赖面的哪一类（唯一实现）；空串 = 判不了 / 不在册。
+
+    三类的区别只在"怎么核"：命题按等级（:func:`citation_level_allowed`），
+    定义 / 概念按"在册 ∧ active"（它们没有等级轴）。
+    空 `kind` / 认不出的形状一律回空串 —— 调用方必须 fail-closed
+    （三态纪律：判不了不是"够格"，也不是"是命题"）。
+    """
+    if not isinstance(row, Mapping) or not row:
+        return ""
+    kind = str(row.get("kind") or "").strip().lower()
+    if not kind:
+        return ""
+    if kind == "concept":
+        return DEP_CLASS_CONCEPT
+    dep_kind = dep_kind_of(kind)
+    if dep_kind == "definition":
+        return DEP_CLASS_DEFINITION
+    if dep_kind in ("theorem", "lemma", "proposition"):
+        return DEP_CLASS_PROPOSITION
+    return ""
+
+
+def non_proposition_dependency_ok(
+        sid: str, *, index: Mapping[str, Any] | None = None,
+        statement_rows: Iterable[Mapping[str, Any]] | None = None) -> dict[str, Any]:
+    """`stmt:<sid>` 能不能算「非命题类依赖」（定义 / 概念）⇒ 读数；只有 `ok=True` 才是。
+
+    这是依赖面的合法类判据（不是例外通道）：定义与概念跟命题同级，只是核法不同 ——
+    命题核等级，它们核「在册 ∧ `status=active` ∧ 类判得出来」。
+
+    | 档 | 判据 | 读的人该做什么 |
+    |---|---|---|
+    | 不在册 | 台账里没有这个号 | 改号（或先登记） |
+    | 不可用 | `status != active` | 换一条在册的 |
+    | 是命题 | :func:`dependency_entry_class` 落 `proposition`（或判不了） | 这一条走命题那条路（等级门槛） |
+
+    刻意不要求"定义正文非空"：那是台账行的数据义务（B 登记时就该有正文），不是
+    F 引用的资格。把它写进这一道闸，等于让 F 为 B 的缺项买单 —— 而 F 能做的修正只有
+    "把这条引用删掉"，正是这一改要拆掉的那条路。（"按正文实际用到的术语筛定义"是
+    另一件事，判据在 :func:`definition_supplement_reading`，它要正文与术语证据。）
+    """
+    out: dict[str, Any] = {"ok": False, "stmt_id": str(sid or ""), "dep_class": "",
+                           "kind": "", "status": "", "why": ""}
+    want = str(sid or "").strip()
+    if not want:
+        out["why"] = "没有命题号 ⇒ 依赖面挂不到任何一条"
+        return out
+    rows = index if index is not None else SL.index_by_id(statement_rows or ())
+    anchor = rows.get(want)
+    if anchor is None:
+        out["why"] = (f"`stmt:{want}` 不在册（台账里现有 {len(rows)} 条）⇒ "
+                      "依赖面不许挂一个不存在的号")
+        return out
+    out.update(kind=str(anchor.get("kind") or ""),
+               status=str(anchor.get("status") or "").strip(),
+               dep_class=dependency_entry_class(anchor))
+    if out["dep_class"] not in DEP_CLASSES_NOT_PROPOSITION:
+        out["why"] = (f"`stmt:{want}` 的 kind={out['kind'] or '（空）'} 落 "
+                      f"`{out['dep_class'] or '判不了'}` ⇒ 它不是定义 / 概念那一类"
+                      "（命题要按等级门槛核）")
+        return out
+    if out["status"] != "active":
+        out["why"] = (f"`stmt:{want}` 的 `statements.status={out['status'] or '（空）'}` ⇒ "
+                      "只有 active 的条目能进依赖面（不可用的行不许当依据）")
+        return out
+    out["ok"] = True
+    return out
+
+
+# ------------------------------------------------- 依赖面挂定义类条目的补录判据
+#
+# 下面这一族回答的是另一个问题：「B 要不要自动补一条依赖」（读数是
+# `definition_supplement_reading`：正文实际用到了哪些在册定义、凭什么说用到了）。
+# 它比上面的"能不能挂"严，因为它要替作者写一行 —— 那一档要正文与术语证据。
+# 「概念 / 定义能不能作为依赖被引」的判据只有上一条（:func:`non_proposition_dependency_ok`）。
 
 #: 英文术语按整词匹配用的探针（术语里有一个 ASCII 字母就按整词走）。
 _ASCII_TERM_RE = re.compile(r"[A-Za-z]")
@@ -1391,11 +1497,13 @@ def dependency_consistency_findings(
     三态（不折平）：
 
     - 那一节缺了 / 读不懂：不是本函数的事（调用方那两支已各有受控码），返回空列表；
-    - 正文点了不可引的号（不在册 / 等级不够）：每条一条
+    - 正文点了不可引的命题（不在册 / 等级不够）：每条一条
       （``REFUSED_UNKNOWN_SOURCE`` / ``REFUSED_LEVEL_TOO_LOW`` …），带步号；
-    - 那一节在、表 0 行、正文点了 N 条可引命题 ⇒ 每条一条
+    - 正文点了概念 / 定义（依赖面的合法类，2026-12-01 业主：「明确：概念是合法依赖」）：
+      不是"不可引"，但表里同样必须有一行 —— 空表时照样进下面那一条；
+    - 那一节在、表 0 行、正文点了 N 条可引命题 / 合法依赖类 ⇒ 每条一条
       （``REFUSED_TABLE_DISAGREES``），带"在证明正文第 N 步"；
-    - 那一节在、表 0 行、正文一条可引引用都没点 ⇒ 空列表（自足）。
+    - 那一节在、表 0 行、正文一条引用都没点 ⇒ 空列表（自足）。
 
     为什么表里有行就不再往下查：这一层是"落稿 / 收方"的闸，它只回答"这张表是不是
     漏写成了 0 行"；"表里多一行"与"步号对不上"由 V 的 :func:`dependency_review`
@@ -1412,9 +1520,16 @@ def dependency_consistency_findings(
     refs = stmt_refs(proof_body(raw))
     findings: list[dict[str, Any]] = []
     known = {str(x) for x in known_ids} if known_ids is not None else None
+    #: 概念 / 定义也是依赖（2026-12-01 业主：「明确：概念是合法依赖」）⇒ 正文点了它们
+    #: 不是"不可引"，但表里必须有一行（这是本函数真正在判的那件事）。
+    index = SL.index_by_id(statement_rows or ())
+    legal_extra: set[str] = set()
     if known is not None:
         for ref in refs:
             if str(ref) in known:
+                continue
+            if non_proposition_dependency_ok(str(ref), index=index).get("ok"):
+                legal_extra.add(str(ref))
                 continue
             #: 池子与台账由调用方从同一次 `statements` 读里算出来 ⇒ 不在这里另立一条
             #: "池子少了它"的判据：不可引的原因只有 `uncitable_statement_finding` 一处。
@@ -1423,7 +1538,9 @@ def dependency_consistency_findings(
                 step=_first_step_of(str(ref), steps))
             if got:
                 findings.append(got)
-        refs = [ref for ref in refs if str(ref) in known]
+        #: ② "表与正文一致"要数的引用集合 = 可引命题 ∪ 合法依赖类（概念 / 定义）。
+        #: 改前只留 `known` ⇒ 正文只点了概念时这一格是空的，空表被静默放行（R1 的漏）。
+        refs = [ref for ref in refs if str(ref) in known or str(ref) in legal_extra]
     if section.get("rows") or not refs:
         return findings
     for ref in refs:
@@ -1574,22 +1691,12 @@ def empty_table_reading(*, refs: Iterable[Any] = (), dependency_rows: Any = (),
 def empty_table_problem(*, proof_text: Any = "", dependency_rows: Any = ()) -> dict[str, Any]:
     """把「一份稿的正文 + 它交来的依赖行」喂给 :func:`empty_table_reading`。
 
-    正文的读法与 `## 证明` 那几处同一条口径（:func:`proof_body_reading`）：
+    正文的读法与 `## 证明` 那几处同一条口径（:func:`proof_body_text`）：
     只认 `## 证明` 那一节；调用方交来的若已经是那一节的正文（整段没有任何 `## `
     标题）就按它读。整份稿里没有 `## 证明` 那一节（却带着别的标题）⇒ `absent`
     —— 不拿 `## 依赖` 或整份全文顶替（那会把依赖表里的号读成正文引用，自己给自己作证）。
     """
-    raw = str(proof_text or "")
-    body = ""
-    state = PROOF_ABSENT
-    if raw.strip():
-        reading = proof_body_reading(raw)
-        state = str(reading.get("state") or PROOF_ABSENT)
-        if reading.get("present"):
-            body = str(reading.get("body") or "")
-        elif not any(heading_level(line) > 0 for line in raw.split("\n")):
-            # 调用方交来的就是 `## 证明` 那一节的正文（没有标题）：按它读。
-            body, state = raw, PROOF_PRESENT
+    body, state = proof_body_text(proof_text)
     return empty_table_reading(refs=stmt_refs(body), dependency_rows=dependency_rows,
                                proof_state=state)
 
@@ -2499,16 +2606,27 @@ def candidate_statement_ids(*, derived_from: Iterable[Any] = (), proof_text: Any
 
 def gate_rows(rows: Iterable[Mapping[str, Any]],
               statement_rows: Iterable[Mapping[str, Any]], *,
-              definition_face: bool = False) -> dict[str, Any]:
+              definition_face: bool = True) -> dict[str, Any]:
     """逐条核"来源在册 / 可用 / 档位够不够" ⇒ 一份可整笔拒绝的读数。
 
     返回 `{"checked", "ok", "refused", "reason", "levels", "finding", "findings",
-    "definition_rows"}`。
+    "definition_rows", "dep_classes"}`。
     `refused` 是受控码、`reason` 是四元组那句人话（号 + 第几行 / 第几步 + 类别 +
     期望 / 实得 + 怎么改），`finding` / `findings` 是同一句话的六格形态（业主
     2026-11-06：每条异常都要给得出"是哪一条、哪一类、差在哪、怎么改"）。
     判据顺序：在册 → 状态可用 → 档位读得到 → 档位够。先报最具体的那一条
     （"这条号不在册"比"档位不够"更能让人立刻改对）。
+
+    ## 三类依赖对象（2026-12-01 业主：「明确：概念是合法依赖」）
+
+    命题 / 定义 / 概念都合法：命题按等级（`uncitable_statement_finding`），定义与概念
+    按"在册 ∧ active ∧ 类判得出来"（:func:`non_proposition_dependency_ok`）。
+    放行过的非命题行在 `definition_rows`（逐条号）与 `dep_classes`（`{号: 类}`）里
+    点名 —— 放行必须留读数，不许静默。
+
+    `definition_face` 是反真空开关、默认 `True`（生产恒用默认）：判据要能复算
+    "摘掉非命题类 ⇒ 概念引用被拒"（R1 的形态），所以留一格能摘掉它的入口；
+    它不是政策开关，没有哪个生产调用点该传 `False`。
 
     ## 不在册 / 等级不够 ⇒ 受控拒（2026-11-06 业主口径的纠正）
 
@@ -2518,40 +2636,37 @@ def gate_rows(rows: Iterable[Mapping[str, Any]],
     （受控拒），拒信逐字点名那个号、说清"它不在册，F 读不到它"；等级不够那一档
     照旧 `REFUSED_LEVEL_TOO_LOW`（`pre_theorem` 以下不可引）。两档都由
     :func:`uncitable_statement_problem` 一处产生，与 F 的可引池同源。
-
-    ## `definition_face`（2026-11-26，业主设计的窄旁路）
-
-    默认 `False` ⇒ 判定与改前逐字相同（F 的只读预览、B 的登记入口都不传它，行为
-    一个字不改）。只有 B 把这一份稿的 `## 依赖` 落成依赖边那一格传 `True`：
-    那一档里每条来源先问 :func:`definition_rows_ok`，是"在册 ∧ active ∧ 有定义正文"
-    的定义类条目就放行（要的是"依赖面可以挂定义"，不是"概念可以当定理引"）；
-    其余行照旧走 :func:`uncitable_statement_finding`，`citation_below_proof_review`
-    一个字不改。放行过的那几条在 `definition_rows` 里逐条点名（读数面，不许静默放行）。
     """
     index = SL.index_by_id(statement_rows)
     ledger = list(index.values())
     levels: dict[str, str] = {}
     definitions: list[str] = []
+    classes: dict[str, str] = {}
     for row in rows:
         sid = str(row.get("stmt_id") or "")
         if sid in index:
             levels[sid] = statement_grade(index[sid])
-        if definition_face and definition_rows_ok(sid, None, index=index).get("ok"):
-            #: 定义类条目：依赖面收它，可引池那一条判据不参与（它是"可依赖"，
-            #: 不是"可引的命题"）。放行过哪几行必须留读数，否则"松了多少"看不见。
+            classes[sid] = dependency_entry_class(index[sid])
+        if definition_face and non_proposition_dependency_ok(sid, index=index).get("ok"):
+            #: 定义 / 概念：依赖面收它，命题的等级门槛不参与（它没有等级轴）。
+            #: 放行过哪几行必须留读数，否则"松了多少"看不见。
             definitions.append(sid)
             continue
         #: 四元组里的"哪一步"两样都写：表行号（`line`）与表里自己写的步号。
+        #: `non_proposition=definition_face`：反真空开关摘掉非命题类时，这里的
+        #: 概念 / 定义也回到命题等级路（否则开关只关了一半，判据量不到它）。
         got = uncitable_statement_finding(
             sid, ledger, where="依赖段", line=int(row.get("line") or 0),
-            step=_first_number(row.get("step")))
+            step=_first_number(row.get("step")),
+            non_proposition=bool(definition_face))
         if got:
             return {"checked": True, "ok": False, "refused": str(got["kind"]),
                     "levels": levels, "reason": str(got["detail"]),
                     "finding": got, "findings": [got],
-                    "definition_rows": definitions}
+                    "definition_rows": definitions, "dep_classes": classes}
     return {"checked": True, "ok": True, "refused": "", "reason": "", "levels": levels,
-            "finding": {}, "findings": [], "definition_rows": definitions}
+            "finding": {}, "findings": [], "definition_rows": definitions,
+            "dep_classes": classes}
 
 
 def deps_groups(rows: Iterable[Mapping[str, Any]],
@@ -2680,20 +2795,16 @@ def manuscript_citation_resolver(
 
 
 def _out_of_pool_reason(item: Mapping[str, Any]) -> str:
-    """这一条为什么"本来就不在可引池里"（空串 = 不是这一档，照旧按"读不出来"报）。
+    """这一条为什么"按当前判据不进可引池"（空串 = 不是这一档，照旧按"读不出来"报）。
 
-    ## 只认结构性的那一条
-    `kind` 落在"等级链对它短路"的那一档 —— 现在就是 `concept`：
-    `evidencebits.derive_grade` 把它直读成 `not_applicable`（概念没有真值可言，
-    它只有"良定义没良定义"）。这一档的命题名下不会有一份证明稿，所以
-    "盘上没有它的稿"是结构，不是"读不到"：给它补一份稿也补不出它的等级，
-    而"等级读不出来"那一档的下一步恰恰是"补一份稿、再签"。
-
-    ## 为什么 `origin=external_lit` 单独不算这一档
-    引文侧的普通命题（非 concept）按 2026-11-13（甲′）由 B 在登记时落一份 b-稿
-    ⇒ 它缺稿是"还没落"（可补、下一步明确），与"永远不会有"是两件事。把这两件事
-    并成一个新码，读的人就拿不到那句正确的下一步 —— 业主 2026-11-06：
-    「不许把两类混成一句」。
+    ## 现在只剩「反真空 / 判据被关掉」这一档
+    2026-12-01 起概念与定义是合法依赖（:data:`DEP_CLASSES_NOT_PROPOSITION`），
+    V 那一支在 :func:`manuscript_uncitable_finding` 开头就按
+    :func:`dependency_entry_class` 放行它们，不再走到这里。本函数保留的是
+    fail-closed 的兜底：如果那一类从允许集合里被摘掉（反真空判据就是这么打的），
+    `kind` 落在"等级链对它短路"的那一档（现在就是 `concept`：
+    `evidencebits.derive_grade` 直读成 `not_applicable`），就如实报"不在可引池"，
+    而不是把它折成"等级读不出来"（后者的下一步是"补一份稿"，而概念永远不会有稿）。
 
     ## 前提：真读到台账那一行
     `in_ledger` 不为真 ⇒ 不许替它断言"它是概念行"（V 读不到册时说那句话就是编）。
@@ -2705,15 +2816,19 @@ def _out_of_pool_reason(item: Mapping[str, Any]) -> str:
     kind = str(item.get("kind") or "").strip().lower()
     if not kind:
         return ""
+    #: 仍在允许集合里 ⇒ 它不是"不在池"，只是没有稿/没签（调用方已在上面放行，
+    #: 这里再判一次是为了让"摘掉这一档"的反真空真的能把读数打回旧形态）。
+    if dependency_entry_class(item) in DEP_CLASSES_NOT_PROPOSITION:
+        return ""
     try:
         grade = EB.derive_grade({}, kind=kind)
     except Exception:  # noqa: BLE001 —— 算不出来就不许断言"它不进池"（读不到 ≠ 不是）
         return ""
     if str(grade or "") != str(EB.GRADE_NOT_APPLICABLE):
         return ""
-    return (f"这一条不进可引池：`kind={kind}` 不进等级链"
+    return (f"这一条不在当前的可引依赖类里：`kind={kind}` 不进等级链"
             f"（`evidencebits.derive_grade` 对它短路成 `{EB.GRADE_NOT_APPLICABLE}`），"
-            "名下不会有一份证明稿")
+            f"而合法依赖类当前是 `{DEP_CLASSES_NOT_PROPOSITION}`")
 
 
 def manuscript_uncitable_finding(
@@ -2726,33 +2841,56 @@ def manuscript_uncitable_finding(
     `reports/b-proof-<号>.md`），而且那份稿的现在这一份正文上盖着一份 V 签
     （`vsigns.manuscript_sign_standing` 的 `signed`）。
 
-    ## 三档受控码（2026-11-20 E7：读不到 / 不在池 / 不够格，各一档）
+    ## 概念 / 定义是合法依赖（业主 2026-12-01：「明确：概念是合法依赖」）
 
-    - 这一条本来就不在可引池里（`kind` 落在等级链对它短路的那一档，
-      见 :func:`_out_of_pool_reason`）⇒ `REFUSED_NOT_IN_POOL`。它名下不会有稿，
-      所以"盘上没有它的稿"不是证据缺失，而是它压根不该被当定理引；
+    它们不是命题、没有等级轴（`derive_grade` 对 `kind=concept` 短路成
+    `not_applicable`），名下永远不会有证明稿。拿"盘上没有稿"去拒它们，那条出路在
+    结构上不存在（模型只能删引用）。所以这一支先按 :func:`dependency_entry_class`
+    （与册子那版 / F 的洗稿闸 / 收工门同一处）分类：定义 / 概念在册且 `active`
+    ⇒ 可引（空字典），不按等级门槛；不是 `active` ⇒ `REFUSED_SOURCE_STATUS`
+    （概念 / 定义身份不是缺陷，状态才是）。
+
+    ## 命题的三档受控码（2026-11-20 E7：读不到 / 不在池 / 不够格，各一档）
+
+    - 这一条的类当前不算合法依赖（判据被关掉 / 反真空），且 `kind` 落在等级链对
+      它短路的那一档（见 :func:`_out_of_pool_reason`）⇒ `REFUSED_NOT_IN_POOL`；
     - 手稿不在 / 读不成（该有稿而没读到）⇒ `REFUSED_LEVEL_UNREADABLE`
       （"等级读不出来（判不了）"）—— 读不到正文与签，就判不了它够不够格；
     - 手稿在、没有盖住现行正文的签 ⇒ `REFUSED_LEVEL_TOO_LOW`（"等级不到可引门槛"）。
 
     后两档的期望 / 实得 / 怎么改都按"稿"写，不冒充"不在册"（V 读不到册，说"不在册"
-    就是编一句它没查过的话）。三档都拒（`level=error`）—— 归因分了，门槛没动。
+    就是编一句它没查过的话）。命题那三档都拒（`level=error`）—— 归因分了，门槛没动。
     """
     site = str(where or "").strip()
     where_text = _citation_where(step=step, line=line, site=site or "依赖段")
     item = dict(cited.get(str(sid)) or {})
+    dep_class = dependency_entry_class(item)
+    if dep_class in DEP_CLASSES_NOT_PROPOSITION:
+        status = str(item.get("status") or "").strip()
+        if status == "active":
+            return {}
+        return citation_finding(
+            stmt_id=str(sid), where=where_text, kind=REFUSED_SOURCE_STATUS,
+            expected=("在册且 status=active（概念 / 定义是合法依赖，但不可用的行"
+                      "不许当依据）"),
+            got=(f"`stmt:{sid}` 是 `{dep_class}` 类依赖，而 statements.status="
+                 f"{status or '（空）'}"),
+            fix=("让 B 把这一条重新登记成 active（或换一条 active 的同类条目），"
+                 "再来引；概念 / 定义本身不是缺陷，缺的是可用状态"),
+            step=step)
     if not item.get("found"):
         out_of_pool = _out_of_pool_reason(item)
         if out_of_pool:
             return citation_finding(
                 stmt_id=str(sid), where=where_text, kind=REFUSED_NOT_IN_POOL,
-                expected=(f"被引的是一条进得了可引池的命题（门槛 {CITATION_MIN_LEVEL}："
-                          "手稿在盘上、且盖着 V 的签）"),
+                expected=(f"被引的是一条在册、active、且属于当前合法依赖类的条目"
+                          f"（命题的门槛 {CITATION_MIN_LEVEL}：手稿在盘上、"
+                          "且盖着 V 的签；定义 / 概念按在册 ∧ active，不看等级）"),
                 got=(out_of_pool
                      + f"（盘上也确实没有它的稿：找过 {item.get('tried') or '（没记）'}）"),
-                fix=("改号或去掉这一引：这一档的命题不靠「稿上的 V 签」取等级 ⇒ 引它"
-                     "取不到任何等级。概念该写进正文（`## 命题` 里说清定义），"
-                     "不要当定理引；要引就引一条有稿有签的命题"),
+                fix=("改号或换成一条在册命题：这一条按当前判据不算合法依赖 ⇒ "
+                     "引它取不到任何等级；若它本该是定义 / 概念，先让 B 按定义 / 概念"
+                     "登记成 active 再来引"),
                 step=step)
         return citation_finding(
             stmt_id=str(sid), where=where_text, kind=REFUSED_LEVEL_UNREADABLE,
@@ -2802,6 +2940,10 @@ def dependency_review(text: str,
     :func:`manuscript_citation_resolver`，判据变成"被引命题的手稿在盘上、且盖着 V 签"）；
     缺省仍是册子那一版（`:func:`uncitable_statement_finding`），B / 旧调用方逐字不变。
 
+    概念 / 定义先按依赖类判（在册 ∧ active ⇒ 合法依赖，2026-12-01 业主：
+    「明确：概念是合法依赖」）：它们不是命题，①②③ 不拿命题的等级门槛拦它们；
+    ④（表与正文一致）照样要求表里有一行。
+
     ⑤的边界（如实说）：手稿的三列表里没有被引命题的 `proof_no` / 正文 sha 这两格，
     所以"proof_no / sha"那一半没有可核的载体；能核的是"表里说用在第几步"与
     "正文那一步的 `cites`"对不对得上。正文没有编号行（`proof_steps` 为空）时这一项
@@ -2821,6 +2963,7 @@ def dependency_review(text: str,
     """
     raw = str(text or "")
     ledger = [dict(r) for r in statement_rows]
+    ledger_index = SL.index_by_id(ledger)
     steps = proof_steps(raw)
     #: 2026-11-09（D4）：缺 `## 证明` ⇒ 正文引用为空（不回退）。这不是"自足"的证明：
     #: 表里每一行都会在 ④ 被报成"证明正文没有点它"，由调用方整笔拒。
@@ -2860,7 +3003,14 @@ def dependency_review(text: str,
     def _admissible(ref: str, *, where: str, step: Any = None,
                     line: int = 0) -> dict[str, Any]:
         """①②③ 的可引资格：调用方给了 `admissibility` 就用它（V 只读手稿那一档），
-        否则仍走册子那一版。判据本体只有一处，两种来源在这一格分叉、四个判据共用。"""
+        否则仍走册子那一版。判据本体只有一处，两种来源在这一格分叉、四个判据共用。
+
+        概念 / 定义先按依赖类判（在册 ∧ active ⇒ 合法依赖，2026-12-01 业主：
+        「明确：概念是合法依赖」）：它们不是命题，不参与"可引的命题"那道门槛。
+        台账读不到（`ledger` 空）⇒ 这一支不放行任何东西（fail-closed，回到旧行为）。
+        """
+        if non_proposition_dependency_ok(str(ref), index=ledger_index).get("ok"):
+            return {}
         if admissibility is not None:
             return dict(admissibility(str(ref), where=where, step=step, line=line) or {})
         return uncitable_statement_finding(ref, ledger, where=where, step=step,
@@ -2927,43 +3077,7 @@ def dependency_review(text: str,
             step=no))
 
     # ⑤ 表里"用在哪一步"与正文那一步的 cites 对得上（正文有编号行时才核）。
-    if steps:
-        for row in rows:
-            sid = str(row.get("stmt_id") or "")
-            nos = _step_numbers(row.get("step"))
-            if not nos or sid in flagged:
-                continue
-            absent = [n for n in nos if n not in steps]
-            if absent:
-                _add(citation_finding(
-                    stmt_id=sid,
-                    where=_citation_where(line=int(row.get("line") or 0),
-                                          step=min(absent)),
-                    kind=REFUSED_STEP_MISMATCH,
-                    expected=(f"证明正文里有第 {'、'.join(str(n) for n in absent)} 步"
-                              "（表说它用在那一步）"),
-                    got=(f"证明正文只有第 {'、'.join(str(n) for n in sorted(steps))} 步，"
-                         "没有表里写的那一步"),
-                    fix=("把表里'用在哪一步'改成正文里真实的那一步（号不变）；"
-                         "若那一步本来就该在，先把它补进正文再交"),
-                    step=min(absent)))
-                continue
-            cited_here: set[str] = set()
-            for n in nos:
-                cited_here.update(str(x) for x in (steps[n].get("cites") or []))
-            if sid not in cited_here:
-                shown = "、".join(f"stmt:{x}" for x in sorted(cited_here)) or "（没有引用）"
-                _add(citation_finding(
-                    stmt_id=sid,
-                    where=_citation_where(step=min(nos),
-                                          line=int(row.get("line") or 0)),
-                    kind=REFUSED_STEP_MISMATCH,
-                    expected=(f"第 {'、'.join(str(n) for n in nos)} 步的 `cites` 里含 "
-                              f"`stmt:{sid}`"),
-                    got=f"第 {'、'.join(str(n) for n in nos)} 步引的是 {shown}",
-                    fix=("改表里那一格：写正文真正引它的那一步；若表是对的，就把正文"
-                         "那一步的 `cites` 补上它（正文与表必须说的是同一件事）"),
-                    step=min(nos)))
+    _review_step_findings(rows=rows, steps=steps, flagged=flagged, add=_add)
 
     if not findings:
         return {"checked": True, "ok": True, "findings": [], "defect_step": None,
@@ -2976,17 +3090,120 @@ def dependency_review(text: str,
             "defect_step": defect_step, "why": shown + more}
 
 
+def _review_step_findings(*, rows: list[dict[str, Any]],
+                          steps: Mapping[int, Mapping[str, Any]],
+                          flagged: set[str], add: Any) -> None:
+    """⑤「表里说用在哪一步」与正文那一步的 `cites` 对不上 ⇒ 逐条 finding。
+
+    只在正文有编号行（`proof_steps` 非空）时核 —— "可核时"是这一项的边界；
+    `add` 是调用方那一条"台账四格 + 引用六格"的落点（同一条判据两处落点）。
+    搬出来只为把 `dependency_review` 留在 200 行内 —— 块内逐字未改。
+    """
+    if not steps:
+        return
+    for row in rows:
+        sid = str(row.get("stmt_id") or "")
+        nos = _step_numbers(row.get("step"))
+        if not nos or sid in flagged:
+            continue
+        absent = [n for n in nos if n not in steps]
+        if absent:
+            add(citation_finding(
+                stmt_id=sid,
+                where=_citation_where(line=int(row.get("line") or 0),
+                                      step=min(absent)),
+                kind=REFUSED_STEP_MISMATCH,
+                expected=(f"证明正文里有第 {'、'.join(str(n) for n in absent)} 步"
+                          "（表说它用在那一步）"),
+                got=(f"证明正文只有第 {'、'.join(str(n) for n in sorted(steps))} 步，"
+                     "没有表里写的那一步"),
+                fix=("把表里'用在哪一步'改成正文里真实的那一步（号不变）；"
+                     "若那一步本来就该在，先把它补进正文再交"),
+                step=min(absent)))
+            continue
+        cited_here: set[str] = set()
+        for n in nos:
+            cited_here.update(str(x) for x in (steps[n].get("cites") or []))
+        if sid not in cited_here:
+            shown = "、".join(f"stmt:{x}" for x in sorted(cited_here)) or "（没有引用）"
+            add(citation_finding(
+                stmt_id=sid,
+                where=_citation_where(step=min(nos),
+                                      line=int(row.get("line") or 0)),
+                kind=REFUSED_STEP_MISMATCH,
+                expected=(f"第 {'、'.join(str(n) for n in nos)} 步的 `cites` 里含 "
+                          f"`stmt:{sid}`"),
+                got=f"第 {'、'.join(str(n) for n in nos)} 步引的是 {shown}",
+                fix=("改表里那一格：写正文真正引它的那一步；若表是对的，就把正文"
+                     "那一步的 `cites` 补上它（正文与表必须说的是同一件事）"),
+                step=min(nos)))
+
+
 # ------------------------------------------------------------------ 渲染（唯一实现）
 
-def render_dependency_section(rows: Iterable[Mapping[str, Any]]) -> str:
+#: 空表那一句的三态措辞（R2，2026-12-01）。旧那一句「这一份证明没有引用任何在册命题」
+#: 是 `rows == 0` 时的无条件断言，而渲染器只拿到 `rows` —— 它没读过正文：真机
+#: 2026-12-01 那份工作区 63 份手稿里 36 份带这句，而 `events.jsonl` 0 命中（渲染期产物）。
+EMPTY_SECTION_DECLARED = ("（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明："
+                          "「扫了、确实是空」，不是「没扫」。）")
+#: 没交可读正文 ⇒ 只能说"没核过"，不许替作者下"声明自足"的结论。
+EMPTY_SECTION_UNCHECKED = ("（这一张空表还没有核对过：这一份没有可读的 `## 证明` 正文 ⇒ "
+                           "「正文有没有引用在册命题」未核对，不许读成「声明自足」。）")
+#: 正文确实点了号而表空 ⇒ 这不是自足，是表与正文对不上。
+EMPTY_SECTION_DISAGREES = ("（这一张表是空的，而证明正文里点了 {n} 条 `stmt:` 引用 ⇒ "
+                           "表与正文对不上，不是「声明自足」：该补的行要补，"
+                           "或者正文那几处引用本身要改。）")
+
+
+def proof_body_text(text: Any = "") -> tuple[str, str]:
+    """`(正文, 三态)`：只认 `## 证明` 那一节；交来的若已经是那一节正文就按它读。
+
+    与 :func:`empty_table_problem` 同一口径（一处实现，两处共用）：整份稿里没有
+    `## 证明` 那一节、却带着别的标题 ⇒ `("", PROOF_ABSENT)`，不拿 `## 依赖` 或
+    整份全文顶替（那会把表里的号读成正文引用 —— 自己给自己作证）。
+    """
+    raw = str(text or "")
+    if not raw.strip():
+        return "", PROOF_ABSENT
+    reading = proof_body_reading(raw)
+    if reading.get("present"):
+        return str(reading.get("body") or ""), PROOF_PRESENT
+    if not any(heading_level(line) > 0 for line in raw.split("\n")):
+        return raw, PROOF_PRESENT
+    return "", str(reading.get("state") or PROOF_ABSENT)
+
+
+def empty_section_note(proof_text: Any = None) -> str:
+    """`rows == 0` 时那一句的三态措辞（唯一实现；不许替作者下结论）。
+
+    - 正文读得到、一条 `stmt:` 引用都没有 ⇒ 空表是合法声明（核过了，不是没核）；
+    - 正文读得到、确实点了号 ⇒ 表与正文对不上（不是自足）；
+    - 正文没交 / 读不到 ⇒ 未核对（"没核过"与"没有引用"是两件事）。
+    """
+    body, state = proof_body_text(proof_text)
+    if state != PROOF_PRESENT:
+        return EMPTY_SECTION_UNCHECKED
+    refs = stmt_refs(body)
+    if refs:
+        return EMPTY_SECTION_DISAGREES.format(n=len(refs))
+    return EMPTY_SECTION_DECLARED
+
+
+def render_dependency_section(rows: Iterable[Mapping[str, Any]], *,
+                              proof_text: Any = None) -> str:
     """把依赖行渲染成那一节固定格式的表格（表头三列，逐字与解析器对齐）。
 
     唯一实现放在这里（解析与渲染必须同一个人写，否则"渲染出来的格式解析器读不懂"
     这种形态没有任何地方会报）：F 的手稿渲染与秘书洗稿后的重渲染都读它。
     产出侧只写必填列：路径号（第几条证明）由 B 的秘书在收录时分配，不进稿
     （对齐之后产出侧不标注它）。老盘上带那一列的四列表仍读得回（解析侧可选列）。
-    一条引用都没有时也把表头留着，并写一行"空表就是声明" —— 于是"这份证明是自足的"
-    与"作者忘写了这一节"在收方那侧读得不一样（三态不是靠猜的）。
+
+    ## `rows == 0` 时那一句是三态的（2026-12-01，R2）
+
+    传了 `proof_text`（整份稿或 `## 证明` 那一节的正文）⇒ 由
+    :func:`empty_section_note` 现判：确实是空才写"空表是合法声明"，正文点了号写
+    "对不上"，正文读不到写"未核对"。不传 ⇒ 不假装核过（写"未核对"）：
+    改前那一句"这一份证明没有引用任何在册命题"是恒真断言，而本函数只拿到 `rows`。
     """
     shown = [one for one in COLUMN_KEYS if one[0] != "path_group"]
     head = "| " + " | ".join(name for _f, _k, name in shown) + " |"
@@ -3001,7 +3218,7 @@ def render_dependency_section(rows: Iterable[Mapping[str, Any]]) -> str:
         count += 1
     if not count:
         lines.append("")
-        lines.append("（这一份证明没有引用任何在册命题 —— 空表就是声明。）")
+        lines.append(empty_section_note(proof_text))
     return "\n".join(lines) + "\n"
 
 
@@ -3161,11 +3378,16 @@ def wash_dependency_section(text: str, *,
     三件事，按顺序：
 
     1. `## 依赖` 那一节缺了、或者读不懂 ⇒ 由代码重渲染（有 `cites` 就按正文现算行，
-       一条都没有就落一个空节 + 一行"空表就是声明"）。读数 `deps_section_filled`：
+       一条都没有就落一个空节 + 一行三态读数：核过确实是空才写"空表是合法声明"）。读数 `deps_section_filled`：
        `empty_by_secretary`（无引用补空）/ `rendered_from_proof`（按正文重渲染）；
     2. 每一条依赖行的命题号逐条核：
        - 不在册 ⇒ 洗不动，整份退回 F（`deps_refused=dependency_source_not_registered`，
          点名第几行、哪个号）—— 这一份不许交给 V；
+       - 概念 / 定义（`kind=concept` / `kind=definition`）⇒ 依赖面的合法类：
+         只核「在册 ∧ `status=active`」（它们没有等级轴，命题的 `pre_theorem` 门槛
+         不参与）。放行的逐条进 `dep_classes` 读数；
+       - 命题（`kind` 落 theorem / lemma / proposition / …）⇒ 等级要站到
+         `CITATION_MIN_LEVEL` 及以上（不够 / 算不出来 ⇒ 退回，拒信点名"这是一条命题"）；
        - 在册、而且它说"用在哪一步"与那一步 `cites` 对不上 ⇒ 能确定正确号时洗成那个号
          （`deps_washing=[{line, from, to, why}]`），不能确定（那一步引了不止一条，
          或一条都没引）⇒ 退回；
@@ -3190,6 +3412,9 @@ def wash_dependency_section(text: str, *,
         "reason": "", "section": section, "rows": [],
         # 认不出的行 / 列问题由 `section` 自己带（`problems`），这里只回放它的结论。
         "columns_ok": not bool(section.get("problems")),
+        #: 依赖类读数 `{命题号: proposition|definition|concept}`：放行过的定义 / 概念
+        #: 逐条在这里点名（放行不许静默；"这一行是定义不是定理"靠它可读）。
+        "dep_classes": {},
     }
     # 2026-11-09（D4）：缺 `## 证明` ⇒ refs 为空（不回退）⇒ 依赖段缺了也只按
     # `proof_steps` 重建；"正文里引了而表里没写"这一档需要正文存在，缺节时无从谈起。
@@ -3251,70 +3476,8 @@ def wash_dependency_section(text: str, *,
                         "或者在证明正文的每一步写明依据（`stmt:NNNNNN`）—— 依赖面由代码按它渲染"),
             kind=REFUSED_SECTION))
     for row in rows:
-        sid = str(row.get("stmt_id") or "")
-        line = int(row.get("line") or 0)
-        quote = str(row.get("quote") or "")
-        anchor = index.get(sid)
-        step_no = _first_number(row.get("step"))
-        if anchor is None:
-            findings.append(_finding(
-                line=line, quote=quote, got=f"stmt:{sid}", stmt_id=sid,
-                kind=REFUSED_UNKNOWN_SOURCE, step=step_no,
-                expected="（无法确定 —— 请自己指认台账里真实的那一条）",
-                why=(f"第 {line} 行点名的 `stmt:{sid}` 不在册"
-                     f"（台账里现有 {len(index)} 条命题）"),
-                how_to_fix=(f"把 `stmt:{sid}` 改成台账里真实的一条在册命题号"
-                            "（`attack.step` 的返回值里有本轮可引 id 清单），并让正文那一步写明依据")))
-            continue
-        level = statement_grade(anchor)
-        if not level:
-            findings.append(_finding(
-                line=line, quote=quote, got=f"stmt:{sid}（等级算不出来）", stmt_id=sid,
-                kind=REFUSED_LEVEL_UNREADABLE, step=step_no,
-                expected=f"{CITATION_MIN_LEVEL} 级及以上",
-                why=(f"第 {line} 行点名的 `stmt:{sid}` 等级算不出来"
-                     "（五元位读不出 / 现算出空）⇒ 读不到就不许引"),
-                how_to_fix=("先让 V 走查签「成立」（或形式化 / 穷举核过）把它升到 "
-                            f"{CITATION_MIN_LEVEL} 级，再引它")))
-            continue
-        if not citation_level_allowed(level):
-            findings.append(_finding(
-                line=line, quote=quote, got=f"stmt:{sid}（{level}）", stmt_id=sid,
-                kind=REFUSED_LEVEL_TOO_LOW, step=step_no,
-                expected=f"{CITATION_MIN_LEVEL} 级及以上",
-                why=(f"第 {line} 行点名的 `stmt:{sid}` 现在是 `{level}`，"
-                     f"引用要求 {CITATION_MIN_LEVEL} 级及以上"),
-                how_to_fix=(f"先让它过 V 的逐行走审站到 {CITATION_MIN_LEVEL} 级"
-                            "（或换一条已经够格的命题），再来引它")))
-            continue
-        cited: list[str] = []
-        for no in _step_numbers(row.get("step")):
-            cited.extend((steps.get(no) or {}).get("cites") or [])
-        cited = list(dict.fromkeys(cited))
-        if not cited:
-            # 那一步没有 `cites`（前提步 / 没有编号）⇒ 这一层核不了号，
-            # 在读数的 `rows` 里如实标 unverified，不把它说成"核过了"。
-            kept.append({**row, "verified": "unverified"})
-            continue
-        if sid in cited:
-            kept.append({**row, "verified": "cited"})
-            continue
-        fixable = [x for x in cited if x in index]
-        if len(fixable) == 1:
-            # 能确定（那一步只点名了一条在册命题）⇒ 直接洗成它，留逐行记录。
-            out["deps_washing"].append({
-                "line": line, "from": sid, "to": fixable[0],
-                "why": (f"第 {row.get('step')} 的 `cites` 只点名了 `stmt:{fixable[0]}`，"
-                        f"而依赖表写的是 `stmt:{sid}` ⇒ 按正文洗成 `stmt:{fixable[0]}`")})
-            kept.append({**row, "stmt_id": fixable[0], "verified": "washed"})
-            continue
-        findings.append(_finding(
-            line=line, quote=quote, got=f"stmt:{sid}", stmt_id=sid,
-            kind=REFUSED_STEP_MISMATCH, step=step_no,
-            expected="（无法唯一确定 —— 请自己指认）",
-            why=(f"第 {line} 行写的是 `stmt:{sid}`，而第 {row.get('step')} 的 `cites` 是 "
-                 f"{['stmt:' + x for x in cited]} ⇒ 号与正文对不上"),
-            how_to_fix=("在依赖表里写清真正的那一条在册命题号，并让正文那一步的 `cites` 同步它")))
+        _wash_dependency_row(row=row, index=index, steps=steps, out=out,
+                             kept=kept, findings=findings, finding=_finding)
     if findings:
         out.update(
             deps_refused=WASH_REFUSED_ROW,
@@ -3330,10 +3493,114 @@ def wash_dependency_section(text: str, *,
         # 已经洗过（幂等）：逐字返回，`washed=False` —— 读的人据此知道"这一遍没动它"。
         return out
     out.update(washed=True, deps_section_filled=filled,
-               text=_replace_section(raw, render_dependency_section(kept)))
+               text=_replace_section(raw, render_dependency_section(
+                   kept, proof_text=raw)))
     out["section"] = parse_dependency_section(str(out["text"]))
     return out
 
+
+def _wash_dependency_row(*, row: Mapping[str, Any], index: Mapping[str, Any],
+                         steps: Mapping[int, Mapping[str, Any]],
+                         out: dict[str, Any], kept: list[dict[str, Any]],
+                         findings: list[dict[str, Any]], finding: Any) -> None:
+    """洗稿时逐行核一条依赖（③④⑤ 在洗稿这一侧的那几档）。
+
+    结局只有三种，都写进调用方的那三个累加器：放行（`kept`，带 `verified`）、
+    打回（`findings`，逐条说明哪一行 / 写的什么 / 该是什么 / 怎么改）、
+    能确定就洗（`out["deps_washing"]` + `kept` 里换过号的 entry）。
+    `finding` 是调用方的 `_finding` 落点（台账四格 + 引用六格的同一条判据）。
+    搬出来只为把 `wash_dependency_section` 留在 200 行内 —— 块内逐字未改。
+    """
+    sid = str(row.get("stmt_id") or "")
+    line = int(row.get("line") or 0)
+    quote = str(row.get("quote") or "")
+    anchor = index.get(sid)
+    step_no = _first_number(row.get("step"))
+    if anchor is None:
+        findings.append(finding(
+            line=line, quote=quote, got=f"stmt:{sid}", stmt_id=sid,
+            kind=REFUSED_UNKNOWN_SOURCE, step=step_no,
+            expected="（无法确定 —— 请自己指认台账里真实的那一条）",
+            why=(f"第 {line} 行点名的 `stmt:{sid}` 不在册"
+                 f"（台账里现有 {len(index)} 条命题）"),
+            how_to_fix=(f"把 `stmt:{sid}` 改成台账里真实的一条在册命题号"
+                        "（`attack.step` 的返回值里有本轮可引 id 清单），并让正文那一步写明依据")))
+        return
+    dep_class = dependency_entry_class(anchor)
+    if dep_class:
+        #: 依赖类读数：每一行的类型都留痕（命题类也记，读的人不必靠"没记 = 命题"去猜）。
+        out["dep_classes"][sid] = dep_class
+    if dep_class in DEP_CLASSES_NOT_PROPOSITION:
+        #: 概念 / 定义：依赖面的合法类，没有等级轴 ⇒ 命题的等级门槛不参与
+        #: （2026-12-01 业主：「明确：概念是合法依赖」）。只核"在册 ∧ active"。
+        legal = non_proposition_dependency_ok(sid, index=index)
+        if legal.get("ok"):
+            kept.append({**row, "verified": "dependency_class",
+                         "dep_class": dep_class,
+                         "kind": str(anchor.get("kind") or "")})
+            out["dep_classes"][sid] = dep_class
+            return
+        findings.append(finding(
+            line=line, quote=quote,
+            got=f"stmt:{sid}（{dep_class}；{legal.get('why')}）", stmt_id=sid,
+            kind=REFUSED_SOURCE_STATUS, step=step_no,
+            expected=("在册 ∧ `status=active` 的定义 / 概念（依赖面允许这一类）"),
+            why=str(legal.get("why") or ""),
+            how_to_fix=(f"换一条在册且 active 的定义 / 概念来挂这一行"
+                        "（定义与概念是合法依赖，不按命题的等级门槛判）；"
+                        f"若 `stmt:{sid}` 本该可用，先让 B 把它恢复成 active")))
+        return
+    level = statement_grade(anchor)
+    if not level:
+        findings.append(finding(
+            line=line, quote=quote, got=f"stmt:{sid}（命题依赖；等级算不出来）",
+            stmt_id=sid, kind=REFUSED_LEVEL_UNREADABLE, step=step_no,
+            expected=f"（命题依赖）{CITATION_MIN_LEVEL} 级及以上",
+            why=(f"第 {line} 行点名的 `stmt:{sid}` 是一条命题依赖，等级算不出来"
+                 "（五元位读不出 / 现算出空）⇒ 读不到就不许引"
+                 "（定义 / 概念不按这条门槛判，它们走依赖类那一条）"),
+            how_to_fix=("先让 V 走查签「成立」（或形式化 / 穷举核过）把它升到 "
+                        f"{CITATION_MIN_LEVEL} 级，再引它")))
+        return
+    if not citation_level_allowed(level):
+        findings.append(finding(
+            line=line, quote=quote, got=f"stmt:{sid}（命题依赖；等级 {level}）",
+            stmt_id=sid, kind=REFUSED_LEVEL_TOO_LOW, step=step_no,
+            expected=f"（命题依赖）{CITATION_MIN_LEVEL} 级及以上",
+            why=(f"第 {line} 行点名的 `stmt:{sid}` 是一条命题依赖，现在是 "
+                 f"`{level}`，引用要求 {CITATION_MIN_LEVEL} 级及以上"
+                 "（概念 / 定义不按这条门槛判 —— 它们是依赖类，只核在册 ∧ active）"),
+            how_to_fix=(f"先让它过 V 的逐行走审站到 {CITATION_MIN_LEVEL} 级"
+                        "（或换一条已经够格的命题），再来引它")))
+        return
+    cited: list[str] = []
+    for no in _step_numbers(row.get("step")):
+        cited.extend((steps.get(no) or {}).get("cites") or [])
+    cited = list(dict.fromkeys(cited))
+    if not cited:
+        # 那一步没有 `cites`（前提步 / 没有编号）⇒ 这一层核不了号，
+        # 在读数的 `rows` 里如实标 unverified，不把它说成"核过了"。
+        kept.append({**row, "verified": "unverified"})
+        return
+    if sid in cited:
+        kept.append({**row, "verified": "cited"})
+        return
+    fixable = [x for x in cited if x in index]
+    if len(fixable) == 1:
+        # 能确定（那一步只点名了一条在册命题）⇒ 直接洗成它，留逐行记录。
+        out["deps_washing"].append({
+            "line": line, "from": sid, "to": fixable[0],
+            "why": (f"第 {row.get('step')} 的 `cites` 只点名了 `stmt:{fixable[0]}`，"
+                    f"而依赖表写的是 `stmt:{sid}` ⇒ 按正文洗成 `stmt:{fixable[0]}`")})
+        kept.append({**row, "stmt_id": fixable[0], "verified": "washed"})
+        return
+    findings.append(finding(
+        line=line, quote=quote, got=f"stmt:{sid}", stmt_id=sid,
+        kind=REFUSED_STEP_MISMATCH, step=step_no,
+        expected="（无法唯一确定 —— 请自己指认）",
+        why=(f"第 {line} 行写的是 `stmt:{sid}`，而第 {row.get('step')} 的 `cites` 是 "
+             f"{['stmt:' + x for x in cited]} ⇒ 号与正文对不上"),
+        how_to_fix=("在依赖表里写清真正的那一条在册命题号，并让正文那一步的 `cites` 同步它")))
 
 
 def deps_missing_reading(*, proof_text: Any, deps_written: int,

@@ -38,8 +38,16 @@ V 只被这三方唤起：F 交证明、E 交穷举证据、B 交文献侧引入
 ## 引用核实（一句政策）
 
 V 侧审查也要核实 F 报告的引用（F 的引用可能非逐字，需要 V 自行判断）。判据不是字面
-像不像（正常写证明就不会逐字），而是「proof_review 级及以上才可引用」—— 按**等级是
-唯一的轴**，它的口径就是等级 `pre_theorem` 及以上。落法（实现只有一处）：
+像不像（正常写证明就不会逐字），而是「这一条够不够格被引」—— 分两类，与 F 的洗稿闸 /
+B 的登记入口 / 收工门同一个判据（`depsection.dependency_entry_class`）：
+
+- 命题：按等级是唯一的轴，口径是等级 `pre_theorem` 及以上（手稿在盘上、且
+  盖着 V 的签）；
+- 概念 / 定义：合法依赖，与命题同级（业主 2026-12-01：「明确：概念是合法
+  依赖」），没有等级轴（`evidencebits.derive_grade` 对 `kind=concept` 短路成
+  `not_applicable`），名下永远不会有证明稿 ⇒ 按「在册 ∧ `status=active`」核，
+  不因「没有稿」判 `inadmissible`；
+- 落法（实现只有一处）：
 
 - V 的审查材料里必须同时有 F 对每条被引命题的说法（`dependencies` 那一行）
   与被引命题的正文摘要 —— 只给编号，V 核不出"F 是不是这么用的"；
@@ -49,8 +57,10 @@ V 侧审查也要核实 F 报告的引用（F 的引用可能非逐字，需要 
 - `stronger` / `unrelated` / `inadmissible` 三档 ⇒ 这一份改判 `有毛病`、不签发；
   `unknown` 是「没查成」⇒ 同样不签发（两者理由不同，都点名哪一条、差在哪）；
   `weaker` 可以签，但读数里点名"只用到了弱形式"；
-- 等级闸是事实、不是判断：被引命题的等级低于 `pre_theorem`（含空档）一律 `inadmissible`，
-  允许集合从 `evidencebits.GRADES` 现算（`verifications.citation_grade_admissible`）；
+- 等级闸是事实、不是判断：被引命题的等级低于 `pre_theorem`（含空档）一律
+  `inadmissible`，允许集合从 `evidencebits.GRADES` 现算
+  （`verifications.citation_grade_admissible`）；概念 / 定义那一类走
+  `depsection.non_proposition_dependency_ok`（在册 ∧ active），不在这条等级闸里；
   `evidence_kind` 只是历史列，判定面不读它。
 
 为什么这段写在模块 docstring 而不是 `policy` 元组里：`policy` 会渲染进 V 的提示词、

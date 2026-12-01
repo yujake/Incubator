@@ -45,6 +45,8 @@ ACTIONS: tuple[ActionSpec, ...] = (
         ("推进一轮（唯一会改计划的方法）。**写好的证明 / 归约可以直接放进 `product` 交进来**："
          "框架照既有产物校验逐条核过，过闸就替你落成 `manuscripts/F/f-proof-<你的稿号>.md`"
          "（`## 依赖` 由 `cites` 渲染，你不必手抄），并回 `manuscript_path` / `manuscript_id`；"
+         "证明的**命题种类**写在 `product.proposition_kind`（`theorem` / `lemma` / `proposition` / "
+         "`corollary` / `conjecture` / `example`；不给就按 `conjecture` 落）；"
          "**不交 `product` 就照旧由框架这一轮自己产出**。"),
         _obj({"plan_id": _S, "product": _AR.HANDED_PRODUCT_SCHEMA}, ("plan_id",)),
         # returns 必须补齐实现的真返回（只加不减）—— 逐条交差读数
@@ -340,17 +342,24 @@ SPEC = AgentSpec(
             "**正文引了在册命题而一条 `cites` 都没写** ⇒ B **整笔受控拒绝** "
             "`dependency_section_missing`（拒信点明「依赖面必须写进手稿」，要你补上那一节再交）"
             "—— 把 `cites` 补上再交，别指望「只报一句缺」就过关。"
-            "一条在册引用都没有的自足证明不适用这一条（B 不拒收，`deps_missing` 读成 "
-            "`not_applicable`）。你不写 `dependencies` 那张表："
-            "作者的活是把引用写进 `cites`，登记是收方的活。",
+            "**正文里每一次「根据 / 由 … 可得」都要在依赖面上落一行**：依据是在册命题就写它的 "
+            "`stmt:<号>`，是在册**概念 / 定义**也照写（见下一条：概念与定义是**合法依赖**，"
+            "和命题同级）。**空表只在正文确实一次在册引用都没有时才是合法声明**（框架按正文"
+            "核过才这么读；「查不到 / 没核过」不是「没有引用」，不许把没查写成空表）。"
+            "你不写 `dependencies` 那张表：作者的活是把引用写进 `cites`，登记是收方的活。",
             # 2026-11-26（PROMPT-DEPS，业主逐字「先立项后补证明的机制已经被下放到产出侧了，
             # 台账只接受完工的东西。要求 F 将用到的定义写进依赖面（提示词激励）」）：
             # 上面那一条教的是「引用」（引一条在册命题当依据）；这一条补的是「用到的定义 /
             # 概念」—— 定义也是资产：用到了就要在依赖面上记账，写在正文里当本地记号不算。
-            # 射程：只改教法。不改任何读数 / 判据强度 / 写集，也不动可引池（概念能不能引
-            # 是 `depsection` 那一侧的门槛，属代码路）。措辞一般化（R6）：不写任务名、
-            # 不写真机稿名。判据：`tests/test_prompt_deps.py` 的 a / b / c / d / e / f / g / h。
+            # 2026-12-01 业主口径（逐字「明确：概念是合法依赖」）：概念 / 定义与命题同级、
+            # 都是合法依赖 ⇒ 闸那一侧改成"只核在册 ∧ active"（`depsection` 的
+            # `non_proposition_dependency_ok`），教法与闸现在是同一套口径。
+            # 措辞一般化（R6）：不写任务名、不写真机稿名。
+            # 判据：`tests/test_prompt_deps.py` 的 a / b / c / d / e / f / g / h 与
+            # `tests/test_dependency_concept_is_a_legal_dependency.py` 的 a–h。
             "**用到的定义 / 概念也一样写进 `cites`**（权威写法见上面「依赖面」）：定义 / 概念都是依赖 —— "
+            "**概念与定义是合法依赖、和命题同级**（它们没有等级轴，所以不按命题的 `pre_theorem` 门槛判；"
+            "但也不许把概念当成一条定理去引）—— "
             "写进**用到它们那一步的 `cites`**，框架照它渲染 `## 依赖`；**不要在正文里手写那一节**。"
             "**在正文里当本地记号不算记账**：同一个术语第一次出现时，要么是本稿第一次定义（把定义写出来），"
             "要么是台账里某条 `stmt:` 概念（必须出现在那一步的 `cites` 里）。**引用的义务照旧**：引用了"
@@ -378,6 +387,21 @@ SPEC = AgentSpec(
             "**不交 `product` 也没关系：那一轮照旧由框架从你的推理缝现生成**（老路不变）——"
             "但证明已经写好了就别只把草稿落到 `work/F/` 或 `notes/` 上：那种文件不是框架手稿，"
             "V 不会签它，B 也不会收它。",
+            # 2026-12-01（R9）：证明的"种类"在整条链上一直默认成 conjecture → theorem，
+            # 于是引理层永远叫不成引理。入口在 `product.proposition_kind`（2026-12-01
+            # 起是另一个键：`kind` 已经占给产物类别 proof / reduction；一个键只许有
+            # 一个意思）。教法只写一般化的习惯（R6）：不写任务名、不写具体命题号 / 稿件名。
+            # 判据：`tests/test_lemma_entry_from_f.py` 的 a / b / c / d 与
+            # `tests/test_r9_lemma_reaches_the_paper.py` 的 a / h。
+            "**这一条是下层引理，就在 `product` 里写 `proposition_kind`**："
+            "`product.proposition_kind` 收 theorem / lemma / proposition / corollary / "
+            "conjecture / example；下层引理写 `\"proposition_kind\": \"lemma\"`（手稿头落成 "
+            "`- 命题类型：lemma`，B 收 V 签之后按它落 `kind=lemma`），主定理才写 `theorem`。"
+            "**别写进 `kind`**：`product.kind` 是产物类别（`proof` / `reduction`），"
+            "一个键只有一种意思 —— 把 `lemma` 写进 `kind` 会被参数门当场拒。"
+            "**不给就按 `conjecture` 落**——而 conjecture "
+            "在证据齐了之后只会被抬成 `theorem`，于是你的引理层在台账与正文里都会变成定理。"
+            "写引理不是「降级」：它是读者能按层追的证明链的一环，等级仍由凭据现算。",
             # `dependency_source_not_registered` 只拦还不够，也要教。
             "**引的号必须在册**：`cites` 或 `## 依赖` 里出现一个不在 `statements` 的 `stmt:<号>` ⇒ "
             "秘书洗不动，**整份手稿退回**（`dependency_source_not_registered`，点名第几行、哪个号）—— "

@@ -305,6 +305,15 @@ WRITING_SCOPE = (
     "**玩具例子（台账 `kind=example`）用 `Example` 环境**（业主 2026-11-07）：`\\newtheorem{example}{Example}` + "
     "`\\begin{example}`，对应表那一行 `kind` 写 `example` —— **不许把它排成 Lemma / Theorem 混进定理链**；它是给人看的"
     "标签，落稿 / V 审 / 等级与普通命题一致，所以证明照那一行的 `proof_text` 排、不许因为「只是例子」省掉。"
+    # 2026-12-01（收口清理 A）：lemma 这一段另起一行，不许接在 example 段同一行里 ——
+    # `tests/test_l_collab_surface_is_respected_everywhere.py::_G_VERBATIM_OWNER_LINE` 与
+    # `tests/test_verbatim_expectations_match_the_product_side.py` 按「整行逐字」核
+    # `- ` + 本常量（业主 2026-10-24 原话那条豁免）：接在同一行里，那一整行就不再逐字相等。
+    # 段落顺序沿用本文件既有的：… → 定理类环境 → 形式化细节 → `claim` 宏 → example 段 → lemma 段。
+    "\n**台账 `kind=lemma` 的那几条要真的印成 Lemma**：正文用 `\\begin{lemma}\\label{...}`、导言区要有 "
+    "`\\newtheorem{lemma}{Lemma}`，对应表那一行 `kind` 写 `lemma` —— 它是引理、不是「低一档的定理」，"
+    "**不许为了少声明一个环境就把它排成 Theorem**（读者看到的定理链会因此平掉一层；对应表的 kind 列也就不再是"
+    "台账那一行的种类）。"
 )
 
 #: 关掉 Lean 时上面那一段的替身：同一条口径，一个字都不提 L / Lean（那一档没有这一岗）。
@@ -320,6 +329,11 @@ WRITING_SCOPE_NO_LEAN = (
     "**玩具例子（台账 `kind=example`）用 `Example` 环境**（业主 2026-11-07）：`\\newtheorem{example}{Example}` + "
     "`\\begin{example}`，对应表那一行 `kind` 写 `example` —— **不许把它排成 Lemma / Theorem 混进定理链**；它是给人看的"
     "标签，落稿 / V 审 / 等级与普通命题一致，所以证明照那一行的 `proof_text` 排、不许因为「只是例子」省掉。"
+    # 关档替身同一条段落纪律（2026-12-01，收口清理 A）：lemma 段另起一行，理由见 `WRITING_SCOPE` 那一处。
+    "\n**台账 `kind=lemma` 的那几条要真的印成 Lemma**：正文用 `\\begin{lemma}\\label{...}`、导言区要有 "
+    "`\\newtheorem{lemma}{Lemma}`，对应表那一行 `kind` 写 `lemma` —— 它是引理、不是「低一档的定理」，"
+    "**不许为了少声明一个环境就把它排成 Theorem**（读者看到的定理链会因此平掉一层；对应表的 kind 列也就不再是"
+    "台账那一行的种类）。"
 )
 
 #: 关掉 Lean 时，上面那一段整段换成另一份（这一档做不出形式化）。
@@ -395,7 +409,7 @@ SPEC = AgentSpec(
             "号只从台账读（`stmt:` / `lit:` / `exp:`），不自己拼；② 强度与证据相称 —— "
             "`documents.claims` 里 `evidence_kind=proof` 不写「机器验证」，`cross_check` 自动带免责声明，"
             "`proof_review` 写明「逐行审阅、未经机器检查」；③ 结构照台账 —— 定理类环境只来自 "
-            "`statements` 里定理类的行（一条命题一个环境，台账没有的不许多一个）；"
+            "`statements` 里定理类的行；"
             "④ 自检再落库 —— `doc.build_document` 会跑成文门 + 逐条 `doc.scan_claim` + 引用核对，"
             "被拒就按点名的那条改，别换说法重交；⑤ 登记 —— `documents.doc_id` / `content_sha256` "
             "落库后读回，对应表用 `doc.write_mapping` 按 `(stmt_id, path_group)` 出行。",
@@ -452,7 +466,7 @@ SPEC = AgentSpec(
             "步**（环境数量由 `statements` 里定理类的行定：**一条命题对一个环境，不凑数、不拆细**）：每一步写成「由 X 得 Y」，粒度 = 假设 → 推理链 → 结论，可被人逐行检查；**不许**用"
             "「由 `exp:NNNN` 可得」「见附录表 "
             "N」代替论证；平凡或已知的事实也要写成引理并给出处，不许用「众所周知」蒙过去；**证不了的写成 `Conjecture` 或 "
-            "`Open problem` 并写明缺哪一步**（缺引理／缺估计／缺无穷情形）；无 Lean 时**自然语言证明必须有**，但不许写「机器验证」"
+            "`Open problem` 并写明缺哪一步**；无 Lean 时**自然语言证明必须有**，但不许写「机器验证」"
             "「Lean 已验证」（等级 `theorem` 的凭据是 `experiments` 那一行 + V 的签，穷举证书与 Lean 同级）—— 文字证明签完这一格的等级是 `pre_theorem`（人逐行审过），不是 `theorem`。",
             # 正文结构照 B 台账的命题，形式化细节不进正文。那一段单独拎成常量 `WRITING_SCOPE`
             # （关档有替身，见本文件末尾的 `NO_LEAN_REPLACEMENTS`）；
@@ -489,7 +503,7 @@ SPEC = AgentSpec(
             "边。`revise` 会把稿子推成 `revised`，而签名还钉着改之前那一版 —— 所以改完就派 `H.verify_fixes` 或 "
             "`H.review`，让签名钉到现行版上。收工门的 `reviewed_current_rows` 数「现行版本"
             "被审校记录钉住的稿件份数」，有 open findings 而没复审也会被点名 —— **改完不复核的稿子不许当成交付**。"
-            "**H 判完把判词给你，它不召唤你**：H 是下级，改稿是你的事；你收到 findings 再改、改完再送回 H 复审"
+            "**H 判完把判词给你，它不召唤你**：改稿是你的事；你收到 findings 再改、改完再送回 H 复审"
             "（H 的出边只有 A / E，不指向你）。",
             "**正文里这六样一个都不许出现**：① 内部编号 `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 一个都不许（全进附录 A）；"
             "② 自审小节「文献可核性」「Reproducibility」「ACCEPTANCE」「缺口与边界」；③ 过程词「台账」「本轮」「本项目」"
@@ -504,7 +518,11 @@ SPEC = AgentSpec(
             "`\\documentclass[11pt]{ctexart}`、`amsmath,amssymb,amsthm`、`geometry`（`margin=2.5cm`）、`booktabs`，三个 "
             "`\\theoremstyle` 段与九个 `\\newtheorem`（`theorem` / `lemma` / `proposition` / `corollary` / `conjecture` / "
             "`definition` / `example` / `openproblem` / `remark`），`\\title` 写自己的题目、`\\author{G}`、`\\date{}`，专用记号"
-            "接在后面（`\\newcommand` / `\\DeclareMathOperator`）。**这只是推荐**：宏包、定理环境名、边距都可改。"
+            "接在后面（`\\newcommand` / `\\DeclareMathOperator`）。宏包、定理环境名、边距都可改。"
+            "**但「用到哪一档就必须声明哪一档」不是推荐**：对应表里出现 `kind=lemma` 的行 ⇒ 导言区必须有 "
+            "`\\newtheorem{lemma}{Lemma}`、正文那条用 `\\begin{lemma}`（其余定理类同理）；导言区声明过任何一个 "
+            "`\\newtheorem` 而表里用到的某一档没有同名声明，对应表的 `environments` 读数里的 `undeclared` 一格"
+            "会当场点名那一档。"
             "**硬线只有一条：语言必须是英文**（见下一条「论文语言 = 正文语言」；`%` 注释里也不留中文，"
             "中文解释写进 `documents` 手稿或回报）。",
             # 上面那条语言硬线只写到"正文"，而几个抬头不在正文里 —— 摘要/参考文献/附录的
@@ -541,8 +559,8 @@ SPEC = AgentSpec(
             "反向（否定断言引 `supports`）判不了，自己说清。",
             # 判据：tests/test_g_evidence_obligations.py::test_a_claim_may_not_cite_an_experiment_that_refutes_it
             "**研究型手稿要引它据以立论的那几篇文献（`lit:`）**：只引自家 `exp:` 的稿子在台账上叫「零文献引用」（收工门有一档 "
-            "`document_literature_citations` 专门数它）。写稿前先把「缺哪几篇、要它们的题名与结论」写清派 D（走 D 那条链，见上；"
-            "B 收录后 D 只回指针）—— 你从台账读到题名与结论后，把「我们的构造与哪篇文献的哪条"
+            "`document_literature_citations` 专门数它）。写稿前先把「缺哪几篇、要它们的题名与结论」写清派 D —— "
+            "你从台账读到题名与结论后，把「我们的构造与哪篇文献的哪条"
             "结论是什么关系」逐条写进断言（是复现、是特例、还是新的）。**2026-10-18 起**这一条只管台账与附录 A：正式论文正文引文献"
             "一律走 `\\cite` 与 `\\bibitem`，**不许出现 `lit:` 编号**。",
             '引我们自己的命题要用 `stmt:<命题号>`：命题台账（`statements`）里的每一条都可以被正文断言引用，号就是那一行的 '
@@ -552,8 +570,8 @@ SPEC = AgentSpec(
             '活在断言台账与附录 A 里，**论文正文一个字都不写** —— 正文引自己的结果是「由 Theorem 3.2 得」。',
             # 「同一份证据不能当第二份用」已由判据接手：
             # 判据：tests/test_g_evidence_obligations.py::test_the_same_experiment_cannot_support_two_claims
-            ("**成稿是四步动作序列，少一步都不算完**（D-38，两趟真机：`doc.build_document` 都成功、`doc.write_mapping` 两次都是 0）：⓪ 先调 `doc.build_document` 把这份论文落一行（`documents` —— H 的审校对象；没有它，`doc.paper_compile` 会受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（**写口与落点见上一条「写作落点与写口一一对应」**）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（它一次渲染 json / MD / 正文附录三份并把 `\\input{mapping-appendix}` 放进正文；md 与附录不许手写）→ ③ 逐行核「这一行该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编出 `main.pdf`。**只写了正文、没调过 `doc.write_mapping` 等于没成稿**：收工门会记一条 `mapping_not_written`（缺对应表 ⇒ 论文无法从稿件追溯到台账）并拦下这一趟。对应表是提纲的一部分，每条定理/引理/命题/推论/例子/实验各占一行（kind/label/env_no/ledger_id/proof_no/file）；正文与表两个方向都不许有孤儿；多证明每条各占一行；**`file` 有两种落点，都对**：理论定理那一行写论文包内的相对路径（证明栏第 ① 段那份文件的包内位置）；数值实验定理那一行写程序**相对仓库根**的路径（如 `code/r34_check.py`，**不在包里是正常的** —— 按「必须在包里」核会误判每一条合规的数值定理） —— 它的证明栏就是那份程序" + LEAN_FILE_ROW +
-             "**数值实验定理那一行还要索引四格**（D-34：D 的报告是目录，B 顺索引取正文）—— 四格的名字与定义见「对应表那几格先调 `doc.mapping_cells`」那一条，这里不重抄；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）。**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。"),
+            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 把这份论文落一行（`documents` —— H 的审校对象；没有它，`doc.paper_compile` 会受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（它一次渲染 json / MD / 正文附录三份并把 `\\input{mapping-appendix}` 放进正文；md 与附录不许手写）→ ③ 逐行核「这一行该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编出 `main.pdf`。只写了正文、没调过 `doc.write_mapping` 等于没成稿：收工门会记一条 `mapping_not_written`（缺对应表 ⇒ 论文无法从稿件追溯到台账）并拦下这一趟。对应表是提纲的一部分，每条定理/引理/命题/推论/例子/实验各占一行（kind/label/env_no/ledger_id/proof_no/file）；正文与表两个方向都不许有孤儿；多证明每条各占一行；`file` 有两种落点，都对：理论定理那一行写论文包内的相对路径（证明栏第 ① 段那份文件的包内位置）；数值实验定理那一行写程序相对仓库根的路径（如 `code/r34_check.py`，不在包里是正常的 —— 按「必须在包里」核会误判每一条合规的数值定理） —— 它的证明栏就是那份程序" + LEAN_FILE_ROW +
+             "**数值实验定理那一行还要索引四格**（D-34：D 的报告是目录，B 顺索引取正文）—— 四格的名字与定义见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）。**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。"),
             # 「如果数据位置都知道，要给 G 开发辅助工具直接拿到」：这一条把「哪几格怎么拿」
             # 从"读台账自己拼"改成"先调工具"：工具只读、判据只有一处
             # （`papermapping.mapping_cells` → `numericproof.proof_channel` / `formal_slot`、
@@ -566,12 +584,12 @@ SPEC = AgentSpec(
             "`exhaustion_note` / 索引四格 `evidence_kind` / `evidence_path` / `evidence_sha256` / "
             "`v_signature`），`sources` 是**每格的来路**（哪张表哪一行哪一格，或「现算 sha256」），"
             "`problems` 是**逐格的问题**（读不到 / 没签 / sha 不符 / 表里没有这一行）。"
-            "**值以 `cells` 为准**（`lean_file` 按通道那张表在上一条「成稿是四步动作序列」里，这里不重复）。"
+            "**值以 `cells` 为准**（`lean_file` 按通道那张表见上一条「成稿是四步动作序列」，这里不重复）。"
             "**抄不到时再按下表回退，顺序不许颠倒**：① 先看 `cells` 里有没有这一格；② 没有再读 "
             "`sources` 指的那一处（`data/statements`、`data/experiments`、"
             "`verifications/<命题号>.jsonl`、`out/vsigns/`、盘上那份文件）；③ 还取不到就照 "
             "`problems` 的原话把那一格当缺口上报，**不许先填一个像样的值**。它只读：不改台账/对应表、"
-            "不起子进程（逐格回退表见 `agent_skills` 的「成稿」那一条）。",
+            "不起子进程。",
             # 纯数值实验证出的定理怎么写。
             # 判据：tests/test_numeric_theorem_writing_spec.py（七条）+ papermapping.NUMERIC_KINDS。
             "**数值实验定理的证明栏有三块，作者是 E**（业主 2026-10-23）：纯数值实验把整个命题穷尽验证掉（覆盖全域）也算证明，理由写「穷举」，签名是那份程序。这类定理的证明栏就在第 3 节那个 `proof` 环境里（不是脚注、不是附录摘要），必须写全三块：① **程序地址（相对仓库）**（写成 `code/r34_check.py` 这种相对仓库根的路径，不是论文包内路径）；② **程序设计思路**（要解决什么、按什么结构搜、为什么能覆盖全域）；③ **穷举论证**（搜索空间多大、这个数怎么算出、用了什么对称性/剪枝、为什么不漏、边界怎么处理）；再加运行环境（语言与版本、随机种子若有）。**这三块合起来就是该定理在论文里的证明栏**。**② 与 ③ 都由 E 写，但 E 写的是盘上那份读数、不是台账**：E 把它们落成 `out/experiments/<实验号>/exhaustion.md` 与 `manuscripts/E/e-proof-<实验号>.md`（登记进 `proof_text` 的只有 ③ 穷举论证那一段 —— 2026-11-08 起程序地址在实验行 `code_path`、设计思路在 `observations[\"design\"]`，都不再抄进证明栏）；你只**原样引用** E 的那两块（可压缩措辞，不许改写实质或变成「我们认为」），并标出它们来自 E 的读数（写出程序路径；编号进附录 A）；**E 没给那两块时，正文里不许写成「定理」或「已证明」**，只能写「有数值实验支持」，并点名缺的是哪一块。证明栏那两块由 E 写、署名 `作者：E`；对应表缺任何一块，`doc.write_mapping` 就受控拒绝（`mapping_not_clean`）。",
