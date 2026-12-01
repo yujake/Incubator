@@ -192,10 +192,17 @@ def test_c2_the_four_old_entries_all_land_on_one_executor(
     seen: list[str] = []
     monkeypatch.setattr(cli, "_run_spec",
                         lambda spec, args: (seen.append(spec.mode), 0)[1])
-    for argv in (["run", "--topic", "t"],
-                 ["run-agent", "M", "--task", "t"],
+    # 四条都显式给 `--root`（2026-12-01，C100）：`_run` 是在进程内跑 `cli.main`，
+    # 不给 `--root` 时缺省工作区 = 进程 cwd = 产品根 `agentflow/`，而 `run-agent` /
+    # `run` / `web` 都会经 `_prepare_workspace_root` → `ensure_workspace` →
+    # `adopt_landing` → `ensure_initialized` → `Store(cwd).init()` 在产品根上建出
+    # `library/` + `work/`（同门口径见 `test_repo_root_gets_no_runtime_dirs.py`）。
+    # 显式 `--root` 之后这四条仍在同一处归一（`_run_spec` 被替换掉，模式序列不变），
+    # 而落点全在 `tmp_path` 下 —— 断言一个字没动。
+    for argv in (["--root", str(tmp_path / "run"), "run", "--topic", "t"],
+                 ["--root", str(tmp_path / "agent"), "run-agent", "M", "--task", "t"],
                  ["--root", str(tmp_path / "pj"), "project", "run", "--topic", "t"],
-                 ["web"]):
+                 ["--root", str(tmp_path / "web"), "web"]):
         code, out, err = _run(argv)
         assert code == 0, (argv, code, out, err)
     assert seen == [cli.MODE_TOPIC, cli.MODE_ROLE, cli.MODE_PROJECT, cli.MODE_WEB], seen

@@ -28,7 +28,7 @@ F 的攻坚台账旧名是 `reports/attack-<plan_id>.md`，真身 `work/F/`。
 三条硬约束让「全仓开发面 0 处旧落点」在本路不可达，而不可达的判据只会被绕过：
 
 1. `specs/*` / `agent_prompts.py` / `agent_skills.py` 是 p317 冻结面，`closing.py` /
-   `agent_loop.py` 是 AGENTLOOP-PATCH 的持有面，`webui/**` / `docs/**` / `projects/**`
+   `agent_loop.py` 是 AGENTLOOP-PATCH 的持有面，`webui/` / `docs/` / `projects/**`
    不在本路 —— 它们的注释里仍有 `reports/`（其中多数已标「退役 / 旧布局」，少数待持有方改）；
 2. 还有一批旧落点活在代码字符串里（`fs.write` 的拒信、错误文案、`_B_POLISH_RE` 这类
    老盘兼容正则）—— 那是行为面，不是注释面，改它要另一条路；

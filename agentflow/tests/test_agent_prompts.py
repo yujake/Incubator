@@ -76,10 +76,33 @@ def _required_in_hint(line: str) -> set[str]:
     return {key for key in match.group(1).split("、") if key and key != "无"}
 
 
+#: 伙伴表那一段的引子（`agent_prompts.partners_lines` 印的那一句）。
+#: 只认它下面紧挨着的那串 `- 角色：…`：手册正文里也有同形状的清单 —— D 的
+#: 「谁给你送料（别等，去收）」那段就有一行 `- F：攻坚的中间成果…`，它讲的是
+#: "谁给你送料"、不由 `ALLOWED_EDGES` 现算。2026-12-01 把它算进伙伴条目之后，
+#: 临时收回 D 的 F 边时伙伴表已经正确换成 G，判据却仍读到一行 F 而假红。
+_PARTNER_TABLE_HEAD = "你可以唤起这些伙伴"
+
+
+def _partner_bullet_lines(text: str) -> dict[str, str]:
+    """伙伴表那一段的逐条行（`{角色字母: 行}`），从引子下一行起连续取。"""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if line.startswith(_PARTNER_TABLE_HEAD)), None)
+    if start is None:
+        return {}
+    found: dict[str, str] = {}
+    for line in lines[start + 1:]:
+        match = _PARTNER_BULLET.match(line)
+        if not match:
+            break
+        found[match.group(1)] = line
+    return found
+
+
 def _partner_bullets(text: str) -> set[str]:
-    """文本里全部伙伴条目提到的角色字母。"""
-    found = (_PARTNER_BULLET.match(line) for line in text.splitlines())
-    return {match.group(1) for match in found if match}
+    """伙伴表里出现的角色字母（只认「你可以唤起这些伙伴」下面那一段）。"""
+    return set(_partner_bullet_lines(text))
 
 
 def _partner_bullet_line(lines: list[str], role: str) -> str:
@@ -1550,17 +1573,19 @@ def test_a_changed_edge_follows_into_the_prompt(registry: ToolRegistry, monkeypa
     反过来，边被收回而提示词还留着那条，它会一直撞 forbidden_edge。"""
     role = "D"
     before = _prompt(role, registry)
-    assert _partner_bullets(before) == set(AP.partners_out(role))
-    assert "F" in _partner_bullets(before) and "G" not in _partner_bullets(before)
+    before_table = _partner_bullet_lines(before)
+    assert set(before_table) == set(AP.partners_out(role))
+    assert "F" in before_table and "G" not in before_table
 
     edges = {each: frozenset(partners) for each, partners in C.ALLOWED_EDGES.items()}
     edges[role] = frozenset((C.ALLOWED_EDGES[role] - {"F"}) | {"G"})
     monkeypatch.setattr(C, "ALLOWED_EDGES", edges)
 
     after = _prompt(role, registry)
-    assert _partner_bullets(after) == {"A", "B", "C", "E", "G"}, _partner_bullets(after)
-    assert f"- G：" in after, "新边带来的伙伴没有进提示词"
-    assert f"- F：" not in after, "被收回的边对应的伙伴还留在提示词里"
+    after_table = _partner_bullet_lines(after)
+    assert set(after_table) == {"A", "B", "C", "E", "G"}, sorted(after_table)
+    assert "G" in after_table, "新边带来的伙伴没有进提示词"
+    assert "F" not in after_table, "被收回的边对应的伙伴还留在提示词里"
 
 
 def test_prompts_are_anti_vacuous(registry: ToolRegistry):
@@ -2750,7 +2775,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION = "p356"
+_FROZEN_PROMPT_VERSION = "p360"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3027,16 +3052,16 @@ _FROZEN_PROMPT_VERSION = "p356"
 #:   钉不住动作提示词那一面。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "A": "9a47584d4aa0f0642f30c9157bb786097aad8bbc47ac7fe6a45ccdb561b22a8f",
-    "B": "c5b8924735f8f4e8558ae435b9afb7cd659982c3e4fb31d2753399e45060d34b",
+    "B": "a109785a957bd6e2101f9881914a8ed4c36bf4ba856e7800af5ac6cb62138117",
     "C": "5e92b672c99dc1cfa1ff52743d9c8fdaa3f9d27210bf4e17f2a30ee2f95d69b5",
     "D": "8d1cd830ac2649b2255ae98a7d38cd893ea7f50aeef9a99e49f791b999372cdb",
     "E": "585557f6f51dc69542e9254746cde2c305ccd105d295506222da74d7a766a59f",
-    "F": "f6a49a9b368f91aa8ca54a0c4c23099c1d78e90b067aeda7ae21482759c4e80d",
-    "G": "d4885f8a37fec532695113604d55ab2671f6547b047e27f897591fed151bf07a",
+    "F": "2457470eed3ee3dee3e36610d69e039c01331969fb6caff104beee5535151fe1",
+    "G": "3ad385ad6669098ebee60f1af3fdc7d7ebd6f4fad46ab3058b284545579754bc",
     "H": "be39a22f6f6faf857d1419945e2f73c643add4941fed4ad000de1bae576e38f3",
     "V": "38e0931e79bdc458838e5b5173b7c15146e5a66b747a76ba194d6e4cf2974cc5",
     "L": "7124b13b8b11b16793a106fcdc1075836fabb608b4c89c0862f2f45f4d03addd",
-    "M": "b1a50609bff0ea68f8d40b562ccf814ff7924ad4bcc56d33fbc3562ee9b3e515",
+    "M": "c95f604e2b3d1852853e2d312cf564415f5c7fd1c8dad91103d1f0786d101d6a",
 }
 
 

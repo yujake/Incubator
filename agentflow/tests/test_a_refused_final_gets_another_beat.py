@@ -273,9 +273,11 @@ def test_a_final_that_stays_refused_ends_after_the_remedy_window(
     if int(getattr(run, "final_refused_beats", -1)) != cap:
         problems.append(f"补救拍数应等于上限 {cap}："
                         f"{getattr(run, 'final_refused_beats', None)!r}")
-    if len(_final_steps(run)) != cap + 1:
-        problems.append(f"final 步数应恰好 {cap + 1} 次（{cap} 拍补救 + 最后一次收尾）："
-                        f"{[s.shape for s in run.steps]}")
+    if len(_final_steps(run)) != cap:
+        problems.append(
+            f"final 步数应恰好 {cap} 次（`max_final_refused={cap}` = 实际拒信数，"
+            f"第 {cap} 封拒信之后停、不再多跑一封）："
+            f"{[s.shape for s in run.steps]}")
     notes = _notes(end)
     if STILL_REFUSED not in notes:
         problems.append(f"收尾没点名『补救了 N 拍仍不完整』：{notes[-300:]!r}")

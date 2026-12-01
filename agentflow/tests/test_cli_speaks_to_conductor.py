@@ -45,6 +45,7 @@ from urllib.parse import urlencode
 import pytest
 
 from agentflow import cli
+from agentflow import projects as P
 from agentflow import sessions as SS
 from agentflow import startup as SU
 from agentflow import userio as U
@@ -194,7 +195,10 @@ def test_b_when_m_is_running_start_delivers_instead_of_starting_again(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """b：M 已在跑 ⇒ 不新增进程、不新增 `agent_run_start`，X 出现在 M 的收件箱。"""
     ws = tmp_path / "ws"
-    Store(ws).init()
+    # 真正初始化的工作区（含 `.agentflow-workspace` 标记）：`Store.init()` 只建表、
+    # 不落标记，于是它留下的目录在"重名确认"那一档里是一个半成品落点
+    # （有系统默认名、又缺标记）—— 那是判据夹具该避免的歧义，不是这里要测的东西。
+    P.ensure_initialized(ws)
     _seed_running_m(ws)
     started: list[str] = []
     _stub_run_spec(monkeypatch, started)
@@ -243,7 +247,7 @@ def test_c_without_the_running_branch_the_same_scenario_starts_a_run(
     同一份夹具、同一条命令，这次必须真的走"起一趟"，而且不能新增插话事件。
     """
     ws = tmp_path / "ws"
-    Store(ws).init()
+    P.ensure_initialized(ws)
     _seed_running_m(ws)
     started: list[str] = []
     _stub_run_spec(monkeypatch, started)
@@ -294,10 +298,15 @@ def test_d_the_web_endpoints_and_the_cli_call_the_same_function(
     assert calls.count("cli") >= 1 and calls.count("web") >= 1, calls
 
 
-# ============================================================ e 退出码与外来条目
-def test_e_exit_codes_and_the_foreign_entry_boundary(
+# ============================================================ e 退出码与重名确认
+def test_e_exit_codes_and_the_collision_boundary(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """e：起成 / 投成都 0；外来条目拒绝 2；本框架自己的根文件放行。"""
+    """e：起成 / 投成都 0；非空但没有重名 ⇒ 直接收编（不需要任何 flag）；重名未确认 ⇒ 2。
+
+    2026-12-01 业主裁定：「如果本身就没有重名文件夹……根本不需弹出提醒直接初始化」。
+    改前红：`startup.ensure_workspace` 自己有一道旧守卫（根上有任何非白名单条目就拒），
+    于是 `notes.txt` 这一类"用户投料"会被判成"别人的目录"。
+    """
     started: list[str] = []
     _stub_run_spec(monkeypatch, started)
 
@@ -307,33 +316,49 @@ def test_e_exit_codes_and_the_foreign_entry_boundary(
     assert code == 0, (code, out[-800:], err[-800:])
     assert (ok / "data").is_dir()
 
-    # ② 外来条目（用户自己的 notes.txt）⇒ 2，且一个字节都不写、文案教开关
-    bad = tmp_path / "ws-bad"
-    bad.mkdir()
-    (bad / "notes.txt").write_text("我的资料", encoding="utf-8")
-    before = _tree(bad)
-    code, out, err = _run(["--root", str(bad), "start", "--task", TASK])
-    assert code == 2, (code, out[-800:], err[-800:])
-    assert "--allow-foreign-entries" in err, err
-    assert "notes.txt" in err, err
-    assert not (bad / "data").exists(), "拒绝之后不许留下 data/"
-    assert _tree(bad) == before, "拒绝之后用户的文件被动了"
+    # ② 非空、无重名（用户自己的 notes.txt）⇒ 0，收编、一个字节都不动、不要任何 flag
+    own_notes = tmp_path / "ws-notes"
+    own_notes.mkdir()
+    (own_notes / "notes.txt").write_text("我的资料", encoding="utf-8")
+    before = _tree(own_notes)
+    code, out, err = _run(["--root", str(own_notes), "start", "--task", TASK])
+    assert code == 0, (code, out[-800:], err[-800:])
+    assert "notes.txt" in out, out
+    assert out.count("收编：") == 1, (
+        "同一次 `start` 把收编读数印了两遍（speak 与 _exec_role 各扫了一次）\n" + out)
+    assert "--allow-foreign-entries" not in err, (
+        "非空但无重名的目录不该再教这个开关：它只在重名确认那一步有意义\n" + err)
+    assert (own_notes / "data").is_dir()
+    assert (own_notes / "notes.txt").read_text(encoding="utf-8") == "我的资料"
+    for name, digest in before.items():
+        assert _tree(own_notes)[name] == digest, f"收编动了用户的文件：{name}"
 
-    # ③ 网页自己写的根文件（web-actions.jsonl）属于本框架 ⇒ 放行，文件不动
+    # ③ 网页自己写的根文件（web-actions.jsonl）同样不是重名 ⇒ 放行，文件不动
     own = tmp_path / "ws-own"
     own.mkdir()
     (own / "web-actions.jsonl").write_text("", encoding="utf-8")
     code, out, err = _run(["--root", str(own), "start", "--task", TASK])
     assert code == 0, (code, out[-800:], err[-800:])
-    assert (own / "data").is_dir(), "本框架自己的根文件被当成外来条目拒掉了"
+    assert (own / "data").is_dir(), "本框架自己的根文件被当成重名拒掉了"
     assert (own / "web-actions.jsonl").read_text(encoding="utf-8") == ""
 
-    # ④ 显式 --allow-foreign-entries ⇒ 同一个外来目录也能起，文件逐字不动
-    code, out, err = _run(["--root", str(bad), "start", "--task", TASK,
-                           "--allow-foreign-entries"])
-    assert code == 0, (code, out[-800:], err[-800:])
-    assert (bad / "data").is_dir()
-    assert (bad / "notes.txt").read_text(encoding="utf-8") == "我的资料"
+    # ④ 重名（盘上已有 `library/`）且非交互没给确认 ⇒ 2、点名路径、零写入
+    collided = tmp_path / "ws-collided"
+    (collided / "library").mkdir(parents=True)
+    (collided / "library" / "用户自己放的.pdf").write_bytes(b"%PDF user\n")
+    before_collided = _tree(collided)
+    code, out, err = _run(["--root", str(collided), "start", "--task", TASK])
+    assert code == 2, (code, out[-800:], err[-800:])
+    assert "library" in err and P.CONFIRM_QUESTION in err, err
+    assert not (collided / "data").exists(), "未确认时不许建 data/"
+    assert _tree(collided) == before_collided, "未确认时不许写任何字节"
+
+    # ⑤ 显式确认（`--allow-foreign-entries` 与 `--yes` 同义）⇒ 0，文件逐字不动
+    for flag in ("--allow-foreign-entries", "--yes"):
+        code, out, err = _run(["--root", str(collided), "start", "--task", TASK, flag])
+        assert code == 0, (flag, code, out[-800:], err[-800:])
+        assert (collided / "data").is_dir(), flag
+        assert (collided / "library" / "用户自己放的.pdf").read_bytes() == b"%PDF user\n"
 
 
 # ============================================================ f 帮助与说明书逐字一致

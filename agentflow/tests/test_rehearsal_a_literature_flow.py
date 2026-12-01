@@ -388,19 +388,51 @@ def _seed_prior_products(store: Store) -> None:
     exp.validate()
     with store.tx("experiments", actor="rehearsal-a") as tx:
         tx.upsert("experiments", exp.to_dict())
+    # 2026-12-01（R5）：内容级验收（`reviewaccept`）接进了 `can_close`（任一判据 fail ⇒
+    # blocker）⇒ 空 `statements` 台账现在是 `statements_have_assumptions_and_source`
+    # fail（"空台账不是合规，是没做"），整趟收工 rc=1。这条链本身不写命题（A 的写集
+    # 只有 `literature` / `lit_candidates`），所以与上面那份 `documents` 行同口径，把
+    # 一条「前序」命题放进工作区：出处是前序那份稿（`doc_id`），不是本趟产出。
+    # 断言一个字没动：仍然要求 `rc == 0`、八格逐格 pass。
+    stmt = S.Statement(
+        stmt_id="000000", origin="own_result", kind="theorem",
+        label="Lemma 1（阿贝尔群子群正规）",
+        statement_text="阿贝尔群的每个子群都是正规子群",
+        statement_full=("设 G 是阿贝尔群，H 是 G 的子群；则对任意 g ∈ G、h ∈ H 有 "
+                        "g h g^{-1} = h ∈ H ⇒ H 是 G 的正规子群。"),
+        proof_text="g h g^{-1} = h g g^{-1} = h（交换律），而 h ∈ H ⇒ 共轭仍在 H 里。",
+        evidence_kind="proof", status="active", doc_id="000001",
+        quote_reason="前序交付物：自有结果，出处是 doc_id（没有逐字引文可回验）。",
+        bits={},
+        created_at="2026-11-19T12:00:00+00:00", created_by="rehearsal-a")
+    stmt.validate()
+    with store.tx("statements", actor="rehearsal-a") as tx:
+        tx.upsert("statements", stmt.to_dict())
     code = pathlib.Path(store.root) / "code" / "lean" / "thm.lean"
     code.parent.mkdir(parents=True, exist_ok=True)
     code.write_text("theorem thm_abelian : True := trivial\n", encoding="utf-8")
-    paper = S.Document(
-        doc_id="000001", kind="paper", title=PRIOR_DOC_TITLE,
+    # 第二份前序交付物是「研究手稿」（`kind="note"`），不是论文包（2026-12-01）。
+    #
+    # 为什么不能是 `kind="paper"`：`closing._paper_delivery_reading` 把
+    # 「`documents` 里有 `kind=paper` 的行」也读成"论文已成稿"，于是一旦台账里有命题
+    # （上面那一行）、而 `out/package/MAPPING.json` 不在盘上，收工门就补一条 blocker
+    # `mapping_not_written`（"有命题、已成稿，论文包里却没有对应表"）。这个工作区
+    # 本来就不是论文交付（同一条理由让本文件刻意不写 `ACCEPTANCE-TARGETS.json`：
+    # "那不是文献链的形态"，见本文件开头的长注记）——它是"一份前序研究手稿 + 本趟
+    # 文献链"，产品对研究手稿的口径就是 `_paper_delivery_reading` 的
+    # `research_manuscript` 那一档（`specs/m.py`：研究手稿不需要 `MAPPING.json`）。
+    # 断言一个字没动：`load_bearing` 照旧读的是这条 claim 的 `evidence_kind="proof"`
+    # 与它引到的 T3 实验行（`_check_load_bearing` 不按 `documents.kind` 过滤）。
+    note = S.Document(
+        doc_id="000001", kind="note", title=PRIOR_DOC_TITLE,
         status="in_review", created_at="2026-11-19T12:30:00+00:00",
         claims=[{"claim_id": "c1", "section": "文献现状", "evidence_kind": "proof",
                  "text": "阿贝尔群的每个子群都是正规子群",
                  "citations": ["exp:0001"]}],
     )
-    paper.validate()
+    note.validate()
     with store.tx("documents", actor="rehearsal-a") as tx:
-        tx.upsert("documents", paper.to_dict())
+        tx.upsert("documents", note.to_dict())
 
 
 def _seed_report_style(root: pathlib.Path) -> None:

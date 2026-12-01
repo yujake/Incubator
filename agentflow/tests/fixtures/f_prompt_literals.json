@@ -3,7 +3,7 @@
  "source": "src/agentflow/agent_f/core.py",
  "prefix_chars": 80,
  "count": 3530,
- "total_bytes": 52975,
+ "total_bytes": 53295,
  "entries": [
   {
    "index": 1,
@@ -997,8 +997,8 @@
   },
   {
    "index": 199,
-   "prefix": "本轮**可引用的 id**（现算自台账，只许从这里挑）：",
-   "sha256": "50ac162fa564a4b3957f33e353ed5bb099b833510ba45b3907d183abf4ceb62f"
+   "prefix": "本轮可引用作命题依据的 id（现算自台账，命题依据只许从这里挑；概念 / 定义按 §4.1 那条走依赖面，它们不是命题依据）：",
+   "sha256": "7a269dba6addf03b62e9af084342180b6c2dc70145032751fbd14ed363037e7b"
   },
   {
    "index": 200,
@@ -1023,12 +1023,12 @@
   {
    "index": 204,
    "prefix": "**引用门槛是 proof_review 级及以上**（业主同一天加码裁定，逐字：「proof_review级及以上才可引用」）：下面列出来的**命题**都是够",
-   "sha256": "0d5e2d794e9b1790b6d46f32cedf1904ed7097bb2f92840ab595393deee668ed"
+   "sha256": "7ca59ca940d929ccb29d9a45c25b372d8a494a02075246133c0924374687e37e"
   },
   {
    "index": 205,
    "prefix": "**引了却不写进 `cites`、也不写依赖段，B 会整笔拒收**：手稿没有 `## 依赖` 那一节而正文里引用了在册命题时，B 的受控码是 `dependen",
-   "sha256": "a9c8cc6689b0f9f2414e28a91f4c63a1340624d5f953200f539f12aa4e724568"
+   "sha256": "0bfeb9dbc306bf72f23b253b8d28c04e8789a13b3d4ca596c1fa10aa85c128ea"
   },
   {
    "index": 206,

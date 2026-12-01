@@ -186,6 +186,14 @@
       "why": "生产侧零读者；现有引用类别：测试 / 文档；测试侧 2 处提及；文档侧 2 处提及"
     },
     {
+      "name": "DEP_CLASSES",
+      "rel": "depsection.py",
+      "kind": "Assign",
+      "categories": "tests",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；只被测试代码读（测试不是生产读者）。2026-12-01 依赖面三类（命题 / 定义 / 概念）的唯一声明元组：生产读的是三个单个常量（`dependency_entry_class` / `non_proposition_dependency_ok`），这一格是判据拿来做集合断言的公开面 —— 已知欠账，由 lead 裁「接线还是删」。"
+    },
+    {
       "name": "DETAIL_KEYS",
       "rel": "texaudit.py",
       "kind": "Assign",
@@ -914,6 +922,14 @@
       "why": "生产侧零读者；`__all__` 导出已摘（DELPUB2 4/N，2026-11-20）；现有引用类别：注释/docstring / 测试；名字保留，待接线或下一批删"
     },
     {
+      "name": "definition_rows_ok",
+      "rel": "depsection.py",
+      "kind": "FunctionDef",
+      "categories": "tests",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；只被测试代码读（测试不是生产读者）。2026-12-01 被`non_proposition_dependency_ok` 取代（`depsection.py:2650` 原来读它）：新的合法类判据按设计不要求「定义正文非空」（那是 B 的数据义务），而这一份的窄口径仍被 `tests/test_bdep_dependency_definition_face.py` 当靶子。已知欠账，由 lead 裁「删 / 改名保留」。"
+    },
+    {
       "name": "dispatch_directions",
       "rel": "dispatchpolicy.py",
       "kind": "FunctionDef",
@@ -936,6 +952,14 @@
       "categories": "prose,tests",
       "action": "wire_or_delete",
       "why": "生产侧零读者；现有引用类别：注释/docstring / 测试；测试侧 7 处提及"
+    },
+    {
+      "name": "environment_block",
+      "rel": "papermapping.py",
+      "kind": "FunctionDef",
+      "categories": "tests",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；只被测试代码读（测试不是生产读者）。2026-12-01 R9 新加的kind→环境生成侧（`\\begin{lemma}…`），生产路径目前由成文工具自己拼环境、没有调它；`tests/test_r9_lemma_reaches_the_paper.py` 用它当生成侧判据 —— 已知欠账，由 lead 裁「接线还是删」。"
     },
     {
       "name": "estimate_write_conflict",
@@ -984,14 +1008,6 @@
       "categories": "tests",
       "action": "wire_or_delete",
       "why": "生产侧零读者；只被测试代码读（测试不是生产读者）。2026-11-29 FIX27 补行：`read_usage.py` 的「按角色筛出缺口工具」助手，本批新模块里还没有生产调用点 —— 已知欠账，由 lead 裁「接线还是删」。"
-    },
-    {
-      "name": "grade_index",
-      "rel": "evidencebits.py",
-      "kind": "FunctionDef",
-      "categories": "tests",
-      "action": "wire_or_delete",
-      "why": "生产侧零读者；只被测试代码读（测试不是生产读者）；测试侧 2 处提及"
     },
     {
       "name": "handler_names",
@@ -1416,6 +1432,14 @@
       "categories": "prose,tests",
       "action": "wire_or_delete",
       "why": "生产侧零读者；现有引用类别：注释/docstring / 测试；测试侧 3 处提及"
+    },
+    {
+      "name": "refresh_acceptance_numbers",
+      "rel": "closing.py",
+      "kind": "FunctionDef",
+      "categories": "prose,tests",
+      "action": "wire_or_delete",
+      "why": "生产侧零读者；现有引用类别：注释/docstring / 测试。2026-12-01 收工门批拆出的「把验收表那几个数字改成现读值」唯一写口，生产侧只在自己的注释里被点名（门只报不改），读者是 `tests/test_b_stage_two_is_not_locked_out.py` —— 已知欠账，由 lead 裁「接线还是删」。"
     },
     {
       "name": "refusal_records",

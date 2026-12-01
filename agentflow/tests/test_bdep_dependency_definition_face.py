@@ -1,22 +1,24 @@
 # -*- coding: utf-8 -*-
-"""BDEP：依赖面可以挂定义类条目（窄旁路）+ B 的补定义义务 + 换版整段替换。
+"""BDEP：依赖面收定义 / 概念（2026-12-01 起：概念是合法依赖）+ B 的补定义义务 + 换版整段替换。
 
 业主 2026-11-26 的设计（逐字）：「如果第一版提交的依赖面为空、且自身不是定义，B 在
 优化时应当把必要的定义类条目补进依赖面」「优化完替换时也要能更新依赖面」；
 「最根源的依赖是定义 —— 引文成果与自足证明也会依赖几个定义」。
+2026-12-01 的口径（逐字）：「明确：概念是合法依赖」—— 概念 / 定义与命题同级，
+不再是"窄旁路"，也不再有三处各说各的（R1 的形态）。
 
 ## 这一份守什么（每一条都标了端）
 
 | # | 判据 | 端 |
 |---|---|---|
-| a | 依赖面挂 definition ⇒ 过（`gate_rows(definition_face=True)`） | 正控 |
-| b | 同一份稿把定义写进证明正文当依据 ⇒ 仍拒 `citation_below_proof_review` | 负控 |
+| a | 依赖面挂定义 / 概念 ⇒ 过（`gate_rows` 默认就收它们） | 正控 |
+| b | 正文与依赖面都点概念 ⇒ 收，落 `dependencies.kind=definition`；等级不够的命题仍拒 | 正控 + 负控 |
 | c | 依赖面空 + 非定义 ⇒ 补出正文实际用到的定义，每条带可复算证据 | 正控 |
 | d | 拿不出依据 ⇒ 一条不填、逐条 `why` | 负控 |
 | e | 换版 ⇒ 旧边消失 / 新边出现 / `events.jsonl` 留痕一条 | 正控 |
-| f | 摘掉窄旁路 ⇒ a 红（证明这一格不是恒真） | 反真空 |
+| f | 反真空：把非命题类从允许集合摘掉 ⇒ a 红 | 反真空 |
 | g | 把"整段替换"还原成"只追加" ⇒ e 红（旧边残留） | 反真空 |
-| h | F 出口 / V 审计不读新判据、行为逐字不变（打桩会抛 ⇒ 它们仍绿） | 对拍 |
+| h | F 的只读预览 / V 的依赖面审计 / B 的登记闸对概念依赖给同一个答案 | 对拍 |
 | i | `definition_rows_ok` 四档各有各的 why（不在册 / 非 active / 非定义 / 无定义正文） | 三态 |
 | j | 单字术语 / 泛词不算证据（不拿措辞巧合当判据） | 口径 |
 | k | 依赖集变了 ⇒ 依赖指纹变、非平凡度 `needs_rejudge`（不被替换弄坏） | 联动 |
@@ -59,6 +61,17 @@ DEFS = (
 )
 REL = "manuscripts/B/b-proof-000000.md"
 
+#: 正文第 1 步点了在册概念 `stmt:000000`：表里那一行也写"第 1 步"，两处说同一件事。
+PROOF_CONCEPT = (
+    "1. 由 stmt:000000 的定义，每条支撑超平面上的面都含一个极端点。\n"
+    "2. 取遍所有支撑超平面 ⇒ 极端点集的闭凸包与凸体相同。"
+)
+#: 正文第 1 步点了在册但等级不够的命题 `stmt:000010`（负控那一档）。
+PROOF_CONJECTURE = (
+    "1. 由 stmt:000010 的猜想，每个凸体都含一个内接正三角形。\n"
+    "2. 取遍所有凸体 ⇒ 结论。"
+)
+
 
 # ------------------------------------------------------------------ 夹具
 
@@ -85,8 +98,9 @@ def _write_manuscript(root, proof: str, rows=()) -> str:
     text = MF.render_proof_manuscript("B", proposition=STATEMENT,
                                       proof_text=proof, label=LABEL)
     if rows:
+        #: 渲染器现在按正文判空表那一句（三态）⇒ 换表时要把正文一起传进去才对得上。
         text = text.replace(
-            DS.render_dependency_section([]),
+            DS.render_dependency_section([], proof_text=proof),
             DS.render_dependency_section(
                 [{"quote": quote, "stmt_id": sid, "step": "第 1 步"}
                  for sid, quote in rows]))
@@ -121,43 +135,69 @@ def _concept_row(sid: str = "000000") -> dict:
             "status": "active"}
 
 
-# ==================================================== a + f：窄旁路的两端
+# ==================================================== a + f：三类依赖对象
 def test_a_a_definition_row_passes_the_dependency_face(tmp_path):
-    """a 正控：依赖面挂一条定义类条目 ⇒ `gate_rows(definition_face=True)` ok。"""
+    """a 正控：依赖面挂一条定义类条目 ⇒ `gate_rows`（默认）就收它。"""
     st, _b = _ws(tmp_path)
     _seed(st)
     ledger = _rows(st, "statements")
     got = DS.gate_rows([{"stmt_id": "000000", "line": 17, "step": "第 1 步"}],
-                       ledger, definition_face=True)
+                       ledger)
     assert got["ok"] is True, got
     assert got["definition_rows"] == ["000000"], got
+    assert dict(got.get("dep_classes") or {}) == {"000000": DS.DEP_CLASS_CONCEPT}, got
     #: 放行的理由必须能复算（不是"看它像定义"）：判据本体说得出它凭什么过。
     ok = DS.definition_rows_ok("000000", ledger)
     assert ok["ok"] is True and ok["dep_kind"] == "definition", ok
+    legal = DS.non_proposition_dependency_ok("000000", statement_rows=ledger)
+    assert legal["ok"] is True and legal["dep_class"] == DS.DEP_CLASS_CONCEPT, legal
 
 
-def test_f_without_the_bypass_the_definition_row_is_refused(tmp_path):
-    """f 反真空：同一份夹具、摘掉旁路 ⇒ a 必须红（`citation_below_proof_review`）。"""
+def test_f_with_the_switch_off_the_definition_row_is_refused(tmp_path):
+    """f 反真空：同一份夹具、把非命题类从允许集合里摘掉 ⇒ a 必须红。
+
+    `definition_face=False` 与摘掉 `DEP_CLASSES_NOT_PROPOSITION` 是同一条判据的两个
+    开关（生产恒用默认 `True`）；这一格证明 a 不是恒真。
+    """
     st, _b = _ws(tmp_path)
     _seed(st)
     ledger = _rows(st, "statements")
-    got = DS.gate_rows([{"stmt_id": "000000", "line": 17, "step": "第 1 步"}], ledger)
+    got = DS.gate_rows([{"stmt_id": "000000", "line": 17, "step": "第 1 步"}], ledger,
+                       definition_face=False)
     assert got["ok"] is False, got
     assert got["refused"] == DS.REFUSED_LEVEL_TOO_LOW, got
     assert got["refused"] == "citation_below_proof_review", got
 
 
-# ==================================================== b：概念仍不能当定理引
-def test_b_a_concept_cited_in_the_proof_body_is_still_refused(tmp_path):
-    """b 负控：依赖面里挂着它、正文又拿它当依据 ⇒ 整笔拒、一条边都不写。
+# ==================================================== b：概念是合法依赖（命题门槛仍不动）
+def test_b_a_concept_cited_in_the_proof_body_is_a_legal_dependency(tmp_path):
+    """b 正控：依赖面挂着概念、正文也点它 ⇒ 收，且台账那一行的类型是 `definition`。
 
-    这一条是窄旁路的边界：放的是"依赖面可以挂定义"，不是"概念可以当定理引"。
+    改前这一条是负控（整笔拒 `citation_below_proof_review`）：那条判据把"概念不能
+    当定理引"写成了"拒收这一行"，可引池为空时模型只能删引用（2026-12-01 R1）。
+    现在的表达是类型：概念 / 定义落 `dependencies.kind=definition`，不是 theorem；
+    命题那一档的门槛（`citation_below_proof_review`）由下一条负控守着。
     """
     st, b = _ws(tmp_path)
     _seed(st)
-    #: 表里写它（依赖面允许）+ 正文里点它（当定理引，不允许）。
-    body = PROOF_V1 + "\n4. 由 stmt:000000 直接得证。"
+    body = PROOF_CONCEPT
     _write_manuscript(st.root, body, rows=[("000000", "极大超平面截面")])
+    got = _ingest(b, proof=body)
+    assert got["ok"] is True, got
+    face = _face(st)
+    assert [(str(x["source_stmt_id"]), str(x["kind"])) for x in face] == [
+        ("000000", "definition")], face
+
+
+def test_b2_a_below_level_proposition_in_the_body_is_still_refused(tmp_path):
+    """b 负控：等级不够的命题引用仍整笔拒（`citation_below_proof_review`）。"""
+    st, b = _ws(tmp_path)
+    _seed(st)
+    conftest.seed_statement_row(
+        st, stmt_id="000010", kind="conjecture", label="还没签的猜想",
+        statement_full="猜想：每个凸体都含一个内接正三角形。", status="active")
+    body = PROOF_CONJECTURE
+    _write_manuscript(st.root, body, rows=[("000010", "还没签的猜想")])
     got = _ingest(b, proof=body)
     assert got["ok"] is False, got
     assert got["refused"] == "citation_below_proof_review", got
@@ -333,53 +373,50 @@ def test_e2_an_empty_dependency_section_does_not_wipe_the_face(tmp_path):
     assert {str(x["source_stmt_id"]) for x in _face(st)} == before, _face(st)
 
 
-# ==================================================== h：另外两处逐字不变
-def test_h_f_outlet_and_v_audit_never_read_the_new_predicate(tmp_path, monkeypatch):
-    """h 对拍：把 `definition_rows_ok` 打成"一调用就抛"，F / V 仍按原判据拒。
+# ==================================================== h：三处给同一个答案
+def test_h_f_outlet_v_audit_and_b_gate_agree_on_the_concept_row(tmp_path, monkeypatch):
+    """h 对拍：F 的只读预览、V 的依赖面审计、B 的登记闸对"概念依赖"给同一个答案。
 
-    F 的出口（`agent_f/manuscript.preview_dependencies`）与 V 的依赖面审计
-    （`depsection.dependency_review`）都不许读新判据 —— 它们读到的一直是
-    `citation_below_proof_review` / `citation_not_in_citable_pool`。打桩会抛是刻意的：
-    桩真的装上了（B 那一格会被它炸红），而这两处连碰都没碰它。
+    改前这一格是"三处都不读新判据，F / V 仍拒"——那正是 R1 的形态（三处各说各的）。
+    2026-12-01 起三处读同一个判据（`non_proposition_dependency_ok`）：摘掉它 ⇒
+    三处同时红（同一个判据在承重，不是三份实现各让一步）。
     """
-    st, b = _ws(tmp_path)
+    st, _b = _ws(tmp_path)
     _seed(st)
-    text = _write_manuscript(st.root, "1. 取极大超平面截面 H。",
-                             rows=[("000000", "极大超平面截面")])
-
-    def _boom(*_a, **_k):
-        raise AssertionError("F / V 不该读 `definition_rows_ok`（那是依赖面那一格的判据）")
+    body = PROOF_CONCEPT
+    text = _write_manuscript(st.root, body, rows=[("000000", "极大超平面截面")])
 
     class _FOutlet:            # `preview_dependencies` 只用这一格
         store = st
 
-    monkeypatch.setattr(DS, "definition_rows_ok", _boom)
     f_reading = _Manuscript.preview_dependencies(_FOutlet(), text)
-    assert f_reading.get("ok") is False, f_reading
-    assert f_reading.get("refused") == "citation_below_proof_review", f_reading
-    v_reading = DS.dependency_review(
-        text, _rows(st, "statements"),
-        admissibility=DS.manuscript_citation_resolver(
-            {"000000": {"found": False, "in_ledger": True, "kind": "concept",
-                        "tried": "manuscripts/F/f-proof-000000.md"}}))
-    kinds = {str(x.get("kind") or "") for x in (v_reading.get("findings") or [])}
-    assert v_reading.get("ok") is False, v_reading
-    assert "citation_not_in_citable_pool" in kinds, kinds
-    #: 桩确实装上了：B 的依赖面那一格一碰它就会炸（对照，证明上面的"没炸"不是桩没装）。
-    with pytest.raises(AssertionError):
-        DS.gate_rows([{"stmt_id": "000000", "line": 17, "step": "第 1 步"}],
-                     _rows(st, "statements"), definition_face=True)
-    with pytest.raises(AssertionError):
-        _ingest(b, proof=PROOF_V1)
+    assert f_reading.get("ok") is True, f_reading
+    v_reading = DS.dependency_review(text, _rows(st, "statements"))
+    assert v_reading.get("ok") is True, v_reading
+    row = {"stmt_id": "000000", "line": 17, "step": "第 4 步"}
+    assert DS.gate_rows([row], _rows(st, "statements")).get("ok") is True
+
+    #: 反真空：把非命题类从允许集合里摘掉 ⇒ 三处同时拒（否则这条对拍是橡皮图章）。
+    monkeypatch.setattr(DS, "DEP_CLASSES_NOT_PROPOSITION", ())
+    assert _Manuscript.preview_dependencies(_FOutlet(), text).get("ok") is False
+    assert DS.dependency_review(text, _rows(st, "statements")).get("ok") is False
+    assert DS.gate_rows([row], _rows(st, "statements")).get("ok") is False
 
 
-def test_h2_the_bypass_is_off_by_default(tmp_path):
-    """h 的第二半：`gate_rows` 的旁路是默认关的开关（老调用点一个字不用改）。"""
+def test_h2_the_non_proposition_class_is_on_by_default(tmp_path):
+    """h 的第二半：`gate_rows` 默认就收概念 / 定义（生产调用点不必传开关）。
+
+    `definition_face` 只剩"反真空开关"这一个身份：默认 `True`，且 keyword-only。
+    """
     import inspect
 
     params = inspect.signature(DS.gate_rows).parameters
-    assert params["definition_face"].default is False, params["definition_face"]
+    assert params["definition_face"].default is True, params["definition_face"]
     assert params["definition_face"].kind is inspect.Parameter.KEYWORD_ONLY, params
+    st, _b = _ws(tmp_path)
+    _seed(st)
+    assert DS.gate_rows([{"stmt_id": "000002", "line": 17, "step": "第 1 步"}],
+                        _rows(st, "statements")).get("ok") is True
 
 
 # ==================================================== k：与非平凡度的既有口径

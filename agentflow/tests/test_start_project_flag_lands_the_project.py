@@ -103,9 +103,15 @@ def _run(argv: list[str]) -> tuple[int, str, str]:
 
 
 def _research_argv(root: Path, project: str) -> list[str]:
-    """事故命令的离线形态（`--mode research` 就是那条命令；`--subagents` 是它的缺省）。"""
+    """事故命令的离线形态（`--mode research` 就是那条命令；`--subagents` 是它的缺省）。
+
+    `--yes` 是 ④ 那一档需要的：它把落点拆回工作区根，而那个根是手工造出来的
+    "半成品工作区"（有 `data/tasks.json`、没有 `.agentflow-workspace` 标记）——
+    2026-12-01 起 `start` 与 `init` 走同一份初始化（扫一遍 → 重名则确认 → 只补缺），
+    这种"有系统默认名的目录"要先确认一次；`--yes` 就是那个"确认无误"。
+    """
     return ["start", "--mode", "research", "--project", project, "--root", str(root),
-            "--task", "把这件事办掉", "--max-steps", "3"]
+            "--task", "把这件事办掉", "--max-steps", "3", "--yes"]
 
 
 # ============================================================ ① 试运行 JSON
@@ -167,7 +173,10 @@ def test_without_the_project_wiring_the_same_run_would_dirty_the_root(
         if spec is None:
             return spec, problem
         args.root = str(ws)  # 拆掉"args.root = 项目路径"那一手
-        return dataclasses.replace(spec, root=None, project_name=None), problem
+        # 落点要真的退回工作区根（ws）：只把 `spec.root` 置 None 的话，
+        # `_target_workspace` 会退回"当前进程的工作目录"（跑测试时是仓库根），
+        # 这一条就变成了"在仓库根上起一趟"，不再是它要证的那件事。
+        return dataclasses.replace(spec, root=str(ws), project_name=None), problem
 
     monkeypatch.setattr(cli, "_spec_of_start", _unwired)
     root_data = ws / "data"

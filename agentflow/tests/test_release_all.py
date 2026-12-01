@@ -2780,7 +2780,7 @@ def test_the_ledger_derived_claim_criterion_is_not_vacuous():
         "带历史记号的读数不许被判红（历史观测本来就该留）")
 
     docs_name = "docs/CLI-CONTRACT.md"
-    docs_stale = dict(docs, **{docs_name: docs[docs_name] + "\n\n台账当次 `entries` **99**。\n"})
+    docs_stale = dict(docs, **{docs_name: docs[docs_name] + "\n\n台账当次 `entries` 99。\n"})
     assert ledger_derived_claim_problems(docs_stale, ledger), (
         "`docs/*.md` 的无日期块里塞一条「当次」读数之后判据还是绿的 ⇒ docs 那一档没牙")
 
@@ -4365,6 +4365,28 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                             "对 `proof_sha256`、`manuscript_id` 对 `proof_no` 指向的那份稿的号"
                             "（号从路径取）；两把尺（正文 sha / 整文件字节 sha）并列写进读数，"
                             "缺省干跑、`--apply` 一行一笔事务、修完逐格回读",
+    # 2026-12-01（SPLIT4：业主铁律「体量基线一格不许抬」）：以下四件都是从越过 800 行
+    # 软基线的宿主里逐字搬出的实现半，不是新能力、也不是新层级。为什么仍必须是顶层模块
+    # （而不是塞进某个包或 `tools/`）：宿主里三件就住在 `src/agentflow/` 顶层，
+    # 任何一层包目录都会让「宿主 import 自己的实现半」跨一层包依赖；而
+    # `agent_b/open_polish_copy.py` 那一件按同一惯例把读侧放在顶层（`..open_polish_read`），
+    # 读图与登记表仍按顶层模块读它。宿主在原位按名字回引，`dir(宿主)` 的公开面一个字没变。
+    "reviewaccept_cost.py": "审稿验收的成本上限实现半（`reviewaccept.py` 搬出）："
+                            "会话事件里的花销读数与 `_c_cost`"
+                            "（账本 / 会话两头看的上限判据，含三态处置）—— 宿主末尾"
+                            "按名字回引，`check_review` 的调用点不变",
+    "attackround_budget.py": "F 一轮推理的预算与花钱前闸门（`attackround.py` 搬出）："
+                             "三句代价读数口径 + `pre_spend_gate`（I9）/ "
+                             "`budget_decision`（I16）/ `pick_parallel_routes`（第 6 条）"
+                             "—— 宿主末尾按名字回引，`selftest` 的调用点不变",
+    "bmanuscript_read.py": "B 改写手稿的来源稿与依赖面纯读侧（`bmanuscript.py` 搬出）："
+                           "`source_manuscript_reading` 的四种读数 / `dependency_rows` "
+                           "与 `dependency_rows_param` / `header_reading` / 路径形状谓词"
+                           "—— 宿主末尾按名字回引，落稿与读稿两条路不变",
+    "open_polish_read.py": "B 优化副本来源记录的读侧（`agent_b/open_polish_copy.py` 搬出）："
+                           "`_polish_tokens` 唯一解析口与三个读口（`polish_copies_of_statement` / "
+                           "`polish_source_reading` / `opened_polish_sources`）—— "
+                           "宿主末尾按名字回引，开稿与批量入口不变",
 }
 
 

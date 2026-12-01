@@ -497,6 +497,18 @@ PUBLIC_REFERENCE_WHITELIST: dict[str, tuple[frozenset[str], str]] = {
     # 的装配期（违规即报），`stop_closure` 已接进 `dispatch_stop_reading` 与
     # `agentflow stop --status` —— 两者都有了生产读者，白名单里那两行按判据的
     # 失败信息删掉了（白名单只收"生产侧零读者、确认要留"的名字）。
+    # 2026-12-01（B 二阶段：`open_polish_read.py` 拆出）：这一格是「按正文 sha 查这条命题
+    # 有几份润色稿」的公开读口。生产读者是 `agent_b/land_manuscript.py:388` 的
+    # `from .open_polish_copy import polish_copies_of_statement as _copies` + `:390` 的
+    # `_copies(...)` —— 别名链让静态扫描数不到那个名字（与 `CLOCK_WAIT_POLICY` 同形：
+    # 生产真读、扫描器看不见），所以它落进"生产 0 读者"。删了它，B 落稿那一侧与
+    # `tests/test_b_stage_two_is_not_locked_out.py` 就只能各自复刻一份读法。
+    "polish_copies_of_statement": (
+        frozenset({REF_IMPORT, REF_PROSE, REF_TESTS, REF_DOCS}),
+        "润色稿份数的公开读口（`open_polish_read.py`）：`open_polish_copy.py` 转发导出、"
+        "`agent_b/land_manuscript.py:388` 以 `as _copies` 别名导入并在 `:390` 真调用 —— "
+        "别名链让静态扫描看不见那条边；判据 `tests/test_b_stage_two_is_not_locked_out.py` "
+        "拿它当唯一口径。"),
     "PINNED_MATHLIB_TAG": (
         frozenset({REF_DYNAMIC}),
         "被 `toolchain.py` 的 `getattr(FG, \"PINNED_MATHLIB_TAG\", \"\")` 按名字取："

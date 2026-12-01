@@ -129,10 +129,18 @@ def test_a_missing_report_is_still_unknown_not_pass(tmp_path: Path, monkeypatch)
     """负控：真的读不到报告时，那一格必须是 `unknown`（解析路径不许把它变成 pass）。
 
     2026-11-30（align-m-delivery）：报告不再是交付物 ⇒ 报告读不到时退到交付说明
-    （收工那句 `final`）。这一段工作区没有会话记录 ⇒ 交付说明也读不到 ⇒ 仍是
-    `unknown`（不是通过）。
+    （收工那句 `final`）。这一段工作区没有会话记录 ⇒ 交付说明也读不到。
+
+    2026-12-01：`reviewaccept._c_attachment` 多了第三个来源 —— 交付本体
+    `out/package/main.tex`（理由是收工那一刻 `final` 一定还没写，只读 `final` 会让
+    这一格永远 `unknown`）。所以这条负控必须把三份文本都摘掉，否则它量的不是
+    "读不到"，而是"读到的是另一份"：`paperfixture.compiled_project` 恰好会在
+    `out/package/` 下落 `main.tex`，不摘掉它，这条断言会停在 `pass` 上。
+    断言一个字没动：仍然是 `attachment_is_honest == "unknown"`（不是 pass）。
     """
     ws = _ws(tmp_path / "ws")
+    # 交付本体：摘掉（三份文本一个都不留 ⇒ 这一格才真的"没查成"）
+    (ws / "out" / "package" / "main.tex").unlink()
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)

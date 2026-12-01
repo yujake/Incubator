@@ -409,19 +409,36 @@ def test_an_unanswered_question_blocks_the_triage_branch(tmp_path):
     assert "等待用户" in acc.details["triage_branch_recorded"]
 
 
-def test_never_asking_is_unknown_not_pass(tmp_path):
-    """反真空（三态）：一次都没问过用户 ⇒ `unknown`，不是通过。
+def test_never_asking_is_decided_by_the_delivery_text_not_by_a_permanent_unknown(tmp_path):
+    """三态（2026-12-01 业主裁定：结构性 unknown 不许留）：没问过 ⇒ 判"没声称"这一端。
 
-    这一条挡的是本判据最容易退化的方向：把"没有问题"当成"该问的都问了"。
+    改前的口径：一次都没问过 ⇒ `unknown`。业主 2026-12-01 逐字：「`triage_branch_recorded`
+    要么给出可判的读法，要么明确删掉（不许占着格子永远 unknown）」—— 无人值守的那一趟
+    永远不问用户，于是这一格永远 `unknown`：那是"查得成却永远查不出"。
+
+    改后的可判读法（两端都钉）：
+    - 没有提问记录、交付说明也没声称"用户拍板" ⇒ `pass`（`questions.asked == 0`，
+      证明它没有把别处的记录读成自己的）；
+    - 交付说明写了"用户确认/用户同意"而盘上查无此问 ⇒ `fail`（说问了、查无此问）。
     """
+    from agentflow import sessions as SS
+
     st, report = _good(tmp_path)
     # 把那条问答从会话记录里"抹掉"：换一个干净的会话根
     fresh = tmp_path / "ws2"
     fresh.mkdir()
     acc = RX.check_review(st, project_dir=str(st.root), report_path=str(report),
                           session_root=fresh, cost_cap_usd=1.0)
-    assert acc.criteria["triage_branch_recorded"] == "unknown", acc.to_dict()
-    assert not acc.passed
+    assert acc.criteria["triage_branch_recorded"] == "pass", acc.to_dict()
+    assert acc.readings["questions"]["asked"] == 0, acc.readings["questions"]
+    # 反真空：同一个干净会话根上，交付说明声称"用户确认" ⇒ 必须红
+    SS.append(fresh, {"kind": "agent_run_start", "role": "M"})
+    SS.append(fresh, {"kind": "agent_run_end", "role": "M", "to": "用户",
+                      "final": "按用户确认的方案写完了。"})
+    acc2 = RX.check_review(st, project_dir=str(st.root), report_path=str(report),
+                           session_root=fresh, cost_cap_usd=1.0)
+    assert acc2.criteria["triage_branch_recorded"] == "fail", acc2.to_dict()
+    assert "查无此问" in acc2.details["triage_branch_recorded"], acc2.details
 
 
 def test_costing_over_the_cap_fails_and_the_blind_spot_is_declared(tmp_path):

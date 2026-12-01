@@ -1,33 +1,35 @@
 # -*- coding: utf-8 -*-
-"""E7 判据：V 读手稿时，「这一条不进可引池」与「等级读不出来」是两件事、两个码。
+"""V 读手稿时的可引归因：概念 / 定义是合法依赖，命题三档仍各一码。
 
-## 现场（本案要修的那一条）
+## 2026-12-01 口径变更（业主逐字：「明确：概念是合法依赖」）
+
+E7 当初（2026-11-20）把「在册 `kind=concept`、盘上无稿」判成
+`citation_not_in_citable_pool`（「这一条本来就不在可引池里」）。那是当时的口径；
+2026-12-01 业主改判：概念 / 定义与命题同级、都是合法依赖（在册 ∧ active），
+它们没有等级轴、名下永远不会有证明稿 ⇒ 不许再拿"没有稿"拒它们。所以这一份判据
+跟着改面，不是放宽：
+
+- a（正控）：在册 active 的概念被引、盘上无稿 ⇒ 合法（依赖面 0 条 error、引用闸 ok、
+  三转 clean 照常签发）；
+- a2（负控）：同一个概念改成 `status != active` ⇒ `dependency_source_not_usable`
+  （缺的是状态，不是等级，也不是"概念身份"）；
+- b（负控）：在册的普通命题被引、盘上无稿 ⇒ 照旧 `citation_level_unreadable`；
+- c（负控）：有稿、稿上没有盖住正文的签 ⇒ 照旧 `citation_below_proof_review`；
+- d：a2 / b / c 三档三码、都仍然拦得住；
+- e（反真空）：把概念 / 定义从 `depsection.DEP_CLASSES_NOT_PROPOSITION` 摘掉 ⇒
+  a 立刻回到 `citation_not_in_citable_pool` 且被拦（证明 a 的绿来自那条判据本身）；
+- f（正控）：有稿有签的命题照旧可引 ⇒ 命题门槛没被这一改收紧。
+
+判据对象是 `depsection.manuscript_uncitable_finding`（V 那一档的唯一制造器，它内部
+用 `depsection.dependency_entry_class`），并经 `AgentV.verify_proof` 的机械依赖面审计
+落到结论上。
+
+## 附：E7 当时的现场（历史，保留作对照）
 
 `projects/lp-ball-12/verifications/reviews/v-review-000002.md`（2026-11-20T04:09:29）第 2 步：
-
-    [error] 第 2 步 · citation_level_unreadable：`stmt:000030`…
-    类别：等级读不出来（判不了）（`citation_level_unreadable`）
-    期望：盘上有一份这一条命题的手稿（`manuscripts/F/f-proof-<号>.md`…）
-
-而 `stmt:000030` 是 `kind=concept` / `origin=external_lit`（见该工作区
-`data/statements.json`），盘上从来没有、也不会有 `manuscripts/F/f-proof-000030.md`。
-`evidencebits.derive_grade` 对 `kind=concept` 短路成 `not_applicable` ⇒ 它不进等级链，
-所以"盘上没有它的稿"是结构，不是"读不到"；旧读数把这两件事并进同一个码，
-还让 fix 去叫 F 给一条概念写证明稿。
-
-## 三档（凑齐，不许再共用）
-
-| 编号 | 现场 | 该读到 |
-|---|---|---|
-| a | 在册的 `kind=concept`（引文侧 `origin=external_lit`）命题被引、盘上无稿 | 新码 `citation_not_in_citable_pool`（「不进可引池」） |
-| b | 在册的普通命题被引、盘上无稿（该有稿而没读到） | 照旧 `citation_level_unreadable`（负控：别把两件事合成一个新的模糊码） |
-| c | 有稿、稿上没有盖住正文的签 | 照旧 `citation_below_proof_review` |
-
-`d` 钉"三档三码、都仍然拦得住"；`f` 是正控（有稿有签的照旧可引 ⇒ 门槛没被这一改收紧）；
-`e` 是反真空（把 a 的新归因打桩回旧码 ⇒ a 必红）。
-
-判据对象是 `depsection.manuscript_uncitable_finding`（V 那一档的唯一制造器），
-它经由 `AgentV.verify_proof` 的机械依赖面审计落到 `verdict=有毛病`。
+`stmt:000030` 是 `kind=concept` / `origin=external_lit`，盘上从来没有、也不会有
+`manuscripts/F/f-proof-000030.md`。E7 把"永远不会有稿"与"该有稿而没读到"分成两个码；
+2026-12-01 更进一步：前者根本不该被拒。
 """
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ import pathlib
 import pytest
 
 from _proof_manuscript_fixture import write_proof_manuscript
+from agentflow import conductor as CND
 from agentflow import depsection as DS
 from agentflow import evidencebits as EB
 from agentflow import secretary as SEC
@@ -116,7 +119,8 @@ def _ws(tmp_path: pathlib.Path) -> Store:
 
 
 def _put(store: Store, sid: str, *, full: str, kind: str = "theorem",
-         origin: str = "own_result", bits: dict | None = None, label: str = "") -> dict:
+         origin: str = "own_result", bits: dict | None = None,
+         label: str = "", status: str = "active") -> dict:
     """铺一条在册命题（`kind` / `origin` 正是这一判据要分的那两根轴）。
 
     `origin="external_lit"` 必须带出处（`schema.Statement.validate` 的硬口径），
@@ -126,7 +130,7 @@ def _put(store: Store, sid: str, *, full: str, kind: str = "theorem",
         "stmt_id": sid, "origin": origin, "kind": kind,
         "label": label or full[:12], "statement_full": full, "statement_text": full[:24],
         "proof_text": "", "evidence_kind": "heuristic",
-        "status": "active", "quote_verified": None,
+        "status": status, "quote_verified": None,
         "quote_reason": "夹具：这一条是铺出来的", "created_at": TS, "created_by": "test",
         "bits": dict(bits or {}),
     }
@@ -177,6 +181,11 @@ def _agent(store: Store, replies: list[str] | None = None) -> AgentV:
     return AgentV(store, workspace_root=store.root, llm=review, secretary=sec)
 
 
+def _submit():
+    return CND.calling_as("t-v-000001", "V", parent_task_id="t-f-000001",
+                          parent_role="F")
+
+
 def _finding(got: dict, sid: str) -> dict:
     for item in got.get("findings") or []:
         if not isinstance(item, dict) or str(item.get("level")) != "error":
@@ -198,15 +207,25 @@ def _expect_code(got: dict, sid: str, code: str) -> dict:
     return item
 
 
-def _scene(tmp_path: pathlib.Path, tier: str) -> dict:
-    """三档现场各铺一次（a / b / c），返回 `(V 的读数, 被引号, 该档的码)`。"""
+def _scene(tmp_path: pathlib.Path, tier: str, *, run: bool = True) -> dict:
+    """铺一次现场（a / a2 / b / c），返回 `(V 的读数, 被引号, 该档的码)`。
+
+    `a` 是正控（合法的概念依赖），`code=""`；`a2` / `b` / `c` 是三条负控。
+    `run=False` 只铺不跑（反真空要自己控制打桩时机）。
+    """
     st = _ws(tmp_path / tier)
     _put(st, SID, full=FULL, bits=_bits(reviewed=True))
     if tier == "a":
         body = f"1. 由 stmt:{CONCEPT} 的定义直接展开。\n2. 于是主命题成立。"
         _put(st, CONCEPT, full=CONCEPT_FULL, kind="concept", origin="external_lit",
              label="ℓp 球 K_p")
-        cited, code = CONCEPT, DS.REFUSED_NOT_IN_POOL
+        cited, code = CONCEPT, ""
+        rows = [_row(CONCEPT, "ℓp 球 K_p 的定义")]
+    elif tier == "a2":
+        body = f"1. 由 stmt:{CONCEPT} 的定义直接展开。\n2. 于是主命题成立。"
+        _put(st, CONCEPT, full=CONCEPT_FULL, kind="concept", origin="external_lit",
+             label="ℓp 球 K_p", status="superseded")
+        cited, code = CONCEPT, DS.REFUSED_SOURCE_STATUS
         rows = [_row(CONCEPT, "ℓp 球 K_p 的定义")]
     elif tier == "b":
         body = f"1. 由 stmt:{LEMMA} 的结论直接推出。\n2. 于是主命题成立。"
@@ -224,37 +243,52 @@ def _scene(tmp_path: pathlib.Path, tier: str) -> dict:
     else:  # pragma: no cover —— 参数由下面的用例固定
         raise AssertionError(tier)
     rel = _manuscript(st, body=body, rows=rows)
-    got = _agent(st).verify_proof(SID, proof_text=body, proof_manuscript=rel)
+    got: dict = {}
+    if run:
+        with _submit():
+            got = _agent(st, [_clean_with_check(cited)]).verify_proof(
+                SID, proof_text=body, proof_manuscript=rel)
     return {"got": got, "sid": cited, "code": code, "store": st, "body": body,
             "rel": rel, "tier": tier}
 
 
-# ============================================================ a 不进可引池
-def test_a_a_cited_concept_row_is_read_as_not_in_the_pool(tmp_path):
-    """a：引一条在册的 `kind=concept`（`origin=external_lit`）、盘上无稿的命题。
+# ============================================================ a 概念是合法依赖
+def test_a_a_registered_concept_is_a_legal_dependency(tmp_path):
+    """a（正控）：引一条在册 active 的 `kind=concept`、盘上无稿的条目。
 
-    改前红：它落到 `citation_level_unreadable`（"等级读不出来（判不了）"），
-    而 fix 还在叫 F 给一条概念写证明稿 —— 与 v-review-000002 第 2 步同形。
-    改后：`citation_not_in_citable_pool`，且这一签照样签不下来（门槛不动）。
+    2026-12-01 口径：概念是合法依赖 ⇒ 依赖面 0 条 error、引用闸 ok、三转 clean
+    照常签发。这一条与 2026-11-20 E7 的旧断言相反，是口径变更、不是放宽：
+    概念没有等级轴、永远没有稿，旧的"不进可引池"把模型逼到"删引用"那一条路。
     """
     scene = _scene(tmp_path, "a")
-    item = _expect_code(scene["got"], scene["sid"], scene["code"])
+    got = scene["got"]
 
-    assert item["kind"] != DS.REFUSED_LEVEL_UNREADABLE, item
-    # 归因分开了：这一档说的不是"判不了"，而是"它本来就不在池子里"。
-    assert "不进可引池" in item["detail"], item["detail"]
-    # 台账那一行的 `kind` 逐字进实得（读报告的人据此知道"为什么它不该被引"）；
-    # 台账那一行的格式由 `verifications.parse_verdict` 钉成四格，所以这里读人话那一格。
-    assert "kind=concept" in item["detail"], item["detail"]
-    # 这一条被引的概念本身不许被读成"错"：它仍是 active、等级仍是 not_applicable
-    # （概念没有真值可言 —— 既不进等级链，也不该被这条判据改写）。
+    assert got.get("checked") is True, got
+    assert got.get("verdict") == "成立", got
+    assert [f for f in (got.get("findings") or [])
+            if str(f.get("level")) == "error"] == [], got.get("findings")
+    assert (got.get("citation_gate") or {}).get("ok") is True, got.get("citation_gate")
+    assert [c.get("verdict") for c in (got.get("citation_checks") or [])] == ["consistent"]
+    # 这一条被引的概念本身仍是 active、等级仍是 not_applicable（不因这一改被改写）
     rows = {str(r.get("stmt_id")): dict(r) for r in scene["store"].rows("statements")}
     concept_row = rows[CONCEPT]
     assert str(concept_row.get("status")) == "active", concept_row
     assert DS.statement_grade(concept_row) == EB.GRADE_NOT_APPLICABLE, concept_row
-    assert DS.statement_grade(concept_row) != EB.GRADE_ERROR, concept_row
-    # 也不许反过来说人家"不在册"（V 读到的是台账那一行）。
-    assert "不在册" not in item["detail"], item["detail"]
+
+
+# ============================================================ a2 非 active 的概念
+def test_a2_a_non_active_concept_is_still_refused_by_status(tmp_path):
+    """a2（负控）：同一个概念改成 `status != active` ⇒ `dependency_source_not_usable`。
+
+    概念身份不是缺陷；缺的是可用状态。这一档既不冒充"不在可引池"，也不冒充"等级不够"。
+    """
+    scene = _scene(tmp_path, "a2")
+    item = _expect_code(scene["got"], scene["sid"], scene["code"])
+
+    assert "active" in item["detail"], item["detail"]
+    assert "concept" in item["detail"], item["detail"]
+    assert item["kind"] != DS.REFUSED_LEVEL_UNREADABLE, item
+    assert "不进可引池" not in item["detail"], item["detail"]
 
 
 # ============================================================ b 负控
@@ -262,7 +296,7 @@ def test_b_a_registered_row_without_a_manuscript_stays_level_unreadable(tmp_path
     """b（负控）：在册的普通命题被引、盘上没有它的稿 ⇒ 仍是 `citation_level_unreadable`。
 
     这一档与 a 的区别是"该有稿而没读到"：给它补一份稿、让 V 签，它就能进池
-    （见 f）—— 所以它不许被并进 a 那个新码，否则读的人拿不到那句正确的下一步。
+    （见 f）—— 所以它不许被并进概念那一支，否则读的人拿不到那句正确的下一步。
     """
     scene = _scene(tmp_path, "b")
     item = _expect_code(scene["got"], scene["sid"], scene["code"])
@@ -281,41 +315,47 @@ def test_c_a_manuscript_without_a_sign_is_the_third_tier(tmp_path):
     assert DS.CITATION_MIN_LEVEL in item["detail"], item["detail"]
 
 
-# ============================================================ d 三档三码
-@pytest.mark.parametrize("tier", ["a", "b", "c"])
-def test_d_the_three_tiers_are_three_codes_and_all_three_still_block(
+# ============================================================ d 三条负控三码
+@pytest.mark.parametrize("tier", ["a2", "b", "c"])
+def test_d_the_three_negative_tiers_are_three_codes_and_all_still_block(
         tmp_path, tier: str):
-    """d：三档凑齐 ⇒ 一档一码；每一档都仍然"拒 + 不签发"（门槛不在这一改的射程里）。"""
+    """d：三条负控凑齐 ⇒ 一档一码；每一档都仍然"拒 + 不签发"。"""
     scene = _scene(tmp_path, tier)
     item = _expect_code(scene["got"], scene["sid"], scene["code"])
     assert scene["got"].get("defect_step") == 1, scene["got"]
-    # 三档的码两两不等 —— 且都不是"一句模糊话"：码各自有类别名，名字也不许共用。
-    others = {"a": DS.REFUSED_LEVEL_UNREADABLE, "b": DS.REFUSED_NOT_IN_POOL,
-              "c": DS.REFUSED_NOT_IN_POOL}[tier]
+    # 三档的码两两不等 —— 且码各自有类别名，名字也不许共用。
+    others = {"a2": DS.REFUSED_LEVEL_UNREADABLE,
+              "b": DS.REFUSED_SOURCE_STATUS,
+              "c": DS.REFUSED_SOURCE_STATUS}[tier]
     assert item["kind"] != others, item
     labels = {DS.CITATION_KIND_LABELS[code] for code in
-              (DS.REFUSED_NOT_IN_POOL, DS.REFUSED_LEVEL_UNREADABLE,
+              (DS.REFUSED_SOURCE_STATUS, DS.REFUSED_LEVEL_UNREADABLE,
                DS.REFUSED_LEVEL_TOO_LOW)}
     assert len(labels) == 3, labels
 
 
 # ============================================================ e 反真空
-def test_e_stubbing_the_new_attribution_back_to_the_old_code_turns_a_red(
-        monkeypatch, tmp_path):
-    """e：把 a 的新归因打桩回旧码 ⇒ a 必红（证明 a 的绿来自这一条判据本身）。"""
-    scene = _scene(tmp_path, "a")
-    agent = _agent(scene["store"])
+def test_e_removing_the_legal_class_turns_a_red(monkeypatch, tmp_path):
+    """e（反真空）：把概念 / 定义从合法依赖类里摘掉 ⇒ a 立刻被拒。
 
-    monkeypatch.setattr(DS, "_out_of_pool_reason", lambda item: "")
-    got = agent.verify_proof(SID, proof_text=scene["body"], proof_manuscript=scene["rel"])
-    with pytest.raises(AssertionError):
-        _expect_code(got, scene["sid"], scene["code"])
-    # 打桩之后它回到旧码 —— 这一句同时说明"旧读数就是那个样子"。
-    assert _finding(got, scene["sid"])["kind"] == DS.REFUSED_LEVEL_UNREADABLE
+    摘掉之后它回到 `citation_not_in_citable_pool`（旧 E7 那个码）且这一签签不下来
+    —— 证明 a 的绿来自 `depsection.DEP_CLASSES_NOT_PROPOSITION` 这条判据本身，
+    不是"别处恰好放行"。
+    """
+    scene = _scene(tmp_path, "a", run=False)
+
+    monkeypatch.setattr(DS, "DEP_CLASSES_NOT_PROPOSITION", ())
+    with _submit():
+        got = _agent(scene["store"], [_clean_with_check(CONCEPT)]).verify_proof(
+            SID, proof_text=scene["body"], proof_manuscript=scene["rel"])
+    item = _finding(got, scene["sid"])
+    assert item["kind"] == DS.REFUSED_NOT_IN_POOL, item
+    assert got.get("verdict") == "有毛病", got
+    assert (got.get("citation_gate") or {}).get("ok") is False, got.get("citation_gate")
 
     monkeypatch.undo()
-    good = agent.verify_proof(SID, proof_text=scene["body"], proof_manuscript=scene["rel"])
-    _expect_code(good, scene["sid"], scene["code"])
+    fresh = _scene(tmp_path / "after", "a")
+    assert fresh["got"].get("verdict") == "成立", fresh["got"]
 
 
 # ============================================================ f 正控
@@ -329,8 +369,9 @@ def test_f_a_signed_manuscript_is_still_citable(tmp_path):
                       body="1. 引理正文（夹具）。", signed=True)
     rel = _manuscript(st, body=body, rows=[_row(LEMMA, "上下文引理")])
 
-    got = _agent(st, [_clean_with_check(LEMMA)]).verify_proof(
-        SID, proof_text=body, proof_manuscript=rel)
+    with _submit():
+        got = _agent(st, [_clean_with_check(LEMMA)]).verify_proof(
+            SID, proof_text=body, proof_manuscript=rel)
 
     assert got.get("checked") is True, got
     assert got.get("verdict") == "成立", got

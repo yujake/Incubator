@@ -372,13 +372,14 @@ def test_f_without_source_stmt_id_the_positive_control_goes_red(
 # ===================================================== g concept：依赖面可挂、可引面仍拒
 def test_g_a_concept_row_is_not_citable_but_may_sit_on_the_dependency_face(
         tmp_path: pathlib.Path) -> None:
-    """g：概念仍不可被当定理引，但可以挂在依赖面上（业主 2026-11-26 的裁定）。
+    """g：概念可以挂在依赖面上，且（2026-12-01 起）它是合法依赖、可以当依赖引。
 
     改前这一条钉的是"concept 行不可被引 ⇒ 手稿录入受控拒"，它的 docstring 逐字写着：
     「将来业主若裁定"概念也能被依赖面引用"，这一条会被改成正控……那时要改的是引用门
-    本身，不是这条判据的口径」。业主 2026-11-26 的设计就是那条裁定（依赖面可以挂定义类
-    条目、概念仍不可当定理引），所以这一条按它自己的约定改成正控，并把"可引面没放宽"
-    的那一半留成负控（两段一起读，才说明白松的是哪一格）。
+    本身，不是这条判据的口径」。业主 2026-12-01（逐字）：「明确：概念是合法依赖」
+    —— 就是那条裁定。所以这一条按它自己的约定改成正控；负控留着守命题那一档的门槛
+    （`conjecture` 仍按 `citation_below_proof_review` 拒），并保留"命题池不收概念"
+    这一格读数（`citable_pool` 的语义没变）。
     """
     st, b = _ws(tmp_path)
     conftest.seed_statement_row(st, stmt_id=CONCEPT_ID, statement_full=CONCEPT_FULL,
@@ -398,10 +399,19 @@ def test_g_a_concept_row_is_not_citable_but_may_sit_on_the_dependency_face(
     assert str(deps[0]["kind"]) == "definition", deps
     assert SL.cited_by(st, stmt_id=CONCEPT_ID)["found"] == 1, SL.cited_by(
         st, stmt_id=CONCEPT_ID)
-    # ---- 负控：可引面一个字节没放宽 —— 它仍不在可引池、仍按 citation_below_proof_review 拒
+    # ---- 2026-12-01：概念 / 定义是合法依赖（业主：「明确：概念是合法依赖」）----
+    #: `citable_pool` 仍是"命题池"（只有等级 ≥ pre_theorem 的命题），概念不进它；
+    #: 但"能不能当依赖引"的判据（`uncitable_statement_problem`）现在按依赖类判，
+    #: 概念在册 ∧ active ⇒ 可引（空串对）。两处说的仍是同一件事：命题按等级，
+    #: 概念 / 定义按在册状态。
     rows = [dict(r) for r in st.rows("statements")]
     assert CONCEPT_ID not in DS.citable_pool(rows), DS.citable_pool(rows)
-    code, why = DS.uncitable_statement_problem(CONCEPT_ID, rows)
+    assert DS.uncitable_statement_problem(CONCEPT_ID, rows) == ("", ""), (
+        CONCEPT_ID, DS.uncitable_statement_problem(CONCEPT_ID, rows))
+    #: 负控：命题那一档的门槛一个字节没放宽 —— `conjecture` 仍按
+    #: `citation_below_proof_review` 拒（概念放行不是"把命题门槛也松了"）。
+    assert C_ID not in DS.citable_pool(rows), DS.citable_pool(rows)
+    code, why = DS.uncitable_statement_problem(C_ID, rows)
     assert code == DS.REFUSED_LEVEL_TOO_LOW, (code, why)
     assert code == "citation_below_proof_review", (code, why)
 

@@ -464,6 +464,18 @@
         "description": "`kind=proof` 的这一轮所证那条定理的完整陈述（前提 → 结论）：稿上 `## 命题` 就逐字取它。不是作业要求、不是「改哪一步 / 重送谁」那类流程话 —— 那些写进 `steps` 或 `label`。",
         "type": "string"
        },
+       "proposition_kind": {
+        "description": "`kind=proof` 的这一条命题的种类（可选）：下层的引理写 `lemma`、主定理写 `theorem`（其余还有 proposition / corollary / conjecture / example）。给了就落进手稿头的 `- 命题类型：`，B 收 V 签之后按它落 `statements.kind`；**不给就按 `conjecture` 落**（证据齐了只会被抬成 `theorem`）。它**不是** `kind`：`kind` 是产物类别（proof / reduction）。",
+        "enum": [
+         "theorem",
+         "lemma",
+         "proposition",
+         "corollary",
+         "conjecture",
+         "example"
+        ],
+        "type": "string"
+       },
        "reason": {
         "description": "`kind=reduction` 时：为什么这样归约（可选，但强烈建议写）",
         "type": "string"
@@ -1206,7 +1218,7 @@
       "type": "string"
      },
      "cap_usd": {
-      "description": "这一趟的成本上限（美元）—— 内容级验收的「在成本上限内」那一格用它判；不给 ⇒ 那一格是「没查成」而不是通过（负数会被参数校验拒成 param_error）",
+      "description": "这一趟的成本上限（美元）—— 内容级验收的「在成本上限内」那一格用它判；**不给 ⇒ 现读预算寄存器**（`budget.json` 的总额度），寄存器里也没有 / 读不懂 ⇒ 那一格才是「没查成」而不是通过（负数会被参数校验拒成 param_error）。两个来源都会记进那一格的读数（`cap_source` = `caller` / `register`）",
       "minimum": 0,
       "type": "number"
      },
@@ -1726,7 +1738,7 @@
     "required": [],
     "type": "object"
    },
-   "returns": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）",
+   "returns": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets','proof_chain_report'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）；`proof_chain_report` 是证明链报告的读口：{checked,state,reports,proof_chain,report_ids,why}（`state` 三态 present / absent / unreadable；`checked=false` 是「没查成」，不是「没派」）",
    "roles": [
     "M"
    ],

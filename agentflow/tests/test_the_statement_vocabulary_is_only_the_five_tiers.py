@@ -134,8 +134,13 @@ def test_the_old_words_live_only_in_the_legacy_decision_reader() -> None:
     # 2026-11-20 VERSPLIT2：V 判词那几张词表（含 `_SELF_DECLARED_MARKERS` 里那个
     # "判不了"）从 `verifications.py` 搬进 `v_vocab.py` ⇒ 这里是换名，不是新增：
     # `verifications.py` 现在一个旧词字面量都没有了。
+    # 2026-12-01（依赖面口径）：`depsection.py` 新模块并面 —— 它那一处是「门禁显示」
+    # （`dep_class` 读不出来时的占位 `判不了`），不是判档轴：依赖类别的词表是
+    # `DEP_CLASSES` 那一族，与 `STATEMENT_VERDICTS` 的 T0–T4 不是同一件事
+    # （同 `gates.py` 那一类"门禁显示"）。登记 ≠ 放宽：本模块自己的折算口仍严格，
+    # 只是把"别的轴的同一个词"记在这一格里（少记一个、多记一个都会红）。
     registered = {home_name, "v_vocab.py", "conductor.py", "gates.py",
-                  "errorstats.py"}
+                  "errorstats.py", "depsection.py"}
     src_root = pathlib.Path(SEC.__file__).resolve().parents[1]
     seen: dict[str, int] = {}
     for path in sorted(src_root.rglob("*.py")):

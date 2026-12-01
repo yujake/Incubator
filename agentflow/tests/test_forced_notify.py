@@ -380,8 +380,9 @@ def test_the_conductor_must_leave_a_trail_when_it_dispatches(tmp_path):
     assert "还没销号" in why and "conductor.retire_child" in why, refused_run.notes
     assert "不记 final" in why, refused_run.notes
     # 被拒的那几步真的带着拒信（不是"没记 final 但什么都没说"）：
-    # 补救窗口是 cap 拍，加上最后那一拍收尾 ⇒ 一共 cap + 1 次被拒的 final。
-    assert [s.shape for s in refused_run.steps] == ["summon"] + ["final"] * (cap + 1), \
+    # `max_final_refused=cap` 就是实际拒信数 ⇒ 一共 cap 次被拒的 final
+    # （2026-12-01，R1：改前是 cap + 1，上限 3 却真的发出 4 封拒信，读数与实物差一拍）。
+    assert [s.shape for s in refused_run.steps] == ["summon"] + ["final"] * cap, \
         [s.shape for s in refused_run.steps]
     assert all("final_refused" in (s.result or {}) for s in refused_run.steps[1:]), \
         [s.result for s in refused_run.steps[1:]]

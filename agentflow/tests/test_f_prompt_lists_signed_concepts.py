@@ -113,19 +113,22 @@ def _concept_line(lines: list[str], sid: str) -> str:
 
 def _assert_signed_concept_is_readable(lines: list[str], note: str, *, sid: str,
                                        label: str, body: str) -> None:
-    """a 的尺子：号 + `kind=concept` + label + 正文 + "可读但不可引" 五件齐。
+    """a 的尺子：号 + `kind=concept` + label + 正文 + "可读 / 可作依赖 / 不可当命题引" 六件齐。
 
     正文按 `STATEMENT_ITEM_CHARS` 截断，所以这里只对没到上限的短正文要求原文完整；
-    "不可引但可读"那句必须逐字在 —— 只说"概念"或只说"不可引"都不够：
-    读的人得知道"能读"与"不能引"是同时成立的，而不是"这一条还没够格"。
+    "可读"、"可作定义类依赖"、"不可当命题引"三件必须逐字在 —— 只说"概念"或只说
+    "不可引"都不够：读的人得知道"能读、能当依赖"与"不能当命题引"是同时成立的
+    （2026-12-01 业主：「明确：概念是合法依赖」；改前那半句只写"可读但不可引"，
+    模型读到的是"别把它写进 `cites`"）。
     """
     line = _concept_line(lines, sid)
     assert label in line, f"概念行没有 label：{line!r}"
     assert body in line, f"概念行没有正文：{line!r}"
-    assert "可读" in line and "不可引" in line, (
-        f"概念行没有说清「可读但不可引」：{line!r}")
+    assert "可读" in line and "不可当命题引" in line, (
+        f"概念行没有说清「可读、可作依赖，但不可当命题引」：{line!r}")
+    assert "依赖" in line, f"概念行没有说清它可以当依赖：{line!r}"
     assert "可引门只放命题" in line, (
-        f"概念行没有说清不可引的判据（可引门只放命题）：{line!r}")
+        f"概念行没有说清不可当命题引的判据（可引门只放命题）：{line!r}")
     assert "档位不够" not in line, (
         f"概念被说成了「档位不够」—— 概念没有等级轴：{line!r}")
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""收工门必须看得见依赖面：`present / 自足 / 缺节 / 未读`（缺陷 1b）。
+"""收工门必须看得见依赖面：`present / 自足 / 缺节 / 未读`（缺陷 1b）+ 0 行要能拦。
 
 ## 现场（`temp/dep_probe/REPORT-dependency-surface.md` 第 2 条 / 第 5 条）
 
@@ -14,15 +14,20 @@
 * a 一份 3000 字正文 + 空 `## 依赖` 表 ⇒ 那一格说「自足 1」，且不判红
   （不进 `status`、不产生 blocker、`machine_pass` 不变）；
 * b 同一份稿缺整节 ⇒ 那一格说「缺节 1」（格式没交，与自足分开算）；
-* c 依赖 0 行而正文里有 `stmt:` 引用 ⇒ 必须报「说不一致」（这一形态可达：手写稿 /
-  F 在正文里点名而没写 `cites`；盘上今天 0 份，见报告第三节 —— 所以它是判据而不是读数）；
-* d 反真空：把「有正文零依赖」那一句读数摘掉 ⇒ a 的可见性断言红；而它不许变成判红档
-  （自足仍然放行）。
+* c 依赖 0 行而正文里有 `stmt:` 引用 ⇒ 必须报「说不一致」并且拦门
+  （2026-12-01 业主：「依赖面为 0 行这件事要能拦，前提是正文确实引用了在册命题/定义类条目」）
+  ⇒ `level=blocker`、`can_close=false`；反真空：把它降回 `warning` ⇒ 本条的断言必须红；
+* d 反真空：把「有正文零依赖」那一句读数摘掉 ⇒ a 的可见性断言红；而自足仍然放行
+  （它不许变成判红档，见 a 与 d 的 `_assert_the_cell_is_not_a_gate`）。
+* e 三态：这一格没查成 ⇒ `gate.state=unknown`，整份结论落 `unknown`
+  （`can_close` 是 `None`，既不是 `True` 也不是 `False`）。
 """
 from __future__ import annotations
 
 import json
 import pathlib
+
+import pytest
 
 from agentflow import closing as CL
 from agentflow import schema as S
@@ -98,6 +103,20 @@ def _assert_the_cell_is_not_a_gate(rep) -> None:
                 if f.check == "dependency_face" and f.level == "blocker"], rep.to_dict()
 
 
+def _assert_the_cell_blocks(rep) -> None:
+    """这一格判红了：有一条 `dependency_face` 的 blocker，且 `can_close` 是假。
+
+    它仍然不进 `status`（八格的格表是既有契约，见 `closing.py` 的 `GATE_READINGS`）：
+    拦门的落点是 blocker，不是第九格。
+    """
+    assert "dependency_face" not in rep.status, rep.status
+    bad = [f for f in rep.findings
+           if f.check == "dependency_face" and f.level == "blocker"]
+    assert bad, rep.to_dict()
+    assert bad[0].code == "dependency_face_inconsistent", bad[0].to_dict()
+    assert rep.can_close is False, rep.to_dict()
+
+
 # ============================================================ a 有正文、空表 = 自足
 def test_a_a_body_with_an_empty_table_is_self_sufficient_and_not_red(tmp_path):
     """a：3000 字正文 + `## 依赖` 空表 ⇒ 「自足 1」，且门不因此判红。"""
@@ -154,11 +173,20 @@ def test_c_zero_rows_but_a_stmt_reference_in_the_body_is_inconsistent(tmp_path):
     assert row["bucket"] == "inconsistent", row
     assert "说不一致" in str(row["why"]), row["why"]
 
-    rep = CL.check_closing(Store(root), project_dir=str(root), checks=())
+    rep = CL.check_closing(Store(root), project_dir=str(root), checks=(),
+                           goal_met=True)
     codes = [f.code for f in rep.findings if f.check == "dependency_face"]
     assert "dependency_face_inconsistent" in codes, codes
-    # 仍然不判红：它是读数（warning），不是 blocker。
-    _assert_the_cell_is_not_a_gate(rep)
+    # 2026-12-01 业主：依赖面 0 行要能拦 ⇒ 这一条是 blocker，can_close 是假。
+    _assert_the_cell_blocks(rep)
+    # 反真空：把它降回 warning ⇒ 上面那条断言必须红（blocker 那一档没在量它）。
+    rep.findings = [f for f in rep.findings if not (
+        f.check == "dependency_face" and f.level == "blocker")]
+    rep.findings.append(CL.Finding("dependency_face", "dependency_face_inconsistent",
+                                   "warning", "反真空：降回读数"))
+    assert rep.can_close is None, rep.to_dict()
+    with pytest.raises(AssertionError):
+        _assert_the_cell_blocks(rep)
 
 
 # ============================================================ d 反真空 + 不判红
@@ -179,6 +207,29 @@ def test_d_the_self_sufficient_line_is_what_makes_it_visible(tmp_path):
     # 读数里点名（不是只在内存里）
     assert "自足 1" in rep.summary(), rep.summary()
     _assert_the_cell_is_not_a_gate(rep)
+
+
+# ============================================================ 缺整节 + 正文有引用 ⇒ 也拦
+def test_g_a_missing_section_with_citations_also_blocks(tmp_path):
+    """g：整节删掉而正文引了在册命题 ⇒ 同一件事的更强形态，闸也判 `fail`。
+
+    为什么单列：改前「缺节」只记读数（`section_missing`），正文引了号也照旧放行
+    —— 那正是"把正文与表一起删"那条绕过里"只删表"的那一半（取证报告 Q5 #2）。
+    自足仍然放行：正文一条 `stmt:` 都没有时，缺节只是格式没交（见 b）。
+    """
+    body = _body("由 stmt:000001 直接推出。\n")
+    root = _ws(tmp_path / "ws", proof_text=body,
+               manuscript=_manuscript(dep_section=False, body=body))
+    got = CL.dependency_face_reading(Store(root), root)
+    assert got["checked"] is True, got
+    assert got["section_missing"] == 1, got
+    gate = dict(got["gate"] or {})
+    assert str(gate.get("state")) == "fail", gate
+    assert gate.get("fail_rows") == [SID], gate
+    assert int(gate.get("sections_missing") or 0) == 1, gate
+    rep = CL.check_closing(Store(root), project_dir=str(root), checks=(),
+                           goal_met=True)
+    _assert_the_cell_blocks(rep)
 
 
 # ============================================================ 读不到 ⇒ 未读（不是 0）
@@ -216,3 +267,11 @@ def test_f_a_table_that_cannot_be_read_says_unread_not_zero(tmp_path):
     assert "未读到" in str(cell["note"]), cell["note"]
     # 没查成是一条 warning（要看得见），不是 blocker（不判红）。
     _assert_the_cell_is_not_a_gate(rep)
+    # 2026-12-01（三态不折平）：这一格没查成 ⇒ 闸记 `unknown` ⇒ 整份结论也落 unknown。
+    # 它既不是 `False`（那会把"没查成"判成"不通过"）也不是 `True`（那会把它放行）。
+    assert str((cell.get("gate") or {}).get("state")) == "unknown", cell.get("gate")
+    rep_full = CL.check_closing(store, project_dir=str(root), goal_met=True)
+    assert rep_full.can_close is None, rep_full.to_dict()
+    assert "没查成" in str(rep_full.verdict.get("reason")), rep_full.verdict.get("reason")
+    assert not [f for f in rep_full.findings
+                if f.check == "dependency_face" and f.level == "blocker"], rep_full.to_dict()

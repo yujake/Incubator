@@ -82,15 +82,27 @@ def test_a2_the_proof_product_can_declare_example_and_the_registry_lands_it(tmp_
     F 是作者，能表达「这一条是玩具例子」的既有落点是这一轮 `proof` 产物里的一个可选
     字段（不新增动作参数、不改 `attack_plans` 的行形状）；读到就由 `_proof_outlet`
     送进手稿登记，写进 `- 命题类型：example`，与 a 的链完全同一条。
+
+    2026-12-01（R9 入口）：`attack.step(product=…)` 那一份里命题种类的正名是
+    `proposition_kind`（`kind` 已占给产物类别 proof / reduction）。这里另一条断言
+    钉住 `PRODUCT_SPECS` 教的名字是正名，且不再把命题种类教回 `kind`。
     """
     # 提示词那一面：模型看得见这个可选字段（`parse_round` 只认四档，故在 `_reason_self`
     # 里从原样 JSON 取出；教学写在 `PRODUCT_SPECS`，`_attack_prompt` 逐字印它）。
-    assert "可选 `kind`" in AR.PRODUCT_SPECS["proof"], AR.PRODUCT_SPECS["proof"]
+    assert "proposition_kind" in AR.PRODUCT_SPECS["proof"], AR.PRODUCT_SPECS["proof"]
+    assert "可选 `kind`" not in AR.PRODUCT_SPECS["proof"], (
+        "PRODUCT_SPECS 又把命题种类教回 `kind` 了 —— `kind` 是产物类别（proof / "
+        f"reduction），两者不许混用一个键：{AR.PRODUCT_SPECS['proof']}")
     assert "example" in AR.PRODUCT_SPECS["proof"], AR.PRODUCT_SPECS["proof"]
-    # 只认 `PROPOSITION_KINDS`；大小写归一到小写；词表外读成"没声明"（不猜）
+    # 只认 `PROPOSITION_KINDS`；大小写归一到小写；词表外读成"没声明"（不猜）。
+    # `kind` 是框架自己那一轮的老写法（那一轮没有"产物类别"这一格），照读；
+    # 正名 `proposition_kind` 优先。
+    assert FCORE.product_kind({"proposition_kind": "Lemma"}) == "lemma"
+    assert FCORE.product_kind({"proposition_kind": "lemma", "kind": "theorem"}) == "lemma"
     assert FCORE.product_kind({"kind": "Example"}) == "example"
     assert FCORE.product_kind({"kind": "example"}) == "example"
     assert FCORE.product_kind({"kind": "whatever"}) == ""
+    assert FCORE.product_kind({"kind": "proof"}) == ""
     assert FCORE.product_kind({}) == ""
 
     st = ws(tmp_path)

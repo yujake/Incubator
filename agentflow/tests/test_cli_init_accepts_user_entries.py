@@ -19,9 +19,10 @@
 | ② 不带这个开关 ⇒ 也收编（2026-11-30 业主口径：非空不是拒绝理由），原文件逐字节不变、逐条记进项目卡 | 退出码 0 + `project.json` 的 `user_files` |
 | ③ 对照（真正的拒）：目录里有与系统默认同名的路径（重名）⇒ 非交互按「未确认」退出、点名路径、零写入 | 退出码 2 + stderr 里有路径名与 `--yes` |
 
-`run-agent` 那一侧：同一份初始化助手 + 同一个开关名（`--allow-foreign-entries`
-在它的 `--help` 里），且它先落标记再 init。那一条不走真模型调用（会花钱）：
-把 `_agent_seam_factory` 换成一个哨兵异常，证明"init 已经成功、然后才走到接模型那一步"。
+`run-agent` 那一侧：同一份初始化（`projects.ensure_initialized`）—— 非空、无重名的
+目录不给任何开关也收编（2026-12-01 业主裁定）；碰上有重名的一档才谈得上确认。
+那条路不走真模型调用（会花钱）：把 `_agent_seam_factory` 换成一个哨兵异常，
+证明"初始已经成功、然后才走到接模型那一步"。
 
 ## 为什么不动 `store.py`
 
@@ -46,6 +47,15 @@ NOTE = "这篇我先放这儿，等会再让系统读。\n"
 
 class _StopAtSeam(RuntimeError):
     """哨兵：走到"接模型"那一步就停（证明 init 已经跑完了，而且没有花一分钱）。"""
+
+
+def _stop_at_seam(monkeypatch: pytest.MonkeyPatch) -> None:
+    """把接缝换成哨兵（`settings.json` 里可能有真 key ⇒ 一次真调用就是钱）。"""
+
+    def _boom(*_a, **_k):
+        raise _StopAtSeam("走到接模型这一步就停")
+
+    monkeypatch.setattr(cli, "_agent_seam_factory", _boom)
 
 
 def _user_folder(tmp_path: pathlib.Path) -> pathlib.Path:
@@ -149,46 +159,63 @@ def test_init_refuses_an_unconfirmed_name_collision(
 
 
 # ====================================================================== run-agent 那一侧
-def test_run_agent_takes_the_same_switch_and_initializes_before_asking_for_a_model(
-        tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str],
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    """`run-agent` 也有这个开关：先落标记 + init，再走到"接模型"那一步。
+def test_run_agent_adopts_the_same_folder_without_any_flag(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`run-agent` 走同一份初始化：非空、与系统默认名无重名 ⇒ 不需要任何 flag 就收编。
 
-    为什么把接缝换掉：这条判据只关心"init 认了这个目录"，不该真的打模型
-    （`settings.json` 里可能有真 key ⇒ 一次真调用就是钱）。哨兵异常证明顺序：
-    init 已经成功，然后才轮到接模型。
+    2026-12-01 业主裁定（逐字）：「如果本身就没有重名文件夹，更别说重名同路径的系统
+    默认文件，则根本不需弹出提醒直接初始化」。
+
+    改前红：`run-agent` 走的是 `startup.init_workspace`（`Store.init()` 的外来条目
+    守卫），只放了一篇 PDF 的目录被拒，文案教 `--allow-foreign-entries` ——
+    而 `init` / `project run` / `project create` 早就走 `projects.ensure_initialized` 了。
     """
     d = _user_folder(tmp_path)
-    # 解析层：这个开关是 run-agent 自己认识的（不是全局参数）。
-    parser = cli.build_parser()
-    args = parser.parse_args(["--root", str(d), "run-agent", "M", "--task", "读一下那篇 PDF",
-                              "--allow-foreign-entries"])
-    assert args.allow_foreign_entries is True
+    before = _tree(d)
+    _stop_at_seam(monkeypatch)
 
-    def _boom(*_a, **_k):
-        raise _StopAtSeam("走到接模型这一步就停")
-
-    monkeypatch.setattr(cli, "_agent_seam_factory", _boom)
     with pytest.raises(_StopAtSeam):
-        cli.main(["--root", str(d), "run-agent", "M", "--task", "读一下那篇 PDF",
-                  "--allow-foreign-entries"])
-    assert (d / "data" / "counters.json").is_file(), "run-agent 那条路上 init 没成功"
-    assert (d / ".agentflow-workspace").is_file()
-    assert (d / "paper.pdf").read_bytes() == PDF
+        cli.main(["--root", str(d), "run-agent", "M", "--task", "读一下那篇 PDF"])
+    assert (d / "data" / "counters.json").is_file(), "run-agent 那条路上初始化没成功"
+    assert (d / ".agentflow-workspace").is_file(), "没有落工作区标记"
+    after = _tree(d)
+    for name, body in before.items():
+        assert after.get(name) == body, f"收编时动了用户的文件：{name}"
 
 
-def test_run_agent_without_the_switch_says_the_same_thing(
-        tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str],
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    """负控：`run-agent` 不给开关 ⇒ 同样以 2 停下，并教这条开关（且没接到模型）。"""
+def test_run_agent_refuses_an_unconfirmed_collision_and_takes_the_confirmation(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    """对照（真正的拒）：`run-agent` 碰上重名而非交互 ⇒ 退出码 2、点名路径、零写入；
+    `--allow-foreign-entries`（与 `--yes` 同义）在那一步表示「已确认」。
+
+    改前：这个目录靠 `--allow-foreign-entries` 才能进；改后它靠的是"重名集非空" ——
+    没有重名的非空目录（见上一条）根本不需要它。
+    """
     d = _user_folder(tmp_path)
+    (d / "library").mkdir()
+    (d / "library" / "用户自己放的.pdf").write_bytes(b"%PDF user\n")
+    before = _tree(d)
+    _stop_at_seam(monkeypatch)
+    # 解析层：两个"已确认"的写法 run-agent 都认识（`--allow-foreign-entries` 与 `--yes` 同义）。
+    parser = cli.build_parser()
+    got = parser.parse_args(["--root", str(d), "run-agent", "M", "--task", "x",
+                             "--allow-foreign-entries"])
+    assert got.allow_foreign_entries is True
+    got = parser.parse_args(["--root", str(d), "run-agent", "M", "--task", "x", "--yes"])
+    assert got.yes is True
 
-    def _boom(*_a, **_k):  # pragma: no cover - 这条路径不该走到这里
-        raise _StopAtSeam("不该走到接模型")
-
-    monkeypatch.setattr(cli, "_agent_seam_factory", _boom)
     code = cli.main(["--root", str(d), "run-agent", "M", "--task", "读一下那篇 PDF"])
     out = capsys.readouterr()
     assert code == 2, (code, out.err, out.out)
-    assert "--allow-foreign-entries" in out.err, out.err
-    assert not (d / "data").exists()
+    assert "library" in out.err and "--yes" in out.err, out.err
+    assert _tree(d) == before, "未确认时不许写任何字节"
+    assert not (d / "data").exists(), "未确认时不许建 data/"
+
+    with pytest.raises(_StopAtSeam):
+        cli.main(["--root", str(d), "run-agent", "M", "--task", "读一下那篇 PDF",
+                  "--allow-foreign-entries"])
+    out = capsys.readouterr()
+    assert "--allow-foreign-entries" not in out.err, out.err
+    assert (d / ".agentflow-workspace").is_file()
+    assert (d / "library" / "用户自己放的.pdf").read_bytes() == b"%PDF user\n"

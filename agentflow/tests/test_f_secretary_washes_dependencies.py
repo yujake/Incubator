@@ -217,7 +217,7 @@ def test_the_rendered_manuscript_always_has_the_dependency_section(
     section = DS.parse_dependency_section(text)
     assert section["present"] is True and section["rows"] == [], section
     assert section["refused"] == "", section
-    assert "空表就是声明" in text, text
+    assert "空表是合法声明" in text, text
     assert (got.get("preview") or {}).get("deps_missing", {}).get("state") == "not_applicable", (
         got.get("preview"))
 
@@ -241,7 +241,7 @@ def test_a_manuscript_without_citations_and_without_the_section_gets_an_empty_on
     assert got["washed"] is True, got
     assert got["deps_section_filled"] == DS.WASH_FILLED_EMPTY, got
     assert DS.SECTION_HEADING in got["text"], got["text"]
-    assert "空表就是声明" in got["text"], got["text"]
+    assert "空表是合法声明" in got["text"], got["text"]
 
     # 幂等：同一份洗过的稿再洗一遍不再"洗"（F 重写再交时不许累加旧记录）
     again = _secretary(store).wash_dependency_face(got["text"])
@@ -347,7 +347,7 @@ def test_a_below_proof_review_source_is_caught_here_not_at_b(
     got = _secretary(store).wash_dependency_face(raw)
     assert got["deps_refused"] == DS.WASH_REFUSED_ROW, got
     f = got["deps_refused_findings"][0]
-    assert f["got"] == f"stmt:{THEOREM_A}（conjecture）", f
+    assert f["got"] == f"stmt:{THEOREM_A}（命题依赖；等级 conjecture）", f
     assert DS.CITATION_MIN_LEVEL in f["expected"], f
     assert "V" in f["how_to_fix"], f
 

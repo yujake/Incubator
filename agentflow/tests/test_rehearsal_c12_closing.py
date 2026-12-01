@@ -152,11 +152,35 @@ class _Wire:
                                ensure_ascii=False)
 
 
+def _seed_content_rows(st: Store) -> None:
+    """内容级验收的底座：一条有出处的 active 命题。
+
+    2026-12-01 起 `review_acceptance` 的 `fail` 进 `can_close`（业主裁定：内容级验收
+    不许"只装进返回值"）。这一份彩排代表"一趟真的能交的交付"，所以台账里必须真有一条
+    带出处的命题 —— 空台账在内容级验收里本来就是 `fail`（"这次审阅没有交出内容"），
+    那一档会让收工门拦、`final` 发不出去（rc=5 的 final_refused）。
+    """
+    from agentflow import schema as S
+    from conftest import TS, sync_counters
+
+    row = S.Statement(
+        stmt_id="0001", origin="external_lit", kind="theorem", label="Thm 1",
+        statement_text="短版", statement_full="若 A 则 B",
+        proof_text="Proof. 逐字摘录……", source_lit_id="0000",
+        page_range=S.PageRange(start=7, end=8, label="pp. 7-8"),
+        quote_verified=True, quote_span="p1:norm[4:40]", quote_reason="逐字比对通过",
+        evidence_kind="cross_check", status="active", created_at=TS)
+    with st.tx("statements", actor="test") as tx:
+        tx.upsert("statements", row.to_dict())
+    sync_counters(st)
+
+
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          lean: str = "0", pending_question: bool = False) -> dict[str, Any]:
     """真工作区（八格全过的底座）→ 从 CLI 入口真跑一趟；只替换出网那一层。"""
     base.mkdir(parents=True, exist_ok=True)
     st, _report = _good(base)
+    _seed_content_rows(st)
     if pending_question:
         # 「问了就停」那一档：问题登记在本趟 `sid` 上、没有回答（产品自己的 API）。
         from agentflow import userio as U

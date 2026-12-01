@@ -1988,6 +1988,18 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p356", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p356（2026-12-01）：收口 #97 的唯一工具面文本改动 —— conductor.ensure_project 的摘要从 143 字压到 98 字（业主 100 字预算），四件事都在；键集未变"},
+    {"version": "p357", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p357（2026-12-01）：收口那一批 —— 依赖面三类合法（命题/定义/概念）落到 F/B/V/收工门四面；lemma 入口走 proposition_kind；C 的 proof_chain 派活与读数；收工门读 review_verdict/open findings 与 V 签义务；retire 投影与 final 闸同一份事实（delivery_risk）；M 与 B 的阶段二锁死修复；审阅型项目与 REPORT.md 约定作废；键集未变"},
+    {"version": "p358", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p358（2026-12-01）：只改 Lean 关档那一份 —— 关档替身串重指到去粗体后的现正文（p357 手册去粗体后三处替身原串空转，F/G 关档仍点名 L/formal.）；开档正文逐字未改；键集未变"},
+    {"version": "p359", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p359（2026-12-01）：G 的 policy 补回一句 lean_file 的指针（收口时压过头，反真空测不出增量）；同时把被误删的三处粗体锚点还原（成稿四步那段）；键集未变"},
+    {"version": "p360", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p360（2026-12-01）：把 p359 前一次机械去粗体事故的残留从教法里彻底还原（1010 行/14 文件），并让 lean 关档替身的针与还原后的正文逐字一致（否则关档漏出 6 处 L）；补 conductor.state 的 proof_chain_report 返回键；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

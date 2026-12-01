@@ -51,6 +51,17 @@ class _FakeConductor:
     def done(self) -> set[str]:
         return self.secretary.done
 
+    def retire_state_of(self, tid: str, **kw) -> dict:  # noqa: ANN003, ARG002
+        """夹具的静默读数（2026-12-01，R1）：这些都是已落定的静默节点。
+
+        写口（`Secretary.retire`）与投影（`autoretire.ready_now`）现在读同一格；
+        夹具里没有"待机 + timer"那一档，所以一律静默 —— 那一档的负控在
+        `test_r1fix_retire_projection_models_standby.py`。
+        """
+        return {"checked": True, "silent": True, "state": "silent",
+                "state_label": "静默", "waiters": [], "wait_any": {},
+                "waiting_for": [], "reason": ""}
+
     def subtree_postorder(self, root: str) -> dict:
         return {"checked": True,
                 "order": ["t1", "t5", "t2", "t3", "t4"],

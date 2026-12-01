@@ -112,11 +112,15 @@ def _lean_on(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _workspace(tmp_path: pathlib.Path, *, stmt: bool = True) -> tuple[object, pathlib.Path]:
     """建一个工作区 + 一条 B 登记的命题。"""
+    from agentflow import projects as P
     from agentflow.store import Store
 
     ws = tmp_path / "ws"
+    # 用产品自己的初始化（写 `.agentflow-workspace` 标记）。`Store(ws).init()` 只建表、
+    # 不落标记，于是那个目录在 `run-agent` 的重名确认那一档里是"有系统默认名、又缺
+    # 标记"的半成品落点（2026-12-01 起 `run-agent` 与 `init` 走同一份算法）。
+    P.ensure_initialized(ws)
     st = Store(ws)
-    st.init()
     if stmt:
         with st.tx("statements", actor="agent-B") as tx:
             tx.upsert("statements", {

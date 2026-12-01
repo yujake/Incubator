@@ -5929,14 +5929,14 @@
         "conductor.state"
       ],
       "key": "returns",
-      "reason": "本格自压缩基线以来两次演进，本条按「现值」重记一次（`edits` 的 `from` 仍是基线里那一版）：① 2026-10-26 G2 第 ③ 条（业主）加 `programs` —— 盘上的程序进程读数，收工与停车要看它，原来「起过什么程序、还活着没有」无处可查；② 2026-10-29（业主：`conductor.state` 此前零三态，是审计点名的漏点）加 `states` —— 三态合计 `checked` / `counts`（按 state 计数）/ `by_task`（逐号）/ `reason`，数据源 `activity_snapshot`，读不成 ⇒ `checked=False` + 理由（「没查成」不许折成「一条都没有」）。为什么合成一条而不是再加一条：`returns` 是字符串标量，`set_scalar` 的 `to` 必须等于现值 —— 正控 `test_the_recorded_amendments_are_the_only_thing_they_excuse` 会把 `edits` 从**现值**退回再比一次，留旧 `to` 的账就是「账与盘上的东西对不上」。③ 2026-10-31 38cdf305（153-U-09 的 registration 半）加 `registration_refusals` —— 名册写口拒过的号有了只读读数面（`{checked,count,items,bad,owner,path}`；`checked=false` 是「这一份流水读不出来」，不是「没人被拒」）。三次演进仍合成一条，理由同上：`returns` 是字符串标量，`to` 必须等于现值。 ④ 2026-11-28（M-ASSETS）：再补 `ledger_assets` —— 成文前的资产与缺口读数（纯读、三态；`gaps` 五个顶层键元素同形）；按现值重记，`to` 逐字等于现盘值。 2026-11-30 收口（p347 之后按现值重记）：本批收口把这一格的说明/枚举/新增键按现盘追平，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
-      "date": "2026-11-30",
+      "reason": "本格自压缩基线以来两次演进，本条按「现值」重记一次（`edits` 的 `from` 仍是基线里那一版）：① 2026-10-26 G2 第 ③ 条（业主）加 `programs` —— 盘上的程序进程读数，收工与停车要看它，原来「起过什么程序、还活着没有」无处可查；② 2026-10-29（业主：`conductor.state` 此前零三态，是审计点名的漏点）加 `states` —— 三态合计 `checked` / `counts`（按 state 计数）/ `by_task`（逐号）/ `reason`，数据源 `activity_snapshot`，读不成 ⇒ `checked=False` + 理由（「没查成」不许折成「一条都没有」）。为什么合成一条而不是再加一条：`returns` 是字符串标量，`set_scalar` 的 `to` 必须等于现值 —— 正控 `test_the_recorded_amendments_are_the_only_thing_they_excuse` 会把 `edits` 从**现值**退回再比一次，留旧 `to` 的账就是「账与盘上的东西对不上」。③ 2026-10-31 38cdf305（153-U-09 的 registration 半）加 `registration_refusals` —— 名册写口拒过的号有了只读读数面（`{checked,count,items,bad,owner,path}`；`checked=false` 是「这一份流水读不出来」，不是「没人被拒」）。三次演进仍合成一条，理由同上：`returns` 是字符串标量，`to` 必须等于现值。 ④ 2026-11-28（M-ASSETS）：再补 `ledger_assets` —— 成文前的资产与缺口读数（纯读、三态；`gaps` 五个顶层键元素同形）；按现值重记，`to` 逐字等于现盘值。 2026-11-30 收口（p347 之后按现值重记）：本批收口把这一格的说明/枚举/新增键按现盘追平，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。 ⑤ 2026-12-01（CLOSE100-B）：再补 `proof_chain_report` —— `conductor.state` 的实跑返回里一直有这一格（`papermapping.proof_chain_report_reading` 的三态读数：present / absent / unreadable，`checked=false` 是「没查成」不是「没派」），而 `returns=` 声明里漏了它 ⇒ `tests/test_tools_returns_declaration.py` 实测键集比声明多这一键。补的是**声明面**：键集只增这一个真实存在的返回键，其余键与三态口径一字未动；`declarations` 不重冻，按「同一格只留一条账、`to` 逐字等于现盘值」重记。",
+      "date": "2026-12-01",
       "edits": [
         {
           "op": "set_scalar",
           "path": "returns",
           "from": "{'root','tables','conjectures','tasks','queues'}",
-          "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）"
+          "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets','proof_chain_report'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）；`proof_chain_report` 是证明链报告的读口：{checked,state,reports,proof_chain,report_ids,why}（`state` 三态 present / absent / unreadable；`checked=false` 是「没查成」，不是「没派」）"
         }
       ],
       "date_amended": "2026-11-29"
@@ -6765,7 +6765,7 @@
         "attack.step"
       ],
       "key": "params",
-      "reason": "2026-11-11 真机第三轮的通道断：`attack.step` 增加**可选** `product` —— F 写好的证明 / 归约可以直接交进来（`proof` 的 `steps`、`reduction` 的 `new_subgoals` / `reason`），框架照既有的产物校验逐条核过，过了照现有路径落 `reports/f-proof-<稿号>.md`。改前这一格只有 `plan_id`（`additionalProperties=False`）⇒ F 没有把证明正文交进来的入口（那一轮 5 次 `attack.step` 0 次 proof、盘上 statements 0 / vsigns 0）。新增的只有这一个可选键：既有 `plan_id` 与 `required` / `additionalProperties` 一字未动，其余 125 件工具的契约一个字未动；不给 `product` 时行为与改前逐字相同。 2026-11-13（p281，W1 命题字段与教法）：`product` 里新增 `proposition` 一格（`kind=proof` 的完整定理陈述，稿上 `## 命题` 逐字取它），`label` 的说明补「不是命题、不进 `## 命题`」。JSON Schema 只加一个可选属性、改两处 description，既有参数名与 required 一字未动。 ｜ 2026-11-18（INV7）：`product` 里再增一个可选键 `self_assessment`（F 自己的留痕：三条自判 + `next_move` / `why`）—— 真机 step 5 想把「下一轮派 V 审 reports/f-proof-000000.md」写进这一格，被封闭参数表当场拒掉（`出现未声明的参数：['self_assessment']`），送审计划一条痕都没留。既有参数名 / `required` / `additionalProperties` 一字未动；不给这一格时行为逐字不变。｜ 2026-11-22（TAIL2，B2f-TAIL §④ 实测）：`attack.step` 的 `product` 说明把落点改成**活的**手稿目录 —— `reports/f-proof-<你的稿号>.md` → `manuscripts/F/f-proof-<你的稿号>.md`。真身是 `manuscriptfamily.dir_of(\"f-proof\")`（`manuscripts/F`）与 `manuscripts.ids.canonical_rel`，`reports/` 是 2026-11-22 退役的旧布局；同一句在 `specs/f.py` 的动作摘要里早已是 `manuscripts/F/`。只改这一句 description：参数名 / `required` / `additionalProperties` / 其余 125 件工具一字未动。",
+      "reason": "2026-11-11 真机第三轮的通道断：`attack.step` 增加**可选** `product` —— F 写好的证明 / 归约可以直接交进来（`proof` 的 `steps`、`reduction` 的 `new_subgoals` / `reason`），框架照既有的产物校验逐条核过，过了照现有路径落 `reports/f-proof-<稿号>.md`。改前这一格只有 `plan_id`（`additionalProperties=False`）⇒ F 没有把证明正文交进来的入口（那一轮 5 次 `attack.step` 0 次 proof、盘上 statements 0 / vsigns 0）。新增的只有这一个可选键：既有 `plan_id` 与 `required` / `additionalProperties` 一字未动，其余 125 件工具的契约一个字未动；不给 `product` 时行为与改前逐字相同。 2026-11-13（p281，W1 命题字段与教法）：`product` 里新增 `proposition` 一格（`kind=proof` 的完整定理陈述，稿上 `## 命题` 逐字取它），`label` 的说明补「不是命题、不进 `## 命题`」。JSON Schema 只加一个可选属性、改两处 description，既有参数名与 required 一字未动。 ｜ 2026-11-18（INV7）：`product` 里再增一个可选键 `self_assessment`（F 自己的留痕：三条自判 + `next_move` / `why`）—— 真机 step 5 想把「下一轮派 V 审 reports/f-proof-000000.md」写进这一格，被封闭参数表当场拒掉（`出现未声明的参数：['self_assessment']`），送审计划一条痕都没留。既有参数名 / `required` / `additionalProperties` 一字未动；不给这一格时行为逐字不变。｜ 2026-11-22（TAIL2，B2f-TAIL §④ 实测）：`attack.step` 的 `product` 说明把落点改成**活的**手稿目录 —— `reports/f-proof-<你的稿号>.md` → `manuscripts/F/f-proof-<你的稿号>.md`。真身是 `manuscriptfamily.dir_of(\"f-proof\")`（`manuscripts/F`）与 `manuscripts.ids.canonical_rel`，`reports/` 是 2026-11-22 退役的旧布局；同一句在 `specs/f.py` 的动作摘要里早已是 `manuscripts/F/`。只改这一句 description：参数名 / `required` / `additionalProperties` / 其余 125 件工具一字未动。 ｜ 2026-12-01（lemma 入链 S4，收口清理 A）：`product` 里再增一个可选键 `proposition_kind` —— 这一份证明 / 归约所证那条命题的种类（`theorem` / `lemma` / `proposition` / `corollary` / `conjecture` / `example`，与 `statements.kind` 同一张词表）。改前 F 交进来的只有「一条证明」，交不出「它是引理还是主定理」⇒ 登记侧只能缺省成 `conjecture`（证据齐了抬成 `theorem`），论文里也就写不出 `lemma` 环境；有这一格，稿头写 `- 命题类型：lemma`，B 收 V 签之后按它落 `statements.kind`。`required` 仍是 `kind` 一格、`additionalProperties` 仍是 `false`，既有参数名一字未动；不给这一格时行为逐字不变（仍按 `conjecture` 落）。本条 `value` 逐字等于现盘（`value_edits` 现算），`from`（基线里没有 `product`）一字未动。",
       "date": "2026-11-22",
       "edits": [
         {
@@ -6782,6 +6782,18 @@
                   "reduction"
                 ],
                 "description": "这一份的档：`proof` = 逐步论证（给 `steps`）；`reduction` = 把目标归约成 1–3 条新子目标（给 `new_subgoals` 与 `reason`）。"
+              },
+              "proposition_kind": {
+                "type": "string",
+                "enum": [
+                  "theorem",
+                  "lemma",
+                  "proposition",
+                  "corollary",
+                  "conjecture",
+                  "example"
+                ],
+                "description": "`kind=proof` 的这一条命题的种类（可选）：下层的引理写 `lemma`、主定理写 `theorem`（其余还有 proposition / corollary / conjecture / example）。给了就落进手稿头的 `- 命题类型：`，B 收 V 签之后按它落 `statements.kind`；**不给就按 `conjecture` 落**（证据齐了只会被抬成 `theorem`）。它**不是** `kind`：`kind` 是产物类别（proof / reduction）。"
               },
               "proposition": {
                 "type": "string",
@@ -6872,7 +6884,8 @@
             "additionalProperties": false
           }
         }
-      ]
+      ],
+      "date_amended": "2026-12-01"
     },
     {
       "tools": [
@@ -8471,6 +8484,53 @@
           "path": "params/properties/code_path/description",
           "from": "工作区里的 `.lean` 相对路径（`code/formal/<名>.lean`）",
           "to": "工作区里的 `.lean` 相对路径（`code/formal/formal-<6位号>.lean`，`formal.formalize` 返回的那一格）"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "conductor.closing"
+      ],
+      "key": "params",
+      "reason": "2026-12-01 compress-g（契约账补格）：`conductor.closing` 的 `cap_usd` 说明从「不给 ⇒ 那一格是没查成」改成「**不给 ⇒ 现读预算寄存器**（`budget.json` 的总额度），寄存器里也没有 / 读不懂 ⇒ 那一格才是「没查成」」—— 预算的来源多了一条现读通道，模型读到的说明必须跟着说清，否则它以为不交就等于没查成。同一格 `edits` 里另五条 description 漂移（`basis` / `goal` / `goal_met` / `project_dir` / `report_path`）已在 2026-11-30 align-m-delivery 那条里逐项登记过；`amendment_for()` 按「整格编辑清单逐项对上」比，所以这一条把六条一起列全（少列一条就与现盘差异对不上）。判据强度一格未动：`params` 的键集、`required`、其余 properties、roles / side_effect / handler 全都没改。",
+      "date": "2026-12-01",
+      "date_amended": "2026-12-01",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/basis/description",
+          "from": "你凭哪几条读数这么判（可写台账计数 / 交付物路径 / 与机器八格不一致时你为什么不认它）",
+          "to": "你凭哪几条读数这么判（可写台账计数 / 交付物路径 / 哪一格没过时你打算怎么把它做成 pass）"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/cap_usd/description",
+          "from": "这一趟的成本上限（美元）—— 内容级验收的「在成本上限内」那一格用它判；不给 ⇒ 那一格是「没查成」而不是通过（负数会被参数校验拒成 param_error）",
+          "to": "这一趟的成本上限（美元）—— 内容级验收的「在成本上限内」那一格用它判；**不给 ⇒ 现读预算寄存器**（`budget.json` 的总额度），寄存器里也没有 / 读不懂 ⇒ 那一格才是「没查成」而不是通过（负数会被参数校验拒成 param_error）。两个来源都会记进那一格的读数（`cap_source` = `caller` / `register`）"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/goal/description",
+          "from": "你这一趟的目标（一句话）。收工由你判 ⇒ 先说清目标是什么",
+          "to": "你这一趟的目标（一句话）。收工门要你交这一格：目标没交 ⇒ 那一份结论是 unknown（不是「可以交」）"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/goal_met/description",
+          "from": "**你的判断**：目标达成了没有（业主 2026-10-09：「是否收工不要用机械判据，由 M 制定的目标是否达成为准」）。不给 ⇒ 这一趟没有收工判据（`can_close=false`）",
+          "to": "**你的判断**：目标达成了没有（它只是那一份权威结论的一格，不是它的替身 —— 2026-11-19 起「八格全过 ∧ 你这一句 ∧ 名册销干净 ∧ 程序停干净 ∧ 无 blocker」合成一个结论）。不给 ⇒ 这一格 `m_says_done=false`，整份结论 unknown"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/project_dir/description",
+          "from": "项目根（相对工作区；正文与编译回执在 <它>/out/paper/ —— 传 out/paper 目录会把 out/paper 拼两次；不给 ⇒ 论文那一格是 unknown）",
+          "to": "项目根（相对工作区；正文与编译回执在 <它>/out/package/ —— 传 out/package 目录会把 out/package 拼两次；不给 ⇒ 论文那一格是 unknown）"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/report_path/description",
+          "from": "报告路径（不给 ⇒ 报告形状那一格是 unknown）",
+          "to": "**可选**的工作报告路径（工作区相对）：只算交付本体里的一件。报告已不是交付约定（交付 = 这一趟的 `final`）⇒ 不给是正常的"
         }
       ]
     }

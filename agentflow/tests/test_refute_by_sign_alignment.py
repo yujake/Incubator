@@ -88,17 +88,20 @@ OTHER_BODY = "另一份证伪论证：反例取 n=1（1 不是偶数），故 00
 DRAFT_REL = "manuscripts/B/b-proof-000001.md"
 OTHER_REL = "manuscripts/B/b-proof-000002.md"
 
-#: 三份冻结面的"本批（p356）应有字节"。2026-11-29/30 这一批抬了版并重冻（收口
+#: 三份冻结面的"本批（p360）应有字节"。2026-11-29/30 这一批抬了版并重冻（收口
 #: 六条修法 + 工具面/提示词口径）：这份表随重冻一起改到现值 —— 它钉的是"重冻后的
 #: 字节不再漂"，不是"本批一个字节没动"（后者在抬版那一批里本来就不可能成立）。
 #: 重冻是单独一次、人逐格看过的动作；谁再改产品面就必须同时改这三格并写清理由。
+#: 2026-12-01（修路）：读数文件里三趟 `--cap-usd 0.3` 的探针违反 `prompt_cache_warm`
+#: 的 0.10 上限判据 ⇒ 删掉它们（原文存 `temp/fix-p360/removed_warm_runs.json`），
+#: 并按 0.10 重跑关档一档取得新摘要 ⇒ 这一格重钉；另两格未动。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "e978815264326c977bae999da51d66767e41367a894fcfe09081d7642e07dfd8",
+        "bdb71d29bab8455b7b0949db9d861a1db59fbff32f2cd7fe90c5d0d2b34f4865",
     "tests/golden/agent_surface_snapshot.json":
-        "6ef9404a816f07377b025e9c77367f41b675431e4bc92b3300020efcea57fdb8",
+        "a8a3ead5f5954d9407fc47eac4c173ef02250990fd5613735df69669d4846755",
     "tests/golden/tool_surface_snapshot.json":
-        "edd448854d414d7c3142449b1caea75aad2d6bf17971177a1b134181b4fc4423",
+        "a24252986b8a1082fe12ea03cae5fba87a5583f9138b6959c66c6d3ad815fc29",
 }
 
 
@@ -459,11 +462,11 @@ def test_f_a_refuted_row_can_still_carry_a_refutation_manuscript(
 
 
 def test_g_the_version_pins_and_the_frozen_artifacts_are_consistent(tmp_path):
-    """g：版本五件套自洽，三份冻结面逐字节钉在本批（p356）重冻后的那一版。
+    """g：版本五件套自洽，三份冻结面逐字节钉在本批（p360）重冻后的那一版。
 
     改前这一条钉的是「本路不抬版、冻结面一个字节没动」（`PROMPT_VERSION` 仍 p346、
     现场 B 摘要 ≠ 冻结值）。2026-11-29/30 的收口批按业主口径抬了版并重冻
-    （p347 → p356）⇒ 那两个断言的正控前提已经不存在：版本必须等于冻结 pin，
+    （p347 → p360）⇒ 那两个断言的正控前提已经不存在：版本必须等于冻结 pin，
     摘要必须已被重冻（现场 ≠ 冻结在这里不再是"待抬版"的证据，而是"没重冻完"）。
     这一条因此改成"自洽 + 钉字节"：谁再抬版/重冻，必须同时改这三格与 pin。
     """
@@ -477,7 +480,7 @@ def test_g_the_version_pins_and_the_frozen_artifacts_are_consistent(tmp_path):
     for rel, want in _VERSION_ARTIFACTS.items():
         got = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         assert got == want, (
-            f"{rel} 与 p356 重冻那一版不一致（{got} != {want}）—— "
+            f"{rel} 与 p360 重冻那一版不一致（{got} != {want}）—— "
             "改了产品面/重冻了三份读数就必须同步这张表并写清理由")
 
 
