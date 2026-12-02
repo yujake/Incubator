@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Mapping
 
 from .. import researchbase as RB
 from .. import schema as S
@@ -115,6 +116,50 @@ def _row_count(root: Path, table: str) -> int:
     if not isinstance(rows, list):
         raise _Unchecked(f"{path.name} 的 rows 不是数组（收到 {type(rows).__name__}）")
     return len(rows)
+
+
+@_rule("paper_package", "documents")
+def _rule_documents_claim(ctx: _Ctx) -> list[Finding]:
+    """`documents` 声称交了论文、而盘上没有论文包 ⇒ unknown，不许 `ok`。
+
+    2026-12-02 的假绿：`paper-rewrite-3` 的 `documents` 是继承来的两行，其中一行
+    `kind=paper/status=accepted`，而 `out/package/` 整个不存在 —— 另外两条规则都是
+    "包里的东西不合格才说话"（缺包 ⇒ `return []`）⇒ `wellformed.kinds.paper_package`
+    读成 `ok`，没有任何一道门会为"交过论文"这句声称变红。
+
+    这一条只在"有声称、没交付"时说话，且结论是 `unchecked`（没查成）而不是
+    `malformed`：包可能还没渲染，也可能在别处；能确定的是这一格不能判 ok。
+    """
+    pkg = _package(ctx)
+    if (pkg / TEX_NAME).is_file() or (pkg / PDF_NAME).is_file():
+        return []
+    if ctx.root is None:
+        raise _Unchecked("没有工作区根，读不到 documents 表")
+    table = Path(ctx.root) / "data" / "documents.json"
+    if not table.is_file():
+        return []
+    try:
+        doc = json.loads(table.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise _Unchecked(f"documents.json 读不出来（{type(exc).__name__}）"
+                         " ⇒ 判不了论文包那一格") from exc
+    rows = doc.get("rows") if isinstance(doc, Mapping) else None
+    if not isinstance(rows, list):
+        raise _Unchecked("documents.json 里没有 rows 数组 ⇒ 判不了论文包那一格")
+    claimed = [row for row in rows if isinstance(row, Mapping)
+               and str(row.get("kind") or "") == "paper"
+               and str(row.get("status") or "") == "accepted"]
+    if not claimed:
+        return []
+    names = "、".join(f"{row.get('doc_id')}（{row.get('title') or '无题'}）"
+                     for row in claimed[:5])
+    raise _Unchecked(
+        f"documents 里 {len(claimed)} 行 `kind=paper`/`status=accepted`（{names}），"
+        f"而 `{'/'.join(PACKAGE_REL)}/` 下没有 {TEX_NAME}/{PDF_NAME} ⇒ "
+        "「论文包没问题」这一格判不了（unknown，不是 ok）："
+        "`accepted` 是上一趟的交付态，新工作区里它没有 `doc-signatures/`、"
+        "也没有论文包托着。处置：把这一行降成 `draft`（继承会自动降），"
+        "或先让 G 真的产出 `out/package/main.tex`。")
 
 
 @_rule("paper_package", "ledger")

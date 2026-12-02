@@ -867,6 +867,13 @@ class LlmSeam:
             # 于是"账本与事件对不上"可以逐笔追，而不是靠两个汇总数猜。
             "ledger": ledger,
         }
+        # 2026-12-02（audit-silent）：两格缓存读数「只留在账本行」（`UsageEntry.cache_hit_tokens`
+        # / `cache_miss_tokens`，`tokenmeter_cache` 是唯一读口）。会话事件的读侧一个都不读
+        # 这两格（`sessions.runs_in_session` 只读 `usd`；`webui._EVENT_FIELDS` 也不放行它们），
+        # 留着只会让"事件里有一份、账本里有一份"看起来像两个口径。`call.to_dict()` 本身不动
+        # —— 它还喂账本与回放。
+        event.pop("cache_hit_tokens", None)
+        event.pop("cache_miss_tokens", None)
         try:
             _path, problem = SS.append(self.session_root, event, sid=self.sid)
         except Exception as exc:  # 落档失败不许静默：它是审计面

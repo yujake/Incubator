@@ -194,7 +194,7 @@ SPEC = AgentSpec(
             "含糊的「研究一下 X」不算；② 判可证 / 可算 —— 先问它能不能被一个反例推翻（能就先派 E 去证否，"
             "并要 F 在计划里给出一条 `conjectures.testable` 式的可判测试），再问它是不是已有结论的推论"
             "（是就派 A 查分界，不许把已有结论写成新的）；③ 分流 —— 数值能判的派 E、要证的派 F；派 F 时把"
-            "命题与 `F.create_plan` 的 `subgoals`（每个 `{sid,text,owner}`）一起给，一条派活只给一个方向；"
+            "命题与 `F.create_plan` 的 `subgoals`（每个 `{sid,text,owner}`）一起给（这是参考意见，计划与推进仍由 F 自己定），一条派活只给一个方向；"
             "④ 收结果 —— 只认三样读数：稿路径、V 的签、`attack_plans.status` 的终局原因；缺一样就回去补，"
             "不替它补写；⑤ 自检 —— 收工前 `research_questions.status` 与 `research_questions.waiting_request_ids` "
             "与现场一致，且 `manuscripts/D/RESEARCH.md` 的每条结论都按四格指得到盘上对象。",
@@ -244,7 +244,7 @@ SPEC = AgentSpec(
             "**报告落点是盘上文件 + `documents` 一行**：`manuscripts/D/RESEARCH.md` 与 "
             "`manuscripts/D/<qid>-research.md` —— `write_report` 把正文写成那份文件，"
             "并在**同一笔事务**里让 `documents` 多一行 `kind=research`（`markdown_path` 指那份文件，"
-            "盘上字节 sha 由同一笔的产物登记记下；写口是 `doc_tools.record_research_report`；"
+            "盘上字节 sha 由同一笔的产物登记记下；写口是研究稿的落库写口；"
             "同一份稿重写只推进 `revision`，不是多一行）—— 那一行**不是** `analysis_reports`"
             "（后者是 C 的报告通道，`WRITE_SETS['D']` 里没有它，读数是 `report_landing_reading`）。"
             "`documents` 的通用写口一律受控拒（`direct_write_refusal`）；框架写口只写你自己那一行"
@@ -258,7 +258,7 @@ SPEC = AgentSpec(
             "要弄清什么、可以试哪条路（子目标一到三个、每个可判定），**不要点名任何 `conjecture_id`**"
             "（`conj:NNNNNN` 或裸 6 位号都不行）—— 你给的猜想参考只是**参考意见**，F / E 完全可以选择不证它、"
             "去攻更值得的一条。这一条是机器可核的：判据从**D 的派活记录**里取文本，文本里出现你自己写的"
-            "`conjecture_id` ⇒ 红并逐条点名（`agentflow.dispatchpolicy.dispatch_text_problems`；"
+            "`conjecture_id` ⇒ 红并逐条点名（派活文本的机器判据；"
             "判据不判 F 自主写的计划）。**派了 F 就要在同一趟里读回它的结果**：推得动就让 F 继续"
             # D 「不派 V」 —— V 的签字由 F 在交出证明时一并办好（F 是唯一能派 V 的人），
             # D 只核"带没带签"。
@@ -411,7 +411,7 @@ SPEC = AgentSpec(
             "共同的纪律：**没写进手稿的等于没发生**（会话记录不会自己走到下一趟）。",
             "**不产出「综述」这一件**：A 交来的**文献侧**定理与证明由 **B** 收进 `statements`（`proof_text` + 逐字出处；**F 自己产出的证明也由 B 登记** —— F 只写证明手稿与那一节 `## 依赖`，登记由收方读稿产生）—— **那张收录表"
             "就是我们版的综述**，比一份综述稿好用得多。所以别派「写一篇综述」这种活：你的研究稿落 "
-            "`documents` 的 `kind=research` 这一档（**已在 `schema.DOC_KINDS` 里登记**，不是另开一类；"
+            "`documents` 的 `kind=research` 这一档（**已在受控的档位表里登记**，不是另开一类；"
             "写侧见上面「报告落点」那一条），别的交付仍走 `note` / `survey` / `paper` 三档 —— "
             "不要再往 `documents` 里加新的一档。",
             "**命题研究起手先派 A 做一轮泛化搜索**：一次检索分三档交回 —— **推广**（哪些已入库结论是它的推广）/ **类比**（别的领域"

@@ -4675,3 +4675,24 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 
 ## 键集
 未变。
+
+#: p361 → p362（2026-12-02）：收口批 —— 交付口径作废、审阅特化拆除与模型面去实现名
+
+| 变化 | 内容 |
+|---|---|
+| 交付口径 | 作废 `out/report/REPORT.md` 的交付约定：交付 = 这一趟的 `final`（带收件人与投递/已读读数）+ 既有表本体（`documents` 一行 / 论文包三格）；收工门 `report_shape` 格换成 `delivery`（不是取消检查：要收件人、要投递/已读、要本体） |
+| 审阅型特化 | 拆掉「项目类型 / 审阅型工作区」那一套按任务分档的教法：M 的提示词与门都不再按项目类型分档 |
+| V 的签 | 签落之后通知召唤者（不是硬编码 F），正文补齐稿路径 / 正文 sha / 签 id 与时刻 / 判词 / 「无须再送审」；交付收据三态，F 的读口 `signed` 三态 |
+| F 的预检 | 提交前读签状态：已签且 sha 未变 ⇒ 受控拒 `already_signed`；sha 变了或未签 ⇒ 放行；读不到 ⇒ 放行并记 unknown |
+| 账本 | `usage_ledger` 补 `cache_hit_tokens` / `cache_miss_tokens`（旧 `note` 字段保留），命中率可从账本复算 |
+| 依赖面 | 命题（≥ pre_theorem）/ 定义 / 概念同级合法（概念不是例外、也不许当定理引）；F/B/V/收工门四面同一判据 |
+| lemma 入口 | F 的产物入口新增 `proposition_kind`（`kind` 仍是产物类别）；登记不升档、G 印 Lemma、MAPPING 带 kind |
+| M 的成文 | 成文菜单（`writemenu`）：三条触发条件 + 「派 G 成文是下一步的默认动作之一」一行；研究一条都没落地时别派 G（`LANDING_FLOOR`：没有承重结论可写，写出来是空壳） |
+| B 的读数 | 零引用概念读数（`conceptusage`）：`external_lit` 概念里没有任何依赖面引用的那一批，条数 + 前 5 个号；读不到记 unknown，不折成「零引用 0 条」 |
+| 模型面去实现名 | `capabilities.ALLOWED_EDGES` / `schema.DOC_KINDS` / `schema.ITEM_KINDS` 三条改成能力话（「协作边表」「这四档由框架的受控词表现算」等）；`test_model_face_has_no_impl_names.MODULE_CONST_NAMES` 跟着重钉成 `judge.JUDGE_PROBLEMS` 一条（强度不变：与渲染面逐个相等） |
+| 广播口径 | 提示词里「公共频道 / 公告栏」旧拒信码的历史注与 `prompt_text_problems()` 第 3 条改到现盘：写入口只产生 `broadcast_retired`；判据改为「必须写 `broadcast_retired`、不许再出现旧码」 |
+
+## 键集
+未变。
+
+本笔 = p362

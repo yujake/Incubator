@@ -66,7 +66,7 @@
 与它的负控 `test_the_documented_readings_criterion_is_not_vacuous`（把一块读数打回过期值，
 判据必须红 —— 这是"判据本身不是橡皮图章"的证明）。
 
-**linter 的当次三栏（日常档）**：`error 0 / warning 40 / info 46`（观测 2026-11-30 09:1x，
+**linter 的当次三栏（日常档）**：`error 0 / warning 42 / info 46`（观测 2026-11-30 09:1x，
 复跑 `python -B scripts/lint_rules.py`；2026-11-23 05:2x 那一趟是 `52 / 46`，2026-11-22 这一天并行施工的几条路各带进几条
 R002/R003/R009，实测过 22 / 46 —— 其中 **1 条 R009 的 error** 落在
 `tests/test_library_each_entry_has_its_text.py`（LIBRARY-SHAPE 那条路重写的判据文件），不属本笔；
@@ -96,9 +96,9 @@ LIVE-READINGS:BEGIN
 # 量法说明：前 11 个键与 `tests/test_release_all.py::measured_readings()` 逐键同名同量法。
 # 判据不认的键（拼错）与判据要的键缺失，都会被同一处报出来 —— 所以加键要同时改判据。
 lint_rules_rules        = 12   # `len(RULES)`；复跑 `python -B scripts/lint_rules.py` 摘要行的"规则 N 条"。其中 R004/R006 已退休、编号保留，`RETIRED_RULES` 里逐条给了去向
-lint_rules_warning      = 40   # `python -B scripts/lint_rules.py`（日常档）末行 warning 栏（2026-11-30 09:1x 收口复跑 36：33 → 36 是三处 R003 —— 两个新模块各带一个与既有模块同名的公开名，`programmigrate.plan` 与 `cachectl` / `projects` 三方同名、`inherit_guard.empty_reading` 与 `agent_f/delivery.py` 同名；两边的实现各干各的事，按 R003 以 warning 挂在当次读数里，不静默豁免；2026-11-30 00:4x 收口复跑 33；2026-11-23 04:5x 复跑 28；03:32 那趟是 24；A-3-EXEC 同日 03:08 按现盘追平 22 → 24，此前 2026-11-22 16:0x 是 22 —— B5 收尾时实测；再往前 2026-11-21 复跑 18、2026-11-20 复跑 17、2026-11-17 复跑 21；当次逐条清单以 linter 输出为准，不在这条注释里复述）
+lint_rules_warning      = 42   # `python -B scripts/lint_rules.py`（日常档）末行 warning 栏（2026-11-30 09:1x 收口复跑 36：33 → 36 是三处 R003 —— 两个新模块各带一个与既有模块同名的公开名，`programmigrate.plan` 与 `cachectl` / `projects` 三方同名、`inherit_guard.empty_reading` 与 `agent_f/delivery.py` 同名；两边的实现各干各的事，按 R003 以 warning 挂在当次读数里，不静默豁免；2026-11-30 00:4x 收口复跑 33；2026-11-23 04:5x 复跑 28；03:32 那趟是 24；A-3-EXEC 同日 03:08 按现盘追平 22 → 24，此前 2026-11-22 16:0x 是 22 —— B5 收尾时实测；再往前 2026-11-21 复跑 18、2026-11-20 复跑 17、2026-11-17 复跑 21；当次逐条清单以 linter 输出为准，不在这条注释里复述）
 lint_rules_info         = 46   # 同一档的 info 栏（2026-11-22 16:0x 复跑 46；2026-11-20 复跑 45）
-lint_rules_strict_warning = 120 # `python -B scripts/lint_rules.py --strict` 的 warning 栏（2026-11-30 09:1x 收口复跑 115：112 → 115 与日常档同源的三处 R003；2026-11-30 00:4x 收口复跑 112；2026-11-23 04:5x 复跑 105；03:33 那趟是 101；A-3-EXEC 同日 03:08 按现盘追平 98 → 101；此前 2026-11-22 16:0x 是 98：B5 收尾时实测（并行路同批落的几条 R002/R003/R009 把 94 抬到 98）；00:5x 那次 94、00:25 那次 97；逐条清单以 `--strict` 输出为准；2026-11-21 复跑 96；2026-11-20 复跑 93；2026-11-17 复跑 89；日常档那条 R007 info 在这一档拆成逐模块 warning，另加 R003 `read_rows` 那一对）
+lint_rules_strict_warning = 122 # `python -B scripts/lint_rules.py --strict` 的 warning 栏（2026-11-30 09:1x 收口复跑 115：112 → 115 与日常档同源的三处 R003；2026-11-30 00:4x 收口复跑 112；2026-11-23 04:5x 复跑 105；03:33 那趟是 101；A-3-EXEC 同日 03:08 按现盘追平 98 → 101；此前 2026-11-22 16:0x 是 98：B5 收尾时实测（并行路同批落的几条 R002/R003/R009 把 94 抬到 98）；00:5x 那次 94、00:25 那次 97；逐条清单以 `--strict` 输出为准；2026-11-21 复跑 96；2026-11-20 复跑 93；2026-11-17 复跑 89；日常档那条 R007 info 在这一档拆成逐模块 warning，另加 R003 `read_rows` 那一对）
 lint_rules_strict_info  = 45   # 同一档的 info 栏（2026-11-22 16:0x 复跑 45；2026-11-20 复跑 44）
 noai_paths_glob         = 71   # `(Select-String -Path .noai-paths -Pattern '^\S+\s+\[category:').Count`（2026-11-23 04:5x 复跑 70；00:2x 那趟是 47：`src/agentflow/closing.py` 按 eval-criteria 登记进清单，46 → 47；此前 2026-11-21：tests/golden 四条随 tests 不入 git 一并摘除，50 → 46；2026-11-20 收口后曾是 49 → 50，attack_tools 的 auth-audit 登记行落盘）
 noai_paths_unique       = 68   # 上述条目行按第一栏去重：`(... | ForEach-Object { ($_.Line -split '\s+')[0] } | Select-Object -Unique).Count`（2026-11-23 04:5x 复跑 67；00:2x 那趟是 44：`closing.py` 是新路径，43 → 44；tests/golden 四条摘除那次是 47 → 43）
@@ -106,7 +106,7 @@ noai_paths_categories   = 7    # `.noai-paths` 里 `[category: …]` 的分组�
 tools_star_tools_py     = 19   # `(Get-ChildItem src/agentflow/tools -Filter '*_tools.py').Count`
 schema_tables           = 16   # `python -c "import sys;sys.path.insert(0,'src');import agentflow.schema as s;print(len(s.TABLES))"`（2026-11-22 16:0x 复跑 16：DATAHYGIENE 退役 `eval_results`（`RETIRED_TABLES` 那一档），17 → 16）
 noai_gate_pytest_collected = 124 # `python -m pytest tests/test_noai_gate.py --collect-only -q -p no:cacheprovider` 的 `N tests collected`
-cli_tools_total        = 127  # `python -m agentflow.cli tools` 首行"工具总数：N"（含 store 的完整装配口径；Lean 关档少三件 `formal.*`，本块钉的是 Lean 开档）
+cli_tools_total        = 128  # `python -m agentflow.cli tools` 首行"工具总数：N"（含 store 的完整装配口径；Lean 关档少三件 `formal.*`，本块钉的是 Lean 开档）
 cli_tools_modules      = 18  # 同一行"已装模块 N"
 cli_tools_role_a       = 54  # `python -m agentflow.cli tools` 的"各角色工具数"逐角色格（键名 = 角色小写）
 cli_tools_role_b       = 39
@@ -114,7 +114,7 @@ cli_tools_role_c       = 42
 cli_tools_role_d       = 58
 cli_tools_role_e       = 40
 cli_tools_role_f       = 48
-cli_tools_role_g       = 55
+cli_tools_role_g       = 56
 cli_tools_role_h       = 46
 cli_tools_role_v       = 30
 cli_tools_role_l       = 32
@@ -126,7 +126,7 @@ webui_routes_post       = 11   # 同上，按 `x[0] == 'POST'` 计数（2026-11-
 webui_routes_reader     = 19   # `len(r.READER_ROUTES)`（同上那条复跑命令的第四个数；只读面子表，2026-11-21：18 → 19，多的是 `/api/actions`）
 webui_routes_writer     = 12   # `len(r.WRITE_ROUTES)`（同上那条复跑命令的第五个数；写面子表，2026-11-21：9 → 11 → 12）
 webui_event_kinds       = 6    # `python -c "...from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`
-webui_test_files        = 59   # `(Get-ChildItem tests -Filter 'test_webui*.py').Count`（2026-11-25 18:0x 按工作树复跑 59；BATCH3 路按现盘现数写定。再往前 2026-11-23 03:32 复跑 56；A-3-EXEC 同日 03:1x 按现盘追平 54 → 56；再往前 2026-11-21 23:58 是 53 → 54，52 → 53 是 2026-11-20 收口第三批之后，45 → 52 是同日 WEBCLEAN 收口之后，36 → 45 是 2026-11-19，35 → 36 是 2026-11-14 的 +test_webui_cli_landing_alignment.py）。**这一格是活读数**：`tests/test_release_all.py` 的 `webui_readings()` 现算盘上条数、`live_reading_problems()` 逐键比对，写死旧值必红；`tests/` 按业主裁定不入 git（`.gitignore` 忽略、索引清空）⇒ 它跟的是**工作树**，不是索引 —— 2026-11-21 那句"刻意不抬"的旧口径（把它当"入库交付物口径"钉死）已作废，别再照它写
+webui_test_files        = 60   # `(Get-ChildItem tests -Filter 'test_webui*.py').Count`（2026-12-02 pending-items 路加 `test_webui_delivery_risk.py` ⇒ 60；2026-11-25 18:0x 按工作树复跑 59；BATCH3 路按现盘现数写定。再往前 2026-11-23 03:32 复跑 56；A-3-EXEC 同日 03:1x 按现盘追平 54 → 56；再往前 2026-11-21 23:58 是 53 → 54，52 → 53 是 2026-11-20 收口第三批之后，45 → 52 是同日 WEBCLEAN 收口之后，36 → 45 是 2026-11-19，35 → 36 是 2026-11-14 的 +test_webui_cli_landing_alignment.py）。**这一格是活读数**：`tests/test_release_all.py` 的 `webui_readings()` 现算盘上条数、`live_reading_problems()` 逐键比对，写死旧值必红；`tests/` 按业主裁定不入 git（`.gitignore` 忽略、索引清空）⇒ 它跟的是**工作树**，不是索引 —— 2026-11-21 那句"刻意不抬"的旧口径（把它当"入库交付物口径"钉死）已作废，别再照它写
 LIVE-READINGS:END
 ```
 
@@ -419,16 +419,24 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.DUltw1DV.js`（245418 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
-    （2026-11-24 20:4x 实测 —— BATCH3 路的前端重建：NUMCLAIM 那批页面文案改成插值 /
-    中性描述，`types.ts` 重生成（`run_digest.steps_note`）之后 `tsc --noEmit` rc=0、
-    `vite build` 一次成功；CSS 与上一版逐字节相同（`index.D8bpVw-o.css` 26775 B），
-    JS 换名是因为页面代码变了。上一支是 BATCH1/2 那次（`index.Cze56TZI.js`），
-    再上一支才是原先写在这里的 `index.D_vFOdu4.js`（242065 B），再上一支是 16:44 那次
-    （`index.Cmy8M3Nu.js`，242101 B），再上一支是 15:40 那次（`index.Bx--8D_-.js`），
-    再上一支是 B3 正名那一版的 `index.DTvFDX4Q.js`（那一版只在 15:23 的产物里，
-    已被那次重建清掉 —— 字节数按它当时的盘上事实，本文不另抄一份），再上一版
-    FINALBUILD 是 `index.E982ZhKl.js`，WEBFIX3 是 `index.zxqG6--g.js`。复跑
+    `static/assets/index.CMTiwRoB.js`（248054 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
+    （2026-12-02 17:5x/18:1x 实测 —— 读数接线路的前端重建：预算页加"前缀缓存命中"那一格
+    （命中 token / 未命中 token / 命中率，三态：算不出来是 `null` 不是 0%）、证据链的
+    档位列改读现算 `grade` 并把"没查成"与"未判"分开、实验表的 `evidence_kind` 标成
+    「实验证据类型」（它不是命题的历史档）；百分比写法收进 `Money.formatRate`，
+    页面里不再有 `toFixed`；`types.ts` 由 `emit_types` 重生成后 `tsc --noEmit` rc=0、
+    `vite build` 一次成功（本路两次构建：`index.CCWqjw3w.js` 248038 B ⇒ 本支
+    `index.CMTiwRoB.js` 248054 B）；
+    CSS 与上一版逐字节相同（`index.B3NiEIHt.css` 26876 B），JS 换名是因为页面代码变了。
+    上一支是 2026-12-02 16:3x 读数审计路那次（`index.B0qItJTA.js` 247101 B：验收页把
+    V 签义务四档摆上屏、长原话裁到 160 字（全文留在 `title` / 折叠里）、在飞页不再给
+    0 条的收件箱挂绿徽标、证据链的「未记录 / 汇总位」不再每行印一遍长括注），再上一支是
+    2026-11-24 那次（`index.DUltw1DV.js` 245418 B），再上一支是 BATCH1/2 那次
+    （`index.Cze56TZI.js`），再上一支才是原先写在这里的 `index.D_vFOdu4.js`（242065 B），
+    再上一支是 16:44 那次（`index.Cmy8M3Nu.js`，242101 B），再上一支是 15:40 那次
+    （`index.Bx--8D_-.js`），再上一支是 B3 正名那一版的 `index.DTvFDX4Q.js`（那一版只在
+    15:23 的产物里，已被那次重建清掉 —— 字节数按它当时的盘上事实，本文不另抄一份），
+    再上一版 FINALBUILD 是 `index.E982ZhKl.js`，WEBFIX3 是 `index.zxqG6--g.js`。复跑
     `(Get-ChildItem src/agentflow/web -Recurse -File | Select-Object Name,Length)`；
     `outDir` 带 `emptyOutDir: true` ⇒ 每次重建都清空目录，盘上**只有**这三件，
     旧哈希文件不会被留下；文件名带构建哈希 ⇒ 重建前端就会换名；这三个名字 / 字节数与盘上不一致时
@@ -446,9 +454,9 @@ LIVE-READINGS:END
   - 另外两条形态被单独钉住：**静态路由与目录穿越**（`GET /static/<file>` 只服务
     `web/static/` 之下的文件，穿越一律 404、**不回落 `index.html`**）、
     **`/api/*` 未知路径不许吐 HTML**（给 API 客户端一段 HTML 比 404 更坏）；
-  - 判据文件共 **59** 个（`test_webui*.py`）；复跑
+  - 判据文件共 **60** 个（`test_webui*.py`）；复跑
     `(Get-ChildItem tests -Filter 'test_webui*.py').Count`，键 `webui_test_files`
-    （2026-11-25 18:0x 按现盘复跑实测：59（BATCH3 路按工作树现数写定；再往前
+    （2026-12-02 16:2x 按现盘复跑实测：60（pending-items 路加 `test_webui_delivery_risk.py`；2026-11-25 18:0x 是 59（BATCH3 路按工作树现数写定；再往前
     2026-11-23 03:32 是 56，2026-11-21 23:58 是 54（53 → 54；再往前 53 是 2026-11-20
     收口第三批之后，WEBCLEAN 收口时是 52，2026-11-19 是 45；这一格随并行施工变 ——
     本节第一次量到的是 10，2026-10-23 是 15，之后每落一条 `test_webui*.py` 就加一；

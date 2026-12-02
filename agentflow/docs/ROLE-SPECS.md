@@ -392,7 +392,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import agent_promp
 
 ---
 
-## R0. 全局工具总表（127 个，逐条；Lean 关着时 124 个 —— 三件 `formal.*` 不装配）
+## R0. 全局工具总表（128 个，逐条；Lean 关着时 125 个 —— 三件 `formal.*` 不装配）
 
 > **本表是 §R0 的权威落点**，`tests/test_role_specs_complete.py` 逐行对账三列
 > （`side_effect` / 审批 / `roles`）与实时注册表是否一致；工具名集合也必须**不重不漏**。
@@ -540,6 +540,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import agent_promp
 | 127 | `ledger.expand` | 从选定节点起按 `depth` 层上下展开**局部树**：每个节点带七样（相对关系 / 命题号 / **类别** / 内容（不含证明）/ 等级 / 依赖面（**全路径**按证明路径分组、断链标 broken）/ 被引面（**一层**）），另有 `edges` / `frontier` / `truncated` / `budget_used`；同一问第二次只给增量（`added_nodes` / `already_known`）。`depth` **必填、由调用方决定**（不填 ⇒ 缺参数提示 + 可照抄例子，不静默用默认值） | `read` | 否 | C | **node**；depth（必填）、direction | `{'checked','node','depth','direction','nodes':[{'stmt_id','kind','status','grade','label','statement_full','proof_no','proof_nos','relation','dependency_face','cited_face'}],'edges':[{'from','to','dir','dep_id','path_no','path_group','used_at','used_at_known','status','to_is_statement','external_root'}],'frontier':[{'stmt_id','kind','label','distance','directions'}],'truncated','reasons','budget_used':{'nodes','added','edges','chars','node_budget','char_budget','depth_max'},'added_nodes','already_known','why'}` | `tests/test_the_ledger_tree_is_expanded_on_demand.py` | 2026-11-10 新增（同上）：「污染面」是一种查询模式（`direction="down"` 从被判错的命题往下看），**不是一件工具**；`doc:` / `relation:` / `experiment:` 与三种 `source_*` 是外部根、不建节点；概念与命题平权（不读 `relations` 表、不开特例分支）；同一 `node` + 同一 `depth` 的第二次调用只给增量（无句柄） |
 | 129 | `analysis.edit_report` | C 改自己那份分析报告：必须带理由、留痕追加式、别人的报告受控拒，kind 与 report_id 不可改 | `write_local` | 是 | C | **report_id**, **reason**；summary, markdown, payload, params, request | `analysis_reports` |
 | 128 | `attack.abandon_plan` | 明确放弃一条计划（理由三档：`math_error` / `difficulty` / `不再需要`；「需要调整」不是理由，是组合操作）：`status`→`abandoned` ＋ `history` 落一行；`math_error` 要给 `basis` 点出错误，`difficulty` 另给 `difficulty` ＋ `salvaged`；已终态（finish / 已放弃 / stalled / 有支持未证）的不许再放弃。 | `write_local` | **是** | F | **plan_id**,**reason**；basis, difficulty, salvaged | `{'ok','kind','error','refusal_reason','plan_id','status','reason','abandoned','history_len','at'}` | `tests/test_f_plan_abandon.py`、`tests/test_abandon_reason_is_structured.py` | 2026-11-13 新增（业主 Q2）：plan 级放弃口；`roles=("F",)` —— 放弃由 F 动手；拒绝一律 `PlanError` ⇒ 工具层受控 `plan_error`（不在 `returns` 里）；已终态的计划再放弃受控拒绝（不是静默成功） |
+| 130 | `doc.proof_manuscripts_table` | 从台账生成附录「Proof manuscripts」三列表（第三列是证明稿的完整相对路径，不是只写号），并把正文里手写的那张表换成 `\input{proof-manuscripts}` | `write_local` | **是** | G | **project**；language, lean_enabled | `{'state','rows','file','main','written','body_action','body_changed','problems','missing','why','lean_enabled','input'}` | `tests/test_paper_tables_are_generated_from_the_ledger.py` | 2026-12-02 新增（业主：「按口径完善好后做成 G 一键调用的工具」）：表从 `statements` 台账 + `MAPPING.json` 的 `label → ledger_id` 现读现渲染；三态 `pass` / `incomplete`（缺稿逐条点名、行不少）/ `unreadable`（读不到就一个字节不写）；正文只留 `\input{proof-manuscripts}` |
 
 ### R0.1 工具面的公共事实（逐格现读见附录 §R0.1）
 
@@ -1336,7 +1337,7 @@ C 的产出有两类，状态语义完全不同。
 | 检索/实验 | 网络副作用归 A；子进程归 E | **A** / **E** |
 | 决定依赖"够不够闭" | G 只能**登记**，闭合检查在 `verify` 与 H | `verify.dangling_dep` / **H** |
 
-### G.4 工具面（55 个，实测）
+### G.4 工具面（56 个，实测）
 
 **现读**：`python -m agentflow.cli tools --role G`；五格（总数 / `side_effect` / `external` / 需审批）与逐件清单、拿不到什么都见附录 §G.4 —— 那里逐格现算，本节不抄会变的分份数。
 

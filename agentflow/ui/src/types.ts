@@ -60,6 +60,16 @@ export interface CurrentReading {
   found: boolean;
 }
 
+/** 出处：delivery_risk_cell() —— 「这一趟会不会零交付」；值逐字取自 `autoretire.delivery_risk`（`state` 三态 `ok` / `would_refuse` / `unknown`，`would_refuse` 时 `named` 逐号点名）。 */
+export interface DeliveryRisk {
+  state: string;
+  checked: boolean;
+  complete: boolean;
+  would_refuse: boolean;
+  named: string[];
+  reason: string;
+}
+
 /** 出处：snapshot() —— 工作区盘上事实的只读投影（返回键逐字见它的 docstring）。 */
 export interface StateSnapshot {
   root: string;
@@ -74,6 +84,7 @@ export interface StateSnapshot {
   orphan_summary: OrphanSummary;
   last_run: RunRow | null;
   ledger: LedgerReading;
+  delivery_risk: DeliveryRisk;
   problems: string[];
   writes_allowed: boolean | null;
   writes_reason: string;
@@ -606,6 +617,22 @@ export interface BudgetView {
   unattributed_usd: number | null;
   unattributed_reason: string;
   unattributed_source: string;
+  cache: CacheReading;
+}
+
+/** 出处：tokenmeter.cache_reading() —— `usage_ledger` 行的前缀缓存命中读数（唯一口径；三态 `checked` / `complete` / `rate=null`）。 */
+export interface CacheReading {
+  checked: boolean;
+  rate: number | null;
+  hit_tokens: number | null;
+  miss_tokens: number | null;
+  denominator_tokens: number | null;
+  rows: number | null;
+  rows_with_cache: number | null;
+  rows_without_cache: number | null;
+  partial_rows: number | null;
+  complete: boolean;
+  why: string;
 }
 
 /** 出处：tokenmeter.by_role() / by_scope() 的一格（`{tokens, usd, entries, attempts[, roles]}`）。 */
@@ -783,6 +810,9 @@ export interface StatementRow {
   quote_verified: boolean | null;
   quote_reason: string;
   evidence_kind: string;
+  evidence_kind_stored: string;
+  evidence_kind_checked: boolean;
+  evidence_kind_reason: string;
   bits: Record<string, unknown>;
   status: string;
   derived_from: string;
@@ -813,6 +843,8 @@ export interface StatementRow {
   optimized_paths: OptimizedPath[];
   grade: string;
   grade_label: string;
+  grade_checked: boolean;
+  grade_reason: string;
   kind_projected: string;
   kind_projection_changed: boolean;
   kind_projection_checked: boolean;
@@ -1875,7 +1907,30 @@ export interface ClosingView {
   cost: CostView;
   runtime: RuntimeView;
   unsigned_signs: UnsignedSignBacking;
+  sign_obligations: ClosingSignObligations;
   content: ContentAcceptance;
+}
+
+/** 出处：ClosingView.sign_obligations —— `closing.readings.v_sign_obligations` 的四档 + 逐条交付风险（本层只搬，不另判；`checked=false` ⇒ 计数是 null，不是 0）。 */
+export interface ClosingSignObligations {
+  checked: boolean;
+  reason: string;
+  counts: Record<string, number | null>;
+  rows: SignObligationRow[];
+  stale_open_count: number | null;
+  delivery_risk: string[];
+  register_items: number | null;
+  resubmit_items: number | null;
+  gate: Record<string, unknown>;
+  note: string;
+}
+
+/** 出处：ClosingSignObligations.rows[] —— 一条还开着的签义务（`open_owed` 那一档）。 */
+export interface SignObligationRow {
+  task_id: string;
+  label: string;
+  why: string;
+  delivery_risk: string;
 }
 
 /** 出处：ClosingView.gates —— 收工门八格的四态一张表（＋ machine_pass 的两条来源）。 */

@@ -61,6 +61,17 @@ export function formatUsd(value: number | null | undefined): string {
   return value === null || value === undefined ? "unknown" : `${value.toFixed(6)} USD`;
 }
 
+/**
+ * 一个比例读数的写法（`0..1` ⇒ 百分比；`null` ⇒ `unknown`）。
+ *
+ * 为什么也收在这里：预算页的"前缀缓存命中率"是 0..1 的比例，页面里再写一次
+ * `toFixed` 就又多了一处数字写法（判据 `test_money_and_counts_are_formatted_in_one_place`
+ * 钉的正是这件事）。`null` 是"算不出来"，不是 0%。
+ */
+export function formatRate(value: number | null | undefined): string {
+  return value === null || value === undefined ? "unknown" : `${(value * 100).toFixed(2)}%`;
+}
+
 export function Money(props: MoneyProps) {
   const amount = formatUsd(props.usd);
   return (

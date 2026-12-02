@@ -29,6 +29,20 @@ function plain(text: string): string {
   return text.split("**").join("");
 }
 
+/** 长原话的呈现上限（2026-12-02 读数审计）。
+ *
+ * 为什么要有它：收工门的一句 `retire 不干净…` 在真机上是 1800+ 字（它把每个未收尾
+ * 节点的原话串了起来），而它同时出现在「M 判据」「收工结论」「机器口径」三行里 ——
+ * 一屏上同一段话印三遍，整页 1.2 万字里 5000 字是这一段的副本。裁到 160 字、全文放
+ * `title` 悬浮：读数一个不少（`detail` 那一栏仍是全文），但不再把屏幕淹掉。
+ */
+const LONG_REASON_SHOWN = 160;
+
+function clip(text: string, limit: number = LONG_REASON_SHOWN): string {
+  const body = plain(text);
+  return body.length <= limit ? body : `${body.slice(0, limit)}…`;
+}
+
 /**
  * 「台账定理类」那一格：盘上原值与读侧投影并列（KINDREAD，2026-11-20）。
  *
@@ -543,7 +557,7 @@ export function Acceptance() {
               M 判据：m_says_done <span class="mono">{String(gates.m_says_done)}</span> ·
               {gates.verdict_met === null ? "没有人判过" : `met ${String(gates.verdict_met)}`}
               {gates.verdict_at === "" ? "" : `（${gates.verdict_at}）`}
-              {gates.can_close_reason === "" ? "" : `；${plain(gates.can_close_reason)}`}
+              {gates.can_close_reason === "" ? "" : `；${clip(gates.can_close_reason)}`}
               <SourceLink source={closing.source} label="判据行" />
             </div>
 
@@ -558,7 +572,14 @@ export function Acceptance() {
                 retire <span class="mono">{authorityRetire}</span> ·
                 programs <span class="mono">{authorityPrograms}</span>
                 {authority.reason === "" ? null : (
-                  <div class="caption">{plain(authority.reason)}</div>
+                  /* 这一句在真机上是 1800+ 字，而同一段话上面那一行（M 判据的
+                     `can_close_reason`）与下面「机器口径」那一行（`machine.reason`）
+                     还会各印一次 —— 一屏三份副本，谁都不愿意读。权威结论的全文留在
+                     这里（折叠），summary 只给一句能读的开头。 */
+                  <details class="caption">
+                    <summary>{clip(authority.reason, 120)}</summary>
+                    {plain(authority.reason)}
+                  </details>
                 )}
                 {redCells.length === 0 ? null : (
                   <ul class="caption">
@@ -609,7 +630,11 @@ export function Acceptance() {
             {gates.cells.filter((one) => (gates.warnings[one.name] ?? []).length > 0).map((one) => (
               <div class="tri-reason" key={`warn-${one.name}`}>
                 <span class="mono">{one.name}</span> = {one.status}，但有 warning：
-                {(gates.warnings[one.name] ?? []).map((why, i) => <div key={i}>{plain(why)}</div>)}
+                {(gates.warnings[one.name] ?? []).map((why, i) => (
+                  // 原话与上面那张表的「原话」列是同一句时，这里不再整段重印一遍
+                  // （真机上 load_bearing / acceptance 那两格各 470+ 字，一屏两次）。
+                  <div key={i} title={plain(why)}>{clip(why, 120)}</div>
+                ))}
               </div>
             ))}
 
@@ -696,6 +721,8 @@ export function Acceptance() {
                         <td class="mono">{b.check}</td>
                         <td class="mono">{b.code}</td>
                         <td class="mono">{b.level}</td>
+                        {/* blocker 的原话里带着「处置」那半句（怎么解掉它）—— 那是
+                            要动手的人最需要的一句，所以这里不裁（只有几条）。 */}
                         <td>{blank(plain(b.detail))}</td>
                       </tr>
                     ))}
@@ -703,12 +730,64 @@ export function Acceptance() {
                 </table>
               </>
             )}
+            {/* V 签义务（2026-12-02 读数审计）：blocker 只说「5 条还开着」，不点
+                为什么 —— 四档与逐条风险原话在 `closing.sign_obligations` 里。
+                这是"能不能收"这个判断真正要动手的那一格（让 B 收录 / 写明放弃理由）。 */}
+            <div class="caption">
+              V 签义务（四档 · 逐条原因）
+              {closing.sign_obligations.checked ? null : " · 没查成（不是 0）"}
+            </div>
+            {closing.sign_obligations.checked ? (
+              <>
+                <div class="readings">
+                  欠着 <span class="mono">{closing.sign_obligations.counts.open_owed ?? "unknown"}</span> ·
+                  签了却没有行{" "}
+                  <span class="mono">{closing.sign_obligations.counts.sign_without_row ?? "unknown"}</span> ·
+                  放弃之后又签{" "}
+                  <span class="mono">{closing.sign_obligations.counts.sign_after_abandon ?? "unknown"}</span> ·
+                  签之后又废止{" "}
+                  <span class="mono">{closing.sign_obligations.counts.voided_after_sign ?? "unknown"}</span>
+                  {closing.sign_obligations.stale_open_count === null
+                    ? null
+                    : ` · 账面滞后 ${closing.sign_obligations.stale_open_count}（盘上已了结，不是欠账）`}
+                </div>
+                {closing.sign_obligations.rows.length === 0 ? (
+                  <span class="empty">没有还开着的收录 / 重送义务（查过了，这一档是 0 条）。</span>
+                ) : (
+                  <table class="grid">
+                    <thead>
+                      <tr>
+                        <th>任务</th>
+                        <th>命题</th>
+                        <th>为什么还开着</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {closing.sign_obligations.rows.map((one) => (
+                        <tr key={one.task_id}>
+                          <td class="mono">{one.task_id}</td>
+                          <td class="mono">{one.label}</td>
+                          <td>{blank(one.why)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                <div class="tri-reason" title={closing.sign_obligations.note}>
+                  四档不折平（处置各不同）；计数为 null = 没查成，不是 0。
+                </div>
+              </>
+            ) : (
+              <div class="tri-reason">{closing.sign_obligations.reason || "这一格没查成"}</div>
+            )}
             <div class="readings">
               机器口径：retire <span class="mono">{String(closing.machine.retire_complete)}</span>
               （在册 <span class="mono">{closing.machine.retire_nodes}</span> · 未消
               <span class="mono">{closing.machine.retire_open_items}</span>）·
               程序在跑 <span class="mono">{closing.machine.programs_running_count}</span> ·
-              <span class="mono">{closing.machine.reason}</span>
+              <span class="mono" title={plain(closing.machine.reason)}>
+                {clip(closing.machine.reason)}
+              </span>
               <SourceLink source={closing.machine.source} label="名册" />
             </div>
 

@@ -429,8 +429,7 @@ SPEC = AgentSpec(
             "**不许把\"我还没查\"写成\"这份证明自足\"**。",
             # 实现落点只留在注释里（业主 2026-11-22 口径）：等级那两个读数由
             # `agent_f/core._proof_outlet` 现算；模型面只说"框架按签名自己看"。
-            "**V 签过之后这一行的等级就该是 `pre_theorem`，不许一直停在 `conjecture`**（2026-10-19 晚，按 `projects/mp2` 的 "
-            "`stmt:000003` 修）：B 收录 `statements` 那一行时，等级由 `verifications/<命题号>.jsonl` 里的签名**现算**"
+            "**V 签过之后这一行的等级就该是 `pre_theorem`，不许一直停在 `conjecture`**（按一条被误停在 `conjecture` 的实例修）：B 收录 `statements` 那一行时，等级由 `verifications/<命题号>.jsonl` 里的签名**现算**"
             "（框架按签名自己看）—— `proof_text` 非空 ＋ 那一签**签得住**（`signs_bit3`："
             "同一趟送审里由框架数满门槛、这一转的轴是 `clean`）且 `proof_sha256` 与现行正文相符 ⇒ "
             "`pre_theorem`（穷举证书或 Lean 核查也到位 ⇒ `theorem`，两者同级）；"

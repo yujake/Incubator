@@ -26,6 +26,33 @@ from .inherit_renumber import (allocate_tables, filing_paths, merge_nested,
 # ---------------------------------------------------------------- 落盘
 
 
+#: 签的派生归档（`out/vsigns/issued.json`）。它「不按文件复制」：搬完侧文件之后
+#: 从目标盘上现算（`vsigns.rebuild_index`），多源追加时两份来源的签自然都在。
+SIGN_INDEX_REL = "out/vsigns/issued.json"
+
+
+def _rebuild_sign_index(root: Path) -> dict[str, Any]:
+    """从目标盘上的全部侧文件重建 `out/vsigns/issued.json`（产品唯一实现）。
+
+    为什么不在继承里手拼索引：`vsigns` 的 docstring 逐字说「归档是派生且自动的 ⇒
+    它永远不该是任何判据的依据」；多源追加时"后一个来源的索引覆盖前一个"会让
+    前一个来源的签在索引里消失（签文件还在，但读索引的人看到少了一半）。
+    """
+    if not (Path(root) / "out" / "vsigns").is_dir():
+        return {"checked": True, "rebuilt": False, "count": 0, "path": "",
+                "error": "", "problems": [],
+                "why": "目标没有 out/vsigns/（这一趟没有签要归档）"}
+    from . import vsigns as _VS       # 延迟导入：落盘半不背 vsigns 的导入面
+
+    got = _VS.rebuild_index(root)
+    index = got.get("index") or {}
+    return {"checked": True, "rebuilt": bool(got.get("rebuilt")),
+            "count": len(index.get("signs") or []),
+            "path": str(got.get("path") or ""),
+            "error": str(got.get("error") or ""),
+            "problems": list(got.get("problems") or [])}
+
+
 def _dump_json(doc: Any) -> str:
     return json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=False,
                       default=str) + "\n"
@@ -175,6 +202,17 @@ def _stage_and_move(target: Path, staged: Mapping[str, bytes]) -> int:
 # ---------------------------------------------------------------- 编排落盘（一笔事务 + 两阶段搬文件）
 
 
+#: 追加继承的落点撞车（同一目标路径已经有一份「内容不同」的文件）。
+#: 多源追加时这个名字不会自动分家（例如两个源都有 `code/exp/exp-000001.py`）——
+#: 静默 `os.replace` 就是"追加"变成"替换"，而命题台账看起来还是两套。
+class InheritFileCollision(Exception):
+    """目标落点已有内容不同的文件（受控失败；一个字节都不写）。"""
+
+    def __init__(self, collisions: list[dict[str, Any]]) -> None:
+        super().__init__("inherit_file_collision")
+        self.collisions = collisions
+
+
 def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                work: Path, source: Path, *, dry_run: bool,
                known: Mapping[str, Any], ms_maps: Mapping[str, Any],
@@ -186,7 +224,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
     这一半只领七张表的台账号，并把它自己写进 `data/counters.json`（`alloc_id` 的口径）。
     `_ledger_view` 交回入口去写继承台账（那是工作区级的账，不是落盘动作）。
     """
-    files = closure.get("files") or {}
+    files = {rel: why for rel, why in (closure.get("files") or {}).items()
+             if rel != SIGN_INDEX_REL}
     tables = closure.get("tables") or {}
     prior_files = dict(known.get("files") or {})
     with store.tx(*INHERIT_TABLES, actor="inherit",
@@ -258,17 +297,35 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                 got = _rewrite_sign(source_path, rel_map, id_maps, copied_sha,
                                     copied_sizes, audits)
                 staged[rel] = _dump_json(got).encode("utf-8")
-        issued = source / "out/vsigns/issued.json"
-        if "out/vsigns/issued.json" not in prior_files \
-                and "out/vsigns/issued.json" in files and issued.is_file():
-            staged["out/vsigns/issued.json"] = _issued_bytes(issued, rel_map, id_maps,
-                                                             copied_sha, audits)
+        # 签索引 `out/vsigns/issued.json` 「不在这一层落」：它是派生归档（`vsigns`
+        # 的 docstring：「归档是派生且自动的 ⇒ 它永远不该是任何判据的依据」），多源
+        # 追加时把两个来源的索引合并、或让后一个覆盖前一个，都是在手拼一份派生账。
+        # 搬完文件之后统一用产品唯一实现 `vsigns.rebuild_index` 从盘上的侧文件重建
+        # （见下方 `_rebuild_sign_index`）。
+        # ---- 追加继承的落点撞车：受控失败（抛出去 ⇒ 事务不提交、一个字节不写）
+        #
+        # 命题 / 依赖 / 稿号都会重新领号，所以正常不会撞；但「不带号的落点」
+        # （`code/exp/exp-*.py`、`manuscripts/D/RESEARCH.md`、`out/package/*`）在
+        # 多源追加时可能同名。静默 `os.replace` 会把"追加"做成"替换"，而台账里
+        # 仍然写着两套来源 —— 那正是业主口径（注册、不是搬表）要避免的形态。
+        collisions: list[dict[str, Any]] = []
+        for dest, data in staged.items():
+            existing = work / dest
+            if existing.is_file():
+                before = existing.read_bytes()
+                if before != data:
+                    collisions.append({"path": dest, "existing_bytes": len(before),
+                                       "incoming_bytes": len(data)})
+        if collisions:
+            raise InheritFileCollision(collisions)
     # ---- 事务之外：清运行时态、搬文件
     (work / "data" / "events.jsonl").write_text("", encoding="utf-8", newline="\n")
     claims = work / "runs" / "manuscript-claims.json"
     if claims.exists():
         claims.unlink()
     moved = _stage_and_move(work, staged)
+    # ---- 签索引：从目标盘上的「全部」侧文件重建（多源追加 = 两个来源的签都在）
+    issued = _rebuild_sign_index(work)
     # ---- Lean 程序号源：抬到"搬进来的最大号 + 1"（`programpaths` 是号源的唯一实现）
     #
     # 不搬的话目标工作区的 `formal` 计数器从 0 起，而继承来的 `formal-000002.lean`
@@ -278,7 +335,11 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
     (work / "ARTIFACTS.jsonl").write_text("", encoding="utf-8", newline="\n")
     ledger_view = {"tables": by_table, "manuscripts": ms_maps,
                    "files": {**prior_files,
-                             **{rel: dest for rel, dest in copied_source.items()}}}
+                             **{rel: dest for rel, dest in copied_source.items()}},
+                   # 「按设计不继承的表」逐表行数：与 triage 同一处落盘，继承之后
+                   # 仍能在 `data/inherit-ledger.json` 里查到"这 N 条被判不进闭包"。
+                   "uninherited_tables": dict((closure.get("readings") or {})
+                                              .get("uninherited") or {})}
     plan = {
         "checked": True,
         "by_family": dict(ms_alloc),
@@ -300,8 +361,11 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
         },
     }
     counters = counters_of(work)
+    uninherited = dict((closure.get("readings") or {}).get("uninherited") or {})
     return {"checked": True, "problems": [], "closure": closure, "plan": plan,
             "counters": counters,
+            # 顶层给一格，`--json` 与文本输出直接读它（三态逐表见 `tables`）。
+            "uninherited": uninherited,
             "written": {"tables": written_tables,
                         "rows": sum(written_tables.values()),
                         "files": moved,
@@ -315,6 +379,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                          "other_audits": [a for a in audits
                                           if a.get("field") != "manuscript_id"],
                          "counters": counters,
+                         "sign_index": issued,
+                         "uninherited": uninherited,
                          "allocated": plan["readings"]["allocated"]},
             "_ledger_view": ledger_view}
 
@@ -323,21 +389,36 @@ def _issued_bytes(path: Path, rel_map: Mapping[str, str],
                   id_maps: Mapping[str, Mapping[str, str]],
                   copied_sha: Mapping[str, str],
                   audits: list[dict[str, str]]) -> bytes:
-    """签索引：只保留继承来的稿的签（其余指向未继承稿）。"""
+    """签索引：只保留"稿被继承 且 侧文件也一起继承"的签（其余逐条点名）。
+
+    2026-12-02 的缺陷：旧实现只按 `artifact_path in copied_sha` 过滤（"这份稿在不在"），
+    不核侧文件在不在 ⇒ p3 的 `issued.json` 38 行里有 10 行是幽灵（`<sha>.json` 不存在）。
+    现在两侧都核：侧文件 `out/vsigns/<artifact_sha>.json` 也必须真的被搬过来。
+    """
     doc = json.loads(path.read_text(encoding="utf-8"))
     kept = []
-    dropped = 0
+    dropped: list[str] = []
     for entry in doc.get("signs") or []:
         mapped = rewrite_obj(dict(entry), rel_map, id_maps)
-        if _as_rel(mapped.get("artifact_path")) in copied_sha:
+        sha = str(mapped.get("artifact_sha")
+                  or mapped.get("proof_sha256") or "").strip().lower()
+        side_rel = f"out/vsigns/{sha}.json"
+        if sha and side_rel in copied_sha:
             kept.append(mapped)
         else:
-            dropped += 1
+            dropped.append(sha or _as_rel(mapped.get("artifact_path")) or "（无 sha）")
+            if sha:
+                audits.append({"table": "out/vsigns/issued.json", "id": sha,
+                               "field": "signs", "from": "kept", "to": "dropped",
+                               "why": ("侧文件 out/vsigns/" + sha + ".json 没有被继承"
+                                       "（这份签没有凭据）⇒ 索引里不留这一行")})
     doc = dict(doc)
     doc["signs"] = kept
     audits.append({"table": "out/vsigns/issued.json", "id": "signs", "field": "kept",
-                   "from": str(len(kept) + dropped), "to": str(len(kept)),
-                   "why": "只保留继承来的稿的签（其余指向未继承稿）"})
+                   "from": str(len(kept) + len(dropped)), "to": str(len(kept)),
+                   "why": ("只保留继承来的稿的签，且必须同时继承到侧文件"
+                           + ("；丢掉的幽灵行：" + "、".join(one[:12] for one in dropped)
+                              if dropped else "；没有幽灵行"))})
     return _dump_json(doc).encode("utf-8")
 
 

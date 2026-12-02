@@ -8,7 +8,15 @@
 继承之后的新工作区没有会话记录，但已经有一批资产 —— 智能体系统处理新需求时先清点
 已有资产再补充完善。
 
-## 编号：每一个带号的东西都走系统分配器（业主 2026-11-30 裁定）
+## 继承 = 在目标台账里「注册」来源的命题（业主 2026-12-02 统一口径）
+
+业主逐字：「相当于继承时是在命题台账里「注册」来源的命题，这会导致命题号漂移且依赖面
+号漂移等，这需要和稿号漂移一致处理，且继承命题台账时只继承有真 V 签的，不继承 refuted
+和猜想或是假 V 签占位之类的」。落点：追加不是替换（`inherit_guard.registered_cover_
+reading`）；命题 / 依赖 / 稿三类号一起漂（`inherit_renumber`）；筛选口径只有一处
+（`inherit_filter`：refuted / 猜想 / 假签占位各有拒因，读数落进台账 `triage`）。
+
+编号（业主 2026-11-30 裁定）：每一个带号的东西都走系统分配器。
 
 「文献号、稿号等可让系统现场注册计算 …… 走申请下一个文献号恰好得到 000011，
 同时走编号申领可完美规避编号跳跃或重复的问题」。
@@ -16,10 +24,8 @@
 所以这一层不计算下一个号：手稿逐族调 :func:`manuscriptids.next_manuscript_id`、
 七张表的实体逐条调 :meth:`store.Tx.alloc_id`，`counters` 由分配器自己维护。于是：
 
-- 第一次继承 10 篇文献 ⇒ 文献号是分配器发的前 10 个；
-- 第二次继承 ⇒ 分配器从"当前那条计数器"接着发，既不跳号也不撞号，且不需要先算出
-  "下一个号是多少"；
-- 同一族内与其它族无关（每族一条计数器）。
+- 第一次继承 10 篇文献 ⇒ 文献号是分配器发的前 10 个；第二次继承接着发，既不跳号也不
+  撞号（每族一条计数器），且不需要先算出"下一个号是多少"；同一族内与其它族无关。
 
 ## 幂等：源 → 目标 的继承只发生一次（`data/inherit-ledger.json`）
 
@@ -78,10 +84,11 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from . import schema as S
+from . import inherit_filter as FILTER
 from . import inherit_guard as GUARD
 from . import inherit_land as LAND
 from .inherit_assets import (_family_files, cited_manuscript_paths,  # noqa: F401
-                             manuscript_assets)
+                             manuscript_assets, wellformed_preview)
 from .inherit_closure import (IGNORE_DIRS, INHERIT_TABLES, KNOWN_TOPS,  # noqa: F401
                               PATH_CELLS, RUNTIME_TABLES, _as_rel, cited_closure)
 from .inherit_land import (_dump_json, _dump_jsonl, _rewrite_pending,  # noqa: F401
@@ -174,7 +181,11 @@ def inherit_workspace(source_root: str | Path, target_root: str | Path, *,
     # 在一个临时工作区里照目标当前状态跑一遍，再整个删掉 —— 目标一个字节都不碰。
     scratch = _scratch_from(target)
     try:
-        return _inherit_into(source, scratch, force=force, dry_run=True)
+        got = _inherit_into(source, scratch, force=force, dry_run=True)
+        if got.get("checked"):
+            got.setdefault("readings", {})["wellformed_preview"] = \
+                wellformed_preview(scratch, source)
+        return got
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -215,7 +226,9 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool) -> di
         return {"checked": False, "problems": list(guard.get("problems") or []),
                 "closure": {}, "plan": {}, "counters": {}, "ledger": {},
                 "written": {}, "readings": {}, "guard": guard}
-    closure = cited_closure(source)
+    # 业主 2026-12-02：命题台账「只继承有真 V 签的」（refuted / 猜想 / 假签占位不继承）。
+    # 筛选不是"另读一遍表"：这一份闭包的行与文件都从留下来的行走（同一段 `_build_closure`）。
+    closure = FILTER.registrable_closure(source)
     if not closure.get("checked"):
         return {"checked": False, "problems": list(closure.get("problems") or []),
                 "closure": closure, "plan": {}, "counters": {}, "ledger": {},
@@ -249,15 +262,38 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool) -> di
     ms_alloc = allocate_manuscripts(order, root=work, known=known)
     ms_maps = _merge_nested(known.get("manuscripts") or {}, ms_alloc)
     # ---- ② 台账号 + 映射 + 行/稿头重写 + 落盘（在 `inherit_land` 里；与搬文件同一处）
-    got = LAND.write_plan(closure, order, store, work, source, dry_run=dry_run,
-                          known=known, ms_maps=ms_maps, ms_alloc=ms_alloc,
-                          audits=audits)
+    try:
+        got = LAND.write_plan(closure, order, store, work, source, dry_run=dry_run,
+                              known=known, ms_maps=ms_maps, ms_alloc=ms_alloc,
+                              audits=audits)
+    except LAND.InheritFileCollision as exc:
+        return {"checked": False,
+                "problems": [
+                    "inherit_file_collision：目标落点已经有内容不同的文件 —— "
+                    + "；".join(f"`{one['path']}`（已有 {one['existing_bytes']} 字节 / "
+                               f"本次 {one['incoming_bytes']} 字节）"
+                               for one in exc.collisions)
+                    + "。多源追加不许把它覆盖掉（那就是「追加」变「替换」）："
+                      "换一个目标，或把撞车的那一份改名/移走再继承。"],
+                "closure": closure, "plan": order, "counters": {}, "ledger": {},
+                "written": {}, "readings": {"collisions": exc.collisions}}
     if not got.get("checked"):
         return got
     # ---- ③ 继承台账（目标自己的账；源工作区只读，标记不能往源里写）
     ledger_view = got.pop("_ledger_view")
+    # 筛选读数也落进台账：继承之后"跳过了哪几条、为什么"仍能在目标盘上查到
+    # （业主 2026-12-02 要的读数是"看得见"，不是"打印过一次就算"）。
+    triage = FILTER.triage_summary(closure.get("triage") or {})
+    ledger_view["triage"] = triage
     ledger_written = _write_ledger(work, source, ledger_view)
-    got["ledger"] = {"path": ledger_written, "sources": sorted(ledger_view.keys())}
+    # `sources` 是「来源工作区」清单（不是这份视图的键）：多源追加之后要能看出
+    # 这个目标是哪几份源注册出来的。
+    recorded = sorted((_read_ledger(work).get("doc") or {}).get("sources", {}).keys())
+    got["ledger"] = {"path": ledger_written, "source": _source_key(source),
+                     "sources": recorded}
+    got["triage"] = triage
+    got.setdefault("readings", {})["triage"] = triage
+    got.setdefault("readings", {})["dropped_rows"] = closure.get("filtered") or {}
     got["guard"] = guard
     return got
 

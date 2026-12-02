@@ -689,6 +689,53 @@ def current_reading(root: str | Path, sid: str = "", *,
     }
 
 
+def delivery_risk_cell(root: str | Path) -> dict[str, Any]:
+    """「这一趟会不会零交付」—— `/api/state` 的那一格（三态：ok / would_refuse / unknown）。
+
+    ## 读数只有一个来源
+
+    `autoretire.delivery_risk` 是这一句话的唯一判据（`closing.check_closing` 与
+    `agent_loop` 的 final 闸读的都是它）；本函数不另算一套口径，只做两件事：
+
+    1. 让产品自己的「机器喂参」把事实读出来：`closing.machine_feeders(store)` 的
+       `retire` 已经是 `autoretire.project_retire` 投影过的那一份（"待机 + timer 不许销"
+       已经算进去），`programs` 也是同一份程序读数；
+    2. 原样调用 `autoretire.delivery_risk(retire, programs_ok=…, programs_checked=…)`，
+       把它交回的字典逐键原样交出去 —— `ok` / `would_refuse`（`named` 逐号点名）/
+       `unknown` 三态一个都不折平。
+
+    ## 为什么三态在网页上必须分开
+
+    此前这一格只写进收工门的 `readings`，全仓没有读者（`temp/audit-silent/REPORT.md`
+    的 B1）：页面上"这一趟会不会零交付"没有答案，读的人只能等 final 闸连拒三次才知道。
+    `unknown` 是"没查成"（台账读不出来 / 没有可判的根），不是 `ok`，也不是
+    `would_refuse` —— 这三种必须在页面上长得不一样。
+
+    ## 读不到时
+
+    `machine_feeders` 自己会把"台账读不成 / 找不到顶趟行"收成 `retire=None`，此时
+    `delivery_risk` 回 `unknown`；本函数只在更外层（连 `Store` 都建不起来）兜底成同一
+    形状的 `unknown`，绝不在异常里折成 `ok`。
+    """
+    out: dict[str, Any] = {"state": "unknown", "checked": False, "complete": False,
+                           "would_refuse": False, "named": [], "reason": ""}
+    try:
+        from .. import autoretire as _AR
+        from .. import closing as _CL
+        from ..store import Store
+
+        feed = _CL.machine_feeders(Store(root))
+        programs = _CL._programs_cell(feed.get("programs"))  # noqa: SLF001 - 与收工门同一格
+        return dict(_AR.delivery_risk(
+            feed.get("retire"),
+            programs_ok=bool(programs.get("ok")),
+            programs_checked=bool(programs.get("checked"))))
+    except Exception as exc:  # noqa: BLE001 - 读数层：读不到就说"没查成"，绝不折成 ok
+        out["reason"] = (f"交付风险没查成（{type(exc).__name__}: {exc}）"
+                         "⇒ 这一趟会不会零交付算不出来（不是 ok）")
+        return out
+
+
 def snapshot(root: str | Path, *, sid: str = "",
              writes_allowed: bool | None = None,
              writes_reason: str = "") -> dict[str, Any]:
@@ -696,7 +743,7 @@ def snapshot(root: str | Path, *, sid: str = "",
 
     返回：`{"root", "generated_at", "tri", "project", "current", "sessions",
     "pending_questions", "runs", "orphans", "orphan_summary", "last_run", "ledger",
-    "problems", "writes_allowed", "writes_reason"}`。
+    "delivery_risk", "problems", "writes_allowed", "writes_reason"}`。
 
     `writes_allowed` / `writes_reason` 是 2026-11-19 补的两格（鲁棒 f）：写权限是
     服务进程的事实（`--allow-writes` 开没开），不是工作区的事实，所以由调用方
@@ -837,6 +884,9 @@ def snapshot(root: str | Path, *, sid: str = "",
     # `serve(sid=…)` 交下来的号 + `webui.state.round_of()`（命令行印的那两个数）。
     project = project_reading(root_p)
     current = current_reading(root_p, sid, sessions=listed, events_of=events_of)
+    # 「这一趟会不会零交付」：值直接取 `autoretire.delivery_risk` 的读数（唯一判据），
+    # 不在网页这一层另算。读不到 ⇒ `unknown`（不是 ok，也不是 would_refuse）。
+    delivery = delivery_risk_cell(root_p)
     return {
         "root": str(root_p),
         "generated_at": _clock(),
@@ -854,6 +904,10 @@ def snapshot(root: str | Path, *, sid: str = "",
         "last_run": last_run,
         "ledger": ledger,
         "problems": problems,
+        # 这一趟会不会零交付（`autoretire.delivery_risk` 的读数逐字）：
+        # `state` 三态 `ok` / `would_refuse` / `unknown`；`would_refuse` 时 `named`
+        # 逐号点名还在册的号。`unknown` 是"没查成"，不是 ok。
+        "delivery_risk": delivery,
         # 写权限是服务进程的事实（调用方交下来）；`None` = 没问过（直接调本函数），
         # 不是"不能写"。页面只在 `=== false` 时禁用按钮并写出理由。
         "writes_allowed": writes_allowed,
@@ -1092,7 +1146,7 @@ UNCHECKED_TYPES: dict[str, str] = {
 #: 不是"读不出键"），所以它们进受核对名单 —— 与 `readers.CHECKED_TYPES` 里那批
 #: 「顶层键在任何工作区上都存在」的接口同一条口径。`StateSnapshot` 自己在
 #: `tests/test_webui_contracts.py` 的 W0 名单里。
-CHECKED_TYPES: tuple[str, ...] = ("ProjectReading", "CurrentReading")
+CHECKED_TYPES: tuple[str, ...] = ("ProjectReading", "CurrentReading", "DeliveryRisk")
 
 
 #: 逐接口的字段表。每一项 `(TS 名字, 后端出处, ((字段, TS 类型), ...))`。
@@ -1121,6 +1175,11 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      "交下来，`round` 只调 `webui.state.round_of()`（命令行 `--watch` 印的是同一个函数）",
      (("sid", "string"), ("round", "number"), ("source", "string"),
       ("found", "boolean"))),
+    ("DeliveryRisk",
+     "delivery_risk_cell() —— 「这一趟会不会零交付」；值逐字取自 `autoretire.delivery_risk`"
+     "（`state` 三态 `ok` / `would_refuse` / `unknown`，`would_refuse` 时 `named` 逐号点名）",
+     (("state", "string"), ("checked", "boolean"), ("complete", "boolean"),
+      ("would_refuse", "boolean"), ("named", "string[]"), ("reason", "string"))),
     ("StateSnapshot",
      "snapshot() —— 工作区盘上事实的只读投影（返回键逐字见它的 docstring）",
      (("root", "string"), ("generated_at", "string"),
@@ -1131,7 +1190,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("sessions", "SessionRow[]"), ("pending_questions", "PendingQuestion[]"),
       ("runs", "RunRow[]"), ("orphans", "OrphanRow[]"),
       ("orphan_summary", "OrphanSummary"), ("last_run", "RunRow | null"),
-      ("ledger", "LedgerReading"), ("problems", "string[]"),
+      ("ledger", "LedgerReading"),
+      # 这一趟会不会零交付（`autoretire.delivery_risk` 的读数逐字；三态不折平）。
+      ("delivery_risk", "DeliveryRisk"),
+      ("problems", "string[]"),
       # 写权限（服务进程事实）：`null` = 调用方没问过（不是"不能写"）；
       # 理由只在 `false` 时非空（真身是 `writes.WRITES_OFF_REASON`）。
       ("writes_allowed", "boolean | null"), ("writes_reason", "string"))),

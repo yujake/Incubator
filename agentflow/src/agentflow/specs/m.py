@@ -290,7 +290,8 @@ SPEC = AgentSpec(
             "（task 写清方向：核 L1…Ln → 主定理的依赖链——断在哪、哪条承重、有无循环），要它用 `proof_chain` 读链并用 "
             "`analysis.register_report` 登记一条 `kind=\"proof_chain\"` 的报告（落 `analysis_reports`）。"
             "读数看 `conductor.state` 的 `proof_chain_report` 三态（`present`/`absent`/`unreadable`）；别自己猜依赖。",
-            "**派 G 的成文任务要写清三件**：①**依赖面**（正文每一步"
+            "**派 G 的成文任务要写清三件**（**派 G 的动作是 `conductor.summon(target_role=\"G\", task=…)`**："
+            "`action` 不填，由 G 自己选；三件写进 `task`）：①**依赖面**（正文每一步"
             "用到的东西要么在册、要么本稿内自证）；②**证明链**（引理→定理的顺序要能一条条追，"
             "按 C 核过的那条链排）；③**环境与台账号**——`kind=lemma` 的层正文用 "
             "`\\begin{lemma}`、导言区必须有 `\\newtheorem{lemma}{Lemma}`（其余定理类同理），"
@@ -303,7 +304,7 @@ SPEC = AgentSpec(
             "**收口前必须给成文环节留出时间**：剩余墙钟不足以走完 派 G → main.tex → paper_compile 时，"
             "先把 G 派出去再收细节 —— 读 `conductor.state` 里的墙钟余量与预算余量（`remaining_sec` / "
             "`remaining_usd` 两格）现判（墙钟到点会被 `deadline_exceeded` 拒）；"
-            "别把 G 留到「全部研究落定」之后再派。",
+            "别等墙钟只剩最后一刻才想起成文（「落定之后才统一派」与「留够墙钟」要一起读：给成文留的那段墙钟也是研究预算的一部分）。",
             # 2026-11-28（FIXMASSET，业主逐字：「究竟最后写什么由 M 判断，M 有责任根据命题台账
             # 的资产情况设定研究方向派人研究，直至认为资产足够再派 G 成文」）。这一族两条只动
             # 教法：不改收工门八格（`closing.DEFAULT_CHECKS` 一格未动），也不新增任何机械闸
@@ -399,7 +400,7 @@ SPEC = AgentSpec(
             "**带 V 签的穷举报告直接报到你这里时，你的动作是「派 D」**：E（或 F）拿着有 V 签名的正文来上报，"
             "按业主 2026-10-23 夜的口径那是同一件事 —— **上报**（向上找 D）而不是让你向下派；你只需把它连同"
             "「程序路径 + E 的 ②③ + V 那一签」一并交给 **D**，由 D 写进它的报告与论文对应表的**索引四格**"
-            "（`evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`，真身在 `numericproof.INDEX_*`），"
+            "（`evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`，四格的定义只有一处），"
             "再由 D 派 B 入库。**不要自己去写对应表、也不要跳过去直调 B 的 `register_statement`**："
             "目录行是 D 的报告，B 认的正是那四格；缺了它，B 取不到正文，那条证据只能落「有数值实验支持」。",
             "**要 H 审校就把活写清**：在 `conductor.summon` 的 `task` 里写明审哪份稿、落点在哪（`doc_id` 与正文落点）——"
@@ -487,7 +488,7 @@ SPEC = AgentSpec(
             # 正文只有一份（`budget.PAPERWORK_FIRST_RULE`），手册（`agent_skills.py`）引同一份。
             # 判据 `tests/test_m_lands_the_paperwork_before_the_budget_runs_out.py`。
             _BUDGET.PAPERWORK_FIRST_RULE,
-            "阈值是 `budget.PAPERWORK_RESERVE_USD`（今天 $1.00）；收工门报过 "
+            "阈值是收工储备线（今天 $1.00）；收工门报过 "
             "`acceptance_missing_for_research` 时同样先落盘再攻证明。"
             "拒信里带着预算读数（已花 / 上限 / 还剩）—— 照着读就知道是"
             "「没写」还是「写得不对」，别把「没交」读成「没过」。",
@@ -573,7 +574,7 @@ SPEC = AgentSpec(
             "**签名件叫 `out/package/DOC-SIGNATURE.json`（不叫 `H-SIGNATURE.json`）**：它签的是 "
             "`documents` 里**那一行**（`doc:NNNNNN`）的内容哈希，不是 `main.tex`、也不是 PDF。"
             "文件里必须有 `signs` 字段点名对象：`{\"signs\": {\"object\": \"documents\", \"doc_id\": \"000000\", "
-            "\"content_sha256\": \"<signatures.content_sha256_of(row)>\"}}`。"
+            "\"content_sha256\": \"<这一行内容的规范 sha256>\"}}`。"
             "`main.tex` 的版本读数只有一个落点：`COMPILE-RECEIPT.json` 的 `tex_sha256`。"
             "两份对不上时以回执为准，签名件如实写"
             "「签的是哪一版稿件行」，不许把它说成「这份 PDF 的签名」。",
@@ -590,8 +591,9 @@ SPEC = AgentSpec(
             "或在稿件里才成立的那几档之一。**不许用 F 的计划推进（`plan_progress_rows`）顶掉它**：F 的推进是「攻」，不是「交」。"
             "A 派了 B 的话，D 只读 B 整理过的概念与关系；A 没派就说明为什么不需要。",
             "**文献清单 `LIT.md` 的每一行只从台账字段取，不从行顶层猜**：落点是 `out/package/LIT.md`"
-            "（旧落点 `out/paper/` 已退役）。今天框架**不产**这份文件 —— 它由你（或替你落盘的模型侧）自己写，"
-            "写之前先按字段取数：`sha256` 取 `literature.download.sha256`、`status` 取 `literature.download.status`、"
+            "（旧落点 `out/paper/` 已退役）。今天框架**在 `doc.write_mapping` 落论文包时从 `literature` "
+            "台账逐行现算**这份文件 —— 生产者是框架，**你不要手写、也不许另拼一份**；它渲染时"
+            "只用这几格：`sha256` 取 `literature.download.sha256`、`status` 取 `literature.download.status`、"
             "`bytes` 取 `literature.download.bytes`；`path` 取 `literature.path`。"
             "**行顶层没有 `sha256` / `status` 这两个键，`provider` 根本不存在** —— 别再印 "
             "`sha256=` / `status=None` / `provider=None`（真机 94 行全空，而 38 行在 "
@@ -617,7 +619,7 @@ SPEC = AgentSpec(
             "一行写 `unfinished_request_rows`（**上限 0**）；③**第三条队列**：`literature.unprocessed > 0` 时，「请求闭环」那一行"
             "**记 `unknown`、不许记 `pass`** —— 要么派 B 把剩下的消化掉（`B.run_once`），要么在那一行写 `unprocessed_reason`，逐字"
             "说清为什么可以带着它收工（例如「剩下的是 metadata-only 无全文，`processed` 永远为假」）。这一格有自己的受控档 "
-            "`literature_unprocessed_rows`（上限 0）；真机：`mp2` 32 / `mp3` 20 / `t3d` 12 未清零却记 pass。",
+            "`literature_unprocessed_rows`（上限 0）；台账没清零却记 pass 是这一类最常见的假绿。",
             "**改完之后要再复核**（D57）—— `G.revise` 会把稿子推成 `revised`，而**签名还钉着改之前那一版**：收工门的 "
             "`reviewed_current_rows` 数的是「现行版本被审校记录钉住的稿件份数」（缺省阈值 = 自称被审过的稿件份数）。处置：改完稿就派 "
             "`H.verify_fixes`（它按 `round_no` 复核这一版）或 `H.review`，让签名钉到现行版上；改完不复核的稿子不许当成交付。",

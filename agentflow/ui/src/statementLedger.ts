@@ -107,8 +107,17 @@ export function currentnessText(row: StatementRow): string {
   return row.current_word === "" ? "—" : row.current_word;
 }
 
-/** 档位那一格：空 ⇒ 「未判」（不是空白，也不是 unknown）。 */
+/** 档位那一格：现算读不到 ⇒ 「没查成」；算出来了但档位为空 ⇒ 「未判」。
+ *
+ * 2026-12-02 读数审计 R09：这一格显示的必须是五元位**现算**的等级（后端 `grade`），
+ * 不是盘上 `evidence_kind` 那列旧值（2704 行里 238 行与现算不符）。
+ * `grade_checked === false` 只可能是现算那一步失败 —— 它与「未判」（算出来了但为空）
+ * 是两件事，不许折成同一个词。
+ */
 export function gradeText(row: StatementRow): string {
+  if (!row.grade_checked) {
+    return "没查成";
+  }
   return row.grade_label === "" ? "未判" : row.grade_label;
 }
 

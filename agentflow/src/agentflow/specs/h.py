@@ -184,7 +184,7 @@ SPEC = AgentSpec(
             "零宽 / 替换符 / 双向 / 不换行空格）也在 `review.scan` 里，写成 `kinds=[\"text_integrity\"]` 就够 —— "
             "**不必再单要一件扫字符的旧工具**（2026-11-28 摘件：六类只有一份实现，多一个名字就多一处对不齐）。"
             "还缺什么再向主控要，别在正文里自己数。"
-            "**这些读数不进 finding 台账**：`schema.FINDING_KINDS` 里没有这七类，`review.record_finding` 会当场"
+            "**这些读数不进 finding 台账**：finding 的 kind 受控词表里没有这七类，`review.record_finding` 会当场"
             "拒收（实测 7/7）—— **`review.scan` 的读数本身就是凭据**：`findings[]` 每条都带 `file` / `line` / `ref`"
             "（`scanned` 记这一趟扫了哪些文件），把读数原样写进你的交付与回报；`review.report` 产出的 markdown 是"
             "G1–G15 门表、**不含这批读数**，不要指望在那里再落一份，也不要硬塞一个不存在的 kind。",

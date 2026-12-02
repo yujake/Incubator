@@ -263,8 +263,7 @@ SPEC = AgentSpec(
             # 以自检第 ⑤ 步那条 Mathlib 读数为准（不靠记忆）。
             "要证图论命题时，库走 `import Mathlib.Combinatorics.SimpleGraph.Basic`（不要只写 umbrella "
             "`import Mathlib`：能过但更重）；它到底可不可用，看自检第 ⑤ 步那条 Mathlib 读数"
-            "（`leantoolchain.mathlib_reading`）—— 读数说 absent/unusable 时如实回 unknown，"
-            "不许拿一句 `import Mathlib` 硬撞。",
+            "（读数说 absent / unusable 就如实回 unknown）—— 不许拿一句 `import Mathlib` 硬撞。",
             "忠实复述 B 的证明链路：先把 B 的 statement_full 与 proof_text 逐句读一遍，"
             "把它的每一步与你打算写的 Lean 声明/策略一一对上，再动手写。"
             "对不上的三种情形各自处置 —— 条件是隐含的（补成显式假设并把这一处交回 B 复核）、"

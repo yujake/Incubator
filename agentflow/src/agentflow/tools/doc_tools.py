@@ -3351,6 +3351,15 @@ def _paper_compile(workspace: Path | None, project: str, timeout_sec: float,
         return fail(f"还没有可编的正文：{got['reason']}", kind="paper_no_source", **body)
     if got["tri"] != "computed":
         return fail(f"编译没走成：{got['reason']}", kind="paper_compile_failed", **body)
+    # R1：编译会改 `main.{tex,pdf}` 的字节数 ⇒ 立刻把验收表上那几格按台账现算
+    # （同 `fs.write` 的写口收口；`check_closing` 仍只读）。
+    if store is not None:
+        try:
+            from .. import closing as _CL
+
+            _CL.refresh_acceptance_numbers(store, project_dir=str(root))
+        except Exception:  # noqa: BLE001 —— 对齐失败不许把编译判成失败
+            pass
     # 成功支写成字面量键表：让"返回了哪些键"静态可见（`tests/test_tools_branch_key_sets.py`
     # 的判据按调用点扫 `ok({…})`；写成 `ok(body)` 就成了"看不清"，那一格会红）。
     return ok({
@@ -3822,6 +3831,23 @@ def _doc_write_mapping(workspace: Path | None, project: str,
     except OSError as exc:
         return fail(f"写论文包失败：{type(exc).__name__}: {exc}",
                     kind="io_error", written=False)
+    # ---- 两份人读交付表：同一处落盘（2026-12-02，R1/R2）。
+    # `closing.land_human_readables` 是唯一写口：
+    #   ① LIT.md 从 `literature` 逐行渲染（生产者是框架，不是 M 手抄）；
+    #   ② ACCEPTANCE.md 上那几格统计数字按台账现算（台账读不到写「没查成」）。
+    # 它**不**新增返回键（读数并入既有的 `warnings` / `reason`）—— 新增顶层键会让
+    # `returns=` 与工具面 golden 一起改，而这不是本笔的主题。
+    _human: dict[str, Any] = {"checked": False, "why": "没有 store ⇒ 两份表都没落成"}
+    if store is not None:
+        try:
+            from .. import closing as _CL
+
+            _human = _CL.land_human_readables(store, project_dir=str(root))
+        except Exception as exc:  # noqa: BLE001 —— 表没落成不许带走论文包
+            _human = {"checked": False,
+                      "why": f"两份人读表没落成（{type(exc).__name__}: {exc}）"}
+    _lit = dict(_human.get("lit_md") or {})
+    _acc = dict(_human.get("acceptance_numbers") or {})
     # 写完立刻按读侧那份判据读一遍：三份在不在、与正文对不对得上，都由它回答
     # （工具这一层不另立一套"写成功了"的说辞）。
     reading = PM.mapping_reading(root, workspace_root=workspace)
@@ -3841,6 +3867,12 @@ def _doc_write_mapping(workspace: Path | None, project: str,
         # 顺序那一轴（2026-11-26 GMAP）：`checked=False` = 没查成（不是"顺序没问题"）。
         "order": dict(reading.get("order") or {}),
     }
+    body["warnings"].append(f"LIT.md（框架从 `literature` 现算）：{_lit.get('why') or '没查成'}")
+    if _acc.get("changed") or not _acc.get("checked"):
+        body["warnings"].append(
+            f"ACCEPTANCE.md 数字按台账对齐：{_acc.get('why') or '没查成'}")
+    body["reason"] = (body["reason"] + "；" if body["reason"] else "") + (
+        f"LIT.md：{_lit.get('why') or '没查成'}")
     if state != "pass":
         return fail(f"三份写出了，但这张表现在读不过（{state}）：{body['reason']}",
                     kind="mapping_not_clean", written=True, **body)
@@ -3887,6 +3919,55 @@ def _doc_mapping_cells(workspace: Path | None, project: str, statement_id: str =
         checked=bool(got.get("checked")),
         load_bearing_gaps=dict(got.get("load_bearing_gaps") or {}),
     )
+
+
+def _doc_proof_manuscripts_table(workspace: Path | None, project: str, *,
+                                 language: str | None = None,
+                                 lean_enabled: bool | None = None) -> Any:
+    """`doc.proof_manuscripts_table`：从台账生成「Proof manuscripts」三列表并把正文换成 `\\input`。
+
+    唯一写口是 `papermapping.write_proof_manuscripts` —— 表从 `statements` 台账 +
+    `MAPPING.json` 的 `label → ledger_id` 现读现渲染，正文里那一节手写表（标题 + 表格）
+    换成一行 `\\input{proof-manuscripts}`。这一层不拼任何一段 tex。
+
+    三态照 `write_proof_manuscripts` 的读数：`pass` / `incomplete`（表写了，但有些行
+    被逐条点名：台账没有那一行、没有 `manuscripts`、稿不在盘上、正文找不到落点）/
+    `unreadable`（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节都不写，
+    因为空表会被读成「这篇论文没有结果」）。
+
+    `lean_enabled` 收进来只为与 `render_appendix` 的调用口径一致：这张三列的表没有
+    Lean 那一格，开关不改表的内容（读数里原样带回，别把它读成「Lean 参与了这张表」）。
+    """
+    root = _paper_root(workspace, project)
+    if not isinstance(root, Path):
+        return root
+    try:
+        out = PM.write_proof_manuscripts(root, workspace_root=workspace, language=language)
+    except OSError as exc:
+        return fail(f"写论文包失败：{type(exc).__name__}: {exc}",
+                    kind="io_error", written=False)
+    problems = list(out.get("problems") or [])
+    body = {
+        "project": str(root),
+        "state": str(out.get("state") or ""),
+        "rows": len(out.get("rows") or ()),
+        "file": str(out.get("file") or ""),
+        "main": str(out.get("main") or ""),
+        "written": bool(out.get("written")),
+        "body_action": str(out.get("body_action") or ""),
+        "body_changed": bool(out.get("body_changed")),
+        "problems": problems,
+        "missing": [p for p in problems
+                    if str(p.get("kind") or "").startswith("proof_table_")],
+        "why": str(out.get("why") or ""),
+        "lean_enabled": (PM.lean_switch()[0] if lean_enabled is None
+                         else bool(lean_enabled)),
+        "input": PM.PROOF_MANUSCRIPTS_INPUT,
+    }
+    if str(out.get("state")) == "unreadable":
+        return fail(str(out.get("why") or "台账 / 正文读不到 ⇒ 这张表没有生成"),
+                    kind="ledger_unreadable", **body)
+    return ok(body)
 
 
 def _register_paper_tools(registry: ToolRegistry, *, workspace: Path | None,
@@ -3941,6 +4022,48 @@ def _register_paper_tools(registry: ToolRegistry, *, workspace: Path | None,
             example_code='doc.mapping_cells(project="projects/p1", statement_id="000004")',
             returns=_mapping_declaration_texts()["mapping_cells_returns"],
             tags=("document", "paper", "mapping", "read"),
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="doc.proof_manuscripts_table",
+            summary="从台账生成附录「Proof manuscripts」三列表（第三列是完整相对路径），"
+                    "并把正文里手写的那张表换成 \\input{proof-manuscripts}",
+            params={
+                "type": "object",
+                "properties": {
+                    "project": {"type": "string", "minLength": 1, "maxLength": 300},
+                    "language": {"type": "string", "enum": list(PM.PAPER_LANGUAGES),
+                                 "description": "表头 / 说明段用哪种语言；缺省按正文语言"},
+                    "lean_enabled": {"type": "boolean",
+                                     "description": "与 `doc.write_mapping` 的 Lean 开关同口径；"
+                                                    "这张三列的表没有 Lean 那一格，它不改表的内容"},
+                },
+                "required": ["project"],
+                "additionalProperties": False,
+            },
+            handler=lambda project, language=None, lean_enabled=None:
+                _doc_proof_manuscripts_table(workspace, project, language=language,
+                                             lean_enabled=lean_enabled),
+            side_effect="write_local",
+            declared_external="none",
+            roles=("G",),
+            scenario="正文写完之后，要生成附录里那张「结果 → 证明稿」的对应表时",
+            example="先在正文只写 \\input{proof-manuscripts}（或让工具换掉手写表），再调它；"
+                    "返回行数、落点、正文动作与逐条点名的缺行",
+            example_code='doc.proof_manuscripts_table(project="projects/p1")',
+            returns=(
+                "{'project','state','rows','file','main','written','body_action','body_changed',"
+                "'problems','missing','why','lean_enabled','input'}；"
+                "state ∈ pass（每行都指到台账的完整相对路径）/ "
+                "incomplete（表已写，但 `missing` / `problems` 逐条点名：台账没有这一行、"
+                "没有 manuscript、稿不在盘上、正文找不到落点）/ "
+                "unreadable（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节没写，"
+                "空表不许读成「这篇论文没有结果」）；"
+                "body_action ∈ present / replaced / inserted / no_anchor / unchanged；"
+                "失败：ok=False + kind=ledger_unreadable / io_error"
+            ),
+            tags=("document", "paper", "appendix", "write"),
         )
     )
     registry.register(

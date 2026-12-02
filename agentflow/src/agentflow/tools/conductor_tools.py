@@ -4700,6 +4700,31 @@ def _refusal_reading(reading: Mapping[str, Any], code: str) -> tuple[str, str, s
             state, label)
 
 
+def _patrol_codes(codes: Any) -> list[str] | None:
+    """`codes` 参数 → 去重后的号名单；`None` = 不是批量形态（退回单码那一支）。
+
+    三态：`None` = 模型没给 `codes`（单码形态，漏没漏判不了）；`[]` = 给了但一个号都读不出
+    （形状不对 / 空表 ⇒ 调用方按 `bad_code` 受控拒，不许折成"这一轮什么都没漏"）。
+
+    收 `str` 也算一个号：模型把 `codes` 写成字符串是"同一个意思的另一种写法"，
+    为它整笔拒掉没有收益（与 `_legal_code` 的"合法 = 它在活跃列表里"同一条宽容口径）。
+    """
+    if codes is None:
+        return None
+    if isinstance(codes, str):
+        raw: list[Any] = [codes]
+    elif isinstance(codes, (list, tuple, set, frozenset)):
+        raw = list(codes)
+    else:
+        return []
+    out: list[str] = []
+    for item in raw:
+        want = str(item or "").strip()
+        if want and want not in out:
+            out.append(want)
+    return out
+
+
 def _write_verdict_trace(cond: Any, record: Mapping[str, Any]) -> tuple[bool, str]:
     """巡查结论的落痕：与转发台账同一本账（`out/secretary/relay.jsonl`，`kind` 分开）。
 
@@ -4735,6 +4760,55 @@ def _verdict_trace_record(reading: Mapping[str, Any], *, code: str, verdict: str
             "hops": len(list(receipt.get("hops") or ())),
             "item_id": str(receipt.get("item_id") or ""),
             "text": str(text or "")}
+
+
+def _patrol_round_fold(data: dict[str, Any], rows: list[dict[str, Any]],
+                       got: Mapping[str, Any], *, single: bool) -> None:
+    """把逐号读数折成顶层：单码形态逐字同形 / 批量形态判漏号并给聚合结论。
+
+    为什么单独一个函数：单码那一支要"顶层与改前逐字同形"（老读者不受影响），
+    批量那一支要"漏号 ⇒ incomplete"；两套口径共用同一份 `rows`，折在这里只搬不改 ——
+    `conductor_patrol_verdict` 因此回到 200 行以内（判据只看读数，不看住哪一行）。
+    """
+    data["results"] = rows
+    data["verdicts"] = {str(r["code"]): str(r["status"]) for r in rows}
+    data["trace"] = all(bool(r["trace"]) for r in rows)
+    data["trace_problem"] = next((str(r["trace_problem"]) for r in rows
+                                  if str(r["trace_problem"] or "")), "")
+    if single:
+        # 单码形态：顶层那几格与改前逐字同形（老读者不受影响）。
+        row = rows[0]
+        data.update({k: v for k, v in row.items() if k != "code"})
+        data["code"] = row["code"]
+        data["ok"] = bool(row["status"] in ("passed", "delivered"))
+        return
+    # ---- 批量形态：漏号判据 + 聚合读数
+    covered = {str(r["code"]) for r in rows}
+    data["missing_checked"] = True
+    data["missing"] = [str(c_) for c_ in (got.get("legal_codes") or ())
+                       if str(c_) not in covered]
+    statuses = [str(r["status"]) for r in rows]
+    if "refused" in statuses:
+        data["status"] = "refused"
+    elif data["missing"]:
+        # 「漏掉任何一个活跃号都算没做完」：漏号不是"部分成功"，是这一轮没收口。
+        data["status"] = "incomplete"
+    elif "unknown" in statuses:
+        data["status"] = "unknown"
+    elif "delivered" in statuses:
+        data["status"] = "delivered"
+    else:
+        data["status"] = "passed"
+    data["refused"] = next((str(r["refused"]) for r in rows if str(r["refused"] or "")), "")
+    data["error"] = next((str(r["error"]) for r in rows if str(r["error"] or "")), "")
+    if data["missing"]:
+        data["reason"] = (f"这一轮漏了 {len(data['missing'])} 个活跃号："
+                          f"{'、'.join(data['missing'][:8])} ⇒ 按轮查的 SOP，"
+                          "漏掉任何一个活跃号都算没做完（补一轮把 `missing` 里的号交全）")
+    elif data["status"] == "refused":
+        data["reason"] = next((str(r["reason"]) for r in rows
+                               if str(r["status"]) == "refused" and str(r["reason"])), "")
+    data["ok"] = bool(data["status"] in ("passed", "delivered"))
 
 
 def _now_iso() -> str:
@@ -4857,37 +4931,71 @@ def conductor_review_child(_conductor: Any, *, code: str) -> ToolResult:
 
 @tool(
     "conductor.patrol_verdict",
-    '对一个活跃子代理下结论：pass（过）或 guide（指导意见，text 必填）。guide 沿代理链逐级转发、正文只到链尾；号不合法或它不活跃 ⇒ 拒',
+    '对一个或一批活跃子代理下结论：pass / guide（text 必填）；guide 沿链转发、只到链尾。号不合法/不活跃 ⇒ 拒；一轮用 `codes` 一次交全，`missing` 点名漏号',
     {"type": "object",
      "properties": {
          "code": {"type": "string", "minLength": 1, "maxLength": 64,
-                  "description": "绝对编码（如 `t-000007`）"},
+                  "description": "绝对编码（如 `t-000007`）；与 `codes` 二选一"},
+         "codes": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 64},
+                   "maxItems": 200,
+                   "description": "一次给一轮：这一轮要下结论的号全集（如 patrol 的 legal_codes）。"
+                                  "与 `code` 二选一；回执里的 `missing` 点名本轮漏掉的活跃号"},
          "verdict": {"type": "string", "enum": ["pass", "guide"],
                      "description": "pass = 过；guide = 给指导意见（要 text）"},
          "text": {"type": "string", "maxLength": 800,
                   "description": "指导正文（guide 时必填；只有链尾那一个代理读得到）"},
      },
-     "required": ["code", "verdict"], "additionalProperties": False},
+     "required": ["verdict"], "additionalProperties": False},
     side_effect="write_local",
     roles=("M",),
-    returns=("{'checked','ok','status','verdict','code','state','target_state',"
+    returns=("{'checked','ok','status','verdict','code','codes','verdicts','missing',"
+             "'missing_checked','results','state','target_state',"
              "'target_state_label','refused','reason','error','chain','chain_text',"
              "'delivered_to','hops','item_id','relay_id','trace','trace_problem',"
              "'legal_codes','legal_total','text'}；status 是 passed / delivered / refused / "
-             "unknown 之一；guide 的回执（relay_id / delivered_to / hops / item_id）原样带出"),
-    scenario='巡完之后逐个子代理收口；只说「过」也要落这一条',
+             "incomplete / unknown 之一；单码形态下 `code` / `state` / `chain` … 与逐号那一条"
+             "同形，批量形态下它们在 `results` 里逐号列；`verdicts` 是 {号: status}，"
+             "`missing` 是这一轮漏掉的号（`missing_checked=false` = 单码形态，漏没漏判不了）"),
+    scenario='巡完之后逐个子代理收口；只说「过」也要落这一条；一轮用 codes 一次给全',
     example='给 t-NNNNNN 一条指导意见：回 status=delivered 与 relay_id',
-    example_code='conductor.patrol_verdict(code="t-NNNNNN", verdict="guide", text="先清板项再销号")',
+    example_code='conductor.patrol_verdict(codes=["<台账号>","<台账号>"], verdict="pass")',
 )
-def conductor_patrol_verdict(_conductor: Any, store: Any, *, code: str,
-                             verdict: str, text: str = "") -> ToolResult:
-    """工具体：过 / 指导意见（投递只有 `conductor.guide` 一份实现）。"""
-    want = str(code or "").strip()
+def conductor_patrol_verdict(_conductor: Any, store: Any, *, verdict: str,
+                             code: str = "", text: str = "",
+                             codes: Any = None) -> ToolResult:
+    """工具体：过 / 指导意见（投递只有 `conductor.guide` 一份实现）。
+
+    ## 两种形态：单码（兼容）与一批一次（PATROL-ROUND，2026-12-02）
+
+    `code="t-…"` 是原来的形态，逐字节保持不改。`codes=["t-…", …]` 是给**一轮轮查**用的：
+    一轮 N 个活跃号本来就是同一个动作（SOP 逐字要求"对每一个活跃子代理给结论"），
+    而按号逐个发就是 N 步 —— 真机 `projects/paper-rewrite-3` 里 47 步有 32 步是这一个工具，
+    其中 5 个号早就死了（`not_active`）、8 条 pass 除了一行 append-only 什么都没改。
+
+    批量形态回答三件事：① `verdicts`（逐号 status）；② `results`（逐号完整读数，
+    与单码形态那一份同形）；③ `missing` —— **这一轮漏掉的活跃号**。SOP 那句
+    「那一轮里漏掉任何一个活跃号都算没做完」从此是判据而不是一句正文：
+    `missing` 非空 ⇒ 聚合 `status="incomplete"`（不 ok），且框架会把它接进
+    同一拒因通道（`_refusal_key` 第 6 档）。
+
+    三态：单码形态 `missing_checked=False`（这一趟没有"一轮"的概念，漏没漏判不了），
+    不许把它折成 `missing=[]`（"没漏"）—— 这两件事下一步该做的正好相反。
+
+    ## 落痕
+
+    每个号各写一行 `out/secretary/relay.jsonl`（`kind=patrol_verdict`）：
+    批量 ≠ 少写。`trace` 是"每一条都写成了"，任一条没写成 ⇒ `trace=False` 且
+    `trace_problem` 点名。
+    """
     kind = str(verdict or "").strip()
     body = str(text or "").strip()
+    single = str(code or "").strip()
+    batch = _patrol_codes(codes)
     data: dict[str, Any] = {
         "checked": False, "ok": False, "status": "unknown", "verdict": kind,
-        "code": want, "state": "", "target_state": "", "target_state_label": "",
+        "code": single, "codes": [], "verdicts": {}, "missing": [],
+        "missing_checked": False, "results": [],
+        "state": "", "target_state": "", "target_state_label": "",
         "refused": "", "reason": "", "error": "", "chain": [], "chain_text": "",
         "delivered_to": [], "hops": [], "item_id": "", "relay_id": "",
         "trace": False, "trace_problem": "", "legal_codes": [], "legal_total": 0,
@@ -4902,6 +5010,11 @@ def conductor_patrol_verdict(_conductor: Any, store: Any, *, code: str,
             "status": str(data.get("status") or "unknown"),
             "verdict": str(data.get("verdict") or ""),
             "code": str(data.get("code") or ""),
+            "codes": list(data.get("codes") or ()),
+            "verdicts": dict(data.get("verdicts") or {}),
+            "missing": list(data.get("missing") or ()),
+            "missing_checked": bool(data.get("missing_checked")),
+            "results": [dict(r) for r in (data.get("results") or ())],
             "state": str(data.get("state") or ""),
             "target_state": str(data.get("target_state") or ""),
             "target_state_label": str(data.get("target_state_label") or ""),
@@ -4921,10 +5034,21 @@ def conductor_patrol_verdict(_conductor: Any, store: Any, *, code: str,
             "text": str(data.get("text") or ""),
         })
 
+    if batch is not None and single:
+        # 两种形态同时给 ⇒ 判不了模型想要哪一种，退回受控拒（不猜）。
+        data.update(status="refused", refused="bad_code", checked=True,
+                    reason="`code` 与 `codes` 只能给一个：单号用 `code`，一轮用 `codes`")
+        return _done()
+    wanted: list[str] = list(batch) if batch is not None else ([single] if single else [])
+    if not wanted:
+        data.update(status="refused", refused="bad_code", checked=True,
+                    reason="要给 `code`（一个号）或 `codes`（这一轮的全部号）")
+        return _done()
     if kind not in PATROL_VERDICTS:
         data.update(status="refused", refused="bad_verdict", checked=True,
                     reason=f"verdict 只认 {PATROL_VERDICTS}，收到 {kind!r}")
         return _done()
+    data["codes"] = list(wanted)
     try:
         c = _conductor()
     except Exception as exc:  # noqa: BLE001
@@ -4938,61 +5062,73 @@ def conductor_patrol_verdict(_conductor: Any, store: Any, *, code: str,
                     reason=(str(got.get("reason") or "读不成")
                             + " ⇒ 这个号该给什么结论判不了（不是『号不合法』）"))
         return _done()
-    if not _legal_code(got, want):
-        code_, why, state, label = _refusal_reading(got, want)
-        data.update(checked=True, status="refused", refused=code_, reason=why,
-                    target_state=state, target_state_label=label)
-        return _done()
-    item = next((dict(i) for i in (got.get("items") or ())
-                 if str(i.get("code") or "") == want), {})
-    state = str(item.get("state") or "")
-    data.update(checked=True, state=state, target_state=state,
-                target_state_label=str(item.get("state_label") or ""),
-                chain=list(item.get("chain") or ()),
-                chain_text=str(item.get("chain_text") or ""))
-    if state == AGENT_STATE_SILENT:
-        data.update(status="refused", refused="target_not_active",
-                    reason=(f"{want} 此刻是静默（它已经收工、没别的事：只在等与它有关的消息或委托、"
-                            "无活跃子代理）⇒ 一个不活跃的子代理没有『过』可言："
-                            "该销号就销号（`conductor.retire_child`）"))
-        return _done()
-    receipt: dict[str, Any] = {}
-    if kind == "guide":
-        if not body:
-            data.update(status="refused", refused="text_required",
-                        reason="guide 要一句能执行的正文（`text` 必填）")
-            return _done()
-        res = _guide_handler(_conductor, store, to=want, text=body)
-        if not res.ok:
-            data.update(status="unknown", refused="guide_failed",
-                        error=str(res.error or "指导没有下发"),
-                        reason=str(res.error or "指导没有下发"))
+    # 阈值分界：走到这里的每一号都已经过了"读成了"那一关（三态的第一格）。
+    data["checked"] = True
+
+    def _one(want: str) -> dict[str, Any]:
+        """对一个号下结论（单码与批量共用这一份；返回那一号自己的读数行）。"""
+        row: dict[str, Any] = {
+            "code": want, "status": "unknown", "refused": "", "reason": "", "error": "",
+            "state": "", "target_state": "", "target_state_label": "",
+            "chain": [], "chain_text": "", "delivered_to": [], "hops": [],
+            "item_id": "", "relay_id": "", "trace": False, "trace_problem": "",
+        }
+        if not _legal_code(got, want):
+            code_, why, state, label = _refusal_reading(got, want)
+            row.update(status="refused", refused=code_, reason=why,
+                       target_state=state, target_state_label=label)
+            return row
+        item = next((dict(i) for i in (got.get("items") or ())
+                     if str(i.get("code") or "") == want), {})
+        state = str(item.get("state") or "")
+        row.update(state=state, target_state=state,
+                   target_state_label=str(item.get("state_label") or ""),
+                   chain=list(item.get("chain") or ()),
+                   chain_text=str(item.get("chain_text") or ""))
+        if state == AGENT_STATE_SILENT:
+            row.update(status="refused", refused="target_not_active",
+                       reason=(f"{want} 此刻是静默（它已经收工、没别的事：只在等与它有关的消息或委托、"
+                               "无活跃子代理）⇒ 一个不活跃的子代理没有『过』可言："
+                               "该销号就销号（`conductor.retire_child`）"))
+            return row
+        receipt: dict[str, Any] = {}
+        if kind == "guide":
+            if not body:
+                row.update(status="refused", refused="text_required",
+                           reason="guide 要一句能执行的正文（`text` 必填）")
+                return row
+            res = _guide_handler(_conductor, store, to=want, text=body)
+            if not res.ok:
+                row.update(status="unknown", refused="guide_failed",
+                           error=str(res.error or "指导没有下发"),
+                           reason=str(res.error or "指导没有下发"))
+            else:
+                receipt = dict(res.data or {})
+                row.update(chain=list(receipt.get("chain") or ()),
+                           chain_text=str(receipt.get("chain_text") or ""),
+                           delivered_to=list(receipt.get("delivered_to") or ()),
+                           hops=[dict(h) for h in (receipt.get("hops") or ())],
+                           item_id=str(receipt.get("item_id") or ""),
+                           relay_id=str(receipt.get("relay_id") or ""),
+                           status=str(receipt.get("status") or "unknown"))
+                if row["status"] != "delivered":
+                    row["refused"] = str(receipt.get("refused") or "")
+                    row["reason"] = str(receipt.get("error") or "指导没有走到链尾")
         else:
-            receipt = dict(res.data or {})
-            data.update(checked=bool(receipt.get("checked", True)),
-                        chain=list(receipt.get("chain") or ()),
-                        chain_text=str(receipt.get("chain_text") or ""),
-                        delivered_to=list(receipt.get("delivered_to") or ()),
-                        hops=[dict(h) for h in (receipt.get("hops") or ())],
-                        item_id=str(receipt.get("item_id") or ""),
-                        relay_id=str(receipt.get("relay_id") or ""),
-                        status=str(receipt.get("status") or "unknown"),
-                        error=str(receipt.get("error") or ""))
-            if data["status"] != "delivered":
-                data["refused"] = str(receipt.get("refused") or data["refused"] or "")
-                data["reason"] = str(receipt.get("error") or "指导没有走到链尾")
-    else:
-        data.update(status="passed")
-    record = _verdict_trace_record(got, code=want, verdict=kind, item=item,
-                                   receipt=receipt, status=str(data["status"]), text=body)
-    wrote, problem = _write_verdict_trace(c, record)
-    data["trace"] = bool(wrote)
-    data["trace_problem"] = str(problem or "")
-    if not wrote:
-        data["reason"] = (str(data["reason"] or "")
-                          + ("" if not data["reason"] else "；")
-                          + f"结论的落痕没写成（{problem}）——『巡过了』这件事没有账")
-    data["ok"] = bool(data["status"] in ("passed", "delivered"))
+            row["status"] = "passed"
+        record = _verdict_trace_record(got, code=want, verdict=kind, item=item,
+                                       receipt=receipt, status=str(row["status"]), text=body)
+        wrote, problem = _write_verdict_trace(c, record)
+        row["trace"] = bool(wrote)
+        row["trace_problem"] = str(problem or "")
+        if not wrote:
+            row["reason"] = (str(row.get("reason") or "")
+                             + ("" if not row.get("reason") else "；")
+                             + f"结论的落痕没写成（{problem}）——『巡过了』这件事没有账")
+        return row
+
+    rows = [_one(want) for want in wanted]
+    _patrol_round_fold(data, rows, got, single=batch is None)
     return _done()
 
 

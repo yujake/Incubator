@@ -2941,6 +2941,33 @@ def c_manuscript_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
 
 
 
+def _refresh_acceptance_table(ctx: FsContext, rel: str) -> None:
+    """写口收口（R1，2026-12-02）：写的是人读验收表 ⇒ 那几格数字立刻按台账现算。
+
+    「落表时从台账现算」的落点就在这里：`out/package/ACCEPTANCE.md` 由 M/G 写，
+    写进去的统计数字可能是旧的（真机 paper-rewrite-2：依赖边 86 而盘上 125）。
+    写完立刻让 `closing.refresh_acceptance_numbers` 按台账改那几格；台账读不到时
+    该格写「没查成」（不保留旧值）。不改返回值键（`fs.write` / `fs.edit` 的
+    `returns=` 与工具面 golden 不因这条收口而变）；写后的盘上内容才是读数。
+
+    只认 `.../out/package/ACCEPTANCE.md`：其它文件一个字节都不动；`ctx.store` 为
+    `None`（脚本 / 单测的旧装配）时跳过 —— 没有台账就没有现算。
+    """
+    if ctx.store is None:
+        return
+    text = str(rel or "").replace("\\", "/")
+    marker = "out/package/ACCEPTANCE.md"
+    if not (text == marker or text.endswith("/" + marker)):
+        return
+    project_dir = text[:-len(marker)].rstrip("/") or "."
+    try:
+        from .. import closing as _CL
+
+        _CL.refresh_acceptance_numbers(ctx.store, project_dir=project_dir)
+    except Exception:  # noqa: BLE001 —— 收口失败不许把已经写成功的文件判成失败
+        return
+
+
 @tool(
     "fs.write",
     "写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。",
@@ -2971,6 +2998,8 @@ def c_manuscript_refusal(ctx: FsContext, rel: str) -> ToolResult | None:
     example="把整理好的笔记落成草稿 → path / bytes / sha256 / created。",
     example_code="fs.write(path=\"work/A/notes.md\", content=\"# 笔记\\n\", overwrite=True)",
 )
+
+
 @_guard
 def fs_write(ctx: FsContext, *, path: str, content: str, overwrite: bool = False) -> ToolResult:
     """写文本 + 原子落盘。
@@ -3075,6 +3104,8 @@ def fs_write(ctx: FsContext, *, path: str, content: str, overwrite: bool = False
 
     target.parent.mkdir(parents=True, exist_ok=True)
     _atomic_write_bytes(target, payload)
+    # R1：写的是人读验收表 ⇒ 立刻把表上那几格数字按台账现算（见 helper 的 docstring）。
+    _refresh_acceptance_table(ctx, _rel(ctx, target))
     # 写完之后重新观察"写后版本"，而不是沿用意图里的期望版本（DSH `FSL:831`、`TFS:657`）：
     # 否则同一步里"写 → 再写"会被自己拒掉。
     OBS.observed_gate().note_present(owner, target)
@@ -3255,6 +3286,8 @@ def fs_edit(ctx: FsContext, *, path: str, old_string: str, new_string: str,
         return body
     after_bytes = after_text.encode("utf-8")
     _atomic_write_bytes(target, after_bytes)
+    # R1：改的是人读验收表 ⇒ 立刻把表上那几格数字按台账现算（与 `fs.write` 同一处收口）。
+    _refresh_acceptance_table(ctx, rel)
     # 改完之后重新观察"改后版本"（DSH `FSL:850`、`TFS:810`）——
     # 于是同一步里"改 → 再改同一处"不必再读一遍才被允许。
     OBS.observed_gate().note_present(owner, target)

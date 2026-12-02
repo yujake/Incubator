@@ -566,11 +566,18 @@ def foreign_refusal(*, rel: Any, role: Any, root: Any, edit: bool,
         return None  # A / D / M 那一档仍归保留表
     fam = str(shape["family"])
     if not owns_family(who, fam):
+        # 三问：哪条规则（一份稿只由它那一族的产出角色开/改）、给了什么（稿路径 + 发的
+        # 角色）、下一步真的存在吗 —— 有：交给这一族的产出角色。旧文案尾巴写的是
+        # 这一格在历史上的洞（"改前 E 能改任何手稿…"）：那是写给人看的变更记录，
+        # 模型读了只会以为自己可以讲价（R6 同族：拒信不写实现/变更史）。
+        owner = next((r for r in sorted(ROLE_FAMILIES) if owns_family(r, fam)), "")
         return {
             "kind": "reserved_framework_artifact",
             "why": (f"拒绝 {shape['rel']}：这是 {fam} 族的稿，而这一笔是 {who!r} 发的 —— "
-                    "手稿只由它自己那一族的产出侧开与改（角色-族绑定；改前这一格是"
-                    "一个洞：E 能改任何手稿、F 能改 b/e 两族）"),
+                    "一份手稿只由它自己那一族的产出角色开与改（角色-族绑定）⇒ "
+                    "这一笔没有写。"
+                    + (f"要改这一份，交给产出角色 {owner}；" if owner else "")
+                    + "你只能开/改自己那一族的稿"),
         }
     reading = write_allowed(rel=shape["rel"], role=who, root=root, store=store)
     if edit:

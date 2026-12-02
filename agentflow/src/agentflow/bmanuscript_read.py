@@ -120,7 +120,10 @@ def source_manuscript_reading(root: Any, source_manuscript: Any) -> dict[str, An
     except (OSError, UnicodeDecodeError) as exc:
         out.update(checked=False, kind=SOURCE_UNREADABLE, text="",
                    why=(f"来源稿是按路径给的（`{rel}`），而这份稿读不到"
-                        f"（{type(exc).__name__}: {exc}）⇒ 不按「空表就是声明」放行"))
+                        f"（{type(exc).__name__}: {exc}）⇒ 不按「空表就是声明」放行。"
+                        "下一步只有两条：把 `source_manuscript` 改成盘上真有的路径"
+                        "（工作区相对；先用 `fs.list` 确认它在），或者干脆不传这一格 —— "
+                        "不传就按你这次给的入参渲染页头与依赖段"))
         return out
     out["why"] = f"来源稿按路径读：`{rel}`"
     return out

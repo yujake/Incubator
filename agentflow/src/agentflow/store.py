@@ -211,7 +211,12 @@ _WORKSPACE_ROOT_ENTRIES: frozenset[str] = frozenset(
     {"data", "library", "projects", "reference", ".agentflow-workspace", "runs",
      # 2026-11-22（B2b-2）：草稿区与正文手稿的新根。`init` 自己会建 `work/`；
      # `manuscripts/` 是正文落点（`manuscripts/<角色>/`）的父目录。
-     "work", "manuscripts"}
+     "work", "manuscripts",
+     # 2026-12-02（README-SEED）：初始化会补一份工作区说明书（只在缺失时写，
+     # 已有字节不动）。它是本框架自己在根上放的文件，所以进白名单；但它刻意
+     # 不进 `projects.system_paths()` —— 那会让用户自己的 README 变成"重名"，
+     # 初始化时被要求确认（判据 g 钉的就是这两条同时成立）。
+     "README.md"}
 )
 
 

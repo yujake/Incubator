@@ -263,6 +263,10 @@ CHECKED_TYPES: tuple[str, ...] = (
     # （没有正文 ⇒ `structure.tri=not_applicable`；门读不成 ⇒ `closing.tri=unreadable`，
     # 键集合同一批），所以它们进受核对名单；行一级/子块类型见 `UNCHECKED_TYPES`。
     "PackageView", "ProofView", "StructureView", "ClosingView", "SourceWindow",
+    # 2026-12-02（读数审计 / 验收页 C 块）：`closing.sign_obligations` 的十格在任何
+    # 工作区上都在（义务读不出来 ⇒ 四档计数是 null，键集合不变），所以它进受核对
+    # 名单；行一级的 `SignObligationRow` 见 `UNCHECKED_TYPES`（夹具没有还开着的签义务）。
+    "ClosingSignObligations",
 )
 
 #: 声明了、但夹具上还读不出键的接口（`{接口名: 理由}`）。判据不许它们同时出现在
@@ -301,6 +305,19 @@ UNCHECKED_TYPES: dict[str, str] = {
     # 族级形状（`families[]`）夹具上有，所以它进受核对名单。
     "ObligationRow": "夹具没有义务族的板项行 ⇒ `rows[]` 是空数组；"
                      "形状以 `obligations_face` 在真工作区上的读数为准",
+    # V 签义务那一格（2026-12-02）：四档计数与 `delivery_risk` 在任何工作区上都在，
+    # 但"还开着的那几条"要真有一条 V 签了而 B 没收录的欠账才会出现 —— 夹具里没有
+    # 这种欠账 ⇒ `rows[]` 是空数组。
+    "SignObligationRow": "夹具没有还开着的签义务（V 签了而 B 没收录）⇒ `rows[]` 是"
+                        "空数组；形状以 `closing.v_sign_obligations_reading` 的 "
+                        "`open_owed` 一行为准",
+    # 预算面 `cache` 那一格的子形状（`tokenmeter.cache_reading` 的返回）：
+    # 夹具的 `usage_ledger` 是空的 ⇒ 只有 `checked=false` 那一档可对账；有读数那一档
+    # （命中 / 未命中 / 命中率）由 `tests/test_cache_reading_has_a_consumer.py` 用真
+    # 账本行钉住，不在这里造第二份。
+    "CacheReading": "夹具的 usage_ledger 是空的 ⇒ 预算面的 `cache` 只有 `checked=false` "
+                    "那一档可对账；有读数那一档以 `tokenmeter.cache_reading` 的返回"
+                    "为准（判据 `test_cache_reading_has_a_consumer.py`）",
     # 错误动作那一页的三组读数：下面四个是 `ErrorStatsData` 的
     # 子形状，夹具（`artifacts_ws`）没有 `verifications/` / `out/roster/refusals/` /
     # `out/secretary/` 的拒信与判词，也没有收工门的 blocker ⇒ 样本 / blocker 数组是空的。
@@ -2027,13 +2044,41 @@ def _statement_readings(root: Path, rows: list[dict]) -> list[dict[str, Any]]:
         got["formal_paths"] = [{"proof_no": int(no), "state": str(state)}
                                for no, state in sorted(per.items())]
         grade = ""
+        grade_checked = False
+        grade_reason = ""
         try:
             grade = EB.derive_grade(bits if bits is not None else EB.bits_from_row(row),
                                     kind=str(row.get("kind") or ""))
-        except Exception:  # noqa: BLE001 - 等级算不出来 ⇒ 空串（页面按 unknown 处置）
+            grade_checked = True
+        except Exception as exc:  # noqa: BLE001 - 等级算不出来 ⇒ 三态里的"没查成"
             grade = ""
+            grade_reason = f"等级没算成（{type(exc).__name__}: {exc}）"
         got["grade"] = grade
         got["grade_label"] = EB.GRADE_LABELS.get(grade, "")
+        # 2026-12-02 读数审计 R09：`evidence_kind` 是「历史列」（盘上那份可以过期：
+        # 2704 行里 238 行与五元位现算的档不符），证据页当"档"显示的必须是现算的。
+        # 所以读模型里叫 `evidence_kind` 的这一格从此是「现算值」，盘上原值另起一格
+        # `evidence_kind_stored`（只作历史/repair 对比，页面不拿它当档）。
+        # 三态：现算读不到 ⇒ `evidence_kind_checked=False`，页面写"没查成"，
+        # 绝不退回盘上那份旧值冒充现算。
+        stored_kind = str(row.get("evidence_kind") or "")
+        evidence_kind = ""
+        evidence_kind_checked = False
+        evidence_kind_reason = ""
+        if bits is not None:
+            try:
+                evidence_kind = EB.kind_from_bits(bits, kind=str(row.get("kind") or ""))
+                evidence_kind_checked = True
+            except Exception as exc:  # noqa: BLE001 - 现算读不到 ⇒ 没查成（不读缓存顶）
+                evidence_kind_reason = f"档位没算成（{type(exc).__name__}: {exc}）"
+        else:
+            evidence_kind_reason = "位数据读不出来 ⇒ 档位没算成（不是盘上旧值）"
+        got["evidence_kind"] = evidence_kind
+        got["evidence_kind_stored"] = stored_kind
+        got["evidence_kind_checked"] = evidence_kind_checked
+        got["evidence_kind_reason"] = evidence_kind_reason
+        got["grade_checked"] = grade_checked
+        got["grade_reason"] = grade_reason
         # ---- 读侧投影（KINDREAD，2026-11-20）：盘上 kind 与"按登记判据该叫什么"并列 ----
         # 历史行（写侧判据落地之前入库的文献定理）盘上写着 `conjecture`，物理改写
         # 等于让"当时交上去的那个名字"消失。所以读模型只现算一个并列值：`kind` 永远是
@@ -2723,6 +2768,11 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "nontriviality_meaning", "nontriviality_tri", "nontriviality_word",
         "formal_paths", "bit_numeric", "bit_proof", "bit_reviewed", "bit_audited",
         "reviewed_paths", "optimized_paths", "grade", "grade_label", "current_word",
+        # 2026-12-02 读数审计 R09：`evidence_kind` 现在是现算值，盘上旧值在
+        # `evidence_kind_stored`；三态两格（checked / reason）跟着上屏的等级走。
+        # `grade_checked` / `grade_reason` = 现算等级读不到时页面写"没查成"（不是"未判"）。
+        "evidence_kind", "evidence_kind_stored", "evidence_kind_checked",
+        "evidence_kind_reason", "grade_checked", "grade_reason",
         "manuscript_state", "manuscript_path", "vsign_state", "vsign_detail",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
@@ -4610,6 +4660,73 @@ def _closing_unsigned_signs(rep: Any) -> dict[str, Any]:
                      "没查成（不是 0）。")}
 
 
+#: V 签义务一次最多列几条（盘上真总数在 `counts` 里，不在这张表里）。
+SIGN_OBLIGATIONS_ROWS_MAX = 20
+
+#: 四档义务的（键名 / 人话 / 处置方向）。「四档不许折平」：它们是四种不同的欠账
+#: （欠着没做 / 签了却没有行 / 放弃之后又签 / 签之后又废止），处置各不一样。
+_SIGN_OBLIGATION_BUCKETS: tuple[tuple[str, str], ...] = (
+    ("open_owed", "欠着（V 签了而 B 没收录 / 打回后没重送）"),
+    ("sign_without_row", "签了却没有行"),
+    ("sign_after_abandon", "放弃之后又签"),
+    ("voided_after_sign", "签之后又废止"),
+)
+
+
+def _closing_sign_obligations(rep: Any) -> dict[str, Any]:
+    """C 块：V 签义务的四档 + 逐条交付风险（`readings.v_sign_obligations`）。
+
+    ## 为什么这一格要上屏（2026-12-02 网页读数审计）
+
+    `v_sign_obligations` 的 blocker 只写一句"5 条收录/重送义务还开着（t-000344、…）"
+    —— 那五条「为什么」还开着、各自的风险原话（`delivery_risk`）只在
+    `readings.v_sign_obligations` 里。而"能不能收"这个判断要的正是这一格：是让 B
+    按正文 sha 收录，还是对某一条写明放弃理由。收工门把它当 blocker，页面却只说
+    "有 5 条"，读的人无从动手。
+
+    四档分开列（`open_owed` / `sign_without_row` / `sign_after_abandon` /
+    `voided_after_sign`）：它们是四种不同的欠账，处置不同，折成一个数会让
+    "签之后又废止"看起来和"欠着没做"一样。
+
+    三态：`checked=False` ⇒ 四档计数是 `None`（没查成，不是 0）；报告里没有这一格
+    （更早那一版的读数形状）同样记 `None`。
+
+    本层只搬 `rep.readings` 里那一格：判定在 `closing.v_sign_obligations_reading`
+    （一处），这里不重跑、也不自己再判一次"这条义务清没清"。
+    """
+    raw = dict((getattr(rep, "readings", {}) or {}).get("v_sign_obligations") or {})
+    checked = bool(raw.get("checked"))
+    counts: dict[str, int | None] = {}
+    rows: list[dict[str, Any]] = []
+    for key, _label in _SIGN_OBLIGATION_BUCKETS:
+        items = [one for one in (raw.get(key) or []) if isinstance(one, Mapping)]
+        counts[key] = len(items) if checked else None
+        if key != "open_owed":
+            continue
+        for one in items[:SIGN_OBLIGATIONS_ROWS_MAX]:
+            rows.append({"task_id": str(one.get("task_id") or ""),
+                         "label": str(one.get("label") or ""),
+                         "why": str(one.get("why") or ""),
+                         "delivery_risk": str(one.get("delivery_risk") or "")})
+    stale_open = [one for one in (raw.get("stale_open") or []) if isinstance(one, Mapping)]
+    #: 逐条风险原话：`readings.v_sign_obligations.delivery_risk` 是收工门自己拼的那几句
+    #: （每条一个字符串），这里只截上限、不改字。
+    risk = [str(one) for one in (raw.get("delivery_risk") or []) if str(one)]
+    return {"checked": checked,
+            "reason": str(raw.get("reason") or ""),
+            "counts": counts,
+            "rows": rows,
+            "stale_open_count": (len(stale_open) if checked else None),
+            "delivery_risk": risk[:SIGN_OBLIGATIONS_ROWS_MAX],
+            "register_items": (int(raw.get("register_items") or 0) if checked else None),
+            "resubmit_items": (int(raw.get("resubmit_items") or 0) if checked else None),
+            "gate": dict(raw.get("gate") or {}),
+            "note": ("四档不折平：欠着 / 签了却没有行 / 放弃之后又签 / 签之后又废止 ——"
+                     "四种不同的欠账，处置不同。`checked=false` 时计数是 null（没查成，"
+                     "不是 0）。逐条原因与风险原话来自收工门的 `readings."
+                     "v_sign_obligations`，本页不另判。")}
+
+
 def _closing_block(rep: Any, feed: Mapping[str, Any], acc: Mapping[str, Any],
                    structure: Mapping[str, Any], proofs: Mapping[str, Any],
                    root_p: Path, store: Any) -> dict[str, Any]:
@@ -4639,6 +4756,9 @@ def _closing_block(rep: Any, feed: Mapping[str, Any], acc: Mapping[str, Any],
             # READOUT-FIX：第六档（签不背书这一行）在 C 块的独立落点 —— 黄档，
             # 与「没送过 V」分开读。
             "unsigned_signs": _closing_unsigned_signs(rep),
+            # 2026-12-02 读数审计：V 签义务四档 + 逐条交付风险（blocker 只说"5 条
+            # 还开着"，不点为什么 —— 那一句在 `readings.v_sign_obligations` 里）。
+            "sign_obligations": _closing_sign_obligations(rep),
             "undelivered": dict(proofs.get("receipt") or {}), "cost": cost,
             "runtime": runtime, "content": content}
 
@@ -4722,6 +4842,14 @@ def package_face(root: str | Path, store: Any = None, *, project_dir: str = "",
                             "unsigned_signs": {"checked": False, "count": None,
                                                "class": "sign_does_not_back_the_row",
                                                "stmt_ids": [], "note": reason},
+                            # 整面没查成 ⇒ 四档计数是 null（没查成，不是 0）。
+                            "sign_obligations": {
+                                "checked": False, "reason": reason,
+                                "counts": {key: None for key, _label
+                                           in _SIGN_OBLIGATION_BUCKETS},
+                                "rows": [], "stale_open_count": None,
+                                "delivery_risk": [], "register_items": None,
+                                "resubmit_items": None, "gate": {}, "note": reason},
                             "undelivered": dict(_empty_proofs(reason)["receipt"]),
                             "cost": {"checked": False, "reason": reason, "event_usd": None,
                                      "spend_usd": None, "spend_unknown_usd_calls": None,
@@ -5404,8 +5532,16 @@ def budget_face(root: str | Path) -> dict[str, Any]:
     所以"行数"与"调用次数"是两个数，页面不许互相顶替。
     """
     from .. import budget as B
+    from .. import tokenmeter as TM
     from ..store import Store
     from ..tokenmeter import TokenMeter
+
+    def _cache_unknown(why: str) -> dict[str, Any]:
+        """账本读不到 / 不在盘上 ⇒ 命中那一格的三态（计数是 `None`，不是 0）。"""
+        return {"checked": False, "rate": None, "hit_tokens": None, "miss_tokens": None,
+                "denominator_tokens": None, "rows": None, "rows_with_cache": None,
+                "rows_without_cache": None, "partial_rows": None, "complete": False,
+                "why": why}
 
     root_p = Path(str(root))
     spent: dict[str, Any] = {}
@@ -5414,6 +5550,8 @@ def budget_face(root: str | Path) -> dict[str, Any]:
     spent_problem = ""
     spent_tri = TRI_NOT_APPLICABLE
     unknown_usd_rows: int | None = None
+    cache: dict[str, Any] = _cache_unknown(
+        "usage_ledger 还没读到 ⇒ 前缀缓存命中率算不出来（不是 0）")
     try:
         store = Store(root_p)
         rows, spent_tri = _table_state(store, "usage_ledger")
@@ -5422,6 +5560,15 @@ def budget_face(root: str | Path) -> dict[str, Any]:
             spent = dict(meter.spent() or {})
             by_role = dict(meter.by_role() or {})
             by_scope = dict(meter.by_scope() or {})
+            # 2026-12-02 读数审计 R23：`cache_reading` 此前全仓 0 个生产调用点。
+            # 预算页是"钱"的唯一落点 ⇒ 命中 token / 未命中 token / 命中率挂在它上面。
+            # 不另算一套口径：这一格逐键就是 `tokenmeter.cache_reading(rows)` 的
+            # 返回（三态由它给：`checked=False` ⇒ `rate=None`，不是 0）。
+            try:
+                cache = dict(TM.cache_reading(rows))
+            except Exception as exc:  # noqa: BLE001 - 读数层：算不出就说没查成
+                cache = _cache_unknown(
+                    f"缓存命中率没算成（{type(exc).__name__}: {exc}）⇒ 不是 0")
             # 算不出价钱的行数（`usd` 不是数字）：改前页面把 `unknownCalls` 写死成 0，
             # 于是"有几次算不出价钱"被印成"一次都没有"（READFIX-D-13）。
             unknown_usd_rows = sum(
@@ -5431,15 +5578,19 @@ def budget_face(root: str | Path) -> dict[str, Any]:
         elif spent_tri == TRI_NOT_APPLICABLE:
             spent_problem = ("usage_ledger 不在盘上（还没写过）⇒ 已花那一格记 "
                              "not_applicable，不是 0：这个工作区还没有花钱的账本")
+            cache = _cache_unknown("usage_ledger 不在盘上（还没写过）⇒ 命中率算不出来（不是 0）")
         else:  # TRI_UNREADABLE
             spent_problem = ("usage_ledger 读不出来（坏 JSON / 坏表）⇒ 已花那一格记 "
                              "unreadable，不是 0")
+            cache = _cache_unknown("usage_ledger 读不出来 ⇒ 命中率算不出来（不是 0）")
     except Exception as exc:  # noqa: BLE001 - 读数层：读不到就如实说没查成
         spent_tri = TRI_UNREADABLE
         spent = {}
         by_role, by_scope = {}, {}
         spent_problem = (f"usage_ledger 读不出来：{type(exc).__name__}: {exc}"
                          "（已花那一栏记「没查成」，不记 0）")
+        cache = _cache_unknown(
+            f"usage_ledger 读不出来（{type(exc).__name__}: {exc}）⇒ 命中率算不出来（不是 0）")
     snap = B.paperwork_first_reading(root_p,
                                      spent_usd=(float(spent["usd"])
                                                 if spent_tri == TRI_COMPUTED and spent
@@ -5491,6 +5642,10 @@ def budget_face(root: str | Path) -> dict[str, Any]:
         "unattributed_usd": unattributed,
         "unattributed_reason": unattributed_problem,
         "unattributed_source": "sessions.unattributed_usd_of（会话口径）",
+        # 前缀缓存命中（2026-12-02 读数审计 R23）：逐键就是 `tokenmeter.cache_reading`
+        # 的返回 —— 命中 token / 未命中 token / 命中率 / 三态（`checked` / `why`）。
+        # 这一格是"能现算就不另存"的那一类：账本行上有上游原值，读时现算一次。
+        "cache": cache,
     })
     if spent_tri == TRI_UNREADABLE and snap.get("tri") != TRI_UNREADABLE:
         snap["tri"] = TRI_UNREADABLE
@@ -8562,7 +8717,19 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 无人认领的钱（会话口径）：会话读不出来 ⇒ `unattributed_usd` 为 null 且
       # `unattributed_reason` 非空（不是 0）；非 0 时 `unattributed_reason` 逐档拆开。
       ("unattributed_usd", "number | null"), ("unattributed_reason", "string"),
-      ("unattributed_source", "string"))),
+      ("unattributed_source", "string"),
+      # 2026-12-02 读数审计 R23：前缀缓存命中那一格（`tokenmeter.cache_reading` 的
+      # 返回逐键；`checked=false` ⇒ `rate=null`，不是 0）。
+      ("cache", "CacheReading"))),
+    ("CacheReading",
+     "tokenmeter.cache_reading() —— `usage_ledger` 行的前缀缓存命中读数（唯一口径；"
+     "三态 `checked` / `complete` / `rate=null`）",
+     (("checked", "boolean"), ("rate", "number | null"),
+      ("hit_tokens", "number | null"), ("miss_tokens", "number | null"),
+      ("denominator_tokens", "number | null"),
+      ("rows", "number | null"), ("rows_with_cache", "number | null"),
+      ("rows_without_cache", "number | null"), ("partial_rows", "number | null"),
+      ("complete", "boolean"), ("why", "string"))),
     ("UsageBucket",
      "tokenmeter.by_role() / by_scope() 的一格（`{tokens, usd, entries, attempts[, roles]}`）",
      (("tokens", "number"), ("usd", "number"), ("entries", "number"),
@@ -8692,7 +8859,14 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("label", "string"), ("statement_text", "string"), ("statement_full", "string"),
       ("proof_text", "string"), ("source_lit_id", "string"),
       ("page_range", "string"), ("quote_verified", "boolean | null"),
-      ("quote_reason", "string"), ("evidence_kind", "string"),
+      ("quote_reason", "string"),
+      # 2026-12-02 读数审计 R09：`evidence_kind` 不再是从盘上原样搬来的历史列——
+      # 读模型这一格是 `evidencebits.kind_from_bits` 现算的档。盘上原值另起一格
+      # `evidence_kind_stored`（只作历史 / repair 对比，页面不拿它当档）。
+      # `evidence_kind_checked=False` = 现算读不到（页面写"没查成"），
+      # 绝不退回 `evidence_kind_stored` 顶上去。
+      ("evidence_kind", "string"), ("evidence_kind_stored", "string"),
+      ("evidence_kind_checked", "boolean"), ("evidence_kind_reason", "string"),
       # `bits` 是五元证据位那一份对象（`evidencebits.bits_from_row` 的读数：
       # numeric / proof / reviewed / formal / audited + evidence / grade …），
       # 不是数字。声明成 `number` 时类型面读不出 `bits.reviewed`（运行时能读，
@@ -8744,6 +8918,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 缺格是 `not_recorded`，不是 `false`。页面那一列叫「优化」。
       ("optimized_paths", "OptimizedPath[]"),
       ("grade", "string"), ("grade_label", "string"),
+      # 三态：现算等级读不到 ⇒ `grade_checked=False` + `grade_reason` 一句；
+      # 页面写"没查成"，不写"未判"（"未判"是算出来了但档位为空，两件事）。
+      ("grade_checked", "boolean"), ("grade_reason", "string"),
       # ---- 读侧投影（KINDREAD，2026-11-20）------------------------------------
       # `kind` 仍是盘上原值（历史行不许物理改）；`kind_projected` 是按登记判据
       # （`evidencebits.kind_at_registration`，写侧同一处）现算的并列值。
@@ -9540,7 +9717,25 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("cost", "CostView"), ("runtime", "RuntimeView"),
       # READOUT-FIX：第六档（签不背书这一行）的独立读数（黄档；`count=null` 是没查成）。
       ("unsigned_signs", "UnsignedSignBacking"),
+      # 2026-12-02 读数审计：V 签义务四档 + 逐条交付风险（blocker 只说"5 条还开着"，
+      # 为什么还开着与每一条的风险原话都在这一格里）。
+      ("sign_obligations", "ClosingSignObligations"),
       ("content", "ContentAcceptance"))),
+    ("ClosingSignObligations",
+     "ClosingView.sign_obligations —— `closing.readings.v_sign_obligations` 的四档 + 逐条"
+     "交付风险（本层只搬，不另判；`checked=false` ⇒ 计数是 null，不是 0）",
+     (("checked", "boolean"), ("reason", "string"),
+      ("counts", "Record<string, number | null>"),
+      ("rows", "SignObligationRow[]"),
+      # 板上还开着、而盘上已了结的那一档：账面滞后，不是欠账（与四档分开读）。
+      ("stale_open_count", "number | null"),
+      ("delivery_risk", "string[]"),
+      ("register_items", "number | null"), ("resubmit_items", "number | null"),
+      ("gate", "Record<string, unknown>"), ("note", "string"))),
+    ("SignObligationRow",
+     "ClosingSignObligations.rows[] —— 一条还开着的签义务（`open_owed` 那一档）",
+     (("task_id", "string"), ("label", "string"), ("why", "string"),
+      ("delivery_risk", "string"))),
     ("GateTable",
      "ClosingView.gates —— 收工门八格的四态一张表（＋ machine_pass 的两条来源）",
      (("cells", "GateCell[]"), ("counts", "Record<string, number>"),

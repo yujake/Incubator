@@ -1,0 +1,529 @@
+# -*- coding: utf-8 -*-
+"""经验继承（筛选口径）：来源台账里哪些行进目标 —— 「唯一判据」在这一处。
+
+## 业主口径（2026-12-02 逐字，唯一依据）
+
+> 「继承命题台账时「只继承有真 V 签的」，「不继承 refuted 和猜想或是假 V 签占位之类的」」
+
+这句话有三层，本模块逐层落成可复算的读数：
+
+| 层 | 判据 | 拒因码（读数里逐条点名） |
+|---|---|---|
+| ① 不可用状态 | `status ∈ schema.STATEMENT_UNUSABLE_STATUSES`（`refuted` / `abandoned` / `superseded` / `disputed` / `pending_definition`） | `reject_status_refuted`（refuted 单列）/ `reject_status_unusable` |
+| ② 猜想 | `kind == "conjecture"` | `reject_kind_conjecture` |
+| ③ 假 V 签占位 | `proof_source == "citation"`，或"V 签位"那一格填的不是签凭据（`lit:000002` 这种文献号） | `reject_sign_placeholder` |
+| ④ 真 V 签 | 上述都不成立时，问「产品唯一的签读口」 `vsigns.sign_reading`：`state == "signed"` 才算真签 | 不是 ⇒ `reject_no_real_v_sign`（带 `state` / `why`）；读不出来 ⇒ `reject_sign_unknown`（三态，不折成"没有"） |
+
+## 为什么"真签"要问 `vsigns.sign_reading`，而不是"盘上有没有 `<sha>.json`"
+
+`out/vsigns/<sha>.json` 在盘上「不等于」签过：那一份可能复算不上（票数不够 /
+锚点行签不住）、可能属于同一命题的「另一版」正文（`stale` / `rejected`）、也可能是
+别人那份稿的签（`borrowed`）。`vsigns.sign_reading` 是产品里"有没有签、签的是哪一版"
+的唯一读口（其 docstring 逐字："唯一的『有没有签、签的是哪一版』"）；继承若自己再写
+一套"文件在就算签"，两把尺分家时「收工门读 13、继承台账写 19」，而没有任何一处会报错。
+
+所以：「判据只有一处实现」（本模块），它读的签「只有一处实现」（`vsigns.sign_reading`）。
+拒绝时把 state 与 why 原样带出来 —— 读的人看得见"为什么这一条不算真签"。
+
+## 非命题行（`concept` / `definition`）为什么跟着走
+
+业主那句管的是「命题」。产品自己的词表把 `concept` / `definition` 单列为
+`schema.STATEMENT_NON_PROPOSITION_KINDS`（非命题行：它要的是"良定义"，不是"把证明
+写清楚"，见 `closing.py` 的 `well_defined` 一档）。它们「按设计没有 V 签」：
+
+- 若把它们一起按"没有真签"拒掉，依赖面会当场塌掉 —— p2 实测：只留 13 条有签命题时，
+  `dependencies` 只剩 6 条（125 里 119 条的前提是概念行）；业主点名要"依赖面号漂移"
+  跟着漂，漂成 6 条不是漂、是塌；
+- 非命题行不冒充"成立的事实"：`evidencebits.derive_grade` 对它短路，收工门不算它承重。
+
+所以它们的判据是：「状态可用就继承」（`reject_status_*` 照样拦 refuted 的定义）。
+读数里单列 `inherit_non_proposition`，不混进"有真签"的那一档。
+
+## 三态（读不到 ≠ 没有）
+
+- 源七张表读不出来 ⇒ 由 `inherit_closure.cited_closure` 受控失败，根本走不到这里；
+- 某条命题的手稿路径记着、盘上没有 / 读不出来，或 `sign_reading` 自己抛异常 ⇒
+  `reject_sign_unknown`（「fail-closed：不继承」，但读数记 unknown，不折成"没签"）。
+
+## 行集连带改动（筛选的下游，必须一起做，否则目标里留死号）
+
+| 表 | 处置 | 读数 |
+|---|---|---|
+| `statements` | 只留 `kept`；`derived_from[]` 里被拒的号删掉 | `derived_from` |
+| `dependencies` | 两端（`used_by` / `source_stmt_id`）都必须在 `kept` 里；否则整条丢 | `dependencies.dropped[]` |
+| `relations` | `concept_ids[]` / `concept_group_key` 指到被拒命题 ⇒ 整条丢 | `relations.dropped[]` |
+| `analysis_reports` | 正文/键里引到的 `stmt:` 只要有一条不在 `kept` ⇒ 整份丢（它分析的是不进来的命题） | `analysis_reports.dropped[]` |
+| `documents` | 保留（它是资产），只把 `claims[].citations` 里指向被拒命题的那几条摘掉 | `documents.citations_removed[]` |
+
+"整条丢"与"摘引用"都逐条点名：继承的承诺是"目标里没有指向没搬进来的东西的号"，
+不是"少拷一点、静默地少拷"。实测 p2 ⇒ 新工作区：`dependencies` 86/125（另 34 条消费方、
+5 条行内引用被拒）、`analysis_reports` 1/3、`documents` 2/2（摘 1 条 citation、删 1 条
+claim）、`statements` 23/29。
+
+本模块只读源、不改源；不写盘、不发号。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+from . import schema as S
+from . import inherit_closure as IC
+
+#: 进了目标台账的两档（读数按它数 `kept`）。
+KEPT_SIGNED = "inherit_real_v_sign"
+KEPT_NON_PROPOSITION = "inherit_non_proposition"
+
+#: 没进目标台账的六档（业主点名的三档 + 状态兜底 + 无真签 + 三态）。
+REJECT_STATUS_REFUTED = "reject_status_refuted"
+REJECT_STATUS_UNUSABLE = "reject_status_unusable"
+REJECT_KIND_CONJECTURE = "reject_kind_conjecture"
+REJECT_SIGN_PLACEHOLDER = "reject_sign_placeholder"
+REJECT_NO_REAL_SIGN = "reject_no_real_v_sign"
+REJECT_SIGN_UNKNOWN = "reject_sign_unknown"
+
+#: 拒因的固定顺序（读数与判据按它排；新增只许往后加）。
+REASONS: tuple[str, ...] = (
+    KEPT_SIGNED,
+    KEPT_NON_PROPOSITION,
+    REJECT_STATUS_REFUTED,
+    REJECT_STATUS_UNUSABLE,
+    REJECT_KIND_CONJECTURE,
+    REJECT_SIGN_PLACEHOLDER,
+    REJECT_NO_REAL_SIGN,
+    REJECT_SIGN_UNKNOWN,
+)
+
+#: 非命题行（产品词表；不在本模块另立一份）。
+NON_PROPOSITION_KINDS: tuple[str, ...] = tuple(S.STATEMENT_NON_PROPOSITION_KINDS)
+
+
+def _id_field() -> str:
+    return str(S.TABLES["statements"]["id_field"])
+
+
+def _as_stmt_id(value: Any) -> str:
+    """`stmt:000010` / `000010` / `" 000010 "` ⇒ `"000010"`；不是号 ⇒ 空串。"""
+    text = str(value or "").strip()
+    if text.startswith("stmt:"):
+        text = text[len("stmt:"):]
+    return text if text.isdigit() else ""
+
+
+def latest_manuscript(row: Mapping[str, Any]) -> tuple[str, str]:
+    """这一行的「现行」手稿：`(证明号, 路径)`（`manuscripts` 里证明号最大的那一份）。
+
+    为什么取最大证明号：`manuscripts` 的键是证明号（`1` 起），后写的那一版是现行版；
+    `sign_reading` 问的是"这一版正文签没签"，拿旧版去问会把"改稿后没签"读成"签过"。
+    没有 `manuscripts` ⇒ `("", "")`（不猜 `manuscript_id`：那一格没有族、也没有版本）。
+    """
+    mss = row.get("manuscripts")
+    if not isinstance(mss, Mapping) or not mss:
+        return "", ""
+    key = sorted(mss, key=IC._proof_sort_key)[-1]
+    return str(key), str(mss.get(key) or "")
+
+
+def _placeholder_reading(row: Mapping[str, Any]) -> dict[str, str]:
+    """"V 签位"那一格填的是不是占位（文献号 / 别的非签凭据）。
+
+    两种都被业主点名为"假 V 签占位"：
+
+    - `bits.evidence.proof_source == "citation"`：这一行的"证明"是文献里的引文，
+      V 签位填的是文献编号（`evidencebits` 写这一格的原话）；
+    - V 签位（`reviewed_by.evidence` / `_kind_upgrade.basis` / `_grade_recomputed.basis`）
+      非空，但 `inherit_closure._sign_pointer` 认不出它是签凭据（不是
+      `verifications/**/*.jsonl`，例如 `lit:000002`）。
+
+    `proof_source="citation"` 与"签位填了非签指针"只要命中一条就算占位。
+    """
+    ev = (row.get("bits") or {}).get("evidence") or {}
+    source = str(ev.get("proof_source") or "")
+    for cell, raw in IC._sign_cells(row):
+        form, _rel, _anchor = IC._sign_pointer(raw)
+        text = str(raw or "").strip().replace("\\", "/")
+        if not text or form:
+            continue
+        # `out/vsigns/<sha>.json` 是「已发签的侧文件」（`test_kind_upgrade_pointer_is_the
+        # _issued_sign` 钉的那一格），不是占位；其余"不是签凭据、也不是一条工作区相对
+        # 路径"的串（`lit:000002` / 裸文献号 / 一句"待补"）才是占位。
+        if text.startswith("out/vsigns/") and text.endswith(".json"):
+            continue
+        if IC._is_rel_path(text):
+            continue
+        if IC._CITATION_RE.fullmatch(text) or text.replace("-", "").isdigit():
+            return {"cell": cell, "value": text,
+                    "why": "V 签位填的是编号（不是签凭据）"}
+    if source == "citation":
+        cell = "bits.evidence.reviewed_by.evidence"
+        for name, _raw in IC._sign_cells(row):
+            cell = name
+            break
+        return {"cell": cell, "value": str((ev.get("reviewed_by") or {})),
+                "why": "proof_source=citation（文献侧录入：V 签位填的是文献编号）"}
+    return {}
+
+
+def _sign_state(root: Path, row: Mapping[str, Any], *, reader: Any) -> dict[str, Any]:
+    """这一条命题的「现行稿」有没有真 V 签（三态；唯一读口是 `vsigns.sign_reading`）。"""
+    sid = str(row.get(_id_field()) or "")
+    _key, rel = latest_manuscript(row)
+    out: dict[str, Any] = {"checked": False, "state": "", "why": "", "manuscript": rel,
+                           "proof_sha256": ""}
+    if not rel:
+        out.update(checked=True, state="body_absent",
+                   why="这一行没有手稿路径 ⇒ 没有可比对的正文（不是「没签」，是「没有正文」）")
+        return out
+    path = root / rel
+    if not path.is_file():
+        out.update(checked=False, state="unknown",
+                   why=f"手稿 {rel} 记在台账上、盘上没有 ⇒ 读不到正文（unknown，不折成没签）")
+        return out
+    try:
+        got = reader(root, statement_id=sid, manuscript_path=rel)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来要报成 unknown，不许折成"没有"
+        out.update(checked=False, state="unknown",
+                   why=f"签读口抛异常（{type(exc).__name__}: {exc}）")
+        return out
+    if not isinstance(got, Mapping):
+        out.update(checked=False, state="unknown", why="签读口没有返回读数")
+        return out
+    state = str(got.get("state") or "")
+    out.update(checked=bool(state), state=state or "unknown",
+               why=str(got.get("why") or ""),
+               proof_sha256=str(got.get("sha") or ""))
+    if not state:
+        out.update(checked=False, state="unknown", why="签读口没有给 state")
+    return out
+
+
+def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]], *,
+                     sign_reader: Any = None) -> dict[str, Any]:
+    """逐条判定"这一行进不进目标"，带拒因与三态（纯读）。
+
+    返回::
+
+        {"checked": bool, "problems": [str], "scanned": int,
+         "kept": [stmt_id], "kept_rows": {stmt_id: row},
+         "rejected": [{stmt_id, kind, status, reason, detail, sign_state}],
+         "by_reason": {原因码: 条数}, "unknown": [...],
+         "invariant": {"kept": n, "rejected": n, "scanned": n, "ok": bool}}
+
+    判据顺序 = 业主那句话的顺序：状态 → 猜想 → 占位 → 真签。
+    """
+    root = Path(source_root).expanduser().resolve()
+    if sign_reader is None:
+        from . import vsigns as _VS      # 延迟导入：筛选是低层，避免导入环/贵依赖
+
+        sign_reader = _VS.sign_reading
+    problems: list[str] = []
+    kept: list[str] = []
+    kept_rows: dict[str, Mapping[str, Any]] = {}
+    rejected: list[dict[str, Any]] = []
+    unknown: list[dict[str, str]] = []
+    by_reason: dict[str, int] = {code: 0 for code in REASONS}
+    scanned = 0
+    field = _id_field()
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        scanned += 1
+        sid = str(row.get(field) or "")
+        kind = str(row.get("kind") or "")
+        status = str(row.get("status") or "")
+        record: dict[str, Any] = {"stmt_id": sid, "kind": kind, "status": status}
+
+        def _reject(code: str, detail: str, sign: Mapping[str, Any] | None = None) -> None:
+            record.update(verdict="reject", reason=code, detail=detail)
+            if sign:
+                record["sign_state"] = str(sign.get("state") or "")
+                record["sign_checked"] = bool(sign.get("checked"))
+            rejected.append(record)
+            by_reason[code] = int(by_reason.get(code) or 0) + 1
+            if code == REJECT_SIGN_UNKNOWN:
+                unknown.append({"stmt_id": sid, "why": detail})
+
+        # ① 不可用状态（refuted 单列：业主点名的那一档）
+        if status in S.STATEMENT_UNUSABLE_STATUSES:
+            code = (REJECT_STATUS_REFUTED if status == "refuted"
+                    else REJECT_STATUS_UNUSABLE)
+            _reject(code, f"status={status}（不在册的依据：继承只登记还算数的命题）")
+            continue
+        # ② 猜想
+        if kind == "conjecture":
+            _reject(REJECT_KIND_CONJECTURE, "kind=conjecture（猜想不是已成立的结果）")
+            continue
+        # ③ 非命题行：按设计没有 V 签，状态可用就跟走（见模块 docstring）
+        if kind in NON_PROPOSITION_KINDS:
+            record.update(verdict="inherit", reason=KEPT_NON_PROPOSITION,
+                          detail=f"kind={kind}（非命题行：按设计没有 V 签，状态可用即继承）")
+            kept.append(sid)
+            kept_rows[sid] = row
+            by_reason[KEPT_NON_PROPOSITION] += 1
+            continue
+        # ④ 假 V 签占位
+        placeholder = _placeholder_reading(row)
+        if placeholder:
+            _reject(REJECT_SIGN_PLACEHOLDER,
+                    f"{placeholder['why']}（格 {placeholder['cell']} = "
+                    f"{placeholder['value']}）")
+            continue
+        # ⑤ 真 V 签（唯一读口）
+        sign = _sign_state(root, row, reader=sign_reader)
+        if not sign.get("checked"):
+            _reject(REJECT_SIGN_UNKNOWN, str(sign.get("why") or "签读不出来"), sign)
+            continue
+        if str(sign.get("state") or "") != "signed":
+            _reject(REJECT_NO_REAL_SIGN,
+                    f"签读数 state={sign.get('state')}（{sign.get('why') or '没有真签'}）",
+                    sign)
+            continue
+        record.update(verdict="inherit", reason=KEPT_SIGNED,
+                      detail=("真 V 签：`vsigns.sign_reading` 对现行稿读到 signed"
+                              f"（正文 sha {str(sign.get('proof_sha256') or '')[:12]}…）"),
+                      sign_state="signed", sign_checked=True)
+        kept.append(sid)
+        kept_rows[sid] = row
+        by_reason[KEPT_SIGNED] += 1
+    invariant = {"kept": len(kept), "rejected": len(rejected), "scanned": scanned,
+                 "ok": len(kept) + len(rejected) == scanned}
+    if not invariant["ok"]:
+        problems.append(
+            f"筛选自己坏了：kept {len(kept)} + rejected {len(rejected)} "
+            f"≠ scanned {scanned}（同一个事实两个算法不一致）")
+    return {"checked": not problems, "problems": problems, "scanned": scanned,
+            "kept": kept, "kept_rows": kept_rows, "rejected": rejected,
+            "by_reason": by_reason, "unknown": unknown, "invariant": invariant}
+
+
+# ---------------------------------------------------------------- 行集连带改动
+
+
+def _deep_stmt_refs(obj: Any) -> set[str]:
+    """一段 JSON 里指向 statements 的号（`stmt:` 记号出现在字符串值/字典键，
+    以及 `stmt_id` 那一格的裸号）。"""
+    refs: set[str] = set()
+
+    def _walk(node: Any, key: str = "") -> None:
+        if isinstance(node, Mapping):
+            for k, value in node.items():
+                if isinstance(k, str):
+                    for match in IC._CITATION_RE.finditer(k):
+                        if match.group(1) == "stmt":
+                            refs.add(match.group(2))
+                _walk(value, str(k) if isinstance(k, str) else key)
+            return
+        if isinstance(node, list):
+            for value in node:
+                _walk(value, key)
+            return
+        if isinstance(node, str):
+            for match in IC._CITATION_RE.finditer(node):
+                if match.group(1) == "stmt":
+                    refs.add(match.group(2))
+            if key == "stmt_id" and node.strip().isdigit():
+                refs.add(node.strip())
+
+    _walk(obj)
+    return refs
+
+
+def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *,
+                  root: str | Path) -> dict[str, Any]:
+    """按筛选结果裁七张表（并逐条记"丢了什么、为什么"）。"""
+    kept = {str(x) for x in (triage.get("kept") or [])}
+    out: dict[str, list[dict]] = {table: list(rows or [])
+                                  for table, rows in tables.items()}
+    field = _id_field()
+    out["statements"] = [dict(row) for row in (tables.get("statements") or [])
+                         if str(row.get(field) or "") in kept]
+    # ---- `derived_from[]`（裸号，`_CITATION_RE` 不认它）
+    derived_rows: list[dict[str, Any]] = []
+    for row in out["statements"]:
+        refs = [str(x) for x in (row.get("derived_from") or [])]
+        stale = [x for x in refs if _as_stmt_id(x) not in kept]
+        if stale:
+            row["derived_from"] = [x for x in refs if _as_stmt_id(x) in kept]
+            derived_rows.append({"stmt_id": str(row.get(field) or ""),
+                                 "removed": stale})
+    # ---- dependencies：两端都得在 kept 里
+    deps_kept: list[dict] = []
+    deps_dropped: list[dict[str, Any]] = []
+    deps_unparsed: list[str] = []
+    for row in out.get("dependencies") or []:
+        used = _as_stmt_id(row.get("used_by"))
+        source = _as_stmt_id(row.get("source_stmt_id"))
+        if not used:
+            deps_unparsed.append(str(row.get("dep_id") or ""))
+        if used and used not in kept:
+            deps_dropped.append({"dep_id": str(row.get("dep_id") or ""),
+                                 "reason": "consumer_not_inherited", "stmt_id": used})
+            continue
+        if source and source not in kept:
+            deps_dropped.append({"dep_id": str(row.get("dep_id") or ""),
+                                 "reason": "premise_not_inherited", "stmt_id": source})
+            continue
+        # 行里任何一处 `stmt:`（`label` / `quote` 这些自由文本也算）指到被拒命题 ⇒
+        # 整条丢：留着就是"指向旧号的悬挂引用"，而依赖面的承诺是 0 条。
+        stale_refs = sorted(_deep_stmt_refs(row) - kept)
+        if stale_refs:
+            deps_dropped.append({"dep_id": str(row.get("dep_id") or ""),
+                                 "reason": "references_not_inherited",
+                                 "stmt_ids": stale_refs})
+            continue
+        deps_kept.append(row)
+    out["dependencies"] = deps_kept
+    # ---- relations：`concept_ids[]` / `concept_group_key` 指到被拒命题 ⇒ 整条丢
+    #
+    # 真机 `ode-cdc-p346` 实测：354 条 relations 里有 21 条引到了被拒的定理/猜想
+    # （`verify` 读成 `dangling_concept`）。不裁的话，目标里就带着 21 条指向没搬进来
+    # 的号的边 —— "依赖面 0 悬挂"那条判据只扫 dependencies，会漏掉这一族。
+    relation_kept: list[dict] = []
+    relation_dropped: list[dict[str, Any]] = []
+    for row in out.get("relations") or []:
+        refs = {str(x) for x in (row.get("concept_ids") or []) if str(x).isdigit()}
+        group = str(row.get("concept_group_key") or "")
+        refs |= {part for part in group.split("|") if part.isdigit()}
+        stale = sorted(refs - kept)
+        if stale:
+            relation_dropped.append({"relation_id": str(row.get("relation_id") or ""),
+                                     "reason": "references_not_inherited",
+                                     "stmt_ids": stale})
+            continue
+        relation_kept.append(row)
+    out["relations"] = relation_kept
+    # ---- analysis_reports：引到被拒命题 ⇒ 整份丢（它分析的是不进来的东西）
+    reports_kept: list[dict] = []
+    reports_dropped: list[dict[str, Any]] = []
+    for row in out.get("analysis_reports") or []:
+        refs = _deep_stmt_refs(row)
+        stale = sorted(refs - kept)
+        if stale:
+            reports_dropped.append({"report_id": str(row.get("report_id") or ""),
+                                    "reason": "references_not_inherited",
+                                    "stmt_ids": stale})
+            continue
+        reports_kept.append(row)
+    out["analysis_reports"] = reports_kept
+    # ---- documents：留着（资产），只摘掉指向被拒命题的 citation
+    #
+    # `claims[]` 的规矩是"没有引用的断言不许存在"（`schema.Document.validate` 的 FC-02）。
+    # 一条 claim 的 citations 若全指向被拒命题 ⇒ 这条 claim 本身没有出处了 ⇒ 删掉它
+    # （不是留一条空引用去炸写库）；整份稿删空且不是"空研究稿"那一档 ⇒ 整份丢。
+    citations_removed: list[dict[str, Any]] = []
+    claims_removed: list[dict[str, Any]] = []
+    docs_dropped: list[dict[str, Any]] = []
+    residual: list[dict[str, Any]] = []
+    docs_kept: list[dict] = []
+    for row in out.get("documents") or []:
+        row = dict(row)
+        claims = row.get("claims")
+        kept_claims: list[Any] = []
+        if isinstance(claims, list):
+            for claim in claims:
+                if not isinstance(claim, Mapping):
+                    kept_claims.append(claim)
+                    continue
+                claim = dict(claim)
+                cits = claim.get("citations")
+                if not isinstance(cits, list):
+                    kept_claims.append(claim)
+                    continue
+                kept_cits: list[Any] = []
+                removed_here: list[str] = []
+                for cite in cits:
+                    sid = _as_stmt_id(cite)
+                    if sid and sid not in kept:
+                        removed_here.append(str(cite))
+                        citations_removed.append({
+                            "doc_id": str(row.get("doc_id") or ""),
+                            "claim_id": str(claim.get("claim_id") or ""),
+                            "citation": str(cite)})
+                        continue
+                    kept_cits.append(cite)
+                if cits and not kept_cits:
+                    claims_removed.append({
+                        "doc_id": str(row.get("doc_id") or ""),
+                        "claim_id": str(claim.get("claim_id") or ""),
+                        "removed": removed_here})
+                    continue
+                claim["citations"] = kept_cits
+                kept_claims.append(claim)
+            row["claims"] = kept_claims
+        blank_report = (str(row.get("kind") or "") == "research"
+                        and any(str(x or "").strip()
+                                for x in (row.get("open_problems") or [])))
+        if not kept_claims and not blank_report:
+            docs_dropped.append({"doc_id": str(row.get("doc_id") or ""),
+                                 "reason": "all_claims_reference_not_inherited"})
+            continue
+        docs_kept.append(row)
+        stale_text = sorted(_deep_stmt_refs(row) - kept)
+        if stale_text:
+            residual.append({"doc_id": str(row.get("doc_id") or ""),
+                             "stmt_ids": stale_text})
+    out["documents"] = docs_kept
+    readings = {
+        "statements": {"scanned": int(triage.get("scanned") or 0),
+                       "kept": len(out["statements"]),
+                       "rejected": len(triage.get("rejected") or []),
+                       "by_reason": dict(triage.get("by_reason") or {})},
+        "dependencies": {"scanned": len(tables.get("dependencies") or []),
+                         "kept": len(deps_kept), "dropped": deps_dropped,
+                         "unparsed_used_by": deps_unparsed},
+        "relations": {"scanned": len(tables.get("relations") or []),
+                      "kept": len(relation_kept), "dropped": relation_dropped},
+        "analysis_reports": {"scanned": len(tables.get("analysis_reports") or []),
+                             "kept": len(reports_kept), "dropped": reports_dropped},
+        "documents": {"scanned": len(tables.get("documents") or []),
+                      "kept": len(out["documents"]),
+                      "citations_removed": citations_removed,
+                      "claims_removed": claims_removed,
+                      "dropped": docs_dropped,
+                      "residual_refs": residual},
+        "derived_from": {"rows": derived_rows},
+    }
+    return {"tables": out, "readings": readings}
+
+
+def triage_summary(triage: Mapping[str, Any]) -> dict[str, Any]:
+    """落进继承台账/CLI 的那一小份（够回答"跳过了哪几条、为什么"）。"""
+    return {"scanned": int(triage.get("scanned") or 0),
+            "kept": list(triage.get("kept") or []),
+            "rejected": [dict(one) for one in (triage.get("rejected") or [])],
+            "by_reason": dict(triage.get("by_reason") or {}),
+            "unknown": [dict(one) for one in (triage.get("unknown") or [])],
+            "invariant": dict(triage.get("invariant") or {})}
+
+
+def registrable_closure(source_root: str | Path, *, triage: Mapping[str, Any] | None = None,
+                        sign_reader: Any = None) -> dict[str, Any]:
+    """「继承真正照着搬的那一份闭包」：先按业主口径筛命题台账，再算文件闭包。
+
+    与 `inherit_closure.cited_closure`（源里被引的全部）共用 `_build_closure`：
+    —— 筛选之后文件集只能从留下来的行走，否则会搬进"被拒命题自己的稿与签"。
+    """
+    root = Path(source_root).expanduser().resolve()
+    raw = IC.cited_closure(root)
+    if not raw.get("checked"):
+        return raw
+    tri = (dict(triage) if triage is not None else
+           statement_triage(root, raw["tables"].get("statements") or [],
+                            sign_reader=sign_reader))
+    if not tri.get("checked"):
+        return {"checked": False, "problems": list(tri.get("problems") or []),
+                "root": str(root), "tables": raw.get("tables") or {}, "files": {},
+                "skipped": [], "readings": {"statement_triage": tri},
+                "counters": {}, "triage": tri}
+    filtered = filter_tables(raw["tables"], tri, root=root)
+    closure = IC._build_closure(root, filtered["tables"])
+    closure["triage"] = tri
+    closure["filtered"] = filtered["readings"]
+    closure["readings"]["statement_triage"] = tri
+    closure["readings"]["filtered_out"] = filtered["readings"]
+    closure["readings"]["source_raw"] = {
+        "copied": int((raw.get("readings") or {}).get("copied") or 0),
+        "skipped": int((raw.get("readings") or {}).get("skipped") or 0),
+        "tables": {table: len(rows or []) for table, rows in raw["tables"].items()},
+    }
+    return closure

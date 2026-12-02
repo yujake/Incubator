@@ -353,7 +353,7 @@ SPEC = AgentSpec(
             # 8 条 no_result_topics 是题面式说法（"Ball cube slicing" / "Meyer Pajor sections" /
             # "central hyperplane sections of the l_p ball" / …）。纪律此前只活在手册正文里，
             # A 的职责面（policy）一个字都没写。这一条是提示词引导，不做词表阈值。
-            "**题面式说法不是查询词**：把研究问题原句（「Ball cube slicing」这种题面）直接丢进 "
+            "**题面式说法不是查询词**：把研究问题原句（例如「这个方向有什么结果」这种题面）直接丢进 "
             "`topic` 是题面、不是检索词 —— 它查不到不等于这个方向没有文献。`topic` 写成"
             "**规范术语 + 关键词组合**：去掉题面里的通用词，换成那条路在文献里通行的数学术语 / "
             "定理名 / 作者名（例：`cube slicing`、`hyperplane sections`、`central section`、"

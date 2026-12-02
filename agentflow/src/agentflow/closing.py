@@ -4885,13 +4885,66 @@ ACCEPTANCE_HUMAN_REL = "out/package/ACCEPTANCE.md"
 #: 表上那几个数字的形状（每一格一条正则；认不出的格子不改，见 `refresh_...`）。
 #:
 #: 为什么是正则而不是"按行号改"：表是人写的，行序与措辞都会变；按形状定位是唯一
-#: 不依赖行号的做法。三条都刻意收得很窄（前后各自的字面量都在），认不出就不动。
-_ACCEPTANCE_NUMBER_SHAPES: tuple[tuple[str, str, str], ...] = (
-    # (格子名, 正则（第 1 组是数字）, 人话里那一格叫什么)
+#: 不依赖行号的做法。每条都刻意收得很窄（前后各自的字面量都在），认不出就不动。
+#:
+#: 2026-12-02（R1）：真机 `paper-rewrite-2` 的验收表写着"依赖边 **86** 条"，盘上
+#: `dependencies` 是 **125** 条，而旧表只有三条形状（tex/pdf/数值实验）⇒
+#: `acceptance_numbers_reading` 一个都没认出来，直接 `checked=False`。**"没查成"
+#: 让一个已知会错的数字从收工读数里溜过去**。所以把"这一张表会写的统计数字"补齐：
+#: 依赖边 / 命题数（含概念与非概念两档）/ 各表的行数。`disk` 那一侧从台账现算，
+#: 表上那几个数是同一件事的第二个副本 —— 只许由 `refresh_acceptance_numbers` 改写。
+#:
+#: 每条都是三组：`(前缀)(数字)(后缀)`；后缀可以是空组 `()`，这样"第 N 轮"与
+#: `open findings N` 两种形状共用同一套替换器。同一 `key` 允许多条形状（同一个数字
+#: 在表里出现两次），`refresh` 会把它们**全部**改写，`reading` 逐处比对。
+_ACCEPTANCE_CELLS: tuple[tuple[str, str, str], ...] = (
     ("tex_bytes", r"(main\.tex[`*\s]{0,8})([\d][\d,]*)(\s*B\b)", "`main.tex` 的字节数"),
     ("pdf_bytes", r"(main\.pdf[`*\s]{0,8})([\d][\d,]*)(\s*B\b)", "`main.pdf` 的字节数"),
-    ("experiments", r"(数值实验\s*)(\d+)(\s*条)", "experiments 的行数"),
+    ("experiments", r"(数值实验\s*)([\d][\d,]*)(\s*条)", "experiments 的行数"),
+    ("experiments", r"(experiments[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))",
+     "experiments 的行数"),
+    # 依赖边：正文里两种写法（"依赖边 86 条" / "`dependencies.json`（86 条"）。
+    ("dependencies", r"(依赖边[`*\s]{0,8})([\d][\d,]*)(\s*条)", "依赖边的条数"),
+    ("dependencies", r"(dependencies\.json[`*\s（(]{0,6})([\d][\d,]*)(\s*条)",
+     "`dependencies.json` 的条数"),
+    # 命题数：写作 `statements N 行` / `在册命题 N 条` / `命题 N 条` 都认。
+    ("statements", r"(statements[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))", "`statements` 的行数"),
+    ("statements", r"(在册命题[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))", "在册命题数"),
+    ("statements", r"(?<!非概念)(?<!概念)(命题[`*\s]{0,4})([\d][\d,]*)(\s*(?:行|条))",
+     "命题数"),
+    # 概念 / 定义行（非命题类）—— 它先于 "命题 N 条" 被认；`kind=concept` 前缀可省。
+    ("statements_concept",
+     r"((?:kind=concept[`*\s]{0,6})?(?:概念|定义)行[`*\s]{0,4})([\d][\d,]*)(\s*(?:行|条))",
+     "概念 / 定义行数"),
+    ("statements_nonconcept",
+     r"(非概念(?:命题|行)[`*\s]{0,4})([\d][\d,]*)(\s*(?:行|条))", "非概念命题数"),
+    ("literature", r"(literature[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))", "`literature` 的行数"),
+    ("relations", r"(relations[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))", "`relations` 的行数"),
+    ("documents", r"(documents[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))", "`documents` 的行数"),
+    ("attack_plans", r"(attack_plans[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))",
+     "`attack_plans` 的行数"),
+    ("research_questions", r"(research_questions[`*\s]{0,6})([\d][\d,]*)(\s*(?:行|条))",
+     "`research_questions` 的行数"),
+    # 审校那一句：「第 2 轮裁决 … （open findings 15, error 3）」
+    ("review_rounds", r"(第\s*)(\d+)(\s*轮)", "审校轮次"),
+    ("open_findings", r"(open(?:\s*findings)?\s*)(\d+)()", "open findings 条数"),
+    ("open_errors", r"(error\s*)(\d+)()", "open 里 error 那一档"),
 )
+
+#: 兼容旧名（本文件内部/旧判据可能按这个名字取形状表）。
+_ACCEPTANCE_NUMBER_SHAPES = _ACCEPTANCE_CELLS
+
+#: 三态里"这一格没查成"的落盘字面量（refresh 在台账读不到时写它，绝不保留旧值）。
+ACCEPTANCE_UNKNOWN = "没查成"
+
+
+def _unknown_pattern(pattern: str) -> str:
+    """把一条"数字"正则改写成"没查成"正则（同一个位置，仍三组）。"""
+    for numeric in (r"([\d][\d,]*)", r"(\d+)"):
+        if numeric in pattern:
+            return pattern.replace(numeric, f"({ACCEPTANCE_UNKNOWN})", 1)
+    return pattern
+
 
 
 def acceptance_disk_numbers(store: Any, *, project_dir: str = "") -> dict[str, Any]:
@@ -4903,14 +4956,20 @@ def acceptance_disk_numbers(store: Any, *, project_dir: str = "") -> dict[str, A
     |---|---|---|
     | `tex_bytes` / `pdf_bytes` | `<项目>/out/package/main.{tex,pdf}` 的文件大小 | `None` |
     | `experiments` | `experiments` 的行数 | `None` + problem |
+    | `dependencies` / `statements` / `literature` / `relations` / `documents` / `attack_plans` / `research_questions` | 对应台账的行数 | `None` + problem |
+    | `statements_concept` / `statements_nonconcept` | `statements.kind ∈ STATEMENT_NON_PROPOSITION_KINDS` 的拆分 | `None` |
     | `review_rounds` / `verdict` / `status` | `documents` 里轮次最大的那一行 | `None` |
     | `open_findings` / `open_errors` | `review_findings` 里 `status=open` 的条数（按 level 分档） | `None` |
 
-    `checked` 是"这三组里至少有一组读成了"；`problems` 逐条点名哪一组没读成
+    `checked` 是"这几组里至少有一组读成了"；`problems` 逐条点名哪一组没读成
     ——"没读成"绝不折成 0（0 是一个真数字：0 条实验、0 条 open）。
     """
     out: dict[str, Any] = {"checked": False, "project_dir": project_dir,
                            "tex_bytes": None, "pdf_bytes": None, "experiments": None,
+                           "dependencies": None, "statements": None,
+                           "statements_concept": None, "statements_nonconcept": None,
+                           "literature": None, "relations": None, "documents": None,
+                           "attack_plans": None, "research_questions": None,
                            "review_rounds": None, "review_verdict": "",
                            "document_status": "", "open_findings": None,
                            "open_errors": None, "problems": [], "why": ""}
@@ -4926,10 +4985,32 @@ def acceptance_disk_numbers(store: Any, *, project_dir: str = "") -> dict[str, A
             out[key] = int(path.stat().st_size)
         except OSError as exc:
             out["problems"].append(f"`{name}` 读不到大小（{type(exc).__name__}: {exc}）")
+
+    def _count(key: str, table: str) -> None:
+        """某张台账的行数（三态：读不到 ⇒ `None` + problem，不是 0 行）。"""
+        try:
+            out[key] = len(list(store.rows(table)))
+        except Exception as exc:  # noqa: BLE001 —— 读不到 ≠ 0 行
+            out["problems"].append(
+                f"`{table}` 读不出来（{type(exc).__name__}: {exc}）")
+
+    for _key, _table in (
+            ("experiments", "experiments"), ("dependencies", "dependencies"),
+            ("literature", "literature"), ("relations", "relations"),
+            ("documents", "documents"), ("attack_plans", "attack_plans"),
+            ("research_questions", "research_questions")):
+        _count(_key, _table)
     try:
-        out["experiments"] = len(list(store.rows("experiments")))
-    except Exception as exc:  # noqa: BLE001 —— 读不到 ≠ 0 条
-        out["problems"].append(f"`experiments` 读不出来（{type(exc).__name__}: {exc}）")
+        _stmts = [dict(r) for r in store.rows("statements")]
+    except Exception as exc:  # noqa: BLE001
+        _stmts = None
+        out["problems"].append(f"`statements` 读不出来（{type(exc).__name__}: {exc}）")
+    if _stmts is not None:
+        out["statements"] = len(_stmts)
+        _non = [r for r in _stmts
+                if str(r.get("kind") or "") in S.STATEMENT_NON_PROPOSITION_KINDS]
+        out["statements_concept"] = len(_non)
+        out["statements_nonconcept"] = len(_stmts) - len(_non)
     try:
         docs = [dict(r) for r in store.rows("documents")]
     except Exception as exc:  # noqa: BLE001
@@ -4955,46 +5036,43 @@ def acceptance_disk_numbers(store: Any, *, project_dir: str = "") -> dict[str, A
     out["open_findings"] = len(opened)
     out["open_errors"] = sum(1 for r in opened
                              if str(r.get("level") or "").lower() == "error")
-    out["checked"] = any(out[k] is not None for k in
-                         ("tex_bytes", "pdf_bytes", "experiments", "review_rounds"))
+    out["checked"] = any(out[k] is not None for k in (
+        "tex_bytes", "pdf_bytes", "experiments", "review_rounds",
+        "dependencies", "statements", "statements_concept",
+        "statements_nonconcept", "literature", "relations", "documents",
+        "attack_plans", "research_questions"))
     if not out["checked"]:
-        out["why"] = "；".join(out["problems"]) or "三组现读数一组都没读成"
+        out["why"] = "；".join(out["problems"]) or "现读数一组都没读成"
     return out
 
 
 def acceptance_numbers_from_text(text: Any) -> dict[str, Any]:
     """从验收表正文里认出那几个数字（认不出 ⇒ 该格 `None`，不猜）。
 
-    返回 `{tex_bytes, pdf_bytes, experiments, review_rounds, open_findings,
-    open_errors, located}`：`located` 是认得出来的格子名清单（"改了哪几格"由它回答）。
+    返回 `{<cell>: <int|None>, ..., "located": [...], "occurrences": [...],
+    "unknown": [...]}`。
+
+    `occurrences` 逐处给 `{cell, value, unknown}`：同一个数字在表里可以出现两次
+    （例如"依赖边 86 条"与"`dependencies.json`（86 条"），逐处比对才抓得住
+    "改了一处、漏了另一处"。`unknown` 是表上已经写着"没查成"的格子
+    （台账读不到时 `refresh` 会写它 —— 它不许被当成"一致"也不许被当成旧值）。
     """
     raw = str(text or "")
-    out: dict[str, Any] = {"tex_bytes": None, "pdf_bytes": None, "experiments": None,
-                           "review_rounds": None, "open_findings": None,
-                           "open_errors": None, "located": []}
-    for key, pattern, _label in _ACCEPTANCE_NUMBER_SHAPES:
-        found = re.search(pattern, raw)
-        if found:
+    out: dict[str, Any] = {"located": [], "occurrences": [], "unknown": []}
+    for key, _pattern, _label in _ACCEPTANCE_CELLS:
+        out.setdefault(key, None)
+    for key, pattern, _label in _ACCEPTANCE_CELLS:
+        for found in re.finditer(pattern, raw):
             try:
-                out[key] = int(str(found.group(2)).replace(",", ""))
-                out["located"].append(key)
+                value = int(str(found.group(2)).replace(",", ""))
             except (TypeError, ValueError):
-                # 这一格是读数：正则命中了但数字解析不出来 ⇒ 留空（不猜），
-                # 由 `located` 的缺席如实体现"没读到"，不是"读到了 0"。
-                pass
-    # 审校那一句：「第 2 轮裁决 … （open findings 15，error 3）」
-    rounds = re.search(r"(第\s*)(\d+)(\s*轮)", raw)
-    if rounds:
-        out["review_rounds"] = int(rounds.group(2))
-        out["located"].append("review_rounds")
-    opened = re.search(r"(open(?:\s*findings)?\s*)(\d+)", raw)
-    if opened:
-        out["open_findings"] = int(opened.group(2))
-        out["located"].append("open_findings")
-    errors = re.search(r"(error\s*)(\d+)", raw)
-    if errors:
-        out["open_errors"] = int(errors.group(2))
-        out["located"].append("open_errors")
+                continue
+            out[key] = value if out.get(key) is None else out[key]
+            out["located"].append(key)
+            out["occurrences"].append({"cell": key, "value": value, "unknown": False})
+        if re.search(_unknown_pattern(pattern), raw):
+            out["unknown"].append(key)
+            out["occurrences"].append({"cell": key, "value": None, "unknown": True})
     return out
 
 
@@ -5017,7 +5095,8 @@ def acceptance_numbers_reading(store: Any, *, project_dir: str = "") -> dict[str
     """
     path = _acceptance_human_path(store, project_dir)
     out: dict[str, Any] = {"checked": False, "path": str(path), "drift": [],
-                           "compared": [], "written": {}, "disk": {}, "why": ""}
+                           "compared": [], "written": {}, "disk": {}, "cells": [],
+                           "unknown": [], "why": ""}
     if not path.is_file():
         out["why"] = f"验收表不在盘上（`{ACCEPTANCE_HUMAN_REL}`）⇒ 没有可比的数字（不是「一致」）"
         return out
@@ -5033,27 +5112,42 @@ def acceptance_numbers_reading(store: Any, *, project_dir: str = "") -> dict[str
         return out
     written = acceptance_numbers_from_text(text)
     out["written"] = dict(written)
-    labels = {key: label for key, _p, label in _ACCEPTANCE_NUMBER_SHAPES}
-    labels.update({"review_rounds": "审校轮次", "open_findings": "open findings 条数",
-                   "open_errors": "open 里 error 那一档"})
-    for key in ("tex_bytes", "pdf_bytes", "experiments", "review_rounds",
-                "open_findings", "open_errors"):
-        mine = written.get(key)
-        if mine is None or disk.get(key) is None:
+    labels = {key: label for key, _p, label in _ACCEPTANCE_CELLS}
+    out["unknown"] = []
+    cells: list[dict[str, Any]] = []
+    for occ in written.get("occurrences") or ():
+        key = str(occ.get("cell") or "")
+        mine = occ.get("value")
+        disk_val = disk.get(key)
+        # 三态：表上写着「没查成」或台账那一格读不到 ⇒ unknown（不是 drift、不是一致）。
+        if occ.get("unknown") or disk_val is None:
+            if key not in out["unknown"]:
+                out["unknown"].append(key)
+            cells.append({"cell": key, "label": labels.get(key) or key,
+                          "written": mine, "disk": disk_val, "state": "unknown"})
             continue
-        out["compared"].append(key)
-        if int(mine) != int(disk[key]):
+        if key not in out["compared"]:
+            out["compared"].append(key)
+        if int(mine) != int(disk_val):
             out["drift"].append({"cell": key, "label": labels.get(key) or key,
-                                 "written": int(mine), "disk": int(disk[key])})
-    out["checked"] = True
-    out["why"] = ("查过了：表上这几格与盘上一致（比了 "
-                  f"{len(out['compared'])} 格）" if not out["drift"]
-                  else f"查过了：表上 {len(out['drift'])} 格的数字与盘上不一致")
+                                 "written": int(mine), "disk": int(disk_val)})
+        cells.append({"cell": key, "label": labels.get(key) or key,
+                      "written": int(mine), "disk": int(disk_val),
+                      "state": ("match" if int(mine) == int(disk_val) else "drift")})
+    out["cells"] = cells
+    out["checked"] = bool(out["compared"])
     if not out["compared"]:
-        out["checked"] = False
-        out["why"] = ("验收表上那几个数字一个都没认出来 ⇒ 没查成（不是「一致」）；"
-                      f"认得出来的形状写在 `_ACCEPTANCE_NUMBER_SHAPES`，"
-                      f"表里现有的格：{sorted(written.get('located') or [])}")
+        out["why"] = ("没查成：表上那几格都读不到台账现值"
+                      + (f"（{out['unknown']} 记为 unknown，不是旧值）"
+                         if out["unknown"] else "")
+                      + f"；认得出来的形状：{sorted(written.get('located') or [])}")
+        return out
+    bits = [("查过了：表上这几格与台账现算一致"
+             f"（比了 {len(out['compared'])} 格）") if not out["drift"]
+            else f"查过了：表上 {len(out['drift'])} 处的数字与台账现算不一致"]
+    if out["unknown"]:
+        bits.append(f"{len(out['unknown'])} 格没查成（{out['unknown']}）⇒ unknown，不印旧值")
+    out["why"] = "；".join(bits)
     return out
 
 
@@ -5062,9 +5156,9 @@ def refresh_acceptance_numbers(store: Any, *, project_dir: str = "") -> dict[str
 
     ## 只改它认得出的格子
 
-    `_ACCEPTANCE_NUMBER_SHAPES` 那三条 + 审校那一句，逐格替换；认不出的格子一个字节
-    都不动，并在 `skipped` 里点名 —— "没改"与"改了但一样"必须分得开（否则下一次读的人
-    以为对齐过了）。
+    `_ACCEPTANCE_CELLS` 里的每一条形状，逐处替换；认不出的格子一个字节都不动，并在
+    `skipped` 里点名 —— "没改"与"改了但一样"必须分得开（否则下一次读的人以为对齐过了）。
+    同一个数字在表里出现两次（"依赖边 N 条"与"`dependencies.json`（N 条"）时**两处都改**。
 
     ## 三态
 
@@ -5075,7 +5169,7 @@ def refresh_acceptance_numbers(store: Any, *, project_dir: str = "") -> dict[str
     path = _acceptance_human_path(store, project_dir)
     out: dict[str, Any] = {"checked": False, "path": str(path), "changed": False,
                            "cells": [], "before": {}, "after": {}, "skipped": [],
-                           "why": ""}
+                           "unknown_cells": [], "why": ""}
     if not path.is_file():
         out["why"] = f"验收表不在盘上（`{ACCEPTANCE_HUMAN_REL}`）⇒ 没有可改的表"
         return out
@@ -5091,44 +5185,45 @@ def refresh_acceptance_numbers(store: Any, *, project_dir: str = "") -> dict[str
         return out
     before = acceptance_numbers_from_text(text)
     new_text = text
-    for key, pattern, label in _ACCEPTANCE_NUMBER_SHAPES:
+    unknown_cells: list[str] = []
+    for key, pattern, label in _ACCEPTANCE_CELLS:
         want = disk.get(key)
-        if want is None:
-            out["skipped"].append({"cell": key, "why": "盘上这一格读不到 ⇒ 不改"})
-            continue
-        if re.search(pattern, new_text) is None:
+        found_num = re.search(pattern, new_text) is not None
+        found_unknown = re.search(_unknown_pattern(pattern), new_text) is not None
+        if not found_num and not found_unknown:
             out["skipped"].append({"cell": key, "why": f"表上认不出「{label}」那一格 ⇒ 不改"})
             continue
-        new_text = re.sub(pattern,
-                          lambda m, _w=int(want): f"{m.group(1)}{_w}{m.group(3)}",
-                          new_text, count=1)
-    # 审校那一句（轮次 / open 条数 / error 条数）：三格各自定位、各自改。
-    # 三条形状的组数不同（轮次那条多一个"轮"字），所以各自一个替换器，不硬凑一个。
-    for key, pattern, label, rebuild in (
-            ("review_rounds", r"(第\s*)(\d+)(\s*轮)", "审校轮次",
-             lambda m, w: f"{m.group(1)}{w}{m.group(3)}"),
-            ("open_findings", r"(open(?:\s*findings)?\s*)(\d+)", "open findings 条数",
-             lambda m, w: f"{m.group(1)}{w}"),
-            ("open_errors", r"(error\s*)(\d+)", "open 里 error 那一档",
-             lambda m, w: f"{m.group(1)}{w}")):
-        want = disk.get(key)
         if want is None:
-            out["skipped"].append({"cell": key, "why": "盘上这一格读不到 ⇒ 不改"})
+            # 三态：台账读不到 ⇒ 写"没查成"，**不保留旧值**（旧值是最危险的那一种假）。
+            unknown_cells.append(key)
+            if found_num:
+                new_text = re.sub(
+                    pattern,
+                    lambda m: f"{m.group(1)}{ACCEPTANCE_UNKNOWN}{m.group(3)}",
+                    new_text)
             continue
-        if re.search(pattern, new_text) is None:
-            out["skipped"].append({"cell": key, "why": f"表上认不出「{label}」那一格 ⇒ 不改"})
-            continue
-        new_text = re.sub(pattern, lambda m, _w=int(want), _r=rebuild: _r(m, _w),
-                          new_text, count=1)
+        if found_num:
+            new_text = re.sub(
+                pattern,
+                lambda m, _w=int(want): f"{m.group(1)}{_w}{m.group(3)}",
+                new_text)
+        if found_unknown:
+            new_text = re.sub(
+                _unknown_pattern(pattern),
+                lambda m, _w=int(want): f"{m.group(1)}{_w}{m.group(3)}",
+                new_text)
     after = acceptance_numbers_from_text(new_text)
-    out["before"] = {k: before.get(k) for k in
-                     ("tex_bytes", "pdf_bytes", "experiments", "review_rounds",
-                      "open_findings", "open_errors")}
-    out["after"] = {k: after.get(k) for k in out["before"]}
+    all_keys = list(dict.fromkeys(key for key, _p, _l in _ACCEPTANCE_CELLS))
+    out["before"] = {k: before.get(k) for k in all_keys}
+    out["after"] = {k: after.get(k) for k in all_keys}
+    out["unknown_cells"] = sorted(set(unknown_cells))
     out["changed"] = new_text != text
     out["checked"] = True
     if not out["changed"]:
         out["why"] = "查过了：表上那几个数字已经是盘上现读值（一个字节都没改）"
+        if out["unknown_cells"]:
+            out["why"] += (f"；有 {len(out['unknown_cells'])} 格台账读不到，"
+                           f"表上写着「{ACCEPTANCE_UNKNOWN}」")
         return out
     try:
         _atomic_replace_text(path, new_text)
@@ -5136,10 +5231,14 @@ def refresh_acceptance_numbers(store: Any, *, project_dir: str = "") -> dict[str
         out.update(checked=False, changed=False,
                    why=f"验收表没写成（{type(exc).__name__}: {exc}）⇒ 还是旧的那一版")
         return out
-    out["cells"] = [k for k in out["before"] if before.get(k) != after.get(k)]
+    out["cells"] = [k for k in all_keys if before.get(k) != after.get(k)]
     out["why"] = ("查过了：把表上这几格的数字改成了盘上现读值（"
-                  + "、".join(f"{k}: {before.get(k)} → {after.get(k)}" for k in out["cells"])
+                  + "、".join(f"{k}: {before.get(k)} → {after.get(k)}"
+                             for k in out["cells"])
                   + "）")
+    if out["unknown_cells"]:
+        out["why"] += (f"；另有 {len(out['unknown_cells'])} 格台账读不到 ⇒ 写成"
+                       f"「{ACCEPTANCE_UNKNOWN}」（不保留旧值）")
     return out
 
 
@@ -5148,6 +5247,105 @@ def _atomic_replace_text(path: Path, text: str) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(text, encoding="utf-8", newline="\n")
     os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- 交付表落盘（唯一写口）
+#
+# 2026-12-02（R1/R2）：`out/package/ACCEPTANCE.md` 上的统计数字与 `out/package/LIT.md`
+# 此前都是"模型手抄" —— 抄错、抄旧都没有判据会红。这里给一个**框架侧**的落盘口：
+#
+#   - `refresh_acceptance_numbers`：表上那几格数字改成台账现算（读不到写"没查成"）；
+#   - `litmd.write_lit_md`：从 `literature` 台账逐行渲染 LIT.md（唯一生产者）。
+#
+# 它**不**被 `check_closing` 调用（收工门仍然只读，这条纪律不改）；调用点是
+# `conductor.closing`（M 收工那一刻 = "落表时"）与 `doc.write_mapping`（论文包落盘时）。
+# 两个入口都幂等：已经对齐 ⇒ `changed=False`，一个字节都不写。
+
+def document_status_reading(store: Any) -> dict[str, Any]:
+    """每份稿件的 `status`：盘上写的 vs 由事实推的（只读；三态）。
+
+    口径只有一处：`docstatus.derive_document_status`（findings + 签名 + 放弃标记）。
+    这一格只报**不一致**，不改盘：改写发生在 H 的写口（`review_tools._set_doc_status`）。
+    为什么还要读：真机 paper-rewrite-2 的"两行互相否定"说明盘上的 `status` 可以比事实
+    旧 —— 收工读数必须让"旧的那一行"现形，而不是让门继续读它。
+    """
+    out: dict[str, Any] = {"checked": False, "count": 0, "rows": [],
+                           "changed": [], "reason": "", "why": ""}
+    if store is None:
+        out["why"] = "没有工作区 ⇒ 稿件状态没查成（不是「没有稿件」）"
+        return out
+    try:
+        docs = [dict(r) for r in store.rows("documents")]
+    except Exception as exc:  # noqa: BLE001
+        out["why"] = f"`documents` 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
+        return out
+    from . import docstatus as _DS
+
+    for row in docs:
+        did = str(row.get("doc_id") or "")
+        got = _DS.derive_document_status(store, did, row=row)
+        one = {"doc_id": did, "stored": str(row.get("status") or ""),
+               "derived": got.get("status"), "state": got.get("state") or "",
+               "checked": bool(got.get("checked")), "facts": dict(got.get("facts") or {}),
+               "reason": str(got.get("reason") or "")}
+        out["rows"].append(one)
+        if one["checked"] and one["derived"] and one["derived"] != one["stored"]:
+            out["changed"].append(one)
+    out["checked"] = True
+    out["count"] = len(out["rows"])
+    if not out["count"]:
+        out["reason"] = "查过了：`documents` 0 行（没有稿件可判）"
+    elif out["changed"]:
+        head = "、".join(f"{x['doc_id']} {x['stored']}→{x['derived']}"
+                        for x in out["changed"][:6])
+        out["reason"] = (f"有 {len(out['changed'])} 份稿件的盘上状态与事实不符（{head}）"
+                         "⇒ 以事实为准（H 下一次写口会改正；读侧一律用推出来的那一档）")
+    else:
+        out["reason"] = f"查过了：{out['count']} 份稿件的状态与事实一致"
+    return out
+
+
+def land_human_readables(store: Any, *, project_dir: str = "") -> dict[str, Any]:
+    """把两份人读交付表从台账落盘（唯一写口；三态）。
+
+    幂等：已经对齐的不写。`checked=False` ⇒ 两样都没查成，调用方不许把它读成
+    "表已经对齐"。这一个函数不参与 `check_closing`（门只读）。
+    """
+    from . import litmd as _LIT
+
+    out: dict[str, Any] = {"checked": False, "acceptance_numbers": {},
+                           "lit_md": {}, "why": ""}
+    if store is None:
+        out["why"] = "没有工作区 ⇒ 两份交付表都没落成"
+        return out
+    try:
+        out["acceptance_numbers"] = refresh_acceptance_numbers(
+            store, project_dir=project_dir)
+    except Exception as exc:  # noqa: BLE001 —— 一处坏不许带走另一处
+        out["acceptance_numbers"] = {
+            "checked": False, "why": f"验收表没落成（{type(exc).__name__}: {exc}）"}
+    try:
+        root = str(getattr(store, "root", "") or "")
+        if root:
+            out["lit_md"] = _LIT.write_lit_md(
+                store, Path(resolve_under_workspace(store, str(project_dir or "."))))
+        else:
+            out["lit_md"] = {"checked": False, "written": False,
+                             "why": "没有工作区根 ⇒ LIT.md 没落成"}
+    except Exception as exc:  # noqa: BLE001
+        out["lit_md"] = {"checked": False, "written": False,
+                         "why": f"LIT.md 没落成（{type(exc).__name__}: {exc}）"}
+    acc = dict(out["acceptance_numbers"] or {})
+    lit = dict(out["lit_md"] or {})
+    out["checked"] = bool(acc.get("checked") or lit.get("checked"))
+    if not out["checked"]:
+        out["why"] = "；".join(x for x in (str(acc.get("why") or ""),
+                                           str(lit.get("why") or "")) if x)
+    else:
+        out["why"] = "；".join(x for x in (
+            f"验收表：{acc.get('why') or '没查成'}",
+            f"LIT.md：{lit.get('why') or '没查成'}") if x)
+    return out
 
 
 def _literature_unprocessed_reasons(store: Any) -> dict[str, Any]:
@@ -6726,6 +6924,19 @@ class ClosingReport:
                    + (f"；unknown={self.unknowns}" if self.unknowns else "")
                    + (f"；na={[k for k, v in self.status.items() if v == 'na']}"
                       if any(v == "na" for v in self.status.values()) else ""))
+        # 「够票未落签」那一档（P2 / G15，2026-12-02）：只在真的 >0 时念，逐号前 5。
+        # 为什么必须进这一行：真机 8/10 条无签是"V 票已够、签文件没写盘"的框架事故，
+        # 而这一行此前只念"10 条既无签也未放弃"⇒ 读的人只会当 B 欠活、没人查签发。
+        _su = self.readings.get("statements_unsigned") or {}
+        un_note = ""
+        if isinstance(_su, Mapping) and _su.get("checked") \
+                and int(_su.get("unissued_count") or 0):
+            _ui_ids = [str(one.get("stmt_id") or "")
+                       for one in (_su.get("unissued") or ())][:5]
+            un_note = (f"；**够票未落签** {int(_su['unissued_count'])} 条"
+                       f"（{'、'.join(i for i in _ui_ids if i)}"
+                       f"{'…' if int(_su['unissued_count']) > len(_ui_ids) else ''}；"
+                       "V 票已够而签文件没写盘 ⇒ 框架事故，不用重送审；读数，不拦门）")
         # 子产出处理那一格（业主裁定：父必须处理子代理的产出）：只在真的没处理时
         # 往这句话里加一句 —— 它是读数不是判据，所以既不影响 `m_says_done`，
         # 也不给"这一格没查成/没有对象"的寻常日子加噪声（三态仍在 `readings` 里）。
@@ -6809,10 +7020,23 @@ class ClosingReport:
                              + ("拦门：正文引了在册命题而依赖面 0 行"
                                 if _gate_state == "fail" else "读数（这一格闸没查成）")
                              + "）")
+        # 稿件状态那一格（G5，2026-12-02）：盘上写的与事实不一致时念一句（读数，不拦门）。
+        _ds = self.readings.get("document_status") or {}
+        ds_note = ""
+        if isinstance(_ds, Mapping) and _ds.get("checked") and _ds.get("changed"):
+            ds_note = (f"；**稿件状态与事实不符** {len(_ds.get('changed') or [])} 份"
+                       "（H 下一次写口会改正；读侧以事实为准，读数不拦门）")
+        # 验收表上那几个数字（R1）：表与台账现算不一致时念一句（读数，不拦门）。
+        _acc = self.readings.get("acceptance_numbers") or {}
+        acc_note = ""
+        if isinstance(_acc, Mapping) and _acc.get("checked") and _acc.get("drift"):
+            acc_note = (f"；**验收表数字与台账不符** {len(_acc.get('drift') or [])} 处"
+                        f"（{sorted({str(x.get('cell')) for x in _acc['drift']})}；"
+                        "收工前会按台账改写，读数不拦门）")
         if not self.m_verdict:
             return (head + f"收工门：{machine} —— M 没有提交自己的判据（它按自己列的任务列表判"
-                    f"『活做完了没有』）⇒ `m_says_done=false`{sum_note}{ros_note}{cc_note}"
-                    f"{map_note}{dep_note}")
+                    f"『活做完了没有』）⇒ `m_says_done=false`{un_note}{sum_note}{ros_note}"
+                    f"{cc_note}{map_note}{dep_note}{ds_note}{acc_note}")
         tasks = [t for t in (self.m_verdict.get("tasks") or []) if isinstance(t, Mapping)]
         done = sum(1 for t in tasks if str(t.get("state") or "") == "done")
         list_note = f"；任务列表 {done}/{len(tasks)} done" if tasks else "；任务列表：没提交"
@@ -6823,8 +7047,8 @@ class ClosingReport:
         gap_note = (f"；没上报的项：{[x.get('what') for x in gaps]}" if gaps else "")
         return (head + f"收工门：M 判「我这一趟的活{met}」⇒ m_says_done={self.m_says_done}"
                 f"（机器口径 can_close={self.can_close}，{self.can_close_reason or '已接线'}"
-                f"{machine}{list_note}{tail}{gap_note}{sum_note}{ros_note}{cc_note}"
-                f"{map_note}{dep_note}）")
+                f"{machine}{list_note}{tail}{gap_note}{un_note}{sum_note}{ros_note}{cc_note}"
+                f"{map_note}{dep_note}{ds_note}{acc_note}）")
 
 
 # ------------------------------------------------------------------ 各条实现
@@ -8838,6 +9062,18 @@ def statements_unsigned_reading(store: Any, *, now: str = "") -> dict[str, Any]:
     读不出来按"不是占位"处理（宁可欠签，不许静默放过）。没有占位又没真签的行
     照旧进 `rows`（负控不放宽）。
 
+    ## `unissued` 与 `never_submitted` 单列（P2 / G15，2026-12-02）
+
+    这两档都在 `rows` / `count` 里（无签就是无签，门强度一格不改），但处置相反：
+
+    - `unissued`（够票 ≥need、签文件缺 ⇒ 签发那一步没写盘）是**框架事故**：
+      查签发为什么没落、补写签文件按 sha 认领，**不用重送审**；
+    - `never_submitted`（一次都没送过 V）才要补送 V。
+
+    改前收工摘要只念总数，读的人只能当"B 欠活"（真机 8/10 是前者、已悬 21 小时）。
+    所以各单列 `unissued` / `unissued_count` 与 `never_submitted` /
+    `never_submitted_count`，`reason` 里也各说一句。
+
     ## 每一行给的读数
 
     `stmt_id` / `class` / `last_verdict`（最近那一签的结论词，没有就是空串）/
@@ -8908,6 +9144,22 @@ def statements_unsigned_reading(store: Any, *, now: str = "") -> dict[str, Any]:
     #: 收工门不再读签拦收工，但这几份稿仍然要逐份点得出名（族 / 号 / sha / 为什么没签）。
     out["unsigned_manuscripts"] = unsigned_manuscripts_from(out["rows"])
     out["unsigned_manuscripts_count"] = len(out["unsigned_manuscripts"])
+    #: ---- P2 / G15（2026-12-02）：`unissued` 与 `never_submitted` 各单列一栏 ------
+    #:
+    #: `by_class` 里本来就有这两档，但它们混在 `count` 里：收工摘要只念"10 条无签"，
+    #: 读的人只会当"B 欠活"。真机 `projects/paper-rewrite-3` 现盘是 8 条 `unissued`
+    #: （V 的票 3/3 干净、`out/vsigns/<sha>.json` 没写盘 ⇒ 框架事故，已悬 21 小时）
+    #: 与 2 条 `never_submitted`（一次都没送过 V）。两档的处置相反：前者查签发那一步
+    #: 为什么没写盘（不用重送审），后者才要补送 V。所以各点各的名。
+    #: 判据不改：两档仍然都在 `rows` / `count` 里（无签就是无签，门强度不变）。
+    _unissued = [one for one in out["rows"]
+                 if str(one.get("class") or "") == "unissued"]
+    out["unissued"] = _unissued
+    out["unissued_count"] = len(_unissued)
+    _never = [one for one in out["rows"]
+              if str(one.get("class") or "") == "never_submitted"]
+    out["never_submitted"] = _never
+    out["never_submitted_count"] = len(_never)
     cited_rows = list(out.get("cited_placeholder") or [])
     out["cited_placeholder_count"] = len(cited_rows)
     out["hard_to_prove_count"] = len(out.get("hard_to_prove") or [])
@@ -8930,6 +9182,16 @@ def statements_unsigned_reading(store: Any, *, now: str = "") -> dict[str, Any]:
         out["reason"] += (f"；其中 {len(_snb)} 条是「签在、判决地址对得上、但签不背书这一行」"
                           f"（单列 `sign_does_not_back_the_row`：凭据复算通过、V 没做错，"
                           "不是「没送过 V」）")
+    #: P2 / G15：两档各报各的（`unissued` 是框架事故、`never_submitted` 才要补送 V）。
+    if _unissued:
+        out["reason"] += (f"；其中 {len(_unissued)} 条是「够票未落签」"
+                          "（V 的票已够、签文件没写盘 ⇒ 框架事故，不是 B 欠活、"
+                          f"不用重送审；逐号：{'、'.join(str(x.get('stmt_id')) for x in _unissued[:5])}"
+                          f"{'…' if len(_unissued) > 5 else ''}）")
+    if _never:
+        out["reason"] += (f"；另有 {len(_never)} 条一次都没送过 V"
+                          f"（逐号：{'、'.join(str(x.get('stmt_id')) for x in _never[:5])}"
+                          f"{'…' if len(_never) > 5 else ''}）")
     return out
 
 
@@ -9218,7 +9480,9 @@ def statements_unoptimized_reading(store: Any) -> dict[str, Any]:
     from . import verifications as _VR
 
     out: dict[str, Any] = {"checked": False, "count": 0, "scanned": 0,
-                           "by_class": {}, "rows": [], "problems": [], "reason": "",
+                           "by_class": {}, "by_origin": {}, "columns": {},
+                           "rows": [], "problems": [], "reason": "",
+                           "proofs_total": 0, "washed_count": 0,
                            "hard_to_prove": [], "hard_to_prove_count": 0}
     rows, why = _statement_rows(store)
     if rows is None:
@@ -9262,9 +9526,11 @@ def statements_unoptimized_reading(store: Any) -> dict[str, Any]:
             cls = "unoptimized_from_f"
         else:
             cls = "unoptimized_source_not_recorded"
+        out["proofs_total"] = int(out["proofs_total"]) + len(proofs_now)
         for no, text in proofs_now:
             state = _EB.optimized_state(row, no)
             if state == "true":
+                out["washed_count"] = int(out["washed_count"]) + 1
                 continue
             # 「难以自证」（2026-11-13）：优化已经做过、结论是证不出来 ⇒ 它不是「等洗」。
             # 单列一档（不进三档、不进 `count`），并保持"三档之和 == 逐条数"不变式。
@@ -9280,6 +9546,7 @@ def statements_unoptimized_reading(store: Any) -> dict[str, Any]:
             out["rows"].append({
                 "stmt_id": sid, "kind": kind, "class": cls, "proof_no": int(no),
                 "optimized": state, "source": source or "(未记录)",
+                "origin": str(row.get("origin") or ""),
                 "proof_chars": len(str(text or "").strip()),
                 "why": ("这一份还没有洗过（" + ("记着未优化" if state == "false"
                                                else "这一行还没有那一格（存量行）") + "）"
@@ -9287,17 +9554,33 @@ def statements_unoptimized_reading(store: Any) -> dict[str, Any]:
     for one in out["rows"]:
         key = str(one["class"])
         out["by_class"][key] = int(out["by_class"].get(key) or 0) + 1
+        _org = str(one.get("origin") or "") or "(未记录)"
+        out["by_origin"][_org] = int(out["by_origin"].get(_org) or 0) + 1
     out["checked"] = True
     out["count"] = len(out["rows"])
+    # G3：同一份"未优化"按命题来源拆两栏（证明面口径；与候选面的命题口径分得开）。
+    out["columns"] = _optimization_columns(out["by_origin"])
+    _col_total = sum(int(one.get("count") or 0) for one in out["columns"].values())
+    if _col_total != int(out["count"]):
+        out["problems"].append(
+            f"来源两栏之和 {_col_total} 与逐条数 {out['count']} 不一致，这一格自己坏了")
     out["hard_to_prove_count"] = len(out["hard_to_prove"])
     total = sum(int(v) for v in out["by_class"].values())
     if total != out["count"]:
         # 防空集：三档之和必须等于逐条数（同一个事实两个算法不一致 = 这一格坏了）。
         out["problems"].append(
             f"三档之和 {total} 与逐条数 {out['count']} 不一致，这一格自己坏了")
+    _own = int((out["columns"].get("own_result") or {}).get("count") or 0)
+    _ext = int((out["columns"].get("external_lit") or {}).get("count") or 0)
     out["reason"] = ("查过了：没有待洗的证明（三档都是 0）" if not out["count"] else
-                     (f"查过了：{out['count']} 份证明还没洗过（按来源：{out['by_class']}；"
-                      f"扫了 {out['scanned']} 条命题，其中没有可优化正文的不进这一格）"))
+                     (f"查过了：{out['count']} 份证明还没洗过（按证明来源：{out['by_class']}；"
+                      f"按命题来源两栏：own_result（该优化）{_own} / external_lit"
+                      f"（文献抽来的，不算欠优化）{_ext}；扫了 {out['scanned']} 条命题，"
+                      f"其中没有可优化正文的不进这一格）。**口径**：这里按"
+                      f"**证明份**数（{out['proofs_total']} 份有正文的证明里 "
+                      f"{out['washed_count']} 份洗过、{out['count']} 份没洗）；"
+                      f"候选面 `statements_optimization_candidates` 按**命题**数，"
+                      f"是另一个分母（含还没有原稿的命题），两个数不许互相顶替"))
     if out["hard_to_prove_count"]:
         out["reason"] += (f"；另有 {out['hard_to_prove_count']} 份的优化结论是"
                           "「难以自证」（不再等洗）")
@@ -9519,6 +9802,37 @@ def _optimization_next_step(*, sid: str, kind: str, origin: str, draft: Mapping[
             " → B 收录，再开优化稿")
 
 
+#: 候选面按来源拆的两栏（G3，2026-12-02）：`(origin, 这一栏数什么, 算不算“欠优化”)`。
+#:
+#: 为什么必须拆：真机 `projects/paper-rewrite-3` 的候选是 **163** 条，其中
+#: `own_result` 只有 **24** 条、`external_lit` **139** 条。B 的欠优化义务只对
+#: “我们自己产出的结果”成立；把文献抽来的 139 条也算进欠优化，继承工作区上的 B
+#: 会撞上一坨不属于它的欠账（而它既不该、也无法把别人的引文“优化”成自己的证明）。
+#: 两栏之和必须等于候选总数（`columns[*].count`），第三栏 `unattributed` 收
+#: `origin` 读不出来的旧行 —— 它不许折进任何一栏（“没记录”不是“文献抽来的”）。
+OPTIMIZATION_ORIGIN_COLUMNS: tuple[tuple[str, str, bool], ...] = (
+    ("own_result", "我们自己的结果（该优化：B 的欠优化义务只对这一栏成立）", True),
+    ("external_lit",
+     "从文献抽来的命题（不算欠优化；要补的是 quote_span / page_range，不是洗稿）", False),
+)
+
+
+def _optimization_columns(by_origin: Mapping[str, Any]) -> dict[str, Any]:
+    """把 `by_origin` 折成两栏 + 未记录栏（`count` 之和 == 候选总数）。"""
+    columns: dict[str, Any] = {}
+    for key, what, should in OPTIMIZATION_ORIGIN_COLUMNS:
+        columns[key] = {"count": int(by_origin.get(key) or 0), "what": what,
+                        "should_optimize": bool(should)}
+    known = sum(columns[key]["count"] for key, _w, _s in OPTIMIZATION_ORIGIN_COLUMNS)
+    total = sum(int(v or 0) for v in by_origin.values())
+    columns["unattributed"] = {
+        "count": max(0, total - known),
+        "what": "`origin` 读不出来的旧行（没记录 ⇒ 不折进任何一栏）",
+        "should_optimize": False,
+    }
+    return columns
+
+
 def statements_optimization_candidates(store: Any) -> dict[str, Any]:
     """未优化清单（候选面）：哪些命题该开一份优化稿 —— 一般性规定，不按 kind 挑。
 
@@ -9557,6 +9871,10 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
 
     out: dict[str, Any] = {"checked": False, "count": 0, "scanned": 0,
                            "rows": [], "by_prompt_class": {}, "by_origin": {},
+                           # G3（2026-12-02）：把“欠优化”这一个数拆成两栏 ——
+                           # `own_result`（我们自己的结果 ⇒ 该优化）与 `external_lit`
+                           # （文献抽来的 ⇒ 不算欠优化）。两栏之和 == 候选总数。
+                           "columns": {}, "pending_own_result": 0,
                            "problems": [], "reason": "",
                            # DANGLE ③（2026-11-21）：B 回执里"这一批洗了几份 / 还剩几份"
                            # 的那两格读数。`proofs_total` = 全表（不含已放弃 / 已退休）
@@ -9622,6 +9940,15 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
             out["by_origin"].get(origin or "(未记录)") or 0) + 1
     out["checked"] = True
     out["count"] = len(out["rows"])
+    # G3：两栏拆分（每一栏各自数什么，见 `OPTIMIZATION_ORIGIN_COLUMNS`）。
+    out["columns"] = _optimization_columns(out["by_origin"])
+    _col_total = sum(int(one.get("count") or 0)
+                     for one in out["columns"].values())
+    if _col_total != int(out["count"]):
+        out["problems"].append(
+            f"来源两栏之和 {_col_total} 与候选总数 {out['count']} 不一致，这一格自己坏了")
+    out["pending_own_result"] = int(
+        (out["columns"].get("own_result") or {}).get("count") or 0)
     if out["by_prompt_class"].get("well_defined") and int(out["count"]) != sum(
             int(v) for v in out["by_prompt_class"].values()):
         # 防空集：分档之和必须等于逐条数（同一事实两个算法不一致 = 这一格坏了）。
@@ -9643,9 +9970,18 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
                  and (r.get("draft") or {}).get("source") != BLANK_DRAFT_SOURCE)
     n_none = sum(1 for r in out["rows"]
                  if not (r.get("draft") or {}).get("available"))
+    _own = out["pending_own_result"]
+    _ext = int((out["columns"].get("external_lit") or {}).get("count") or 0)
+    _un = int((out["columns"].get("unattributed") or {}).get("count") or 0)
+    _sum = (f"{_own} + {_ext}" + (f" + {_un}" if _un else "")
+            + f" = {_own + _ext + _un}")
     out["reason"] = (
         f"查过了：{out['count']} 条命题该开优化稿（按提示词档：{out['by_prompt_class']}；"
-        f"按来源：{out['by_origin']}）；其中有可复制原稿的 {n_copy} 条、"
+        f"按来源：{out['by_origin']}）；其中 `own_result`（欠优化，B 的义务）"
+        f"{_own} 条、`external_lit`（文献抽来的，**不算欠优化**）{_ext} 条"
+        + (f"、来源未记录 {_un} 条" if _un else "")
+        + f" —— 两栏之和 {_sum}；"
+        f"其中有可复制原稿的 {n_copy} 条、"
         f"可渲染空白 b 稿的 {n_blank} 条、还没有原稿的 {n_none} 条")
     return out
 
@@ -11014,9 +11350,16 @@ def _check_contradictions(rep: ClosingReport, store: Any) -> None:
                         why_parts.append(f"正文断言 {where} 压在它上面（共 {len(pressed)} 条）")
                     pollution_items.append(f"命题 {sid} 被证否 ⇒ " + "；".join(why_parts))
 
+    # 2026-12-02（G5）：这一档读**现算**的稿件状态，不读盘上那一格缓存 ——
+    # 真机 paper-rewrite-2 的"两行互相否定"就是缓存与事实脱钩。口径只有一处
+    # （`docstatus.derive_document_status`，与 H 的写口同一份）。
+    from . import docstatus as _DS
     for row in store.rows("documents"):
-        if str(row.get("status") or "") == "unresolved_review":
-            unresolved_review.append(f"稿件 {row.get('doc_id')}")
+        did = str(row.get("doc_id") or "")
+        got = _DS.derive_document_status(store, did, row=row)
+        if str(got.get("status") or "") == "unresolved_review":
+            unresolved_review.append(
+                f"稿件 {did}（{got.get('state') or '放弃'}）")
 
     rep.readings["contradictions"] = {
         "wrong_paper": wrong_paper,
@@ -13062,6 +13405,13 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
     # 两条都只进 `readings`：不产生 blocker、不动 `status` 与退出码。
     rep.readings["document_versions"] = _run_reading(
         rep, "document_versions", document_versions_reading, store)
+    # ---- 稿件状态那一格（G5，2026-12-02）：盘上写的 vs 由事实推的 --------------
+    #
+    # 只落 `readings`：不产生 blocker、不动 `status` 与退出码 ⇒ 门的强度不变。
+    # 盘上那一格与事实不一致时，这一格逐份点名（`rows[*].stored` / `derived`）；
+    # `summary()` 也会带一句 —— 状态是给人读的交付读数，不许静默地"以旧为准"。
+    rep.readings["document_status"] = _run_reading(
+        rep, "document_status", document_status_reading, store)
     rep.readings["sign_without_statement"] = _run_reading(
         rep, "sign_without_statement", _sign_without_statement_reading, store)
     # ---- 命题形态闸那一格（业主 2026-11-07 裁定；只说，不拦）--------------------
@@ -13279,6 +13629,29 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
             "拿干净的「成立」；② 明确放弃（B 侧 `table.update` status=abandoned + 放弃"
             "标记，理由与时间缺一不可）—— 裁定 3 要的「没签的都是放弃的」由 ② 兑现。"
             "逐条读数见 readings.statements_unsigned.unsigned_manuscripts"))
+    #: ---- P2 / G15（2026-12-02）：「够票未落签」单列一档，喊出"框架事故" --------
+    #:
+    #: 现场（真机 `projects/paper-rewrite-3`）：10 条无签里 8 条是 `class=unissued`
+    #: —— V 的票 3/3 干净、`out/vsigns/<sha>.json` 根本没写盘，已悬 21 小时。
+    #: 改前它们混在上一档的"10 条无签"里，读的人（M / 人）只会当"B 欠活"，
+    #: 于是没人去查签发那一步。门强度不变：仍是 warning（业主 2026-11-16 裁定 3：
+    #: 不读签拦收工），这一档要的是"喊出来 + 给对处置方向"：
+    #: 查签发为什么没写盘（`vsigns` 的写盘 / 秘书落签），补写签文件按 sha 认领，
+    #: **不是**让 B 重送审。
+    _ui = list(_su.get("unissued") or [])
+    if _ui:
+        _ui_named = "、".join(
+            f"{one.get('stmt_id') or '?'}"
+            + (f"（已悬 {one['hung']}）" if one.get("hung") else "")
+            for one in _ui[:5])
+        rep.findings.append(Finding(
+            "statements_unsigned", "statements_unissued_framework_fault", "warning",
+            f"够票未落签：{len(_ui)} 条（{_ui_named}"
+            f"{'…' if len(_ui) > 5 else ''}）—— 这 {len(_ui)} 条 V 的票已经够了"
+            "（≥need）而 `out/vsigns/` 里没有签文件 ⇒ 框架事故：签发那一步没写盘，"
+            "不是「B 欠活」、也不用重送审。处置：查签发那一步（`vsigns` 的写盘 / "
+            "秘书落签）为什么没落，补写签文件之后再按正文 sha 认领。"
+            "门强度不变（仍是 warning，不拦收工）。"))
     #: 2026-11-08（V 只对手稿负责）：稿上已签、册里还没收录的那几条不是欠签 ——
     #: 它们是给 B 的待办。单列一条 warning（不阻塞），点名到 stmt_id / 稿路径。
     _pf = list(_su.get("pending_filing") or [])

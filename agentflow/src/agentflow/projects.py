@@ -189,6 +189,10 @@ class WorkspaceFill:
     loose: tuple[UserEntry, ...] = ()
     tables_before: dict[str, int] = field(default_factory=dict)
     tables_after: dict[str, int] = field(default_factory=dict)
+    #: 根上 `README.md` 的补缺读数（`written` / `reason` / `missing`）；
+    #: 它不在 `system_paths` 里（否则用户自己的 README 会被算成重名），
+    #: 所以单独一格，不进 `added`。
+    readme: dict[str, Any] = field(default_factory=dict)
 
     @property
     def changed(self) -> bool:
@@ -203,6 +207,7 @@ class WorkspaceFill:
             "loose": [e.to_dict() for e in self.loose],
             "tables_before": dict(self.tables_before),
             "tables_after": dict(self.tables_after),
+            "readme": dict(self.readme),
         }
 
 
@@ -681,9 +686,23 @@ def ensure_initialized(path: Path | str, *, confirm: Any = None,
     after = _table_row_counts(base)
     existing_now = {_rel(p, base) for p in system_paths(base) if p.exists()}
     added = tuple(sorted(existing_now - set(land.system_existing)))
+    readme = _seed_workspace_readme(base)
     return WorkspaceFill(before=land.system_existing, added=added,
                          kept=land.system_existing, loose=land.loose,
-                         tables_before=before, tables_after=after)
+                         tables_before=before, tables_after=after,
+                         readme=readme)
+
+
+def _seed_workspace_readme(base: Path) -> dict[str, Any]:
+    """补一份工作区 README（只补缺），并把"缺文案"报成一条读数。
+
+    实现只有一处（`workspacereadme.seed_workspace_readme`）：`init` / `project run` /
+    `run-agent`（经 `adopt_landing`）与 `init --force`（经 `startup.init_workspace`）
+    都读它。已有 README 的字节由那个函数保证不动。
+    """
+    from . import workspacereadme as WR
+
+    return WR.seed_and_report(base, cmd="readme")
 
 
 def _now_iso() -> str:

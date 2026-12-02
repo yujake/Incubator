@@ -30,6 +30,86 @@ INHERIT_TABLES: tuple[str, ...] = (
 #: 运行时表（目标工作区自己的过程账，不继承）：`S.TABLES` 减掉上面七张。
 RUNTIME_TABLES: tuple[str, ...] = tuple(t for t in S.TABLES if t not in INHERIT_TABLES)
 
+#: 「按设计不继承」逐表那一句理由（读数原样交给读的人，不另算一套）。
+#:
+#: 为什么要把它们说出来：`conjectures` / `attack_plans` / `review_findings` 这些表
+#: 在继承之后必然归零，而此前没有任何一条读数说「这 N 行被判不进闭包」——
+#: 读的人会把「归零」误读成「上一趟没做」（`temp/forensic-inherit/REPORT.md:402`）。
+#: 三条共同的硬理由：这些表的号是过程号（与 `tasks` 行绑定、由目标自己发），
+#: 搬进去要么撞号、要么把别人的运行史当成本趟的。
+RUNTIME_TABLE_WHY: Mapping[str, str] = {
+    "conjectures": ("猜想的立案与落行归产出侧（F 开稿 / E 落盘 / B 收录那一刻），"
+                    "号与 `tasks` 绑定 ⇒ 按设计不继承（不是「没有可继承的」）"),
+    "attack_plans": ("攻击计划是某一趟的运行过程账，编号与 `tasks` 绑定 ⇒ "
+                     "按设计不继承（补拷会造出新号撞车）"),
+    "review_findings": ("审校发现是某一趟 H 的产出，编号与当时的任务绑定 ⇒ "
+                        "按设计不继承（补拷会把它当成本趟的审校结论）"),
+    "research_questions": "研究问题是 D 的过程账（等待 / 已答与任务绑定）⇒ 按设计不继承",
+    "reprocess_requests": "重处理请求是 I4 的运行时队列 ⇒ 按设计不继承",
+    "search_requests": "检索请求是 A 的运行时队列（配额与结果都随那一趟作废）⇒ 按设计不继承",
+    "tasks": "任务台账是本次运行的过程记录（目标 `init` 自己发号）⇒ 按设计不继承",
+    "usage_ledger": "用量账本按这一趟的调用累计（账随会话走，不随资产走）⇒ 按设计不继承",
+    "lit_candidates": "文献候选是 A 检索的中间面（由这一趟的检索请求产生）⇒ 按设计不继承",
+}
+#: 表在 `RUNTIME_TABLE_WHY` 里没有单列时的兜底理由（新表加进 schema 时仍说得清）。
+RUNTIME_TABLE_WHY_DEFAULT = ("运行时表：目标工作区 `init` 时自己建空表，源行按设计不继承"
+                             "（它不是资产，是某一趟的过程账）")
+
+
+def uninherited_table_reading(source_root: str | Path) -> dict[str, Any]:
+    """「按设计不继承的表」逐表登记：源里有几行 / 跳过了几行 / 为什么。
+
+    这是继承读数里此前缺的那一格（`temp/forensic-inherit/REPORT.md:402`）：
+    `conjectures` / `attack_plans` / `review_findings` 不继承是设计，但「48 条被判
+    不进闭包」这句话以前只存在于读代码的人的推断里。现在每次继承都逐表给出来。
+
+    三态（表名 / 源里有几行 / 跳过了几行 / 为什么）：
+
+    - `present`：源里这张表读得出来 ⇒ `source_rows` 与 `skipped_rows` 都是行数
+      （这一趟一条都没搬，所以两数相等）；
+    - `absent`：源里没有这张表的文件（合法初态：那一趟没用到这张表）⇒
+      `source_rows=0`、`skipped_rows=None` —— 「不存在」不许写成「跳了 0 行」；
+    - `unreadable`：文件在、但读不出来 ⇒ 两个数都是 `None`，`why` 带读失败原因
+      （「没查成」不等于「空表」）。
+
+    本函数只读，不发号、不写盘；行数与 `inherit_closure._read_table` 同一口径
+    （同一份 `S.TABLES` 的 `file` 与 `rows` 数组）。
+    """
+    root = Path(source_root).expanduser().resolve()
+    rows: list[dict[str, Any]] = []
+    for table in RUNTIME_TABLES:
+        spec = S.TABLES.get(table) or {}
+        rel = f"data/{spec.get('file') or (table + '.json')}"
+        why = RUNTIME_TABLE_WHY.get(table, RUNTIME_TABLE_WHY_DEFAULT)
+        if not (root / rel).is_file():
+            rows.append({"table": table, "tri": "absent", "source_rows": 0,
+                         "skipped_rows": None,
+                         "why": f"{why}；源里没有 {rel} ⇒ absent（不是「跳了 0 行」）"})
+            continue
+        got, problem = _read_table(root, table)
+        if got is None:
+            rows.append({"table": table, "tri": "unreadable", "source_rows": None,
+                         "skipped_rows": None,
+                         "why": f"{why}；{problem}（unreadable，不是「跳了 0 行」）"})
+            continue
+        rows.append({"table": table, "tri": "present", "source_rows": len(got),
+                     "skipped_rows": len(got), "why": why})
+    present = [r for r in rows if r["tri"] == "present"]
+    absent = [r for r in rows if r["tri"] == "absent"]
+    unreadable = [r for r in rows if r["tri"] == "unreadable"]
+    return {
+        "checked": True,
+        "design": "按设计不继承（运行时表由目标工作区自己 init 出空表）",
+        "count": len(rows),
+        "present": len(present),
+        "absent": len(absent),
+        "unreadable": len(unreadable),
+        # 源里这些表一共有几行 / 其中被判不进闭包几行（present 的那些全跳）。
+        "source_rows": sum(int(r["source_rows"] or 0) for r in rows),
+        "skipped_rows": sum(int(r["skipped_rows"] or 0) for r in rows),
+        "tables": rows,
+    }
+
 #: 扫描源工作区时不算"文件"的目录（与勘察报告同一个口径，于是全量 907 可复算）。
 IGNORE_DIRS: frozenset[str] = frozenset({
     ".miktex", "__pycache__", ".pytest_cache", ".git", ".inherit-staging",
@@ -86,6 +166,121 @@ def _read_table(source_root: Path, table: str) -> tuple[list[dict] | None, str]:
 # ---------------------------------------------------------------- 路径格（引用面）
 
 
+#: 自由文本里"像工作区相对路径"的那一段（`line_range.label` 常写成
+#: 「manuscripts/D/RESEARCH.md 第1.1 节 33 行」）。只认路径段本身：整串拿去
+#: `is_file()` 会把一句叙述判成"被引用但盘上没有"的假悬挂（p2 实测 10 条）。
+_FREE_PATH = re.compile(
+    r"(?<![\w/.-])((?:%s)/[^\s，。；：、（）()\[\]【】<>\"'`]+)"
+    % "|".join(sorted(KNOWN_TOPS, key=len, reverse=True)))
+
+
+def _path_tokens_in_text(text: Any) -> Iterable[str]:
+    """一段自由文本里的工作区相对路径段（`#锚点` 与尾随标点都不进路径）。"""
+    for match in _FREE_PATH.finditer(str(text or "")):
+        token = _as_rel(match.group(1)).rstrip(".,;:")
+        if token and "/" in token:
+            yield token
+
+
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+#: 「签只有一种：按正文 sha」（`out/vsigns/<正文sha>.json`）。这里说的不是"两种签"，
+#: 而是"那条评审行记在哪两处台账里"——sha 的来路有两种写法：
+#: - `pending`：`verifications/pending/<正文sha>.jsonl`（文件名就是正文 sha）；
+#: - `statement`：`verifications/<命题号>.jsonl#v-xxxx`（「文件按命题号命名，但签仍按正文 sha」：
+#:   sha 要读那一行的 `proof_sha256`，不是从命题号推的）。
+#: 2026-12-02 真机 `paper-rewrite-2 ⇒ -3`：19 条有签命题里 9 条的行记在第二种位置，
+#: 旧实现只认第一种 ⇒ 9 份 `out/vsigns/<正文sha>.json` 被判"运行时态"丢掉。
+#: 所以这一格的名字是"台账位置"，`shape` 的两个值也只描述位置，不描述签的键。
+SIGN_LEDGERS: tuple[str, ...] = ("pending", "statement")
+
+#: 这一趟认哪些"签的来源"：两处台账位置 + 被继承稿自己的稿头签块。判据 f 把它改回
+#: `("pending",)` 就能复现旧实现的 21/31（"只认 pending" ⇒ 侧文件当场掉 10 份）。
+SIGN_SOURCES: tuple[str, ...] = ("pending", "statement", "manuscript_header")
+
+
+def _sign_pointer(raw: Any) -> tuple[str, str, str]:
+    """签凭据格 ⇒ `(台账位置, 台账相对路径, 锚点)`；不是签凭据格 ⇒ `("", "", "")`。
+
+    `位置` 只取 :data:`SIGN_LEDGERS`。这是"哪一处台账算签凭据"的唯一认定处：引用闭包判文件、
+    解析正文 sha、读数三处都调它 —— 三处各认一套就是这次的缺陷。
+
+    注意：「签的键永远是正文 sha」（`out/vsigns/<sha>.json`）；本函数只回答"那条评审行在哪"，
+    第二种位置（`verifications/<命题号>.jsonl`）里的 sha 由 :func:`_sha_from_verification`
+    从行里读，绝不从命题号推。
+    """
+    text = str(raw or "").strip().replace("\\", "/")
+    if not text:
+        return "", "", ""
+    rel_part, _, anchor = text.partition("#")
+    rel = _as_rel(rel_part)
+    if not rel.startswith("verifications/") or not rel.endswith(".jsonl"):
+        return "", "", ""
+    if rel.startswith("verifications/pending/"):
+        stem = rel.rsplit("/", 1)[-1][:-len(".jsonl")]
+        if not _HEX64.match(stem):
+            return "", "", ""
+        return "pending", rel, anchor
+    tail = rel[len("verifications/"):]
+    if "/" in tail or not tail[:-len(".jsonl")]:
+        return "", "", ""
+    return "statement", rel, anchor
+
+
+def _sha_from_verification(path: Path, anchor: str) -> tuple[str, str]:
+    """`verifications/<命题号>.jsonl` + 锚点 ⇒ 那一行的正文 sha；读不成 ⇒ `("", 为什么)`。
+
+    三态：文件不在 / 锚点那一行不在 / 那一行没有 64 位 sha，都不是"没有签"，
+    而是"这一条凭据我认不出 sha" —— 由调用方逐条点名，不许静默跳过。
+    """
+    if not path.is_file():
+        return "", f"{path.name} 不在盘上"
+    rows: list[dict[str, Any]] = []
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                got = json.loads(line)
+                if isinstance(got, Mapping):
+                    rows.append(dict(got))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return "", f"{path.name} 读不出来（{type(exc).__name__}: {exc}）"
+    if anchor:
+        for row in rows:
+            if str(row.get("verification_id") or "") != anchor:
+                continue
+            sha = str(row.get("proof_sha256") or "").lower()
+            if _HEX64.match(sha):
+                return sha, ""
+            return "", f"{path.name} 里 {anchor} 那一行没有 64 位 proof_sha256"
+        return "", f"{path.name} 里没有 verification_id={anchor} 那一行"
+    for row in reversed(rows):
+        sha = str(row.get("proof_sha256") or "").lower()
+        if _HEX64.match(sha):
+            return sha, ""
+    return "", f"{path.name} 里没有带 64 位 proof_sha256 的行"
+
+
+def _sign_cells(row: Mapping[str, Any]) -> Iterable[tuple[str, Any]]:
+    """`statements` 行上记"签凭据"的三格（格名进 reason/读数）。"""
+    reviewed = ((row.get("bits") or {}).get("evidence") or {}).get("reviewed_by") or {}
+    if isinstance(reviewed, Mapping):
+        yield "bits.evidence.reviewed_by.evidence", reviewed.get("evidence")
+    for key in ("_kind_upgrade", "_grade_recomputed"):
+        cell = row.get(key)
+        if isinstance(cell, Mapping):
+            yield f"{key}.basis", cell.get("basis")
+
+
+def _is_exact_path(value: Any) -> bool:
+    """整串就是一条工作区相对路径（`proof_text` 那一格只有这种才当指针）。"""
+    text = str(value or "").strip()
+    if not text or "\n" in text or " " in text or "\t" in text:
+        return False
+    if not _is_rel_path(text):
+        return False
+    return bool(re.search(r"\.[A-Za-z0-9]{1,8}$", text))
+
+
 def _statement_paths(row: Mapping[str, Any]) -> Iterable[tuple[str, str]]:
     """`statements` 行的路径格（勘察报告 1.2 那张表；格名进 reason）。"""
     sid = row.get("stmt_id")
@@ -100,8 +295,17 @@ def _statement_paths(row: Mapping[str, Any]) -> Iterable[tuple[str, str]]:
         yield str(carrier.get("manuscript") or ""), \
             f"statements[{sid}].quote_carrier.manuscript"
     line_range = row.get("line_range")
-    if isinstance(line_range, Mapping) and _is_rel_path(line_range.get("label")):
-        yield str(line_range.get("label")), f"statements[{sid}].line_range.label"
+    if isinstance(line_range, Mapping):
+        # `label` 是"路径 + 位置叙述"的一格：只认其中真正的路径段，不把整串当路径。
+        for token in _path_tokens_in_text(line_range.get("label")):
+            yield token, f"statements[{sid}].line_range.label"
+    proof_text = row.get("proof_text")
+    if isinstance(proof_text, Mapping):
+        for key in ("path", "manuscript", "file"):
+            if _is_rel_path(proof_text.get(key)):
+                yield str(proof_text.get(key)), f"statements[{sid}].proof_text.{key}"
+    elif _is_exact_path(proof_text):
+        yield str(proof_text).strip(), f"statements[{sid}].proof_text"
     bits = row.get("bits")
     if isinstance(bits, Mapping):
         evidence = bits.get("evidence")
@@ -118,14 +322,20 @@ def _statement_paths(row: Mapping[str, Any]) -> Iterable[tuple[str, str]]:
                             f"statements[{sid}].bits.evidence.numeric.entries[{index}].script"
             reviewed = evidence.get("reviewed_by")
             if isinstance(reviewed, Mapping):
-                raw = _as_rel(reviewed.get("evidence"))
-                if raw.startswith("verifications/"):
-                    yield raw, f"statements[{sid}].bits.evidence.reviewed_by.evidence"
+                form, rel, _anchor = _sign_pointer(reviewed.get("evidence"))
+                if form:
+                    yield rel, f"statements[{sid}].bits.evidence.reviewed_by.evidence"
     for key in ("_kind_upgrade", "_grade_recomputed"):
         cell = row.get(key)
         if isinstance(cell, Mapping):
+            form, rel, _anchor = _sign_pointer(cell.get("basis"))
+            if form:
+                yield rel, f"statements[{sid}].{key}.basis"
+                continue
+            # 旧账里也见过直接把侧文件写进 basis 的（`out/vsigns/<sha>.json`）：
+            # 它不是"签凭据形"，但仍是路径格，按原口径进闭包（不参与签形计数）。
             raw = _as_rel(cell.get("basis"))
-            if raw.startswith(("verifications/", "out/vsigns/")):
+            if raw.startswith("out/vsigns/") and raw.endswith(".json"):
                 yield raw, f"statements[{sid}].{key}.basis"
 
 
@@ -309,31 +519,19 @@ def _add(files: dict[str, set[str]], rel: str, why: str) -> None:
 
 
 
-def cited_closure(source_root: str | Path) -> dict[str, Any]:
-    """源工作区的引用闭包：要复制的行、文件、跳过项与读数。
+def _read_tables(root: Path) -> dict[str, Any]:
+    """读源工作区的七张可继承表（三态：读不到 ⇒ `checked=False` + 逐条点名）。
 
-    返回::
-
-        {"checked": bool, "problems": [str],
-         "root": str, "tables": {表: [行]},
-         "files": {relpath: reason}, "skipped": [{path, reason, detail}],
-         "readings": {...}, "counters": {...}}
-
-    `files` 只含"被台账引用或伴随"的文件；`skipped` 含其余盘上文件（`reason` 区分
-    `uncited` / `table_rebuilt` / `runtime`）以及"被引用但盘上没有"的那一档
-    （`reason=unreadable`，此时 `files` 里删掉它并记进 `readings.missing`）。
-
-    源工作区缺表 / 缺行结构 ⇒ `checked=false` + `problems` 指名是哪一张表哪个文件；
-    这时不产出任何"可以照着拷"的清单（fail-closed：绝不允许少拷一部分静默落地）。
+    与 :func:`_build_closure` 拆开是 2026-12-02 的一笔：继承的「筛选」要在"读表"与
+    "算文件闭包"之间插一刀（只继承有真 V 签的命题 ⇒ 文件闭包只能从留下来的行出发）。
+    两份口径若各读一次表，就会在"读数说 29 行、拷贝清单按 23 行算"处分家。
     """
-    root = Path(source_root).expanduser().resolve()
-    problems: list[str] = []
-    tables: dict[str, list[dict]] = {}
     if not (root / "data").is_dir():
         return {"checked": False,
                 "problems": [f"{root} 不像工作区：没有 data/ 目录"],
-                "root": str(root), "tables": {}, "files": {}, "skipped": [],
-                "readings": {}, "counters": {}}
+                "root": str(root), "tables": {}}
+    problems: list[str] = []
+    tables: dict[str, list[dict]] = {}
     for table in INHERIT_TABLES:
         rows, why = _read_table(root, table)
         if rows is None:
@@ -342,9 +540,16 @@ def cited_closure(source_root: str | Path) -> dict[str, Any]:
         tables[table] = rows
     if problems:
         return {"checked": False, "problems": problems, "root": str(root),
-                "tables": tables, "files": {}, "skipped": [], "readings": {},
-                "counters": {}}
+                "tables": tables}
+    return {"checked": True, "problems": [], "root": str(root), "tables": tables}
 
+
+def _build_closure(root: Path, tables: Mapping[str, list[dict]]) -> dict[str, Any]:
+    """由「已经定下来要继承的七张表」算文件闭包、跳过项与读数。
+
+    入口（:func:`cited_closure`）拿全部行来算；继承那一路拿筛选之后的行来算
+    （`inherit_filter.registrable_closure`）—— 同一段实现，两个起点。
+    """
     files: dict[str, set[str]] = {}
     missing: list[dict[str, str]] = []
     for table, rows in tables.items():
@@ -373,35 +578,71 @@ def cited_closure(source_root: str | Path) -> dict[str, Any]:
                         _add(files, child.relative_to(root).as_posix(),
                              f"literature[{lit_id}] 同目录同篇")
 
-    # ---- 伴随件 b：签凭据（"statements.bits 指"的那一份：reviewed_by.evidence /
-    # `_kind_upgrade.basis` / `_grade_recomputed.basis`）
+    # ---- 伴随件 b：签凭据（两种形都认，见 `_sign_pointer`）+ 被继承稿的稿头签块
     #
-    # 只认登记格里写着的指针：稿头里那行签块是稿自己的历史（真机 F 000002 的签块
-    # 记的是 b66b，而现行台账 000039 的 reviewed_by 也指 b66b ⇒ 一致；F 000009 的签块
-    # 记的是 015e，它只出现在 000039 的 `proofs[2].proof_sha256`，不在任何"签凭据格"里
-    # ⇒ 不按稿头反推）。这条与勘察报告的 9 份实数逐份对得上。
+    # 2026-12-02 的缺陷：旧实现只认 `verifications/pending/` 一种形，9 条记
+    # `verifications/<命题号>.jsonl#v-xxxx` 的命题 ⇒ 它们的 `out/vsigns/<sha>.json`
+    # 被判"运行时态"丢掉（p2⇒p3：28 份侧文件 vs 38 行索引、10 条
+    # `proof_sign_file_missing`）。现在按正文 sha 收口：两种形都先解析到 sha，
+    # 再按 sha 把 `out/vsigns/<sha>.json` 一起带过来；被继承的稿还按它自己的签块
+    # 补一次（第 10 份 F/f-proof-000000.md 没有任何 statement 指它，只有稿头签块）。
+    sign_ledgers: dict[str, int] = {form: 0 for form in SIGN_LEDGERS}
+    sign_unresolved: list[dict[str, str]] = []
     signed: dict[str, set[str]] = {}
-    for row in tables["statements"]:
-        reviewed = ((row.get("bits") or {}).get("evidence") or {}).get("reviewed_by") or {}
-        evidence = _as_rel(reviewed.get("evidence"))
-        if evidence.startswith("verifications/pending/"):
-            _add(files, evidence,
-                 f"statements[{row.get('stmt_id')}].bits.evidence.reviewed_by.evidence")
-            signed.setdefault(Path(evidence).stem, set()).add(
-                f"statements[{row.get('stmt_id')}].bits.evidence.reviewed_by.evidence")
-        for key in ("_kind_upgrade", "_grade_recomputed"):
-            cell = row.get(key)
-            basis = _as_rel(cell.get("basis")) if isinstance(cell, Mapping) else ""
-            if basis.startswith("verifications/pending/"):
-                _add(files, basis, f"statements[{row.get('stmt_id')}].{key}.basis")
-                signed.setdefault(Path(basis).stem, set()).add(
-                    f"statements[{row.get('stmt_id')}].{key}.basis")
-    for sha, whys in sorted(signed.items()):
+
+    def _note_sign(sha: str, why: str) -> None:
+        sha = str(sha or "").strip().lower()
+        if not _HEX64.match(sha):
+            return
+        signed.setdefault(sha, set()).add(why)
         for rel in (f"verifications/pending/{sha}.jsonl", f"out/vsigns/{sha}.json"):
             if (root / rel).is_file():
-                _add(files, rel, f"签凭据 {sha[:12]}…（{' / '.join(sorted(whys))}）")
-    if any(rel.startswith("out/vsigns/") for rel in files) and (root / "out/vsigns/issued.json").is_file():
-        _add(files, "out/vsigns/issued.json", "签索引（只保留继承来的稿）")
+                _add(files, rel, f"签凭据 {sha[:12]}…（{why}）")
+
+    for row in tables["statements"]:
+        sid = str(row.get("stmt_id") or "")
+        for cell, raw in _sign_cells(row):
+            form, rel, anchor = _sign_pointer(raw)
+            if not form or form not in SIGN_SOURCES:
+                continue
+            sign_ledgers[form] = sign_ledgers.get(form, 0) + 1
+            why = f"statements[{sid}].{cell}"
+            if form == "pending":
+                _note_sign(rel.rsplit("/", 1)[-1][:-len(".jsonl")], why)
+                continue
+            sha, problem = _sha_from_verification(root / rel, anchor)
+            if sha:
+                _note_sign(sha, why)
+            else:
+                sign_unresolved.append({"stmt_id": sid, "cell": cell, "path": rel,
+                                        "anchor": anchor, "why": problem})
+    # ---- 被继承稿自己的签块：按正文 sha 把侧文件带过来（不重签、不改判）
+    manuscript_signed = 0
+    sign_manuscripts_scanned = 0
+    if "manuscript_header" in SIGN_SOURCES:
+        from . import vsigns as _VS      # 延迟导入：闭包是低层模块，避免导入环
+        for rel in sorted(files):
+            if not (rel.startswith("manuscripts/")
+                    or rel.startswith(MF.LEGACY_E_NUM_DIR + "/")):
+                continue
+            sign_manuscripts_scanned += 1
+            try:
+                text = (root / rel).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                sign_unresolved.append({"stmt_id": "", "cell": "manuscript_header",
+                                        "path": rel, "anchor": "",
+                                        "why": f"稿读不出来（{type(exc).__name__}: {exc}）"})
+                continue
+            reading = _VS.manuscript_sign_reading(text, manuscript_path=rel)
+            sha = str(reading.get("proof_sha256") or "")
+            if reading.get("signed") and _HEX64.match(sha):
+                manuscript_signed += 1
+                _note_sign(sha, f"{rel} 稿头签块")
+    # 签索引 `out/vsigns/issued.json` 「不进拷贝集」：它是派生归档，继承之后由目标
+    # 从搬过去的侧文件重建（`inherit_land._rebuild_sign_index` → `vsigns.rebuild_index`）。
+    # 复制源里那一份会在多源追加时"后一个来源覆盖前一个"（签文件还在、索引少一半），
+    # 而两份来源的索引合并又是在手拼一份派生账 —— 唯一实现只该有一处。
+    sign_index_present = (root / "out/vsigns/issued.json").is_file()
 
     # ---- 伴随件 c：复核台账 `verifications/<命题号>.jsonl`
     for row in tables["statements"]:
@@ -437,6 +678,10 @@ def cited_closure(source_root: str | Path) -> dict[str, Any]:
     for one in missing:
         skipped.append({"path": one["path"], "reason": "unreadable",
                         "detail": f"被引用但盘上没有（{one['why']}）"})
+    for one in sign_unresolved:
+        skipped.append({"path": one["path"],
+                        "reason": "sign_credential_unresolved",
+                        "detail": (f"签凭据认不出正文 sha（{one['cell']}；{one['why']}）")})
 
     # ---- 读数：手稿按族（盘上 / 被引 / 未引逐份点名）
     by_family: dict[str, dict[str, Any]] = {}
@@ -461,6 +706,8 @@ def cited_closure(source_root: str | Path) -> dict[str, Any]:
         "uncited": sum(len(v["uncited"]) for v in by_family.values()),
     }
     copied_bytes = sum((root / rel).stat().st_size for rel in files if (root / rel).is_file())
+    sign_side_files = sorted(rel for rel in files
+                             if rel.startswith("out/vsigns/") and rel != "out/vsigns/issued.json")
     readings = {
         "total_files": len(on_disk),
         "total_bytes": sum((root / rel).stat().st_size for rel in on_disk),
@@ -473,7 +720,53 @@ def cited_closure(source_root: str | Path) -> dict[str, Any]:
         "other_manuscripts": other,
         "missing": missing,
         "closure": _id_closure(tables),
+        # 签索引在不在源盘上（在 ⇒ 目标继承后从侧文件重建一份；它不是"被拷的文件"）
+        "sign_index_present": sign_index_present,
+        # 签凭据的两种形各认了几条、解析到几份正文 sha、侧文件带过来几份、
+        # 哪几条认不出（逐条点名）。判据 a/f 就钉这几格。
+        "sign_credentials": {
+            "forms": sign_ledgers,
+            "resolved": len(signed),
+            "side_files": len(sign_side_files),
+            "manuscript_headers": manuscript_signed,
+            "manuscripts_scanned": sign_manuscripts_scanned,
+            "unresolved": sign_unresolved,
+        },
+        # 「按设计不继承的表」逐表行数（三态）。它是这一趟继承读数的一部分，
+        # 与文件闭包同一时刻现算 —— 不另读一遍表、也不另立一套口径。
+        "uninherited": uninherited_table_reading(root),
     }
     return {"checked": True, "problems": [], "root": str(root), "tables": tables,
             "files": {rel: _REASON_JOIN.join(sorted(whys)) for rel, whys in sorted(files.items())},
             "skipped": skipped, "readings": readings}
+
+
+def cited_closure(source_root: str | Path) -> dict[str, Any]:
+    """源工作区的「引用闭包」（不过滤命题）：要复制的行、文件、跳过项与读数。
+
+    返回::
+
+        {"checked": bool, "problems": [str],
+         "root": str, "tables": {表: [行]},
+         "files": {relpath: reason}, "skipped": [{path, reason, detail}],
+         "readings": {...}}
+
+    `files` 只含"被台账引用或伴随"的文件；`skipped` 含其余盘上文件（`reason` 区分
+    `uncited` / `table_rebuilt` / `runtime`）以及"被引用但盘上没有"的那一档
+    （`reason=unreadable`，此时 `files` 里删掉它并记进 `readings.missing`）。
+
+    源工作区缺表 / 缺行结构 ⇒ `checked=false` + `problems` 指名是哪一张表哪个文件；
+    这时不产出任何"可以照着拷"的清单（fail-closed：绝不允许少拷一部分静默落地）。
+
+    「这一份是"源里被引的全部"」（勘察读数用）；继承真正搬的那一批要先过
+    :func:`agentflow.inherit_filter.registrable_closure` 的筛选（业主 2026-12-02：
+    命题台账只继承有真 V 签的）。两者共用 :func:`_build_closure`，所以筛选之后
+    文件与行不会各算一套。
+    """
+    root = Path(source_root).expanduser().resolve()
+    got = _read_tables(root)
+    if not got.get("checked"):
+        return {"checked": False, "problems": list(got.get("problems") or []),
+                "root": str(root), "tables": got.get("tables") or {},
+                "files": {}, "skipped": [], "readings": {}, "counters": {}}
+    return _build_closure(root, got["tables"])

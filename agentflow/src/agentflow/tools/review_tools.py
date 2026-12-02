@@ -1154,10 +1154,24 @@ def _set_doc_status(
     review_checked: bool = False,
     review_reason: str = "",
     pin: Callable[[dict], None] | None = None,
-) -> tuple[bool, str | None, str]:
-    """只改 `documents` 行的 `status` 字段，并按调用方给的结论写审核轴。
+    abandon_reason: str = "",
+    clear_abandon: bool = False,
+) -> tuple[bool, str | None, str, str]:
+    """按事实写 `documents` 行：审核轴 + 放弃标记 + **现算**出来的 status。
 
-    返回 (是否写成, 错误, 当前状态)。
+    返回 (是否写成, 错误, 当前状态, 状态的依据)。
+
+    ## `target` 只是“调用方的意图”，不是落盘值（2026-12-02）
+
+    改前这里是“调用方传什么 status 就写什么”：`review_document` 判通过就传
+    `accepted`、判有毛病就传 `in_review` —— 状态是模型自己的结论，台账只是它的复印件。
+    现在 `status` 由 `docstatus.derive_document_status` 从三样事实推：
+    `review_findings` 的未关闭 error / 当前正文版本的签名 / 放弃标记。
+    `target` 只保留两个用处：`accepted` 那一路仍要钉版（`pin` + `_accept_refusal`），
+    以及给读的人留一条“这一轮想写什么”的对照。**它不再被直接落盘。**
+
+    为什么 `accepted` 的收口仍留在这里：`pin`/`_accept_refusal` 是“接受与钉住同一版”
+    的唯一入口（`CODE_ACCEPT_WITHOUT_PIN`），这条强度不能随“现算”一起松掉。
 
     ## `accepted` 的收口：钉版先于提交（`pin` 回调）
 
@@ -1203,7 +1217,15 @@ def _set_doc_status(
         (dict(r) for r in store.rows("documents") if str(r.get("doc_id")) == str(doc_id)),
         None,
     )
+    from .. import docstatus as _DS
+
     cur = str((cur_row or {}).get("status") or "")
+
+    def _derive(row_like: Any) -> dict:
+        return _DS.derive_document_status(store, doc_id, row=row_like)
+
+    now = cur
+    basis = ""
     if cur == target:
         # 已经 accepted 的稿子再 review 一次照旧签一条（`pin` 在，就再钉一次这一版）；
         # 钉不上时如实拒（读到的是"终态未落全"，不是一次成功的接受）。
@@ -1211,20 +1233,25 @@ def _set_doc_status(
             pin(cur_row)
             why = _accept_refusal(store, doc_id, cur_row)
             if why:
-                return False, why, cur
-        return True, None, cur
+                return False, why, cur, ""
+        # 事实说“不该是这个状态”（例如盘上 accepted 却还有 open error findings）⇒
+        # 不许早退，继续走下面的写事务把 status 改对。
+        derived = _derive(cur_row if cur_row is not None else {"doc_id": doc_id})
+        basis = str(derived.get("reason") or "")
+        if not (derived.get("checked")
+                and str(derived.get("status") or "") != cur):
+            return True, None, cur, basis
     try:
         with store.tx("documents", actor=actor, note=f"review status {cur}->{target}") as tx:
             row = tx.find("documents", doc_id=str(doc_id))
             if row is None:
-                return False, f"稿件 {doc_id} 在事务内不存在", cur
+                return False, f"稿件 {doc_id} 在事务内不存在", cur, ""
             if target == "accepted":
                 if pin is not None:
                     pin(row)   # 钉版：签名要钉住的就是下面这一版（写 status 之前落台账）
                 why = _accept_refusal(store, doc_id, row)
                 if why:
-                    return False, why, cur
-            row["status"] = target
+                    return False, why, cur, ""
             # 2026-10-17（业主：「「H 审过和通过是完全不同的状态」」）：状态被审校推到某一档时，
             # 同一次事务里把「审核轴」写上 —— 于是两件事分得开：
             #   审过 = `review_verdict != ""`；通过 = `review_verdict == "成立"`（与 V 的裁决同形）。
@@ -1238,10 +1265,25 @@ def _set_doc_status(
                 row["review_verdict"] = str(review_verdict)
                 row["reviewed_at"] = _dt.now().astimezone().isoformat(timespec="seconds")
                 row["reviewed_by"] = str(actor or "agent-H")
+            # ---- 事实标记：放弃 / 重新审 ⇒ 清标记（标记不是 schema 字段，不迁移）
+            if clear_abandon:
+                row.pop(_DS.ABANDONED_AT, None)
+                row.pop(_DS.ABANDONED_REASON, None)
+            if str(abandon_reason or "").strip():
+                row[_DS.ABANDONED_AT] = _dt.now().astimezone().isoformat(
+                    timespec="seconds")
+                row[_DS.ABANDONED_REASON] = str(abandon_reason).strip()
+            # ---- status：由事实现算（`target` 不再落盘）----
+            derived = _derive(row)
+            basis = str(derived.get("reason") or "")
+            if derived.get("checked") and derived.get("status"):
+                row["status"] = str(derived["status"])
+            # 没查成 ⇒ status 原样不动（不拿 target 顶上：那正是“模型自填”）。
             tx.upsert("documents", row)
+            now = str(row.get("status") or cur)
     except Exception as e:  # noqa: BLE001 - 见 docstring：失败必须被记录，不能被吞掉或上抛
-        return False, f"{type(e).__name__}: {e}", cur
-    return True, None, target
+        return False, f"{type(e).__name__}: {e}", cur, basis
+    return True, None, now, basis
 
 
 def _apply_finding_status(
@@ -2017,11 +2059,12 @@ def review_document(
             store, doc_id, verdict=verdict, actor=actor, round_no=round_no,
             coverage=scan.get("coverage"), doc_row=row)
 
-    status_updated, status_error, status_now = _set_doc_status(
+    status_updated, status_error, status_now, status_basis = _set_doc_status(
         store, doc_id, target_status, actor=actor,
         review_verdict=_axis_verdict, review_checked=_axis_checked,
         review_reason=_axis_reason,
         pin=_pin if target_status == "accepted" else None,
+        clear_abandon=True,
     )
 
     reason_bits = [
@@ -2075,6 +2118,12 @@ def review_document(
         reason_bits.append(
             f"⚠️ 文档状态**未能更新**（{status_error}）—— 这通常因为盘上这份稿件本身不合 schema，"
             "或 `documents` 里根本没有这一行（论文照审，状态这一笔如实报失败）"
+        )
+    else:
+        # 告知（业主 2026-12-02：状态由事实现算，要告诉受影响的人）：
+        # 这一格不再写“我判了什么”，而写“盘上那一格现在是什么、由哪些事实推出来”。
+        reason_bits.append(
+            f"文档状态由事实现算：`{status_now}`（{status_basis or '依据见 readings'}）"
         )
     if round_error:
         reason_bits.append(
@@ -2504,10 +2553,12 @@ def verify_fixes(
                 f"{len(manual_not)} 条手工判词还没有 H 的显式复核（自动复跑判不掉它们）")
         _axis_reason = ("没查成：" + "；".join(_not_checked_bits)
                         + " ⇒ 不写裁决（台账不留行）")
-    status_updated, status_error, status_now = _set_doc_status(
+    status_updated, status_error, status_now, status_basis = _set_doc_status(
         store, doc_id, target_status, actor=actor,
         review_verdict=_axis_verdict, review_checked=_axis_checked,
         review_reason=_axis_reason,
+        abandon_reason=(f"H 显式收尾（close_as={close_as}）⇒ 放弃自动修订、交人复核"
+                        if close_as else ""),
     )
 
     unresolved = [f for f in blocking]
@@ -2561,6 +2612,9 @@ def verify_fixes(
         )
     if not status_updated:
         reason_bits.append(f"⚠️ 文档状态**未能更新**（{status_error}）")
+    else:
+        reason_bits.append(
+            f"文档状态由事实现算：`{status_now}`（{status_basis or '依据见读数'}）")
     if round_error:
         reason_bits.append(
             f"⚠️ 轮次账**未能写回** `documents.review_rounds`（{round_error}）—— "

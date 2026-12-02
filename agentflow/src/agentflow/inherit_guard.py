@@ -14,13 +14,14 @@
 | 目标状态 | 判据 | 处置 |
 |---|---|---|
 | 空 | `researchbase.empty_ledger_reading`（研究台账全 0 行 + `events.jsonl` 0 字节） | 放行 |
-| 非空、但整份台账都是这个源继承来的 | `data/inherit-ledger.json` 里这个源的映射覆盖目标里每一行 | 放行（同源再继承：幂等或增量） |
-| 其余（异源 / 无台账 / 有本趟之外的行） | 上面两条都不成立 | 受控拒 `target_not_empty` |
+| 非空、但整份台账都能归到 `data/inherit-ledger.json` 里「已登记的来源」 | `registered_cover_reading`（每一行的主键都落在某个已登记来源的 `tables` 映射值里） | 放行：本次按「追加注册」（新来源领新号；已登记的行一个字节不改） |
+| 其余（有归不进去的行 / 无台账） | 两条都不成立 | 受控拒 `target_not_empty` |
 | 源与目标的 schema 版本不同 | 七张表逐表比 `schema_version` | 受控拒 `schema_version_mismatch` |
 
-"同源"这一档是业主要保住的那条语义：同一个源再继承到同一目标应当幂等跳过，不算
-"非空目标"错误。判据只读台账的映射值与目标的行号 —— 同一行被就地改过（落稿、改正文）
-不影响映射，所以"继承之后又干过活、再把同一个源继承一遍"仍是这一档。
+第三档里的"「另一个」已登记来源"是 2026-12-02 业主口径带来的：继承 = 在命题台账里
+「注册」来源的命题（不是搬表）⇒ 一个目标可以先从 S1 继承、再从 S2 继承。所以判据不是
+"这一行是不是「这个」源继承来的"（`same_source_reading` 只用于读数），而是"这一行是不是
+「某个已登记来源」继承来的"。两种情形的处置相同：已登记的行不重领号、不重压。
 
 ## 版本
 
@@ -158,6 +159,56 @@ def version_reading(source: str | Path, target: str | Path, *,
             "differences": differences, "problems": []}
 
 
+def registered_cover_reading(target: str | Path) -> dict[str, Any]:
+    """目标里的每一行是不是都能归到「已登记的来源」（多源追加那一档的判据）。
+
+    2026-12-02 业主口径：「继承 = 在命题台账里「注册」来源的命题（不是搬表）」。
+    于是一个目标可以先后从 S1、S2 继承 —— 这是「追加注册」，不是"非空目标"错误。
+    判据只有一条：目标七张表的每一行，主键都要落在 `data/inherit-ledger.json` 里
+    「某个已登记来源」的 `tables` 映射值里（来源可以不是这一趟要给的那个）。
+
+    覆盖 ⇒ 放行（新来源领新号追加，已有行一个字节不改）；
+    有归不进去的行 ⇒ 那些行不是继承来的（本趟里自己写的 / 历史残留），仍受控拒：
+    对它们做"追加注册"会让在册两套事实（旧号与新号各一版），这正是守卫要拦的形态。
+    """
+    dst = Path(target).expanduser().resolve()
+    ledger = _read_ledger(dst)
+    if not ledger.get("checked"):
+        return {"checked": False, "covers": False, "per_table": {}, "sources": [],
+                "why": str(ledger.get("why") or "")}
+    sources = (ledger.get("doc") or {}).get("sources") or {}
+    union: dict[str, set[str]] = {table: set() for table in INHERIT_TABLES}
+    registered: list[str] = []
+    for key, view in sources.items():
+        if not isinstance(view, Mapping):
+            continue
+        registered.append(str(key))
+        tables = view.get("tables") if isinstance(view.get("tables"), Mapping) else {}
+        for table in INHERIT_TABLES:
+            mapping = tables.get(table) if isinstance(tables.get(table), Mapping) else {}
+            union[table].update(str(value) for value in mapping.values())
+    per_table: dict[str, dict[str, Any]] = {}
+    problems: list[str] = []
+    for table in INHERIT_TABLES:
+        field = str((S.TABLES.get(table) or {}).get("id_field") or "id")
+        rows, why = _read_rows(dst, table)
+        if rows is None:
+            problems.append(f"目标 `{table}` {why}")
+            continue
+        foreign_ids = [str(row.get(field) or "") for row in rows
+                       if str(row.get(field) or "") not in union[table]]
+        per_table[table] = {"rows": len(rows), "foreign": len(foreign_ids),
+                            "foreign_ids": foreign_ids[:8]}
+    if problems:
+        return {"checked": False, "covers": False, "per_table": per_table,
+                "sources": sorted(registered), "why": "；".join(problems)}
+    covers = all(int(one.get("foreign") or 0) == 0 for one in per_table.values())
+    return {"checked": True, "covers": covers, "per_table": per_table,
+            "sources": sorted(registered),
+            "why": ("目标每一行都能归到已登记的来源（追加注册放行）" if covers
+                    else "目标里有归不到任何已登记来源的行")}
+
+
 def same_source_reading(target: str | Path, source: str | Path) -> dict[str, Any]:
     """目标里的每一行是不是都来自这个源（台账映射值 ⊇ 目标行号）。
 
@@ -199,20 +250,25 @@ def same_source_reading(target: str | Path, source: str | Path) -> dict[str, Any
 
 
 def _non_empty_problem(empty: Mapping[str, Any],
-                       same: Mapping[str, Any] | None) -> str:
-    """非空目标的拒信：点名哪张表已有行（以及哪几行不是这个源的）。"""
+                       same: Mapping[str, Any] | None,
+                       cover: Mapping[str, Any] | None = None) -> str:
+    """非空目标的拒信：点名哪张表已有行（以及哪几行归不到已登记来源）。"""
     counts = {t: int(n or 0) for t, n in (empty.get("counts") or {}).items() if n}
     have = "、".join(f"`{t}` {n} 行" for t, n in sorted(counts.items())) or "（没有非空表）"
     foreign = ""
-    if same is not None and same.get("per_table"):
+    for reading, label in ((cover, "归不到任何已登记来源的行"),
+                           (same, "不是从这个源继承来的行")):
+        if reading is None or not reading.get("per_table"):
+            continue
         parts = []
-        for table, one in sorted((same.get("per_table") or {}).items()):
+        for table, one in sorted((reading.get("per_table") or {}).items()):
             if int(one.get("foreign") or 0):
                 ids = "、".join(x for x in (one.get("foreign_ids") or []) if x)
                 parts.append(f"`{table}` {one['foreign']} 行"
                              + (f"（例如 {ids}）" if ids else ""))
         if parts:
-            foreign = ("\n其中不是从这个源继承来的行：" + "；".join(parts) + "。")
+            foreign += ("\n其中" + label + "：" + "；".join(parts) + "。")
+            break
     return (
         f"{REFUSAL_NOT_EMPTY}：目标工作区不是空的 —— {have}；`events.jsonl` "
         f"{empty.get('events_bytes')} 字节。"
@@ -221,7 +277,9 @@ def _non_empty_problem(empty: Mapping[str, Any],
         "两条正路：① 换一个空目标再继承（`--root <空目录>`，或另建一个项目工作区）；"
         "② 先把目标清空（`--force` 清空重建会把旧台账与旧号一起作废；"
         "或删掉目标目录后重跑）。同一个源再继承到同一目标不算非空错误 —— "
-        "但它要求目标里每一行都是这个源继承来的（`data/inherit-ledger.json` 的映射）。")
+        "「从另一个已登记来源接着继承也不算」（业主 2026-12-02：继承是在台账里注册"
+        "来源的命题 ⇒ 追加、不是替换；新来源领新号）。这一档要求目标里每一行都能归到 "
+        "`data/inherit-ledger.json` 已登记的某个来源的映射。")
 
 
 def _version_problem(versions: Mapping[str, Any]) -> str:
@@ -263,6 +321,7 @@ def preflight(source: str | Path, target: str | Path, *,
         refusal = REFUSAL_VERSION
     empty = empty_reading(dst)
     same: dict[str, Any] | None = None
+    cover: dict[str, Any] | None = None
     if not empty.get("checked"):
         # 版本已经不同的那一档会先被上面拒掉；这里不再补一句"台账读不成"的噪音
         # （读不成很可能正是那一版的 `Store` 拒读），但读数仍原样带回。
@@ -274,14 +333,15 @@ def preflight(source: str | Path, target: str | Path, *,
             refusal = refusal or REFUSAL_NOT_EMPTY
     elif not empty.get("is_empty"):
         same = same_source_reading(dst, src)
-        if not same.get("checked"):
+        cover = registered_cover_reading(dst)
+        if not cover.get("checked"):
             problems.append(
-                "目标不是空的，而它的继承台账读不成 ⇒ 判不了这些行是不是这个源继承来的："
-                + str(same.get("why") or "未知原因"))
+                "目标不是空的，而它的继承台账读不成 ⇒ 判不了这些行是不是已登记来源"
+                "继承来的：" + str(cover.get("why") or "未知原因"))
             refusal = refusal or REFUSAL_NOT_EMPTY
-        elif not same.get("same_source"):
+        elif not cover.get("covers"):
             if not force:
-                problems.append(_non_empty_problem(empty, same))
+                problems.append(_non_empty_problem(empty, same, cover))
                 refusal = refusal or REFUSAL_NOT_EMPTY
     return {"checked": not problems, "problems": problems, "refusal": refusal,
             "empty": {"checked": bool(empty.get("checked")),
@@ -290,6 +350,11 @@ def preflight(source: str | Path, target: str | Path, *,
                       "events_bytes": empty.get("events_bytes"),
                       "why": str(empty.get("why") or "")},
             "same_source": same,
+            "registered_cover": cover,
+            "append": {"allowed": bool(cover and cover.get("covers")),
+                       "sources": list((cover or {}).get("sources") or []),
+                       "why": ("目标每一行都归到已登记来源 ⇒ 本次按追加注册"
+                               if (cover and cover.get("covers")) else "")},
             "versions": versions,
             "counts": dict(empty.get("counts") or {}),
             "source": str(src), "target": str(dst)}

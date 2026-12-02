@@ -264,7 +264,12 @@ function inboxBadge(inbox: RosterInbox) {
     return <Badge kind="badge-unknown" text="收件箱：未读到" />;
   }
   if (inbox.open_total === 0) {
-    return <Badge kind="badge-pass" text="收件箱：没有未消的条目" />;
+    // 2026-12-02 读数审计：0 条不是一条读数，是一句"没事"。真机（paper-rewrite-2）
+    // 名册 129 个节点里 109 个都挂着这一句，整页 1255 行里 109 行是同一个副本 ——
+    // 它把真正要看的那几行（未落名册 / 已销号）淹掉了。
+    // 只在"有东西要收口"时出现：「未读 N / 已读未 ack M」；读不到仍是 badge-unknown。
+    // 三态没有丢：`未读到` 与 `有 N 条` 两档都在，缺的只是"读到了、是 0"这一句噪音。
+    return null;
   }
   const unread = inbox.unread ?? 0;
   const seen = inbox.seen_not_acked ?? 0;

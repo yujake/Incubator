@@ -191,9 +191,13 @@ function bitCell(state: string) {
  */
 function reviewedCell(r: StatementRow) {
   if (r.reviewed_paths.length === 0) {
+    // 同 `optimizedCell`：那句括注只在悬浮里，格子里留「汇总位 已签」这个读数。
     return (
-      <span class="tri-reason">
-        汇总位 {bitWord(r.bit_reviewed)}（这一条没有逐证明的签名记录，说不出是哪一份签的）
+      <span
+        class="tri-reason"
+        title="这一条没有逐证明的签名记录，说不出是哪一份签的 —— 所以这里退回汇总位那个词"
+      >
+        汇总位 {bitWord(r.bit_reviewed)}
       </span>
     );
   }
@@ -227,9 +231,15 @@ const OPTIMIZED_WORDS: Record<string, string> = {
  */
 function optimizedCell(r: StatementRow) {
   if (r.optimized_paths.length === 0) {
+    // 2026-12-02 读数审计：这一格此前在每一行上印一整句 46 字的说明（真机 10 行 ⇒
+    // 同一句话上屏 10 次）。说明移到 `title`（悬浮仍读得到），格子里只留那个词 ——
+    // "未记录"仍然是"未记录"，没有被折成"未优化"。
     return (
-      <span class="tri-reason">
-        未记录（这一条没有逐证明的记录，说不出是哪一份 —— 与「未优化」是不同的事）
+      <span
+        class="tri-reason"
+        title="未记录（这一条没有逐证明的记录，说不出是哪一份 —— 与「未优化」是不同的事）"
+      >
+        未记录
       </span>
     );
   }
@@ -414,12 +424,23 @@ const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
       </div>
     ),
   },
-  // 档位：空 ⇒ 「未判」（不是空白，也不是 unknown —— unknown 在同页专指"没读到"）。
+  // 档位：现算读不到 ⇒ 「没查成」；算出来了但档位为空 ⇒ 「未判」。
+  // 2026-12-02 读数审计 R09：这一格读的是后端现算的 `grade`，盘上 `evidence_kind`
+  // 那列旧值只进 tooltip 的「历史列」那半句（不进格子 —— 旧值不许冒充档）。
   grade: {
     key: "grade_label",
     title: "派生等级",
     render: (r) => (
-      <span title={`grade=${r.grade === "" ? "（空）" : r.grade}（空档写「未判」）`}>
+      <span
+        title={
+          r.grade_checked
+            ? `现算 grade=${r.grade === "" ? "（空）" : r.grade}（空档写「未判」）` +
+              ` · 盘上历史 evidence_kind=${
+                r.evidence_kind_stored === "" ? "（空）" : r.evidence_kind_stored
+              }（只作历史，不参与本格）`
+            : `没查成：${r.grade_reason}`
+        }
+      >
         {gradeText(r)}
       </span>
     ),
@@ -715,7 +736,11 @@ export function Evidence() {
               { key: "status_word", title: "状态", render: (r) => statusCell(r) },
               { key: "method", title: "方法", render: (r) => cell(r.method) },
               { key: "result", title: "结论", render: (r) => cell(r.result) },
-              { key: "evidence_kind", title: "证据档", render: (r) => cell(r.evidence_kind) },
+              // 2026-12-02 读数审计 R09 把这一行当成"命题的 evidence_kind 被当档显示"；
+              // 复算后它是**实验行自己的** `evidence_kind`（E 登记时按 method/result 定的
+              // 那一格，不是 `statements.evidence_kind` 那份历史副本）。命题的档在上面的
+              // 命题表「派生等级」那一列（后端现算 `grade`），两处不是同一件事。
+              { key: "evidence_kind", title: "实验证据类型", render: (r) => cell(r.evidence_kind) },
               { key: "negation_kind", title: "否定档", render: (r) => cell(r.negation_kind) },
               {
                 key: "exit_code",

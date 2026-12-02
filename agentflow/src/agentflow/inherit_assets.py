@@ -10,7 +10,7 @@ from typing import Any, Mapping
 
 from . import manuscriptfamily as MF
 from . import statementledger as SL
-from .inherit_closure import PATH_CELLS, _as_rel
+from .inherit_closure import PATH_CELLS, _HEX64, _as_rel
 from .store import Store
 
 
@@ -54,6 +54,52 @@ def _family_files(root: Path, family: str) -> tuple[list[str] | None, str]:
     return ([rel for rel in names
              if MF.classify_manuscript(rel).get("tier") == MF.TIER_FAMILY
              and MF.classify_manuscript(rel).get("family") == family], "")
+
+
+def wellformed_preview(root: str | Path, source: str | Path | None = None) -> dict[str, Any]:
+    """试运行临时工作区的产物畸形读数（只读，删临时目录之前取）。
+
+    为什么放在试运行里：本次事故的 10 条 `proof_sign_file_missing` 是"继承那一刻
+    就已经坏了"，而真机要跑到收尾才看见。干跑给一份按类、按严重度、按 code 的
+    读数，"这次继承会不会把哪一格弄红"在开跑前就能回答。
+
+    `new_error_codes` 是继承引入的 error（目标有、源没有的那几种 code）：
+    源工作区自己的命名/布局 error 不是继承的锅，但不许被"目标也有"当成没事 ——
+    所以源、目标两边的 code 都列出来，谁多出来的谁负责。
+    """
+    from .wellformed import check_workspace
+
+    def _codes(report: Any) -> tuple[dict[str, int], dict[str, int]]:
+        by_sev: dict[str, int] = {}
+        errors: dict[str, int] = {}
+        for finding in report.findings:
+            by_sev[finding.severity] = by_sev.get(finding.severity, 0) + 1
+            if finding.severity == "error":
+                errors[finding.code] = errors.get(finding.code, 0) + 1
+        return by_sev, errors
+
+    report = check_workspace(root)
+    by_sev, error_codes = _codes(report)
+    source_error_codes: dict[str, int] = {}
+    if source is not None and Path(source).is_dir():
+        source_error_codes = _codes(check_workspace(source))[1]
+    new_error_codes = {code: count for code, count in error_codes.items()
+                       if code not in source_error_codes}
+    return {
+        "state": report.state,
+        "exit_code": report.exit_code,
+        "by_severity": by_sev,
+        "error_codes": error_codes,
+        "source_error_codes": source_error_codes,
+        "new_error_codes": new_error_codes,
+        "errors_introduced": sum(new_error_codes.values()),
+        "kinds": {result.kind: result.state for result in report.results},
+        "unchecked": [result.kind for result in report.results
+                      if result.state == "unchecked"],
+        "proof_sign_file_missing": sum(
+            1 for finding in report.findings
+            if finding.code == "proof_sign_file_missing"),
+    }
 
 
 def manuscript_assets(root: str | Path, store: Any = None) -> dict[str, Any]:
@@ -118,8 +164,19 @@ def manuscript_assets(root: str | Path, store: Any = None) -> dict[str, Any]:
                     signed = None
                     break
                 reading = _VS.manuscript_sign_reading(text, manuscript_path=rel)
-                if (reading.get("signed")
+                if not (reading.get("signed")
                         and str(reading.get("identity_state") or "") in ("resolved", "legacy")):
+                    continue
+                # ---- 2026-12-02：`signed` 数的是"拿得出那一签"的稿，不是稿头自称 ----
+                #
+                # 真机 p3 开局：稿头自称 31 份已签，盘上只有 21 份 `out/vsigns/<sha>.json`
+                # ⇒ 旧读数把 10 份"有稿头、没侧文件"的稿也算成已签（虚报 31）。签的凭据
+                # 是侧文件；稿头那行是稿自己的历史，不是证据（`wellformed` 的
+                # `proof_sign_file_missing` 用同一把尺）。
+                sha = str(reading.get("proof_sha256") or "")
+                if not _HEX64.match(sha):
+                    continue
+                if (root_p / "out" / "vsigns" / f"{sha}.json").is_file():
                     signed += 1
         rows.append({
             "family": family,

@@ -579,6 +579,47 @@ def _type_name(v: Any) -> str:
     )
 
 
+#: 拒信里回显"调用方到底给了什么"的上限（字符）。截断到安全长度是硬要求：
+#: 一个 200 KB 的正文塞进拒信，会把同一句里的"上限是多少"挤出观测窗（`RESULT_CHARS`）。
+_ECHO_VALUE_CHARS = 60
+
+
+def _unexpected_error(exc: BaseException) -> str:
+    """没被工具自己归类的那一族异常 ⇒ 模型读到的那一句（三问都要答）。
+
+    ## 为什么不能只印 `TypeError: ...`
+
+    `meta.kind="unexpected"` 说的是"库内部出错"，而模型读到一句裸异常时只会做一件事：
+    换措辞重试。真机 lp-ball-13（`refusalfault.py` 的现场）就是这样 15 次调用撞
+    同一个框架 bug，然后 5 连拒 `no_progress_limit` 收工 —— 那句话既没说是谁的问题，
+    也没给下一步。工具的已知失败必须走 `ToolError`（工具自己归类），所以走到这一支的
+    都是"工具没认领的异常"，它多半是框架自己的 bug。
+
+    ## 为什么不把 traceback 也塞进来
+
+    模型改不了 traceback，读到它只会把上下文吃掉；要修的人从会话事件里拿得到。
+    这里只给异常类型与那句原文（诊断的最小充分集），外加**模型真能做的**那一步。
+    """
+    return (f"框架内部错误（{type(exc).__name__}: {exc}）—— 工具没有把它归成"
+            "「你的输入不合格」那一档，所以这不是你交的东西有问题，换措辞重试也没用"
+            "（同一份东西再交一次，还会在同一处抛同一个错）。下一步只有两条："
+            "① 把这一条报给 M / 人（要修的是框架里抛异常的那一处）；"
+            "② 如果这一件事还有别的入口，换那个入口继续，并在 note 里写明这一条")
+
+
+def _echo_value(value: Any) -> str:
+    """把调用方给的那一个值回显成一句短的（拒信的第二问：说清了错在哪一格）。
+
+    为什么不直接 `repr`：`table.update` 的 `payload` 可以是整行、`fs.write` 的
+    `content` 可以是一篇稿 —— 拒信要的是"你给的是哪一类值、开头长什么样"，
+    不是把那篇文章再念一遍。截断标记带原长度，读的人知道被截过。
+    """
+    text = repr(value)
+    if len(text) <= _ECHO_VALUE_CHARS:
+        return text
+    return text[:_ECHO_VALUE_CHARS] + f"…（共 {len(text)} 字）"
+
+
 # `_schema_allows_null` 已删掉：它零调用点，而它描述的那个判据（"只在 schema 说 nullable
 # 时才放行显式 null"）与现行的口径相反：显式 null 一律放行，崩了再翻成可行动的
 # `param_error`（见 `ToolRegistry.call` 里 `except (TypeError, AttributeError)` 那一支 ——
@@ -633,7 +674,10 @@ def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "") -
         problems: list[str] = []
         for req in schema.get("required") or []:
             if req not in params:
-                problems.append(f"缺少必填参数：{path}{req}（补上它再交）")
+                # 回显"这次到底给了哪几个键"：只写"缺 X"时，13 条不同缺口的拒信在
+                # 读数上长得一样（真机 paper-rewrite-3 把它们判成"同一个错"）。
+                problems.append(
+                    f"缺少必填参数：{path}{req}（补上它再交；这次收到 {sorted(params)}）")
         if schema.get("additionalProperties") is False:
             extra = sorted((set(params) - set(props)), key=str)
             if extra:
@@ -678,15 +722,21 @@ def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "") -
     if "enum" in schema and params not in schema["enum"]:
         problems.append(f"{path or 'value'} 必须是 {schema['enum']} 之一，收到 {params!r}")
     if t == "string":
+        # 四个数值边界都回显**收到多少**（不只是"上限是多少"）：只写上限时，模型
+        # 读不出"我超了多少" —— 它得先自己数一遍才知道要不要删、删到哪儿。
         if "minLength" in schema and len(params) < schema["minLength"]:
-            problems.append(f"{path} 长度至少 {schema['minLength']}")
+            problems.append(f"{path} 长度至少 {schema['minLength']}，"
+                            f"收到 {len(params)} 字（值：{_echo_value(params)}）")
         if "maxLength" in schema and len(params) > schema["maxLength"]:
-            problems.append(f"{path} 长度最多 {schema['maxLength']}")
+            problems.append(f"{path} 长度最多 {schema['maxLength']}，"
+                            f"收到 {len(params)} 字（值：{_echo_value(params)}）")
     if t in ("integer", "number"):
         if "minimum" in schema and params < schema["minimum"]:
-            problems.append(f"{path} 不能小于 {schema['minimum']}")
+            problems.append(f"{path} 不能小于 {schema['minimum']}，"
+                            f"收到 {_echo_value(params)}")
         if "maximum" in schema and params > schema["maximum"]:
-            problems.append(f"{path} 不能大于 {schema['maximum']}")
+            problems.append(f"{path} 不能大于 {schema['maximum']}，"
+                            f"收到 {_echo_value(params)}")
     return problems
 
 
@@ -1382,14 +1432,20 @@ class ToolRegistry:
         剥掉了"与"它压根不在你的角色面里"是两句不同的拒绝理由 —— 调用方拿到的不是一句"不行"。
         """
         if self.bound_role is None and role is None:
+            # 三问都答：哪条规则（"调用方是谁"没接上 ⇒ 判不了权限）、给了什么（工具名）、
+            # 下一步真的存在吗 —— **不存在**：接线不是模型能改的东西。所以这里明说
+            # "报给 M / 人、别换写法重试"，而不是教它去动装配（那是实现符号，它做不到）。
             return (
                 f"调用方没有声明角色，无法判定它能不能调 {spec.name!r}（只读角色的刀不许靠"
-                "'没写'来拿）。请传 role=<角色名>，或在装配期用注册表的 scoped_to(role) 绑定角色"
+                "'没写'来拿）⇒ 这一笔没有执行。这是框架接线问题（本趟没把「谁在调」接上），"
+                "不是你写错了参数：把这条拒信连同 task_id 报给 M / 人，别换一种写法重试"
+                "（接线不变，结论也不变）"
             )
         if self.bound_role is not None and role is not None and role != self.bound_role:
             return (
-                f"调用方声明了 role={role!r}，而这张注册表绑定的是 {self.bound_role!r} —— "
-                f"不许用一个已绑定注册表的身份去冒充另一个角色（工具 {spec.name!r}）"
+                f"调用方声明了 role={role!r}，而这一趟绑定的角色是 {self.bound_role!r} —— "
+                f"不许用一个已绑定的身份去冒充另一个角色（工具 {spec.name!r}）⇒ 这一笔没有执行。"
+                "这是框架接线问题，不是你写的参数能改的：把这条拒信连同 task_id 报给 M / 人"
             )
         eff = role if role is not None else self.bound_role
         assert eff is not None  # 上面第 1 条已经挡住了"两边都没有"的情形
@@ -1398,19 +1454,34 @@ class ToolRegistry:
             return None
         declared, _ = self._role_surface(eff, filter_readonly=False, call_surface=False)
         if any(s.name == spec.name for s in declared):
+            # 能力话，不是声明轴的黑话：模型要读的是"为什么这件事不该你做、该谁做"，
+            # 不是 `external=exec` 这种只有工具作者才认得的词。
+            #
+            # 这一句此前是「只读角色的结构性过滤把它剥掉了（写副作用 或 external=exec
+            # 且沙箱未声明可用）」—— 判据 `test_universal_tools_are_for_everyone.py`
+            # 当时逐字断言了"结构性过滤"。按业主 2026-12-02 的裁定（判据可以重钉、
+            # 不许为迁就旧断言留兼容文本），这里改成纯能力话，判据跟着重钉。
             return (
-                f"角色 {eff!r} 拿不到工具 {spec.name!r}：它声明了 {eff!r}，但只读角色的结构性"
-                f"过滤把它剥掉了（写副作用 或 external=exec 且沙箱未声明可用）"
+                f"角色 {eff!r} 拿不到工具 {spec.name!r}：这一件会改台账或调外部程序，"
+                f"而 {eff!r} 是只读角色（只读 = 不改盘、不出网）⇒ 这一笔没有执行。"
+                "要改，把这件事交给能改它的人：你的父代理（`conductor.escalate`），"
+                "或该台账/该稿的产出角色；别换个写法再调这一件"
             )
         if spec.name in {n for n, _ in READONLY_CALL_EXCEPTIONS.get(eff, ())}:
             return (
-                f"角色 {eff!r} 拿不到工具 {spec.name!r}：它在已登记的只读例外表里，"
-                f"但这张注册表里没有注册它 —— 例外只对显式装配了落库代理的注册表生效"
+                f"角色 {eff!r} 拿不到工具 {spec.name!r}：这一件本是只读角色自己的落库代理，"
+                "而这一趟没有把它装上（装配缺失）⇒ 这一笔没有执行。这是接线问题，"
+                "不是你写错了参数：报给 M / 人，别换一种写法重试"
             )
         # 参数 `include_registered_writers` 的作用在「上面」那句
         # `_role_surface(..., call_surface=include_registered_writers)` 里
         # （可调用面是否包含已登记的落库代理）。
-        return f"角色 {eff!r} 拿不到工具 {spec.name!r}：它不在这个角色的可调用面里"
+        return (
+            f"角色 {eff!r} 拿不到工具 {spec.name!r}：它不在这个角色的差事里"
+            f"（「谁做哪一类事」那张表里没有这一对）⇒ 这一笔没有执行。"
+            "换一件你这个角色有的工具；这件事本该别人做，就交给你的父代理"
+            "（`conductor.escalate`）或去 `conductor.role_spec` 查该找谁"
+        )
 
     def describe(self) -> list[dict]:
         return [self._specs[n].to_dict() for n in self.names()]
@@ -1596,9 +1667,9 @@ class ToolRegistry:
                     f"（原始异常：{type(e).__name__}: {e}）",
                     tool=name, kind="param_error")
             else:
-                out = fail(f"{type(e).__name__}: {e}", tool=name, kind="unexpected")
+                out = fail(_unexpected_error(e), tool=name, kind="unexpected")
         except Exception as e:  # noqa: BLE001
-            out = fail(f"{type(e).__name__}: {e}", tool=name, kind="unexpected")
+            out = fail(_unexpected_error(e), tool=name, kind="unexpected")
         res = out if isinstance(out, ToolResult) else ok(out)
         # ---- FC-17：算出有效的上下文预算
         #

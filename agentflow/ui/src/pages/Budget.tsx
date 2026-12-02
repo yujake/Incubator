@@ -29,7 +29,7 @@ import { Card } from "../components/Card";
 import { ConfirmButton } from "../components/ConfirmButton";
 import { ErrorBlock, faceOfError, faceOfWrite } from "../components/ErrorBlock";
 import type { ErrorFace } from "../components/ErrorBlock";
-import { Money, formatUsd } from "../components/Money";
+import { Money, formatRate, formatUsd } from "../components/Money";
 import { Table, buckets, cell } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
 import { useFace, useLive } from "../live";
@@ -145,6 +145,35 @@ export function Budget() {
           {otherScopes.map((name) => ` · ${name} ${scopeEntries(name)}`).join("")}
           {" · 编外 "}
           <span class="mono">{scopeEntries("unclassified")}</span>
+        </div>
+        {/* 前缀缓存命中（2026-12-02 读数审计 R23）：读的是 `tokenmeter.cache_reading`
+            的同一格（后端 `b.cache`），本页不另算一套口径。三态：
+            `checked=false` ⇒ 算不出来（不是 0%）；`complete=false` ⇒ 分母只覆盖
+            有读数的那几行（缺的那几行在 `rows_without_cache` 里如实计数）。 */}
+        <div class="readings">
+          前缀缓存命中{" "}
+          {b.cache.checked ? (
+            <>
+              命中 <span class="mono">{cell(b.cache.hit_tokens)}</span> · 未命中{" "}
+              <span class="mono">{cell(b.cache.miss_tokens)}</span> · 命中率{" "}
+              <span class="mono">
+                {formatRate(b.cache.rate)}
+              </span>
+              {b.cache.complete ? null : (
+                <span class="tri-reason">
+                  {" "}
+                  · 分母只覆盖有缓存读数的 {cell(b.cache.rows_with_cache)} 行（缺{" "}
+                  {cell(b.cache.rows_without_cache)} 行、只有命中格{" "}
+                  {cell(b.cache.partial_rows)} 行）
+                </span>
+              )}
+            </>
+          ) : (
+            <span class="tri-reason">
+              {" "}
+              <Badge kind="badge-unknown" text="没查成" /> {b.cache.why}
+            </span>
+          )}
         </div>
         <div class="readings">
           无人认领（会话口径）<span class="mono">{formatUsd(b.unattributed_usd)}</span>

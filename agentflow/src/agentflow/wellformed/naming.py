@@ -101,6 +101,7 @@ ROOT_FILES: tuple[str, ...] = (
     "budget.json",               # budget.REGISTER_NAME
     "web-actions.jsonl",         # webui.audit.LEDGER_NAME
     "AGENT-PROFILES.md",         # agent_prompts.PROFILES_FILE
+    "README.md",                 # workspacereadme.README_NAME（初始化只在缺失时落）
     ".agentflow-workspace",      # projects.classify 的工作区标记
     ".agentflow-stop",           # stopctl 的停止信号
 )
@@ -183,6 +184,7 @@ DATA_LEDGERS: tuple[str, ...] = (
     "lit_readbacks.jsonl",           # litstage.READBACK_LEDGER_NAME
     "lit_url_origins.jsonl",         # search_tools._URL_ORIGIN_LEDGER_NAME
     "research_request_ledger.json",  # verify.py:1469
+    "inherit-ledger.json",           # inherit.LEDGER_REL（继承台账，目标工作区自己的账）
 )
 
 #: 角色名（`schema.ROLES` + 主控）：`manuscripts/<角色>/`、`work/<角色>/` 的第二段只认它们。

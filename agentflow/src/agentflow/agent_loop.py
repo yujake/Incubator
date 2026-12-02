@@ -787,6 +787,26 @@ def _dead_loop_line(*, streak: int, same_reading: int, limit: int, what: str) ->
 
 
 #: 拒因的"谁在拒"那一格：受控拒因码 → 判停用的稳定键。
+def _structured_refusal_code(result: Mapping[str, Any]) -> str:
+    """工具层的结构化"业务拒绝"（`_refusal_key` 的第 5 / 6 档，抽成一支好打桩）。
+
+    两档（真机 `paper-rewrite-3` 的读数把它们的优先级倒过来了，见 `_refusal_key`）：
+
+    - `patrol_round.missing` 非空 ⇒ `"patrol_round_missing"`：轮查这一轮漏了号；
+    - `data.status == "refused"` 且 `data.refused` 非空 ⇒ 那一格（如 `not_active`）。
+
+    为什么单独一个函数：反真空判据要能**只摘掉这两档**而不动框架闸那一档
+    （`tests/test_the_patrol_round_reaches_the_same_channel.py::h` 就是这么打的）。
+    """
+    round_ = result.get("patrol_round")
+    if isinstance(round_, Mapping) and round_.get("missing"):
+        return "patrol_round_missing"
+    data = result.get("data")
+    if isinstance(data, Mapping) and str(data.get("status") or "") == "refused":
+        return str(data.get("refused") or "")
+    return ""
+
+
 def _refusal_key(result: Any) -> str:
     """这一步"被什么拒了"的稳定键（空串 = 这一步没被拒）。
 
@@ -798,7 +818,7 @@ def _refusal_key(result: Any) -> str:
     "拒的时候局面是什么样"（子数、在册数、候选项）留在 `refusal_reading` 那一格，
     由 `_refusal_beat` 拿去做"一模一样的拒"的第二半判据。
 
-    ## 四个来源，按优先级
+    ## 六个来源，按优先级
 
     1. `refused`：框架闸给的理由码（`children_running` / `monitor_turn_restricted` /
        `not_in_roster` / `no_owner`…）；
@@ -814,12 +834,34 @@ def _refusal_key(result: Any) -> str:
 
     边界：逐项被拒的批量（`summon_many` 的 `results[].refusal_reason`）不算"这一步被拒"
     —— 那一步本身派出了活，被拒的是其中几项，它们有自己的读数（`summons_refused`）。
+
+    ## 第 5 / 第 6 档：工具层的结构化"业务拒绝"与轮查漏号（PATROL-ROUND，2026-12-02）
+
+    改前这两件都不进这条通道，于是真机 `paper-rewrite-3` 的读数恰好反着：
+
+    - 对着**已经死掉的号**说「过」（`data.refused="not_active"`，`ok=True`）被拒 5 次
+      ⇒ 一格都不计、连提醒都没有；
+    - **格式写错**（`ok=False` + `meta.kind`）⇒ 进连击，5 条就判死整趟。
+
+    判据恰好拦错了那一头。所以加两档：
+
+    5. `data.refused` 且 `data.status == "refused"`：工具层的业务拒绝（三态里的"拒了"那一档，
+       与 `ok=False` 的框架错误分得开）。只认 `status=="refused"` 这一格，不许把所有
+       带 `refused` 的回执都收进来 —— 那会把 `already_done` 一类"其实办完了"的读数
+       算成拒因；
+    6. `patrol_round.missing` 非空：这一轮轮查**漏了号**（SOP 逐字：「那一轮里漏掉任何一个
+       活跃号都算没做完」）。框架在 `_do_tool` 把工具回执里的 `patrol_round` 抬到顶层
+       （`{"verdicts": …, "missing": [...]}`），这一档读的就是它。
+
+    两档都排在"顶层 `refused`"之后：框架闸自己的理由码永远优先，工具层读数不与它抢。
     """
     if not isinstance(result, Mapping):
         return ""
     if result.get("final_refused"):
         return ""
     code = str(result.get("refused") or result.get("refusal_reason") or "")
+    if not code:
+        code = _structured_refusal_code(result)
     if not code:
         meta = result.get("meta")
         if result.get("ok") is False and isinstance(meta, Mapping):
@@ -855,7 +897,7 @@ def _refusal_stop_line(*, streak: int, limit: int, key: str, what: str) -> str:
             "与「原地打转」那一档同一处阈值）："
             f"{what}被同一道闸拒了 {streak} 次，每一次的处置路径都一样 —— "
             "再问一次买不到新答案。拒信点名的清单与路径就在上面几步的结果里；"
-            "把它真的办掉之后再来收工（`--resume` 可以接着跑）。")
+            "把它们真的办掉之后再来收工。")
 
 
 def final_refusal_beats_text(first_refusal: Mapping[str, Any] | None,
@@ -1577,6 +1619,19 @@ class LoopRun:
     refusal_streak: int = 0
     refusal_max: int = 0
     refusal_stopped: bool = False
+    #: ---- 同一拒因的连击按「模型回合」计（ENVELOPE-R2，2026-12-02）
+    #:
+    #: 病：真机 `projects/paper-rewrite-3` 一个模型回合给了 13 条调用，其中 8 条被同一道闸
+    #: 拒掉 ⇒ 旧口径把它数成 8 次连击（逐条累加），第 5 条就在**回合中途**判停；
+    #: `dead_loop_nudge=3` 那句提醒写进了排在被判停那一条之后的结果里，模型一次都没读到。
+    #:
+    #: 改法：同一 `turn_index` 只累加 1（`refusal_turn` 记"这一拍已经记过哪个回合"），
+    #: 判停推到**回合边界**（`refusal_stop_*` 记住该在哪一步之后收工）。
+    #: 三格都是内部读数：`refusal_turn` 只用于去重，`refusal_stop_step` / `refusal_stop_brief` 只在
+    #: "已判停但这一回合还没跑完"的那一段里被读到 —— 都不进 `to_dict()`。
+    refusal_turn: int = -1
+    refusal_stop_step: int = -1
+    refusal_stop_brief: str = ""
     #: 最近一次计数清零发生在第几步（裁定 12-F：计数按委托记账，"这一次委托从哪算起"要可复核）。
     counters_reset_at: int = 0
     #: 这一趟压了几次历史（S-B；读数，不是判据）：0 = 一次都没压。
@@ -3978,8 +4033,14 @@ def _decode_shape(data: Mapping[str, Any], *,
 
     present = [k for k in SHAPES if k in data]
     if len(present) != 1:
-        return "", {}, (f"一次只能说一件事：同时出现 {present}" if present
-                        else f"认不出的形状（键：{sorted(data)}）")
+        # 三问都要答：哪条规则（一步只说一件事）、给了什么（同时出现的键逐字回显）、
+        # 下一步真的存在吗 —— 有：只留一个键，另一个挪到下一步。旧文案只说"重说一次"，
+        # 模型不知道**该删哪个**，于是原样重发（真机第二趟就是这一族把整趟判死的）。
+        if present:
+            return "", {}, (f"一次只能说一件事：同时出现 {present} ⇒ 只保留一个键"
+                           f"（可选的形状：{'、'.join(SHAPES)}），把另一件事拆成下一步再说")
+        return "", {}, (f"认不出的形状（键：{sorted(data)}）⇒ 这一步只许有一个键，"
+                        f"取 {'、'.join(SHAPES)} 之一；键名写错就照上面的清单改一个")
     key = present[0]
     value = data[key]
     if key == "tool":
@@ -6039,6 +6100,103 @@ def closing_gate_consulted(loop: "AgentLoop") -> dict[str, Any]:
 CLOSING_FAILED_STOP = "closing_failed"
 CLOSING_UNKNOWN_STOP = "closing_unknown"
 
+#: 停手那一刻要补跑一次收工门读数的停止理由族（G25，2026-12-02）。
+#:
+#: ## 为什么要有这一族
+#:
+#: `_final_gate_reading` 只有一个调用点（`run()` 里 `shape == "final"` 那一支）。
+#: 真机 `projects/paper-rewrite-3` 第二趟 M：88 分 07 秒 / 47 步 / `conductor.closing`
+#: 0 次 / `stop_reason=no_progress_limit`，`agent_run_end` 的 44 个键里 9 个收工键
+#: **全部 ABSENT**（`closing_gate` / `closing_machine` / `closing_authority` /
+#: `final_refused` / `machine_pass` / `can_close` / `delivery_risk` / `retire` /
+#: `programs`）—— 这一趟"没交东西"没有任何一格说得出。这一族就是那批"模型没有发
+#: final 的收工方式"；停手那一刻用只读入口 `closing.check_closing` 补跑一次，
+#: 把八格 / blocker / warning / `can_close` 落进 `agent_run_end.closing_on_stop`。
+#:
+#: ## 为什么不在这里面的两档
+#:
+#: - `final`：那一支已经跑过 `_final_gate_reading`，再跑一次是重复（记 `already_ran`）；
+#: - `final_refused` / `closing_failed` / `closing_unknown`：也都是从 final 那一支
+#:   出来的，门已经跑过（`final_refused` 还跑过最多 `max_final_refused` 次）。
+#:
+#: ## 为什么还有四个"产品里的拼法"
+#:
+#: `refusal_stopped` / `dead_loop_stopped` 是 `no_progress_limit` 的两档旗标
+#: （`stop_reasons.STOP_REASONS` 只有一档）；`force_stop` / `ask_cancelled` /
+#: `interrupted_by_parent` 与 `stop_file` 同属"被用户 / 父叫停"那一族（退出码 4）。
+#: 给它们名字是因为这一格问的是"停手方式"，不是"退出码表里有几档"。
+CLOSING_ON_STOP_REASONS = frozenset({
+    "no_progress_limit", "refusal_stopped", "dead_loop_stopped",
+    "budget", "wall_clock", "stop_file", "force_stop", "cancelled",
+    "ask_cancelled", "interrupted_by_parent",
+})
+
+
+def unsigned_split_reading(readings: Mapping[str, Any] | None) -> dict[str, Any]:
+    """从一份收工读数里取「够票未落签」与「一次都没送过」两栏（P2 / G15 唯一读口）。
+
+    `readings` 是 `conductor.closing` 回执的 `readings`（里面有
+    `statements_unsigned`）。两档的处置相反：`unissued` 是"V 票已够、签文件没写盘"
+    的**框架事故**（查签发那一步，不用重送审），`never_submitted` 才要补送 V。
+
+    三态：回执里没有这一格 / 那一格 `checked=False` ⇒ `checked=False`，计数是
+    `None`（不是 0）—— "没查成"与"没有"必须分得开。`line` 是给 M 看的那一行
+    （逐号前 5）。
+    """
+    read = dict(readings) if isinstance(readings, Mapping) else {}
+    su = read.get("statements_unsigned")
+    su = dict(su) if isinstance(su, Mapping) else {}
+    checked = bool(su.get("checked"))
+    un = [dict(x) for x in (su.get("unissued") or ()) if isinstance(x, Mapping)]
+    ns = [dict(x) for x in (su.get("never_submitted") or ()) if isinstance(x, Mapping)]
+    un_ids = [str(x.get("stmt_id") or "") for x in un if str(x.get("stmt_id") or "")]
+    ns_ids = [str(x.get("stmt_id") or "") for x in ns if str(x.get("stmt_id") or "")]
+
+    def _count(raw: Any, fallback: int) -> int | None:
+        if raw is None:
+            return fallback if checked else None
+        try:
+            return int(raw)
+        except (TypeError, ValueError):
+            return None
+
+    un_n = _count(su.get("unissued_count"), len(un))
+    ns_n = _count(su.get("never_submitted_count"), len(ns))
+    line = ""
+    if un_n:
+        line = (f"够票未落签：{un_n} 条（{'、'.join(un_ids[:5])}"
+                f"{'…' if un_n > len(un_ids[:5]) else ''}；"
+                "V 票已够而签文件没写盘 ⇒ 框架事故，不用重送审；读数，不拦门）")
+    return {"checked": checked, "unissued_count": un_n,
+            "unissued_ids": un_ids[:5], "unissued_all_ids": un_ids,
+            "never_submitted_count": ns_n, "never_submitted_ids": ns_ids,
+            "line": line}
+
+
+def closing_readings_summary(loop: Any) -> dict[str, Any]:
+    """最后一次 `conductor.closing` 回执里的「够票未落签」那一行（给 M 的 final 摘要）。
+
+    为什么从 `_closing_gate_readings` 读而不是再跑一次门：final 那一刻 M 手里已经
+    有它自己跑出来的回执（`_do_tool` 记的），再跑一次是重复；而"这一趟没跑过门"
+    正是 22B 那一档要拒的事，不该在这一格里重算一遍。
+
+    三态：没跑过门 / 老回执没有 `statements_unsigned` 那一格 ⇒ `checked=False`
+    且 `reason` 说清是哪一种（不是"没有够票未落签"）。
+    """
+    calls = [dict(x) for x in (getattr(loop, "_closing_gate_readings", None) or [])]
+    if not calls:
+        return {"checked": False, "line": "",
+                "reason": "这一趟没跑过 `conductor.closing` ⇒ 没有收工摘要"
+                          "（不是「没有够票未落签」）"}
+    last = dict(calls[-1])
+    uns = dict(last.get("unsigned") or {})
+    if not uns:
+        return {"checked": False, "line": "",
+                "reason": "最后一次 `conductor.closing` 的回执里没有 "
+                          "`statements_unsigned` 那一格（不是「没有够票未落签」）"}
+    return {**uns, "reason": ""}
+
+
 
 def final_stop_reason(loop: Any, run: Any = None) -> str:
     """final 那一拍该落哪个 `stop_reason`（只读 `conductor.closing` 的那一份结论）。
@@ -6689,6 +6847,58 @@ def _role_param_name(params: Mapping[str, Any] | None) -> str:
     return ""
 
 
+def unwrap_call_envelope(name: str, raw: str, args: Any) -> tuple[Any, dict[str, Any]]:
+    """把「整个调用信封被多包一层」的那一层拆掉，返回 `(实参, 读数)`。
+
+    ## 为什么是拆封而不是加一句更好的拒信
+
+    `dispatch_arg_refusal` 的「现场一」（真机 lp-ball-10，2026-11-19）当时的修法是
+    **加拒信**：把解释器那句裸 `TypeError` 换成一句带 `how_to_fix` 的受控拒。
+    五天后同一个形态在真机 `projects/paper-rewrite-3`（2026-12-02 10:10:34）又出现一次，
+    而且这一次它不是一个孤立的笔误 —— 是模型把**自己在同一个回合里刚发过的 13 条调用**
+    整批重发了一遍（`{"name": …, "args": {"name": …, "args": {…}}}`）。
+    拒信一条不落地被同一条判据拒掉，5 条之后 `refusal_stopped` 判停，整趟 88 分钟
+    死在一个纯格式错误上。**加拒信不是修法。**
+
+    ## 判据（三档，缺一条就会把「包错」一律放行）
+
+    1. `args` 必须是 mapping，且同时有 `name` 与 `args` 两格；
+    2. `args["name"]` 必须**等于正在调的这件工具的名字**（`name` 是别名解析之后的名字，
+       `raw` 是模型写下的原名 —— 两个都算，因为模型抄的是自己写过的那个字符串；
+       但**内层写成另一件工具名就不拆**：那是"包错"，不是"多包一层"）；
+    3. `args["args"]` 必须是 mapping。
+
+    拆封之后外层多出来的键（真机那一份只有 `name` / `args` 两格，但协议里 `why` 这类
+    自述字段可能跟着进来）按「内层优先」合并：内层已有的键不改写，冲突的键名进读数
+    `conflicts`（**不静默丢**）。认账不静默：`unwrapped` 读数随结果回去。
+
+    返回 `(args, {})` = 不是那种形状（照原样往下走）；返回 `(inner, {"unwrapped": True, …})`
+    = 拆了，读数要落进结果里（`_do_tool` 那一侧挂）。
+    """
+    if not isinstance(args, Mapping):
+        return args, {}
+    inner = args.get("args")
+    inner_name = args.get("name")
+    if not isinstance(inner, Mapping) or not isinstance(inner_name, str):
+        return args, {}
+    got = inner_name.strip()
+    if not got or (got != str(name) and got != str(raw)):
+        return args, {}
+    kept: dict[str, Any] = dict(inner)
+    extra = [str(k) for k in args if k not in ("name", "args")]
+    conflicts = [k for k in extra if k in kept]
+    for key in extra:
+        if key not in kept:
+            kept[key] = args[key]
+    reading: dict[str, Any] = {"unwrapped": True, "unwrapped_name": got,
+                               "unwrapped_extra": extra}
+    if conflicts:
+        # 外层与内层同名但不同值：内层是模型"真正想交给工具"的那一份，外层那份不覆盖它，
+        # 但这件事必须在读数里说出来 —— 静默丢掉一个值等于让调用少一格参数。
+        reading["unwrapped_conflicts"] = conflicts
+    return kept, reading
+
+
 def dispatch_arg_refusal(name: str, args: Mapping[str, Any],
                          params: Mapping[str, Any] | None = None) -> dict[str, str]:
     """模型把调用信封多包一层 / 用了分发器自己的形参名时，给一句受控拒信（空 dict = 形状没问题）。
@@ -6738,12 +6948,14 @@ def dispatch_arg_refusal(name: str, args: Mapping[str, Any],
         return {
             "kind": "param_error",
             "how_to_fix": ("把内层 `args` 里的那几个键**直接**作为这件工具的实参传"
-                           "（`{\"name\": \"<工具名>\", \"args\": {…}}` 这层信封只属于"
-                           "`SHAPES` 的调用记录，不属于工具实参）；工具名只写在调用的 "
+                           "（`{\"name\": \"<工具名>\", \"args\": {…}}` 那一层只属于"
+                           "「记一次调用」的写法，不属于工具实参）；工具名只写在调用的 "
                            "`name` 字段，别再放进 `args`"),
+            # 拒信里只写模型能做的与它看得见的事：`name` 为什么不能进 `args` 是
+            # "这一格属于哪一层"，不是"分发器的实现长什么样"（R6：不写实现符号名）。
             "reason": (f"参数形状不对：`args` 里带了 `name`（={args.get('name')!r}）{detail} "
-                       f"⇒ 工具分发会把 `name` 与工具名重名、直接崩在解释器上"
-                       f"（这一次没有执行 {name}）。"),
+                       f"—— `name` 说的是「调哪一件工具」，不属于工具自己的参数，"
+                       f"所以这一笔没有执行 {name}。"),
         }
     # 工具自己声明了 `role` ⇒ 那一格属于工具（`tools/base.py::call` 的同一条规则），
     # 不拒；没声明而模型写了 `role` ⇒ 它写的是分发器的保留形参，这一笔必崩。
@@ -6752,20 +6964,20 @@ def dispatch_arg_refusal(name: str, args: Mapping[str, Any],
     hint = _role_param_name(params)
     if hint == "target_role":
         fix = ("把 `role` 删掉、改成 `target_role`：`conductor.summon(target_role=\"C\", "
-               "task=\"…\")`。`role` 是分发器自己的形参（调用方是谁），不是工具参数。")
+               "task=\"…\")`。`role` 说的是「谁在调这件工具」，不是这件工具的收件人。")
     elif hint:
         fix = (f"把 `role` 删掉、改成 `{hint}`：`{name}({hint}=\"C\")`。"
-               "`role` 是分发器自己的形参（调用方是谁），不是工具参数。")
+               "`role` 说的是「谁在调这件工具」，不是这件工具的参数。")
     else:
-        fix = ("把 `role` 删掉：`role` 是分发器自己的形参（调用方是谁），不是工具参数。"
+        fix = ("把 `role` 删掉：`role` 说的是「谁在调这件工具」，不是这件工具的参数。"
                "派活的收件人写 `conductor.summon(target_role=\"C\", task=\"…\")`；"
                "查角色描述写 `conductor.role_spec(role_name=\"C\")`。")
     return {
         "kind": "param_error",
         "how_to_fix": fix,
-        "reason": (f"参数形状不对：`args` 里带了保留参数名 `role`（={args.get('role')!r}）"
-                   f"—— 分发点是 `registry.call(name, role=..., **args)`，`role` 已经被"
-                   f"「调用方是谁」占住 ⇒ 这一笔会直接崩在解释器上（这一次没有执行 {name}）。"),
+        "reason": (f"参数形状不对：`args` 里带了 `role`（={args.get('role')!r}）"
+                   f"—— 这一格说的是「谁在调这件工具」，而 {name} 真正的收件人参数"
+                   f"另有名字 ⇒ 这一笔没有执行 {name}。"),
     }
 
 
@@ -7545,6 +7757,17 @@ class AgentLoop:
         # 「你名下还没送 V 的稿」那一段（产出者专用；与 `_pending_work` 第 4 条同一份读数）：
         # 也先落局部名再插值（理由同上：f-string 里的调用不会被真符号计数看见）。
         manuscript_block = self._manuscript_block()
+        # 行动菜单那两段（2026-12-02）：
+        # ① `_write_menu_block`（M 专用）—— 「成文这道门」：什么时候派 G、三条各读到什么、
+        #    「派 G 成文」是不是下一步的默认动作之一、还缺什么才能收工。
+        #    为什么要有它：真机第二趟 47 步里 35 步在轮查、一次 G 都没派，而 10:07:58 那一拍的
+        #    reasoning 里明明写着要交 `out/package/...` 与 paper(G)——它的 Options 清单里
+        #    没有"派 G"这一项（`temp/forensic-r2/REPORT.md` §问4）。读数是处方，不是闸。
+        # ② `_concept_block`（B 专用）—— 零引用概念的收工读数（条数 + 前 5 个号）。
+        #    为什么要有它：真机第二趟 140 条 external_lit 概念一条都没进依赖面
+        #    （`temp/forensic-inherit/REPORT.md` Q3）。同样只是读数。
+        write_menu_block = self._write_menu_block()
+        concept_block = self._concept_block()
         return (f"{transcript}\n\n---\n现在是第 {step + 1} 步（步数没有硬上限；"
                 f"{_step_report_wording(self.max_steps)}）。{tail}\n"
                 f"剩余花销预算：{self._budget_text()}\n"
@@ -7552,6 +7775,8 @@ class AgentLoop:
                 f"{ask}"
                 f"{research_block}"
                 f"{manuscript_block}"
+                f"{write_menu_block}"
+                f"{concept_block}"
                 f"{face_note}"
                 f"{JSON_TAIL}")
 
@@ -9557,6 +9782,68 @@ class AgentLoop:
         lines.append("派 V 是产出者自己的动作（谁写稿谁负责）：这一拍就派，别等下一轮。")
         return "\n".join(lines) + "\n"
 
+    def _write_menu_block(self) -> str:
+        """提示词里那段「成文这道门」（M 专用；非论文任务 / 已有论文包 ⇒ 空串）。
+
+        ## 为什么要有这一段（2026-12-02，真机第二趟）
+
+        47 步里 35 步（74.5%）在轮查，一次 G 都没派、`out/report/ASSET-BASIS.json` 没写、
+        `out/package/` 一个字都没有；而 M 在 10:07:58 那一拍的 reasoning 里逐字写着要交
+        `ACCEPTANCE-TARGETS.json` / `ACCEPTANCE.md` / `ASSET-BASIS.json` / "the paper (G)"
+        —— 同一段的 `Options:` 清单里却只有"再一轮轮查 / 批量销号 / 等三个 D"。
+        取证结论是「它的行动菜单里没有『成文』这一项」，不是「没东西可派」
+        （`temp/forensic-r2/REPORT.md` §问4）。
+
+        处方因此是**读数**不是闸：`writemenu.write_menu` 把三条触发条件、
+        「派 G 成文是不是下一步的默认动作之一」、以及「还缺什么才能收工」念给它。
+        非论文任务 / 已有论文包的那一档返回空串 —— 不新增任何"必须派 G"的硬闸，
+        非论文任务照旧可以一路做到收工。
+
+        三态：题面读不成 / 论文包没查成 / 成文依据读不出来，都按"没查成"念，
+        不折成"不要论文"或"没有包"。
+        """
+        if str(self.role) != S.CONDUCTOR_ROLE:
+            return ""
+        store = getattr(self, "store", None)
+        root = str(getattr(store, "root", "") or self.workspace_root or "")
+        if not root:
+            return ""
+        from . import writemenu as _WM
+
+        try:
+            reading = _WM.write_menu(getattr(self, "task_text", ""), store, root,
+                                     closing_consulted=closing_gate_consulted(
+                                         self).get("consulted"))
+        except Exception as exc:  # noqa: BLE001 —— 这一屏读不成不许拦住这一拍
+            return (f"【成文这道门】这一屏没查成（{type(exc).__name__}: {exc}）⇒ "
+                    "别据此认为「不需要成文」，下一拍重读一次。\n")
+        return _WM.render_write_menu(reading)
+
+    def _concept_block(self) -> str:
+        """提示词里那段「零引用概念（收工读数）」（B 专用；没有 external_lit 概念 ⇒ 空串）。
+
+        为什么要有这一段：真机第二趟 `statements` 从 29 涨到 176，新增的 140 条
+        `origin=external_lit` 概念**一条都没进依赖面** —— 文献抽取本身是设计，
+        "抽完不落用途"是缺陷（`temp/forensic-inherit/REPORT.md` Q3）。
+        这一段只做两件事：点名零引用的那一批（条数 + 前 5 个号），并把
+        "下一轮只为将被用到的概念落行"写成约束。
+
+        三态：两张表任一读不出来 ⇒ 明写「没查成」，不折成「零引用 0 条」。
+        """
+        if str(self.role) != "B":
+            return ""
+        store = getattr(self, "store", None)
+        if store is None:
+            return ""
+        from . import conceptusage as _CU
+
+        try:
+            reading = _CU.concept_usage(store)
+        except Exception as exc:  # noqa: BLE001 —— 读不成按没查成念
+            reading = {"checked": False,
+                       "why": f"概念读数没跑成（{type(exc).__name__}: {exc}）"}
+        return _CU.render_concept_block(reading)
+
     def _pending_work(self, mailbox: Mapping[str, Any]) -> dict[str, Any]:
         """本趟"手上有活吗"的读数（`_park_gate` 第三个判据的输入）。
 
@@ -11128,7 +11415,7 @@ class AgentLoop:
         返回 `{"checked","applicable","complete","root","nodes","dirty","count",
         "total","root_open_items","stalled","stalled_count","states","programs",
         "programs_ok","why","reason","how_to_fix","closing_authority",
-        "optimization","delivery_risk"}`：
+        "optimization","delivery_risk","closing_summary"}`：
 
         - `optimization`：B 那一趟的「欠优化」门读数（`_b_optimization_gate_reading`
           的原样读数）。业主 2026-11-29：「一个 B 实例它自己负责提交的那批稿件欠洗稿
@@ -11211,6 +11498,13 @@ class AgentLoop:
             # 才有对象；更早的几道闸（收工门没跑 / 权威性 / 门自己 fail）挡住时留空 dict。
             "delivery_risk": {},
         }
+        # ---- P2 / G15（2026-12-02）：M 的 final 摘要里要有「够票未落签」那一行 ----
+        #
+        # 位置在整份读数的最前面（任何一格提前 return 都带上它）：final 被哪一道闸
+        # 拒都好，M 都要看得见"这 N 条是签文件没写盘的框架事故、不用重送审"。
+        # 原料是它自己最后一次 `conductor.closing` 的回执（`_closing_gate_readings`），
+        # 不重跑门；没跑过门 ⇒ `checked=False`（22B 那一档负责拒，这一格不替它判）。
+        reading["closing_summary"] = closing_readings_summary(self)
         # ---- 按签拦收工：见 `_v_wait_gate_reading` ----
         #
         # 位置在"是不是主控"那一条之前：非 M 一律 `applicable=False` 返回，若把这道闸
@@ -11559,6 +11853,130 @@ class AgentLoop:
         reading["why"] = why
         return reading
 
+    def _closing_on_stop_reading(self, run: "AgentLoop.LoopRun | None" = None
+                                 ) -> dict[str, Any]:
+        """停手那一刻补跑一次收工门，把读数交给 `agent_run_end.closing_on_stop`（G25）。
+
+        ## 为什么要有这一格（真机读数，2026-12-02）
+
+        `_final_gate_reading` 只有一个调用点（`run()` 里 `shape == "final"` 那一支）。
+        真机 `projects/paper-rewrite-3` 第二趟 M：88 分 07 秒 / 47 步 /
+        `conductor.closing` 0 次 / `stop_reason=no_progress_limit`，`agent_run_end`
+        的 44 个键里 9 个收工键全部 ABSENT ⇒ 这一趟"没交东西"没有任何读数说得出。
+        这一格在 `run()` 的收尾（`agent_run_end` 之前）用**只读**入口
+        `closing.check_closing` 补跑一次，记下：八格逐格结论（`cells`）、
+        blocker / warning 条数、`can_close`、以及「够票未落签」那一行。
+
+        ## 它只是读数，不是闸（业主口径：读数不是门）
+
+        - 不改 `run.stop_reason`、不改退出码、不 append `run.notes`、不写盘
+          （`check_closing` 的契约就是只读；真机那 9 个键 ABSENT 是"没跑"，
+          不是"跑了没过"）；
+        - 读不成（没有 store / 门自己抛了 / 会话身份受控拒绝）⇒ `state="unknown"`，
+          绝不静默、也不折成"可以交"；
+        - `final` 那一支已经跑过门 ⇒ 记 `state="already_ran"`，不跑第二次。
+
+        触发族见 :data:`CLOSING_ON_STOP_REASONS`；不在族里的停手理由返回 `{}`
+        （`agent_run_end` 上就不会出现这一格）。
+        """
+        reason = str(getattr(run, "stop_reason", "") or "")
+        out: dict[str, Any] = {
+            "state": "", "checked": False, "reason": "", "stop_reason": reason,
+            "can_close": None, "verdict": "", "machine_pass": None,
+            "authoritative": False, "counts": {}, "cells": [],
+            "blocker_count": None, "warning_count": None, "findings_count": None,
+            "blockers": [], "warnings": [],
+            "unissued": unsigned_split_reading({}),
+            "never_submitted": {"count": None, "ids": []},
+            "line": "", "elapsed_ms": 0,
+        }
+        if reason == "final":
+            # final 那一支已经在 `_final_gate_reading` 里跑过门：不跑第二次，只把
+            # 最后一次回执里的三格结论抄过来（没有回执就是 `checked=False`）。
+            calls = [dict(x) for x in
+                     (getattr(self, "_closing_gate_readings", None) or [])]
+            last = dict(calls[-1]) if calls else {}
+            summ = closing_readings_summary(self)
+            out.update(
+                state="already_ran", checked=bool(summ.get("checked")),
+                can_close=last.get("can_close"), machine_pass=last.get("machine_pass"),
+                verdict=str((last.get("verdict") or {}).get("verdict") or ""),
+                unissued=summ, line=str(summ.get("line") or ""),
+                reason=("这一趟以 final 收工：收工门在 final 那一支已经跑过，"
+                        "这一格不重复跑（`already_ran`）"),
+            )
+            return out
+        if reason not in CLOSING_ON_STOP_REASONS:
+            return {}
+        store = getattr(self, "store", None)
+        if store is None:
+            out.update(state="unknown", checked=False,
+                       reason=("没有工作区（store=None）⇒ 收工门没跑成："
+                               "八格与 can_close 都没有读数（不是「可以交」）"))
+            return out
+        try:
+            from . import closing as _CL
+            session_root = (getattr(self, "session_root", None)
+                            or getattr(store, "root", None))
+            sid = str(getattr(self, "sid", "") or "")
+            ident = _CL.closing_session_identity(session_root, sid)
+            if ident.problem:
+                # 号不在盘上不该把整格读数一起作废（八格与它无关）：按"没有会话身份"
+                # 传 `NO_SESSION`（`user_pending` 那一格记 unknown），并把原因留在读数里。
+                sid_arg = _CL.NO_SESSION
+                out["session_note"] = (
+                    f"会话身份受控拒绝（{ident.code}：{ident.problem}）"
+                    "⇒ user_pending 那一格按没有会话身份记")
+            else:
+                sid_arg = ident.sid
+                out["session_note"] = ""
+            out["sid"] = str(sid_arg or "")
+            t0 = time.monotonic()
+            rep = _CL.check_closing(
+                store, project_dir=".", session_root=session_root, sid=sid_arg)
+            out["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+            if rep.refusal or not rep.status:
+                code = str((rep.refusal or {}).get("code") or "")
+                out.update(
+                    state="unknown", checked=False,
+                    reason=(f"收工门没跑成（{code or '没有逐格读数'}）⇒ "
+                            "八格与 can_close 都没有读数（不是「可以交」）"))
+                return out
+            verdict = _CL.closing_verdict(rep)
+            warnings = [f for f in rep.findings if str(f.level or "") == "warning"]
+            split = unsigned_split_reading(
+                {"statements_unsigned": rep.readings.get("statements_unsigned") or {}})
+            out.update(
+                state="checked", checked=True,
+                can_close=verdict.get("can_close"),
+                verdict=str(verdict.get("verdict") or ""),
+                machine_pass=verdict.get("machine_pass"),
+                authoritative=bool(verdict.get("authoritative")),
+                counts=dict(verdict.get("counts") or {}),
+                cells=[{"check": str(c.get("check") or ""),
+                        "status": str(c.get("status") or ""),
+                        "why": str(c.get("why") or "")[:400]}
+                       for c in (verdict.get("cells") or ())],
+                blocker_count=len(rep.blockers),
+                warning_count=len(warnings),
+                findings_count=len(rep.findings),
+                blockers=[{"check": str(b.check), "code": str(b.code)}
+                          for b in rep.blockers],
+                warnings=[{"check": str(f.check), "code": str(f.code)}
+                          for f in warnings],
+                unissued=split,
+                never_submitted={"count": split.get("never_submitted_count"),
+                                 "ids": list(split.get("never_submitted_ids") or ())},
+                line=str(split.get("line") or ""),
+                reason=str(verdict.get("reason") or ""),
+            )
+            return out
+        except Exception as exc:  # noqa: BLE001 —— 读数坏了不许把「停」带走
+            out.update(state="unknown", checked=False,
+                       reason=(f"收工门没跑成（{type(exc).__name__}: {exc}）⇒ "
+                               "八格与 can_close 都没有读数（不是「可以交」）"))
+            return out
+
     def _budget_text(self) -> str:
         """给模型看的那一句"预算是多少、花了多少、还剩多少"。
 
@@ -11844,6 +12262,11 @@ class AgentLoop:
         t0 = time.monotonic()
         self.my_task_id = my_task_id
         self.depth = depth
+        # 这一趟的题面（与 `facts["task"]` 同一份文本，`_opening_transcript` 念的就是它）。
+        # 存到实例上只为一件事：`_prompt` 每拍要判"题面要不要论文"
+        # （「成文这道门」那一屏，`_write_menu_block`）—— `_prompt` 拿不到 `run()` 的局部量，
+        # 而把题面再传一层会改 9 个调用点的签名（判据夹具也在用它们）。
+        self.task_text = str(task or "")
         # ---- 兜底计时器（业主 2026-10-29 第 3 条：通用设计，每个台账号一条）
         #
         # 起跑处就挂（每号一条）。幂等：已有 ⇒ `skipped="already"`（`arm_lifeline`
@@ -12263,6 +12686,20 @@ class AgentLoop:
             # 于是"一步给 N 条"与"一步给 1 条"走的是同一条执行路径（`stepdispatch` 的拆分结果），
             # 循环里没有第二支"多条怎么办"。
             if not pending:
+                # ---- ENVELOPE-R2（2026-12-02）：同一拒因那一档的**判停在回合边界**
+                #
+                # 一个回合的条目到这里全部执行完了（`pending` 空 = 下一次模型调用之前）。
+                # `_refusal_beat` 在上面的逐条循环里只写读数、不 break ⇒ 这一回合剩下的
+                # 条目照常执行（真机那 5 条不再是 `not_executed`），`dead_loop_nudge` 那句
+                # 提醒也稳稳落在这一次模型调用的上下文里。
+                #
+                # 一条边界判据要同时满足两件事：该停的（一回合接一回合撞同一道闸）到这里
+                # 停；不该停的（一个回合里 N 条同形）在第 1 个回合根本到不了这里。
+                # 反真空：把这一支摘掉 ⇒ 判停永远不落地（`refusal_stopped` 有、收工没有）。
+                if run.refusal_stopped and run.stop_reason == "no_progress_limit":
+                    self._land_refusal_stop(run, step=step,
+                                            brief=run.refusal_stop_brief)
+                    break
                 # ---- 集体插话（`draft/39` §3.11 二 D07，用户 2026-10-05 裁）
                 #
                 # 摆在下一步开头：插话不是"再来一条消息"，而是"做这一步之前先看它"。
@@ -12294,6 +12731,7 @@ class AgentLoop:
                         # `refusal_max` 不清：它是这一趟的最长连击，与 `dead_loop_max` 同族。
                         run.refusal_key, run.refusal_reading = "", ""
                         run.refusal_streak = 0
+                        run.refusal_turn = -1
                 # ---- S-B（裁定 7乙 + 8乙 + 12-I=甲）：步边界上的压缩判定。
                 #
                 # 位置与理由：读插话之后、`ask_step` 之前 —— 这一步的提示词是下一句就要发出去的，
@@ -13108,7 +13546,8 @@ class AgentLoop:
             # 判据本体在读工那一支之外、`run()` 结束后那一处；正常步、被闸拒的步、
             # 被 final 拒的步走的是同一个函数 —— 于是"换个闸又是同一个死循环"不必再修一次。
             refusal_verdict = self._refusal_beat(run, result, step=step,
-                                                 brief=_call_brief(shape, payload))
+                                                 brief=_call_brief(shape, payload),
+                                                 turn=int(item.turn_index))
             run.same_call_max = max(run.same_call_max, same_call)
             run.dead_loop_max = max(run.dead_loop_max, dead)
             run.stalled_max = max(run.stalled_max, stalled if stall_key else 0)
@@ -13225,10 +13664,12 @@ class AgentLoop:
             # `no_progress_limit`，但"谁停的"由各自的读数说（`refusal_stopped` /
             # `dead_loop_stopped`）—— 拒因这一档更具体（它点名是哪道闸），所以先判它；
             # 反过来会让一次"被闸拒了 5 次"的收工被写成"原地打转"。
-            if refusal_verdict.get("stop"):
-                self._land_refusal_stop(run, step=step,
-                                        brief=_call_brief(shape, payload))
-                break
+            #
+            # ENVELOPE-R2（2026-12-02）：拒因那一档**不在这里 break** —— 判停推到回合边界
+            # （循环头 `if not pending:` 那一处）。理由逐字写在 `_refusal_beat` 的 docstring：
+            # 一个回合里的 N 条调用是同一个决定拆出来的，回合中途停会把"这一回合剩下的
+            # 条目"（真机 5 条）结算成 `not_executed`，而提醒那句也写在一个读不到的位置。
+            # `run.refusal_stopped` 是那一档的"已判停"标记，边界那一处读它。
             if dead >= self.max_dead_loop:
                 run.stop_reason = "no_progress_limit"
                 run.dead_loop_stopped = True
@@ -13477,6 +13918,13 @@ class AgentLoop:
         flight_note = self._in_flight_reading()
         if flight_note:
             run.notes.append(flight_note)
+        # ---- G25（2026-12-02）：停手也跑一次收工门，读数跟着 `agent_run_end` 落盘 ----
+        #
+        # 位置必须在 `agent_run_end` 之前（它就是给那一行加的格），也必须在孩子结算
+        # 之后（门要读的是"走的时候"名册与程序，不是中途的）。触发面见
+        # `CLOSING_ON_STOP_REASONS`；`final` 那一支已经跑过门 ⇒ 记 `already_ran`。
+        # 只读数：不改 `stop_reason`、不改退出码、不 append notes（见方法 docstring）。
+        closing_on_stop = self._closing_on_stop_reading(run)
         # ---- 业主 2026-10-21「全面接入」第二步（写侧）：收工那一行也要带绝对编号。
         #
         # 改前的形态就是下面这行去掉 `task_id` 那个键：`agent_run_start` 带编号
@@ -13512,6 +13960,19 @@ class AgentLoop:
             # 与 `agent_run_start` 同一格（K1/SH-24）：收工那条也回答「是哪个实例」。
             "instance": str(self.instance or ""),
             "stop_reason": run.stop_reason, "steps": len(run.steps), "summons": run.summons,
+            # ---- 两档判停各报各的（STOP-READING，2026-12-02）
+            #
+            # 病：`no_progress_limit` 是**两档**共用的 `stop_reason`（原地打转 / 同一拒因），
+            # 而"是哪一档停的"这两格此前只在 `LoopRun.to_dict()` 里，顶趟**不写
+            # `to_dict()`**（它只写步检查点 `save_run_checkpoint` + 手拼的这一行）。
+            # 于是真机 `paper-rewrite-3` 的 `agent_run_end` 44 个键里一个都没有，
+            # 盘上只能靠 `final` 那一句中文反推 —— 这正是这次把"拒因档"读成
+            # "原地打转"的入口（取证报告 §4.2）。
+            #
+            # 三态：两格都恒落（不是"有才写"）。`False` = 不是因这一档停的，
+            # 与"没有这一格"必须分得开 —— 缺键会让读的人以为"没法判"，而事实是"判过了"。
+            "refusal_stopped": bool(run.refusal_stopped),
+            "dead_loop_stopped": bool(run.dead_loop_stopped),
             "messages": run.messages_sent,
             "blocked_remaining": dict(run.blocked_remaining),
             # 收工自动提交（E，业主 2026-11-11 裁定 ②）：与 `LoopRun.to_dict()` 同源。
@@ -13597,6 +14058,13 @@ class AgentLoop:
             "final_gaps": (None if run.final_gaps.get("unsigned") is None
                            else int(run.final_gaps.get("unsigned") or 0)),
             "final_gaps_reading": dict(run.final_gaps),
+            # ---- 停手读数（G25，2026-12-02）：非 final 的收工也跑了一次收工门 ------
+            #
+            # 八格逐格结论 / blocker·warning 条数 / `can_close` / 「够票未落签」那一行。
+            # 三态：`state` ∈ {`checked` 查过了, `unknown` 没查成, `already_ran` final
+            # 那一支跑过}。**不是** 触发族里的停手理由 ⇒ 这一格不出现（不是空读数）。
+            # 它只是读数：这一趟的 `stop_reason` 与退出码都不由它改。
+            **({"closing_on_stop": dict(closing_on_stop)} if closing_on_stop else {}),
         }, sid=self.sid)
         # ---- 业主裁定（「M 停整棵树」的删除半）：全工作区开关的删除推迟到这一趟收尾，
         # 且只有树根删（`_stop_to_consume_at_end` 只由树根挂上）。位置必须在这里 ——
@@ -13611,7 +14079,7 @@ class AgentLoop:
         return run
 
     def _refusal_beat(self, run: "AgentLoop.LoopRun", result: Any, *,
-                      step: int, brief: str) -> dict[str, Any]:
+                      step: int, brief: str, turn: int | None = None) -> dict[str, Any]:
         """Q17 唯一的那一处判据：同一拒因连着 N 次 ⇒ 收工（三个入口共用它）。
 
         ## 为什么判据必须在这一处（不是"在那一支补一行计数器"）
@@ -13637,6 +14105,22 @@ class AgentLoop:
         `stop=True`：收工语只有一份，谁也不许在自己那一支里再拼一句（两份迟早分叉）。
         `dead_loop_stopped` 一个字都不动 —— 两档各报各的"是不是因我停的"。
 
+        ## 连击按「模型回合」计，判停推到回合边界（ENVELOPE-R2，2026-12-02）
+
+        `turn` 是这一条调用所属的模型回合（`stepdispatch.StepItem.turn_index`；`None` =
+        这一次调用方拿不到回合身份，退回旧口径"一次调用 = 一次连击"）。
+
+        为什么必须按回合计：一个模型回合里的 N 条调用是**同一个决定**拆出来的。
+        真机 `paper-rewrite-3` 10:10:34 那一次 `llm_call` 给了 13 条 `patrol_verdict`，
+        8 条被同一道闸拒 ⇒ 旧口径数成 8 次连击，第 5 条就判停，而这个回合里排在后面的
+        5 条被结算成 `not_executed`；`dead_loop_nudge=3` 那句提醒写进了第 6 条的结果里，
+        模型**永远没有机会读到它**。一个回合最多记 1 次，那 8 条就只是"这一回合被拒了"。
+
+        判停为什么推到回合边界：到上限时这里只写读数（`stop_reason` / `final` / `notes`），
+        真正的 `break` 由调用点在"这一回合的条目都执行完"之后做（`run()` 里
+        `if not pending:` 那一处）。于是提醒一定进得去上下文，模型至少有一个回合的改正
+        机会；而"真的一回合接一回合地撞同一道闸"仍然会在第 N 个回合停下 —— 该停的还停。
+
         返回：`{}`（这一步没被拒）/ `{"key","streak","reading","remark"}`（记上了，继续）/
         `{"key","streak","reading","stop": True}`（到上限，已写好收工读数）。
         """
@@ -13645,24 +14129,36 @@ class AgentLoop:
             # 不是拒因 ⇒ 这一串断了。三态：清成"没在被拒"，不留下上一次的键
             # （否则读数会把两段不相邻的拒绝说成一段连续的）。
             run.refusal_key, run.refusal_reading, run.refusal_streak = "", "", 0
+            run.refusal_turn = -1
             return {}
         reading = _call_reading(result if isinstance(result, Mapping) else {})
+        if turn is not None and int(turn) == int(run.refusal_turn) and key == run.refusal_key:
+            # 同一个模型回合里的第 k 条同形拒：这一回合已经记过一次，不再累加。
+            # `reading` 不同也不重置 —— 那点差异是同一份 `args` 差一格（真机 45/46 是
+            # 三个键、47 起是两个键），它不是"换了做法"，是同一次决定的两种写法。
+            return {"key": key, "streak": run.refusal_streak, "reading": reading,
+                    "same_turn": True}
         if key == run.refusal_key and reading == run.refusal_reading:
             run.refusal_streak += 1
         else:
             run.refusal_key, run.refusal_reading = key, reading
             run.refusal_streak = 1
+        if turn is not None:
+            run.refusal_turn = int(turn)
         run.refusal_max = max(int(run.refusal_max), int(run.refusal_streak))
         limit = int(self.max_dead_loop)
         if run.refusal_streak >= limit:
             run.refusal_stopped = True
             run.stop_reason = "no_progress_limit"
+            # 判停的那一步与那一句"谁在拒"：回合边界那一处 `_land_refusal_stop` 要读它们
+            # （那时 `step` / `brief` 已经换成这个回合的最后一条了）。
+            run.refusal_stop_step, run.refusal_stop_brief = int(step), str(brief)
             run.final = _refusal_stop_line(streak=run.refusal_streak, limit=limit,
                                            key=key, what=brief)
             run.notes.append(
                 f"同一拒因连着 {run.refusal_streak} 次（键 {key}）⇒ 第 {step} 步之后"
-                "以 no_progress_limit 收工；判据只有一处（_refusal_beat），"
-                "上限与「原地打转」那一档同一个数")
+                "以 no_progress_limit 收工（判停推到回合边界：这一回合剩下的条目跑完才停）；"
+                "判据只有一处（_refusal_beat），上限与「原地打转」那一档同一个数")
             return {"key": key, "streak": run.refusal_streak, "reading": reading,
                     "stop": True}
         if run.refusal_streak == int(self.dead_loop_nudge):
@@ -15418,20 +15914,28 @@ class AgentLoop:
         return {"tool": "conductor.summon_many", "ok": bool(data.get("ok")),
                 "data": data, "error": str(data.get("error") or ""), "meta": {}}
 
-    def _do_tool(self, payload: Mapping[str, Any]) -> dict[str, Any]:
-        """执行一步工具调用。
+    def _prepare_tool_call(
+        self, payload: Mapping[str, Any], known: set[str]
+    ) -> tuple[str, dict[str, Any], str, dict[str, Any], dict[str, Any] | None]:
+        """执行前的三件：别名解析 → 信封拆封 → 分发器保留名受控拒。
 
-        `draft/37` §52 的真机读数（第四趟）：本岗同时开着原生工具面（`tools` 里有 `fs_list` 这样的函数名 ——
-        带点的真名 `fs.list` 不符合 function name 的字符集，广告时被归一化成下划线），而模型仍按文本协议回了
-        一行 JSON、把广告名 `fs_list` 写进 `tool` 字段 ⇒ 执行层报 `unknown_tool`，29 步全白花。
+        为什么这三件住在一起：它们读的是同一份"模型写下的调用"（`payload`），
+        产出的是同一样东西 —— 交给注册表的 `(name, args)`。改前它们摊在 `_do_tool`
+        的开头 60 余行里（`_do_tool` 因此越过 200 行软线）；拆出来只搬不改，逐字节
+        等价由 `temp/split3/` 的同一探针两轮读数钉住。
 
-        这不是模型的错：它看到的两个名字都是我们给的。所以这一层逐次把广告名映回真名，并在结果里留一句
-        `aliased_from` —— 认账，但不静默：谁在用别名、用了几次，读数上看得见。
+        返回 `(name, args, aliased_from, unwrap_reading, refusal)`：
+
+        - `refusal` 非 `None` ⇒ 调用方原样（再盖拆封读数）返回它，注册表一次都不碰；
+        - `unwrap_reading` 只在真拆了信封时非空，调用方用 `_land_unwrapped` 盖上去。
+
+        三态：别名解析不出（`name` 仍是模型写下的原名）与"映到了别的名字"分得开
+        （`aliased_from` 只在后者非空）；拆封的射程与拒信的形状由判据本体
+        `unwrap_call_envelope` / `dispatch_arg_refusal` 定，这里只负责接线。
         """
         raw = str(payload.get("name"))
         name, aliased_from = raw, ""
         face = getattr(self, "_face", None)
-        known = set(self.registry.names()) if hasattr(self.registry, "names") else set()
         if raw not in known and face is not None:
             target = face.names.get(raw, "")
             if target.startswith("tool:"):
@@ -15463,6 +15967,12 @@ class AgentLoop:
             if mapped and mapped != name:
                 name, aliased_from = mapped, raw
         args = dict(payload.get("args") or {})
+        # ---- 整个调用信封被多包一层 ⇒ 拆封执行（ENVELOPE，2026-12-02）
+        #
+        # 判据本体 `unwrap_call_envelope`；为什么是拆封而不是拒信，逐字写在它的 docstring。
+        # 位置必须在 `dispatch_arg_refusal` 之前：拆完还带 `name` 的那种（内层写的是**另一件**
+        # 工具名）才轮到拒 —— 于是"包错"与"多包一层"在读数上分得开。
+        args, unwrap_reading = unwrap_call_envelope(name, raw, args)
         # ---- 信封被多包一层 / 用了分发器的保留形参名 ⇒ 受控拒
         #      （R10FIX-D3 + FIXSUMMON；判据本体 `dispatch_arg_refusal`）
         # 传工具自己的声明面进去：`role` 的"正路"要按真正的角色参数名指
@@ -15473,11 +15983,34 @@ class AgentLoop:
             _tool_props = {}
         reserved = dispatch_arg_refusal(name, args, params=_tool_props)
         if reserved:
-            return {"tool": name, "ok": False, "error": reserved["reason"],
-                    "kind": reserved["kind"],
-                    "meta": {"kind": reserved["kind"],
-                             "how_to_fix": reserved["how_to_fix"]},
-                    **({"aliased_from": aliased_from} if aliased_from else {})}
+            refusal = {"tool": name, "ok": False, "error": reserved["reason"],
+                       "kind": reserved["kind"],
+                       "meta": {"kind": reserved["kind"],
+                                "how_to_fix": reserved["how_to_fix"]},
+                       **({"aliased_from": aliased_from} if aliased_from else {})}
+            return name, args, aliased_from, unwrap_reading, refusal
+        return name, args, aliased_from, unwrap_reading, None
+
+    def _do_tool(self, payload: Mapping[str, Any]) -> dict[str, Any]:
+        """执行一步工具调用。
+
+        `draft/37` §52 的真机读数（第四趟）：本岗同时开着原生工具面（`tools` 里有 `fs_list` 这样的函数名 ——
+        带点的真名 `fs.list` 不符合 function name 的字符集，广告时被归一化成下划线），而模型仍按文本协议回了
+        一行 JSON、把广告名 `fs_list` 写进 `tool` 字段 ⇒ 执行层报 `unknown_tool`，29 步全白花。
+
+        这不是模型的错：它看到的两个名字都是我们给的。所以这一层逐次把广告名映回真名，并在结果里留一句
+        `aliased_from` —— 认账，但不静默：谁在用别名、用了几次，读数上看得见。
+        """
+        known = set(self.registry.names()) if hasattr(self.registry, "names") else set()
+        name, args, aliased_from, unwrap_reading, refusal = self._prepare_tool_call(
+            payload, known)
+
+        def _land_unwrapped(out: dict[str, Any]) -> dict[str, Any]:
+            """给这一笔结果盖拆封读数（只在真拆了时多那一格，读数里已经带 `unwrapped`）。"""
+            return {**out, **unwrap_reading} if unwrap_reading else out
+
+        if refusal is not None:
+            return _land_unwrapped(refusal)
         # ---- 读写面（S1n-b，业主 T23）：子代理只能读写父切割给它的面。
         #
         # 判据在这一层（不是工具层）：`self.surface` 是这一趟的面（绝对路径），
@@ -15490,7 +16023,7 @@ class AgentLoop:
                    "meta": {"surface": str(self.surface)}}
             if aliased_from:
                 out["aliased_from"] = aliased_from
-            return out
+            return _land_unwrapped(out)
         # ---- 同一件事的第二条入口（2026-11-02，83 的 113 分钟）
         #
         # `conductor.summon_many` 有两件"外壳"：工具面这一件与形状面的 `_do_summon_many`。
@@ -15505,7 +16038,7 @@ class AgentLoop:
             out = self._do_summon_many_tool(args)
             if aliased_from:
                 out["aliased_from"] = aliased_from
-            return out
+            return _land_unwrapped(out)
         tscope: Any = None
         try:
             # S6-b：工具调用也带上"我是谁"（`conductor.guide` / `conductor.escalate` /
@@ -15538,7 +16071,7 @@ class AgentLoop:
             self._note_tool_deadline(tscope)
             out = {"tool": name, "ok": False, "error": f"{type(exc).__name__}: {exc}",
                    **({"aliased_from": aliased_from} if aliased_from else {})}
-            return out
+            return _land_unwrapped(out)
         # 超时的两半分开报（裁定 12-E）：结果逐字节相同（耗时只在侧信道），
         # 而"工具到底停住没有"落一条会话事件（`observed` / `deadline_passed_unobserved`）。
         self._note_tool_deadline(tscope)
@@ -15548,7 +16081,7 @@ class AgentLoop:
             out = TT.timeout_result(name, run.code, run.timeout_ms)
             if aliased_from:
                 out["aliased_from"] = aliased_from
-            return out
+            return _land_unwrapped(out)
         out = {"tool": name, "ok": bool(res.ok), "data": res.data,
                "error": res.error or "", "meta": dict(res.meta or {})}
         if aliased_from:
@@ -15585,6 +16118,16 @@ class AgentLoop:
                 # 八格 6/8 而 `stop_reason=final` ⇒ 退出码 0，正是 lp-ball-11 的根因。
                 "verdict": dict((data.get("readings") or {}).get("verdict") or {}),
                 "failed": list(data.get("failed") or ()),
+                # ---- P2 / G15（2026-12-02）：把「够票未落签」那一档带进 final 摘要 ----
+                #
+                # 改前 `_closing_gate_readings` 只留五格（can_close / machine_pass /
+                # closable / verdict / failed），`statements_unsigned` 里那 8 条
+                # 「V 票 3/3、签文件没写盘」在 M 的 final 摘要是零个字节。
+                # 这一格是 `_final_gate_reading` 喂给 M 的那一份摘要的原料：
+                # `closing_readings_summary(self)` 从这里取（同一份回执，不重跑门）。
+                "unsigned": unsigned_split_reading(
+                    data.get("readings") if isinstance(
+                        data.get("readings"), Mapping) else {}),
             })
         # `draft/97` §15.4 的载体那一半：工具把"哪几条定义待补"报回来 ⇒ 这一步就地
         # 向直接父发一条报文（父通常就是 A，原文在它手里）。不这样做的话，"定义待补"
@@ -15597,7 +16140,26 @@ class AgentLoop:
                 ask = {"checked": False, "reason": f"发报文时异常（{type(exc).__name__}: {exc}）"}
             out["definition_ask"] = ask
             out["meta"]["definition_ask"] = dict(ask)
-        return out
+        # ---- 轮查的「这一轮」读数（PATROL-ROUND，2026-12-02）：抬到结果顶层
+        #
+        # 为什么由框架抬、而不是只留在 `data` 里：轮查的"漏了谁"要从两个地方被读到 ——
+        # ① 同一拒因那条提醒/连击通道（`_refusal_key` 第 6 档读顶层 `patrol_round`）；
+        # ② 读会话的人（`agent_step.result.patrol_round` 一眼可读，不必再往下钻一层
+        # `data`）。工具那一侧只负责如实报 `verdicts` / `missing`，怎么被消费是框架的事。
+        #
+        # 三态：`missing_checked` 与 `missing` 一起抬 —— 单码形态下 `missing` 是空表，
+        # 而那不等于"一个号都没漏"（那一趟根本没有"一轮"的概念）。只抬 `missing`
+        # 会让这两件事在盘上同形，而它们下一步该做的事正好相反。
+        if name == "conductor.patrol_verdict":
+            got_data = out.get("data") if isinstance(out.get("data"), Mapping) else {}
+            verdicts = got_data.get("verdicts")
+            if isinstance(verdicts, Mapping) and verdicts:
+                out["patrol_round"] = {
+                    "verdicts": {str(k): str(v) for k, v in verdicts.items()},
+                    "missing": [str(x) for x in (got_data.get("missing") or ())],
+                    "missing_checked": bool(got_data.get("missing_checked")),
+                }
+        return _land_unwrapped(out)
 
     def _note_tool_deadline(self, scope: Any) -> None:
         """把这一口钟的读数落到侧信道（会话事件）—— 耗时不进结果（裁定 12-E）。
@@ -17225,12 +17787,17 @@ class AgentLoop:
                     "note": ("这一条受控拒绝：手稿一行没写、留言一条没发"
                              "（受控拒绝不是「稍后再试」）")}
         if self.secretary is None:
+            # 三问：哪条规则（交接手稿只能经本角色的秘书落行）、给了什么（这一次是
+            # handoff）、下一步真的存在吗 —— **不存在**：装配不是模型能改的事。
+            # 所以这里不教它去构造运行器（那是对模型说的实现符号名），只如实说
+            # "这一笔没写 + 报给谁"，并要求它别换个写法反复重试。
             return {
                 "handoff": "未写成", "ok": False,
-                "error": ("交接手稿的执笔权已移交给本角色的秘书（智能体只保留『查』），"
-                          "而本次运行没有装配秘书 ⇒ 这一行不写。装配方式："
-                          "`AgentLoop(..., secretary=secretary.Secretary(<本角色>, root=…))`"
-                          "（`run_role` 会自动装配；裸构造不会）。"),
+                "error": ("这一行没写：交接手稿的执笔权在本角色的秘书那里（智能体只保留"
+                          "『查』），而这一趟没有装配秘书 —— 这是框架接线问题，"
+                          "不是你写的内容不合格。下一步：把这条拒信连同 task_id 报给 "
+                          "M / 人；这一趟别再重发同一条 handoff（接线不变，结论也不变），"
+                          "要交的内容先留在自己的 note 或草稿里。"),
             }
         try:
             # `R2b-⑲`：手稿通道的三件在生产面都要有落点 —— `add` 已接（上面那段），

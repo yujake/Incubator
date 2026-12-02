@@ -672,6 +672,43 @@ def _print_inherit_reading(got: dict, *, dry_run: bool) -> None:
         print(f"  换号[{family}] {len(pairs)} 次：{names}")
     print("  counters（分配器维护）：" + json.dumps(got.get("counters") or {},
                                                     ensure_ascii=False, default=str))
+    # 命题台账的筛选读数（业主 2026-12-02：只继承有真 V 签的；跳过了哪几条、为什么）
+    triage = got.get("triage") or readings.get("triage") or {}
+    if triage:
+        rejected = triage.get("rejected") or []
+        print(f"  命题台账筛选：扫 {triage.get('scanned', 0)}，"
+              f"继承 {len(triage.get('kept') or [])}，拒绝 {len(rejected)}"
+              f"（{json.dumps(triage.get('by_reason') or {}, ensure_ascii=False, default=str)}）")
+        for one in rejected[:12]:
+            print(f"    - stmt:{one.get('stmt_id')} {one.get('reason')}："
+                  f"{str(one.get('detail') or '')[:80]}")
+        if len(rejected) > 12:
+            print(f"    … 另有 {len(rejected) - 12} 条（见 --json 的 triage.rejected）")
+        for one in (triage.get("unknown") or [])[:6]:
+            print(tty.paint(
+                f"    - stmt:{one.get('stmt_id')} unknown（没查成，不是「没有」）："
+                f"{str(one.get('why') or '')[:80]}", "grey"))
+    # 「按设计不继承的表」逐表读数（`temp/forensic-inherit/REPORT.md:402` 的欠账）：
+    # 三态 absent / present / unreadable 不许折成同一句「跳了 0 行」。
+    uninherited = got.get("uninherited") or readings.get("uninherited") or {}
+    if uninherited:
+        print(f"  按设计不继承的表：{uninherited.get('count', 0)} 张"
+              f"（present {uninherited.get('present', 0)} / "
+              f"absent {uninherited.get('absent', 0)} / "
+              f"unreadable {uninherited.get('unreadable', 0)}；"
+              f"源里共 {uninherited.get('source_rows', 0)} 行，"
+              f"跳过 {uninherited.get('skipped_rows', 0)} 行）")
+        for one in uninherited.get("tables") or []:
+            tri = str(one.get("tri") or "")
+            src_rows = one.get("source_rows")
+            skipped = one.get("skipped_rows")
+            if tri == "present":
+                counts = f"源里 {src_rows} 行，跳过 {skipped} 行"
+            elif tri == "absent":
+                counts = f"源里没有这张表（absent；skipped={skipped}，不是 0）"
+            else:
+                counts = f"读不出来（unreadable；rows={src_rows}，skipped={skipped}）"
+            print(f"    - {one.get('table')}：{counts} —— {one.get('why')}")
     for one in readings.get("manuscript_id_repairs") or []:
         print(tty.paint(
             f"  台账顺手修对：stmt:{one.get('stmt_id')} manuscript_id "

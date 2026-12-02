@@ -77,6 +77,7 @@
 `ARTIFACTS.jsonl`（`artifacts.py:60`）、`DOC-SIGNATURES.jsonl`（`signatures.py:252`）、
 `RELIABLE-REFERENCES.json`（`locallib.py:99`）、`budget.json`（`budget.py:60`）、
 `web-actions.jsonl`（`webui/audit.py:82`）、`AGENT-PROFILES.md`（`agent_prompts.py:2752`）、
+`README.md`（`workspacereadme.README_NAME`：初始化只在缺失时落一份，已有字节不动）、
 `.agentflow-workspace`（`projects.classify` 的标记）、`.agentflow-stop`（停止信号）。
 
 **禁止**：把 `REPORT.md` 写成 `REPORT-1.md`、把 `state.json` 写成 `clock.json`、把

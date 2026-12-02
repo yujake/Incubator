@@ -109,8 +109,8 @@ PROMPTS: dict[str, dict[str, Any]] = {
         "inputs": (
             "你手上是 `manuscripts/B/b-proof-<B稿号>.md`：`## 命题` 是定义正文（只读，"
             "一个字节不动）+ `## 证明` 是原良定义性论证的逐字复制版 + `## 依赖`（引用了"
-            "哪些在册定义）。概念/定义行没有等级轴（`kind` 是 `concept` / `definition`，"
-            "`grade=not_applicable`）：这一份的判据是「这个定义立不立得住」，不是"
+            "哪些在册定义）。**概念行**没有等级轴（`kind=\"concept\"` ⇒ `grade=not_applicable`）；"
+            "**定义行照常参与等级链**（`definition` 不短路）：这一份的判据是「这个定义立不立得住」，不是"
             "「够不够定理」。"),
         "done_when": (
             _DONE_COMMON + " 本档另加一条：良定义性证明的四件（存在 / 与选择无关 / "

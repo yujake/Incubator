@@ -262,4 +262,5 @@ foreach ($f in 'agentflow/DEVELOPMENT.md','agentflow/docs/PROMPT-HISTORY.md',
 
 | 文件 | 为什么不入册 |
 |---|---|
-| （今天没有这一档） | 现盘每一份 `docs/*.md`（含本索引与 2026-11-21 新增的 `USER-GUIDE-CLI.md`、`SYSTEM-INTRO.md`）都在 §1–§3 里出现过或登记进 §3.2 —— **这里刻意不写份数**：`docs/` 在并发开发下随时增减，写死一个数第二天就过期；"盘上有几份"以 `(ls docs/*.md).Count` 现读为准 |
+| `DIAGNOSTIC-READINGS.md` | 2026-12-02 `temp/audit-silent` 审计的**提议稿**：它自己开头就写着「本表是提议，未接线」。`tests/test_diagnostic_readings_registry.py` 尚不存在 ⇒ 它今天既不是当前规格（没有判据读它），也不是历史证据（全仓没有别的文档引用它），只是人读的清单。业主裁定并把那张登记表接成判据之后，再挪进 §2 |
+| （今天没有别的这一档） | 上表之外的每一份 `docs/*.md`（含本索引）都在 §1–§3 里出现过或登记进 §3.2 —— **这里刻意不写份数**：`docs/` 在并发开发下随时增减，写死一个数第二天就过期；"盘上有几份"以 `(ls docs/*.md).Count` 现读为准 |

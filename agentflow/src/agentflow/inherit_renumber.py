@@ -565,7 +565,60 @@ def rewrite_row(table: str, row: Mapping[str, Any], ctx: Mapping[str, Any],
                     numeric["manuscript_id"] = mid
                 observations["numeric_manuscript"] = numeric
             got["observations"] = observations
+    elif table == "relations":
+        # ---- 概念号（2026-12-02，多源追加暴露的一处）：`concept_ids[]` 是「裸号」，
+        # 而 `BARE_ID_CELLS` 里从来没有它 ⇒ 旧实现在"号恰好不变"时看不出来。
+        # 筛选之后号会漂（p2 实机：29→23、ode：385→374）⇒ relations 指向旧号，
+        # `verify` 读成 `dangling_concept`（实测 ode 新工作区 17 条）。
+        # 三格同源重算：`concept_ids` 逐项映射；`concept_group_key` 按
+        # `interactions.concept_pair_key` 的口径（sorted + "|"）重算；`dedup_key` 按
+        # `dedup.relation_dedup_key` 用「新」组键 + 原 quote 重算（否则去重键与组键分家）。
+        mapping = by_table.get("statements") or {}
+        ids = [str(x) for x in (src.get("concept_ids") or [])]
+        new_ids = [str(mapping.get(one, one)) for one in ids]
+        got["concept_ids"] = new_ids
+        group = "|".join(sorted({one for one in new_ids if one}))
+        got["concept_group_key"] = group
+        if str(src.get("dedup_key") or ""):
+            from . import dedup as _DD
+            got["dedup_key"] = _DD.relation_dedup_key(
+                group, str(got.get("quote") or src.get("quote") or ""))
+        if audits is not None and ids != new_ids:
+            audits.append({"table": "relations", "id": new_id, "field": "concept_ids",
+                           "from": "|".join(ids), "to": "|".join(new_ids),
+                           "why": "概念号随命题领新号一起漂（否则 relations 指向旧号）"})
     elif table == "documents":
+        # ---- 交付态降级（2026-12-02）：继承的是上一趟的交付态 ----
+        #
+        # 真机 `paper-rewrite-2` 的 `documents` 里有一行 `kind=paper/status=accepted`
+        # （H 审过的那一版），而它的 `doc-signatures/` 与 `out/package/` 都没跟过来
+        # ⇒ 新工作区开局就自带一份"已被接受的论文"，拿不出任何凭据。
+        # 继承没有签发/审批的权力：交付态一律降成 `draft`，审校三格清空，逐条留读数。
+        if str(got.get("kind") or "") == "paper" and str(got.get("status") or "") == "accepted":
+            audits and audits.append(
+                {"table": "documents", "id": str(got.get("doc_id") or ""),
+                 "field": "status", "from": "accepted", "to": "draft",
+                 "why": ("继承的是上一趟的交付态：`doc-signatures/` 与 `out/package/` "
+                         "没有随继承过来 ⇒ 不许带着 `accepted` 进新工作区")})
+            got["status"] = "draft"
+            for key in ("review_verdict", "reviewed_by", "reviewed_at"):
+                if got.get(key):
+                    audits and audits.append(
+                        {"table": "documents", "id": str(got.get("doc_id") or ""),
+                         "field": key, "from": str(got.get(key)), "to": "",
+                         "why": "交付态降级后，上一趟的审校读数不再覆盖这一版"})
+                    got[key] = ""
+        # ---- 行级归属（2026-12-02）：任务号是运行时表的号，不随继承重发 ----
+        #
+        # `documents.owner_task` 记的是上一趟的任务号；`tasks` 不继承、目标从 t-000001
+        # 重新发号 ⇒ 留着要么撞上别人的顶趟、要么悬挂（p3 实测 t-000005 / t-000535）。
+        for key in ("owner_task", "owner_instance"):
+            if got.get(key):
+                audits and audits.append(
+                    {"table": "documents", "id": str(got.get("doc_id") or ""),
+                     "field": key, "from": str(got.get(key)), "to": "",
+                     "why": "任务/实例号属于上一趟的运行时表，继承不重发号 ⇒ 清空不留死号"})
+                got[key] = ""
         # `content_sha256` 是"审的是这一版"的锚（`signatures.content_sha256_of(row)`），
         # 而这一行改过引用 ⇒ 内容变了 ⇒ 存的哈希就是一句过期声称（`verify` 报
         # `content_hash_mismatch`）。改过就重算并留读数；没改过则一个字节不动。

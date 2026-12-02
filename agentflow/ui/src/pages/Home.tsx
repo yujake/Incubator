@@ -543,9 +543,9 @@ export function Home() {
             </span>
           </label>
         </div>
-        {chatData !== null && chatData.reason !== "" ? (
-          <div class="readings">{chatData.reason}</div>
-        ) : null}
+        {/* 这一段会话是怎么挑出来的（`chat_face` 的 `reason`）由卡片头上那个
+            `TriState` 的 reason 显示 —— 2026-12-02 读数审计：此前同一句话在这里
+            又印了一遍（"没指定会话 ⇒ 取了最近起过一趟的那一段"连出两次）。 */}
         {lines.length === 0 ? (
           <span class="empty">
             还没有会话（合法初态）—— 在下面写一句话就能起一趟；主控的问与答都会出现在这里。

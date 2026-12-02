@@ -87,6 +87,57 @@ class StatementMixin:
                 where="secretary.record_statement")
         return out
 
+    def _statement_body_gate(self, body: Mapping[str, Any], *, full: str, kind: str,
+                             out: dict[str, Any]) -> bool:
+        """正文进事务之前的两道闸：出处词表 + 手稿签承载。`True` = 这一笔该拒。
+
+        为什么单独一个函数：两道闸都是"读了就决定写不写"，而 `out` 的填法与
+        被拒那几笔的键集完全一样；合在一处，`_record_statement_impl` 才回得到
+        200 行以内（业主口径：拆函数，不抬基线）。
+
+        ## 出处档的词表
+
+        与 B 的 `bad_origin` 同一个码：路由过来的非法载荷也要在"正文闸"之前被按
+        这一格拒 —— 否则拒信会说"缺手稿签"，而真正错的是 origin。
+
+        ## 来路不是闸（业主 2026-11-17 语义纠正）
+
+        `derived_from` / `source_lit_id` 是可选的补充信息：有就记，没有不算错。
+        "自产"的证据是台账里那份签过的稿（收工门「造」那一环现读
+        `closing.own_result_manuscript_links`），不是载荷里的一个 `derived_from`。
+
+        ## 正文必须由手稿承载：`proof_text` 的唯一收口闸
+
+        位置在"判同一性"之前：这一笔如果连正文都不该写，就不该先花一次模型调用去
+        判它跟谁同一条；而且判词会诱导调用方以为"只差一个合并"。闸本身是纯读
+        （`proof_text_manuscript_sign_gate`）：它只回答"这一份正文有没有一份审的是
+        手稿、且盖住这份正文的签"，不写盘、不改正文。
+
+        返回 `True` 时 `out` 已经填好 `refused` / `reason`（调用方原样返回）；
+        返回 `False` 时 `out["proof_text_gate"]` 可能已经写入了这一趟的读数。
+        """
+        _origin_now = str(body.get("origin") or "")
+        if _origin_now not in S.STATEMENT_ORIGINS:
+            out.update(checked=False, created=False, duplicate=False, upgraded=False,
+                       merged=False, refused="bad_origin",
+                       reason=(f"origin 必须是 {S.STATEMENT_ORIGINS} 之一，"
+                               f"收到 {_origin_now!r}"))
+            return True
+        if body.get("merge") is not True and kind != "concept":
+            _intake = proof_text_manuscript_sign_gate(
+                self.store, proof_text=body.get("proof_text"),
+                statement_full=full, proof_no=body.get("proof_no"),
+                origin=body.get("origin"), source_lit_id=body.get("source_lit_id"),
+                defer_without_sign=_bits_bear_evidence(body.get("bits")),
+                manuscript_path=body.get("manuscript_path"))
+            out["proof_text_gate"] = dict(_intake)
+            if _intake.get("refused"):
+                out.update(checked=False, created=False, duplicate=False, upgraded=False,
+                           merged=False, refused=str(_intake.get("refused") or ""),
+                           reason=str(_intake.get("reason") or ""))
+                return True
+        return False
+
     def _record_statement_impl(self, payload: Mapping[str, Any], *, role: str = "B",
                                force_new: bool = False,
                                candidate_id: str = "",
@@ -176,9 +227,17 @@ class StatementMixin:
                                "一条路：不许退回'B 自己写'）"))
             return out
         if str(role) not in STATEMENT_WRITER_ROLES:
+            # 三问：哪条规则（命题只由 B 登记）、给了什么（role 逐字回显）、下一步真的
+            # 存在吗 —— 有，且**三条路至少有一条通**：派得到 B 就直接派；派不到就交给
+            # 父代理转；顶层没有父就问人。旧文案把 `STATEMENT_WRITER_ROLES` 的 Python
+            # 元组原样印出来（`('B',)`），且没给下一步 —— 模型只知道"不是我"。
+            who_can = "、".join(repr(r) for r in STATEMENT_WRITER_ROLES)
             out.update(refused="not_statement_writer",
-                       reason=(f"命题的写入侧是 B 的活（收到 role={role!r}）——"
-                               f"只有 {STATEMENT_WRITER_ROLES} 能交内容给这一条路径"))
+                       reason=(f"命题只能由 {who_can} 登记（收到 role={role!r}，"
+                               "这一笔一个字节都没写）。下一步：把内容交给 B —— "
+                               "派得到 B 就 `conductor.summon(target_role=\"B\", task=…)`；"
+                               "派不到就交给你的父代理（`conductor.escalate`）由它转；"
+                               "没有父（顶层）就用 `ask_user` 问人。别自己再走这一条"))
             return out
         washed = self.wash_statement(payload)
         out["washed"] = bool(washed.get("washed"))
@@ -207,39 +266,12 @@ class StatementMixin:
         if _semantic_refusal:
             out.update(**_semantic_refusal)
             return out
-        # ---- 出处档的词表：与 B 的 `bad_origin` 同一个码（路由过来的非法载荷也要
-        # 在"正文闸"之前被按这一格拒：否则拒信会说"缺手稿签"，而真正错的是 origin）。
-        _origin_now = str(body.get("origin") or "")
-        if _origin_now not in S.STATEMENT_ORIGINS:
-            out.update(checked=False, created=False, duplicate=False, upgraded=False,
-                       merged=False, refused="bad_origin",
-                       reason=(f"origin 必须是 {S.STATEMENT_ORIGINS} 之一，"
-                               f"收到 {_origin_now!r}"))
+        # ---- 出处档的词表 + 正文的手稿签承载：进事务之前的两道闸。
+        #
+        # 本体在 `_statement_body_gate`（拆出来只为让本方法留在 200 行以内）；
+        # 它按原顺序判 origin、再判 `proof_text` 有没有一份盖住它的手稿签。
+        if self._statement_body_gate(body, full=full, kind=kind, out=out):
             return out
-        # ---- 来路不是闸（业主 2026-11-17 语义纠正）-----------------------
-        #
-        # `derived_from` / `source_lit_id` 是可选的补充信息：有就记，没有不算错。
-        # "自产"的证据是台账里那份签过的稿（收工门「造」那一环现读
-        # `closing.own_result_manuscript_links`），不是载荷里的一个 `derived_from`。
-        # ---- 正文必须由手稿承载：`proof_text` 的唯一收口闸 ----
-        #
-        # 位置在"判同一性"之前：这一笔如果连正文都不该写，就不该先花一次模型调用去
-        # 判它跟谁同一条；而且判词会诱导调用方以为"只差一个合并"。
-        # 闸本身是纯读（`proof_text_manuscript_sign_gate`）：它只回答"这一份正文有没有
-        # 一份审的是手稿、且盖住这份正文的签"，不写盘、不改正文。
-        if body.get("merge") is not True and kind != "concept":
-            _intake = proof_text_manuscript_sign_gate(
-                self.store, proof_text=body.get("proof_text"),
-                statement_full=full, proof_no=body.get("proof_no"),
-                origin=body.get("origin"), source_lit_id=body.get("source_lit_id"),
-                defer_without_sign=_bits_bear_evidence(body.get("bits")),
-                manuscript_path=body.get("manuscript_path"))
-            out["proof_text_gate"] = dict(_intake)
-            if _intake.get("refused"):
-                out.update(checked=False, created=False, duplicate=False, upgraded=False,
-                           merged=False, refused=str(_intake.get("refused") or ""),
-                           reason=str(_intake.get("reason") or ""))
-                return out
         # 合并那一支的 `statement_full` 是"近似写法"（逐字相同会先撞 duplicate 早退），
         # 它要落到哪一条在册行由同一性判定给出 ⇒ 这一闸必须在判定之后、拿到 `same_as`
         # 再判一次（`_merge_into_proposition` 里）。先在这里跳过，免得把一条合法的

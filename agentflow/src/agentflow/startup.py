@@ -135,6 +135,11 @@ def init_workspace(st: Store, root: Path, *, allow_foreign_entries: bool,
         return 2
     if seed_literature:
         seed_new_workspace(Path(root), cmd=cmd, created=fresh)
+    # `init --force` 是一条独立的写入路（清空重建），所以 README 的补缺在这里也做一次；
+    # 实现与 `projects.ensure_initialized` 是同一个函数（只补缺，已有字节不动）。
+    from . import workspacereadme as WR
+
+    WR.seed_and_report(Path(root), cmd=cmd)
     return 0
 
 
@@ -200,6 +205,18 @@ def print_fill(cmd: str, fill: dict) -> None:
         print(tty.paint(
             f"[{cmd}] 原有表行数：{'不变' if same else '变了（这是缺陷）'}；"
             + "、".join(f"{k}={v}" for k, v in sorted(before.items())), "grey"))
+    readme = dict(fill.get("readme") or {})
+    if readme.get("reason") == "created":
+        print(tty.paint(
+            f"[{cmd}] README：新生成 {readme.get('path')}"
+            f"（{readme.get('bytes')} 字节；再初始化不会覆盖）", "grey"))
+    elif readme.get("reason") == "exists":
+        print(tty.paint(
+            f"[{cmd}] README：已有 {readme.get('path')}，一个字节都没改", "grey"))
+    elif readme.get("missing"):
+        print(tty.paint(
+            f"[{cmd}] README 没生成：{len(readme.get('missing') or [])} 项缺描述文案"
+            "（逐条见上一条 [readme] 读数）", "yellow"))
 
 
 def ensure_workspace(root: Path, *, cmd: str, confirm=None,

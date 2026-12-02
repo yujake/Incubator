@@ -364,6 +364,17 @@ def _row_asset(row: Mapping[str, Any], root: Any, index: Mapping[str, Any],
     """一条命题行的四样资产：`kind` / 有无稿 / 有无签 / 等级（外加自产的 origin）。"""
     stmt_id = str(row.get("stmt_id") or "").strip()
     bits = row.get("bits") if isinstance(row.get("bits"), Mapping) else {}
+    #: 等级一律现算（`evidencebits.bits_from_row` 是唯一读口：它会把占位签 / 旧稿 /
+    #: 形式化过期三档在读侧降档）。盘上的 `bits.grade` 只是缓存 —— 读它会让这一屏
+    #: 与收工门 / `table.get` 在同一行上给出两个等级（2026-12-02 实测 2704 行里 2 行
+    #: 就是这样）。没有 `bits` 的旧行仍然报空串：那不是「猜想的等级」，是「没有这一格」。
+    grade = ""
+    if bits:
+        try:
+            from . import evidencebits as _EB
+            grade = str(_EB.bits_from_row(dict(row)).get("grade") or "")
+        except Exception:  # noqa: BLE001 —— 算不出来按「判不了」报空串，不拿缓存顶
+            grade = ""
     paths = _row_paths(row)
     present = [rel for rel in paths if (Path(str(root or ".")) / rel).is_file()]
     missing = [rel for rel in paths if rel not in present]
@@ -373,7 +384,7 @@ def _row_asset(row: Mapping[str, Any], root: Any, index: Mapping[str, Any],
     return {
         "stmt_id": stmt_id,
         "kind": str(row.get("kind") or ""),
-        "grade": str(bits.get("grade") or ""),
+        "grade": grade,
         "origin": str(row.get("origin") or ""),
         "label": str(row.get("label") or "")[:48],
         "manuscripts": present,

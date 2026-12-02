@@ -27,6 +27,7 @@ from typing import Any, Iterable, Mapping
 
 from . import conceptrows as CR
 from . import dedup as D
+from . import dependency_use as DU
 from . import evidencebits as EB
 from . import interactions as IX
 from . import litread as LR
@@ -720,6 +721,75 @@ def _check_4(rep, con_by_id, concepts, lit_by_id, rel_by_id, relations, requests
 
 
 
+def _check_dependency_use_points(rep: Any, store: Any, dependencies: list[dict],
+                                 documents: list[dict],
+                                 experiments: list[dict]) -> None:
+    """`dependencies.used_by` / `source_stmt_id` 的使用点在不在册（R5 / 读数审计 R16）。
+
+    从 `_check_5` 抽出（2026-12-02，函数体 >200 行压回线内）。行为逐字节等价：
+    同一段代码、同一调用次序、同一 `rep.issues` / `rep.checked` 变更；判据本体仍只有
+    `dependency_use.used_by_reading` 一处，本函数只把读数翻成 Issue 与 `checked[...]`。
+
+    三态：`dependencies` 读不成 ⇒ 计数 `None`（不是 0 条）；某张目标表读不成 ⇒ 指到
+    它的行记 `unknown`（不是悬空）；`paper/main.tex#…` 那类旧写法记 `unparsed`
+    （判不了，既不报悬空也不冒充通过）。只报不拦：全部是 warning。
+    """
+    # ---- 使用点在不在册（2026-12-02 读数审计 R16 / 本路 R5）
+    #
+    # 缺口：`dependencies.used_by` 指不到任何在册行时，此前只有"有这条边"这个读数，
+    # 没有任何判据（`dangling_dep` 判的是**来源**那一端：closed 却指向不存在的文献 /
+    # 实验 / 稿件；`used_by` 这一端没人看）。这里补一条「只报不拦」的 warning：
+    # 判据本体只有一处（`dependency_use.used_by_reading`），本段只把读数翻成 Issue
+    # 与 `checked[...]`，不抄第二份解析。
+    #
+    # 三态：`dependencies` 读不成 ⇒ 计数 `None`（不是 0 条）；某张目标表读不成 ⇒
+    # 指到它的行记 `unknown`（不是悬空），逐条在 `unknown[]` 里；`paper/main.tex#…`
+    # 那类旧写法记 `unparsed`（判不了，既不报悬空也不冒充通过）。
+    def _target_rows(name: str) -> list[dict[str, Any]] | None:
+        try:
+            return list(store.rows(name))
+        except Exception:  # noqa: BLE001 - 目标表读不成 ⇒ 那一档记 unknown
+            return None
+
+    try:
+        dep_use = DU.used_by_reading(
+            dependencies,
+            statements=_target_rows("statements"), documents=documents,
+            experiments=experiments, relations=_target_rows("relations"))
+    except Exception as exc:  # noqa: BLE001 - 读数层：读不到就说没查成，不折成 0
+        dep_use = DU.unreadable_reading(
+            f"依赖使用点没查成（{type(exc).__name__}: {exc}）⇒ 悬空计数记 unknown（不是 0）")
+    _use_counts = dep_use.get("counts") or {}
+    rep.checked["dependency_used_by_ok"] = _use_counts.get("ok")
+    rep.checked["dependency_used_by_dangling"] = _use_counts.get("dangling")
+    rep.checked["dependency_used_by_unknown"] = _use_counts.get("unknown")
+    rep.checked["dependency_used_by_unparsed"] = _use_counts.get("unparsed")
+    for one in dep_use.get("dangling") or []:
+        rep.issues.append(Issue(
+            "warning", "dependencies", one.get("dep_id"), "dangling_dependency_used_by",
+            f"`used_by={one.get('used_by')!r}` 指不到在册的行：{one.get('why')} ⇒ "
+            "这条依赖挂在一个不存在的使用点上（「谁用它」读不出来），"
+            "按 `schema.Dependency` 的写法改成 `stmt:<号>[#pN]` / `doc:<号>[#claim]` / "
+            "`experiment:<号>` / `relation:<号>` 之一。本读数只报不拦",
+        ))
+    _unparsed = dep_use.get("unparsed") or []
+    if _unparsed:
+        _shown = "、".join(f"{x.get('dep_id')}:{x.get('used_by')}" for x in _unparsed[:5])
+        rep.issues.append(Issue(
+            "warning", "dependencies", None, "unparsed_dependency_used_by",
+            f"有 {len(_unparsed)} 条 `used_by` / `source_stmt_id` 读不懂（{_shown}"
+            f"{'…' if len(_unparsed) > 5 else ''}）⇒ 这一档判不了（既不报悬空，也不冒充"
+            "通过）；旧写法（`paper/main.tex#…`）逐条见 `dependency_use.used_by_reading` "
+            "的 `unparsed`",
+        ))
+    for one in dep_use.get("unknown") or []:
+        rep.issues.append(Issue(
+            "warning", "dependencies", one.get("dep_id"), "unknown_dependency_used_by",
+            f"`used_by={one.get('used_by')!r}` 这一档没查成：{one.get('why')} ⇒ "
+            "不是「悬空」，也不是「在册」",
+        ))
+
+
 def _check_5(rep, lit_by_id, questions, store):
     """`verify_all` 的第 5 段（行 469–580）。
 
@@ -905,6 +975,9 @@ def _check_5(rep, lit_by_id, questions, store):
             dep_refuted_disputed += 1
     rep.checked["dependencies_closed"] = dep_ok
     rep.checked["dependencies_refuted_or_disputed"] = dep_refuted_disputed
+
+    _check_dependency_use_points(rep, store, dependencies, documents,
+                                   experiments)
 
     return dependencies, doc_by_id, documents, eval_by_id, exp_by_id, experiments, findings
 
