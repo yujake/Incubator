@@ -160,7 +160,10 @@ def test_f_the_policy_and_skills_no_longer_command_the_conjecture() -> None:
     policy = "\n".join(d.brief.policy)
     assert "参考意见" in policy, policy
     assert "不要点名任何 `conjecture_id`" in policy, policy
-    assert "dispatchpolicy.dispatch_text_problems" in policy, policy
+    # 2026-12-02（审计路 B）：原先钉的是内部模块路径 `dispatchpolicy.dispatch_text_problems`；
+    # policy 已改成能力话（模型不需要读到实现名），期望值随之重钉 —— 仍要求「说明这条纪律是
+    # 机器可核的、判据叫什么」写在题面上，断言强度不变。
+    assert "派活文本的机器判据" in policy, policy
     assert "`problem_key` 就用猜想的 `conjecture_id`" not in policy, policy
     from agentflow import agent_skills as SK
 

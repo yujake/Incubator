@@ -34,6 +34,7 @@ import pytest
 from agentflow import cli
 from agentflow import projects as P
 from agentflow import verify as V
+from agentflow import workspacereadme as WR
 from agentflow.store import Store
 
 
@@ -303,13 +304,23 @@ def test_the_initializer_has_no_case_classification() -> None:
 
 
 def test_the_system_path_list_is_what_init_really_creates(tmp_path: Path) -> None:
-    """名录唯一来源的另一半：`system_paths` 必须与真跑一次初始化建出来的完全一致。"""
+    """名录唯一来源的另一半：`system_paths` 必须与真跑一次初始化建出来的完全一致。
+
+    2026-12-02（README-SEED）重钉：初始化会额外落一份工作区 `README.md`，它刻意
+    不进 `system_paths()`（进去就会让用户自己的 README 变成"重名"）。所以这一条
+    从"`listed == created`"改成"`listed == created - {README.md}`"，并加两条断言：
+    README 真的落了、README 不在名录里 —— 强度不变，多钉住"多出来的只能是这一个"。
+    """
     fresh = tmp_path / "fresh"
     P.ensure_initialized(fresh)
     created = {p.relative_to(fresh).as_posix() for p in fresh.rglob("*")}
     listed = {p.relative_to(fresh).as_posix() for p in P.system_paths(fresh)}
-    assert listed == created, {
-        "只列了却没建": sorted(listed - created), "建了却没列": sorted(created - listed)}
+    assert (fresh / WR.README_NAME).is_file(), "初始化没有落工作区 README"
+    assert WR.README_NAME not in listed, (
+        "README 进了系统清单：用户自己的 README 会在初始化时被算成重名")
+    assert listed == created - {WR.README_NAME}, {
+        "只列了却没建": sorted(listed - (created - {WR.README_NAME})),
+        "建了却没列（README 之外）": sorted((created - {WR.README_NAME}) - listed)}
 
 
 # ====================================================================== 三个入口 + 读数

@@ -52,7 +52,9 @@ TOOL = REPO / "tools" / "verify_role_specs.py"
 SLOTS = 14
 
 #: 机器写法与"人刚手改过"的写法（判据认得的那句形态不能变，变的只是值）。
-_MACHINE = "**现读于 2026-10-26（p210，"
+_MACHINE = "**现读于 2026-12-02（p361，"
+#: 改前写死的那一对（反真空要造出"写回旧值"这个形态；它不随真实文档的观测日漂）。
+_HARDCODED = "**现读于 2026-10-26（p210，"
 _HAND = "**现读于 2026-11-28（p343，"
 #: 判据造出来的一对假值（刻意与真实版本号不同：证明写的是传进去的那个值）。
 _FAKE_DATE, _FAKE_VER = "2026-12-01", "p999"
@@ -213,7 +215,7 @@ def test_removing_the_preserve_rule_brings_back_the_hardcoded_p210(face, monkeyp
     out, _hits = G.refresh_appendix(text, face)
 
     # 负控先自证造出了"写回 p210"这个形态
-    assert _readon_lines(out)[0].startswith(_MACHINE), "负控没造出'写回 p210'"
+    assert _readon_lines(out)[0].startswith(_HARDCODED), "负控没造出'写回 p210'"
     # 然后 a 的那两条断言必须红（不是"看起来红"，是同一段断言真的失败）
     with pytest.raises(AssertionError):
         assert _readon_lines(out)[0] == _readon_lines(text)[0]
@@ -260,7 +262,7 @@ def test_the_report_says_whether_the_observation_line_moved(face, tmp_path):
         "改了 14 处之后，剩下的观测槽应当全是'没动'（附录里那两段历史留痕）")
     assert sum(c["lines"] for c in moved["stamp_changes"]) == SLOTS
     assert {c["old"] for c in moved["stamp_changes"]} == {
-        "2026-10-26（p210", "2026-11-28（p343", "2026-10-26"}
+        "2026-12-02（p361", "2026-11-28（p343", "2026-12-02"}
     assert all(c["new"].startswith(_FAKE_DATE) for c in moved["stamp_changes"]), \
         f"读数里的新值不是传进去的那一对：{moved['stamp_changes']}"
     assert {c["file"] for c in moved["stamp_changes"]} == {"docs/ROLE-SPECS-APPENDIX.md"}

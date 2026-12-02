@@ -10,7 +10,7 @@
 | 机制 | 真身（谁拿得到） | 改前从哪儿漏出去 |
 |---|---|---|
 | B 的自驱入口（`own.run_once` 回执 / `stage_two.unwashed` / 开副本 / 洗 / 替换） | 只有 B 的 policy / boundary | B 的 duty 里整段写着，而 duty 会被伙伴表逐字抄进 A / D / E / F / M 五个角色的提示词 |
-| 发签的计数层（`sign_counting`） | 只有 V 的 policy | V 的 duty 里写着，同样随伙伴表进了 B / E / F / M |
+| 发签的计数层（2026-12-02 起以口径句「框架从台账现数」为锚） | 只有 V 的 policy | V 的 duty 里写着，同样随伙伴表进了 B / E / F / M |
 | 等级现算 / 反算的实现名（`SIGN_STREAK_NEED` / `derive_grade` / `kind_from_grade` / `judge_proposition_form` / `manuscriptfamily`） | 框架内部；模型只需要读数与状态名 | B 的 policy 直接把常量 / 函数名当教法 |
 | B 的逐份优化字段（`optimized_by_proof` / `proof_history`） | 只有 B 面 | B 的 deliverable 里写着，随伙伴表进别人的面 |
 
@@ -69,8 +69,11 @@ MECHANISM_OWNERS: dict[str, frozenset[str]] = {
     # B 的逐份优化字段（只有 B 面要读 / 写它）
     "optimized_by_proof": frozenset({"B"}),
     "proof_history": frozenset({"B"}),
-    # 发签的计数层：V 只读"门槛由框架现数"，不数次数（计数实现在 V 自己的 policy 里指路）
-    "sign_counting": frozenset({"V"}),
+    # 发签的计数层：V 只读"门槛由框架现数"，不数次数（计数实现在 V 自己的 policy 里指路）。
+    # 2026-12-02（p362「模型面去实现名」）：模块名 `sign_counting` 从 V 的 policy / 手册里
+    # 撤掉，同一层意思改由这句口径承载 —— 锚点跟着有意的现文重钉，强度不变：
+    # 仍要求"这一层只在拥有者 V 的面里读得到，别人 0 次"。
+    "框架从台账现数": frozenset({"V"}),
     # 攻坚计划的读数：只有 F / D / G / H 拿得到 `attack.status`
     "attack.status": frozenset({"D", "F", "G", "H"}),
 }
@@ -107,7 +110,7 @@ ONE_PLACE: tuple[tuple[str, str, str], ...] = (
     ("B", "duty", "stage_two."),
     ("B", "deliverable", "optimized_by_proof"),
     ("B", "deliverable", "optimized_blocked"),
-    ("V", "duty", "sign_counting"),
+    ("V", "duty", "框架从台账现数"),
 )
 
 
@@ -152,9 +155,9 @@ def test_a_a_mechanism_only_appears_in_the_face_that_can_use_it(prompts: dict[st
 
 def test_a_putting_a_foreign_mechanism_into_another_face_turns_it_red(
         prompts: dict[str, str]) -> None:
-    """a 的反真空：把 B 的自驱入口塞进 A 的面、把 sign_counting 塞进 B 的面 ⇒ 必红。"""
+    """a 的反真空：把 B 的自驱入口塞进 A 的面、把「框架从台账现数」塞进 B 的面 ⇒ 必红。"""
     assert _mechanism_problems(prompts) == []
-    for role, token in (("A", "stage_two.unwashed"), ("B", "sign_counting"),
+    for role, token in (("A", "stage_two.unwashed"), ("B", "框架从台账现数"),
                         ("C", "attack.status")):
         poisoned = dict(prompts)
         poisoned[role] = poisoned[role] + f"\n（探针）{token}\n"
@@ -374,7 +377,7 @@ def test_c_a_mechanism_lives_in_one_place_only(prompts: dict[str, str]) -> None:
     assert problems == [], "同一事实多份抄本：\n  - " + "\n  - ".join(problems)
     # 反真空①：机制确实还在拥有者自己的面里（不是"删光了"）。
     assert "own.run_once" in prompts["B"] and "stage_two.unwashed" in prompts["B"]
-    assert "sign_counting" in prompts["V"]
+    assert "框架从台账现数" in prompts["V"]
     # 反真空②：把机制塞回 duty ⇒ 同一个检查函数必红。
     poisoned = dict(fields)
     poisoned[("B", "duty")] = poisoned[("B", "duty")] + "`own.run_once` 的回执"

@@ -11,7 +11,7 @@
 | 组 | 守什么 | 改前的形态 |
 |---|---|---|
 | A | 收工门是一份权威结论（`closing_verdict`） | M 的工具说明 / 手册还把 `can_close` 说成"机器口径"、把八格说成"读数"，M 的判断是另一条轴（2026-10-09 的口径，已被 2026-11-19 推翻） |
-| B | 发签的计数与门槛由框架现数（`sign_counting`） | V 的声明 / 手册还写"发不发签由你的秘书判定"（2026-11-17 之前的口径） |
+| B | 发签的计数与门槛由框架现数（2026-12-02 起以口径句「框架从台账现数」为锚） | V 的声明 / 手册还写"发不发签由你的秘书判定"（2026-11-17 之前的口径） |
 | C | L 只有"开着"这一种存在形态 | `formal.formalize` 与 L 的声明还把"开关关着"列为 unknown 的原因；L 的自检表还教它"改走逐行审阅" |
 | D | H 的四处死/旧文案 | 零引用的材料键常量（原名 _MATERIAL_KEYS）、指向不存在的 `agent_h/selftest.py`、"documents.json 唯一变化点是 status"、把 `review_report` 说成"审报告" |
 
@@ -125,7 +125,9 @@ _V_STALE: tuple[str, ...] = (
     "只有连续三次审核通过",
 )
 _V_REQUIRED: tuple[str, ...] = (
-    "sign_counting",
+    # 2026-12-02（p362「模型面去实现名」）：模块名 `sign_counting` 从 V 的 policy / 手册里
+    # 撤掉，同一层意思改由这句口径承载 —— 锚点跟着有意的现文重钉，强度不变：
+    # 仍要求"发签的计数与门槛由框架现数"这条 2026-11-17 口径在每一份语料里逐字读得到。
     "框架从台账现数",
 )
 
@@ -156,7 +158,7 @@ def test_b_v_issuance_is_counted_by_the_framework(prompts: dict[str, str]) -> No
 def test_b_the_old_secretary_decision_wording_goes_red() -> None:
     """B 反真空：把"发不发签由你的秘书判定并落盘"塞回去 ⇒ 必红。"""
     broken = ("在册档：发不发签由你的秘书判定并落盘（`decide_sign_issuance` 判「发不发」）。"
-              "sign_counting 框架从台账现数")
+              "框架从台账现数")
     problems = check_v_issuance(broken)
     assert problems, "塞回旧口径，检查却没报 ⇒ 这一条证明不了任何事"
     assert any("旧口径" in p for p in problems), problems

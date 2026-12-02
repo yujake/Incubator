@@ -35,6 +35,16 @@
   `ARTIFACTS.jsonl` 139,890 → 140,037（+147）、
   `data/events.jsonl` 22,966,785 → 23,060,259（+93,474，三笔迁移事务各 5 upsert + 1 commit）。
   改名本身 0 字节；合计 +93,559（102,838,165 → 102,931,724）。
+- 2026-12-02 签形统一（本笔，只改判据口径、不动源工作区一个字节）：
+  `out/vsigns/015e6b9a….json` 与 `verifications/pending/015e6b9a….jsonl` 现在按
+  被继承稿的稿头签块进闭包（旧实现只认签凭据格，这两份被判"运行时态"）。
+  ⇒ 拷贝集 57 → 59、跳过 850 → 848、拷贝字节 5,289,193 → 5,307,727。
+  源 manifest 三格（`total_files` / `total_bytes` / `manifest_sha256`）一个数都不变。
+- 2026-12-02 多源追加（本笔，同样不动源工作区）：`out/vsigns/issued.json` 不再进拷贝集
+  —— 它是派生归档，继承之后由目标从搬过去的侧文件重建（`vsigns.rebuild_index`）；
+  按文件复制会在多源追加时让后一个来源的索引覆盖前一个。⇒ 拷贝集 59 → 58、
+  跳过 848 → 849、拷贝字节 5,307,727 → 5,303,741（= 减去 issued.json 的 3,986 字节）。
+  源 manifest 三格仍一个数都不变。
 """
 from __future__ import annotations
 
@@ -88,18 +98,18 @@ def _write_mini_workspace(root: pathlib.Path, statements: list[dict]) -> None:
             encoding="utf-8")
 
 
-def test_real_machine_closure_is_57_copied_and_850_skipped():
-    """a 真机闭包：拷 57 / 跳 850（±0），逐族实数与勘察报告一致。"""
+def test_real_machine_closure_is_59_copied_and_848_skipped():
+    """a 真机闭包：拷 59 / 跳 848（±0），逐族实数与勘察报告一致。"""
     closure = _closure()
     assert closure["checked"], closure["problems"]
     r = closure["readings"]
     # 三格 pin：文件数 / 总字节 / 源 manifest 摘要（逐笔变更理由见模块 docstring）。
     assert not closure_pin_problems(closure_pin_reading(closure))
-    assert r["copied"] == 57
-    assert r["skipped"] == 850
-    assert len(closure["files"]) == 57
-    assert len(closure["skipped"]) == 850
-    assert r["copied_bytes"] == 5_289_193
+    assert r["copied"] == 58
+    assert r["skipped"] == 849
+    assert len(closure["files"]) == 58
+    assert len(closure["skipped"]) == 849
+    assert r["copied_bytes"] == 5_303_741
     by_family = r["by_family"]
     assert (by_family["b-proof"]["on_disk"], by_family["b-proof"]["cited"]) == (14, 8)
     assert (by_family["f-proof"]["on_disk"], by_family["f-proof"]["cited"]) == (15, 10)

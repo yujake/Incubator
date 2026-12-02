@@ -338,11 +338,18 @@ def test_d3_a_universal_entry_that_writes_knowledge_tables_is_refused_at_runtime
     assert "probe.knowledge" not in got, "登记写知识表的工具仍然发给了只读角色（后门）"
     notes = " ".join(reg.role_filter_notes.get("C", []))
     assert "probe.knowledge" in notes and "通信/簿记" in notes, reg.role_filter_notes
-    # 调用期也拦，而且理由串点名"结构性过滤把它剥掉了"（这里才是那一句该出现的地方：
-    # 探针的 `roles` 声明里有 C，它不是"压根不在面上"）。
+    # 调用期也拦，而且理由串点名的是「只读角色」这一档（这里才是那一句该出现的地方：
+    # 探针的 `roles` 声明里有 C，它不是"压根不在这个角色的差事里"那一档）。
+    #
+    # 2026-12-02 重钉（业主裁定「test 可以重钉，别为了迁就判据把代码/读数搞脏」）：
+    # 旧拒信写的是「只读角色的结构性过滤把它剥掉了（写副作用 或 external=exec …）」，
+    # 那是装配轴的实现黑话（`external=exec` 是声明轴的取值名，模型不认）。
+    # 拒信改成了能力话；强度不变：仍然钉"这一档是只读约束剥的"，并额外断言它
+    # 不是"不在差事里"那一档 —— 判别力比原来更强，不是更弱。
     denied = reg.call("probe.knowledge", role="C")
     assert denied.ok is False and denied.meta.get("kind") == "role_denied", denied.to_dict()
-    assert "结构性过滤" in str(denied.error), denied.error
+    assert "只读角色" in str(denied.error), denied.error
+    assert "不在这个角色的差事里" not in str(denied.error), denied.error
 
 
 # ============================================================ e) 据实与可达同时成立

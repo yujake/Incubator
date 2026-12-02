@@ -382,12 +382,19 @@ def _park_why_problems(text: str, *, rel: str, sha12: str) -> list[str]:
 
 
 class _PromptShell:
-    """把 `_prompt` 需要的那几格挂到一个壳上（其余方法照生产实现取）。"""
+    """把 `_prompt` 需要的那几格挂到一个壳上（其余方法照生产实现取）。
+
+    2026-12-02（重钉）：`_prompt` 多了两段每拍读数（`_write_menu_block` / `_concept_block`），
+    壳的「表面」跟着补两条转发 —— 两条都按生产实现走，角色是 F 时各自返回空串，
+    于是这一条判据仍然只读它原本要读的那几行（park 的 why），强度不变。
+    """
 
     def __init__(self, ws: pathlib.Path, manuscript_cache: dict) -> None:
         self.role = "F"
         self.max_steps = 8
         self.session_root = ws
+        self.workspace_root = str(ws)
+        self.store = None
         self._face = None
         self._research_cache = None
         self._tree_cache = None
@@ -404,6 +411,12 @@ class _PromptShell:
 
     def _manuscript_block(self) -> str:
         return AL.AgentLoop._manuscript_block(self)
+
+    def _write_menu_block(self) -> str:
+        return AL.AgentLoop._write_menu_block(self)
+
+    def _concept_block(self) -> str:
+        return AL.AgentLoop._concept_block(self)
 
 
 def test_park_block_reason_reaches_the_model_visible_turn(tmp_path: pathlib.Path) -> None:

@@ -23,8 +23,8 @@
 （a）`LIT.md` 的标题只承诺它真装的东西：有 DOI 才写"含 DOI"，落盘哈希按行给、
 没有的行不承诺；换成"标题写全部字段"⇒ 红。
 
-（b）`LIT.md` 不是框架产出的：教法必须说"今天框架不产这份文件、由你（或替你落盘的
-模型侧）自己写"；换成"框架会产"⇒ 红。
+（b）`LIT.md` 由框架生产（2026-12-02 起）：教法必须说"框架在 `doc.write_mapping`
+落论文包时从 `literature` 台账逐行现算、不要手写"；把"没有生产者、由你自己写"塞回来 ⇒ 红。
 
 （c）签名件与编译回执对不上时以回执为准：教法必须点名"两份对不上时…以回执为准"，
 且回执的落点与版本读数真身仍是 `papercompile.RECEIPT_NAME` 的 `tex_sha256`；
@@ -61,10 +61,11 @@ _TITLE_NEEDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("没有的行不承诺", ("没有的行不承诺", "不承诺")),
 )
 
-#: 判据（b）：LIT.md 不是框架产出的。
-_NOT_PRODUCER_NEEDS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("今天框架不产这份文件", ("今天框架", "不产")),
-    ("由你（或替你落盘的模型侧）自己写", ("自己写", "由你")),
+#: 判据（b）：`LIT.md` 由框架在 `doc.write_mapping` 时现算（生产者是框架，不是 M）。
+_PRODUCER_NEEDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("框架在落论文包时现算", ("doc.write_mapping", "落论文包")),
+    ("来源是 `literature` 台账", ("literature",)),
+    ("生产者是框架 / 不要手写", ("不要手写", "不许手写", "不是你的活")),
 )
 
 #: 判据（c）：签名件与回执对不上时以回执为准。
@@ -79,9 +80,9 @@ _TITLE_FORBIDDEN: tuple[str, ...] = (
     "标题写全部字段", "标题承诺所有", "每一行都有落盘哈希", "所有行都含",
 )
 
-#: （b）的相反形态：说框架会产这份文件。
-_PRODUCER_FORBIDDEN: tuple[str, ...] = (
-    "框架会产", "框架产出这", "由框架生成", "框架自己写这份",
+#: （b）的相反形态：说这份文件没有生产者、要 M 自己写（把 2026-12-02 之前的旧形态塞回来）。
+_NOT_PRODUCER_FORBIDDEN: tuple[str, ...] = (
+    "不产这份文件", "由你自己写", "框架不产", "它由你",
 )
 
 #: （c）的相反形态：对不上时以签名件为准。
@@ -206,14 +207,14 @@ def test_a_the_lit_title_only_claims_what_the_file_really_holds() -> None:
                             + "\n  - ".join(problems))
 
 
-def test_b_the_lit_file_is_not_produced_by_the_framework() -> None:
-    """（b）P4：`LIT.md` 由 M 自己写，今天框架不产这份文件。"""
+def test_b_the_lit_file_is_produced_by_the_framework() -> None:
+    """（b）P4：`LIT.md` 由框架在落论文包时从 `literature` 台账现算，M 不手写。"""
     prompt = _m_prompt()
     _check_surface_is_real(prompt)
     item = _policy_item(prompt, _LIT_MARK)
-    problems = _problems(item, _NOT_PRODUCER_NEEDS, _PRODUCER_FORBIDDEN,
-                         "今天框架不产这份文件")
-    assert problems == [], ("LIT.md 的产出方没被教对（会被读成'框架会替它落盘'）：\n  - "
+    problems = _problems(item, _PRODUCER_NEEDS, _NOT_PRODUCER_FORBIDDEN,
+                         "框架在 doc.write_mapping 时从 literature 现算")
+    assert problems == [], ("LIT.md 的产出方没被教对（会被读成'没有生产者、要 M 手抄'）：\n  - "
                             + "\n  - ".join(problems))
 
 
@@ -255,29 +256,32 @@ def test_d_anti_vacuum_a_bigger_title_goes_red(
     assert problems, "把标题改成承诺全部字段之后（a）仍绿 ⇒ 这条判据是真空的"
 
 
-def test_d_anti_vacuum_saying_the_framework_produces_it_goes_red(
+def test_d_anti_vacuum_saying_the_framework_does_not_produce_it_goes_red(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """反真空③：把"今天框架不产这份文件"换成"框架会产" ⇒（b）必红。"""
+    """反真空③：把"框架在落论文包时现算"换回"不产这份文件、由你自己写" ⇒（b）必红。"""
     rendered = _overlay(
         monkeypatch, _LIT_MARK,
-        lambda s: s.replace("今天框架**不产**这份文件", "今天框架会产这份文件"))
-    problems = _problems(rendered, _NOT_PRODUCER_NEEDS, _PRODUCER_FORBIDDEN,
-                         "今天框架不产这份文件")
+        lambda s: s.replace(
+            "今天框架**在 `doc.write_mapping` 落论文包时从 `literature` 台账逐行现算**这份文件"
+            " —— 生产者是框架，**你不要手写、也不许另拼一份**",
+            "今天框架**不产**这份文件 —— 它由你自己写"))
+    problems = _problems(rendered, _PRODUCER_NEEDS, _NOT_PRODUCER_FORBIDDEN,
+                         "框架在 doc.write_mapping 时从 literature 现算")
     assert problems, "把产出方说反之后（b）仍绿 ⇒ 这条判据是真空的"
 
 
-def test_d_anti_vacuum_dropping_the_not_producer_sentence_goes_red(
+def test_d_anti_vacuum_dropping_the_producer_sentence_goes_red(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """反真空④：删掉"今天框架不产这份文件…自己写"那一句 ⇒（b）必红。"""
+    """反真空④：删掉"框架在落论文包时现算…"那一句 ⇒（b）必红。"""
     def _drop(s: str) -> str:
-        at = s.find("今天框架**不产**这份文件")
-        end = s.find("写之前先按字段取数", at)
+        at = s.find("今天框架**在 `doc.write_mapping`")
+        end = s.find("它渲染时", at)
         assert at > 0 and end > at, "夹具前提：找不到产出方那一句"
         return s[:at] + s[end:]
 
     rendered = _overlay(monkeypatch, _LIT_MARK, _drop)
-    problems = _problems(rendered, _NOT_PRODUCER_NEEDS, _PRODUCER_FORBIDDEN,
-                         "今天框架不产这份文件")
+    problems = _problems(rendered, _PRODUCER_NEEDS, _NOT_PRODUCER_FORBIDDEN,
+                         "框架在 doc.write_mapping 时从 literature 现算")
     assert problems, "删掉产出方那一句之后（b）仍绿 ⇒ 这条判据是真空的"
 
 
@@ -304,3 +308,4 @@ def test_d_anti_vacuum_dropping_the_receipt_sentence_goes_red(
     problems = _problems(rendered, _RECEIPT_NEEDS, _RECEIPT_FORBIDDEN,
                          "两份对不上时以回执为准")
     assert problems, "删掉回执那一句之后（c）仍绿 ⇒ 这条判据是真空的"
+

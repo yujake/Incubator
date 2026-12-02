@@ -153,7 +153,16 @@ def test_our_own_hole_has_its_own_code(tmp_path):
 
 
 def test_an_unresolved_review_is_its_own_cause(tmp_path):
-    """第四种（§14.4 的未决问题）：稿件审校未过 ⇒ 处置是回稿子，不是回证据。"""
+    """第四种（§14.4 的未决问题）：稿件审校未过 ⇒ 处置是回稿子，不是回证据。
+
+    2026-12-02 重钉（G5）：`documents.status` 改成由事实现算
+    （`docstatus.derive_document_status`）。「H 显式收尾、交人复核」的权威事实是
+    `review_abandoned_at` / `review_abandoned_reason` 这一对（写口
+    `tools/review_tools._set_doc_status` 的 `abandon_reason` 分支落的就是它）；
+    只写缓存 `status="unresolved_review"`、没有这对标记的旧行按新口径会推成
+    `in_review`。夹具跟着落成写口真实写下的那一对 —— 断言对象（这一格必须报
+    `review_unresolved`、且是唯一一条）一个字没放宽。
+    """
     st = _store(tmp_path)
     doc = S.Document(doc_id="0001", kind="paper", title="未发表的论文",
                      status="unresolved_review",
@@ -161,8 +170,11 @@ def test_an_unresolved_review_is_its_own_cause(tmp_path):
                               "evidence_kind": "cross_check", "section": "§2",
                               "disclaimer": "数值交叉验证，不构成证明"}], created_at=TS)
     doc.validate()
+    row = doc.to_dict()
+    row["review_abandoned_at"] = TS
+    row["review_abandoned_reason"] = "夹具：H 显式收尾，交人复核"
     with st.tx("documents", actor="test") as tx:
-        tx.upsert("documents", doc.to_dict())
+        tx.upsert("documents", row)
     sync_counters(st)
     rep = _run(st)
     assert _codes(rep) == ["review_unresolved"], _codes(rep)

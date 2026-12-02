@@ -232,11 +232,13 @@ def test_lean_off_leaves_both_cells_empty_and_the_reading_says_so(
     assert problems == [], problems
     assert [(r.lean_file, r.lean_target) for r in rows[:2]] == [("", ""), ("", "")]
     # 人读的那一份恒中文；正文附录按论文语言出文（D-45）—— 这份夹具的正文是英文，
-    # 所以附录里印的是英文占位。两处读到的都是"这一格不是空白"，只是语言不同。
+    # 所以附录里印的是英文占位。2026-12-02 剔列之后 Lean 那一格只活在 json / md：
+    # 附录六列表里没有它，于是「未开 Lean」不许再出现在附录里（信息没丢，只是不在 PDF 那张表上）。
     assert PM.LEAN_OFF_CELL in md_path.read_text(encoding="utf-8")
     appendix = PM.appendix_path(root).read_text(encoding="utf-8")
+    visible = [line for line in appendix.splitlines() if not line.lstrip().startswith("%")]
     assert PM.paper_language(root) == PM.PAPER_LANGUAGE_EN
-    assert "(Lean off)" in appendix
+    assert not any("(Lean off)" in line for line in visible), "附录六列里已没有 Lean 格"
     assert not re.search(r"[\u4e00-\u9fff]", appendix), \
         "英文论文的附录里混进了中文（D-45）"
 
@@ -260,9 +262,13 @@ def test_lean_on_with_a_real_declaration_passes(
     json_path, _md = PM.mapping_paths(root)
     rows, _problems = PM.parse_rows(json.loads(json_path.read_text(encoding="utf-8")))
     assert (rows[0].lean_file, rows[0].lean_target) == (LEAN_REL, "FreeGroupFactor.isII1")
-    # 列也在：人读与附录里都读得到那个声明名
+    # 列也在：人读那一份读得到那个声明名；正文附录六列里没有 Lean 格（2026-12-02 剔列），
+    # 所以声明名不许再从那一条渲染进 PDF —— 信息在 json / md，不丢。
     assert "FreeGroupFactor.isII1" in PM.mapping_paths(root)[1].read_text(encoding="utf-8")
-    assert "FreeGroupFactor.isII1" in PM.appendix_path(root).read_text(encoding="utf-8")
+    visible = [line for line in PM.appendix_path(root).read_text(encoding="utf-8").splitlines()
+               if not line.lstrip().startswith("%")]
+    assert not any("FreeGroupFactor.isII1" in line for line in visible), \
+        "附录（正文那张表）六列里已没有 Lean 格"
     assert MJ.level_of("mapping_lean_missing") == MJ.LEVEL_BLOCKER
 
 

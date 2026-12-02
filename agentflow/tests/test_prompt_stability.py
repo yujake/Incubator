@@ -2003,6 +2003,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p361", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p361（2026-12-02）：真机第一趟之后两笔 —— 签落通知召唤者（正文五样 + 三态收据 + F 读口三态）；F 提交前「已签就不要再送」预检（already_signed 拒信）；账本补 cache_hit/miss 两格；B 的收录义务清账改按正文 sha 认稿（t-000902 那类号歧义不再永不清账）；键集未变"},
+    {"version": "p362", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p362（2026-12-02）：交付前总收口 —— 四路提示词审计（核心段/规格/手册+工具卡/拒信）与三条业主口径（盘上有包也能派 G 去完善；研究一条都没落地别派 G；sufficient 是 M 的判断）；签落通知召唤者与 F 已签预检；LIT.md 改由框架现算；patrol_verdict 支持 codes 批量；模型面清掉三处实现名；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

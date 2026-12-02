@@ -44,6 +44,7 @@ from agentflow import signatures as SIG
 from agentflow import verify as V
 from agentflow.agent_b import AgentB
 from agentflow.store import Store
+from inherit_signs import make_signed
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / "projects" / "ode-cdc-p346"
@@ -81,7 +82,12 @@ def _write(root: pathlib.Path, rel: str, data: bytes) -> None:
 
 def _source(root: pathlib.Path, *, stmt_num: str = "000100",
             other_num: str = "000200") -> pathlib.Path:
-    """一份小源：1 篇文献 + 2 条命题（一条带 F 稿、一条无稿）+ 其余五表各一行。"""
+    """一份小源：1 篇文献 + 2 条命题（一条「真签过」的定理、一条无稿的概念）+ 其余五表各一行。
+
+    2026-12-02 起继承只搬"有真 V 签的命题"与非命题行（`concept` / `definition`）：
+    第一条要`make_signed`造出真签才会被搬；第二条是概念行（按设计没有 V 签）——
+    落稿判据（d/e/g/h）要的就是"在册、还没有证明稿"的那一行，概念行正好是它。
+    """
     root.mkdir(parents=True, exist_ok=True)
     lit_id = "000010"
     stmt_a = _tpl("statements", "000000")
@@ -94,8 +100,8 @@ def _source(root: pathlib.Path, *, stmt_num: str = "000100",
                    "proof_no": 1, "manuscript_sha256": {}})
     stmt_b = _tpl("statements", "000001")
     stmt_b.update({"stmt_id": other_num, "origin": "own_result", "source_lit_id": None,
-                   "statement_full": "一条还没有手稿的猜想（落稿判据用它）。",
-                   "statement_text": "mini-b", "label": "mini-b", "kind": "conjecture",
+                   "statement_full": "一条还没有证明稿的概念（落稿判据用它）。",
+                   "statement_text": "mini-b", "label": "mini-b", "kind": "concept",
                    "status": "active", "proof_text": "", "quote": "", "quote_span": "",
                    "quote_verified": None, "quote_reason": "mini 夹具 B", "derived_from": [],
                    "manuscripts": None, "manuscript_id": None,
@@ -107,6 +113,9 @@ def _source(root: pathlib.Path, *, stmt_num: str = "000100",
     rel = _tpl("relations", "000000")
     rel.update({"relation_id": "000100", "lit_id": lit_id, "supporting_lit_ids": [],
                 "duplicate_of": None, "description": "mini relation",
+                "concept_ids": [stmt_num, other_num],
+                "concept_group_key": "|".join(sorted([stmt_num, other_num])),
+                "dedup_key": "|".join(sorted([stmt_num, other_num])) + "::0000000000000000",
                 "quote": "mini quote", "quote_normalized": "mini quote"})
     dep = _tpl("dependencies", "000000")
     dep.update({"dep_id": "000100", "used_by": f"stmt:{stmt_num}", "label": f"lit:{lit_id}",
@@ -129,15 +138,17 @@ def _source(root: pathlib.Path, *, stmt_num: str = "000100",
     exp.update({"experiment_id": "000100", "code_path": "code/exp/e-000100.py",
                 "code_hash": "0" * 16, "artifact_paths": [], "manuscript": "",
                 "observations": {}})
-    for table, rows in (("statements", [stmt_a, stmt_b]), ("literature", [lit]),
+    for table, rows in (("literature", [lit]),
                         ("relations", [rel]), ("dependencies", [dep]),
                         ("documents", [doc]), ("analysis_reports", [rep]),
                         ("experiments", [exp])):
         _dump(root, table, rows)
     _write(root, "manuscripts/F/f-proof-000010.md",
            ("# F 的证明手稿：mini\n\n- 稿族：f-proof\n- 命题号：stmt:" + stmt_num
-            + "\n- 手稿号=000010\n\n## 命题\n\n定义见 lit:000010。\n\n## 证明\n\nmini 正文。\n")
-           .encode("utf-8"))
+            + "\n- 手稿号=000010\n\n## 命题\n\n定义见 lit:000010。\n\n## 证明\n\nmini 正文："
+            + stmt_num + "。\n").encode("utf-8"))
+    make_signed(root, stmt_a)          # 真签（否则这条命题不会进目标）
+    _dump(root, "statements", [stmt_a, stmt_b])
     _write(root, f"library/{lit_id}/paper.pdf", b"%PDF-1.4 mini")
     _write(root, "manuscripts/G/000100.md",
            f"成文 stmt:{stmt_num} / lit:{lit_id}\n".encode("utf-8"))
@@ -173,12 +184,22 @@ def _b(st: Store) -> AgentB:
 # ============================================================ a 异源/非空目标 ⇒ 受控拒
 
 
-def test_a_an_inherit_from_another_source_into_a_non_empty_target_is_refused(
+def test_a_an_inherit_into_rows_from_no_registered_source_is_refused(
         tmp_path: pathlib.Path) -> None:
-    """a：目标不是空的、且不是这个源继承出来的 ⇒ 受控拒，拒信点名哪张表已有行。"""
+    """a：目标里的行归不到任何「已登记来源」（没有继承台账）⇒ 受控拒，拒信点名哪张表。
+
+    2026-12-02 业主口径：继承 = 在台账里注册来源的命题 ⇒ 从另一个「已登记」来源接着
+    继承是追加、放行（见 `test_inherit_multi_source.py` 的 a）；反过来，目标里的行
+    既没有台账、也归不到任何来源（本趟自己写的 / 历史残留）⇒ 仍受控拒：对它们做
+    "追加注册"就是在册两套事实。
+    """
     source1 = _source(tmp_path / "src1")
     target = tmp_path / "ws"
-    _inherit(source1, target)
+    Store(target).init()
+    for table in INH.INHERIT_TABLES:                       # 有行、但没有继承台账
+        rows = json.loads((source1 / "data" / f"{table}.json").read_text(encoding="utf-8"))["rows"]
+        _dump(target, table, rows)
+    (target / "data" / "events.jsonl").write_text("", encoding="utf-8")
     before = _snap(target)
     source2 = _source(tmp_path / "src2", stmt_num="000300", other_num="000400")
 
@@ -252,9 +273,10 @@ def test_c_an_empty_target_and_a_same_source_second_trip_are_ok_and_idempotent(
 
     got = _inherit(source, target)
     closure = (got.get("closure") or {}).get("readings") or {}
-    assert closure["copied"] == 5, closure          # F 稿 / pdf / G 文 / C 报告 / E 脚本
-    assert closure["skipped"] == closure["total_files"] - 5, closure
-    assert (got.get("written") or {}).get("files") == 5, got.get("written")
+    # F 稿 / pdf / G 文 / C 报告 / E 脚本 + 真签的侧文件与复核台账（2 份）
+    assert closure["copied"] == 7, closure
+    assert closure["skipped"] == closure["total_files"] - 7, closure
+    assert (got.get("written") or {}).get("files") == 7, got.get("written")
     assert got["readings"]["allocated"]["tables"] == {
         "statements": 2, "literature": 1, "relations": 1, "dependencies": 1,
         "documents": 1, "analysis_reports": 1, "experiments": 1}, got["readings"]["allocated"]
@@ -328,7 +350,9 @@ def test_e_re_inheriting_copies_the_landed_manuscript_and_maps_its_number(
     target = tmp_path / "ws2"
     got = _inherit(middle, target)
     closure = (got.get("closure") or {}).get("readings") or {}
-    assert closure["copied"] == 6, closure                  # 5 + 落下的那份 B 稿
+    # 5 件源资产 + 真签的侧文件 / 复核台账（2 份）+ 落下的那份 B 稿
+    assert closure["copied"] == 8, closure
+    assert (got.get("written") or {}).get("files") == 8, got.get("written")
     # 号被映射：源（middle）的 B 稿 000000 在目标里仍是 000000，但走的是分配器
     assert (target / "manuscripts/B/b-proof-000000.md").is_file()
     row = next(r for r in _rows(target, "statements") if str(r.get("stmt_id")) == sid)
@@ -425,3 +449,4 @@ def test_h_replaying_the_same_landing_does_not_report_written(
         assert again.get("already") is True, again
         assert (target / rel).read_bytes() == raw, "重放改了那份稿的字节"
     assert _counters(target)["bmanuscript"] == 1
+

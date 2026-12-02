@@ -217,7 +217,10 @@ def test_c_the_skills_block_also_names_both_disciplines() -> None:
     index = AS.index_block("A")
     assert "题面式说法不是查询词" in index, (
         "技能段里没有纪律① ⇒ 模型看不到「手册为什么值得现在读」")
-    assert "换规范术语重查一次" in index, "技能段里没有「no_results 之后换什么」"
+    # 2026-12-02（p362 手册 summary 收短）：这一句只留在正文里，措辞是「再查一次」
+    # （与 a/b 的 `_QUERY_ANCHORS` 同字面）；改前这里钉的是 summary 里那版「重查一次」，
+    # summary 收短之后锚点跟着有意的现文重钉，强度不变（仍要求"换规范术语再查"这一句）。
+    assert "换规范术语再查一次" in index, "技能段里没有「no_results 之后换什么」"
     assert "逐委托" in index and "lit.admit_all" in index, (
         "技能段里没有收尾义务 ⇒ 模型不知道还要清表")
 

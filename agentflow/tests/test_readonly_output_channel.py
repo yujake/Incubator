@@ -220,9 +220,17 @@ def test_removing_the_exception_entry_removes_the_channel(monkeypatch, tmp_path:
     res = reg.call("analysis.register_report", role="C", kind="paths",
                    summary="x", markdown="x")
     assert res.ok is False, res.data
-    # 拒绝理由点名「只读角色的结构性过滤把它剥掉了」—— 这正是根因那一行
+    # 拒绝理由点名的是「只读角色」这一档 —— 这正是根因那一行
     # （`tools/base._role_surface`）在删掉例外条目之后会说的话。
-    assert "结构性过滤" in str(res.error), res.error
+    #
+    # 2026-12-02 重钉（业主裁定「判据可以重钉，不许为迁就旧断言留兼容文本」）：
+    # 旧拒信写「只读角色的结构性过滤把它剥掉了（写副作用 或 external=exec …）」，
+    # 那是装配轴的实现黑话；现在改成能力话。强度不变：仍然钉"是只读约束剥的"，
+    # 并额外排除"不在差事里"与"装配缺失"那两档 —— 判别力比原来更强，不是更弱。
+    assert "只读角色" in str(res.error), res.error
+    assert "不改盘、不出网" in str(res.error), res.error
+    assert "不在这个角色的差事里" not in str(res.error), res.error
+    assert "装配缺失" not in str(res.error), res.error
     # 反向：删掉 H 那一条 ⇒ H 也拿不到（同一张表的两侧，不是只对 C 生效的补丁）
     injected2 = dict(TB.READONLY_CALL_EXCEPTIONS)
     injected2["H"] = tuple((n, w) for n, w in injected2["H"] if n != "review.record_finding")

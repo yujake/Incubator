@@ -3263,6 +3263,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "proofloc.py": "证明定位的唯一解析点：DEFAULT_PROOF_NO / used_by_of / parse_used_by / "
                    "parse_used_by_checked / proof_nos_of / is_canonical —— 不带 #pN 等价 #p1，"
                    "坏后缀不抛、按 canonical 读并留 problem",
+    # 2026-12-02（读数审计 R16）：`dependencies.used_by` 的"使用点在不在册"的唯一读数。
+    # 为什么必须是顶层模块：`verify.verify_all` 读它，但判据要能不建 Store、不起工具面
+    # 直接把四张表喂进去核三态（模拟一个目标表读不成 / 一条旧写法）；它也是"`doc:` 是
+    # documents 而不是命题号"这条口径的唯一落点，`verify` 只负责把读数翻成 warning。
+    "dependency_use.py": "依赖使用点的在册判定（R16）：parse_use_point（stmt:/doc:/experiment:/"
+                          "relation: 与裸号）/ used_by_reading（ok / dangling / unknown / unparsed 四档 + "
+                          "used_by 与 source_stmt_id 分开数）/ unreadable_reading —— "
+                          "`verify_all` 的悬空 `used_by` 判据只读这一份，不另写第二套解析",
     # 2026-10-22（业主：「G 产出论文时需附上对应表」）：论文对应表的唯一读侧 ——
     # 它要同时被 H 的核查（`agent_h/mapping_judge.py`）与收工门那一格读，
     # 而收工门有运行外的出口（没有 store、只有工作区目录）⇒ 它必须是一个能独立
@@ -3888,6 +3896,18 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "faculty_checks.py": "十项官能里可机械判的那一半：引用落地 / 猜想卫生 / 体例 / 推进与卡点（`draft/28` §182）",
     "deliver.py": "交付闸门：逐条判据 + 机械半 → pass/needs_work/unknown 三态、闸门报告与工作项，并把工作项按能力表派回去（`draft/28` §186）",
     "closing.py": "收工门（`draft/37` §16 P3）：锚 consistent / 无未裁决矛盾 / 承重结论有 T3 或已降档 / 报告九节齐全 / 没有还在等用户回答的问题，五条各自一个三态读数（`unknown` 不是通过）；工具 `conductor.closing` 与 CLI `agentflow closing` 都调它的 `check_closing`",
+    # 2026-12-02（R1/R2）：两件人读交付表的生产/对齐口径。为什么必须是顶层模块而不是
+    # 某一角色包里的一格：`docstatus` 被 H 的写口（`tools/review_tools`）、收工读数
+    # （`closing`）与矛盾闸三处共读 —— 放进任何角色包都会让另外两处 import 一个角色；
+    # `litmd` 被 `doc.write_mapping` 与 `conductor.closing` 两个落盘口共用，且
+    # 它是"LIT.md 的唯一生产者"（此前没有生产者，模型手抄）。
+    "docstatus.py": "`documents.status` 的唯一现算口径：由 `review_findings`（open error）/ "
+                    "`signatures.signed_revision`（当前正文版本的签）/ 放弃标记推 "
+                    "`accepted` / `in_review` / `unresolved_review`（三态，读不到不折成任一端）；"
+                    "写口只记事实、读侧一律走它",
+    "litmd.py": "`out/package/LIT.md` 的唯一生产者：从 `literature` 台账逐行渲染，"
+                "sha256/status/bytes 只取 `download.*`（缺的印「没有落盘哈希」，不印空串）；"
+                "落盘口 `write_lit_md` 三态（台账读不到 ⇒ 一个字节不写）",
     "reviewaccept.py": "审稿场景的内容级验收（`draft/37` §17.3）：五条内容级判据（定理台账每条有完整假设与出处页码 / 三态分支落盘 / 成本上限 / 每跳可读输入 / 附件诚实）与五种**不许当通过**的辅助读数（sha/页数/锚/任务数/行数）分栏给出；`passed` 只看前者（条数口径：`len(reviewaccept.CRITERIA)==5`、`len(reviewaccept.AUXILIARY_SIGNALS)==5`，2026-10-07 现算复核；此前这一串的第一项写的是已被替换掉的『报告每栏有读数』）",
     "migrate_concepts.py": "`concepts` 并进 `statements` 的折叠内核（纯函数，S1r）：概念号走同一分配器重发、定义待补标记、别名带过、`relations.concept_ids` 改号逐条落账（`draft/97` §10/§14）",
     "conceptrows.py": "并表过渡期概念行的唯一读写口（S1r）：写的时候新标准先写、老表照旧镜像（两处同号），读的时候合成一个视图（新标准优先，逐行标 via），legacy_present 三态（表退役而文件还在 ⇒ stale_file 点名）+ 四个分开的计数（merged / legacy_only / definition_only_in_legacy）—— 让读侧可以一个一个搬，而两边不同步这件事永远看得见（draft/97 §10.3）",
@@ -4307,6 +4327,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                            "重编号链被连改两次）—— 被 V 签绑定的正文保持原字节并留读数",
     "inherit_land.py": "经验继承（落盘半）：一笔事务写七张表 + 两阶段搬文件 + "
                        "签凭据与签索引路径同步 —— 不猜名字、不产生编号，只按算好的映射写",
+    # 2026-12-02（多源追加 + 只继承有真 V 签的）：筛选口径的唯一实现。为什么必须是
+    # 顶层模块：它要能在"读完源表、算文件闭包之前"插一刀（同一段 `_build_closure`
+    # 两个起点），并且 `inherit` 入口与被判据直接调的 `statement_triage` 共用这一份；
+    # 放进 `inherit_closure` 会让"读源"与"筛不筛"的职责混在一个模块里，而筛选要读
+    # `vsigns.sign_reading`（另一层的签读口），闭包半刻意不背这个依赖。
+    "inherit_filter.py": "经验继承（筛选口径，唯一实现）：`statement_triage`（状态 → 猜想 → "
+                         "假 V 签占位 → 真 V 签）与 `filter_tables`（statements / dependencies / "
+                         "relations / analysis_reports / documents 的连带裁剪）—— 拒因逐条进台账",
     "inherit_assets.py": "经验继承（资产清点读数）：`manuscript_assets` 的 by_family "
                          "on_disk / cited / signed / uncited（三态：读不到给 null，不折成 0）—— "
                          "纯读，不进收工门",
@@ -4315,9 +4343,10 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 它之前就能判（受控拒要在"还没开始搬"时给出），且只读（不写盘、不发号、不改一行），
     # 判据要能不建工具面直接调它核三档拒信码。
     "inherit_guard.py": "经验继承（前置守卫，纯读）：`preflight` 三档 —— 空目标（`empty_reading`）/ "
-                        "非空但整份台账都是这个源继承来的（放行，同源再继承幂等或增量）/ 其余"
-                        "（受控拒 `target_not_empty`）；另逐表比 `schema_version`（`version_reading`，"
-                        "不等 ⇒ `schema_version_mismatch`），不写盘、不发号、不改任何一行",
+                        "非空但每一行都归到已登记来源（追加注册放行：多源依次继承）"
+                        "/ 其余（受控拒 `target_not_empty`）；另逐表比 `schema_version`"
+                        "（`version_reading`，不等 ⇒ `schema_version_mismatch`），不写盘、不发号、"
+                        "不改任何一行",
     # 2026-11-29（收口 E：体量软基线不许抬，按既有惯例拆宿主）：以下七个模块都是从
     # 越过 800 行 / 200 行线的宿主里逐字搬出的实现半，不是新能力、也不是新层级。
     # 为什么仍必须是顶层模块（而不是塞进某个包或 `tools/`）：它们服务的宿主本身就住在
@@ -4388,6 +4417,34 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                            "`_polish_tokens` 唯一解析口与三个读口（`polish_copies_of_statement` / "
                            "`polish_source_reading` / `opened_polish_sources`）—— "
                            "宿主末尾按名字回引，开稿与批量入口不变",
+    # 2026-12-02（fix-mmenu）：M 的「成文这道门」读数。为什么是顶层模块：它只读盘
+    # （`documents` 行、`out/report/ASSET-BASIS.json`、`out/package/*`）并产出一段给模型看的
+    # 文本，不注册工具、不写盘；`agent_loop._write_menu_block` 每拍调一次，
+    # `tests/test_m_write_menu_offers_dispatch_g.py` 也直接调它（判据不经循环装配）。
+    "writemenu.py": "M 的行动菜单读数：task_wants_paper / package_reading / write_menu / "
+                    "render_write_menu —— 三条触发条件、「派 G 成文」是不是下一步的默认动作、"
+                    "还缺什么才能收工",
+    # 2026-12-02（fix-mmenu）：B 的「零引用概念（收工读数）」。为什么是顶层模块：它只读
+    # `statements` / `dependencies` 两张表并渲染一段文本，不写盘；`agent_loop._concept_block`
+    # 每拍调一次，`tests/test_b_orphan_concepts_are_named.py` 也直接调它（含 p2/p3 只读跑）。
+    "conceptusage.py": "零引用概念的收工读数：orphan_ids / concept_usage / render_concept_block —— "
+                       "`external_lit` 概念里没在 `dependencies` 两头（used_by / source_stmt_id）"
+                       "出现过的那一批（条数 + 前 5 个号）",
+    # 2026-12-02（收口机械路）：工作区根 `README.md` 的现算与落盘（`projects` 与
+    # `startup` 两处入口共用）。为什么必须是顶层模块：它只读系统清单与几张真身表
+    # （`schema.TABLES` / `manuscriptfamily.FAMILIES` / `papercompile` 的包名），
+    # 不注册工具、不写台账；判据 `tests/test_workspace_readme_seed.py` 直接调
+    # `build` / `check_references`（不经初始化动作）。
+    "workspacereadme.py": "工作区根 README 的现算与落盘：build / check_references / "
+                          "link_problems / seed_workspace_readme —— 系统清单里的每个路径"
+                          "逐条成文，写盘前按真身自检（表名 / 列名 / 论文包文件名）",
+    # 2026-12-02（收口机械路）：`workspacereadme.py` 到 890 行，越过 800 行软基线
+    # （业主铁律：体量基线一格不许抬 ⇒ 只能拆）。文案表逐字搬出，宿主只做渲染 /
+    # 自检 / 写盘；拆前 / 拆后同一工作区渲染出的 README sha256 相同（逐字节等价）。
+    "workspacereadme_text.py": "README 的文案表（`workspacereadme.py` 搬出）："
+                               "SYSTEM_NOTES / TABLE_PURPOSE / TABLE_WRITER / DIR_INTROS / "
+                               "RUNTIME_ROWS / ROOT_FILE_NOTES 与 Entry / RuntimeRow 两个形状 —— "
+                               "只放「写什么」，不读盘",
 }
 
 

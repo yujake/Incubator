@@ -179,9 +179,12 @@ def test_a_field_path_in_the_tool_face_does_not_turn_red() -> None:
         bad = scan_tool_face("A", poisoned, reg, src)
         assert not bad, f"把 {tok} 判成了工具（误报）：{bad}"
     # 反真空：这些 token 在「生产」那张渲染面里确实出现过（不是凭空造的靶子）。
+    # 2026-12-02（审计路 B）：`agentflow.dispatchpolicy` 已从 D 的 policy 里改成能力话
+    # （模型面不留实现名）⇒ 它不再出现在任何一格的渲染面里，从这一组反真空里摘掉；
+    # 分类那一组（`not_tools`）仍保留它（`token_kind` 仍把它判成模块符号，不是工具）。
     real = "\n".join(_prompt(role, root, reg) for role in ALL_ROLES)
     for tok in ("readings.run_evidence", "meta.next_line", "main.tex", "repro.py",
-                "arxiv.org", "agentflow.dispatchpolicy", "own.run_once"):
+                "arxiv.org", "own.run_once"):
         assert tok in real, f"{tok} 不在任何一格的渲染面里 ⇒ 这条反真空没有对象"
 
 

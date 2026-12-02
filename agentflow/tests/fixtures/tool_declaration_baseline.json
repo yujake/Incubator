@@ -1,7 +1,7 @@
 {
   "note": "工具说明压缩（业主批准的打法之一）的**改前基线**，2026-10-20 按「压缩批次」口径重冻。declarations 是每件工具的声明契约（params/returns/side_effect/external/roles/tags/handler_name），逐键冻结：判据 ① 用它证明「只改了说明」。compression_cohort 是压缩那一批的 85 个名字；baseline_summary_chars 是**这批人**压缩前的 summary 字符总数（必须逐件等于 summary_lens_before 之和），判据 ② 只在 cohort 上算比例并要求 ≤ 75% —— 后来新增的工具既不在分子也不在分母。added_after_compression 登记的是 2026-10-20 新增的 8 件（lit.* 七件与 conductor.escalate），它们的说明从来没被压过，不计入压缩比例。contract_amendments 是「契约合法演进」的内容寻址台账：差异必须与某条的 edits 逐项相等才算记过 reason，否则判据 ① 一律红。needles 是 tests 里 `assert X in <声明面>` 形态的字面量 X 中、压缩前逐字出现在该工具 summary 里的那些，判据 ④ 要求一条不少。重冻这张表 = 宣布「契约可以变了」，必须由人逐格看过（与 tests/golden/* 同一纪律）。2026-10-26 这一轮做了四件事，逐件登记、没有改门槛：① verify.check_formal 整条退场（裁定 2026-10-23 晚，真身迁到 formal.check_formal），它从 declarations / compression_cohort / summary_lens_before / needles 四处一起退出，baseline_summary_chars 因此少了它那 301 字符 —— 名额少一件，不是把分母改小；② 20 件新工具登记为 added_after_compression（不计入比例）；③ 26 件老工具的 46 处契约演进记进 contract_amendments（其中两条是 G9 已记过、这一轮只认账，一条 verify.verify_proof.returns 是链式两次演进、并成一条从基线一步记到现值）；④ verify.run_experiment 的 needle formal 随它的来源断言退役。max_ratio 仍是 0.75，MAX_RATIO 那一行判据一个字没动。 2026-10-31 这一轮把基线追到 HEAD：8 处契约演进逐项登记（conductor.board.returns / conductor.closing.params / conductor.closing.returns / conductor.patrol.returns / conductor.retire_child.returns / conductor.state.returns / conductor.watch.returns / trace.children.returns），其中 conductor.state 那条在原记录上补第三次演进、按现值重记；max_ratio 仍是 0.75，MAX_RATIO 一个字没动，也没有改断言或删项。 2026-11-01 这一轮：业主「将 H 的所有机械扫描工具统一成一个方便 H 使用」⇒ 新增 review.scan（七类 kinds 的统一入口，read，roles=H）⇒ n_tools 122 → 123，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）；既有 122 件的契约一个字未改，contract_amendments 因此不新增。 2026-11-04 这一轮：业主 2026-11-04 放权动禁改区 · FC-27 ⇒ 新增只读工具 doc.mapping_cells（roles=G，side_effect=read；按命题号取对应表那一行该填的每一格），n_tools 123 → 124，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）；既有 123 件的契约一个字未改，contract_amendments 因此不新增。「按现值重记」的是这一件新工具的说明与声明面，不是把任何一条判据放宽。 2026-11-04 晚（两态写进声明面）：verify.verify_proof 的 `returns` 说明补「`verdict` 是两态之一：`成立` / `有毛病`」，返回键集合一格未动⇒ 该格 amendment 的 `to` 按现值重记；max_ratio 与任何判据一个字未动。 2026-11-05（p242 契约台账追账）：补记七格新演进（table.list.params / table.list.returns / table.search.params / table.search.returns 的字段投影与 meta 那一格；fs.write / fs.edit 的失败 kind；doc.mapping_cells 的空串两种含义），按现值重记四格（doc.write_mapping.params / returns、verify.run_experiment.params、verify.verify_proof.returns —— 前三条与第四条各自把 2026-10-26 / 2026-11-04 的旧账合入），清掉两条过期账（lit_candidates 那条的差异已烘进基线、doc.write_mapping.params 的 2026-10-26 那条被现值重记完全覆盖），并给 search.shelf / search.literature 两条补上原日期。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-11-05（`conductor.escalate` 的 `side_effect` 说真，业主裁定「乙」）：它往父的收件箱与会话事件流追加 `agent_message` + `agent_escalation` ⇒ 通信事件也是工作区写，声明从 `read` 改 `write_local`，`contract_amendments` 增一条（内容寻址：`side_effect` 的 `read → write_local`）；可达性不受影响（`UNIVERSAL_TOOLS` 不按副作用等级剥离，既有先例 `clock.timer_start`），`READONLY_CALL_EXCEPTIONS` 与 `READ_ONLY_WRITE_EXCEPTIONS` 一格未动，登记写集仍是空集。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-11-08 p262：verify.verify_proof.params 按现值重记 —— `readonly_facts` 的说明改成手稿事实（命题正文 / 证明 / 依赖 / 签块）；同一格其余演进不变，MAX_RATIO / 分母 / 名单一格未动。 2026-11-08 p262：verify.run_experiment.params 按现值重记 —— `claim` 多一格 description（summary 里那句「自报 proof 降 cross_check / 崩溃记 inconclusive」挪到参数面，summary 腾出位置写两类 E 手稿）；MAX_RATIO / 分母 / 名单一格未动。 2026-11-10 p264：`conductor.status_report.side_effect` read→write_local 记一条 amendment（与 review.report 同类对齐）；压缩批次总量 6473→6343（73.49%），MAX_RATIO / 分母 / 名单一格未动。 2026-11-10：doc.build_document.returns 补 eval:（citation_coverage 把 eval_results 数进去，业主裁定 ③）。 2026-11-11 p277：新增只读工具 manuscripts.submission_reading（roles=全部可召唤角色，side_effect=read；读一份证明稿的提交状态：产出方 / 已签 / 已提交 / 时刻 / via，E/F 走收工自动提交、B 走收录；「未提交」与「没查成」分开报）⇒ n_tools 126 → 127，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）。同一批两件既有工具的 `returns` 按现值重记（attack.step 补 4 格收工自动提交读数、verify.verify_proof 去掉退役的 proof_no；同一格只留一条账，见 contract_amendments 的 date_amended）。既有 126 件其余契约一格未动，MAX_RATIO / 分母 / 压缩批次名单一格未动。 2026-11-11 丙（真机裁定「有 open findings 就不许 accepted」的连带）：review.review_document.returns 再补一格 open_findings（这一轮读到的未关闭 finding 条数，只加不减），该格 amendment 的 to 按现值重记并记 date_amended；declarations / n_tools / MAX_RATIO / 分母 / 压缩批次名单一格未动。 2026-11-15（p282 追账：DC·甲 / DC·丁 / D1·甲 / K1 四笔在基线之外改了声明面）这一轮：① `conjecture.register_conjecture` 整条退场（业主 2026-11-13 裁定，D1·甲）⇒ n_tools 128 → 127，declarations 与 added_after_compression 两处一起退出并登记进 `removed_after_compression`；它不在 compression_cohort 里、也没有 needle ⇒ 分母 / 名单 / `baseline_summary_chars` / `summary_lens_before` 一格未动。② 六格契约演进：三格按现值重记（conductor.closing::params 的「八格→七格」、conductor.closing::returns 的七格与 paper 落 readings.paper、verify.run_experiment::returns 的 `conjecture_ledger`），三格新记（doc.build_document / doc.list_documents / doc.register_dependency 的 kind 枚举各删一个死取值）。③ `max_ratio` 仍是 0.75，MAX_RATIO 与任何断言强度一个字没动。 2026-11-16 这一轮：`conductor.broadcast` 整件退场（业主逐字「广播工具…全面退场」），n_tools 127 → 126、n_cohort 85 → 84、baseline_summary_chars 8631 → 8523（逐件减去它压缩前的 108 字符）；声明、cohort、lens、needles 与那条 L-roles amendment 的 tools 名单一起清掉。MAX_RATIO 与 max_ratio 一个字没动。 2026-11-19 BATCH5 重冻（收 BATCH4 报的既有红）：`attack.create_plan.returns` 与 `attack.step.returns` 两格按**现值**重记 —— 两笔都是 BATCH3（`c7b2e7e9`）改了契约却漏记的账，不是本轮的新改动；同一格只留一条账，`to` 逐字等于现盘值（`value_edits` 现算），`from` 与既有那条账的其余字段一字未动。declarations / n_tools / 分母 / 压缩批次名单 / MAX_RATIO 一格未动，任何判据与断言强度也一个字未动。 2026-11-19 REPAIR66：三格 `returns` 按现值登记（`doc.build_document` 把 2026-11-10 的 `eval:` 那条与 K11 的归属两格合并重记；`verify.evidence_for` / `verify.list_experiments` 新记 `scope`）—— 三笔都是实现先返回、声明漏写的补齐，declarations / n_tools / 分母 / 名单 / MAX_RATIO 与任何判据强度一格未动。 2026-11-22 REDFIX-2（追 ADDR 的账）：`221f9ab2` 把 `manuscripts.list` 的 `to` 说明改成「角色名 + 广播退场」，同一句也进了它的 summary（60 → 95 字符，+35）⇒ 压缩批次比例 6407 / 8523 = 75.17% > 75%（超 15 字符）。处置：① `to` 的契约演进按现值登记一条 `contract_amendments`（`declarations` 未改）；② 那 35 字符是**新必读语义**（广播写入已退场、老行仍可读），2026-10-20 压缩前那份说明里没有对应句子可压 —— 按 2026-11-16 那一轮「名单/内容变了就逐件改分母」的同一口径，`summary_lens_before[\"manuscripts.list\"]` 78 → 113、`baseline_summary_chars` 8523 → 8558（只加这一笔的 35，其余 83 件一格未动），现量 6407 / 8558 = 74.87%。`MAX_RATIO` 与 `max_ratio` 一个字没动（0.75 还是 0.75），cohort 名单、declarations、needles 也一格未动 —— 这是「把新必读内容记进分母」，不是「把门槛调松」；任何新增长（含把这条说明再写胖）仍会照旧顶红。 2026-11-22 REFUSAL-TEXT-2：把拒信面两处说明演进按现值登记 —— ① `fs.write` 的`path` 说明里 `e-num-` 那句由「只对 D 拒」改成「`work/E/e-num-*` 只有 E 自己能写；别的角色一律拒」（原句会被读反，实测见 `temp/refusaltext2/REPORT.md`），该格既有amendment 的 `edits` 按现值重记；② `fs.edit` 的 `path` 说明由短句改成与 `fs.write` 共用 `RESERVED_PATH_HINT`，新记一条 amendment。`declarations` / n_tools / 分母 / cohort 名单 / MAX_RATIO 一格未动，任何判据强度也一个字未动。 2026-11-22 TOOLFACE-CLEAN（业主逐字：「角色不需要知道工具的具体实现，只需要知道工具能干什么以及怎么用工具，具体实现的描述仅可保留在代码注释」）：把模型可见面上的实现细节搬进 handler 的代码注释 —— 该轮动了 5 处契约格，逐条按现值记进 contract_amendments：clock.now.params（`include_wakes`「唤醒标记」→「唤醒通知」）、lit.stage_list.returns（`counts` 那句的词表常量名 → 「三态那三档」）、search.ingest_local.params（dry_run 去掉「不进事务」）、table.search.params（query 里 `textutil.normalize` → 「做归一化后」）、table.update.params（space 里 `numericproof._space_reading` → 「那一行那三格的既有规模字段」）。`declarations` / n_tools / 分母 / 压缩批次名单 / needles / MAX_RATIO 一格未动。`summary` 不在契约格里 —— 它变短只会让 ② 的比例更绿，不构成放宽。 2026-11-23 p319 冻结笔：三格契约演进按现值登记（`doc.build_document.params` 的 `kind` 退掉 `reproduction_report` 并按现值重记 `out_path` 说明；`fs.write.returns` / `fs.edit.returns` 各补 `standalone_appendix`）。`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-23 p319 同格旧账清理：`doc.build_document.params` 原有三条账（2026-11-15 删死取值；2026-11-22 下标链重记；2026-11-23 现值重记），其中 2026-11-15 / 2026-11-22 两条按现值重记后已退不回去 —— 2026-11-22 那条用 `replace_item` 下标链假设 `kind` 有 4 个取值，而 p319 合并笔把 `reproduction_report` 真的退掉后只剩 3 个，退到 idx=3 越界（正向判据当场 IndexError）。处置按本基线既有纪律「同一格只留一条账」：清掉这两条，保留 2026-11-23 那条完整账；两条的历史（2026-11-15 DC·甲 删死取值 / 2026-11-22 两笔既定变更）逐字留在这段话里。`declarations` 一格未动。 2026-11-23 p323：`fs.write.params` / `fs.edit.params` 的 `path` 描述按现值重记（PERM-MATRIX：保留面按名字判、五段分族拒绝面）；`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-23 p326：`conductor.state.returns` 与 `lit.stage_add.params` 两格按现值重记（state 的墙钟/预算/名册拒信读数；`lit.stage_add` 的 `url_origin` 取值域）；`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-27 CEDT-OWN（业主：「C 需要对自己的分析报告负责，如遇不合理的地方需要 edit 这个报告」＋「C 能读台账，就应该能读到逐命题逐证明路径的非平凡度档位」）：① 新增 `analysis.edit_report`（roles=C，side_effect=write_local，落点仍是 `analysis_reports` 一张表 —— 只改 created_by 归一等自己的那一行、`reason` 必填、留痕 `_report_amendments` 追加式）⇒ n_tools 126 → 127，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，分子分母都不动）；② `ledger.expand` / `ledger.resolve` 两格的 `returns` 各加一格 `nontriviality`（逐证明路径的档位，数据经 secretary_tier_ledger 现读；读不到即 checked=false）⇒ 两条 contract_amendments 逐项记。既有 126 件其余契约一格未动，MAX_RATIO / 分母 / 压缩批次名单 / needles 一格未动。",
   "assembly": "build_registry(store=Store(ws), workspace_root=ws, roles=tuple(ROLES), strict=True).registry ⇒ 114 件工具（与 tests/test_tool_summary_readings.py 同一口径）；compression_cohort 是压缩那一批的 85 件",
-  "n_tools": 127,
+  "n_tools": 128,
   "n_cohort": 84,
   "baseline_summary_chars": 8558,
   "max_ratio": 0.75,
@@ -92,7 +92,7 @@
     "verify.verify_proof"
   ],
   "added_after_compression": {
-    "note": "2026-10-20 新增（`lit.*` 七件与 `conductor.escalate`）与 2026-10-22 新增（`doc.write_mapping`），共 9 件，不计入压缩比例：它们的说明是新写的、从未压缩过，既不在 compression_cohort 里，也不进比例的分母。它们必须在基线里登记（判据 ③），登记行上的 added_after_compression: true 就是这条登记本身，没有它下一轮没人知道这 9 件不该进比例。2026-10-26 又起了 20 件（clock.* 九件、conductor.* 五件、formal.* 三件、program.* 两件、trace.children），同一口径：它们从未被压过，既不在 compression_cohort 里，也不进比例的分母。 2026-10-27（L1 巡查）：又起 3 件（conductor.patrol / conductor.review_child / conductor.patrol_verdict），同一口径 —— 它们的说明是新写的、从未压过，既不在 compression_cohort 里，也不进比例的分母。 2026-10-27（L1 巡查）：又起 3 件（conductor.patrol / conductor.review_child / conductor.patrol_verdict），同一口径 —— 它们的说明是新写的、从未压过，既不在 compression_cohort 里，也不进比例的分母。 2026-10-27（R-BE4 D1 Phase A）：再起 1 件（conjecture.register_conjecture —— D 的主力动作此前只被 capabilities 读到、build_registry 从不装配，业主批准后进 tools._MODULES），同一口径：说明没被压过，不进比例。\n2026-10-28 新增 `conductor.void_items`（D-08 那个死锁的出口）：它只作废「收件人已静默/退役」的 ack-only 通知，说明是新写的、从未压缩过，因此与同批新增件一样不计入压缩比例。 2026-10-28（阶段 ③ 2B）：又加 1 件 —— `search.retry_pending`（把「有元数据、没全文」的文献逐条再取一次，四结局 got/failed/no_location/cooled_down）；同一口径：它从未压缩过，不进 compression_cohort，也不进比例的分母。 2026-10-29（业主逐字：「直接读 block 表，并将自动审计工具和 block 表结合起来做自动的逐个审批唤醒工具」）：再起 1 件 —— `conductor.wake_blocked`（逐条审批式唤醒 `item_state=block` 的板项）。同一口径：它的说明是新写的、从未压缩过，不在 compression_cohort 里，也不进比例的分母；登记行上的 added_after_compression: true 就是这条登记本身。2026-11-10（`draft/181` 的 A + B 批）：又起 2 件 —— `ledger.resolve`（C 选根：候选节点，不是树）/ `ledger.expand`（C 的局部树：`depth` 必填、有界、可增量；概念与命题平权）。它们从未被压过，既不在 compression_cohort 里，也不进比例的分母；既有 124 件的契约一个字未改。 2026-11-28（被引面，审计 `temp/audit-ghv/REPORT.md` §2.3 的 ② 落地方案 B）：新增只读工具 verify.cited_surface（roles=(V,)，side_effect=read；一次回全一份证明手稿引到的命题：号 / 标签 / 命题正文一行 / 等级 / F 在依赖行里的原话，不含任何证明全文）⇒ n_tools 127 → 128，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）。既有 127 件其余契约一格未动，contract_amendments 因此不新增，MAX_RATIO / 分母 / 压缩批次名单 / needles 一格未动。",
+    "note": "2026-10-20 新增（`lit.*` 七件与 `conductor.escalate`）与 2026-10-22 新增（`doc.write_mapping`），共 9 件，不计入压缩比例：它们的说明是新写的、从未压缩过，既不在 compression_cohort 里，也不进比例的分母。它们必须在基线里登记（判据 ③），登记行上的 added_after_compression: true 就是这条登记本身，没有它下一轮没人知道这 9 件不该进比例。2026-10-26 又起了 20 件（clock.* 九件、conductor.* 五件、formal.* 三件、program.* 两件、trace.children），同一口径：它们从未被压过，既不在 compression_cohort 里，也不进比例的分母。 2026-10-27（L1 巡查）：又起 3 件（conductor.patrol / conductor.review_child / conductor.patrol_verdict），同一口径 —— 它们的说明是新写的、从未压过，既不在 compression_cohort 里，也不进比例的分母。 2026-10-27（L1 巡查）：又起 3 件（conductor.patrol / conductor.review_child / conductor.patrol_verdict），同一口径 —— 它们的说明是新写的、从未压过，既不在 compression_cohort 里，也不进比例的分母。 2026-10-27（R-BE4 D1 Phase A）：再起 1 件（conjecture.register_conjecture —— D 的主力动作此前只被 capabilities 读到、build_registry 从不装配，业主批准后进 tools._MODULES），同一口径：说明没被压过，不进比例。\n2026-10-28 新增 `conductor.void_items`（D-08 那个死锁的出口）：它只作废「收件人已静默/退役」的 ack-only 通知，说明是新写的、从未压缩过，因此与同批新增件一样不计入压缩比例。 2026-10-28（阶段 ③ 2B）：又加 1 件 —— `search.retry_pending`（把「有元数据、没全文」的文献逐条再取一次，四结局 got/failed/no_location/cooled_down）；同一口径：它从未压缩过，不进 compression_cohort，也不进比例的分母。 2026-10-29（业主逐字：「直接读 block 表，并将自动审计工具和 block 表结合起来做自动的逐个审批唤醒工具」）：再起 1 件 —— `conductor.wake_blocked`（逐条审批式唤醒 `item_state=block` 的板项）。同一口径：它的说明是新写的、从未压缩过，不在 compression_cohort 里，也不进比例的分母；登记行上的 added_after_compression: true 就是这条登记本身。2026-11-10（`draft/181` 的 A + B 批）：又起 2 件 —— `ledger.resolve`（C 选根：候选节点，不是树）/ `ledger.expand`（C 的局部树：`depth` 必填、有界、可增量；概念与命题平权）。它们从未被压过，既不在 compression_cohort 里，也不进比例的分母；既有 124 件的契约一个字未改。 2026-11-28（被引面，审计 `temp/audit-ghv/REPORT.md` §2.3 的 ② 落地方案 B）：新增只读工具 verify.cited_surface（roles=(V,)，side_effect=read；一次回全一份证明手稿引到的命题：号 / 标签 / 命题正文一行 / 等级 / F 在依赖行里的原话，不含任何证明全文）⇒ n_tools 127 → 128，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）。既有 127 件其余契约一格未动，contract_amendments 因此不新增，MAX_RATIO / 分母 / 压缩批次名单 / needles 一格未动。 2026-12-02（图1 一键工具）：新增 doc.proof_manuscripts_table（G 的写工具，side_effect=write_local；从 statements 台账生成附录「Proof manuscripts」三列表，第三列是完整相对路径，并把正文手写表换成 \\input{proof-manuscripts}） ⇒ n_tools 127 → 128，declarations 加它一行并登记进 added_after_compression（不进压缩批次，分子分母都不动）。其余 127 件契约一格未动，contract_amendments 因此不新增。",
     "tools": [
       "clock.alarm_start",
       "clock.now",
@@ -136,7 +136,8 @@
       "manuscripts.submission_reading",
       "attack.abandon_plan",
       "analysis.edit_report",
-      "verify.cited_surface"
+      "verify.cited_surface",
+      "doc.proof_manuscripts_table"
     ]
   },
   "declarations": {
@@ -5726,6 +5727,49 @@
       ],
       "handler_name": "functools.partial",
       "added_after_compression": true
+    },
+    "doc.proof_manuscripts_table": {
+      "summary": "从台账生成附录「Proof manuscripts」三列表（第三列是完整相对路径），并把正文里手写的那张表换成 \\input{proof-manuscripts}",
+      "params": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh"
+            ],
+            "description": "表头 / 说明段用哪种语言；缺省按正文语言"
+          },
+          "lean_enabled": {
+            "type": "boolean",
+            "description": "与 `doc.write_mapping` 的 Lean 开关同口径；这张三列的表没有 Lean 那一格，它不改表的内容"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      },
+      "returns": "{'state','rows','file','main','written','body_action','body_changed','problems','missing','why','lean_enabled','input'}；state ∈ pass（每行都指到台账的完整相对路径）/ incomplete（表已写，但 `missing` / `problems` 逐条点名：台账没有这一行、没有 manuscript、稿不在盘上、正文找不到落点）/ unreadable（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节没写，空表不许读成「这篇论文没有结果」）；body_action ∈ present / replaced / inserted / no_anchor / unchanged；失败：ok=False + kind=ledger_unreadable / io_error",
+      "side_effect": "write_local",
+      "external": "none",
+      "roles": [
+        "G"
+      ],
+      "tags": [
+        "document",
+        "paper",
+        "appendix",
+        "write"
+      ],
+      "handler_name": "agentflow.tools.doc_tools._register_paper_tools.<locals>.<lambda>",
+      "added_after_compression": true
     }
   },
   "contract_amendments": [
@@ -8531,6 +8575,76 @@
           "path": "params/properties/report_path/description",
           "from": "报告路径（不给 ⇒ 报告形状那一格是 unknown）",
           "to": "**可选**的工作报告路径（工作区相对）：只算交付本体里的一件。报告已不是交付约定（交付 = 这一趟的 `final`）⇒ 不给是正常的"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "date_amended": "2026-12-02",
+      "tools": [
+        "conductor.patrol_verdict"
+      ],
+      "key": "params",
+      "reason": "PATROL-ROUND（2026-12-02，真机 paper-rewrite-3 的轮查读数）：`conductor.patrol_verdict` 从「一次一个号」改成「一轮可以一次给全」—— 新增 `codes`（array，maxItems 200），`code` 不再必填（`required` 从 [code, verdict] 收成 [verdict]），`code` 的说明点明「与 codes 二选一」。为什么必须动契约：13 个活跃号按号逐个发就是 13 步，而真机 47 步里有 32 步是这一个工具（74.5%），其中 8 条 pass 除了一行 append-only 什么都没改。两种形态同时给由工具体按 `bad_code` 受控拒（不猜）。",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/code/description",
+          "from": "绝对编码（如 `t-000007`）",
+          "to": "绝对编码（如 `t-000007`）；与 `codes` 二选一"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/codes",
+          "value": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 200,
+            "description": "一次给一轮：这一轮要下结论的号全集（如 patrol 的 legal_codes）。与 `code` 二选一；回执里的 `missing` 点名本轮漏掉的活跃号"
+          }
+        },
+        {
+          "op": "remove_item",
+          "path": "params/required",
+          "item": "code"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "date_amended": "2026-12-02",
+      "tools": [
+        "conductor.patrol_verdict"
+      ],
+      "key": "returns",
+      "reason": "PATROL-ROUND 的同笔：回执多五格 —— `codes`（这一次要下结论的号名单）、`verdicts`（{号: status}）、`missing`（这一轮漏掉的活跃号）、`missing_checked`（三态：单码形态没有『一轮』可判）、`results`（逐号完整读数）；`status` 的取值多一档 `incomplete`（漏号的一轮不算办完）。SOP 那句「那一轮里漏掉任何一个活跃号都算没做完」从此有判据。",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "returns",
+          "from": "{'checked','ok','status','verdict','code','state','target_state','target_state_label','refused','reason','error','chain','chain_text','delivered_to','hops','item_id','relay_id','trace','trace_problem','legal_codes','legal_total','text'}；status 是 passed / delivered / refused / unknown 之一；guide 的回执（relay_id / delivered_to / hops / item_id）原样带出",
+          "to": "{'checked','ok','status','verdict','code','codes','verdicts','missing','missing_checked','results','state','target_state','target_state_label','refused','reason','error','chain','chain_text','delivered_to','hops','item_id','relay_id','trace','trace_problem','legal_codes','legal_total','text'}；status 是 passed / delivered / refused / incomplete / unknown 之一；单码形态下 `code` / `state` / `chain` … 与逐号那一条同形，批量形态下它们在 `results` 里逐号列；`verdicts` 是 {号: status}，`missing` 是这一轮漏掉的号（`missing_checked=false` = 单码形态，漏没漏判不了）"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "date_amended": "2026-12-02",
+      "tools": [
+        "doc.proof_manuscripts_table"
+      ],
+      "key": "returns",
+      "reason": "PRE-MERGE-MECH（2026-12-02）：新工具 doc.proof_manuscripts_table 的 handler 把 project（论文包根的相对路径）原样带回 data，而声明漏了这一格 —— 模型读 returns 时不知道这个键存在。补 project，只加不减；同一次修掉 unreadable 支 fail(written=False, **body) 的重复关键字（body 里已有 written）。判据强度未变。",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "returns",
+          "from": "{'state','rows','file','main','written','body_action','body_changed','problems','missing','why','lean_enabled','input'}；state ∈ pass（每行都指到台账的完整相对路径）/ incomplete（表已写，但 `missing` / `problems` 逐条点名：台账没有这一行、没有 manuscript、稿不在盘上、正文找不到落点）/ unreadable（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节没写，空表不许读成「这篇论文没有结果」）；body_action ∈ present / replaced / inserted / no_anchor / unchanged；失败：ok=False + kind=ledger_unreadable / io_error",
+          "to": "{'project','state','rows','file','main','written','body_action','body_changed','problems','missing','why','lean_enabled','input'}；state ∈ pass（每行都指到台账的完整相对路径）/ incomplete（表已写，但 `missing` / `problems` 逐条点名：台账没有这一行、没有 manuscript、稿不在盘上、正文找不到落点）/ unreadable（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节没写，空表不许读成「这篇论文没有结果」）；body_action ∈ present / replaced / inserted / no_anchor / unchanged；失败：ok=False + kind=ledger_unreadable / io_error"
         }
       ]
     }

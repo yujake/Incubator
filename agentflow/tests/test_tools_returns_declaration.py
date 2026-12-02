@@ -155,7 +155,7 @@ TS = "2026-01-01T00:00:00+00:00"
 #: §6 第 5 条：六类字符就在 `review.scan` 的 `kinds=["text_integrity"]` 里，同一份实现，
 #: 教法从 2026-11-01 起就是"机械读数走一个入口"）。它的探针与观测集合一并删掉；
 #: 六类判据仍在 `tests/test_h_can_audit_text_integrity.py`（改走统一入口，断言一句没松）。
-TOOL_COUNT = 127
+TOOL_COUNT = 128
 
 #: 本轮允许被跳过的工具数上限（依据见 `test_..._subset_...` 的 docstring）。
 MAX_SKIPPED = 0
@@ -362,6 +362,26 @@ def _seed_a_proof_statement(registry: "ToolRegistry") -> None:
         tx.upsert("statements", stmt.to_dict(), note="doc.write_mapping probe")
 
 
+def _seed_proof_manuscripts_table_probe(registry: "ToolRegistry") -> None:
+    """`doc.proof_manuscripts_table` 的前置：先让 `doc.write_mapping` 落 `MAPPING.json`。
+
+    为什么必须铺：这张表从 `statements` 台账 + `MAPPING.json` 现读现渲染；读不到那两样
+    就是 `unreadable`（一个字节不写）。判据要求探针打在成功支上，所以先按同一份论文夹具
+    落一次对应表。`doc.write_mapping` 自己也要 `_seed_a_proof_statement` 那条命题。
+    """
+    _seed_a_proof_statement(registry)
+    res = registry.call("doc.write_mapping", project=PAPER_PROJECT, rows=[{
+        "kind": "experiment",
+        "label": "exp:fixture",
+        "env_no": 1,
+        "ledger_id": "exp:0000",
+        "proof_no": 1,
+        "file": MAPPING_ROW_FILE,
+        "citation_loc_reason": "探针实验，没有外部引文位置",
+    }])
+    assert res.ok, res.error
+
+
 #: `doc.mapping_cells` 探针的现场根（业主 2026-11-04 新加的那件只读工具）。
 #:
 #: 为什么不复用 `PAPER_PROJECT`（`projects/p2`）：那是 `doc.write_mapping` / `doc.paper_compile`
@@ -446,6 +466,9 @@ _PREREQS: dict[str, Any] = {
     # 夹具原来没有这样的命题行 ⇒ 门会正确地拒掉它，而这条判据问的是"声明 ⊆ 实跑"
     # ⇒ 前置必须补上（见 `_seed_a_proof_statement` 的 docstring：为什么不加进 `_seed`）。
     "doc.write_mapping": _seed_a_proof_statement,
+    # 附录「Proof manuscripts」三列表（2026-12-02）：先落一次对应表（MAPPING.json 是它的
+    # 两个输入之一），否则探针只会走到 `unreadable`（没查成，不是一致）。
+    "doc.proof_manuscripts_table": _seed_proof_manuscripts_table_probe,
     # 对应表逐格取数（2026-11-04，业主「如果数据位置都知道，要给 G 开发辅助工具直接拿到」）：
     # 现场见 `_seed_mapping_cells_probe`（另起一个项目根，不往 `p2` 里加定理环境）。
     "doc.mapping_cells": _seed_mapping_cells_probe,
@@ -736,6 +759,8 @@ def tool_params() -> dict[str, dict]:
         # `cells` 九格与 `sources` 九格都能一次观察全。
         "doc.mapping_cells": {"project": MAPPING_CELLS_PROJECT, "statement_id": "9001"},
         "doc.paper_compile": {"project": PAPER_PROJECT, "timeout_sec": 60},
+        # 附录「Proof manuscripts」三列表（2026-12-02）：同一份论文夹具，走成功支。
+        "doc.proof_manuscripts_table": {"project": PAPER_PROJECT},
         # 论文对应表（2026-10-22）：一行实验类环境，指向夹具里真有的 `exp:0000`。
         # 走的是成功支（三份写出来、现读 `state="pass"`）—— 声明里的键集合就是它给的。
         "doc.write_mapping": {
@@ -955,6 +980,9 @@ EXECUTED_KEY_SOURCE: frozenset[str] = frozenset(
         "doc.build_document", "doc.compose_claim", "doc.list_documents", "doc.register_dependency",
         "doc.scan_claim",
         "doc.paper_compile",
+        # 2026-12-02：第 128 件（附录「Proof manuscripts」三列表）—— 靶子是同一份论文夹具，
+        # 探针真跑到了成功支 ⇒ 声明里的键（含 `project`）读自实跑观测。
+        "doc.proof_manuscripts_table",
         # 论文对应表（2026-10-22）：探针真跑到了成功支（三份写出来、现读 pass）⇒ 键名读自实跑观测。
         "doc.write_mapping",
         # 对应表逐格取数（2026-11-04，业主「给 G 开发辅助工具直接拿到」）：探针真跑到了

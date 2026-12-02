@@ -775,6 +775,10 @@ def test_the_checked_types_really_have_readings(artifacts_ws: pathlib.Path) -> N
     got["ProofView"] = set(pkg["proofs"])
     got["StructureView"] = set(pkg["structure"])
     got["ClosingView"] = set(pkg["closing"])
+    # 2026-12-02（读数审计 / 验收页 C 块）：`closing.sign_obligations` 的十格在任何
+    # 工作区上都在（义务读不出来 ⇒ 四档计数是 null，键集合不变）⇒ 进受核对名单；
+    # 行一级的 `SignObligationRow` 登记在 `UNCHECKED_TYPES`（夹具没有还开着的签义务）。
+    got["ClosingSignObligations"] = set(pkg["closing"]["sign_obligations"])
     # 2026-11-20（WEBCLEAN）：成本对账那一格（`closing.cost.reconciliation`）的键
     # 在任何工作区上都在（归口读不出来 ⇒ 各值 null，键集合不变），所以受核对。
     got["CostReconciliation"] = set(pkg["closing"]["cost"]["reconciliation"])

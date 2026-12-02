@@ -51,14 +51,21 @@ def test_statements_five_cells_point_at_new_numbers(inherited):
     target, got = inherited
     plan = got["plan"]
     rel_map = plan["rel_map"]
+    mapping = (plan.get("by_table") or {}).get("statements") or {}
     source = INH.cited_closure(SRC)["tables"]["statements"]
     store = Store(target)
     by_id = {row["stmt_id"]: row for row in _rows(store, "statements")}
+    kept = 0
     for src in source:
         sid = src["stmt_id"]
-        row = by_id[sid]
+        new_sid = str(mapping.get(sid) or "")
+        if not new_sid:
+            # 2026-12-02 筛选：没有真 V 签的命题（猜想 / 假签占位 / 无签）不继承
+            continue
+        kept += 1
+        row = by_id[new_sid]
         mss = src.get("manuscripts") or {}
-        expected = {key: _mapped(plan, rel) for key, rel in mss.items()}
+        expected = {key: rel_map.get(rel, rel) for key, rel in mss.items()}
         if mss:
             assert row.get("manuscripts") == expected, sid
         for key, mapped in expected.items():
@@ -94,6 +101,7 @@ def test_statements_five_cells_point_at_new_numbers(inherited):
                     assert row["bits"]["evidence"]["numeric"]["entries"][index]["script"] \
                         == _mapped(plan, raw)
                     assert (target / _mapped(plan, raw)).is_file(), (sid, index)
+    assert kept == len(mapping) and kept == 374, (kept, len(mapping))
 
 
 def test_experiments_and_sign_files_point_at_new_numbers(inherited):
@@ -116,11 +124,15 @@ def test_experiments_and_sign_files_point_at_new_numbers(inherited):
         if (numeric.get("claim") or {}).get("rel"):
             assert (target / numeric["claim"]["rel"]).is_file()
     # 签文件：artifact_path / manuscript_write.path / artifact.path / reading.manuscript_id
-    sign_files = sorted((target / "out/vsigns").glob("*.json"))
-    assert len([p for p in sign_files if p.name != "issued.json"]) == 9
+    #
+    # 2026-12-02 的两条口径一起改了这一段的读数：① 只继承有真 V 签的命题（385→374），
+    # 被拒命题的稿与签不跟来；② `issued.json` 不再按文件复制，改为从搬过来的侧文件
+    # 重建（`inherit_land._rebuild_sign_index`）。所以这里不钉一个绝对份数，钉的是
+    # "侧文件 ↔ 索引"逐份闭合、且每一份签的载体路径在目标里都打得开。
+    sign_files = sorted(p for p in (target / "out/vsigns").glob("*.json")
+                        if p.name != "issued.json")
+    assert len(sign_files) == 8, [p.name for p in sign_files]
     for path in sign_files:
-        if path.name == "issued.json":
-            continue
         doc = json.loads(path.read_text(encoding="utf-8"))
         artifact = str(doc.get("artifact_path") or "")
         assert (target / artifact).is_file(), (path.name, artifact)
@@ -133,21 +145,28 @@ def test_experiments_and_sign_files_point_at_new_numbers(inherited):
         assert f"手稿号={_id_of(artifact)}" in mark
         # 反真空：改前那一版签文件指向的是旧名（旧名在新工作区不是这一份稿）
         assert reading.get("identity_state") == "resolved"
-    # 复核台账：只留"被继承的稿"的指针；指向未继承稿的那四行被点名，不是静默留空
-    verification = (target / "verifications/000039.jsonl").read_text(encoding="utf-8")
-    rows = [json.loads(line) for line in verification.splitlines() if line.strip()]
-    assert len(rows) == 4
-    for row in rows:
-        assert row.get("manuscript") == ""
-        assert row.get("object_path") == ""
-        assert row.get("inherit_reading") == "manuscript_not_inherited"
-        assert row.get("inherit_source_path") == "manuscripts/B/b-proof-000010.md"
-    # 签索引：只保留继承来的稿（10 个 F 签；B 000010 的 v-000001..4 不在里面）
+    # 被拒命题（000039 是 conjecture）的复核台账不跟来：它不是"指针被清空"，
+    # 而是整条命题没进目标；留下来的每一本复核台账，指针都必须打得开。
+    assert not (target / "verifications/000039.jsonl").exists()
+    for path in (target / "verifications").glob("*.jsonl"):
+        if "pending" in path.parts:
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            target_rel = str(row.get("object_path") or row.get("manuscript") or "")
+            assert not target_rel or (target / target_rel).is_file(), (path.name, target_rel)
+    # 签索引：从侧文件重建 ⇒ 逐份闭合（不多一行幽灵、不少一行）
     issued = json.loads((target / "out/vsigns/issued.json").read_text(encoding="utf-8"))
     paths = {entry["artifact_path"] for entry in issued["signs"]}
-    assert len(paths) == 10
+    wanted = {str(json.loads(p.read_text(encoding="utf-8")).get("artifact_path") or "")
+              for p in sign_files}
+    assert paths == wanted and len(paths) == 8, (sorted(paths), sorted(wanted))
     assert all((target / rel).is_file() for rel in paths)
-    assert "manuscripts/B/b-proof-000010.md" not in paths
+    for entry in issued["signs"]:
+        sha = str(entry.get("artifact_sha") or "")
+        assert sha and (target / "out/vsigns" / f"{sha}.json").is_file(), entry
 
 
 def test_renamed_manuscript_headers_carry_the_new_number(inherited):
@@ -155,14 +174,16 @@ def test_renamed_manuscript_headers_carry_the_new_number(inherited):
     target, got = inherited
     plan = got["plan"]
     renamed = [pair for pairs in plan["renamed"].values() for pair in pairs]
-    assert len(renamed) == 9
+    # 2026-12-02：只继承有真 V 签的命题 ⇒ 改名份数从 9 降到 7（另外两份属于被拒命题）
+    assert len(renamed) == 7
     for pair in renamed:
         text = (target / pair["target"]).read_text(encoding="utf-8")
         marking = [line for line in text.splitlines()
                    if line.strip().startswith("- V 签：")]
         if not marking:
-            # B 侧稿没有签块（不参与 V 签）；它只按文件名换号
-            assert pair["source"].startswith("manuscripts/B/")
+            # B 侧稿 / C 的分析报告稿不参与 V 签：它们只按文件名换号
+            assert MF.classify_manuscript(pair["source"]).get("family") in (
+                "b-proof", "c-analysis", "d-research"), pair
             continue
         line = marking[0]
         assert f"手稿号={pair['new']}" in line
@@ -227,14 +248,12 @@ def test_e_numeric_manuscripts_land_in_manuscripts_E(inherited):
         numeric = (row.get("observations") or {}).get("numeric_manuscript") or {}
         assert numeric["path"] == f"manuscripts/E/e-num-{int(row['experiment_id']):06d}.md"
         assert numeric["claim"]["rel"] == numeric["path"]
-    # 命题侧那两格数值证据也改了落点（work/E → manuscripts/E）
+    # 命题侧那两格数值证据的原主是两条 conjecture（0039 / 0044 一类）——它们按
+    # 2026-12-02 的口径不继承 ⇒ 目标里没有"引着 E 数值稿的命题行"。稿本身仍从
+    # `experiments.observations.numeric_manuscript` 那一路进来（上面几格已核过）。
     numeric_rows = [row for row in _rows(store, "statements")
                     if ((row.get("bits") or {}).get("evidence") or {}).get("numeric")]
-    assert len(numeric_rows) == 2
-    for row in numeric_rows:
-        path = row["bits"]["evidence"]["numeric"]["manuscript"]
-        assert path.startswith("manuscripts/E/e-num-")
-        assert (target / path).is_file()
+    assert numeric_rows == []
 
 
 def test_code_and_lean_keep_their_paths_and_hashes(inherited, tmp_path):
@@ -291,7 +310,8 @@ def test_runtime_state_is_empty_and_counters_have_no_holes(inherited):
         key = MIDS.FAMILY_COUNTERS[family]
         assert counters.get(key, 0) == (max(ids) + 1 if ids else 0), (family, counters)
         assert (key in counters) == bool(ids), (family, "空族不该凭空有一条计数器")
-    assert counters["stmt"] == 385 and counters["lit"] == 2 and counters["experiment"] == 3
+    # 2026-12-02 筛选后的实数：385 条源命题里进 374 条（366 concept + 8 真签命题）
+    assert counters["stmt"] == 374 and counters["lit"] == 2 and counters["experiment"] == 3
 
 
 def test_target_has_no_sessions_but_has_assets(inherited):
@@ -301,23 +321,30 @@ def test_target_has_no_sessions_but_has_assets(inherited):
     assert (not sessions.exists()) or not any(sessions.rglob("*"))
     stats = Store(target).stats()
     assert stats["events"]["appended"] == 0
-    assert stats["statements"]["count"] == 385
+    assert stats["statements"]["count"] == 374
     assert stats["literature"]["count"] == 2
     assert stats["experiments"]["count"] == 3
     assets = INH.manuscript_assets(target)
     assert assets["checked"], assets["why"]
-    assert assets["totals"] == {"on_disk": 26, "cited": 26, "signed": 10, "uncited": 0}
-    assert [row["on_disk"] for row in assets["by_family"]] == [10, 8, 0, 3, 0, 3, 2]
+    # 2026-12-02：被拒命题的稿不跟来 ⇒ 14 份（原 26 份），其中 8 份有真签
+    assert assets["totals"] == {"on_disk": 14, "cited": 14, "signed": 8, "uncited": 0}
+    assert [row["on_disk"] for row in assets["by_family"]] == [8, 0, 0, 3, 0, 1, 2]
 
 
-def test_e2e_verify_reports_only_the_inherited_dangling_concepts(inherited):
-    """l 端到端：目标工作区跑 `verify_all`；错误只有源盘既有的 8 条 dangling_concept。"""
+def test_e2e_verify_reports_no_dangling_after_the_statement_filter(inherited):
+    """l 端到端：目标工作区跑 `verify_all` —— 「0 条 error」。
+
+    2026-12-02 两条一起生效：① 命题只搬有真 V 签的（385→374）；② 因此
+    `relations.concept_ids` / `dependencies` 的两端都要跟着重编号 —— 改前
+    `concept_ids` 不在 `BARE_ID_CELLS` 里，号一漂就留下 17 条 `dangling_concept`。
+    现在引用被拒命题的 relations 整条不继承（349/354），留下的边逐条解析得到。
+    这条判据同时把"依赖面 0 悬挂"从 dependencies 扩到 relations。
+    """
     target, got = inherited
     report = verify_all(Store(target))
     errors = [issue for issue in report.issues if issue.level == "error"]
-    assert {issue.code for issue in errors} == {"dangling_concept"}
-    assert len(errors) == 8
-    assert report.checked["statements"] == 385
+    assert errors == [], [(one.table, one.row_id, one.code, one.message) for one in errors]
+    assert report.checked["statements"] == 374
     assert report.checked["literature"] == 2
     assert report.checked["experiments"] == 3
     # 反真空：计数器的"落后 = error"一条都没有（否则上面会多出 counter_behind）

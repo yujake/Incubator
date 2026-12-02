@@ -27,7 +27,7 @@ open findings，也不收口它们。`verify_all` 的 `accepted_with_open_error`
 |---|---|---|
 | h | 先落 3 条 open（2 error + 1 warning），再 `review_document(error=0)` | `status != accepted`（停在 `in_review`）；不写「成立」；`open_findings` 读数点名 3 条 |
 | i | 3 条全 fixed 之后再审一次 | `accepted` 放行（不是永远拒） |
-| j | 反真空：把这条闸摘掉 | h 的断言红（`status` 又变回 `accepted`） |
+| j | 反真空：把这条闸摘掉 | 裁决轴变回「成立」（闸确实在管审核轴）；但状态仍由事实推成 `in_review`（2026-12-02 起 status 不再由模型填） |
 
 零模型调用：正文 / 断言 / 发现都用夹具直接造。
 """
@@ -140,8 +140,14 @@ def test_i_all_fixed_then_accepted_is_allowed(store: Store) -> None:
 
 
 # ============================================================ j：反真空
-def test_j_removing_the_gate_turns_h_red(store: Store, monkeypatch) -> None:
-    """把「有 open findings 就不许 accepted」那一条摘掉 ⇒ 真机次序必须变回 accepted。"""
+def test_j_removing_the_gate_turns_the_verdict_axis_red(store: Store, monkeypatch) -> None:
+    """把「有 open findings 就不许 accepted」那一条摘掉 ⇒ 审核轴变回「成立」。
+
+    2026-12-02 起 `documents.status` 由事实推（`docstatus`）：摘掉闸之后
+    `review_verdict` 会被写成「成立」（这证明闸确实在管审核轴），但盘上还有 2 条
+    open error ⇒ status 仍是 `in_review`。旧的「摘掉闸就变 accepted」正是
+    “模型自填”的形态，现在两层都拦：闸管裁决轴，事实管状态。
+    """
     _seed(store)
     _record_three(store)
 
@@ -152,5 +158,8 @@ def test_j_removing_the_gate_turns_h_red(store: Store, monkeypatch) -> None:
 
     monkeypatch.setattr(RV, "_open_findings_gate", _no_gate)
     res = RV.review_document(store, "000000", dependencies=[], round_no=4)
-    assert res["status"] == "accepted", res
-    assert _doc(store)["status"] == "accepted", _doc(store)
+    # 闸摘掉 ⇒ 审核轴不再被拦（「成立」被写入）——证明 j 测的就是这条闸
+    assert str(_doc(store).get("review_verdict") or "") == "成立", _doc(store)
+    # 但状态仍由事实推：盘上 2 条 open error ⇒ in_review（不是 accepted）
+    assert res["status"] == "in_review", res
+    assert _doc(store)["status"] == "in_review", _doc(store)

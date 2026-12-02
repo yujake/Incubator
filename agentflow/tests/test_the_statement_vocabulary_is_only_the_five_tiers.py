@@ -139,8 +139,12 @@ def test_the_old_words_live_only_in_the_legacy_decision_reader() -> None:
     # `DEP_CLASSES` 那一族，与 `STATEMENT_VERDICTS` 的 T0–T4 不是同一件事
     # （同 `gates.py` 那一类"门禁显示"）。登记 ≠ 放宽：本模块自己的折算口仍严格，
     # 只是把"别的轴的同一个词"记在这一格里（少记一个、多记一个都会红）。
+    # 2026-12-02（p362 成文菜单）：`writemenu.py` 并面 —— M 每拍读到的「成文这道门」
+    # 有一格三态读数 `unknown`，它的显示名沿用同一族的「判不了」（`paper_want` 没题面 /
+    # 落地这一格没查成）。这与 `gates.py` 一样是「门禁显示」，不是判档轴：
+    # `STATEMENT_VERDICTS` 仍是 T0–T4，旧三格一个都不在。
     registered = {home_name, "v_vocab.py", "conductor.py", "gates.py",
-                  "errorstats.py", "depsection.py"}
+                  "errorstats.py", "depsection.py", "writemenu.py"}
     src_root = pathlib.Path(SEC.__file__).resolve().parents[1]
     seen: dict[str, int] = {}
     for path in sorted(src_root.rglob("*.py")):

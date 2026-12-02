@@ -349,7 +349,7 @@ def test_without_the_refusal_counter_the_gate_loop_never_stops(
     那样的判据什么都没钉住。
     """
     monkeypatch.setattr(AgentLoop, "_refusal_beat",
-                        lambda self, run, result, *, step, brief: {})
+                        lambda self, run, result, *, step, brief, turn=None: {})
     problems = _a_problems(tmp_path)
     assert problems, "把判据打桩掉之后 a 照样绿 ⇒ 它测的不是这一处"
     assert any("该自己收工" in p or "该停" in p for p in problems), problems
@@ -447,10 +447,10 @@ def test_without_the_refusal_call_in_the_gate_branch_the_run_runs_away(
     real = AgentLoop._refusal_beat
 
     def gate_blind(self: Any, run: Any, result: Any, *, step: int, brief: str,
-                   _real: Any = real) -> dict[str, Any]:
+                   turn: int | None = None, _real: Any = real) -> dict[str, Any]:
         if isinstance(result, Mapping) and str(result.get("refused") or "") == "children_running":
             return {}
-        return _real(self, run, result, step=step, brief=brief)
+        return _real(self, run, result, step=step, brief=brief, turn=turn)
 
     monkeypatch.setattr(AgentLoop, "_refusal_beat", gate_blind)
     problems = _f_problems(tmp_path)

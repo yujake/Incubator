@@ -69,6 +69,13 @@ _RUNTIME_PRODUCTS = frozenset({
     # （`MAPPING.json` 是那份唯一真身、`MAPPING.md` 由它渲染），把它们降级成占位写法
     # 等于让图不再指到真名。
     "MAPPING.json", "MAPPING.md",
+    # 论文包的文献清单（`litmd.LIT_MD_REL` 逐字就是 `out/package/LIT.md`）：由
+    # `litmd.write_lit_md` 从 `literature` 台账现渲染才出现，仓库这一层永远没有它 ——
+    # 与 MAPPING 同一条道理（它是论文包里的一份，不是仓库文件）。读图 §1.12 写的是
+    # 真名（`LIT.md`），所以登记裸名，同时由 `out/` 前缀放行 `out/package/LIT.md`
+    # 那个带目录的写法；仍由 `test_the_runtime_product_exemptions_are_not_stale`
+    # 反向核它不在盘上。
+    "LIT.md",
     # V 签的派生归档（`vsigns.py` 的 `issued.json`）：落点是 `<工作区>/out/vsigns/issued.json`，
     # 仓库根这一层永远没有它 —— 与四份运行时产物同一条道理。注意：逐份签
     # `out/vsigns/<artifact_sha>.json` 的 token 含 `<`，按占位写法跳过；这里只登记归档这一个

@@ -1770,6 +1770,19 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
      "从未存在的判据：agent_b/refute_by_sign.py 的 docstring 声称它的 d 会打桩"
      " refutation.refute_by_sign —— 本批落地的只有那个转调薄壳，判据面还欠一条（登记为"
      "已知缺口，由 lead 裁「补判据还是改 docstring」）"),
+    # ⑤ 2026-12-02 ENVELOPE（判据从「多包一层 ⇒ 受控拒」改成「多包一层 ⇒ 拆封执行」）：
+    #    旧判据被新判据接替，新文件的史实段必须点名被替换掉的那一份 —— 那是改名留痕，
+    #    不是把文件名写错。名字不加反引号写，免得这段说明自己又成一处 ticked 引用。
+    ("test_a_double_wrapped_tool_call_is_refused.py",
+     "已删的旧判据（被 test_a_double_wrapped_tool_call_is_unwrapped.py 接替：同一现场"
+     "改成拆封执行；新文件的「为什么判据从拒改成拆」一段必须点名旧名，否则史实无出处）"),
+    # ⑥ 2026-12-02（docs/INDEX.md 20:10 把 DIAGNOSTIC-READINGS.md 登记进 §6「不入册」）：
+    #    那份文档开头逐字写着「判据 tests/test_diagnostic_readings_registry.py 尚不存在
+    #    （本表是提议，未接线）」，INDEX 也按同一口径写。它点名一份还没写的判据 ——
+    #    与 refby_sign 那条同族（已知缺口，不是笔误）。名字不加反引号写。
+    ("tests/test_diagnostic_readings_registry.py",
+     "尚未存在的判据：docs/DIAGNOSTIC-READINGS.md 自述「本表是提议，未接线」，"
+     "docs/INDEX.md 按同一口径把它当人读清单；这份名字是那一档的缺口留痕"),
 )
 
 

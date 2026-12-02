@@ -99,8 +99,13 @@ def test_m_policy_teaches_inventory_before_supplement(registry):
     assert text.count("进新工作区先清点已有资产") == 1
 
 
-def test_cli_dry_run_writes_nothing_and_reports_57(tmp_path, capsys):
-    """④ CLI：`--dry-run --json` 只算不写，读数里拷 57 / 跳 850。"""
+def test_cli_dry_run_writes_nothing_and_reports_the_filtered_copy_set(tmp_path, capsys):
+    """④ CLI：`--dry-run --json` 只算不写，读数里拷 41 / 跳 866。
+
+    2026-12-02 的两条口径都改了这个数：① 命题台账只继承有真 V 签的（385→374），
+    被拒命题的稿与签不进拷贝集（59→41）；② `out/vsigns/issued.json` 不再按文件复制，
+    改为从侧文件重建（-1）。源 manifest 三格不变（那数的是源盘，不是拷贝集）。
+    """
     target = tmp_path / "ws"
     code = cli.main(["--root", str(target), "init",
                      "--inherit-from", str(SRC), "--dry-run", "--json"])
@@ -108,9 +113,9 @@ def test_cli_dry_run_writes_nothing_and_reports_57(tmp_path, capsys):
     assert code == 0, out
     doc = json.loads(out)
     assert doc["checked"] is True
-    assert doc["written"]["files"] == 57
-    assert doc["closure"]["readings"]["skipped"] == 850
-    assert doc["readings"]["closure"]["copied"] == 57
+    assert doc["written"]["files"] == 41
+    assert doc["closure"]["readings"]["skipped"] == 866
+    assert doc["readings"]["closure"]["copied"] == 41
     assert not target.exists(), "dry-run 写了盘"
 
 
@@ -142,8 +147,12 @@ def test_cli_real_run_creates_an_asset_workspace(tmp_path, capsys):
     assert code == 0, out
     assert "已继承" in out
     assert (target / "data/statements.json").is_file()
-    assert (target / "manuscripts/F/f-proof-000009.md").is_file()
-    assert (target / "manuscripts/F/f-proof-000013.md").is_file() is False
+    # 2026-12-02：只继承有真 V 签的命题 ⇒ F 族进来 8 份（原 10 份），
+    # 被拒命题自己的稿（例如 f-proof-000013）不跟来。
+    f_files = sorted(p.name for p in (target / "manuscripts/F").glob("*.md"))
+    assert len(f_files) == 8, f_files
+    assert (target / "manuscripts/F/f-proof-000000.md").is_file()
+    assert (target / "manuscripts/F/f-proof-000013.md").exists() is False
     # 第二次跑：编号申领让"再继承一次"是安全的（业主 2026-11-30 裁定）——
     # 已继承的行不重领号，读数里"这一趟新引入"全 0；目标表与稿号一个都没变。
     statements_before = (target / "data/statements.json").read_bytes()

@@ -536,6 +536,9 @@ def _backend_keys(root: pathlib.Path) -> dict[str, set[str]]:
     # （与下面六面同一条口径：C 条判的是"TS 的键 == 后端真读出来的键"）。
     out["ProjectReading"] = set(snap["project"] or {})
     out["CurrentReading"] = set(snap["current"] or {})
+    # 2026-12-02：快照多出「这一趟会不会零交付」那一格（`autoretire.delivery_risk` 的
+    # 读数逐字）。与上面两格同一条口径：让后端真的去读它，`DeliveryRisk` 才有落脚点。
+    out["DeliveryRisk"] = set(snap["delivery_risk"] or {})
     _take(snap["sessions"], "SessionRow")
     if snap["pending_questions"]:
         q = snap["pending_questions"][0]
@@ -707,6 +710,13 @@ def _backend_keys(root: pathlib.Path) -> dict[str, set[str]]:
     out["ProofView"] = set(pkg["proofs"])
     out["StructureView"] = set(pkg["structure"])
     out["ClosingView"] = set(pkg["closing"])
+    # 2026-12-02（读数审计 / 验收页 C 块）：`closing` 多了一格 `sign_obligations`
+    # （V 签义务四档 + 逐条交付风险）。四档计数与 `rows[]` 在任何工作区上都在
+    # （义务读不出来 ⇒ 计数是 null，键集合不变）⇒ 这一层受核对；
+    # 行一级的 `SignObligationRow` 登记在 `readers.UNCHECKED_TYPES`（夹具没有
+    # 还开着的签义务 ⇒ `rows[]` 是空数组）。
+    if isinstance(pkg["closing"].get("sign_obligations"), dict):
+        out["ClosingSignObligations"] = set(pkg["closing"]["sign_obligations"])
     # 2026-11-20（WEBCLEAN）：成本对账那一格（`closing.cost.reconciliation`）的键
     # 在任何工作区上都在（归口读不出来 ⇒ 各值 null，键集合不变），所以它受核对。
     rec = ((pkg.get("closing") or {}).get("cost") or {}).get("reconciliation")

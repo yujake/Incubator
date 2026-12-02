@@ -198,7 +198,12 @@ def test_a_every_non_producer_cell_is_refused_with_the_producer_named(
                 if role in FACE_DENIED:
                     # 面那一档点名的是"拿不到这件工具"，不是产出角色 —— 两句话各自
                     # 是它那一档的出路，判据按档位读，不许拿一句话顶另一档。
-                    want_text = "不在这个角色的可调用面里"
+                    #
+                    # 2026-12-02 重钉（业主裁定「test 可以重钉」）：旧拒信写
+                    # 「它不在这个角色的可调用面里」；"可调用面"是装配概念，模型读不懂。
+                    # 改文案为「它不在这个角色的差事里」。强度不变：仍然是"这一档
+                    # 必须点出这一句"，不是"包含任意关键字"。
+                    want_text = "不在这个角色的差事里"
                 else:
                     want_text = f"产出角色是 **{producer}**"
                 if want_text not in row["error"]:

@@ -12,16 +12,21 @@
 
 - 走哪条 import：`Mathlib.Combinatorics.SimpleGraph.Basic`（不是 umbrella
   `import Mathlib`：那一句能过但更重，而且它会把"库可用"这个结论的粒度抹平）；
-- 信哪条读数：自检第 ⑤ 步那一条（`leantoolchain.mathlib_reading`）—— 不是记忆、
+- 信哪条读数：自检第 ⑤ 步那一条（能力话：「第 ⑤ 步那条 Mathlib 读数」）—— 不是记忆、
   不是"上次好像能编过"。读数说 absent / unusable 时如实回 unknown。
 
 ## 判据
 
 | # | 判据 | 改前为什么红 |
 |---|---|---|
-| ① | `system_prompt("L")` 里读得到那条 import 与那两条名字（第 ⑤ 步 / `leantoolchain.mathlib_reading`） | policy 里一句都没有 |
-| ② | 数据面：那条 import 与那个函数真的存在（`leantoolchain.MATHLIB_GRAPH_MODULE` / `mathlib_reading`） | 免得提示词点着一个不存在的东西 |
+| ① | `system_prompt("L")` 里读得到那条 import 与"第 ⑤ 步那条 Mathlib 读数" | policy 里一句都没有 |
+| ② | 数据面：那条 import 与那个读数函数真的存在（`leantoolchain.MATHLIB_GRAPH_MODULE` / `mathlib_reading`） | 免得提示词点着一个不存在的东西 |
 | ③ | 反真空：把那一条 policy 拿掉 ⇒ ① 必须红 | 判据不许是恒绿的 |
+
+2026-12-02（审计路 B，业主裁定「模型面去掉实现名，判据跟着重钉」）：① 原先钉的是
+`leantoolchain.mathlib_reading` 这个「内部函数名」；提示词已改成「第 ⑤ 步那条 Mathlib 读数」
+（模型不需要知道模块名），判据的期望值随之重钉。② 仍核那个函数在代码里真的存在 —
+「断言强度不变」（同一条知识、同一条数据面），只是不再要求模型读内部名。
 
 零模型调用（提示词是纯函数）。
 """
@@ -40,11 +45,13 @@ from agentflow.tools import build_registry
 #: 但这里写死一份：实现把常量改坏了，这条判据要跟着红，而不是跟着一起变）。
 GRAPH_MODULE = "Mathlib.Combinatorics.SimpleGraph.Basic"
 
-#: 必须读得到的四段（按"读到的意思"判：去掉强调符号与空白之后逐条核）。
+#: 必须读得到的几段（按"读到的意思"判：去掉强调符号与空白之后逐条核）。
+#:
+#: 2026-12-02：第三段从内部函数名改成能力话（模型面不出现 `leantoolchain.*`）。
 _NEEDLES = (
     f"import {GRAPH_MODULE}",
-    "第 ⑤ 步",
-    "leantoolchain.mathlib_reading",
+    "自检第 ⑤ 步那条 Mathlib 读数",
+    "absent/unusable",
 )
 
 #: 提示词渲染的下限（反真空：空串或占位文本不许通过）。

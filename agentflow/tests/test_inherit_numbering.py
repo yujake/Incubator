@@ -37,6 +37,7 @@ from agentflow import schema as S
 from agentflow import signatures as SIG
 from agentflow.inherit_closure import _iter_strings
 from agentflow.store import Store
+from inherit_signs import make_signed
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / "projects" / "ode-cdc-p346"
@@ -108,6 +109,9 @@ def _mini_source(root: pathlib.Path) -> pathlib.Path:
     rel = _tpl("relations", "000000")
     rel.update({"relation_id": "000042", "lit_id": "000011",
                 "supporting_lit_ids": [], "duplicate_of": None,
+                "concept_ids": ["000500", "000700"],
+                "concept_group_key": "000500|000700",
+                "dedup_key": "000500|000700::0000000000000000",
                 "description": "mini relation",
                 "quote": "mini quote for relation 000042",
                 "quote_normalized": "mini quote for relation 000042"})
@@ -147,6 +151,7 @@ def _mini_source(root: pathlib.Path) -> pathlib.Path:
                     "manuscript_sha256": {"1": sha}, "proof_sha256": None,
                     "quote_carrier": {"manuscript": rel, "manuscript_id": new},
                     "line_range": rel, "bits": {}})
+        make_signed(root, row)         # 真签（2026-12-02 起只搬有真 V 签的命题）
     doc["content_sha256"] = SIG.content_sha256_of(doc)
     _dump(root, "statements", [stmt_a, stmt_b])
     _dump(root, "documents", [doc])
@@ -206,6 +211,9 @@ def _extend_mini_source(root: pathlib.Path) -> None:
     rel2 = _tpl("relations", "000001")
     rel2.update({"relation_id": "000043", "lit_id": "000012",
                  "supporting_lit_ids": [], "duplicate_of": None,
+                 "concept_ids": ["000500", "000800"],
+                 "concept_group_key": "000500|000800",
+                 "dedup_key": "000500|000800::0000000000000000",
                  "description": "mini relation 2",
                  "quote": "mini quote for relation 000043",
                  "quote_normalized": "mini quote for relation 000043"})
@@ -229,6 +237,11 @@ def _extend_mini_source(root: pathlib.Path) -> None:
     text = (root / "manuscripts/F/f-proof-000014.md").read_text(encoding="utf-8")
     text = re.sub(r"手稿号=\d{6}", "手稿号=000016", text)
     (root / "manuscripts/F/f-proof-000016.md").write_text(text, encoding="utf-8")
+    # 新命题也要真签（否则第二趟一条都不搬，"跨批次引用也改号"就量不到）
+    rows = json.loads((root / "data" / "statements.json").read_text(encoding="utf-8"))["rows"]
+    fresh = next(row for row in rows if str(row.get("stmt_id")) == "000800")
+    make_signed(root, fresh)
+    _dump(root, "statements", rows)
 
 
 def _row_ids(root: pathlib.Path, table: str) -> list[str]:
@@ -287,7 +300,10 @@ def test_a_empty_target_gets_the_allocators_first_n_per_family(first):
         ids = sorted(int(one) for one in _row_ids(target, table))
         assert ids == list(range(len(ids))), (table, ids[:5], len(ids))
         assert got["counters"][S.TABLES[table]["id_kind"]] == len(ids), table
-    assert got["counters"]["stmt"] == 385 and got["counters"]["lit"] == 2
+    # 真机 ode-cdc-p346：385 条命题里进 374 条 = 366 条非命题（concept）
+    # + 8 条有真 V 签的命题；3 条猜想 / 6 条假签占位（proof_source=citation）/
+    # 2 条没有任何真签的定理不继承（业主 2026-12-02 的筛选口径）。
+    assert got["counters"]["stmt"] == 374 and got["counters"]["lit"] == 2
 
 
 def _row_paths(root: pathlib.Path) -> list[str]:

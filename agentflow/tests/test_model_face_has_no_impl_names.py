@@ -30,7 +30,7 @@ P323 的 `test_p323_skill_manual_text_has_no_implementation_names.py` 只扫
 | d | 没有"内部模块.符号"点分名；未分类的点分名一律红（逼人判"读数键还是实现"） | 塞 `dedup.find_concept` ⇒ 必红 |
 | e | 白名单只放读数键 / 运行时工具 / 工作区产物，逐条带理由；每条都真的出现；去掉白名单必红（不是死表） | 清空白名单 ⇒ 扫描器自己红 |
 | f | 对已知欠账（不在本笔允许文件里的实现名）逐条登记；每条仍须出现一次（消失了就得删条目），且判据对它仍会红 | —— |
-| g | 模块常量名（`capabilities.ALLOWED_EDGES` 这一族）单独钉住当前 7 个：新增即红，本笔不改 | 塞一个未登记的模块常量名（`模块.常量` 形）⇒ 必红 |
+| g | 模块常量名（`judge.JUDGE_PROBLEMS` 这一族）单独钉住当前 1 个：新增即红（三条 capability/schema 名已在本笔清掉并重钉） | 塞一个未登记的模块常量名（`模块.常量` 形）⇒ 必红 |
 
 零模型调用、零网络；只读渲染面与 `src/` 源码。
 """
@@ -114,31 +114,26 @@ READING_PREFIXES: dict[str, str] = {
 
 #: 已知欠账：不在本笔允许文件里的实现名（每一笔都要逐条判，不许让判据静默放行）。
 #: 键 = 渲染面里出现的 token；值 = 真身所在与为什么这一笔不改。
-KNOWN_DEBT: dict[str, str] = {
-    "agentflow.dispatchpolicy.dispatch_text_problems": (
-        "`specs/d.py` 的 D policy 正文（D 提示词可见）—— 本笔允许文件不含 specs/d.py；"
-        "下一笔改成能力话（判据逐条点名），真名留注释"),
-    "doc_tools.record_research_report": (
-        "`specs/d.py` 的 D policy 正文（写口名）—— 本笔允许文件不含 specs/d.py；"
-        "下一笔改成「研究稿的落库写口」"),
-    "leantoolchain.mathlib_reading": (
-        "`specs/l.py` 的 L policy 正文（内部函数）—— 本笔允许文件不含 specs/l.py；"
-        "下一笔改成「自检第 ⑤ 步那条 Mathlib 读数」"),
-    "signatures.content_sha256_of": (
-        "`specs/m.py` 的 M policy 正文（内部模块.函数）—— 本笔允许文件不含 specs/m.py；"
-        "下一笔改成「正文的规范 sha256」"),
-}
+#:
+#: 2026-12-02（审计路 B，业主裁定「模型面去掉实现名，判据跟着重钉」）：原 4 条
+#: （`agentflow.dispatchpolicy.dispatch_text_problems` / `doc_tools.record_research_report` /
+#: `leantoolchain.mathlib_reading` / `signatures.content_sha256_of`）全部改成能力话，
+#: 这张表「必须为空」—— 留一条就是留一个模型读不懂的内部名。空不是"没有判据"：
+#: 主扫描对任何实现名照旧红（反真空见 `test_poisoning_an_implementation_name_turns_it_red`）。
+KNOWN_DEBT: dict[str, str] = {}
 
-#: 模块常量名（大写尾巴）不在四类形状里，但也是实现名：先把当前 7 个钉住，
-#: 新增一个就红（逼人判"词表/机制名要不要留在模型面"）。本笔不改这 7 个。
+#: 模块常量名（大写尾巴）不在四类形状里，但也是实现名。
+#:
+#: 2026-12-02（同一裁定，本路 = prompt-debts）：把 `agent_prompts.py` 里最后三条
+#: capability / schema 名（`capabilities.ALLOWED_EDGES`、`schema.DOC_KINDS`、
+#: `schema.ITEM_KINDS`）也改成能力话，判据跟着现文重钉成下面这一条。
+#: 强度不变：仍与渲染面逐个相等（新增一个就红），只是名字清单跟着现文走 ——
+#: 不是放宽成"允许清单"，因为一旦渲染面少一个，集合相等也会把"名单过期"判出来。
+#: 还剩 `judge.JUDGE_PROBLEMS`（失败词表常量名，不在本路点名的那三条里）：仍逐条钉住；
+#: 哪天收它，把这一条删掉即可，准入面不因此变松（本判据末段那个"塞一个未登记常量名"
+#: 的反真空探针照旧会红）。
 MODULE_CONST_NAMES: dict[str, str] = {
-    "budget.PAPERWORK_RESERVE_USD": "M：收工储备线的阈值常量名（真身 `budget.py`）",
-    "capabilities.ALLOWED_EDGES": "十一格共用：边表常量名（真身 `capabilities.py`）",
-    "judge.JUDGE_PROBLEMS": "十一格共用：失败词表常量名（真身 `judge.py`）",
-    "numericproof.INDEX_": "M：索引四格常量名前缀（真身 `numericproof.py`）",
-    "schema.DOC_KINDS": "B/D/G/H/M：documents 的 kind 词表常量名（真身 `schema.py`）",
-    "schema.FINDING_KINDS": "H：finding 词表常量名（真身 `schema.py`）",
-    "schema.ITEM_KINDS": "十一格共用：看板项 kind 词表常量名（真身 `schema.py`）",
+    "judge.JUDGE_PROBLEMS": "十一格共用：失败词表常量名（真身 `judge.py`；本路未点名，仍钉住）",
 }
 
 #: 模块叶子名 → 源码文件（同 P323 判据的口径：手册/提示词按叶子名点模块）。
@@ -384,29 +379,41 @@ def test_the_reading_whitelist_is_load_bearing(faces: list[Surface],
 
 # ============================================================ 已知欠账不许腐烂
 
-def test_known_debt_is_real_and_still_there(faces: list[Surface]) -> None:
-    """已知欠账：每条都还在渲染面上，且判据对它仍会红（不许悄悄变成"允许"）。"""
-    text = "\n".join(face.text for face in faces)
-    for token, why in KNOWN_DEBT.items():
-        assert len(why) >= 20, f"{token} 的欠账理由太短"
-        assert token in text, (
-            f"欠账 `{token}` 已不在渲染面 ⇒ 它被修好了，删掉这条登记（否则登记会腐烂）")
+#: 2026-12-02 已收掉的四个实现名（原 `KNOWN_DEBT` 的四条）。它们现在「不许」再被豁免：
+#: 这一组把"删掉欠账登记"这件事本身钉住 —— 不是把断言改弱，而是把豁免表钉成空、
+#: 再逐个证明"塞回渲染面仍然红"。
+_RETIRED_DEBT_NAMES: tuple[str, ...] = (
+    "agentflow.dispatchpolicy.dispatch_text_problems",
+    "doc_tools.record_research_report",
+    "leantoolchain.mathlib_reading",
+    "signatures.content_sha256_of",
+)
 
 
-def test_known_debt_would_be_red_without_its_entry(tools: set[str]) -> None:
-    """反真空：把欠账从表里去掉 ⇒ 扫描器对它必红。"""
-    for token in KNOWN_DEBT:
+def test_known_debt_is_empty() -> None:
+    """欠账表必须为空：每一条都是模型读不懂的内部名，修好一条就删一条，不许留。"""
+    assert KNOWN_DEBT == {}, (
+        "还有实现名欠账："
+        + "、".join(sorted(KNOWN_DEBT))
+        + " —— 改成能力话，不要靠白名单放行")
+
+
+def test_retired_debt_names_would_be_red_without_an_entry(tools: set[str]) -> None:
+    """反真空：那四个名字塞回渲染面 ⇒ 扫描器必红（豁免表里已经没有它们了）。"""
+    for token in _RETIRED_DEBT_NAMES:
         problems, _examined = _scan([Surface("X", f"这里写 `{token}`")],
                                     _budget(tools, debt={}))
-        assert problems, f"`{token}` 去掉欠账登记也不红 ⇒ 它没被真正判到"
+        assert problems, f"`{token}` 已无豁免却仍不红 ⇒ 它没被真正判到"
 
 
 # ============================================================ 模块常量名（另一类）
 
 def test_module_constant_names_on_the_face_are_pinned(faces: list[Surface]) -> None:
-    """模块常量名（大写尾巴）不属四类形状：钉住当前 7 个，新增即红。
+    """模块常量名（大写尾巴）不属四类形状：钉住当前 1 个，新增即红。
 
-    它们本笔不改（不在任务口径内、且四个落在非允许文件）；这条让"又多一个"无法静默发生。
+    2026-12-02 本路把三条 capability / schema 名改成能力话之后，渲染面只剩
+    `judge.JUDGE_PROBLEMS` 这一条（不在本路点名清单里）。期望值就是现在文本里
+    出现的那一格：它不是放行清单 —— 少一个会报"名单过期"，多一个会报"新增"。
     """
     pattern = re.compile(r"\b[a-z_][A-Za-z0-9_]*\.[A-Z][A-Z0-9_]{2,}\b")
     text = "\n".join(face.text for face in faces)

@@ -40,7 +40,10 @@ INVISIBLE_OK_SITES: dict[str, int] = {
     # 为什么不在调用点抄成字面量：抄一遍就是第二套「该交哪几格」的口径，而这一格的
     # 判据只有一处（`papermapping.mapping_cells`）；`returns=` 已逐字声明六格与九格，
     # 由 `tests/test_tools_returns_declaration.py` 的实跑观测钉住。
-    "doc_tools.py": 3,
+    # 2026-12-02：3 → 4 —— 新增第 128 件 `doc.proof_manuscripts_table`，成功支是
+    # `return ok(body)`（body 在 `_doc_proof_manuscripts_table` 里逐键构造，键集由
+    # `returns=` 与实跑观测钉住）；数字跟着"多了一个 ok 站点"走，判据强度不变。
+    "doc_tools.py": 4,
     "fs_tools.py": 7,
     "ocr_tools.py": 1,
     # 2026-11-02（业主「给 H 加个工具审」）：多了一处 `ok(scan_text_integrity(...))` ——

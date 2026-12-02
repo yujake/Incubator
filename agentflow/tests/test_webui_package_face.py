@@ -80,6 +80,9 @@ def test_no_paper_is_not_applicable_not_zero(artifacts_ws: pathlib.Path) -> None
                                      # READOUT-FIX（2026-11-22）：第六档「签不背书这一行」
                                      # 在 C 块的独立读数（黄档；与「没送过 V」分开）。
                                      "unsigned_signs",
+                                     # 2026-12-02 读数审计：V 签义务四档 + 逐条交付风险
+                                     # （blocker 只说「5 条还开着」，不点为什么）。
+                                     "sign_obligations",
                                      "undelivered", "cost", "runtime", "content"}
     assert pkg["structure"]["tri"] == "not_applicable"
     assert pkg["structure"]["paper"]["exists"] is False

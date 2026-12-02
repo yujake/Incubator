@@ -283,7 +283,13 @@ def test_b_reserved_parameter_names_are_refused_with_a_way_out(
     assert not [r for r in st.rows("tasks") if str(r.get("role") or "") == "C"]
 
     # `name` 那一档照旧受控拒（不许因为扩了 `role` 就把它放松）。
-    name_args = {"name": "conductor.summon", "args": {"target_role": "C", "task": "x"}}
+    #
+    # 2026-12-02 重钉（ENVELOPE）：完整的「整只信封再包一层」形状
+    # （`args = {"name": <工具名>, "args": {…真参数…}}`）已由 `unwrap_call_envelope`
+    # 拆封执行（判据在 `tests/test_the_same_refusal_cannot_loop.py` 一族），不再落到
+    # 保留名拒信上。所以这里给的是只剩一个裸 `name` 键的形状（模型抄了外层
+    # 却漏了内层 `args`）：它不是完整信封、拆不了，分发点照样会撞名，必须受控拒。
+    name_args = {"name": "conductor.summon", "target_role": "C", "task": "x"}
     out2 = loop._do_tool({"name": "conductor.summon", "args": dict(name_args)})
     assert out2.get("ok") is False and out2.get("kind") == "param_error", out2
     assert "`args`" in str((out2.get("meta") or {}).get("how_to_fix") or ""), out2
