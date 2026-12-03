@@ -7164,6 +7164,69 @@ def _void_dirty_ack_items(cond: Any, root: str, out: dict[str, Any]) -> None:
             for p in void["problems"])
 
 
+#: 收工拒信里逐号点名的上限（再多就只说总数，免得一段话把上下文吃光）。
+_REFUSAL_NAMED_NODES = 6
+
+
+def _retire_refusal_advice(reading: Mapping[str, Any]) -> str:
+    """收不了工时，按「每一类挡路的东西」给一条真的走得通的动作。
+
+    ## 为什么要这一格（2026-12-04 真机 `projects/task-hw-loc-1`）
+
+    那一趟 final 被拒三次 ⇒ `stop_reason=final_refused` ⇒ `outcome=no_result`
+    （台账 `t-000073` 的 detail 写着「收工没做成：final_refused；闭环提醒：在跑的子代理
+    2 个（t-000034、t-000040）」）。而这句拒信当时的"下一步"只有两条：
+    `conductor.ack` 与 `conductor.retire_child` —— 对当时真正挡路的**两类**节点都不成立：
+
+    - **在飞**的子代理：`Secretary.retire` 受控拒绝「它还在干活（status=running）」；
+    - **待机 + 挂着 timer** 的子代理：拒绝「它还会醒过来」（`retire_refusal` 原话就是
+      「要么让那些计时器等的事先发生，要么显式让它停（停止≠销号）」）。
+
+    于是在飞的越等越久、待机的永远销不掉，模型照着拒信做也解不开。
+    操作者现场解开它的动作是 `clock.timer_cancel tm-000349`（停掉那条 standby 计时器）
+    —— 那条口一直挂在工具面上（`clock.timer_cancel`），只是**拒信没提**。
+    同一晚 EDA 那趟也是这一类：收工瞬间 `t-000174` 还在飞、`t-000170` 名下 1 条未消项。
+
+    ## 口径
+
+    只读现成的三格：`auto_retire.kept`（静默判据给的原话，含 timer 号）、
+    `states.flying` / `stalled`、`programs.running`。没有任何一档 ⇒ 回落到"逐条点名"。
+    这里**不新增判据、不放宽销号闸**：销号仍只发给静默节点，只是把"怎么让它静下来"
+    说清楚。
+    """
+    parts: list[str] = []
+    kept = [dict(x) for x in ((dict(reading.get("auto_retire") or {}).get("kept")) or ())]
+    timer_ids: list[str] = []
+    standby: list[str] = []
+    for one in kept:
+        tid = str(one.get("task_id") or "")
+        why = str(one.get("why") or "")
+        ids = re.findall(r"tm-\d{6,}", why)
+        if ids:
+            standby.append(tid)
+            timer_ids.extend(x for x in ids if x not in timer_ids)
+    flying = int(dict(reading.get("states") or {}).get("flying") or 0)
+    stalled = [str(x) for x in (reading.get("stalled") or ())]
+    running = [dict(r) for r in ((dict(reading.get("programs") or {})).get("running") or ())]
+    if standby and timer_ids:
+        parts.append(
+            f"待机但挂着计时器的 {len(standby)} 个（{'、'.join(standby[:_REFUSAL_NAMED_NODES])}）"
+            f" —— 先 `clock.timer_cancel` 停掉那几条（{'、'.join(timer_ids[:4])}），"
+            "停止≠销号：停掉之后它才是静默节点，才轮得到销号")
+    if flying:
+        parts.append(
+            f"还有 {flying} 个在飞的子代理" + (f"（其中 {len(stalled)} 个已停滞）" if stalled else "")
+            + " —— 在飞的不能销：要么挂表等它回来（`clock.wait_any` / `clock.start_timer`），"
+            "要么明确让它停（`program.stop` 停它手上的程序 / 让它自己收尾），别对它调 "
+            "`conductor.retire_child`（写口会拒：还在干活）")
+    if running:
+        parts.append(f"这一支还有 {len(running)} 个程序在跑 —— 先 `program.stop` 停掉")
+    if not parts:
+        parts.append("先用 `conductor.ack` 把各节点名下的未消项确认掉，"
+                     "再用 `conductor.retire_child` 逐个销号")
+    return " ⇒ " + "；".join(parts) + "；整棵树都销号、程序都停下之前不记 final（结构完整性闸）"
+
+
 def _tracks_live_loop(method: Any) -> Any:
     """`run()` 的"活着的循环"登记：起跑 `loop_started`、收工（含异常）`loop_ended`。
 
@@ -11872,11 +11935,7 @@ class AgentLoop:
                    + (f"（{named}{more}）" if named else "")
                    + (f"；另有 {len(dirty)} 个已销号节点名下还有未消项" if dirty else "")
                    + stall_text + program_text
-                   + " ⇒ 先用 `conductor.ack` 把各节点名下的未消项确认掉，"
-                   "再用 `conductor.retire_child` 逐个销号"
-                   + ("、用 `program.stop` 停掉还在跑的程序" if program_text else "")
-                   + "；整棵树都销号、程序都停下之前不记 final"
-                   "（结构完整性闸）")
+                   + _retire_refusal_advice(reading))
         reading["why"] = why
         return reading
 
