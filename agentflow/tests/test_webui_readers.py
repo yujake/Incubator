@@ -48,12 +48,20 @@ FIELDS = R.ts_fields()
 
 # ====================================================================== 1 快照面
 def test_the_state_face_keeps_the_snapshot_keys_verbatim(
-        artifacts_ws: pathlib.Path) -> None:
+        artifacts_ws: pathlib.Path, monkeypatch) -> None:
     """正控（快照）：`state_face()` 的 `snapshot` 就是 `snapshot()` 的返回值，键一字不改。
 
     为什么钉这个：`StateSnapshot` 的键是旧壳渲染与 `tests/test_webui.py` 共用的公开面，
     外挂一层三态头不许顺手把里面的键改名或包一层。
+
+    为什么把时钟钉住（2026-12-03 真机全量 #118 的 F1）：`snapshot()` 里有一格
+    `generated_at` 是「现读的墙钟」，而这一条要的是"两次调用交出同一份快照"——
+    两次调用之间跨过整秒那一格就必然不同（分片 2 跑了 30 分钟时才撞上，单跑从不复现）。
+    钉住时钟之后判据强度不变（仍然逐键逐值比），只是把"墙钟"这一格从比较里拿掉。
     """
+    import agentflow.webui as W
+
+    monkeypatch.setattr(W, "_now_iso", lambda: "2026-01-01T00:00:00+08:00")
     from agentflow.webui import snapshot
 
     got = R.state_face(artifacts_ws)
