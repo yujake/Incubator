@@ -747,13 +747,24 @@ def cmd_interject(args: argparse.Namespace) -> int:
             f"[interject] 这里不像工作区：{root} 既没有 sessions/ 也没有 data/。"
             "先 `agentflow init`，或 `--root` 指到真工作区。", "red"))
         return 2
+    # 2026-12-03（跨天）：缺省会话号按"正在跑的那一场"解析，不按当天 —— 一趟真机可以
+    # 跨零点，按当天会把插话写进一个没人读的新文件（当时的表现是"已写入 i-000001"，
+    # 而运行中的 M 一个字都没看到）。
+    from . import sessions as _SS
+
+    sid, sid_problem = _SS.resolve_sid(root, getattr(args, "sid", None))
+    if sid_problem or not sid:
+        print(tty.paint(
+            f"[interject] 没写进去：{sid_problem or '会话号解析不出来'}"
+            "（跨天/多场在跑时请显式给 `--sid <会话号>`）", "red"))
+        return 2
     iid, problem = AL.send_interjection(
         root, sender=U.USER, subject=str(args.subject or "用户插话"),
-        body=str(args.text or ""), to=S.CONDUCTOR_ROLE, sid=getattr(args, "sid", None))
+        body=str(args.text or ""), to=S.CONDUCTOR_ROLE, sid=sid)
     if problem:
         print(tty.paint(f"[interject] 没写进去：{problem}", "red"))
         return 1
-    print(f"[interject] 已写入 {iid}（收件人 {S.CONDUCTOR_ROLE}）；"
+    print(f"[interject] 已写入 {iid}（收件人 {S.CONDUCTOR_ROLE}，会话 {sid}）；"
           f"M 在下一步开头会看到它 · 台账 {sessions}")
     return 0
 
@@ -2420,13 +2431,17 @@ def _with_watch(spec: RunSpec, args) -> int:
     """
     import threading
 
+    from . import sessions as SS
     from .webui import server as _WS
 
     root, _project = _target_workspace(spec, args)
     root.mkdir(parents=True, exist_ok=True)
     # `sid` 在起服务之前定下来，并交给服务：网页的「当前会话」必须就是这里印出来的
     # 那一段 —— 否则页面上「当前轮」数的是另一段会话的轮号，而两个数都叫同一个名字。
-    sid = str(getattr(args, "sid", "") or _session_id())
+    # 2026-12-03（跨天）：网页的"当前会话"同样不能按当天 —— 一趟真机跨零点之后，
+    # 人在 08:00 起网页服务，面板会指到一个空会话，而正在跑的 M 在另一段里。
+    # 解析走 `sessions.resolve_sid`（正在跑的那一场优先；多场在跑才回落到当天）。
+    sid = str(SS.resolve_sid(root, getattr(args, "sid", None))[0] or _session_id())
     srv = _WS.serve(
         root,
         host=str(getattr(args, "host", "127.0.0.1") or "127.0.0.1"),

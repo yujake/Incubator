@@ -874,8 +874,20 @@ def _manuscript_of_body_sha(*, root: str | Path, proof_sha: str) -> dict[str, An
         out["why"] = (f"`{base.name}/` 里没有一行盖着 sha={sha[:12]}… ⇒ 这份正文没有"
                       "台账行（不是「已经收录了」）")
         return out
-    rels = sorted({str(h.get("manuscript") or "").strip().replace("\\", "/")
-                   for h in hits if str(h.get("manuscript") or "").strip()})
+    # 2026-12-03（`paper-rewrite-4` 的 9 条 b-register 义务恒开）：未在册那一支
+    # （`verifications/pending/<sha>.jsonl`）把载体写在 `object_path` 上，`manuscript`
+    # 是空的。旧读法只认 `manuscript` ⇒ 这 9 条正文认不出属于哪份稿，
+    # `registration_gap` 只能判 ambiguous + gap=True（还开着的欠账，而它其实已经签了）。
+    # 判据不变：载体必须是 `manuscripts/` 下的稿；`object_path` 指到别处（实验程序 / 报告）
+    # 一律不认。
+    rels = sorted({
+        (str(h.get("manuscript") or "").strip().replace("\\", "/")
+         or (str(h.get("object_path") or "").strip().replace("\\", "/")
+             if str(h.get("object_path") or "").strip().replace("\\", "/").startswith("manuscripts/")
+             else ""))
+        for h in hits
+        if (str(h.get("manuscript") or "").strip()
+            or str(h.get("object_path") or "").strip().replace("\\", "/").startswith("manuscripts/"))})
     if len(rels) > 1:
         out["why"] = (f"sha={sha[:12]}… 在台账里同时指向 {len(rels)} 份稿（{rels}）"
                       " ⇒ 认不出是哪一份（不猜）")

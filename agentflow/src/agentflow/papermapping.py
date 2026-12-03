@@ -3878,7 +3878,7 @@ _PROOF_TABLE_TEXT: dict[str, Any] = {
 #: 列少了而总宽仍是 0.90：D-46 的余量（`\\tabcolsep` 2pt × 每列两侧）是照着整张表算的，
 #: 总宽一旦涨过 0.90 就会重演 D-46 那条宽出页外的 Overfull。
 APPENDIX_COLUMN_WIDTHS: tuple[float, ...] = (
-    0.10, 0.19, 0.13, 0.15, 0.06, 0.27,
+    0.13, 0.19, 0.13, 0.15, 0.06, 0.24,
 )
 
 #: 定宽列里"字母数字连写的长串"隔几个字给一个可选断点（`_tex_breakable` 用它）。
@@ -4221,6 +4221,59 @@ def appendix_row_keys(block: str) -> list[tuple[str, str]]:
     return out
 
 
+def _ledger_proof_files(project_root: str | Path | None) -> dict[str, str]:
+    """`stmt:<号>` → 证明稿完整相对路径（台账 `statements.manuscripts` 的现值）。
+
+    只读、三态：根没给 / 台账读不成 ⇒ 空字典（附录那一列退回 `MAPPING.json` 的 `file`，
+    不编造路径）。同一命题有多份稿时取"证明号最大的那一份"（与 `fill_evidence_cells`
+    取现行稿同向：台账把现行稿记在最新证明号上）。
+    """
+    if project_root is None:
+        return {}
+    rows, _why = _statement_ledger_rows(project_root)
+    if not rows:
+        return {}
+    out: dict[str, str] = {}
+    for row in rows:
+        sid = str(row.get("stmt_id") or "").strip()
+        paths = row.get("manuscripts")
+        if not sid or not isinstance(paths, Mapping):
+            continue
+        best = ""
+        best_no = -1
+        for no, path in paths.items():
+            rel = str(path or "").strip().replace("\\", "/")
+            if not rel:
+                continue
+            try:
+                num = int(str(no))
+            except (TypeError, ValueError):
+                num = 0
+            if num > best_no:
+                best_no, best = num, rel
+        if best:
+            out[sid] = best
+    return out
+
+
+def _appendix_file_cell(row: Row, proof_files: Mapping[str, str]) -> str:
+    """附录最后一格：优先印台账记的证明稿路径，取不到才印 `MAPPING.json` 的 `file`。
+
+    业主 2026-12-03：「表的最后一列为什么没指向稿文件」—— 模型的 `file` 与台账事实
+    是两件事；证明稿路径由台账给（与 `reviewed` 同一把尺），模型手写的值不采用。
+    实验行（`exp:`）没有证明稿，照原样印 `file`（那是 `experiments.code_path`）。
+    """
+    ledger_id = str(row.ledger_id or "")
+    if ledger_id.startswith("stmt:"):
+        sid = ledger_id[len("stmt:"):].strip()
+        rel = proof_files.get(sid) or ""
+        if rel:
+            return rel
+    if row.stmt_id and row.stmt_id in proof_files:
+        return proof_files[row.stmt_id]
+    return str(row.file or "")
+
+
 def render_appendix(rows: Iterable[Row], *, lean_enabled: bool | None = None,
                     language: str | None = None,
                     project_root: str | Path | None = None) -> str:
@@ -4238,6 +4291,11 @@ def render_appendix(rows: Iterable[Row], *, lean_enabled: bool | None = None,
     2pt；路径类的格子带 `\\allowbreak{}` 断点，免得一串类型宽字把定宽列撑破。
     """
     items = list(rows)
+    # 2026-12-03（业主：「表的最后一列为什么没指向稿文件」）：`file` 那一格是模型在
+    # `doc.write_mapping` 里写的（这一趟全写成了 `main.tex`），而"这一条的证明在哪一份稿"
+    # 是台账的事实（`statements.manuscripts[证明号]`）—— 按填 `reviewed` 的同一把尺，
+    # 写侧现算，模型手写的值不采用。这里按台账把 stmt:<号> → 证明稿路径读一遍。
+    proof_files = _ledger_proof_files(project_root)
     lang = paper_language(project_root) if language is None else str(language)
     if lang not in PAPER_LANGUAGES:
         raise ValueError(f"language 只能是 {PAPER_LANGUAGES} 之一，收到的是 {lang!r}")
@@ -4268,7 +4326,7 @@ def render_appendix(rows: Iterable[Row], *, lean_enabled: bool | None = None,
             _cell(row.ledger_id, mono=True),
             _cell(_appendix_reviewed(row.reviewed, lang)),
             str(int(row.proof_no)),
-            _cell(row.file, mono=True),
+            _cell(_appendix_file_cell(row, proof_files), mono=True),
         ]) + " \\\\")
     lines += ["\\hline", "\\end{tabular}", "\\endgroup", "", APPENDIX_END, ""]
     return "\n".join(lines)
@@ -4940,7 +4998,10 @@ def _appendix_reading(project_root: Path, tex: str,
             f"正文里读不到「{appendix_title(lang)}」那一节 —— 由 json 渲染（`write_appendix`），"
             f"再把 `{APPENDIX_INPUT}` 放进正文；表只在盘上、没印进正文，H 读稿时看不到它",
             where=PC.TEX_NAME)]
-    want = render_appendix(rows, language=lang)
+    # 2026-12-03：比对那一份必须与写侧同一口径 —— 写侧 `write_appendix` 传了
+    # `project_root`（附录最后一列按台账现算证明稿路径），这里不传就成了
+    # "附录有稿路径 / 重渲染只有 main.tex"的假不一致。
+    want = render_appendix(rows, language=lang, project_root=project_root)
     if _norm_text(block) == _norm_text(want):
         return "present", []
     in_paper = appendix_row_keys(block)

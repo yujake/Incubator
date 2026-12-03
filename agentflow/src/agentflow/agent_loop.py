@@ -2066,6 +2066,12 @@ def send_interjection(session_root: Path, *, sender: str, subject: str, body: st
     if target != S.CONDUCTOR_ROLE:
         return "", (f"插话只送给主控（{S.CONDUCTOR_ROLE}），收到 to={target!r} —— "
                     "所有者 2026-10-08：只有 M 会收到用户的插话。要指定别的角色请用 `message.send`。")
+    # 2026-12-03（跨天）：`sid` 缺省不能用"当天日期" —— 一趟真机可以跨零点，缺省落进
+    # 新的那一天，正在跑的 M 读不到。解析一律走 `sessions.resolve_sid`（正在跑的那一场）。
+    if sid is None:
+        sid, sid_problem = SS.resolve_sid(session_root)
+        if sid_problem and not sid:
+            return "", sid_problem
     events, problems = SS.read_session(session_root, sid=sid)
     n = sum(1 for e in events if e.get("kind") == "agent_interjection") + 1
     iid = f"i-{S.format_id(n)}"

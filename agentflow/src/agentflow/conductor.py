@@ -11128,6 +11128,14 @@ class Conductor:
                 row["artifacts"] = S.sorted_unique(merged)
             S.Task(**{k: v for k, v in row.items() if k in S.Task.__dataclass_fields__}).validate()
             tx.upsert("tasks", row, note=f"finish:{status}")
+            # ---- 孤儿清零（2026-12-03，`paper-rewrite-4` 的 `retire 不干净` 根因）：
+            # 父代理一到终态，它名下**从没被领走**的子任务就再没有执行者（派活只发给直接
+            # 子代理，执行者就是这个父）。留着它们 = 收工门永远"名下还有未消项"。
+            # 判据是机械的（父已终态 ⇒ 领不走），所以由框架在落终态的同一事务里作废。
+            from . import orphanclaims as _OC
+
+            _orphans = _OC.void_orphan_children(tx, task_id=task_id, parent_status=status,
+                                                at=ended)
         # ---- 会话记录（按项目存放）：一次终态 = 一条叙事行（`agentflow.sessions`）。
         #
         # 为什么在这里写：`tasks` 是运行时状态，而"这次运行的叙事"（谁在何时对谁说了什么、
@@ -11148,6 +11156,11 @@ class Conductor:
             "refusal_reason": row.get("refusal_reason"),
             "detail": detail[:200],
             "artifacts": list(row.get("artifacts") or []),
+            # 孤儿清零的回执：这一笔带走了一条已销号/已终态父名下从没被领走的子任务，
+            # M 与收工门都读得到（`retire 不干净` 的根因在这里被机械消掉）。
+            **({"orphans_voided": int(_orphans.get("voided") or 0),
+                "orphan_ids": list(_orphans.get("ids") or [])}
+               if int(_orphans.get("voided") or 0) else {}),
             # 取不到 sid 时这一行落在缺省会话里 —— 为什么，写在行上（不许静默）。
             **({"sid_problem": sid_why} if sid_why else {}),
         }, sid=(sid or None))

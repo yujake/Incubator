@@ -288,6 +288,29 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     #: 写（条件写入 ⇒ 老行逐字节不变；未在册那一支走的是 pending 台账，不经这里）。
     if str(manuscript or "").strip():
         row["manuscript"] = str(manuscript).strip().replace("\\", "/")
+    else:
+        # ---- 2026-12-03（真机 `paper-rewrite-4` 的 `signed_unregistered` 根因）：
+        # V 拿「正文」审（没带 `proof_manuscript`）时，签落在台账里却「没有载体」；
+        # B 的正文闸（`secretary_evidence.proof_text_manuscript_sign_gate`）只认"有
+        # `manuscript` 的签"，于是那 9 条已签正文永远收不进命题台账（B 报零收录，
+        # 收工门 `v_sign_obligations` 恒开着）。
+        #
+        # "这一份正文是哪份手稿的"是「能现算」的事实：按 `## 证明` 那一节的正文 sha
+        # 在 `manuscripts/` 里对一遍（同一把尺 `proofregistry.proof_sha`）。唯一命中
+        # ⇒ 把载体补上并留痕（`manuscript_derived=true`）；多份命中且都指同一命题号
+        # ⇒ 取稿头命题号与它一致的那一份；否则保持不写（`manuscript_derivation` 写原因，
+        # 供读侧与判据看）—— 三态，不猜。
+        from . import signcarrier as _SIGC
+
+        _derived = _SIGC.derive_manuscript_carrier(root, statement_id=str(statement_id),
+                                                   proof_text=proof_text)
+        if _derived.get("manuscript"):
+            row["manuscript"] = str(_derived["manuscript"])
+            row["manuscript_derived"] = True
+            row["manuscript_derivation"] = str(_derived.get("why") or "")
+        elif _derived.get("state") != "none":
+            row["manuscript_derivation"] = (f"{_derived.get('state')}："
+                                            + str(_derived.get("why") or ""))
     #: 引用核实那一档的判据本行（`citation_gate` 的五格）。只在"这一档没查成"
     #: （`problem` 非空）时写：那时 `citation_checks` 往往是空数组（没有条目可核），
     #: 而空数组什么都不挡 —— 没有这一格，读侧（`signs_bit3`）就分不开"没查成"与
