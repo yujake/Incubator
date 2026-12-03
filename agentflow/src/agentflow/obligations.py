@@ -974,6 +974,7 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                          f"{err.get('message', '?')}）⇒ 这一格没查成")
         return out
     rel = str(manuscript or "").strip().replace("\\", "/")
+    sign_no = 0
     if rel:
         out["claim_source"] = "manuscript"
     else:
@@ -984,6 +985,14 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
             rel = str(by_sha["manuscript"])
             out["claim_source"] = CLAIM_BY_SHA
             out["manuscript"] = rel
+            # 2026-12-03（真机 p4 的 t-000741）：这一份正文后来是按**新证明号**收进来的
+            # （签行说 #p1、册上 #1 被另一份稿占着 ⇒ 收录时新开了 #p3），而义务键里那个
+            # `#p1` 是签行当时的说法。按 sha 认到稿之后，号以**签行那一份的号**为准，
+            # 否则"正文明明在、reviewed 也真"却被判成"还没入库"。
+            try:
+                sign_no = int(by_sha.get("proof_no") or 0)
+            except (TypeError, ValueError):
+                sign_no = 0
     claim = _manuscript_owner_row(store=store, rel=rel,
                                   manuscript_id="" if rel else sid)
     if not claim.get("checked"):
@@ -1034,6 +1043,9 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                    reason=(f"命题 {resolved} 写着 status=abandoned，而放弃标记读不出来"
                            f"（{parsed.get('why')}）⇒ 不算明确不收录（义务仍在）"))
         return out
+    if sign_no and sign_no != int(no):
+        out["proof_no_label"] = int(no)
+        no = int(sign_no)
     out["body"] = _proof_body_present(row, no)
     out["reviewed"] = _proof_reviewed(row, no)
     if out["body"] and out["reviewed"]:
