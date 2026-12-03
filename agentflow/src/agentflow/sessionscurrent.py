@@ -43,9 +43,29 @@ def running_sids(root: Any) -> tuple[list[str], str]:
         m = _RUN_SID_RE.search(pid_file.stem)
         if not m:
             continue
+        # pid 文件是**JSON 记录**（`stopctl` 写的是 {"pid":…, "role":…, "sid":…}），
+        # 不是一行裸数字：2026-12-04 实测，按"第一行转 int"读会把每一个 pid 文件都跳过，
+        # `running_sids()` 恒返回空 ⇒ 缺省会话号退回"当天"，跨天插话又写错文件。
+        # 两种形态都认（老盘 / 手写探针可能就一行数字），读不出才跳过。
+        raw = ""
         try:
-            pid = int(pid_file.read_text(encoding="utf-8").strip().splitlines()[0])
-        except (OSError, ValueError, IndexError):
+            raw = pid_file.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        pid = 0
+        if raw.startswith("{"):
+            try:
+                import json as _json
+
+                pid = int((_json.loads(raw) or {}).get("pid") or 0)
+            except (ValueError, TypeError):
+                pid = 0
+        else:
+            try:
+                pid = int(raw.splitlines()[0])
+            except (ValueError, IndexError):
+                pid = 0
+        if pid <= 0:
             continue
         try:
             alive = bool(_SC.alive(pid))

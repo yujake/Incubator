@@ -96,5 +96,20 @@ def test_f_without_the_resolver_the_old_default_is_today(tmp_path, monkeypatch):
     assert sid == SS.session_id(), sid
 
 
+def test_g_a_json_pid_record_is_read_like_the_product_writes_it(tmp_path):
+    """真机形态：`stopctl` 写的 pid 文件是 JSON 记录，不是一行裸数字。"""
+    import json as _json
+
+    root = _workspace(tmp_path)
+    path = root / "runs" / "M-2026-12-03.pid"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_json.dumps({"pid": os.getpid(), "role": "M", "sid": "2026-12-03",
+                                 "instance": "", "started_at": "x", "ppid": 0}),
+                    encoding="utf-8")
+    sids, why = SS.running_sids(root)
+    assert sids == ["2026-12-03"], (sids, why)
+    assert SS.resolve_sid(root)[0] == "2026-12-03"
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
