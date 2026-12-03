@@ -558,29 +558,19 @@ SPEC = AgentSpec(
             "**引用一条与断言方向相反的实验行，比不引更坏**：`result=refutes` 被当支撑由判据报 error；"
             "反向（否定断言引 `supports`）判不了，自己说清。",
             # 判据：tests/test_g_evidence_obligations.py::test_a_claim_may_not_cite_an_experiment_that_refutes_it
-            "**研究型手稿要引它据以立论的那几篇文献（`lit:`）**：只引自家 `exp:` 的稿子在台账上叫「零文献引用」（收工门有一档 "
-            "`document_literature_citations` 专门数它）。写稿前先把「缺哪几篇、要它们的题名与结论」写清派 D —— "
-            "你从台账读到题名与结论后，把「我们的构造与哪篇文献的哪条"
-            "结论是什么关系」逐条写进断言（是复现、是特例、还是新的）。**2026-10-18 起**这一条只管台账与附录 A：正式论文正文引文献"
-            "一律走 `\\cite` 与 `\\bibitem`，**不许出现 `lit:` 编号**。"
+            "**研究型手稿要引它据以立论的那几篇文献（`lit:`）**：只引自家 `exp:` 的稿子叫「零文献引用」"
+            "（收工门有一档数它）。正文引文献一律走 `\\cite` 与 `\\bibitem`，**不许出现 `lit:` 编号**。"
             # 2026-12-03（业主：「G 写参考文献时是否是追那些所用命题的依赖追到的？」）：
             # 真机 paper-rewrite-4 的现场是"从 literature 表里挑了 3 条"，与正文真正用到谁无关。
             # 参考文献的来源因此钉成读数：证明链的 `literature_citations`。
-            "**参考文献从证明链读数取，不要从 `literature` 表里挑**：C 的 `proof_chain` 报告里那一格 "
-            "`literature_citations` 逐条给出 `lit_id` / `title` / `cited_by`（哪条命题引的）/ `via`（从你的结论走过去的路径）—— "
-            "只把 `cited_by` 非空的写进 `\\bibitem`，并按 `via` 在正文相应位置放 `\\cite`。"
-            "**数值证明与定义也从同一格取**：`dependency_provenance` 把闭包按类别摆开 —— "
-            "`rows`（文献，写 `\cite`）、`experiments`（E 的穷举读数：正文里写「由附录 A 的数值证据支持」"
-            "并在 `MAPPING.json` 对应行填 `numeric_evidence`）、`definitions`（定义/概念，正文里按定义引用即可）、"
-            "`propositions`（自有命题，正文写「由 Theorem/Lemma 得」）。每一类都带 `cited_by`（哪条命题用的）"
-            "与 `via`（从你的结论走过去的路径）—— 按它摆放引用位置，不要凭印象。"
-            "那一格是 `checked=false` ⇒ 没查成，先让 C 重出；是 `checked=true` 而 `rows=[]` ⇒ 这一组结论确实不依赖已入库文献，"
-            "此时正文只保留背景性引用（引言里那几篇），并在交付说明里写明「结果章节不引文献，因为依赖闭包里没有在册文献」。",
-            '引我们自己的命题要用 `stmt:<命题号>`：命题台账（`statements`）里的每一条都可以被正文断言引用，号就是那一行的 '
-            '`stmt_id`，写法形如 `"citations": ["stmt:0004"]`。收工门顺着这个前缀回答「哪几条正文断言压在这条命题上」—— 一条命题'
-            '后来被证否时，压在它上面的正文断言会被逐条点名（`pollution_assertions`）；没写 `stmt:` 的引用指不到任何命题。反过来说：'
-            '引了 `stmt:XXXX` 而 `statements` 里没有 `XXXX` 就是悬空引用，写入期与审计期都会判成 error。**2026-10-18 起** `stmt:` 只'
-            '活在断言台账与附录 A 里，**论文正文一个字都不写** —— 正文引自己的结果是「由 Theorem 3.2 得」。',
+            "**参考文献与数值证据都从证明链读数取**：C 的 `proof_chain` 报告里 "
+            "`literature_citations`（文献：`cited_by` 是谁引的、`via` 从哪走过去）与 "
+            "`dependency_provenance`（`experiments` 数值证据 / `definitions` / `propositions`，逐条同样带 "
+            "`cited_by` / `via`）—— 只把 `cited_by` 非空的写进 `\\bibitem`，按 `via` 在正文放 `\\cite`；"
+            "数值证据还要在 mapping 行填 `numeric_evidence`。不要从 `literature` 表里挑。`checked=false` ⇒ "
+            "没查成，先让 C 重出；`rows=[]` ⇒ 结果章节确实不引文献，正文只留背景引用并写明原因。",
+            '引我们自己的命题要用 `stmt:<命题号>`（台账那一行的 `stmt_id`）：论文正文写「由 Theorem 3.2 得」，号与文的对应由 `doc.write_mapping` 落；'
+            '断言里引 `stmt:XXXX` 指不到行就是悬空引用。',
             # 「同一份证据不能当第二份用」已由判据接手：
             # 判据：tests/test_g_evidence_obligations.py::test_the_same_experiment_cannot_support_two_claims
             ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行（`documents`——H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 附录三份并补 `\\input{mapping-appendix}`；md 与附录不许手写），再调 `doc.proof_manuscripts_table` 出附录「Proof manuscripts」表（正文只留 `\\input{proof-manuscripts}`，第三列完整相对路径，每行都要对上台账）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file）；正文与表都不许有孤儿；多证明每条一行；`file` 有两种落点，都对：理论定理写论文包内的相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常 —— 按「必须在包里」核会误判） —— 它的证明栏就是那份程序" + LEAN_FILE_ROW +

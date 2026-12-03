@@ -307,10 +307,7 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
         if _derived.get("manuscript"):
             row["manuscript"] = str(_derived["manuscript"])
             row["manuscript_derived"] = True
-            row["manuscript_derivation"] = str(_derived.get("why") or "")
-        elif _derived.get("state") != "none":
-            row["manuscript_derivation"] = (f"{_derived.get('state')}："
-                                            + str(_derived.get("why") or ""))
+
     #: 引用核实那一档的判据本行（`citation_gate` 的五格）。只在"这一档没查成"
     #: （`problem` 非空）时写：那时 `citation_checks` 往往是空数组（没有条目可核），
     #: 而空数组什么都不挡 —— 没有这一格，读侧（`signs_bit3`）就分不开"没查成"与

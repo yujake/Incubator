@@ -97,9 +97,9 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 并按 0.10 重跑关档一档取得新摘要 ⇒ 这一格重钉；另两格未动。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "2542a300733bab54f73e6a263fa93868d0d2a521e3a2725ca3ac637addac5cdc",
+        "561228521c9b8ed30d03b6c47739dcb8b4815db357e0561b44a4c80af36203e6",
     "tests/golden/agent_surface_snapshot.json":
-        "6e02114963db81bf42b0e61331f7171b5e5a8554e5b1fe4dfc3a7e595b62b75c",
+        "e46316c49b7cd12f19bfbe71db15fe2227c3cffb0f2f04954f997cdc2809c133",
     "tests/golden/tool_surface_snapshot.json":
         "51a60a8701f5ab7078b751d1d618dd999acb6d1764bc3322a2940e3b29ab57f5",
 }

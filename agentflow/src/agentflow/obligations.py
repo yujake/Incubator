@@ -985,9 +985,9 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
             rel = str(by_sha["manuscript"])
             out["claim_source"] = CLAIM_BY_SHA
             out["manuscript"] = rel
-            # 2026-12-03（真机 p4 的 t-000741）：这一份正文后来是按**新证明号**收进来的
+            # 2026-12-03（真机 p4 的 t-000741）：这一份正文后来是按「新证明号」收进来的
             # （签行说 #p1、册上 #1 被另一份稿占着 ⇒ 收录时新开了 #p3），而义务键里那个
-            # `#p1` 是签行当时的说法。按 sha 认到稿之后，号以**签行那一份的号**为准，
+            # `#p1` 是签行当时的说法。按 sha 认到稿之后，号以「签行那一份的号」为准，
             # 否则"正文明明在、reviewed 也真"却被判成"还没入库"。
             try:
                 sign_no = int(by_sha.get("proof_no") or 0)
