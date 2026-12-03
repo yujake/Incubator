@@ -17,6 +17,26 @@ from .. import manuscriptintake as _MI
 #: 与 `manuscriptintake.INGEST_MODES` 同一份口径（不各写各的）。
 INGEST_MODES: tuple[str, ...] = _MI.INGEST_MODES
 
+
+def _path_group_parameter(value: Any, mode: str) -> tuple[int, str, str]:
+    """`path_group` 参数面 ⇒ `(路径号, 受控码, 人话)`（码空 = 过关）。
+
+    只在 `mode=apply` 的优化线上收：它点名的是一条已存在的路径，回填才用得上；
+    预览 / 登记没有「换第 N 份」这件事。`0` = 老调用面（不提路径）。
+    """
+    try:
+        named = int(value or 0)
+    except (TypeError, ValueError):
+        return 0, "bad_path_group", f"`path_group` 必须是整数（收到 {value!r}）"
+    if named < 0:
+        return 0, "bad_path_group", f"`path_group` 必须 >= 0（收到 {named}）"
+    if named >= 1 and mode != "apply":
+        return named, "path_group_not_allowed_for_mode", (
+            "`path_group` 只在 `mode=apply` 的优化线上收：它点名的是一条已存在的"
+            "路径，回填才用得上；预览 / 登记没有「换第 N 份」这件事")
+    return named, "", ""
+
+
 def _ingested_statement_id(out: Mapping[str, Any]) -> str:
     """这一笔收录落在哪一条命题上（登记支 `register` / 回填支 `target` 各一格）。
 
@@ -104,12 +124,12 @@ class _IngestManuscript:
             if target:
                 return self._ingest_fail(
                     out, "target_not_allowed_for_register",
-                    "`mode=register` 是登记「新」命题：`target_stmt_id` 必须空"
+                    "`mode=register` 是登记**新**命题：`target_stmt_id` 必须空"
                     "（录到在册行请用 `mode=apply`）")
             if family not in ("f-proof", "e-proof", "e-num"):
                 return self._ingest_fail(
                     out, "register_not_applicable_for_family",
-                    (f"{family or '这一族'} 的稿对应的是「已登记」的命题 ⇒ 不能登记新命题；"
+                    (f"{family or '这一族'} 的稿对应的是**已登记**的命题 ⇒ 不能登记新命题；"
                      "B 自己的改写稿走 `own.register_statement` 的正文支"))
             defaults = list(_MFAM.default_cells(family))
             requested = requested or list(defaults)
