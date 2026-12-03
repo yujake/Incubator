@@ -10227,28 +10227,49 @@ class AgentLoop:
                     run.park["wait_any"] = True
         elif want.get("requested") and not pending_timers:
             # ② 显式要求等 + 一条计时器都没有 ⇒ 无事可做 ⇒ 交差
-            # 兜底表在这一档也挂一次（幂等重复）：起跑处已经挂过（每号一条），这里是
-            # "这一趟要静默了"那一刻的确认 —— 已有 ⇒ `skipped="already"`，改前语义
-            # （交差那一刻保证盘上有一条）一个字没丢。2026-10-29 两次挂死的原因不是
-            # "起跑处挂"，而是 `clock.wait_any` 的 `pending` 把兜底表数成了在等的表
-            # （见 `_wait_any_reading`）与"活跃期叫醒自己"（见 `loop_is_live`）。
             #
-            # 「研究未尽」先挡：研究没做完时，"无事可做 ⇒ 交差"会把整盘活静默地放掉。
-            # 这一档只把交差换成"排动作"，
-            # 不新造任何终止态。
-            guard = self._research_guard(step=step, run=run, reading=research,
-                                         tree=tree)
-            self._note_research_gate(out, guard)
-            if guard.get("blocked"):
+            # 2026-12-03（真机 `projects/task-hw-loc-1` 的 `cut_off_by_parent`）：这一档
+            # 少看了一件东西 —— 名下还有在跑的下级。现场：M 最后一拍说「只剩 t-000013
+            # 一条主战线在飞…挂机等它收口」，下一拍走进这里；交差账自己记着
+            # `children=["t-000013"]`、`timers=["tm-000102"]`（只剩兜底表）；父代理退场
+            # 结算随即把孩子写成 `cut_off_by_parent`（结果未知、产出没并进来）⇒ 整趟没有
+            # 论文包。「无事可做」不含"我自己的孩子在跑"：那是**有事在等**。
+            # 这一档只把交差换成给模型一拍（让它挂表 / 轮查 / 收口），不新造终止态。
+            _running_children: list[str] = []
+            try:
+                _running_children = [str(x) for x in self._children_running()]
+            except Exception:  # noqa: BLE001 —— 读不成按"没有"处理（不因读数拦住交差）
+                _running_children = []
+            if _running_children:
                 out.update(skip_model=False, decision="run",
-                           reason=str(guard.get("reason") or ""))
-                run.notes.append("研究未尽 ⇒ 不交差：" + str(guard.get("reason") or ""))
+                           reason=(f"它要求等任意计时器返回，但名下还有 {len(_running_children)} "
+                                   f"个在跑的下级（{'、'.join(_running_children[:4])}）"
+                                   "⇒ 不是「无事可做」：先给它一拍（挂表 / 轮查 / 收口）"))
+                run.notes.append("名下还有在跑的下级 ⇒ 不交差："
+                                 + "、".join(_running_children[:4]))
             else:
-                self._arm_lifeline_once()
-                out.update(skip_model=True, decision="handoff",
-                           reason=("它要求等任意计时器返回，而一条计时器都没有 ⇒ "
-                                   "无事可做且无计时器 ⇒ 交差（向父代理报告）"))
-                run.park["handoff_turns"] = int(run.park.get("handoff_turns") or 0) + 1
+                # 兜底表在这一档也挂一次（幂等重复）：起跑处已经挂过（每号一条），这里是
+                # "这一趟要静默了"那一刻的确认 —— 已有 ⇒ `skipped="already"`，改前语义
+                # （交差那一刻保证盘上有一条）一个字没丢。2026-10-29 两次挂死的原因不是
+                # "起跑处挂"，而是 `clock.wait_any` 的 `pending` 把兜底表数成了在等的表
+                # （见 `_wait_any_reading`）与"活跃期叫醒自己"（见 `loop_is_live`）。
+                #
+                # 「研究未尽」先挡：研究没做完时，"无事可做 ⇒ 交差"会把整盘活静默地放掉。
+                # 这一档只把交差换成"排动作"，
+                # 不新造任何终止态。
+                guard = self._research_guard(step=step, run=run, reading=research,
+                                             tree=tree)
+                self._note_research_gate(out, guard)
+                if guard.get("blocked"):
+                    out.update(skip_model=False, decision="run",
+                               reason=str(guard.get("reason") or ""))
+                    run.notes.append("研究未尽 ⇒ 不交差：" + str(guard.get("reason") or ""))
+                else:
+                    self._arm_lifeline_once()
+                    out.update(skip_model=True, decision="handoff",
+                               reason=("它要求等任意计时器返回，而一条计时器都没有 ⇒ "
+                                       "无事可做且无计时器 ⇒ 交差（向父代理报告）"))
+                    run.park["handoff_turns"] = int(run.park.get("handoff_turns") or 0) + 1
         elif wakes["park"] and not wakes["timed"]:
             # ③ 这一拍消费到的是"等谁"的唤醒：内容已进上下文，下一拍再问
             reason = str(wakes["park"][-1].get("woke_reason") or "")
