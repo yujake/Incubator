@@ -5157,10 +5157,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # 在这里早退会把"还欠一签"说成"已经有了"。
         _dup_same_kind = (_dup_row is not None
                           and str(_dup_row.get("kind") or "") == str(kind_now or ""))
-        _dup_same_body = (not str(proof_text or "").strip()
-                          or (_dup_row is not None and str(proof_text or "").strip()
-                              == str(_dup_row.get("proof_text") or "").strip()))
-        if _dup_row is not None and _dup_same_kind and _dup_same_body:
+        _dup_same_body = (_dup_row is not None
+                          and str(proof_text or "").strip()
+                          == str(_dup_row.get("proof_text") or "").strip())
+        # 还要求"这一笔不带任何新的内容来源"：给了稿路径 / 证明清单 / 数值证据的那几档
+        # 是「更新」在册行（把签过的稿收进来、换读数），不是纯重复登记。
+        _dup_no_new_content = (not str(proof_manuscript or "").strip()
+                               and not (proofs or []))
+        if _dup_row is not None and _dup_same_kind and _dup_same_body and _dup_no_new_content:
             return _refuse(
                 "duplicate_statement",
                 "同一条命题（按规范化后的 statement_full 比）已在册 ⇒ 这次没有新建行；"

@@ -274,7 +274,13 @@ class StatementMixin:
         # 调用方照着补签再交一次还是被拒（它要的答案是「不用再交」）。
         # 判据只有一处（`statementledger.duplicate_hits`，与事务里那一档同一把尺）；
         # 合并支（`merge=True`）照旧先合并，不在这里早退。
-        if body.get("merge") is not True and not force_new:
+        # 只有"纯重复登记"才早退：这一笔既没带新的证明正文、也没带数值证据 / 依赖面 /
+        # 稿路径（那几档是**更新**在册行，必须继续往下走）。判据只有一处
+        # （`statementledger.duplicate_hits`，与事务里那一档同一把尺）。
+        _payload_has_content = any(
+            body.get(_k) for _k in ("proof_text", "numeric_evidence", "dependencies",
+                                    "manuscript_path", "proofs"))
+        if body.get("merge") is not True and not force_new and not _payload_has_content:
             _dup_row = (_SL.duplicate_hits(self.store.rows("statements"),
                                            text=full).get("hits") or [None])[0]
             if _dup_row is not None:
