@@ -17,48 +17,6 @@ from .. import manuscriptintake as _MI
 #: 与 `manuscriptintake.INGEST_MODES` 同一份口径（不各写各的）。
 INGEST_MODES: tuple[str, ...] = _MI.INGEST_MODES
 
-#: 「几乎同一份正文」的相似度门槛：规范化之后 `difflib` 比到这个数就算同一份。
-#: 0.90 是从真机 p4 量出来的：被 B 优化后顶替掉的 F 稿落在 0.905–1.000，
-#: 而真正不同的两份证明落在 0.09–0.14；中间没有样本，取离两侧都远的 0.90。
-NEARLY_SAME_RATIO = 0.90
-
-
-def nearly_same_proof(text: Any, existing: Any) -> bool:
-    """两份证明正文是不是「几乎同一份」（只用来决定要不要新开一条证明路径）。"""
-    import difflib
-
-    def _norm(value: Any) -> str:
-        lines = [line.rstrip() for line in str(value or "").strip().splitlines()]
-        return "\n".join(lines)
-
-    a, b = _norm(existing), _norm(text)
-    if not a or not b:
-        return False
-    if a == b:
-        return True
-    return difflib.SequenceMatcher(None, a, b).ratio() >= NEARLY_SAME_RATIO
-
-
-
-def _path_group_parameter(value: Any, mode: str) -> tuple[int, str, str]:
-    """`path_group` 参数面 ⇒ `(路径号, 受控码, 人话)`（码空 = 过关）。
-
-    只在 `mode=apply` 的优化线上收：它点名的是一条已存在的路径，回填才用得上；
-    预览 / 登记没有「换第 N 份」这件事。`0` = 老调用面（不提路径）。
-    """
-    try:
-        named = int(value or 0)
-    except (TypeError, ValueError):
-        return 0, "bad_path_group", f"`path_group` 必须是整数（收到 {value!r}）"
-    if named < 0:
-        return 0, "bad_path_group", f"`path_group` 必须 >= 0（收到 {named}）"
-    if named >= 1 and mode != "apply":
-        return named, "path_group_not_allowed_for_mode", (
-            "`path_group` 只在 `mode=apply` 的优化线上收：它点名的是一条已存在的"
-            "路径，回填才用得上；预览 / 登记没有「换第 N 份」这件事")
-    return named, "", ""
-
-
 def _ingested_statement_id(out: Mapping[str, Any]) -> str:
     """这一笔收录落在哪一条命题上（登记支 `register` / 回填支 `target` 各一格）。
 
@@ -449,23 +407,7 @@ class _IngestManuscript:
         if not reading:
             reading = self._proof_path_reading(
                 stmt_id=target, row=row, manuscript_path=rel, proof_text=value)
-        if not bool(reading.get("same_proof")):
-            return True
-        # 2026-12-03（真机 `paper-rewrite-4` 的 9 条收录义务）：签行说"这一份稿是第 N 条路径"，
-        # 而 `statements.manuscripts[N]` 已经被「另一份稿」占着（真机：签行把
-        # `manuscripts/F/f-proof-000000.md` 记成 #p2，而册上 #2 是 `B/b-proof-000001.md`）。
-        # 那是两个号段各说了一套 —— 这一档不许按"同一份证明"处理（那会覆盖别人的号），
-        # 也不许拒（那一份真签就永远收不进来）；正路是「新开一条路径」，号由秘书分配。
-        no = int(reading.get("path_group") or 0)
-        occupied = str((row.get("manuscripts") or {}).get(str(no)) or "").strip().replace("\\", "/")
-        here = str(rel or "").strip().replace("\\", "/")
-        if no and occupied and occupied != here:
-            # 但"另一份稿的正文几乎一样"时不许新开路径：那是 B 优化后顶替掉的那一版
-            # （真机 p4：000113 的 F 稿与在册正文相似度 1.000；另三条 0.905–0.916 也都是
-            # B 优化后的同一份证明）。把被顶替的旧稿再放回来，会让册上多一份"看着不同、
-            # 其实同源"的证明 —— 业主 2026-12-03：「如果几乎一致，则拒是正确的」。
-            return not nearly_same_proof(value, str(row.get("proof_text") or ""))
-        return False
+        return not bool(reading.get("same_proof"))
 
     def _bind_ingested_claim(self, out: dict) -> dict:
         """收录落成之后：把这一笔认到的那一签绑到命题号上（回写 pending 台账行）。

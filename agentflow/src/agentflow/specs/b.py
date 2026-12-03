@@ -335,7 +335,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
             # 不读调用方这一格。
             "reason": {**_S, "description": "可选：一句话说明这一笔为什么录（落进返回值的 `caller_reason`，不参与判据）"},
             # 2026-11-21（PA2 规矩 2）：`path_group` 是实现的真形参（`agent_b/ingest_manuscript.py`
-            # 的 `_path_group_parameter` 为它写了两个受控码），也是提示词在教的优化线坐标
+            # 的入口参数校验为它写了两个受控码），也是提示词在教的优化线坐标
             # （`b_ingest_policy.STAGE_TWO_DUTY` 与 `closing._optimization_next_step` 都点名它），
             # 但声明面此前漏了它 ⇒ 经参数门（`conductor._check_params` → `validate_params`，
             # `additionalProperties: False`）照提示词写会被判未声明键。补声明，不改实现。

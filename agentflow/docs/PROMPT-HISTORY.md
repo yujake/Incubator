@@ -3446,7 +3446,7 @@
 #:   ② A 的 `run_once` 声明面漏了实现的真形参 `request_ids`（`AgentA.run_once(*,
 #:      request_ids=None)` 用它点名认领哪些委托；产品自己的收工门拒信在教它）⇒ 经参数门
 #:      照拒信写会被判未声明键。补声明（`specs/a.py` 的 `ACTIONS`）。
-#:   ③ B 的 `ingest_manuscript` 声明面漏了实现的真形参 `path_group`（`_path_group_parameter`
+#:   ③ B 的 `ingest_manuscript` 声明面漏了实现的真形参 `path_group`（收录入口那个参数校验
 #:      给它写了 `path_not_found` / `path_mismatch` 两个受控码，提示词与
 #:      `closing._optimization_next_step` 都在点名它）⇒ 补声明（`specs/b.py` 的 `ACTIONS`）。
 #:   ④ 假闸：B 的 policy 与 `b_ingest_policy` 教「受控拒 `manuscript_points_elsewhere`」，
