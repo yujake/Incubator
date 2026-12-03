@@ -400,3 +400,10 @@ lagrange-ws/
 lagrange-ws2/
 g96/
 g336/
+
+# 10. 用户投料 `tasks/`
+#     为什么：`D:\Incubator\tasks\` 是业主放"待跑题目"的地方（PDF 原件），
+#     属于**输入数据**而不是产品源码；它会随每次任务增删。
+#     不忽略的后果：`tests/test_clean_invariant.py::test_the_repo_root_has_no_untracked_directory`
+#     会把仓根的 `tasks/` 判成"散在仓根的临时目录"（实测 2026-12-03 变红）。
+/tasks/

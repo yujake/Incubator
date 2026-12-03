@@ -15,7 +15,7 @@ import pathlib
 import re
 from typing import Any
 
-from .sessions import session_id as _SID
+from . import sessions as _SESS
 
 _RUN_SID_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
@@ -65,12 +65,14 @@ def resolve_sid(root: Any, sid: str | None = None) -> tuple[str, str]:
     given = str(sid or "").strip()
     if given:
         return given, ""
-    sids, why = running_sids(root)
+    # 经 `sessions` 那个名字取（调用方 / 探针打桩的是 `SS.running_sids`，
+    # 直接调本模块的同名函数会让打桩失效 —— 实现在哪一处只有一份，入口保持可打桩）。
+    sids, why = _SESS.running_sids(root)
     if why:
-        return _SID(), why
+        return _SESS.session_id(), why
     if len(sids) == 1:
         return sids[0], ""
     if not sids:
-        return _SID(), ""
+        return _SESS.session_id(), ""
     return "", ("同时有 %d 场会话在跑（%s）：缺省不知道该写进哪一场，请显式给 `--sid`"
                 % (len(sids), "、".join(sids)))
