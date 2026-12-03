@@ -5143,6 +5143,31 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 # 差别只在"这里不再拒收，而是替它把理由写实"）。
                 quote_reason = "证明还没做完 / 未核到 ⇒ 这一行按待办挂着（等级现算是『猜想』）"
 
+        # ---- 逐字相同的重交先认重复（2026-12-03 走查）：纯表读、免模型，排在签闸之前 ----
+        #
+        # 为什么顺序要紧：B-3 的签闸问的是「这一份正文有没有 V 的签」。同一份正文再交一次
+        # 时它早就在册了 —— 先撞签闸会把「已经有了」拒成「还欠一签」，调用方照着补签再交
+        # 一次还是被拒（它要的答案是「不用再交」）。
+        # 判据只有一处（`statementledger.duplicate_hits`，与事务里那一档同一把尺）；
+        # 合并支照旧先合并（`merge` 的早退在更上面）。
+        _dup_row = (SL.duplicate_hits(self.store.rows("statements"),
+                                      text=full).get("hits") or [None])[0]
+        # 只有"连档位与正文都一样"才算重复读数：档位更高（猜想 → 定理）是升级请求，
+        # 正文不同是新的一份证明 —— 那两档必须继续往下走（它们要的是 V 的签），
+        # 在这里早退会把"还欠一签"说成"已经有了"。
+        _dup_same_kind = (_dup_row is not None
+                          and str(_dup_row.get("kind") or "") == str(kind_now or ""))
+        _dup_same_body = (not str(proof_text or "").strip()
+                          or (_dup_row is not None and str(proof_text or "").strip()
+                              == str(_dup_row.get("proof_text") or "").strip()))
+        if _dup_row is not None and _dup_same_kind and _dup_same_body:
+            return _refuse(
+                "duplicate_statement",
+                "同一条命题（按规范化后的 statement_full 比）已在册 ⇒ 这次没有新建行；"
+                "要引用它请用返回的 stmt_id。同一命题的第 2 份及以后的证明走 "
+                "`proofs=[{proof_no: N, text: …}]`（`#p1` 是行上的 `proof_text`）；"
+                "确实是另一条命题就把差异写进 `statement_full`。",
+                stmt_id=str(_dup_row.get("stmt_id") or ""), duplicate=True)
         # ---- B-3（后半）：自产的定理级命题要先过 V。
         #
         # 位置为什么在这里：来源 / 正文 / 证明清单 / 三态都定稿了（上面那几级会把

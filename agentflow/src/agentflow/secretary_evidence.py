@@ -475,19 +475,8 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
             continue
         if not _VR.row_signable(item):
             continue
-        # 2026-12-03（真机 `paper-rewrite-4` 的零收录根因）：载体在这一族行上有两个写法
-        # —— 在册行写 `manuscript`，`verifications/pending/<sha>.jsonl` 那一支写
-        # `object_path`（V 审的那份文件）。旧读法只认 `manuscript`，于是"V 拿稿审、签落在
-        # pending"的那 9 条在登记闸里永远没有载体（B 报零收录）。
-        # 判据仍是"载体必须是一份 `manuscripts/` 下的稿"：`object_path` 指到别处
-        # （实验程序 / 报告）一律不认。
-        carrier = str(item.get("manuscript") or "").strip().replace("\\", "/")
-        if not carrier:
-            maybe = str(item.get("object_path") or "").strip().replace("\\", "/")
-            if maybe.startswith("manuscripts/"):
-                carrier = maybe
         one = {"verification_id": str(item.get("verification_id") or ""),
-               "manuscript": carrier,
+               "manuscript": str(item.get("manuscript") or ""),
                "at": str(item.get("at") or "")}
         any_cover.append(one)
         if one["manuscript"]:

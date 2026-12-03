@@ -22,6 +22,7 @@ from __future__ import annotations
 from . import refusals as R
 from . import schema as S
 from . import statementbody as _SB
+from . import statementledger as _SL
 from typing import Mapping
 
 from .secretary_decl import (  # noqa: F401 — 这些名字由 secretary_decl 定义
@@ -266,6 +267,22 @@ class StatementMixin:
         if _semantic_refusal:
             out.update(**_semantic_refusal)
             return out
+        # ---- 逐字相同的重交先认重复（2026-12-03 走查）：纯表读、免模型，排在正文闸之前 ----
+        #
+        # 为什么顺序要紧：正文闸问的是「这一份正文有没有一份盖住它的手稿签」。同一份正文
+        # 再交一次时它早就在册了 —— 先撞正文闸，会把「已经有了」拒成「缺一份签」，
+        # 调用方照着补签再交一次还是被拒（它要的答案是「不用再交」）。
+        # 判据只有一处（`statementledger.duplicate_hits`，与事务里那一档同一把尺）；
+        # 合并支（`merge=True`）照旧先合并，不在这里早退。
+        if body.get("merge") is not True and not force_new:
+            _dup_row = (_SL.duplicate_hits(self.store.rows("statements"),
+                                           text=full).get("hits") or [None])[0]
+            if _dup_row is not None:
+                out.update(checked=True, created=False, duplicate=True,
+                           stmt_id=str(_dup_row.get("stmt_id") or ""),
+                           reason=("同一条命题（按规范化后的 statement_full 比）已在册 ⇒ "
+                                   "这次没有新建行；要引用它请用返回的 stmt_id"))
+                return out
         # ---- 出处档的词表 + 正文的手稿签承载：进事务之前的两道闸。
         #
         # 本体在 `_statement_body_gate`（拆出来只为让本方法留在 200 行以内）；

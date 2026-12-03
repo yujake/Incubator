@@ -2960,6 +2960,9 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 以及将来任何一族在写盘前问"这份稿是不是我的"），放进任何一个角色包都会让另外
     # 两条 import 一个角色模块；它也不该经工具面（那不是模型的动作，是写前的判据）。
     "signcarrier.py": ("V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态；判据 `test_sign_carrier_is_derived_from_the_manuscript`）"),
+    "sessionscurrent.py": ("缺省会话号的唯一解析口：按 runs/*-<sid>.pid 探活认正在跑的那一场，"
+                         "跨天不写错文件；多场同时在跑则空串 + 点名要 --sid。判据 "
+                         "test_session_id_follows_the_running_run"),
     "litrefs.py": ("一条命题（或一组）的依赖闭包里实际用到的在册文献：逐条给 `cited_by`（哪条命题引的）与 `via`（怎么走到）—— 参考文献的唯一机器来源；判据 `test_literature_citations_follow_the_chain`）"),
     "manuscriptown.py": ("读一份稿的 `产出者` 并判「这一笔写允不允许」：新建 / 本实例 / 不属于本实例（受控拒）/ 归属不明（受控拒，三态不折平）"),
     # 2026-11-30（收口 #91）：多证明路径号的两条判据从 `manuscriptpaths.py` 搬出，
