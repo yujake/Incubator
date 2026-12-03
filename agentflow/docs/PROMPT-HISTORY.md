@@ -4696,3 +4696,15 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 未变。
 
 本笔 = p362
+
+#: p362 → p363（2026-12-03）：参考文献改由证明链读数取
+
+- C 的 `proof_chain` 报告多一格 `literature_citations`：依赖闭包里实际用到的在册文献，
+  逐条给 `lit_id` / `title` / `cited_by`（哪条命题引的）/ `via`（从目标走过去的路径）。
+  实现 `litrefs.citation_chain`（三态：读不成 / 闭包里没有文献 / 有）。
+- C 的 policy 加一段：报告正文照这一格写「用到哪几篇、分别由哪条命题引」，不许自己从
+  `literature` 表里挑。
+- G 的 policy 加一段：参考文献从 `literature_citations` 取，只把 `cited_by` 非空的写进
+  `\bibitem`；`rows=[]` 时正文只保留背景性引用并写明原因。
+- 现场：真机 `paper-rewrite-4` 的 126 条依赖边一条都不指向文献（`source_lit_id` 全空），
+  G 从 6 行文献表里挑了 3 条 —— 与正文真正用到谁无关。

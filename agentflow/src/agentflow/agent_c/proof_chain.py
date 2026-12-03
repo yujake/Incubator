@@ -51,6 +51,7 @@ from ._support import Any, Mapping, Sequence
 # "台账上是第 2 条证明、读出来是第 1 条"这种错没有任何东西会报（业主 2026-10-22）。
 from .. import proofloc as _PL  # noqa: E402
 # 命题台账的查口：全表→索引只留一处实现（`statementledger.index_by_id`）。
+from .. import litrefs as _LR
 from .. import statementledger as SL  # noqa: E402
 # 历史概念行上那个哨兵（唯一出处是 `migrate_concepts.PRIMITIVE_PROOF`）。
 # 读侧仍认它（不动历史）：迁移折出来的老概念、以及 2026-10-21 之前写进来的那些行，
@@ -74,6 +75,12 @@ from .proof_path import (  # noqa: E402
 #: 走到根就算完的两种 `kind`（第三种是 `lit:` 行本身，第四种是 `exp:` 穷举实验，
 #: 两者都在 `_DepGraph.is_root` 里判）。
 _PROOF_KINDS = ("proof",)
+
+
+def _lit_citations(store, targets):
+    """依赖闭包里的在册文献（`litrefs` 唯一实现；读不成返回 checked=False）。"""
+    return _LR.citation_chain(store, targets)
+
 
 
 def _bad_tail_warnings(graph: "_DepGraph") -> list[str]:
@@ -434,6 +441,11 @@ class _ProofChain:
             "node": {"stmt_id": node["stmt_id"], "kind": node.get("kind"),
                      "label": node.get("label")},
             "groups": groups_out, "groups_total": len(groups_out),
+            # 2026-12-03（业主：「证明链里写明依赖的文献，并标注哪条命题引了谁」）：
+            # 这条链的依赖闭包里实际用到哪些在册文献，逐条给 `cited_by`（哪条命题引的）
+            # 与 `via`（从目标走到它的路径）。G 写参考文献时读这一格，不再从
+            # `literature` 表里挑 —— 那一趟它挑了 3 条，而正文与它们没有依赖关系。
+            "literature_citations": _lit_citations(self.store, [node["stmt_id"]]),
             "best_group": best["group"] if best else None,
             "best_proof_no": (best.get("proof_no") or 1) if best else None,
             # 三态：`closed` 只在一组可行分支真的走到根时为 True；`unknown` 是

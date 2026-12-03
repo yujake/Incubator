@@ -2961,6 +2961,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 两条 import 一个角色模块；它也不该经工具面（那不是模型的动作，是写前的判据）。
     "orphanclaims.py": ("父代理落终态时把它名下从没被领走的子任务一并作废（收工门 `retire 不干净` 的根因；判据 `test_parent_leaves_no_unclaimed_children`）"),
     "signcarrier.py": ("V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态；判据 `test_sign_carrier_is_derived_from_the_manuscript`）"),
+    "litrefs.py": ("一条命题（或一组）的依赖闭包里实际用到的在册文献：逐条给 `cited_by`（哪条命题引的）与 `via`（怎么走到）—— 参考文献的唯一机器来源；判据 `test_literature_citations_follow_the_chain`）"),
     "manuscriptown.py": ("读一份稿的 `产出者` 并判「这一笔写允不允许」：新建 / 本实例 / 不属于本实例（受控拒）/ 归属不明（受控拒，三态不折平）"),
     # 2026-11-30（收口 #91）：多证明路径号的两条判据从 `manuscriptpaths.py` 搬出，
     # 为把那份文件挡回 800 行软基线（业主口径：线一格不许抬）。为什么仍留在顶层：
