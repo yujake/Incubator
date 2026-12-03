@@ -552,14 +552,9 @@ def _plan_proof(reading: Mapping[str, Any], row: Mapping[str, Any],
         return _planned(reading, PLAN_KEPT, writable=True,
                         reason="conflict=keep：保留台账现值，跳过这一格")
     if conflict == "refuse":
-        # 2026-12-03（业主：「相似度一直是 llm 判的…相似度不必落具体值，直接执行动作」）：
-        # 框架不判"是不是同一份证明"（那要读两边正文），只把两条出路摆出来：
-        # 同一份 ⇒ keep / 不必再收；另一条证明路径 ⇒ `new_proof=true` 重交。
         return _refused(reading, True, CODE_PROOF_EXISTS,
-                        "台账已有另一份正文。框架不替你判这两份是不是同一份证明："
-                        "**同一份**（册上那份正是这一份优化后的稿）⇒ 给 `conflict=keep` 或不再收；"
-                        "**另一条证明路径** ⇒ 带 `new_proof=true` 重交（分配新证明号、原有各份不动）。"
-                        "要覆盖给 overwrite、不想判就跳过给 keep。")
+                        "台账已有另一份正文；要覆盖给 overwrite、要追加给 append、"
+                        "要跳过给 keep（默认拒）")
     return _planned(reading, PLAN_FILLED, writable=True,
                     reason=("conflict=overwrite：覆盖这一格（旧正文进 proof_history、"
                             "旧签现算成 stale；签闸仍由接线后的写口判）"))

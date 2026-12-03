@@ -328,11 +328,6 @@ ACTIONS: tuple[ActionSpec, ...] = (
             "mode": {"type": "string", "enum": list(_MI.INGEST_MODES),
                      "description": "`preview`=只提取+预检、零写入；`apply`=按格回填在册行；`register`=登记新命题（继承按手稿路径收录那条路）"},
             "if_match_proof_sha256": {**_S, "description": "可选（并发纪律）：我以为这一行现在的正文 sha；不符 ⇒ 受控拒 `stale_target`"},
-            # 2026-12-03（业主：「相似度一直是 llm 判的…相似度不必落具体值，直接执行动作」）：
-            # 同一命题要不要**新开一条证明路径**由 B 自己判（它读得到两边正文与占用情况），
-            # 框架只执行它的决定、不给相似度分数、不设阈值。
-            "new_proof": {"type": "boolean",
-                          "description": "可选：你判断这一份正文是**另一条证明路径**（不是被顶替的同一份）时给 true ⇒ 框架分配新证明号、原有各份一个字节不动；不给而目标号已被另一份稿占着 ⇒ 受控拒并列出两边的稿/正文首行，让你判"},
             # 2026-11-20（提示词对齐）：改前这句写「只进读数与台账 note」，而实现
             # 一次都没读过这个形参（传了等于没传）。现在它真的落进返回值的
             # `caller_reason`（`ingest_manuscript.py` 的入口第一笔），措辞跟着改成实现

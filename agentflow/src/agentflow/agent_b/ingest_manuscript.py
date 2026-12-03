@@ -17,6 +17,29 @@ from .. import manuscriptintake as _MI
 #: 与 `manuscriptintake.INGEST_MODES` 同一份口径（不各写各的）。
 INGEST_MODES: tuple[str, ...] = _MI.INGEST_MODES
 
+#: 「几乎同一份正文」的相似度门槛：规范化之后 `difflib` 比到这个数就算同一份。
+#: 0.90 是从真机 p4 量出来的：被 B 优化后顶替掉的 F 稿落在 0.905–1.000，
+#: 而真正不同的两份证明落在 0.09–0.14；中间没有样本，取离两侧都远的 0.90。
+NEARLY_SAME_RATIO = 0.90
+
+
+def nearly_same_proof(text: Any, existing: Any) -> bool:
+    """两份证明正文是不是「几乎同一份」（只用来决定要不要新开一条证明路径）。"""
+    import difflib
+
+    def _norm(value: Any) -> str:
+        lines = [line.rstrip() for line in str(value or "").strip().splitlines()]
+        return "\n".join(lines)
+
+    a, b = _norm(existing), _norm(text)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    return difflib.SequenceMatcher(None, a, b).ratio() >= NEARLY_SAME_RATIO
+
+
+
 def _path_group_parameter(value: Any, mode: str) -> tuple[int, str, str]:
     """`path_group` 参数面 ⇒ `(路径号, 受控码, 人话)`（码空 = 过关）。
 
@@ -55,7 +78,6 @@ class _IngestManuscript:
     def ingest_manuscript(self, *, manuscript: str, target_stmt_id: str = "",
                           cells: Sequence[str] = (), conflict: str = "refuse",
                           mode: str = "apply", proof_no: Any = None,
-                          new_proof: bool = False,
                           path_group: int = 0,
                           if_match_proof_sha256: str = "", reason: str = "",
                           provenance: Any = None) -> dict:
@@ -314,7 +336,7 @@ class _IngestManuscript:
     def _ingest_plan(self, row: Mapping | None, got_cells: Mapping, *,
                      conflict: str, family: str, target: str, rel: str,
                      requested: Sequence[str], out: dict, named_path: int,
-                     want_no: int, mode: str, new_proof: bool = False) -> dict:
+                     want_no: int, mode: str) -> dict:
         """计划 + 逐格回执 + I1/I2 不变量（返回 `{"plan": …}` 或 `{"fail": 受控拒}`）。"""
         #: 优化线：计划按"覆盖这一格"走（它不分配号、也不比对号）；号由秘书核、
         #: 能不能换由写口按新正文的 V 签判。登记线的冲突矩阵逐字不变。
@@ -329,8 +351,7 @@ class _IngestManuscript:
             row, got_cells, plan_conflict, family=family,
             proof_no=(1 if named_path else int(want_no or 1)),
             append_new_path=(False if named_path else self._ingest_new_proof_path(
-                mode=mode, row=row, target=target, rel=rel, got_cells=got_cells,
-                new_proof=new_proof)),
+                mode=mode, row=row, target=target, rel=rel, got_cells=got_cells)),
             definition_supplement=len(_supp.get("rows") or []))
         cells_out = self._ingest_plan_cells(plan, requested)
         if "dependencies" in cells_out:
@@ -412,8 +433,7 @@ class _IngestManuscript:
 
     def _ingest_new_proof_path(self, *, mode: str, row: Mapping, target: str,
                                rel: str, got_cells: Mapping,
-                               path_reading: Mapping | None = None,
-                               new_proof: bool = False) -> bool:
+                               path_reading: Mapping | None = None) -> bool:
         """这一份是同一命题的另一条证明路径吗（换了稿 / 换了正文）？
 
         判据与登记那一支同一处（`_proof_path_reading`：同一份稿改正文 ⇒ 改稿；
@@ -439,12 +459,12 @@ class _IngestManuscript:
         no = int(reading.get("path_group") or 0)
         occupied = str((row.get("manuscripts") or {}).get(str(no)) or "").strip().replace("\\", "/")
         here = str(rel or "").strip().replace("\\", "/")
-        if new_proof:
-            # 业主 2026-12-03：「相似度一直是 llm 判的…相似度不必落具体值，直接执行动作」。
-            # 「这是不是另一份证明」由 B 读完两边正文自己判；框架只执行它的决定，不算分。
-            return True
         if no and occupied and occupied != here:
-            return True
+            # 但"另一份稿的正文几乎一样"时不许新开路径：那是 B 优化后顶替掉的那一版
+            # （真机 p4：000113 的 F 稿与在册正文相似度 1.000；另三条 0.905–0.916 也都是
+            # B 优化后的同一份证明）。把被顶替的旧稿再放回来，会让册上多一份"看着不同、
+            # 其实同源"的证明 —— 业主 2026-12-03：「如果几乎一致，则拒是正确的」。
+            return not nearly_same_proof(value, str(row.get("proof_text") or ""))
         return False
 
     def _bind_ingested_claim(self, out: dict) -> dict:
