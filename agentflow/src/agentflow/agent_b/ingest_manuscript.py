@@ -427,7 +427,19 @@ class _IngestManuscript:
         if not reading:
             reading = self._proof_path_reading(
                 stmt_id=target, row=row, manuscript_path=rel, proof_text=value)
-        return not bool(reading.get("same_proof"))
+        if not bool(reading.get("same_proof")):
+            return True
+        # 2026-12-03（真机 `paper-rewrite-4` 的 9 条收录义务）：签行说"这一份稿是第 N 条路径"，
+        # 而 `statements.manuscripts[N]` 已经被**另一份稿**占着（真机：签行把
+        # `manuscripts/F/f-proof-000000.md` 记成 #p2，而册上 #2 是 `B/b-proof-000001.md`）。
+        # 那是两个号段各说了一套 —— 这一档不许按"同一份证明"处理（那会覆盖别人的号），
+        # 也不许拒（那一份真签就永远收不进来）；正路是**新开一条路径**，号由秘书分配。
+        no = int(reading.get("path_group") or 0)
+        occupied = str((row.get("manuscripts") or {}).get(str(no)) or "").strip().replace("\\", "/")
+        here = str(rel or "").strip().replace("\\", "/")
+        if no and occupied and occupied != here:
+            return True
+        return False
 
     def _bind_ingested_claim(self, out: dict) -> dict:
         """收录落成之后：把这一笔认到的那一签绑到命题号上（回写 pending 台账行）。

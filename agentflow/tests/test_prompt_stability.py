@@ -2009,6 +2009,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p363", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p363（2026-12-03）：参考文献改由证明链读数取 —— C 的 proof_chain 多一格 literature_citations（lit_id / title / cited_by / via），C 与 G 两面各加一段；G 不再从 literature 表里挑；键集未变"},
+    {"version": "p364", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p364（2026-12-03）：依赖闭包按类别摆出来 —— 文献 / 数值证明（E 的穷举读数）/ 定义 / 自有命题，每条带 cited_by 与 via；C 的报告多一格 dependency_provenance，G 的参考文献与数值证据都从它取；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

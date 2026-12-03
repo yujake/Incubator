@@ -77,6 +77,12 @@ from .proof_path import (  # noqa: E402
 _PROOF_KINDS = ("proof",)
 
 
+def _prov(store, targets):
+    """依赖闭包按类别摆出来（`litrefs.provenance_chain` 唯一实现）。"""
+    return _LR.provenance_chain(store, targets)
+
+
+
 def _lit_citations(store, targets):
     """依赖闭包里的在册文献（`litrefs` 唯一实现；读不成返回 checked=False）。"""
     return _LR.citation_chain(store, targets)
@@ -446,6 +452,10 @@ class _ProofChain:
             # 与 `via`（从目标走到它的路径）。G 写参考文献时读这一格，不再从
             # `literature` 表里挑 —— 那一趟它挑了 3 条，而正文与它们没有依赖关系。
             "literature_citations": _lit_citations(self.store, [node["stmt_id"]]),
+            # 2026-12-03（业主：「依赖的文献、数值证明等等都要反映出来」）：一条链用到的东西
+            # 按类别摆出来 —— 文献 / 数值证明（E 的穷举读数）/ 定义 / 命题，每条带
+            # `cited_by`（哪条命题用的）与 `via`（从目标走过去的路径）。
+            "dependency_provenance": _prov(self.store, [node["stmt_id"]]),
             "best_group": best["group"] if best else None,
             "best_proof_no": (best.get("proof_no") or 1) if best else None,
             # 三态：`closed` 只在一组可行分支真的走到根时为 True；`unknown` 是

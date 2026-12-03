@@ -569,6 +569,11 @@ SPEC = AgentSpec(
             "**参考文献从证明链读数取，不要从 `literature` 表里挑**：C 的 `proof_chain` 报告里那一格 "
             "`literature_citations` 逐条给出 `lit_id` / `title` / `cited_by`（哪条命题引的）/ `via`（从你的结论走过去的路径）—— "
             "只把 `cited_by` 非空的写进 `\\bibitem`，并按 `via` 在正文相应位置放 `\\cite`。"
+            "**数值证明与定义也从同一格取**：`dependency_provenance` 把闭包按类别摆开 —— "
+            "`rows`（文献，写 `\cite`）、`experiments`（E 的穷举读数：正文里写「由附录 A 的数值证据支持」"
+            "并在 `MAPPING.json` 对应行填 `numeric_evidence`）、`definitions`（定义/概念，正文里按定义引用即可）、"
+            "`propositions`（自有命题，正文写「由 Theorem/Lemma 得」）。每一类都带 `cited_by`（哪条命题用的）"
+            "与 `via`（从你的结论走过去的路径）—— 按它摆放引用位置，不要凭印象。"
             "那一格是 `checked=false` ⇒ 没查成，先让 C 重出；是 `checked=true` 而 `rows=[]` ⇒ 这一组结论确实不依赖已入库文献，"
             "此时正文只保留背景性引用（引言里那几篇），并在交付说明里写明「结果章节不引文献，因为依赖闭包里没有在册文献」。",
             '引我们自己的命题要用 `stmt:<命题号>`：命题台账（`statements`）里的每一条都可以被正文断言引用，号就是那一行的 '

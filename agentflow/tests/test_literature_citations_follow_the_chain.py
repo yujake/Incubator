@@ -135,6 +135,37 @@ def test_e_the_proof_chain_report_carries_literature_citations(tmp_path):
     assert payload["literature_citations"]["checked"] is True, payload["literature_citations"]
 
 
+def test_h_a_numeric_proof_and_a_definition_are_reported(tmp_path):
+    """数值证明（exp 边）与定义（concept 节点）都要按类别出现，并带 `cited_by`。"""
+    from agentflow import store as ST1
+
+    st = _ws(tmp_path)
+    base_exp = _template("experiments")
+    for gone in ("voided_by", "voided_at", "void_reason", "void_reason_code", "voided_code_to"):
+        base_exp.pop(gone, None)
+    base_exp.update(exp_id="000001", claim="夹具：数值证据", status="active")
+    with st.tx("experiments", actor="test", note="fixture") as tx:
+        tx.upsert("experiments", base_exp)
+    base_dep = _template("dependencies")
+    with st.tx("dependencies", actor="test", note="fixture") as tx:
+        row = dict(base_dep)
+        row.update(dep_id="000003", used_by="000030", source_experiment_id="000001",
+                   kind="experiment", status="closed", label="exp:000001")
+        row.pop("source_stmt_id", None)
+        tx.upsert("dependencies", row)
+    got = LR_provenance(st, ["000030"])
+    assert got["checked"] is True, got
+    assert [e["exp_id"] for e in got["experiments"]] == ["000001"], got["experiments"]
+    assert got["experiments"][0]["cited_by"] == ["000030"], got["experiments"]
+    assert "000010" in [d["stmt_id"] for d in got["definitions"]], got["definitions"]
+
+
+def LR_provenance(store, targets):
+    from agentflow import litrefs as LR
+
+    return LR.provenance_chain(store, targets)
+
+
 def test_f_both_faces_say_where_the_references_come_from():
     from agentflow import agent_prompts as AP
     from agentflow.tools import build_registry
@@ -143,6 +174,7 @@ def test_f_both_faces_say_where_the_references_come_from():
     for role in ("C", "G"):
         text = AP.system_prompt(role, registry=reg)
         assert "literature_citations" in text, role
+        assert "dependency_provenance" in text, role
         assert "cited_by" in text, role
 
 

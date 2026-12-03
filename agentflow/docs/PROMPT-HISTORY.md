@@ -4708,3 +4708,14 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
   `\bibitem`；`rows=[]` 时正文只保留背景性引用并写明原因。
 - 现场：真机 `paper-rewrite-4` 的 126 条依赖边一条都不指向文献（`source_lit_id` 全空），
   G 从 6 行文献表里挑了 3 条 —— 与正文真正用到谁无关。
+
+#: p363 → p364（2026-12-03）：依赖闭包按类别摆出来（文献 / 数值证明 / 定义 / 命题）
+
+业主逐字：「依赖的文献、数值证明等等都要反映出来」。
+
+- `litrefs.provenance_chain`：沿 `dependencies` 走闭包，按另一端分四类 —— `rows`（文献）、
+  `experiments`（E 的穷举读数，数值证明）、`definitions`（concept 节点）、`propositions`（其余命题），
+  每条带 `cited_by`（哪条命题用的）与 `via`（从目标走过去的路径）；不在册文献进 `missing_lit`。
+- C 的 `proof_chain` 报告多一格 `dependency_provenance`（四类全摆），C 的 policy 要求报告里四类都写。
+- G 的 policy：参考文献取 `literature_citations`；数值证据、定义、自有命题取 `dependency_provenance`
+  对应的那一格（数值证据还要在 `MAPPING.json` 对应行填 `numeric_evidence`）。
