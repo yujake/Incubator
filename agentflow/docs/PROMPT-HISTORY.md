@@ -4719,3 +4719,12 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 - C 的 `proof_chain` 报告多一格 `dependency_provenance`（四类全摆），C 的 policy 要求报告里四类都写。
 - G 的 policy：参考文献取 `literature_citations`；数值证据、定义、自有命题取 `dependency_provenance`
   对应的那一格（数值证据还要在 `MAPPING.json` 对应行填 `numeric_evidence`）。
+
+#: p364 → p365（2026-12-03）：新开证明路径是 B 的判断，不是框架的分数
+
+业主逐字：「相似度一直都是 llm 判的，咋又成机械判了」／「相似度不必落具体值，直接执行动作」。
+
+- `own.ingest_manuscript` 多一个 `new_proof` 参数：你判断这一份正文是**另一条证明路径**
+  （不是被顶替的同一份）时给 `true`，框架分配新证明号、册上原有各份一个字节不动。
+- 占号时的拒信改成两条出路：同一份（册上那份正是这一份优化后的稿）⇒ `conflict=keep` 或不再收；
+  另一条路径 ⇒ 带 `new_proof=true` 重交。框架**不算相似度、不给分数、不设阈值**。

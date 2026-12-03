@@ -2012,6 +2012,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p364", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p364（2026-12-03）：依赖闭包按类别摆出来 —— 文献 / 数值证明（E 的穷举读数）/ 定义 / 自有命题，每条带 cited_by 与 via；C 的报告多一格 dependency_provenance，G 的参考文献与数值证据都从它取；键集未变"},
+    {"version": "p365", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p365（2026-12-03）：`own.ingest_manuscript` 多一个 `new_proof` 参数 —— 同一命题要不要新开一条证明路径由 B 判（框架不给相似度分数、不设阈值）；占号时的拒信把「同一份 ⇒ keep / 另一条路径 ⇒ new_proof=true」两条出路写出来；键集未变"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

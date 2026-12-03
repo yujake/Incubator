@@ -59,7 +59,7 @@ class RuntimeRow:
 #
 # 键 = `projects.system_paths()` 现算出来的工作区相对路径（POSIX，无尾斜杠）。
 # 缺一项 => DescriptionMissing。`data/*.json` 那 16 张表不在这里：它们的文案由
-# `TABLE_PURPOSE` / `TABLE_WRITER` 加上 `schema.TABLES` 现算（见宿主 `_table_bullet`）。
+# `TABLE_PURPOSE` / `TABLE_WRITER` 加上 `schema.TABLES` 现算（见宿主的表条目渲染）。
 
 SYSTEM_NOTES: dict[str, Entry] = {
     "data": Entry(
