@@ -370,6 +370,24 @@ def _defect_refusal(store: Any, root: str, ref: str, basis: str, *,
                               "defect_manuscript": manuscript_rel,
                               "manuscript_owner": manuscript_owner,
                               "manuscript_proof_sha256": manuscript_sha}
+    # ---- 命题层缺陷：判词针对的是「命题本身」，正文换过不代表判词陈旧 ----------------
+    #
+    # 2026-12-04 真机 `projects/task-hw-loc-1` 的死锁：V 判 `defect_scope=statement`
+    # （命题第 (ii) 档的前提面缺一条），B 按提示改了稿并重落（正文 sha 变成新值），
+    # 然后再走"放弃这条命题"——被这里按 `abandon_defect_ref_stale` 拒（判词压的是旧 sha）。
+    # 同一时刻重送闸 `v_defect.statement_scope_gate` 又按
+    # `statement_scope_fault_unamended` 挡着重送（命题没被改过）⇒ 两条出口互相锁死：
+    # 90 分钟里 `statement_scope_fault_unamended` 19 次、`abandon_defect_ref_stale` 14 次。
+    #
+    # 口径：命题层缺陷说的是"这条命题不成立/前提面有洞"，它不随证明正文换版而失效；
+    # 而命题正文在册行上是只读的（改命题只能新登记 + 放弃旧的），所以"改没改过"由
+    # 重送闸那一格（`_statement_amend_history`）回答，不该拿证明的 sha 来回答。
+    # 其余各条（同一命题、那一行真存在、判词是有毛病/轴 fault）一条都不放宽。
+    _scope = str((row.get("secretary_judge") or {}).get("defect_scope")
+                 or row.get("defect_scope") or "").strip().lower()
+    detail["defect_scope"] = _scope
+    if _scope == "statement":
+        return detail, "", ""
     if not row_sha:
         return detail, "abandon_defect_ref_stale", (
             f"{ref} 这一行没有 `proof_sha256` ⇒ 说不出它审的是哪一份正文（没查成不许"
