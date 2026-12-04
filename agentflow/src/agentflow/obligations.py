@@ -327,6 +327,45 @@ def _addressed_task(store: Any, role: str, instance: str) -> dict[str, Any]:
     return _live_task_of(store, str(role or ""), str(instance))
 
 
+#: 命题的终态（放弃 / 推翻 / 被取代）：这三种状态下不再产生任何"重送"义务。
+#:
+#: 与 `v_defect.TERMINAL_AMEND_STATUSES` 同一份词表（那边判"重送闸放不放行"，
+#: 这边判"还要不要开一条待办"）；这里另存一份只为不在导入期造环。
+_TERMINAL_STATEMENT_STATUSES: tuple[str, ...] = ("abandoned", "refuted", "superseded")
+
+
+def statement_terminal(store: Any, statement_id: str) -> dict[str, Any]:
+    """这一条命题现在是不是终态（放弃 / 推翻 / 被取代）—— 三态，不折平。
+
+    业主口径（2026-12-04）：「放弃后应不再有重送义务」。放弃那一步会把名下开着的
+    重送项作废（`close_resubmits_for`），但「之后再有人拿旧稿送审」，V 判「有毛病」
+    时 `ensure_resubmit` 又会给它开一条新的待办 —— 于是"放弃"与"重送义务"重新绑上。
+    这一格就是那道前置判据：终态的命题，一条新义务都不开。
+
+    返回 `{"checked","status","terminal","why"}`：`checked=False` = 命题台账读不出来
+    （那时「不替它下结论」，调用方自己决定按哪边保守）。
+    """
+    out: dict[str, Any] = {"checked": False, "status": "", "terminal": False, "why": ""}
+    sid = str(statement_id or "").strip()
+    if not sid:
+        return out
+    rows, ok, why = _statements_reading(store)
+    if not ok:
+        out["why"] = why or "`statements` 读不出来"
+        return out
+    row = next((r for r in rows if str(r.get("stmt_id")) == sid), None)
+    if row is None:
+        out.update(checked=True, why=f"命题 {sid} 不在册 ⇒ 没有终态可言")
+        return out
+    status = str(row.get("status") or "")
+    out.update(checked=True, status=status,
+               terminal=status in _TERMINAL_STATEMENT_STATUSES,
+               why=(f"命题 {sid} 现在是 {status}：终态命题不再产生重送义务"
+                    if status in _TERMINAL_STATEMENT_STATUSES
+                    else f"命题 {sid} 现在是 {status}"))
+    return out
+
+
 def ensure_resubmit(*, store: Any, root: str | Path, label: str,
                     verification_id: str, detail: Mapping[str, Any], recipient: str,
                     role: str, depth: int, at: str = "") -> dict[str, Any]:
@@ -369,6 +408,17 @@ def ensure_resubmit(*, store: Any, root: str | Path, label: str,
         return out
     key = resubmit_key(label, sha)
     out["key"] = key
+    # ---- 终态命题：一条重送义务都不开（业主 2026-12-04 口径）----------------
+    #
+    # 「放弃后应不再有重送义务」——放弃那一步只作废「当时」名下的项；之后再有人拿
+    # 旧稿送审，这里若照旧开一条，等于把放弃的命题重新绑上义务（收工门又会读成欠账）。
+    # 台账读不出来时「不猜终态」：照旧往下走（宁可多开一条可收口的项，也不静默豁免）。
+    term = statement_terminal(store, sid)
+    if term.get("checked") and term.get("terminal"):
+        out.update(state="skipped",
+                   reason=(f"{term.get('why')} ⇒ 不开重送义务（放弃/推翻/被取代的命题"
+                           "不再欠任何人一次改稿）"))
+        return out
     cleared = resubmit_cleared(root=root, label=label, proof_sha=sha)
     if not cleared.get("checked"):
         out.update(state="skipped",
