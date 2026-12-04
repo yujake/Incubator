@@ -8764,21 +8764,6 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
             out["resubmit_items"] += 1
             if not owed:
                 continue
-            # ---- 终态命题：重送义务随之结束（业主 2026-12-04 裁定，禁改区改动）--------
-            #
-            # 设计原文（`obligations.py` 三族义务）已经写明「放弃原命题时这一项同时作废」，
-            # 但那只落在放弃那一步（`close_resubmits_for`）；板上若留着一条开口项（放弃前后
-            # 任一时点开出、或作废没走到），这一格会把它读成 open_owed ⇒ 收工门永远拦住，
-            # 而命题已经终态、这条义务再无收件人（业主原话：「放弃后应不再有重送义务」）。
-            # 判据只读命题行的 `status`（`obligations.statement_terminal`），读不出来不猜。
-            term = _OBL.statement_terminal(store, label)
-            if term.get("checked") and term.get("terminal"):
-                out["settled"].append({
-                    "task_id": item_id, "key": key, "label": label,
-                    "why": (f"{term.get('why')} ⇒ 这一条重送义务随命题结束"
-                            "（不是已收录，但也不再欠任何人）"),
-                    "matched_by": "statement_terminal"})
-                continue
             got = _OBL.resubmit_cleared(root=root, label=f"{label}#p1", proof_sha=sha)
             why = str(got.get("why") or "义务还在（还没有更新的干净「成立」）")
             out["open_owed"].append({
