@@ -224,9 +224,15 @@ def amend_reading(
              f"{reading['fingerprint_before'][:12]}… → "
              f"{reading['fingerprint_after'][:12]}…）⇒ 受控拒。"
              "这一笔不是由 V 的 finding 触发的（"
-             f"{trigger.get('why') or '台账里没有那一行'}）—— 改表述只有一条路：等 V 对"
-             "这一份正文说话，再过命题表述闸；而它是另一条新命题时走登记（换号），或者走"
-             "「放弃 + 换号」+ `math_error`。不要用挂证明改命题正文"),
+             f"{trigger.get('why') or '台账里没有那一行'}）。三条出路逐条说清，"
+             "别再照旧走第二条："
+             "（一）措辞只改写法、条件与结论都没变 ⇒ 保持原样、不要重登记 —— "
+             "重登记同一条命题会被 `duplicate_statement` 拒（秘书判「条件与结论一致」。"
+             "真机 eda 2026-12-04：B 在这一步连撞 18 次）；"
+             "（二）真要改措辞 ⇒ 先让 V 对命题本身说话（判 fault、`defect_scope=statement`），"
+             "再回来过命题表述闸（这道闸只认 fault 轴，不认「有毛病」三个字）；"
+             "（三）命题确有实质错误 ⇒ 走「放弃 + 换号」+ `math_error`（要有 fault 判词当 defect_ref）。"
+             "不要用挂证明改命题正文"),
             problems=["proposition_text_changed"])
     # ---- ② 过闸：判据本体只有一处（`Secretary.judge_proposition_form`） -------------
     if gate is None:
