@@ -209,7 +209,21 @@ REVIEW_STATES: tuple[str, ...] = ("signed", "holding", "stale", "rejected",
 #: `sign_statement`）与读数（`proof_review_gap` 的 checklist、`review_standing` 的
 #: `streak/need/streak_ok`）必须说同一个数。抄成三份之后，调一次口径就会留下两处
 #: 还按旧数算的暗门 —— 而那种暗门没有任何一条判据会报。
-SIGN_STREAK_NEED: int = 3
+def _resolve_sign_streak_need() -> int:
+    """现读发签门槛（2026-12-05 业主：「V 的三连判发签的 3 做成可设置的参数，取值 1/2/3」）。
+
+    读 `settings.sign_streak_need`（环境变量 `AGENTFLOW_SIGN_STREAK_NEED` 优先、
+    其次设置文件 `sign.streak_need`、都没有 ⇒ 3）。这一格在导入时求一次值，于是
+    `SIGN_STREAK_NEED` 仍是模块级 int —— 判据与读数继续读同一个数；换档要重开进程
+    （与 `lean_enabled` 一类开关同形）。读不成 / 值非法 ⇒ 原样抛出，不静默回退。
+    """
+    from .settings import sign_streak_need as _setting
+
+    return int(_setting())
+
+
+#: 见 `_resolve_sign_streak_need`：缺省 3（三连判），可经设置改 1 / 2 / 3。
+SIGN_STREAK_NEED: int = _resolve_sign_streak_need()
 
 
 #: 穷举型证据（E 那一档）的过审门槛（业主 2026-11-17 追加裁定）。

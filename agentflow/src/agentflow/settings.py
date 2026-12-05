@@ -485,6 +485,40 @@ def workspace_settings(path: str | Path | None = None, *,
     return _section("workspace", WORKSPACE_KEYS, path, env)
 
 
+def sign_streak_need(path: str | Path | None = None, *,
+                     env: Mapping[str, str] | None = None) -> int:
+    """V 那一签要几连判（业主 2026-12-05：可设 1 / 2 / 3，缺省 3）。
+
+    读法：环境变量 ``AGENTFLOW_SIGN_STREAK_NEED`` 优先，其次设置文件的
+    ``sign.streak_need``；都没有 ⇒ 3（这是改了三十来处判据的那个原值）。
+
+    取值只收 1 / 2 / 3 —— 别的值一律 ``ValueError``（这一格是"发不发签"的门槛，
+    写错一个数就是把某一份稿的签发放宽松或收紧，静默回退等于让错值隐形）。
+    三态读法：文件不存在 / 这一格没写 = "用缺省"，不是"没查成"。
+    """
+    raw: Any = None
+    source = "default"
+    env_map = env if env is not None else os.environ
+    if "AGENTFLOW_SIGN_STREAK_NEED" in env_map:
+        raw = str(env_map.get("AGENTFLOW_SIGN_STREAK_NEED") or "").strip()
+        source = "env"
+    if raw is None or raw == "":
+        got = load_settings(path, env=env)
+        section = got.get("sign") if isinstance(got, Mapping) else None
+        if isinstance(section, Mapping) and "streak_need" in section:
+            raw = section.get("streak_need")
+            source = "settings"
+    if raw is None or raw == "":
+        return 3
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        raise ValueError(f"sign.streak_need 必须是 1 / 2 / 3 之一（收到 {raw!r}，来源={source}）")
+    if value not in (1, 2, 3):
+        raise ValueError(f"sign.streak_need 必须是 1 / 2 / 3 之一（收到 {value}，来源={source}）")
+    return value
+
+
 def reconnect_settings(path: str | Path | None = None, *,
                        env: Mapping[str, str] | None = None) -> dict[str, str]:
     """`reconnect` 段：`base_sec` / `max_sec` / `total_sec`（缺的补空串）。
