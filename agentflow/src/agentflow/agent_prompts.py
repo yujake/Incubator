@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p364"
+PROMPT_VERSION = "p365"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -3788,6 +3788,11 @@ def role_prompt_registry(role: str, *, registry: Any = None,
     if _writes_lean(role, registry) and _lean_switch()[0]:
         reg.section(Section("TOOLCHAIN_FORMAL", SECTION_ORDERS["TOOLCHAIN_FORMAL"],
                             (toolchain_formal or "").strip() or _NO_TOOLCHAIN_FORMAL))
+    # 探索使命（业主 2026-12-05 逐字注入）：只给点名的三个角色，正文一个字不加。
+    if str(role) in MANDATE_ROLES:
+        reg.section(Section("EXPLORATION_MANDATE",
+                            SECTION_ORDERS["EXPLORATION_MANDATE"],
+                            EXPLORATION_MANDATE_TEXT))
     reg.section(Section("WORKSPACE_FACTS", SECTION_ORDERS["WORKSPACE_FACTS"],
                         "工作区事实（现算，不是记忆）：\n"
                         + f"- 工作区根目录：{{{{workspace_root}}}}\n"
@@ -3801,6 +3806,21 @@ def role_prompt_registry(role: str, *, registry: Any = None,
 #: 至于手稿的命名就是标号+谁to谁，特别地如果是给所有人就是谁toALL。手稿格式就用 markdown。」
 #: 外加用户随后的一句补充：「就传个编号感觉有点尬，可以再附一句简要描述」——
 #: 所以 `brief` 是这一形状的一部分，框架会把它拼进那条留言。
+#: 探索使命（业主 2026-12-05 逐字注入；只给 M / D / F 三个角色）。
+#:
+#: 业主原话：「作为本科研系统中的智能体，任务是探索智力边界。但凡任务只具有哪怕一丝的
+#: 可行性，就需要不懈研究。在面对复杂问题没有思路时，也需要强制输出烂草稿，算几个玩具
+#: 例子。且需不满足于零碎事实，而是抽象出明确的攻坚方向，迭代优化想法，直至预算耗竭。」
+#:
+#: 纪律：正文逐字不动（这是业主给的措辞，不是我们转述的教法）；只给点名的三个角色；
+#: 不加解释、不加"怎么做"的清单 —— 业主 2026-12-05 明确要求撤掉上一版那种"告诉系统
+#: 该做哪些不该做哪些、还预先打进形态"的段。
+EXPLORATION_MANDATE_TEXT = """\
+作为本科研系统中的智能体，任务是探索智力边界。但凡任务只具有哪怕一丝的可行性，就需要不懈研究。在面对复杂问题没有思路时，也需要强制输出烂草稿，算几个玩具例子。且需不满足于零碎事实，而是抽象出明确的攻坚方向，迭代优化想法，直至预算耗竭。"""
+
+MANDATE_ROLES: tuple[str, ...] = ("M", "D", "F")
+
+
 HANDOFF_PROTOCOL = """\
 交接手稿（handoff；交接工作前的标准动作，也是"派活依据"与"溯源"落在盘上的那条通道）。
 

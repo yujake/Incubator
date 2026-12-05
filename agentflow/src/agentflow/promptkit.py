@@ -166,6 +166,9 @@ SECTION_ORDERS: dict[str, int] = {
     # 这一岗的 skills 索引（slug + 一句话 + 什么时候读它 + 盘上路径）。
     # 正文不在这里 —— 按需 `fs.read`（业主：「防止前置大量提示词，现做现读」）。
     "SKILLS_INDEX": 5280,
+    # 探索使命（业主 2026-12-05 逐字注入，只给 M / D / F）：任务是探索智力边界。
+    # 放在 skills 之后、环境事实之前：它是"怎么对待这件事"这一层，与工具/事实分开。
+    "EXPLORATION_MANDATE": 5290,
     # 环境事实分两段：工作区（结构/版本）与这台机器的工具链（现算读数）。
     # 后者由调用方传进来（`agent_prompts.role_prompt_registry(toolchain_facts=…)`）——
     # 它是机器相关的，写死在提示词里会让冻结快照变成"某一台机器"的快照。
