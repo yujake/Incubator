@@ -419,14 +419,14 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.CMTiwRoB.js`（248054 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
+    `static/assets/index.DFMOMBhE.js`（248143 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
     （2026-12-02 17:5x/18:1x 实测 —— 读数接线路的前端重建：预算页加"前缀缓存命中"那一格
     （命中 token / 未命中 token / 命中率，三态：算不出来是 `null` 不是 0%）、证据链的
     档位列改读现算 `grade` 并把"没查成"与"未判"分开、实验表的 `evidence_kind` 标成
     「实验证据类型」（它不是命题的历史档）；百分比写法收进 `Money.formatRate`，
     页面里不再有 `toFixed`；`types.ts` 由 `emit_types` 重生成后 `tsc --noEmit` rc=0、
     `vite build` 一次成功（本路两次构建：`index.CCWqjw3w.js` 248038 B ⇒ 本支
-    `index.CMTiwRoB.js` 248054 B）；
+    `index.DFMOMBhE.js` 248143 B）；
     CSS 与上一版逐字节相同（`index.B3NiEIHt.css` 26876 B），JS 换名是因为页面代码变了。
     上一支是 2026-12-02 16:3x 读数审计路那次（`index.B0qItJTA.js` 247101 B：验收页把
     V 签义务四档摆上屏、长原话裁到 160 字（全文留在 `title` / 折叠里）、在飞页不再给

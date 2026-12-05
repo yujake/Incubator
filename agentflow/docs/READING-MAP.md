@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-01 SPLIT4 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **477 个 `.py`、371,769 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,472 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **477 个 `.py`、371,771 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,472 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1255,7 +1255,7 @@
 | `v_streak.py` | 270 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
 | `v_unverified.py` | 476 | 未审命题：在册 / pending 两路 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_vocab.py` | 461 | 词表与常量 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_vocab.py` | 475 | 词表与常量 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `refusalfault.py` | 413 | 拒信必须说真话：框架内部错误的分档、落库事实、诊断不丢、审计痕迹 | 第 3 层 · 工具面（GUARDFIX 新建；`tools/attack_tools.py` 的 `_guard` 与 `agent_f/step.py` 两处共用） |
 | `shared_policy.py` | 159 | 三条共用政策（时钟 / 看直接下级 / 撤板项）的唯一渲染来源；正文真身仍在 `specs/*.py`，本模块只把同一段取出来印一次 | 第 4 层 · 公共零件（`agent_prompts` 的 `SHARED_POLICY` 段；判据 `tests/test_shared_policy_blocks_are_rendered_once.py`） |
 | `read_usage.py` | 296 | 28 件 △ 里读数 / 自查 / 写口的用法唯一渲染来源（什么时候用 · 落到哪 · 被什么拒；同组只留一个主入口） | 第 3 层 · 工具面（`agent_prompts` 的 `READ_USAGE` 段，受众从 `registry.for_role` 现算） |

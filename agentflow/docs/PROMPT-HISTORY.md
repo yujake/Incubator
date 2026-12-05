@@ -4719,3 +4719,19 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 - C 的 `proof_chain` 报告多一格 `dependency_provenance`（四类全摆），C 的 policy 要求报告里四类都写。
 - G 的 policy：参考文献取 `literature_citations`；数值证据、定义、自有命题取 `dependency_provenance`
   对应的那一格（数值证据还要在 `MAPPING.json` 对应行填 `numeric_evidence`）。
+
+#: p364 → p365（2026-12-05）：M / D / F 加一条「探索使命」（业主逐字注入）
+
+业主逐字（并明确要求"不要写成该做哪些不该做哪些、不要预先打进形态"）：
+
+> 作为本科研系统中的智能体，任务是探索智力边界。但凡任务只具有哪怕一丝的可行性，就需要不懈研究。
+> 在面对复杂问题没有思路时，也需要强制输出烂草稿，算几个玩具例子。且需不满足于零碎事实，
+> 而是抽象出明确的攻坚方向，迭代优化想法，直至预算耗竭。
+
+- 落点：`agent_prompts.EXPLORATION_MANDATE_TEXT`（正文逐字、一个字未加），只对
+  `MANDATE_ROLES = ("M", "D", "F")` 载入；段名 `EXPLORATION_MANDATE`（order 5290，
+  skills 之后、环境事实之前）。A / B / C / E / G / H / V 的工具面与提示词不动。
+- 现场（真机 `task-flt-1`）：M 在收工门自述主目标 `cannot`（"本预算下不可能自包含"），
+  F 在 04 点后再没产出过一条证明，论文按台账只写了小指数情形 + 综述。
+- 撤销：同日更早一版 `HARD_TARGET_TEXT`（把"能做/不能做"逐条写死）按业主口径整体撤掉，
+  未留常量、未留装配点。

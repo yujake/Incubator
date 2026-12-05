@@ -8639,18 +8639,20 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                     "configured: boolean; "
                     "source: string; own_slot?: Record<string, string> }"),
       ("workspace", "Record<string, string>"),
+      # 发签门槛（`settings.sign.streak_need`，取值 1/2/3；缺省 3）—— 面板与机器面同源。
+      ("sign", "{ streak_need: string }"),
       # ---- SETTINGS-RAW：三样分开放（形状直接内联，不再多一个需要在契约 C 里
       # 登记的接口 —— 这三格的段名与上面五段逐字对齐）。
       ("raw", "{ toolchain: Record<string, string>; model: Record<string, string>; "
-              "workspace: Record<string, string>; "
+              "workspace: Record<string, string>; sign: Record<string, string>; "
               "models: Record<string, Record<string, string>>; "
               "secretary: Record<string, string> }"),
       ("effective", "{ toolchain: Record<string, string>; model: Record<string, string>; "
-                    "workspace: Record<string, string>; "
+                    "workspace: Record<string, string>; sign: Record<string, string>; "
                     "models: Record<string, Record<string, string>>; "
                     "secretary: Record<string, string> }"),
       ("source", "{ toolchain: Record<string, string>; model: Record<string, string>; "
-                 "workspace: Record<string, string>; "
+                 "workspace: Record<string, string>; sign: Record<string, string>; "
                  "models: Record<string, Record<string, string>>; "
                  "secretary: Record<string, string> }"),
       ("raw_keys", "string[]"))),
