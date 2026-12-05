@@ -19083,9 +19083,10 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
         #     `agent_run_end` 的 `notes`）。三态纪律：`except` 里不猜原因，把
         #     `type(exc).__name__` 与原文照抄。
         try:
+            # 这一支是 run_role 的兜底装配（AgentLoop 还没造出来，读不到实例标签）：
+            # 按角色级 actor 造，实例级那一档由 `AgentLoop.secretary` 那条路负责。
             secretary = _secretary_for(role, root=root, store=store, registry=registry,
-                                       seam=seam, sid=sid,
-                                       instance=str(getattr(loop, "instance", "") or ""))
+                                       seam=seam, sid=sid)
             if conductor is not None and getattr(conductor, "secretary", None) is None:
                 # M 的派活路径也接同一套钩子（`draft/54 §2` 的第 3 个落点）。
                 conductor.secretary = secretary
