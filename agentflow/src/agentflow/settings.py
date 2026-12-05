@@ -202,6 +202,14 @@ DEFAULT_MODEL_SLOT = "default"
 SECRETARY_SECTION = "secretary"
 #: `workspace` 段认识的键（顺序即文档顺序）。
 WORKSPACE_KEYS: tuple[str, ...] = ("projects_dir",)
+
+#: `sign` 段：V 那一签的门槛（业主 2026-12-05：「V 的三连判发签的 3 做成可设置的参数，
+#: 取值范围是 1、2、3」）。落盘写字符串（`_clean_flat` 只收字符串），读侧
+#: :func:`sign_streak_need` 归一成 int。
+SIGN_SECTION = "sign"
+SIGN_KEYS: tuple[str, ...] = ("streak_need",)
+#: `sign.streak_need` 的取值集合（与 :func:`sign_streak_need` 的校验同一份）。
+SIGN_STREAK_CHOICES: tuple[str, ...] = ("1", "2", "3")
 #: `reconnect` 段：连接类失败的有界退避（`agent_loop` 的 `judge_no_reply:<kind>` 那一档）。
 #:
 #: 为什么它是一段设置而不是业务代码里的三个数字：DSH 那三个数由启动引导下发
@@ -591,7 +599,7 @@ MASKED_KEY = "***"
 def _write_sections() -> tuple[tuple[str, tuple[str, ...]], ...]:
     """三段与各自认的键（顺序即文档顺序）—— 写入口与读入口共用同一批常量。"""
     return (("toolchain", TOOLCHAIN_KEYS), ("model", MODEL_KEYS),
-            ("workspace", WORKSPACE_KEYS))
+            ("workspace", WORKSPACE_KEYS), (SIGN_SECTION, SIGN_KEYS))
 
 
 def _nested_write_sections() -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
@@ -680,11 +688,18 @@ def _clean_flat(section: str, slot: str, raw_seg: Any,
             return {}, (f"{head}：{key!r}（只认 {list(keys)}）")
         if raw_value is None:
             seg[key] = ""
+        elif section == SIGN_SECTION and key in SIGN_KEYS:
+            # 取值集合是闭的（1 / 2 / 3）：写进去一个 4 就是一条读侧永远不懂的
+            # 配置（这一格是发不发签的门槛）⇒ 当场拒，不落盘。
+            cell = str(raw_value).strip()
+            if cell not in SIGN_STREAK_CHOICES:
+                return {}, (f"{where}.{key} 只认 {list(SIGN_STREAK_CHOICES)}"
+                            f"（收到 {raw_value!r}）—— 这一格是发不发签的门槛，"
+                            "写错的数会让它隐形地放宽或收紧")
+            seg[key] = cell
         elif key in BOOL_KEYS:
             # `lean_enabled` 是布尔键：真布尔与认得的字符串都收，
             # 归一成 `"true"`/`"false"` 落盘（读侧两条写法都认）。
-            # 认不出的字符串在这里就拒 —— 写进去一条永远读不懂的配置，
-            # 症状是"我配了，运行的时候却报错/却按缺省跑"，那比当场拒更贵。
             cell = _bool_cell(key, raw_value)
             if not isinstance(cell, str) or cell not in ("true", "false", ""):
                 return {}, (f"{where}.{key} 只认真布尔或 'true'/'false'"

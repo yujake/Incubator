@@ -59,6 +59,8 @@ const FIELDS: ReadonlyArray<{ key: string; hint: string }> = [
   { key: "secretary.name", hint: "秘书那一档的模型名" },
   { key: "secretary.reasoning_effort", hint: "off / low / high / max" },
   { key: "workspace.projects_dir", hint: "默认项目目录（留空 = 工作区自己那一个）" },
+  // 发签门槛（业主 2026-12-05）：V 那一签要几连判。取值集合是闭的，写别的数后端当场拒。
+  { key: "sign.streak_need", hint: "1 / 2 / 3 —— V 连判几轮才发签（留空 = 3）" },
 ];
 
 /** 十个角色（`capabilities.CAPABILITIES` 的十个键，含主控 M；`models.<角色>.<键>` 是三段形状）。

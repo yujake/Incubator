@@ -5007,8 +5007,9 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
                            spec_for)
     from ..projects import DEFAULT_PROJECTS_DIR, ENV_PROJECTS_DIR
     from ..settings import (DEFAULT_MODEL_SLOT, LEAN_ENABLED_KEY, MODEL_KEYS,
-                            MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION, TOOLCHAIN_KEYS,
-                            WORKSPACE_KEYS, env_or_setting, lean_enabled)
+                            MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION, SIGN_KEYS,
+                            SIGN_SECTION, TOOLCHAIN_KEYS, WORKSPACE_KEYS, env_or_setting,
+                            lean_enabled, sign_streak_need)
     from ..toolchain import ENV_COQ_BIN, ENV_ISABELLE_BIN, ENV_LEAN_BIN
     from . import settingsraw as SRAW
 
@@ -5096,10 +5097,23 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
     sec_src = {k: cell_source(raw_sec.get(k, ""), model_env.get(k, ""),
                               (default_slot_raw.get(k, ""), raw_model.get(k, "")))
                for k in MODEL_KEYS}
+    # ---- 发签门槛（`sign.streak_need`）：盘上写了就报盘上那个，没写就报现算的缺省 ——
+    # 读侧与 `v_vocab.SIGN_STREAK_NEED` 同一份口径（`settings.sign_streak_need`）。
+    raw_sign = raw_cells.get(SIGN_SECTION) or {}
+    sig_eff: dict[str, str] = {}
+    sig_src: dict[str, str] = {}
+    for k in SIGN_KEYS:
+        sig_src[k] = "settings" if raw_sign.get(k) else "default"
+    try:
+        sig_eff["streak_need"] = str(sign_streak_need())
+    except Exception:  # noqa: BLE001 - 坏值由写侧拦；这一格不炸读数
+        sig_eff["streak_need"] = str(raw_sign.get("streak_need") or "")
     effective = {"toolchain": tool_eff, "model": model_eff, "workspace": work_eff,
-                 MODELS_SECTION: models_eff, SECRETARY_SECTION: sec_eff}
+                 MODELS_SECTION: models_eff, SECRETARY_SECTION: sec_eff,
+                 SIGN_SECTION: sig_eff}
     source = {"toolchain": tool_src, "model": model_src, "workspace": work_src,
-              MODELS_SECTION: models_src, SECRETARY_SECTION: sec_src}
+              MODELS_SECTION: models_src, SECRETARY_SECTION: sec_src,
+              SIGN_SECTION: sig_src}
     return raw_cells, effective, source
 
 
@@ -5117,9 +5131,10 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
     真 key 不在读数里。
     """
     from ..modelgw import ModelSpec, key_source, spec_for
-    from ..settings import (MODELS_SECTION, SECRETARY_SECTION, TOOLCHAIN_KEYS,
-                            WORKSPACE_KEYS, load_settings, model_settings, settings_path,
-                            toolchain_settings, workspace_settings)
+    from ..settings import (MODELS_SECTION, SECRETARY_SECTION, SIGN_KEYS, SIGN_SECTION,
+                            TOOLCHAIN_KEYS, WORKSPACE_KEYS, load_settings, model_settings,
+                            settings_path, sign_streak_need, toolchain_settings,
+                            workspace_settings)
 
     path = settings_path()
     on_disk = bool(path is not None and Path(path).is_file())
@@ -5128,15 +5143,15 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
     except Exception as exc:  # noqa: BLE001 - 设置文件坏掉 = 没查成，不是"没配"
         return ({"path": str(path) if path else "", "exists": on_disk,
                  "toolchain": {}, "model": {}, "workspace": {},
-                 MODELS_SECTION: {}, SECRETARY_SECTION: {},
+                 MODELS_SECTION: {}, SECRETARY_SECTION: {}, SIGN_SECTION: {},
                  # 三个新字段与正常档同形（坏文件不是"没有这三格"）：
                  # 读不出来时它们是空壳，页面据此知道"这一档没读到"。
                  "raw": {n: {} for n in ("toolchain", "model", "workspace",
-                                         MODELS_SECTION, SECRETARY_SECTION)},
+                                         MODELS_SECTION, SECRETARY_SECTION, SIGN_SECTION)},
                  "effective": {n: {} for n in ("toolchain", "model", "workspace",
-                                               MODELS_SECTION, SECRETARY_SECTION)},
+                                               MODELS_SECTION, SECRETARY_SECTION, SIGN_SECTION)},
                  "source": {n: {} for n in ("toolchain", "model", "workspace",
-                                            MODELS_SECTION, SECRETARY_SECTION)}},
+                                            MODELS_SECTION, SECRETARY_SECTION, SIGN_SECTION)}},
                 TRI_UNREADABLE, f"settings.load_settings 读不出来："
                                 f"{type(exc).__name__}: {exc}")
     tool = {k: str(v) for k, v in toolchain_settings().items()}
@@ -5245,6 +5260,9 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
                   "key_source": key_source(),
                   "configured": spec.configured},
         "workspace": {k: work.get(k, "") for k in WORKSPACE_KEYS},
+        # 发签门槛：盘上写了就报那个数，没写就报现算的缺省（与 `v_vocab` 同一份口径）。
+        SIGN_SECTION: {"streak_need": str(effective_cells.get(SIGN_SECTION, {})
+                                          .get("streak_need", ""))},
         # 按角色那一档与秘书那一档：`key_source` 报的是
         # 那份设置文件里 key 的来源，`configured` 是"这一档到底有没有 key"。
         MODELS_SECTION: slots,

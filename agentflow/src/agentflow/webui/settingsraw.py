@@ -39,6 +39,8 @@ FLAT_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("toolchain", SET.TOOLCHAIN_KEYS),
     ("model", SET.MODEL_KEYS),
     ("workspace", SET.WORKSPACE_KEYS),
+    # 发签门槛（业主 2026-12-05）：与其余平段同一形状，面板直接可写。
+    (SET.SIGN_SECTION, SET.SIGN_KEYS),
 )
 
 
