@@ -5947,13 +5947,39 @@ def _owner_instance_label(who: Mapping[str, Any]) -> str:
                or who.get("owner") or "")
 
 
+
+def _statement_submitter(creator: Any, *, instance: str, actor: str) -> dict[str, Any]:
+    """没有稿的候选：按台账那一行的 `created_by` 判"是不是我提交的"。
+
+    与 `optimization_submitter`（按稿认）同形，源不同：概念 / 定义的第一份良定义稿
+    还没有稿可认，唯一留得下痕迹的是登记时写进 `statements.created_by` 的那一格。
+
+    三态：`checked=True` 且 `attribution_known=True`（那一格带实例标签，`agent-B-<实例>`）
+    ⇒ 按 `mine` 分；那一格只有角色级标签（如 `secretary-B`）或空 ⇒
+    `attribution_known=False`（归属不明，不折成"别人的"）。
+    """
+    text = str(creator or "").strip()
+    label = _instance_label_of_actor(text)
+    out: dict[str, Any] = {"checked": True, "mine": False, "attribution_known": False,
+                           "instance": label, "owner": text, "why": ""}
+    if not label:
+        out["why"] = (f"登记那一格没有实例标签（created_by={text or '空'}）"
+                      "⇒ 判不了是不是我提交的")
+        return out
+    out["attribution_known"] = True
+    out["mine"] = bool(instance) and label == str(instance)
+    if not out["mine"]:
+        out["why"] = f"提交者是另一个实例（{label}）"
+    return out
+
+
 def optimization_bucket(who: Mapping[str, Any], *,
-                        has_manuscript: bool) -> str:
+                        has_manuscript: bool, kind: str = "") -> str:
     """一条候选该进哪一格（四格互斥；`attribution_unknown` 不折成 `not_mine`）。
 
     - `pending`：这一份是**我**提交的（`who.mine`）；
     - `unattributed`：候选没有原稿（`has_manuscript=False`）—— 它不欠优化，
-      欠的是产出方的稿；
+      欠的是产出方的稿；非命题类（concept / definition）例外，见下一段；
     - `not_mine`：查过了，提交者是**另一个实例**（两处痕迹里有实例级标签）；
     - `attribution_unknown`：有原稿，但两处痕迹都**没有实例级标签**（例如只有角色级
       `agent-F`、或什么都没有）⇒ 归属不明，单列一格，**不折成「不是我提交的」**。
@@ -5961,6 +5987,12 @@ def optimization_bucket(who: Mapping[str, Any], *,
     if who.get("mine"):
         return "pending"
     if not has_manuscript:
+        # 2026-12-05（业主口径）：B 的优化只管自己提交的那一批，概念也一样。
+        # 概念行没有稿不是「欠别人一份稿」，而是「这一条还没有人开始写良定义稿」；
+        # 归属按台账 created_by 的实例标签判（agent-B-<实例>），判不出就单列
+        # attribution_unknown（不折成别人的，也不静默算给谁）。
+        if str(kind or "").strip().lower() in S.STATEMENT_NON_PROPOSITION_KINDS:
+            return "not_mine" if who.get("attribution_known") else "attribution_unknown"
         return "unattributed"
     return "not_mine" if who.get("attribution_known") else "attribution_unknown"
 
@@ -11244,12 +11276,24 @@ class AgentLoop:
                             "（不是『都优化过了』）"))
             return out
         out["candidates_checked"] = True
+        #: 没有稿的候选（概念 / 定义的第一份良定义稿）没有稿可认，归属只能读台账那一行的
+        #: `created_by`。一次读全表，循环里只查表（不逐条扫盘）。
+        creator_of: dict[str, str] = {}
+        try:
+            for row in store.rows("statements"):
+                creator_of[str(row.get("stmt_id") or "")] = str(row.get("created_by") or "")
+        except Exception:  # noqa: BLE001 —— 读不成按「没查成」挡（见下）
+            creator_of = {}
         for row in cand.get("rows") or ():
             sid = str(row.get("stmt_id") or "")
             draft = dict(row.get("draft") or {})
             rel = str(draft.get("path") or "")
-            who = optimization_submitter(root, rel, instance=my_instance,
-                                         actor=my_actor)
+            if rel:
+                who = optimization_submitter(root, rel, instance=my_instance,
+                                             actor=my_actor)
+            else:
+                who = _statement_submitter(creator_of.get(sid, ""),
+                                           instance=my_instance, actor=my_actor)
             if not who.get("checked"):
                 out.update(applicable=True, checked=False, complete=False,
                            code=B_OPTIMIZATION_PENDING_CODE,
@@ -11263,7 +11307,8 @@ class AgentLoop:
                    "optimized_state": str(row.get("optimized_state") or ""),
                    "manuscript": rel, "draft_source": str(draft.get("source") or ""),
                    "unoptimized_proofs": list(row.get("unoptimized_proofs") or ())}
-            bucket = optimization_bucket(who, has_manuscript=bool(rel))
+            bucket = optimization_bucket(who, has_manuscript=bool(rel),
+                                         kind=str(one.get("kind") or ""))
             if bucket == "pending":
                 out["pending"].append(one)
             elif bucket == "not_mine":
