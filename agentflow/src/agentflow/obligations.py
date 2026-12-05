@@ -855,12 +855,23 @@ def _manuscript_owner_row(*, store: Any, rel: str = "",
         out.update(checked=False, why=f"按稿反查抛了（{type(exc).__name__}: {exc}）")
         return out
     out.update(checked=bool(got.get("checked")), found=bool(got.get("found")),
-               stmt_id=str(got.get("stmt_id") or ""), why=str(got.get("why") or ""))
+               stmt_id=str(got.get("stmt_id") or ""), why=str(got.get("why") or ""),
+               # 2026-12-05：反查自己会报「同时被 N 条命题指向」并给出第一行的 status。
+               # 丢掉 status 就让调用方把「已作废」的那一行当成收口对象（真机 task-flt-1：
+               # `b-proof-000031.md` 同时被 000143（superseded）与 000146 指向 ⇒ 判到 000143，
+               # 拒信写成「000143#p1 还没入库」）。这一格只「转发」读数，判在调用方。
+               status=str(got.get("status") or ""))
     return out
 
 
 #: `registration_gap` 的 `claim_source`：这一行的"是哪一份稿"是按正文 sha 认出来的。
 CLAIM_BY_SHA = "proof_sha256"
+
+#: `registration_gap` 里"载体已作废"的两档：被取代 / 被驳。
+#: `abandoned` 不在这里 —— 它有自己的判据（status=abandoned + 可解析的放弃标记 ⇒ gap=False，
+#: 「明确不收录」不是"载体坏了"）。
+_RETIRED_CARRIER_STATUSES: tuple[str, ...] = ("superseded", "refuted")
+
 
 
 def _manuscript_of_body_sha(*, root: str | Path, proof_sha: str) -> dict[str, Any]:
@@ -1050,7 +1061,26 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
         return out
     row = by_id["row"] if by_id["found"] else {}
     matched = "statement_id" if by_id["found"] else ""
-    if claim.get("found"):
+    # 2026-12-05（真机 task-flt-1，三条 b-register 恒开）：
+    # ① 稿归的那一行「已作废」 ⇒ 不许拿它当收口对象。反查会同时报「被 2 条命题指向」，
+    #    按第一行读就判到了 superseded 那一行，拒信写成「000143#p1 还没入库」——
+    #    模型据此判定「这条概念承载不了正文」并撤板项（静默豁免）。这里只换「载体」的说法，
+    #    不换 gap 的真假：签在、册上没有一条 active 行收着它 ⇒ 义务仍在。
+    # ② 按 sha 认出这份稿、而稿「不在任何一行」 ⇒ 不许回落到同号的命题行：
+    #    产出侧只有稿号（`f-proof-000004`），同号的命题行与这份稿无关（真机里是两条
+    #    external_lit 概念）。回落会让拒信点名一条概念行，同样是错载体。
+    # 2026-12-05（真机 task-flt-1，三条 b-register 恒开）：两处只说载体不对，不改 gap 的真假。
+    # ① 反查给的那一行已作废（superseded / refuted）⇒ 不当收口对象，理由点名那份稿与那一条；
+    # ② 按 sha 认出的稿不在任何一行 ⇒ 理由点名那份稿，而不是同号的命题行。
+    # abandoned 不在这两处里：它有自己的判据（明确不收录 ⇒ gap=False）。
+    retired_row = ""
+    if claim.get("found") and str(claim.get("status") or "") in _RETIRED_CARRIER_STATUSES:
+        retired_row = str(claim.get("stmt_id") or "")
+        row = {}
+        matched = ""
+    unregistered = bool(
+        not claim.get("found") and out.get("claim_source") == CLAIM_BY_SHA and rel)
+    if claim.get("found") and not retired_row:
         claimed = str(claim.get("stmt_id") or "")
         # 只有"只给了一个裸号"时才存在二义：号既可能是命题号、也可能是稿号。给了稿路径
         # 就没有二义（稿属于哪一行由收录记录回答，1:1）；那一档按稿认，不拿号去猜。
@@ -1071,7 +1101,7 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                 return out
             row = got["row"] if got["found"] else {}
         matched = "manuscript_id"
-    elif not by_id["found"]:
+    elif not by_id["found"] and not retired_row and not unregistered:
         out.update(checked=True, gap=True, matched_by="", resolved_statement_id="",
                    reason=(f"`statements` 里没有命题 {sid} 那一行（按命题号查），"
                            f"{(f'稿 {rel}' if rel else f'稿号 {sid}')} 也没有收进任何一行"
@@ -1107,6 +1137,19 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
     out["gap"] = True
     out["reviewed_why"] = ("正文在" if out["body"] else "正文是空的")
     out["reviewed_why"] += ("、reviewed=true" if out["reviewed"] else "、reviewed 不是 true")
+    if retired_row:
+        out.update(matched_by="manuscript_owner_retired", resolved_statement_id="",
+                   reason=(f"这一份稿{'（' + rel + '）' if rel else ''}归的那一行 {retired_row} "
+                           f"已作废（status={claim.get('status')}）⇒ 不许拿它当收口对象；"
+                           + (f"反查附注：{claim.get('why')}"
+                              if str(claim.get("why") or "") else "这一份签还没有被任何在册命题收下")))
+        return out
+    if unregistered:
+        out.update(matched_by="manuscript", resolved_statement_id="",
+                   reason=(f"按正文 sha 认出的稿 {rel} 还没有登记进任何命题"
+                           "（签在册上、册里没有这一行）⇒ 先要 B 把它登记进册；"
+                           "同号的命题行与这份稿无关，不拿来判"))
+        return out
     out["reason"] = (f"{resolved}#p{no} 还没入库（{out['reviewed_why']}）"
                      f"⇒ 这一份稿的签没有任何人登记过")
     return out
