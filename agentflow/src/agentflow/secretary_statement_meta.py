@@ -393,7 +393,7 @@ class StatementMetaMixin:
             return self._retire_statement(sid=sid, wanted=wanted, given=retire_given,
                                           role=role, task_id=task_id)
         try:
-            with self.store.tx("statements", actor=f"secretary-{self.role}",
+            with self.store.tx("statements", actor=self.write_actor,
                                note="secretary:amend_statement_meta") as tx:
                 # 按号定位走查口（口径一）；事务快照传 `rows=`，锁内读失败仍照旧抛出。
                 by_id = SL.by_id(rows=tx.rows("statements"), stmt_id=sid)
@@ -511,7 +511,7 @@ class StatementMetaMixin:
                                "不知道这一笔允许改哪几格，整笔不写"))
             return out
         sid = str(stmt_id or "").strip()
-        with self.store.tx("statements", actor=f"secretary-{self.role}",
+        with self.store.tx("statements", actor=self.write_actor,
                            note=note or f"secretary:land_statement:{op}") as tx:
             # 按号定位走查口（口径一）；事务快照传 `rows=`，锁内读失败仍照旧抛出。
             by_id = SL.by_id(rows=tx.rows("statements"), stmt_id=sid)

@@ -358,7 +358,7 @@ class HandoffMixin:
             return out
         try:
             with self.store.tx("statements", "dependencies",
-                               actor=f"secretary-{self.role}",
+                               actor=self.write_actor,
                                note=note or "record_manuscript_dependency_face") as tx:
                 # 按号定位走查口（口径一）；事务快照传 `rows=`，锁内读失败仍照旧抛出。
                 if not SL.by_id(rows=tx.rows("statements"), stmt_id=sid)["found"]:
@@ -590,7 +590,7 @@ class HandoffMixin:
                                "deps_unmappable": []}
         try:
             with self.store.tx("statements", "dependencies",
-                               actor=f"secretary-{self.role}",
+                               actor=self.write_actor,
                                note=note or "record_manuscript_dependency_face:reserve") as tx:
                 if not SL.by_id(rows=tx.rows("statements"), stmt_id=sid)["found"]:
                     out.update(refused="statement_missing",

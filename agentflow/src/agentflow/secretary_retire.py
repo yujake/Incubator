@@ -167,7 +167,7 @@ class RetireMixin:
         try:
             S.Task(**{k: v for k, v in row.items()
                       if k in S.Task.__dataclass_fields__}).validate()
-            with self.store.tx("tasks", actor=f"secretary-{self.role}",
+            with self.store.tx("tasks", actor=self.write_actor,
                                note=f"retire:settle:{tid}") as tx:
                 tx.upsert("tasks", row, note=f"retire:settle:{tid}")
         except Exception as exc:  # noqa: BLE001 —— 写不成 ⇒ 名额没腾出来，必须如实说

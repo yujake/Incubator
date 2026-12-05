@@ -7668,7 +7668,8 @@ class AgentLoop:
         try:
             self.secretary = _secretary_for(self.role, root=self.session_root,
                                             store=self.store, registry=self.registry,
-                                            seam=self.seam, sid=self.sid)
+                                            seam=self.seam, sid=self.sid,
+                                            instance=str(getattr(self, "instance", "") or ""))
         except Exception as exc:  # noqa: BLE001 —— 工厂坏了仍 fail-open，但必须留痕
             self.secretary = None
             self.secretary_problem = (f"秘书装配失败（{type(exc).__name__}: {exc}）⇒ 这一趟没有"
@@ -18906,7 +18907,8 @@ def _note_resume_refusal(root: Path, role: str, task: str, sid: str | None, why:
 
 
 def _secretary_for(role: str, *, root: Path | str, store: Any, registry: Any,
-                   seam: Any, sid: str | None = None) -> Any:
+                   seam: Any, sid: str | None = None,
+                   instance: str = "") -> Any:
     """给这一趟装配本角色自己的秘书（生产路径的唯一落点）。
 
     主控裁定 A5（2026-10-06）：打开秘书的模型判断。三个条件写在这一个函数里：1. 秘书自己那一档模型（业主 2026-10-14：
@@ -18926,7 +18928,7 @@ def _secretary_for(role: str, *, root: Path | str, store: Any, registry: Any,
                                                  mg=_MG)
     return _SEC.for_role(role, root=root, store=store, registry=registry,
                          seam=seam_for_secretary, enable_model=True, sid=sid,
-                         model_source=source)
+                         model_source=source, instance=instance)
 
 
 def _secretary_seam(role: str, *, root: Path | str, seam: Any, sid: str | None,
@@ -19082,7 +19084,8 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
         #     `type(exc).__name__` 与原文照抄。
         try:
             secretary = _secretary_for(role, root=root, store=store, registry=registry,
-                                       seam=seam, sid=sid)
+                                       seam=seam, sid=sid,
+                                       instance=str(getattr(loop, "instance", "") or ""))
             if conductor is not None and getattr(conductor, "secretary", None) is None:
                 # M 的派活路径也接同一套钩子（`draft/54 §2` 的第 3 个落点）。
                 conductor.secretary = secretary

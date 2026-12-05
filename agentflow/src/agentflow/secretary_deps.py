@@ -420,7 +420,7 @@ class DepsMixin:
         out["deps_unmappable"] = list(scan["unmappable"])
         out["path_groups"] = len(scan["groups"])
         try:
-            with self.store.tx(*STATEMENT_WRITE_TABLES, actor=f"secretary-{self.role}",
+            with self.store.tx(*STATEMENT_WRITE_TABLES, actor=self.write_actor,
                                note="record_proof_deps") as tx:
                 if not SL.by_id(rows=tx.rows("statements"),
                                 stmt_id=out["stmt_id"])["found"]:

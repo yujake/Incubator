@@ -95,7 +95,7 @@ class ConceptMixin:
             return out
         legacy = CR.legacy_present(self.store)
         tables = list(STATEMENT_WRITE_TABLES) + ([CR.LEGACY_TABLE] if legacy.get("present") else [])
-        with self.store.tx(*tables, actor=f"secretary-{self.role}",
+        with self.store.tx(*tables, actor=self.write_actor,
                            note="record_statement:concept_pending") as tx:
             gate = concept_identity_gate(tx, label=name)
             act = concept_identity_action(gate)
@@ -220,7 +220,7 @@ class ConceptMixin:
                     proof_text=str(proof_text), proof_no=1, store=self.store))
             data = CR.concept_statement(stmt_id=sid, label=name, definition=full,
                                         aliases=alias_list, source_lit_id=lit,
-                                        doc_id=doc_id, actor=f"secretary-{self.role}",
+                                        doc_id=doc_id, actor=self.write_actor,
                                         origin=origin, self_authored=self_authored,
                                         page_range=page_range,
                                         # 概念行不新写第二份判据：有没有签由上面那一读

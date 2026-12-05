@@ -187,7 +187,7 @@ class StatementTxMixin:
         with self.store.tx(*STATEMENT_WRITE_TABLES, "literature", "experiments",
                            "documents",
                            *([CR.LEGACY_TABLE] if legacy.get("present") else ()),
-                           actor=f"secretary-{self.role}",
+                           actor=self.write_actor,
                            note="record_statement") as tx:
             # 正文规范化全等的比对口径只有一处（查口 `duplicate_hits`）；
             # 读的是事务快照（`tx.rows`），所以"读—判—写"仍在同一把锁里。
@@ -709,7 +709,7 @@ class StatementTxMixin:
                     definition=str(c.get("definition") or ""),
                     aliases=c.get("aliases") or (),
                     source_lit_id=src_lit,
-                    doc_id=str(body.get("doc_id") or ""), actor=f"secretary-{self.role}",
+                    doc_id=str(body.get("doc_id") or ""), actor=self.write_actor,
                     origin=resolved_origin,
                     self_authored=(self_authored
                                    or (resolved_origin == "own_result"

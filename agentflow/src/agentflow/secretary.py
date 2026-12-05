@@ -470,8 +470,16 @@ class Secretary(JudgeMixin, TierLedgerMixin, TierJudgeMixin, TierRecordMixin, Si
                  enable_model: bool = False, sid: str | None = None,
                  model_source: str = "",
                  same_proposition_jaccard: float = SAME_PROPOSITION_JACCARD,
-                 proof_same_jaccard: float = PROOF_SAME_JACCARD) -> None:
+                 proof_same_jaccard: float = PROOF_SAME_JACCARD,
+                       instance: str = "") -> None:
         self.role = str(role)
+        #: 实例标签（空 = 只有角色级）。命题/依赖行的 created_by 由写事务的 actor 填，
+        #: 写侧 actor 若是角色级，登记实例就丢失（收口义务与优化归属都读那一格）。
+        self.instance = str(instance or "")
+        from . import identity as _ID
+
+        self.write_actor = (_ID.actor_for(self.role, self.instance)
+                            if self.instance else f"secretary-{self.role}")
         self.root = Path(str(root))
         self.store = store
         self.registry = registry
