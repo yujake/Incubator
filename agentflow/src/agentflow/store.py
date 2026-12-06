@@ -134,6 +134,34 @@ def _now() -> str:
     return S.now_iso()
 
 
+#: 读表时遇到"共享冲突"（Windows 的 `PermissionError` / errno 13）重试几次。
+#:
+#: 为什么需要它（2026-12-06 实测）：写侧是 `_atomic_write` 的 `os.replace`，读侧按
+#: `R3-1` 的既有裁定不加锁；在 Windows 上"另一个句柄正在读/替换这一份"可以让读侧
+#: 短暂拿到 `PermissionError: [Errno 13]`。真机读数：b2 全量（8 片满载）里
+#: `tests/test_a_and_d_do_not_queue_behind_each_other.py` 的轮询读表恰好撞上替换窗口，
+#: 整条判据红在一个与产品行为无关的 `PermissionError` 上；同一文件单独跑 1 passed。
+#: 这不是数据问题，也不是"读不到"：给几次退避重试，预算用完仍如实抛。
+_READ_SHARE_RETRIES: int = 6
+_READ_SHARE_DELAY_S: float = 0.02
+
+
+def _read_text_share_retry(path: Path) -> str:
+    """`path.read_text()`，遇到共享冲突时按 `_READ_SHARE_RETRIES` 退避重试。
+
+    只吞 `PermissionError`（Windows 的共享冲突形态）：坏 JSON / 非 UTF-8 / 文件真的
+    不在，都照旧让调用方看见 —— 那些是"这份东西坏了或没有"，与"这一瞬被占用"不同。
+    """
+    for attempt in range(_READ_SHARE_RETRIES + 1):
+        try:
+            return path.read_text(encoding="utf-8")
+        except PermissionError:
+            if attempt >= _READ_SHARE_RETRIES:
+                raise
+            time.sleep(_READ_SHARE_DELAY_S * (attempt + 1))
+    raise AssertionError("unreachable")  # pragma: no cover - 循环必 return/raise
+
+
 def _stat_key(path: Path) -> tuple[int, int] | None:
     """一份表文件的盘上读数 `(st_mtime_ns, st_size)`；不在盘上 ⇒ `None`。
 
@@ -1245,7 +1273,7 @@ class Store:
             if hit is not None and hit[0] == str(p) and hit[1] == key:
                 return hit[2]
             try:
-                doc = json.loads(p.read_text(encoding="utf-8"))
+                doc = json.loads(_read_text_share_retry(p))
             except (json.JSONDecodeError, UnicodeDecodeError) as e:
                 # 2026-10-17（store #1/#5）：counters 分支此前没有 try —— 而表分支有。
                 # 坏 JSON / 非 UTF-8 都按"这份文件坏了"报 StoreError，不冒系统异常。
@@ -1282,7 +1310,7 @@ class Store:
         if hit is not None and hit[0] == str(p) and hit[1] == key:
             return hit[2]
         try:
-            doc = json.loads(p.read_text(encoding="utf-8"))
+            doc = json.loads(_read_text_share_retry(p))
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
             # 2026-10-17（store #5）：非 UTF-8 字节此前在更早一层抛，这一支接不到。
             raise StoreError(
@@ -1331,7 +1359,7 @@ class Store:
         if hit is not None and hit[0] == str(p) and hit[1] == key:
             return hit[2]
         try:
-            doc = json.loads(p.read_text(encoding="utf-8"))
+            doc = json.loads(_read_text_share_retry(p))
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise StoreError(
                 f"{spec['file']} 不是合法 JSON（{e}）。这张表已退役"
@@ -1698,7 +1726,7 @@ class Store:
             if not p.exists():
                 continue
             try:
-                doc = json.loads(p.read_text(encoding="utf-8"))
+                doc = json.loads(_read_text_share_retry(p))
             except (OSError, json.JSONDecodeError):
                 continue
             rows = doc.get("rows")
