@@ -7528,9 +7528,21 @@ def ledger_paper_coverage(
             if payload is not None:
                 parsed, _row_problems = parse_rows(payload)
     statements = [row for row in (known.get("statements") or ()) if isinstance(row, Mapping)]
-    if not str(text or "").strip() and not statements and not parsed:
-        out["why"] = ("正文、对应表、台账三处都读不到 ⇒ 三条覆盖读数没查成"
-                      "（没查成不是「没有缺口」）")
+    if not str(text or "").strip():
+        # 覆盖读数问的是"正文里印了什么"对"台账里有什么"：正文不在盘上就没有可对照的
+        # 那一端。改前这一支要求"正文、表、台账三处都读不到"才判没查成 ⇒ 只要台账与表
+        # 存在（真机 `projects/task-flt-2` 收工时正是这样），它就落 `checked=True` 并报
+        # 「台账里有而正文没印 14 条」—— 把"根本没有正文"读成了"有意裁剪 14 条"。
+        # 这与同一份 `mapping_reading` 在这个工作区给的 `state=unknown` 互相打脸。
+        out["why"] = ("没有正文（`main.tex` 不在论文包里）⇒ 三条覆盖读数没查成"
+                      "（没查成不是「没有缺口」；台账与对应表在盘上也不让这一问变成查过）")
+        # 三条子读数各自也带 `why`：读侧（`mapping_reading` 把这三格提到顶层）与
+        # 收工门都按子读数的 `checked/why` 读，只在顶层写一句等于让每条读数丢掉理由。
+        for _name in COVERAGE_READING_NAMES:
+            _cell = out.get(_name)
+            if isinstance(_cell, dict):
+                _cell["checked"] = False
+                _cell["why"] = str(out["why"])
         return out
     envs, section_of = _coverage_envs(text, tex, package)
     out["checked"] = True
@@ -7993,10 +8005,28 @@ def mapping_reading(project_root: str | Path, *,
     problems += md_problems
 
     if not has_paper:
+        # 没有正文也要把"表本身"逐行核一遍：改前这一支直接 return，
+        # `_row_checks`（下面正文分支里那一轮）根本没跑 ⇒ 表里的错被静默吞掉。
+        # 真机 `projects/task-flt-2`（2026-12-06 收工）就是这样：`MAPPING.json` 有 5 行，
+        # 第二行 `file` 逐字是 `main.tex`（包里没有），另外三行指 `code/exp/*.py`（包里也没有），
+        # 而读侧给的是 `problems=[]` —— 单独调 `_row_checks` 却能报出
+        # `mapping_file_missing`。三态口径不变：仍是 `unknown`（表在、正文不在 ⇒ 没查成），
+        # 但"表里哪一行指不到东西"必须看得见。
+        _known = ledger if ledger is not None else read_ledger_tables(workspace)
+        for row in rows:
+            problems += _row_checks(row, _known, package, workspace).problems
+        # 三条覆盖读数在这里也各给一格：它们问的是"正文印了什么"对"台账有什么"，
+        # 正文不在盘上就没有可对照的那一端 ⇒ `checked=False` 且写明理由
+        # （改前这三格只在正文分支里赋值，早退时顶层干脆没有这三个键）。
+        for _name in COVERAGE_READING_NAMES:
+            reading[_name] = {"checked": False, "count": 0, "items": [],
+                              "why": "没有正文（`main.tex` 不在论文包里）⇒ 这一问没查成"
+                                     "（没查成不是「没有缺口」）"}
         reading["problems"] = problems
         reading["state"] = "unknown"
         reading["reason"] = (f"这个项目没有论文正文（{package / PC.TEX_NAME} 不在盘上），"
-                             "对应表没有可对的东西（不适用，不是通过）")
+                             "对应表没有可对的东西（不适用，不是通过）；"
+                             f"表本身的逐行问题已核过 {len(rows)} 行")
         return reading
 
     appendix_state, appendix_problems = _appendix_reading(project, tex_text, rows)
