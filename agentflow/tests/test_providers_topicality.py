@@ -30,6 +30,19 @@ CJK_TOPIC = "素数分布中的筛法"
 MIXED_TOPIC = "素数分布中的筛法 sieve methods"
 
 
+def _query_of(params) -> str:
+    """这次调用真正送出去的检索串：`search` 优先，其次主题过滤器 `title_and_abstract.search:`。"""
+    got = dict(params or {})
+    text = str(got.get("search") or "").strip()
+    if text:
+        return text
+    flt = str(got.get("filter") or "").strip()
+    prefix = "title_and_abstract.search:"
+    if flt.startswith(prefix):
+        return flt[len(prefix):].strip()
+    return ""
+
+
 class _HttpStub:
     """`http_get_json` 的替身：记录每一次"真的发出去了"的调用，返回预置载荷。
 
@@ -37,19 +50,24 @@ class _HttpStub:
     而"发出去了"与"发出去了什么"是两件事（前者能被一次无关请求满足）。
     """
 
-    def __init__(self, payload: dict | None = None) -> None:
+    def __init__(self, payload: dict | None = None,
+                 by_text: dict[str, dict] | None = None) -> None:
         self.payload = payload if payload is not None else {"results": []}
+        self.payload_by_text = dict(by_text or {})
         self.calls: list[dict] = []
 
     def __call__(self, url, params=None, **kwargs):  # noqa: ANN001, ANN003 - 替身签名随被替者
         self.calls.append({"url": url, "params": dict(params or {}), "kwargs": dict(kwargs)})
-        # 标题通道（`filter=title.search:`）是 precise 的第一问，它没有 `search` 参数。
-        # 这里给它空载荷：本文件判的是"检索串有没有被打出去、判词记没记"，标题通道
-        # 命中会把这条链路整段跳过（那一档由
+        # 标题通道（`filter=title.search:`）是 precise 的第一问：给它空载荷，
+        # 本文件判的是"检索串有没有被打出去、判词记没记"（命中即用那一档由
         # `tests/test_the_precise_mode_tries_the_title_first.py` 单独守）。
-        if str((params or {}).get("filter") or ""):
+        flt = str((params or {}).get("filter") or "")
+        if flt.startswith("title.search:"):
             return {"results": []}
-        return self.payload
+        # topical 的主题检索走 `filter=title_and_abstract.search:`（2026-12-06）：
+        # 它和 `search` 一样是"一条真的检索串"，按同一张路由表取载荷。
+        text = _query_of(params)
+        return self.payload_by_text.get(text, self.payload)
 
     @property
     def calls_count(self) -> int:
@@ -57,8 +75,8 @@ class _HttpStub:
 
     @property
     def search_texts(self) -> list[str]:
-        """每一次调用真正送出去的检索串（OpenAlex 的 `search` 参数）。"""
-        return [str(c["params"].get("search", "")) for c in self.calls]
+        """每一次调用真正送出去的检索串（`search` 或主题过滤器两种形态都算）。"""
+        return [_query_of(c["params"]) for c in self.calls]
 
 
 def _work(title: str, *, doi: str = "", year: int = 2020, cited: int = 5) -> dict:
@@ -659,7 +677,8 @@ class _RoutingStub:
             message = self.raise_when(got)
             if message:
                 raise P.HttpError(message, 429)
-        return self.routes.get(str(got.get("search", "")), self.default)
+        # 检索串两种形态：`search` 与主题过滤器 `title_and_abstract.search:`（2026-12-06）
+        return self.routes.get(_query_of(got), self.default)
 
     @property
     def calls_count(self) -> int:
@@ -667,7 +686,7 @@ class _RoutingStub:
 
     @property
     def search_texts(self) -> list[str]:
-        return [str(c["params"].get("search", "")) for c in self.calls]
+        return [_query_of(c["params"]) for c in self.calls]
 
     @property
     def sorts(self) -> list[str]:
@@ -684,13 +703,15 @@ def test_positive_plan_gives_long_topics_a_term_fallback() -> None:
         plans = P._plan_mode(mode, LONG_TOPIC, "", 5)
         assert plans, mode
         for plan in plans:
+            dispatched = P._query_text(plan.template)
+            assert dispatched, (mode, plan.channel, plan.template)
             assert plan.fallback, (mode, plan.channel, plan.template)
-            assert plan.fallback != plan.template["search"], (mode, plan.channel)
+            assert plan.fallback != dispatched, (mode, plan.channel)
             assert '"' not in plan.fallback, (mode, plan.channel, plan.fallback)
     # 中文题面两串本来就同形（`_term_query` 对非 ASCII 原样保留、`_phrase_query`
     # 只对 ASCII 词加引号），此时不产生第二次请求 —— 由下一条负控钉住。
     cjk_plans = P._plan_mode("topical", CJK_TOPIC, "", 5)
-    assert all(p.fallback == p.template["search"] for p in cjk_plans), cjk_plans
+    assert all(p.fallback == P._query_text(p.template) for p in cjk_plans), cjk_plans
 
 
 def test_positive_phrase_zero_recall_falls_back_to_terms(

@@ -78,6 +78,23 @@ def _ws(path: pathlib.Path) -> Store:
     return st
 
 
+def _seed_carrier(st: Store, *, text: str = P1) -> str:
+    """把签行记的那份稿落到盘上（2026-12-06：收录正文时框架会把它写进这份稿）。
+
+    真机工作区里这份稿由 F 写；夹具只造台账、不造稿时，写回闸会受控拒
+    （"签的载体不在盘上"）—— 那正是新口径要的，所以夹具必须先把稿放好。
+    """
+    rel = "manuscripts/F/f-proof-000000.md"
+    path = pathlib.Path(str(st.root)) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "# 证明手稿（夹具）\n\n## 命题\n\n夹具命题。\n\n"
+        f"## 证明\n\n{text}\n\n"
+        "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+        encoding="utf-8")
+    return rel
+
+
 def _agent(store: Store) -> AgentB:
     """B 的真实现（零模型调用：这条路只碰秘书与 store）。"""
     return AgentB(store, extractor=None, extract_text=None, config={})
@@ -167,7 +184,18 @@ def _scrub(row: dict) -> dict:
 # ============================================================ ① 正文必须有手稿签
 
 def _empty_then_sign(st: Store, *, text: str, manuscript: str) -> None:
-    """先落一条没有正文的猜想行拿号，再按 `manuscript` 签这一份正文。"""
+    """先落一条没有正文的猜想行拿号，再按 `manuscript` 签这一份正文。
+
+    2026-12-06：收录正文时框架会把这一份正文写进签记的那份稿（对稿做 edit），
+    稿不在盘上就受控拒 ⇒ 夹具必须先把那份稿落到盘上（真实工作区里 F 早就写了）。
+    """
+    ms_path = pathlib.Path(str(st.root)) / manuscript
+    ms_path.parent.mkdir(parents=True, exist_ok=True)
+    ms_path.write_text(
+        "# 证明手稿（夹具）\n\n## 命题\n\n夹具命题。\n\n"
+        f"## 证明\n\n{text}\n\n"
+        "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+        encoding="utf-8")
     made = _agent(st).register_statement(**OWN)
     assert made["ok"] is True, made
     for _ in range(int(VR.SIGN_STREAK_NEED)):
@@ -320,6 +348,7 @@ def test_a2_without_the_receipt_write_the_new_row_has_no_proof_number(
 def test_two_proofs_put_p1_in_proof_text_and_p2_in_the_list(tmp_path):
     """② `proofs=[{1,甲},{2,乙}]` ⇒ `proof_text`=甲、清单里有 `{2,乙}`、号唯一。"""
     st = _ws(tmp_path)
+    _seed_carrier(st)
     out = _agent(st).register_statement(
         **OWN, proofs=[{"proof_no": 1, "text": P1}, {"proof_no": 2, "text": P2}])
     assert out["ok"] is True, out
@@ -440,6 +469,7 @@ def test_signing_proof_two_records_the_object_in_the_signature_line(tmp_path):
     （业主 2026-10-29），所以 #p2 要自己凑够 3 票才翻位。
     """
     st = _ws(tmp_path)
+    _seed_carrier(st)
     _agent(st).register_statement(
         **OWN, proofs=[{"proof_no": 1, "text": P1}, {"proof_no": 2, "text": P2}])
     sid = _row(st)["stmt_id"]

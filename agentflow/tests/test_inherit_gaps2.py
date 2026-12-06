@@ -274,16 +274,19 @@ def test_c_an_empty_target_and_a_same_source_second_trip_are_ok_and_idempotent(
     got = _inherit(source, target)
     closure = (got.get("closure") or {}).get("readings") or {}
     # F 稿 / pdf / G 文 / C 报告 / E 脚本 + 真签的侧文件与复核台账（2 份）
-    assert closure["copied"] == 7, closure
-    assert closure["skipped"] == closure["total_files"] - 7, closure
-    assert (got.get("written") or {}).get("files") == 7, got.get("written")
+    # 2026-12-06：documents / analysis_reports 不再是继承资产 ⇒ 这两个夹具各少 2 份
+    assert closure["copied"] == 5, closure
+    assert closure["skipped"] == closure["total_files"] - 5, closure
+    assert (got.get("written") or {}).get("files") == 5, got.get("written")
     assert got["readings"]["allocated"]["tables"] == {
+        # 2026-12-06：documents / analysis_reports 不再是继承资产
         "statements": 2, "literature": 1, "relations": 1, "dependencies": 1,
-        "documents": 1, "analysis_reports": 1, "experiments": 1}, got["readings"]["allocated"]
-    assert got["readings"]["allocated"]["manuscripts"] == {"f-proof": 1, "c-analysis": 1}
+        "experiments": 1}, got["readings"]["allocated"]
+    # 2026-12-06：C 的分析报告不继承 ⇒ 它引用的稿不再参与重编号
+    assert got["readings"]["allocated"]["manuscripts"] == {"f-proof": 1}
     counters_once = _counters(target)
     assert counters_once["stmt"] == 2 and counters_once["manuscript"] == 1
-    assert counters_once["cmanuscript"] == 1
+    # 2026-12-06：C 的分析报告不继承 ⇒ 没有 c-analysis 稿参与重编号
 
     before = _snap(target)
     again = _inherit(source, target)
@@ -351,8 +354,8 @@ def test_e_re_inheriting_copies_the_landed_manuscript_and_maps_its_number(
     got = _inherit(middle, target)
     closure = (got.get("closure") or {}).get("readings") or {}
     # 5 件源资产 + 真签的侧文件 / 复核台账（2 份）+ 落下的那份 B 稿
-    assert closure["copied"] == 8, closure
-    assert (got.get("written") or {}).get("files") == 8, got.get("written")
+    assert closure["copied"] == 6, closure
+    assert (got.get("written") or {}).get("files") == 6, got.get("written")
     # 号被映射：源（middle）的 B 稿 000000 在目标里仍是 000000，但走的是分配器
     assert (target / "manuscripts/B/b-proof-000000.md").is_file()
     row = next(r for r in _rows(target, "statements") if str(r.get("stmt_id")) == sid)

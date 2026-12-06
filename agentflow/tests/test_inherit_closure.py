@@ -105,17 +105,20 @@ def test_real_machine_closure_is_59_copied_and_848_skipped():
     r = closure["readings"]
     # 三格 pin：文件数 / 总字节 / 源 manifest 摘要（逐笔变更理由见模块 docstring）。
     assert not closure_pin_problems(closure_pin_reading(closure))
-    assert r["copied"] == 58
-    assert r["skipped"] == 849
-    assert len(closure["files"]) == 58
-    assert len(closure["skipped"]) == 849
-    assert r["copied_bytes"] == 5_303_741
+    # 2026-12-06：documents 不再是继承资产 ⇒ 少拷 3 份（D 族 2、G 族 1）
+    assert r["copied"] == 52
+    assert r["skipped"] == 855
+    assert len(closure["files"]) == 52
+    assert len(closure["skipped"]) == 855
+    assert r["copied_bytes"] == 5_249_746
     by_family = r["by_family"]
     assert (by_family["b-proof"]["on_disk"], by_family["b-proof"]["cited"]) == (14, 8)
     assert (by_family["f-proof"]["on_disk"], by_family["f-proof"]["cited"]) == (15, 10)
     assert (by_family["a-report"]["on_disk"], by_family["a-report"]["cited"]) == (15, 0)
-    assert (by_family["c-analysis"]["on_disk"], by_family["c-analysis"]["cited"]) == (3, 3)
-    assert (by_family["d-research"]["on_disk"], by_family["d-research"]["cited"]) == (2, 2)
+    # analysis_reports 也不继承 ⇒ C 的分析报告不再被引用（仍在盘上，记 uncited）
+    assert (by_family["c-analysis"]["on_disk"], by_family["c-analysis"]["cited"]) == (3, 0)
+    # documents 不继承 ⇒ D 的研究报告不再被引用（它们仍在盘上，记 uncited）
+    assert (by_family["d-research"]["on_disk"], by_family["d-research"]["cited"]) == (2, 0)
     assert len(r["e_num_old_landing"]) == 3
     # 编号闭包在真机上零悬挂（所有 `前缀:号` 都解析到七张表里的行）
     assert r["closure"]["dangling"] == []
@@ -210,8 +213,6 @@ def test_allocation_order_is_ascending_per_family_and_per_table():
         "000000", "000001", "000002", "000003", "000005",
         "000007", "000008", "000009", "000010", "000013"]
     assert order["families"]["e-num"] == ["000000", "000001", "000002"]
-    assert order["families"]["c-analysis"] == ["000000", "000001", "000002"]
-    assert order["families"]["d-research"] == ["000000", "000001"]
     assert order["tables"]["statements"][0][0] == "000000"
     assert [old for old, _row in order["tables"]["statements"]] == [
         f"{n:06d}" for n in range(385)]

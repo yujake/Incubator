@@ -95,7 +95,7 @@ def test_the_two_search_progress_legs_are_readable(tmp_path: pathlib.Path):
     (ws / "scripts" / "one.py").write_text(
         "import json, time\n"
         "print('REPRO_RESULT: ' + json.dumps({'result': 'supports', 'bound': {'n': 10}}))\n"
-        "time.sleep(0.1)\n", encoding="utf-8")
+        "time.sleep(1.0)\n", encoding="utf-8")
     (ws / "scripts" / "two.py").write_text(
         "import json\n"
         "print('REPRO_RESULT: ' + json.dumps({'result': 'supports', 'strategy': 'canonical form',\n"

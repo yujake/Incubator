@@ -352,7 +352,7 @@ def test_e_folding_attribution_unknown_back_into_not_mine_turns_a_red(
     st = _ws(tmp_path)
     a, b, c = _three_drafts(st)
 
-    def _old_fold(who, *, has_manuscript):
+    def _old_fold(who, *, has_manuscript, kind=""):
         # 旧实现：有原稿 + mine=False ⇒ 一律 not_mine（没有实例标签也进这里）
         if who.get("mine"):
             return "pending"
@@ -387,7 +387,7 @@ def test_f_treating_attribution_unknown_as_mine_turns_c_red(
     assert not _refused(_reading(st, instance="B1", task_id="t-000001")), (
         "夹具前提：不据此拒时 B1 必须放行")
 
-    def _block_unknown(who, *, has_manuscript):
+    def _block_unknown(who, *, has_manuscript, kind=""):
         # 模拟「把归属不明改成全员拒」：没有实例标签的那条算成我的欠优化
         if who.get("mine"):
             return "pending"

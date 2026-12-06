@@ -99,12 +99,20 @@ def _ws(tmp_path: pathlib.Path) -> Store:
 
 
 def _signed_source(st: Store, *, body: str = BODY) -> str:
-    """写一份「已拿签」的 F 稿（签块 + 颁发表两份都在），返回它的路径。"""
+    """写一份「已拿签」的 F 稿（签块 + 颁发表两份都在），返回它的路径。
+
+    2026-12-06：签不再带命题号 ⇒ 源稿的归属只按（稿路径, 正文 sha）认，
+    所以这里把这份稿记到命题行上（真实工作区里 B 收录之后就是这样）。
+    """
     sha = PR.proof_sha(body)
     text = MANUSCRIPT.replace("__SHA__", sha).replace(BODY, body)
     (pathlib.Path(st.root) / REL_F).write_text(text, encoding="utf-8")
     CF.issue_credential(st.root, proof_text=body, statement_id=SID,
                         manuscript=REL_F, artifact_path=REL_F)
+    rows = {str(r.get("stmt_id")): dict(r) for r in st.rows("statements")}
+    if "manuscripts" not in rows[SID]:
+        with st.tx("statements") as tx:
+            tx.upsert("statements", dict(rows[SID], manuscripts={"1": REL_F}))
     return REL_F
 
 

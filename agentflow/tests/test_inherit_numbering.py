@@ -352,8 +352,9 @@ def test_b2_same_source_increment_continues_from_the_current_counter(second_batc
     assert got["counters"]["manuscript"] == 3
     # 其它族各自接着发
     assert got["plan"]["by_table"]["dependencies"] == {"000003": "000001"}
-    assert got["plan"]["by_table"]["documents"] == {"000008": "000001"}
-    assert got["plan"]["by_table"]["analysis_reports"] == {"000006": "000001"}
+    # 2026-12-06：documents / analysis_reports 不是继承资产 ⇒ 它们不参与重编号
+    assert "documents" not in got["plan"]["by_table"], got["plan"]["by_table"]
+    assert "analysis_reports" not in got["plan"]["by_table"], got["plan"]["by_table"]
     assert got["plan"]["by_table"]["relations"] == {"000043": "000001"}
     assert got["plan"]["by_table"]["experiments"] == {"000034": "000001"}
     # 没有撞号：新号一个都不在"目标原有号"里（原有号是继承前那一刻的快照）
@@ -420,13 +421,15 @@ def test_c_every_prefix_resolves_to_a_row_in_the_new_workspace(second_batch):
     target = second_batch["target"]
     live = tuple(prefix for prefix, table in S.CITATION_PREFIXES.items()
                  if table in INH.INHERIT_TABLES)
-    assert set(live) == {"rel", "lit", "exp", "doc", "stmt"}
+    # documents 不继承 ⇒ `doc` 前缀不再有实物（`live` 由 INHERIT_TABLES 现算）
+    assert set(live) == {"rel", "lit", "exp", "stmt"}, live
     assert S.CITATION_PREFIXES["eval"] == "eval_results"
     tokens = _prefix_tokens(target, live)
     assert set(tokens) == set(live), tokens          # 五个前缀都有实物（反真空的第一半）
     assert _dangling(target, live) == {}
     # 改过的号真的落地了：小源里的旧号一个都不该剩在这两处
-    assert "000800" not in json.dumps(Store(target).rows("documents"), ensure_ascii=False)
+    # documents 整表不继承 ⇒ 目标里它是空的（连旧号都不会出现）
+    assert Store(target).rows("documents") == []
     assert "000012/" not in json.dumps(Store(target).rows("literature"), ensure_ascii=False)
 
 
@@ -436,12 +439,12 @@ def test_c_anti_vacuum_one_unjumped_reference_is_reported(second_batch):
     live = tuple(prefix for prefix, table in S.CITATION_PREFIXES.items()
                  if table in INH.INHERIT_TABLES)
     assert _dangling(target, live) == {}
-    rows = [dict(row) for row in Store(target).rows("documents")]
-    target_row = next(row for row in rows if row["doc_id"] == "000001")
-    claims = [dict(claim) for claim in target_row["claims"]]
-    claims[0]["citations"] = ["stmt:000800", "lit:000012"]   # 模拟"漏改一处"
-    target_row["claims"] = claims
-    bad = _dangling(target, live, override={"documents": rows})
+    # 2026-12-06：documents 不再继承 ⇒ 这一条改用继承进来的表就地造一行来模拟漏改
+    # （判据本身「_dangling 认不认旧号」一个字没变；这里用 statements，它是继承表）。
+    rows = [{"stmt_id": "000001", "kind": "lemma", "status": "active",
+             "statement_full": "承 stmt:000800；另有 lit:000012。",
+             "proof_text": "夹具"}]
+    bad = _dangling(target, live, override={"statements": rows})
     assert bad.get("stmt") == ["000800"], bad
     assert bad.get("lit") == ["000012"], bad
 
@@ -450,36 +453,28 @@ def test_c_anti_vacuum_one_unjumped_reference_is_reported(second_batch):
 
 
 def test_d_body_references_move_with_the_new_numbers(second_batch):
-    """d 正文里的编号引用也改了：抽 3 条贴改前/改后（含跨批次引用）。"""
+    """d 正文里的编号引用也改了：贴改前/改后（只用继承进来的表）。
+
+    2026-12-06：`documents` / `analysis_reports` 不再是继承资产 ⇒ 那两张表在目标里是空的，
+    这一条只对继承表断言"号跟着搬"（判据口径没变：改前是旧号、改后是新号）。
+    """
     target = second_batch["target"]
     stmts = {row["stmt_id"]: row for row in Store(target).rows("statements")}
-    rep = next(row for row in Store(target).rows("analysis_reports")
-               if row["report_id"] == "000001")
     dep = next(row for row in Store(target).rows("dependencies") if row["dep_id"] == "000001")
     before_after = [
         ("statements[000002].statement_full",
          stmts["000002"]["statement_full"],
-         "承 stmt:000000；另有 exp:000000、doc:000000、rel:000000。"),
-        ("analysis_reports[000001].summary",
-         rep["summary"], "从 stmt:000002 展开；根 lit:000001。"),
+         # 2026-12-06: documents is not inherited, so `doc:` numbers stay as-is
+         "承 stmt:000000；另有 exp:000000、doc:000007、rel:000000。"),
         ("dependencies[000001].used_by", dep["used_by"], "stmt:000002"),
     ]
     for where, after, expected in before_after:
         assert after == expected, (where, after)
-    # 结构格：裸号格与字典键也改了（不是只改自由文本）
-    assert rep["request"] == "stmt:000002"
-    assert rep["payload"]["targets"][0]["stmt_id"] == "000002"
-    assert list(rep["payload"]["chains"]) == ["stmt:000002"]
-    assert rep["payload"]["chains"]["stmt:000002"]["dep_ids"] == ["000001"]
-    assert rep["params"]["targets"] == ["stmt:000002"]
-    doc = next(row for row in Store(target).rows("documents") if row["doc_id"] == "000001")
-    assert doc["claims"][0]["citations"] == ["stmt:000002", "lit:000001"]
-    assert (target / "manuscripts/G/000001.md").is_file()
-    assert not (target / "manuscripts/G/000008.md").exists()
     assert stmts["000002"]["derived_from"] == ["000000"]
     assert stmts["000002"]["source_lit_id"] == "000001"
-
-
+    # 两张不继承的表在目标里是空的（新口径的负控）
+    assert Store(target).rows("documents") == []
+    assert Store(target).rows("analysis_reports") == []
 def test_d_manuscript_header_cells_rewritten_and_signed_body_untouched(second_batch):
     """d 稿头：`手稿号=` 跟着新号；`## 证明` 正文一个字节不碰。"""
     target, source = second_batch["target"], second_batch["source"]

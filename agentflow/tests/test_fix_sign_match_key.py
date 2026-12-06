@@ -154,7 +154,11 @@ def test_a_a_sign_with_matching_path_and_sha_counts(tmp_path: pathlib.Path) -> N
 
 def test_b_a_sign_whose_path_points_at_another_manuscript_is_not_signed(
         tmp_path: pathlib.Path) -> None:
-    """b：签的 statement_id 对，但 artifact_path/sha 指另一份稿 ⇒ 不算已签 + 读数。"""
+    """b：签的 statement_id 对，但 artifact_path 指另一份稿 ⇒ 不算已签 + 读数。
+
+    2026-12-06：这一档的状态名从 `borrowed` 改成 `signed_other_copy`（同一段正文的
+    另一份稿，不是别条命题的签）。判据要的"不算已签 + 读数可查"一个字没变。
+    """
     st = _seed(tmp_path, [_statement(F_SID, manuscripts={"1": F_PATH},
                                      family="f-proof", mid="000002")])
     _write_ms(st.root, F_PATH)
@@ -164,7 +168,7 @@ def test_b_a_sign_whose_path_points_at_another_manuscript_is_not_signed(
     got = VS.sign_reading(st.root, statement_id=F_SID, manuscript_path=F_PATH,
                           store=st)
     assert got["state"] != "signed", got
-    assert got["state"] == "borrowed", got
+    assert got["state"] == VS.SIGNED_OTHER_COPY, got
     assert got["sign_manuscript_mismatch"] is True, got
     assert (got["credential"]["manuscript"]["code"]
             == VS.SIGN_MANUSCRIPT_MISMATCH), got["credential"]

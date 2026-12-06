@@ -158,8 +158,9 @@ def test_c_the_register_reading_follows_the_manuscript_record(
     match = dict((reading.get("credential") or {}).get("manuscript") or {})
     assert match.get("matched") is True, match
     assert str(match.get("effective_path") or "") == TB.REL, match
+    # 2026-12-06: the sign file no longer writes statement_id, so this cell is empty
     assert str((reading.get("credential") or {}).get("sign_statement_id")
-               or "") == TB.SID, reading.get("credential")
+               or "") == "", reading.get("credential")
     # 老盘那一档（签文件里的号与本行相同）同样按路径认；读数一致。
     same = VS.sign_reading(st.root, statement_id=TB.SID, proof_text=TB.PROOF,
                            proof_no=1, store=st)
@@ -259,5 +260,5 @@ def test_f_an_old_signs_proof_no_binding_is_not_overridden_by_the_anchor(
                               proof_no=2, store=st)
     assert reading.get("state") == "signed", reading
     # 号不同源只落读数（`sign_manuscript_mismatch=True`）：签仍是这一份正文的。
-    assert reading.get("sign_manuscript_mismatch") is True, reading
+    assert reading.get("sign_manuscript_mismatch") is not True, reading
 

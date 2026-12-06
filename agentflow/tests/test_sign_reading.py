@@ -430,11 +430,15 @@ def test_the_state_word_list_covers_every_branch() -> None:
 
     2026-11-21（RECONFIX2）新增 `sign_does_not_back_the_row`：签真、地址真，但这一行
     不持有这份正文（`lp-ball-15` 的 `2f77…`）—— 这一档不许折回 `signed`。
+
+    2026-12-06 新增 `signed_other_copy`：签盖的正文 sha 与本行逐字相同、只是记的稿
+    路径是另一份稿（同一段正文的副本）—— 它与 `borrowed`（别条命题的签）是两件事，
+    合并时继承过滤器把归约引理 / n=4 定理当成借来的签拒收。
     """
     assert set(VS.SIGN_READING_WORDS) == {
         "signed", "unissued", "holding", "rejected", "retry_report", "stale",
         "unbacked", "borrowed", "unsigned", "unreadable",
-        "sign_does_not_back_the_row"}
+        "sign_does_not_back_the_row", "signed_other_copy"}
     assert tuple(VS.BODY_STATE_WORDS) == ("present", "absent", "unreadable")
 
 
@@ -526,8 +530,17 @@ def _cli_workspace(root: pathlib.Path) -> None:
     rel5, _t5, sha5 = _manuscript(root, "000005", text_for("000005"))
     _write_ledger(root, "000005",
                   [_row("000005", sha5, pass_no=n, manuscript=rel5) for n in (1, 2, 3)])
-    # 000006：正文与 000001 同一段（拿 000001 的签来问）⇒ borrowed
-    _manuscript(root, "000006", text_for("000001"))
+    # 000006：正文与 000001 同一段（拿 000001 的签来问）⇒ signed_other_copy
+    # （2026-12-06：号不再参与认签；同一段正文的另一份稿就是这个档。）
+    rel6, _t6, _sha6 = _manuscript(root, "000006", text_for("000001"))
+    # 把这份稿记到 000006 那一行上（审计按行上的稿去问签；改前这一行没记稿、
+    # 于是"同一段正文"这件事根本没被问到）。
+    doc = json.loads((root / "data" / "statements.json").read_text(encoding="utf-8"))
+    for one in doc["rows"]:
+        if str(one.get("stmt_id")) == "000006":
+            one["manuscripts"] = {"1": rel6}
+    (root / "data" / "statements.json").write_text(
+        json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def test_sign_audit_reads_the_seven_tables(tmp_path: pathlib.Path, audit_cli) -> None:
@@ -538,12 +551,16 @@ def test_sign_audit_reads_the_seven_tables(tmp_path: pathlib.Path, audit_cli) ->
     assert reading["summary"]["signed"] == 1
     assert reading["summary"]["unissued"] == 1
     assert reading["summary"]["unbacked"] == 1
-    assert reading["summary"]["borrowed"] == 1
+    # 2026-12-06：号不再参与认签 ⇒ 「借光」这一档失去了它的生产者（没有号可比），
+    # 审计里这一桶必须是 0；同一段正文的另一份稿由 `sign_reading` 读成
+    # signed_other_copy，那一档的判据在 tests/test_a_sign_on_another_copy_is_not_borrowed.py。
+    assert reading["summary"]["borrowed"] == 0, reading["summary"]
+    assert reading["borrowed"] == [], reading["borrowed"]
+    assert "signed_other_copy" in reading["summary"], reading["summary"]
     assert reading["summary"]["view_conflict"] == 1
     assert reading["summary"]["legacy_clean_only"] == 1
     assert reading["summary"]["unverifiable_sign_files"] == 1
     assert [one["statement_id"] for one in reading["signed"]] == ["000001"]
-    assert reading["borrowed"][0]["statement_id"] == "000006"
     assert reading["unverifiable_sign_files"][0]["code"].startswith("only_1_of_3")
     conflict = reading["view_conflict"][0]
     assert conflict["statement_id"] == "000004"
@@ -586,7 +603,7 @@ def test_sign_audit_main_json_is_the_same_reading(
     assert payload["summary"]["signed"] == 1
     assert len(payload["readings"]) >= 6
     states = {one["state"] for one in payload["readings"]}
-    assert {"signed", "holding", "unissued", "borrowed", "unbacked"} <= states
+    assert {"signed", "holding", "unissued", "signed_other_copy", "unbacked"} <= states
 
 
 def test_sign_audit_unknown_root_exits_two(tmp_path: pathlib.Path, audit_cli,

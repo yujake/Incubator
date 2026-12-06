@@ -113,9 +113,11 @@ def test_cli_dry_run_writes_nothing_and_reports_the_filtered_copy_set(tmp_path, 
     assert code == 0, out
     doc = json.loads(out)
     assert doc["checked"] is True
-    assert doc["written"]["files"] == 41
-    assert doc["closure"]["readings"]["skipped"] == 866
-    assert doc["readings"]["closure"]["copied"] == 41
+    # 2026-12-06: documents / analysis_reports are not inherited => 4 fewer files
+    assert doc["written"]["files"] == 37
+    # 2026-12-06: documents / analysis_reports are not inherited => 4 more files are skipped
+    assert doc["closure"]["readings"]["skipped"] == 870
+    assert doc["readings"]["closure"]["copied"] == 37
     assert not target.exists(), "dry-run 写了盘"
 
 

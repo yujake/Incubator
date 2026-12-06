@@ -175,7 +175,8 @@ def test_renamed_manuscript_headers_carry_the_new_number(inherited):
     plan = got["plan"]
     renamed = [pair for pairs in plan["renamed"].values() for pair in pairs]
     # 2026-12-02：只继承有真 V 签的命题 ⇒ 改名份数从 9 降到 7（另外两份属于被拒命题）
-    assert len(renamed) == 7
+    # 2026-12-06：C 的分析报告不再被继承 ⇒ 少一份稿参与重编号
+    assert len(renamed) == 6
     for pair in renamed:
         text = (target / pair["target"]).read_text(encoding="utf-8")
         marking = [line for line in text.splitlines()
@@ -327,8 +328,10 @@ def test_target_has_no_sessions_but_has_assets(inherited):
     assets = INH.manuscript_assets(target)
     assert assets["checked"], assets["why"]
     # 2026-12-02：被拒命题的稿不跟来 ⇒ 14 份（原 26 份），其中 8 份有真签
-    assert assets["totals"] == {"on_disk": 14, "cited": 14, "signed": 8, "uncited": 0}
-    assert [row["on_disk"] for row in assets["by_family"]] == [8, 0, 0, 3, 0, 1, 2]
+    # 只被 documents / analysis_reports 引用的稿不再算"被引"（仍在盘上，记 uncited）
+    assert assets["totals"] == {"on_disk": 11, "cited": 11, "signed": 8, "uncited": 0}
+    # 2026-12-06：documents / analysis_reports 不继承 ⇒ d-research 那一族不再有稿进来
+    assert [row["on_disk"] for row in assets["by_family"]] == [8, 0, 0, 3, 0, 0, 0]
 
 
 def test_e2e_verify_reports_no_dangling_after_the_statement_filter(inherited):
