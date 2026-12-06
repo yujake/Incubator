@@ -631,7 +631,8 @@ def _entry_of(sign: Mapping[str, Any]) -> dict[str, Any]:
         "need": int(sign.get("need") or 0),
         # 只回放签文件自己写过的号（老签才有）；新签不带号 ⇒ 这里是空串。
         # 归属一律按（稿路径, 正文 sha），不按号（2026-12-06 业主裁定）。
-        "statement_id": str(sign.get("statement_id") or ""),
+        "statement_id": (str(sign.get("statement_id") or "")
+                            or _sid_from_ledger(sign.get("ledger"))),
         "archived_by": ARCHIVED_BY,
         "archived_at": at,
     }
@@ -797,7 +798,8 @@ def _signed_entry_of(sign: Mapping[str, Any], *, listed: bool = False) -> dict[s
         "artifact_sha": str(sign.get("artifact_sha") or "").strip().lower(),
         "artifact_path": path,
         "manuscript_id": manuscript_id_of(path),
-        "statement_id": str(sign.get("statement_id") or ""),
+        "statement_id": (str(sign.get("statement_id") or "")
+                            or _sid_from_ledger(sign.get("ledger"))),
         "at": str(sign.get("at") or ""),
         "verdict": str(sign.get("verdict") or ""),
         "streak": int(sign.get("streak") or 0),

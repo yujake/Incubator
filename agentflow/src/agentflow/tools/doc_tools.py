@@ -2346,19 +2346,9 @@ def build_document(
             )
         doc_id = tx.alloc_id("doc")
         rel, absolute = resolve_out_path(root, out_path, doc_id, default_subdir)
-        # ---- 覆盖守卫（`draft/37` §91 的真机读数：一次调用把交付物覆盖成生成物）
-        #
-        # T1 第 5 趟：主控传 `out_path="out/package/main.tex"`（它把"生成 markdown 的落点"
-        # 当成了"论文本体该写在哪"，而那个参数当时没有任何描述），于是这一动作把
-        # 26,155 字节的论文正文整份覆盖成 3,992 字节的台账稿（`render_markdown` 的产物）。
-        # 后果不可逆：那一趟此后 28 步都在试图把正文从 `source/` 拼回来，
-        # 26 KB 的 `fs.write` 被输出额度截断 ⇒ 连续三次坏 JSON ⇒ 整趟作废（exit 1）。
-        #
-        # 判据：允许覆盖本动作自己的产物（`documents` 里某行的 `markdown_path`，
-        # 也就是 `refresh_markdown` 那条路），其余既有文件一律拒 —— 它们不是生成物，
-        # 我们没有资格拿一份渲染结果去换掉它们。判据放在写之前（不是写完再警告），
-        # 因为"覆盖了再道歉"对论文正文没有意义。
-        ours = {str(r.get("markdown_path") or "") for r in tx.rows("documents")}
+        # ---- 覆盖守卫（draft/37 §91：一次调用把交付物覆盖成生成物，26,155 字节正文被 3,992
+        # 字节台账稿覆盖，不可逆）。判据：只允许覆盖本动作自己的产物（documents 的 markdown_path），
+        # 其余既有文件一律拒；判据放在写之前（「覆盖了再道歉」对论文正文没有意义）。
         if absolute.exists() and rel not in ours:
             size = absolute.stat().st_size
             raise DocToolError(

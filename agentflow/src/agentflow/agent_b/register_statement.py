@@ -8476,17 +8476,10 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                 "why": str(src.get("why") or "")})
             return out
         source_text = str(src.get("text") or "")
-        # ---- 2026-12-06（业主裁定 ①）：`## 依赖` 是必做内容，不许因为"抄源本身没有"就落空表 --
-        #
-        # 真机现场：B 落优化副本时 source_manuscript 给的是自己刚生成的那份 B 稿
-        # （依赖面已空），于是"抄依赖"抄到 0 行 → 渲染器写出空表 + 「表与正文对不上」的提示，
-        # 而正文 sha 只盖正文 ⇒ 后面四道口都发现不了。
-        # 这里不新增判据：用的就是 `depsection` 已有的解析与"表与正文对不上"的判断。
-        #   抄源依赖面为空、而本笔正文点了号 ⇒ 按正文 sha 找同 sha 且依赖非空的那一份来抄；
-        #   一份都找不到 ⇒ 受控拒（不猜、不落空表）。
+        # ---- 2026-12-06（业主裁定 ①）：`## 依赖` 是必做内容（真机：抄源自己那份 B 稿时依赖面已空，
+        # 照抄会把「表与正文对不上」传下去；正文 sha 只盖正文，四道口都发现不了）。
         if source_text.strip():
             from .. import depsection as _DS_DEP
-            from .. import proofregistry as _PR_DEPFIX
             _sec_now = _DS_DEP.parse_dependency_section(source_text)
             _refs_now = sorted(set(_DS_DEP.stmt_refs(
                 _DS_DEP.proof_body(source_text))))

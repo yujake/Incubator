@@ -82,14 +82,10 @@ class EvidenceMixin:
         row = dict(existing)
         changes: list[str] = []
         # ---- 2026-11-04（缺口 ②）：这一笔交付带来的 V 签是哪一路 ------------------
-        #
-        # 判据三路（任一路命中即可升档，与新建那一支算出来的档一致）：
-        #   ① `verifications.proof_review_gap`（既有那一路：在册签名台账）；
-        #   ② 手稿签块（`vsigns.manuscript_sign_standing`）；
-        #   ③ `bits.reviewed`（B 收录时按正文 sha 认到的逐份签）。
-        # ②③ 由 `_manuscript_upgrade_basis` 一处收拢：它们同源（B 的 `bits.reviewed`
-        # 正是从手稿签块认出来的），所以反真空打桩点也只能有一个；两处各判一次会让
-        # "摘掉手稿那一支"之后另一支照样升档，判据就量不到它。
+    # 判据三路（任一路命中即升档）：① `verifications.proof_review_gap`（在册签名台账）；
+    # ② 手稿签块（`vsigns.manuscript_sign_standing`）；③ `bits.reviewed`（B 按正文 sha 认到的签）。
+    # ②③ 同源（都由手稿签块认出来）⇒ 只在 `_manuscript_upgrade_basis` 一处收拢，
+    # 否则"摘掉手稿那一支"之后另一支照样升档，反真空就量不到它。
         review_basis = _manuscript_upgrade_basis(
             root=self.store.root,
             manuscript_text=str(body.get("manuscript_text") or ""),
@@ -124,14 +120,9 @@ class EvidenceMixin:
             except Exception:  # noqa: BLE001 —— 等级算不出来就留给下面那一格判"判不了"
                 pass
             probe_row["bits"] = merged_bits
-        # ---- D-37（2026-10-24 真机 cube 的现场）：kind 跟着证据升。
-        #
-        # 与下面 `evidence_kind` 那一支各自独立：现场那一行早就升到了 `proof_review`
-        # （`have == want`），缺的只是 `kind` 那一步 —— 所以这一格不能挂在"档位还要不要
-        # 升"的条件下面。判据只有一处（`evidencebits.kind_following_grade`，纯读；B 同步
-        # 第 4 位那一支与它共用同一个），这里只做两件本层的事：改那一格、把依据留痕。
-        # `signed_via` 是"这一笔的 V 签在哪"（缺口 ②）：手稿签块 / `bits.reviewed`
-        # 命中的那一路由调用方判完再交进来（判据仍只有一处）。
+    # ---- D-37（2026-10-24 真机 cube）：kind 跟着证据升；它与下面 `evidence_kind` 那一支各自
+    # 独立（现场那一行早就 `have == want`，缺的只是 kind 这一步）⇒ 这一格不挂在"档位要不要升"
+    # 下面。判据只有一处（`evidencebits.kind_following_grade`，纯读），这里只改那一格 + 留依据。
         kind_read = EB.kind_following_grade(
             probe_row, root=self.store.root, requested=str(body.get("kind") or ""),
             signed_via=signed_via)
@@ -395,6 +386,23 @@ def write_text_into_carrier(store: Any, rel: Any, text: Any) -> dict[str, Any]:
     return out
 
 
+def _carrier_gate(store: Any, covers, text: str, sha: str, out: dict) -> bool:
+    """签记的那份稿里此刻必须就是这段正文；写不回去时把 `out` 填成受控拒并返回 False。"""
+    carrier = str(covers[0].get("manuscript") or "").strip()
+    carrier_state = write_text_into_carrier(store, carrier, text)
+    out["carrier"] = dict(carrier_state)
+    if carrier_state.get("ok"):
+        return True
+    out.update(ok=False, refused=PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN,
+               reason=("这一份正文（sha {sha}…）有签，但签的载体 `{rel}` 里现在不是它"
+                       "（文件正文 sha {got}），而把它写回稿也没做成：{why} ⇒ 拒收"
+                       "（只把文字写进台账会让签与稿分家）。").format(
+                           sha=sha[:12], rel=carrier or "（空）",
+                           got=(str(carrier_state.get("file_sha") or "")[:12] or "（读不到）"),
+                           why=str(carrier_state.get("why") or "没有理由")))
+    return False
+
+
 def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
                                     statement_full: Any = "",
                                     statement_id: Any = "", proof_no: Any = 1,
@@ -582,18 +590,9 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
                            "→ 派 V 用 `verify.verify_proof` 带 `proof_manuscript` 审那一份稿"
                            "→ 签块落回稿 → 再入库。").format(sha=sha[:12]))
         return out
-    # ---- 2026-12-06（业主裁定 ②）：签有载体只是第一步，载体里此刻必须就是这段正文 ----
     carrier = str(covers[0].get("manuscript") or "").strip()
-    carrier_state = write_text_into_carrier(store, carrier, text)
-    out["carrier"] = dict(carrier_state)
-    if not carrier_state.get("ok"):
-        out.update(ok=False, refused=PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN,
-                   reason=("这一份正文（sha {sha}…）有签，但签的载体 `{rel}` 里现在不是它"
-                           "（文件正文 sha {got}），而把它写回稿也没做成：{why} ⇒ 拒收"
-                           "（只把文字写进台账会让签与稿分家）。").format(
-                               sha=sha[:12], rel=carrier or "（空）",
-                               got=(str(carrier_state.get("file_sha") or "")[:12] or "（读不到）"),
-                               why=str(carrier_state.get("why") or "没有理由")))
+    carrier_state = dict(out.get("carrier") or {})
+    if not _carrier_gate(store, covers, text, sha, out):
         return out
     out["reason"] = (f"有手稿签覆盖这一份正文（{len(covers)} 行："
                      + "、".join(str(c.get("verification_id") or "?") for c in covers[:3])
