@@ -1852,6 +1852,27 @@ class AgentV:
         # 都不再是 V 的输入（业主：「第几份证明、什么等级都是 B 秘书录入时关心且需负责的」）。
         # 命题正文从稿的 `## 命题` 读，依赖面从 `## 依赖` 读，被引命题的正文与
         # 可引资格从它们各自的手稿读（`_cited_manuscripts`）。
+        # ---- 2026-12-06（业主裁定 ③：「V 审接收稿文件而非文本」）----------------
+        #
+        # 在册那一支由 `_manuscript_gate` 挡（2026-11-04 甲）；未在册这一支改前只给
+        # `proof_text` 也会去审 —— 审的是内存里一串字，签块 / 依赖面 / 按号寻址三样
+        # 都没有落点，那一趟模型调用是白花的。真机里"签说 sha=… 在某份稿里、而那份稿
+        # 的正文是另一段"的形状，就是这么长出来的。
+        # 现在两支同一把尺：没有稿文件 ⇒ 受控拒绝，零模型调用、零台账行。
+        if not str(proof_manuscript or "").strip():
+            _no_ms = "proof_manuscript_required"
+            out.update(checked=False, kind=_no_ms,
+                       reason=V_REFUSAL_CODES[_no_ms]["reason"],
+                       detail=("这一趟没有给手稿（`proof_manuscript`）"
+                               + ("，只给了内联正文（`proof_text`）"
+                                  if str(proof_text or "").strip() else "，也没有正文")
+                               + " ⇒ 不审、不落签：V 审的是盘上那一份稿文件里的 `## 证明`，"
+                                 "不审内存里的字符串。处置：把这一份正文落成按号命名的稿"
+                                 "（`manuscripts/<角色>/{f,e,b}-proof-<号>.md`，三节 "
+                                 "`## 命题` / `## 证明` / `## 依赖`），再带 "
+                                 "`proof_manuscript=<那个路径>` 送审。"))
+            self._emit(f"verify_proof({sid or '未在册'})：没有手稿文件 —— 不审、不落签")
+            return out
         if not sid:
             # ---- D-34（2026-10-24）：命题还没在册时 V 的签不许丢 ------------------
             #
