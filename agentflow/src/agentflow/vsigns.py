@@ -2961,12 +2961,13 @@ def _sign_document(key: str, *, artifact_path: str, ledger: str, statement_id: s
         "artifact_path": str(artifact_path or ""),
         "artifact_sha_rule": ARTIFACT_SHA_RULE,
         "ledger": str(ledger or ""),
-        "statement_id": str(statement_id or ""),
-        # 2026-11-11 业主裁定：`proof_no` 在 V 签侧退役 —— canonical 新签不写它
-        # （旧多证明写口 `proof_no>1` 的兼容写在下面，见 `doc["proof_no"]` 那一支）。
-        # 身份靠三样：正文 sha（`artifact_sha`）/ 手稿路径（`artifact_path`，稿号现读）/
-        # `statement_id`。老签文件里已有的 `proof_no` 读侧照旧读（`sign_of` /
-        # `credential_reading` / `_any_credential` 都按缺省 1 兼容）。
+        # 2026-12-06 业主裁定：「V 签逻辑上不该和 statement_id 绑定，删掉这格」。
+        # 签的身份只有两样：正文 sha（`artifact_sha`，与台账 `proof_sha256` 同一把尺）
+        # 与手稿路径（`artifact_path`，稿号现读）。命题号是收录时才有的编号，签在收录
+        # 之前发 —— 写进去只会在换号 / 换行时变成噪音：真机 `projects/task-flt-2` 里
+        # 一份"正文 sha 逐字相同"的真签因为号写成旧号 000139 而被判成 borrowed（借光）。
+        # 老签文件里已有的 `statement_id` 读侧只当读数（`credential.sign_statement_id`），
+        # 不参与认签；`proof_no` 的老口径同理（见下面 `doc["proof_no"]` 那一支）。
         "verdict": "成立",
         "streak": int(streak), "need": int(need),
         #: 2026-11-17（业主：「是系统计数落签」）：`streak` 那个数是从哪来的，逐字写清。
@@ -5839,9 +5840,8 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                            # 是"这签没钉稿"，不是"另一份稿"，仍按借光处置（不放行）。
                            and bool(str(match.get("effective_path") or "").strip())
                            and bool(str(match.get("target_path") or "").strip())
-                           # 真借光先排除①：签文件自己写着另一个命题号（两边都有才比）
-                           # ⇒ 这一签是那一条的，按借光处置（既有口径不动）。
-                           and _sign_names_statement(sign.get("statement_id"), sid)
+                           # 2026-12-06：号不再参与认签（签文件里也不写它）⇒ 这里不再
+                           # 拿 sign.statement_id 判"是别人的签"；老签里残留的那一格只当读数。
                            # 真借光先排除②：签文件说它是另一条登记在册的命题的签、
                            # 而那一行记着的是另一份稿 ⇒ 这一签只能算那一行的。
                            and not _sign_names_another_manuscript(

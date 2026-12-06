@@ -27,6 +27,8 @@
     python scripts/sign_audit.py --root projects/paper-rewrite-84 --json"""
 from __future__ import annotations
 
+import re
+
 import argparse
 import json
 import sys
@@ -41,6 +43,19 @@ from agentflow import vsigns as VS  # noqa: E402
 
 EXIT_OK = 0
 EXIT_UNKNOWN = 2
+
+
+_LEDGER_SID_RE = re.compile(r"verifications/(\d+)\.jsonl")
+
+
+def _sid_from_ledger(where: Any) -> str:
+    """从台账锚点串里取命题号（`verifications/<号>.jsonl#v-…`）。
+
+    2026-12-06 起签文件不再写命题号 ⇒ "这份签被认到哪一行"只能从锚点读；
+    取不到就是空串（那是老盘 / 未在册那一档，不是错误）。
+    """
+    m = _LEDGER_SID_RE.search(str(where or ""))
+    return m.group(1) if m else ""
 
 
 def _workspaces(root: Path) -> list[Path]:
@@ -167,6 +182,7 @@ def _audit_workspace(ws: Path) -> dict[str, Any]:
         "workspace": ws.name, "root": str(ws), "checked": True,
         "statements": 0, "rows": 0, "problems": [], "readings": [],
         "signed": [], "unissued": [], "unbacked": [], "borrowed": [],
+           "signed_other_copy": [],
         "view_conflict": [], "legacy_clean_only": [],
         "unverifiable_sign_files": [],
     }
@@ -247,7 +263,11 @@ def _audit_workspace(ws: Path) -> dict[str, Any]:
             sign = cred.get("sign") or {}
             out["signed"].append({
                 "workspace": ws.name,
-                "statement_id": str(sign.get("statement_id") or ""),
+                # 2026-12-06：签文件不再写命题号。这一栏给的是"这份签被认到哪一行"：
+                # 先取台账锚点那一行（`cred.ledger` 的 `<表>/<号>` 形态已经落在
+                # `cred["statement_id"]`），老签文件里残留的那一格只作退路。
+                "statement_id": str(_sid_from_ledger(cred.get("where"))
+                                    or sign.get("statement_id") or ""),
                 "proof_no": sign.get("proof_no"),
                 "sha": str(cred.get("artifact_sha") or ""),
                 "credential_path": str(cred.get("path") or ""),
@@ -317,10 +337,11 @@ def audit(root: str | Path) -> dict[str, Any]:
     out: dict[str, Any] = {
         "checked": False, "root": str(root_p), "workspaces": [], "readings": [],
         "signed": [], "unissued": [], "unbacked": [], "borrowed": [],
+           "signed_other_copy": [],
         "view_conflict": [], "legacy_clean_only": [],
         "unverifiable_sign_files": [],
         "summary": {"workspaces": 0, "statements": 0, "rows": 0, "signed": 0,
-                    "unissued": 0, "unbacked": 0, "borrowed": 0,
+                    "unissued": 0, "unbacked": 0, "borrowed": 0, "signed_other_copy": 0,
                     "view_conflict": 0, "legacy_clean_only": 0,
                     "unverifiable_sign_files": 0},
         "problems": [], "why": "",
@@ -334,14 +355,16 @@ def audit(root: str | Path) -> dict[str, Any]:
         out["workspaces"].append(got["workspace"])
         out["problems"].extend(got["problems"])
         out["readings"].extend(got.get("readings") or [])
-        for key in ("signed", "unissued", "unbacked", "borrowed", "view_conflict",
+        for key in ("signed", "unissued", "unbacked", "borrowed", "signed_other_copy",
+                "view_conflict",
                     "legacy_clean_only", "unverifiable_sign_files"):
             out[key].extend(got[key])
         out["summary"]["statements"] += int(got["statements"])
         out["summary"]["rows"] += int(got["rows"])
     out["checked"] = not out["problems"]
     out["summary"]["workspaces"] = len(out["workspaces"])
-    for key in ("signed", "unissued", "unbacked", "borrowed", "view_conflict",
+    for key in ("signed", "unissued", "unbacked", "borrowed", "signed_other_copy",
+                "view_conflict",
                 "legacy_clean_only", "unverifiable_sign_files"):
         out["summary"][key] = len(out[key])
     if out["checked"]:
@@ -349,6 +372,7 @@ def audit(root: str | Path) -> dict[str, Any]:
             f"扫了 {out['summary']['workspaces']} 个工区、{out['summary']['rows']} 行台账："
             f"signed {out['summary']['signed']} · unissued {out['summary']['unissued']} · "
             f"unbacked {out['summary']['unbacked']} · borrowed {out['summary']['borrowed']} · "
+            f"signed_other_copy {out['summary']['signed_other_copy']} · "
             f"view_conflict {out['summary']['view_conflict']} · "
             f"legacy_clean_only {out['summary']['legacy_clean_only']}；"
             "本次没有写任何工作区")
