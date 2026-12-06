@@ -56,7 +56,7 @@ PREFIX_OF_TABLE: dict[str, str] = {table: prefix
 #:
 #: 为什么要守着：不继承的表在目标里是空的，把正文里的 doc:000000 改成一个
 #: 目标里不存在的号，等于凭空造一条悬挂引用 —— 改号的前提是"那一条也搬过来了"。
-INHERITED_PREFIXES: frozenset[str] = frozenset(
+_INHERITED_PREFIXES: frozenset[str] = frozenset(
     PREFIX_OF_TABLE[table] for table in INHERIT_TABLES if table in PREFIX_OF_TABLE)
 
 #: 每一张可继承表的号类别（`id_kind`）；不在 `ID_COUNTERS` 里的表不领号。
@@ -368,7 +368,7 @@ def rewrite_text(text: str, rel_map: Mapping[str, str],
     if id_maps:
         def _swap(match: "re.Match[str]") -> str:
             prefix, code = match.group(1), match.group(2)
-            if prefix not in INHERITED_PREFIXES:
+            if prefix not in _INHERITED_PREFIXES:
                 # 这张表不继承 ⇒ 那个号在目标里不存在，原样留着（不许造悬挂引用）
                 return match.group(0)
             new = (id_maps.get(prefix) or {}).get(code)
