@@ -8460,18 +8460,22 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #   一份都找不到 ⇒ 受控拒（不猜、不落空表）。
         if source_text.strip():
             from .. import depsection as _DS_DEP
+            from .. import proofregistry as _PR_DEPFIX
             _sec_now = _DS_DEP.parse_dependency_section(source_text)
             _refs_now = sorted(set(_DS_DEP.stmt_refs(
                 _DS_DEP.proof_body(source_text))))
             if not (_sec_now.get("rows") or []) and _refs_now:
-                _want_sha = _PR.proof_sha(str(proof_text or ""))
+                # 两侧比"那一节正文"，逐字比（不靠 sha：稿里取出来带首尾换行，本笔的
+                # 正文可能不带 —— 拿 sha 比会把同一段文字判成两份）。
+                _want_body = (_DS_DEP.proof_body(str(proof_text or ""))
+                              or str(proof_text or "")).strip("\n")
                 _alt = ""
                 for _p in sorted((pathlib.Path(str(root)) / "manuscripts").rglob("*.md")):
                     try:
                         _raw = _p.read_text(encoding="utf-8")
                     except OSError:
                         continue
-                    if _PR.proof_sha(_DS_DEP.proof_body(_raw)) != _want_sha:
+                    if (_DS_DEP.proof_body(_raw) or "").strip("\n") != _want_body:
                         continue
                     if (_DS_DEP.parse_dependency_section(_raw).get("rows") or []):
                         _alt = _raw
