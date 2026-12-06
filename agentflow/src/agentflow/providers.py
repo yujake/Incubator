@@ -1401,7 +1401,7 @@ class OpenAlexProvider:
                     channel_error_statuses.append(_status)
                 logger.warning("OpenAlex 查询路失败（sort=%s）：%s", plan.sort or "relevance", exc)
                 continue
-            self.last_query_text[plan.channel] = _stringify(plan.template.get("search"))
+            self.last_query_text[plan.channel] = _query_text(plan.template)
             for work in works:
                 candidate = self._parse_work(work, plan, mode, topic, description)
                 if candidate is None:
@@ -1548,7 +1548,7 @@ class OpenAlexProvider:
         第二条路直接用词项形态开局（`last_phrase_fallbacks` 里仍然记着这条路降过级），
         于是请求数从 4 降到 3。
         """
-        primary = _stringify(plan.template.get("search"))
+        primary = _query_text(plan.template)
         alt = _stringify(plan.fallback)
         last = _stringify(getattr(plan, "last_resort", ""))
         # 标题通道先走（见 `_QueryPlan.title_filter`）：命中就用它，词项那一路一次不发；
@@ -1566,7 +1566,7 @@ class OpenAlexProvider:
             # 这一跑已经证明这条短语零召回 ⇒ 不再为第二条路重发它。
             fallback_plan = _QueryPlan(
                 channel=plan.channel,
-                template={**plan.template, "search": alt},
+                template=_template_with_query(plan.template, alt),
                 limit=plan.limit,
                 sort=plan.sort,
             )
@@ -1588,7 +1588,7 @@ class OpenAlexProvider:
 
         fallback_plan = _QueryPlan(
             channel=plan.channel,
-            template={**plan.template, "search": alt},
+            template=_template_with_query(plan.template, alt),
             limit=plan.limit,
             sort=plan.sort,
         )
@@ -1615,11 +1615,11 @@ class OpenAlexProvider:
         （`last_resort` / `last_resort_count`）—— "换了个串才查到"与"换了也没查到"
         是两件事，台账上必须分得开。
         """
-        if works or not last or last in (used_plan.template.get("search"), plan.fallback):
+        if works or not last or last in (_query_text(used_plan.template), plan.fallback):
             return works, used_plan
         third = _QueryPlan(
             channel=plan.channel,
-            template={**plan.template, "search": last},
+            template=_template_with_query(plan.template, last),
             limit=plan.limit,
             sort=plan.sort,
         )
@@ -1977,6 +1977,54 @@ def _default_limit(mode: str) -> int:
     return {"broad": 20, "topical": 15, "precise": 10}.get(mode, 15)
 
 
+#: 主题检索用的过滤前缀：把"按被引降序"这一类排序**约束在题名/摘要命中主题**的结果里。
+#:
+#: 为什么需要它（真机读数，2026-12-06）：宽主题 `Eisenstein integers` 走
+#: `search=<短语>` + `sort=cited_by_count:desc` 时，前排全是《Perfect Space–Time Block
+#: Codes》《Integer-Forcing Linear Receivers》这类无关高被引论文（`projects/task-flt-2` 的
+#: `lit_candidates` 里 `rejected_off_topic=34` 就是这么来的）；同一主题改用
+#: `filter=title_and_abstract.search:"Eisenstein integers"` 再按被引降序，
+#: 前四条依次是《Lattice Network Codes Based on Eisenstein Integers》(79)、
+#: 《A generalization of the LLL-algorithm over euclidean rings or orders》(69)、
+#: 《ETRU: NTRU over the Eisenstein integers》(58)、《The Leech lattice and complex
+#: hyperbolic reflections》(54) —— 全部落在主题里。
+#:
+#: 为什么是"过滤"而不是"排序"：排序只能在**已经捞回来的那批**里挑，捞回来的本身就偏了。
+TOPIC_FILTER_PREFIX = "title_and_abstract.search:"
+
+
+def _topic_filter(text: str) -> str:
+    """把主题写成 OpenAlex 的 `filter` 值（短语形态；长题面的召回由词项降级档兜）。"""
+    body = _phrase_query(text) or text
+    return TOPIC_FILTER_PREFIX + body
+
+
+def _template_with_query(template: dict, text: str) -> dict:
+    """把一条检索串装回模板：过滤器形态的模板改 `filter`，其余改 `search`。
+
+    降级档（`C-4a` 的词项形态、`last_resort`）都要走这里 —— 直接写
+    `{**template, "search": text}` 会拼出"过滤器 AND 检索串"的合取，实测把召回压到 0。
+    """
+    out = dict(template)
+    flt = _stringify(out.get("filter"))
+    if flt.startswith(TOPIC_FILTER_PREFIX) and "search" not in out:
+        out["filter"] = TOPIC_FILTER_PREFIX + text
+        return out
+    out["search"] = text
+    return out
+
+
+def _query_text(template: dict) -> str:
+    """模板里"实际发出去的那条检索串"（`search` 或主题过滤器两种形态都算）。"""
+    text = _stringify((template or {}).get("search"))
+    if text:
+        return text
+    flt = _stringify((template or {}).get("filter"))
+    if flt.startswith(TOPIC_FILTER_PREFIX):
+        return flt[len(TOPIC_FILTER_PREFIX):]
+    return ""
+
+
 def _plan_mode(mode: str, topic: str, description: str, limit: int) -> list[_QueryPlan]:
     """把模式落成可执行的查询路集合（§5.1）。
 
@@ -2046,17 +2094,21 @@ def _plan_mode(mode: str, topic: str, description: str, limit: int) -> list[_Que
     # 同上：整串短语是字面匹配，长题面（"spectral sequence of a filtered complex
     # and its convergence" 这类）会零召回，词项形态是这条路的降级串（`C-4a`）。
     terms = _term_query(topic) or topic
+    # 两条 topical 路都把主题收进 `filter`（见 `TOPIC_FILTER_PREFIX`）：改前它们只带
+    # `search=<短语>` + 排序，宽主题的前排被无关高被引论文占满（`rejected_off_topic=34`）。
+    # 只在 topic 非空时给过滤器；空题面时保持空模板（"不发请求"那条分支照旧）。
+    template = {"filter": _topic_filter(topic)} if topic else {"search": phrase}
     return [
         _QueryPlan(
             channel="foundational",
-            template={"search": phrase},
+            template=dict(template),
             limit=topical_limit,
             sort="cited_by_count:desc",
             fallback=terms,
         ),
         _QueryPlan(
             channel="frontier",
-            template={"search": phrase},
+            template=dict(template),
             limit=topical_limit,
             sort="publication_year:desc",
             fallback=terms,
