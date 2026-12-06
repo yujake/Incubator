@@ -8366,6 +8366,32 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                             "这一份没有可签的载体"))
             return ""
 
+    @staticmethod
+    def _reuse_b_manuscript_for_body(root: Any, proof_text: Any) -> str:
+        """盘上 `manuscripts/B/b-proof-*.md` 里正文与这一笔相同的那一份的稿号（取不到 ⇒ 空串）。
+
+        为什么需要：同一段正文在盘上只该有一份 B 稿。夹具/真实流程里"先落一份稿再签它"
+        之后，登记那一笔若另发新号，签（盖在旧号那份上）与新载体（新号）就不同源，
+        于是被载体验证按新口径拒掉 —— 那不是签错，是号被另发了一份。
+        """
+        from .. import depsection as _DS_REUSE
+        want = (_DS_REUSE.proof_body(str(proof_text or ""))
+                or str(proof_text or "")).strip("\n")
+        if not want:
+            return ""
+        folder = pathlib.Path(str(root)) / "manuscripts" / "B"
+        if not folder.is_dir():
+            return ""
+        for path in sorted(folder.glob("*.md")):
+            try:
+                raw = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            got = (_DS_REUSE.proof_body(raw) or "").strip("\n")
+            if got and got == want:
+                return str(path.stem).replace("b-proof-", "", 1)
+        return ""
+
     def _land_b_manuscript(self, *, statement_id: str, statement_full: str,
                            proof_text: str, label: str = "", proof_no: int = 1,
                            path_group: int = 0,
@@ -8514,6 +8540,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     legacy_rel = _legacy
         #: 优化线（`path_group >= 1`）：mid 已由调用方按路径认过；空 = 这一条路径还没有
         #: B 改写稿 ⇒ 直接发新号。绝不回退到"按命题找"（那会把两条路径合成一份稿）。
+        if not mid:
+            # 2026-12-06：盘上已经有"同一段正文"的 B 稿 ⇒ 复用它那个号。
+            # 文档里本来就写着"同一份证明在盘上只该有一份稿，另发号会变成两份"；
+            # 改前只对老盘 `reports/b-proof-<命题号>.md` 复用，`manuscripts/B/` 里
+            # 已有的那份会被当成"别人占了号" ⇒ 新发一个号，签与本行载体就此不同源。
+            _reuse = self._reuse_b_manuscript_for_body(root, proof_text)
+            if _reuse:
+                mid = _reuse
         if not mid:
             mid = self._allocate_b_manuscript_or_refuse(
                 root=root, out=out, statement_full=statement_full, proof_text=proof_text,
