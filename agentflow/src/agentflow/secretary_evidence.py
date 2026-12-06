@@ -324,19 +324,14 @@ _PROOF_HEADING = "## 证明"
 def write_text_into_carrier(store: Any, rel: Any, text: Any) -> dict[str, Any]:
     """把一段正文写进它签上记的那份稿（对稿做 edit），返回三态读数。
 
-    为什么必须有这一步（2026-12-06 业主裁定 + 真机现场）：签的身份是正文 sha，
-    而 `statements.proof_text` 只是台账里的一段文字。B 收录时若只把文字写进台账、
-    不写回稿，就出现"签说 8f9ec918 在 `manuscripts/B/b-proof-000000.md`，而那个文件
-    的正文是 58bc84b6"这类分家（`projects/task-flt-2` 实测），此后任何按稿读签的人
-    都只能看到 "signed_other_copy / borrowed"。
+签的身份是正文 sha，而 `statements.proof_text` 只是台账里的一段文字：只写台账不写稿，
+就会出现"签说 sha=… 在某份稿里、而那份稿的正文是另一段"的分家（真机实测）。
+做法：把 `## 证明` 那一节的正文换成 `text`（稿头 / `## 命题` / `## 依赖` 一个字不动），
+落盘后重算文件正文 sha，与 `text` 的 sha 一致才算成功。
 
-    做法：拿这一行的稿，把 `## 证明` 那一节的正文换成 `text`（稿头、`## 命题`、
-    `## 依赖` 一个字不动 —— 那是 F/秘书的作品），落盘后再算一遍文件的正文 sha；
-    与 `text` 的 sha 一致才算成功。写不进去 / 写完仍不一致 ⇒ 三态里的"没做成"。
-
-    返回 `{ok, written, path, file_sha, want_sha, why}`；`ok=False` 时 `why` 说清是
-    "签没有载体"、"稿不在"、"稿里没有 `## 证明` 这一节"还是"写盘失败"。
-    """
+返回 `{ok, written, path, file_sha, want_sha, why}`；`ok=False` 时 `why` 说清是
+"签没有载体"、"稿不在"、"稿里没有 `## 证明` 这一节"还是"写盘失败"。
+"""
     out: dict[str, Any] = {"ok": False, "written": False, "path": str(rel or ""),
                            "file_sha": "", "want_sha": "", "why": ""}
     want = str(text or "")
