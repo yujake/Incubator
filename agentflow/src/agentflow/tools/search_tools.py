@@ -86,6 +86,30 @@ NETWORK_PROVIDERS: frozenset[str] = frozenset({"openalex", "crossref", "doaj", "
 #: 取同一个量级 —— 超过 50MB 的"单篇文献"多半是误抓的整库 PDF，抽关系没有意义。
 DEFAULT_MAX_DOWNLOAD_BYTES: int = 50 * 1024 * 1024
 
+#: 一次 ``search.download`` 最多试几个地址（候选行上记着的那几个）。
+#:
+#: 为什么要有上限：候选行上可能有 `pdf_url` / `landing_url` / `url` 三格，再加上
+#: provider 记过的历史地址；无上限地"全都试一遍"会让一次调用打十几次外部请求，
+#: 而真机读数里能救回来的都是前两个。3 = 主地址 + 两个备选。
+MAX_DOWNLOAD_URL_ATTEMPTS: int = 3
+
+#: "源侧的错"那一档：同一个候选换下一个地址**有意义**的失败种类。
+#:
+#: 为什么不在这儿的都是"换了也没用"：`write_failed` 是本机磁盘、`content_type_mismatch`
+#: 是内容轴（字节已经下来了）、`timeout` 是这一次的运气（换地址常常更慢）。
+#: 名单取自 `fetch.ERROR_KINDS` 的受控档 + 参数化的 `http_NNN`（4xx/5xx 里能换源的）。
+_SOURCE_SIDE_DOWNLOAD_KINDS: tuple[str, ...] = (
+    "dns_error",
+    "blocked_host",
+    "missing_host",
+    "all_sources_failed",
+    "empty_body",
+    "http_403",
+    "http_404",
+    "http_410",
+    "http_451",
+)
+
 #: 单个 provider 探测的超时（秒）。探测是"极小请求 + 明确结论"，不该拖住工具调用；
 #: 8 秒足够判断可达性，又不至于让四个源依次超时把 ``search.providers`` 挂上几分钟。
 _PROBE_TIMEOUT: float = 8.0
@@ -1197,6 +1221,21 @@ def _download_candidate(ctx: _Ctx, slot: str) -> tuple[dict | None, Any]:
 _CANDIDATE_URL_FIELDS: tuple[str, ...] = ("pdf_url", "landing_url", "url")
 
 
+def _is_source_side_download_failure(kind: str) -> bool:
+    """这一档失败"换一个地址"有没有意义（名单见 `_SOURCE_SIDE_DOWNLOAD_KINDS`）。
+
+    参数化的 `http_NNN` 里只认 4xx/5xx：`http_200` 那种不是失败档，`http_429` 是限流
+    （换源确实有用，所以也在里面）。
+    """
+    got = str(kind or "").strip().lower()
+    if got in _SOURCE_SIDE_DOWNLOAD_KINDS:
+        return True
+    if got.startswith("http_"):
+        tail = got[5:]
+        return tail.isdigit() and (400 <= int(tail) < 600)
+    return False
+
+
 def _candidate_urls(row: Mapping[str, Any]) -> list[str]:
     """候选行上记录的全部地址（去重、保序、跳过空串）。"""
     out: list[str] = []
@@ -1666,14 +1705,46 @@ def _h_download(ctx: _Ctx, url: str, hint: str = "paper", max_bytes: int = DEFAU
             url_warnings.append(_self_constructed_url_warning(url))
     dest = ctx.downloads_dir
     downloader, effective = _downloader_for(ctx, int(max_bytes))
-    try:
-        res, elapsed = _timed(downloader.download, url, dest, hint or "paper")
-    except Exception as exc:  # noqa: BLE001 - 下载器理论上不抛，但注入的实现可能抛
-        receipt = (_record_download_attempt(ctx, slot, row, url=url, fetch_kind="download_error")
-                   if slot and row is not None else None)
-        return fail(f"下载异常：{type(exc).__name__}: {exc}", kind="download_error", url=url,
-                    cand=slot, url_source=url_source, url_origin=url_origin,
-                    read_receipt=receipt, warnings=list(url_warnings))
+    # 多地址回退（2026-12-06）：候选行常常同时记着 `pdf_url` / `landing_url` / `url`，
+    # 而第一个地址死在源侧（域名解析不出来 / 403 / 404 / 5xx）时，第二个往往还能下。
+    # 改前一次只发一个地址 ⇒ 第一个地址死在源侧就整条候选作废，模型只能自己再猜地址
+    # （真机那四次自拼文件名全 404 就是这条路）。真机读数：n=3 那两篇的 `pdf_url` 都在
+    # `www.scipress.com`（DNS 11001），而 `search.download` 当时没有第二个地址可试。
+    #
+    # 只在"源侧的错"上换：写盘失败 / 超时 / 内容不符换地址没有意义（那是本机或内容轴）。
+    try_urls: list[str] = [url] if url else []
+    if slot and row is not None:
+        for _alt in _candidate_urls(row):
+            if _alt and _alt not in try_urls:
+                try_urls.append(_alt)
+    tried: list[dict[str, Any]] = []
+    res = None
+    elapsed = 0.0
+    switched = ""
+    for attempt_url in try_urls[:MAX_DOWNLOAD_URL_ATTEMPTS]:
+        try:
+            res, elapsed = _timed(downloader.download, attempt_url, dest, hint or "paper")
+        except Exception as exc:  # noqa: BLE001 - 下载器理论上不抛，但注入的实现可能抛
+            receipt = (_record_download_attempt(ctx, slot, row, url=attempt_url,
+                                                fetch_kind="download_error")
+                       if slot and row is not None else None)
+            return fail(f"下载异常：{type(exc).__name__}: {exc}", kind="download_error",
+                        url=attempt_url, cand=slot, url_source=url_source,
+                        url_origin=url_origin, read_receipt=receipt,
+                        warnings=list(url_warnings))
+        tried.append({"url": attempt_url, "ok": bool(res.ok), "fetch_kind": str(res.kind or "")})
+        if res.ok:
+            if attempt_url != url:
+                switched = attempt_url
+                url_warnings.append(
+                    f"url_fallback={attempt_url}：记录里的第一个地址 {url} "
+                    f"在源侧失败（{tried[0].get('fetch_kind') or 'failed'}），"
+                    "这一趟改用它并下到了"
+                )
+                url = attempt_url
+            break
+        if not _is_source_side_download_failure(str(res.kind or "")):
+            break
 
     if not res.ok:
         # 「2026-10-16（把 A 做成会应变的智能体）」：这里要把「下载层那一档」
