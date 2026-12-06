@@ -437,6 +437,37 @@ def sign_for_the_gate(root, *, statement_id: str, proof_text: str,
     这不是放宽：凭据是改前就"应该"有的那一份（注释里承诺的"签照旧颁发"），现在让夹具
     真的把它造出来；`times < need`（一票 / 两票）这一档一个字不变 —— 那正是"还没签"。
     """
+    # 2026-12-06：签记的那份载体稿必须真的在盘上（收录时框架会把正文写进它）。
+    # 签记的载体可能是"第一个 B 稿号"（`f-proof-000000.md`）：也给它落一份，
+    # 因为真机里那份稿本来就该在盘上（2026-12-06 夹具随动）。
+    # 只在"这份稿确实是这一行的"时才落：给别条命题的稿当签载体是判据故意造的现场
+    # （认签要看路径），不许被夹具补出来（2026-12-06）。
+    _own = False
+    if manuscript and store is not None and str(statement_id or ""):
+        try:
+            for _row in store.rows("statements"):
+                if str(_row.get("stmt_id") or "") != str(statement_id):
+                    continue
+                _mss = _row.get("manuscripts") or {}
+                _own = str(manuscript).replace("\\", "/") in [
+                    str(v) for v in (_mss.values() if isinstance(_mss, dict) else [])]
+        except Exception:  # noqa: BLE001
+            _own = False
+    for _rel in ([str(manuscript).replace("\\", "/")] if (manuscript and _own) else []) + \
+            ([] if manuscript else ["manuscripts/F/f-proof-000000.md"]):
+        _mp = Path(str(root)) / _rel
+        try:
+            if not _mp.is_file():
+                _mp.parent.mkdir(parents=True, exist_ok=True)
+                _mp.write_text(
+                    "# 证明手稿（夹具）\n\n"
+                    "- 依赖面洗稿：已洗=true；执行者=secretary-F；补节=empty_by_secretary\n\n"
+                    "## 命题\n\n夹具命题。\n\n"
+                    f"## 证明\n\n{proof_text}\n\n"
+                    "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+                    encoding="utf-8")
+        except OSError:
+            pass
     from agentflow import verifications as VR
 
     need = int(times if times is not None else VR.SIGN_STREAK_NEED)
