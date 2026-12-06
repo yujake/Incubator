@@ -136,6 +136,23 @@ _TLS_TIMEOUT_MARKERS = (
     "ssl connection timeout",
 )
 
+#: 域名解析失败那一类（`F-6` 之后新加的一档）：**不重试**，记成 `dns_error`。
+#:
+#: 现场读数（2026-12-06，`projects/task-flt-2` 的检索腿）：候选里那两篇 n=3 的
+#: PDF 都在 `www.scipress.com`，下载时三次都是
+#: `[Errno 11001] getaddrinfo failed`，每次退避 1s/2s/4s 共 9 秒 —— 而 DNS 解析
+#: 失败是"这个域名在本机解析不出来"，同一 URL 再试一百次也是同一句话。
+#: 把它混进 `network_error` 还有第二层代价：调用方看到 `network_error` 会去换网络、
+#: 重试整批，而真正的处置是**换源或换镜像**（同一个域名下的 landing 也解析不了）。
+#: 因此这一档：一次就判死、如实记 `dns_error`，让上层立刻换下一个地址。
+_DNS_ERROR_MARKERS = (
+    "getaddrinfo failed",
+    "name or service not known",
+    "nodename nor servname known",
+    "temporary failure in name resolution",
+    "no address associated with hostname",
+)
+
 #: `FetchResult.kind` 的受控词表（`F-6`）。
 #:
 #: 为什么需要它：失败原因若是自由字符串（`dir(F)` 里只有 `DownloadError` /
@@ -167,6 +184,9 @@ ERROR_KINDS = (
     #: 于是每个 URL 都会被无差别重试三次。现场读数见 `_TLS_CERT_MARKERS` 的注释。
     "tls_cert",
     "tls_timeout",
+    #: 域名解析失败（`_DNS_ERROR_MARKERS`）：折进 `network_error` 会让上层去重试整批，
+    #: 而它的处置是换源 —— 现场读数见 `_DNS_ERROR_MARKERS` 的注释。
+    "dns_error",
     "io_error",
     "all_sources_failed",
     "not_attempted",
@@ -968,6 +988,14 @@ class HttpDownloader:
                 # 其余（连接重置/断流/普通超时）照旧重试 —— 那些换一跳或换镜像真的能过。
                 reason_text = str(getattr(exc, "reason", exc))
                 low = reason_text.lower()
+                if any(m in low for m in _DNS_ERROR_MARKERS):
+                    # 解析失败：同一 URL 再试也不会变成能解析（见 `_DNS_ERROR_MARKERS`）。
+                    last_kind, last_error = "dns_error", f"dns_error: {reason_text}"
+                    logger.warning(
+                        "下载 %s 域名解析失败（%s）⇒ 不重试：换源或换镜像",
+                        url, reason_text,
+                    )
+                    break
                 if any(m in low for m in _TLS_CERT_MARKERS):
                     last_kind, last_error = "tls_cert", f"tls_cert: {reason_text}"
                     logger.warning(
