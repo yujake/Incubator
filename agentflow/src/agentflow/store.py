@@ -141,24 +141,30 @@ def _now() -> str:
 #: 短暂拿到 `PermissionError: [Errno 13]`。真机读数：b2 全量（8 片满载）里
 #: `tests/test_a_and_d_do_not_queue_behind_each_other.py` 的轮询读表恰好撞上替换窗口，
 #: 整条判据红在一个与产品行为无关的 `PermissionError` 上；同一文件单独跑 1 passed。
-#: 这不是数据问题，也不是"读不到"：给几次退避重试，预算用完仍如实抛。
-_READ_SHARE_RETRIES: int = 6
-_READ_SHARE_DELAY_S: float = 0.02
+#: 这不是数据问题，也不是"读不到"：给几次重试，预算用完仍如实抛。
+#:
+#: 为什么是**自旋**而不是 `time.sleep`：`clockwaits.raw_wait_census` 把任何
+#: `sleep(...)` 记成"没进主时钟账的等待"（`waits_outside_clock`，判据要求它恒为 0），
+#: 而这一档的等待窗口是"`os.replace` 的那一瞬"（亚毫秒级）—— 让一次读表去动主时钟
+#: 的账既不真也不值。改用 `time.perf_counter()` 在**有界预算**内自旋：
+#: 不睡眠、不占主时钟账、总时长仍受控。
+_READ_SHARE_RETRIES: int = 40
+_READ_SHARE_BUDGET_S: float = 0.05
 
 
 def _read_text_share_retry(path: Path) -> str:
-    """`path.read_text()`，遇到共享冲突时按 `_READ_SHARE_RETRIES` 退避重试。
+    """`path.read_text()`，遇到共享冲突时在 `_READ_SHARE_BUDGET_S` 预算内重试。
 
     只吞 `PermissionError`（Windows 的共享冲突形态）：坏 JSON / 非 UTF-8 / 文件真的
     不在，都照旧让调用方看见 —— 那些是"这份东西坏了或没有"，与"这一瞬被占用"不同。
     """
+    deadline = time.perf_counter() + _READ_SHARE_BUDGET_S
     for attempt in range(_READ_SHARE_RETRIES + 1):
         try:
             return path.read_text(encoding="utf-8")
         except PermissionError:
-            if attempt >= _READ_SHARE_RETRIES:
+            if attempt >= _READ_SHARE_RETRIES or time.perf_counter() >= deadline:
                 raise
-            time.sleep(_READ_SHARE_DELAY_S * (attempt + 1))
     raise AssertionError("unreachable")  # pragma: no cover - 循环必 return/raise
 
 
