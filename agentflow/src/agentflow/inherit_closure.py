@@ -23,11 +23,16 @@ INHERIT_TABLES: tuple[str, ...] = (
     "relations",
     "experiments",
     "dependencies",
-    "documents",
-    "analysis_reports",
 )
+#: 2026-12-06 业主裁定：「documents 不是需要继承的资产」。
+#:
+#: 理由（逐条都有盘上现场）：documents 里是上一趟的产出 —— D 的研究报告
+#: （kind=research，路径指向 manuscripts/D/*.md）与 G 的论文档（kind=paper，
+#: 指向 manuscripts/G/*.md）。它们不是命题的依据，新一趟应当自己写；
+#: 继承它们会连带把 D/G 那几份稿复制过来（真机 task-flt-2 → task-flt-3
+#: 因此带走了 D 族 5 份、G 族 1 份，业主问「它们似乎与台账无关」）。
 
-#: 运行时表（目标工作区自己的过程账，不继承）：`S.TABLES` 减掉上面七张。
+#: 运行时表（目标工作区自己的过程账，不继承）：S.TABLES 减掉上面七张。
 RUNTIME_TABLES: tuple[str, ...] = tuple(t for t in S.TABLES if t not in INHERIT_TABLES)
 
 #: 「按设计不继承」逐表那一句理由（读数原样交给读的人，不另算一套）。
@@ -50,6 +55,12 @@ RUNTIME_TABLE_WHY: Mapping[str, str] = {
     "tasks": "任务台账是本次运行的过程记录（目标 `init` 自己发号）⇒ 按设计不继承",
     "usage_ledger": "用量账本按这一趟的调用累计（账随会话走，不随资产走）⇒ 按设计不继承",
     "lit_candidates": "文献候选是 A 检索的中间面（由这一趟的检索请求产生）⇒ 按设计不继承",
+    "analysis_reports": ("C 的分析报告是上一趟的产出（关系 / 证明链分析那份报告），"
+                         "不是命题的依据 ⇒ 按设计不继承（2026-12-06 业主裁定："
+                         "analysis_reports 不是需要继承的资产）"),
+    "documents": ("论文档 / 研究报告是上一趟的产出（论文档 D 的研究报告、G 的论文），"
+                  "不是命题的依据 ⇒ 按设计不继承（2026-12-06 业主裁定：documents 不是"
+                  "需要继承的资产；连带不再带走只被它引用的 D/G 稿）"),
 }
 #: 表在 `RUNTIME_TABLE_WHY` 里没有单列时的兜底理由（新表加进 schema 时仍说得清）。
 RUNTIME_TABLE_WHY_DEFAULT = ("运行时表：目标工作区 `init` 时自己建空表，源行按设计不继承"
