@@ -582,7 +582,7 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
                            "→ 派 V 用 `verify.verify_proof` 带 `proof_manuscript` 审那一份稿"
                            "→ 签块落回稿 → 再入库。").format(sha=sha[:12]))
         return out
-    # ---- 2026-12-06（业主裁定 ②）：签有载体还不够，载体里此刻必须就是这段正文 ----
+    # ---- 2026-12-06（业主裁定 ②）：签有载体只是第一步，载体里此刻必须就是这段正文 ----
     carrier = str(covers[0].get("manuscript") or "").strip()
     carrier_state = write_text_into_carrier(store, carrier, text)
     out["carrier"] = dict(carrier_state)
