@@ -106,7 +106,11 @@ def test_positive_two_zero_tiers_fall_back_to_the_topic_alone(
     got = provider.search(TOPIC, "precise", DESCRIPTION, 5)
 
     assert [c.title for c in got] == [w["title"] for w in TOPIC_ONLY_WORKS]
-    assert stub.search_texts == [plan.template["search"], plan.fallback, plan.last_resort]
+    # 标题通道那一问没有 `search` 参数（它是 `filter=title.search:`），记成空串：
+    # 这里比的是"真的带检索串的那几问"的顺序，标题通道由
+    # `tests/test_the_precise_mode_tries_the_title_first.py` 单独守。
+    sent = [t for t in stub.search_texts if t]
+    assert sent == [plan.template["search"], plan.fallback, plan.last_resort], stub.search_texts
     assert provider.stats["phrase_fallbacks"] == 1
     assert provider.stats["last_resort_fetches"] == 1
     record = provider.last_phrase_fallbacks["precise"]
@@ -137,7 +141,7 @@ def test_negative_control_1_results_on_the_first_query_send_exactly_one_request(
     got = provider.search(TOPIC, "precise", DESCRIPTION, 5)
 
     assert [c.title for c in got] == [w["title"] for w in TOPIC_ONLY_WORKS]
-    assert len(stub.search_texts) == 1, stub.search_texts
+    assert len([t for t in stub.search_texts if t]) == 1, stub.search_texts
     assert provider.stats["phrase_fallbacks"] == 0
     assert provider.stats["last_resort_fetches"] == 0
     assert provider.last_phrase_fallbacks == {}
@@ -159,7 +163,11 @@ def test_negative_control_2_all_three_tiers_empty_is_still_zero_but_readable(
     got = provider.search(TOPIC, "precise", DESCRIPTION, 5)
 
     assert got == []
-    assert stub.search_texts == [plan.template["search"], plan.fallback, plan.last_resort]
+    # 标题通道那一问没有 `search` 参数（它是 `filter=title.search:`），记成空串：
+    # 这里比的是"真的带检索串的那几问"的顺序，标题通道由
+    # `tests/test_the_precise_mode_tries_the_title_first.py` 单独守。
+    sent = [t for t in stub.search_texts if t]
+    assert sent == [plan.template["search"], plan.fallback, plan.last_resort], stub.search_texts
     assert provider.stats["last_resort_fetches"] == 1
     record = provider.last_phrase_fallbacks["precise"]
     assert record["count"] == 0 and record["last_resort_count"] == 0

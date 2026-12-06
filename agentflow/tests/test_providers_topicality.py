@@ -43,6 +43,12 @@ class _HttpStub:
 
     def __call__(self, url, params=None, **kwargs):  # noqa: ANN001, ANN003 - 替身签名随被替者
         self.calls.append({"url": url, "params": dict(params or {}), "kwargs": dict(kwargs)})
+        # 标题通道（`filter=title.search:`）是 precise 的第一问，它没有 `search` 参数。
+        # 这里给它空载荷：本文件判的是"检索串有没有被打出去、判词记没记"，标题通道
+        # 命中会把这条链路整段跳过（那一档由
+        # `tests/test_the_precise_mode_tries_the_title_first.py` 单独守）。
+        if str((params or {}).get("filter") or ""):
+            return {"results": []}
         return self.payload
 
     @property

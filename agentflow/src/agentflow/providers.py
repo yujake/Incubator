@@ -1551,6 +1551,17 @@ class OpenAlexProvider:
         primary = _stringify(plan.template.get("search"))
         alt = _stringify(plan.fallback)
         last = _stringify(getattr(plan, "last_resort", ""))
+        # 标题通道先走（见 `_QueryPlan.title_filter`）：命中就用它，词项那一路一次不发；
+        # 零召回才回到下面那条既有链路（召回不受损）。这一支不写 `last_query_text`
+        # —— 那里记的是"实际发出的检索串"，而 filter 通道没有 `search` 串。
+        title_filter = _stringify(getattr(plan, "title_filter", ""))
+        if title_filter:
+            hits = self._fetch_works({"filter": title_filter}, plan.limit, sort=None)
+            if hits:
+                self.last_phrase_fallbacks[plan.channel] = {
+                    "title_filter": title_filter, "count": len(hits),
+                }
+                return hits, plan
         if primary and primary in self._zero_recall_phrases and alt and alt != primary:
             # 这一跑已经证明这条短语零召回 ⇒ 不再为第二条路重发它。
             fallback_plan = _QueryPlan(
@@ -1898,6 +1909,19 @@ class _QueryPlan:
     #: `keyword_hit` docstring 里那条取舍同向（"漏掉一篇好文献比多留几篇噪音代价更大"），
     #: 且 `precise` 还有 `_precise_keep` 的标题关键词过滤兜着。
     last_resort: str = ""
+    #: 标题通道（2026-12-06 业主裁定后加）：`filter=title.search:"<topic>"`。
+    #:
+    #: 为什么要有它：`precise` 的主串是"description 的词项" OR "topic 短语"，
+    #: 而 topic 常常就是一篇论文的逐字标题。真机 `projects/task-flt-2` 的台账里，
+    #: 同一个 topic=《The Last Theorem of Fermat for n=3》：
+    #:
+    #:   provider.search(topic, "precise", "", 5)        → 2 条，第一条就是那一篇
+    #:   provider.search(topic, "precise", <40 词描述>, 8) → 3 条，全是无关的 Zenodo 预印本
+    #:   _fetch_works({"filter": 'title.search:"…"'} , 5) → 1 条，正是那一篇（2 秒）
+    #:
+    #: 也就是说：OR 串把精确命中挤掉了。标题通道先按标题字面找，命中即用；
+    #: 不命中仍走原来的三档（召回不受损）。空串 = 这条路没有标题通道。
+    title_filter: str = ""
 
 
 def _phrase_query(text: str) -> str:
@@ -1997,6 +2021,11 @@ def _plan_mode(mode: str, topic: str, description: str, limit: int) -> list[_Que
         # 主查询空手而归时用它再抓一次。
         fallback = " OR ".join(p for p in (term_description, term_topic) if p)
         last_resort = term_topic
+        # 标题通道：topic 常常就是一篇论文的逐字标题，而上面那条 OR 串会把它挤掉
+        # （真机读数见 `_QueryPlan.title_filter` 的 docstring）。只在"有 description、
+        # 因而不只是 topic 短语"那一档给：description 为空时这条路的查询串本来就是
+        # topic 短语，再多发一问只是白花一次请求。
+        title_filter = ("title.search:" + _phrase_query(topic)) if (topic and description) else ""
         return [
             _QueryPlan(
                 channel="precise",
@@ -2007,6 +2036,7 @@ def _plan_mode(mode: str, topic: str, description: str, limit: int) -> list[_Que
                 # 第三档：前两串都零召回时只用 topic（脱开 description，见 `last_resort`）。
                 last_resort=last_resort if last_resort not in (fallback, search)
                 else "",
+                title_filter=title_filter,
             )
         ]
 
