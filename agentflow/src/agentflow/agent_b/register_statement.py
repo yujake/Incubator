@@ -85,6 +85,8 @@ docstring 里 companion book [6, Thm. 6.5] 那个例子用的既有词表。
 """
 from __future__ import annotations
 
+import pathlib
+
 from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping, Sequence
@@ -8448,6 +8450,42 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                 "why": str(src.get("why") or "")})
             return out
         source_text = str(src.get("text") or "")
+        # ---- 2026-12-06（业主裁定 ①）：`## 依赖` 是必做内容，不许因为"抄源本身没有"就落空表 --
+        #
+        # 真机现场：B 落优化副本时 source_manuscript 给的是自己刚生成的那份 B 稿
+        # （依赖面已空），于是"抄依赖"抄到 0 行 → 渲染器写出空表 + 「表与正文对不上」的提示，
+        # 而正文 sha 只盖正文 ⇒ 后面四道口都发现不了。
+        # 这里不新增判据：用的就是 `depsection` 已有的解析与"表与正文对不上"的判断。
+        #   抄源依赖面为空、而本笔正文点了号 ⇒ 按正文 sha 找同 sha 且依赖非空的那一份来抄；
+        #   一份都找不到 ⇒ 受控拒（不猜、不落空表）。
+        if source_text.strip():
+            from .. import depsection as _DS_DEP
+            _sec_now = _DS_DEP.parse_dependency_section(source_text)
+            _refs_now = sorted(set(_DS_DEP.stmt_refs(
+                _DS_DEP.proof_body(source_text))))
+            if not (_sec_now.get("rows") or []) and _refs_now:
+                _want_sha = _PR.proof_sha(str(proof_text or ""))
+                _alt = ""
+                for _p in sorted((pathlib.Path(str(root)) / "manuscripts").rglob("*.md")):
+                    try:
+                        _raw = _p.read_text(encoding="utf-8")
+                    except OSError:
+                        continue
+                    if _PR.proof_sha(_DS_DEP.proof_body(_raw)) != _want_sha:
+                        continue
+                    if (_DS_DEP.parse_dependency_section(_raw).get("rows") or []):
+                        _alt = _raw
+                        break
+                if _alt:
+                    source_text = _alt
+                else:
+                    out.update(checked=False, refused=_BM.SOURCE_UNREADABLE,
+                               why=("这一笔的正文点了 " + "、".join("stmt:" + x for x in _refs_now)
+                                    + "，而抄源的 `## 依赖` 是空的、盘上也找不到同正文 sha 且"
+                                      "依赖面非空的稿 ⇒ 受控拒（依赖面与正文同级，不落空表）"),
+                               problem={"kind": _BM.SOURCE_UNREADABLE, "stage": "source",
+                                        "why": "依赖面缺失且无同 sha 可用源"})
+                    return out
         head = _BM.header_reading(source_text)
         from_source = bool(head.get("checked"))
         from .. import proofregistry as _PR
