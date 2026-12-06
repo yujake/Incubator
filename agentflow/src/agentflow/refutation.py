@@ -44,6 +44,8 @@
 """
 from __future__ import annotations
 
+import re
+
 from typing import Any, Mapping
 
 from . import errorstate as _ES
@@ -104,9 +106,19 @@ def sign_payload(*, artifact_sha: Any, ledger: Any, at: Any, manuscript: Any = "
         "ledger": led,
         "at": stamp,
         "manuscript": str(manuscript or "").strip().replace("\\", "/"),
-        "signed_statement_id": str(statement_id or "").strip(),
+        # 2026-12-06：签文件不再写 `statement_id`（业主裁定）⇒ 调用方递进来的是空串；
+        # 这里用台账锚点兜底（`verifications/<号>.jsonl#…` 说的就是"这一签被认到哪一行"），
+        # 于是"被签的那条命题"这一格仍然读得出来。
+        "signed_statement_id": (str(statement_id or "").strip()
+                                or _sid_from_ledger(led)),
         "proof_no": int(proof_no or 1),
     }
+
+
+def _sid_from_ledger(ledger: Any) -> str:
+    """从台账锚点串里取命题号（`verifications/<号>.jsonl#v-…`）；取不到返回空串。"""
+    m = re.search(r"verifications/(\d+)\.jsonl", str(ledger or ""))
+    return m.group(1) if m else ""
 
 
 def _fail(out: dict[str, Any], code: str, why: str, **extra: Any) -> dict[str, Any]:
