@@ -469,6 +469,22 @@ class _OpenPolishCopy:
                 # 签表里确有这一份、但拿不到稿件（文件没了 / 签后改过）⇒
                 # 按那一档如实拒，不折成「没有签」。
                 return got
+        # ③b 行上记着 `proof_sha256` ⇒ 颁发表里 `artifact_sha` 等于它那一签就是这一条的
+        # （2026-12-06：签不再带命题号，归属只按（稿路径, 正文 sha）—— 这一条补的就是
+        #  原来靠签文件里那格号来找的那一路；真机 task-flt-2 之外，判据
+        #  `test_b_open_polish_copy.py` 的 a/c/d1 三条也钉着它）。
+        _row = dict(row_reading.get("row") or {})
+        _sha = str(_row.get("proof_sha256") or "").strip().lower()
+        if _sha:
+            hit = next((e for e in entries
+                        if str(e.get("artifact_sha") or "").strip().lower() == _sha), None)
+            if hit is not None:
+                got = self._polish_source_of(root, hit, dict(out))
+                if got.get("found"):
+                    got["matched_by"] = "statement_proof_sha256"
+                    got.update(source_sign="signed", source_kind="signed_manuscript")
+                    return got
+                return got
         # ④ 没签的原稿：行上 `manuscripts` / 稿号那一份 / 行上的正文（业主 2026-11-14
         # 「录入侧可能找不到素材」⇒ 优化侧自己造初始稿）。
         unsigned = self._polish_source_unsigned(root, sid, dict(out))

@@ -19,6 +19,8 @@ AST dump 完全相同 —— 「搬」不算「改」，`temp/secsplit/bodies_al
 
 from __future__ import annotations
 
+import pathlib
+
 from . import proofregistry as _PR
 from . import schema as S
 from . import statementledger as SL
@@ -315,6 +317,89 @@ def _complete_statement_bits(body: Mapping[str, Any], *, kind: str, origin: str,
 PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN = "proof_text_needs_a_manuscript_sign"
 
 
+#: 正文小节的开头（与 `manuscriptform` 渲染的节名逐字一致）。
+_PROOF_HEADING = "## 证明"
+
+
+def write_text_into_carrier(store: Any, rel: Any, text: Any) -> dict[str, Any]:
+    """把一段正文写进它签上记的那份稿（对稿做 edit），返回三态读数。
+
+    为什么必须有这一步（2026-12-06 业主裁定 + 真机现场）：签的身份是正文 sha，
+    而 `statements.proof_text` 只是台账里的一段文字。B 收录时若只把文字写进台账、
+    不写回稿，就出现"签说 8f9ec918 在 `manuscripts/B/b-proof-000000.md`，而那个文件
+    的正文是 58bc84b6"这类分家（`projects/task-flt-2` 实测），此后任何按稿读签的人
+    都只能看到 "signed_other_copy / borrowed"。
+
+    做法：拿这一行的稿，把 `## 证明` 那一节的正文换成 `text`（稿头、`## 命题`、
+    `## 依赖` 一个字不动 —— 那是 F/秘书的作品），落盘后再算一遍文件的正文 sha；
+    与 `text` 的 sha 一致才算成功。写不进去 / 写完仍不一致 ⇒ 三态里的"没做成"。
+
+    返回 `{ok, written, path, file_sha, want_sha, why}`；`ok=False` 时 `why` 说清是
+    "签没有载体"、"稿不在"、"稿里没有 `## 证明` 这一节"还是"写盘失败"。
+    """
+    out: dict[str, Any] = {"ok": False, "written": False, "path": str(rel or ""),
+                           "file_sha": "", "want_sha": "", "why": ""}
+    want = str(text or "")
+    if not want.strip():
+        out["why"] = "这一笔没有正文可写"
+        return out
+    root = getattr(store, "root", None)
+    rel_s = str(rel or "").strip().replace("\\", "/")
+    if root is None or not rel_s:
+        out["why"] = "签上记的载体路径是空的（或这一笔没有 store）⇒ 没有稿可写"
+        return out
+    path = pathlib.Path(str(root)) / rel_s
+    if not path.is_file():
+        out["why"] = f"签记的那份稿 `{rel_s}` 不在盘上 ⇒ 没有稿可写"
+        return out
+    from . import vsigns as _VS
+    from . import proofregistry as _PR
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        out["why"] = f"读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    body_now = _VS.manuscript_proof_body(raw)
+    # `want` 有两种形态：整份稿（带 `## 证明`）或就是正文本身（B 收录时交来的那段）。
+    # 取"这一份正文"的口径必须与签同一把尺：有那一节就取那一节，没有就整段当正文。
+    want_body = _VS.manuscript_proof_body(want) or want.strip("\n")
+    out["file_sha"] = _PR.proof_sha(body_now)
+    out["want_sha"] = _PR.proof_sha(want_body)
+    if out["file_sha"] == out["want_sha"]:
+        out.update(ok=True, why="稿里的正文就是这一份（不用写）")
+        return out
+    # 只换 `## 证明` 那一节的正文：从节头下一行到下一个 `## ` 之前。
+    lines = raw.splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if line.strip() == _PROOF_HEADING), -1)
+    if start < 0:
+        out["why"] = f"`{rel_s}` 里没有 `{_PROOF_HEADING}` 这一节 ⇒ 写不进去"
+        return out
+    end = next((i for i in range(start + 1, len(lines))
+                if lines[i].startswith("## ")), len(lines))
+    new_body = want_body.strip("\n")
+    merged = lines[:start + 1] + ["", new_body, ""] + lines[end:]
+    try:
+        tmp = path.with_name(path.name + ".body.tmp")
+        tmp.write_text("\n".join(merged).rstrip("\n") + "\n", encoding="utf-8", newline="\n")
+        tmp.replace(path)
+    except OSError as exc:
+        out["why"] = f"写盘失败（{type(exc).__name__}: {exc}）"
+        return out
+    try:
+        again = _PR.proof_sha(_VS.manuscript_proof_body(path.read_text(encoding="utf-8")))
+    except OSError as exc:
+        out["why"] = f"写完之后读不回来（{type(exc).__name__}: {exc}）"
+        return out
+    out["file_sha"] = again
+    if again != out["want_sha"]:
+        out["why"] = ("写回去了，但文件正文 sha 仍与这一份不一致"
+                      f"（{again[:12]}… vs {out['want_sha'][:12]}…）")
+        return out
+    out.update(ok=True, written=True, why=f"已把这一份正文写进 `{rel_s}` 的 `## 证明` 节")
+    return out
+
+
 def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
                                     statement_full: Any = "",
                                     statement_id: Any = "", proof_no: Any = 1,
@@ -502,9 +587,24 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
                            "→ 派 V 用 `verify.verify_proof` 带 `proof_manuscript` 审那一份稿"
                            "→ 签块落回稿 → 再入库。").format(sha=sha[:12]))
         return out
+    # ---- 2026-12-06（业主裁定 ②）：签有载体还不够，载体里此刻必须就是这段正文 ----
+    carrier = str(covers[0].get("manuscript") or "").strip()
+    carrier_state = write_text_into_carrier(store, carrier, text)
+    out["carrier"] = dict(carrier_state)
+    if not carrier_state.get("ok"):
+        out.update(ok=False, refused=PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN,
+                   reason=("这一份正文（sha {sha}…）有签，但签的载体 `{rel}` 里现在不是它"
+                           "（文件正文 sha {got}），而把它写回稿也没做成：{why} ⇒ 拒收"
+                           "（只把文字写进台账会让签与稿分家）。").format(
+                               sha=sha[:12], rel=carrier or "（空）",
+                               got=(str(carrier_state.get("file_sha") or "")[:12] or "（读不到）"),
+                               why=str(carrier_state.get("why") or "没有理由")))
+        return out
     out["reason"] = (f"有手稿签覆盖这一份正文（{len(covers)} 行："
                      + "、".join(str(c.get("verification_id") or "?") for c in covers[:3])
-                     + "）")
+                     + f"）；载体 `{carrier}` "
+                     + ("已把这一份正文写回稿" if carrier_state.get("written")
+                        else "里的正文就是这一份（未改写）"))
     return out
 
 

@@ -629,6 +629,8 @@ def _entry_of(sign: Mapping[str, Any]) -> dict[str, Any]:
         "at": at,
         "streak": int(sign.get("streak") or 0),
         "need": int(sign.get("need") or 0),
+        # 只回放签文件自己写过的号（老签才有）；新签不带号 ⇒ 这里是空串。
+        # 归属一律按（稿路径, 正文 sha），不按号（2026-12-06 业主裁定）。
         "statement_id": str(sign.get("statement_id") or ""),
         "archived_by": ARCHIVED_BY,
         "archived_at": at,
@@ -2941,6 +2943,16 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
     # 位置在归档之后：签是既成事实；提交记号写不成只落读数，不许把这一签带走。
     out["submission"] = _sign_submission(root, store=store, key=key, doc=doc)
     return out
+
+
+def _sid_from_ledger(ledger: Any) -> str:
+    """从台账锚点串里取命题号（`verifications/<号>.jsonl#v-…`）。
+
+    2026-12-06 起签文件不再写 `statement_id`（业主裁定：V 签不与命题号绑定）⇒
+    "这份签认到哪一行"只能从锚点读。取不到就是空串（老盘 / 未在册那一档，不是错误）。
+    """
+    m = re.search(r"verifications/(\d+)\.jsonl", str(ledger or ""))
+    return m.group(1) if m else ""
 
 
 def _sign_document(key: str, *, artifact_path: str, ledger: str, statement_id: str,
@@ -5851,6 +5863,8 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                                matched_mid=manuscript_id_of(
                                    str(match.get("effective_path") or ""))))
             if _other_copy:
+                # 同一段正文的另一份稿 —— 这仍然是"签的稿与这一行的稿不是同一份"
+                out["sign_manuscript_mismatch"] = True
                 out.update(state=SIGNED_OTHER_COPY, votes=0,
                            votes_source=(cred["tier"] or "none"),
                            why=(f"`{cred['path']}` 复算通过，盖的正文 sha "
