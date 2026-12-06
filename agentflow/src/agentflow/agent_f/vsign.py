@@ -168,7 +168,8 @@ def delivery_reading(root: Any, *, statement_id: str = "", proof_text: str = "",
         out["retry_report"] = state == "retry_report"
         return _finish(out, STATE_REJECTED,
                        f"{out['ledger'] or '台账'}：{got.get('why')}")
-    if state in ("holding", "stale", "unissued", "unbacked", "borrowed", "unsigned"):
+    if state in ("holding", "stale", "unissued", "unbacked", "borrowed",
+                 "signed_other_copy", "unsigned"):
         return _finish(out, STATE_WAITING,
                        f"这一份正文还没有一份能算数的签（state={state}）："
                        f"{got.get('why')} ⇒ 派 V 审这一份、拿到签才算交差")

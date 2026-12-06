@@ -4633,7 +4633,8 @@ SIGN_READING_WORDS: tuple[str, ...] = (
     "retry_report",  # 停因 procedural / style / report_gap：不锁、原样再送
     "stale",         # 这一版没有覆盖行，而同号别的版本审过（签的是旧版 / 待重送）
     "unbacked",      # 签文件在，但复算不上 ⇒ 不算签
-    "borrowed",      # 凭据是别条命题的（借光）
+    "borrowed",      # 凭据是别条命题的（借光：号指向另一条、稿也对不上）
+    "signed_other_copy",  # 签盖的正文 sha 与本行逐字相同，但记的稿路径是另一份稿
     "unsigned",      # 这一版一票都没有（真的没审过）
     "unreadable",    # 台账读不出来（"没查成"，不是"没签"）
 )
@@ -4643,6 +4644,18 @@ SIGN_READING_WORDS: tuple[str, ...] = (
 #: 为什么不折成 `borrowed`：`borrowed` 是"签是别条命题的"（归属判据否掉）；这一档的
 #: `statement_id` 与问的号一致，否定它的是"这一行的正文指纹"（:func:`_row_body_reading`）。
 #: 也不折成 `unbacked`：那一档是凭据自己复算不上，而这一档凭据复算通过。
+#: `sign_reading` 的受控读数：签复算通过、盖的正文 sha 与本行逐字相同，但签里记的
+#: 稿路径是本行的另一份稿（同一段正文的另一个副本）。
+#:
+#: 为什么不折成 `borrowed`：「借光」说的是"这是别条命题的签"。这一档不是：
+#: 签盖的正文就是本行的正文（sha 逐字相等），差的只是"这份稿没有它自己的签"。
+#: 真机 `projects/task-flt-2` 2026-12-06 的现场：同一命题两份正文、两份签
+#: （台账洗后正文 8f9ec918 的签记 B 稿；盘上洗前正文 58bc84b6 的签记 F 稿），
+#: 问盘上那份稿时旧读数给出 `borrowed`「签盖的是 F/…，而要认的稿是 B/… ⇒ 借光不算签」——
+#: 这句话把一个"副本没有自己的签"说成了"偷别人的签"，继承过滤器据此把
+#: 归约引理与 n=4 定理当成借来的签拒收。
+SIGNED_OTHER_COPY = "signed_other_copy"
+
 SIGN_DOES_NOT_BACK_ROW = "sign_does_not_back_the_row"
 
 #: 正文（手稿那一版）在不在的三态（与 D4 同一套词）。
@@ -5815,11 +5828,43 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
             out["need"] = int(cred["need"] or out["need"])
             return out
         if not match.get("matched"):
-            out.update(state="borrowed", votes=0,
-                       votes_source=(cred["tier"] or "none"),
-                       why=(f"`{cred['path']}` 复算通过，但"
-                            f"{match.get('why') or '签的稿路径 / 正文 sha 与这一行对不上'} "
-                            "⇒ 借光不算签"))
+            # 两种"对不上"必须分开（2026-12-06 病态形状整改）：
+            #   * 正文 sha 相同、只有稿路径不同 ⇒ 同一段正文的另一份稿（副本没有它
+            #     自己的签）⇒ `signed_other_copy`；
+            #   * 其余（号指向另一条且稿也对不上 / 签没记稿路径）⇒ `borrowed`（借光）。
+            # 改前两者都叫 borrowed，读账的人会把"副本没签"读成"偷别条的签"。
+            _other_copy = (bool(match.get("sha_matched"))
+                           and not bool(match.get("path_matched"))
+                           # 两边都得有稿路径：签没记路径（`effective_path` 空）那一档
+                           # 是"这签没钉稿"，不是"另一份稿"，仍按借光处置（不放行）。
+                           and bool(str(match.get("effective_path") or "").strip())
+                           and bool(str(match.get("target_path") or "").strip())
+                           # 真借光先排除①：签文件自己写着另一个命题号（两边都有才比）
+                           # ⇒ 这一签是那一条的，按借光处置（既有口径不动）。
+                           and _sign_names_statement(sign.get("statement_id"), sid)
+                           # 真借光先排除②：签文件说它是另一条登记在册的命题的签、
+                           # 而那一行记着的是另一份稿 ⇒ 这一签只能算那一行的。
+                           and not _sign_names_another_manuscript(
+                               root, store,
+                               cred_statement_id=str(sign.get("statement_id") or ""),
+                               matched_rel=str(match.get("effective_path") or ""),
+                               matched_mid=manuscript_id_of(
+                                   str(match.get("effective_path") or ""))))
+            if _other_copy:
+                out.update(state=SIGNED_OTHER_COPY, votes=0,
+                           votes_source=(cred["tier"] or "none"),
+                           why=(f"`{cred['path']}` 复算通过，盖的正文 sha "
+                                f"{str(match.get('target_sha') or '')[:12]}… 与本行逐字相同；"
+                                f"但签里记的稿路径是 `{match.get('effective_path')}`，"
+                                f"本行要认的是 `{match.get('target_path')}` "
+                                "⇒ 这是同一段正文的另一份稿，这一份稿没有它自己的签"
+                                "（不算签；这一档不是「借光」）"))
+            else:
+                out.update(state="borrowed", votes=0,
+                           votes_source=(cred["tier"] or "none"),
+                           why=(f"`{cred['path']}` 复算通过，但"
+                                f"{match.get('why') or '签的稿路径 / 正文 sha 与这一行对不上'} "
+                                "⇒ 借光不算签"))
             out["need"] = int(cred["need"] or out["need"])
             return out
         need = int(cred["need"] or out["need"])

@@ -3344,7 +3344,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # ⇒ 拒因是「这份正文还缺一份手稿签」，不是「一份签都没有」。两个码分开，
         # 下游给的下一步不同（前者去补手稿，后者去派 V）。
         _inline_only = bool(missing) and all(
-            str((cover_readings.get(int(no)) or {}).get("state")) == "borrowed"
+            str((cover_readings.get(int(no)) or {}).get("state"))
+            in ("borrowed", "signed_other_copy")
             and not str(((cover_readings.get(int(no)) or {}).get("manuscript") or {})
                         .get("effective_path") or "")
             for no, _text in pending if int(no) in missing)
