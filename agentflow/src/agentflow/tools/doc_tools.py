@@ -2349,6 +2349,7 @@ def build_document(
         # ---- 覆盖守卫（draft/37 §91：一次调用把交付物覆盖成生成物，26,155 字节正文被 3,992
         # 字节台账稿覆盖，不可逆）。判据：只允许覆盖本动作自己的产物（documents 的 markdown_path），
         # 其余既有文件一律拒；判据放在写之前（「覆盖了再道歉」对论文正文没有意义）。
+        ours = {str(r.get("markdown_path") or "") for r in tx.rows("documents")}
         if absolute.exists() and rel not in ours:
             size = absolute.stat().st_size
             raise DocToolError(

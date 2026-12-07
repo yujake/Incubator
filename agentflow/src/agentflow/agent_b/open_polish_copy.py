@@ -438,7 +438,12 @@ class _OpenPolishCopy:
                        why=(f"`{named}` 不在盘上 ⇒ 拿不到原稿：这一条不能开优化副本"))
             return out
 
-        by_sid = [e for e in entries if str(e.get("statement_id") or "") == sid]
+        # 2026-12-07：索引会给"从台账锚点补出来的号"打 `statement_id_from_ledger`。
+        # 那种号只说明"这一签被认到哪一行"，不能当成签自己的声明去认源；
+        # 否则未在册那一档会被它提前认领、绕掉下面第 ③ 条（行上稿记录）。
+        by_sid = [e for e in entries
+                  if str(e.get("statement_id") or "") == sid
+                  and not e.get("statement_id_from_ledger")]
         for entry in by_sid:
             got = self._polish_source_of(root, entry, dict(out))
             if got.get("found"):

@@ -96,6 +96,18 @@ from . import manuscriptfamily as _MFAM  # 手稿族/号/后缀的唯一判定�
 from . import statementledger as SL   # 命题台账的查口（按号 / 按关键词，只读、零模型）
 
 
+def _sid_from_ledger(ledger: Any) -> str:
+    """从台账锚点串里取命题号（`verifications/<号>.jsonl#v-…`）；取不到返回空串。
+
+    签文件 2026-12-06 起不再写 `statement_id`（业主裁定）⇒ 索引（读模型）按锚点补这一格；
+    认签本身仍只看（稿路径, 正文 sha）。
+    """
+    import re as _re
+
+    m = _re.search(r"verifications/(\d+)\.jsonl", str(ledger or ""))
+    return m.group(1) if m else ""
+
+
 def _sign_sha(proof_text: Any) -> str:
     """签的对拍尺（唯一实现 `proofregistry.proof_sha`；惰性 import 断循环）。
 
@@ -633,6 +645,11 @@ def _entry_of(sign: Mapping[str, Any]) -> dict[str, Any]:
         # 归属一律按（稿路径, 正文 sha），不按号（2026-12-06 业主裁定）。
         "statement_id": (str(sign.get("statement_id") or "")
                             or _sid_from_ledger(sign.get("ledger"))),
+        # 号是从锚点补出来的（签文件本身没有这一格）⇒ 读的人要知道：
+        # 它只说明"这一签被认到哪一行"，不能当成签自己的声明去找源。
+        "statement_id_from_ledger": bool(
+            not str(sign.get("statement_id") or "").strip()
+            and _sid_from_ledger(sign.get("ledger"))),
         "archived_by": ARCHIVED_BY,
         "archived_at": at,
     }
@@ -800,6 +817,11 @@ def _signed_entry_of(sign: Mapping[str, Any], *, listed: bool = False) -> dict[s
         "manuscript_id": manuscript_id_of(path),
         "statement_id": (str(sign.get("statement_id") or "")
                             or _sid_from_ledger(sign.get("ledger"))),
+        # 号是从锚点补出来的（签文件本身没有这一格）⇒ 读的人要知道：
+        # 它只说明"这一签被认到哪一行"，不能当成签自己的声明去找源。
+        "statement_id_from_ledger": bool(
+            not str(sign.get("statement_id") or "").strip()
+            and _sid_from_ledger(sign.get("ledger"))),
         "at": str(sign.get("at") or ""),
         "verdict": str(sign.get("verdict") or ""),
         "streak": int(sign.get("streak") or 0),
@@ -950,7 +972,11 @@ def signed_manuscripts(root: Any, *, statement_id: Any = "", manuscript_id: Any 
             # 签必须钉在一份稿上：没有稿路径 / 没有 64 位 sha 的那一行不进结论。
             continue
         keep = False
-        if sid and str(entry.get("statement_id") or "") == sid:
+        # 2026-12-07: 签文件不再写号 ⇒ 索引按台账锚点补出来的号也算（`statement_id_from_ledger`），
+        # 否则"三把钥匙都能读"里的号那一把就废了；认签本身仍只看（稿路径, 正文 sha）。
+        if sid and (str(entry.get("statement_id") or "") == sid
+                    or (entry.get("statement_id_from_ledger")
+                        and str(entry.get("statement_id") or "") == sid)):
             keep = True
             matched.add("statement_id")
         if path and entry_path == path:
@@ -2945,16 +2971,6 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
     # 位置在归档之后：签是既成事实；提交记号写不成只落读数，不许把这一签带走。
     out["submission"] = _sign_submission(root, store=store, key=key, doc=doc)
     return out
-
-
-def _sid_from_ledger(ledger: Any) -> str:
-    """从台账锚点串里取命题号（`verifications/<号>.jsonl#v-…`）。
-
-    2026-12-06 起签文件不再写 `statement_id`（业主裁定：V 签不与命题号绑定）⇒
-    "这份签认到哪一行"只能从锚点读。取不到就是空串（老盘 / 未在册那一档，不是错误）。
-    """
-    m = re.search(r"verifications/(\d+)\.jsonl", str(ledger or ""))
-    return m.group(1) if m else ""
 
 
 def _sign_document(key: str, *, artifact_path: str, ledger: str, statement_id: str,
