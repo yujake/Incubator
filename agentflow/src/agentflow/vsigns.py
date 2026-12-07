@@ -314,6 +314,9 @@ PASSES_SOURCE_NOTE = (
 ENTRY_KEYS: tuple[str, ...] = (
     "artifact_sha", "artifact_path", "verdict", "at", "streak", "need",
     "statement_id", "archived_by", "archived_at",
+    # 2026-12-07：`statement_id` 是从台账锚点补出来的（签文件本身没有这一格）⇒
+    # 条目要自带出处，读的人才知道那是"被认到哪一行"，不是签的声明。
+    "statement_id_from_ledger",
 )
 
 _HEX = frozenset("0123456789abcdef")
