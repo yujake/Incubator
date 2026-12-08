@@ -137,6 +137,11 @@ def _summon_dict(res: SummonResult) -> dict:
             "roster_name": str(getattr(res, "roster_name", "") or ""),
             "roster_problem": str(getattr(res, "roster_problem", "") or ""),
             "roster_considered": bool(getattr(res, "roster_considered", False)),
+            # 兜底自愈「补了谁、补成什么名」也要交回派活方：父下一次按序号点名时，
+            # 用的是它手上的"已用名"；这一格丢了，父会拿一个已经被自愈用掉的名字
+            # 再点一次（`name_taken`），那个子代理直到收口前都没有名册行
+            # （真机取证：V8 的回执里没有自愈用掉的 V9，下一次点名 V9 被拒）。
+            "roster_note": str(getattr(res, "roster_note", "") or ""),
             "payload_preview": preview, "payload_bytes": size,
             "payload_keys": keys,
             "payload_truncated": size > PAYLOAD_PREVIEW_CHARS,
@@ -263,7 +268,7 @@ def _relay_requests(conductor: Conductor) -> tuple[list[dict[str, Any]], str]:
     roles=("M",),
     returns=("{'task_id','role','action','status','outcome','refusal_reason','detail',"
              "'error','tokens','usd','depth','elapsed_sec','children','checked',"
-             "'roster_name','roster_problem','roster_considered',"
+             "'roster_name','roster_problem','roster_considered','roster_note',"
              "'payload_preview','payload_bytes','payload_keys','payload_truncated','artifacts'}"),
     scenario='要让别的角色干一件事时用它；能派谁见伙伴表',
     example='让 D 为一条定理写证明：回 task_id 与运行结局；被拒看 refusal_reason',

@@ -16776,6 +16776,12 @@ class AgentLoop:
             out["roster_name"] = got_name
         if got_problem:
             out["roster_problem"] = got_problem
+        # 同上（非可抢占那一支）：`SummonResult.roster_note` 已经由
+        # `Conductor._register_roster` 算好（`conductor.py` 的 `补名：…` 那一段），
+        # 这里只把它交回父，不另算一份。
+        got_note = str(getattr(res, "roster_note", "") or "")
+        if got_note:
+            out["roster_note"] = got_note
         return out
 
     def _carry_roster_reading(self, out: dict[str, Any], handle: Any) -> None:
@@ -16816,6 +16822,13 @@ class AgentLoop:
                     name = str(got_cells.get("roster_name") or "")
                     if name:
                         out["roster_name"] = name
+                # 兜底自愈「补了谁、补成什么名」也是父要知道的登记读数：它决定父下一次
+                # 还能不能按序号点名。漏了它，父会拿一个已经被自愈用掉的名字再点一次
+                # （`name_taken`），那个子代理直到收口前都没有名册行（真机取证：父在
+                # V8 的回执里读不到自愈用掉的 V9，于是下一次点名 V9 被拒）。
+                note = str(got_cells.get("roster_note") or "")
+                if note:
+                    out["roster_note"] = note
 
     def _needs_relay(self, role: str, reason: str) -> bool:
         """这次拒绝该不该转成"请主控代唤"。
