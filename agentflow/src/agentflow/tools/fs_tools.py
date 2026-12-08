@@ -2430,7 +2430,10 @@ def _obj(props: Mapping[str, Any], required: Iterable[str] = ()) -> dict:
     "列出工作区内某目录（或单个文件）的条目；recursive=true 时递归。",
     _obj(
         {
-            "path": {"type": "string", "default": ".", "description": "相对工作区根的路径"},
+            "path": {"type": "string", "default": ".",
+                     "description": "相对工作区根的路径，形如 manuscripts/B/b-proof-000012.md"
+                                    " 或 verifications/000067.jsonl。这里要的是路径，不是命题号 /"
+                                    " 文献号 / 任务号（只给编号会得到「路径不存在」）。"},
             "recursive": {"type": "boolean", "default": False, "description": "是否递归子目录"},
             "limit": {"type": "integer", "minimum": LIST_LIMIT_MIN, "maximum": LIST_LIMIT_MAX, "default": LIST_LIMIT_DEFAULT},
         }
