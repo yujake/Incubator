@@ -796,11 +796,15 @@ def _verify_detect_verifier():
            "type": "object",
            "properties": {
             "claim": {"type": "string", "description":
-                      "这一条声称什么（命题正文）。自报 `evidence_kind='proof'` 会被降级为 "
-                      "`cross_check`；脚本崩溃记 `inconclusive`。"},
-            "claim_key": {"type": "string"},
+                      "这一条声称什么：**一条**可判真假的数学断言，形如「设〈条件〉；则〈结论〉」。"
+                      "任务书里的验收规格 / 三态要求 / 证据要求不是命题（它们进 params / observations）。"
+                      "自报 `evidence_kind='proof'` 会被降级为 `cross_check`；脚本崩溃记 `inconclusive`。"},
+            "claim_key": {"type": "string", "description": "命题的机器可读键（去重与引用用，如 'ramsey-r34'）"},
             "script_path": {"type": "string", "description": "工作区内的相对路径"},
-            "params": {"type": "object"},
+            "params": {"type": "object",
+                       "description": ("这一条实验的附加读数（如 max_n / per_nk_sec），原样记进 "
+                                       "experiments.params；它不会传给脚本。脚本自报的 observations "
+                                       "不由这一格进来 —— 它在 stdout 的 REPRO_RESULT 里")},
             # `method` 的枚举是 E 收得下的三种计算法（`COMPUTATIONAL_METHODS`），
             # 不是 `schema.EXPERIMENT_METHODS` 全表：`formal` 仍留在 schema 里（L 的
             # `formal.record` 要写那张表），但 `AgentE.run_experiment` 第一句就以
@@ -811,7 +815,12 @@ def _verify_detect_verifier():
             "method": {"type": "string", "enum": list(COMPUTATIONAL_METHODS),
                        "description": ("三种计算法之一（E 收得下的就这三种）；"
                                        "`method='formal'` 不是 E 的活（当场拒 `formal_not_in_e`）")},
-            "for_question_id": {"type": "string"},
+            "for_question_id": {
+                "type": "string",
+                "description": ("可选的 4 位或 6 位十进制研究问题编号（如 '000000'；旧数据的 "
+                                "4 位号仍可读）。**不知道就不要给这一格**：空串不是「不适用」，"
+                                "是一个不合法的号，会被拒（跑脚本之前就拒）"),
+            },
             "timeout": {"type": "integer", "minimum": 1},
     # 这里没有 `run_name` / `imports`：它们只服务 `method='formal'`，而 2026-10-23 晚
     # 裁定之后 E 不做形式化（动作面也没有这一支）。广告两格收不下的参数会让模型
@@ -822,14 +831,17 @@ def _verify_detect_verifier():
     # certificate」⇒ 模型无论怎么调都必然失败（实测 T1：三次 failed）。现在广告出来。
             "certificate": {
                 "type": "object",
-                "description": ("穷举/枚举类（method='exhaustive_search'）**必需**：结论的证书。"
+                "description": ("**只给 method='exhaustive_search'**（穷举/枚举类）用：结论的证书。"
                                 "必须含 kind（witness / unsat / enumeration_bound / counterexample）。"
-                                "「在 B 内没有反例」的说服力全部来自它"),
+                                "「在 B 内没有反例」的说服力全部来自它。"
+                                "别的 method（numeric / symbolic）传它会被当场拒（受控拒，脚本一步都不跑）——"
+                                "要走穷举证明就把 method 写成 'exhaustive_search'"),
             },
             "search_bound": {
                 "type": "object",
-                "description": ("证书的适用范围（给了 certificate 就**必须**给）："
-                                "说清 B 是什么、用什么算法搜的 —— 证书脱离边界没有意义"),
+                "description": ("**只给 method='exhaustive_search'** 用，且给了 certificate 就必须给它："
+                                "说清 B 是什么、用什么算法搜的 —— 证书脱离边界没有意义。"
+                                "numeric / symbolic 传它同样被拒（受控拒，脚本一步都不跑）"),
             },
     # ---- D-33（2026-10-23 夜，r34b 真机）：穷举证明的三格凭据此前收不下 ----
     #
