@@ -9132,8 +9132,15 @@ class Conductor:
         if not text:
             return _refuse("invalid_params", "need 不能为空：一句话说清要父代理做什么")
         if len(text) > 300:
-            return _refuse("invalid_params", f"need 有 {len(text)} 字，超过 300 字的上限："
-                                             "说不清就说明还没想清要父代理做什么")
+            # 2026-12-08（业主批准）：拒信要给"下一步怎么写"，不只是"你没说清"。
+            # 真机读数：B 一次求助 313 字被拒，随后只能反复压缩同一段话。
+            return _refuse(
+                "invalid_params",
+                f"need 有 {len(text)} 字，超过 300 字的上限。两种可照抄的写法：\n"
+                "① 只写要父做的那个决定，一句话（不超过 300 字）；\n"
+                "② 依据较长时把细节写进一份稿（如 manuscripts/B/<文件>.md），"
+                "need 里写「见 manuscripts/B/<文件>.md，请裁定 X 还是 Y」。\n"
+                f"这 {len(text)} 字里可以先删掉的是：步骤复述与背景铺陈。")
         kind_name = str(kind or "").strip()
         if kind_name not in ESCALATE_KINDS:
             return _refuse("invalid_params",
