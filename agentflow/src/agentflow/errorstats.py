@@ -82,6 +82,18 @@
 判据 `tests/test_routed_success_is_a_process_reading.py` 钉住"成功的一条只进过程读数、
 被拒的才进 total"，并带一条反真空（把路由表清空 ⇒ 同一笔读成 `direct_write`）。
 
+## 内容质量读数也不是错误动作（2026-12-08 业主裁定）
+
+`proof_defect_found`（V 判「有毛病」或 `unresolved_errors > 0`）原先在错误表里。它记的是
+"这一份证明被挑出真缺陷"——那是内容质量读数，不是"命题作者做错了什么动作"；记进
+`role_total` 就会把"内容质量"读成"乱操作"（真机里它曾给 B 记 6 条、F 记 2 条，
+读起来像"这两个角色乱操作"）。所以它搬进过程读数那一栏：
+复用同一张 `PROCESS_CATEGORIES` / 同一个 `process` 桶，不另造第二套读数 ——
+仍按命题作者归角色、仍读得到（`process` / `process_by_role` / `by_class` 的 `bucket="process"`）、
+仍有三态；但不进 `by_role` / `role_total` / `total`。
+判据 `tests/test_proof_defects_are_quality_not_error_actions.py` 钉住"换栏不丢读数"，
+并带反真空（把它的归宿改回 error ⇒ 必红）。
+
 两处读数各有唯一来源，都不读"步的那段文字"：`steps_split` 取 `result` 里的结构字段
 `multi_call`（取 `call_index == 0` 的那一条 ⇒ 一步正好一次），逐条结局取 `agent_step_call`
 记录。为什么不扫 `warn` 里那句"这一步给了 N 条调用，已按顺序逐条"：
@@ -127,7 +139,7 @@
 | `by_role` / `role_total` / `total` | 角色侧：这一方自己的动作做错了 / 被拦了 | 进（唯一的总数） |
 | `system` / `system_total` | 系统侧：判据自己没判成、外部面掉了、收工门拦下 | 不进（单位不同：一边是"谁做错了"，一边是"系统哪里坏了"） |
 | `state_readings` | 状态读数：板项没被 ack（快照，会回落） | 不进（它是"现在积着什么"，不是"发生过几次"） |
-| `process` | 过程读数（拆步 / 转交办成 / 被叫停 / 自愈补登记） | 不进（已有的纪律） |
+| `process` | 过程读数（拆步 / 转交办成 / 被叫停 / 自愈补登记 / 内容质量：证明被挑出缺陷） | 不进（已有的纪律） |
 
 页面顶部那三个数（角色侧 X / 系统侧 Y / 状态读数 Z）刻意不相加：把"谁做错了"与"系统
 哪里坏了"加起来得不到任何一个有名字的量。
@@ -320,9 +332,8 @@ ERROR_CATEGORIES: tuple[tuple[str, str], ...] = (
     ("verdict_understated",
      "低报缺陷：V 的回复判`没问题`，而台账那一行本来已记着毛病（verdict≠成立 或 defect_step 非空）⇒ 该说没说"
      "（判据读 `out/secretary/*.jsonl` 的 `target.judge == 'v_reply_defect'` + `decision`）"),
-    ("proof_defect_found",
-     "证明有毛病：V 判`有毛病`或 `unresolved_errors > 0` ⇒ 产出不达标"
-     "（判据读 `verifications/<号>.jsonl`；记命题作者 `proof_authors`，不是记 V）"),
+    # 2026-12-08 业主裁定：`proof_defect_found`（证明有毛病）不是错误动作，是内容质量读数 ——
+    # 它搬进了 `PROCESS_CATEGORIES`（同一份 `process` 读数，不另造第二套）。
     # 受控拒绝（`conductor_tools._out` 的最后一句把 `data` 的每一格都当 meta 再交给
     # `ok(...)`）：一次"拒绝"在工具层是 `ok=True`，拒因住在 `data.state == "refused"` /
     # `data.refusal_code` 里。只认 `ok is False` 会让真形受控拒绝 total 0。有
@@ -350,8 +361,11 @@ ERROR_CATEGORIES: tuple[tuple[str, str], ...] = (
      "报出去，拒信带落库事实与校验器逐条读数（判据读 `_guard` 的分档与 `CODE_TABLE`）"),
 )
 
-#: 扩面追加的 11 个角色侧类目 + `tool_refused_controlled`
+#: 扩面追加的 12 个结构化类目（11 个角色侧 + `tool_refused_controlled`）。
 #: （全部是结构化类目，判据读字段不读文案）。
+#: 其中 `proof_defect_found` 自 2026-12-08 起是内容质量读数（住在 `PROCESS_CATEGORIES`），
+#: 仍留在本表里：本表管的是"不进 `_MATCH_ORDER`"，与它落在哪个桶无关（`有毛病` 这个词
+#: 在 payload 里满天飞，按文案数一定会假阳性）。
 #: 显式列出而不是拿 `ERROR_CATEGORIES[-11:]` 切片：切片会在有人再追加一类时静默变形，
 #: 而这张表是"哪些类目不参与文案匹配"的唯一依据。
 EXPANDED_ROLE_CATEGORIES: frozenset[str] = frozenset({
@@ -417,6 +431,13 @@ PROCESS_CATEGORIES: tuple[tuple[str, str], ...] = (
      "`state=refused` 是这一笔没按原样写下去、`state=derived` 是写点在同一处补了一格）。"
      "过程读数，不计错：它记的是'框架自己拦住了自己'，不是模型做错了什么；"
      "某一项从来没出现过时是 0（文件不存在是'没有'），文件在却读不出来时才记 unknown"),
+    # ---- 2026-12-08 业主裁定「内容质量读数不属于错误动作」：`proof_defect_found` 从
+    # `ERROR_CATEGORIES` 搬到这里。复用同一个 `process` 桶（不另造第二套读数）：
+    # 仍按命题作者归角色、仍读得到、仍有三态，只是不再进 `by_role` / `role_total` / `total`。
+    ("proof_defect_found",
+     "证明有毛病：V 判`有毛病`或 `unresolved_errors > 0` ⇒ 这一份证明被挑出真缺陷 ——"
+     "内容质量，不计入错误动作（判据读 `verifications/<号>.jsonl`；记命题作者 "
+     "`proof_authors`，不是记 V。2026-12-08 业主裁定：内容质量读数不是'谁做错了'）"),
 )
 
 #: 全部类目（错误 ＋ 系统侧 ＋ 状态读数 ＋ 过程读数）。`primary_code` 的优先级按这一张表
@@ -883,8 +904,9 @@ def _error_category(category: str) -> str:
     """
     if category in PROCESS_CATEGORY_NAMES:
         raise ValueError(
-            f"{category} 是过程读数（拆分），不是错误类目 —— 请用 process_category_total / "
-            "process_count；它不进 total 是有意的（业主 D-65）")
+            f"{category} 是过程读数（拆分 / 内容质量），不是错误类目 —— 请用 "
+            "process_category_total / process_count；它不进 total 是有意的（业主 D-65 与 "
+            "2026-12-08『内容质量读数不属于错误动作』那条裁定）")
     if category in SYSTEM_CATEGORY_NAMES:
         raise ValueError(
             f"{category} 是系统侧类目（不进角色合计）—— 请用 system_category_total / "
@@ -902,8 +924,9 @@ class ErrorStats:
     """按角色的错误动作计数。`by_role[role][category]` 就是业主问的那张表。
 
     `by_role` / `role_total` / `total` 只数错误类目（`ERROR_CATEGORIES`）；
-    过程读数（拆分）在 `process` 里，单独一栏、不进任何"错误动作"总数 ——
-    业主 D-65 的口径：「不再认为 multi_call 有问题」。两个桶分开是这份读数的
+    过程读数（拆分 / 转交办成 / 内容质量：证明被挑出缺陷）在 `process` 里，单独一栏、
+    不进任何"错误动作"总数 —— 业主 D-65 的口径：「不再认为 multi_call 有问题」，
+    2026-12-08 又裁定「内容质量读数不属于错误动作」。两个桶分开是这份读数的
     结构事实，不是每个调用点自己记得"这个不计错"。
 
     三态三件套（`checked` / `state` / `reason`）与计数并排返回，而不是藏在异常里：
@@ -1062,7 +1085,8 @@ class ErrorStats:
         """机器可读形态（CLI 的 `--json` 直接印它）。
 
         `by_role` / `role_total` / `total` 只含角色侧错误类目；`process` / `process_by_role`
-        是过程读数（拆分）；`system` 是系统侧；`state_readings` 是状态读数（快照）。
+        是过程读数（拆分 / 转交办成 / 内容质量：证明被挑出缺陷）；`system` 是系统侧；
+        `state_readings` 是状态读数（快照）。
         四组键刻意不合并：合并之后 `total` 又不等于"错误动作总数"了，而"角色侧 48 /
         系统侧 8 / 状态读数 13"这三个数本来就不该相加（模块 docstring 第二节）。
         """
@@ -2302,10 +2326,12 @@ def render_text(stats: ErrorStats) -> list[str]:
     # ---- 过程读数（不是错误，单独一栏）
     proc = list(stats.process_categories().items())
     lines.append("")
-    lines.append("过程读数（不是错误：步被拆开逐条执行是正常能力，直写被转交正路办成也是，"
-                 "人叫停与自愈补登记也是）：")
+    lines.append("过程读数 / 内容质量读数（都不是错误动作：步被拆开逐条执行是正常能力，"
+                 "直写被转交正路办成也是，人叫停与自愈补登记也是；"
+                 "V 挑出证明缺陷是内容质量 —— 这一栏照读，只是不计入错误动作）：")
     if not proc:
-        lines.append("  没有任何过程读数（被拆分的步数 0 / 拆出来的调用 0 / 转交办成 0）")
+        lines.append("  没有任何过程 / 内容质量读数（被拆分的步数 0 / 拆出来的调用 0 / "
+                     "转交办成 0 / 证明被挑出缺陷 0）")
     else:
         phead = ["角色"] + [cat for cat, _n in proc]
         prows: list[list[str]] = []
@@ -2337,7 +2363,9 @@ def render_text(stats: ErrorStats) -> list[str]:
                  "名册写口拒绝记要名字的那一方、系统侧不进角色表）；"
                  "一条记录只算一次，主码 = 类目表靠前的类目优先、同类目里长码优先。"
                  "新 15 类全部是结构化类目（不进主码、不扫文案）。"
-                 "过程读数 / 系统侧 / 状态读数都不进 total（业主 D-65 与 2026-11-01 扩面口径）。")
+                 "过程读数 / 系统侧 / 状态读数都不进 total（业主 D-65 与 2026-11-01 扩面口径）；"
+                 "证明被挑出缺陷（proof_defect_found）是内容质量读数，在过程那一栏、不计错误"
+                 "（业主 2026-12-08 裁定）。")
     return lines
 
 

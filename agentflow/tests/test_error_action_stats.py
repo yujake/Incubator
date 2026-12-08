@@ -380,7 +380,12 @@ def test_the_category_table_has_no_duplicate_or_unknown_categories() -> None:
     # 只数个数的话，下次有人换掉一个类目也照样 12。
     assert "tool_refused_controlled" in ES.EXPANDED_ROLE_CATEGORIES
     assert len(ES.SYSTEM_CATEGORY_NAMES) == 3 and len(ES.STATE_CATEGORY_NAMES) == 1
-    assert ES.EXPANDED_ROLE_CATEGORIES <= groups[0]
+    # 2026-12-08 业主裁定：`proof_defect_found` 是内容质量读数，从 ERROR 表搬进过程读数表 ——
+    # 于是"扩面的结构化类目"这一族横跨 error / process 两张表。逐字点名它，免得下一次有人
+    # 按"扩面类目当然在错误表里"把它搬回去（那会把内容质量重新记成"谁做错了"）。
+    assert ES.EXPANDED_ROLE_CATEGORIES <= (groups[0] | groups[3])
+    assert "proof_defect_found" in ES.PROCESS_CATEGORY_NAMES
+    assert "proof_defect_found" not in ES.ERROR_CATEGORY_NAMES
     assert ES.STRUCTURAL_ONLY_CATEGORIES == (ES.EXPANDED_ROLE_CATEGORIES
                                              | ES.SYSTEM_CATEGORY_NAMES
                                              | ES.STATE_CATEGORY_NAMES)
