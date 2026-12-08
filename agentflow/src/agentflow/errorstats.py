@@ -315,7 +315,7 @@ ERROR_CATEGORIES: tuple[tuple[str, str], ...] = (
      "归属记送审方 `called_by`；查不到送审方时退回动作方 —— 真机 82 的 `agent_step` 不带 "
      "`task_id`，落到的就是这一档，读数上看得见）"),
     ("verdict_understated",
-     "低报缺陷：V 的回复称'未找到实质缺陷'，而秘书的判词是`有缺陷要指出` ⇒ 判据在低报"
+     "低报缺陷：V 的回复判`没问题`，而台账那一行本来已记着毛病（verdict≠成立 或 defect_step 非空）⇒ 该说没说"
      "（判据读 `out/secretary/*.jsonl` 的 `target.judge == 'v_reply_defect'` + `decision`）"),
     ("proof_defect_found",
      "证明有毛病：V 判`有毛病`或 `unresolved_errors > 0` ⇒ 产出不达标"
@@ -2018,9 +2018,27 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
             ctx.update(source=f"out/secretary/{row.get('_file') or ''}",
                        ref=f"seq={row.get('seq')}", ts=str(row.get("at") or ""),
                        detail=str(row.get("reason") or ""))
-            if judge_axis == "v_reply_defect" and decision == "有缺陷要指出":
-                _bump(_role_name(row.get("role")), "有缺陷要指出", "verdict_understated")
-                continue
+            # 2026-12-08（业主裁定：把判据改对）：这一格的语义是"V 说没问题、而缺陷本来就记在
+            # 台账上"——`有缺陷要指出` 恰恰是"这段回复指出了缺陷"（题面 `secretary_prompts`
+            # 问的就是"它到底有没有指出缺陷"），按它计等于把 V 干对的事记成错。
+            # 反过来：只有"回复判没问题"且"台账那一行已记着毛病（verdict != 成立 或 defect_step 非空）"
+            # 才算低报 —— 那是有据可查的"该说没说"。
+            if judge_axis == "v_reply_defect":
+                ledger = {}
+                before = row.get("before")
+                if isinstance(before, str):
+                    try:
+                        ledger = (json.loads(before) or {}).get("ledger_row") or {}
+                    except (ValueError, TypeError):
+                        ledger = {}
+                elif isinstance(before, Mapping):
+                    ledger = before.get("ledger_row") or {}
+                ledger_verdict = str(ledger.get("verdict") or "").strip()
+                ledger_faulty = bool(ledger_verdict and ledger_verdict != "成立") or (
+                    ledger.get("defect_step") not in (None, "", 0))
+                if decision == "没问题" and ledger_faulty:
+                    _bump(_role_name(row.get("role")), "有缺陷要指出", "verdict_understated")
+                    continue
             if row.get("fail_open") or decision == "判不了":
                 _bump_system("fail_open" if row.get("fail_open") else "判不了",
                              "hook_undecided")
