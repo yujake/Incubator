@@ -4756,3 +4756,41 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 
 本笔 = p366
 
+#: p366 → p367（2026-12-08）：B 加「等评审 / 等签也走时钟」（业主逐字：「"等评审"的正路就是挂计时器呀」）
+
+业主口径（逐字）：**「"等评审"的正路就是挂计时器呀」**。
+
+- 现场（真机 `projects/my-research-1`）：B1 在 2026-12-08 20:03:23 用
+  `fs.read(verifications/reviews/v-review-000008.md)` 去读一份**当时还没落盘**的审阅报告
+  （`sessions/2026-12-08.jsonl` 的 `agent_step`，instance=B1、index=11，`payload.args.path`
+  就是那条路径；它自己的 `why` 写的是「先读 V 的原始审阅意见，不凭摘要猜」）。拒信的读数
+  口径是 `errorstats` 的 `tool_refused_path`（「文件不存在：」那一族）。产品不缺机器
+  （`clock.timer_start` / `clock.alarm_start` 对十一个角色都发）—— 缺的是 B 的声明面没把
+  「等评审 / 等签」认成一种「等」。
+- 落点：`specs/b_wait_policy.py::CLOCK_WAIT_POLICY` 的**第二条**（475 字），标题
+  「**等评审 / 等签也走时钟**」。它**不进共用段**：共用段（`CLOCK_WAIT_POLICY[0]`，970 字）
+  是 A/B/C/D/E/F/G/H/L/V 十份声明层逐字共用的一份，改它必须十份一起改；而「等评审 / 等签」
+  是 B 自己的义务（等自己那份稿的审阅报告与签），角色专属义务不许塞进共用段（判据
+  `tests/test_b_four_duties_one_authority.py::test_k_*`）。所以共用段那一条一个字节没动：
+  十份副本仍逐字相同（`shared_policy.copies()` 现算 10 份、1 种写法，sha256 前 16 位
+  `3db69136543284e9`，改前改后同值）。
+- 内容要点：审阅报告 `verifications/reviews/v-review-<六位号>.md` 没落盘时不要拿 `fs.read`
+  一次一次猜它写没写（那是「等」，每次试探都把这一拍记成「对着盘上不存在的东西干活」
+  ⇒ `tool_refused_path`）；挂 `clock.timer_start(after_sec=…, reason=…)`（或
+  `clock.alarm_start(at=…, reason=…)`）到点再看，目的漏填走 `clock.timer_purpose` 补；
+  它落盘那一刻框架把那条板项投给 B（读到即收讫），挂上钟就去干别的。可照抄的目的：
+  `reason="等这一份的审阅报告落成 v-review 稿，到点再读一次"`。
+- 连带机械动作：`PROMPT_VERSION` p366 → p367；十一格摘要只换 B 一格（B `61092c19…` →
+  `080c5598…`；其余十格逐字同值，`python scripts/recompute_prompt_digests.py` 现算）；
+  `tests/test_prompt_stability.py` 的 `_VOLATILE_FACT_SETS` 追加 p367 一格；
+  `docs/ROLE-GUIDE.md` 由 `python -B tools/write_system_docs.py` 重生成（B 那一节多一条）。
+  `tests/golden/agent_surface_snapshot.json` 的 agent 面会因 B 一格变而漂，重冻由收口那一路
+  跑 `python scripts/refreeze_goldens.py --write`（本笔不碰 golden）。
+- 边界：只改提示词正文、版本三件套（版本号 / 十一格摘要 / facts 账本）与生成文档；
+  不动 `tools/*`、不动 `tests/fixtures/*`、不动 `projects/` 下的数据。
+
+## 键集
+未变（15 格）。
+
+本笔 = p367
+
