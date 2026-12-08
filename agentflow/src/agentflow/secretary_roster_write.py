@@ -148,7 +148,8 @@ class RosterWriteMixin:
 
     @_roster_guarded
     def roster_refusal_note(self, *, owner: str, task_id: str, name: str = "",
-                            refusal_code: str = "", problem: str = "") -> tuple[bool, str]:
+                            refusal_code: str = "", problem: str = "",
+                            renamed_to: str = "") -> tuple[bool, str]:
         """把"这一号被写口拒了"落成一条可跨进程读到的流水（业主 2026-11-02 的裁定）。
 
         写侧为什么必须做这件事：拒绝的那一刻名册三份一个字节都没写，于是"被拒过"这个
@@ -156,13 +157,19 @@ class RosterWriteMixin:
         流水，收口兜底（`roster_repair`）就把这个号当成"漏登记的孤儿"补成新名字 ——
         等于把一次有记录的拒绝悄悄改写成一个子节点（`temp/probe_h11_leftovers.py` 的
         L 读数）。返回 `(写成了没有, 没写成的理由)`；写不成不抛（拒绝本身仍要如实交回）。
+
+        `renamed_to`（业主 2026-12-08）：撞名那一档现场已经不拒了 —— 秘书就地改发
+        下一个未用名、这一笔照常登记；但"原名被占"仍是审计事实，所以流水照落，
+        并多一格它改成了什么。这一格只在真发生了更名时写，旧形态的行逐字节不变。
         """
-        return append_jsonl(refusals_path(self.root, owner),
-                            {"kind": "refused", "owner": str(owner),
-                             "task_id": str(task_id),
-                             "requested_name": str(name or ""),
-                             "refusal_code": str(refusal_code or ""),
-                             "problem": str(problem or ""), "at": _now_iso()})
+        rec = {"kind": "refused", "owner": str(owner),
+               "task_id": str(task_id),
+               "requested_name": str(name or ""),
+               "refusal_code": str(refusal_code or ""),
+               "problem": str(problem or ""), "at": _now_iso()}
+        if str(renamed_to or ""):
+            rec["renamed_to"] = str(renamed_to)
+        return append_jsonl(refusals_path(self.root, owner), rec)
 
     def _refused_task_ids(self, owner: str) -> tuple[set[str], list[str]]:
         """这个父名下"被写口拒过"的全部号 ⇒ `(号集合, 坏行)`（三态：坏行非空 ⇒ 不许当成没被拒）。
@@ -252,11 +259,30 @@ class RosterWriteMixin:
 
         记录写不成不改变拒绝的结论（回执的 `problem` / `refusal_code` 逐字不变），
         只把"以后可能被收口兜底补上"写进回执的 `note`。
+
+        撞名那一档（业主 2026-12-08）走的是另一支：`_roster_add` 就地改发下一个未用名、
+        这一笔照常登记，回执里 `problem` 为空；这里仍然把"原名被占"落成一条流水
+        （`name_taken` + `requested_name` + `renamed_to`）—— 更名不是抹掉那次碰撞。
+        名字只有一处发：不点名时按序号发下一个未用名（`next_name`），撞名时换的就是它。
         """
         got = self._roster_add(owner=owner, role=role, task_id=task_id, brief=brief,
                               task=task, task_id_first=task_id_first,
                               want_name=want_name, reuse=reuse, surface=surface, new=new)
         problem = str(got.get("problem") or "")
+        requested = str(got.get("requested_name") or "")
+        renamed_to = str(got.get("renamed_to") or "")
+        if not problem and requested and renamed_to:
+            ok, why = self.roster_refusal_note(
+                owner=owner, task_id=task_id, name=requested,
+                refusal_code="name_taken", problem=str(got.get("note") or ""),
+                renamed_to=renamed_to)
+            if ok:
+                return got
+            out = dict(got)
+            out["note"] = ((str(got.get("note") or "") + "；")
+                           if str(got.get("note") or "") else "") + (
+                f"撞名的更名记录没写成（{why}）⇒ 审计里缺这一笔，名册项本身有效")
+            return out
         if not problem:
             return got
         ok, why = self.roster_refusal_note(
@@ -283,20 +309,23 @@ class RosterWriteMixin:
           （收口了也可以再接活；已销号 ⇒ 受控拒绝，见 :meth:`_reuse_refusal`）。
         - `new=<角色>`（或 `want_name=<名>`，或两样都不给）："新建一个同类子代理"。
           名字由秘书发号（:meth:`next_name`）：用过的最大序号 + 1，用过的名字绝不回收
-          （含已销号的）；`want_name` 点了一个用过的名字 ⇒ 受控拒绝并写清它是活跃 /
-          已收口 / 已销号。要再派一个同类子代理时用这一支，不要拿旧名字挂新活。
+          （含已销号的）；`want_name` 点了一个用过的名字 ⇒ 秘书就地更名（业主
+          2026-12-08）：按同一个发号器取下一个未用名、这一笔照常登记，原名被占这件事
+          进拒绝流水（`:meth:`roster_refusal_note` 的 `renamed_to`）并由回执的 `note`
+          报告给调用方。要再派一个同类子代理时用这一支，不要拿旧名字挂新活。
 
         两个入口不许混着给（`reuse` 与 `new` / `want_name` 同时给 ⇒ 受控拒绝：那是
         两句互相矛盾的话，猜哪一句都会替调用方改主意）。
 
         ## 受控拒绝带机器码
         拒绝时回执多一格 `refusal_code`（成功回执逐键不变），取值只有这五个，一档一个语义：
-        `name_taken`（这个名字用过：活跃 / 已收口 / 已销号）、`task_id_reused`（同一个号
-        已经登记在别的名字名下）、`task_id_retired`（这个号销过号，不许再 add / bind）、
-        `member_retired`（`reuse` 指向一个已销号的名字）、`not_in_roster`（`reuse` 指向
-        名册里没有的名字）。前两个是 `want_name` / 新号两支的闸，后三个是 `reuse` 支的闸。
-        父据此决定"换一个号 / 换一个名字 / 停止"，框架不替它改主意 ——
-        `Conductor._register_roster` 也按这一格决定"不跑兜底自愈"。
+        `name_taken`（这个名字用过，而这一档今天已经就地更名 —— 只有发号器发不出新名
+        时才退回这个码）、`task_id_reused`（同一个号已经登记在别的名字名下）、
+        `task_id_retired`（这个号销过号，不许再 add / bind）、`member_retired`
+        （`reuse` 指向一个已销号的名字）、`not_in_roster`（`reuse` 指向名册里没有的名字）。
+        `reuse` 支的三个与 `task_id_reused` / `task_id_retired` 是闸，撞名那一支今天
+        不是闸（它自愈成更名）。父据此决定"换一个号 / 换一个名字 / 停止"，框架不替它
+        改主意 —— `Conductor._register_roster` 也按这一格决定"不跑兜底自愈"。
 
         ## 盘上落什么（`task_id` 是调用流水读数，不是归属键）
         - 名册正文 `<父>.jsonl`：`kind="add"` 一行建项（名字、角色、简介、面、创建时间）；
@@ -390,17 +419,7 @@ class RosterWriteMixin:
             return {"name": name, "role": str(role), "task_id": str(task_id),
                     "brief": text, "brief_written": source == "secretary", "problem": ""}
 
-        if want_name:
-            name = str(want_name)
-            if self._name_exists(owner, name):
-                status = ("已销号" if self._is_retired(owner, name) else "已收口或还在用")
-                problem = (f"{name} 已经用过（{status}）⇒ 受控拒绝（name_taken）："
-                           "用过的名字不再发给另一个子代理（要新建一个同类子代理，"
-                           "让秘书按序号发下一个未用名，或显式给一个没用过的名字）")
-                return {"name": name, "role": str(role), "task_id": str(task_id),
-                        "problem": problem, "refusal_code": "name_taken"}
-        else:
-            name = ""
+        name, rename_reason, requested = self._name_or_rename(owner, want_name)
         # ⑥ 已销号的号不许再登记（名字那一侧封死，号那一侧若不封：换个新名字重新 add
         # 成功，于是这个新名字永远销不掉、成为永久孤儿，父也永远不许销号）。
         retired_by = self._retired_name_of_task_id(owner, str(task_id))
@@ -424,13 +443,20 @@ class RosterWriteMixin:
                     "problem": (f"{task_id} 已经登记在 {owner_name} 名下 ⇒ 受控拒绝"
                                 "（task_id_reused）：同一个号不许出现在两条 add 行"
                                 "（要接这件活就 reuse 那个名字）")}
-        if not want_name:
+        if rename_reason or not name:
             name, problem = self.next_name(owner, role)
             # 死分支·契约出口：`next_name` 今天的第二个分量恒为空串（它自己的 docstring 与
             # `tests/test_no_dead_branch_on_a_field_that_is_always_empty.py` 钉着这件事），
             # 所以这一支永远不执行。留着是给"将来发号器能拒"的显式出口 —— 与
             # `roster_repair` 里那一支是同一件事：删/留必须成对，不许只改一处。
             if problem:
+                if rename_reason:
+                    # 撞名而又发不出新名 ⇒ 退回受控拒绝（name_taken），交父决定。
+                    # 判据把发号器打桩成"拒"就回到改前的行为（反真空那一支）。
+                    return {"name": "", "role": str(role), "task_id": str(task_id),
+                            "problem": f"{rename_reason}，而这个父名下已经发不出新名字"
+                                       f"（{problem}）⇒ 受控拒绝（name_taken）",
+                            "refusal_code": "name_taken"}
                 return {"name": "", "role": str(role), "task_id": str(task_id),
                         "problem": problem}
         # S1n（业主 T23 / B2）：造一个新子代理时同时预订一个读写面（父可以点名要哪个槽位）。
@@ -462,9 +488,46 @@ class RosterWriteMixin:
         if not ok2:
             return {"name": name, "role": str(role), "task_id": str(task_id),
                     "problem": f"名册没写成（对照表那一行已经落了 ⇒ 读侧会报'半份登记'）：{why2}"}
-        return {"name": name, "role": str(role), "task_id": str(task_id),
-                "brief": text, "brief_written": source == "secretary",
-                "surface": str(got_surface.get("slot") or ""), "problem": ""}
+        out: dict[str, Any] = {"name": name, "role": str(role), "task_id": str(task_id),
+                              "brief": text, "brief_written": source == "secretary",
+                              "surface": str(got_surface.get("slot") or ""), "problem": ""}
+        if rename_reason:
+            return self._mark_renamed(out, requested, name, rename_reason)
+        return out
+
+    @staticmethod
+    def _mark_renamed(out: dict[str, Any], requested: str, name: str,
+                      reason: str) -> dict[str, Any]:
+        """更名那一笔的留痕：回执带原名 / 新名 / 一句说明（走既有的 `note` 通道）。
+
+        留痕分两处，名册行本身一个字都不多（业主 2026-12-08："这种形态派出去的子和
+        正常子没两样"）：撞名事实在拒绝流水的 `renamed_to` 那一格（包装层写），报告在
+        回执的 `note` —— 名册行 / 对照表行的键集与正常子逐格相同。
+        """
+        out["requested_name"] = requested
+        out["renamed_to"] = name
+        out["note"] = (f"{reason}⇒ 秘书就地改名为 {name}，"
+                       "这一笔照常派出去")
+        return out
+
+    def _name_or_rename(self, owner: str, want_name: str) -> tuple[str, str, str]:
+        """父点名要的那个名字现在能不能用：`(实际名, 撞名说明, 被点名的原名)`。
+
+        - 没点名 ⇒ `("", "", "")`，由调用方走发号器（`next_name`）；
+        - 点名且没用过 ⇒ `(原名, "", 原名)`，逐字照用；
+        - 点名且用过 ⇒ `(原名, 一句说明, 原名)` —— 「不当场拒」。说明非空就是"这个名
+          不能用、必须重新发号"的信号。业主 2026-12-08 的裁定：「派子撞名拒时这个子
+          应当由秘书灵活更名并报告」，而"下一个未用名"的规则与不点名时同一条
+          （`next_name`：该角色已用的最大序号 + 1），调用方拿到说明后走同一次发号。
+          撞名的审计与报告由 :meth:`roster_add` 与保存的第三格完成。
+        """
+        requested = str(want_name or "")
+        if not requested:
+            return "", "", ""
+        if not self._name_exists(owner, requested):
+            return requested, "", requested
+        status = "已销号" if self._is_retired(owner, requested) else "已收口或还在用"
+        return requested, f"{requested} 已经用过（{status}）", requested
 
     def open_solo_entry(self, *, task_id: str, task: str = "", brief: str = "") -> dict[str, Any]:
         """给"用户指定单条执行"开一条名册行与一个读写面槽位（`owner` = 它自己的任务号）。

@@ -3865,9 +3865,10 @@ class Conductor:
         `tests/test_sibling_registration_race_is_not_backfilled.py`。
 
         写口拒绝（`refusal_code` 非空或 `problem` 非空，即"秘书那一侧一个字都没写"）
-        一律原样返回：不重试、不跑下面的兜底自愈（撞名字不再由框架顺延换名，交父决定；
-        任何拒绝都算 —— 自愈会把刚被拒的这一条按新名字补进名册，那等于换个地方继续
-        静默改名）。
+        一律原样返回：不重试、不跑下面的兜底自愈（任何拒绝都算 —— 自愈会把刚被拒的
+        这一条按新名字补进名册，那等于换个地方继续静默改名）。点名撞车不在这一档：
+        业主 2026-12-08 裁定"派子撞名拒时这个子应当由秘书灵活更名并报告"，写口当场
+        按下一个未用名登记、把撞名事实留在拒绝流水里，回执走成功那一支。
 
         六条口径（与 :meth:`summon` 的第 [5] 步一起构成"恰好登记一次"）：
         1. 只在这里登记 —— 调用点一个都不许再自己调 `roster_add`（重复行会让名册里出现
@@ -3934,13 +3935,13 @@ class Conductor:
         name = str(got.get("name") or "")
         raised = str(got.get("problem") or "")
         refusal_code = str(got.get("refusal_code") or "")
-        # ---- 写口拒绝：任何拒绝都原样交回父决定 --------------------------------
+        # ---- 写口拒绝：真实拒绝原样交回父决定 --------------------------------
         #
-        # 不在 `want_name` 撞车时替父改主意：改发一个顺延的新名字继续登记、只把换名写进
-        # note，那是换个地方继续静默改名。所以任何拒绝（不只是带码的那三种）都原样交回
-        # 父决定：不重试、也不跑下面的兜底自愈。判据是"秘书那一侧有没有报 problem"而
-        # 不是"有没有码"—— 自愈会把刚被拒的这一条当成"台账有、名册没有"的漏行，按一个
-        # 新名字补进名册。
+        # 点名撞车不在这里（业主 2026-12-08）：写口已经把它就地更名成下一个未用名并
+        # 照常登记，这一支收到的是成功回执。其余任何拒绝（带码的四种与内容闸）都原样
+        # 交回父决定：不重试、也不跑下面的兜底自愈。判据是"秘书那一侧有没有报
+        # problem"而不是"有没有码"—— 自愈会把刚被拒的这一条当成"台账有、名册没有"
+        # 的漏行，按一个新名字补进名册。
         #
         # 代价是"被拒的那一条这一次没有名字"—— 它由收口那一刻的收工兜底
         # （`Secretary.retire` 里的 `roster_repair`）负责补，两件事不是一个时刻：
@@ -3961,6 +3962,10 @@ class Conductor:
                     "problem": (f"{task_id}：名册没登记"
                                 f"（{refusal_code or 'refused'}）—— {raised}"),
                     "refusal_code": refusal_code, "note": note}
+        # 成功回执也带 `note`：撞名就地更名那一档用它报告"原名被占、改成了什么"，
+        # 与简介代写/兜底自愈共用同一格（不另开字段，模型面只认这一格）。
+        if str(got.get("note") or ""):
+            note = (note + "；" if note else "") + str(got.get("note"))
         reading = self._roster_files_reading(
             sink=sink, owner=str(owner), name=name, task_id=str(task_id),
             surface=str(got.get("surface") or ""))
@@ -4024,6 +4029,32 @@ class Conductor:
             note = (note + "；" if note else "") + f"兜底自愈没跑成（{why}）——不影响这一条的登记"
         return {"name": name, "considered": True, "problem": problem,
                 "state": state, "note": note}
+
+    def _retag_instance(self, task_id: str, instance: str) -> None:
+        """把一条刚建的子行的实例标签改成秘书实际发的名（撞名就地更名那一档）。
+
+        为什么必须改：`tasks.instance` 是"哪一支笔"的归因格，而父点名要的那个名字
+        （它进了 `instance`）在更名之后不是这个子代理的身份 —— 它叫另一个名。不改，
+        同一份读数里台账写原名、名册写新名，两个都自称"这是它的名字"；更糟的是
+        同一个实例标签可能已经被真正的那个子代理占着（撞名就是因为它被占过）。
+        改不成只记一条日志：实例标签是归因读数，不许带走这次派活。
+
+        只写这一格、只在这一档调用：正常子（点名没撞车 / 不点名）一个字节都不多写。
+        """
+        self._refuse_write_in_snapshot("改实例标签（_retag_instance）")
+        try:
+            with self.store.tx("tasks", actor="conductor",
+                               note="roster:renamed") as tx:
+                row = tx.find("tasks", task_id=str(task_id))
+                if row is None:
+                    return
+                row["instance"] = str(instance)
+                S.Task(**{k: v for k, v in row.items()
+                          if k in S.Task.__dataclass_fields__}).validate()
+                tx.upsert("tasks", row, note="roster:renamed")
+        except Exception as exc:  # noqa: BLE001 —— 归因读数，不许带走这次派活
+            self._log(f"实例标签没改成（{type(exc).__name__}: {exc}）",
+                      task_id=str(task_id))
 
     @staticmethod
     def _roster_brief_fits(text: str) -> bool:
@@ -10627,6 +10658,15 @@ class Conductor:
                 self._log(f"名册没写成：{roster_rec['problem']}", task_id=tid)
             elif roster_rec.get("note"):
                 self._log(f"名册写成（{roster_rec['note']}）", task_id=tid)
+            # 撞名就地更名的那一笔：秘书发的名才是这个子代理的身份（业主 2026-12-08：
+            # "这种形态派出去的子和正常子没两样"）。台账行已经按父点名的标签建好，
+            # 这里把它换成实际发的名、后半的 `backend.call` 也用同一个标签 —— 否则
+            # 台账写原名、名册写新名，而两者都自称"这是它的名字"。
+            _asked = str((roster or {}).get("name") or "")
+            _got = str(roster_rec.get("name") or "")
+            if (not roster_rec.get("problem") and _asked and _got and _got != _asked):
+                self._retag_instance(tid, _got)
+                instance = _got
         finally:
             SEC.forget_roster_pending(
                 self.store.root, str(parent_task_id or ""), tid)
