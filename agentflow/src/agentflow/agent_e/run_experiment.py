@@ -14,6 +14,52 @@ from .. import programpaths as _PP
 from .. import rowscope as _RS
 from .. import verifications as VR
 
+#: 跑脚本之前就拒的那一族：错误原话里的稳定记号。
+#:
+#: 为什么需要它（2026-12-08，真机 `projects/my-research-1` 的 13 条 E 侧错误）：
+#: 工具层把「每一次 `ExperimentError`」都包装成 `实验执行失败（…）`
+#: （`tools/verify_tools.py::register._run_experiment_tool`），于是「脚本跑完才失败」
+#: 与「脚本一步都没跑就被拒」在读数上同形 —— errorstats 的 `experiment_failed` 因此
+#: 收进了 5 条一次脚本都没跑的拒信（参数组合 3 条 / 脚本不在盘上 1 条 / 形态闸 1 条）。
+#: 包装那一句不在本文件（`tools/verify_tools.py` 是 FC-27 禁改区），所以本文件让
+#: 拒信自己说清是在哪一相位拒的：跑前拒一律带 `PREFLIGHT_REFUSAL`，它包含
+#: `errorstats._TOOL_REFUSAL_FAMILIES` 已经在用的 `跑脚本之前` 四个字
+#: （那一族排在 `实验执行失败` 之前 ⇒ 判据不用改第二份）。
+PREFLIGHT_REFUSAL = "跑脚本之前就拒"
+
+
+def _before_run(reason: str) -> ExperimentError:
+    """一条「脚本一步都没跑」的受控拒（相位写在拒信里，读数与人都读得出）。"""
+    return ExperimentError(f"{PREFLIGHT_REFUSAL}：{reason}")
+
+
+def _proposition_form_refusal(form: Mapping[str, Any], *,
+                              before_run: bool) -> ExperimentError:
+    """命题形态闸没过时的那一句（跑前 / 跑后两档，改法逐字一致）。
+
+    改法为什么要写到「照这个骨架重写」这一层（2026-12-08 真机）：E 把召唤方
+    任务书里的验收规格（真值表要报哪三态、要交哪些证据）整段抄成了 `claim`，
+    而闸要的是「从什么条件导出什么结论」—— 只说「改成设…则…」它不知道哪一段
+    要改。所以这里把「验收规格不是命题、它们进 params / observations」写出来，
+    并给一条可照抄的骨架（中性例子，不写任何真机任务名 —— R6）。
+    """
+    why = str(form.get("reason") or "").strip()
+    problems = [str(x) for x in (form.get("problems") or []) if str(x).strip()]
+    message = (
+        "这条实验要走数值证明路线（它会产出一条 proof 级凭据，之后由 B 收进 "
+        "statements），而命题形态闸没过 ⇒ 受控拒，一个字节都没写："
+        f"{form.get('refused') or 'proposition_form_refused'}"
+        + (f"；{why}" if why else "")
+        + ("；逐条：" + "；".join(problems) if problems else "")
+        + "。改法：把 `claim` 写成**一条**可判真假的数学断言，形如「设〈条件〉；"
+        "则〈结论〉」—— 例如「设 G 是 n 个顶点、连通、无桥的 k-正则简单图；则 G 的"
+        "边可定向使每个顶点都落在某个有向三角形上」。**任务书里的验收规格 / 三态要求 / "
+        "证据要求不是命题**：它们是这一趟要交什么，写进 `params` 或 `observations`，"
+        "不要抄进 `claim`；一张表要拆成逐条的「若…则…」（或只挑承重的那一条当 "
+        "`claim`）。形态判定读数已落 out/secretary/proposition_form.jsonl（role=E）")
+    return _before_run(message) if before_run else ExperimentError(message)
+
+
 #: 「玩具例子」在台账上的落点：`experiments.observations[TOY_EXAMPLE_KEY]`。
 #:
 #: 为什么落 `observations` 而不是新加一列 / 改声明：`specs/e.py` 的动作声明面与
@@ -268,11 +314,11 @@ class _RunExperiment:
         不能让它随手发明一个 kind。
         """
         if not str(claim).strip():
-            raise ExperimentError("claim 不能为空（没有命题就没有实验）")
+            raise _before_run("claim 不能为空（没有命题就没有实验）")
         if not str(claim_key).strip():
-            raise ExperimentError("claim_key 不能为空（没有它就无法回答'这条实验检验的是哪个命题'）")
+            raise _before_run("claim_key 不能为空（没有它就无法回答'这条实验检验的是哪个命题'）")
         if method not in S.EXPERIMENT_METHODS:
-            raise ExperimentError(f"method 必须是 {S.EXPERIMENT_METHODS} 之一，收到 {method!r}")
+            raise _before_run(f"method 必须是 {S.EXPERIMENT_METHODS} 之一，收到 {method!r}")
         # `certificate` / `search_bound` 只对「穷举/枚举类」方法有意义：
         # `schema.Experiment` 的硬约束 2c 说 `method="exhaustive_search"` 必须给
         # certificate、给了 certificate 必须给 search_bound。与下面 name/imports
@@ -284,10 +330,16 @@ class _RunExperiment:
         # 报「必须给出 certificate」而 schema 里根本没有这一格）。
         search_like = method in ("exhaustive_search",)
         if not search_like and (certificate is not None or search_bound is not None):
-            raise ExperimentError(
+            # 2026-12-08（真机）：模型两次把「我想交一份穷举证书」表达成
+            # `method='numeric'` + `certificate` —— 而同一份证明意图在工具面上还有另一条
+            # 表达（`exhaustive=true`，numeric 也收）。两条路收的参数不同，拒信只说
+            # 「别的 method 不收」它不知道该改哪一格。所以这里给出可照抄的那一改。
+            raise _before_run(
                 f"certificate / search_bound 只对穷举/枚举类方法有效（收到 method={method!r}）——"
                 "它们是「在 B 内没有反例」这类结论的证书与适用范围；别的 method 的证据档位"
-                "由 `_derive` 推导，没有任何地方会读它们"
+                "由 `_derive` 推导，没有任何地方会读它们。改法二选一：要走穷举证明 ⇒ 把 "
+                "`method` 写成 'exhaustive_search'（证书只在这一档收得下）；只做一般数值实验 "
+                "⇒ 不要再传 `certificate` / `search_bound`"
             )
 
         # ---- [0] 形式化不是 E 的活（业主 2026-10-23 晚裁定：逐字「E 侧与 Lean 相关的
@@ -302,14 +354,14 @@ class _RunExperiment:
         # 只靠下游兜的表现是：台账里多一条 inconclusive 的 formal 行、模型多花一步，
         # 而用户看到的是"实验失败"，不是"这条路不在 E 身上"。
         if method == "formal":
-            raise ExperimentError(
+            raise _before_run(
                 f"E 不做形式化（理由码 {E_NO_FORMAL_REASON}）：本岗的动作面没有 "
                 "method='formal'，也不起任何检查器。要跑实验请用 method='numeric' | "
                 "'symbolic' | 'exhaustive_search'；一条断言的证明那一档由别的岗承担，"
                 "本岗不替它下结论"
             )
         if name is not None or imports is not None:
-            raise ExperimentError(
+            raise _before_run(
                 f"E 不做形式化（理由码 {E_NO_FORMAL_REASON}）⇒ name / imports 没有意义"
                 f"（收到 method={method!r}）—— 它们是给检查器的参数，而本岗不起检查器；"
                 "证据档位由 `_derive` 推导。静默忽略会让调用方以为自己指定了检查条件"
@@ -326,12 +378,12 @@ class _RunExperiment:
             try:
                 from ..secretary import PROPOSITION_KINDS
             except Exception as exc:  # noqa: BLE001 —— 拿不到词表 = 没法核（fail-closed）
-                raise ExperimentError(
+                raise _before_run(
                     "kind 的受控词表读不到（`secretary.PROPOSITION_KINDS`："
                     f"{type(exc).__name__}: {exc}）⇒ 这一趟不落库"
                 ) from exc
             if kind_now not in PROPOSITION_KINDS:
-                raise ExperimentError(
+                raise _before_run(
                     f"kind 必须是 {list(PROPOSITION_KINDS)} 之一（或空串 = 不声明），"
                     f"收到 {kind!r} —— 它是这一条命题的种类标签，B 收录时按手稿头那一行落 "
                     "`statements.kind`；词表外的值不会有人读"
@@ -368,7 +420,7 @@ class _RunExperiment:
             if _renamed_from:
                 path = self._resolve(_renamed_from)
         if not path.is_file():
-            raise ExperimentError(f"脚本不存在：{script_path!r}（解析为 {path}）")
+            raise _before_run(f"脚本不存在：{script_path!r}（解析为 {path}）")
         _src_rel = _relpath(path, self.workspace_root)
         # ---- 程序身份：形状的唯一实现是 `programpaths`（本文件不拼一条程序路径）。
         #
@@ -382,7 +434,38 @@ class _RunExperiment:
         try:
             chash = VT.code_hash(path)
         except ToolError as e:
-            raise ExperimentError(f"计算 code_hash 失败：{e}") from e
+            raise _before_run(f"计算 code_hash 失败：{e}") from e
+
+        # ---- [2b] 命题形态闸前移（2026-12-08，真机 `projects/my-research-1`）：
+        # 形态闸原来只在 [4e]（跑完脚本、算出 derived 之后）问一次。可是「这一条要走
+        # 数值证明路线」有一半在调用方参数里就已经定了（`method='exhaustive_search'`、
+        # 顶格 `exhaustive=True`、或证书里写了穷尽）—— 那种情形下先跑脚本再拒，就是把
+        # 一趟几分钟到二十分钟的计算白花掉（真机读数：20:13:07 那一条 t-000007 的
+        # `method='exhaustive_search'` 调用，脚本按 timeout=1200 真跑过，之后才被
+        # `proposition_form_refused` 拒，一个字节都没写）。
+        #
+        # 位置在 [1]/[2] 之后、[3] 之前：先做便宜的盘面检查（脚本在不在、哈希算不算得出），
+        # 再问形态闸（它可能起一次模型判定）—— 脚本不在盘上时不该先花掉一次判定。
+        # 判据本体仍是 `_proposition_form_gate`（`secretary.judge_proposition_form`，
+        # 唯一一处）；这里只改"什么时候问"。
+        #
+        # 只在参数面已经确定要走证明路线时前移：脚本自报 `exhaustive` / `evidence_kind`
+        # 的那一档跑前无法知道，仍留在 [4e]。判过一次就复用（`_form_early`），
+        # 不在 [4e] 再问一次模型（同一个 claim 问两遍 = 白花一次判定，还会在
+        # `out/secretary/proposition_form.jsonl` 落两行）。
+        _form_early = None
+        if _NP.wants_numeric_proof(
+                method=method,
+                observations=({"exhaustive": exhaustive} if exhaustive is not None else None),
+                certificate=certificate, search_bound=search_bound):
+            from ..conductor import current_task_id as _current_task_id
+
+            _form_early = self._proposition_form_gate(
+                full=str(claim or ""), kind=kind_now or "conjecture",
+                label=str(claim_key or ""),
+                task_id=str(_current_task_id() or ""))
+            if not _form_early.get("submittable"):
+                raise _proposition_form_refusal(_form_early, before_run=True)
 
         # ---- [3] 独立进程执行 + 超时
         run = self._run_script(path, timeout=timeout if timeout is not None else self.default_timeout)
@@ -504,27 +587,25 @@ class _RunExperiment:
             # 历史上的那一档 `conjecture`。`example` 在这一格里不特殊。
             if kind_now:
                 derived["observations"]["statement_kind"] = kind_now
-            # SH-04（K1，2026-11-19）：形态台账那一行的 `task_id` 由调用方给，而 E 的
-            # 调用点此前从不给 ⇒ 行上 `task_id=''`（role='E' + 空台账号）。本趟的
-            # 台账号现成可读（`conductor.current_task_id()`，与 `identity` 同一挂点），
-            # 就递进去 —— 台账那一行于是答得出「这是哪一趟的形态判定」。
-            from ..conductor import current_task_id as _current_task_id
+            # `_form_early` 非空 ⇒ [0c] 已经按同一份 claim 判过（参数面就定了要 proof）
+            # ⇒ 复用那一份，不再问第二次（同一个 claim 问两遍是白花一次判定，还会在
+            # `out/secretary/proposition_form.jsonl` 落两行）。
+            _form = _form_early
+            if _form is None:
+                # SH-04（K1，2026-11-19）：形态台账那一行的 `task_id` 由调用方给，而 E 的
+                # 调用点此前从不给 ⇒ 行上 `task_id=''`（role='E' + 空台账号）。本趟的
+                # 台账号现成可读（`conductor.current_task_id()`，与 `identity` 同一挂点），
+                # 就递进去 —— 台账那一行于是答得出「这是哪一趟的形态判定」。
+                from ..conductor import current_task_id as _current_task_id
 
-            _form = self._proposition_form_gate(
-                full=str(claim or ""), kind=kind_now or "conjecture",
-                label=str(claim_key or ""),
-                task_id=str(_current_task_id() or ""))
+                _form = self._proposition_form_gate(
+                    full=str(claim or ""), kind=kind_now or "conjecture",
+                    label=str(claim_key or ""),
+                    task_id=str(_current_task_id() or ""))
             if not _form.get("submittable"):
-                _why = str(_form.get("reason") or "").strip()
-                _problems = [str(x) for x in (_form.get("problems") or []) if str(x).strip()]
-                raise ExperimentError(
-                    "这条实验要走数值证明路线（它会产出一条 proof 级凭据，之后由 B 收进 "
-                    "statements），而命题形态闸没过 ⇒ 受控拒，一个字节都没写："
-                    f"{_form.get('refused') or 'proposition_form_refused'}"
-                    + (f"；{_why}" if _why else "")
-                    + ("；逐条：" + "；".join(_problems) if _problems else "")
-                    + "。把命题描述改成「设…则…」那样写清条件与结论再重交；"
-                    "形态判定读数已落 out/secretary/proposition_form.jsonl（role=E）")
+                # 走到这一格 ⇒ 脚本已经跑过（proof 意图是脚本自报的，[0c] 判不到）：
+                # 拒信不带"跑脚本之前"（相位不同，读数也不该同）。
+                raise _proposition_form_refusal(_form, before_run=False)
 
         # ---- [5] 一个事务：alloc_id + 写 experiments
         #
@@ -552,9 +633,16 @@ class _RunExperiment:
                     "程序文件名 = 台账行号，是一份程序的身份，不许含糊") from exc
             _prog_rel = str(_prog.get("rel") or "")
             if _prog.get("adopted"):
+                # 2026-12-08（真机 `my-research-1` 的两条 `tool_refused_path`）：源草稿
+                # 在 `code/exp/` 里时会被搬成 `exp-<号>.py`，回执却只写「源 X」——
+                # 模型读成"X 还在"，下一步就去 `fs.read X` 拿一句"文件不存在"。
+                # 搬走了就要说「原路径不再存在」并给出以后读哪一份（`_prog_rel`）。
+                _moved = bool(_prog.get("source_moved"))
                 notes.append(
                     f"[program] 程序按号落盘 {_prog_rel}（源 {_src_rel}；"
-                    f"号 = exp:{eid} —— 程序文件的号就是台账行号）")
+                    f"号 = exp:{eid} —— 程序文件的号就是台账行号）"
+                    + ("；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序"
+                       f"都用 {_prog_rel}" if _moved else ""))
             elif _prog_rel != _src_rel:
                 notes.append(f"[program] 这一趟跑的是既有程序 {_prog_rel}（源 {_src_rel}）；"
                              "同一份程序沿用同一个号，不新造第二份")

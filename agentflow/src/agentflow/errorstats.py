@@ -301,8 +301,11 @@ ERROR_CATEGORIES: tuple[tuple[str, str], ...] = (
      "实验失败：脚本跑了、给出不可复核的结论（result=refutes 却没有 counterexample）或崩了"
      "（判据读 `result.error` 的 `实验执行失败`；产出点 `tools/verify_tools.py`）"),
     ("experiment_refused",
-     "实验跑之前就被拒：参数在跑脚本之前就不合格（R-01 一分钟都不该花）⇒ 白派一次活"
-     "（判据读 `result.error` 的 `跑脚本之前`；与 experiment_failed 分开计：一个白跑，一个没跑）"),
+     "实验跑之前就被拒：参数不合格 / 脚本不在盘上 / 命题形态闸没过 ⇒ 白派一次活"
+     "（判据读 `result.error` 的 `跑脚本之前`；与 experiment_failed 分开计：一个没跑，"
+     "一个跑了。2026-12-08 起跑前的每一种拒都在拒信里带 `跑脚本之前就拒` 这个记号 ——"
+     "`agent_e/run_experiment.py::_before_run`；形态闸也前移到跑脚本之前，"
+     "所以『打算走数值证明路线』的实验不会再先把脚本跑完才拒）"),
     ("reply_shape_rejected",
      "回复形状被拒：一句话里同时给两件事（`一次只能说一件事`）/ 计划结构缺字段"
      "（`攻坚计划被拒绝`）⇒ 不是参数坏、也不是 JSON 坏，是这次回话的形状不成立"),
@@ -674,8 +677,9 @@ CODE_TABLE: tuple[tuple[str, str, str], ...] = (
      "src/agentflow/tools/verify_tools.py::register._run_experiment_tool"
      "（ExperimentError 的包装原话）"),
     ("跑脚本之前", "experiment_refused",
-     "src/agentflow/agent_e/run_experiment.py::_RunExperiment.run_experiment"
-     "（R-01 的跑前判据原话）"),
+     "src/agentflow/agent_e/run_experiment.py::_before_run"
+     "（跑前那一族的稳定记号：参数不合格 / 脚本不在盘上 / 形态闸前移；"
+     "`PREFLIGHT_REFUSAL` 逐字以这四个字开头）"),
     ("一次只能说一件事", "reply_shape_rejected",
      "src/agentflow/agent_loop.py::_decode_shape（一回合给两件事的拒信原话）"),
     ("攻坚计划被拒绝", "reply_shape_rejected",
@@ -1223,6 +1227,31 @@ def _step_text(record: Mapping[str, Any]) -> str:
     return " ".join(parts)
 
 
+def _record_detail(record: Mapping[str, Any]) -> str:
+    """一条会话记录「那一句原话」（样本里人读的那一格）。
+
+    为什么不能只读 `result.error`（2026-12-08 真机）：`shape="invalid"` 的 `agent_step`
+    把原因写在 `result.problem` / `result.detail` 里（`result.error` 根本没有），
+    而改前写成 `str(result.get("error"))` ⇒ `str(None)` 是字面量 `"None"`，它还是
+    真值 ⇒ `or` 后面的回退永远走不到。于是 `unknown_tool` 那条样本只有 `"None"`，
+    读的人看不出模型点了一个叫 `tool` 的函数。顺序：`result.error` >
+    `result.detail` > `result.problem` > 记录自己的 `detail` / `problem` / `subject`
+    （先人话、后码名；不读 `payload` / `data`：模型自由文本不算"撞上"）。
+    """
+    result = record.get("result")
+    parts: list[str] = []
+    if isinstance(result, Mapping):
+        for key in ("error", "detail", "problem"):
+            value = result.get(key)
+            if value:
+                parts.append(str(value))
+    for key in ("detail", "problem", "subject"):
+        value = record.get(key)
+        if value:
+            parts.append(str(value))
+    return next((part for part in parts if part), "")
+
+
 # ---------------------------------------------------------------- 核心函数
 
 
@@ -1503,7 +1532,14 @@ def _no_aux(reason: str) -> dict[str, Any]:
 #: 上面那族赢（例如"实验参数在跑脚本之前就不合格"只归 `experiment_refused`）。
 #: 每一族的原话都在源码里逐条 grep 过（见 `CODE_TABLE` 的出处列）。
 _TOOL_REFUSAL_FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("experiment_refused", ("跑脚本之前",)),
+    # 2026-12-08 补两条旧拒信的原话（这一族在真机 `my-research-1` 之后加的）：
+    # 那之前的跑前拒信只带 `实验执行失败（…）`，相位没写出来，于是 5 条一次脚本都
+    # 没跑的拒信落进了 `experiment_failed`。这两句是跑前拒里唯一无歧义的两档
+    # （`certificate` 与 `method` 的组合在起子进程之前判；`脚本不存在：` 只在
+    # `agent_e/run_experiment.py::_before_run` 产出），补进来之后历史读数也读得对，
+    # 而新拒信带 `跑脚本之前就拒`、本来就被第一条 needle 收住。
+    ("experiment_refused", ("跑脚本之前", "certificate / search_bound 只对穷举",
+                            "脚本不存在：")),
     ("experiment_failed", ("实验执行失败",)),
     ("tool_refused_reserved", ("框架渲染的产物",)),
     ("tool_refused_edit_window", ("单次定点替换上限", "old_string 在")),
@@ -1863,9 +1899,7 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
             role = _role_name(record.get("role"))
             src, ref, when = _where(record)
             ctx.update(source=src, ref=ref, ts=when,
-                       detail=str((record.get("result") or {}).get("error")
-                                  if isinstance(record.get("result"), Mapping) else "")
-                       or str(record.get("problem") or "") or str(record.get("subject") or ""))
+                       detail=_record_detail(record))
             if kind == "llm_call":
                 found = primary_code(record.get("problem"), record.get("detail"))
                 if found is not None:

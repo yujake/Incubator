@@ -275,15 +275,18 @@ def adopt_experiment_program(root: Any, *, source_rel: Any, experiment_id: Any,
        的工作副本，不是台账身份）；
     4. 目标名已被占用而内容不同 ⇒ 受控拒绝（`ProgramNameError`）：绝不覆盖一份来路不明的程序。
 
-    返回值：`{rel, adopted, adopted_from, reused, bytes}`。`adopted_from` 只在第 3 支非空
-    （它是"这份程序从哪个源路径落进来的"，落进 `observations.program` 供下一次重跑绑定）。
+    返回值：`{rel, adopted, adopted_from, reused, bytes, source_moved}`。`adopted_from`
+    只在第 3 支非空（它是"这份程序从哪个源路径落进来的"，落进 `observations.program`
+    供下一次重跑绑定）；`source_moved` 只在第 3 支且源文件真的被搬走时为真 ——
+    调用方要把它写进回执（"原路径不再存在，以后读 `rel`"），否则模型会去读一个刚被
+    自己这一趟搬走的路径。
     """
     root_p = Path(str(root))
     src = str(source_rel or "").strip().replace("\\", "/")
     if not src:
         raise ProgramNameError("没有源程序路径 ⇒ 落不了程序（这一趟没有可登记的程序）")
     out: dict[str, Any] = {"rel": src, "adopted": False, "adopted_from": "",
-                           "reused": False, "bytes": None}
+                           "reused": False, "bytes": None, "source_moved": False}
     if is_canonical_program(src):
         out.update(rel=src, reused=True)
         return out
@@ -323,12 +326,20 @@ def adopt_experiment_program(root: Any, *, source_rel: Any, experiment_id: Any,
             f"写不出 {target_rel}（{type(exc).__name__}: {exc}）⇒ 这一份程序没落成") from exc
     # 源文件就在程序目录里 ⇒ 它是规范名的前身，搬走（同一份程序不许在程序目录里留两个名字）。
     # 程序目录之外的源文件原样保留：那是调用方的草稿，不是台账身份。
+    #
+    # `source_moved` 是对调用方的读数（2026-12-08，真机 `my-research-1`）：搬走之后
+    # 原路径就不存在了，而回执只写「源 X」会让写它的模型以为 X 还在 —— 那两趟
+    # `fs.read code/exp/<草稿名>` 的 `tool_refused_path` 就是这么来的。搬没搬必须说出来，
+    # 而且要说「以后读哪一份」（`rel`）。
+    moved = False
     if src != target_rel and src.startswith(f"{EXP_DIR}/"):
         try:
             source_path.unlink()
+            moved = True
         except OSError:  # noqa: BLE001 —— 搬不动只是多一份草稿，台账身份不受影响
             pass
-    out.update(rel=target_rel, adopted=True, adopted_from=src, bytes=len(payload))
+    out.update(rel=target_rel, adopted=True, adopted_from=src, bytes=len(payload),
+               source_moved=moved)
     return out
 
 
