@@ -4735,3 +4735,24 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
   F 在 04 点后再没产出过一条证明，论文按台账只写了小指数情形 + 综述。
 - 撤销：同日更早一版 `HARD_TARGET_TEXT`（把"能做/不能做"逐条写死）按业主口径整体撤掉，
   未留常量、未留装配点。
+
+#: p365 → p366（2026-12-08）：没点中函数名的纠正 / claim 只写一条可判断言 / table.delete 说清删整行
+
+- `agent_loop` 的 `judge_unknown_tool` 不再走坏 JSON 那套纠正：新增 `_unknown_tool_line`，
+  说清"工具面上没有这个函数名、从工具说明里挑真名重试"，连击超限时收尾写
+  "没有点中工具面上的函数名"（改前一律说成"没有给出可解析的 JSON"）。真机
+  `my-research-1` 19:01:25 那一步拿到的就是错纠正。
+- `specs/e.py` 的方法学第 ① 条补一句：`claim` 只写一条可判真假的数学断言（「设…则…」）；
+  任务书里的验收规格 / 三态要求 / 证据要求是"这一趟要交什么"，写进 `params` / `observations`，
+  不要抄进 `claim`。
+- `tools/table_tools.py` 的 `table.delete` summary 说清"删一整行（不是删字段）；要改某几个
+  字段请用 `table.update（values=…）`"。该工具的角色面覆盖 A/B/D/E/F/G，summary 进
+  `tools_lines` 且逐角色渲染 ⇒ 这六格摘要变了（本笔抬版本的直接原因）。
+- 同批已在 `e33a03db`（P1/P2/P7 的 schema description）与 `ee31959a`（P3 的跑前拒相位）
+  落地；那两笔不进 system 段，本笔的六格变化只来自上面三处。
+
+## 键集
+未变（15 格）。
+
+本笔 = p366
+

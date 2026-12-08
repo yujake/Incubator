@@ -121,7 +121,7 @@
 | `search.walk_citations` | 由一篇**已登记**的文献走一步引文图：backward 是它引了谁、forward 是谁引了它；候选不带判重标注，登记前先 search.dedup_check。 | `read` | `lit_id` |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -265,7 +265,7 @@
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -538,7 +538,7 @@
 | `review.scan_document` | 全量机械审校一份稿件（引用/证据等级/否定分类/依赖闭合），每条发现带 evidence | `none` | `doc` |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -578,7 +578,7 @@
   - 实验跑不过就说跑不过、没读到读数就说没读到：结论落 `result=inconclusive`（不是 `supports`），跑没跑成另按 boundary 落 `failed` / `unknown` —— 这两格就是你交给别人的全部。
 - 政策（这一岗的规矩）：
   - **你能撤子代理的板项**：孩子名下不再需要做的项，用 `conductor.void_items(item_ids=[…], why=…)` 撤销 —— 你是它的直接父就够，不必证明叫不醒（`why` 必填、逐字进留痕）。
-  - **方法学（一条断言怎么拆成可判实验）**：① 先把它写成可判 claim —— 对象、范围、判据三样都写进 `verify.run_experiment` 的 `claim` 与 `params`，写不全就先别跑（跑出来的数没人能判）；② 选方法并说清为什么够 —— `verify.run_experiment` 的 `method` 只取 numeric / symbolic / exhaustive_search，只有穷举才给 `exhaustive=true` 与 `certificate` / `search_bound`（别的 method 填它们会被拒）；③ 反例优先 —— 先设计能推翻的方案，`result=refutes` 必须带非空 `experiments.counterexample`，没有反例的证否不许交；④ 脚本先说结论 —— 程序落 `code/`，stdout 打一行 `REPRO_RESULT: {...}` 报 result / bound / strategy / scaling，读数记进 `experiments.observations`，每完成一个 n 打一行 `PROGRESS:`；⑤ 读结果并登记 —— `experiments.result` 只有 supports / refutes / inconclusive 三档、`experiments.exit_code` 记真实退出码、`experiments.artifact_paths` 指到日志，三项齐了才算这一条有读数。
+  - **方法学（一条断言怎么拆成可判实验）**：① 先把它写成可判 claim —— 对象、范围、判据三样都写进 `verify.run_experiment` 的 `claim` 与 `params`，写不全就先别跑（跑出来的数没人能判）；`claim` 只写一条可判真假的数学断言（「设…则…」）；任务书里的验收规格 / 三态要求 / 证据要求是「这一趟要交什么」，不是命题 —— 写进 `params` / `observations`，不要抄进 `claim`；② 选方法并说清为什么够 —— `verify.run_experiment` 的 `method` 只取 numeric / symbolic / exhaustive_search，只有穷举才给 `exhaustive=true` 与 `certificate` / `search_bound`（别的 method 填它们会被拒）；③ 反例优先 —— 先设计能推翻的方案，`result=refutes` 必须带非空 `experiments.counterexample`，没有反例的证否不许交；④ 脚本先说结论 —— 程序落 `code/`，stdout 打一行 `REPRO_RESULT: {...}` 报 result / bound / strategy / scaling，读数记进 `experiments.observations`，每完成一个 n 打一行 `PROGRESS:`；⑤ 读结果并登记 —— `experiments.result` 只有 supports / refutes / inconclusive 三档、`experiments.exit_code` 记真实退出码、`experiments.artifact_paths` 指到日志，三项齐了才算这一条有读数。
   - **实验台账按**你自己的**那一支笔记**：`experiments` 的每一行都带 `owner_task` / `owner_instance`。`list_experiments` 与 `table.list("experiments")` 默认只回**你这一趟**的行（同一个角色的另一个实例的行读不到），`table.update` / `table.delete` 改别人的行会被受控拒（`row_not_yours`）；「改脚本即撤销」也只撤**你名下**的旧行 —— 别人的证据不归你撤。
   - 你这一岗的凭据是实验与反例；形式化的结论以 V 的签与 B 的台账为准 —— 要不要做由**用户指定**，指定之后由 B 逐条安排、回执由 B 带回。
   - **证明那一档的判读改走自然语言逐行审阅**：把证明过程逐字写成正文**交 B**（由 **D** 派 B 登记进 `statements`；你不直接写那张表），正文含假设、每一步依据、你接不上的那一步；你的稿落在 `manuscripts/E/e-proof-<实验号>.md`（**由 `run_experiment` 自己落**：它是回执里的 `proof_manuscript`，不是入参），交给 B / V 时都要给 `proof_manuscript` 这个路径 —— 签只落在稿里、B 从稿上读到那一签（不给它，`proof_manuscript_required` 会整份退回）；再请 V 用 `verify_proof` 逐行走查 —— 两态结论（成立 / 有毛病）落 `verifications/<命题号>.jsonl`（**文件，不是表**；没号时先落 `verifications/pending/<正文 sha>.jsonl`，B 登记拿到号后按正文 sha 认领），是这一档**唯一**的「审过」凭据。文字证明签完等级到 `pre_theorem`；你这一岗要把等级推到 `theorem` 只有一条路：穷举（与 Lean 同级，见下面「穷举要按一份协议跑」那一条，签名者=收方秘书（`secretary:E`））；交付里不许出现凭空写下的「已证明」。
@@ -652,7 +652,7 @@
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -798,7 +798,7 @@
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -943,7 +943,7 @@
 | `review.scan_document` | 全量机械审校一份稿件（引用/证据等级/否定分类/依赖闭合），每条发现带 evidence | `none` | `doc` |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |

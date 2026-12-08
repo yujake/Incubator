@@ -159,6 +159,8 @@ SPEC = AgentSpec(
             "不必证明叫不醒（`why` 必填、逐字进留痕）。",
             "**方法学（一条断言怎么拆成可判实验）**：① 先把它写成可判 claim —— 对象、范围、判据三样都写进 "
             "`verify.run_experiment` 的 `claim` 与 `params`，写不全就先别跑（跑出来的数没人能判）；"
+            "`claim` 只写一条可判真假的数学断言（「设…则…」）；任务书里的验收规格 / 三态要求 / 证据要求"
+            "是「这一趟要交什么」，不是命题 —— 写进 `params` / `observations`，不要抄进 `claim`；"
             "② 选方法并说清为什么够 —— `verify.run_experiment` 的 `method` 只取 numeric / symbolic / exhaustive_search，"
             "只有穷举才给 `exhaustive=true` 与 `certificate` / `search_bound`（别的 method 填它们会被拒）；"
             "③ 反例优先 —— 先设计能推翻的方案，`result=refutes` 必须带非空 "

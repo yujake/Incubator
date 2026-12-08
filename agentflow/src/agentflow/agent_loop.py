@@ -1192,6 +1192,15 @@ def _bad_json_line(step: int, problem: str, detail: str) -> str:
             "只回一行 JSON。骨架：\n" + JSON_TAIL)
 
 
+def _unknown_tool_line(step: int, detail: str) -> str:
+    """点了一个没广告过的函数名：纠正的是名字，不是协议（2026-12-08 真机）。"""
+    return (f"\n\n[第 {step + 1} 步] 框架：{detail}。"
+            "这不是 JSON 坏了，也不是形状漂移：这一趟的工具面上没有这个函数名。"
+            "处置：从工具说明里挑一个真名重试（上面那句列了广告过的前几个），"
+            "参数按它的 schema 写；不要把名字换成泛称（例如只写 `tool`）。"
+            "然后照旧只回一行 JSON。骨架：\n" + JSON_TAIL)
+
+
 #: 「没拿到可用的回复」的那一档（`LoopRun.no_reply`）里有名字的两个成员：
 #: 超时、以及"输出预算被思考吃光"。第三族 `judge_no_reply:<error_kind>` 带后缀，
 #: 不能写成元组里的一个字面量 —— 成员判据只有 `judge.is_no_reply` 一处，
@@ -13061,6 +13070,20 @@ class AgentLoop:
                         messages.append(assistant_message(step, {}, name="invalid"))
                         messages.append(tool_message(
                             step, _no_reply_line(step, call.problem, str(bad_result["detail"]))))
+                        continue
+                    if call.problem == "judge_unknown_tool":
+                        # 2026-12-08（真机 my-research-1）：这一档不是坏 JSON —— 模型给的
+                        # 结构合法，只是函数名不在广告面上。改前它落到 _bad_json_line
+                        # 那句「只回一行 JSON」，而模型要改的是名字。
+                        if run.bad_json_streak > self.max_bad_json:
+                            run.stop_reason = "bad_json_limit"
+                            run.final = (
+                                f"连续 {run.bad_json_streak} 次没有点中工具面上的函数名"
+                                f"（最后一次：{_clip(str(bad_result['detail']), 200)}），停止")
+                            break
+                        messages.append(assistant_message(step, {}, name="invalid"))
+                        messages.append(tool_message(
+                            step, _unknown_tool_line(step, str(bad_result["detail"]))))
                         continue
                     if run.bad_json_streak > self.max_bad_json:
                         run.stop_reason = "bad_json_limit"

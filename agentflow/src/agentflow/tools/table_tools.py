@@ -3504,7 +3504,9 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
 
 @tool(
     "table.delete",
-    "删除一行；被引用的 concepts/literature 会被拒绝并列出引用者。",
+    "删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。"
+    "要改某几个字段请用 table.update（values=…），它按主键合并；"
+    "本工具没有 fields 参数，传了会被参数门拒。",
     _obj({"table": _TABLE_PROP, "id": {"type": "string", "description": "要删的行主键"}}, required=("table", "id")),
     side_effect="write_local",
     roles=TOOL_ROLES,
