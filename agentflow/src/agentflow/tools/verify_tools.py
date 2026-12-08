@@ -1586,9 +1586,18 @@ def register(
             )
         except RuntimeError as exc:
             # ExperimentError 在这里：脚本越界 / 超时 / 实验本身出错。
+            # 2026-12-08（真机 my-research-1）：跑前拒（参数 / 脚本不在盘上 / 形态闸）也走
+            # 这一支。改前一律写「实验执行失败」⇒ 5 条一次脚本都没跑的拒信在 errorstats
+            # 里落进 experiment_failed。相位由 run_experiment 写在原话开头
+            # （PREFLIGHT_REFUSAL），这里照它分两档，别再替它下一个错的结论。
+            _before_run = str(exc).startswith("跑脚本之前就拒")
             return fail(
-                f"run_experiment：实验执行失败（{type(exc).__name__}: {exc}）⇒ **没做成**。"
-                "这不是'实验做出来一个否定结论'，别把它读成 result=refutes。",
+                ("run_experiment：实验没跑成（" if _before_run
+                 else "run_experiment：实验执行失败（")
+                + f"{type(exc).__name__}: {exc}）⇒ **没做成**。"
+                + ("参数在起子进程之前就不合格：脚本一步都没跑，不是实验做出来一个结论。"
+                   if _before_run else
+                   "这不是'实验做出来一个否定结论'，别把它读成 result=refutes。"),
                 kind="experiment_error",
                 script_path=kw.get("script_path"),
                 claim_key=kw.get("claim_key"),
