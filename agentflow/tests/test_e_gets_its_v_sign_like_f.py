@@ -101,12 +101,18 @@ def _column(env: dict) -> str:
     return NP.proof_column(dict(env["store"].rows("experiments")[-1]))
 
 
-def _register(env: dict, *, text: str, column: str, reason: str = "我方推导") -> dict:
+def _register(env: dict, *, manuscript_rel: str, column: str,
+              reason: str = "我方推导") -> dict:
+    """B 登记这一份 E 稿（2026-12-09：交稿路径，不再把正文贴进 `proof_manuscript`）。
+
+    认签的键是（稿路径, 正文 sha）：`proof_manuscript` 收的是正文时没有目标稿可比，
+    会一路走到认签失败、把"没给路径"误报成"没有 V 签"（`proof_without_v_sign`）。
+    """
     return env["b"].register_statement(
 # 2026-11-17（语义纠正）：`derived_from` / `source_lit_id` 是可选信息（`origin` 只是状态：自产/引用）；这一份夹具不测来路。
         origin="own_result", derived_from=["999999"], kind="theorem", label="R(3,4)=9",
         statement_full=FULL, statement_text="R(3,4)=9", proof_text=column,
-        proof_manuscript=text, evidence_kind="proof", doc_id=S.format_id(0),
+        proof_manuscript=manuscript_rel, evidence_kind="proof", doc_id=S.format_id(0),
         line_range={"start": 1}, quote_verified=False, quote_reason=reason)
 
 
@@ -231,7 +237,7 @@ def test_c_b_collects_the_manuscript_sign_and_records_optimized(tmp_path):
     text = (pathlib.Path(env["store"].root) / rel).read_text(encoding="utf-8")
     assert VS.SIGN_MARK in text, "未在册的正统路必须在稿上留签块"
 
-    filed = _register(env, text=text, column=_column(env))
+    filed = _register(env, manuscript_rel=rel, column=_column(env))
     assert filed.get("ok") is True, filed
     v_sign = dict(filed.get("v_sign") or {})
     assert v_sign.get("applied") is True, v_sign
@@ -280,11 +286,11 @@ def test_c2_the_pending_claim_must_name_where_it_came_from():
 def test_d_the_second_stage_gets_a_fresh_sign_and_flips_optimized(tmp_path):
     """④ 优化后的正文重拿 V 签（在册三转）⇒ B 再交一次 ⇒ `optimized=true`。"""
     env = _env(tmp_path)
-    rel, text = _manuscript(env)
+    rel, _ = _manuscript(env)
     first_column = _column(env)
     with _submitted_by_e():
         env["v"].verify_proof(proof_manuscript=rel)
-    assert _register(env, text=text, column=first_column).get("ok") is True
+    assert _register(env, manuscript_rel=rel, column=first_column).get("ok") is True
     sid = str([dict(r) for r in env["store"].rows("statements")][0]["stmt_id"])
 
     # 第二阶段那一版：同一份程序、换枚举策略（真实优化形态），重落一次实验与手稿
@@ -296,11 +302,19 @@ def test_d_the_second_stage_gets_a_fresh_sign_and_flips_optimized(tmp_path):
         exhaustive=True)
     assert opt["proof_manuscript"], opt.get("manuscript_problems")
     new_rel = str(opt["proof_manuscript"])
-    with _submitted_by_e():
-        env["v"].verify_proof(proof_manuscript=new_rel)
     new_text = (pathlib.Path(env["store"].root) / new_rel).read_text(encoding="utf-8")
     new_column = ER.proof_body_of(new_text)
     assert new_column != first_column, "第二阶段那一版与第一版逐字相同 ⇒ 这一条判据量不到替换"
+
+    # 2026-12-09（认签键 =（稿路径, 正文 sha））：在册那一支的稿文件匹配闸只认行上
+    # 记着的那一份稿（a3b8163f）。E 第二次实验落的是新稿号，而这一条命题在册的稿是
+    # 第一版那一份 ⇒ 把新版写回这一条自己的稿（同一份稿的下一版）：V 签与登记交的
+    # 路径于是逐字一致，canonical 的精准替换仍然量得到。
+    with open(pathlib.Path(env["store"].root) / rel, "w", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write(new_text)
+    with _submitted_by_e():
+        env["v"].verify_proof(proof_manuscript=rel)
 
     # 在册那一路：必须带 e-proof 手稿（2026-11-04 甲：在册命题也要手稿）。
     # 2026-11-17 起 E 的过审门槛是 1（need=1）⇒ 一次机械过审就发签（与 F 同构的是
@@ -308,13 +322,14 @@ def test_d_the_second_stage_gets_a_fresh_sign_and_flips_optimized(tmp_path):
     # 这一签盖的是稿里的新版 ⇒ 第 3 位不翻（`signed_bit3=False` 是诚实的），签文件
     # 照旧在盘上；B 收录新正文时按 sha 认领。
     with _submitted_by_e():
-        got = env["v"].verify_proof(sid, proof_manuscript=new_rel)
+        got = env["v"].verify_proof(sid, proof_manuscript=rel)
     assert got.get("checked") is True, got
     assert got.get("signed_bit3") is False, got
     assert VS.sign_path(env["store"].root, VR.text_sha(new_column)).is_file(), (
         "在册这一档带稿送审之后签没有颁发")
 
-    filed = _register(env, text=new_text, column=new_column, reason="我方推导（优化版）")
+    filed = _register(env, manuscript_rel=rel, column=new_column,
+                      reason="我方推导（优化版）")
     assert filed.get("ok") is True, filed
     row = [dict(r) for r in env["store"].rows("statements")][-1]
     ev = dict((dict(row.get("bits") or {})).get("evidence") or {})
@@ -362,7 +377,7 @@ def test_f_without_the_e_secretary_the_sign_is_issued_but_not_landed(tmp_path, m
         "摘掉 E 的秘书不该把签本身也摘掉（签文件是 V 那一半）")
 
     # B 的认签面按盘上的事实：没有块 ⇒ 走 pending 那一行（`why` 点名 pending）。
-    filed = _register(env, text=now, column=_column(env))
+    filed = _register(env, manuscript_rel=rel, column=_column(env))
     assert filed.get("ok") is True, filed
     v_sign = dict(filed.get("v_sign") or {})
     assert "手稿" not in str(v_sign.get("why") or ""), v_sign
