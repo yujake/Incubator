@@ -3973,6 +3973,35 @@ def _parse_drive(items) -> tuple[dict, str]:
     return table, ""
 
 
+def _drive_top_level_hint(role: str, table: Mapping[tuple[str, str], object]) -> str:
+    """顶层角色自己被 `--drive <自己>.<动作>` 点名时，给一句 stderr 提示。
+
+    为什么要有：`--drive` 只写进 `llm_conductor` 的 `loops`（被召唤的子角色按它选动作），
+    顶层那一趟走的是 `run_role`，没有"按 loops 选动作"这一格 ⇒ `run-agent G --drive
+    G.revise` 会静默地跑一趟普通 G 循环、`G.revise` 一次都不执行。这里不改行为（顶层
+    仍然不能靠 `--drive` 跑动作），只把"为什么没生效、该走哪条路"打在 stderr ——
+    它是给人看的用法提示，不是模型面的受控拒信（那一层在
+    `capabilities.own_action_exit` / `agent_loop._top_level_own_action_refusal`）。
+
+    三态：没给顶层角色自己的动作 ⇒ 空串；给了就列出被点名的动作（最多三个）并给
+    可照抄的 `conductor.summon` 形态。别的角色的 `--drive` 是正常用法，不提示。
+    """
+    who = str(role or "").strip()
+    if not who:
+        return ""
+    actions = sorted(str(action) for (target, action) in table
+                     if str(target) == who and str(action))
+    if not actions:
+        return ""
+    shown = "、".join(actions[:3]) + ("…" if len(actions) > 3 else "")
+    return (
+        f"[run-agent] --drive：该开关只对 llm_conductor 的 loops 生效 —— "
+        f"被召唤的子角色用它选动作；顶层 {who} 这一趟不会因为 --drive {who}.{actions[0]} "
+        f"而执行 {shown}。顶层请走 M 派活："
+        f'conductor.summon(target_role="{who}", task="…")。'
+    )
+
+
 #: 单趟 `run-agent` 的退出码分类表（`--help`、`cmd_run_agent` 的
 #: docstring、`_run_agent_exit_code` 的 docstring 三处同口径，逐档都对得上这里）。
 #:
@@ -4223,6 +4252,11 @@ def _exec_role(spec: RunSpec, args) -> int:
     if why:
         print(f"[run-agent] 用法错：{why}", file=sys.stderr)
         return 2
+    # `--drive <顶层角色>.<动作>` 对顶层这一趟不生效（它只写进 llm_conductor 的 loops）：
+    # 在 `--subagents` 往 table 里补全量之前提示，免得把"用户没给 --drive"也提示一遍。
+    _drive_hint = _drive_top_level_hint(str(getattr(args, "role", "") or ""), table)
+    if _drive_hint:
+        print(_drive_hint, file=sys.stderr)
     # ---- 业主 2026-10-22（「在Lean开关没开时隔绝L」）：开关关着时没有这个角色。
     #
     # 为什么在这里挡而不是让它自己撞进装配：`host._build` 那一刻抛的是受控的

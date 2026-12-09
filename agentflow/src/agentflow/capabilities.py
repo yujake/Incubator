@@ -3368,13 +3368,59 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
 #: `search.register` 两个并列候选）。
 #:
 #: 键必须同时出现在 `_KNOWN_UNMATCHED_ACTIONS` 里；不在那张表里的名字不归这一格管
-#: （判据 `tests/test_g_revise_top_level_has_a_path.py` 的 a / c）。
+#: （判据 `tests/test_unmatched_action_exits.py` 的 a / b / c）。
 #:
-#: 2026-12-09 只登记 G 的三件：`G.revise` / `G.refresh_markdown` 是 G 的 policy 与写作
-#: 落点表直接教给顶层 G 的动作，`G.render` 是同一张表里那个只读渲染方法的名字。
-#: 其余 41 条本轮没有开出口（它们分属 A–H 的角色级动作，清单与逐条判断见
-#: `temp/g-revise-top-level/REPORT.md` §4）；要开哪一条，就在这里加一条出口，
-#: 并补一条同形的反真空判据。
+#: 2026-12-09（GAP-GREVISE）先登记 G 的三件；同日第二批补齐其余 39 条角色级动作
+#: （`_KNOWN_UNMATCHED_ACTIONS` 去掉 G 三件与 H 两件之后的全量）。每一条都按同一个口径
+#: 写：说清它只注入给被召唤的子角色、给出能派它的上层角色、给可照抄的
+#: `conductor.summon(target_role=...)`；顶层有别的正路时，先把那条正路写出来 ——
+#: `A.search_literature` 的 `search.literature`、`A.shelf_search` 的 `search.shelf` /
+#: `search.local`、`C.hottest` 的 `graph.stats`、`D.trace_*` 的 `trace.*`、
+#: `D.submit_gaps` / `D.consider` / `D.poll` 的 `research.*`、`E.run_script_experiment`
+#: 的 `verify.run_experiment` 都是核对过工具面之后写下的。
+#:
+#: H 的 `review` / `review_report` 不在这张表里：它们有 `_SHORT_NAME_TOOL_ALIASES`
+#: 与后缀唯一匹配两条别名正路（`review` ⇒ `review.review_document`、
+#: `review_report` ⇒ `review.report`），不需要一条"走 M 派活"的出口。
+def _summon_exit(
+    role: str,
+    action: str,
+    what: str,
+    task: str,
+    *,
+    params: str,
+    direct: str = "",
+    avoid: str = "",
+) -> str:
+    """造一条顶层受控拒的出口：说清只注入给被召唤的子角色，并给可照抄的 summon。
+
+    三件事缺一不可：① 这个动作只活在子角色的 `own.*` 上，顶层叫它是因为"这一趟没有
+    被 M 派活"；② 能派它的上层角色从 `ALLOWED_EDGES` 现算，不手抄一份名单（矩阵是
+    权威定义，手抄必然漂移）；③ 给 `conductor.summon(target_role=...)` 的逐字形态，
+    否则模型只知道"没有这件工具"，会去 `table.*` / `fs.*` 手写本应由动作门管的东西。
+
+    `direct` 非空时先写顶层已有的正路（工具名与参数逐字来自工具面）；`avoid` 写
+    "不要改走哪条通用写口"——只在绕过会丢闸门时给，不给每一条都堆一句万能警告。
+    """
+    parents = sorted(p for p, targets in ALLOWED_EDGES.items() if role in targets)
+    ordered = (["M"] if "M" in parents else []) + [p for p in parents if p != "M"]
+    callers = "、".join(ordered) or "（矩阵里没有能派它的上层）"
+    pieces = [
+        f"顶层 {role} 的工具面上没有 {action}：{what} 的 own.{action} 只注入给被召唤的"
+        f"子 {role}（能派它的上层：{callers}）。",
+    ]
+    if direct:
+        pieces.append(direct)
+    pieces.append(
+        f"要把 {action} 这一整条交给子 {role}，请走 M 派活（把下面这一句交给 M 照抄）：\n"
+        f'conductor.summon(target_role="{role}", task="{task}")\n'
+        f"子 {role} 拿到 own.{action} 后按 {params} 调用它。"
+    )
+    if avoid:
+        pieces.append(avoid)
+    return "".join(pieces)
+
+
 UNMATCHED_ACTION_EXITS: dict[str, str] = {
     # 2026-12-09（GAP-GREVISE）：顶层 G 的 policy 与写作落点表都写着"改已有稿走 G.revise"
     # （`specs/g.py` 的 build_document.out_path 与 policy），而 `G.revise` 只在被 M 派活的
@@ -3404,6 +3450,348 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         "own.render 出现。要看渲染结果用 fs.read 读 manuscripts/G/<doc_id>.md；要重画走 "
         "G.refresh_markdown（同样要 M 派活）：\n"
         'conductor.summon(target_role="G", task="重画 documents（doc_id=…）的 markdown")'
+    ),
+    # ---- A（4 条）：两条领跑只有角色级实现；两条检索动作先写顶层已有的部分正路 ----
+    "A.run_once": _summon_exit(
+        "A", "run_once",
+        "领取一条待办检索请求并跑完（搜索 + 登记文献 + 下载）",
+        "领一条待办检索请求并跑完（搜索、登记文献、下载）",
+        params="request_ids（可选）",
+        avoid="不要用 search.download / search.register 手工拼一遍 —— 那会绕过领取、"
+              "租约、退避与判重。",
+    ),
+    "A.run": _summon_exit(
+        "A", "run",
+        "连续领跑到没有可领的请求为止（有界：max_requests）",
+        "连续领跑检索请求直到没有可领的（max_requests 内）",
+        params="max_requests",
+        avoid="不要用 search.retry_pending 冒充整条领跑 —— 领跑还带租约、退避与判重。",
+    ),
+    "A.search_literature": _summon_exit(
+        "A", "search_literature",
+        "按主题现查一次：入队（过 I7 准入）→ 领跑 → 把候选与来源交回",
+        "按主题现查一次：入队（过 I7 准入）→ 领跑 → 把候选与来源交回",
+        params="topic / mode / description / providers",
+        direct="顶层直接正路：search.literature(topic=…, mode=…, providers=[…]) 只查一次、"
+               "不入队；候选入库再走 lit.stage_add → lit.admit_all。",
+        avoid="不要把 search.literature 的一次查询当成入队 —— 它不落 search_requests、"
+              "不过 I7 准入闸门。",
+    ),
+    "A.shelf_search": _summon_exit(
+        "A", "shelf_search",
+        "在本地书架上找文献：列全文在盘的 + 给 query 时按主题取逐字摘录",
+        "在本地书架上找文献（先列全文在盘的，再按主题取逐字摘录）",
+        params="query / limit / lit_id / local_limit / max_chars",
+        direct="顶层直接正路：search.shelf（列全文在盘的文献）+ search.local（按主题取"
+               "最相关的一页与逐字摘录）；两件都在顶层 A 的工具面上。",
+        avoid="不要用 fs.list / fs.read 逐文件翻书架 —— search.shelf 已按 literature 行"
+              "筛过全文在盘的。",
+    ),
+    # ---- B（11 条）：全是角色级实现；登记/落稿/收录/证伪带写库前预检 ----
+    "B.run_once": _summon_exit(
+        "B", "run_once",
+        "抽取一篇待处理文献的概念与关系（含引文逐字回验）",
+        "抽取一篇待处理文献的概念与关系（含引文逐字回验）",
+        params="无（按动作声明面）",
+        avoid="不要用 ocr.run + table.create 手工拼抽取结果 —— 那会绕过判重、引文回验"
+              "与写库前预检。",
+    ),
+    "B.run": _summon_exit(
+        "B", "run",
+        "连续抽取（有界：max_docs）",
+        "连续抽取待处理文献（max_docs 内）",
+        params="max_docs",
+        avoid="不要用 ocr.run + table.create 手工拼抽取结果 —— 那会绕过判重、引文回验"
+              "与写库前预检。",
+    ),
+    "B.reprocess_once": _summon_exit(
+        "B", "reprocess_once",
+        "处理一条定向重抽取请求（I4）",
+        "处理一条定向重抽取请求（I4）",
+        params="无（按动作声明面）",
+        avoid="不要直接 table.update relations 覆盖旧关系 —— 重抽取的 I4 闸门在动作里。",
+    ),
+    "B.run_reprocess": _summon_exit(
+        "B", "run_reprocess",
+        "连续处理重抽取请求（有界：max_requests）",
+        "连续处理重抽取请求（max_requests 内）",
+        params="max_requests",
+        avoid="不要直接 table.update relations 覆盖旧关系 —— 重抽取的 I4 闸门在动作里。",
+    ),
+    "B.decide_structural_duplicate": _summon_exit(
+        "B", "decide_structural_duplicate",
+        "判定一组结构重复候选该不该合并（I5，纯判定，不写库）",
+        "判定这组结构重复候选该不该合并（I5）",
+        params="candidate / concepts / relations",
+        avoid="不要用 table.update 直接改 status —— 这是纯判定，合并要另走 "
+              "resolve_structural_duplicate。",
+    ),
+    "B.resolve_structural_duplicate": _summon_exit(
+        "B", "resolve_structural_duplicate",
+        "执行合并判定（写 statements 的 status=superseded + relations 的 status）",
+        "执行这组合并判定（写 statements / relations 的 status）",
+        params="candidate",
+        avoid="不要用 table.update 手写 status —— 那会绕过 S1r 并表前的 "
+              "concepts.merged_into 与关系状态同步。",
+    ),
+    "B.register_statement": _summon_exit(
+        "B", "register_statement",
+        "把一条命题登记进命题台账（写库前逐条硬校验）",
+        "把这条命题登记进命题台账（带出处、页码与引文证据）",
+        params="statement_full / origin / source_lit_id / page_range / proof_manuscript / "
+               "derived_from",
+        avoid="不要改用 table.create(table='statements') 手写行 —— 那会绕过出处核对、"
+              "页码形状、引文证据、取号与查重五道预检。",
+    ),
+    "B.land_manuscript": _summon_exit(
+        "B", "land_manuscript",
+        "把一条已登记命题的某一版证明落成 manuscripts/B/b-proof-<B稿号>.md"
+        "（并写依赖边）",
+        "把这条已登记命题的证明落成 B 稿（并写依赖边）",
+        params="statement_id / statement_full / proof_text / dependencies / "
+               "source_manuscript / label",
+        avoid="不要用 fs.write 手写 manuscripts/B/b-proof-*.md —— 稿号分配与依赖边"
+              "在动作里。",
+    ),
+    "B.ingest_manuscript": _summon_exit(
+        "B", "ingest_manuscript",
+        "给稿、目标命题与要填的格，动作按块提取并只回填点名的格",
+        "把这份稿按块回填到目标命题的指定格",
+        params="manuscript / target_stmt_id / cells / mode / path_group / conflict",
+        avoid="不要用 table.update 逐格手填 —— 按块提取与 target_stmt_id 权威在动作里。",
+    ),
+    "B.open_polish_copy": _summon_exit(
+        "B", "open_polish_copy",
+        "把已拿签的稿复制成 B 号优化副本（源稿只读，副本清掉签行）",
+        "把这条已拿签的稿复制成 B 号优化副本",
+        params="statement_id / source_manuscript",
+        avoid="不要用 fs.write / fs.move 复制或改写已拿签的稿 —— 源稿只读，副本号段"
+              "在动作里。",
+    ),
+    "B.refute_by_sign": _summon_exit(
+        "B", "refute_by_sign",
+        "把一条命题判为错误（refuted）的唯一正路（走证伪签通道）",
+        "按证伪签通道把这条命题判为错误",
+        params="statement_id / manuscript / proof_no / reason",
+        avoid="不要用 table.update(statements.status='refuted') 手写 —— 那会绕过 V 的"
+              "证伪签与证伪论证稿。",
+    ),
+    # ---- C（8 条）：只有 hottest 在顶层有同一份读数（graph.stats） ----
+    "C.hottest": _summon_exit(
+        "C", "hottest",
+        "最热概念榜（按 occurrences 降序，带代表关系）",
+        "统计最热概念榜（按 occurrences，带代表关系）",
+        params="top_n / request",
+        direct="顶层直接正路：graph.stats(top_n=…) 给同一份 occurrences 榜与 "
+               "isolated_concepts；要代表关系与报告正文才走 M 派活。",
+        avoid="不要把 graph.stats 的 hot 当成完整报告 —— 代表关系与报告正文只在动作里。",
+    ),
+    "C.paths": _summon_exit(
+        "C", "paths",
+        "两个概念之间的关系路径（有界图搜索 + 去重 + 分级）",
+        "查这两个概念之间的关系路径（多跳、去重、分级）",
+        params="a / b / max_paths / max_len / max_overlap / request",
+        direct="顶层直接正路：单跳关系用 graph.relations_between(a=…, b=…)；多跳路径"
+               "没有工具面。",
+        avoid="不要用 graph.neighbors 自己拼几跳 —— neighbors 只给邻域，不做路径搜索。",
+    ),
+    "C.cold": _summon_exit(
+        "C", "cold",
+        "冷门/完全孤立概念（冷门榜 + 与热门概念连接的强弱判定）",
+        "研究冷门概念（冷门榜 + 与热门概念连接的强弱）",
+        params="top_n / request",
+        direct="顶层直接正路：孤立概念看 graph.stats 的 isolated_concepts；冷门榜与"
+               "低估判定没有工具面。",
+    ),
+    "C.gaps": _summon_exit(
+        "C", "gaps",
+        "结构缺口候选（频次少的概念组 + 结构洞；可选提交检索请求）",
+        "找结构缺口候选（含可选的检索请求提交）",
+        params="limit / request / submit_requests",
+        direct="顶层直接正路：图原料用 graph.stats / graph.neighbors / "
+               "graph.relations_between；候选筛选与可选提交没有工具面。",
+        avoid="不要用 graph.neighbors 直接断定没有结构洞 —— 枚举有 pair_budget。",
+    ),
+    "C.contradictions": _summon_exit(
+        "C", "contradictions",
+        "检测互相矛盾的关系对",
+        "检测这些关系里的互相矛盾对",
+        params="relation_ids / limit",
+        direct="顶层直接正路：读单条关系用 trace.relation；矛盾检测没有工具面。",
+        avoid="不要用 trace.relation 的引文自己判矛盾 —— 检测判据在动作里。",
+    ),
+    "C.structural_duplicates": _summon_exit(
+        "C", "structural_duplicates",
+        "结构重复候选（I5 的输入）",
+        "找结构重复候选（I5 的输入）",
+        params="limit",
+        avoid="不要用 table.list 自己凑候选 —— 结构重复判据在动作里。",
+    ),
+    "C.handle": _summon_exit(
+        "C", "handle",
+        "自然语言需求分派到分析器，并把 ok 的报告登记成 analysis_reports 一行",
+        "按这条需求分派分析并登记报告",
+        params="request_text",
+        direct="顶层直接正路：登记报告用 analysis.register_report；具体图查询用 "
+               "graph.stats / graph.neighbors / graph.relations_between / ledger.resolve / "
+               "ledger.expand / trace.relation / trace.concept / trace.chain / "
+               "trace.literature。",
+        avoid="不要直接 table.create(analysis_reports) 手写报告行 —— 登记口是 "
+              "analysis.register_report。",
+    ),
+    "C.proof_chain": _summon_exit(
+        "C", "proof_chain",
+        "一条成果的最短证明依赖链（targets 给定时是多目标路径规划）",
+        "算这条成果的最短证明依赖链（或做多目标规划）",
+        params="target / targets / max_depth / k / weights",
+        direct="顶层直接正路：看已知依赖面用 ledger.resolve → ledger.expand；看一条"
+               "已知关系链的表述用 trace.chain。",
+        avoid="不要把 ledger.expand 的一棵树当成最短链 —— 链搜索与分级在动作里。",
+    ),
+    # ---- D（14 条）：trace_* 与 research.* 有部分正路；其余判据与取号没有工具面 ----
+    "D.probe_c": _summon_exit(
+        "D", "probe_c",
+        "按问题向 C 点菜并记录问答",
+        "为这个研究问题向 C 点菜并记录问答",
+        params="qid / qrow",
+        direct="顶层直接正路：graph.neighbors / graph.relations_between 可查 C 的这两道"
+               "菜；contradictions 那一步与问答记录才走 M 派活。",
+        avoid="不要自己猜 C 的邻居/关系 —— 用 graph.* 的读数。",
+    ),
+    "D.ingest": _summon_exit(
+        "D", "ingest",
+        "把一份 C 报告消化成研究问题",
+        "把这份 C 报告消化成研究问题",
+        params="report / c_contradictions",
+        avoid="不要用 table.create(research_questions) 手写问题行 —— 消化与去重判据"
+              "在动作里。",
+    ),
+    "D.ingest_detailed": _summon_exit(
+        "D", "ingest_detailed",
+        "同 ingest，但返回逐条明细（含被跳过者及原因）",
+        "把这份 C 报告消化成研究问题（返回逐条明细）",
+        params="report / c_contradictions",
+        avoid="不要用 table.create(research_questions) 手写问题行 —— 消化与去重判据"
+              "在动作里。",
+    ),
+    "D.trace_question": _summon_exit(
+        "D", "trace_question",
+        "把一个研究问题溯源到它依赖的 L1/L2/L3 证据",
+        "把这个研究问题溯源到它依赖的 L1/L2/L3 证据",
+        params="qid",
+        direct="顶层直接正路：trace.relation（L1）/ trace.concept（L2）/ trace.chain"
+               "（链条）/ trace.literature（L3）；要 claims/l2/l3/traces 的整包才走 "
+               "M 派活。",
+        avoid="不要跳过 trace.* 直接读 relations 表 —— found / 没查 / 查了没有 的三态"
+              "在工具里。",
+    ),
+    "D.trace_l3": _summon_exit(
+        "D", "trace_l3",
+        "L3 下钻：读文献正文里该关系所在段落",
+        "对这条关系做 L3 下钻（读文献正文段落）",
+        params="evidence / lit_ids",
+        direct="顶层直接正路：trace.literature(lit_id=…, pages=…, max_chars=…) 就是 L3 "
+               "下钻。",
+        avoid="不要用 fs.read 直接读 PDF 正文 —— 文本层、页段与三态在 trace.literature "
+              "里。",
+    ),
+    "D.assess": _summon_exit(
+        "D", "assess",
+        "判定证据是否就绪（决定要不要向 A 要检索）",
+        "判定这个问题的证据是否就绪",
+        params="qid / evidence",
+        direct="顶层直接正路：溯源用 trace.*、点菜用 graph.*；就绪判据与 C 侧证据汇总"
+               "没有工具面。",
+    ),
+    "D.submit_gaps": _summon_exit(
+        "D", "submit_gaps",
+        "把缺口提交为检索请求（受配额与已提交集约束）",
+        "把这个问题仍缺的证据提交为检索请求",
+        params="qid",
+        direct="顶层直接正路：research.submit_gap(question_id=…, topic=…, mode=…, "
+               "description=…)（工具自己会挡重复与在途配额）。",
+        avoid="不要重复调 research.submit_gap —— 工具会挡重复，动作还会看每问题与"
+              "全局预算。",
+    ),
+    "D.consider": _summon_exit(
+        "D", "consider",
+        "重新考虑一个问题（证据够就提到 researching，不够就提问）",
+        "重新考虑这个问题并按证据决定推进还是提问",
+        params="qid",
+        direct="顶层直接正路：证据够就 research.set_status(question_id=…, "
+               "status='researching')，不够就 research.submit_gap(...)。",
+        avoid="不要跳过 trace→assess 直接改状态 —— 分支判据在动作里。",
+    ),
+    "D.poll": _summon_exit(
+        "D", "poll",
+        "看新到的文献是否答上了在等的问题（按 relevance 推进）",
+        "复查在等的检索请求，按证据相关性推进问题",
+        params="relations（可选快照）",
+        direct="顶层直接正路：research.poll_waiting 看 ready/waiting。",
+        avoid="不要把 ready 直接当 relevant 推进 —— relevance 三态（relevant / "
+              "irrelevant / unchecked）在动作里。",
+    ),
+    "D.adjudicate": _summon_exit(
+        "D", "adjudicate",
+        "裁决一条矛盾问题（I2 的闭环）",
+        "裁决这条矛盾问题（I2 闭环）",
+        params="qid",
+        direct="顶层直接正路：读关系用 trace.relation；裁决判据与状态迁移没有工具面。",
+        avoid="不要用 research.set_status 直接收口 —— resolved / unresolved / persistent "
+              "的判据在动作里。",
+    ),
+    "D.research": _summon_exit(
+        "D", "research",
+        "回答一个证据就绪的问题（产出研究笔记与结论）",
+        "回答这个证据就绪的研究问题（产出笔记与结论）",
+        params="qid",
+        direct="顶层直接正路：读证据用 trace.* / graph.*；结论合成与置信度没有工具面。",
+        avoid="不要用 research.write_note 手写结论冒充 research —— 置信度与 C 侧证据 "
+              "caveat 在动作里。",
+    ),
+    "D.run_round": _summon_exit(
+        "D", "run_round",
+        "把 ingest → … → research 串成一轮（有界：limit）",
+        "跑一轮 ingest → … → research（limit 内）",
+        params="report / limit / submit",
+        avoid="不要手工按顺序调一串 research.* 工具冒充 run_round —— 轮内顺序与有界"
+              "判据在动作里。",
+    ),
+    "D.write_report": _summon_exit(
+        "D", "write_report",
+        "把研究结果渲染成 markdown 报告（相对路径按工作区根解析，越界拒）",
+        "把这批研究结果写成 D 的报告",
+        params="out_path",
+        avoid="不要用 fs.write 手写 manuscripts/D/*.md —— 报告渲染与工作区外拒写判据"
+              "在动作里（真机踩过）。",
+    ),
+    "D.propose_question": _summon_exit(
+        "D", "propose_question",
+        "把一句话研究问题立成 research_questions 一行",
+        "把这句话立成一个研究问题",
+        params="question / kind / priority / gap_reason / notes",
+        avoid="不要用 table.create(research_questions) 手写行 —— schema 校验、取号与"
+              "防重号在动作里。",
+    ),
+    # ---- E（1 条）：动作本身是 run_experiment 的别名 ----
+    "E.run_script_experiment": _summon_exit(
+        "E", "run_script_experiment",
+        "run_experiment 的别名：按脚本跑一个实验并登记 experiments 行",
+        "按脚本跑一个实验并登记 experiments 行",
+        params="claim / script_path / method / exhaustive / certificate"
+               "（与 verify.run_experiment 同一份）",
+        direct="顶层直接正路：verify.run_experiment 就是同一参数面（method / "
+               "exhaustive / certificate）。",
+        avoid="不要用 fs.write 手写 experiments 行 —— 证据等级由凭据机械约束。",
+    ),
+    # ---- H（1 条）：review / review_report 走别名正路，不在本表 ----
+    "H.judge_quote_semantics": _summon_exit(
+        "H", "judge_quote_semantics",
+        "判一条引文与来源是不是说同一件事（只判不写）",
+        "判这条引文与来源是不是说同一件事",
+        params="quote / span / statement / where / relation_id / stmt_id",
+        avoid="不要把这个判定写成 quote_verified=True 的直接依据 —— 它只交回结论，"
+              "落库与回填由 B 做。",
     ),
 }
 
