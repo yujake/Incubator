@@ -211,6 +211,27 @@
 
 三个数不许混写（`v_vocab.py::EXHAUSTION_SIGN_STREAK_NEED`）。E 的判词来自机械七项会审（`exhaustionreport.review`），不是模型散文；机械行在计数层整组只算 1 轮，所以 `need=1` 下够，`need=3` 下永远不够——这正是“同一份判词复制三份不构成三轮”的落点。
 
+#### 3.3.1 这一档是可配的：`sign.streak_need`（1 / 2 / 3，缺省 3）
+
+F / B 的这条门槛不是写死的常量。`settings.py::sign_streak_need` 按三档梯子读：
+环境变量 `AGENTFLOW_SIGN_STREAK_NEED` > 设置文件的 `sign.streak_need` > 缺省 3；
+只收 `1` / `2` / `3`，写别的值当场 `ValueError`（不静默回退 —— 这一格是「发不发签」的门槛，
+静默回退等于让错值隐形）。Web UI 的「机器面」也有这一格（提示原文：
+「1 / 2 / 3 —— V 连判几轮才发签（留空 = 3）」）。
+
+- **改完要重开进程**：`v_vocab.py::SIGN_STREAK_NEED` 是模块级 int，在**导入期**求一次
+  （`v_vocab.py::_resolve_sign_streak_need` 的 docstring 自己写着这一条）；已经跑起来的一趟、
+  已经开着的 Web 服务都不会热更新。
+- **只管 F / B 这一档**：E 的穷举档是另一个常数
+  （`v_vocab.py::EXHAUSTION_SIGN_STREAK_NEED` = 1），不随 `sign.streak_need` 动 ——
+  把门槛设成 2 只是「少判一转」，E 的 1 一个字节不变。
+- **一处连带耦合**：`agent_f/unconverged.py` 的受控停机门槛读同一个数（同一份正文送审超过
+  `need` 次未拿签 ⇒ stalled），所以设 2 会顺带把「送审超过 2 次就停」也降下来 ——
+  这不是多判少判，是停机线一起动了。
+- 设这一格**不需要改产品代码**（改一处配置就够）。要跟着改的是判据里写死 3 的那些格，
+  那是另一件事：它们是判据的期望值，不是产品门槛。
+
+
 ### 3.4 `decide_sign_issuance`：系统计数 + 轴 clean，不问模型
 
 `secretary_sign.decide_sign_issuance`（`secretary_sign.py::SignMixin.decide_sign_issuance`）的判定只有一层：

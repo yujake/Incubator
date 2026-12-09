@@ -9,10 +9,12 @@
 
 判据口径：
 * 正控：示例的每一段，其键序列 == 载入器常量（`TOOLCHAIN_KEYS` / `MODEL_KEYS` /
-  `WORKSPACE_KEYS` / `RECONNECT_KEYS`）的序列 —— 顺序也算（示例是给人抄的，顺序是教法）；
+  `WORKSPACE_KEYS` / `SIGN_KEYS` / `RECONNECT_KEYS`）的序列 —— 顺序也算（示例是给人抄的，
+  顺序是教法）；段集合本身也是判据：`SECTIONS` 漏一段（改前就漏了 `sign`），
+  那一整段从示例里消失也不会红 —— 那是"配置存在但没人守"的形态；
 * 正控：示例的 `api_key` 是空串、`toolchain` 里不许出现本机路径（与
   `test_settings.py::test_the_example_settings_file_has_no_key_in_it` 同口径，这里只补形状）；
-* 反真空三条（少一格 / 多一格 / 顺序对调 ⇒ 同一函数必须报问题）。
+* 反真空四条（少一格 / 多一格 / 顺序对调 / 整段缺 ⇒ 同一函数必须报问题）。
 """
 from __future__ import annotations
 
@@ -29,6 +31,10 @@ SECTIONS: dict[str, tuple[str, ...]] = {
     "toolchain": tuple(S.TOOLCHAIN_KEYS),
     "model": tuple(S.MODEL_KEYS),
     "workspace": tuple(S.WORKSPACE_KEYS),
+    # 2026-12-09（probe-streak-config 的缺口 ③）：这一格原先不存在 —— 于是示例里
+    # 整段 `sign` 消失也不会红，而 `sign.streak_need` 是"发不发签"的门槛（可设
+    # 1 / 2 / 3），用户照示例抄永远抄不到它。段名与键都从载入器现取，不手写。
+    "sign": tuple(S.SIGN_KEYS),
     "reconnect": tuple(S.RECONNECT_KEYS),
 }
 
@@ -99,3 +105,30 @@ def test_the_shape_check_goes_red_when_the_order_is_swapped() -> None:
     data["model"] = swapped
     problems = shape_problems(data)
     assert any("键序" in one for one in problems), problems
+
+
+def test_the_shape_check_goes_red_when_a_whole_section_is_missing() -> None:
+    """反真空 ④（2026-12-09 补）：整段 `sign` 不见了 ⇒ 必须报"示例缺 sign 段"。
+
+    这条是缺口 ③ 的直接反真空：改前 `SECTIONS` 是手写四段、不含 `sign`，
+    于是"示例永远缺 `sign`"这件事在判据里根本不存在 —— `shape_problems` 遍历的是
+    `SECTIONS`，没登记过的段连"缺"都算不上。登记之后，删整段必须红。
+    """
+    data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    del data["sign"]
+    problems = shape_problems(data)
+    assert any("缺 sign 段" in one for one in problems), problems
+
+
+def test_the_sign_section_registration_is_load_bearing(monkeypatch) -> None:
+    """反真空 ⑤：把 SECTIONS 里的 sign 摘掉 ⇒ 同一个函数就看不见「整段缺」。
+
+    这条钉的是「登记进 SECTIONS」这一步在承重：改前正是没登记，所以示例缺整段
+    sign 也一直绿（缺口 ③ 的原形态）。摘掉之后必须变绿（= 看不见），否则 ④ 证明不了什么。
+    """
+    data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    del data["sign"]
+    assert shape_problems(data) != [], "正控没成立：登记着的时候就该报缺段"
+    monkeypatch.delitem(SECTIONS, "sign")
+    assert shape_problems(data) == [], "摘掉登记之后仍能报出来 ⇒ ④ 与 SECTIONS 无关"
+

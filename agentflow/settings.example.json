@@ -11,6 +11,7 @@
   "_MODEL_TEMPERATURE": "采样温度（2026-10-29 业主口径：「temperature = 1.0（正常对话的数值）」，只给 V 的审阅调用）。留空 = 内置默认 0.2（别的角色一个字节都不动）。合法区间 [0, 2]，唯一来源 modelgw.TEMPERATURE_RANGE；区间外或非数不会静默按缺省跑：ModelSpec 构造时当场报错。要单独改某一档就写在 models.<角色>.temperature 里；环境变量 AGENTFLOW_MODEL_TEMPERATURE 压在最上面。",
   "_WORKSPACE_KEYS": "workspace 段的键：projects_dir（projects/ 的落点，即 agentflow project 与 M 的 conductor.ensure_project 的缺省落点）。留空则用『由本包位置推出的工作区根 + projects/』——那正是本机改前的那个值。取值顺序：--projects-dir 显式参数 > AGENTFLOW_PROJECTS_DIR > 本键 > 推导默认。",
   "_RECONNECT_KEYS": "reconnect 段：连接类失败（judge_no_reply:<kind>）之后等多久再重试同一轮。三个键都是秒：base_sec 是基础等待（第 k 次失败按 min(max_sec, base_sec * 2**k) 算上限，实际等待在该上限的一半到上限之间随机）、max_sec 是单次上限、total_sec 是一趟运行累计等待的上限（等过了还是没回来 ⇒ 以 model_unreachable 停机，收场那句话会写『等过 N 秒』）。留空 = 内置默认 5 / 60 / 300；环境变量 AGENTFLOW_RECONNECT_BASE_SEC / AGENTFLOW_RECONNECT_MAX_SEC / AGENTFLOW_RECONNECT_TOTAL_SEC 压在最上面。",
+  "_SIGN_KEYS": "sign 段：streak_need 是「V 那一签要连判几轮」这个发签门槛，取值只能是 1 / 2 / 3（写成字符串；写 4 或别的值 settings.write_settings 当场拒、不落盘），留空 = 内置缺省 3。它只管 F / B 的散文证明档；E 的穷举档是另一个常数（EXHAUSTION_SIGN_STREAK_NEED = 1），不随这一格动。改完**要重开进程**才生效（这个数在导入期求一次，长驻进程不会热更新）；环境变量 AGENTFLOW_SIGN_STREAK_NEED 压在最上面，Web UI 的「机器面」也有这一格。",
   "toolchain": {
     "lean_bin": "",
     "mathlib_root": "",
@@ -28,6 +29,9 @@
   },
   "workspace": {
     "projects_dir": ""
+  },
+  "sign": {
+    "streak_need": ""
   },
   "reconnect": {
     "base_sec": "",
