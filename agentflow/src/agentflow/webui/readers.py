@@ -775,6 +775,12 @@ _EVENT_FIELDS: tuple[tuple[str, str], ...] = (
     ("tokens_in", "number"), ("tokens_out", "number"),
     ("payload", "Record<string, unknown>"), ("result", "Record<string, unknown>"),
     ("text", "string"), ("stopped", "boolean"),
+    # 2026-12-09：`agent_children` 把并发读数写在顶层（没有 `payload` 副本）——
+    # 真机 1140 条里 `running` / `settled` / `wait_reason` 全在行上，而白名单不含它们，
+    # 于是事件页只剩 `kind/ts/role`："谁在飞、等了多久、为什么等"看不见（R7 的第 2 种：
+    # 记了但没被放行，不是没记）。只补这三格：`settled_outcomes` 等仍是内部读数，
+    # 页面这一栏不搬（要看得整批，去看 `agent_children` 原行）。
+    ("running", "string[]"), ("settled", "string[]"), ("wait_reason", "string"),
 )
 
 
@@ -8475,7 +8481,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("shape?", "string"), ("ok?", "boolean"), ("usd?", "number | null"),
       ("tokens_in?", "number"), ("tokens_out?", "number"),
       ("payload?", "Record<string, unknown>"), ("result?", "Record<string, unknown>"),
-      ("text?", "string"), ("stopped?", "boolean"))),
+      ("text?", "string"), ("stopped?", "boolean"),
+      # `agent_children` 的三个顶层并发读数（2026-12-09 放行；见 `_EVENT_FIELDS`）。
+      ("running?", "string[]"), ("settled?", "string[]"), ("wait_reason?", "string"))),
     ("RunEventsView",
      "run_events() —— 一趟的逐条事件（游标分页：`from_index` 闭、`to_index` 开，"
      "`to_index` 直接可当下一次的 `since_index`）",
