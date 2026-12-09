@@ -18,9 +18,10 @@ from . import manuscriptfamily as MF   # 旧落点目录的唯一来源（`LEGAC
 from . import schema as S
 from . import programpaths as _PP   # 程序名 / Lean 程序号源的唯一实现
 from .inherit_closure import INHERIT_TABLES, _as_rel
-from .inherit_renumber import (allocate_tables, filing_paths, merge_nested,
-                               rel_map_of, renamed_readings, rewrite_manuscript_bytes,
-                               rewrite_obj, rewrite_row, _family_and_id)
+from .inherit_renumber import (PREFIX_OF_TABLE, allocate_tables, filing_paths,
+                               ledger_paths, merge_nested, rel_map_of,
+                               renamed_readings, rewrite_manuscript_bytes, rewrite_obj,
+                               rewrite_row, _family_and_id)
 
 
 # ---------------------------------------------------------------- 落盘
@@ -64,6 +65,54 @@ def _dump_jsonl(rows: Iterable[Mapping[str, Any]]) -> str:
                    for row in rows)
 
 
+#: 台账行上"指向命题号"的裸号格（不带 `stmt:` 前缀 ⇒ `rewrite_text` 的引用记号
+#: 正则认不到它们）。文件名按号改名了而行里没改，同一本台账就会"文件名一个号、
+#: `statement_id` 另一个号"：读的人按号取到的是别人的判词（2026-12-09 实测）。
+_STATEMENT_CELLS: tuple[str, ...] = ("statement_id", "stmt_id")
+
+
+def _rewrite_statement_ids(row: Mapping[str, Any],
+                           id_maps: Mapping[str, Mapping[str, str]],
+                           audits: list[dict[str, str]],
+                           table: str, ident: str) -> dict[str, Any]:
+    """把台账行上的裸命题号按 statements 那一格映射改掉（含逐条引用核实）。
+
+    `id_maps` 的键是引用前缀（`stmt` / `lit` / …），值是该表的旧号→新号 —— 这一格
+    只取 statements 那一份（:data:`PREFIX_OF_TABLE` 是反转的唯一声明面）。改的字段
+    （每一格都记一笔 audit，不静默）：`statement_id` / `stmt_id` /
+    `citation_checks[].stmt_id`。`proof_no` / `path_group` 不是命题号（前者是"这条命题
+    的第几份证明"，后者是优化线的路径号）⇒ 原样不动；`object_path` / `manuscript`
+    是路径，由 `rewrite_obj` 的 `rel_map` 改（见两个 `_rewrite_*` 里的指针处理）。
+    """
+    mapping = id_maps.get(PREFIX_OF_TABLE.get("statements", "")) or {}
+    got = dict(row)
+    for key in _STATEMENT_CELLS:
+        old = str(got.get(key) or "")
+        new = str(mapping.get(old) or "")
+        if old and new and new != old:
+            got[key] = new
+            audits.append({"table": table, "id": ident, "field": key,
+                           "from": old, "to": new,
+                           "why": "文件名按命题号改名了，行里的裸命题号也要跟着改"})
+    checks = got.get("citation_checks")
+    if isinstance(checks, list):
+        rewritten: list[Any] = []
+        for entry in checks:
+            if isinstance(entry, Mapping):
+                entry = dict(entry)
+                old = str(entry.get("stmt_id") or "")
+                new = str(mapping.get(old) or "")
+                if old and new and new != old:
+                    entry["stmt_id"] = new
+                    audits.append({"table": table, "id": ident,
+                                   "field": "citation_checks[].stmt_id",
+                                   "from": old, "to": new,
+                                   "why": "引用核实指的命题号也要跟着改"})
+            rewritten.append(entry)
+        got["citation_checks"] = rewritten
+    return got
+
+
 def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
                      id_maps: Mapping[str, Mapping[str, str]],
                      copied: Mapping[str, str],
@@ -75,6 +124,8 @@ def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
             continue
         row = json.loads(line)
         got = rewrite_obj(row, rel_map, id_maps)
+        got = _rewrite_statement_ids(got, id_maps, audits, "verifications/pending",
+                                     path.name)
         target = _as_rel(got.get("object_path") or got.get("manuscript"))
         if target in copied:
             for key in ("object_sha256", "manuscript_sha256"):
@@ -102,6 +153,7 @@ def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
             continue
         row = json.loads(line)
         got = rewrite_obj(row, rel_map, id_maps)
+        got = _rewrite_statement_ids(got, id_maps, audits, "verifications", path.name)
         for key in ("manuscript", "object_path"):
             raw = _as_rel(row.get(key))
             if not raw:
@@ -213,6 +265,44 @@ class InheritFileCollision(Exception):
         self.collisions = collisions
 
 
+def _drop_uninherited_ledgers(files: dict[str, str],
+                              statements: Mapping[str, str],
+                              audits: list[dict[str, str]]) -> list[dict[str, str]]:
+    """把「未继承命题」的复核台账从拷贝集里摘掉（返回逐份读数，不静默）。
+
+    台账的文件名就是命题号 ⇒ 没继承的号在目标里不存在，搬过去只会得到一本
+    "读不到主人、行里还写着旧号"的台账。反真空判据：这种文件一份都不许落盘。
+    `registrable_closure` 已只从留下来的那几行算闭包；这里是第二道（同一口径，
+    因为拷贝集还会被别的伴随件引到）。
+    """
+    dropped: list[dict[str, str]] = []
+    for rel in list(files):
+        if not (rel.startswith("verifications/") and rel.endswith(".jsonl")):
+            continue
+        if rel.count("/") != 1:          # `verifications/pending/<正文sha>.jsonl` 不算
+            continue
+        sid = rel[len("verifications/"):-len(".jsonl")]
+        if sid in statements:
+            continue
+        files.pop(rel, None)
+        dropped.append({"path": rel, "stmt_id": sid})
+        audits.append({"table": "verifications", "id": f"{sid}.jsonl", "field": "file",
+                       "from": rel, "to": "",
+                       "why": "这一条命题没有继承 ⇒ 它的复核台账不落盘"})
+    return dropped
+
+
+def _rewritten_per_row(rel: str) -> bool:
+    """这一份文件的字节由"逐行重写"那一段给（不是原样复制）⇒ 不在这里原样搬。"""
+    if rel.startswith("verifications/pending/") and rel.endswith(".jsonl"):
+        return True
+    if rel.startswith("verifications/") and rel.endswith(".jsonl") \
+            and "/pending/" not in rel:
+        return True
+    return (rel.startswith("out/vsigns/") and rel.endswith(".json")
+            and not rel.endswith("issued.json"))
+
+
 def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                work: Path, source: Path, *, dry_run: bool,
                known: Mapping[str, Any], ms_maps: Mapping[str, Any],
@@ -234,9 +324,15 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
         by_table = merge_nested(known.get("tables") or {}, table_alloc)
         id_maps = {prefix: by_table[table] for prefix, table in S.CITATION_PREFIXES.items()
                    if table in by_table}
+        # 未继承命题的台账不落盘（第二道；闭包那一道只从留下的行算文件集）
+        dropped_ledgers = _drop_uninherited_ledgers(
+            files, by_table.get("statements") or {}, audits)
+        extra = dict(filing_paths(tables, by_table))
+        # 复核台账按命题号命名 ⇒ 文件名也跟着号走（行里的裸号见 `_rewrite_statement_ids`）
+        extra.update(ledger_paths(tables, by_table))
         rel_map = rel_map_of(files, ms_maps=ms_maps,
                              lit_maps=by_table.get("literature") or {},
-                             extra=filing_paths(tables, by_table))
+                             extra=extra)
         copied_source = {rel: rel_map.get(rel, rel) for rel in files}
         # ---- 文件字节先算好（稿头按新号定稿；行的 `manuscript_sha256` 要用落盘后的字节）
         staged: dict[str, bytes] = {}
@@ -255,6 +351,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                     copied_sha[dest_rel] = hashlib.sha256(data).hexdigest()
                     copied_sizes[dest_rel] = len(data)
                 continue
+            if _rewritten_per_row(rel):
+                continue        # 逐行重写的那一段按 `dest_rel` 落盘
             family, old_id = _family_and_id(rel)
             if family and dest_rel.startswith("manuscripts/"):
                 new_id = str((ms_maps.get(family) or {}).get(old_id, old_id))
@@ -279,24 +377,26 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
             written_tables[table] = len(fresh)
             for row in fresh:
                 tx.upsert(table, rewrite_row(table, row, ctx, audits))
-        # ---- 签凭据 / 复核台账 / 签索引（按正文 sha 命名；文件名不随稿改名而变）
+        # ---- 签凭据 / 复核台账 / 签索引（pending 与侧文件按正文 sha 命名，不改名；
+        #      在册复核台账按命题号命名 ⇒ 落点用 `copied_source` 的 dest，不写回旧名）
         for rel in files:
             if rel in prior_files:
                 continue
             source_path = source / rel
+            dest_rel = copied_source.get(rel, rel)
             if rel.startswith("verifications/pending/"):
                 rows = _rewrite_pending(source_path, rel_map, id_maps, copied_sha, audits)
-                staged[rel] = _dump_jsonl(rows).encode("utf-8")
+                staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
             elif rel.startswith("verifications/") and rel.endswith(".jsonl") \
                     and "/pending/" not in rel:
                 rows = _rewrite_verification(source_path, rel_map, id_maps,
                                              copied_source, audits)
-                staged[rel] = _dump_jsonl(rows).encode("utf-8")
+                staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
             elif rel.startswith("out/vsigns/") and rel.endswith(".json") \
                     and not rel.endswith("issued.json"):
                 got = _rewrite_sign(source_path, rel_map, id_maps, copied_sha,
                                     copied_sizes, audits)
-                staged[rel] = _dump_json(got).encode("utf-8")
+                staged[dest_rel] = _dump_json(got).encode("utf-8")
         # 签索引 `out/vsigns/issued.json` 「不在这一层落」：它是派生归档（`vsigns`
         # 的 docstring：「归档是派生且自动的 ⇒ 它永远不该是任何判据的依据」），多源
         # 追加时把两个来源的索引合并、或让后一个覆盖前一个，都是在手拼一份派生账。
@@ -374,6 +474,13 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                         "renamed": sum(len(v) for v in plan["renamed"].values())},
             "readings": {"closure": closure.get("readings") or {},
                          "renamed": plan["renamed"],
+                         # 台账改名：源相对路径 ⇒ 目标相对路径（落盘半按它写文件名）
+                         "ledger_renamed": {rel: dest for rel, dest in sorted(rel_map.items())
+                                            if rel.startswith("verifications/")
+                                            and rel.endswith(".jsonl")
+                                            and rel.count("/") == 1},
+                         # 未继承命题的台账：逐份点名，且它们不落盘（反真空那一格）
+                         "uninherited_ledgers": dropped_ledgers,
                          "manuscript_id_repairs": [a for a in audits
                                                    if a.get("field") == "manuscript_id"],
                          "other_audits": [a for a in audits

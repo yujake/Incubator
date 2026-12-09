@@ -299,6 +299,28 @@ def rel_map_of(files: Iterable[str], *,
     return out
 
 
+def ledger_paths(tables: Mapping[str, list[dict]],
+                 by_table: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
+    """复核台账 `verifications/<命题号>.jsonl` 随命题号改名（旧号 ⇒ 新号）。
+
+    文件名里的号与行里的 `statement_id` 是两处，必须一起改：只改文件名时，
+    "这一本台账记的是谁"在文件名与行上分家 —— 2026-12-09 实测（源 069 的真身是
+    目标 063）：目标 `stmt:000069` 读到的是源 069 的行（2 行、判「有毛病」），
+    而源 069 的真身 063 读 0 行、unsigned。所以映射只由本函数给，落盘半按它改名，
+    行半（`inherit_land._rewrite_statement_ids`）按同一份 `id_maps` 改号。
+    """
+    out: dict[str, str] = {}
+    mapping = by_table.get("statements") or {}
+    field = S.TABLES["statements"]["id_field"]
+    for row in tables.get("statements") or []:
+        old = str(row.get(field) or "")
+        new = str(mapping.get(old) or "")
+        if not old or not new or new == old:
+            continue
+        out[f"verifications/{old}.jsonl"] = f"verifications/{new}.jsonl"
+    return out
+
+
 def filing_paths(tables: Mapping[str, list[dict]],
                  by_table: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
     """成文按自己的号命名时（`documents` / `analysis_reports`）的文件改名。"""
