@@ -2508,6 +2508,10 @@ class AgentV:
         #: "有毛病"吞成"成立但签不住"（`tests/test_v_terminal_says_what_happened.py` 的 s3c 钉着）。
         stopped = ""
         stop_why = ""
+        #: 并发 fault 的时序读数（只在 `blocked_by_fault` 那一支写）：
+        #: 这一转起跑在 fault 落盘之前 ⇒ 它在 fault 落盘时已经在飞，跑完才被发签闸拦住。
+        #: 它不改判定（仍然不发签），只让"多花的这一转"可追溯。
+        fault_in_flight: dict[str, Any] = {}
         #: 这一趟送审内的连续 clean 次数（2026-11-06 业主裁定 3 的准确含义：真计数）。
         #:
         #: 它不是轮号：只有"这一转的秘书轴是 clean 且这一行自己签得住"才 +1，任何别的
@@ -2516,6 +2520,9 @@ class AgentV:
         #: 它会把"清零之后的第 3 轮"直接读成 3/3（正是业主否掉的"清零后接着攒"）。
         streak = 0
         for pass_no in range(1, need + 1):
+            #: 这一转的起跑时刻（台账行 `at` 是它跑完落行的那一刻）：两格都在轮内，
+            #: 与并发 fault 的 `at` 一比就能说清"fault 到的时候它已经起飞了没有"。
+            pass_started_at = S.now_iso()
             once = self._review_pass(sid=sid, text=text, no=no, prompt=prompt,
                                      citations=citations,
                                      citations_problem=citations_problem,
@@ -2682,6 +2689,36 @@ class AgentV:
                     f" @ {_blocked.get('at') or '（没记时刻）'}"
                     f"，defect_step={_blocked.get('defect_step')}）"
                     "⇒ streak 归零、不发签，把这一轮的 finding 交回作者（打回）")
+                # ---- 并发时序读数（2026-12-09）：fault 在这一转已经在飞时落盘 ----
+                #
+                # 现场（probe-v-rounds，`5634271d`）：同一 sha 的并发 sibling 在第三转
+                # 起跑之后落了一条 fault；这一转跑完才在 `vsigns.issue` 被
+                # `sign_blocked_by_fault` 拦住。没有错签，但多花了一转。差别只在时序：
+                # 若 fault 在起跑之前就到，第一转就会停（省掉后两转）；若在飞，那一转
+                # 不能取消。两档在返回里必须分得开 —— 否则"漏洞"与"在飞不可取消"
+                # 在读数上长得一样。
+                _pass_finished_at = str(once["row"].get("at") or "")
+                _fault_at = str(_blocked.get("at") or "")
+                _in_flight = bool(
+                    pass_started_at and _fault_at and _pass_finished_at
+                    and pass_started_at <= _fault_at <= _pass_finished_at)
+                fault_in_flight = {
+                    "in_flight": _in_flight,
+                    "pass": int(pass_no),
+                    "pass_started_at": pass_started_at,
+                    "fault_at": _fault_at,
+                    "pass_finished_at": _pass_finished_at,
+                    "why": ("这一转起跑时 fault 还没落盘，跑完才被 sign_blocked_by_fault "
+                            "拦住：不是 fault 之后又主动起转，是在飞的调用不能取消"
+                            if _in_flight else
+                            "fault 在这一转起跑之前就已在盘上（这一转不是为它起跑的）"),
+                }
+                passes[-1]["fault_in_flight"] = dict(fault_in_flight)
+                if _in_flight:
+                    stop_why += (
+                        f"；这一转（第 {pass_no} 转）在 fault 落盘时已经在飞"
+                        f"（起跑 {pass_started_at}、fault {_fault_at}、"
+                        f"跑完 {_pass_finished_at}）—— 不是 fault 之后又起转")
                 break
         # 循环之后：这一趟的读数一律取"最后那一转"（前面的每一转都在 `review_passes` 里）。
         row = dict(last.get("row") or {})
@@ -2826,6 +2863,15 @@ class AgentV:
                          "⇒ streak 归零、不发签，把那一轮的 finding 交回作者（打回）"
                          if isinstance(issuance.get("blocked_by_fault"), Mapping)
                          and issuance.get("blocked_by_fault") else "")
+                      # 2026-12-09：fault 落盘时这一转已经在飞 ⇒ 说清"多花的这一转"
+                      # 是在飞不可取消，不是 fault 之后又主动起转（probe-v-rounds
+                      # 的 `5634271d`）。时序读数取自 `review_passes[-1]`。
+                      + (f"；其中第 {int(fault_in_flight.get('pass') or 0)} 转在 fault "
+                         f"落盘时已经在飞（起跑 {fault_in_flight.get('pass_started_at')}、"
+                         f"fault {fault_in_flight.get('fault_at')}、"
+                         f"跑完 {fault_in_flight.get('pass_finished_at')}）—— "
+                         "不是 fault 之后又起转，是那一转不能取消"
+                         if fault_in_flight.get("in_flight") else "")
                       + (f"；引用核实挡下 {len(gate.get('blocking') or [])} 条"
                          if gate.get("blocking") else ""),
             # 引用核实那一句原话（挡签时它点名哪一条、差在哪；只有弱形式时它点名那一条）。
@@ -4439,6 +4485,10 @@ class AgentV:
                     verifier=self.actor,
                     object_sha256=str(reviewed.get("report_sha256") or ""),
                     object_path=(str(reviewed.get("report_path") or "") or rel),
+                    #: 这一签盖的是哪一份稿（签的载体）= 这一趟审的那一份手稿；
+                    #: `object_path` 那一格是被审的对象（E 的穷举报告），认签的
+                    #: （稿路径, 正文 sha）要用前者（2026-12-09）。
+                    manuscript=rel,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
                     secretary_judge=judged[i].get("judgment"),
@@ -4453,6 +4503,7 @@ class AgentV:
                     verifier=self.actor,
                     object_sha256=str(reviewed.get("report_sha256") or ""),
                     object_path=(str(reviewed.get("report_path") or "") or rel),
+                    manuscript=rel,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
                     secretary_judge=(judged[-1].get("judgment") if judged else None),
