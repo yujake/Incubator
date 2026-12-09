@@ -30,7 +30,6 @@ if str(_SRC) not in sys.path:
 
 from conftest import (reset_bit3_cache, seed_statement_row,  # noqa: E402
                       sign_for_the_gate)
-from agentflow import depsection as DS             # noqa: E402
 from agentflow import evidencebits as EB          # noqa: E402
 from agentflow import schema as S                 # noqa: E402
 from agentflow import secretary as SEC            # noqa: E402
@@ -243,16 +242,21 @@ def test_b_the_advice_is_walkable_end_to_end(tmp_path: pathlib.Path) -> None:
         "签块没落回稿 —— 「重新拿 V 签」不可达")
 
     # 签到了再交正文：这一笔要量的是 `canonical_written`（旧正文进 proof_history）。
-    # 交的正是稿里那一份正文（`proof_body` 会带上段尾换行 —— 签块盖的就是这一串字节）。
-    signed_body = DS.proof_body(man_text)
+    # 交的正是稿里那一份正文，且必须是「签盖的那一串字节」：2026-12-09 起认签的唯一键是
+    # （稿路径, 正文 sha），写位在写之前核这一对（`vsigns._apply_review_to_bits`）。
+    # 签那一侧（`vsigns.manuscript_proof_body`）把 `## 证明` 那一段的首尾空行去掉再算 sha；
+    # 改前这里用 `depsection.proof_body`（带段尾换行）当正文交，登记的是签没盖过的另一串字节
+    # （旧写位只比 sha 表、不核这一对，所以静默通过）。归一化与签同一把尺，断言一个字没动。
+    signed_body = VSP.manuscript_proof_body(man_text)
     # 手稿签块 + 在册台账两处都签住这一份（准入闸认"覆盖它的签"：手稿签块或台账）。
-    # 台账按连续 3 次「成立」签，且带 `store`（与 V 的现场发签同一个写口：签完
-    # D-37 会把 kind 抬成 theorem —— 这一条要量的"改稿之后不再降档"就落在这上面）。
+    # 台账按连续 3 次「成立」签，且带 `store` / `manuscript`（与 V 的现场发签同一个写口：
+    # 签完 D-37 会把 kind 抬成 theorem —— 这一条要量的"改稿之后不再降档"就落在这上面）。
     for _i in range(int(VR.SIGN_STREAK_NEED)):
         VR.record_verification(
             st.root, statement_id=SID, proof_text=signed_body,
             verdict={"verdict": "成立", "findings": []},
-            verifier="agent-V", store=st, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
+            verifier="agent-V", store=st, manuscript=man_rel,
+            secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
     rewrite = _b(st).register_statement(
         **{**OWN, "kind": "conjecture"}, proof_text=signed_body,
         # 2026-11-18（Z3FIX1）：交稿路径也交稿（`proof_manuscript` 给相对路径，

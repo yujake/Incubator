@@ -92,6 +92,14 @@ def _empty_conjecture(st: Store) -> str:
 
 def _sign(st: Store, sid: str, text: str, *, manuscript: str = "") -> None:
     """签满门槛（`SIGN_STREAK_NEED` 次「成立」）；`manuscript` 空 = 内联签（今晚 14:22 那一档）。"""
+    if manuscript:
+        _mp = pathlib.Path(str(st.root)) / manuscript
+        _mp.parent.mkdir(parents=True, exist_ok=True)
+        if not _mp.is_file():
+            _mp.write_text("# 证明手稿（夹具）\n\n## 命题\n\n夹具命题。\n\n"
+                           f"## 证明\n\n{text}\n\n"
+                           "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+                           encoding="utf-8")
     for _ in range(int(VR.SIGN_STREAK_NEED)):
         VR.record_verification(
             str(st.root), statement_id=sid, proof_text=text,
@@ -220,19 +228,26 @@ def test_c_b_register_accepts_only_a_manuscript_sign(tmp_path):
     assert str(_row(st, sid).get("proof_text") or "") == "", _row(st, sid)
 
     # 正控：同一份正文，签同一份稿（台账行带 `manuscript`）且本笔带 `proof_manuscript` ⇒ 收下。
+    # 2026-12-09：`proof_manuscript` 只收稿路径（收正文全文会被受控拒
+    # `proof_manuscript_path_required`）。旧形态把这份稿的全文塞进参数；新形态落到同一份
+    # 文件、交它的路径（签与登记对的是同一份稿），断言一个字没动。
     st2 = _ws(tmp_path / "signed")
     sid2 = _empty_conjecture(st2)
-    _sign(st2, sid2, PROOF, manuscript="manuscripts/F/f-proof-000000.md")
     from agentflow import depsection as DS
 
     manuscript = (
         "# F 的证明手稿\n\n## 命题\n\n" + STATEMENT
         + "\n\n## 证明\n\n" + PROOF + "\n\n" + DS.render_dependency_section([]))
+    man_rel = "manuscripts/F/f-proof-000000.md"
+    man_path = pathlib.Path(st2.root) / man_rel
+    man_path.parent.mkdir(parents=True, exist_ok=True)
+    man_path.write_text(manuscript, encoding="utf-8", newline="\n")
+    _sign(st2, sid2, PROOF, manuscript=man_rel)
     b2 = AgentB(st2, extractor=None, extract_text=None)
     ok = b2.register_statement(
         statement_full=STATEMENT, origin="own_result", derived_from=["999999"], kind="conjecture",
         proof_text=PROOF, line_range={"label": f"stmt:{sid2}"},
-        quote_verified=None, quote_reason="我方自证", proof_manuscript=manuscript)
+        quote_verified=None, quote_reason="我方自证", proof_manuscript=man_rel)
     assert ok.get("ok") is True, ok
     assert _row(st2, sid2).get("proof_text") == PROOF, _row(st2, sid2)
 
@@ -280,10 +295,6 @@ def test_d_merge_writes_the_merged_texts_dependencies_in_the_same_transaction(tm
     lemma2 = {"stmt_id": _proof_review_lemma(
         st, sec, full="引理 B：合并稿新依赖。", label="引理 B")}
     sid = _empty_conjecture(st)
-    # 2026-11-19 改夹具（一命题一稿号）：稿名里的号必须是这条命题的号。
-    # 改前这里（以及下面三处）钉着 `-000000.md`，而夹具先建了两条引理 ⇒ 本条是 000002；
-    # 签块落点与台账 sha 对不上，第 3 转签发被受控拒（"稿在 V 读到之后又改过"）。
-    _sign(st, sid, PROOF, manuscript=f"manuscripts/F/f-proof-{sid}.md")
     from agentflow import depsection as DS
 
     manuscript = (
@@ -292,16 +303,33 @@ def test_d_merge_writes_the_merged_texts_dependencies_in_the_same_transaction(tm
         + DS.render_dependency_section([{
             "quote": "引理 A", "stmt_id": str(lemma1["stmt_id"]),
             "step": "第 1 步", "path_group": 1}]))
+    # 2026-11-19 / 2026-12-09 夹具口径（一命题一稿号 + 登记只收稿路径）：
+    # 稿名里的号必须是这条命题的号（先建了两条引理 ⇒ 本条是 000002），且
+    # `proof_manuscript` 收的是「工作区相对路径」、不是正文全文（一段带 `## 证明`
+    # 的正文会被受控拒 `proof_manuscript_path_required`）。旧形态把稿的全文直接塞进
+    # 参数；新形态落到同一份文件（路径就是它的真实身份），断言一个字没动。
+    f_man_rel = f"manuscripts/F/f-proof-{sid}.md"
+    f_man_path = pathlib.Path(st.root) / f_man_rel
+    f_man_path.parent.mkdir(parents=True, exist_ok=True)
+    f_man_path.write_text(manuscript, encoding="utf-8", newline="\n")
+    _sign(st, sid, PROOF, manuscript=f_man_rel)
     b = AgentB(st, extractor=None, extract_text=None)
     first = b.register_statement(
         statement_full=STATEMENT, origin="own_result", derived_from=["999999"], kind="conjecture",
         proof_text=PROOF, line_range={"label": f"stmt:{sid}"},
-        quote_verified=None, quote_reason="我方自证", proof_manuscript=manuscript)
+        quote_verified=None, quote_reason="我方自证", proof_manuscript=f_man_rel)
     assert first.get("ok") is True, first
     assert len(st.rows("dependencies")) == 1, st.rows("dependencies")
 
     # 合并稿自己也要有手稿签（与"正文必须由手稿承载"同一条规则）—— 先把它落成一份稿。
-    _sign(st, sid, MERGED, manuscript=_write_b_manuscript(st, sid, MERGED))
+    # 2026-12-09：认签的唯一键是（稿路径, 正文 sha），这一笔要把合并正文写进 `statements`
+    # 就必须点名承载它的那份稿（`manuscript_path`）—— 签盖在 `manuscripts/B/…` 上，
+    # 而这一行上一次收录记的是 `manuscripts/F/…`；不点名，闸按行上的旧记录去认，
+    # 会把这一个签读成"同一段正文的另一份稿"（`signed_other_copy`）。旧形态正是
+    # "只交正文、不让闸知道签落在哪份稿上"；新形态交的是同一个文件（签与正文同一份），
+    # 断言一个字没动。
+    b_man_rel = _write_b_manuscript(st, sid, MERGED)
+    _sign(st, sid, MERGED, manuscript=b_man_rel)
     sec.adjudicate_proposition = lambda payload: {  # type: ignore[method-assign]
         "checked": True, "attempted": True, "verdict": "same",
         "canonical_name": "X", "same_as": sid, "basis": "夹具：判 same",
@@ -311,7 +339,7 @@ def test_d_merge_writes_the_merged_texts_dependencies_in_the_same_transaction(tm
                                      "reason": "fixture", "seam_source": "fixture"}}
     merged = sec.record_statement(
         {"origin": "own_result", "derived_from": ["999999"], "kind": "theorem", "label": "X",
-         "statement_full": NEAR, "proof_text": MERGED,
+         "statement_full": NEAR, "proof_text": MERGED, "manuscript_path": b_man_rel,
          "line_range": {"start": 1, "end": 3}, "quote_verified": None,
          "quote_reason": "我方自证", "merge": True, "proof_no": 1,
          "deps": [[{"kind": "theorem", "stmt_id": str(lemma2["stmt_id"]),
@@ -331,12 +359,13 @@ def test_d_merge_writes_the_merged_texts_dependencies_in_the_same_transaction(tm
     try:
         monkeypatch.setattr(SEC.Secretary, "_write_dep_steps",
                             lambda self, tx, steps, *, stmt_id, body: 0)
-        # 再合并一次（换一份正文，绕开同 sha 早退）
-        _sign(st, sid, MERGED + "\n（订正）",
-              manuscript=_write_b_manuscript(st, sid, MERGED + "\n（订正）"))
+        # 再合并一次（换一份正文，绕开同 sha 早退）；同样点名承载这一份正文的稿。
+        b_man_rel2 = _write_b_manuscript(st, sid, MERGED + "\n（订正）")
+        _sign(st, sid, MERGED + "\n（订正）", manuscript=b_man_rel2)
         merged2 = sec.record_statement(
             {"origin": "own_result", "derived_from": ["999999"], "kind": "theorem", "label": "X",
              "statement_full": NEAR, "proof_text": MERGED + "\n（订正）",
+             "manuscript_path": b_man_rel2,
              "line_range": {"start": 1, "end": 3}, "quote_verified": None,
              "quote_reason": "我方自证", "merge": True, "proof_no": 1,
              "deps": [[{"kind": "theorem", "stmt_id": str(lemma2["stmt_id"]),
