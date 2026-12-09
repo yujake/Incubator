@@ -34,6 +34,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -49,6 +50,11 @@ LEDGER_REL = "data/inherit-ledger.json"
 #: 受控拒的码（判据按它认；一条问题串以它开头）。
 REFUSAL_NOT_EMPTY = "target_not_empty"
 REFUSAL_VERSION = "schema_version_mismatch"
+#: 源的五张表过不了当前 schema 校验（2026-12-09，继承在这份源上先建表再炸）。
+REFUSAL_SOURCE_TABLE = "source_table_invalid"
+
+#: 拒信里逐行点名的上限（再多就只在 `--json` 的读数里给；不截掉事实，只截掉噪音）。
+SOURCE_BAD_LINES = 40
 
 
 def _table_file(root: Path, table: str) -> Path:
@@ -124,6 +130,143 @@ def empty_reading(target: str | Path) -> dict[str, Any]:
             "events_bytes": got.get("events_bytes"),
             "unreadable": list(got.get("unreadable") or []),
             "why": str(got.get("reason") or "")}
+
+
+# ---------------------------------------------------------------- 源侧逐表校验
+
+
+def _source_rows(source: Path, table: str) -> tuple[list | None, str]:
+    """源某张表的 `rows`；读不成 ⇒ `(None, 为什么)`（三态：缺 / 读不成 / 有行）。"""
+    path = _table_file(source, table)
+    if not path.is_file():
+        return None, f"源没有 `{table}` 表文件（{path.name} 不在盘上）"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, f"源的 `{table}` 读不出来（{type(exc).__name__}: {exc}）"
+    rows = doc.get("rows") if isinstance(doc, Mapping) else None
+    if not isinstance(rows, list):
+        return None, f"源的 `{table}` 里没有 rows 数组"
+    return rows, ""
+
+
+#: 拒信里"收到什么值"的那一句（`validate` 的拒信统一写「收到 <repr>」）。
+_RECEIVED_RE = re.compile(r"收到\s+(.+?)(?:\s+——|\s*$)", re.S)
+
+
+def _row_field(table: str, message: str) -> str:
+    """这条拒信在说哪一格（best-effort：拿行类的字段名去对）。
+
+    为什么只是 best-effort：`validate` 的拒信是人话，不是结构化读数。逐行点名的
+    权威部分是 `表.rows[i]` 与逐字拒信（都原样带上）；字段名这半边是给"一眼
+    看见是哪一格"用的，对不上就留空，不猜。
+    字段名单从 `S.TABLES[table]["row"]` 那个行类现取（`TABLES` 是"表名 → 行类"的
+    唯一登记处），不另写一份。
+    """
+    cls = (S.TABLES.get(table) or {}).get("row")
+    names = [name for name in getattr(cls, "__dataclass_fields__", {})
+             if name and name in message]
+    return max(names, key=len) if names else ""
+
+
+def _row_value(message: str) -> str:
+    """这条拒信里"收到"的那个值（同上，best-effort）。"""
+    got = _RECEIVED_RE.search(str(message or ""))
+    return got.group(1).strip() if got else ""
+
+
+def source_tables_reading(source: str | Path,
+                          tables: tuple[str, ...] = INHERIT_TABLES) -> dict[str, Any]:
+    """源工作区的五张表逐表过一遍当前 schema（继承之前，一个字节都没写）。
+
+    判据与 `store.tx` 提交块里那一句是同一套：逐行 `row_from_dict` + `validate` +
+    `check_array_invariants`，再整表 `validate_table`（后者补上"重复主键 / 重复幂等键"
+    这类跨行判据）。所以"这里过了"与"整表写盘不会炸"是同一件事，不是另一套口径。
+
+    为什么必须先查源：改前继承是"先 `store.init` 建出目标十九张空表，再在
+    `store.tx` 里整表校验"—— 历史工作区里 25 行旧写口落的撤销行会让那笔事务整笔失败，
+    而失败发生在建表之后（真机 `temp/inherit-myresearch/target-probe` 就是那份半成品）。
+    把校验挪到最前面，"受控拒 + 零写入"才是一句真话。
+
+    返回 `{checked, problems, bad_rows, bad_count, tables}`；`bad_rows` 逐条给
+    `{table, index, id, field, value, message}`（`message` 是 `validate` 的原话）。
+    """
+    root = Path(source).expanduser().resolve()
+    tables_got: dict[str, dict[str, Any]] = {}
+    bad_rows: list[dict[str, Any]] = []
+    problems: list[str] = []
+    for table in tables:
+        rows, why = _source_rows(root, table)
+        if rows is None:
+            tables_got[table] = {"checked": False, "rows": None, "bad_rows": 0,
+                                 "problems": [why]}
+            problems.append(why)
+            continue
+        field_id = str((S.TABLES.get(table) or {}).get("id_field") or "id")
+        this_bad: list[dict[str, Any]] = []
+        for index, raw in enumerate(rows):
+            message = ""
+            try:
+                if not isinstance(raw, Mapping):
+                    raise ValueError(f"{table}.rows[{index}] 必须是对象")
+                obj = S.row_from_dict(table, dict(raw))
+                obj.validate()
+                array_problems = S.check_array_invariants(table, obj)
+                if array_problems:
+                    raise ValueError("；".join(array_problems))
+            except (TypeError, ValueError) as exc:
+                message = f"{table}.rows[{index}] 校验失败：{exc}"
+            if not message:
+                continue
+            ident = str(raw.get(field_id) or "") if isinstance(raw, Mapping) else ""
+            this_bad.append({"table": table, "index": index, "id": ident,
+                             "field": _row_field(table, message),
+                             "value": _row_value(message), "message": message})
+        # 跨行判据（重复主键 / 重复幂等键）：逐行都过了才可能剩下这一档。
+        if not this_bad:
+            try:
+                S.validate_table(table, {"schema_version": S.SCHEMA_VERSION, "rows": rows})
+            except ValueError as exc:
+                this_bad.append({"table": table, "index": -1, "id": "",
+                                 "field": "", "value": "", "message": str(exc)})
+        bad_rows.extend(this_bad)
+        tables_got[table] = {"checked": not this_bad, "rows": len(rows),
+                             "bad_rows": len(this_bad),
+                             "problems": [one["message"] for one in this_bad]}
+        problems.extend(one["message"] for one in this_bad)
+    return {"checked": not problems, "problems": problems, "bad_rows": bad_rows,
+            "bad_count": len(bad_rows), "tables": tables_got}
+
+
+def _source_table_problem(reading: Mapping[str, Any]) -> str:
+    """脏源的拒信：逐行点名（表 / 行号 / 字段 / 收到值），并承诺零写入。"""
+    bad = list(reading.get("bad_rows") or [])
+    lines = []
+    for one in bad[:SOURCE_BAD_LINES]:
+        index = int(one.get("index") if one.get("index") is not None else -1)
+        where = (f"{one.get('table')}.rows[{index}]" if index >= 0
+                 else f"{one.get('table')}（整表）")
+        ident = f"（{one.get('id')}）" if one.get("id") else ""
+        field = f"字段 `{one.get('field')}`，" if one.get("field") else ""
+        value = f"收到 {one.get('value')}，" if one.get("value") else ""
+        message = str(one.get("message") or "")
+        if len(message) > 200:
+            message = message[:200] + "…"
+        lines.append(f"  - {where}{ident}{field}{value}原话：{message}")
+    more = (f"\n  … 另有 {len(bad) - SOURCE_BAD_LINES} 行（完整清单见 --json 的 "
+            f"`source_tables.bad_rows`）" if len(bad) > SOURCE_BAD_LINES else "")
+    return (
+        f"{REFUSAL_SOURCE_TABLE}：源工作区的表过不了当前 schema 校验（共 "
+        f"{len(bad)} 行）—— 继承要把这五张表整表写进目标，而 `store.tx` 提交时会用"
+        "同一套判据再查一遍：照现在这样搬，会在「目标已经建出十九张空表之后」整笔失败"
+        "（真机现场就是那份半成品）。所以这里受控拒、一个字节都没写：没有建目标目录，"
+        "也没有留下空表。逐行：\n" + "\n".join(lines) + more + "\n"
+        "两条正路：① 旧写口落的历史行（16 位截断 / 路径形态的 `voided_code_to`）"
+        "可用 `agentflow repair --fix-void-sha`（缺省 dry-run，先看清单再 `--apply`）"
+        "按 `code/exp/*.py` 现算 64 位 sha 修好；② 其余形态按上面每行的「字段 / 收到值」"
+        "改源里那一行 —— 源工作区若在只读纪律下，就换一份源副本再改。"
+        "（这一刻之前写下的历史行由 `schema.is_legacy_void_trail` 读兼容放行，"
+        "今天新写的同一形态仍拒。）")
 
 
 def version_reading(source: str | Path, target: str | Path, *,
@@ -319,6 +462,13 @@ def preflight(source: str | Path, target: str | Path, *,
     if versions.get("differences"):
         problems.append(_version_problem(versions))
         refusal = REFUSAL_VERSION
+    # 源侧逐表校验必须在这里、也就是任何写盘（`store.init` / 落工作区标记）之前：
+    # 脏源若走到 `store.tx` 才炸，目标盘上已经留下十九张空表 —— "一个字节都没写"
+    # 就成了假话。CLI 在 `init_workspace` 之前调本函数，实现只有这一处。
+    source_tables = source_tables_reading(src)
+    if not source_tables.get("checked"):
+        problems.append(_source_table_problem(source_tables))
+        refusal = refusal or REFUSAL_SOURCE_TABLE
     empty = empty_reading(dst)
     same: dict[str, Any] | None = None
     cover: dict[str, Any] | None = None
@@ -356,5 +506,6 @@ def preflight(source: str | Path, target: str | Path, *,
                        "why": ("目标每一行都归到已登记来源 ⇒ 本次按追加注册"
                                if (cover and cover.get("covers")) else "")},
             "versions": versions,
+            "source_tables": source_tables,
             "counts": dict(empty.get("counts") or {}),
             "source": str(src), "target": str(dst)}

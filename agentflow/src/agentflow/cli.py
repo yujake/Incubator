@@ -582,7 +582,8 @@ def cmd_init(args) -> int:
             # 而 `init_workspace` 会补建缺失的表。实现只有一处（`inherit_guard.preflight`）。
             pre = INHERIT.preflight(source, root, force=bool(args.force))
             if not pre.get("checked"):
-                print(tty.paint("[inherit] 没查成（一个字节都没写）：目标不满足继承前提：",
+                print(tty.paint("[inherit] 没查成（一个字节都没写）：继承前提不成立"
+                                "（源的表 / 目标的状态 / 版本，逐条如下）：",
                                 "red"), file=sys.stderr)
                 for problem in pre.get("problems") or []:
                     print(f"  - {problem}", file=sys.stderr)
