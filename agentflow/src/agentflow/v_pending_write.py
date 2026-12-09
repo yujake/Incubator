@@ -137,6 +137,7 @@ def pending_file_key(proof_sha: str, object_sha: str = "") -> str:
 def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[str, Any],
                         verifier: str = "V", object_sha256: Any = "",
                         object_path: Any = "",
+                        manuscript: Any = "",
                         producer_path: Any = "",
                         producer_code: Any = "",
                         producer_name: Any = "",
@@ -223,6 +224,13 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
             #: 对象（盘上那一份报告 / 证明文件）的字节 sha256 与相对路径：认领时按它。
             "object_sha256": obj, "object_path": str(object_path or "").strip().replace("\\", "/"),
             "round": len(rows) + 1, "used_faces": [], "submission_id": "",
+            #: 这一签盖的是哪一份稿（签的载体）。与 `object_path` 分开：后者是"被审的
+            #: 对象"（E 那一档是穷举报告 `out/experiments/<号>/exhaustion.md`），同一份
+            #: 正文可以有多份副本；认签的唯一键是（稿路径, 正文 sha），载体必须是这一份稿。
+            #: 2026-12-09：改前这一格不存在 ⇒ 认领只能拿 `object_path` 当载体，于是
+            #: E 的签被读成"盖在穷举报告上"，而登记稿是 `manuscripts/E/e-proof-<号>.md`
+            #: ⇒ 第 3 位不写。空串 = 这一趟没有可点名的稿（老调用点），读侧按老样子兜底。
+            "manuscript": str(manuscript or "").strip().replace("\\", "/"),
             #: 2026-11-17（系统计数）：这一行是哪一趟送审的第几轮（键无条件存在 ——
             #: "没有这一格"与"这一格是空的"必须分得开；老调用点不传 ⇒ 空串 / None，
             #: 读侧按 legacy 读，见 `sign_counting`）。
