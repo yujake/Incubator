@@ -3688,10 +3688,15 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
         #   · 有台账（`verifications/<号>.jsonl` 在盘上）=> 以台账为准：只有至少一条
         #     证明 `signed` 才算审过；`stale` / `rejected` / `unsigned` 不计；
         #     `unreadable` 记成"没查成"（不折成任何一种通过）；
+        #   · 病态（`sign_then_fault`：同 sha 先签、之后又落了站得住的 fault）=> 证据也
+        #     在台账里，但 `review_standing` 在那条早退分支上不填 `ledger_present`；
+        #     这一格按现算状态把它当"有台账证据"（见下面的 `pathological`），不计入。
         #   · 没台账 => 只有这一位能定位到一次具体签名（`reviewed_by` 里有
         #     `verification_id` 或 `proof_sha256`）时才按位读；两者都没有 ⇒ 判不了、
         #     不判 pre_theorem、不计入（见 `review_without_locator_ids`）。
         # 这不是新增一档门，是让这一档数的是"现在这一份被审过"，而不是"曾经审过"。
+        # 「算不算已审」只有 `statement_review_reading` 一个判据：有台账证据时它说
+        # `signed` 才算；没有台账的历史行才退回"可定位的位"那一条老读法。
         review_states: dict[str, int] = {s: 0 for s in _VR_R10.REVIEW_STATES}
         stale_ids: list[str] = []
         rejected_ids: list[str] = []
@@ -3719,9 +3724,17 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
             if str(r.get("proof_text") or "").strip() and str(r.get("kind") or "") != "concept":
                 reading = _VR_R10.statement_review_reading(
                     getattr(store, "root", project_root), r)
-            if reading is not None and reading.get("ledger_present"):
+            #: 「这一行算不算已审」只有一个判据：`statement_review_reading` 的现算状态。
+            #: 病态（签+fault）这一档的证据也在台账里（`sign_then_fault_scar` 只认台账里
+            #: 的 fault 行），但 `review_standing` 在那条早退分支上还没有填
+            #: `ledger_present` ⇒ 不能因为这一格是假就退回按位读：位停在签住那一刻，
+            #: 而读侧已经说这一行不是 `signed`（2026-12-09：sign then fault 是病态的）。
+            state = str((reading or {}).get("state") or "")
+            pathological = (reading is not None and state == "sign_then_fault")
+            if reading is not None and (reading.get("ledger_present") or pathological):
+                #: 这一行是"有台账证据的读数"：要么逐份读到了台账，要么病态判据从台账
+                #: 里认出了同 sha 的 fault（当 `ledger_present` 未填时仍按现算状态判）。
                 ledger_rows += 1
-                state = str(reading.get("state") or "")
                 review_states[state] = review_states.get(state, 0) + 1
                 if state == "stale":
                     stale_ids.append(sid)
@@ -3735,8 +3748,11 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
                     unreadable_ids.append(sid)
                 proofs_stale.extend(str(x) for x in (reading.get("proofs_stale") or []))
                 proofs_unreviewed.extend(str(x) for x in (reading.get("proofs_unreviewed") or []))
-                reviewed_now = bool(reading.get("reviewed"))
-                # 位与台账对不上（签完又改过正文 / 别的证明签的）=> 按台账重算等级
+                # 「算不算已审」只看这一行的现算状态：只有 `signed` 算（`statement_review_reading`
+                # 里 `reviewed` 与 `state="signed"` 同源；这里把口径写成状态，读的人不必再
+                # 猜两个读数哪个作数）。`sign_then_fault` 因此恒为不计（病态不是通过）。
+                reviewed_now = state == "signed"
+                # 位与台账对不上（签完又改过正文 / 别的证明签的 / 签后被 fault 撤掉）=> 按台账重算等级
                 if reviewed_now != bool(bits.get("reviewed")):
                     bits = dict(bits)
                     bits["reviewed"] = reviewed_now
@@ -3886,7 +3902,9 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
                 "至少一条证明现在这一份有「成立」那一签（计入）；`stale` = 签过、但签的是"
                 "旧版 ⇒ 待复核、不计入（见 `stale_ids` / `proofs_stale`）；`rejected` = 现在"
                 "这一份被签过、结论不是「成立」；`unsigned` = 一次都没签（见 "
-                "`proofs_unreviewed`）；`unreadable` = 台账读不出来（没查成）。"
+                "`proofs_unreviewed`）；`unreadable` = 台账读不出来（没查成）；"
+                "`sign_then_fault` = 签+fault（病态：签已被撤，不算审过；这一档的 "
+                "`ledger_present` 可能仍是假，本格按现算状态判、不退回按位读）。"
                 "没有台账的行（历史行 / 夹具）只有 `reviewed_by` 里至少有 "
                 "`verification_id` 或 `proof_sha256`（能定位到一次具体签名）时才按 "
                 "`bits.reviewed` 读；两者都没有 ⇒ 判不了、不计数"
