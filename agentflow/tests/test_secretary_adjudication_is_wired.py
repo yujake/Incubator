@@ -67,6 +67,10 @@ FULL_2 = "设有限群 G 的阶为 p^a m（p 不整除 m）；则 G 有 p^a 阶�
 LABEL = "Sylow I（存在性）"
 #: `judge` 落台账时用的那一句 `note`（"这一类判断发没发过"的唯一机器读数）。
 NOTE = "secretary:proposition_identity"
+#: B 的收录支（交稿路径）问同一性时用的那一句 `note`（`_resolve_same_statement`
+#: 传给 `adjudicate_proposition` 的就是它；`proposition_identity` 是它内部再往下
+#: 那一层的默认值）。2026-12-09：走路径的登记现在真的会经过这一问。
+NOTE_SAME = "secretary:statement_same"
 
 
 # ------------------------------------------------------------------ 夹具与小工具
@@ -111,6 +115,12 @@ class _CountingSeam:
             # 不再买一次（d-④ 的"不重复花钱"判据在两条调用上都成立）。
             return ({"decision": "T2", "label": "T2", "nontriviality": 2,
                      "reason": "打桩：T2", "basis": ["打桩：T2"]},
+                    _Call())
+        if note.endswith("statement_keywords"):
+            # 2026-12-09：交稿路径之后同一性那一问先挑词、再判（两问同一个网关）。
+            # 没有这一档，`_identity_candidates` 读到"关键词没提成"就 fail-closed，
+            # d-④ 量不到"判定那一问接上了缝"。
+            return ({"keywords": ["Sylow"], "why": "打桩：这几个词能捞到候选"},
                     _Call())
         return ({"decision": self.verdict, "same_as": self.same_as,
                  "canonical_name": "Sylow I", "route": "",
@@ -336,13 +346,32 @@ def test_the_agent_b_registration_route_wires_the_seam(tmp_path):
     """
     st = _ws(tmp_path)
     seam = _CountingSeam()
+    proof = "证明：由类方程直接得。"
+    # 2026-12-09（交稿路径）：旧事实是"内联正文登记也会经秘书那一问"。新口径下
+    # 没有稿路径的正文先被 `proof_manuscript_path_required` 拒；而带路径的登记会先
+    # 查"是不是在册的同一条"——台账为空时那是 0 候选的确定性短路（不发调用）。
+    # 要让 d-④ 真的量到"同一性那一问接上了缝"，这一笔必须：①带一份稿路径、
+    # ②台账里先有一条可检索的候选（否则不花模型调用）。
+    from conftest import seed_statement_row
+    from _credential_fixture import issue_credential
+    from _proof_manuscript_fixture import write_proof_manuscript
+
+    seed_statement_row(st, statement_full="另一条命题：设 n<=3，则 Q(n) 成立。",
+                       kind="conjecture", label="Q(n)")
+    rel = write_proof_manuscript(st.root, "000001", proof,
+                                 statement_full=FULL, manuscript_id="000201")
+    issue_credential(st.root, proof_text=proof, manuscript=rel)
     with _for_secretary_stub(seam):
         b = AgentB(st, extractor=None, extract_text=None, config={})
-        got = b.register_statement(**_own(FULL), proof_text="证明：由类方程直接得。")
+        got = b.register_statement(**_own(FULL), proof_text=proof,
+                                   proof_manuscript=rel)
     assert got.get("ok"), got
     # NT2（2026-11-15）之后 B 的收录先判非平凡度（`statement_aesthetic`），
     # 再判命题同一性 —— 两条都走同一个网关，顺序就是产品里的执行顺序。
-    assert seam.calls == ["secretary:statement_aesthetic", NOTE], (
+    # 2026-12-09：同一性这一问在路径支上的 note 是 `secretary:statement_same`；
+    # 它内部先挑词（`statement_keywords`）、再判（`statement_same`）。
+    assert seam.calls == ["secretary:statement_aesthetic",
+                          "secretary:statement_keywords", NOTE_SAME], (
         f"B 的登记支没有把缝接上：{seam.calls}")
     # `register_statement` 透出的是 `adjudication`（那一趟的逐字读数）：三态 + 缝从哪来
     adj = dict(got.get("adjudication") or {})
@@ -352,17 +381,22 @@ def test_the_agent_b_registration_route_wires_the_seam(tmp_path):
     ledger = SEC.proposition_verdict_of(st.root, FULL)
     assert ledger, "命题判定台账没落盘（真机 sylow5 缺的就是这一份）"
     assert str(ledger.get("verdict") or "") == "different", ledger
+    calls_after_first = list(seam.calls)
     # 同一份正文再交一次 ⇒ 一行都不新增（判词沿用缓存、老口径查重各自生效）
     with _for_secretary_stub(seam):
-        again = b.register_statement(**_own(FULL), proof_text="证明：由类方程直接得。")
-    rows = list(st.rows("statements"))
-    assert len(rows) == 1, f"同一条正文登记出了 {len(rows)} 行"
+        again = b.register_statement(**_own(FULL), proof_text="证明：由类方程直接得。",
+                                     proof_manuscript=rel)
+    # 台账里多了一条无关候选（上面为了让同一性那一问真的跑起来铺的）；
+    # 被测的是 Sylow 那一条：它只该有一行。
+    rows = [dict(r) for r in st.rows("statements")
+            if str(r.get("statement_full") or "") == FULL]
+    assert len(rows) == 1, f"同一条正文登记出了 {len(rows)} 行：{rows}"
     assert (again.get("ok")
             or str(again.get("kind") or "") == "duplicate_statement"), again
     # 第二次没有为同一段正文再买一次判词（进程内缓存 + 盘上台账一起生效）：
-    # 两条调用（先判档、再判命题同一性）都仍停在第一次那一份上。
-    assert seam.calls == ["secretary:statement_aesthetic", NOTE], (
-        f"同一段正文买了 {len(seam.calls)} 次判词：{seam.calls}")
+    # 第一次那串调用逐字不变（不是"又发了一遍、只是结果相同"）。
+    assert seam.calls == calls_after_first, (
+        f"同一段正文买了 {len(seam.calls) - len(calls_after_first)} 次新判词：{seam.calls}")
 
 
 # ============================================================ e：反真空

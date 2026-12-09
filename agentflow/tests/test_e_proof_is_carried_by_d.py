@@ -180,7 +180,10 @@ def test_d_stubbing_the_sign_reading_carries_the_unsigned_one(
     env = _env(tmp_path, sign=False)
     eid = str(env["out"]["experiment_id"])
 
-    def _always_signed(text, *, proof_sha="", manuscript_path=""):
+    # 2026-12-09：读口多收了 `root=`（认签的键改成（稿路径, 正文 sha）之后，
+    # `manuscript_sign_standing` 要按 root 读凭据）。桩必须收下它，否则红的是
+    # 桩的签名，而不是它要反真空的那一格。
+    def _always_signed(text, *, root="", proof_sha="", manuscript_path=""):
         return {"state": "signed", "checked": True, "found": True, "signed": True,
                 "why": "打桩：这一份当作已签"}
 

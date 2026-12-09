@@ -81,7 +81,11 @@ TRUNCATED = ("P1（PBW 与长度滤过）：取 g 的一组 k-基并排序，由
 #: （已去尾空行），所以夹具按那个形状写：内容一个字不改，只是不留尾换行。
 FULL = (TRUNCATED.replace("故 ω^n/", "") + "ω^{n+1} 是商，维数上界由生成元个数给出。∎\n\n"
         "右诺特：把左作用换成右作用、c_i a_i 换成 a_i c_i，同一论证逐字成立。\n\n"
-        "结论：A = U(g) 左诺特且右诺特；该论证与在册 stmt:000000 合起来给出充要条件。")
+        # 2026-12-09：这一句不再写 `stmt:000000`（旧夹具靠正文里这个引用把盘上
+        # 别条命题的稿带出来，那是旧事实的现场）。新口径下交的是本条自己的稿路径，
+        # 稿归属按内容判，不需要一个"被引号"来制造 foreign 现场 —— 那个现场由 b2/b3
+        # 直接点名别条命题的稿来造。
+        "结论：A = U(g) 左诺特且右诺特；该论证与在册命题合起来给出充要条件。")
 #: 别条命题的稿（真机 `manuscripts/F/f-proof-000000.md` 的形状）：头一行写明它是 stmt:000000 的，
 #: 带洗稿元信息与一张空的依赖表。
 FOREIGN_MANUSCRIPT = (
@@ -238,7 +242,6 @@ def test_a_a_superseding_proof_text_is_written_with_history(tmp_path: pathlib.Pa
     """
     st = _ws(tmp_path)
     sid = _own(st, manuscript_id=SID)
-    _foreign_manuscript_on_disk(st)
     # 准入闸（2026-11-02 默认 strict）：换在册正文也必须有覆盖「新」正文的 V 签
     # （「改稿要重签」这条口径在写入口上的形态）。旧签仍在台账里，只是被降为历史。
     _sign_three(st, proof_text=FULL, stmt_id=sid)
@@ -246,9 +249,11 @@ def test_a_a_superseding_proof_text_is_written_with_history(tmp_path: pathlib.Pa
     out = _agent(st).register_statement(
         statement_full=STATEMENT, origin="own_result", derived_from=["999999"], kind="conjecture",
         label="U(g) 左右诺特蕴含 dim_k g<∞", proof_text=FULL,
-        # 2026-11-05：要写正文的这一笔必须带 `proof_manuscript`（正文必须由一份稿承载）。
-        # 盘上那一份是别条命题的稿 —— 正文照写、它的依赖面一条不落（b3 量这一半）。
-        proof_manuscript=FOREIGN_MANUSCRIPT,
+        # 2026-12-09：交的是这一条自己的稿路径（`_sign_three` 已经把 FULL 落进
+        # `manuscripts/F/f-proof-000008.md`）。旧夹具交的是别条命题的稿内容——
+        # 那个形态在新口径下不存在（没有路径的内容直接受控拒，见 b2/b3）；
+        # 换正文 / 留 history 这个被测事实不变。
+        proof_manuscript=f"manuscripts/F/f-proof-{sid}.md",
         line_range={"start": None, "end": None,
                     "label": "notes/f-proof-S1-stmt000008.md（B 逐字读过并核过 sha256）"},
         evidence_kind="heuristic", quote_verified=None,
@@ -385,42 +390,55 @@ def test_b1_stubbing_the_write_predicate_out_turns_a_red(
 
 def test_b2_a_manuscript_of_another_statement_is_refused_by_name(
         tmp_path: pathlib.Path) -> None:
-    """b2 判据：拿别条命题的稿来登记 ⇒ 拒、点名两个号、依赖面一行不落。
+    """b2 判据：拿别条命题的稿路径来登记 ⇒ 整笔受控拒、点名两个号、零写入。
 
-    真机形态：兜底读盘按正文里的 `stmt:000000` 找到 `manuscripts/F/f-proof-000000.md`，
-    而那一份稿头一行写着 `- 命题号：stmt:000000` —— 它是 000000 的稿。改前它被当成
-    这条命题的稿（`ok:true / received_manuscript:true`），依赖面记到错误的号上。
+    改前量的是"别条命题的稿内容能被当成本条的正文收下"（`ok:true /
+    received_manuscript:true`，依赖面记到错误的号上）。2026-12-09 口径：foreign 的稿
+    路径一律整笔拒，一个字节都不写 —— 那句旧事实不再存在。新事实逐条量：
+
+    - `kind=manuscript_owner_mismatch`（不是下游的认签失败）；
+    - 拒信点名递来那一份的稿号（000000）与这一条的 `stmt:000008`；
+    - `manuscript_owner=000000`、`canonical_written` 不是真；
+    - 盘上：命题行正文仍是 TRUNCATED、`proof_history` 空、依赖面 0 行、
+      那份 foreign 稿的字节一个都没动。
     """
     st = _ws(tmp_path)
     sid = _own(st, manuscript_id=SID)
     _foreign_manuscript_on_disk(st)
+    foreign_rel = "manuscripts/F/f-proof-000000.md"
+    foreign_bytes = (pathlib.Path(str(st.root)) / foreign_rel).read_bytes()
     out = _agent(st).register_statement(
         statement_full=STATEMENT, origin="own_result", derived_from=["999999"], kind="conjecture",
         label="U(g) 左右诺特蕴含 dim_k g<∞",
         line_range={"start": None, "end": None,
                     "label": "notes/f-proof-S1-stmt000008.md（B 逐字读过并核过 sha256）"},
-        proof_manuscript=FOREIGN_MANUSCRIPT,
+        proof_manuscript=foreign_rel,
         evidence_kind="heuristic", quote_verified=None,
         quote_reason="自产结果，无外部出处可逐字回验")
     assert out["ok"] is False, out
     assert out["kind"] == "manuscript_owner_mismatch", out
     msg = str(out["error"])
-    # 稿里没有命题号、这一笔递的是正文（不是路径）⇒ 那份稿的号"认不出"是诚实的；
-    # 判据仍站得住：行上 `manuscript_id` 记着这一条自己的稿，递来的不是它 ⇒ 整笔拒。
     assert f"stmt:{sid}" in msg, msg
-    assert out.get("manuscript_owner") == "", out
+    assert "000000" in msg, msg
+    assert out.get("manuscript_owner") == "000000", out
+    assert out.get("manuscript_path") == foreign_rel, out
+    assert out.get("canonical_written") is not True, out
     assert _deps_count(st) == 0, "拒了却把别条命题的依赖记到了这条头上"
-    assert out.get("manuscript_owner") == "", out
     row = _row(st)
     assert row["proof_text"] == TRUNCATED, "拒了却改了正文"
+    assert not (row.get("proof_history") or []), row.get("proof_history")
+    assert (pathlib.Path(str(st.root)) / foreign_rel).read_bytes() == foreign_bytes, (
+        "受控拒却动了 foreign 稿的字节")
 
 
 def test_b3_a_foreign_manuscript_never_feeds_the_dependency_face(
         tmp_path: pathlib.Path) -> None:
-    """b3 判据：带正文 + 别条命题的稿 ⇒ 正文照写，那份稿的依赖面一条不落。
+    """b3 判据：带正文 + 有效新签 + 别条命题的稿 ⇒ 仍然整笔受控拒、零写入。
 
-    A 与 B 的分工在这一条上看得最清楚：正文优先（A），但依赖面绝不从别人的稿上落（B）。
-    读数里 `manuscript_owner` 点名那份稿属于谁、`manuscript_owner_ok=False`。
+    改前量的是"正文照写（A 优先），但那份 foreign 稿的依赖面一条不落（B 不落）"。
+    2026-12-09 口径：foreign 的稿路径不再有"置空路径后照收"那一档 —— 即使这一笔带的
+    正文已经签好、本来是合法改版，也整笔拒、一个字节不写。新事实与 b2 互补：b2 是
+    "没有可写正文"的 foreign，b3 是"有可写正文"的 foreign，处置相同（都是整笔拒）。
     """
     st = _ws(tmp_path)
     sid = _own(st, manuscript_id=SID)
@@ -432,17 +450,17 @@ def test_b3_a_foreign_manuscript_never_feeds_the_dependency_face(
         label="U(g) 左右诺特蕴含 dim_k g<∞", proof_text=FULL,
         line_range={"start": None, "end": None,
                     "label": "notes/f-proof-S1-stmt000008.md（B 逐字读过并核过 sha256）"},
-        proof_manuscript=FOREIGN_MANUSCRIPT,
+        proof_manuscript="manuscripts/F/f-proof-000000.md",
         evidence_kind="heuristic", quote_verified=None,
         quote_reason="自产结果，无外部出处可逐字回验")
-    assert out["ok"] is True, out
-    assert out.get("canonical_written") is True, out
-    assert _row(st)["proof_text"] == FULL, _row(st)["proof_text"][-40:]
+    assert out["ok"] is False, out
+    assert out["kind"] == "manuscript_owner_mismatch", out
+    assert out.get("manuscript_owner") == "000000", out
+    assert out.get("canonical_written") is not True, out
+    row = _row(st)
+    assert row["proof_text"] == TRUNCATED, "拒了却把新正文写进去了"
+    assert not (row.get("proof_history") or []), row.get("proof_history")
     assert _deps_count(st) == 0, "别条命题的依赖面被记到这条头上了"
-    deps = dict(out.get("deps_missing") or {})
-    # 递的是正文 ⇒ 稿号认不出；"不是这一条的稿"仍由行上 `manuscript_id` 判出来。
-    assert deps.get("manuscript_owner") == "", deps
-    assert deps.get("manuscript_owner_ok") is False, deps
 
 
 # ============================================================ c：写者仍然只有 B

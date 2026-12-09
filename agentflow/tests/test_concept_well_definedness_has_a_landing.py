@@ -166,8 +166,25 @@ def test_b_three_states_and_their_source(tmp_path: pathlib.Path) -> None:
     assert gap["source"]["manuscript"] == rel, gap
     assert "打了回来" in gap["why"], gap["why"]
 
-    # signed：真凭据（三票同源 + vsigns.issue）+ 收录之后正文才在这一行上
-    _sign(st, sid=sid, rel=rel)
+    # 2026-12-09（签后 fault）：旧事实是"同一版正文先被 V 打回、之后再补一份真签
+    # ⇒ 读成 signed"。新口径把「同一 sha 上既有签、又有未解决的 fault」读成第三态
+    # `sign_then_fault`（既不是 signed，也不是 unsigned/rejected）—— 那一签不抵
+    # 那条 fault。这一条现在先把这个新事实钉住（旧断言量的是它不再成立的那一档）。
+    signed_after_fault = _sign(st, sid=sid, rel=rel)
+    assert signed_after_fault.get("state") == "sign_then_fault", signed_after_fault
+    gap = CR.well_definedness_reading(st.root, _row(st, sid), manuscript_path=rel,
+                                      store=st, sign=signed_after_fault)
+    # 这一格的三态（signed / unsigned / rejected）没有第四态：正文还没落进这一行
+    # ⇒ `state=unsigned`；病态签在 `source.sign_state` 里如实带着（读数没有折平）。
+    assert gap["state"] == "unsigned", gap
+    assert gap["source"]["sign_state"] == "sign_then_fault", gap
+
+    # signed：另起一个没有 fault 的工作区，走同一条链（真凭据 + 收录之后正文才在
+    # 这一行上）。三态里的 signed 仍然逐条量着，只是不再与 rejected 共用同一份正文。
+    st, b = _ws(tmp_path / "signed")
+    sid, rel = _concept_pipeline(st, b)
+    signed = _sign(st, sid=sid, rel=rel)
+    assert signed.get("state") == "signed", signed
     ing = b.ingest_manuscript(manuscript=rel, target_stmt_id=sid,
                               cells=["proof_text"], mode="apply")
     assert ing.get("ok") is True, ing

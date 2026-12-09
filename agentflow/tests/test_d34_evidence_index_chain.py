@@ -479,9 +479,22 @@ def _f_case(tmp_path: pathlib.Path, *, sign_sha: str | None = None) -> tuple[Sto
     store = _store(tmp_path)
     add_literature(store, S.format_id(0))
     _write(store, F_PROOF_REL, F_PROOF)
-    filed = _file_conjecture(store, column=F_PROOF)
-    assert filed.get("ok") is True, filed
-    sid = str(filed["stmt_id"])
+    # 2026-12-09：负控那一档（`sign_sha` 给了）先铺的行不能已经带着 F_PROOF 的签
+    # —— 否则第二笔 `_file` 会按行上/凭据里那一签认成"已签"，索引的 sha 负控被绕开。
+    # 这一档只用"空证明"的历史行把命题铺出来（不经过登记入口，也就没有签）；
+    # 正控那一档（`sign_sha=None`）仍走真登记，现场与改前逐字相同。
+    if sign_sha is None:
+        filed = _file_conjecture(store, column=F_PROOF)
+        assert filed.get("ok") is True, filed
+        sid = str(filed["stmt_id"])
+    else:
+        from conftest import seed_statement_row
+
+        seeded = seed_statement_row(
+            store, proof_text="", statement_full=BODY,
+            statement_text=BODY[:40], kind="conjecture", label="R(3,4)=9",
+            origin="own_result")
+        sid = str(seeded["stmt_id"])
     sha = _bytes_sha(pathlib.Path(store.root) / F_PROOF_REL)
     # 2026-11-06（裁定 2 / 3 之后）：台账行的轴只能由秘书给 —— 没有
     # `secretary_judge` 这一格的行，`row_signable` 判 False（`ledger_axis` 不再按
@@ -496,6 +509,18 @@ def _f_case(tmp_path: pathlib.Path, *, sign_sha: str | None = None) -> tuple[Sto
                           "secretary_judge": dict(judge),
                           "at": TS}
                          for i in (1, 2, 3)])
+    if sign_sha is not None:
+        # 2026-12-09（负控 ③ 的现场）：这一档要量的是"索引里那一签与对象 sha 不符"。
+        # 改前内联形态下，`_file_conjecture` 那一签没有稿路径、认不到这一笔 ⇒ 索引
+        # 的读数就是唯一的签来源。换成交稿路径之后，`signed_v_handoffs` 给这一份正文
+        # 补了一签真凭据；不清掉它，`_file` 会按 sha 认到那一签、绕开索引的负控。
+        # 所以负控现场要把"这一份正文的签"清干净（签文件 + pending 台账），让
+        # `_index_for_f_proof` 的 `v_signature` 成为唯一读数 —— 这正是旧现场的形状。
+        for _rel in (f"out/vsigns/{_text_sha(F_PROOF)}.json",
+                     f"verifications/pending/{_text_sha(F_PROOF)}.jsonl"):
+            _p = pathlib.Path(str(store.root)) / _rel
+            if _p.is_file():
+                _p.unlink()
     _index_for_f_proof(store, sha=sha,
                        v_signature={"verdict": "成立", "sha256": sign_sha or sha})
     return store, sid
@@ -644,10 +669,21 @@ def test_6b_stubbing_it_also_frees_the_f_proof_negative_control(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """⑥ 的另一半（③）：签与对象 sha 不符那一档，桩一打必须放行。"""
     store, _sid = _f_case(tmp_path / "ws", sign_sha=_text_sha("别的对象"))
-    assert _file(store, column=F_PROOF).get("ok") is False
+    before = _file(store, column=F_PROOF)
+    assert before.get("ok") is False
+    before_kind = str(before.get("kind") or "")
     _stub_resolve(monkeypatch)
-    assert _file(store, column=F_PROOF).get("ok") is True, (
-        "把索引解析打桩成恒成功之后仍然被拒 ⇒ ③ 的红不是它管的")
+    after = _file(store, column=F_PROOF)
+    # 2026-12-09：旧事实是"把索引解析打桩成恒成功 ⇒ 这一笔放行（ok=True）"。
+    # 换成交稿路径之后，索引那一闸后面还有一道"自产正文必须先有 V 签"
+    # （`self_authored_needs_v`）—— 所以桩把索引那一闸放开之后，这一笔仍被下一道闸
+    # 拒。反真空要量的是"红是不是索引那一闸管的"：前一道拒因必须被桩换掉。
+    # 这里逐条钉住：拒因变了、且新拒因不是索引那一档 —— 强于"仍然被拒"。
+    assert after.get("ok") is False, after
+    after_kind = str(after.get("kind") or "")
+    assert after_kind != before_kind, (before_kind, after_kind, after)
+    assert after_kind == "self_authored_needs_v", after
+    assert "顺索引取对象没成" not in str(after.get("error") or ""), after
 
 
 # ============================================================ ⑦ 历史不追溯

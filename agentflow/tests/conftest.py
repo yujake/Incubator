@@ -1215,7 +1215,7 @@ def signed_v_handoffs(monkeypatch):
             _pending_manuscripts.append(Path(str(self.store.root)) / rel)
             return rel
 
-        def _pending_sign(body: str) -> None:
+        def _pending_sign(body: str, times: int | None = None) -> None:
             """落一份 pending 签，并记下它写的那份稿（收尾要清）。
 
             `sign_before_registration` 的缺省载体是
@@ -1239,15 +1239,85 @@ def signed_v_handoffs(monkeypatch):
                        else Path(str(self.store.root)) / "manuscripts" / "F" / "f-proof-000000.md")
             created = not carrier.exists()
             if named:
-                sign_before_registration(self.store.root, proof_text=body, object_path=named)
+                sign_before_registration(self.store.root, proof_text=body,
+                                         object_path=named, times=times)
             else:
-                sign_before_registration(self.store.root, proof_text=body)
+                sign_before_registration(self.store.root, proof_text=body,
+                                         times=times)
+            # 并进在册命题的那一档：三票之后还要真的颁发签文件（`sign_before_registration`
+            # 只落 pending 台账；"够票但没有签文件"读成 `unissued`，不是已签）。
+            from agentflow import verifications as _VRF2
+            from agentflow import vsigns as _VSF2
+
+            if times and int(times) >= int(_VRF2.SIGN_STREAK_NEED):
+                # 用刚才那三行 pending 当"三票同源"的凭据（不再另写三行 `v-`）：
+                # 合并那一档的台账形状是「前提签 1 行 + 后来按份签的 3 行」，
+                # 多写一组会把它变成 6 行（判据量的是每份恰好三票）。
+                _carrier = named or "manuscripts/F/f-proof-000000.md"
+                _sha = _VSF2._sign_sha(str(body).strip("\n"))
+                _prows, _pproblems = _VRF2.pending_rows(self.store.root)
+                _passes = [
+                    {"verification_id": str(r.get("verification_id") or ""),
+                     "at": str(r.get("at") or ""), "proof_sha256": _sha}
+                    for r in _prows
+                    if str(r.get("proof_sha256") or "").lower() == _sha.lower()]
+                if len(_passes) >= int(_VRF2.SIGN_STREAK_NEED):
+                    _VSF2.issue(
+                        self.store.root, artifact_sha=_sha, streak=3, need=3,
+                        ledger=(f"verifications/pending/{_sha}.jsonl#"
+                                f"{_passes[-1]['verification_id']}"),
+                        statement_id="", proof_no=1, passes=_passes,
+                        artifact_path=_carrier, by="secretary:B")
             if created:
                 _pending_manuscripts.append(carrier)
 
         # 2026-12-09（业主口径的彻底版）：`proof_manuscript` 里塞的是一份手稿内容
         # （带 `## 证明` 那一节）也不再放行 —— 先落成一份真稿、改交路径。
         # 显式内联的调用点因此不用逐个改：夹具在入口处把"形态"换掉，内容与断言不动。
+        def _canonical_proposition(full: str) -> str:
+            """这一笔要并进/登记的那条命题的在册正文（空串 = 没有在册的那一条）。
+
+            2026-12-09（迁移夹具）：新口径下 `## 命题` 是稿归属的内容证据
+            （`_manuscript_is_own` 第五条）。改前内联形态不进那一问，夹具按调用方
+            递来的"这一笔的写法"写 `## 命题` 就够了；换成交路径之后，第二种写法
+            （同一命题的另一种表述）必须先归一到在册那一版的正文，否则整笔被
+            `manuscript_owner_mismatch` 拒 —— 那不是被测的事实变了，是夹具还在造
+            "另一种写法当另一种命题"的旧现场。这里只换稿里那一节，不改调用方递的
+            `statement_full`（它仍是被判"是不是同一条"的对象）。
+            """
+            want = str(full or "").strip()
+            if not want:
+                return ""
+            exact = str((row or {}).get("statement_full") or "").strip()
+            if exact:
+                return exact
+            try:
+                from agentflow import propositionkey as _PK
+                from agentflow.secretary import PROPOSITION_KINDS as _PKS
+
+                key = _PK.proposition_key(want)
+                if not key:
+                    return ""
+                for _r in self.store.rows("statements"):
+                    one = dict(_r)
+                    if str(one.get("kind") or "") not in _PKS:
+                        continue
+                    if str(one.get("status") or "active") != "active":
+                        continue
+                    if _PK.proposition_key(str(one.get("statement_full") or "")) == key:
+                        return str(one.get("statement_full") or "")
+            except Exception:  # noqa: BLE001 —— 找不出在册那一版就不改稿
+                return ""
+            return ""
+
+        _canon_prop = _canonical_proposition(
+            str(kw.get("statement_full") or "") or str(row.get("statement_full") or ""))
+        #: 这一笔会并进一条在册命题（稿的内容证据落在"另一种写法"上）⇒ 那一签要按
+        #: 发签门槛签满：合并之后它是这一行的第 N 份证明，1 票只是 holding。
+        from agentflow import verifications as _VRF
+
+        _merge_sign_times = (int(_VRF.SIGN_STREAK_NEED) if _canon_prop else None)
+
         _inline = str(kw.get("proof_manuscript") or "")
         if (_inline.strip() and "\n" in _inline
                 and str(kw.get("statement_full") or "").strip()):
@@ -1257,7 +1327,12 @@ def signed_v_handoffs(monkeypatch):
             if not text.strip():
                 text = _body
             # 内容一个字都不改：写进去的就是调用方递进来的那一份（缺 `## 依赖`
-            # 这一类"形状即被测事实"的现场也不许被夹具补全）。
+            # 这一类"形状即被测事实"的现场也不许被夹具补全）。唯一的例外是
+            # "这一份内容没有 `## 命题`、而这一笔并进了一条在册命题"：补上那一节
+            # （在册正文），否则稿归属判据读不出"这是同一条的第二份稿"。
+            if _canon_prop and "## 命题" not in _inline:
+                _inline = ("# 证明手稿（夹具）\n\n## 命题\n\n" + _canon_prop
+                           + "\n\n## 证明\n\n" + _inline)
             _preferred = (_row_manuscript_rel(row)
                           or (f"manuscripts/F/f-proof-{sid}.md" if sid else ""))
             _injected_rel = _inject_exact(_inline, _preferred)
@@ -1269,9 +1344,10 @@ def signed_v_handoffs(monkeypatch):
             # 彻底版：交路径，不再把三节内容塞进 `proof_manuscript`。
             _mpref = (_row_manuscript_rel(row)
                       or (f"manuscripts/F/f-proof-{sid}.md" if sid else ""))
+            _full_now = (str(kw.get("statement_full") or "")
+                         or str(row.get("statement_full") or ""))
             _injected_rel = _inject_carrier(
-                text, str(kw.get("statement_full") or "")
-                or str(row.get("statement_full") or ""), _mpref)
+                text, _canonical_proposition(_full_now) or _full_now, _mpref)
             kw["proof_manuscript"] = _injected_rel
             _rel = _injected_rel
             _inline_converted = True
@@ -1293,7 +1369,7 @@ def signed_v_handoffs(monkeypatch):
                     **({"times": None, "store": self.store}
                        if _replace_canonical else {"times": 1}))
             else:
-                _pending_sign(text)
+                _pending_sign(text, _merge_sign_times)
         for item in list(kw.get("proofs") or []):
             one = dict(item) if hasattr(item, "items") else {}
             body = str(one.get("text") or "")
@@ -1312,7 +1388,8 @@ def signed_v_handoffs(monkeypatch):
             else:
                 # 新建命题：这一份还没号可挂 ⇒ 先落 pending 那一签（`#p1` 的免签门
                 # 走的正是它）；`#p2` 及以后靠下面那段"先落行、再按份签"。
-                _pending_sign(body)
+                # 并进在册命题的那一档签满（合并后是第 N 份证明，1 票只是 holding）。
+                _pending_sign(body, _merge_sign_times)
         # ---- 新命题一次交多份证明：先落一行"证明还空着"的命题，再按份签 ----
         #
         # 为什么这一档要特殊处理：准入闸的免签门只给 `#p1`（手稿签块 / pending 认领

@@ -262,8 +262,12 @@ def test_a_manuscript_without_citations_and_without_the_section_gets_an_empty_on
     reading = reg.get("deps_missing") or {}
     assert reading.get("state") == "not_applicable", reading
     assert (reading.get("manuscript") or {}).get("present") is True, reading
-    assert reg.get("manuscript_washed") is False, (
-        "这一份没有盖洗稿元信息（那不是 F 提交路径上的稿）", reg)
+    # 2026-12-09（交稿路径）：旧断言量的是内联形态 —— `proof_manuscript` 收的是正文，
+    # 没有稿可读，洗稿那一格读成 False。新口径下这一笔交的是秘书洗过的那份稿的路径
+    # （内容里带着 `- 依赖面洗稿：…`），B 从稿上读到 `manuscript_washed=True`。
+    # 被测的"补空节 ⇒ 登记读数 not_applicable"一个字没改（上面两条断言）。
+    assert reg.get("manuscript_washed") is True, (
+        "这一份是秘书洗过的稿，B 应当从稿上读到洗稿元信息", reg)
 
 
 # ------------------------------------------------------------------ b 逐条核命题号

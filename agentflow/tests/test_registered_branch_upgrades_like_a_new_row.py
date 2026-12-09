@@ -174,8 +174,10 @@ def test_g_an_unsigned_manuscript_upgrades_neither_branch(
     env = _env(tmp_path / "registered")
     _register_conjecture(env)
     rel, _before = _manuscript(env)
-    unsigned = (pathlib.Path(env["store"].root) / rel).read_text(encoding="utf-8")
-    filed = _register(env, text=unsigned, column=_column(env))
+    # 2026-12-09：`_register` 的形参已随新口径改成 `manuscript_rel`（交稿路径）。
+    # 旧调用点传的是 `text=`（一份内联内容）—— 那一档在入口就受控拒
+    # `proof_manuscript_path_required`，量不到"没签的稿不升档"。
+    filed = _register(env, manuscript_rel=rel, column=_column(env))
     assert filed.get("ok") is False, filed
     # 拒在哪一道闸都行（第三方签字闸 / 无签闸），关键是"这一笔没有落盘、没有升档"。
     assert filed.get("kind") in ("proof_without_v_sign",
@@ -188,8 +190,7 @@ def test_g_an_unsigned_manuscript_upgrades_neither_branch(
     # 新建：同一份没签的稿也进不了台账（两边一致）
     fresh_env = _env(tmp_path / "fresh")
     rel_f, _before_f = _manuscript(fresh_env)
-    unsigned_f = (pathlib.Path(fresh_env["store"].root) / rel_f).read_text(encoding="utf-8")
-    fresh = _register(fresh_env, text=unsigned_f, column=_column(fresh_env))
+    fresh = _register(fresh_env, manuscript_rel=rel_f, column=_column(fresh_env))
     assert fresh.get("ok") is False, fresh
     assert fresh.get("kind") in ("proof_without_v_sign",
                                  "proof_needs_third_party_signature"), fresh

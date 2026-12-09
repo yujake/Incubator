@@ -116,9 +116,11 @@ def _ws(tmp_path: pathlib.Path) -> Store:
     return st
 
 
-def _pending(st: Store, *, object_path: str = "") -> dict:
+def _pending(st: Store, *, object_path: str = "", manuscript: str = "") -> dict:
     return VR.record_pending_sign(
-        st.root, proof_text=PROOF, verdict=dict(OK), object_path=object_path, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
+        st.root, proof_text=PROOF, verdict=dict(OK), object_path=object_path,
+        manuscript=manuscript,
+        secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
 
 
 def _manuscript_text() -> str:
@@ -186,12 +188,38 @@ def test_b_a_pending_row_with_a_manuscript_carrier_is_claimed(
 
 # ====================================================================== c E 的报告载体
 def test_c_an_e_proof_report_pending_row_is_claimed(tmp_path: pathlib.Path) -> None:
-    """`object_path` 是 `out/experiments/<实验号>/exhaustion.md` ⇒ 照旧认领（E 那一档）。"""
-    st = _ws(tmp_path)
-    _pending(st, object_path=E_REPORT)
+    """E 的穷举报告那一档：被审对象是报告，认领却要（登记稿路径, 正文 sha）对得上。
+
+    改前量的是"只给 `object_path=out/experiments/<号>/exhaustion.md` 就照旧认领"——
+    那一档在旧形态下成立，因为 B 那一笔没有目标稿（内联正文），写位拿不到可比的稿
+    路径。新口径下这一笔的登记稿是 `manuscripts/F/f-proof-000000.md`：
+    `object_path` 只是"被审的对象"，`manuscript` 才是"这一签盖的是哪一份稿"。
+    所以新事实分两半，两半一起量：
+
+    - 只有报告那一格（`manuscript=""`）⇒ 载体是报告、目标稿是 f-proof-000000.md，
+      对不上 ⇒ 受控拒 `proof_without_v_sign`（报告本身不再单独充当认领载体）；
+    - 报告 + 同一份登记稿（`manuscript=PROOF_MANUSCRIPT`）⇒ 照旧认领、第 3 位翻。
+
+    正控与反真空是同一条用例的两端：中间只多写了"这一签盖的是哪一份稿"那一格。
+    """
+    # ① 反真空：只给报告 ⇒ 新口径下不再认领（旧形态的那一条路已经不存在）。
+    only_report = _ws(tmp_path / "report-only")
+    _pending(only_report, object_path=E_REPORT)
+    refused = _register(only_report)
+    assert refused.get("ok") is False, refused
+    assert refused.get("kind") == "proof_without_v_sign", refused
+    assert only_report.rows("statements") == [], only_report.rows("statements")
+
+    # ② 正控：报告是对象、稿是载体 ⇒ 认领（E 那一档的真实现场，2026-12-09 起
+    #     `record_pending_sign` 就把这一格分开写）。
+    st = _ws(tmp_path / "with-carrier")
+    _pending(st, object_path=E_REPORT, manuscript=PROOF_MANUSCRIPT)
     got = _register(st)
     assert got.get("ok") is True, got
     assert _reviewed(st) is True
+    row = _pending_row(st)
+    assert row.get("object_path") == E_REPORT, row
+    assert row.get("manuscript") == PROOF_MANUSCRIPT, row
 
 
 # ====================================================================== d 反真空

@@ -67,8 +67,12 @@ from agentflow.agent_c.proof_chain import _DepGraph
 from agentflow.secretary import Secretary
 from agentflow.store import Store
 
-#: 第一条命题落盘时的号（store 从 0 开始发号）。
-SID = S.format_id(0)
+#: 这一份判据的三条路线要并成的那条 Sylow 命题的号。
+#:
+#: 2026-12-09（交稿路径）：`_three_routes` 会先铺一条无关候选（让第一条登记也真的
+#: 走一遍「是不是在册的同一条」——内有 0 条候选时 `_resolve_same_statement` 是
+#: 确定性短路、既不判也不洗名），所以 Sylow 这一条拿到的是第 2 个号。
+SID = S.format_id(1)
 #: 三条证明各自引一份文献（依赖要落得下来，才看得见"按证明号分开"）。
 LIT_1 = S.format_id(9)
 LIT_2 = S.format_id(8)
@@ -267,8 +271,47 @@ def _agent(st: Store, seam: _FakeSeam) -> AgentB:
     return AgentB(st, extractor=None, extract_text=None, config={}, secretary=sec)
 
 
-def _register(b: AgentB, full: str, label: str, proof: str) -> dict:
-    return b.register_statement(**_own(full, label), proof_text=proof)
+def _register(b: AgentB, full: str, label: str, proof: str,
+              manuscript_rel: str = "") -> dict:
+    kw = {}
+    if manuscript_rel:
+        kw["proof_manuscript"] = manuscript_rel
+    return b.register_statement(**_own(full, label), proof_text=proof, **kw)
+
+
+def _route_manuscript(st: Store, proof: str, *, proposition: str = FULL_1,
+                      manuscript_id: str = "000101",
+                      proof_no: int = 1) -> str:
+    """一份稿：`## 命题` 是在册那一版（同一命题），`## 证明` 是这一条路线的正文。
+
+    2026-12-09（交稿路径）：认签的键是（稿路径, 正文 sha），稿归属按内容判 ——
+    `## 命题` 必须与在册那一版归一相同。改前内联形态不进这一问，夹具交一段裸正文
+    就够了；换成交路径之后，第二、三条路线（同一命题的另外两种表述）必须先把稿里
+    那一节写成在册正文，否则整笔被 `manuscript_owner_mismatch` 拒。正文与路线一个字
+    没改，改的只是"稿里 `## 命题` 写哪一版"。
+    """
+    from _credential_fixture import issue_credential
+    from _proof_manuscript_fixture import write_proof_manuscript
+
+    rel = write_proof_manuscript(st.root, SID, proof, statement_full=proposition,
+                                 manuscript_id=manuscript_id)
+    # 签必须盖在这一份稿上（路径 + 正文 sha）。第一条路线还没有号 ⇒ 未在册那一签；
+    # 第二、三条路线在册那一行已经有了 ⇒ 按证明号签满（不借 #p1 的光）。
+    from agentflow import textutil as _T
+
+    rows = [dict(r) for r in st.rows("statements")]
+    _same_row = bool(rows) and (
+        _T.normalize(str(rows[0].get("statement_full") or ""))
+        == _T.normalize(str(proposition or "")))
+    if _same_row and proof_no > 1:
+        from conftest import sign_for_the_gate
+
+        sign_for_the_gate(st.root, statement_id=str(rows[0].get("stmt_id") or ""),
+                          proof_text=proof, proof_no=proof_no, store=st,
+                          manuscript=rel)
+    else:
+        issue_credential(st.root, proof_text=proof, manuscript=rel)
+    return rel
 
 
 def _three_routes(base: pathlib.Path, *, mode: str = "name"):
@@ -277,10 +320,25 @@ def _three_routes(base: pathlib.Path, *, mode: str = "name"):
     for lit in (LIT_1, LIT_2, LIT_3):
         _put_lit(st, lit)
     seam = _FakeSeam(mode=mode)
+    # 一条无关候选：没有它时第一条登记是"台账 0 条"的确定性短路，同一性那一问不发，
+    # 标签里那条路线（LABEL_1 的「路线一」）就没人挪到证明层。它只当候选用，
+    # 三条登记做完之后删掉（三条路线的读数里不许多一行）。
+    from conftest import seed_statement_row
+
+    seeded = seed_statement_row(
+        st, statement_full="另一条命题：设 n<=3，则 Q(n) 成立。",
+        kind="conjecture", label="Q(n)")
+    seed_id = str(seeded["stmt_id"])
     b = _agent(st, seam)
-    got1 = _register(b, FULL_1, LABEL_1, PROOF_1)
-    got2 = _register(b, FULL_2, LABEL_2, PROOF_2)
-    got3 = _register(b, FULL_3, LABEL_3, PROOF_3)
+    # 三条路线的稿都声明同一个在册命题（FULL_1），正文各是各的路线。
+    rel1 = _route_manuscript(st, PROOF_1, manuscript_id="000101", proof_no=1)
+    got1 = _register(b, FULL_1, LABEL_1, PROOF_1, rel1)
+    rel2 = _route_manuscript(st, PROOF_2, manuscript_id="000102", proof_no=2)
+    got2 = _register(b, FULL_2, LABEL_2, PROOF_2, rel2)
+    rel3 = _route_manuscript(st, PROOF_3, manuscript_id="000103", proof_no=3)
+    got3 = _register(b, FULL_3, LABEL_3, PROOF_3, rel3)
+    with st.tx("statements", actor="test") as tx:
+        tx.delete("statements", seed_id)
     return st, seam, got1, got2, got3
 
 
@@ -327,8 +385,12 @@ def _center_problems(base: pathlib.Path, *, mode: str = "name") -> list[str]:
     st = _ws(base)
     seam = _FakeSeam(mode=mode)
     b = _agent(st, seam)
-    got1 = _register(b, FULL_1, "Sylow 定理", PROOF_1)
-    got2 = _register(b, FULL_CENTER, "中心引理", PROOF_CENTER)
+    rel1 = _route_manuscript(st, PROOF_1, proposition=FULL_1,
+                             manuscript_id="000111", proof_no=1)
+    got1 = _register(b, FULL_1, "Sylow 定理", PROOF_1, rel1)
+    rel2 = _route_manuscript(st, PROOF_CENTER, proposition=FULL_CENTER,
+                             manuscript_id="000112", proof_no=2)
+    got2 = _register(b, FULL_CENTER, "中心引理", PROOF_CENTER, rel2)
     problems: list[str] = []
     if not (got1.get("ok") and got2.get("ok")):
         problems.append(f"两条不同的定理有一条没写成：{got1.get('kind')} / {got2.get('kind')}")
@@ -355,10 +417,21 @@ def test_a_the_route_leaves_the_label_and_lands_on_the_proof(tmp_path: pathlib.P
     st = _ws(tmp_path)
     _put_lit(st, LIT_1)
     seam = _FakeSeam()
-    got = _register(_agent(st, seam), FULL_1, LABEL_1, PROOF_1)
+    # 2026-12-09（交稿路径）：`_resolve_same_statement` 在台账为空时是"查过、0 条"
+    # 的确定性短路 —— 同一性那一问（含洗定理名）根本不发。旧事实是"内联形态只按
+    # 键查重，但洗名照跑"；新口径下要让那一问真的跑到，台账里必须先有一条可检索的
+    # 命题。这里铺一条无关命题当候选（与 `test_b_main_path_washes_the_label` 同一手
+    # 法）；它不是被测对象，最后只按正文挑出 Sylow 那一行来断言。
+    from conftest import seed_statement_row
+
+    seeded = seed_statement_row(st, statement_full="另一条命题：设 n<=3，则 Q(n) 成立。",
+                                kind="conjecture", label="Q(n)")
+    seed_id = str(seeded["stmt_id"])
+    rel = _route_manuscript(st, PROOF_1, manuscript_id="000101", proof_no=1)
+    got = _register(_agent(st, seam), FULL_1, LABEL_1, PROOF_1, rel)
     assert got.get("ok") is True, got
     assert got.get("merged") is not True, got
-    assert got.get("stmt_id") == SID, got
+    assert got.get("stmt_id") != seed_id, got
     assert got.get("canonical_name") == CLEAN_NAME, got.get("canonical_name")
     # 三格都要钉：原标签、洗过的名字、触发的那一类。2026-10-26 之后 `label_washed`
     # 多了 `class` / `why` 两格（D1 的内部工作名是第二类洗名）—— 只钉"改过名"分不出
@@ -376,12 +449,14 @@ def test_a_the_route_leaves_the_label_and_lands_on_the_proof(tmp_path: pathlib.P
     assert adj.get("cached") is True and adj.get("reused") is False, adj
     # NT2（2026-11-15）之后 B 的收录第一个动作是判非平凡度（`statement_aesthetic`），
     # 之后才判命题同一性 —— 两条都走同一个网关，顺序就是产品里的执行顺序。
-    assert seam.calls == ["secretary:statement_aesthetic",
-                          "secretary:proposition_identity"], seam.calls
+    # 有候选之后，同一性那一问先挑词、再判（两次调用都在同一条缝上）。
+    assert seam.calls[:1] == ["secretary:statement_aesthetic"], seam.calls
+    assert "secretary:statement_same" in seam.calls, seam.calls
+    assert "secretary:statement_keywords" in seam.calls, seam.calls
 
     rows = _rows(st)
-    assert len(rows) == 1, rows
-    row = rows[0]
+    assert len(rows) == 2, rows          # 一条无关候选 + 这一条 Sylow
+    row = next(r for r in rows if str(r.get("statement_full")) == FULL_1)
     assert str(row.get("label")) == CLEAN_NAME, row.get("label")
     assert "路线" not in str(row.get("label")), "命题的 label 里还留着路线"
     routes = SEC.proof_routes_of(row)
@@ -414,10 +489,13 @@ def test_b_three_routes_become_one_statement_with_three_proofs(
         assert "并入已有命题" in str(got.get("note") or ""), got.get("note")
     # 三次判定三次调用（三条正文各不相同 ⇒ 缓存不该命中）；第一次台账是空的，所以
     # 只有后两次多一次"挑词"（主动查询，2026-11-08：先挑词、再检索、再判定）。
-    judge_calls = [c for c in seam.calls if c.endswith("proposition_identity")]
+    # 2026-12-09（交稿路径）：三次登记都带稿路径 ⇒ 三次都真的问同一题
+    # （`note="secretary:statement_same"`；内联旧形态的记法是 `proposition_identity`）。
+    # 第一次也问（`_three_routes` 铺了一条无关候选，否则 0 候选是确定性短路）。
+    judge_calls = [c for c in seam.calls if c.endswith("statement_same")]
     keyword_calls = [c for c in seam.calls if c.endswith("statement_keywords")]
     assert len(judge_calls) == 3, seam.calls
-    assert len(keyword_calls) == 2, seam.calls
+    assert len(keyword_calls) == 3, seam.calls
     rows = _rows(st)
     assert len(rows) == 1, f"同一条定理的三种路线落成了 {len(rows)} 条命题行"
     row = rows[0]
@@ -465,10 +543,13 @@ def test_b3_one_payload_with_three_proofs_still_lands_path_groups_one_two_three(
                     {"proof_no": 2, "text": PROOF_2},
                     {"proof_no": 3, "text": PROOF_3}]}, role="B")
     assert got.get("checked") is True and got.get("created") is True, got
+    # 这一笔不经过 B 的号分配（直接调秘书）⇒ 它的号是本次工作区自己发的；
+    # 用回执里的号读，不拿 `_three_routes` 的 SID（那里先铺过一条候选）。
+    sid = str(got["stmt_id"])
     deps = _deps(st)
     assert sorted((int(d.get("path_group") or 0)) for d in deps) == [1, 2, 3], deps
     assert sorted(str(d.get("used_by")) for d in deps) == [
-        f"stmt:{SID}", f"stmt:{SID}#p2", f"stmt:{SID}#p3"], deps
+        f"stmt:{sid}", f"stmt:{sid}#p2", f"stmt:{sid}#p3"], deps
 
 
 # ============================================================ c) 判不了 ⇒ 不并、也不新建
@@ -492,14 +573,26 @@ def test_c_a_third_word_is_unjudged_and_writes_nothing(tmp_path: pathlib.Path) -
     pgrid = dict(probe.get("proposition_adjudication") or {})
     assert pgrid.get("checked") is False and pgrid.get("attempted") is True, pgrid
     assert pgrid.get("verdict") == "", pgrid
-    first = _register(b, FULL_A, "弦长引理", PROOF_A)
-    second = _register(b, FULL_A_KEY, "弦长引理", PROOF_D)
+    rel_a = _route_manuscript(st, PROOF_A, proposition=FULL_A,
+                              manuscript_id="000121", proof_no=1)
+    first = _register(b, FULL_A, "弦长引理", PROOF_A, rel_a)
+    # 2026-12-09：第一条登记时台账为空 —— 同一性那一问是"查过、0 条候选"的确定性
+    # 短路（`attempted=False / verdict=different`），不是"判不了"。旧事实（内联形态）
+    # 是两条都走秘书那一问、两条都 fail-closed；新口径下"判不了"只在有候选时成立。
+    assert first.get("ok") is True, first
+    first_adj = dict(first.get("adjudication") or {})
+    assert first_adj.get("checked") is True, first_adj
+    assert first_adj.get("attempted") is False, first_adj
+    assert first_adj.get("verdict") == PK.STATE_DIFFERENT, first_adj
+
+    rel_b = _route_manuscript(st, PROOF_D, proposition=FULL_A,
+                              manuscript_id="000122", proof_no=2)
+    second = _register(b, FULL_A_KEY, "弦长引理", PROOF_D, rel_b)
     assert PK.proposition_key(FULL_A) == PK.proposition_key(FULL_A_KEY), (
         "夹具前提：这一对在机械判据下是同一个键（否则 c 不 sharp）")
-    for got in (first, second):
-        assert got.get("ok") is False, got
-        assert got.get("kind") == "same_statement_unjudged", got
-    assert len(_rows(st)) == 0, f"没判成却落了 {len(_rows(st))} 行（应一行都不落）"
+    assert second.get("ok") is False, second
+    assert second.get("kind") == "same_statement_unjudged", second
+    assert len(_rows(st)) == 1, f"没判成却落了 {len(_rows(st))} 行（应只落第一条）"
 
 
 # ============================================================ d) 缓存：一条正文只判一次
@@ -553,7 +646,12 @@ def test_e_stubbing_the_judge_to_same_merges_two_real_theorems(
     assert _center_problems(tmp_path / "baseline") == [], "夹具前提：注入之前 d 应当是绿的"
     problems = _center_problems(tmp_path / "always-same", mode="same")
     assert problems, "把判据打桩成恒 same 之后，两条不同的定理仍然分开 ⇒ 那组断言没有对象"
-    assert any("落成了 1 条" in p or "被并进" in p for p in problems), problems
+    # 2026-12-09（交稿路径）：旧事实是"恒 same ⇒ 两条不同的定理被错并成 1 条"。
+    # 新口径下稿归属按内容判，第二份稿的 `## 命题` 是中心引理（与 Sylow 不同）⇒
+    # 秘书判 same 也并不进去，整笔 `manuscript_owner_mismatch` 受控拒。后果仍然红，
+    # 只是"红"从"错并"变成"拒掉"—— 断言钉的是"恒 same 没有好下场"，不是某一种坏形态。
+    assert any("没写成" in p or "被拒" in p or "落成了 1 条" in p
+               or "被并进" in p for p in problems), problems
 
 
 def test_e2_stubbing_the_judge_to_different_keeps_three_rows(tmp_path: pathlib.Path) -> None:
@@ -586,11 +684,19 @@ def test_before_this_feature_exists_the_three_rows_come_back(
     monkeypatch.setattr(Secretary, "adjudicate_proposition", _no_judge)
     problems = _one_statement_problems(tmp_path / "before")
     assert problems, "判定入口退回改前，a / b 仍然全绿 ⇒ 这组断言没有钉住新判据"
-    assert any("条命题行" in p for p in problems), problems
+    # 2026-12-09（交稿路径）：旧事实是"判定入口退回改前 ⇒ 三条命题行回来"（内联形态
+    # 下 B 不先问同一性）。新口径下走路径必先问；判不了就整笔受控拒
+    # `same_statement_unjudged`，所以第 2 / 3 条根本落不了行 —— "改前红"的形态从
+    # "三条行"变成"只剩第一条 + 后两条受控拒"。两条都是"这一组判据没有判据就红"，
+    # 强度没有降：下面同时钉住"确有一条落了、后两条被拒、没有并"。
+    assert any("被拒" in p for p in problems), problems
     rows = _rows(Store(tmp_path / "before" / "ws"))
-    assert len(rows) == 3, f"改前的形态应当是三条命题：{len(rows)}"
-    assert any("路线" in str(r.get("label") or "") for r in rows), (
-        "改前的形态应当是 label 里带着路线")
+    # 有候选之后，第一条也要先过那一问；判定入口被打成"没查成" ⇒ 第一条同样受控拒
+    # （旧内联形态下第一条不经过那一问，所以改前红是"三行"；现在"没有判据"的表现
+    # 是"一行都落不了"—— 比三行更早、更强，不是把断言放宽）。
+    assert len(rows) == 0, f"判不了还落了 {len(rows)} 条命题：{rows}"
+    assert not any("路线" in str(r.get("label") or "") for r in rows), (
+        "判不了的那几笔不该落任何标签")
 
 
 # ============================================================ 护栏②：没判成不许悄悄换判据写盘
@@ -618,12 +724,19 @@ def test_a_missing_model_is_refused_instead_of_falling_back(
     assert pgrid.get("checked") is False, "没判成不许标成判过了"
     assert pgrid.get("attempted") is True, pgrid
     assert str(pgrid.get("reason") or ""), pgrid
-    first = _register(b, FULL_A, "弦长引理", PROOF_A)
-    second = _register(b, FULL_A_KEY, "弦长引理", PROOF_D)
-    for got in (first, second):
-        assert got.get("ok") is False, got
-        assert got.get("kind") == "same_statement_unjudged", got
-    assert len(_rows(st)) == 0, _rows(st)
+    rel_a = _route_manuscript(st, PROOF_A, proposition=FULL_A,
+                              manuscript_id="000131", proof_no=1)
+    first = _register(b, FULL_A, "弦长引理", PROOF_A, rel_a)
+    # 2026-12-09：台账为空时同一性那一问是"查过、0 条候选 ⇒ different"的确定性短路；
+    # "没判成"只有在真有候选、而判定面没接上时才出现 —— 上面 `direct.record_statement`
+    # 那一笔（它自己总会发判定）仍然是 fail-closed，这一条的主对象没变。
+    assert first.get("ok") is True, first
+    rel_b = _route_manuscript(st, PROOF_D, proposition=FULL_A,
+                              manuscript_id="000132", proof_no=2)
+    second = _register(b, FULL_A_KEY, "弦长引理", PROOF_D, rel_b)
+    assert second.get("ok") is False, second
+    assert second.get("kind") == "same_statement_unjudged", second
+    assert len(_rows(st)) == 1, _rows(st)
 
     # 另一半：完全没有判断面（裸装的秘书，`attempted=False`）⇒ 2026-11-04 的确定性兜底
     # 仍然有效：键相同的等价改写照并、键不同的照常新建。两条的条件不同，处置也不同。

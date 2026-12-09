@@ -494,7 +494,8 @@ def test_d6_b_no_edge_and_no_reference_is_not_applicable(
     assert int(reading.get("deps_written") or 0) == 0, reading
 
 
-def test_d6_c_an_edge_that_cannot_be_written_is_refused(tmp_path: pathlib.Path) -> None:
+def test_d6_c_an_edge_that_cannot_be_written_is_refused(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """D6 c：正文有引用而稿里没有 `## 依赖` 段 ⇒ 受控拒绝（不静默跳过）。"""
     st = _ws(tmp_path, "d6c")
     a = _register_conjecture(st, FULL_A)
@@ -502,8 +503,32 @@ def test_d6_c_an_edge_that_cannot_be_written_is_refused(tmp_path: pathlib.Path) 
     body = BODY_B.format(a=a)
     no_section = ("# F 的证明手稿：夹具\n\n\n"
                   "## 命题\n\n夹具命题。\n\n## 证明\n\n" + body + "\n")
+    # 2026-12-09：没有稿路径的登记一律受控拒（`proof_manuscript_path_required`），
+    # 于是"缺 `## 依赖` 段"这一档永远到不了。先把这份缺段的稿按路径落盘、给同一份稿
+    # 补一签（`sign_before_registration` 的 `object_path` 就是这一笔要交的那一份），
+    # 再交路径 —— 这样才量得到 D6 c 原本要量的那条判据（正文有引用而稿里没有
+    # `## 依赖` 段 ⇒ 受控拒绝、不静默跳过）。
+    from conftest import sign_before_registration
+
+    rel = "manuscripts/F/f-proof-000000.md"
+    _put(st, rel, no_section)
+    sign_before_registration(st.root, proof_text=body, object_path=rel)
+    # 交路径之后，B 的收录会先问一次「是不是在册的同一条」。这一条量的是依赖段，
+    # 不是同一性：把那一问钉成"判过、不同"（正控的反面是下面依赖段的拒），
+    # 否则没有模型缝时它会先 fail-closed 在 `same_statement_unjudged` 上。
+    def _different(self, stmt_like, **_kw):
+        return {"checked": True, "attempted": True, "verdict": "different",
+                "same_as": "", "canonical_name": "", "route": "",
+                "condition": "夹具：条件", "conclusion": "夹具：结论",
+                "basis": "夹具：判不同", "reason": "夹具：判不同",
+                "candidates": [], "keywords": [], "hits_total": 0, "hits_named": [],
+                "judged": False, "candidates_total": 0, "pages_total": 0,
+                "pages_judged": 0, "page_exhausted": True, "reused": False,
+                "cached": False, "statement_sha256": "", "cost": {}}
+
+    monkeypatch.setattr(SEC.Secretary, "adjudicate_proposition", _different)
     got = _agent(st).register_statement(
-        **_own(FULL_B, proof_text=body, proof_manuscript=no_section,
+        **_own(FULL_B, proof_text=body, proof_manuscript=rel,
               evidence_kind="heuristic", kind="conjecture"))
     assert got.get("ok") is False, got
     assert got.get("kind") == DS.REFUSED_SECTION_MISSING, got

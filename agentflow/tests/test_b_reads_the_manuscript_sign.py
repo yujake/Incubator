@@ -102,11 +102,18 @@ def _manuscript(st: Store, *, block: bool = True, signed: bool = True,
     return path.read_text(encoding="utf-8")
 
 
-def _register(st: Store, manuscript_text: str) -> dict:
+def _register(st: Store, manuscript_path: str) -> dict:
+    """交的是稿路径（2026-12-09：没有稿路径的登记一律受控拒）。
+
+    改前这一格交的是稿的内容（`manuscript_text`）—— 旧事实是"内容里带着签块就能被
+    读到"。新口径下认签的键是（稿路径, 正文 sha）：内容不是载体，路径才是；所以
+    这一份判据改成交 `REL`（签块与 `out/vsigns/` 凭据都落在那份稿上）——
+    量的仍是"B 收录时从稿里读到 V 签"，只是递法换成了新口径唯一允许的那一种。
+    """
     b = AgentB(st, extractor=None, extract_text=None)
     return b.register_statement(
         statement_full=FULL, statement_text=FULL, proof_text=PROOF,
-        proof_manuscript=manuscript_text, kind="theorem", label="探针命题",
+        proof_manuscript=manuscript_path, kind="theorem", label="探针命题",
 # 2026-11-17（语义纠正）：`derived_from` / `source_lit_id` 是可选信息（`origin` 只是状态：自产/引用）；这一份夹具不测来路。
         origin="own_result", derived_from=["999999"], evidence_kind="heuristic",
         quote_verified=None,
@@ -124,8 +131,8 @@ def _row(st: Store) -> dict:
 def test_a_a_manuscript_with_a_recomputable_sign_is_read_at_registration(tmp_path):
     """① 手稿带可复算的 V 签 ⇒ B 收下，第 3 位按签写（块只是视图）。"""
     st = _ws(tmp_path)
-    text = _manuscript(st)
-    got = _register(st, text)
+    _manuscript(st)
+    got = _register(st, REL)
 
     assert got.get("ok") is True, got
     v_sign = dict(got.get("v_sign") or {})
@@ -140,8 +147,8 @@ def test_a_a_manuscript_with_a_recomputable_sign_is_read_at_registration(tmp_pat
 def test_b_without_the_block_a_self_authored_theorem_is_refused(tmp_path):
     """② 没有签块 ⇒ 自产 theorem 退回（同一条闸，只是这次它看得见手稿里没有签）。"""
     st = _ws(tmp_path)
-    text = _manuscript(st, block=False)
-    got = _register(st, text)
+    _manuscript(st, block=False)
+    got = _register(st, REL)
     assert got.get("ok") is not True, got
     # 没有签时 B 退在"自产 theorem 先按猜想注册"这一档（`must_start_as_conjecture`）——
     # 与"有签时收下"是同一条闸的两面；这里只钉"退掉了、一行都没写"。
@@ -153,8 +160,8 @@ def test_b_without_the_block_a_self_authored_theorem_is_refused(tmp_path):
 def test_c_a_block_for_another_body_is_not_accepted(tmp_path):
     """③ 签块盖的是另一版 ⇒ 不许借（sha 不符 = stale，不是签过）。"""
     st = _ws(tmp_path)
-    text = _manuscript(st, body=PROOF + "改一个字")
-    got = _register(st, text)
+    _manuscript(st, body=PROOF + "改一个字")
+    got = _register(st, REL)
     assert got.get("ok") is not True, got
     assert len(st.rows("statements")) == 0, st.rows("statements")
 
@@ -163,8 +170,8 @@ def test_c_a_block_for_another_body_is_not_accepted(tmp_path):
 def test_d_a_rejected_block_is_not_a_signature(tmp_path):
     """④ 块写 `已签=false；判词=有毛病` ⇒ 不算签（审过、没过）。"""
     st = _ws(tmp_path)
-    text = _manuscript(st, signed=False, verdict="有毛病")
-    got = _register(st, text)
+    _manuscript(st, signed=False, verdict="有毛病")
+    got = _register(st, REL)
     assert got.get("ok") is not True, got
     assert len(st.rows("statements")) == 0, st.rows("statements")
 

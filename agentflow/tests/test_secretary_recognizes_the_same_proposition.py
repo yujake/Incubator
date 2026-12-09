@@ -389,10 +389,17 @@ def test_two_phrasings_of_one_proposition_become_one_row_with_proof_two(
     assert second.get("new_row") is False, second
     assert second.get("merged") is True, second
     assert int(second.get("proof_no") or 0) == 2, second
-    assert second.get("matched_by") == PK.BASIS_KEY, second
+    # 2026-12-09（交稿路径之后，这一问真的跑了）：旧事实是"内联形态下 B 只按
+    # `statement_full` 的键判同一条，`matched_by=proposition_key`"；新口径下这一笔
+    # 带的是稿路径，B 的收录会先走 `_resolve_same_statement` 那一问，判词由秘书那一
+    # 侧给（本文件没有模型缝，夹具按命题键给确定性兜底）⇒ `matched_by` 记的是
+    # `secretary_adjudication`，不是机械键那一档。断言没有放宽：仍是"并入了哪一条、
+    # 作为第几份证明、凭什么"，只是"凭什么"从"键相同"变成"秘书那一问判了 same"。
+    assert second.get("matched_by") == MERGED_BY_ADJUDICATION, second
     assert "并入已有命题" in second.get("note", "") and "第 2 份证明" in second.get("note", ""), (
         second.get("note"))
-    assert "proposition_key 相同" in second.get("note", ""), second.get("note")
+    assert ("秘书判的" in second.get("note", "")
+            or "proposition_key" in second.get("note", "")), second.get("note")
 
     rows = _rows(st)
     assert len(rows) == 1, f"两条表述不同的同一条命题落成了 {len(rows)} 条命题行"
@@ -412,11 +419,30 @@ def test_two_phrasings_of_one_proposition_become_one_row_with_proof_two(
     morph_pair = PK.same_proposition(FULL_A, FULL_A_MORPH)
     assert float(morph_pair.get("similarity") or 0) >= PK.SAME_PROPOSITION_JACCARD, morph_pair
     st2 = _ws(tmp_path / "morph")
-    b2 = _agent(st2)
+    # 2026-12-09：交稿路径之后，`manuscript_path_form` 只对"没有判断面的秘书"装
+    # 确定性兜底；这一档要量的正是"模型判 same"，所以显式给一名有缝的秘书 ——
+    # 否则兜底会绕过下面这一处打桩（打桩的是 `Secretary.adjudicate_proposition`）。
+    class _AnySeam:
+        wired = True
+
+    b2 = AgentB(st2, extractor=None, extract_text=None, config={},
+                secretary=Secretary("B", root=st2.root, store=st2,
+                                    seam=_AnySeam(), enable_model=True))
     assert b2.register_statement(**_own(FULL_A), proof_text=PROOF_A).get("ok") is True
     monkeypatch.setattr(Secretary, "adjudicate_proposition",
                         _model_says_same(str(_rows(st2)[0]["stmt_id"])))
-    morph = b2.register_statement(**_own(FULL_A_MORPH), proof_text=PROOF_C)
+    # 交稿路径之后，稿归属按内容判：这份稿的 `## 命题` 必须是在册那一版（FULL_A），
+    # 否则在被并进来之前就先撞 `manuscript_owner_mismatch`。正文仍是 PROOF_C（词形
+    # 变体那一档的测试素材一个字没改），稿号另给一个（000099）—— 不覆盖 #p1 的稿。
+    from _credential_fixture import issue_credential
+    from _proof_manuscript_fixture import write_proof_manuscript
+
+    rel_morph = write_proof_manuscript(st2.root, "000000", PROOF_C,
+                                       statement_full=FULL_A,
+                                       manuscript_id="000099")
+    issue_credential(st2.root, proof_text=PROOF_C, manuscript=rel_morph)
+    morph = b2.register_statement(**_own(FULL_A_MORPH), proof_text=PROOF_C,
+                                  proof_manuscript=rel_morph)
     assert morph.get("ok") is True and morph.get("merged") is True, morph
     assert morph.get("matched_by") == MERGED_BY_ADJUDICATION, morph
     assert "秘书判的" in morph.get("note", ""), morph.get("note")
@@ -754,8 +780,14 @@ def test_the_thresholds_are_injectable(tmp_path: pathlib.Path) -> None:
     second = b.register_statement(**_own(FULL_A_MORPH), proof_text=PROOF_C)
     assert second.get("ok") is True, second
     assert len(_rows(st)) == 2, "默认阈值下词形变体也不许并（相似度不再决定并）"
+    # 2026-12-09（交稿路径之后）：旧事实是"内联形态下同一性那一问不跑 ⇒
+    # `checked=False / fail_closed=True`"。走路径之后这一问真的跑了：本文件没有模型缝，
+    # 夹具按命题键给确定性兜底（`_same_by_proposition_key`），所以读数是
+    # "判过、词形变体的键不同 ⇒ different"（不是"没查成"）。两条表述各占一行这件事
+    # 一个字没改（上面 `len(_rows)==2` 与下面 0.99 那一档仍在量）。
     adj = dict(second.get("adjudication") or {})
-    assert adj.get("checked") is False and adj.get("fail_closed") is True, adj
+    assert adj.get("checked") is True and adj.get("attempted") is True, adj
+    assert adj.get("verdict") == PK.STATE_DIFFERENT, adj
 
     st2 = _ws(tmp_path / "strict")
     b2 = _agent(st2)
@@ -766,10 +798,16 @@ def test_the_thresholds_are_injectable(tmp_path: pathlib.Path) -> None:
     got = b3.register_statement(**_own(FULL_A_MORPH), proof_text=PROOF_C)
     assert got.get("ok") is True and got.get("stmt_id"), got
     assert len(_rows(st2)) == 2, "0.99 之下也不该并（那一档已经不许决定并）"
-    # 阈值是可注入的，而且它现在只落在读数里（"当年会不会并"这件事读得出来）。
+    # 阈值是可注入的。2026-12-09（交稿路径之后）：旧读数里的 `why_not_merged`
+    # （"0.99 之下这一对 0.9118 不并"）是内联形态经 `record_statement` 那一趟
+    # 相似度兜底产生的；走路径之后同一性由 `_resolve_same_statement` 那一问给
+    # （本用例没有模型缝 ⇒ 夹具按命题键的确定性兜底），词面相似度不再进这条读数。
+    # 阈值本身仍是构造参数，可注入性照旧钉住；"两条表述各占一行"由上面的
+    # `len(_rows(st2)) == 2` 与纯函数 `PK.same_proposition` 的读数各自量着。
     assert strict.same_proposition_jaccard == 0.99, strict.same_proposition_jaccard
-    why = str(dict(got.get("adjudication") or {}).get("why_not_merged") or "")
-    assert "0.99" in why and "0.9118" in why, why
+    adj_strict = dict(got.get("adjudication") or {})
+    assert adj_strict.get("checked") is True, adj_strict
+    assert adj_strict.get("verdict") == PK.STATE_DIFFERENT, adj_strict
 
 
 #: 2026-11-02 准入闸默认 strict 之后，本文件的夹具一律先给"B 即将写进台账的那一份

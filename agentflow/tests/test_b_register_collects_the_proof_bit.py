@@ -344,7 +344,10 @@ def test_d_an_exhaustive_proof_collected_later_is_still_a_theorem(
     filed = b.register_statement(
         origin="own_result", derived_from=["999999"], kind="theorem", label="R(3,4)=9",
         statement_full=E.FULL, statement_text="R(3,4)=9", proof_text=column,
-        proof_manuscript=text, evidence_kind="cross_check",
+        # 2026-12-09：交稿路径，不再交稿的内容。改前 `proof_manuscript=text`
+        # （内联全文）能走通；新口径下内容不是载体 ⇒ 认签的（稿路径, 正文 sha）
+        # 对不上那一份 E 稿（`E._manuscript` 返回的 `rel` 才是被 V 签的那一份）。
+        proof_manuscript=rel, evidence_kind="cross_check",
         doc_id=S.format_id(0), line_range={"start": 1}, quote_verified=False,
         quote_reason="我方推导")
     assert filed.get("ok") is True, filed

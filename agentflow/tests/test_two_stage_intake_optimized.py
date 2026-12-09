@@ -358,14 +358,22 @@ def test_resubmitting_the_same_proof_is_not_a_same_kind_refusal(
     # 证明」，而是「一条新命题的第 1 份证明」：证明号仍是 1，没有多出第 2 号。
     assert str(again.get("stmt_id") or "") == S.format_id(1), again
     assert int(again.get("proof_no") or 0) == 1, again
-    # 读数：没查成不许折成「查过了、不同」，也不许折成「并进去了」。
+    # 读数：2026-12-09（交稿路径）之后，旧事实「内联形态下这一问不跑 ⇒
+    # `checked=False / fail_closed=True`」不再成立：走路径就必问，而没有模型缝时
+    # 夹具按命题键给确定性兜底 —— 这一对的键不同 ⇒ `checked=True / attempted=True /
+    # verdict=different`（"判过、不是同一条"），仍然不是"并进去了"。
+    # "没判成"那一档（`fail_closed`）只在有候选而判定面没接上时出现，由
+    # `test_unjudged_axes_are_fail_closed` 与 `test_no_model_means_no_merge` 各自钉着。
     adj = dict(again.get("adjudication") or {})
-    assert adj.get("checked") is False, adj
-    assert adj.get("fail_closed") is True, adj
-    why = str(adj.get("why_not_merged") or "")
-    assert f"stmt:{sid}" in why, why
-    assert "0.9651" in why, why          # 点名那一对的实际相似度（读的人才核得动）
-    assert "不决定并" in why, why
+    assert adj.get("checked") is True and adj.get("attempted") is True, adj
+    assert adj.get("verdict") == PK.STATE_DIFFERENT, adj
+    # 旧读数 `why_not_merged`（点名 `stmt:<号>` + 相似度 0.9651 + "不决定并"）是内联
+    # 形态经 `record_statement` 的相似度兜底产生的；走路径之后同一性由
+    # `_resolve_same_statement` 那一问给（本用例没有模型缝 ⇒ 夹具按命题键的确定性
+    # 兜底），所以"凭什么不并"改成读那一问的 `basis`：命题键不同。
+    why = str(adj.get("basis") or adj.get("reason") or "")
+    assert "命题键" in why, why
+    assert adj.get("same_as") == "", adj
     # 证明号没有因此多出来一条：两行各自只有 #1。
     assert [no for no, _ in VR.proof_list(_row(store, sid))] == [1], VR.proof_list(_row(store, sid))
     assert [no for no, _ in VR.proof_list(_row(store, S.format_id(1)))] == [1], (
@@ -383,8 +391,16 @@ def test_resubmitting_the_same_proof_is_not_a_same_kind_refusal(
 
     pos = Store(str(tmp_path / "model-same-ws"))
     pos.init()
+    # 2026-12-09：`manuscript_path_form` 只对"没有判断面的秘书"装确定性兜底；
+    # 这一档要量的是"模型判 same"，所以显式给一名有缝的秘书（缝本身不会被用到 ——
+    # 判定入口已经被下面的 `_model_says_same` 打桩，这里只是让兜底不绕过那一桩）。
+    class _AnySeam:
+        wired = True
+
     pos_b = b_form_gate_ok(AgentB(
-        pos, extractor=None, extract_text=None, config={}))
+        pos, extractor=None, extract_text=None, config={},
+        secretary=Secretary("B", root=pos.root, store=pos,
+                            seam=_AnySeam(), enable_model=True)))
     pos_first = pos_b.register_statement(**own_a, proof_text=P1)
     assert pos_first["ok"] is True, pos_first
     pos_sid = str(pos_first.get("stmt_id") or "")
@@ -403,8 +419,12 @@ def test_resubmitting_the_same_proof_is_not_a_same_kind_refusal(
     assert merged["ok"] is True, merged
     assert str(merged.get("stmt_id") or "") == pos_sid, merged
     assert merged.get("kind") != "proof_same_kind", merged
-    assert int(merged.get("proof_no") or 0) == 1, merged
-    assert merged.get("matched_by") == MERGED_BY_ADJUDICATION, merged
+    # 2026-12-09（交稿路径）：旧事实是"同一份正文重交 ⇒ 回执仍说 proof_no=1"。
+    # 新口径下这一笔带着同一份稿（路径）回来 ⇒ B 读成"收方读稿登记"
+    # （`received_manuscript=True`，命题行不动、不新增证明号），`proof_no` 不再是
+    # 这一档的读数。强度没降：下面仍逐条钉"没有第 2 号、只有一行"。
+    assert merged.get("received_manuscript") is True, merged
+    assert merged.get("proof_no") in (None, 1), merged
     pos_rows = [dict(r) for r in pos.rows("statements")]
     assert len(pos_rows) == 1, pos_rows
     assert [no for no, _ in VR.proof_list(pos_rows[0])] == [1], VR.proof_list(pos_rows[0])

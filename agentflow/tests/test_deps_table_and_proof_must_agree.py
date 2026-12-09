@@ -108,6 +108,27 @@ def test_d_without_the_consistency_check_a_goes_red(monkeypatch) -> None:
         f"摘掉一致性判据之后 a 居然仍然被拒 ⇒ a 的绿不是这道检查给的：{got}")
 
 
+def _no_same_question(monkeypatch) -> None:
+    """这一条量的是依赖表，不是同一性：交稿路径之后 B 会先问"是不是同一条"。
+
+    那一问在有候选、又没有模型缝时是 `same_statement_unjudged`（fail-closed）；
+    把判定入口钉成"判过、不同"，才轮得到下面那条依赖检查。
+    """
+    from agentflow.secretary import Secretary
+
+    def _different(self, stmt_like, **_kw):
+        return {"checked": True, "attempted": True, "verdict": "different",
+                "same_as": "", "canonical_name": "", "route": "",
+                "condition": "夹具：条件", "conclusion": "夹具：结论",
+                "basis": "夹具：判不同", "reason": "夹具：判不同",
+                "candidates": [], "keywords": [], "hits_total": 0, "hits_named": [],
+                "judged": False, "candidates_total": 0, "pages_total": 0,
+                "pages_judged": 0, "page_exhausted": True, "reused": False,
+                "cached": False, "statement_sha256": "", "cost": {}}
+
+    monkeypatch.setattr(Secretary, "adjudicate_proposition", _different)
+
+
 # ============================================================ e 收方同一个判据
 #: 2026-11-06（业主口径的纠正）：这一条被测的"可引"是"在册 ∧ 等级 ≥ pre_theorem"。
 #: 所以夹具分两档造目标：`_registered_citable`（够格，正路）与
@@ -158,24 +179,33 @@ def _registered_conjecture(store: Store) -> str:
     return sid
 
 
-def _register_again(store: Store):
+#: 收方那一条（与在册被引命题不是同一条 —— 旧夹具用同一条正文重交，2026-12-09 之后
+#: 那一笔在依赖检查之前就撞 `duplicate_statement`）。
+RECEIVER_FULL = "推论：由在册引理再推一步（判据夹具）。"
+
+
+def _register_again(store: Store, *, manuscript_rel: str):
     return AgentB(store, extractor=None, extract_text=None, config={}).register_statement(
-        statement_full="引理：由在册定理推出结论（判据夹具）。",
-        statement_text="由在册定理推出结论", proof_text="", origin="own_result", derived_from=["999999"],
-        kind="conjecture", quote_reason="判据夹具：自产命题", doc_id=SID)
+        statement_full=RECEIVER_FULL,
+        statement_text="由在册引理再推一步", proof_text="", origin="own_result",
+        derived_from=["999999"], kind="conjecture", quote_reason="判据夹具：自产命题",
+        doc_id=SID, proof_manuscript=manuscript_rel)
 
 
-def _write_manuscript(store: Store, sid: str) -> None:
-    rel = DS.manuscript_relpath(statement_id=sid)
+def _write_manuscript(store: Store, sid: str,
+                      rel: str = "manuscripts/F/f-proof-000001.md") -> str:
+    """收方那一条的稿：`## 命题` 是收方自己，正文引在册的 `sid`，表却 0 行。"""
     path = pathlib.Path(store.root) / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         DS.mark_washed(_manuscript(body=CITES.replace(SID, sid), sid=sid),
-                       actor="secretary-F"),
+                       actor="secretary-F").replace("判据命题（夹具）。", RECEIVER_FULL),
         encoding="utf-8")
+    return rel
 
 
-def test_e_b_registration_refuses_the_same_mismatch(tmp_path: pathlib.Path) -> None:
+def test_e_b_registration_refuses_the_same_mismatch(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
     """e：收方（B）读稿登记走同一个判据 —— 表 0 行而正文点了可引号 ⇒ 整笔受控拒。
 
     为什么还要这一条：`commit_manuscript` 与 B 的登记入口是两条路（作者落稿 / 收方
@@ -188,9 +218,10 @@ def test_e_b_registration_refuses_the_same_mismatch(tmp_path: pathlib.Path) -> N
     store = Store(tmp_path / "ws")
     store.init()
     sid = _registered_citable(store)
-    _write_manuscript(store, sid)
+    rel = _write_manuscript(store, sid)
+    _no_same_question(monkeypatch)
 
-    got = _register_again(store)
+    got = _register_again(store, manuscript_rel=rel)
     assert got.get("ok") is False, got
     assert got.get("kind") == DS.REFUSED_TABLE_DISAGREES, got
     assert "第 2 步" in str(got.get("error") or ""), got
@@ -199,7 +230,8 @@ def test_e_b_registration_refuses_the_same_mismatch(tmp_path: pathlib.Path) -> N
             if str(r.get("used_by") or "") == f"stmt:{sid}"] == [], store.rows("dependencies")
 
 
-def test_f_the_same_target_below_the_citation_floor_is_refused(tmp_path: pathlib.Path) -> None:
+def test_f_the_same_target_below_the_citation_floor_is_refused(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
     """f：在册但 `conjecture` 的号被正文引用 ⇒ 受控拒（等级不够），拒信点名等级与门槛。
 
     这一条是 2026-11-06 口径的直接钉子：在册不够，还要等级够。拒信不能说成
@@ -208,9 +240,10 @@ def test_f_the_same_target_below_the_citation_floor_is_refused(tmp_path: pathlib
     store = Store(tmp_path / "ws")
     store.init()
     sid = _registered_conjecture(store)
-    _write_manuscript(store, sid)
+    rel = _write_manuscript(store, sid)
+    _no_same_question(monkeypatch)
 
-    got = _register_again(store)
+    got = _register_again(store, manuscript_rel=rel)
     assert got.get("ok") is False, got
     assert got.get("kind") == DS.REFUSED_LEVEL_TOO_LOW, got
     err = str(got.get("error") or "")
