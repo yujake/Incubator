@@ -214,8 +214,11 @@
 2026-12-09 补的三个源（真机读数缺口）：
 
 - `out/secretary/refusals.jsonl`：送审 / 收稿前置闸按 `kind` 拒了这一笔 —— 归
-  `controlled_refusal`。与会话里同一次步按 `(task_id, 码, ts±10 秒)` 去重；真机
-  有 9 行是同一次步的两处落盘。
+  `controlled_refusal`。与会话里同一次步配对去重；真机有 9 行是同一次步的两处落盘。
+  两处的码不是同一个：会话侧是兜底路由结局码（`routed_to_backstop.<兜底方>_refused`），
+  秘书台账是兜底方自己的受控码（例如 `empty_statement`）。所以配对主键是
+  `(task_id, ts±10 秒, 目标对象)`，码只作辅助 —— 同码照旧直接配，异码只允许
+  「一侧外层路由拒、另一侧内层受控拒」这一对（见 `_same_refusal_event`）。
 - `out/secretary/proposition_form.jsonl`：命题形态闸拒收（`refused` 非空）—— 同样归
   `controlled_refusal`，记在提交那一方头上。
 - `run.log`：`[store 错误]`（`cli.main` 的唯一生产者）归系统侧 `store_error`。
@@ -1487,20 +1490,84 @@ def _ts_seconds(when: str) -> float | None:
 _REFUSAL_DEDUPE_SECONDS = 10.0
 
 
+#: 外层路由结局码的前缀 / 后缀：`routed_to_backstop.<兜底方>_refused` 是
+#: "兜底方拒了这一笔"的外层写法。它和内层受控码（`empty_statement` 一类）说的是
+#: 同一件事，所以跨源配对不能拿码相等当主键。
+_ROUTED_REFUSAL_PREFIX = "routed_to_backstop."
+_ROUTED_REFUSAL_SUFFIX = "_refused"
+
+
+def _is_routed_refusal_code(code: str) -> bool:
+    """这一格码是不是"兜底方拒了这一笔"的外层结局码。"""
+    text = str(code or "")
+    return text.startswith(_ROUTED_REFUSAL_PREFIX) and text.endswith(_ROUTED_REFUSAL_SUFFIX)
+
+
+def _refusal_target(source: Mapping[str, Any] | None) -> str:
+    """这一笔受控拒指向的对象（跨源配对的第三个主键）。
+
+    只读结构字段，不读自由文本。会话那侧从 `result.data` 取（`requested_id` /
+    `statement_id` / 行里的 `id`）；秘书台账那侧从行本身取（`statement_id` /
+    `stmt_id` / `manuscript`）。两处都取不到 ⇒ 空串：这时时间窗是唯一的配对信号，
+    空串不参与"不同"判定，否则旧盘上没记对象的历史行会一条都配不上。
+    """
+    if not isinstance(source, Mapping):
+        return ""
+    for key in ("requested_id", "statement_id", "stmt_id", "manuscript", "id"):
+        value = source.get(key)
+        if value:
+            return str(value)
+    row = source.get("row")
+    if isinstance(row, Mapping):
+        for key in ("statement_id", "stmt_id", "id"):
+            value = row.get(key)
+            if value:
+                return str(value)
+    return ""
+
+
+def _same_refusal_moment(got: float | None, when: str, old_when: str) -> bool:
+    """两个时刻是不是"同一次落盘"（逐字相同，或差在去重窗口内）。"""
+    if when and when == old_when:
+        return True
+    old = _ts_seconds(old_when)
+    return got is not None and old is not None and abs(got - old) <= _REFUSAL_DEDUPE_SECONDS
+
+
 def _same_refusal_event(task_id: str, code: str, when: str,
-                        counted: Iterable[tuple[str, str, str]]) -> bool:
-    """这一笔受控拒绝是不是已经在会话侧计过（同任务 / 同码 / 时间相近）。"""
+                        counted: Iterable[tuple[str, ...]], *,
+                        target: str = "") -> bool:
+    """这一笔受控拒绝是不是已经在会话侧计过（跨"外层码 / 内层码"配对）。
+
+    同一笔受控拒在两处落盘时码不同：会话侧是 `routed_to_backstop.<兜底方>_refused`，
+    秘书台账是兜底方自己的受控码。所以判据分两档：
+
+    - 同码：任务 + 时间窗（老口径，逐字保留）；
+    - 异码：仅当一侧是外层路由拒码、另一侧不是，且任务 + 时间窗吻合时配对；
+      目标对象两侧都读得到且不同 ⇒ 不是同一笔（防止同任务、同窗口里的两笔误合并）。
+
+    会话侧先读、秘书台账后读，所以被配对的那一条总是"后到的内层码"；这里两侧都试，
+    不依赖调用顺序。
+    """
     if not task_id or not code:
         return False
     got = _ts_seconds(when)
-    for old_tid, old_code, old_when in counted:
-        if old_tid != task_id or old_code != code:
+    for entry in counted:
+        old_tid, old_code, old_when = entry[0], entry[1], entry[2]
+        old_target = str(entry[3]) if len(entry) > 3 else ""
+        if old_tid != task_id:
             continue
-        if when and when == old_when:
-            return True
-        old = _ts_seconds(old_when)
-        if got is not None and old is not None and abs(got - old) <= _REFUSAL_DEDUPE_SECONDS:
-            return True
+        if old_code == code:
+            if _same_refusal_moment(got, when, old_when):
+                return True
+            continue
+        if _is_routed_refusal_code(old_code) == _is_routed_refusal_code(code):
+            continue
+        if not _same_refusal_moment(got, when, old_when):
+            continue
+        if old_target and target and old_target != target:
+            continue
+        return True
     return False
 
 
@@ -2139,20 +2206,24 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
         elif str(one.get("by") or "") == "user":
             cancel_explained[tid] = "用户叫停（stop-history 里有 by=user 的记录）"
 
-    #: 会话侧已经计过的受控拒绝：`(task_id, 码, ts)`。秘书台账 / 命题形态台账里
-    #: 同一件事会再落一条（真机 60 行里 9 行与会话里的步同源），所以两侧一起读时
-    #: 必须按"同任务 + 同码 + 时间相近（≤10 秒）"去重；只按行数相加会把同一笔数两次。
-    counted_refusals: list[tuple[str, str, str]] = []
+    #: 会话侧已经计过的受控拒绝：`(task_id, 码, ts, 目标对象)`。秘书台账 / 命题形态
+    #: 台账里同一件事会再落一条（真机 60 行里 9 行与会话里的步同源），所以两侧一起
+    #: 读时必须配对去重；只按行数相加会把同一笔数两次。配对主键见
+    #: :func:`_same_refusal_event`（任务 + 时间窗 + 目标对象，码只作辅助）。
+    counted_refusals: list[tuple[str, str, str, str]] = []
 
-    def _already_counted_refusal(task_id: str, code: str, when: str) -> bool:
-        """这一笔受控拒绝是不是已经在会话侧计过（同任务 / 同码 / ≤10 秒）。"""
-        return _same_refusal_event(task_id, code, when, counted_refusals)
+    def _already_counted_refusal(task_id: str, code: str, when: str,
+                                 *, target: str = "") -> bool:
+        """这一笔受控拒绝是不是已经在会话侧计过（跨外层码 / 内层码配对）。"""
+        return _same_refusal_event(task_id, code, when, counted_refusals, target=target)
 
     def _remember_refusal(record: Mapping[str, Any], code: str) -> None:
         tid = str(record.get("task_id") or "")
         when = str(record.get("ts") or "")
         if tid and code and when:
-            counted_refusals.append((tid, str(code), when))
+            result = record.get("result")
+            data = result.get("data") if isinstance(result, Mapping) else None
+            counted_refusals.append((tid, str(code), when, _refusal_target(data)))
 
     # ---- 事件流：tasks 行的被拒 / 没做成 / 板项 / 被叫停
     if ev_reading.get("checked"):
@@ -2445,7 +2516,8 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
                 kind = str(row.get("kind") or "")
                 tid = str(row.get("task_id") or "")
                 at = str(row.get("at") or "")
-                if kind and not _already_counted_refusal(tid, kind, at):
+                if kind and not _already_counted_refusal(
+                        tid, kind, at, target=_refusal_target(row)):
                     ctx.update(source="out/secretary/refusals.jsonl",
                                ref=f"{tid}#{row.get('statement_id') or ''}",
                                ts=at, detail=str(row.get("why") or ""))
@@ -2455,7 +2527,8 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
                 code = str(row.get("refused") or "")
                 tid = str(row.get("task_id") or "")
                 at = str(row.get("at") or "")
-                if code and not _already_counted_refusal(tid, code, at):
+                if code and not _already_counted_refusal(
+                        tid, code, at, target=_refusal_target(row)):
                     ctx.update(source="out/secretary/proposition_form.jsonl",
                                ref=f"{tid}#{row.get('kind') or ''}",
                                ts=at, detail=str(row.get("reason") or ""))
