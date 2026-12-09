@@ -1650,9 +1650,9 @@ _REF_KNOWN_MENTION_TOKENS = (
                                    # 不再被调用；`vsigns.py` 的 docstring 与
                                    # `docs/PART-EVIDENCE-AND-SIGNS.md` 在讲它当初怎么判 ——
                                    # 留痕必须点名旧判据，读的人按定义处找得到
-    "_manuscript_owns_the_sign",   # 同上（`vsigns.py` 定义处一次）：换锚那条旧正路，
-                                   # 2026-11-28 之后不再被 `_reading_with_credential` 调用；
-                                   # 三处 docstring 在说"签是谁的"那半当初由它回答
+    # —— 2026-12-09：`_manuscript_owns_the_sign` 的登记按等额纪律删掉 ——
+    # 它不再"只被提及"：`a3b8163f` 把这条换锚正路接进了 `_reading_with_credential`
+    # （改前是死代码），于是符号面真的出现 >1 次，本条登记过期（多一条也算不符）。
     "_T3_ROW",                     # 改名前那个夹具名（今天叫 `_T3_ROW_BY_THE_GENERIC_MOUTH`）：
                                    # `tests/test_review_chain_endorse.py` 的注释在讲"改前这里
                                    # 读的是它" —— 历史留痕，不指代任何现存符号
@@ -1701,6 +1701,9 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
     # 登记过期；按反向等额纪律删掉，断言口径一个字未动。
     ("tests/test_does_not_exist_zzz.py",
      "负控夹具里那个「点名的文件不存在」的假名字（判据要求它被报出来）"),
+    ("tests/test_x.py",
+     "夹具：b2 的 shardlib 自测造的合成 FAILED 日志行里的假测试名"
+     "（验 nodeid 重建，不是被点名而不存在的真引用），2026-12-09 登记"),
     ("test_a_taken_name_is_refused.py",
      "已删的判据（2026-12-09：撞名就地更名那一笔把『顺延发号』的历史并进更名判据）："
      "`tests/test_the_roster_wording_matches_the_ruling.py` 的注释按「历史留痕的出处」"

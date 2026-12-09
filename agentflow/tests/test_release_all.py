@@ -3200,6 +3200,10 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                    "token）/ gates_readout（收工门八格四态一张表，现算不读缓存）/ scan（四条"
                    "读数共用的那一次读盘）/ READOUT_DATA_KEYS（每张表的键集，判据从它取）/ "
                    "render_text（人读的呈现）",
+    "readscope.py": "一次调用内的读快照（`snapshot`）：同一次读里全工作区级的扫描只做一遍 —— "
+                    "`pending_reading` / `signed_table` / `pending_rows` 共用这一份，"
+                    "避免「230 份稿 × 86 份台账」的平方级重读"
+                    "（判据 tests/test_m_research_reading_scans_each_ledger_once.py）",
     # 2026-10-26（B 类补登：这四条是各 lane 新落的顶层模块，判据逐名点名）：
     # 命题同一性的机械上半段 —— 终判归秘书（一次模型调用），这一层只做
     # "够不够格当命题"与"两条正文有多像"的确定性读数，故与任何角色无关。
@@ -3486,6 +3490,9 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "identity.py": "实例身份的唯一解析点（K1/K2）：resolve_identity / owner_for / "
                    "split_actor / current_instance —— 工具路径的 actor、行级归属两格、"
                    "事件 actor 与手稿 ``agent-<角色>-<实例>`` 标签都从这一处派生",
+    "ownership.py": "产物归属的唯一入口（2026-12-09 业主口径「要识别归属实例就用绝对编码」）："
+                    "same_bucket / row_cells / CODE_KEYS —— 计划、待签稿、审校三处交接"
+                    "只比台账号，展示名与判据键分开（判据 tests/test_identity_handovers_use_absolute_codes.py）",
     # 2026-11-19（K1/K2 三态）：稿与计划的「活跃 / 完工 / 放弃」收在一处。
     # 为什么必须是顶层模块：判重、上限、`list_plans` / `step` / `abandon` 与收工门
     # 共用同一份活跃集；放进任一侧都会让另一侧另算一份"还算不算在飞"。
@@ -4402,6 +4409,9 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                        "`code/formal/formal-<6位>.lean`（+ `.steps.jsonl` / `__p<n>`）、"
                        "`out/exp-logs/exp-<6位>.log`；L 的 `formal` 号段发号（六位用尽受控抛错，"
                        "不静默升位宽）—— 全仓拼程序路径只许调它",
+    "pathhints.py": "路径类拒信共用的一行「盘上这一层现在有什么」：`nearest_existing` / "
+                    "`list_dir` —— 拒信给出可照抄的真实条目名，而不是只说「不存在」"
+                    "（判据 tests/test_e_script_hallucination_lists_the_program_dir.py）",
     "programmigrate.py": "程序命名的迁移（`repair --fix-program-names`，幂等、缺省干跑）："
                          "旧描述式名 → 六位号形状，搬 `code/exp/` / `code/formal/` 的程序与 "
                          "`out/exp-logs/` 的日志，并按同一张映射改七张表的路径格（复用 "

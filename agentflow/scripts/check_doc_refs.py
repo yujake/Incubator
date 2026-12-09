@@ -189,6 +189,8 @@ _CORPUS_SYMBOL_REFS: dict[tuple[str, str, str], str] = {
         "夹具登记表自身的键：同上",
     ("tests/test_every_pointer_string_in_code_resolves.py", "tests/test_b.py", "test_3"):
         "夹具登记表自身的键：同上",
+    ("tests/test_every_pointer_string_in_code_resolves.py", "tests/test_x.py", "t"):
+        "夹具登记表自身的键：b2 的 shardlib 自测造的合成 FAILED 行（验 nodeid 重建）",
     ("tests/test_every_pointer_string_in_code_resolves.py", "demo.py", "real_symbol"):
         "夹具登记表自身的键：`check_doc_refs.self_test()` 在临时树里造的 `demo.py` 正控",
     ("tests/test_every_pointer_string_in_code_resolves.py", "demo.py", "ghost_symbol"):

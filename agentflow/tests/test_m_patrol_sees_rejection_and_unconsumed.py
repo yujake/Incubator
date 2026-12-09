@@ -7,7 +7,7 @@
   连着被拒（`dependency_row_unverified` / 参数错 / 缺 `cites`），而 09:59:41 的 patrol 只看到
   「待机、step=7、stalled_sec=105」—— M 看不到它卡在哪、为什么卡。
 - item 的键集只有 doing/board/timers/last_guidance/notes ⇒ 「子代理已落定、产出没被消费」
-  在巡查里没有格；挂机判据读的却是 `mailbox["children"]["settled"]`（`agent_loop.py:7313`）
+  在巡查里没有格；挂机判据读的却是 `mailbox["children"]["settled"]`（`agent_loop.py::_retire_refusal_advice`）
   ⇒ 两处不同源。09:59:41 的现场：D 名下 B1（t-000021）09:48:17 就落定了，D 到那一刻
   还没在任何一步里指到它落的那行（B1 的 `stmt:000012` 是 10:00:31 才被 `table.get` 读到）。
 

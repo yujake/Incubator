@@ -106,6 +106,15 @@ _FIXTURE_ONLY: dict[tuple[str, str], str] = {
         "夹具：自检在临时树里造 `demo.py`，这句是「好引用不报」的正控",
     ("scripts/check_doc_refs.py", "demo.py::ghost_symbol"):
         "夹具：自检的负控 —— 临时树里没有这个符号，判据必须把它报成死引用",
+    # 2026-12-09：`scripts/b2/` 两处 selftest 用合成 nodeid 走"日志行 / junit 重建"
+    # 的那两条路（`report.py` 的等价性用例与 `shardlib.py` 的 `_selftest`）：
+    # 这些名字从没打算指向盘上的真测试，是喂给解析器的假日志行。
+    ("scripts/b2/report.py", "tests/x.py::t"):
+        "夹具：等价性用例的合成 nodeid（喂给 decide 的 failures 列表，不是文件指针）",
+    ("scripts/b2/report.py", "tests/y.py::u"):
+        "夹具：等价性用例的分叉对照，同上",
+    ("scripts/b2/shardlib.py", "tests/test_x.py::t"):
+        "夹具：`_selftest` 造的合成 FAILED 日志行，用来验 nodeid 重建",
 }
 
 
