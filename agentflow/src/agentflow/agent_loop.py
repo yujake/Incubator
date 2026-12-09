@@ -796,7 +796,7 @@ def _structured_refusal_code(result: Mapping[str, Any]) -> str:
     - `data.status == "refused"` 且 `data.refused` 非空 ⇒ 那一格（如 `not_active`）。
 
     为什么单独一个函数：反真空判据要能**只摘掉这两档**而不动框架闸那一档
-    （`tests/test_the_patrol_round_reaches_the_same_channel.py::h` 就是这么打的）。
+    （`tests/test_the_patrol_round_reaches_the_same_channel.py::test_h_missing_enters_the_same_refusal_channel` 就是这么打的）。
     """
     round_ = result.get("patrol_round")
     if isinstance(round_, Mapping) and round_.get("missing"):

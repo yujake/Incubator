@@ -12,7 +12,7 @@
 
 C-1 引用的「pending 58 是假积压」就是这一格。根因是两处不同步，不是数错了：
 
-- `conductor._item_row`（`conductor.py:4962-4972`）建行时把 `status` 写成 `pending`；
+- `conductor._item_row`（`conductor.py::Conductor._item_row`）建行时把 `status` 写成 `pending`；
 - 板的状态机 `_set_item` 只写 `item_state` / `item_close`（`conductor.py:5935-5954`）；
 - 于是盘上同形：`(status="pending", item_state="done", item_close="acked")`。
 
@@ -21,7 +21,7 @@ C-1 引用的「pending 58 是假积压」就是这一格。根因是两处不�
 让 `status` 跟着 `item_state` 落定要过两道闸，任何一道都不是本路能过的：
 
 1. `schema.Task.validate`：`status="done"` 必须有 `outcome` / `ended_at` / `detail`
-   （`schema.py:3225-3235`），而板项行没有"结局"这一说；
+   （`schema.py::Task.validate`），而板项行没有"结局"这一说；
 2. 业主明令「不许改 `schema` 的 `status` 语义」—— 这条边界被
    `tests/test_a_board_item_shows_its_item_state.py` 的 e 条钉成可执行读数，
    而 `schema.py` 本身在 FC-27 的 `schema-migration` 区（只许人写）。

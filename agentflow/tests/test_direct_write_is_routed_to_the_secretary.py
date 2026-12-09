@@ -22,7 +22,7 @@
 ## 两点口径（读断言之前先看一眼，否则会以为判据比实际更强）
 
 - 发起方身份从 `conductor.calling_as(...)` 挂的 ContextVar 读：`AgentLoop._do_tool` 包住每一次
-  工具调用（agent_loop.py:6169），所以生产路径上它总有值。单测里要用 `calling_as` 显式挂上，
+  工具调用（`agent_loop.py::AgentLoop._do_tool`），所以生产路径上它总有值。单测里要用 `calling_as` 显式挂上，
   否则读出来是空串 —— 而空串不是"随便一个角色"，秘书那条路会按它自己的判据拒
   （`not_statement_writer`）。这一条是"路由不替兜底方放宽判据"的读数，不是漏测。
 - 这里判的是"这次写请求去了哪条路、那条路自己的判据跑没跑"，不是"秘书写得对不对"

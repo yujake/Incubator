@@ -1774,7 +1774,7 @@ def retire_refusal(reading: Mapping[str, Any], *, tid: str = "", name: str = "",
             # 的 blocking 自己已经写了这句，再说一遍是重复。
             tail = "；它还会醒过来 —— 要么让那些计时器等的事先发生，要么显式让它停（停止≠销号）"
         # 等子代理那一档必须给出下一步（"先让那些子代理收工"）：父读到拒信后能照着做的
-        # 正是这一句 —— `tests/test_cascade_retire_closes_the_tree.py::test_b` 钉着它。
+        # 正是这一句 —— `tests/test_cascade_retire_closes_the_tree.py::test_b_a_flying_grandchild_is_not_swept_and_is_named` 钉着它。
         sub = ("；先让那些子代理收工、或者先销它们（级联永远是先子后父）"
                if waiting_for else "")
         why = f"{lead}现在是{label}：{body}{sub}{tail}；销号只针对静默子代理"

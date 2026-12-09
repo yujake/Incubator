@@ -8,7 +8,7 @@
 | # | 审计读数（改前，2026-11-28 现场复算） | 改后口径 |
 |---|---|---|
 | G-1 | L66「正文用 `fs.write` 写 `out/package/main.tex`」254 字 ↔ L68「通用写口造稿 / 改稿一律拒」258 字（两句话打架） | 一张「写作落点与写口一一对应」表：① main.tex ↔ `fs.write`/`fs.edit`；② `manuscripts/G/<doc_id>.md` ↔ `doc.build_document`/`G.revise`/`G.refresh_markdown`；③ MAPPING 三件 ↔ `doc.write_mapping`；④ 通用写口不许造稿 / 改稿。其余处只留指针。 |
-| G-2 | 动作面 `build_document.out_path` 的 description：「要改主稿请用 `fs.edit`」，而实现是「别手写正文」（`doc_tools.py:1964`） | description 与实现同一句（`主稿由 doc.build_document 渲染…别手写正文`） |
+| G-2 | 动作面 `build_document.out_path` 的 description：「要改主稿请用 `fs.edit`」，而实现是「别手写正文」（`doc_tools.py` 里 `build_document` 的 `out_path` description） | description 与实现同一句（`主稿由 doc.build_document 渲染…别手写正文`） |
 | G-3 | 「四步动作序列」L86 1,679 字 ↔ 手册 L928 227 字起；索引四格 5–6 处 | 权威只剩政策那一条；手册回指（`「成稿是四步动作序列」`）；索引四格只在 `doc.mapping_cells` 那一条列全 |
 | H-1 | 三张都叫「审稿清单」的表 L67/L69/L70，合计 1,873 字 | 一张三组（读数 → 正文禁令 → 骨架），重复条目各留一句并写清为什么在这里 |
 | H-2 | L68「别一件一件去要旧工具」↔ 面内 `review.scan_document` / `review.scan_text_integrity`（真机 35 / 15 次） | 「先用手上的扫描工具，缺什么再要」，并点名两件（2026-11-28：`scan_text_integrity` 摘件，六类字符改由 `review.scan(kinds=["text_integrity"])` 承担 —— 这一格点名的第二件随之变成统一入口的调用形态） |

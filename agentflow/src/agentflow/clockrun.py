@@ -423,7 +423,7 @@ def using_workspace(workspace: str | Path):
 #:
 #: ## 为什么需要这一格
 #:
-#: `calling_as`（`conductor.py:2234`）只包住 `registry.call`（`agent_loop.py:9616`），
+#: `calling_as`（`conductor.py::calling_as`）只包住 `registry.call`（`agent_loop.py:9616`），
 #: 于是装配期起的程序取不到号：真机 `projects/mp3-r4` 的 `tm-000001`
 #: （`note="toolchain._version_of"`、`task_id=""`、`role=""`）正是
 #: `agent_loop.py::AgentLoop.run` 拼提示词那一步起的。这不是少一格读数：`is_my_program`（`clock.py`

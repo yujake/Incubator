@@ -76,7 +76,7 @@
 
 `ARTIFACTS.jsonl`（`artifacts.py:60`）、`DOC-SIGNATURES.jsonl`（`signatures.py:252`）、
 `RELIABLE-REFERENCES.json`（`locallib.py:99`）、`budget.json`（`budget.py:60`）、
-`web-actions.jsonl`（`webui/audit.py:82`）、`AGENT-PROFILES.md`（`agent_prompts.py:2752`）、
+`web-actions.jsonl`（`webui/audit.py:82`）、`AGENT-PROFILES.md`（`agent_prompts.py::profiles_markdown`）、
 `README.md`（`workspacereadme.README_NAME`：初始化只在缺失时落一份，已有字节不动）、
 `.agentflow-workspace`（`projects.classify` 的标记）、`.agentflow-stop`（停止信号）。
 
@@ -93,7 +93,7 @@
 | `out/exp-logs/<4-6位>.log` | `agent_e/run_experiment.py:521` | `out/exp-logs/000000.log` |
 | `out/experiments/<4-6位>/exhaustion.md` | `exhaustionreport.py:115` | — |
 | `out/invalid/<会话号>-<角色>-step<N>.txt` | `agent_loop.py:1112` | `out/invalid/2026-11-22n-B-step20.txt` |
-| `out/roster/<父>-{index,surfaces,retired}.jsonl` | `secretary_ledger.py:294-350` | `out/roster/t-000001-retired.jsonl` |
+| `out/roster/<父>-{index,surfaces,retired}.jsonl` | `secretary_ledger.py::roster_path` | `out/roster/t-000001-retired.jsonl` |
 | `out/secretary/<角色>-t-<6位>.jsonl` | `secretary_ledger.decisions_path` | `out/secretary/B-t-000004.jsonl` |
 | `out/steps/<台账号>.jsonl` | `conductor.steps_dir` | `out/steps/t-000001.jsonl` |
 | `out/tasks/<台账号>.json` | `conductor:10449` | `out/tasks/t-000002.json` |
@@ -118,7 +118,7 @@
 | `verifications/pending/<载体 sha>.jsonl` | `vsigns.py:2284` | `verifications/pending/0cf2e9d6….jsonl` |
 | `verifications/reviews/v-review-<6位>.md` | `vreviews.py:76-95` | `verifications/reviews/v-review-000001.md` |
 | `sessions/<会话号>.jsonl` | `sessionnames.py:53` | `sessions/2026-11-25.jsonl` |
-| `data/archive/lit_candidates/archive-r-<请求号>.jsonl` | `litstage.py:1107` | `data/archive/lit_candidates/archive-r-000001.jsonl` |
+| `data/archive/lit_candidates/archive-r-<请求号>.jsonl` | `litstage.py::ARCHIVE_DIR` | `data/archive/lit_candidates/archive-r-000001.jsonl` |
 | `library/<6位号>/<名>` | `locallib.py`（内部名归 `literature.py`） | `library/000001/daac9fe7d2e3-….pdf` |
 
 **禁止**：在 B 类目录里用别的名字（`out/vsigns/not-a-sha.json`、`out/steps/step1.jsonl`）。
@@ -181,8 +181,8 @@ B 类的名字是「框架认领它的凭证」：名字不对，这份产物就
 
 **warning 是读数，处置建议**（本路不改写侧）：
 
-- `.miktex/`：`papercompile` 起 LaTeX 时 `env` 没钉 `TEXMFVAR` / `TEXMFCONFIG` / `TEXMFHOME`
-  （`papercompile.py:313-316`），缓存放哪由外部工具决定 ⇒ 实测落在工作区根上。它跟着工作区
+- `.miktex/`：`papercompile` 起 LaTeX 时 `_engine_env` 把 MiKTeX 的用户目录钉进项目内
+  （`papercompile.py::_engine_env` 钉 `MIKTEX_USERDATA` / `MIKTEX_USERCONFIG` 到 `.miktex/`），于是缓存落在工作区里。它跟着工作区
   一起被打包，是**真缺陷**（不是命名缺陷）；收窄方案见 `temp/dirspec/REPORT.md` §7 ⑥。
 - `code/exp/__pycache__/`：Python 的导入缓存。判 `warning` 而不是 `error`：清掉它不影响任何
   读数，但它不该进交付包。

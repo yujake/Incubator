@@ -230,7 +230,7 @@ def test_a_an_f_manuscript_with_a_revision_note_is_allowed(tmp_path: pathlib.Pat
     """a：F 稿的 `## 命题` 是修订说明 ⇒ 放行；B 不为它问形态闸、形态台账零新增。
 
     「上游已判过」：F 在写稿那一刻已经由自己的 `_proposition_form_precheck` 问过同一道
-    判据（`agent_f/core.py:3235`）；B 侧再判一次既白花钱、又把判据放到错误的持有者手里。
+    判据（`agent_f/core.py::_Core._proposition_form_precheck`）；B 侧再判一次既白花钱、又把判据放到错误的持有者手里。
     这一条是设计故意放行，不是缺陷。
     """
     st = _ws(tmp_path)
@@ -240,7 +240,7 @@ def test_a_an_f_manuscript_with_a_revision_note_is_allowed(tmp_path: pathlib.Pat
     got = _b(st, seam).ingest_manuscript(manuscript=REL, mode="register")
 
     assert got.get("ok") is True, (
-        "F 手稿仍被 B 侧的形态闸拦（产品待改：register_statement.py:1384 / :1414 / :7187）："
+        "F 手稿仍被 B 侧的形态闸拦（产品待改：`register_statement.py` 的形态闸三处）："
         f"{got.get('refused')!r} {str(got.get('reason') or '')[:160]}")
     assert seam.form_calls == [], (
         "B 为 F 手稿问了形态闸（上游已经判过，这一问不该再花）", seam.form_calls)

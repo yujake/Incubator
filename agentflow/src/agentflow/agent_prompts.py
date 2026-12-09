@@ -2657,7 +2657,7 @@ def reset_toolchain_readings() -> None:
 #: 现在四档只有这一张表：`toolchain_facts_text()`（所有角色读到的 `TOOLCHAIN_FACTS`）
 #: 与 `toolchain_formal_text()`（L 的 `TOOLCHAIN_FORMAL`，历史段号 #90）都经
 #: :func:`mathlib_write_line` 取同一句话 —— 判据
-#: `tests/test_fix3holes_three_holes.py::test_a` 逐档现算比对这两处（外加 11 个角色渲染面）。
+#: `tests/test_fix3holes_three_holes.py::test_a_mathlib_tier_line_is_verbatim_everywhere` 逐档现算比对这两处（外加 11 个角色渲染面）。
 #:
 #: 三态纪律（不可折平）：
 #: - `usable` / `unusable` 只能由第 ⑤ 步那一次真编译给出（`leantoolchain` 的口径）；

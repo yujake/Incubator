@@ -630,7 +630,7 @@ SPEC = AgentSpec(
 #: `specs/e.py` / `specs/g.py` 的三张表同一机制（`agent_prompts._apply_no_lean_variant`）。
 #:
 #: 开档零替换：`_apply_no_lean_variant` 在开档逐字返回原文（负控 `tests/test_lean_switch.py`）。
-#: 判据 `tests/test_l_isolated_when_lean_is_off.py::test_off_no_role_prompt_mentions_l`
+#: 判据 `tests/test_l_is_isolated_when_lean_is_off.py::test_off_no_role_prompt_mentions_l`
 #: 与 `tests/test_lean_switch_points_at_l.py::test_off_leaves_no_trace_of_l`
 #: （关档 role_L 命中必须是 0）。
 NO_LEAN_REPLACEMENTS: tuple[tuple[str, str], ...] = (

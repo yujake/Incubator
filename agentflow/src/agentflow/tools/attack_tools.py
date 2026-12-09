@@ -372,7 +372,7 @@ def _guard(fn: Callable[[], Any], *,
     分不清"重试可能成功"与"重试一百次也一样"。
 
     - `PlanError` 必须排在 ``except ToolError`` 之前：它是 `ToolError` 的子类，而
-      `ToolError` 那一支刻意 `raise`（留给 `base.py:456-459` 映射成 `tool_error`）——
+      `ToolError` 那一支刻意 `raise`（留给 `base.py::ToolRegistry.call` 映射成 `tool_error`）——
       否则"攻坚计划层面的拒绝"会被压成笼统的 `tool_error`，具体失败类型又丢一次。
     - `PlanError` 的类型要运行时取：`agent_f` 在模块级反向 import 本模块，模块级导入必
       成环；`except` 的表达式在异常真发生时求值，那时 `agent_f` 已装载完成。这样拿到的是

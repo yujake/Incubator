@@ -297,7 +297,7 @@ def test_the_write_sets_injection_parameter_is_live(monkeypatch) -> None:
 def test_no_file_line_evidence_left_in_capabilities() -> None:
     """`R4-6`：`capabilities.py` 里不许再用"`文件:行号`"当证据（改用符号名）。
 
-    行号易失：实测那批 `review_tools.py:274/296` 指向的是无关代码
+    行号易失：实测那批 `review_tools.py` 的 274/296 行指向的是无关代码
     （274 是一条 finding 的字典字面量、296 是 `seen_ids[cid] = text`），
     而 `R4-6` 点名的正是"按注释去核对的人会看到无关代码"。
     判据分两半：注释行里 0 命中 `xxx.py:NNN`，以及所有 docstring 里 0 命中。

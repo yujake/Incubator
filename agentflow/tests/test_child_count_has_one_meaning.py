@@ -17,7 +17,7 @@
 - 网页那一格改叫 `children_in_ledger`（"台账里挂了几个子"），名册项数那格照旧是
   `roster_child_count`；
 - 收工那一格（`child_counts` 的 `child_count`）的改名要动 `CHILD_COUNT_KEY` 的值 ⇒
-  会改到 M 的提示词正文（`agent_prompts.py:3060` 逐字引着这个键名）⇒ 命中 FC-27
+  会改到 M 的提示词正文（`conductor.py::CHILD_COUNT_KEY`，M 的提示词正文逐字引着这个键名）⇒ 命中 FC-27
   （`tests/golden/agent_surface_snapshot.json:254` 有渲染副本）。那半笔当时不在本文件里，
   见提交信息与报告。
   2026-11-03 已落地（`1d32ce18`）：`CHILD_COUNT_KEY` 改成 `children_unretired`，

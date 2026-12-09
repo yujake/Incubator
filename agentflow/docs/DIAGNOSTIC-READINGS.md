@@ -23,7 +23,7 @@
 | `readings.suspected_splits` | `closing.py:13180` | M | 怀疑一条定理被拆成多条时 | 拆分可能是合法写法；只报不拦（与 `D-54 ③` 同档） |
 | `readings.verification_ledger` | `closing.py:13363` | V / M | 验证台账与 `statements` 对不上时 | 对账的硬判据在 `verify_all`；这一格是收工时的快照 |
 | `readings.verdict_escalation` | `closing.py:12971` | M | M 说「干不了/没做完」却没上行时 | 上行缺口是提醒，不是交付真假；M 的判断仍归 M |
-| `readings.acceptance_numbers` | `closing.py:13039` | G / M | 交付前核对验收表上的数字与盘上是否一致 | 改写入口是 `refresh_acceptance_numbers`；门只报不改 |
+| `readings.acceptance_numbers` | `closing.py::acceptance_numbers_reading` | G / M | 交付前核对验收表上的数字与盘上是否一致 | 改写入口是 `refresh_acceptance_numbers`；门只报不改 |
 | `reviewaccept.readings.statements_missing_fields` | `reviewaccept.py:267` | H / M | 内容级验收有缺口时 | 同一份清单已驱动 `review_acceptance` 的 fail；键只是明细 |
 | `readings.dep_classes` | `depsection.py:2666` | B | 依赖里出现概念/定义、想确认分类时 | 分类门在 `depsection` 的 `DEP_CLASSES_NOT_PROPOSITION`；键只是回执 |
 | `agent_run_end.monitor_turns` | `agent_loop.py:13769` | 排障人 | 守卫回合异常时 | 与 `steps` 不同轴；只用于人工复核 |

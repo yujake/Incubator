@@ -87,7 +87,7 @@ def write_proof_receipt(
     #: F/f-proof-000004.md` + 族缺」。读侧还能从路径现认出 f-proof（`statementledger.
     #: statement_manuscript_identity`），但「写侧不认」：下一笔落 B 的改写稿时按裸号
     #: 000004 + B 族拼名，正好撞上另一条命题的 `b-proof-000004.md`。同一件事的另一支
-    #: （`secretary_statement_tx.py` 的新建那一臂、`secretary_vacant.py::fill_vacant_path`）
+    #: （`secretary_statement_tx.py` 的新建那一臂、`secretary_vacant.py::VacantMixin._fill_vacant_path_in_tx`）
     #: 一直是三格同写的 —— 这一处漏了，于是"族"这一格只在一半的写口上有。
     fam = _MID.family_of_rel(rel) if rel else ""
     #: 族描述的是"这个号是哪一族的" ⇒ 没有号就不写族（否则又造出一格孤儿）。

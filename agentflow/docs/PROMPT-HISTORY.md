@@ -4169,7 +4169,7 @@ ewtheorem / 论文写作只是推荐）一字未动。
 #:   `projects/sunflower-digest-3` 的论文包（613 行 / 10 页）有五类软毛病，逐条有读数 ——
 #:   ① 证据状态声明 12 处、覆盖 4 个对象（Thm / Lemma / planar remark / 无形式化），
 #:   平均每个对象说 3 遍，横跨 9 页；而 `documents.claims` 只有 4 条 `disclaimer`
-#:   （`schema.py:2415` 只要求每条这样的断言一栏）⇒ 结构只逼出 4 处，多出来的 8 处是
+#:   （`schema.py::AttackPlan` 只要求每条这样的断言一栏）⇒ 结构只逼出 4 处，多出来的 8 处是
 #:   正文自己加的；`proof_review` 的那句声明连渲染都不打印（`doc_tools.py:1468` 只印
 #:   `cross_check`）⇒「要让读者看见」被读成了「每处都写一遍」。② 摘要 226 词 / 5 句，
 #:   同时装两个定理 + 一个 remark + 「目标猜想未证」，页高 49.5% 处结束 —— 旧口径只钉

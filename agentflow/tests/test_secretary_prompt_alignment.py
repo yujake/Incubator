@@ -47,7 +47,7 @@ DUTIES: dict[str, dict[str, object]] = {
     "duty2_assess": {
         "code": "assess_delegation",
         "where": "secretary.py",
-        "call": ("agent_loop.py:5354", "conductor.py:2378"),
+        "call": ("agent_loop.py::AgentLoop._outbound_hook", "conductor.py:2378"),
         "visibility": "conditional",
         #  2026-10-16 收窄 {D,E,F,G,M} → {D}；2026-10-19 又放回十个，两次都不是
         # "跟着提示词变"，而是两件不同的事被记成了一件事：
@@ -473,11 +473,11 @@ DUTIES: dict[str, dict[str, object]] = {
     "abandon_gate": {
         "code": "judge_abandon_difficulty",
         "where": "secretary.py",
-        # 生产接线是回调形态：`secretary_statement_meta.py:152` 把
+        # 生产接线是回调形态：`secretary_statement_meta.py::StatementMetaMixin._abandon_reason_gate` 把
         # `difficulty_judge=self.judge_abandon_difficulty` 交给 `statementabandon` 的放弃闸。
         # `_called_in_production` 因此认两种形态（调用 + 作为回调传出），见那个函数的
         # docstring；这条登记正是驱动那次读数修正的现场。
-        "call": ("secretary_statement_meta.py:152（`difficulty_judge=self.judge_abandon_difficulty`）",
+        "call": ("secretary_statement_meta.py::StatementMetaMixin._abandon_reason_gate（`difficulty_judge=self.judge_abandon_difficulty`）",
                  "statementabandon.py 的放弃闸（通过那个回调调）"),
         "visibility": "conditional",
         # B 是当事人（放弃一条命题的七格由它交、由秘书判）；M 的兜底手册写着
@@ -491,7 +491,7 @@ DUTIES: dict[str, dict[str, object]] = {
     "label_wash": {
         "code": "wash_statement",
         "where": "secretary.py",
-        "call": ("secretary_statement.py:181（`record_statement` 那一笔的洗格式）",),
+        "call": ("secretary_statement.py::StatementMixin.record_statement（`record_statement` 那一笔的洗格式）",),
         "visibility": "conditional",
         "roles": ("B",),
         "probe": ("让秘书洗定理名", "会被秘书洗掉并留痕"),
@@ -530,7 +530,7 @@ DUTIES: dict[str, dict[str, object]] = {
     "abandon_salvaged_shape": {
         "code": "judge_abandon_difficulty",
         "where": "secretary.py",
-        "call": ("secretary_statement_meta.py:152（与 abandon_gate 同一条闸）",),
+        "call": ("secretary_statement_meta.py::StatementMetaMixin._abandon_reason_gate（与 abandon_gate 同一条闸）",),
         "visibility": "conditional",
         # B / D / F / M 的文本里都写着「`salvaged` 指的是一条空壳 ⇒ 受控拒」——
         # 那一句讲的是"这条引理不算数"的读数，与上面那条（difficulty 判不判得动）分开登记：
@@ -587,7 +587,7 @@ OTHER_CATCHERS: dict[str, dict[str, object]] = {
     "candidate_tool_names": {
         "where": "tools/base.py",
         "promise": ("名字必须是真的", "会被拒"),
-        "call": ("tools/base.py:945 的候选计算", "secretary.py:124 的薄转发"),
+        "call": ("tools/base.py::candidate_tool_names 的候选计算", "secretary.py:124 的薄转发"),
         "why": "工具/动作名写错时给并列候选（`secretary.py:116` 的 docstring 逐字写着"
                "「错名的并列候选（薄转发到 tools.base.candidate_tool_names，判据只有一份）」）",
     },
@@ -641,7 +641,7 @@ NO_CALL_POINT_TODAY = {
                               "判据的行级扫描认不出反射形态，故登记在此",
     # 2026-11-07（p253）登记过 `judge_abandon_difficulty`（"方法被当参数传，行级扫描认不出"）。
     # 2026-11-22（CRIT-ALIGN）退役这一格：`_called_in_production` 现在认第三种形态
-    # （`= symbol` / `, symbol` —— 作为回调传出去），于是 `secretary_statement_meta.py:152`
+    # （`= symbol` / `, symbol` —— 作为回调传出去），于是 `secretary_statement_meta.py::StatementMetaMixin._abandon_reason_gate`
     # 的 `difficulty_judge=self.judge_abandon_difficulty` 被读成调用点。留着它会红
     # （"已经活过来了，却还登记在 NO_CALL_POINT_TODAY 里"），而且会把"接了线"说成"没人用"。
     # 那一问的职责登记见 `DUTIES["abandon_gate"]`。
@@ -749,7 +749,7 @@ def _called_in_production(symbol: str) -> list[str]:
     2. 裸调用 `symbol(` —— 例如 `from .tools.base import candidate_tool_names` 之后的直接调用。
 
     2026-11-22（CRIT-ALIGN）：第三种形态：作为回调传出去。现场是放弃闸 ——
-    `secretary_statement_meta.py:152` 把 `difficulty_judge=self.judge_abandon_difficulty`
+    `secretary_statement_meta.py::StatementMetaMixin._abandon_reason_gate` 把 `difficulty_judge=self.judge_abandon_difficulty`
     交给 `statementabandon`，由那一侧在放弃那一刻调；只认 `symbol(` 会把"接了线"
     读成"生产面没人用"。形态限定为 `= symbol` / `, symbol` / `(symbol` 且后面紧接
     `,` / `)` / `#` / 行尾（不是任意提到这个名字的地方）。

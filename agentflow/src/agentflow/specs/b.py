@@ -494,7 +494,7 @@ SPEC = AgentSpec(
             # 2026-11-28（DEDUP4）：二阶段 / 签—收录这两条义务的正文已并成 policy 的
             # `STAGE_TWO_AUTHORITY` / `SIGN_INGEST_AUTHORITY`；边界只留指针（不重抄）。
             # 「二阶段（逐个优化）」这六个字留在这里是有意的：判据
-            # `test_b_stage_two_self_drives.py::test_d2` 要求在抠掉自驱那一句之后，
+            # `test_b_stage_two_self_drives.py::test_d2_a_description_without_the_action_is_not_enough` 要求在抠掉自驱那一句之后，
             # 「描述」仍在（否则它量的不是"描述顶不上动作"）。
             "**二阶段（逐个优化）：义务、自驱入口与三步见 policy 的「二阶段（逐个优化）」"
             "那一条** —— 这一节只是指针，不重抄（快录交回那一刻它就是你的活）。",

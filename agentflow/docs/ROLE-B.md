@@ -21,7 +21,7 @@ B 把 A 交来的 `literature` 行、E/D 交来的手稿（F 的稿经 D 转到 
 | 8 | 命题线索 | 输出 | `conjectures` 行（已有行则只记 `promoted_to_statement`） | E / D / F 读 | `src/agentflow/specs/b.py::SPEC.write_set`、`src/agentflow/conjectureledger.py::register`、`src/agentflow/conjectureledger.py::_upsert` |
 | 9 | 二阶段欠账 | 输出 | `stage_two.unwashed` / `washed_count` / `next_action` | 召唤方、B 自己下一拍 | `src/agentflow/agent_b/stage_two.py::_StageTwoSelfDrive._finish`、`src/agentflow/agent_b/stage_two.py::_StageTwoSelfDrive._stage_two_self_drive` |
 
-要点：`own.run_once` 是「自动链接」的一段，不是全部 —— 第二阶段的入口是同一拍回执里的 `stage_two.unwashed`（`src/agentflow/specs/b_ingest_policy.py::STAGE_TWO_BOUNDARY`）。`statements` 的写盘不在 `agent_b/` 里：它经秘书的 `record_statement` 落行（`src/agentflow/secretary_statement_tx.py::StatementTxMixin._record_statement_tx`），通用写口直写 `statements` 会被表级闸拒（`src/agentflow/store.py::direct_write_refusal`）。
+要点：`own.run_once` 是「自动链接」的一段，不是全部 —— 第二阶段的入口是同一拍回执里的 `stage_two.unwashed`（`src/agentflow/specs/b_ingest_policy.py::STAGE_TWO_AUTHORITY`）。`statements` 的写盘不在 `agent_b/` 里：它经秘书的 `record_statement` 落行（`src/agentflow/secretary_statement_tx.py::StatementTxMixin._record_statement_tx`），通用写口直写 `statements` 会被表级闸拒（`src/agentflow/store.py::direct_write_refusal`）。
 
 ## 3. 动作面
 
@@ -43,7 +43,7 @@ B 把 A 交来的 `literature` 行、E/D 交来的手稿（F 的稿经 D 转到 
 ## 4. 职责正文要点
 
 - **duty（一句话）**：第一阶段快录（机械录入证明原文与已有的 V 签），第二阶段逐个优化是主职且自驱、不必等 M 派（`src/agentflow/specs/b_ingest_policy.py::STAGE_TWO_DUTY`）。
-- **boundary（一句话）**：没有逐字引文支撑的关系不许产出；缺命题正文或出处才拒收，缺证明不拒收（落最低等级并进待办）；`quote_verified` 三态；已拿签的稿只读，改前先开 B 号副本；快录完之后同一拍就做二阶段（`src/agentflow/specs/b.py::SPEC.brief.boundary` 起，关键 `src/agentflow/specs/b.py::SPEC.brief.boundary`、`specs/b_ingest_policy.py::STAGE_TWO_BOUNDARY`）。
+- **boundary（一句话）**：没有逐字引文支撑的关系不许产出；缺命题正文或出处才拒收，缺证明不拒收（落最低等级并进待办）；`quote_verified` 三态；已拿签的稿只读，改前先开 B 号副本；快录完之后同一拍就做二阶段（`src/agentflow/specs/b.py::SPEC.brief.boundary` 起，关键 `src/agentflow/specs/b.py::SPEC.brief.boundary`、`specs/b_ingest_policy.py::STAGE_TWO_AUTHORITY`）。
 - **policy（一句话）**：方法学五步是「先定位再登记 / 三件式 / 逐字回验三态 / 洗稿完整链 / 自检两格」；等级按凭据定不按怕不怕定，`pre_theorem` 只认 `signed`；入库前逐条判 relevance；收录是「你指定位置和格、工具按块回填」（`src/agentflow/specs/b_ingest_policy.py::B_METHOD_POLICY`、`src/agentflow/specs/b.py::SPEC.brief.policy` 起，关键 `src/agentflow/specs/b.py::SPEC.brief.policy`）。
 
 ## 5. 边界与禁令

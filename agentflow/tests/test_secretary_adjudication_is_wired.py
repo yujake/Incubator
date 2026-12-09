@@ -579,7 +579,7 @@ def test_no_construction_site_forgets_the_seam_again():
     ## 改前红（本护栏在改前的那棵树上是什么读数）
 
     改前被点名的五处（把 `src/agentflow` 换成改前的树，`_assembly_sites` 的读数）：
-    `tools/table_tools.py:923`、`tools/table_tools.py:1780`、`conductor.py::Conductor.__init__`、
+    `tools/table_tools.py` 的 923 / 1780 行（改前树）、`conductor.py::Conductor.__init__`、
     `agent_b/core.py:124`（`for_role("B", …)`）、`tools/conductor_tools.py:1487`
     （`for_role_as` 那一支）—— 全部没带 `seam=`。
 

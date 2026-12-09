@@ -115,7 +115,7 @@ def test_entry_point_survives_gbk(
         made = sorted(n for n in ("data", "library", "work") if (cwd / n).exists())
         assert not made, (
             f"{label} 是只读普查，却在它的工作区 {cwd} 上建出了 {made} —— "
-            "`cmd_tools` 的口径是「不读不写工作区文件」（cli.py:1179）")
+            "`cmd_tools` 的口径是「不读不写工作区文件」（`cli.py::cmd_tools`）")
     if p.returncode == 1:
         # `1` 是"查过了、发现问题"。判据不是"输出里有某个词"，而是"它张嘴说了话" ——
         # 崩溃换来的 1 往往一个字都没打出来（或只打了 Traceback，上一行已经拦住了）。

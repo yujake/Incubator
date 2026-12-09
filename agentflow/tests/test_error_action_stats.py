@@ -93,7 +93,7 @@ def _fixture_workspace(root: pathlib.Path) -> pathlib.Path:
               detail="relations 行校验失败：concept_ids 声明为集合但未升序去重：['000003', '000002']"),
     ])
     _write_sessions(root, [
-        # ④ 工具面没有这件工具（真机原文，见 `tools/base.py:802`）
+        # ④ 工具面没有这件工具（真机原文，见 `tools/base.py::ToolRegistry.call` 的 `unknown_tool` 一支）
         {"kind": "agent_step", "role": "C", "index": 7, "shape": "tool",
          "payload": {"name": "analysis.register_conjecture"},
          "result": {"tool": "analysis.register_conjecture", "ok": False,

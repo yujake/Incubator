@@ -243,7 +243,7 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
     # pending 6 行已认领、行上 `reviewed_by_proof["2"]=true`）。
     #
     # 只在"在册台账没有一行盖住现行这一份"时并：两处都有同一份正文时以正本为准
-    # （`tests/test_review_standing_reads_the_pending_sign.py::test_e` 钉着这一档）。
+    # （`tests/test_review_standing_reads_the_pending_sign.py::test_e_the_register_ledger_wins_over_pending` 钉着这一档）。
     # 三态：一行都没认到、而 pending 目录里有读不出来的行 ⇒ 那一行可能藏着签，
     # 记"没查成"（`checked=False`），不折成"没复核"；已认到签 ⇒ 坏行不连坐。
     claimed_added = 0

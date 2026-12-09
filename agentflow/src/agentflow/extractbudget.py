@@ -192,7 +192,7 @@ PROGRESS_KIND: str = "agent_tool_progress"
 
 #: 上一次「进度没写进本趟会话」的原因（空串 = 没出过问题）。
 #:
-#: 与 `sessions.append_hook_problem()` 同一条纪律（`sessions.py:118`）：旁路坏掉不许
+#: 与 `sessions.append_hook_problem()` 同一条纪律（`sessions.py::append_hook_problem`）：旁路坏掉不许
 #: 把这一趟带坏，但也不许静默 —— "写不成"要在读数上留一格，否则"进度丢了"与
 #: "本来就没有进度"在盘上长得一样。只留最近一条：这是"最近一次写没写成"的读数，
 #: 不是一份日志（日志归会话事件）。

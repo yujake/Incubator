@@ -258,7 +258,7 @@ def test_the_toolchain_line_says_to_pass_mathlib_when_the_probe_says_it_works(
     # 与口径段的「没查成」打架（真机 §89/§101：照「可用」去 import，落
     # `import_unavailable`）。现在两段共用同一句（`mathlib_write_line`），所以这一条
     # 改钉「事实段与口径段的 Mathlib 行逐字相同」：谁再在某一侧单独写一句，这里就红。
-    # 三档逐档 + 11 个角色的渲染面由 `tests/test_fix3holes_three_holes.py::test_a` 量。
+    # 三档逐档 + 11 个角色的渲染面由 `tests/test_fix3holes_three_holes.py::test_a_mathlib_tier_line_is_verbatim_everywhere` 量。
     def _mathlib_lines(rendered: str) -> list[str]:
         return [ln for ln in rendered.splitlines() if ln.startswith("- Mathlib：")]
 

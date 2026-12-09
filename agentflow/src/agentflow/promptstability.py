@@ -121,11 +121,11 @@ DYNAMIC_SECTION_WHITELIST: frozenset[str] = frozenset()
 #:   `{{summoned_by}}` / `{{task_id}}` / `{{depth}}` / `{{parent_task_id}}` / `{{children}}`；
 #:   `TASK_FRAME`（段序 4200）含 `{{task}}` / `{{inbox}}` / `{{board}}` / `{{user_replies}}` /
 #:   `{{notebook}}` / `{{budget_left}}`；`WORKSPACE_FACTS`（段序 10000）含 `{{workspace_root}}`。
-#: - 值那一侧在 `agent_loop.run` 的 `facts = dict(...)`（`agent_loop.py:3610`）算一次，
+#: - 值那一侧在 `agent_loop.run` 的 `facts = dict(...)`（`agent_loop.py::AgentLoop.run`）算一次，
 #:   凡"这一次运行的事实"都在这张表里被重新算 ⇒ 它们都是"另一段前缀"。
 #: - 现在的载体：每步会变的两格仍在 `_prompt` 尾部现读（`agent_loop.py:3106-3112`）；
 #:   其余十三格在开场那一条 user 消息里（`agent_loop._opening_transcript`，
-#:   `agent_loop.py:886`）—— 那是消息，不是前缀：换一趟活换的是消息，前缀照旧。
+#:   `agent_loop.py::_opening_transcript`）—— 那是消息，不是前缀：换一趟活换的是消息，前缀照旧。
 #:
 #: 加一格之前先问：换一趟活它会不会变？ 会 ⇒ 登记在这里（并在 user 消息里
 #: 真写出来，否则就是"信息被删"）；不会 ⇒ 留在 system，它是可复用的前缀。
@@ -148,16 +148,16 @@ STEP_VOLATILE_FACTS: Mapping[str, str] = {
         "这一步刚写进去的笔记下一步就该读得到 ⇒ 每一步都可能不同。"
     ),
     "task": (
-        "`AGENT_LOOP.run` 的入参 `task`（`agent_loop.py:3610` 的 `facts` 里那一格）⇒ "
+        "`AGENT_LOOP.run` 的入参 `task`（`agent_loop.py::AgentLoop.run` 的 `facts` 里那一格）⇒ "
         "换一趟活就换一份正文；它在 system 里（`AGENT_IDENTITY`/`TASK_FRAME`）时，"
         "两份不同的活的公共前缀从第一个字符起就是 0。"
     ),
     "task_id": (
-        "`AgentLoop.run(my_task_id=…)`（`agent_loop.py:3610`）：台账号每趟都新发一个 ⇒ "
+        "`AgentLoop.run(my_task_id=…)`（`agent_loop.py::AgentLoop.run`）：台账号每趟都新发一个 ⇒ "
         "改前它在 `AGENT_IDENTITY` 里，实测第 95 个字符就分家。"
     ),
     "depth": (
-        "`AgentLoop.run(depth=…)`（`agent_loop.py:3610`）：同一个角色可能被顶层唤起"
+        "`AgentLoop.run(depth=…)`（`agent_loop.py::AgentLoop.run`）：同一个角色可能被顶层唤起"
         "（1）也可能被父代理唤起（2..N）⇒ 跨趟会变。"
     ),
     "parent_task_id": (
@@ -165,7 +165,7 @@ STEP_VOLATILE_FACTS: Mapping[str, str] = {
         "顶层发起时是空串（渲染成一句缺省）。"
     ),
     "summoned_by": (
-        "`AgentLoop.run(summoned_by=…)`（`agent_loop.py:3610`）：同一角色这次被用户唤起、"
+        "`AgentLoop.run(summoned_by=…)`（`agent_loop.py::AgentLoop.run`）：同一角色这次被用户唤起、"
         "下次被 M 唤起 ⇒ 跨趟会变。"
     ),
     "children": (
@@ -181,7 +181,7 @@ STEP_VOLATILE_FACTS: Mapping[str, str] = {
         "旧的会被窗口挤掉），且在 system 里时它把「这一趟听到什么」编进了前缀。"
     ),
     "user_replies": (
-        "`userio.read_replies`（`agent_loop.py:3566` 经 `AP.user_replies_digest`）："
+        "`userio.read_replies`（`agent_loop.py::AgentLoop.run` 经 `AP.user_replies_digest`）："
         "用户答过的问题是盘上的活账 ⇒ 换一趟活一般就多/少了回答。"
     ),
     "workspace_root": (
@@ -441,7 +441,7 @@ def _section_inputs(assembly: PK.Assembly, section: PK.Section,
                     ) -> tuple[str, dict[str, str]]:
     """一段的"输入面"：模板文本 + 它引用的变量在这次装配里的值。
 
-    为什么比这两样而不是比渲染结果：渲染就是 `插值(模板, 变量)`（`promptkit.py:271-281`），
+    为什么比这两样而不是比渲染结果：渲染就是 `插值(模板, 变量)`（`promptkit.py::_interpolate`），
     于是「渲染结果不同」⟺「模板不同 或 某个被引用变量的值不同」。比输入面能
     点名是哪一段变了；比渲染结果只能知道"整份提示词变了"。
     （唯一的例外是"模板是可调用对象、它读了外部状态"：那种段由逐字节判据兜底。）

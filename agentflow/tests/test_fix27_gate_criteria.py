@@ -255,7 +255,7 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 副本来源读口），逐行带处置与理由；同时收掉一条已接线的 grade_index。227 → 230。
     # 2026-12-02 收口路 B（`#105b` 全量 32 red 的登记簇）按现盘重钉份数：`cache_reading`
     # （`webui/readers.py:5568` 真调）与 `refresh_acceptance_numbers`（`tools/doc_tools.py:3360` /
-    # `tools/fs_tools.py:2966` 真调）两条已有生产读者 ⇒ 各收一行；新模块 `litmd.py` 的只读半
+    # `tools/fs_tools.py::_refresh_acceptance_table` 真调）两条已有生产读者 ⇒ 各收一行；新模块 `litmd.py` 的只读半
     # `lit_md_reading` 生产零读者 ⇒ 补 1 行。233 → 232。核对面（逐条处置/理由、
     # `ALL_PROBLEM_KINDS` 必须不在）一格未动 —— 变的只是"盘上有几条"，不是判据强度。
     # 2026-12-06：`PREFIX_OF_TABLE` 已接线（依赖面兜底读它）⇒ 按台账规则删掉那一行，232 → 231。

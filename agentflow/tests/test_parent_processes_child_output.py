@@ -47,7 +47,7 @@ LOOPS: dict[tuple[str, str], dict[str, Any]] = {("D", ""): {}, ("F", ""): {}}
 #:
 #: 2026-11-23（REAL-FIX-6 ②）：改前是 `reports/attack-1.md` —— 而 `reports/` 自
 #: 2026-11-22 起是「退役目录」：`fs_tools._reserved_refusal` 的 `reports_is_retired`
-#: 受控拒（`src/agentflow/tools/fs_tools.py:313-322` 的 `_RESERVED_DIR`；拒信逐字
+#: 受控拒（`src/agentflow/tools/fs_tools.py::_RESERVED_DIR`；拒信逐字
 #: 「这个目录已退役（2026-11-22 业主裁定）…出路三条：草稿写 `work/<你的角色>/`、
 #: 正文写 `manuscripts/<你的角色>/`、记录型内容进表」）。于是子代理那一笔 `fs.write`
 #: 零字节落盘、父的 `fs.read` 也读不到 ⇒ 判据的指称对象根本不在了（实测见
