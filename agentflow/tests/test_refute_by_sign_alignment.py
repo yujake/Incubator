@@ -88,20 +88,30 @@ OTHER_BODY = "另一份证伪论证：反例取 n=1（1 不是偶数），故 00
 DRAFT_REL = "manuscripts/B/b-proof-000001.md"
 OTHER_REL = "manuscripts/B/b-proof-000002.md"
 
-#: 三份冻结面的"本批（p364）应有字节"。2026-11-29/30 这一批抬了版并重冻（收口
+#: 三份冻结面的"本批（p369）应有字节"。2026-11-29/30 这一批抬了版并重冻（收口
 #: 六条修法 + 工具面/提示词口径）：这份表随重冻一起改到现值 —— 它钉的是"重冻后的
 #: 字节不再漂"，不是"本批一个字节没动"（后者在抬版那一批里本来就不可能成立）。
 #: 重冻是单独一次、人逐格看过的动作；谁再改产品面就必须同时改这三格并写清理由。
 #: 2026-12-01（修路）：读数文件里三趟 `--cap-usd 0.3` 的探针违反 `prompt_cache_warm`
 #: 的 0.10 上限判据 ⇒ 删掉它们（原文存 `temp/fix-p364/removed_warm_runs.json`），
 #: 并按 0.10 重跑关档一档取得新摘要 ⇒ 这一格重钉；另两格未动。
+#: 2026-12-09（p369 重冻）：13090cd6（E 撤销，p368 → p369）把三份一起重落了 ——
+#: `prompt_cache_warm.json` 两档按 p369 重跑（末两行 prompt_version=p369）、
+#: `agent_surface_snapshot.json` / `tool_surface_snapshot.json` 同步重冻。
+#: 旧值：bf128b57…（97a93cd2 的 p368 暖场）/ e83ab7d4…（534ae7d6 的 agent 面）/
+#: e9e55a0c…（同期的 tool 面）。本表钉的是"重冻后的字节不再漂"。
+#: 另：189a501a 与 b2352d21 给 `verify.verify_proof` 的 kind / reason 词表加了
+#: sha_in_flight / sign_claimed / statement_scope_retracted，而 tool 快照的
+#: `returns` 是按这两个词表现拼的 ⇒ `test_tool_surface_snapshot` 红。那是一次
+#: 该由 lead 统一做的重冻（`test_fix27_gate_criteria` 的 FROZEN_PINS 守着），
+#: 本表只钉现盘字节，不替它重冻。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "1bf574cd1c6f0861e547ee3b943233032f1cecd5957b1ba858d5067820c86afd",
+        "dd0fc4e7ba2de1741bfae7fe4a9a59667ca8b697f1ca09af3d488e3419ae6ec1",
     "tests/golden/agent_surface_snapshot.json":
-        "4b1b18c9520db4775e7ab5adb1b0dc0bd7f8f93ff7d9dbba1c1f5fd9c7f49c44",
+        "d06ad2f560dc894bc641588bf9327c62264a68045cfc47e714ef4545bb495ec2",
     "tests/golden/tool_surface_snapshot.json":
-        "51a60a8701f5ab7078b751d1d618dd999acb6d1764bc3322a2940e3b29ab57f5",
+        "0d89530685284d29ccc446d1e2b9146ca127bb6ff07ee9c21ce1dff24e065fc2",
 }
 
 
@@ -462,7 +472,7 @@ def test_f_a_refuted_row_can_still_carry_a_refutation_manuscript(
 
 
 def test_g_the_version_pins_and_the_frozen_artifacts_are_consistent(tmp_path):
-    """g：版本五件套自洽，三份冻结面逐字节钉在本批（p364）重冻后的那一版。
+    """g：版本五件套自洽，三份冻结面逐字节钉在本批（p369）重冻后的那一版。
 
     改前这一条钉的是「本路不抬版、冻结面一个字节没动」（`PROMPT_VERSION` 仍 p364、
     现场 B 摘要 ≠ 冻结值）。2026-11-29/30 的收口批按业主口径抬了版并重冻
@@ -480,7 +490,7 @@ def test_g_the_version_pins_and_the_frozen_artifacts_are_consistent(tmp_path):
     for rel, want in _VERSION_ARTIFACTS.items():
         got = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         assert got == want, (
-            f"{rel} 与 p364 重冻那一版不一致（{got} != {want}）—— "
+            f"{rel} 与 p369 重冻那一版不一致（{got} != {want}）—— "
             "改了产品面/重冻了三份读数就必须同步这张表并写清理由")
 
 
