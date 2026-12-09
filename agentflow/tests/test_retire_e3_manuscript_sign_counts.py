@@ -19,7 +19,7 @@
 | ② | 在册那一路不降、也不重复计：册行 + 同一份稿 ⇒ 仍是 1、`both=1` | 册行的签抽掉 ⇒ 0 |
 | ③ | 稿有、没签 ⇒ 不算，`unsigned` 点名缺的是哪一版正文 | —— |
 | ④ | 签有、稿找不到 ⇒ 不算，`sign_without_manuscript` 点名 | —— |
-| ⑤ | 签过之后又被判「有毛病」⇒ 不算（后来的否决盖过更早的成立） | 把那一条改成「成立」⇒ 回到 1 |
+| ⑤ | 签后 fault（病态）⇒ 不算：签已被撤，复算口按 `sign_then_fault` 拒认（旧 `superseded` 桶不再接这一条） | 摘掉撤签 / 病态读口 / 轴读法三层覆盖 ⇒ 回到 1（反真空）；后来那条读成「成立」⇒ 仍是 1 |
 | ⑥ | 签文件读不成 ⇒ `_leg_reading` 抛（验收行 `unreadable`、绝不是 0 / pass） | —— |
 
 全部 tmp 工作区、零模型调用（签走 `_credential_fixture.issue_credential` 的真写口：
@@ -37,6 +37,7 @@ from conftest import TS, sync_counters
 from agentflow import closing as CL
 from agentflow import proofregistry as PR
 from agentflow import verifications as VR
+from agentflow import vsigns as VS
 from agentflow.store import Store
 
 #: 被签的那一段正文（`## 证明` 小节的正文；与 V 签的 sha 是同一把尺）。
@@ -240,7 +241,29 @@ def test_a_sign_pointing_at_a_missing_manuscript_does_not_count(tmp_path: pathli
 
 def test_a_sign_superseded_by_a_later_rejection_does_not_count(
         tmp_path: pathlib.Path):
-    """⑤ 同一份正文上「先成立、后有毛病」⇒ 不算（`review_standing` 的同一条纪律）。
+    """⑤ 同一份正文上「先成立、后有毛病」⇒ 不算（旧事实迁移：`superseded` 桶 →
+    `sign_then_fault` 病态）。
+
+    ## 旧事实 → 新口径 → 改为量什么
+
+    旧事实：这一签在复算上是通的，只在最后一步被「后来的否决盖过更早的成立」挤进
+    `manuscript_sign.superseded` 桶；改前这条用例量的就是那个桶（`superseded` 里
+    逐条点名这一份稿）。
+
+    新口径（2026-12-09 业主：「sign then fault 是病态的」）：fault 落盘那一刻，同 sha
+    的签就被标 `withdrawn`（`vsigns.withdraw_sign_for_fault`：留证不删文件），复算口
+    再按 `sign_pathology` 的 `sign_then_fault` 拦一次 ⇒ 这一签到不了「后来的否决
+    盖过更早的成立」那一步就复算不上，落进 `unbacked`。旧事实「这一条写进
+    `superseded` 桶」在新口径下不存在（那个桶只剩历史盘 / 未撤签盘的兜底）⇒
+    改为量 Y：
+
+      Y① `manuscript_sign.unbacked` 里就是这一份稿，`why` 带 `sign_then_fault` 与
+          撤回证据（`why_not` 的前缀也是 `[unbacked]`）；
+      Y② 签的合成读口 `sign_pathology(...).state == "sign_then_fault"`
+          （不是 `signed`、也不是 `unsigned`；`credential_reading` 的 `code` 同一档）。
+
+    「不计入」的语义一个字节不丢：`got == 0`、`counted_total == 0` —— 签被后到的否决
+    覆盖后不算已签、也就不算已审。
 
     真机读数（`projects/lp-ball-12`）：`manuscripts/F/f-proof-000004.md` 于 05:18:58 拿到
     「成立 3/3」，05:21:57 的 `u-000045` 又判了「有毛病」。旧签不是免死金牌 ——
@@ -258,11 +281,77 @@ def test_a_sign_superseded_by_a_later_rejection_does_not_count(
 
     got, detail = _reading(st)
 
+    # ---- 不计入（旧语义保留）：这一签被后到的否决覆盖后不许再算「造」。
     assert got == 0, detail
     ms = detail["manuscript_sign"]
     assert ms["counted_total"] == 0, ms
-    assert [x["path"] for x in ms["superseded"]] == ["manuscripts/F/f-proof-000000.md"], ms
-    assert any("后来的否决" in w for w in detail["why_not"]), detail["why_not"]
+
+    # ---- 新事实①：落到 `unbacked`（复算口按 sign_then_fault 拒认），不再是 `superseded`。
+    assert [x["path"] for x in ms["unbacked"]] == ["manuscripts/F/f-proof-000000.md"], ms
+    why = str(ms["unbacked"][0].get("why") or "")
+    assert "sign_then_fault" in why and "撤回" in why, why
+    assert ms["superseded"] == [], (
+        "旧事实（这一条写进 superseded 桶）在新口径下不该再出现", ms)
+    assert detail["why_not"] and detail["why_not"][0].startswith("[unbacked]"), \
+        detail["why_not"]
+
+    # ---- 新事实②：签的合成读口把它读成病态（不是 signed，也不是 unsigned）。
+    sha = PR.proof_sha(BODY)
+    patho = VS.sign_pathology(str(tmp_path), sha)
+    assert patho["state"] == "sign_then_fault", patho
+    assert patho["pathological"] is True and patho["already_withdrawn"] is True, patho
+    cred = VS.credential_reading(str(tmp_path), sha)
+    assert cred["sign_then_fault"] is True and cred["recomputable"] is False, cred
+    assert cred["code"] == "sign_then_fault", cred
+    # 撤签是留证不是删文件：签文件还在盘上，带 withdrawn 与晚 fault 的理由码。
+    doc = json.loads(VS.sign_path(str(tmp_path), sha).read_text(encoding="utf-8"))
+    assert doc.get("withdrawn") is True, doc
+    assert str(doc.get("withdrawn_reason") or "").startswith("late_fault#"), doc
+
+
+def test_the_later_rejection_covers_the_sign_only_through_the_three_layers(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
+    """⑤ 的反真空：把「后到的否决盖过更早的成立」那三层覆盖逻辑全摘掉 ⇒ 同一签读回 1。
+
+    覆盖这一签的现在是三层（任留一层，这一签都仍不计入 —— 所以必须一次摘三层）：
+
+    1. 写侧撤签 `vsigns.withdraw_sign_for_fault`：fault 落盘那一刻把同 sha 的签标
+       `withdrawn`（`_recomputable` 见 `withdrawn` 就直接判复算不上）；
+    2. 读侧病态合成 `verifications.sign_then_fault_scar`：复算口按 `sign_then_fault`
+       再拦一次（对付「签文件还没标 withdrawn」的历史盘）；
+    3. 轴读法 `verifications.ledger_axis`：判「后来那一行是不是 fault」的唯一口径
+       —— 旧 `superseded` 分支与第 2 层都读它。
+
+    三层摘掉 ⇒ 同一份盘上证据读回 `got == 1`、进 `counted`。这一条守的是：⑤ 的 0 不是
+    真空（不是「盘上没签」、也不是「签本来就复算不上」），而是这三层把它按住的。
+    """
+    st = _ws(tmp_path)
+    _signed_manuscript(tmp_path)
+    # 先摘写侧那一层：签文件不标 withdrawn，后两层才有东西可拦。
+    monkeypatch.setattr(VS, "withdraw_sign_for_fault",
+                        lambda *a, **kw: {"checked": True, "found": True,
+                                          "written": False, "already": False,
+                                          "why": "反真空：撤签被摘掉"})
+    monkeypatch.setattr(VR, "sign_then_fault_scar",
+                        lambda *a, **kw: {"checked": True, "found": False,
+                                          "blocker": "", "already_withdrawn": False,
+                                          "why": "反真空：病态合成读口被摘掉"})
+    monkeypatch.setattr(VR, "ledger_axis", lambda *a, **kw: "clean")
+    VR.record_verification(
+        str(tmp_path), statement_id="000000", proof_text=BODY,
+        verdict={"verdict": "有毛病", "findings": [{"kind": "断点", "level": "error",
+                                                    "step": 2, "detail": "第二步不成立"}]},
+        secretary_judge={"axis": "fault", "checked": True, "reason": "夹具：判有毛病"},
+        flip=False, review_call="call-2", review_pass=1)
+
+    got, detail = _reading(st)
+
+    assert got == 1, (
+        "三层覆盖逻辑都摘掉之后这一签仍不计入 ⇒ ⑤ 的 0 不是它们给的", detail)
+    ms = detail["manuscript_sign"]
+    assert ms["counted_total"] == 1, ms
+    assert [x["path"] for x in ms["counted"]] == ["manuscripts/F/f-proof-000000.md"], ms
+    assert ms["unbacked"] == [] and ms["superseded"] == [], ms
 
 
 def test_a_later_positive_review_keeps_the_sign_standing(tmp_path: pathlib.Path):
