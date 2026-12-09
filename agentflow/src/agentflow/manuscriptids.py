@@ -449,10 +449,13 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
             fresh = {"owner": who, "role": str(role or ""),
                      # 本笔没有 task 号（直调）时保留上一笔的号：归属不因一次直调而消失。
                      "task_id": mine_task or held_task,
-                     # 实例身份三格（K1/K2）：`instance` 是规范标签、`attributed` 是
-                     # 「真的归因了吗」、`identity_conflict` 是未归因的原因（空串 = 没有
-                     # 冲突）。老行没有这三格时读侧按「未记」处理（新键不改旧键）。
-                     "instance": str(instance or dict(identity or {}).get("instance") or ""),
+                     # 实例身份三格（K1/K2）：`instance` 放绝对编码（台账号）——
+                     # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用
+                     # 绝对编码」；名册名 / 召唤标签移到 `roster_name` 展示格，只给人读。
+                     # `attributed` 是「真的归因了吗」、`identity_conflict` 是未归因的
+                     # 原因（空串 = 没有冲突）。老行没有这几格时读侧按「未记」处理。
+                     "instance": str(mine_task or ""),
+                     "roster_name": str(instance or dict(identity or {}).get("instance") or ""),
                      "attributed": bool(dict(identity or {}).get("attributed", False)),
                      "identity_conflict": str(dict(identity or {}).get("conflict") or ""),
                      #: 稿身份三格（K17）：这一笔登记的是哪一版 / 哪一族 / 落到哪条命题。
@@ -561,6 +564,7 @@ def write_claim_conflicts(root: Any) -> dict[str, Any]:
                      "task_id": str(holder.get("task_id") or ""),
                      "owner": str(holder.get("owner") or ""),
                      "instance": str(holder.get("instance") or ""),
+                     "roster_name": str(holder.get("roster_name") or ""),
                      "conflict": conflict,
                      "at": str(holder.get("at") or "")})
     rows.sort(key=lambda r: (r["rel"], r["task_id"]))

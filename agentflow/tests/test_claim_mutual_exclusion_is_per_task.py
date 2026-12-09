@@ -124,7 +124,10 @@ def test_identity_conflict_is_a_readable_reading(tmp_path: pathlib.Path) -> None
     assert reading["count"] == 2, reading
     assert {r["task_id"] for r in reading["rows"]} == {TASK_ONE, TASK_TWO}, reading
     assert {r["owner"] for r in reading["rows"]} == {"agent-F-F2"}, reading
-    assert all(str(r.get("instance") or "") for r in reading["rows"]), reading
+    # 2026-12-09（业主「凡是要识别产物归属哪个实例的地方都要用绝对编码」）：
+    # `instance` 放绝对编码（台账号），名册名在 `roster_name` 展示格。
+    assert {r["instance"] for r in reading["rows"]} == {TASK_ONE, TASK_TWO}, reading
+    assert {r["roster_name"] for r in reading["rows"]} == {"F2"}, reading
     assert all("名册名" in r["conflict"] for r in reading["rows"]), reading
 
 
