@@ -2789,6 +2789,20 @@ def _clock_event_payload(fired: Any, deferred: Any, errors: Any) -> dict[str, An
 PARK_SLICE_MIN_SEC: float = 0.5
 PARK_SLICE_MAX_SEC: float = 300.0
 
+#: 「等谁」的唤醒连着几拍都没有可做的事 ⇒ 受控收口（不再一拍接一拍地空转）。
+#:
+#: 现场（2026-12-09，真机 `projects/my-research-1`）：19:21 的 M（pid 25744）卡在唤醒趟，
+#: CPU 800 秒、5 分钟没有读写，却一直占着 `loop_already_running` 那把循环锁；停掉它才能
+#: 起下一趟 M。唤醒的内容已经进了上下文，第三支按设计"这一拍不调模型、下一拍再问"；
+#: 但如果盘上一直有新的"等谁"唤醒、而每一步都无事可做，这一支就一拍接一拍地跳过模型、
+#: 既不出结果也不上锁的出口。三拍是个小上限：第一拍按原口径跳过模型，第二、三拍仍给
+#: 盘上的新事实一个机会；第三拍仍然无事可做 ⇒ 以 `final` 受控收口（不是挂机、不是交差）。
+#:
+#: 为什么不是"第一拍就收口"：`tests/test_park_is_a_real_stop.py` 的第 4 条钉的是
+#: "被叫醒那一拍不调模型、下一拍照常问" —— 第一拍就收口会把那条口径改掉。上限只落在
+#: "连续三拍都没有可做的事"这个更窄的形态上。
+IDLE_WAKE_LIMIT: int = 3
+
 #: 挂机期间多久看一次停机开关（秒）：这一拍里每一片的上限，也是"叫停之后这一趟多久
 #: 收工"那个数的来源（Q21，2026-10-26）。
 #:
@@ -10459,11 +10473,42 @@ class AgentLoop:
         elif wakes["park"] and not wakes["timed"]:
             # ③ 这一拍消费到的是"等谁"的唤醒：内容已进上下文，下一拍再问
             reason = str(wakes["park"][-1].get("woke_reason") or "")
-            out.update(skip_model=True, decision="woke", woke_reason=reason,
-                       reason="这一拍消费到的是等谁的唤醒：内容已进上下文，下一拍再问")
-            run.park["woke_turns"] = int(run.park.get("woke_turns") or 0) + 1
-            run.park["skip_calls"] = int(run.park.get("skip_calls") or 0) + 1
-            run.park["woke_reasons"] = list(run.park.get("woke_reasons") or []) + [reason]
+            # ---- 无事可做的唤醒趟要收口（2026-12-09，真机 my-research-1）----
+            #
+            # 第三支按设计"这一拍不调模型、下一拍再问"。但若盘上一直有新的"等谁"唤醒、
+            # 而每一拍都没有可做的事，这一支就一拍接一拍地跳过模型：不落结果、不睡、
+            # 循环锁一直被占着。计数只数"这一拍除了唤醒本身什么都没有"的那些拍；
+            # 到 `IDLE_WAKE_LIMIT` 就以 `final` 受控收口（`run()` 那一支 break 并收行）。
+            other_delivered = (int(work.get("delivered") or 0)
+                               - len(mailbox.get("wake_ids") or ()))
+            manuscripts = dict(work.get("manuscripts") or {})
+            idle_worth = (other_delivered <= 0
+                          and not work.get("items")
+                          and not int(manuscripts.get("count") or 0)
+                          and not ((mailbox.get("children") or {}).get("settled") or ())
+                          and not parked["count"] and not pending_timers
+                          and not want.get("waiting") and not research.get("pending"))
+            if idle_worth:
+                try:
+                    idle_worth = not self._children_running()
+                except Exception:  # noqa: BLE001 —— 读不成按"有孩子在跑"处置（不误收口）
+                    idle_worth = False
+            streak = (int(run.park.get("idle_wake_streak") or 0) + 1) if idle_worth else 0
+            run.park["idle_wake_streak"] = streak
+            if idle_worth and streak >= IDLE_WAKE_LIMIT:
+                out.update(
+                    skip_model=True, decision="idle", woke_reason=reason,
+                    reason=(f"连续 {streak} 拍只消费到「等谁」的唤醒，而没有新投递、"
+                            "没有未消项、没有在等谁、没有计时器、研究也尽了 ⇒ "
+                            "受控收口（不挂机、不空转、不占着循环锁）"))
+                run.park["idle_wake_exit"] = True
+                run.park["skip_calls"] = int(run.park.get("skip_calls") or 0) + 1
+            else:
+                out.update(skip_model=True, decision="woke", woke_reason=reason,
+                           reason="这一拍消费到的是等谁的唤醒：内容已进上下文，下一拍再问")
+                run.park["woke_turns"] = int(run.park.get("woke_turns") or 0) + 1
+                run.park["skip_calls"] = int(run.park.get("skip_calls") or 0) + 1
+                run.park["woke_reasons"] = list(run.park.get("woke_reasons") or []) + [reason]
         elif back.get("owed") and not work.get("busy"):
             # ③b 返场：第 ③ 支与第 ④ 支的结论都从这一处判据取（`_return_reading`）。
             # 这一拍之所以"不是无事可做"只有两种来路：这一批是我这一趟刚派出去、此刻还在
@@ -10511,6 +10556,9 @@ class AgentLoop:
             # ⑤ 有计时器在等，但手上有活 ⇒ 照常调模型（"计时器不阻塞动作"）
             out["reason"] = (f"有 {int(parked['count'])} 条计时器在后台走，但手上有活"
                              f"（{work.get('why_text')}）⇒ 照常问模型")
+        if not out["skip_model"]:
+            # 这一拍真的问模型了 ⇒ "连续无事可做"的计数清零（只数连着的那几拍）。
+            run.park["idle_wake_streak"] = 0
         # ---- 回模型那一拍：把"等待任意计时器返回"那条意图撤掉（业主 2026-10-27 第三条）
         #
         # 那个意图是一个显式动作（「直到它认为无事可做时，可启动计时器等待任意计时器返回」），
@@ -13002,6 +13050,25 @@ class AgentLoop:
                 # `parked_steps=3 / parked_calls=3`，见 `docs/WIRING-AUDIT-2026-10-27.md`）。
                 # 判定只在 `_park_gate` 一处，这里只消费它的结论。
                 park = self._park_gate(step=step, run=run, mailbox=mailbox)
+                if str(park.get("decision") or "") == "idle":
+                    # ---- 唤醒趟无事可做 ⇒ 受控收口（2026-12-09，真机 my-research-1）----
+                    #
+                    # 不挂机（那会把循环锁继续吃在"等下一拍"上）、不交差（无事可做不等于
+                    # 这件事做完了）、也不空转：以 `final` 收口，`run_role` 的收行闭包
+                    # 把顶趟那一行写成终态。判据在 `_park_gate` 第 ③ 支（连续
+                    # `IDLE_WAKE_LIMIT` 拍只消费到"等谁"的唤醒且没有别的事）。
+                    streak = int(run.park.get("idle_wake_streak") or 0)
+                    run.stop_reason = "final"
+                    run.final = (
+                        f"唤醒回合没有可做的事：连续 {streak} 拍只消费到「等谁」的唤醒，"
+                        "而没有新投递、没有未消的板项、没有在等谁、没有计时器、研究也尽了 "
+                        "⇒ 受控收口（不挂机、不空转；不是把这件事做完了）")
+                    SS.append(self.session_root, {
+                        "kind": "agent_note", "role": self.role,
+                        "task_id": str(self.my_task_id or ""), "step": int(step),
+                        "note": run.final, "idle_wake_streak": streak,
+                    }, sid=self.sid)
+                    break
                 if str(park.get("decision") or "") == "handoff":
                     # ---- 交差（业主 2026-10-27 第四条）：无事可做且无计时器 ⇒
                     # 向父代理报告，父代理把它记为静默。位置必须在 `ask_step` 之前：
