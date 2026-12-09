@@ -10,6 +10,7 @@ from .. import exhaustionreport as _ER
 from .. import identity as _IDENTITY
 from .. import numericproof as _NP
 from .. import obligations as _OBL
+from .. import pathhints as _PH
 from .. import programpaths as _PP
 from .. import rowscope as _RS
 from .. import verifications as VR
@@ -422,7 +423,14 @@ class _RunExperiment:
             if _renamed_from:
                 path = self._resolve(_renamed_from)
         if not path.is_file():
-            raise _before_run(f"脚本不存在：{script_path!r}（解析为 {path}）")
+            # 脚本名幻觉的真机现场（12-08 共 12 条，E 侧）：拿 `code/exp/<没写过>.py`
+            # 来跑。拒信只说"不存在"时下一拍还是同一个猜法 —— 这里把程序目录里真实
+            # 的脚本名与 `fs.list` 的调用一并给出（判据本体在 `pathhints.disk_hint`，
+            # `fs.read` / `fs.list` / `fs.search` 那三处用的是同一份）。
+            raise _before_run(f"脚本不存在：{script_path!r}（解析为 {path}）。"
+                              + _PH.disk_hint(self.workspace_root, path)
+                              + "落到上面某个真实脚本再重交："
+                              "verify.run_experiment(..., script_path=\"code/exp/<那份>\")")
         _src_rel = _relpath(path, self.workspace_root)
         # ---- 程序身份：形状的唯一实现是 `programpaths`（本文件不拼一条程序路径）。
         #
