@@ -60,11 +60,15 @@ def _ws(path: pathlib.Path) -> Store:
     return st
 
 
-def _f(store: Store, actor: str = "agent-F-F1") -> AF.AgentF:
-    return AF.AgentF(store, config={"workspace_root": store.root}, actor=actor)
+def _f(store: Store, actor: str = "agent-F-F1", task_id: str = "") -> AF.AgentF:
+    ident = {"task_id": str(task_id or ""), "role": "F", "actor": actor,
+             "instance": actor.rsplit("-", 1)[-1], "attributed": bool(task_id)}
+    return AF.AgentF(store, config={"workspace_root": store.root}, actor=actor,
+                     identity=ident)
 
 
-def _seed_plan(store: Store, *, key: str, status: str, owner: str = "agent-F-F1") -> str:
+def _seed_plan(store: Store, *, key: str, status: str, owner: str = "agent-F-F1",
+               owner_task: str = "") -> str:
     """直接落一条计划行（造"已有 N 条"的现场；不经过 `create_plan` 的上限）。"""
     with store.tx("attack_plans", actor="test") as tx:
         pid = tx.alloc_id("plan")
@@ -73,7 +77,7 @@ def _seed_plan(store: Store, *, key: str, status: str, owner: str = "agent-F-F1"
             "status": status, "rounds": 0, "budget": dict(BUDGET),
             "subgoals": [], "history": [], "depth": 0,
             "best_partial": ("停下来时的最好部分结果" if status == "stalled" else ""),
-            "created_by": owner,
+            "created_by": owner, "created_by_task": owner_task,
         })
     return pid
 
@@ -190,8 +194,8 @@ def test_d_another_f_does_not_consume_this_fs_quota(tmp_path: pathlib.Path) -> N
     多个 F"正是同一批裁定的另一半，两条不能互相打架。
     """
     store = _ws(tmp_path)
-    f1 = _f(store, actor="agent-F-F1")
-    f2 = _f(store, actor="agent-F-F2")
+    f1 = _f(store, actor="agent-F-F1", task_id="t-000201")
+    f2 = _f(store, actor="agent-F-F2", task_id="t-000202")
     f1.create_plan("F1 的方向甲", "PK-F1A", budget=dict(BUDGET))
     f1.create_plan("F1 的方向乙", "PK-F1B", budget=dict(BUDGET))
     assert f1.create_plan("F1 的方向丙", "PK-F1C",
@@ -202,6 +206,7 @@ def test_d_another_f_does_not_consume_this_fs_quota(tmp_path: pathlib.Path) -> N
     row = next(r for r in store.rows("attack_plans")
                if str(r.get("plan_id")) == str(out.get("plan_id")))
     assert row["created_by"] == "agent-F-F2", row
+    assert row["created_by_task"] == "t-000202", row
 
 
 # ============================================================ e：归因
@@ -226,6 +231,7 @@ def test_e_the_default_actor_is_named_from_the_roster(tmp_path: pathlib.Path) ->
     row = next(r for r in store.rows("attack_plans")
                if str(r.get("plan_id")) == str(out.get("plan_id")))
     assert row["created_by"] == f"agent-F-{name}", (row, name)
+    assert row["created_by_task"] == child, (row, child)
 
 
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用

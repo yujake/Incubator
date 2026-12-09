@@ -35,6 +35,8 @@ class _Loop:
     def __init__(self, store: Store) -> None:
         self.store = store
         self.role = "H"
+        #: 本趟台账号（绝对编码）：2026-12-09 起审核轴同时落 `reviewer_task_id`。
+        self.my_task_id = "t-000300"
 
 
 class _Run:
@@ -76,6 +78,8 @@ def test_a_rejected_report_stamps_the_review_axis(tmp_path: pathlib.Path):
     row = _doc(store)
     assert row["review_verdict"] == "有毛病", row
     assert row["reviewed_by"] == "agent-H" and row["reviewed_at"], row
+    # 绝对编码：归属判据键是 `reviewer_task_id`，`reviewed_by` 只作展示。
+    assert row["reviewer_task_id"] == "t-000300", row
     assert "已回写" in note, note
 
 

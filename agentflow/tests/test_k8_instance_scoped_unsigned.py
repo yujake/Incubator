@@ -105,8 +105,9 @@ def _run_obj() -> Any:
                                  steps=[], handed_off=None)
 
 
-def _write_manuscript(ws: pathlib.Path, *, mid: str, instance: str) -> tuple[str, str]:
-    """一份已登记（稿头带元信息）的 f-proof 稿 + 产物台账一行（带实例）。"""
+def _write_manuscript(ws: pathlib.Path, *, mid: str, instance: str,
+                      task_id: str) -> tuple[str, str]:
+    """一份已登记（稿头带元信息）的 f-proof 稿 + 产物台账一行（带绝对编码）。"""
     rel = f"manuscripts/F/f-proof-{mid}.md"
     body = f"{BODY}（{instance} 的稿）"
     sha = PR.proof_sha(body)
@@ -124,7 +125,7 @@ def _write_manuscript(ws: pathlib.Path, *, mid: str, instance: str) -> tuple[str
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     A.record(ws, path=rel, producer=f"agent-F-{instance}", kind="f-proof-manuscript",
-             task_id="", instance=instance, at=AT, note="test:k8")
+             task_id=task_id, instance=instance, at=AT, note="test:k8")
     return rel, sha
 
 
@@ -136,7 +137,8 @@ def _two_instances(tmp_path: pathlib.Path) -> tuple[Store, Conductor, pathlib.Pa
              "F2": _child_task(cond, top, instance="F2")}
     manuscripts = {}
     for inst, mid in (("F1", "000001"), ("F2", "000002")):
-        rel, sha = _write_manuscript(ws, mid=mid, instance=inst)
+        rel, sha = _write_manuscript(ws, mid=mid, instance=inst,
+                                     task_id=tasks[inst])
         manuscripts[inst] = rel
     return st, cond, ws, tasks, manuscripts
 
@@ -164,12 +166,15 @@ def test_a_the_unsigned_manuscript_attribution_is_instance_level(tmp_path, bench
     """a2 归属读数本身：台账的 actor/instance 拆成实例标签，不是折回角色桶。"""
     from agentflow.agent_f import pending as FP
 
-    _st, _cond, ws, _tasks, manuscripts = _two_instances(tmp_path)
+    _st, _cond, ws, tasks, manuscripts = _two_instances(tmp_path)
     got = dict(FP.manuscript_producer(ws, manuscripts["F1"]))
     assert got.get("producer_role") == "F", got
+    # 2026-12-09 起 `ARTIFACTS.instance` 放的是绝对编码（名册名在 roster_name）；
+    # 判据键是 `producer_task_id`，展示格是 `producer_actor`。
     assert got.get("producer_instance") == "F1", got
     assert got.get("producer_actor") == "agent-F-F1", got
-    assert got.get("instance_source") == "artifacts.instance", got
+    assert got.get("producer_task_id") == tasks["F1"], got
+    assert got.get("instance_source") == "artifacts.roster_name", got
     # 无实例归属的那一份：不猜一个实例。
     rel = "manuscripts/F/f-proof-000009.md"
     (ws / rel).write_text("# 稿\n", encoding="utf-8")
@@ -178,14 +183,17 @@ def test_a_the_unsigned_manuscript_attribution_is_instance_level(tmp_path, bench
     old = dict(FP.manuscript_producer(ws, rel))
     assert old.get("producer_role") == "F", old
     assert old.get("producer_instance") == "", old
+    # 老台账行没有 `task_id` ⇒ 绝对编码空：归属判不了（unknown），不拿名字兜底。
+    assert old.get("producer_task_id") == "", old
 
 
 # ============================================================ e：M 的读数按实例
 def test_e_pending_reading_counts_only_the_scoped_instance(tmp_path, bench):
     """e `manuscript_unsigned` 给了实例 ⇒ 只数它的稿；M 不给 ⇒ 工作区级（2 份）。"""
-    st, _cond, _ws_, _tasks, _manuscripts = _two_instances(tmp_path)
+    st, _cond, _ws_, tasks, _manuscripts = _two_instances(tmp_path)
     for inst in ("F1", "F2"):
-        scoped = RP.pending_reading(st, role="F", instance=inst)
+        scoped = RP.pending_reading(st, role="F", instance=inst,
+                                    task_id=tasks[inst])
         counts = dict(scoped.get("counts") or {})
         assert int(counts.get("manuscript_unsigned") or 0) == 1, (inst, counts)
         gaps = {str(g.get("code") or ""): g for g in (scoped.get("gaps") or [])}
@@ -200,7 +208,7 @@ def test_e_pending_reading_counts_only_the_scoped_instance(tmp_path, bench):
 
 def test_e_a_manuscript_without_instance_is_not_counted_for_any_instance(tmp_path, bench):
     """e2 已登记但没有实例归属的稿 ⇒ 谁的 count 都不加，进 `unattributed`。"""
-    st, _cond, ws, _tasks, _manuscripts = _two_instances(tmp_path)
+    st, _cond, ws, tasks, _manuscripts = _two_instances(tmp_path)
     from agentflow.agent_f import pending as FP
 
     rel = "manuscripts/F/f-proof-000009.md"
@@ -214,12 +222,13 @@ def test_e_a_manuscript_without_instance_is_not_counted_for_any_instance(tmp_pat
         "## 依赖\n\n（自足证明。）\n"]), encoding="utf-8")
     A.record(ws, path=rel, producer="F", kind="f-proof-manuscript", at=AT,
              note="test:k8-unattributed")
-    scoped = dict(FP.unsubmitted_reading(ws, owner="F1", producer="F"))
+    scoped = dict(FP.unsubmitted_reading(ws, owner_task=tasks["F1"], producer="F"))
     assert int(scoped.get("count") or 0) == 1, scoped
     assert [str(x.get("manuscript") or "") for x in scoped["unattributed"]] == [rel], scoped
     m = RP.pending_reading(st)
     assert int((m.get("counts") or {}).get("manuscript_unsigned") or 0) == 3, m.get("counts")
-    scoped_pending = RP.pending_reading(st, role="F", instance="F1")
+    scoped_pending = RP.pending_reading(st, role="F", instance="F1",
+                                        task_id=tasks["F1"])
     counts = dict(scoped_pending.get("counts") or {})
     assert int(counts.get("manuscript_unsigned") or 0) == 1, counts
     assert int(counts.get("manuscript_unsigned_unattributed") or 0) == 1, counts
@@ -310,6 +319,7 @@ def test_g_dropping_the_instance_filter_turns_a_red(tmp_path, bench, monkeypatch
 
     def _no_owner(root: Any, **kw: Any) -> dict[str, Any]:
         kw.pop("owner", None)               # 打桩：实例过滤整格摘掉（改前的口径）
+        kw.pop("owner_task", None)
         return real(root, **kw)
 
     monkeypatch.setattr(FP, "unsubmitted_reading", _no_owner)

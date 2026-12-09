@@ -145,8 +145,8 @@ def _run_obj() -> Any:
 
 
 def _write_manuscript(ws: pathlib.Path, *, role: str, mid: str = "000001",
-                      registered: bool = True, ledger: str | None = None
-                      ) -> tuple[str, str]:
+                      registered: bool = True, ledger: str | None = None,
+                      task_id: str = "") -> tuple[str, str]:
     """落一份某角色那一族的稿。
 
     `registered=True` 走两路证据之一：F/B 写稿头元信息（`- 正文sha：` / `- 版本：`），
@@ -181,7 +181,7 @@ def _write_manuscript(ws: pathlib.Path, *, role: str, mid: str = "000001",
     path.write_text(text, encoding="utf-8")
     if ledger:
         A.record(ws, path=rel, producer=ledger, kind=f"{family}-manuscript",
-                 at=AT, note="test:producer-owns")
+                 task_id=str(task_id or ""), at=AT, note="test:producer-owns")
     return rel, sha
 
 
@@ -241,19 +241,30 @@ def _assert_park_is_allowed(loop: AgentLoop) -> None:
 
 # ============================================================ a：F 的回归
 def test_a_f_is_still_blocked_by_its_own_unsigned_manuscript(tmp_path, bench):
-    """a F 名下未签稿 ⇒ 原行为保持（79cb25a0 的 b 条：不许 park）。
+    """a F 名下未签稿 ⇒ 仍不许 park；稿族兜底只作展示读数。
 
-    夹具刻意是"只有稿头元信息、没有台账行"的 F 稿 —— 79cb25a0 的判据就是这么造的；
-    产出者判定必须还能从稿族读出 F（不能因为改成读台账就把它丢了）。
+    夹具里有两份 F 稿：
+    - 只有稿头元信息、没有台账行 ⇒ `producer_role` 从稿族读出，但 `producer_task_id`
+      是空（绝对编码缺失 ⇒ unknown，不拿角色兜底算给谁）；
+    - 台账行带本趟台账号 ⇒ 归属判得了，`_assert_producer_is_blocked` 量的是这一份。
     """
     st, cond, ws = _ws(tmp_path)
-    rel, sha = _write_manuscript(ws, role="F")
     loop = _loop(st, cond, ws, "F")
+    head_only, _sha = _write_manuscript(ws, role="F", mid="000009")
+    from agentflow.agent_f import pending as FP
+
+    head_got = dict(FP.manuscript_producer(ws, head_only))
+    assert str(head_got.get("producer_role") or "") == "F", head_got
+    assert str(head_got.get("producer_task_id") or "") == "", head_got
+
+    rel, sha = _write_manuscript(ws, role="F", ledger="F",
+                                 task_id=loop.my_task_id)
     _parked_timer(cond, loop, ws)
     _assert_producer_is_blocked(loop, rel=rel, sha=sha)
-    # 稿族兜底：没有台账行时产出者来自稿族这一格（不是角色字面量）。
     item = dict((loop._pending_work(_mailbox()).get("manuscripts") or {})["items"][0])
-    assert str(item.get("producer_source") or "") == "manuscript_family", item
+    # 这一份的产出者来自台账（带绝对编码），不是角色字面量。
+    assert str(item.get("producer_source") or "") == "artifacts", item
+    assert str(item.get("producer_task_id") or "") == loop.my_task_id, item
 
 
 # ============================================================ b：E
@@ -264,8 +275,9 @@ def test_b_e_is_blocked_by_its_own_unsigned_manuscript(tmp_path, bench):
     「已登记」只能从产物台账那一行读出来 —— 这一条同时钉住第二路登记证据。
     """
     st, cond, ws = _ws(tmp_path)
-    rel, sha = _write_manuscript(ws, role="E", ledger="E")
     loop = _loop(st, cond, ws, "E")
+    rel, sha = _write_manuscript(ws, role="E", ledger="E",
+                                 task_id=loop.my_task_id)
     _parked_timer(cond, loop, ws)
     _assert_producer_is_blocked(loop, rel=rel, sha=sha)
     item = dict((loop._pending_work(_mailbox()).get("manuscripts") or {})["items"][0])
@@ -286,8 +298,9 @@ def test_b_e_is_blocked_by_its_own_unsigned_manuscript(tmp_path, bench):
 def test_c_b_is_blocked_by_its_own_unsigned_manuscript(tmp_path, bench):
     """c B 名下未签稿 ⇒ 同上（改前红：只 F 生效）。"""
     st, cond, ws = _ws(tmp_path)
-    rel, sha = _write_manuscript(ws, role="B", ledger="B")
     loop = _loop(st, cond, ws, "B")
+    rel, sha = _write_manuscript(ws, role="B", ledger="B",
+                                 task_id=loop.my_task_id)
     _parked_timer(cond, loop, ws)
     _assert_producer_is_blocked(loop, rel=rel, sha=sha)
     close = loop._v_wait_gate_reading()
@@ -359,8 +372,10 @@ def test_f_hard_coding_the_producer_back_to_f_turns_b_and_c_red(tmp_path, bench,
     成立；而 F 的读数会同时吃掉这两份 —— 这正是"按角色字面量判"的旧形态。
     """
     st, cond, ws = _ws(tmp_path)
-    rel_e, _ = _write_manuscript(ws, role="E", ledger="E")
-    rel_b, _ = _write_manuscript(ws, role="B", ledger="B", mid="000002")
+    loop_f = _loop(st, cond, ws, "F")
+    rel_e, _ = _write_manuscript(ws, role="E", ledger="E", task_id="t-000301")
+    rel_b, _ = _write_manuscript(ws, role="B", ledger="B", mid="000002",
+                                 task_id="t-000302")
 
     from agentflow.agent_f import pending as FP
 
@@ -368,12 +383,13 @@ def test_f_hard_coding_the_producer_back_to_f_turns_b_and_c_red(tmp_path, bench,
 
     def _as_f(root: Any, rel: Any, **kw: Any) -> dict[str, Any]:
         got = dict(real(root, rel, **kw))
-        got.update(producer_role="F", producer_source="hard-coded:role==F")
+        # 旧形态：按角色说"这是 F 写的" ⇒ 连绝对编码也一起折成 F 这一趟的。
+        got.update(producer_role="F", producer_source="hard-coded:role==F",
+                   producer_task_id=str(loop_f.my_task_id or ""))
         return got
 
     monkeypatch.setattr(FP, "manuscript_producer", _as_f)
 
-    loop_f = _loop(st, cond, ws, "F")
     _parked_timer(cond, loop_f, ws)
     work_f = loop_f._pending_work(_mailbox())
     assert int((work_f.get("manuscripts") or {}).get("count") or 0) == 2, work_f

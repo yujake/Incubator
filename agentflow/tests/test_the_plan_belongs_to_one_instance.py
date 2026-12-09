@@ -52,9 +52,12 @@ from agentflow.store import Store
 
 BUDGET = {"max_rounds": 3, "max_parallel_subgoals": 2,
           "max_persist_attempts": 2, "max_depth": 2}
-#: 两个实例的归属键（`agent-<role>-<规范实例标签>`，与 `identity.actor_for` 同格式）。
+#: 两个实例的展示名（`agent-<role>-<名册名>`，与 `identity.actor_for` 同格式）。
 A = "agent-F-F1"
 B = "agent-F-F2"
+#: 两个实例的绝对编码（2026-12-09 业主口径：归属判据只认台账号）。
+TASK_A = "t-000101"
+TASK_B = "t-000102"
 
 
 def _ws(path: pathlib.Path) -> Store:
@@ -63,8 +66,12 @@ def _ws(path: pathlib.Path) -> Store:
     return st
 
 
-def _f(store: Store, actor: str) -> AF.AgentF:
-    return AF.AgentF(store, config={"workspace_root": store.root}, actor=actor)
+def _f(store: Store, actor: str, task_id: str = "") -> AF.AgentF:
+    """按「展示名 + 绝对编码」两格造一个 F（构造期快照；写盘前会再解析一次）。"""
+    ident = {"task_id": str(task_id or ""), "role": "F", "actor": actor,
+             "instance": actor.rsplit("-", 1)[-1], "attributed": bool(task_id)}
+    return AF.AgentF(store, config={"workspace_root": store.root}, actor=actor,
+                     identity=ident)
 
 
 def _sg(sid: str = "s1", **over: Any) -> dict[str, Any]:
@@ -78,7 +85,8 @@ def _sg(sid: str = "s1", **over: Any) -> dict[str, Any]:
     return row
 
 
-def _seed_plan(store: Store, *, owner: str, key: str = "PK-SEED", status: str = "open",
+def _seed_plan(store: Store, *, owner: str, owner_task: str = "",
+               key: str = "PK-SEED", status: str = "open",
                rounds: int = 0, budget: dict[str, int] | None = None,
                subgoals: list[dict[str, Any]] | None = None,
                history: list[dict[str, Any]] | None = None) -> str:
@@ -91,7 +99,7 @@ def _seed_plan(store: Store, *, owner: str, key: str = "PK-SEED", status: str = 
             "subgoals": [dict(s) for s in (subgoals if subgoals is not None else [_sg()])],
             "history": [dict(h) for h in (history or [])], "depth": 0,
             "best_partial": ("停下来时的最好部分结果" if status == "stalled" else ""),
-            "created_by": owner,
+            "created_by": owner, "created_by_task": owner_task,
         })
     return pid
 
@@ -117,9 +125,9 @@ def test_a_a_foreign_instance_cannot_push_a_round_into_someone_elses_plan(
     `20:19:22` 由 t-000049 推到 stalled（seq 4150）。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A, budget={**BUDGET, "max_rounds": 1}, rounds=1)
+    pid = _seed_plan(store, owner=A, owner_task=TASK_A, budget={**BUDGET, "max_rounds": 1}, rounds=1)
 
-    f2 = _f(store, B)
+    f2 = _f(store, B, TASK_B)
     with pytest.raises(AF.PlanError) as ei:
         f2.step(pid)
     assert "plan_not_yours" in str(ei.value), str(ei.value)
@@ -140,9 +148,9 @@ def test_b_a_foreign_instance_cannot_abandon_someone_elses_plan(
     （AUDIT-F：plan 000000 的 stalled 由非属主 t-000030 在 19:44:39 触发，seq 2600）。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A)
+    pid = _seed_plan(store, owner=A, owner_task=TASK_A)
 
-    f2 = _f(store, B)
+    f2 = _f(store, B, TASK_B)
     with pytest.raises(AF.PlanError) as ei:
         f2.abandon_plan(pid, reason="不再需要", basis="夹具：不是我的计划")
     assert "plan_not_yours" in str(ei.value), str(ei.value)
@@ -160,7 +168,7 @@ def test_c_list_plans_only_lists_your_own_and_names_the_owner(
     改前红（逐字）：`f2.list_plans()["total"] == 2`（列全表，包含 F1 的那条）。
     """
     store = _ws(tmp_path)
-    f1, f2 = _f(store, A), _f(store, B)
+    f1, f2 = _f(store, A, TASK_A), _f(store, B, TASK_B)
     mine = str(_create(f1, "PK-C1")["plan_id"])
     theirs = str(_create(f2, "PK-C2")["plan_id"])
 
@@ -169,11 +177,13 @@ def test_c_list_plans_only_lists_your_own_and_names_the_owner(
     ids2 = [str(x.get("plan_id")) for x in view2["plans"]]
     assert ids2 == [theirs], (ids2, theirs, mine)
     assert [str(x.get("created_by")) for x in view2["plans"]] == [B], view2["plans"]
+    assert [str(x.get("created_by_task")) for x in view2["plans"]] == [TASK_B], view2["plans"]
     assert view2["total"] == 1, view2
 
     view1 = f1.list_plans()
     assert [str(x.get("plan_id")) for x in view1["plans"]] == [mine], view1
     assert [str(x.get("created_by")) for x in view1["plans"]] == [A], view1["plans"]
+    assert [str(x.get("created_by_task")) for x in view1["plans"]] == [TASK_A], view1["plans"]
 
     # `include_terminal=False` 仍只在自己名下（过滤与归属是两条判据，不能互相顶掉）。
     f1.abandon_plan(mine, reason="不再需要", basis="夹具")
@@ -195,7 +205,7 @@ def test_d_the_cap_counts_what_this_instance_is_pushing(
     这正是清单点名的「拒 A 时实际在推 3 条」。
     """
     store = _ws(tmp_path)
-    f1, f2 = _f(store, A), _f(store, B)
+    f1, f2 = _f(store, A, TASK_A), _f(store, B, TASK_B)
     a1 = str(_create(f1, "PK-D1")["plan_id"])
     a2 = str(_create(f1, "PK-D2")["plan_id"])
 
@@ -204,6 +214,7 @@ def test_d_the_cap_counts_what_this_instance_is_pushing(
     assert made_b.get("ok") is True and made_b.get("created") is True, made_b
     b1 = str(made_b["plan_id"])
     assert _row(store, b1)["created_by"] == B, _row(store, b1)
+    assert _row(store, b1)["created_by_task"] == TASK_B, _row(store, b1)
 
     # A 的第 3 条：被拒，且拒信点名 A 自己那两条。
     blocked = _create(f1, "PK-D4")
@@ -233,7 +244,10 @@ def _step_worker(root: str, plan_id: str, tag: str) -> None:
         from agentflow.store import Store as _Store
 
         st = _Store(root)
-        agent = _AF.AgentF(st, config={"workspace_root": st.root}, actor="agent-F-F1")
+        agent = _AF.AgentF(
+            st, config={"workspace_root": st.root}, actor="agent-F-F1",
+            identity={"task_id": TASK_A, "role": "F", "actor": "agent-F-F1",
+                      "instance": "F1", "attributed": True})
         (out_dir / f"{tag}.started").write_text("1", encoding="utf-8")
         got = agent.step(plan_id)
         report.update(ok=True, round=got.get("round"), status=got.get("status"))
@@ -263,7 +277,7 @@ def test_e_two_instances_pushing_one_round_each_keep_both_history_rows(
     两行都在、`rounds==2`。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A, key="PK-E", subgoals=[_sg()])
+    pid = _seed_plan(store, owner=A, owner_task=TASK_A, key="PK-E", subgoals=[_sg()])
 
     from filelock import FileLock
 
@@ -308,7 +322,7 @@ def test_f_a_pushed_round_carries_a_real_budget_reading(tmp_path: pathlib.Path) 
     """
     store = _ws(tmp_path)
     BUDGET_REG.write_initial(store.root, 5.0, by="test", note="K3 判据夹具")
-    f1 = _f(store, A)
+    f1 = _f(store, A, TASK_A)
     pid = str(_create(f1, "PK-F")["plan_id"])
 
     out = f1.step(pid)
@@ -330,7 +344,7 @@ def test_g_the_owner_can_still_push_and_abandon_its_own_plan(
     这一条防的是「把归属判据写成谁都推不动」：它必须与 a/b 同时成立。
     """
     store = _ws(tmp_path)
-    f1 = _f(store, A)
+    f1 = _f(store, A, TASK_A)
     p1 = str(_create(f1, "PK-G1")["plan_id"])
     p2 = str(_create(f1, "PK-G2")["plan_id"])
 
@@ -359,8 +373,8 @@ def test_h_stubbing_the_owner_check_or_the_active_set_turns_a_b_d_red(
        （d 的绿只能来自那个活跃集读数）。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A)
-    f2 = _f(store, B)
+    pid = _seed_plan(store, owner=A, owner_task=TASK_A)
+    f2 = _f(store, B, TASK_B)
 
     def _always_mine(self: AF.AgentF, row: Any) -> dict:  # noqa: ANN001, ARG001
         return {"checked": True, "mine": str(self.actor or ""),
@@ -375,7 +389,7 @@ def test_h_stubbing_the_owner_check_or_the_active_set_turns_a_b_d_red(
 
     # ② 活跃集打桩成空 ⇒ 第 3 条建得出来（d 的绿来自 `lifecycle.active_plans`）。
     store2 = _ws(tmp_path / "cap")
-    f1 = _f(store2, A)
+    f1 = _f(store2, A, TASK_A)
     _create(f1, "PK-H1")
     _create(f1, "PK-H2")
     monkeypatch.setattr(
@@ -412,13 +426,13 @@ def test_i_rows_that_do_not_take_a_round_still_advance_the_round_counter(
          "detail": "夹具：停止行（round = rounds + 1）", "evidence": [],
          "at": "2026-11-18T20:08:02+08:00"},
     ]
-    pid = _seed_plan(store, owner=A, key="PK-I", status="attacking", rounds=3,
+    pid = _seed_plan(store, owner=A, owner_task=TASK_A, key="PK-I", status="attacking", rounds=3,
                      budget={**BUDGET, "max_rounds": 3},
                      subgoals=[_sg("s1"), _sg("s2")], history=hist)
     # 稿没签 ⇒ 不许判 stalled：这一轮才落成「超预算修补轮」（`_finish_gate` 不是本条的判据）。
     monkeypatch.setattr(AF.AgentF, "_finish_gate",
                         lambda self, row: {"finished": False, "why": "夹具：稿没签"})
-    f1 = _f(store, A)
+    f1 = _f(store, A, TASK_A)
 
     out = f1.step(pid)
     assert out.get("plan_id") == pid, out

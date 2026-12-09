@@ -181,10 +181,18 @@ def test_the_incomplete_budget_refusal_is_visible_as_a_refusal(store):
     assert good.outcome == "ok", (good.status, good.outcome, good.refusal_reason)
     assert len(store.rows("attack_plans")) == 1
 
-    again = _summon("plan-again", problem="难题丁", problem_key="PK-D",
-                    budget={"max_rounds": 6, "max_parallel_subgoals": 2,
-                            "max_persist_attempts": 2, "max_depth": 2})
-    assert again.outcome == "ok", (again.status, again.outcome, again.refusal_reason)
+    # 判重按绝对编码（2026-12-09）：两次 summon 是两个台账号，等于两条不同的 task；
+    # 这里用第一条计划自己的台账号再现"同一趟里重复立项"（判据要测的是幂等本身）。
+    row = store.rows("attack_plans")[0]
+    same_task = AgentF(store, actor=str(row.get("created_by") or "agent-F"),
+                       identity={"task_id": str(row.get("created_by_task") or ""),
+                                 "role": "F", "actor": str(row.get("created_by") or ""),
+                                 "attributed": True})
+    again = same_task.create_plan("难题丁", "PK-D",
+                                  budget={"max_rounds": 6, "max_parallel_subgoals": 2,
+                                          "max_persist_attempts": 2, "max_depth": 2})
+    assert again.get("duplicate") is True, again
+    assert again.get("plan_id") == row.get("plan_id"), again
     assert len(store.rows("attack_plans")) == 1, "幂等：已有的计划不新建"
 
 

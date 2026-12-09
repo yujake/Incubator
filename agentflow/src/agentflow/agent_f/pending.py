@@ -126,23 +126,22 @@ def manuscript_producer(root: Any, rel: Any, *, entry: Mapping[str, Any] | None 
     没给就现读 `artifacts.owners_of`。返回：
 
     `checked` / `producer_role` / `producer_source`（`artifacts` | `manuscript_family` |
-    `""`）/ `producer_instance` / `producer_actor` / `instance_source` / `ledger_producer` /
-    `family` / `family_role` / `producer_conflict` /
+    `""`）/ `producer_instance` / `producer_actor` / `producer_task_id` / `instance_source` /
+    `ledger_producer` / `family` / `family_role` / `producer_conflict` /
     `registered` / `registered_source`（`manuscript_head` | `artifacts` | `""`）/
     `registered_at` / `why`。
 
-    ## 实例归属（K8，业主 2026-11-18）
+    ## 实例归属（K8，业主 2026-11-18；2026-12-09 起只认绝对编码）
 
     「谁写稿，谁就对稿负责」里的「谁」是实例，不是角色：同族两份稿各由不同的 F
-    实例产出时，每一趟只该管自己那一份。实例从产物台账那一行读，两路事实：
+    实例产出时，每一趟只该管自己那一份。归属判据只有一格：产物台账那一行的
+    `task_id`（`ARTIFACTS.record` 落的就是绝对编码）⇒ 本函数原样给
+    `producer_task_id`。`instance` / `producer` 都是展示格（名册名 / actor），
+    两个父各自名下的第二个 F 会逐字相同 —— 它们不参与判定。
 
-    - `instance` 字段（K1/K2 起 `artifacts.record(instance=…)` 会写；写稿口
-      `manuscriptform.commit_manuscript` 已经传它）；
-    - `producer` 是实例级 actor（`agent-F-F1`）时由 `identity.split_actor` 拆出标签
-      （老台账 / 别的写口只写 actor 的那一档）。
-
-    两路都没有 ⇒ `producer_instance=""`（已登记但没有实例归属）：它不进任何实例的
-    「我名下」，读侧另给 `unattributed` 记账，不静默算给谁。
+    老台账行没有 `task_id` ⇒ `producer_task_id=""`：这一份归属判不了（unknown），
+    读侧不拿 `instance` / `producer` 兜底；读者把它单列（`unattributed`），不静默
+    算给谁。`producer_instance` / `producer_actor` 仍按老口径给展示读数。
 
     三态：台账读不出来 ⇒ `checked=False`（这一份的归属没查成，不折成「没有登记」）。
     """
@@ -153,7 +152,8 @@ def manuscript_producer(root: Any, rel: Any, *, entry: Mapping[str, Any] | None 
     head = dict(entry or {})
     out: dict[str, Any] = {
         "checked": True, "producer_role": "", "producer_source": "",
-        "producer_instance": "", "producer_actor": "", "instance_source": "",
+        "producer_instance": "", "producer_actor": "", "producer_task_id": "",
+        "instance_source": "",
         "ledger_producer": "", "family": "", "family_role": "",
         "producer_conflict": False, "registered": False, "registered_source": "",
         "registered_at": "", "why": "",
@@ -176,6 +176,10 @@ def manuscript_producer(root: Any, rel: Any, *, entry: Mapping[str, Any] | None 
     last = records[-1] if records else {}
     ledger_producer = str(last.get("producer") or "").strip()
     ledger_instance = str(last.get("instance") or "").strip()
+    ledger_roster = str(last.get("roster_name") or "").strip()
+    #: 绝对编码（2026-12-09）：`ARTIFACTS.record` 把台账号落在 `task_id`。老行没有
+    #: 这一格 ⇒ 读到空串，`producer_task_id` 保持空（归属 unknown，不拿名字兜底）。
+    ledger_task_id = str(last.get("task_id") or "").strip()
     producer_set = set(str(x) for x in _MP.PRODUCER_OF_FAMILY.values())
     actor_role, actor_instance = "", ""
     if ledger_producer:
@@ -203,16 +207,28 @@ def manuscript_producer(root: Any, rel: Any, *, entry: Mapping[str, Any] | None 
     # ---- 实例归属只在「台账说是谁写的」那一档才认（K8） ----------------------
     if out["producer_source"] == "artifacts" and out["producer_role"]:
         from .. import identity as _ID
+        from .. import ownership as _OWN
 
-        if ledger_instance:
-            out.update(producer_instance=ledger_instance,
-                       producer_actor=_ID.actor_for(out["producer_role"], ledger_instance),
-                       instance_source="artifacts.instance")
-        elif actor_instance:
-            out.update(producer_instance=actor_instance, producer_actor=ledger_producer,
-                       instance_source="artifacts.producer")
+        # 绝对编码优先：老行的 `instance` / `producer` 只进展示格，不参与归属判定。
+        if ledger_task_id:
+            out["producer_task_id"] = ledger_task_id
+        # 展示格（2026-12-09 起 `ARTIFACTS.instance` 放台账号、名册名在 roster_name）：
+        # 名册名 > 台账 actor 里的实例标签 > 老行的 instance（不是编码时才认）。
+        display_instance = ledger_roster or actor_instance
+        if not display_instance and ledger_instance and not _OWN.is_absolute_code(
+                ledger_instance):
+            display_instance = ledger_instance
+        if display_instance:
+            out.update(
+                producer_instance=display_instance,
+                producer_actor=(ledger_producer if actor_instance
+                                else _ID.actor_for(out["producer_role"], display_instance)),
+                instance_source=("artifacts.roster_name" if ledger_roster
+                                 else "artifacts.producer" if actor_instance
+                                 else "artifacts.instance"))
         else:
-            # 台账只写了角色桶（`producer="F"`、无 instance）：这一份没有实例归属。
+            # 台账只写了角色桶（`producer="F"`、无实例 / 名册）：这一份没有展示实例；
+            # 归属仍以 `producer_task_id` 为准（有号就有归属，没号就是 unknown）。
             out.update(producer_actor=ledger_producer, instance_source="")
     elif out["producer_source"] == "manuscript_family":
         from .. import identity as _ID
@@ -364,6 +380,7 @@ def scan_registered(root: Any, *, family: Any = None,
                      "producer_source": str(got.get("producer_source") or ""),
                      "producer_instance": str(got.get("producer_instance") or ""),
                      "producer_actor": str(got.get("producer_actor") or ""),
+                     "producer_task_id": str(got.get("producer_task_id") or ""),
                      "instance_source": str(got.get("instance_source") or ""),
                      "producer_checked": bool(got.get("checked")),
                      "registered_at": str(got.get("registered_at") or ""),
@@ -441,6 +458,7 @@ def manuscript_reading(root: Any, row: Mapping[str, Any], *,
         "producer_source": str(row.get("producer_source") or ""),
         "producer_instance": str(row.get("producer_instance") or ""),
         "producer_actor": str(row.get("producer_actor") or ""),
+        "producer_task_id": str(row.get("producer_task_id") or ""),
         "registered_at": str(row.get("registered_at") or ""),
         "sha": sha,
         "state": state,
@@ -469,50 +487,59 @@ def manuscript_reading(root: Any, row: Mapping[str, Any], *,
 
 
 def unsubmitted_reading(root: Any, *, producer: Any = None, owner: Any = None,
+                        owner_task: Any = None,
                         family: Any = None, families: Any = None,
                         store: Any = None) -> dict[str, Any]:
     """已登记、V 签还没到的稿（`count` > 0 ⇒ 这一拍有活）。
 
-    ## 谁问「我名下」：`owner`（K8，业主 2026-11-18）
+    ## 谁问「我名下」：`owner_task`（K8 + 2026-12-09 绝对编码口径）
 
     改前这一格只认 `producer`（角色）：「哪些稿要送审」被实现成「哪个角色的每一趟
     都对同族所有稿负责」—— 两个 F 实例各有一份待签稿时，每一趟都读到 2 份
     （`temp/AUDIT-VD`：M 的挂机第 4 条按角色筛待签稿 ⇒ 任何 F 实例都读到 count=2）。
 
-    现在两条并立、各有各的读者：
+    现在三条并立、各有各的读者：
 
-    - `owner` 给了（实例标签，或实例级 actor）⇒ 只留这个实例产出的稿；
-      同族里没有实例归属的那些进 `unattributed`（不静默算给谁，也不静默丢掉）；
+    - `owner_task` 给了（台账号 / 绝对编码）⇒ 只留 `producer_task_id` 与它相同的稿；
+      老台账行没有 `producer_task_id` ⇒ 进 `unattributed`（归属 unknown，不静默算给
+      谁，也不静默丢掉）。`owner` 是旧形参名，语义同样是绝对编码，不参与名字比较；
     - `producer` 给了（角色）⇒ 只留这个角色产出的稿（M 的全局读数 / 角色级直调）；
-    - 两个都不给 ⇒ 全部（M 要逐份看见）。
+    - 都不给 ⇒ 全部（M 要逐份看见）。
 
-    返回 `{checked, count, items, rows, problems, why, producer, owner, unattributed}`；
-    `items` 每项是 :func:`manuscript_reading` 的那一格（带 `next_action` /
-    `waiting_sec`）。
+    返回 `{checked, count, items, rows, problems, why, producer, owner, owner_task,
+    unattributed}`；`items` 每项是 :func:`manuscript_reading` 的那一格（带
+    `next_action` / `waiting_sec`）。
     """
     scan = scan_registered(root, family=family, families=families)
     rows = [dict(r) for r in (scan.get("rows") or []) if isinstance(r, Mapping)]
     who = str(producer or "").strip()
     if who:
         rows = [r for r in rows if str(r.get("producer_role") or "") == who]
-    mine = str(owner or "").strip()
+    mine = str(owner_task if owner_task is not None else (owner or "")).strip()
     unattributed: list[dict[str, Any]] = []
     if mine:
         kept: list[dict[str, Any]] = []
         for row in rows:
-            instance = str(row.get("producer_instance") or "")
-            actor = str(row.get("producer_actor") or "")
-            if instance == mine or (actor and actor == mine):
+            task = str(row.get("producer_task_id") or "").strip()
+            if task and task == mine:
                 kept.append(row)
-            elif not instance:
+            elif not task:
+                # 老行 / 手写稿：归属判不了（unknown）。不拿 `producer_instance`
+                # / `producer_actor` 兜底 —— 那正是"同名不同 task 互认"的病因。
                 unattributed.append(row)
         rows = kept
     out = {"checked": bool(scan.get("checked")), "count": 0, "items": [],
            "rows": rows, "problems": list(scan.get("problems") or []),
-           "why": "", "producer": who, "owner": mine,
+           "why": "", "producer": who, "owner": mine, "owner_task": mine,
            "unattributed": unattributed, "inactive": []}
     items: list[dict[str, Any]] = []
     inactive: list[dict[str, Any]] = []
+    # ---- 一次读快照（2026-12-09 真机 my-research-1 的"每拍重读全工作区"）----
+    #
+    # `manuscript_reading` 逐份调 `lifecycle.state_of_manuscript`，而它会问
+    # `vsigns.signed_table` 与 `v_pending_read.pending_rows` —— 两个都是全工作区扫描。
+    # 没有这一层，一份稿就要重扫一遍所有 pending 台账与所有签（230 份 × 86 份台账，
+    # 单拍 > 5 分钟）。快照只活这一次调用：退出即丢弃，跨拍不缓存。
     for row in rows:
         got = manuscript_reading(root, row, store=store)
         # 活跃集判据（K10）：`lifecycle.state_of_manuscript` 说 completed / abandoned
@@ -536,8 +563,8 @@ def unsubmitted_reading(root: Any, *, producer: Any = None, owner: Any = None,
         out["why"] = (f"名下没有「已登记、V 签还没到」的稿"
                       f"（{scan.get('why') or '查过了'}）")
         if unattributed:
-            out["why"] += (f"；另有 {len(unattributed)} 份已登记稿没有实例归属"
-                           "（不计入任何实例）："
+            out["why"] += (f"；另有 {len(unattributed)} 份已登记稿没有绝对编码"
+                           "（老行 / 手写稿 ⇒ 归属 unknown，不计入任何实例）："
                            + "、".join(str(r.get("manuscript") or "") for r in unattributed[:3]))
     elif who:
         out["why"] = (f"名下没有「已登记、V 签还没到」的稿"

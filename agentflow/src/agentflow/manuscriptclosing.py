@@ -38,7 +38,8 @@ def _still(cand: Mapping[str, Any], state: str, why: str) -> dict[str, Any]:
 
 
 def signed_candidates(root: Any, *, families: Sequence[str],
-                      role: str = "", owner: str = "") -> dict[str, Any]:
+                      role: str = "", owner: str = "",
+                      owner_task: str = "") -> dict[str, Any]:
     """本工作区里 `families` 各族的稿 × V 的颁发表 ⇒ 每个稿「该不该提交」。
 
     稿的身份是 `(family, manuscript_id)`，不是单号：E 的两族各走自己的号段
@@ -46,12 +47,13 @@ def signed_candidates(root: Any, *, families: Sequence[str],
     `b-proof-000040` 是同一条命题的两条路径 —— 三类都是不同的稿。
     只有「同族 + 同号 + 指到多份不同的文件」才是真的 `ambiguous_path`。
 
-    ## `owner`：只扫「我名下」的稿（K8，业主 2026-11-18）
+    ## `owner_task`：只扫「我名下」的稿（K8 + 2026-12-09 绝对编码口径）
 
-    不给 ⇒ 工作区级（老口径）。给了实例标签 ⇒ 只留这个实例产出的稿；同族里没有
-    实例归属的稿进 `out["unattributed"]`（不算给任何实例：两个 E 实例各有一份
-    稿时，改前每一趟都扫到两族所有稿，谁收工谁就可能提交别人的那一份）。
-    归属来自 `agent_f.pending.manuscript_producer`（产物台账 `producer`/`instance`）。
+    不给 ⇒ 工作区级（老口径）。给了台账号 ⇒ 只留 `producer_task_id` 与它相同的稿；
+    同族里没有绝对编码的稿进 `out["unattributed"]`（归属 unknown，不算给任何实例：
+    两个 E 实例各有一份稿时，改前每一趟都扫到两族所有稿，谁收工谁就可能提交别人的
+    那一份）。归属来自 `agent_f.pending.manuscript_producer` 的 `producer_task_id`
+    （产物台账 `task_id`）。`owner` 是旧形参名，语义同样是绝对编码，不参与名字比较。
 
     纯读（不碰 store、不写盘）。读数形状与 `agent_f.submission.submission_candidates`
     同一套（`{checked, candidates, problems, why}`）—— 那一份只认 F 族，E 的两族
@@ -222,7 +224,7 @@ def signed_candidates(root: Any, *, families: Sequence[str],
             cand.update(state="unsigned",
                         why="未签 ⇒ 不入提交单（V 的颁发表里没有这一份现行的签）")
         out["candidates"].append(cand)
-    mine = str(owner or "").strip()
+    mine = str(owner_task or owner or "").strip()
     if mine:
         kept, unattributed = _mine_only(str(root or ""), out["candidates"], mine)
         out["candidates"] = kept
@@ -237,11 +239,13 @@ def signed_candidates(root: Any, *, families: Sequence[str],
 
 def _mine_only(root: str, candidates: list[dict[str, Any]], mine: str
                ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """只留 `mine` 这个实例产出的稿（K8）；没有实例归属的进第二个返回值。
+    """只留 `mine` 这个台账号产出的稿（K8 + 绝对编码）；没有编码的进第二个返回值。
 
-    归属只有一条来源：`agent_f.pending.manuscript_producer`（产物台账的
-    `producer` / `instance`）。族兜底不算归属 —— 稿族只能说明"哪个角色"，
-    说明不了"哪一趟"，把它算给某个实例就是 K8 记的那个错。
+    归属只有一条来源：`agent_f.pending.manuscript_producer` 的
+    `producer_task_id`（产物台账 `task_id`）。`producer` / `instance` 是展示格，
+    不参与判定 —— 稿族兜底更不算归属：稿族只能说明"哪个角色"，说明不了"哪一趟"，
+    把它算给某个实例就是 K8 记的那个错。老行没有 `task_id` ⇒ 进 unattributed
+    （归属 unknown），不拿展示名兜底。
     """
     from .agent_f import pending as _FP
 
@@ -249,17 +253,17 @@ def _mine_only(root: str, candidates: list[dict[str, Any]], mine: str
     unattributed: list[dict[str, Any]] = []
     for cand in candidates:
         rel = str(cand.get("manuscript") or "")
-        instance = ""
+        code = ""
         if rel:
             try:
                 got = dict(_FP.manuscript_producer(root, rel))
             except Exception:  # noqa: BLE001 —— 读不成按无归属处置（不猜一个实例）
                 got = {}
-            instance = str(got.get("producer_instance") or "")
-        if not instance:
+            code = str(got.get("producer_task_id") or "")
+        if not code:
             unattributed.append(cand)
             continue
-        if instance == mine:
+        if code == mine:
             kept.append(cand)
     return kept, unattributed
 
@@ -326,8 +330,9 @@ def auto_submit_for(*, store: Any, root: Any, role: str,
                     instance: str = "", stamp: str = "") -> dict[str, Any]:
     """收工自动提交（E 用；F 自己那份在 `agent_f/autosubmit.py`）。
 
-    选谁：`families` 里已签（签 sha == 当前正文 sha）、尚未提交、且归这个实例
-    （`instance`，K8）的稿；记号写到「`role` 自己那一行 task」的 `artifacts`
+    选谁：`families` 里已签（签 sha == 当前正文 sha）、尚未提交、且归这个台账号
+    （`task_id`，K8 + 2026-12-09 绝对编码口径）的稿；记号写到「`role` 自己那一行
+    task」的 `artifacts`
     （同一套 `mss:` 格式）。幂等按 (族, 稿号)：`e-proof-000000` 已提交不意味着
     `e-num-000000` 已提交（E 的两族各走自己的号段，同号是常态）。未签不提交、
     签后改正文不提交两条与 F 一致；没有 task 行时逐条落 `no_task_row`，且不静默。
@@ -346,9 +351,10 @@ def auto_submit_for(*, store: Any, root: Any, role: str,
         "instance": str(instance or ""), "why": "",
         "unattributed": [],
     }
-    who_mine = str(instance or "").strip()
+    who_mine = str(task_id or "").strip()
     try:
-        scan = signed_candidates(root, families=families, role=role, owner=who_mine)
+        scan = signed_candidates(root, families=families, role=role,
+                                 owner_task=who_mine)
     except Exception as exc:  # noqa: BLE001 —— 收工读数坏了不能把「停」带走
         out["why"] = (f"拿签稿扫描没跑成（{type(exc).__name__}: {exc}）"
                       " ⇒ 这一趟没有自动提交（不是「没有要提交的」）")

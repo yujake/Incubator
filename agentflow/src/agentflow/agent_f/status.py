@@ -27,6 +27,7 @@ class _Status:
         # 写进 `reason`（见下面那一句），不新增顶层键（那要动工具声明与冻结快照）。
         owner = self._require_own_plan(row, action="查看")
         created_by = str(row.get("created_by") or "")
+        created_by_task = str(row.get("created_by_task") or "")
         subgoals = [dict(s) for s in (row.get("subgoals") or [])]
         counts: dict[str, int] = {}
         for s in subgoals:
@@ -113,6 +114,7 @@ class _Status:
             "created_at": row.get("created_at"),
             "updated_at": row.get("updated_at"),
             "reason": (f"计划 {row.get('plan_id')} 当前 status={row.get('status')}，已 {rounds} 轮"
-                       f"（归属 created_by={created_by or '（无归属读数）'}；"
+                       f"（归属 created_by_task={created_by_task or '（缺号 ⇒ unknown）'}；"
+                       f"created_by={created_by or '（无）'}；"
                        f"{owner.get('why') or ''}）"),
         }

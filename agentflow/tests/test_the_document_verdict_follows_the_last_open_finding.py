@@ -80,7 +80,7 @@ def _finding(st: Store, *, at: str) -> dict:
 
 def _loop(st: Store, tmp_path: pathlib.Path) -> AL.AgentLoop:
     return AL.AgentLoop(role="H", session_root=tmp_path / "ws", registry=None,
-                        seam=None, store=st)
+                        seam=None, store=st, my_task_id="t-000300")
 
 
 def _doc_now(st: Store) -> dict:
@@ -103,6 +103,8 @@ def test_a_a_newer_open_finding_moves_the_document_verdict_time(
     assert row["review_verdict"] == "有毛病", row
     assert row["reviewed_at"] == FINDING_AT, row
     assert row["reviewed_by"] == "agent-H", row
+    # 绝对编码：这一条 finding 判词记的是本趟台账号（不是角色名）。
+    assert row["reviewer_task_id"] == "t-000300", row
 
 
 def test_a2_without_the_open_finding_rule_the_time_does_not_move(

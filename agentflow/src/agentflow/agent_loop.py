@@ -7051,8 +7051,26 @@ def dispatch_arg_refusal(name: str, args: Mapping[str, Any],
     }
 
 
+def _reviewer_task_code(loop: Any) -> str:
+    """这一趟审校者的绝对编码（`documents.reviewer_task_id` 的唯一来源）。
+
+    2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
+    `reviewed_by` 是角色 / 实例展示名（`agent-H`），两个父各自名下的第二个 H 会逐字
+    相同；判"这一版是谁审的"只认本趟台账号。读不到号（直调 / 夹具）⇒ 空串，
+    写侧不落 `reviewer_task_id`，读侧按 unknown 处置，不拿 `reviewed_by` 兜底。
+
+    FC-27：业主已批准（"凡是要识别产物归属哪个实例的地方都要用绝对编码"）；
+    noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+    """
+    return str(getattr(loop, "my_task_id", "") or "").strip()
+
+
 def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") -> str:
-    """`review.report` 那一支的写回（返回空串 = 没写；理由见调用方 docstring）。"""
+    """`review.report` 那一支的写回（返回空串 = 没写；理由见调用方 docstring）。
+
+    2026-12-09：审核轴除 `reviewed_by`（展示名）外落 `reviewer_task_id`（绝对编码，
+    见 :func:`_reviewer_task_code`）。老行没有这一格 ⇒ 读侧 unknown，不拿名字判归属。
+    """
     verdict = str(data.get("verdict") or "")
     if verdict not in ("accepted", "rejected"):
         return ""
@@ -7084,6 +7102,11 @@ def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") 
             row["review_verdict"] = axis
             row["reviewed_at"] = S.now_iso()
             row["reviewed_by"] = f"agent-{loop.role}"
+            _review_code = _reviewer_task_code(loop)
+            if _review_code:
+                row["reviewer_task_id"] = _review_code
+            else:
+                row.pop("reviewer_task_id", None)
             tx.upsert("documents", row,
                       note=f"H review.report verdict doc:{doc_id}")
     except Exception as exc:  # noqa: BLE001 —— 回写失败只落读数，不许带走收工
@@ -7145,6 +7168,11 @@ def _stamp_open_finding_axis(loop) -> str:
                 row["review_verdict"] = "有毛病"
                 row["reviewed_at"] = str(latest[did])
                 row["reviewed_by"] = f"agent-{loop.role}"
+                _review_code = _reviewer_task_code(loop)
+                if _review_code:
+                    row["reviewer_task_id"] = _review_code
+                else:
+                    row.pop("reviewer_task_id", None)
                 tx.upsert("documents", row,
                           note=f"H open findings verdict doc:{did}")
                 notes.append(f"{did}（{counts[did]} 条 open finding，"
@@ -9837,8 +9865,8 @@ class AgentLoop:
         """
         empty: dict[str, Any] = {"checked": True, "count": 0, "items": [],
                                  "why": "", "problems": [], "producer": "",
-                                 "owner_instance": "", "owner_source": "",
-                                 "unattributed": []}
+                                 "owner_task": "", "owner_instance": "",
+                                 "owner_source": "", "unattributed": []}
         role = str(self.role)
         try:
             from .agent_f import pending as _FP
@@ -9863,9 +9891,12 @@ class AgentLoop:
         # 档（直调 / 单实例装配 / 只拿得到台账号）按角色级读，与改前同一口径。
         me = self._my_instance()
         instance = str(me.get("instance") or "")
+        # 绝对编码才是归属判据（2026-12-09 业主口径）：`my_task_id` 是本趟台账号；
+        # `instance` 只是展示格（两个父各自名下的第二个 F 会逐字相同）。
+        owner_task = str(getattr(self, "my_task_id", "") or "")
         try:
             got = dict(_FP.unsubmitted_reading(
-                root, owner=instance or None, producer=role,
+                root, owner_task=owner_task or None, producer=role,
                 store=getattr(self, "store", None)))
         except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是"没有"
             return {**empty, "checked": False, "producer": role,
@@ -9876,6 +9907,7 @@ class AgentLoop:
                 "why": str(got.get("why") or ""),
                 "problems": [str(x) for x in (got.get("problems") or [])],
                 "producer": role,
+                "owner_task": owner_task,
                 "owner_instance": instance,
                 "owner_source": str(me.get("source") or ""),
                 "unattributed": [dict(x) for x in (got.get("unattributed") or [])]}
@@ -11107,12 +11139,13 @@ class AgentLoop:
             return out
         families = producer_families[role]
         # K8：这一道收工门也只量「我名下」的稿（别人的待签稿不是我的欠账）。
-        gate_instance = str(loop_instance(self).get("instance") or "")
+        # 绝对编码口径：归属比 `my_task_id`，`instance` 只作展示。
+        gate_task = str(getattr(self, "my_task_id", "") or "")
         try:
             from .manuscriptclosing import signed_candidates
 
             scan = signed_candidates(root, families=families, role=role,
-                                     owner=gate_instance)
+                                     owner_task=gate_task)
         except Exception as exc:  # noqa: BLE001 —— 读不成不许折成「都签了」
             out.update(applicable=True, checked=False, complete=False,
                        reason=f"{type(exc).__name__}: {exc}",
@@ -12425,6 +12458,10 @@ class AgentLoop:
         """
         t0 = time.monotonic()
         self.my_task_id = my_task_id
+        # 这一趟是被谁唤起的（`run_role` 给非 M 顶层传空串；`LlmBackend.call` 传台账行的
+        # `called_by`）。顶层 own 动作拒信用它把"被召唤的子代理"与"顶层那一趟"分开：
+        # 老台账行可能没写 `parent_task_id`，只看父号会把它误判成顶层。
+        self.summoned_by = str(summoned_by or "")
         self.depth = depth
         # 这一趟的题面（与 `facts["task"]` 同一份文本，`_opening_transcript` 念的就是它）。
         # 存到实例上只为一件事：`_prompt` 每拍要判"题面要不要论文"
@@ -16113,12 +16150,21 @@ class AgentLoop:
         `own.revise` 在 `known` 里 ⇒ 根本走不到这里；这里再挡一道，是为了让"子代理误写
         `G.revise`"时不会被当成顶层出口。
 
+        父号相等还要再分一层：老台账行 / 直调夹具可能没写 `parent_task_id`，只看父号会
+        把"被召唤的那一趟"误判成顶层，连子代理的正路一起拒掉。`summoned_by` 在这一档
+        分得开 —— `run_role` 给非 M 顶层传空串，`LlmBackend.call` 传台账行的 `called_by`；
+        M 自己的顶层不在本表射程里（`_KNOWN_UNMATCHED_ACTIONS` 没有 `M.*`），不另判。
+
         ## 三态
 
         不是顶层 / 名字认不出本角色动作 / 该动作不在 `_KNOWN_UNMATCHED_ACTIONS` 里 ⇒
         `None`（照旧按 `unknown_tool` 拒）。只有三样都成立才返回受控拒。
         """
         if str(self.parent_task_id or "") != str(self.my_task_id or ""):
+            return None
+        # 被召唤的那一趟（`summoned_by` 非空、角色不是 M）不是顶层：哪怕台账行漏写了
+        # `parent_task_id`，也不许把它的 `own.*` 拒掉。
+        if str(getattr(self, "summoned_by", "") or "") and str(self.role) != S.CONDUCTOR_ROLE:
             return None
         action = role_action_name_of(raw, self.role)
         if not action:

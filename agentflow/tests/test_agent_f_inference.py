@@ -74,17 +74,36 @@ class BrokenLLM:
         raise RuntimeError("网关炸了")
 
 
+_TASK_CODES: dict[str, str] = {}
+
+
+def _task_code(actor: str) -> str:
+    """每个 actor 一个稳定的台账号（2026-12-09 起计划归属只认绝对编码）。
+
+    这些用例在同一个 store 里造多个互不相干的 F；改前按 `created_by`（actor）
+    分桶，现在按 `created_by_task` 分桶。同一个 actor 固定同一个号，不同 actor
+    固定不同号 —— 判据要测的仍然是原来那件事。
+    """
+    name = str(actor or "agent-F")
+    if name not in _TASK_CODES:
+        _TASK_CODES[name] = f"t-{900000 + len(_TASK_CODES):06d}"
+    return _TASK_CODES[name]
+
+
 def _f(store: Store, llm=None, *, budget_reading=None, actor: str = "agent-F",
        **cfg) -> AgentF:
-    """造一个 F。`actor` 是归因名（并发上限按它分桶，见 `create_plan` 的上限）。
+    """造一个 F。`actor` 是展示名；`created_by_task` 由 `_task_code` 给出。
 
     这里显式给：本文件有几处用例要在同一个 store 里造两条以上计划，而业主
-    2026-11-13 的并发上限是"一个 F 在推的计划 ≤2 条"（`created_by` 分桶）。
+    2026-11-13 的并发上限是"一个 F 在推的计划 ≤2 条"（现在按绝对编码分桶）。
     给每个不相干的子用例一个不同的 actor，等于"它们是不同的 F"——判据要测的
     仍是原来那一件事，没有放宽任何断言。
     """
+    task = _task_code(actor)
+    ident = {"task_id": task, "role": "F", "actor": actor,
+             "instance": actor.rsplit("-", 1)[-1], "attributed": True}
     return AgentF(store, config={"workspace_root": store.root, **cfg}, llm=llm,
-                  budget_reading=budget_reading, actor=actor)
+                  budget_reading=budget_reading, actor=actor, identity=ident)
 
 
 def _new_plan(f: AgentF, *, owner: str = "F", testable: str = "存在反例或有限界",
@@ -316,7 +335,7 @@ def test_s10_the_counterexample_request_carries_its_spec_into_the_e_subgoal(stor
          "script_spec": {"criterion": "每条边的 k-圈数 >= 2", "params": "m=3, k=6, n<=18",
                          "expected_bound": "n_max=18"}},
     ])["plan_id"]
-    out = f.step(pid2)
+    out = f2.step(pid2)
     assert out["outcome"] == "no_change", out
     assert "script_path" in out["reason"], out
     assert "每条边的 k-圈数 >= 2" in out["reason"], out
@@ -324,7 +343,7 @@ def test_s10_the_counterexample_request_carries_its_spec_into_the_e_subgoal(stor
     # 反负控：没有判据的那种 E 子目标 ⇒ 文案里不该多出判据那半句（判据是读数，不是模板）
     pid3 = f2.create_plan("难题三", "PK-S10B", subgoals=[
         {"sid": "s1", "text": "做个实验", "owner": "E", "testable": "判据夹具：这一步做完能一句话判它成立或不成立"}])["plan_id"]
-    plain = f.step(pid3)
+    plain = f2.step(pid3)
     assert "script_path" in plain["reason"] and "criterion=" not in plain["reason"], plain
     # 业主 2026-11-13 的并发上限（Q4）：这个 F（`agent-F-S10B`）已经在推 2 条
     # （pid2 / pid3）⇒ 第 3 条必须受控拒、`plan_id` 为 None、拒信逐字含那句提醒。
@@ -728,9 +747,13 @@ def test_p09_the_reading_keys_are_on_every_return_path(store: Store):
         # 六条路各自造一条计划；而业主 2026-11-13 的并发上限按 `created_by`
         # 分桶（一个 F 在推的 plan ≤2 条）⇒ 六条计划必须属于六个不同的 F，
         # 否则第 3 条会被上限受控拒（那是 `test_f_parallel_plan_cap.py` 的事）。
+        actor = f"agent-F-KEYS-{tag}"
+        task = _task_code(actor)
         f = AgentF(store, config={"workspace_root": store.root, **kw.pop("cfg", {})},
                    llm=llm, budget_reading=kw.pop("reading", None),
-                   actor=f"agent-F-KEYS-{tag}")
+                   actor=actor,
+                   identity={"task_id": task, "role": "F", "actor": actor,
+                             "instance": tag, "attributed": True})
         out = f.step(_new_plan(f, key=f"PK-KEYS-{tag}", **kw))
         assert keys <= set(out), (tag, sorted(set(out)))
         seen.append(tag)

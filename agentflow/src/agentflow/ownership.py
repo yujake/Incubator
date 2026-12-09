@@ -44,6 +44,7 @@ from . import identity as _ID
 #: 「两个父的第二个 F 都叫 F2」就重新变成互认。
 CODE_KEYS: tuple[str, ...] = (
     "owner_task",        # experiments / documents / dependencies（行级归属）
+    "created_by_task",   # attack_plans（计划行的立者）
     "task_id",           # ARTIFACTS.jsonl / manuscript-claims.json
     "producer_task_id",  # 验证行的产出方（V 台账的父 task）
     "reviewer_task_id",  # 审的人（V 台账 / reviewed_by）
@@ -118,6 +119,24 @@ def row_cells(row: Mapping[str, Any], *, extra_code_keys: Any = ()) -> dict[str,
 def same(a: Any, b: Any) -> str:
     """两条绝对编码是不是同一条：`same` / `foreign` / `unknown`（转发唯一判据）。"""
     return _ID.same_task(a, b)
+
+
+def same_bucket(a: Any, b: Any) -> bool:
+    """缺号兼容分桶：只回答"这两条该不该算进同一个桶"。
+
+    - 两号都非空 ⇒ 只比号（名字不参与）；
+    - 两号都空 ⇒ 同一个"未归因"桶（老行 / 直调）。这是兼容分支，不声称两条属于
+      同一条 task —— 归属判定仍走 :func:`same`（它会给 `unknown`）；
+    - 一空一有 ⇒ 不同桶：有号的行不许与无号的行互相计数。
+
+    今天只有两处读者：`attack_plans` 的判重与并发上限（`create_plan` /
+    `lifecycle.active_plans`）。它们要的是"按谁计数"，不是"是不是同一个实例"。
+    """
+    left = str(a or "").strip()
+    right = str(b or "").strip()
+    if left and right:
+        return left == right
+    return not left and not right
 
 
 def is_absolute_code(value: Any) -> bool:
