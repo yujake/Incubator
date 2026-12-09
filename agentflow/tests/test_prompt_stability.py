@@ -2018,6 +2018,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p367", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p367（2026-12-08）：B 的 policy 加「等评审 / 等签也走时钟」（等落盘的审阅报告 / 签走时钟，不反复 fs.read 猜它写没写）；它落在共用段之外、共用段十份副本逐字未动；facts 落点一格未动，键集未变"},
+    {"version": "p368", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p368（2026-12-09）：V 的手册那句旧说法改成新题面口径 —— 措辞 / 记号 / 排版一类的建议算不算缺陷，判定权在秘书那一问 v_reply_defect；秘书可判「没问题」但要把性质记进 advisory_kind 留痕（读数，不挡签）。只改表述，specs/v.py 一格未动；facts 键集仍 15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

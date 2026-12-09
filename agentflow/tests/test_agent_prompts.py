@@ -2776,7 +2776,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION: str = "p367"
+_FROZEN_PROMPT_VERSION: str = "p368"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3057,16 +3057,26 @@ _FROZEN_PROMPT_VERSION: str = "p367"
 #:   没动，另十格逐字同值。逐格旧值 → 新值：B 61092c19… → 080c5598…。
 #:   十一格是 `python scripts/recompute_prompt_digests.py --write` 的现算值（导入本文件的
 #:   `_surface_digest`，先 `import conftest` 钉住 Lean 开档 / 设置文件 / 机器事实），不是手抄。
+#: p367 → p368（2026-12-09，业主逐字：「V侧更新描述，抬版本」）：七格换值 ——
+#:   A / B / D / E / F / G / V。上游两层：① `4f152c41` 把 `table.delete` 的能力段压到 67 字，
+#:   这件工具的 roles 是 A/B/D/E/F/G ⇒ 那六格的 `tools_lines` 各换一行；② 本笔把 V 手册
+#:   「产出-只产意见-签分两档」§一 那句旧说法改成新题面口径（措辞 / 记号 / 排版一类的建议
+#:   算不算缺陷，判定权在秘书那一问 `v_reply_defect`；判「没问题」时记 `advisory_kind`
+#:   留痕）⇒ V 那一格再叠一处。C / H / L / M 逐字未动（只差版本行）。逐格旧值 → 新值：
+#:   A dca31c25…→ad3ec96a… / B 080c5598…→5a1d9422… / D 0028ef03…→0a5d43a3… /
+#:   E a40634a8…→0f2e52d6… / F a590ec47…→f4dbf593… / G 4c8dff88…→0231db44… /
+#:   V 1f1a340e…→cc5a38ac…。
+#:   十一格是 `python scripts/recompute_prompt_digests.py --write` 的现算值，不是手抄。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
-    "A": "dca31c25fddeefcc5f38cfac3cdbbb77d8bbc0b6bcf4c43e86399efed91e9d01",
-    "B": "080c5598d91d2573a483c0141abd3a9a2b337f2a2e9d0f9db75ef11362242c54",
+    "A": "ad3ec96a0532b76a3c4c0d4797bd4bd6d4807605eef9deec5b10b99fcab0977b",
+    "B": "5a1d9422990a91e974bee23a506d215e3a2b7a32ddcc66ca78e6d2102ef591b5",
     "C": "7e78f4a86c017640eb8454260a860b8225369fffadfe4888a35e2ed639fb5aef",
-    "D": "0028ef03bce1340214be10124f3c81bfd1f46db9ce1572f372ac7c99ffed4393",
-    "E": "a40634a8a9df4d7d6335e30a44f08cb247e3dc6683d80e59856ad7551bf09de8",
-    "F": "a590ec47af00300e0712a6686115ca422909f4f31732e03e5449883da455ce30",
-    "G": "4c8dff88b03844175074ef4dddbf85aa20c3bf04e68d8dbbd6ea9e79ff6d6fd5",
+    "D": "0a5d43a33a7db79dde2023d4efeaef02d73df8e5247d1202d2f566c30ff2f9ea",
+    "E": "0f2e52d65c25c5ba7f8f8f3a325fdc42761d14bb22b6771e4e7ef05878e341f1",
+    "F": "f4dbf59379914d455a145f75d6cc08ead4caa8b46c9a9e4e0a68024aae5b0d93",
+    "G": "0231db448f438f273b66f91bca8a15062d0f854de4694f9eca4782ced0c48bb6",
     "H": "64809a39b14b021f145953d82ca17003c107a84f007a0b1a326812553be07ce7",
-    "V": "1f1a340ec2e78eec9f5576a13c9c4327278aaad1fcea9030ee56a9098c14b137",
+    "V": "cc5a38ac87325b52777577b73523a93a0e2fdad51c547ce3549e85807f3971a5",
     "L": "ab7608b4dd4d602d76ac2e2ec4d8115b5c56183d14ecd1c555769ab0c6dbd61d",
     "M": "faf8a21744b8dcc286d10ac7c8d503c018064d7c48267d6dea937b9b5d31771c",
 }

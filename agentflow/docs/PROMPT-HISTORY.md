@@ -4794,3 +4794,41 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 
 本笔 = p367
 
+#: p367 → p368（2026-12-09）：V 的手册那句旧说法改到新题面口径 —— 措辞建议算不算缺陷由秘书那一问判，判「没问题」也要记 `advisory_kind` 留痕
+
+业主原话（逐字）：**「V侧更新描述，抬版本」**。
+
+- 现场：`src/agentflow/agent_skills.py` 的 V 手册「产出-只产意见-签分两档」§一 末尾那句
+  「为什么这么硬」写的是旧口径：「秘书那一侧按『拿不准、说不清、只挑出一处小记号问题 ⇒
+  也算有毛病』判」。而 2026-12-09（`cd5cd86b`）的题面已经把这一档交回秘书那一问：
+  `secretary_prompts.py::_judge_system` 的 `v_reply_defect` 分支把「拿不准、说不清、
+  只挑出一处小记号问题」收成「拿不准、说不清」，并新增一段「措辞 / 记号 / 排版一类的
+  建议算不算缺陷，由你读完这段回复之后判」—— 判「没问题」时把这一类的性质写进
+  `advisory_kind`（读数，不挡签），判「有缺陷要指出」时给 `defect_kind`。手册那句仍在说
+  「小记号问题一律算有毛病」，与新题面不一致。
+- 落点：只改表述，不新造规则 —— 那两行换成「你的结论与秘书那一问是两根轴：措辞、记号、
+  排版一类的建议算不算缺陷，判定权在秘书读完你的回复之后那一问（`v_reply_defect`）；
+  秘书认为不影响这份证明成立，可以判「没问题」，并把这一类的性质记进 `advisory_kind`
+  留痕（读数，不挡签）；认为确实要改，才判「有缺陷要指出」并给 `defect_kind`」。
+- 边界：`specs/v.py` 一个字没动（「判『成立』的唯一判据是零 finding」那两段原样保留）——
+  「V 自己写不写成立」与「秘书读 V 回复时这条建议算不算缺陷」在盘上是两根轴；本笔只把
+  V 手册的说法对齐后一根，不动前一根，也不动 `specs/*` 的任何一条。
+- 连带机械动作：`PROMPT_VERSION` p367 → p368；十一格摘要七格换值（A / B / D / E / F / G
+  是 `table.delete` 能力段那一笔 `4f152c41` 带来的，V 再叠手册这一处；C / H / L / M
+  逐字未动）：A dca31c25…→ad3ec96a… / B 080c5598…→5a1d9422… / D 0028ef03…→0a5d43a3… /
+  E a40634a8…→0f2e52d6… / F a590ec47…→f4dbf593… / G 4c8dff88…→0231db44… /
+  V 1f1a340e…→cc5a38ac…（`python scripts/recompute_prompt_digests.py --write` 现算，不手抄）；
+  `tests/test_prompt_stability.py` 的 `_VOLATILE_FACT_SETS` 追加 p368 一格（键集未变）；
+  `docs/ROLE-GUIDE.md` / `docs/SYSTEM-COMPONENTS.md` 由 `python -B tools/write_system_docs.py`
+  重生成（本笔不改角色面，两件与生成物逐字一致）；两份 golden 由收口那一路
+  `python -B tests/test_agent_surface_snapshot.py --write` /
+  `python -B tests/test_tool_surface_snapshot.py --write` 重冻（agent 面差 table.delete
+  摘要 + V 手册 + 版本行；tool 面差 table.delete 的 summary 与 id 描述）。
+- 边界（文件面）：只改提示词正文、版本三件套（版本号 / 十一格摘要 / facts 账本）与生成
+  文档；不动 `tools/*`、不动 `specs/v.py`、不动 `tests/fixtures/*`、不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p368
+
