@@ -286,8 +286,13 @@ from .v_streak import (  # noqa: F401 — 再导出：连续票与打回（同�
     _hold_run_lengths,
     _hold_runs,
     _rows_of_proof,
+    claim_sha_in_flight,
     consecutive_holds,
+    release_sha_in_flight,
+    sign_then_fault_scar,
+    sign_then_fault_scars,
     signed_rows,
+    submission_body_sha,
     void_after_rejection,
 )
 

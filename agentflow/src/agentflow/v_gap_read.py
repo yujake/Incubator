@@ -91,7 +91,8 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
     """
     out: dict[str, Any] = {"checked": False, "found": False, "sha": "", "ledger": "",
                            "verification_id": "", "sign": {}, "block_covers": False,
-                           "reason": "", "why": ""}
+                           #: 2026-12-09：签文件后来被同 sha 的 fault 撤回 ⇒ 不再短接。
+                           "withdrawn": False, "reason": "", "why": ""}
     key = str(sha or "").strip().lower()
     rel = str(manuscript_rel or "").strip().replace("\\", "/")
     raw = ""
@@ -140,6 +141,20 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
         sign = dict(_VS.sign_of(root, key).get("sign") or {})
     except Exception:  # noqa: BLE001 —— 指针已经读到了，签全文取不到就少给这一格
         sign = {}
+    if sign.get("withdrawn"):
+        # ---- 2026-12-09（probe-resubmit）：签之后同 sha 落了 fault ⇒ 签已撤 ----
+        #
+        # 文件仍在 `out/vsigns/`（留证），但它不再是「已签」：这一趟要照常判（改稿后
+        # 重审是正确动作），不许被短接挡回去。`found=False` 与 `withdrawn=True` 一起说
+        # 两件事：这一份没有能用的签，但盘上确实有过一份被撤回的签。
+        out.update(checked=True, found=False, withdrawn=True,
+                   reason="sign_withdrawn", sign=sign,
+                   ledger=str(pointer.get("ledger") or ""),
+                   verification_id=str(pointer.get("verification_id") or ""),
+                   why=(f"这一份正文（sha {key[:12]}…）的那份签已被后到的 fault 撤回"
+                        f"（{str(sign.get('withdrawn_reason') or '没有理由码')}）⇒ "
+                        "不再短接：要签就按改好的正文重新送审"))
+        return out
     out.update(found=True, reason="already_signed", sign=sign,
                ledger=str(pointer.get("ledger") or ""),
                verification_id=str(pointer.get("verification_id") or ""))
@@ -221,6 +236,10 @@ def proof_review_gap(root: str | Path, row: Mapping[str, Any],
         #: pending 那一支的票数读数（2026-11-11 p284）：认领之后 `ok` 要求
         #: `streak_ok`（满 `SIGN_STREAK_NEED` 票且同一份正文 sha），见 `_gap_from_pending`。
         "streak": 0, "need": int(verifications.SIGN_STREAK_NEED), "streak_ok": False,
+        #: 2026-12-09（probe-resubmit）：签之后同 sha 又落了站得住的 fault 时，
+        #: `blocker="sign_then_fault"`、`scar` 给先后读数（签时刻 / 最晚 fault 时刻）。
+        #: 它不是「没签」（`checked` 仍为真），是「那一签已被撤回、不许再当凭据」。
+        "blocker": "", "scar": {},
     }
     checks: list[dict[str, Any]] = [
         {"item": "proof_text 非空（有被审的那份证明）", "ok": False, "detail": "还没判到"},
@@ -456,6 +475,25 @@ def proof_review_gap(root: str | Path, row: Mapping[str, Any],
             out["verification_id"] = (str(issued.get("verification_id") or "")
                                       or out["verification_id"])
             out["ledger"] = str(issued.get("ledger") or out["ledger"])
+        # ---- 2026-12-09（probe-resubmit）：签之后同 sha 又落了 fault ⇒ 签不算凭据 ----
+        #
+        # 这里必须排在 `ok=True` 之前：`review_standing` 读的是「台账里那一组 clean」，
+        # 而并发的 sibling 可能在签发出之后才把 fault 落到另一本台账（pending）——
+        # 那一本不参与在册那一组的判定。签文件上的 `withdrawn` 是唯一能同时看见
+        # 「签」与「后到的 fault」的落点（`sign_then_fault_scar` 逐 sha 现读）。
+        _scar = verifications.sign_then_fault_scar(
+            root, str(chosen.get("proof_sha256") or ""))
+        if _scar.get("blocker"):
+            out.update(ok=False, state="sign_then_fault", blocker="sign_then_fault",
+                       scar=_scar,
+                       why=(f"命题 {sid} 的 `evidence_kind={PROOF_REVIEW_KIND!r}` 表面上"
+                            "有一签，但" + str(_scar.get("why") or "")))
+            checks[1].update(ok=False, detail=(
+                f"签 `{out['verification_id']}` 早于同 sha 的 fault"
+                f"（签 {_scar.get('sign_at')} < fault "
+                f"{_scar.get('last_fault_at')}）⇒ 签已撤回，不算凭据"))
+            checks[2].update(ok=False, detail="签后 fault：这一份正文要改稿重审")
+            return out
         checks[1].update(ok=True, detail=f"{out['verification_id']}：{out['verdict'] or '成立'}")
         checks[2].update(ok=True, detail=(
             f"{proof_label(sid, chosen_no)} 的现行正文 sha "

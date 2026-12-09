@@ -154,6 +154,23 @@ def _gap_from_pending(out: dict[str, Any], checks: list[dict[str, Any]],
         checks[2].update(ok=False, detail=("票数与正文 sha 还没同时到门槛："
                                            "这一签不算本条命题的定理凭据"))
         return out
+    # ---- 2026-12-09（probe-resubmit）：签之后同 sha 又落了 fault ⇒ 签已撤 ----
+    #
+    # pending 这一支的「签」同样可能被并发的 sibling 后判 fault（probe-resubmit 的
+    # 三例都住 pending）。`sign_then_fault_scar` 逐 sha 现读签文件与全部台账；
+    # 命中 ⇒ 这一签不再算凭据（`state="sign_then_fault"`，不是 `signed`）。
+    _scar = verifications.sign_then_fault_scar(
+        root, str(row.get("proof_sha256") or ""))
+    if _scar.get("blocker"):
+        out.update(state="sign_then_fault", ok=False, blocker="sign_then_fault",
+                   scar=_scar,
+                   why=(f"命题 {statement_id} 的凭据在 `{out['ledger']}` 上有一签，但"
+                        + str(_scar.get("why") or "")))
+        checks[1].update(ok=False, detail=(
+            f"签 {_scar.get('sign_at')} 早于同 sha 的 fault "
+            f"{_scar.get('last_fault_at')} ⇒ 签已撤回，不算凭据"))
+        checks[2].update(ok=False, detail="签后 fault：这一份正文要改稿重审")
+        return out
     out["state"] = "signed"
     out["ok"] = True
     # 2026-11-14 RL1：指针以「正式颁发的那一签」为准（见 `_issued_verification_pointer`）。

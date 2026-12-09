@@ -10590,7 +10590,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
             block = _VS_BLOCK.manuscript_sign_standing(
                 str(manuscript_text or ""), proof_sha=sha,
-                manuscript_path=str(manuscript_path or ""))
+                manuscript_path=str(manuscript_path or ""), root=root)
         except Exception as exc:  # noqa: BLE001 —— 块读不动 ⇒ 这一格没查成，不是"没有签"
             block = {"state": "", "checked": False,
                      "why": f"手稿签块读不出来（{type(exc).__name__}: {exc}）"}

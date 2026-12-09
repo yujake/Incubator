@@ -54,6 +54,21 @@ def _note_conjecture_refutation(root: str | Path, row: dict[str, Any]) -> dict[s
     """
     if str(row.get("verdict") or "") != _FAULT_VERDICT:
         return row
+    # ---- 2026-12-09（probe-resubmit）：fault 落在签之后 ⇒ 同 sha 的签标 withdrawn ----
+    #
+    # 在册这一支的 fault 行从 `record_verification` 落盘；这一格是它落盘之后的
+    # 第一笔（与 `_note_conjecture_refutation` 同一位置）。只对「站得住的 fault」
+    # （数学 / 命题 / 契约；`fault_stands` 的既有口径）撤签：程序性 / 文风不是对正文的
+    # 判定，同一份正文可以原样再送，撤签会把那条既有出路堵死。签文件留在盘上作证据。
+    from . import vsigns as _VS
+    from .sign_rows import fault_stands as _fault_stands
+
+    if _fault_stands(row):
+        _withdrawal = _VS.withdraw_sign_for_fault(
+            root, proof_sha=row.get("proof_sha256"), fault=row)
+        if _withdrawal.get("found"):
+            #: 只在这一行真的撤到了一份签时写上（"没有签可撤"的行逐字节不变）。
+            row["sign_withdrawal"] = _withdrawal
     sid = str(row.get("statement_id") or "")
     vid = str(row.get("verification_id") or "")
     reading: dict[str, Any] = {

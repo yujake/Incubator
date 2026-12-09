@@ -920,7 +920,8 @@ class _WriteReport:
                 text = blob.decode("utf-8", errors="replace")
             except OSError:
                 continue
-            standing = _VS.manuscript_sign_standing(text, manuscript_path=rel)
+            standing = _VS.manuscript_sign_standing(text, manuscript_path=rel,
+                                                    root=self.store.root)
             if str(standing.get("state") or "") != "signed":
                 continue
             seen.add(key)
@@ -1529,7 +1530,8 @@ class _WriteReport:
         # 携带单理论上只收已签的稿（`_carried_manuscripts` 已筛过一遍），但这里是
         # 代递的最后一道：打桩/直调/清单漂移都可能把一份没签的稿送进来，而"没签"
         # 与"B 说不行"是两件事，不许在读数上混成一条 `ok=False` 的拒收。
-        standing = _VS.manuscript_sign_standing(text, manuscript_path=rel)
+        standing = _VS.manuscript_sign_standing(text, manuscript_path=rel,
+                                                root=self.store.root)
         if str(standing.get("state") or "") != "signed":
             rec["kind"] = "exp_proof_unsigned"
             rec["error"] = (f"exp:{eid} 的稿没有覆盖它的 V 签块"

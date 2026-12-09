@@ -9,6 +9,11 @@
 才解得开环。
 """
 
+import hashlib
+import json
+import os
+import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 
@@ -230,6 +235,304 @@ def consecutive_holds(root: str | Path, statement_id: str, proof_no: Any = 1,
     return out
 
 
+# ---------------------------------------------------------------- 2026-12-09：签后 fault 与按 sha 单飞
+#
+# 两格都服务同一件事故（`temp/probe-resubmit`）：两条 F 任务并发各送一次同一 sha，
+# 第一趟三转 clean 发签、第二趟（派活也在签之前）进循环后判出 fault。盘上于是同时
+# 有「签说成立」与「台账说有毛病」，而没有任何一条路径把它们折成撤签或 blocker。
+# 这里只放「读先后」与「一趟在飞」两把尺；写签仍是 `vsigns.issue` / 收方秘书。
+
+
+def submission_body_sha(root: Any, *, proof_text: Any = "",
+                        manuscript_rel: Any = "") -> str:
+    """这一趟送审要锁的正文 sha（与签 / 台账同一把尺 `proofregistry.proof_sha`）。
+
+    与 `v_gap_read.issued_sign_short_circuit` 的取法逐字一致：先取调用方给的正文字节，
+    没给才读手稿（手稿里取 `## 证明` 那一节）。取不出来 ⇒ 空串（调用方跳过错峰，
+    后面的入口守卫会照常受控拒）。
+    """
+    given = str(proof_text or "")
+    rel = str(manuscript_rel or "").strip().replace("\\", "/")
+    try:
+        if given.strip():
+            return _sign_sha(given)
+        if rel:
+            return _sign_sha((Path(str(root)) / rel).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return ""
+    return ""
+
+
+def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
+                         manuscript_rel: Any = "") -> dict[str, Any]:
+    """这一份正文是不是「先签了、之后同 sha 又落了站得住的 fault」（纯读）。
+
+    判据（业主 2026-12-09 裁定，probe-resubmit §7）：
+    1. `out/vsigns/<sha>.json` 在盘上（签只认正式颁发的那一份，不认稿上的字）；
+    2. 全部 V 台账（`verifications/*.jsonl` + `verifications/pending/*.jsonl`）里
+       同一 `proof_sha256` 的最晚一条「站得住的 fault」；
+    3. `sign.at < last_fault.at` ⇒ `blocker="sign_then_fault"`。
+
+    「站得住」用 `sign_rows.fault_stands` 的既有口径（程序性 / 文风不是对正文的判定，
+    同一份正文可原样再送，不算签后 fault）。读不出来 ⇒ `checked=False` + `why`
+    （不是「没有签后 fault」）。签文件已经标 `withdrawn` 时仍报 blocker（那是证据），
+    另给 `already_withdrawn=True`。
+    """
+    out: dict[str, Any] = {"checked": False, "found": False, "sha": "",
+                           "sign_at": "", "last_fault_at": "", "fault": {},
+                           "blocker": "", "already_withdrawn": False, "why": ""}
+    sha = str(proof_sha256 or "").strip().lower()
+    if not sha:
+        sha = submission_body_sha(root, manuscript_rel=manuscript_rel)
+    if not sha:
+        out["why"] = ("没有正文 sha ⇒ 不知道比哪一份（不是「没有签后 fault」）")
+        return out
+    out["sha"] = sha
+    try:
+        from . import vsigns as _VS
+
+        got = _VS.sign_of(root, sha)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["why"] = f"签文件读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        return out
+    if not got.get("found"):
+        out["why"] = "这一份正文没有签文件 ⇒ 谈不上「签之后又 fault」"
+        return out
+    doc = dict(got.get("sign") or {})
+    out["found"] = True
+    out["sign_at"] = str(doc.get("at") or "")
+    out["already_withdrawn"] = bool(doc.get("withdrawn"))
+    try:
+        from . import sign_counting as _SC
+
+        rows, problems = _SC.all_ledger_rows(root)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["why"] = f"台账读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        return out
+    if problems:
+        out["why"] = ("台账有读不出来的行 ⇒ 这一格没查成（不是「没有签后 fault」）："
+                      + "；".join(str(p) for p in problems[:3]))
+        return out
+    faults: list[tuple[str, str, int, dict[str, Any]]] = []
+    for source, index, row in rows:
+        if _SC.row_sha(row) != sha:
+            continue
+        if _SC._axis(row) != "fault":
+            continue
+        if not _SC.fault_stands(row):
+            continue
+        faults.append((_SC._row_at(row), source, index, dict(row)))
+    out["checked"] = True
+    if not faults:
+        out["why"] = "同一份正文没有站得住的 fault ⇒ 不是「签后 fault」"
+        return out
+    faults.sort(key=lambda one: (one[0], one[1], one[2]))
+    at, source, _index, row = faults[-1]
+    out["last_fault_at"] = at
+    out["fault"] = _SC._fault_reading(source, row)
+    if not out["sign_at"]:
+        out["checked"] = False
+        out["why"] = "签文件没记 `at` ⇒ 与 fault 的先后比不了（不是「没有签后 fault」）"
+        return out
+    if not at:
+        out["checked"] = False
+        out["why"] = ("那条 fault 没记 `at` ⇒ 与签的先后比不了（不是「没有签后 fault」）")
+        return out
+    if at > out["sign_at"]:
+        out["blocker"] = "sign_then_fault"
+        out["why"] = (
+            f"这一份正文（sha {sha[:12]}…）先签于 {out['sign_at']}，之后又在 "
+            f"`{source}#{row.get('verification_id') or '（没有编号）'}` @ {at} "
+            f"被判「有毛病」（defect_step={row.get('defect_step')}）⇒ 签在先、fault 在后："
+            "那一签已被撤回（读侧不再把它当「已签」），这一份不许静默交付"
+            "（blocker=sign_then_fault；改稿重审或显式在风险清单里处置）")
+        return out
+    out["why"] = (f"最晚的站得住 fault 在 {at}，签在 {out['sign_at']} ⇒ 签在后"
+                  "（不是「签后 fault」）")
+    return out
+
+
+def sign_then_fault_scars(root: Any) -> dict[str, Any]:
+    """全工作区逐 sha 的「签后 fault」清单（交付门 blocker 的只读材料）。
+
+    返回 `{checked, sha_count, blockers, count, why}`：`blockers` 逐条给
+    `sign_then_fault_scar` 的读数（含 sign_at / last_fault_at / fault 行）。
+    签文件目录不在 / 没有签 ⇒ `checked=True, count=0`（这是合法初态，不是「没查成」）。
+    任何一份签读不出来 ⇒ `checked=False`（不许把「没查成」读成「没有签后 fault」）。
+    """
+    out: dict[str, Any] = {"checked": True, "sha_count": 0, "blockers": [],
+                           "count": 0, "why": ""}
+    try:
+        from . import vsigns as _VS
+
+        folder = _VS.signs_dir(root)
+    except Exception as exc:  # noqa: BLE001
+        out.update(checked=False, why=f"签目录读不出来（{type(exc).__name__}: {exc}）")
+        return out
+    if not folder.is_dir():
+        out["why"] = "`out/vsigns/` 不在盘上 ⇒ 这个工作区还没有签（合法初态）"
+        return out
+    files = sorted(p for p in folder.glob("*.json") if p.name != _VS.INDEX_NAME)
+    out["sha_count"] = len(files)
+    for path in files:
+        got = sign_then_fault_scar(root, path.stem)
+        if not got.get("checked"):
+            out["checked"] = False
+            out["why"] = (str(out["why"])
+                          + ("；" if out["why"] else "")
+                          + f"`{path.name}`：{got.get('why') or '没查成'}")
+            continue
+        if got.get("blocker"):
+            out["blockers"].append(got)
+    out["count"] = len(out["blockers"])
+    if not out["why"]:
+        out["why"] = (f"逐 sha 比了 {out['sha_count']} 份签："
+                      f"签后 fault {out['count']} 条")
+    return out
+
+
+# ---------------------------------------------------------------- 2026-12-09：同一 sha 只许一趟在飞
+#
+# 落点：`AgentV.verify_proof` 入口（按正文 sha 占位）。写侧那把 `pending_write_lock`
+# 只保「编号不撞」，不阻止两趟各买一次判定（probe-resubmit §4）；收工/读侧的判据
+# 不该替它兜底 —— 同一份正文同时只许一趟在审，第二趟受控拒并点名 holder。
+
+INFLIGHT_SUFFIX = ".inflight.lock"
+INFLIGHT_META_SUFFIX = ".inflight.json"
+
+_FLIGHTS: dict[str, dict[str, Any]] = {}
+_FLIGHTS_GUARD = threading.Lock()
+
+
+def _flight_paths(root: Any, key: str) -> tuple[Path, Path]:
+    """（锁文件, holder 元数据）—— 落在操作系统临时目录，不写工作区。
+
+    为什么不落 `verifications/pending/`：受控拒的那几趟必须「零字节」，而入口一占位
+    就会建目录；`verifications/` 下多一个目录/文件会让「零写」判据直接红
+    （`test_fix_sign_match_key` 的 `_ledger_files` 数的是这一层下的所有条目）。
+    为什么按 `root` 再分一层：同一台机器上两个不同工作区可以有同 sha 的正文，锁不能
+    互相串。跨进程靠 `filelock`；同一进程还有 `_flight_thread_lock` 那一层。
+    """
+    tag = hashlib.sha256(str(Path(str(root)).resolve()).encode("utf-8")).hexdigest()[:16]
+    base = Path(tempfile.gettempdir()) / "agentflow-inflight" / tag
+    base.mkdir(parents=True, exist_ok=True)
+    return base / f"{key}{INFLIGHT_SUFFIX}", base / f"{key}{INFLIGHT_META_SUFFIX}"
+
+
+def _flight_thread_lock(path: Path) -> Any:
+    key = str(path.resolve())
+    with _FLIGHTS_GUARD:
+        lock = _FLIGHTS.get(key, {}).get("thread")
+        if lock is None:
+            lock = threading.Lock()
+            _FLIGHTS[key] = {"thread": lock}
+        return lock
+
+
+def _read_flight_meta(path: Path) -> dict[str, Any]:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return dict(doc) if isinstance(doc, dict) else {}
+
+
+def claim_sha_in_flight(root: Any, sha: Any, *, task_id: Any = "") -> dict[str, Any]:
+    """按正文 sha 占一个「这一趟在审」的位（进程内 + 跨进程两层，非阻塞）。
+
+    返回 `{checked, ok, skipped, sha, path, holder, why}`：
+
+    - `ok=True` ⇒ 占到，调用方必须在 `finally` 里 `release_sha_in_flight`；
+    - `ok=False, checked=True` ⇒ 已有另一趟在审；`holder` 给它的 `task_id` / `pid` /
+      `at`（读不到元数据时是空 dict，理由是「锁在、holder 读不到」）。
+    - `skipped=True` ⇒ 没有可锁的 sha（调用方照常往下走，由入口守卫受控拒）。
+
+    跨进程用 `filelock`（`pending_write_lock` 同一条依赖）。锁文件本身不删（删一个
+    正被别的进程持有的锁文件会让两把「锁」都成立）；holder 元数据随释放删掉。
+    """
+    out: dict[str, Any] = {"checked": False, "ok": False, "skipped": False,
+                           "sha": "", "path": "", "holder": {}, "why": ""}
+    key = str(sha or "").strip().lower()
+    if len(key) != 64 or any(ch not in "0123456789abcdef" for ch in key):
+        out.update(checked=True, skipped=True,
+                   why="没有可锁的正文 sha（由入口守卫照常受控拒）")
+        return out
+    out["sha"] = key
+    lock_path, meta_path = _flight_paths(root, key)
+    out["path"] = str(lock_path)
+    thread_lock = _flight_thread_lock(lock_path)
+    if not thread_lock.acquire(blocking=False):
+        out.update(checked=True, holder=_read_flight_meta(meta_path),
+                   why="同一进程里已有一趟在审这一份正文")
+        return out
+    try:
+        from filelock import FileLock, Timeout
+    except Exception as exc:  # noqa: BLE001 —— 装不上锁就不能假装有锁
+        thread_lock.release()
+        out.update(checked=False,
+                   why=f"跨进程锁建不出来（{type(exc).__name__}: {exc}）⇒ 这一趟不受理")
+        return out
+    cross = FileLock(str(lock_path), timeout=0)
+    try:
+        cross.acquire()
+    except Timeout:
+        thread_lock.release()
+        out.update(checked=True, holder=_read_flight_meta(meta_path),
+                   why="另一个进程已有一趟在审这一份正文")
+        return out
+    except Exception as exc:  # noqa: BLE001
+        thread_lock.release()
+        out.update(checked=False,
+                   why=f"跨进程锁拿不到（{type(exc).__name__}: {exc}）⇒ 这一趟不受理")
+        return out
+    holder = {"sha": key, "task_id": str(task_id or ""), "pid": os.getpid(),
+              "at": verifications._now_iso()}
+    with _FLIGHTS_GUARD:
+        _FLIGHTS[str(lock_path.resolve())] = {
+            "thread": thread_lock, "file": cross, "meta": meta_path}
+    try:
+        with open(meta_path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(holder, fh, ensure_ascii=False, sort_keys=True)
+            fh.write("\n")
+    except OSError:
+        pass  # 锁已拿到；holder 读数写不进去不改变「这一趟在审」的事实
+    out.update(checked=True, ok=True, holder=holder, why="")
+    return out
+
+
+def release_sha_in_flight(root: Any, sha: Any) -> dict[str, Any]:
+    """释放 `claim_sha_in_flight` 占的位（幂等；没占过 ⇒ `released=False`）。"""
+    out: dict[str, Any] = {"checked": True, "released": False, "sha": "", "why": ""}
+    key = str(sha or "").strip().lower()
+    if len(key) != 64:
+        out["why"] = "没有可释放的正文 sha"
+        return out
+    out["sha"] = key
+    lock_path, meta_path = _flight_paths(root, key)
+    handle: dict[str, Any] | None = None
+    with _FLIGHTS_GUARD:
+        handle = _FLIGHTS.pop(str(lock_path.resolve()), None)
+    if handle is None:
+        out["why"] = "这一趟没有占位（或已经释放）"
+        return out
+    try:
+        handle["file"].release()
+    except Exception:  # noqa: BLE001 —— 释放失败不改变本笔已跑完的结论
+        pass
+    try:
+        meta_path.unlink()
+    except OSError:  # 删不掉只留下一个旧 holder 读数（下一次占位会覆盖）
+        pass
+    lock = handle.get("thread")
+    if lock is not None:
+        try:
+            lock.release()
+        except RuntimeError:  # 已经不是我们的锁（或已释放）：不改变本笔结论
+            pass
+    out.update(released=True, why="")
+    return out
+
+
 def signed_rows(rows: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     """这一批台账行里签住了第 3 位的那些（按 (命题号, 证明号) 分组各自数连续次数）。
 
@@ -259,6 +562,7 @@ from .v_vocab import (  # noqa: F401 — 实现在 v_vocab.py
 from .v_paths import (  # noqa: F401 — 实现在 v_paths.py
     VerificationError,
     _read_proof_no,
+    _sign_sha,
     proof_no_of,
     verification_ledger_path,
 )

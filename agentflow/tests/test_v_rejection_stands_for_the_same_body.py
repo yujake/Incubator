@@ -279,6 +279,13 @@ def test_d2_the_fault_branch_breaks_and_the_streak_is_a_real_counter():
     tree = ast.parse(src)
     fn = next(n for n in ast.walk(tree)
               if isinstance(n, ast.FunctionDef) and n.name == "verify_proof")
+    if not any(isinstance(n, ast.For) for n in ast.walk(fn)):
+        # 2026-12-09（probe-resubmit）：`verify_proof` 改成「按 sha 单飞」的入口
+        # （占位 → 调 `_verify_proof_locked` → finally 释放）；连判循环搬进了它调用的
+        # `_verify_proof_locked`。结构判据仍然只许有一处，指针跟着循环走。
+        fn = next(n for n in ast.walk(tree)
+                  if isinstance(n, ast.FunctionDef)
+                  and n.name == "_verify_proof_locked")
     loop = next(n for n in ast.walk(fn)
                 if isinstance(n, ast.For) and "need" in ast.dump(n.iter))
     fault_branch = None

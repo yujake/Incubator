@@ -259,10 +259,23 @@ def test_s2_a_condemned_row_is_never_labelled_gate(outcomes):
 
 def _verify_proof_node() -> ast.FunctionDef:
     tree = ast.parse(CORE.read_text(encoding="utf-8"))
+    outer = None
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef) and node.name == "verify_proof":
+            outer = node
+            break
+    if outer is None:
+        raise AssertionError("core.py 里找不到 `verify_proof`")
+    if any(isinstance(n, ast.For) and "need" in ast.dump(n.iter)
+           for n in ast.walk(outer)):
+        return outer
+    # 2026-12-09（probe-resubmit）：`verify_proof` 改成「按 sha 单飞」的入口
+    # （占位 → `_verify_proof_locked` → finally 释放）；连判循环搬进了它调用的
+    # `_verify_proof_locked`。下面两条结构判据要读的仍是那个循环，跟着它走。
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "_verify_proof_locked":
             return node
-    raise AssertionError("core.py 里找不到 `verify_proof`")
+    raise AssertionError("core.py 里找不到连判循环所在的 `_verify_proof_locked`")
 
 
 def _loop_body() -> list[ast.stmt]:

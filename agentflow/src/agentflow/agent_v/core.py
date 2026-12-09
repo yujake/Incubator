@@ -142,6 +142,8 @@ V_VERIFY_PROOF_KINDS: tuple[str, ...] = (
     "statement_manuscript_mismatch",
     # 2026-11-28（fixvidem A1）：同一份正文已有终局判词 ⇒ 复用那一份（零模型调用）
     "reused_verdict",
+    # 2026-12-09（probe-resubmit）：同一份正文已有一趟在审 ⇒ 按 sha 单飞，受控拒
+    "sha_in_flight",
 )
 
 #: `verify.verify_proof` 会写进返回值的 `reason` 码全集（受控拒绝 / 终局读数）。
@@ -176,6 +178,7 @@ V_VERIFY_PROOF_REASONS: tuple[str, ...] = (
     "proof_text_mismatch",
     "proof_text_needs_a_manuscript",
     "secretary_unjudged",
+    "sha_in_flight",
     "statement_id_missing",
     "statement_manuscript_mismatch",
     "statement_scope_fault_unamended",
@@ -1225,6 +1228,78 @@ def _decide_registered_manuscript_identity(*, statement_id: str,
             "detail": ""}
 
 
+def _verify_proof_out(statement_id: str = "") -> dict[str, Any]:
+    """`verify_proof` 那一套「三条返回路径键集合相同」的初值。
+
+    2026-12-09（probe-resubmit）：抽成模块级函数，供两处使用 —— 正常那一趟
+    （`_verify_proof_locked`）与「同一 sha 已有一趟在飞」的受控拒
+    （`verify_proof` 的入口 wrapper）。后者不能少给键：工具声明与调用方都按这一套
+    读（`sign_issuance["checked"]` / `issued_sign` / `review_passes` …）。
+    """
+    return {
+        "checked": False,
+        "kind": "",          # 三条返回路径键集合一致（没查成时空串）
+        "statement_id": str(statement_id or "").strip(),
+        "verification_id": "",
+        "verdict": "",
+        "defect_step": None,
+        "findings": [],
+        "unresolved_errors": 0,
+        "proof_sha256": "",
+        "proof_chars": 0,
+        "signed_bit3": False,
+        "reviewed_by": {},
+        "bits": {},
+        # 写回读数（`statement_writeback`）：成功支与"台账那行没落地"那一支都会给，
+        # 而"没查成"那几条路径改前没有这一格 ⇒ 三条返回路径的键集合不同，
+        # 声明只能二选一（要么模型看不见这一格，要么声明里多一格永远不出现的）。
+        # 三态纪律取法：键在这里就存在，`{}` = 这一趟没有写回可报。
+        "review_write": {},
+        "ledger": "",
+        "reason": "",
+        "detail": "",
+        # 穷举型证据会审那一档的四格（普通逐行走查路径上它们是空的，但键要在：
+        # "这一格没有读数"与"这一格是空字符串"必须由键的存在区分开）。
+        "exhaustion_review": {},
+        "signer": "",
+        "proof_authors": [],
+        "report_path": "",
+        "checks": [],
+        "missing": [],
+        # 引用核实那一档（业主 2026-10-26）：材料（被引命题 + 正文摘要）/ 逐条结论 /
+        # 签字前置读数。三条返回路径键集合相同 ⇒ 它们必须在初值里就存在。
+        "citations": [],
+        "citation_checks": [],
+        "citation_gate": VR.citation_gate([]),
+        # 业主 2026-10-29 的两格：秘书语义判定（B 段，两档）与发签决定（A 段）。
+        # 键无条件存在（"没判成"由 `checked=False` 说，不靠少给键来表达）。
+        "secretary_judge": {},
+        #: 2026-11-08：初值是一套完整的 fail-closed 键，不是 `{}` —— 早退路径
+        #: 直接 `return out`，空字典会让按 `sign_issuance["checked"]` 读的调用方
+        #: 当场 KeyError（V 自检就是这么读的）。键集见 :func:`fail_closed_sign_issuance`。
+        "sign_issuance": fail_closed_sign_issuance(
+            statement_id=str(statement_id or "").strip()),
+        # 业主 2026-10-30：这一趟自己连判了几次、每一转的判定档与连续次数。
+        # 同理无条件存在（一次都没判成时是空数组 —— "没判过"与"判了 0 转"不靠少给键分）。
+        "review_passes": [],
+        #: 2026-11-11：「这一份稿是不是这一条命题的稿」的读数（稿号口径）。
+        #: 与 `review_write` / `sign_issuance` 同一条纪律：键在初值里就存在 ——
+        #: 早退路径没有身份读数，给的是 fail-closed 那一套空值，不是"少给键"。
+        #: 形状见 :func:`fail_closed_manuscript_identity`。
+        "manuscript_identity": fail_closed_manuscript_identity(
+            statement_id=str(statement_id or "").strip()),
+        #: 2026-11-15（D）：同一正文 sha 已有正式颁发的签时，那一签的指针读数
+        #: （`verifications.issued_sign_short_circuit` 的返回值）。空表 = 这一趟
+        #: 没有走那一格（没签过 / 签块已经由旧路短接 / 没给正文）。键无条件存在 ——
+        #: 与 `review_write` 同一条纪律：读的人不必按分支猜这一格在不在。
+        "issued_sign": {},
+        #: CLAIM-INTEGRITY ②（2026-11-24）：重送闸的读数
+        #: （`v_defect.statement_scope_gate`）。空表 = 这一趟没走到那一格
+        #: （未在册 / 更早的早退）；键无条件存在 —— 同上一条纪律。
+        "statement_scope_gate": {},
+    }
+
+
 class AgentV:
     """验证者。三个 handler 与 `specs/v.py` 的 `handler_name` 逐字同名。
 
@@ -1648,6 +1723,72 @@ class AgentV:
                      force_recheck: bool = False,
                      defect_scope: str = "",
                      **kw: Any) -> dict[str, Any]:
+        """送审入口：按正文 sha 单飞，再交给 :meth:`_verify_proof_locked`。
+
+        ## 为什么要有这一层（2026-12-09，probe-resubmit）
+
+        同一份正文（同 sha）同时只允许一趟 `verify_proof` 在跑。改前产品里没有任何
+        按 sha 的「一趟在飞」：`pending_write_lock` 只保编号不撞，两条 F 任务可以各送
+        一次同一 sha，于是第一趟三转 clean 发签、第二趟在签之前进循环后判出 fault ——
+        签与 fault 并存。这一层在入口按 sha 占位（进程内 + 跨进程两层），第二趟
+        受控拒 `kind=reason="sha_in_flight"` 并点名 holder 的 `task=` / pid / 起跑时刻。
+
+        占位覆盖整趟（含模型调用与落盘），在 `finally` 里释放；占不到位的那一趟
+        零转、零写（返回值与正常早退同一套键）。没有可锁的 sha（既无正文也无
+        手稿）⇒ 跳过错峰，交给下面原有的入口守卫受控拒。
+        """
+        _sha = VR.submission_body_sha(
+            self.workspace_root, proof_text=proof_text,
+            manuscript_rel=proof_manuscript)
+        _flight: dict[str, Any] = {}
+        if _sha:
+            _task = ""
+            try:
+                from ..conductor import current_task_id as _current_task_id
+
+                _task = str(_current_task_id() or "")
+            except Exception:  # noqa: BLE001 —— 读不到挂点不妨碍单飞（holder 少一格读数）
+                _task = ""
+            _flight = VR.claim_sha_in_flight(self.workspace_root, _sha, task_id=_task)
+            if not _flight.get("ok") and not _flight.get("skipped"):
+                _holder = dict(_flight.get("holder") or {})
+                _who = (f"task={_holder.get('task_id') or '（没记任务号）'}"
+                        f"，pid={_holder.get('pid') or '?'}，"
+                        f"起于 {_holder.get('at') or '（没记时刻）'}")
+                out = _verify_proof_out(statement_id)
+                out.update(
+                    checked=False,
+                    kind="sha_in_flight",
+                    reason="sha_in_flight",
+                    proof_sha256=_sha,
+                    review_passes=[],
+                    detail=(
+                        f"这一份正文（sha {_sha[:12]}…）已经有一趟 `verify.verify_proof` "
+                        f"在审（{_who}；占位 "
+                        f"`{_flight.get('path') or '（没有锁文件）'}`）⇒ 受控拒：同一份"
+                        "正文同时只允许一趟在审（不重复买判定，也不让两趟各落一个终局）。"
+                        "处置：等那一趟结束再送这一份；若那一趟的进程已经退出，"
+                        "操作系统会释放它的锁，重试即可。"),
+                )
+                self._emit(f"verify_proof({out['statement_id'] or '未在册'})：这一份正文"
+                           f"已有一趟在审（{_who}）—— 受控拒，零转、零写")
+                return out
+        try:
+            return self._verify_proof_locked(
+                statement_id=statement_id, proof_text=proof_text,
+                readonly_facts=readonly_facts, proof_no=proof_no,
+                proof_manuscript=proof_manuscript,
+                force_recheck=force_recheck, defect_scope=defect_scope, **kw)
+        finally:
+            if _flight.get("ok"):
+                VR.release_sha_in_flight(self.workspace_root, _sha)
+
+    def _verify_proof_locked(self, statement_id: str = "", proof_text: str = "",
+                             readonly_facts: str = "", proof_no: Any = 1,
+                             proof_manuscript: str = "",
+                             force_recheck: bool = False,
+                             defect_scope: str = "",
+                             **kw: Any) -> dict[str, Any]:
         """把一份证明整体重读一遍，落一行验证台账（`v-NNNN`）。
 
         ## 证明号与正文必须绑在一起（2026-10-22 审计第 2 条）
@@ -1722,68 +1863,7 @@ class AgentV:
         #: 这一趟都真判」时传 True。工具面（FC-27 的 `verify_tools.py`）没有这一格，
         #: 它是给内部调用方 / 判据用的显式意图；默认 False 不改变任何既有行为。
         force_recheck = bool(force_recheck)
-        out: dict[str, Any] = {
-            "checked": False,
-        "kind": "",          # 三条返回路径键集合一致（没查成时空串）
-            "statement_id": str(statement_id or "").strip(),
-            "verification_id": "",
-            "verdict": "",
-            "defect_step": None,
-            "findings": [],
-            "unresolved_errors": 0,
-            "proof_sha256": "",
-            "proof_chars": 0,
-            "signed_bit3": False,
-            "reviewed_by": {},
-            "bits": {},
-            # 写回读数（`statement_writeback`）：成功支与"台账那行没落地"那一支都会给，
-            # 而"没查成"那几条路径改前没有这一格 ⇒ 三条返回路径的键集合不同，
-            # 声明只能二选一（要么模型看不见这一格，要么声明里多一格永远不出现的）。
-            # 三态纪律取法：键在这里就存在，`{}` = 这一趟没有写回可报。
-            "review_write": {},
-            "ledger": "",
-            "reason": "",
-            "detail": "",
-            # 穷举型证据会审那一档的四格（普通逐行走查路径上它们是空的，但键要在：
-            # "这一格没有读数"与"这一格是空字符串"必须由键的存在区分开）。
-            "exhaustion_review": {},
-            "signer": "",
-            "proof_authors": [],
-            "report_path": "",
-            "checks": [],
-            "missing": [],
-            # 引用核实那一档（业主 2026-10-26）：材料（被引命题 + 正文摘要）/ 逐条结论 /
-            # 签字前置读数。三条返回路径键集合相同 ⇒ 它们必须在初值里就存在。
-            "citations": [],
-            "citation_checks": [],
-            "citation_gate": VR.citation_gate([]),
-            # 业主 2026-10-29 的两格：秘书语义判定（B 段，两档）与发签决定（A 段）。
-            # 键无条件存在（"没判成"由 `checked=False` 说，不靠少给键来表达）。
-            "secretary_judge": {},
-            #: 2026-11-08：初值是一套完整的 fail-closed 键，不是 `{}` —— 早退路径
-            #: 直接 `return out`，空字典会让按 `sign_issuance["checked"]` 读的调用方
-            #: 当场 KeyError（V 自检就是这么读的）。键集见 :func:`fail_closed_sign_issuance`。
-            "sign_issuance": fail_closed_sign_issuance(
-                statement_id=str(statement_id or "").strip()),
-            # 业主 2026-10-30：这一趟自己连判了几次、每一转的判定档与连续次数。
-            # 同理无条件存在（一次都没判成时是空数组 —— "没判过"与"判了 0 转"不靠少给键分）。
-            "review_passes": [],
-            #: 2026-11-11：「这一份稿是不是这一条命题的稿」的读数（稿号口径）。
-            #: 与 `review_write` / `sign_issuance` 同一条纪律：键在初值里就存在 ——
-            #: 早退路径没有身份读数，给的是 fail-closed 那一套空值，不是"少给键"。
-            #: 形状见 :func:`fail_closed_manuscript_identity`。
-            "manuscript_identity": fail_closed_manuscript_identity(
-                statement_id=str(statement_id or "").strip()),
-            #: 2026-11-15（D）：同一正文 sha 已有正式颁发的签时，那一签的指针读数
-            #: （`verifications.issued_sign_short_circuit` 的返回值）。空表 = 这一趟
-            #: 没有走那一格（没签过 / 签块已经由旧路短接 / 没给正文）。键无条件存在 ——
-            #: 与 `review_write` 同一条纪律：读的人不必按分支猜这一格在不在。
-            "issued_sign": {},
-            #: CLAIM-INTEGRITY ②（2026-11-24）：重送闸的读数
-            #: （`v_defect.statement_scope_gate`）。空表 = 这一趟没走到那一格
-            #: （未在册 / 更早的早退）；键无条件存在 —— 同上一条纪律。
-            "statement_scope_gate": {},
-        }
+        out = _verify_proof_out(statement_id)
         # ---- 2026-11-02 业主定稿：一次送审 = 同一次调用内连判三轮，跨调用绝不累计 ----
         #
         # 这一趟的调用 id：这一趟落下的每一行台账都带同一个 `review_call`，行上再带
@@ -3848,6 +3928,75 @@ class AgentV:
             statement_full=str(statement_full or ""),
             force_recheck=force_recheck)
 
+    def _signed_since_start(self, *, rel: str, sha: str) -> dict[str, Any]:
+        """循环内每转读一次「这一份正文是不是已经有签了」（2026-12-09，probe-resubmit）。
+
+        改前「已签」只在每趟开头读一次盘（`verify_proof` 的
+        `issued_sign_short_circuit` 与 `_review_unregistered_prose` 的
+        `manuscript_sign_standing`）。两条 F 任务并发派活时，第二趟在签落盘之前
+        就进了连判循环，于是签（第一趟终局）与 fault（第二趟终局）可以同时落在同一
+        sha 上 —— 盘上没有任何一条路径把它折成撤签或 blocker。
+
+        判据只有两处（都读盘，不缓存）：正式签文件（`issued_sign_short_circuit`）与
+        稿上签块（`manuscript_sign_standing(root=...)`）。命中 ⇒ 返回非空 dict，
+        调用方零转返回（与 `t-000450` / `t-000462` 同一形状：
+        `review_passes=[]`、一个字节都不写）。返回空 dict = 还没签，照常判。
+
+        为什么不是"把入口那次检查挪进循环"：入口那一次仍要保留 —— 已签在开头的
+        那一趟必须零模型调用（`test_a_signed_sha_is_not_bought_twice` 钉着）。
+        这一格补的是"循环跑到一半才出现签"的那一档。
+        """
+        if not str(sha or "").strip():
+            return {}
+        key = str(sha).strip().lower()
+        short = VR.issued_sign_short_circuit(
+            self.workspace_root, sha=key, manuscript_rel=str(rel or ""))
+        if short.get("found"):
+            return {"checked": True, "found": True, "sign_file": True,
+                    "block": dict(short.get("sign") or {}), "short": dict(short),
+                    "sha": key,
+                    "why": (f"这一份正文（sha {key[:12]}…）在审的过程中已经有了正式颁发的签"
+                            f"（`{short.get('ledger') or short.get('path') or '签文件'}`）"
+                            "⇒ 这一趟零转返回：不重复审、不重复写、不调模型")}
+        if not str(rel or "").strip():
+            return {}
+        from .. import vsigns as _VS
+
+        try:
+            raw = (Path(self.workspace_root) / str(rel)).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return {}
+        block = _VS.manuscript_sign_standing(
+            raw, proof_sha=key, manuscript_path=str(rel), root=self.workspace_root)
+        if str(block.get("state") or "") == "signed":
+            return {"checked": True, "found": True, "sign_file": False,
+                    "block": dict(block), "sha": key,
+                    "why": (f"`{rel}` 上已经有了盖住这一份正文（sha {key[:12]}…）的签块"
+                            "⇒ 这一趟零转返回：不重复审、不重复写")}
+        return {}
+
+    def _withdraw_sign_after_fault(self, *, sha: str,
+                                   row: Mapping[str, Any] | None) -> dict[str, Any]:
+        """fault 落盘之后，若同 sha 已有签 ⇒ 把签标 `withdrawn`（留证、不物理删）。
+
+        只在「站得住的 fault」（数学 / 命题 / 契约）上撤签；程序性 / 文风 fault 不是
+        对正文的判定（`sign_rows.fault_stands` 的既有口径：同一份正文可原样再送），
+        不撤。撤签失败不改变 fault 那一行已经落盘的事实，读数照给。
+        """
+        if not str(sha or "").strip() or not isinstance(row, Mapping):
+            return {}
+        from .. import sign_rows as _SRG
+        from .. import vsigns as _VS
+
+        if not _SRG.fault_stands(row):
+            return {}
+        got = _VS.withdraw_sign_for_fault(
+            self.workspace_root, proof_sha=str(sha).strip().lower(), fault=dict(row))
+        if got.get("written"):
+            self._emit(f"verify_proof(未在册)：fault 落在签之后 —— 签已撤回"
+                       f"（{got.get('reason') or '没有理由码'}；文件留在盘上作证据）")
+        return got
+
     def _review_unregistered_prose(self, *, text: str, manuscript: str = "",
                                    no: int = 1, b_manuscript: bool = False,
                                    statement_full: str = "",
@@ -3968,7 +4117,9 @@ class AgentV:
         dependency_audit = self._dependency_audit(raw_manuscript, _cited)
         sha = _PR.proof_sha(body)
         if raw_manuscript:
-            already = _VS.manuscript_sign_standing(raw_manuscript, proof_sha=sha)
+            already = _VS.manuscript_sign_standing(raw_manuscript, proof_sha=sha,
+                                                   manuscript_path=rel,
+                                                   root=self.workspace_root)
             if str(already.get("state") or "") == "signed":
                 return {"block": already, "passes": [], "manuscript": rel, "sha": sha,
                         "already": True,
@@ -4012,6 +4163,14 @@ class AgentV:
         passes: list[dict[str, Any]] = []
         stopped = ""
         for n in range(1, int(need) + 1):
+            # 2026-12-09（probe-resubmit）：每转都重读一次「已签」—— 签可能在上一转的
+            # 模型调用期间由并发的 sibling 落下；命中就零转返回（一个字节都不写）。
+            _landed = self._signed_since_start(rel=rel, sha=sha)
+            if _landed:
+                return {"block": dict(_landed.get("block") or {}), "passes": [],
+                        "manuscript": rel, "sha": sha, "already": True,
+                        "reason": str(_landed.get("why") or
+                                      "这一份正文已经有签 ⇒ 不重复审、不重复写")}
             asked = prompt if n <= 1 else prompt + REVIEW_PASS_NOTE.format(n=n)
             reply, problem = self._ask(asked)
             if problem:
@@ -4221,6 +4380,10 @@ class AgentV:
                         "passes": passes, "manuscript": rel,
                         "secretary_judge": (dict(judged[-1].get("judgment") or {})
                                             if judged else {})}
+            # 2026-12-09（probe-resubmit）：fault 落在签之后 ⇒ 同 sha 的签标 withdrawn。
+            # 位置就在这一行落盘之后、返回之前：签文件还在盘上（留证），读侧不再短接。
+            if stopped == "rejected" and pending:
+                self._withdraw_sign_after_fault(sha=sha, row=pending)
             # 洗过的转达要递到送审者，不是只写进 V 自己的账（见
             # `_relay_unregistered_wash` 的 docstring：pending 行 F 读不到）。
             if wash and pending:
@@ -4439,7 +4602,8 @@ class AgentV:
                           "passes": [], "manuscript": rel}
         sha = _PR.proof_sha(body)
         already = _VS.manuscript_sign_standing(read.get("text") or "", proof_sha=sha,
-                                              manuscript_path=rel)
+                                              manuscript_path=rel,
+                                              root=self.workspace_root)
         if str(already.get("state") or "") == "signed":
             return None, {"block": already, "passes": [], "manuscript": rel, "sha": sha,
                           "already": True,
@@ -4525,6 +4689,9 @@ class AgentV:
                     "passes": passes, "manuscript": rel,
                     "secretary_judge": (dict(judged[-1].get("judgment") or {})
                                         if judged else {})}
+        # 2026-12-09（probe-resubmit）：穷举这一支的负判同样要撤掉同 sha 的签。
+        if stopped == "rejected" and pending:
+            self._withdraw_sign_after_fault(sha=sha, row=pending)
         if stopped == "signed":
             block_write, issued, landed = self._issue_and_land_unregistered(
                 rel=rel, sha=sha, streak=streak, need=need,

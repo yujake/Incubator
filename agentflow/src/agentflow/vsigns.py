@@ -602,7 +602,10 @@ def sign_of(root: Any, artifact_sha: Any) -> dict[str, Any]:
     （三态纪律：没查成绝不折成"没有"）。
     """
     out: dict[str, Any] = {"checked": False, "found": False, "path": "", "sign": {},
-                           "artifact_sha": "", "problems": [], "why": ""}
+                           "artifact_sha": "", "problems": [], "why": "",
+                           #: 这一份签后来被同一 sha 上更晚的 fault 撤回了（2026-12-09）：
+                           #: 文件仍在盘上（留证），但读侧不许再把它当「已签」。
+                           "withdrawn": False}
     try:
         key = _sha_key(artifact_sha)
     except VsignError as exc:
@@ -614,7 +617,7 @@ def sign_of(root: Any, artifact_sha: Any) -> dict[str, Any]:
         out["why"] = (f"`{out['path']}` 不在盘上 ⇒ 这一份正文没有签"
                       if "不在盘上" in problem else problem)
         return out
-    out.update(found=True, sign=doc)
+    out.update(found=True, sign=doc, withdrawn=bool(doc.get("withdrawn")))
     got = str(doc.get("artifact_sha") or "").strip().lower()
     if got != key:
         # 文件名叫 A、里面写 B ⇒ 这份签说不清自己签的是谁（读到就要点名，不静默采信）。
@@ -625,6 +628,85 @@ def sign_of(root: Any, artifact_sha: Any) -> dict[str, Any]:
         out["problems"].append(
             f"签文件里的 verdict 是 {str(doc.get('verdict') or '（空）')!r}（签只能是「成立」）")
     out["why"] = ("签在盘上" if not out["problems"] else "；".join(out["problems"]))
+    return out
+
+
+#: 撤回理由的前缀（`late_fault#<verification_id>`）：签发出之后同 sha 又落了 fault。
+WITHDRAWN_BY_LATE_FAULT = "late_fault"
+WITHDRAWN_BY = "agent_v:fault_landing"
+
+
+def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
+                            fault: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """同一 sha 的 fault 落下时，把盘上那份签标成「已撤回」（留证，不删文件）。
+
+    ## 为什么必须有这一格（2026-12-09，probe-resubmit）
+
+    两条 F 任务并发各送一次同一 sha：第一趟三转 clean 发签，第二趟（派活也在签之前）
+    进循环后判出 fault。签文件与 pending 台账都没有任何一条路径把「签之后到的 fault」
+    折成撤签 —— 读侧（`sign_of` / `credential_reading` / `manuscript_sign_standing`）
+    仍把那一份签当「已签」，而同一 sha 的 fault 又永远被「已签」挡回 ⇒ 僵局，且 B 会按
+    `bits_after_sign` 把被 V 判过「有毛病」的正文以 `reviewed=true` 收进 statements。
+
+    本函数只做一件事：在签文件上加 `withdrawn=True` / `contested=True` 与撤回证据
+    （理由码、fault 的台账行 / 时刻 / 步号）。不物理删签文件、不改 verdict ——
+    验签历史仍可逐字回放；读侧见到 `withdrawn` 就不再短接（`_recomputable` /
+    `issued_sign_short_circuit` / `manuscript_sign_standing(root=...)`）。
+
+    幂等：已经撤过的签不再重写（`already=True`）。签文件不在盘上 ⇒ `found=False`
+    （这是「没有可撤的签」，不是「撤失败」）。写失败 ⇒ `written=False` + `why`，
+    由调用方决定读数；本函数不抛（fault 那一行已经落盘，撤签失败不该把判定带走）。
+    """
+    out: dict[str, Any] = {"checked": False, "found": False, "written": False,
+                           "already": False, "path": "", "sha": "", "at": "",
+                           "reason": "", "why": "", "fault": {}}
+    f = dict(fault or {})
+    out["fault"] = {
+        "ledger": str(f.get("ledger") or ""),
+        "verification_id": str(f.get("verification_id") or ""),
+        "at": str(f.get("at") or ""),
+        "defect_step": f.get("defect_step"),
+        "fault_kind": str((f.get("secretary_judge") or {}).get("fault_kind")
+                          if isinstance(f.get("secretary_judge"), Mapping)
+                          else f.get("fault_kind") or ""),
+    }
+    try:
+        key = _sha_key(proof_sha)
+    except VsignError as exc:
+        out["why"] = f"{exc} ⇒ 没有可撤的签（这一格没查成，不是「撤了」）"
+        return out
+    out.update(checked=True, sha=key)
+    got = sign_of(root, key)
+    out["path"] = str(got.get("path") or f"{SIGNS_DIR}/{key}.json")
+    if not got.get("found"):
+        out["why"] = "这一份正文没有签文件 ⇒ 没有可撤的签（不是「撤失败」）"
+        return out
+    out["found"] = True
+    doc = dict(got.get("sign") or {})
+    if doc.get("withdrawn"):
+        out.update(already=True, at=str(doc.get("withdrawn_at") or ""),
+                   reason=str(doc.get("withdrawn_reason") or ""),
+                   why="这一份签已经撤过了（幂等：不重写）")
+        return out
+    vid = str(out["fault"].get("verification_id") or "")
+    out["reason"] = f"{WITHDRAWN_BY_LATE_FAULT}#{vid}" if vid else WITHDRAWN_BY_LATE_FAULT
+    doc.update({
+        "withdrawn": True,
+        "contested": True,
+        "withdrawn_at": _now_iso(),
+        "withdrawn_reason": out["reason"],
+        "withdrawn_by": WITHDRAWN_BY,
+        "withdrawn_by_fault": dict(out["fault"]),
+    })
+    try:
+        _write_atomic(sign_path(root, key), doc)
+    except OSError as exc:
+        out.update(written=False, why=(f"签文件没写成撤回标记（{type(exc).__name__}: {exc}）"
+                                       " ⇒ 这一份仍会被读成「已签」"))
+        return out
+    out.update(written=True, at=str(doc.get("withdrawn_at") or ""),
+               why=(f"签文件已标 withdrawn（{out['reason']}）：文件留在盘上作证据，"
+                    "读侧不再把它当「已签」"))
     return out
 
 
@@ -1479,7 +1561,8 @@ def _block_identity_conflicts(reading: Mapping[str, Any]) -> bool:
 
 
 def manuscript_sign_standing(text: str, *, proof_sha: Any = "",
-                             manuscript_path: Any = "") -> dict[str, Any]:
+                             manuscript_path: Any = "",
+                             root: Any = "") -> dict[str, Any]:
     """签块相对"现在这一份正文"的读数（`signed` / `stale` / `rejected` / `unsigned`）。
 
     判据（与 `bits_after_sign` 同一把尺，不另立）：
@@ -1494,11 +1577,19 @@ def manuscript_sign_standing(text: str, *, proof_sha: Any = "",
     `manuscript_path` 除了喂给 :func:`manuscript_sign_reading` 的第 9 格那一族，
     也参与"这一块属于哪一份稿"的判定（上面最后一条）。旧调用点不传它时
     `identity_state` 落 `unmatched` 而 `manuscript_key` 为空 ⇒ 判不了，行为逐字不变。
+
+    ## 2026-12-09：`root` 给出时，签块还要过「签文件撤没撤」
+
+    块只是渲染视图；这一签有没有被后到的 fault 撤回，证据在 `out/vsigns/<sha>.json`
+    的 `withdrawn` 那一格。不传 `root` 的旧调用点行为逐字不变（它们读不到签文件，
+    也就判不了"撤没撤"——那是"没查成"，不是"签着"）。传了 `root` 而签文件已撤
+    ⇒ `state="unsigned"` + `withdrawn=True`：这一份稿上那一行字还在，但不再算签，
+    同 sha 可以重审（这正是撤签要留的那条路）。
     """
     got = manuscript_sign_reading(text, manuscript_path=manuscript_path)
     out = {**got, "state": "unsigned", "checked": True,
            "sha_matches": None, "body_mismatch": False, "body_sha256": "",
-           "why": ""}
+           "withdrawn": False, "why": ""}
     # ---- 2026-11-02：「这一块签的正文」与「这份稿现在的正文」是两个问题 ----
     #
     # `sha_matches` 回答"签块盖的是不是调用方问的那一份正文"（`proof_sha`）；
@@ -1520,6 +1611,20 @@ def manuscript_sign_standing(text: str, *, proof_sha: Any = "",
         out.update(checked=False, state="unsigned",
                    why=f"签块读不成形（{got['problem']}）⇒ 这一格没查成，不是「没签」")
         return out
+    # ---- 2026-12-09：签文件被后到的 fault 撤回 ⇒ 块不再算签（留证、不删块）----
+    if str(root or "").strip():
+        _key = str(got.get("proof_sha256") or proof_sha or "").strip().lower()
+        if _key:
+            try:
+                _doc = dict(sign_of(root, _key).get("sign") or {})
+            except Exception:  # noqa: BLE001 —— 读不出来不改原判据（只少一格读数）
+                _doc = {}
+            if _doc.get("withdrawn"):
+                out.update(state="unsigned", withdrawn=True,
+                           why=(f"这一份签已被后到的 fault 撤回"
+                                f"（{str(_doc.get('withdrawn_reason') or '没有理由码')}）"
+                                " ⇒ 稿上那一行字还在，但不再算签：同 sha 可以重审"))
+                return out
     want = str(proof_sha or "").strip().lower()
     out["sha_matches"] = (not want) or (got.get("proof_sha256") == want)
     if not got.get("signed"):
@@ -1627,7 +1732,8 @@ def sign_filing_reading(root: Any, *, manuscript_path: Any = "",
                       "⇒ 稿上已签这一格没查成")
         return out
     body = _sign_sha(manuscript_proof_body(text))
-    block = manuscript_sign_standing(text, proof_sha=body, manuscript_path=rel)
+    block = manuscript_sign_standing(text, proof_sha=body, manuscript_path=rel,
+                                     root=root)
     out["manuscript"] = dict(block)
     # ---- D268 批 2：稿上已签改读 `sign_reading`（块只是视图，不许当凭据）----
     try:
@@ -4243,7 +4349,8 @@ def bits_after_sign(bits: Mapping[str, Any], *, root: Any, proof_text: str,
     # 手稿块只作诊断读数：它是不是"签"由凭据复算决定，不由块自称决定（N1）。
     if str(manuscript_text or "").strip():
         out["block"] = dict(manuscript_sign_standing(
-            str(manuscript_text), proof_sha=sha, manuscript_path=manuscript_path))
+            str(manuscript_text), proof_sha=sha, manuscript_path=manuscript_path,
+            root=root))
     if not str(statement_id or "").strip():
         return _claim_pending_sign(bits, root=root, sha=sha, proof_no=proof_no,
                                    kind=kind, out=out,
@@ -5016,6 +5123,15 @@ def _recomputable(root: Any, sign: Mapping[str, Any]) -> dict[str, Any]:
         "need": 0, "got": 0, "ledger": "", "anchor": "", "rows": 0,
         "verification_ids": [], "why": ""}
     sha = str(sign.get("artifact_sha") or "").strip().lower()
+    if sign.get("withdrawn"):
+        # 2026-12-09：签发出之后同 sha 又落了 fault ⇒ 这份签已撤（留证在盘上）。
+        # 它不是可复算的凭据：`credential_reading` / `sign_reading` 由这里得到
+        # `unbacked`，B 的 `bits_after_sign` 因此不会把被 V 判过「有毛病」的正文
+        # 收进 statements（probe-resubmit §7 的反面证据）。
+        out.update(code="sign_withdrawn", why=(
+            f"签文件 `out/vsigns/{sha[:12]}….json` 已被后到的 fault 撤回"
+            f"（{str(sign.get('withdrawn_reason') or '没有理由码')}）⇒ 不再算签"))
+        return out
     try:
         need = int(sign.get("need") or 0)
     except (TypeError, ValueError):
