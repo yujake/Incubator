@@ -490,17 +490,26 @@ class MergeMixin:
             top = kind_hits[0]
             path_no = int(top["proof_no"])
             _sim = float(top.get("similarity") or 0.0)
+            #: 哪几处证法相同（秘书那一问的逐条对照；只作读数，不参与收不收）。
+            _basis = [str(x).strip() for x in (top.get("basis") or []) if str(x).strip()][:5]
+            _basis_note = (
+                "哪几处证法相同（秘书的逐条对照）：" + "；".join(_basis) + "。"
+                if _basis else
+                "秘书这一问没给出逐条对照（只给了「同种」结论 + reason："
+                f"{str(top.get('reason') or '（没给理由）')[:120]}）"
+                "—— 这不是没判，是判词没带对比读数。")
             out.update(checked=False, created=False, duplicate=False, merged=False,
                        refused=PROOF_SAME_KIND, stmt_id=sid, merged_into=sid,
                        matched_by=basis, similarity=similarity, proof_no=0,
                        same_kind=kind_hits,
                        #: 相似度只作材料读数（不参与收不收）：人看得见"机械读数长什么样"。
-                       same_kind_material={"similarity": _sim},
+                       same_kind_material={"similarity": _sim, "same_steps": _basis},
                        reason=(f"这一份证明与 stmt:{sid} 的第 {path_no} 条路径同种"
                                "（秘书的语义判定：两套证法是同一路，不是两条独立路径）"
                                "⇒ 不收录、不新增路径（并列记录会让一条定理看起来有好几条"
                                "独立证法）。材料读数（只作参考，不作判据）：相似度 "
-                               f"{_sim:.4f}。两条处置：① 换一条真正不同的证法再交；"
+                               f"{_sim:.4f}。" + _basis_note +
+                               "两条处置：① 换一条真正不同的证法再交；"
                                "② 这一份不再提交 —— 同一套证法在册已经有一份。"
                                "参数面没有「合并到第几条路径 / 改号」这一类键："
                                "同种证法的正文修订由人看过稿之后处理"))

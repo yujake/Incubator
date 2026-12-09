@@ -111,7 +111,8 @@ class ProofkindMixin:
 
         out: dict[str, Any] = {"checked": False, "decision": "", "same_path": 0,
                                "similarity": 0.0, "paths": [], "hits": [],
-                               "unjudged": [], "reason": "", "vacant_reading": {}}
+                               "unjudged": [], "reason": "", "vacant_reading": {},
+                               "basis": []}
         text = str(proof or "")
         if not text.strip():
             out.update(checked=True, decision="different",
@@ -152,6 +153,12 @@ class ProofkindMixin:
             "proofs": paths,
         }, note="secretary:proof_kind") or {})
         out["reason"] = str(got.get("reason") or "")
+        #: 秘书那一问本来就要求逐条对照（`secretary_prompts` 的 proof_kind 题面：
+        #: 「basis 写清你凭哪几步这么判（引证明里的步骤，不要引相似度数字）」）。
+        #: 改前这一格被丢掉了，拒信里只剩"同种"结论 + 一个相似度数字 —— 读的人
+        #: 看不出「哪几处证法相同」。这里原样带回来（只作读数，不参与收不收）。
+        out["basis"] = [str(x).strip() for x in (got.get("basis") or [])
+                        if str(x).strip()][:5]
         if not got.get("checked"):
             out["unjudged"] = [{"proof_no": p["path_group"],
                                 "path_group": p["path_group"],
@@ -170,6 +177,7 @@ class ProofkindMixin:
             out["hits"] = [{"proof_no": out["same_path"],
                             "similarity": out["similarity"],
                             "detail": {"material_similarity": out["similarity"]},
+                            "basis": list(out["basis"]),
                             "reason": out["reason"]}]
         return out
 

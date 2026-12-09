@@ -240,15 +240,29 @@ class StatementTxMixin:
                         return out
                     if str(_verdict.get("decision") or "") == "same":
                         _n = int(_verdict.get("same_path") or 1)
+                        #: 秘书那一问的逐条对照（"哪几处证法相同"）。它本来就写在
+                        #: proof_kind 题面里（`basis` 引证明里的步骤，不许引相似度），
+                        #: 改前这一格没带回拒信 ⇒ 8 条 `proof_same_kind` 只剩一个
+                        #: "无法定性"的相似度读数。这里只搬读数，不改判定。
+                        _basis = [str(x).strip() for x in (_verdict.get("basis") or [])
+                                  if str(x).strip()][:5]
+                        _basis_note = (
+                            "哪几处证法相同（秘书的逐条对照）：" + "；".join(_basis) + "。"
+                            if _basis else
+                            "秘书这一问没给出逐条对照（只给了「同种」结论 + reason："
+                            f"{str(_verdict.get('reason') or '（没给理由）')[:120]}）"
+                            "—— 这不是没判，是判词没带对比读数。")
                         out.update(checked=False, created=False, duplicate=False,
                                    refused=PROOF_SAME_KIND, stmt_id=_sid_now,
                                    same_kind_material={
-                                       "similarity": float(_verdict.get("similarity") or 0.0)},
+                                       "similarity": float(_verdict.get("similarity") or 0.0),
+                                       "same_steps": _basis},
                                    reason=(f"这一份证明与 stmt:{_sid_now} 的第 {_n} 条路径同种"
                                            "（秘书的语义判定：两套证法是同一路，不是两条"
                                            "独立路径）⇒ 不收录、不新增路径。材料读数"
                                            "（只作参考）：相似度 "
                                            f"{float(_verdict.get('similarity') or 0.0):.4f}。"
+                                           + _basis_note +
                                            "处置：换一条真正不同的证法再交，或本次不再提交"))
                         return out
                 if ((_dup_first_fill

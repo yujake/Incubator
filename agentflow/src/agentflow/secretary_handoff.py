@@ -647,6 +647,8 @@ class HandoffMixin:
             return {}
         _kind = self._same_kind_hits(row_now, str(proof_text))
         _sim = float(_kind.get("similarity") or 0.0)
+        _basis = [str(x).strip() for x in (_kind.get("basis") or [])
+                  if str(x).strip()][:5]
         if not _kind.get("checked"):
             return {"checked": False, "refused": PROOF_KIND_UNJUDGED,
                     "vacant_reading": dict(_kind.get("vacant_reading") or {}),
@@ -664,15 +666,22 @@ class HandoffMixin:
             _vac_note = ("（`bits.evidence.hard_to_prove_by_proof` 那一格读不出来 ⇒ "
                          "不把任何一条路径当空号，按普通「已有证明」处置："
                          + str(_vac.get("why") or "未知原因") + "）")
+        _basis_note = (
+            "哪几处证法相同（秘书的逐条对照）：" + "；".join(_basis) + "。"
+            if _basis else
+            "秘书这一问没给出逐条对照（只给了「同种」结论 + reason："
+            f"{str(_kind.get('reason') or '（没给理由）')[:120]}）"
+            "—— 这不是没判，是判词没带对比读数。")
         return {"checked": False, "refused": PROOF_SAME_KIND,
-                "same_kind_material": {"similarity": _sim},
+                "same_kind_material": {"similarity": _sim, "same_steps": _basis},
                 #: 空号那一格的三态读数（这一笔判成"同种"时它一定是"没有空号"或
                 #: "读不出来"：读得出来且记着难以自证的路径根本不会进比较）。
                 "vacant_reading": _vac,
                 "reason": (f"这一份证明与 stmt:{sid} 的第 {_n} 条路径同种"
                            "（秘书的语义判定：两套证法是同一路，不是两条独立路径）"
                            "⇒ 不收录、不新增路径。材料读数（只作参考）：相似度 "
-                           f"{_sim:.4f}。处置：换一条真正不同的证法再交，或本次不再提交"
+                           f"{_sim:.4f}。" + _basis_note +
+                           "处置：换一条真正不同的证法再交，或本次不再提交"
                            + _vac_note)}
 
 
