@@ -4861,6 +4861,9 @@ SIGN_READING_WORDS: tuple[str, ...] = (
     "stale",         # 这一版没有覆盖行，而同号别的版本审过（签的是旧版 / 待重送）
     "unbacked",      # 签文件在，但复算不上 ⇒ 不算签
     "borrowed",      # 凭据是别条命题的（借光：号指向另一条、稿也对不上）
+    #: 认签的目标稿认不出 ⇒ 这一格没查成（不是借光）。2026-12-09 triage-38 F24/F26：
+    #: 改前这一档落进 `borrowed`，把"没查成"写成"对不上"。
+    "borrowed_unknown",
     "signed_other_copy",  # 签盖的正文 sha 与本行逐字相同，但记的稿路径是另一份稿
     "unsigned",      # 这一版一票都没有（真的没审过）
     "unreadable",    # 台账读不出来（"没查成"，不是"没签"）
@@ -4882,6 +4885,19 @@ SIGN_READING_WORDS: tuple[str, ...] = (
 #: 这句话把一个"副本没有自己的签"说成了"偷别人的签"，继承过滤器据此把
 #: 归约引理与 n=4 定理当成借来的签拒收。
 SIGNED_OTHER_COPY = "signed_other_copy"
+
+#: 「认签的目标稿认不出」的受控读数（三态纪律的第二档，2026-12-09 triage-38）。
+#:
+#: 现场（F24 / F26）：签文件能复算，但目标稿路径取不到（调用方没点名 / 这一行没记稿 /
+#: 没有 store），`sign_manuscript_matches` 回 `checked=False`。改前这一档落进
+#: `borrowed`（借光）—— 把"没查成"写成了"对不上"，F 的交差读数因此把一份签了的稿
+#: 读成"未签"，why 里还同时写着"没查成"与"借光不算签"。现在单列：`checked=False` +
+#: 这个词 + 原因；读侧按 `checked` 判"没查成"，不按 `borrowed` 判"对不上"。
+#:
+#: 与 `borrowed` 的分界：那一档是查成了、结论"这一签是别条命题的"（`checked=True`）；
+#: 本档连"这一签该跟哪份稿比"都取不到。与 `unreadable` 的分界：那一档是签文件 /
+#: 台账读不出来；本档签文件读得出、复算也过，只是认签的目标没给全。
+BORROWED_UNKNOWN = "borrowed_unknown"
 
 SIGN_DOES_NOT_BACK_ROW = "sign_does_not_back_the_row"
 
@@ -5347,7 +5363,9 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
        `artifact_sha` 同一把尺：`ARTIFACT_SHA_RULE`）。
     2. 凭据 `out/vsigns/<sha>.json`（`sign_of`）。
     3. 文件在不算签：`_recomputable` 复算不过 ⇒ `unbacked`（带理由码）；复算通过
-       但归属对不上 ⇒ `borrowed`；对得上 ⇒ 还要过「正文回指核对」
+       但认签的目标稿认不出（`match.checked=False`）⇒ `borrowed_unknown` +
+       `checked=False`（没查成，不是借光）；认得出而归属对不上 ⇒ `borrowed`；
+       对得上 ⇒ 还要过「正文回指核对」
        （:func:`_row_body_reading`，2026-11-21 RECONFIX2）：签盖的正文 sha 必须出现在
        这一行自己的正文指纹里（`proof_sha256` / `proof_text` / `proofs` / 行上的稿记录），
        对不上 ⇒ `sign_does_not_back_the_row`（受控读数，不算签），核不了 ⇒ 原结论不变、
@@ -6000,6 +6018,12 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
     （自洽比较 ⇒ 必然 matched）。那一条删了：签自己的路径只能当被核的对家。目标稿
     只从这三处来 ——① 调用方点名的那一份；② 这一行记着的那一份；③ `_manuscript_owns_the_sign`
     判「本行的稿正文就是这一签盖的那一份」时它记的那一条路径。
+
+    ## 2026-12-09：认签这一格没查成 ≠ 借光（triage-38 F24/F26）
+
+    目标稿路径取不到时 `sign_manuscript_matches` 回 `checked=False`。改前它落进下面
+    `not matched` 那一支判成 `borrowed`（借光）；现在先返回 `borrowed_unknown` +
+    `checked=False`（没查成）。只有查成了的"对不上"才判 `borrowed`（`checked=True`）。
     """
     out["credential"].update({
         "path": cred["path"], "artifact_sha": cred["artifact_sha"],
@@ -6070,6 +6094,17 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
             ledger_path=ledger_path)
         out["credential"]["manuscript"] = match
         out["credential"]["sign_statement_id"] = str(sign.get("statement_id") or "")
+        if not match.get("checked"):
+            # 三态（2026-12-09 triage-38 F24/F26）：认签的目标稿认不出 ⇒ 这一格
+            # 没查成，不是"对不上"。改前往下走 `not matched` 那一支判成 `borrowed`
+            # （借光），同一句 why 里同时写着"没查成"与"借光不算签"。
+            out.update(checked=False, state=BORROWED_UNKNOWN, votes=0,
+                       votes_source=(cred["tier"] or "none"),
+                       why=(f"`{cred['path']}` 复算通过，但认签这一格没查成："
+                            f"{match.get('why') or '目标稿路径 / 目标正文 sha 认不出'} "
+                            "⇒ 这一格没查成（不是「借光」、也不是「签了」）"))
+            out["need"] = int(cred["need"] or out["need"])
+            return out
         # ---- 正文回指核对（2026-11-21 RECONFIX2）------------------------------
         # 地址（statement_id）对得上 ≠ 这一行持有这份正文：真机 lp-ball-15 第 4 份签
         # 的号指向一个 concept 行，而签盖的正文不在那一行里。三态：对不上才否签；
@@ -6130,7 +6165,9 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                                 "⇒ 这是同一段正文的另一份稿，这一份稿没有它自己的签"
                                 "（不算签；这一档不是「借光」）"))
             else:
-                out.update(state="borrowed", votes=0,
+                # 查成了、结论是"这一签是别条命题的" ⇒ `checked=True`
+                # （与上面 `borrowed_unknown` 那档分开：那一档没查成）。
+                out.update(checked=True, state="borrowed", votes=0,
                            votes_source=(cred["tier"] or "none"),
                            why=(f"`{cred['path']}` 复算通过，但"
                                 f"{match.get('why') or '签的稿路径 / 正文 sha 与这一行对不上'} "
@@ -6144,14 +6181,8 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                             f"{cred_sid!r}（这是读数，不参与认签），而签盖的 "
                             f"`{match.get('effective_path')}` 正是这一行的稿 ⇒ "
                             "按（稿路径, 正文 sha）认归本行")
-        # 2026-12-09 记账（本条不改行为，只留读数）：认签那一格「没查成」时
-        # （目标稿路径取不到：这一行没记稿、调用方没点名、或没有 store），上面
-        # `not matched` 那一支会把它读成 `borrowed`（借光）。严格说这是"没查成"
-        # 被折进了"对不上" —— 它与 `borrowed` 的事实断言不同。今天不改它：
-        # 能分清"没查成"与"对不上"的正路是让目标稿从 ① 调用方点名 / ② 这一行记录 /
-        # ③ 台账锚点行的 `manuscript` 三处来（`_reading_with_credential` 顶部那三级，
-        # 2026-12-09 起），而不是在这里放宽；要动它得先有一条"正面证据"的判据
-        # （正文回指 `matched`），否则会把"别条命题的签"一起放行。
+        # 2026-12-09（本条已改口径）：认签那一格没查成时，上面新增的
+        # `borrowed_unknown` 那一支已经先返回；能走到这里的都是查成了的。
         out.update(checked=True, state="signed", votes=need, need=need,
                    votes_source=(cred["tier"] or "call"),
                    why=(f"凭据 `{cred['path']}` 复算通过："

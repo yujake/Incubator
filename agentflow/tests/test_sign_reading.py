@@ -21,7 +21,7 @@
 | e | pass1 clean、pass2 判 math | `rejected`、0/3 |
 | f | pass1 clean、pass2 是 `report_gap`/程序性 | `retry_report`、1/3（不锁、原样再送） |
 | g | 签文件 `passes` 只 1 条（手写） | `unbacked`、`only_1_of_3` |
-| h | 签文件是别条命题的 | `borrowed` |
+| h | 签在、目标稿认不出（没点名稿、没有 store、行上也没记稿） | `borrowed_unknown`（没查成；2026-12-09 前读成 `borrowed` 是错误形态） |
 | i | 这一版没有行、同号别的版本审过 | `stale` |
 | N5 | 不给正文，台账 6 行 fault | `body_state=absent`、state 不是 `unsigned` |
 
@@ -259,7 +259,13 @@ def test_state_unbacked_when_the_file_has_only_one_pass(
 
 def test_state_borrowed_when_the_sign_is_for_another_statement(
         tmp_path: pathlib.Path) -> None:
-    """h：凭据复算通过但它是别条命题的 ⇒ `borrowed`。"""
+    """h：凭据能复算、而目标稿认不出 ⇒ `borrowed_unknown`（没查成，不是借光）。
+
+    2026-12-09 改口径（triage-38 F24/F26）：改前 got3 这一档判 `borrowed`，
+    但它的 `credential.manuscript.checked=False` —— 它量的是"认不出目标稿"这个
+    错误形态（没查成被写成对不上），不是"签是别条命题的"。旧断言已改：
+    真借光的正控在 tests/test_a_borrowed_sign_needs_positive_evidence.py 的 a。
+    """
     _write_ws(tmp_path, ["000001", "000002"])
     rel, _text, sha = _manuscript(tmp_path, "000002")
     rows = [_row("000002", sha, pass_no=n, manuscript=rel) for n in (1, 2, 3)]
@@ -273,9 +279,12 @@ def test_state_borrowed_when_the_sign_is_for_another_statement(
     assert got2["state"] != "signed"
     # 同一 sha、问成 000001：凭据复算通过、对象不符 ⇒ borrowed。
     got3 = VS.sign_reading(tmp_path, statement_id="000001", proof_text=PROOF, proof_no=1)
-    # 000001 没有台账行，但凭据这一支先判 ⇒ borrowed（不因没有行而折成 stale）。
-    assert got3["state"] == "borrowed", got3
-    assert "借光" in got3["why"]
+    # 000001 没有台账行，但凭据这一支先判（不因没有行而折成 stale）。这一档的
+    # 目标稿路径认不出（没点名稿 / 没有 store / 行上也没记稿）⇒ 三态读成"没查成"。
+    assert got3["state"] == "borrowed_unknown", got3
+    assert got3["checked"] is False, got3
+    assert "没查成" in got3["why"], got3["why"]
+    assert "⇒ 借光不算签" not in got3["why"], got3["why"]
 
 
 def test_state_stale_when_the_reviewed_version_is_older(
@@ -434,10 +443,14 @@ def test_the_state_word_list_covers_every_branch() -> None:
     2026-12-06 新增 `signed_other_copy`：签盖的正文 sha 与本行逐字相同、只是记的稿
     路径是另一份稿（同一段正文的副本）—— 它与 `borrowed`（别条命题的签）是两件事，
     合并时继承过滤器把归约引理 / n=4 定理当成借来的签拒收。
+
+    2026-12-09 新增 `borrowed_unknown`（triage-38 F24/F26）：认签的目标稿认不出时
+    `checked=False`，这一档是"没查成"，改前它并进 `borrowed`（旧词表里没有它 ——
+    旧断言量的正是那个错误形态）。
     """
     assert set(VS.SIGN_READING_WORDS) == {
         "signed", "unissued", "holding", "rejected", "retry_report", "stale",
-        "unbacked", "borrowed", "unsigned", "unreadable",
+        "unbacked", "borrowed", "borrowed_unknown", "unsigned", "unreadable",
         "sign_does_not_back_the_row", "signed_other_copy"}
     assert tuple(VS.BODY_STATE_WORDS) == ("present", "absent", "unreadable")
 
