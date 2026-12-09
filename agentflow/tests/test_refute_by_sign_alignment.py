@@ -102,16 +102,16 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: e9e55a0c…（同期的 tool 面）。本表钉的是"重冻后的字节不再漂"。
 #: 另：189a501a 与 b2352d21 给 `verify.verify_proof` 的 kind / reason 词表加了
 #: sha_in_flight / sign_claimed / statement_scope_retracted，而 tool 快照的
-#: `returns` 是按这两个词表现拼的 ⇒ `test_tool_surface_snapshot` 红。那是一次
-#: 该由 lead 统一做的重冻（`test_fix27_gate_criteria` 的 FROZEN_PINS 守着），
-#: 本表只钉现盘字节，不替它重冻。
+#: `returns` 是按这两个词表现拼的 ⇒ `test_tool_surface_snapshot` 红。2026-12-09
+#: 由 lead 统一重冻：tool golden 旧值 0d895306… → 现值 39c7a8c2…，本表那一格跟着
+#: 重钉（另两格未动）；`test_fix27_gate_criteria` 的 FROZEN_PINS 同一笔同步。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
         "dd0fc4e7ba2de1741bfae7fe4a9a59667ca8b697f1ca09af3d488e3419ae6ec1",
     "tests/golden/agent_surface_snapshot.json":
         "d06ad2f560dc894bc641588bf9327c62264a68045cfc47e714ef4545bb495ec2",
     "tests/golden/tool_surface_snapshot.json":
-        "0d89530685284d29ccc446d1e2b9146ca127bb6ff07ee9c21ce1dff24e065fc2",
+        "39c7a8c2e7145ae8182c3e0e66ebe63725bf9a862b0d7fe7301af64ac52dbc53",
 }
 
 

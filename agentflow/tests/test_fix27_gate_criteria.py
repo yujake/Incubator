@@ -58,7 +58,10 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: ⇒ 第一次按收口时的 sha 重钉。2026-11-29 又抬到 `p344` 并重冻了两份 golden（现 sha
 #: 见下）⇒ 两份 golden 的 pin 再重钉一次（其余六份未动）。2026-12-09 p368 收口：两份
 #: golden 按现值重冻（`table.delete` 能力段 + V 手册那一句 + 版本行）、契约基线补了 4 条
-#: `contract_amendments` ⇒ 这三份的 pin 按现值重钉（其余五份未动）。重钉之后语义不变：这八份
+#: `contract_amendments` ⇒ 这三份的 pin 按现值重钉（其余五份未动）。2026-12-09 p369 期：189a501a /
+#: b2352d21 给 `verify.verify_proof` 的 kind / reason 词表加了 sha_in_flight / sign_claimed /
+#: statement_scope_retracted，tool golden 的 `returns` 是现拼的 ⇒ 仅这一格过期，tool golden 按
+#: 现值重冻、本表那一格跟着重钉（agent / warm 两份未动）。重钉之后语义不变：这八份
 #: 冻结产物在收口那一刻是这一版，之后任何人再动它们（哪怕只是重跑一次 `--write`）都必须
 #: 在这里留一条新读数 —— 冻结面只许由人统一重钉，不许被某条路顺手改掉。
 #: 断言只钉 sha256：内容变了才是"被动过"的硬读数；`mtime_ns` 只作证据留在报告里
@@ -69,8 +72,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
             1796796685902787600,
             "d06ad2f560dc894bc641588bf9327c62264a68045cfc47e714ef4545bb495ec2"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796795979964937400,
-            "0d89530685284d29ccc446d1e2b9146ca127bb6ff07ee9c21ce1dff24e065fc2"),
+            1796823065742083800,
+            "39c7a8c2e7145ae8182c3e0e66ebe63725bf9a862b0d7fe7301af64ac52dbc53"),
     "tests/fixtures/tool_declaration_baseline.json": (
         1796781605796311200,
         "34a16301a68f3b44e995d65392f4555a73d171a1acb4baaa2046680005128e4c"),
