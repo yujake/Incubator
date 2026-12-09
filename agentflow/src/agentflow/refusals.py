@@ -24,11 +24,18 @@ from . import schema as S
 
 __all__ = ["PRECONDITION_REASON", "EMPTY_STATEMENT_TEXT", "EMPTY_PROOF_TEXT",
            "SAME_STATEMENT_UNJUDGED", "REFUSAL_LEDGER_NAME",
+           "TOOL_REFUSED_OTHER",
            "refusal_ledger_path", "record_refusal", "refuse"]
 
 #: 前置条件不满足时用的那一档受控理由。集中一处：散在各文件的字面量一旦漂移，
 #: `Task.validate` 会在写库那一刻抛 —— 那时"拒绝"已经变成"崩溃"了。
 PRECONDITION_REASON = "invalid_params"
+
+#: 工具层拒信里"族表还没登记"那一档的兜底码（`errorstats` 的 `tool_refused_other`）。
+#: 它不是一个动作产出的受控理由，而是读侧给"确实被拒了、但读不出是哪一族"的
+#: 那几条起的名字 —— 集中在这里是为了让"这一档真的存在"能被码表出处逐字核到，
+#: 而不是在读数模块里自证自己。
+TOOL_REFUSED_OTHER = "tool_refused_other"
 
 #: 导入期自检：这一档必须在受控词表里。不在 ⇒ 每次拒绝都撞红 `Task.validate`，
 #: 而错误信息在别处，排查方向会被引到词表上而不是这里。

@@ -181,7 +181,7 @@
 |---|---|---|---|
 | ① | `item_close="acked"`（正常 ack） | 占板项的绝大多数 | 不记 |
 | ② | `retire`（正常销号） | 收口的正常形态 | 不记 |
-| ③ | `cancelled` 当且仅当 `runs/stop-history.jsonl` 里有 `by="user"` 的记录 | 人叫停不是错误 | 单列读数 `task_stopped` |
+| ③ | `cancelled` 当且仅当停机流水里有解释（用户 `/stop` 的 `runs/stop-history.jsonl`，或父叫停的 `runs/interrupts/interrupt-history.jsonl`） | 人叫停 / 父收口都不是错误 | 单列读数 `task_stopped` |
 | ④ | `roster_repair` 成功补登记 | 自愈成功 ⇒ 与 `direct_write_routed` 同一手法：办成了不算错 | 单列读数 `roster_repaired` |
 
 四条同族排除（同一理由，只是量小）：
@@ -196,7 +196,7 @@
 `cancelled` 那一条是本表最容易改坏的一格：它现在是"先看停机流水、再决定算不算"。谁把
 这一步改成"看到 cancelled 就记一条错误"，用户自己按的停止键就会变成假错误。
 
-### 六、本模块读七个源
+### 六、本模块读十个源
 
 | 源 | 路径 | 三态口径 |
 |---|---|---|
@@ -204,9 +204,27 @@
 | `sessions` | `sessions/*.jsonl` | 目录不存在 ⇒ 正常形态（0 条，`checked=True`） |
 | `verifications` | `verifications/*.jsonl` | 同上（没有签名就是 0 条） |
 | `roster` | `out/roster/*.jsonl` + `refusals/` | 同上 |
-| `secretary` | `out/secretary/*.jsonl` | 同上 |
+| `secretary` | `out/secretary/*.jsonl`（含 `refusals.jsonl` / `proposition_form.jsonl`） | 同上 |
 | `statements` | `data/statements.json`（只取 `proof_authors`） | 读不出来 ⇒ `author` 那一档记 `（未记作者）`，不猜 |
+| `stop_history` | `runs/stop-history.jsonl` + `runs/interrupts/interrupt-history.jsonl` | 两个都不在 ⇒ 0 条；在却读不出来 ⇒ `checked=False` |
+| `run_log` | 工作区根的 `run.log` | 不在 ⇒ 0 条、`checked=True`（正常形态）；在却读不出来 ⇒ `checked=False` |
+| `write_readings` | `out/sysguard/write-readings.jsonl` | 文件不存在 ⇒ 0 条 |
 | `closing` | 现算 `closing.check_closing` | 没有 `out/` ⇒ `not_applicable`（收工门没有对象）；算不出来 ⇒ `unknown` |
+
+2026-12-09 补的三个源（真机读数缺口）：
+
+- `out/secretary/refusals.jsonl`：送审 / 收稿前置闸按 `kind` 拒了这一笔 —— 归
+  `controlled_refusal`。与会话里同一次步按 `(task_id, 码, ts±10 秒)` 去重；真机
+  有 9 行是同一次步的两处落盘。
+- `out/secretary/proposition_form.jsonl`：命题形态闸拒收（`refused` 非空）—— 同样归
+  `controlled_refusal`，记在提交那一方头上。
+- `run.log`：`[store 错误]`（`cli.main` 的唯一生产者）归系统侧 `store_error`。
+  工作区里没有 `run.log` 是正常形态（启动日志常落在工作区外）—— 那时这一格是 0，
+  `sources.run_log.path` 会说清它找的是哪一份；这条仍是缺口：启动日志在工作区外时，
+  错误读数读不到它（见 `temp/mine-observability/REPORT.md` #1）。
+
+`run.log` 是唯一"不在工作区数据面里"的源：只认工作区根的 `run.log`，不向上级目录找
+（读工作区之外的文件会让"这个读数到底读了什么"不可复算）。
 
 `closing` 是唯一"现算"的源，也是唯一可能慢的：它的读数与 Acceptance 页同一处
 （`closing.check_closing`），不在本模块重算一份口径。
@@ -222,6 +240,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -359,6 +378,17 @@ ERROR_CATEGORIES: tuple[tuple[str, str], ...] = (
      "框架内部错误：框架自己抛 TypeError / AttributeError / KeyError 那一族 ⇒ 这一笔的"
      "失败不是模型交的东西不合格（换措辞重试没有用）；工具层按受控码 `framework_error`"
      "报出去，拒信带落库事实与校验器逐条读数（判据读 `_guard` 的分档与 `CODE_TABLE`）"),
+    # ---- 2026-12-09（读数补口）：`ok=False` 的工具拒信里，族表一条都不认的那些。
+    #
+    # 改前它们落 `sources.unclassified["tool"]`（真机 229 条），而 `unclassified` 不进
+    # 任何一栏 —— 于是 `total` 与"这一趟实际被拒了多少次"之间永远隔着一块看不见的数。
+    # 单独成类而不是并进 `param_invalid`：它只回答"确实被拒了"，不猜是哪一族；猜错
+    # 族比"other"更坏（`parameter` 与 `path` 的改法完全不同）。
+    ("tool_refused_other",
+     "工具层拒信（族未登记）：`result.ok is False`，拒信原话不在 "
+     "`_TOOL_REFUSAL_FAMILIES` 任何一族里 ⇒ 这一笔真的被拒了，只是还没登记成具体族。"
+     "单列、进 `total`，不再留在 `unclassified` 里（后者是'认不出且不进任何一栏'，"
+     "于是合计会少一头；`unclassified` 只留给连形状都读不出来的那几条）"),
 )
 
 #: 扩面追加的 12 个结构化类目（11 个角色侧 + `tool_refused_controlled`）。
@@ -391,6 +421,15 @@ SYSTEM_CATEGORIES: tuple[tuple[str, str], ...] = (
      "这是现算预演 —— 以此刻盘面看、现在收工会被什么拦；不是发生过的动作，"
      "不计入错误动作的发生次数（每读一次现算一次，不累加；判据与 Acceptance 页同一处，"
      "不另算）"),
+    # ---- 2026-12-09（读数补口）：落盘层自己的失败。真机 08:13 那一笔
+    # `tasks.json` 原子替换 6 次失败、整趟 exit 2，而 events / sessions / tasks 三份读数
+    # 的最后一笔都停在"正常收工"；唯一一条记录在工作区外的 `run.log` 里。
+    # 归系统侧：这不是哪个角色做错了，是"落盘没做成"。
+    ("store_error",
+     "写盘失败：`store._atomic_write` 耗尽重试后抛出 ⇒ 这一笔没落成"
+     "（读工作区根的 `run.log`：`[store 错误]` 那一行由 `cli.main` 打印。"
+     "它不进角色表；工作区里没有 `run.log` 是正常形态 —— 本趟的启动日志落在工作区外时，"
+     "这一格仍是 0，`sources.run_log.path` 会说清它找的是哪一份）"),
 )
 
 #: 状态读数类目：它是快照（"现在积着什么"），不是"发生过几次" —— 所以既不进
@@ -420,12 +459,16 @@ PROCESS_CATEGORIES: tuple[tuple[str, str], ...] = (
     # 与 `direct_write_routed`（转交办成）同一手法 —— 办成了 / 叫停了都不进错误表，
     # 但必须有一个地方能看见它，否则"没有错误"与"没有人干活"分不开。
     ("task_stopped",
-     "被叫停：`tasks.outcome == cancelled` 且 `runs/stop-history.jsonl` 里有 `by=user` 的"
-     "停机记录（过程读数，不计错；82 是 11 条，全部有停机记录解释。没有解释的那些才算可疑，"
-     "所以 `sources.stop_history.unexplained` 单独给一个数）"),
+     "被叫停：`tasks.outcome == cancelled` 且停机流水里有它的解释 —— 用户 `/stop`"
+     "（`runs/stop-history.jsonl` 的 `by=user`）或父叫停（`runs/interrupts/"
+     "interrupt-history.jsonl` 的 `target_task_id`）。过程读数，不计错；两处都没有"
+     "解释的那些才算可疑，所以 `sources.events.cancelled_unexplained` 单独给一个数"
+     "（2026-12-09：改前只读第一处，而真机那一趟只有第二处）"),
     ("roster_repaired",
-     "名册自愈补登记：收口兜底 `Secretary.roster_repair` 把漏登记的号补上（过程读数，不计错；"
-     "判据读 `out/roster/*.jsonl` 的 `repaired=True`。82 是 2 条，恰好对应 2 条写口拒绝）"),
+     "名册自愈：收口兜底 `Secretary.roster_repair` 把漏登记的号补上，或派子撞名时"
+     "就地更名并报告（`renamed_to` 非空，2026-12-09 新机制）——两种都是'派活照常成立'，"
+     "过程读数，不计错；判据读 `out/roster/*.jsonl` 的 `repaired=True` 与拒绝流水的 "
+     "`renamed_to`。82 是 2 条补登记，恰好对应 2 条写口拒绝"),
     ("write_point_guarded",
      "写点自保：框架自己在写口受控拒收或补值的次数（`out/sysguard/write-readings.jsonl`："
      "`state=refused` 是这一笔没按原样写下去、`state=derived` 是写点在同一处补了一格）。"
@@ -580,6 +623,13 @@ CODE_TABLE: tuple[tuple[str, str, str], ...] = (
     ("缺少必填参数", "param_invalid", "src/agentflow/tools/base.py::validate_params（ParamError 原文）"),
     ("参数错误：", "param_invalid", "src/agentflow/tools/base.py::ToolRegistry.call（ToolResult.fail 原文）"),
     ("param_error", "param_invalid", "src/agentflow/tools/base.py::ToolRegistry.call（kind）"),
+    # 2026-12-09：对着不存在的列投影（`table.list` / `table.search` / `table.get` 的
+    # 未知字段档）。归 `param_invalid`：改法就在拒信里（先 `table.describe`，或按列出的
+    # 可投影键重写），与"参数形状不成立"同一族。真机 97 条一直落兜底，因为它既不
+    # 出现在 `_TOOL_REFUSAL_FAMILIES` 里，也不在 `CODE_TABLE` 里。
+    ("没有字段", "param_invalid",
+     "src/agentflow/tools/table_tools.py::_projection_problem"
+     "（`{table} 没有字段 {…}；可投影的字段：…` 的原话；`_build_row` 同族）"),
     # 模型按前缀直觉手填了本该由台账分配的主键
     # （`rel-000001` / `stmt-1` / `p-000001`）。归 `param_invalid`：这次调用不成立的原因是
     # "多给了一格本不该给的参数"，不是行内容不合法。单独成码是为了让"同一个坑连踩几次"
@@ -797,6 +847,12 @@ CODE_TABLE: tuple[tuple[str, str, str], ...] = (
      "src/agentflow/refusalfault.py::FRAMEWORK_ERROR_KIND"
      "（`_guard` 的分档：TypeError / AttributeError / KeyError 一族 ⇒ 受控码，"
      "拒信明说「这是框架侧的问题、换措辞重试没有用」并带落库事实与校验器的逐条读数）"),
+    ("tool_refused_other", "tool_refused_other",
+     "src/agentflow/refusals.py::TOOL_REFUSED_OTHER"
+     "（族表没登记的工具拒信兜底码；读侧由 `_tool_refusal_family` 认不出时产出）"),
+    ("store 错误", "store_error",
+     "src/agentflow/cli.py::main（`[store 错误]` 是 `run.log` 那一行的唯一生产者；"
+     "`store._atomic_write` 耗尽重试后由它打印）"),
     # ---- 2026-11-21（SYSGUARD）：系统自动产物的写点自保。
     #
     # 这一族码由各写点自己产出（受理侧拒收 / 同处补值），落 `out/sysguard/write-readings.jsonl`，
@@ -1229,6 +1285,10 @@ def _step_text(record: Mapping[str, Any]) -> str:
     `data.refusal_code` 非空）。理由：这两格是受控码 / 受控理由，不是模型自由文本
     （与 `table.describe` 把 schema 词表铺进 `data` 那一档严格分开：形状不对时 `data`
     一个字都不读）。
+
+    2026-12-09：形状判定扩到五种码位（`_refusal_codes`），所以这里把所有受控码
+    都拼进来（`refusal_codes` / `refused[0].code` / `refused` 字符串 / `refusal_reason`）。
+    只拼码、不拼 `reason` 的自由文本 —— 码表匹配只该撞上码。
     """
     parts: list[str] = []
     problem = record.get("problem")
@@ -1246,6 +1306,7 @@ def _step_text(record: Mapping[str, Any]) -> str:
                 value = data.get(key)
                 if value:
                     parts.append(str(value))
+            parts.extend(_refusal_codes(data))
     elif isinstance(result, str):
         parts.append(result)
     return " ".join(parts)
@@ -1269,6 +1330,14 @@ def _record_detail(record: Mapping[str, Any]) -> str:
             value = result.get(key)
             if value:
                 parts.append(str(value))
+        data = result.get("data")
+        if isinstance(data, Mapping) and _controlled_refusal_shape(result):
+            # 2026-12-09：受控拒绝的原话（`reason` / `why` / `refused[0].reason`）。
+            # 改前这一格没有它，5 条受控拒绝的样本 `code="" detail=""` —— 读的人
+            # 看得到"有一类被拒"，看不到"它当时在干什么"。
+            original = _refusal_original_text(data)
+            if original:
+                parts.append(original)
     for key in ("detail", "problem", "subject"):
         value = record.get(key)
         if value:
@@ -1391,36 +1460,134 @@ def _read_json_table(root: Path, rel: str) -> tuple[list[dict[str, Any]], dict[s
     return (good, reading)
 
 
+#: 停机流水的两处落盘（2026-12-09）：用户 `/stop` 与父叫停是两件事，落在两个文件。
+#: 改前只读第一处，而真机那一趟 `runs/stop-history.jsonl` 根本不存在 —— 5 条
+#: `cancelled` 的解释全在 `runs/interrupts/interrupt-history.jsonl`，读数却把它们记成
+#: `cancelled_unexplained=5`。两处一起读、逐条认 target，才算读对源。
+_STOP_HISTORY_PATHS: tuple[tuple[str, str], ...] = (
+    ("runs/stop-history.jsonl", "stop-history"),
+    ("runs/interrupts/interrupt-history.jsonl", "interrupt-history"),
+)
+
+
+def _ts_seconds(when: str) -> float | None:
+    """ISO 时间戳 → 秒；读不出来 ⇒ None（不猜一个 0，那会把"没时间"当成 1970）。"""
+    try:
+        return datetime.fromisoformat(when).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+#: 同一条受控拒在会话与秘书台账两处落盘时，两边的时刻可能差 1 秒（真机实测
+#: `23:36:13` vs `23:36:12`）。去重窗口按 10 秒：足够吸收落盘耗时，又远小于
+#: 同一个人对同一份稿连送两次的间隔（真机最小重送间隔 > 1 分钟）。
+_REFUSAL_DEDUPE_SECONDS = 10.0
+
+
+def _same_refusal_event(task_id: str, code: str, when: str,
+                        counted: Iterable[tuple[str, str, str]]) -> bool:
+    """这一笔受控拒绝是不是已经在会话侧计过（同任务 / 同码 / 时间相近）。"""
+    if not task_id or not code:
+        return False
+    got = _ts_seconds(when)
+    for old_tid, old_code, old_when in counted:
+        if old_tid != task_id or old_code != code:
+            continue
+        if when and when == old_when:
+            return True
+        old = _ts_seconds(old_when)
+        if got is not None and old is not None and abs(got - old) <= _REFUSAL_DEDUPE_SECONDS:
+            return True
+    return False
+
+
 def _read_stop_history(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """读 `runs/stop-history.jsonl`（停机流水）。没有这个文件 ⇒ 0 条，不是"读不到"。"""
+    """读停机流水（两处：用户叫停 + 父叫停）。
+
+    没有文件 ⇒ 0 条，不是"读不到"（这个工作区没有停机记录是正常形态）；
+    文件在却读不出来 ⇒ `checked=False`（三态纪律）。
+    每行打一个 `_source` 标记，调用方据此区分"用户叫停"与"父叫停"。
+    """
     reading: dict[str, Any] = {"checked": True, "path": "runs/stop-history.jsonl",
+                               "paths": [rel for rel, _s in _STOP_HISTORY_PATHS],
                                "records": 0, "bad_lines": 0, "by_user": 0,
-                               "unexplained": 0, "reason": ""}
-    path = root / "runs" / "stop-history.jsonl"
+                               "interrupted_by_parent": 0, "unexplained": 0,
+                               "reason": ""}
+    rows: list[dict[str, Any]] = []
+    bad = 0
+    for rel, source in _STOP_HISTORY_PATHS:
+        path = root / rel
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            reading.update(checked=False,
+                           reason=f"停机流水读不出来（{type(e).__name__}: {e}）")
+            continue
+        for line in text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                bad += 1
+                continue
+            if isinstance(obj, dict):
+                obj["_source"] = source
+                rows.append(obj)
+            else:
+                bad += 1
+    by_user = sum(1 for r in rows
+                  if str(r.get("by") or "") == "user"
+                  and str(r.get("_source") or "") != "interrupt-history")
+    interrupted = sum(1 for r in rows
+                      if str(r.get("level") or "") == "interrupted_by_parent"
+                      or str(r.get("_source") or "") == "interrupt-history")
+    reading.update(records=len(rows), bad_lines=bad, by_user=by_user,
+                   interrupted_by_parent=interrupted)
+    return (rows, reading)
+
+
+def _read_run_log(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """读工作区根的 `run.log`（启动/崩溃日志）。
+
+    真机 2026-12-09 08:13 那一笔 `tasks.json` 原子替换 6 次失败、整趟 exit 2，
+    而事件流 / 会话 / 台账三份读数都停在"正常收工"—— 唯一一条记录在 `run.log` 的
+    `[store 错误]` 行。所以这一格必须被错误读数读到，否则"崩了"与"正常收工"在读数上
+    同形（模块 docstring 三态纪律）。
+
+    工作区里没有 `run.log` ⇒ 0 条、`checked=True`（不是"读不到"）；文件在却读不出来
+    ⇒ `checked=False`。只认两种行：
+    - `[store 错误]` ⇒ 系统侧 `store_error`（`cli.main` 的唯一生产者）；
+    - 含"受控拒"的行 ⇒ `controlled_refusal`（角色不明，记 `UNKNOWN_ROLE`，不猜）。
+    """
+    reading: dict[str, Any] = {"checked": True, "path": "run.log", "records": 0,
+                               "store_errors": 0, "controlled_refusals": 0,
+                               "bad_lines": 0, "reason": ""}
+    path = root / "run.log"
     if not path.is_file():
         return ([], reading)
     try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as e:
-        reading.update(checked=False, reason=f"停机流水读不出来（{type(e).__name__}: {e}）")
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError as e:
+        reading.update(checked=False, reason=f"run.log 读不出来（{type(e).__name__}: {e}）")
         return ([], reading)
     rows: list[dict[str, Any]] = []
-    bad = 0
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            obj = json.loads(line)
-        except json.JSONDecodeError:
-            bad += 1
-            continue
-        if isinstance(obj, dict):
-            rows.append(obj)
-        else:
-            bad += 1
-    by_user = sum(1 for r in rows if str(r.get("by") or "") == "user")
-    reading.update(records=len(rows), bad_lines=bad, by_user=by_user)
+    store_errors = 0
+    controlled = 0
+    for index, line in enumerate(text.splitlines(), 1):
+        if "[store 错误]" in line:
+            store_errors += 1
+            rows.append({"kind": "store_error", "detail": line.strip(),
+                         "_file": "run.log", "_line": index, "at": ""})
+        elif "受控拒" in line:
+            controlled += 1
+            rows.append({"kind": "controlled_refusal", "detail": line.strip(),
+                         "_file": "run.log", "_line": index, "at": ""})
+    reading.update(records=len(rows), store_errors=store_errors,
+                   controlled_refusals=controlled, reason="")
     return (rows, reading)
 
 
@@ -1485,6 +1652,7 @@ def _read_aux(root: Path) -> dict[str, Any]:
     roster_rows, roster_reading = _read_jsonl_dir(root, "out/roster")
     statements, st_reading = _read_json_table(root, "data/statements.json")
     stop_rows, stop_reading = _read_stop_history(root)
+    run_log_rows, run_log_reading = _read_run_log(root)
     closing_reading = _read_closing(root)
 
     # 名册折叠：`*-index.jsonl` 是 append-only 流水（bind / retire），不是状态 ——
@@ -1534,6 +1702,7 @@ def _read_aux(root: Path) -> dict[str, Any]:
         "write_readings": {"rows": sys_readings, "reading": sys_reading},
         "statements": {"rows": statements, "reading": st_reading},
         "stop_history": {"rows": stop_rows, "reading": stop_reading},
+        "run_log": {"rows": run_log_rows, "reading": run_log_reading},
         "session_files": {"rows": [], "reading": {"checked": True, "names": session_names,
                                                   "reason": ""}},
         "closing": {"rows": [], "reading": closing_reading},
@@ -1549,7 +1718,8 @@ def _no_aux(reason: str) -> dict[str, Any]:
     reading = {"checked": False, "reason": reason}
     return {name: {"rows": [], "reading": dict(reading)}
             for name in ("verifications", "roster", "roster_refusals", "secretary",
-                         "write_readings", "statements", "stop_history", "closing")}
+                         "write_readings", "statements", "stop_history", "run_log",
+                         "closing")}
 
 
 #: 工具层拒因的族表（`(类目, 认得它的原话)`）。顺序即优先级：同一段文字同时命中两族时
@@ -1571,6 +1741,14 @@ _TOOL_REFUSAL_FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("tool_refused_path", ("文件不存在：", "路径不存在：", "是目录（要列出内容请用",
                            "没有全文路径")),
     ("external_unavailable", ("ProviderError",)),
+    # 2026-12-09（真机 97 条）：对着不存在的列投影。原话 `{table} 没有字段 [...]；可投影
+    # 的字段：…` —— 它是"参数/模式不成立"那一族（改法就在拒信里），不是"路径不对"。
+    ("param_invalid", ("没有字段",)),
+    # 2026-12-09：秘书前置闸（送审 / 收稿）的受控拒也写进 `result.error`，与 `data` 里
+    # 那条同源。归 `controlled_refusal`：它有受控码、是秘书按理由拒的，不是模型交的
+    # 东西形状坏。同一件事的另两条落法（`data.refusal_codes` / `data.refused[0].code`）
+    # 由 `_controlled_refusal_shape` 认。
+    ("controlled_refusal", ("statement_scope_fault_unamended",)),
 )
 
 
@@ -1606,39 +1784,103 @@ def _tool_refusal_family(result: Mapping[str, Any]) -> tuple[str, str] | None:
     return None
 
 
+def _refusal_codes(data: Mapping[str, Any]) -> tuple[str, ...]:
+    """`result.data` 里那一笔受控拒绝的码（同一件事有五种落法，逐个认）。
+
+    真机盘上的五种（2026-12-09 逐条核过）：
+
+    - `data.refusal_code`（单数键，最早的一种）；
+    - `data.refusal_codes`（列表：`conductor.ack` 的逐条 `not_yours` 等）；
+    - `data.refused[0].code`（列表里的 dict：`conductor.void_items` 等）；
+    - `data.refused`（字符串：`own.ingest_manuscript` 这一族把码直接写在里面）；
+    - `data.refusal_reason`（`table.update` / `own.register_statement` 的 `meta` 码）。
+
+    五种都是结构字段，不是模型自由文本；所以这里只读键、不猜类目。返回按出现
+    顺序去重 —— 列表里同一条码重复两次也只算一个（"一条记录只算一次"那条纪律的前置）。
+    """
+    found: list[str] = []
+
+    def _add(value: Any) -> None:
+        code = str(value or "").strip()
+        if code and code not in found:
+            found.append(code)
+
+    _add(data.get("refusal_code"))
+    many = data.get("refusal_codes")
+    if isinstance(many, (list, tuple)):
+        for one in many:
+            _add(one if not isinstance(one, Mapping) else one.get("code"))
+    refused = data.get("refused")
+    if isinstance(refused, (list, tuple)):
+        for one in refused:
+            if isinstance(one, Mapping):
+                _add(one.get("code"))
+    else:
+        _add(refused)
+    _add(data.get("refusal_reason"))
+    return tuple(found)
+
+
+def _refusal_original_text(data: Mapping[str, Any]) -> str:
+    """一笔受控拒绝的原话（样本 `detail` 那一格）：`reason` / `why` / `refused[0].*`。
+
+    为什么必须带上：改前设备只读了码，样本的 `detail` 全是空串 —— 读的人看得到一个码，
+    看不到"它当时在干什么"。原话只在受控拒绝形状成立时才读（`_step_text` 不扫这段
+    自由文本，见模块 docstring），所以不会把 `table.describe` 打印的词表读成拒因。
+    """
+    parts: list[str] = []
+    for key in ("reason", "why"):
+        value = data.get(key)
+        if value:
+            parts.append(str(value))
+    refused = data.get("refused")
+    if isinstance(refused, (list, tuple)):
+        for one in refused:
+            if isinstance(one, Mapping):
+                for key in ("reason", "why"):
+                    value = one.get(key)
+                    if value:
+                        parts.append(str(value))
+    return " ".join(parts)
+
+
 def _controlled_refusal_shape(result: Mapping[str, Any]) -> bool:
     """这一条结果是不是"工具层受控拒绝"（结构判据，不读文案）。
 
-    形状（`conductor_tools._out` 那一族）：`result.ok is True`，而拒因写在
-    `data.state == "refused"` 或 `data.refusal_code`（非空）里 —— 工具把"拒了"当成
-    "成功"返回，于是 `ok is False` 那条老路一条都数不到。
+    形状（`conductor_tools._out` 那一族）：拒因写在 `data.state == "refused"` 或
+    `_refusal_codes(data)` 任一非空里 —— 工具把"拒了"当成"成功"返回（`ok=True`），
+    于是 `ok is False` 那条老路一条都数不到；也有一族（`own.ingest_manuscript` /
+    `own.register_statement`）把 `ok=False` 与 `data.refused` / `data.refusal_reason`
+    同时写出来，所以这里不要求 `ok is True`：形状看的是"拒因有没有结构落点"，
+    不是"工具把 ok 写成什么"。
     """
-    if result.get("ok") is not True:
-        return False
     data = result.get("data")
     if not isinstance(data, Mapping):
         return False
-    return (str(data.get("state") or "") == "refused"
-            or bool(str(data.get("refusal_code") or "")))
+    if str(data.get("state") or "") == "refused":
+        return True
+    return bool(_refusal_codes(data))
 
 
 def _controlled_refusal_family(result: Mapping[str, Any]) -> tuple[str, str] | None:
-    """一条受控拒绝属于哪一类：`(码, 类目)`；认不出 ⇒ None。
+    """一条受控拒绝属于哪一类：`(码, 类目)`；认不出形状 ⇒ None。
 
-    - `data.refusal_code` 非空 ⇒ 按那个码记；码表里登记了就用它登记的类目，
-      码表里没有 ⇒ None（调用方记 `unclassified["tool"]`，不猜一个类目出来）；
-    - 只有 `data.state == "refused"`、没有码 ⇒ 记 `tool_refused_controlled`，
-      码位留空（`""`）：这一笔只有状态、没有受控码 —— 状态不是码，不把
-      `data.state` 的取值登记成假码（"状态≠码"的折平）。
+    - 有受控码：码表里登记了就用它登记的类目；没登记过 ⇒ `controlled_refusal`。
+      为什么不是 `unclassified`：形状已经确认是受控拒绝（有码、有原话），只是这个码
+      还没登记细类 —— 那是"读数没登记"，不是"认不出这件事"，把它留在 `unclassified`
+      会让真机 56 条受控拒绝继续不存在（`unclassified` 不进任何一栏）。
+      为什么不是 `tool_refused_controlled`：那个类目的语义是"只有状态、没有码"，
+      码位留空是它的定义；有码的挤进去会让"码没登记"与"本来就没有码"折平。
+    - 只有 `data.state == "refused"`、没有码 ⇒ `tool_refused_controlled`，码位留空。
     """
     if not _controlled_refusal_shape(result):
         return None
     data = result["data"]
-    code = str(data.get("refusal_code") or "")
-    if not code:
+    codes = _refusal_codes(data)
+    if not codes:
         return ("", "tool_refused_controlled")
-    category = CODE_TO_CATEGORY.get(code)
-    return (code, category) if category is not None else None
+    code = codes[0]
+    return (code, CODE_TO_CATEGORY.get(code) or "controlled_refusal")
 
 
 def _role_of(value: Any) -> str:
@@ -1846,6 +2088,35 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
 
     stop_rows = _aux_rows("stop_history")
     stopped_by_user = any(str(r.get("by") or "") == "user" for r in stop_rows)
+    #: 每一条 `cancelled` 的解释：`{task_id: 原话}`。两个来源 —— 用户 `/stop`
+    #: 与父叫停（`interrupt-history` 的 `target_task_id`）。改前只读第一处，
+    #: 而真机那一趟 `runs/stop-history.jsonl` 不存在，5 条解释全在第二处。
+    cancel_explained: dict[str, str] = {}
+    for one in stop_rows:
+        tid = str(one.get("target_task_id") or one.get("task_id") or one.get("id") or "")
+        if not tid:
+            continue
+        if (str(one.get("level") or "") == "interrupted_by_parent"
+                or str(one.get("_source") or "") == "interrupt-history"):
+            cancel_explained[tid] = (
+                f"被父叫停（by={one.get('by') or ''}，父任务 {one.get('by_task_id') or ''}）")
+        elif str(one.get("by") or "") == "user":
+            cancel_explained[tid] = "用户叫停（stop-history 里有 by=user 的记录）"
+
+    #: 会话侧已经计过的受控拒绝：`(task_id, 码, ts)`。秘书台账 / 命题形态台账里
+    #: 同一件事会再落一条（真机 60 行里 9 行与会话里的步同源），所以两侧一起读时
+    #: 必须按"同任务 + 同码 + 时间相近（≤10 秒）"去重；只按行数相加会把同一笔数两次。
+    counted_refusals: list[tuple[str, str, str]] = []
+
+    def _already_counted_refusal(task_id: str, code: str, when: str) -> bool:
+        """这一笔受控拒绝是不是已经在会话侧计过（同任务 / 同码 / ≤10 秒）。"""
+        return _same_refusal_event(task_id, code, when, counted_refusals)
+
+    def _remember_refusal(record: Mapping[str, Any], code: str) -> None:
+        tid = str(record.get("task_id") or "")
+        when = str(record.get("ts") or "")
+        if tid and code and when:
+            counted_refusals.append((tid, str(code), when))
 
     # ---- 事件流：tasks 行的被拒 / 没做成 / 板项 / 被叫停
     if ev_reading.get("checked"):
@@ -1880,11 +2151,19 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
                       "cut_off_by_parent", "child_cut_off")
             elif outcome == _CANCELLED_OUTCOME:
                 # 叫停算不算错，先看停机流水（模块 docstring 第五节那条最容易改坏的格子）。
-                if stopped_by_user:
-                    _bump(_role_name(row.get("role")), "cancelled", "task_stopped")
+                # 逐条认 target：用户 /stop 与父叫停都算"有解释"（2026-12-09 起读
+                # `runs/interrupts/interrupt-history.jsonl`）；只有两处都没有它才叫
+                # `cancelled_unexplained`。
+                tid = str(row.get("task_id") or "")
+                why = cancel_explained.get(tid) or (
+                    "用户叫停（stop-history 里有 by=user 的记录）"
+                    if stopped_by_user and not cancel_explained else "")
+                if why:
+                    _bump(_role_name(row.get("role")), "cancelled", "task_stopped",
+                          detail=why)
                 else:
-                    # 没有 by=user 的停机记录解释它 ⇒ 不记错误（可能是父的 dispose），
-                    # 但要看得见：记进 `sources.events.cancelled_unexplained`。
+                    # 两处停机流水都没有它 ⇒ 不记错误，但要看得见：
+                    # 记进 `sources.events.cancelled_unexplained`。
                     ev_reading["cancelled_unexplained"] = int(
                         ev_reading.get("cancelled_unexplained") or 0) + 1
             # ---- 板项（状态读数）：`item_state != done` 且不是停机通知
@@ -1941,6 +2220,7 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
                         counted_from_llm.discard(key)
                     else:
                         _bump(role, *found)
+                        _remember_refusal(record, found[0])
                 # ---- 结构判据：只在主码没认出任何类目时才走（于是老的六类逐条不变）
                 if found is None:
                     result = record.get("result")
@@ -1952,15 +2232,16 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
                             _bump(_caller_or_actor(record, role), "statement_missing",
                                   "verdict_missing")
                         elif _controlled_refusal_shape(result):
-                            # 受控拒绝：工具把"拒了"写在 `data` 里，`ok` 位却
-                            # 仍是 True（`conductor_tools._out` 的最后一句）。有受控码就按
-                            # 码表登记的类目记；只有 `state=="refused"` 的落
-                            # `tool_refused_controlled`（码位留空）；码认不出 ⇒ 不猜，记兜底。
+                            # 受控拒绝：工具把"拒了"写在 `data` 里（`ok` 位可能仍是 True，
+                            # 也可能同时写 `ok=False`）。五种码位由 `_refusal_codes` 认；
+                            # 有码但没登记细类 ⇒ `controlled_refusal`（不是 unclassified）；
+                            # 只有 `state=="refused"` 没有码 ⇒ `tool_refused_controlled`。
                             family = _controlled_refusal_family(result)
                             if family is None:
                                 unclassified["tool"] += 1
                             else:
                                 _bump(role, *family)
+                                _remember_refusal(record, family[0])
                         elif result.get("ok") is False:
                             if str(result.get("outcome") or "") == _CANCELLED_OUTCOME:
                                 # 与 `tasks` 行那个 `cancelled` 是同一件事（召唤被叫停）：
@@ -1969,10 +2250,14 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
                             else:
                                 family = _tool_refusal_family(result)
                                 if family is None:
-                                    # ok=False 但哪一族都不认：不猜（兜底留在 sources 里）
-                                    unclassified["tool"] += 1
+                                    # ok=False 但哪一族都不认 ⇒ 单列 `tool_refused_other`。
+                                    # 改前记 `unclassified["tool"]`（不进任何一栏）：
+                                    # 真机 229 条里绝大多数是"确实被拒了、只是族没登记"，
+                                    # 留在那里等于合计少一头（模块 docstring 第二节）。
+                                    _bump(role, "tool_refused_other", "tool_refused_other")
                                 else:
                                     _bump(role, *family)
+                                    _remember_refusal(record, family[0])
                         elif str(record.get("shape") or "") == "invalid":
                             # 形状被拒（"一次只能说一件事"）：原话在 `result.problem` 里，
                             # 与 ok=False 那一族不同字段，所以单独一支。
@@ -2042,6 +2327,7 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
     # ---- 名册写口拒绝：记"要这个名字的那一方"
     ref_reading = _aux_reading("roster_refusals")
     if ref_reading.get("checked"):
+        renamed = 0
         for row in _aux_rows("roster_refusals"):
             owner = str(row.get("owner") or "")
             ctx.update(source=f"out/roster/refusals/{row.get('_file') or ''}",
@@ -2051,12 +2337,23 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
             if not role:
                 unclassified["roster"] += 1
                 role = UNKNOWN_ROLE
+            renamed_to = str(row.get("renamed_to") or "")
+            if renamed_to:
+                # 2026-12-09 业主新裁定：派子撞名时就地更名、派活照常成立。写侧
+                # 仍会落一条 `kind=refused` 的流水（它记的是"这个名字被占过"），
+                # 但这次派活并没有失败 —— 记过程读数 `roster_repaired`（自愈成功），
+                # 不计进 `roster_write_refused`。改前这一行会多报一条"派活没成立"。
+                renamed += 1
+                _bump(role, "renamed_to", "roster_repaired")
+                continue
             code = str(row.get("refusal_code") or "")
             if not code:
                 # 没有码的那一条（`reuse`/`want_name` 同时给）：码这一格记原话的前 24 字，
                 # 它只影响 `sources.hits`，不影响类目。
                 code = str(row.get("problem") or "")[:24] or "name_taken"
             _bump(role, code, "roster_write_refused")
+        # 自愈更名单独给一格：它不进错误表，但人读 `sources.roster_refusals` 时要看得见。
+        ref_reading["renamed"] = renamed
         for row in _aux_rows("roster"):
             if row.get("repaired") and not str(row.get("_file") or "").endswith("-index.jsonl"):
                 owner = str(row.get("owner") or "")
@@ -2100,6 +2397,47 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
             if row.get("fail_open") or decision == "判不了":
                 _bump_system("fail_open" if row.get("fail_open") else "判不了",
                              "hook_undecided")
+            # ---- 2026-12-09：秘书台账里那两份"受控拒"的落盘（改前只被读、没被归类）。
+            #
+            # `refusals.jsonl`：送审 / 收稿前置闸按 gate 拒了这一笔（不问模型、不落行、
+            # 不签发）。`proposition_form.jsonl`：命题形态闸拒收（`refused` 非空）。
+            # 两者都是"秘书按受控理由拒的"，归 `controlled_refusal`（有码，但码是
+            # 闸名 / refusal code，不是新的一族）；与会话侧同一次步按
+            # `_already_counted_refusal` 去重（真机有 9 行是同一笔）。
+            row_file = str(row.get("_file") or "")
+            if row_file == "refusals.jsonl":
+                kind = str(row.get("kind") or "")
+                tid = str(row.get("task_id") or "")
+                at = str(row.get("at") or "")
+                if kind and not _already_counted_refusal(tid, kind, at):
+                    ctx.update(source="out/secretary/refusals.jsonl",
+                               ref=f"{tid}#{row.get('statement_id') or ''}",
+                               ts=at, detail=str(row.get("why") or ""))
+                    _bump(_role_name(row.get("role")), kind, "controlled_refusal")
+                continue
+            if row_file == "proposition_form.jsonl":
+                code = str(row.get("refused") or "")
+                tid = str(row.get("task_id") or "")
+                at = str(row.get("at") or "")
+                if code and not _already_counted_refusal(tid, code, at):
+                    ctx.update(source="out/secretary/proposition_form.jsonl",
+                               ref=f"{tid}#{row.get('kind') or ''}",
+                               ts=at, detail=str(row.get("reason") or ""))
+                    _bump(_role_name(row.get("role")), code, "controlled_refusal")
+                continue
+
+    # ---- `run.log`：落盘层自己的失败（`[store 错误]`）与受控拒。
+    # 改前这一份日志根本不是错误读数的一个源，于是真机 exit 2 在三份读数里
+    # 表现为"正常收工"（模块 docstring 三态纪律）。
+    run_log_reading = _aux_reading("run_log")
+    if run_log_reading.get("checked"):
+        for row in _aux_rows("run_log"):
+            ctx.update(source="run.log", ref=f"line:{row.get('_line') or ''}",
+                       ts=str(row.get("at") or ""), detail=str(row.get("detail") or ""))
+            if str(row.get("kind") or "") == "store_error":
+                _bump_system("store 错误", "store_error")
+            elif str(row.get("kind") or "") == "controlled_refusal":
+                _bump(UNKNOWN_ROLE, "受控拒", "controlled_refusal")
 
     # ---- 写点自保：框架自己在写口拒收 / 补值的次数（sysguard）
     wr_reading = _aux_reading("write_readings")
@@ -2161,6 +2499,11 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
     _apply({"task_stopped"}, stop_reading)
     _apply({"roster_repaired"}, roster_reading)
     _apply({"write_point_guarded"}, wr_reading)
+    _apply({"store_error"}, run_log_reading)
+    _apply({"tool_refused_other"}, {
+        "checked": bool(ss_reading.get("checked")),
+        "state": "checked" if ss_reading.get("checked") else "unknown",
+        "reason": str(ss_reading.get("reason") or "")})
     # `statements` 读不出来只影响归属（退回 `（未记作者）`），不影响计数 —— 所以
     # `proof_defect_found` 的三态仍由 `verifications` 决定，这一格在 `sources.statements` 里
     # 单独看得见（不把"作者没记"折成"这一类没查成"）。
@@ -2175,6 +2518,7 @@ def error_action_stats_from(events: Iterable[Mapping[str, Any]] | None,
         "write_readings": wr_reading,
         "statements": statements_reading,
         "stop_history": stop_reading,
+        "run_log": run_log_reading,
         "closing": cls_reading,
         "unclassified": unclassified,
         "hits": {"checked": checked,
@@ -2271,13 +2615,15 @@ def render_text(stats: ErrorStats) -> list[str]:
         lines.append("没有读到该读的东西 ⇒ 这里的 0 不是『没有错误动作』，是『没查成』。")
     unclassified = int(events.get("unclassified") or 0)
     if unclassified:
-        lines.append(f"未归类  {unclassified} 条被拒的理由码不在码表里（未计入任何类目；"
-                     "要收进来就把它登记进 CODE_TABLE）")
+        lines.append(f"未归类  {unclassified} 条被拒的理由码不在码表里（不是合计的一部分："
+                     "未计入任何类目；要收进来就把它登记进 CODE_TABLE）")
     loose = {k: int(v or 0) for k, v in (stats.sources.get("unclassified") or {}).items()
              if int(v or 0)}
     if loose:
         lines.append(f"未归类（结构判据）  {loose} —— 认不出族的那几条没有猜类目，"
-                     "只在 sources.unclassified 里留着")
+                     "既不是合计的一部分、也没有在任何一栏里加数；只在 "
+                     "sources.unclassified 里留着（2026-12-09 起 `ok=False` 且族表"
+                     "没登记的落 `tool_refused_other`，不再留在这里）")
 
     cats = list(stats.categories().items())
     lines.append("")
@@ -2345,9 +2691,15 @@ def render_text(stats: ErrorStats) -> list[str]:
             lines.append(f"  {cat}: {pmeanings.get(cat, '')}")
     stop = stats.sources.get("stop_history") or {}
     if stop.get("records"):
-        lines.append(f"  被叫停的解释：停机流水 {stop.get('records')} 条，其中 by=user "
-                     f"{stop.get('by_user')} 条；没有解释的 cancelled "
+        lines.append(f"  被叫停的解释：停机流水 {stop.get('records')} 条（用户叫停 "
+                     f"{stop.get('by_user')} 条 / 父叫停 "
+                     f"{stop.get('interrupted_by_parent')} 条）；没有解释的 cancelled "
                      f"{int((stats.sources.get('events') or {}).get('cancelled_unexplained') or 0)} 条")
+    run_log = stats.sources.get("run_log") or {}
+    if run_log.get("records"):
+        lines.append(f"  run.log：{run_log.get('records')} 条（写盘失败 "
+                     f"{run_log.get('store_errors')} / 受控拒 "
+                     f"{run_log.get('controlled_refusals')}）")
     lines.append(
         "  真失败长在错误表上：多调用那三档（"
         f"multi_call_discarded={stats.category_total('multi_call_discarded')} / "
