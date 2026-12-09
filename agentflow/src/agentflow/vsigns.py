@@ -85,6 +85,7 @@ V 签不直接进台账，进手稿，随 B 侧将手稿中的定理或命题收
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -93,6 +94,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from . import manuscriptfamily as _MFAM  # 手稿族/号/后缀的唯一判定表（T2）
+from . import readscope as _RSCOPE
 from . import statementledger as SL   # 命题台账的查口（按号 / 按关键词，只读、零模型）
 
 
@@ -1079,7 +1081,7 @@ def _signed_entry_of(sign: Mapping[str, Any], *, listed: bool = False,
     }
 
 
-def signed_table(root: Any) -> dict[str, Any]:
+def _signed_table_uncached(root: Any) -> dict[str, Any]:
     """整张「拿签稿」表（复用 V 的颁发表，不新建账）：本工作区里签过的每一份稿。
 
     数据只从两处读：`out/vsigns/<正文sha>.json`（逐份签，证据）与
@@ -1180,6 +1182,20 @@ def signed_table(root: Any) -> dict[str, Any]:
             "（归档落后，可 `rebuild_index` 重建 —— 不影响本表的结论）")
     out["why"] = ("" if not out["problems"] else "；".join(out["problems"]))
     return out
+
+
+def signed_table(root: Any) -> dict[str, Any]:
+    """整张「拿签稿」表的一次读快照（真身是 :func:`_signed_table_uncached`）。
+
+    为什么要这一层（2026-12-09，真机 `projects/my-research-1`）：这张表是全工作区
+    扫描（`out/vsigns/*.json` 逐份读 + 每份签问一次 `sign_pathology`，后者重算
+    `verifications/` 的指纹）。`researchpending` 逐份稿问一次生命周期 ⇒ 230 份稿
+    ×（签数 × 台账份数）次 `stat`/读取，单拍 > 5 分钟、CPU 800 秒、5 分钟无会话写入。
+    快照只活一次读调用（`readscope.scope()`）；没有快照时行为与改前逐字相同。
+    返回深拷贝：调用方改 `entries` / `problems` 不会污染同一快照里的下一次读。
+    """
+    key = ("signed_table", str(Path(str(root or ".")).resolve()))
+    return copy.deepcopy(_RSCOPE.remember(key, lambda: _signed_table_uncached(root)))
 
 
 def signed_manuscripts(root: Any, *, statement_id: Any = "", manuscript_id: Any = "",

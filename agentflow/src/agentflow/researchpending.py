@@ -81,6 +81,7 @@ import json
 from typing import Any, Mapping
 
 from . import schema as S
+from . import readscope as _RS
 from . import secretary as SEC
 from . import obligations as OBL
 
@@ -318,8 +319,8 @@ def _manuscripts_unsigned(store: Any, *, role: str = "", instance: str = "",
     return out
 
 
-def pending_reading(store: Any, *, role: str = "", instance: str = "",
-                    task_id: str = "") -> dict[str, Any]:
+def _pending_reading_uncached(store: Any, *, role: str = "", instance: str = "",
+                              task_id: str = "") -> dict[str, Any]:
     """本工作区"研究还没做完"的读数（纯读；真身，由 :func:`pending_reading` 开快照后调）。
 
     ## 返回键
@@ -512,3 +513,22 @@ def pending_reading(store: Any, *, role: str = "", instance: str = "",
                      ensure_ascii=False, sort_keys=True, default=str)
     out["fingerprint"] = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16] if gaps else ""
     return out
+
+
+def pending_reading(store: Any, *, role: str = "", instance: str = "",
+                    task_id: str = "") -> dict[str, Any]:
+    """本工作区"研究还没做完"的读数（纯读；返回 `checked / pending / gaps ...`）。
+
+    ## 一次读快照（2026-12-09，真机 `projects/my-research-1`）
+
+    这一格逐份稿问「已登记、V 签还没到」，而那两个读口（`pending_rows` /
+    `signed_table`）都是全工作区扫描。没有快照时，读量是「稿数 × 台账份数」——
+    真机 230 份稿 × 86 份 pending 台账 ⇒ 单拍 > 5 分钟（CPU 800 秒、5 分钟无会话
+    写入、M 的循环锁一直被吃着）。`readscope.scope()` 让同一次调用里的全工作区扫描
+    只做一遍；退出即丢弃，跨拍不缓存（盘上刚写的东西下一拍照旧读得到）。
+
+    参数与返回值见 :func:`_pending_reading_uncached`（唯一实现，口径一个字不改）。
+    """
+    with _RS.scope():
+        return _pending_reading_uncached(store, role=role, instance=instance,
+                                         task_id=task_id)

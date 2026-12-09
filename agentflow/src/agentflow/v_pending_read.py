@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from . import jsonlfile as JF
+from . import readscope as RS
 
 
 def pending_dir(root: str | Path) -> Path:
@@ -68,7 +69,25 @@ def _pending_ledgers(
     只能在同一份文件里数 —— 摊平成一张跨文件的行表之后，两张 sha 不同的台账会被
     读成一条连续序列。:func:`pending_rows` 仍是"全部行"那一口（跨文件，给只问
     "有没有这一签"的调用方），本函数是"哪一叠"那一口的唯一入口。
+
+    ## 一次读快照里的记忆（2026-12-09，真机 my-research-1）
+
+    `researchpending._manuscripts_unsigned` 逐份稿问一次「这一签在不在」，而每一问
+    都会走到这里 ⇒ 读量是 `稿数 × 台账份数`。真机读数 230 份稿 × 86 份 pending 台账
+    （外加每份签一次 `verifications/` 指纹重算）把一拍拖到 > 5 分钟。这里把扫描放进
+    `readscope`：同一次读快照里只扫一遍；快照退出即丢弃（跨拍不缓存）。
+    返回的每一行都是新拷贝 —— 缓存与调用方不共享可变对象。
     """
+    key = ("pending_ledgers", str(Path(str(root or ".")).resolve()))
+    ledgers, problems = RS.remember(key, lambda: _scan_pending_ledgers(root))
+    return ([(path, [dict(row) for row in rows]) for path, rows in ledgers],
+            list(problems))
+
+
+def _scan_pending_ledgers(
+    root: str | Path,
+) -> tuple[list[tuple[Path, list[dict[str, Any]]]], list[str]]:
+    """:func:`_pending_ledgers` 的真身（只由它经 `readscope.remember` 调）。"""
     base = pending_dir(root)
     ledgers: list[tuple[Path, list[dict[str, Any]]]] = []
     problems: list[str] = []
