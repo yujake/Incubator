@@ -64,7 +64,9 @@ def ran_but_unnamed(row: Mapping[str, Any],
 
     ## 四个条件，一条都不能少（每一条都对着一个已堵住的洞）
 
-    1. `status ∈ RAN_STATUSES`：跑完了（`done` / `failed` / `cancelled`）。在飞的
+    1. `status ∈ RAN_STATUSES`：跑完了（`done` / `failed` / `cancelled` / `block`）。
+       `block` 是"派出去、真跑了、没做完"的阻塞类终态（业主 2026-12-09 批）：它挂了
+       时钟、跑过 steps / LLM，与"从没派出去"的 `refused` 是两件事。在飞的
        （`pending` / `running`）不算 —— 那是 159 那个"台账行已落、名册还没落"的窗口，
        把它算进来就会把兄弟行报成"无名"（同一族误判，`draft/159` §一）。
     2. `outcome != "refused"`：派活闸拒掉的号不许进这一格。这是 d9ebb7fe / 1cdacbf6

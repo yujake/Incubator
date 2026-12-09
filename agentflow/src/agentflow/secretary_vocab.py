@@ -325,7 +325,12 @@ _JUDGE_UNDECIDED: dict[str, str] = {
 #: 「真跑过」的终态（`tasks.status` 那一格）。为什么不用 `tokens > 0` 当判据：81 趟实测
 #: `t-000073` 真跑了 18 分钟也 `tokens=0`（记账在 `usage_ledger` 那一侧，`tasks.tokens`
 #: 回答的是"这一行抄回来多少"，不是"它跑没跑"）。`draft/160` §三-6 的丁案把它列成前提假设之一。
-RAN_STATUSES: tuple[str, ...] = ("done", "failed", "cancelled")
+#:
+#: 2026-12-09（业主批）：`block` 也算跑过 —— 它不是"没派出去"，而是派出去、跑了
+#: steps / LLM、挂了时钟，只是没做完（优雅停止 / 撞坏收工之后由框架翻的阻塞类终态）。
+#: 真机 `my-research-1` 的 `t-001032` 正是这一档：名册写口因撞名拒过它，而它
+#: `status=block`、`ended_at` 非空、有产物 ⇒ 补名路必须认它，否则"跑过却没名字"永远修不到 0。
+RAN_STATUSES: tuple[str, ...] = ("done", "failed", "cancelled", "block")
 
 
 #: 名册简介的字数上限 —— 与内容闸是同一个数（`roster_add` 里 `len(text) > 60` 那一档）。
