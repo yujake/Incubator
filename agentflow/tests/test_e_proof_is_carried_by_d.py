@@ -295,3 +295,6 @@ def test_f_removing_the_ownership_judgement_registers_a_second_row(
 
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

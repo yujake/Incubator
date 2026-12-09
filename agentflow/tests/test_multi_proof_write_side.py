@@ -623,3 +623,6 @@ def test_editing_the_proof_after_signing_is_written_not_refused(tmp_path):
         tx.upsert("statements", row, note="edit_back")
     assert EB.bits_from_row(_row(st))["reviewed"] is True, _row(st)["bits"]
     assert VR.proof_review_gap(st.root, _row(st))["ok"] is True
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

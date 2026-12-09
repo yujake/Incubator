@@ -129,3 +129,9 @@ def test_a_refusal_has_no_dependency_receipt(tmp_path):
     assert got.get("ok") is False, got
     assert "依赖边" not in str(got.get("note") or got.get("error") or ""), got
     assert not (got.get("deps_missing") or {}).get("deps_receipt"), got.get("deps_missing")
+
+
+import pytest  # noqa: E402 —— 迁移夹具的挂点
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

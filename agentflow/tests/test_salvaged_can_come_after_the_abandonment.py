@@ -342,3 +342,6 @@ def test_d_the_production_path_is_refused_even_with_a_constant_true_secretary(tm
     assert res.ok is False, res
     assert dict(res.meta or {}).get("kind") == SA.ABANDON_SALVAGED_NOT_REVIEWABLE, res.meta
     assert _row(st, SID)["status"] == "active", _row(st, SID)
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

@@ -199,3 +199,6 @@ def test_g_an_unsigned_manuscript_upgrades_neither_branch(
 
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

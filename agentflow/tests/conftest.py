@@ -449,12 +449,19 @@ def sign_for_the_gate(root, *, statement_id: str, proof_text: str,
                 if str(_row.get("stmt_id") or "") != str(statement_id):
                     continue
                 _mss = _row.get("manuscripts") or {}
-                _own = str(manuscript).replace("\\", "/") in [
-                    str(v) for v in (_mss.values() if isinstance(_mss, dict) else [])]
+                _vals = [str(v) for v in (_mss.values() if isinstance(_mss, dict) else [])]
+                # 行上还没有任何稿记录（新建命题那一档）=> 没有可冲突的对象，允许落；
+                # 行上已有自己的稿、而这次点名的是别的稿 => 那是判据故意造的现场，不许补。
+                _rel_now = str(manuscript).replace("\\", "/")
+                # B 自己的改写稿（`manuscripts/B/b-proof-<这条命题的号>.md`）也算"这一行的稿"：
+                # 那是收方将要落的载体，不是别条命题的稿。
+                _own = ((not [v for v in _vals if v]) or (_rel_now in _vals)
+                        or _rel_now == f"manuscripts/B/b-proof-{statement_id}.md")
         except Exception:  # noqa: BLE001
             _own = False
-    for _rel in ([str(manuscript).replace("\\", "/")] if (manuscript and _own) else []) + \
-            ([] if manuscript else ["manuscripts/F/f-proof-000000.md"]):
+    # 落盘集：调用方点名的（且属于这一行）那一份，或它没点名时"本函数自己会记"的默认那一份
+    _seed_rels = ([str(manuscript).replace("\\", "/")] if (manuscript and _own) else [])
+    for _rel in _seed_rels:
         _mp = Path(str(root)) / _rel
         try:
             if not _mp.is_file():
@@ -659,19 +666,30 @@ def sign_before_registration(root, *, proof_text: str,
     同一份正文 sha —— 夹具要造"够升档的先签"就必须真落够票数。缺省仍落 1 行
     （旧调用点的盘上形状一个字不变）；要造"签满"的现场传
     `times=VR.SIGN_STREAK_NEED`。返回最后那一行（`record_pending_sign` 的返回值）。
+
+    ## `object_path`（2026-12-09）
+
+    认签的唯一键是（稿相对路径, 正文 sha）—— 2026-12-09 起写位在写之前核这一对
+    （`vsigns.sign_manuscript_matches`）。所以"V 审的是哪一份稿"必须与这一笔要登记的
+    那一份是同一个路径：默认的 `f-proof-999999.md` 是"另一份稿"，只有正文 sha
+    相同 —— 那一档现在按 `signed_other_copy` 处置（不认）。要造"先签后登记"的正常
+    现场，调用方要把这一笔要登记的那份稿的路径传进来（`object_path`）。
     """
     from agentflow import verifications as VR
 
     # 2026-11-04（业主裁定 ⑥-2）：正常夹具必须落一份真手稿文件（"不落盘也能签"只许
-    # 以 `sign_before_registration_legacy` 的形式存在）。落点用正文 sha 命名，避开
-    # B 的按号兜底读盘（`manuscripts/F/f-proof-<号>.md`）—— 那一格读到的是另一层现场。
-    # 2026-12-09：认签的唯一键是（稿路径, 正文 sha）⇒ 载体必须就是这一笔要登记的
-    # 那一份；缺省值不能再是"另一份稿"的 999999。调用方用 `object_path` 点名。
+    # 以 `sign_before_registration_legacy` 的形式存在）。
+    #
+    # 2026-12-09：认签的键是（稿路径, 正文 sha），写位在写之前核这一对 ⇒ "V 审的是哪
+    # 一份稿"必须就是这一笔要登记的那一份。缺省值因此不能再是"另一份稿"
+    # （`f-proof-999999.md`）、而要落在按号命名的规范稿上；需要别的路径的调用方
+    # 用 `object_path` 点名。
     rel = str(object_path or "manuscripts/F/f-proof-000000.md")
     target = Path(str(root)) / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.exists():
-        # 调用方点名的那一份已经落好了 —— 不拿夹具正文把它盖掉。
+        # 调用方点名的那一份已经落好了（它自己写的那份才是"这一笔要登记的稿"）——
+        # 不拿夹具正文把它盖掉（盖掉之后签块没了、正文也可能不是那一份）。
         target.write_text(
             "# F 的证明手稿（夹具，pending）\n\n"
             "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
@@ -801,6 +819,158 @@ def sign_all_statements_for_the_gate(root, times: int | None = None) -> int:
     return signed
 
 
+# --------------------------------------------------------------------------- 稿路径形态
+
+
+def _row_manuscript_rel(row) -> str:
+    """这一行自己记着的那份稿（逐路径记录优先，其次按稿身份拼规范名）。"""
+    row = dict(row or {})
+    mss = row.get("manuscripts") or {}
+    vals = ([str(v) for v in mss.values()] if isinstance(mss, dict)
+            else [str(v) for v in (mss or [])])
+    for one in vals:
+        if one.strip():
+            return one.strip().replace("\\", "/")
+    mid = str(row.get("manuscript_id") or "").strip()
+    if not mid:
+        return ""
+    try:
+        from agentflow import manuscriptids as _MID
+
+        return str(_MID.canonical_rel(
+            mid, family=str(row.get("manuscript_family") or "f-proof") or "f-proof"))
+    except Exception:  # noqa: BLE001 —— 拼不出就用调用方的缺省
+        return ""
+
+
+def _same_by_proposition_key(store):
+    """内联形态迁移用：没有模型缝时，同一性改回"命题键相同就并"的确定性兜底。
+
+    2026-12-09：路径形态让 `_resolve_same_statement` 真的跑起来（内联形态改前不进
+    这一问），而大量夹具并没有接模型缝 —— 让它们逐条去补一个模型替身，改的是夹具
+    的前提而不是被测事实。这一格只服务"把内联内容换成路径"的那几笔：没有缝时按
+    `propositionkey`（与 `record_statement` 的确定性兜底同一把尺）回答；有缝时原样
+    走真秘书（不覆盖任何用例自己的替身）。
+    """
+    from agentflow import propositionkey as _PK
+    from agentflow.secretary import PROPOSITION_KINDS
+
+    def _resolve(*, full: str = "", label: str = "", kind: str = "",
+                 task_id: str = "", **_kw) -> dict:
+        key = _PK.proposition_key(str(full or ""))
+        found = ""
+        row: dict = {}
+        if key:
+            for one in store.rows("statements"):
+                got = dict(one)
+                if str(got.get("kind") or "") not in PROPOSITION_KINDS:
+                    continue
+                if str(got.get("status") or "active") != "active":
+                    continue
+                if _PK.proposition_key(str(got.get("statement_full") or "")) == key:
+                    found = str(got.get("stmt_id") or "")
+                    row = got
+                    break
+        return {
+            "checked": True, "found": found, "_row": row, "refused": "",
+            "why": ("夹具：命题键相同 ⇒ 并进在册那一条" if found
+                    else "夹具：命题键不同 ⇒ 新建（没有模型缝时的确定性兜底）"),
+            "adjudication": {
+                "checked": True, "attempted": True,
+                "verdict": _PK.STATE_SAME if found else _PK.STATE_DIFFERENT,
+                "same_as": found, "canonical_name": "", "route": "",
+                "condition": "", "conclusion": "",
+                "basis": "夹具：命题键（与确定性兜底同一把尺）",
+                "reason": "夹具：内联形态迁移的确定性同一性",
+                "candidates": ([{"stmt_id": found}] if found else []),
+            },
+        }
+
+    return _resolve
+
+
+@pytest.fixture
+def manuscript_path_form(monkeypatch):
+    """把"把一份手稿内容当 `proof_manuscript` 递进来"的旧夹具改成"先落稿、交路径"。
+
+    2026-12-09 业主口径的彻底版：登记必须给稿路径，带三节形状的手稿内容也一样。
+    这一格只换"递进去的形态"，不改被测事实：
+
+    - 内容原样写进 `manuscripts/F/f-proof-<号>.md`（在册命题按它自己的号；新建命题
+      用 `000000`，与 `sign_before_registration` / `sign_for_the_gate` 记的载体同一份），
+      调用方手里的正文 / 依赖段一个字不改；
+    - 被拒时把这一趟新写的文件删掉（"受控拒一个字节都不写"这条判据不许被夹具破坏）。
+
+    用法：在需要迁移的文件顶上挂
+    `pytestmark = pytest.mark.usefixtures("manuscript_path_form")`。
+    要测"内联形态被拒"的判据不要挂它。
+    """
+    from agentflow.agent_b.register_statement import _RegisterStatement
+    from _proof_manuscript_fixture import write_manuscript_text
+
+    real = _RegisterStatement._register_statement_impl
+
+    def _converted(self, **kw):
+        inline = str(kw.get("proof_manuscript") or "")
+        if not (inline.strip() and "\n" in inline):
+            return real(self, **kw)
+        full = str(kw.get("statement_full") or "")
+        if not full.strip():
+            # 空命题那一档的拒信在入口更早处（`empty_statement_text`），不要把它
+            # 变成"按稿收录"的另一条路。
+            return real(self, **kw)
+        sid = ""
+        if full:
+            try:
+                sid = str((self._existing_statement_for(full) or {}).get("stmt_id") or "")
+            except Exception:  # noqa: BLE001 —— 读不到就当"新建命题"那一档
+                sid = ""
+        rel = ""
+        if full:
+            try:
+                _row = dict(self._existing_statement_for(full) or {})
+            except Exception:  # noqa: BLE001
+                _row = {}
+            sid = str(_row.get("stmt_id") or "")
+            rel = _row_manuscript_rel(_row)
+        rel = rel or f"manuscripts/F/f-proof-{sid or '000000'}.md"
+        target = Path(str(self.store.root)) / rel
+        created = not target.exists()
+        if created:
+            write_manuscript_text(self.store.root, rel, inline)
+        kw["proof_manuscript"] = rel
+        # 没有模型缝时，同一性按命题键的确定性兜底（改前内联形态不进那一问，
+        # 量到的就是这套兜底）；有缝则原样走真秘书，不覆盖用例自己的替身。
+        _override = None
+        try:
+            _sec = self._statement_secretary()
+        except Exception:  # noqa: BLE001
+            _sec = None
+        if _sec is None or getattr(_sec, "seam", None) is None:
+            _override = _same_by_proposition_key(self.store)
+        had_own = "_resolve_same_statement" in self.__dict__
+        prev = self.__dict__.get("_resolve_same_statement")
+        if _override is not None:
+            self._resolve_same_statement = _override
+        try:
+            out = real(self, **kw)
+        finally:
+            if _override is not None:
+                if had_own:
+                    self._resolve_same_statement = prev
+                else:
+                    self.__dict__.pop("_resolve_same_statement", None)
+        if created and not out.get("ok"):
+            try:
+                target.unlink()
+            except OSError:
+                pass
+        return out
+
+    monkeypatch.setattr(_RegisterStatement, "_register_statement_impl", _converted)
+    return _converted
+
+
 @pytest.fixture
 def signed_v_handoffs(monkeypatch):
     """夹具前提：B 登记的那一份证明正文，V 已经签过（2026-11-02 准入闸 strict）。
@@ -875,8 +1045,9 @@ def signed_v_handoffs(monkeypatch):
             _label = str((kw.get("line_range") or {}).get("label") or "")
             if _label.startswith("stmt:"):
                 sid = _label.split(":", 1)[-1].strip()
-        # 2026-11-04（业主裁定 ⑥-1-b）：要写正文的这一笔必须带 `proof_manuscript`。
-        # 夹具替它造一份三节稿（正文就是这一笔要写的那一份；依赖面空表）。
+        # 2026-12-09（业主口径的彻底版）：要写正文的这一笔必须带 `proof_manuscript`
+        # 的路径 —— 连"带三节形状的手稿内容"也不算. 夹具替它落一份真稿、交路径
+        # （见下面 `_inject_carrier`；内容与原先逐字相同，只换递进去的形态）。
         #
         # 只在"这一笔真的要写新正文 / 挂新证明 / 改证据档"时补：同一条正文原样再交
         # 一次是 duplicate（`test_duplicate_refusal…`）或"收方读稿登记"那一支
@@ -898,14 +1069,6 @@ def signed_v_handoffs(monkeypatch):
             or any(_body not in existing_texts for _body in new_texts)
             or (str(kw.get("evidence_kind") or "")
                 and str(kw.get("evidence_kind") or "") != str(row.get("evidence_kind") or "")))
-        if (wants_carrier and not str(kw.get("proof_manuscript") or "").strip()):
-            from agentflow import depsection as _DS
-
-            kw["proof_manuscript"] = (
-                "# F 的证明手稿（夹具）\n\n"
-                "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
-                f"## 命题\n\n{str(kw.get('statement_full') or '')}\n\n"
-                f"## 证明\n\n{text}\n\n" + _DS.render_dependency_section([]))
 
         def covered(body: str, no: int) -> bool:
             if not sid or not body.strip():
@@ -918,19 +1081,24 @@ def signed_v_handoffs(monkeypatch):
             return bool(got.get("signed"))
 
         _pending_manuscripts: list[Path] = []
+        #: 这一趟夹具替调用方落的那份稿（工作区相对路径；没有替它落稿时是空串）。
+        _injected_rel = ""
+        #: 这一笔的 `proof_manuscript` 原本是"一份手稿内容"（迁移后改交路径）。
+        _inline_converted = False
 
         def _carrier_holding_the_body(body: str) -> str:
             """盘上哪一份真稿的 `## 证明` 就是这一段正文（找不到 ⇒ 空串）。
 
-            认签的唯一键是（稿路径, 正文 sha）：签要落在"真的装着这段正文的那一份稿"
-            上。F 的稿按自己的稿号命名（稿号与命题号无关）⇒ "新建命题"这一档不能拿
-            一个固定名字当载体，只能回盘上找。
+            认签的唯一键是（稿路径, 正文 sha）：签要落在「真的装着这段正文的那一份稿」
+            上。F 的稿按自己的稿号命名（`manuscripts/F/f-proof-<稿号>.md`），稿号与命题号
+            无关 —— 于是"新建命题"这一档不能拿一个固定名字当载体，只能回盘上找。
+            找不到（这一份正文还没落过稿）才由 `sign_before_registration` 落缺省那一份。
 
             2026-12-09 修：`body` 是调用方手里那段裸正文（没有 `## 证明` 节），
             `manuscript_proof_body(body)` 对它返回空串；改前拿空串的 sha 去比，
-            永远找不到载体 ⇒ 前提签落回了缺省的 `f-proof-000000.md`（同一段正文的
-            另一份副本）。现在两侧同一把尺：目标侧取"这一节，没有就整段"，候选侧取
-            稿里的那一节。
+            永远找不到载体 ⇒ 前提签落回了缺省的 `f-proof-000000.md`（同一段正文的另一份
+            副本）。现在两侧同一把尺：目标侧取"这一节，没有就整段"，候选侧取稿里的那一节
+            （与 `secretary_evidence.write_text_into_carrier` 同一个写法）。
             """
             try:
                 from agentflow import vsigns as _VS
@@ -938,7 +1106,7 @@ def signed_v_handoffs(monkeypatch):
                 _want_body = (_VS.manuscript_proof_body(str(body))
                               or str(body).strip("\n"))
                 want = _VS._sign_sha(_want_body)
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001 —— 找不出 sha 就不猜，走缺省载体
                 return ""
             root = Path(str(self.store.root))
             base = root / "manuscripts"
@@ -961,24 +1129,152 @@ def signed_v_handoffs(monkeypatch):
                     return one.relative_to(root).as_posix()
             return ""
 
+        def _inject_exact(text: str, preferred_rel: str = "") -> str:
+            """把一份现成的手稿内容原样落成文件，返回路径（迁移显式内联用）。
+
+            与 `_inject_carrier` 的区别：这里一个字都不改（不补 `## 依赖` 节、
+            不重写稿头）—— 被测的就是那份内容的形状（例如"缺依赖段"的负控）。
+            """
+            from _proof_manuscript_fixture import write_manuscript_text
+
+            root = Path(str(self.store.root))
+            base = root / "manuscripts"
+            if base.is_dir():
+                for one in sorted(base.glob("*/*.md")):
+                    try:
+                        if one.read_text(encoding="utf-8") == text:
+                            return one.relative_to(root).as_posix()
+                    except (OSError, UnicodeDecodeError):
+                        continue
+            preferred = str(preferred_rel or "").strip().replace("\\", "/")
+            if preferred and not (root / preferred).exists():
+                write_manuscript_text(self.store.root, preferred, text)
+                _pending_manuscripts.append(root / preferred)
+                return preferred
+            from hashlib import sha256
+
+            key = sha256(str(text or "").encode("utf-8")).hexdigest()
+            from agentflow import depsection as _DS  # noqa: F401 —— 保持与上面同一套导入
+
+            n = int(key[:8], 16) % 900000 + 100000
+            rel = f"manuscripts/F/f-proof-{n:06d}.md"
+            while (root / rel).exists():
+                n = 100000 + (n + 1 - 100000) % 900000
+                rel = f"manuscripts/F/f-proof-{n:06d}.md"
+            write_manuscript_text(self.store.root, rel, text)
+            _pending_manuscripts.append(root / rel)
+            return rel
+
+        def _inject_carrier(body: str, proposition: str, preferred_rel: str = "") -> str:
+            """把"这一笔要写的正文"落成一份真稿，返回它的工作区相对路径。
+
+            2026-12-09 业主口径的彻底版：登记必须给稿路径 —— 连"带三节形状的手稿
+            内容"也不再当 `proof_manuscript` 递进去。夹具因此不能再把内容直接塞进
+            参数，而要"先落一份稿、再交路径"：内容与原先逐字相同，只换递进去的形态。
+
+            盘上已经有一份装着这段正文的稿时，交那一份（不另写副本）；调用方点名的
+            `preferred_rel`（通常就是签名夹具记的那份载体）空着就写它，否则按正文 sha
+            命名的临时稿，调用返回后由 `_pending_manuscripts` 清掉。
+            """
+            named = _carrier_holding_the_body(body)
+            if named:
+                return named
+            from hashlib import sha256
+
+            from agentflow import depsection as _DS
+            from _proof_manuscript_fixture import write_manuscript_text
+
+            preferred = str(preferred_rel or "").strip().replace("\\", "/")
+            if preferred:
+                path = Path(str(self.store.root)) / preferred
+                if not path.exists():
+                    content0 = (
+                        "# F 的证明手稿（夹具）\n\n"
+                        "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
+                        f"## 命题\n\n{proposition}\n\n"
+                        f"## 证明\n\n{body}\n\n"
+                        + _DS.render_dependency_section([]))
+                    write_manuscript_text(self.store.root, preferred, content0)
+                    _pending_manuscripts.append(path)
+                    return preferred
+            key = sha256(str(body or "").encode("utf-8")).hexdigest()
+            # 稿号必须认得出（`sign_carrier_reading` 只认按号命名的真稿）：
+            # 拿正文 sha 折成一个六位号，撞上盘上已有的那份就往后挪。
+            n = int(key[:8], 16) % 900000 + 100000
+            rel = f"manuscripts/F/f-proof-{n:06d}.md"
+            while (Path(str(self.store.root)) / rel).exists():
+                n = 100000 + (n + 1 - 100000) % 900000
+                rel = f"manuscripts/F/f-proof-{n:06d}.md"
+            content = (
+                "# F 的证明手稿（夹具）\n\n"
+                "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
+                f"## 命题\n\n{proposition}\n\n"
+                f"## 证明\n\n{body}\n\n"
+                + _DS.render_dependency_section([]))
+            write_manuscript_text(self.store.root, rel, content)
+            _pending_manuscripts.append(Path(str(self.store.root)) / rel)
+            return rel
+
         def _pending_sign(body: str) -> None:
             """落一份 pending 签，并记下它写的那份稿（收尾要清）。
 
-            载体取盘上真装着这段正文的那一份；找不到才由
-            `sign_before_registration` 落缺省的 `f-proof-000000.md`。
+            `sign_before_registration` 的缺省载体是
+            `manuscripts/F/f-proof-000000.md`（2026-12-09 起：认签的唯一键是
+            （稿路径, 正文 sha），载体必须就是这一笔要登记的那一份，缺省值不能再是
+            "另一份稿"的 999999）。盘上已经有装着这段正文的稿时，载体取那一份
+            （`_carrier_holding_the_body`）—— 否则签会盖在一个名字对不上真稿的副本上，
+            认领时按（路径, sha）当场对不上，第 3 位不写。
+
+            同一份正文第二次递交时，B 的兜底读盘会按 `## 证明` 认出它、把这一笔读成
+            "收方读稿登记"（`ok=True / received_manuscript=True`），于是 duplicate /
+            页码那类负控量不到原本要测的拒绝。这一份稿只是签名时的载体，调用返回后
+            就不该再留在工作区里冒充"这一笔带了稿"。
+
+            2026-12-09 补：只清这一趟自己新建的那一份。`f-proof-000000.md` 同时是
+            F 真稿可能用的名字（稿号 000000）—— 它本来就在盘上时，那是别人产出的稿，
+            夹具一个字节都不许动（清掉它等于把被测现场的稿删了）。
             """
-            named = _carrier_holding_the_body(body)
+            named = _injected_rel or _carrier_holding_the_body(body)
             carrier = (Path(str(self.store.root)) / named if named
                        else Path(str(self.store.root)) / "manuscripts" / "F" / "f-proof-000000.md")
             created = not carrier.exists()
             if named:
-                sign_before_registration(self.store.root, proof_text=body,
-                                         object_path=named)
+                sign_before_registration(self.store.root, proof_text=body, object_path=named)
             else:
                 sign_before_registration(self.store.root, proof_text=body)
             if created:
                 _pending_manuscripts.append(carrier)
 
+        # 2026-12-09（业主口径的彻底版）：`proof_manuscript` 里塞的是一份手稿内容
+        # （带 `## 证明` 那一节）也不再放行 —— 先落成一份真稿、改交路径。
+        # 显式内联的调用点因此不用逐个改：夹具在入口处把"形态"换掉，内容与断言不动。
+        _inline = str(kw.get("proof_manuscript") or "")
+        if (_inline.strip() and "\n" in _inline
+                and str(kw.get("statement_full") or "").strip()):
+            from agentflow import depsection as _DS
+
+            _body = _DS.proof_body(_inline).strip("\n")
+            if not text.strip():
+                text = _body
+            # 内容一个字都不改：写进去的就是调用方递进来的那一份（缺 `## 依赖`
+            # 这一类"形状即被测事实"的现场也不许被夹具补全）。
+            _preferred = (_row_manuscript_rel(row)
+                          or (f"manuscripts/F/f-proof-{sid}.md" if sid else ""))
+            _injected_rel = _inject_exact(_inline, _preferred)
+            kw["proof_manuscript"] = _injected_rel
+            _rel = _injected_rel
+            _inline_converted = True
+        if (wants_carrier and not str(kw.get("proof_manuscript") or "").strip()
+                and str(kw.get("statement_full") or "").strip()):
+            # 彻底版：交路径，不再把三节内容塞进 `proof_manuscript`。
+            _mpref = (_row_manuscript_rel(row)
+                      or (f"manuscripts/F/f-proof-{sid}.md" if sid else ""))
+            _injected_rel = _inject_carrier(
+                text, str(kw.get("statement_full") or "")
+                or str(row.get("statement_full") or ""), _mpref)
+            kw["proof_manuscript"] = _injected_rel
+            _rel = _injected_rel
+            _inline_converted = True
         if text.strip() and not covered(text, 1):
             if sid:
                 # ---- 2026-11-08（D 只递指针）：这一笔要换掉 canonical 正文 -------------
@@ -1077,9 +1373,26 @@ def signed_v_handoffs(monkeypatch):
                                       proof_text=body,
                                       proof_no=int(one.get("proof_no") or 1),
                                       store=self.store)
+        _same_had = "_resolve_same_statement" in self.__dict__
+        _same_prev = self.__dict__.get("_resolve_same_statement")
+        _override = None
+        if _inline_converted:
+            try:
+                _sec = self._statement_secretary()
+            except Exception:  # noqa: BLE001
+                _sec = None
+            if _sec is None or getattr(_sec, "seam", None) is None:
+                _override = _same_by_proposition_key(self.store)
+        if _override is not None:
+            self._resolve_same_statement = _override
         try:
             return real(self, **kw)
         finally:
+            if _override is not None:
+                if _same_had:
+                    self._resolve_same_statement = _same_prev
+                else:
+                    self.__dict__.pop("_resolve_same_statement", None)
             for _path in _pending_manuscripts:
                 try:
                     _path.unlink()

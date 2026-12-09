@@ -402,3 +402,6 @@ def test_e_a_redelivery_repairs_the_live_contradiction(tmp_path: pathlib.Path) -
 
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

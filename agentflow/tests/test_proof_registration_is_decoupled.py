@@ -716,3 +716,5 @@ def test_a3_a_handwritten_labelled_head_is_not_a_registration_entry(tmp_path):
     assert entry["checked"] is True, entry
     assert [v["proof_no"] for v in entry["versions"]] == [0], entry
 
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

@@ -221,3 +221,6 @@ def test_c_without_the_b_secretary_the_rewrite_goes_back_to_refused(
     assert filed.get("ok") is False, filed
     row = dict(next(r for r in st.rows("statements") if str(r.get("stmt_id")) == sid))
     assert str(row.get("proof_text") or "") == OLD_BODY, row.get("proof_text")
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

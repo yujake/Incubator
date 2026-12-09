@@ -314,3 +314,9 @@ def test_e_the_landing_call_is_after_every_gate() -> None:
     assert min(lines["_land_b_manuscript"]) > last_gate, (
         "落稿调用在闸之前（D1 回来了）：land="
         f"{lines['_land_b_manuscript']} vs gates={last_gate}")
+
+
+import pytest  # noqa: E402 —— 迁移夹具的挂点
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

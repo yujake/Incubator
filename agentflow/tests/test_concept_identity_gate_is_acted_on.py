@@ -772,3 +772,6 @@ def test_e_removing_the_disposition_turns_the_synonym_checks_red(
     out = _agent_b(st2, [{"name": ALT_LABEL, "definition": REAL_DEF_2}]).run_once().to_dict()
     assert int(out.get("concepts_created") or 0) == 1, out
     assert len(_concept_rows(st2)) == 2, [r.get("label") for r in _concept_rows(st2)]
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

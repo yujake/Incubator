@@ -131,6 +131,16 @@ def test_the_optimized_flag_follows_one_proof_number_at_a_time(store, signed_v_h
     `_attach_proofs` 明写着"翻真只发生在换正文那一笔" ⇒ 它是 True；`#p2` 是这次
     新挂上来的机械录入版 ⇒ False。判据的真身没变：两格各记各的（不是一格管两号）。
     """
+    # 2026-12-06：签记的载体必须在盘上（签与稿同源）——这一笔的 #p1 正文就是签盖的那一段。
+    _carrier = pathlib.Path(str(store.root)) / "manuscripts" / "F" / "f-proof-000000.md"
+    _carrier.parent.mkdir(parents=True, exist_ok=True)
+    _carrier.write_text(
+        "# 证明手稿（夹具）\n\n"
+        "- 依赖面洗稿：已洗=true；执行者=secretary-F；补节=by_secretary\n\n"
+        "## 命题\n\n夹具命题。\n\n"
+        f"## 证明\n\n{P1}\n\n"
+        "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+        encoding="utf-8")
     out = _agent(store).register_statement(
         **OWN, proofs=[{"proof_no": 1, "text": P1},
                        {"proof_no": 2, "text": "另一条路线：\n1. 先证引理。\n2. 收尾。"}])
@@ -593,3 +603,9 @@ def test_mapping_shows_the_optimized_state(store):
     text = PM.render_mapping_markdown(rows)
     assert PM.OPTIMIZED_FIELD in text, text
     assert PM.OPTIMIZED_NO in text, text
+
+
+import pytest  # noqa: E402 —— 迁移夹具的挂点
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

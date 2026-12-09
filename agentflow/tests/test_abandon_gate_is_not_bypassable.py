@@ -660,3 +660,6 @@ def test_g_an_f_caller_still_cannot_register_through_b(tmp_path, monkeypatch):
     assert got.get("kind") == RS._RegisterStatement.F_CALLER_REFUSED, got
     assert "手稿" in str(got.get("error") or ""), got
     assert len(list(st.rows("statements"))) == 0, list(st.rows("statements"))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

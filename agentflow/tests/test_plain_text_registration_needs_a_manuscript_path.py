@@ -17,13 +17,16 @@
 | # | 造什么 | 期望 |
 |---|---|---|
 | a | `proof_manuscript=<正文>`（纯文本，没有稿路径） | 受控拒 `proof_manuscript_path_required`；拒信点名"必须给定一份稿（稿路径）……正文必须与那份稿一致"与 `fs.write` / `own.land_manuscript` 两条正路；statements / dependencies 0 行，盘上一个字节不写 |
+| a2 | `proof_manuscript=<三节齐全的手稿内容>`（`## 证明` 在，但没有稿路径） | 同一档受控拒 `proof_manuscript_path_required`；0 行 0 字节 —— 彻底版：带三节形状也不等于有稿 |
 | b | `proof_manuscript=<稿路径>`，正文与稿的 `## 证明` 逐字一致 | 照常登记（正控；反证 a 拒的是"没有稿路径"，不是"证明正文"本身） |
+| b2 | 与 a2 逐字相同的内容，写进一份稿、改交路径 | 照常登记（正控；反证 a2 拒的是"没有稿路径"，不是"手稿内容"本身） |
 | c | `proof_manuscript=<别条命题的稿路径>`（行上 `manuscript_id` 不是它） | 受控拒 `manuscript_owner_mismatch`；正文不换、依赖 0 行 |
 | d | 把"必须给稿"那条打桩成恒 `None` | a 的受控码消失、退回下游的认签失败码 ⇒ a 的绿来自这条判据（不是别处恰好也不通） |
 | d2 | 把 foreign 那条打桩成恒 `None` | c 的受控码消失 ⇒ c 的绿来自这条判据 |
+| d3 | 把"必须给稿"那条打桩成恒 `None` | a2 的受控码消失 ⇒ a2 的绿来自这条判据（不是别处恰好也不通） |
 
-零模型钱：a / c / d / d2 都在任何模型调用之前拒（或走确定性读账）；b 的签是夹具
-直接写进台账的（`verifications.record_verification`），不经过模型。
+零模型钱：a / a2 / c / d / d2 / d3 都在任何模型调用之前拒（或走确定性读账）；b / b2
+的签是夹具直接写进台账的（`verifications.record_verification`），不经过模型。
 """
 from __future__ import annotations
 
@@ -181,6 +184,37 @@ def test_a_a_plain_text_registration_is_refused_and_writes_nothing(
     assert _tree(st.root) == before, "被拒的纯文本登记在盘上写了字节"
 
 
+# ============================================== a2 三节齐全但没有路径 ⇒ 同一档受控拒
+
+def test_a2_manuscript_content_without_a_path_is_refused_and_writes_nothing(
+        tmp_path: pathlib.Path) -> None:
+    """a2（彻底版）：`## 证明` 在、三节齐全，但没有稿路径 ⇒ 同一档受控拒。
+
+    改前这一形态是登记入口放行的（既有参数面把"一份手稿内容"当 `proof_manuscript`）；
+    业主 2026-12-09 口径的彻底版：没有稿路径就一律拒，带三节形状也不例外。
+    """
+    st = _ws(tmp_path)
+    rel = _write_manuscript(st, "manuscripts/F/f-proof-000000.md",
+                            STATEMENT, PROOF)
+    content = (pathlib.Path(str(st.root)) / rel).read_text(encoding="utf-8")
+    assert "## 证明" in content and "## 命题" in content, content[:200]
+    before = _tree(st.root)
+
+    out = _b(st).register_statement(**_own(proof_manuscript=content))
+
+    assert out.get("ok") is False, out
+    assert str(out.get("kind") or "") == "proof_manuscript_path_required", out
+    err = str(out.get("error") or "")
+    assert "这一笔必须给定一份稿（稿路径）" in err, err
+    assert "正文必须与那份稿一致" in err, err
+    assert "fs.write" in err and "own.land_manuscript" in err, err
+    assert str(out.get("refusal_reason") or "") == "invalid_params", out
+    # 正控的"一个字节都不写"：三节内容也一样
+    assert st.rows("statements") == [], st.rows("statements")
+    assert st.rows("dependencies") == [], st.rows("dependencies")
+    assert _tree(st.root) == before, "被拒的三节手稿内容在盘上写了字节"
+
+
 # ============================================================ b 正控：给定稿 ⇒ 过
 
 def test_b_a_manuscript_path_with_the_same_body_is_accepted(
@@ -196,6 +230,25 @@ def test_b_a_manuscript_path_with_the_same_body_is_accepted(
     assert out.get("ok") is True, out
     row = _row(st, sid)
     assert _normalise(row.get("proof_text")) == PROOF, row
+
+
+# ============================ b2 正控：a2 的同一份内容改交路径 ⇒ 过
+
+def test_b2_the_same_manuscript_content_as_a_path_is_accepted(
+        tmp_path: pathlib.Path) -> None:
+    """b2：与 a2 逐字相同的手稿内容，写进一份稿、改交路径 ⇒ 照常登记。
+
+    反证 a2 拒的是"没有稿路径"，不是"这段手稿内容"本身。
+    """
+    st = _ws(tmp_path)
+    sid = _empty_conjecture(st)
+    rel = _write_manuscript(st, "manuscripts/F/f-proof-000000.md",
+                            STATEMENT, PROOF)
+    _sign_on(st, sid, PROOF, rel)
+
+    out = _b(st).register_statement(**_own(proof_manuscript=rel))
+    assert out.get("ok") is True, out
+    assert _normalise(_row(st, sid).get("proof_text")) == PROOF, _row(st, sid)
 
 
 # ============================================================ c foreign ⇒ 受控拒
@@ -239,6 +292,32 @@ def test_d_without_the_must_give_a_manuscript_check_a_falls_back_to_a_sign_error
     assert out.get("ok") is False, out
     assert str(out.get("kind") or "") != "proof_manuscript_path_required", (
         "判据被打桩了，受控码却还是它 ⇒ a 的绿不是这条判据给的", out)
+    assert str(out.get("kind") or "") in (
+        "proof_without_v_sign", "proof_text_needs_a_manuscript_sign"), out
+
+
+# ============================================================ d3 反真空：摘掉"必须给稿"（三节形态）
+
+def test_d3_without_the_must_give_a_manuscript_check_a2_falls_back_to_a_sign_error(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """d3（反真空）：把"必须给稿"那条打桩成恒 `None` ⇒ a2 的受控码消失。
+
+    这是 a2 的反真空：摘掉判据之后，同一份三节内容回到改前那条路（下游认签失败），
+    证明 a2 的绿来自 `_plain_text_manuscript_refusal`，不是别处恰好也不通。
+    """
+    import agentflow.agent_b.register_statement as RS
+
+    monkeypatch.setattr(RS, "_plain_text_manuscript_refusal",
+                        lambda **_kw: None)
+    st = _ws(tmp_path)
+    rel = _write_manuscript(st, "manuscripts/F/f-proof-000000.md",
+                            STATEMENT, PROOF)
+    content = (pathlib.Path(str(st.root)) / rel).read_text(encoding="utf-8")
+
+    out = _b(st).register_statement(**_own(proof_manuscript=content))
+    assert out.get("ok") is False, out
+    assert str(out.get("kind") or "") != "proof_manuscript_path_required", (
+        "判据被打桩了，受控码却还是它 ⇒ a2 的绿不是这条判据给的", out)
     assert str(out.get("kind") or "") in (
         "proof_without_v_sign", "proof_text_needs_a_manuscript_sign"), out
 

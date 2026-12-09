@@ -112,8 +112,8 @@ def test_d_without_the_consistency_check_a_goes_red(monkeypatch) -> None:
 #: 2026-11-06（业主口径的纠正）：这一条被测的"可引"是"在册 ∧ 等级 ≥ pre_theorem"。
 #: 所以夹具分两档造目标：`_registered_citable`（够格，正路）与
 #: `_registered_conjecture`（在册但不够格 ⇒ 引用它本身就是缺陷，见 f）。
-pytestmark = pytest.mark.usefixtures("signed_v_handoffs")
-
+pytestmark = [pytest.mark.usefixtures("signed_v_handoffs"),
+              pytest.mark.usefixtures("manuscript_path_form")]
 _TARGET_TEXT = "证明：判据夹具，由定义直接得到。"
 
 

@@ -507,3 +507,9 @@ def test_k2_the_reason_scan_is_not_vacuous() -> None:
     for one in OLD_REASONS:
         assert _reason_hits(f'out["why"] = "{one}"'), one
     assert _reason_hits('out["why"] = "没有载体的 pending 行不给第 3 位"') == []
+
+
+import pytest  # noqa: E402 —— 迁移夹具的挂点
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

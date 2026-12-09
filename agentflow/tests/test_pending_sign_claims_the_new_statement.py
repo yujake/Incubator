@@ -268,3 +268,6 @@ def test_the_read_side_union_is_what_makes_the_claimed_row_visible(tmp_path, mon
     assert problems == [], problems
     # 物理事实仍是"顶层没有那一份文件"：一行都读不到只因为并入口被摘掉。
     assert not (pathlib.Path(st.root) / "verifications" / f"{sid}.jsonl").exists()
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

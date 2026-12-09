@@ -154,6 +154,22 @@ def _row(st: Store) -> dict:
     return dict(st.rows("statements")[0])
 
 
+def _seed_signed_carrier(st: Store, *, proof_text: str = TRUNCATED, stmt_id: str = "") -> None:
+    """把签记的那份载体稿落到盘上（2026-12-06：收录/落稿时框架会把它写进这份稿）。
+
+    真机工作区里那份稿是产出侧写的、收录时本来就在盘上；夹具只造签不造稿时，
+    写回闸会按新口径受控拒（"签的载体不在盘上"）—— 那正是新口径要的。
+    """
+    rel = f"manuscripts/F/f-proof-{stmt_id or SID}.md"
+    path = pathlib.Path(str(st.root)) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "# 证明手稿（夹具）\n\n## 命题\n\n夹具命题。\n\n"
+        f"## 证明\n\n{proof_text}\n\n"
+        "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+        encoding="utf-8")
+
+
 def _sign(st: Store, *, proof_text: str = TRUNCATED, stmt_id: str = "") -> dict:
     """V 的一次审校（`verify.verify_proof` 走的就是它；这里不经模型）= 台账一票。
 
@@ -168,6 +184,7 @@ def _sign(st: Store, *, proof_text: str = TRUNCATED, stmt_id: str = "") -> dict:
     内容的尾空行（改的是夹具，不是断言；a2 的 `superseded_total` / `verification_id`
     逐条断言一个字不动）。
     """
+    _seed_signed_carrier(st, proof_text=proof_text, stmt_id=stmt_id)
     body = str(proof_text).strip("\n")
     return VR.record_verification(
         st.root, statement_id=stmt_id or SID, proof_text=body,
@@ -513,3 +530,9 @@ def test_the_readings_are_json_safe(tmp_path: pathlib.Path) -> None:
         quote_reason="自产结果，无外部出处可逐字回验")
     blob = json.dumps(out, ensure_ascii=False, default=str)
     assert blob.strip().startswith("{"), blob[:80]
+
+
+import pytest  # noqa: E402 —— 迁移夹具的挂点
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

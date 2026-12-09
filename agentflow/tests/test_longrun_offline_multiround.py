@@ -217,3 +217,6 @@ def test_the_whole_pipeline_runs_without_literature_and_the_chain_closes(tmp_pat
                      "F.create_plan/F.step", "E.run_experiment",
                      "V.verify_proof/B.register_statement", "C.proof_chain",
                      "G.build_document/H.review"], steps
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

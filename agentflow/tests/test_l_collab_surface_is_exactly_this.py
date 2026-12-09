@@ -726,3 +726,6 @@ def test_seven_the_criterion_is_not_vacuous(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(mod, "_edge_violations", lambda edges: [])
     with pytest.raises(AssertionError):
         mod.test_one_b_can_cast_l_and_l_can_only_cast_c()
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

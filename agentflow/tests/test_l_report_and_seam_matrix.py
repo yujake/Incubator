@@ -594,3 +594,6 @@ def test_f16_e_has_no_verify_check_formal_yet_the_function_is_callable(
     assert data.get("reason") == "verified", data
     assert data.get("exit_code") == 0, data
     assert str(data.get("verifier_output") or "").strip(), data
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

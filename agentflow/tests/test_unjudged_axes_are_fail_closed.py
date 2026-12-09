@@ -223,4 +223,5 @@ def test_f_judged_verdicts_still_work(tmp_path: pathlib.Path) -> None:
     assert tiny["checked"] is False, tiny
 
 
-pytestmark = pytest.mark.usefixtures("signed_v_handoffs")
+pytestmark = [pytest.mark.usefixtures("signed_v_handoffs"),
+              pytest.mark.usefixtures("manuscript_path_form")]

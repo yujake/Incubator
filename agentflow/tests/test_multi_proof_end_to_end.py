@@ -755,3 +755,6 @@ def test_the_multi_proof_line_is_connected_end_to_end(tmp_path: pathlib.Path) ->
         "L9", "产物行的 by_task_id 没反查到那一趟", art_rows[0].get("by_task_id"))
     assert art_rows[0].get("by_task_id_tri") == "event", _broken(
         "L9", "产物行的 by_task_id 三态不是 event", art_rows[0].get("by_task_id_tri"))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

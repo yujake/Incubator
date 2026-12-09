@@ -281,7 +281,7 @@ def _concept_refuses_manuscript(*, kind: Any, proof_manuscript: Any,
 def _plain_text_manuscript_refusal(*, proof_manuscript: Any,
                                    manuscript_text: Any,
                                    manuscript_path: Any) -> dict | None:
-    """纯文本登记（`proof_manuscript` 收的是正文、而没有任何稿路径）⇒ 受控拒读数。
+    """没有稿路径的登记（`proof_manuscript` 收的是正文）⇒ 受控拒读数。
 
     2026-12-09 业主裁定：不准纯文本登记，必须要稿。认签的键是（稿路径, 正文 sha），
     "只交正文"的登记认不到覆盖这一版正文的签 —— 改前它会一路走到认签失败、报
@@ -292,10 +292,10 @@ def _plain_text_manuscript_refusal(*, proof_manuscript: Any,
 
     三态：`proof_manuscript` 空 ⇒ 这一档不适用（"根本没给稿"由既有
     `proof_manuscript_required` 那一支说）；`proof_manuscript` 是路径 / 已由携带单
-    认到稿路径 ⇒ `manuscript_path` 非空，不适用；带 `## 证明` 那一节的手稿形态
-    也不在这一档（那是"把一份稿的内容递进来"，既有参数面一直这么收；这一档挡的是
-    "一段正文"）。剩下的就是"正文在、稿路径没有、而且它连 `## 证明` 都没有" ——
-    B 拿不出可签的正文载体，必须让调用方先把稿落成文件再给路径。
+    认到稿路径 ⇒ `manuscript_path` 非空，不适用。剩下的是"正文在、稿路径没有" ——
+    不管这段正文带不带 `## 证明` 那一节（2026-12-09 业主口径的彻底版：带三节形状的
+    手稿内容也是"把内容递进来"，同样没有可签的稿件载体），一律拒。B 拿不出可签的
+    正文载体，必须让调用方先把稿落成文件再给路径。
     """
     received = str(proof_manuscript or "")
     if not received.strip():
@@ -304,15 +304,10 @@ def _plain_text_manuscript_refusal(*, proof_manuscript: Any,
         return None
     if str(manuscript_path or "").strip():
         return None
-    from .. import depsection as _DS
-
-    if str(_DS.proof_body_reading(str(manuscript_text)).get("state") or "") == "present":
-        # 带 `## 证明` 那一节 ⇒ 这是手稿内容（既有参数面允许的形态），不是"一段正文"。
-        return None
     return _refuse(
         "proof_manuscript_path_required",
-        ("这一笔是纯文本登记：`proof_manuscript` 收到的是一段正文（连 `## 证明` 那一节"
-         "都没有），而不是一份稿的工作区相对路径；也没有别的来源能把它落成某一份稿 ⇒ "
+        ("这一笔没有稿路径：`proof_manuscript` 收到的是一段正文（不管它带不带 `## 证明` "
+         "那一节），而不是一份稿的工作区相对路径；也没有别的来源能把它落成某一份稿 ⇒ "
          "整笔不写（盘上一个字节都不落）。业主口径（2026-12-09）：不准纯文本登记，"
          "必须要稿 —— 这一笔必须给定一份稿（稿路径），正文必须与那份稿一致：签按"
          "（稿路径, 正文 sha）认，没有稿路径的正文认不到签。可照抄的做法：① 先落稿："
@@ -4687,10 +4682,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 manuscript_source=manuscript_source)
             if _foreign_refused is not None:
                 return _foreign_refused
-        # ---- 纯文本登记：必须给定一份稿（稿路径，2026-12-09 业主裁定）-----
+        # ---- 没有稿路径的登记：一律拒（稿路径，2026-12-09 业主裁定）-----
         #
         # 位置在 foreign 之后、任何写盘 / 认签之前：`proof_manuscript` 收的是正文而
         # 这一笔没有任何稿路径可落 ⇒ 整笔拒（`proof_manuscript_path_required`）。
+        # 带三节形状的手稿内容也走这一档（彻底版：只换"递进去的形态"不算有稿）。
         # 下游才报的 `proof_without_v_sign` / `proof_sha_mismatch` 分不清"没签"与
         # "根本没给稿"；这一档必须先说清。
         _plain_text_refused = _plain_text_manuscript_refusal(

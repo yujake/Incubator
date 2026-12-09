@@ -342,3 +342,6 @@ def test_g_two_kinds_never_share_one_sentence() -> None:
     assert DS.CITATION_KIND_LABELS[low["kind"]] not in missing["detail"], missing["detail"]
     assert "不在册" not in low["detail"], low["detail"]
     assert "等级" not in missing["detail"], missing["detail"]
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

@@ -413,3 +413,6 @@ def test_h_unreadable_report_ledger_is_unknown_not_absent(tmp_path: pathlib.Path
                            "summary": "链", "markdown": "# 链\n"}]})
     got = PM.proof_chain_report_reading(present)
     assert got["checked"] is True and got["state"] == "present", got
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

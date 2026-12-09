@@ -500,3 +500,5 @@ def test_stubbing_the_wash_out_turns_b_and_c_red(tmp_path: pathlib.Path,
     assert "stmt:999999" in outlets[0], outlets[0]
     assert out.get("deps_refused") in ("", None), out
 
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

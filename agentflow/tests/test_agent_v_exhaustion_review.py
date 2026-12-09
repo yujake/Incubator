@@ -408,3 +408,6 @@ def test_4f_the_edge_from_e_to_v_is_real_and_the_others_are_unchanged(
     assert str(bad.outcome) == "refused", bad
     blob = json.dumps({k: str(v) for k, v in vars(bad).items()}, ensure_ascii=False)
     assert "forbidden_edge" in blob, blob
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

@@ -167,3 +167,6 @@ def test_d_a_rejected_block_is_not_a_signature(tmp_path):
     got = _register(st, text)
     assert got.get("ok") is not True, got
     assert len(st.rows("statements")) == 0, st.rows("statements")
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

@@ -464,3 +464,6 @@ def test_5_stubbing_the_ledger_read_makes_2_and_3_red(
     for body in (_assert_sha_mismatch_cannot_be_proof, _assert_rejected_cannot_be_proof):
         with pytest.raises(AssertionError):
             body(_store(tmp_path / body.__name__))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

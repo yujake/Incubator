@@ -189,3 +189,6 @@ def test_a_flawed_verdict_does_not_make_it_a_root(tmp_path: pathlib.Path) -> Non
     data = rep if isinstance(rep, dict) else rep.to_dict()
     payload = data.get("payload") or {}
     assert payload.get("closed") is False, data.get("summary")
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

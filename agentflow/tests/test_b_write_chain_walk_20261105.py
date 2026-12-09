@@ -534,3 +534,6 @@ def test_d6_d_reverse_vacuum_dropping_the_post_write_edges_makes_it_missing(
 
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")

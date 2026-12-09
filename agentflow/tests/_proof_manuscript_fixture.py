@@ -43,6 +43,21 @@ def write_proof_manuscript(root: Any, statement_id: str, proof_text: str, *,
     return rel
 
 
+def write_manuscript_text(root: Any, rel: str, text: str) -> str:
+    """把一份现成的手稿内容按三节原样写到工作区，返回工作区相对路径。
+
+    迁移夹具用：2026-12-09 业主口径的彻底版要求登记必须给稿路径，所以"把一份手稿
+    内容直接塞进 `proof_manuscript`"的夹具要改成"先落成一份真稿、再交路径"。
+    这里只负责落文件：内容一个字不改（调用方手里的那份文本就是被测的现场），
+    路径由调用方给（通常按号命名）；返回的正是那一格要传的 `proof_manuscript`。
+    """
+    path = Path(root) / str(rel)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(str(text))
+    return str(rel)
+
+
 def carry_proof_manuscript(root: Any, payload: Mapping[str, Any], *,
                            statement_id: str = "000000",
                            manuscript_id: str = "") -> dict[str, Any]:

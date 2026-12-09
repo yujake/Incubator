@@ -1278,7 +1278,10 @@ def test_f_a_plan_named_manuscript_is_recognised_by_its_proof_body(
     store = _ws(tmp_path)
     _library(store)
     _write_plan_manuscript(store)
-    sign_before_registration(store.root, proof_text=_PLAN_MANUSCRIPT_PROOF)
+    # 2026-12-09：签的载体就是这一笔要登记的那一份稿（认签键 =（稿路径, 正文 sha））。
+    sign_before_registration(
+        store.root, proof_text=_PLAN_MANUSCRIPT_PROOF,
+        object_path=f"{MANUSCRIPT_DIR}/f-proof-plan-000009.md")
     got = _register(store, statement_full="定理：由定理甲推出目标结论（计划名稿）。",
                     proof_text=_PLAN_MANUSCRIPT_PROOF, derived_from=[THEOREM_A])
     assert got.get("ok") is True, got
@@ -1302,7 +1305,10 @@ def test_f_without_the_proof_text_the_backfill_cannot_find_it(
     store = _ws(tmp_path)
     _library(store)
     _write_plan_manuscript(store)
-    sign_before_registration(store.root, proof_text=_PLAN_MANUSCRIPT_PROOF)
+    # 2026-12-09：签的载体就是这一笔要登记的那一份稿（认签键 =（稿路径, 正文 sha））。
+    sign_before_registration(
+        store.root, proof_text=_PLAN_MANUSCRIPT_PROOF,
+        object_path=f"{MANUSCRIPT_DIR}/f-proof-plan-000009.md")
     real = DS.read_manuscript
 
     def _without_proof_text(root, *, statement_ids=(), plan_id="", proof_text=""):
@@ -1334,6 +1340,4 @@ def test_f_a_different_proof_is_never_counted_as_this_one(tmp_path: pathlib.Path
     assert "按证明正文比过" in str(hit["why"]), hit
 
 
-
-
-
+pytestmark = pytest.mark.usefixtures("manuscript_path_form")
