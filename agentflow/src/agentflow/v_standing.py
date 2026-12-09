@@ -626,8 +626,7 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
         # "有行、还差两次"与"一次都没签"是两种处置（前者再派两次，后者派一次）。
         state = "holding"
     elif "sign_then_fault" in states:
-        # 2026-12-09（业主「sign then fault 是病态的」）：既不是 signed，也不是 unsigned。
-        state = "sign_then_fault"
+        state = "sign_then_fault"   # 病态：签+fault（既不是 signed，也不是 unsigned）
     elif "unreadable" in states:
         state = "unreadable"
     else:
@@ -659,8 +658,7 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
         #: 签过、判成立、但连续次数还没到的那些（写法与上面三格同形）。
         #: 单列的理由：它们是"再派两次审阅"的待办，不是"派一次"，也不是"改证明"。
         "proofs_holding": holding,
-        #: 病态：签+fault 的那些（2026-12-09）。既不是"没签过"（unsigned），也不是
-        #: "审过没过"（rejected）—— 处置是改稿重审（那一签已被同 sha 更晚的 fault 撤掉）。
+        #: 病态（签+fault）的那些（2026-12-09）：不是"没签过"，也不是"审过没过"。
         "proofs_sign_then_fault": pathological,
         #: 被更近的签盖过去的旧签（写法 `000004#p1:v-000001`）：它们仍在台账里、
         #: 仍读得出来，但不参与命题级判定（最近一签说了算，见 `review_standing`）。
