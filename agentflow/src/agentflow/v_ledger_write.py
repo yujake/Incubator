@@ -119,7 +119,8 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
            review_pass: int | None = None, review_call: str = "",
            review_scope: str = "",
            submission_round: int | None = None,
-           flip: bool = True) -> dict[str, Any]:
+           flip: bool = True,
+           refresh_sign_block: bool = True) -> dict[str, Any]:
     """把一次审校写进这个命题的台账（追加一行），返回那一行。
 
     编号 `v-NNNN` 由脚本按文件内顺序发（`draft/39` §3.21 五：与手稿编号、台账 id 同一套）。
@@ -178,6 +179,21 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     `sign_issuance` 是秘书"发不发这一签"的决定，原样交给 :func:`sign_statement` 当闸：
     `checked=False`（没缝 / 超时 / 台账读不成 / 没装配）⇒ 不翻位。
     两个参数都只影响"位翻不翻"，不改台账那一行的 `verdict`（那是 `parse_verdict` 的正本）。
+
+    ## `refresh_sign_block=False`：这一行不是一次新判定，别去动签块（2026-12-09）
+
+    默认 True（既有调用点的行为逐字不变）。V 的 `verify_proof` 有两档"只落一行、不重判"
+    的行要借这个写口，而它们不是一次重判：
+
+    - 按号记账那几行（`review_scope="claimed_pending"`：稿上已签、编号台账没有覆盖行，
+      把那一版的几票按号认领、逐票记行）；
+    - 撤回命题层归类那一行（`review_scope="scope_retraction"`，`defect_scope=proof|style`）。
+
+    这两行的 `at` 是"记账 / 撤回"发生的时刻，不是那一签被判定的时刻。若照常刷签块，
+    `vsigns.refresh_manuscript_sign` 会按"最后一行盖着这个 sha 的台账行"重写块上的
+    `时间=` / `台账=`（撤回行还会因为轴不是 clean 走进 `demoted` 分支，把一份真签降成
+    未签）。那是把记账写成重判、把撤回写成降级。所以这两档显式传 False：台账行照落，
+    签块一个字节都不动（它仍是那一签当初的渲染）。
 
     ## `flip=False`：这一签只落台账，翻位交给秘书（业主 2026-10-29 追加口径）
     原话：「V 不再自己发签。V 只产出审稿意见；由 V 的秘书判定并落盘」。所以 V 的写入口
@@ -408,8 +424,8 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     if store is None:
         _append_verification(path, row)
         # 缺陷 A（2026-11-05）：重判之后把签块那两格刷到台账最新那一行。
-        row["sign_block_refresh"] = _retrack_sign_block(root, row=row,
-                                                       manuscript=manuscript)
+        row["sign_block_refresh"] = _refresh_after_append(
+            root, row=row, manuscript=manuscript, enabled=refresh_sign_block)
         return _note_conjecture_refutation(root, row)
     if flip is False:
         # ---- 业主 2026-10-29 追加口径：V 不再自己发签 ----
@@ -442,8 +458,8 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
         row["statement_writeback"] = writeback
         _mark_landed(row, writeback)
         # 缺陷 A（2026-11-05）：台账那一行落下之后刷签块（`vsigns.refresh_manuscript_sign`）。
-        row["sign_block_refresh"] = _retrack_sign_block(root, row=row,
-                                                       manuscript=manuscript)
+        row["sign_block_refresh"] = _refresh_after_append(
+            root, row=row, manuscript=manuscript, enabled=refresh_sign_block)
         return _note_conjecture_refutation(root, row)
     if not row_signable(row):
         # 签不住的结论也要落台账（它是"看过、结论是没过"的证据），但它不翻任何位。
@@ -475,16 +491,36 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
                         + str(writeback.get("reason") or "")))
         row["statement_writeback"] = writeback
         _mark_landed(row, writeback)
-        row["sign_block_refresh"] = _retrack_sign_block(root, row=row,
-                                                       manuscript=manuscript)
+        row["sign_block_refresh"] = _refresh_after_append(
+            root, row=row, manuscript=manuscript, enabled=refresh_sign_block)
         return _note_conjecture_refutation(root, row)
     writeback = verifications.sign_statement(store, row=row, proof_text=proof_text,
                                path=path, proof_no=no, sign_issuance=sign_issuance)
     row["statement_writeback"] = writeback
     _mark_landed(row, writeback)
-    row["sign_block_refresh"] = _retrack_sign_block(root, row=row,
-                                                   manuscript=manuscript)
+    row["sign_block_refresh"] = _refresh_after_append(
+        root, row=row, manuscript=manuscript, enabled=refresh_sign_block)
     return _note_conjecture_refutation(root, row)
+
+
+def _refresh_after_append(root: str | Path, *, row: Mapping[str, Any],
+                          manuscript: str = "", enabled: bool = True) -> dict[str, Any]:
+    """台账那一行落下之后刷不刷签块（`refresh_sign_block` 的唯一分叉点）。
+
+    `enabled=True` ⇒ 原样走 :func:`_retrack_sign_block`（既有调用点逐字不变）；
+    `enabled=False` ⇒ 一行都不动，返回一条可读的"没刷"读数。为什么需要这一档见
+    :func:`record_verification` 的 `refresh_sign_block` 那一节：按号记账 / 撤回归类
+    那两行不是重判，照常刷会把块上的 `时间=` / `台账=` 改写、甚至把真签降成未签。
+    """
+    if enabled:
+        return _retrack_sign_block(root, row=row, manuscript=manuscript)
+    return {
+        "checked": False, "state": "skipped", "path": "", "line": 0,
+        "artifact_sha": str(row.get("proof_sha256") or ""), "ledger": "", "at": "",
+        "before": {}, "after": {},
+        "why": ("这一行是按号记账 / 撤回声明，不是这一份正文的新判定 ⇒ 签块一个字节都"
+                "不动（调用方显式传了 `refresh_sign_block=False`）"),
+    }
 
 
 def _retrack_sign_block(root: str | Path, *, row: Mapping[str, Any],

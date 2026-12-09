@@ -178,7 +178,11 @@ V_VERIFY_PROOF_REASONS: tuple[str, ...] = (
     "proof_text_mismatch",
     "proof_text_needs_a_manuscript",
     "secretary_unjudged",
+    # 2026-12-09（069 的①）：稿上已签、而编号台账没有覆盖这一版的行 ⇒ 按号记账
+    "sign_claimed",
     "sha_in_flight",
+    # 2026-12-09（069 的②）：已签时 `defect_scope=proof|style` 仍落一行撤回归类
+    "statement_scope_retracted",
     "statement_id_missing",
     "statement_manuscript_mismatch",
     "statement_scope_fault_unamended",
@@ -848,6 +852,18 @@ def _ledger_row_for_sha(root: Any, statement_id: str, sha: str) -> dict[str, Any
         return {}
     hit = [r for r in rows if str(r.get("proof_sha256") or "") == str(sha)]
     return dict(hit[-1]) if hit else {}
+
+
+def _retracting_scope(value: Any) -> str:
+    """这一次送审自带的 `defect_scope` 里哪几档算「撤回命题层归类」（空串 = 不算）。
+
+    判据本体只有一处：`v_defect.RETRACTING_SCOPES`（`proof` / `style`；`statement`
+    不在里面 —— 它说的正是闸要挡的那一侧）。这里只做大小写 / 空白归一，不另立词表。
+    """
+    from .. import v_defect as _VD
+
+    scope = str(value or "").strip().lower()
+    return scope if scope in _VD.RETRACTING_SCOPES else ""
 
 
 def _manuscript_bytes_sha(root: Any, rel: str) -> str:
@@ -1787,6 +1803,373 @@ class AgentV:
             if _flight.get("ok"):
                 VR.release_sha_in_flight(self.workspace_root, _sha)
 
+    def _claim_signed_for_statement(self, *, sid: str, no: int, text: str,
+                                    manuscript: str, block: Mapping[str, Any],
+                                    defect_scope: str = "") -> dict[str, Any] | None:
+        """把「稿上已签」的那一签按号记进编号台账（2026-12-09，069 的①）。
+
+        ## 它修的是什么（`temp/paper-fix/REPORT.md` §3.1）
+
+        稿上的签块说「已签=true；连续=3/3；正文sha=ab82ef…」，而这一签是命题还没在册
+        时审出来的：三票住在 `verifications/pending/<sha>.jsonl`（u-…），签文件也指回
+        那里；登记进来之后 `verifications/<号>.jsonl` 只有更早的两行。改前
+        `verify_proof(statement_id=…)` 在「稿上已签」处直接回 `already_signed`
+        （`verification_id=""`、`ledger=""`、零行）—— 编号台账永远拿不到"这一版 3/3"。
+
+        ## 判据与落点（只在"能证明这一签是真的"时才写）
+
+        1. 按正文 sha 去 pending 台账找这一签（`VR.pending_sign`）；找不到 ⇒ 返回
+           `None`（退回 `already_signed`）。不凭稿上那一行字造台账行：块只是渲染
+           视图（`vsigns.manuscript_sign_standing` 的注释），没有 pending 行 / 签文件
+           的块在判据上不是签；
+        2. 那一行必须自己签得住（`VR.row_signable`：成立、无未解决 error、引用不挡）；
+        3. 走 B 收录用的同一个认领口 `vsigns.bind_pending_claim` 把 pending 那几行
+           按号认领（回写 `statement_id` / `stmt_id`，同一份正文只认领一次）；
+           认领被拒（已绑别的号 / 稿对不上 / 没写成）⇒ 返回 `None`，不写编号行；
+        4. 认领成功之后才逐票落编号台账（`refresh_sign_block=False`：这些行是
+           记账，不是重判，签块一个字节都不动）。每一行带原那一签的 `review_call` /
+           `review_pass`（同一趟、同一轮号），所以 `sign_counting.count_rows` 数的是
+           pending 那几票 + 编号台账这几行同一组，重复记账不增加票数（同号重放不计）。
+
+        ## 幂等
+
+        调用方在进来之前已经用 `_ledger_row_for_sha` 判过覆盖行（`list_verifications`
+        会把已认领的 pending 行并进来）⇒ 认领之后第二次送审一定走 `already_signed`，
+        不会再进这里。这一格本身不是幂等入口，它是"没有覆盖行"那一档的唯一补写点。
+
+        ## 与 `defect_scope` 的关系
+
+        调用方带了 `defect_scope=proof|style`（要求撤回命题层归类）时，这一行同时
+        带那一格：它既补了签的编号台账，又是闸②认的撤回行（一次写落两件事，不写两行）。
+        """
+        from .. import vsigns as _VS
+
+        sha = str(_PR.proof_sha(text) or "").strip().lower()
+        if not sha:
+            return None
+        scope = _retracting_scope(defect_scope)
+        try:
+            got = VR.pending_sign(self.workspace_root, proof_shas=(sha,))
+        except Exception as exc:  # noqa: BLE001 —— 读不成 = 这一格没查成，不猜
+            return {
+                "checked": False, "kind": "", "reason": "ledger_unwritable",
+                "detail": (f"pending 台账读不出来（{type(exc).__name__}: {exc}）⇒ "
+                           "这一签按号记账没查成（不落行、不猜）"),
+                "sign_claim": {"checked": False, "why": f"{type(exc).__name__}: {exc}"},
+            }
+        if not got.get("found"):
+            return None
+        prow = dict(got.get("row") or {})
+        if str(prow.get("proof_sha256") or "").strip().lower() != sha:
+            return None
+        if not bool(VR.row_signable(prow)):
+            return None
+        ledger = str(got.get("ledger") or "")
+        claim = {
+            "ledger": ledger,
+            "verification_id": str(prow.get("verification_id") or ""),
+            "proof_sha256": sha,
+            "object_sha256": str(prow.get("object_sha256") or ""),
+            "manuscript": str(prow.get("manuscript") or prow.get("object_path") or ""),
+            "statement_manuscript": str(manuscript or ""),
+            "bound_id": "", "bound": False,
+        }
+        try:
+            bound = dict(_VS.bind_pending_claim(
+                self.workspace_root, claim=claim, statement_id=sid,
+                manuscript_path=str(manuscript or "")))
+        except Exception as exc:  # noqa: BLE001 —— 认领写口坏了：不落编号行，如实说
+            bound = {"checked": False, "bound": False,
+                     "why": f"{type(exc).__name__}: {exc}"}
+        if not bound.get("checked") or not bound.get("bound"):
+            # 三态：没写成 / 已绑别的号 / 载体对不上 —— 都不是"可以记账"。
+            self._emit(f"verify_proof({sid})：稿上那一签没能按号认领"
+                       f"（{str(bound.get('why') or '没有理由')[:120]}）⇒ 不记编号台账行")
+            return None
+        # ---- 记哪几行：按那一签自己的每一票各记一行（写在下面那个方法里）----------
+        wrote = self._write_claimed_sign_rows(
+            sid=sid, no=no, text=text, manuscript=manuscript, sha=sha,
+            block=block, defect_scope=scope, stack=got, ledger=ledger)
+        if wrote.get("skipped"):
+            return None
+        if wrote.get("failed"):
+            _failed = dict(wrote.get("failed") or {})
+            _failed["sign_claim"] = dict(bound)
+            return _failed
+        written = list(wrote.get("rows") or [])
+        vid = str(wrote.get("verification_id") or "")
+        verdict = str(wrote.get("verdict") or "")
+        post_gate = dict(VR.statement_scope_gate(
+            self.workspace_root, statement_id=sid, store=self.store,
+            incoming_scope=scope or defect_scope, audience="V"))
+        issuance = fail_closed_sign_issuance(statement_id=sid)
+        issuance["reason"] = ("这一趟没有新判、也没有发新签：签是早先已有的（稿上签块 + "
+                              f"pending {len(written)} 票），这一趟只把它按号记进编号台账")
+        return {
+            "checked": True,
+            "kind": "",
+            "verification_id": vid,
+            "verdict": verdict,
+            "proof_sha256": sha,
+            "proof_chars": len(text),
+            "signed_bit3": False,
+            "bits": {},
+            "reviewed_by": {},
+            "review_passes": [],
+            "secretary_judge": dict(written[-1].get("secretary_judge") or {}),
+            "ledger": f"{VR.VERIFICATIONS_DIR}/{sid}.jsonl#{vid}",
+            "reason": "sign_claimed",
+            "detail": (
+                f"稿上那一签（连续 {int(block.get('streak') or 0)}/"
+                f"{int(block.get('need') or 0)}，正文 sha {sha[:12]}…）原先只住在 "
+                f"pending 台账；这一趟按号认领并把它那 {len(written)} 票记进 "
+                f"`{VR.VERIFICATIONS_DIR}/{sid}.jsonl`（最后一行的号是 {vid}）。这是记账"
+                "不是重判：没有问模型、没有改签块；票数按同一趟、同一轮号记，"
+                "同号重放不重复计"
+                + ("；同时按 `defect_scope` 记下撤回命题层归类" if scope else "") + "。"),
+            "review_write": {
+                "written": True, "rolled_back": False, "deferred_to": "filing:B",
+                "manuscript_signed": True, "filed": "not_read_by_v",
+                "already_signed": True, "ledger_row": True,
+                "ledger_rows": [str(r.get("verification_id") or "") for r in written],
+                "reason": (f"按号记账：pending 那一签的 {len(written)} 票归属到 "
+                           f"stmt:{sid}，编号台账按同一趟、同一轮号补了 {len(written)} 行"
+                           "（不是重判、不是发新签）"),
+            },
+            "sign_issuance": issuance,
+            "sign_claim": dict(bound),
+            "statement_scope_gate": post_gate,
+        }
+
+    def _write_claimed_sign_rows(self, *, sid: str, no: int, text: str,
+                                 manuscript: str, sha: str,
+                                 block: Mapping[str, Any], defect_scope: str,
+                                 stack: Mapping[str, Any],
+                                 ledger: str) -> dict[str, Any]:
+        """把稿上那一签的每一票按号记进编号台账（`_claim_signed_for_statement` 的写半）。
+
+        ## 为什么按"每一票"记，而不是只记一行
+
+        编号台账的读者口径是"这一版在编号台账里有几票"（`review_standing` 的
+        `_hold_runs` / `sign_counting.count_ledger_file`）。只记一行、轮号写 3 ⇒
+        同一趟缺 1/2 轮，`count_rows` 判 `missing_pass`、连续数只有 1/3 ⇒ 一份真签在
+        编号台账上读成 `holding`。所以按那一签自己的 passes 逐票各记一行，轮号 /
+        `review_call` 原样带过来 —— 编号台账上才真有"这一版 3/3"。
+
+        ## 记哪几票（签文件是唯一凭据）
+
+        `out/vsigns/<sha>.json` 的 `passes` 就是签发那一刻数的三张真票（按 id 回
+        pending 台账取整行）；签文件不在盘上时退回 pending 那一叠的原始行。两路都要求
+        同一份 sha、行自己签得住、轮号恰好 1..need —— 票不齐 ⇒ `skipped`，不凭稿上那一行字造 3/3。
+
+        ## 原子性
+
+        这几行要么都落、要么都不落：写前记下台账字节，中途任何一行没落地就恢复原样。
+        返回 `{rows, verification_id, verdict}` / `{skipped: True}` / `{failed: {...}}`。
+        """
+        from .. import vsigns as _VS
+
+        passes = [dict(r) for r in (stack.get("passes") or ())
+                  if isinstance(r, Mapping)]
+        by_vid = {str(r.get("verification_id") or ""): r for r in passes}
+        sign_doc: dict[str, Any] = {}
+        try:
+            _read = dict(_VS.sign_of(self.workspace_root, sha))
+            if _read.get("found") and not _read.get("withdrawn"):
+                sign_doc = dict(_read.get("sign") or {})
+        except Exception:  # noqa: BLE001 —— 签文件读不出来：退回 pending 那一叠
+            sign_doc = {}
+        tickets = [t for t in (sign_doc.get("passes") or ()) if isinstance(t, Mapping)]
+        picked: list[dict[str, Any]] = []
+        if tickets:
+            for t in tickets:
+                one = by_vid.get(str(t.get("verification_id") or ""))
+                if one is not None:
+                    picked.append(one)
+        else:
+            picked = list(passes)
+        need = int(block.get("need") or VR.SIGN_STREAK_NEED)
+        picked = [r for r in picked
+                  if str(r.get("proof_sha256") or "").strip().lower() == sha
+                  and bool(VR.row_signable(r))
+                  and int(r.get("review_pass") or 0) >= 1]
+        picked.sort(key=lambda r: int(r.get("review_pass") or 0))
+        if ([int(r.get("review_pass") or 0) for r in picked[:need]]
+                != list(range(1, need + 1))):
+            return {"skipped": True}
+        picked = picked[:need]
+        calls = {str(r.get("review_call") or "") for r in picked}
+        if len(calls) != 1 or "" in calls:
+            # 几票不是同一趟送审（或没有 review_call）：拼不成一张 3/3 的签。
+            return {"skipped": True}
+        ledger_path = VR.verification_ledger_path(self.workspace_root, sid)
+        before = ledger_path.read_bytes() if ledger_path.is_file() else None
+        written: list[dict[str, Any]] = []
+        try:
+            for one in picked:
+                one_verdict = str(VR.read_verdict(one) or block.get("verdict") or "成立")
+                row = dict(VR.record_verification(
+                    self.workspace_root, statement_id=sid, proof_text=text,
+                    verdict={
+                        "verdict": one_verdict,
+                        "defect_step": one.get("defect_step"),
+                        "why": ("这一版在稿上已经签过（连续 "
+                                f"{int(block.get('streak') or 0)}/"
+                                f"{int(block.get('need') or 0)}，正文 sha {sha[:12]}…）；"
+                                "本行是按号记账的第 "
+                                f"{int(one.get('review_pass') or 0)}/{need} 票：把那一签"
+                                f"归属到本条命题（凭据 {ledger or '无'}），"
+                                "不是这一趟新判的"),
+                        "findings": list(one.get("findings") or []),
+                        "citation_checks": list(one.get("citation_checks") or []),
+                    },
+                    verifier=self.actor, store=self.store, proof_no=no,
+                    object_sha256=str(one.get("object_sha256") or ""),
+                    object_path=str(one.get("object_path") or ""),
+                    manuscript=str(manuscript or ""),
+                    secretary_judge={
+                        "checked": True, "axis": "clean",
+                        "decision": "claim_pending_sign",
+                        "reason": ("按号认领：稿上那一签的同一趟、同一轮号（pending "
+                                   "台账 + 签文件）归属到本条命题；不是这一趟的新判定"),
+                        "defect_scope": defect_scope, "fault_kind": "",
+                        "fault_cause": "", "report_gap": "",
+                    },
+                    review_pass=one.get("review_pass"),
+                    review_call=str(one.get("review_call") or ""),
+                    review_scope="claimed_pending",
+                    flip=False,
+                    refresh_sign_block=False))
+                vid_one = str(row.get("verification_id") or "")
+                if row.get("checked") is False or not vid_one:
+                    raise RuntimeError(
+                        f"编号台账那一行没落地（{str(row.get('reason') or '没有理由')}）")
+                written.append(row)
+        except Exception as exc:  # noqa: BLE001 —— 这几行要么都在、要么都不在
+            try:
+                if before is None:
+                    ledger_path.unlink(missing_ok=True)
+                else:
+                    ledger_path.write_bytes(before)
+            except OSError:
+                pass  # 恢复失败不改"没查成"的结论（下一次照样会重试）
+            return {"failed": {
+                "checked": False, "kind": "", "reason": "ledger_unwritable",
+                "detail": (f"编号台账写不进去（{type(exc).__name__}: {exc}）⇒ "
+                           "这一签按号记账没查成（几行一起写，失败已恢复原样；"
+                           "pending 行已按号认领，重试即可）"),
+            }}
+        return {"rows": written,
+                "verification_id": str(written[-1].get("verification_id") or ""),
+                "verdict": str(VR.read_verdict(written[-1]) or "")}
+
+    def _retract_statement_scope(self, *, sid: str, no: int, text: str,
+                                 manuscript: str, block: Mapping[str, Any],
+                                 signed_row: Mapping[str, Any],
+                                 defect_scope: str) -> dict[str, Any] | None:
+        """稿上已签时，仍允许 `defect_scope=proof|style` 落一行「撤回命题层归类」。
+
+        ## 为什么这一格必须绕过 `already_signed`（2026-12-09，069 的②）
+
+        闸的 2b 出路写的是「这次送审自己带 `defect_scope=proof|style` 就是撤回信号」，
+        而 V 侧唯一的送审入口 `verify_proof` 在「稿上已签」处先短接 ⇒ 这条出路在
+        "命题已签"那一档根本不可达。真机 069 的 v-000002 判 `defect_scope=statement`
+        之后没有任何 clean / proof 行撤回它，B 收录被 `statement_scope_fault_unamended`
+        拒死。
+
+        ## 这一行是什么、不是什么
+
+        - 是：一行撤回声明（`secretary_judge.axis=""`、`decision="retract_statement_scope"`、
+          `defect_scope=proof|style`、`review_scope="scope_retraction"`）。闸的判据②认它
+          （`defect_scope ∈ {proof, style}` 即撤回），B 收录时 `incoming_scope=""` 那条
+          读法也认它；
+        - 不是：一次 clean / fault 判定 —— 轴留空（`_hold_runs` 里"没有轴"既不攒票也
+          不清零），所以它不改变连续次数、不制造「签后 fault」病态；
+        - 不刷签块（`refresh_sign_block=False`）：它的轴不是 clean，若照常刷
+          `refresh_manuscript_sign` 会走进 `demoted` 分支，把一份真签降成未签。
+
+        返回 `None` = 这一档不适用（`defect_scope` 不是撤回档 / 台账写不进去时由下面的
+        `ledger_unwritable` 读数说明，不折成"没发生"）。
+        """
+        scope = _retracting_scope(defect_scope)
+        if not scope:
+            return None
+        verdict = (str(VR.read_verdict(signed_row) or "")
+                   or str(block.get("verdict") or "") or "成立")
+        try:
+            row = dict(VR.record_verification(
+                self.workspace_root, statement_id=sid, proof_text=text,
+                verdict={
+                    "verdict": verdict,
+                    "defect_step": signed_row.get("defect_step"),
+                    "why": (f"撤回命题层归类：这一次送审显式声明 `defect_scope={scope}`"
+                            "（V 说缺陷不在命题层）。这一行是撤回声明，不是一次新的"
+                            "clean / fault 判定；稿上那一签不变"),
+                    "findings": [],
+                    "citation_checks": list(signed_row.get("citation_checks") or []),
+                },
+                verifier=self.actor, store=self.store, proof_no=no,
+                manuscript=str(manuscript or ""),
+                secretary_judge={
+                    "checked": True, "axis": "",
+                    "decision": "retract_statement_scope",
+                    "reason": (f"这一次送审带 `defect_scope={scope}` ⇒ 上一次的命题层"
+                               "归类算撤回（闸的 2b）；这一行只记撤回，不改签"),
+                    "defect_scope": scope, "fault_kind": "", "fault_cause": "",
+                    "report_gap": "",
+                },
+                review_scope="scope_retraction",
+                flip=False,
+                refresh_sign_block=False))
+        except Exception as exc:  # noqa: BLE001 —— 台账写不进去 = 没查成，不冒充撤回
+            return {
+                "checked": False, "kind": "", "reason": "ledger_unwritable",
+                "detail": (f"撤回那一行写不进台账（{type(exc).__name__}: {exc}）⇒ "
+                           "这次撤回归类没查成（行没落，闸仍是关的）"),
+            }
+        vid = str(row.get("verification_id") or "")
+        if row.get("checked") is False or not vid:
+            return {
+                "checked": False, "kind": "", "reason": "ledger_unwritable",
+                "detail": ("撤回那一行没落地 ⇒ 这次撤回归类没查成"
+                           f"（{str(row.get('reason') or '没有理由')}）"),
+            }
+        post_gate = dict(VR.statement_scope_gate(
+            self.workspace_root, statement_id=sid, store=self.store,
+            incoming_scope="", audience="V"))
+        issuance = fail_closed_sign_issuance(statement_id=sid)
+        issuance["reason"] = ("这一趟没有新判、也没有发新签：只记了一行「撤回命题层"
+                              "归类」的声明；稿上那一签不变")
+        return {
+            "checked": True,
+            "kind": "",
+            "verification_id": vid,
+            "verdict": verdict,
+            "proof_sha256": str(block.get("proof_sha256") or _PR.proof_sha(text)),
+            "proof_chars": len(text),
+            "signed_bit3": False,
+            "bits": {},
+            "reviewed_by": {},
+            "review_passes": [],
+            "secretary_judge": dict(row.get("secretary_judge") or {}),
+            "ledger": f"{VR.VERIFICATIONS_DIR}/{sid}.jsonl#{vid}",
+            "reason": "statement_scope_retracted",
+            "detail": (
+                f"这一趟按 `defect_scope={scope}` 记了一行撤回（{vid}）：V 说缺陷不在"
+                "命题层 ⇒ 闸的 2b 出路可达，B 收录不再被 "
+                "`statement_scope_fault_unamended` 拒。没有问模型、没有改签块；"
+                "这一行轴为空（它不是 clean / fault 判定，不改变连续次数）。"),
+            "review_write": {
+                "written": True, "rolled_back": False, "deferred_to": "filing:B",
+                "manuscript_signed": True, "filed": "not_read_by_v",
+                "already_signed": True, "ledger_row": True,
+                "reason": (f"撤回归类：编号台账多了一行 `defect_scope={scope}` 的声明"
+                           "（不是重判、不是发新签）"),
+            },
+            "sign_issuance": issuance,
+            "statement_scope_gate": post_gate,
+        }
+
     def _verify_proof_locked(self, statement_id: str = "", proof_text: str = "",
                              readonly_facts: str = "", proof_no: Any = 1,
                              proof_manuscript: str = "",
@@ -2317,6 +2700,42 @@ class AgentV:
 
             signed_row = _ledger_row_for_sha(self.workspace_root, sid, _PR.proof_sha(text))
             signed_id = str(signed_row.get("verification_id") or "")
+            # ---- 2026-12-09（069）：稿上已签 ≠ 这一签已经记在这个号名下 -------------
+            #
+            # 现场：稿头写着「已签=true；连续=3/3；正文sha=ab82ef…」，而这一版的三票
+            # 住在 `verifications/pending/<sha>.jsonl`（命题还没在册时审的），编号台账
+            # 只有更早的两行。归前这里直接回 already_signed（零行、verification_id=""）
+            # ⇒ 编号台账永远拿不到"这一版 3/3"的行。现在先按正文 sha 找 pending 那一签：
+            # 找得到、认得领、签得住 ⇒ 按号记一行（不是重判）；找不到 ⇒ 仍 already_signed
+            # （不凭稿上那一行字造台账行 —— 块只是渲染视图）。
+            if not signed_id:
+                _claimed = self._claim_signed_for_statement(
+                    sid=sid, no=no, text=text, manuscript=manuscript_rel,
+                    block=_sign_block, defect_scope=defect_scope)
+                if _claimed is not None:
+                    out.update(_claimed)
+                    self._emit(f"verify_proof({sid})：稿上那一签没有编号台账覆盖行 —— "
+                               + ("按号记账并认领 pending 那一签"
+                                  if _claimed.get("reason") == "sign_claimed"
+                                  else str(_claimed.get("detail") or "没查成")[:120]))
+                    return out
+            # ---- 2026-12-09（069）：撤回命题层归类不被「稿上已签」挡住（闸的 2b）-----
+            #
+            # 闸的 2b 出路原文是「这次送审自己带 `defect_scope=proof|style` 就是撤回
+            # 信号」，而 `verify_proof` 在稿上已签处先短接 ⇒ 命题已签那一档根本走不到
+            # 闸。现在这一档照落一行撤回声明（轴留空：它不是 clean / fault 判定，不改
+            # 连续次数、不制造签后 fault），签块一个字节都不动。
+            _scope_here = _retracting_scope(defect_scope)
+            if _scope_here:
+                _retracted = self._retract_statement_scope(
+                    sid=sid, no=no, text=text, manuscript=manuscript_rel,
+                    block=_sign_block, signed_row=signed_row,
+                    defect_scope=_scope_here)
+                if _retracted is not None:
+                    out.update(_retracted)
+                    self._emit(f"verify_proof({sid})：稿上已签，按 defect_scope="
+                               f"{_scope_here} 记一行撤回归类（闸的 2b）")
+                    return out
             _deps = _DS.parse_dependency_section(manuscript_raw)
             _cited = _cited_manuscripts(self.workspace_root, _deps.get("rows") or [], store=self.store)
             citations, citations_problem = _citation_material(
