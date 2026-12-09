@@ -694,10 +694,40 @@ EXPERIMENT_FILE_MISSING = "mapping_experiment_file_missing"
 #:   不是 warning；"还在写、还没送审"由 `reviewed` 那一格逐行说明，不由门装看不见）。
 LOAD_BEARING_EVIDENCE_MISSING = "mapping_load_bearing_evidence_missing"
 LOAD_BEARING_UNSIGNED = "mapping_load_bearing_unsigned"
+
+#: 第五条（2026-12-09 TWO-POINTERS）：一条命题那一行上的两个指针必须同版。
+#:
+#: `statements` 那一行有两个互不校验的版本指针：
+#:
+#: 1. `proof_text` / `proof_sha256`（V 的签跟着它走）；
+#: 2. `manuscripts[证明号]`（对应表、附录、「Proof manuscripts」表跟着它走）。
+#:
+#: 两者可以指不同版本的正文，而此前没有任何判据要求它们同版 —— 069 是
+#: text 指 F 版、path 指 B 版；120 是 text 指被驳回的 F 版、path 指只签了 1/3 的
+#: B 版。这一条判据只问一件事：那一份稿的 `## 证明` 正文 sha 是否等于台账那一行的
+#: `proof_sha256`（同一把尺：`proofregistry.proof_sha`）；不等就红，并在 detail 里
+#: 点名「哪一版没签」（两版各自的 `review_standing` 读数）。
+#:
+#: 合法的例外只有一种：这一版确实没有稿，且台账那一行显式写了原因
+#: （:data:`MANUSCRIPT_ABSENT_REASON_FIELD`，`{证明号: 原因}`）。没有原因的"没稿"
+#: 不是例外，是同一处断裂的另一种形态（对应表会指空，读者无从知道该信哪一版）。
+TWO_POINTER_SPLIT = "mapping_two_pointer_split"
 EVIDENCE_KINDS: tuple[str, ...] = (
     PROOF_FILE_MISSING, EXPERIMENT_FILE_MISSING,
-    LOAD_BEARING_EVIDENCE_MISSING, LOAD_BEARING_UNSIGNED,
+    LOAD_BEARING_EVIDENCE_MISSING, LOAD_BEARING_UNSIGNED, TWO_POINTER_SPLIT,
 )
+
+#: 「这一版确实没有稿」的显式声明（读侧约定，2026-12-09 TWO-POINTERS）。
+#:
+#: 形状：`{证明号: 原因}`，例如 `{"1": "这一版只有 F 的内联正文，B 稿还没收录"}`。
+#: 原因必须非空：空串不是声明，是一条没写理由的缺稿。它只解除
+#: :data:`TWO_POINTER_SPLIT` 这一条判据；承重命题「必须有稿」那一条
+#: （`mapping_load_bearing_evidence_missing`）仍按原口径判，不被它覆盖。
+#:
+#: 为什么放在命题行上而不是另开一张表：这一格与 `manuscripts` / `manuscript_sha256`
+#: 同轴（都是"第几号证明的稿"），放在同一行才能被同一次读看到；另开一张表会让
+#: "这一版有没有稿"又变成两个落点。
+MANUSCRIPT_ABSENT_REASON_FIELD = "manuscript_absent_reason"
 
 #: 稿的字节 sha 那一格（与 `evidence_sha256` 的"正文 sha"分家；见 `Row` 的注释）。
 #:
@@ -2349,12 +2379,68 @@ def _review_ledger_of(resolved: Mapping[str, Any], states: Mapping[str, str]) ->
     return str(states.get(str(resolved.get("row_id")), REVIEW_LEDGER_UNREADABLE))
 
 
+def _review_standings(ledger_root: str | Path, rows: Iterable[Row],
+                      ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None,
+                      states: Mapping[str, str]
+                      ) -> dict[tuple[str, int], dict[str, Any]]:
+    """这批论文行各自那一号证明的 `review_standing`（按 (命题号, 证明号) 归并）。
+
+    只在审校台账确实在（`REVIEW_LEDGER_PRESENT`）时读：台账不在时 `reviewed_cell`
+    的「未审」那一档已经有结论，再读一次只会把同一件事说两遍。读的是台账那一行
+    这一号证明的现行正文（`V.proof_text_of`），与 V 签同一把尺。
+
+    三态：读不出来（台账坏行 / 正文取不到）的行不放进表里，调用方拿到 `None`
+    就走 `reviewed_cell` 原来的判据 —— "没查成"不是"判过没通过"，不在这里替 V 下结论。
+    """
+    out: dict[tuple[str, int], dict[str, Any]] = {}
+    for row in rows:
+        resolved = resolve_ledger_id(row.ledger_id, ledger)
+        if not resolved["ok"] or str(resolved.get("table")) != "statements":
+            continue
+        sid = str(resolved["row_id"])
+        if str(states.get(sid) or "") != REVIEW_LEDGER_PRESENT:
+            continue
+        no = _int_or_none(row.proof_no)
+        if no is None:
+            continue
+        key = (sid, int(no))
+        if key in out:
+            continue
+        target = ledger_row(ledger, "statements", sid)
+        if not isinstance(target, Mapping):
+            continue
+        try:
+            text = V.proof_text_of(dict(target), int(no))
+        except Exception:  # noqa: BLE001 —— 正文取不到 = 这一格没查成，不折成"判过"
+            continue
+        if not str(text or "").strip():
+            continue
+        try:
+            out[key] = V.review_standing(ledger_root, statement_id=sid,
+                                         proof_text=str(text), proof_no=int(no))
+        except Exception:  # noqa: BLE001 —— 同上：没查成就不覆盖旧判据
+            continue
+    return out
+
+
+
 def reviewed_cell(ledger_row: Mapping[str, Any] | None, proof_no: Any, *,
-                  review_ledger: str) -> str:
+                  review_ledger: str,
+                  standing: Mapping[str, Any] | None = None) -> str:
     """V 签没签 + 判决原话（`reviewed` 那一格的四档）。
 
     `review_ledger` 是这条命题那份审校台账 `verifications/<命题号>.jsonl` 的三态
     （`REVIEW_LEDGER_STATES`），由调用点现读一遍传进来 —— 渲染函数不自己读盘。
+
+    `standing` 是调用点现读的 :func:`verifications.review_standing` 读数（可选）：
+    给了它，就只认"盖住这一版正文的最近那一签"。改前这一格只读
+    `bits.evidence.reviewed_by_proof[证明号]`，那是写侧留下的布尔：120 的现场是
+    `reviewed_by_proof[1]=True` / `reviewed_sha_by_proof[1]=ce8153`，而同一份正文上
+    更晚的一签判了「有毛病」（`review_standing=rejected`）—— 旧布尔照旧把它印成
+    「已签」，等于拿更早那一签给现在这一版背书。`standing` 说 `rejected` 时这一格
+    落「未通过」；其余状态不覆盖旧判据（老台账行没记 `proof_sha256` 时
+    `review_standing` 会读成 `stale`，那是"这一版没被读到"而不是"判过没通过"，
+    拿它否决会让所有老表的「已签」一起翻掉）。
 
     四档（「应该分：已签/未通过/未审/未读到」）：
 
@@ -2387,6 +2473,17 @@ def reviewed_cell(ledger_row: Mapping[str, Any] | None, proof_no: Any, *,
     no = _int_or_none(proof_no)
     if no is None or str(review_ledger) not in REVIEW_LEDGER_STATES:
         return LEDGER_CELL_UNREADABLE
+    if isinstance(standing, Mapping) and standing:
+        # 最近那一签说「有毛病」⇒ 这一版不是已签。改为只覆盖这一档：`stale` /
+        # `unsigned` 说的是"这一版没被读到"（老台账行常缺 proof_sha256），
+        # 拿它们否决会让存量表的「已签」整片翻掉，不是本判据要治的形态。
+        if str(standing.get("state") or "") == "rejected":
+            return REVIEWED_NOT_PASSED
+        if str(standing.get("state") or "") == "signed":
+            told = (str(standing.get("verdict") or "").strip()
+                    or str(_reviewed_by_of(ledger_row).get("verdict") or "").strip())
+            return REVIEWED_SIGNED_TEMPLATE.format(
+                verdict=told or LEDGER_CELL_UNREADABLE)
     per = EB.reviewed_by_proof(ledger_row)
     sha_by = EB.reviewed_sha_by_proof(ledger_row)
     body_sha = _proof_body_sha_of(ledger_row, int(no))
@@ -2426,12 +2523,17 @@ def reviewed_cell(ledger_row: Mapping[str, Any] | None, proof_no: Any, *,
 
 
 def ledger_cells(ledger_row: Mapping[str, Any] | None, proof_no: Any, *,
-                 review_ledger: str, table: str = "statements") -> dict[str, str]:
+                 review_ledger: str, table: str = "statements",
+                 standing: Mapping[str, Any] | None = None) -> dict[str, str]:
     """一行的台账格（ledger_kind / reviewed / optimized / proof_source）。
 
     `table` 是这一行的 `ledger_id` 解析到哪张台账表：`experiments` 那几行没有 `kind`、
     也不走 V 的审校链 ⇒ 四格统一记 :data:`EXPERIMENT_LEDGER_CELL`（"不适用"），
     不折成「未读到」（那说的是"这一格没查成"，而实验行这一格本来就没有）。
+
+    `standing` 是调用点现读的这一号证明的 `review_standing`（可选，口径见
+    :func:`reviewed_cell`）：只用来把"更晚那一签判了有毛病"折成「未通过」，
+    不让 `bits` 里的旧布尔继续冒充现在这一版的签。
     """
     if str(table or "") == "experiments":
         return {LEDGER_KIND_FIELD: EXPERIMENT_LEDGER_CELL,
@@ -2440,7 +2542,8 @@ def ledger_cells(ledger_row: Mapping[str, Any] | None, proof_no: Any, *,
                 PROOF_SOURCE_FIELD: EXPERIMENT_LEDGER_CELL}
     return {LEDGER_KIND_FIELD: ledger_kind_cell(ledger_row),
             REVIEWED_FIELD: reviewed_cell(ledger_row, proof_no,
-                                          review_ledger=review_ledger),
+                                          review_ledger=review_ledger,
+                                          standing=standing),
             OPTIMIZED_FIELD: optimized_cell(ledger_row, proof_no),
             PROOF_SOURCE_FIELD: ledger_source_cell(ledger_row)}
 
@@ -2489,13 +2592,18 @@ def fill_ledger_cells(ledger_root: str | Path,
     known = ledger if ledger is not None else read_ledger_tables(ledger_root)
     items = list(rows)
     states = _review_ledger_states(ledger_root, items, known)
+    # 这一号证明的最近一签（可选；只用于把"更晚那一签判了有毛病"折成「未通过」，
+    # 见 `reviewed_cell` 的 `standing` 那一档）。
+    standings = _review_standings(ledger_root, items, known, states)
     out: list[Row] = []
     for row in items:
         resolved = resolve_ledger_id(row.ledger_id, known)
         target = (ledger_row(known, str(resolved["table"]), str(resolved["row_id"]))
                   if resolved["ok"] else None)
+        key = (str(resolved.get("row_id") or ""), int(row.proof_no))
         cells = ledger_cells(target, row.proof_no,
                              review_ledger=_review_ledger_of(resolved, states),
+                             standing=standings.get(key),
                              table=str(resolved["table"]) if resolved["ok"] else "statements")
         # `stmt_id`（R7）：命题行的台账号由这一次现读给出 —— 与 `ledger_kind` 同一档
         # （写侧按台账现读现填，G 手填的值会被盖掉）。非命题行没有"层号 ↔ 台账号"
@@ -2598,6 +2706,267 @@ def proof_evidence_reading(ledger_row: Mapping[str, Any] | None, proof_no: Any,
             out["file_body_sha256"] = str(V._sign_sha(text) or "").strip().lower()
             out["sha_drift"] = bool(body and out["file_body_sha256"]
                                     and body != out["file_body_sha256"])
+    return out
+
+
+def _manuscript_absence_reason(ledger_row: Mapping[str, Any] | None, proof_no: int) -> str:
+    """这一版有没有显式的「没稿」声明（`MANUSCRIPT_ABSENT_REASON_FIELD`）⇒ 原因原话。
+
+    空串 = 没声明，或声明了但原因是空的 —— 两者都不是合法例外：没有原因的缺稿
+    与"两版不一致"一样，都是读者无从知道该信哪一版的形态。
+    """
+    if not isinstance(ledger_row, Mapping):
+        return ""
+    raw = ledger_row.get(MANUSCRIPT_ABSENT_REASON_FIELD)
+    if not isinstance(raw, Mapping):
+        return ""
+    value = raw.get(str(int(proof_no)))
+    if value is None:
+        value = raw.get(int(proof_no))
+    if isinstance(value, Mapping):
+        value = value.get("reason")
+    return str(value or "").strip()
+
+
+def _standing_summary(reading: Mapping[str, Any] | None) -> dict[str, Any]:
+    """`review_standing` 的摘要（`evidence_status` 对外只留定位与判定用的那几格）。"""
+    one = reading if isinstance(reading, Mapping) else {}
+    return {
+        "checked": bool(one.get("checked")),
+        "state": str(one.get("state") or ""),
+        "sha": str(one.get("sha") or ""),
+        "ok": bool(one.get("ok")),
+        "verdict": str(one.get("verdict") or ""),
+        "streak": int(one.get("streak") or 0),
+        "need": int(one.get("need") or 0),
+        "streak_ok": bool(one.get("streak_ok")),
+        "verification_id": str(one.get("verification_id") or ""),
+        "superseded": [dict(x) for x in (one.get("superseded") or ())
+                       if isinstance(x, Mapping)],
+        "why": str(one.get("why") or ""),
+    }
+
+
+def two_pointer_reading(ledger_row: Mapping[str, Any] | None, proof_no: Any,
+                        workspace_root: str | Path, *,
+                        statement_id: str = "") -> dict[str, Any]:
+    """一条命题那一行上的两个版本指针同不同版（纯读；判据在 :func:`_two_pointer_problems`）。
+
+    两个指针（2026-12-09 TWO-POINTERS）：
+
+    - `proof_text` / `proof_sha256`：V 的签跟着它走；
+    - `manuscripts[证明号]`：对应表、附录、「Proof manuscripts」表跟着它走。
+
+    本函数把两边各读一遍，并用同一把尺（`proofregistry.proof_sha`，与 V 签同一把）
+    比它们的正文 sha。三种合法结局与两种不合法的分开记：
+
+    - `same`：两个 sha 相等 ⇒ 同版（签是对的这一版的）；
+    - `declared`：没有 `manuscripts[证明号]`，而台账那一行显式写了原因
+      （:data:`MANUSCRIPT_ABSENT_REASON_FIELD`）⇒ 合法例外；
+    - `missing`：没有稿、也没有声明 ⇒ 红（这一版到底有没有稿，读者无从知道）；
+    - `split`：稿在、但它的 `## 证明` 正文与 `proof_sha256` 不同 ⇒ 红；
+    - `unreadable`：台账行 / 证明号 / 稿记录读不出来 ⇒ 没查成（不折成红或绿）。
+
+    每一版各自的 `review_standing` 也一并读出（`canonical` / `manuscript` 两格），
+    所以 detail 能逐字点名"哪一版没签"：069 是 canonical 签了、manuscript 那一版
+    是 `stale`；120 是 canonical 被判 `rejected`、manuscript 只 `holding`。
+    返回键：`checked` / `state` / `proof_no` / `canonical_sha` / `canonical_source` /
+    `canonical_text_sha` / `canonical_stored_sha` / `manuscript_rel` /
+    `manuscript_body_sha` / `manuscript_state` / `declared_reason` /
+    `canonical` / `manuscript` / `unsigned` / `why`。
+    """
+    out: dict[str, Any] = {
+        "checked": False, "state": "unreadable", "proof_no": 0,
+        "canonical_sha": "", "canonical_source": "",
+        "canonical_text_sha": "", "canonical_stored_sha": "",
+        "manuscript_rel": "", "manuscript_body_sha": "", "manuscript_state": "outside",
+        "declared_reason": "",
+        "canonical": _standing_summary(None),
+        "manuscript": _standing_summary(None),
+        "unsigned": [], "why": "",
+    }
+    if not isinstance(ledger_row, Mapping):
+        out["why"] = "台账里没有这一行 ⇒ 两个指针都读不到（没查成，不是不同版）"
+        return out
+    no = _int_or_none(proof_no)
+    if no is None or int(no) < 1:
+        out["why"] = f"证明号读不出（收到 {proof_no!r}）⇒ 两个指针查不了"
+        return out
+    no = int(no)
+    out["proof_no"] = no
+    from . import manuscriptpaths as MPP   # 惰性：稿记录的唯一读口
+
+    root = Path(workspace_root)
+    sid = str(statement_id or ledger_row.get("stmt_id") or "").strip()
+    stored_sha = str(ledger_row.get("proof_sha256") or "").strip().lower()
+    try:
+        text = str(V.proof_text_of(dict(ledger_row), no) or "")
+    except Exception:  # noqa: BLE001 —— 正文取不到 = 这一版没读到（三态）
+        text = ""
+    text_sha = str(_proof_body_sha_of(ledger_row, no) or "").strip().lower()
+    canonical_sha = stored_sha or text_sha
+    out.update(canonical_stored_sha=stored_sha, canonical_text_sha=text_sha,
+               canonical_sha=canonical_sha,
+               canonical_source=("proof_sha256" if stored_sha
+                                 else ("proof_text" if text_sha else "")))
+    rec = MPP.recorded_manuscript(ledger_row, no, root)
+    if not rec.get("checked"):
+        out["why"] = (f"这一行的稿记录读不出来（{rec.get('why') or '坏形状'}）⇒ "
+                      "两个指针没查成（不是「不同版」）")
+        return out
+    rel = str(rec.get("path") or "")
+    out.update(manuscript_rel=rel,
+               manuscript_state=str(rec.get("path_state") or "outside"))
+    # ---- 没有稿：声明过就是合法例外，没声明就是红 ------------------------------
+    if not rec.get("recorded"):
+        reason = _manuscript_absence_reason(ledger_row, no)
+        out["declared_reason"] = reason
+        out["checked"] = True
+        if reason:
+            out.update(state="declared",
+                       why=(f"这一版没有 `manuscripts[{no}]`，台账显式声明了原因：{reason}"))
+        else:
+            out.update(state="missing",
+                       why=(f"这一版没有 `manuscripts[{no}]`，台账也没有声明"
+                            f" `{MANUSCRIPT_ABSENT_REASON_FIELD}[{no}]` 的原因 ⇒ "
+                            "两个指针里稿那一侧指空（这一版到底有没有稿，读者无从知道）"))
+        out["canonical"] = _standing_summary(
+            V.review_standing(root, statement_id=sid, proof_text=text, proof_no=no)
+            if text.strip() else None)
+        out["unsigned"] = ([{"version": "canonical", "sha": canonical_sha,
+                             "state": out["canonical"]["state"]}]
+                           if out["canonical"]["state"] in
+                           ("rejected", "stale", "unsigned", "holding") else [])
+        return out
+    got = _read_proof_body_section(root, rel)
+    out["manuscript_state"] = str(got.get("state") or "unreadable")
+    if str(got.get("state")) != "present":
+        out["checked"] = bool(got.get("checked"))
+        out["why"] = (f"稿 `{rel}` 的 `## 证明` 读不出来（{got.get('why') or '没有这一节'}）"
+                      " ⇒ 两个指针没查成（不是「同版」）")
+        return out
+    ms_text = str(got.get("text") or "")
+    ms_sha = str(V._sign_sha(ms_text) or "").strip().lower()
+    out["manuscript_body_sha"] = ms_sha
+    out["checked"] = True
+    same = bool(canonical_sha and ms_sha and canonical_sha == ms_sha)
+    out["canonical"] = _standing_summary(
+        V.review_standing(root, statement_id=sid, proof_text=text, proof_no=no)
+        if text.strip() else None)
+    out["manuscript"] = _standing_summary(
+        V.review_standing(root, statement_id=sid, proof_text=ms_text, proof_no=no))
+    if same:
+        out.update(state="same",
+                   why=(f"`proof_sha256` 与 `manuscripts[{no}]`（{rel}）的 `## 证明` "
+                        f"正文 sha 相同（{canonical_sha[:12]}…）⇒ 两个指针同版"))
+        if out["canonical"]["state"] in ("rejected", "stale", "unsigned", "holding"):
+            out["unsigned"] = [{"version": "both", "sha": canonical_sha,
+                                "state": out["canonical"]["state"]}]
+        return out
+    # ---- 不同版：点名哪一版没签 ----------------------------------------------
+    versions = [
+        {"version": "canonical", "sha": canonical_sha,
+         "state": out["canonical"]["state"]},
+        {"version": "manuscript", "sha": ms_sha,
+         "state": out["manuscript"]["state"], "rel": rel},
+    ]
+    # 「没签」只点 rejected / stale / unsigned / holding 这四档；`unreadable` 是
+    # "这一格没查成"，不许被说成"没签"（三态纪律）。两版都 signed 时它也空。
+    out["unsigned"] = [one for one in versions
+                       if one["state"] in ("rejected", "stale", "unsigned", "holding")]
+    unread = [one for one in versions if one["state"] == "unreadable"]
+    described = "；".join(
+        f"{one['version']}（sha {str(one['sha'])[:12] or '空'}…，"
+        f"{one['state'] or '未读到'}）" for one in versions)
+    tail = (" ⇒ 没签的是 " + "、".join(one["version"] for one in out["unsigned"])
+            if out["unsigned"] else " ⇒ 两版都签了，但签的不是同一版")
+    if unread and not out["unsigned"]:
+        tail = (" ⇒ 至少一版的签没读成（"
+                + "、".join(one["version"] for one in unread) + "，不是「没签」）")
+    out.update(state="split",
+               why=(f"两个指针不同版：台账 `proof_sha256`={canonical_sha[:12] or '空'}…，"
+                    f"`manuscripts[{no}]`={rel} 的 `## 证明` 正文={ms_sha[:12] or '空'}…；"
+                    f"两版各自的签读数：{described}" + tail))
+    return out
+
+
+def _read_proof_body_section(root: str | Path, rel: str) -> dict[str, Any]:
+    """读一份稿的 `## 证明`（转发 `depsection.read_proof_body`；模块内唯一读点）。
+
+    单独起一个薄名只是为了把 import 收在一处：本模块顶层已经在多个地方用
+    `depsection` 的另一个函数，但稿面这一格只在两个指针的读数里用到。
+    """
+    from . import depsection as _DS
+
+    return _DS.read_proof_body(root, rel)
+
+
+def evidence_status(project_root: str | Path, *, workspace_root: str | Path | None = None,
+                    statement_id: Any = "", proof_no: Any = None,
+                    ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None = None
+                    ) -> dict[str, Any]:
+    """一条命题某一号证明的「稿 / 正文 / 签」是不是同一版（G 的读数；纯读）。
+
+    业主 2026-12-09 的裁定（TWO-POINTERS）：G 要能看见"这一条命题的稿 / 正文 / 签
+    是否同版"。这一格把三样摆在一起：
+
+    - `canonical`：台账那一行的 `proof_text` / `proof_sha256`，以及盖住这一版的
+      最近一签（`review_standing`：`state` / `verdict` / `streak` / `need` /
+      `superseded[]`）；
+    - `manuscript`：`manuscripts[证明号]` 指的那份稿、它的 `## 证明` 正文 sha，
+      以及那一版自己的签读数（同一把尺）；
+    - `same_version` / `unsigned`：两版同不同版；不同版时哪几版没签
+      （`two_pointer_reading` 的原话）。
+
+    另带 `review`：整条命题的逐条证明汇总（`statement_review_reading`：每条证明
+    各自的 `state` / `streak` / `superseded`），供"这条命题一共有几条路径、哪条签了"
+    一问使用。三态：`checked=False` 是没查成（命题号解析不到 / 台账行读不到 /
+    稿记录读不出来），不是"同版"，也不是"不同版"。
+    """
+    project = Path(project_root)
+    workspace = Path(workspace_root) if workspace_root is not None else project
+    out: dict[str, Any] = {
+        "checked": False, "statement_id": "", "proof_no": 0,
+        "same_version": False, "state": "unreadable",
+        "two_pointer": {}, "canonical": {}, "manuscript": {}, "unsigned": [],
+        "review": {}, "why": "",
+    }
+    ledger = ledger if ledger is not None else read_ledger_tables(workspace)
+    raw = str(statement_id or "").strip()
+    if raw and ":" not in raw:
+        raw = f"stmt:{raw}"
+    resolved = resolve_ledger_id(raw, ledger)
+    if not raw or not resolved["ok"] or str(resolved.get("table")) != "statements":
+        out["why"] = (f"`statement_id` = {statement_id!r} 在台账里解析不到："
+                      f"{resolved.get('reason') or '不是 statements 行'} ⇒ 这一格没查成")
+        return out
+    sid = str(resolved["row_id"])
+    out["statement_id"] = sid
+    row = statement_by_id(ledger, sid)
+    if not isinstance(row, Mapping):
+        out["why"] = f"台账 `statements` 里没有 stmt:{sid} ⇒ 这一格没查成"
+        return out
+    no = _int_or_none(proof_no if proof_no is not None else resolved.get("proof_no"))
+    if no is None or int(no) < 1:
+        out["why"] = f"证明号读不出（收到 {proof_no!r}）⇒ 这一格没查成"
+        return out
+    out["proof_no"] = int(no)
+    out["review"] = V.statement_review_reading(workspace, dict(row))
+    tp = two_pointer_reading(row, int(no), workspace, statement_id=sid)
+    out["two_pointer"] = dict(tp)
+    out["checked"] = bool(tp.get("checked"))
+    out["state"] = str(tp.get("state") or "unreadable")
+    out["same_version"] = bool(out["state"] == "same")
+    out["canonical"] = dict(tp.get("canonical") or {})
+    out["manuscript"] = {
+        **dict(tp.get("manuscript") or {}),
+        "rel": str(tp.get("manuscript_rel") or ""),
+        "body_sha256": str(tp.get("manuscript_body_sha") or ""),
+        "rel_state": str(tp.get("manuscript_state") or ""),
+        "declared_reason": str(tp.get("declared_reason") or ""),
+    }
+    out["unsigned"] = list(tp.get("unsigned") or ())
+    out["why"] = str(tp.get("why") or "")
     return out
 
 
@@ -5777,6 +6146,87 @@ def _proof_index_problems(rows: Sequence[Row],
     return out
 
 
+def _two_pointer_problems(rows: Sequence[Row],
+                          ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None,
+                          workspace: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """两个版本指针必须同版：把 `two_pointer_reading` 的坏结局折成拦门问题。
+
+    只对「承重行 + 手稿通道」判：
+
+    - 非承重行（例子 / 实验 / 定义）没有"印成定理、签要盖住它"这项义务，不在这里要求；
+    - 证明通道非空（数值 / 形式化）的行，它的证明不是一份手稿稿，证据义务由凭据格
+      那一族判（与 `_proof_index_problems` 同一条边界）；
+    - 承重义务本身判不了（台账 `kind` 读不到 / 行解析不到）⇒ 不折（三态：没查成不是
+      不同版），那些行已由 `mapping_unresolvable` / `load_bearing.unreadable` 看得见。
+
+    `same` 与 `declared` 是绿：后者是台账显式声明"这一版确实没有稿，原因=…"。
+    `split` / `missing` 各折一条 :data:`TWO_POINTER_SPLIT`；`unreadable` 不折成问题
+    （它在读数里可见，但"没查成"不替读者下"不同版"的结论）。
+
+    返回 `(读数, problems)`：读数是 `mapping_reading` 顶层的 `two_pointers`，
+    `problems` 交给它并进 `problems`（⇒ `agent_h.mapping_judge` 按 blocker 判）。
+    """
+    reading: dict[str, Any] = {"checked": True, "rows": 0, "same": 0,
+                               "split": [], "declared": [], "missing": [],
+                               "unreadable": [], "items": [], "why": ""}
+    problems: list[dict[str, Any]] = []
+    for row in rows:
+        resolved = resolve_ledger_id(row.ledger_id, ledger)
+        if not resolved["ok"] or str(resolved.get("table")) != "statements":
+            continue
+        if not is_load_bearing_row(row):
+            continue
+        try:
+            want = load_bearing_evidence_required(row, ledger)
+        except Exception:  # noqa: BLE001 —— 义务判不了 ⇒ 不折（没查成不是不同版）
+            continue
+        if not want.get("checked") or not want.get("required"):
+            continue
+        sid = str(resolved["row_id"])
+        target = statement_by_id(ledger, sid)
+        if not isinstance(target, Mapping):
+            continue
+        tp = two_pointer_reading(target, row.proof_no, workspace, statement_id=sid)
+        item = {"label": str(row.label), "ledger_id": str(row.ledger_id),
+                "proof_no": int(row.proof_no), "state": str(tp.get("state") or ""),
+                "canonical_sha": str(tp.get("canonical_sha") or ""),
+                "manuscript_rel": str(tp.get("manuscript_rel") or ""),
+                "manuscript_body_sha": str(tp.get("manuscript_body_sha") or ""),
+                "unsigned": list(tp.get("unsigned") or ()),
+                "why": str(tp.get("why") or "")}
+        reading["items"].append(item)
+        reading["rows"] += 1
+        state = str(tp.get("state") or "")
+        if state == "same":
+            reading["same"] += 1
+            continue
+        if state == "declared":
+            reading["declared"].append(item)
+            continue
+        if state == "unreadable":
+            reading["unreadable"].append(item)
+            continue
+        reading["split" if state == "split" else "missing"].append(item)
+        problems.append(_problem(
+            TWO_POINTER_SPLIT,
+            f"论文里 label={row.label!r} 的 `{row.ledger_id}` 第 {row.proof_no} 条证明"
+            f"两个版本指针对不上：{tp.get('why') or '两版不同'}"
+            f"（修法见 `doc.evidence_status`；确属没有稿时在台账那一行写 "
+            f"`{MANUSCRIPT_ABSENT_REASON_FIELD}[{int(row.proof_no)}]` 的原因）",
+            label=row.label, where=MAPPING_JSON_NAME))
+    notes: list[str] = []
+    if reading["split"]:
+        notes.append("两个指针不同版 " + str(len(reading["split"])) + " 条（"
+                     + "、".join(f"{it['label']} → {it['ledger_id']}"
+                                 for it in reading["split"]) + "）")
+    if reading["missing"]:
+        notes.append("没有稿也没有显式声明 " + str(len(reading["missing"])) + " 条（"
+                     + "、".join(f"{it['label']} → {it['ledger_id']}"
+                                 for it in reading["missing"]) + "）")
+    reading["why"] = "；".join(notes)
+    return reading, problems
+
+
 def _unsigned_reading_problems(problems: Sequence[Mapping[str, Any]],
                                unsigned: Mapping[str, Any],
                                rows: Sequence[Row],
@@ -6160,6 +6610,15 @@ def mapping_cells(project_root: str | Path, *,
       正文 sha，与 V 签同一把尺），与表里抄的值不符时由 `NT.evidence_index_problems`
       报"抄来的数与盘上不符"。
 
+    ## `evidence_status`（2026-12-09 TWO-POINTERS）
+
+    返回值里还带一格 `evidence_status`（`papermapping.evidence_status` 的同一份）：
+    这一条命题某一号证明的 `proof_text` / `proof_sha256` 与 `manuscripts[证明号]`
+    那一份稿的 `## 证明` 是否同版，以及两版各自的 `review_standing`（最近一签 /
+    `streak` / `need` / `superseded[]`）。它在认对应表那一行之前就取，所以这一条
+    还没有行时也看得到；判红由 `mapping_reading` 的 `mapping_two_pointer_split`
+    负责，不在这里。
+
     ## 认行的三种写法
 
     `statement_id` 收裸号（`000004`）、`stmt:000004`、以及带证明号的 `stmt:000004#p2`；
@@ -6177,6 +6636,15 @@ def mapping_cells(project_root: str | Path, *,
                            "load_bearing_gaps": {"checked": False, "rows": 0, "gaps": [],
                                                  "complete": 0, "unreadable": [],
                                                  "why": ""},
+                           #: 这一条命题某一号证明的「稿 / 正文 / 签」读数（2026-12-09
+                           #: TWO-POINTERS）：`evidence_status` 的同一份（同版 /
+                           #: 哪一版没签 / 两版各自的 `review_standing`）。它在认行之前
+                           #: 就取，所以即使这一条在对应表里还没有行，G 也看得到。
+                           "evidence_status": {"checked": False, "statement_id": "",
+                                               "proof_no": 0, "same_version": False,
+                                               "state": "unreadable", "two_pointer": {},
+                                               "canonical": {}, "manuscript": {},
+                                               "unsigned": [], "review": {}, "why": ""},
                            "note": ""}
     problems: list[dict[str, Any]] = out["problems"]
 
@@ -6244,6 +6712,11 @@ def mapping_cells(project_root: str | Path, *,
     if want_no < 1:
         whole(f"`proof_no` 必须是 1 起的整数（1 = canonical），收到 {proof_no!r}")
         return out
+    # 稿 / 正文 / 签是不是同一版（在认对应表那一行之前取：这一条若还没登记行，
+    # G 仍然拿得到"两版各签了什么"；它不是"这一行齐了"的读数，见 `evidence_status`）。
+    out["evidence_status"] = evidence_status(
+        project, workspace_root=workspace, statement_id=sid, proof_no=want_no,
+        ledger=ledger)
     statement_raw = ledger_row(ledger, "statements", sid)
     if not isinstance(statement_raw, Mapping):
         whole(f"台账 `statements` 里没有 stmt:{sid} ⇒ 这一条命题没在册")
@@ -6566,7 +7039,9 @@ def _stray_mapping_copies(project: Path, workspace: Path) -> list[Path]:
 
 def ledger_cells_reading(rows: Iterable[Row],
                          ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None, *,
-                         review_states: Mapping[str, str]) -> dict[str, Any]:
+                         review_states: Mapping[str, str],
+                         standings: Mapping[tuple[str, int], Mapping[str, Any]] | None = None
+                         ) -> dict[str, Any]:
     """盘上那张表的两格与台账现在的读数逐行比一遍（纯读，不写盘、也不拦门）。
 
     三种结局分开记（三态纪律）：
@@ -6590,8 +7065,10 @@ def ledger_cells_reading(rows: Iterable[Row],
         resolved = resolve_ledger_id(row.ledger_id, ledger)
         target = (ledger_row(ledger, str(resolved["table"]), str(resolved["row_id"]))
                   if resolved["ok"] else None)
+        key = (str(resolved.get("row_id") or ""), int(row.proof_no))
         want_all = ledger_cells(target, row.proof_no,
                                 review_ledger=_review_ledger_of(resolved, review_states),
+                                standing=(standings or {}).get(key),
                                 table=(str(resolved["table"]) if resolved["ok"]
                                        else "statements"))
         # 这一档数的是「那两格」（`ledger_kind` / `reviewed`）：`want_all` 还带
@@ -6614,7 +7091,8 @@ def ledger_cells_reading(rows: Iterable[Row],
 
 def kind_gap_reading(rows: Iterable[Row],
                      ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None, *,
-                     review_states: Mapping[str, str]
+                     review_states: Mapping[str, str],
+                     standings: Mapping[tuple[str, int], Mapping[str, Any]] | None = None
                      ) -> tuple[dict[str, Any], dict[str, Any]]:
     """落差读数：论文说定理 / 台账说猜想，以及论文排成定理 / V 没签。
 
@@ -6652,8 +7130,10 @@ def kind_gap_reading(rows: Iterable[Row],
         resolved = resolve_ledger_id(row.ledger_id, ledger)
         target = (ledger_row(ledger, str(resolved["table"]), str(resolved["row_id"]))
                   if resolved["ok"] else None)
+        key = (str(resolved.get("row_id") or ""), int(row.proof_no))
         cells = ledger_cells(target, row.proof_no,
-                             review_ledger=_review_ledger_of(resolved, review_states))
+                             review_ledger=_review_ledger_of(resolved, review_states),
+                             standing=(standings or {}).get(key))
         item = {"label": row.label, "env_kind": row.kind, "ledger_id": row.ledger_id,
                 "proof_no": int(row.proof_no),
                 "ledger_kind": cells[LEDGER_KIND_FIELD], "reviewed": cells[REVIEWED_FIELD]}
@@ -6838,11 +7318,21 @@ def _judge_load_bearing(cand: Mapping[str, dict[str, Any]],
             result["unreadable"].append(base)
             result["items"].append(base)
             continue
+        _review_state = reviewed_ledger_state(workspace, sid)
+        _standing: Mapping[str, Any] | None = None
+        if _review_state == REVIEW_LEDGER_PRESENT:
+            try:
+                _text = V.proof_text_of(dict(target), proof_no)
+                if str(_text or "").strip():
+                    _standing = V.review_standing(
+                        workspace, statement_id=sid, proof_text=str(_text),
+                        proof_no=proof_no)
+            except Exception:  # noqa: BLE001 —— 这一格没查成，不覆盖旧判据（见 reviewed_cell）
+                _standing = None
         reviewed = reviewed_cell(
             target, proof_no,
-            review_ledger=reviewed_ledger_state(workspace, sid))
-        paths = manuscript_paths_reading(target, workspace, review_ledger=(
-            reviewed_ledger_state(workspace, sid)))
+            review_ledger=_review_state, standing=_standing)
+        paths = manuscript_paths_reading(target, workspace, review_ledger=_review_state)
         base["reviewed"] = reviewed
         if not paths.get("checked"):
             base["why"] = (f"这一条命题的稿记录读不出来（{paths.get('why') or '坏形状'}）"
@@ -7918,6 +8408,13 @@ def mapping_reading(project_root: str | Path, *,
         #: `_proof_index_problems` 折成 `mapping_load_bearing_*` 进 `problems`。
         "load_bearing": {"checked": False, "rows": 0, "gaps": [], "complete": 0,
                          "unreadable": [], "checked_rows": 0, "why": ""},
+        #: 一条命题那一行上的两个版本指针（2026-12-09 TWO-POINTERS）：`proof_text` /
+        #: `proof_sha256` 与 `manuscripts[证明号]` 那一份稿的 `## 证明` 必须同版。
+        #: 坏结局（`split` / `missing`）另由 `_two_pointer_problems` 折成
+        #: `mapping_two_pointer_split` 进 `problems`；`declared` 是合法例外。
+        "two_pointers": {"checked": False, "rows": 0, "same": 0,
+                         "split": [], "declared": [], "missing": [],
+                         "unreadable": [], "items": [], "why": ""},
         #: 三条覆盖读数（2026-11-28 BEARINGJUDGE）：业主逐字「G 写论文只能认为命题台账上
         #: 有的才能写，没有的必须等到有了才能写」。三条都只是读数 —— 不改 `state`、
         #: 不进 `problems`、不进收工门八格（判断权在 G）。逐条口径见
@@ -8044,6 +8541,9 @@ def mapping_reading(project_root: str | Path, *,
     # 审校台账那份三态按命题号归并读一遍（`reviewed` 那一格的四档要用它，
     # 渲染函数自己不读盘 —— 见 `reviewed_cell`）。
     review_states = _review_ledger_states(workspace, rows, known)
+    # 这一号证明的最近一签（可选；只把"更晚那一签判了有毛病"折成「未通过」）。
+    # 与写侧 `fill_ledger_cells` 同一条口径：读侧与写侧不许各判一套。
+    standings = _review_standings(workspace, rows, known, review_states)
     # ---- 台账那两格与两条落差读数（D-69）：都是纯读；读数本身不动门。
     #
     # 位置在 `known` 之后、逐行校验之前：这三项问的是"论文与台账现在的关系"，
@@ -8051,7 +8551,8 @@ def mapping_reading(project_root: str | Path, *,
     # 不是缺陷）；`theorem_unsigned` 的读数也不改 state，但它的「没签」项在下面
     # 另折成 `mapping_load_bearing_unsigned` —— 那是另一格，不是把读数变成门。
     reading["ledger_cells"] = ledger_cells_reading(rows, known,
-                                                   review_states=review_states)
+                                                   review_states=review_states,
+                                                   standings=standings)
     # 论文侧引用 ↔ 表行（2026-11-25，MAPPING-COMPLETE）：只有这一趟真的登记过论文行
     # （`documents(kind="paper")`，`doc.build_document` 是成文四步的第 ⓪ 步）且表里有行
     # 才查。两个条件缺一不可：
@@ -8080,7 +8581,7 @@ def mapping_reading(project_root: str | Path, *,
         problems += _paper_citation_problems(rows, citations, known, workspace, envs)
         problems += _literature_problems(citations, workspace)
     reading["kind_gap"], reading["theorem_unsigned"] = kind_gap_reading(
-        rows, known, review_states=review_states)
+        rows, known, review_states=review_states, standings=standings)
     # 承重行「自己的稿与签」：G 侧那张表（`load_bearing_gaps`）是唯一读数，
     # 收工门读同一份（`_proof_index_problems` 只把它折成问题，不另判一次）。
     reading["load_bearing"] = load_bearing_gaps(
@@ -8094,6 +8595,12 @@ def mapping_reading(project_root: str | Path, *,
     if EVIDENCE_KINDS:
         problems += _proof_index_problems(rows, reading["load_bearing"],
                                           known, workspace)
+    # 2026-12-09（TWO-POINTERS）：一行上的两个版本指针必须同版。它是 EVIDENCE_KINDS
+    # 里的第五条，摘掉这个 kind 就是关掉这一档（反真空用例靠这一条证明它真的靠这一支）。
+    if TWO_POINTER_SPLIT in EVIDENCE_KINDS:
+        reading["two_pointers"], two_pointer_problems = _two_pointer_problems(
+            rows, known, workspace)
+        problems += two_pointer_problems
     # 2026-11-28（UNSIGNFIX）：`theorem_unsigned` 的「没签」不再是只有读数、没有门。
     # `_proof_index_problems` 只覆盖 `load_bearing_gaps` 点名的行；台账 `kind` 读不到、
     # 或证明通道非空的承重行不进那一份读数（见 `_unsigned_reading_problems`），于是
@@ -8196,6 +8703,9 @@ def mapping_reading(project_root: str | Path, *,
     _coverage_note = str(_coverage.get("why") or "")
     if _coverage_note:
         reading["reason"] += "；覆盖读数（只读，不进收工门八格）：" + _coverage_note
+    _two_pointer_note = str(reading["two_pointers"].get("why") or "")
+    if _two_pointer_note:
+        reading["reason"] += "；两个版本指针对不上：" + _two_pointer_note
     # 顺序那一轴：checked=False 必须在这句话里显形 —— `pass` 那句话不能说成"顺序没问题"。
     order = reading["order"]
     if order.get("checked"):

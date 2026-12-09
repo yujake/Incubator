@@ -251,9 +251,17 @@ def test_d_a_signed_manuscript_keeps_the_row_green(tmp_path: pathlib.Path) -> No
     assert ch8["complete"] == 1, ch8
 
 
-# ============================================================ e：洗稿合法，sha 不拦门
-def test_e_a_washed_proof_body_is_not_a_gate_problem(tmp_path: pathlib.Path) -> None:
-    """e：稿的正文后来被洗过（sha 变了）⇒ 不是门的问题；只在信息读数里可见。"""
+# ============================================================ e：洗稿不是缺稿/缺签，但两指针要重合同版
+def test_e_a_washed_proof_body_is_not_a_missing_evidence_gap(
+        tmp_path: pathlib.Path) -> None:
+    """e：洗稿本身不是缺稿 / 缺签；洗完之后还没重签重收录 ⇒ 由两指针判据报红。
+
+    2026-12-09（TWO-POINTERS）：本条的旧断言是"`mapping_reading` 判 pass"。那正是
+    069 / 120 的形态：稿被洗成另一版、签与 canonical 还停在旧版，表与附录却已经
+    跟着新稿走 —— 读者拿到的是没签的那一版。洗稿仍是合法的一步（业主 2026-11-26），
+    但"洗完之后还没重签 / 重收录"不再是静默读数：它落
+    `mapping_two_pointer_split`。这里同时钉住"它不是缺稿 / 缺签"那两条。
+    """
     root = _workspace(tmp_path / "ws")
     # 洗稿：同一份稿被 B 的第二阶段重写成另一段正文（业主既定流程，合法）。
     (root / MANUSCRIPT).write_bytes(
@@ -265,8 +273,9 @@ def test_e_a_washed_proof_body_is_not_a_gate_problem(tmp_path: pathlib.Path) -> 
     info = readings["thm:main"]
     assert info["sha_drift"] is True, info     # 信息读数：盘上这一版与台账那一版不同
     reading = PM.mapping_reading(root, workspace_root=root)
-    assert reading["state"] == "pass", (reading["reason"], reading["problems"])
     kinds = _kinds(reading)
+    assert reading["state"] == "fail", (reading["reason"], reading["problems"])
+    assert kinds == ["mapping_two_pointer_split"], (kinds, reading["problems"])
     assert "mapping_load_bearing_evidence_changed" not in kinds, kinds
     assert not [k for k in kinds if k.startswith("mapping_load_bearing_")], kinds
 

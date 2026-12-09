@@ -679,6 +679,8 @@ PRODUCED_IN_OTHER_FILE: dict[str, str] = {
     "mapping_order_not_topological": "tests/test_gmap_order_follows_the_path.py",
     "mapping_order_off_path": "tests/test_gmap_order_follows_the_path.py",
     "mapping_order_missing_node": "tests/test_gmap_order_follows_the_path.py",
+    # 2026-12-09（TWO-POINTERS）：一行上的两个版本指针必须同版（069 / 120 的根因）。
+    "mapping_two_pointer_split": "tests/test_two_pointers_must_be_same_version.py",
 }
 
 
