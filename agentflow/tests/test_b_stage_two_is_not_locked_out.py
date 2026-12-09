@@ -214,6 +214,18 @@ def test_a2_anti_vacuum_dropping_the_opened_copy_brings_the_refusal_back(
                                           "keys": [], "copies": [], "mid": "",
                                           "path": "", "stale": [],
                                           "why": "打桩：当作没开过"})
+    # 2026-12-10：`open_polish_copy` 现在把副本登记成 `statements.manuscripts[下一条路径]`
+    # —— 那是「这一条已经有一份自己的 B 稿」的 durable 事实，`manuscript_id_for_statement`
+    # 从台账就能认出它（R3 之前台账里没有这一格，唯一的记号是 `tasks.artifacts`）。
+    # 所以"把开过的副本摘掉"要连这一格一起摘，否则量到的不是 a 的那一档。
+    with st.tx("statements", actor="fixture") as tx:
+        one = tx.find("statements", stmt_id=sid)
+        one["manuscripts"] = {k: v for k, v in (one.get("manuscripts") or {}).items()
+                              if str(k) != "2"}
+        shas = dict(one.get("manuscript_sha256") or {})
+        shas.pop("2", None)
+        one["manuscript_sha256"] = shas
+        tx.upsert("statements", one)
     got = _b(st).land_manuscript(statement_id=sid, proof_text=BODY_WASHED)
     assert got.get("ok") is False, got
     assert str(got.get("refused") or "") == "polish_copy_required", got

@@ -10032,7 +10032,6 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         deps_written = False
         evidence_written = False
         written_cells: list[str] = []
-
         def _cell_refused(cell: str, code: str, why: str) -> dict:
             one = dict(cells.get(cell) or {})
             one.update(requested=True, writable=False, outcome="refused",
@@ -10079,8 +10078,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 deps_written = True
                 written_cells.append("dependencies")
 
-        # ---- 2) proof_text（签闸不松；#pN 逐份认签，不许借 #p1 的光）
-        if str((cells.get("proof_text") or {}).get("outcome") or "") == "filled":
+        # ---- 2) proof_text（签闸不松；#pN 逐份认签，不许借 #p1 的光） -----------
+        # 2026-12-10：`unchanged` 也进来 ——「正文没变 + 点名了路径」仍是一笔换载体。
+        if str((cells.get("proof_text") or {}).get("outcome") or "") in ("filled", "unchanged"):
             # 这一笔是"同一命题的另一条证明路径"、而没请求依赖格 ⇒ 号仍要由秘书分；
             # 优化线（`path_group>=1`）同一条事务只核对已存在的号（不分配）。
             _proof = self._ingest_proof_cell(
@@ -10242,6 +10242,15 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                            named_no: int, reserve: bool) -> dict:
         """`proof_text` 那一格：先定号（分配 / 核对已存在），再调正文写口。"""
         out_no = int(path_no or 0)
+        # 2026-12-10（优化副本）：正文相同（`unchanged`）而没点名路径 ⇒ 普通幂等重放，
+        # 一个字节都不写。点了名（`named_no >= 1`）⇒ 照下面走：正文一位不改也仍是一笔
+        # 真实的换载体 —— canonical 指针（`proof_no` / `manuscript_id` /
+        # `manuscripts[N]`）要切到这一份，`proofs[N]` 要挂上这一版正文（真机 114：副本
+        # 修的是 `## 依赖`，`## 证明` 逐字未动，改前这一整格被 `unchanged` 跳过了）。
+        if (str((cells.get("proof_text") or {}).get("outcome") or "") == "unchanged"
+                and int(named_no or 0) < 1):
+            return {"code": "", "why": "", "path_group": out_no,
+                    "receipt": {}, "written": False}
         receipt: dict = {}
         if reserve:
             reserved = self._ingest_reserve_path(

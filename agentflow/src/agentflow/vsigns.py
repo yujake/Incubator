@@ -2871,12 +2871,21 @@ def sign_ledger_backing(root: Any, ledger: Any, *, proof_sha256: Any) -> dict[st
 
 
 def _existing_sign_update(root: Any, key: str,
-                          store: Any = None) -> tuple[dict[str, Any], bool]:
+                          store: Any = None, *,
+                          artifact_path: Any = None) -> tuple[dict[str, Any], bool]:
     """同一份正文的签已经在盘上 ⇒ 这一笔只回读数（一个字节都不写）。
 
     2026-11-17：位置在"票数 / 形状 / 背书 / 系统计数"四道闸之前 —— 那几道闸管的是
     "不许写出一个没有依据的签"，而这一档根本不写。盘上那份签是先前某一趟发出来的，
     后来改稿 / 打回 / 重送都不改写它。返回 `(要并进返回值的格, 是否到此为止)`。
+
+    ## 2026-12-10（优化副本）：同一份正文、另一份稿 ⇒ 不早退
+
+    签钉的是稿文件。优化副本与源稿的正文可以逐字相同（清签只改整份文件），而它们是
+    两份稿 —— 这一笔要发的签载体是副本，盘上那份却钉着源稿。这一档不是"同一份已经
+    签过"，是"同一份正文换了载体"：不早退，交给 :func:`issue` 的换载体那一支
+    （旧载体进 `superseded_carriers`，历史不抹）。`artifact_path` 没给 / 老签没记
+    载体 ⇒ 一律按旧口径（不知道就不动）。
 
     ## 幂等这一档也要走「签触发提交」（FIX11，R2）
 
@@ -2894,6 +2903,11 @@ def _existing_sign_update(root: Any, key: str,
     if old is None or str(old.get("artifact_sha") or "").strip().lower() != key:
         return {}, False
     doc = dict(old)
+    want = str(artifact_path or "").strip().replace("\\", "/")
+    have = str(doc.get("artifact_path") or "").strip().replace("\\", "/")
+    if want and have and want != have:
+        # 同一份正文、另一份稿（优化副本）：这一笔不是"已经签过"，是"换载体"。
+        return {"carrier_replaced": {"from": have, "to": want}}, False
     out: dict[str, Any] = {
         "path": rel(path, root), "sign": doc,
         "envelope": dict(doc.get("envelope") or {}), "idempotent": True,
@@ -3185,6 +3199,10 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
                            "how_to_fix": "",
                            #: 2026-11-17（系统计数）：门槛是框架从台账现数的读数（键无条件存在）。
                            "counting": {}, "counted_by": "", "count": 0, "legacy": False,
+                           #: 2026-12-10（优化副本）：同一份正文换载体时，旧载体是哪一个
+                           #: （空字典 = 这一笔不是换载体；旧载体同时进签文件的
+                           #: `superseded_carriers`，历史不抹）。
+                           "carrier_replaced": {},
                            #: 2026-11-28（业主裁定）：判定主体 / 计数单位 / 跨了几个
                            #: review_call；发签被历史 fault 拦住时，`blocked_by_fault`
                            #: 带着那一轮的 finding（交回作者的材料）。
@@ -3209,7 +3227,9 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
                            "门槛还没到就没有签（门槛由框架按这一趟送审自己数）"))
         return out
     # ---- 一稿一签：同一份正文的签已经在盘上 ⇒ 这一笔不写任何字节（见 helper）----
-    _existing, _stop = _existing_sign_update(root, key, store=store)
+    # 2026-12-10：同一份正文换载体（优化副本）不早退 —— 交给下面"换载体"那一支。
+    _existing, _stop = _existing_sign_update(
+        root, key, store=store, artifact_path=artifact_path)
     out.update(_existing)
     if _stop:
         return out
@@ -3279,15 +3299,8 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
     path = sign_path(root, key)
     out["path"] = rel(path, root)
     out["sign"] = doc
-    if path.is_file():
-        #: 走到这里 = 盘上那份签不是这一份正文的（同一 sha 的那一档已在
-        #: `_existing_sign_update` 里收工）⇒ 不覆盖：可疑的文件要人看，不许工具悄悄
-        #: 修好它（冲突只留给"这份文件不是这份正文的签"：坏 JSON / 里面写着别的 sha）。
-        _old, _problem = _read_json(path)
-        out.update(conflict=True, reason=(
-            f"`{out['path']}` 已经在盘上，但它不是这一份正文的签"
-            f"（{_problem or '文件里的 artifact_sha 与文件名不同'}）⇒ "
-            "不覆盖：可疑的签要人看，不许工具悄悄修好它"))
+    #: 2026-12-10：盘上已有同一份正文的签 —— 换载体（优化副本）还是受控拒，判据在 helper。
+    if _sign_carrier_swap(path, key, artifact_path, doc, out):
         return out
     try:
         _write_atomic(path, doc)
@@ -3306,6 +3319,47 @@ def issue(root: Any, *, artifact_sha: Any, streak: int, need: int,
     # 位置在归档之后：签是既成事实；提交记号写不成只落读数，不许把这一签带走。
     out["submission"] = _sign_submission(root, store=store, key=key, doc=doc)
     return out
+
+
+def _sign_carrier_swap(path: Any, key: str, artifact_path: Any,
+                       doc: dict[str, Any], out: dict[str, Any]) -> bool:
+    """盘上已经有一份同 sha 的签：换载体，还是受控拒（返回 True = 拒）。
+
+    ## 两档（2026-12-10，优化副本）
+
+    同一份正文的两份稿（源稿与优化副本）在 `out/vsigns/` 里只有一份签。走到这里说明
+    `_existing_sign_update` 没有早退，只有两种可能：
+
+    - 签的载体就是这一份（同一份稿）⇒ 旧口径：可疑文件不覆盖，受控拒
+      （`conflict=True`，一个字节都不写）。这一档是历史行为，一个字没改；
+    - 签的载体是另一份稿（正文 sha 相同）⇒ 换载体：旧载体与它的台账 / 时刻进
+      `doc["superseded_carriers"]`（历史不抹），调用方照旧写这一份新签。
+
+    返回 True 表示受控拒（调用方立刻返回）；False 表示可以往下写。
+    """
+    if not path.is_file():
+        return False
+    old, problem = _read_json(path)
+    old_sha = str((old or {}).get("artifact_sha") or "").strip().lower()
+    old_rel = _norm_rel((old or {}).get("artifact_path"))
+    new_rel = _norm_rel(artifact_path)
+    if (old is not None and old_sha == key
+            and old_rel and new_rel and old_rel != new_rel):
+        carried = {"from": old_rel, "to": new_rel,
+                   "ledger": str(old.get("ledger") or ""),
+                   "at": str(old.get("at") or "")}
+        doc["superseded_carriers"] = (
+            [dict(x) for x in (old.get("superseded_carriers") or ())
+             if isinstance(x, Mapping)]
+            + [{"artifact_path": old_rel, "artifact_sha": key,
+                "ledger": carried["ledger"], "at": carried["at"]}])
+        out["carrier_replaced"] = dict(carried)
+        return False
+    out.update(conflict=True, reason=(
+        f"`{out['path']}` 已经在盘上，但它不是这一份正文的签"
+        f"（{problem or '文件里的 artifact_sha 与文件名不同'}）⇒ "
+        "不覆盖：可疑的签要人看，不许工具悄悄修好它"))
+    return True
 
 
 def _sign_document(key: str, *, artifact_path: str, ledger: str, statement_id: str,

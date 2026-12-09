@@ -8,10 +8,12 @@
 
 ## 两条判据
 
-- `_apply_per_path`：只给"已有组"补稿、不造组。逐路径稿记录
+- `_apply_per_path`：只给"已有组"补稿、不凭空造组。逐路径稿记录
   （`statements.manuscripts`）回答的是"这一条路径的载体是哪份稿"，不是"这一条路径存在"。
   2026-11-30（P2）：首次落稿也会写一格 `manuscripts`（继承的引用闭包只认这一格），
   若"有记录就算一条路径"，那次落稿会把真正的第 1 份证明排成 #p2。
+  2026-12-10（优化副本）：这条命题已经有正文时（`by_group` 非空）例外 —— 多记的
+  那一格是 `open_polish_copy` 开出来的下一条路径，见函数 docstring。
 - `_manuscript_has_sign_fact`：造组的窄门 —— 那一签盖的必须是这一份稿
   （pending 行的 `object_path` / `manuscript`，或 vsign 的 `artifact_path`，与这份稿逐字相等），
   不是"它的正文 sha 在别处被签过"（后者会误放 B 的改写载体，2026-11-30 实测复红 12 条）。
@@ -108,6 +110,20 @@ def _apply_per_path(by_group: dict[int, dict[str, Any]],
     它造出这一组（`_manuscript_has_sign_fact`）。这一条补的是"未认领 pending 读不进
     `list_verifications`、稿只剩这一格"那一段；裸落稿格（无签）仍不许造组。
 
+    ## 2026-12-10（优化副本）：这条命题已经有证明时，多记一格稿就是"新开的一条路径"
+
+    改前这道窄门只认签事实，于是 `open_polish_copy` 把优化副本登记成下一条路径之后，
+    路径面仍然数不出它（副本刚清签、还没有签）⇒ V 的认稿闸（`_manuscript_path_membership`
+    只读 `path_reading`）判它"不在任何路径上"，B 的 `path_group` 也 `path_not_found`。
+    所以补一条：`by_group` 非空（= 这一行已经有至少一条有正文的路径）时，多出来的那
+    一格稿记录就是一条路径 —— 它记的是"这一条路径的载体是哪份稿"，而这一行已经
+    不是"首份证明还没落行"的那一档了。
+
+    P2 口径不变（2026-11-30）：首次落稿时 `by_group` 是空的（正文还没进 `proof_list`）
+    ⇒ 那一格照旧不造组，真收录仍拿 #1。反真空仍由
+    `tests/test_manuscripts_are_per_path.py` 的 e / f 两条钉着（打桩回
+    `by_group.setdefault` ⇒ 新号当场变 #2）。
+
     单独成函数是为了让反真空测得了这一条：判据
     `tests/test_manuscripts_are_per_path.py::test_f_* / test_g_*` 把本函数换成旧的
     `by_group.setdefault` 形态，新号必须当场变成 #2。
@@ -116,7 +132,7 @@ def _apply_per_path(by_group: dict[int, dict[str, Any]],
         key = int(group)
         one = by_group.get(key)
         if one is None:
-            if not _manuscript_has_sign_fact(root, path_rel):
+            if not (by_group or _manuscript_has_sign_fact(root, path_rel)):
                 continue
             one = by_group[key] = {"path_group": key, "manuscript_id": "",
                                    "body_sha": "", "manuscript": "", "sources": []}

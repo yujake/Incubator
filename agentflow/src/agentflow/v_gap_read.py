@@ -87,10 +87,20 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
     - `checked=False` ⇒ 连"问哪一份签"都没有答案（没给正文、手稿也读不出来）；
       `why` 里说清，调用方照常判。
 
-    返回 `{checked, found, sha, ledger, verification_id, sign, block_covers, reason, why}`。
+    返回 `{checked, found, sha, ledger, verification_id, sign, block_covers,
+    covers_manuscript, withdrawn, reason, why, state, pathology}`。
+
+    ## 2026-12-10：同一份正文、另一份稿（优化副本）不算已签
+
+    签钉的是稿文件（`artifact_path`）。优化副本与源稿的正文可以逐字相同，而它们是
+    两份稿 —— 那一签盖不到副本上。所以签自己写着另一条稿路径时 `found=False` +
+    `covers_manuscript=False`（照常判），只有载体对得上（或老签没记载体）才短接。
     """
     out: dict[str, Any] = {"checked": False, "found": False, "sha": "", "ledger": "",
                            "verification_id": "", "sign": {}, "block_covers": False,
+                           #: 2026-12-10：签记的载体是不是这一趟要审的那一份稿
+                           #: （`None` = 不知道：老签文件没记载体 / 这一趟没点名手稿）。
+                           "covers_manuscript": None,
                            #: 2026-12-09：签文件后来被同 sha 的 fault 撤回 ⇒ 不再短接。
                            "withdrawn": False, "reason": "", "why": "",
                            #: 2026-12-09（病态治理）：`sign_then_fault` / `unreadable`。
@@ -177,6 +187,29 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
     out.update(found=True, reason="already_signed", sign=sign,
                ledger=str(pointer.get("ledger") or ""),
                verification_id=str(pointer.get("verification_id") or ""))
+    # ---- 2026-12-10（优化副本）：签钉的是稿文件 —— 签记的载体不是这一份就不算已签 ---
+    #
+    # 现场：优化副本与源稿的 `## 证明` 逐字相同（业主 2026-12-11 的口径：清签只改
+    # 整份文件，正文没动）⇒ 正文 sha 相同、但稿不是同一份。改前这一格只认 sha，
+    # 于是「这一份正文已经有签」把新副本挡回去（`already_signed`，零模型调用、零签），
+    # 而 B 的认签按（稿路径, 正文 sha）判、偏偏不认那份钉在源稿上的签 ⇒ 副本永远
+    # 既审不了也收不了。这里把载体也当判据：签自己写着另一条稿路径时，这一签盖不到
+    # 这一份（`covers_manuscript=False`），照常判、照常发签；发出去的签把载体钉在
+    # 这一份上（`vsigns.issue` 的换载体那一档，旧载体进 `superseded_carriers`）。
+    #
+    # 三态：签没记载体（老签文件）/ 这一趟没点名手稿 ⇒ `covers_manuscript=None`，
+    # 按旧口径继续短接（"不知道"不许折成"盖不到"）。
+    _wanted = str(rel or "").strip()
+    _signed_on = str(sign.get("artifact_path") or "").strip().replace("\\", "/")
+    if _wanted and _signed_on and _wanted != _signed_on:
+        out.update(found=False, covers_manuscript=False,
+                   ledger=str(pointer.get("ledger") or ""),
+                   verification_id=str(pointer.get("verification_id") or ""),
+                   why=(f"这一份正文（sha {key[:12]}…）的签盖在 `{_signed_on}` 上，"
+                        f"而这一趟要审的是 `{_wanted}` ⇒ 那一签盖不到这一份稿"
+                        "（正文相同不是同一份稿：签钉的是文件）⇒ 照常判、照常发签"))
+        return out
+    out["covers_manuscript"] = (True if (_wanted and _signed_on) else None)
     out["why"] = (f"这一份正文（sha {key[:12]}…）已经有正式颁发的签："
                   f"`{out['ledger'] or '（签文件没记台账）'}`；"
                   f"连续 {sign.get('streak', '?')}/{sign.get('need', verifications.SIGN_STREAK_NEED)} "

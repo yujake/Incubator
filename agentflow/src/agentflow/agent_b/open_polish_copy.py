@@ -2,8 +2,9 @@
 
 这一步解决什么：稿通过后相当于这个命题证完了，后续对稿只有只读权；"同稿号多个版本"
 是错误的 —— 一个稿号相当于该稿的文件名，拿 V 签冻结后交哪份是明确的。所以"优化"必须
-先分叉：复制一份、注册成新的 B 号、把复制件里的 V 签清掉（它是另一份稿，签不该跟着走）。
-四步：
+先分叉：复制一份、注册成新的 B 号、把复制件里的 V 签清掉（它是另一份稿，签不该跟着走），
+再把它登记成这条命题的「下一条证明路径」。
+五步：
 
 1. 拿到原证明稿 —— 先走已签的读口（`vsigns.signed_manuscripts`，复用 V 的颁发表）；
    没有签也照样开（业主 2026-11-14：「录入侧可能找不到素材」⇒ 优化侧不许要求
@@ -17,10 +18,16 @@
    （定理 / 穷举 / 数值类没有这一档，仍受控拒 `no_source_draft`）；
 3. 注册成 B 号 —— 号由 `manuscriptids.next_manuscript_id(root, family="b-proof")`
    发（B 自己那条号段），落点 `reports/b-proof-<B稿号>.md`；
-4. 清除复制版本内的 V 签 —— 删掉 `- V 签：…` 那一行（`vsigns.SIGN_MARK`）。
+4. 清除复制版本内的 V 签 —— 删掉 `- V 签：…` 那一行（`vsigns.SIGN_MARK`）；
+5. 登记成下一条证明路径（2026-12-10）—— `statements.manuscripts[新号]` 与
+   `manuscript_sha256[新号]`（`agent_b/open_polish_path.py`，写口是秘书的
+   `land_statement(op="attach_proofs")`）。没有这一格，V 的发签前闸不认这份稿
+   （`statement_manuscript_mismatch`）、B 的认签又不让签跨稿复用 ⇒ 副本永远审不了。
+   登记不成 ⇒ 受控拒 `path_not_registered`（副本留在盘上，读数里带 `path`）。
 
 之后 B 在那份 B 稿上改正文（`fs.edit`），再走既有送审口派 V 三转签 —— 那一签盖的是
-新正文的 sha，与源稿的签互不相干。优化是独立的一轮：`open_optimization_drafts`
+新正文的 sha，钉的是「这一份稿的路径」（与源稿的签互不相干；正文 sha 没变也照样登记、
+照样重签，因为审的是"这一份稿的正文"）。优化是独立的一轮：`open_optimization_drafts`
 按 `closing.statements_optimization_candidates` 的未优化清单批量开稿（一次调用开一批），
 不需要等人点。
 
@@ -41,10 +48,11 @@ from .. import proofregistry as _PR
 from .. import vsigns as _VS
 from ..agent_f.submission import POLISH_SOURCE_KIND
 from ..manuscriptwrite import _atomic_write
+from .open_polish_path import _OpenPolishPath
 from .optimize_prompts import optimization_prompt as _optimization_prompt
 
 
-class _OpenPolishCopy:
+class _OpenPolishCopy(_OpenPolishPath):
     #: 一轮最多开几份优化稿（业主 2026-11-14 的一般性规定没有给数字；这里给一个
     #: 「轮」预算，与 `conceptrows.CONCEPTS_PER_ROUND_MAX` 同一条纪律：按轮限，
     #: 不按命题限 —— 真机 3134 条未优化命题一次全开既不安全也没必要，下一轮接着开）。
@@ -71,8 +79,13 @@ class _OpenPolishCopy:
         返回（键固定）：`{ok, checked, refused, why, source_path, source_kind,
         source_manuscript_id, source_sign, source_sign_sha, source_body_sha,
         source_text_sha256, path, manuscript_id, copy_body_sha, copy_text_sha256,
-        cleared, cleared_lines, signed_before, signed_after, sign_block, matched_by}`。
-        受控拒时 `path` 为空、盘上一个字节都没写。`matched_by` 是"源稿是哪一条证据认出来
+        cleared, cleared_lines, signed_before, signed_after, sign_block, matched_by,
+        path_registration, path_group}`（空白稿那一档另带 `prompt_class` / `prompt` /
+        `prompt_status` / `draft_source`）。
+        受控拒时 `path` 为空、盘上一个字节都没写 —— 唯一的例外是 `path_not_registered`：
+        副本已经落盘（`path` 非空），但"登记成下一条证明路径"那一笔没成（读数在
+        `path_registration` 里），这一份暂时审不了。`path_group` 是它被登记成第几条
+        证明路径（登记成功才有）。`matched_by` 是"源稿是哪一条证据认出来
         的"：`"statement_manuscript_id"` 表示第 ④ 条（命题行上的 `manuscript_id`）；
         `"statement_proof_text"` 表示源稿是行上的正文（没有文件可复制，按同一份正文渲染
         初始稿）；前三条老证据命中时仍为空串。`cleared` 是删掉了几行 `- V 签：…`
@@ -177,7 +190,39 @@ class _OpenPolishCopy:
                 out, "sign_not_cleared",
                 why=(f"复制件里还读得到签块（{after.get('why') or '认不出'}）⇒ "
                      "清签没清干净：这一份不能当未签的优化副本用"))
-        # ---- ⑤ 记一条来源（事实：谁复制了谁） ---------------------------------
+        # ---- ⑤ 登记成「这一条命题的下一条证明路径」------------------------------
+        #
+        # 2026-12-10（优化副本的身份闸）：开出来的副本必须同时是这条命题「记着的」
+        # 一份稿，否则三处都够不着它 ——
+        #
+        # - V 的发签前闸（`agent_v/core.py::_statement_manuscript_gate`）只认
+        #   `statements.manuscripts[证明号]` 那一格：副本没登记 ⇒
+        #   `statement_manuscript_mismatch`，根本不审这份新稿；
+        # - B 的认签按（稿路径, 正文 sha）判：签钉在源稿路径上 ⇒ 不覆盖副本；
+        # - 而副本要能被收录，又必须先有自己的签 ⇒ 死循环。
+        #
+        # 所以这一笔的第二件事：把副本登记成「下一条证明路径」（`manuscripts` 的下一格，
+        # 与收录那一笔同一个写口 `manuscriptpaths.record_manuscript`、同一张白名单
+        # `land_statement(op="attach_proofs")`）。正文 sha 与源稿相同不妨碍登记 ——
+        # 路径身份是"这一份稿"，不是"一个新的 sha"。
+        #
+        # 登记失败 ⇒ 受控拒 `path_not_registered`：副本留在盘上（`path` 非空），但这一趟
+        # 如实报"它现在还不是这条命题的路径" —— 不许把一份谁也审不了的副本当成开好了。
+        out["path_registration"] = self._register_polish_path(
+            sid=sid, manuscript_id=mid, path=target_rel)
+        _reg = dict(out["path_registration"])
+        if not _reg.get("written"):
+            out.update(ok=False,
+                       refused=str(_reg.get("refused") or "path_not_registered"),
+                       why=("副本已落盘（`%s`），但它没能登记成这条命题的下一条证明路径（%s）"
+                            "⇒ V 的发签前闸不认这份稿（`statement_manuscript_mismatch`），"
+                            "这一份暂时审不了。改法：看 `path_registration.why` 修好那一格"
+                            "（`statements.manuscripts` 的写侧归秘书），或重新开一份副本"
+                            % (target_rel, str(_reg.get("why") or "没有读数"))))
+            return out
+        out["path_group"] = int(_reg.get("path_group") or 0)
+
+        # ---- ⑥ 记一条来源（事实：谁复制了谁） ---------------------------------
         #
         # 2026-11-13 业主裁定「B 做优化表述的那一份，命题已在台账上审过」——
         # 收方（B 的按稿收录）要靠这条记录认出"这是优化副本、不是新命题"。
