@@ -366,9 +366,40 @@ def _returned_strings(func: Any) -> str:
         elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
               and node.func.attr == "update"
               and isinstance(node.func.value, ast.Name) and node.func.value.id == "out"):
-            for arg in node.args:
+            # `out.update(键=值)` 与 `out.update({...})` 都是往返回字典里写字：
+            # 只取位置参数会漏掉关键字写法（`verify_proof` 的 `sha_in_flight`
+            # 受控拒那一支就是关键字写法）。
+            for arg in list(node.args) + [kw.value for kw in node.keywords]:
                 take(arg)
     return "\n".join(parts)
+
+
+def _entry_returned_strings(entry: Any, owner: Any, depth: int = 1) -> str:
+    """入口方法 + 它调用的同实例方法里写进返回字典的字符串。
+
+    2026-12-09（189a501a 按 sha 单飞）：`AgentV.verify_proof` 拆成薄包装
+    （占位 / 释放 + `sha_in_flight` 受控拒）与主体 `_verify_proof_locked`，
+    返回面两处都写 —— 只读包装层会读成空串（这一面成了真空），只读主体会漏掉
+    单飞拒信那一句。这里按调用链现算落点（`self.<名字>` 向下跟一层），不写死
+    主体名：下次再拆分 / 改名，这一面仍然跟着返回面走。
+    """
+    parts = [_returned_strings(entry)]
+    if depth > 0:
+        tree = ast.parse(textwrap.dedent(inspect.getsource(entry)))
+        callees = sorted({
+            node.func.attr for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "self"
+        })
+        for name in callees:
+            child = getattr(owner, name, None)
+            if child is None or not callable(child):
+                continue
+            try:
+                parts.append(_returned_strings(child))
+            except (OSError, TypeError):
+                continue
+    return "\n".join(part for part in parts if part.strip())
 
 
 def _pa4_surfaces() -> dict[str, tuple[str, tuple[str, ...]]]:
@@ -410,7 +441,8 @@ def _pa4_surfaces() -> dict[str, tuple[str, tuple[str, ...]]]:
         "签文件的复算读数": (
             _module_strings(_VS), ("这几份不是同一份正文的票",)),
         "V 的 verify_proof 返回面": (
-            _returned_strings(_AgentV.verify_proof), ("fault 立即终止", "这一趟到此为止")),
+            _entry_returned_strings(_AgentV.verify_proof, _AgentV),
+            ("fault 立即终止", "这一趟到此为止")),
         "未在册散文那一支的返回": (
             _function_strings(_AgentV._review_unregistered_prose), ("判定读数照给",)),
     }
