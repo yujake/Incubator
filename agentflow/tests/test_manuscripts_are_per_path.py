@@ -83,6 +83,26 @@ def _jsonl_rows(path: pathlib.Path) -> list[dict]:
             if line.strip()]
 
 
+def _drop_pending_objects(root) -> None:
+    """夹具：抹掉 pending 行的 `object_path`（这一条路径只剩逐路径稿记录能认）。
+
+    2026-12-09：认领会把 pending 行绑到命题上，读侧的"被审对象兜底"
+    （`manuscriptpaths.path_reading`：整条路径没有稿时用 `object_path`）于是也能把
+    路径 1 认回 REL1。test_c 要量的是"逐路径记录这一格"，所以先把那一路的来源抹掉 ——
+    断言一个字没动。
+    """
+    for path in _pending_files(root):
+        rows = _jsonl_rows(path)
+        touched = False
+        for row in rows:
+            if row.pop("object_path", None) is not None:
+                touched = True
+        if touched:
+            path.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+                encoding="utf-8")
+
+
 def _drop_gate_credential(root, proof_text: str) -> None:
     """撤掉只用来过 B 准入闸的那枚夹具签，让 V 下一次在册审真的签发、真的落块。"""
     cred = VS.sign_path(root, VR.text_sha(proof_text))
@@ -100,7 +120,7 @@ def _scene(tmp_path: pathlib.Path) -> tuple[Store, str]:
     st.init()
     b = conftest.b_form_gate_ok(AgentB(st, extractor=None, extract_text=None, config={}))
     _write(st, REL1, _manuscript("", P1))
-    conftest.sign_before_registration(st.root, proof_text=P1)
+    conftest.sign_before_registration(st.root, proof_text=P1, object_path=REL1)
     first = b.ingest_manuscript(manuscript=REL1, mode="register")
     assert first.get("ok") is True, first
     sid = str((first.get("target") or {}).get("stmt_id") or "")
@@ -178,7 +198,7 @@ def test_b_register_stamps_the_pending_rows_path_group(tmp_path: pathlib.Path) -
     st.init()
     b = conftest.b_form_gate_ok(AgentB(st, extractor=None, extract_text=None, config={}))
     _write(st, REL1, _manuscript("", P1))
-    conftest.sign_before_registration(st.root, proof_text=P1)
+    conftest.sign_before_registration(st.root, proof_text=P1, object_path=REL1)
     files = _pending_files(st.root)
     assert len(files) == 1, files
     before = _jsonl_rows(files[0])
@@ -210,6 +230,7 @@ def test_c_stubbing_the_per_path_record_turns_path_one_red(
     """
     st, sid = _scene(tmp_path)
     _write(st, REL1, _manuscript(sid, P1_REWRITE))
+    _drop_pending_objects(st.root)
     monkeypatch.setattr(MP, "_per_path_manuscripts", lambda row: ({}, []))
     with _submitted_by_f("t-v1c-000001"):
         got = _v(st).verify_proof(sid, proof_manuscript=REL1)
@@ -305,7 +326,7 @@ def _manuscript_workspace(tmp_path: pathlib.Path) -> tuple[Store, AgentB]:
     st = Store(tmp_path / "ws")
     st.init()
     _write(st, REL1, _manuscript("", P1))
-    conftest.sign_before_registration(st.root, proof_text=P1)
+    conftest.sign_before_registration(st.root, proof_text=P1, object_path=REL1)
     return st, conftest.b_form_gate_ok(
         AgentB(st, extractor=None, extract_text=None, config={}))
 
@@ -391,13 +412,23 @@ def test_e_a_landed_manuscript_is_not_a_proof_path_until_there_is_a_proof(
     assert int(assigned["path_group"]) == 1 and assigned["existing"] is True, assigned
 
 # ====================================================================== f 先落载体再收录
-def _old_per_path_merge(by_group, per_path, root=None) -> None:
-    """守卫的旧形态（反真空用）：逐路径稿记录自己造一组（裸落稿格也算）。"""
+def _old_per_path_merge(by_group, per_path, root=None) -> set[int]:
+    """守卫的旧形态（反真空用）：逐路径稿记录自己造一组（裸落稿格也算）。
+
+    2026-12-10：`path_reading` 现在只保留「有证明事实」的组，而 `_apply_per_path` 的
+    返回值就是它造出来的那几组（新契约）。反真空桩也要按同一形状交回它们 —— 否则
+    桩造出的组会被收尾的过滤器摘掉，这条反真空量不到守卫本身。
+    """
+    created: set[int] = set()
     for group, rel in per_path.items():
-        one = by_group.setdefault(group, {"path_group": int(group), "manuscript_id": "",
-                                          "body_sha": "", "manuscript": "", "sources": []})
+        key = int(group)
+        if key not in by_group:
+            created.add(key)
+        one = by_group.setdefault(key, {"path_group": key, "manuscript_id": "",
+                                        "body_sha": "", "manuscript": "", "sources": []})
         if not one["manuscript"]:
             one["manuscript"] = rel
+    return created
 
 
 def test_f_a_carrier_record_is_not_a_proof_path_so_the_first_proof_keeps_one(
@@ -474,7 +505,7 @@ def test_g_an_unclaimed_pending_still_gets_its_number_from_the_carrier_record(
         st, statement_full=PROPOSITION, label="pending 补号（判据夹具）",
         manuscripts={"1": REL1}, manuscript_id=MID1)
     sid = str(row["stmt_id"])
-    conftest.sign_before_registration(st.root, proof_text=P1)
+    conftest.sign_before_registration(st.root, proof_text=P1, object_path=REL1)
     pending_before = [r for path in _pending_files(st.root) for r in _jsonl_rows(path)]
     assert pending_before, "夹具前提崩了：pending 台账里一行都没有"
     target = [r for r in pending_before
