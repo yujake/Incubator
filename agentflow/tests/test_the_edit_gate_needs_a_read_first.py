@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import pathlib
 
+import pytest
+
 from agentflow import conductor as C
 from agentflow import fs_observation as OBS
 from agentflow.tools import fs_tools as FS
@@ -187,3 +189,90 @@ def test_a_directory_cannot_be_edited_even_after_reading(tmp_path: pathlib.Path)
     with C.calling_as("t-1", "M"):
         res = FS.fs_edit(_ctx(root), path="sub", old_string="a", new_string="b")
     assert res.ok is False, res.to_dict()
+
+
+# --------------------------------------------------------------- 写前重读的正路（2026-12-09）
+#
+# 真机 27 条 `stale_version`（D 24 / F 2 / E 1，全是 fs.edit；fs.write 3 条同族）说明改前
+# 那句补救不够用：「重新读一遍，再重试」说了"重读"，没说"重读之后拿什么再交"。
+# 下面四条把"正路"钉成读数：拒信里读得到（正控）、照着走真能过（可走）、把补救句改回旧形态
+# 必须红（反真空）、`fs.write` 整份重写那一支也带同一句（边界）。
+
+#: 一条陈旧拒信里必须能读到的六样东西。少一样就说明"重读之后拿什么再交"仍没说清。
+_RECIPE_NEEDLES: tuple[str, ...] = (
+    "重新读一遍，再重试",                    # 理由 + 动作（改前就有，保留）
+    "fs.read",                               # 重读用哪一件
+    "meta.sha256",                           # `fs.read` 返回值里哪一格是「现版本」
+    'sha256="<fs.read 返回的 meta.sha256>"',  # `fs.edit` 哪一格能照抄这一版当依据
+    "overwrite=true",                        # 整份重写走哪条路
+    "observed_version",                      # 两版读数在 meta 里（令牌不进正文）
+)
+
+
+def _recipe_problems(error: str) -> list[str]:
+    """这条拒信缺哪几样（正控与反真空共用同一个函数）。"""
+    return [needle for needle in _RECIPE_NEEDLES if needle not in error]
+
+
+def _stale_edit(tmp_path: pathlib.Path) -> tuple[pathlib.Path, "FS.ToolResult"]:
+    """造一次真·陈旧：读一次 → 旁路改 → 定点改（必然撞 `stale_version`）。"""
+    root = _ws(tmp_path)
+    with C.calling_as("t-1", "M"):
+        assert FS.fs_read(_ctx(root), path="a.txt").ok is True
+    (root / "a.txt").write_text("changed from outside\n", encoding="utf-8")
+    with C.calling_as("t-1", "M"):
+        res = FS.fs_edit(_ctx(root), path="a.txt", old_string="outside", new_string="inside")
+    assert res.ok is False and res.meta["kind"] == OBS.CODE_STALE_VERSION, res.to_dict()
+    return root, res
+
+
+def test_a_stale_refusal_carries_the_copyable_reread_recipe(tmp_path: pathlib.Path) -> None:
+    """正控：陈旧拒信里有「重读用哪件 / 哪一格是现版本 / 整份重写走哪条路」。"""
+    _root, res = _stale_edit(tmp_path)
+    problems = _recipe_problems(res.error)
+    assert problems == [], f"拒信缺这几样（模型下一步仍只会拿旧底稿再撞）：{problems}\n{res.error}"
+
+
+def test_the_recipe_walks_end_to_end(tmp_path: pathlib.Path) -> None:
+    """正控（可走）：照那一句做一遍 —— `fs.read` 取 `meta.sha256` → 带 `sha256=` 再 edit ⇒ 过。
+
+    这一条比"拒信里有这几个字"更强：它证明那句正路确实走得通（不是一句好听的废话）。
+    """
+    root, _res = _stale_edit(tmp_path)
+    with C.calling_as("t-1", "M"):
+        ctx = _ctx(root)
+        again = FS.fs_read(ctx, path="a.txt")
+        assert again.ok is True, again.to_dict()
+        sha_now = again.meta.get("sha256")
+        assert isinstance(sha_now, str) and len(sha_now) == 64, again.meta
+        fixed = FS.fs_edit(ctx, path="a.txt", old_string="outside", new_string="inside",
+                           sha256=sha_now)
+    assert fixed.ok is True, fixed.to_dict()
+    assert (root / "a.txt").read_text(encoding="utf-8") == "changed from inside\n"
+
+
+def test_the_recipe_is_what_the_criterion_reads(
+        monkeypatch: "pytest.MonkeyPatch", tmp_path: pathlib.Path) -> None:
+    """反真空：把补救句改回旧的一行 ⇒ 同一批断言必须红（否则那些断言没在承重）。"""
+    monkeypatch.setattr(OBS, "remedy_stale", lambda message: f"{message} —— 重新读一遍，再重试")
+    _root, res = _stale_edit(tmp_path)
+    problems = _recipe_problems(res.error)
+    assert problems, "改回旧形态之后判据仍绿 ⇒ 这几条断言没有牙"
+    assert "meta.sha256" in problems, problems
+
+
+def test_a_stale_whole_file_overwrite_carries_the_same_recipe(tmp_path: pathlib.Path) -> None:
+    """边界：`fs.write` 的整份重写那一支撞的也是 `stale_version`，正路同一句。
+
+    这一族里 fs.write 只占 3 条，但它是"整份重写"的唯一出口：它若只给 fs.edit 的写法，
+    模型会拿 `sha256=` 去交 `fs.write`（那一件没有这个参数）。
+    """
+    root = _ws(tmp_path)
+    with C.calling_as("t-1", "M"):
+        assert FS.fs_read(_ctx(root), path="a.txt").ok is True
+    (root / "a.txt").write_text("changed from outside\n", encoding="utf-8")
+    with C.calling_as("t-1", "M"):
+        res = FS.fs_write(_ctx(root), path="a.txt", content="x", overwrite=True)
+    assert res.ok is False and res.meta["kind"] == OBS.CODE_STALE_VERSION, res.to_dict()
+    assert _recipe_problems(res.error) == [], res.error
+    assert res.meta["observed_version"] != res.meta["version_now"], res.meta

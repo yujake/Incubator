@@ -199,8 +199,26 @@ def remedy_not_observed(rel: str) -> str:
 
 
 def remedy_stale(message: str) -> str:
-    """`STALE_VERSION` 的补救句：保留 provider 的理由 + 追加"重读再试"。"""
-    return f"{message} —— 重新读一遍，再重试"
+    """`STALE_VERSION` 的补救句：保留 provider 的理由 + 「写前重读」那条可照抄的正路。
+
+    为什么要把正路写全（2026-12-09，真机 27 条 `stale_version`）：改前这里只有一句
+    「重新读一遍，再重试」—— 说了"重读"，没说"重读之后拿什么再交"。模型下一步仍然
+    拿旧底稿 / 旧 `old_string` 再撞一次（同一处反复撞：D 24 条、F 2 条、E 1 条）。
+    所以补三格：重读用哪一件、`fs.edit` 的哪一格是"拿这一版当依据"、整份重写走哪条路。
+
+    为什么版本令牌不写进正文：本模块 docstring 明写它是"既不进模型可见文本、也不进
+    `returns=` 声明"的不透明令牌。正文给的是 `fs.read` 返回的 `sha256`（`fs.edit` 真能
+    当参数吃下去的那个"现版本"），两版令牌仍留在返回的 meta 里
+    （`observed_version` = 你读到时、`version_now` = 盘上现在），三态分得开。
+    """
+    return (f"{message} —— 写前重读的正路：重新读一遍，再重试。"
+            "具体做法：先 `fs.read` 一次（它返回的 `meta.sha256` 就是「现版本」），"
+            "再把这一句照抄回去："
+            "`fs.edit(path=\"<同一路径>\", old_string=…, new_string=…, "
+            'sha256="<fs.read 返回的 meta.sha256>")`；'
+            "整份重写用 `fs.write(path=…, content=…, overwrite=true)`。"
+            "这次的两版读数在返回的 meta 里：`observed_version`（你读到时）"
+            " 与 `version_now`（盘上现在）不是同一个值 —— 别拿旧 `old_string` 重试。")
 
 
 #: 全进程一张表（DSH 是 per-session 的 WeakMap；我们的进程边界就是"一趟"的边界，
