@@ -103,6 +103,7 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
            washed_relay: Mapping[str, Any] | None = None,
            review_pass: int | None = None, review_call: str = "",
            review_scope: str = "",
+           submission_round: int | None = None,
            flip: bool = True) -> dict[str, Any]:
     """把一次审校写进这个命题的台账（追加一行），返回那一行。
 
@@ -178,6 +179,14 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     `round` 保持原样（全局台账行号，老读数仍在用），不要拿它当趟内轮次。
     不给这两个参数（老调用点 / 夹具 / 直调本函数）⇒ `review_call=""`、
     `review_pass=None` ⇒ 读侧按历史形态计（`legacy_rows`），不参与新签判断。
+
+    ## `submission_round`：同一份稿的第几次送审（2026-12-09，只加读数）
+
+    计数单位是（稿相对路径, 正文 sha），实现在 `sign_counting.submission_rounds`
+    一处（`agent_v/core.py` 现算传进来）。它回答"这一份正文已经被送过几回"，
+    与 `review_pass`（这一趟里的第几轮）和 `round`（全局台账行号）都不是同一个数。
+    条件写入：不给就一个字节都不写（老行逐字节不变），读侧把"没有这一格"与
+    "第 1 次"分开。
 
     ## `object_sha256` / `object_path`：被审的是盘上哪一份文件（2026-11-21，SIGNMAL）
 
@@ -258,6 +267,11 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
         #: 这一签标成 `legacy:single_round_review` —— 那是登记在册的例外，不是静默
         #: 等价（签文件里也写 `legacy=true` + 同一个 `counted_by`）。
         row["review_scope"] = str(review_scope).strip()
+    if submission_round is not None:
+        #: 2026-12-09（B1）：这一行是同一份稿（稿路径 + 正文 sha）的第几次送审。
+        #: 只加读数，不参与任何判定；条件写入 ⇒ 不给（老调用点 / 夹具）的行一个
+        #: 字节都不变，读侧把"没有这一格"与"第 1 次"分开。
+        row["submission_round"] = int(submission_round)
     if no != DEFAULT_PROOF_NO:
         # 2026-11-11 业主裁定：`proof_no` 在 V 签侧退役 —— canonical（#p1）新行不再写。
         # 显式 `proof_no>1` 是旧多证明写口（一稿一份之后生产路径不再产生它）：旧读侧
@@ -340,7 +354,8 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     # 写行处）每一行都给，于是新行的键一定在 —— 键在不在是 `fault_kind_of` 分
     # "新行 / 老行"的唯一依据。调用方没给时（老测试夹具 / 非 V 的写口）不写，
     # 那一行的读法回到 `legacy_*` 的保守推定（不会静默解锁）。
-    for _key in ("fault_kind", "fault_cause", "report_gap", "defect_scope"):
+    for _key in ("fault_kind", "fault_cause", "report_gap", "defect_scope",
+                 "advisory_kind"):
         if _key in _judge:
             row[SECRETARY_JUDGE_KEY][_key] = str(_judge.get(_key) or "")[:500]
     #: CLAIM-INTEGRITY ②（2026-11-24）：`defect_scope` 写侧只认三档 + 空

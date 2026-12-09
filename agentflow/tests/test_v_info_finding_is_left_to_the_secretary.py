@@ -131,7 +131,7 @@ def test_a_an_info_finding_may_still_make_the_turn_not_clean(tmp_path):
     st = _ws(tmp_path)
     _put(st)
     seam = _Seam({"checked": True, "decision": SEC.V_REPLY_FAULT,
-                  "reason": "夹具：按题面『只挑出一处小记号问题也算有毛病』判",
+                  "reason": "夹具：按题面判（这一条 info 指出了要改的地方）",
                   "basis": ["夹具"]})
     got = _judge(_sec(st, seam))
     assert seam.asked("v_reply_defect") == 1, (

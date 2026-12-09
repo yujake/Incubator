@@ -64,12 +64,14 @@ class SignMixin:
         判断面） / `reason` / `basis` / `material`（真递给模型的那一份，供判据逐字核） /
         `refused` / `cost` / `verdict`（台账那一行的结论原文）。
 
-        「不可能有判不了…只要不是完全没毛病都叫有毛病」。
-        于是结论只有两格（`没问题` / `有缺陷要指出`）：拿不准、只挑出一处小记号问题、
-        只说"我没逐行验证"——每一档在题面里都明文算「有缺陷要指出」。模型若仍答历史
-        那一格（`判不了`）或任何词表外的写法 ⇒ `checked=False` + `axis=""`：
-        那是"没查成"（框架失败），不是一种结论，更不是"没问题"（连续计数里既不算票、
-        也不清零；上层见 `agent_v.core` 的 `secretary_unjudged` 那一支）。
+        「不可能有判不了」：结论只有两格（`没问题` / `有缺陷要指出`）。
+        拿不准、说不清、只说"我没逐行验证"——在题面里都算「有缺陷要指出」。
+        措辞 / 记号 / 排版一类的建议算不算缺陷，由这一问读完回复之后判（2026-12-09
+        业主口径：措辞建议看 V 秘书的理解，不钉死定性）；它判「没问题」时把那一类
+        写进 `advisory_kind`（读数，不挡签）。模型若仍答历史那一格（`判不了`）或任何
+        词表外的写法 ⇒ `checked=False` + `axis=""`：那是"没查成"（框架失败），不是一种
+        结论，更不是"没问题"（连续计数里既不算票、也不清零；上层见 `agent_v.core`
+        的 `secretary_unjudged` 那一支）。
 
         ## 轴是唯一的判定来源；判 fault 时由本方法定出那一步
         「V 的判词只是陈述」「每一转的轴（clean / fault）一律由 V 秘书做语义分析后给出」
@@ -86,9 +88,14 @@ class SignMixin:
             "unwired": bool(self.seam is None or not self.enable_model),
             "reason": "", "basis": [], "refused": "", "cost": {},
             "verdict": str(verdict or ""), "defect_step": defect_step,
-            #: 这四个键每一行都写（值可以为空串）。键在不在是"新行 / 老行"的唯一分界
-            #: （`verifications.fault_kind_of` 读的就是它）；没判成时它们也在，值为空。
+            #: 这五个键每一行都写（值可以为空串）。前四个键在不在是"新行 / 老行"的
+            #: 唯一分界（`verifications.fault_kind_of` 读的就是它）；没判成时它们也在，
+            #: 值为空。
             "fault_kind": "", "fault_cause": "", "report_gap": "",
+            #: 2026-12-09（业主口径：措辞建议看 V 秘书的理解，不钉死定性）：
+            #: 判「没问题」时，回复里的措辞 / 记号 / 排版建议属于哪一类。它是读数：
+            #: 不挡签、不改轴；判 fault 时恒空（那一类走 `fault_kind`）。
+            "advisory_kind": "",
             "statement_id": str(statement_id or ""), "proof_no": 0,
             "material": {},
         }
@@ -149,11 +156,13 @@ class SignMixin:
             decision=answer,
             defect_kind=got.get("defect_kind"),
             report_gap=got.get("report_gap"),
+            advisory_kind=got.get("advisory_kind"),
             reason=got.get("reason"))
         out.update(axis=str(_reading["axis"]),
                    fault_kind=str(_reading["fault_kind"]),
                    fault_cause=str(_reading["fault_cause"]),
                    report_gap=str(_reading["report_gap"]),
+                   advisory_kind=str(_reading.get("advisory_kind") or ""),
                    defect_scope=str(got.get("defect_scope") or ""))
         #: p247：判 fault 时那一步由秘书这一问定（V 没给就以秘书给的为准；V 给了同一步
         #: 时二者相同）。判 clean ⇒ null（没有要改的那一步）。

@@ -449,6 +449,30 @@ def _scope_cell(value: Any, *, axis: str) -> str:
     return scope if scope in VR.DEFECT_SCOPES else ""
 
 
+def _submission_round_no(root: Any, *, text: Any, manuscript: Any,
+                         current_call: str) -> int | None:
+    """这一行是同一份稿、同一份正文的第几次送审（只加读数；读不到给 None）。
+
+    计数实现只有 :func:`sign_counting.submission_rounds` 一处：它按（稿相对路径, 正文
+    sha）把全部台账行折成"几个 `review_call`"。这一趟的 `review_call` 还没落盘 ⇒
+    数出来 +1；同一趟的第 2、3 转（这一行之前已有同 call 的行）已经在 `calls` 里 ⇒
+    不再 +1。
+
+    读不到（台账坏行 / 没有 sha）⇒ `None`：不写这一格，也不拿 0 冒充"第一次"。
+    """
+    from .. import sign_counting as _SC
+
+    got = _SC.submission_rounds(root, manuscript=manuscript,
+                                proof_sha256=_PR.proof_sha(str(text or "")))
+    if not got.get("checked"):
+        return None
+    calls = {str(one.get("review_call") or "") for one in (got.get("items") or [])}
+    prior = int(got.get("submissions") or 0)
+    if current_call and current_call in calls:
+        return prior
+    return prior + 1
+
+
 def _write_fault_cell(judgment: Mapping[str, Any],
                       verdict: Mapping[str, Any]) -> dict[str, Any]:
     """写行前把 `fault_kind` / `fault_cause` / `report_gap` / `defect_scope` 归一。
@@ -474,6 +498,10 @@ def _write_fault_cell(judgment: Mapping[str, Any],
        （`verifications.fault_kind_of` 读 `fault_kind` 那三格；`defect_scope` 走
        `v_defect.defect_scope_of`）；没写这一格的行会被当成老行，
        走 `legacy_*` 的保守读法。
+    5. `advisory_kind`（2026-12-09，业主口径：措辞建议看 V 秘书的理解，不钉死定性）：
+       只属于 clean 那一支 —— "这一轮判没问题，回复里的措辞 / 记号 / 排版建议属于哪
+       一类"的读数。它不清轴、不挡签；判 fault 的每一支都把它清空（那一类走
+       `fault_kind`），否则同一行会同时说"这是缺陷"和"这只是建议"。
 
     没判成（`checked=False` / 空轴）也照写四个空键：那一行的"没有类别"是明确写了的，
     不是"老行没有这一格"。`"kind_override"` 是这一格的读数（`report_gap` /
@@ -493,6 +521,7 @@ def _write_fault_cell(judgment: Mapping[str, Any],
             and (cause == "report_gap" or VR.says_only_a_report_gap(reason))):
         out.update(axis="clean", fault_kind="", fault_cause="report_gap",
                    report_gap=(gap or reason),
+                   advisory_kind="",
                    kind_override="report_gap", defect_scope="")
         out["basis"] = list(out.get("basis") or []) + [
             "业主 2026-11-09 裁定①：「没记录反例尝试」不是缺陷 ⇒ 这一行按 clean 收、"
@@ -510,6 +539,7 @@ def _write_fault_cell(judgment: Mapping[str, Any],
                 "（defect_step 或 error finding）⇒ 强制折回 math（只往更严的方向折）"]
         out.update(fault_kind=kind,
                    fault_cause=("self_declared" if kind == "procedural" else ""),
+                   advisory_kind="",
                    report_gap=gap)
         out["defect_scope"] = _scope_cell(out.get("defect_scope"), axis="fault")
         return out
@@ -2453,6 +2483,12 @@ class AgentV:
         # 上界动态等于门槛（`review_pass_bound()` 现读）：跑满门槛时 clean 那一档必然攒够
         # 门槛票，于是"要么签、要么打回"必然命中。跑完两头都没有 ⇒ 内部不一致（见下）。
         need = review_pass_bound()
+        #: 这一趟是同一份稿、同一份正文的第几次送审（只加读数；读不到给 None）。
+        #: 不参与任何判定：签不签仍只看秘书断言的连续计数。落点：每一行台账的
+        #: `submission_round`（`v_ledger_write.record_verification` 条件写入）。
+        submission_round = _submission_round_no(
+            self.workspace_root, text=text, manuscript=manuscript_rel,
+            current_call=review_call)
         #: 依赖面的机械审计（业主 2026-11-06：V 是第一道）：算一次、三转共用。
         dependency_audit = self._dependency_audit(manuscript_raw, _cited)
         passes: list[dict[str, Any]] = []
@@ -2485,6 +2521,7 @@ class AgentV:
                                      citations_problem=citations_problem,
                                      pass_no=pass_no, review_call=review_call,
                                      manuscript=manuscript_rel,
+                                     submission_round=submission_round,
                                      dependency_audit=dependency_audit)
             if not once.get("ok"):
                 # 这一转没查成（没接线 / 结论不合法 / 台账写不进去）。已经读到的读数
@@ -2868,6 +2905,7 @@ class AgentV:
                      citations: list[dict[str, Any]], citations_problem: str,
                      pass_no: int, review_call: str = "",
                      manuscript: str = "",
+                     submission_round: int | None = None,
                      dependency_audit: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """一份证明的一次独立审阅（业主 2026-10-30 的"连续再判"里的那一转）。
 
@@ -2975,7 +3013,8 @@ class AgentV:
         row, _failed = self._write_review_row(
             sid=sid, text=text, no=no, verdict=verdict, gate=gate,
             judgment=judgment, wash=wash, pass_no=pass_no,
-            review_call=review_call, manuscript=manuscript)
+            review_call=review_call, manuscript=manuscript,
+            submission_round=submission_round)
         if _failed:
             return _failed
         axis = str(judgment.get("axis") or "")
@@ -3037,7 +3076,8 @@ class AgentV:
                           verdict: Mapping[str, Any], gate: Mapping[str, Any],
                           judgment: Mapping[str, Any], wash: Mapping[str, Any],
                           pass_no: int, review_call: str,
-                          manuscript: str) -> tuple[dict[str, Any], dict[str, Any]]:
+                          manuscript: str,
+                          submission_round: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """把这一转落成台账那一行（写不进去只落红读数，不改别的格）。
 
         保证的不变式：台账写口的任何异常都被收成「没查成」的读数（`checked=False` +
@@ -3078,6 +3118,10 @@ class AgentV:
                                          flip=False,
                                          review_pass=pass_no,
                                          review_call=review_call,
+                                         # 2026-12-09（B1）：同一份稿（稿路径 + 正文 sha）
+                                         # 的第几次送审。只加读数，不参与任何判定；
+                                         # 读不到时是 None（条件写入 ⇒ 不写这一格）。
+                                         submission_round=submission_round,
                                          # 2026-11-04（甲）：这一签的载体。落进台账行，
                                          # 秘书翻位时 `sign_statement` 从行上读到它、
                                          # 让 `vsigns.land` 把签块盖回同一份稿。

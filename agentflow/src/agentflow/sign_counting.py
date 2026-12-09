@@ -694,3 +694,6 @@ def count_registered(root: Any, *, statement_id: Any, proof_no: Any,
         got["review_call"] = call
         return got
     return got
+
+# 送审轮数读数（实现在 sign_rounds.py；入口按名字回引，公开面不变）。
+from .sign_rounds import submission_rounds  # noqa: F401,E402

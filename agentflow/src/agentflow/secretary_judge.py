@@ -421,6 +421,13 @@ class JudgeMixin:
             # 形状归一（字符串、截断），语义归类在 `v_reply_fault_reading` 一处。
             out["defect_kind"] = str(data.get("defect_kind") or "").strip()[:40]
             out["report_gap"] = str(data.get("report_gap") or "").strip()[:500]
+            # ---- 2026-12-09（业主口径：措辞建议看 V 秘书的理解，不钉死定性）--------
+            # `advisory_kind`：判「没问题」时，回复里那些措辞 / 记号 / 排版建议属于哪一类。
+            # 只做形状归一（字符串、截断）；它是不是有效类别、算不算一种「要改」的
+            # 性质，由 `secretary_sign.v_reply_fault_reading` 一处判（语义归类不在这里）。
+            # 它是读数：不挡签、不改 decision、不进 `fault_kind`（clean 行带 fault_kind
+            # 是矛盾行，`is_a_vote` 会 fail-closed 把它吞掉）。
+            out["advisory_kind"] = str(data.get("advisory_kind") or "").strip()[:40]
             # ---- CLAIM-INTEGRITY ②（2026-11-24）：这条缺陷要改哪一层 --------------
             #
             # 与 `defect_kind` 同一趟给、同一个词表出口（`v_vocab.DEFECT_SCOPES`）：

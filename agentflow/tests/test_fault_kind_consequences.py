@@ -157,7 +157,46 @@ def test_an_out_of_vocabulary_decision_has_no_axis_and_no_kind() -> None:
     for decision in ("判不了", "", "看不出来"):
         reading = SEC.v_reply_fault_reading(decision=decision, defect_kind="math")
         assert reading == {"axis": "", "fault_kind": "", "fault_cause": "",
-                           "report_gap": ""}, decision
+                           "report_gap": "", "advisory_kind": ""}, decision
+
+
+def test_the_advisory_kind_is_a_reading_on_a_clean_round_only(
+        tmp_path: Path) -> None:
+    """2026-12-09 业主口径：措辞建议算不算毛病由 V 秘书判；它的性质是 clean 行的读数。
+
+    这一条只钉"读数落在哪一格"：`advisory_kind` 是 clean 行的建议性质（不挡签），
+    判 fault 时恒空（那一类走 `fault_kind`）。它不钉"style 一定算 clean"——
+    那个定性由秘书那一问给，判据是 `test_the_secretary_judgement_is_the_only_axis.py`。
+    """
+    clean = SEC.v_reply_fault_reading(decision=SEC.V_REPLY_CLEAN,
+                                      advisory_kind="style")
+    assert clean["axis"] == "clean" and clean["fault_kind"] == "", clean
+    assert clean["advisory_kind"] == "style", clean
+    assert SEC.v_reply_fault_reading(
+        decision=SEC.V_REPLY_CLEAN, advisory_kind="banana")["advisory_kind"] == ""
+    fault = SEC.v_reply_fault_reading(decision=SEC.V_REPLY_FAULT,
+                                      defect_kind="style", advisory_kind="style")
+    assert (fault["axis"], fault["fault_kind"], fault["advisory_kind"]) == (
+        "fault", "style", ""), fault
+
+    # 写行处：clean 保留、fault 清空（同一行不许同时说"缺陷"和"只是建议"）。
+    kept = AG._write_fault_cell({"axis": "clean", "fault_kind": "",
+                                 "advisory_kind": "style"},
+                                {"verdict": "成立", "findings": []})
+    assert kept["advisory_kind"] == "style", kept
+    cleared = AG._write_fault_cell({"axis": "fault", "fault_kind": "math",
+                                    "advisory_kind": "style"},
+                                   {"verdict": "有毛病", "findings": [], "defect_step": 2})
+    assert cleared["advisory_kind"] == "", cleared
+
+    # 落盘：这一格进 `secretary_judge`，且不挡 clean 的那一票。
+    row = VR.record_verification(
+        tmp_path, statement_id=SID, proof_text=PROOF,
+        verdict={"verdict": "成立", "findings": []}, proof_no=1,
+        secretary_judge={"checked": True, "axis": "clean", "decision": "",
+                         "advisory_kind": "style"})
+    assert row[VR.SECRETARY_JUDGE_KEY]["advisory_kind"] == "style", row
+    assert VR.is_a_vote(row) is True, VR.vote_reading(row)
 
 
 def test_the_report_gap_text_predicate_is_the_one_reading_side_predicate() -> None:

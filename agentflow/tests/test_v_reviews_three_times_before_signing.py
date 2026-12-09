@@ -26,9 +26,10 @@
 
     「不可能有判不了。你告诉我啥叫判不了？只要不是完全没毛病都叫有毛病」
 
-于是：① 秘书的语义判定只有两档（clean / fault），拿不准、只挑出一处小记号问题、
-只说"我没逐行验证"——统统算 fault（题面只给两档；词表里也只有两格，模型若仍答历史
-那一格就按"不采信"处理 ⇒ `checked=False`，不会被折成第三种结论）；
+于是：① 秘书的语义判定只有两档（clean / fault），拿不准、只说"我没逐行验证"——算 fault
+（题面只给两档；词表里也只有两格，模型若仍答历史
+那一格就按"不采信"处理 ⇒ `checked=False`，不会被折成第三种结论）；措辞 / 记号一类的
+建议算不算缺陷由这一问判（2026-12-09 业主裁定），判 clean 时记进 `advisory_kind`；
 ② 历史台账行里的 unsure 只作历史兼容读（读得出、新产生的一律没有它）；
 ③ 「没查成」不是判定：秘书问不出来 / 输出不合法 / 台账写不进去 ⇒ 终止 + `checked=False`
 + 明确 reason，不许当成 fault 打回，也不许说"次数没到"。
@@ -456,7 +457,8 @@ def test_t4_a_vague_reply_is_a_fault_not_an_unsure(tmp_path):
     没毛病都叫有毛病」。三半都钉住：
 
     ① 题面与词表：只有两档，并逐字写着"判不了不是一种结论"（题面又给三档，模型迟早
-       会把那一档答回来）；含糊的几种写法在题面里明文算「有缺陷要指出」；
+       会把那一档答回来）；含糊的写法在题面里明文算「有缺陷要指出」；措辞 / 记号 /
+       排版一类的建议算不算缺陷，由这一问判（2026-12-09 业主裁定：不钉死定性）；
     ② 链路（D3 批 2 翻转，业主裁定 ③④⑥）：含糊那一转秘书判 fault、类别 `procedural`
        ⇒ 连判立刻停（2 行、不签），但不是打回：`terminal="report"`、不洗稿、
        不进 F 的改稿明细；这一份正文没有被指出数学缺陷 ⇒ 同一 sha 可原样再送。
@@ -470,8 +472,15 @@ def test_t4_a_vague_reply_is_a_fault_not_an_unsure(tmp_path):
     assert SEC.V_REPLY_VERDICTS == (SEC.V_REPLY_CLEAN, SEC.V_REPLY_FAULT), SEC.V_REPLY_VERDICTS
     assert set(SEC.V_REPLY_AXIS.values()) == {"clean", "fault"}, SEC.V_REPLY_AXIS
     # 含糊的这几种写法逐字在题面里算「有缺陷要指出」（否则模型只会猜）。
-    for phrase in ("我没逐行验证", "拿不准", "只挑出一处小记号问题"):
+    for phrase in ("我没逐行验证", "拿不准"):
         assert phrase in system, (phrase, system[-600:])
+    # 2026-12-09 业主口径（逐字「措辞建议看 V 秘书的理解，不钉死定性」）：题面不再把
+    # 「只挑出一处小记号问题」机械地算成有缺陷 —— 那一类的定性交回这一问本身，
+    # 判「没问题」时把性质记进 advisory_kind（读数，不挡签）。
+    assert "措辞 / 记号 / 排版一类的建议算不算「缺陷」，由你读完这段回复之后判" in system, (
+        system[-800:])
+    assert "只挑出一处小记号问题" not in system, (
+        "题面又把「小记号问题」机械判成有缺陷了：那会替秘书做分类", system[-800:])
 
     # ---- ② 链路：含糊那一转判成 fault（procedural）⇒ 立刻停，但不是打回
     #

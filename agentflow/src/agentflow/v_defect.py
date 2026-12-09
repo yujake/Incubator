@@ -67,6 +67,12 @@ def vote_reading(row: Mapping[str, Any]) -> dict[str, Any]:
         "kind": kind,
         "cause": cause,
         "report_gap": str(reading.get("report_gap") or ""),
+        #: 2026-12-09：判「没问题」的那一轮，回复里的措辞 / 记号 / 排版建议属于哪一类
+        #: （读数；不参与 vote 的任何一条判据）。判 fault 的行恒空。它不在
+        #: `fault_kind_of` 的返回里：那一格只回答"缺陷类别"，clean 行的建议性质是另一根轴。
+        "advisory_kind": (
+            str((row.get(SECRETARY_JUDGE_KEY) or {}).get("advisory_kind") or "")
+            if isinstance(row.get(SECRETARY_JUDGE_KEY), Mapping) else ""),
         "checked": checked,
         "legacy": _is_legacy_row(row),
         "kind_source": str(reading.get("source") or ""),

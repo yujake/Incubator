@@ -19,13 +19,14 @@ from .secretary_vocab import V_REPLY_AXIS
 
 
 def v_reply_fault_reading(*, decision: str, defect_kind: Any = "",
-                          report_gap: Any = "", reason: Any = "") -> dict[str, Any]:
-    """把 `v_reply_defect` 那一问的答案读成 `(axis, fault_kind, fault_cause, report_gap)`。
+                          report_gap: Any = "", reason: Any = "",
+                          advisory_kind: Any = "") -> dict[str, Any]:
+    """把 `v_reply_defect` 那一问的答案读成 `(axis, fault_kind, fault_cause, report_gap, advisory_kind)`。
 
     这是写侧分类的第一半（纯函数，零 IO、不碰模型）：秘书那一问的
-    `decision` / `defect_kind` / `report_gap` 三格 + 它自己的 `reason`，在这里翻译成
-    台账 `secretary_judge` 格里要落的那几个键。第二半（写行处的护栏与兜底）在
-    `agent_v/core.py` 的 `_write_fault_cell`：那里才拿得到 findings / defect_step。
+    `decision` / `defect_kind` / `report_gap` / `advisory_kind` 四格 + 它自己的 `reason`，
+    在这里翻译成台账 `secretary_judge` 格里要落的那几个键。第二半（写行处的护栏与兜底）
+    在 `agent_v/core.py` 的 `_write_fault_cell`：那里才拿得到 findings / defect_step。
 
     判据（与 D3 §3.1 / §5.3 逐条对得上）：
 
@@ -35,9 +36,13 @@ def v_reply_fault_reading(*, decision: str, defect_kind: Any = "",
        `cause="report_gap"`（报告质量读数，不影响投票）。模型若同时给了 `defect_kind`
        ⇒ 不采信（clean 行带 kind 是自相矛盾行；`is_a_vote` 会 fail-closed 把它吞掉，
        所以归一必须在写侧做 —— D3 §5.3）。
+       `advisory_kind` 只在这一支收：它是"判没问题的那一轮里，回复中的措辞 / 记号 /
+       排版建议属于哪一类"的读数（2026-12-09 业主口径：措辞建议看 V 秘书的理解，不钉死
+       定性）。取 `verifications.FAULT_KINDS` 里的四类；词表外一律留空。它不挡签、
+       不改轴、不进 `fault_kind`。
     3. `decision=有缺陷要指出` ⇒ `axis="fault"`，`kind` 只认
        `verifications.FAULT_KINDS` 里的四类；不认识的写法一律留空（写行处按 `math`
-       兜底 —— 缺 kind 的新行不许静默解锁，D3 §5.3）。
+       兜底 —— 缺 kind 的新行不许静默解锁，D3 §5.3）。这一支 `advisory_kind` 恒空。
     4. `defect_kind="report_gap"`（模型把"只缺反例尝试记录"写进这一格）⇒ 归到
        `kind=""`、`cause="report_gap"`：它不是缺陷。`axis` 这里仍是 `fault`，
        由写行处（拿到 findings / defect_step 之后）决定要不要翻成 clean ——
@@ -45,18 +50,23 @@ def v_reply_fault_reading(*, decision: str, defect_kind: Any = "",
     5. `kind="procedural"` ⇒ `cause="self_declared"`（V 自己说没逐行验证）；
        其余类别 `cause=""`。
 
-    返回键固定四个，每一行都写：`fault_kind` 可以为空串、
+    返回键固定五个，每一行都写：`fault_kind` / `advisory_kind` 可以为空串、
     `fault_cause` 可以为空串，但键必须在 —— 键在不在是"新行 / 老行"的唯一分界
     （`verifications.fault_kind_of` 读的就是它）。
     """
+    from . import verifications as _VR   # 惰性：词表本体只有一处（`FAULT_KINDS`）
+
     out: dict[str, Any] = {
         "axis": "", "fault_kind": "", "fault_cause": "", "report_gap": "",
+        "advisory_kind": "",
     }
     gap = str(report_gap or "").strip()
     kind = str(defect_kind or "").strip()
+    advisory = str(advisory_kind or "").strip()
     axis = V_REPLY_AXIS.get(str(decision or "").strip(), "")
     if axis == "clean":
         out.update(axis="clean", fault_kind="",
+                   advisory_kind=(advisory if advisory in _VR.FAULT_KINDS else ""),
                    fault_cause=("report_gap" if gap else ""), report_gap=gap)
         return out
     if axis != "fault":
@@ -67,8 +77,6 @@ def v_reply_fault_reading(*, decision: str, defect_kind: Any = "",
         out.update(axis="fault", fault_kind="", fault_cause="report_gap",
                    report_gap=(gap or str(reason or "").strip()))
         return out
-    from . import verifications as _VR   # 惰性：词表本体只有一处（`FAULT_KINDS`）
-
     if kind not in _VR.FAULT_KINDS:
         # 不认识的写法 / 没给：kind 留空，写行处按 math 兜底（缺 kind 的新行不许静默解锁）。
         kind = ""
