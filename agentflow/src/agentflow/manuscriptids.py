@@ -305,7 +305,9 @@ def _claim_relation(holder: Mapping[str, Any], *, owner: str, task_id: str) -> s
     绝对编码（`task_id`）：
 
     - 两边都有 task 号 ⇒ 相等是 `same`，不等是 `foreign`；
-    - 有一边没有 task 号 ⇒ `unknown`：判不了"是不是同一条 task"，而 actor 字符串
+    - 登记那一笔没有 task 号（直调 / 老登记）⇒ `same`：这条登记没有绝对编码，它锁不住
+      任何人（名册名也不许拿来锁）；写下的新登记会把号补上；
+    - 登记有号、这一笔没有号 ⇒ `unknown`：判不了"是不是同一条 task"，而 actor 字符串
       （`agent-F-F2`，由名册名派生）不许拿来兜底 —— 两个父各自名下的第二个 F 都叫
       `F2`，拿名字比正是真机那次两条 task 互认的成因。
 
@@ -319,7 +321,12 @@ def _claim_relation(holder: Mapping[str, Any], *, owner: str, task_id: str) -> s
     held = str((holder or {}).get("owner") or "")
     if not held:
         return "same"
-    return _ID.same_task(str((holder or {}).get("task_id") or ""), task_id)
+    held_task = str((holder or {}).get("task_id") or "")
+    if not held_task:
+        # 这一笔登记没有绝对编码（直调 / 老登记）：它锁不住任何人 —— 名册名也不许
+        # 拿来锁。这一档不折成 other，否则没有台账号的老盘与直调夹具全写不了。
+        return "same"
+    return _ID.same_task(held_task, task_id)
 
 
 def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
@@ -645,9 +652,12 @@ def _claimed_by_other(root: Any, manuscript_id: str, *, family: Any,
     holder = claims.get(rel) or {}
     if not str(holder.get("owner") or ""):
         return False
+    if not str(holder.get("task_id") or ""):
+        # 没有绝对编码的登记仍算"占用"：发号这一格保守跳号（它不是写锁，但也不许把
+        # 一个已经被登记的号再发一次）。
+        return True
     return _claim_relation(holder, owner=str(owner or ""),
                            task_id=str(task_id or "").strip()) != "same"
-
 
 def _now_iso() -> str:
     import datetime as _dt
@@ -700,9 +710,7 @@ def next_manuscript_id(root: Any, *, family: Any = FAMILY_F, owner: Any = "",
         allocated = format_id(nxt)
         counters[key] = nxt + 1
         _write_doc(root, doc)
-        if str(owner or "").strip() and str(task_id or "").strip():
-            # 只在本笔有绝对编码（台账号）时顺手登记：登记带不上 task 号，这一份稿的
-            # 归属就永远判不了（`_claim_relation` 回 unknown），而写口会照旧登记。
+        if str(owner or "").strip():
             claim_for_write(root, canonical_rel(allocated, family=family),
                             owner=owner, role=role, task_id=task_id,
                             identity=identity)

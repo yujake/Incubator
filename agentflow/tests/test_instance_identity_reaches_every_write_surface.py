@@ -258,7 +258,8 @@ def test_d_a_single_instance_is_still_readable_downstream(
 
     from agentflow import manuscriptids as MID
 
-    held = MID.claim_for_write(st.root, one["path"], owner=one["actor"], role="F")
+    held = MID.claim_for_write(st.root, one["path"], owner=one["actor"], role="F",
+                               task_id=tid)
     assert held.get("state") == "mine", held
     assert held["holder"]["owner"] == one["actor"], held
     owners = A.owners_of(st.root, one["path"])

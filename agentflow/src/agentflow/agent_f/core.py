@@ -951,6 +951,15 @@ class _Core:
         于是展示格用的是同一个字符串；判据键只认 `task_id`（`identity.same_task`）。
         """
         got = _IDENTITY.owner_for(self.store, "F", actor=str(self.actor or ""))
+        # 现读不该把已经解析到的实例名降级成台账号：`resolve_identity` 的最后一道兜底
+        # 是拿 `task_id` 当标签，而展示格（ARTIFACTS.instance / claims.instance）要的是
+        # 名册名。只在"新读数没有实例名、或实例名就是台账号"时保留上一次的实例名。
+        prev_instance = str(self.identity.get("instance") or "").strip()
+        if prev_instance and prev_instance != str(got.get("instance") or "").strip():
+            fresh = str(got.get("instance") or "").strip()
+            if not fresh or fresh == str(got.get("task_id") or "").strip():
+                got["instance"] = prev_instance
+                got["actor"] = _IDENTITY.actor_for("F", prev_instance)
         self.identity = dict(got)
         if got.get("attributed") and str(got.get("actor") or ""):
             self.actor = str(got["actor"])

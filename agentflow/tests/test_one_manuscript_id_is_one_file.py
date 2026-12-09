@@ -84,7 +84,8 @@ def _plan(f: AgentF) -> str:
 
 
 def _submit(f: AgentF, pid: str, tag: str) -> dict:
-    with CND.calling_as(f"t-of-{tag}", "F", parent_task_id="t-of-m", parent_role="M"):
+    # 三次投递是同一条 task 的三步（绝对编码 = 台账号；2026-12-09 起写者互斥按它判）。
+    with CND.calling_as("t-of-one", "F", parent_task_id="t-of-m", parent_role="M"):
         return f.step(pid, product={"kind": "proof", "label": f"探针 {tag}",
                                     "proposition": STMT,
                                     "steps": _steps(tag)})
