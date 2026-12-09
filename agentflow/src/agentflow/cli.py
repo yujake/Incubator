@@ -1144,26 +1144,34 @@ def _repair_dispatch(args) -> int:
     if bool(getattr(args, "fix_manuscript_id", False)):
         cells.append("manuscript_id")
     prog = bool(getattr(args, "fix_program_names", False))
+    voids = bool(getattr(args, "fix_void_sha", False))
     if cells:
-        if bool(getattr(args, "backfill_grades", False)) or prog:
-            print("[用法错误] `--backfill-grades` / `--fix-program-names` 与 "
+        if bool(getattr(args, "backfill_grades", False)) or prog or voids:
+            print("[用法错误] `--backfill-grades` / `--fix-program-names` / `--fix-void-sha` 与 "
                   "`--fix-proof-text` / `--fix-manuscript-id` 一次只跑一族：两族的写后"
                   "回读是两套读数，混在一趟里会让「哪一格改没改」读不准。", file=sys.stderr)
             return 2
         return cmd_repair_cells(args, cells)
     if prog:
-        if bool(getattr(args, "backfill_grades", False)):
-            print("[用法错误] `--fix-program-names` 与 `--backfill-grades` 一次只跑一族："
-                  "前者搬文件与程序路径、后者重算等级，混在一趟里会让写后回读分不清。",
-                  file=sys.stderr)
+        if bool(getattr(args, "backfill_grades", False)) or voids:
+            print("[用法错误] 一次只跑一族：`--fix-program-names` 搬文件与程序路径、"
+                  "`--fix-void-sha` 改撤销留痕、`--backfill-grades` 重算等级，"
+                  "混在一趟里会让写后回读分不清。", file=sys.stderr)
             return 2
         return cmd_repair_program_names(args)
+    if voids:
+        if bool(getattr(args, "backfill_grades", False)):
+            print("[用法错误] `--fix-void-sha` 与 `--backfill-grades` 一次只跑一族："
+                  "前者改撤销留痕、后者重算等级，混在一趟里会让写后回读分不清。",
+                  file=sys.stderr)
+            return 2
+        return cmd_repair_void_sha(args)
     if bool(getattr(args, "backfill_grades", False)):
         return cmd_repair_backfill_grades(args)
     if bool(getattr(args, "apply", False)):
         print("[用法错误] `--apply` 只与 `--backfill-grades` / `--fix-proof-text` / "
-              "`--fix-manuscript-id` / `--fix-program-names` 之一连用；不带旗标时 "
-              "`repair` 已退场"
+              "`--fix-manuscript-id` / `--fix-program-names` / `--fix-void-sha` 之一连用；"
+              "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
         return 2
@@ -1411,6 +1419,37 @@ def cmd_repair_cells(args, cells) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     _print_cell_repair(out)
+    return code
+
+
+def cmd_repair_void_sha(args) -> int:
+    """`repair --fix-void-sha [--apply] [--json]`：旧写口落的撤销 sha 修成 64 位（缺省干跑）。
+
+    2026-12-09：`voided_code_to` 从 13090cd6 起只收 64 位整串，历史行里 24 条是 16 位
+    截断、1 条是路径（真机 my-research-1）。读兼容（`schema.is_legacy_void_trail`）
+    让它们不再堵住整表写盘；本命令把右半边按 `code/` 下脚本的内容 sha 修成整串，
+    把这份台账修到单一格式。
+
+    判据、逐行处置、快照与账全在 `agent_e.void_experiment.repair_legacy_void_shas`：
+    只修旧写口落的行；sha 唯一命中才认；修完仍过不了整表校验 ⇒ 整趟不写。
+    读写：缺省只读 `experiments` 与 `code/`；`--apply` 时先快照整份 `experiments.json`，
+    再一个事务改完所有能修的行，写后逐行回读，并往 `data/repair-void-sha.jsonl` 追加一行。
+    退出码：0 = 查成了、没有修不动/跳过的行；1 = 查成了、但有行修不动或被跳过；
+    2 = 没查成（表读不出来 / 写盘失败 / 用法错）。
+    """
+    from .agent_e import void_experiment as VE   # 惰性：只有这一条命令要它的五格口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = VE.repair_legacy_void_shas(root, st, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if code == 0 and (out.get("unrepairable") or out.get("skipped")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in VE.repair_void_sha_lines(out):
+        print(line)
     return code
 
 
@@ -6274,9 +6313,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--fix-program-names", action="store_true",
                     help="把程序名搬成六位号形状（数值实验 = 行号；Lean = formal 号段），"
                          "并同步 code_path / artifact_paths / 日志名（缺省 dry-run）")
+    # 2026-12-09：`voided_code_to` 只收 64 位整串之后，历史行（16 位截断 / 路径）
+    # 由读兼容放行；这条命令把这份台账修到单一格式（先快照、缺省 dry-run）。
+    sp.add_argument("--fix-void-sha", action="store_true",
+                    help="把旧写口落的撤销 sha（16 位 / 路径）按 code/ 下脚本现算成 64 位，"
+                         "并重拼 void_reason（写入前快照；缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
-                         "--fix-program-names 之一连用：真的写盘（一行一笔、幂等）")
+                         "--fix-program-names / --fix-void-sha 之一连用：真的写盘"
+                         "（一行一笔、幂等）")
     sp.add_argument("--json", action="store_true", help="四栏读数打成 JSON")
     sp.set_defaults(func=_repair_dispatch)
 

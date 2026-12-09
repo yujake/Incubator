@@ -22,8 +22,21 @@
 
 `table.update` 那条老路仍然保留并仍然受控拒（缺五格 / sha 形态不对都会拒），
 但拒信会指向本写口 —— 边界不放开，只是不再把该框架做的事推给模型。
+
+## 历史行的一次性修复（2026-12-09，`agentflow repair --fix-void-sha`）
+
+旧写口按 16 位截断（或把路径）写进 `voided_code_to`，schema 从 13090cd6 起只收 64 位
+整串。读兼容（`schema.is_legacy_void_trail`）让这些行不再堵住整表写盘，但台账里
+两种长度并存仍然是事实。本模块末尾的 :func:`repair_legacy_void_shas` 按
+`code/exp/*.py`（以及 `code/` 下其余脚本）的内容 sha256 把右半边修成 64 位整串，
+并把 `void_reason` 重拼成 canonical 串（左半边仍取行上原来的 `code_hash` —— 那是
+这一行的历史指纹，读侧按前缀认）。三条纪律：缺省 dry-run、写入前快照、修不动的行
+如实记 `unrepairable`（不猜）。
 """
 from __future__ import annotations
+
+import hashlib
+import json
 
 from .. import rowscope as _RS
 from .. import schema as S
@@ -237,3 +250,297 @@ class _VoidExperiment:
             "reason": (f"exp:{eid} 已撤销（{code}）：它不再算作该结论的证据；"
                        f"五格留痕由框架现算，{trail['voided_at']} 落库"),
         }
+
+
+# ---------------------------------------------------------------- 历史行修复（--fix-void-sha）
+
+#: 修复台账（工作区自己的账，不是表）：每跑一次 `--apply` 追加一行 JSON。
+REPAIR_LEDGER_REL = "data/repair-void-sha.jsonl"
+#: 写入前快照的落点：`<root>/data/repairs/void-sha/<ts>-experiments.json`。
+REPAIR_SNAPSHOT_DIR = "data/repairs/void-sha"
+
+#: 逐行的三档处置（读数里的 `status`；三态不折平）。
+REPAIR_DONE = "repaired"
+REPAIR_IMPOSSIBLE = "unrepairable"
+REPAIR_SKIPPED = "skipped"
+
+
+def _sha256_file(path: Path) -> str:
+    """文件内容的 sha256（64 位整串）—— 与 `verify.code_hash` 同一把尺。"""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _script_index(root: Path) -> dict[str, dict[str, list[tuple[str, str]]]]:
+    """`code/` 下每个文件的 `sha256 → (sha, 相对路径)`；按整串与前 16 位两级索引。
+
+    为什么扫整个 `code/` 而不是只扫 `code/exp/*.py`：历史行指向的脚本不都在
+    `code/exp/`（真机里有 `code/cp_ball2d_v4.py`、`code/section_area_hex_refine2.py`）。
+    只扫 `code/` 是一个有界且诚实的范围：工作区里"实验程序"的落点就在这一层。
+    """
+    index: dict[str, dict[str, list[tuple[str, str]]]] = {"full": {}, "prefix": {}}
+    base = Path(root) / "code"
+    if not base.is_dir():
+        return index
+    for path in sorted(base.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in (".py", ".lean", ".lean4", ".jl"):
+            continue
+        try:
+            sha = _sha256_file(path)
+        except OSError:
+            continue
+        rel = path.relative_to(root).as_posix()
+        index["full"].setdefault(sha, []).append((sha, rel))
+        index["prefix"].setdefault(sha[:16], []).append((sha, rel))
+    return index
+
+
+def _resolve_sha(root: Path, row: Mapping[str, Any], index: Mapping[str, Any],
+                 by_id: Mapping[str, Mapping[str, Any]]) -> tuple[str, str]:
+    """把这一行的 `voided_code_to` 现算成 64 位整串：`(sha, 判不出来的原因)`。
+
+    三档输入（都是旧写口留下的形态）：
+      - 16 位十六进制 ⇒ 在 `code/` 的指纹表里按前缀找，唯一命中才认；
+      - `exp:<号>` ⇒ 取那一行的 `code_path` 现算；
+      - 工作区相对路径 ⇒ 盘上那份文件现算（不存在的就是判不出来）。
+    判不出来一律返回空串 + 一句为什么：不猜、不拿"最像的那一份"顶替。
+    """
+    value = str(row.get("voided_code_to") or "").strip().lower()
+    form = S.void_code_to_form(value)
+    if form == S.VOID_CODE_FORM_FULL:
+        return value, ""
+    if form == S.VOID_CODE_FORM_LEGACY_16:
+        hits = list((index.get("prefix") or {}).get(value) or [])
+        if len(hits) == 1:
+            return hits[0][0], ""
+        if not hits:
+            return "", (f"`code/` 下没有任何脚本的内容 sha 以前 16 位 {value} 开头 "
+                        "⇒ 找不到它换成了哪一份（不猜）")
+        return "", ("前 16 位对上了多份脚本（" + "、".join(hits[i][1] for i in range(len(hits)))
+                    + "）⇒ 无法判定换成了哪一份（不猜）")
+    if form == S.VOID_CODE_FORM_LEGACY_PATH and value.startswith("exp:"):
+        other = str(value[len("exp:"):]).strip()
+        ref = by_id.get(other) or {}
+        rel = str(ref.get("code_path") or "").strip()
+        if not rel:
+            return "", f"`{value}` 指向的那一行没有 `code_path` ⇒ 判不出它换成了哪份脚本"
+        return _sha_of_rel(root, rel)
+    if form == S.VOID_CODE_FORM_LEGACY_PATH:
+        return _sha_of_rel(root, value)
+    return "", f"{value!r} 既不是 sha 也不是历史形态（16 位 / 路径 / exp:<号>）⇒ 修不了"
+
+
+def _sha_of_rel(root: Path, rel: str) -> tuple[str, str]:
+    """工作区相对路径 → 内容 sha256；文件不在盘上 ⇒ 空串 + 为什么。"""
+    path = Path(root) / str(rel).replace("\\", "/")
+    try:
+        path.resolve().relative_to(Path(root).resolve())
+    except ValueError:
+        return "", f"{rel!r} 不在工作区里 ⇒ 不去算它"
+    if not path.is_file():
+        return "", f"盘上找不到 {rel!r} ⇒ 算不出它的 sha"
+    try:
+        return _sha256_file(path), ""
+    except OSError as exc:
+        return "", f"{rel!r} 读不出来（{type(exc).__name__}: {exc}）"
+
+
+def _rows_by_id(rows: list[dict]) -> dict[str, dict]:
+    """实验行按实验号索引（`exp:<号>` 形态要用）。"""
+    return {str(row.get("experiment_id") or ""): row for row in rows if row}
+
+
+def _void_plan(root: Path, rows: list[dict]) -> list[dict[str, Any]]:
+    """逐行算"这一行能不能修、修成什么"（纯计算，不写盘）。
+
+    只把「旧写口落的行」纳入（`schema.is_legacy_void_trail`）：今天新写的 16 位
+    是另一个毛病（写口被绕开了），不能拿本命令悄悄改掉 —— 那种行记 `skipped`。
+    """
+    index = _script_index(root)
+    by_id = _rows_by_id(rows)
+    plan: list[dict[str, Any]] = []
+    for row in rows:
+        if not S.experiment_is_voided(row):
+            continue
+        now_form = S.void_code_to_form(row.get("voided_code_to"))
+        if now_form == S.VOID_CODE_FORM_FULL:
+            continue
+        eid = str(row.get("experiment_id") or "")
+        legacy = S.is_legacy_void_trail(
+            code_hash=row.get("code_hash"), voided_code_to=row.get("voided_code_to"),
+            void_reason=row.get("void_reason"),
+            void_reason_code=row.get("void_reason_code"),
+            voided_at=row.get("voided_at"))
+        if not legacy:
+            plan.append({"id": eid, "status": REPAIR_SKIPPED, "form": now_form,
+                         "from": row.get("voided_code_to"), "to": "", "reason": "",
+                         "why": ("不是旧写口落的行（形态 / 时刻 / 理由串三条里至少一条不符）"
+                                 "⇒ 本命令不动它；按 `schema` 的拒信改这一行")})
+            continue
+        sha, why = _resolve_sha(root, row, index, by_id)
+        if not sha:
+            plan.append({"id": eid, "status": REPAIR_IMPOSSIBLE, "form": now_form,
+                         "from": row.get("voided_code_to"), "to": "", "reason": "", "why": why})
+            continue
+        old = str(row.get("code_hash") or "").strip().lower()
+        if S.same_code_hash(old, sha):
+            plan.append({"id": eid, "status": REPAIR_IMPOSSIBLE, "form": now_form,
+                         "from": row.get("voided_code_to"), "to": sha, "reason": "",
+                         "why": ("这一行记的是 `code_changed`，但盘上现算的 sha 与行上的 "
+                                 "`code_hash` 是同一份（脚本没变）⇒ code_changed 不成立，"
+                                 "本命令不替它换理由码（那是另一件事，得由人判）")})
+            continue
+        reason = S.experiment_void_reason(code_hash_from=old, code_hash_to=sha)
+        updated = dict(row)
+        updated.update({"voided_code_to": sha, "void_reason": reason})
+        try:
+            S.row_from_dict("experiments", updated).validate()
+        except ValueError as exc:
+            plan.append({"id": eid, "status": REPAIR_IMPOSSIBLE, "form": now_form,
+                         "from": row.get("voided_code_to"), "to": sha, "reason": reason,
+                         "why": f"修完仍过不了 schema：{exc}"})
+            continue
+        plan.append({"id": eid, "status": REPAIR_DONE, "form": now_form,
+                     "from": row.get("voided_code_to"), "to": sha, "reason": reason, "why": ""})
+    return plan
+
+
+def _snapshot_experiments(root: Path) -> tuple[str, str]:
+    """写入前快照：把 `data/experiments.json` 原字节拷到 `data/repairs/void-sha/`。
+
+    返回 `(相对路径, 快照的 sha256)`。快照失败 ⇒ 抛（宁可这一趟不写）。
+    """
+    src = Path(root) / "data" / "experiments.json"
+    stamp = S.now_iso().replace(":", "").replace("+", "_")
+    dest = Path(root) / REPAIR_SNAPSHOT_DIR / f"{stamp}-experiments.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    payload = src.read_bytes()
+    dest.write_bytes(payload)
+    got = hashlib.sha256(payload).hexdigest()
+    if _sha256_file(dest) != got:
+        raise ExperimentError(f"快照写完回读不一致：{dest}（这一趟不写盘）")
+    return dest.relative_to(root).as_posix(), got
+
+
+def _append_repair_ledger(root: Path, entry: Mapping[str, Any]) -> str:
+    """把这一趟的修复账追加一行（JSONL；换行固定 `\n`）。"""
+    rel = REPAIR_LEDGER_REL
+    path = Path(root) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(dict(entry), ensure_ascii=False, sort_keys=True, default=str) + "\n")
+    return rel
+
+
+def repair_legacy_void_shas(root: str | Path, store: Any, *, apply: bool = False) -> dict[str, Any]:
+    """把旧写口落的 `voided_code_to` 修成 64 位整串（缺省 dry-run）。
+
+    读：`experiments` 表（整张）。写：`--apply` 时一个事务改完所有能修的行，
+    写入前把整份 `data/experiments.json` 快照到 `data/repairs/void-sha/`，
+    写后逐行回读盘确认；账追加到 `data/repair-void-sha.jsonl`。
+    判据：只修 `schema.is_legacy_void_trail` 认的行；sha 从 `code/` 现算，唯一命中才认；
+    修完还过不了整表校验 ⇒ 整趟不写（不交半成品）。幂等：再跑一次 `changes` 为 0。
+    """
+    workspace = Path(root).expanduser().resolve()
+    try:
+        rows = store.rows("experiments")
+    except Exception as exc:  # noqa: BLE001 —— 读不出来要说出口，不许折成"没有可修的"
+        return {"checked": False, "applied": False, "changes": 0,
+                "problems": [f"experiments 读不出来（{type(exc).__name__}: {exc}）"],
+                "repaired": [], "unrepairable": [], "skipped": []}
+    plan = _void_plan(workspace, rows)
+    changes = {one["id"]: one for one in plan if one["status"] == REPAIR_DONE}
+    would = []
+    for row in rows:
+        eid = str(row.get("experiment_id") or "")
+        row2 = dict(row)
+        if eid in changes:
+            row2.update({"voided_code_to": changes[eid]["to"],
+                         "void_reason": changes[eid]["reason"]})
+        would.append(row2)
+    try:
+        S.validate_table("experiments", {"schema_version": S.SCHEMA_VERSION, "rows": would})
+    except ValueError as exc:
+        return {"checked": False, "applied": False, "changes": 0,
+                "problems": [f"修完仍有行过不了整表校验 ⇒ 这一趟一个字节都没写：{exc}"],
+                "repaired": [], "unrepairable": [one for one in plan
+                                                 if one["status"] == REPAIR_IMPOSSIBLE],
+                "skipped": [one for one in plan if one["status"] == REPAIR_SKIPPED],
+                "plan": plan}
+    out: dict[str, Any] = {
+        "checked": True, "applied": False, "root": str(workspace),
+        "scanned": len(rows), "changes": len(changes),
+        "repaired": [one for one in plan if one["status"] == REPAIR_DONE],
+        "unrepairable": [one for one in plan if one["status"] == REPAIR_IMPOSSIBLE],
+        "skipped": [one for one in plan if one["status"] == REPAIR_SKIPPED],
+        "snapshot": "", "ledger": "", "problems": [],
+    }
+    if not (apply and changes):
+        return out
+    snapshot, before_sha = _snapshot_experiments(workspace)
+    moved: list[str] = []
+    try:
+        with store.tx("experiments", actor="agent-M",
+                      note="repair.fix-void-sha") as tx:
+            live = {str(row.get("experiment_id") or ""): row
+                    for row in tx.rows("experiments")}
+            for eid, one in changes.items():
+                row = dict(live.get(eid) or {})
+                if not row:
+                    raise ExperimentError(f"事务里找不到 exp:{eid}（这一趟不写盘）")
+                row.update({"voided_code_to": one["to"], "void_reason": one["reason"]})
+                tx.upsert("experiments", row, note=f"repair.fix-void-sha:{eid}")
+                moved.append(eid)
+    except (ExperimentError, ValueError, OSError) as exc:
+        return {**out, "applied": False, "snapshot": snapshot,
+                "problems": [f"写盘失败（{type(exc).__name__}: {exc}）；"
+                             f"快照在 {snapshot}"]}
+    after = {str(row.get("experiment_id") or ""): row for row in store.rows("experiments")}
+    unmoved = [eid for eid, one in changes.items()
+               if str((after.get(eid) or {}).get("voided_code_to") or "") != one["to"]]
+    out["applied"] = True
+    out["snapshot"] = snapshot
+    out["written"] = [eid for eid in moved if eid not in unmoved]
+    out["unmoved"] = unmoved
+    if unmoved:
+        out["problems"].append(
+            f"这些行写完回读还不等于目标值：{unmoved}（快照在 {snapshot}，可用它还原）")
+    out["ledger"] = _append_repair_ledger(workspace, {
+        "at": S.now_iso(), "command": "repair --fix-void-sha",
+        "snapshot": snapshot, "snapshot_sha256": before_sha,
+        "after_sha256": _sha256_file(workspace / "data" / "experiments.json"),
+        "repaired": sorted(eid for eid in moved if eid not in unmoved),
+        "unmoved": unmoved,
+        "unrepairable": [{"id": one["id"], "why": one["why"]}
+                         for one in out["unrepairable"]],
+        "skipped": [{"id": one["id"], "why": one["why"]} for one in out["skipped"]],
+    })
+    return out
+
+
+def repair_void_sha_lines(out: Mapping[str, Any]) -> list[str]:
+    """`repair --fix-void-sha` 的人读读数（判定全在 :func:`repair_legacy_void_shas`）。"""
+    if not out.get("checked"):
+        return ["[fix-void-sha] 没查成（一个字节都没写）："] + [
+            f"  - {one}" for one in (out.get("problems") or [])]
+    head = ("[fix-void-sha] 已写盘" if out.get("applied")
+            else "[fix-void-sha] 试运行（没有写盘）")
+    lines = [f"{head}：扫 {out.get('scanned', 0)} 行，待修 {out.get('changes', 0)} 行"
+             f"（修不动 {len(out.get('unrepairable') or [])} / 跳过 "
+             f"{len(out.get('skipped') or [])}）"]
+    for one in (out.get("repaired") or [])[:40]:
+        lines.append(f"  - exp:{one['id']}  voided_code_to {one['from']!r} → {one['to']}")
+    for one in (out.get("unrepairable") or [])[:20]:
+        lines.append(f"  ! exp:{one['id']} 修不动：{one['why']}")
+    for one in (out.get("skipped") or [])[:20]:
+        lines.append(f"  ? exp:{one['id']} 跳过：{one['why']}")
+    if out.get("snapshot"):
+        lines.append(f"  写入前快照：{out['snapshot']}")
+    if out.get("ledger"):
+        lines.append(f"  修复账：{out['ledger']}（已追加一行）")
+    for one in (out.get("problems") or []):
+        lines.append(f"  ! {one}")
+    return lines
