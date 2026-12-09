@@ -2614,21 +2614,47 @@ MONITOR_TURN_SHAPES: frozenset[str] = frozenset({"tool", "summon", "summon_many"
 MONITOR_TURN_TOOLS: frozenset[str] = frozenset({"conductor.watch", "conductor.guide"})
 
 
-def monitor_exit_text(role: str) -> str:
-    """监控回合的出口那一段（S2，2026-10-25：按角色渲染，不把 M 的出口写给所有人）。
+def monitor_actions_text(role: str) -> str:
+    """监控回合这一回合里可用的动作（按角色渲染；提示词与拒信共用这一份）。
 
     为什么必须按角色：`conductor.watch` / `conductor.guide` 只在主控的工具面上
-    （`MONITOR_TURN_TOOLS` 是这两件，而非 M 角色连一件都没有）。改前这一段给十一个
-    角色都写"只许 watch / guide / 补派 / 收口" ⇒ 非 M 读到两件它没有的工具，照做只会
+    （`MONITOR_TURN_TOOLS` 是这两件，而非 M 角色连一件都没有）。改前给十一个角色
+    都写"只许 watch / guide / 补派 / 收口" ⇒ 非 M 读到两件它没有的工具，照做只会
     拿 `unknown_tool` / 越权拒绝。非 M 走得通的只有补派、收口、note 三类
     （`MONITOR_TURN_SHAPES` 里它们都在，且 `note` 只写自己的台账）。
     """
     if str(role) == S.CONDUCTOR_ROLE:
-        return ("这一回合的出口只许这四类：`conductor.watch`（看全树）/ "
-                "`conductor.guide`（给指导）/ 补派（`summon` 一个或 `summon_many` 一批）/ "
-                "收口（`final`）。")
-    return ("这一回合的出口只许这三类：补派（`summon` 一个或 `summon_many` 一批）/ "
-            "收口（`final`）/ `note`（只写自己的台账）。")
+        return ("`conductor.watch`（看全树）/ `conductor.guide`（给指导）/ "
+                "补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）")
+    return ("补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ "
+            "`note`（只写自己的台账）")
+
+
+def monitor_exit_text(role: str) -> str:
+    """监控回合的提示块末段：本回合是什么类型、这一回合能用什么、别的动作怎么走。
+
+    2026-12-09（`monitor_turn_restricted` 20 条）：改前这一段只写"出口只许这几类"，
+    从未有一句话把"本回合是监控回合"与"要别的动作先 final 再被派"同时写给模型 ——
+    于是模型要撞一次拒信才知道。现在三件事写在同一句里：类型 / 可用动作 / 出路。
+
+    FC-27：业主已批准（"之前没派的可以派"）；noai_gate 仍报 required_approvals=2，
+    本次只满足 1/2（业主 1 名）。
+    """
+    return (f"本回合是监控回合：可用动作只有 {monitor_actions_text(role)}。"
+            "要别的动作请先 `final` 收本回合、再被派 —— 监控回合不许开新的研究方向，"
+            "也不许拿它做研究。")
+
+
+def monitor_redo_text(role: str, rejected: str) -> str:
+    """拒信末段：本回合可用哪几类、被拒的那一件怎么走（先 finish 再被派）。
+
+    为什么必须写这一句：`monitor_turn_restricted` 闸的是"这一回合的类型"，不是
+    "这个动作永远不许做"。只写"只许 watch / guide / 补派 / final"会让模型在监控回合里
+    换着名字试别的动作（20 条拒信里多数是这种）；唯一正路是发 `final` 收掉本回合，
+    让派它的那一方在普通回合里重新派这一件。
+    """
+    return (f"本回合可用：{monitor_actions_text(role)}；若你需要 {rejected}，"
+            "先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。")
 
 #: 出口限定连拒几次之后放开（安全阀；理由见 `AgentLoop._monitor_refusal`）。
 MONITOR_REFUSAL_LIMIT: int = 3
@@ -8461,8 +8487,8 @@ class AgentLoop:
             lines.append(f"- 唤醒编号：{', '.join(wake_ids)}")
         lines += ["", "这一支的最新树形读数（现读，不是开场那一刻的快照）：",
                   self._tree_reading(), "",
-                  monitor_exit_text(self.role) + "其它动作会被框架拒（`monitor_turn_restricted`）—— "
-                  "监控回合不许开新的研究方向，也不许拿它做研究。"
+                  monitor_exit_text(self.role),
+                  "其它动作会被框架拒（`monitor_turn_restricted`）。"
                   f"（本回合 = 第 {step + 1} 步。）"]
         return "\n".join(lines)
 
@@ -10672,6 +10698,10 @@ class AgentLoop:
         `summon` / `summon_many`（补派）；`final`（收口）；`note`（写自己的台账 ——
         它什么也不派，不构成"开研究方向"）。其余一律受控拒绝。
 
+        拒信要说三件事（2026-12-09，`monitor_turn_restricted` 20 条）：本回合可用
+        哪几类、被拒的这一件是什么、要它就先 finish 再被派 —— 后一句由
+        `monitor_redo_text` 统一渲染（与提示块共用同一份可用动作清单）。
+
         安全阀：连拒 `MONITOR_REFUSAL_LIMIT` 次之后放开，并在 `run.notes` 里留一句
         —— 不然一个把名字写错的模型会在监控回合里被永久拒在原地（拒信不计入
         `bad_json` 那一族，也就没有别的闸去停它）。
@@ -10687,12 +10717,13 @@ class AgentLoop:
             if name in MONITOR_TURN_TOOLS:
                 return ""
         self._monitor_refusals += 1
-        allowed = ("`conductor.watch` / `conductor.guide` / 补派（`summon` 或 "
-                   "`summon_many`）/ 收口（`final`）")
-        return (f"监控回合的出口限定：{_call_brief(shape, payload) or shape} 不属于"
-                f"{allowed} —— 这一回合是被时钟/收件箱唤醒开起来的，只许看全树、给指导、"
-                "补派、收口，不许开新的研究方向。请照这四类重写一句。"
-                f"（第 {self._monitor_refusals}/{MONITOR_REFUSAL_LIMIT} 次被拒；"
+        what = _call_brief(shape, payload) or shape
+        rejected = (f"`{payload.get('name')}`"
+                    if shape == "tool" and payload.get("name") else what)
+        return (f"监控回合的出口限定：{what} 不属于本回合可用的动作 —— "
+                "这一回合是被时钟/收件箱唤醒开起来的。"
+                + monitor_redo_text(self.role, rejected)
+                + f"（第 {self._monitor_refusals}/{MONITOR_REFUSAL_LIMIT} 次被拒；"
                 "到上限之后框架会放开这一限制并留一条读数。）")
 
     def _hear(self, *, step: int = 0, run: "AgentLoop.LoopRun | None" = None
