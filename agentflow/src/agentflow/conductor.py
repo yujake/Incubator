@@ -1685,9 +1685,24 @@ def retire_blocking(reading: Mapping[str, Any], *,
             out.append({"kind": "working",
                         "detail": f"这一支里 {label_of(busy)} 还在干活"})
         if not out:
-            # 四格全空而状态是待机 ⇒ 读数自相矛盾（`agent_state` 只有"挂着什么"才会判
-            # 待机）。这一档不许返回空表：空表在销号门上等于"没有挡路的"，而销号不可逆。
-            # 三态纪律：说清"读不到"，并给出读数来源（哪一格、为什么是空的）。
+            # 四格全空而状态是待机。先看时钟簿记里逐条的那一份（`reading["timers"]`，
+            # 业主 2026-12-04：父侧要能读到待机子代理"在等的计时器内容"）——
+            # 真机 eda 的 t-000182 就只挂着一条保活钟（tm-000573），四格全空是**对的**，
+            # 却让父侧读到「读不到它在等什么」。现在改成逐条点名它挂着什么。
+            timers = [dict(x) for x in (reading.get("timers") or ())]
+            if timers:
+                named = "；".join(
+                    f"{str(t.get('timer_id') or '?')}（{str(t.get('kind') or '?')}："
+                    f"{str(t.get('purpose') or '没写目的')[:60]}）" for t in timers[:4])
+                more = f" 等 {len(timers)} 条" if len(timers) > 4 else ""
+                out.append({"kind": "waiting",
+                            "detail": (f"它只挂着计时器、没有在等工作：{named}{more} ⇒ "
+                                       "要让这一支静下来，要么让那几条到点，要么 "
+                                       "`clock.timer_cancel` 显式停掉（停止≠销号）")})
+                return out
+            # 四格全空而时钟簿记也没给逐条 ⇒ 读数自相矛盾（`agent_state` 只有"挂着什么"
+            # 才会判待机）。这一档不许返回空表：空表在销号门上等于"没有挡路的"，而销号
+            # 不可逆。三态纪律：说清"读不到"，并给出读数来源（哪一格、为什么是空的）。
             reason = str(reading.get("state_reason") or reading.get("reason") or "").strip()
             out.append({"kind": "unknown",
                         "detail": ("读不到它在等什么：state=standby，而 waiters / waiting_for / "
@@ -7387,6 +7402,23 @@ class Conductor:
                             # `retire_blocking` 于是返回空表（拒信说不出谁挡着）。
                             # 待机那 7 条空心拒信就是这一步丢的读数。
                             "wait_any": dict(cell.get("wait_any") or {}),
+                            # 它名下还挂在时钟上的每一条（业主 2026-12-04：「M 的轮查要能
+                            # 读到待机角色当前在等的计时器内容」）。这一格与 `waiters`
+                            # 不同：`waiters` 是"等谁"的语义读数，这里给的是时钟簿记里
+                            # 逐条的原样（id / 种类 / 目的 / 等谁 / park 态）——父侧因此
+                            # 能说出「它只挂着一条保活钟」，而不是「读不到它在等什么」。
+                            # 复用同一次 `clock_waiters` 的 light 行，不另读一遍盘。
+                            # 逐条只搬 light 行已有的四个字段；`kind` 那一格刻意不写
+                            # `r.get("kind")` —— 那是"轴"的判法，仓里只许 `_is_board_item` /
+                            # `_is_instance_row` 两处判（判据
+                            # `tests/test_the_axis_is_asked_in_one_place.py`）。这里只是把
+                            # 时钟簿记里那一格原样搬出去，不是判轴。
+                            "timers": [{"timer_id": str(r.get("id") or ""),
+                                        "kind": str(r["kind"] if "kind" in r else ""),
+                                        "purpose": str(r.get("purpose") or ""),
+                                        "to": str(r.get("to") or ""),
+                                        "park_state": str(r.get("park_state") or "")}
+                                       for r in ((clock.get("by_task") or {}).get(tid) or ())],
                             # 停滞读数（`agent_state` 的同一格）：`state` 仍是 flying，
                             # 只是"它这一拍没动静"。它不是第四态、也不进销号门。
                             "stalled": bool(cell.get("stalled")),
@@ -11260,7 +11292,7 @@ class Conductor:
         补名失败不许带走这次收工：它只是一次兜底，终态已经落好了。
         """
         task_id = str(row.get("task_id") or "")
-        if not task_id or str(row.get("kind") or ""):
+        if not task_id or self._is_board_item(row):
             return  # 板项不是代理行：它既没有父名册，也没有子名册
         sink = self.roster_sink if self.roster_sink is not None else self.secretary
         if sink is None or not hasattr(sink, "roster_repair"):
