@@ -291,6 +291,10 @@ def owner_for(store: Any, role: Any, *, actor: Any = "", task_id: Any = None,
     （装配期折进来的身份优先）；只有角色级 actor ⇒ 再向名册/台账要一次（读不到就
     保留角色桶，并把 `attributed=False` 与 `conflict` 带回去）。返回形状与
     :func:`resolve_identity` 相同，调用方只需读 `actor` / `attributed` / `conflict`。
+
+    注意：本函数给的是展示 / 归属读数（`created_by` 那一类 string 格），不是
+    判据键。判"这一份稿 / 这一条 task 是不是我的"一律走 :func:`absolute_identity`
+    与 :func:`same_task`（绝对编码），不许拿这里的 `actor` 当互斥键。
     """
     got = split_actor(role, actor)
     if got.get("instance"):
@@ -299,4 +303,71 @@ def owner_for(store: Any, role: Any, *, actor: Any = "", task_id: Any = None,
         base["source"] = "actor"
         return base
     return resolve_identity(store, role, task_id=task_id, instance=instance, actor=actor)
+
+
+# ---------------------------------------------------------------- 绝对编码（判据的唯一键）
+
+
+def absolute_identity(store: Any = None, role: Any = "", *, task_id: Any = None,
+                      instance: Any = None, actor: Any = "",
+                      read_roster: bool = True) -> dict[str, Any]:
+    """所有角色「我是谁」的唯一判据入口：只把绝对编码当身份，名字只作展示。
+
+    业主口径（2026-12-09，逐字）：「说了不要拿名册名，要拿绝对编码」。`resolve_identity`
+    仍然按名册名优先定出展示标签（那是名册机制，是设计），但"这一份稿 / 这一条
+    task 是不是我的"只能比绝对编码 —— 两个父各自名下的第二个 F 都叫 `F2`，
+    名册名相同、actor 相同，只有 `task_id` 分得开。
+
+    返回 `{checked, code, code_kind, code_source, role, task_id, display, why}`：
+
+    - `code` = 绝对编码（本版只有 `task_id` 一种；稿号是 `(族, 号)`，见
+      `manuscriptids.claim_for_write`，不在这里发）；
+    - `checked=False` + `code=""` = 这一笔没有绝对编码（直调 / 脚本）：判不了，
+      调用方按自己的口径受控拒或记 `unknown`，不许拿 `display.instance` 兜底；
+    - `display` = `{instance, actor, roster_name, attributed, conflict}`，只许展示 /
+      留痕，不许参与判定。
+
+    为什么收敛成一格：改前每个角色各自认定"我是谁"（`actor` / 名册名 / `created_by` /
+    claims 的 `owner` / ARTIFACTS 的 `producer`），于是同一个现场在不同角色眼里是
+    不同的人。所有判据都从这里取号、用 :func:`same_task` 比号。
+    """
+    got = resolve_identity(store, role, task_id=task_id, instance=instance,
+                           actor=actor, read_roster=read_roster)
+    tid = str(got.get("task_id") or "").strip()
+    roster = dict(got.get("roster") or {})
+    out: dict[str, Any] = {
+        "checked": bool(tid),
+        "code": tid, "code_kind": "task_id", "code_source": "tasks",
+        "role": str(got.get("role") or ""),
+        "task_id": tid,
+        "display": {"instance": str(got.get("instance") or ""),
+                    "actor": str(got.get("actor") or ""),
+                    "roster_name": str(roster.get("name") or ""),
+                    "attributed": bool(got.get("attributed")),
+                    "conflict": str(got.get("conflict") or "")},
+        "why": "",
+    }
+    if tid:
+        out["why"] = f"绝对编码 = task_id {tid}（名册名 / actor 只作展示）"
+    else:
+        out["why"] = ("这一笔没有绝对编码（台账号读不到）⇒ 判不了「我是谁」，"
+                      "不拿名册名 / actor 字符串兜底")
+    return out
+
+
+def same_task(a: Any, b: Any) -> str:
+    """两条 task 号是不是同一条：`same` / `foreign` / `unknown`（只比绝对编码）。
+
+    - 两边都有号 ⇒ 相等 `same`、不等 `foreign`；
+    - 有一边没有号 ⇒ `unknown`：判不了，而名册名 / actor 字符串不许拿来兜底
+      （两个父各自名下的第二个 F 都叫 `F2`，拿名字比正是真机那次两条 task 互认的成因）。
+
+    这是全仓唯一的"两条 task 是不是同一条"判据：写者互斥（`manuscriptids`）、
+    送审归属闸（`manuscriptown`）、收工提交（`agent_f/autosubmit`）都调它。
+    """
+    left = str(a or "").strip()
+    right = str(b or "").strip()
+    if left and right:
+        return "same" if left == right else "foreign"
+    return "unknown"
 

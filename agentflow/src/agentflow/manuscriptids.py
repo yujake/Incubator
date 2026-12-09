@@ -298,6 +298,30 @@ def _write_claims(root: Any, claims: dict[str, dict[str, Any]]) -> None:
         ) from exc
 
 
+def _claim_relation(holder: Mapping[str, Any], *, owner: str, task_id: str) -> str:
+    """这一笔登记与当前写者的关系：`same` / `foreign` / `unknown`（写者互斥的唯一判据）。
+
+    业主口径（2026-12-09，逐字）：「说了不要拿名册名，要拿绝对编码」。所以这里只比
+    绝对编码（`task_id`）：
+
+    - 两边都有 task 号 ⇒ 相等是 `same`，不等是 `foreign`；
+    - 有一边没有 task 号 ⇒ `unknown`：判不了"是不是同一条 task"，而 actor 字符串
+      （`agent-F-F2`，由名册名派生）不许拿来兜底 —— 两个父各自名下的第二个 F 都叫
+      `F2`，拿名字比正是真机那次两条 task 互认的成因。
+
+    `owner` 只进读数（`why` / holder），不参与判定。
+
+    反真空：把它打桩成"只比 owner 字符串"⇒ 同名 actor 的两条 task 又互认
+    （`tests/test_claim_mutual_exclusion_is_per_task.py` 的正控必红）。
+    """
+    from . import identity as _ID   # 唯一判据：两条 task 号是不是同一条
+
+    held = str((holder or {}).get("owner") or "")
+    if not held:
+        return "same"
+    return _ID.same_task(str((holder or {}).get("task_id") or ""), task_id)
+
+
 def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                     task_id: Any = "", instance: Any = "",
                     identity: Mapping[str, Any] | None = None,
@@ -305,17 +329,31 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                     target: Any = "", takeover: bool = False) -> dict[str, Any]:
     """落稿前登记/核对"这一份稿归谁写"（E；落稿入口的唯一占用判据）。
 
-    `owner` 是写者身份（F 那一侧传 `self.actor`：host 造的是 `agent-F-<实例>`，
-    真机 `F#1` / `F#2` 两个实例因此分得开；同一个实例跨 task 续写自己的稿仍是"我"——
-    所以续跑不会被自己上一次的占用挡住）。
+    ## 互斥键是 (task_id, 稿路径)，不是 actor 字符串 / 名册名（2026-12-09）
+
+    业主口径（逐字）：「说了不要拿名册名，要拿绝对编码」。`owner`（actor 字符串，
+    由名册名派生）现在只是读数；决定"这一份是不是我的"的只有 `task_id`。
+
+    为什么改（真机读数）：两个不同的父各自名下的第二个 F 都叫 `F2`，
+    `identity.resolve_identity` 按名册名优先把两条 task 都定成 actor `agent-F-F2`
+    （`runs/manuscript-claims.json` 里同一个 `owner` 挂着两条不同的 `task_id`）。
+    改前只比 `held != who`，同名 actor 的两条 task 互认成"我" ⇒ 两道写口都放行，
+    两条 F 任务真的写了同一份稿。要管的是两条 task，不是两个字符串。
+
+    判 `mine` 的次序：
+    1. 两条 task 都有号 ⇒ 相等才算同一条 task（名册名相同不算）；
+    2. 有一边没有号 ⇒ `unknown`（判不了）：绝对编码缺失时不许拿名字兜底。
+
+    所以「同一 task 重复写同一稿」照旧是 `mine`（续跑不被自己上一次的占用挡住）；
+    「两条 task 争同一份稿」——哪怕 actor 逐字相同——第二笔是 `other`。
 
     返回 `{checked, state, rel, holder, why}`，`state` 四档：
 
     | `state` | 含义 | 调用方 |
     |---|---|---|
     | `free` | 没人占 / 文件不在盘上，这一笔把它登记给我 | 照常写 |
-    | `mine` | 原来就是我（同一写者续写同一份稿） | 照常写 |
-    | `other` | 被另一个写者占着 | 受控拒（不许两个写者共用一个文件名；`takeover=True` 时见下） |
+    | `mine` | 原来就是同一条 task（同一写者续写同一份稿） | 照常写 |
+    | `other` | 被另一条 task（或另一个写者）占着 | 受控拒（不许共用文件名；`takeover=True` 时见下） |
     | `unknown` | 占用判据没查成（登记读不出/写不进/没有写者身份） | 受控拒（判不了 ≠ 可以写） |
 
     ## `purpose` / `sha256` / `family` / `target` / `takeover`（K17，2026-11-19）
@@ -331,7 +369,9 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
     带回来；写者登记（`takeover=False`）仍然是"一个名字一个写者"的互斥。
 
     反真空：把本函数打成恒 `{"state": "free"}` ⇒ 同一路径的第二个写者会照写覆盖
-    （判据 `test_two_fs_never_share_one_manuscript_path.py` 的 a 条必红）。
+    （判据 `test_two_fs_never_share_one_manuscript_path.py` 的 a 条必红）；把互斥键
+    退回只比 `owner` ⇒ 同名 actor 的两条 task 又互认（判据
+    `test_claim_mutual_exclusion_is_per_task.py` 的正控必红）。
     """
     rel_txt = str(rel or "").strip().replace("\\", "/")
     purpose_txt = str(purpose or "").strip()
@@ -383,14 +423,32 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                 return out
             holder = dict(claims.get(key) or {})
             held = str(holder.get("owner") or "")
-            if held and held != who and not takeover:
+            held_task = str(holder.get("task_id") or "")
+            mine_task = str(task_id or "").strip()
+            # 互斥键：(task_id, 稿路径)。判据本体在 `_claim_relation` 一处（只比绝对编码）。
+            relation = _claim_relation(holder, owner=who, task_id=mine_task)
+            foreign = relation == "foreign"
+            if relation == "unknown" and not takeover:
+                out.update(state="unknown", holder=holder,
+                           why=(f"`{rel_txt}` 已经有人登记（owner={held or '未记'}，"
+                                f"task={held_task or '未记'}），而这一笔的 task 号是"
+                                f"{mine_task or '空'} ⇒ 判不了「是不是同一条 task」；"
+                                "不拿名册名 / actor 字符串兜底（绝对编码缺失 = 判不了）"))
+                return out
+            #: 这一笔是不是同一个认领者（同一条 task、同一个 owner）：决定 `previous` /
+            #: `replaced`。收编（`takeover=True`）换实例但 task 不变时，上一笔仍要带回来
+            #: —— 那是"同一份稿上的第二笔事件"，不是"同一笔又写了一次"。
+            same_claim = relation == "same" and held == who
+            if foreign and not takeover:
                 out.update(state="other", holder=holder,
-                           why=(f"`{rel_txt}` 已经由 {held} 占着"
-                                f"（task={holder.get('task_id') or '未记'}，"
-                                f"at={holder.get('at') or '未记'}）⇒ 不许两个写者共用同一个文件名"))
+                           why=(f"`{rel_txt}` 已经由另一条 task 占着"
+                                f"（task={held_task or '未记'}，owner={held or '未记'}，"
+                                f"at={holder.get('at') or '未记'}）⇒ 不许两条 task 共用同一个"
+                                "文件名（互斥键 = task 号 + 稿路径：名册名相同不算同一条 task）"))
                 return out
             fresh = {"owner": who, "role": str(role or ""),
-                     "task_id": str(task_id or ""),
+                     # 本笔没有 task 号（直调）时保留上一笔的号：归属不因一次直调而消失。
+                     "task_id": mine_task or held_task,
                      # 实例身份三格（K1/K2）：`instance` 是规范标签、`attributed` 是
                      # 「真的归因了吗」、`identity_conflict` 是未归因的原因（空串 = 没有
                      # 冲突）。老行没有这三格时读侧按「未记」处理（新键不改旧键）。
@@ -404,7 +462,7 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                      "family": str(family or "").strip(),
                      "target": str(target or "").strip(),
                      #: 这一笔覆盖了谁那一笔（`takeover` 才可能非空）。
-                     "previous": holder if (held and held != who) else {},
+                     "previous": {} if (not held or same_claim) else holder,
                      "at": _now_iso()}
             claims[key] = fresh
             try:
@@ -412,7 +470,7 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
             except ManuscriptIdError as exc:
                 out.update(checked=False, state="unknown", why=str(exc))
                 return out
-            state = "free" if not held else ("replaced" if held != who else "mine")
+            state = ("free" if not held else ("mine" if same_claim else "replaced"))
             out.update(state=state, holder=fresh, why="")
             return out
         finally:
@@ -444,6 +502,72 @@ def claim_intake(root: Any, rel: Any, *, owner: Any = "", role: Any = "B",
         root, rel, owner=owner, role=role, task_id=task_id, instance=instance,
         identity=identity, purpose=INTAKE_PURPOSE, sha256=sha256,
         family=family, target=target, takeover=True)
+
+
+def write_claim_reading(root: Any, rel: Any) -> dict[str, Any]:
+    """读回"这一份稿的写者登记"的三态读数：`{checked, holder, why}`。
+
+    与 :func:`intake_claim_reading` 同形、读的是写者那一格（键 = `rel`，没有命名空间
+    前缀）：holder 里有 `owner` / `task_id` / `instance` / `identity_conflict`。
+
+    三态：`checked=False` = 登记读不出来（不是"没人登记"）；`checked=True, holder={}`
+    = 查过了、这一份没有写者登记（旧盘 / 手写稿）。送审口的归属闸读它
+    （`manuscriptown.writer_task_reading` 的第一顺位）。
+    """
+    out: dict[str, Any] = {"checked": True, "holder": {}, "why": ""}
+    rel_txt = str(rel or "").strip().replace("\\", "/")
+    if not rel_txt:
+        out["why"] = "没有稿路径 ⇒ 这一行没有写者登记可读"
+        return out
+    claims, ok = _read_claims(root)
+    if not ok:
+        out.update(checked=False,
+                   why=(f"`{CLAIMS_REL}` 读不出来 ⇒ 这一份稿的写者没查成"
+                        "（不是「没有写者」）"))
+        return out
+    out["holder"] = dict(claims.get(rel_txt) or {})
+    return out
+
+
+def write_claim_conflicts(root: Any) -> dict[str, Any]:
+    """写者登记里「身份归因有冲突」的那些行（读数，不判处置、不改名册机制）。
+
+    现场：两个父各自名下的第二个 F 都叫 `F2`，而 `identity.resolve_identity` 按
+    「名册名 > 召唤标签 > `tasks.instance` > 台账号」定规范标签 —— 名册名是按父唯一的，
+    于是两条 task 定出同一个 actor `agent-F-F2`。这不是名册机制的 bug（那是设计），
+    但它是"两条 task 同名"的成因，得有一条可读的读数：冲突串由 `resolve_identity`
+    生成、由 :func:`claim_for_write` 原样落进 holder 的 `identity_conflict` 一格，
+    这里只把那一格读出来。
+
+    返回 `{checked, rows, count, why}`；`rows` 每行
+    `{rel, task_id, owner, instance, conflict, at}`（按 `rel` 排序）。
+    `checked=False` = 登记读不出来（不是"没有冲突"）。
+    """
+    out: dict[str, Any] = {"checked": True, "rows": [], "count": 0, "why": ""}
+    claims, ok = _read_claims(root)
+    if not ok:
+        out.update(checked=False,
+                   why=(f"`{CLAIMS_REL}` 读不出来 ⇒ 身份冲突这一格没查成"
+                        "（不是「没有冲突」）"))
+        return out
+    rows: list[dict[str, Any]] = []
+    for rel, holder in claims.items():
+        if str(holder.get("purpose") or ""):
+            continue            # 收编那几格不是写者登记，不在这一格
+        conflict = str(holder.get("identity_conflict") or "").strip()
+        if not conflict:
+            continue
+        rows.append({"rel": str(rel),
+                     "task_id": str(holder.get("task_id") or ""),
+                     "owner": str(holder.get("owner") or ""),
+                     "instance": str(holder.get("instance") or ""),
+                     "conflict": conflict,
+                     "at": str(holder.get("at") or "")})
+    rows.sort(key=lambda r: (r["rel"], r["task_id"]))
+    out.update(rows=rows, count=len(rows),
+               why=("没有写者登记带身份冲突" if not rows else
+                    f"{len(rows)} 份稿的写者登记带身份冲突（同名 actor、不同 task）"))
+    return out
 
 
 def intake_claim_reading(root: Any, rel: Any) -> dict[str, Any]:
@@ -503,8 +627,11 @@ def claim_refusal(claim: Mapping[str, Any], rel: Any, *, path_taken: str,
 
 
 def _claimed_by_other(root: Any, manuscript_id: str, *, family: Any,
-                      owner: Any = "") -> bool:
-    """这个号对应的规范路径已被另一个写者登记（发号时跳过它）。"""
+                      owner: Any = "", task_id: Any = "") -> bool:
+    """这个号对应的规范路径已被另一条 task（或归属判不了）登记 ⇒ 发号时跳过它。
+
+    只比绝对编码（`task_id`）；没有号的一边按「不是我的」处理（保守跳号，不拿名字兜底）。
+    """
     rel = canonical_rel(manuscript_id, family=family)
     if not rel:
         return False
@@ -512,8 +639,10 @@ def _claimed_by_other(root: Any, manuscript_id: str, *, family: Any,
     if not ok:
         return False            # 登记读不出来时不据此跳号；落稿入口会受控拒
     holder = claims.get(rel) or {}
-    held = str(holder.get("owner") or "")
-    return bool(held) and held != str(owner or "")
+    if not str(holder.get("owner") or ""):
+        return False
+    return _claim_relation(holder, owner=str(owner or ""),
+                           task_id=str(task_id or "").strip()) != "same"
 
 
 def _now_iso() -> str:
@@ -555,7 +684,8 @@ def next_manuscript_id(root: Any, *, family: Any = FAMILY_F, owner: Any = "",
         # 占用检查：规范名已存在（或已被别的写者登记）⇒ 这不是"空号"，绝不覆盖别人的稿。
         while nxt <= MAX_ID and (_occupied(root, format_id(nxt), family=family)
                                  or _claimed_by_other(root, format_id(nxt),
-                                                      family=family, owner=owner)):
+                                                      family=family, owner=owner,
+                                                      task_id=task_id)):
             nxt += 1
         if nxt > MAX_ID:
             raise ManuscriptIdError(
@@ -566,7 +696,9 @@ def next_manuscript_id(root: Any, *, family: Any = FAMILY_F, owner: Any = "",
         allocated = format_id(nxt)
         counters[key] = nxt + 1
         _write_doc(root, doc)
-        if str(owner or "").strip():
+        if str(owner or "").strip() and str(task_id or "").strip():
+            # 只在本笔有绝对编码（台账号）时顺手登记：登记带不上 task 号，这一份稿的
+            # 归属就永远判不了（`_claim_relation` 回 unknown），而写口会照旧登记。
             claim_for_write(root, canonical_rel(allocated, family=family),
                             owner=owner, role=role, task_id=task_id,
                             identity=identity)

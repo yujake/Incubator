@@ -935,18 +935,21 @@ class _Core:
     DEFAULT_ACTOR: str = "agent-F"
 
     def _refresh_identity(self) -> dict[str, Any]:
-        """写盘前把实例身份补一次（已归因的读数原样返回，不做第二次解析）。
+        """写盘前把实例身份补一次（每次都现解析：绝对编码不许用构造期的快照）。
 
         为什么需要「补一次」：`AgentF` 可能在 `calling_as(...)` 之外构造（直调、
-        夹具），构造期读不到台账号/名册；而真正写盘发生在上下文里。此时按构造期的
-        角色级 actor 落盘，就是 K1 的病因（盘上只剩 `agent-F`）。所以每个写口在动手
-        之前问一次；读不到就保留角色桶，并把 `conflict` 留在 `self.identity` 里。
+        夹具、装配期），构造期读不到台账号/名册；而真正写盘发生在上下文里。此时按
+        构造期的角色级 actor 落盘，就是 K1 的病因（盘上只剩 `agent-F`）。所以每个写口
+        在动手之前问一次；读不到就保留角色桶，并把 `conflict` 留在 `self.identity` 里。
+
+        2026-12-09（业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」）：
+        这里不再"已归因就原样返回" —— 构造期那份读数即使有实例名，也可能没有台账号
+        （`from_actor` 只给 `task_id=""`），而 claims / ARTIFACTS / `mss:` 的归属键
+        必须带 `task_id`。空号被当成"已解析"的后果是整份稿记不到任何一条 task 上。
 
         读数是对象级的一份：一旦解析到实例名，`self.actor` 也跟着折成实例级，
-        于是 claims / ARTIFACTS / 事件 / `created_by` 用的是同一个字符串。
+        于是展示格用的是同一个字符串；判据键只认 `task_id`（`identity.same_task`）。
         """
-        if self.identity.get("attributed"):
-            return dict(self.identity)
         got = _IDENTITY.owner_for(self.store, "F", actor=str(self.actor or ""))
         self.identity = dict(got)
         if got.get("attributed") and str(got.get("actor") or ""):

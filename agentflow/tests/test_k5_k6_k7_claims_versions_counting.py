@@ -5,7 +5,7 @@
 
 | # | 造什么 | 期望 |
 |---|---|---|
-| a | F#1 先登记 `f-proof-000001`，F#2 重写同一份稿 | 受控拒 `claim_not_yours`；盘上那份稿一个字节不动；属主重写仍可写、claim 的 `at` 更新 |
+| a | F#1 先登记 `f-proof-000001`，F#2 重写同一份稿 | 受控拒 `claim_not_yours`；盘上那份稿一个字节不动；属主同一条 task 重写仍可写、claim 的 `at` 更新；同一个 actor 换一条 task 来写 ⇒ 也受控拒（互斥键 = task + 稿路径，2026-12-09） |
 | b | E 走 `land_manuscript` 落 `e-proof` | `runs/manuscript-claims.json` 里有这一份、owner 是 E 的实例 |
 | c | V 读到 v1（sha c023），签发前盘上已是 v2 | 受控拒 `proof_changed_since_dispatch`；v1 的判词仍是台账行 / V 稿那一版，v2 不被签 |
 | d | 同一号跨族 / 同族同号 | `(族, 号)` 可区分；同族同号幂等（键相等） |
@@ -49,7 +49,7 @@ def _ws(tmp_path: pathlib.Path) -> Store:
 
 # ============================================================ a：非属主重写
 def test_a_a_non_owner_cannot_rewrite_someone_elses_manuscript(tmp_path):
-    """a：F#2 重写 F#1 的稿 ⇒ `claim_not_yours`；属主续写仍可写且 claim 更新。"""
+    """a：F#2 重写 F#1 的稿 ⇒ `claim_not_yours`；属主同一条 task 续写仍可写且 claim 更新。"""
     st = _ws(tmp_path)
     root = str(st.root)
     first = PR.register_or_rewrite(
@@ -76,13 +76,27 @@ def test_a_a_non_owner_cannot_rewrite_someone_elses_manuscript(tmp_path):
 
     owner_again = PR.register_or_rewrite(
         root, family="F", label="夹具", proposition=FULL, proof_text=BODY2,
-        manuscript_id="000001", author="agent-F-F1", task_id="t-000003",
+        manuscript_id="000001", author="agent-F-F1", task_id="t-000001",
         instance="F1")
     assert owner_again.get("ok") is True, owner_again
     holder2 = dict(json.loads(
         (pathlib.Path(root) / MID.CLAIMS_REL).read_text(encoding="utf-8"))["claims"][rel])
     assert holder2.get("owner") == "agent-F-F1", holder2
-    assert holder2.get("task_id") == "t-000003", holder2
+    assert holder2.get("task_id") == "t-000001", holder2
+    # ---- 2026-12-09（业主口径「每个产出者只送审自己的稿」）----------------------
+    # 互斥键从 actor 字符串改成（task_id, 稿路径）：同一个 actor 换一条 task 来写
+    # 同一份稿，现在读成"另一条 task"，不是"我"。改前这里放行，两条 task 同名时
+    # 于是都能写同一份稿（真机读数：同一个 owner `agent-F-F2` 挂着两条 task_id）。
+    other_task_same_actor = PR.register_or_rewrite(
+        root, family="F", label="夹具", proposition=FULL, proof_text=BODY2,
+        manuscript_id="000001", author="agent-F-F1", task_id="t-000003",
+        instance="F1")
+    assert other_task_same_actor.get("ok") is False, other_task_same_actor
+    assert other_task_same_actor.get("refused") == PR.REFUSED_CLAIM_NOT_YOURS, (
+        other_task_same_actor)
+    holder3 = dict(json.loads(
+        (pathlib.Path(root) / MID.CLAIMS_REL).read_text(encoding="utf-8"))["claims"][rel])
+    assert holder3.get("task_id") == "t-000001", holder3
 
 
 # ============================================================ b：E 侧 claim
