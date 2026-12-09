@@ -139,6 +139,7 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
                         object_path: Any = "",
                         producer_path: Any = "",
                         producer_code: Any = "",
+                        producer_name: Any = "",
                         roster_role: Any = "",
                         secretary_judge: Mapping[str, Any] | None = None,
                         washed_relay: Mapping[str, Any] | None = None,
@@ -235,7 +236,17 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
         # ---- 产出方格（甲）：新行无条件写 `producer_role`，老行读侧记 unknown ----------
         row.update(_producer_cells(str(producer_path or object_path or ""),
                                    producer_code=producer_code,
+                                   producer_name=producer_name,
                                    roster_role=roster_role))
+        # ---- 审者（V）的绝对编码（2026-12-09，与在册那一支同一格）--------------
+        try:
+            from . import ownership as _OWN
+
+            _rev = _OWN.cells(None, "V")
+            if _rev.get("code"):
+                row["reviewer_task_id"] = str(_rev["code"])
+        except Exception:  # noqa: BLE001 —— 身份入口坏了只少一格读数
+            pass
         if str(checked.get("verdict_raw") or "").strip():
             #: 老调用方带过来的原话（只在真带了时写）。
             row["verdict_raw"] = str(checked["verdict_raw"]).strip()
