@@ -613,6 +613,11 @@ CODE_TABLE: tuple[tuple[str, str, str], ...] = (
      "src/agentflow/tools/table_tools.py::ROUTED_CODES（ROUTED_CODES；同上）"),
     ("role_denied", "readonly_role_write",
      "src/agentflow/tools/base.py::ToolRegistry.call（call 的调用期角色判据）"),
+    # 2026-12-09（GAP-GREVISE）：顶层叫本角色的角色级动作（own.* 那一族）时的受控拒。
+    # 归 controlled_refusal：名字是认识的，缺的是"被 M 派活"这一格；拒信带出口。
+    ("action_needs_a_summoned_child", "controlled_refusal",
+     "src/agentflow/capabilities.py::TOP_LEVEL_ACTION_REFUSAL_KIND"
+     " / src/agentflow/agent_loop.py::AgentLoop._top_level_own_action_refusal（产出）"),
     ("not_wired", "not_wired",
      "src/agentflow/schema.py::REFUSAL_REASONS（词表）/ src/agentflow/conductor.py::LocalBackend（产出）"),
     ("depth_exceeded", "capacity_refused", "src/agentflow/schema.py::REFUSAL_REASONS / src/agentflow/policy.py::check"),

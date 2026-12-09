@@ -6868,6 +6868,29 @@ def short_name_tool_target(raw: str, known: Iterable[str]) -> str:
     return ""
 
 
+def role_action_name_of(raw: str, role: str) -> str:
+    """模型写下的名字 ⇒ 本角色的动作名（认不出 ⇒ 空串）。
+
+    只认三种写法：`<角色>.<动作>` / `own.<动作>` / 裸 `<动作>`。
+    带别的组名（`doc.revise`）不猜：那可能是另一件工具、或别的角色的事；
+    猜错等于把一个"名字不存在"的调用改判成"你该走 M 派活"，比不判更坏。
+
+    这一格只用于顶层 own 动作的受控拒（见
+    `AgentLoop._top_level_own_action_refusal`），不参与别名解析、不打开权限。
+    """
+    text = str(raw or "").strip()
+    who = str(role or "").strip()
+    if not text or not who:
+        return ""
+    if text.startswith(f"{who}."):
+        return text[len(who) + 1:]
+    if text.startswith("own."):
+        return text[len("own."):]
+    if "." not in text:
+        return text
+    return ""
+
+
 #: `ToolRegistry.call` 自己的形参里，模型把它当工具参数写进 `args` 就会在分发点
 #: `call(name, role=..., **args)` 撞成裸 `TypeError` 的那两个名字。
 #:
@@ -16069,6 +16092,47 @@ class AgentLoop:
         return {"tool": "conductor.summon_many", "ok": bool(data.get("ok")),
                 "data": data, "error": str(data.get("error") or ""), "meta": {}}
 
+    def _top_level_own_action_refusal(self, raw: str) -> dict[str, Any] | None:
+        """顶层叫本角色的角色级动作（`own.<动作>` 这一类）⇒ 受控拒 + 正路。
+
+        ## 为什么需要这一格（2026-12-09，真机读数在 `temp/paper-fix/REPORT.md` §4）
+
+        `own.*` 只注入给"被 M 派活的子代理"（`_registry_with_own_action`，R105 的设计：
+        那一趟被派的活才包成 `own.<动作>`）。顶层 `run-agent G` 用的是装配注册表
+        （`cli._exec_role` 把 `wiring["registry"]` 交给 `run_role`），没有注入点 ⇒ 顶层 G
+        照手册喊 `G.revise` 只会拿 `unknown_tool`，而 `unknown_tool` 的并列候选还会把它
+        往 `ledger.resolve` 一类无关工具上引。这一格不改工具面，只把那条"名字不存在"
+        换成一条带出口的受控拒：走 M 派活，子 G 拿到 `own.revise`。
+
+        ## 为什么不能读 `depth` 判顶层
+
+        `run_role` 给非 M 角色的顶层循环 `depth=2`（`start_depth = 1 if role == M else 2`，
+        让"被召唤的深度"从 2 起算）⇒ `depth == 2` 既可能是顶层 G，也可能是 M 派下来的
+        子 G。父号与自己的号相等才是"这一趟没有父"（`_resolve_parent` 顶层那一支返回
+        `(my_task_id, M)`；子代理返回父的号）。子代理那一侧本来就把动作注入了注册表，
+        `own.revise` 在 `known` 里 ⇒ 根本走不到这里；这里再挡一道，是为了让"子代理误写
+        `G.revise`"时不会被当成顶层出口。
+
+        ## 三态
+
+        不是顶层 / 名字认不出本角色动作 / 该动作不在 `_KNOWN_UNMATCHED_ACTIONS` 里 ⇒
+        `None`（照旧按 `unknown_tool` 拒）。只有三样都成立才返回受控拒。
+        """
+        if str(self.parent_task_id or "") != str(self.my_task_id or ""):
+            return None
+        action = role_action_name_of(raw, self.role)
+        if not action:
+            return None
+        text = C.own_action_exit(self.role, action)
+        if not text:
+            return None
+        canonical = f"{self.role}.{action}"
+        return {"tool": canonical, "ok": False, "error": text,
+                "kind": C.TOP_LEVEL_ACTION_REFUSAL_KIND,
+                "meta": {"kind": C.TOP_LEVEL_ACTION_REFUSAL_KIND,
+                         "action": canonical, "requested_as": str(raw or ""),
+                         "how_to_fix": text}}
+
     def _prepare_tool_call(
         self, payload: Mapping[str, Any], known: set[str]
     ) -> tuple[str, dict[str, Any], str, dict[str, Any], dict[str, Any] | None]:
@@ -16128,6 +16192,14 @@ class AgentLoop:
         # 位置必须在 `dispatch_arg_refusal` 之前：拆完还带 `name` 的那种（内层写的是**另一件**
         # 工具名）才轮到拒 —— 于是"包错"与"多包一层"在读数上分得开。
         args, unwrap_reading = unwrap_call_envelope(name, raw, args)
+        # ---- 顶层叫本角色的角色级动作（`G.revise` / `revise` / `own.revise`）：
+        #      受控拒 + 走 M 派活（GAP-GREVISE，2026-12-09）。不改工具面：动作仍然
+        #      不广告、不注册；只是不把"名字不认识"当成唯一答复。`name == raw` 才判：
+        #      别名已经映到真工具的调用（`review` ⇒ `review.review_document`）不在这里拒。
+        if name not in known and name == str(raw):
+            exit_refusal = self._top_level_own_action_refusal(raw)
+            if exit_refusal is not None:
+                return name, args, aliased_from, unwrap_reading, exit_refusal
         # ---- 信封被多包一层 / 用了分发器的保留形参名 ⇒ 受控拒
         #      （R10FIX-D3 + FIXSUMMON；判据本体 `dispatch_arg_refusal`）
         # 传工具自己的声明面进去：`role` 的"正路"要按真正的角色参数名指

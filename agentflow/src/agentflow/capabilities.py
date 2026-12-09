@@ -3282,6 +3282,10 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
     # 当年不选这条路的理由（"不重冻 golden"）这一批由业主批了重冻：
     # `tests/golden/tool_surface_snapshot.json` 的 `summary.count` 117 → 118。
     "E.run_script_experiment",
+    # 2026-12-09（GAP-GREVISE）：这三件 G 的动作仍然登记在这里 —— 子代理那一侧的
+    # `own.*` 注入判据就是这张表（删掉 G.revise，被 M 派活的子 G 就再也拿不到
+    # own.revise）。它们与其余条目的区别只在顶层：顶层 G 叫这三件时不再落到
+    # unknown_tool，而由 `own_action_exit()` 给受控拒 + "走 M 派活"的出口。
     "G.render", "G.refresh_markdown", "G.revise",
     "H.review",
     # 2026-10-14（业主：「允许 B 和 H 协作，B 唤起 H」+「回验……保持语义相同即可」）：
@@ -3352,6 +3356,73 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
     # / `H.review_report` 四条同族：诚实地登记"这一格没比对上"。
     "A.shelf_search",
 })
+
+
+#: 顶层（没有被 M 派活的那一趟）叫到 `_KNOWN_UNMATCHED_ACTIONS` 里的动作时，拒信里的出口。
+#:
+#: 这一张表补的是 `_KNOWN_UNMATCHED_ACTIONS` 不回答的那一半：那些动作在子代理那一侧由
+#: `agent_loop.LlmBackend._registry_with_own_action` 包成 `own.<动作>` 注入；顶层那一侧
+#: （`agent_loop.run_role` 用的是装配注册表，见 `cli._exec_role`）没有注入点，于是模型照
+#: 手册喊动作名只会拿到 `unknown_tool`。`unknown_tool` 的候选表还会把它往无关工具上引
+#: （2026-12-09 真机读数：顶层 G 喊 `G.revise`，拒信给的是 `ledger.resolve` /
+#: `search.register` 两个并列候选）。
+#:
+#: 键必须同时出现在 `_KNOWN_UNMATCHED_ACTIONS` 里；不在那张表里的名字不归这一格管
+#: （判据 `tests/test_g_revise_top_level_has_a_path.py` 的 a / c）。
+#:
+#: 2026-12-09 只登记 G 的三件：`G.revise` / `G.refresh_markdown` 是 G 的 policy 与写作
+#: 落点表直接教给顶层 G 的动作，`G.render` 是同一张表里那个只读渲染方法的名字。
+#: 其余 41 条本轮没有开出口（它们分属 A–H 的角色级动作，清单与逐条判断见
+#: `temp/g-revise-top-level/REPORT.md` §4）；要开哪一条，就在这里加一条出口，
+#: 并补一条同形的反真空判据。
+UNMATCHED_ACTION_EXITS: dict[str, str] = {
+    # 2026-12-09（GAP-GREVISE）：顶层 G 的 policy 与写作落点表都写着"改已有稿走 G.revise"
+    # （`specs/g.py` 的 build_document.out_path 与 policy），而 `G.revise` 只在被 M 派活的
+    # 子 G 工具面上以 `own.revise` 出现。拒信必须同时给"走 M 派活"与可照抄的调用形态：
+    # 只说"没有这件工具"，模型会去 `table.update` / `fs.write` 手写稿面，绕过 documents
+    # 行的内容 sha、断言与依赖表。
+    "G.revise": (
+        "顶层 G 的工具面上没有 revise：改 documents（补 claim / 改 claim）的 own.revise "
+        "只注入给被 M 派活的子 G。要改 documents 请走 M 派活，不要改用 table.update / "
+        "fs.write 手写稿面。把下面这一句交给 M 照抄派活：\n"
+        'conductor.summon(target_role="G", task="把这条 claim 补进 documents（doc_id=…）")\n'
+        "M 派出的子 G 拿到 own.revise 后，按 doc_id / new_claims / fixed_findings / note "
+        "调用它。"
+    ),
+    # 同一条写作落点表还写着"重画走 G.refresh_markdown"；它也一样只活在子 G 的工具面上。
+    "G.refresh_markdown": (
+        "顶层 G 的工具面上没有 refresh_markdown：重画 documents 的 own.refresh_markdown "
+        "只注入给被 M 派活的子 G。要重画请走 M 派活：\n"
+        'conductor.summon(target_role="G", task="重画 documents（doc_id=…）的 markdown")\n'
+        "M 派出的子 G 拿到 own.refresh_markdown 后按 doc_id 调用它；只是想读现有 markdown "
+        "就用 fs.read 读 manuscripts/G/<doc_id>.md。"
+    ),
+    # G.render 是只读渲染方法，顶层没有同名工具；它没有出现在 G 的 policy 里，
+    # 这一条只负责把"点了它"的模型引回已有出口，不额外教一件新动作。
+    "G.render": (
+        "顶层 G 的工具面上没有 render：它是只读渲染方法，只在被 M 派活的子 G 那里以 "
+        "own.render 出现。要看渲染结果用 fs.read 读 manuscripts/G/<doc_id>.md；要重画走 "
+        "G.refresh_markdown（同样要 M 派活）：\n"
+        'conductor.summon(target_role="G", task="重画 documents（doc_id=…）的 markdown")'
+    ),
+}
+
+
+#: 顶层 own 动作受控拒的 kind。它不是 `unknown_tool`：名字是认识的，缺的是"被派活"这一格。
+TOP_LEVEL_ACTION_REFUSAL_KIND = "action_needs_a_summoned_child"
+
+
+def own_action_exit(role: str, action: str) -> str:
+    """顶层叫本角色的角色级动作时，拒信里那段出口；空串 = 不归这一格管。
+
+    三态：`role.action` 不在 `_KNOWN_UNMATCHED_ACTIONS` 里 ⇒ 空串（照旧按名字不存在拒）；
+    在表里但没有登记出口 ⇒ 空串（仍然 `unknown_tool`，清单见 REPORT §4）；
+    登记了出口 ⇒ 那一段（必须含"走 M 派活"与可照抄的 `conductor.summon`）。
+    """
+    key = f"{str(role or '').strip()}.{str(action or '').strip()}"
+    if not key or key not in _KNOWN_UNMATCHED_ACTIONS:
+        return ""
+    return UNMATCHED_ACTION_EXITS.get(key, "")
 
 
 #: 两层声明不一致要不要在导入期炸。默认 False，理由见 :func:`assert_capabilities`
