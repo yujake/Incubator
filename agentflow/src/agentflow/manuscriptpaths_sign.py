@@ -143,7 +143,7 @@ def _apply_per_path(by_group: dict[int, dict[str, Any]],
                                    "body_sha": "", "manuscript": "", "sources": []}
             #: 2026-12-10：这一格造出来的组就是一条路径（签事实 / 已有正文时
             #: 新开的那一格）。`path_reading` 用它把"只有依赖行、没有证明事实"的组
-            #: 排除掉（见那边的 `_evidence_groups`）。
+            #: 排除掉（见那边的 `_evidence`）。
             created.add(key)
         if not one["manuscript"]:
             one["manuscript"] = path_rel
