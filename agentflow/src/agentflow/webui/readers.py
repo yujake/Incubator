@@ -9108,6 +9108,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 的代码/稿号；`producer_problem` 只在"路径族与名册的父角色不一致 / 路径读不出
       # 产出方"时写（条件写入 ⇒ 可选）。三格都真的读得出来（C 条逐键比）。
       ("producer_role", "string"), ("producer_code", "string"),
+      # 2026-12-09（绝对编码，`1de847f4` / `84094511`）：`producer_code` 改成
+      # 父那一趟的台账号；名册名另存 `producer_name` 作展示格（写侧无条件写，
+      # 老行没有这一格 ⇒ 读侧按 `verification_producer_reading` 当历史形态读）。
+      ("producer_name", "string"),
       ("producer_problem?", "string"),
       ("by_role", "string"), ("by_role_source", "string"),
       ("by_task_id", "string"),
@@ -9141,6 +9145,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # join 补出来的 —— 后端真读得出（`tests/test_webui_readers.py` 的 C 条逐键比
       # 拿夹具那一行对着这张声明表核），所以这里必须声明；漏声明时 `ArtifactRow`
       # 面会对盘上真实存在的三格报"读模型多给了键"。
+      # 2026-12-09（绝对编码）：`artifacts.FIELDS` 多一格 `roster_name`（名册名，
+      # 展示用；归属判定只认 `task_id`）。读模型按 `FIELDS` 给老行补空串，
+      # 所以这一格在类型面上是必填的。
+      ("roster_name", "string"),
       ("instance", "string"), ("identity_conflict", "string"), ("family", "string"),
       # B2d（2026-11-22）：`kind_unknown` 是盘上原值，而且刻意不由读模型给老行
       # 补空串（其余 `FIELDS` 键会补）：这一格"在不在"正是 `artifacts.kind_state`

@@ -3153,7 +3153,7 @@ def _doc_build_document(_not_wired, store, workspace, actor, kind=None, title=No
     # 2026-10-15 补 `source_claim_id` / `source_doc_id` —— 它们是"这条依赖的「来源」"
     # 那一族的两格，此前只写在声明之外 —— `returns` 只是台账/冻结快照的契约
     # （`tools/base.py:674-679`：description 不带 returns，模型面看不到它）。
-    returns="{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by'}（落库后的 dependencies 行）",
+    returns="{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by','owner_task','owner_instance'}（落库后的 dependencies 行；`owner_task` / `owner_instance` 是 2026-12-09 归属改按绝对编码后行上的两格）",
     tags=("document", "dependency", "write"),
 )
 def _doc_register_dependency(_not_wired, store, actor, **kw):
@@ -3589,7 +3589,8 @@ def _mapping_declaration_texts(
             "一个字节都没写**，另带 citations / missing / problems / anti_vacuum）"
         ),
         "mapping_cells_returns": (
-            "{'ok','cells','sources','problems','channel','checked','load_bearing_gaps','note'}；"
+            "{'ok','cells','sources','problems','channel','checked','load_bearing_gaps',"
+            "'evidence_status','note'}；"
             "note = 这一次只取承重缺口表时的说明（不给 statement_id / claim_key）；"
             "cells 的键 = file / lean_file / lean_target / numeric_evidence / "
             "exhaustion_note / evidence_kind / evidence_path / evidence_sha256 / "
@@ -3597,6 +3598,10 @@ def _mapping_declaration_texts(
             "load_bearing_gaps = 本项目「论文里哪些承重命题没有自己的证明稿 / 签」那张表"
             "（不给 statement_id 时只交它；取数链是 stmt → statements.manuscripts → "
             "盘上文件存在性 → reviewed 那一格的签读数，三态 checked/gaps/unreadable）；"
+            "evidence_status = 这一条命题某一号证明的「稿 / 正文 / 签」是否同版"
+            "（checked / statement_id / proof_no / same_version / state / two_pointer / "
+            "canonical / manuscript / unsigned / review / why，同一份读数的两版各自带 "
+            "review_standing；认对应表那一行之前就取，所以这一条还没有行时也看得到）；"
             "sources[格] 指回「哪张表哪一行哪一格」或「现算」（`evidence_sha256` / "
             "`v_signature.sha256` 都是现算的正文 sha256，不抄表里旧值）；"
             "problems = [{'cell','why'}]（cell='*' 是整表/整行那一档，why 是判据原话："

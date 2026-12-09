@@ -783,7 +783,8 @@ def _append_repair_trace(root: Any, item: Mapping[str, Any]) -> str:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8", newline="\n") as fh:
-            fh.write(json.dumps(dict(item), ensure_ascii=False, sort_keys=True))
+            fh.write(json.dumps(dict(item), ensure_ascii=False, sort_keys=True,
+                            default=str))
             fh.write("\n")
     except OSError as exc:
         return f"{type(exc).__name__}: {exc}"

@@ -303,6 +303,9 @@ export interface EventRow {
   result?: Record<string, unknown>;
   text?: string;
   stopped?: boolean;
+  running?: string[];
+  settled?: string[];
+  wait_reason?: string;
 }
 
 /** 出处：run_events() —— 一趟的逐条事件（游标分页：`from_index` 闭、`to_index` 开，`to_index` 直接可当下一次的 `since_index`）。 */
@@ -980,6 +983,7 @@ export interface VerificationRow {
   proof_sha_consistency: string;
   producer_role: string;
   producer_code: string;
+  producer_name: string;
   producer_problem?: string;
   by_role: string;
   by_role_source: string;
@@ -1001,6 +1005,7 @@ export interface ArtifactRow {
   exit_code: number | null;
   note: string;
   sha_consistency: string;
+  roster_name: string;
   instance: string;
   identity_conflict: string;
   family: string;

@@ -1931,7 +1931,8 @@ class AgentV:
                 "written": True, "rolled_back": False, "deferred_to": "filing:B",
                 "manuscript_signed": True, "filed": "not_read_by_v",
                 "already_signed": True, "ledger_row": True,
-                "ledger_rows": [str(r.get("verification_id") or "") for r in written],
+                "verification_rows": [str(r.get("verification_id") or "")
+                                      for r in written],
                 "reason": (f"按号记账：pending 那一签的 {len(written)} 票归属到 "
                            f"stmt:{sid}，编号台账按同一趟、同一轮号补了 {len(written)} 行"
                            "（不是重判、不是发新签）"),

@@ -739,7 +739,7 @@ def _shape_render(value: Any) -> str:
         if value == "…":
             return '"…"'
         text = value if len(value) <= _SHAPE_ECHO_CHARS else value[:_SHAPE_ECHO_CHARS] + "…"
-        return json.dumps(text, ensure_ascii=False)
+        return json.dumps(text, ensure_ascii=False, default=str)
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
@@ -752,7 +752,8 @@ def _shape_render(value: Any) -> str:
             return "{…}"
         keys = list(value)[:4]
         body = ", ".join(
-            f"{json.dumps(str(k), ensure_ascii=False)}: {_shape_render(value[k])}"
+            f"{json.dumps(str(k), ensure_ascii=False, default=str)}: "
+            f"{_shape_render(value[k])}"
             for k in keys)
         return "{" + body + ("…" if len(value) > 4 else "") + "}"
     return '"…"'
