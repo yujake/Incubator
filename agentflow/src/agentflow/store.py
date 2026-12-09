@@ -37,15 +37,30 @@ from . import migrate_concepts as MC
 from . import schema as S
 from .litread import RETIRED_LAYOUT_NOTE
 
-#: `_atomic_write` 的 `os.replace` 重试次数与退避基数。
-#: 总等待 = 0.02 + 0.04 + 0.08 + 0.16 + 0.32 = 0.62 秒 —— 足够跨过"另一个进程正
-#: 持有目标文件"的瞬间，而短到不会让一次真实的权限错误变成一次长挂起。
+#: `_atomic_write` 的 `os.replace` 重试时间预算（秒）。替代旧的"重试次数"口径。
 #:
-#: 这段代码正处在写者锁内：多出来的 sleep 会原样叠加到持锁时长上。
-#: 最后一次尝试失败之后不再 sleep（反正下一句就是抛 `StoreError`，那一觉是纯等待），
-#: 总等待于是真的 ≈0.62 秒。
-_REPLACE_ATTEMPTS = 6
+#: 为什么按时间而不是按次数：Windows 上 `os.replace` 在目标文件正被另一个句柄打开
+#: 时直接失败 —— 实测 WinError 5 / Errno 13。读侧按 `R3-1` 的既有裁定不加锁，于是
+#: 这个窗口由读取方决定，不由写方决定：本仓自己的网页读面（`webui.readers` 的
+#: `/api/state`、`/api/roster`、`/api/evidence` 都读 `data/tasks.json`）与其它角色的
+#: `table.list` 都会造成它。旧口径＝6 次尝试、退避 0.02 起、每次翻倍、合计约 0.62 秒；
+#: 实测（`temp/postmortem/e0_reader_blocks_replace.py`）：读者持句柄 0.7 秒 ⇒ 6 次全
+#: 失败，1.2 秒 ⇒ 同样 6 次全失败。所谓"足够跨过的瞬间"在实际读窗口面前是 0。
+#: 真机同一份账：这一趟 `tasks.json` 已累计 771 次退避、真睡 49.72 秒
+#: （`out/clock/waits.json` 的 `kind="atomic_retry"`，到 04:29:33 为止）—— 这条重试
+#: 不是在应急，它每天都在被用到。
+#:
+#: 为什么不用"把次数加大"：次数换算成秒依赖退避基数，而基数一改就顺带改了每一次失败
+#: 的等待，判据无从钉。时间预算把"最多等多久"写成唯一的数：常见路径第一次就成、一秒
+#: 都不等，只有冲突路径才等，且上界小于 `tx` 提交阶段拿写者锁的 `timeout`（缺省 30 秒）
+#: ⇒ "另一个写者等锁超时"不会变成新的失败面。
+#:
+#: 这段代码正处在写者锁内：多出来的等待会原样叠加到持锁时长上，所以上界必须有。
+#: 预算用完（或"下一次等待就会超预算"）时立刻抛，不睡最后一觉。
+_REPLACE_BUDGET_S = 6.0
 _REPLACE_BACKOFF_S = 0.02
+#: 退避的上限（秒）：指数翻倍到它就停住，于是总等待不会因次数多而失控。
+_REPLACE_BACKOFF_CAP_S = 0.25
 
 #: 加锁的固定顺序。任何多表事务都必须按这个顺序取锁，否则两个事务可能互相等待。
 #: 新增表一律追加在 counters 之前（counters 永远是最后一把，因为任何 alloc 都要它）。
@@ -166,6 +181,23 @@ def _read_text_share_retry(path: Path) -> str:
             if attempt >= _READ_SHARE_RETRIES or time.perf_counter() >= deadline:
                 raise
     raise AssertionError("unreachable")  # pragma: no cover - 循环必 return/raise
+
+
+def _ambient_task_id() -> str:
+    """这一笔写属于哪个任务：读得到就带上，读不到就空着（不猜一个号）。
+
+    为什么要它：`_atomic_write` 失败时，消息里只有路径与 OS 错误，事后分不清
+    "这一笔是谁的"（真机 2026-12-09 08:13 那次就只能查到"声明了 tasks+usage_ledger"）。
+    任务号挂在 `conductor.calling_as` 的 ContextVar 上，所以放在函数里导入：
+    store 在 conductor 的导入链上，模块级反向导入会成环。读不到（装配期 / CLI /
+    上下文外）如实返回空串 —— 空串是"这一层没有号"，不是"零号"。
+    """
+    try:
+        from .conductor import current_task_id
+
+        return str(current_task_id() or "")
+    except Exception:  # noqa: BLE001 —— 导入期/上下文外读不到 ⇒ 空串（不猜）
+        return ""
 
 
 def _stat_key(path: Path) -> tuple[int, int] | None:
@@ -1159,8 +1191,9 @@ class Store:
         也就是说：模块 docstring 那句无条件的"不存在部分写入"在并发写者下不成立（Windows 上 `os.replace` 会因为
         目标或源被另一个进程打开而抛）。修法三条，都是"把冲突面缩到最小"：
         1. 临时名带 `pid` 与线程 id ⇒ 两个写者不再抢同一个临时文件（抢文件是 `WinError 32` 的直接来源）；
-        2. `os.replace` 包一个短重试（指数退避，`R3-10` 之后总等待 ≈0.62 秒：5 次退避，最后一次失败后不再
-           sleep）⇒ 目标文件被另一个进程短暂持有时不再硬崩；
+        2. `os.replace` 包一个有时间上界的重试（指数退避到 0.25 秒封顶，总等待以
+           `_REPLACE_BUDGET_S` = 6 秒为上限，预算用完就抛）⇒ 目标文件被另一个进程
+           短暂持有时不再硬崩；按次数的旧口径是 0.62 秒，实测挡不住 0.7 秒的持有；
         3. 重试耗尽才抛，且抛的是 :class:`StoreError`（带路径与最后一次的 OS 错误），不再是裸 `OSError` ——
            `tx()` 也会把它翻译成"这笔事务没做成"。
         它不保证"并发写同一个表不丢更新"：那件事只有一把锁能保证，见 `_writer_lock` 与 `tx` 的提交块；这里只保证
@@ -1175,7 +1208,12 @@ class Store:
                 f.flush()
                 os.fsync(f.fileno())
             last: OSError | None = None
-            for attempt in range(_REPLACE_ATTEMPTS):
+            attempts = 0
+            delays: list[float] = []
+            delay = _REPLACE_BACKOFF_S
+            deadline = time.perf_counter() + _REPLACE_BUDGET_S
+            while True:
+                attempts += 1
                 try:
                     os.replace(tmp, path)
                     # `R-BE4`（2026-10-27）：本进程刚写完 ⇒ 读路径缓存整份作废。
@@ -1184,29 +1222,44 @@ class Store:
                     # 这一句同时关掉"同尺寸且同 mtime_ns 的两次写"这一档理论盲区。
                     self._load_cache.clear()
                     return
-                except OSError as exc:  # WinError 32 / Errno 13 都在这一支
+                except OSError as exc:  # WinError 32 / WinError 5 / Errno 13 都在这一支
                     last = exc
-                    if attempt + 1 < _REPLACE_ATTEMPTS:
-                        # `R3-10`：最后一次失败之后不 sleep（下面紧接着就抛）。
-                        # 旧版无条件 sleep，于是注释里的 0.62 秒在实测里是 1.27 秒，
-                        # 而这段在写者锁内 —— 那 0.64 秒是纯粹的持锁等待。
-                        #
-                        # 2026-10-25 业主裁定「主时钟要控制所有计时类工作」：这一次退避
-                        # 仍然真睡同样的秒数（语义一字不改：退避重试直到成功或耗尽），
-                        # 只是它现在记进主时钟那本账（`out/clock/waits.json` 的
-                        # `kind="atomic_retry"`）—— 于是"框架里还有没人管的 sleep"
-                        # 这句话在这处不再成立。为什么用 `await_io` 而不是 `note_wait`：
-                        # 这里真的要让出 CPU 等另一个进程松手，不是同步原语阻塞。
-                        from . import clock as CLK
+                    # 两件事都是判据：预算用完 ⇒ 抛；下一次等待会超预算 ⇒ 也抛
+                    # （注释承诺的总等待因此是真上界，不是"再多睡一觉"）。
+                    if time.perf_counter() + delay > deadline:
+                        break
+                    # `R3-10`：最后一次失败之后不 sleep（上面那句 break 已经先走了）。
+                    #
+                    # 2026-10-25 业主裁定「主时钟要控制所有计时类工作」：这一次退避
+                    # 仍然真睡（语义一字不改：退避重试直到成功或预算耗尽），
+                    # 只是它记进主时钟那本账（`out/clock/waits.json` 的
+                    # `kind="atomic_retry"`）。为什么用 `await_io` 而不是 `note_wait`：
+                    # 这里真的要让出 CPU 等另一个进程松手，不是同步原语阻塞。
+                    from . import clock as CLK
 
-                        CLK.await_io(_REPLACE_BACKOFF_S * (2 ** attempt),
-                                     "原子替换失败后的退避重试（目标文件被别的进程短暂占用）",
-                                     kind="atomic_retry",
-                                     where="store._atomic_write",
-                                     waited_for=str(path.name))
+                    CLK.await_io(delay,
+                                 "原子替换失败后的退避重试（目标文件被别的进程短暂占用）",
+                                 kind="atomic_retry",
+                                 where="store._atomic_write",
+                                 waited_for=str(path.name))
+                    delays.append(delay)
+                    delay = min(delay * 2, _REPLACE_BACKOFF_CAP_S)
+            # `P4`（2026-12-09）：失败路径上把等待账落一次盘 —— 这本账平时攒批落
+            # （一趟结束 / 收工），进程若随后退出，失败前那几次退避就永远停在上一批里。
+            # 真机 2026-12-09 08:13 那次正是如此：waits.json 最后落盘 04:35:58，
+            # 崩溃前那 6 次退避一次都没进账，事后只能反推。记账失败不许掩盖替换失败：
+            # `flush_waits` 自己把"写不成"折成 checked=False（不吞别的异常）。
+            try:
+                from . import clock as CLK
+                CLK.flush_waits(self.root)
+            except Exception:  # noqa: BLE001 —— 记账失败掩掉真正的失败是更糟的那种
+                pass
             raise StoreError(
-                f"原子替换失败（重试 {_REPLACE_ATTEMPTS} 次后仍失败）：{tmp} -> {path}；"
-                f"最后一次错误：{type(last).__name__}: {last}"
+                f"原子替换失败（{attempts} 次尝试、{_REPLACE_BUDGET_S:.1f} 秒预算内仍失败；"
+                f"表 {path.name}；任务 {_ambient_task_id() or '（空）'}；"
+                f"退避 {len(delays)} 次共 {sum(delays):.3f} 秒"
+                f"（逐次 {'/'.join(f'{d:.2f}' for d in delays) or '无'}））"
+                f"：{tmp} -> {path}；最后一次错误：{type(last).__name__}: {last}"
             ) from None
         finally:
             # 失败路径上把临时文件清掉：留着它只会让下一次诊断多一个可疑文件

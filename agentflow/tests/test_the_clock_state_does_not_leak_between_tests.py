@@ -5,8 +5,8 @@
 `test_clock_governs_all_timed_work.py::test_e2_framework_waits_are_on_the_ledger` 里
 `C.use(fake)` 之后没有收尾；同一进程里随后跑的 `test_store_r3_commit_order.py` 测的是
 `store._atomic_write` 在 `os.replace` 连续失败时的退避 —— 那条退避走 `CLK.await_io`。
-假时钟下 `await_io` 立即返回，0.62s 的退避被压成 0.016s ⇒ 全量里红、单跑绿
-（2026-11-01 的 chunk-1 实测；单跑 12 passed）。
+假时钟下 `await_io` 立即返回，预算内的退避被压成 0（实测 elapsed 远小于判据的
+0.2s 下界）⇒ 全量里红、单跑绿（2026-11-01 的 chunk-1 实测；单跑 12 passed）。
 
 修法在 `tests/conftest.py` 的逐条还原面（与 156 ④ 的钩子基线同一类），
 不在 `store` 或判据里加 sleep / 重试。
@@ -50,7 +50,7 @@ def test_the_two_files_in_one_process_are_green() -> None:
         [
             sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
             "tests/test_clock_governs_all_timed_work.py::test_e2_framework_waits_are_on_the_ledger",
-            "tests/test_store_r3_commit_order.py::test_the_backoff_comment_matches_the_measured_wait",
+            "tests/test_store_r3_commit_order.py::test_the_retry_wait_is_bounded_by_the_budget",
         ],
         cwd=str(ROOT),
         capture_output=True,

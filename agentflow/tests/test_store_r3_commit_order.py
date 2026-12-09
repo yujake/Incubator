@@ -326,34 +326,52 @@ def test_a_half_batch_is_not_counted_as_a_snapshot_deviation(store: Store) -> No
     assert r["snapshot_ahead"] == {}, r
 
 
-def test_the_backoff_comment_matches_the_measured_wait(store: Store,
-                                                       monkeypatch: pytest.MonkeyPatch) -> None:
-    """`R3-10` 判据：注释里的总等待必须与实测同量级（差 <20%）。
+def test_the_retry_wait_is_bounded_by_the_budget(store: Store,
+                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    """`R3-10` 的新口径：总等待以 `_REPLACE_BUDGET_S` 为上界，且失败后不再睡。
 
-    改前注释写 ≈0.62s（0.02+0.04+0.08+0.16+0.32），实测 1.27s ——
-    差的那 0.64s 是"第 6 次失败之后还 sleep 了一觉"，而这段代码在写者锁内，
-    那一觉会原样叠加到持锁时长上。修法：最后一次失败后不 sleep，
-    让代码与注释一致（总等待 = `_REPLACE_BACKOFF_S * (2**(N-1) - 1)`）。
+    旧判据逐字钉 0.62 秒（次数 × 指数退避）；2026-12-09 改成时间预算之后，
+    靶子变成"上界"：既不许超预算，也不许"预算用完了还睡最后一觉"。
+    读数（本机实测，预算 0.5）：5 次尝试、退避 4 次（0.02/0.04/0.08/0.16）、
+    合计约 0.31 秒 —— 第 5 次失败之后立刻抛（若还睡一觉，会再 +0.25 秒）。
+    反真空：预算压到 0 ⇒ 只剩 1 次尝试、一次都不退避。
     """
     import time as _time
 
     from agentflow import store as ST
 
     store.init()
+    calls = {"n": 0}
 
     def always_fail(src, dst, *a, **kw):
-        raise PermissionError(32, "注入：目标文件被另一个进程持有着")
+        # 只数目标表那一次替换：失败路径还会把等待账落一次盘（`P4`），
+        # 那一次 `_atomic_json` 的 `os.replace` 也走这个替身，不能算进来。
+        if str(dst).endswith("literature.json"):
+            calls["n"] += 1
+        raise PermissionError(5, "注入：目标文件被别的进程持有着")
 
     monkeypatch.setattr(os, "replace", always_fail, raising=True)
+    monkeypatch.setattr(ST, "_REPLACE_BUDGET_S", 0.5)
     t0 = _time.monotonic()
     with pytest.raises(StoreError):
         store._atomic_write(store.data / "literature.json",
                             {"schema_version": 1, "rows": []})
     elapsed = _time.monotonic() - t0
 
-    expected = ST._REPLACE_BACKOFF_S * (2 ** (ST._REPLACE_ATTEMPTS - 1) - 1)
-    assert expected == pytest.approx(0.62, abs=1e-9), expected
-    assert elapsed == pytest.approx(expected, rel=0.2), (
-        f"实测 {elapsed:.3f}s 与注释/公式给的 {expected:.3f}s 差得太多 —— "
-        "退避的 sleep 次数与注释不一致（`R3-10`）"
+    assert calls["n"] >= 2, f"一次都没重试就抛了：replace 只被调了 {calls['n']} 次"
+    assert elapsed >= 0.2, f"一次都没退避就抛了：{elapsed:.3f}s"
+    assert elapsed <= 0.5, (
+        f"实测 {elapsed:.3f}s 超过 0.5s 预算 —— 预算不是上界，或者最后一次失败"
+        "之后还睡了一觉（`R3-10`）"
     )
+
+    # 反真空：预算 0 ⇒ 只有第一次尝试，一次都不等（"不睡最后一觉"的另一端）。
+    calls["n"] = 0
+    monkeypatch.setattr(ST, "_REPLACE_BUDGET_S", 0.0)
+    t0 = _time.monotonic()
+    with pytest.raises(StoreError):
+        store._atomic_write(store.data / "literature.json",
+                            {"schema_version": 1, "rows": []})
+    elapsed0 = _time.monotonic() - t0
+    assert calls["n"] == 1, f"预算为 0 却尝试了 {calls['n']} 次"
+    assert elapsed0 <= 0.1, f"预算为 0 却等了 {elapsed0:.3f}s"

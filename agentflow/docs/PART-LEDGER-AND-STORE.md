@@ -290,9 +290,9 @@ flowchart LR
 | 细节 | 口径 | 为什么 |
 |---|---|---|
 | 临时名 | `<file>.<pid>-<tid>.tmp`（`src/agentflow/store.py::Store._atomic_write`） | 旧版是固定的 `<file>.tmp`，两个写者互抢 ⇒ Windows `WinError 32`。实测两进程各写 12 次：都退出码 0、各自以为写了 24 行，盘上只剩 8 行 |
-| 重试 | `os.replace` 失败重试 6 次、指数退避，总等待 ≈0.62 秒（`src/agentflow/store.py::_REPLACE_ATTEMPTS`、`src/agentflow/store.py::Store._atomic_write`）；最后一次失败后不再 sleep | 目标被另一个进程短暂持有时不再硬崩 |
-| 退避的记账 | 退避真睡，但记进主时钟（`kind="atomic_retry"`，`src/agentflow/store.py::Store._atomic_write`） | 业主 2026-10-25 裁定"主时钟要控制所有计时类工作" |
-| 失败 | 抛 `StoreError`（带路径与最后一次 OS 错误），不是裸 `OSError`（`src/agentflow/store.py::Store._atomic_write`）；`tx` 再翻一次并点名"事务没有生效"（`src/agentflow/store.py::tx`） | 磁盘满 / 只读盘 / 被占用三类，恢复路径不同 |
+| 重试 | `os.replace` 失败重试按时间预算：`_REPLACE_BUDGET_S` = 6 秒（`src/agentflow/store.py::_REPLACE_BUDGET_S`、`src/agentflow/store.py::Store._atomic_write`），退避 0.02 秒起、指数翻倍、0.25 秒封顶（`src/agentflow/store.py::_REPLACE_BACKOFF_CAP_S`）；预算用完（或"下一次等待会超预算"）立刻抛，最后一次失败后不再 sleep。旧口径是 6 次 / 合计 0.62 秒，实测挡不住 0.7 秒的读者持有（`temp/postmortem/e0_reader_blocks_replace.py`） | 目标被另一个进程短暂持有时不再硬崩；窗口由读方决定（读侧按 `R3-1` 不加锁），所以按"最多等多久"而不是"试几次"来定上界，且上界小于 `tx` 拿写者锁的 `timeout` |
+| 退避的记账 | 退避真睡，但记进主时钟（`kind="atomic_retry"`，`src/agentflow/store.py::Store._atomic_write`）；替换失败时再把这些行落一次盘（`flush_waits`），进程随后退出也留得下 | 业主 2026-10-25 裁定"主时钟要控制所有计时类工作"；真机 2026-12-09 08:13 那次 6 次退避没进账（账停在 04:35:58），事后只能反推 |
+| 失败 | 抛 `StoreError`（带路径、尝试次数、表名、任务号与逐次退避读数，`src/agentflow/store.py::Store._atomic_write`），不是裸 `OSError`；`tx` 再翻一次并点名"事务没有生效"（`src/agentflow/store.py::tx`） | 磁盘满 / 只读盘 / 被占用三类，恢复路径不同；失败消息要能指回"这一笔是谁的" |
 | 临时文件 | `finally` 里删；删不掉不算失败（`src/agentflow/store.py::Store._atomic_write`） | 留着 `<表>.json.<pid>-<tid>.tmp` 的危害远小于掩盖真正的失败原因 |
 | 缓存 | 成功后**整份**清空读缓存（`src/agentflow/store.py::Store._atomic_write`） | 关掉"同尺寸且同 mtime_ns 的两次写"这一档理论盲区 |
 
