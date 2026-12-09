@@ -4108,6 +4108,17 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                         "连续 clean 的现数；`vsigns.issue` 只认它的 ok，调用方递进来的数"
                         "（within_call / len(judged) / 台账尾数）只是读数；老行显式 "
                         "`legacy:*`、单轮会审显式 single_round —— 纯读、零写盘、零工具注册",
+    # 2026-12-09（cd5cd86b 收口）：送审轮数的读侧。`sign_counting.py` 顶在 800 行软基线
+    # 上（业主口径：不许抬），把这一件纯读搬成顶层模块 —— 它的读者分属 F 的角色包
+    # （`agent_f/step.py` 每轮读数 + 超门槛受控停机）与 V 的角色包
+    # （`agent_v/core.py` 写 `submission_round`），挂进任一侧都会让另一侧反向依赖。
+    # 它只读台账、不判定（签不签仍只看 `sign_counting.count_manuscript_history` 的
+    # 秘书断言计数），判据能拿一本 jsonl 台账直接核。
+    "sign_rounds.py": "送审轮数的读侧（2026-12-09，从 `sign_counting.py` 搬出为守住 800 "
+                      "行软基线）：submission_rounds —— 同一份稿、同一份正文（稿路径 + "
+                      "正文 sha）送过几次、每一轮什么性质（axis / fault_kind / "
+                      "advisory_kind / findings），读不到给 checked=false + why；"
+                      "纯读、零写盘、零工具注册、不参与签的判定",
     # 2026-11-19（ROOTGATE-③：收工门 retire 格读的是销号前的快照 ⇒ 最后一次 closing 必写
     # "retire 不干净"，而 38 秒后 final 闸自己把它清干净 —— 读数与事实错位）：
     # 同一份「哪些静默且无未消项的节点会被销掉」的判据有两个读者，一个写盘、一个不许写：

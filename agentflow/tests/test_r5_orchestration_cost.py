@@ -1701,6 +1701,10 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
     # 登记过期；按反向等额纪律删掉，断言口径一个字未动。
     ("tests/test_does_not_exist_zzz.py",
      "负控夹具里那个「点名的文件不存在」的假名字（判据要求它被报出来）"),
+    ("test_a_taken_name_is_refused.py",
+     "已删的判据（2026-12-09：撞名就地更名那一笔把『顺延发号』的历史并进更名判据）："
+     "`tests/test_the_roster_wording_matches_the_ruling.py` 的注释按「历史留痕的出处」"
+     "引它的名字（那一句说的是旧词面留在哪几处，不是笔误）；名字得留着，否则那条注无出处"),
     # 2026-11-12：tests/sub/test_x.py 那一行从本表删除（等额纪律的"登记过期"一档）——
     # `tools/run_each_test_file.py` 现在举的例子是 `tests/sub/` 这个目录（不再点名任何
     # 具体测试文件），盘上一处 ticked 引用都没有了；留着它反而会被反向等额判成过期。

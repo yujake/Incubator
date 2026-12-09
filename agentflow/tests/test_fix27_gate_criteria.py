@@ -56,7 +56,9 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 本路开工时钉的是「开工那一刻」的读数（证明"那 5 条冻结快照红不是本路改的"）；lead
 #: 收口时统一重冻（抬 p343、重算摘要、重生成 ROLE-GUIDE / ROLE-SPECS、重冻两份 golden）
 #: ⇒ 第一次按收口时的 sha 重钉。2026-11-29 又抬到 `p344` 并重冻了两份 golden（现 sha
-#: 见下）⇒ 两份 golden 的 pin 再重钉一次（其余六份未动）。重钉之后语义不变：这八份
+#: 见下）⇒ 两份 golden 的 pin 再重钉一次（其余六份未动）。2026-12-09 p368 收口：两份
+#: golden 按现值重冻（`table.delete` 能力段 + V 手册那一句 + 版本行）、契约基线补了 4 条
+#: `contract_amendments` ⇒ 这三份的 pin 按现值重钉（其余五份未动）。重钉之后语义不变：这八份
 #: 冻结产物在收口那一刻是这一版，之后任何人再动它们（哪怕只是重跑一次 `--write`）都必须
 #: 在这里留一条新读数 —— 冻结面只许由人统一重钉，不许被某条路顺手改掉。
 #: 断言只钉 sha256：内容变了才是"被动过"的硬读数；`mtime_ns` 只作证据留在报告里
@@ -64,14 +66,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 干净检出上假红）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796458590495602500,
-            "4b1b18c9520db4775e7ab5adb1b0dc0bd7f8f93ff7d9dbba1c1f5fd9c7f49c44"),
+            1796781449233341400,
+            "e83ab7d43cbdcdad0c039814a575f50ab3f743744f265df77a8c4b1c4a923788"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796458600662536700,
-            "51a60a8701f5ab7078b751d1d618dd999acb6d1764bc3322a2940e3b29ab57f5"),
+            1796781458383784800,
+            "e9e55a0cc3e080f0edcbba5ca7bd9c289c63e8e00ba215318b2e9fe49a6082ef"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1796193905778080300,
-        "4b87d40f1b18603704e6bfec24cc1e5c7fcb5b962bf79ea24ef0f7e4b78ad827"),
+        1796781605796311200,
+        "34a16301a68f3b44e995d65392f4555a73d171a1acb4baaa2046680005128e4c"),
     "tests/fixtures/f_prompt_literals.json": (
         1796154987515894200,
         "e88914019dbd3fea5379a90dbb28e68929e51e3949f4d1b0bca2134221ee1cb0"),
@@ -253,7 +255,8 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # `tools/fs_tools.py:2966` 真调）两条已有生产读者 ⇒ 各收一行；新模块 `litmd.py` 的只读半
     # `lit_md_reading` 生产零读者 ⇒ 补 1 行。233 → 232。核对面（逐条处置/理由、
     # `ALL_PROBLEM_KINDS` 必须不在）一格未动 —— 变的只是"盘上有几条"，不是判据强度。
-    assert len(rows) == 232, len(rows)
+    # 2026-12-06：`PREFIX_OF_TABLE` 已接线（依赖面兜底读它）⇒ 按台账规则删掉那一行，232 → 231。
+    assert len(rows) == 231, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

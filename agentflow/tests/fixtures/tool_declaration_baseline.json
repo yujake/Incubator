@@ -6150,96 +6150,6 @@
       "tools": [
         "verify.run_experiment"
       ],
-      "key": "params",
-      "reason": "整格按现值重记（2026-11-05，p242 压缩）：本格四次演进合成一条 —— ① 2026-10-26 Lean 侧清场（形式化那一路归 L）：删 `imports` / `run_name` 两格，`script_path` 的说明去掉「formal 时必须是 .lean」；② 同一轮加穷举证明四格 `design` / `enumeration` / `exhaustive` / `search_space`；③ 2696cb93（D15，2026-11-05）把 `method.enum` 里 E 收不下的 `formal` 去掉，只广告三种计算法；④ 同一天 p242 压缩（业主裁定：比例要 ≤74.9%）：`method` 多一格 `description`，把「`method='formal'` 不是 E 的活（当场拒 `formal_not_in_e`）」逐字从 summary 挪到参数面（p239 的同一手法：细则进参数 description，模型仍看得见）。enum 一变旧账就与现值不再逐项全等 ⇒ 整格按现值重记一条，`edits` 覆盖以上全部九项；这不是新改动，是重记必须连带覆盖的历史键与压缩挪位。 ｜ 2026-11-07 p257（玩具例子 `kind=example` 只是标签，处理与普通命题一致）：`verify.run_experiment` 的 `params` 从「十二格」补到十三格 —— 新增 `kind`（这一条命题的种类标签：theorem / lemma / proposition / corollary / conjecture / example，可选）。它只做三件事：① 数值证明路线写盘之前过同一道形态闸时把标签原样递过去；② 写进 `reports/e-proof-<实验号>.md` 的 `- 证据种类：` 那一行（B 收录时按它落 `statements.kind`，与 F 的手稿同一个头标记）；③ 记进 `observations.statement_kind`。等级仍由 `evidencebits.derive_grade` 按五元位现算，与标签无关；词表外的值在跑脚本之前受控拒。四处（工具 schema / 本文件 / `AgentE.run_experiment` / `specs/e.py` 的动作表）同名同类型。其余 123 件工具的契约一个字未动；`declarations` / `n_tools` / 分母 / 名单 / `MAX_RATIO` 一格未动。 ｜ 2026-11-08 p262（两类手稿进 summary）：`claim` 多一格 `description`，把原先写在 summary 里的「自报 `proof` 降级为 `cross_check`；崩溃记 `inconclusive`」挪到参数面 —— summary 要腾出字符给 `reports/e-proof-<实验号>.md`（穷举、要 V 签）与 `reports/e-num-<实验号>.md`（普通数值、不需 V 签）这两类手稿，而那句话模型仍看得见。这一格其余十二项按现值原样保留；参数类型 / required / 返回键一格未动。",
-      "date": "2026-11-07",
-      "edits": [
-        {
-          "op": "add_key",
-          "path": "params/properties/design",
-          "value": {
-            "type": "string",
-            "description": "穷举证明的第 ② 块凭据：程序设计思路 —— 要解决什么、按什么结构搜、为什么覆盖全域。原样写进 out/experiments/<实验号>/exhaustion.md 的「程序设计思路」那一段。穷举那一档缺它（或缺 enumeration / exhaustive 任一格）⇒ 这条实验只能落 cross_check（有数值实验支持，不构成证明）"
-          }
-        },
-        {
-          "op": "add_key",
-          "path": "params/properties/enumeration",
-          "value": {
-            "type": "string",
-            "description": "穷举证明的第 ③ 块凭据：穷举论证 —— 搜索空间多大、这个数是怎么算出来的、用了哪些对称性/剪枝、为什么这些剪枝不丢解、边界怎么处理。原样写进 exhaustion.md 的「穷举论证」那一段。缺它 ⇒ 报告三块不齐、这一条落 cross_check 并点名缺「穷举论证」"
-          }
-        },
-        {
-          "op": "add_key",
-          "path": "params/properties/exhaustive",
-          "value": {
-            "type": "boolean",
-            "description": "穷尽的判据：只认布尔 true。这一格与 design / enumeration 一起构成穷举证明的凭据，缺一格就落 cross_check。缺省（不给）与 false 都不算 true；\"true\" / 1 也不算 —— 那几档一律落 cross_check（说不清不许读成说过了）"
-          }
-        },
-        {
-          "op": "remove_key",
-          "path": "params/properties/imports",
-          "value": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "formal：这次检查要加载的库（不给时用检查器的默认值）"
-          }
-        },
-        {
-          "op": "add_key",
-          "path": "params/properties/method/description",
-          "value": "三种计算法之一（E 收得下的就这三种）；`method='formal'` 不是 E 的活（当场拒 `formal_not_in_e`）"
-        },
-        {
-          "op": "remove_item",
-          "path": "params/properties/method/enum",
-          "item": "formal"
-        },
-        {
-          "op": "remove_key",
-          "path": "params/properties/run_name",
-          "value": {
-            "type": "string",
-            "description": "formal：要核对的声明名（不给时取 .lean 文件的名词干）"
-          }
-        },
-        {
-          "op": "set_scalar",
-          "path": "params/properties/script_path/description",
-          "from": "工作区内的相对路径（formal 时必须是 .lean）",
-          "to": "工作区内的相对路径"
-        },
-        {
-          "op": "add_key",
-          "path": "params/properties/search_space",
-          "value": {
-            "type": "string",
-            "description": "搜索空间的文字描述（可选）：多大、这个数是怎么算出来的。判定读的是 search_bound（穷举那一档给了证书就必须给）；这一格进 observations.search_space，与脚本自报的同名键不一致时以调用方为准、并在 notes 里留一句。三种都没有 ⇒ 缺搜索空间，落 cross_check"
-          }
-        },
-        {
-          "op": "add_key",
-          "path": "params/properties/kind",
-          "value": {
-            "type": "string",
-            "description": "这一条命题的种类标签（可选；只给人看，不决定证据档位）：theorem / lemma / proposition / corollary / conjecture / example。玩具例子写 `example` —— 它照样落稿、照样过形态闸、照样送 V 签，等级按凭据算（文字论证 ⇒ pre_theorem；穷举 ⇒ theorem）；标了 example 之后 G 收进正文时会用 Example 环境。词表外的值在跑脚本之前受控拒"
-          }
-        },
-        {
-          "op": "add_key",
-          "path": "params/properties/claim/description",
-          "value": "这一条声称什么（命题正文）。自报 `evidence_kind='proof'` 会被降级为 `cross_check`；脚本崩溃记 `inconclusive`。"
-        }
-      ]
-    },
-    {
-      "tools": [
-        "verify.run_experiment"
-      ],
       "key": "returns",
       "reason": "同一批：signed_by / proof_authors / report_path / report_sha256 / report_bytes / report_blocks / report_problems 进了返回值 —— 穷举签名的签字主体（V）与 E 写的那份 exhaustion.md 的读数是返回值的一部分，不是旁注。 ｜ 2026-11-03 并账（E 的真返回进声明，7b9ee8ee）：穷举那一档落手稿后 `verify.run_experiment` 的**真返回**又多了四格 —— `proof_manuscript` / `manuscript_sha256` / `manuscript_proof_sha256` / `manuscript_problems`（V 的签盖在哪份正文、那份正文的 sha、它核的 proof sha、以及读侧的问题清单）。**只加不减**：原有 17 格一个没动，失败分支那一段一字未动。`returns` 是整格一份编辑清单，同一格里三次演进仍用一条「从基线一步记到现值」的账表达（与 `verify.verify_proof` 的 `params` 那条同族）：旧 reason 原文保留在前段，本条 edits 由 `value_edits()` 现算覆盖基线到现值的全部格子。基线里此前没记这四格 ⇒ 契约判据 ① 红了（判据是对的）。 ｜ 2026-11-08（普通数值实验手稿，业主「E 侧普通数值实验也需写报告」）：`verify.run_experiment` 的**真返回**再多三格 —— `numeric_manuscript` / `numeric_manuscript_sha256` / `numeric_manuscript_problems`（普通数值实验落的 `reports/e-num-<实验号>.md`：D 提交「有数值实验支持的强猜想」时指的就是这一格，与穷举那一档的 `proof_manuscript` 不重名、不混用）。**只加不减**：原有 21 格一个没动，失败分支那一段一字未动。判据 `test_no_tool_returns_a_top_level_key_it_does_not_declare` 先红（实现真返回了三格、声明里没有），本条按现值重记 `to`（`set_scalar` 一条从基线一步记到现值，与前面几次演进同族）。 ｜ 2026-11-15 追账（D1·甲，8e398d74）：`conjecture_ledger` 进返回值 —— E 在 `run_experiment` 的事务内、`tx.upsert(\"experiments\")` 之后落猜想台账（起手 supports / refutes），把 `conjectureledger.register()` 的读数一并返回。**只加不减**：原有 24 格一个没动，失败分支那一段一字未动。本条把基线到现值的全部 15 格演进（7 + 4 + 3 + 1）记成同一条账。 ｜ 2026-11-24（B2R21-BOOKKEEPING ⑦·COLLAB-E2D）：`d_handoff` 进返回值 —— E 落了猜想之后给 D 开的那条「待递交」义务（`obligations.ensure_handoff` 的读数：`checked` / `state` / `reason` / `conjecture_id` / `task_id` 那一族；状态不在 supported_not_proved / refuted / withdrawn 时是空字典）。现场是真机 lp-ball-21：E 落了 19 条猜想，D 一次都没把猜想递给 B ⇒ B 无命题可证、`documents` 0 —— 缺的是义务而不是教。**只加不减**：原有 25 格一个没动，失败分支那一段一字未动。本条把基线到现值的全部 16 格演进（7 + 4 + 3 + 1 + 1）记成同一条账。",
       "date": "2026-10-26",
@@ -8645,6 +8555,182 @@
           "path": "returns",
           "from": "{'state','rows','file','main','written','body_action','body_changed','problems','missing','why','lean_enabled','input'}；state ∈ pass（每行都指到台账的完整相对路径）/ incomplete（表已写，但 `missing` / `problems` 逐条点名：台账没有这一行、没有 manuscript、稿不在盘上、正文找不到落点）/ unreadable（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节没写，空表不许读成「这篇论文没有结果」）；body_action ∈ present / replaced / inserted / no_anchor / unchanged；失败：ok=False + kind=ledger_unreadable / io_error",
           "to": "{'project','state','rows','file','main','written','body_action','body_changed','problems','missing','why','lean_enabled','input'}；state ∈ pass（每行都指到台账的完整相对路径）/ incomplete（表已写，但 `missing` / `problems` 逐条点名：台账没有这一行、没有 manuscript、稿不在盘上、正文找不到落点）/ unreadable（main.tex / MAPPING.json / statements 读不到 ⇒ 一个字节没写，空表不许读成「这篇论文没有结果」）；body_action ∈ present / replaced / inserted / no_anchor / unchanged；失败：ok=False + kind=ledger_unreadable / io_error"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "conductor.summon"
+      ],
+      "key": "returns",
+      "reason": "2026-12-08 `33ab659e`（业主已批准；noai_gate 仍报 required_approvals=2，本次只满足 1/2）：名册兜底自愈补出来的名字要回到模型面 —— `conductor.summon` 的 返回键集合新增 `roster_note`（同一趟里兜底自愈用掉的名字 / 撞名说明；下一次点名 前读它，别再按序号硬撞 `name_taken`）。只加一格返回读数，参数面 / 角色面 / 副作用 / handler 都没动。",
+      "date": "2026-12-09",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "returns",
+          "from": "{'task_id','role','action','status','outcome','refusal_reason','detail','error','tokens','usd','depth','elapsed_sec','children','checked','roster_name','roster_problem','roster_considered','payload_preview','payload_bytes','payload_keys','payload_truncated','artifacts'}",
+          "to": "{'task_id','role','action','status','outcome','refusal_reason','detail','error','tokens','usd','depth','elapsed_sec','children','checked','roster_name','roster_problem','roster_considered','roster_note','payload_preview','payload_bytes','payload_keys','payload_truncated','artifacts'}"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "fs.list"
+      ],
+      "key": "params",
+      "reason": "2026-12-08 `1a3d9121`：`fs.list` 的 `path` 说明写清「这里要的是路径，不是命题号 / 文献号 / 任务号（只给编号会得到『路径不存在』）」并给两个可照抄的路径形态；参数名 / 类型 / required 与 handler 形参一字未动。",
+      "date": "2026-12-09",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/path/description",
+          "from": "相对工作区根的路径",
+          "to": "相对工作区根的路径，形如 manuscripts/B/b-proof-000012.md 或 verifications/000067.jsonl。这里要的是路径，不是命题号 / 文献号 / 任务号（只给编号会得到「路径不存在」）。"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "table.delete"
+      ],
+      "key": "params",
+      "reason": "2026-12-09 `4f152c41`（业主已批准「甲」，改前红/改后绿：`tests/test_tool_face_three_segments.py::test_every_tool_has_three_segments_within_budget` 要求能力段 <= 100 字，`table.delete` 原 114 字）：压掉的两条细节一条没删，搬进 `id` 的描述（本工具只删整行、没有 fields 参数；改字段用 `table.update`，它的参数是 patch、按主键合并），能力段 114 → 67 字。同一格 `table` 的「17 张表之一 → 16 张 表之一」与 enum 少 `eval_results` 是 2026-11-22 表退役那一笔 —— 旧 amendment 的 edits 被这一笔叠出内容寻址缺口，按本基线既有纪律在这里一并登记（与 2026-11-30 `conductor.closing` 那条同一处置）。参数名 / 类型 / required 与 handler 形参一字未动。",
+      "date": "2026-12-09",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/id/description",
+          "from": "要删的行主键",
+          "to": "要删的行主键。本工具只删整行，没有 fields 参数（传了会被参数门拒）；要改某几个字段请用 table.update（参数是 patch，按主键合并）。"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/table/description",
+          "from": "17 张表之一",
+          "to": "16 张表之一"
+        },
+        {
+          "op": "remove_item",
+          "path": "params/properties/table/enum",
+          "item": "eval_results"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "verify.run_experiment"
+      ],
+      "key": "params",
+      "reason": "2026-12-08 `e33a03db`（E 的跑前拒与证据面，P1/P2/P7）：`verify.run_experiment` 的 参数面按现值重记 —— `certificate` 与 `search_bound` 收成只对 `method='exhaustive_search'` 生效（别的 method 传它当场受控拒，脚本一步都不跑）；新增 `claim` / `claim_key` / `design` / `enumeration` / `exhaustive` / `kind` / `search_space` 七格（一条可判真假的断言、去重键与穷举证明的凭据）；删掉 formal 专用的 `imports` / `run_name` 与 `method` 枚举里的 `formal`（形式化已归 L）；`script_path` 去掉「formal 时必须是 .lean」。参数名 / 类型 / required 没有改名，只是说明与可选格按现值登记；判据强度一格未动。（同一格只留一条账：2026-11-07 那条旧账的 `claim` 说明这一笔又改了、逐项退回已对不上现值，按 2026-11-23 清 `doc.build_document` 旧账的同一处置清掉，它的历史留在这段话里。）",
+      "date": "2026-12-09",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/certificate/description",
+          "from": "穷举/枚举类（method='exhaustive_search'）**必需**：结论的证书。必须含 kind（witness / unsat / enumeration_bound / counterexample）。「在 B 内没有反例」的说服力全部来自它",
+          "to": "**只给 method='exhaustive_search'**（穷举/枚举类）用：结论的证书。必须含 kind（witness / unsat / enumeration_bound / counterexample）。「在 B 内没有反例」的说服力全部来自它。别的 method（numeric / symbolic）传它会被当场拒（受控拒，脚本一步都不跑）——要走穷举证明就把 method 写成 'exhaustive_search'"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/claim/description",
+          "value": "这一条声称什么：**一条**可判真假的数学断言，形如「设〈条件〉；则〈结论〉」。任务书里的验收规格 / 三态要求 / 证据要求不是命题（它们进 params / observations）。自报 `evidence_kind='proof'` 会被降级为 `cross_check`；脚本崩溃记 `inconclusive`。"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/claim_key/description",
+          "value": "命题的机器可读键（去重与引用用，如 'ramsey-r34'）"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/design",
+          "value": {
+            "type": "string",
+            "description": "穷举证明的第 ② 块凭据：程序设计思路 —— 要解决什么、按什么结构搜、为什么覆盖全域。原样写进 out/experiments/<实验号>/exhaustion.md 的「程序设计思路」那一段。穷举那一档缺它（或缺 enumeration / exhaustive 任一格）⇒ 这条实验只能落 cross_check（有数值实验支持，不构成证明）"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/enumeration",
+          "value": {
+            "type": "string",
+            "description": "穷举证明的第 ③ 块凭据：穷举论证 —— 搜索空间多大、这个数是怎么算出来的、用了哪些对称性/剪枝、为什么这些剪枝不丢解、边界怎么处理。原样写进 exhaustion.md 的「穷举论证」那一段。缺它 ⇒ 报告三块不齐、这一条落 cross_check 并点名缺「穷举论证」"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/exhaustive",
+          "value": {
+            "type": "boolean",
+            "description": "穷尽的判据：只认布尔 true。这一格与 design / enumeration 一起构成穷举证明的凭据，缺一格就落 cross_check。缺省（不给）与 false 都不算 true；\"true\" / 1 也不算 —— 那几档一律落 cross_check（说不清不许读成说过了）"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/for_question_id/description",
+          "value": "可选的 4 位或 6 位十进制研究问题编号（如 '000000'；旧数据的 4 位号仍可读）。**不知道就不要给这一格**：空串不是「不适用」，是一个不合法的号，会被拒（跑脚本之前就拒）"
+        },
+        {
+          "op": "remove_key",
+          "path": "params/properties/imports",
+          "value": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "formal：这次检查要加载的库（不给时用检查器的默认值）"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/kind",
+          "value": {
+            "type": "string",
+            "description": "这一条命题的种类标签（可选；只给人看，不决定证据档位）：theorem / lemma / proposition / corollary / conjecture / example。玩具例子写 `example` —— 它照样落稿、照样过形态闸、照样送 V 签，等级按凭据算（文字论证 ⇒ pre_theorem；穷举 ⇒ theorem）；标了 example 之后 G 收进正文时会用 Example 环境。词表外的值在跑脚本之前受控拒"
+          }
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/method/description",
+          "value": "三种计算法之一（E 收得下的就这三种）；`method='formal'` 不是 E 的活（当场拒 `formal_not_in_e`）"
+        },
+        {
+          "op": "remove_item",
+          "path": "params/properties/method/enum",
+          "item": "formal"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/params/description",
+          "value": "这一条实验的附加读数（如 max_n / per_nk_sec），原样记进 experiments.params；它不会传给脚本。脚本自报的 observations 不由这一格进来 —— 它在 stdout 的 REPRO_RESULT 里"
+        },
+        {
+          "op": "remove_key",
+          "path": "params/properties/run_name",
+          "value": {
+            "type": "string",
+            "description": "formal：要核对的声明名（不给时取 .lean 文件的名词干）"
+          }
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/script_path/description",
+          "from": "工作区内的相对路径（formal 时必须是 .lean）",
+          "to": "工作区内的相对路径"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/search_bound/description",
+          "from": "证书的适用范围（给了 certificate 就**必须**给）：说清 B 是什么、用什么算法搜的 —— 证书脱离边界没有意义",
+          "to": "**只给 method='exhaustive_search'** 用，且给了 certificate 就必须给它：说清 B 是什么、用什么算法搜的 —— 证书脱离边界没有意义。numeric / symbolic 传它同样被拒（受控拒，脚本一步都不跑）"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/search_space",
+          "value": {
+            "type": "string",
+            "description": "搜索空间的文字描述（可选）：多大、这个数是怎么算出来的。判定读的是 search_bound（穷举那一档给了证书就必须给）；这一格进 observations.search_space，与脚本自报的同名键不一致时以调用方为准、并在 notes 里留一句。三种都没有 ⇒ 缺搜索空间，落 cross_check"
+          }
         }
       ]
     }
