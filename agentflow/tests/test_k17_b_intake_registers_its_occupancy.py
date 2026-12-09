@@ -93,7 +93,10 @@ def test_e_intake_receipt_names_the_instance_and_the_manuscript(tmp_path: pathli
     assert claim.get("checked") is True, claim
     holder = dict(claim.get("holder") or {})
     assert holder.get("owner") == "agent-B-B1", holder
-    assert holder.get("instance") == "B1", holder
+    # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
+    # `instance` 放台账号；名册名（B1）进 `roster_name` 展示格。
+    assert holder.get("instance") == "t-b-1", holder
+    assert holder.get("roster_name") == "B1", holder
     # 稿身份用的是收编读数里那一把尺（`out["manuscript"]["sha256"]`，整份稿的正文
     # 归一化 sha）—— 两处必须同值，否则"收的是哪一版"有两个答案。
     assert holder.get("sha256") == got["manuscript"]["sha256"], holder

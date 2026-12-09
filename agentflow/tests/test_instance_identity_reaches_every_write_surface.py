@@ -163,13 +163,17 @@ def test_a_two_instances_of_one_role_are_distinguishable_on_every_write_surface(
     assert claims[two["path"]]["owner"] == f"agent-F-{name2}", claims
     assert claims[one["path"]]["owner"] != claims[two["path"]]["owner"]
 
-    # ④ ARTIFACTS.producer（以及新加的 instance / task_id 两格）。
+    # ④ ARTIFACTS.producer（以及 instance / task_id / roster_name 三格）。
     rows = {r["path"]: r for r in _artifacts(st) if r.get("path") in
             (one["path"], two["path"])}
     assert rows[one["path"]]["producer"] == f"agent-F-{name1}", rows
     assert rows[two["path"]]["producer"] == f"agent-F-{name2}", rows
-    assert rows[one["path"]]["instance"] == name1, rows
-    assert rows[two["path"]]["instance"] == name2, rows
+    # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
+    # `instance` 放台账号；名册名（F1 / F2）进 `roster_name` 展示格。
+    assert rows[one["path"]]["instance"] == first, rows
+    assert rows[two["path"]]["instance"] == second, rows
+    assert rows[one["path"]]["roster_name"] == name1, rows
+    assert rows[two["path"]]["roster_name"] == name2, rows
     assert rows[one["path"]]["task_id"] == first, rows
     assert rows[two["path"]]["task_id"] == second, rows
 
