@@ -1540,6 +1540,98 @@ def experiment_void_reason(*, code_hash_from: Any, code_hash_to: Any) -> str:
     new = str(code_hash_to or "").strip().lower()
     return f"脚本 {old} → {new}"
 
+
+#: 换代时刻：`voided_code_to` 从这一天起只收 64 位整串（13090cd6，2026-12-09 14:37:45）。
+#:
+#: 早于这一刻写下的撤销行是旧写口落的：24 条 16 位截断 + 1 条路径（真机 my-research-1），
+#: 别的历史工作区里同一形态还有几十条。整表校验会把它们读成"非法行"，
+#: 于是一次整表写盘（继承就是）就整笔失败 —— 而读侧一直"看起来健康"。
+#: 这里给历史形态一条窄门：**只对这一刻之前写下的、且理由串逐字是旧模板的行**放行；
+#: 新写口（`agent_e.void_experiment` / `run_experiment`）仍只产 64 位，
+#: 今天再写 16 位/路径一律拒 —— 兼容不许变成新写口的后门。
+LEGACY_VOID_CODE_BEFORE = "2026-12-09T14:37:45+08:00"
+
+#: `voided_code_to` 的形态标签（读侧把历史行标成 `legacy_16` / `legacy_path`）。
+VOID_CODE_FORM_FULL = "full_sha256"
+VOID_CODE_FORM_LEGACY_16 = "legacy_16"
+VOID_CODE_FORM_LEGACY_PATH = "legacy_path"
+VOID_CODE_FORM_INVALID = "invalid"
+
+
+def void_code_to_form(value: Any) -> str:
+    """这一格是哪一种形态（读侧唯一判据；`validate` 与读数共用）。
+
+    三档合法形态：`full_sha256`（新写口）、`legacy_16`（旧写口的 16 位截断）、
+    `legacy_path`（旧写口把路径 / `exp:<号>` 填了进来）。其余一律 `invalid`。
+    为什么读侧要一个函数：台账里同一格有两种历史长度，读数若不标形态，
+    "这是一个 sha"与"这是把路径当成 sha"看起来一模一样。
+    """
+    text = str(value or "").strip().lower()
+    if not text:
+        return VOID_CODE_FORM_INVALID
+    if is_full_sha256(text):
+        return VOID_CODE_FORM_FULL
+    if len(text) == 16 and all(ch in "0123456789abcdef" for ch in text):
+        return VOID_CODE_FORM_LEGACY_16
+    if text.startswith("exp:") or text.endswith(".py") or text.endswith(".lean"):
+        return VOID_CODE_FORM_LEGACY_PATH
+    return VOID_CODE_FORM_INVALID
+
+
+def legacy_void_reason(*, code_hash_from: Any, code_hash_to: Any) -> str:
+    """旧写口那一版理由串（逐字模板）：两边各截前 16 个字符。
+
+    它不是"另一种写法"，而是**历史行身份的指纹**：`is_legacy_void_trail` 拿它
+    逐字比一次，比中才认这一行是旧写口落的。旧写口把右边也截了 16 个字符，
+    所以路径形态的右边会是一段被切断的路径（`code/exp/exp-000`）。
+    """
+    old = str(code_hash_from or "").strip().lower()[:16]
+    new = str(code_hash_to or "").strip().lower()[:16]
+    return f"脚本 {old} → {new}"
+
+
+def _iso_before(value: Any, cutoff: str) -> bool:
+    """`value` 这一刻是否早于 `cutoff`（两个都是 ISO 串；读不出来 ⇒ False）。
+
+    为什么显式解析而不逐字比：历史行里两种写法都有（`+08:00` 与 `+00:00`），
+    逐字比会把 `2026-11-30T14:09:30+00:00`（本地 22:09）判成"晚于"。
+    裸时间（没有时区）按 `cutoff` 的时区读 —— 本仓库的落盘时刻都带时区，
+    这一支只为旧夹具不炸。
+    """
+    try:
+        got = datetime.fromisoformat(str(value or "").strip().replace("Z", "+00:00"))
+        end = datetime.fromisoformat(cutoff)
+    except (TypeError, ValueError):
+        return False
+    if got.tzinfo is None and end.tzinfo is not None:
+        got = got.replace(tzinfo=end.tzinfo)
+    return got < end
+
+
+def is_legacy_void_trail(*, code_hash: Any, voided_code_to: Any, void_reason: Any,
+                         void_reason_code: Any, voided_at: Any) -> bool:
+    """这一行撤销留痕是不是「旧写口落的」（读兼容的唯一判据）。
+
+    四个条件同时成立才认（缺一条都不认）：
+      1. 理由码是 `code_changed`（旧写口只在这一档拼 canonical 串）；
+      2. `voided_code_to` 是历史形态（16 位截断 / 路径 / `exp:<号>`）；
+      3. `voided_at` 早于换代时刻 `LEGACY_VOID_CODE_BEFORE`；
+      4. `void_reason` 逐字等于旧模板「脚本 {code_hash 前 16} → {voided_code_to 前 16}」。
+
+    为什么四条一起用：单看"16 位"会把今天新写坏的行也放进来（兼容变成后门）；
+    单看"理由串对得上"也一样（字符串是模型能填的）。时间 + 形态 + 逐字模板
+    三者叠起来，才既放行历史、又不给新写口留口子。
+    """
+    if str(void_reason_code or "").strip() != VOID_REASON_CODE_CHANGED:
+        return False
+    if void_code_to_form(voided_code_to) not in (VOID_CODE_FORM_LEGACY_16,
+                                                VOID_CODE_FORM_LEGACY_PATH):
+        return False
+    if not _iso_before(voided_at, LEGACY_VOID_CODE_BEFORE):
+        return False
+    want = legacy_void_reason(code_hash_from=code_hash, code_hash_to=voided_code_to)
+    return str(void_reason or "").strip() == want
+
 #: 三种否定必须分开（FC-25）。
 #:
 #:   disproved           —— 已证否（有可复现的反例）
@@ -2264,7 +2356,17 @@ class Experiment:
             # `'脚本 bf8c355e885ae539 → code/exp/exp-000'` —— 拒信自己把截断路径当成了
             # sha，22/22 条撤销拒信都栽在这一句（`temp/probe-e-submit/REPORT.md` R-4）。
             # 现在把形态判据放前面：不是 64 位整串就拒，并给一条可照抄的写法。
-            if not is_full_sha256(self.voided_code_to):
+            #
+            # 2026-12-09 二修（R-3 的尾巴）：历史行（旧写口落的 16 位/路径）走
+            # `is_legacy_void_trail` 那条窄门 —— 四条判据叠着认（理由码 + 形态 +
+            # 时刻 + 逐字旧模板），今天新写的同一形态一律仍拒。为什么必须在 schema
+            # 这一层放行：`store.tx` 每次写 `experiments` 都整表校验，历史工作区
+            # 于是连一次整表写盘（继承就是）都做不成，而读侧一直"看起来健康"。
+            _legacy_void = is_legacy_void_trail(
+                code_hash=self.code_hash, voided_code_to=self.voided_code_to,
+                void_reason=self.void_reason, void_reason_code=self.void_reason_code,
+                voided_at=self.voided_at)
+            if not is_full_sha256(self.voided_code_to) and not _legacy_void:
                 _old = str(self.code_hash or "").strip().lower()
                 _hint = (f"本行旧的 64 位 sha 是 {_old!r}（可以照抄作左边）；"
                          if is_full_sha256(_old) else "")
@@ -2275,7 +2377,7 @@ class Experiment:
                     "现成可照抄的写法：`脚本 <旧 64 位 sha> → <新 64 位 sha>`；"
                     "新 sha 用 `verify.code_hash(新脚本路径)` 现取（它回 64 位整串）。"
                     + _hint)
-            if self.void_reason_code == VOID_REASON_CODE_CHANGED:
+            if self.void_reason_code == VOID_REASON_CODE_CHANGED and not _legacy_void:
                 if not str(self.code_hash or "").strip():
                     raise ValueError(
                         "理由码 code_changed 的撤销行必须留 code_hash（被改掉的那一份脚本）")
