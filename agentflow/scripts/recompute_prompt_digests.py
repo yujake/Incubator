@@ -35,6 +35,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TESTS = ROOT / "tests"
 JUDGE = TESTS / "test_agent_prompts.py"
 
+#: 版本号那一行有两种写法，都要认：`_FROZEN_PROMPT_VERSION = "pXXX"` 与带注解的
+#: `_FROZEN_PROMPT_VERSION: str = "pXXX"`（判据文件 2026-12-08 起是后者）。
+#: 2026-12-08 的 bug 就是只认前者：`--write` 打印「改了 11 处」、退出码 0，版本号却
+#: 留在 p366，紧接着只读模式 exit 1。
+_VERSION_RE = re.compile(r'(_FROZEN_PROMPT_VERSION\s*(?::\s*str\s*)?=\s*")[^"]+(")')
+
 
 def _judge():
     """按路径导入判据文件（`tests/` 不是包，且它自己会 import 若干测试期夹具）。"""
@@ -76,8 +82,7 @@ def _rewrite(text: str, digests: dict[str, str], version: str) -> tuple[str, lis
         text, n = pat.subn(rf"\g<1>{digest}\g<2>", text, count=1)
         if n:
             hits.append(role)
-    text, n = re.subn(r'(_FROZEN_PROMPT_VERSION = ")[^"]+(")',
-                      rf"\g<1>{version}\g<2>", text, count=1)
+    text, n = _VERSION_RE.subn(rf"\g<1>{version}\g<2>", text, count=1)
     if n:
         hits.append("_FROZEN_PROMPT_VERSION")
     return text, hits
@@ -114,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             text = JUDGE.read_text(encoding="utf-8")
             new_text, hits = _rewrite(text, digests, version)
             if new_text != text:
-                JUDGE.write_text(new_text, encoding="utf-8", newline="")
+                JUDGE.write_text(new_text, encoding="utf-8", newline="\n")
         except OSError as exc:
             print(f"[unknown] 写不回：{type(exc).__name__}: {exc}", file=sys.stderr)
             return 2
