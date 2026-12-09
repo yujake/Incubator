@@ -641,22 +641,189 @@ _READONLY_PARAM_HINTS: dict[str, str] = {
 }
 
 
-def _undeclared_hint(key: str, props: Mapping[str, Any]) -> str:
+#: 逐工具的「这一格不属于我」登记，键是 `(工具名, 参数名)`；工具名取全名，
+#: 查不到再取最后一段（`own.register_statement` 落到 `register_statement`）。
+#:
+#: 为什么要有：`difflib` 只按字面相似度猜。`fields` 与 `id` 的相似度恰好等于
+#: 当时 0.5 的下限 ⇒ 真机 13 条 `table.get` 的 `fields` 全被建议成「是不是想写
+#: id」，那是一条会把人带偏的建议。这里按现场逐条写清「这一格该去哪」。
+_TOOL_PARAM_HINTS: dict[tuple[str, str], str] = {
+    ("table.get", "fields"): (
+        "`table.get` 按主键返回整行（所有列都在），没有投影参数；"
+        "要只取几列请用 `table.list(table=..., fields=[...])` 或 `table.search(...)`"),
+    ("attack.step", "self_assessment"): (
+        "`self_assessment` 在 `product` 里面（`product={\"kind\": ..., "
+        "\"self_assessment\": {...}}`），不是 `attack.step` 的顶层参数"),
+    ("attack.step", "label"): (
+        "`label` 同样在 `product` 里面（`product={\"kind\": ..., \"label\": ..., "
+        "\"proposition\": ...}`），不是 `attack.step` 的顶层参数"),
+    ("verify.run_experiment", "observations"): (
+        "`observations` 是脚本自己打印出来的读数，不是参数；实验设计写 `design`、"
+        "枚举说明写 `enumeration`"),
+    ("verify.run_experiment", "claim_kind"): (
+        "命题种类那一格叫 `kind`（如 `kind=\"lemma\"`）；`claim_key` 是这条实验的键"),
+    ("fs.write", "what"): (
+        "`fs.write` 只收 `path` / `content` / `overwrite`；「这一笔写的是什么」写进正文或路径名"),
+    ("register_statement", "quote_text"): (
+        "引文正文那一格叫 `quote_span`（`quote_verified=true` 时它必须非空，"
+        "逐字回验就是拿它去比）"),
+}
+
+
+def _undeclared_hint(key: str, props: Mapping[str, Any], *, tool: str = "") -> str:
     """一个未声明键的"怎么改"：派生列说去哪，拼错的说最接近的已声明键。
 
     这是拒信从"你错了"变回"改哪一格"的那一步：只列允许清单时，模型得自己把
     "我传的是什么"与"表里有什么"对一遍 —— 而真机读数显示它做不到。
     """
+    scoped = _TOOL_PARAM_HINTS.get((str(tool), str(key)))
+    if scoped is None:
+        tail = str(tool or "").rsplit(".", 1)[-1]
+        scoped = _TOOL_PARAM_HINTS.get((tail, str(key)))
+    if scoped:
+        return scoped
     known = _READONLY_PARAM_HINTS.get(str(key))
     if known:
         return known
-    near = difflib.get_close_matches(str(key), [str(p) for p in props], n=1, cutoff=0.5)
+    # 0.6 而不是 0.5：0.5 是"两个短键恰好共享一半字母"的噪声区（`fields` / `id`、
+    # `what` / `path` 都落在那里），给出去的建议会把下一次调用带到另一个错键上。
+    near = difflib.get_close_matches(str(key), [str(p) for p in props], n=1, cutoff=0.6)
     if near:
         return f"最接近的已声明键是 {near[0]!r} —— 是不是想写它？"
     return "把不认识的键删掉再交（`why` 不用传，它会自动记进留痕）"
 
 
-def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "") -> list[str]:
+#: 「可照抄的形态」里最多带几格（必填全带，可选按声明顺序补到这个数）。
+#:
+#: 上限不是洁癖：`register_statement` 声明了 20 格，全列出来会把「缺的是哪一格」
+#: 挤出同一个观测窗。超出部分写成「其余已声明的键：…」，键名仍从 schema 现读。
+_SHAPE_MAX_KEYS = 8
+
+#: 回显实参的上限（字符）。超过就用占位 —— 同一段 300 字的 `need` 在拒信里已经
+#: 回过一次，形态行里再念一遍只会挤掉上限那一句。
+_SHAPE_ECHO_CHARS = 40
+
+
+def _shape_value(schema: Mapping[str, Any], *, depth: int = 0) -> Any:
+    """按 schema 造一个一定能过参数门的最小值（占位用，不是给人读的）。"""
+    enum = schema.get("enum")
+    if enum:
+        return enum[0]
+    t = schema.get("type")
+    if t == "string":
+        return "…"
+    if t == "boolean":
+        return bool(schema.get("default", False))
+    if t == "integer":
+        return int(schema.get("default", schema.get("minimum", 1)))
+    if t == "number":
+        return float(schema.get("default", schema.get("minimum", 0)))
+    if t == "array":
+        item = schema.get("items")
+        count = max(1, min(int(schema.get("minItems", 1) or 1), 3))
+        if isinstance(item, Mapping) and depth < 1:
+            return [_shape_value(item, depth=depth + 1) for _ in range(count)]
+        return ["…"] * count
+    if t == "object":
+        props = schema.get("properties") or {}
+        if depth < 1:
+            return {name: _shape_value(props[name], depth=depth + 1)
+                    for name in (schema.get("required") or []) if name in props}
+        return {}
+    return "…"
+
+
+def _shape_render(value: Any) -> str:
+    """把占位值渲染成一行能读、能照抄的文本（只用于拒信，不参与校验）。"""
+    if isinstance(value, str):
+        if value == "…":
+            return '"…"'
+        text = value if len(value) <= _SHAPE_ECHO_CHARS else value[:_SHAPE_ECHO_CHARS] + "…"
+        return json.dumps(text, ensure_ascii=False)
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, (list, tuple)):
+        body = ", ".join(_shape_render(v) for v in value[:2])
+        return "[" + body + (", …" if len(value) > 2 else "") + "]"
+    if isinstance(value, Mapping):
+        if not value:
+            return "{…}"
+        keys = list(value)[:4]
+        body = ", ".join(
+            f"{json.dumps(str(k), ensure_ascii=False)}: {_shape_render(value[k])}"
+            for k in keys)
+        return "{" + body + ("…" if len(value) > 4 else "") + "}"
+    return '"…"'
+
+
+def _shape_params(schema: Mapping[str, Any], params: Any) -> dict[str, Any]:
+    """按 schema 现拼一份「照抄就能过参数门」的参数（给对的照抄、缺的补占位）。"""
+    props = schema.get("properties") or {}
+    names: list[str] = [str(n) for n in (schema.get("required") or []) if n in props]
+    for name in props:
+        if name not in names and len(names) < _SHAPE_MAX_KEYS:
+            names.append(str(name))
+    given = params if isinstance(params, Mapping) else {}
+    out: dict[str, Any] = {}
+    for name in names:
+        raw = given.get(name)
+        too_long = isinstance(raw, str) and len(raw) > _SHAPE_ECHO_CHARS
+        if raw is not None and not too_long:
+            out[name] = raw
+        else:
+            sub = props.get(name)
+            out[name] = _shape_value(sub if isinstance(sub, Mapping) else {})
+    return out
+
+
+def _call_shape(schema: Mapping[str, Any], params: Any, tool: str = "") -> str:
+    """把 schema 现拼成一行可照抄的调用形态（键名只从 schema 来，不手抄）。
+
+    现场（真机 `projects/my-research-1`，12-08）：22 条 `unknown_param` / 10 条
+    `missing_required_param` 的拒信都只说「多给 / 少给了哪格」，不说「正确的那一行
+    长什么样」。这里给出两样：正确的键名（必填在前，其余按声明顺序）与一个可照抄的
+    形态；调用方已经给对的实参照抄进来（`table.get(table="statements", id="000061")`
+    就是它自己那一笔改对之后的样子），缺的补占位。
+    """
+    tool = str(tool or "")
+    if not tool or not isinstance(schema, Mapping) or schema.get("type") != "object":
+        return ""
+    shape = _shape_params(schema, params)
+    if not shape:
+        return ""
+    parts = ", ".join(f"{key}={_shape_render(value)}" for key, value in shape.items())
+    line = f"可照抄的形态：{tool}({parts})"
+    rest = sorted(str(k) for k in (schema.get("properties") or {}) if k not in shape)
+    if rest:
+        line += f"（其余已声明的键：{'、'.join(rest)}）"
+    return line
+
+
+def _length_limits(schema: Mapping[str, Any]) -> str:
+    """这一份 schema 里所有 maxLength（含数组元素）写成一句上限清单。
+
+    现场：10 条 `param_too_long` 落 4 个工具（`conductor.escalate` 6、`conductor.ack` 2、
+    `clock.wait_any` 1、`conductor_escalate` 1）。拒信只报「这一格超了」，不说其余几格的
+    上限 —— 模型删完这一格，下一格再撞一次。
+    """
+    rows: list[str] = []
+    for name, sub in (schema.get("properties") or {}).items():
+        if not isinstance(sub, Mapping):
+            continue
+        if "maxLength" in sub:
+            rows.append(f"{name} ≤ {sub['maxLength']} 字")
+        item = sub.get("items")
+        if isinstance(item, Mapping) and "maxLength" in item:
+            rows.append(f"{name}[] 的每项 ≤ {item['maxLength']} 字")
+    if not rows:
+        return ""
+    return "本工具的长度上限：" + "；".join(rows)
+
+
+def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "",
+                    tool: str = "") -> list[str]:
     """把 schema 与 params 的全部不合规点收成一份清单（一份空清单 = 合法）。
 
     为什么不是"抛第一个错就返回"：缺一个必填、多给一个未声明时，模型必须先改一个、
@@ -683,12 +850,13 @@ def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "") -
             if extra:
                 # 同一句"怎么改"只留一次（两个都拼错的键会各自给出同一句通用建议）。
                 hints = "；".join(dict.fromkeys(
-                    _undeclared_hint(str(k), props) for k in extra))
+                    _undeclared_hint(str(k), props, tool=tool) for k in extra))
                 problems.append(
                     f"出现未声明的参数：{extra}（schema 只允许 {sorted(props)}）。{hints}")
         for name, sub in props.items():
             if name in params and params[name] is not None:
-                problems.extend(_param_problems(sub, params[name], path=f"{path}{name}."))
+                problems.extend(_param_problems(sub, params[name],
+                                                path=f"{path}{name}.", tool=tool))
         return problems
 
     if t == "array":
@@ -740,7 +908,8 @@ def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "") -
     return problems
 
 
-def validate_params(schema: Mapping[str, Any], params: Any, *, path: str = "") -> None:
+def validate_params(schema: Mapping[str, Any], params: Any, *, path: str = "",
+                    tool: str = "") -> None:
     """按 schema 校验参数。不合法抛 `ParamError`（不是返回布尔）。
 
     只支持本工具层实际用到的子集：type / required / properties / enum /
@@ -755,13 +924,21 @@ def validate_params(schema: Mapping[str, Any], params: Any, *, path: str = "") -
     一次报全，不是 first-error：每碰一个错就抛一次时，"缺一个必填、多给一个未声明"
     要两次往返才凑齐，而且"未声明参数"的拒信只列允许清单、不说派生列该写到哪。
     现在全部不合规点由 `_param_problems` 一次收齐，各占一行（派生列还给出去路，
-    拼错的键给最接近的候选）。判据
-    `tests/test_param_gate_reports_every_problem_at_once.py` 的四条。
+    拼错的键给最接近的候选），末尾再补两样能从 schema 现算的东西：
+    `可照抄的形态：<工具>(<键>=<值>, ...)` 与（有 maxLength 时）一句长度上限清单。
     严格程度一个字没放宽：收齐的仍是同一批判据，只是不再逐条挤牙膏。
+    判据 `tests/test_param_gate_reports_every_problem_at_once.py` 的四条与
+    `tests/test_param_gate_names_the_working_call.py` 的三族（各带反真空）。
     """
-    problems = _param_problems(schema, params, path=path)
+    problems = _param_problems(schema, params, path=path, tool=tool)
     if not problems:
         return
+    shape = _call_shape(schema, params, tool)
+    if shape:
+        problems.append(shape)
+    limits = _length_limits(schema)
+    if limits:
+        problems.append(limits)
     if len(problems) == 1:
         raise ParamError(problems[0])
     raise ParamError(problems[0] + "\n  - " + "\n  - ".join(problems[1:]))
@@ -1626,7 +1803,7 @@ class ToolRegistry:
             _props = props
             if "why" in merged and "why" not in _props:
                 _why = merged.pop("why")
-            validate_params(spec.params, merged)
+            validate_params(spec.params, merged, tool=name)
         except ParamError as e:
             return fail(f"参数错误：{e}", tool=name, kind="param_error")
         except ToolError as e:
