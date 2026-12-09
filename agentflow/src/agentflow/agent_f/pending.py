@@ -54,6 +54,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping
 
+from .. import readscope as RS
+
 # 「稿」的身份前缀 `mss:` 不在这里定义：写记号那一侧的真身是
 # `agent_f/submission.py::SUBMISSION_PREFIX`（本模块只读盘，不写 `tasks.artifacts`）。
 # 改前这里留过一份零引用的 `MANUSCRIPT_OUTPUT_PREFIX = "mss:"` —— 第三份字面量，
@@ -540,17 +542,18 @@ def unsubmitted_reading(root: Any, *, producer: Any = None, owner: Any = None,
     # `vsigns.signed_table` 与 `v_pending_read.pending_rows` —— 两个都是全工作区扫描。
     # 没有这一层，一份稿就要重扫一遍所有 pending 台账与所有签（230 份 × 86 份台账，
     # 单拍 > 5 分钟）。快照只活这一次调用：退出即丢弃，跨拍不缓存。
-    for row in rows:
-        got = manuscript_reading(root, row, store=store)
-        # 活跃集判据（K10）：`lifecycle.state_of_manuscript` 说 completed / abandoned
-        # 就不算待办；没查成的那一档照旧进待办（签字表那一路在这里只当兜底）。
-        if got.get("lifecycle_checked") and str(got.get("lifecycle_state") or "") not in (
-                "active",):
-            inactive.append(got)
-            continue
-        if got.get("signed"):
-            continue
-        items.append(got)
+    with RS.scope():
+        for row in rows:
+            got = manuscript_reading(root, row, store=store)
+            # 活跃集判据（K10）：`lifecycle.state_of_manuscript` 说 completed / abandoned
+            # 就不算待办；没查成的那一档照旧进待办（签字表那一路在这里只当兜底）。
+            if got.get("lifecycle_checked") and str(got.get("lifecycle_state") or "") not in (
+                    "active",):
+                inactive.append(got)
+                continue
+            if got.get("signed"):
+                continue
+            items.append(got)
     out["items"] = items
     out["inactive"] = inactive
     out["count"] = len(items)
