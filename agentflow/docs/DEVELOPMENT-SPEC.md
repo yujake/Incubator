@@ -216,7 +216,7 @@ LIVE-READINGS:END
 |---|---|
 | 动作总数 **68** 个 | `python -c "import sys;sys.path.insert(0,'src');from agentflow import capabilities as c;print(c.two_layer_reconciliation()['total'])"`（2026-11-09 T1 收口：B 的「稿 → 签 → 录入」拆成两个显式动作 `land_manuscript` / `ingest_manuscript` ⇒ 64 → 66；2026-11-11 业主裁定：B 补 `open_polish_copy`（优化副本是冻结后的补救入口，此前不在动作表 ⇒ 冻结后不可达）⇒ 66 → 67；2026-11-29 p347：B 补 `refute_by_sign`（证伪通道：证伪论证稿 → 对那份论证的 V 签 → 把签翻成证伪签）⇒ 67 → 68） |
 | 可召唤动作数 **57** 个 | 同上，再算 `sum(len(c.actions_for(r)) for r in c.ALLOWED_EDGES['M'])`（2026-11-09 T1 收口：B 新增两条可召唤动作 ⇒ 54 → 56；2026-11-11 B 的 `open_polish_copy` ⇒ 56 → 57；2026-11-29 p347 B 补 `refute_by_sign` 后现读 57 —— 以 `sum(len(c.actions_for(r)) for r in c.ALLOWED_EDGES['M'])` 的现算为准） |
-| 子命令数 **29** 个 | `python -m agentflow.cli --help`（数子命令那一栏；判据直接读 `build_parser()` 的 choices。2026-10-24 加 `stats` 那一组 ⇒ 27 → 28；2026-10-27 加 `interject`（给主控 M 插话）⇒ 28 → 29） |
+| 子命令数 **30** 个 | `python -m agentflow.cli --help`（数子命令那一栏；判据直接读 `build_parser()` 的 choices。2026-10-24 加 `stats` 那一组 ⇒ 27 → 28；2026-10-27 加 `interject`（给主控 M 插话）⇒ 28 → 29） |
 
 **两条使用规矩**（与 §1.1 同源）：
 1. **引用任何计数前先在这张表里找它**：找到"有判据"⇒ 可以信当次值；

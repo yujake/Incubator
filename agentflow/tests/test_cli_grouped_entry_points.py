@@ -139,7 +139,7 @@ def test_every_new_path_folds_back_to_its_legacy_command() -> None:
 
 
 def test_the_first_screen_shows_only_the_groups_and_a_legacy_note() -> None:
-    """③ 首屏只露四个组名 + 一段说明；29 个旧名逐个都在那一屏上。"""
+    """③ 首屏只露四个组名 + 一段说明；30 个旧名逐个都在那一屏上。"""
     code, out, err = _run(["--help"])
     assert code == 0, (code, err)
     for group in GROUPS:
@@ -147,8 +147,9 @@ def test_the_first_screen_shows_only_the_groups_and_a_legacy_note() -> None:
     assert "旧名仍可用" in out, out
     for name in cli.LEGACY_COMMANDS:
         assert name in out, f"首屏上没有 {name}（它只能出现在『旧名仍可用』那一段里）"
-    # 反真空：29 个旧名不是一个空表（否则上面那个循环恒绿）
-    assert len(cli.LEGACY_COMMANDS) == 29, sorted(cli.LEGACY_COMMANDS)
+    # 反真空：30 个旧名不是一个空表（否则上面那个循环恒绿）
+    # 2026-12-09：29 → 30，新增 `reconcile-orphans`（收孤儿 running 行的产品正路）。
+    assert len(cli.LEGACY_COMMANDS) == 30, sorted(cli.LEGACY_COMMANDS)
 
 
 # ---------------------------------------------------------------- ④ 组名不进 choices
@@ -226,4 +227,5 @@ def test_every_row_of_the_legacy_table_is_executable() -> None:
         assert code == 0, (path, code, sub_err)
         assert old_name in sub_out or path.split()[-1] in sub_out, (path, sub_out[:200])
     # 与首屏那句说明同源：两处点名的是同一批旧名
-    assert len(cli.command_paths()) == len(cli.LEGACY_COMMANDS) == 29
+    # 2026-12-09：29 → 30（同上：新增 `reconcile-orphans`，两处读数一起走）。
+    assert len(cli.command_paths()) == len(cli.LEGACY_COMMANDS) == 30

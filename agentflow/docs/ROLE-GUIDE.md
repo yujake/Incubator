@@ -11,7 +11,7 @@
 
 角色之间没有直连通路：想叫谁干活就走 conductor.summon（受 ALLOWED_EDGES 约束）；想给谁说句话就沿秘书链逐跳转发（中间各跳不看正文）。
 
-角色数 **11**｜动作总数 **68**｜工具面合计 **486** 件（同一件工具可被多个角色拿到，故合计大于总件数）。
+角色数 **11**｜动作总数 **68**｜工具面合计 **487** 件（同一件工具可被多个角色拿到，故合计大于总件数）。
 
 ## 角色 A
 
@@ -95,7 +95,7 @@
 | `fs.move` | 移动或重命名（目标已存在时拒绝，不静默覆盖）。 | `write_local` | `src`、`dst` |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `lit.admit` | 正式入库（逐条）：每条要给 availability；候选行必须有 relevance（在 lit.stage_add 写，items 不收它）；单次 ≤10、单委托累计 ≤10，超限整笔拒。 | `write_local` | （无） |
 | `lit.admit_all` | 提交一批：批内有一条没判完就整批不入库（逐条点名做法）；通过的批量登记、写报告并清掉本批，未点名的槽保持待裁进下一批。 | `write_local` | （无） |
@@ -254,7 +254,7 @@
 | `fs.move` | 移动或重命名（目标已存在时拒绝，不静默覆盖）。 | `write_local` | `src`、`dst` |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
@@ -368,7 +368,7 @@
 | `fs.list` | 列出工作区内某目录（或单个文件）的条目；recursive=true 时递归。 | `read` | （无） |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `graph.build` | 把已登记的命题与关系读成概念图，返回规模、完整性与覆盖读数。 | `read` | （无） |
 | `graph.neighbors` | 返回邻居概念代号（升序）与度数。邻居列表**有界**（默认 max_neighbors=200）：超限时 truncated=True 并说明只给前几个，绝不静默截断。 | `read` | `concept_id` |
@@ -519,7 +519,7 @@
 | `fs.move` | 移动或重命名（目标已存在时拒绝，不静默覆盖）。 | `write_local` | `src`、`dst` |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `graph.build` | 把已登记的命题与关系读成概念图，返回规模、完整性与覆盖读数。 | `read` | （无） |
 | `graph.neighbors` | 返回邻居概念代号（升序）与度数。邻居列表**有界**（默认 max_neighbors=200）：超限时 truncated=True 并说明只给前几个，绝不静默截断。 | `read` | `concept_id` |
@@ -581,6 +581,7 @@
   - **你能撤子代理的板项**：孩子名下不再需要做的项，用 `conductor.void_items(item_ids=[…], why=…)` 撤销 —— 你是它的直接父就够，不必证明叫不醒（`why` 必填、逐字进留痕）。
   - **方法学（一条断言怎么拆成可判实验）**：① 先把它写成可判 claim —— 对象、范围、判据三样都写进 `verify.run_experiment` 的 `claim` 与 `params`，写不全就先别跑（跑出来的数没人能判）；`claim` 只写一条可判真假的数学断言（「设…则…」）；任务书里的验收规格 / 三态要求 / 证据要求是「这一趟要交什么」，不是命题 —— 写进 `params` / `observations`，不要抄进 `claim`；② 选方法并说清为什么够 —— `verify.run_experiment` 的 `method` 只取 numeric / symbolic / exhaustive_search，只有穷举才给 `exhaustive=true` 与 `certificate` / `search_bound`（别的 method 填它们会被拒）；③ 反例优先 —— 先设计能推翻的方案，`result=refutes` 必须带非空 `experiments.counterexample`，没有反例的证否不许交；④ 脚本先说结论 —— 程序落 `code/`，stdout 打一行 `REPRO_RESULT: {...}` 报 result / bound / strategy / scaling，读数记进 `experiments.observations`，每完成一个 n 打一行 `PROGRESS:`；⑤ 读结果并登记 —— `experiments.result` 只有 supports / refutes / inconclusive 三档、`experiments.exit_code` 记真实退出码、`experiments.artifact_paths` 指到日志，三项齐了才算这一条有读数。
   - **实验台账按**你自己的**那一支笔记**：`experiments` 的每一行都带 `owner_task` / `owner_instance`。`list_experiments` 与 `table.list("experiments")` 默认只回**你这一趟**的行（同一个角色的另一个实例的行读不到），`table.update` / `table.delete` 改别人的行会被受控拒（`row_not_yours`）；「改脚本即撤销」也只撤**你名下**的旧行 —— 别人的证据不归你撤。
+  - **撤销实验行走专用写口 `verify.void_experiment`**：你只给 `experiment_id` 与一句 `why`，五格留痕（`voided_by` 谁撤的 / `voided_at` 事务时刻 / `voided_code_to` 换成的脚本 64 位 sha / `void_reason` 理由 / `void_reason_code` 受控理由码）由框架现算。理由码五档：`code_changed`（脚本改了）/ `duplicate_registration`（同一脚本同一命题重复登记）/ `superseded`（被新实验取代）/ `run_failed`（实验没跑成）/ `refuted_by_v`（V 的会审或签否定）。**不要用 `table.update` 手填这五格** —— 那条老路对缺格仍受控拒，拒信会把你指回这个写口；`voided_code_to` 要 64 位整串，路径与 16 位截断值都不收。
   - 你这一岗的凭据是实验与反例；形式化的结论以 V 的签与 B 的台账为准 —— 要不要做由**用户指定**，指定之后由 B 逐条安排、回执由 B 带回。
   - **证明那一档的判读改走自然语言逐行审阅**：把证明过程逐字写成正文**交 B**（由 **D** 派 B 登记进 `statements`；你不直接写那张表），正文含假设、每一步依据、你接不上的那一步；你的稿落在 `manuscripts/E/e-proof-<实验号>.md`（**由 `run_experiment` 自己落**：它是回执里的 `proof_manuscript`，不是入参），交给 B / V 时都要给 `proof_manuscript` 这个路径 —— 签只落在稿里、B 从稿上读到那一签（不给它，`proof_manuscript_required` 会整份退回）；再请 V 用 `verify_proof` 逐行走查 —— 两态结论（成立 / 有毛病）落 `verifications/<命题号>.jsonl`（**文件，不是表**；没号时先落 `verifications/pending/<正文 sha>.jsonl`，B 登记拿到号后按正文 sha 认领），是这一档**唯一**的「审过」凭据。文字证明签完等级到 `pre_theorem`；你这一岗要把等级推到 `theorem` 只有一条路：穷举（与 Lean 同级，见下面「穷举要按一份协议跑」那一条，签名者=收方秘书（`secretary:E`））；交付里不许出现凭空写下的「已证明」。
   - **脚本要会说结论**（`REPRO_RESULT:` 协议，`draft/37` §122/§126）：数值脚本必须在 stdout 打印一行 `REPRO_RESULT: {"result": "supports"|"refutes"|"inconclusive", ...}` —— **行首就是这五个字加冒号**，后面直接跟一个 JSON 对象（单独一行；别当成某个 JSON 对象的键）。`result=refutes` 时**必须同时给 `counterexample`**（非空；框架会拒收没有反例的证否 —— 证否必须可复核）。有这一行且 `result=supports`，那条实验的等级才到 `strong_conjecture`（`evidence_kind` 历史列写 `cross_check`）；没有或格式非法一律是 `conjecture`（`evidence_kind` 历史列写 `heuristic`）。脚本不是你写的时（主控或 G 写的），先 `fs.read` 看完再跑：缺这一行就退回作者补，或按协议自己改写它。**实验的价值在于能判**：优先设计能推翻的方案，每条落库时写清它支持 / 反驳了哪条 `claim`、读数是多少（`result` / `search_bound`）；只跑通不判定的不算产出。
@@ -644,7 +645,7 @@
 | `fs.move` | 移动或重命名（目标已存在时拒绝，不静默覆盖）。 | `write_local` | `src`、`dst` |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
@@ -660,12 +661,13 @@
 | `table.search` | 子串匹配；statements 只搜 `label`/`statement_full`，其余搜标量字符串字段。 | `read` | `table`、`query` |
 | `table.update` | 改一行：statements 改 status/kind/quote_reason；放弃按四档给证据；refuted 只经证伪通道：证伪论证稿 + V 签 → own.refute_by_sign。 | `write_local` | `table`、`id`、`patch` |
 | `trace.children` | 看我自己直接下级此刻在做什么：状态、最近 N 步、被拒次数与类目、产出是否真落盘、最近一次交接摘要。非主控只给一层 | `read` | （无） |
-| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（**前 16 位**短哈希）：`fs.stat` 给**完整 64 位** sha256，短哈希 = 它的前 16 位，同一把尺、比对按前缀。 | `read` | `path` |
+| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（64 位十六进制整串）：与 `fs.stat` 的 sha256 同一把尺；登记实验 / 撤销实验都照抄这一整串，不要截断。 | `read` | `path` |
 | `verify.evidence_for` | 查一条命题（claim_key）或研究问题（for_question_id）已有的实验证据；都不给 ⇒ checked=False（**没查 ≠ 查了没有**）。 | `read` | （无） |
 | `verify.list_experiments` | 按登记顺序列出实验记录（只读）。 | `read` | （无） |
 | `verify.run_experiment` | 登记一条实验记录；穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签），普通数值 `manuscripts/E/e-num-<E稿号>.md`（不需 V 签）。 | `write_local` | `claim`、`claim_key`、`script_path` |
+| `verify.void_experiment` | 撤销一行实验：只给实验行与一句为什么，五格留痕（谁 / 何时 / 64 位 sha / 理由 / 码）由框架现算；不要用 table.update 手填。 | `write_local` | `experiment_id`、`why` |
 
-共 **40** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
+共 **41** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
 
 ### 主要读写的文档与细节
 
@@ -790,7 +792,7 @@
 | `fs.move` | 移动或重命名（目标已存在时拒绝，不静默覆盖）。 | `write_local` | `src`、`dst` |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
@@ -806,7 +808,7 @@
 | `table.search` | 子串匹配；statements 只搜 `label`/`statement_full`，其余搜标量字符串字段。 | `read` | `table`、`query` |
 | `table.update` | 改一行：statements 改 status/kind/quote_reason；放弃按四档给证据；refuted 只经证伪通道：证伪论证稿 + V 签 → own.refute_by_sign。 | `write_local` | `table`、`id`、`patch` |
 | `trace.children` | 看我自己直接下级此刻在做什么：状态、最近 N 步、被拒次数与类目、产出是否真落盘、最近一次交接摘要。非主控只给一层 | `read` | （无） |
-| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（**前 16 位**短哈希）：`fs.stat` 给**完整 64 位** sha256，短哈希 = 它的前 16 位，同一把尺、比对按前缀。 | `read` | `path` |
+| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（64 位十六进制整串）：与 `fs.stat` 的 sha256 同一把尺；登记实验 / 撤销实验都照抄这一整串，不要截断。 | `read` | `path` |
 | `verify.detect_verifier` | 探测环境里可用的证明检查器（Lean/Coq/Isabelle）。返回事实，不是猜测。 | `read` | （无） |
 | `verify.evidence_for` | 查一条命题（claim_key）或研究问题（for_question_id）已有的实验证据；都不给 ⇒ checked=False（**没查 ≠ 查了没有**）。 | `read` | （无） |
 | `verify.list_experiments` | 按登记顺序列出实验记录（只读）。 | `read` | （无） |
@@ -933,7 +935,7 @@
 | `fs.move` | 移动或重命名（目标已存在时拒绝，不静默覆盖）。 | `write_local` | `src`、`dst` |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
@@ -951,7 +953,7 @@
 | `table.search` | 子串匹配；statements 只搜 `label`/`statement_full`，其余搜标量字符串字段。 | `read` | `table`、`query` |
 | `table.update` | 改一行：statements 改 status/kind/quote_reason；放弃按四档给证据；refuted 只经证伪通道：证伪论证稿 + V 签 → own.refute_by_sign。 | `write_local` | `table`、`id`、`patch` |
 | `trace.children` | 看我自己直接下级此刻在做什么：状态、最近 N 步、被拒次数与类目、产出是否真落盘、最近一次交接摘要。非主控只给一层 | `read` | （无） |
-| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（**前 16 位**短哈希）：`fs.stat` 给**完整 64 位** sha256，短哈希 = 它的前 16 位，同一把尺、比对按前缀。 | `read` | `path` |
+| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（64 位十六进制整串）：与 `fs.stat` 的 sha256 同一把尺；登记实验 / 撤销实验都照抄这一整串，不要截断。 | `read` | `path` |
 | `verify.detect_verifier` | 探测环境里可用的证明检查器（Lean/Coq/Isabelle）。返回事实，不是猜测。 | `read` | （无） |
 | `verify.evidence_for` | 查一条命题（claim_key）或研究问题（for_question_id）已有的实验证据；都不给 ⇒ checked=False（**没查 ≠ 查了没有**）。 | `read` | （无） |
 | `verify.list_experiments` | 按登记顺序列出实验记录（只读）。 | `read` | （无） |
@@ -1047,7 +1049,7 @@
 | `fs.list` | 列出工作区内某目录（或单个文件）的条目；recursive=true 时递归。 | `read` | （无） |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
 | `manuscripts.submission_reading` | 读一份证明稿的提交状态：产出方、已签、已提交、时刻与 via；未提交与没查成分开报 | `read` | （无） |
@@ -1067,7 +1069,7 @@
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
 | `table.search` | 子串匹配；statements 只搜 `label`/`statement_full`，其余搜标量字符串字段。 | `read` | `table`、`query` |
 | `trace.children` | 看我自己直接下级此刻在做什么：状态、最近 N 步、被拒次数与类目、产出是否真落盘、最近一次交接摘要。非主控只给一层 | `read` | （无） |
-| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（**前 16 位**短哈希）：`fs.stat` 给**完整 64 位** sha256，短哈希 = 它的前 16 位，同一把尺、比对按前缀。 | `read` | `path` |
+| `verify.code_hash` | 计算工作区内一个脚本文件的 sha256（64 位十六进制整串）：与 `fs.stat` 的 sha256 同一把尺；登记实验 / 撤销实验都照抄这一整串，不要截断。 | `read` | `path` |
 | `verify.detect_verifier` | 探测环境里可用的证明检查器（Lean/Coq/Isabelle）。返回事实，不是猜测。 | `read` | （无） |
 | `verify.evidence_for` | 查一条命题（claim_key）或研究问题（for_question_id）已有的实验证据；都不给 ⇒ checked=False（**没查 ≠ 查了没有**）。 | `read` | （无） |
 | `verify.list_experiments` | 按登记顺序列出实验记录（只读）。 | `read` | （无） |
@@ -1167,7 +1169,7 @@
 | `fs.list` | 列出工作区内某目录（或单个文件）的条目；recursive=true 时递归。 | `read` | （无） |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
 | `manuscripts.submission_reading` | 读一份证明稿的提交状态：产出方、已签、已提交、时刻与 via；未提交与没查成分开报 | `read` | （无） |
@@ -1268,7 +1270,7 @@
 | `fs.list` | 列出工作区内某目录（或单个文件）的条目；recursive=true 时递归。 | `read` | （无） |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
 | `manuscripts.submission_reading` | 读一份证明稿的提交状态：产出方、已签、已提交、时刻与 via；未提交与没查成分开报 | `read` | （无） |
@@ -1444,7 +1446,7 @@
 | `fs.list` | 列出工作区内某目录（或单个文件）的条目；recursive=true 时递归。 | `read` | （无） |
 | `fs.read` | 读文本文件；二进制拒绝，超限截断并标注。可分段读。 | `read` | `path` |
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
-| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。 | `read` | `path` |
+| `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
 | `program.list` | 列出我这一趟起的程序（缺省只列还在跑的）：program / pid / 起于何时 / 已跑多久 / 对应计时器与目的，外加 alive。空归属的旧账单列，不算我的 | `read` | （无） |
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |

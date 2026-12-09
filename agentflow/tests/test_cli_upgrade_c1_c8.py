@@ -584,7 +584,9 @@ def test_c8_the_first_screen_is_grouped_and_lists_every_subcommand() -> None:
     # 所以这个数字仍然是 28，而它现在同时是"旧名一个都没丢"的读数。
     # 2026-10-27：28 -> 29（新增 `interject`：给主控 M 插一句话 —— 这条通道此前只有
     # `agent_loop.send_interjection` 这个 Python API，使用侧等于没有入口）。
-    assert len(names) == 29, sorted(names)
+    # 2026-12-09：29 -> 30（新增 `reconcile-orphans`：收「进程没了、行还 running」的孤儿行；
+    # 实现在 `stopctl.reconcile_dead_rows`，登记在 `COMMAND_GROUPS` 的 run 组）。
+    assert len(names) == 30, sorted(names)
     for name in names:
         assert name in out, f"help 里没有 {name}"
 

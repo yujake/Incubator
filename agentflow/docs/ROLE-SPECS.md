@@ -392,7 +392,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import agent_promp
 
 ---
 
-## R0. 全局工具总表（128 个，逐条；Lean 关着时 125 个 —— 三件 `formal.*` 不装配）
+## R0. 全局工具总表（129 个，逐条；Lean 关着时 126 个 —— 三件 `formal.*` 不装配）
 
 > **本表是 §R0 的权威落点**，`tests/test_role_specs_complete.py` 逐行对账三列
 > （`side_effect` / 审批 / `roles`）与实时注册表是否一致；工具名集合也必须**不重不漏**。
@@ -483,6 +483,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import agent_promp
 | 69 | `verify.list_verifications` | 列验证台账（只读，可按命题过滤）：没有它就无法回答『这份证明到底审过没有』 | `read` | 否 | V | statement_id, limit | `{'checked','total','items','problems','truncated','reason'}`（`problems` 是坏行说明 —— 照实列出，不静默跳过） | `test_verifier_role.py` | **本轮新增**（F-02）：`limit=None` 是全量、`limit=0` 是零条（`out[-0:]` 那个"零条 == 全量"的运算符巧合已修，见 `verifications.list_verifications` 的 docstring） |
 | 70 | `verify.read_proof` | 按命题号读回被审的那份证明全文 + 它的 sha256 + 最近一次结论（只读） | `read` | 否 | V | **statement_id** | `{'checked','statement_id','proof_text','source','sha256','proof_chars','verifications','last_verdict','last_verification_id','problems','reason'}`（三条返回路径键集合相同；`source` 为空 = 台账里没有这个命题的证明全文） | `test_verifier_role.py` | **本轮新增**（F-02）："没读到"由 `source` 与 `reason` 说出，不靠少给键来表达（三态纪律） |
 | 70.1 | `verify.cited_surface` | 列出一份证明手稿引到的命题（号 / 标签 / 命题正文一行 / 等级 / F 在依赖行里的原话），且不含任何证明全文：被引面由它的 `## 依赖` 段与 `## 证明` 里的 `stmt:` 引用现读；读不到 ⇒ `checked=False` + `why` | `read` | 否 | V | **proof_manuscript** | `{'checked','proof_manuscript','surface','surface_n','not_in_ledger','why','problems'}`；`surface[]` 每项五键 `{stmt_id,label,statement_text,grade,dep_quote}` | `tests/test_v_cited_surface_and_grade.py` | 2026-11-28 新增（审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②）：p341 的「其它命题只读被引面」在工具面上没有落点（`fs.read` 只吃路径；`table.get` 取整行、带 `proof_text`，真机 4266 B / 34 键）⇒ 按工具面补这一件。等级按五位现算（`depsection.statement_grade`），与 `table.get` 的 `grade` 派生列同源 |
+| 70.2 | `verify.void_experiment` | 撤销一行实验：只给实验行与一句为什么，五格留痕（谁 / 何时 / 64 位 sha / 理由 / 码）由框架现算；不要用 `table.update` 手填 | `write_local` | **是** | E | **experiment_id**,**why**；reason_code, replaced_by_experiment_id | `{'experiment_id','status','void_reason_code','void_reason','voided_code_to','voided_at','voided_by','reason'}`；失败时 `data=None`，`meta.kind=void_refused` 并给拒信 | `tests/test_e_voids_experiment_through_its_own_write_path.py` | 2026-12-09 新增（`13090cd6`）：E 撤销专用写口，五格现算、理由码分档、sha 统一 64 位的一支笔；转写不进 `table.update` |
 | 71 | `conductor.summon` | 派活：召唤某角色做某动作；闸门在主控内部（允许的边 / 动作表 / 参数接缝 / 四类上限 / 预算），被拒也落台账并给 `refusal_reason` | `write_local` | **是** | M | **target_role**,**action**,params,input_key | `{task_id,role,action,status,outcome,refusal_reason,detail,error,tokens,usd,depth,elapsed_sec,children,checked}` | `tests/test_conductor_tools.py` | 形参刻意不叫 `role`/`name`：那是 `ToolRegistry.call` 自己的形参（撞名会让调用方身份被当成目标角色） |
 | 72 | `conductor.ledger` | 看台账四个视图：tree / stats / issues / verify（给主控判断用的事实，不含建议） | `read` | 否 | M | view,root_task_id | `{view,rows,stats,issues,verify,task_count}` | `tests/test_conductor_tools.py` | 无 |
 | 73 | `conductor.stop` | 优雅停止：不再新开任务 → 等在飞收尾（有界）→ 给剩下的合成终态（不留僵尸、结果记未知、不自动重试）→ 落续跑简报；幂等（第二次不改第一次的理由） | `write_local` | **是** | M | reason,drain_sec | `{reason,reason_mapped_from,detail,inflight_at_stop,drained_sec,disposed,resume_brief,verify,…,blocked_remaining}` | `tests/test_conductor_tools.py` | `reason` 回报**首次生效**的那个（FC-20 终态先到先得） |
@@ -1087,7 +1088,7 @@ C 的产出有两类，状态语义完全不同。
 | 改关系/概念 | E 的写集只有 `{experiments}` | **B** |
 | 判断"这条实验的结论值不值得写进报告" | 价值判断在 G/H | **G** / **H** |
 
-### E.4 工具面（40 个，实测）
+### E.4 工具面（41 个，实测）
 
 **现读**：`python -m agentflow.cli tools --role E`；五格（总数 / `side_effect` / `external` / 需审批）与逐件清单、拿不到什么都见附录 §E.4 —— 那里逐格现算，本节不抄会变的分份数。
 

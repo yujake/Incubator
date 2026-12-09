@@ -1882,7 +1882,7 @@ START_PLAN_KEYS: tuple[str, ...] = ("mode", "task", "workspace", "project", "mod
 #:
 #: ## 四组之外有没有漏的
 #:
-#: 旧名 29 个，这张表覆盖 29 个（判据 `tests/test_cli_grouped_entry_points.py` 断言并集
+#: 旧名 30 个，这张表覆盖 30 个（判据 `tests/test_cli_grouped_entry_points.py` 断言并集
 #: 相等）。其中 `verify` / `doctor` 归 `inspect`、`closing` 归 `run` 是本次归纳时补的
 #: （业主给的名单里只点到 25 个）：不补它们就成了新体系里的孤儿，而"能不能交"与"这台
 #: 机器行不行"显然都是查看类。要改回去就删这三行，判据会跟着红并点名。
@@ -1895,7 +1895,7 @@ COMMAND_GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "budget", "doctor", "verify")),
     ("run", "跑：流水线与角色循环，以及它们的维护", (
         "topic", "pipeline", "run-a", "run-b", "run-agent", "repair", "rebuild",
-        "project", "closing")),
+        "project", "closing", "reconcile-orphans")),
     ("serve", "服务：网页与离线演示", ("web", "demo")),
 )
 
@@ -1938,7 +1938,7 @@ def command_paths() -> tuple[tuple[str, str], ...]:
     return tuple(pairs.items())
 
 
-#: 旧名清单（29 个）。`build_parser()` 的 choices 必须与它同集：判据是集合相等
+#: 旧名清单（30 个）。`build_parser()` 的 choices 必须与它同集：判据是集合相等
 #: （`tests/test_cli_grouped_entry_points.py`），表序由 `build_parser` 的登记顺序
 #: 决定，不是抄这一份的序。原先这里写"必须逐字等于它"—— 两个元组顺序不同，
 #: 逐字相等当场为 False，而判据从来只比 set。
@@ -5609,6 +5609,14 @@ def cmd_reconcile_orphans(args) -> int:
     步心跳租约），不靠"人记得手动改表"。判据与写法在 `stopctl.reconcile_dead_rows`。
 
     退出码：0 查过了（含"没有要收的行"）/ 1 有行没收成（problems 非空）/ 2 没查成。
+
+    读写：读 `login_sessions` 的 `agent_run_end` 与 `<工作区>/runs/*.pid` 的活进程读数
+    （`--dry-run` 时到此为止，一个字节都不写）；写 `tasks` 里那些孤儿 `running` 行，
+    把 `status` 收成终态并记 `agent_run_end` 那一侧的收口理由。除 `tasks` 之外不碰别的表。
+
+    实现：`stopctl.reconcile_dead_rows` 一处判定（两份盘上事实 + 步心跳租约），本命令
+    只做参数解析、打印与退出码；收口口径不在这一层另写一份。退出码 1 只在
+    `problems` 非空时给 —— "没查成"（`checked=False`）是 2，两者不折叠。
     """
     from . import stopctl
 

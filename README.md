@@ -498,9 +498,9 @@ code refuses it, and it does not migrate it.
 
 ### CLI at a glance
 
-The parser exposes **29 subcommands**; `build_parser()` is the source of truth. The top-level
+The parser exposes **30 subcommands**; `build_parser()` is the source of truth. The top-level
 help prints four verb groups (`incubate` / `inspect` / `run` / `serve`) plus a short "old names
-still work" note, and `agentflow --help-legacy` prints the full 29-row mapping.
+still work" note, and `agentflow --help-legacy` prints the full 30-row mapping.
 
 ```text
 incubate   init start stop status answer inbox submit interject
@@ -700,7 +700,7 @@ agentflow/src/agentflow/tools/   **19** 个 `*_tools.py`（工具层按角色装
   `sum(len(capabilities.actions_for(r)) for r in capabilities.ALLOWED_EDGES["M"])`.
 - **8 closing-gate cells** — `len(closing.DEFAULT_CHECKS)`. The four states are `pass` / `fail` /
   `unknown` / `na`, and `na` is not a pass.
-- **29 subcommands** — `len(next(a for a in build_parser()._actions if getattr(a, "choices", None)).choices)`.
+- **30 subcommands** — `len(next(a for a in build_parser()._actions if getattr(a, "choices", None)).choices)`.
 - **123 / 126 tool items** — the union of the per-role faces with Lean off (123; `formal.*` and L
   are absent) and the full declared count with Lean on (126).
 - **12 lint rules, `R001–R012`** — `scripts/lint_rules.py` (`R004`/`R006` are retired and
