@@ -204,14 +204,21 @@ def producers(table: str) -> frozenset[str]:
 
 
 def owner_of(row: Mapping[str, Any] | None) -> dict[str, str]:
-    """这一行的归属读数：`{task, instance, legacy_role, legacy_instance, attributed}`。
+    """这一行的归属读数：`{task, code, instance, legacy_role, legacy_instance, attributed}`。
 
-    - `task` / `instance`：行上两格；两格都空 ⇒ 老行，转而读 `created_by`；
+    - `task` / `code`：绝对编码（本版 = 台账号）。两格同值，`code` 是给
+      `ownership.row_cells` 那套读法用的正名；
+    - `instance`：展示名（名册名 / 召唤标签）。不参与判定 —— 判「是不是我这一行」
+      只比 `task`（2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」）；
     - `legacy_role` / `legacy_instance`：`created_by` 拆出来的角色级 / 实例级标签
-      （`identity.split_actor` 是这层拆法的唯一来源）；
+      （`identity.split_actor` 是这层拆法的唯一来源）；只在行上没有 `owner_task`
+      （加两格之前的老行）时用于兼容；
     - `attributed`：这一行指名到了某个实例（新行的 `owner_instance`，或老行
       `created_by` 里的实例后缀）。`False` 且两格空 = 角色级老行；两者都不是
       「没有归属」——「归属只到角色」与「归属到实例」是两档，判据分开用。
+
+    反真空（`tests/test_ownership_codes_are_absolute.py` 的 b 条）：把 `task` 那一格
+    的优先级降到 `instance` 之后 ⇒ 两个父各自名下的第二个 F（都叫 `F2`）又互认。
     """
     got = dict(row or {})
     task = str(got.get(OWNER_TASK) or "").strip()
@@ -226,6 +233,7 @@ def owner_of(row: Mapping[str, Any] | None) -> dict[str, str]:
     attributed = bool(instance or legacy["instance"])
     return {
         "task": task,
+        "code": task,
         "instance": instance,
         "legacy_role": legacy["role"],
         "legacy_instance": legacy["instance"],
@@ -272,12 +280,13 @@ def visible(table: str, row: Mapping[str, Any], *, role: str = "",
         return True
     my_task = str(task_id or "")
     my_instance = str(instance or "")
-    if got["instance"] or got["task"]:
-        if my_instance and got["instance"] == my_instance:
-            return True
-        if my_task and got["task"] == my_task:
-            return True
-        return False
+    if got["task"]:
+        # 新行 / 有绝对编码的行：只比台账号。两条 task 同名册名（两个父各自的 F2）
+        # 在改前会互认；这里不看 `my_instance` / `got["instance"]` 一眼。
+        return bool(my_task) and got["task"] == my_task
+    if got["instance"]:
+        # 没有台账号的行（老行 / 直调夹具）：展示名是唯一可读的键，兼容保留。
+        return bool(my_instance) and got["instance"] == my_instance
     # ---- 老行：没有归属两格 ⇒ 按 `created_by` 判角色 / 实例
     if got["legacy_instance"]:
         return bool(my_instance) and got["legacy_instance"] == my_instance
@@ -364,17 +373,24 @@ def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "updat
     mine = str(role or "")
     my_task = str(task_id or "")
     my_instance = str(instance or "")
-    if got["instance"] or got["task"]:
+    if got["task"]:
+        # 归属判据只认绝对编码（2026-12-09 业主口径）。同一条 task 的两次调用是
+        # 同一支笔；两条 task 哪怕名册名 / actor 逐字相同，也不是同一支。
+        if bool(my_task) and got["task"] == my_task:
+            return None
+        who = got["task"]
+        return (ROW_NOT_YOURS,
+                f"{ROW_NOT_YOURS}：`{where}(table=\"{table}\")` 的这一行归 task="
+                f"{who!r}（`{OWNER_TASK}`），你这一趟是 "
+                f"{my_task or '（没有台账号）'!r} ⇒ 拒。"
+                "改 / 删别人的行等于替别人收工：实验证据与稿件的归属只有它那一支笔能处置。")
+    if got["instance"]:
         if my_instance and got["instance"] == my_instance:
             return None
-        if my_task and got["task"] == my_task:
-            return None
-        who = got["instance"] or got["task"]
         return (ROW_NOT_YOURS,
                 f"{ROW_NOT_YOURS}：`{where}(table=\"{table}\")` 的这一行归 "
-                f"{who!r}（`{OWNER_INSTANCE}` / `{OWNER_TASK}`），你这一趟是 "
-                f"{my_instance or my_task or '（没有身份）'!r} ⇒ 拒。"
-                "改 / 删别人的行等于替别人收工：实验证据与稿件的归属只有它那一支笔能处置。")
+                f"{got['instance']!r}（老行只有 `{OWNER_INSTANCE}` 展示名、没有台账号），"
+                f"你这一趟是 {my_instance or '（没有实例标签）'!r} ⇒ 拒。")
     if got["legacy_instance"]:
         if my_instance and got["legacy_instance"] == my_instance:
             return None
@@ -407,10 +423,11 @@ def same_writer(row: Mapping[str, Any], *, role: str = "", task_id: str = "",
     got = owner_of(row)
     my_task = str(task_id or "")
     my_instance = str(instance or "")
-    if got["instance"] or got["task"]:
-        if my_instance and got["instance"] == my_instance:
-            return True
+    if got["task"]:
+        # 能不能替它作决定：只认绝对编码（同 task = 同一支笔）。
         return bool(my_task) and got["task"] == my_task
+    if got["instance"]:
+        return bool(my_instance) and got["instance"] == my_instance
     if got["legacy_instance"]:
         return bool(my_instance) and got["legacy_instance"] == my_instance
     if got["legacy_role"]:

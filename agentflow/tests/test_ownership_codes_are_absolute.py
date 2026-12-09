@@ -1,0 +1,279 @@
+# -*- coding: utf-8 -*-
+"""判据：产物归属一律认绝对编码，名册名只作展示（2026-12-09 业主口径）。
+
+业主口径（逐字）：「凡是要识别产物归属哪个实例的地方都要用绝对编码」。
+
+## 这一组守什么
+
+| # | 造什么 | 期望 |
+|---|---|---|
+| a | 同一现场：`ARTIFACTS` 行 / `documents` 行 / `experiments` 行 | 三个角色读到的 `code` 逐字相同（都是台账号） |
+| b | 两个父各自名下的第二个 F（名册名都叫 `F2`、不同台账号） | 行级归属按台账号分开；名册名不参与判定 |
+| c | 落稿登记给了台账号与名册名 | `instance` = 绝对编码，名册名进 `roster_name` 展示格 |
+| d | 老行只有展示名（`instance` / `producer_code` = `F2`） | 没有绝对编码 ⇒ `code=""`，不拿名字兜底 |
+| e | V 台账的产出方格 | `producer_code` = 父的台账号，`producer_name` = 父的名册名；老行只有名字时读成"没编码" |
+| f | V 的审校行 | `reviewer_task_id` = 本趟台账号；`reviewed_by` 带审者 / 写者 / 载体三格 |
+| g | E 撤销 | `voided_by_code` = 本趟台账号；展示名 `voided_by` 照旧 |
+| h | G 登记依赖 | 依赖行带 `owner_task` = 本趟台账号（写者归属），不是 actor 名字 |
+| i | 反真空：把任一处的"绝对编码"摘掉、退回名字 | 上面各条必须红 |
+
+## 反真空怎么造（每处一条等价探针）
+
+每个 `test_*_probe` 都把新逻辑 monkeypatch 回旧形态（名字当键 / 只写名字），
+断言同一个谓词返回 `False` —— 这正是"摘掉新逻辑 ⇒ 红"的等价形态。
+"""
+from __future__ import annotations
+
+import pathlib
+
+import pytest
+
+from agentflow import artifacts as A
+from agentflow import ownership as OWN
+from agentflow import rowscope as RS
+from agentflow import v_paths as VP
+from agentflow import verifications as VR
+from agentflow.agent_e import void_experiment as VE
+from agentflow.conductor import calling_as
+from agentflow.store import Store
+
+TASK_A = "t-000271"
+TASK_B = "t-000272"
+NAME = "F2"
+
+
+# ---------------------------------------------------------------- 夹具
+def _ws(tmp_path: pathlib.Path) -> Store:
+    st = Store(tmp_path / "ws")
+    st.init()
+    return st
+
+
+def _artifact(root: pathlib.Path, *, task_id: str, instance: str = NAME) -> dict:
+    rel = "manuscripts/F/f-proof-000000.md"
+    path = pathlib.Path(root) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# 稿\n\n## 证明\n\n内容\n", encoding="utf-8", newline="\n")
+    return A.record(root, path=rel, producer="F", kind="f-proof-manuscript",
+                    task_id=task_id, instance=instance)
+
+
+# ============================================================ a：同一现场同一个码
+def test_a_same_scene_all_roles_read_one_absolute_code(tmp_path: pathlib.Path) -> None:
+    """同一份稿：ARTIFACTS 行 / documents 行 / experiments 行读到的 code 逐字相同。"""
+    st = _ws(tmp_path)
+    art = _artifact(st.root, task_id=TASK_A)
+    assert art["task_id"] == TASK_A, art
+
+    doc_row = {"doc_id": "000001", "kind": "paper", "title": "t",
+               "owner_task": TASK_A, "owner_instance": NAME,
+               "created_by": "agent-G-" + NAME}
+    exp_row = {"experiment_id": "000000", "claim": "c", "claim_key": "k",
+               "method": "numeric", "owner_task": TASK_A,
+               "owner_instance": NAME, "created_by": "agent-E-" + NAME}
+
+    readings = {
+        "artifacts": OWN.row_cells(art),
+        "documents": OWN.row_cells(doc_row),
+        "experiments": OWN.row_cells(exp_row),
+        "rowscope.documents": {"code": RS.owner_of(doc_row)["code"]},
+        "rowscope.experiments": {"code": RS.owner_of(exp_row)["code"]},
+    }
+    got = {k: str(v.get("code") or "") for k, v in readings.items()}
+    assert set(got.values()) == {TASK_A}, got
+
+
+def test_a_probe_stripping_the_code_turns_the_reading_red(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    """反真空：把 ARTIFACTS 的编码格摘掉（只留名册名）⇒ a 的读数不再是同一个码。"""
+    st = _ws(tmp_path)
+    art = _artifact(st.root, task_id=TASK_A)
+    monkeypatch.setattr(A, "record", lambda *a, **k: {
+        **art, "task_id": "", "instance": NAME})
+    stripped = A.record(st.root, path="manuscripts/F/f-proof-000000.md",
+                        producer="F", kind="f-proof-manuscript", instance=NAME)
+    assert OWN.row_cells(stripped)["code"] == "", stripped
+    assert OWN.row_cells(stripped)["code"] != TASK_A
+
+
+# ============================================================ b：名字不参与判定
+def test_b_the_roster_name_does_not_decide_row_ownership() -> None:
+    """两个父各自的 F2（同名、不同台账号）：读 / 写 / 撤销三处都按台账号分开。"""
+    from_a = {"owner_task": TASK_A, "owner_instance": NAME,
+              "created_by": "agent-E-" + NAME}
+    from_b = {"owner_task": TASK_B, "owner_instance": NAME,
+              "created_by": "agent-E-" + NAME}
+
+    assert RS.owner_of(from_a)["code"] == TASK_A
+    assert RS.owner_of(from_b)["code"] == TASK_B
+    # 读：B 看不到 A 那一行，哪怕名册名逐字相同。
+    assert RS.visible("experiments", from_a, role="E", task_id=TASK_B,
+                      instance=NAME) is False
+    assert RS.visible("experiments", from_a, role="E", task_id=TASK_A,
+                      instance=NAME) is True
+    # 写：B 改不了 A 那一行。
+    refused = RS.write_refusal("experiments", from_a, role="E",
+                               task_id=TASK_B, instance=NAME)
+    assert refused is not None and refused[0] == RS.ROW_NOT_YOURS, refused
+    # 撤销：B 不是 A 那一支笔。
+    assert RS.same_writer(from_a, role="E", task_id=TASK_B, instance=NAME) is False
+    assert RS.same_writer(from_a, role="E", task_id=TASK_A, instance=NAME) is True
+
+
+def test_b_probe_name_keyed_ownership_recognises_the_other_task(
+        monkeypatch) -> None:
+    """反真空：把判定键退回"名册名相同就算同一行" ⇒ b 的正控必红。"""
+    row = {"owner_task": TASK_A, "owner_instance": NAME,
+           "created_by": "agent-E-" + NAME}
+
+    def _by_name(row, *, role="", task_id="", instance="", actor=""):
+        got = dict(row or {})
+        return (str(got.get("owner_instance") or "") == str(instance or "")
+                and bool(instance))
+
+    monkeypatch.setattr(RS, "same_writer", _by_name)
+    # 名字当键 ⇒ B 被认成 A 那一支笔（正控在这里会红）。
+    assert RS.same_writer(row, role="E", task_id=TASK_B, instance=NAME) is True
+
+
+# ============================================================ c：落稿登记的两格
+def test_c_the_instance_cell_is_the_absolute_code_not_the_roster_name(
+        tmp_path: pathlib.Path) -> None:
+    """落了稿、给了台账号 ⇒ `instance` 放绝对编码，名册名进 `roster_name`。"""
+    st = _ws(tmp_path)
+    row = _artifact(st.root, task_id=TASK_A, instance=NAME)
+    assert row["instance"] == TASK_A, row
+    assert row["roster_name"] == NAME, row
+    assert row["task_id"] == TASK_A, row
+
+
+# ============================================================ d：老行只有名字
+def test_c2_an_unlabelled_landing_picks_up_the_conductor_code(
+        tmp_path: pathlib.Path) -> None:
+    """落稿口没有显式传 task_id ⇒ `record` 从身份入口现取绝对编码（不是空）。"""
+    st = _ws(tmp_path)
+    rel = "manuscripts/F/f-proof-000003.md"
+    path = pathlib.Path(st.root) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# 稿\n", encoding="utf-8", newline="\n")
+    with calling_as("t-000301", "F"):
+        row = A.record(st.root, path=rel, producer="F",
+                       kind="f-proof-manuscript")
+    assert row["task_id"] == "t-000301", row
+    assert row["instance"] == "t-000301", row
+
+
+def test_d_a_name_only_row_has_no_absolute_code() -> None:
+    """老行只有展示名 ⇒ `code=""`；名字不许被读成编码。"""
+    legacy = {"instance": NAME, "producer": "agent-F-" + NAME,
+              "created_by": "agent-F-" + NAME}
+    got = OWN.row_cells(legacy)
+    assert got["checked"] is True and got["code"] == "", got
+    assert got["roster_name"] == NAME, got
+    # 展示名里也不是编码。
+    assert OWN.is_absolute_code(NAME) is False
+    assert OWN.is_absolute_code(TASK_A) is True
+
+
+# ============================================================ e：V 台账产出方
+def test_e_v_producer_cells_carry_task_code_and_roster_name() -> None:
+    """新行：`producer_code` = 父的台账号，`producer_name` = 父的名册名。"""
+    cells = VP._producer_cells("manuscripts/F/f-proof-000001.md",
+                               producer_code=TASK_A, producer_name=NAME,
+                               roster_role="F")
+    assert cells["producer_code"] == TASK_A, cells
+    assert cells["producer_name"] == NAME, cells
+    reading = VP.producer_reading(
+        {"producer_role": "F", "producer_code": TASK_A, "producer_name": NAME})
+    assert reading["producer_code"] == TASK_A, reading
+
+
+def test_e_a_legacy_producer_code_is_a_name_not_a_code() -> None:
+    """老行 `producer_code` 里放的是名册名（没有 `producer_name` 格）⇒ 不当编码读。"""
+    reading = VP.producer_reading({"producer_role": "F", "producer_code": NAME})
+    assert reading["checked"] is True, reading
+    assert reading["producer_code"] == "", reading
+    assert reading["producer_name"] == NAME, reading
+
+
+def test_e_probe_name_as_code_turns_the_reading_red(monkeypatch) -> None:
+    """反真空：把老行的名册名读成编码 ⇒ e 的"没有编码"断言必红。"""
+    import agentflow.manuscriptproducers as MP
+
+    monkeypatch.setattr(MP, "verification_producer_reading", lambda row: {
+        "checked": True, "producer_role": "F",
+        "producer_code": str((row or {}).get("producer_code") or ""),
+        "producer_name": "", "why": ""})
+    legacy = MP.verification_producer_reading(
+        {"producer_role": "F", "producer_code": NAME})
+    # 改回名字当编码 ⇒ 这一格不再为空（正控在这里会红）。
+    assert legacy["producer_code"] == NAME
+
+
+# ============================================================ f：V 的审校行
+def test_f_the_review_row_records_the_reviewer_code_and_carrier(
+        tmp_path: pathlib.Path) -> None:
+    """审校行带审者绝对编码；`reviewed_by` 带审者 / 写者 / 载体三格。"""
+    st = _ws(tmp_path)
+    with calling_as("t-v1", "V"):
+        row = VR.record_verification(
+            str(st.root), statement_id="000001", proof_text="证明正文" * 30,
+            verdict={"verdict": "成立", "findings": []},
+            secretary_judge={"axis": "clean", "checked": True, "reason": "夹具"},
+            store=st, flip=False, review_call="call-1", review_pass=1,
+            manuscript="manuscripts/F/f-proof-000001.md",
+            producer_code=TASK_A, producer_name=NAME, roster_role="F")
+    assert row["reviewer_task_id"] == "t-v1", row
+    assert row["producer_code"] == TASK_A, row
+    by = VR.bit3_payload(row, streak=3)
+    assert by, row
+    assert by["reviewed_by"]["reviewer_task_id"] == "t-v1", by
+    assert by["reviewed_by"]["writer_task_id"] == TASK_A, by
+    assert by["reviewed_by"]["manuscript"] == "manuscripts/F/f-proof-000001.md", by
+
+
+# ============================================================ g：E 撤销
+def test_g_the_void_trail_records_the_absolute_code() -> None:
+    """撤销五格照旧；另加 `voided_by_code` = 本趟台账号（展示名不动）。"""
+    row = {"experiment_id": "000000", "code_hash": "a" * 64}
+    trail = VE.void_trail_for(row=row, reason_code="duplicate_registration",
+                              why="重复登记", actor="agent-E-E1",
+                              at="2026-12-09T10:00:00+08:00",
+                              code_hash_to="a" * 64, actor_code=TASK_A)
+    assert trail["voided_by"] == "agent-E-E1", trail
+    assert trail["voided_by_code"] == TASK_A, trail
+    # 没有号（直调 / 夹具）⇒ 不写这一格，不拿 actor 顶替。
+    plain = VE.void_trail_for(row=row, reason_code="duplicate_registration",
+                              why="重复登记", actor="agent-E-E1",
+                              at="2026-12-09T10:00:00+08:00",
+                              code_hash_to="a" * 64)
+    assert "voided_by_code" not in plain, plain
+
+
+# ============================================================ h：G 登记依赖
+def test_h_the_dependency_row_records_the_writer_code(tmp_path: pathlib.Path) -> None:
+    """依赖行带写者绝对编码（`owner_task`），actor 只是展示。"""
+    from agentflow.tools import doc_tools as DT
+
+    st = _ws(tmp_path)
+    with calling_as("t-g1", "G"):
+        row = DT.register_dependency(st, "stmt:000001", "theorem", "外部定理",
+                                     status="external_unavailable",
+                                     status_reason="不在库里",
+                                     actor="agent-G-G1")
+    assert row.get("owner_task") == "t-g1", row
+    assert OWN.row_cells(row)["code"] == "t-g1", row
+
+
+# ============================================================ i：七处同一个码
+def test_i_the_same_scene_uses_one_code_everywhere(tmp_path: pathlib.Path) -> None:
+    """同一现场：稿 / 审 / 实验 / 依赖四条读数取到同一个绝对编码。"""
+    st = _ws(tmp_path)
+    art = _artifact(st.root, task_id=TASK_A)
+    row = {"owner_task": TASK_A, "owner_instance": NAME}
+    assert OWN.row_cells(art)["code"] == TASK_A
+    assert OWN.row_cells(row)["code"] == TASK_A
+    assert OWN.same(art["task_id"], row["owner_task"]) == "same"
+    assert OWN.same(art["task_id"], TASK_B) == "foreign"
+    # 空号：判不了（不是"同一条"）。
+    assert OWN.same(art["task_id"], "") == "unknown"

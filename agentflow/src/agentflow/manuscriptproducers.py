@@ -131,15 +131,26 @@ def verification_producer_reading(row: Mapping[str, Any] | None) -> dict[str, An
     doc = dict(row or {})
     role = str(doc.get("producer_role") or "").strip()
     code = str(doc.get("producer_code") or "").strip()
+    # 2026-12-09：`producer_code` 从「名册名」改成「绝对编码（台账号）」，新行同时写
+    # `producer_name`（展示格）。老行没有 `producer_name` ⇒ 那一格放的是名册名，
+    # 不许把它当编码读（不拿名字兜底）；`checked=True, producer_code=""` = 查过了、
+    # 这一行没有绝对编码。
+    legacy_name = ""
+    if "producer_name" not in doc and code:
+        legacy_name = code
+        code = ""
     if not role:
         return {"checked": False, "producer_role": UNKNOWN, "producer_code": "",
+                "producer_name": str(doc.get("producer_name") or legacy_name or ""),
                 "why": ("老行没有 `producer_role` 这一格 ⇒ 产出方 unknown"
                         "（不是「产出方是 F / B / E」，也不硬填一个）")}
     if role == UNKNOWN:
         return {"checked": False, "producer_role": UNKNOWN, "producer_code": code,
+                "producer_name": str(doc.get("producer_name") or legacy_name or ""),
                 "why": str(doc.get("producer_problem") or doc.get("producer_why")
                            or "这一行写了 unknown：路径族认不出 ⇒ 不猜")}
     return {"checked": True, "producer_role": role, "producer_code": code,
+            "producer_name": str(doc.get("producer_name") or legacy_name or ""),
             "why": str(doc.get("producer_problem") or "")}
 
 

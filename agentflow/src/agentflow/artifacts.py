@@ -66,7 +66,7 @@ LEDGER_NAME = "ARTIFACTS.jsonl"
 #: 「两个人同一角色各产了一件」在台账上按 `instance` 分得开，而不是只剩 `producer=角色`。
 FIELDS: tuple[str, ...] = (
     "at", "path", "sha256", "bytes", "producer", "kind", "kind_unknown", "task_id",
-    "exit_code", "note", "instance", "identity_conflict", "family",
+    "exit_code", "note", "instance", "roster_name", "identity_conflict", "family",
 )
 
 #: `ARTIFACTS.jsonl` 的 `kind` 受控词表（2026-11-22 B2d）。
@@ -321,6 +321,26 @@ def kind_state(entry: Mapping[str, Any]) -> str:
     return "unknown" if "kind_unknown" in entry else "legacy"
 
 
+def producer_role_of(producer: Any) -> str:
+    """`producer` 这一格是哪个角色（`E` / `agent-E` / `agent-E-E1` / `tool:...`）。
+
+    只用于给 :func:`record` 找身份入口；认不出 ⇒ 空串（那就没有绝对编码可写，
+    不猜一个角色出来）。角色表只从 `schema.ROLES` 取，不另写名单。
+    """
+    from . import identity as ID
+    from . import schema as S
+
+    text = str(producer or "").strip()
+    if not text:
+        return ""
+    if text in set(S.ROLES) or text == S.CONDUCTOR_ROLE:
+        return text
+    for role in list(S.ROLES) + [S.CONDUCTOR_ROLE]:
+        if ID.split_actor(role, text).get("matched"):
+            return role
+    return ""
+
+
 def record(
     root: Any,
     *,
@@ -332,8 +352,10 @@ def record(
     note: str = "",
     at: str | None = None,
     instance: str = "",
+    roster_name: str = "",
     identity_conflict: str = "",
     family: str = "",
+    role: str = "",
 ) -> dict:
     """登记一条产物；返回写进去的那条记录。
 
@@ -349,6 +371,26 @@ def record(
     problem = producer_problem(producer)
     if problem:
         raise ArtifactError(problem)
+    # ---- 绝对编码（2026-12-09，业主口径「凡是要识别产物归属哪个实例的地方都要用
+    # 绝对编码」）：有台账号 ⇒ `task_id` 与 `instance` 两格都放绝对编码，调用方传进来的
+    # 名册名 / 召唤标签移到 `roster_name` 展示格。没有号（直调 / 外部脚本）⇒ 两格保持
+    # 调用方给的原样，`roster_name` 留空 —— 不拿名字冒充编码。
+    from . import ownership as _OWN
+
+    _instance_in = str(instance or "").strip()
+    _cells = _OWN.cells(
+        None, str(role or "") or producer_role_of(producer),
+        task_id=str(task_id or "").strip() or None,
+        instance=_instance_in or None, actor=str(producer or ""))
+    _code = str(_cells.get("code") or "")
+    if _code:
+        task_id = _code
+        instance = _code
+        roster_name = (_instance_in if _instance_in and _instance_in != _code
+                       else str(roster_name or _cells.get("roster_name") or ""))
+    else:
+        instance = _instance_in
+        roster_name = str(roster_name or "")
     rel = rel_path(root, path)
     full = pathlib.Path(str(root)).resolve() / rel
     if full.is_dir():
@@ -378,6 +420,7 @@ def record(
         # 实例身份（K1/K2）：`producer` 已经是实例级 actor 时，这一格是拆出来的标签；
         # `identity_conflict` 非空 = 这一笔没归因成功（写的人要在读数里看见它）。
         "instance": str(instance or ""),
+        "roster_name": str(roster_name or ""),
         "identity_conflict": str(identity_conflict or ""),
         #: K6④（2026-11-18）：稿的族（`f-proof` / `b-proof` / `e-proof` / `e-num`）。
         #: 台账按族筛产物时不必再从路径现拼；非稿产物的这一格是空串。

@@ -30,19 +30,30 @@ def _now_iso() -> str:
 
 
 def _producer_cells(path: Any, *, producer_code: Any = "",
-                    roster_role: Any = "") -> dict[str, Any]:
+                    roster_role: Any = "", producer_name: Any = "") -> dict[str, Any]:
     """验证行上的产出方格（业主 2026-11-11 裁定 ①，甲）。
 
     事实来源只有手稿路径的族前缀：`manuscriptsubmission.producer_of` 用
     `manuscriptfamily` 现判、并拿 `capabilities.ALLOWED_EDGES` 现算「V 的父名单」
     做校验。`roster_role`（V 的秘书从名册读到的父角色）只作对账 —— 它与路径族
     不一致时记 `producer_problem`，但不改写 `producer_role`。
+
+    ## 两格的分工（2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用
+    ## 绝对编码」）
+
+    - `producer_code` = 父那一趟的台账号（绝对编码）—— 归属判定只读这一格；
+    - `producer_name` = 父的名册名（展示格）—— 只作对账 / 人读。
+
+    改前 `producer_code` 里放的是名册名（`parent_of(...)["name"]`），两个父各自
+    名下的第二个 F 都叫 `F2` ⇒ 两行"产出方相同"。老行没有 `producer_name` 这一格，
+    读侧据此把老的 `producer_code` 当展示名、不当编码（`verification_producer_reading`）。
     """
     got = _MSUB.producer_of(str(path or ""), roster_role=str(roster_role or ""),
                             child_role="V")
     cells: dict[str, Any] = {
         "producer_role": str(got.get("producer_role") or _MSUB.UNKNOWN),
         "producer_code": str(producer_code or ""),
+        "producer_name": str(producer_name or ""),
     }
     if str(got.get("problem") or "").strip():
         cells["producer_problem"] = str(got["problem"])

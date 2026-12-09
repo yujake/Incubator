@@ -643,6 +643,18 @@ class StatementTxMixin:
             author = _PAA.author_reading(body=body, root=self.root)
             if author.get("author"):
                 data["proof_authors"] = _PAA.recorded(author)
+                # 作者的绝对编码（2026-12-09 业主口径）：`proof_authors` 是角色名，
+                # "是哪条 task 写的这份证明"由稿的写者登记回答；读不到就不写这一格，
+                # 不拿角色名顶替。
+                from . import ownership as _OWN
+
+                _ms_rel = str(body.get("manuscript_path") or "").strip().replace("\\", "/")
+                try:
+                    _ac = _OWN.claim_cells(self.root, _ms_rel) if _ms_rel else {}
+                except Exception:  # noqa: BLE001 —— 码读不到只少一格读数
+                    _ac = {}
+                if _ac.get("code"):
+                    data["proof_author_codes"] = [str(_ac["code"])]
             out["author_reading"] = dict(author)
             tx.upsert("statements", data, note="record_statement")
             if kind == "concept" and legacy.get("present"):

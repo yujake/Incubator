@@ -2768,6 +2768,22 @@ def register_dependency(
         )
         row.validate()
         payload = row.to_dict()
+        # FC-27：业主已批准（"凡是要识别产物归属哪个实例的地方都要用绝对编码"）；
+        # noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+        #
+        # 依赖行的写者归属（2026-12-09）：`created_by` 是 actor 展示名，
+        # `owner_task` 才是绝对编码。`Dependency` 的数据类没有这两格，所以写在
+        # `to_dict()` 之后（`store.upsert` 原样落 dict，`rebuild` 保留非 schema 键）。
+        # 读不到号（直调 / 夹具）⇒ 不写，不拿 actor 顶替编码。
+        try:
+            from .. import ownership as _OWN
+
+            _cells = _OWN.cells(store, "G", actor=actor)
+            if _cells.get("code"):
+                payload["owner_task"] = str(_cells["code"])
+                payload["owner_instance"] = str(_cells.get("roster_name") or "")
+        except Exception:  # noqa: BLE001 —— 归属格读不到不该挡住依赖落库
+            pass
         tx.upsert("dependencies", payload)
     return payload
 

@@ -1445,8 +1445,8 @@ class AgentV:
                                       "⇒ 判定与发签按 checked=False 读（不是「没问题」）")
         return got
 
-    def _producer_context(self) -> tuple[str, str]:
-        """`(父的角色, 父的名册编码)`：V 的父就是手稿产出方（业主 2026-11-11 裁定 ①）。
+    def _producer_context(self) -> tuple[str, str, str]:
+        """`(父的角色, 父的绝对编码, 父的名册名)`：V 的父就是手稿产出方（业主 2026-11-11 裁定 ①）。
 
         只读：从 V 的秘书名册真身（`Secretary.parent_of`）取「父是谁」；读不到就
         空串（那两格仍由路径族给出，名册这一格只是对账）。不把它当事实来源 ——
@@ -1458,11 +1458,15 @@ class AgentV:
             sec = self._secretary()
             tid = str(_CND.current_task_id() or "")
             if sec is None or not tid:
-                return "", ""
+                return "", "", ""
             got = sec.parent_of(owner=tid)
-            return str(got.get("role") or ""), str(got.get("name") or "")
+            # 绝对编码 = 父的台账号（`parent_of` 的第一格）；名册名只作展示
+            # （2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」）。
+            return (str(got.get("role") or ""),
+                    str(got.get("task_id") or ""),
+                    str(got.get("name") or ""))
         except Exception:  # noqa: BLE001 —— 名册读不到只少一格对账，不动路径族
-            return "", ""
+            return "", "", ""
 
     def _judge_v_reply(self, reply: str, verdict: Mapping[str, Any],
                        no: int, *, statement_id: str = "") -> dict[str, Any]:
@@ -2186,7 +2190,7 @@ class AgentV:
                 # 不写这一格的新行会被读成老行（`legacy_*`），读数口径就分家了。
                 _n_judge = _write_fault_cell(_n_judge, _n_verdict)
                 out["secretary_judge"] = dict(_n_judge)
-                _producer_hint, _producer_code = self._producer_context()
+                _producer_hint, _producer_code, _producer_name = self._producer_context()
                 try:
                     _row = VR.record_verification(
                         self.workspace_root, statement_id=sid,
@@ -2205,6 +2209,7 @@ class AgentV:
                         # 甲（2026-11-11）：产出方只由路径族判；名册那只作对账。
                         producer_path=str(manuscript_rel or ""),
                         producer_code=_producer_code, roster_role=_producer_hint,
+                        producer_name=_producer_name,
                         secretary_judge=_n_judge,
                         # 穷举型证据是机械七项核对（不走上文的散文连判）：这一格按
                         # "这一趟的第 1 轮"如实记；签发由系统计数现数（E 的 need=1）。
@@ -3219,7 +3224,7 @@ class AgentV:
         话。返回 `(行, 失败读数)`；失败读数非空时调用方原样返回它（不落行、不改位、
         必须重签）。
         """
-        _producer_hint, _producer_code = self._producer_context()
+        _producer_hint, _producer_code, _producer_name = self._producer_context()
         try:
             row = VR.record_verification(self.workspace_root, statement_id=sid, proof_text=text,
                                          verdict=verdict, verifier=self.actor,
@@ -3230,6 +3235,7 @@ class AgentV:
                                          producer_path=str(manuscript or ""),
                                          producer_code=_producer_code,
                                          roster_role=_producer_hint,
+                                         producer_name=_producer_name,
                                          # 2026-11-21（SIGNMAL）：在册这一支的台账行也要记
                                          # 「被审的是盘上哪一份文件」—— 与未在册那一支同一个
                                          # 值（那份稿的字节 sha，不是正文 sha）。改前这一格
@@ -4293,7 +4299,7 @@ class AgentV:
                     f"`{rel}` 不是签的载体：{_carrier.get('reason') or ''}"
                     " ⇒ 看过、没签（判定读数照给，一个签字节都不落：不落 pending 台账、"
                     "不颁发签文件、稿上不写签块）")
-        _producer_hint, _producer_code = self._producer_context()
+        _producer_hint, _producer_code, _producer_name = self._producer_context()
         # ---- C 段（未在册）：与在册那一支同一条件才洗 ----------------------------
         #
         # 在册那一支（`_review_pass`）在落台账之前洗稿，条件逐字是
@@ -4325,6 +4331,7 @@ class AgentV:
                     verifier=self.actor, object_path=rel, object_sha256=object_sha,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
+                    producer_name=_producer_name,
                     secretary_judge=judged[i].get("judgment"),
                     #: 2026-11-17（系统计数）：一轮一行、行行带自己的身份 ——
                     #: `review_call`（这一趟）/ `review_pass`（第几轮）/ `at`（这一轮判词
@@ -4364,6 +4371,7 @@ class AgentV:
                     verifier=self.actor, object_path=rel, object_sha256=object_sha,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
+                    producer_name=_producer_name,
                     secretary_judge=(judged[-1].get("judgment") if judged else None),
                     #: 2026-11-17（系统计数）：负判那一行同样带这一趟的身份 —— 它让"这一
                     #: 组到此终止"成为盘上可读的事实（下一组从 1 重新数，不借这一组的票）。
@@ -4646,7 +4654,7 @@ class AgentV:
         # 真票（`verification_id` / `at` / `proof_sha256` 齐全），签的 `passes` 直接从
         # 这三行取；负判只落判词那一行（负判不是签）。改前正判也只落一行、`passes` 三格
         # 是空的 ⇒ `sign_object_gate` 的 `passes_incomplete` 会拒它。
-        _producer_hint, _producer_code = self._producer_context()
+        _producer_hint, _producer_code, _producer_name = self._producer_context()
         #: 2026-11-17（系统计数）：穷举这一支同样是"一次送审 = 一趟 review_call"，
         #: 一轮一行、行行带号（与散文那一支同一把尺）。
         review_call = uuid.uuid4().hex[:12]
@@ -4663,6 +4671,7 @@ class AgentV:
                     manuscript=rel,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
+                    producer_name=_producer_name,
                     secretary_judge=judged[i].get("judgment"),
                     review_call=review_call, review_pass=int(judged[i]["pass"]),
                     at=judged[i].get("at"))
@@ -4678,6 +4687,7 @@ class AgentV:
                     manuscript=rel,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
+                    producer_name=_producer_name,
                     secretary_judge=(judged[-1].get("judgment") if judged else None),
                     review_call=review_call,
                     review_pass=(int(judged[-1]["pass"]) if judged else None),

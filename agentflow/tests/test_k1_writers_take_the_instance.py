@@ -139,7 +139,10 @@ def test_c_the_e_report_carries_the_instance(tmp_path: pathlib.Path) -> None:
     rows = {row["path"]: row for row in _artifacts(st)
             if str(row.get("kind") or "") == "experiment-report"}
     assert rows[rel]["producer"] == "E", rows[rel]
-    assert rows[rel]["instance"] == "e1", rows[rel]
+    # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
+    # `instance` 这一格放绝对编码（台账号），名册名 / 召唤标签移到 `roster_name` 展示格。
+    assert rows[rel]["instance"] == "t-000123", rows[rel]
+    assert rows[rel]["roster_name"] == "e1", rows[rel]
     assert rows[rel]["task_id"] == "t-000123", rows[rel]
     # 反真空：不给身份 ⇒ 与改前逐字相同的两格（producer=E、instance 空）。
     got2 = ER.land_report(str(st.root), experiment_id="000001", claim=PROPOSITION,

@@ -71,15 +71,21 @@ def infer_reason_code(why: str, *, script_changed: bool) -> tuple[str, str]:
 
 
 def void_trail_for(*, row: Mapping[str, Any], reason_code: str, why: str,
-                   actor: str, at: str, code_hash_to: str) -> dict[str, str]:
-    """现算五格（纯函数，唯一实现；反真空判据把它打桩成空 ⇒ 专用写口必须拒）。"""
+                   actor: str, at: str, code_hash_to: str,
+                   actor_code: str = "") -> dict[str, str]:
+    """现算五格（纯函数，唯一实现；反真空判据把它打桩成空 ⇒ 专用写口必须拒）。
+
+    `voided_by` 是展示名（`AgentE.actor`），`voided_by_code` 是绝对编码
+    （2026-12-09 业主口径：识别产物归属实例要绝对编码）。没有号（直调 / 夹具）
+    ⇒ 不写 `voided_by_code`，不拿 actor 顶替。
+    """
     code = str(reason_code or "").strip()
     if code == S.VOID_REASON_CODE_CHANGED:
         reason = S.experiment_void_reason(code_hash_from=row.get("code_hash"),
                                           code_hash_to=code_hash_to)
     else:
         reason = str(why or "").strip()
-    return {
+    trail = {
         "status": S.EXPERIMENT_VOIDED,
         "voided_by": str(actor or "").strip(),
         "voided_at": str(at or "").strip(),
@@ -87,6 +93,9 @@ def void_trail_for(*, row: Mapping[str, Any], reason_code: str, why: str,
         "void_reason_code": code,
         "voided_code_to": str(code_hash_to or "").strip().lower(),
     }
+    if str(actor_code or "").strip():
+        trail["voided_by_code"] = str(actor_code).strip()
+    return trail
 
 
 def _missing_trail(trail: Mapping[str, Any]) -> list[str]:
@@ -199,7 +208,8 @@ class _VoidExperiment:
                         " 64 位 sha；先在盘上有一份脚本并在行上记下它的 `code_hash`")
             trail = void_trail_for(row=row, reason_code=code, why=why_text,
                                    actor=str(self.actor or ""), at=at,
-                                   code_hash_to=code_to)
+                                   code_hash_to=code_to,
+                                   actor_code=str(_RS.caller().get("task_id") or ""))
             missing = _missing_trail(trail)
             if missing:
                 # 反真空的落点：有人把现算摘掉（或返回空）时，这里必须拒，而不是写一行

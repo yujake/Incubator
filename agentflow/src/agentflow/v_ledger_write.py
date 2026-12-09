@@ -110,7 +110,7 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
            store: Any = None, proof_no: Any = None,
            object_sha256: Any = "", object_path: Any = "",
            manuscript: str = "",
-           producer_path: Any = "", producer_code: Any = "",
+           producer_path: Any = "", producer_code: Any = "", producer_name: Any = "",
            roster_role: Any = "",
            citation_gate: Mapping[str, Any] | None = None,
            secretary_judge: Mapping[str, Any] | None = None,
@@ -274,7 +274,21 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
     # ---- 产出方格（甲）：新行无条件写；老行读侧记 unknown（`producer_reading`）----
     row.update(_producer_cells(
         str(manuscript or producer_path or object_path or ""),
-        producer_code=producer_code, roster_role=roster_role))
+        producer_code=producer_code, roster_role=roster_role,
+        producer_name=producer_name))
+    # ---- 审者（V）的绝对编码（2026-12-09）------------------------------------
+    #
+    # `verifier` 只是展示名（`agent-V` / `agent-V-V2`）；判「这一签是不是本 task 的」
+    # 要用台账号。有 store 就现读（`identity.absolute_identity` 的唯一入口），读不到
+    # 就不写这一格 —— 不拿 verifier 字符串顶替编码。
+    try:
+        from . import ownership as _OWN
+
+        _rev = _OWN.cells(store, "V")
+        if _rev.get("code"):
+            row["reviewer_task_id"] = str(_rev["code"])
+    except Exception:  # noqa: BLE001 —— 身份入口坏了只少一格读数，不改这一行落盘
+        pass
     if str(review_scope or "").strip():
         #: 2026-11-17（系统计数）：这一趟的「审了几轮」是不是只有一轮。只在一处写
         #: （在册穷举型证据那一档：机械七项会审一次落一行，不是三轮）；条件写入 ⇒
