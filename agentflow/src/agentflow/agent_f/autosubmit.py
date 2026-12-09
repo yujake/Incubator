@@ -194,11 +194,12 @@ def auto_submit_signed(*, store: Any, root: Any, plan_id: str, stamp: str) -> di
 
     # ---- 找「F 自己那一行」（召唤号由运行期上下文挂上；直调时没有）---------
     #
-    # 号从唯一身份入口取（`identity.absolute_identity`：绝对编码，名册名只作展示）。
-    # 读不到就是没有号 —— 不拿 actor / 名册名顶上（那一档下面按 `no_task_row` 说清）。
+    # 号从唯一身份入口取。这里要的是动作级语义：「F 自己那一行」是这一趟的
+    # `tasks` 行（写 artifacts 的落点），所以显式读 `task_code` —— 不是实例级绝对编码
+    # `code`（同一实例跨 summon 不变），也不是名册名。
     from .. import identity as _ID
 
-    task_id = str(_ID.absolute_identity(store, "F", read_roster=False).get("code") or "")
+    task_id = str(_ID.absolute_identity(store, "F", read_roster=False).get("task_code") or "")
     out["task_id"] = task_id
     row: dict[str, Any] | None = None
     row_why = ""

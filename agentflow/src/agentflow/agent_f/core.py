@@ -948,7 +948,8 @@ class _Core:
         必须带 `task_id`。空号被当成"已解析"的后果是整份稿记不到任何一条 task 上。
 
         读数是对象级的一份：一旦解析到实例名，`self.actor` 也跟着折成实例级，
-        于是展示格用的是同一个字符串；判据键只认 `task_id`（`identity.same_task`）。
+        于是展示格用的是同一个字符串；判据键只认实例级绝对编码
+        （`instance_code`，`identity.same_task` 比它），`task_id` 只作记录格。
         """
         prev_task = str(self.identity.get("task_id") or "").strip()
         got = _IDENTITY.owner_for(self.store, "F", actor=str(self.actor or ""))
@@ -967,9 +968,18 @@ class _Core:
             if not fresh or fresh == str(got.get("task_id") or "").strip():
                 got["instance"] = prev_instance
                 got["actor"] = _IDENTITY.actor_for("F", prev_instance)
-        self.identity = dict(got)
         if got.get("attributed") and str(got.get("actor") or ""):
             self.actor = str(got["actor"])
+        # 实例级绝对编码（2026-12-10）：现读不到、而构造期快照里有 ⇒ 保留快照那一格。
+        # 与 `task_id` 的保留同一个道理：直调 / 夹具没有台账行，快照是那一层唯一读数；
+        # 生产路径现读总能读到（名册项自己的号），不需要这一步。
+        prev_code = str(self.identity.get("instance_code") or "").strip()
+        if not str(got.get("instance_code") or "").strip() and prev_code:
+            got = dict(got)
+            got["instance_code"] = prev_code
+            got["instance_checked"] = True
+            got["instance_source"] = "snapshot"
+        self.identity = dict(got)
         return dict(got)
 
     def _plan_owner(self) -> str:
@@ -991,15 +1001,25 @@ class _Core:
         """
         return str(self._refresh_identity().get("actor") or self.actor or "")
 
-    def _plan_owner_task(self) -> str:
-        """这一笔计划的绝对编码（`attack_plans.created_by_task`，归属判据的唯一键）。
+    def _plan_owner_code(self) -> str:
+        """这一笔计划的实例级绝对编码（`attack_plans.instance_code`，归属判据的唯一键）。
 
-        2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
-        `created_by` 是 `agent-F-<名册名>` 展示键，两个父各自名下的第二个 F 会逐字
-        相同（同名不同 task）；判"这条计划是不是我的"只认台账号。
+        2026-12-10 业主口径「所有说绝对编码的地方都不是任务号，而应该是实例级绝对
+        编码」：同一实例跨 summon / 唤醒拿到的是同一个码（名册项自己的号，
+        `identity.INSTANCE_CODE_SOURCE`），两个同名不同实例取值不同。
 
-        读不到号（直调 / 夹具 / 老工作区）⇒ 空串。空串不是"没有归属"，而是"判不了"：
-        读侧按 `identity.same_task` 的三态落 `unknown`，不拿 `created_by` 兜底。
+        `created_by` 是 `agent-F-<名册名>` 展示键，`created_by_task` 是"哪一趟写的"
+        记录格 —— 两者都不参与判定。
+
+        读不到码（直调 / 夹具 / 老工作区）⇒ 空串。空串不是"没有归属"，而是"判不了"：
+        读侧按 `identity.same_task` 的三态落 `unknown`，不拿 `created_by` / `task_id` 兜底。
+        """
+        return str(self._refresh_identity().get("instance_code") or "").strip()
+
+    def _plan_writer_task(self) -> str:
+        """这一趟动作的台账号（`created_by_task` 记录格：这一行是哪一趟写的）。
+
+        它不是归属判据键（见 :meth:`_plan_owner_code`）；只用于留痕与审计。
         """
         return str(self._refresh_identity().get("task_id") or "").strip()
 
@@ -1020,12 +1040,12 @@ class _Core:
     def _plan_scope(self) -> dict[str, Any]:
         """这一笔调用要不要按归属过滤（K3 的唯一分桶读数）。
 
-        返回 `{scoped, mine, owner_task, role, attributed, why}`：
+        返回 `{scoped, mine, owner_code, role, attributed, why}`：
 
         - 调用方是别的只读角色（D/G/H）⇒ 不过滤：他们要看的是"有哪些计划"，
           不是"我的计划"（`specs/d.py` 逐字授权）；`role` 从 `conductor.calling_as`
           那条挂点读（工具路径上每一笔都在那个上下文里）；
-        - 这一笔没有绝对编码（直调 / 脚本 / 单测）⇒ 不过滤，`why` 写明为什么 ——
+        - 这一笔没有实例级绝对编码（直调 / 脚本 / 单测）⇒ 不过滤，`why` 写明为什么 ——
           与 `identity` 的三态同一口径：读不到实例时不许假装自己是某一个；
         - 其余（F 的实例调用）⇒ 按 `mine` 过滤：推进 / 放弃 / 查看别人的计划一律受控拒。
         """
@@ -1036,54 +1056,59 @@ class _Core:
             role = str(_C.current_role() or "")
         except Exception:  # noqa: BLE001 —— 读不到调用方角色 ⇒ 按"没有角色挂点"处理
             role = ""
-        code = self._plan_owner_task()
+        code = self._plan_owner_code()
         attributed = bool(self.identity.get("attributed")) and bool(code)
         mine = code or str(self.actor or self.identity.get("actor") or "")
         if role and role in self.PLAN_READER_ROLES:
-            return {"scoped": False, "mine": mine, "owner_task": code, "role": role,
+            return {"scoped": False, "mine": mine, "owner_code": code, "role": role,
                     "attributed": attributed,
                     "why": (f"调用方是 {role}：只读角色可以查 F 的 plan"
                             "（`specs/d.py:254-267`），归属过滤不落在读口上")}
         if not attributed:
-            return {"scoped": False, "mine": mine, "owner_task": code, "role": role,
+            return {"scoped": False, "mine": mine, "owner_code": code, "role": role,
                     "attributed": False,
-                    "why": ("这一笔没有绝对编码（直调 / 脚本 / 单测）⇒ 不按归属过滤；"
-                            "写口仍受判据，归属读数在 `identity.conflict` 里")}
-        return {"scoped": True, "mine": mine, "owner_task": code, "role": role,
+                    "why": ("这一笔没有实例级绝对编码（直调 / 脚本 / 单测）⇒ 不按归属过滤；"
+                            "写口仍受判据，归属读数在 `identity.instance_why` 里")}
+        return {"scoped": True, "mine": mine, "owner_code": code, "role": role,
                 "attributed": True,
-                "why": f"按实例归属过滤：mine={mine!r}（绝对编码）"}
+                "why": f"按实例归属过滤：mine={mine!r}（实例级绝对编码）"}
 
     def _plan_owner_of(self, row: Any) -> dict[str, Any]:
-        """这一行计划归谁：`{checked, mine, owner, owner_task, state, owned, foreign, unowned, why}`。
+        """这一行计划归谁：`{checked, mine, owner_code, owner_task, state, owned,
+        foreign, unowned, why}`。
 
-        判据只有一条（2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用
-        绝对编码」）：读 `attack_plans.created_by_task` 与这一笔的 `task_id`，两号都
-        有才判 `same` / `foreign`。`created_by` 是展示格（`agent-F-<名册名>`），两个
-        父各自名下的第二个 F 逐字相同 —— 它不参与判定。
+        判据只有一条（2026-12-10 业主口径「所有说绝对编码的地方都不是任务号，而应该是
+        实例级绝对编码」）：读 `attack_plans.instance_code` 与这一笔的 `instance_code`，
+        两边都有码才判 `same` / `foreign`。`created_by` 是展示格，`created_by_task`
+        是"哪一趟写的"记录格 —— 两者都不参与判定。
 
-        老行没有 `created_by_task`（本次口径之前落的行）⇒ `state="unknown"`：
-        `owned=False, foreign=False`，`why` 明写"不拿 created_by 兜底"。这一档既不是
-        "我的"也不是"别人的"：`_require_own_plan` 只在 `foreign` 时受控拒（老计划仍
-        推得动，与改动前一致），但读数不会把"判不了"说成"就是我的"。
+        老行没有 `instance_code`（本次口径之前落的行，包括只带 `created_by_task` 的
+        行）⇒ `state="unknown"`：`owned=False, foreign=False`，`why` 明写"不拿
+        created_by / created_by_task 兜底"。这一档既不是"我的"也不是"别人的"：
+        `_require_own_plan` 只在 `foreign` 时受控拒（老计划仍推得动），但读数不会把
+        "判不了"说成"就是我的"。
 
-        角色桶 / 空 `created_by` 同理：没有绝对编码就没有归属判据，不退回去比名字。
+        角色桶 / 空 `created_by` 同理：没有实例级绝对编码就没有归属判据，不退回去比名字。
         """
         row_d = dict(row) if isinstance(row, Mapping) else {}
         owner_display = str(row_d.get("created_by") or "").strip()
+        owner_code = str(row_d.get("instance_code") or "").strip()
         owner_task = str(row_d.get("created_by_task") or "").strip()
-        mine_task = self._plan_owner_task()
-        state = _IDENTITY.same_task(owner_task, mine_task)
+        mine_code = self._plan_owner_code()
+        state = _IDENTITY.same_task(owner_code, mine_code)
         foreign = state == "foreign"
         unknown = state == "unknown"
         if unknown:
-            why = (f"created_by_task={owner_task!r}、我={mine_task!r}：有一边没有绝对编码"
-                   f" ⇒ 归属判不了（unknown）；不拿 created_by={owner_display!r} 兜底")
+            why = (f"instance_code={owner_code!r}、我={mine_code!r}：有一边没有"
+                   f"实例级绝对编码 ⇒ 归属判不了（unknown）；不拿 "
+                   f"created_by={owner_display!r} / created_by_task={owner_task!r} 兜底")
         elif foreign:
-            why = f"created_by_task={owner_task!r}，我={mine_task!r} ⇒ 别人的计划"
+            why = f"instance_code={owner_code!r}，我={mine_code!r} ⇒ 别人的计划"
         else:
-            why = f"created_by_task={owner_task!r} 就是我的台账号"
-        return {"checked": True, "mine": mine_task, "owner": owner_task,
-                "owner_task": owner_task, "owner_display": owner_display,
+            why = f"instance_code={owner_code!r} 就是我的实例编码"
+        return {"checked": True, "mine": mine_code, "owner": owner_code,
+                "owner_code": owner_code, "owner_task": owner_task,
+                "owner_display": owner_display,
                 "state": state, "owned": state == "same", "foreign": foreign,
                 "unowned": unknown, "unknown": unknown, "why": why}
 
@@ -1102,8 +1127,9 @@ class _Core:
             pid = str((dict(row) if isinstance(row, Mapping) else {}).get("plan_id") or "")
             raise PlanError(
                 f"拒绝{action}（{PLAN_NOT_YOURS}）：计划 {pid!r} 不属于你 —— "
-                f"created_by_task={got['owner_task']!r}"
-                f"（created_by={got['owner_display']!r}），你是 {scope['mine']!r}。"
+                f"instance_code={got['owner_code']!r}"
+                f"（created_by={got['owner_display']!r}，"
+                f"created_by_task={got['owner_task']!r}），你是 {scope['mine']!r}。"
                 "计划归立它的那个 F 实例：非属主推一轮会让它的 rounds / history / 子目标"
                 "状态与属主的读数打架（K3）；请推进自己的计划，或把建议交回属主 / 父 D"
             )
@@ -5304,11 +5330,12 @@ class _Core:
         if base is None:
             obj = self._validated_plan(row)
             payload = obj.to_dict()
-            # `created_by_task` 不是 `AttackPlan` 的 schema 字段（见 create_plan 的
-            # 落盘注释）；`to_dict()` 会把它丢掉 ⇒ 写回时从原行原样带回，否则推一轮
-            # 计划就把归属判据键抹掉，下一次读成 unknown。
-            if "created_by_task" in row:
-                payload["created_by_task"] = row["created_by_task"]
+            # `instance_code` / `created_by_task` 不是 `AttackPlan` 的 schema 字段（见
+            # create_plan 的落盘注释）；`to_dict()` 会把它们丢掉 ⇒ 写回时从原行原样
+            # 带回，否则推一轮计划就把归属判据键抹掉，下一次读成 unknown。
+            for key in ("instance_code", "created_by_task"):
+                if key in row:
+                    payload[key] = row[key]
             with self.store.tx("attack_plans", actor=self.actor, note=note) as tx:
                 tx.upsert("attack_plans", payload, note=note)
             return
@@ -5319,8 +5346,9 @@ class _Core:
                       else _merged_plan_round(fresh, dict(base), dict(row)))
             obj = self._validated_plan(target)
             payload = obj.to_dict()
-            if "created_by_task" in target:
-                payload["created_by_task"] = target["created_by_task"]
+            for key in ("instance_code", "created_by_task"):
+                if key in target:
+                    payload[key] = target[key]
             tx.upsert("attack_plans", payload, note=note)
 
 

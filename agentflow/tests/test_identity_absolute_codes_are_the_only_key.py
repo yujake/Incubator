@@ -20,6 +20,7 @@
 | d | 反真空：把同一条判据换回"比名册名 / actor" | c 的正控必红（两条 task 又互认） |
 | e | 没有台账号（直调 / 脚本） | `absolute_identity.code=""`、`checked=False`：名字不顶上；反真空：拿展示名当编码 ⇒ 同一现场读成 `same` |
 | f | 反真空（统一入口）：把 `absolute_identity` 打桩成不回号 | 收工提交拿不到 task 号 ⇒ 一份都提交不了（b 的闸是这一格承重的） |
+| g | 同一个名册项被重新 bind（地址变了） | 归属身份（出生号）不变；反真空：拿"当前 bind"当身份 ⇒ 两趟码不同、正控变红 |
 """
 from __future__ import annotations
 
@@ -87,9 +88,13 @@ def test_a_every_role_reads_the_same_absolute_code(tmp_path: pathlib.Path) -> No
     assert set(codes.values()) == {code}, codes
     for role, got in readings.items():
         assert got["checked"] is True, (role, got)
-        assert got["code_kind"] == "task_id", (role, got)
+        # 实例级绝对编码 = 名册项自己的号（这里每个实例只被 summon 过一次，出生号 = t2）。
+        assert got["code_kind"] == "roster_item", (role, got)
+        assert "first_task_id" in got["code_source"], (role, got)
         # 名册名只在 display 里，绝不进 code。
         assert got["code"] != got["display"]["roster_name"], (role, got)
+        # 动作级台账号是记录格，不是判据键；两者在这里恰好同值（首次 summon）。
+        assert got["task_code"] == code, (role, got)
     # 名册名确实是展示值（两条 F2 都叫 F2），但它不参与 code。
     assert readings["F"]["display"]["roster_name"] in ("", "F2"), readings["F"]
 
@@ -185,6 +190,53 @@ def test_e_without_a_task_id_the_name_is_not_promoted_to_code(
     assert "绝对编码" in got["why"], got["why"]
     # 反真空：拿展示名当编码 ⇒ 同一现场读成 same（正是要挡的那种兜底）。
     assert ID.same_task(got["display"]["instance"], "F2") == "same"
+
+
+# ============================================================ g：地址变、身份不变
+def test_g_rebinding_the_address_does_not_move_the_ownership_identity(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    """正控：同一个名册项被重新 bind（地址变了）⇒ 归属身份仍是出生号。
+
+    通信层与名册层不是同一个值（2026-12-10 业主核定）：归属身份用名册项的出生号
+    `first_task_id`（跨 summon / 唤醒不变）；通信寻址用当前 bind 的 `task_id`
+    （它是地址，不是身份）。这条把两层同时钉住：
+
+    - 地址：`resolve_down(owner, name)` 在重新 bind 前后给出不同的号；
+    - 身份：`absolute_identity(...).code` 两趟是同一个号。
+
+    反真空：把身份换成"当前 bind" ⇒ 两个 task 的码不同 ⇒ 这条正控当场变红。
+    """
+    env = _chain(tmp_path)
+    sec, st, owner = env["sec"], env["st"], env["p1"]
+    first = env["t2"]
+    name = env["names"][first]
+    address_before, why = sec.resolve_down(owner=owner, name=name)
+    assert address_before == first, (address_before, why)
+
+    # 同一个名册项再接一件活（reuse = 同一个实例）：地址换到新号。
+    later = _row(env["cond"], owner, "F", key="f-later")
+    got = sec.roster_add(owner=owner, role="F", task_id=later, brief="再接一件",
+                         reuse=name)
+    assert str(got.get("name") or "") == name, got
+    address_after, why2 = sec.resolve_down(owner=owner, name=name)
+    assert address_after == later and address_after != address_before, (address_after, why2)
+
+    code_before = str(ID.absolute_identity(st, "F", task_id=first).get("code") or "")
+    code_after = str(ID.absolute_identity(st, "F", task_id=later).get("code") or "")
+    assert code_before == code_after == first, (code_before, code_after)
+
+    # 反真空：把归属身份换成"当前 bind"（地址）⇒ 同一个实例的两趟码不再相等。
+    def _by_address(store, role, *, row, tasks_ok, tasks_why, tid, roster, chosen,
+                    read_roster):  # noqa: ANN001, ARG001
+        return {"instance_checked": True, "instance_code": str(tid),
+                "instance_source": "anti-vacuum:current-bind",
+                "instance_name": str(chosen), "instance_why": ""}
+
+    monkeypatch.setattr(ID, "_instance_code_fields", _by_address)
+    red_before = str(ID.absolute_identity(st, "F", task_id=first).get("code") or "")
+    red_after = str(ID.absolute_identity(st, "F", task_id=later).get("code") or "")
+    assert red_before != red_after, (
+        "把身份换回当前 bind 之后两趟仍相等 ⇒ 这条正控没有钉住「地址不是身份」")
 
 
 # ============================================================ f：反真空（统一入口）

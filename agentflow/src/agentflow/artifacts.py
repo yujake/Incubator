@@ -356,6 +356,7 @@ def record(
     identity_conflict: str = "",
     family: str = "",
     role: str = "",
+    instance_code: str = "",
 ) -> dict:
     """登记一条产物；返回写进去的那条记录。
 
@@ -371,10 +372,11 @@ def record(
     problem = producer_problem(producer)
     if problem:
         raise ArtifactError(problem)
-    # ---- 绝对编码（2026-12-09，业主口径「凡是要识别产物归属哪个实例的地方都要用
-    # 绝对编码」）：有台账号 ⇒ `task_id` 与 `instance` 两格都放绝对编码，调用方传进来的
-    # 名册名 / 召唤标签移到 `roster_name` 展示格。没有号（直调 / 外部脚本）⇒ 两格保持
-    # 调用方给的原样，`roster_name` 留空 —— 不拿名字冒充编码。
+    # ---- 绝对编码（2026-12-10 业主口径：「所有说绝对编码的地方都不是任务号，
+    # 而是实例级绝对编码」）：归属键另立一格 `instance_code`（实例级编码），
+    # `task_id` 与本版的 `instance` 仍是这一趟动作的记录 / 展示读数。
+    # 本函数只拿得到根目录、拿不到 store，所以调用方没显式给实例编码时这一格留空
+    # = 归属 unknown（不拿台账号顶成实例编码）。
     from . import ownership as _OWN
 
     _instance_in = str(instance or "").strip()
@@ -382,7 +384,8 @@ def record(
         None, str(role or "") or producer_role_of(producer),
         task_id=str(task_id or "").strip() or None,
         instance=_instance_in or None, actor=str(producer or ""))
-    _code = str(_cells.get("code") or "")
+    _code = str(_cells.get("task_code") or "").strip()
+    _instance_code = str(instance_code or _cells.get("instance_code") or "").strip()
     if _code:
         task_id = _code
         instance = _code
@@ -413,6 +416,10 @@ def record(
         #: `kind` 是数据契约里的一格，而 producer 是自由的外部名字。
         "kind_unknown": not kind_is_known(kind or "file"),
         "task_id": str(task_id or ""),
+        #: 实例级绝对编码（2026-12-10）：归属判定的唯一键。空串 = 这一份的写者
+        #: 实例判不了（老行 / 外部生产者 / 直调）⇒ 读侧记 unknown，不拿 `task_id`
+        #: 或 `instance` 兜底。
+        "instance_code": str(_instance_code or ""),
         # 本模块其余坏输入走 `ArtifactError`；这一格也只经 `_exit_code_of` 收成 int，
         # 不静默吞坏值。
         "exit_code": exit_code if exit_code is None else _exit_code_of(exit_code),

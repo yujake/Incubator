@@ -259,21 +259,22 @@ def state_of_manuscript(store: Any, rel: Any) -> dict[str, Any]:
                     why="没签、所属命题没退休 ⇒ 还能写", **base)
 
 
-def active_plans(store: Any, *, owner: Any = None, owner_task: Any = None,
+def active_plans(store: Any, *, owner: Any = None, owner_code: Any = None,
                  problem_key: Any = None) -> dict[str, Any]:
     """活跃计划集（K3/K4 的计数入口）：返回 `{checked, kind, total, active,
     ids, rows, unjudged, unattributed, checked_plans, why}`。
 
-    - `owner_task` 给了就只算绝对编码同桶的那些（并发上限的分桶口径）：两号都非空
-      只比号，两号都空落同一个"未归因"桶，一空一有不同桶（`ownership.same_bucket`）。
-      它优先于 `owner`；
+    - `owner_code` 给了就只算实例级绝对编码同桶的那些（并发上限的分桶口径）：
+      两码都非空只比码，两码都空落同一个"未归因"桶，一空一有不同桶
+      （`ownership.same_bucket`）。它优先于 `owner`；
     - `owner` 是兼容参数：只算 `created_by == owner` 的那些（老调用点 / 夹具）；
       新代码不许拿它当归属判据（那是展示名，两个父的第二个 F 会逐字相同）；
     - `problem_key` 给了就只看同一难题键；
     - `active` 是活跃条的读数（`ids` 与 `rows` 只含活跃行，顺序按 `plan_id`）；
     - `unjudged` 是「状态判不了」的那些行（`checked=False`），不进活跃集；
-    - `unattributed` 是「没有 `created_by_task` 的行」条数（老行）：给定 `owner_task`
-      时它们不随任何实例计数，单列出来，不折成"没有计划"；
+    - `unattributed` 是「没有 `instance_code` 的行」条数（老行，含只带
+      `created_by_task` 的那种）：给定 `owner_code` 时它们不随任何实例计数，
+      单列出来，不折成"没有计划"；
     - 台账读不出来 ⇒ `checked=False` + 空集（不是「一条活跃的都没有」）。
     """
     out: dict[str, Any] = {"checked": False, "kind": "plan", "total": 0, "active": 0,
@@ -285,17 +286,17 @@ def active_plans(store: Any, *, owner: Any = None, owner_task: Any = None,
         out["why"] = f"`attack_plans` 读不出来（{type(exc).__name__}: {exc}）⇒ 活跃集没查成"
         return out
     owner_text = "" if owner is None else str(owner)
-    task_text = None if owner_task is None else str(owner_task)
+    code_text = None if owner_code is None else str(owner_code)
     key_text = "" if problem_key is None else str(problem_key)
     from . import ownership as _OWN
     kept, unjudged = [], []
     considered = 0
     unattributed = 0
     for row in rows:
-        row_task = str(row.get("created_by_task") or "")
-        if task_text is not None:
-            if not _OWN.same_bucket(row_task, task_text):
-                if not row_task:
+        row_code = str(row.get("instance_code") or "")
+        if code_text is not None:
+            if not _OWN.same_bucket(row_code, code_text):
+                if not row_code:
                     unattributed += 1
                 continue
         elif owner_text and str(row.get("created_by") or "") != owner_text:
@@ -319,7 +320,7 @@ def active_plans(store: Any, *, owner: Any = None, owner_task: Any = None,
                why=(f"活跃计划 {len(kept)} 条（候选 {considered} 条）"
                     + (f"；状态判不了 {len(unjudged)} 条（未计入活跃集）"
                        if unjudged else "")
-                    + (f"；另有 {unattributed} 条没有绝对编码（老行），不随任何实例计数"
+                    + (f"；另有 {unattributed} 条没有实例级绝对编码（老行），不随任何实例计数"
                        if unattributed else "")))
     return out
 

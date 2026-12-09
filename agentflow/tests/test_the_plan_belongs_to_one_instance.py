@@ -23,6 +23,10 @@ history 行整段覆盖掉。
 | g | 负控：属主推进/放弃自己的计划照常；单实例建第 3 条活跃计划该拒 | —— |
 | h | 反真空：把归属判定打桩成恒真 ⇒ a / b 必红；把 `lifecycle.active_plans` 打桩成空 ⇒ d 必红 | —— |
 | i | 不占轮次的那两行（超预算修补轮 / 放弃行）的 `round` 不比已落的最大 `round` 小 ⇒ 属主推得动、也放弃得了（真机 lp-ball-8 的 plan 000001 现场：rounds=6 而 history 已到 round 7） | 改前写 `rounds` ⇒ schema 单调不减把整笔写回拒掉（`history[7].round=6 小于前一轮 7`） |
+| j | 同一实例跨两趟 summon（两个台账号、一个实例编码）⇒ 计划仍认「我的」（2026-12-10 要修的那条） | 改前按 `created_by_task` 判 ⇒ 第二趟 `plan_not_yours` |
+| k | 同名（名册名 / actor 逐字相同）不同实例 ⇒ 不互认、判重也分开 | 改前名字分不开这两条 |
+| l | 老行没有 `instance_code`（只带 `created_by_task` 也算）⇒ `unknown`，不拿记录格兜底 | —— |
+| m | 反真空：把归属键换回 `created_by_task` ⇒ j 变红 | —— |
 
 ## 边界
 
@@ -37,7 +41,7 @@ import multiprocessing as mp
 import pathlib
 import sys
 import time
-from typing import Any
+from typing import Any, Mapping
 
 import pytest
 
@@ -47,6 +51,7 @@ if str(_SRC) not in sys.path:
 
 from agentflow import agent_f as AF
 from agentflow import budget as BUDGET_REG
+from agentflow import identity as ID
 from agentflow import lifecycle as L
 from agentflow.store import Store
 
@@ -55,9 +60,15 @@ BUDGET = {"max_rounds": 3, "max_parallel_subgoals": 2,
 #: 两个实例的展示名（`agent-<role>-<名册名>`，与 `identity.actor_for` 同格式）。
 A = "agent-F-F1"
 B = "agent-F-F2"
-#: 两个实例的绝对编码（2026-12-09 业主口径：归属判据只认台账号）。
-TASK_A = "t-000101"
-TASK_B = "t-000102"
+#: 两个实例的实例级绝对编码（2026-12-10 业主口径：归属判据只认实例编码 ——
+#: 名册项自己的号，不是台账号）。夹具里直接给快照，不建真名册：这一份判的是
+#: 归属判定本身，实例编码的解析由 `tests/test_identity_absolute_codes_are_the_only_key.py`
+#: 与 `tests/test_rehearsal_f_plan_lifecycle.py` 在真名册上钉。
+INST_A = "t-000101"
+INST_B = "t-000102"
+#: 写计划那一趟的台账号（记录格 `created_by_task`，不参与归属判定）。
+TASK_A = "t-000201"
+TASK_B = "t-000202"
 
 
 def _ws(path: pathlib.Path) -> Store:
@@ -66,10 +77,13 @@ def _ws(path: pathlib.Path) -> Store:
     return st
 
 
-def _f(store: Store, actor: str, task_id: str = "") -> AF.AgentF:
-    """按「展示名 + 绝对编码」两格造一个 F（构造期快照；写盘前会再解析一次）。"""
+def _f(store: Store, actor: str, instance_code: str = "",
+       task_id: str = "") -> AF.AgentF:
+    """按「展示名 + 实例编码 + 动作号」造一个 F（构造期快照；写盘前会再解析一次）。"""
     ident = {"task_id": str(task_id or ""), "role": "F", "actor": actor,
-             "instance": actor.rsplit("-", 1)[-1], "attributed": bool(task_id)}
+             "instance": actor.rsplit("-", 1)[-1], "attributed": True,
+             "instance_code": str(instance_code or ""),
+             "instance_checked": bool(instance_code)}
     return AF.AgentF(store, config={"workspace_root": store.root}, actor=actor,
                      identity=ident)
 
@@ -85,8 +99,8 @@ def _sg(sid: str = "s1", **over: Any) -> dict[str, Any]:
     return row
 
 
-def _seed_plan(store: Store, *, owner: str, owner_task: str = "",
-               key: str = "PK-SEED", status: str = "open",
+def _seed_plan(store: Store, *, owner: str, instance_code: str = "",
+               created_by_task: str = "", key: str = "PK-SEED", status: str = "open",
                rounds: int = 0, budget: dict[str, int] | None = None,
                subgoals: list[dict[str, Any]] | None = None,
                history: list[dict[str, Any]] | None = None) -> str:
@@ -99,7 +113,8 @@ def _seed_plan(store: Store, *, owner: str, owner_task: str = "",
             "subgoals": [dict(s) for s in (subgoals if subgoals is not None else [_sg()])],
             "history": [dict(h) for h in (history or [])], "depth": 0,
             "best_partial": ("停下来时的最好部分结果" if status == "stalled" else ""),
-            "created_by": owner, "created_by_task": owner_task,
+            "created_by": owner, "instance_code": instance_code,
+            "created_by_task": created_by_task,
         })
     return pid
 
@@ -125,9 +140,9 @@ def test_a_a_foreign_instance_cannot_push_a_round_into_someone_elses_plan(
     `20:19:22` 由 t-000049 推到 stalled（seq 4150）。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A, owner_task=TASK_A, budget={**BUDGET, "max_rounds": 1}, rounds=1)
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A, budget={**BUDGET, "max_rounds": 1}, rounds=1)
 
-    f2 = _f(store, B, TASK_B)
+    f2 = _f(store, B, INST_B, TASK_B)
     with pytest.raises(AF.PlanError) as ei:
         f2.step(pid)
     assert "plan_not_yours" in str(ei.value), str(ei.value)
@@ -148,9 +163,9 @@ def test_b_a_foreign_instance_cannot_abandon_someone_elses_plan(
     （AUDIT-F：plan 000000 的 stalled 由非属主 t-000030 在 19:44:39 触发，seq 2600）。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A, owner_task=TASK_A)
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A)
 
-    f2 = _f(store, B, TASK_B)
+    f2 = _f(store, B, INST_B, TASK_B)
     with pytest.raises(AF.PlanError) as ei:
         f2.abandon_plan(pid, reason="不再需要", basis="夹具：不是我的计划")
     assert "plan_not_yours" in str(ei.value), str(ei.value)
@@ -168,7 +183,7 @@ def test_c_list_plans_only_lists_your_own_and_names_the_owner(
     改前红（逐字）：`f2.list_plans()["total"] == 2`（列全表，包含 F1 的那条）。
     """
     store = _ws(tmp_path)
-    f1, f2 = _f(store, A, TASK_A), _f(store, B, TASK_B)
+    f1, f2 = _f(store, A, INST_A, TASK_A), _f(store, B, INST_B, TASK_B)
     mine = str(_create(f1, "PK-C1")["plan_id"])
     theirs = str(_create(f2, "PK-C2")["plan_id"])
 
@@ -177,12 +192,14 @@ def test_c_list_plans_only_lists_your_own_and_names_the_owner(
     ids2 = [str(x.get("plan_id")) for x in view2["plans"]]
     assert ids2 == [theirs], (ids2, theirs, mine)
     assert [str(x.get("created_by")) for x in view2["plans"]] == [B], view2["plans"]
+    assert [str(x.get("instance_code")) for x in view2["plans"]] == [INST_B], view2["plans"]
     assert [str(x.get("created_by_task")) for x in view2["plans"]] == [TASK_B], view2["plans"]
     assert view2["total"] == 1, view2
 
     view1 = f1.list_plans()
     assert [str(x.get("plan_id")) for x in view1["plans"]] == [mine], view1
     assert [str(x.get("created_by")) for x in view1["plans"]] == [A], view1["plans"]
+    assert [str(x.get("instance_code")) for x in view1["plans"]] == [INST_A], view1["plans"]
     assert [str(x.get("created_by_task")) for x in view1["plans"]] == [TASK_A], view1["plans"]
 
     # `include_terminal=False` 仍只在自己名下（过滤与归属是两条判据，不能互相顶掉）。
@@ -205,7 +222,7 @@ def test_d_the_cap_counts_what_this_instance_is_pushing(
     这正是清单点名的「拒 A 时实际在推 3 条」。
     """
     store = _ws(tmp_path)
-    f1, f2 = _f(store, A, TASK_A), _f(store, B, TASK_B)
+    f1, f2 = _f(store, A, INST_A, TASK_A), _f(store, B, INST_B, TASK_B)
     a1 = str(_create(f1, "PK-D1")["plan_id"])
     a2 = str(_create(f1, "PK-D2")["plan_id"])
 
@@ -214,6 +231,7 @@ def test_d_the_cap_counts_what_this_instance_is_pushing(
     assert made_b.get("ok") is True and made_b.get("created") is True, made_b
     b1 = str(made_b["plan_id"])
     assert _row(store, b1)["created_by"] == B, _row(store, b1)
+    assert _row(store, b1)["instance_code"] == INST_B, _row(store, b1)
     assert _row(store, b1)["created_by_task"] == TASK_B, _row(store, b1)
 
     # A 的第 3 条：被拒，且拒信点名 A 自己那两条。
@@ -247,7 +265,8 @@ def _step_worker(root: str, plan_id: str, tag: str) -> None:
         agent = _AF.AgentF(
             st, config={"workspace_root": st.root}, actor="agent-F-F1",
             identity={"task_id": TASK_A, "role": "F", "actor": "agent-F-F1",
-                      "instance": "F1", "attributed": True})
+                      "instance": "F1", "attributed": True,
+                      "instance_code": INST_A, "instance_checked": True})
         (out_dir / f"{tag}.started").write_text("1", encoding="utf-8")
         got = agent.step(plan_id)
         report.update(ok=True, round=got.get("round"), status=got.get("status"))
@@ -277,7 +296,7 @@ def test_e_two_instances_pushing_one_round_each_keep_both_history_rows(
     两行都在、`rounds==2`。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A, owner_task=TASK_A, key="PK-E", subgoals=[_sg()])
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A, key="PK-E", subgoals=[_sg()])
 
     from filelock import FileLock
 
@@ -322,7 +341,7 @@ def test_f_a_pushed_round_carries_a_real_budget_reading(tmp_path: pathlib.Path) 
     """
     store = _ws(tmp_path)
     BUDGET_REG.write_initial(store.root, 5.0, by="test", note="K3 判据夹具")
-    f1 = _f(store, A, TASK_A)
+    f1 = _f(store, A, INST_A, TASK_A)
     pid = str(_create(f1, "PK-F")["plan_id"])
 
     out = f1.step(pid)
@@ -344,7 +363,7 @@ def test_g_the_owner_can_still_push_and_abandon_its_own_plan(
     这一条防的是「把归属判据写成谁都推不动」：它必须与 a/b 同时成立。
     """
     store = _ws(tmp_path)
-    f1 = _f(store, A, TASK_A)
+    f1 = _f(store, A, INST_A, TASK_A)
     p1 = str(_create(f1, "PK-G1")["plan_id"])
     p2 = str(_create(f1, "PK-G2")["plan_id"])
 
@@ -373,12 +392,15 @@ def test_h_stubbing_the_owner_check_or_the_active_set_turns_a_b_d_red(
        （d 的绿只能来自那个活跃集读数）。
     """
     store = _ws(tmp_path)
-    pid = _seed_plan(store, owner=A, owner_task=TASK_A)
-    f2 = _f(store, B, TASK_B)
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A)
+    f2 = _f(store, B, INST_B, TASK_B)
 
     def _always_mine(self: AF.AgentF, row: Any) -> dict:  # noqa: ANN001, ARG001
         return {"checked": True, "mine": str(self.actor or ""),
                 "owner": str((row or {}).get("created_by") or ""),
+                "owner_code": str((row or {}).get("instance_code") or ""),
+                "owner_task": str((row or {}).get("created_by_task") or ""),
+                "owner_display": str((row or {}).get("created_by") or ""),
                 "owned": True, "foreign": False, "unowned": False,
                 "why": "反真空：归属判定被打桩成恒真"}
 
@@ -389,7 +411,7 @@ def test_h_stubbing_the_owner_check_or_the_active_set_turns_a_b_d_red(
 
     # ② 活跃集打桩成空 ⇒ 第 3 条建得出来（d 的绿来自 `lifecycle.active_plans`）。
     store2 = _ws(tmp_path / "cap")
-    f1 = _f(store2, A, TASK_A)
+    f1 = _f(store2, A, INST_A, TASK_A)
     _create(f1, "PK-H1")
     _create(f1, "PK-H2")
     monkeypatch.setattr(
@@ -426,13 +448,13 @@ def test_i_rows_that_do_not_take_a_round_still_advance_the_round_counter(
          "detail": "夹具：停止行（round = rounds + 1）", "evidence": [],
          "at": "2026-11-18T20:08:02+08:00"},
     ]
-    pid = _seed_plan(store, owner=A, owner_task=TASK_A, key="PK-I", status="attacking", rounds=3,
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A, key="PK-I", status="attacking", rounds=3,
                      budget={**BUDGET, "max_rounds": 3},
                      subgoals=[_sg("s1"), _sg("s2")], history=hist)
     # 稿没签 ⇒ 不许判 stalled：这一轮才落成「超预算修补轮」（`_finish_gate` 不是本条的判据）。
     monkeypatch.setattr(AF.AgentF, "_finish_gate",
                         lambda self, row: {"finished": False, "why": "夹具：稿没签"})
-    f1 = _f(store, A, TASK_A)
+    f1 = _f(store, A, INST_A, TASK_A)
 
     out = f1.step(pid)
     assert out.get("plan_id") == pid, out
@@ -448,6 +470,116 @@ def test_i_rows_that_do_not_take_a_round_still_advance_the_round_counter(
     rounds_now = [int(h.get("round") or 0) for h in (row.get("history") or [])]
     assert rounds_now == sorted(rounds_now), ("放弃行的 round 落在了前面", rounds_now)
     assert str((row.get("history") or [])[-1].get("action")) == "abandon", row
+
+
+# ============================================================ 实例级绝对编码（2026-12-10）
+#
+# 业主口径：「口径中所有说绝对编码的地方都不是任务号，而应该是实例级绝对编码」。
+# 下面四条成对钉住：同一实例跨两趟仍认「我的」（正控，这是本次要修的）、同名不同
+# 实例不互认、老行无实例码 ⇒ unknown、把键换回 `created_by_task` ⇒ 第一条变红。
+
+#: 第二个实例的展示名与第一个逐字相同（两个父各自的第二个 F 都叫 F2）。
+SAME_NAME = "agent-F-F2"
+
+
+def test_j_the_same_instance_across_two_summons_still_owns_its_plan(
+        tmp_path: pathlib.Path) -> None:
+    """j 判据（正控，本次要修的那条）：同一实例换了台账号，计划仍认「我的」。
+
+    改前红（逐字）：`plan_not_yours` —— 归属键是 `created_by_task`，而 summon 每次
+    动作都新开一条 task ⇒ 第二趟读到的码与计划行上的码不等，被判成「别人的」。
+    真机会话原话就是这个细码；彩排 `rehearsal_f` 的 t-000007/t-000012 同型。
+    """
+    store = _ws(tmp_path)
+    # 第一趟：实例 INST_A 在 TASK_A 这一趟里立计划。
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A,
+                     key="PK-J")
+    # 第二趟：同一个实例 INST_A，但台账号换了（`created_by_task` 会变）。
+    again = _f(store, A, INST_A, "t-000299")
+    got = again.step(pid)
+    assert got.get("plan_id") == pid, got
+    row = _row(store, pid)
+    assert row["instance_code"] == INST_A, row
+    assert row["created_by_task"] == TASK_A, (
+        "记录格不该被第二趟改写：它记的是「哪一趟写的」，不是归属", row)
+
+
+def test_k_the_same_display_name_on_two_instances_is_not_mutual_recognition(
+        tmp_path: pathlib.Path) -> None:
+    """k 判据（反真空）：名册名与 actor 逐字相同、实例编码不同 ⇒ 不互认。
+
+    两个父各自名下的第二个 F 都叫 `F2`：只比名字的话它们会互认（这正是真机
+    `temp/probe-duplicate-reviewer/REPORT.md` 的同型现场）。归属判定只比
+    `instance_code`，所以第二个实例推不动、也判不了重。
+    """
+    store = _ws(tmp_path)
+    f2a = _f(store, SAME_NAME, "t-000301", "t-000401")
+    f2b = _f(store, SAME_NAME, "t-000302", "t-000402")
+    made = f2a.create_plan("难题", "PK-K", subgoals=[_sg()], budget=dict(BUDGET))
+    pid = str(made["plan_id"])
+    assert _row(store, pid)["instance_code"] == "t-000301", _row(store, pid)
+    assert _row(store, pid)["created_by"] == SAME_NAME, _row(store, pid)
+
+    with pytest.raises(AF.PlanError) as ei:
+        f2b.step(pid)
+    assert "plan_not_yours" in str(ei.value), str(ei.value)
+    # 判重也分开：同名实例用同一个 problem_key 另立一条。
+    other = f2b.create_plan("难题（同名另一实例）", "PK-K", subgoals=[_sg()],
+                           budget=dict(BUDGET))
+    assert other.get("created") is True and str(other["plan_id"]) != pid, other
+    # 反真空的那一半：把编码换回名字 ⇒ 两个实例互认（这里当场证明名字分不开）。
+    assert ID.same_task("t-000301", "t-000302") == "foreign"
+    assert ID.same_task(SAME_NAME, SAME_NAME) == "same"
+
+
+def test_l_a_legacy_row_without_instance_code_is_unknown(
+        tmp_path: pathlib.Path) -> None:
+    """l 判据（兼容边界）：老行没有 `instance_code` ⇒ unknown，不拿记录格兜底。
+
+    老行包括只带 `created_by_task` 的那种（2026-12-09 那批落的行）：记录格说的是
+    「哪一趟写的」，不是「哪个实例」。这一档既不是「我的」也不是「别人的」——
+    `_require_own_plan` 只在 `foreign` 时拒（老计划仍推得动），读数写 unknown。
+    """
+    store = _ws(tmp_path)
+    pid = _seed_plan(store, owner=A, instance_code="", created_by_task=TASK_A, key="PK-L")
+    f1 = _f(store, A, INST_A, TASK_A)
+    got = f1._plan_owner_of(_row(store, pid))
+    assert got["state"] == "unknown", got
+    assert got["owned"] is False and got["foreign"] is False, got
+    assert "不拿" in got["why"] and "created_by_task" in got["why"], got["why"]
+    # unknown 不是 foreign：老计划仍推得动（与改动前的兼容边界一致）。
+    assert f1.step(pid).get("plan_id") == pid
+
+
+def test_m_anti_vacuum_switching_the_key_back_to_created_by_task_turns_j_red(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """m 判据（反真空）：把归属键换回 `created_by_task` ⇒ j 的正控当场变红。
+
+    只有这样才能证明 j 的绿来自「用实例编码」，而不是来自「第二趟恰好也能推」。
+    """
+    store = _ws(tmp_path)
+    pid = _seed_plan(store, owner=A, instance_code=INST_A, created_by_task=TASK_A,
+                     key="PK-M")
+
+    def _by_task(self: AF.AgentF, row: Any) -> dict:
+        row_d = dict(row) if isinstance(row, Mapping) else {}
+        owner_task = str(row_d.get("created_by_task") or "").strip()
+        mine_task = self._plan_writer_task()
+        state = ID.same_task(owner_task, mine_task)
+        return {"checked": True, "mine": mine_task, "owner": owner_task,
+                "owner_code": str(row_d.get("instance_code") or ""),
+                "owner_task": owner_task,
+                "owner_display": str(row_d.get("created_by") or ""),
+                "state": state, "owned": state == "same",
+                "foreign": state == "foreign", "unowned": state == "unknown",
+                "unknown": state == "unknown",
+                "why": "反真空：归属键换回 created_by_task"}
+
+    monkeypatch.setattr(AF.AgentF, "_plan_owner_of", _by_task)
+    again = _f(store, A, INST_A, "t-000299")
+    with pytest.raises(AF.PlanError) as ei:
+        again.step(pid)
+    assert "plan_not_yours" in str(ei.value), str(ei.value)
 
 
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用

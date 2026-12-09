@@ -39,16 +39,37 @@ from . import identity as _ID
 
 #: 一行上「绝对编码」可能住的那几格（按优先级）。
 #:
-#: 只有这几格算归属；`instance` / `owner_instance` / `roster_name` / `producer` /
-#: `created_by` 都是展示名，故意不在这里 —— 它们进 `CODE_KEYS` 的那一刻，
-#: 「两个父的第二个 F 都叫 F2」就重新变成互认。
+#: 2026-12-10 业主口径：「口径中所有说绝对编码的地方都不是任务号，而应该是实例级
+#: 绝对编码」。所以这里只收实例级编码格：`instance_code`（本版唯一写格）以及
+#: 各表将来可能分开记的 `*_instance_code`。
+#:
+#: 旧的动作级格（`created_by_task` / `owner_task` / `task_id` / `producer_task_id` /
+#: `reviewer_task_id` / `writer_task_id`）不在这里：它们是"这一笔是哪一趟写的"
+#: 记录格，不参与归属判定。老行没有 `instance_code` ⇒ :func:`row_cells` 给
+#: `code=""`（unknown），不拿记录格兜底。
+#:
+#: `instance` / `owner_instance` / `roster_name` / `producer` / `created_by` 都是展示名，
+#: 故意不在这里 —— 它们进 `CODE_KEYS` 的那一刻，「两个父的第二个 F 都叫 F2」就重新
+#: 变成互认。
 CODE_KEYS: tuple[str, ...] = (
-    "owner_task",        # experiments / documents / dependencies（行级归属）
-    "created_by_task",   # attack_plans（计划行的立者）
-    "task_id",           # ARTIFACTS.jsonl / manuscript-claims.json
-    "producer_task_id",  # 验证行的产出方（V 台账的父 task）
-    "reviewer_task_id",  # 审的人（V 台账 / reviewed_by）
-    "writer_task_id",    # 写的人（若单独记了一格）
+    "instance_code",           # 本版写格：计划 / 产物 / 归属行共用
+    "owner_instance_code",     # experiments / documents / dependencies（若分开记）
+    "producer_instance_code",  # 产物台账（若分开记）
+    "reviewer_instance_code",  # 审校（若分开记）
+    "writer_instance_code",    # 写者（若分开记）
+)
+
+#: 动作级记录格（只许读来展示 / 记账，不许参与归属判定）。
+#:
+#: 留成一份显式清单是为了让"哪些格是记录、哪些格是判据"在代码里也看得见：
+#: 有人拿 `created_by_task` 判"我的"时，会先撞上这段注释与 `CODE_KEYS` 的缺席。
+RECORD_KEYS: tuple[str, ...] = (
+    "created_by_task",   # attack_plans：哪一趟写了这一行（记录，不判归属）
+    "owner_task",        # experiments / documents / dependencies：同上
+    "task_id",           # ARTIFACTS.jsonl / manuscript-claims.json：同上
+    "producer_task_id",  # V 台账的产出方那一趟
+    "reviewer_task_id",  # 审校那一趟
+    "writer_task_id",    # 写稿那一趟
     "reviewed_by_task",  # 兼容：老读数里可能用过的名字
 )
 
@@ -61,23 +82,30 @@ NAME_KEYS: tuple[str, ...] = (
 
 def cells(store: Any = None, role: Any = "", *, task_id: Any = None,
           instance: Any = None, actor: Any = "") -> dict[str, Any]:
-    """「这一笔是谁」的绝对编码读数（所有写口共用这一处）。
+    """「这一笔是谁」的读数（所有写口共用这一处）。
 
-    返回 `{checked, code, task_id, actor, instance, roster_name, identity_conflict, why}`：
+    返回 `{checked, code, instance_code, task_code, task_id, actor, instance,
+    roster_name, identity_conflict, why}`：
 
-    - `code` / `task_id`：绝对编码（本版 = 台账号）；
-    - `instance`：绝对编码（新口径；改前这里放的是名册名）；
-    - `roster_name`：名册名 / 召唤标签，只作展示；
+    - `code` / `instance_code`：实例级绝对编码（名册项自己的号，见
+      `identity.INSTANCE_CODE_SOURCE`）。它是归属判定的唯一键；
+    - `task_code` / `task_id`：这一趟动作的台账号 —— 记录格（"哪一趟写的"），
+      不参与归属判定；
+    - `instance`：与 `code` 同值（兼容既有读者）；`roster_name`：名册名 / 召唤标签，
+      只作展示；
     - `actor`：`agent-<角色>-<展示名>`，只作展示（`identity.actor_for` 的一处格式）。
     """
     got = _ID.absolute_identity(store, role, task_id=task_id, instance=instance,
                                 actor=actor)
     disp = dict(got.get("display") or {})
     code = str(got.get("code") or "").strip()
+    task_code = str(got.get("task_code") or "").strip()
     return {
         "checked": bool(got.get("checked")),
         "code": code,
-        "task_id": code,
+        "instance_code": code,
+        "task_code": task_code,
+        "task_id": task_code,
         "actor": str(disp.get("actor") or ""),
         "instance": code,
         "roster_name": str(disp.get("instance") or ""),

@@ -10,11 +10,11 @@ class _ListPlans:
 
         ## 归属（K3 + 绝对编码）：只列自己名下
 
-        F 的实例调用只列 `created_by_task` 是自己（或没有绝对编码、判不了）的那些；
+        F 的实例调用只列 `instance_code` 是自己（或没有实例级绝对编码、判不了）的那些；
         D/G/H 的读口与"没有实例身份"的直调不收窄（`specs/d.py:254-267`）。每条都显式带
-        `created_by`（展示名）与 `created_by_task`（绝对编码），`reason` 里写明"过滤前有
-        几条" —— 收窄了哪一档不许只体现在条数上。老行没有 `created_by_task` ⇒ 按
-        `unknown` 留在清单里（不拿 `created_by` 兜底判成别人的）。
+        `created_by`（展示名）与 `instance_code`（实例级绝对编码），`reason` 里写明"过滤前有
+        几条" —— 收窄了哪一档不许只体现在条数上。老行没有 `instance_code` ⇒ 按
+        `unknown` 留在清单里（不拿 `created_by` / `created_by_task` 兜底判成谁的）。
         
         ## 为什么参数收 `None`，以及为什么 `None` 必须等于 `True`
         
@@ -35,7 +35,7 @@ class _ListPlans:
         # 改前列的是全表（`total` = 盘上所有计划），于是两个 F 各读一次会看到同一份
         # 清单，"这条计划是谁的"只能靠 `created_by` 自己去猜 —— 而它连这一格都不给。
         # 过滤判据只有一份（`_plan_scope` + `_plan_owner_of`）：
-        #   · F 的实例调用 ⇒ 只留 `created_by_task` 是我（或没有绝对编码、判不了）的；
+        #   · F 的实例调用 ⇒ 只留 `instance_code` 是我（或没有实例级绝对编码、判不了）的；
         #   · D/G/H 那个读口与"没有实例身份"的直调 ⇒ 不收窄（`specs/d.py:254-267`）。
         scope = self._plan_scope()
         all_total = len(rows)
@@ -59,8 +59,10 @@ class _ListPlans:
                     "max_rounds": (r.get("budget") or {}).get("max_rounds"),
                     "subgoals": len(r.get("subgoals") or []),
                     "depth": r.get("depth"),
-                    # 归属（K3）：展示名与绝对编码两格都给 —— 读者不必再猜"这是谁的"。
+                    # 归属（K3）：展示名、记录格、实例级绝对编码三格都给 ——
+                    # 读者不必再猜"这是谁的"，也不会拿记录格当判据。
                     "created_by": r.get("created_by"),
+                    "instance_code": r.get("instance_code"),
                     "created_by_task": r.get("created_by_task"),
                 }
                 for r in rows

@@ -78,11 +78,11 @@ _TASK_CODES: dict[str, str] = {}
 
 
 def _task_code(actor: str) -> str:
-    """每个 actor 一个稳定的台账号（2026-12-09 起计划归属只认绝对编码）。
+    """每个 actor 一个稳定的实例级绝对编码（2026-12-10 起计划归属只认它）。
 
     这些用例在同一个 store 里造多个互不相干的 F；改前按 `created_by`（actor）
-    分桶，现在按 `created_by_task` 分桶。同一个 actor 固定同一个号，不同 actor
-    固定不同号 —— 判据要测的仍然是原来那件事。
+    分桶，后来按 `created_by_task`，现在按 `instance_code`（实例出生号）分桶。
+    同一个 actor 固定同一个码，不同 actor 固定不同码 —— 判据要测的仍然是原来那件事。
     """
     name = str(actor or "agent-F")
     if name not in _TASK_CODES:
@@ -92,16 +92,17 @@ def _task_code(actor: str) -> str:
 
 def _f(store: Store, llm=None, *, budget_reading=None, actor: str = "agent-F",
        **cfg) -> AgentF:
-    """造一个 F。`actor` 是展示名；`created_by_task` 由 `_task_code` 给出。
+    """造一个 F。`actor` 是展示名；`instance_code` 由 `_task_code` 给出。
 
     这里显式给：本文件有几处用例要在同一个 store 里造两条以上计划，而业主
-    2026-11-13 的并发上限是"一个 F 在推的计划 ≤2 条"（现在按绝对编码分桶）。
+    2026-11-13 的并发上限是"一个 F 在推的计划 ≤2 条"（现在按实例级绝对编码分桶）。
     给每个不相干的子用例一个不同的 actor，等于"它们是不同的 F"——判据要测的
     仍是原来那一件事，没有放宽任何断言。
     """
     task = _task_code(actor)
     ident = {"task_id": task, "role": "F", "actor": actor,
-             "instance": actor.rsplit("-", 1)[-1], "attributed": True}
+             "instance": actor.rsplit("-", 1)[-1], "attributed": True,
+             "instance_code": task, "instance_checked": True}
     return AgentF(store, config={"workspace_root": store.root, **cfg}, llm=llm,
                   budget_reading=budget_reading, actor=actor, identity=ident)
 
@@ -753,7 +754,8 @@ def test_p09_the_reading_keys_are_on_every_return_path(store: Store):
                    llm=llm, budget_reading=kw.pop("reading", None),
                    actor=actor,
                    identity={"task_id": task, "role": "F", "actor": actor,
-                             "instance": tag, "attributed": True})
+                             "instance": tag, "attributed": True,
+                             "instance_code": task, "instance_checked": True})
         out = f.step(_new_plan(f, key=f"PK-KEYS-{tag}", **kw))
         assert keys <= set(out), (tag, sorted(set(out)))
         seen.append(tag)

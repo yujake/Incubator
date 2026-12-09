@@ -181,13 +181,15 @@ def test_the_incomplete_budget_refusal_is_visible_as_a_refusal(store):
     assert good.outcome == "ok", (good.status, good.outcome, good.refusal_reason)
     assert len(store.rows("attack_plans")) == 1
 
-    # 判重按绝对编码（2026-12-09）：两次 summon 是两个台账号，等于两条不同的 task；
-    # 这里用第一条计划自己的台账号再现"同一趟里重复立项"（判据要测的是幂等本身）。
+    # 判重按实例级绝对编码（2026-12-10）：同一实例跨 summon 仍是同一个码；
+    # 这里用第一条计划自己的实例编码再现"同一实例里重复立项"（判据要测的是幂等本身）。
     row = store.rows("attack_plans")[0]
     same_task = AgentF(store, actor=str(row.get("created_by") or "agent-F"),
                        identity={"task_id": str(row.get("created_by_task") or ""),
                                  "role": "F", "actor": str(row.get("created_by") or ""),
-                                 "attributed": True})
+                                 "attributed": True,
+                                 "instance_code": str(row.get("instance_code") or ""),
+                                 "instance_checked": True})
     again = same_task.create_plan("难题丁", "PK-D",
                                   budget={"max_rounds": 6, "max_parallel_subgoals": 2,
                                           "max_persist_attempts": 2, "max_depth": 2})

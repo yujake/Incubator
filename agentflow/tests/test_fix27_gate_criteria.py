@@ -67,6 +67,9 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 断言只钉 sha256：内容变了才是"被动过"的硬读数；`mtime_ns` 只作证据留在报告里
 #: （不参与断言 —— 一次 `git checkout` 就会把 mtime 改成检出时刻，拿它做判据会在别人的
 #: 干净检出上假红）。
+#: 2026-12-10 p371：`agent_f/core.py` 的计划归属读数改按实例级绝对编码（业主口径
+#: 「所有说绝对编码的地方都不是任务号，而应该是实例级绝对编码」）⇒ 官方 `--write`
+#: 重冻 `f_prompt_literals.json`（3622 → 3636 条），这一格按现值重钉（其余七份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
             1796796685902787600,
@@ -78,8 +81,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796832505642440300,
         "31c6f0f6e1ca005139236b1862dad45a93cf2f6f42cd93902631e88f7e40301c"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796835514741070400,
-        "9ba1cd735f5481cba17ecb1eb56e0d324d3e9e43c6aec2e85797b67dbb11188b"),
+        1796859781719139600,
+        "bb2c66f91b50bd323b25f00684cb9e3658407e9f7bde6206d17ccf1d3fef1684"),
     "tests/test_agent_surface_snapshot.py": (
         1792851454293233900,
         "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),

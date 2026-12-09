@@ -66,7 +66,7 @@ class _CreatePlan:
         
         1. 预算必须完整（`check_budget`），不完整就拒绝创建 ——`budget=None` 表示"没给"，此时用本次运行的默认预算（`DEFAULT_BUDGET`，
         可用构造 config 按维度覆盖，见 `_default_budget`）；显式给了一个缺键的 dict 则是"给了但不完整"，拒绝（返回 `created=False`，
-        不写库）。这两种情况必须分开，否则"我们忘了配预算"会被默认值掩盖。 2. 同一 `problem_key` 在你名下已有未终结的计划 ⇒ 不新建，返回已存在的`plan_id`（判重按 `(created_by_task, problem_key)`，K3 + 绝对编码口径）。
+        不写库）。这两种情况必须分开，否则"我们忘了配预算"会被默认值掩盖。 2. 同一 `problem_key` 在你名下已有未终结的计划 ⇒ 不新建，返回已存在的`plan_id`（判重按 `(instance_code, problem_key)`，K3 + 实例级绝对编码口径）。
         理由：攻坚是多轮的，而"再立一个项"这个动作看起来无害，实际会让同一个难题被并行地攻两遍，两边的 history 各自长，谁也看不到对方已经证否的路径。 3. 子目标必须能
         被 `AttackPlan.validate` 接受 —— 所以在事务外先建行并`validate()`，非法就当场抛，绝不把非法行交给事务。
         """
@@ -77,10 +77,13 @@ class _CreatePlan:
         # 2026-11-18（FP-08/FP-04）：它也在所有回执里交出去（成功 / 判重 / 被拒四支
         # 键集合逐字相同），占位放在预算闸之前 —— 预算不完整那一支同样要说清"这是谁的"。
         owner = self._plan_owner()
-        # 归属判据键（2026-12-09 业主口径）：`owner` 是展示名，`owner_task` 才是
-        # `created_by_task` 落的绝对编码。判重与并发上限都按它分桶；读不到号时退回
-        # "未归因"桶（`ownership.same_bucket`），不拿 `created_by` 当第二套判据。
-        owner_task = self._plan_owner_task()
+        # 归属判据键（2026-12-10 业主口径）：`owner` 是展示名，`owner_code` 是
+        # 实例级绝对编码（`attack_plans.instance_code`：名册项自己的号，同一实例
+        # 跨 summon / 唤醒不变）。判重与并发上限都按它分桶；读不到码时退回"未归因"桶
+        # （`ownership.same_bucket`），不拿 `created_by` / 台账号当第二套判据。
+        owner_code = self._plan_owner_code()
+        # `created_by_task` 只是记录格（这一行是哪一趟写的），不参与归属判定。
+        writer_task = self._plan_writer_task()
         chk = AT.check_budget(dict(budget) if budget is not None else dict(default_budget))
         if not chk["complete"]:
             # 走「统一的拒绝形态」（`refusals.refuse`）：这一支是拒绝，而它此前只给
@@ -116,13 +119,13 @@ class _CreatePlan:
         existing = None
         from .. import ownership as _OWN
         for r in self.store.rows("attack_plans"):
-            # 判重按 `(owner_task, problem_key)`（K3 + 2026-12-09 绝对编码口径）：一条
-            # 计划归立它的那个 F 实例。`created_by`（agent-F-<名册名>）两个实例可能
-            # 逐字相同，不参与判重；老行没有 `created_by_task` ⇒ 落"未归因"桶
-            # （`ownership.same_bucket` 的兼容分支），有号的行不与无号的行互认。
-            row_task = str(r.get("created_by_task") or "").strip()
+            # 判重按 `(owner_code, problem_key)`（K3 + 2026-12-10 实例级绝对编码口径）：
+            # 一条计划归立它的那个 F 实例。`created_by`（agent-F-<名册名>）两个实例可能
+            # 逐字相同；`created_by_task` 是记录格。老行没有 `instance_code` ⇒ 落
+            # "未归因"桶（`ownership.same_bucket` 的兼容分支），有码的行不与无码的行互认。
+            row_code = str(r.get("instance_code") or "").strip()
             if (str(r.get("problem_key")) == str(problem_key)
-                    and _OWN.same_bucket(row_task, owner_task)
+                    and _OWN.same_bucket(row_code, owner_code)
                     and L.plan_is_active(r)):
                 existing = r
                 break
@@ -161,10 +164,10 @@ class _CreatePlan:
         # 它不开新计划 ⇒ 不吃这个上限；而上限只拦新开 plan，不拦推进已有 plan
         # （推进走 `step`，与这里无关）。
         #
-        # 分桶键是 `created_by_task`（绝对编码，见 `AgentF._plan_owner_task`）：业主的
-        # 口径是"一个 F 开了多 plan"，按全体计数会把"按研究方向开多个 F"（同一批裁定的
-        # R1）误拦成超限。归因读不到时退回"未归因"桶，读数里看得出来（`created_by_task`
-        # 逐字可比）；有号的行不与无号的行同桶（`ownership.same_bucket`）。
+        # 分桶键是 `instance_code`（实例级绝对编码，见 `AgentF._plan_owner_code`）：
+        # 业主的口径是"一个 F 开了多 plan"，按全体计数会把"按研究方向开多个 F"（同一
+        # 批裁定的 R1）误拦成超限。归因读不到时退回"未归因"桶，读数里看得出来
+        # （`unattributed`）；有码的行不与无码的行同桶（`ownership.same_bucket`）。
         #
         # K3 之后这个桶与"我在推的"是同一个集合：`step` / `abandon_plan` 已经拒推/拒放弃
         # 别人的计划（`_require_own_plan`）⇒ 我不可能再推着一条不在自己桶里的活跃计划。
@@ -174,7 +177,7 @@ class _CreatePlan:
         # 「在推的计划」只有一份判据：`lifecycle.active_plans`（三态里的活跃集）。
         # 改前这里是 `status not in PLAN_CAP_TERMINAL_STATUSES` —— 与判重那一份名单
         # 逐字相同的第二份副本；K3/K4 也会问同一个问题，所以只留这一处。
-        live_reading = L.active_plans(self.store, owner_task=owner_task)
+        live_reading = L.active_plans(self.store, owner_code=owner_code)
         if not live_reading.get("checked"):
             raise PlanError(
                 "判不了你名下在推的计划 ⇒ 不立项（判不了 ≠ 没有上限）："
@@ -310,12 +313,14 @@ class _CreatePlan:
                     "非法计划不许落库：落进去之后每一轮 step 都会在同一个坏行上再炸一次"
                 ) from e
             payload = row.to_dict()
-            # 绝对编码（2026-12-09 业主口径）：`created_by` 是 actor 展示名，
-            # `created_by_task` 才是归属判据键。`AttackPlan` 的数据类没有这一格，
+            # 实例级绝对编码（2026-12-10 业主口径）：`created_by` 是 actor 展示名，
+            # `instance_code` 才是归属判据键。`AttackPlan` 的数据类没有这两格，
             # 所以写在 `to_dict()` 之后（`store.upsert` 原样落 dict，`rebuild` 保留
-            # 非 schema 键；与 `dependencies` 的 `owner_task` 同一处置）。读不到号
-            # （直调 / 夹具）⇒ 写空串：它是"判不了（unknown）"，不是"没有归属"。
-            payload["created_by_task"] = owner_task
+            # 非 schema 键）。读不到码（直调 / 夹具）⇒ 写空串：它是"判不了（unknown）"，
+            # 不是"没有归属"。
+            payload["instance_code"] = owner_code
+            # 记录格：这一行是哪一趟写的（不参与归属判定）。
+            payload["created_by_task"] = writer_task
             tx.upsert("attack_plans", payload, note=f"create_plan:{problem_key}")
 
         out = {

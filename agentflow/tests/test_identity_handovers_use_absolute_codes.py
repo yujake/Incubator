@@ -58,10 +58,12 @@ def _ws(path: pathlib.Path) -> Store:
 
 
 def _agent(store: Store, task: str) -> AF.AgentF:
+    """夹具：展示名相同、台账号也相同构造；实例级绝对编码显式给（= 出生号）。"""
     return AF.AgentF(
         store, config={"workspace_root": store.root}, actor=NAME,
         identity={"task_id": task, "role": "F", "actor": NAME,
-                  "instance": "F2", "attributed": True})
+                  "instance": "F2", "attributed": True,
+                  "instance_code": task, "instance_checked": True})
 
 
 def _sg(sid: str = "s1") -> dict[str, Any]:
@@ -79,8 +81,8 @@ def _plan_row(store: Store, pid: str) -> dict[str, Any]:
 def _strip_plan_code(store: Store, pid: str) -> dict[str, Any]:
     with store.tx("attack_plans", actor="test", note="anti-vacuum") as tx:
         row = tx.find("attack_plans", plan_id=pid)
-        row.pop("created_by_task", None)
-        tx.upsert("attack_plans", row, note="anti-vacuum:drop-created_by_task")
+        row.pop("instance_code", None)
+        tx.upsert("attack_plans", row, note="anti-vacuum:drop-instance_code")
         return dict(row)
 
 
@@ -96,23 +98,25 @@ def test_plan_positive_and_same_display_name_is_not_mutual_recognition(
     pid = str(made["plan_id"])
     row = _plan_row(store, pid)
     assert row["created_by"] == NAME, row
+    assert row["instance_code"] == TASK_A, row
+    # 记录格仍在（「哪一趟写的」），但它不是归属判据键。
     assert row["created_by_task"] == TASK_A, row
 
     # 正控：属主推得动。
     assert a.step(pid).get("plan_id") == pid
 
-    # 同名不同 task：展示名逐字相同也不互认。
+    # 同名不同实例（实例编码不同）：展示名逐字相同也不互认。
     with pytest.raises(AF.PlanError) as ei:
         b.step(pid)
     assert "plan_not_yours" in str(ei.value), str(ei.value)
     assert OWN.row_cells(row)["code"] == TASK_A
 
-    # 判重也按编码：B 用同一个 problem_key 另立一条（不并进 A 的那条）。
-    other = b.create_plan("难题一（同名另一 task）", "PK-A",
+    # 判重也按实例编码：B 用同一个 problem_key 另立一条（不并进 A 的那条）。
+    other = b.create_plan("难题一（同名另一实例）", "PK-A",
                           subgoals=[_sg()], budget=dict(BUDGET))
     assert other.get("created") is True, other
     assert other.get("plan_id") != pid, other
-    assert _plan_row(store, str(other["plan_id"]))["created_by_task"] == TASK_B
+    assert _plan_row(store, str(other["plan_id"]))["instance_code"] == TASK_B
 
 
 def test_plan_anti_vacuum_without_the_code_is_unknown_not_foreign(
@@ -147,7 +151,7 @@ def test_plan_legacy_row_has_a_legacy_branch_not_a_name_fallback(
         })
     got = a._plan_owner_of(_plan_row(store, pid))
     assert got["state"] == "unknown", got
-    assert "没有绝对编码" in str(got["why"]), got
+    assert "没有实例级绝对编码" in str(got["why"]), got
 
 
 # ============================================================ ② 待签稿归属
@@ -285,20 +289,23 @@ def test_review_positive_writes_reviewer_task_id(tmp_path: pathlib.Path) -> None
     assert _doc_now(store)["reviewer_task_id"] == "t-000500", _doc_now(store)
 
 
-def test_review_same_display_name_two_tasks_are_not_mutual_recognition(
+def test_review_same_display_name_two_instances_are_not_mutual_recognition(
         tmp_path: pathlib.Path) -> None:
-    """同名不同 task：`reviewed_by` 都是 agent-H，读侧只认 reviewer_task_id。"""
+    """同名不同实例：`reviewed_by` 都是 agent-H，读侧只认实例级编码格。"""
     store = _ws(tmp_path)
     _doc(store, "0000")
     _doc(store, "0001")
     with store.tx("documents", actor="agent-H", note="fixture") as tx:
         one = tx.find("documents", doc_id="0000")
         one["reviewed_by"] = "agent-H"
-        one["reviewer_task_id"] = "t-000501"
+        # 记录格（哪一趟审的）与实例编码格分开：读侧只认后者。
+        one["reviewer_task_id"] = "t-000601"
+        one["reviewer_instance_code"] = "t-000501"
         tx.upsert("documents", one, note="fixture")
         two = tx.find("documents", doc_id="0001")
         two["reviewed_by"] = "agent-H"
-        two["reviewer_task_id"] = "t-000502"
+        two["reviewer_task_id"] = "t-000602"
+        two["reviewer_instance_code"] = "t-000502"
         tx.upsert("documents", two, note="fixture")
 
     first = OWN.row_cells(_doc_now(store, "0000"))
@@ -306,6 +313,10 @@ def test_review_same_display_name_two_tasks_are_not_mutual_recognition(
     assert first["code"] == "t-000501", first
     assert second["code"] == "t-000502", second
     assert first["code"] != second["code"], (first, second)
+    # 老行只有 `reviewer_task_id`（动作级记录格）⇒ 判不了，不拿它顶成实例编码。
+    legacy = OWN.row_cells({"doc_id": "0002", "reviewed_by": "agent-H",
+                            "reviewer_task_id": "t-000603"})
+    assert legacy["code"] == "", legacy
 
 
 def test_review_anti_vacuum_without_the_code_is_unknown(tmp_path: pathlib.Path) -> None:
