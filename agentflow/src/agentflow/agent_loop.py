@@ -6133,7 +6133,13 @@ def optimization_submitter(root: str, rel: str, *, instance: str = "",
     claim = dict(claim_read.get("holder") or {})
     claim_instance = str(claim.get("instance") or "")
     claim_owner = str(claim.get("owner") or "")
-    out["instance"] = prod_instance or claim_instance
+    # 2026-12-10：收编占用那一侧的展示格按 2026-12-09 的口径拆成了
+    # `task_id`（判据键）+ `roster_name`（展示名），`instance` 可能为空 —— 而
+    # `owner` 是实例级 actor（`agent-B-B1`）。展示标签优先取实例级 actor 里那个
+    # 实例名：否则这一格会退到产物台账的 `producer_actor`（F 的稿子上写的是
+    # `agent-F`，角色桶，不是任何实例），把「谁提交的」读成 `agent-F`。
+    out["instance"] = (prod_instance or claim_instance
+                       or _instance_label_of_actor(claim_owner))
     out["owner"] = prod_actor or ledger_producer or claim_owner
     #: 两处痕迹里有没有**实例级**标签（角色级 actor `agent-F` 不算）。
     #: 这一格是「归属不明」的唯一判据：调用方不许再按 `owner` 非空当「归属已查清」——

@@ -97,7 +97,7 @@ def _manuscript_has_sign_fact(root: Any, rel: Any) -> bool:
 
 
 def _apply_per_path(by_group: dict[int, dict[str, Any]],
-                    per_path: Mapping[Any, str], root: Any = None) -> None:
+                    per_path: Mapping[Any, str], root: Any = None) -> set[int]:
     """把逐路径稿记录并进 `path_reading` 的组表。
 
     逐路径稿记录（`statements.manuscripts`）回答的是"这一条路径的载体是哪份稿"，
@@ -128,17 +128,27 @@ def _apply_per_path(by_group: dict[int, dict[str, Any]],
     `tests/test_manuscripts_are_per_path.py::test_f_* / test_g_*` 把本函数换成旧的
     `by_group.setdefault` 形态，新号必须当场变成 #2。
     """
+    created: set[int] = set()
     for group, path_rel in (per_path or {}).items():
         key = int(group)
         one = by_group.get(key)
         if one is None:
-            if not (by_group or _manuscript_has_sign_fact(root, path_rel)):
+            # 2026-12-10：「已经有正文」只算 >=1 的组 —— `by_group` 里可能只有一个
+            # 0 号（未归组的签行），那不代表这一行有证明；拿它当「已有正文」会让
+            # 首次收录的 B 改写载体抢到 #p1，真证明被排成 #p2。
+            _has_body_group = any(int(k) >= 1 for k in by_group)
+            if not (_has_body_group or _manuscript_has_sign_fact(root, path_rel)):
                 continue
             one = by_group[key] = {"path_group": key, "manuscript_id": "",
                                    "body_sha": "", "manuscript": "", "sources": []}
+            #: 2026-12-10：这一格造出来的组就是一条路径（签事实 / 已有正文时
+            #: 新开的那一格）。`path_reading` 用它把"只有依赖行、没有证明事实"的组
+            #: 排除掉（见那边的 `_evidence_groups`）。
+            created.add(key)
         if not one["manuscript"]:
             one["manuscript"] = path_rel
             one["manuscript_id"] = _manuscript_id_of(path_rel)
+    return created
 
 
 __all__ = ["_apply_per_path", "_manuscript_has_sign_fact"]

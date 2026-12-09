@@ -226,21 +226,11 @@ from .manuscriptpaths_sign import (  # noqa: E402  （再导出：调用方与�
 def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     """一条命题现在有几条「证明路径」、每条是哪份稿（稿号 + 正文 sha）。
 
-    四条来源 join：
-    - `dependencies` 行的 `path_group`（B 收录时写的那个号；老盘只有 1）；
-    - `statements` 行的证明清单（每条路径的正文 sha）；
-    - `statements` 行的逐路径稿记录（`manuscripts`：路径号 ⇒ 稿路径，B 收录每一笔
-      写一格）。它是"这一条路径是哪份稿"的第一手记录：收录前落下的 pending 行在
-      认领之前不属于任何命题（`list_verifications` 读不到），签行那一面就只剩
-      正文 sha、没有稿号 —— 这一格正好补上那一段；
-    - `verifications` 行的 `path_group`（V 落行时可能还没有，B 收录后由
-      :func:`stamp_verification_path_group` 补齐）。没有这一格的签行按正文 sha
-      认回已有那条路径、只补 `manuscript`，不新增路径；认不回来才留成 0 号
-      （不计入 `paths`，不替它编组号）。
+    四条来源 join：`dependencies` 行的 `path_group`；`statements` 行的证明清单；
+    `statements` 行的逐路径稿记录（`manuscripts`）；`verifications` 行的
+    `path_group`（没有的按正文 sha 认回已有路径，认不回来才留 0 号、不计入）。
 
-    每条路径的 `manuscript` 按"签的载体优先、收录记录其次、被审对象兜底"取：
-    签行里的 `manuscript`（V 真的把签盖在那份稿上）最硬；逐路径稿记录次之；
-    `object_path`（被审的对象，同一份正文可以有多份副本）只在整条路径都没有稿时兜底。
+    每条路径的 `manuscript` 按"签的载体优先、收录记录其次、被审对象兜底"取。
     """
     sid = str(statement_id or "").strip()
     out: dict[str, Any] = {"checked": False, "statement_id": sid, "paths": [],
@@ -281,6 +271,9 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     # 在路径面上是 0 条 ⇒ 第二份收录会被分到第 1 条（同号）。补上这一面之后
     # "已有几条路径"与"这一行上有几份证明"同源（`verifications.proof_list` 是唯一
     # 读口，canonical 是 #p1）。
+    #: 2026-12-10：路径 = 有证明事实的组（正文 / 签行 / 逐路径稿记录带事实）。
+    #: 只靠依赖行不算：先立命题后补证明那一档会让首次收录被排成 #p2。
+    _evidence: set[int] = set()
     row_self = None
     try:
         rows_self = store.rows("statements") if store is not None else []
@@ -304,6 +297,7 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
             one = by_group.setdefault(group, {"path_group": group, "manuscript_id": "",
                                               "body_sha": "", "manuscript": "",
                                               "sources": []})
+            _evidence.add(int(group))
             if not one["body_sha"]:
                 one["body_sha"] = str(_VRself.text_sha(str(body)) or "")
     try:
@@ -343,6 +337,8 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
                     elif rel and not same["manuscript"]:
                         objects_only.setdefault(
                             int(same.get("path_group") or 0), rel)
+                    if int(same.get("path_group") or 0) >= 1:
+                        _evidence.add(int(same.get("path_group") or 0))
                     continue
             # 认不回来（老盘 / 正文改过）：只按 sha 记一条读数，不替它编组号。
             if not sha and not rel:
@@ -351,6 +347,8 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
         one = by_group.setdefault(group, {"path_group": group, "manuscript_id": "",
                                           "body_sha": "", "manuscript": "",
                                           "sources": []})
+        if int(group) >= 1:
+            _evidence.add(int(group))
         if not one["body_sha"]:
             one["body_sha"] = sha
         #: "这一条路径的稿"只认 `manuscript` 那一格（V 真的把签盖在那份稿上）。
@@ -373,13 +371,15 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     # 那条路径只剩正文 sha、没有稿号 —— 靠这一格才认得出它是第几条路径的稿。
     _per_path, _per_bad = _per_path_manuscripts(row_self)
     problems.extend(_per_bad)
-    _apply_per_path(by_group, _per_path, root)
+    per_path_groups = _apply_per_path(by_group, _per_path, root)
     for group, rel in objects_only.items():
         one = by_group.get(int(group))
         if one is not None and not one["manuscript"]:
             one["manuscript"] = rel
             one["manuscript_id"] = _manuscript_id_of(rel)
-    paths = [by_group[g] for g in sorted(by_group) if int(g) >= 1]
+    _evidence |= set(per_path_groups or ())
+    paths = [by_group[g] for g in sorted(by_group)
+             if int(g) >= 1 and int(g) in _evidence]
     out.update(checked=True, paths=paths, count=len(paths),
                why=(f"`stmt:{sid}` 有 {len(paths)} 条路径"
                     + (f"；{len(problems)} 条读数问题" if problems else "")))

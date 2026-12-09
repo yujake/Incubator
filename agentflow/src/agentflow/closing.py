@@ -9706,7 +9706,9 @@ def _blank_draft_kinds() -> tuple[str, ...]:
     return tuple(S.STATEMENT_NON_PROPOSITION_KINDS)
 
 
-def _blank_optimization_source(row: Mapping[str, Any]) -> dict[str, Any] | None:
+def _blank_optimization_source(row: Mapping[str, Any], *,
+                               copy_paths: set[str] | None = None
+                               ) -> dict[str, Any] | None:
     """非命题类、且没有任何源稿时，返回空白 b 稿的正文来源；否则 `None`。
 
     窄门的四道条件（少一条都不开；定理类永远不进）：
@@ -9729,7 +9731,13 @@ def _blank_optimization_source(row: Mapping[str, Any]) -> dict[str, Any] | None:
         return None
     records = row.get("manuscripts")
     if isinstance(records, Mapping) and records:
-        return None
+        # 2026-12-10：优化副本自己也被登记成一条路径（`6ef5a584`）—— 那一格不是
+        # "这一条有原稿"。排除副本路径之后还有真记录 ⇒ 仍按"有源稿"处置。
+        _copies = {str(x or "").strip().replace("\\", "/") for x in (copy_paths or ())}
+        real = [rel for rel in records.values()
+                if str(rel or "").strip().replace("\\", "/") not in _copies]
+        if real:
+            return None
     if str(row.get("proof_text") or "").strip():
         return None
     proposition = str(row.get("statement_full")
@@ -9741,7 +9749,8 @@ def _blank_optimization_source(row: Mapping[str, Any]) -> dict[str, Any] | None:
 
 def _optimization_draft(root: str, sid: str, row: Mapping[str, Any],
                         proofs: list[tuple[int, str]], *,
-                        signed_paths: Mapping[str, str] | None = None) -> dict:
+                        signed_paths: Mapping[str, str] | None = None,
+                        copy_paths: set[str] | None = None) -> dict:
     """这一条的「原证明稿」在哪（三档：手稿文件 / 行上正文 / 没有）。
 
     三档的次序就是 `agent_b.open_polish_copy` 找源稿的次序（同一份事实、同一条口径）：
@@ -9772,6 +9781,13 @@ def _optimization_draft(root: str, sid: str, row: Mapping[str, Any],
     if mid or (isinstance(records, dict) and records):
         own = _MP.source_manuscript_rel(root, row)
         rel = str(own.get("rel") or "")
+        # 2026-12-10：`open_polish_copy` 现在把副本登记成下一条证明路径
+        # （`manuscripts[N]`，`6ef5a584`）—— 那一格不能被读成"这一条的原稿"：
+        # 否则第二轮读到的是自己开出来的那份空白副本，`source_key` 从
+        # `stmt:<号>` 变成副本稿号，幂等判据认不出"这一条已经开过稿"，会重复开。
+        # 副本路径由调用方从 `tasks.artifacts` 的 `kind=polish` 记录现读后传进来。
+        if rel and rel in set(copy_paths or ()):
+            rel = ""
         if own.get("found") and rel:
             # 「原证明稿」要有 `## 证明` 那一节：普通数值档（e-num）的稿只有
             # `## 数值结果`、没有证明栏，它不是可复制的原稿（复制它开不出证明优化稿）。
@@ -9807,7 +9823,7 @@ def _optimization_draft(root: str, sid: str, row: Mapping[str, Any],
                    path="", chars=len(text))
         return out
     # 非命题类无源稿的窄门：系统按台账原文渲染一份空白 b 稿（定理类不进这一支）。
-    blank = _blank_optimization_source(row)
+    blank = _blank_optimization_source(row, copy_paths=copy_paths)
     if blank is not None:
         out.update(available=True, source=BLANK_DRAFT_SOURCE, manuscript_id="",
                    path="", chars=0, source_key=f"stmt:{sid}")
@@ -9935,6 +9951,12 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
 
     opened = _opened(store)
     signed_paths = _optimization_signed_paths(root, _VS)
+    #: 优化副本的路径集合（`tasks.artifacts` 的 `kind=polish` 记录；同一枚读口）。
+    from .open_polish_read import _polish_tokens as _polish_tokens_reading
+
+    _tokens = _polish_tokens_reading(store)
+    polish_copy_paths = {str(t.get("path") or "").strip().replace("\\", "/")
+                         for t in (_tokens.get("tokens") or ()) if t.get("path")}
     for sid, row in sorted(rows.items()):
         out["scanned"] += 1
         status_now = str(row.get("status") or "")      # 审计面：原始 status 原样保留
@@ -9961,7 +9983,8 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
         if proofs and not unoptimized:
             # 每一份都洗过了（或只剩「难以自证」）⇒ 不候选。
             continue
-        draft = _optimization_draft(root, sid, row, proofs, signed_paths=signed_paths)
+        draft = _optimization_draft(root, sid, row, proofs, signed_paths=signed_paths,
+                                    copy_paths=polish_copy_paths)
         key = str(draft.get("source_key") or "")
         open_state = {"checked": bool(opened.get("checked")), "found": None,
                       "copies": [], "why": str(opened.get("why") or "")}
