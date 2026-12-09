@@ -6,9 +6,19 @@
 三态（不许把「没提交」写成「提交了」）：`auto_submitted` 是这一趟真写进 artifacts 的
 那几份（稿号 + 正文 sha + 签 sha + 文件字节 sha + 时刻），并发下别人先写的那一份不算
 这一趟的；`still_unsubmitted` 是有文件、这一趟没提交的，逐条给理由（`unsigned` /
-`body_changed_after_sign` / `sign_unbacked` / `already_submitted` / `no_task_row` /
-`write_failed` / `ambiguous_path`）；`checked=False` 是这一格没查成（颁发表读不出来 /
-写不进去），不是「没有要提交的」。
+`body_changed_after_sign` / `sign_unbacked` / `already_submitted` / `other_writer` /
+`no_task_row` / `write_failed` / `ambiguous_path`）；`checked=False` 是这一格没查成
+（颁发表读不出来 / 写不进去），不是「没有要提交的」。
+
+## 写者过滤（2026-12-09，业主口径「每个产出者只送审自己的稿」的同一族）
+
+扫出来的候选是「盘上所有已签的 F 稿」，改前全记进本 task 那一行；真机读数：
+`t-001020` 那一行记着 `mss:f-proof-000014`，而写这份稿的是 `t-000989`
+（`temp/probe-duplicate-reviewer/REPORT.md` §4.4）。现在只把本 task 写过的稿记进
+`tasks.artifacts`（写者归属读 `manuscriptown.writer_task_reading`：写者登记优先、
+落稿台账兜底）；写者是另一条 task ⇒ `state=other_writer`，一个字节都不写。
+没有写者指向的稿（旧盘 / 手写稿）照旧入提交单，但读数里 `writer_task_id` 是空的 ——
+不把「查不出」折成「不是本 task 的」。
 
 幂等：`artifacts` 里已有该稿号的 `mss:` 记号 ⇒ 一个字节都不再写（判据是稿号，与版本
 无关）。为什么写 `tasks` 而不新建表：`tasks.artifacts` 是既有的「这次召唤产出了哪些
@@ -28,13 +38,17 @@ from . import delivery as _DL
 from ._support import S, TERMINAL_STATUSES
 
 
-def _still(cand: Mapping[str, Any], state: str, why: str) -> dict[str, Any]:
+def _still(cand: Mapping[str, Any], state: str, why: str,
+           *, writer: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """`still_unsubmitted` 的一行（两个 sha 与「配不配」一起给）。
 
     2026-11-11 业主裁定：`proof_no` 在手稿产出侧 / 呈递侧退役 ⇒ 这一格不带它。
+    `writer_task_id` / `writer_source` 是写者归属的读数（2026-12-09）：为空 =
+    这一份稿没有写者指向（不是「不是本 task 的」）。
     """
     signed_sha = cand.get("signed_sha")
     current_sha = cand.get("current_sha")
+    got = dict(writer or {})
     return {
         "manuscript_id": str(cand.get("manuscript_id") or ""),
         "manuscript": str(cand.get("manuscript") or ""),
@@ -43,17 +57,26 @@ def _still(cand: Mapping[str, Any], state: str, why: str) -> dict[str, Any]:
         "current_sha": str(current_sha or ""),
         "sha_matches": bool(signed_sha and signed_sha == current_sha),
         "state": str(state or ""), "why": str(why or ""),
+        "writer_task_id": str(got.get("task_id") or ""),
+        "writer_source": str(got.get("source") or ""),
     }
 
 
-def _select(candidates: list[dict[str, Any]], *, submitted: Mapping[str, Any],
+def _select(candidates: list[dict[str, Any]], *, root: Any, task_id: str,
+            submitted: Mapping[str, Any],
             row: Mapping[str, Any] | None, row_why: str, stamp: str,
             out: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:
     """选谁：已签、sha 与现行正文一致、artifacts 里还没有这个稿号 ⇒ `(候选, 记号)`。
 
+    写者过滤（2026-12-09）：这一份稿有写者指向、而写者不是本 task ⇒ 不选
+    （`state=other_writer`）。没有写者指向的照旧选，读数里把归属带回来。
+
     没选上的逐条进 `out["still_unsubmitted"]`（并发下别人先写的那一份也在这里，
     由调用方在事务之后补）；`out` 是同一个读数容器，本函数不改别的两格。
     """
+    from .. import identity as _ID   # 唯一判据：两条 task 号是不是同一条
+    from .. import manuscriptown as _MO   # 惰性：与送审口那道闸共用同一个归属读数
+
     pending: list[tuple[dict[str, Any], str]] = []
     for cand in candidates:
         mid = str(cand.get("manuscript_id") or "")
@@ -70,10 +93,20 @@ def _select(candidates: list[dict[str, Any]], *, submitted: Mapping[str, Any],
                 cand, str(cand.get("state") or "unsigned"),
                 str(cand.get("why") or "没有可提交的签 ⇒ 不入提交单")))
             continue
+        writer = _MO.writer_task_reading(root, str(cand.get("manuscript") or ""))
+        writer_task = str(writer.get("task_id") or "")
+        if task_id and _ID.same_task(writer_task, task_id) == "foreign":
+            out["still_unsubmitted"].append(_still(
+                cand, "other_writer",
+                (f"这一份稿归 task={writer_task} 写（{writer.get('source') or '写者登记'}），"
+                 f"本 task={task_id} 没有写过它 ⇒ 不记进本行的 artifacts："
+                 "每个产出者只提交自己的稿"), writer=writer))
+            continue
         if row is None:
             out["still_unsubmitted"].append(_still(
                 cand, "no_task_row",
-                row_why or "没有可写的 F 台账行 ⇒ 这一份拿签稿没提交"))
+                row_why or "没有可写的 F 台账行 ⇒ 这一份拿签稿没提交",
+                writer=writer))
             continue
         try:
             token = _DL.submission_token(
@@ -160,7 +193,12 @@ def auto_submit_signed(*, store: Any, root: Any, plan_id: str, stamp: str) -> di
                   if isinstance(c, Mapping)]
 
     # ---- 找「F 自己那一行」（召唤号由运行期上下文挂上；直调时没有）---------
-    task_id = str(CX.current_task_id() or "")
+    #
+    # 号从唯一身份入口取（`identity.absolute_identity`：绝对编码，名册名只作展示）。
+    # 读不到就是没有号 —— 不拿 actor / 名册名顶上（那一档下面按 `no_task_row` 说清）。
+    from .. import identity as _ID
+
+    task_id = str(_ID.absolute_identity(store, "F", read_roster=False).get("code") or "")
     out["task_id"] = task_id
     row: dict[str, Any] | None = None
     row_why = ""
@@ -202,8 +240,8 @@ def auto_submit_signed(*, store: Any, root: Any, plan_id: str, stamp: str) -> di
         else:
             row = found
 
-    pending = _select(candidates, submitted=submitted, row=row, row_why=row_why,
-                      stamp=stamp, out=out)
+    pending = _select(candidates, root=root, task_id=task_id, submitted=submitted,
+                      row=row, row_why=row_why, stamp=stamp, out=out)
     if not pending:
         out["why"] = (
             "没有「已拿签、尚未提交」的稿 ⇒ 这一趟不写 artifacts"
