@@ -8032,72 +8032,10 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
                 owner_of_task.setdefault(tid, owner)
                 node_of_task.setdefault(tid, node)
 
-    def _parent_node(owner: str) -> str:
-        """这个 owner 的项该挂在哪：它自己是被哪一项接走的（单条执行那一档就是它自己）。"""
-        node = node_of_task.get(owner)
-        if node is None:
-            return owner
-        if owner_of_task.get(owner) == owner:
-            return owner
-        return node
-
-    def _is_root(owner: str) -> bool:
-        """它是不是一棵树的顶：没有谁接过它，或者接它的就是它自己名下的那一项。"""
-        if owner not in node_of_task:
-            return True
-        return owner_of_task.get(owner) == owner
-
-    #: 父节点键 → 它名下的名册项（一个项 = 一个子代理）。形状与旧的"父 → 子"同构，
-    #: 仍交给 `_roster_children_of` 做唯一一次"按落盘行序排 + 去掉空编号"的收口：
-    #: 那一处是"谁是谁的直接子"的唯一实现，判据的反真空也打在它上面。
-    kids_of_parent: dict[str, list[dict[str, Any]]] = {}
-    for owner in sorted(items_of_owner):
-        parent_node = _parent_node(owner)
-        kids = [item for item in items_of_owner[owner]
-                if str(item.get("task_id") or "") and str(item.get("task_id")) != parent_node]
-        if not kids:
-            continue
-        # 同一个名册项可能接过好几件活，而每件活自己名下都有一份名册 ⇒ 这几份名册的
-        # 子都属于那一个名册项（一个节点、它的子树是几件活各自的下级并起来）。
-        bucket = kids_of_parent.setdefault(parent_node, [])
-        for item in kids:
-            node = str(item.get("task_id") or "")
-            if node and all(str(k.get("task_id") or "") != node for k in bucket):
-                bucket.append(item)
-    #: 根 = 它不是任何名册项接走的活（顶趟；以及"父那一份名册读不到"的那些）。
-    #: 多根是合法的：一个工作区可以有好几趟顶趟，每一趟自己是一棵树。
-    roots = [owner for owner in sorted(items_of_owner) if _is_root(owner)]
-    if not roots:
-        roots = [sorted(items_of_owner)[0]]
-        diagnostics.append("名册链成环（每一个项都是别人接走的活）⇒ 从字典序最小的"
-                           "那一份起读，深度按链上第一次见到的位置算")
-    children_of = _roster_children_of(kids_of_parent, roots)
-
-    #: 节点 → 父节点（与 `children_of` 同一份 `_parent_node` 映射的另一种投影：
-    #: `children_of` 说"谁挂在谁下面"，这一份说"我的父是谁"。两份都由同一处算出，
-    #: 生产上不可能打架；而节点自己的 `parent_task_id` / `depth` 从这一份取，
-    #: 于是"把 children_of 打桩成平的一层"这件事会当场露馅（判据 ④）。
-    parent_of_node: dict[str, str] = {}
-    for owner in sorted(items_of_owner):
-        parent_node = _parent_node(owner)
-        for item in items_of_owner[owner]:
-            node = str(item.get("task_id") or "")
-            if node and node != parent_node:
-                parent_of_node.setdefault(node, parent_node)
-
-    def _depth_of(node: str) -> int:
-        """离根几层（根 = 1）；成环或超过 64 层 ⇒ 停在那里（坏链不许变成死循环）。"""
-        depth, cur, guard = 1, node, 0
-        while guard <= 64:
-            parent = parent_of_node.get(cur, "")
-            if not parent or parent == cur:
-                return depth
-            cur, depth, guard = parent, depth + 1, guard + 1
-        return depth
-
-
-
     # ---- 台账（`status` / `in_flight` / 收件箱那一栏的唯一来源）
+    #
+    # 读得早一步：根判定要用台账的 `parent_task_id` —— 名册里没有接走它的项、
+    # 而台账里有父的那些 owner 不是根（见下面的 `unrostered_owners`）。
     tasks_by_tid: dict[str, dict[str, Any]] = {}
     in_flight_by_tid: dict[str, int] = {}
     board_by_recipient: dict[str, list[dict[str, Any]]] = {}
@@ -8126,6 +8064,103 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
     except Exception as exc:  # noqa: BLE001 - 台账读不出来 ⇒ 那几栏 unknown，树照给
         out["tasks_tri"] = TRI_UNREADABLE
         out["tasks_reason"] = f"tasks 台账读不出来：{type(exc).__name__}: {exc}"
+
+    def _parent_node(owner: str) -> str:
+        """这个 owner 的项该挂在哪：它自己是被哪一项接走的（单条执行那一档就是它自己）。"""
+        node = node_of_task.get(owner)
+        if node is None:
+            return owner
+        if owner_of_task.get(owner) == owner:
+            return owner
+        return node
+
+    def _is_root(owner: str) -> bool:
+        """它是不是一棵树的顶：没有谁接过它，或者接它的就是它自己名下的那一项。"""
+        if owner not in node_of_task:
+            return True
+        return owner_of_task.get(owner) == owner
+
+    #: 台账里有父、却没有任何名册项接过的 owner（页面 `unplaced` 的同一批号）。
+    #: 它们的名册可能已经在盘上（自己派过子）⇒ 会进 `items_of_owner`；若照 `_is_root`
+    #: 判成"没有谁接过它"，就会在 d1 上多出一个根，而根的两格又由读侧补成 M ⇒ 同一份
+    #: 盘上事实看起来像"两个主控"（真机 t-001032 就是这个形态）。
+    #: 名册漏了它是 `unplaced` 的事，不是"它是顶趟"的证据。
+    ledger_parent = {tid: str(r.get("parent_task_id") or "")
+                     for tid, r in tasks_by_tid.items()}
+    unrostered_owners = {owner for owner in items_of_owner
+                         if owner not in node_of_task and ledger_parent.get(owner)}
+    #: 能给它们找到台账父、且父本身是一份名册的 owner ⇒ 造一个合成项挂到父的节点下：
+    #: 不丢它的子树，也不再把它当根。父没有名册文件时没有可挂的节点，抬成根才是对的。
+    for owner in sorted(unrostered_owners):
+        pid = ledger_parent.get(owner, "")
+        if pid not in items_of_owner:
+            continue
+        row = tasks_by_tid.get(owner) or {}
+        item: dict[str, Any] = {
+            "name": "", "role": str(row.get("role") or ""),
+            "brief": "", "brief_source": "", "surface": "", "retired": False,
+            "tasks": [owner], "task_brief": {owner: ""},
+            "task_id": owner, "unrostered": True,
+        }
+        items_of_owner[pid].append(item)
+        node_row[owner] = item
+        owner_of_node[owner] = pid
+        node_of_task[owner] = owner
+        diagnostics.append(
+            f"{owner} 在台账里有父 {pid}、名册里没有接走它的项 ⇒ 挂在父节点下并标为"
+            "未落名册（不抬成 d1 根，也不给它补主控身份）")
+
+    #: 根 = 它不是任何名册项接走的活（顶趟；以及"父那一份名册读不到"的那些）。
+    #: 多根是合法的：一个工作区可以有好几趟顶趟，每一趟自己是一棵树。
+    roots = [owner for owner in sorted(items_of_owner)
+             if _is_root(owner) and owner not in unrostered_owners]
+    if not roots:
+        roots = [sorted(items_of_owner)[0]]
+        diagnostics.append("名册链成环（每一个项都是别人接走的活）⇒ 从字典序最小的"
+                           "那一份起读，深度按链上第一次见到的位置算")
+
+    #: 父节点键 → 它名下的名册项（一个项 = 一个子代理）。形状与旧的"父 → 子"同构，
+    #: 仍交给 `_roster_children_of` 做唯一一次"按落盘行序排 + 去掉空编号"的收口：
+    #: 那一处是"谁是谁的直接子"的唯一实现，判据的反真空也打在它上面。
+    kids_of_parent: dict[str, list[dict[str, Any]]] = {}
+    for owner in sorted(items_of_owner):
+        parent_node = _parent_node(owner)
+        kids = [item for item in items_of_owner[owner]
+                if str(item.get("task_id") or "") and str(item.get("task_id")) != parent_node]
+        if not kids:
+            continue
+        # 同一个名册项可能接过好几件活，而每件活自己名下都有一份名册 ⇒ 这几份名册的
+        # 子都属于那一个名册项（一个节点、它的子树是几件活各自的下级并起来）。
+        bucket = kids_of_parent.setdefault(parent_node, [])
+        for item in kids:
+            node = str(item.get("task_id") or "")
+            if node and all(str(k.get("task_id") or "") != node for k in bucket):
+                bucket.append(item)
+    children_of = _roster_children_of(kids_of_parent, roots)
+
+    #: 节点 → 父节点（与 `children_of` 同一份 `_parent_node` 映射的另一种投影：
+    #: `children_of` 说"谁挂在谁下面"，这一份说"我的父是谁"。两份都由同一处算出，
+    #: 生产上不可能打架；而节点自己的 `parent_task_id` / `depth` 从这一份取，
+    #: 于是"把 children_of 打桩成平的一层"这件事会当场露馅（判据 ④）。
+    parent_of_node: dict[str, str] = {}
+    for owner in sorted(items_of_owner):
+        parent_node = _parent_node(owner)
+        for item in items_of_owner[owner]:
+            node = str(item.get("task_id") or "")
+            if node and node != parent_node:
+                parent_of_node.setdefault(node, parent_node)
+
+    def _depth_of(node: str) -> int:
+        """离根几层（根 = 1）；成环或超过 64 层 ⇒ 停在那里（坏链不许变成死循环）。"""
+        depth, cur, guard = 1, node, 0
+        while guard <= 64:
+            parent = parent_of_node.get(cur, "")
+            if not parent or parent == cur:
+                return depth
+            cur, depth, guard = parent, depth + 1, guard + 1
+        return depth
+
+
 
     # ---- 按层排的节点读数（BFS：父一定在子前面；深度上限 64 与
     # `conductor.inside_subtree` 同一条纪律）。一个节点 = 一个名册项（常驻子代理），
