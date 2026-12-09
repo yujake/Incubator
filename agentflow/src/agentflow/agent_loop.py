@@ -16645,6 +16645,9 @@ class AgentLoop:
         if not owner:
             out.update(self._no_owner_refusal(f"把「{task_arg[:40]}」派给 {role}："))
             return out
+        if not self._review_ownership_gate(out, role=role, params=params,
+                                           task_arg=task_arg, owner=owner):
+            return out
         # ---- A2（2026-11-28，fixvidem）：派 V 之前先判命题层闸 ----------------
         #
         # 现场（`temp/vcost` §③）：47 次送审被 `statement_scope_fault_unamended` 挡死、
@@ -16783,6 +16786,49 @@ class AgentLoop:
         if got_note:
             out["roster_note"] = got_note
         return out
+
+    def _review_ownership_gate(self, out: dict[str, Any], *, role: str,
+                               params: Mapping[str, Any], task_arg: str,
+                               owner: str) -> bool:
+        """派 V 前的送审归属闸：这份稿是不是本 task 写的（False = 已写进受控拒）。
+
+        FC-27：业主已批准（"每个产出者只送审自己的稿"）；noai_gate 仍报
+        required_approvals=2，本次只满足 1/2（业主 1 名）。
+
+        改前这一步只有一句提示词：派 V 之前唯一的预检是命题层闸，而它要求派活文本里
+        能读出命题号（六趟送审的 params 只有 proof_manuscript ⇒ applies=False）⇒
+        没有一处问"这份稿是不是本 task 写的"。真机读数见
+        temp/probe-duplicate-reviewer/REPORT.md §3.3（同一份正文被两条 F 任务各送一趟 V）。
+
+        判据在 `manuscriptown.review_dispatch_reading`（绝对编码 = task_id；名册名只作
+        展示）；本方法只负责接线与把读数/受控拒落进这一趟的返回值。与命题层闸同一道
+        边闸：目标边本来就不通（如 M 派 V）时不许被归属拒抢先改写。
+        """
+        if str(role) != "V" or "V" not in C.ALLOWED_EDGES.get(str(self.role), ()):
+            return True
+        from . import manuscriptown as _MO   # 惰性：与写权那一侧同一个归属模块
+        try:
+            own = _MO.review_dispatch_reading(
+                str(self.workspace_root or getattr(self.store, "root", "") or ""),
+                caller=str(self.role), target=str(role), params=params,
+                task=task_arg, task_id=str(owner or ""))
+        except Exception as exc:  # noqa: BLE001 —— 判据读不成不许把派活带走
+            own = {"applies": False, "allowed": True, "checked": False,
+                   "why": (f"送审归属判据读不成（{type(exc).__name__}: {exc}）"
+                           "⇒ 不据此拦（送审时 V 入口的闸照旧会判）")}
+        if not own.get("applies"):
+            return True
+        #: 读数随这一趟的返回值落进 run / `agent_step` 事件：放行的也要看得见
+        #: （上级代派的 `dispatched_by` 就在这一格）。
+        out["review_dispatch"] = dict(own)
+        if own.get("allowed"):
+            return True
+        code = str(own.get("refused") or "manuscript_not_mine")
+        why = str(own.get("why") or "")
+        out.update(ok=False,
+                   error=f"{code}：{why}（派活前就判过 ⇒ 这一趟不派、不起模型调用）",
+                   refusal_reason=code, detail=why, prechecked=True)
+        return False
 
     def _carry_roster_reading(self, out: dict[str, Any], handle: Any) -> None:
         """把这一次派活的名册读数交回 `out`（三态：`roster_considered` 一起交回）。
