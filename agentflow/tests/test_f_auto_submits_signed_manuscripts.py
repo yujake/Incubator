@@ -108,17 +108,23 @@ def _unsigned_manuscript(st: Store, mid: str) -> str:
     return rel
 
 
-def _plan_used_up(f: AgentF) -> str:
-    """一个预算已用尽的计划：`step` 必走 `_close_reading`（stalled 那条收工出口）。"""
-    pid = str(f.create_plan("难题：判定这个族", "PK-179-AUTOSUBMIT", subgoals=[
-        {"sid": "s1", "text": "证明：紧集上的连续函数一致连续", "owner": "F",
-         "testable": "存在反例或有限界"}],
-        budget={"max_rounds": 1, "max_parallel_subgoals": 1,
-                "max_persist_attempts": 1, "max_depth": 1})["plan_id"])
-    row = next(dict(r) for r in f.store.rows("attack_plans")
-               if str(r.get("plan_id")) == pid)
-    row["rounds"] = 1
-    f._write_plan(row, note="test:used_up")
+def _plan_used_up(f: AgentF, *, task_id: str = "t-000001") -> str:
+    """一个预算已用尽的计划：`step` 必走 `_close_reading`（stalled 那条收工出口）。
+
+    2026-12-09（84094511 K3）：计划归立它的那个 F 实例 —— 归属判据只认
+    `attack_plans.created_by_task`。所以夹具在哪个台账号下立计划，就必须在
+    同一个号下推它；"换一个 task 再收工"那一笔要立的是它自己的计划。
+    """
+    with CND.calling_as(task_id, "F", parent_task_id="t-000002", parent_role="M"):
+        pid = str(f.create_plan("难题：判定这个族", "PK-179-AUTOSUBMIT", subgoals=[
+            {"sid": "s1", "text": "证明：紧集上的连续函数一致连续", "owner": "F",
+             "testable": "存在反例或有限界"}],
+            budget={"max_rounds": 1, "max_parallel_subgoals": 1,
+                    "max_persist_attempts": 1, "max_depth": 1})["plan_id"])
+        row = next(dict(r) for r in f.store.rows("attack_plans")
+                   if str(r.get("plan_id")) == pid)
+        row["rounds"] = 1
+        f._write_plan(row, note="test:used_up")
     return pid
 
 
@@ -194,7 +200,7 @@ def test_b_a_second_close_does_not_write_again(tmp_path):
     assert str(still[mid].get("state")) == "already_submitted", still
     # 换一个 task 再收工也不重复写：「已提交」是稿号上的事实，不是某一趟的。
     _task(st, task_id="t-000002")
-    third = _close(f, _plan_used_up(f), task_id="t-000002")
+    third = _close(f, _plan_used_up(f, task_id="t-000002"), task_id="t-000002")
     assert third.get("auto_submitted") == [], third
     assert _artifacts(st, "t-000002") == [], "换一个 task 把同一份稿又提交了一遍"
 

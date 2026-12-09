@@ -66,7 +66,19 @@ def ws(tmp_path: pathlib.Path) -> Store:
 
 
 def b(st: Store) -> AgentB:
-    return AgentB(st, extractor=None, extract_text=None)
+    """B 的夹具：给秘书接一个只答"是不是在册同一条"的离线缝。
+
+    2026-12-09：收录前那一问（`_resolve_same_statement`）没缝就 fail-closed
+    （`same_statement_unjudged`，不新建不合并）。这一份判据量的是 example 与普通
+    命题走同一条链，不该被"夹具没接秘书"顶在前面 —— 接 `SameStatementStub`
+    （判「不是同一条」，挑词与判定两次调用都走生产代码）。
+    """
+    from _same_statement_stub import SameStatementStub
+
+    return AgentB(st, extractor=None, extract_text=None,
+                  secretary=SEC.Secretary("B", root=st.root, store=st,
+                                          seam=SameStatementStub(),
+                                          enable_model=True))
 
 
 def well_formed_seam() -> _FormSeam:
@@ -173,7 +185,9 @@ def run_f_example(st: Store) -> dict:
     filed = agent_b.register_statement(
         statement_full=FULL, statement_text=FULL, origin="own_result",
         kind="conjecture", label=f"F 攻坚 {PLAN} 子目标 {SID_SLOT}",
-        proof_text=body, proof_manuscript=signed_text,
+        # 2026-12-09（业主口径：不准纯文本登记，必须要稿）：给稿路径，
+        # 不再把签过的正文当 `proof_manuscript` 递进来（正文就在这份稿里）。
+        proof_text=body, proof_manuscript=rel,
         line_range={"label": rel}, quote_verified=False,
         quote_reason="夹具：V 的签在稿上（按正文 sha）")
     assert filed.get("ok") is True, filed
@@ -204,13 +218,14 @@ def run_e_example(st: Store) -> dict:
     text = manuscript_text(st, rel)
     column = NP.proof_column(dict(st.rows("experiments")[-1]))
     # 命题还没在册时 V 的那一签（按正文 sha；B 登记时按同一个 sha 认领）
-    sign_before_registration(st.root, proof_text=column)
+    # 2026-12-09：签的载体是这份稿（认签按（稿路径, 正文 sha））。
+    sign_before_registration(st.root, proof_text=column, object_path=rel)
 
     # B 按手稿头那一行落 kind：`example`（与普通命题同一条路，不是新开一档）
     filed = b(st).register_statement(
         origin="own_result", kind="example", label="R(3,4)=9",
         statement_full=CLAIM, statement_text=CLAIM, proof_text=column,
-        proof_manuscript=text, evidence_kind="cross_check",
+        proof_manuscript=rel, evidence_kind="cross_check",
         doc_id=S.format_id(0), line_range={"start": 1},
         quote_verified=False, quote_reason="夹具：E 的穷举证明、V 的 pending 签按 sha 认领")
     assert filed.get("ok") is True, filed

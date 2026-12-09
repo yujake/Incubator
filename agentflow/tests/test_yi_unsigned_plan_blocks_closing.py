@@ -89,6 +89,14 @@ def _manuscript(st: Store, mid: str, *, family: str = "f-proof",
     head += ["", "## 命题", "", FULL, "", "## 证明", "", BODY, "",
              DS.render_dependency_section([])]
     path.write_text("\n".join(head), encoding="utf-8")
+    # 2026-12-09（84094511 绝对编码）：`signed_candidates` 的「我名下」只认产物台账
+    # 那一行的 `task_id`（`producer_task_id`；`_Shell.my_task_id` 就是 t-000001）。
+    # 老台账行没有它 ⇒ unattributed（unknown）⇒ 已签的稿被读成「这些稿都不是现行的签」
+    # （路径没读到、稿不在盘上）。生产里 F/E 落稿后登记台账，夹具补同一行。
+    from agentflow import artifacts as _AR
+    role = "F" if str(family).startswith("f-") else "E"
+    _AR.record(st.root, path=rel, producer=f"agent-{role}", kind="manuscript",
+               task_id="t-000001", instance=f"{role}1", roster_name=f"{role}1", role=role)
     return rel
 
 
@@ -108,6 +116,21 @@ def _sign(st: Store, rel: str) -> dict:
                     ledger=f"verifications/pending/{key}.jsonl"
                            f"#{rows[-1]['verification_id']}",
                     statement_id="", passes=passes, by="secretary:F", store=st)
+
+
+def _record_e_num(st: Store, landed: dict) -> None:
+    """给 `land_numeric_manuscript` 落的那份 e-num 稿补产物台账（绝对编码）。
+
+    2026-12-09（84094511）：`signed_candidates` 的「我名下」只认 `producer_task_id`。
+    直调落稿函数不会走工具层的 `artifacts.record`，夹具补同一行（`_Shell.my_task_id`）。
+    """
+    rel = str(landed.get("manuscript") or landed.get("path") or "")
+    if not rel:
+        return
+    from agentflow import artifacts as _AR
+
+    _AR.record(st.root, path=rel, producer="agent-E", kind="manuscript",
+               task_id="t-000001", instance="E1", roster_name="E1", role="E")
 
 
 def _experiment(st: Store, eid: str) -> None:
@@ -220,6 +243,7 @@ def test_a4_e_numeric_is_settled_without_a_sign_but_missing_is_refused(tmp_path)
         claim_key="K-000001", method="numeric", result="supports",
         evidence_kind="cross_check")
     assert landed.get("ok") is True, landed
+    _record_e_num(st, landed)
     reading = _Shell(st, "E").reading(_Run())
     assert _refused(reading), reading
     asked = "；".join(str(p.get("where") or "") for p in reading["problems"])
@@ -229,9 +253,10 @@ def test_a4_e_numeric_is_settled_without_a_sign_but_missing_is_refused(tmp_path)
     assert any(m["manuscript_id"] == landed.get("manuscript_id")
                and not m["signed"] for m in reading["manuscripts"]), reading["manuscripts"]
     # 补上稿之后同一把尺放行
-    ER.land_numeric_manuscript(
+    second = ER.land_numeric_manuscript(
         st.root, experiment_id="000002", claim="另一条数值实验", claim_key="K-000002",
         method="numeric", result="supports", evidence_kind="cross_check")
+    _record_e_num(st, second)
     ok = _Shell(st, "E").reading(_Run())
     assert not _refused(ok), ok
 

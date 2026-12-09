@@ -130,7 +130,9 @@ def test_a_a_numeric_program_is_landed_as_exp_and_its_number_is_the_row_id(
     assert list(row["artifact_paths"]) == [f"out/exp-logs/exp-{eid}.log"], row["artifact_paths"]
     assert (st.root / row["artifact_paths"][0]).is_file()
     # ④ `code_hash` 是内容的 sha（与路径无关）
-    sha = hashlib.sha256((st.root / "probes/honest.py").read_bytes()).hexdigest()[:16]
+    # 2026-12-09（`13090cd6` R-3）：sha 统一成 64 位整串（改前是前 16 位截断读数）——
+    # 旧值为 `…c3ac`（16 位），现值为整串；判据的判据没变：「等于内容 sha」。
+    sha = hashlib.sha256((st.root / "probes/honest.py").read_bytes()).hexdigest()
     assert row["code_hash"] == sha, (row["code_hash"], sha)
     # ⑤ 读数里说清了"按号落盘"这件事（不是只有盘上知道）
     assert f"code/exp/exp-{eid}.py" in str(row.get("notes") or ""), row.get("notes")

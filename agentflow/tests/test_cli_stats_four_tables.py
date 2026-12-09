@@ -209,8 +209,14 @@ def test_the_legacy_errors_shape_agrees_with_the_readout(tmp_path: pathlib.Path,
     assert old["total"] == fresh["data"]["total"], (old["total"], fresh["data"]["total"])
     assert old["state"] == fresh["state"], (old["state"], fresh["state"])
     assert old["by_role"] == fresh["data"]["by_role"], (old["by_role"], fresh["data"]["by_role"])
-    # 反真空：这份夹具上确实是 1 条，两边都不能是 0
-    assert fresh["data"]["total"] == 1, fresh["data"]["total"]
+    # 反真空：这份夹具上确实是 2 条，两边都不能是 0
+    # 2026-12-09（`bc7ce1f8` 错误读数补口）：改前只数 `agent_event` 里那一笔受控拒（1 条）；
+    # 补口之后「工具调用被拒」（本夹具第二条 `agent_step` 的 `ok=False`）也计入
+    # （`tool_refused_other`，归到调用它的角色 C）⇒ 1 → 2。判据的判据没变：
+    # 老形态与新五键必须逐格相同，且这份夹具不能是空的。
+    assert fresh["data"]["total"] == 2, fresh["data"]["total"]
+    assert old["by_role"] == {"A": {"forbidden_edge": 1}, "C": {"tool_refused_other": 1}}, \
+        old["by_role"]
 
 
 # ---------------------------------------------------------------- 人读的呈现

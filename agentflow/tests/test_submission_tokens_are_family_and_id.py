@@ -94,6 +94,13 @@ def _write(st: Store, rel: str, family: str, mid: str) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = _text(family, mid)
     path.write_text(text, encoding="utf-8")
+    # 2026-12-09（84094511 绝对编码）：盘上每一份稿都要有产物台账那一行（带台账号），
+    # 否则 `signed_candidates` 读成 unattributed（unknown），"已提交 / 未签"两格都
+    # 落不到它头上 —— 生产里 E/F 落稿后都会登记台账，夹具补同一行。
+    from agentflow import artifacts as _AR
+    role = "F" if str(family).startswith("f-") else "E"
+    _AR.record(st.root, path=rel, producer=f"agent-{role}", kind="manuscript",
+               task_id="t-000001", instance=f"{role}1", roster_name=f"{role}1", role=role)
     return text
 
 

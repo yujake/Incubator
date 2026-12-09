@@ -240,8 +240,12 @@ def _sign_statements_with_credentials(root: pathlib.Path) -> int:
         # 给一份与号一致的载体路径（夹具不落那份 .md 文件；认签只比路径与 sha）。
         mid = str(row.get("manuscript_id") or sid)
         rel = f"manuscripts/B/b-proof-{mid}.md"
+        # 2026-12-09（业主口径「不准纯文本登记，必须要稿」）：认签的主键是
+        # （稿路径, 正文 sha）—— 只给签文件的 `artifact_path`、台账行仍没有稿，
+        # 收工读数就认不到这一签（d38 ④ 因此多一条 statements_unsigned）。
+        # 这两格给同一份载体路径（夹具不落那份 .md 文件；认签只比路径与 sha）。
         issue_credential(root, proof_text=str(row.get("proof_text") or ""),
-                         statement_id=sid, artifact_path=rel)
+                         statement_id=sid, manuscript=rel, artifact_path=rel)
         signed += 1
     return signed
 

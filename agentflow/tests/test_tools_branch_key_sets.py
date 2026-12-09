@@ -95,7 +95,11 @@ INVISIBLE_OK_SITES: dict[str, int] = {
     # 为什么不在调用点抄成字面量：那七格是三态约定的形状，抄一遍就是第二套口径；
     # `returns=` 已逐字声明七格与 `surface[]` 的五格，由
     # `tests/test_tools_returns_declaration.py` 的实跑观测钉住。
-    "verify_tools.py": 7,
+    # 2026-12-09（E 撤销）：7 → 8。新增的 `verify.void_experiment` 写成
+    # `ok(_void_tool(...))`：键由 `agent_e.void_experiment` 的五格现算读数决定
+    # （同一条读数在 `AgentE.void_experiment` 一处产出），工具层静态扫描读不出字面量。
+    # 它的 `returns=` 已逐字声明八个顶层键，由 `test_tools_returns_declaration` 实跑钉住。
+    "verify_tools.py": 8,
     # 主控工具模块里"键由运行时数据决定、静态扫描读不出来"的那几处（如实记在"看不清"这一栏，逐批归位）：
     # T0-9（2026-09-28）：8 件，工具体一律 `ok(data, data)`；§198（2026-09-30）`conductor.summon_many` 加进来
     # ⇒ 16 → 18（旧数法），2026-10-01 按调用点去重后是 9。2026-10-09（S1b 加 `conductor.board` 时欠下的一格，

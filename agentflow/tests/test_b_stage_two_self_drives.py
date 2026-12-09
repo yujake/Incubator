@@ -173,10 +173,20 @@ def test_b_a_signed_washed_body_replaces_and_marks_optimized(
     (pathlib.Path(st.root) / copy_rel).write_text(washed_text, encoding="utf-8")
 
     # 洗完之后重拿 V 签（零模型：剧本回三转「成立」；签块由收方秘书落回副本）。
+    #
+    # 2026-12-09（`6ef5a584` 优化副本登记成下一条证明路径）：副本已经是这一行的
+    # 第 N 条路径（`manuscripts[N]` 在开稿那一笔就写好了）⇒ 送审必须点名 N。
+    # 改前副本不占路径、V 按 #1 收它；现在按 #1 送会撞发签前闸
+    # （`statement_manuscript_mismatch`）—— 那不是误拒：这一行记的第 1 份稿不是它。
+    row_before = _row(st)
+    _mss = dict(row_before.get("manuscripts") or {})
+    group = next(int(k) for k, v in _mss.items() if str(v) == copy_rel)
+    assert group >= 2, (_mss, copy_rel)
     seam = _ReviewSeam([CLEAN_REPLY])
     v = AgentV(st, workspace_root=st.root, llm=seam, secretary=_v_secretary(st))
     with CND.calling_as("t-v-000001", "V", parent_task_id=TASK_ID, parent_role="B"):
-        signed = v.verify_proof(statement_id="000000", proof_manuscript=copy_rel)
+        signed = v.verify_proof(statement_id="000000", proof_manuscript=copy_rel,
+                                proof_no=group)
     assert signed.get("checked") is True, signed
     assert seam.asked() == int(VR.SIGN_STREAK_NEED), seam.asked()
     signed_text = (pathlib.Path(st.root) / copy_rel).read_text(encoding="utf-8")
@@ -184,23 +194,40 @@ def test_b_a_signed_washed_body_replaces_and_marks_optimized(
     assert block.get("signed") is True, block
     assert block.get("signer") == "secretary:B", block
 
-    # 带这份已签副本交回 ⇒ 精准替换（旧正文进 proof_history、optimized 记 true）。
-    filed = _agent(st).register_statement(
-        origin="own_result", derived_from=["999999"], kind="theorem",
-        statement_full=FULL, statement_text="弦长函数不是常值",
-        proof_text=WASHED, proof_manuscript=copy_rel,
-        doc_id=S.format_id(0), line_range={"start": 1},
-        quote_verified=False, quote_reason="own_result：夹具代替洗稿")
+    # 带这份已签副本按「它自己的路径号」交回 ⇒ 精准替换那一条路径
+    # （旧正文进 `proof_history`、`optimized_by_proof[N]` 记 true；canonical 是 #1，
+    # 不因洗一条别的路径而改）。这就是 `open_polish_copy` 之后的生产收录线。
+    filed = _agent(st).ingest_manuscript(
+        manuscript=copy_rel, target_stmt_id="000000", mode="apply",
+        cells=["proof_text", "dependencies"], path_group=group)
     assert filed.get("ok") is True, filed
+    assert str(filed.get("refused") or "") == "", filed
 
     row = _row(st)
-    assert str(row.get("proof_text") or "") == WASHED, row.get("proof_text")
-    assert EB.optimized_by_proof(row) == {1: True}, row.get("bits")
-    assert EB.optimized_state(row, 1) == "true", row.get("bits")
-    history = [dict(h) for h in (row.get("proof_history") or [])]
-    assert history, "旧正文没有进 proof_history ⇒ 不是精准替换"
-    assert str(history[-1].get("text") or "") == OLD, history[-1]
-    # 反真空的前提：b 的 true 来自"这一版有签"，不是来自"交了一次正文"。
+    # 2026-12-09（`6ef5a584`）之后这一笔的形态：副本是「它自己那条路径」的证明，
+    # 收录切的是 canonical 指针（`proof_no` / `manuscript_id` / `manuscripts[N]`），
+    # 不是把 canonical 正文就地换成洗过的那一版。所以：
+    #   · `proof_text`（#p1 的正文）保持原样；
+    #   · 洗过的正文落在 `proofs[group]`，签按（稿路径, 正文 sha）认在同一个号上；
+    #   · 这一号是首次挂进 `proofs` 的（`open_polish_copy` 只登记载体、不写正文），
+    #     所以优化态是显式 `false`（"机械录入那一版"）—— "洗过之后按原路径换正文"
+    #     才记 true，那一路由 `tests/test_two_stage_intake_optimized.py` 的
+    #     `optimized_state(row2, 2) == "true"` 钉着。
+    assert int(row.get("proof_no") or 0) == group, row.get("proof_no")
+    assert dict(row.get("manuscripts") or {}).get(str(group)) == copy_rel, \
+        row.get("manuscripts")
+    assert str(row.get("proof_text") or "") == OLD, row.get("proof_text")
+    assert VR.proof_text_of(row, group) == WASHED, row.get("proofs")
+    evidence = dict(dict(row.get("bits") or {}).get("evidence") or {})
+    reviewed = dict(evidence.get("reviewed_by_proof") or {})
+    assert reviewed.get(str(group), reviewed.get(group)) is True, evidence
+    reviewed_sha = dict(evidence.get("reviewed_sha_by_proof") or {})
+    assert str(reviewed_sha.get(str(group), reviewed_sha.get(group)) or "") == \
+        VR.text_sha(WASHED), evidence
+    assert EB.optimized_state(row, group) == "false", row.get("bits")
+    assert not (row.get("proof_history") or []), \
+        "这一号此前没有正文，不该凭空多一条「换掉旧正文」的历史"
+    # 反真空：优化态不是"交了一次正文"就变 true —— 把那一签拆掉也仍是 false。
     bare = dict(row)
     bare_bits = dict(bare.get("bits") or {})
     ev = dict(bare_bits.get("evidence") or {})
@@ -208,7 +235,7 @@ def test_b_a_signed_washed_body_replaces_and_marks_optimized(
     ev.pop(EB.REVIEWED_SHA_BY_PROOF_KEY, None)
     bare_bits["evidence"] = ev
     bare["bits"] = bare_bits
-    assert EB.optimized_state(bare, 1) != "true", (
+    assert EB.optimized_state(bare, group) != "true", (
         "把覆盖这一版的签拆掉之后 optimized 仍读成 true ⇒ b 的 true 不是签给的")
 
 

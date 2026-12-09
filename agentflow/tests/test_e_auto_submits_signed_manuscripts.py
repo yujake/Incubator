@@ -68,6 +68,13 @@ def _signed(st: Store, mid: str, *, body: str | None = None) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = _e_text(body)
     path.write_text(text, encoding="utf-8")
+    # 2026-12-09（84094511 绝对编码）：`signed_candidates` 的「我名下」只认
+    # `producer_task_id`（产物台账那一行的 `task_id`）—— 老台账行没有它 ⇒
+    # unattributed（unknown），不拿角色名兜底。生产里 E 落稿后登记台账，这一格
+    # 由 `artifacts.record` 写；夹具补同一行（同一个台账号、同一个展示名）。
+    from agentflow import artifacts as _AR
+    _AR.record(st.root, path=rel, producer="agent-E", kind="manuscript",
+               task_id="t-000001", instance="E1", roster_name="E1", role="E")
     rows = [VR.record_pending_sign(
         st.root, proof_text=body, verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", object_path=rel,
@@ -90,6 +97,11 @@ def _unsigned(st: Store, mid: str) -> str:
     path = pathlib.Path(st.root) / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_e_text(BODY), encoding="utf-8")
+    # 与 `_signed` 同一行产物台账（绝对编码）：没有它这一份归 unattributed，
+    # 「没签」那一格就读不出来 —— 而这条判据要的正是「没签 ≠ 不归我」。
+    from agentflow import artifacts as _AR
+    _AR.record(st.root, path=rel, producer="agent-E", kind="manuscript",
+               task_id="t-000001", instance="E1", roster_name="E1", role="E")
     return rel
 
 

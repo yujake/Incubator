@@ -76,9 +76,30 @@ def _as(role: str, fn):
         return fn()
 
 
+def _refusal_at(st: Store) -> str:
+    """秘书台账里那一行的 `at`（会话侧写同一次落盘的 `ts` 用它，不靠墙钟）。"""
+    path = pathlib.Path(str(st.root)) / "out" / "secretary" / "refusals.jsonl"
+    if not path.is_file():
+        return ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            return str(json.loads(line).get("at") or "")
+        except json.JSONDecodeError:
+            continue
+    return ""
+
+
 def _stats_for(st: Store, *results) -> ES.ErrorStats:
-    """同一份工作区 + 同一批工具结果 ⇒ 落成会话记录再读 `error_action_stats`。"""
+    """同一份工作区 + 同一批工具结果 ⇒ 落成会话记录再读 `error_action_stats`。
+
+    2026-12-09（`84e0622b` 跨层配对）：会话侧的 `agent_step` 必须带 `task_id` 与 `ts`，
+    否则同一笔受控拒（会话侧外层码 + 秘书台账内层码）配不上、会被数成两笔。
+    生产里 `agent_step` 两格都有（`AgentLoop` 写），这里补上同一份载荷。
+    """
     records = [{"kind": "agent_step", "role": "B", "index": i, "shape": "tool",
+                "task_id": "t-000001", "ts": _refusal_at(st),
                 "payload": {"name": "table.create"},
                 "result": {"tool": "table.create", "ok": bool(r.ok), "data": r.data,
                            "error": r.error or "", "meta": dict(r.meta or {})}}
