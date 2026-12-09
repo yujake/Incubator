@@ -845,10 +845,25 @@ def _difficulty_refusal(out: dict[str, Any], *,
                             " ⇒ 受控拒（「没判成」不许折成「有理由」）"))
             return out
         if not verdict.get("genuine"):
+            # ---- 2026-12-09：拒信要带 reason 级依据，不许只说「不是真困难」----
+            #
+            # 现场（refusal-table 的 `abandon_difficulty_not_genuine`）：秘书的
+            # decision 只有一句「不是真困难」，逐条 `problems` 落在
+            # `detail.difficulty_judgment` 里但没进拒信正文 ⇒ 读的人不知道"缺哪一条"。
+            # 这里把 problems 原样搬进 `why` 与同级的 `problems`（只作读数，判定一个字
+            # 不改：`genuine=False` 仍然受控拒）。
+            _why_items = [str(x).strip() for x in (verdict.get("problems") or [])
+                          if str(x).strip()]
+            if _why_items:
+                out.setdefault("problems", []).extend(_why_items)
             out.update(refused=ABANDON_DIFFICULTY_NOT_GENUINE,
                        why=("秘书判定：这不是「难以逾越的困难」/没指出难在哪"
-                            f"（{verdict.get('reason') or '；'.join(verdict.get('problems') or [])}）"
-                            " ⇒ 受控拒"))
+                            f"（{verdict.get('reason') or '（没给结论）'}）"
+                            + ("；逐条依据：" + "；".join(_why_items[:5])
+                               if _why_items else
+                               "；逐条依据：这一问没给 problems"
+                               "（`detail.difficulty_judgment` 里只有结论）")
+                            + " ⇒ 受控拒"))
             return out
         # ---- `salvaged` 那一问只在真的指向了引理时才判（2026-11-15 业主语义：
         # 放弃时可以不指向任何引理 ⇒ 没有"从原证明拆出"可判；不拿空数组逼一次假拒）
