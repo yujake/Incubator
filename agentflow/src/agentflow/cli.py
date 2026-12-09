@@ -5600,6 +5600,45 @@ def cmd_stop(args) -> int:
     return 0 if mine else 3
 
 
+def cmd_reconcile_orphans(args) -> int:
+    """把"进程不存在但行还 running"的行收成终态（产品正路，2026-12-09）。
+
+    现场：M 的唤醒/收尾趟被杀掉之后不会写 `agent_run_end`，`tasks` 里那一行就一直是
+    `running`（真机 `projects/my-research-1` 的 `t-001089` / `t-001098` / `t-001104`）。
+    这一条命令按盘上的两份事实收口（会话里的 `agent_run_end`、`runs/*.pid` 的活进程与
+    步心跳租约），不靠"人记得手动改表"。判据与写法在 `stopctl.reconcile_dead_rows`。
+
+    退出码：0 查过了（含"没有要收的行"）/ 1 有行没收成（problems 非空）/ 2 没查成。
+    """
+    from . import stopctl
+
+    root = _root_of(args)
+    store = make_store(root)
+    ids = {str(x) for x in (getattr(args, "task_id", None) or ()) if str(x)}
+    got = stopctl.reconcile_dead_rows(
+        store, role=str(getattr(args, "role", "") or ""), task_ids=ids or None,
+        dry_run=bool(getattr(args, "dry_run", False)))
+    if bool(getattr(args, "json", False)):
+        print(json.dumps(got, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(f"[reconcile-orphans] 工作区：{root}；角色：{got['role'] or '（全部）'}；"
+              f"{'只读计划' if got['dry_run'] else '已写盘'}")
+        for one in got["reconciled"]:
+            print(f"[reconcile-orphans] 收口 {one['task_id']}（{one['by']}）：{one['why']}")
+        for one in got["kept"]:
+            print(f"[reconcile-orphans] 保留 {one['task_id']}（pid {one.get('pid')}）：{one['why']}")
+        for one in got["skipped"]:
+            print(f"[reconcile-orphans] 跳过 {one.get('task_id') or '（会话）'}：{one['why']}",
+                  file=sys.stderr)
+        for problem in got["problems"]:
+            print(f"[reconcile-orphans] 问题：{problem}", file=sys.stderr)
+        if not got["reconciled"] and not got["kept"] and not got["skipped"]:
+            print("[reconcile-orphans] 没有 running 的行（查过了，不是「没查成」）")
+    if got["problems"]:
+        return 1
+    return 0 if got.get("checked") else 2
+
+
 #: `agentflow stats` 的四个读数（名字, 一句话）。名字是 `readouts.READOUTS` 的键。
 #:
 #: 为什么是一张表而不是在 `build_parser` 里抄四遍 `add_parser`：help 文案、子命令名与
@@ -6813,6 +6852,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--clear", action="store_true",
                     help="撤掉停机开关（接着跑之前要先撤，否则下一趟第 0 步就收工）")
     sp.set_defaults(func=cmd_stop)
+
+    sp = sub.add_parser(
+        "reconcile-orphans",
+        help="把「进程不存在但行还 running」的行收成终态（按会话 run_end 与进程租约判）")
+    sp.add_argument("--role", default="M",
+                    help="只看这个角色的行（默认 M；给空串 = 全部角色）")
+    sp.add_argument("--task-id", action="append", default=None,
+                    help="只收这几个任务号（可重复）；不给 = 该角色下全部 running 行")
+    sp.add_argument("--dry-run", action="store_true", help="只读计划，不写盘")
+    sp.add_argument("--json", action="store_true", help="打成 JSON")
+    sp.set_defaults(func=cmd_reconcile_orphans)
 
     sp = sub.add_parser("inbox", help="列出等着用户回答的问题（只读；不给 --sid 就扫全部会话）")
     sp.add_argument("--sid", default=None,

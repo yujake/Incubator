@@ -1654,8 +1654,87 @@ def running_loops(root: str | Path) -> dict[str, Any]:
                               "的残留，不能只凭它就断定\"有人在跑\"")}
 
 
+#: 循环锁的租约：登记的进程活着、但它的步心跳超过这么久没动 ⇒ 判成"卡住的活循环"。
+#:
+#: 为什么要有这一格（2026-12-09，真机 `projects/my-research-1`）：pid 25744 的 M 循环
+#: 活着、CPU 800 秒、5 分钟没有会话写入与盘上读写，却一直占着 `loop_already_running`
+#: 那把锁 —— 停掉它才能起下一趟 M。活着的进程不是"还在推进"的证据；推进的读数是
+#: 每一步都会追加的 `out/steps/<台账号>.jsonl`（`conductor.stamp_step`，每拍一次）。
+#: 租约默认 10 分钟：比一次模型调用/一次派活的正常时长宽，又不会让一个卡死的进程
+#: 把 M 永久挡住。判据可以显式传 `lease_sec`（判据用小数秒），生产读环境变量。
+LOOP_LEASE_ENV = "AGENTFLOW_LOOP_LEASE_SEC"
+LOOP_LEASE_SEC = 600.0
+
+
+def loop_lease_sec() -> float:
+    """循环锁的租约秒数（环境变量可覆盖；读不成/非正数 ⇒ 默认值）。"""
+    raw = os.environ.get(LOOP_LEASE_ENV, "")
+    if not raw:
+        return LOOP_LEASE_SEC
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return LOOP_LEASE_SEC
+    return value if value > 0 else LOOP_LEASE_SEC
+
+
+def loop_heartbeat_age(root: str | Path, task_id: str) -> float | None:
+    """这个台账号最近一次"步落痕"是多久以前（秒）；没有落痕 ⇒ `None`（判不了）。
+
+    读的是 `out/steps/<台账号>.jsonl` 的 mtime —— 那一行由 `conductor.stamp_step`
+    在每拍开头追加（`AgentLoop._stamp_step`）。`None` 是"还没有第一拍"，不是
+    "心跳旧了"：起跑那一瞬本来就没有落痕，拿它判死会把刚起的循环判成卡住。
+    """
+    tid = str(task_id or "").strip()
+    if not tid:
+        return None
+    path = Path(root) / "out" / "steps" / f"{tid}.jsonl"
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return max(0.0, time.time() - float(st.st_mtime))
+
+
+def _lease_since(text: str) -> float | None:
+    """把一条 ISO 时刻读成纪元秒；读不出来 ⇒ `None`（不拿"读不出"当"很旧"）。"""
+    raw = str(text or "").strip()
+    if not raw:
+        return None
+    try:
+        import datetime as _dt
+        when = _dt.datetime.fromisoformat(raw)
+    except (TypeError, ValueError):
+        return None
+    if when.tzinfo is None:
+        return None
+    return float(when.timestamp())
+
+
+def _lease_problem(root: str | Path, task_id: str, started_at: str,
+                   lease_sec: float) -> str:
+    """这一行走不走租约（返回空串 = 还活着；非空 = 为什么判它卡住）。"""
+    age = loop_heartbeat_age(root, task_id)
+    if age is not None:
+        if age <= float(lease_sec):
+            return ""
+        return (f"它登记的进程还活着，但步心跳已经 {age:.1f} 秒没动"
+                f"（租约 {float(lease_sec):.1f} 秒；`out/steps/{task_id}.jsonl` 的 mtime）"
+                "⇒ 按卡住的活循环处置：这一趟不再占着循环锁")
+    # 还没有步落痕：用会话里那条 start 的时刻兜底（起跑那一瞬的宽限）。
+    launched = _lease_since(started_at)
+    if launched is None:
+        return ""
+    age0 = max(0.0, time.time() - launched)
+    if age0 <= float(lease_sec):
+        return ""
+    return (f"它登记的进程还活着，但启动后 {age0:.1f} 秒没有一点步落痕"
+            f"（租约 {float(lease_sec):.1f} 秒；会话 start 于 {started_at}）"
+            "⇒ 按卡住的活循环处置：这一趟不再占着循环锁")
+
+
 def live_loop_reading(root: str | Path, *, role: str = "",
-                      sid: str = "") -> dict[str, Any]:
+                      sid: str = "", lease_sec: float | None = None) -> dict[str, Any]:
     """同一个 (角色, 会话) 上已经有一个在跑的循环吗（`run_start` 的唯一判据）。
 
     真机根因（`temp/fmc/REPORT.md` R5 / 建议 3，`projects/ode-cdc`）：14:24:11 又起了
@@ -1781,6 +1860,34 @@ def live_loop_reading(root: str | Path, *, role: str = "",
             stale.append({**row, "why": "同上：进程全不在 ⇒ 不算在飞"})
             continue
         live.append(row)
+    # ---- 租约：活着的进程不等于还在推进（2026-12-09，真机 my-research-1）----
+    #
+    # 上面两路都只回答"进程还在不在"。一个卡在长读/长等里的进程 `alive()` 恒真，
+    # 于是 `loop_already_running` 会把后一趟 M 永久挡在门外。这一格把"活着"收紧成
+    # "最近一步落痕还在租约内"：超了就把这一行从 `live` 挪进 `stale`（带原话），
+    # 调用方（`loop_conflict_reading`）据此不再拒下一趟。
+    lease = loop_lease_sec() if lease_sec is None else float(lease_sec)
+    kept_live: list[dict[str, Any]] = []
+    for row in live:
+        problem = ""
+        if row.get("pid"):
+            problem = _lease_problem(root, str(row.get("task_id") or ""),
+                                     str(row.get("since") or ""), lease)
+        if problem:
+            stale.append({**row, "why": problem})
+            continue
+        kept_live.append(row)
+    live = kept_live
+    kept_pids: list[dict[str, Any]] = []
+    for p in alive_pids:
+        problem = _lease_problem(root, str(p.get("task_id") or ""),
+                                 str(p.get("started_at") or ""), lease)
+        if problem:
+            out.setdefault("lease_stale", []).append({**p, "why": problem})
+            continue
+        kept_pids.append(p)
+    alive_pids = kept_pids
+    out["lease_sec"] = lease
     out["live"] = live
     out["stale"] = stale
     out["answer"] = "有" if (live or alive_pids) else "没有"
@@ -1865,6 +1972,153 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
             blocked.append(str(r.get("task_id") or ""))
     return {"checked": True, "blocked": blocked, "blocked_items": blocked_items, "why": why,
             "reason": f"{len(blocked)} 条任务/委托翻了 block"}
+
+
+def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | None" = None,
+                        dry_run: bool = False) -> dict[str, Any]:
+    """把"进程不存在但行还 running"的 M 行收成终态（产品正路，类似 `stopctl`）。
+
+    ## 为什么要有这一格（2026-12-09，真机 `projects/my-research-1`）
+
+    M 的唤醒/收尾趟被杀掉（或卡死后被强杀）时不会写 `agent_run_end`，
+    `tasks` 里那一行就停在 `running`：`t-001089` / `t-001098` / `t-001104` 三条都是
+    这样来的（进程已不在，行还 running，下一趟 M 起跑时被 `_sweep_stale_top_running`
+    顺手写成 failed —— 那一条会把正在跑的那一趟也标死，不是一个可用于收口的正路）。
+    这一条命令只做一件事：按盘上的两份事实（会话里有没有 `agent_run_end`、
+    `runs/*.pid` 里那个进程还活不活/租约过没过）把这种行收成终态，逐条给读数。
+
+    ## 判据（三态，不猜）
+
+    - 会话里这个 `task_id` 有 `agent_run_end` ⇒ 它自己已经收过工，只是台账没跟上
+      ⇒ 收（`by="session_end"`）；
+    - 会话里只有 `agent_run_start`、且同一 (角色, 会话) 没有活着的登记进程
+      （`live_loop_reading` 的租约口径）⇒ 孤儿 ⇒ 收（`by="process_gone"`）；
+    - 还有活着的进程 ⇒ 不动，进 `kept`（点名 pid 与理由）；
+    - 会话里找不到这个 `task_id` 的 start ⇒ 不动，进 `skipped`（"没有证据"不是
+      "进程没了"）。
+
+    ## 写法
+
+    `status="failed"` / `outcome="failed"`，`detail` 追加一句"由框架收口，不是它自己
+    收工"，`ended_at` 落当前时刻。走 `store.tx("tasks")`（与 `block_remaining_tasks`
+    同一条写路）；`dry_run=True` 只读不写，返回同一份计划。
+
+    返回 `{checked, role, reconciled, kept, skipped, problems, dry_run}`。
+    """
+    from . import schema as S
+    from . import sessions as SS
+
+    out: dict[str, Any] = {"checked": False, "role": str(role or ""), "reconciled": [],
+                           "kept": [], "skipped": [], "problems": [], "dry_run": bool(dry_run)}
+    if store is None:
+        out["problems"].append("没有 store ⇒ 收不了（不是「没有孤儿行」）")
+        return out
+    root = str(getattr(store, "root", "") or "")
+    if not root:
+        out["problems"].append("store 没有 root ⇒ 收不了（不是「没有孤儿行」）")
+        return out
+    try:
+        rows = [dict(r) for r in store.rows("tasks")]
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        out["problems"].append(f"tasks 读不出来（{type(exc).__name__}: {exc}）")
+        return out
+    want_ids = {str(x) for x in (task_ids or set()) if str(x)}
+    targets = [r for r in rows
+               if str(r.get("status") or "") == "running"
+               and (not str(role or "") or str(r.get("role") or "") == str(role))
+               and (not want_ids or str(r.get("task_id") or "") in want_ids)]
+    if not targets:
+        out["checked"] = True
+        return out
+    # ---- 会话面：每个 task 的 (sid, start_ts, 有没有 end)；读不成的会话单独记 ----
+    cache: dict[str, tuple[list[dict], list[str]]] = {}
+    started: dict[str, dict[str, Any]] = {}
+    ended: set[str] = set()
+    try:
+        listed = SS.list_sessions(root, read_cache=cache)
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        out["problems"].append(f"会话列不出来（{type(exc).__name__}: {exc}）")
+        return out
+    for meta in listed:
+        sid = str(meta.get("sid") or "")
+        events, problems = cache.get(sid, ([], []))
+        if problems:
+            out["skipped"].append({"task_id": "", "sid": sid,
+                                   "why": f"会话 {sid} 读不完整（{problems[0]}）⇒ 这一格没查成"})
+            continue
+        for e in events:
+            tid = str(e.get("task_id") or "")
+            if not tid:
+                continue
+            if e.get("kind") == "agent_run_start" and not e.get("resume_refused"):
+                started.setdefault(tid, {"sid": sid, "since": str(e.get("ts") or ""),
+                                         "role": str(e.get("role") or "")})
+            elif e.get("kind") == "agent_run_end":
+                ended.add(tid)
+    lease = loop_lease_sec()
+    live_by_sid: dict[tuple[str, str], dict[str, Any]] = {}
+    for entry in _registered_pids(root):
+        if not alive(int(entry.get("pid") or 0)):
+            continue
+        key = (str(entry.get("role") or ""), str(entry.get("sid") or ""))
+        live_by_sid.setdefault(key, entry)
+    now = _now_iso()
+    planned: list[tuple[dict[str, Any], str, str]] = []
+    for row in targets:
+        tid = str(row.get("task_id") or "")
+        info = started.get(tid)
+        if info is None:
+            out["skipped"].append({"task_id": tid, "why": "会话里没有这个 task_id 的 run_start "
+                                                          "⇒ 没有证据（不是「进程没了」）"})
+            continue
+        sid = str(info.get("sid") or "")
+        if tid in ended:
+            planned.append((row, "session_end", f"会话里已经有 agent_run_end（sid={sid}）"))
+            continue
+        entry = live_by_sid.get((str(row.get("role") or ""), sid))
+        problem = ""
+        if entry is not None:
+            problem = _lease_problem(root, tid, str(info.get("since") or ""), lease)
+            if not problem:
+                out["kept"].append({"task_id": tid, "sid": sid,
+                                    "pid": int(entry.get("pid") or 0),
+                                    "why": (f"同一 (角色, 会话) 的登记进程 {entry.get('pid')} "
+                                            "还活着、步心跳也在租约内 ⇒ 不动")})
+                continue
+        planned.append((row, "process_gone",
+                        f"进程不在（sid={sid}、pid={entry.get('pid') if entry else '（没有登记）'}）"
+                        + (f"：{problem}" if problem else "")))
+    if not planned:
+        out["checked"] = True
+        return out
+    if dry_run:
+        out["checked"] = True
+        out["reconciled"] = [{"task_id": str(r.get("task_id") or ""), "by": by, "why": why}
+                             for r, by, why in planned]
+        return out
+    done: list[dict[str, Any]] = []
+    try:
+        with store.tx("tasks", actor="framework") as tx:
+            for row, by, why in planned:
+                patch = dict(row)
+                patch["status"] = "failed"
+                patch["outcome"] = "failed"
+                patch["error"] = row.get("error") or f"reconcile-orphans：{by}（{why}）"
+                patch["ended_at"] = row.get("ended_at") or now
+                patch["detail"] = ((str(row.get("detail") or "")
+                                    + ("；" if row.get("detail") else ""))
+                                   + f"由 `reconcile-orphans` 收口（{by}）：{why}"
+                                   " —— 这一行不是它自己收的工")
+                tx.upsert("tasks", S.Task(
+                    **{k: v for k, v in patch.items()
+                       if k in S.Task.__dataclass_fields__}).to_dict())
+                done.append({"task_id": str(row.get("task_id") or ""), "by": by, "why": why})
+    except Exception as exc:  # noqa: BLE001 —— 写不成如实说（不折成"收过了"）
+        out["problems"].append(f"收口写盘失败（{type(exc).__name__}: {exc}）")
+        return out
+    out["checked"] = True
+    out["reconciled"] = done
+    return out
 
 
 def _now_iso() -> str:
