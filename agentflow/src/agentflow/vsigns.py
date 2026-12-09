@@ -3363,10 +3363,21 @@ def _land_ledger_bit(store: Any, *, statement_id: str, proof_no: Any, sha: str,
                 return out
             found = dict(row)
             bits = dict(found.get("bits") or {})
-            found["bits"] = _apply_review_to_bits(
+            # 2026-12-09：`_apply_review_to_bits` 的返回值是 `(bits, gate)`（写位多了
+            # "这一签背的是哪一份稿"那一格）。改前这里直接把整个元组塞进
+            # `found["bits"]` ⇒ 落盘校验判"bits 必须是对象"、`land()` 报
+            # `ledger_bit=failed`，第 3 位一位都没翻（块落了、位没跟）。
+            new_bits, gate = _apply_review_to_bits(
                 bits, verification_id="", evidence=str(ledger or ""), findings=[],
                 verdict="成立", proof_no=no, sha=str(sha or ""),
                 kind=str(found.get("kind") or ""))
+            out["manuscript"] = dict(gate)
+            if not gate.get("applied"):
+                out.update(state="failed",
+                           why=(f"台账位没写成（{gate.get('code') or SIGN_MANUSCRIPT_MISMATCH}："
+                                f"{gate.get('why') or ''}）⇒ 块已落、位没跟"))
+                return out
+            found["bits"] = new_bits
             tx.upsert("statements", found, note=f"vsign.land:{sid}#p{no}")
     except Exception as exc:  # noqa: BLE001 —— 翻位失败要如实报（块已经落了）
         out.update(state="failed",
@@ -4446,8 +4457,22 @@ def _pending_carrier_path(row: Mapping[str, Any]) -> str:
     - E 的穷举读数报告：`out/experiments/<实验号>/exhaustion.md`（E 的 pending 行
       按对象 sha 落的就是这一份报告，B 的第三方签字闸读它）；
     - 其余（含空串 / 纯内联旧行 / `notes/…` / 任意别的路径）⇒ 空串，不认。
+
+    ## 2026-12-09：先读 `manuscript` 那一格（签的载体），`object_path` 只兜底
+
+    与 `manuscriptpaths` 同一条口径（它那句注释就是这么写的）：pending 行的
+    `object_path` 是「被审的对象」，同一份正文可以有多份副本；`manuscript` 才是
+    "这一签盖的是哪一份稿"。改前这里只读 `object_path`，于是 E 那一档的载体被读成
+    穷举报告 `out/experiments/<号>/exhaustion.md`，而登记稿是
+    `manuscripts/E/e-proof-<号>.md` ⇒ 认签的（路径, 正文 sha）对不上、第 3 位不写
+    （真机 000094 / 000095 的形态）。老行没有 `manuscript` 这一格 ⇒ 照旧读
+    `object_path`（老盘读得出来，不是把门放宽）。
     """
-    path = str((row or {}).get("object_path") or "").strip().replace("\\", "/")
+    row = dict(row or {})
+    named = str(row.get("manuscript") or "").strip().replace("\\", "/")
+    if named and sign_carrier_reading(named).get("ok"):
+        return named
+    path = str(row.get("object_path") or "").strip().replace("\\", "/")
     if not path:
         return ""
     # 手稿那一档只有一条判据：是不是「签的载体」（目录 / 族 / 真文件名都在里面）。
@@ -6119,6 +6144,14 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                             f"{cred_sid!r}（这是读数，不参与认签），而签盖的 "
                             f"`{match.get('effective_path')}` 正是这一行的稿 ⇒ "
                             "按（稿路径, 正文 sha）认归本行")
+        # 2026-12-09 记账（本条不改行为，只留读数）：认签那一格「没查成」时
+        # （目标稿路径取不到：这一行没记稿、调用方没点名、或没有 store），上面
+        # `not matched` 那一支会把它读成 `borrowed`（借光）。严格说这是"没查成"
+        # 被折进了"对不上" —— 它与 `borrowed` 的事实断言不同。今天不改它：
+        # 能分清"没查成"与"对不上"的正路是让目标稿从 ① 调用方点名 / ② 这一行记录 /
+        # ③ 台账锚点行的 `manuscript` 三处来（`_reading_with_credential` 顶部那三级，
+        # 2026-12-09 起），而不是在这里放宽；要动它得先有一条"正面证据"的判据
+        # （正文回指 `matched`），否则会把"别条命题的签"一起放行。
         out.update(checked=True, state="signed", votes=need, need=need,
                    votes_source=(cred["tier"] or "call"),
                    why=(f"凭据 `{cred['path']}` 复算通过："
