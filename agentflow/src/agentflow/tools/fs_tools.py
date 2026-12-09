@@ -35,6 +35,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping
 from .. import fs_observation as OBS
 from .. import identity as _IDENT
 from .. import papercompile as PC
+from .. import pathhints as _PH
 from .base import ToolError, ToolRegistry, ToolResult, ToolSpec, fail, ok, tool
 
 #: 与 `table_tools` 一致：文件 CRUD 对 A/B/C/D 全开。
@@ -2263,6 +2264,88 @@ def _rel(ctx: FsContext, path: Path) -> str:
     return rel or "."
 
 
+def _disk_hint(ctx: FsContext, target: Path) -> str:
+    """「这一层现在有哪几个真实名字」——路径类拒信的公共后半句。
+
+    现场（真机 `projects/my-research-1`，12-08 18:49 至 12-09 07:30）：`fs.read` /
+    `fs.list` / `fs.search` 三条路径拒信共 41 条，其中 E 有 12 次读自己没写过的脚本名、
+    D/V 有 18 次把编号或族目录当路径。拒信只写「不存在」时，下一拍还是同一个猜法 ——
+    模型手上没有任何一处写着这一层实际有什么。判据本体在 `pathhints.disk_hint`
+    （`fs.read` 与 `verify.run_experiment` 共用同一处，不各写一份）。
+    """
+    try:
+        return _PH.disk_hint(ctx.root, target)
+    except OSError:  # 目录读不了不是这一条拒信该管的事（原拒信照旧）
+        return ""
+
+
+def _edit_missing_refusal(ctx: FsContext, rel: str, target: Path) -> ToolResult:
+    """`fs.edit` 的目标不在盘上：定点替换只能改已有文件（新建走 `fs.write`）。
+
+    两处调用（读后写闸抛 `ObservationRefusal` 时、以及它之后的 `exists` 复查）合成
+    同一句：改前只有前一处带「`fs.list` 确认 / `fs.write` 新建」的出路，后一处只有
+    半句 —— 落进真机读数就是 6 条 `not_found` 里有一半没有下一步。
+    """
+    return fail(f"{rel} 不存在（定点替换只能改已有文件）；"
+                "建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）。"
+                + _disk_hint(ctx, target),
+                path=rel, kind="not_found")
+
+
+def _exists_refusal(ctx: FsContext, rel: str, target: Path) -> ToolResult:
+    """`fs.write` 目标已存在：给出盘上这一份的读数与两条可照抄的形态。
+
+    现场（5 条，全是「同一份稿的第二版」）：模型手里有完整正文、只想覆盖。拒信改前
+    只说「要覆盖请传 overwrite=true」，不说整份换与改一处各长什么样。
+    """
+    try:
+        st = target.stat()
+        now = f"{st.st_size} 字节，mtime {_iso(st.st_mtime)}"
+    except OSError:
+        now = "读不到 stat"
+    return fail(
+        f"{rel} 已存在（{now}）；要覆盖请显式传 overwrite=true。"
+        "（默认不覆盖：覆盖不可逆，而『我以为它在写新文件』是最常见的事故来源。）"
+        f" 两条正路：先 fs.read(path=\"{rel}\") 看一眼盘上这一份，"
+        f"确要整份换掉再 fs.write(path=\"{rel}\", content=\"...\", overwrite=true)；"
+        "只改一处用 fs.edit(path=..., old_string=..., new_string=...)",
+        path=rel, kind="exists", existed=True)
+
+
+def _edit_too_large_refusal(rel: str, payload: bytes) -> ToolResult:
+    """`fs.edit` 的单次改动超上限：说清要拆几次、每次那一行长什么样。
+
+    现场（5 条：G 2782 / D 2104 / 3587 / E 2401 / D 2109 字节）都是「一次塞进一整节
+    正文」。改前说了上限，没说这一笔至少拆几次。
+    """
+    pieces = (len(payload) + MAX_EDIT_BYTES - 1) // MAX_EDIT_BYTES
+    return fail(
+        f"new_string 有 {len(payload)} 字节 > 单次定点替换上限 {MAX_EDIT_BYTES} 字节 ⇒ 拒绝。"
+        "（一次改动这么大就不是「定点」了：请拆成几处，或改用整文件 fs.write。）"
+        f" 照这个上限，这一笔至少拆成 {pieces} 次、每次一段："
+        f"fs.edit(path=\"{rel}\", old_string=\"第 1 段的原文\", new_string=\"第 1 段的新文\")，"
+        f"每段 new_string 的 UTF-8 字节数 ≤ {MAX_EDIT_BYTES}；整份重写用 "
+        f"fs.write(path=\"{rel}\", content=\"...\", overwrite=true)",
+        path=rel, kind="too_large", bytes=len(payload), max_bytes=MAX_EDIT_BYTES)
+
+
+def _bad_regex_refusal(pattern: str, path: str, error: str) -> ToolResult:
+    """`fs.search` 的正则编译不过：点明两侧边界，并给一行可照抄的形态。
+
+    现场（2 条）：一条把 JSON 片段（带 `"pattern":` 与两侧引号）整段当正则交了，
+    一条写的是 PCRE 的转义（`\\ge`）—— Python re 不认 `\\g`。
+    """
+    return fail(
+        f"正则不合法：{error}（本工具用 Python re 语法，不是 ripgrep / PCRE）。"
+        "改法：pattern 只放正则本体 —— 不要带 `\"pattern\":` 或两侧引号（那是 JSON 片段）；"
+        "反斜杠只认 Python re 的转义（`\\d` `\\w` `\\s` `\\b` `\\A` `\\Z` `\\n` `\\t` `\\\\`），"
+        "`\\g` `\\R` `\\K` 这类 PCRE 专有不认（要匹配字面的 ge 就直接写 ge）。"
+        f"可照抄的形态：fs.search(pattern=\"<上面改好的正则>\", path=\"{path}\", "
+        "include=\"*.md\")",
+        pattern=pattern, kind="bad_regex")
+
+
+
 def _guard(fn: Callable[..., ToolResult]) -> Callable[..., ToolResult]:
     """把"路径类失败/环境故障"统一转成 `fail(...)`。
 
@@ -2459,7 +2542,11 @@ def fs_list(ctx: FsContext, *, path: str = ".", recursive: bool = False, limit: 
     """
     target = _resolve(ctx, path)
     if not target.exists() and not target.is_symlink():
-        raise ToolError(f"路径不存在：{_rel(ctx, target)}")
+        # 12 条真机现场里 11 条是「拿编号 / 族目录当路径」（`000000`、
+        # `out/experiments/exp-000025`、`manuscripts/D`）：这一句把最近的存在的
+        # 上一层里真实的条目名与 `fs.list` 的调用一并给出（`pathhints` 一处实现）。
+        raise ToolError(f"路径不存在：{_rel(ctx, target)}。{_disk_hint(ctx, target)}")
+
     items = [_entry(ctx, p) for p in _iter_entries(target, recursive=recursive)]
     items.sort(key=lambda d: d["path"].casefold())
     page = items[:limit]
@@ -2539,7 +2626,8 @@ def fs_read(ctx: FsContext, *, path: str, max_bytes: int = READ_DEFAULT_BYTES,
         # （0 会被读成"空文件、读完了"，那正是三态里最不能犯的那一折）。
         OBS.observed_gate().note_absent(OBS.current_owner(), target)
         return fail(f"文件不存在：{_rel(ctx, target)}"
-                    "；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）",
+                    "；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）。"
+                    + _disk_hint(ctx, target),
                     kind="path_denied", tool="fs.read", file_chars=None)
     if target.is_dir():
         return fail(f"{_rel(ctx, target)} 是目录（要列出内容请用 fs.list）",
@@ -3076,13 +3164,8 @@ def fs_write(ctx: FsContext, *, path: str, content: str, overwrite: bool = False
         return gate
     existed = target.exists()
     if existed and not overwrite:
-        return fail(
-            f"{_rel(ctx, target)} 已存在；要覆盖请显式传 overwrite=true。"
-            "（默认不覆盖：覆盖不可逆，而『我以为它在写新文件』是最常见的事故来源。）",
-            path=_rel(ctx, target),
-            kind="exists",
-            existed=True,
-        )
+        # 5 条真机现场全是「同一份稿的第二版」：模型手里有完整正文、只想覆盖。
+        return _exists_refusal(ctx, _rel(ctx, target), target)
 
     # 读后写那一闸（裁定 9甲；DSH `FSL:821-828` 的搬运）。
     # 顺序：意图（policy 层）→ 版本核对（provider 层）→ 落盘 → 重新观察。
@@ -3196,13 +3279,11 @@ def fs_edit(ctx: FsContext, *, path: str, old_string: str, new_string: str,
     except OBS.ObservationRefusal as refusal:
         if not target.exists():
             # 文件不存在时「先读一次」不是一条能走的路（读它只会再撞一次「不存在」）。
-            # 这一句给的是真出路：确认路径 / 新建（与 `fs.edit` 的 `not_found` 同一档）。
-            return fail(f"{rel} 不存在（定点替换只能改已有文件）；建议：路径先用 `fs.list` "
-                        "确认，新建请用 `fs.write`（写完再读）", path=rel, kind="not_found")
+            # 这一句给的是真出路：确认路径 / 新建（与后面那一支同一句、同一处实现）。
+            return _edit_missing_refusal(ctx, rel, target)
         return fail(refusal.message, path=rel, kind=refusal.code)
     if not target.exists():
-        return fail(f"{rel} 不存在（定点替换只能改已有文件）",
-                    path=rel, kind="not_found")
+        return _edit_missing_refusal(ctx, rel, target)
     if target.is_dir():
         raise ToolError(f"{rel} 是目录，不能当文件改")
     before = target.read_bytes()
@@ -3244,9 +3325,15 @@ def fs_edit(ctx: FsContext, *, path: str, old_string: str, new_string: str,
                     path=rel, kind="empty_old_string")
     count = text.count(old_string)
     if count == 0:
+        # 逐字对不上时，「先读这一份」要落成能照抄的一段（真机 2 条：E 交的
+        # old_string 跨过一段被改过的注释、D 交的跨过一段被重排过的表格）。
+        # 拒信给出分段读的形态与这一份的总行数 —— 模型照它读回来就能把 old_string 抄对。
         return fail(f"old_string 在 {rel} 里找不到（逐字比对，含空白）⇒ 拒绝改；"
-                    "建议：先 `fs.read` 这一份，把 `old_string` 从原文逐字复制（含空白）；"
-                    "整份重写用 `fs.write`",
+                    "建议：先照抄这一段读回来 —— "
+                    f"fs.read(path=\"{rel}\", start_line=1, max_lines=200)（这一份共 "
+                    f"{len(text.splitlines())} 行），把 `old_string` 从原文逐字复制"
+                    "（含缩进与空白）；整份重写用 "
+                    f"fs.write(path=\"{rel}\", content=\"...\", overwrite=true)",
                     path=rel, kind="not_found_old_string")
     if count > 1 and not allow_multiple:
         return fail(
@@ -3257,12 +3344,7 @@ def fs_edit(ctx: FsContext, *, path: str, old_string: str, new_string: str,
         )
     payload = new_string.encode("utf-8")
     if len(payload) > MAX_EDIT_BYTES:
-        return fail(
-            f"new_string 有 {len(payload)} 字节 > 单次定点替换上限 {MAX_EDIT_BYTES} 字节 ⇒ 拒绝。"
-            "（一次改动这么大就不是「定点」了：请拆成几处，或改用整文件 fs.write。）",
-            path=rel, kind="too_large", bytes=len(payload),
-            max_bytes=MAX_EDIT_BYTES,
-        )
+        return _edit_too_large_refusal(rel, payload)
     after_text = text.replace(old_string, new_string)
     # 内容闸（2026-11-04）：`fs.edit` 能把一份"只有思路"的记录改成"带一节 `## 证明`"，
     # 那就是绕过 `fs.write` 的那一条 —— 用改完之后那一份正文再判一次（判的是落盘那一份，
@@ -3556,11 +3638,16 @@ def fs_search(
     try:
         rx = re.compile(pattern)
     except re.error as e:
-        return fail(f"正则不合法：{e}（本工具用 Python re 语法）", pattern=pattern, kind="bad_regex")
+        # 2 条真机现场：一条把 JSON 片段整段当正则交了，一条写的是 PCRE 转义（`\ge`）。
+        return _bad_regex_refusal(pattern, path, str(e))
 
     base = _resolve(ctx, path)
     if not base.exists():
-        raise ToolError(f"搜索起点不存在：{_rel(ctx, base)}")
+        # 6 条真机现场全是 E 拿没写过的脚本名当搜索起点（`code/exp/hstar_enum.py` 等）：
+        # 起点不存在时先告诉它这一层真实的文件名，再让它重交。
+        raise ToolError(f"搜索起点不存在：{_rel(ctx, base)}。{_disk_hint(ctx, base)}"
+                        "起点改成上面那个真实目录或文件再重交："
+                        "fs.search(pattern=\"...\", path=\"<真实路径>\")")
 
     matches: list[dict] = []
     skipped = {"binary": 0, "large": 0, "undecodable": 0, "include_miss": 0}

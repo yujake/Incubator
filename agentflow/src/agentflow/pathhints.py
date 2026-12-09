@@ -1,0 +1,97 @@
+# -*- coding: utf-8 -*-
+"""路径类拒信共用的一件小事：把「盘上这一层现在有什么」写成可照抄的一行。
+
+## 为什么需要它
+
+真机 `projects/my-research-1`（2026-12-08 18:49 至 12-09 07:30）里，路径类拒信
+共 41 条：E 有 12 次拿没写过的脚本名去 `fs.read` / `fs.search`，B / V / D 有 18 次
+把命题号、文献号或族目录当路径。拒信只写「不存在」时，下一拍往往还是同一个猜法
+—— 模型手上没有任何一处写着「这一层实际有哪几个名字」。
+
+这里只做一件事：找到最近的、盘上真的存在的祖先，把它下面真实的条目名列出来，
+并把 `fs.list` 的调用写成可以直接照抄的一行。它不判对错，也不改任何闸的宽严。
+
+## 口径
+
+- 只列名字，不列绝对路径（绝对路径泄露机器布局，且让同样的调用在不同机器上读数不同）。
+- 目录带尾 `/`，一眼分得清文件与目录。
+- 名字上限 `_LIMIT`（默认 6）：拒信要把「该传什么」放进同一个观测窗，列几十个名字
+  反而会把下一步挤出去；截断时写清「共 N 项」。
+- 找不到任何存在的祖先（连工作区根都不在）⇒ 返回空串，由调用方保留原拒信。
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path, PurePosixPath
+
+#: 拒信里最多列几个真实条目名。
+_LIMIT = 6
+
+#: 看着像「号」而不是「路径名」的那一档：纯十进制号，或 `lit-000001` / `stmt:000001`
+#: 这类前缀加号。命中它时拒信会多说一句「这是编号不是路径」。
+_ID_LIKE = re.compile(
+    r"^(?:[0-9]{3,8}|(?:lit|stmt|exp|conj|q|t|r|u|v|doc|handoff)[-_:]?[0-9]{3,8})$",
+    re.IGNORECASE,
+)
+
+
+def looks_like_an_id(raw: object) -> bool:
+    """这一个名字是不是「号」的形态（判据只影响拒信多不多说一句话）。"""
+    name = PurePosixPath(str(raw or "").replace("\\", "/")).name
+    return bool(name) and bool(_ID_LIKE.match(name))
+
+
+def _rel_to(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix() or "."
+    except ValueError:
+        return path.as_posix()
+
+
+def _entry_names(directory: Path, limit: int) -> tuple[list[str], int]:
+    """`directory` 下的条目名（目录带 `/`），按名排序，取前 `limit` 个。
+
+    `__pycache__` 跳过：它是解释器产物，占掉一两个名额却从不回答「盘上有哪几份稿」。
+    """
+    try:
+        entries = sorted(
+            (p for p in directory.iterdir() if p.name != "__pycache__"),
+            key=lambda p: p.name.casefold())
+    except OSError:
+        return [], 0
+    names: list[str] = []
+    for entry in entries[:max(0, int(limit))]:
+        try:
+            is_dir = entry.is_dir()
+        except OSError:
+            is_dir = False
+        names.append(entry.name + "/" if is_dir else entry.name)
+    return names, len(entries)
+
+
+def disk_hint(root: Path | str, target: Path | str, *, limit: int = _LIMIT) -> str:
+    """给「这个路径不存在」那一类拒信补一句「这一层现在有什么 + 可照抄的 fs.list」。
+
+    返回一句以 `；` 连接的短句（末尾带句号）；`target` 真的在盘上时不说话（空串），
+    因为那不是「不存在」这一档，列目录只会误导。
+    """
+    root_path = Path(root)
+    hit = Path(target)
+    if hit.exists():
+        return ""
+    anchor = hit
+    while not anchor.exists():
+        if anchor.parent == anchor:
+            return ""
+        anchor = anchor.parent
+    rel = _rel_to(root_path, anchor)
+    names, total = _entry_names(anchor, limit)
+    id_note = (f"`{hit.name}` 看着是编号，不是路径名 —— " if looks_like_an_id(hit.name) else "")
+    next_line = (f"可照抄：fs.list(path=\"{rel}\") 看全量，再按上面那个真实名字重交。")
+    if not names:
+        return (f"{id_note}最近的上一层 `{rel}` 在盘上但是空的 ⇒ "
+                f"先 fs.list(path=\"{rel}\") 确认，再按真实名字重交。")
+    shown = "、".join(names)
+    more = f"…（共 {total} 项）" if total > len(names) else ""
+    where = "工作区根" if rel == "." else "这一层"
+    return f"{id_note}{where} `{rel}` 下现在有：{shown}{more}；{next_line}"
