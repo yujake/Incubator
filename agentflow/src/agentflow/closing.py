@@ -12657,6 +12657,42 @@ def _check_run_evidence(rep: ClosingReport, store: Any, project_dir: str) -> Non
         return
 
 
+def _check_sign_then_fault(rep: ClosingReport, store: Any, project_dir: str) -> None:
+    """签之后同 sha 又落了站得住的 fault ⇒ 一条 blocker + 风险清单（2026-12-09）。
+
+    判据本体在 `verifications.sign_then_fault_scars`（非 FC-27）：逐 `out/vsigns/*.json`
+    比 `sign.at < last_fault.at`（fault 只吃 `sign_rows.fault_stands` 那一档）。
+    本格只做两件事：把读数落进 `readings["sign_then_fault"]`，命中就出一条
+    blocker（`machine_pass=false` / `can_close=false`）。
+
+    为什么是 blocker 而不是 warning：签是「这份正文成立」的唯一凭据；它之后又出现
+    同 sha 的 fault，等于凭据被撤（`vsigns.withdraw_sign_for_fault` 已把签文件标
+    `withdrawn`）。带着它交付，就是拿一份被 V 判过「有毛病」的正文当已证明。
+    """
+    from . import verifications as _VR
+
+    root = resolve_under_workspace(store, project_dir) or str(
+        getattr(store, "root", "") or "")
+    got = _VR.sign_then_fault_scars(root)
+    rep.readings["sign_then_fault"] = got
+    if not got.get("checked"):
+        # 三态：没查成不是「没有签后 fault」；沿用本项目对读不成格的惯例只报 warning。
+        rep.findings.append(Finding(
+            "acceptance", "sign_then_fault_unreadable", "warning",
+            f"签后 fault 这一格没查成（{got.get('why') or '没有理由'}）⇒ "
+            "不许当成「没有签后 fault」"))
+        return
+    for one in got.get("blockers") or []:
+        fault = dict(one.get("fault") or {})
+        rep.findings.append(Finding(
+            "acceptance", "sign_then_fault", "blocker",
+            f"sha {str(one.get('sha') or '')[:12]}…：签在 {one.get('sign_at')}，"
+            f"之后又在 `{fault.get('ledger') or '（台账）'}` @ {one.get('last_fault_at')} "
+            f"被判「有毛病」（defect_step={fault.get('defect_step')}）⇒ 那一签已撤回，"
+            "这一份不许静默交付；改稿重审，或显式在风险清单里处置"
+            "（`readings.sign_then_fault.blockers` 有逐条材料）"))
+
+
 def _check_substance(rep: ClosingReport, store: Any) -> None:
     """实质产出：这一趟到底产出了什么（空台账不许报「可交付」）。
 
@@ -13324,6 +13360,13 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
     # 缩掉时，不该多出这一面的读数与 Finding。
     if "acceptance" in checks:
         _run_reading(rep, "run_evidence", _check_run_evidence, rep, store, project_dir)
+    # ---- 签后 fault 那一格（FC-27，2026-12-09 业主已批准）：逐 sha 比「签」与
+    # 「同 sha 最晚一条站得住的 fault」；命中出一条 blocker，风险清单落
+    # `readings["sign_then_fault"]`。与 `run_evidence` 同一条缩面纪律：
+    # `acceptance` 被缩掉时不添这一面的读数与 blocker。
+    if "acceptance" in checks:
+        _run_reading(rep, "sign_then_fault", _check_sign_then_fault,
+                     rep, store, project_dir)
     # 上报那一格（业主 2026-10-09 第三句）：它不属于那八格，是 M 的判据的伴生读数 ——
     # "干不了/没做完的项有没有说出来"。放这里是因为它要读会话，而会话根只在这个入口有。
     if rep.m_verdict:
