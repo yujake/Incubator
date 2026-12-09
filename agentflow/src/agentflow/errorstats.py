@@ -207,7 +207,7 @@
 | `secretary` | `out/secretary/*.jsonl`（含 `refusals.jsonl` / `proposition_form.jsonl`） | 同上 |
 | `statements` | `data/statements.json`（只取 `proof_authors`） | 读不出来 ⇒ `author` 那一档记 `（未记作者）`，不猜 |
 | `stop_history` | `runs/stop-history.jsonl` + `runs/interrupts/interrupt-history.jsonl` | 两个都不在 ⇒ 0 条；在却读不出来 ⇒ `checked=False` |
-| `run_log` | 工作区根的 `run.log` | 不在 ⇒ 0 条、`checked=True`（正常形态）；在却读不出来 ⇒ `checked=False` |
+| `run_log` | `$AGENTFLOW_RUN_LOG` 指的路径，没给 ⇒ 工作区根的 `run.log` | 不在 ⇒ 0 条、`checked=True`（正常形态）；在却读不出来 ⇒ `checked=False` |
 | `write_readings` | `out/sysguard/write-readings.jsonl` | 文件不存在 ⇒ 0 条 |
 | `closing` | 现算 `closing.check_closing` | 没有 `out/` ⇒ `not_applicable`（收工门没有对象）；算不出来 ⇒ `unknown` |
 
@@ -220,11 +220,13 @@
   `controlled_refusal`，记在提交那一方头上。
 - `run.log`：`[store 错误]`（`cli.main` 的唯一生产者）归系统侧 `store_error`。
   工作区里没有 `run.log` 是正常形态（启动日志常落在工作区外）—— 那时这一格是 0，
-  `sources.run_log.path` 会说清它找的是哪一份；这条仍是缺口：启动日志在工作区外时，
-  错误读数读不到它（见 `temp/mine-observability/REPORT.md` #1）。
+  `sources.run_log.path` 会说清它找的是哪一份。启动日志落在工作区外时，用
+  `AGENTFLOW_RUN_LOG` 指出它在哪（`sources.run_log.path_source` 记 `env`）。
 
-`run.log` 是唯一"不在工作区数据面里"的源：只认工作区根的 `run.log`，不向上级目录找
-（读工作区之外的文件会让"这个读数到底读了什么"不可复算）。
+`run.log` 是唯一"不在工作区数据面里"的源：缺省只认工作区根的 `run.log`，不向上级目录找
+（读工作区之外的文件会让"这个读数到底读了什么"不可复算）。要读工作区外那一份，
+必须显式给 `AGENTFLOW_RUN_LOG` —— 于是"读了什么"仍可复算：`sources.run_log` 里逐字
+记着 `path_source`（`env` / `workspace`）与解析后的绝对路径。
 
 `closing` 是唯一"现算"的源，也是唯一可能慢的：它的读数与 Acceptance 页同一处
 （`closing.check_closing`），不在本模块重算一份口径。
@@ -239,6 +241,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -1550,29 +1553,62 @@ def _read_stop_history(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]
     return (rows, reading)
 
 
+#: 运行日志的显式入口：指出工作区之外的那一份启动日志在哪。
+#:
+#: 为什么要有它：`[store 错误]` 是整趟崩掉的唯一落点，而启动日志常被启动器重定向到
+#: 工作区之外（真机 2026-12-08 那一趟在 `agentflow/temp/myresearch/run.log`）。只认
+#: 工作区根会让"崩了"与"没有日志"在读数上同形 —— 而三态纪律要求 0 必须是"查过了、没有"。
+RUN_LOG_ENV = "AGENTFLOW_RUN_LOG"
+
+
+def run_log_path(root: Path) -> tuple[Path, str]:
+    """解析运行日志路径 ⇒ `(路径, 来源)`；来源 ∈ `{"env", "workspace"}`。
+
+    绝对路径原样用；相对路径按当前目录（启动器自己 cwd）解析。
+    没给变量 / 给了空白 ⇒ 工作区根的 `run.log`（缺省口径不变，不向上级目录找）。
+    """
+    raw = (os.environ.get(RUN_LOG_ENV) or "").strip()
+    if raw:
+        path = Path(raw).expanduser()
+        if not path.is_absolute():
+            path = Path.cwd() / path
+        return (path, "env")
+    return (Path(root) / "run.log", "workspace")
+
+
 def _read_run_log(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """读工作区根的 `run.log`（启动/崩溃日志）。
+    """读运行日志（启动/崩溃日志）—— 路径由 `run_log_path` 决定。
 
     真机 2026-12-09 08:13 那一笔 `tasks.json` 原子替换 6 次失败、整趟 exit 2，
     而事件流 / 会话 / 台账三份读数都停在"正常收工"—— 唯一一条记录在 `run.log` 的
     `[store 错误]` 行。所以这一格必须被错误读数读到，否则"崩了"与"正常收工"在读数上
     同形（模块 docstring 三态纪律）。
 
-    工作区里没有 `run.log` ⇒ 0 条、`checked=True`（不是"读不到"）；文件在却读不出来
-    ⇒ `checked=False`。只认两种行：
+    三态语义不变：那一份不存在（含 `AGENTFLOW_RUN_LOG` 指到不存在的路径）⇒ 0 条、
+    `checked=True`（"没有启动日志"是正常形态，不是"读不到"）；文件在却读不出来 ⇒
+    `checked=False`。只认两种行：
     - `[store 错误]` ⇒ 系统侧 `store_error`（`cli.main` 的唯一生产者）；
     - 含"受控拒"的行 ⇒ `controlled_refusal`（角色不明，记 `UNKNOWN_ROLE`，不猜）。
+
+    `sources.run_log` 逐字记 `path` / `path_source` / `resolved`：读了哪一份必须可复算。
     """
-    reading: dict[str, Any] = {"checked": True, "path": "run.log", "records": 0,
-                               "store_errors": 0, "controlled_refusals": 0,
-                               "bad_lines": 0, "reason": ""}
-    path = root / "run.log"
+    path, source = run_log_path(root)
+    reading: dict[str, Any] = {"checked": True,
+                               "path": (str(path) if source == "env" else "run.log"),
+                               "path_source": source, "env_var": RUN_LOG_ENV,
+                               "resolved": str(path),
+                               "records": 0, "store_errors": 0, "controlled_refusals": 0,
+                               "bad_lines": 0, "note": "", "reason": ""}
     if not path.is_file():
+        if source == "env":
+            reading["note"] = (f"{RUN_LOG_ENV} 指的那一份不存在 —— 按'没有启动日志'记 0 条"
+                               "（三态仍是 checked；不是读不到）")
         return ([], reading)
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as e:
-        reading.update(checked=False, reason=f"run.log 读不出来（{type(e).__name__}: {e}）")
+        reading.update(checked=False,
+                       reason=f"run.log 读不出来（{path}；{type(e).__name__}: {e}）")
         return ([], reading)
     rows: list[dict[str, Any]] = []
     store_errors = 0
@@ -2697,9 +2733,13 @@ def render_text(stats: ErrorStats) -> list[str]:
                      f"{int((stats.sources.get('events') or {}).get('cancelled_unexplained') or 0)} 条")
     run_log = stats.sources.get("run_log") or {}
     if run_log.get("records"):
+        # 读了哪一份要写出来：`AGENTFLOW_RUN_LOG` 指到工作区之外时，"0 条"与"读了别人的日志"
+        # 必须分得开（否则这一行会让人以为读的是本工作区那一份）。
+        source_note = (f"；读的是 {run_log.get('resolved')}"
+                       if run_log.get("path_source") == "env" else "")
         lines.append(f"  run.log：{run_log.get('records')} 条（写盘失败 "
                      f"{run_log.get('store_errors')} / 受控拒 "
-                     f"{run_log.get('controlled_refusals')}）")
+                     f"{run_log.get('controlled_refusals')}{source_note}）")
     lines.append(
         "  真失败长在错误表上：多调用那三档（"
         f"multi_call_discarded={stats.category_total('multi_call_discarded')} / "
