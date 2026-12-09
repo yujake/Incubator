@@ -11220,6 +11220,11 @@ class Conductor:
                             task_id=task_id, note=f"outcome={outcome}")
             except Exception as e:  # noqa: BLE001 - 登记不是判据本身，不许带走终态
                 self._log(f"产物归属没登记成：{type(e).__name__}: {e}", task_id=task_id)
+        # ---- 落终态这一刻补名册（FC-27 提案；未过 2 名 reviewer 前不落 repo）--------
+        #
+        # 为什么在这里：见 `_repair_roster_at_finish` 的 docstring。位置在终态写回
+        # 之后、返回之前：终态先到先得，补名只是事后兜底，失败不许回滚终态。
+        self._repair_roster_at_finish(row)
         # ---- 交接留痕：动作驱动的一趟结束。
         #
         # 2026-10-06 改（`draft/39` §6.49 的 D64，用户裁定）：这里不再代写交接手稿。
@@ -11237,6 +11242,47 @@ class Conductor:
             tokens=int(tokens or 0), usd=float(usd or 0.0),
             depth=int(row.get("depth") or 1), checked=checked,
         )
+
+    def _repair_roster_at_finish(self, row: Mapping[str, Any]) -> None:
+        """落终态之后补两侧名册：这一行自己的父，以及这一行名下的子。
+
+        `roster_repair` 在生产里只有两个调用点（`_register_roster` 的一次成功召唤之后、
+        `retire` 销号之前）。于是两类漏行只能等两次不会再来的机会：
+
+        - 子代理自己结束（父可能已经收口、也不会再成功召唤）⇒ 这一行永远补不上名；
+        - 父代理结束（它名下被名册写口拒过的子，不会再等来父的下一次召唤）⇒ 那几行
+          永远补不上名。
+
+        两个方向都在落终态这一刻补：先补这一行的父（把这一行自己补进名册），再补这一行
+        自己（把它名下的漏行补进名册）。幂等、在飞不补、闸拒不补全部由 `roster_repair`
+        自己判（per-owner 锁 + `roster_pending`），这里不另写一份判据。
+
+        补名失败不许带走这次收工：它只是一次兜底，终态已经落好了。
+        """
+        task_id = str(row.get("task_id") or "")
+        if not task_id or str(row.get("kind") or ""):
+            return  # 板项不是代理行：它既没有父名册，也没有子名册
+        sink = self.roster_sink if self.roster_sink is not None else self.secretary
+        if sink is None or not hasattr(sink, "roster_repair"):
+            return
+        seen: set[str] = set()
+        for owner in (str(row.get("parent_task_id") or ""), task_id):
+            if not owner or owner in seen:
+                continue
+            seen.add(owner)
+            try:
+                fixed, why, skipped = sink.roster_repair(owner=owner)
+            except Exception as exc:  # noqa: BLE001 —— 兜底失败不许带走这次收工
+                self._log(
+                    f"落终态补名册失败（owner={owner}）：{type(exc).__name__}: {exc}",
+                    task_id=task_id)
+                continue
+            if fixed or why or skipped:
+                self._log(
+                    f"落终态补名册（owner={owner}）：补了 {fixed} 条"
+                    + (f"，跳过 {len(skipped)} 条在飞的" if skipped else "")
+                    + (f"，没补成：{why}" if why else ""),
+                    task_id=task_id)
 
     # ---------------------------------------------------------------- 计划
     def summon_many(self, plan: Sequence[TaskCall], *, token: CancelToken | None = None,
