@@ -426,7 +426,14 @@ def concept_bits(*, origin: str, source_lit_id: str = "", proof_text: str = "",
             bits, proof_no=max(1, no),
             proof_sha256=_PR.proof_sha(text), kind="concept",
             verification_id=str(cred.get("verification_id") or ""),
-            evidence=str(cred.get("path") or ""))
+            evidence=str(cred.get("path") or ""),
+            # 2026-12-09：这一签背的是哪一份稿 —— 写位的第一等身份。
+            # 目标稿由认签那一格（`sign_reading`）定，不由这里另猜。
+            manuscript_path=str(
+                (dict(cred.get("manuscript") or {})).get("target_path") or ""),
+            sign_manuscript_path=str(
+                (dict(cred.get("manuscript") or {})).get("effective_path") or ""),
+            sign_sha=str(cred.get("artifact_sha") or ""))
     problems = list(_EB.bits_shape_problems(bits, kind="concept"))
     if problems:
         raise ValueError("概念行的五元位形状不合规（判据取自 evidencebits."

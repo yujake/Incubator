@@ -1074,9 +1074,59 @@ def _sign_filing_reading(store: Any, *, manuscript_path: Any,
                 "why": f"两格读数没跑成（{type(exc).__name__}: {exc}）"}
 
 
+def _manuscript_identity(rel: Any) -> tuple[str, str]:
+    """一份稿的身份：`(族, 稿号)`（认不出的一面回空串，不猜）。"""
+    from .. import vsigns as _VS
+
+    path = str(rel or "").strip()
+    return (str(_VS.manuscript_family_of(path) or ""),
+            str(_VS.manuscript_id_of(path) or "").strip())
+
+
+def _row_manuscript_path_for(row: Any, proof_no: Any = 1) -> str:
+    """这一行在某个证明号下登记的那一份稿的路径（空串 = 这一行没记 / 记了不止一份）。
+
+    用途只有一个：把"这一条命题的登记稿"交给认签 / 回写 pending 的那两格当身份
+    （2026-12-09）。读 `statements.manuscripts[证明号]`（逐份记录）；只有一份时退到
+    那唯一一份；多份而没有这一号的记录 ⇒ 空串（"判不了"，不拿别号的那一份顶）。
+    """
+    row = dict(row or {})
+    mss = row.get("manuscripts")
+    rel = ""
+    if isinstance(mss, Mapping):
+        try:
+            want = str(int(proof_no or 1))
+        except (TypeError, ValueError):
+            want = "1"
+        for key, value in mss.items():
+            if str(key) == want:
+                rel = str(value or "")
+                break
+        if not rel:
+            values = [str(v or "") for v in mss.values() if str(v or "").strip()]
+            if len(values) == 1:
+                rel = values[0]
+    return str(rel or "").replace("\\", "/").strip()
+
+
+def _row_manuscript_paths(row: Any) -> list[str]:
+    """这一行记着的全部稿路径（`statements.manuscripts` 的值；逐份，不合成一份）。"""
+    mss = (row or {}).get("manuscripts") if isinstance(row, Mapping) else None
+    if not isinstance(mss, Mapping):
+        return []
+    paths: list[str] = []
+    for value in mss.values():
+        one = str(value or "").replace("\\", "/").strip()
+        if one and one not in paths:
+            paths.append(one)
+    return paths
+
+
 def _manuscript_is_own(*, manuscript_text: Any = "", manuscript_path: Any = "",
                        stmt_id_now: Any = "", matched_by: Any = "",
-                       row_manuscript_id: Any = "", row_full: Any = "") -> bool:
+                       row_manuscript_id: Any = "", row_full: Any = "",
+                       row_manuscript_family: Any = "",
+                       row_manuscripts: Any = ()) -> bool:
     """这一份稿是不是本行自己的（D1 的第二道：命中了也要问所有权）。
 
     判据只有五句：
@@ -1086,13 +1136,14 @@ def _manuscript_is_own(*, manuscript_text: Any = "", manuscript_path: Any = "",
     - 本行还没在册（没有号）⇒ 不是：没有"本行"可比对，就不许拿任何号去猜
       （被引命题的号不是"本行"的）—— 拿被引命题的号去读，会把别人的那一行
       连正文带签一起读走；
-    - 本行在册 ⇒ 稿名里那个稿号（`reports/<族>-proof-<稿号>.md` 的唯一一把尺）
-      必须等于本行号 —— 文件名是别人号，就不是自己的稿；
-    - 稿号与命题号是两个号段：本行在册、且行上记着
-      `manuscript_id` ⇒ 稿自己的号等于「行上那个稿号」也算自己的稿。F 的稿按 F 自己
-      的稿号命名，命题号是 B 收录时现取的 ⇒ 拿命题号去比稿名，会让"这一条自己的稿"
-      在收录之后永远读成"别人的稿"。行上没有 `manuscript_id`（老盘）⇒ 仍按上一条
-      的命题号口径判（退回，不是放宽）。
+    - 本行在册、行上记着稿身份（`manuscript_family` + `manuscript_id`）⇒ 这一份稿的
+      （族, 稿号）必须与行上那一对逐字相同。改前只比裸稿号（2026-12-09 修）：
+      `f-proof-000005` 与 `e-num-000005` 的裸号都是 `000005`，于是 000065 把别条
+      命题的证明当成自己的（`manuscriptretire.py` 与 `register_statement.py` 的
+      K6② 都写明"裸稿号跨族会撞"）。行上记了 `manuscripts` 逐路径记录时，路径
+      逐字命中也算 —— 那比（族, 号）更强；
+    - 本行在册、行上什么都没记（老盘）⇒ 退回"稿名里的号等于命题号"这一条老口径
+      （退回，不是放宽：没有可比的行记录时才用命名约定）；
     - 多证明那条路（2026-11-14，TR 收口）：同一命题的第 2 份及以后的证明天然来自
       另一份稿（另一个稿号），而行上那一格 `manuscript_id` 记的是第一条路径的稿。
       ⇒ 稿上 `## 命题` 与本行 `statement_full` 归一同字时也认作自己的稿。这是内容
@@ -1110,19 +1161,30 @@ def _manuscript_is_own(*, manuscript_text: Any = "", manuscript_path: Any = "",
     `stmt:000000` 的稿读成自己的（判据 a 立刻红）。
     """
     from .. import textutil as T
-    from .. import vsigns as _VS
 
     if str(matched_by or "") == _DS.MATCH_BY_PROOF_BODY:
         return True
     own = str(stmt_id_now or "").strip()
     if not own:
         return False
-    # 稿里没有命题号（业主 2026-11-13）⇒ 所有权只由「稿名里的稿号」与「行上那个
-    # 稿号」两格回答；改前那条"稿头自己声明了号，只按它判"的分支随稿头那一行删除。
-    named = str(_VS.manuscript_id_of(str(manuscript_path or "")) or "").strip()
+    # 稿里没有命题号（业主 2026-11-13）⇒ 所有权只由「稿身份」与「行上记录」两格回答；
+    # 改前那条"稿头自己声明了号，只按它判"的分支随稿头那一行删除。
+    # 稿名认不出号（`notes/…` / 自由名）时 `named` 是空串，只有内容那一格能回答。
+    named_fam, named = _manuscript_identity(manuscript_path)
     row_mid = str(row_manuscript_id or "").strip()
-    if named and (named == own or (row_mid and named == row_mid)):
-        return True
+    row_fam = str(row_manuscript_family or "").strip()
+    row_paths = [str(p or "").replace("\\", "/").strip()
+                 for p in (row_manuscripts or ()) if str(p or "").strip()]
+    named_rel = str(manuscript_path or "").replace("\\", "/").strip()
+    if named:
+        if named_rel and named_rel in row_paths:
+            return True
+        if row_mid and named == row_mid:
+            # 稿身份 =（族, 稿号）：族认得出来就必须同族（裸号跨族会撞）。
+            if not row_fam or not named_fam or row_fam == named_fam:
+                return True
+        elif not row_mid and named == own:
+            return True
     # 多证明那条路：稿名是另一个稿号，但稿上 `## 命题` 就是这一行的命题。
     if row_full and str(manuscript_text or "").strip():
         body = _DS.statement_body(str(manuscript_text))
@@ -1132,13 +1194,17 @@ def _manuscript_is_own(*, manuscript_text: Any = "", manuscript_path: Any = "",
 
 
 def _manuscript_usable(probe: Mapping, *, stmt_id_now: Any,
-                       row_manuscript_id: Any = "") -> bool:
+                       row_manuscript_id: Any = "",
+                       row_manuscript_family: Any = "",
+                       row_manuscripts: Any = ()) -> bool:
     """兜底读盘命中的那一份稿能不能用（读数 `source=disk` 的门）。"""
     got = dict(probe or {})
     return _manuscript_is_own(
         manuscript_text=got.get("text"), manuscript_path=got.get("path"),
         stmt_id_now=stmt_id_now, matched_by=got.get("matched_by"),
-        row_manuscript_id=row_manuscript_id)
+        row_manuscript_id=row_manuscript_id,
+        row_manuscript_family=row_manuscript_family,
+        row_manuscripts=row_manuscripts)
 
 
 #: 这一笔的调用方角色（`conductor.current_parent()` 的父角色；没挂点 ⇒ 空串）。
@@ -2628,7 +2694,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # 这个两阶段次序会被闸反锁死（签 #p2 要求行里已有 #p2）。
         for _no, _text in _intake_targets:
             _got = _intake_gate(store, statement_id=stmt_id, proof_text=_text,
-                                proof_no=_no, defer_without_sign=bool(bits))
+                                proof_no=_no, defer_without_sign=bool(bits),
+                                # 2026-12-09：这一笔要挂的那一份稿是认签的目标稿；
+                                # 不给它，秘书退到"行上记着的那一份"——改写/优化那一笔
+                                # 会拿旧稿的路径去核新稿的签（signed_other_copy）。
+                                manuscript_path=str(manuscript or ""))
             if _got.get("refused"):
                 out["refused"] = str(_got.get("refused") or "")
                 out["reason"] = str(_got.get("reason") or "")
@@ -2679,7 +2749,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 _abort = self._apply_canonical_proof(
                     row=row, out=out, raw_want=raw_want, stmt_id=stmt_id,
                     have_raw=have_raw, have_canon=have_canon, bits=bits, store=store,
-                    history_proof_no=(int(proof_no or 0) if replace_existing else 0))
+                    history_proof_no=(int(proof_no or 0) if replace_existing else 0),
+                    manuscript_path=str(manuscript or ""))
                 if _abort is not None:
                     return _abort
             have = {no: text for no, text in _VR.proof_list(row)}
@@ -3059,7 +3130,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
     def _apply_canonical_proof(self, *, row: dict[str, Any], out: dict[str, Any],
                                raw_want: str, stmt_id: str, have_raw: str,
                                have_canon: str, bits: Mapping | None,
-                               store: Any, history_proof_no: int = 0) -> dict | None:
+                               store: Any, history_proof_no: int = 0,
+                               manuscript_path: Any = "") -> dict | None:
         """「换正文」那一段（`_transition` 的内层，只搬移）。
 
         2026-11-08 从 `_transition` 拆出：换正文之前先核签、换、认优化标记、判旧签不再
@@ -3096,7 +3168,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             _claimed, _sign_claim = _VS.bits_after_sign(
                 fresh_bits, root=getattr(store, "root", ""),
                 proof_text=raw_want, statement_id=str(stmt_id), proof_no=1,
-                kind=str(row.get("kind") or ""), store=store)
+                kind=str(row.get("kind") or ""), store=store,
+                manuscript_path=str(manuscript_path or ""))
             if _sign_claim.get("applied"):
                 fresh_bits = _claimed
             out["sign_claim"] = {
@@ -4367,7 +4440,12 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 # 也算本行的稿（不然"这条自己的稿"在收录之后永远读成别人的）。
                 _hit_ok = _manuscript_usable(manuscript_probe,
                                              stmt_id_now=stmt_id_now,
-                                             row_manuscript_id=_row_mid_now)
+                                             row_manuscript_id=_row_mid_now,
+                                             row_manuscript_family=str(
+                                                 (redelivery or {}).get(
+                                                     "manuscript_family") or ""),
+                                             row_manuscripts=_row_manuscript_paths(
+                                                 redelivery))
                 if (str(manuscript_probe.get("source") or "") == _DS.SOURCE_DISK
                         and not _hit_ok):
                     manuscript_probe = dict(
@@ -4428,6 +4506,10 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         _explicit_manuscript = bool(str(proof_manuscript or "").strip()) or (
             str(manuscript_source or "") in (_DS.SOURCE_PARAM, _DS.SOURCE_CARRIED))
         _row_mid = str((redelivery or {}).get("manuscript_id") or "").strip()
+        #: 行上记的稿身份（族, 号）与逐份路径（2026-12-09）：稿身份还要族，
+        #: 裸号跨族会撞（`f-proof-000005` 与 `e-num-000005` 都叫 `000005`）。
+        _row_fam = str((redelivery or {}).get("manuscript_family") or "").strip()
+        _row_mss = _row_manuscript_paths(redelivery)
         #: 本行在册的命题正文：多证明那一路的稿号与本行那个稿号本来就不同，
         #: 所有权由稿上 `## 命题` 与它归一同字来判（见 `_manuscript_is_own` 第五条）。
         _row_full = str((redelivery or {}).get("statement_full") or "")
@@ -4438,7 +4520,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 manuscript_text=manuscript_text, manuscript_path=manuscript_path,
                 stmt_id_now=stmt_id_now,
                 matched_by=manuscript_probe.get("matched_by"),
-                row_manuscript_id=_row_mid, row_full=_row_full))
+                row_manuscript_id=_row_mid, row_full=_row_full,
+                row_manuscript_family=_row_fam, row_manuscripts=_row_mss))
         # ---- 寻址来的稿正文落成 `proof_text`（「F侧实际上是D侧，
         #      F的东西都在D的手稿上记了一笔」） ------------------------------------
         #
@@ -4469,7 +4552,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                               # （稿号与命题号是两个号段）。
                               row_manuscript_id=str(
                                   (redelivery or {}).get("manuscript_id") or ""),
-                              row_full=_row_full))
+                              row_full=_row_full,
+                              row_manuscript_family=_row_fam,
+                              row_manuscripts=_row_mss))
         #: 这份稿的 `## 证明` 三态读数。
         #:
         #: 为什么单独立这一格：`proof_body` 缺节会退到 `## 依赖` 节、再退到整份
@@ -4636,6 +4721,17 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: 而这里是"有一份稿、但不是这条命题的" —— 后者已经在上面的
         #: `manuscript_owner_mismatch` 那一支里分过档（带了正文 ⇒ 正文照写、这份稿不用；
         #: 没带正文 ⇒ 整笔拒并点名稿的主家）。
+        #
+        # 2026-12-09：上面那句"这份稿不用"改前只做到了依赖段 —— `manuscript_path`
+        # 仍被交给挂稿与认签，于是别条命题的稿被记进 `manuscripts[no]`、它的签成了
+        # 第 3 位（000032 / 000065 的现场）。现在 foreign ⇒ 路径与来源一并置空：
+        # 这一笔不再把那份稿登记成这一条的稿，认签也就没有"目标稿"可比（判不了 ⇒
+        # 走 `_apply_review_to_bits` 的三态，不拿签自己的路径当目标）。读数里留原路径。
+        foreign_manuscript_path = ""
+        if manuscript_foreign:
+            foreign_manuscript_path = str(manuscript_path or "")
+            manuscript_path = ""
+            manuscript_source = _DS.SOURCE_NONE
         if manuscript_text.strip() and not manuscript_foreign:
             manuscript = _DS.parse_dependency_section(manuscript_text)
             # 引用只在"证明正文"那一节里数（手稿开头的元信息不是引用）。
@@ -4822,8 +4918,12 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             from .. import vsigns as _VS_OWN_READ
 
             base["manuscript_owner"] = str(
-                _VS_OWN_READ.manuscript_id_of(str(manuscript_path or "")) or "")
+                _VS_OWN_READ.manuscript_id_of(
+                    str(foreign_manuscript_path or manuscript_path or "")) or "")
             base["manuscript_owner_ok"] = not manuscript_foreign
+            if manuscript_foreign:
+                # 别条命题的稿：路径已经置空（不再挂给这一条），原路径留在这里可点开核对。
+                base["manuscript_foreign"] = str(foreign_manuscript_path or "")
             if manuscript_probe:
                 base["manuscript_probe"] = dict(manuscript_probe)
             if manuscript_carried:
@@ -6512,7 +6612,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
             claim_now = dict(v_sign.get("claim") or {})
             bound = _VS.bind_pending_claim(getattr(self.store, "root", ""),
-                                           claim=claim_now, statement_id=stmt_id)
+                                           claim=claim_now, statement_id=stmt_id,
+                                           manuscript_path=str(manuscript_path or ""))
             claim_now.update(bound=bool(bound.get("bound")),
                              bound_id=(stmt_id if bound.get("bound")
                                        else str(bound.get("bound_elsewhere") or "")),
@@ -9366,7 +9467,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                "already": list(attach.get("already") or [])}
         return {"written": bool(attach.get("written")), "code": "", "why": ""}
 
-    def _ingest_apply_evidence(self, stmt_id: str, *, proof_no: int) -> dict:
+    def _ingest_apply_evidence(self, stmt_id: str, *, proof_no: int,
+                               manuscript_path: Any = "") -> dict:
         """apply 写完正文之后的派生证据重算（每次 apply 都跑，按现行事实读）。
 
         ## 两件事分开说（业主 2026-11-10 裁量 ①）
@@ -9407,9 +9509,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     "reason": (f"`statements` 里没有 {stmt_id} ⇒ 正文没有落点，"
                                "证据也无处重算")}}
             row = dict(found)
+            # 2026-12-09：认签的目标稿 = 这一笔收录的那一份（调用方点的），退到行上
+            # 在 #p<号> 下登记的那一份。改前这里一个都不给 ⇒ 目标稿只能由签自己填。
+            _target_rel = str(manuscript_path or "").strip() or \
+                _row_manuscript_path_for(row, proof_no)
             if str(row.get("kind") or "") == "concept":
                 return self._concept_evidence_replay(
-                    row, stmt_id=str(stmt_id), proof_no=int(proof_no))
+                    row, stmt_id=str(stmt_id), proof_no=int(proof_no),
+                    manuscript_path=_target_rel)
             body = str(_VR.proof_text_of(row, int(proof_no)) or "")
             if not body.strip():
                 # 普通数值档（e-num）没有证明正文：证据面只有第 1 位，不在这里重算。
@@ -9433,7 +9540,10 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     delivered, root=getattr(self.store, "root", ""),
                     proof_text=body, statement_id=str(stmt_id),
                     proof_no=int(proof_no), kind=str(row.get("kind") or ""),
-                    store=self.store)
+                    store=self.store,
+                    # 2026-12-09：这一条命题在 #p<号> 下登记的稿（认签的目标稿；
+                    # 改前这里没给 ⇒ 目标稿退到"签自己写的路径"，自洽比较必然 matched）。
+                    manuscript_path=_target_rel)
             except Exception as exc:  # noqa: BLE001 —— 读不出签不许折成"没签"
                 return {"write": False, "result": {
                     "checked": False, "written": False,
@@ -9541,7 +9651,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         return result
 
     def _concept_evidence_replay(self, row: Mapping, *, stmt_id: str,
-                                 proof_no: int) -> dict:
+                                 proof_no: int,
+                                 manuscript_path: Any = "") -> dict:
         """概念行的派生证据重算（`_ingest_apply_evidence` 里 `kind == "concept"` 那一支）。
 
         概念的良定义证明（2026-11-10 业主裁定 甲）：第 2 位 = 正文在不在、第 3 位 =
@@ -9568,7 +9679,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             delivered, sign_claim = _VS.bits_after_sign(
                 base, root=getattr(self.store, "root", ""),
                 proof_text=body, statement_id=str(stmt_id),
-                proof_no=int(proof_no), kind="concept", store=self.store)
+                proof_no=int(proof_no), kind="concept", store=self.store,
+                manuscript_path=str(manuscript_path or "") or _row_manuscript_path_for(
+                    row, proof_no))
         except Exception as exc:  # noqa: BLE001 —— 读不出签不许折成"没签"
             return {"write": False, "result": {
                 "checked": False, "written": False,
@@ -9960,13 +10073,13 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             # 2026-11-11（缺陷 ②）：重算必须读这一条路径的正文。改前传的是
             # canonical 号（`want_no`）⇒ 收录第 2 份已签证明时，认签与逐条表读的是
             # #p1 的正文，`#p2` 那一份签没人读（真机：`reviewed_by_proof={1:True}`）。
-            evidence = self._ingest_apply_evidence(target, proof_no=_path_no)
+            evidence = self._ingest_apply_evidence(target, proof_no=_path_no,
+                                                   manuscript_path=str(path or ""))
             out["evidence"] = dict(evidence)
             evidence_written = bool(evidence.get("written"))
             if not evidence.get("checked"):
                 return _cell_refused(
-                    "proof_text",
-                    str(evidence.get("refused") or "evidence_recompute_failed"),
+                    "proof_text", str(evidence.get("refused") or "evidence_recompute_failed"),
                     str(evidence.get("reason") or ""))
             self._ingest_apply_kind_receipt(cells, evidence)
         out["diff"] = self._ingest_diff(out, requested)

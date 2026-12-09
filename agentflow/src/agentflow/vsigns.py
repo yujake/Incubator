@@ -1195,6 +1195,22 @@ def manuscript_id_of(path: Any) -> str:
     return str(parse_manuscript_name(path).get("manuscript_id") or "")
 
 
+def manuscript_family_of(path: Any) -> str:
+    """手稿路径 ⇒ 族（`f-proof` / `b-proof` / `e-num` …）；认不出回空串（不猜）。
+
+    2026-12-09：稿身份是（族, 稿号），不是裸号 —— `000000` 在 f-proof / b-proof
+    各有一份（`register_statement.py` 的 K6② 与 `manuscriptretire.py` 都写明裸号
+    跨族会撞）。凡是比"是不是同一份稿"的地方都要成对比，所以这一格与
+    :func:`manuscript_id_of` 成对出现。
+    """
+    try:
+        from . import manuscriptids as _MID
+
+        return str(_MID.family_of_rel(path) or "")
+    except Exception:  # noqa: BLE001 —— 归类读不出来 ⇒ 空串（"认不出族"，不猜一族）
+        return ""
+
+
 def manuscript_proof_no_of(path: Any) -> int:
     """手稿路径 ⇒ 证明号（`...-p2.md` ⇒ 2；缺省 1；认不出 ⇒ 0，不猜）。"""
     return int(parse_manuscript_name(path).get("proof_no") or 0)
@@ -4157,8 +4173,10 @@ def _pending_claim_from_backing(*, backing: Mapping[str, Any], ledger: Any,
     认领一次"的锁只在没有签块那一半生效。签块走的是有号台账（`verifications/<号>.jsonl`）
     时回 `None`：那不是一次"待认领"，不需要回写。
 
-    返回 `{ledger, verification_id, proof_sha256, object_sha256, bound_id, bound}`；
-    `bound_id` 非空 = 这一行早被某条命题认过（调用方判"是不是同一号"）。
+    返回 `{ledger, verification_id, proof_sha256, object_sha256, manuscript,
+    statement_manuscript, bound_id, bound}`；`manuscript` 是这一行的载体路径
+    （认领 / 回写时与这一笔登记的稿比一次，2026-12-09）；`bound_id` 非空 = 这一行
+    早被某条命题认过（调用方判"是不是同一号"）。
     """
     from . import verifications as _VR
 
@@ -4171,6 +4189,8 @@ def _pending_claim_from_backing(*, backing: Mapping[str, Any], ledger: Any,
             "verification_id": str((backing or {}).get("verification_id") or ""),
             "proof_sha256": str(row.get("proof_sha256") or sha or ""),
             "object_sha256": str(row.get("object_sha256") or ""),
+            "manuscript": _pending_carrier_path(row),
+            "statement_manuscript": "",
             "bound_id": bound, "bound": bool(bound)}
 
 
@@ -4215,7 +4235,8 @@ def bits_after_sign(bits: Mapping[str, Any], *, root: Any, proof_text: str,
             str(manuscript_text), proof_sha=sha, manuscript_path=manuscript_path))
     if not str(statement_id or "").strip():
         return _claim_pending_sign(bits, root=root, sha=sha, proof_no=proof_no,
-                                   kind=kind, out=out)
+                                   kind=kind, out=out,
+                                   manuscript_path=manuscript_path)
     got = sign_reading(root, statement_id=str(statement_id), proof_text=str(proof_text),
                        proof_no=no, manuscript_path=manuscript_path, store=store)
     out.update(checked=bool(got.get("checked")), artifact_sha=sha,
@@ -4246,10 +4267,25 @@ def bits_after_sign(bits: Mapping[str, Any], *, root: Any, proof_text: str,
                            why=(f"`{ledger}` 这一签已经认给 stmt:{bound} ⇒ 不再认领"
                                 "（同一份正文只认领一次；改稿请重签，登记不产生第二份签）"))
                 return dict(bits), out
-    new = _apply_review_to_bits(
+    new, gate = _apply_review_to_bits(
         bits, verification_id=str(last.get("verification_id") or ""),
         evidence=ledger, findings=[], verdict="成立", proof_no=no, sha=sha,
-        kind=str(kind or ""))
+        kind=str(kind or ""),
+        # 2026-12-09：写前核用这一格的目标稿（`sign_reading` 判 signed 时用的同一份）
+        # 与这一签自己记的稿路径。三态：任一认不出 ⇒ `manuscript_checked=False`。
+        manuscript_path=str(dict(
+            dict(got.get("credential") or {}).get("manuscript") or {}
+        ).get("target_path") or manuscript_path or ""),
+        sign_manuscript_path=str(dict(
+            dict(got.get("credential") or {}).get("manuscript") or {}
+        ).get("effective_path") or ""),
+        sign_sha=str(dict(got.get("credential") or {}).get("artifact_sha") or sha))
+    out["manuscript"] = dict(gate)
+    if not gate.get("applied"):
+        out.update(applied=False, code=str(gate.get("code") or SIGN_MANUSCRIPT_MISMATCH),
+                   reason=str(gate.get("why") or ""),
+                   why=(f"凭据复算通过，但这一位不写：{gate.get('why') or ''}"))
+        return dict(bits), out
     out["applied"] = True
     out["why"] = f"凭据复算通过：{got.get('why')}"
     return new, out
@@ -4258,7 +4294,10 @@ def bits_after_sign(bits: Mapping[str, Any], *, root: Any, proof_text: str,
 def bits_with_review(bits: Mapping[str, Any], *, proof_no: Any,
                      proof_sha256: str, kind: str = "", verdict: str = "成立",
                      verification_id: str = "", evidence: str = "",
-                     findings: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
+                     findings: Sequence[Mapping[str, Any]] = (),
+                     manuscript_path: Any = "",
+                     sign_manuscript_path: Any = "",
+                     sign_sha: Any = "") -> dict[str, Any]:
     """把"这一份正文已经签过"写进五元位第 3 位（:func:`_apply_review_to_bits` 的公开入口）。
 
     ## 谁用、为什么必须有这一个入口（2026-11-03，87 的第 ② 处）
@@ -4271,29 +4310,94 @@ def bits_with_review(bits: Mapping[str, Any], *, proof_no: Any,
     ## 它不判"该不该签"
     调用方必须自己先判过（`verifications.review_standing` 的唯一结论 /
     `vsigns.bits_after_sign` 的认签）。这一格只负责把"有这一签"落成五元位的形状。
+
+    ## 2026-12-09：稿路径是写位的第一等身份
+    `manuscript_path` = 这一条命题的登记稿（目标）；`sign_manuscript_path` = 这一签
+    自己记的稿路径。两者都认得出而不同 ⇒ 这一位不写（返回原 `bits`）。调用方拿得到
+    目标稿就应当传；拿不到（判不了）时写进去的 `reviewed_by.manuscript_checked=False`。
     """
     from . import verifications as _VR
 
     no = _VR.as_proof_no(proof_no)
-    return _apply_review_to_bits(
+    new, _gate = _apply_review_to_bits(
         bits, verification_id=str(verification_id or ""), evidence=str(evidence or ""),
         findings=findings, verdict=str(verdict or "成立"), proof_no=int(no),
-        sha=str(proof_sha256 or ""), kind=str(kind or ""))
+        sha=str(proof_sha256 or ""), kind=str(kind or ""),
+        manuscript_path=manuscript_path,
+        sign_manuscript_path=sign_manuscript_path, sign_sha=sign_sha)
+    return new
 
 
 def _apply_review_to_bits(bits: Mapping[str, Any], *, verification_id: str,
                           evidence: str, findings: Sequence[Mapping[str, Any]],
                           verdict: str, proof_no: int, sha: str,
-                          kind: str) -> dict[str, Any]:
+                          kind: str, manuscript_path: Any = "",
+                          sign_manuscript_path: Any = "",
+                          sign_sha: Any = "",
+                          ) -> tuple[dict[str, Any], dict[str, Any]]:
     """把"这一份正文审过了"写进五元位第 3 位（两个来源共用这一份实现：签文件 / pending）。
 
     为什么不各写一遍：签文件与 pending 台账是同一件事的两个落点（业主 2026-10-27
     收口的那条纪律："同一份证据、两个落点、同一套判定"）。各写一遍，两边的
     `reviewed_by` / 逐条表形状迟早分家 —— 读侧（`evidencebits` / 收工门 R10）
     读到的就会是两套东西。
+
+    ## 2026-12-09：写位的第一等身份是（稿路径, 正文 sha），不是只有 sha
+
+    改前这一格的键集是"证明号 + 正文 sha"，没有"哪一份稿"这一格：签盖在甲稿上、
+    这一条命题登记的是乙稿，只要正文 sha 相同，第 3 位照样写。现场（真机 18 行 V
+    台账里 7 行指错稿）：000069 / 000032 的签盖在 F 的副本上，登记稿是 B 洗出来的
+    另一份；000094 / 000095 的签盖在 E 的穷举报告上，登记稿是 `e-proof-…`。
+
+    所以这一格做两件事，判据只在这一处：
+
+    1. 写前核：目标稿路径（`manuscript_path`，这一条命题的登记稿）与签自己记的稿
+       路径（`sign_manuscript_path`）用 :func:`sign_manuscript_matches` 比一次
+       （它就是"认签的唯一键"那条判据，同一把尺）。两者都认得出而路径不同 ⇒
+       这一位不写，返回 `applied=False / code=sign_manuscript_mismatch`；
+    2. 写进去：`reviewed_by["manuscript"]` 记目标稿路径，`manuscript_checked` 记
+       "写前那一次核到底跑没跑成"（三态：判不了不是"匹配"）。于是读侧（以及下一次
+       挂稿 / 换稿）能回答"这一签背的是哪一份稿"，不用再去猜台账的 `object_path`。
+
+    返回 `(bits, gate)`；`gate["applied"]` 是"这一位写了没有"。写不成时 `bits`
+    一个字都不动（不是"写 false"）—— 第 3 位仍由这一行原有的读数回答。
     """
     from . import evidencebits as _EBmod
 
+    target = _norm_rel(manuscript_path)
+    sign_rel = _norm_rel(sign_manuscript_path)
+    # 同一份正文的"稿身份"是粘住的：调用方没给目标稿、而这一行上一次写下的
+    # `reviewed_by` 盖的就是同一个正文 sha ⇒ 沿用那一条路径（它上一次已经被核过；
+    # 这一次没有新的对家可比，不拿"签自己的路径"重核 —— 那是自洽比较）。
+    old_by = dict(dict(bits.get("evidence") or {}).get("reviewed_by") or {})
+    carried = False
+    old_path = _norm_rel(old_by.get("manuscript"))
+    old_sha = str(old_by.get("proof_sha256") or "").strip().lower()
+    if (not target and old_path and old_sha
+            and old_sha == str(sha or "").strip().lower()):
+        target = old_path
+        carried = True
+    if carried:
+        check: dict[str, Any] = {
+            "checked": bool(old_by.get("manuscript_checked")), "matched": True,
+            "why": ("同一份正文：沿用上一次写下的稿路径（这一次没有新的目标稿可比）")}
+    else:
+        check = sign_manuscript_matches(
+            {"artifact_path": sign_rel, "artifact_sha": str(sign_sha or sha or "")},
+            target_path=target, target_sha=str(sha or ""))
+    gate: dict[str, Any] = {
+        "applied": False, "checked": bool(check.get("checked")), "code": "",
+        "manuscript": target, "sign_manuscript": sign_rel, "carried": carried,
+        "sign_sha": str(sign_sha or sha or ""), "target_sha": str(sha or ""),
+        "why": "",
+    }
+    if check.get("checked") and not check.get("matched"):
+        gate.update(
+            applied=False, code=SIGN_MANUSCRIPT_MISMATCH,
+            why=(f"这一签盖的是 `{sign_rel or '（没有记稿路径）'}`，而这一条命题的"
+                 f"登记稿是 `{target}` ⇒ 稿对不上，五元位第 3 位不写："
+                 f"{check.get('why') or ''}"))
+        return dict(bits), gate
     new = dict(bits)
     ev = dict(new.get("evidence") or {})
     ev["reviewed_by"] = {
@@ -4305,6 +4409,10 @@ def _apply_review_to_bits(bits: Mapping[str, Any], *, verification_id: str,
         "findings": [dict(f) for f in (findings or ()) if isinstance(f, Mapping)],
         "proof_no": int(proof_no),
         "proof_sha256": str(sha or ""),
+        #: 这一签背的是哪一份稿（目标 = 这一条命题的登记稿；空串 = 这一笔没有稿路径，
+        #: 那是"判不了"，由 `manuscript_checked` 分开记）。
+        "manuscript": target,
+        "manuscript_checked": bool(check.get("checked")),
     }
     # 逐条表整表写（与 `_reviewed_statement_row` 同一个形状：`#p2` 不许借 `#p1` 的光）。
     per = {str(n): bool(v) for n, v in
@@ -4317,8 +4425,14 @@ def _apply_review_to_bits(bits: Mapping[str, Any], *, verification_id: str,
     ev[_EBmod.REVIEWED_SHA_BY_PROOF_KEY] = sha_by
     new["reviewed"] = True
     new["evidence"] = ev
-    return _EBmod.normalize_raw(new, origin=str(new.get("origin") or "own_result"),
-                                kind=str(kind or ""))
+    gate.update(
+        applied=True,
+        why=(f"这一签背的是 `{target}`（正文 sha {str(sha or '')[:12]}…），"
+             "与目标稿逐字相同" if check.get("checked") else
+             "这一笔没有可比的登记稿路径（判不了不是匹配）⇒ 位上记 `manuscript` 为空、"
+             "`manuscript_checked=false`"))
+    return (_EBmod.normalize_raw(new, origin=str(new.get("origin") or "own_result"),
+                                 kind=str(kind or "")), gate)
 
 
 def _pending_carrier_path(row: Mapping[str, Any]) -> str:
@@ -4348,8 +4462,10 @@ def _pending_carrier_path(row: Mapping[str, Any]) -> str:
 
 def _claim_pending_sign(bits: Mapping[str, Any], *, root: Any, sha: str,
                         proof_no: Any, kind: str,
-                        out: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """`statement_id` 为空（正在新建命题）时，按正文 sha 去 pending 台账认那一签。
+                        out: dict[str, Any],
+                        manuscript_path: Any = ""
+                        ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """`statement_id` 为空（正在新建命题）时，按（登记稿路径, 正文 sha）去 pending 台账认那一签。
 
     判据与 V 那条 pending 台账同一把尺（`verifications.row_signable`：结论「成立」、
     没有未解决的 error、引用核实不挡；连续次数这一档在 pending 这条路上结构上不存在，
@@ -4366,6 +4482,13 @@ def _claim_pending_sign(bits: Mapping[str, Any], *, root: Any, sha: str,
     "尾行不是结论时改认已发签锚在的那一行"那条判据落在 `pending_sign`（它是"这一份
     正文有没有签"的唯一读口，认领 / 凭据 / B 的入库闸都从它取数）。这里只把它的
     `anchored_at_issued_sign` 读数原样转出去。
+
+    ## 2026-12-09：`manuscript_path` 是形参，不再"只有 sha"
+
+    调用方（`bits_after_sign`）手里一直有"这一笔要登记的那一份稿"（`manuscript_path`），
+    改前这一支没接：函数签名里没有 path，于是只能按正文 sha 认领，载体是 E 的穷举报告
+    或另一族的副本照样认（000094 / 000095 / 000065 的现场）。现在 path 进形参，认领前
+    由写位 `_apply_review_to_bits` 用（路径, 正文 sha）核一次；对不上 ⇒ 不认领。
     """
     from . import verifications as _VR
 
@@ -4438,25 +4561,46 @@ def _claim_pending_sign(bits: Mapping[str, Any], *, root: Any, sha: str,
                       f"{int(row.get('unresolved_errors') or 0)} 条、引用核实那一格见台账）"
                       " ⇒ 不认（与 V 那条 pending 台账同一把尺：签不住的不许签第 3 位）")
         return dict(bits), out
+    # ---- 2026-12-09：路径是认领这一格的身份之一 --------------------------------
+    #
+    # 改前这里只比正文 sha：签的载体是 E 的穷举报告或另一族的副本，只要 sha 相同就
+    # 认领（000094 / 000095 / 000065 的现场）。现在把"这一笔要登记的那一份稿"交进来，
+    # 与这一行的载体路径比一次；对不上或者两边都认不出时由写位（`_apply_review_to_bits`）
+    # 统一处置（对不上 ⇒ 这一位不写；判不了 ⇒ 位上记 `manuscript_checked=False`）。
+    target = _norm_rel(manuscript_path)
+    claim.update(manuscript=carrier, statement_manuscript=target)
+    out["manuscript"] = {"manuscript": target, "sign_manuscript": carrier}
     try:
         no = int(_VR.as_proof_no(proof_no) or 1)
     except (TypeError, ValueError):
         no = 1
-    new = _apply_review_to_bits(
+    new, gate = _apply_review_to_bits(
         bits, verification_id=claim["verification_id"], evidence=ledger,
         findings=list(row.get("findings") or ()),
         verdict=_VR.read_verdict(row), proof_no=no,
-        sha=str(row.get("proof_sha256") or sha or ""), kind=str(kind or ""))
+        sha=str(row.get("proof_sha256") or sha or ""), kind=str(kind or ""),
+        manuscript_path=target, sign_manuscript_path=carrier,
+        sign_sha=str(row.get("proof_sha256") or sha or ""))
+    out["manuscript"] = dict(gate)
+    if not gate.get("applied"):
+        out.update(applied=False,
+                   code=str(gate.get("code") or SIGN_MANUSCRIPT_MISMATCH),
+                   reason=str(gate.get("why") or ""),
+                   why=(f"{ledger} 是命题还没在册时 V 审的那一签，但这一位不写："
+                        f"{gate.get('why') or ''}"))
+        return dict(bits), out
     out["claim"] = claim
     out["applied"] = True
     out["why"] = (f"{ledger} 是命题还没在册时 V 审的那一签"
-                  f"（verdict={got.get('verdict')!r}）⇒ 按这一份正文的 sha 认领、"
-                  "第 3 位按签写；登记拿到号之后回写 statement_id（同一份正文只认领一次）")
+                  f"（verdict={got.get('verdict')!r}）⇒ 按（登记稿路径, 这一份正文的 sha）"
+                  "认领、第 3 位按签写；登记拿到号之后回写 statement_id"
+                  "（同一份正文只认领一次）")
     return new, out
 
 
 def bind_pending_claim(root: Any, *, claim: Mapping[str, Any],
-                       statement_id: str) -> dict[str, Any]:
+                       statement_id: str,
+                       manuscript_path: Any = "") -> dict[str, Any]:
     """登记拿到号之后，把这一签认领在 pending 台账行上（回写 `statement_id`）。
 
     为什么必须回写：`bits_after_sign` 在"新建命题"那一档只能按正文 sha 认签
@@ -4487,12 +4631,21 @@ def bind_pending_claim(root: Any, *, claim: Mapping[str, Any],
     任何一行已经绑了别的号 ⇒ 一个字节都不写，返回 `bound_elsewhere`（不覆盖前一笔的认领）；
     每一行都早就绑给同一个号 ⇒ `already=True`（幂等，一个字节都不写）。
 
-    ## 怎么写的（全仓唯一一处写 pending 台账）
+    ## 怎么写、哪些不写（全仓唯一一处写 pending 台账）
     pending 台账是 append-only 的（`verifications.record_pending_sign` 追加）；
     这一格是唯一的"回写"——只重写这些行，其余行逐字节原样
     （`splitlines(keepends=True)` 保住行尾），写临时文件再 `replace`（与
     `_write_atomic` 同一手法）。三态：`checked=False` = 没写成（读不出来 / 行不见了 /
     写盘失败），不许折成"已经绑了"。
+
+    ## 2026-12-09：路径不符 ⇒ 不认领
+
+    改前这一格只按 `proof_sha256` 反查（锚点整份绑 + 其余叠按 sha），从不问"这些行的
+    载体是不是这一条命题的登记稿"。（000069 的现场：锚点三行的 `object_path` 全是
+    `manuscripts/F/f-proof-000000.md`，整叠绑给了登记稿是 `B/b-proof-000026.md` 的
+    那条命题。）现在多一个形参 `manuscript_path`（这一笔登记的稿）：锚点那一行的载体
+    与它都能认出来而不相等 ⇒ `checked=True / bound=False / code=sign_manuscript_mismatch`，
+    一个字节都不写（三态：任一认不出仍然是"没查成"的那一档，不折成"不符"）。
     """
     out: dict[str, Any] = {"checked": False, "bound": False, "already": False,
                            "statement_id": str(statement_id or ""), "ledger": "",
@@ -4553,6 +4706,8 @@ def bind_pending_claim(root: Any, *, claim: Mapping[str, Any],
                 return out
     hit = -1
     bound_elsewhere = ""
+    mismatch: dict[str, Any] = {}
+    target_path = _norm_rel(manuscript_path)
     plan: list[tuple[Path, list[str], list[tuple[int, dict[str, Any]]]]] = []
     for file_path, lines in files:
         is_anchor = os.path.normcase(os.path.abspath(str(file_path))) == anchor_key
@@ -4568,6 +4723,12 @@ def bind_pending_claim(root: Any, *, claim: Mapping[str, Any],
                 continue
             if is_anchor and str(row.get("verification_id") or "") == vid:
                 hit = i
+                # 2026-12-09：锚点这一行的载体必须就是这一笔登记的稿（都能认出来时）。
+                carrier = _pending_carrier_path(row)
+                if target_path and carrier and carrier != target_path:
+                    mismatch = {"carrier": carrier, "statement": target_path,
+                                "verification_id": vid, "ledger": rel}
+                    break
             if not is_anchor and str(row.get("proof_sha256") or "").strip().lower() != want_sha:
                 continue
             current = str(row.get("stmt_id") or row.get("statement_id") or "")
@@ -4577,9 +4738,16 @@ def bind_pending_claim(root: Any, *, claim: Mapping[str, Any],
             if current == sid:
                 continue                      # 已绑给同一号：一个字不动
             targets.append((i, row))
-        if bound_elsewhere:
+        if mismatch or bound_elsewhere:
             break
         plan.append((file_path, lines, targets))
+    if mismatch:
+        out.update(checked=True, bound=False, code=SIGN_MANUSCRIPT_MISMATCH,
+                   manuscript=dict(mismatch),
+                   why=(f"这一签的载体是 `{mismatch['carrier']}`，而这一笔登记的稿是 "
+                        f"`{mismatch['statement']}` ⇒ 不认领：稿对不上，"
+                        "不把这一签绑到这一条命题名下"))
+        return out
     if bound_elsewhere:
         out.update(checked=True, bound_elsewhere=bound_elsewhere,
                    why=(f"这一签已经认给 stmt:{bound_elsewhere} ⇒ 不覆盖"
@@ -5605,9 +5773,12 @@ def _row_manuscript_record(root: Any, store: Any, *, statement_id: str) -> dict[
     `checked=True, found=False` = 册里没有这一行；`found=True` + 两份记录都空 = 这一行
     还没记过稿（老盘 / 只给正文的那一档）—— 那一档不贡献任何归属，调用方不许拿
     它放行。
+
+    `manuscript_family` 与 `manuscript_id` 成对（2026-12-09）：稿身份是（族, 号），
+    裸号跨族会撞；只给裸号的调用方不许拿它当"同一份稿"。
     """
     out: dict[str, Any] = {"checked": False, "found": False, "manuscript_id": "",
-                           "paths": [], "why": ""}
+                           "manuscript_family": "", "paths": [], "why": ""}
     sid = str(statement_id or "").strip()
     if not sid:
         out.update(checked=True, why="没有命题号 ⇒ 没有可查的行（不是「没有记稿」）")
@@ -5633,7 +5804,8 @@ def _row_manuscript_record(root: Any, store: Any, *, statement_id: str) -> dict[
         return out
     row = dict(got.get("row") or {})
     out.update(checked=True, found=True,
-               manuscript_id=str(row.get("manuscript_id") or "").strip())
+               manuscript_id=str(row.get("manuscript_id") or "").strip(),
+               manuscript_family=str(row.get("manuscript_family") or "").strip())
     try:
         from . import manuscriptpaths as _MP
 
@@ -5674,9 +5846,16 @@ def _sign_names_another_manuscript(root: Any, store: Any, *,
     if not (rec.get("checked") and rec.get("found")):
         return ""
     other_mid = str(rec.get("manuscript_id") or "")
-    if other_mid and matched_mid and other_mid != matched_mid:
+    matched_fam = manuscript_family_of(matched_rel)
+    other_fam = str(rec.get("manuscript_family") or "")
+    # 2026-12-09：稿身份是（族, 号）。改前只比裸号 ⇒ f-proof-000005 与 e-num-000005
+    # 被读成"同一份稿"，于是别条命题的签被认成本行的（000065 的现场）。
+    same_family = (not matched_fam) or (not other_fam) or matched_fam == other_fam
+    if other_mid and matched_mid and (other_mid != matched_mid or not same_family):
         return (f"签文件说它是 stmt:{cred} 的签，而那一行记着另一份稿"
-                f"（手稿号 {other_mid}，这一签盖的是 {matched_mid}）⇒ 借光不算签")
+                f"（手稿号 {other_fam + ':' if other_fam else ''}{other_mid}，"
+                f"这一签盖的是 {matched_fam + ':' if matched_fam else ''}{matched_mid}）"
+                "⇒ 借光不算签")
     other_paths = list(rec.get("paths") or [])
     if other_paths and matched_rel and matched_rel not in other_paths:
         return (f"签文件说它是 stmt:{cred} 的签，而那一行记着的稿里没有 "
@@ -5695,17 +5874,25 @@ def _manuscript_owns_the_sign(root: Any, *, store: Any, statement_id: Any,
     1. `手稿号`：稿路径现算（:func:`manuscript_id_of`），与行上 `manuscript_id` 比；
     2. 正文 sha：被签的 `artifact_sha` 与那份稿现在 `## 证明` 的 sha 逐字比
        （`ARTIFACT_SHA_RULE` 同一把尺）；
-    3. 行上记录：`statements.manuscripts`（逐路径）或 `statements.manuscript_id`。
+    3. 行上记录：`statements.manuscripts`（逐路径）或 `statements.manuscript_id`
+       （与 `manuscript_family` 成对比 —— 稿身份是（族, 号），裸号跨族会撞）。
 
     三件都成立 ⇒ `owned=True`：签文件里那一格命题号即使写着旧号 / 别号，这一签也归本行
     （V 签的是一份正文，命题号是收录时才有的）。缺一件 ⇒ `owned=False`，调用方必须
     继续按 `borrowed` 处置（判不了 ≠ 放行）。
 
-    返回 `{checked, owned, path, manuscript_id, paths, why}`；`checked=False` 只在
-    "这一格没查成"（没有 store / 行读不出来 / 稿读不出来）时出现。
+    返回 `{checked, owned, path, manuscript_id, manuscript_family, paths, why}`；
+    `checked=False` 只在"这一格没查成"（没有 store / 行读不出来 / 稿读不出来）时出现。
+
+    ## 谁在用（2026-12-09 起，不再是死代码）
+
+    `_reading_with_credential` 在"调用方没点名稿、这一行又记着多份稿（或一份都没记）"
+    时调它：说「是」才拿它记的路径当认签的目标稿；说「不是 / 判不了」⇒ 目标稿仍空。
+    改前它只有定义、没有调用点，读代码的人会以为它在守这一格。
     """
     out: dict[str, Any] = {"checked": False, "owned": False, "path": "",
-                           "manuscript_id": "", "paths": [], "why": ""}
+                           "manuscript_id": "", "manuscript_family": "",
+                           "paths": [], "why": ""}
     sid = str(statement_id or "").strip()
     sha = str(artifact_sha or "").strip().lower()
     if not sid:
@@ -5734,9 +5921,13 @@ def _manuscript_owns_the_sign(root: Any, *, store: Any, statement_id: Any,
         return out
     for rel in candidates:
         mid = manuscript_id_of(rel)
-        recorded = (rel in (rec.get("paths") or [])
-                    or bool(rec.get("manuscript_id") and mid
-                            and mid == rec["manuscript_id"]))
+        fam = manuscript_family_of(rel)
+        row_fam = str(rec.get("manuscript_family") or "")
+        # 稿身份 =（族, 号）：按裸号比会把别族同号的稿认成本行的（2026-12-09）。
+        same_identity = bool(rec.get("manuscript_id") and mid
+                             and mid == rec["manuscript_id"]
+                             and (not row_fam or not fam or row_fam == fam))
+        recorded = (rel in (rec.get("paths") or [])) or same_identity
         if not recorded:
             continue
         try:
@@ -5756,9 +5947,10 @@ def _manuscript_owns_the_sign(root: Any, *, store: Any, statement_id: Any,
         if blocked:
             out["why"] = blocked
             continue
-        out.update(owned=True, path=rel, manuscript_id=mid,
+        out.update(owned=True, path=rel, manuscript_id=mid, manuscript_family=fam,
                    why=(f"`{rel}` 是 stmt:{sid} 记着的那一份稿"
-                        f"（手稿号 {mid}），正文 sha {sha[:12]}… 与签相符 ⇒ 签归本行"))
+                        f"（{fam + ':' if fam else ''}{mid}），正文 sha {sha[:12]}… "
+                        "与签相符 ⇒ 签归本行"))
         return out
     return out
 
@@ -5772,10 +5964,17 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
     ## 换锚之后"签是谁的"多一条正路（2026-11-13）
 
     `_sign_is_for_this_path` 只按签文件里那一格 `statement_id` 判；新写不再把命题号
-    写进稿里，而签往往发生在收录之前（那一格是旧号 / 空号）。所以它说不符时，
+    写进稿里，而签往往发生在收录之前（那一格是旧号 / 空号）。所以那一格说不符时，
     再问一次 :func:`_manuscript_owns_the_sign`：这一行记着的那份稿的正文是不是
-    这一签盖的那一份。是 ⇒ `signed`（读数落在 `credential.anchor` 里）；不是 ⇒
-    `borrowed`（"借光不算签"一个字不改）。
+    这一签盖的那一份。是 ⇒ 用它记的稿路径当目标稿（读数落在 `credential.anchor` 里）；
+    不是 ⇒ `borrowed`（"借光不算签"一个字不改）。
+
+    ## 2026-12-09：目标稿不许由签自己填
+
+    改前这一格在"这一签的台账是 pending"时直接拿签自己的 `artifact_path` 当目标稿
+    （自洽比较 ⇒ 必然 matched）。那一条删了：签自己的路径只能当被核的对家。目标稿
+    只从这三处来 ——① 调用方点名的那一份；② 这一行记着的那一份；③ `_manuscript_owns_the_sign`
+    判「本行的稿正文就是这一签盖的那一份」时它记的那一条路径。
     """
     out["credential"].update({
         "path": cred["path"], "artifact_sha": cred["artifact_sha"],
@@ -5799,35 +5998,46 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
         #
         # `statement_id` 降为读数：它不参与这一格。目标稿路径的来路按优先级：
         # ① 调用方点名的那一份；② 这一行 `statements.manuscripts` / `manuscript_id`
-        # + `manuscript_family` 记着的那一份；③ 签自己台账锚点那一行记的 `manuscript`
-        # （仍是路径，不是命题号）。三级都取不到 ⇒ 这一格「没查成」，不拿号去猜。
+        # + `manuscript_family` 记着的那一份；③ 这一行记着的那份稿的正文就是这一签
+        # 盖的那一份（`_manuscript_owns_the_sign`）。三级都取不到 ⇒ 这一格「没查成」，
+        # 不拿号去猜。
+        #
+        # 2026-12-09（业主口径：目标稿不许由签自己填）：改前这里还有一条"这一签的台账
+        # 是 pending / 是本号那一本就拿签自己的 `artifact_path` 当目标稿"——那是自洽
+        # 比较，必然 matched ⇒ 只要 sha 相同就认（18 行 V 台账里 7 行指错稿）。那一条
+        # 整个删掉：签自己的路径只能当"被核的对家"，不能当"要核的目标"。
         want_path = _norm_rel(manuscript_path)
         row_paths: list[str] = []
         sign_named = _norm_rel(sign.get("artifact_path"))
         ledger_named = _sign_ledger_manuscript(root, sign)
+        _ledger_text = str(sign.get("ledger") or "").strip()
+        _for_sid = bool(sid) and _ledger_text.startswith(f"verifications/{sid}.jsonl#")
         if not want_path:
-            # 先认这一签自己台账锚点那一行记的稿：它是这一签实际盖过的那一份
-            # （改稿 / B 改写 / 新路径收录时，行上的 `manuscripts` 还是旧路径）。
-            _ledger_text = str(sign.get("ledger") or "").strip()
-            _for_sid = bool(sid) and _ledger_text.startswith(
-                f"verifications/{sid}.jsonl#")
-            _pending = "/pending/" in _ledger_text
-            if (_for_sid or _pending) and (sign_named or ledger_named) and not (
-                    sign_named and ledger_named and sign_named != ledger_named):
-                want_path = sign_named or ledger_named
-            else:
-                rec = _row_manuscript_record(root, store, statement_id=sid)
-                row_paths = [p for p in (rec.get("paths") or []) if _norm_rel(p)]
-                if len(row_paths) == 1:
-                    want_path = row_paths[0]
-                elif sign_named and sign_named in row_paths:
-                    want_path = sign_named
-                elif ledger_named and ledger_named in row_paths:
-                    want_path = ledger_named
-                elif not sid and (sign_named or ledger_named):
-                    # 未在册那一档（F 的新一轮还没有命题号）：签的身份就是正文 sha，
-                    # 签自己的 `artifact_path` 就是目标稿（仍要求路径非空；不按号猜）。
-                    want_path = sign_named or ledger_named
+            rec = _row_manuscript_record(root, store, statement_id=sid)
+            row_paths = [p for p in (rec.get("paths") or []) if _norm_rel(p)]
+            if len(row_paths) == 1:
+                want_path = row_paths[0]
+            elif sign_named and sign_named in row_paths:
+                want_path = sign_named
+            elif ledger_named and ledger_named in row_paths:
+                want_path = ledger_named
+            elif _for_sid and ledger_named:
+                # 本号台账锚点行记着这一签审的是哪一份稿（那一行的 `manuscript`）。
+                # 这不是"签自己填"：对家仍是签文件里那一格，不一致就否签。
+                want_path = ledger_named
+            elif sid:
+                # 这一行记着多份稿（或一份都没记）：问"本行记着的那份稿的正文是不是
+                # 这一签盖的"（2026-11-13 的第二条正路，`_manuscript_owns_the_sign`
+                # 三件：稿身份 / 正文 sha / 行上记录）。它说「是」才拿它的路径当目标；
+                # 说「不是」/「判不了」⇒ 目标仍空（下面按没查成处置，不拿签自查）。
+                owned = dict(_manuscript_owns_the_sign(
+                    root, store=store, statement_id=sid,
+                    manuscript_path=manuscript_path,
+                    artifact_sha=str(cred.get("artifact_sha") or "")))
+                owned["used"] = True
+                out["credential"]["anchor"] = owned
+                if owned.get("checked") and owned.get("owned"):
+                    want_path = _norm_rel(owned.get("path"))
         ledger_path = ledger_named
         match = sign_manuscript_matches(
             sign, target_path=want_path,
@@ -5843,7 +6053,7 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
             root, store=store, statement_id=sid,
             artifact_sha=str(cred.get("artifact_sha") or ""),
             cred_statement_id=str(sign.get("statement_id") or ""),
-            manuscript_path=str(manuscript_path or sign.get("artifact_path") or ""))
+            manuscript_path=want_path)
         out["credential"]["body_backing"] = body_backing
         enforced = bool(body_backing.get("enforced")
                         and str(body_backing.get("state") or "") == "mismatched")

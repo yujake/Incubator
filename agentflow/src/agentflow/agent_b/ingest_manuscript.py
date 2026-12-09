@@ -429,7 +429,7 @@ class _IngestManuscript:
                 stmt_id=target, row=row, manuscript_path=rel, proof_text=value)
         return not bool(reading.get("same_proof"))
 
-    def _bind_ingested_claim(self, out: dict) -> dict:
+    def _bind_ingested_claim(self, out: dict, *, manuscript_path: Any = "") -> dict:
         """收录落成之后：把这一笔认到的那一签绑到命题号上（回写 pending 台账行）。
 
         ## 为什么补这一拍（2026-11-20，BWRITE；真机 `projects/lp-ball-10` 的 stmt:000015）
@@ -498,7 +498,8 @@ class _IngestManuscript:
             return out
         try:
             bound = _VS.bind_pending_claim(
-                getattr(self.store, "root", ""), claim=claim, statement_id=stmt_id)
+                getattr(self.store, "root", ""), claim=claim, statement_id=stmt_id,
+                manuscript_path=str(manuscript_path or ""))
         except Exception as exc:  # noqa: BLE001 —— 写口抛了 = 没写成，不是"已经绑了"
             out["pending_claim"]["why"] = (
                 f"回写 pending 台账那一笔抛了（{type(exc).__name__}: {exc}）⇒ 没写成"
@@ -599,7 +600,7 @@ class _IngestManuscript:
         from . import autosubmit as _BAS
 
         if isinstance(out, dict):
-            self._bind_ingested_claim(out)
+            self._bind_ingested_claim(out, manuscript_path=str(rel or ""))
         if bool(out.get("ok")) and int(path_group or 0) >= 1:
             from .. import manuscriptsubmission as _MSUB
             from .. import proofregistry as _PR
