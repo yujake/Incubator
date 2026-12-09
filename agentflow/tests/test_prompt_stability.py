@@ -2024,6 +2024,13 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p369", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p369（2026-12-09）：E 新增专用撤销写口 `verify.void_experiment`（五格由框架现算：谁 / 何时 / 64 位 sha / 理由 / 受控理由码），E 的 policy 同轮列出五档理由码；`verify.code_hash` 与 `fs.stat` 的说明统一成 64 位整串。facts 键集仍 15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p370", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p370（2026-12-10）：F 的计划 / 待签稿 / 审校三处交接按绝对编码"
+             "（业主 2026-12-09 口径）—— `PlanError` 与读数正文从 created_by 名字比对"
+             "改成 created_by_task 台账号比对，并说清 unknown 不是「就是我的」；"
+             "只改 F 的运行时文案，不在 system 面；facts 键集仍 15 格、count / "
+             "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

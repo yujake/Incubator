@@ -146,8 +146,25 @@ def extract_literals(source: str) -> list[tuple[int, str]]:
     return values
 
 
-def build_snapshot(values: list[tuple[int, str]]) -> dict:
-    """由抽取值生成快照。序号从 1 起；前缀与哈希由同一趟计算。"""
+class RefreezeRefused(Exception):
+    """没有抬 `PROMPT_VERSION` 就想重冻（2026-12-10 的纪律缺口）。"""
+
+
+def _product_prompt_version() -> str:
+    """产品当前的 `PROMPT_VERSION`（重冻的版本闸只读这一处）。"""
+    from agentflow import agent_prompts as AP
+
+    return str(AP.PROMPT_VERSION or "").strip()
+
+
+def build_snapshot(values: list[tuple[int, str]], *,
+                   prompt_version: str = "") -> dict:
+    """由抽取值生成快照。序号从 1 起；前缀与哈希由同一趟计算。
+
+    2026-12-10：快照多记一格 `prompt_version`（重冻那一刻产品的版本号）。
+    它是"这一版模型面文案对应哪一版提示词"的唯一读数 —— 也是重冻的版本闸：
+    没有抬版本就想重冻 ⇒ `refreeze()` 直接拒（见那一处 docstring）。
+    """
     entries = [
         {
             "index": index + 1,
@@ -161,10 +178,45 @@ def build_snapshot(values: list[tuple[int, str]]) -> dict:
                   "docstring 除外）：序号 + 前 80 字 + sha256"),
         "source": "src/agentflow/agent_f/core.py",
         "prefix_chars": PREFIX_CHARS,
+        "prompt_version": str(prompt_version or ""),
         "count": len(entries),
         "total_bytes": sum(len(value.encode("utf-8")) for _lineno, value in values),
         "entries": entries,
     }
+
+
+def refreeze(path: pathlib.Path, values: list[tuple[int, str]], *,
+             prompt_version: str) -> dict:
+    """重冻的唯一实现（`--write` 与判据的负控共用这一处）。
+
+    ## 为什么重冻必须有版本闸（2026-12-10）
+
+    现场：`84094511` 改了 `agent_f/core.py` 的模型面文案（36 条字符串、`PlanError`
+    改成 `created_by_task=…`），却没在同一笔抬 `PROMPT_VERSION` —— 直到下一趟全量
+    才由本判据发现。改前 `--write` 只比对文案：有人"改完文案顺手重冻"就能把这条红
+    抹掉，版本号还停在旧的一格（那是"改了提示词却不留版本"的同一形态）。
+
+    所以：快照里记着上一版 `prompt_version`；`prompt_version` 与它相同 ⇒ 拒绝重冻
+    （`RefreezeRefused`），一个字节都不写。抬了版本再重冻才放行。
+    """
+    version = str(prompt_version or "").strip()
+    if not version:
+        raise RefreezeRefused("没给 `prompt_version` ⇒ 不重冻（版本号是这一格的唯一名字）")
+    if path.is_file():
+        try:
+            previous = str(json.loads(path.read_text(encoding="utf-8"))
+                           .get("prompt_version") or "").strip()
+        except (OSError, ValueError):
+            previous = ""
+        if previous and previous == version:
+            raise RefreezeRefused(
+                f"快照里记的版本已经是 {version} ⇒ 没有抬 `PROMPT_VERSION` 就不许重冻"
+                "（先抬版本、写 PROMPT-HISTORY，再重跑 --write）")
+    snap = build_snapshot(values, prompt_version=version)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(snap, ensure_ascii=False, indent=1) + "\n",
+                    encoding="utf-8", newline="\n")
+    return snap
 
 
 def _load_snapshot(path: pathlib.Path) -> tuple[dict, list[dict]]:
@@ -257,6 +309,37 @@ def test_the_f_prompt_literals_match_the_frozen_snapshot() -> None:
     )
 
 
+def test_the_frozen_version_is_the_product_version() -> None:
+    """快照的 `prompt_version` 必须等于产品当前的 `PROMPT_VERSION`。
+
+    抬了版本而没重冻 ⇒ 红（那一格会落后）；想靠重冻抹掉文案红 ⇒ `refreeze()`
+    的版本闸也拒（见它的 docstring）。两条合起来就是"改模型面文案必须同笔抬版本"。
+    """
+    data, _entries = _load_snapshot(SNAPSHOT)
+    frozen_version = str(data.get("prompt_version") or "").strip()
+    assert frozen_version, "快照没有 `prompt_version` ⇒ 版本闸没有对象（先按 --write 重冻）"
+    assert frozen_version == _product_prompt_version(), (
+        f"快照冻在 {frozen_version!r}，产品是 {_product_prompt_version()!r} ⇒ "
+        "抬了版本就重跑 --write（并看 diff 里那一格）")
+
+
+def test_refreezing_without_a_version_bump_is_refused(tmp_path) -> None:
+    """负控 + 正控：同版本重冻 ⇒ 拒且零写入；抬一格 ⇒ 写成并带上新版本。"""
+    values = extract_literals(_read_source(CORE))
+    target = tmp_path / "frozen.json"
+    first = refreeze(target, values, prompt_version="p900")
+    assert first.get("prompt_version") == "p900"
+    before = target.read_bytes()
+
+    with pytest.raises(RefreezeRefused, match="没有抬"):
+        refreeze(target, values, prompt_version="p900")
+    assert target.read_bytes() == before, "被拒的重冻写了字节"
+
+    bumped = refreeze(target, values, prompt_version="p901")
+    assert bumped.get("prompt_version") == "p901"
+    assert json.loads(target.read_text(encoding="utf-8"))["prompt_version"] == "p901"
+
+
 def test_the_comparison_actually_sees_a_change() -> None:
     """负控：上面那条判据真的在比内容，不是永远绿。
 
@@ -343,13 +426,12 @@ if __name__ == "__main__":  # pragma: no cover - 只在真的改了文案时手�
         print(__doc__)
         raise SystemExit(2)
     _values = extract_literals(_read_source(CORE))
-    _snap = build_snapshot(_values)
-    SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
-    SNAPSHOT.write_text(
-        json.dumps(_snap, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    try:
+        _snap = refreeze(SNAPSHOT, _values,
+                         prompt_version=_product_prompt_version())
+    except RefreezeRefused as exc:
+        print(f"[unknown] {exc}", file=sys.stderr)
+        raise SystemExit(2)
     _again, _entries = _load_snapshot(SNAPSHOT)
     _bad = _differences(_values, _entries)
     if _bad:

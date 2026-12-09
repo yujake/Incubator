@@ -4861,3 +4861,27 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 
 本笔 = p369
 
+
+
+#: p369 → p370（2026-12-10）：F 的计划 / 待签稿 / 审校三处交接改按绝对编码（业主口径 2026-12-09）
+
+业主逐字：「凡是要识别产物归属哪个实例的地方都要用绝对编码」。F 这一侧是其中一路，
+模型读到的几处拒信与读数正文跟着改了；按本账纪律，改了模型面文案就抬版本。
+
+- 改动（模型面）：`agent_f/core.py` 的 `_plan_scope` / `_plan_owner_of` /
+  `_require_own_plan` 的读数与拒信从「`created_by` 名字比对」改成「`created_by_task`
+  台账号比对」—— 拒信逐字改成 `created_by_task=…（created_by=…），你是 …`，并说清
+  「归属判不了（unknown）」不是「就是我的」；`PlanError` 的同一句在模型面出现。
+- 不变：`step` / `abandon` / `list_plans` / `status` 的动作表与参数一格未动；
+  老行没有 `created_by_task` 仍推得动（只在 `foreign` 时受控拒），三态不折平。
+- 连带机械动作：`PROMPT_VERSION` p369 → p370；`_FROZEN_PROMPT_DIGESTS` 按现算重算
+  （本笔只改 F 的运行时文案，不在 system 面），由 `python scripts/recompute_prompt_digests.py
+  --write` 写回；`tests/test_prompt_stability.py` 的 `_VOLATILE_FACT_SETS` 追加 p370
+  一格（键集未变）；`tests/fixtures/f_prompt_literals.json` 用官方
+  `--write` 重冻（`agent_f/core.py` 的字符串常量 3586 → 3622 条）。
+- 边界：只改 F 的归属读数与拒信；不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p370

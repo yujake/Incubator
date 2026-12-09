@@ -75,11 +75,11 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
             1796823065742083800,
             "39c7a8c2e7145ae8182c3e0e66ebe63725bf9a862b0d7fe7301af64ac52dbc53"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1796781605796311200,
-        "34a16301a68f3b44e995d65392f4555a73d171a1acb4baaa2046680005128e4c"),
+        1796832505642440300,
+        "31c6f0f6e1ca005139236b1862dad45a93cf2f6f42cd93902631e88f7e40301c"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796154987515894200,
-        "e88914019dbd3fea5379a90dbb28e68929e51e3949f4d1b0bca2134221ee1cb0"),
+        1796835514741070400,
+        "9ba1cd735f5481cba17ecb1eb56e0d324d3e9e43c6aec2e85797b67dbb11188b"),
     "tests/test_agent_surface_snapshot.py": (
         1792851454293233900,
         "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),
@@ -90,8 +90,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1795357661636097200,
         "0628f19499f0a8d269bf36d3da89379afc89078ab4cff2545ac409a1cd73b519"),
     "tests/test_the_f_prompt_literals_are_frozen.py": (
-        1795184010695278700,
-        "ab00b99eb8fdb27a98b89f259fbe62d5d2ee8561df0368f9d9b41fa2748395a5"),
+        1796835510055706100,
+        "c838072fd3c9c368846a9d1bb56eadc2ea6fdc0288116346fb8cf73ed7b9fd7f"),
 }
 
 
@@ -259,7 +259,10 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # `lit_md_reading` 生产零读者 ⇒ 补 1 行。233 → 232。核对面（逐条处置/理由、
     # `ALL_PROBLEM_KINDS` 必须不在）一格未动 —— 变的只是"盘上有几条"，不是判据强度。
     # 2026-12-06：`PREFIX_OF_TABLE` 已接线（依赖面兜底读它）⇒ 按台账规则删掉那一行，232 → 231。
-    assert len(rows) == 231, len(rows)
+    # 2026-12-09：归属改按绝对编码新落的两个公开读口（`ownership.row_cells` /
+    # `manuscriptids.write_claim_conflicts`）生产侧零读者、测试/注释在读 ⇒ 各补 1 行
+    # （wire_or_delete），231 → 233。核对面一格未动。
+    assert len(rows) == 233, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
