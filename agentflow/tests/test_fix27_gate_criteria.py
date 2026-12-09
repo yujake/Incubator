@@ -66,11 +66,11 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 干净检出上假红）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796781449233341400,
-            "e83ab7d43cbdcdad0c039814a575f50ab3f743744f265df77a8c4b1c4a923788"),
+            1796796685902787600,
+            "d06ad2f560dc894bc641588bf9327c62264a68045cfc47e714ef4545bb495ec2"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796781458383784800,
-            "e9e55a0cc3e080f0edcbba5ca7bd9c289c63e8e00ba215318b2e9fe49a6082ef"),
+            1796795979964937400,
+            "0d89530685284d29ccc446d1e2b9146ca127bb6ff07ee9c21ce1dff24e065fc2"),
     "tests/fixtures/tool_declaration_baseline.json": (
         1796781605796311200,
         "34a16301a68f3b44e995d65392f4555a73d171a1acb4baaa2046680005128e4c"),

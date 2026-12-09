@@ -3463,8 +3463,8 @@ def fs_move(ctx: FsContext, *, src: str, dst: str) -> ToolResult:
 
 @tool(
     "fs.stat",
-    "查看路径的大小 / 类型 / 修改时间；文件另给**完整 64 位** sha256"
-    "（16 位短哈希 = 它的前 16 位，同一把尺、比对按前缀）。",
+    "查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，"
+    "与脚本指纹同一把尺）",
     _obj({"path": {"type": "string"}}, required=("path",)),
     side_effect="read",
     roles=TOOL_ROLES,

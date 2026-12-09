@@ -20,6 +20,7 @@ LLM 少看到有用的键，但不会让调用方读错。这条不对称关系�
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import tempfile
@@ -155,7 +156,7 @@ TS = "2026-01-01T00:00:00+00:00"
 #: §6 第 5 条：六类字符就在 `review.scan` 的 `kinds=["text_integrity"]` 里，同一份实现，
 #: 教法从 2026-11-01 起就是"机械读数走一个入口"）。它的探针与观测集合一并删掉；
 #: 六类判据仍在 `tests/test_h_can_audit_text_integrity.py`（改走统一入口，断言一句没松）。
-TOOL_COUNT = 128
+TOOL_COUNT = 129
 
 #: 本轮允许被跳过的工具数上限（依据见 `test_..._subset_...` 的 docstring）。
 MAX_SKIPPED = 0
@@ -913,6 +914,12 @@ def tool_params() -> dict[str, dict]:
         "verify.evidence_for": {"claim_key": "k"},
         "verify.list_experiments": {},
         "verify.run_experiment": {"claim": "c", "claim_key": "k", "script_path": "probes/honest.py"},
+        # 专用撤销写口（2026-12-09）：靶子是 `_seed` 铺的 exp:0001（active、同脚本）。
+        # 不给 reason_code ⇒ 由 why 里的「重复登记」判成 duplicate_registration（主路径）。
+        "verify.void_experiment": {
+            "experiment_id": "0001",
+            "why": "重复登记：同一脚本同一命题已由 exp:0002 登记",
+        },
         # V 的三件（见 EXECUTED_KEY_SOURCE 里那一段注释）：探针不求模型，走"没查成"那条。
         "verify.verify_proof": {"statement_id": "0007", "proof_text": "1. 由定义直接得到。"},
         "verify.list_verifications": {"statement_id": "0007"},
@@ -1022,6 +1029,9 @@ EXECUTED_KEY_SOURCE: frozenset[str] = frozenset(
         "trace.chain", "trace.concept", "trace.literature", "trace.relation",
         "verify.code_hash", "verify.detect_verifier", "verify.evidence_for",
         "verify.list_experiments", "verify.run_experiment",
+        # 2026-12-09（专用撤销写口）：探针真跑到了成功支（`_seed` 铺的 exp:0001），
+        # 八个顶层键读自实跑观测。
+        "verify.void_experiment",
         # V（验证者，F-02 起）的三件只读工具。它们的探针没有模型缝（默认 None）
         # ⇒ `verify.verify_proof` 走 `checked=False, reason="judge_not_wired"` 那一条
         # （同 `verify.check_formal` 的 no_backend：没查成不是工具失败），
@@ -1165,6 +1175,9 @@ MUTATING_LAST: frozenset[str] = frozenset(
         "fs.move",
         "fs.delete",
         "fs.write",
+        # 专用撤销写口（2026-12-09）：它把 exp:0001 改成 voided ⇒ 排在后面，
+        # 免得别的实验读数探针看到一行已撤销的靶子。
+        "verify.void_experiment",
         "fs.edit",
         # 2026-11-27（CEDT-OWN）：它改的是 `registry` 夹具里预先造好的那一份报告
         # （正文另存 `.r1.md`、行上追加一条留痕）⇒ 排在后面，免得别的探针读到改后的读数。
@@ -1441,6 +1454,24 @@ def _seed(store: Store, root: Path) -> None:
                 verifier_output="'k' does not depend on any axioms",
                 verifier_subject_key="k",
                 created_at=TS,
+            ).to_dict(),
+        )
+        # `verify.void_experiment` 的靶子（2026-12-09 专用撤销写口）：必须有一条
+        # active、带 code_path + 64 位 code_hash 的实验行。脚本落在盘上，撤销走
+        # `duplicate_registration`（同脚本、同命题，所以不是 code_changed）。
+        _void_rel = "probes/void_probe.py"
+        _void_path = root / _void_rel
+        _void_path.parent.mkdir(parents=True, exist_ok=True)
+        _void_body = b"print('void probe')\n"
+        _void_path.write_bytes(_void_body)
+        tx.upsert(
+            "experiments",
+            S.Experiment(
+                experiment_id="0001", claim="撤销探针", claim_key="void-probe",
+                method="numeric", result="inconclusive", evidence_kind="heuristic",
+                negation_kind="not_proved", code_path=_void_rel,
+                code_hash=hashlib.sha256(_void_body).hexdigest(),
+                created_at=TS, created_by="agent-E",
             ).to_dict(),
         )
     # `D-1`：proof 级断言的落点必须真的在盘上（`check_proofs` 会 `is_file()`）。

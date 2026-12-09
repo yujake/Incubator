@@ -72,6 +72,10 @@ _ROLES_DETECT = ("F", "G", "H")
 #: 两道一起上 —— 只靠其中一道都会在后续维护里被绕过。
 _ROLES_WRITE = ("E", "F", "G")
 
+#: 撤销实验行只归 E（2026-12-09，R-2/R-4/R-5 的专用写口）：
+#: 撤销 = 让一条证据不再算数，是实验产出者对自己那一支笔的处置；F/G/H 都没有这一面。
+_ROLES_VOID = ("E",)
+
 #: 形式化检查器的候选与查找口径「只有一处定义」：`agentflow.toolchain`
 #: （`CHECKERS` 名单 + `VERSION_COMMANDS` + 查找顺序：显式配置 → `AGENTFLOW_PROVER_PATH` → PATH）。
 #: 本模块此前自己维护一份候选表并只 `shutil.which`，而 `formalgw.find_lean` 又自己看一遍 PATH
@@ -100,11 +104,16 @@ _TOP_EVIDENCE = _EVIDENCE_ORDER[-1]
 
 
 def code_hash(path: str | Path) -> str:
-    """脚本内容的 sha256（前 16 位十六进制）。
+    """脚本内容的 sha256（64 位整串十六进制）。
 
     为什么实验记录里必须有它：`code_path` 只说明"当时跑的是哪个文件"，
     而文件「是可以被改的」。没有哈希，三个月后那条"可复现"的记录就指向了
     另一段代码 —— 而复现失败时你无法判断是结论错了还是脚本变了。
+
+    R-3（2026-12-09）：改前这里回 `hexdigest()[:16]`，而 `schema.Experiment`
+    的 `voided_code_to` 声明写的是「整串」—— 同一个台账两种长度，撤销的逐字校验
+    便拿模型自己填的 16 位/路径去拼期望串（22/22 条撤销拒信）。现在写侧只产出
+    64 位整串；16 位只作为历史行的前缀形态被读兼容（`schema.same_code_hash`）。
     """
     p = Path(path)
     if not p.is_file():
@@ -113,7 +122,7 @@ def code_hash(path: str | Path) -> str:
     with open(p, "rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
-    return h.hexdigest()[:16]
+    return h.hexdigest()
 
 
 def detect_verifier() -> dict:
@@ -692,6 +701,12 @@ def list_experiments(store: Any, *, claim_key: str | None = None, limit: int | N
                 "exit_code": r.get("exit_code"),
                 "code_path": r.get("code_path"),
                 "code_hash": r.get("code_hash"),
+                # R-3 / R-4 读侧：撤销留痕整串回给模型，`voided_code_to` 不再截成 16 位。
+                # 模型要按老路 `table.update` 撤时，从这一格照抄 64 位整串（不是路径）。
+                "status": r.get("status"),
+                "void_reason": r.get("void_reason"),
+                "void_reason_code": r.get("void_reason_code"),
+                "voided_code_to": r.get("voided_code_to"),
                 "for_question_id": r.get("for_question_id"),
                 "created_at": r.get("created_at"),
             }
@@ -729,8 +744,8 @@ def _agent_for(store: Any, root: str | Path | None):
 
 @tool(
     "verify.code_hash",
-    "计算工作区内一个脚本文件的 sha256（**前 16 位**短哈希）：`fs.stat` 给**完整 64 位**"
-    " sha256，短哈希 = 它的前 16 位，同一把尺、比对按前缀。",
+    "计算工作区内一个脚本文件的 sha256（64 位十六进制整串）：与 `fs.stat` 的 sha256 "
+    "同一把尺；登记实验 / 撤销实验都照抄这一整串，不要截断。",
     {
            "type": "object",
            "properties": {"path": {"type": "string", "description": "工作区内的相对路径"}},
@@ -747,7 +762,7 @@ def _agent_for(store: Any, root: str | Path | None):
             ),
     tags=("experiment", "reproducibility"),
     scenario="登记实验前算一次脚本指纹；复现时比对同一格。",
-    example="算一个脚本的指纹 → path + code_hash（前 16 位）。",
+    example="算一个脚本的指纹 → path + code_hash（64 位整串）。",
     example_code="verify.code_hash(path=\"code/exp/repro.py\")",
 )
 def _verify_code_hash(_hash_of, path):
@@ -1411,6 +1426,60 @@ def _verify_cited_surface(_need_store, _cited_surface_reading, proof_manuscript=
     )
 
 
+@tool(
+    "verify.void_experiment",
+    "撤销一行实验：只给实验行与一句为什么，五格留痕（谁 / 何时 / 64 位 sha / 理由 / 码）"
+    "由框架现算；不要用 table.update 手填。",
+    {
+        "type": "object",
+        "properties": {
+            "experiment_id": {
+                "type": "string",
+                "description": "要撤销的那一行实验号（如 '000038'）；只能是本写者名下、仍 active 的行。",
+            },
+            "why": {
+                "type": "string",
+                "description": ("一句为什么（人话，写进 void_reason）。code_changed 档框架会另拼"
+                                " canonical 串，但仍要你说清这一改是什么。"),
+            },
+            "reason_code": {
+                "type": "string",
+                "enum": list(S.VOID_REASON_CODES),
+                "description": ("可选；不给就按「脚本是否真的变了 + 关键词」判一档，判不出来会拒。"
+                                "code_changed=脚本改了；duplicate_registration=同脚本同命题重复登记；"
+                                "superseded=被新实验取代；run_failed=实验没跑成；"
+                                "refuted_by_v=V 的会审/签否定。"),
+            },
+            "replaced_by_experiment_id": {
+                "type": "string",
+                "description": ("可选；给替代实验号时 voided_code_to 取替代行的 code_hash"
+                                "（superseded / duplicate_registration 常用）。"),
+            },
+        },
+        "required": ["experiment_id", "why"],
+        "additionalProperties": False,
+    },
+    side_effect="write_local",
+    roles=_ROLES_VOID,
+    returns=("{'experiment_id','status','void_reason_code','void_reason','voided_code_to',"
+             "'voided_at','voided_by','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。"),
+    tags=("experiment", "write", "ledger"),
+    scenario="某条实验不该再算数时用它；不要用 table.update 手填五格。",
+    example="撤销重复登记的一行 → status=voided + 五格留痕。",
+    example_code=('verify.void_experiment(experiment_id="000038", '
+                  'why="重复登记：同一脚本同一命题已由 exp:000042 登记")'),
+)
+def _verify_void_experiment(_need_store, _void_tool, experiment_id, why,
+                            reason_code="", replaced_by_experiment_id=""):
+    """verify.void_experiment 的工具体：五格现算在 `AgentE.void_experiment` 一处。"""
+    return (
+        _need_store("verify.void_experiment")
+        or _void_tool(experiment_id=str(experiment_id or ""), why=str(why or ""),
+                      reason_code=str(reason_code or ""),
+                      replaced_by_experiment_id=str(replaced_by_experiment_id or ""))
+    )
+
+
 #: 装配清单（`T-8`）：`(工具体函数, 需要从装配期注入的名字)`。
 #: 声明随函数走（`@tool` 写进 `fn.__tool_spec__`），这里只列装配要做的事。
 _TOOL_FUNCTIONS: tuple[tuple[Callable[..., Any], tuple[str, ...]], ...] = (
@@ -1423,6 +1492,7 @@ _TOOL_FUNCTIONS: tuple[tuple[Callable[..., Any], tuple[str, ...]], ...] = (
     (_verify_list_verifications, ('_agent_v',)),
     (_verify_read_proof, ('_need_store', '_agent_v')),
     (_verify_cited_surface, ('_need_store', '_cited_surface_reading')),
+    (_verify_void_experiment, ('_need_store', '_void_tool')),
 )
 
 
@@ -1461,6 +1531,42 @@ def _cited_surface_of(store: Any, resolve: Any, proof_manuscript: str) -> dict[s
     data = _VS.surface_of(text, statement_rows=rows, ledger_problem=problem)
     data["proof_manuscript"] = rel
     return data
+
+
+def _make_void_experiment_tool(store: Any, root: str | Path | None) -> Callable[..., ToolResult]:
+    """构造 `verify.void_experiment` 的工具体（把 ~25 行从 `register` 里搬出来）。
+
+    为什么单独一个工厂而不是继续留在 `register` 里：`register` 已越过 200 行软基线，
+    再加一个闭包会让「>200 行的 def」多一格（三格门要求它降回去，不许抬基线）。
+    受控拒绝（缺格 / 码越界 / 脚本没变 / 不是你的行）一律折成 `fail`，
+    `kind="void_refused"`；不许把 `ExperimentError` 逃成工具层的 `unexpected`。
+    """
+    from ..agent_e._support import ExperimentError
+
+    def _void_experiment_tool(**kw: Any) -> ToolResult:
+        agent = _agent_for(store, root)
+        try:
+            return ok(agent.void_experiment(
+                str(kw.get("experiment_id") or ""),
+                str(kw.get("why") or ""),
+                reason_code=str(kw.get("reason_code") or ""),
+                replaced_by_experiment_id=str(kw.get("replaced_by_experiment_id") or ""),
+            ))
+        except ExperimentError as exc:
+            return fail(
+                f"void_experiment：撤销没有落库（{type(exc).__name__}: {exc}）",
+                kind="void_refused",
+                experiment_id=str(kw.get("experiment_id") or ""),
+            )
+        except ValueError as exc:
+            return fail(
+                f"void_experiment：参数/数据校验失败（{type(exc).__name__}: {exc}）"
+                "（**一格都没写**）",
+                kind="void_refused",
+                experiment_id=str(kw.get("experiment_id") or ""),
+            )
+
+    return _void_experiment_tool
 
 
 def register(
@@ -1653,6 +1759,7 @@ def register(
     _bound['base'] = base
     _bound['_need_store'] = _need_store
     _bound['_run_experiment_tool'] = _run_experiment_tool
+    _bound['_void_tool'] = _make_void_experiment_tool(store, root)
     _bound['_read_rows'] = _read_rows
     _bound['store'] = store
     _bound['_agent_v'] = _agent_v

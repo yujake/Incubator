@@ -1448,13 +1448,65 @@ EXPERIMENT_STATUSES = (EXPERIMENT_ACTIVE, EXPERIMENT_VOIDED)
 
 #: 撤销实验行的受控理由码（`Experiment.void_reason_code`）。
 #:
-#: 今天只有一档：脚本改了 —— 同一个 `code_path` 上挂着 `code_hash` 不同的两行时，
-#: 页面上只报「代码不一致」，两条并列挂着，读者无从判断哪一条还算数。
-#: 为什么是受控词表而不是自由文本：理由是机器可判的那一半（判据逐字钉
-#: `code_changed`），而「为什么撤」那句人话另有 `void_reason` 一栏。
+#: 为什么是受控词表而不是自由文本：理由是机器可判的那一半（`code_changed` 那一档
+#: 判据逐字钉 canonical 串），而「为什么撤」那句人话另有 `void_reason` 一栏。
+#: 五档各自对应一种「老登记不再算数」的合法现场（2026-12-09 业主批准「均派修」，
+#: 依据 `temp/probe-e-submit/REPORT.md` R-5；改前只有 `code_changed` 一档，
+#: 模型只能自造 `superseded` / `run_failed_not_exhaustive` 之类的码再被拒）：
+#:
+#:   * `code_changed` —— 同一个 `code_path` 上脚本字节变了（框架可现算）；
+#:   * `duplicate_registration` —— 同一份脚本 + 同一命题被重复登记了两行
+#:     （真机 exp:000038 / exp:000042 同 path、同 hash、同 claim_key 双 active）；
+#:   * `superseded` —— 这一行被新的一行取代（例如档位从 proof 改记 cross_check）；
+#:   * `run_failed` —— 那一趟实验没跑成，它的读数不该再算证据；
+#:   * `refuted_by_v` —— V 的会审/签给出了否定结论，原登记不再算数。
+#:
 #: 加一档 = 加一种「老登记不再算数」的合法理由，必须先有人裁定。
 VOID_REASON_CODE_CHANGED = "code_changed"
-VOID_REASON_CODES = (VOID_REASON_CODE_CHANGED,)
+VOID_REASON_CODE_DUPLICATE_REGISTRATION = "duplicate_registration"
+VOID_REASON_CODE_SUPERSEDED = "superseded"
+VOID_REASON_CODE_RUN_FAILED = "run_failed"
+VOID_REASON_CODE_REFUTED_BY_V = "refuted_by_v"
+VOID_REASON_CODES = (
+    VOID_REASON_CODE_CHANGED,
+    VOID_REASON_CODE_DUPLICATE_REGISTRATION,
+    VOID_REASON_CODE_SUPERSEDED,
+    VOID_REASON_CODE_RUN_FAILED,
+    VOID_REASON_CODE_REFUTED_BY_V,
+)
+
+#: sha256 的整串形态（64 位小写十六进制）。脚本指纹与大字段的落盘指纹都按这一形态读/写。
+#:
+#: 为什么要有这个函数（R-3）：`verify.code_hash` 曾经只回前 16 位，而
+#: `voided_code_to` 的声明写着「整串」—— 同一个台账里两种长度，谁也不知道该填哪一种。
+#: 2026-12-09 统一成 64 位整串；16 位只作为历史行/旧读数的前缀形态被兼容读
+#: （`same_code_hash`），不再由任何写口产出。
+_SHA256_LEN = 64
+
+
+def is_full_sha256(value: Any) -> bool:
+    """这一格是不是 sha256 的整串（64 位小写十六进制）。"""
+    text = str(value or "").strip().lower()
+    return len(text) == _SHA256_LEN and all(ch in "0123456789abcdef" for ch in text)
+
+
+def same_code_hash(left: Any, right: Any) -> bool:
+    """两个脚本指纹是不是同一份（唯一判据）。
+
+    整串对整串逐字比；历史行只记了前 16 位，于是「一边是 16、另一边是 64」时按
+    前缀认同一份。反过来，两个不同的 16 位值绝不相等（不许拿前缀把不同的脚本说成一份）。
+    """
+    a = str(left or "").strip().lower()
+    b = str(right or "").strip().lower()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if len(a) == 16 and len(b) == _SHA256_LEN:
+        return b.startswith(a)
+    if len(b) == 16 and len(a) == _SHA256_LEN:
+        return a.startswith(b)
+    return False
 
 
 def experiment_is_voided(row: Any) -> bool:
@@ -1478,13 +1530,14 @@ def active_experiment_rows(rows: Iterable[Any]) -> list[Any]:
 def experiment_void_reason(*, code_hash_from: Any, code_hash_to: Any) -> str:
     """脚本改了那一档的撤销理由（逐字格式的唯一出处）。
 
-    格式是「脚本 <旧 sha 前 16 位> → <新 sha 前 16 位>」：十六进制串不截成八位那种
-    半截哈希（既不能核也不能读），而 16 位足够在同一台账里分清两份脚本。
-    为什么要有这个函数：写侧（`agent_e.run_experiment`）与 `validate` 的判据都要
-    这一句，两处各拼一次就会有一处悄悄改了格式。
+    格式是「脚本 <旧 sha 整串> → <新 sha 整串>」：两个哈希都按 64 位十六进制整串写
+    （R-3：同一台账里一个字段 16 位、另一个字段 64 位，读者与校验器就会各说各话）。
+    16 位只作为历史行的前缀形态被读兼容（`same_code_hash`），本函数不再截断任何一边。
+    为什么要有这个函数：写侧（`agent_e.run_experiment` / E 的专用撤销口）与
+    `validate` 的判据都要这一句，两处各拼一次就会有一处悄悄改了格式。
     """
-    old = str(code_hash_from or "").strip()[:16]
-    new = str(code_hash_to or "").strip()[:16]
+    old = str(code_hash_from or "").strip().lower()
+    new = str(code_hash_to or "").strip().lower()
     return f"脚本 {old} → {new}"
 
 #: 三种否定必须分开（FC-25）。
@@ -1943,8 +1996,14 @@ class Experiment:
     voided_at: str = ""
     void_reason: str = ""
     void_reason_code: str = ""
-    #: 撤销时那个脚本的新 sha256（整串）。老那一份就是本行的 `code_hash` ⇒ 两格合起来
-    #: 是「脚本 旧 → 新」这句人话的可核依据（`void_reason` 只印两边的前 16 位）。
+    #: 撤销时那个脚本的新 sha256（64 位整串）。老那一份就是本行的 `code_hash` ⇒
+    #: 两格合起来是「脚本 旧 → 新」这句人话的可核依据（`void_reason` 用整串写）。
+    #:
+    #: 两档的取值（2026-12-09 统一，R-3 / R-5）：
+    #:   * `code_changed`：必须是盘上新脚本的 64 位 sha，且与 `code_hash` 不是同一份；
+    #:   * 其余理由码：没有「新脚本」时填本行的 `code_hash`（撤销这一行的那份程序的指纹），
+    #:     有替代行（`replaced_by_experiment_id`）时填替代行的 `code_hash`。
+    #: 路径 / 16 位截断值一律拒（拒信给可照抄的 64 位写法）。
     voided_code_to: str = ""
     #: ——— 行级归属（K11，2026-11-19）———
     #:
@@ -2189,23 +2248,53 @@ class Experiment:
             if self.void_reason_code not in VOID_REASON_CODES:
                 raise ValueError(
                     f"撤销的实验行必须给受控理由码 ∈ {VOID_REASON_CODES}，"
-                    f"收到 {self.void_reason_code!r}（理由码是机器可判的那一半）")
+                    f"收到 {self.void_reason_code!r}（理由码是机器可判的那一半；"
+                    "不知道填哪一档就先读 `table.schema(table=\"experiments\")` 的"
+                    " `void_reason_code` 词表）")
             _missing = [name for name, value in _void_trail.items()
                         if not str(value or "").strip()]
             if _missing:
                 raise ValueError(
                     f"撤销的实验行缺留痕 {_missing}：谁撤的 / 什么时候 / 为什么 / "
                     "换成哪一份脚本，缺一条都复核不了这次撤销")
+            # ---- R-3 / R-4：先判 sha 形态，再谈逐字格式。
+            #
+            # 改前这里先拿 `voided_code_to` 拼期望串，而 `voided_code_to` 本身没有形态
+            # 判据 ⇒ 模型把路径/16 位截断值填进去时，拒信会要求它「逐字照抄」
+            # `'脚本 bf8c355e885ae539 → code/exp/exp-000'` —— 拒信自己把截断路径当成了
+            # sha，22/22 条撤销拒信都栽在这一句（`temp/probe-e-submit/REPORT.md` R-4）。
+            # 现在把形态判据放前面：不是 64 位整串就拒，并给一条可照抄的写法。
+            if not is_full_sha256(self.voided_code_to):
+                _old = str(self.code_hash or "").strip().lower()
+                _hint = (f"本行旧的 64 位 sha 是 {_old!r}（可以照抄作左边）；"
+                         if is_full_sha256(_old) else "")
+                raise ValueError(
+                    "撤销的 voided_code_to 必须是脚本内容的 sha256（64 位十六进制整串），"
+                    f"收到 {self.voided_code_to!r} —— 这是路径或 16 位截断值，不是 sha，"
+                    "逐字校验不会拿它去拼期望串。"
+                    "现成可照抄的写法：`脚本 <旧 64 位 sha> → <新 64 位 sha>`；"
+                    "新 sha 用 `verify.code_hash(新脚本路径)` 现取（它回 64 位整串）。"
+                    + _hint)
             if self.void_reason_code == VOID_REASON_CODE_CHANGED:
                 if not str(self.code_hash or "").strip():
                     raise ValueError(
                         "理由码 code_changed 的撤销行必须留 code_hash（被改掉的那一份脚本）")
+                if same_code_hash(self.code_hash, self.voided_code_to):
+                    raise ValueError(
+                        "理由码 code_changed 不成立：code_hash 与 voided_code_to 是同一份"
+                        "脚本的指纹（脚本没变）。改档位 / 重复登记 / 被取代 / 没跑成 / "
+                        "V 判否请分别用 reason_code="
+                        f"{VOID_REASON_CODE_DUPLICATE_REGISTRATION!r} / "
+                        f"{VOID_REASON_CODE_SUPERSEDED!r} / "
+                        f"{VOID_REASON_CODE_RUN_FAILED!r} / "
+                        f"{VOID_REASON_CODE_REFUTED_BY_V!r}")
                 _want = experiment_void_reason(code_hash_from=self.code_hash,
                                                code_hash_to=self.voided_code_to)
                 if self.void_reason.strip() != _want:
                     raise ValueError(
                         "理由码 code_changed 的 void_reason 必须逐字是 "
-                        f"{_want!r}（两个 sha 前 16 位），收到 {self.void_reason!r}")
+                        f"{_want!r}（两个 sha 都是 64 位整串；要照抄就抄这一整串，"
+                        f"不要只抄前 16 位、也不要把路径当 sha），收到 {self.void_reason!r}")
         else:
             _filled = [name for name, value in _void_trail.items()
                        if str(value or "").strip()]

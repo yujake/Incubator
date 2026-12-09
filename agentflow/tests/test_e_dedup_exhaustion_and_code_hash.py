@@ -5,21 +5,21 @@
 
 审计 `temp/audit-bef/REPORT.md` §E（CE-3 / PE-3 / TE-1）的两条读数：
 
-| # | 审计读数（改前，2026-11-28 现场复算） | 改后口径 |
+| # | 审计读数（改前，2026-11-28 现场复算） | 改后口径（2026-12-09 R-3 统一） |
 |---|---|---|
-| ① | `verify.code_hash` 给 sha256 前 16 位、`fs.stat` 给完整 64 位 —— 同一个文件两个指纹，两处各写一套、互不认（CE-3 / PE-3） | 选 (b)：16 位是短哈希，两侧都写清「短哈希 = 长哈希（64 位十六进制）的头 16 位」；历史 16 位按前缀读成同一份（读侧本来就这么判） |
+| ① | `verify.code_hash` 给 sha256 前 16 位、`fs.stat` 给完整 64 位 —— 同一个文件两个指纹，两处各写一套、互不认（CE-3 / PE-3） | `verify.code_hash` 与 `fs.stat` 都回 64 位整串；16 位只作为历史行的前缀形态被读兼容（`schema.same_code_hash` / `webui.readers.code_consistency`） |
 | ② | 穷举协议在 policy（L73，1,925 字）与 skills（L705 起，4,637 字）各写一遍（TE-1） | 权威只剩 policy 那一条（L73，3,011 字）；skills 改成指针 + 这一趟的清单（1,462 字） |
 
-## 为什么选 (b) 而不是把 `code_hash` 改成 64 位
+## 为什么改选 64 位（2026-12-09 推翻 2026-11-28 的 (b)）
 
-写侧那一格（`verify_tools.code_hash` 的 `hexdigest()[:16]`）是台账字段的历史口径：
-`experiments.code_hash` 落的是 16 位，而它在 ≥4 处被逐字比（`agent_b/register_statement.py`
-的「同一个程序」判定、`agent_e/run_experiment.py::_void_superseded_rows` 的「脚本改没改」、
-`closing` / `gates` 的脚本身份）—— 把写侧换成 64 位，历史行与新行就再也比不相等：
-「改脚本即撤销」会把没改过的行也判成改过（反过来，同一份脚本不会合并）。
-读侧已经按前缀判同一份（`webui/readers.code_consistency`，判据
-`test_experiment_is_revoked_when_its_script_changes.py` ⑤ 有正控），所以正确修法是
-把关系写清并钉住，不是换尺。
+改前那一轮选了 (b)：把 16 位定义成「长哈希的头 16 位」、读侧按前缀认同一份。它解决了
+"两处互不认"，但没有解决写侧的契约分家：`schema.Experiment.voided_code_to` 声明要
+「整串」，而写侧只产出 16 位；撤销的逐字校验于是拿模型自己填的 16 位/路径去拼期望串，
+真机 22/22 条撤销拒信全栽在自指上（`temp/probe-e-submit/REPORT.md` R-3 / R-4）。
+
+业主 2026-12-09 裁定「均派修」：统一成 64 位整串。历史 16 位行不重写（存量数据），
+但读侧（`same_code_hash` / `code_consistency`）按前缀继续认同一份 ⇒ 旧行不会被判成
+"脚本改了"。
 
 ## 判据 a–f（每条都带正控；反真空是 b / f）
 
@@ -225,7 +225,7 @@ def _tool_line(text: str, name: str) -> str:
 
 
 def check_a_text(text: str) -> list[str]:
-    """渲染面里两侧都写清「短哈希 = 长哈希头 16 位」（空 = 干净）。
+    """渲染面里两侧都写清「sha256 是 64 位整串、两件同一把尺」（空 = 干净）。
 
     只有 `code_hash` 那一侧点名 `fs.stat`：`fs.stat` 在所有角色面上、而 `code_hash`
     只在 E/F/G/H/L 等角色面上，所以 `fs.stat` 那一行不许点名 `verify.code_hash`
@@ -237,17 +237,19 @@ def check_a_text(text: str) -> list[str]:
     if not code:
         problems.append("渲染面里没有 `verify.code_hash` 那一行")
     else:
-        for needle in ("16 位", "短哈希", "fs.stat", "64"):
+        for needle in ("64 位", "sha256", "fs.stat", "整串"):
             if needle not in code:
-                problems.append(f"`verify.code_hash` 那一行没写 {needle!r}（短哈希那一侧没交代）")
-        if "前 16 位" not in code and "头 16 位" not in code:
-            problems.append("`verify.code_hash` 那一行没写「前/头 16 位」这个位置关系")
+                problems.append(f"`verify.code_hash` 那一行没写 {needle!r}（长哈希那一侧没交代）")
+        if "前 16 位" in code or "短哈希" in code:
+            problems.append("`verify.code_hash` 那一行还在教 16 位/短哈希（R-3 已统一成 64 位整串）")
     if not stat:
         problems.append("渲染面里没有 `fs.stat` 那一行")
     else:
-        for needle in ("64", "sha256", "16 位", "前缀"):
+        for needle in ("64", "sha256", "整串"):
             if needle not in stat:
                 problems.append(f"`fs.stat` 那一行没写 {needle!r}（长哈希那一侧没交代）")
+        if "16 位短哈希" in stat:
+            problems.append("`fs.stat` 那一行还在教 16 位短哈希（写侧已不再产出它）")
         if " `verify.code_hash`" in stat:
             problems.append("`fs.stat` 那一行点名了 `verify.code_hash` —— 它不是所有角色面上的工具"
                             "（`test_the_rendered_prompt_names_only_its_own_tools` 会红）")
@@ -269,16 +271,15 @@ def test_a_the_two_fingerprint_rulers_are_one(prompts: dict[str, object]) -> Non
     """a：行为（现算）+ 文本（渲染面）两头都钉住同一个关系。"""
     root = pathlib.Path(str(prompts["root"]))
     got = _fingerprints(root)
-    # 行为：短 = 长[:16]，且 `fs.stat` 给的是完整 64 位
+    # 行为：两件都给 64 位整串，且与 `fs.stat` 是同一个值
     assert len(got["full"]) == 64, got
-    assert len(got["short"]) == 16, got
-    assert got["short"] == got["full"][:16], (
-        f"`verify.code_hash` 给的不是 `fs.stat` 那份 sha256 的前 16 位：{got}")
+    assert got["short"] == got["full"], (
+        f"`verify.code_hash` 与 `fs.stat` 不是同一把尺（R-3 要求 64 位整串）：{got}")
     res = prompts["registry"].call("fs.stat", {"path": got["rel"]}, role="E")
     assert res.ok, res
     assert res.data["sha256"] == got["full"], (res.data.get("sha256"), got["full"])
-    # 历史 16 位按前缀读成同一份（读侧唯一谓词 `code_consistency`）
-    row = {"experiment_id": "000001", "code_path": got["rel"], "code_hash": got["short"]}
+    # 历史 16 位按前缀读成同一份（读侧唯一判据 `code_consistency`）
+    row = {"experiment_id": "000001", "code_path": got["rel"], "code_hash": got["full"][:16]}
     assert R.code_consistency(row, got["full"]) == R.SHA_MATCH, row
     assert R.code_consistency(row, "0" * 64) == R.SHA_MISMATCH, row
     # 文本：两侧都写清（渲染面里两个工具行都在 E 的提示词上）

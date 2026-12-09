@@ -2248,8 +2248,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         不用 `experiment_id`（那是"哪一次运行"），不用四元组内容（那是读数）。
         """
         return (str(left.get("script") or "") == str(right.get("script") or "")
-                and str(left.get("code_hash") or "")
-                == str(right.get("code_hash") or ""))
+                and S.same_code_hash(left.get("code_hash"), right.get("code_hash")))
 
     def _merge_numeric_evidence(self, old: Mapping | None, green: Mapping) -> dict:
         """把这一份数值证据追加进流水（单位 = 一个数值程序，不是一次调用）。

@@ -193,7 +193,9 @@ def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: st
         if not old_hash:
             unclear.append(row)
             continue
-        if old_hash == want_hash:
+        if S.same_code_hash(old_hash, want_hash):
+            # 历史行可能只记了 16 位；与本次的 64 位整串按前缀认同一份 ⇒ 不撤。
+            # 逐字比会把「没改过的脚本」判成改过（R-3 的长度统一只改写侧，读侧兼容旧行）。
             continue
         row["status"] = S.EXPERIMENT_VOIDED
         row["void_reason_code"] = VOID_REASON_CODE_CHANGED
@@ -201,7 +203,7 @@ def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: st
                                                       code_hash_to=want_hash)
         row["voided_by"] = str(actor or "")
         row["voided_at"] = str(at or "")
-        row["voided_code_to"] = want_hash
+        row["voided_code_to"] = str(want_hash).strip().lower()
         voided.append(row)
     return voided, unclear
 
@@ -479,7 +481,7 @@ class _RunExperiment:
             head += f"，超时（timeout={timeout}s）"
         if run.get("launch_error"):
             head += f"，启动失败（{run['launch_error']}）"
-        notes.insert(0, f"[run] {head}，runtime={run['runtime_sec']}s，脚本 {script_path}（sha256 前 16 位 {chash}）")
+        notes.insert(0, f"[run] {head}，runtime={run['runtime_sec']}s，脚本 {script_path}（sha256 {chash}）")
         if run.get("stderr"):
             notes.append(f"[stderr] {_digest(run['stderr'])}")
         if run.get("stdout") and derived["result"] != "supports":
@@ -767,7 +769,7 @@ class _RunExperiment:
                         note=f"experiment:{_old.get('experiment_id')}:void:code_changed")
                     notes.append(
                         f"[void] 已撤销 exp:{_old.get('experiment_id')}（脚本已改："
-                        f"{str(_old.get('code_hash') or '')[:16]} → {chash[:16]}）"
+                        f"{str(_old.get('code_hash') or '')} → {chash}）"
                         " —— 它不再算作该结论的证据")
                 for _old in _unclear:
                     _old_owner = _RS.owner_of(_old)
@@ -1154,7 +1156,7 @@ class _RunExperiment:
         for row in _mine:
             if VR.evidence_identity(row) != ident:
                 continue
-            return (f"[同一份证据] 这个脚本（sha256 前 16 位 {str(code_hash)[:16]}）"
+            return (f"[同一份证据] 这个脚本（sha256 {str(code_hash)}）"
                     f"在 `exp:{row.get('experiment_id')}` 上给过**逐字相同**的 `data`"
                     f"（{_digest(str(now_data), 160)}），"
                     f"而那一条的断言是另一条（`{row.get('claim_key')}`）⇒ 先确认这次真的换了参数"

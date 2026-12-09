@@ -205,7 +205,7 @@ def test_run_experiment_records_row_with_hash_and_exit_code(store):
     assert len(rows) == 1
     row = rows[0]
     # 哈希必须是那个文件内容的哈希（不是随便一个非空字符串）
-    assert row["code_hash"] == hashlib.sha256((Path(store.root) / rel).read_bytes()).hexdigest()[:16]
+    assert row["code_hash"] == hashlib.sha256((Path(store.root) / rel).read_bytes()).hexdigest()
     assert row["code_path"] == f"code/exp/exp-{row['experiment_id']}.py", (
         "程序名的号必须就是台账行号（业主 2026-11-30）", row["code_path"])
     # E-11：`observations` 里多了一条框架自己的读数 `conclusion_source`

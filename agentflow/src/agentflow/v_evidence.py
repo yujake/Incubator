@@ -84,7 +84,9 @@ def evidence_identity(row: Mapping[str, Any]) -> tuple[Any, ...]:
     obs = row.get("observations")
     data = dict(obs.get("data") or {}) if isinstance(obs, Mapping) else {}
     if data:
-        return ("data", str(row.get("code_hash") or ""), _freeze(data))
+        # R-3：脚本指纹的写侧已统一成 64 位整串，而历史行只记了前 16 位。
+        # 身份比较取前 16 位（两边共享同一前缀）⇒ 同一份脚本不会因为长度不同被当成两份。
+        return ("data", str(row.get("code_hash") or "").strip().lower()[:16], _freeze(data))
     return ("row", str(row.get("experiment_id") or ""))
 
 

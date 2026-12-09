@@ -369,13 +369,13 @@ def test_i_usage_refusal_codes_match_the_tool_declaration(env: dict[str, Any]) -
 
     逐件核「教法那一句」与「真身声明」用同一个词（或同一档）：
     教法说「无引用即拒」，声明里就得有受控拒绝码；教法说「不通过≠没查成」，
-    声明里就得有 `unknown` 那一档；教法说「16 位」，声明里就得写清与 64 位的关系。
+    声明里就得有 `unknown` 那一档；教法说「64 位整串」，声明里就得写清同一把尺。
     """
     reg = env["registry"]
     pairs: tuple[tuple[str, str, str, str], ...] = (
         # (工具, 渲染面里读它那一行的角色, 教法那一句要有的词, 声明里要有的词)
         ("formal.check_formal", "L", "没查成", "unknown"),
-        ("verify.code_hash", "E", "16 位", "前 16 位"),
+        ("verify.code_hash", "E", "64 位", "64 位"),
         ("table.count", "B", "行", "行数"),
         ("doc.scan_claim", "D", "单条", "机械检查"),
     )

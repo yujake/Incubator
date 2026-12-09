@@ -2762,7 +2762,7 @@ def experiment_cells_for_row(experiment: Mapping[str, Any] | None) -> dict[str, 
     |---|---|
     | `file` | `code_path`（程序，仓库根相对；与数值定理行 `file` 同一坐标系） |
     | `experiment_logs` | `artifact_paths`（原样逐份列，不取第一份了事） |
-    | `experiment_code_hash` | `code_hash`（`verify_tools.code_hash` = sha256 前 16 位） |
+    | `experiment_code_hash` | `code_hash`（`verify_tools.code_hash` = sha256 64 位整串） |
     | `experiment_result` | `result`（supports / refutes / inconclusive） |
     | `experiment_negation_kind` | `negation_kind` |
     | `experiment_params` | `params`（空则"未记录 + strategy"，见 `_params_summary`） |

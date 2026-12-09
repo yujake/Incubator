@@ -133,7 +133,7 @@ def _assert_old_row_is_revoked(store: Store, first: dict, second: dict) -> None:
     assert str(old["voided_at"]).strip(), old
     assert old["void_reason"] == S.experiment_void_reason(
         code_hash_from=old_hash, code_hash_to=new_hash), old
-    assert old["void_reason"] == f"脚本 {old_hash[:16]} → {new_hash[:16]}", old
+    assert old["void_reason"] == f"脚本 {old_hash} → {new_hash}", old
     assert old["voided_code_to"] == new_hash, old
     # 新行：仍有效
     assert new["status"] == S.EXPERIMENT_ACTIVE == "active", new
@@ -252,10 +252,11 @@ def test_5_the_code_consistency_reading_has_four_tiers(tmp_path: pathlib.Path) -
             eid=S.format_id(4), rel="code/revoked.py", code_hash=old_hash,
             status=S.EXPERIMENT_VOIDED,
             void_reason_code=S.VOID_REASON_CODE_CHANGED,
-            void_reason=f"脚本 {old_hash[:16]} → {new_hash[:16]}",
+            void_reason=f"脚本 {old_hash} → {new_hash}",
             voided_by="agent-E", voided_at=TS,
             voided_code_to=new_hash).to_dict())
-        # 写侧记的哈希只有前 16 位（`verify_tools.code_hash` 的定义）：这一行必须读成一致
+        # 历史行只记了前 16 位（按前缀读成同一份）：这一行必须读成一致
+        # （写侧已统一成 64 位整串，见 `verify_tools.code_hash`；这条守的是读兼容）
         tx.upsert("experiments", _experiment(
             eid=S.format_id(5), rel="code/short.py", code_hash=old_hash[:16]).to_dict())
 
@@ -287,7 +288,7 @@ def test_5_the_code_consistency_reading_has_four_tiers(tmp_path: pathlib.Path) -
     # 两个 sha 前 16 位与撤销理由都要能显示出来
     assert revoked["code_sha_from"] == old_hash[:16], revoked
     assert revoked["code_sha_to"] == new_hash[:16], revoked
-    assert revoked["void_reason"] == f"脚本 {old_hash[:16]} → {new_hash[:16]}", revoked
+    assert revoked["void_reason"] == f"脚本 {old_hash} → {new_hash}", revoked
     # 判据本体（读侧唯一谓词）：撤销的读真、历史行（没有这一列）读成仍有效
     assert S.experiment_is_voided(revoked) is True
     assert S.experiment_is_voided(same) is False

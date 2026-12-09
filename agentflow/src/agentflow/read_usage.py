@@ -131,7 +131,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("search.dedup_check", "lit.overlap_check",
      "只在候选入库前查重时（检索前置重查走 search.dedup_check）"),
     ("fs.stat", "verify.code_hash",
-     "只在登记实验前算脚本指纹时（16 位 = fs.stat 全长前 16 位）"),
+     "只在登记实验前算脚本指纹时（64 位整串 = fs.stat 的 sha256，同一把尺）"),
     ("verify.evidence_for", "verify.list_experiments",
      "只在要按序看全表时（按命题查证据走 verify.evidence_for）"),
     ("manuscripts.read", "verify.read_proof",

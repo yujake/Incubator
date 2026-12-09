@@ -4832,3 +4832,32 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 
 本笔 = p368
 
+#: p368 → p369（2026-12-09）：E 的撤销实验行走专用写口 —— 五格框架现算、五档理由码、sha 统一 64 位
+
+现场：`temp/probe-e-submit/REPORT.md`（R-1…R-5；真机 `projects/my-research-1`，只读取证）。
+
+- 改动 ①（工具面）：新增 `verify.void_experiment`（roles 只有 E）。模型只给
+  `experiment_id` + 一句 `why`；`voided_by` / `voided_at` / `void_reason` /
+  `void_reason_code` / `voided_code_to` 五格由 `agent_e.void_experiment.void_trail_for`
+  现算（`code_changed` 档另拼 canonical；其余档把 `why` 落进 `void_reason`）。
+- 改动 ②（E 的 policy）：明确「撤销实验行走专用写口、不要用 `table.update` 手填五格」，
+  并列出五档理由码 `code_changed` / `duplicate_registration` / `superseded` /
+  `run_failed` / `refuted_by_v`（改前 E 的 system_prompt 里这些词 0 次）。
+- 改动 ③（读/写形态）：`verify.code_hash` 从 16 位改成 64 位整串；`fs.stat` 的说明
+  同一把尺；`table.schema` 给 `void_reason_code` 词表与 `voided_code_to` 的 64 位形态
+  与可照抄例子；`verify.list_experiments` 回整串 `voided_code_to`。
+- 改动 ④（旧路边界）：`table.update` 对撤销五格仍受控拒，拒信指回专用写口；
+  `schema.Experiment.validate` 先判 `voided_code_to` 是 64 位整串再拼期望串
+  （R-4：不再拿模型自己填的路径/截断值当期望）。
+- 连带机械动作：`PROMPT_VERSION` p368 → p369；十一格摘要 E / F / G / H 换值
+  （`verify.void_experiment` 进 E，`verify.code_hash` / `fs.stat` 说明进 E/F/G/H），
+  由 `python scripts/recompute_prompt_digests.py --write` 现算；`tests/test_prompt_stability.py`
+  的 `_VOLATILE_FACT_SETS` 追加 p369 一格（键集未变）；两份 golden 重冻。
+- 边界：只改撤销写口、sha 口径与派生说明；不动 `projects/`、不动
+  `vsigns.py` / `errorstats.py` / `webui/readers.py` / `conductor.py`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p369
+

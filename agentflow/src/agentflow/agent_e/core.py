@@ -8,6 +8,7 @@ from __future__ import annotations
 from ._support import Any, E_NO_FORMAL_REASON as _NO_FORMAL_REASON, ExperimentError, Mapping, Path, Store, ToolRegistry, _decode, _digest, _kill_child, _stop_requested, _which, install_e_tools, os, subprocess, sys, time
 from .. import schema as S
 from .run_experiment import _RunExperiment
+from .void_experiment import _VoidExperiment
 from .author_script import _AuthorScript
 from .evidence_for import _EvidenceFor
 from .list_experiments import _ListExperiments
@@ -307,7 +308,7 @@ class _Core:
                 "program_timer": prog.reading(),
             }
 
-class AgentE(_RunExperiment, _AuthorScript, _EvidenceFor, _ListExperiments, _RunScriptExperiment, _NumericProofFormGate, _CloseReading, _Core):
+class AgentE(_RunExperiment, _VoidExperiment, _AuthorScript, _EvidenceFor, _ListExperiments, _RunScriptExperiment, _NumericProofFormGate, _CloseReading, _Core):
     """数值实验与反例智能体。
 
     每个方法都可以被独立调用与单测：

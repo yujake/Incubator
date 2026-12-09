@@ -2021,6 +2021,9 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p368", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p368（2026-12-09）：V 的手册那句旧说法改成新题面口径 —— 措辞 / 记号 / 排版一类的建议算不算缺陷，判定权在秘书那一问 v_reply_defect；秘书可判「没问题」但要把性质记进 advisory_kind 留痕（读数，不挡签）。只改表述，specs/v.py 一格未动；facts 键集仍 15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p369", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p369（2026-12-09）：E 新增专用撤销写口 `verify.void_experiment`（五格由框架现算：谁 / 何时 / 64 位 sha / 理由 / 受控理由码），E 的 policy 同轮列出五档理由码；`verify.code_hash` 与 `fs.stat` 的说明统一成 64 位整串。facts 键集仍 15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

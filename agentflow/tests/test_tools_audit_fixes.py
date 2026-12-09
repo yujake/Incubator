@@ -977,7 +977,7 @@ def test_code_hash_failure_kinds_match_its_declaration_every_branch(
     )
     # 削掉桩之后同一条路径照旧可用（负控的反面：失败不是因为桩一直在）
     ok_again = reg.call("verify.code_hash", path="locked.py")
-    assert ok_again.ok and len(ok_again.data["code_hash"]) == 16
+    assert ok_again.ok and len(ok_again.data["code_hash"]) == 64
 
 
 # ------------------------------------------------------------ 分支级契约（`I-4`/`T3`）
@@ -1202,7 +1202,7 @@ def test_no_unexpected_escape_verify_code_hash_io(store: Store, monkeypatch: pyt
     # 负控：正常的哈希路径照旧可用（撤掉桩，同一个文件、同一条路径）
     monkeypatch.undo()
     ok_res = reg.call("verify.code_hash", path="probe.py")
-    assert ok_res.ok and len(ok_res.data["code_hash"]) == 16
+    assert ok_res.ok and len(ok_res.data["code_hash"]) == 64
 
 
 def test_no_unexpected_escape_verify_run_experiment_out_of_workspace(store: Store):

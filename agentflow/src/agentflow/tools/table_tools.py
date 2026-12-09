@@ -1062,6 +1062,27 @@ _VOCAB_BY_FIELD: dict[tuple[str, str], str] = {
     # 只有 `schema.Dependency.validate()` 那一层拦得住（那是写盘期，不是参数期）。
     # 两层的区别：参数期拒绝会告诉调用方"允许哪些取值"，写盘期只给一句异常。
     ("dependencies", "status"): "DEP_STATUSES",
+    # 撤销实验行的受控理由码（2026-12-09，R-1/R-5）：改前这张表里没有它，模型只能
+    # 靠拒信一句一句试（`#413` 甚至故意填一个不存在的码去换回全表）。登记词表之后
+    # `table.schema(table="experiments")` 会直接回五档，读侧不用再猜。
+    ("experiments", "void_reason_code"): "VOID_REASON_CODES",
+}
+
+#: 字段 -> 可照抄的形态说明（`format` / `example` 两格，2026-12-09 R-3/R-4）。
+#:
+#: 为什么放在 `table.schema` 而不是只写进 schema 报错：拒信只在写错之后才出现，而模型
+#: 在写之前读的是这张 schema。R-4 的 22/22 条撤销拒信全部源于"拿 16 位/路径当 sha"，
+#: 所以在读侧放一个 64 位整串的可照抄例子，比在拒信里教一次更早、更省一轮。
+_FIELD_FORMAT: dict[tuple[str, str], dict[str, str]] = {
+    ("experiments", "code_hash"): {
+        "format": "64 位十六进制 sha256 整串（脚本内容的摘要）",
+        "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    },
+    ("experiments", "voided_code_to"): {
+        "format": ("64 位十六进制 sha256 整串；不是路径、不是 16 位截断值"
+                   "（history 行才按前缀读前 16 位）"),
+        "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    },
 }
 
 #: 嵌在 JSON 对象里的词表。`literature.download` 是自由 dict，但它的 `status`
@@ -3170,6 +3191,18 @@ def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> To
               **({"quote_evidence": quote_reading} if quote_reading else {}))
 
 
+def _void_route_hint(table: str, row: Mapping[str, Any]) -> str:
+    """旧路对撤销五格受控拒时，补一句指向专用写口（边界不放开，只是指出正路）。
+
+    2026-12-09（R-2/R-4）：五格留痕由 `verify.void_experiment` 现算；`table.update`
+    仍然拒绝「缺格 / sha 形态不对」的手填行，不因为有了专用口就放宽。
+    """
+    if table != "experiments" or str(row.get("status") or "") != S.EXPERIMENT_VOIDED:
+        return ""
+    return ("；正路：`verify.void_experiment(experiment_id=…, why=…)` —— 五格留痕由框架现算"
+            "（谁撤的 / 事务时刻 / 64 位 sha / 理由 / 码），不要在这里手填。")
+
+
 # TOOLFACE-CLEAN（业主 2026-11-22：实现只留在代码注释里）
 # 原文（旧 param space）：「取 numericproof._space_reading 的既有字段」。规模读数的内部函数名属实现；模型要知道的是「可以直接给区间 / 枚举例数 / 那一行那三格」。
 # 判据：`tests/test_tool_face_three_segments.py` 钉住这条 needle（'_space_reading'）
@@ -3494,7 +3527,8 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
             try:
                 _obj_row, merged = _build_row(table, merged_raw)
             except ToolError as e:
-                return fail(str(e), table=table, id=id, kind="validation")
+                _msg = str(e) + _void_route_hint(table, merged_raw)
+                return fail(_msg, table=table, id=id, kind="validation")
             tx.upsert(table, merged, note="tool:table.update")
     except (IdExhausted, StoreError) as e:
         return fail(f"{table} 更新失败：{e}", table=table, id=id, kind="store_error")
@@ -3712,6 +3746,11 @@ def table_schema(ctx: TableContext, table: str | None = None) -> ToolResult:  # 
                 "type": _type_name(tp),
                 "required": required,
                 "default": default,
+                # 形态说明也逐格给（不适用时 `None`）：数组里每个元素必须同形，
+                # 否则按 `field["format"]` 读的调用方会在别的元素上拿 KeyError
+                # （`placeholder` 同族，判据见 `test_tools_returns_declaration.py`）。
+                "format": None,
+                "example": None,
                 # 「这三格每个元素都要在」，哪怕它不适用。
                 #
                 # 只在适用时才给 ⇒ 同一个 `fields[]` 里一部分元素有、另一部分没有，而
@@ -3723,6 +3762,10 @@ def table_schema(ctx: TableContext, table: str | None = None) -> ToolResult:  # 
                 "vocabulary": None,
                 "enum": [],
             }
+            fmt = _FIELD_FORMAT.get((tname, f.name))
+            if fmt:
+                item["format"] = fmt["format"]
+                item["example"] = fmt["example"]
             if typing.get_origin(tp) is typing.Literal:
                 item["literal_values"] = list(typing.get_args(tp))
             vocab_name = _VOCAB_BY_FIELD.get((tname, f.name))
