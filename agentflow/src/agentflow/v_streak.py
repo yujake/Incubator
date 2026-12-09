@@ -452,8 +452,14 @@ def sign_then_fault_scars(root: Any) -> dict[str, Any]:
         return out
     files = sorted(p for p in folder.glob("*.json") if p.name != _VS.INDEX_NAME)
     out["sha_count"] = len(files)
+    # 逐 sha 的判据经门面读（2026-12-09）：`sign_then_fault_scar` 定义在本模块，
+    # 测试按 `monkeypatch.setattr(verifications, "sign_then_fault_scar", …)` 打桩。
+    # 裸名读是模块全局的快照，桩到不了 ⇒ 反真空（test_sign_then_fault_is_pathological
+    # 的 a2/b2/c2）测的就不是产品这一支。门面在调用那一刻查，单点打桩仍然到得了实现。
+    from . import verifications as _VR
+
     for path in files:
-        got = sign_then_fault_scar(root, path.stem)
+        got = _VR.sign_then_fault_scar(root, path.stem)
         if not got.get("checked"):
             out["checked"] = False
             out["why"] = (str(out["why"])
