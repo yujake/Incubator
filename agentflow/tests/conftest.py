@@ -637,7 +637,8 @@ def seed_proposition_form_ok(root, statement_full, *, kind: str = "conjecture",
 
 
 def sign_before_registration(root, *, proof_text: str,
-                             times: int | None = None) -> dict:
+                             times: int | None = None,
+                             object_path: str | None = None) -> dict:
     """「命题还没在册」时 V 审的那一签：先落 pending 台账，登记时按正文 sha 认领。
 
     为什么夹具需要它（2026-11-02 准入闸默认 strict）：新建命题时 `stmt_id` 还没发，
@@ -664,17 +665,21 @@ def sign_before_registration(root, *, proof_text: str,
     # 2026-11-04（业主裁定 ⑥-2）：正常夹具必须落一份真手稿文件（"不落盘也能签"只许
     # 以 `sign_before_registration_legacy` 的形式存在）。落点用正文 sha 命名，避开
     # B 的按号兜底读盘（`manuscripts/F/f-proof-<号>.md`）—— 那一格读到的是另一层现场。
-    rel = "manuscripts/F/f-proof-999999.md"
+    # 2026-12-09：认签的唯一键是（稿路径, 正文 sha）⇒ 载体必须就是这一笔要登记的
+    # 那一份；缺省值不能再是"另一份稿"的 999999。调用方用 `object_path` 点名。
+    rel = str(object_path or "manuscripts/F/f-proof-000000.md")
     target = Path(str(root)) / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        "# F 的证明手稿（夹具，pending）\n\n"
-        "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
-        "## 命题\n\n（夹具：这一份审的是证明正文）\n\n"
-        f"## 证明\n\n{proof_text}\n\n"
-        "## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 | 路径号（第几条证明） |\n"
-        "|---|---|---|---|\n\n（这一份证明没有引用任何在册命题 —— 空表就是声明。）\n",
-        encoding="utf-8")
+    if not target.exists():
+        # 调用方点名的那一份已经落好了 —— 不拿夹具正文把它盖掉。
+        target.write_text(
+            "# F 的证明手稿（夹具，pending）\n\n"
+            "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
+            "## 命题\n\n（夹具：这一份审的是证明正文）\n\n"
+            f"## 证明\n\n{proof_text}\n\n"
+            "## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 | 路径号（第几条证明） |\n"
+            "|---|---|---|---|\n\n（这一份证明没有引用任何在册命题 —— 空表就是声明。）\n",
+            encoding="utf-8")
     need = int(times if times is not None else 1)
     out: dict = {}
     for _ in range(max(1, need)):
@@ -914,18 +919,65 @@ def signed_v_handoffs(monkeypatch):
 
         _pending_manuscripts: list[Path] = []
 
+        def _carrier_holding_the_body(body: str) -> str:
+            """盘上哪一份真稿的 `## 证明` 就是这一段正文（找不到 ⇒ 空串）。
+
+            认签的唯一键是（稿路径, 正文 sha）：签要落在"真的装着这段正文的那一份稿"
+            上。F 的稿按自己的稿号命名（稿号与命题号无关）⇒ "新建命题"这一档不能拿
+            一个固定名字当载体，只能回盘上找。
+
+            2026-12-09 修：`body` 是调用方手里那段裸正文（没有 `## 证明` 节），
+            `manuscript_proof_body(body)` 对它返回空串；改前拿空串的 sha 去比，
+            永远找不到载体 ⇒ 前提签落回了缺省的 `f-proof-000000.md`（同一段正文的
+            另一份副本）。现在两侧同一把尺：目标侧取"这一节，没有就整段"，候选侧取
+            稿里的那一节。
+            """
+            try:
+                from agentflow import vsigns as _VS
+
+                _want_body = (_VS.manuscript_proof_body(str(body))
+                              or str(body).strip("\n"))
+                want = _VS._sign_sha(_want_body)
+            except Exception:  # noqa: BLE001
+                return ""
+            root = Path(str(self.store.root))
+            base = root / "manuscripts"
+            if not base.is_dir():
+                return ""
+            try:
+                cands = sorted(base.glob("*/*-proof-*.md"))
+            except OSError:
+                return ""
+            for one in cands:
+                try:
+                    text = one.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                try:
+                    got = _VS._sign_sha(_VS.manuscript_proof_body(text))
+                except Exception:  # noqa: BLE001
+                    continue
+                if got == want:
+                    return one.relative_to(root).as_posix()
+            return ""
+
         def _pending_sign(body: str) -> None:
             """落一份 pending 签，并记下它写的那份稿（收尾要清）。
 
-            `sign_before_registration` 的稿固定落在 `manuscripts/F/f-proof-999999.md`；
-            同一份正文第二次递交时，B 的兜底读盘会按 `## 证明` 认出它、把这一笔读成
-            "收方读稿登记"（`ok=True / received_manuscript=True`），于是 duplicate
-            那类负控量不到原本要测的拒绝。这一份稿只是签名时的载体，调用返回后
-            就不该再留在工作区里冒充"这一笔带了稿"。
+            载体取盘上真装着这段正文的那一份；找不到才由
+            `sign_before_registration` 落缺省的 `f-proof-000000.md`。
             """
-            sign_before_registration(self.store.root, proof_text=body)
-            _pending_manuscripts.append(
-                Path(str(self.store.root)) / "manuscripts" / "F" / "f-proof-999999.md")
+            named = _carrier_holding_the_body(body)
+            carrier = (Path(str(self.store.root)) / named if named
+                       else Path(str(self.store.root)) / "manuscripts" / "F" / "f-proof-000000.md")
+            created = not carrier.exists()
+            if named:
+                sign_before_registration(self.store.root, proof_text=body,
+                                         object_path=named)
+            else:
+                sign_before_registration(self.store.root, proof_text=body)
+            if created:
+                _pending_manuscripts.append(carrier)
 
         if text.strip() and not covered(text, 1):
             if sid:
