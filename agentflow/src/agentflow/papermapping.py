@@ -2479,6 +2479,10 @@ def reviewed_cell(ledger_row: Mapping[str, Any] | None, proof_no: Any, *,
         # 拿它们否决会让存量表的「已签」整片翻掉，不是本判据要治的形态。
         if str(standing.get("state") or "") == "rejected":
             return REVIEWED_NOT_PASSED
+        if str(standing.get("state") or "") == "sign_then_fault":
+            # 2026-12-09（业主「sign then fault 是病态的」）：签被同 sha 更晚的
+            # fault 盖过 ⇒ 不是「已签」，也不许拿旧 bits 布尔继续冒充现在这一版。
+            return REVIEWED_NOT_PASSED
         if str(standing.get("state") or "") == "signed":
             told = (str(standing.get("verdict") or "").strip()
                     or str(_reviewed_by_of(ledger_row).get("verdict") or "").strip())
@@ -2836,7 +2840,8 @@ def two_pointer_reading(ledger_row: Mapping[str, Any] | None, proof_no: Any,
         out["unsigned"] = ([{"version": "canonical", "sha": canonical_sha,
                              "state": out["canonical"]["state"]}]
                            if out["canonical"]["state"] in
-                           ("rejected", "stale", "unsigned", "holding") else [])
+                           ("rejected", "stale", "unsigned", "holding",
+                            "sign_then_fault") else [])
         return out
     got = _read_proof_body_section(root, rel)
     out["manuscript_state"] = str(got.get("state") or "unreadable")
@@ -2859,7 +2864,8 @@ def two_pointer_reading(ledger_row: Mapping[str, Any] | None, proof_no: Any,
         out.update(state="same",
                    why=(f"`proof_sha256` 与 `manuscripts[{no}]`（{rel}）的 `## 证明` "
                         f"正文 sha 相同（{canonical_sha[:12]}…）⇒ 两个指针同版"))
-        if out["canonical"]["state"] in ("rejected", "stale", "unsigned", "holding"):
+        if out["canonical"]["state"] in ("rejected", "stale", "unsigned", "holding",
+                                         "sign_then_fault"):
             out["unsigned"] = [{"version": "both", "sha": canonical_sha,
                                 "state": out["canonical"]["state"]}]
         return out
@@ -2873,7 +2879,8 @@ def two_pointer_reading(ledger_row: Mapping[str, Any] | None, proof_no: Any,
     # 「没签」只点 rejected / stale / unsigned / holding 这四档；`unreadable` 是
     # "这一格没查成"，不许被说成"没签"（三态纪律）。两版都 signed 时它也空。
     out["unsigned"] = [one for one in versions
-                       if one["state"] in ("rejected", "stale", "unsigned", "holding")]
+                       if one["state"] in ("rejected", "stale", "unsigned", "holding",
+                                           "sign_then_fault")]
     unread = [one for one in versions if one["state"] == "unreadable"]
     described = "；".join(
         f"{one['version']}（sha {str(one['sha'])[:12] or '空'}…，"
@@ -6982,8 +6989,27 @@ def mapping_cells(project_root: str | Path, *,
         else:
             from . import vsigns as _VS   # 惰性：`vsigns` 只在 v_signature 这一格用到
             got_sign = _VS.sign_of(workspace, fresh_sha)
-            if got_sign.get("checked") and got_sign.get("found"):
-                verdict = str(dict(got_sign.get("sign") or {}).get("verdict") or "")
+            _doc = dict(got_sign.get("sign") or {})
+            _pathology = _VS.sign_pathology(workspace, fresh_sha)
+            # 2026-12-09（业主「sign then fault 是病态的」）：直接读签文件的 verdict
+            # 是这一格的旧旁路 —— 签被后到的 fault 撤回 / 病态时，verdict 仍写着
+            # 「成立」，照读就等于把病态当背书。撤回与病态两档都不许拿 verdict。
+            if (_pathology.get("state") == "sign_then_fault"
+                    or _doc.get("withdrawn")):
+                verdict = ""
+                sign_src = ""
+                miss(NP.INDEX_SIGN_FIELD,
+                     "病态：签+fault —— 这一份正文的签已被同 sha 更晚的站得住 fault "
+                     "盖过（已撤回 / 待修复）⇒ 这一格不许拿那一签当背书；"
+                     "改稿重审后才算数")
+            elif _pathology.get("state") == "unreadable":
+                miss(NP.INDEX_SIGN_FIELD,
+                     "签后 fault 这一格没查成（"
+                     + str(_pathology.get("why") or "没有理由")
+                     + "）⇒ 不知道那一签有没有被更晚的 fault 盖过，"
+                       "不许当签过（没查成 ≠ 已签）")
+            elif got_sign.get("checked") and got_sign.get("found"):
+                verdict = str(_doc.get("verdict") or "")
                 sign_src = f"{got_sign.get('path')}（`vsigns` 台账里签这一份对象的那一签）"
         if not sign_src:
             if not signed.get("checked"):

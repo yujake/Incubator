@@ -2023,6 +2023,17 @@ def _signed_manuscript_index(root: Any) -> dict[str, Any]:
             "via": "sign_file",
         })
     listed = {e["artifact_sha"] for e in entries if e["artifact_sha"]}
+    # 2026-12-09（业主「sign then fault 是病态的」）：撤回 / 病态的签不进颁发表；
+    # 但它们仍可能在派生归档 `issued.json` 里 —— 不先把这些 sha 记成"已列"，下面
+    # 会把它们当成"只在归档里"重新加进来（那正是把病态签算成签的旁路）。
+    inactive_shas = {str(e.get("artifact_sha") or "").strip().lower()
+                     for e in (table.get("inactive") or [])
+                     if isinstance(e, Mapping)}
+    if inactive_shas:
+        listed |= inactive_shas
+        out["problems"].append(
+            f"{len(inactive_shas)} 份签是病态（签+fault）/ 已撤回 ⇒ 不进颁发表"
+            "（逐条读数见 `vsigns.signed_table` 的 `inactive`）")
     if index_doc is None:
         out["problems"].append(
             f"`out/vsigns/` 的派生归档读不出来（{index_problem or '（没有理由）'}）"
@@ -12665,16 +12676,42 @@ def _check_sign_then_fault(rep: ClosingReport, store: Any, project_dir: str) -> 
     本格只做两件事：把读数落进 `readings["sign_then_fault"]`，命中就出一条
     blocker（`machine_pass=false` / `can_close=false`）。
 
+    2026-12-09 晚（业主：「sign then fault 是病态的」）：先自动撤签再读清单。
+
     为什么是 blocker 而不是 warning：签是「这份正文成立」的唯一凭据；它之后又出现
-    同 sha 的 fault，等于凭据被撤（`vsigns.withdraw_sign_for_fault` 已把签文件标
-    `withdrawn`）。带着它交付，就是拿一份被 V 判过「有毛病」的正文当已证明。
+    同 sha 的 fault，等于凭据被撤。带着它交付，就是拿一份被 V 判过「有毛病」的正文
+    当已证明。
     """
     from . import verifications as _VR
+    from . import vsigns as _VS
 
     root = resolve_under_workspace(store, project_dir) or str(
         getattr(store, "root", "") or "")
+    repair = _VS.repair_sign_then_faults(root)
     got = _VR.sign_then_fault_scars(root)
+    got["repaired"] = int(repair.get("repaired") or 0)
+    got["repair"] = dict(repair)
     rep.readings["sign_then_fault"] = got
+    if not repair.get("checked"):
+        rep.findings.append(Finding(
+            "acceptance", "sign_then_fault_repair_unreadable", "warning",
+            f"共存对的自动撤签没查成（{repair.get('why') or '没有理由'}）⇒ "
+            "一条都没修，也没法说「没有共存对」"))
+    elif int(repair.get("repaired") or 0) > 0:
+        rep.findings.append(Finding(
+            "acceptance", "sign_then_fault_repaired", "warning",
+            f"收工扫描发现并撤掉了 {int(repair.get('repaired') or 0)} 条历史「签+fault」"
+            "共存对（`out/vsigns/<sha>.json` 标 withdrawn，留证不删；逐条见 "
+            "`readings.sign_then_fault.repair.items`，留痕 "
+            f"`{repair.get('trace') or 'out/vsigns/.sign-then-fault-repairs.jsonl'}`）"))
+    if int(repair.get("failed") or 0) > 0:
+        _failed = [str(dict(one).get("why") or dict(one).get("sha") or "")
+                   for one in (repair.get("items") or [])
+                   if dict(one).get("state") == "failed"]
+        rep.findings.append(Finding(
+            "acceptance", "sign_then_fault_repair_failed", "blocker",
+            f"有 {int(repair.get('failed') or 0)} 条共存对撤签失败 ⇒ 病态仍在盘上："
+            + "；".join(_failed[:3])))
     if not got.get("checked"):
         # 三态：没查成不是「没有签后 fault」；沿用本项目对读不成格的惯例只报 warning。
         rep.findings.append(Finding(
@@ -12684,12 +12721,15 @@ def _check_sign_then_fault(rep: ClosingReport, store: Any, project_dir: str) -> 
         return
     for one in got.get("blockers") or []:
         fault = dict(one.get("fault") or {})
+        _repaired_note = ("（本次收工已自动撤签）"
+                          if not one.get("already_withdrawn")
+                          else "（历史遗留，此前已撤签）")
         rep.findings.append(Finding(
             "acceptance", "sign_then_fault", "blocker",
             f"sha {str(one.get('sha') or '')[:12]}…：签在 {one.get('sign_at')}，"
             f"之后又在 `{fault.get('ledger') or '（台账）'}` @ {one.get('last_fault_at')} "
-            f"被判「有毛病」（defect_step={fault.get('defect_step')}）⇒ 那一签已撤回，"
-            "这一份不许静默交付；改稿重审，或显式在风险清单里处置"
+            f"被判「有毛病」（defect_step={fault.get('defect_step')}）⇒ 病态：签+fault"
+            f"{_repaired_note}，这一份不许静默交付；改稿重审，或显式在风险清单里处置"
             "（`readings.sign_then_fault.blockers` 有逐条材料）"))
 
 

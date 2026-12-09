@@ -692,7 +692,7 @@ def _cited_manuscripts(root: Any, deps_rows: Sequence[Mapping[str, Any]],
         block = _VS.manuscript_sign_standing(
             text, proof_sha=_PR.proof_sha(
                 str(proof_reading.get("body") or "").strip("\n")),
-            manuscript_path=rel)
+            manuscript_path=rel, root=root)
         signed = str(block.get("state") or "") == "signed"
         out[sid] = {
             "found": True, "manuscript": rel, "statement_full": full,
@@ -2300,7 +2300,8 @@ class AgentV:
 
             _sign_block = dict(_VS.manuscript_sign_standing(
                 manuscript_raw, proof_sha=_PR.proof_sha(text),
-                manuscript_path=manuscript_rel) or {})
+                manuscript_path=manuscript_rel,
+                root=self.workspace_root) or {})
         if str(_sign_block.get("state") or "") == "signed":
             # 这一趟没有新判任何事，但"那一签当时读到了什么"必须照得出来：引用材料
             # 从手稿现读，逐条引用结论 / findings / 引用闸回放签住的那一行台账。

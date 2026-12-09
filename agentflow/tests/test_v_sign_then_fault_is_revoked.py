@@ -19,7 +19,7 @@
 |---|---|---|
 | a | 两趟并发同 sha ⇒ 第二趟 `kind=sha_in_flight`，点名 holder 的 `task=` | 摘掉按 sha 单飞 ⇒ 第二趟不再被拒（两趟都起转） |
 | b | 第一转的模型调用期间签落盘 ⇒ 第二转开头零转返回，pending 零行 | 摘掉「每转查签」⇒ 照跑三转、落三行 pending |
-| c | fault 落在签之后 ⇒ 签文件 `withdrawn=True`；读侧不再把它当已签 | 摘掉撤签 ⇒ 签文件不动、`manuscript_sign_standing` 仍说 signed |
+| c | fault 落在签之后 ⇒ 签文件 `withdrawn=True`；读侧读成 `sign_then_fault`（不是 signed） | 摘掉撤签 ⇒ 签文件不标 withdrawn，但读侧病态判据仍不许说 signed；两层都摘掉才又变 signed |
 | d | `sign.at < last_fault.at` ⇒ `proof_review_gap.blocker=sign_then_fault`、收工门那一格拿不到凭据 | 把 `sign_then_fault_scar` 打成空 ⇒ 同一行又变成 `ok=True` |
 
 R5：并发用例不用裸 `sleep` 造先后，用 `threading.Event` / `Barrier`（真过线）。
@@ -327,20 +327,26 @@ def test_c_a_late_fault_withdraws_the_sign_and_the_readers_stop_short_circuiting
 
     reading = VS.manuscript_sign_standing(signed_text, proof_sha=sha,
                                           manuscript_path=UREL, root=st.root)
-    assert reading.get("state") == "unsigned", reading
+    assert reading.get("state") == "sign_then_fault", reading
     assert reading.get("withdrawn") is True, reading
     short = VR.issued_sign_short_circuit(st.root, sha=sha, manuscript_rel=UREL)
     assert short.get("found") is False, short
     assert short.get("withdrawn") is True, short
+    assert short.get("state") == "sign_then_fault", short
     scar = VR.sign_then_fault_scar(st.root, sha)
     assert scar.get("blocker") == "sign_then_fault", scar
     assert scar.get("sign_at") and scar.get("last_fault_at"), scar
     assert str(scar["sign_at"]) < str(scar["last_fault_at"]), scar
 
 
-def test_c2_without_the_withdrawal_the_readers_still_call_it_signed(
+def test_c2_without_the_withdrawal_the_pathology_gate_still_blocks_it(
         tmp_path, monkeypatch):
-    """反真空：摘掉撤签 ⇒ 签文件不动，`manuscript_sign_standing` 仍说 signed。"""
+    """反真空（第一层）：摘掉撤签 ⇒ 签文件不标 withdrawn，读侧仍不许说 signed。
+
+    2026-12-09 晚（业主「sign then fault 是病态的」）：撤签只是第一层；第二层是
+    读侧的病态判据（`sign_then_fault_scar`）。只摘掉撤签时，签文件留在盘上且
+    `withdrawn` 为空 —— 而读侧必须把它读成 `sign_then_fault`，不是 `signed`。
+    """
     st, signed_text, sign_bytes = _unregistered_sign(tmp_path)
     sha = PR.proof_sha(UPROOF)
     _no_block_manuscript(st)
@@ -357,6 +363,38 @@ def test_c2_without_the_withdrawal_the_readers_still_call_it_signed(
 
     doc = json.loads(VS.sign_path(st.root, sha).read_text(encoding="utf-8"))
     assert not doc.get("withdrawn"), "撤签被摘掉之后签文件仍被标了 withdrawn"
+    reading = VS.manuscript_sign_standing(signed_text, proof_sha=sha,
+                                          manuscript_path=UREL, root=st.root)
+    assert reading.get("state") == "sign_then_fault", reading
+    short = VR.issued_sign_short_circuit(st.root, sha=sha, manuscript_rel=UREL)
+    assert short.get("found") is False, short
+    assert short.get("state") == "sign_then_fault", short
+
+
+def test_c3_with_both_layers_off_the_same_sign_is_read_as_signed_again(
+        tmp_path, monkeypatch):
+    """反真空（第二层）：撤签与病态判据都摘掉 ⇒ 同一份签又读成 `signed`。
+
+    只证明"读侧不报 signed 是这两层给的"，不证明别的。
+    """
+    st, signed_text, sign_bytes = _unregistered_sign(tmp_path)
+    sha = PR.proof_sha(UPROOF)
+    _no_block_manuscript(st)
+    VS.sign_path(st.root, sha).unlink()
+    _ROOT[0] = pathlib.Path(st.root)
+    monkeypatch.setattr(VS, "withdraw_sign_for_fault",
+                        lambda *a, **kw: {"found": True, "written": False,
+                                          "why": "反真空：撤签被摘掉"})
+    monkeypatch.setattr(VR, "sign_then_fault_scar",
+                        lambda *a, **kw: {"checked": True, "found": True,
+                                          "blocker": "", "already_withdrawn": False,
+                                          "why": "反真空：病态判据被摘掉"})
+    seam = _SignOnFirstAsk([REJECT_REPLY], sign_sha=sha, signed_text=signed_text,
+                           sign_bytes=sign_bytes)
+    v = _agent_for(st, seam)
+    with _submitted_by_f():
+        v.verify_proof(proof_manuscript=UREL)
+
     reading = VS.manuscript_sign_standing(signed_text, proof_sha=sha,
                                           manuscript_path=UREL, root=st.root)
     assert reading.get("state") == "signed", reading

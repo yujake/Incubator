@@ -451,7 +451,7 @@ def test_the_state_word_list_covers_every_branch() -> None:
     assert set(VS.SIGN_READING_WORDS) == {
         "signed", "unissued", "holding", "rejected", "retry_report", "stale",
         "unbacked", "borrowed", "borrowed_unknown", "unsigned", "unreadable",
-        "sign_does_not_back_the_row", "signed_other_copy"}
+        "sign_does_not_back_the_row", "signed_other_copy", "sign_then_fault"}
     assert tuple(VS.BODY_STATE_WORDS) == ("present", "absent", "unreadable")
 
 

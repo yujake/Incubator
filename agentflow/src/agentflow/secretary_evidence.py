@@ -697,7 +697,8 @@ def _manuscript_upgrade_basis(*, root: Any, manuscript_text: Any = "",
 
             sha = _PR.proof_sha(proof) if proof.strip() else ""
             ms = _VS.manuscript_sign_standing(
-                text, proof_sha=sha, manuscript_path=str(manuscript_path or ""))
+                text, proof_sha=sha, manuscript_path=str(manuscript_path or ""),
+                root=root)
             out["manuscript"] = {k: ms.get(k) for k in (
                 "state", "signed", "streak", "need", "proof_sha256",
                 "body_mismatch", "why")}

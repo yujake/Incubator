@@ -263,6 +263,77 @@ def submission_body_sha(root: Any, *, proof_text: Any = "",
     return ""
 
 
+#: 全工作区「站得住的 fault」按 sha 分组的缓存（2026-12-09，病态治理）。
+#:
+#: 为什么缓存：`sign_then_fault_scar` 原来每问一次就把全部台账重读一遍（真机 86 份
+#: pending + 16 份在册）。而读侧现在每一份签都要问一次（`credential_reading` /
+#: `review_standing` / 三处认签口）—— 不缓存就是「签数 × 台账行数」的平方级重读。
+#: 指纹只取台账目录里每个文件的路径 + `mtime_ns` + 字节数：追加 / 改写 / 新增 / 删除
+#: 都会让它变；变了就整批重读。读不到的文件照旧进 `problems`（坏行不静默跳过）。
+_SIGN_FAULT_INDEX: dict[str, tuple[tuple[Any, ...],
+                                   dict[str, list[tuple[str, str, int, dict[str, Any]]]],
+                                   list[str]]] = {}
+_SIGN_FAULT_LOCK = threading.Lock()
+#: 缓存上限（按工作区根分条）：只留最近用过的几个，临时工作区不会把内存撑大。
+_SIGN_FAULT_CACHE_MAX = 16
+
+
+def _ledger_fingerprint(root: Any) -> tuple[Any, ...]:
+    """`verifications/` 与 `verifications/pending/` 的轻量指纹（纯读；不解析内容）。"""
+    base = Path(str(root or "")) / VERIFICATIONS_DIR
+    items: list[tuple[Any, ...]] = []
+    for folder in (base, base / "pending"):
+        if not folder.is_dir():
+            continue
+        try:
+            paths = sorted(folder.glob("*.jsonl"))
+        except OSError:
+            items.append((str(folder), -1, -1))
+            continue
+        for path in paths:
+            try:
+                stat = path.stat()
+            except OSError:
+                items.append((str(path), -1, -1))
+                continue
+            items.append((str(path), stat.st_mtime_ns, stat.st_size))
+    return tuple(items)
+
+
+def _standing_faults(
+    root: Any,
+) -> tuple[dict[str, list[tuple[str, str, int, dict[str, Any]]]], list[str]]:
+    """把全部台账里「站得住的 fault」按 sha 分组（带指纹缓存；纯读）。
+
+    返回 `({sha: [(at, 台账, 行下标, 行), …]}, problems)`。缓存只在指纹一致时复用；
+    返回值是浅拷贝，调用方排序 / 弹元素都不会改到缓存里的那一份。
+    """
+    from . import sign_counting as _SC
+
+    key = str(Path(str(root or ".")).resolve())
+    fingerprint = _ledger_fingerprint(root)
+    with _SIGN_FAULT_LOCK:
+        hit = _SIGN_FAULT_INDEX.get(key)
+        if hit is not None and hit[0] == fingerprint:
+            return ({sha: list(ones) for sha, ones in hit[1].items()},
+                    list(hit[2]))
+    rows, problems = _SC.all_ledger_rows(root)
+    index: dict[str, list[tuple[str, str, int, dict[str, Any]]]] = {}
+    for source, position, row in rows:
+        if _SC._axis(row) != "fault" or not _SC.fault_stands(row):
+            continue
+        sha = str(_SC.row_sha(row) or "").strip().lower()
+        if not sha:
+            continue
+        index.setdefault(sha, []).append(
+            (_SC._row_at(row), source, position, dict(row)))
+    with _SIGN_FAULT_LOCK:
+        if len(_SIGN_FAULT_INDEX) >= _SIGN_FAULT_CACHE_MAX:
+            _SIGN_FAULT_INDEX.pop(next(iter(_SIGN_FAULT_INDEX)), None)
+        _SIGN_FAULT_INDEX[key] = (fingerprint, index, list(problems))
+    return ({sha: list(ones) for sha, ones in index.items()}, list(problems))
+
+
 def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
                          manuscript_rel: Any = "") -> dict[str, Any]:
     """这一份正文是不是「先签了、之后同 sha 又落了站得住的 fault」（纯读）。
@@ -303,9 +374,7 @@ def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
     out["sign_at"] = str(doc.get("at") or "")
     out["already_withdrawn"] = bool(doc.get("withdrawn"))
     try:
-        from . import sign_counting as _SC
-
-        rows, problems = _SC.all_ledger_rows(root)
+        faults_by_sha, problems = _standing_faults(root)
     except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
         out["why"] = f"台账读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
         return out
@@ -313,22 +382,17 @@ def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
         out["why"] = ("台账有读不出来的行 ⇒ 这一格没查成（不是「没有签后 fault」）："
                       + "；".join(str(p) for p in problems[:3]))
         return out
-    faults: list[tuple[str, str, int, dict[str, Any]]] = []
-    for source, index, row in rows:
-        if _SC.row_sha(row) != sha:
-            continue
-        if _SC._axis(row) != "fault":
-            continue
-        if not _SC.fault_stands(row):
-            continue
-        faults.append((_SC._row_at(row), source, index, dict(row)))
     out["checked"] = True
+    faults: list[tuple[str, str, int, dict[str, Any]]] = list(
+        faults_by_sha.get(sha, []))
     if not faults:
         out["why"] = "同一份正文没有站得住的 fault ⇒ 不是「签后 fault」"
         return out
     faults.sort(key=lambda one: (one[0], one[1], one[2]))
     at, source, _index, row = faults[-1]
     out["last_fault_at"] = at
+    from . import sign_counting as _SC
+
     out["fault"] = _SC._fault_reading(source, row)
     if not out["sign_at"]:
         out["checked"] = False
@@ -353,21 +417,35 @@ def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
 
 
 def sign_then_fault_scars(root: Any) -> dict[str, Any]:
-    """全工作区逐 sha 的「签后 fault」清单（交付门 blocker 的只读材料）。
+    """全工作区逐 sha 的「签后 fault」清单（交付门 blocker 与数据侧扫描的唯一材料）。
 
-    返回 `{checked, sha_count, blockers, count, why}`：`blockers` 逐条给
-    `sign_then_fault_scar` 的读数（含 sign_at / last_fault_at / fault 行）。
-    签文件目录不在 / 没有签 ⇒ `checked=True, count=0`（这是合法初态，不是「没查成」）。
+    返回 `{checked, sha_count, blockers, count, unrepaired, state, repair_command, why}`：
+
+    - `blockers`：逐条给 `sign_then_fault_scar` 的读数（含 sign_at / last_fault_at /
+      fault 行 / `already_withdrawn`）。已撤回的签仍进这一列 —— 那是留证的病态读数，
+      读的人必须看得见（不是「已签」，也不是「未签」）；
+    - `count`：全部病态条数（含已撤回）；`unrepaired`：其中签文件还没标 `withdrawn`
+      的条数 —— 这一格才是「共存对还活着」，自动修复目标就是把它清零；
+    - `state`：`clean` / `sign_then_fault` / `unreadable`（三态不折平）；
+    - `repair_command`：把 `unrepaired` 清零的修复命令（产品函数，幂等）。
+
+    签文件目录不在 / 没有签 ⇒ `checked=True, count=0`（合法初态，不是「没查成」）。
     任何一份签读不出来 ⇒ `checked=False`（不许把「没查成」读成「没有签后 fault」）。
     """
     out: dict[str, Any] = {"checked": True, "sha_count": 0, "blockers": [],
-                           "count": 0, "why": ""}
+                           "count": 0, "unrepaired": 0, "state": "clean",
+                           "repair_command": "", "why": ""}
+    root_posix = Path(str(root or ".")).as_posix()
+    out["repair_command"] = (
+        'python -c "from agentflow import vsigns; '
+        f"print(vsigns.repair_sign_then_faults(r'{root_posix}'))\"")
     try:
         from . import vsigns as _VS
 
         folder = _VS.signs_dir(root)
     except Exception as exc:  # noqa: BLE001
-        out.update(checked=False, why=f"签目录读不出来（{type(exc).__name__}: {exc}）")
+        out.update(checked=False, state="unreadable",
+                   why=f"签目录读不出来（{type(exc).__name__}: {exc}）")
         return out
     if not folder.is_dir():
         out["why"] = "`out/vsigns/` 不在盘上 ⇒ 这个工作区还没有签（合法初态）"
@@ -385,9 +463,14 @@ def sign_then_fault_scars(root: Any) -> dict[str, Any]:
         if got.get("blocker"):
             out["blockers"].append(got)
     out["count"] = len(out["blockers"])
+    out["unrepaired"] = sum(1 for one in out["blockers"]
+                            if not one.get("already_withdrawn"))
+    out["state"] = ("sign_then_fault" if out["count"]
+                    else ("unreadable" if not out["checked"] else "clean"))
     if not out["why"]:
         out["why"] = (f"逐 sha 比了 {out['sha_count']} 份签："
-                      f"签后 fault {out['count']} 条")
+                      f"签后 fault {out['count']} 条"
+                      f"（其中还没撤签 {out['unrepaired']} 条）")
     return out
 
 

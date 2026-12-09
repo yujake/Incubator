@@ -710,6 +710,157 @@ def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
     return out
 
 
+def sign_pathology(root: Any, artifact_sha: Any = "") -> dict[str, Any]:
+    """这一份签是不是「签+fault」病态（唯一合成读口；纯读）。
+
+    ## 为什么必须有这一格（2026-12-09，业主：「sign then fault 是病态的」）
+
+    `sign_of` 只回答「签文件在不在、撤没撤」；「同 sha 之后又落了站得住的 fault」
+    住在台账里。两个读数分处两处时，任何一处忘了看另一处，就会把病态读成「已签」：
+    B 会把被 V 判过「有毛病」的正文以 `reviewed=true` 收进 statements，交付侧会把
+    那一签当成背书。本函数是这两半的唯一合成点 —— 判据本体仍是
+    `v_streak.sign_then_fault_scar`（经 `verifications` 门面取，测试可打桩），
+    这里只加派生读数，不另算先后。
+
+    返回 `sign_then_fault_scar` 的全部键，另加：
+
+    - `state`：`sign_then_fault`（病态）/ `clean`（签在、没有后到的 fault）/
+      `no_sign`（没有签文件）/ `unreadable`（台账读不出来 —— 没查成，不是 clean）；
+    - `pathological`：`state == "sign_then_fault"`；
+    - `unrepaired`：病态而签文件还没标 `withdrawn`（历史遗留，等
+      :func:`repair_sign_then_faults` 修）；
+    - `why`：病态时以「病态：签+fault」开头（读的人不许把它当「未签」）。
+
+    三态纪律：`no_sign` / `clean` / `unreadable` 分得开；`unreadable` 绝不等价于
+    「没有病态」（调用方要按没查成处置）。
+    """
+    out: dict[str, Any] = {
+        "checked": False, "found": False, "state": "unreadable",
+        "pathological": False, "unrepaired": False, "blocker": "",
+        "already_withdrawn": False, "sha": str(artifact_sha or "").strip().lower(),
+        "sign_at": "", "last_fault_at": "", "fault": {}, "why": ""}
+    try:
+        from . import verifications as _VR
+
+        got = dict(_VR.sign_then_fault_scar(root, artifact_sha))
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["why"] = (f"签后 fault 这一格没查成（{type(exc).__name__}: {exc}）"
+                      " ⇒ 不许当成「没有病态」")
+        return out
+    out.update(got)
+    if not got.get("found"):
+        out.update(state="no_sign", pathological=False, unrepaired=False)
+        return out
+    if not got.get("checked"):
+        out.update(state="unreadable", pathological=False, unrepaired=False,
+                   why=("签后 fault 这一格没查成（"
+                        + str(got.get("why") or "没有理由")
+                        + "）⇒ 不许当成「没有病态」"))
+        return out
+    blocked = bool(got.get("blocker"))
+    withdrawn = bool(got.get("already_withdrawn"))
+    pathological = bool(blocked or withdrawn)
+    out.update(pathological=pathological,
+               unrepaired=bool(blocked and not withdrawn),
+               state=("sign_then_fault" if pathological else "clean"))
+    if pathological:
+        out["why"] = ("病态：签+fault —— "
+                      + str(got.get("why") or "同一份正文先有签、之后又有站得住的 fault"))
+    return out
+
+
+#: 自动修复的留痕文件（与逐份签文件同目录；点开头 = 机器产物，不给人当签读）。
+REPAIRS_NAME = ".sign-then-fault-repairs.jsonl"
+#: 自动修复的署名（与 `WITHDRAWN_BY` 分开：撤签那一刻的写者仍是 fault 落地，修复是第二笔）。
+REPAIRED_BY = "agentflow.vsigns.repair"
+
+
+def _append_repair_trace(root: Any, item: Mapping[str, Any]) -> str:
+    """把一次自动修复追加到 `out/vsigns/.sign-then-fault-repairs.jsonl`（返回错误串）。"""
+    path = signs_dir(root) / REPAIRS_NAME
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(dict(item), ensure_ascii=False, sort_keys=True))
+            fh.write("\n")
+    except OSError as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return ""
+
+
+def repair_sign_then_faults(root: Any) -> dict[str, Any]:
+    """把历史遗留的「签+fault」共存对撤签（产品的一部分；幂等，可反复跑）。
+
+    ## 为什么不是一个一次性脚本（2026-12-09 业主裁定）
+
+    「sign then fault 这个共存状态本身不该存在」⇒ 产品每次收工 / 启动都要把它扫掉，
+    而不是让人记得去跑 `temp/` 里的一次性脚本。本函数只做一件事：对每一条
+    还没撤签的共存对调用 :func:`withdraw_sign_for_fault`（留证、不删文件、不改
+    verdict），并把这一笔追加到 `.sign-then-fault-repairs.jsonl`。
+
+    ## 幂等与三态
+
+    - 已撤过 ⇒ 只计数 `already`，不重写签文件、不重复留痕（第二次跑 `repaired=0`）；
+    - 扫描没查成 ⇒ `checked=False`，一条都不改（没查成不是「没有共存对」）；
+    - 撤签写失败 ⇒ `failed` 逐条给 `why`（不静默折成成功）。
+
+    返回 `{checked, scanned, repaired, already, failed, items, trace, why}`：
+    `scanned` = 扫到的全部病态条数（含已撤），`repaired` = 本次撤掉的条数。
+    """
+    out: dict[str, Any] = {
+        "checked": False, "scanned": 0, "repaired": 0, "already": 0,
+        "failed": 0, "items": [], "trace": f"{SIGNS_DIR}/{REPAIRS_NAME}", "why": ""}
+    try:
+        from . import verifications as _VR
+
+        got = dict(_VR.sign_then_fault_scars(root))
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["why"] = f"共存对没查成（{type(exc).__name__}: {exc}）⇒ 一条都不改"
+        return out
+    out["checked"] = bool(got.get("checked"))
+    out["scanned"] = int(got.get("count") or 0)
+    if not out["checked"]:
+        out["why"] = ("共存对没查成（" + str(got.get("why") or "没有理由")
+                      + "）⇒ 一条都不改（不是「没有共存对」）")
+        return out
+    for one in got.get("blockers") or []:
+        sha = str(one.get("sha") or "")
+        item: dict[str, Any] = {
+            "sha": sha, "sign_at": str(one.get("sign_at") or ""),
+            "last_fault_at": str(one.get("last_fault_at") or ""),
+            "fault_verification_id": str(
+                dict(one.get("fault") or {}).get("verification_id") or ""),
+            "by": REPAIRED_BY}
+        if one.get("already_withdrawn"):
+            out["already"] += 1
+            item["state"] = "already_withdrawn"
+            out["items"].append(item)
+            continue
+        wrote = withdraw_sign_for_fault(
+            root, proof_sha=sha, fault=dict(one.get("fault") or {}))
+        if wrote.get("written"):
+            out["repaired"] += 1
+            item.update(state="repaired",
+                        reason=str(wrote.get("reason") or ""),
+                        withdrawn_at=str(wrote.get("at") or ""))
+            trace_error = _append_repair_trace(root, item)
+            if trace_error:
+                item["trace_error"] = trace_error
+                out["why"] = (str(out["why"]) + ("；" if out["why"] else "")
+                              + f"留痕写不进去（{trace_error}）")
+        elif wrote.get("already"):
+            out["already"] += 1
+            item["state"] = "already_withdrawn"
+        else:
+            out["failed"] += 1
+            item.update(state="failed", why=str(wrote.get("why") or "撤签没写成"))
+        out["items"].append(item)
+    out["why"] = (str(out["why"]) + ("；" if out["why"] else "")
+                  + f"扫了 {out['scanned']} 条共存对：撤签 {out['repaired']}，"
+                  f"已撤 {out['already']}，失败 {out['failed']}")
+    return out
+
+
 # ---------------------------------------------------------------- 归档（派生 + 可重建）
 
 def _entry_of(sign: Mapping[str, Any]) -> dict[str, Any]:
@@ -888,12 +1039,17 @@ def archive(root: Any, sign: Mapping[str, Any]) -> dict[str, Any]:
 SIGNED_TABLE_SCHEMA = "vsigns-signed-table/1"
 
 
-def _signed_entry_of(sign: Mapping[str, Any], *, listed: bool = False) -> dict[str, Any]:
+def _signed_entry_of(sign: Mapping[str, Any], *, listed: bool = False,
+                     withdrawn: bool = False,
+                     sign_then_fault: bool = False) -> dict[str, Any]:
     """一份签 ⇒ 拿签稿表里的一行（纯派生；只读签文件本身，不吃外部状态）。
 
     `manuscript_id` 从 `artifact_path` 的名字读（`reports/<族>-<号>.md` 的号）——
     它回答"哪一份稿"，`artifact_sha` 回答"哪一版正文"。两格都不是"第几版证明"：
     一个稿号就相当于该稿的文件名，不再细分 version 几。
+
+    2026-12-09（病态治理）：`withdrawn` / `sign_then_fault` 是两格显式读数 ——
+    拿签稿表只收 `state == "signed"` 的行（撤回的签留证在盘上，但不再算"拿到签"）。
     """
     path = str(sign.get("artifact_path") or "")
     return {
@@ -914,6 +1070,12 @@ def _signed_entry_of(sign: Mapping[str, Any], *, listed: bool = False) -> dict[s
         "ledger": str(sign.get("ledger") or ""),
         "written_by": str(sign.get("written_by") or ""),
         "index_listed": bool(listed),
+        #: 这一签已撤回（签文件里的 `withdrawn`）。
+        "withdrawn": bool(withdrawn),
+        #: 这一签是「签+fault」病态（签文件还没撤时也认；见 `sign_pathology`）。
+        "sign_then_fault": bool(withdrawn or sign_then_fault),
+        "state": ("sign_then_fault" if (withdrawn or sign_then_fault)
+                  else "signed"),
     }
 
 
@@ -925,14 +1087,19 @@ def signed_table(root: Any) -> dict[str, Any]:
     （`index.listed` / `index.missing_from_index` / `index.orphan_in_index`），
     对不上就如实报在读数里，不许拿归档当结论。
 
-    返回 `{checked, schema, path, count, entries, index, problems, why}`：
+    返回 `{checked, schema, path, count, entries, inactive, inactive_count,
+    problems, index, why}`：`entries` 只收 `state == "signed"` 的行（2026-12-09 起
+    撤回 / 病态的签进 `inactive`，不再算「拿到签」）；`count` 是有效签数。
     - `checked=False` ⇒ 目录列不出来（"没查成"，不是"没有签"）；
-    - `count=0` + `checked=True` ⇒ 查过了、一份签都还没有；
+    - `count=0` + `checked=True` ⇒ 查过了、一份能用的签都还没有；
     - `entries` 按 `(at, artifact_sha)` 升序（与归档同一条顺序规则）。
     """
     out: dict[str, Any] = {
         "checked": False, "schema": SIGNED_TABLE_SCHEMA, "path": rel(signs_dir(root), root),
         "count": 0, "entries": [], "problems": [], "why": "",
+        #: 2026-12-09（病态治理）：撤回 / 病态的签不进 `entries`（不再算"拿到签"），
+        #: 但必须看得见 —— 逐条留在这里，读的人按 `state` 分。
+        "inactive": [], "inactive_count": 0,
         "index": {"checked": False, "found": False, "count": 0,
                   "missing_from_index": [], "orphan_in_index": []},
     }
@@ -953,6 +1120,7 @@ def signed_table(root: Any) -> dict[str, Any]:
         listed = {str(e.get("artifact_sha") or "").strip().lower()
                   for e in (index_doc.get("signs") or []) if isinstance(e, Mapping)}
     entries: list[dict[str, Any]] = []
+    inactive: list[dict[str, Any]] = []
     for path in files:
         doc, problem = _read_json(path)
         if doc is None:
@@ -964,9 +1132,37 @@ def signed_table(root: Any) -> dict[str, Any]:
                 f"{path.name}：里面的 artifact_sha 对不上文件名（"
                 f"{str(doc.get('artifact_sha') or '（空）')[:12]}…）⇒ 这一份不进表")
             continue
-        entries.append(_signed_entry_of(doc, listed=got in listed))
+        # 2026-12-09（业主「sign then fault 是病态的」）：撤过的 / 病态的签不再算
+        # 「拿到签」。判据只有 `sign_pathology` 一处；这里只按它的结论分流。
+        try:
+            _pathology = sign_pathology(root, got)
+        except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成，不静默收进表
+            out["problems"].append(
+                f"{path.name}：签后 fault 这一格没查成（{type(exc).__name__}: {exc}）"
+                " ⇒ 这一份不进表（没查成 ≠ 没有病态）")
+            continue
+        if _pathology.get("state") == "unreadable":
+            out["problems"].append(
+                f"{path.name}：签后 fault 这一格没查成（"
+                f"{_pathology.get('why') or '没有理由'}）⇒ 这一份不进表")
+            continue
+        entry = _signed_entry_of(
+            doc, listed=got in listed,
+            withdrawn=bool(doc.get("withdrawn")),
+            sign_then_fault=bool(_pathology.get("pathological")))
+        if entry["state"] != "signed":
+            entry["why"] = ("病态：签+fault" if entry["sign_then_fault"] else "已撤回")
+            inactive.append(entry)
+            out["problems"].append(
+                f"{got[:12]}…：这一签是「病态：签+fault」（"
+                f"{entry['why']}；签于 {entry.get('at') or '（没有时间）'}）⇒ "
+                "不进拿签稿表（留证在 `out/vsigns/`，逐条读数在 `inactive`）")
+            continue
+        entries.append(entry)
     out["entries"] = _sorted_entries(entries)
+    out["inactive"] = _sorted_entries(inactive)
     out["count"] = len(out["entries"])
+    out["inactive_count"] = len(out["inactive"])
     out["checked"] = True
     in_index = [str(e.get("artifact_sha") or "") for e in out["entries"]]
     out["index"] = {
@@ -1620,10 +1816,24 @@ def manuscript_sign_standing(text: str, *, proof_sha: Any = "",
             except Exception:  # noqa: BLE001 —— 读不出来不改原判据（只少一格读数）
                 _doc = {}
             if _doc.get("withdrawn"):
-                out.update(state="unsigned", withdrawn=True,
-                           why=(f"这一份签已被后到的 fault 撤回"
+                out.update(state="sign_then_fault", withdrawn=True,
+                           why=(f"病态：签+fault —— 这一份签已被后到的 fault 撤回"
                                 f"（{str(_doc.get('withdrawn_reason') or '没有理由码')}）"
-                                " ⇒ 稿上那一行字还在，但不再算签：同 sha 可以重审"))
+                                " ⇒ 稿上那一行字还在，但既不是「已签」也不是「未签」："
+                                "它是病态scar；同 sha 可以重审，但这一份不许当背书"))
+                return out
+            try:
+                _pathology = sign_pathology(root, _key)
+            except Exception:  # noqa: BLE001 —— 读不出来不改原判据
+                _pathology = {}
+            if _pathology.get("state") == "sign_then_fault":
+                out.update(state="sign_then_fault", withdrawn=False,
+                           why=str(_pathology.get("why") or "病态：签+fault"))
+                return out
+            if _pathology.get("state") == "unreadable":
+                out.update(checked=False, state="unreadable",
+                           why=(str(_pathology.get("why") or "签后 fault 没查成")
+                                + " ⇒ 这一格没查成（不是「签了」）"))
                 return out
     want = str(proof_sha or "").strip().lower()
     out["sha_matches"] = (not want) or (got.get("proof_sha256") == want)
@@ -4346,6 +4556,29 @@ def bits_after_sign(bits: Mapping[str, Any], *, root: Any, proof_text: str,
         no = int(_VR.as_proof_no(proof_no) or 1)
     except (TypeError, ValueError):
         no = 1
+    # 2026-12-09（业主：「sign then fault 是病态的」）：认签之前先过「病态」这一关。
+    # 这一格排在 `_claim_pending_sign` 之前 —— 未在册那一支按 pending 行认签，若不先拦，
+    # 历史共存对会绕过签文件的 `withdrawn` 照样把 `reviewed=true` 写进 statements。
+    try:
+        _pathology = sign_pathology(root, sha)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out.update(checked=False, applied=False, artifact_sha=sha,
+                   state="unreadable", code="sign_then_fault_unreadable",
+                   why=(f"签后 fault 这一格没查成（{type(exc).__name__}: {exc}）"
+                        " ⇒ 认签不成立（没查成 ≠ 签了）"))
+        return dict(bits), out
+    out["pathology"] = dict(_pathology)
+    if _pathology.get("state") == "sign_then_fault":
+        out.update(checked=True, found=False, applied=False, artifact_sha=sha,
+                   state="sign_then_fault", code="sign_then_fault",
+                   why=str(_pathology.get("why") or "病态：签+fault"))
+        return dict(bits), out
+    if _pathology.get("state") == "unreadable":
+        out.update(checked=False, applied=False, artifact_sha=sha,
+                   state="unreadable", code="sign_then_fault_unreadable",
+                   why=(str(_pathology.get("why") or "病态没查成")
+                        + " ⇒ 认签不成立（没查成 ≠ 签了）"))
+        return dict(bits), out
     # 手稿块只作诊断读数：它是不是"签"由凭据复算决定，不由块自称决定（N1）。
     if str(manuscript_text or "").strip():
         out["block"] = dict(manuscript_sign_standing(
@@ -4972,6 +5205,10 @@ SIGN_READING_WORDS: tuple[str, ...] = (
     #: 改前这一档落进 `borrowed`，把"没查成"写成"对不上"。
     "borrowed_unknown",
     "signed_other_copy",  # 签盖的正文 sha 与本行逐字相同，但记的稿路径是另一份稿
+    #: 2026-12-09（业主「sign then fault 是病态的」）：这一份正文先有签、之后同 sha
+    #: 又落了站得住的 fault。它不是「已签」（凭据被撤），也不是「未签」（那是从没
+    #: 审过）—— 病态本身是一档读数，必须单独读得出来。
+    "sign_then_fault",
     "unsigned",      # 这一版一票都没有（真的没审过）
     "unreadable",    # 台账读不出来（"没查成"，不是"没签"）
 )
@@ -5095,6 +5332,49 @@ def _ledger_rows_at(root: Any, ledger: Any) -> dict[str, Any]:
     return out
 
 
+def _withdrawn_sign_update(sign: Mapping[str, Any], sha: str) -> dict[str, Any]:
+    """已撤签的读数字段（迟 fault 那一档写成 `sign_then_fault`，其余仍算 `sign_withdrawn`）。"""
+    reason = str(sign.get("withdrawn_reason") or "")
+    late = (reason.startswith(WITHDRAWN_BY_LATE_FAULT) or bool(sign.get("contested")))
+    return {
+        "code": "sign_then_fault" if late else "sign_withdrawn",
+        "sign_then_fault": late, "already_withdrawn": True,
+        "why": (("病态：签+fault —— 签文件 `out/vsigns/"
+                 f"{sha[:12]}….json` 已被后到的 fault 撤回"
+                 f"（{reason or '没有理由码'}）")
+                if late else
+                (f"签文件 `out/vsigns/{sha[:12]}….json` 已被撤回"
+                 f"（{reason or '没有理由码'}）⇒ 不再算签")),
+    }
+
+
+def _pathology_blocks_recompute(out: dict[str, Any], root: Any, sha: str) -> bool:
+    """没撤签的签也要过「签+fault」这一关（返回 True ⇒ 复算不上，调用方直接返回）。
+
+    历史遗留的共存对（签文件还没标 withdrawn）在盘上仍读成「已签」，B 会照旧收进
+    statements；台账读不出来时按没查成处置，不改口成「没有病态」。
+    """
+    try:
+        pathology = sign_pathology(root, sha)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out.update(checked=False, code="sign_then_fault_unreadable",
+                   why=(f"签后 fault 这一格没查成（{type(exc).__name__}: {exc}）"
+                        " ⇒ 复算不上（不是「没有病态」）"))
+        return True
+    out["pathology"] = dict(pathology)
+    if pathology.get("state") == "sign_then_fault":
+        out.update(code="sign_then_fault", sign_then_fault=True,
+                   checked=bool(pathology.get("checked")),
+                   why=str(pathology.get("why") or "病态：签+fault"))
+        return True
+    if pathology.get("state") == "unreadable":
+        out.update(checked=False, code="sign_then_fault_unreadable",
+                   why=(str(pathology.get("why") or "病态没查成")
+                        + " ⇒ 复算不上（不是「没有病态」）"))
+        return True
+    return False
+
+
 def _recomputable(root: Any, sign: Mapping[str, Any]) -> dict[str, Any]:
     """这一份签文件能不能"在台账上点出 need 行来"（纯读；D268 §2.3 的核心）。
 
@@ -5125,12 +5405,10 @@ def _recomputable(root: Any, sign: Mapping[str, Any]) -> dict[str, Any]:
     sha = str(sign.get("artifact_sha") or "").strip().lower()
     if sign.get("withdrawn"):
         # 2026-12-09：签发出之后同 sha 又落了 fault ⇒ 这份签已撤（留证在盘上）。
-        # 它不是可复算的凭据：`credential_reading` / `sign_reading` 由这里得到
-        # `unbacked`，B 的 `bits_after_sign` 因此不会把被 V 判过「有毛病」的正文
-        # 收进 statements（probe-resubmit §7 的反面证据）。
-        out.update(code="sign_withdrawn", why=(
-            f"签文件 `out/vsigns/{sha[:12]}….json` 已被后到的 fault 撤回"
-            f"（{str(sign.get('withdrawn_reason') or '没有理由码')}）⇒ 不再算签"))
+        # 它不是可复算的凭据；迟 fault 那一档读数写成 `sign_then_fault`（病态：签+fault）。
+        out.update(_withdrawn_sign_update(sign, sha))
+        return out
+    if _pathology_blocks_recompute(out, root, sha):
         return out
     try:
         need = int(sign.get("need") or 0)
@@ -5336,7 +5614,10 @@ def credential_reading(root: Any, artifact_sha: Any) -> dict[str, Any]:
     out: dict[str, Any] = {
         "checked": False, "found": False, "path": "", "artifact_sha": "",
         "sign": {}, "recomputable": False, "tier": "", "ledger_kind": "",
-        "need": 0, "got": 0, "code": "", "problem": "", "where": "", "why": ""}
+        "need": 0, "got": 0, "code": "", "problem": "", "where": "", "why": "",
+        #: 2026-12-09（病态治理）：这一份签被同 sha 更晚的站得住 fault 盖过
+        #: （`sign_pathology` 的结论）。`withdrawn` 是处置过，这一格是「它病过」。
+        "sign_then_fault": False, "pathology": {}}
     got = sign_of(root, artifact_sha)
     out.update(checked=bool(got.get("checked")), found=bool(got.get("found")),
                path=str(got.get("path") or ""),
@@ -5355,6 +5636,8 @@ def credential_reading(root: Any, artifact_sha: Any) -> dict[str, Any]:
                got=int(recomputed.get("got") or 0),
                problem=str(recomputed.get("code") or ""),
                where=str(recomputed.get("ledger") or ""),
+               sign_then_fault=bool(recomputed.get("sign_then_fault")),
+               pathology=dict(recomputed.get("pathology") or {}),
                why=(f"复算通过：{recomputed.get('why')}" if recomputed.get("ok")
                     else f"复算不上：{recomputed.get('why')}"))
     out["code"] = out["problem"]
@@ -5555,6 +5838,9 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
         "filed": None, "abandoned": None, "filed_why": "", "body_why": "", "why": "",
         #: 2026-11-28：签的 `statement_id` 与它盖的稿不同源（读数；不是失效通道）。
         "sign_manuscript_mismatch": False,
+        #: 2026-12-09（病态治理）：这一份正文是「先签、之后同 sha 又落了站得住的
+        #: fault」。`state` 会是 `sign_then_fault`（既不是 `signed`，也不是 `unsigned`）。
+        "sign_then_fault": False,
     }
     sid = out["statement_id"]
     try:
@@ -6114,6 +6400,30 @@ def _manuscript_owns_the_sign(root: Any, *, store: Any, statement_id: Any,
     return out
 
 
+def _pathological_credential_update(out: dict[str, Any], cred: Mapping[str, Any]) -> bool:
+    """凭据不能当签时写读数并返回 True（病态 / 没查成；调用方直接返回）。
+
+    撤过的签（`sign_then_fault=True`）与历史遗留的共存对（code 是
+    `sign_then_fault*`）走同一档：`state=sign_then_fault`，既不是 signed，也不是 unsigned。
+    """
+    code = str(cred.get("problem") or "")
+    if cred.get("sign_then_fault") or code.startswith("sign_then_fault"):
+        checked = bool(cred.get("checked"))
+        why = str(dict(cred.get("pathology") or {}).get("why") or "")
+        if not why:
+            why = ((str(cred.get("why") or "") if not checked
+                    else "病态：签+fault —— " + str(cred.get("why") or "")))
+        out.update(checked=checked, state="sign_then_fault", votes=0,
+                   sign_then_fault=True, votes_source=(cred.get("tier") or "none"),
+                   why=why)
+        return True
+    if not cred.get("checked"):
+        out.update(checked=False, state="unreadable",
+                   why=f"这一份签没查成：{cred.get('why') or ''}")
+        return True
+    return False
+
+
 def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
                              sid: str, no: int, root: Any = "",
                              store: Any = None, manuscript_path: Any = "",
@@ -6154,9 +6464,7 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
         last = dict(passes[-1])
         out["credential"]["verification_id"] = str(last.get("verification_id") or "")
         out["credential"]["review_call"] = str(last.get("review_call") or "")
-    if not cred.get("checked"):
-        out.update(checked=False, state="unreadable",
-                   why=f"这一份签没查成：{cred.get('why') or ''}")
+    if _pathological_credential_update(out, cred):
         return out
     if cred.get("recomputable"):
         # ---- 2026-11-28（业主裁定）：认签的唯一键 =（稿相对路径, 正文 sha）--------

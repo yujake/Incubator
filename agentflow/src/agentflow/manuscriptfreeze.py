@@ -142,6 +142,16 @@ def freeze_reading(root: Any, rel: Any) -> dict[str, Any]:
     block_sha = str(block.get("proof_sha256") or "")
     if block.get("found") and block_sha:
         got = _VS.sign_of(root, block_sha)
+        # 2026-12-09（业主「sign then fault 是病态的」）：签文件被后到的 fault 撤回 /
+        # 病态时，稿上那一行字仍在，但这一份不再算「已签」—— 改稿可以写。
+        _pathology = _VS.sign_pathology(root, block_sha)
+        if (_pathology.get("state") == "sign_then_fault"
+                or dict(got.get("sign") or {}).get("withdrawn")):
+            return _finish(
+                out, sign_sha="",
+                why=("病态：签+fault —— 稿上的签块声明签过 "
+                     f"{block_sha[:12]}…，但那一签已被同 sha 更晚的站得住 fault 盖过"
+                     " ⇒ 这一份不算已签，可以改写（改完要重签）"))
         if got.get("found"):
             out["attributed"] = True
             return _finish(

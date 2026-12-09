@@ -139,8 +139,37 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
         #: 2026-11-28（业主裁定）：签文件的（稿路径, 正文 sha）与这一行盖住的稿
         #: 对不上时的那一条读数（不是失效通道）。
         "sign_manuscript_mismatch": False,
+        #: 2026-12-09（病态治理）：同一份正文先签、之后又有站得住的 fault。
+        #: `state` 会是 `sign_then_fault`，`blocker` 同名（不是「签过」，也不是「没签过」）。
+        "blocker": "", "scar": {},
         "ledger": "", "why": "",
     }
+    # 2026-12-09（业主「sign then fault 是病态的」）：签文件在盘上时，先过「病态」这一关。
+    # 这一格排在所有「台账没有行 / 台账不在盘上」的早退之前 —— 那些早退会把一份
+    # 已被 fault 盖过的签读成 `signed`（pending 台账里正好有 clean 那几行）。判据本体
+    # 只有 `verifications.sign_then_fault_scar` 一处（经门面取，测试可打桩）。
+    if sha:
+        try:
+            _pathology: dict[str, Any] = dict(
+                verifications.sign_then_fault_scar(root, sha))
+        except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+            _pathology = {"checked": False, "found": False,
+                          "why": f"签后 fault 没查成（{type(exc).__name__}: {exc}）"}
+        if _pathology.get("found"):
+            out["scar"] = dict(_pathology)
+            if not _pathology.get("checked"):
+                out.update(checked=False, state="unreadable", ok=False,
+                           in_sync=None,
+                           why=(str(_pathology.get("why") or "签后 fault 没查成")
+                                + " ⇒ 第 3 位没查成（不是「签过」）"))
+                return out
+            if (_pathology.get("blocker")
+                    or _pathology.get("already_withdrawn")):
+                out.update(checked=True, state="sign_then_fault", ok=False,
+                           in_sync=False, blocker="sign_then_fault",
+                           why=("病态：签+fault —— "
+                                + str(_pathology.get("why") or "")))
+                return out
     if no < 1:
         # 证明号认不出 ⇒ "问的是哪一份"没有答案。这是"没查成"，不是"没签过"（三态纪律），
         # 也不许悄悄按 canonical 读：改前 `as_proof_no(proof_no) or 1` 会把它读成 `#p1`，
@@ -527,6 +556,7 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
     stale: list[str] = []
     rejected: list[str] = []
     holding: list[str] = []
+    pathological: list[str] = []
     superseded_labels: list[str] = []
     problems: list[str] = []
     ledger_present = False
@@ -581,6 +611,8 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
             rejected.append(proof_label(sid, no))
         elif state == "holding":
             holding.append(proof_label(sid, no))
+        elif state == "sign_then_fault":
+            pathological.append(proof_label(sid, no))
     reviewed = any(e["ok"] for e in entries)
     states = [e["state"] for e in entries]
     if reviewed:
@@ -593,6 +625,9 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
         # 签过、判成立、只是次数没到（业主 2026-10-29）。它必须排在 `unsigned` 之前：
         # "有行、还差两次"与"一次都没签"是两种处置（前者再派两次，后者派一次）。
         state = "holding"
+    elif "sign_then_fault" in states:
+        # 2026-12-09（业主「sign then fault 是病态的」）：既不是 signed，也不是 unsigned。
+        state = "sign_then_fault"
     elif "unreadable" in states:
         state = "unreadable"
     else:
@@ -624,6 +659,9 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
         #: 签过、判成立、但连续次数还没到的那些（写法与上面三格同形）。
         #: 单列的理由：它们是"再派两次审阅"的待办，不是"派一次"，也不是"改证明"。
         "proofs_holding": holding,
+        #: 病态：签+fault 的那些（2026-12-09）。既不是"没签过"（unsigned），也不是
+        #: "审过没过"（rejected）—— 处置是改稿重审（那一签已被同 sha 更晚的 fault 撤掉）。
+        "proofs_sign_then_fault": pathological,
         #: 被更近的签盖过去的旧签（写法 `000004#p1:v-000001`）：它们仍在台账里、
         #: 仍读得出来，但不参与命题级判定（最近一签说了算，见 `review_standing`）。
         "proofs_superseded": superseded_labels,
@@ -672,6 +710,12 @@ def _statement_reading_why(*, sid: str, state: str, reviewed: bool,
                 + (f"；其中 {'、'.join(unjudged)} 是这一转秘书没判成（checked=False："
                    "没查成，不是有毛病）—— 那一档不发签，等判定接上之后重签"
                    if unjudged else ""))
+    if state == "sign_then_fault":
+        bad = [str(e.get("label") or "") for e in entries
+               if str(e.get("state") or "") == "sign_then_fault"]
+        return (f"{sid} 的证明是「病态：签+fault」（{'、'.join(bad) or '没有证明'}）"
+                "—— 同一份正文先有签、之后又落了站得住的 fault ⇒ 那一签已撤回/不算数；"
+                "这不是「没签过」：按 fault 改稿、重新送审才是出路")
     if state == "unreadable":
         return f"{sid} 的验证台账读不出来 ⇒ 第 3 位没查成（不是「没签过」）"
     return (f"{sid} 的证明一次都没签（{'、'.join(unreviewed) or '没有证明'}）"

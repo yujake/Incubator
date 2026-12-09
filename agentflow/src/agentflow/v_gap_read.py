@@ -92,7 +92,9 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
     out: dict[str, Any] = {"checked": False, "found": False, "sha": "", "ledger": "",
                            "verification_id": "", "sign": {}, "block_covers": False,
                            #: 2026-12-09：签文件后来被同 sha 的 fault 撤回 ⇒ 不再短接。
-                           "withdrawn": False, "reason": "", "why": ""}
+                           "withdrawn": False, "reason": "", "why": "",
+                           #: 2026-12-09（病态治理）：`sign_then_fault` / `unreadable`。
+                           "state": "", "pathology": {}}
     key = str(sha or "").strip().lower()
     rel = str(manuscript_rel or "").strip().replace("\\", "/")
     raw = ""
@@ -139,21 +141,38 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
         from . import vsigns as _VS
 
         sign = dict(_VS.sign_of(root, key).get("sign") or {})
+        _pathology = _VS.sign_pathology(root, key)
     except Exception:  # noqa: BLE001 —— 指针已经读到了，签全文取不到就少给这一格
         sign = {}
-    if sign.get("withdrawn"):
-        # ---- 2026-12-09（probe-resubmit）：签之后同 sha 落了 fault ⇒ 签已撤 ----
+        _pathology = {}
+    if sign.get("withdrawn") or _pathology.get("pathological"):
+        # ---- 2026-12-09（probe-resubmit + 业主「sign then fault 是病态的」）----
         #
         # 文件仍在 `out/vsigns/`（留证），但它不再是「已签」：这一趟要照常判（改稿后
-        # 重审是正确动作），不许被短接挡回去。`found=False` 与 `withdrawn=True` 一起说
-        # 两件事：这一份没有能用的签，但盘上确实有过一份被撤回的签。
-        out.update(checked=True, found=False, withdrawn=True,
-                   reason="sign_withdrawn", sign=sign,
+        # 重审是正确动作），不许被短接挡回去。`found=False` 与 `state=sign_then_fault`
+        # 一起说两件事：这一份没有能用的签，而且盘上确实有「签+fault」这一对。
+        _why = str(_pathology.get("why") or "")
+        if not _why:
+            _why = ("病态：签+fault —— 这一份正文（sha "
+                    f"{key[:12]}…）的那份签已被后到的 fault 撤回"
+                    f"（{str(sign.get('withdrawn_reason') or '没有理由码')}）")
+        out.update(checked=True, found=False,
+                   withdrawn=bool(sign.get("withdrawn")),
+                   state="sign_then_fault", reason="sign_then_fault", sign=sign,
                    ledger=str(pointer.get("ledger") or ""),
                    verification_id=str(pointer.get("verification_id") or ""),
-                   why=(f"这一份正文（sha {key[:12]}…）的那份签已被后到的 fault 撤回"
-                        f"（{str(sign.get('withdrawn_reason') or '没有理由码')}）⇒ "
-                        "不再短接：要签就按改好的正文重新送审"))
+                   pathology=dict(_pathology),
+                   why=(_why + " ⇒ 不再短接：要签就按改好的正文重新送审"))
+        return out
+    if _pathology.get("state") == "unreadable":
+        # 没查成不许当「已签」：不短接（照常判），但读数要说出没查成。
+        out.update(checked=False, found=False, state="unreadable",
+                   reason="sign_then_fault_unreadable", sign=sign,
+                   ledger=str(pointer.get("ledger") or ""),
+                   verification_id=str(pointer.get("verification_id") or ""),
+                   pathology=dict(_pathology),
+                   why=(str(_pathology.get("why") or "签后 fault 没查成")
+                        + " ⇒ 不短接（没查成 ≠ 已签）"))
         return out
     out.update(found=True, reason="already_signed", sign=sign,
                ledger=str(pointer.get("ledger") or ""),
@@ -276,6 +295,16 @@ def proof_review_gap(root: str | Path, row: Mapping[str, Any],
                 sign = {"checked": False, "state": "",
                         "why": f"签的读数没查成（{type(exc).__name__}: {exc}）"}
             out["sign"] = dict(sign)
+            if str(sign.get("state") or "") == "sign_then_fault":
+                checks[1].update(ok=False, detail=(
+                    "病态：签+fault —— 概念行的良定义证明先签、之后同 sha 又有站得住的 "
+                    "fault ⇒ 那一签已撤，不算背书"))
+                checks[2].update(ok=False, detail="签后 fault：这一份正文要改稿重审")
+                out.update(checked=bool(sign.get("checked")), ok=False,
+                           state="sign_then_fault", blocker="sign_then_fault",
+                           scar=dict(sign.get("credential") or {}),
+                           why=("病态：签+fault —— " + str(sign.get("why") or "")))
+                return out
             if str(sign.get("state") or "") == "signed":
                 checks[0].update(ok=True,
                                  detail=f"{len(text_concept)} 字（良定义证明，已签）")
@@ -323,6 +352,33 @@ def proof_review_gap(root: str | Path, row: Mapping[str, Any],
                       "要么把证明过程写进 proof_text，要么把这一档降成 heuristic")
         return out
     checks[0].update(ok=True, detail=f"{len(text)} 字")
+    # 2026-12-09（业主「sign then fault 是病态的」）：现行这一版的签若被更晚的
+    # 站得住 fault 盖过，先报病态 —— 它排在 pending 回退之前：那一路上按 pending
+    # 的 clean 行认签，会把一份被 V 判过「有毛病」的正文读成有凭据。
+    sha_now = _sign_sha(text)
+    try:
+        _scar = dict(verifications.sign_then_fault_scar(root, sha_now))
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成，不许折成「没病态」
+        _scar = {"checked": False, "found": False,
+                 "why": f"签后 fault 没查成（{type(exc).__name__}: {exc}）"}
+    if _scar.get("found") and not _scar.get("checked"):
+        out.update(checked=False, state="sign_then_fault",
+                   blocker="sign_then_fault", scar=dict(_scar),
+                   why=(str(_scar.get("why") or "签后 fault 没查成")
+                        + " ⇒ 凭据没查成（不是「没有签后 fault」）"))
+        checks[1].update(ok=False, detail="签后 fault 这一格没查成")
+        checks[2].update(ok=False, detail="同上")
+        return out
+    if _scar.get("blocker") or _scar.get("already_withdrawn"):
+        out.update(checked=True, state="sign_then_fault", blocker="sign_then_fault",
+                   scar=dict(_scar), sha_matches=False,
+                   why=("病态：签+fault —— " + str(_scar.get("why") or "")))
+        checks[1].update(ok=False, detail=(
+            f"签 `{str((_scar.get('fault') or {}).get('verification_id') or '')}` 早于"
+            f"同 sha 的 fault（签 {_scar.get('sign_at')} < fault "
+            f"{_scar.get('last_fault_at')}）⇒ 那一签已撤回，不算凭据"))
+        checks[2].update(ok=False, detail="签后 fault：这一份正文要改稿重审")
+        return out
     if not S.is_valid_id(sid):
         checks[1]["detail"] = "命题号不是编号形态，查不到台账"
         checks[2]["detail"] = "同上"
@@ -386,7 +442,6 @@ def proof_review_gap(root: str | Path, row: Mapping[str, Any],
     no = proof_no_of(row) if proof_no is None else as_proof_no(proof_no)
     if no < 1:
         no = DEFAULT_PROOF_NO
-    sha_now = _sign_sha(text)
     if not any(proof_no_of(r) == no
                and str(r.get("proof_sha256") or "").strip().lower() == sha_now
                for r in rows):

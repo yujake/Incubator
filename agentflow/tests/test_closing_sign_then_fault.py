@@ -82,6 +82,34 @@ def test_a_sign_then_fault_turns_the_gate_red_with_the_risk_list(tmp_path):
     assert "defect_step=7" in detail, detail
 
 
+def test_b_closing_repairs_the_pair_and_is_idempotent(tmp_path):
+    """收工这一格先自动撤签：`repaired=1` + 留痕；第二次收工 `repaired=0`。"""
+    st, report = _good(tmp_path)
+    _plant_sign_then_fault(st)
+
+    rep = _gate(st, report)
+    got = dict(rep.readings.get("sign_then_fault") or {})
+    assert got.get("repaired") == 1, got
+    repair = dict(got.get("repair") or {})
+    assert repair.get("repaired") == 1 and repair.get("failed") == 0, repair
+    doc = json.loads(VS.sign_path(pathlib.Path(st.root), SIGN_SHA)
+                     .read_text(encoding="utf-8"))
+    assert doc.get("withdrawn") is True, doc
+    assert doc.get("contested") is True, doc
+    assert str(doc.get("withdrawn_reason") or "").startswith("late_fault#"), doc
+    assert any(f.code == "sign_then_fault_repaired" for f in rep.findings), \
+        [f.to_dict() for f in rep.findings]
+    # 病态仍在风险清单里（已撤的签仍进 blockers），交付仍不绿。
+    assert rep.machine_pass is False, rep.to_dict()
+    assert got.get("unrepaired") == 0, got
+
+    again = _gate(st, report)
+    got2 = dict(again.readings.get("sign_then_fault") or {})
+    assert got2.get("repaired") == 0, got2
+    assert int(dict(got2.get("repair") or {}).get("already") or 0) == 1, got2
+    assert got2.get("count") == 1, got2
+
+
 def test_a2_without_the_check_the_same_fixture_is_green_again(tmp_path, monkeypatch):
     """反真空：把这一格摘成空函数 ⇒ 同一个夹具又绿，读数里也没有这一格。"""
     st, report = _good(tmp_path)

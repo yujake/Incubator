@@ -161,6 +161,12 @@ def delivery_reading(root: Any, *, statement_id: str = "", proof_text: str = "",
         return _finish(out, STATE_UNKNOWN,
                        f"签的读数没查成（{got.get('why') or '没有理由'}）"
                        "—— 不许当成「待签」")
+    if state == "sign_then_fault":
+        # 2026-12-09（业主「sign then fault 是病态的」）：既不是「已签」也不是「未签」。
+        # 那一签已被同 sha 更晚的站得住 fault 撤回；按 fault 改稿重审才是出路。
+        return _finish(out, STATE_REJECTED,
+                       "病态：签+fault —— " + str(got.get("why") or "")
+                       + " ⇒ 那一签不算数；按 fault 指到的步号改稿，改完再派 V 重签")
     if state == "signed":
         out["channel"] = CHANNEL_ON_SHELF if sid else CHANNEL_PENDING
         return _finish(out, STATE_SIGNED,
