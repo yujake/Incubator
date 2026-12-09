@@ -6100,9 +6100,9 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
             # （借光），同一句 why 里同时写着"没查成"与"借光不算签"。
             out.update(checked=False, state=BORROWED_UNKNOWN, votes=0,
                        votes_source=(cred["tier"] or "none"),
-                       why=(f"`{cred['path']}` 复算通过，但认签这一格没查成："
-                            f"{match.get('why') or '目标稿路径 / 目标正文 sha 认不出'} "
-                            "⇒ 这一格没查成（不是「借光」、也不是「签了」）"))
+                       why=(f"`{cred['path']}` 复算通过，但认签的目标稿认不出"
+                            "（目标稿路径 / 目标正文 sha 取不到）⇒ 这一格没查成"
+                            "（不是「借光」、也不是「签了」）"))
             out["need"] = int(cred["need"] or out["need"])
             return out
         # ---- 正文回指核对（2026-11-21 RECONFIX2）------------------------------
