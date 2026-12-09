@@ -4062,7 +4062,11 @@ class _Core:
                         (str(r.get("stmt_id") or "") for r in _rows_sl
                          if str(r.get("manuscript_id") or "") == _mid_now), "")
                 _refused_sign = _VS_FROZEN.delivery_reading(
-                    self.store.root, statement_id="", proof_text=_text_now)
+                    self.store.root, statement_id="", proof_text=_text_now,
+                    # 2026-12-09（triage-38 F24/F26）：这一份稿的路径就在手上
+                    # （`_rel_now` 是冻结的那一份）；不交给认签判据 ⇒ 目标稿认不出
+                    # ⇒ 读成"没查成"（旧读数是 borrowed），签与交差两格都错。
+                    manuscript_paths=((_rel_now,) if _rel_now else ()))
                 _delivery_frozen = self._delivery_reading(
                     plan,
                     # 2026-11-28（签钉在稿文件上）：这一轮没写成（稿已拿签、只读），
