@@ -16328,6 +16328,14 @@ class AgentLoop:
         if name not in known:
             mapped = short_name_tool_target(raw, known)
             if mapped and mapped != name:
+                # 顶层叫本角色动作时，动作名优先于"短名 ⇒ 同后缀工具"：B 的裸 run 与
+                # ocr.run 共享最后一段，先走别名会把 B.run 派成一次 OCR，而不是给
+                # "走 M 派活"的受控拒。只拦顶层（且这条动作有出口）；子代理那一侧的
+                # own.* 已经在注册表里，走不到这一格。
+                if name == str(raw):
+                    exit_refusal = self._top_level_own_action_refusal(raw)
+                    if exit_refusal is not None:
+                        return name, dict(payload.get("args") or {}), aliased_from, "", exit_refusal
                 name, aliased_from = mapped, raw
         args = dict(payload.get("args") or {})
         # ---- 整个调用信封被多包一层 ⇒ 拆封执行（ENVELOPE，2026-12-02）
