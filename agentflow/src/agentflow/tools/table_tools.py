@@ -3502,12 +3502,20 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
               **({"quote_evidence": quote_reading} if quote_reading else {}))
 
 
+# 2026-12-09（业主已批准「甲」）：能力段从 114 字压到 67 字，判据是
+# `tests/test_tool_face_three_segments.py::test_every_tool_has_three_segments_within_budget`
+# （能力段 <= 100 字）。压掉的两条细节一条都没删，搬到 `id` 的 description：
+# 改字段用 `table.update`（它的参数是 patch）、本工具没有 fields 参数。
+# 能力段只留两条最要紧的语义：删的是整行而不是字段；被 concepts/literature 引用时会被拒并列出引用者。
 @tool(
     "table.delete",
-    "删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。"
-    "要改某几个字段请用 table.update（values=…），它按主键合并；"
-    "本工具没有 fields 参数，传了会被参数门拒。",
-    _obj({"table": _TABLE_PROP, "id": {"type": "string", "description": "要删的行主键"}}, required=("table", "id")),
+    "删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；"
+    "改字段用 table.update。",
+    _obj({"table": _TABLE_PROP, "id": {
+        "type": "string",
+        "description": ("要删的行主键。本工具只删整行，没有 fields 参数（传了会被参数门拒）；"
+                        "要改某几个字段请用 table.update（参数是 patch，按主键合并）。")}},
+         required=("table", "id")),
     side_effect="write_local",
     roles=TOOL_ROLES,
     # 豁免清单成员：data 是布尔标量（是否真的删掉了），声明不出键集合。

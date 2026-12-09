@@ -121,7 +121,7 @@
 | `search.walk_citations` | 由一篇**已登记**的文献走一步引文图：backward 是它引了谁、forward 是谁引了它；候选不带判重标注，登记前先 search.dedup_check。 | `read` | `lit_id` |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；改字段用 table.update。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -266,7 +266,7 @@
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；改字段用 table.update。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -539,7 +539,7 @@
 | `review.scan_document` | 全量机械审校一份稿件（引用/证据等级/否定分类/依赖闭合），每条发现带 evidence | `none` | `doc` |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；改字段用 table.update。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -653,7 +653,7 @@
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；改字段用 table.update。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -799,7 +799,7 @@
 | `program.stop` | 停掉我这一趟起的程序：先给宽限窗口收尾，过窗才真杀，并唤醒正在等它的人。只碰自己起的；已结束幂等、杀不动报 timeout | `write_local` | （无） |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；改字段用 table.update。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
@@ -944,7 +944,7 @@
 | `review.scan_document` | 全量机械审校一份稿件（引用/证据等级/否定分类/依赖闭合），每条发现带 evidence | `none` | `doc` |
 | `table.count` | 统计行数（filter 做等值过滤）。 | `read` | `table` |
 | `table.create` | 新建一行：主键别写（自动分配），字段校验通过才写入。 | `write_local` | `table`、`row` |
-| `table.delete` | 删除一整行（不是删字段）；被引用的 concepts/literature 会被拒绝并列出引用者。要改某几个字段请用 table.update（values=…），它按主键合并；本工具没有 fields 参数，传了会被参数门拒。 | `write_local` | `table`、`id` |
+| `table.delete` | 删除一整行（不是删字段）；被 concepts/literature 引用时会被拒绝并列出引用者；改字段用 table.update。 | `write_local` | `table`、`id` |
 | `table.get` | 按主键取一行；不存在时 ok=True、data=None（meta.found=False）。`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table`、`id` |
 | `table.list` | 列出表行（等值过滤 + 分页）与过滤后总数；`statements` 行另带 route/proof_routes/grade（算不出时说明）。 | `read` | `table` |
 | `table.schema` | 返回 16 张表的字段名/类型/是否必填/默认值，以及全部受控词表。 | `read` | （无） |
