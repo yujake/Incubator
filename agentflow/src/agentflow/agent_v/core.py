@@ -1070,8 +1070,15 @@ def _manuscript_path_membership(*, store: Any, root: Any, statement_id: str,
     - `checked=True, on_path=False` ⇒ 查过了、这一份不在任何路径上；
     - `checked=True, on_path=True` ⇒ 这一份在某条路径上（`path_group` 是第几条）。
 
-    `path_reading` 的 `checked=True` 但带 `problems`（某一路读不全）时，找不到这一份
-    也不算「不在」：把它折成 `checked=False` + `problem`，由调用方 fail-closed。
+    ## 2026-12-09：有任何读数问题就先 fail-closed
+
+    改前只在"找不到这一份"时才看 `path_reading.problems`；若同一批里另一条路径
+    读得出来、而这一份恰好在它上面，就照样 `on_path=True` —— 一条坏掉的逐路径记录
+    被另一条可读路径救活了。那正是 triage-38 #19 的现场：`statements.manuscripts`
+    写成读不懂的形状，签前文件匹配闸一被摘掉，这一格又拿从签行拼出来的路径放行，
+    `bad_manuscript_name` 永远走不到。现在先看 `problems`：只要逐路径记录里有任何
+    一条读不出来，这一格就是"没查成"（`checked=False` + `problem`），不拿找到的
+    那一条当"查过了"。
     """
     out: dict[str, Any] = {"checked": False, "on_path": False, "count": 0,
                            "path_group": 0, "manuscript": "", "problem": "",
@@ -1087,6 +1094,11 @@ def _manuscript_path_membership(*, store: Any, root: Any, statement_id: str,
     if not got.get("checked"):
         out["problem"] = str(got.get("why") or "没有读数")
         return out
+    problems = [str(x) for x in (got.get("problems") or ()) if str(x).strip()]
+    if problems:
+        out.update(checked=False,
+                   problem=("只读出一部分：" + "；".join(problems)))
+        return out
     out["checked"] = True
     want_mid = str(manuscript_id or "").strip()
     want_rel = str(manuscript or "").strip().replace("\\", "/")
@@ -1100,11 +1112,6 @@ def _manuscript_path_membership(*, store: Any, root: Any, statement_id: str,
                        why=(f"稿号 {want_mid or '?'} 在第 {group} 条逐路径记录上"
                             + (f"（`{rel}`）" if rel else "")))
             return out
-    problems = [str(x) for x in (got.get("problems") or ()) if str(x).strip()]
-    if problems:
-        out.update(checked=False,
-                   problem=("只读出一部分：" + "；".join(problems)))
-        return out
     out["why"] = (f"这条命题有 {out['count']} 条逐路径记录，这一份"
                   f"（{want_mid or want_rel or '没有稿号'}）不在其中")
     return out

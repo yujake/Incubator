@@ -278,6 +278,84 @@ def _concept_refuses_manuscript(*, kind: Any, proof_manuscript: Any,
     return not bool(signed)
 
 
+def _plain_text_manuscript_refusal(*, proof_manuscript: Any,
+                                   manuscript_text: Any,
+                                   manuscript_path: Any) -> dict | None:
+    """纯文本登记（`proof_manuscript` 收的是正文、而没有任何稿路径）⇒ 受控拒读数。
+
+    2026-12-09 业主裁定：不准纯文本登记，必须要稿。认签的键是（稿路径, 正文 sha），
+    "只交正文"的登记认不到覆盖这一版正文的签 —— 改前它会一路走到认签失败、报
+    `proof_without_v_sign` / `proof_sha_mismatch`，诊断不清。现在在登记入口处受控拒，
+    一个字节都不写，并逐字点名"必须给定一份稿（稿路径），正文必须与那份稿一致"。
+
+    返回 `None` = 不是这一档（放行，交给下游既有判据）；否则是一份 `_refuse` 读数。
+
+    三态：`proof_manuscript` 空 ⇒ 这一档不适用（"根本没给稿"由既有
+    `proof_manuscript_required` 那一支说）；`proof_manuscript` 是路径 / 已由携带单
+    认到稿路径 ⇒ `manuscript_path` 非空，不适用；带 `## 证明` 那一节的手稿形态
+    也不在这一档（那是"把一份稿的内容递进来"，既有参数面一直这么收；这一档挡的是
+    "一段正文"）。剩下的就是"正文在、稿路径没有、而且它连 `## 证明` 都没有" ——
+    B 拿不出可签的正文载体，必须让调用方先把稿落成文件再给路径。
+    """
+    received = str(proof_manuscript or "")
+    if not received.strip():
+        return None
+    if not str(manuscript_text or "").strip():
+        return None
+    if str(manuscript_path or "").strip():
+        return None
+    from .. import depsection as _DS
+
+    if str(_DS.proof_body_reading(str(manuscript_text)).get("state") or "") == "present":
+        # 带 `## 证明` 那一节 ⇒ 这是手稿内容（既有参数面允许的形态），不是"一段正文"。
+        return None
+    return _refuse(
+        "proof_manuscript_path_required",
+        ("这一笔是纯文本登记：`proof_manuscript` 收到的是一段正文（连 `## 证明` 那一节"
+         "都没有），而不是一份稿的工作区相对路径；也没有别的来源能把它落成某一份稿 ⇒ "
+         "整笔不写（盘上一个字节都不落）。业主口径（2026-12-09）：不准纯文本登记，"
+         "必须要稿 —— 这一笔必须给定一份稿（稿路径），正文必须与那份稿一致：签按"
+         "（稿路径, 正文 sha）认，没有稿路径的正文认不到签。可照抄的做法：① 先落稿："
+         "用 `fs.write` 按三节（`## 命题` / `## 证明` / `## 依赖`）写到 "
+         "`manuscripts/F/f-proof-<稿号>.md`（B 的改写稿是 "
+         "`manuscripts/B/b-proof-<B稿号>.md`）；在册命题也可以直接用 "
+         "`own.land_manuscript` 落稿（只写文件、不写台账）。② 再带 "
+         "`proof_manuscript=\"<那份稿的工作区相对路径>\"` 重交这一笔登记 —— 正文与那份稿"
+         "的 `## 证明` 必须逐字一致。"),
+        proof_manuscript_received=received[:200],
+        manuscript_path_required=True,
+        manuscript_landed=False)
+
+
+def _foreign_manuscript_refusal(*, stmt_id: Any, foreign_path: Any,
+                                manuscript_source: Any = "") -> dict:
+    """别条命题的稿 ⇒ 受控拒读数（唯一拼法；`manuscript_owner_mismatch`）。
+
+    2026-12-09：foreign 的稿路径不许再"置空路径后照收" —— 那会让这一笔在没有目标稿
+    的情况下继续认签（签的目标稿由行上记录兜底），读数上一切正常。现在 foreign 的
+    稿路径无论有没有带正文都整笔拒、一个字节不写。foreign 的"正文"没有路径（调用方
+    贴进来的一段手稿内容）时不走这一支的路径置空：不带正文时仍按旧口径拒，带正文时
+    按正文优先处理，只在读数里记 `manuscript_owner_ok=False`。
+    """
+    from .. import vsigns as _VS
+
+    rel = str(foreign_path or "").strip().replace("\\", "/")
+    named = str(_VS.manuscript_id_of(rel) or "").strip()
+    return _refuse(
+        "manuscript_owner_mismatch",
+        (f"这份稿的稿号是 {named or '（认不出）'}，不是 stmt:{stmt_id} 这一条的稿 —— "
+         "它不是这条命题自己的稿（按证明正文里的引用 / 携带单 / 兜底读盘找到的，"
+         "或调用方点名递来的）。拿它给这一条登记正文 / 依赖面，等于把别条命题的稿与"
+         "依赖记到这条头上 ⇒ 整笔不写（盘上一个字节都不落）。改法：交这一条命题自己"
+         "的稿 —— `proof_manuscript=<这条命题的稿路径>`（工作区相对、按号命名 "
+         "`manuscripts/<角色>/{f,e,b}-proof-<号>.md`）；如果递来的这份确实是另一条命题"
+         "的稿，请用那一条的 `statement_id` 重送（或先让 B 把它收录进那一行）。"),
+        manuscript_source=str(manuscript_source or ""),
+        manuscript_path=rel,
+        manuscript_owner=named,
+        stmt_id=str(stmt_id or ""))
+
+
 def _concept_manuscript_sign_reading(store: Any, *, proof_manuscript: Any
                                      ) -> dict[str, Any]:
     """这一份稿是不是已经由 V 签在一条在册概念行上（纯读；判据只调 `sign_reading`）。
@@ -4590,6 +4668,36 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: 形态就是真机那次"四个入口都不收"。
         carries_write = self._carries_canonical_write(
             proof_text=proof_text, proofs_listed=proofs_listed, row=redelivery)
+        # ---- foreign 的稿路径：整笔拒（2026-12-09） ----------------------
+        #
+        # 改前只有"不带正文"那一档拒（`not carries_write`）；带正文时 foreign 的稿
+        # 只是把 `manuscript_path` 置空后照收 —— 于是这一笔在没有目标稿的情况下继续
+        # 认签，目标稿由行上记录兜底，读数上一切正常。业主口径：不许静默收下。
+        # 现在只要 foreign 的稿有真实路径（调用方递来的指针 / 携带单 / 兜底读盘），
+        # 无论有没有带正文都整笔拒、一个字节不写；foreign 的"正文"没有路径、也不构成
+        # "这一条的稿"（读数里 `manuscript_owner_ok=False` 保留），带正文时按正文优先
+        # 的旧口径处理，不带正文时仍按原来的 `manuscript_owner_mismatch` 拒（b2 现场）。
+        if manuscript_foreign and (str(manuscript_path or "").strip()
+                                   or not carries_write):
+            _foreign_refused = _foreign_manuscript_refusal(
+                stmt_id=stmt_id_now,
+                foreign_path=(str(manuscript_carried.get("path") or "")
+                              or str(manuscript_probe.get("path") or "")
+                              or str(manuscript_path or "")),
+                manuscript_source=manuscript_source)
+            if _foreign_refused is not None:
+                return _foreign_refused
+        # ---- 纯文本登记：必须给定一份稿（稿路径，2026-12-09 业主裁定）-----
+        #
+        # 位置在 foreign 之后、任何写盘 / 认签之前：`proof_manuscript` 收的是正文而
+        # 这一笔没有任何稿路径可落 ⇒ 整笔拒（`proof_manuscript_path_required`）。
+        # 下游才报的 `proof_without_v_sign` / `proof_sha_mismatch` 分不清"没签"与
+        # "根本没给稿"；这一档必须先说清。
+        _plain_text_refused = _plain_text_manuscript_refusal(
+            proof_manuscript=proof_manuscript, manuscript_text=manuscript_text,
+            manuscript_path=manuscript_path)
+        if _plain_text_refused is not None:
+            return _plain_text_refused
         # ---- 路径号不在这里分配（归秘书） -------------------------------
         #
         # 这里不设分配点（① 指针支 `_pointer_path_reading`、② 逐份 inline
@@ -4643,25 +4751,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 manuscript_path = str(b_manuscript.get("path") or "")
                 manuscript_probe = {"checked": True, "source": _DS.SOURCE_DISK,
                                     "path": manuscript_path, "matched_by": "b_manuscript"}
-        if manuscript_foreign and not carries_write:
-            foreign_path = (str(manuscript_carried.get("path") or "")
-                            or str(manuscript_probe.get("path") or ""))
-            from .. import vsigns as _VS_OWN
-
-            _foreign_named = str(_VS_OWN.manuscript_id_of(foreign_path) or "").strip()
-            return _refuse(
-                "manuscript_owner_mismatch",
-                (f"这份稿的稿号是 {_foreign_named or '（认不出）'}，不是 stmt:{stmt_id_now} "
-                 "这一条的稿 —— 它是按证明正文里的引用 / 携带单找到的，不是这条命题的稿。"
-                 "拿它给这一条登记依赖面等于把别条命题的依赖记到这条头上，整笔不写。"
-                 "要登记这一条的依赖面，请交这条命题自己的稿 —— 必须用 "
-                 "`proof_manuscript` 把这条命题的手稿直接递进来（在册也要给稿；"
-                 "内联正文现在过不了 V）；要改这一条的正文，请把 `proof_text` "
-                 "一起交上来（那一笔走 canonical 覆盖，旧正文进 `proof_history`）。"),
-                manuscript_source=manuscript_source,
-                manuscript_path=foreign_path,
-                manuscript_owner=_foreign_named,
-                stmt_id=stmt_id_now)
+        #: foreign 的稿已在上面（`carries_write` 判完之后）整笔受控拒 —— 走到这里的
+        #: `manuscript_foreign` 必为 False；留着这个条件只为与既有注释同形，不放行任何档。
         #: 这一份稿是不是 F 的秘书洗过的那一版（B 读到的必须是
         #: "秘书洗过"的版本，读数带 `manuscript_washed=true`）。那一行元信息由
         #: `agent_f` 在洗完之后盖进正文（`depsection.mark_washed`），跟着文件走 ——
@@ -4718,20 +4809,10 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: 不落边 —— 它的"依赖面"是别人的，落过来就是把别人的依据记到这条命题头上。
         #: 跳过之后也不进下面那条"交不出手稿"的拒绝：那一档拒的是"这一笔没有任何稿"，
         #: 而这里是"有一份稿、但不是这条命题的" —— 后者已经在上面的
-        #: `manuscript_owner_mismatch` 那一支里分过档（带了正文 ⇒ 正文照写、这份稿不用；
-        #: 没带正文 ⇒ 整笔拒并点名稿的主家）。
-        #
-        # 2026-12-09：上面那句"这份稿不用"改前只做到了依赖段 —— `manuscript_path`
-        # 仍被交给挂稿与认签，于是别条命题的稿被记进 `manuscripts[no]`、它的签成了
-        # 第 3 位（000032 / 000065 的现场）。现在 foreign ⇒ 路径与来源一并置空：
-        # 这一笔不再把那份稿登记成这一条的稿，认签也就没有"目标稿"可比（判不了 ⇒
-        # 走 `_apply_review_to_bits` 的三态，不拿签自己的路径当目标）。读数里留原路径。
-        foreign_manuscript_path = ""
-        if manuscript_foreign:
-            foreign_manuscript_path = str(manuscript_path or "")
-            manuscript_path = ""
-            manuscript_source = _DS.SOURCE_NONE
-        if manuscript_text.strip() and not manuscript_foreign:
+        #: `manuscript_owner_mismatch` 那一支（见上面 `carries_write` 之后）现在对
+        #: foreign 一律整笔拒 —— 走到这里的 `manuscript_foreign` 必为 False。下面这几
+        #: 处条件保留原形（它们只服务"这一份稿是不是本行的"的读数），不再承担放行。
+        if manuscript_text.strip():
             manuscript = _DS.parse_dependency_section(manuscript_text)
             # 引用只在"证明正文"那一节里数（手稿开头的元信息不是引用）。
             # 普通数值手稿没有 `## 证明` 节：整份稿里的别的内容（审查意见 / 后续计划）
@@ -4917,12 +4998,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             from .. import vsigns as _VS_OWN_READ
 
             base["manuscript_owner"] = str(
-                _VS_OWN_READ.manuscript_id_of(
-                    str(foreign_manuscript_path or manuscript_path or "")) or "")
+                _VS_OWN_READ.manuscript_id_of(str(manuscript_path or "")) or "")
             base["manuscript_owner_ok"] = not manuscript_foreign
             if manuscript_foreign:
-                # 别条命题的稿：路径已经置空（不再挂给这一条），原路径留在这里可点开核对。
-                base["manuscript_foreign"] = str(foreign_manuscript_path or "")
+                # foreign 的"正文"没有路径：不改写任何一行的稿记录，只在读数里点名。
+                base["manuscript_foreign"] = str(manuscript_path or "")
             if manuscript_probe:
                 base["manuscript_probe"] = dict(manuscript_probe)
             if manuscript_carried:
