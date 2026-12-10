@@ -4908,3 +4908,32 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 未变（15 格）。
 
 本笔 = p371
+
+#: p371 → p372（2026-12-10）：M 的手册补一句「修订要 reuse 原作者那一支实例」
+
+业主批注（逐字）：「改一份已经由某个子代理产出的稿，要用 `reuse=<那个实例的名册名>`
+把同一实例叫回来改；另派一个新实例去改别人的稿会被归属闸拒（`row_not_yours`）」。
+产品行为本来就是对的（G 的 `revise` 有行级归属：别人的稿不归我改），缺的是 M 这一侧的
+教法 —— 它会另派一个新的 G 去改前一个 G 的稿，然后读到受控拒。
+
+- 改动（模型面）：`agent_skills.py` 的 M 手册 `失败-三档分类并据此改派` 的「三档」第 1 条
+  （技术性失败）末尾补一句一般化教法：改一份已经由某个子代理产出的稿，要用
+  `reuse=<那个实例的名册名>` 把同一实例叫回来改；另派一个新实例去改别人的稿会被
+  归属闸拒（`row_not_yours`）。不带任务名 / 题号 / 名册名的具体例子（R6）。
+- 不变：`specs/m.py` 一个字没动（政策面，且在 FC-27 禁改区；这一句是操作习惯，落手册）；
+  skill 的 `actions` / `tools` 两格与其余正文一格未动；归属闸本身的判据（`row_not_yours`、
+  身份键 = `instance_code`）没有改。
+- 连带机械动作：`PROMPT_VERSION` p371 → p372；`_FROZEN_PROMPT_DIGESTS` 只换 M 那一格
+  （版本行在摘要口径里已归一为 `<PROMPT_VERSION>`，其余十格逐字不变），
+  `_FROZEN_PROMPT_VERSION` 抬到 p372，由 `python scripts/recompute_prompt_digests.py
+  --write` 写回；两份 golden 官方 `--write` 重冻（agent 面 = 十一格版本行各一行 + M 的
+  SKILLS_INDEX 多一句；`tests/fixtures/f_prompt_literals.json` 仍 3638 条，记 p372 与
+  新的 `model_surface`）；`tests/test_fix27_gate_criteria.py` 的 `FROZEN_PINS` 按现值重钉；
+  `tests/test_prompt_stability.py` 的 `_VOLATILE_FACT_SETS` 追加 p372 一格（键集未变，15 格）；
+  warm 两档按 p372 重落。
+- 边界：只改 M 手册一句与版本三件套；不动 `specs/m.py`、不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p372

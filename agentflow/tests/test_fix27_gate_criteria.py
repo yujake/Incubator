@@ -83,10 +83,15 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: （3636 → 3638 条：`83ccae35` 在 F 写路的返回 dict 里加了 `instance_code` 与一个
 #: 空串缺省，渲染面逐角色没变 ⇒ `reason=not_model_facing`，版本仍 p371），
 #: 这一格的 pin 按现值重钉（其余七份未动）。
+#: 2026-12-10 p372：M 的手册补一句「修订要 reuse 原作者那一支实例」⇒ 官方 `--write`
+#: 重冻两份：（a）`tests/fixtures/f_prompt_literals.json` 仍 3638 条，记 p372 与新
+#: `model_surface`（`reason=version_bumped`）；（b）`tests/golden/agent_surface_snapshot.json`
+#: 十一格版本行各一行 + M 的 SKILLS_INDEX 多一句。这两格的 pin 按现值重钉
+#: （其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796865973980636600,
-            "4d314b5c83e7ae47309d2a26ef0002c3e20baa047b0403da06b3c921f55e0fe7"),
+            1796882786524612900,
+            "c7c7f98737a804956182cfe7fcca7e80dcb9ba7178ce2881eab08ecb4001e687"),
     "tests/golden/tool_surface_snapshot.json": (
             1796865966932109500,
             "671c6f9f6a819397e2d87722349d7a32d4a468dcc96ec752841a8100cb9d3296"),
@@ -94,8 +99,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796866128893870000,
         "9a50d18119dcf6dbad3d24587820f253ff705583ad9540f3396620df7b3a4e32"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796877662736590200,
-        "7525b33389fb5e2881b9622dcadfe897ade1fd6db81c839e6e63e3cd26b23b38"),
+        1796882798205558700,
+        "5976e00a8afb3f5e2b3de2ba10ad1c03cd449e215ef6ccf664f95a9468910362"),
     "tests/test_agent_surface_snapshot.py": (
         1792851454293233900,
         "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),

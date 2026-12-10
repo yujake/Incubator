@@ -2038,6 +2038,13 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "「哪一趟写的」记录格；只改 F 的运行时读数与拒信，不在 system 面；"
              "facts 键集仍 15 格、count / keys_sha256 与上一格同值"
              "（PS.volatile_facts_digest() 现算，不手抄）"},
+     {"version": "p372", "count": 15,
+      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+      "note": "抬版本 p372（2026-12-10）：M 的手册补一句「改一份已经由某个子代理"
+              "产出的稿要用 reuse=<那个实例的名册名> 把同一实例叫回来；另派一个新"
+              "实例去改别人的稿会被归属闸拒（row_not_yours）」；只改 M 的 SKILLS_INDEX "
+              "一段（操作习惯进手册，specs/m.py 未动）；facts 键集仍 15 格、count / "
+              "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:
