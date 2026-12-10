@@ -292,17 +292,19 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
         str(manuscript or producer_path or object_path or ""),
         producer_code=producer_code, roster_role=roster_role,
         producer_name=producer_name))
-    # ---- 审者（V）的绝对编码（2026-12-09）------------------------------------
+    # ---- 审者（V）的实例级绝对编码（2026-12-10）------------------------------
     #
-    # `verifier` 只是展示名（`agent-V` / `agent-V-V2`）；判「这一签是不是本 task 的」
-    # 要用台账号。有 store 就现读（`identity.absolute_identity` 的唯一入口），读不到
-    # 就不写这一格 —— 不拿 verifier 字符串顶替编码。
+    # `verifier` 只是展示名；`reviewer_instance_code` 是身份（名册项出生号，
+    # 同一实例跨 summon 不变），`reviewer_task_id` 只作"哪一趟审的"记录格。
+    # 有 store 就现读；读不到实例码就不写身份格 —— 不拿 verifier / 动作号顶替。
     try:
         from . import ownership as _OWN
 
         _rev = _OWN.cells(store, "V")
-        if _rev.get("code"):
-            row["reviewer_task_id"] = str(_rev["code"])
+        if _rev.get("instance_code"):
+            row["reviewer_instance_code"] = str(_rev["instance_code"])
+        if _rev.get("task_code"):
+            row["reviewer_task_id"] = str(_rev["task_code"])
     except Exception:  # noqa: BLE001 —— 身份入口坏了只少一格读数，不改这一行落盘
         pass
     if str(review_scope or "").strip():

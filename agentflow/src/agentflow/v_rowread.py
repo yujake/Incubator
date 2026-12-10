@@ -534,9 +534,10 @@ def bit3_payload(row: Mapping[str, Any], *, streak: Any = None) -> dict[str, Any
             "findings": list(row.get("findings") or []),
             "proof_no": proof_no_of(row),
             "proof_sha256": str(row.get("proof_sha256") or ""),
-            #: 2026-12-09（业主「凡是要识别产物归属哪个实例的地方都要用绝对编码」）：
-            #: 三格绝对编码/载体，回答「谁审的、审的是哪一份稿、稿是谁写的」——
-            #: `verifier` 是展示名，两个 `*_task_id` 才是判据键。
+            #: 2026-12-10（实例级绝对编码）：`verifier` 是展示名；
+            #: `reviewer_instance_code` 是身份（名册项出生号），`reviewer_task_id`
+            #: 只是"哪一趟审的"记录格。
+            "reviewer_instance_code": str(row.get("reviewer_instance_code") or ""),
             "reviewer_task_id": str(row.get("reviewer_task_id") or ""),
             "writer_task_id": str(row.get("producer_code") or ""),
             "manuscript": str(row.get("manuscript") or ""),

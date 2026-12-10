@@ -325,10 +325,12 @@ def test_claim_the_same_instance_across_two_actions_is_mine_and_old_rows_unknown
 
 # ============================================================ ③ 审校归属
 class _Loop:
-    def __init__(self, store: Store) -> None:
+    def __init__(self, store: Store, *, task_id: str = "t-000500",
+                 instance: str = "H1") -> None:
         self.store = store
         self.role = "H"
-        self.my_task_id = "t-000500"
+        self.my_task_id = task_id
+        self.instance = instance
 
 
 def _doc(store: Store, doc_id: str = "0000") -> dict[str, Any]:
@@ -360,7 +362,7 @@ def _review_step(doc_id: str, verdict: str, revision_hash: str) -> Any:
 
 
 def test_review_positive_writes_reviewer_task_id(tmp_path: pathlib.Path) -> None:
-    """正控：`review.report` 与 open finding 两条写回都落本趟台账号。"""
+    """正控：`review.report` 与 open finding 两条写回都落身份格 + 记录格。"""
     store = _ws(tmp_path)
     _doc(store)
     loop = _Loop(store)
@@ -372,6 +374,8 @@ def test_review_positive_writes_reviewer_task_id(tmp_path: pathlib.Path) -> None
     assert "已回写" in note, note
     row = _doc_now(store)
     assert row["reviewed_by"] == "agent-H", row
+    # 顶层 H（没有父）：出生号 = 本趟动作号，身份格因此与记录格同值。
+    assert row["reviewer_instance_code"] == "t-000500", row
     assert row["reviewer_task_id"] == "t-000500", row
 
     # open findings 那一支（`_stamp_open_finding_axis`）也写同一个绝对编码。
@@ -385,6 +389,7 @@ def test_review_positive_writes_reviewer_task_id(tmp_path: pathlib.Path) -> None
         }, note="fixture")
     note2 = AL._stamp_open_finding_axis(loop)
     assert "open finding" in note2, note2
+    assert _doc_now(store)["reviewer_instance_code"] == "t-000500", _doc_now(store)
     assert _doc_now(store)["reviewer_task_id"] == "t-000500", _doc_now(store)
 
 
@@ -424,3 +429,90 @@ def test_review_anti_vacuum_without_the_code_is_unknown(tmp_path: pathlib.Path) 
     assert got["checked"] is True, got
     assert got["code"] == "" and got["source"] == "", got
     assert "没有绝对编码" in str(got["why"]), got
+
+
+# ============================================================ ③b 审校身份（2026-12-10）
+def _h_instance(store: Store, *, parent: str, name: str, task_id: str,
+                reuse: str = "") -> None:
+    """一条 H 任务行 + 名册项（父 = `parent`，名 = `name`）。"""
+    with store.tx("tasks", actor="fixture") as tx:
+        tx.upsert("tasks", {
+            "task_id": task_id, "role": "H", "action": "review_report",
+            "called_by": "D", "parent_task_id": parent, "depth": 2,
+            "input_key": f"h@{task_id}", "status": "running", "outcome": None,
+            "refusal_reason": None, "instance": name, "detail": "夹具：H 实例",
+            "error": None, "started_at": AT, "ended_at": None, "tokens": 0,
+            "usd": 0.0, "artifacts": [], "inputs": [],
+        }, note="fixture:h-instance")
+    from agentflow import secretary as SEC
+
+    SEC.Secretary("D", root=store.root, store=store).roster_add(
+        owner=parent, role="H", task_id=task_id, brief=name, reuse=reuse)
+
+
+def _review_once(loop: _Loop, store: Store, doc_id: str) -> str:
+    row = _doc_now(store, doc_id)
+    return AL._write_report_axis(
+        loop, {"doc_id": doc_id, "verdict": "rejected",
+               "revision_hash": CA.revision_hash(row)}, run_started="")
+
+
+def test_review_the_same_instance_across_two_actions_keeps_one_identity(
+        tmp_path: pathlib.Path) -> None:
+    """正控：同一 H 实例审了两趟（两个动作号）⇒ 身份码相同、记录格不同。"""
+    store = _ws(tmp_path)
+    _doc(store, "0000")
+    _doc(store, "0001")
+    _h_instance(store, parent="t-000900", name="H1", task_id="t-000901")
+    _h_instance(store, parent="t-000900", name="H1", task_id="t-000902",
+                reuse="H1")
+    one = _Loop(store, task_id="t-000901", instance="H1")
+    two = _Loop(store, task_id="t-000902", instance="H1")
+    assert "已回写" in _review_once(one, store, "0000"), _doc_now(store, "0000")
+    assert "已回写" in _review_once(two, store, "0001"), _doc_now(store, "0001")
+
+    first, second = _doc_now(store, "0000"), _doc_now(store, "0001")
+    assert first["reviewer_instance_code"] == second["reviewer_instance_code"] == "t-000901", (
+        first.get("reviewer_instance_code"), second.get("reviewer_instance_code"))
+    assert first["reviewer_task_id"] == "t-000901", first
+    assert second["reviewer_task_id"] == "t-000902", second
+    assert OWN.row_cells(first)["code"] == OWN.row_cells(second)["code"] == "t-000901"
+
+
+def test_review_same_display_name_two_instances_have_different_codes(
+        tmp_path: pathlib.Path) -> None:
+    """同名（都是 H1）不同实例（不同父）⇒ 身份码不同、不互认。"""
+    store = _ws(tmp_path)
+    _doc(store, "0000")
+    _doc(store, "0001")
+    _h_instance(store, parent="t-000910", name="H1", task_id="t-000911")
+    _h_instance(store, parent="t-000920", name="H1", task_id="t-000921")
+    _review_once(_Loop(store, task_id="t-000911", instance="H1"), store, "0000")
+    _review_once(_Loop(store, task_id="t-000921", instance="H1"), store, "0001")
+    first, second = _doc_now(store, "0000"), _doc_now(store, "0001")
+    assert first["reviewed_by"] == second["reviewed_by"] == "agent-H", (first, second)
+    assert first["reviewer_instance_code"] == "t-000911", first
+    assert second["reviewer_instance_code"] == "t-000921", second
+    assert ID.same_task(first["reviewer_instance_code"],
+                        second["reviewer_instance_code"]) == "foreign"
+
+
+def test_review_anti_vacuum_switching_the_identity_back_to_the_task_turns_it_red(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """反真空（真跑）：身份格换回 `reviewer_task_id` ⇒ 同一实例两趟读成两个审者。"""
+    store = _ws(tmp_path)
+    _doc(store, "0000")
+    _doc(store, "0001")
+    _h_instance(store, parent="t-000900", name="H1", task_id="t-000901")
+    _h_instance(store, parent="t-000900", name="H1", task_id="t-000902",
+                reuse="H1")
+
+    monkeypatch.setattr(AL, "_reviewer_codes",
+                        lambda loop: (str(loop.my_task_id), str(loop.my_task_id)))
+    _review_once(_Loop(store, task_id="t-000901", instance="H1"), store, "0000")
+    _review_once(_Loop(store, task_id="t-000902", instance="H1"), store, "0001")
+    first, second = _doc_now(store, "0000"), _doc_now(store, "0001")
+    assert first["reviewer_instance_code"] == "t-000901", first
+    assert second["reviewer_instance_code"] == "t-000902", second
+    # ① 的正控在这一档必红：同一实例两趟的身份码不同了。
+    assert first["reviewer_instance_code"] != second["reviewer_instance_code"]

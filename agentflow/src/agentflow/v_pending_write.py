@@ -246,13 +246,21 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
                                    producer_code=producer_code,
                                    producer_name=producer_name,
                                    roster_role=roster_role))
-        # ---- 审者（V）的绝对编码（2026-12-09，与在册那一支同一格）--------------
+        # ---- 审者（V）的实例级绝对编码（2026-12-10，与在册那一支同一格）----------
         try:
             from . import ownership as _OWN
 
-            _rev = _OWN.cells(None, "V")
-            if _rev.get("code"):
-                row["reviewer_task_id"] = str(_rev["code"])
+            _st = None
+            try:
+                from .store import Store as _Store
+                _st = _Store(str(root))
+            except Exception:  # noqa: BLE001 —— 没有台账也能写记录格
+                _st = None
+            _rev = _OWN.cells(_st, "V")
+            if _rev.get("instance_code"):
+                row["reviewer_instance_code"] = str(_rev["instance_code"])
+            if _rev.get("task_code"):
+                row["reviewer_task_id"] = str(_rev["task_code"])
         except Exception:  # noqa: BLE001 —— 身份入口坏了只少一格读数
             pass
         if str(checked.get("verdict_raw") or "").strip():

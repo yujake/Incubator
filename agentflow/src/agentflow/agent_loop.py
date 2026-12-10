@@ -7097,18 +7097,37 @@ def dispatch_arg_refusal(name: str, args: Mapping[str, Any],
     }
 
 
-def _reviewer_task_code(loop: Any) -> str:
-    """这一趟审校者的绝对编码（`documents.reviewer_task_id` 的唯一来源）。
+def _reviewer_codes(loop: Any) -> tuple[str, str]:
+    """这一趟审校者的 `(instance_code, task_code)`（审核轴两格的唯一来源）。
 
-    2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
-    `reviewed_by` 是角色 / 实例展示名（`agent-H`），两个父各自名下的第二个 H 会逐字
-    相同；判"这一版是谁审的"只认本趟台账号。读不到号（直调 / 夹具）⇒ 空串，
-    写侧不落 `reviewer_task_id`，读侧按 unknown 处置，不拿 `reviewed_by` 兜底。
+    2026-12-10 业主口径「口径中所有说绝对编码的地方都不是任务号，而应该是实例级
+    绝对编码」：`reviewer_instance_code` 是身份（名册项出生号，同一实例跨 summon
+    不变）；`reviewer_task_id` 只作"哪一趟审的"记录格。`reviewed_by` 仍是展示名。
 
-    FC-27：业主已批准（"凡是要识别产物归属哪个实例的地方都要用绝对编码"）；
-    noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+    读不到实例码（没有 store / 名册读不成）⇒ 空串：写侧不落身份格，读侧按 unknown
+    处置，不拿 `reviewed_by` / 动作号兜底。
+
+    FC-27：业主已批准（"实例级绝对编码，不要用任务号"）；noai_gate 仍报
+    required_approvals=2，本次只满足 1/2（业主 1 名）。
     """
-    return str(getattr(loop, "my_task_id", "") or "").strip()
+    task_code = str(getattr(loop, "my_task_id", "") or "").strip()
+    code = ""
+    try:
+        from . import identity as _ID
+
+        got = _ID.absolute_identity(
+            getattr(loop, "store", None), str(getattr(loop, "role", "") or ""),
+            task_id=task_code or None,
+            instance=str(getattr(loop, "instance", "") or "") or None)
+        code = str(got.get("code") or "").strip()
+    except Exception:  # noqa: BLE001 —— 身份入口坏了只少一格读数
+        code = ""
+    return code, task_code
+
+
+def _reviewer_task_code(loop: Any) -> str:
+    """旧名（只回记录格的动作号）：保留给既有调用点，判据请用 :func:`_reviewer_codes`。"""
+    return _reviewer_codes(loop)[1]
 
 
 def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") -> str:
@@ -7148,9 +7167,13 @@ def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") 
             row["review_verdict"] = axis
             row["reviewed_at"] = S.now_iso()
             row["reviewed_by"] = f"agent-{loop.role}"
-            _review_code = _reviewer_task_code(loop)
+            _review_code, _review_task = _reviewer_codes(loop)
             if _review_code:
-                row["reviewer_task_id"] = _review_code
+                row["reviewer_instance_code"] = _review_code
+            else:
+                row.pop("reviewer_instance_code", None)
+            if _review_task:
+                row["reviewer_task_id"] = _review_task
             else:
                 row.pop("reviewer_task_id", None)
             tx.upsert("documents", row,
@@ -7214,9 +7237,13 @@ def _stamp_open_finding_axis(loop) -> str:
                 row["review_verdict"] = "有毛病"
                 row["reviewed_at"] = str(latest[did])
                 row["reviewed_by"] = f"agent-{loop.role}"
-                _review_code = _reviewer_task_code(loop)
+                _review_code, _review_task = _reviewer_codes(loop)
                 if _review_code:
-                    row["reviewer_task_id"] = _review_code
+                    row["reviewer_instance_code"] = _review_code
+                else:
+                    row.pop("reviewer_instance_code", None)
+                if _review_task:
+                    row["reviewer_task_id"] = _review_task
                 else:
                     row.pop("reviewer_task_id", None)
                 tx.upsert("documents", row,
