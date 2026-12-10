@@ -221,7 +221,28 @@ def test_d_stubbing_the_marker_turns_a_red(tmp_path, monkeypatch):
 
 
 # ============================================================ e/f：路径号
-def _path_fixture(tmp_path):
+def _path_fixture(tmp_path, monkeypatch):
+    """两条已签证明依次收录（本文件量的是路径分配与提交记号）。
+
+    2026-12-11：收录落成那一刻现在会跑一次二阶段自驱（`_settle_registration_duty`，
+    审计 `temp/audit-mabc/REPORT.md` §3.3 B-3），而它会给"有正文还没洗"的命题开一份
+    优化副本 —— 副本按既有设计登记成下一条路径（`manuscripts[N]`）⇒ 路径数会合法地
+    多一条。那不是"路径分配错了"，但会让本文件的 `count == 2` 量到二阶段的副作用。
+    所以这里只把二阶段那一拍打桩成"查过、没有欠账"：本文件量的是分配本身；二阶段
+    在收录这一拍的行为（开稿、回执读数、反真空）由
+    `tests/test_b_stage_two_also_runs_on_ingest.py` 钉着。
+    """
+    from agentflow.agent_b.stage_two import _StageTwoSelfDrive
+
+    monkeypatch.setattr(
+        _StageTwoSelfDrive, "_stage_two_self_drive",
+        lambda self: {"checked": True, "enabled": False, "in_task": False,
+                      "candidates": 0, "debt_count": 0, "debt": [],
+                      "unwashed_count": 0, "unwashed": [], "blank": [],
+                      "blank_count": 0, "proofs_total": 0, "washed_count": 0,
+                      "opened": [], "skipped_open": [], "skipped_no_draft": [],
+                      "refused": [], "next_action": "",
+                      "why": "夹具：本文件不量二阶段（只量路径分配）"})
     st, b = _ws(tmp_path)
     _task(st)
     conftest.seed_statement_row(st, stmt_id=SID, statement_full=PROPOSITION,
@@ -240,8 +261,8 @@ def _path_fixture(tmp_path):
     return st, b, rel1, rel2
 
 
-def test_e_two_different_proofs_get_two_paths(tmp_path):
-    st, _b, _rel1, _rel2 = _path_fixture(tmp_path)
+def test_e_two_different_proofs_get_two_paths(tmp_path, monkeypatch):
+    st, _b, _rel1, _rel2 = _path_fixture(tmp_path, monkeypatch)
     deps = [dict(r) for r in st.rows("dependencies")]
     groups = sorted({int(r.get("path_group") or 1) for r in deps})
     assert groups == [1, 2], deps
@@ -266,8 +287,8 @@ def test_e_two_different_proofs_get_two_paths(tmp_path):
     assert "路径号" not in section, section
 
 
-def test_f_re_ingesting_the_same_proof_does_not_add_a_third_path(tmp_path):
-    st, b, rel1, rel2 = _path_fixture(tmp_path)
+def test_f_re_ingesting_the_same_proof_does_not_add_a_third_path(tmp_path, monkeypatch):
+    st, b, rel1, rel2 = _path_fixture(tmp_path, monkeypatch)
     before = MS.path_reading(st, st.root, statement_id=SID)
     again = _ingest(b, rel2, cells=["proof_text", "dependencies"])
     assert again.get("ok") is True, again
@@ -341,25 +362,25 @@ def _per_path_problems(st: Store) -> list[str]:
     return problems
 
 
-def test_h_both_signed_paths_are_in_the_per_proof_table(tmp_path):
+def test_h_both_signed_paths_are_in_the_per_proof_table(tmp_path, monkeypatch):
     """a) 同一命题的两份已签证明收录后：逐条表有 1 和 2，各自 verdict 对。
 
     改前红：`reviewed_by_proof` 只有 `{1: True}` —— B 收录第 2 份时用 canonical 号
     重放证据（`_ingest_apply_evidence(proof_no=want_no)`），读的是 #p1 的正文；
     而认签按号比又把第 2 条路径读成 `borrowed`（签文件里没有 `proof_no`）。
     """
-    st, _b, _rel1, _rel2 = _path_fixture(tmp_path)
+    st, _b, _rel1, _rel2 = _path_fixture(tmp_path, monkeypatch)
     assert _per_path_problems(st) == [], _per_path_problems(st)
 
 
-def test_i_the_path_number_is_the_same_on_dependencies_and_verifications(tmp_path):
+def test_i_the_path_number_is_the_same_on_dependencies_and_verifications(tmp_path, monkeypatch):
     """b) B 写的 `dependencies.path_group` 与 `verifications` 行同号（同一份证明一个号）。
 
     依赖行的 `used_by`（`stmt:…` / `stmt:…#p2`）与 `path_group` 是同一个号；台账里
     覆盖那一份正文的行也必须是同一个号 —— 三处任一处按 canonical 号写，G 的映射表
     就会把两条路径读成一维。
     """
-    st, _b, _rel1, _rel2 = _path_fixture(tmp_path)
+    st, _b, _rel1, _rel2 = _path_fixture(tmp_path, monkeypatch)
     from agentflow import proofregistry as PR
 
     deps = [dict(r) for r in st.rows("dependencies")]

@@ -577,6 +577,27 @@ class _IngestManuscript:
                            "closed": [], "expired": [], "left": [], "problems": [],
                            "reason": f"待递交义务收口抛了（{type(exc).__name__}: {exc}）"}
         out["d_handoff_settled"] = dict(settle_hand)
+        # ---- 二阶段自驱（2026-12-11，审计 `temp/audit-mabc/REPORT.md` §3.3 B-3）------
+        #
+        # 改前 `_stage_two_self_drive` 只由 `run_once` 的 `_finish` 调（`stage_two.py`），
+        # 而 V 签后的自动唤醒是以"收录"任务、空动作叫 B 的（`obligations.py` 的
+        # `_wake_registrar`）⇒ B 只做 `own.register_statement` 时不算二阶段、不开优化稿
+        # （`stage_two.py` 自己记的真机读数：run_once 19 / register_statement 19 /
+        # open_polish_copy 0）。
+        #
+        # 收录成功这一刻与 `run_once` 的出口是同一件事的两端（"这一批还有哪几条没洗"），
+        # 所以在这里也算一次：读数挂 `stage_two`，该开的稿当场开（幂等，开过的不重开）。
+        # 只在本笔真的落成（ok + 有命题号）之后算 —— 受控拒没有行可读，不许拿拒信
+        # 当"二阶段查过了"；读数自己失败也不许带走这一笔收录。
+        try:
+            out["stage_two"] = self._stage_two_self_drive()
+        except Exception as exc:  # noqa: BLE001 —— 读数失败不许带走这一笔收录
+            out["stage_two"] = {
+                "checked": False, "enabled": False, "in_task": False,
+                "unwashed_count": 0, "unwashed": [], "opened": [],
+                "why": f"二阶段读数没取到（{type(exc).__name__}: {exc}）"
+                       "⇒ 没查成，不是「一条都不欠洗」",
+            }
         return out
 
     def _mark_ingested(self, out: dict, *, rel: str,

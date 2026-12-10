@@ -176,9 +176,11 @@ class BRunResult:
     #: "文件真的不在"与"在另一个基准下"同形。把基准记下来，这两种才分得开。
     #: `run` 汇总时保留第一条非空的（逐篇的来路在 `details[*stage=resolve]`）。
     path_base: str = ""
-    #: 二阶段的自驱读数：`run_once` 每一拍都自己算一次「这一批还有哪几条证明没洗」，
-    #: 并自己把该开的优化稿开出来（`open_optimization_drafts`）。它不等人派 ——
-    #: 第一阶段（快录）与第二阶段（逐个优化）之间没有"等回执"这一跳。
+    #: 二阶段的自驱读数：收录落成那一拍与 `run_once` 每一拍都自己算一次「这一批还有
+    #: 哪几条证明没洗」，并自己把该开的优化稿开出来（`open_optimization_drafts`）。
+    #: 它不等人派 —— 第一阶段（快录）与第二阶段（逐个优化）之间没有"等回执"这一跳。
+    #: 收录落成那一拍的读数由 `ingest_manuscript._settle_registration_duty` 挂上
+    #: （两个收录出口都过那里），不是只有 `run_once` 才有（2026-12-11 审计 B-3）。
     #:
     #: 形状由 `agent_b/stage_two.py::_StageTwoSelfDrive._stage_two_self_drive` 一处给：
     #: `{checked, enabled, in_task, candidates, debt_count, debt, unwashed_count,

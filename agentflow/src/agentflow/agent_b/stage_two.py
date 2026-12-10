@@ -17,6 +17,13 @@
 没做完；同时把「有原稿、还没开过稿」的那几条当场开出来（`open_optimization_drafts`，
 一轮有上限、幂等），B 的下一步就只剩洗与送签。
 
+"一拍"不止 `run_once` 一个出口（2026-12-11，审计 `temp/audit-mabc/REPORT.md` §3.3 B-3）：
+V 签后的自动唤醒是以"收录"任务、空动作叫 B 的，B 只做 `own.register_statement` /
+`own.ingest_manuscript` 就收工 ⇒ 只挂在 `run_once` 上时，最常见的自动唤醒路径永远
+不算二阶段、也不开稿（真机 19/19/0 的第三格就是它）。所以 `_stage_two_self_drive`
+同时由 `ingest_manuscript._settle_registration_duty`（两个收录出口都过那里）在收录
+落成那一刻调一次：与 `run_once` 的出口是同一件事的两端。
+
 它不替模型优化（优化是文本判断，只有 B 自己做）、不替 V 签（签归 V）、也不写
 `statements`：写盘只沿用既有的开稿实现（`open_polish_copy` 的四步），洗与替换仍走
 B 自己的动作。
