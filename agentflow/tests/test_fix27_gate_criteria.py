@@ -283,7 +283,11 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 2026-12-09：归属改按绝对编码新落的两个公开读口（`ownership.row_cells` /
     # `manuscriptids.write_claim_conflicts`）生产侧零读者、测试/注释在读 ⇒ 各补 1 行
     # （wire_or_delete），231 → 233。核对面一格未动。
-    assert len(rows) == 233, len(rows)
+    # 2026-12-10：本批新落的 V 审法 / 趟数模块（`reviewplan.py`，39598f14）有三个公开名
+    # 生产侧零读者 —— `MODES` / `plan_for_manuscript`（wire_or_delete，测试/文档/注释在读）、
+    # `ROW_KEYS`（delete，定义行之外全仓零提及）⇒ 各补 1 行；同时 `SIGNED_TEXT_CELLS`
+    # 已接线 ⇒ 撤那一行（87a03dd0）。233 + 3 − 1 = 235。核对面一格未动。
+    assert len(rows) == 235, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
