@@ -1435,7 +1435,20 @@ _CODE_TRI_UNREADABLE = "unreadable"
 _CODE_WORD_LEGACY = "未记（老行）"
 _CODE_WORD_NOT_RECORDED = "未记（这一档没记）"
 
-#: 证据面里带身份格的栏：`{栏名: 身份格名}`（写侧格名，见 `ownership.IDENTITY_FIELDS`）。
+#: 身份值的两个"出处"格：`code_source`（编码从哪一行算出来）/ `address_source`（地址从
+#: 哪一行算出来）。页面 `Help.tsx` 那句「两格的出处分别写在 code_source 与
+#: address_source 里」数的就是这两格 —— 期望值由 `tests/fixtures/page_number_claims.json`
+#: 现算 `len` 得。它同时是「一张名册项补哪几格」的唯一名单（见 `roster_face` 的补齐循环）。
+_IDENTITY_SOURCE_CELLS: tuple[str, ...] = ("code_source", "address_source")
+
+#: 身份格的词表：有码 / 三种没码。页面 `Artifacts.tsx` 那句「三档都不折成空串」数的
+#: 就是没有码的那三档（老行 / 这一档没记 / 读不成）—— 那一句的期望值由
+#: `tests/fixtures/page_number_claims.json` 现算 `len` 得。加/删一档要同时改这里与
+#: 那一句，以及 `_code_cell_fields` 的分支（三档各有自己的返回值）。
+_CODE_TRI_NO_CODE: tuple[str, ...] = (_CODE_TRI_LEGACY, _CODE_TRI_NOT_RECORDED,
+                                      _CODE_TRI_UNREADABLE)
+
+#: 证据面里带身份格的栏：`{栏名: 身份格名}`（写侧格名，见 `ownership.CODE_KEYS`）。
 #: 栏目不在这一张表里的行没有身份格（命题 / 引文 / 审校发现 / 秘书决定都不是
 #: "某个实例产出的那一行"）。
 _IDENTITY_CELL_COLUMNS: dict[str, str] = {
@@ -5816,6 +5829,12 @@ LOOP_STATE_RUNNING = "running"      # 宿主活着且这一趟还有步落痕（
 LOOP_STATE_INACTIVE = "inactive"    # 宿主活着、但这一趟已无活动（D9 的「未收口」）
 LOOP_STATE_STALE = "stale"          # 登记着、宿主全都不在了（只有这一档说"已不在跑"）
 
+#: 上面三档的名单（阅读顺序：仍在跑 → 未收口 → 已不在跑）。它是页面那句
+#: 「这三档由读数层分开给」（`ui/src/pages/Live.tsx`）数的那个数 —— 这一句的期望值
+#: 由 `tests/fixtures/page_number_claims.json` 现算 `len` 得；加/删一档要同时改这里
+#: 与那一句（否则页面还印旧数）。
+_LOOP_STATES: tuple[str, ...] = (LOOP_STATE_RUNNING, LOOP_STATE_INACTIVE, LOOP_STATE_STALE)
+
 
 def _stale_loops_of(root: Path,
                     running: Sequence[dict[str, Any]]) -> tuple[list[str], str]:
@@ -8220,7 +8239,7 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
     | `run_task_id` / `run_source` / `status` | 「这一趟」是哪个台账号（当前 bind 的地址优先，见 `_roster_this_run`）/ 它从哪一档算出来 / 这一趟的台账状态。三态、停滞、status 取同一件活（D3，2026-12-10：改前 status 取 `tasks[-1]`、state 取名下最活跃那件，会同时印 `state=flying` 与 `status=done`） |
     | `task_found` / `in_flight` | 这一项的活是否都在台账里 / 这一项名下有几件未收口（唯一口径 `boardrows.row_is_open`：板项按 `item_state`、代理行按 `status`——它是台账读数，不是三态） |
     | `state` / `state_reason` | 三态（在飞 / 待机 / 静默 / 未读到），判定只有 `conductor.agent_state` 一处，按「这一趟」取；`state_reason` 是"为什么判成这一格"的那句人话（`unknown` 时必有；这一趟已静默而名下还有开着的行时，它会点名那些行是记账债） |
-    | `stalled` / `stalled_sec` / `stalled_reason` / `last_activity_*` | 疑似停滞（业主第二条，D3 起只按「这一趟」判）：秒数从这一趟的最后活动起算 —— 取 max(最后一条 step 落痕, 会话里最后一条 `llm_call`)。`last_activity_kind` 点名是哪一种（`step` / `llm_call`）；`last_activity_at` 是那个时刻。`state` 仍是 `flying` —— 停滞不改三态，也绝不许因此销号（停滞不等于静默） |
+    | `stalled` / `stalled_sec` / `stalled_reason` / `last_activity_*` | 疑似停滞（业主第二条，D3 起只按「这一趟」判）：秒数从这一趟的最后活动起算 —— 取 max(最后一条 step 落痕 `out/steps/<台账号>.jsonl`（NAMEFIX-B1：一行一步、追加的轨迹，唯一读口 `conductor.step_beats`）, 会话里最后一条 `llm_call`)。`last_activity_kind` 点名是哪一种（`step` / `llm_call`）；`last_activity_at` 是那个时刻。`state` 仍是 `flying` —— 停滞不改三态，也绝不许因此销号（停滞不等于静默） |
     | `inbox` | 这一项名下所有活收到的板项行（见 :func:`_roster_inbox`） |
     | `depth` | 名册链现算：根 = 1（口径写在下面） |
 
@@ -8485,7 +8504,7 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
         # 任务号永远不当归属键（见 `_roster_work_rows`）。
         for item in merged:
             got = ident.get(str(item.get("name") or "")) or {}
-            for key in ("code", "code_source", "address", "address_source"):
+            for key in ("code", "address") + _IDENTITY_SOURCE_CELLS:
                 item[key] = str(got.get(key) or "")
             tasks = item["tasks"]
             if item["code"]:

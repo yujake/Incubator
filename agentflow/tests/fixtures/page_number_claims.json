@@ -237,6 +237,48 @@
         ]
       },
       "why": "四条 = 它紧跟着点名的那四条只读端点，在 readers.ROUTES 里现数；删一条端点时这句话必须跟着变（否则读者去点一条不存在的端点）。"
+    },
+    {
+      "file": "ui/src/pages/Artifacts.tsx",
+      "line": 615,
+      "numeral": "三",
+      "quantifier": "档",
+      "literal": "三档都不折成空串",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.readers",
+        "attr": "_CODE_TRI_NO_CODE",
+        "transform": "len"
+      },
+      "why": "三档 = 身份格「没有码」的那三档（老行 / 这一档没记 / 读不成），真身是 readers._CODE_TRI_NO_CODE（与 _CODE_TRI_RECORDED 合起来是完整词表）；加一档时页面这句与 _code_cell_fields 的分支要一起变。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 400,
+      "numeral": "两",
+      "quantifier": "格",
+      "literal": "两格的出处分别写在",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.readers",
+        "attr": "_IDENTITY_SOURCE_CELLS",
+        "transform": "len"
+      },
+      "why": "两格 = 身份值的两个「出处」格（code_source / address_source），真身是 readers._IDENTITY_SOURCE_CELLS —— 它同时是 roster_face 补齐名册项时那个循环用的名单。"
+    },
+    {
+      "file": "ui/src/pages/Live.tsx",
+      "line": 114,
+      "numeral": "三",
+      "quantifier": "档",
+      "literal": "这三档由读数层分开给",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.webui.readers",
+        "attr": "_LOOP_STATES",
+        "transform": "len"
+      },
+      "why": "三档 = 未收尾循环的三档（仍在跑 / 未收口 / 已不在跑），真身是 readers._LOOP_STATES（D9 的 LOOP_STATE_RUNNING / INACTIVE / STALE）；加一档时页面这句与 live_face 的三个读数要一起变。"
     }
   ]
 }

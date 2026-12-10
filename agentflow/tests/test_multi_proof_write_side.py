@@ -268,8 +268,13 @@ def test_a_proof_text_only_call_needs_a_manuscript_sign(tmp_path):
     # 2026-11-30（P2）：首次落稿也写逐路径稿记录，`manuscriptpaths.record_manuscript`
     # 同时把"记录时那份稿的字节 sha"写在 `manuscript_sha256` 上（信息读数，与
     # `manuscripts` 同键；不是 `schema.Statement` 字段，与 `manuscript_id` 同族）。
+    # 2026-12-10（D6，`0485ef13` 的登记随动）：`created_by` 从"角色级 actor"改成
+    # "实例级绝对编码"，角色级那一份另存 `created_by_role`（`secretary_statement.py` /
+    # `secretary_statement_tx.py` 两个写点在册）—— 与上面几格同族：信息读数，不是
+    # `schema.Statement` 字段，所以从"只差内部留痕"的集合里排除。
     allowed = {"_kind_upgrade", VR.GRADE_RECOMPUTED_KEY, "proof_no", "proof_sha256",
-               "manuscript_id", "manuscripts", "manuscript_family", "manuscript_sha256"}
+               "manuscript_id", "manuscripts", "manuscript_family", "manuscript_sha256",
+               "created_by_role"}
     assert set(row_old) - allowed == set(S.Statement.__dataclass_fields__), sorted(row_old)
     assert set(row_new) - allowed == set(S.Statement.__dataclass_fields__), sorted(row_new)
     for row, store in ((row_old, st_old), (row_new, st_new)):

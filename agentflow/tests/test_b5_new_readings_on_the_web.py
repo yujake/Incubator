@@ -215,15 +215,35 @@ def _machine_page_problems(page: str) -> list[str]:
 
 # ====================================================================== ⑤ 停滞落痕
 def test_stall_trail_names_the_jsonl_trajectory() -> None:
-    """正控（NAMEFIX-B1）：悬停写的是 `.jsonl` 轨迹，不是指针文件。"""
+    """正控（NAMEFIX-B1 + D3）：悬停写的是 `.jsonl` 轨迹，且按「这一趟」的台账号。
+
+    2026-12-10（D3，`00bec37b`）的读数随动：悬停里的号从 `node.task_id`（节点键 =
+    出生号）改成「这一趟」的 `run_task_id`，回退才是 `node.task_id` —— 一个实例接过
+    好几件活时，出生号那份步轨迹早就不是现在的读数了。所以这一条的针跟着换到新变量，
+    并加钉那两件事（先取 `run_task_id`、回退 `task_id`），不是只把字面量换掉；
+    后半段（后端 `roster_face` 的 docstring 必须点名 `out/steps/<台账号>.jsonl` 与
+    `conductor.step_beats`）一个字没动。
+
+    旧针「不是指针文件」也随之撤掉：D3 之后的悬停把 `.jsonl` 路径整个印出来
+    （`取 max(out/steps/<这一趟>.jsonl 最后一行, 会话里最后一条 llm_call)`），读者
+    照着那一行找的就是追加轨迹，不再有"名字叫 steps 而盘上没有步"那种旧形状可误读；
+    那句解释留在源码注释里（`rosterTree.ts` 的 NAMEFIX-B1 段）。撤销针不许顺手放宽
+    别的：`out/steps/` 前缀、`.jsonl` 后缀、`按「这一趟」` 三个字面量都在下面逐条断言。
+    """
     tree = _text(ROSTER_TREE)
 
     def _problems(text: str) -> list[str]:
         out: list[str] = []
-        if "out/steps/${node.task_id}.jsonl" not in text:
-            out.append("rosterTree.ts 的停滞悬停没写 out/steps/<号>.jsonl")
-        if "不是指针文件" not in text:
-            out.append("没有说清它不是指针文件（旧形状）")
+        if "out/steps/${runId}.jsonl" not in text:
+            out.append("rosterTree.ts 的停滞悬停没写 out/steps/<这一趟>.jsonl")
+        if 'typeof node.run_task_id === "string"' not in text:
+            out.append("没有先取「这一趟」的 run_task_id（回退才是节点键）")
+        if 'node.run_task_id !== ""' not in text or "? node.run_task_id" not in text:
+            out.append("run_task_id 的空值没有回退（空号会被拼成一个不存在的路径）")
+        if ": node.task_id" not in text:
+            out.append("没有回退到 node.task_id（老节点没有 run_task_id 那一格）")
+        if "按「这一趟」" not in text:
+            out.append("悬停没写清这一份读数是按「这一趟」算的")
         return out
 
     assert not _problems(tree), _problems(tree)
