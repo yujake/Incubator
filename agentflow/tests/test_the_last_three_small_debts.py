@@ -209,6 +209,7 @@ def test_an_unreadable_proof_number_is_not_folded_and_a_missing_one_still_is_p1(
     sid2 = _register(legacy)
     path = VR.verification_ledger_path(legacy.root, sid2)
     path.parent.mkdir(parents=True, exist_ok=True)
+    need = int(VR.SIGN_STREAK_NEED)
     old_row = {
         "verification_id": "v-0001", "statement_id": sid2, "verifier": "V",
         "verdict": "成立", "defect_step": None, "quote": "", "why": "",
@@ -216,6 +217,13 @@ def test_an_unreadable_proof_number_is_not_folded_and_a_missing_one_still_is_p1(
         "proof_sha256": VR.text_sha(P1), "proof_chars": len(P1),
         "round": 1, "used_faces": [], "submission_id": "",
         "at": "2026-01-01T00:00:00+00:00",
+        # 2026-12-10（业主「是 V 侧根据待审的稿件类型判断该怎么审、审几趟」）：这一条
+        # 量的是"证明号缺失仍按 #p1 认"，不是"计划几趟"。行上的计划三格是本夹具里 V 的
+        # 决定（证明稿、连判 `need` 转）—— 不写它们，读侧会把一行没有计划的签读成
+        # `unreadable`（老行不猜，见 `reviewplan.plan_of_row`），④ 量的就不是证明号了。
+        # 缺 `proof_no` 这一格照旧（下面那一行断言就是它的落脚点）。
+        "manuscript_kind": "proof", "review_mode": "prose_streak",
+        "rounds_planned": need,
         # 2026-11-06（裁定 2）：台账那一行的轴只能来自秘书。这一条量的是"证明号的
         # 读法"，不是"签的门槛" —— 所以给这一行补上秘书那一格（判词是「成立」⇒
         # clean），别让"没有轴 ⇒ 不计票"这条新规则把它顺带判成未签。
@@ -223,7 +231,6 @@ def test_an_unreadable_proof_number_is_not_folded_and_a_missing_one_still_is_p1(
                             "reason": "夹具：秘书判 clean"},
     }
     assert "proof_no" not in old_row, "这一条判的就是「行上没有这一格」"
-    need = int(VR.SIGN_STREAK_NEED)
     path.write_text("".join(
         json.dumps(dict(old_row, verification_id=f"v-000{i}", round=i),
                    ensure_ascii=False) + "\n" for i in range(1, need + 1)),
