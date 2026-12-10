@@ -82,6 +82,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from . import reviewplan
 from .sign_rows import (  # noqa: F401 — 实现在 sign_rows.py
     COUNTED_BY, COUNT_UNIT, DECIDED_BY, LEGACY_SINGLE_ROUND, LEGACY_TAIL,
     MECHANICAL_SOURCE, NON_STANDING_FAULT_KINDS, NOT_REAL_JUDGMENT, SINGLE_ROUND,
@@ -265,6 +266,28 @@ def _find_anchor(rows: Sequence[Mapping[str, Any]], vid: str) -> dict[str, Any] 
 def _is_single_round(row: Mapping[str, Any]) -> bool:
     """这一行是不是"登记在册的单轮会审"（穷举型证据那一档，显式登记过）。"""
     return _text(row, "review_scope") == SINGLE_ROUND
+
+
+def _apply_plan(row: Mapping[str, Any], out: dict[str, Any],
+                fallback: Any) -> int:
+    """把锚点行上 V 记的计划写进读数，返回这一签该数的门槛。
+
+    2026-12-10（业主：「V 侧根据待审的稿件类型判断该怎么审、审几趟」）：门槛的唯一
+    来源是 V 在那一行上记的 `rounds_planned`（`reviewplan.plan_of_row` 的三个来路：
+    新行 / `review_scope=single_round` 的历史标记 / 老行 ⇒ 没有计划）。
+    行上读得出计划 ⇒ 以它为准（并把 `manuscript_kind` / `review_mode` / `plan_source`
+    一起写进读数，让"这一签是哪个通道的"可读）；读不出 ⇒ 用调用方传进来的
+    `fallback`（既有行为逐字不变，不是拿 3 猜）。
+    """
+    plan = reviewplan.plan_of_row(row)
+    if not plan.get("checked"):
+        return int(fallback)
+    rounds = int(plan["rounds_planned"])
+    out.update(need=rounds, rounds_planned=rounds,
+               manuscript_kind=str(plan.get("manuscript_kind") or ""),
+               review_mode=str(plan.get("review_mode") or ""),
+               plan_source=str(plan.get("source") or ""))
+    return rounds
 
 
 # ---------------------------------------------------------------- 2026-11-28：同一份正文的时间序
@@ -567,14 +590,27 @@ def count_ledger_file(path: Any, *, anchor_vid: Any, proof_sha256: Any,
     #: 正文的最后一条断言（时间序，见 `count_manuscript_history`）。
     out["anchor_pass"] = row_pass(anchor)
     out["anchor_call"] = row_call(anchor)
+    # ---- 2026-12-10（业主：「V 侧根据待审的稿件类型判断该怎么审、审几趟」）---------
+    #
+    # 门槛取"V 在锚点那一行上记的计划"（`reviewplan.plan_of_row`），不取调用方手
+    # 里那个外层常数。老行没有计划格 ⇒ 照旧用调用方传进来的 `need`（既有行为逐字
+    # 不变）；计划在 ⇒ 以计划为准（E 的 1 趟、证明稿的 3 趟都由 V 那一行说了算）。
+    need = _apply_plan(anchor, out, need)
+    _meta = {k: out[k] for k in ("rounds_planned", "manuscript_kind",
+                                 "review_mode", "plan_source") if k in out}
+
+    def _with_plan(read: dict[str, Any]) -> dict[str, Any]:
+        """把"这一签是哪个通道的"三格带到每一种返回形态上（不丢计划读数）。"""
+        if _meta:
+            read.update(_meta)
+        return read
+
     root = verifications_root(path)
     if _is_single_round(anchor):
         #: 2026-11-17（业主）：E 这一档的过审门槛是 1（实验侧报告不承重，承重的是
         #: 程序）—— 单轮会审按 `EXHAUSTION_SIGN_STREAK_NEED` 数，不拿 F/B 的 3 去卡它。
-        from . import verifications as _VR
-
         got = legacy_tail(rows, proof_sha256=sha,
-                          need=int(_VR.EXHAUSTION_SIGN_STREAK_NEED),
+                          need=int(need),
                           include_calls=True, why=(
             f"legacy 复算（登记在册的单轮会审）：`{vid}` 那一趟只有一行"
             f"（`review_scope={SINGLE_ROUND}`）⇒ 这是「一次会审」；E 的过审门槛是 1"
@@ -582,7 +618,7 @@ def count_ledger_file(path: Any, *, anchor_vid: Any, proof_sha256: Any,
         got["counted_by"] = LEGACY_SINGLE_ROUND
         got["terminated"] = "single_round"
         got["review_call"] = out["review_call"]
-        return got
+        return _with_plan(got)
     if not out["review_call"]:
         got = legacy_tail(rows, proof_sha256=sha, need=need)
         if root is not None:
@@ -594,7 +630,7 @@ def count_ledger_file(path: Any, *, anchor_vid: Any, proof_sha256: Any,
                            why=("同一份正文在发签之前已经被判过「有毛病」（"
                                 f"`{fault.get('ledger')}` @ {fault.get('at')}）"
                                 "⇒ 不发签，把 finding 交回作者"))
-        return got
+        return _with_plan(got)
     #: 2026-11-28（业主裁定）：决定口 = 同一份正文按时间跨送审累计的秘书断言；
     #: `count_rows` 退为「这一趟自己的读数」（`review_call_count` 那一格）。
     call_readout = count_rows(rows, review_call=out["review_call"],
@@ -608,9 +644,9 @@ def count_ledger_file(path: Any, *, anchor_vid: Any, proof_sha256: Any,
             got["anchor_pass"] = out["anchor_pass"]
             got["anchor_call"] = out["anchor_call"]
             got["review_call"] = out["review_call"]
-            return got
+            return _with_plan(got)
         #: 读不出来 ⇒ 没查成（不是退回旧口径）。
-        return got
+        return _with_plan(got)
     #: 反推不到工作区根（夹具只给了一本台账）：保留改前那一档，读数显式标出来。
     got = call_readout
     got["anchor_pass"] = out["anchor_pass"]
@@ -618,7 +654,7 @@ def count_ledger_file(path: Any, *, anchor_vid: Any, proof_sha256: Any,
     got["count_unit"] = ""
     got["why"] = (str(got.get("why") or "") + "（只读到这一本台账："
                   "反推不到工作区根，按这一趟的读数作数）")
-    return got
+    return _with_plan(got)
 
 
 def count_registered(root: Any, *, statement_id: Any, proof_no: Any,
@@ -653,24 +689,38 @@ def count_registered(root: Any, *, statement_id: Any, proof_no: Any,
         return out
     mine = [r for r in rows if _VR.proof_no_of(r) == no]
     out["legacy_rows"] = sum(1 for r in mine if not row_call(r))
+    # ---- 2026-12-10（业主：「V 按稿件类型决定怎么审、审几趟」）--------------------
+    #
+    # 门槛取这一签自己那一行上 V 记的计划（`reviewplan.plan_of_row`）：新行读
+    # `rounds_planned`，历史 `review_scope=single_round` 的行按穷举档（1 趟），
+    # 两样都没有的老行才用调用方传进来的 `need`（既有行为）。
+    need = _apply_plan(mine[-1] if mine else {}, out, need)
+    _meta = {k: out[k] for k in ("rounds_planned", "manuscript_kind",
+                                 "review_mode", "plan_source") if k in out}
+
+    def _with_plan(read: dict[str, Any]) -> dict[str, Any]:
+        if _meta:
+            read.update(_meta)
+        return read
+
     call = str(review_call or "").strip()
     if not call and mine:
         call = row_call(mine[-1])
     if not call:
         if mine and _is_single_round(mine[-1]):
             got = legacy_tail(mine, proof_sha256=sha,
-                              need=int(_VR.EXHAUSTION_SIGN_STREAK_NEED),
+                              need=int(need),
                               include_calls=True, why=(
                 f"legacy 复算（登记在册的单轮会审）：`{sid}#p{no}` 只有一行"
                 f"（`review_scope={SINGLE_ROUND}`）⇒ 一次会审；E 的过审门槛是 1"
                 "（业主 2026-11-17：实验侧报告不承重，承重的是程序）"))
             got["counted_by"] = LEGACY_SINGLE_ROUND
             got["terminated"] = "single_round"
-            return got
-        return legacy_tail(mine, proof_sha256=sha, need=need)
+            return _with_plan(got)
+        return _with_plan(legacy_tail(mine, proof_sha256=sha, need=need))
     if mine and _is_single_round(mine[-1]):
         got = legacy_tail(mine, proof_sha256=sha,
-                          need=int(_VR.EXHAUSTION_SIGN_STREAK_NEED),
+                          need=int(need),
                           include_calls=True, why=(
             f"legacy 复算（登记在册的单轮会审）：`{sid}#p{no}` 那一趟只有一行"
             f"（`review_scope={SINGLE_ROUND}`）⇒ 一次会审；E 的过审门槛是 1"
@@ -678,7 +728,7 @@ def count_registered(root: Any, *, statement_id: Any, proof_no: Any,
         got["counted_by"] = LEGACY_SINGLE_ROUND
         got["terminated"] = "single_round"
         got["review_call"] = call
-        return got
+        return _with_plan(got)
     anchor = next((r for r in reversed(mine) if row_sha(r) == sha), None)
     if anchor is None:
         anchor = mine[-1] if mine else {}
@@ -692,8 +742,8 @@ def count_registered(root: Any, *, statement_id: Any, proof_no: Any,
         got["anchor_pass"] = row_pass(anchor) if anchor else 0
         got["anchor_call"] = call
         got["review_call"] = call
-        return got
-    return got
+        return _with_plan(got)
+    return _with_plan(got)
 
 # 送审轮数读数（实现在 sign_rounds.py；入口按名字回引，公开面不变）。
 from .sign_rounds import submission_rounds  # noqa: F401,E402

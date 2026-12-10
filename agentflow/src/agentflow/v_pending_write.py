@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from . import jsonlfile as JF
+from . import reviewplan
 from . import schema as S  # 编号形态的唯一来源（六位 / 旧四位读侧兼容）
 
 
@@ -146,6 +147,7 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
                         washed_relay: Mapping[str, Any] | None = None,
                         review_call: Any = "", review_pass: Any = None,
                         review_scope: str = "",
+                        review_plan: Mapping[str, Any] | None = None,
                         at: Any = "") -> dict[str, Any]:
     """把"命题还没在册时"的一次审校落进 pending 台账，返回那一行。
 
@@ -288,6 +290,21 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
         _pending_banned = banned_markers_in(text)
         if _pending_banned:
             row["hard_ban_markers"] = list(_pending_banned)
+        # ---- V 按稿件类型决定的审法 / 趟数（2026-12-10，业主裁定）----------------
+        #
+        # 与在册那一支同一格、同一套（`reviewplan.row_fields`）：`review_scope` 与
+        # `manuscript_kind` / `review_mode` / `rounds_planned` 三个键。改前这一支收了
+        # `review_scope` 参数却一个字节都没写 ⇒ 未在册的 E 签在盘上没有任何"这一趟
+        # 只判一轮"的读数，读侧只能拿外层常数 3 去数（真机 000067/000068 的形态）。
+        if str(review_scope or "").strip():
+            row["review_scope"] = str(review_scope).strip()
+        _plan = dict(review_plan or {})
+        if not _plan:
+            if str(review_scope or "").strip() == reviewplan.SINGLE_ROUND:
+                _plan = reviewplan.plan(reviewplan.KIND_EXHAUSTION)
+            elif not str(review_scope or "").strip():
+                _plan = reviewplan.plan(reviewplan.KIND_PROOF)
+        row.update(reviewplan.row_fields(_plan))
         _append_verification(path, row)
         return row
 

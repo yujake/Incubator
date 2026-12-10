@@ -14,6 +14,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from . import depsection as _DS  # 可引门槛的唯一定义（`CITATION_MIN_LEVEL`）
 from . import jsonlfile as JF
+from . import reviewplan  # V 按稿件类型决定审法与趟数（2026-12-10 业主裁定）
 
 
 def _superseded_reading(row: Mapping[str, Any], *, streak: Any = None) -> dict[str, Any]:
@@ -290,10 +291,25 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
     # 一个更早的签会把它说成它没达到过的次数。
     runs, runs_void = _hold_runs(mine)
     chosen_run = runs[cut] if 0 <= cut < len(runs) else 0
+    # ---- 2026-12-10（业主：「V 侧根据待审的稿件类型判断该怎么审、审几趟」）--------
+    #
+    # 这一签该跑几趟只认 V 自己的决定（行上的计划 → 签文件的 `need` → 都没有记
+    # unknown），取数口径只有 `reviewplan.standing_need` 一处；改前这里拿外层常数
+    # `SIGN_STREAK_NEED` 去数按 1 趟发的 E 签，一份真签被读成 `holding 1/3`。
+    _need_read = reviewplan.standing_need(root, chosen, sha)
+    _need = _need_read.get("need")
+    _need_source = str(_need_read.get("need_source") or reviewplan.SOURCE_UNKNOWN)
+    _sign_read = dict(_need_read.get("sign_read") or {})
+    _sign_ok = bool(_need is not None and chosen_run >= int(_need))
     out.update({
         "streak": int(runs[-1] if runs else 0),
-        "need": int(verifications.SIGN_STREAK_NEED),
-        "streak_ok": bool(runs and runs[-1] >= verifications.SIGN_STREAK_NEED),
+        "need": int(_need) if _need is not None else None,
+        "need_source": _need_source,
+        "rounds_planned": int(_need) if _need is not None else 0,
+        "rounds_actual": int(chosen_run),
+        "manuscript_kind": str(_need_read.get("manuscript_kind") or ""),
+        "review_mode": str(_need_read.get("review_mode") or ""),
+        "streak_ok": _sign_ok,
         "verification_id": str(chosen.get("verification_id") or ""),
         #: 结论按两态读（:func:`read_verdict`）：老行上的 `看不出来` 在这里就是 `成立`。
         "verdict": read_verdict(chosen),
@@ -334,7 +350,8 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
     try:
         from . import vsigns as _VS
 
-        _sign_read = _VS.sign_of(root, sha)
+        if not _sign_read:
+            _sign_read = _VS.sign_of(root, sha)
         if _sign_read.get("found"):
             _doc = dict(_sign_read.get("sign") or {})
             _sign_path = (str(_doc.get("artifact_path") or "").strip()
@@ -370,9 +387,12 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
         # 而签发那一侧只认这一趟的 3 转 —— 判定与读数不许各说一个数。
         # 2026-11-30（PROMOTE）：已认领的 pending 行并进来之后同走这一支（尾行是
         # `u-` 行，`review_call` 在它上面）；在册那几行没有 `review_call` ⇒ 不进这一趟。
-        _counted = verifications._pending_claim_streak(mine, sha)
+        _counted = verifications._pending_claim_streak(
+            mine, sha, need=(int(_need) if _need is not None else None))
         chosen_run = int(_counted.get("votes") or 0)
-        out.update(streak=chosen_run, streak_ok=bool(_counted.get("ok")),
+        _sign_ok = bool(_need is not None and chosen_run >= int(_need))
+        out.update(streak=chosen_run, streak_ok=_sign_ok,
+                   rounds_actual=int(chosen_run),
                    counted_by=f"pending:{_counted.get('counted_by') or 'issued_call'}")
         if (claimed_added and str(out.get("verification_id") or "").startswith(
                 PENDING_PREFIX)):
@@ -415,29 +435,21 @@ def review_standing(root: str | Path, *, statement_id: str, proof_text: str,
                  + (f"（打回在 {objection}）" if objection else "")
                  + "：按缺陷改稿之后再送，下一次送审从 0 起数"))
         return out
-    if covering and signs_bit3(chosen, streak=chosen_run):
-        out.update(state="signed", ok=True, in_sync=True,
-                   why=(f"{proof_label(sid, no)} 的现行正文（sha {sha[:12]}…）连续 "
-                        f"{chosen_run}/{verifications.SIGN_STREAK_NEED} 签「成立」，最近一签是"
-                        f"{out['verification_id']}（{out['ledger']}）"
-                        + (f"；更早的 {len(superseded)} 签已降为历史"
-                           "（见 superseded，不参与判定）" if superseded else "")))
-        return out
-    if covering and row_signable(chosen) and not signs_bit3(chosen, streak=chosen_run):
-        # 签过、判成立、签的也是现行这一份 —— 就是次数没到（业主 2026-10-29）。
-        out.update(state="holding", in_sync=True,
-                   why=(f"{proof_label(sid, no)} 的现行正文（sha {sha[:12]}…）已连续 "
-                        f"{chosen_run}/{verifications.SIGN_STREAK_NEED} 签「成立」（最近一签 "
-                        f"{out['verification_id']}，{out['ledger']}）⇒ 还差 "
-                        f"{verifications.SIGN_STREAK_NEED - chosen_run} 次才发签：台账有行、第 3 位没翻"
-                        + ("；但秘书读出了缺陷（它判 fault：V 的结论词虽写「成立」，"
-                           "回复里其实指出了问题）—— 这一份要按缺陷处理，"
-                           "别把「还差几次」当成「还没评够」"
-                           if out.get("secretary_fault") else "")
-                        + ("；而这一转秘书没判成（checked=False：没查成，不是有毛病）"
-                           "—— 这一签不发，等判定接上之后重签"
-                           if out.get("secretary_unjudged") else "")))
-        return out
+    if covering and row_signable(chosen):
+        # 2026-12-10（业主）：达成没有按 V 计划的趟数判（折算只有
+        # `reviewplan.decide_covering` 一处）：计划 3 实跑 1 ⇒ holding 并点名差额；
+        # 计划读不出 ⇒ unreadable（没查成，不拿外层常数猜）。
+        _by_plan = reviewplan.decide_covering(
+            label=proof_label(sid, no), sha=sha, vid=out["verification_id"],
+            ledger=out["ledger"], need=_need, need_source=_need_source,
+            run=chosen_run, signable=True,
+            secretary_fault=bool(out.get("secretary_fault")),
+            secretary_unjudged=bool(out.get("secretary_unjudged")),
+            superseded_total=len(superseded))
+        if _by_plan:
+            out.update(_by_plan)
+            return out
+
     if covering and verifications.ledger_axis(chosen) == "fault":
         out.update(state="rejected", in_sync=True,
                    why=(f"{proof_label(sid, no)} 的现行正文（sha {sha[:12]}…）最近一签是 "
@@ -588,14 +600,15 @@ def statement_review_reading(root: str | Path, row: Mapping[str, Any]) -> dict[s
             "formal": per[_EB.FORMAL_BIT],
             "proof_sha256": str(st.get("sha") or ""),
             "verification_id": str(st.get("verification_id") or ""),
-            #: 被最近那一签盖过去的旧签（仍可见、不参与判定）。`review_standing`
-            #: 的同一格原样下传，逐条证明分开。
+            #: 被最近那一签盖过去的旧签（仍可见、不参与判定）。
             "superseded": old,
             #: 连续读数（业主 2026-10-29）：这一份证明自己的 `streak` / `need` /
             #: `streak_ok`，逐条证明分开（#p1 的票数不替 #p2 数）。
             "streak": int(st.get("streak") or 0),
             "need": int(st.get("need") or verifications.SIGN_STREAK_NEED),
             "streak_ok": bool(st.get("streak_ok")),
+            #: 趟数门槛从哪一档读出来（2026-12-10，见 `reviewplan`；`unknown` = 老行）。
+            "need_source": str(st.get("need_source") or ""),
             #: 秘书对最近那一签的判定（业主 2026-10-30）：轴只有 clean / fault 两档，
             #: `judged` 区分"判过了"与"没判成"，`unjudged` 是"问过、没查成"那一格。
             "secretary_axis": str(st.get("secretary_axis") or ""),

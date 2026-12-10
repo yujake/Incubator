@@ -743,6 +743,11 @@ def _n1_workspace(root: pathlib.Path) -> tuple[str, str, str]:
            "secretary_judge": {"axis": "clean", "checked": True},
            "unresolved_errors": 0, "findings": [],
            "manuscript": rel, "at": TS,
+           #: V 的计划三格（2026-12-10 起第 3 位按 V 自己的计划记账）：这块判据问的是
+           #: "3/3 的块与台账 1 票对不上"，所以要给这一行"计划 3 转"这个事实，否则
+           #: 读侧按老行记 unknown，量的就不是票数差了。
+           "manuscript_kind": "proof", "review_mode": "prose_streak",
+           "rounds_planned": 3,
            "review_call": "call-1", "review_pass": 1}
     (root / "verifications" / "000001.jsonl").write_text(
         json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")

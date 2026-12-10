@@ -4860,6 +4860,29 @@ def _apply_review_to_bits(bits: Mapping[str, Any], *, verification_id: str,
                                  kind=str(kind or "")), gate)
 
 
+def _sign_artifact_carrier(root: Any, sha: Any) -> str:
+    """签文件自己说的载体（`out/vsigns/<正文 sha>.json` 的 `artifact_path`）。
+
+    2026-12-10：pending 老行没有 `manuscript` 那一格时，`_pending_carrier_path` 只能
+    拿 `object_path` 兜底 —— 而 E 那一档的 `object_path` 是「被审的对象」（穷举报告
+    `out/experiments/<号>/exhaustion.md`），不是签盖的那份稿。签文件里那一格才是
+    "这一签盖的是哪一份稿"的原始记录：读得到、认得出载体 ⇒ 交给认领方同一把尺比。
+    读不到 / 不是载体 ⇒ 空串（三态：判不了就不认，不折成"不符"）。
+    """
+    want = str(sha or "").strip().lower()
+    if not want:
+        return ""
+    path = Path(str(root or "")) / "out" / "vsigns" / f"{want}.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return ""
+    if not isinstance(doc, dict):
+        return ""
+    rel = _norm_rel(doc.get("artifact_path") or "")
+    return rel if rel and sign_carrier_reading(rel).get("ok") else ""
+
+
 def _pending_carrier_path(row: Mapping[str, Any]) -> str:
     """pending 行的载体路径（空串 = 这一行没有载体，不许认领）。
 
@@ -5165,9 +5188,16 @@ def bind_pending_claim(root: Any, *, claim: Mapping[str, Any],
                 # 2026-12-09：锚点这一行的载体必须就是这一笔登记的稿（都能认出来时）。
                 carrier = _pending_carrier_path(row)
                 if target_path and carrier and carrier != target_path:
-                    mismatch = {"carrier": carrier, "statement": target_path,
-                                "verification_id": vid, "ledger": rel}
-                    break
+                    # 2026-12-10：老行没有 `manuscript` 格时，载体读出来的是"被审的
+                    # 对象"（E 的穷举报告）。签文件的 `artifact_path` 是同一件事的
+                    # 另一份同源记录：它与这一笔登记的稿一致 ⇒ 认（不是放宽门，
+                    # 是把"哪一份稿"从第二份记录读出来）。
+                    if _sign_artifact_carrier(root, want_sha) == target_path:
+                        carrier = target_path
+                    else:
+                        mismatch = {"carrier": carrier, "statement": target_path,
+                                    "verification_id": vid, "ledger": rel}
+                        break
             if not is_anchor and str(row.get("proof_sha256") or "").strip().lower() != want_sha:
                 continue
             current = str(row.get("stmt_id") or row.get("statement_id") or "")

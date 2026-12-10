@@ -396,6 +396,12 @@ def test_old_data_without_proof_no_reads_exactly_as_before(tmp_path: pathlib.Pat
     - `gap["ok"] is True` → `gap["ok"] is False` 且 `gap["state"] == "holding"`
       （同一个口径在写入期闸上的读数；`sha_matches` 仍然为真 —— 兼容性没退，
        退的是"一票就算过"这条口径）。
+    - 2026-12-10（业主「是 V 侧根据待审的稿件类型判断该怎么审、审几趟」）：
+      这一行是改前落盘的老行（既没有 `rounds_planned`、也没有
+      `review_scope=single_round`，签文件也不在盘上），V 计划几趟在盘上无从查起
+      ⇒ 第 3 位与 `proof_review_gap` 都读成 `unreadable`（没查成），不再拿外层
+      常数 3 猜成 `holding 1/3`。下面补的那两转是本版写口落的行（带计划三格），
+      所以补够三转之后 `proof_review_gap` 仍然判 ok。
     """
     st = _ws(tmp_path)
     _put(st)
@@ -414,13 +420,13 @@ def test_old_data_without_proof_no_reads_exactly_as_before(tmp_path: pathlib.Pat
 
     n, detail = _r10(st)
     assert n == 0, detail
-    assert detail["review_states"]["holding"] == 1, detail
+    assert detail["review_states"]["unreadable"] == 1, detail
     assert detail["stale_ids"] == [] and detail["proofs_unreviewed"] == [], detail
     gap = VR.proof_review_gap(st.root, {"stmt_id": SID, "proof_text": PROOF1,
                                         "evidence_kind": "proof_review"})
-    assert gap["ok"] is False and gap["state"] == "holding", gap
+    assert gap["ok"] is False and gap["state"] == "unreadable", gap
     assert gap["sha_matches"] is True, gap
-    assert "门槛还没到" in gap["why"], gap["why"]
+    assert "没有记" in gap["why"] and "不拿外层常数" in gap["why"], gap["why"]
     # 补够三次之后同一个口判 ok（否则上面那一条可能只是"这个口永远不放行"）
     for _i in range(VR.SIGN_STREAK_NEED - 1):
         VR.record_verification(st.root, statement_id=SID, proof_text=PROOF1,

@@ -94,12 +94,19 @@ def _row(*, proof_text: str = BODY_A, proof_sha256: str = "",
 
 
 def _verify(sha: str, *verdicts: str) -> list[dict]:
-    """一行一签的审校台账（老形态：没有 `review_call` ⇒ 按台账行序数连续）。"""
+    """一行一签的审校台账（老形态：没有 `review_call` ⇒ 按台账行序数连续）。
+
+    每一行带 V 记的计划三格（2026-12-10 起第 3 位按 V 自己的计划记账）：这三格是本
+    夹具里 V 的决定（证明稿、连判 3 转）——不写它们，`review_standing` 会把一行
+    没有计划的签读成 `unreadable`（老行不猜），这些判据量的就不是"版本对不对"了。
+    """
     out: list[dict] = []
     for i, verdict in enumerate(verdicts, 1):
         out.append({
             "statement_id": SID, "verification_id": f"v-{i:06d}", "proof_no": 1,
             "proof_sha256": sha, "verdict": verdict,
+            "manuscript_kind": "proof", "review_mode": "prose_streak",
+            "rounds_planned": 3,
             "secretary_judge": {"checked": True,
                                 "axis": "clean" if verdict == "成立" else "fault"},
         })

@@ -77,6 +77,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from .. import manuscriptfamily as _MFAM  # 手稿族/号/后缀的唯一判定表（T2）
+from .. import reviewplan as _RP  # V 按稿件类型决定审法与趟数（2026-12-10 业主裁定）
 from .. import schema as S   # 命题号形态的唯一来源（当前宽度 + 旧四位读侧兼容）
 from .. import verifications as VR
 from .. import proofregistry as _PR
@@ -2583,6 +2584,10 @@ class AgentV:
                 _n_judge = _write_fault_cell(_n_judge, _n_verdict)
                 out["secretary_judge"] = dict(_n_judge)
                 _producer_hint, _producer_code, _producer_name = self._producer_context()
+                # 2026-12-10（业主：「V 侧根据待审的稿件类型判断该怎么审、审几趟」）：
+                # 在册穷举这一支的计划显式落在这一趟的台账行上（`reviewplan` 是唯一
+                # 产生口）；签发与读侧都按这一格判"计划几趟 / 实际几趟"。
+                _n_plan = _RP.plan(_RP.KIND_EXHAUSTION)
                 try:
                     _row = VR.record_verification(
                         self.workspace_root, statement_id=sid,
@@ -2612,6 +2617,10 @@ class AgentV:
                         #: E 的 need=1 数、并把机械行整组只算 1 轮 —— 它不会被读成
                         #: "三轮"，也不会被 legacy 尾数拼成三轮。
                         review_scope="single_round",
+                        #: 2026-12-10：V 这一趟的计划（稿件类型 → 审法 / 趟数）随行落盘。
+                        #: 读侧（`review_standing` / `sign_counting`）按它判"达成没有"，
+                        #: 不再拿外层常数 3 去套一份计划 1 趟的签。
+                        review_plan=_n_plan,
                         # 业主 2026-10-29 追加口径：V 只落台账，翻位交给秘书。
                         flip=False)
                 except Exception as exc:  # noqa: BLE001 —— 台账写口的任何异常都落成红读数
@@ -3686,6 +3695,10 @@ class AgentV:
                                          flip=False,
                                          review_pass=pass_no,
                                          review_call=review_call,
+                                         # 2026-12-10（业主）：「按稿件类型决定怎么审、审几趟」。
+                                         # 散文证明稿这一档的计划 = 连判 `SIGN_STREAK_NEED` 转；
+                                         # 显式落盘，读侧按它判达成，不按外层常数猜。
+                                         review_plan=_RP.plan(_RP.KIND_PROOF),
                                          # 2026-12-09（B1）：同一份稿（稿路径 + 正文 sha）
                                          # 的第几次送审。只加读数，不参与任何判定；
                                          # 读不到时是 None（条件写入 ⇒ 不写这一格）。
@@ -4766,6 +4779,8 @@ class AgentV:
                     #: 的时刻）/ `object_sha256`（稿的字节 sha）。改前四格全缺（`at` 还是
                     #: 三行一起写下的那一个时刻），盘上分不出"三次独立审阅"与"一次三行"。
                     review_call=review_call, review_pass=int(judged[i]["pass"]),
+                    #: 2026-12-10（业主）：散文证明稿的计划随行落盘（同 `record_verification`）。
+                    review_plan=_RP.plan(_RP.KIND_PROOF),
                     at=judged[i].get("at"))
                     for i in range(len(judged))]
             except Exception as exc:  # noqa: BLE001 —— D4：写口抛什么都要落成红读数
@@ -4918,8 +4933,9 @@ class AgentV:
             text=text, manuscript=manuscript)
         if ctx is None:
             return early
-        # ---- 一次机械会审；够不够由系统计数判（E 的 need=1，见业主 2026-11-17） ----
-        need = int(VR.EXHAUSTION_SIGN_STREAK_NEED)
+        # ---- 一次机械会审；够不够由 V 计划的那一趟数判（穷举档 = 1 趟，见业主 2026-11-17） ----
+        _plan = _RP.plan(_RP.KIND_EXHAUSTION)
+        need = int(_plan["rounds_planned"])
         failure, judged, passes, stopped, reviewed = self._review_exhaustion_rounds(
             body=ctx["body"], exp_rows=ctx["exp_rows"], row=ctx["row"],
             rel=ctx["rel"])
@@ -4936,7 +4952,8 @@ class AgentV:
             return failure
         return self._finish_unregistered_exhaustion(
             body=ctx["body"], rel=ctx["rel"], sha=ctx["sha"], no=no, need=need,
-            passes=passes, judged=judged, reviewed=reviewed, stopped=stopped)
+            passes=passes, judged=judged, reviewed=reviewed, stopped=stopped,
+            plan=_plan)
 
     def _read_unregistered_exhaustion_ctx(
         self, *, text: str, manuscript: str = "",
@@ -5053,6 +5070,7 @@ class AgentV:
         self, *, body: str, rel: str, sha: str, no: int, need: int,
         passes: list[dict[str, Any]], judged: list[dict[str, Any]],
         reviewed: dict[str, Any], stopped: str,
+        plan: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """未在册穷举证明的「判定分支」：落 pending 台账 + 颁发/落签 + 返回值。
 
@@ -5102,6 +5120,10 @@ class AgentV:
                     producer_name=_producer_name,
                     secretary_judge=judged[i].get("judgment"),
                     review_call=review_call, review_pass=int(judged[i]["pass"]),
+                    #: 2026-12-10（业主）：V 的计划随行落盘（稿件类型 → 审法 / 趟数）。
+                    #: 未在册这一支改前连 `review_scope` 都没写 ⇒ 盘上读不出"这一趟
+                    #: 只判一轮"，读侧只能拿外层常数 3 去数（真机 000067/000068）。
+                    review_plan=plan,
                     at=judged[i].get("at"))
                     for i in range(len(judged))]
                 pending = pending_rows[-1] if pending_rows else {}
@@ -5119,6 +5141,7 @@ class AgentV:
                     secretary_judge=(judged[-1].get("judgment") if judged else None),
                     review_call=review_call,
                     review_pass=(int(judged[-1]["pass"]) if judged else None),
+                    review_plan=plan,
                     at=(judged[-1].get("at") if judged else ""))
         except Exception as exc:  # noqa: BLE001 —— D4：写口抛什么都要落成红读数
             # 穷举那一支的 pending 写口同理：改前只收 VerificationError / OSError。

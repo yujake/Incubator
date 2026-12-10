@@ -9099,6 +9099,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 老行没有这两格（读侧按历史形态 `legacy_rows` 计，不参与新签判断），
       # 与 `citation_checks` 那一批同一条口径：声明的是新行形状，不是老盘的样子。
       ("review_call", "string"), ("review_pass", "number | null"),
+      # 2026-12-10（业主「是 V 侧根据待审的稿件类型判断该怎么审、审几趟」）：
+      # 计划三格（唯一写口 `reviewplan.row_fields`）：审的是哪一类稿件 / 用什么审法 /
+      # 计划几趟。第 3 位读数与签发都按它判"达成没有"；老行没有这三格 ⇒ 读侧记
+      # unknown（`need_source="unknown"`），不拿外层常数猜。
+      ("manuscript_kind", "string"), ("review_mode", "string"),
+      ("rounds_planned", "number"),
       ("submission_id", "string"), ("at", "string"),
       # `proof_sha_consistency` 是
       # "V 签的那一份 vs 命题现在这一份（一份证明一行）"的三档读数。

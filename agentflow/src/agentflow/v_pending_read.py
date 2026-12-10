@@ -14,6 +14,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from . import jsonlfile as JF
 from . import readscope as RS
+from . import reviewplan
 
 
 def pending_dir(root: str | Path) -> Path:
@@ -580,8 +581,26 @@ def _pending_signed(root: str | Path, proof_text: Any) -> dict[str, Any] | None:
     return got
 
 
+def _plan_need_of_tail(rows: Sequence[Mapping[str, Any]]) -> int:
+    """这一叠 pending 台账尾部那一行上 V 记的计划趟数（没有计划 ⇒ 外层门槛）。
+
+    2026-12-10（业主：「V 按稿件类型决定怎么审、审几趟」）：pending 这一支的票数
+    门槛同样取 V 写在行上的 `rounds_planned`（E 的 1 趟 / 证明稿的 3 趟都由那一行
+    说了算）。老行没有计划格 ⇒ 退回 `SIGN_STREAK_NEED`（既有行为逐字不变）。
+    """
+    row = dict(rows[-1]) if rows else {}
+    try:
+        plan = reviewplan.plan_of_row(row)
+    except Exception:  # noqa: BLE001 —— 计划读不出来 = 这一档没查成，退回外层门槛
+        plan = {}
+    if plan.get("checked"):
+        return int(plan["rounds_planned"])
+    return int(verifications.SIGN_STREAK_NEED)
+
+
 def _pending_claim_streak(passes: Sequence[Mapping[str, Any]],
-                          proof_sha256: Any, *, review_call: str = "") -> dict[str, Any]:
+                          proof_sha256: Any, *, review_call: str = "",
+                          need: Any = None) -> dict[str, Any]:
     """一叠 pending 台账的尾部连续票数 / 是不是同一份正文（纯读；p284）。
 
     ## 为什么这一格必须存在（根因）
@@ -614,7 +633,8 @@ def _pending_claim_streak(passes: Sequence[Mapping[str, Any]],
     #: "最新一票签的是不是本条正文"（三票不同 sha 那一档靠它，不靠数出来的那一组）。
     tail_sha = str(rows[-1].get("proof_sha256") or "").strip().lower() if rows else ""
     same_sha = bool(tail_sha) and bool(want_sha) and tail_sha == want_sha
-    need = int(verifications.SIGN_STREAK_NEED)
+    need = (int(need) if need is not None else
+            _plan_need_of_tail(rows))
     # ---- K7（2026-11-18）：与服务端签发同一把尺 ---------------------------------
     #
     # 改前这里 `_hold_run_lengths(rows)` 数的是"同一份正文的全部历史行"—— 跨多少趟

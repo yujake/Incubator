@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from . import jsonlfile as JF
+from . import reviewplan
 from . import schema as S  # 编号形态的唯一来源（六位 / 旧四位读侧兼容）
 from .proofloc import DEFAULT_PROOF_NO  # canonical 证明号只有一个出处（`proofloc`）
 
@@ -118,6 +119,7 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
            washed_relay: Mapping[str, Any] | None = None,
            review_pass: int | None = None, review_call: str = "",
            review_scope: str = "",
+           review_plan: Mapping[str, Any] | None = None,
            submission_round: int | None = None,
            flip: bool = True,
            refresh_sign_block: bool = True) -> dict[str, Any]:
@@ -314,6 +316,21 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
         #: 这一签标成 `legacy:single_round_review` —— 那是登记在册的例外，不是静默
         #: 等价（签文件里也写 `legacy=true` + 同一个 `counted_by`）。
         row["review_scope"] = str(review_scope).strip()
+    # ---- V 按稿件类型决定的审法 / 趟数（2026-12-10，业主裁定）--------------------
+    #
+    # 三个键由 `reviewplan.row_fields` 统一写。不给 `review_plan` 时按行上已有的
+    # 线索补：`review_scope=single_round` ⇒ 穷举那一档（1 趟）；没有任何 scope ⇒
+    # 散文证明那一档（`SIGN_STREAK_NEED`）。这是写侧的默认（这一行是本版产品
+    # 写的，它属于哪一档从调用点可知），读侧对老行仍按"没有计划"读（`plan_of_row`
+    # 的 `unknown`）—— 写侧默认不是给老行猜数的第二条路。
+    # `claimed_pending` / `scope_retraction` 一类记账行不是一次判定，不写这三个键。
+    _plan = dict(review_plan or {})
+    if not _plan:
+        if str(review_scope or "").strip() == reviewplan.SINGLE_ROUND:
+            _plan = reviewplan.plan(reviewplan.KIND_EXHAUSTION)
+        elif not str(review_scope or "").strip():
+            _plan = reviewplan.plan(reviewplan.KIND_PROOF)
+    row.update(reviewplan.row_fields(_plan))
     if submission_round is not None:
         #: 2026-12-09（B1）：这一行是同一份稿（稿路径 + 正文 sha）的第几次送审。
         #: 只加读数，不参与任何判定；条件写入 ⇒ 不给（老调用点 / 夹具）的行一个

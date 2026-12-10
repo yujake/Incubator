@@ -3507,6 +3507,15 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "rowscope.py": "行级归属的唯一判据（K11）：scope_rows / same_writer / write_refusal / "
                    "create_refusal / ROW_MUTEX_ACTIONS —— 读造改删四问同一处，"
                    "`experiments` / `documents` 的归属与调度面的并发豁免共用这一份",
+    # 2026-12-10（业主「是 V 侧根据待审的稿件类型判断该怎么审、审几趟」）：审法与
+    # 趟数的唯一产生口。为什么必须是顶层模块：V 的写侧（在册 / 未在册两支）把计划
+    # 落成台账行的三格，签发（`sign_counting`）与第 3 位读数（`review_standing`）
+    # 都按同一格判"计划几趟 / 实跑几趟"—— 放进任一侧，另一侧就会另算一份"这一签
+    # 该跑几趟"，而那种第二份账不会报错（真机 000067 的 `holding 1/3` 就是这么来的）。
+    "reviewplan.py": "审法与趟数的唯一产生口（2026-12-10）：plan / kind_of_manuscript / "
+                     "plan_for_manuscript / plan_of_row / row_fields —— V 按待审稿件的"
+                     "类型定几趟，签发与第 3 位读数都按这一格记账"
+                     "（老行没有这一格 = unknown，不拿外层常数猜）",
     "__init__.py": "包入口：包级版本号与公开面（`import agentflow` 的第一落点）",
     "__main__.py": "`python -m agentflow` 的入口（只做转发）",
     # `goal-7f5116c1` M6/M7：八个角色（除主控 M）都改成了包，一个动作一个文件
@@ -4422,6 +4431,23 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                             "对 `proof_sha256`、`manuscript_id` 对 `proof_no` 指向的那份稿的号"
                             "（号从路径取）；两把尺（正文 sha / 整文件字节 sha）并列写进读数，"
                             "缺省干跑、`--apply` 一行一笔事务、修完逐格回读",
+    # 2026-12-10（继承写入侧留下 7 条坏历史正文）：已有历史条目的修复口。
+    # 为什么必须是顶层模块：判定与取回要能被判据当库函数直接调（不装配工具面），
+    # `cli.py` 只做旗标翻译；放进任何角色包都会让「数据面修复」依赖一个角色。
+    "proofhistoryrepair.py": "`proof_history[*].text` 按条目自己记的 sha 修回原字节"
+                              "（`repair --fix-proof-history`）：源历史 / 源稿 / 本工作区稿"
+                              "三路取回，候选必须用 `proofregistry.proof_sha` 算回条目 sha，"
+                              "找不到就记 `unrecoverable`；缺省干跑、`--apply` 先快照再"
+                              "一笔事务（判据 `test_repair_fix_proof_history`）",
+    # 2026-12-10（真机 063 的半状态：pending 已认领、编号台账没有覆盖行）：
+    # 同一个半状态的离线修复口。为什么必须是顶层模块：判定要能被判据当库函数直接调
+    # （不装配 V 实例、不起工具面），`cli.py` 只做旗标翻译；写半与 V 那一支共用
+    # `agent_v.core.write_claimed_sign_rows`，本模块不另立票数口径。
+    "claimledgerrepair.py": "「已认领、但编号台账没有覆盖行」的补记账（`repair "
+                            "--fix-claimed-ledger`）：按 pending 那一叠的每一票落编号台账行"
+                            "（不新判、不问模型），票数走 `agent_v.core.claimed_sign_tickets`、"
+                            "写入走 `write_claimed_sign_rows`；缺省干跑、`--apply` 先快照再"
+                            "逐组写后回读（判据 `test_repair_fix_claimed_ledger`）",
     # 2026-12-01（SPLIT4：业主铁律「体量基线一格不许抬」）：以下四件都是从越过 800 行
     # 软基线的宿主里逐字搬出的实现半，不是新能力、也不是新层级。为什么仍必须是顶层模块
     # （而不是塞进某个包或 `tools/`）：宿主里三件就住在 `src/agentflow/` 顶层，
