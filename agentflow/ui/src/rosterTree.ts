@@ -761,6 +761,10 @@ export interface StateSummary {
   total: number | null;
   /** 为什么没读到 / 哪两格对不上（空串 = 读到了、也对得上）。 */
   reason: string;
+  /** 这一份计时器簿记多旧：`簿记 N 秒前` / `簿记 未读到`（缺陷 D4，页面要能看见读数旧不旧）。 */
+  bookText: string;
+  /** 上面那一格的悬停：`read_at` 与"为什么是这一档"（后端没给读入时刻时说清）。 */
+  bookTitle: string;
 }
 
 /** 顶部合计：优先用后端那一格（`view.states`），没有就按树上的节点现算并标明。
@@ -777,11 +781,18 @@ export interface StateSummary {
  * `active` = 在飞 + 待机、`total` = 四档之和都是**定义**；后端那两格只是同一件事的
  * 另一份读数。两者对不上时按定义显示，并把"对不上"写进 `reason`（读数互相矛盾也是
  * 读数的一部分，静默地挑一个用等于把矛盾藏起来）。
+ *
+ * ## 簿记年龄（`states.book_read_at` / `states.book_age_sec`，缺陷 D4）
+ * 这一格回答的不是"数字对不对"，而是"这份数字是几点的"。后端把"这一份簿记什么时候
+ * 从盘上读进来的"和"到现在几秒"与四档一起交出来，这一层把它翻成一句人话；缺格
+ * （旧后端 / 没读到）写"簿记 未读到"，不写 0 —— 0 会被读成"刚刚读过"，而 D4 的现场
+ * 正是一份看起来很新的旧快照。
  */
 export function stateSummary(view: RosterView, rows: TreeRow[], unreached: RosterNode[]): StateSummary {
   const raw: unknown = view.states;
   if (isRecord(raw)) {
     const reason = asText(raw["reason"]);
+    const book = bookAgeOf(raw);
     if (raw["checked"] === true) {
       const flying = asNumber(raw["flying"]);
       const standby = asNumber(raw["standby"]);
@@ -791,7 +802,8 @@ export function stateSummary(view: RosterView, rows: TreeRow[], unreached: Roste
         const hole = reason === ""
           ? "合计那一格说它读到了，但四档里有不是数字的格（null = 没读到，不是 0）"
           : reason;
-        return { text: STATES_UNREADABLE_TEXT, unknown: -1, active: null, total: null, reason: hole };
+        return { text: STATES_UNREADABLE_TEXT, unknown: -1, active: null, total: null, reason: hole,
+          bookText: book.text, bookTitle: book.title };
       }
       const notes: string[] = [];
       const active = flying + standby;
@@ -815,6 +827,8 @@ export function stateSummary(view: RosterView, rows: TreeRow[], unreached: Roste
         active,
         total,
         reason: [reason, ...notes].filter((one) => one !== "").join("；"),
+        bookText: book.text,
+        bookTitle: book.title,
       };
     }
     return {
@@ -823,6 +837,8 @@ export function stateSummary(view: RosterView, rows: TreeRow[], unreached: Roste
       active: null,
       total: null,
       reason: reason === "" ? "这一份读数里 states 那一格说它没查成，但没写原因" : reason,
+      bookText: book.text,
+      bookTitle: book.title,
     };
   }
   // 旧后端没有 `states` 这一格 ⇒ 按树上的节点现算，并在文字里说清是现算的。
@@ -844,5 +860,32 @@ export function stateSummary(view: RosterView, rows: TreeRow[], unreached: Roste
     active: tally.active,
     total: tally.total,
     reason: "后端没给三态合计 ⇒ 这一行按树上的节点现算（节点自己的 state 那一格说它没读到）",
+    bookText: "簿记 未读到",
+    bookTitle: "这一份读数里没有 states（旧后端）⇒ 也没有簿记年龄；"
+      + "这一行是按树上的节点现算的，不知道它依据的是哪一份簿记",
+  };
+}
+
+/** 簿记年龄那一句：`{text, title}`（缺陷 D4：页面要能显示"簿记 N 秒前"）。
+ *
+ * 两格都从 `states` 里取（后端 `RosterView.states.book_read_at` / `book_age_sec`）：
+ * - `book_age_sec` 不是数（null / 缺格）⇒ `簿记 未读到`，不写 0；
+ * - `book_read_at` 只进悬停（页面主行只放"几秒前"，时刻留给悬停与复算）。
+ */
+function bookAgeOf(raw: Record<string, unknown>): { text: string; title: string } {
+  const age = asNumber(raw["book_age_sec"]);
+  const at = asText(raw["book_read_at"]);
+  const when = at === "" ? "（读数里没有读入时刻）" : `读入于 ${at}`;
+  if (age === null) {
+    return {
+      text: "簿记 未读到",
+      title: `这一份读数没给簿记年龄（旧后端，或时钟那一份没读到）；${when}`,
+    };
+  }
+  const secs = Math.max(0, Math.round(age));
+  return {
+    text: `簿记 ${secs} 秒前`,
+    title: `这一份计时器簿记是 ${secs} 秒前的；${when}。`
+      + "它只说这份读数多旧，不是说盘上现在是什么",
   };
 }

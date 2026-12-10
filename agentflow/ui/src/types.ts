@@ -1301,7 +1301,7 @@ export interface RosterView {
   tasks_tri: Tri;
   tasks_reason: string;
   truncated: boolean;
-  states: { checked: boolean; reason: string; flying: number | null; standby: number | null; silent: number | null; unknown: number | null; active: number | null; total: number | null; labels: Record<string, string> };
+  states: { checked: boolean; reason: string; flying: number | null; standby: number | null; silent: number | null; unknown: number | null; active: number | null; total: number | null; labels: Record<string, string>; book_read_at: string; book_age_sec: number | null };
   unplaced: RosterUnplaced[];
 }
 

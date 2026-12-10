@@ -18,6 +18,18 @@
 `next_due_epoch` / `next_reconcile_epoch` / `next_wake_epoch` / `mark_reconciled` /
 `reconcile_count` / `_periodics_quiet` / `needs_full_scan` / `can_early_exit` / `pop_due`。
 
+以及盘身份面（2026-12-10 缺陷 D4 的修法，见下一节）：`disk_changed` / `_stamp_now` /
+`_forget_loaded` / `_stamp_now_epoch` / `book_read_stamp` / `disk_reads`。
+
+## 盘身份面为什么也在这里
+
+D4 的现场：常驻的 web 进程按工作区缓存 `TimerBook`，而 `load()` 只在第一次读盘，
+于是页面读到的是启动那一刻的快照（一条 20:12 就已 fired 的钟，21:24 的页面还写着
+"它挂在时钟上等"）。修法是每次读之前比一下 `state.json` 的 `(mtime_ns, size)`：
+变了重读，没变仍走内存。这一节是那次修的落点，放进混入类只为让 `clocktimer.py`
+留在 800 行内（与 `MAX_TERMINAL_KEPT` 挪到这里的理由同形）—— 它碰的仍是
+`TimerBook` 自己的状态：`_loaded` / `_timers` / `_periodics` / `load_error`。
+
 以及 `Periodic`：周期记录（到点不消耗的那一类）。它只依赖词表、三态读数、
 `due_message` 与 `purpose_of`，与 `TimerBook` 的索引面同属"簿记的数据面"，一起放在
 `Timer` 之下，于是核心那一刀不再被它撑爆。
@@ -412,6 +424,138 @@ class _BookIndexMixin:
             out.append(timer)
         out.sort(key=lambda t: self._seq_of.get(t.timer_id, 0))
         return out
+
+
+    # ------------------------------------------------- 盘身份面（见模块头 D4）
+    def _init_disk_stamp(self) -> None:
+        """盘身份三格的初值（由 `TimerBook.__init__` 调一次）。
+
+        - `_disk_stamp`：这一份簿记是从盘上哪一版读来的 `(mtime_ns, size)`；`None` = 还没读过；
+        - `_read_at_epoch`：读盘那一刻（按取时口量；`None` = 还没读过）；
+        - `_disk_reads`：这一份簿记真的读了几次盘（判据用它证明"盘没变时没重读"）。
+        """
+        self._disk_stamp: tuple[int, int] | None = None
+        self._read_at_epoch: float | None = None
+        self._disk_reads = 0
+
+    def _ensure_loaded(self) -> None:
+        """内部访问器的载入：没读过才读，读过就用内存这一版（不再 stat）。
+
+        为什么内部访问器不比盘身份：一次 `fire_due` 会调好几个访问器（`all_periodics`
+        实测 7 次），每次都 `stat()` 在 Windows 上合计约 1ms —— 而"早退的一拍必须比
+        全扫快一个数量级"是既有判据（`test_the_clock_scales_with_the_book.py` 的 f 条）。
+        比对留在读者入口（`require_loaded(check=True)` / `book(check=True)`）：一次读
+        只 stat 一次，跨读一定重新比对。
+        """
+        if not self._loaded:
+            self.load()
+
+    def _prepare_load(self) -> bool:
+        """`load()` 的第一段：盘变了就忘掉内存这一版并准备重读；没变就说"不用读了"。
+
+        返回 `True` = 继续往下读盘；`False` = 盘没变、内存这一版还算数（`load` 直接返回）。
+
+        为什么在混入类里：它碰的是 `TimerBook` 自己的状态，而 `clocktimer.py` 要留在
+        800 行内（见模块头）。三条动作与它们的顺序就是修法本身：
+        变了 ⇒ `_forget_loaded()`；没变且读过 ⇒ 直接复用；否则就是首次读。
+        """
+        if self.disk_changed():
+            self._forget_loaded()
+        elif self._loaded:
+            return False
+        self._loaded = True
+        self._disk_stamp = self._stamp_now()
+        self._disk_reads += 1
+        self._read_at_epoch = self._stamp_now_epoch()
+        return True
+
+    def require_loaded(self, *, check: bool = True) -> "TimerBook":
+        """取到一份可用的簿记；`check=True` 先比盘身份（变了就重载）。
+
+        `check=False` 只给写者自己那一拍的热路径（`clockfire.fire_due`）用：一次
+        `stat()` 比早退那一整拍还贵。读者的入口一律用缺省的 `True` —— D4 的现场
+        就是一个读者进程从不重新比对盘。
+        """
+        if check:
+            self.load()
+        else:
+            self._ensure_loaded()
+        if self.load_error:
+            raise ClockStateError(self.load_error)
+        return self
+
+    def _stamp_now(self) -> tuple[int, int] | None:
+        """盘上 `state.json` 的身份：`(mtime_ns, size)`；不在盘上（或 stat 不成）⇒ `None`。
+
+        两个数一起取，是为了两头都不漏：
+
+        - 只看 mtime，会在时间戳粒度粗的盘上漏掉"同一刻的两次写"；
+        - 只看 size，会漏掉"同长度的改写"（例如把 `state` 从 `fired` 改成
+          `waked` 这类同长替换，或只换一个同长的 `fired_at`）。
+
+        文件不在与 stat 失败都返回 `None`：那是"这一版没有可比的盘"，不是错误。
+        """
+        try:
+            info = self.state_path.stat()
+        except OSError:
+            return None
+        return (int(info.st_mtime_ns), int(info.st_size))
+
+    def disk_changed(self) -> bool:
+        """盘上那一份还是不是内存里这一版（`True` = 该重读了）。
+
+        没读过（`_loaded` 为假）一律 `False`：首次载入走 `load()` 自己的路径，
+        这里只回答"已经读过的那一版还算不算数"。
+        """
+        return bool(self._loaded) and self._stamp_now() != self._disk_stamp
+
+    def _forget_loaded(self) -> None:
+        """把内存里那一版清掉（重读之前）：簿记、发号器、派生索引、读盘失败的理由。
+
+        必须清干净：只重建 `_timers` 而不清 `_periodics` / `_next_seq`，会把上一版的
+        周期巡查与发号器带进新一版 —— 那种残留没有任何地方会报错，只会让读数慢慢分家。
+        """
+        self._loaded = False
+        self._timers = {}
+        self._periodics = {}
+        self._next_seq = 1
+        self._terminal_dropped = 0
+        self.load_error = ""
+        self._disk_stamp = None
+        self._read_at_epoch = None
+
+    def _stamp_now_epoch(self) -> float | None:
+        """记"这一份簿记是什么时候读进来的"（走取时口，与页面别的时刻同一个钟）。
+
+        读不到墙钟 ⇒ `None`（不是 0）：0 会把"没读到"说成"1970 年读过一次"。
+        """
+        reading = now()
+        return reading.wall.timestamp() if reading.wall is not None else None
+
+    def book_read_stamp(self) -> dict[str, Any]:
+        """这一份簿记的年龄读数：`{read_at, book_age_sec}`（页面显示"簿记 N 秒前"）。
+
+        - `read_at`：这一份内存簿记从盘上读进来的那一刻（`""` = 还没读过）；
+        - `book_age_sec`：到现在几秒（`None` = 还没读过，或现在读不到时钟）。
+
+        两档缺口都是"没读到"，不许折成 0：0 会被读成"刚刚读过" —— 而 D4 的现场
+        正是一次"看起来刚刚读过"的旧快照。年龄只按取时口量（不用进程墙钟），
+        于是它与页面上的停滞秒数、等待秒数是同一个钟。
+        """
+        at = self._read_at_epoch
+        if at is None:
+            return {"read_at": "", "book_age_sec": None}
+        stamp = _iso(datetime.fromtimestamp(float(at), UTC))
+        reading = now()
+        if reading.wall is None:
+            return {"read_at": stamp, "book_age_sec": None}
+        age = float(reading.wall.timestamp()) - float(at)
+        return {"read_at": stamp, "book_age_sec": round(max(0.0, age), 3)}
+
+    @property
+    def disk_reads(self) -> int:
+        """这一份簿记真的读了几次盘（判据用它证明"盘没变时没重读"）。"""
+        return int(self._disk_reads)
 
 
 @dataclass

@@ -566,7 +566,8 @@ def fire_due(workspace: str | Path | None = None) -> dict[str, Any]:
         started = time.perf_counter()
         probes_before = _PROBE_CALLS[0]
         try:
-            bucket = book(root)
+            # check=False：这一拍手里的簿记就是本进程刚落盘的权威版，不 stat（见 `book`）。
+            bucket = book(root, check=False)
         except ClockStateError as exc:
             report["checked"] = False
             report["reason"] = (report["reason"] + "；" if report["reason"] else "") + str(exc)

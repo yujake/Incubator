@@ -8102,25 +8102,52 @@ def _roster_inbox(rows: list[dict[str, Any]], *, tasks_tri: str,
             "reason": ""}
 
 
-def _roster_states_blank(reason: str) -> dict[str, Any]:
+def _book_stamp_of(clock: Mapping[str, Any] | None) -> dict[str, Any]:
+    """时钟读数里自带的那两格年龄：`{book_read_at, book_age_sec}`。
+
+    `conductor.clock_waiters` 把"A 一份簿记是什么时候从盘上读进来的"与"到现在几秒"
+    和 `rows` 一起交出来（缺陷 D4 的修法之一）。这一层只搬两格，不重新算：
+    - 没读过时钟 / 旧后端没有这两格 ⇒ `""` 与 `None`（页面写"簿记未读到"）；
+    - 不许把缺格补成 0 —— 0 会被读成"刚刚读过"，而这一批要修的正是"旧快照看起来
+      像新的"那个错。
+    """
+    if not isinstance(clock, Mapping):
+        return {"book_read_at": "", "book_age_sec": None}
+    age = clock.get("book_age_sec")
+    ok_age = isinstance(age, (int, float)) and not isinstance(age, bool)
+    return {"book_read_at": str(clock.get("book_read_at") or ""),
+            "book_age_sec": round(float(age), 3) if ok_age else None}
+
+
+def _roster_states_blank(reason: str, *,
+                         clock: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """三态合计"没读到"那一档：每一格是 `None`（不是 0 —— 0 是"读到了、里面是 0 个"）。
 
     为什么合计也要三态：网页顶部那一行「在飞 a · 待机 b · 静默 c」如果读不到时钟却显示
     0 / 0 / 0，读的人会把它当成"全都收工了" —— 那是这一批要修的那个错的反面。
+    合计下方那一格"簿记几秒前"（`:func:`_book_stamp_of``）照给：合计没读成不等于
+    这一份簿记也没读到。
     """
     return {"checked": False, "reason": str(reason or ""),
             **{name: None for name in AGENT_STATES},
-            "active": None, "total": None, "labels": dict(AGENT_STATE_LABELS)}
+            "active": None, "total": None, "labels": dict(AGENT_STATE_LABELS),
+            **_book_stamp_of(clock)}
 
 
 def _roster_states_of(nodes: Sequence[Mapping[str, Any]], *,
-                      reason: str = "") -> dict[str, Any]:
-    """按节点的 `state` 合计四档（`conductor.state_counts` 是那四个数唯一的算法）。"""
+                      reason: str = "",
+                      clock: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """按节点的 `state` 合计四档（`conductor.state_counts` 是那四个数唯一的算法）。
+
+    两格年龄（`book_read_at` / `book_age_sec`）与四档同出：它们回答的是"这一行合计
+    是按哪一份簿记住的、它多旧" —— 与数字同一份读数，不另读一次时钟。
+    """
     counts = state_counts(str(n.get("state") or "") for n in nodes)
     return {"checked": True, "reason": str(reason or ""),
             **{name: int(counts[name]) for name in AGENT_STATES},
             "active": int(counts["active"]), "total": int(counts["total"]),
-            "labels": dict(AGENT_STATE_LABELS)}
+            "labels": dict(AGENT_STATE_LABELS),
+            **_book_stamp_of(clock)}
 
 
 def _roster_open_count(task_ids: Sequence[str], *,
@@ -8275,6 +8302,9 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
       判定（含"待机 = 时钟上挂着等待或名下有在飞的直接子"）只有
       `conductor.agent_state` 一处；本函数只做"一个节点接过好几件活 ⇒ 取最活跃的那一格"
       这一层按「这一趟」取那一格（D3，2026-12-10；不取名下所有台账号的 max）。
+    - `states.book_read_at` / `states.book_age_sec`：这一份计时器簿记是"什么时候读的"
+      与"到现在几秒"（缺陷 D4：页面要能显示"簿记 N 秒前"）。它们与四档同出一次读，
+      不是另读一次时钟；`book_age_sec` 是 `number | null`，`null` = 没读到。
 
     ## 规模
     节点上限 `limit`（默认 :data:`ROSTER_NODES_MAX`），超了截断并置 `truncated`；
@@ -8932,8 +8962,10 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
     out["nodes"] = nodes
     out["roots"] = roots
     # 三态合计：读不成 ⇒ 每一格是 null（不是 0）+ 一句理由；读成了 ⇒ 四个真数字。
-    out["states"] = (_roster_states_blank(states_problem) if states_problem
-                     else _roster_states_of(nodes))
+    # 两格年龄（`book_read_at` / `book_age_sec`）两支都给：这一行说的是哪一份簿记。
+    out["states"] = (_roster_states_blank(states_problem, clock=roster_clock)
+                     if states_problem
+                     else _roster_states_of(nodes, clock=roster_clock))
     out["children_of"] = children_of
     out["count"] = len(nodes)
     out["max_depth"] = max_depth
@@ -9986,10 +10018,14 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 四档各几个 + `active`（= 在飞 + 待机）。计数格是 `number | null`
       # （`null` = 没读到，不是 0）。刻意写成行内对象而不是另立一个接口：
       # 它是 RosterView 的一格、不是一张独立的表（前端用 `RosterView["states"]` 取）。
+      # `book_read_at` / `book_age_sec`（2026-12-10，缺陷 D4）：这一行合计是按哪一份
+      # 计时器簿记住的、它多旧。`book_age_sec` 是 `number | null`（`null` = 没读到，
+      # 不是 0 —— 0 会被读成"刚刚读过"，而旧快照看起来像新的正是那次缺陷的形态）。
       ("states",
        "{ checked: boolean; reason: string; flying: number | null;"
        " standby: number | null; silent: number | null; unknown: number | null;"
-       " active: number | null; total: number | null; labels: Record<string, string> }"),
+       " active: number | null; total: number | null; labels: Record<string, string>;"
+       " book_read_at: string; book_age_sec: number | null }"),
       # 台账里有父、可名册正文与对照表都没说"谁接过它"的那些代理行：平铺并点名，
       # 不抬成树根（D-66）。
       ("unplaced", "RosterUnplaced[]"))),
@@ -10805,10 +10841,12 @@ def _roster_from_tasks(root_p: Path) -> dict[str, Any]:
                          "roster_nodes": None if empty else 0,
                          "unrostered": None if empty else len(agents)},
             "unplaced": [],
-            "states": (_roster_states_blank("这一档一条代理行都没有 ⇒ 三态没有落脚点")
+            "states": (_roster_states_blank("这一档一条代理行都没有 ⇒ 三态没有落脚点",
+                                            clock=fallback_clock)
                        if empty else
                        _roster_states_of(
-                           nodes, reason="名册没读到 ⇒ 这一档的三态来自台账兜底（树也是）")),
+                           nodes, clock=fallback_clock,
+                           reason="名册没读到 ⇒ 这一档的三态来自台账兜底（树也是）")),
             "reason": (f"名册那一格没读到，但台账里有 {len(agents)} 个带父的代理行"
                        f"（头几个：{sorted(ids)[:5]}）⇒ 下面这棵树来自 `data/tasks.json`，"
                        "它们存在、但不在名册上（名册登记没有发生）")}

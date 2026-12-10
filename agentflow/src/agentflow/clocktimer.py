@@ -513,6 +513,9 @@ class TimerBook(_BookIndexMixin):
         self._loaded = False
         #: 读盘失败的理由。非空 = 这一份簿记没查成，不许读成"没有计时器"。
         self.load_error = ""
+        # 盘身份三格（`_disk_stamp` / `_read_at_epoch` / `_disk_reads`）：见
+        # `clockbookindex` 的盘身份面与缺陷 D4；这里只声明初值。
+        self._init_disk_stamp()
         #: 已经被压掉的终态条目总数（读数：不许静默丢历史，见 MAX_TERMINAL_KEPT）。
         self._terminal_dropped: int = 0
         # ---- 内存派生索引（盘上的格式一个字节都不改，`load` 时重建）----
@@ -548,34 +551,11 @@ class TimerBook(_BookIndexMixin):
     # 这一节的四个入口（`add` / `cancel` / `到点` / `load`）是索引唯一的同步点。
     # 任何一处漏掉都会让"堆 == 线性扫"与"索引 == 全表扫"这两条差分判据当场红。
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     def load(self) -> "TimerBook":
-        if self._loaded:
+        # 盘身份（缺陷 D4，见 `clockbookindex`）：盘上那一份变了才重读，没变仍走内存；
+        # 每读一次多一趟 stat，不是重读全文。
+        if not self._prepare_load():
             return self
-        self._loaded = True
         path = self.state_path
         if not path.is_file():
             self._rebuild_index()
@@ -673,12 +653,9 @@ class TimerBook(_BookIndexMixin):
             _atomic_json(self.state_path, doc)
         except OSError as exc:
             raise ClockStateError(f"计时器状态写不成：{type(exc).__name__}: {exc}") from None
-
-    def require_loaded(self) -> "TimerBook":
-        self.load()
-        if self.load_error:
-            raise ClockStateError(self.load_error)
-        return self
+        # 刚落盘这一版就是内存这一版：盘身份跟着更新，下一次读不必重读（见盘身份面）。
+        self._disk_stamp = self._stamp_now()
+        self._read_at_epoch = self._stamp_now_epoch()
 
     def allocate(self, prefix: str) -> str:
         self.require_loaded()
@@ -694,11 +671,11 @@ class TimerBook(_BookIndexMixin):
         self.save()
 
     def get(self, timer_id: str) -> Timer | None:
-        self.require_loaded()
+        self._ensure_loaded()
         return self._timers.get(str(timer_id or ""))
 
     def all(self) -> list[Timer]:
-        self.require_loaded()
+        self._ensure_loaded()
         return sorted(self._timers.values(), key=lambda t: (t.due_at, t.timer_id))
 
     def pending(self) -> list[Timer]:
@@ -777,11 +754,11 @@ class TimerBook(_BookIndexMixin):
         self.save()
 
     def get_periodic(self, periodic_id: str) -> Periodic | None:
-        self.require_loaded()
+        self._ensure_loaded()
         return self._periodics.get(str(periodic_id or ""))
 
     def all_periodics(self) -> list[Periodic]:
-        self.require_loaded()
+        self._ensure_loaded()
         return sorted(self._periodics.values(),
                       key=lambda p: (p.next_at, p.periodic_id))
 
@@ -807,9 +784,14 @@ class TimerBook(_BookIndexMixin):
         return periodic, "stopped"
 
 
-def book(workspace: str | Path) -> TimerBook:
-    """取（或建）这个工作区的计时器簿记；第一次取会读盘。"""
+def book(workspace: str | Path, *, check: bool = True) -> TimerBook:
+    """取（或建）这个工作区的计时器簿记；第一次取会读盘。
+
+    `check=True`（缺省，读者入口）先比盘上 `state.json` 的 `(mtime_ns, size)`：变了
+    重载、没变仍走缓存（缺陷 D4）。`check=False` 只给 `clockfire.fire_due` 那一拍
+    （它就是写者、簿记是它自己刚落盘的；一次 stat 比早退那一拍还贵）。
+    """
     root = _resolve_root(workspace)
     if root not in _BOOKS:
         _BOOKS[root] = TimerBook(root)
-    return _BOOKS[root].require_loaded()
+    return _BOOKS[root].require_loaded(check=check)

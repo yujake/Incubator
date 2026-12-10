@@ -1029,9 +1029,20 @@ def clock_waiters(workspace: str | Path) -> dict[str, Any]:
     停滞读数那条链的输入）。三者都不是计时器，但都是"它现在有没有事"的证据 ⇒ 与时钟
     同一份读数交出去，于是同一次三态看到的是同一个时刻的盘。各自的 `*_checked` 分开：
     一份读不成不许把另外两份也折成"没有"。
+
+    ## 这一份读数自己多旧（`book_read_at` / `book_age_sec`）
+    它们说的是"这一份簿记从盘上读进来的那一刻"与"到现在几秒"。为什么时钟读数要自带
+    年龄：缺陷 D4 的现场是一条 20:12:10 就已 fired 的钟，在 21:24 的页面上还写着
+    "它挂在时钟上等" —— 读的人无从判断那句是"现在"还是"一小时前"。年龄是两格、
+    不是一个时间戳：`book_age_sec` 给页面直接印"簿记 N 秒前"，`book_read_at` 给复算用。
+    读不成时钟时两格是 `""` / `None`（没读到），不是 0。
     """
     out: dict[str, Any] = {"checked": False, "by_task": {}, "rows": [],
                            "count": 0, "reason": "",
+                           # 这一份簿记的年龄（缺陷 D4）：`read_at` 是它从盘上读进来那一刻，
+                           # `book_age_sec` 是到现在几秒。页面据此显示"簿记 N 秒前" ——
+                           # 读数旧不旧是读的人第一件要判断的事，而修前这一格根本不存在。
+                           "book_read_at": "", "book_age_sec": None,
                            # "等待任意计时器返回"的那本意图账（`out/clock/wait_any.json`）。
                            # 三态独立：时钟簿记读得成而这份读不成时，`checked=True` 而下
                            # 面那一格 `wait_any_checked=False` —— 不许把"没查成"折成"没请求过"。
@@ -1053,9 +1064,13 @@ def clock_waiters(workspace: str | Path) -> dict[str, Any]:
                            "stall_threshold_sec": STALLED_AFTER_SEC,
                            "stall_now": ""}
     try:
-        bucket = CLK.book(workspace)
+        # `check=True`：页面是读者，别的进程写过的那一版必须跟得上（缺陷 D4）。
+        bucket = CLK.book(workspace, check=True)
         timers = list(bucket.all())
         periodics = list(bucket.all_periodics())
+        # 年龄与簿记同一次取出（`book_read_stamp` 只在盘被重读或刚落盘时变）：
+        # 与 `rows` 分开两次读，会让"挂着什么"与"这份读数多旧"来自两个时刻。
+        stamp = dict(bucket.book_read_stamp())
     except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
         out["reason"] = f"时钟读不成（{type(exc).__name__}: {exc}）"
         return out
@@ -1132,6 +1147,9 @@ def clock_waiters(workspace: str | Path) -> dict[str, Any]:
     pending_total = len(rows)
     out.update({"checked": True, "by_task": by_task, "rows": rows,
                 "count": pending_total, "reason": "",
+                # 这一份簿记的年龄（两格与上面那份 `rows` 同出一次读）。
+                "book_read_at": str(stamp.get("read_at") or ""),
+                "book_age_sec": stamp.get("book_age_sec"),
                 # 兜底计时器单列一格（业主 2026-10-29）：三态里"只挂着它"就是静默。
                 "lifeline_rows": lifeline_rows,
                 "lifeline_count": len(lifeline_rows),

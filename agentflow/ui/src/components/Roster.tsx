@@ -875,6 +875,12 @@ function RosterBody(props: {
           ? `${ACTIVE_TEXT} 未读到`
           : `${ACTIVE_TEXT} ${summary.active}${
             summary.total === null ? "" : ` · 共 ${summary.total}`}`}
+        {/* 这一份簿记多旧（缺陷 D4）：数字对不对是一件事，这份数字是几点的是另一件事。
+            修前页面没有这一格，于是一份停在启动那一刻的旧快照与刚读出来的读数长得一样。 */}
+        {" · "}
+        <span class="roster-stamp" title={summary.bookTitle}>
+          {summary.bookText}
+        </span>
         {summary.reason === "" ? null : (
           <span class="tri-reason">（{summary.reason}）</span>
         )}
