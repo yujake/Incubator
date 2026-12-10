@@ -79,6 +79,10 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: "渲染后的模型面变了才拒"（`refreeze()` 比对 `model_surface`，见该文件 docstring）
 #: ⇒ 判据文件多两格（`model_surface` / `refreeze_reason`），这一格的 pin 按现值重钉
 #: （其余七份未动；`f_prompt_literals.json` 的重冻在下一笔，它的 pin 那时跟着改）。
+#: 2026-12-10 收口第 163 号（第二笔：重冻）：按修好的正路重冻 `f_prompt_literals.json`
+#: （3636 → 3638 条：`83ccae35` 在 F 写路的返回 dict 里加了 `instance_code` 与一个
+#: 空串缺省，渲染面逐角色没变 ⇒ `reason=not_model_facing`，版本仍 p371），
+#: 这一格的 pin 按现值重钉（其余七份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
             1796865973980636600,
@@ -90,8 +94,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796866128893870000,
         "9a50d18119dcf6dbad3d24587820f253ff705583ad9540f3396620df7b3a4e32"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796859781719139600,
-        "bb2c66f91b50bd323b25f00684cb9e3658407e9f7bde6206d17ccf1d3fef1684"),
+        1796877662736590200,
+        "7525b33389fb5e2881b9622dcadfe897ade1fd6db81c839e6e63e3cd26b23b38"),
     "tests/test_agent_surface_snapshot.py": (
         1792851454293233900,
         "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),
