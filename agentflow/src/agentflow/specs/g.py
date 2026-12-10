@@ -36,6 +36,24 @@ from ..agentspec import (
 #: 也拿这个工具，遮住 `research` 会让 D 的工具面与 D 的教法打架）。
 _G_BUILDABLE_DOC_KINDS = tuple(k for k in S.DOC_KINDS if k != S.RESEARCH_DOC_KIND)
 
+#: 顶层 G（`run-agent G`）的 H 复审环怎么走（2026-12-11，审计
+#: `temp/audit-fg/REPORT.md` §三①）：`revise` / `refresh_markdown` / `render` 只在被 M
+#: 派活的子 G 上以 `own.*` 出现，顶层这一趟的写作动作只有四件。按名引用而不是内联进
+#: `policy=`：p333 的内联字节上限（`tests/test_fixgpol_policy_and_coverage.py` 的
+#: 11808）只管写死在元组里的字符串；这一段与 `WRITING_SCOPE` 同一形态（一份正文、
+#: 按名引用一次），上限因此不用抬、也不新增 policy 条目（O13 那一格接着讲同一件事）。
+TOP_LEVEL_REVIEW_ROUTE: str = (
+    "**顶层 G 的 H 复审环怎么走**（`run-agent G` 这一趟）：`revise` / `refresh_markdown` / "
+    "`render` 只在**被 M 派活的子 G** 的工具面上（`own.*`）；这一趟的写作动作只有 "
+    "`compose_claim` / `register_dependency` / `build_document` / `write_mapping` 四件。"
+    "H 的 findings 要落回稿面时按这两条走，别拿 `fs.write` 手写 `manuscripts/G/<doc_id>.md`："
+    "① **这一趟就能做完的**：用 `doc.build_document` 带着改过的 `claims` / `sections` 重出一份稿"
+    "（新 `doc_id`）→ 派 H 复审这一份（`G→H` 是你自己能派的边）；② **必须改同一份 `doc_id`**"
+    "（它的轮次账与既审记录要接着算）：把 `doc_id` 与 findings 逐条写成一条 `message`（`to=\"M\"`），"
+    "由 M 下一趟派一个带 `own.revise` 的子 G 来改；这一趟的 final 写清「已交 M 排队改同一份 "
+    "doc_id」。两条都不许说成「已经改好」——**重出一份新稿不是改好同一份稿，没复审的稿不许当交付**。"
+)
+
 #: 本角色的动作表。
 ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
@@ -504,7 +522,8 @@ SPEC = AgentSpec(
             "`H.review`，让签名钉到现行版上。收工门的 `reviewed_current_rows` 数「现行版本"
             "被审校记录钉住的稿件份数」，有 open findings 而没复审也会被点名 —— **改完不复核的稿子不许当成交付**。"
             "**H 判完把判词给你，它不召唤你**：改稿是你的事；你收到 findings 再改、改完再送回 H 复审"
-            "（H 的出边只有 A / E，不指向你）。",
+            "（H 的出边只有 A / E，不指向你）。"
+            + TOP_LEVEL_REVIEW_ROUTE,
             "**正文里这六样一个都不许出现**：① 内部编号 `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 一个都不许（全进附录 A）；"
             "② 自审小节「文献可核性」「Reproducibility」「ACCEPTANCE」「缺口与边界」；③ 过程词「台账」「本轮」「本项目」"
             "「验收表」「sha256」「我们派了 E 跑」「M 决定」；④ 内部术语 `cross_check` / `supported_not_proved` / "

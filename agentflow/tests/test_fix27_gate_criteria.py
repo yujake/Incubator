@@ -88,10 +88,15 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: `model_surface`（`reason=version_bumped`）；（b）`tests/golden/agent_surface_snapshot.json`
 #: 十一格版本行各一行 + M 的 SKILLS_INDEX 多一句。这两格的 pin 按现值重钉
 #: （其余六份未动）。
+#: 2026-12-11 p373：一次抬格两格（H 的 `review.report` 可选参来自 d15bb4a5；G 的
+#: 广告收窄来自本笔）⇒ 官方 `--write` 重冻 `agent_surface_snapshot.json`（11 格版本行
+#: + G 那一行 + H 的 tools_lines）与 `tests/fixtures/f_prompt_literals.json`
+#: （仍 3638 条，记 p373 与新 `model_surface`，`reason=version_bumped`）；tool golden 与
+#: 契约基线经 d15bb4a5 已重冻、本笔复跑 `--write` 报 `[same]` ⇒ 只重钉那两格，其余六份未动。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796920489313506800,
-            "7d192b1aba260a8e9c25185af976b1cf17d5f280ffe0b1cb7c683b62d85cee6e"),
+            1796922121047220800,
+            "dd871a82960c9843b6be1fc3442f9707b255cb44ac9f654662cbd9bc436aff1d"),
     "tests/golden/tool_surface_snapshot.json": (
             1796920192258643800,
             "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99"),
@@ -99,8 +104,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796920355568886900,
         "1e9e6367933ab84c11b7704c3d8f4b01b248c0dff34c9e947f46d8b8c9256079"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796882798205558700,
-        "5976e00a8afb3f5e2b3de2ba10ad1c03cd449e215ef6ccf664f95a9468910362"),
+        1796922136978493200,
+        "fd62dc5f5287c1dd45365084deda348a54b71611d46c05b3810ea5c0ff745065"),
     "tests/test_agent_surface_snapshot.py": (
         1792851454293233900,
         "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),
@@ -287,7 +292,10 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 生产侧零读者 —— `MODES` / `plan_for_manuscript`（wire_or_delete，测试/文档/注释在读）、
     # `ROW_KEYS`（delete，定义行之外全仓零提及）⇒ 各补 1 行；同时 `SIGNED_TEXT_CELLS`
     # 已接线 ⇒ 撤那一行（87a03dd0）。233 + 3 − 1 = 235。核对面一格未动。
-    assert len(rows) == 235, len(rows)
+    # 2026-12-10（9babee6c，D3 收口）：D6 的同名局部改名 + D3 摘掉 `most_active_state`
+    # 的唯一读者 ⇒ 基线补 1 行（wire_or_delete）；那笔漏改本断言 ⇒ 2026-12-11 按现盘
+    # 补成 236（只改数字 pin，判据与核对面一格未动）。
+    assert len(rows) == 236, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

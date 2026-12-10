@@ -4937,3 +4937,32 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 未变（15 格）。
 
 本笔 = p372
+
+#: p372 → p373（2026-12-11）：一次抬格两格 —— H 的 review.report 可选参 + G 的广告收窄
+
+这一笔只做「版本 + 重冻 + warm」，两格的文本改动分别由两笔提交负责；本笔不重复改它们的正文。
+
+- H 那一格（来源提交 d15bb4a5，fix-h-findings-g11）：review.report 加可选参 ?observed_hash，
+  H 的 tools_lines 因此换一行。该提交只重冻了 golden / fixture，没有抬版本（HEAD 实测仍 p372、
+  drift=['H']，test_the_prompt_version_moves_with_the_sections 红）。逐格旧值 → 新值：
+  H 35700e36… → 014d6888…。
+- G 那一格（本笔）：agent_prompts.faculties_text 的「可推进的动作」按工具面收窄
+  （_face_actions，只登记 OWN_ONLY_ACTIONS 里「顶层没有同名工具」的那几条）：顶层 G 从 7 个
+  变成 4 个，并把 revise / refresh_markdown / render 只在子 G 上以 own.* 出现写成一句说明；
+  specs/g.py 加 TOP_LEVEL_REVIEW_ROUTE（按名引用，不进 p333 的 11808 内联字节上限，policy
+  条目仍 27），把顶层 G 的 H 复审环写成两条可执行的路：重出一份新稿送 H（新 doc_id）/
+  交 M 派子 G 改同一份 doc_id。逐格旧值 → 新值：G c19e95de… → 922260b1…。
+- 其余九格逐字未动（只差版本行）。
+- 连带机械动作：PROMPT_VERSION / _FROZEN_PROMPT_VERSION p372 → p373；_FROZEN_PROMPT_DIGESTS
+  只换 H / G 两格（版本行在摘要口径里已归一为 <PROMPT_VERSION>）；两份 golden 与
+  tests/fixtures/f_prompt_literals.json 用官方 --write 重冻（后者记 p373 与新 model_surface）；
+  tests/test_fix27_gate_criteria.py 的 FROZEN_PINS 按现值重钉；
+  tests/test_prompt_stability.py 的 _VOLATILE_FACT_SETS 追加 p373 一格（键集未变，15 格）；
+  warm 两档按 p373 重落。
+- 边界：不动 projects/；不动两格改动的正文（它们各自的提交已写）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p373
+

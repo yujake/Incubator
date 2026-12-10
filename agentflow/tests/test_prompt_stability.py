@@ -2045,6 +2045,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
               "实例去改别人的稿会被归属闸拒（row_not_yours）」；只改 M 的 SKILLS_INDEX "
               "一段（操作习惯进手册，specs/m.py 未动）；facts 键集仍 15 格、count / "
               "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p373", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p373（2026-12-11）：顶层 G 的「可推进的动作」按工具面收窄"
+             "（agent_prompts._face_actions，只登记 OWN_ONLY_ACTIONS 里顶层没有同名"
+             "工具的那几条：7 → 4 件 + 一句「只在被 M 派活的子 G 上以 own.* 出现」），"
+             "specs/g.py 加 TOP_LEVEL_REVIEW_ROUTE 写清 H 复审环的两条正路；"
+             "facts 键集仍 15 格、count / keys_sha256 与上一格同值"
+             "（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p372"
+PROMPT_VERSION = "p373"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1747,6 +1747,44 @@ def _names(items: Sequence[str], limit: int | None = 12) -> str:
     if len(items) <= len(shown_items):
         return shown
     return f"{shown} …（共 {len(items)} 件）"
+#: 只注入给"被召唤的子角色"、顶层没有同名工具的动作（渲染面不许把它们算成
+#: "本趟可推进的动作"）。
+#:
+#: 2026-12-11（审计 `temp/audit-fg/REPORT.md` §三①）：`faculties_text` 的"脑子"那一行
+#: 用声明面（`C.actions_for`）算"可推进的动作 N 个"，而同一函数的"眼睛/手"两行用
+#: 工具面（`_specs_for`）。顶层 G 于是读到"7 个"，而 `revise` / `refresh_markdown` /
+#: `render` 一件也调不到（它们只在被 M 派活的子 G 上以 `own.*` 出现）⇒ 受控拒成了
+#: "给一句说错的提示词打补丁"。这一格只登记"顶层无同名工具"的那几条；渲染时把它们从
+#: 动作清单里摘掉，并单独写一句它们什么时候可用（不是静默删）。子 G 的注册表里有
+#: `own.<动作>` ⇒ 照常广告 7 件。
+OWN_ONLY_ACTIONS: dict[str, tuple[str, ...]] = {
+    "G": ("revise", "refresh_markdown", "render"),
+}
+
+
+def _face_actions(role: str, acts: Sequence[str], registry: Any) -> tuple[list[str], list[str]]:
+    """把声明面的动作收窄成"本趟工具面上真能调的那些"，并交回被收窄掉的那几条。
+
+    判定只有一条：``own.<动作>`` 在注册表上（子角色那一趟），或该动作有同名工具
+    （`action_tool_name`）⇒ 本趟可调；否则若它在 :data:`OWN_ONLY_ACTIONS` 里，就摘掉并
+    回报给调用方去写说明。`registry=None`（只有"有没有动作"这类调用会走）⇒ 原样返回，
+    与改前逐字一致。
+    """
+    own_only = OWN_ONLY_ACTIONS.get(str(role), ())
+    if not own_only or registry is None:
+        return list(acts), []
+    try:
+        names = set(registry.names())
+    except Exception:  # noqa: BLE001 —— 读不到面就不收窄（宁可多印，不许把能调的也摘掉）
+        return list(acts), []
+    hidden: list[str] = []
+    for one in acts:
+        if (one in own_only and f"own.{one}" not in names
+                and not action_tool_name(role, one, registry)):
+            hidden.append(one)
+    return [one for one in acts if one not in hidden], hidden
+
+
 def faculties_text(role: str, registry: Any) -> str:
     """十项官能在这个角色上分别是什么：主战的写细，次要的一句带过，结构禁止的写成不许。
 
@@ -1777,13 +1815,20 @@ def faculties_text(role: str, registry: Any) -> str:
     reads = sorted(s.name for s in specs if str(getattr(s, "side_effect", "read")) == "read")
     writes = sorted(s.name for s in specs if str(getattr(s, "side_effect", "read")) != "read")
     acts = [a.action for a in C.actions_for(role)]
+    shown_acts, own_only_hidden = _face_actions(role, acts, registry)
+    # 被摘掉的那几条必须有一句说明：静默删掉会让"我这一趟为什么没有 revise"变成一个
+    # 只能撞受控拒才知道的谜（审计 §三① 的第三处不匹配）。
+    own_only_note = (
+        f"（另 {'、'.join(own_only_hidden)} 只在被 M 派活的子 {role} 上以 `own.*` 出现 ——"
+        f"本趟工具面上没有它们，按「子 {role}」那一条走）"
+        if own_only_hidden else "")
     graphish = [n for n in reads if n.startswith(("graph.", "trace."))]
     formalish = [n for n in reads if n.startswith(("verify.", "search.", "ocr."))]
     emphasis = FACULTY_EMPHASIS.get(role, {})
     means: dict[str, str] = {
         "眼睛": f"可读 {len(reads)} 件：{_names(reads)}",
         "耳朵": "与有协作边的伙伴私聊 + 交接手稿 + 每步自动附上的新消息",
-        "脑子": f"可推进的动作 {len(acts)} 个：{_names(acts)}",
+        "脑子": f"可推进的动作 {len(shown_acts)} 个：{_names(shown_acts)}{own_only_note}",
         # p204（2026-10-27）：手这一档必须全列，理由与上面两档相反。
         # 眼睛/脑子那两档答的是"有多少可读的东西"（截断 + 件数就够）；
         # 手答的是"我能不能改这个东西"——被省略号吃掉的工具等于对模型不存在。
