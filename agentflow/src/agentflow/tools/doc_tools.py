@@ -2774,7 +2774,8 @@ def register_dependency(
         # noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
         #
         # 依赖行的写者归属（2026-12-09）：`created_by` 是 actor 展示名，
-        # `owner_task` 才是绝对编码。`Dependency` 的数据类没有这两格，所以写在
+        # `owner_task` 是记录、`owner_instance` 是展示名、`owner_instance_code` 是身份
+        # （2026-12-10）。`Dependency` 的数据类没有这三格，所以写在
         # `to_dict()` 之后（`store.upsert` 原样落 dict，`rebuild` 保留非 schema 键）。
         # 读不到号（直调 / 夹具）⇒ 不写，不拿 actor 顶替编码。
         try:
@@ -3059,7 +3060,12 @@ def _doc_list_documents(_not_wired, store, status=None, kind=None):
             # 2026-11-19（K11 行级归属）：`documents` 是两张有归属的表之一，落库行自带
             # 这两格（`rowscope.stamp` 按调用者身份现盖）—— 声明漏了它们，模型就不知道
             # 这两格存在，也就没法据它判"这一行是谁的"。
-            "'owner_task','owner_instance'}（落库后的 documents 行）；"
+            # 2026-12-10（归属改按实例级绝对编码）：同一族第三格 `owner_instance_code`
+            # 是身份（名册项出生号，同一实例跨 summon 不变）；`owner_instance` 降为展示名，
+            # `owner_task` 降为记录。声明缺了第三格，模型就不知道这一格存在。
+            # FC-27：业主已批准（"实例级绝对编码，不要用任务号"）；noai_gate 仍报
+            # required_approvals=2，本次只满足 1/2（业主 1 名）。
+            "'owner_task','owner_instance','owner_instance_code'}（落库后的 documents 行）；"
             "**meta.citation_coverage** = 这份稿子引了几条 `lit:`/`rel:`/`exp:`/`stmt:`/`doc:`/`eval:` "
             "+ 库里有多少可引的（含 `gaps` 与 `suggest_lit`/`suggest_rel` 样例，只报数不拦）；"
             "失败：ok=False + kind(dangling_citation/validation_error/store_error/io_error) + "
@@ -3156,7 +3162,12 @@ def _doc_build_document(_not_wired, store, workspace, actor, kind=None, title=No
     # 2026-10-15 补 `source_claim_id` / `source_doc_id` —— 它们是"这条依赖的「来源」"
     # 那一族的两格，此前只写在声明之外 —— `returns` 只是台账/冻结快照的契约
     # （`tools/base.py:674-679`：description 不带 returns，模型面看不到它）。
-    returns="{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by','owner_task','owner_instance'}（落库后的 dependencies 行；`owner_task` / `owner_instance` 是 2026-12-09 归属改按绝对编码后行上的两格）",
+    # 2026-12-10（归属改按实例级绝对编码）：同一族的第三格 `owner_instance_code` 是身份
+    # （名册项出生号，同一实例跨 summon 不变）；`owner_instance` 降为展示名、`owner_task`
+    # 降为记录。第三格由下面 `register_dependency` 写在 `to_dict()` 之后，声明同样要带上。
+    # FC-27：业主已批准（"实例级绝对编码，不要用任务号"）；noai_gate 仍报
+    # required_approvals=2，本次只满足 1/2（业主 1 名）。
+    returns="{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by','owner_task','owner_instance','owner_instance_code'}（落库后的 dependencies 行；`owner_task` / `owner_instance` / `owner_instance_code` 是 2026-12-09 归属改按绝对编码后行上的三格 —— 身份是第三格，另两格是记录与展示）",
     tags=("document", "dependency", "write"),
 )
 def _doc_register_dependency(_not_wired, store, actor, **kw):
