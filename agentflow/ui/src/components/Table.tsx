@@ -76,6 +76,29 @@ export function blank(value: unknown): string {
   return cell(value);
 }
 
+/**
+ * 台账身份格（实例级绝对编码）的上屏：后端已经把四档折成一句 `*_word` 与一个机器档
+ * `*_tri`（`readers._code_cell_fields` 一处定），这里只按档上样式，不再自己判档。
+ *
+ * 为什么页面不自己判档：判"盘上这一格在不在"要读原始行，而页面只拿到读模型 ——
+ * 读模型给老行补过空串之后，页面再也分不出"老行没有这一格"与"这一档没记"。
+ * 所以词在后端定、页面照印。`task_id` / 名册名 / `producer` 一个都不许拿来顶：
+ * 那三格是记录与展示，身份只有实例级绝对编码。
+ *
+ * 词为空时不印空串（那正是"读不到"的样子）：印「读不到（这一格没有上屏词）」，
+ * 把"后端漏给词"变成看得见的一句话。
+ */
+export function IdentityCell(props: { tri: string; word: string }) {
+  if (props.tri === "recorded" && props.word !== "") {
+    return <span class="mono">{props.word}</span>;
+  }
+  return (
+    <span class="tri-reason">
+      {props.word === "" ? "读不到（这一格没有上屏词）" : props.word}
+    </span>
+  );
+}
+
 export function Table<T>(props: TableProps<T>) {
   if (props.rows.length === 0) {
     return <div class="empty">{props.empty}</div>;

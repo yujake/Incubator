@@ -7,7 +7,7 @@
  *
  * 本页共九张卡，每张自己一个三态（栏数、标题都数 `ARTIFACT_CARDS` 那张表，不另写数字）：
  *
- * 1. 产物台账 `ledger`：路径 / `producer` / 一致性 / `exit_code` / `kind`，
+ * 1. 产物台账 `ledger`：路径 / `producer` / 绝对编码（身份）/ 一致性 / `exit_code` / `kind`，
  * 2. 交接手稿 `handoffs`：`body` 截断显示（后端 `webui/state.py` 的 `CLIP=400`
  *    是同一口径，这里跟它对齐，长文不许把表格撑爆）；
  * 3. 验收表的机器可判行 `checks`；
@@ -49,7 +49,7 @@ import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Consistency } from "../components/Consistency";
 import { PagedTable } from "../components/PagedTable";
-import { blank, cell, plain } from "../components/Table";
+import { blank, cell, IdentityCell, plain } from "../components/Table";
 import { formatUsd } from "../components/Money";
 import { TriState, isUnreadable } from "../components/TriState";
 import { useFace, useLive } from "../live";
@@ -553,6 +553,17 @@ export function Artifacts() {
               columns={[
                 { key: "path", title: "路径" },
                 { key: "producer", title: "谁产出的" },
+                {
+                  // 身份 = 实例级绝对编码（名册项出生号，`identity.absolute_identity`
+                  // 的 `code`）。这一格印后端给的那一句 `instance_code_word`，四档分开：
+                  // 有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」。
+                  // 不拿「任务」那一列或 `producer` 顶 —— 那两格是记录与展示，不是身份。
+                  key: "instance_code_word",
+                  title: "绝对编码（身份）",
+                  render: (r) => (
+                    <IdentityCell tri={r.instance_code_tri} word={r.instance_code_word} />
+                  ),
+                },
                 // 类别那一格带三态徽标（`kind_state`：canonical / legacy / unknown）——
                 // 后端判、页面印；判据见 `artifacts.kind_state`，这里不按取值猜。
                 { key: "kind", title: "类别", render: (r) => kindBadge(r) },
@@ -598,6 +609,12 @@ export function Artifacts() {
                 // 实验」那一张表（`experiments.exit_code`，那里是真读数）。
               ]}
             />
+            <div class="readings">
+              归属身份是实例级绝对编码（名册项出生号）；「任务」那一列只是"哪一趟写的"记录。
+              老行没有这一格 ⇒ 印「未记（老行）」；这一档写路没带身份 ⇒ 印
+              「未记（这一档没记）」；值读不成 ⇒ 印「读不到（原因）」。三档都不折成空串，
+              也不拿任务号 / 名册名 / 产出者顶。
+            </div>
             {kindStatesNote(art)}
           </>
         )}

@@ -1414,6 +1414,72 @@ LEDGER_ROLE_FIELDS: tuple[str, ...] = (
 )
 
 
+# ================================================ 台账身份格：实例级绝对编码（2026-12-10）
+# 归属身份 = 实例级绝对编码（`identity.absolute_identity` 的 `code`；名册项出生号
+# `first_task_id`）。`task_id` 只回答"哪一趟写的"，`producer` / `instance` /
+# `roster_name` 只回答"展示成什么" —— 读不到编码时，这三格一个都不许拿来顶成身份。
+#
+# 四档不许折平（折成空串等于把"这一格没有"读成"这一格不存在"，而业主报的就是
+# "显示读不到"）：
+# - `recorded`：这一格有码 ⇒ 页面印码；
+# - `legacy`：盘上这一行没有这一格（身份格是 2026-12-10 才加的）⇒ 「未记（老行）」；
+# - `not_recorded`：这一格在行上、写入时是空的（这一条写路没带身份）⇒「未记（这一档没记）」；
+# - `unreadable`：这一格在行上、但值不成形（不是字符串）⇒「读不到（原因）」。
+_CODE_TRI_RECORDED = "recorded"
+_CODE_TRI_LEGACY = "legacy"
+_CODE_TRI_NOT_RECORDED = "not_recorded"
+_CODE_TRI_UNREADABLE = "unreadable"
+
+#: 无码那两档的上屏词（词只在这里定一处，页面照印，不另判一档）。
+_CODE_WORD_LEGACY = "未记（老行）"
+_CODE_WORD_NOT_RECORDED = "未记（这一档没记）"
+
+#: 证据面里带身份格的栏：`{栏名: 身份格名}`（写侧格名，见 `ownership.IDENTITY_FIELDS`）。
+#: 栏目不在这一张表里的行没有身份格（命题 / 引文 / 审校发现 / 秘书决定都不是
+#: "某个实例产出的那一行"）。
+_IDENTITY_CELL_COLUMNS: dict[str, str] = {
+    "documents": "owner_instance_code",
+    "experiments": "owner_instance_code",
+    "verifications": "reviewer_instance_code",
+}
+
+
+def _code_cell_fields(row: Mapping[str, Any], field: str) -> dict[str, Any]:
+    """把一行台账的身份格读成 `{格, 格_tri, 格_word}`（三态 + 上屏词，一处定）。
+
+    为什么按"格在不在"分档而不是只看值：读模型会给老行补空串（`artifacts.FIELDS`
+    那一段），补过之后"盘上没有这一格"与"盘上这一格是空的"就长得一样了 —— 于是
+    "老行"会被读成"写了但没记"，两种缺法对应两种处置。所以本函数判的是传进来的
+    `row`（原始行），调用方补格要在这之后。
+
+    返回值里那一格本体永远是字符串（空串 = 没有码）：类型面把 `instance_code`
+    声明成 `string`，读不成时把原样塞回去会让 `types.ts` 说谎。
+    """
+    if field not in row:
+        return {field: "", f"{field}_tri": _CODE_TRI_LEGACY,
+                f"{field}_word": _CODE_WORD_LEGACY}
+    raw = row.get(field)
+    if isinstance(raw, str):
+        code = raw.strip()
+        if code:
+            return {field: code, f"{field}_tri": _CODE_TRI_RECORDED,
+                    f"{field}_word": code}
+        return {field: "", f"{field}_tri": _CODE_TRI_NOT_RECORDED,
+                f"{field}_word": _CODE_WORD_NOT_RECORDED}
+    if raw is None:
+        return {field: "", f"{field}_tri": _CODE_TRI_NOT_RECORDED,
+                f"{field}_word": _CODE_WORD_NOT_RECORDED}
+    # 值不成形（dict / list / 数字）：读不成，不是"没有记"。
+    return {field: "", f"{field}_tri": _CODE_TRI_UNREADABLE,
+            f"{field}_word": f"读不到（这一格不是字符串：{type(raw).__name__}）"}
+
+
+def _identity_cell_rows(rows: Sequence[Any], field: str) -> list[Any]:
+    """给一栏的每一行补身份格的三态（不是 Mapping 的行原样留着，不造行）。"""
+    return [{**dict(row), **_code_cell_fields(row, field)}
+            if isinstance(row, Mapping) else row for row in rows]
+
+
 def _recent_session_files(root_p: Path,
                           limit: int = LEDGER_EVENT_SCAN_SESSIONS) -> list[Path]:
     """最近的那几段会话文件（新 -> 旧；`limit <= 0` 给空列表）。
@@ -1575,6 +1641,9 @@ def _annotate_ledger_row(column: str, row: Mapping[str, Any],
     """
     got = dict(row)
     if str(column) == "ledger":
+        # 身份格（实例级绝对编码）的四档：按盘上那一行（`row`）判，必须排在下面的
+        # 补空串之前 —— 补过之后就分不出"老行没有这一格"与"这一档没记"了。
+        got.update(_code_cell_fields(row, "instance_code"))
         # 2026-11-19（K1/K2 之后）：`artifacts.FIELDS` 多了 `instance` /
         # `identity_conflict` / `family` 三格，而台账是追加式 JSONL —— 老行上没有它们。
         # 读模型按 `FIELDS` 补齐（缺 = 空串）：生成物 `ui/src/types.ts` 的 `ArtifactRow`
@@ -2793,6 +2862,9 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "code_sha_consistency", "exhaustion_path", "exhaustion_tri",
         "artifact_paths", "void_reason", "code_sha_from", "code_sha_to",
         "created_at", "runtime_sec", "owner_task", "owner_instance_code",
+        # 身份格的三态（2026-12-10）：码 / 上屏词 / 档缺一不可 —— 只留码会让
+        # "老行无码"又变回页面上的空串。
+        "owner_instance_code_tri", "owner_instance_code_word",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
     "relations": (
@@ -2804,6 +2876,8 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "doc_id", "kind", "title", "status", "status_word", "review_rounds",
         "review_verdict", "revision", "updated_at", "created_at", "markdown_path",
         "content_sha256", "owner_task", "owner_instance", "owner_instance_code",
+        # 身份格的三态（2026-12-10）：同上，码与上屏词一起给。
+        "owner_instance_code_tri", "owner_instance_code_word",
         "created_by",
         "lifecycle_state", "lifecycle_checked",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
@@ -2820,6 +2894,10 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "defect_step", "quote", "unresolved_errors", "proof_chars", "round",
         "proof_sha_consistency", "manuscript", "path_group", "at", "landed",
         "producer_role", "producer_code", "findings", "citation_checks",
+        # 身份格（审校者的实例级绝对编码，`reviewer_instance_code`）的三态：
+        # 只给 `by_role` 等于把"哪个实例签的"又折回展示名（2026-12-10 口径）。
+        "reviewer_instance_code", "reviewer_instance_code_tri",
+        "reviewer_instance_code_word",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
     "secretary": (
@@ -2834,6 +2912,10 @@ _ARTIFACTS_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
     "ledger": (
         "path", "producer", "kind", "kind_state", "kind_unknown", "sha_consistency",
         "bytes", "task_id", "at", "by_task_id", "by_task_id_tri",
+        # 身份格（2026-12-10）：`instance_code` 之前没进这一张白名单 —— 页面默认
+        # 走 compact 档，于是"盘上有码、页面上一个码都读不到"。三态两格必须一起进：
+        # 只给码，老行（无码）又会显示成空串。
+        "instance_code", "instance_code_tri", "instance_code_word",
     ),
     "ledger_verify": ("path", "producer", "status", "sha_consistency",
                       "by_task_id", "by_task_id_tri"),
@@ -3074,6 +3156,12 @@ def evidence_chain(root: str | Path, store: Any = None, *,
     by_sid = SL.index_by_id(out["statements"])
     out["verifications"] = _verification_consistency(out.get("verifications") or [],
                                                      by_sid)
+    # ---- 台账身份格（业主 2026-12-10：「口径中所有说绝对编码的地方都不是任务号，
+    # 而应该是实例级绝对编码」）：每一行补三格（码 / 三态 / 上屏词），三态的判法只在
+    # `_code_cell_fields` 一处。排在分页与字段档之前：切行只改"给多少行"，
+    # 而这一格每一行都要在；compact 档把这三格列进了白名单。
+    for _col, _field in _IDENTITY_CELL_COLUMNS.items():
+        out[_col] = _identity_cell_rows(out.get(_col) or [], _field)
     if problems:
         out["tri"] = TRI_UNREADABLE
     elif len(absent) == len(_EVIDENCE_TABLES):
@@ -9122,7 +9210,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("review_rounds", "number"), ("review_verdict", "string"),
       ("reviewed_at", "string"), ("reviewed_by", "string"),
       ("created_at", "string"), ("updated_at", "string"), ("revision", "number"),
-      ("content_sha256", "string"), ("created_by", "string"))),
+      ("content_sha256", "string"), ("created_by", "string"),
+      # 2026-12-10（绝对编码）：稿件行的归属身份是 `owner_instance_code`（`rowscope`
+      # 的 OWNER_CODE 那一格；`owner_task` 是记录、`owner_instance` 是展示名）。
+      # 三格由读模型无条件给出（老行给「未记（老行）」那一档的词），于是类型面上必填。
+      ("owner_instance_code", "string"), ("owner_instance_code_tri", "string"),
+      ("owner_instance_code_word", "string"))),
     ("StatementRow",
      "store.rows(\"statements\")（无真机样本 ⇒ 权威来源是 `schema.Statement`）",
      (("stmt_id", "string"), ("origin", "string"), ("kind", "string"),
@@ -9293,6 +9386,11 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # "第几份"）。
       ("stmt_id", "string"),
       ("verifier", "string"),
+      # 2026-12-10（绝对编码）：审校者的身份是 `reviewer_instance_code`（实例级绝对
+      # 编码；写口 `v_ledger_write` / `v_pending_write` / `agent_loop` 的审者两格），
+      # `verifier` 只是展示名。三格由读模型无条件给（老行给老行那一档的词）⇒ 必填。
+      ("reviewer_instance_code", "string"),
+      ("reviewer_instance_code_tri", "string"), ("reviewer_instance_code_word", "string"),
       ("verdict", "string"), ("defect_step", "string"), ("quote", "string"),
       ("why", "string"), ("findings", "Record<string, unknown>[]"),
       ("unresolved_errors", "number"), ("proof_sha256", "string"),
@@ -9367,6 +9465,11 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # `instance_code`（归属判定的唯一键；`task_id` 只是记录格）。读模型同样按
       # `FIELDS` 给老行补空串 ⇒ 这一格在类型面上也是必填的。
       ("instance_code", "string"),
+      # 这一格的三态与上屏词（`_code_cell_fields`：一处定）：`instance_code_tri` 是
+      # recorded / legacy / not_recorded / unreadable 四档，`instance_code_word` 是页面
+      # 原样印的那一句（有码印码 / 「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」）。
+      # 两格都由读模型无条件给出（老行也补）⇒ 必填。
+      ("instance_code_tri", "string"), ("instance_code_word", "string"),
       # B2d（2026-11-22）：`kind_unknown` 是盘上原值，而且刻意不由读模型给老行
       # 补空串（其余 `FIELDS` 键会补）：这一格"在不在"正是 `artifacts.kind_state`
       # 分辨 `legacy` 与 `unknown` 的判据 ⇒ 老行（词表生效前落的）没有它，是事实。
@@ -9542,6 +9645,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 归属那两格：盘上不一定有（老行），声明成可选。
       ("owner_task?", "string"), ("owner_instance?", "string"),
        ("owner_instance_code?", "string"),
+      # 身份格的三态与上屏词（2026-12-10）：读模型无条件给（老行给老行那一档的词），
+      # 所以这两格是必填；`owner_instance_code` 本体保持可选（盘上那一格确实是可空的）。
+      ("owner_instance_code_tri", "string"), ("owner_instance_code_word", "string"),
       # 状态呈现读数（这一张表没有 lifecycle 入口 ⇒ 只译词）。
       ("status_word", "string"), ("lifecycle_state", "string"),
       ("lifecycle_checked", "boolean | null"),

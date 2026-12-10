@@ -803,6 +803,9 @@ export interface DocumentRow {
   revision: number;
   content_sha256: string;
   created_by: string;
+  owner_instance_code: string;
+  owner_instance_code_tri: string;
+  owner_instance_code_word: string;
 }
 
 /** 出处：store.rows("statements")（无真机样本 ⇒ 权威来源是 `schema.Statement`）。 */
@@ -971,6 +974,9 @@ export interface VerificationRow {
   statement_id: string;
   stmt_id: string;
   verifier: string;
+  reviewer_instance_code: string;
+  reviewer_instance_code_tri: string;
+  reviewer_instance_code_word: string;
   verdict: string;
   defect_step: string;
   quote: string;
@@ -1018,6 +1024,8 @@ export interface ArtifactRow {
   identity_conflict: string;
   family: string;
   instance_code: string;
+  instance_code_tri: string;
+  instance_code_word: string;
   kind_unknown?: boolean;
   kind_state: string;
   by_role: string;
@@ -1219,6 +1227,8 @@ export interface ExperimentRow {
   owner_task?: string;
   owner_instance?: string;
   owner_instance_code?: string;
+  owner_instance_code_tri: string;
+  owner_instance_code_word: string;
   status_word: string;
   lifecycle_state: string;
   lifecycle_checked: boolean | null;

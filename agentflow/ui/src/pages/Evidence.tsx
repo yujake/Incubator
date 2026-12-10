@@ -53,6 +53,14 @@
  * - 实验表补「报告」一列：`out/experiments/<号>/exhaustion.md`（②③ 的唯一落点）。
  *   链接指向产物页那张实验落点卡（报告不在 web 服务的静态路由下，直接链文件是死链），
  *   没有报告写「无」而不是留空。
+ *
+ * ## 台账身份列（2026-12-10）
+ *
+ * 稿件台账 / 实验 / 验证台账三张表各补一列「绝对编码（身份）」：印的是实例级绝对编码
+ * （名册项出生号），不是任务号、不是展示名。四档由后端一处折成上屏词
+ * （`readers._code_cell_fields`：有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/
+ * 「读不到（原因）」），页面只照印 —— 判"盘上有没有这一格"要读原始行，而页面只拿到
+ * 读模型（老行已被补过空串）。三档都不折成空串。
  */
 import { api } from "../api";
 import { useState } from "preact/hooks";
@@ -63,7 +71,7 @@ import { Consistency } from "../components/Consistency";
 import { Nontriviality } from "../components/Nontriviality";
 import { formatUsd } from "../components/Money";
 import { PagedTable } from "../components/PagedTable";
-import { cell } from "../components/Table";
+import { cell, IdentityCell } from "../components/Table";
 import type { Column } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
 import { useFace } from "../live";
@@ -733,6 +741,18 @@ export function Evidence() {
             empty="0 条实验（读到了，里面是空的）。"
             columns={[
               { key: "experiment_id", title: "实验号" },
+              {
+                // E 实例的归属身份（实例级绝对编码，`owner_instance_code`）；
+                // 词与三档在后端（`owner_instance_code_word` / `_tri`），页面照印。
+                key: "owner_instance_code_word",
+                title: "绝对编码（身份）",
+                render: (r) => (
+                  <IdentityCell
+                    tri={r.owner_instance_code_tri}
+                    word={r.owner_instance_code_word}
+                  />
+                ),
+              },
               { key: "status_word", title: "状态", render: (r) => statusCell(r) },
               { key: "method", title: "方法", render: (r) => cell(r.method) },
               { key: "result", title: "结论", render: (r) => cell(r.result) },
@@ -817,6 +837,20 @@ export function Evidence() {
             empty="0 份稿件（读到了，里面是空的）。"
             columns={[
               { key: "doc_id", title: "稿件号", render: (r) => cell(r.doc_id) },
+              {
+                // 归属身份 = 实例级绝对编码（`owner_instance_code`，写侧 `rowscope` 的
+                // OWNER_CODE 那一格）。词在后端定（`owner_instance_code_word`）：
+                // 有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」。
+                // 不拿 `created_by`（展示名）顶。
+                key: "owner_instance_code_word",
+                title: "绝对编码（身份）",
+                render: (r) => (
+                  <IdentityCell
+                    tri={r.owner_instance_code_tri}
+                    word={r.owner_instance_code_word}
+                  />
+                ),
+              },
               { key: "kind", title: "种类", render: (r) => cell(r.kind) },
               { key: "title", title: "标题", render: (r) => cell(r.title) },
               { key: "status_word", title: "状态", render: (r) => statusCell(r) },
@@ -904,6 +938,19 @@ export function Evidence() {
               { key: "verification_id", title: "验证号" },
               { key: "statement_id", title: "命题号" },
               { key: "verifier", title: "签名者" },
+              {
+                // 审校者的归属身份 = 实例级绝对编码（`reviewer_instance_code`）；
+                // `verifier` 只是展示名。词与三档在后端（`reviewer_instance_code_word` /
+                // `_tri`），页面照印 —— 不拿签名者或 `producer_code` 顶。
+                key: "reviewer_instance_code_word",
+                title: "绝对编码（身份）",
+                render: (r) => (
+                  <IdentityCell
+                    tri={r.reviewer_instance_code_tri}
+                    word={r.reviewer_instance_code_word}
+                  />
+                ),
+              },
               {
                 key: "verdict",
                 title: "结论",
