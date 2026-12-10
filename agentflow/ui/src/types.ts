@@ -978,6 +978,9 @@ export interface VerificationRow {
   used_faces: string[];
   review_call: string;
   review_pass: number | null;
+  manuscript_kind: string;
+  review_mode: string;
+  rounds_planned: number;
   submission_id: string;
   at: string;
   proof_sha_consistency: string;
