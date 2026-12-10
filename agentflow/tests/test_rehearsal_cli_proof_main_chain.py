@@ -58,6 +58,7 @@ from typing import Any
 
 import pytest
 
+from agentflow import agent_prompts as AP
 from agentflow import cli
 from agentflow import modelgw as MG
 from agentflow import secretary as SEC
@@ -226,7 +227,18 @@ def _workspace(tmp_path: pathlib.Path) -> Store:
 def _run(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          verdict: str = "成立", lean: str = "0",
          via: str = "register_statement") -> dict[str, Any]:
-    """从 CLI 入口真跑一趟；只替换出网那一层（+ 一个假 key）。"""
+    """从 CLI 入口真跑一趟；只替换出网那一层（+ 一个假 key）。
+
+    2026-12-11（R9 的「出」，全量 `b2-20261210-223029` 的顺序红）：这一支把 Lean 开关
+    设成 `lean` 那一档，而 `cli.main` 会在本进程里渲染提示词 ⇒
+    `agent_prompts._lean_switch` 的 lru_cache 被填成这一档。monkeypatch 的 undo 只还原
+    环境变量、不还原那个缓存，于是"环境已回基线、读数还停在关档"会一直活到后面每一条
+    渲染提示词的用例（实测：`test_b_register_duty_binds_the_manuscript_namespace.py`
+    调本函数 `lean="0"` 之后，下一个文件的渲染读到的是关档那一份）。
+    所以收尾必须把读数缓存一起清掉 —— 清完之后下一次读发生在 monkeypatch undo 之后，
+    按基线现算。刻意不在这里把开关写回"进来那一档"：调用方要的正是"跑完之后读到 lean
+    那一档"（`test_the_same_chain_runs_with_lean_off_and_no_l_in_the_roster`）。
+    """
     st = _workspace(tmp_path)
     # 入场静置（2026-11-24 全量 #21）：上一条彩排漏下来的唤醒线程会拿本用例的
     # wire 发请求（`MG.urllib_transport` 是模块级替身），它们的事件与账却落在
@@ -254,6 +266,12 @@ def _run(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
             rc = int(exc.code or 0)
     finally:
         AgentLoop.auto_retire_before_final = _auto
+        # 出：读数缓存不许停在这一档。环境变量归 monkeypatch（它在用例收尾才 undo，
+        # 而那时本函数已经返回）⇒ 这里只清缓存：清完之后下一次读发生在 undo 之后，
+        # 按基线那一档现算。刻意不在这里把开关写回"进来那一档"：调用方要的正是
+        # "跑完之后读到 lean 那一档"（`test_the_same_chain_runs_with_lean_off_and_no_l_
+        # in_the_roster` 就在 `_run(lean="0")` 之后断言 verdict == "off"）。
+        AP.reset_toolchain_readings()
     # 收工静置：`cli.main` 不等 `resume_dispatched` 起的 daemon 线程（现场：B 收工后
     # 又被叫起来一趟，M 的 `retire_child` 读到"它还在干活" ⇒ final_refused ⇒ rc=5；
     # 出网/事件/账本也因此不是同一刻的读数）。等不到 ⇒ 判据红，不拿半程读数当终态。
