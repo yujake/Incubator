@@ -855,13 +855,22 @@ def pid_path(root: str | Path, role: str, sid: str | None = None, pid: int | Non
 
 
 def register_pid(root: str | Path, role: str, sid: str | None = None,
-                 pid: int | None = None, instance: str = "") -> Path:
-    """登记"这一趟起的进程"（父进程自己）。返回登记文件路径。"""
+                 pid: int | None = None, instance: str = "",
+                 task_id: str = "") -> Path:
+    """登记"这一趟起的进程"（父进程自己）。返回登记文件路径。
+
+    `task_id` 是这一趟循环的台账号（2026-12-10 补）：进程面上那条租约要读的是
+    这个 task 的步心跳（`out/steps/<task_id>.jsonl` 的 mtime）。改前这一格不记，
+    于是进程面的租约只能拿"进程启动时刻"当心跳 —— 一个起跑后很快就卡住的进程在
+    租约窗口内永远算"在推进"，`live_loop_reading` 的 `answer` 也就永远说"有"。
+    不记 = 判不了那一档（退回启动时刻的宽限），不是"它是活的"。
+    """
     me = int(pid if pid is not None else os.getpid())
     path = pid_path(root, role, sid, instance=instance)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"pid": me, "role": str(role), "sid": str(sid or ""),
                                 "instance": str(instance or ""),
+                                "task_id": str(task_id or ""),
                                 "started_at": _now_iso(),
                                 "ppid": int(os.getppid())},
                                ensure_ascii=False, indent=2, default=str) + "\n",

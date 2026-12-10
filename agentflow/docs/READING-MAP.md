@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **485 个 `.py`、381,296 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,811 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **485 个 `.py`、381,333 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,807 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1379,7 +1379,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `ownership.py` | 199 | 产物归属的唯一入口（业主 2026-12-09 口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」）：`same_bucket` / `row_cells` / `CODE_KEYS` —— 计划、待签稿、审校三处交接只比台账号，展示名与判据键分开 | 第 1 层 · 数据面（判据 `tests/test_identity_handovers_use_absolute_codes.py`） |
+| `ownership.py` | 195 | 产物归属的唯一入口（业主 2026-12-09 口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」）：`same_bucket` / `row_cells` / `CODE_KEYS` —— 计划、待签稿、审校三处交接只比台账号，展示名与判据键分开 | 第 1 层 · 数据面（判据 `tests/test_identity_handovers_use_absolute_codes.py`） |
 | `pathhints.py` | 97 | 路径类拒信共用的一行「盘上这一层现在有什么」：`nearest_existing` / `list_dir` —— 拒信给出可照抄的真实条目名，而不是只说「不存在」 | 第 1 层 · 数据面（拒信面；判据 `tests/test_e_script_hallucination_lists_the_program_dir.py`） |
 | `readscope.py` | 88 | 一次调用内的读快照（`snapshot`）：同一次读里全工作区级的扫描只做一遍 —— `pending_reading` / `signed_table` / `pending_rows` 共用这一份，避免「230 份稿 × 86 份台账」的平方级重读 | 第 1 层 · 数据面（判据 `tests/test_m_research_reading_scans_each_ledger_once.py`） |
 

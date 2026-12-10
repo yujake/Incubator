@@ -7125,16 +7125,11 @@ def _reviewer_codes(loop: Any) -> tuple[str, str]:
     return code, task_code
 
 
-def _reviewer_task_code(loop: Any) -> str:
-    """旧名（只回记录格的动作号）：保留给既有调用点，判据请用 :func:`_reviewer_codes`。"""
-    return _reviewer_codes(loop)[1]
-
-
 def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") -> str:
     """`review.report` 那一支的写回（返回空串 = 没写；理由见调用方 docstring）。
 
-    2026-12-09：审核轴除 `reviewed_by`（展示名）外落 `reviewer_task_id`（绝对编码，
-    见 :func:`_reviewer_task_code`）。老行没有这一格 ⇒ 读侧 unknown，不拿名字判归属。
+    2026-12-09：审核轴除 `reviewed_by`（展示名）外落 `reviewer_task_id`（这一趟的记录格，
+    见 :func:`_reviewer_codes`）。老行没有这一格 ⇒ 读侧 unknown，不拿名字判归属。
     """
     verdict = str(data.get("verdict") or "")
     if verdict not in ("accepted", "rejected"):
@@ -12681,7 +12676,8 @@ class AgentLoop:
             from . import stopctl
 
             stopctl.register_pid(self.session_root, self.role, self.sid,
-                                 instance=str(getattr(self, "instance", "") or ""))
+                                 instance=str(getattr(self, "instance", "") or ""),
+                                 task_id=str(getattr(self, "my_task_id", "") or ""))
         except Exception as exc:  # noqa: BLE001 —— 登记不上不影响这一趟，但必须留痕
             SS.append(self.session_root, {
                 "kind": "agent_note", "role": self.role,

@@ -61,17 +61,13 @@ CODE_KEYS: tuple[str, ...] = (
 
 #: 动作级记录格（只许读来展示 / 记账，不许参与归属判定）。
 #:
-#: 留成一份显式清单是为了让"哪些格是记录、哪些格是判据"在代码里也看得见：
-#: 有人拿 `created_by_task` 判"我的"时，会先撞上这段注释与 `CODE_KEYS` 的缺席。
-RECORD_KEYS: tuple[str, ...] = (
-    "created_by_task",   # attack_plans：哪一趟写了这一行（记录，不判归属）
-    "owner_task",        # experiments / documents / dependencies：同上
-    "task_id",           # ARTIFACTS.jsonl / manuscript-claims.json：同上
-    "producer_task_id",  # V 台账的产出方那一趟
-    "reviewer_task_id",  # 审校那一趟
-    "writer_task_id",    # 写稿那一趟
-    "reviewed_by_task",  # 兼容：老读数里可能用过的名字
-)
+#: 今天在各表上的记录格是：`created_by_task`（attack_plans：哪一趟写了那一行）、
+#: `owner_task`（experiments / documents / dependencies）、`task_id`
+#: （ARTIFACTS.jsonl / manuscript-claims.json）、`producer_task_id`（V 台账的产出方
+#: 那一趟）、`reviewer_task_id`（审校那一趟）、`writer_task_id`（写稿那一趟），
+#: 以及老读数里可能用过的 `reviewed_by_task`。它们都不在 `CODE_KEYS` 里，也不许被
+#: 判据读成身份 —— 有人拿 `created_by_task` 判"我的"时，会先撞上这段说明与
+#: `CODE_KEYS` 的缺席。
 
 #: 展示格（只许进读数，不许参与判定）。
 NAME_KEYS: tuple[str, ...] = (
