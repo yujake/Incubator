@@ -651,29 +651,36 @@ def _patrol_reading(workspace: str | Path, *, task_id: str = "") -> dict[str, An
             "wake_sample": C.patrol_section(workspace, task_id=task_id, anomalies=got)}
 
 
+def _conductor_for(store: Any, conductor: Any = None) -> Any:
+    """借已经存在的 Conductor（`None` = 没借到，不顺手建空壳）。
+
+    为什么不去 `conductor_for(store)` 现造一个：`cached_conductor` 的 docstring 逐字
+    写着"绝不顺手建一个" —— 先在装配之前叫它一次，后来的接线会按缓存静默复用到那个
+    空壳。所以这里只借缓存里的那一个。
+    """
+    if conductor is not None:
+        return conductor
+    try:
+        from .conductor_tools import cached_conductor
+
+        return cached_conductor(store)
+    except Exception:  # noqa: BLE001 - 借不到就当没有（走直写那条路）
+        return None
+
+
 def _open_mailbox_item(store: Any, timer: C.Timer, recipient: Mapping[str, Any],
                        *, conductor: Any = None) -> str:
     """落一条到点项（`tasks` 表一行 notice），返回它的 task_id。
 
     优先复用 Conductor 的 `open_item`（板项的唯一开项入口，含取号与全字段落盘）；
-    主控不在手上时退到 `_write_mailbox_row`。为什么不去 `conductor_for(store)`
-    顺手建一个：`cached_conductor` 的 docstring 逐字写着"绝不顺手建一个" ——
-    先在装配之前叫它一次，后来的接线会按缓存静默复用到那个空壳。
+    主控不在手上时退到 `_write_mailbox_row`。
     """
     if store is None:
         raise C.DueDeferred("没有 store => 到点项写不进 tasks 表")
     detail = _mailbox_detail(timer)
     summary = detail[:200]
     depth = int(recipient.get("depth") or 1) + 1
-    box = conductor
-    if box is None:
-        # 只借"已经存在"的那一个；不存在就走直写，不建空壳。
-        try:
-            from .conductor_tools import cached_conductor
-
-            box = cached_conductor(store)
-        except Exception:  # noqa: BLE001 - 借不到就走下面那条路
-            box = None
+    box = _conductor_for(store, conductor)
     if box is not None:
         item_id = box.open_item(
             kind="notice", role=str(recipient.get("role") or ""), expects="ack",
@@ -776,11 +783,41 @@ def _deliver_due(timer: C.Timer) -> dict[str, Any]:
         recipient = _recipient(store, timer.task_id)
     except C.ClockError as exc:
         raise C.DueDeferred(f"到点收件人解析不了：{exc}") from None
+    box = _conductor_for(store, binding.get("conductor"))
+    # ---- 过期计时器指向已终态顶趟 ⇒ 不投件（D1，2026-12-10 真机 t-000001）
+    #
+    # 判据不在这里：`Conductor.resume_refusal` 一处判"终态顶趟 + 同角色已有顶趟在跑"。
+    # 到点这一侧只做处置 —— 不开板项（开了也永远不会有人读它）、不记唤醒标记
+    # （唤醒标记是"这一拍叫醒了谁"的账，没人被叫醒就不许记），计时器照常 fired，
+    # 但 `triggered_by` 记成 `target_closed`（"目标已收口"），于是"这条钟为什么响、
+    # 为什么什么都没投"在盘上答得出来。
+    #
+    # 为什么必须在 `_open_mailbox_item` 之前：`open_item` 会先落行、再调
+    # `_ensure_consumer`；等它判完，行已经写下去了（那正是 D1 的板项 t-000009）。
+    verdict: Mapping[str, Any] = {}
+    if box is not None:
+        look = getattr(box, "resume_refusal", None)
+        if callable(look):
+            try:
+                # 不把 `_recipient` 那份摘要当台账行传进去：它只有 task_id/role/depth，
+                # 没有 `status` / `parent_task_id` 两格 —— 拿它判"终态顶趟"会把子代理
+                # 一律当成顶趟。让 Conductor 自己读那一行（它读不成会如实说没查成）。
+                got = look(timer.task_id)
+                if isinstance(got, Mapping):
+                    verdict = got
+            except Exception as exc:  # noqa: BLE001 —— 判不成不据此拒（票要投）
+                verdict = {"checked": False,
+                           "reason": f"同号续跑闸没跑成（{type(exc).__name__}: {exc}）"}
+    if verdict.get("refused"):
+        why = str(verdict.get("reason") or "目标已终态、同角色已有顶趟在跑")
+        return {"mailbox_item_id": "", "wake_id": "", "triggered_by": "target_closed",
+                "note": (f"target_closed：{why}；到点这一条不投件"
+                         "（不开板项、不记唤醒）")}
     mailbox_item_id = ""
     mailbox_error = ""
     try:
         mailbox_item_id = _open_mailbox_item(
-            store, timer, recipient, conductor=binding.get("conductor"))
+            store, timer, recipient, conductor=box)
     except Exception as exc:  # noqa: BLE001 - 一件失败不带走另一件
         mailbox_error = f"{type(exc).__name__}: {exc}"
     wake: Mapping[str, Any] = {}

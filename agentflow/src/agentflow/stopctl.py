@@ -841,16 +841,28 @@ def pid_dir(root: str | Path) -> Path:
 
 
 def pid_path(root: str | Path, role: str, sid: str | None = None, pid: int | None = None,
-             instance: str = "") -> Path:
-    """一个进程的登记文件：`runs/<role>-<sid>.pid`（同一 (角色, 会话) 只登记一条）。
+             instance: str = "", task_id: str = "") -> Path:
+    """一个进程的登记文件：`runs/<role>[-<实例>]-<sid>[-<台账号>].pid`。
 
     K1 / SH-03（2026-11-19）：文件名多一维实例 —— 改前两个 E 实例算出来的路径逐字
     相同（实测探针 p8 ⑥），而 `register_pid` 是 `write_text` 覆盖写，于是同一个会话里
     第二个实例会把第一个的登记盖掉，「强制停止」就只找得到一个进程。
     实例标签读不到（直调 / 单实例）⇒ 文件名与改前逐字相同（默认行为不变）。
+
+    D1（2026-12-10）：再补一维台账号。现场是两个 M 循环同角色同会话（一个是
+    19:37:50 被过期计时器按同号复活的那一趟），它们算出来的路径逐字相同 ⇒
+    后登记的盖掉先登记的，先收工的那一趟 `unregister_pid` 又把文件删掉，仍在跑的那趟从此没有进程登记（`agentflow stop --force` 按 `runs/*.pid` 找不到它）。
+    给了 `task_id` ⇒ 文件名带上它，两趟各占各的槽；不给 ⇒ 与改前逐字相同（默认行为
+    不变，老调用点不受影响）。起跑时刻仍在登记体里（`started_at`），它是
+    `reconcile_dead_rows` 配平 `(task_id, 起跑时刻)` 用的那一格。
     """
     tag = str(sid or "nosid")
     label = f"{role}-{instance}" if str(instance or "").strip() else str(role)
+    tid = str(task_id or "").strip()
+    # 台账号是 `t-NNNNNN` 形态（`schema.ID_DIGITS` 六位）：只让"像号的"进文件名，
+    # 别的字符会让路径长出一个没人预期的后缀（宁可退回改前的键，也不猜）。
+    if tid and all(c.isalnum() or c in "-_" for c in tid):
+        label = f"{label}-{tid}"
     return pid_dir(root) / f"{label}-{tag}.pid"
 
 
@@ -864,9 +876,13 @@ def register_pid(root: str | Path, role: str, sid: str | None = None,
     于是进程面的租约只能拿"进程启动时刻"当心跳 —— 一个起跑后很快就卡住的进程在
     租约窗口内永远算"在推进"，`live_loop_reading` 的 `answer` 也就永远说"有"。
     不记 = 判不了那一档（退回启动时刻的宽限），不是"它是活的"。
+
+    D1（2026-12-10）：这一格同时进文件名（见 `pid_path`）—— 同角色同会话的两趟
+    循环各占各的槽；起跑时刻（`started_at`）在登记体里，与台账号一起构成这一趟的
+    身份，`reconcile_dead_rows` 按 `(task_id, 起跑时刻)` 配平。
     """
     me = int(pid if pid is not None else os.getpid())
-    path = pid_path(root, role, sid, instance=instance)
+    path = pid_path(root, role, sid, instance=instance, task_id=task_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"pid": me, "role": str(role), "sid": str(sid or ""),
                                 "instance": str(instance or ""),
@@ -879,10 +895,28 @@ def register_pid(root: str | Path, role: str, sid: str | None = None,
 
 
 def unregister_pid(root: str | Path, role: str, sid: str | None = None,
-                   instance: str = "") -> bool:
-    """注销登记（正常收工时调用；进程被杀时它自然留在盘上，`live_pids` 会把它判成死的）。"""
-    path = pid_path(root, role, sid, instance=instance)
+                   instance: str = "", task_id: str = "") -> bool:
+    """注销登记（正常收工时调用；进程被杀时它自然留在盘上，`live_pids` 会把它判成死的）。
+
+    只删自己那一条（D1，2026-12-10）：文件名已经含台账号，正常情况下路径本身
+    就把它分开了；这里再核对登记体里的 `pid` 与 `task_id` 两道 —— 万一两个进程
+    算出了同一个路径（老版本写的文件名 / 手工登记），也不许先收工的那个把另一个
+    仍在跑的登记删掉。核对不上 ⇒ 返回 False（不是"删掉了"）。
+    """
+    path = pid_path(root, role, sid, instance=instance, task_id=task_id)
     if not path.is_file():
+        return False
+    want_pid = os.getpid()
+    want_tid = str(task_id or "")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 —— 读不懂的登记不当成"自己的"（不删别人的文件）
+        return False
+    if not isinstance(data, dict):
+        return False
+    if int(data.get("pid") or 0) != int(want_pid):
+        return False
+    if want_tid and str(data.get("task_id") or "") != want_tid:
         return False
     path.unlink()
     return True
@@ -1900,8 +1934,14 @@ def live_loop_reading(root: str | Path, *, role: str = "",
                 for k in [k for k in open_rows if k[0] == r]:
                     closed_keys.add(k)
     live_pid_by_role: dict[str, dict[str, Any]] = {}
+    #: 按台账号索引的活登记（D1）：登记键含台账号之后，两个循环各有一条 ⇒ 先按号认，
+    #: 认不到才退回按角色（老登记没有 `task_id` 那一格的形态）。
+    live_pid_by_task: dict[str, dict[str, Any]] = {}
     for p in alive_pids:
         live_pid_by_role.setdefault(str(p.get("role") or ""), p)
+        tid_of = str(p.get("task_id") or "")
+        if tid_of:
+            live_pid_by_task.setdefault(tid_of, p)
     live: list[dict[str, Any]] = []
     stale: list[dict[str, Any]] = []
     for (r, tid), start in open_rows.items():
@@ -1909,10 +1949,12 @@ def live_loop_reading(root: str | Path, *, role: str = "",
             continue
         if want_role and r != want_role:
             continue
+        proc = live_pid_by_task.get(tid) or live_pid_by_role.get(r) or {}
         row = {"role": r, "sid": want_sid, "task_id": tid,
                "since": str(start.get("ts") or ""),
                "instance": str(start.get("instance") or ""),
-               "pid": int((live_pid_by_role.get(r) or {}).get("pid") or 0),
+               "pid": int(proc.get("pid") or 0),
+               "pid_task_id": str(proc.get("task_id") or ""),
                "pid_alive": False, "evidence": "会话面"}
         if row["pid"]:
             row["pid_alive"] = True
@@ -2051,6 +2093,34 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
             "reason": f"{len(blocked)} 条任务/委托翻了 block"}
 
 
+def _runs_by_task(sid: str, events: Any) -> dict[str, list[dict[str, Any]]]:
+    """把一个会话里的事件折成"每一趟"：`{task_id: [{sid,since,role,end_ts}, …]}`。
+
+    D1（2026-12-10）：`reconcile_dead_rows` 的配平单位是 `(task_id, 起跑时刻)`，
+    而不是 `task_id` —— 同一个号先后跑过两趟时（15:52 那一趟收了口，19:37 又被复活
+    起一趟），只按号配对会拿旧 end 把仍在跑的那一趟判成"已收工"。
+
+    规则：`agent_run_start` 开一趟（`resume_refused` 的那条不开 —— 它一步都没跑），
+    `agent_run_end` 关最近开着的那一趟。同号的上一趟还没收口就被新 start 顶掉
+    （同号并发，改前才可能发生）⇒ 两条都留着，由调用方按起跑时刻认。
+    """
+    out: dict[str, list[dict[str, Any]]] = {}
+    for e in events:
+        tid = str(e.get("task_id") or "")
+        if not tid:
+            continue
+        kind = e.get("kind")
+        if kind == "agent_run_start" and not e.get("resume_refused"):
+            out.setdefault(tid, []).append({"sid": sid, "since": str(e.get("ts") or ""),
+                                            "role": str(e.get("role") or ""), "end_ts": ""})
+        elif kind == "agent_run_end":
+            for run in reversed(out.get(tid) or []):
+                if not run["end_ts"]:
+                    run["end_ts"] = str(e.get("ts") or "")
+                    break
+    return out
+
+
 def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | None" = None,
                         dry_run: bool = False) -> dict[str, Any]:
     """把"进程不存在但行还 running"的 M 行收成终态（产品正路，类似 `stopctl`）。
@@ -2066,13 +2136,19 @@ def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | Non
 
     ## 判据（三态，不猜）
 
-    - 会话里这个 `task_id` 有 `agent_run_end` ⇒ 它自己已经收过工，只是台账没跟上
-      ⇒ 收（`by="session_end"`）；
-    - 会话里只有 `agent_run_start`、且同一 (角色, 会话) 没有活着的登记进程
-      （`live_loop_reading` 的租约口径）⇒ 孤儿 ⇒ 收（`by="process_gone"`）；
+    配平单位是 `(task_id, 起跑时刻)`（D1，2026-12-10）：同一个号先后跑过两趟时
+    （15:52 起 / 16:03 end / 19:37 又被复活起一趟），只按 `task_id` 配对会拿旧 end
+    把仍在跑的那一趟判成"已收工" ⇒ 写 failed。所以每一趟各自成对，台账行按它自己的
+    `started_at` 去认；同号多趟且时刻对不上 ⇒ 跳过、不猜（读数写清"认不出哪一趟"）。
+
+    - 这一趟（按起跑时刻认出来的那一条 start）有 `agent_run_end` ⇒ 它自己已经收过工，
+      只是台账没跟上 ⇒ 收（`by="session_end"`）；
+    - 只有 `agent_run_start`、且这一趟没有活着的登记进程（先按台账号认、
+      再退回同一 (角色, 会话) 的登记；租约口径同 `live_loop_reading`）⇒ 孤儿
+      ⇒ 收（`by="process_gone"`）；
     - 还有活着的进程 ⇒ 不动，进 `kept`（点名 pid 与理由）；
-    - 会话里找不到这个 `task_id` 的 start ⇒ 不动，进 `skipped`（"没有证据"不是
-      "进程没了"）。
+    - 会话里找不到这个 `task_id` 的 start，或同号多趟而时刻对不上 ⇒ 不动，进
+      `skipped`（"没有证据/认不出"不是"进程没了"）。
 
     ## 写法
 
@@ -2107,10 +2183,16 @@ def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | Non
     if not targets:
         out["checked"] = True
         return out
-    # ---- 会话面：每个 task 的 (sid, start_ts, 有没有 end)；读不成的会话单独记 ----
+    # ---- 会话面：按 (task_id, 起跑时刻) 配平每一趟（D1，2026-12-10）----
+    #
+    # 改前这一格只按 `task_id`：`started.setdefault(tid, …)` 记这个号最早那条
+    # start、`ended` 记"这个号出现过任何一条 end"。于是同一个号先后跑过两趟时
+    # （D1 的 t-000001：15:52 起 / 16:03 end / 19:37 又被复活起一趟），16:03 那条
+    # 旧 end 会把仍在跑的那一趟判成"会话里已经收工、台账没跟上" ⇒ 写 failed。
+    # 现在每一趟各自成一条（`_runs_by_task`：start 开、end 关最近开着的那条），台账行
+    # 按它自己的 `started_at` 去认"这是哪一趟"：认不出（同号多趟、时刻对不上）就跳过。
     cache: dict[str, tuple[list[dict], list[str]]] = {}
-    started: dict[str, dict[str, Any]] = {}
-    ended: set[str] = set()
+    runs: dict[str, list[dict[str, Any]]] = {}
     try:
         listed = SS.list_sessions(root, read_cache=cache)
     except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
@@ -2123,44 +2205,77 @@ def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | Non
             out["skipped"].append({"task_id": "", "sid": sid,
                                    "why": f"会话 {sid} 读不完整（{problems[0]}）⇒ 这一格没查成"})
             continue
-        for e in events:
-            tid = str(e.get("task_id") or "")
-            if not tid:
-                continue
-            if e.get("kind") == "agent_run_start" and not e.get("resume_refused"):
-                started.setdefault(tid, {"sid": sid, "since": str(e.get("ts") or ""),
-                                         "role": str(e.get("role") or "")})
-            elif e.get("kind") == "agent_run_end":
-                ended.add(tid)
+        for tid, got in _runs_by_task(sid, events).items():
+            runs.setdefault(tid, []).extend(got)
     lease = loop_lease_sec()
     live_by_sid: dict[tuple[str, str], dict[str, Any]] = {}
+    live_by_task: dict[str, dict[str, Any]] = {}
     for entry in _registered_pids(root):
         if not alive(int(entry.get("pid") or 0)):
             continue
         key = (str(entry.get("role") or ""), str(entry.get("sid") or ""))
         live_by_sid.setdefault(key, entry)
+        tid_of = str(entry.get("task_id") or "")
+        if tid_of:
+            live_by_task.setdefault(tid_of, entry)
     now = _now_iso()
     planned: list[tuple[dict[str, Any], str, str]] = []
     for row in targets:
         tid = str(row.get("task_id") or "")
-        info = started.get(tid)
-        if info is None:
+        row_started = str(row.get("started_at") or "")
+        cands = runs.get(tid) or []
+        if not cands:
             out["skipped"].append({"task_id": tid, "why": "会话里没有这个 task_id 的 run_start "
                                                           "⇒ 没有证据（不是「进程没了」）"})
             continue
-        sid = str(info.get("sid") or "")
-        if tid in ended:
-            planned.append((row, "session_end", f"会话里已经有 agent_run_end（sid={sid}）"))
+        exact = [r for r in cands if row_started and r["since"] == row_started]
+        if len(exact) == 1:
+            info = exact[0]
+        elif len(exact) > 1:
+            out["skipped"].append({"task_id": tid,
+                                   "why": f"会话里有两趟同一起跑时刻（{row_started}）⇒ 认不出是哪一趟"})
             continue
-        entry = live_by_sid.get((str(row.get("role") or ""), sid))
+        elif len(cands) == 1:
+            # 台账行没有 `started_at`（或形态不同）：只有一趟 ⇒ 认它不会认错。
+            info = cands[0]
+        else:
+            out["skipped"].append({"task_id": tid,
+                                   "why": (f"这个号在会话里有 {len(cands)} 趟、台账行的起跑时刻"
+                                           f"（{row_started or '空'}）对不上任何一趟 ⇒ "
+                                           "认不出在跑的是哪一趟（不猜）")})
+            continue
+        sid = str(info.get("sid") or "")
+        if info.get("end_ts"):
+            # 这一趟在会话里已经收口了。但仍有一档不能据此收：它之后还有别的趟。
+            # D1 的台账形态正是"行还写着第一趟的 started_at，实际跑的是第二趟"
+            # （`resume_dispatched` 同号复活不改 `started_at`）—— 拿第一趟的旧 end
+            # 收口，就把仍在跑的那一趟写成 failed。认不出是哪一趟 ⇒ 不猜、跳过。
+            since_key = _lease_since(str(info.get("since") or ""))
+            later = [r for r in cands if r is not info
+                     and ((_lease_since(str(r.get("since") or "")) or 0.0) > (since_key or 0.0)
+                          if since_key is not None
+                          else str(r.get("since") or "") > str(info.get("since") or ""))]
+            if later:
+                out["skipped"].append({"task_id": tid, "why": (
+                    f"台账行的起跑时刻（{row_started or '空'}）落在已收口的那一趟上，但会话里"
+                    f"它之后还有 {len(later)} 趟（最新起于 "
+                    f"{later[-1].get('since') or '（没记时刻）'}）⇒ 认不出在跑的是哪一趟"
+                    "（同号多趟，不猜）")})
+                continue
+            planned.append((row, "session_end",
+                            f"这一趟（起于 {info.get('since')}）会话里已经有 agent_run_end"
+                            f"（sid={sid}、end 于 {info.get('end_ts')}）"))
+            continue
+        entry = live_by_task.get(tid) or live_by_sid.get((str(row.get("role") or ""), sid))
         problem = ""
         if entry is not None:
             problem = _lease_problem(root, tid, str(info.get("since") or ""), lease)
             if not problem:
                 out["kept"].append({"task_id": tid, "sid": sid,
                                     "pid": int(entry.get("pid") or 0),
-                                    "why": (f"同一 (角色, 会话) 的登记进程 {entry.get('pid')} "
-                                            "还活着、步心跳也在租约内 ⇒ 不动")})
+                                    "why": (f"登记进程 {entry.get('pid')}（台账号="
+                                            f"{entry.get('task_id') or '（老登记没记）'}）还活着、"
+                                            "步心跳也在租约内 ⇒ 不动")})
                 continue
         planned.append((row, "process_gone",
                         f"进程不在（sid={sid}、pid={entry.get('pid') if entry else '（没有登记）'}）"

@@ -4308,6 +4308,7 @@ class Conductor:
         ④ 已销号                              ⇒ 不跑它（"已销号是彻底没有了"；寻址那关已拦，这里双保险）
         ④' 送达收据 / 自报回声（`_wake_refusal`）⇒ attempted=False（回执不是来信，见那一处）
         ⑤ 还在跑（status ∈ UNFINISHED_STATUSES）⇒ 不动它（下一拍它自己读到）
+        ⑤' 终态顶趟 + 同角色已有顶趟在跑（`resume_refusal`）⇒ 不复活：板项收成 expired
         ⑥ 终态且未销号                          ⇒ 该跑起来：status 由终态改回 running，
                                                  交给 `self.resume_runner`（同号、不新建行）
         ```
@@ -4358,6 +4359,21 @@ class Conductor:
             if status in UNFINISHED_STATUSES:
                 out["reason"] = f"{recipient} 还在跑（status={status}）⇒ 板项它下一拍自己读到"
                 return out
+            # ⑤' 终态顶趟 + 同角色已有顶趟在跑 ⇒ 不复活（D1，2026-12-10 真机 t-000001）。
+            # 判定在 `resume_refusal` 一处：这里只按它的结论处置，并在还有板项时把它收成
+            # 过期（`expired`）—— 一条投不出去的来信不许留在板上冒充"待办"。
+            verdict = self.resume_refusal(recipient, row=row)
+            if verdict.get("refused"):
+                expired = self.expire_item(item_id, why=str(verdict.get("reason") or ""),
+                                           by_task_id=recipient)
+                out["attempted"] = False
+                out["refused"] = True
+                out["code"] = str(verdict.get("code") or "")
+                out["expired"] = dict(expired)
+                out["reason"] = (f"不叫醒 {recipient}：{verdict.get('reason') or '同号续跑被拒'}"
+                                 f"；{item_id} 收成 {expired.get('state') or '（没写成）'}"
+                                 f"（{expired.get('why') or '没有理由读数'}）")
+                return out
             role = str(row.get("role") or "")
             runner = getattr(self, "resume_runner", None)
             if not callable(runner):
@@ -4375,10 +4391,18 @@ class Conductor:
                                  "但这一趟没有接执行侧（`resume_runner` 未接线）")
                 return out
             try:
-                runner(recipient, role=role, item_id=item_id, kind=kind,
-                       previous_status=status)
+                got = runner(recipient, role=role, item_id=item_id, kind=kind,
+                             previous_status=status)
             except Exception as exc:  # noqa: BLE001
                 out["reason"] = f"{recipient} 的执行侧起不来（{type(exc).__name__}: {exc}）"
+                return out
+            # 执行侧自己也可能拒（`resume_dispatched` 的终态/冲突闸）：它的结论要原样
+            # 回到这里，不许被下面那句"已按同号继续"盖掉 —— 一句假读数会比不叫醒更坏。
+            if isinstance(got, Mapping) and got.get("started") is False:
+                out["attempted"] = False
+                out["refused"] = True
+                out["code"] = str(got.get("code") or "")
+                out["reason"] = str(got.get("reason") or f"{recipient} 的执行侧没有起（没给理由）")
                 return out
             out["started"] = True
             out["reason"] = (f"{recipient} 已按同号继续（status 由 {status} 改回 running，"
@@ -4390,6 +4414,204 @@ class Conductor:
         finally:
             self.last_consumer_reading = dict(out)
 
+    # ---------------------------------------------------------------- 同号续跑的闸（D1）
+
+    def top_level_in_flight(self, role: str, *, exclude: str = "") -> dict[str, Any]:
+        """同一角色此刻还有没有另一趟顶趟在跑。
+
+        顶趟的判据与 `_sweep_stale_top_running` 同一条拓扑口径：`parent_task_id` 为空
+        就是顶趟（子代理行不算）。"在跑"= `status ∈ UNFINISHED_STATUSES`。
+
+        三态（`checked`）：台账读不成 ⇒ `checked=False` + 理由，不是"没有顶趟"。
+        返回 `{"checked","task_id","count","since","reason"}`；`task_id` 是多趟时的
+        最早那一趟（读数给人看，不作判据）。
+        """
+        want = str(role or "")
+        skip = str(exclude or "")
+        try:
+            rows = [dict(r) for r in self._tasks()]
+        except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+            return {"checked": False, "task_id": "", "count": None, "since": "",
+                    "reason": f"台账读不成（{type(exc).__name__}: {exc}）"}
+        hits = [r for r in rows
+                if str(r.get("role") or "") == want
+                and not str(r.get("parent_task_id") or "")
+                and str(r.get("status") or "") in UNFINISHED_STATUSES
+                and str(r.get("task_id") or "") != skip]
+        hits.sort(key=lambda r: str(r.get("started_at") or ""))
+        first = hits[0] if hits else {}
+        return {"checked": True, "task_id": str(first.get("task_id") or ""),
+                "count": len(hits), "since": str(first.get("started_at") or ""),
+                "reason": ""}
+
+    def resume_refusal(self, task_id: str, *, row: Mapping[str, Any] | None = None
+                       ) -> dict[str, Any]:
+        """这一条"同号继续"该不该拒 —— D1（2026-12-10 真机 t-000001）的唯一判定点。
+
+        ## 现场
+
+        15:52 起的 M 顶趟 `t-000001` 在 16:03 以 `done` 收工；它在 16:00:19 挂下的
+        轮查计时器 `tm-000007` 没随收工消失。19:37:50 新顶趟 `t-000008` 的第一步泵
+        时钟，把这条已过期的计时器推响 ⇒ 板项按 `timer.task_id` 落在 `t-000001` 名下
+        ⇒ `_ensure_consumer` ⑥ → `resume_dispatched` 把已终态的顶趟行翻回
+        `running`、起第二趟循环（题面是空动作渲染的兜底句）⇒ 同一号两次
+        `agent_run_start` / 两次 `task_end`，台账一行、两趟花销相加。
+
+        ## 判据（两条同时成立才拒）
+
+        ① 这一行已经是终态（不在 `UNFINISHED_STATUSES` 里）—— 还在跑的那一档由
+           `_ensure_consumer` 的 ⑤ 先挡，这里不重复；
+        ② 这一行是顶趟（`parent_task_id` 为空），且同一角色已有另一趟顶趟在跑。
+           不变式是 `open_top_level_run` 的 docstring 那句"同一工作区里同一角色的顶趟
+           是互斥的（一个进程一趟）"；`_sweep_stale_top_running` 只在开新行时扫
+           `running` 行，看不见"已 done 的旧行被唤醒"这一路，所以这道闸必须单独存在。
+
+        ②的"另一趟"必须限定在顶趟：子代理的同号继续（业主 2026-10-29「它的号还在就
+        一直用」，`test_the_same_number_continues`）照旧放行 —— 两个 D 实例并存是常态。
+
+        ## 三态
+
+        台账读不成 ⇒ `checked=False, refused=False`：不据此拒（那是"没查成"，而这条路上
+        拒的代价是"信永远没人读"）；理由写清，调用方要把它留在读数里。
+
+        返回 `{"checked","refused","code","reason","task_id","conflict_task_id"}`；
+        `code` 受控取值 `target_closed`（到点/来信的目标已收口）。
+        """
+        tid = str(task_id or "").strip()
+        out: dict[str, Any] = {"checked": False, "refused": False, "code": "",
+                               "reason": "", "task_id": tid, "conflict_task_id": ""}
+        if not tid:
+            out["reason"] = "没有台账号 ⇒ 判不了（不是「可以续」）"
+            return out
+        try:
+            me = dict(row) if isinstance(row, Mapping) and row else (self._task(tid) or {})
+        except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+            out["reason"] = f"{tid} 的台账行读不成（{type(exc).__name__}: {exc}）⇒ 不据此拒"
+            return out
+        if not me:
+            out["reason"] = f"{tid} 在台账里没有那一行 ⇒ 没得续，也谈不上拒"
+            return out
+        status = str(me.get("status") or "")
+        if status in UNFINISHED_STATUSES:
+            out.update(checked=True, reason=f"{tid} 自己还在跑（status={status}）⇒ 不是复活")
+            return out
+        if str(me.get("parent_task_id") or ""):
+            out.update(checked=True,
+                       reason=f"{tid} 是子代理行（parent={me.get('parent_task_id')}）"
+                              "⇒ 同号继续照旧，不套顶趟互斥")
+            return out
+        role = str(me.get("role") or "")
+        other = self.top_level_in_flight(role, exclude=tid)
+        if not other.get("checked"):
+            out["reason"] = (f"{tid} 是终态顶趟，但同角色顶趟读数没查成"
+                             f"（{other.get('reason') or '没给理由'}）⇒ 不据此拒")
+            return out
+        if not other.get("task_id"):
+            out.update(checked=True,
+                       reason=f"{tid} 是终态顶趟，但同角色（{role}）没有别的顶趟在跑 ⇒ 放行")
+            return out
+        conflict = str(other.get("task_id") or "")
+        out.update(
+            checked=True, refused=True, code="target_closed",
+            conflict_task_id=conflict,
+            reason=(f"{tid} 已经是终态（status={status}），而同一角色（{role}）的顶趟 "
+                    f"{conflict} 正在跑（起于 {other.get('since') or '（没记时刻）'}）⇒ "
+                    "不把这一行翻回 running：同一工作区同一角色只许一趟顶趟，"
+                    "同号再起就是第二个循环"),
+        )
+        return out
+
+    def expire_item(self, item_id: str, *, why: str, by_task_id: str = "") -> dict[str, Any]:
+        """把一条投不出去的板项收成过期（`item_state=done` / `item_close=expired`）。
+
+        为什么会有一条投不出去的项：`open_item` 先落行、再叫醒收件人（`_ensure_consumer`）；
+        叫醒这一步判定"目标已终态、同角色已有顶趟在跑"时行已经写下去了。那一行既不会
+        被读（收件人不在了），也不许留在板上冒充待办（销号闸/收工门都按"名下还有未消
+        的板项"拒）⇒ 收成 `expired`。
+
+        `expired` 是 `schema.ITEM_CLOSES` 里已有的第三档（"这条通知永远不会再被收件人
+        处理"），与 `void_items` 那一支同一个口径：`status=done` / `outcome=voided` /
+        `expects` 清空（原值进 `expects_was`）。这里不新增词表取值、不抬 schema 版本。
+
+        返回 `{"state","closed","why"}`；写不成只影响这一条项的读数，不抛。
+        """
+        iid = str(item_id or "").strip()
+        out: dict[str, Any] = {"state": "", "closed": False, "why": ""}
+        if not iid:
+            out["why"] = "没有项号 ⇒ 没有可收口的东西"
+            return out
+        reason_text = " ".join(str(why or "").split()) or "投不出去（没给理由）"
+        try:
+            self._refuse_write_in_snapshot("收口投不出去的板项（expire_item）")
+            with self.store.tx("tasks", actor=S.CONDUCTOR_ROLE,
+                               note=f"item:expired:{iid}") as tx:
+                row = next((dict(r) for r in tx.rows("tasks")
+                            if str(r.get("task_id") or "") == iid), None)
+                if row is None:
+                    out["why"] = f"{iid} 在台账里没有那一行 ⇒ 没有可收口的"
+                    return out
+                if not self._is_board_item(row):
+                    out["why"] = f"{iid} 不是板项（kind 为空）⇒ 不收口"
+                    return out
+                cur = str(row.get("item_state") or "")
+                if cur == "done":
+                    out.update(state="done", closed=True,
+                               why=f"已经是终态（item_close={row.get('item_close') or '（空）'}）")
+                    return out
+                row["item_state"] = "done"
+                row["item_close"] = "expired"
+                row["status"] = "done"
+                row["outcome"] = "voided"
+                row["ended_at"] = str(row.get("ended_at") or S.now_iso())
+                if str(row.get("expects") or ""):
+                    row["expects_was"] = str(row.get("expects") or "")
+                    row["expects"] = ""
+                row["detail"] = ((str(row.get("detail") or "")
+                                  + ("；" if row.get("detail") else ""))
+                                 + f"由框架收成 expired：{reason_text}")
+                inputs = list(row.get("inputs") or [])
+                inputs.append(f"expired:{str(by_task_id or S.CONDUCTOR_ROLE)}:"
+                              f"from={cur or '（空）'}:to=done:reason={reason_text}")
+                row["inputs"] = inputs
+                task = S.Task(**{k: v for k, v in row.items()
+                                 if k in S.Task.__dataclass_fields__})
+                task.validate()
+                tx.upsert("tasks", task.to_dict(), note=f"item:expired:{iid}")
+        except Exception as exc:  # noqa: BLE001 —— 收口失败只影响这一条项的读数
+            out["why"] = f"收口没写成（{type(exc).__name__}: {exc}）"
+            self._log(f"板项收成 expired 没写成（{iid}）：{type(exc).__name__}: {exc}",
+                      task_id=iid)
+            return out
+        out.update(state="done", closed=True, why="")
+        return out
+
+    def _note_resume_refusal(self, *, task_id: str, role: str, code: str, why: str,
+                             item_id: str = "", kind: str = "") -> None:
+        """留痕：受控拒一次"同号续跑"（会话里一条 `agent_note`）。
+
+        为什么不静默返回：D1 的现场里，"这条计时器指向的顶趟已经收工"这个事实只在
+        框架内存里成立，盘上什么都没留下；此后读会话的人只会看到"一封信投了、没人读"。
+        留痕写失败只影响留痕，不改判定（那条拒已经成立）。
+        """
+        note = (f"同号续跑被拒（{code or 'target_closed'}）：{why}"
+                if code else f"同号续跑被拒：{why}")
+        try:
+            from . import sessions as _SESS
+
+            sid, _sid_why = _session_for_task_end()
+            _path, problem = _SESS.append(
+                getattr(self.store, "root", "."),
+                {"kind": "agent_note", "role": str(role or ""),
+                 "task_id": str(task_id or ""), "note": note,
+                 "code": str(code or "target_closed"),
+                 "item_id": str(item_id or ""), "wake_kind": str(kind or "")},
+                sid=(sid or None))
+            if problem:
+                self._log(f"同号续跑被拒的留痕没写成：{problem}", task_id=task_id)
+        except Exception as exc:  # noqa: BLE001 —— 留痕失败不许改判定
+            self._log(f"同号续跑被拒的留痕没写成（{type(exc).__name__}: {exc}）",
+                      task_id=task_id)
+
     def resume_dispatched(self, task_id: str, *, role: str = "", item_id: str = "",
                           kind: str = "", previous_status: str = "") -> dict[str, Any]:
         """把一条已终态但未销号的代理行按同一号继续跑起来（业主 2026-10-29）。
@@ -4399,7 +4621,17 @@ class Conductor:
         （`backend.call(..., task_id=同号)` + `_end_from_payload`）在后台把它跑起来。
         不新建 tasks 行、不动名册与名字（业主：「它的号还在就一直用」）。
 
-        返回 `{"started","role","task_id","item_id","reason"}`；从不抛。
+        ## 先过闸再复活（D1，2026-12-10 真机 t-000001）
+
+        同号继续不是无条件成立：终态顶趟 + 同角色已有顶趟在跑这一档必须拒
+        （判据与现场在 `resume_refusal` 一处）。拒的那一档不翻行、不起线程，只留痕
+        （`_note_resume_refusal`）并返回 `started=False` + `code=target_closed`；
+        `_ensure_consumer` 会把已经落下的板项收成 `expired`。改前没有这道闸：一条
+        过期计时器把 3 小时前收工的顶趟行翻回 `running`，同一号跑出第二趟循环
+        （两次 `agent_run_start`、两次 `task_end`、台账一行、花销相加）。
+
+        返回 `{"started","role","task_id","item_id","reason"}`；拒的那一档另带
+        `{"refused","code","conflict_task_id"}`。从不抛。
         """
         out: dict[str, Any] = {"started": False, "task_id": task_id, "role": str(role or ""),
                               "item_id": str(item_id or ""), "reason": ""}
@@ -4407,6 +4639,18 @@ class Conductor:
             row = self._task(task_id) or {}
             if not row:
                 out["reason"] = f"{task_id} 在台账里没有那一行 ⇒ 没得跑"
+                return out
+            verdict = self.resume_refusal(task_id, row=row)
+            if verdict.get("refused"):
+                self._note_resume_refusal(task_id=task_id,
+                                          role=str(row.get("role") or role),
+                                          code=str(verdict.get("code") or ""),
+                                          why=str(verdict.get("reason") or ""),
+                                          item_id=item_id, kind=kind)
+                out["refused"] = True
+                out["code"] = str(verdict.get("code") or "")
+                out["conflict_task_id"] = str(verdict.get("conflict_task_id") or "")
+                out["reason"] = str(verdict.get("reason") or "同号续跑被拒")
                 return out
             role = str(role or row.get("role") or "")
             upd = dict(row)

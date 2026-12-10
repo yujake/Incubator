@@ -459,6 +459,9 @@ def _deliver_one_locked(bucket: TimerBook, timer: Timer, reason: str, why: str,
         return False
     got = dict(receipt or {})
     timer.state = "fired"
+    # 到点动作可以改写"这一条是被什么触发叫醒的"（D1 的 `target_closed`）：判据与
+    # 受控词表检查在 `Timer.apply_receipt_trigger` 一处，这里只转交回执。
+    timer.apply_receipt_trigger(got)
     timer.fired_at = _iso(reading.wall) if reading.wall is not None else ""
     timer.woke_at = timer.fired_at
     _unregister_parked(timer.timer_id)

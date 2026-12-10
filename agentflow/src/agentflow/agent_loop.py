@@ -14226,7 +14226,11 @@ class AgentLoop:
             from . import stopctl as _sc
 
             _sc.unregister_pid(self.session_root, self.role, self.sid,
-                               instance=str(getattr(self, "instance", "") or ""))
+                               instance=str(getattr(self, "instance", "") or ""),
+                               # 登记键含台账号（D1）：同角色同会话的两趟循环
+                               # （例如被唤醒的那一趟）各占各的槽，先收工的那一趟
+                               # 只删自己那一条，不许把仍在跑的那一趟的登记删掉。
+                               task_id=str(getattr(self, "my_task_id", "") or ""))
         except Exception:  # noqa: BLE001 —— 注销失败不影响这一趟的产出
             pass
         # 秘书随这一趟一起收（S1m："与它同生同死"的第二半）：注销存活标记，读数进 notes。
@@ -18583,6 +18587,44 @@ class LlmBackend:
         if cfg is None:
             return self.inner.call(role, action, params, token=token, instance=instance,
                                    task_id=task_id)
+        # ---- 同号并发：一个 task_id 上不许同时有两趟循环（D1，2026-12-10）
+        #
+        # 判据在 `open_run_of_task` 一处：同号已有一趟没收到 `agent_run_end` ⇒ 这一趟
+        # 不许起。受控拒 + 留痕，返回体走 `_end_from_payload` 的 refused 那一档
+        # （`status="refused"` ⇒ done/refused，词表里既有的 `invalid_params`）。
+        #
+        # 为什么闸在这里而不是只在 `resume_dispatched`：`resume_dispatched` 之外还有
+        # 别的路会拿同一个号调本后端（人手起的第二趟、旧版本留下的唤醒线程）——
+        # 循环的入口只有这一个，"同号并发"这件事只在入口判一次才不会漏。
+        # 上一趟已收口的同号续跑（业主 2026-10-29）不在这道闸的命中面上：那时
+        # 会话里那一条 start 已经有 end 了。
+        clash = open_run_of_task(self.session_root, role=role, task_id=str(task_id or ""),
+                                 sid=self.sid)
+        if clash.get("open"):
+            why = (f"{task_id} 上已经有一趟没收口的循环（start 于 "
+                   f"{clash.get('since') or '（没记时刻）'}）⇒ 这一趟（{role}）不起："
+                   "同号并发会让台账只有一行、却有两趟在跑（D1 的形态）。"
+                   "等那一趟收工，或换一个新的台账号")
+            _note_duplicate_run_start(self.session_root, role=role,
+                                      task=_task_text(params, role, action),
+                                      task_id=str(task_id or ""),
+                                      since=str(clash.get("since") or ""), why=why,
+                                      sid=self.sid)
+            return {"status": "refused", "outcome": "refused",
+                    "refusal_reason": "invalid_params", "detail": why,
+                    "stop_reason": DUPLICATE_RUN_START, "final": why,
+                    "payload": None, "artifacts": [], "tokens": 0, "usd": 0.0,
+                    "refused": True, "code": DUPLICATE_RUN_START}
+        if not clash.get("checked") and clash.get("reason"):
+            # "没查成"要留在叙事面：不许被读成"没有同号循环"。
+            try:
+                SS.append(Path(self.session_root), {
+                    "kind": "agent_note", "role": str(role or ""),
+                    "task_id": str(task_id or ""),
+                    "note": f"同号并发这一格没查成（{clash.get('reason')}）⇒ 不据此拒",
+                }, sid=self.sid)
+            except Exception:  # noqa: BLE001 —— 留痕失败不许带走这一趟
+                pass
         seam = self._seam(role)
         # 秘书不在这里传：`AgentLoop.__post_init__` 会按业主 T14「每唤起一个智能体就自带一个
         # 秘书」自动派生（这里给了 store/registry/seam/sid，正是派生需要的四样）。
@@ -19050,6 +19092,93 @@ def load_run_checkpoint(session_root: Path | str, role: str,
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
+
+
+#: 同号并发的受控拒绝码（`open_run_of_task` 判出来的那一档）。它只进事件与返回体
+#: 的 `code` 格；台账行上的 `refusal_reason` 走受控词表里既有的 `invalid_params`
+#: （"参数/前置条件不满足：这次调用本身不成立"），不新增词表取值。
+DUPLICATE_RUN_START = "duplicate_task_id"
+
+
+def open_run_of_task(session_root: Path | str, *, role: str, task_id: str,
+                     sid: str | None = None) -> dict[str, Any]:
+    """同一个 `task_id` 上是不是已经有一趟还没收口的循环（同号并发的唯一判据）。
+
+    ## 为什么要有这一格（D1，2026-12-10 真机 t-000001）
+
+    同一号被两次 `agent_run_start` 用过：15:52 那一趟 16:03 收工，19:37:50 一条过期
+    计时器把同一行翻回 `running`、又起一趟 ⇒ 台账一行、两次 start / 两次 `task_end`、
+    `started_at` 还是第一趟的、`tokens/usd` 两趟相加。读侧按 `task_id` 配对的三个地方
+    （`sessions.runs_in_session` / `stopctl.running_loops` / 台账）都因此读错。
+
+    配平单位是 `(role, task_id)`：`agent_run_start` 开一趟，`agent_run_end` 关最近开着的
+    那一趟（`resume_refused` 的 start 不算起点 —— 它一步都没跑）。
+
+    ## 三态
+
+    - `open=True`：已有一趟没收到 end ⇒ 这一趟不许起（同号并发）；
+    - `open=False, checked=True`：没有开着的同号循环 ⇒ 放行。上一趟已收口的同号
+      续跑（业主 2026-10-29「它的号还在就一直用」）走的就是这一档，不是"同号复用"；
+    - `checked=False`：这一趟的会话读不成 ⇒ 不据此拒（"没查成"不是"有一趟在跑"），
+      `reason` 写明。
+
+    返回 `{"checked","open","task_id","role","since","reason"}`。
+    """
+    out: dict[str, Any] = {"checked": False, "open": False, "task_id": str(task_id or ""),
+                           "role": str(role or ""), "since": "", "reason": ""}
+    tid = str(task_id or "").strip()
+    if not tid:
+        out["reason"] = "没有台账号 ⇒ 判不了（这趟循环没有身份，不拿空串当配平键）"
+        return out
+    try:
+        events, problems = SS.read_session(Path(session_root), sid=sid)
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        out["reason"] = f"会话读不成（{type(exc).__name__}: {exc}）⇒ 不据此拒"
+        return out
+    if problems:
+        out["reason"] = f"会话读数不完整（{problems[0]}）⇒ 不据此拒"
+        return out
+    want_role = str(role or "")
+    opened = ""
+    for e in events:
+        if str(e.get("task_id") or "") != tid:
+            continue
+        if want_role and str(e.get("role") or "") != want_role:
+            continue
+        kind = str(e.get("kind") or "")
+        if kind == "agent_run_start":
+            if e.get("resume_refused"):
+                continue
+            opened = str(e.get("ts") or "")
+        elif kind == "agent_run_end":
+            opened = ""
+    out.update(checked=True, open=bool(opened), since=opened)
+    if opened:
+        out["reason"] = (f"{tid} 上已经有一趟没收口（start 于 {opened or '（没记时刻）'}："
+                         "会话里还没有它的 agent_run_end）⇒ 同号再起就是第二个循环")
+    return out
+
+
+def _note_duplicate_run_start(session_root: Path | str, *, role: str, task: str,
+                              task_id: str, since: str, why: str,
+                              sid: str | None = None) -> None:
+    """留痕：同号并发被拒（`agent_note`，不是 run_start —— 它一步都没跑）。
+
+    为什么不写一条带 `resume_refused` 的 `agent_run_start`：那一种事件在
+    `sessions.runs_in_session` 里仍会被当成"一趟"（那一处不滤 `resume_refused`），
+    一次"没跑"的尝试会变成页面上一趟零步的交付。受控拒的真相是"这条循环没起来"，
+    它属于叙事面（`agent_note`），不属于趟数面。
+    """
+    try:
+        SS.append(Path(session_root), {
+            "kind": "agent_note", "role": str(role or ""),
+            "task_id": str(task_id or ""),
+            "note": f"同号并发被拒（{DUPLICATE_RUN_START}）：{why}",
+            "code": DUPLICATE_RUN_START, "open_since": str(since or ""),
+            "task": str(task or "")[:200],
+        }, sid=sid)
+    except Exception:  # noqa: BLE001 —— 留痕失败不许改判定
+        pass
 
 
 def _is_fresh_run_start(event: Mapping[str, Any]) -> bool:

@@ -373,6 +373,24 @@ class Timer:
             hits.append("cap")
         return ",".join(hits), why
 
+    def apply_receipt_trigger(self, receipt: Any) -> bool:
+        """到点动作可以改写"这一条是被什么触发叫醒的"，返回改没改（D1，2026-12-10）。
+
+        `triggered_by` 原是 `_select_due` 判出来的那个理由，只有时钟自己知道。而
+        "目标已收口、这一条不投件"（`clock_tools._deliver_due` 判出的 `target_closed`）
+        是到点动作判出来的 —— 它必须能改写这一格，否则盘上那条 fired 计时器写着
+        `deadline`（"时间到了、照常投了"），实际却什么都没投。
+
+        只认受控词表（`DUE_TRIGGERS`）里的取值：不在表里的一律忽略（自由文本不许进
+        这一格），返回 `False`。
+        """
+        got = str((receipt or {}).get("triggered_by") or "") if receipt else ""
+        if not got or got not in DUE_TRIGGERS:
+            return False
+        self.triggered_by = got
+        self.woke_reason = self.woke_reason_of(got)
+        return True
+
     def woke_reason_of(self, trigger: str) -> str:
         """把触发串折成"为什么醒了"那一格（`WOKE_REASONS`；判不了 => 空）。
 
