@@ -271,7 +271,7 @@ DOM 文本级（自上而下）：顶部是品牌 + 「项目 … · 工作区�
 | URL | `http://127.0.0.1:8893/live` |
 | 它回答什么 | 现在有没有人在跑；盘上有没有停机开关；三族义务谁没人收；最近的状态报告与用量 |
 | 读哪条端点 | `GET /api/live` · `/api/status-reports` · `/api/usage` · `/api/roster` · `/api/obligations` |
-| 关键读数 | `tasks_running`（**在飞**：只数 `tasks` 里 `status=running` 的行）· `unclosed_loops`（**未收尾的循环**：有 `agent_run_start` 没 `agent_run_end`）· `unclosed_running` / `unclosed_stale`（**把 `unclosed_loops` 拆成"仍在跑 / 已不在跑"两档**）· `switch_present`（盘上有没有停机开关）· `answer`（"有没有活进程"：有 / 没有 / 没查成） |
+| 关键读数 | `tasks_running`（**在飞**：只数 `tasks` 里 `status=running` 的行）· `unclosed_loops`（**未收尾的循环**：有 `agent_run_start` 没 `agent_run_end`）· `unclosed_running` / `unclosed_inactive` / `unclosed_stale`（**把 `unclosed_loops` 拆成三档：仍在跑 / 未收口（进程在但这一趟已无活动）/ 已不在跑**）· `switch_present`（盘上有没有停机开关）· `answer`（"有没有活进程"：有 / 没有 / 没查成） |
 
 **这一页最容易被误读的两格，页面自己就写了**：
 
@@ -285,15 +285,17 @@ DOM 文本级（自上而下）：顶部是品牌 + 「项目 … · 工作区�
 
 ```json
 {"tasks_running": 0, "tasks_running_tri": "computed", "unclosed_loops": 0,
- "unclosed_running": 0, "unclosed_stale": 0, "unclosed_loops_tri": "computed",
+ "unclosed_running": 0, "unclosed_inactive": 0, "unclosed_stale": 0, "unclosed_loops_tri": "computed",
  "answer": "没有", "switch_present": false, "switch": {}, "unreadable_sessions": [], "tri": "computed"}
 ```
 
 **读法**：
 
-- `unclosed_loops` 非 0 **不等于**"还有人在跑"。要看 `unclosed_running`：
-  `unclosed_stale` 那一档是"上次没善终"（宿主进程已退出、被强杀，或顶趟已收尾），
-  表格里逐行标 `宿主进程已退出/被叫停，不是活着`。
+- `unclosed_loops` 非 0 **不等于**"还有人在跑"。要看三档：`unclosed_running` 是这一趟
+  还在写步落痕；`unclosed_inactive` 是"进程在但这一趟已无活动"（宿主 pid 活着、心跳超过
+  租约：记账债，不是"已退出"，也不是名册那枚「疑似停滞」）；`unclosed_stale` 那一档是
+  "上次没善终"（宿主进程已退出、被强杀，或顶趟已收尾），表格里逐行标
+  `宿主进程已退出/被叫停，不是活着`。
 - `unclosed_loops_tri` / `tasks_running_tri` 不是 `computed` 时，**这一格是"没查成"**，
   页面会跟着写 `unclosed_loops_why` / `tasks_running_why`，不要当成 0。
 - `unreadable_sessions` 非空时，页面写"有会话读不出来" —— 此时**不能**断言"每一趟都收到了 end"。
@@ -1205,7 +1207,7 @@ POST /api/void 没有这个号    -> 409「没有这一项（不是'已经作废
 具体到几格：
 
 - `/api/state` 的 `problems` 非空 = 有读盘问题，这时"没有待答"之类的话只能算**下界**。
-- `/api/live` 的 `unclosed_loops` ≠ "在飞"；`unclosed_stale` 是"上次没善终"。
+- `/api/live` 的 `unclosed_loops` ≠ "在飞"；`unclosed_inactive` 是"进程在但这一趟已无活动"（记账债），`unclosed_stale` 是"上次没善终"。
   两格的 `*_tri` 不是 `computed` 时那一格是"没查成"。
 - `/api/run-index` 的 `tri=unreadable` = 没有索引（走现算），不是"没有趟次"。
 - `/api/acceptance` 的 `unknown` 与 `fail` 分两张清单（`unchecked` / `failed`）。

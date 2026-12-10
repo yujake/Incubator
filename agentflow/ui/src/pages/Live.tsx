@@ -105,11 +105,15 @@ export function Live() {
                 在页面上根本不存在。 */}
             <div class="readings">
               这 {cell(l.unclosed_loops)} 条里：<b>仍在跑 {cell(l.unclosed_running)} 条</b>；
+              <b>未收口（进程在但这一趟已无活动）{cell(l.unclosed_inactive)} 条</b>；
               <b>已不在跑 {cell(l.unclosed_stale)} 条</b>
-              （判据是登记里那个宿主 pid 还活不活：活着就是在飞；登记着、全都不在了
-              才叫"已退出"；拿不到登记退回"这场会话的顶趟收没收到 end"）。
-              这两种由读数层分开给（`unclosed_running` / `unclosed_stale`），
-              下面那张表把这两种都列出来 —— 已不在跑的行写"宿主进程已退出/被叫停，不是活着"。
+              （判据是登记里那个宿主 pid 还活不活：pid 活着只说明宿主还在 —— 这一趟有没有
+              活动看心跳那一格；心跳超过租约的是「未收口」，它不是"已退出"，也不是名册上
+              那枚「疑似停滞」（那一枚说的是当前 bind 的那一趟还挂在 running 行上，属于
+              活循环；「未收口」只是记账债）；登记着、全都不在了才叫"已退出"；拿不到登记
+              退回"这场会话的顶趟收没收到 end"）。这三档由读数层分开给
+              （`unclosed_running` / `unclosed_inactive` / `unclosed_stale`），
+              下面那张表把三档都列出来 —— 已不在跑的行写"宿主进程已退出/被叫停，不是活着"。
             </div>
             {/* 2026-12-10（业主报的假读数）：租约只作"多久没动静"的辅助读数。
                 改前没有任何一行说这件事，于是"心跳静默了多久"被读成"进程已退出"。 */}
@@ -150,6 +154,16 @@ export function Live() {
                   render: (r) =>
                     r.stale_loop ? (
                       <span class="badge badge-fail">宿主进程已退出/被叫停，不是活着</span>
+                    ) : r.loop_state === "inactive" ? (
+                      <span
+                        class="badge badge-unknown"
+                        title={"宿主 pid 活着，但这一趟的步心跳已经超过租约 ⇒ 未收口"
+                          + "（进程在但这一趟已无活动）。这不是「已不在跑」（pid 还在），"
+                          + "也不是名册上那枚「疑似停滞」（那一枚是当前 bind 的那一趟）；"
+                          + "它只是记账债，该走 reconcile-orphans 收口"}
+                      >
+                        未收口（进程在但这一趟已无活动；宿主进程 {cell(r.host_pid)} 还活着）
+                      </span>
                     ) : r.host_pid > 0 ? (
                       <span class="badge badge-pass">
                         在飞（宿主进程 {cell(r.host_pid)} 还活着；没收到 end 只说明没收尾）

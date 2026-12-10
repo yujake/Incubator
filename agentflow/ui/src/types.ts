@@ -659,6 +659,7 @@ export interface LiveView {
   tasks_running_why: string;
   unclosed_loops: number | null;
   unclosed_running: number | null;
+  unclosed_inactive: number | null;
   unclosed_stale: number | null;
   unclosed_loops_tri: Tri;
   unclosed_loops_why: string;
@@ -686,6 +687,7 @@ export interface LiveLoopRow {
   host_pid: number;
   host_alive: boolean | null;
   heartbeat_age_sec: number | null;
+  loop_state: string;
   why?: string;
 }
 
@@ -1321,6 +1323,8 @@ export interface RosterNode {
   brief: string;
   brief_source: string;
   surface: string;
+  run_task_id: string;
+  run_source: string;
   status: string;
   task_found: boolean;
   state: string;
@@ -1328,6 +1332,9 @@ export interface RosterNode {
   stalled: boolean;
   stalled_sec: number | null;
   stalled_reason: string;
+  last_activity_at: string;
+  last_activity_kind: string;
+  last_activity_sec: number | null;
   in_flight: number | null;
   inbox: RosterInbox;
   tasks: RosterTask[];

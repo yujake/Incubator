@@ -275,13 +275,20 @@ export function Home() {
     : [...liveFace.data.running, ...liveFace.data.stale_rows];
   const sidLoopRows = loopRows.filter((r) => r.sid === sid);
   const loopRunning = (liveFace.data === null ? [] : liveFace.data.running).some(
-    (r) => r.sid === sid && !r.stale_loop,
+    (r) => r.sid === sid && (r.loop_state === "running" || (!r.loop_state && !r.stale_loop)),
+  );
+  // D9（2026-12-10）：宿主 pid 活着只说明宿主还在。这一趟已无活动（`inactive`）时
+  // 不能再写「在跑」—— 它既不是"已退出"，也不是"还在推进"，它是未收口（记账债）。
+  const loopInactive = (liveFace.data === null ? [] : liveFace.data.running).some(
+    (r) => r.sid === sid && r.loop_state === "inactive",
   );
   const loopWord = loopRunning
     ? "在跑"
-    : sidLoopRows.length > 0
-      ? `不在跑（盘上还有 ${sidLoopRows.length} 条未收尾的循环记录）`
-      : "不在盘上（没有未收尾的循环记录）";
+    : loopInactive
+      ? "未收口（进程在但这一趟已无活动）"
+      : sidLoopRows.length > 0
+        ? `不在跑（盘上还有 ${sidLoopRows.length} 条未收尾的循环记录）`
+        : "不在盘上（没有未收尾的循环记录）";
   // 刚刚答过的那一条（AUDIT F13）：它自己那一段的循环还在不在盘上、原来那句话是什么。
   // 为什么不拿当前选中的 `sid` 去顶：待答清单是**全局**的，用户完全可能在 A 段里
   // 答掉 B 段的问题 —— 用 `sid` 会去叫醒错的那一段（与回答本身带自己 sid 同一条纪律）。

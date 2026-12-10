@@ -305,6 +305,11 @@ function asNode(value: unknown): RosterNode | null {
     brief: asText(value["brief"]),
     brief_source: asText(value["brief_source"]),
     surface: asText(value["surface"]),
+    // 「这一趟」（D3，2026-12-10）：`run_task_id` 是当前 bind 的那个台账号，
+    // `run_source` 说它从哪一档算出来。旧后端没有这两格 ⇒ 空串（这一格没读到，
+    // 不拿节点键顶成"这一趟"）。
+    run_task_id: asText(value["run_task_id"]),
+    run_source: asText(value["run_source"]),
     status: asText(value["status"]),
     // 三态：词表外 / 缺那一格 ⇒ `unknown`（旧后端不给这一格时，页面说的是"未读到"，
     // 而不是把它当成"静默" —— 那正是这一批要修的那个读数的反面）。
@@ -316,6 +321,11 @@ function asNode(value: unknown): RosterNode | null {
     stalled: value["stalled"] === true,
     stalled_sec: asNumber(value["stalled_sec"]),
     stalled_reason: asText(value["stalled_reason"]),
+    // D3：最后活动（取 max(step, llm_call)）与它属于哪一种。旧后端不给 ⇒
+    // 空串 / `null`（"这一格没读到"，不是"没有活动"）；悬停据此点名是 llm_call 还是步落痕。
+    last_activity_at: asText(value["last_activity_at"]),
+    last_activity_kind: asText(value["last_activity_kind"]),
+    last_activity_sec: asNumber(value["last_activity_sec"]),
     task_found: value["task_found"] === true,
     in_flight: asNumber(value["in_flight"]),
     inbox: asInbox(value["inbox"]),
@@ -703,16 +713,33 @@ export function stalledTag(node: RosterNode): { text: string; title: string } | 
     : (mins === null ? "（后端没给停滞秒数）" : `最近一步在 ${mins} 分钟之前`);
   const head = "疑似停滞（最近 N 分钟没有新步）";
   const tail = sec === null ? "；秒数没读到" : `；已经 ${mins} 分钟（stalled_sec=${sec}）`;
+  // D3（2026-12-10）：停滞只按「这一趟」判，秒数从最后活动起算 ——
+  // 最后活动取 max(最后一条 step 落痕, 会话里最后一条 llm_call)。
+  // 两者可以差出几十秒（真机 V1 就差 90 秒），所以悬停必须点名是哪一种，
+  // 不能只写"最近一步在 …"（那会把 74.5 分钟说成 76 分钟）。
+  const actAt = typeof node.last_activity_at === "string" ? node.last_activity_at : "";
+  const actKind = typeof node.last_activity_kind === "string" ? node.last_activity_kind : "";
+  const actWord = actKind === "llm_call" ? "llm_call（模型调用）"
+    : actKind === "step" ? "步落痕" : "";
+  const actLine = actAt === "" || actWord === ""
+    ? ""
+    : `；最后活动是 ${actAt} 的 ${actWord}`;
   // NAMEFIX-B1（2026-11-22）：落痕是 `out/steps/<台账号>.jsonl`（一行一步、追加的
   // 轨迹；`conductor.step_beats` 取最后一行）。改前盘上只有一个"最后一次步号"的
   // 指针文件 `.json` —— 名字叫 steps 而盘上没有步。悬停把这句钉在字面上，
   // 免得读的人按老形状去盘上翻。
-  const trail = node.task_id === ""
+  // D3：这里的 `<台账号>` 是「这一趟」的 `run_task_id`，不是节点键（出生号）——
+  // 一个实例接过好几件活时，节点键那份步轨迹早就不是现在的读数了。
+  const runId = typeof node.run_task_id === "string" && node.run_task_id !== ""
+    ? node.run_task_id
+    : node.task_id;
+  const trail = runId === ""
     ? ""
-    : `；读数：out/steps/${node.task_id}.jsonl 最后一行的 at（一行一步的轨迹，不是指针文件）`;
+    : `；读数：取 max(out/steps/${runId}.jsonl 最后一行, 会话里最后一条 llm_call)，`
+      + `按「这一趟」${runId} 算`;
   return {
     text: mins === null ? "疑似停滞" : `疑似停滞 ${mins} 分钟`,
-    title: `${head}${tail}；${why}${trail}。这一格不改三态：它仍然在 running 行上，也不能据此销号`,
+    title: `${head}${tail}；${why}${actLine}${trail}。这一格不改三态：它仍然在 running 行上，也不能据此销号`,
   };
 }
 

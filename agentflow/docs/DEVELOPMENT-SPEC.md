@@ -419,15 +419,24 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.DFMOMBhE.js`（248143 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
-    （2026-12-02 17:5x/18:1x 实测 —— 读数接线路的前端重建：预算页加"前缀缓存命中"那一格
-    （命中 token / 未命中 token / 命中率，三态：算不出来是 `null` 不是 0%）、证据链的
-    档位列改读现算 `grade` 并把"没查成"与"未判"分开、实验表的 `evidence_kind` 标成
-    「实验证据类型」（它不是命题的历史档）；百分比写法收进 `Money.formatRate`，
-    页面里不再有 `toFixed`；`types.ts` 由 `emit_types` 重生成后 `tsc --noEmit` rc=0、
-    `vite build` 一次成功（本路两次构建：`index.CCWqjw3w.js` 248038 B ⇒ 本支
+    `static/assets/index.CfkTmZMW.js`（256261 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
+    （2026-12-10 21:5x 实测 —— 缺陷 D3+D9 那次重建：名册节点的停滞 / 在飞 / status 改按
+    「这一趟」（当前 bind 的台账号）判，最后活动取 max(step, llm_call) 并点名是哪一种；
+    「在飞」页的未收尾循环拆三档（仍在跑 / 未收口（进程在但这一趟已无活动）/ 已不在跑）。
+    同一棵工作树上还带着 21:4x 缺陷 D4 那次（名册三态合计那一行多一格「簿记 N 秒前」，
+    读模型带 `book_read_at` / `book_age_sec`）与 21:3x 台账身份列那次（`index.ZesyP2ZZ.js`
+    253828 B）的源码改动，所以这一支同时带着那两批：产物台账 / 稿件台账 / 实验 / 验证台账
+    各补一列「绝对编码（身份）」，四档上屏词由后端一处折好（有码印码 /「未记（老行）」/
+    「未记（这一档没记）」/「读不到（原因）」）。
+    `types.ts` 由 `emit_types` 重生成后 `tsc --noEmit` rc=0、`vite build` 一次成功；CSS 与上一版
+    逐字节相同（`index.B3NiEIHt.css` 26876 B），JS 换名是因为页面代码变了。同一天 21:4x
+    那一支是 D4 的重建（`index.BLsnhjhT.js` 254662 B），已被本次重建清掉；
+    再上一支是 2026-12-02 17:5x/18:1x 读数接线路那次（`index.DFMOMBhE.js` 248143 B：
+    预算页加"前缀缓存命中"那一格（命中 token / 未命中 token / 命中率，三态：算不出来是 `null`
+    不是 0%）、证据链的档位列改读现算 `grade` 并把"没查成"与"未判"分开、实验表的
+    `evidence_kind` 标成「实验证据类型」（它不是命题的历史档）；百分比写法收进
+    `Money.formatRate`，页面里不再有 `toFixed`；本路两次构建：`index.CCWqjw3w.js` 248038 B ⇒
     `index.DFMOMBhE.js` 248143 B）；
-    CSS 与上一版逐字节相同（`index.B3NiEIHt.css` 26876 B），JS 换名是因为页面代码变了。
     上一支是 2026-12-02 16:3x 读数审计路那次（`index.B0qItJTA.js` 247101 B：验收页把
     V 签义务四档摆上屏、长原话裁到 160 字（全文留在 `title` / 折叠里）、在飞页不再给
     0 条的收件箱挂绿徽标、证据链的「未记录 / 汇总位」不再每行印一遍长括注），再上一支是
