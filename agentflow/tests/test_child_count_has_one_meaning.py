@@ -7,7 +7,7 @@
 
 | 落点 | 数的是什么 | 范围 |
 |---|---|---|
-| `webui.readers.roster_face` 的节点格（`readers.py:3837`） | 这个节点在台账里挂了几个子（含没落名册的） | 这个节点 |
+| `webui.readers.roster_face` 的节点格（`readers.py::roster_face`） | 这个节点在台账里挂了几个子（含没落名册的） | 这个节点 |
 | `Secretary.child_counts` 的 `children_unretired`（`secretary_addressing.py::AddressingMixin.child_counts`） | 名册里还有几个没销号的项 | 全工作区 / 按 owner |
 
 两个都对，但拿两处 `child_count` 对照的人只会得出"有一个在说谎"。

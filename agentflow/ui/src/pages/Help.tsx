@@ -373,7 +373,7 @@ export function Help() {
         </div>
       </Card>
 
-      <Card title="名册怎么读（树 / 绝对编号 / 深度 / 收件箱那几格）">
+      <Card title="名册怎么读（树 / 编码与地址 / 深度 / 收件箱那几格）">
         <div class="readings">
           真身在盘上：<span class="mono">out/roster/&lt;父编号&gt;.jsonl</span> ——
           一个父一份名册，文件里每一行是一个子；文件名就是父的绝对编号。
@@ -385,11 +385,21 @@ export function Help() {
           <span class="mono">tasks.depth</span>（全局召唤深度）—— 两者在根就是顶趟时相等，其余情况差一个常数。
         </div>
         <div class="readings">
-          <b>绝对编号</b>：<span class="mono">task_id</span> 是这一套的主键（形如
-          <span class="mono">t-000002</span>）；名册名 <span class="mono">name</span> 一经退役永久不复用，
+          <b>实例级绝对编码（身份）</b>：<span class="mono">code</span> 是这个名册项自己的出生号
+          （形如 <span class="mono">t-000044</span>；出生即定，跨召唤 / 唤醒不变，
+          同名的不同实例取值不同）。<span class="mono">task_id</span> 只是页面上的节点键
+          （与 <span class="mono">code</span> 同值，出生号读不到时才退回别的值），不是身份。
+          名册名 <span class="mono">name</span> 一经退役永久不复用，
           根不在任何人的名册里 ⇒ 它的名字固定是主控（读侧补成
           <span class="mono">M</span>，那一格不是名册分配的，<span class="mono">roster_add</span>
           改不了它）。
+        </div>
+        <div class="readings">
+          <b>地址（通信寻址）</b>：<span class="mono">address</span> 是这个名字此刻 bind 的台账号
+          （最近一次接的那件活）。一个子代理可以接好几件活 ⇒ 同一个实例的地址会换、编码不会换；
+          任务号在页面上只出现在这一格地址与「活 N」展开的记录里。两格的出处分别写在
+          <span class="mono">code_source</span> 与 <span class="mono">address_source</span> 里，
+          读不到时是空串（不拿另一格顶）。
         </div>
         <div class="readings">
           <b>收件箱</b>：<span class="mono">data/tasks.json</span> 里

@@ -3,9 +3,9 @@
  *
  * ## 它读的那一条端点
  * `GET /api/roster`（`readers.roster_face`）给了两份形状：
- * - `children_of`：`{父的绝对编号: [直接子的绝对编号...]}`，子按落盘行序 —— 页面照它
+ * - `children_of`：`{父的编码: [直接子的编码...]}`，子按落盘行序 —— 页面照它
  *   递归，于是每一条分支都是"父 → 它的直接子"；
- * - `nodes`：每个节点的读数（层号 `depth`、名册名、角色、绝对编号、子数、状态、
+ * - `nodes`：每个节点的读数（层号 `depth`、名册名、角色、编码与地址、子数、状态、
  *   收件箱那三格）。数据源是盘上的 `out/roster/<父编号>.jsonl`（秘书写的
  *   append-only 名册）、`out/roster/<父编号>-index.jsonl`（对照表：复用过的名字
  *   此刻的编号）与 `data/tasks.json`（状态与板项）。只读：这个端点在路由表里只有
@@ -23,6 +23,15 @@
  * 2. 任务这一层（`nodes[].tasks[]`）—— 点开节点行尾那个「活 N」才列，一行一件活
  *    （编号 + 起止时间 + 状态 + 一句话）。任务号不是树的节点：把它们摆进树里会造出
  *    d1 上多出来的根（`t-000039` / `t-000068` 曾被抬到 d1）。
+ *
+ * ## 身份 vs 地址（业主 2026-12-10：「名册显示也要展示绝对编码而非任务号」）
+ * 每一行主显示的是实例级绝对编码（`code`，名册项自己的出生号：出生即定、跨
+ * summon / 唤醒不变；同名的两个实例取值不同）。任务号退到两处次要位置：
+ * - 这一项最近一次接的活（当前 bind 的地址，`address`）：行的右边单列一格，
+ *   语义是"消息往哪发"，不是"这是谁"—— 只在它与编码不同值时出现；
+ * - 它管过的每一趟活：「活 N」展开的那份记录，一行一个任务号。
+ * 编码读不到（名册里没有它 / 名册没读到）时写「编码判不了」，不拿任务号或节点键顶。
+ * 节点键（`task_id`）仍然存在，但它是树 / 页面的键，不是身份 —— 页面上标成"节点键"。
  *
  * ## 折叠（默认展开到第 2 层）
  * 树大起来一次铺开会把页面淹掉。所以默认只展开到第 2 层：第 1、2 层的节点展开，
@@ -85,7 +94,7 @@ import { useState } from "preact/hooks";
 
 import { api, postAck, postVoid } from "../api";
 import { useFace, useLive } from "../live";
-import { ACTIVE_TEXT, STATE_TEXT, asAgentState, buildRosterTree, kidsStateText, stalledTag, stateSummary, taskLine } from "../rosterTree";
+import { ACTIVE_TEXT, STATE_TEXT, asAgentState, buildRosterTree, kidsStateText, rosterIdentity, stalledTag, stateSummary, taskLine } from "../rosterTree";
 import type { TreeRow } from "../rosterTree";
 import type { RosterChild, RosterInbox, RosterInboxItem, RosterNode, RosterTask, RosterUnrostered, RosterView } from "../types";
 import { ErrorBlock, faceOfError, faceOfWrite } from "./ErrorBlock";
@@ -195,13 +204,16 @@ function stalledBadge(node: RosterNode) {
   return <Badge kind="roster-stalled" text={tag.text} title={tag.title} />;
 }
 
-/** 子那几格：绝对编号 + 名册名（读不到名册名就只给编号）。 */
+/** 子那几格：实例级绝对编码 + 名册名（读不到编码就明说，不拿任务号顶）。 */
 function childText(children: RosterChild[]): string {
   if (children.length === 0) {
     return "（这个父名下没有子）";
   }
   return children
-    .map((c) => `${c.name === "" ? "（无名）" : c.name}(${c.task_id})`)
+    .map((c) => {
+      const code = c.code === "" ? "编码判不了" : `编码 ${c.code}`;
+      return `${c.name === "" ? "（无名）" : c.name}（${code}）`;
+    })
     .join("、");
 }
 
@@ -229,7 +241,13 @@ function childCountText(node: RosterNode): string {
   return `子 ${total}${unknown}${tail}`;
 }
 
-/** 未落名册的子那一行：编号 + 角色 + 状态（不许只躺在页面底部的 unplaced 里）。 */
+/** 未落名册的子那一行：任务号（记录格）+ 角色 + 状态。
+ *
+ * 为什么这里印的是任务号而不是编码：这一行说的是"台账里有这件活、名册上没有接过它
+ * 的名字"—— 它没有名册项，也就没有实例级绝对编码（后端 `code` 是空串，那是查过
+ * 之后的结论）。所以编号在这里是记录格，不是身份；不许拿它冒充编码（业主 2026-12-10：
+ * 「名册显示也要展示绝对编码而非任务号」—— 有编码的地方显示编码，没有的地方说没有）。
+ */
 function UnrosteredLine(props: { children: RosterUnrostered[] }) {
   const rows = props.children;
   if (rows.length === 0) {
@@ -237,10 +255,10 @@ function UnrosteredLine(props: { children: RosterUnrostered[] }) {
   }
   return (
     <div class="roster-unrostered">
-      <span class="readings">未落名册的子（{rows.length}）：</span>
+      <span class="readings">未落名册的子（{rows.length}）：名册上没有它们 ⇒ 没有实例编码；下面是任务号（记录格）</span>
       {rows.map((u) => (
         <span class="roster-unrostered-item" key={`unrostered:${u.task_id}`}>
-          <span class="mono">{u.task_id}</span>
+          <span class="readings">任务号</span> <span class="mono">{u.task_id}</span>
           <Badge kind="badge-unknown" text={u.role === "" ? "unknown" : u.role} />
           <span class="readings">{u.status === "" ? "unknown" : u.status}</span>
         </span>
@@ -490,6 +508,7 @@ function dictText(rec: Record<string, number>): string {
 /** 一个节点的明细（点开之后那一块；全部是读数，没有写操作）。 */
 function NodeDetail(props: { node: RosterNode }) {
   const n = props.node;
+  const ident = rosterIdentity(n);
   const parent =
     n.parent_task_id === ""
       ? "（没有父：这一棵树的根）"
@@ -498,8 +517,33 @@ function NodeDetail(props: { node: RosterNode }) {
     <div class="roster-detail">
       <div class="row">
         父：<span class="mono">{parent}</span> · 深度 <span class="mono">{n.depth}</span> ·
-        角色 <span class="mono">{n.role === "" ? "unknown" : n.role}</span> · 绝对编号{" "}
-        <span class="mono">{n.task_id === "" ? "unknown" : n.task_id}</span>
+        角色 <span class="mono">{n.role === "" ? "unknown" : n.role}</span>
+      </div>
+      <div class="row">
+        实例级绝对编码（身份）：{" "}
+        <span class="mono roster-code" data-instance-code={ident.code}>
+          {ident.code === "" ? "判不了（这一项没有出生号）" : ident.code}
+        </span>
+        <span class="readings">
+          名册项自己的出生号，出生即定、跨 summon / 唤醒不变；出处{" "}
+          {n.code_source === "" ? "未读到" : n.code_source}
+        </span>
+      </div>
+      <div class="row">
+        当前地址（通信寻址）：{" "}
+        <span class="mono" data-bind-address={ident.address}>
+          {ident.address === "" ? "未读到（名册里没有它的调用记录）" : ident.address}
+        </span>
+        <span class="readings">
+          最近一次 bind 的台账号，不是身份；出处{" "}
+          {n.address_source === "" ? "未读到" : n.address_source}
+        </span>
+      </div>
+      <div class="row">
+        节点键（树 / 页面用）：<span class="mono">{n.task_id === "" ? "unknown" : n.task_id}</span>
+        <span class="readings">
+          它只是键（与编码同值；出生号读不到时才退回别的值），不是身份
+        </span>
       </div>
       <div class="row">
         名册名：<span class="roster-name">{nameText(n)}</span>
@@ -538,7 +582,7 @@ function NodeDetail(props: { node: RosterNode }) {
           已销号：这一支已退场（退役时读到的分支{" "}
           <span class="mono">{n.retired_branch === "" ? "unknown" : n.retired_branch}</span>）。
           名字永久不复用，所以这里不再显示收件箱那三格 —— 往一个已经退场的名字上投过的条目，
-          读数归这条名册文件本身（`{n.task_id}` 那一份）。
+          读数归这条名册文件本身（`{ident.code === "" ? n.task_id : ident.code}` 那一份）。
         </div>
       ) : (
         <InboxBlock inbox={n.inbox} />
@@ -572,6 +616,7 @@ function renderBranch(row: TreeRow, ctx: TreeCtx): ComponentChildren {
     // 父子关系里有它、可这次读数里没有它（截断 / 成环）：如实摆一行，不许跳过。
     return (
       <div class="roster-node roster-missing" key={`missing:${row.task_id}`}>
+        <span class="readings">节点键</span>{" "}
         <span class="mono">{row.task_id === "" ? "unknown" : row.task_id}</span>
         <span class="readings">{row.text}</span>
       </div>
@@ -580,6 +625,10 @@ function renderBranch(row: TreeRow, ctx: TreeCtx): ComponentChildren {
   const kids = row.kids;
   const open = isOpen(node);
   const tasksShown = isTasksOpen(node);
+  // 身份两格（业主 2026-12-10：「名册显示也要展示绝对编码而非任务号」）：
+  // 主显示是实例级绝对编码（`code`），当前 bind 的地址（`address`）单列一格，
+  // 两者语义分开（身份 vs 地址）；任务号只在「活 N」那份记录里出现。
+  const ident = rosterIdentity(node);
   return (
     <div class="roster-branch" key={row.task_id}>
       <div class="roster-node">
@@ -610,7 +659,28 @@ function renderBranch(row: TreeRow, ctx: TreeCtx): ComponentChildren {
               {nameText(node)}
             </span>
             <Badge kind="badge-unknown" text={node.role === "" ? "unknown" : node.role} />
-            <span class="mono">{node.task_id === "" ? "unknown" : node.task_id}</span>
+            {/* 主显示 = 实例级绝对编码（身份）。`data-instance-code` 给判据与读的人
+                一个可机的落点：这一格是编码，不是任务号。 */}
+            <span
+              class="mono roster-code"
+              data-instance-code={ident.code}
+              data-node-key={node.task_id}
+              title={ident.title}
+            >
+              {ident.code === "" ? ident.text : `编码 ${ident.text}`}
+            </span>
+            {/* 地址那格只在它与编码不同值时出现（同一个实例接过好几件活）：
+                语义是"消息往哪发"，不是"这是谁"。 */}
+            {ident.addressText === "" ? null : (
+              <span
+                class="readings roster-bind-address"
+                data-bind-address={ident.address}
+                title={"当前 bind 的地址（最近一次接的活的台账号）：通信寻址用它，它不是身份；"
+                  + "身份看左边那一格编码"}
+              >
+                {ident.addressText}
+              </span>
+            )}
             {/* `registered === false` = 这棵树来自台账兜底档
                 （`out/roster/` 没读到、`data/tasks.json` 里有带父的代理行），
                 它不在任何名册项上。名册档的节点「不带」这一格（= 它在名册上），
@@ -695,6 +765,9 @@ function renderBranch(row: TreeRow, ctx: TreeCtx): ComponentChildren {
 function TaskList(props: { tasks: RosterTask[] }) {
   return (
     <div class="roster-tasks">
+      <div class="readings">
+        这几行是任务号（记录格：这个子代理管过的活），不是身份 —— 身份是上面那一格编码
+      </div>
       {props.tasks.map((task) => (
         <div class="row roster-task" key={`task:${task.task_id}`}>
           <span class="mono">{task.task_id}</span>
@@ -838,11 +911,12 @@ function RosterBody(props: {
       {unplaced.length === 0 ? null : (
         <div class="readings roster-note">
           台账里有 {unplaced.length} 个「有父的代理行」没有任何名册项接过 ⇒ 平铺在这里并点名，
-          不把它们抬成树根（名册那一格缺了它们的归属）：
+          不把它们抬成树根（名册那一格缺了它们的归属）。名册上没有它们 ⇒ 没有实例级绝对编码，
+          下面印的是任务号（记录格，不是身份）：
           {unplaced.map((row) => (
             <span class="roster-diag" key={`unplaced:${row.task_id}`}>
               {" "}
-              {row.task_id}（父 {row.parent_task_id} · 角色 {row.role} · 状态{" "}
+              任务号 {row.task_id}（父 {row.parent_task_id} · 角色 {row.role} · 状态{" "}
               {row.status === "" ? "unknown" : row.status}）
             </span>
           ))}
@@ -860,7 +934,8 @@ function RosterBody(props: {
               {tree.unreached.map((n) => (
                 <span class="roster-diag" key={`unreached:${n.task_id}`}>
                   {" "}
-                  d{n.depth} {nameText(n)}（<span class="mono">{n.task_id}</span>）
+                  d{n.depth} {nameText(n)}（编码{" "}
+                  <span class="mono">{n.code === "" ? "判不了" : n.code}</span>）
                 </span>
               ))}
             </div>

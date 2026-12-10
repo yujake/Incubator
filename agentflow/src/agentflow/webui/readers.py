@@ -78,6 +78,7 @@ import re
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from .. import identity as _ID      # 实例级绝对编码的出处只有那一句（不另写一份口径）
 from .. import manuscripts as _MS
 from .. import sessions as SS
 from .. import statementledger as SL   # 命题台账的查口（全表→索引，只读、零模型）
@@ -7551,6 +7552,78 @@ def _roster_name_order(roster_rows: list[dict[str, Any]],
     return order
 
 
+def _roster_item_identity(rows: list[dict[str, Any]],
+                          index_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """一个父名下每个名册项的两个号：`{名册名: {code, code_source, address, address_source}}`。
+
+    ## 两格的分工（业主 2026-12-10：「名册显示也要展示绝对编码而非任务号」）
+    - `code` = 实例级绝对编码，也就是名册项自己的出生号。唯一的出处就是
+      `out/roster/<父编号>.jsonl` 的第一行（`add` 的 `first_task_id`，缺 `add` 时是第
+      一条 `bind`），读口是 `Secretary.resolve_roster_item`
+      （`secretary_addressing.py` 里那一格）。这与 `identity.INSTANCE_CODE_SOURCE`
+      （`identity.py` 模块级那句）是同一句口径：它出生即定、跨 summon / 唤醒不变，
+      两个同名不同实例（不同父下的 `F2`）取值不同。
+    - `address` = 当前 bind 的地址：这个名字最近一次接的那件活的台账号
+      （`<父编号>-index.jsonl` 最后一条 `bind`，与 `Secretary.resolve_down` 同一个
+      折叠）。它只回答"消息往哪发"，不是"这是谁"。
+
+    ## 为什么读原始行，而不是拿 `_fold_roster` 的 `task_id`
+    `_fold_roster` 对 `bind` 的口径是"只推当前调用"：正文只写了 `bind`、没写 `add`
+    的名册项，它的 `task_id` 会一路推到最近一次 —— 于是"出生号"在那一档读出来是
+    地址（两件事被折成一格）。`resolve_roster_item` 读的是原始行、取第一个命中的
+    那一行；这一层按同一条规则取，不另造编码（判据拿 `resolve_roster_item`
+    逐项对照，漂移会当场红）。
+
+    ## 三态（两格都可以是空串）
+    空串 = 这一格没有读数，调用方显示"判不了"，不拿另一格顶：`code` 空时不拿
+    `address` / 节点键冒充身份，`address` 空时不拿 `code` 冒充地址。
+    """
+    out: dict[str, dict[str, Any]] = {}
+
+    def slot(name: str) -> dict[str, Any]:
+        return out.setdefault(name, {"code": "", "code_source": "",
+                                     "address": "", "address_source": ""})
+
+    # 正文：每个名字只看第一个命中行（与 `resolve_roster_item` 逐字同一条规则）。
+    seen: set[str] = set()
+    for r in rows:
+        name = str(r.get("name") or "")
+        if not name:
+            continue
+        item = slot(name)
+        if name in seen:
+            continue
+        seen.add(name)
+        tid = str(r.get("first_task_id") or r.get("task_id") or "")
+        if tid:
+            item["code"] = tid
+            item["code_source"] = (
+                "out/roster/<父编号>.jsonl 的第一行（add 的 first_task_id；"
+                "缺 add 时是第一条 bind）—— Secretary.resolve_roster_item")
+    # 对照表：第一条 bind 是出生号（正文缺行的那一档，H7 / D-66 的半份登记）；
+    # 最后一条 bind 是当前地址（与 `_fold_index` / `resolve_down` 同一个"当前"）。
+    for r in index_rows:
+        if str(r.get("kind") or "") == "retire":
+            continue
+        name = str(r.get("name") or "")
+        if not name:
+            continue
+        item = slot(name)
+        tid = str(r.get("task_id") or "")
+        if not tid:
+            continue
+        if not item["code"]:
+            item["code"] = tid
+            item["code_source"] = (
+                "out/roster/<父编号>-index.jsonl 的第一条 bind（正文缺行："
+                "半份登记 / H7）—— Secretary.resolve_roster_item")
+        item["address"] = tid
+        item["address_source"] = (
+            "out/roster/<父编号>-index.jsonl 的最后一条 bind（当前地址；"
+            "通信寻址用它，身份不用它）")
+    return out
+
+
 def _roster_work_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """对照表里的"这一件活是谁接的"：`[{name, role, task_id, brief, at}]`（按行序）。
 
@@ -7797,7 +7870,11 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
 
     | 字段 | 盘上来源 |
     |---|---|
-    | `task_id`（节点键） | 这一项"建项那件活"的绝对编号（只在名册项一行都读不到活编号时降级成 `<父>/<名>`）；它只是页面用的键，身份是 `owner` + `name` |
+    | `task_id`（节点键） | 这个名册项的实例级绝对编码（`code`）；只在出生号读不到时退回别的键（见 :func:`_roster_item_identity` 的"三态"）。它是树 / 页面的键，不是身份 —— 身份是 `code` |
+    | `code`（身份） | 实例级绝对编码：名册项自己的出生号（`out/roster/<父>.jsonl` 的 `add` 行 `first_task_id`，缺 `add` 时第一条 `bind`；读口 `Secretary.resolve_roster_item`，与 `identity.INSTANCE_CODE_SOURCE` 同一句）。根不在任何人的名册里 ⇒ 按 `identity.absolute_identity` 的顶层口径，出生号 = 本趟台账号。`""` = 查过了、这一项没有实例编码（不拿任务号顶） |
+    | `code_source` | 上面那一格是从哪一行算出来的（报告 / 悬停共用这一句） |
+    | `address`（地址） | 当前 bind 的地址：这个名字最近一次接的那件活的台账号（`<父>-index.jsonl` 最后一条 `bind`，与 `resolve_down` 同一个折叠）。它只回答"消息往哪发"，不是身份 |
+    | `address_source` | 上面那一格是从哪一行算出来的 |
     | `name`（名册名） | `<父>.jsonl` 里这一项的 `name`（根不在任何人的名册里 ⇒ 读侧补成主控，见下） |
     | `role` | 同一行的 `role`（读不到 ⇒ 台账 `tasks` 的 `role`；根同样补成主控） |
     | `parent_task_id` | 父节点键（父那一份名册里接走父的那个名册项的节点键） |
@@ -7850,8 +7927,10 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
     2. 把"同一名字的两次调用"当成两个子 ⇒ 同一个子代理在树上出现好几次（"重号"的
        错觉）。
 
-    `task_id` 在任何一层都不是归属键：名册项的身份是 `owner` + `name`；`tasks[]` 里的
-    编号只是"这个子代理接过哪些活"的流水读数。
+    `task_id` 在任何一层都不是归属键：归属判定的键是实例级绝对编码（`code`，名册项
+    自己的出生号）；名册项在名册机制里的键是 `owner` + `name`，而 `tasks[]` 里的
+    编号只是"这个子代理接过哪些活"的流水读数（记录格）。2026-12-10 业主口径：
+    「口径中所有说绝对编码的地方都不是任务号，而应该是实例级绝对编码」。
 
     ## 拼不上的怎么办（平铺并点名，不抬成 d1 根）
     台账里有父、可名册正文与对照表都没说"谁接过它"的那些代理行，摆进 `unplaced`
@@ -8026,6 +8105,9 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
         by_name: dict[str, dict[str, Any]] = {}
         order: dict[str, int] = _roster_name_order(rows_by_owner.get(owner) or [],
                                                    index_rows_by_owner.get(owner) or [])
+        #: 这一份名册里每个名字的两个号（出生号 / 当前地址）——读完一次，下面两项各用一格。
+        ident = _roster_item_identity(rows_by_owner.get(owner) or [],
+                                      index_rows_by_owner.get(owner) or [])
         for item in items_by_owner.get(owner) or []:
             name = str(item.get("name") or "")
             if not name:
@@ -8035,9 +8117,11 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
             got["tasks"] = []
             got["task_brief"] = {}
             by_name[name] = got
-        # 正文里的创建那一次（`task_id` 是"它是为哪件活建的"的读数，不是身份）。
+        # 正文里的创建那一次：出生号（实例级绝对编码），不是"最近一次接的活"。
+        # 改前这里取 `first_task_id or task_id`：正文只写 bind 的那种名册项，`task_id`
+        # 已经被 `_fold_roster` 推到最近一次 ⇒ "出生号"读出来是地址。两件事必须分开。
         for name, item in by_name.items():
-            born = str(item.get("first_task_id") or item.get("task_id") or "")
+            born = str((ident.get(name) or {}).get("code") or "")
             if born:
                 item["tasks"].append(born)
                 item["task_brief"][born] = str(item.get("brief") or "")
@@ -8057,12 +8141,24 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
                 item["tasks"].append(tid)
                 item["task_brief"][tid] = str(call.get("brief") or "")
         merged: list[dict[str, Any]] = list(by_name.values())
-        # 一项的节点编号 = 它是为哪件活建的（那个绝对编号）。它只是一个显示用的键：
-        # 身份是 owner + name，任务号永远不当归属键（见 `_roster_work_rows`）。
+        # 身份两格（`code` = 实例级绝对编码，`address` = 当前 bind 地址）落在项上；
+        # 节点键 = 出生号（`code`），不是"第一件活的编号"—— 两者只在"出生号读不到"时
+        # 才分叉（那一档留诊断，并退回第一件活的编号当键：键必须非空且唯一）。
+        # 任务号永远不当归属键（见 `_roster_work_rows`）。
         for item in merged:
+            got = ident.get(str(item.get("name") or "")) or {}
+            for key in ("code", "code_source", "address", "address_source"):
+                item[key] = str(got.get(key) or "")
             tasks = item["tasks"]
-            item["task_id"] = str(tasks[0]) if tasks else f"{owner}/{item['name']}"
-            if not tasks:
+            if item["code"]:
+                item["task_id"] = item["code"]
+            elif tasks:
+                item["task_id"] = str(tasks[0])
+                diagnostics.append(
+                    f"{owner} 名下的 {item['name']} 读不到它自己的号（出生号）⇒ "
+                    f"节点键退回第一件活的编号 {item['task_id']!r}（键不是身份）")
+            else:
+                item["task_id"] = f"{owner}/{item['name']}"
                 diagnostics.append(
                     f"{owner} 名下的 {item['name']} 没有任何一件活的编号 ⇒ 节点键降级为 "
                     f"{item['task_id']!r}（它是什么就是什么，不猜一个编号）")
@@ -8168,6 +8264,11 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
             "name": "", "role": str(row.get("role") or ""),
             "brief": "", "brief_source": "", "surface": "", "retired": False,
             "tasks": [owner], "task_brief": {owner: ""},
+            # 它在台账里有父、可名册里没有任何项接过它 ⇒ 实例级绝对编码判不了：
+            # `code` 是空串（这是查过之后的结论，不是缺席），不拿台账号顶成编码。
+            "code": "", "code_source": ("台账里有父、名册正文与对照表里都没有接过它的项 ⇒ "
+                                        "实例级绝对编码判不了（不拿台账号顶）"),
+            "address": "", "address_source": "",
             "task_id": owner, "unrostered": True,
         }
         items_of_owner[pid].append(item)
@@ -8379,19 +8480,45 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
         node_name = str(row.get("name") or "")
         if not parent_tid:
             node_role, node_name = _roster_root_identity(node_role, node_name)
+        # 身份两格（业主 2026-12-10：「名册显示也要展示绝对编码而非任务号」）：
+        # - `code` = 实例级绝对编码（名册项自己的出生号，见 `_roster_item_identity`）；
+        # - `address` = 当前 bind 的地址（最近一次接的那件活的台账号；通信寻址用它）。
+        # 根不在任何人的名册里 ⇒ 按 `identity.absolute_identity` 对顶层发起的那条口径：
+        # 没有父台账号的实例，本趟台账号就是它自己的出生号（identity.py 的
+        # `_instance_code_fields`；两处同一句，不另造编码）。`code` 读不出来时不拿
+        # 节点键 / 地址顶 —— 那是"判不了"，不是"它就是那个号"。
+        code = str(row.get("code") or "")
+        code_source = str(row.get("code_source") or "")
+        address = str(row.get("address") or "")
+        address_source = str(row.get("address_source") or "")
+        if not parent_tid and not code:
+            code = tid
+            code_source = (_ID.INSTANCE_CODE_SOURCE
+                           + " / 顶层发起：出生号 = 本趟台账号")
+        if str(row.get("unrostered") or ""):
+            code = ""
+            code_source = ("台账里有父、名册正文与对照表里都没有接过它的项 ⇒ "
+                           "实例级绝对编码判不了（不拿台账号顶）")
         # 父的名字现算（不另存）：父是这一棵树的根时，它就是上面补出来的那一个 ——
         # 否则"根叫 M"与"它的子说父没有名册名"会互相打脸。
         parent_name = str(parent_row.get("name") or "")
         if parent_tid and parent_tid in roots:
             _, parent_name = _roster_root_identity("", parent_name)
         node: dict[str, Any] = {
+            # 节点键 = 出生号（`code`）。它只是树 / 页面的键；身份是 `code`，地址是
+            # `address`。键在"出生号读不到"时才退回别的值（见上面那段诊断）。
             "task_id": tid,
+            "code": code,
+            "code_source": code_source,
+            "address": address,
+            "address_source": address_source,
             "name": node_name,
             "role": node_role,
             "depth": int(depth),
             "parent_task_id": str(parent_tid),
             "parent_name": parent_name,
             "children": [{"task_id": k,
+                          "code": str((node_row.get(k) or {}).get("code") or ""),
                           "name": str((node_row.get(k) or {}).get("name") or ""),
                           "role": str((node_row.get(k) or {}).get("role") or ""),
                           "retired": bool((node_row.get(k) or {}).get("retired"))}
@@ -9476,9 +9603,17 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("unplaced", "RosterUnplaced[]"))),
     ("RosterNode",
      "roster_face() 的一个节点 —— 一个常驻子代理（名册里那一项；`depth` 是名册链上的"
-     "相对深度，根 = 1）。`task_id` 只是页面用的节点键（建项那件活的编号），身份是"
-     "`owner` + `name`；它接过哪些活见 `tasks`",
-     (("task_id", "string"), ("name", "string"), ("role", "string"),
+     "相对深度，根 = 1）。`code` 是实例级绝对编码（名册项自己的出生号，与 "
+     "`identity.absolute_identity` 的 `code` 同一格），`address` 是当前 bind 的地址"
+     "（最近一次接的活的台账号）；`task_id` 只是页面用的节点键（= `code`，出生号读不到"
+     "时才退回别的值，键不是身份）。它接过哪些活见 `tasks`",
+     (("task_id", "string"),
+      # 2026-12-10（业主：「名册显示也要展示绝对编码而非任务号」）：身份两格。
+      # `code` 是实例级绝对编码（出生即定、跨 summon / 唤醒不变），`address` 是当前
+      # bind 的地址；`code_source` / `address_source` 各写这一格是从哪一行算出来的。
+      ("code", "string"), ("code_source", "string"),
+      ("address", "string"), ("address_source", "string"),
+      ("name", "string"), ("role", "string"),
       ("depth", "number"), ("parent_task_id", "string"), ("parent_name", "string"),
       ("children", "RosterChild[]"), ("retired", "boolean"),
       ("retired_branch", "string"), ("brief", "string"), ("brief_source", "string"),
@@ -9526,8 +9661,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("status", "string"), ("started_at", "string"), ("ended_at", "string"),
       ("why", "string"))),
     ("RosterChild",
-     "roster_face() 的 nodes[].children[] 一项 —— 名册里的一个子（绝对编号 + 名册名）",
-     (("task_id", "string"), ("name", "string"), ("role", "string"),
+     "roster_face() 的 nodes[].children[] 一项 —— 名册里的一个子（名册名 + 实例级绝对"
+     "编码 `code`；`task_id` 是节点键，恒等于 `code`，只在出生号读不到时才不是它）",
+     (("task_id", "string"), ("code", "string"), ("name", "string"), ("role", "string"),
       ("retired", "boolean"))),
     ("RosterInbox",
      "roster_face() 的 nodes[].inbox —— 收件箱（板项：`kind` 非空、"
@@ -10184,7 +10320,7 @@ def _roster_from_tasks(root_p: Path) -> dict[str, Any]:
         parent = str(row.get("parent_task_id") or "")
         kid_rows = by_parent.get(tid, [])
         kids = [{"name": "", "role": str(k.get("role") or ""), "task_id": str(k.get("task_id")),
-                 "retired": False} for k in kid_rows]
+                 "code": "", "retired": False} for k in kid_rows]
         status = str(row.get("status") or "")
         node_depth = depth(tid)
         # 与名册那一侧同一条口径：根（`depth == 1`）的 role / name 空串补成主控。
@@ -10197,7 +10333,15 @@ def _roster_from_tasks(root_p: Path) -> dict[str, Any]:
         if parent and parent in roots:
             _, parent_name = _roster_root_identity("", parent_name)
         nodes.append({
-            "task_id": tid, "name": node_name, "role": node_role,
+            "task_id": tid,
+            # 台账兜底档：名册那一格没读到 ⇒ 实例级绝对编码判不了（`code` 空串是查过
+            # 之后的结论）。这一档的节点键仍然是一个台账号（页面要按键挂子树），
+            # 但键不是身份：不拿它顶成 code，也不拿它当"出生号"显示。
+            "code": "",
+            "code_source": ("名册没读到（台账兜底档）⇒ 实例级绝对编码判不了"
+                            "（不拿台账号顶）"),
+            "address": "", "address_source": "",
+            "name": node_name, "role": node_role,
             "parent_task_id": parent, "parent_name": parent_name,
             "children": kids, "retired": False, "retired_branch": "",
             # 这一档整棵树都来自台账：子数就是台账子数，名册项数恒为 0，

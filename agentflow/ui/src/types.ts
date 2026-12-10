@@ -1293,9 +1293,13 @@ export interface RosterView {
   unplaced: RosterUnplaced[];
 }
 
-/** 出处：roster_face() 的一个节点 —— 一个常驻子代理（名册里那一项；`depth` 是名册链上的相对深度，根 = 1）。`task_id` 只是页面用的节点键（建项那件活的编号），身份是`owner` + `name`；它接过哪些活见 `tasks`。 */
+/** 出处：roster_face() 的一个节点 —— 一个常驻子代理（名册里那一项；`depth` 是名册链上的相对深度，根 = 1）。`code` 是实例级绝对编码（名册项自己的出生号，与 `identity.absolute_identity` 的 `code` 同一格），`address` 是当前 bind 的地址（最近一次接的活的台账号）；`task_id` 只是页面用的节点键（= `code`，出生号读不到时才退回别的值，键不是身份）。它接过哪些活见 `tasks`。 */
 export interface RosterNode {
   task_id: string;
+  code: string;
+  code_source: string;
+  address: string;
+  address_source: string;
   name: string;
   role: string;
   depth: number;
@@ -1356,9 +1360,10 @@ export interface RosterUnplaced {
   why: string;
 }
 
-/** 出处：roster_face() 的 nodes[].children[] 一项 —— 名册里的一个子（绝对编号 + 名册名）。 */
+/** 出处：roster_face() 的 nodes[].children[] 一项 —— 名册里的一个子（名册名 + 实例级绝对编码 `code`；`task_id` 是节点键，恒等于 `code`，只在出生号读不到时才不是它）。 */
 export interface RosterChild {
   task_id: string;
+  code: string;
   name: string;
   role: string;
   retired: boolean;

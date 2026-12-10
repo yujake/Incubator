@@ -153,6 +153,7 @@ function asChildren(value: unknown): RosterChild[] {
     }
     out.push({
       task_id: asText(item["task_id"]),
+      code: asText(item["code"]),
       name: asText(item["name"]),
       role: asText(item["role"]),
       retired: item["retired"] === true,
@@ -281,6 +282,12 @@ function asNode(value: unknown): RosterNode | null {
   const children = asChildren(value["children"]);
   return {
     task_id: taskId,
+    // 身份两格（后端 `RosterNode` 的 `code` / `address`）：旧后端没有这两格 ⇒ 空串
+    // （空串 = 这一格没读到，不是"它就是那个号"）。
+    code: asText(value["code"]),
+    code_source: asText(value["code_source"]),
+    address: asText(value["address"]),
+    address_source: asText(value["address_source"]),
     name: asText(value["name"]),
     role: asText(value["role"]),
     // 没有层号的节点按第 1 层算：折叠口径只会"多展开"，不会把整支藏在下面。
@@ -314,6 +321,50 @@ function asNode(value: unknown): RosterNode | null {
     inbox: asInbox(value["inbox"]),
     tasks: asTasks(value["tasks"]),
   };
+}
+
+/** 一个名册项的身份读数：主显示 = 实例级绝对编码；地址 = 当前 bind 的台账号。
+ *
+ * 业主 2026-12-10：「名册显示也要展示绝对编码而非任务号」。两件事必须分开：
+ * - `code`（身份）：名册项自己的出生号（后端 `RosterNode.code`）—— 出生即定、
+ *   跨 summon / 唤醒不变。同一个实例接过两件活，这一格是同一个值；
+ * - `address`（地址）：当前 bind 的台账号（最近一次接的活）—— 通信寻址用它。
+ *   同一个实例的两件活会给出两个不同的地址，所以它不能当身份。
+ *
+ * 三态：`code` 是空串 = 这一项没有实例编码（名册里没有它 / 名册没读到 / 旧后端
+ * 没有这一格）⇒ 主显示写「编码判不了」，绝不拿 `address` 或节点键 `task_id` 顶上
+ * —— 那正是这一批要分开的两件事（缺席不是"它就是那个号"）。
+ */
+export interface RosterIdentity {
+  /** 实例级绝对编码（空串 = 这一项没有出生号）。 */
+  code: string;
+  /** 当前 bind 的地址（空串 = 名册里没有它的调用记录）。 */
+  address: string;
+  /** 主显示那一格的文字（编码；没有编码时是「编码判不了」）。 */
+  text: string;
+  /** 地址那一格的文字（空串 = 不另列：地址与编码同值，或地址没读到）。 */
+  addressText: string;
+  /** 主显示那一格的悬停说明（编码是什么、地址在哪）。 */
+  title: string;
+}
+
+/** 身份那一格（纯函数；判据直接跑它，不读 DOM）。 */
+export function rosterIdentity(node: RosterNode): RosterIdentity {
+  const code = asText(node.code);
+  const address = asText(node.address);
+  const text = code === "" ? "编码判不了" : code;
+  const addressText = address !== "" && address !== code ? `地址 ${address}` : "";
+  const whyAddress = address === ""
+    ? "名册里没有它的调用记录（当前地址未读到）"
+    : address === code
+      ? "当前地址与出生号同值（到这一拍为止它只接过一件活）"
+      : `当前地址 ${address}（最近一次 bind；通信寻址用它，它不是身份）`;
+  const title = code === ""
+    ? "实例级绝对编码未读到：这一项没有出生号（名册里没有它 / 名册没读到）"
+      + " ⇒ 不拿任务号或节点键顶"
+    : `实例级绝对编码 ${code}：名册项自己的出生号，出生即定、跨 summon / 唤醒不变`
+      + `；${whyAddress}。它接过的每一趟任务号见「活 N」那一条（任务号只是记录格）`;
+  return { code, address, text, addressText, title };
 }
 
 /** 一件活那一行的文字（业主：「一个子代理后面可展开它管的任务号」）。
