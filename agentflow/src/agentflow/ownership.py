@@ -174,22 +174,50 @@ def is_absolute_code(value: Any) -> bool:
 
 
 def claim_cells(root: Any, rel: Any) -> dict[str, Any]:
-    """读一份稿的写者登记：`{checked, code, source, roster_name, why}`。
+    """读一份稿的写者登记：`{checked, code, source, roster_name, task_code, task_id, why}`。
+
+    `code` 只取 holder 的 `instance_code` 一格 —— 它是写侧
+    （`manuscriptids.claim_for_write`）用 `identity.absolute_identity` 定出来的
+    实例级绝对编码（名册项出生号，`identity.INSTANCE_CODE_SOURCE`；同一实例跨 summon /
+    两个动作不变），不是动作号。`task_id` / `task_code` 只把「这份登记是哪一趟写的」
+    带回去作记录，永远不进 `code`。
+
+    三态（与 :func:`row_cells` 同一套，不许折平）：
+
+    - `checked=True, code="t-…"`：读到了实例级编码；
+    - `checked=True, code=""`：查过了、这一份没有实例级编码（老行只带 `task_id` /
+      名册名，或压根没有写者登记）⇒ unknown，不拿 `task_id` / 名册名兜底；
+    - `checked=False`：这一格没查成（登记读不出来）。
 
     唯一读法是 `manuscriptids.write_claim_reading`（登记文件的读侧一处）；
-    `instance` 即便写着名册名也不算编码 —— `is_absolute_code` 先筛一道。
+    `instance` 即便写着名册名也不算编码 —— 本函数不读 `instance` / `owner`。
     """
     from . import manuscriptids as _MID
 
     got = _MID.write_claim_reading(root, rel)
     holder = dict(got.get("holder") or {})
-    code = str(holder.get("task_id") or "").strip()
+    code = str(holder.get("instance_code") or "").strip()
+    task_code = str(holder.get("task_id") or "").strip()
+    disp = str(holder.get("roster_name") or "").strip()
+    if not disp:
+        # 兼容读：老 holder 只有 `instance` 一格，而它可能是名册名、也可能是写侧新口径
+        # 下的码 —— 只有"不像码"的那个才当展示名，码不回填进展示格。
+        legacy = str(holder.get("instance") or "").strip()
+        disp = legacy if legacy and legacy != code else ""
+    out: dict[str, Any] = {"checked": bool(got.get("checked")), "code": code,
+                           "source": "claims.instance_code" if code else "",
+                           "roster_name": disp, "task_code": task_code,
+                           "task_id": task_code, "why": ""}
     if code:
-        return {"checked": True, "code": code, "source": "claims.task_id",
-                "roster_name": str(holder.get("roster_name")
-                                   or holder.get("instance") or ""), "why": ""}
-    return {"checked": bool(got.get("checked")), "code": "", "source": "",
-            "roster_name": str(holder.get("roster_name")
-                               or holder.get("instance") or ""),
-            "why": str(got.get("why") or
-                       "写者登记里没有绝对编码（task_id）⇒ 归属判不了")}
+        return out
+    if not out["checked"]:
+        out["why"] = str(got.get("why") or
+                         "写者登记读不出来 ⇒ 实例级绝对编码没查成")
+        return out
+    if not holder:
+        out["why"] = ("这一份稿没有写者登记 ⇒ 没有实例级绝对编码（unknown）；"
+                      "不拿动作号 / 名册名兜底")
+        return out
+    out["why"] = ("写者登记里没有实例级绝对编码（`instance_code`；老行 / 手写登记）"
+                  "⇒ unknown；`task_id` 只是记录格，不拿它兜底")
+    return out

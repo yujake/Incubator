@@ -643,9 +643,11 @@ class StatementTxMixin:
             author = _PAA.author_reading(body=body, root=self.root)
             if author.get("author"):
                 data["proof_authors"] = _PAA.recorded(author)
-                # 作者的绝对编码（2026-12-09 业主口径）：`proof_authors` 是角色名，
-                # "是哪条 task 写的这份证明"由稿的写者登记回答；读不到就不写这一格，
-                # 不拿角色名顶替。
+                # 作者的实例级绝对编码（2026-12-10 业主口径：不是任务号，而是实例级
+                # 绝对编码）：`proof_authors` 是角色名，"是哪一份稿、哪个写者实例写的
+                # 这份证明"由稿的写者登记回答（`ownership.claim_cells` 只读
+                # `instance_code` 那一格 = 名册项出生号）；读不到就不写这一格，
+                # 不拿角色名 / 动作号顶替。
                 from . import ownership as _OWN
 
                 _ms_rel = str(body.get("manuscript_path") or "").strip().replace("\\", "/")
