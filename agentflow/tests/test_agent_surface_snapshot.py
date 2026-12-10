@@ -99,12 +99,51 @@ def _build(tmp: pathlib.Path):
 
 
 def _snapshot(tmp: pathlib.Path) -> dict:
+    """算一份 agent 面（提示词按 Lean 开档渲染）。
+
+    ## 为什么这里要显式钉 Lean 档并清缓存（2026-12-11 全量 shard 2 的 F1/F2）
+
+    `agent_prompts._lean_switch` 是 `lru_cache`：真机上它按进程记忆（装了库要重启进程），
+    判据里由 `reset_toolchain_readings()` 复位。本文件原来只在导入期
+    `os.environ.setdefault("AGENTFLOW_LEAN_ENABLED", "1")`，而全量串跑时前面某条
+    "关档"用例会先把它算成 `(False, ...)` 并留在缓存里；等到本文件渲染时环境变量虽是
+    "1"，读到的仍是缓存里那一档 ⇒ `_apply_no_lean_variant` 把 11 条提示词全部换成
+    关档措辞（"系统做不了"），快照就整面红。单跑本文件永远不红（缓存第一次算就是开档），
+    所以它只在全量/分片里出现 —— 这正是 R9「进 / 断 / 出」三件事要防的形态。
+
+    三件事：进 —— 钉住本帧要的开档并清掉上一帧留下的缓存；断 —— 当场断言读到开档；
+    出 —— 还原进入时那一档再清一次缓存，别把本帧的读数留给下一条用例。
+    """
+    from agentflow import agent_prompts as AP
     from agentflow import capabilities as C
     from agentflow import schema as S
     from agentflow.agent_prompts import system_prompt
     from agentflow.host import build_role_registry, wiring_status
     from agentflow.tools import READ_ONLY_ROLES, SIDE_EFFECTS_WRITE, TOOL_ROLES
 
+    prev_lean = os.environ.get("AGENTFLOW_LEAN_ENABLED")
+    os.environ["AGENTFLOW_LEAN_ENABLED"] = "1"
+    AP.reset_toolchain_readings()
+    assert AP._lean_switch()[0] is True, (
+        "钉了 AGENTFLOW_LEAN_ENABLED=1 却仍读到关档 ⇒ 缓存没清掉，整份提示词会变样")
+    try:
+        return _snapshot_body(tmp, AP=AP, C=C, S=S, system_prompt=system_prompt,
+                              build_role_registry=build_role_registry,
+                              wiring_status=wiring_status,
+                              READ_ONLY_ROLES=READ_ONLY_ROLES,
+                              SIDE_EFFECTS_WRITE=SIDE_EFFECTS_WRITE,
+                              TOOL_ROLES=TOOL_ROLES)
+    finally:
+        if prev_lean is None:
+            os.environ.pop("AGENTFLOW_LEAN_ENABLED", None)
+        else:
+            os.environ["AGENTFLOW_LEAN_ENABLED"] = prev_lean
+        AP.reset_toolchain_readings()
+
+
+def _snapshot_body(tmp: pathlib.Path, *, AP, C, S, system_prompt,
+                   build_role_registry, wiring_status, READ_ONLY_ROLES,
+                   SIDE_EFFECTS_WRITE, TOOL_ROLES) -> dict:
     st, ws, full, per_role = _build(tmp)
     roles: dict[str, dict] = {}
     for role in TOOL_ROLES:

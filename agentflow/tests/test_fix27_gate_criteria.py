@@ -93,6 +93,10 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: + G 那一行 + H 的 tools_lines）与 `tests/fixtures/f_prompt_literals.json`
 #: （仍 3638 条，记 p373 与新 `model_surface`，`reason=version_bumped`）；tool golden 与
 #: 契约基线经 d15bb4a5 已重冻、本笔复跑 `--write` 报 `[same]` ⇒ 只重钉那两格，其余六份未动。
+#: 2026-12-11（判据修，R9）：`tests/test_agent_surface_snapshot.py` 的 `_snapshot` 现在显式
+#: 钉 Lean 开档并 `reset_toolchain_readings()`（全量串跑时前面某条关档用例把 `_lean_switch`
+#: 的 lru_cache 留成 False ⇒ 11 条提示词全换成关档措辞、快照整面红；单跑不复现）。尺子本身
+#: 改了 ⇒ 本表那一格按现值重钉；其余七份未动。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
             1796922121047220800,
@@ -107,8 +111,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796922136978493200,
         "fd62dc5f5287c1dd45365084deda348a54b71611d46c05b3810ea5c0ff745065"),
     "tests/test_agent_surface_snapshot.py": (
-        1792851454293233900,
-        "06a4b4e9eb4ea5bbe287541f4eb0bbef82523b855439d01949ca71f188a7acf2"),
+        1796930947774857700,
+        "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
     "tests/test_tool_surface_snapshot.py": (
         1793549632423476000,
         "751ae9637a05b13495bdea18f06381f8b2b7081d1d40b684a0923af759505454"),
