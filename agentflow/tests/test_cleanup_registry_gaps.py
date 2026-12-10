@@ -10,7 +10,7 @@
 | a | 盘上顶层模块集合 == 登记表；三个新模块（programmigrate / programpaths / statementrowcells）在场（删登记一行 ⇒ 红） |
 | b | 读图里每一格带行数的行 == 现盘；三个新模块各有一格（改一个数 / 删一行 ⇒ 红） |
 | c | r5 的扫描面不含 `temp/` 下的一次性探针；三个新模块并进扫描面之后不多报（同一段字节落在仓内 ⇒ 红） |
-| d | 三个死名（PREFIX_OF_TABLE / SIGNED_TEXT_CELLS / merge_maps）按 public_dead_baseline.json 登记，实测集合 == 登记集合（删一行 / 给它一个生产读者 ⇒ 红） |
+| d | 公开死名（早先那三个里的 `PREFIX_OF_TABLE` / `SIGNED_TEXT_CELLS` 接线后已撤行，现只剩 `merge_maps`）按 public_dead_baseline.json 登记，实测集合 == 登记集合（删一行 / 给它一个生产读者 ⇒ 红） |
 
 ## 为什么单独一份
 
@@ -49,9 +49,12 @@ MAP = PROJ / "docs" / "READING-MAP.md"
 NEW_MODULES: tuple[str, ...] = (
     "programmigrate.py", "programpaths.py", "statementrowcells.py")
 
-#: 本批并发 inherit 重构里出现又没被清掉的三个公开死名（第 5 条失败信息点名的）。
+#: 本批并发 inherit 重构里出现又没被清掉的公开死名（第 5 条失败信息点名的）。
+#: 2026-12-10：`PREFIX_OF_TABLE` / `SIGNED_TEXT_CELLS` 已由 `inherit_renumber` 与
+#: `inherit_land` / `inherit` 的生产读者接上，按判据「处理掉就撤行」从基线与本元组
+#: 同笔摘掉；这里只剩仍死的 `merge_maps`。
 DEAD_NAMES: tuple[str, ...] = (
-    "PREFIX_OF_TABLE", "SIGNED_TEXT_CELLS", "merge_maps")
+    "merge_maps",)
 
 
 # ---------------------------------------------------------------- a 顶层模块登记
@@ -237,7 +240,7 @@ def test_d_the_dead_name_ledger_equals_the_disk() -> None:
 
 
 def test_d_the_three_names_are_either_registered_or_wired() -> None:
-    """d：三个死名逐个查 —— 死的必须在台账里且有处置与理由；接上读者了就必须撤行。"""
+    """d：登记表里的死名逐个查 —— 死的必须在台账里且有处置与理由；接上读者了就必须撤行。"""
     _defs, _refs, measured, baseline, _whitelist = _public_scan()
     for name in DEAD_NAMES:
         row = baseline.get(name)

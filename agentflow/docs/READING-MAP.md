@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **488 个 `.py`、383,125 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,807 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **488 个 `.py`、383,133 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,807 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1453,12 +1453,13 @@
 
 ### §1.13 2026-12-10 补登的模块（新模块在这里有位置）
 
-> 2026-12-10 的修复命令各落了一个新顶层模块；行数现算。
+> 2026-12-10 新落的顶层模块（两条修复命令 + V 的审法 / 趟数计划）；行数现算。
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `proofhistoryrepair.py` | 610 | `proof_history[*].text` 按条目自己记的 sha 修回原字节（`repair --fix-proof-history`）：源历史 → 源稿 → 本工作区稿三路取回，候选必须用 `proofregistry.proof_sha` 算回条目 sha，找不到就记 `unrecoverable`；缺省干跑，`--apply` 先快照再一笔事务，写后逐条回读并记账 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；取回口径与 `statementrowcells.py` 的两格修复同族） |
 | `claimledgerrepair.py` | 403 | 「已认领、但编号台账没有覆盖行」的补记账（`repair --fix-claimed-ledger`）：按 pending 那一叠的每一票落 `verifications/<号>.jsonl` 行（不新判、不问模型、不动签块），票数走 `agent_v.core.claimed_sign_tickets`、写入走 `write_claimed_sign_rows`（与 V 那一支同一个函数）；缺省干跑，`--apply` 先快照再逐组写后回读并记账；没有可补的组记 `nothing_to_do` | 第 1 层 · 数据面（V 台账的离线修复动作；认领与编号台账是两个物理落点，缺一半时这条命令补那一半） |
+| `reviewplan.py` | 290 | **V 按待审稿件的类型决定怎么审、审几趟**（业主 2026-12-10 裁定）：`kind_of_manuscript` 按稿路径分档（证明稿 / E 的穷举报告 / 同版副本 / 证伪稿，判不出给空串、不猜），`plan` / `plan_for_manuscript` 把「稿件类型 → 审法 + 计划趟数」变成可落盘的计划，`row_fields` 只写台账行那三个键（`manuscript_kind` / `review_mode` / `rounds_planned`）；读侧 `plan_of_row` / `standing_need` 只认 V 记下的计划，老行没有计划格 ⇒ `checked=False` / `unknown`，不拿外层常数 3 去猜；`decide_covering` 把「计划 3、实跑 1」记成 `holding` 并点名差额 | 第 4 层 · 角色面（写侧 `v_ledger_write.py` / `v_pending_write.py`，读侧 `sign_counting.py` / `v_standing.py` / `v_pending_read.py` 都只经它取计划；判据 `tests/test_v_plan_accounts_the_rounds_v_decided.py`） |
 
 ---
 
