@@ -40,7 +40,7 @@
 | `manuscripts/` | `manuscriptfamily.py:37/44-47/64` | 正文手稿 `manuscripts/<角色>/` |
 | `work/` | `layout.py:72` | 草稿区 `work/<角色>/` 与交接账本 `work/handoffs.jsonl` |
 | `notes/` | `agent_loop.py:215/2218` | 逐实例草稿本 |
-| `code/` | `agent_skills.py:4718` | 脚本与 Lean 源码 |
+| `code/` | `agent_skills.py:4719` | 脚本与 Lean 源码 |
 | `out/` | 各子系统（见 1.2） | 框架产物区 |
 | `reference/` | `seedinject.py:71` | 用户投放的可靠参考文献（文件名由用户给） |
 | `source/` | `agent_b/run_once.py:46` | 用户给的论文源（`source/main.tex`） |

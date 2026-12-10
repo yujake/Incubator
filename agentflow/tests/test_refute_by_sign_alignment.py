@@ -111,11 +111,15 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: `doc.*` 的 `returns` 声明（mapping_cells 的 evidence_status、register_dependency 与
 #: build_document 的 owner_instance_code 归属格；旧值 39c7a8c2…）。
 #: 本表钉的是"重冻后的字节不再漂"，三格都必须与 pin 同时改。
+#: 2026-12-10（p372 读数随动）：9a6d7c41 抬 p372 重冻了两份 —— ① `prompt_cache_warm.json`
+#: 两档按 p372 重跑（末两行 prompt_version=p372；旧值 c4ffb85d…）；② `agent_surface_snapshot.json`
+#: 的 11 条提示词只差版本行 p371 → p372 + M 的 SKILLS_INDEX 多一句（旧值 4d314b5c…）。
+#: tool 那一格未动（仍是 671c6f9f…）。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "c4ffb85d6d3e21ed08f94b269fb07726a9bf314da99532b21a771590c7a87fe4",
+        "32318fcf9ba4a7e5c72ec38f63fd2fb4d3055a1d8ba055119b7e2fa210d6a650",
     "tests/golden/agent_surface_snapshot.json":
-        "4d314b5c83e7ae47309d2a26ef0002c3e20baa047b0403da06b3c921f55e0fe7",
+        "c7c7f98737a804956182cfe7fcca7e80dcb9ba7178ce2881eab08ecb4001e687",
     "tests/golden/tool_surface_snapshot.json":
         "671c6f9f6a819397e2d87722349d7a32d4a468dcc96ec752841a8100cb9d3296",
 }
