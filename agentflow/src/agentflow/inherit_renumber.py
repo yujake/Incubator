@@ -36,6 +36,10 @@
 覆盖这一份正文，而继承没有签发的权力。所以 :data:`SIGNED_TEXT_CELLS` 里那几格在被签的
 行上保持原字节，并把"本来会改"的事实逐格记进读数（`signed_body_kept`）—— 不是静默
 跳过。手稿文件同理：只改 `## 证明` 之外的稿头，正文一个字节不碰。
+
+`proof_history[*].text` 是同一类正文，但它绑的不是现行 `proof_sha256`，而是条目自己的
+`sha`：那一条是"被换掉的那一版逐字留痕"。所以它在"这一行现在没有签"时也保持原字节
+（:data:`HISTORY_TEXT_CELLS`），否则历史条目的 `sha` 与文本现算就分家了。
 """
 from __future__ import annotations
 
@@ -104,12 +108,20 @@ BARE_ID_CELLS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
 }
 
-#: 被 V 签绑定的正文格：`proof_sha256` 非空的行上不重写，只记读数。
+#: 被签绑定的正文格：这些格在被签的行上不重写，只记读数。
+#:
+#: `proof_history[].text` 也在其中：每一条历史条目自带 `sha`（那一版正文的
+#: `proof_sha`），改一个字那一条就对不上。它绑的锚与现行 `proof_sha256` 不同，
+#: 所以在"这一行现在没有签"的时候同样原字节保留（见 :data:`HISTORY_TEXT_CELLS`）。
 SIGNED_TEXT_CELLS: tuple[str, ...] = (
     "proof_text",
     "proofs[].text",
     "bits.evidence.proof_process",
+    "proof_history[].text",
 )
+
+#: 只按"条目自己的 `sha`"绑着的正文格：与现行签无关，永远保持原字节。
+HISTORY_TEXT_CELLS: tuple[str, ...] = ("proof_history[].text",)
 
 #: 自由文本里的引用记号（与 `inherit_closure._CITATION_RE` 同一个口径：闭包按它数
 #: 悬挂，本模块按它改号 —— 两边认的必须逐字是同一批记号）。
@@ -486,41 +498,76 @@ def _old_primary_id(row: Mapping[str, Any]) -> str:
     return _id_of_rel(_as_rel(mss.get(key)))
 
 
+def _iter_cells(node: Any, parts: list[str],
+                prefix: tuple[Any, ...] = ()) -> Iterable[tuple[tuple[Any, ...], Any]]:
+    """按格模式（与 :func:`_walk_cell` 同语法）吐 `(具体路径, 值)`；路径落成键/下标。"""
+    if not parts:
+        yield prefix, node
+        return
+    head, rest = parts[0], parts[1:]
+    if head == "*":
+        if isinstance(node, dict):
+            for key in node:
+                yield from _iter_cells(node[key], rest, prefix + (key,))
+        elif isinstance(node, list):
+            for index, item in enumerate(node):
+                yield from _iter_cells(item, rest, prefix + (index,))
+        return
+    if head.endswith("[]"):
+        base = node.get(head[:-2]) if isinstance(node, dict) else None
+        if not isinstance(base, list):
+            return
+        for index, item in enumerate(base):
+            yield from _iter_cells(item, rest, prefix + (head[:-2], index))
+        return
+    if isinstance(node, dict) and head in node:
+        yield from _iter_cells(node[head], rest, prefix + (head,))
+
+
+def _cell_label(parts: Iterable[Any]) -> str:
+    """具体路径 ⇒ 读数里的格名（`proofs[0].text` / `proof_history[1].text`）。"""
+    out = ""
+    for part in parts:
+        if isinstance(part, int):
+            out = f"{out}[{part}]"
+        else:
+            out = f"{out}.{part}" if out else str(part)
+    return out
+
+
+def _set_cell(root: Any, parts: tuple[Any, ...], value: Any) -> None:
+    """把具体路径上的那一格写回原值（形状由 `rewrite_obj` 保持，路径一定存在）。"""
+    node = root
+    for part in parts[:-1]:
+        node = node[part]
+    node[parts[-1]] = value
+
+
 def _restore_signed_cells(got: dict, src: Mapping[str, Any],
                           rel_map: Mapping[str, str],
                           id_maps: Mapping[str, Mapping[str, str]],
-                          notes: dict[str, list[dict[str, str]]]) -> None:
-    """被签正文保持原字节；"本来会改"记一笔读数（不静默跳过）。"""
-    def _keep(path: str, original: Any, current: Any) -> None:
-        would = rewrite_text(str(original), rel_map, id_maps)
-        if would != str(original):
-            notes.setdefault("signed_body_kept", []).append(
-                {"cell": path, "before": str(original), "after": would,
-                 "why": "V 签绑定这一份正文的 sha（proof_sha256）；改一个字那一签就不再覆盖它"})
-        _walk_cell(got, path.split("."), lambda _value: original)
+                          notes: dict[str, list[dict[str, str]]],
+                          cells: Iterable[str] = SIGNED_TEXT_CELLS) -> None:
+    """被签正文保持原字节；"本来会改"逐格记读数（不静默跳过）。
 
-    if "proof_text" in src:
-        _keep("proof_text", src.get("proof_text"), got.get("proof_text"))
-    bits = src.get("bits")
-    if isinstance(bits, Mapping) and isinstance(bits.get("evidence"), Mapping) \
-            and "proof_process" in bits["evidence"]:
-        _keep("bits.evidence.proof_process",
-              bits["evidence"].get("proof_process"), None)
-    proofs = src.get("proofs")
-    got_proofs = got.get("proofs")
-    if isinstance(proofs, list) and isinstance(got_proofs, list):
-        for index, entry in enumerate(proofs):
-            if not isinstance(entry, Mapping) or "text" not in entry:
-                continue
-            if index >= len(got_proofs) or not isinstance(got_proofs[index], dict):
-                continue
-            original = entry.get("text")
+    `proof_history[].text` 也在此列：条目自带 `sha`，它是"被换掉的那一版逐字留痕"；
+    继承顺手改 `text` 里的号 ⇒ 那一版的 `sha` 再也算不回来，历史不再是原件。这一格
+    没有"只改路径/号"的余地：元素只有 `{text, sha, at, replaced_by[, proof_no]}`，
+    `proof_no` 是命题内"第几份证明"（不随继承重编号）、`sha`/`replaced_by` 是内容 sha、
+    `at` 是时刻 —— 能按映射改的只有 `text` 里的正文号，而那正是签绑住的东西。
+    """
+    for cell in cells:
+        for path, original in _iter_cells(src, cell.split(".")):
             would = rewrite_text(str(original), rel_map, id_maps)
             if would != str(original):
+                why = ("这一条正文的 sha 记在它自己的 `sha` 上（历史条目是那一版的逐字"
+                       "留痕）；改一个字那一条就对不上") \
+                    if cell == "proof_history[].text" else \
+                    "V 签绑定这一份正文的 sha（proof_sha256）；改一个字那一签就不再覆盖它"
                 notes.setdefault("signed_body_kept", []).append(
-                    {"cell": f"proofs[{index}].text", "before": str(original),
-                     "after": would, "why": "同上（同一行 `proof_sha256` 覆盖它）"})
-            got_proofs[index]["text"] = original
+                    {"cell": _cell_label(path), "before": str(original),
+                     "after": would, "why": why})
+            _set_cell(got, path, original)
 
 
 def rewrite_row(table: str, row: Mapping[str, Any], ctx: Mapping[str, Any],
@@ -576,8 +623,11 @@ def rewrite_row(table: str, row: Mapping[str, Any], ctx: Mapping[str, Any],
             got["manuscript_id"] = new_mid
             if family:
                 got["manuscript_family"] = family
-        if str(src.get("proof_sha256") or "").strip():
-            _restore_signed_cells(got, src, rel_map, id_maps, notes)
+        # 有签 ⇒ 现行正文那几格保持原字节；没签 ⇒ 只保历史条目（它们按自己的 `sha`
+        # 绑着，与这一行现在有没有签无关）。
+        signed = str(src.get("proof_sha256") or "").strip()
+        _restore_signed_cells(got, src, rel_map, id_maps, notes,
+                              cells=SIGNED_TEXT_CELLS if signed else HISTORY_TEXT_CELLS)
     elif table == "literature":
         got["path"] = _rewrite_library_path(str(got.get("path") or ""), old_id, new_id)
         if got.get("source_request_ids"):

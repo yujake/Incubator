@@ -33,11 +33,12 @@ from agentflow import inherit_land as LAND
 from agentflow import inherit_renumber as REN
 from agentflow import manuscriptfamily as MF
 from agentflow import manuscriptids as MIDS
+from agentflow import proofregistry as PR
 from agentflow import schema as S
 from agentflow import signatures as SIG
 from agentflow.inherit_closure import _iter_strings
 from agentflow.store import Store
-from inherit_signs import make_signed
+from inherit_signs import make_signed, make_signed_row
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / "projects" / "ode-cdc-p346"
@@ -508,6 +509,119 @@ def test_d_signed_proof_text_is_kept_and_recorded():
         "by_table": {"statements": {"000000": "000000"}}, "ms_maps": {},
         "lit_maps": {}, "copied_sha": {}}, [])
     assert got2["proof_text"] == "见 stmt:000001。"
+
+
+def _history_row() -> dict:
+    """一条"被签 + 带两条历史"的命题行（历史正文里各引一个旧命题号）。"""
+    old_a = "旧版甲：本步承 stmt:000005 的记号。"
+    old_b = "旧版乙：合并稿沿用 stmt:000005 的写法。"
+    history = [
+        {"text": old_a, "sha": PR.proof_sha(old_a), "at": "2026-01-01T00:00:00+08:00",
+         "replaced_by": "b" * 64, "proof_no": 1},
+        {"text": old_b, "sha": PR.proof_sha(old_b), "at": "2026-01-02T00:00:00+08:00",
+         "replaced_by": "c" * 64},
+    ]
+    return {
+        "stmt_id": "000000",
+        "statement_full": "陈述；承 stmt:000005。",
+        "proof_text": "现行正文，承 stmt:000005。",
+        "proof_sha256": PR.proof_sha("现行正文，承 stmt:000005。"),
+        "manuscripts": {"1": "manuscripts/F/f-proof-000016.md"},
+        "proof_history": history,
+        "bits": {},
+    }
+
+
+def _history_ctx() -> dict:
+    return {"rel_map": {"manuscripts/F/f-proof-000016.md":
+                        "manuscripts/F/f-proof-000002.md"},
+            "id_maps": {"stmt": {"000005": "000001"}},
+            "by_table": {"statements": {"000000": "000000"}}, "ms_maps": {},
+            "lit_maps": {}, "copied_sha": {}}
+
+
+def test_d_signed_proof_history_text_is_kept_and_recorded(monkeypatch):
+    """d 判据 ①/②/③：`proof_history[*].text` 是被签的那一版正文，继承不改它。
+
+    ① 正控：两条历史正文里的 `stmt:000005` 本来会被映射成 `stmt:000001`，继承后文本
+       逐字节不变、现算 sha 与条目记的 `sha` 一致；
+    ② 反真空：把 `proof_history[].text` 从 `SIGNED_TEXT_CELLS` 摘掉 ⇒ 同一条正文被改写、
+       sha 当场对不上（同一支判据变红）；
+    ③ 号映射仍生效：同一行的 `statement_full` / `manuscripts` 路径照常按映射改；
+       历史条目里除 `text` 外的格（`sha` / `replaced_by` / `at` / `proof_no`）原样 ——
+       `proof_no` 是命题内"第几份证明"，不是会重编号的全局号。
+    """
+    row = _history_row()
+    audits: list[dict[str, str]] = []
+    got = REN.rewrite_row("statements", row, _history_ctx(), audits)
+    # ③ 号映射仍生效（同一行的其它格）
+    assert got["statement_full"] == "陈述；承 stmt:000001。"
+    assert got["manuscripts"]["1"] == "manuscripts/F/f-proof-000002.md"
+    assert got["proof_text"] == row["proof_text"]          # 现行正文也被同一行签绑着
+    # ① 历史正文原字节 + 现算 sha 与条目一致
+    assert [entry["text"] for entry in got["proof_history"]] \
+        == [entry["text"] for entry in row["proof_history"]]
+    for before, after in zip(row["proof_history"], got["proof_history"]):
+        assert PR.proof_sha(after["text"]) == after["sha"]
+        assert after["sha"] == before["sha"]
+        assert after["at"] == before["at"]
+        assert after["replaced_by"] == before["replaced_by"]
+    assert got["proof_history"][0]["proof_no"] == 1
+    # 读数：逐格记下"本来会改"（不是静默跳过）
+    kept = {one.get("field"): one for one in audits
+            if str(one.get("field") or "").startswith("proof_history[")}
+    assert kept["proof_history[0].text"]["to"] == "旧版甲：本步承 stmt:000001 的记号。"
+    assert kept["proof_history[1].text"]["to"] == "旧版乙：合并稿沿用 stmt:000001 的写法。"
+    # ② 反真空：摘掉这条保护 ⇒ 同一条正文被改写、sha 对不上
+    monkeypatch.setattr(
+        REN, "SIGNED_TEXT_CELLS",
+        tuple(cell for cell in REN.SIGNED_TEXT_CELLS if cell != "proof_history[].text"))
+    broken = REN.rewrite_row("statements", row, _history_ctx(), [])
+    assert broken["proof_history"][0]["text"] == "旧版甲：本步承 stmt:000001 的记号。"
+    assert PR.proof_sha(broken["proof_history"][0]["text"]) \
+        != broken["proof_history"][0]["sha"], "摘掉保护后 sha 仍对得上 ⇒ 这条判据是真空的"
+
+
+def test_d_inherited_proof_history_keeps_the_signed_text_end_to_end(tmp_path):
+    """d 正控（真继承）：带 history 的源 ⇒ 目标里 `proof_history` 每条文本 sha 与条目一致。
+
+    源里那一条命题自己引自己（`stmt:000005`）；继承后目标号是 `stmt:000000` ⇒
+    行上的 `statement_full` 改号，历史正文一个字节不动（它绑的是条目自己的 `sha`）。
+    """
+    source = tmp_path / "source"
+    source.mkdir(parents=True)
+    old = "旧版：本步承 stmt:000005 的记号。"
+    row = make_signed_row(source, stmt_id="000005", ms_id="000005",
+                          statement_text="夹具命题：承 stmt:000005 的记号。",
+                          body="夹具正文：承 stmt:000005 的记号。\n")
+    row["statement_full"] = "夹具命题：承 stmt:000005 的记号。"
+    row["proof_history"] = [{
+        "text": old, "sha": PR.proof_sha(old), "at": "2026-01-01T00:00:00+08:00",
+        "replaced_by": row["proof_sha256"], "proof_no": 1}]
+    for table in INH.INHERIT_TABLES:
+        (source / "data").mkdir(parents=True, exist_ok=True)
+        rows = [row] if table == "statements" else []
+        (source / "data" / f"{table}.json").write_text(
+            json.dumps({"schema_version": S.SCHEMA_VERSION, "rows": rows},
+                       ensure_ascii=False), encoding="utf-8")
+    target = tmp_path / "target"
+    got = INH.inherit_workspace(source, target)
+    assert got["checked"], got["problems"]
+    rows = Store(target).rows("statements")
+    assert [r.get("stmt_id") for r in rows] == ["000000"], rows
+    kept = rows[0]
+    # ③ 号映射仍生效：同一行的命题正文与稿路径都改了
+    assert kept["statement_full"] == "夹具命题：承 stmt:000000 的记号。"
+    assert kept["manuscripts"]["1"] == "manuscripts/F/f-proof-000000.md"
+    # ① 历史条目文本原字节，现算 sha 与条目记的 sha 一致
+    entry = kept["proof_history"][0]
+    assert entry["text"] == old
+    assert PR.proof_sha(entry["text"]) == entry["sha"]
+    # 读数逐格记下"本来会改"
+    kept_notes = [one for one in got["readings"]["other_audits"]
+                  if one.get("field") == "proof_history[0].text"]
+    assert kept_notes, got["readings"]["other_audits"]
+    assert kept_notes[0]["to"] == "旧版：本步承 stmt:000000 的记号。"
 
 
 # ---------------------------------------------------------------- e：counters 自洽
