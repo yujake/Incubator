@@ -1458,7 +1458,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `proofhistoryrepair.py` | 610 | `proof_history[*].text` 按条目自己记的 sha 修回原字节（`repair --fix-proof-history`）：源历史 → 源稿 → 本工作区稿三路取回，候选必须用 `proofregistry.proof_sha` 算回条目 sha，找不到就记 `unrecoverable`；缺省干跑，`--apply` 先快照再一笔事务，写后逐条回读并记账 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；取回口径与 `statementrowcells.py` 的两格修复同族） |
-| `claimledgerrepair.py` | 395 | 「已认领、但编号台账没有覆盖行」的补记账（`repair --fix-claimed-ledger`）：按 pending 那一叠的每一票落 `verifications/<号>.jsonl` 行（不新判、不问模型、不动签块），票数走 `agent_v.core.claimed_sign_tickets`、写入走 `write_claimed_sign_rows`（与 V 那一支同一个函数）；缺省干跑，`--apply` 先快照再逐组写后回读并记账；没有可补的组记 `nothing_to_do` | 第 1 层 · 数据面（V 台账的离线修复动作；认领与编号台账是两个物理落点，缺一半时这条命令补那一半） |
+| `claimledgerrepair.py` | 403 | 「已认领、但编号台账没有覆盖行」的补记账（`repair --fix-claimed-ledger`）：按 pending 那一叠的每一票落 `verifications/<号>.jsonl` 行（不新判、不问模型、不动签块），票数走 `agent_v.core.claimed_sign_tickets`、写入走 `write_claimed_sign_rows`（与 V 那一支同一个函数）；缺省干跑，`--apply` 先快照再逐组写后回读并记账；没有可补的组记 `nothing_to_do` | 第 1 层 · 数据面（V 台账的离线修复动作；认领与编号台账是两个物理落点，缺一半时这条命令补那一半） |
 
 ---
 
