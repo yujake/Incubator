@@ -1059,6 +1059,12 @@ RETIRED_COMMANDS: dict[str, str] = {
         "（缺省 dry-run，`--apply` 才写）。行内两格的脏值走同一族的子动作："
         "`--fix-proof-text`（`proof_text` 对齐到 `proof_sha256`）与 "
         "`--fix-manuscript-id`（`manuscript_id` 对齐到 `proof_no` 指向的稿号），"
+        "同样缺省 dry-run、`--apply` 才写。已有历史正文被改坏时走 "
+        "`--fix-proof-history [--from <源工作区>]`：按条目自己记的 sha 取回原字节，"
+        "找不到就记 `unrecoverable`（不猜），同样缺省 dry-run。"
+        "「已认领、但编号台账没有覆盖行」的半状态（V 的签已归属到某条命题、"
+        "而 `verifications/<号>.jsonl` 一行没记）走 `--fix-claimed-ledger`："
+        "把 pending 那一叠的每一票按号补进编号台账（不新判、不问模型），"
         "同样缺省 dry-run、`--apply` 才写。"
     ),
     "demo": (
@@ -1119,12 +1125,16 @@ def cmd_repair(args) -> int:
 
 
 def _repair_dispatch(args) -> int:
-    """`repair` 的前置分派：三族子动作各自一条路，都不带 ⇒ 受控退场。
+    """`repair` 的前置分派：四族子动作各自一条路，都不带 ⇒ 受控退场。
 
-    留下的三半：
+    留下的五半：
     - 按现行 V 签重算 `evidence_kind`（`cmd_repair_backfill_grades`）；
     - 行内两格对齐：`proof_text` ↔ `proof_sha256`、`manuscript_id` ↔ 现行稿号
-      （`cmd_repair_cells`；2026-11-30 真机两处脏值）。
+      （`cmd_repair_cells`；2026-11-30 真机两处脏值）；
+    - 已有历史正文按条目 sha 修回原字节（`cmd_repair_proof_history`；2026-12-10
+      继承写入侧的同一形态在真机留下的 7 条）；
+    - 「已认领、但编号台账没有覆盖行」那一半补记账（`cmd_repair_claimed_ledger`；
+      2026-12-10 真机 063 的半状态）。
 
     退场的那一半是重算派生列 `related_concepts`（那一列随老表退役，读侧由
     `relations` 现算，没有落点）。所以这里不是"整条命令消失"：带旗标照旧有活干，
@@ -1133,44 +1143,67 @@ def _repair_dispatch(args) -> int:
     `--apply` 单独出现是用法错（退出码 2）：它只与某一族子动作连用，
     静默忽略会让"我以为写了"变成一次没发生的写操作。两族子动作同时给也是用法错：
     一次只跑一族 —— 它们的写后回读是两套读数，混在一趟里会让"哪一格改没改"读不准。
+    `--from` 只属于 `--fix-proof-history`、`--stmt` 只属于 `--fix-claimed-ledger`；
+    `--apply` 与 `--dry-run` 互斥（后者是缺省，写出来只为让「这一趟不写盘」在命令里看得见）。
 
     读写：这一层自己不读不写任何文件；带旗标时交给对应的实现（dry-run 只读、
     `--apply` 写 `statements`），不带旗标时交给退场层（不碰盘）。
-    实现方式一句话：三个二选一的分派，判据是 `args.<旗标>`。
+    实现方式一句话：按旗标选唯一一族，多选/无选都退用法错。
     """
     cells: list[str] = []
     if bool(getattr(args, "fix_proof_text", False)):
         cells.append("proof_text")
     if bool(getattr(args, "fix_manuscript_id", False)):
         cells.append("manuscript_id")
-    prog = bool(getattr(args, "fix_program_names", False))
-    voids = bool(getattr(args, "fix_void_sha", False))
-    if cells:
-        if bool(getattr(args, "backfill_grades", False)) or prog or voids:
-            print("[用法错误] `--backfill-grades` / `--fix-program-names` / `--fix-void-sha` 与 "
-                  "`--fix-proof-text` / `--fix-manuscript-id` 一次只跑一族：两族的写后"
-                  "回读是两套读数，混在一趟里会让「哪一格改没改」读不准。", file=sys.stderr)
-            return 2
+    families = {
+        "cells": bool(cells),
+        "prog": bool(getattr(args, "fix_program_names", False)),
+        "voids": bool(getattr(args, "fix_void_sha", False)),
+        "hist": bool(getattr(args, "fix_proof_history", False)),
+        "claimed": bool(getattr(args, "fix_claimed_ledger", False)),
+        "grades": bool(getattr(args, "backfill_grades", False)),
+    }
+    labels = {
+        "cells": "`--fix-proof-text` / `--fix-manuscript-id`",
+        "prog": "`--fix-program-names`", "voids": "`--fix-void-sha`",
+        "hist": "`--fix-proof-history`", "claimed": "`--fix-claimed-ledger`",
+        "grades": "`--backfill-grades`",
+    }
+    chosen = [name for name, on in families.items() if on]
+    if len(chosen) > 1:
+        print("[用法错误] " + " / ".join(labels[name] for name in chosen) +
+              " 一次只跑一族：它们的写后回读是不同读数，混在一趟里会让"
+              "「哪一格改没改」读不准。", file=sys.stderr)
+        return 2
+    if bool(getattr(args, "apply", False)) and bool(getattr(args, "dry_run", False)):
+        print("[用法错误] `--apply` 与 `--dry-run` 互斥：前者真的写盘、后者是缺省"
+              "（一个字节都不写）；同时给会让「到底写了没有」读不出来。",
+              file=sys.stderr)
+        return 2
+    if str(getattr(args, "from_workspace", "") or "").strip() and not families["hist"]:
+        print("[用法错误] `--from` 只与 `--fix-proof-history` 连用：别的子动作不读源工作区，"
+              "静默忽略会让「我点名的源」看起来被用了。", file=sys.stderr)
+        return 2
+    if str(getattr(args, "stmt", "") or "").strip() and not families["claimed"]:
+        print("[用法错误] `--stmt` 只与 `--fix-claimed-ledger` 连用：别的子动作不按命题号"
+              "筛组，静默忽略会让「我点名的号」看起来被用了。", file=sys.stderr)
+        return 2
+    if families["hist"]:
+        return cmd_repair_proof_history(args)
+    if families["claimed"]:
+        return cmd_repair_claimed_ledger(args)
+    if chosen == ["cells"]:
         return cmd_repair_cells(args, cells)
-    if prog:
-        if bool(getattr(args, "backfill_grades", False)) or voids:
-            print("[用法错误] 一次只跑一族：`--fix-program-names` 搬文件与程序路径、"
-                  "`--fix-void-sha` 改撤销留痕、`--backfill-grades` 重算等级，"
-                  "混在一趟里会让写后回读分不清。", file=sys.stderr)
-            return 2
+    if chosen == ["prog"]:
         return cmd_repair_program_names(args)
-    if voids:
-        if bool(getattr(args, "backfill_grades", False)):
-            print("[用法错误] `--fix-void-sha` 与 `--backfill-grades` 一次只跑一族："
-                  "前者改撤销留痕、后者重算等级，混在一趟里会让写后回读分不清。",
-                  file=sys.stderr)
-            return 2
+    if chosen == ["voids"]:
         return cmd_repair_void_sha(args)
-    if bool(getattr(args, "backfill_grades", False)):
+    if chosen == ["grades"]:
         return cmd_repair_backfill_grades(args)
-    if bool(getattr(args, "apply", False)):
-        print("[用法错误] `--apply` 只与 `--backfill-grades` / `--fix-proof-text` / "
-              "`--fix-manuscript-id` / `--fix-program-names` / `--fix-void-sha` 之一连用；"
+    if bool(getattr(args, "apply", False)) or bool(getattr(args, "dry_run", False)):
+        print("[用法错误] `--apply` / `--dry-run` 只与 `--backfill-grades` / "
+              "`--fix-proof-text` / `--fix-manuscript-id` / `--fix-program-names` / "
+              "`--fix-void-sha` / `--fix-proof-history` / `--fix-claimed-ledger` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1449,6 +1482,76 @@ def cmd_repair_void_sha(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in VE.repair_void_sha_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_proof_history(args) -> int:
+    """`repair --fix-proof-history [--from <源工作区>] [--apply]`：历史正文按 sha 修回原字节。
+
+    2026-12-10：继承写入侧的同一形态（`inherit_renumber` 把历史正文里的旧命题号重编号）
+    在真机 `projects/my-research-2` 留下 7 条脏条目；产品没有别的写口能修已有历史条目。
+    判定、取回、快照与账全在 `proofhistoryrepair.repair_proof_history`：只修
+    `proof_sha(text) != entry["sha"]` 的条目；候选（源历史 / 源稿 / 本工作区的稿）
+    必须先用同一把尺算回条目 sha，一个都对不上就记 `unrecoverable`，不猜。
+
+    读写：缺省 dry-run 只读目标 `statements`、`data/inherit-ledger.json` 与两边的
+    `manuscripts/`（源工作区只读）；`--apply` 时先快照整份 `data/statements.json`，
+    再一个事务写完所有能修的条目，写后逐条回读，并往
+    `data/repair-proof-history.jsonl` 追加一行账。
+    退出码：0 = 查成了、没有修不动/跳过的条目；1 = 查成了、但有 `unrecoverable` /
+    写后未落 / 写失败 / 其它问题；2 = 没查成（表或源读不出来 / 用法错）。
+    """
+    from . import proofhistoryrepair as PHR   # 惰性：只有这一条命令要它的取回口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = PHR.repair_proof_history(
+        root, st,
+        source=str(getattr(args, "from_workspace", "") or ""),
+        apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("unrecoverable") or out.get("failed")
+                               or out.get("unmoved") or out.get("problems")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in PHR.repair_proof_history_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_claimed_ledger(args) -> int:
+    """`repair --fix-claimed-ledger [--stmt <号>] [--apply]`：补「已认领但编号台账无覆盖行」。
+
+    2026-12-10：真机 063 的半状态（pending 三票已认领给 000063，编号台账只有更早的两行）
+    让 B 的命题层闸一直 blocked。判定、取正文、快照与账全在
+    `claimledgerrepair.repair_claimed_ledger`：只补"编号台账没有覆盖行"的组，票数与写入
+    都走 V 那一支用的同一个函数（`agent_v.core.write_claimed_sign_rows`），不新判、不问模型。
+
+    读写：缺省 dry-run 只读 `verifications/pending/**` / `verifications/<号>.jsonl` /
+    `manuscripts/**`；`--apply` 先快照要动的编号台账原字节，再逐组写（几行要么都落、
+    要么都不落），写后逐组回读，并往 `data/repair-claimed-ledger.jsonl` 追加一行账。
+    退出码：0 = 查成了、没有没补成的组；1 = 查成了、但有组被跳过（票不齐 / 取不回正文）
+    或写后未落；2 = 没查成（pending 台账读不出来 / 快照失败 / 用法错）。
+    """
+    from . import claimledgerrepair as CLR   # 惰性：只有这一条命令要它的补写口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = CLR.repair_claimed_ledger(
+        root, st, apply=bool(getattr(args, "apply", False)),
+        statement_id=str(getattr(args, "stmt", "") or ""))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("problems")
+                               or any(g.get("state") in ("skipped", "unrecoverable", "failed")
+                                      for g in (out.get("groups") or []))):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in CLR.repair_claimed_ledger_lines(out):
         print(line)
     return code
 
@@ -6372,7 +6475,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-backup", action="store_true")
     sp.set_defaults(func=cmd_rebuild)
 
-    sp = sub.add_parser("repair", help="已退场：等级/两格重算走 --backfill-grades / --fix-*（无旗标 ⇒ 退出码 2）")
+    sp = sub.add_parser("repair", help="已退场（无旗标 ⇒ 退出码 2）：子动作走 --backfill-grades / --fix-*")
     sp.add_argument("--related", action="store_true", help="已退场（related_concepts 随并表退役）")
     # 2026-11-04：`--backfill-grades` 接进 CLI（只做 dry-run 入口；`--apply` 是写入口）。
     # 分派在 `_repair_dispatch`：带旗标 ⇒ 走对应的那一族；不带旗标 ⇒ 退场层
@@ -6399,10 +6502,31 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--fix-void-sha", action="store_true",
                     help="把旧写口落的撤销 sha（16 位 / 路径）按 code/ 下脚本现算成 64 位，"
                          "并重拼 void_reason（写入前快照；缺省 dry-run）")
+    # 2026-12-10：继承写入侧把历史正文里的旧命题号重编号之后，已有历史条目没有别的
+    # 写口能修（通用写口拒 statements、amend 白名单不含正文）。这一族按条目自己记的
+    # sha 从源工作区（或本工作区的稿）取回原字节；找不到原文就记 unrecoverable。
+    sp.add_argument("--fix-proof-history", action="store_true",
+                    help="把 proof_history[*].text 按条目自己记的 sha 修回原字节"
+                         "（源工作区取回；找不到原文记 unrecoverable、不猜；"
+                         "写入前快照；缺省 dry-run）")
+    sp.add_argument("--from", dest="from_workspace", default="",
+                    help="只与 --fix-proof-history 连用：源工作区根（不给则读 "
+                         "data/inherit-ledger.json 的 sources）")
+    # 2026-12-10：真机 063 的半状态 —— pending 三票已认领给 000063，编号台账只有更早的
+    # 两行。补记账走 V 那一支用的同一个写函数（不新判、不问模型），缺省 dry-run。
+    sp.add_argument("--fix-claimed-ledger", action="store_true",
+                    help="补「已认领但编号台账无覆盖行」的那一签：按 pending 那一叠的每一票"
+                         "落编号台账行（不新判、不问模型；写入前快照；缺省 dry-run）")
+    sp.add_argument("--stmt", default="",
+                    help="只与 --fix-claimed-ledger 连用：只看这一条命题号"
+                         "（不给 = 全部已认领的组）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
-                         "--fix-program-names / --fix-void-sha 之一连用：真的写盘"
-                         "（一行一笔、幂等）")
+                         "--fix-program-names / --fix-void-sha / --fix-proof-history / "
+                         "--fix-claimed-ledger 之一连用："
+                         "真的写盘（一行一笔或一笔事务、幂等）")
+    sp.add_argument("--dry-run", action="store_true",
+                    help="不写盘（也是缺省）；与 --apply 互斥")
     sp.add_argument("--json", action="store_true", help="四栏读数打成 JSON")
     sp.set_defaults(func=_repair_dispatch)
 

@@ -1451,13 +1451,14 @@
 | `docstatus.py` | 198 | **`documents.status` 的唯一现算口径**（业主 2026-12-02 的 `finish` 范例）：`derive_document_status` 由三样事实（未关闭的 error findings / 当前正文版本有没有签 / 这一份审校是否被明确放弃）推出受控词表里的 `status` 与语义档 `state`（`STATES`：abandoned / open_findings / signed / not_signed / unreadable），`status_of` 是单行读口；三态纪律：读不到事实给 `None` 而不是"没通过"，也不许拿它改盘 | 第 4 层 · 角色面（H 的写口 `tools/review_tools._set_doc_status` 只把它的结论写进那一行；收工读侧是 `closing.document_status_reading`） |
 | `litmd.py` | 183 | **论文包 `out/package/LIT.md` 的渲染 / 落盘 / 陈旧比对**：`render_lit_md` 按 `literature` 台账逐行现渲染（有 DOI 才写「含 DOI」、落盘哈希按行给），`write_lit_md` 是唯一写口（台账 0 行 / `out/package` 不在都不落空文件），`lit_md_reading` 给盘上那份与现渲染逐字一致的三态读数（present / drifted / missing） | 第 7 层 · 质量与产物面（`closing` 的收工读数调 `write_lit_md`；判据 `tests/test_lit_md_is_generated_from_the_literature_ledger.py`） |
 
-### §1.13 2026-12-10 补登的一个模块（新模块在这里有位置）
+### §1.13 2026-12-10 补登的模块（新模块在这里有位置）
 
-> 2026-12-10 的修复命令 `repair --fix-proof-history` 落了一个新顶层模块；行数现算。
+> 2026-12-10 的修复命令各落了一个新顶层模块；行数现算。
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `proofhistoryrepair.py` | 610 | `proof_history[*].text` 按条目自己记的 sha 修回原字节（`repair --fix-proof-history`）：源历史 → 源稿 → 本工作区稿三路取回，候选必须用 `proofregistry.proof_sha` 算回条目 sha，找不到就记 `unrecoverable`；缺省干跑，`--apply` 先快照再一笔事务，写后逐条回读并记账 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；取回口径与 `statementrowcells.py` 的两格修复同族） |
+| `claimledgerrepair.py` | 395 | 「已认领、但编号台账没有覆盖行」的补记账（`repair --fix-claimed-ledger`）：按 pending 那一叠的每一票落 `verifications/<号>.jsonl` 行（不新判、不问模型、不动签块），票数走 `agent_v.core.claimed_sign_tickets`、写入走 `write_claimed_sign_rows`（与 V 那一支同一个函数）；缺省干跑，`--apply` 先快照再逐组写后回读并记账；没有可补的组记 `nothing_to_do` | 第 1 层 · 数据面（V 台账的离线修复动作；认领与编号台账是两个物理落点，缺一半时这条命令补那一半） |
 
 ---
 

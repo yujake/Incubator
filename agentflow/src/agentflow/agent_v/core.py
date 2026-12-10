@@ -863,6 +863,160 @@ def _ledger_row_for_sha(root: Any, statement_id: str, sha: str) -> dict[str, Any
     return dict(hit[-1]) if hit else {}
 
 
+def claimed_sign_tickets(root: Any, *, sha: str, passes: Sequence[Mapping[str, Any]],
+                         need: int) -> list[dict[str, Any]]:
+    """从 pending 那一叠里挑出这一签的每一票（1..need，同一趟 `review_call`）。
+
+    ## 为什么票数要按"那一签自己的 passes"数
+
+    编号台账的读者口径是"这一版在编号台账里有几票"（`review_standing` 的
+    `_hold_runs` / `sign_counting.count_ledger_file`）。只记一行、轮号写 3 ⇒ 同一趟缺
+    1/2 轮，`count_rows` 判 `missing_pass`、连续数只有 1/3 ⇒ 一份真签在编号台账上读成
+    `holding`。所以按那一签自己的 passes 逐票各记一行，轮号 / `review_call` 原样带过来。
+
+    ## 记哪几票（签文件是唯一凭据）
+
+    `out/vsigns/<sha>.json` 的 `passes` 就是签发那一刻数的几张真票（按 id 回 pending
+    台账取整行）；签文件不在盘上时退回 pending 那一叠的原始行。两路都要求同一份 sha、
+    行自己签得住（`row_signable`）、轮号恰好 1..need —— 票不齐 ⇒ 空列表，
+    不凭稿上那一行字造 3/3。
+
+    ## 为什么它是模块级函数
+
+    两个调用方要的是同一个判定，不是一个方法的两份实现：V 的"按号记账"那一支
+    （`AgentV._write_claimed_sign_rows`）与修复口
+    （`claimledgerrepair.repair_claimed_sign`，处理"已认领但编号台账无覆盖行"的半状态）。
+    修复口要在 dry-run 里报"会记几票"，用的就是这一口 —— 不是另写一套数法。
+    """
+    from .. import vsigns as _VS
+
+    sha = str(sha or "").strip().lower()
+    rows_in = [dict(r) for r in (passes or ()) if isinstance(r, Mapping)]
+    by_vid = {str(r.get("verification_id") or ""): r for r in rows_in}
+    sign_doc: dict[str, Any] = {}
+    try:
+        _read = dict(_VS.sign_of(root, sha))
+        if _read.get("found") and not _read.get("withdrawn"):
+            sign_doc = dict(_read.get("sign") or {})
+    except Exception:  # noqa: BLE001 —— 签文件读不出来：退回 pending 那一叠
+        sign_doc = {}
+    tickets = [t for t in (sign_doc.get("passes") or ()) if isinstance(t, Mapping)]
+    picked: list[dict[str, Any]] = []
+    if tickets:
+        for t in tickets:
+            one = by_vid.get(str(t.get("verification_id") or ""))
+            if one is not None:
+                picked.append(one)
+    else:
+        picked = list(rows_in)
+    picked = [r for r in picked
+              if str(r.get("proof_sha256") or "").strip().lower() == sha
+              and bool(VR.row_signable(r))
+              and int(r.get("review_pass") or 0) >= 1]
+    picked.sort(key=lambda r: int(r.get("review_pass") or 0))
+    if ([int(r.get("review_pass") or 0) for r in picked[:need]]
+            != list(range(1, need + 1))):
+        return []
+    picked = picked[:need]
+    calls = {str(r.get("review_call") or "") for r in picked}
+    if len(calls) != 1 or "" in calls:
+        # 几票不是同一趟送审（或没有 review_call）：拼不成一张 3/3 的签。
+        return []
+    return picked
+
+
+def write_claimed_sign_rows(root: Any, store: Any, actor: str, *,
+                            sid: str, no: int, text: str, manuscript: str,
+                            sha: str, block: Mapping[str, Any], defect_scope: str,
+                            stack: Mapping[str, Any], ledger: str) -> dict[str, Any]:
+    """把那一签的每一票按号记进编号台账（"按号记账"的写半，V 与修复口共用的唯一一处）。
+
+    ## 它不是一次重判
+
+    这几行的 `secretary_judge.axis` 是 clean、`decision` 是 `claim_pending_sign`、
+    `review_scope` 是 `claimed_pending`：记的是"那一签当年判成立、现在把它归属到这条
+    命题"，没有问模型、没有改签块（`refresh_sign_block=False`）、没有翻任何位
+    （`flip=False`，位由 B 收录时按正文 sha 认领）。
+
+    ## 原子性
+
+    这几行要么都落、要么都不落：写前记下台账字节，中途任何一行没落地就恢复原样。
+    返回 `{rows, verification_id, verdict}` / `{skipped: True}` / `{failed: {...}}`。
+
+    ## 为什么它是模块级函数
+
+    V 的 `verify_proof`（稿上已签、编号台账没有覆盖行那一档）与
+    `repair --fix-claimed-sign`（同一个半状态的离线修复口）必须走同一条写路：
+    两个写口各写一遍"按号记账"，就会有两套票数口径与两套原子性做法。
+    """
+    sha = str(sha or "").strip().lower()
+    need = int(block.get("need") or VR.SIGN_STREAK_NEED)
+    picked = claimed_sign_tickets(root, sha=sha,
+                                  passes=stack.get("passes") or (), need=need)
+    if not picked:
+        return {"skipped": True}
+    ledger_path = VR.verification_ledger_path(root, sid)
+    before = ledger_path.read_bytes() if ledger_path.is_file() else None
+    written: list[dict[str, Any]] = []
+    try:
+        for one in picked:
+            one_verdict = str(VR.read_verdict(one) or block.get("verdict") or "成立")
+            row = dict(VR.record_verification(
+                root, statement_id=sid, proof_text=text,
+                verdict={
+                    "verdict": one_verdict,
+                    "defect_step": one.get("defect_step"),
+                    "why": ("这一版在稿上已经签过（连续 "
+                            f"{int(block.get('streak') or 0)}/"
+                            f"{int(block.get('need') or 0)}，正文 sha {sha[:12]}…）；"
+                            "本行是按号记账的第 "
+                            f"{int(one.get('review_pass') or 0)}/{need} 票：把那一签"
+                            f"归属到本条命题（凭据 {ledger or '无'}），"
+                            "不是这一趟新判的"),
+                    "findings": list(one.get("findings") or []),
+                    "citation_checks": list(one.get("citation_checks") or []),
+                },
+                verifier=actor, store=store, proof_no=no,
+                object_sha256=str(one.get("object_sha256") or ""),
+                object_path=str(one.get("object_path") or ""),
+                manuscript=str(manuscript or ""),
+                secretary_judge={
+                    "checked": True, "axis": "clean",
+                    "decision": "claim_pending_sign",
+                    "reason": ("按号认领：稿上那一签的同一趟、同一轮号（pending "
+                               "台账 + 签文件）归属到本条命题；不是这一趟的新判定"),
+                    "defect_scope": defect_scope, "fault_kind": "",
+                    "fault_cause": "", "report_gap": "",
+                },
+                review_pass=one.get("review_pass"),
+                review_call=str(one.get("review_call") or ""),
+                review_scope="claimed_pending",
+                flip=False,
+                refresh_sign_block=False))
+            vid_one = str(row.get("verification_id") or "")
+            if row.get("checked") is False or not vid_one:
+                raise RuntimeError(
+                    f"编号台账那一行没落地（{str(row.get('reason') or '没有理由')}）")
+            written.append(row)
+    except Exception as exc:  # noqa: BLE001 —— 这几行要么都在、要么都不在
+        try:
+            if before is None:
+                ledger_path.unlink(missing_ok=True)
+            else:
+                ledger_path.write_bytes(before)
+        except OSError:
+            pass  # 恢复失败不改"没查成"的结论（下一次照样会重试）
+        return {"failed": {
+            "checked": False, "kind": "", "reason": "ledger_unwritable",
+            "detail": (f"编号台账写不进去（{type(exc).__name__}: {exc}）⇒ "
+                       "这一签按号记账没查成（几行一起写，失败已恢复原样；"
+                       "pending 行已按号认领，重试即可）"),
+        }}
+    return {"rows": written,
+            "verification_id": str(written[-1].get("verification_id") or ""),
+            "verdict": str(VR.read_verdict(written[-1]) or "")}
+
+
 def _retracting_scope(value: Any) -> str:
     """这一次送审自带的 `defect_scope` 里哪几档算「撤回命题层归类」（空串 = 不算）。
 
@@ -1974,120 +2128,16 @@ class AgentV:
                                  ledger: str) -> dict[str, Any]:
         """把稿上那一签的每一票按号记进编号台账（`_claim_signed_for_statement` 的写半）。
 
-        ## 为什么按"每一票"记，而不是只记一行
-
-        编号台账的读者口径是"这一版在编号台账里有几票"（`review_standing` 的
-        `_hold_runs` / `sign_counting.count_ledger_file`）。只记一行、轮号写 3 ⇒
-        同一趟缺 1/2 轮，`count_rows` 判 `missing_pass`、连续数只有 1/3 ⇒ 一份真签在
-        编号台账上读成 `holding`。所以按那一签自己的 passes 逐票各记一行，轮号 /
-        `review_call` 原样带过来 —— 编号台账上才真有"这一版 3/3"。
-
-        ## 记哪几票（签文件是唯一凭据）
-
-        `out/vsigns/<sha>.json` 的 `passes` 就是签发那一刻数的三张真票（按 id 回
-        pending 台账取整行）；签文件不在盘上时退回 pending 那一叠的原始行。两路都要求
-        同一份 sha、行自己签得住、轮号恰好 1..need —— 票不齐 ⇒ `skipped`，不凭稿上那一行字造 3/3。
-
-        ## 原子性
-
-        这几行要么都落、要么都不落：写前记下台账字节，中途任何一行没落地就恢复原样。
-        返回 `{rows, verification_id, verdict}` / `{skipped: True}` / `{failed: {...}}`。
+        实现只有一处：模块级 :func:`write_claimed_sign_rows`（票数判定在
+        :func:`claimed_sign_tickets`）。这个方法只是把它绑到"这一趟的 V"身上
+        （`self.workspace_root` / `self.store` / `self.actor`）—— 修复口
+        （`claimledgerrepair.repair_claimed_sign`）走的是同一个模块级函数，
+        免得"按号记账"长出第二份票数口径与第二套原子性做法。
         """
-        from .. import vsigns as _VS
-
-        passes = [dict(r) for r in (stack.get("passes") or ())
-                  if isinstance(r, Mapping)]
-        by_vid = {str(r.get("verification_id") or ""): r for r in passes}
-        sign_doc: dict[str, Any] = {}
-        try:
-            _read = dict(_VS.sign_of(self.workspace_root, sha))
-            if _read.get("found") and not _read.get("withdrawn"):
-                sign_doc = dict(_read.get("sign") or {})
-        except Exception:  # noqa: BLE001 —— 签文件读不出来：退回 pending 那一叠
-            sign_doc = {}
-        tickets = [t for t in (sign_doc.get("passes") or ()) if isinstance(t, Mapping)]
-        picked: list[dict[str, Any]] = []
-        if tickets:
-            for t in tickets:
-                one = by_vid.get(str(t.get("verification_id") or ""))
-                if one is not None:
-                    picked.append(one)
-        else:
-            picked = list(passes)
-        need = int(block.get("need") or VR.SIGN_STREAK_NEED)
-        picked = [r for r in picked
-                  if str(r.get("proof_sha256") or "").strip().lower() == sha
-                  and bool(VR.row_signable(r))
-                  and int(r.get("review_pass") or 0) >= 1]
-        picked.sort(key=lambda r: int(r.get("review_pass") or 0))
-        if ([int(r.get("review_pass") or 0) for r in picked[:need]]
-                != list(range(1, need + 1))):
-            return {"skipped": True}
-        picked = picked[:need]
-        calls = {str(r.get("review_call") or "") for r in picked}
-        if len(calls) != 1 or "" in calls:
-            # 几票不是同一趟送审（或没有 review_call）：拼不成一张 3/3 的签。
-            return {"skipped": True}
-        ledger_path = VR.verification_ledger_path(self.workspace_root, sid)
-        before = ledger_path.read_bytes() if ledger_path.is_file() else None
-        written: list[dict[str, Any]] = []
-        try:
-            for one in picked:
-                one_verdict = str(VR.read_verdict(one) or block.get("verdict") or "成立")
-                row = dict(VR.record_verification(
-                    self.workspace_root, statement_id=sid, proof_text=text,
-                    verdict={
-                        "verdict": one_verdict,
-                        "defect_step": one.get("defect_step"),
-                        "why": ("这一版在稿上已经签过（连续 "
-                                f"{int(block.get('streak') or 0)}/"
-                                f"{int(block.get('need') or 0)}，正文 sha {sha[:12]}…）；"
-                                "本行是按号记账的第 "
-                                f"{int(one.get('review_pass') or 0)}/{need} 票：把那一签"
-                                f"归属到本条命题（凭据 {ledger or '无'}），"
-                                "不是这一趟新判的"),
-                        "findings": list(one.get("findings") or []),
-                        "citation_checks": list(one.get("citation_checks") or []),
-                    },
-                    verifier=self.actor, store=self.store, proof_no=no,
-                    object_sha256=str(one.get("object_sha256") or ""),
-                    object_path=str(one.get("object_path") or ""),
-                    manuscript=str(manuscript or ""),
-                    secretary_judge={
-                        "checked": True, "axis": "clean",
-                        "decision": "claim_pending_sign",
-                        "reason": ("按号认领：稿上那一签的同一趟、同一轮号（pending "
-                                   "台账 + 签文件）归属到本条命题；不是这一趟的新判定"),
-                        "defect_scope": defect_scope, "fault_kind": "",
-                        "fault_cause": "", "report_gap": "",
-                    },
-                    review_pass=one.get("review_pass"),
-                    review_call=str(one.get("review_call") or ""),
-                    review_scope="claimed_pending",
-                    flip=False,
-                    refresh_sign_block=False))
-                vid_one = str(row.get("verification_id") or "")
-                if row.get("checked") is False or not vid_one:
-                    raise RuntimeError(
-                        f"编号台账那一行没落地（{str(row.get('reason') or '没有理由')}）")
-                written.append(row)
-        except Exception as exc:  # noqa: BLE001 —— 这几行要么都在、要么都不在
-            try:
-                if before is None:
-                    ledger_path.unlink(missing_ok=True)
-                else:
-                    ledger_path.write_bytes(before)
-            except OSError:
-                pass  # 恢复失败不改"没查成"的结论（下一次照样会重试）
-            return {"failed": {
-                "checked": False, "kind": "", "reason": "ledger_unwritable",
-                "detail": (f"编号台账写不进去（{type(exc).__name__}: {exc}）⇒ "
-                           "这一签按号记账没查成（几行一起写，失败已恢复原样；"
-                           "pending 行已按号认领，重试即可）"),
-            }}
-        return {"rows": written,
-                "verification_id": str(written[-1].get("verification_id") or ""),
-                "verdict": str(VR.read_verdict(written[-1]) or "")}
+        return write_claimed_sign_rows(
+            self.workspace_root, self.store, self.actor,
+            sid=sid, no=no, text=text, manuscript=manuscript, sha=sha,
+            block=block, defect_scope=defect_scope, stack=stack, ledger=ledger)
 
     def _retract_statement_scope(self, *, sid: str, no: int, text: str,
                                  manuscript: str, block: Mapping[str, Any],
