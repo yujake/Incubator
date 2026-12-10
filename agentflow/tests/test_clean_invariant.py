@@ -1000,7 +1000,7 @@ LIVE_PUBLIC_SAMPLES = frozenset({
     "TABLES",
     "LOCK_ORDER",
     "agent_state",
-    "most_active_state",
+    "state_counts",
     "retire_blocking",
     "check_conflict",
     "ALLOWED_EDGES",

@@ -1269,10 +1269,14 @@ def recipient_cells_of(detail: Any) -> dict[str, Any]:
         return out
     code = code_line if code_line.lower() != "unknown" else ""
     address = addr_line
-    is_role = address.startswith("unknown") or "按角色地址" in address
-    if is_role:
+    # 名字刻意不叫 `is_role`：那个名字是 `wellformed/layout.py` 的公开谓词，而
+    # `tests/test_clean_invariant.py` 第 5 条按名字数生产读者（局部变量也算一处
+    # 词），一个同名局部会把那一条已登记的死名读成"有人读了"（2026-12-10 实测：
+    # 基线里 `is_role` 那一行因此被判成过期登记）。
+    role_addressed = address.startswith("unknown") or "按角色地址" in address
+    if role_addressed:
         address = ""
-    out.update(instance_code=code, address=address, address_is_role=is_role)
+    out.update(instance_code=code, address=address, address_is_role=role_addressed)
     if code or address:
         out.update(state="addressed",
                    why=(f"收件人两格写着：实例 {code or 'unknown'} / 地址 "

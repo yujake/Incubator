@@ -1111,7 +1111,15 @@
    "kind": "FunctionDef",
    "categories": "docs",
    "action": "wire_or_delete",
-   "why": "旧布局分类器的角色判据（`wellformed/layout.py`，`is_role` 只转发 `canonical_role`）：模块内只有 `canonical_role` 被读，`is_role` 零调用点；唯一提及是 `docs/GUARDS.md` 把它与 `layout_of` 并列为分类器入口。真死候选：要么 `layout_of` 的分支真的用它，要么删掉；留一个只有文档点名的公开谓词就是又一处'图上有、线上没有'。"
+   "why": "旧布局分类器的角色判据（`wellformed/layout.py`，`is_role` 只转发 `canonical_role`）：模块内只有 `canonical_role` 被读，`is_role` 零调用点；唯一提及是 `docs/GUARDS.md` 把它与 `layout_of` 并列为分类器入口。真死候选：要么 `layout_of` 的分支真的用它，要么删掉；留一个只有文档点名的公开谓词就是又一处'图上有、线上没有'。2026-12-10（D6）：`obligations.recipient_cells_of` 里一个同名的**局部**布尔把这一行读成'有人读了'（名字级扫描把局部绑定也算一处词）⇒ 那个局部改名为 `role_addressed`，本行恢复成立。"
+  },
+  {
+   "name": "most_active_state",
+   "rel": "conductor.py",
+   "kind": "FunctionDef",
+   "categories": "tests",
+   "action": "wire_or_delete",
+   "why": "`conductor.most_active_state`（几个三态合成一格：在飞 > 待机 > unknown > 静默）在 D3（00bec37b）之后生产侧零读者：`roster_face` 的名册项三态改成「按这一趟取当前 bind 的台账号」，不再拿名下所有台账号的 max 聚合 —— 那次改法把本函数从唯一调用点摘掉，却没有处置它。今天只有 `tests/test_three_states_flying_standby_silent.py` 三条口径单测与 `test_clean_invariant.DIAGNOSTIC_FACE` 那一条登记在读它（测试侧 6 处）。真死候选：要么下一处需要「多行折一格」的读数把它接回去，要么删掉并同笔撤掉那三条断言与 DIAGNOSTIC_FACE 那一行。"
   },
   {
    "name": "is_toy_example",
