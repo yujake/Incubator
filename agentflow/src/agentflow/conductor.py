@@ -4372,7 +4372,7 @@ class Conductor:
                 out["expired"] = dict(expired)
                 out["reason"] = (f"不叫醒 {recipient}：{verdict.get('reason') or '同号续跑被拒'}"
                                  f"；{item_id} 收成 {expired.get('state') or '（没写成）'}"
-                                 f"（{expired.get('why') or '没有理由读数'}）")
+                                 f"（{expired.get('why') or ('expired' if expired.get('closed') else '没有理由读数')}）")
                 return out
             role = str(row.get("role") or "")
             runner = getattr(self, "resume_runner", None)

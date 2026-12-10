@@ -190,6 +190,37 @@ def test_a_an_expired_timer_does_not_resurrect_a_finished_top_run(
 # ============================================================ ② 正控：合法唤醒
 
 
+def test_a2_a_peer_message_to_a_closed_top_run_is_expired(
+        tmp_path: pathlib.Path) -> None:
+    """① 的另一半（来信那条路）：板项已经落下了 ⇒ 不叫醒，收成 expired。
+
+    时钟那条路在 `_deliver_due` 里就判了（不开板项）；而同伴留言走的是
+    `open_item` → `_ensure_consumer`，行已经写下去 —— 那时收成 expired
+    （`item_state=done` / `item_close=expired` / `expects` 清空、原值进 `expects_was`），
+    不许留一条永远没人读的待办。
+    """
+    world = _ws(tmp_path)
+    st, cond = world["st"], world["cond"]
+    t1 = str(cond.open_top_level_run("M", "顶趟一"))
+    cond.finish(t1, status="done", outcome="ok", detail="收工（判据夹具）")
+    t2 = str(cond.open_top_level_run("M", "顶趟二"))
+    item = cond.open_item(kind="message", role="M", expects="ack", action="message",
+                          summary="同伴的一条留言", called_by="D",
+                          parent_task_id=t1, depth=1, input_key=f"message@D:->{t1}")
+    got = dict(getattr(cond, "last_consumer_reading", {}) or {})
+    assert got.get("started") is False, got
+    assert got.get("refused") is True and got.get("code") == "target_closed", got
+    row = dict(cond._task(item) or {})
+    assert str(row.get("item_state")) == "done", row
+    assert str(row.get("item_close")) == "expired", row
+    assert str(row.get("expects")) == "" and str(row.get("expects_was")) == "ack", row
+    assert str(row.get("status")) == "done" and str(row.get("outcome")) == "voided", row
+    assert world["recorder"].calls == [], world["recorder"].calls
+    assert str((cond._task(t1) or {}).get("status")) == "done", cond._task(t1)
+    assert str((cond._task(t2) or {}).get("status")) == "running", cond._task(t2)
+    del st
+
+
 def test_b1_a_running_top_run_still_gets_the_notice(tmp_path: pathlib.Path) -> None:
     """②-a 收件人还在跑 ⇒ 到点项照常落板（不动它、不叫醒、不另起循环）。"""
     world = _ws(tmp_path)
