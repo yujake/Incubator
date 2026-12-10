@@ -9151,6 +9151,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 所以这一格在类型面上是必填的。
       ("roster_name", "string"),
       ("instance", "string"), ("identity_conflict", "string"), ("family", "string"),
+      # 2026-12-10（业主口径「绝对编码 = 实例级」）：`artifacts.FIELDS` 再多一格
+      # `instance_code`（归属判定的唯一键；`task_id` 只是记录格）。读模型同样按
+      # `FIELDS` 给老行补空串 ⇒ 这一格在类型面上也是必填的。
+      ("instance_code", "string"),
       # B2d（2026-11-22）：`kind_unknown` 是盘上原值，而且刻意不由读模型给老行
       # 补空串（其余 `FIELDS` 键会补）：这一格"在不在"正是 `artifacts.kind_state`
       # 分辨 `legacy` 与 `unknown` 的判据 ⇒ 老行（词表生效前落的）没有它，是事实。

@@ -25,6 +25,11 @@ kind       产物类别（受控词表 `ARTIFACT_KINDS`；词表外的新写照�
 task_id    这次产出属于哪一次召唤（可空）
 exit_code  产生它的那次执行的退出码（可空；"没跑过"就不许填 0）
 note       人读的补充（可空）
+instance_code  实例级绝对编码（归属判定的唯一键；没有它 = 归属 unknown，不拿 task_id 顶）
+instance   与 `instance_code` 同值（兼容既有读者的格名）
+roster_name    名册名 / 召唤标签（只作展示）
+identity_conflict  身份归因冲突那句原文（没有就不写）
+family     稿的族（非稿产物是空串）
 ```
 
 ## 三态（不许折平）
@@ -67,6 +72,7 @@ LEDGER_NAME = "ARTIFACTS.jsonl"
 FIELDS: tuple[str, ...] = (
     "at", "path", "sha256", "bytes", "producer", "kind", "kind_unknown", "task_id",
     "exit_code", "note", "instance", "roster_name", "identity_conflict", "family",
+    "instance_code",
 )
 
 #: `ARTIFACTS.jsonl` 的 `kind` 受控词表（2026-11-22 B2d）。

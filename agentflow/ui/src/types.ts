@@ -1009,6 +1009,7 @@ export interface ArtifactRow {
   instance: string;
   identity_conflict: string;
   family: string;
+  instance_code: string;
   kind_unknown?: boolean;
   kind_state: string;
   by_role: string;
@@ -1209,6 +1210,7 @@ export interface ExperimentRow {
   voided_code_to: string;
   owner_task?: string;
   owner_instance?: string;
+  owner_instance_code?: string;
   status_word: string;
   lifecycle_state: string;
   lifecycle_checked: boolean | null;
