@@ -26,6 +26,7 @@ import sys
 
 from agentflow import identity as IDENT
 from agentflow import manuscriptids as MID
+from agentflow import schema as S
 from agentflow.agent_b import AgentB
 from agentflow.conductor import calling_as
 from agentflow.store import Store
@@ -42,6 +43,16 @@ REL = "manuscripts/F/f-proof-000001.md"
 def _ws(tmp_path: pathlib.Path) -> tuple[Store, AgentB]:
     st = Store(tmp_path / "ws")
     st.init()
+    # 2026-12-10（实例级绝对编码）：收编回执的身份格读的是实例码，出处是名册项自己的号；
+    # 顶层发起（没有父台账号、不在任何名册里）那一支的出生号 = 本趟台账号。夹具把这一趟
+    # 落到台账上，回执才答得出「这是哪一支笔」。
+    with st.tx("tasks", actor="fixture") as tx:
+        tx.upsert("tasks", {
+            "task_id": "t-000901", "role": "B", "action": "", "called_by": "user",
+            "parent_task_id": None, "depth": 1, "input_key": "fixture:k17",
+            "status": "running", "outcome": None, "started_at": S.now_iso(),
+            "ended_at": None, "detail": "夹具：B 收编一趟", "instance": "",
+        })
     return st, conftest.b_form_gate_ok(
         AgentB(st, extractor=None, extract_text=None, config={}))
 
@@ -72,7 +83,7 @@ def _write_manuscript(st: Store) -> pathlib.Path:
 
 def _ingest(b: AgentB, *, instance: str = "") -> dict:
     """按实例身份调一次收编（与真机同一条挂点：`calling_as` 的 instance 格）。"""
-    with calling_as("t-b-1", "B", instance=instance):
+    with calling_as("t-000901", "B", instance=instance):
         return b.ingest_manuscript(
             manuscript=REL, target_stmt_id="000001",
             cells=["proof_text"], mode="apply")
@@ -93,9 +104,11 @@ def test_e_intake_receipt_names_the_instance_and_the_manuscript(tmp_path: pathli
     assert claim.get("checked") is True, claim
     holder = dict(claim.get("holder") or {})
     assert holder.get("owner") == "agent-B-B1", holder
-    # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
-    # `instance` 放台账号；名册名（B1）进 `roster_name` 展示格。
-    assert holder.get("instance") == "t-b-1", holder
+    # 2026-12-10 业主口径：归属键是实例级绝对编码（`instance_code`），台账号只是记录格。
+    # 这一趟是顶层发起（没有父台账号）⇒ 出生号 = 本趟台账号；名册名（B1）进 `roster_name`。
+    assert holder.get("instance_code") == "t-000901", holder
+    assert holder.get("instance") == "t-000901", holder
+    assert holder.get("task_id") == "t-000901", holder
     assert holder.get("roster_name") == "B1", holder
     # 稿身份用的是收编读数里那一把尺（`out["manuscript"]["sha256"]`，整份稿的正文
     # 归一化 sha）—— 两处必须同值，否则"收的是哪一版"有两个答案。

@@ -3445,6 +3445,8 @@ class _Core:
             # K5：占用登记要带实例与台账号（重写支按它核"是不是我的稿"）。
             task_id=str(_ident_now.get("task_id") or ""),
             instance=str(_ident_now.get("instance") or ""),
+            instance_code=str(_ident_now.get("instance_code") or ""),
+            store=self.store,
             identity=_ident_now)
         refused_kind = str(got.get("refused") or "")
         if not got.get("ok"):

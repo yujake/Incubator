@@ -140,8 +140,9 @@ def _put(st: Store, sid: str = SID, *, proof_text: str = "", statement: str = FU
 def _agent_row(st: Store, *, role: str = "B", status: str = "running") -> str:
     from agentflow.conductor import Conductor
 
-    return Conductor._write_new_row(
-        conductor_for(st), {
+    cond = conductor_for(st)
+    tid = Conductor._write_new_row(
+        cond, {
             "task_id": "", "role": role, "action": "", "called_by": "M",
             "parent_task_id": "t-root", "depth": 2,
             "input_key": f"@t:{role}:{TS}:{status}", "status": status,
@@ -150,6 +151,14 @@ def _agent_row(st: Store, *, role: str = "B", status: str = "running") -> str:
             "started_at": TS, "ended_at": TS if status == "done" else None,
             "tokens": 0, "usd": 0.0, "artifacts": [], "inputs": [],
         }, note="probe:agent")
+    # 2026-12-10（实例级绝对编码）：真机里子代理由 `Conductor.summon` 的 [5b] 登记进父的
+    # 名册，收工门读的「我名下」就是这个名册项自己的号（`first_task_id`）。夹具只写台账行
+    # 会让这一趟「没有出生号」⇒ 门按『判不了』挡（`checked=False`）。这里走同一条漏斗。
+    if cond.roster_sink is None and cond.secretary is None:
+        cond.roster_sink = SEC.Secretary("M", root=st.root, store=st, enable_model=False)
+    cond._register_roster(task_id=tid, role=role, owner="t-root",
+                          meta={"brief": f"夹具：{role} 子代理", "task": "夹具：收录一份稿"})
+    return tid
 
 
 def _verify_v(st: Store, sid: str, *, proof: str = PROOF, manuscript: str | None = None) -> dict:

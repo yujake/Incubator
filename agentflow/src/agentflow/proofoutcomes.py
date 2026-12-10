@@ -66,13 +66,20 @@ def head_for_new_version(text: Any, *, proof_no: int, new_sha: str, new_fp: str,
 
 
 def claim_guard(root: Any, rel: Any, *, owner: Any, role: Any,
-                task_id: Any = "", instance: Any = "",
+                task_id: Any = "", instance: Any = "", instance_code: Any = "",
+                store: Any = None,
                 identity: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """落盘前核「这一份稿归谁写」；返回 `{ok, claim, refused, why}`（K5）。
 
     判据本体只有 :func:`manuscriptids.claim_for_write` 一处；本函数只把它的四档
     （free / mine / other / unknown）翻译成登记写口的受控结局。没有写者身份
     （直调 / 夹具）⇒ 不据此互斥（`ok=True`、`claim={}`），盘上老调用点行为不变。
+
+    `instance_code` / `store` 原样交给判据本体（2026-12-10 业主口径：归属键是实例级
+    绝对编码，`task_id` 只是记录格）：这两个形参缺一个，写者那一笔就会被记成"没有
+    实例码" —— 同一实例的第二次写会因此判 `unknown`（判不了 ⇒ 拒），正是真机彩排
+    链在第二趟丢稿的形态。`store` 只在登记是老行（没有实例码）时用来把它记录的
+    `task_id` 解析成当时那个实例的码。
     """
     who = str(owner or "").strip()
     if not who:
@@ -81,7 +88,8 @@ def claim_guard(root: Any, rel: Any, *, owner: Any, role: Any,
 
     claim = _MID.claim_for_write(
         root, rel, owner=who, role=str(role or ""), task_id=str(task_id or ""),
-        instance=str(instance or ""), identity=identity)
+        instance=str(instance or ""), instance_code=str(instance_code or ""),
+        store=store, identity=identity)
     state = str(claim.get("state") or "")
     if state == "other":
         holder = dict(claim.get("holder") or {})
@@ -98,7 +106,7 @@ def claim_guard(root: Any, rel: Any, *, owner: Any, role: Any,
 
 
 def manuscript_artifact(out: dict[str, Any], root: Any, *, rel: Any, family: Any,
-                        mode: Any, author: str = "") -> bool:
+                        mode: Any, author: str = "", instance_code: str = "") -> bool:
     """把刚落盘的手稿登进 `<工作区>/ARTIFACTS.jsonl`；返回"登记成了吗"。
 
     失败时把该写进调用方读数的那几格直接更新到 `out` 上（`ok=False` /
@@ -140,7 +148,7 @@ def manuscript_artifact(out: dict[str, Any], root: Any, *, rel: Any, family: Any
         root, path=rel, producer=(who or role),
         kind=(f"{_MFAM.prefix_of(name)}manuscript"
               if name in _MFAM.FAMILIES else "manuscript"),
-        task_id=tid, instance=inst, family=name,
+        task_id=tid, instance=inst, instance_code=str(instance_code or ""), family=name,
         note=f"手稿 `{rel}`（proofregistry.register_or_rewrite，mode={mode}）")
     if not problem:
         return True

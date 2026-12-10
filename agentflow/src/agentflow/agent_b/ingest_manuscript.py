@@ -299,6 +299,10 @@ class _IngestManuscript:
             owner=owner, role="B",
             task_id=str(ident.get("task_id") or ""),
             instance=str(ident.get("instance") or ""),
+            # 2026-12-10（实例级绝对编码）：收编占用的身份格是实例码；只给动作号时
+            # 同一实例的第二笔会判 `unknown`（判不了 ⇒ 拒），回执也答不出"哪一支笔"。
+            instance_code=str(ident.get("instance_code") or ""),
+            store=self.store,
             identity=ident,
             sha256=str((reading or {}).get("sha256") or ""),
             family=str(family or ""), target=str(target or ""))

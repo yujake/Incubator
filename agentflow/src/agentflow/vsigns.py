@@ -2184,6 +2184,9 @@ def reregister_manuscript(root: Any, rel: str, *, why: str = "",
         "kind": str(last.get("kind") or MANUSCRIPT_ARTIFACT_KIND),
         "task_id": str(last.get("task_id") or ""),
         "instance": str(last.get("instance") or ""),
+        # 实例级绝对编码（2026-12-10）：重登记是"同一份稿的又一次登记"，身份格必须
+        # 原样带过去 —— 漏这一格，后面那条台账行会把归属读成 unknown（不拿动作号顶）。
+        "instance_code": str(last.get("instance_code") or ""),
         "identity_conflict": str(last.get("identity_conflict") or ""),
         "family": str(last.get("family") or ""),
         "note": ("签块落盘后重登记（" + str(why or "签块写进了这一份稿")

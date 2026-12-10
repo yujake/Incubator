@@ -601,7 +601,8 @@ def register_or_rewrite(
     manuscript_id: Any = "",
     kind: Any = "", author: Any = "", at: Any = "", template: str = "",
     gate: Callable[..., Mapping[str, Any]] | None = None,
-    task_id: Any = "", instance: Any = "", identity: Mapping[str, Any] | None = None,
+    task_id: Any = "", instance: Any = "", instance_code: Any = "",
+    store: Any = None, identity: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """登记一条新命题（过闸一次）／重写一条已登记命题的证明（不过闸、不登记）。
 
@@ -638,8 +639,14 @@ def register_or_rewrite(
         return out
     # K5：落盘前核占用（改前重写支直接 `_atomic_write`，三个非属主实例重写过同一份稿）。
     _who = str(author or "").strip()
+    # 2026-12-10（业主口径「绝对编码 = 实例级」）：占用判据的键是实例码，不是动作号。
+    # 这一格必须把 `identity` 里的 `instance_code` 与 `store` 一起递下去 —— 只递
+    # `task_id` 时，同一实例的第二次写会被记成"没有实例码"、判 `unknown` 而拒。
+    _ident = dict(identity or {})
+    _inst_code = str(instance_code or _ident.get("instance_code") or "").strip()
     _guard = claim_guard(root, rel, owner=author, role=family, task_id=task_id,
-                         instance=instance, identity=identity)
+                         instance=instance, instance_code=_inst_code,
+                         store=store, identity=identity)
     if not _guard.get("ok"):
         out.update(checked=(_guard.get("refused") == REFUSED_CLAIM_NOT_YOURS),
                    refused=str(_guard.get("refused") or ""),
@@ -771,7 +778,8 @@ def register_or_rewrite(
             (Path(str(root or "")) / relocated_from).unlink(missing_ok=True)
         except OSError:  # noqa: BLE001 —— 旧名删不掉只多一份稿，不改这一笔的结论
             out["relocated_kept"] = relocated_from
-    if not manuscript_artifact(out, root, rel=rel, family=family, mode=mode, author=author): return out
+    if not manuscript_artifact(out, root, rel=rel, family=family, mode=mode,
+                               author=author, instance_code=_inst_code): return out
     out.update(ok=True, checked=True, mode=mode, proof_no=proof_no, sha256=new_sha,
                deps_rows=rows, written=True, migrated=migrated,
                #: 这一笔之后的登记条目（按盘上那一份读回来）：新写的稿没有

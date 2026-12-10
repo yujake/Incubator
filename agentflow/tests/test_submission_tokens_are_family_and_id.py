@@ -100,7 +100,10 @@ def _write(st: Store, rel: str, family: str, mid: str) -> str:
     from agentflow import artifacts as _AR
     role = "F" if str(family).startswith("f-") else "E"
     _AR.record(st.root, path=rel, producer=f"agent-{role}", kind="manuscript",
-               task_id="t-000001", instance=f"{role}1", roster_name=f"{role}1", role=role)
+               task_id="t-000001", instance=f"{role}1", roster_name=f"{role}1", role=role,
+               # 2026-12-10（实例级绝对编码）：归属判定的键是 `instance_code`；
+               # 这一趟是顶层 run（没有父台账号）⇒ 它自己的出生号就是本趟台账号。
+               instance_code="t-000001")
     return text
 
 

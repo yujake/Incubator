@@ -149,9 +149,11 @@ def _write_registered_manuscript(root: pathlib.Path, *, mid: str = "000001",
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-    # 归属判据是绝对编码（2026-12-09）：这一份稿就是本趟 F（顶层 run）写的。
+    # 归属判据是绝对编码（2026-12-10：实例级）：这一份稿就是本趟 F（顶层 run）写的，
+    # 顶层 run 的出生号 = 本趟台账号（`identity._instance_code_fields` 的顶层那一支）。
     A.record(root, path=rel, producer="agent-F-F1", kind="f-proof-manuscript",
-             task_id="t-000001", instance="F1", at=AT, note="fixture:f-pending")
+             task_id="t-000001", instance="F1", instance_code="t-000001", at=AT,
+             note="fixture:f-pending")
     return rel, sha
 
 

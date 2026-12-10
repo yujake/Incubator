@@ -119,6 +119,12 @@ def _world(tmp_path: pathlib.Path):
                          max_steps=4, store=st, sid="t")
     cond = Conductor(st, policy=None, backend=backend)
     backend.conductor = cond
+    # 2026-12-10（实例级绝对编码）：真机里每一次 summon 都由 `Conductor.summon` 的 [5b]
+    # 把子代登记进父的名册；收工门读的「我名下」就是这个名册项自己的号。夹具不接名册
+    # 写口 ⇒ 被召唤的 B「没有出生号」⇒ B 的收工门按『判不了』挡（`no_result`）。
+    from agentflow.secretary import Secretary as _Sec
+
+    cond.roster_sink = _Sec("M", root=st.root, store=st, enable_model=False)
     built = build_registry(store=st, conductor=cond, workspace_root=str(st.root))
     backend.registry = built.registry
     return st, cond, built.registry, gw, backend
@@ -221,7 +227,13 @@ def test_a_dangling_artifact_reference_is_caught_by_verify(tmp_path):
     # B 只能由 A 转达（2026-10-10 裁定第 4 条：主控不许直接控制 B / F / V）⇒ 走 M→A→B。
     a1 = cond.summon("A", "run_once", {}, by="M")
     assert a1.outcome == "ok", (a1.status, a1.outcome, a1.refusal_reason, a1.detail)
-    res = cond.summon("B", "run_once", {}, by="A", parent_task_id=a1.task_id)
+    # 2026-12-10（实例级绝对编码）：真机的每一次派活都带名册材料（`brief` + `task`），
+    # `Conductor.summon` 的 [5b] 据此把子代登记进父的名册；子代的实例级绝对编码就是
+    # 那个名册项自己的号（`first_task_id`）。只派活、不给材料 ⇒ 秘书按"没给一句任务
+    # 简介"受控拒收、这一趟没有出生号 ⇒ B 的收工门按『判不了』挡（`no_result`）。
+    res = cond.summon("B", "run_once", {}, by="A", parent_task_id=a1.task_id,
+                      roster={"brief": "把这条定理消化后登记进命题台账",
+                              "task": "消化这条定理并登记命题"})
     assert res.outcome == "ok", (res.status, res.outcome, res.refusal_reason, res.detail)
     rows = [r for r in st.rows("tasks") if r.get("role") == "B"]
     assert len(rows) == 1, rows

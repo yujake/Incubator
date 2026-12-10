@@ -7677,6 +7677,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             author=str(_b_ident.get("actor") or getattr(self, "actor", "") or "agent-B"),
             task_id=str(_b_ident.get("task_id") or ""),
             instance=str(_b_ident.get("instance") or ""),
+            store=self.store,
             identity=_b_ident)
         out = dict(got)
         out["text"] = ""
