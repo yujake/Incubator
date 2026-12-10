@@ -288,8 +288,27 @@ def test_b_without_the_fix_the_same_scenario_starts_a_second_run(tmp_path, monke
 
     摘的方式就是"这个谓词永远说'该叫'"：`_wake_refusal` 返回空串 = 修复前那一版
     `_ensure_consumer`（④ 之后直接进 ⑤/⑥）。同一个夹具、同一段驱动，只差这一格。
+
+    ## 为什么还要摘另外两道（D1 之后补的，2026-12-10）
+
+    改后拦"同一号第二趟"的不止 ④' 一道：`resume_dispatched` 的 ⑤'
+    （`Conductor.resume_refusal`：终态顶趟 + 同角色已有顶趟在跑）与循环入口的
+    同号并发闸（`agent_loop.open_run_of_task`）各自也会把这一趟挡在门外。
+    本夹具的现场是"第一趟还在跑、行已被另一路收成终态"—— 正是同号并发，
+    只摘 ④' 已经复现不出改前那一版。反真空要的是"回到改前"，所以三道一起摘；
+    只摘一道的读数（第二趟起不来）留给专门的 D1 判据去钉。
     """
+    from agentflow import agent_loop as AL
+
     monkeypatch.setattr(Conductor, "_wake_refusal", lambda self, **kw: "")
+    monkeypatch.setattr(Conductor, "resume_refusal",
+                        lambda self, task_id, row=None: {"checked": True, "refused": False,
+                                                         "code": "", "reason": "",
+                                                         "task_id": str(task_id),
+                                                         "conflict_task_id": ""})
+    monkeypatch.setattr(AL, "open_run_of_task",
+                        lambda *a, **kw: {"checked": True, "open": False, "task_id": "",
+                                          "role": "", "since": "", "reason": ""})
     world = _world(tmp_path)
     _drive(world)
     ws = world["ws"]
