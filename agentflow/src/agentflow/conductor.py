@@ -6,7 +6,7 @@
 ## 两个最容易写错的地方
 1. 拒绝是 `status="done", outcome="refused"`：`refused` 是一次成功的执行（框架正确地说了
    "不"），写成 `failed` 会把"策略拦住了"与"代码崩了"混在一起；`schema.Task.validate` 已钉死
-   （`outcome=refused` ⇒ `status` 必须 `done`）。但闸拒不建台账行（业主 2026-12-10：
+   （`outcome=refused` ⇒ `status` 必须 `done`）。但**闸拒不建台账行**（业主 2026-12-10：
    "闸拒就应该不会出实例，不会出实例就不会进台账"）：被拒的那一次没有号、没有行，留痕落
    `out/roster/refusals/dispatch/<父>.jsonl`；台账行只表示"这一趟真的派出去了"。
 2. `finish()` 必须幂等 —— 不在 `finish` 里判断，而在事务内重读当前行：只有
@@ -7067,7 +7067,7 @@ class Conductor:
         # 判据与销号闸、`void_items` 同一个（`ack_obligation_state`）：同一件事只用
         # 一个判据。2026-11-28（真机 ode-cdc）：一条已被作废的停止通知，父去 ack 会
         # 吃到 `not_yours`，而销号闸又只认 ack ⇒ 谁也解不开。这里把"已经了结"排在
-        # 收件人判据之前：它一个字节都不写（没有替谁 ack 这件事），只是如实回
+        # 收件人判据**之前**：它一个字节都不写（没有替谁 ack 这件事），只是如实回
         # "这一条靠作废了结了、谁作废的、为什么"。
         settled_now = ack_obligation_state(row)
         if settled_now["state"] == "settled" and settled_now["how"] == "voided":
@@ -10098,21 +10098,21 @@ class Conductor:
         depth: int,
         instance: str = "",
     ) -> SummonResult:
-        """闸拒：只落拒绝流水，不建 `tasks` 行、不占号（业主 2026-12-10 裁定）。
+        """闸拒：只落拒绝流水，**不建 `tasks` 行、不占号**（业主 2026-12-10 裁定）。
 
         ## 为什么改前是错的
 
         业主原话：「闸拒就应该不会出实例，不会出实例就不会进台账」。改前这里调
         `_write_new_row` 给被拒的那一次建了一条真台账行（`outcome="refused"`、
         `status="done"`、`started_at == ended_at`、`tokens=0`）。后果不是"多一条日志"，
-        而是凭空多了一个号：那个号对应的子代理从来没被创建过，却被名册读侧按
+        而是**凭空多了一个号**：那个号对应的子代理从来没被创建过，却被名册读侧按
         `parent_task_id` 读成"未落名册的子"（`readers._roster_unrostered_children`），
         页面于是报"子 N（其中 1 个未落名册）"—— 一条本不该存在的行。
 
         ## 顺序（这一条是判据，不是注释）
 
         `_summon_preflight` 的每一道闸（[1] 角色/动作、[2] 参数、[3] 深度、
-        [4] 策略、[4a] 预算）都排在 `[5] _write_new_row` 之前。这一条真的成立，
+        [4] 策略、[4a] 预算）都排在 `[5] _write_new_row` **之前**。这一条真的成立，
         前提是闸拒的那条路（本方法）本身也不建行 —— 否则"先过闸"只对放行的那一支成立，
         被拒的那一支照样在取号之后落一行。所以本方法只做三件事：
 
@@ -10127,7 +10127,7 @@ class Conductor:
         ## 为什么不再写 `task_end`
 
         改前这里还写一条同号 `task_end`（E-03 的那半：refused 905 行里 361 行没有它）。
-        行没了、号没了，`task_end` 就没有对手 —— 写它只会造出一条没有 start 的 end，
+        行没了、号没了，`task_end` 就没有对手 —— 写它只会造出一条**没有 start 的 end**，
         而"每个 start 恰好一个 end"正是会话读侧配对的判据。留痕改由上面那条流水承担。
 
         ## 结论的形状没变
