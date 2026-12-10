@@ -15,6 +15,8 @@
    `suggested_action`（可派的具体动作，可能为空）。
    `dispatch_work_items` 只对"角色与动作都存在"的工作项真去召唤，其余如实记
    `dispatch: skipped`，绝不编一个动作名 —— 编出来的动作会被工具层拒，而拒绝会被记成失败。
+   2026-12-10 起还有一条：召唤被闸拒（`SummonResult.task_id` 为空）也记 `skipped`
+   —— 闸拒不建行、不占号，所以"召回来了"不能当"派出去了"。
 
 ## 为什么"谁该改"要单独写
 
@@ -283,13 +285,26 @@ def dispatch_work_items(wiring: Mapping[str, Any], items: Sequence[WorkItem], *,
             continue
         res = conductor.summon(item.who, item.action, {"note": item.what}, by="M",
                                budget=budget)
+        # 2026-12-10（业主「闸拒就不会出实例，不会出实例就不会进台账」）：闸拒之后
+        # `Conductor._refuse` 返回 `task_id=None`、`outcome="refused"`，并且不再建行。
+        # 所以"召唤回来了"不等于"派出去了"：没有号就必须记 `skipped` 并点名理由 ——
+        # 改前这里无条件写 `dispatch="summoned"`，那在今天就成了一句假读数
+        # （`task_id` 是 `None` 的 `summoned`），而下游按 `dispatch` 分支读的人会以为
+        # 活已经派出去了。`tests/test_deliver.py` 里那条派活判据盯这一格
+        # （summoned 与 skipped 两档各断言各的）。
+        if not res.task_id:
+            out.append({"id": item.id, "dispatch": "skipped", "task_id": None,
+                        "why": (f"召唤被闸拒（{res.refusal_reason or res.outcome}）⇒ "
+                                "没有实例、没有台账行、没有号"),
+                        "status": res.status, "outcome": res.outcome,
+                        "refusal_reason": res.refusal_reason})
+            continue
         out.append({"id": item.id, "dispatch": "summoned", "task_id": res.task_id,
                     "status": res.status, "outcome": res.outcome,
                     "refusal_reason": res.refusal_reason})
-        if res.task_id:
-            item.status = "dispatched"
-            item.dispatched_task_id = str(res.task_id)
-            append_work_item(Path(str(wiring.get("session_root") or ".")), item)
+        item.status = "dispatched"
+        item.dispatched_task_id = str(res.task_id)
+        append_work_item(Path(str(wiring.get("session_root") or ".")), item)
     return out
 
 

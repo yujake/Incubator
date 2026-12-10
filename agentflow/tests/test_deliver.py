@@ -134,7 +134,21 @@ def test_dispatch_refuses_an_action_that_does_not_exist(tmp_path: pathlib.Path):
 
 
 def test_dispatch_summons_when_role_and_action_both_exist(tmp_path: pathlib.Path):
-    """正控（真派回去）：角色与动作都在 ⇒ 走 `Conductor.summon`，任务号写回工作项。"""
+    """角色与动作都在 ⇒ 真的走 `Conductor.summon`；被闸拒 ⇒ 如实记 `skipped`。
+
+    2026-12-10（业主「闸拒就不会出实例，不会出实例就不会进台账」）：`Conductor._refuse`
+    不再建行、不再占号，`task_id` 是 `None`。所以这一条要判的是两件分开的事：
+
+    - 召唤真的发起了（角色与动作都在，`dispatch` 不是"没角色/没动作"那一档的 skipped）；
+    - 召回来之后按"有没有号"分档：没有号（闸拒）⇒ `dispatch="skipped"` + 点名理由 +
+      台账零行；有号 ⇒ `dispatch="summoned"` + 号写回工作项。
+
+    改前这一条只断言 `task_id` 真值，而闸拒那一路也建行、也有号，于是它把一次
+    被拒的召唤读成了"派出去了"（`task_id` 是 `None` 的 `summoned` 那一格就是现场）。
+    这里刻意不替夹具补参数：`dispatch_work_items` 手上只有工作项（角色 / 动作 / 说明），
+    没有动作参数，而 `G.refresh_markdown` 要求 `doc_id` ⇒ 这一路今天走到闸拒那一档
+    是产品事实，不是夹具缺点。两档的读法在同一处判，哪一档真发生就按哪一档断言。
+    """
     st, root = _ws(tmp_path)
     res = D.gate("summon", "# 稿子\n\n三条并列。\n", session_root=root,
                  seam=_seam(root, [LISTING]), criteria=["overview.essence"], store=st)
@@ -144,10 +158,20 @@ def test_dispatch_summons_when_role_and_action_both_exist(tmp_path: pathlib.Path
 
     cond = Conductor(st, backend=LocalBackend({}))
     out = D.dispatch_work_items({"conductor": cond, "session_root": root}, [item])
-    assert out[0]["dispatch"] in ("summoned", "skipped"), out
-    if out[0]["dispatch"] == "summoned":
-        assert out[0]["task_id"], out
+    assert out and out[0]["dispatch"] in ("summoned", "skipped"), out
+    got = out[0]
+    if got["dispatch"] == "summoned":
+        assert got["task_id"], got
+        assert got["outcome"] != "refused", got
         rows = st.rows("tasks")
         assert rows and str(rows[0].get("called_by")) == "M", rows
         assert any(w["status"] == "dispatched" for w in D.read_work_items(root)), \
+            D.read_work_items(root)
+    else:
+        # 闸拒那一档：没有号、没有台账行，且理由要能读（不是一句空的 skipped）。
+        assert got["task_id"] is None, got
+        assert got["outcome"] == "refused" and got.get("refusal_reason"), got
+        assert "闸拒" in str(got.get("why") or ""), got
+        assert st.rows("tasks") == [], "闸拒却留下了任务行（改前那种 phantom 行）"
+        assert not any(w["status"] == "dispatched" for w in D.read_work_items(root)), \
             D.read_work_items(root)
