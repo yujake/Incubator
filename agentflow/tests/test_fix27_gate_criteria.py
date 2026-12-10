@@ -70,16 +70,21 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 2026-12-10 p371：`agent_f/core.py` 的计划归属读数改按实例级绝对编码（业主口径
 #: 「所有说绝对编码的地方都不是任务号，而应该是实例级绝对编码」）⇒ 官方 `--write`
 #: 重冻 `f_prompt_literals.json`（3622 → 3636 条），这一格按现值重钉（其余七份未动）。
+#: 2026-12-10 p371 收口（同一晚的第二笔）：两份 golden 与契约基线一起按现值重钉 ——
+#: agent 面只差 11 条提示词的版本行（p369 → p371）、tool 面只差三格 `doc.*` 的
+#: `returns` 声明（mapping_cells / build_document / register_dependency 的归属与
+#: evidence_status 格）、契约基线补了那几格的 `contract_amendments` ⇒ 这三份的 pin
+#: 重钉（其余五份未动，`f_prompt_literals.json` 上一笔已钉）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796796685902787600,
-            "d06ad2f560dc894bc641588bf9327c62264a68045cfc47e714ef4545bb495ec2"),
+            1796865973980636600,
+            "4d314b5c83e7ae47309d2a26ef0002c3e20baa047b0403da06b3c921f55e0fe7"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796823065742083800,
-            "39c7a8c2e7145ae8182c3e0e66ebe63725bf9a862b0d7fe7301af64ac52dbc53"),
+            1796865966932109500,
+            "671c6f9f6a819397e2d87722349d7a32d4a468dcc96ec752841a8100cb9d3296"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1796832505642440300,
-        "31c6f0f6e1ca005139236b1862dad45a93cf2f6f42cd93902631e88f7e40301c"),
+        1796866128893870000,
+        "9a50d18119dcf6dbad3d24587820f253ff705583ad9540f3396620df7b3a4e32"),
     "tests/fixtures/f_prompt_literals.json": (
         1796859781719139600,
         "bb2c66f91b50bd323b25f00684cb9e3658407e9f7bde6206d17ccf1d3fef1684"),

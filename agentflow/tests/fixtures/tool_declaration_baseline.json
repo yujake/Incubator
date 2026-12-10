@@ -6752,14 +6752,14 @@
         "doc.build_document"
       ],
       "key": "returns",
-      "reason": "两个契约演进合并在这一条（同一格只留一条账）：① 2026-11-10 业主裁定 ③：`eval:` 是合法 citation 前缀（`citation_coverage` 把 eval_results 数进去）；② 2026-11-19 K11 行级归属：`documents` 是有归属的两张表之一，落库行自带 `owner_task` / `owner_instance`（`rowscope.stamp` 按调用者身份现盖），实现返回、声明漏写 ⇒ 补齐。`to` 逐字等于现盘值（`value_edits` 现算），判据强度未动。",
+      "reason": "两个契约演进合并在这一条（同一格只留一条账）：① 2026-11-10 业主裁定 ③：`eval:` 是合法 citation 前缀（`citation_coverage` 把 eval_results 数进去）；② 2026-11-19 K11 行级归属：`documents` 是有归属的两张表之一，落库行自带 `owner_task` / `owner_instance`（`rowscope.stamp` 按调用者身份现盖），实现返回、声明漏写 ⇒ 补齐。`to` 逐字等于现盘值（`value_edits` 现算），判据强度未动。 ｜ 2026-12-10 归属改按实例级绝对编码（`a77a4d94`，FC-27 已批 1/2）：`documents` 行的第三格 `owner_instance_code`（身份 —— 名册项出生号，同一实例跨 summon 不变）落库即回显，声明面补上这一格；`owner_task` / `owner_instance` 降为记录与展示，其余键与任何判据强度一格未动。",
       "date": "2026-11-10",
       "edits": [
         {
           "op": "set_scalar",
           "path": "returns",
           "from": "{'doc_id','kind','title','markdown_path','claims','sections','open_problems','status','review_rounds','created_at','updated_at','created_by','content_sha256','revision','review_verdict','reviewed_at','reviewed_by'}（落库后的 documents 行）；**meta.citation_coverage** = 这份稿子引了几条 `lit:`/`rel:`/`exp:`/`stmt:`/`doc:` + 库里有多少可引的（含 `gaps` 与 `suggest_lit`/`suggest_rel` 样例，只报数不拦）；失败：ok=False + kind(dangling_citation/validation_error/store_error/io_error) + missing[]（逐条坏引用：claim_id/citation/kind/ref/why）+ created=False",
-          "to": "{'doc_id','kind','title','markdown_path','claims','sections','open_problems','status','review_rounds','created_at','updated_at','created_by','content_sha256','revision','review_verdict','reviewed_at','reviewed_by','owner_task','owner_instance'}（落库后的 documents 行）；**meta.citation_coverage** = 这份稿子引了几条 `lit:`/`rel:`/`exp:`/`stmt:`/`doc:`/`eval:` + 库里有多少可引的（含 `gaps` 与 `suggest_lit`/`suggest_rel` 样例，只报数不拦）；失败：ok=False + kind(dangling_citation/validation_error/store_error/io_error) + missing[]（逐条坏引用：claim_id/citation/kind/ref/why）+ created=False；成文门拒：kind=no_evidence_chain（零签且零有效地基 ⇒ **一个字节都不写**；另带 research_base（三态 + 逐格计数）/ signing（签数 / 待签稿）/ next_steps 四项读数与「先拿签/先补地基，再来成文」）/ ledger_unreadable（台账读不到 ⇒ 没查成）"
+          "to": "{'doc_id','kind','title','markdown_path','claims','sections','open_problems','status','review_rounds','created_at','updated_at','created_by','content_sha256','revision','review_verdict','reviewed_at','reviewed_by','owner_task','owner_instance','owner_instance_code'}（落库后的 documents 行）；**meta.citation_coverage** = 这份稿子引了几条 `lit:`/`rel:`/`exp:`/`stmt:`/`doc:`/`eval:` + 库里有多少可引的（含 `gaps` 与 `suggest_lit`/`suggest_rel` 样例，只报数不拦）；失败：ok=False + kind(dangling_citation/validation_error/store_error/io_error) + missing[]（逐条坏引用：claim_id/citation/kind/ref/why）+ created=False；成文门拒：kind=no_evidence_chain（零签且零有效地基 ⇒ **一个字节都不写**；另带 research_base（三态 + 逐格计数）/ signing（签数 / 待签稿）/ next_steps 四项读数与「先拿签/先补地基，再来成文」）/ ledger_unreadable（台账读不到 ⇒ 没查成）"
         }
       ],
       "date_amended": "2026-11-19"
@@ -8790,14 +8790,14 @@
         "doc.register_dependency"
       ],
       "key": "returns",
-      "reason": " ｜ 2026-12-09 归属追账（`1de847f4`）：`doc.register_dependency` 的 `returns` 补 `owner_task` / `owner_instance` 两格 —— 落库后的 dependencies 行已按绝对编码带这两格，声明面漏写会让模型看不到它们；只补这两格，其余键与任何判据强度一格未动。",
+      "reason": " ｜ 2026-12-09 归属追账（`1de847f4`）：`doc.register_dependency` 的 `returns` 补 `owner_task` / `owner_instance` 两格 —— 落库后的 dependencies 行已按绝对编码带这两格，声明面漏写会让模型看不到它们；只补这两格，其余键与任何判据强度一格未动。 ｜ 2026-12-10（`a77a4d94`，FC-27 已批 1/2）：同一族的第三格 `owner_instance_code`（身份）由 `register_dependency` 写在 `to_dict()` 之后、随落库的 dependencies 行回显，声明补上这一格；只加不减，判据强度未动。",
       "date": "2026-12-09",
       "edits": [
         {
           "op": "set_scalar",
           "path": "returns",
           "from": "{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by'}（落库后的 dependencies 行）",
-          "to": "{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by','owner_task','owner_instance'}（落库后的 dependencies 行；`owner_task` / `owner_instance` 是 2026-12-09 归属改按绝对编码后行上的两格）"
+          "to": "{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by','owner_task','owner_instance','owner_instance_code'}（落库后的 dependencies 行；`owner_task` / `owner_instance` / `owner_instance_code` 是 2026-12-09 归属改按绝对编码后行上的三格 —— 身份是第三格，另两格是记录与展示）"
         }
       ],
       "date_amended": "2026-12-09"

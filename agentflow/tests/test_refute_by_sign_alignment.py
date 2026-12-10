@@ -105,13 +105,19 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: `returns` 是按这两个词表现拼的 ⇒ `test_tool_surface_snapshot` 红。2026-12-09
 #: 由 lead 统一重冻：tool golden 旧值 0d895306… → 现值 39c7a8c2…，本表那一格跟着
 #: 重钉（另两格未动）；`test_fix27_gate_criteria` 的 FROZEN_PINS 同一笔同步。
+#: 2026-12-10（p371 收口）：三格一起按现值重钉 —— ① `prompt_cache_warm.json` 两档按
+#: p371 重跑（旧值 dd0fc4e7…）；② `agent_surface_snapshot.json` 的 11 条提示词只差
+#: 版本行 p369 → p371（旧值 d06ad2f5…）；③ `tool_surface_snapshot.json` 只差三格
+#: `doc.*` 的 `returns` 声明（mapping_cells 的 evidence_status、register_dependency 与
+#: build_document 的 owner_instance_code 归属格；旧值 39c7a8c2…）。
+#: 本表钉的是"重冻后的字节不再漂"，三格都必须与 pin 同时改。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "dd0fc4e7ba2de1741bfae7fe4a9a59667ca8b697f1ca09af3d488e3419ae6ec1",
+        "c4ffb85d6d3e21ed08f94b269fb07726a9bf314da99532b21a771590c7a87fe4",
     "tests/golden/agent_surface_snapshot.json":
-        "d06ad2f560dc894bc641588bf9327c62264a68045cfc47e714ef4545bb495ec2",
+        "4d314b5c83e7ae47309d2a26ef0002c3e20baa047b0403da06b3c921f55e0fe7",
     "tests/golden/tool_surface_snapshot.json":
-        "39c7a8c2e7145ae8182c3e0e66ebe63725bf9a862b0d7fe7301af64ac52dbc53",
+        "671c6f9f6a819397e2d87722349d7a32d4a468dcc96ec752841a8100cb9d3296",
 }
 
 
@@ -490,7 +496,7 @@ def test_g_the_version_pins_and_the_frozen_artifacts_are_consistent(tmp_path):
     for rel, want in _VERSION_ARTIFACTS.items():
         got = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         assert got == want, (
-            f"{rel} 与 p369 重冻那一版不一致（{got} != {want}）—— "
+            f"{rel} 与 p371 重冻那一版不一致（{got} != {want}）—— "
             "改了产品面/重冻了三份读数就必须同步这张表并写清理由")
 
 

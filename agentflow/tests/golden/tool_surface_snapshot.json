@@ -2187,7 +2187,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'doc_id','kind','title','markdown_path','claims','sections','open_problems','status','review_rounds','created_at','updated_at','created_by','content_sha256','revision','review_verdict','reviewed_at','reviewed_by','owner_task','owner_instance'}（落库后的 documents 行）；**meta.citation_coverage** = 这份稿子引了几条 `lit:`/`rel:`/`exp:`/`stmt:`/`doc:`/`eval:` + 库里有多少可引的（含 `gaps` 与 `suggest_lit`/`suggest_rel` 样例，只报数不拦）；失败：ok=False + kind(dangling_citation/validation_error/store_error/io_error) + missing[]（逐条坏引用：claim_id/citation/kind/ref/why）+ created=False；成文门拒：kind=no_evidence_chain（零签且零有效地基 ⇒ **一个字节都不写**；另带 research_base（三态 + 逐格计数）/ signing（签数 / 待签稿）/ next_steps 四项读数与「先拿签/先补地基，再来成文」）/ ledger_unreadable（台账读不到 ⇒ 没查成）",
+   "returns": "{'doc_id','kind','title','markdown_path','claims','sections','open_problems','status','review_rounds','created_at','updated_at','created_by','content_sha256','revision','review_verdict','reviewed_at','reviewed_by','owner_task','owner_instance','owner_instance_code'}（落库后的 documents 行）；**meta.citation_coverage** = 这份稿子引了几条 `lit:`/`rel:`/`exp:`/`stmt:`/`doc:`/`eval:` + 库里有多少可引的（含 `gaps` 与 `suggest_lit`/`suggest_rel` 样例，只报数不拦）；失败：ok=False + kind(dangling_citation/validation_error/store_error/io_error) + missing[]（逐条坏引用：claim_id/citation/kind/ref/why）+ created=False；成文门拒：kind=no_evidence_chain（零签且零有效地基 ⇒ **一个字节都不写**；另带 research_base（三态 + 逐格计数）/ signing（签数 / 待签稿）/ next_steps 四项读数与「先拿签/先补地基，再来成文」）/ ledger_unreadable（台账读不到 ⇒ 没查成）",
    "roles": [
     "G"
    ],
@@ -2410,7 +2410,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'ok','cells','sources','problems','channel','checked','load_bearing_gaps','note'}；note = 这一次只取承重缺口表时的说明（不给 statement_id / claim_key）；cells 的键 = file / lean_file / lean_target / numeric_evidence / exhaustion_note / evidence_kind / evidence_path / evidence_sha256 / v_signature（只给拿得到的格；空串有两种含义：通道为空、这一格不适用，或通道非空但这一档没有这一格）；load_bearing_gaps = 本项目「论文里哪些承重命题没有自己的证明稿 / 签」那张表（不给 statement_id 时只交它；取数链是 stmt → statements.manuscripts → 盘上文件存在性 → reviewed 那一格的签读数，三态 checked/gaps/unreadable）；sources[格] 指回「哪张表哪一行哪一格」或「现算」（`evidence_sha256` / `v_signature.sha256` 都是现算的正文 sha256，不抄表里旧值）；problems = [{'cell','why'}]（cell='*' 是整表/整行那一档，why 是判据原话：读不到 / 没签 / sha 不符 / 表里没有这一行）；channel ∈ numeric / formal / ''（`numericproof.proof_channel`）；checked=False = 没查成（不是「这一行齐了」）；失败：ok=False + kind=mapping_cells_incomplete（逐格读数仍在 cells / problems 里）/ bad_project（项目根不在工作区里）",
+   "returns": "{'ok','cells','sources','problems','channel','checked','load_bearing_gaps','evidence_status','note'}；note = 这一次只取承重缺口表时的说明（不给 statement_id / claim_key）；cells 的键 = file / lean_file / lean_target / numeric_evidence / exhaustion_note / evidence_kind / evidence_path / evidence_sha256 / v_signature（只给拿得到的格；空串有两种含义：通道为空、这一格不适用，或通道非空但这一档没有这一格）；load_bearing_gaps = 本项目「论文里哪些承重命题没有自己的证明稿 / 签」那张表（不给 statement_id 时只交它；取数链是 stmt → statements.manuscripts → 盘上文件存在性 → reviewed 那一格的签读数，三态 checked/gaps/unreadable）；evidence_status = 这一条命题某一号证明的「稿 / 正文 / 签」是否同版（checked / statement_id / proof_no / same_version / state / two_pointer / canonical / manuscript / unsigned / review / why，同一份读数的两版各自带 review_standing；认对应表那一行之前就取，所以这一条还没有行时也看得到）；sources[格] 指回「哪张表哪一行哪一格」或「现算」（`evidence_sha256` / `v_signature.sha256` 都是现算的正文 sha256，不抄表里旧值）；problems = [{'cell','why'}]（cell='*' 是整表/整行那一档，why 是判据原话：读不到 / 没签 / sha 不符 / 表里没有这一行）；channel ∈ numeric / formal / ''（`numericproof.proof_channel`）；checked=False = 没查成（不是「这一行齐了」）；失败：ok=False + kind=mapping_cells_incomplete（逐格读数仍在 cells / problems 里）/ bad_project（项目根不在工作区里）",
    "roles": [
     "G"
    ],
@@ -2585,7 +2585,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by'}（落库后的 dependencies 行）",
+   "returns": "{'dep_id','used_by','kind','label','source_lit_id','source_experiment_id','source_stmt_id','source_claim_id','source_doc_id','path_group','page_range','quote','status','status_reason','created_at','created_by','owner_task','owner_instance','owner_instance_code'}（落库后的 dependencies 行；`owner_task` / `owner_instance` / `owner_instance_code` 是 2026-12-09 归属改按绝对编码后行上的三格 —— 身份是第三格，另两格是记录与展示）",
    "roles": [
     "G"
    ],
