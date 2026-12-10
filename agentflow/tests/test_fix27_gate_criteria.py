@@ -75,6 +75,10 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: `returns` 声明（mapping_cells / build_document / register_dependency 的归属与
 #: evidence_status 格）、契约基线补了那几格的 `contract_amendments` ⇒ 这三份的 pin
 #: 重钉（其余五份未动，`f_prompt_literals.json` 上一笔已钉）。
+#: 2026-12-10 收口第 163 号（第一笔：修闸）：重冻闸从"版本号相同就拒"改成
+#: "渲染后的模型面变了才拒"（`refreeze()` 比对 `model_surface`，见该文件 docstring）
+#: ⇒ 判据文件多两格（`model_surface` / `refreeze_reason`），这一格的 pin 按现值重钉
+#: （其余七份未动；`f_prompt_literals.json` 的重冻在下一笔，它的 pin 那时跟着改）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
             1796865973980636600,
@@ -98,8 +102,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1795357661636097200,
         "0628f19499f0a8d269bf36d3da89379afc89078ab4cff2545ac409a1cd73b519"),
     "tests/test_the_f_prompt_literals_are_frozen.py": (
-        1796835510055706100,
-        "c838072fd3c9c368846a9d1bb56eadc2ea6fdc0288116346fb8cf73ed7b9fd7f"),
+        1796877633695328800,
+        "444c8bd5171850fc9afbdf45ae7a6a09cb56c6f211b7290fea7a8f78391b9493"),
 }
 
 

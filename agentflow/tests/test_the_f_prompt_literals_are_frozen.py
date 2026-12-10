@@ -26,16 +26,23 @@ R009 的射程（注释与 docstring）本来就够不着。
 
 ## 什么时候该重冻
 
-只有真的改了提示词文案（或该文件里任何字符串常量），并且
-`src/agentflow/agent_prompts.py` 的 `PROMPT_VERSION` 已同步抬号之后，才允许重冻。
+判据看的是"渲染后的模型面有没有动"，不是版本号本身。闸门在 :func:`refreeze` 里：
+快照记着上一版 `prompt_version` 与那一版的渲染面摘要（`model_surface`，逐角色
+`system_prompt` 的 sha256）。同版本重冻时：
+
+- 渲染面摘要没变（只是返回 dict 的键、局部变量、注释这类非模型面字符串）⇒ 放行，
+  快照记 `refreeze_reason="not_model_facing"`；
+- 渲染面摘要变了 ⇒ `RefreezeRefused`：先抬 `PROMPT_VERSION`、写 PROMPT-HISTORY，
+  再重冻。
+
 重冻只有一条路径，不许手改 JSON：
 
     python -B tests/test_the_f_prompt_literals_are_frozen.py --write
 
 写完先看 `git diff tests/fixtures/f_prompt_literals.json`：差在哪一条、为什么。
 序号、前缀、哈希三者由同一个抽取函数同一趟生成；手改会让"快照说的"与
-"现盘抽到的"分家。反过来，若只是重构（搬函数、改字典键、调整注释），
-不重冻 —— 那正是要让它红的时刻。
+"现盘抽到的"分家。反过来，若只是重构（搬函数、改字典键、调整注释）而没有动
+模型面，同版本重冻就够 —— 不必为一次返回 dict 的键抬版本。
 
 ## 重冻后的判据读数
 
@@ -47,8 +54,11 @@ import ast
 import copy
 import hashlib
 import json
+import os
 import pathlib
+import shutil
 import sys
+import tempfile
 
 import pytest
 
@@ -58,6 +68,10 @@ CORE = (pathlib.Path(__file__).resolve().parents[1]
 
 #: 冻结快照。只许由本文件末尾的 `--write` 生成。
 SNAPSHOT = pathlib.Path(__file__).resolve().parent / "fixtures" / "f_prompt_literals.json"
+
+#: 渲染面的冻结快照：`agent_surface` 里逐角色的 prompt 就是"模型面"的已冻结值。
+GOLDEN = (pathlib.Path(__file__).resolve().parent
+          / "golden" / "agent_surface_snapshot.json")
 
 #: 快照里每条保留的字符数（前 N 字），只为让人看懂"差的是哪一句"。
 PREFIX_CHARS = 80
@@ -157,14 +171,128 @@ def _product_prompt_version() -> str:
     return str(AP.PROMPT_VERSION or "").strip()
 
 
+def _sha256_text(text: str) -> str:
+    """一段文本的 sha256（渲染面摘要与字面量摘要共用同一个口径）。"""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def surface_digest(roles: dict[str, str]) -> str:
+    """把逐角色摘要折成一个总摘要（键排序后取 sha256，写进快照的 `model_surface`）。"""
+    canonical = json.dumps(dict(sorted(roles.items())), ensure_ascii=False,
+                           separators=(",", ":"))
+    return _sha256_text(canonical)
+
+
+def _stored_surface(data: dict) -> dict[str, str] | None:
+    """从快照里取已冻结的渲染面；没有这一格（p371 及更早）返回 `None`。"""
+    surface = data.get("model_surface")
+    if isinstance(surface, dict):
+        surface = surface.get("roles", surface)
+    if not isinstance(surface, dict) or not surface:
+        return None
+    return {str(role): str(digest) for role, digest in surface.items()}
+
+
+def frozen_model_surface() -> dict[str, str]:
+    """已冻结的渲染面：`agent_surface` 快照里逐角色 prompt 的 sha256。
+
+    这是 `f_prompt_literals.json` 自己还没有 `model_surface` 那一格时（p371 及更早）
+    的"已冻结值" —— 同一张渲染面的官方冻结。读不到 / 结构不对一律 `NotChecked`
+    （没查成），不许折成"没变"：没有可比对象时放行，等于把闸拆了。
+    """
+    try:
+        text = GOLDEN.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise NotChecked(
+            f"没查成：读不到渲染面冻结快照 {GOLDEN}（{type(exc).__name__}: {exc}）"
+            " —— 没有「已冻结值」就判不了渲染面有没有变"
+        ) from exc
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise NotChecked(f"没查成：渲染面冻结快照不是合法 JSON（{GOLDEN}: {exc}）") from exc
+    roles = data.get("roles") if isinstance(data, dict) else None
+    if not isinstance(roles, dict) or not roles:
+        raise NotChecked(f"没查成：渲染面冻结快照里没有 roles（{GOLDEN}）")
+    surface: dict[str, str] = {}
+    for role, row in roles.items():
+        prompt = row.get("prompt") if isinstance(row, dict) else None
+        if not isinstance(prompt, str) or not prompt:
+            raise NotChecked(
+                f"没查成：渲染面冻结快照的 {role} 没有 prompt（{GOLDEN}）")
+        surface[str(role)] = _sha256_text(prompt)
+    return surface
+
+
+def rendered_model_surface() -> dict[str, str]:
+    """现盘渲染后的模型面：逐角色 `system_prompt` 的 sha256（与 golden 同一套渲染）。
+
+    直接复用 `tests/test_agent_surface_snapshot.py::_snapshot` 的渲染那一层 ——
+    口径只许有一处：这里若另写一份"怎么渲染"，闸比的就不再是 golden 冻的那张面，
+    而是我这只手临时拼的一张。`_snapshot` 已经按同一套遮罩（临时目录 / 对象地址）
+    产出逐角色的 prompt 文本，这里只取 sha256。
+
+    三态：渲染不出任何角色 ⇒ `NotChecked`（没查成），不是"没变"。
+    进 / 断 / 出（R9）：显式钉 Lean 开档与设置文件落点，断言确实生效，退出还原
+    （含 `agent_prompts` 的三个 lru_cache —— 不然这一档的渲染会漏给下一个用例）。
+    """
+    saved = {name: os.environ.get(name)
+             for name in ("AGENTFLOW_LEAN_ENABLED", "AGENTFLOW_SETTINGS")}
+    tmp_root = pathlib.Path(tempfile.mkdtemp(prefix="f-surface-"))
+    os.environ["AGENTFLOW_LEAN_ENABLED"] = "1"
+    os.environ["AGENTFLOW_SETTINGS"] = str(tmp_root / "no-settings.json")
+    from agentflow import agent_prompts as AP
+
+    def _drop_caches() -> None:
+        for name in ("_lean_switch", "_toolchain_readings", "toolchain_facts_text"):
+            cache_clear = getattr(getattr(AP, name, None), "cache_clear", None)
+            if callable(cache_clear):
+                cache_clear()
+
+    try:
+        import test_agent_surface_snapshot as ASS
+
+        _drop_caches()
+        if not AP._lean_switch()[0]:
+            raise NotChecked(
+                "没查成：Lean 开关没钉在开档 —— 渲染面会换成另一套措辞，"
+                "与 golden 不可比")
+        with tempfile.TemporaryDirectory(prefix="agent-surface-") as td:
+            snap = ASS._snapshot(pathlib.Path(td))
+        roles = snap.get("roles") if isinstance(snap, dict) else None
+        if not isinstance(roles, dict) or not roles:
+            raise NotChecked("没查成：现盘渲染面是空的 —— 渲染器没接上，不是'没变'")
+        surface = {str(role): _sha256_text(str(row.get("prompt") or ""))
+                   for role, row in roles.items()}
+        if not all(surface.values()):
+            raise NotChecked('没查成：现盘渲染面里有空 prompt —— 不是"没变"')
+        return surface
+    finally:
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        shutil.rmtree(tmp_root, ignore_errors=True)
+        _drop_caches()
+
+
 def build_snapshot(values: list[tuple[int, str]], *,
-                   prompt_version: str = "") -> dict:
+                   prompt_version: str = "",
+                   model_surface: dict[str, str] | None = None,
+                   refreeze_reason: str = "") -> dict:
     """由抽取值生成快照。序号从 1 起；前缀与哈希由同一趟计算。
 
-    2026-12-10：快照多记一格 `prompt_version`（重冻那一刻产品的版本号）。
-    它是"这一版模型面文案对应哪一版提示词"的唯一读数 —— 也是重冻的版本闸：
-    没有抬版本就想重冻 ⇒ `refreeze()` 直接拒（见那一处 docstring）。
+    2026-12-10：快照记三格判据读数 ——
+
+    - `prompt_version`：重冻那一刻产品的版本号；
+    - `model_surface`：那一刻渲染后的模型面摘要（逐角色 `system_prompt` 的 sha256
+      加一个总摘要）。重冻闸靠它判"这次改的是不是模型面"（见 :func:`refreeze`）；
+    - `refreeze_reason`：这一次为什么放行（`not_model_facing` / `version_bumped` /
+      `first_freeze`），让"同版本重冻"在 diff 里能直接读出依据。
     """
+    surface = {str(role): str(digest)
+               for role, digest in dict(model_surface or {}).items()}
     entries = [
         {
             "index": index + 1,
@@ -179,6 +307,8 @@ def build_snapshot(values: list[tuple[int, str]], *,
         "source": "src/agentflow/agent_f/core.py",
         "prefix_chars": PREFIX_CHARS,
         "prompt_version": str(prompt_version or ""),
+        "model_surface": {"roles": surface, "digest": surface_digest(surface)},
+        "refreeze_reason": str(refreeze_reason or ""),
         "count": len(entries),
         "total_bytes": sum(len(value.encode("utf-8")) for _lineno, value in values),
         "entries": entries,
@@ -186,33 +316,70 @@ def build_snapshot(values: list[tuple[int, str]], *,
 
 
 def refreeze(path: pathlib.Path, values: list[tuple[int, str]], *,
-             prompt_version: str) -> dict:
+             prompt_version: str,
+             model_surface: dict[str, str]) -> dict:
     """重冻的唯一实现（`--write` 与判据的负控共用这一处）。
 
-    ## 为什么重冻必须有版本闸（2026-12-10）
+    ## 判据是"渲染后的模型面"，不是版本号本身（2026-12-10，第 163 号收口）
 
-    现场：`84094511` 改了 `agent_f/core.py` 的模型面文案（36 条字符串、`PlanError`
-    改成 `created_by_task=…`），却没在同一笔抬 `PROMPT_VERSION` —— 直到下一趟全量
-    才由本判据发现。改前 `--write` 只比对文案：有人"改完文案顺手重冻"就能把这条红
-    抹掉，版本号还停在旧的一格（那是"改了提示词却不留版本"的同一形态）。
+    改前：快照里记的 `prompt_version` 与这次相同就拒。现场：`83ccae35` 在 F 的写路
+    返回 dict 里加了 `instance_code` 这一格（外加一个空串缺省），它不是模型面文案，
+    但冻结面把 `agent_f/core.py` 的全部字符串常量都冻了 ⇒ 必须重冻；而版本闸又不许
+    不抬版本重冻 ⇒ 两条纪律互相顶死。
 
-    所以：快照里记着上一版 `prompt_version`；`prompt_version` 与它相同 ⇒ 拒绝重冻
-    （`RefreezeRefused`），一个字节都不写。抬了版本再重冻才放行。
+    改后：同版本重冻时比对渲染面摘要（`agent_surface` 里逐角色 `system_prompt` 的
+    sha256，即 `model_surface` 这一格）：
+
+    - 相同 ⇒ 改的不是模型面，放行，记 `refreeze_reason="not_model_facing"`；
+    - 不同 ⇒ 仍 `RefreezeRefused`，要求抬 `PROMPT_VERSION`（一个字节都不写）。
+
+    抬了版本（与快照里记的不同）⇒ 放行（`version_bumped`）—— 抬版本本来就是
+    "这是新一版模型面"的声明。快照里还没有 `model_surface` 时（p371 及更早），
+    用 `tests/golden/agent_surface_snapshot.json` 当已冻结值（同一张渲染面的官方
+    冻结）；读不到它就是 `NotChecked`，不许折成"没变"。
     """
     version = str(prompt_version or "").strip()
     if not version:
         raise RefreezeRefused("没给 `prompt_version` ⇒ 不重冻（版本号是这一格的唯一名字）")
-    if path.is_file():
+    live = {str(role): str(digest)
+            for role, digest in dict(model_surface or {}).items()}
+    if not live:
+        raise RefreezeRefused(
+            "没给渲染后的模型面摘要 ⇒ 判不了'改的是不是模型面'，不重冻"
+            "（调用方必须先按产品路径渲染 system_prompt）")
+
+    existed = path.is_file()
+    previous_version = ""
+    frozen: dict[str, str] | None = None
+    if existed:
         try:
-            previous = str(json.loads(path.read_text(encoding="utf-8"))
-                           .get("prompt_version") or "").strip()
+            data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            previous = ""
-        if previous and previous == version:
+            data = {}
+        if isinstance(data, dict):
+            previous_version = str(data.get("prompt_version") or "").strip()
+            frozen = _stored_surface(data)
+    if not existed:
+        reason = "first_freeze"
+    elif not previous_version:
+        raise RefreezeRefused(
+            "快照里没有 `prompt_version` ⇒ 判不了该不该重冻"
+            "（先恢复快照，或抬版本后按 --write 重冻）")
+    elif previous_version == version:
+        if frozen is None:
+            frozen = frozen_model_surface()
+        changed = sorted(role for role in set(live) | set(frozen)
+                         if live.get(role) != frozen.get(role))
+        if changed:
             raise RefreezeRefused(
-                f"快照里记的版本已经是 {version} ⇒ 没有抬 `PROMPT_VERSION` 就不许重冻"
+                "渲染后的模型面摘要变了（" + "、".join(changed) + "）⇒ 没有抬 "
+                "`PROMPT_VERSION` 就不许重冻"
                 "（先抬版本、写 PROMPT-HISTORY，再重跑 --write）")
-    snap = build_snapshot(values, prompt_version=version)
+        reason = "not_model_facing"
+    else:
+        reason = "version_bumped"
+    snap = build_snapshot(values, prompt_version=version, model_surface=live,
+                          refreeze_reason=reason)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(snap, ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8", newline="\n")
@@ -302,9 +469,10 @@ def test_the_f_prompt_literals_match_the_frozen_snapshot() -> None:
         bad.append(f"快照 total_bytes={data.get('total_bytes')!r} 与现盘 {total_bytes} 不符")
     assert not bad, (
         "agent_f/core.py 的字符串常量与冻结快照不一致。\n"
-        "若这一改是真的改了提示词文案：先抬 `PROMPT_VERSION`，再跑\n"
+        "若这一改改了渲染后的模型面（`system_prompt` 变了）：先抬 `PROMPT_VERSION`，再跑\n"
         "  python -B tests/test_the_f_prompt_literals_are_frozen.py --write\n"
-        "然后逐条看 diff。若只是重构或顺手改字：不要重冻。\n"
+        "然后逐条看 diff。若只是返回 dict 的键 / 局部变量这类非模型面字符串：\n"
+        "同版本重冻即可（闸会记 reason=not_model_facing）。\n"
         + "\n".join(bad)
     )
 
@@ -312,8 +480,9 @@ def test_the_f_prompt_literals_match_the_frozen_snapshot() -> None:
 def test_the_frozen_version_is_the_product_version() -> None:
     """快照的 `prompt_version` 必须等于产品当前的 `PROMPT_VERSION`。
 
-    抬了版本而没重冻 ⇒ 红（那一格会落后）；想靠重冻抹掉文案红 ⇒ `refreeze()`
-    的版本闸也拒（见它的 docstring）。两条合起来就是"改模型面文案必须同笔抬版本"。
+    抬了版本而没重冻 ⇒ 红（那一格会落后）；想靠重冻抹掉模型面文案的红 ⇒
+    `refreeze()` 的渲染面闸也拒（见它的 docstring）。两条合起来就是"改模型面文案
+    必须同笔抬版本"。
     """
     data, _entries = _load_snapshot(SNAPSHOT)
     frozen_version = str(data.get("prompt_version") or "").strip()
@@ -323,21 +492,89 @@ def test_the_frozen_version_is_the_product_version() -> None:
         "抬了版本就重跑 --write（并看 diff 里那一格）")
 
 
-def test_refreezing_without_a_version_bump_is_refused(tmp_path) -> None:
-    """负控 + 正控：同版本重冻 ⇒ 拒且零写入；抬一格 ⇒ 写成并带上新版本。"""
+def test_the_frozen_model_surface_is_the_rendered_one() -> None:
+    """快照里记的渲染面必须等于现盘按产品路径渲染出来的那张。
+
+    没有这一条，重冻可以喂一份"看起来没变"的渲染面把闸骗过去（或者快照停在旧一版
+    而没人发现）。它钉的是闸的判据对象本身：`model_surface` 不是随手填的读数，
+    而是 `system_prompt(role)` 逐角色的 sha256。
+    """
+    data, _entries = _load_snapshot(SNAPSHOT)
+    frozen = _stored_surface(data)
+    assert frozen, ("快照没记渲染后的模型面（`model_surface`）⇒ 重冻闸没有对象"
+                    "（先按 --write 重冻）")
+    live = rendered_model_surface()
+    changed = sorted(role for role in set(live) | set(frozen)
+                     if live.get(role) != frozen.get(role))
+    assert not changed, (
+        "快照记的渲染面与现盘渲染出来的不一致（" + "、".join(changed) + "）⇒ "
+        "要么改了模型面文案却没抬版本重冻，要么快照停在旧一版")
+
+
+def test_a_non_model_facing_change_refreezes_at_the_same_version(tmp_path) -> None:
+    """判据 ①（正控）：只改非模型面字符串（返回 dict 的键）⇒ 同版本重冻通过。
+
+    复现 `83ccae35` 的形态：`core.py` 的返回 dict 多一格 `instance_code`（外加一个
+    空串缺省），渲染出来的 `system_prompt` 一个字没变。
+    """
     values = extract_literals(_read_source(CORE))
     target = tmp_path / "frozen.json"
-    first = refreeze(target, values, prompt_version="p900")
+    surface = {"A": "a" * 64, "B": "b" * 64}
+    first = refreeze(target, values, prompt_version="p900", model_surface=surface)
     assert first.get("prompt_version") == "p900"
+    assert first.get("refreeze_reason") == "first_freeze"
+
+    with_key = values + [(1, "instance_code"), (1, "")]
+    again = refreeze(target, with_key, prompt_version="p900", model_surface=surface)
+    assert again.get("refreeze_reason") == "not_model_facing"
+    assert again.get("count") == len(with_key) != len(values)
+    assert json.loads(target.read_text(encoding="utf-8"))["refreeze_reason"] == \
+        "not_model_facing"
+
+
+def test_a_model_facing_change_is_refused_at_the_same_version(tmp_path) -> None:
+    """判据 ②（反真空）：模型面文案变了 ⇒ 同版本重冻被拒，且零写入。
+
+    把这道判断摘掉，这条用例立刻红 —— 它测的正是"闸在比渲染面"这件事本身。
+    """
+    values = extract_literals(_read_source(CORE))
+    target = tmp_path / "frozen.json"
+    surface = {"A": "a" * 64, "B": "b" * 64}
+    refreeze(target, values, prompt_version="p900", model_surface=surface)
     before = target.read_bytes()
 
-    with pytest.raises(RefreezeRefused, match="没有抬"):
-        refreeze(target, values, prompt_version="p900")
+    changed = dict(surface, A="c" * 64)
+    with pytest.raises(RefreezeRefused, match="模型面"):
+        refreeze(target, values, prompt_version="p900", model_surface=changed)
     assert target.read_bytes() == before, "被拒的重冻写了字节"
 
-    bumped = refreeze(target, values, prompt_version="p901")
+
+def test_a_version_bump_lets_the_refreeze_through(tmp_path) -> None:
+    """判据 ③：抬了版本，哪怕渲染面变了也放行（`version_bumped`）。"""
+    values = extract_literals(_read_source(CORE))
+    target = tmp_path / "frozen.json"
+    surface = {"A": "a" * 64, "B": "b" * 64}
+    refreeze(target, values, prompt_version="p900", model_surface=surface)
+
+    changed = dict(surface, A="c" * 64)
+    bumped = refreeze(target, values, prompt_version="p901", model_surface=changed)
     assert bumped.get("prompt_version") == "p901"
-    assert json.loads(target.read_text(encoding="utf-8"))["prompt_version"] == "p901"
+    assert bumped.get("refreeze_reason") == "version_bumped"
+    stored = json.loads(target.read_text(encoding="utf-8"))
+    assert stored["prompt_version"] == "p901"
+    assert stored["refreeze_reason"] == "version_bumped"
+
+
+def test_a_refreeze_without_a_version_or_a_surface_is_refused(tmp_path) -> None:
+    """同版本之外的两道底线：没有版本号 / 没有渲染面摘要 ⇒ 都拒，零写入。"""
+    values = extract_literals(_read_source(CORE))
+    target = tmp_path / "frozen.json"
+    surface = {"A": "a" * 64}
+    with pytest.raises(RefreezeRefused, match="prompt_version"):
+        refreeze(target, values, prompt_version="", model_surface=surface)
+    with pytest.raises(RefreezeRefused, match="模型面"):
+        refreeze(target, values, prompt_version="p900", model_surface={})
+    assert not target.exists(), "被拒的重冻建了文件"
 
 
 def test_the_comparison_actually_sees_a_change() -> None:
@@ -427,9 +664,11 @@ if __name__ == "__main__":  # pragma: no cover - 只在真的改了文案时手�
         raise SystemExit(2)
     _values = extract_literals(_read_source(CORE))
     try:
+        _surface = rendered_model_surface()
         _snap = refreeze(SNAPSHOT, _values,
-                         prompt_version=_product_prompt_version())
-    except RefreezeRefused as exc:
+                         prompt_version=_product_prompt_version(),
+                         model_surface=_surface)
+    except (RefreezeRefused, NotChecked) as exc:
         print(f"[unknown] {exc}", file=sys.stderr)
         raise SystemExit(2)
     _again, _entries = _load_snapshot(SNAPSHOT)
@@ -437,4 +676,5 @@ if __name__ == "__main__":  # pragma: no cover - 只在真的改了文案时手�
     if _bad:
         print("[unknown] 写入后自检不一致：\n" + "\n".join(_bad), file=sys.stderr)
         raise SystemExit(2)
-    print(f"[ok] 写入快照：{SNAPSHOT}（{_snap['count']} 条，{_snap['total_bytes']} 字节）")
+    print(f"[ok] 写入快照：{SNAPSHOT}（{_snap['count']} 条，{_snap['total_bytes']} 字节，"
+          f"reason={_snap['refreeze_reason']}）")
