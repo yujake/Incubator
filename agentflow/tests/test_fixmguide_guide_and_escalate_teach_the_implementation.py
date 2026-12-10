@@ -213,9 +213,20 @@ def registry() -> ToolRegistry:
 
 @pytest.fixture(autouse=True)
 def _lean_on(monkeypatch: pytest.MonkeyPatch) -> None:
-    """R9：进 ⇒ 钉住 L 存在的那一档；断 ⇒ 断言真的生效；出 ⇒ monkeypatch 还原。"""
+    """R9：进 ⇒ 钉住 L 存在的那一档；断 ⇒ 断言真的生效；出 ⇒ monkeypatch 还原。
+
+    2026-12-10（全量 `b2-20261210-223029` 的顺序红）：只 `setenv` 不够 ——
+    提示词层那几个读数是 `lru_cache` 的，前一条用例若把缓存留在关档（`_lean_switch`
+    里是 `(False, "env")`），这一条渲染出来的仍是关档那一份，共用的 `children`
+    条目会被 `shared_policy.NO_LEAN_REPLACEMENTS` 换成不提 L 的写法，于是 c/d 两条
+    判据读到的是"没教 escalate"的假红（单跑本文件 7 passed，同一进程里跟在
+    `test_b_four_duties_one_authority.py` 之后 2 failed）。所以"断"这一步必须
+    连缓存一起断：清掉读数缓存之后 `_lean_switch()` 才是按钉住的那一档现算的。
+    """
     monkeypatch.setenv("AGENTFLOW_LEAN_ENABLED", "1")
-    assert os.environ.get("AGENTFLOW_LEAN_ENABLED") == "1"
+    assert os.environ.get("AGENTFLOW_LEAN_ENABLED") == "1", "R9：环境没钉住"
+    AP.reset_toolchain_readings()
+    assert AP._lean_switch()[0] is True, "R9：读数缓存没跟上钉住的那一档（还是关档）"
     assert LS.lean_on() is True, "L 必须在场（这一条判据要渲染 L 的提示词）"
 
 
