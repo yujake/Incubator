@@ -131,13 +131,22 @@ class _Wire:
     def _m_step(self, prompt: str) -> str:
         index = self._steps.get("M", 0)
         self._steps["M"] = index + 1
-        plan = [("G", "写一份稿：把数值证据成文"),
-                ("H", "审这份稿"),
-                ("G", "修订这份稿（按 H 的发现）"),
-                ("H", "复核这份稿并决定收不收尾")]
+        # 2026-12-10（实例级绝对编码 / K11 的行级归属）：稿件按实例归属 ——
+        # 「别人的稿不归我改」（`specs/g.py` 的 revise 那一条，判据在
+        # `rowscope`/`own.revise`）。所以修订这一步必须点回写那份稿的那一支
+        # （`reuse="G1"`：同一个子代理再接一件活），不能另起一个 G2 去改 G1 的稿。
+        # 改前这一拍是 `{"role": "G"}`（新造 G2）：那时归属判据读不到实例码，
+        # 第二支 G 能改第一支的稿 —— 那不是设计，是判据没接上。
+        plan = [("G", "写一份稿：把数值证据成文", ""),
+                ("H", "审这份稿", ""),
+                ("G", "修订这份稿（按 H 的发现）", "G1"),
+                ("H", "复核这份稿并决定收不收尾", "")]
         if index < len(plan):
-            role, task = plan[index]
-            return _json({"summon": {"role": role, "task": task}})
+            role, task, reuse = plan[index]
+            payload: dict[str, Any] = {"role": role, "task": task}
+            if reuse:
+                payload["reuse"] = reuse
+            return _json({"summon": payload})
         todo = [n for n in _roster_names(prompt) if n not in self._done]
         if todo:
             self._done.append(todo[0])

@@ -454,7 +454,7 @@ def test_an_unwired_seam_is_reported_as_none_not_as_an_empty_seam(tmp_path):
 #: 命名与 `dispatchpolicy._d_roster` 的名册读）⇒ 在这里逐条登记，而不是给它们
 #: 造一条假缝。
 _READ_ONLY_CALLS: tuple[str, ...] = ("child_counts(", "surface_of(", "name_of(",
-                                     "roster_rows")
+                                     "roster_rows", "resolve_roster_item(")
 _ALLOWED_READ_ONLY: frozenset[tuple[str, str]] = frozenset({
     # `agent_loop.py` 本轮在"不许碰"的清单里：它只读这一趟的读写面（`surface_of`）。
     ("agent_loop.py", "surface_of"),
@@ -472,6 +472,11 @@ _ALLOWED_READ_ONLY: frozenset[tuple[str, str]] = frozenset({
     # 只转发）。这一档仍然是"只拼一个显示名、不判命题、不写台账"的同一条只读口径，
     # 只是构造点换了一个文件 —— 改前这里登记的是 `agent_f\core.py`。
     ("identity.py", "name_of"),
+    # 2026-12-10（实例级绝对编码）：`identity._instance_code_fields` 读名册项自己的号，
+    # 走的是 `Secretary.resolve_roster_item` —— 与上面 `name_of` 同一条只读口径：它只
+    # 折叠 `out/roster/<父>.jsonl`（`first_task_id`），不判命题、不写台账、不发模型调用。
+    # 所以这里同样不需要缝；登记的是「确实只读」，不是「先放过」。
+    ("identity.py", "resolve_roster_item"),
     # `dispatchpolicy.py`：`_d_roster` 读 D 各趟的名册（`roster_rows` 只折叠 jsonl，
     # 纯读）；构造点把方法先绑到局部名上再逐个 owner 读，所以尾巴里抓到的是属性名。
     ("dispatchpolicy.py", "roster_rows"),

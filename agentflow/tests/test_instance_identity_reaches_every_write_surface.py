@@ -181,7 +181,13 @@ def test_a_two_instances_of_one_role_are_distinguishable_on_every_write_surface(
 # ============================================================ b1：空标签不退角色桶
 def test_b1_an_empty_label_falls_back_to_the_task_id_not_the_role_bucket(
         tmp_path: pathlib.Path) -> None:
-    """b1 判据：`tasks.instance` 空、名册没有名字、但有台账号 ⇒ 实例键是台账号。
+    """b1 判据：`tasks.instance` 空、台账里没有父（顶层发起）、有台账号 ⇒ 实例键是台账号。
+
+    2026-12-10（业主口径「所有说绝对编码的地方都不是任务号，而应该是实例级绝对编码」）：
+    实例码的出处是名册项自己的号（`out/roster/<父>.jsonl` 的 `first_task_id`）；
+    顶层发起（`parent_task_id` 空 ⇒ 它不在任何名册里）那一支，出生号就是本趟台账号
+    （`identity._instance_code_fields` 写明的例外）。所以这一档的实例码 = 台账号，
+    `instance` 与 `instance_code` 同值 —— 不是"拿动作号兜底"。
 
     改前红：这一档 actor 一律 `agent-F`（角色桶），与「另一个同样没名字的 F」
     在盘上完全重合。
@@ -189,7 +195,7 @@ def test_b1_an_empty_label_falls_back_to_the_task_id_not_the_role_bucket(
     st = _ws(tmp_path)
     _task(st, task_id=PARENT, parent="", role="D")
     tid = "t-000020"
-    _task(st, task_id=tid, instance="")        # 空标签，且不登记名册
+    _task(st, task_id=tid, parent="", instance="")   # 顶层发起：空标签、不在任何名册
 
     with CON.calling_as(tid, "F"):
         agent = AT._agent_for(st)
@@ -197,6 +203,7 @@ def test_b1_an_empty_label_falls_back_to_the_task_id_not_the_role_bucket(
         assert agent.actor == f"agent-F-{tid}", (agent.actor, ident)
         assert ident["attributed"] is True, ident
         assert ident["source"] == "task_id", ident
+        assert ident.get("instance_code") == tid, ident
         made = agent.create_plan("无名字的一趟", "PK-B1",
                                  subgoals=[{"sid": "S1", "text": "子目标",
                                             "owner": "F", "testable": "能判"}],
@@ -210,6 +217,7 @@ def test_b1_an_empty_label_falls_back_to_the_task_id_not_the_role_bucket(
         claims = _claims(st)
         assert claims[str(got.get("path"))]["owner"] == f"agent-F-{tid}", claims
         assert claims[str(got.get("path"))]["instance"] == tid, claims
+        assert claims[str(got.get("path"))]["instance_code"] == tid, claims
         assert claims[str(got.get("path"))]["owner"] != "agent-F"
 
 
@@ -262,10 +270,15 @@ def test_d_a_single_instance_is_still_readable_downstream(
 
     from agentflow import manuscriptids as MID
 
+    # 2026-12-10（实例级绝对编码）：判"是不是同一个人"的键是 `instance_code`，
+    # `task_id` 只是记录格。这一笔与登记那一笔是同一个实例 ⇒ 把它的码递进去
+    # （生产里 `claim_for_write` 的调用方都从 `identity` 取这一格）。
     held = MID.claim_for_write(st.root, one["path"], owner=one["actor"], role="F",
-                               task_id=tid)
+                               task_id=tid,
+                               instance_code=str(one["identity"].get("instance_code") or ""))
     assert held.get("state") == "mine", held
     assert held["holder"]["owner"] == one["actor"], held
+    assert held["holder"]["instance_code"] == one["identity"]["instance_code"], held
     owners = A.owners_of(st.root, one["path"])
     assert [o["producer"] for o in owners] == [one["actor"]], owners
 

@@ -143,14 +143,24 @@ def _loop(st: Store, cond: Conductor, ws: pathlib.Path, gate: _Gate, me: str, *,
 
 def _agent_row(cond: Conductor, parent: str, *, role: str = "B", status: str = "running",
                key: str = "") -> str:
-    """一个代理实例行（`kind` 空）；返回它的台账号。"""
-    return str(cond._write_new_row({
+    """一个代理实例行（`kind` 空）；返回它的台账号。
+
+    2026-12-10（实例级绝对编码）：真机里每个被 summon 的子代理由 `Conductor.summon`
+    的 [5b] 登记进父的名册；实例级绝对编码读的就是那个名册项自己的号
+    （`out/roster/<父>.jsonl` 的 `first_task_id`）。夹具只写台账行会让这个子代理
+    「没有出生号」⇒ 收工门按『判不了』挡（`final_refused`）。所以这里走同一条登记
+    漏斗，让夹具与真机同形。
+    """
+    tid = str(cond._write_new_row({
         "task_id": "", "role": role, "action": "", "called_by": "M",
         "parent_task_id": parent, "depth": 2, "input_key": key or f"fixture:{role}",
         "status": status, "outcome": ("ok" if status == "done" else None),
         "ended_at": ("2026-01-01T00:01:00+00:00" if status == "done" else None),
         "started_at": "2026-01-01T00:00:00+00:00", "detail": "夹具代理",
     }, note="fixture:lifeline"))
+    cond._register_roster(task_id=tid, role=role, owner=str(parent),
+                          meta={"brief": f"夹具：{role} 子代理", "task": "夹具：起一趟"})
+    return tid
 
 
 def _unread(cond: Conductor, tid: str) -> int:
