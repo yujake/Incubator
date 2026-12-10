@@ -6001,20 +6001,44 @@ def _owner_instance_label(who: Mapping[str, Any]) -> str:
 
 
 
-def _statement_submitter(creator: Any, *, instance: str, actor: str) -> dict[str, Any]:
+def _statement_submitter(creator: Any, *, instance: str, actor: str,
+                         instance_code: str = "") -> dict[str, Any]:
     """没有稿的候选：按台账那一行的 `created_by` 判"是不是我提交的"。
 
     与 `optimization_submitter`（按稿认）同形，源不同：概念 / 定义的第一份良定义稿
     还没有稿可认，唯一留得下痕迹的是登记时写进 `statements.created_by` 的那一格。
 
-    三态：`checked=True` 且 `attribution_known=True`（那一格带实例标签，`agent-B-<实例>`）
-    ⇒ 按 `mine` 分；那一格只有角色级标签（如 `secretary-B`）或空 ⇒
-    `attribution_known=False`（归属不明，不折成"别人的"）。
+    ## 两种写法（D6 / R2 之后）
+
+    - 实例级绝对编码（`t-…`，新写法）：判据键就是它，与本趟的 `instance_code`
+      直接比（`same` / `foreign`）。两边有一边没有码 ⇒ `attribution_known=False`
+      （判不了），不拿名册名 / actor 字符串兜底；
+    - **actor / 角色名**（`agent-B-<实例>` / `secretary-B`，改前的老行）：仍按
+      `_instance_label_of_actor` 拆实例标签，那一格只有角色级标签 ⇒ 归属不明。
+
+    三态：`checked=True` 且 `attribution_known=True` ⇒ 按 `mine` 分；
+    `attribution_known=False`（那一格没有可比的身份）⇒ 不折成"别人的"。
     """
     text = str(creator or "").strip()
+    from . import identity as _ID
+
+    if _ID.looks_like_instance_code(text):
+        mine_code = str(instance_code or "").strip()
+        out: dict[str, Any] = {"checked": True, "mine": False,
+                               "attribution_known": bool(mine_code),
+                               "instance": mine_code, "owner": text,
+                               "instance_code": text, "why": ""}
+        if not mine_code:
+            out["why"] = (f"登记那一格是实例码 {text}，而这一趟的实例码读不出来"
+                          "⇒ 判不了是不是我提交的（不拿名册名兜底）")
+            return out
+        out["mine"] = text == mine_code
+        if not out["mine"]:
+            out["why"] = f"提交者是另一个实例（实例码 {text}）"
+        return out
     label = _instance_label_of_actor(text)
-    out: dict[str, Any] = {"checked": True, "mine": False, "attribution_known": False,
-                           "instance": label, "owner": text, "why": ""}
+    out = {"checked": True, "mine": False, "attribution_known": False,
+           "instance": label, "owner": text, "instance_code": "", "why": ""}
     if not label:
         out["why"] = (f"登记那一格没有实例标签（created_by={text or '空'}）"
                       "⇒ 判不了是不是我提交的")
@@ -6848,8 +6872,10 @@ def loop_instance(loop: Any) -> dict[str, Any]:
     模块级函数（不是方法）：`_final_gate_reading` 那一路有只带四格属性的壳
     （`tests/test_yi_unsigned_plan_blocks_closing.py` 的 `_Shell`），它也要问这一格。
 
-    返回 `{checked, instance, source, why, actor}`（`checked=False` = 身份读不成，
-    调用方按三态处置，不折成「没有实例」）。
+    返回 `{checked, instance, instance_code, source, why, actor}`（`checked=False` =
+    身份读不成，调用方按三态处置，不折成「没有实例」）。`instance_code` 是实例级
+    绝对编码（`identity.absolute_identity` 的 `code`）：D6 / R2 之后
+    `statements.created_by` 写的就是它，归属判据比这一格、不比名册名。
     """
     try:
         from . import identity as _ID
@@ -6859,14 +6885,18 @@ def loop_instance(loop: Any) -> dict[str, Any]:
             task_id=getattr(loop, "my_task_id", ""),
             instance=str(getattr(loop, "instance", "") or "")))
     except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
-        return {"checked": False, "instance": "", "source": "", "actor": "",
+        return {"checked": False, "instance": "", "instance_code": "",
+                "source": "", "actor": "",
                 "why": f"实例身份读不出来（{type(exc).__name__}: {exc}）"}
     if str(got.get("source") or "") == "task_id":
-        return {"checked": bool(got.get("checked")), "instance": "", "source": "",
-                "actor": "", "why": ("实例身份只读得到台账号 ⇒ 不拿台账号当实例标签"
-                                     "（这一趟按角色级读）")}
+        return {"checked": bool(got.get("checked")), "instance": "",
+                "instance_code": str(got.get("instance_code") or ""),
+                "source": "", "actor": "",
+                "why": ("实例身份只读得到台账号 ⇒ 不拿台账号当实例标签"
+                        "（这一趟按角色级读）")}
     return {"checked": bool(got.get("checked")),
             "instance": str(got.get("instance") or ""),
+            "instance_code": str(got.get("instance_code") or ""),
             "source": str(got.get("source") or ""),
             "actor": str(got.get("actor") or ""),
             "why": str(got.get("conflict") or "")}
@@ -11470,7 +11500,9 @@ class AgentLoop:
                                              actor=my_actor)
             else:
                 who = _statement_submitter(creator_of.get(sid, ""),
-                                           instance=my_instance, actor=my_actor)
+                                           instance=my_instance, actor=my_actor,
+                                           instance_code=str(
+                                               me.get("instance_code") or ""))
             if not who.get("checked"):
                 out.update(applicable=True, checked=False, complete=False,
                            code=B_OPTIMIZATION_PENDING_CODE,

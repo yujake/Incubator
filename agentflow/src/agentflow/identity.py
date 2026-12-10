@@ -426,6 +426,26 @@ def owner_for(store: Any, role: Any, *, actor: Any = "", task_id: Any = None,
 # ---------------------------------------------------------------- 绝对编码（判据的唯一键）
 
 
+#: 实例级绝对编码的形态：名册项出生号就是一个台账号（`t-…`）。
+#:
+#: 形态判据只用来把「老行 / 角色名 / actor 名」挡在外面（`secretary-B` /
+#: `agent-B-B1` 都不以它开头）；「这个码是谁」由 :func:`absolute_identity` 与
+#: :func:`same_task` 判，不靠这一格。
+INSTANCE_CODE_PREFIX = "t-"
+
+
+def looks_like_instance_code(value: Any) -> bool:
+    """这一格是不是「实例级绝对编码」的形态（不是角色名 / actor / 名册名）。
+
+    为什么需要它（D6 / R2）：写侧把 `statements.created_by` 从角色级
+    `secretary-<角色>` 改成实例级绝对编码之后，读侧必须能区分「这是编码」与
+    「这是老行留下的角色名」。老行（`secretary-B` / `agent-B-B1`）一律判
+    `unknown`，不拿角色名兜底 —— 两个父各自名下的第二个 F 都叫 `F2`，
+    拿名字当身份正是那条旧缺陷。
+    """
+    return str(value or "").strip().startswith(INSTANCE_CODE_PREFIX)
+
+
 def absolute_identity(store: Any = None, role: Any = "", *, task_id: Any = None,
                       instance: Any = None, actor: Any = "",
                       read_roster: bool = True) -> dict[str, Any]:

@@ -6193,7 +6193,7 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
             wakes.setdefault(key, str(row.get("task_id") or ""))
     families: dict[str, dict[str, Any]] = {
         name: {"name": name, "role": role, "why": why,
-               "prefix": pre, "open": 0, "unowned": 0, "summoned": 0,
+               "prefix": pre, "open": 0, "unowned": 0, "unknown": 0, "summoned": 0,
                "instances": [], "tri": TRI_COMPUTED, "reason": ""}
         for name, pre, role, why in _obligation_families()
     }
@@ -6201,6 +6201,7 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
     by_instance: dict[str, int] = {}
     by_role: dict[str, int] = {}
     unowned = 0
+    unknown = 0
     for row in rows:
         key = str(row.get("input_key") or "")
         family = next((name for name, pre, _role, _why in _obligation_families()
@@ -6214,9 +6215,18 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
         role = str(row.get("role") or fam["role"])
         instance = str(row.get("instance") or "")
         parent = str(row.get("parent_task_id") or "")
+        # D6 / R1：义务正文里那两格（实例码 / 地址）是"投给谁"的显式读数。
+        # 老义务（改前开的）没有这两格 ⇒ 判不了（unknown），不是「没人收」；
+        # 新义务两格都在、都写着没有可判定的实例 ⇒ 那才是 unowned。
+        cells = OB.recipient_cells_of(row.get("detail"))
+        code = str(cells.get("instance_code") or "")
         if not parent and not instance:
-            fam["unowned"] = int(fam["unowned"]) + 1
-            unowned += 1
+            if cells.get("state") == "unknown":
+                fam["unknown"] = int(fam["unknown"]) + 1
+                unknown += 1
+            else:
+                fam["unowned"] = int(fam["unowned"]) + 1
+                unowned += 1
         if instance:
             fam["instances"] = sorted({*fam["instances"], instance})
             by_instance[instance] = by_instance.get(instance, 0) + 1
@@ -6234,18 +6244,22 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
             "key": key,
             "family": family,
             "role": role,
-            "recipient_instance": instance,
+            "recipient_instance": instance or (code if cells.get("state") == "addressed"
+                                               else ""),
+            "recipient_instance_code": code,
+            "recipient_address": str(cells.get("address") or ""),
             "parent_task_id": parent,
             "item_state": str(row.get("item_state") or ""),
             "item_close": str(row.get("item_close") or ""),
             "opened_at": str(row.get("started_at") or ""),
             "wake_task_id": wakes.get(wake_key, "") if wake_key else "",
-            "addressed": ("instance" if instance else
-                          ("parent" if parent else "unowned")),
+            "addressed": ("instance" if (instance or code) else
+                          ("parent" if parent else str(cells.get("state") or "unknown"))),
             "detail": str(row.get("detail") or "")[:200],
         })
     counts = {name: {"open": f["open"], "unowned": f["unowned"],
-                     "summoned": f["summoned"]} for name, f in families.items()}
+                     "unknown": f["unknown"], "summoned": f["summoned"]}
+              for name, f in families.items()}
     problems: list[str] = []
     #: 第四族：`open` / `unowned` 以 `obligations.d_handoff_reading()` 为准（那才是这一族
     #: 的唯一读数；台账扫出来的行数是它的第二读法，只用来对账）。
@@ -6278,10 +6292,12 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
             problems.append(f"d-handoff：{fam['reason']}")
         problems.extend(str(x) for x in (handoff.get("problems") or []))
         counts["d-handoff"] = {"open": fam["open"], "unowned": fam["unowned"],
+                               "unknown": fam["unknown"],
                                "summoned": fam["summoned"]}
     fam_reasons = [f"{n}：{f['reason']}" for n, f in families.items() if f["reason"]]
-    counts_text = "；".join(f"{n}：开 {c['open']}（没人收 {c['unowned']}）"
-                           for n, c in counts.items() if c["open"])
+    counts_text = "；".join(f"{n}：开 {c['open']}（没人收 {c['unowned']}"
+                           + (f"；判不了 {c['unknown']}" if c.get("unknown") else "")
+                           + "）" for n, c in counts.items() if c["open"])
     reason = "；".join(x for x in (counts_text, *fam_reasons) if x)
     return {
         "tri": TRI_COMPUTED,
@@ -6293,10 +6309,14 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
         "counts": counts,
         "recipient_rule": ("收件实例 = 板项行的 `instance` 列（`conductor.open_item` 的 "
                            "`recipient_instance`，其值由 `obligations.recipient_reading` "
-                           "判：调用方点名 > 命题登记实例 > 角色地址）；父台账号看 "
-                           "`parent_task_id`（名册收件箱那一轴）。两轴都空 = 没人收。"),
+                           "判：调用方点名 > 命题登记实例（实例级绝对编码）> 角色地址）；"
+                           "父台账号看 `parent_task_id`（名册收件箱那一轴）。"
+                           "父台账号与收件实例都空时，看义务正文里的收件人身份 / 地址格"
+                           "（`obligations.recipient_cells_of`）：有那些格 ⇒ 查过了、"
+                           "没点名到人，记 `unowned`；改前开的项没有那些格 ⇒ 判不了，"
+                           "记 `unknown` —— 这不是「没人收」。"),
         "addressing": {"by_instance": by_instance, "by_role": by_role,
-                       "unowned": unowned},
+                       "unowned": unowned, "unknown": unknown},
         "problems": problems,
     }
 
@@ -9796,21 +9816,27 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ("ObligationFamily",
      "obligations_face() 的 families[] —— 一族义务（b-register / v-resubmit / "
      "b-awake / d-handoff）的计数。`prefix` 逐字来自 `obligations` 的四个常量；"
-     "`unowned` 是「父台账号与收件实例都空」的那些（没人收）；`summoned` 只对 "
+     "`unowned` 是「父台账号与收件实例都空、且义务正文的收件人两格写着没有可判定的"
+     "实例」的那些（没人收）；`unknown` 是同一条件下、而正文里没有那两格的老项"
+     "（判不了 —— 不是「没人收」）；`summoned` 只对 "
      "b-register 有意义（`d-handoff` 没有召唤行，恒为 0）。`tri` / `reason` 是这一族"
      "自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，"
      "而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）",
      (("name", "string"), ("role", "string"), ("why", "string"),
       ("prefix", "string"), ("open", "number"), ("unowned", "number"),
+      ("unknown", "number"),
       ("summoned", "number"), ("instances", "string[]"),
       ("tri", "Tri"), ("reason", "string"))),
     ("ObligationRow",
      "obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / "
      "项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列"
-     "（`obligations.recipient_reading` 的落点）；`addressed` 是 instance / parent / "
-     "unowned 三档",
+     "（`obligations.recipient_reading` 的落点；正文里有实例码时退回那一格）；"
+     "`recipient_instance_code` / `recipient_address` 是义务正文里的收件人两格"
+     "（身份 / 地址，D6 之后新开的项才有）；`addressed` 是 instance / parent / "
+     "unowned / unknown 四档（`unknown` = 改前开的项，正文里没有收件人两格）",
      (("task_id", "string"), ("key", "string"), ("family", "string"),
       ("role", "string"), ("recipient_instance", "string"),
+      ("recipient_instance_code", "string"), ("recipient_address", "string"),
       ("parent_task_id", "string"), ("item_state", "string"),
       ("item_close", "string"), ("opened_at", "string"),
       ("wake_task_id", "string"), ("addressed", "string"), ("detail", "string"))),

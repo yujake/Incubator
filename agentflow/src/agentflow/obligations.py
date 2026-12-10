@@ -864,6 +864,27 @@ def _manuscript_owner_row(*, store: Any, rel: str = "",
     return out
 
 
+def registration_statement_of(*, store: Any, rel: str = "",
+                              manuscript_id: str = "") -> dict[str, Any]:
+    """这一份稿归哪一条在册命题（D6 / R3 的唯一换算口：稿号 → 命题号）。
+
+    为什么需要一个公开口而不是让调用方自己调 `_manuscript_owner_row`：未在册的签
+    （`v_sign_flip.registration_after_unregistered_sign`）与收工扫盘
+    （:func:`sweep_registrations`）都要做同一件事 —— 把 `label` 里的稿号换成
+    命题号再交给 `recipient_reading`。两处各写一遍，迟早一处改了另一处没改，
+    而那一格的错法很安静：它指到同号的另一条命题的登记者，读数照样是个人名。
+
+    三态原样转发 `_manuscript_owner_row`：`checked=False` 是"没查成"；
+    `found=False` 是"查过了、这一份稿还没有任何命题收下"（义务照开，但收件人按
+    角色地址，不猜）。返回 `{checked, found, statement_id, status, why}`。
+    """
+    got = _manuscript_owner_row(store=store, rel=rel, manuscript_id=manuscript_id)
+    return {"checked": bool(got.get("checked")), "found": bool(got.get("found")),
+            "statement_id": str(got.get("stmt_id") or "") if got.get("found") else "",
+            "status": str(got.get("status") or ""),
+            "why": str(got.get("why") or "")}
+
+
 #: `registration_gap` 的 `claim_source`：这一行的"是哪一份稿"是按正文 sha 认出来的。
 CLAIM_BY_SHA = "proof_sha256"
 
@@ -1156,13 +1177,32 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
 
 
 def _register_body(*, label: str, detail: Mapping[str, Any], manuscript: str,
-                   at: str = "") -> tuple[str, str]:
+                   at: str = "", recipient_instance_code: str = "",
+                   recipient_address: str = "") -> tuple[str, str]:
     """这一条义务的一句话摘要 + 正文（上限 = `agent_loop.BOARD_DETAIL_CHARS`，480 字）。
 
     为什么上限不在这里另拍一个数：写入侧若自己截断（例如 `body[:400]`），完整正文里
     靠后的「明确放弃 + 理由与时间」会在进板之前被切掉。渲染层再怎么调都读不回来 ——
     写入侧定"存多少"，渲染侧定"念多少"，念的那个不许小于存的；两层共用一个常量，
     这条缝才在结构上不存在。
+
+    ## 收件人两格（D6 / R1）：身份与地址分开写、写在靠前的位置
+
+    改前这一条正文只写稿路径 / 号 / sha / 签的时刻，没有收件人 —— 于是「这条义务
+    该谁来收」只活在盘上另外两轴里（`parent_task_id` / `instance`），而那两个轴在
+    创建那一刻都可能是空的，页面就把「角色地址」读成「没人收」。
+
+    现在正文自带两格，位置在第二、三行（`body[:BOARD_DETAIL_CHARS]` 截尾不会先截掉
+    它们）：
+
+    - :data:`RECIPIENT_CODE_LABEL`：实例级绝对编码（身份，跨 summon / 唤醒不变；
+      读不出 ⇒ `unknown`，不拿角色名兜底）；
+    - :data:`RECIPIENT_ADDRESS_LABEL`：当前 bind 的地址（名册名；
+      `Conductor.open_items_for` 比的就是这一格）。两者分开：同名不同实例靠前一格分，
+      地址换了不影响身份。
+
+    读侧是 :func:`recipient_cells_of`：老义务（改前开的）没有这两格 ⇒ 明确
+    `unknown`，不是 `unowned`。
     """
     from .agent_loop import BOARD_DETAIL_CHARS
 
@@ -1172,11 +1212,15 @@ def _register_body(*, label: str, detail: Mapping[str, Any], manuscript: str,
     _, no = _label_parts(label)
     sha = str(detail.get("proof_sha256") or "")
     path = str(manuscript or detail.get("manuscript") or "")
+    code = str(recipient_instance_code or "").strip() or "unknown"
+    address = str(recipient_address or "").strip() or "unknown（按角色地址投递）"
     summary = f"待收录：{sid}#p{no}（稿上已有成立的 V 签，`statements` 里还没入库）"
     body = (
         f"这是一条必须收录的义务，不是通知：`{path or '（稿路径没读到）'}` 上有成立的 V 签"
         f"（命题 {sid}#p{no}，被签正文 sha {sha or '（没读到）'}，签于 {at or '（时刻没读到）'}），"
         f"而 `statements` 那一行仍然{detail.get('reviewed_why') or '没有正文 / 未 reviewed'}。\n"
+        f"{RECIPIENT_CODE_LABEL}{code}\n"
+        f"{RECIPIENT_ADDRESS_LABEL}{address}\n"
         "收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光）"
         " —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n"
         "两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被"
@@ -1184,6 +1228,60 @@ def _register_body(*, label: str, detail: Mapping[str, Any], manuscript: str,
         "理由与时间缺一不可）—— 放弃时这一项同时作废。"
     )
     return summary, body[:int(BOARD_DETAIL_CHARS)]
+
+
+#: 义务正文里「收件实例（身份）」那一行的固定前缀（写侧 :func:`_register_body` 与
+#: 读侧 :func:`recipient_cells_of` 共用这一份，改一处就两处一起改）。
+RECIPIENT_CODE_LABEL = "收件实例（实例级绝对编码）："
+
+#: 义务正文里「收件地址（当前 bind）」那一行的固定前缀（同上）。
+RECIPIENT_ADDRESS_LABEL = "收件地址（当前 bind）："
+
+
+def recipient_cells_of(detail: Any) -> dict[str, Any]:
+    """从义务正文里读「收件人两格」：身份 + 地址（三态，不折平）。
+
+    返回 `{checked, present, instance_code, address, address_is_role, state, why}`：
+
+    - `state="addressed"`：两格里至少有一格是实例级的值；
+    - `state="unowned"`：两格都在、都写着没有可判定的收件实例（按角色地址投递也算
+      「没有点名到人」—— 与 `registration_digest.unowned` 的口径一致：等主控派人）；
+    - `state="unknown"`：两格不在（改前开的义务）⇒ 判不了，不是「没人收」。
+      这一档就是 D6 要修的读法：老义务的正文里从来没有收件人，别把「没写」读成
+      「查过了、没有」。
+    """
+    text = str(detail or "")
+    code_line = ""
+    addr_line = ""
+    for line in text.splitlines():
+        if line.startswith(RECIPIENT_CODE_LABEL):
+            code_line = line[len(RECIPIENT_CODE_LABEL):].strip()
+        elif line.startswith(RECIPIENT_ADDRESS_LABEL):
+            addr_line = line[len(RECIPIENT_ADDRESS_LABEL):].strip()
+    present = bool(code_line or addr_line)
+    out: dict[str, Any] = {"checked": True, "present": present, "instance_code": "",
+                           "address": "", "address_is_role": False, "state": "",
+                           "why": ""}
+    if not present:
+        out.update(state="unknown",
+                   why=("这条义务的正文里没有收件人两格（改前开的项）⇒ 判不了"
+                        "（unknown），不是「没人收」"))
+        return out
+    code = code_line if code_line.lower() != "unknown" else ""
+    address = addr_line
+    is_role = address.startswith("unknown") or "按角色地址" in address
+    if is_role:
+        address = ""
+    out.update(instance_code=code, address=address, address_is_role=is_role)
+    if code or address:
+        out.update(state="addressed",
+                   why=(f"收件人两格写着：实例 {code or 'unknown'} / 地址 "
+                        f"{address or '（角色地址）'}"))
+    else:
+        out.update(state="unowned",
+                   why=("收件人两格都在、都写着没有可判定的收件实例（按角色地址投递）"
+                        "⇒ 等主控派人"))
+    return out
 
 
 def _role_rows(store: Any, role: str) -> tuple[list[dict[str, Any]], str]:
@@ -1218,6 +1316,60 @@ def _row_instance(store: Any, role: str, task_id: str) -> str:
     return str(got.get("instance") or "")
 
 
+def _row_instance_code(store: Any, role: str, task_id: str) -> str:
+    """那一趟的实例级绝对编码（`identity.absolute_identity` 是唯一来源；读不出 ⇒ 空串）。
+
+    与 `_row_instance`（展示标签）分两格：标签会重名（两个父各自名下的第二个 F 都叫
+    `F2`）、也是「当前 bind」的东西；编码出生即定、跨 summon / 唤醒不变。
+    """
+    if store is None or not str(task_id or ""):
+        return ""
+    try:
+        from . import identity as _ID
+
+        got = _ID.absolute_identity(store, role, task_id=str(task_id))
+    except Exception:  # noqa: BLE001 —— 读不成 ⇒ 这一行没有编码（不是「不属于任何人」）
+        return ""
+    return str(got.get("instance_code") or "")
+
+
+def _live_row_of_code(store: Any, role: str, code: str) -> dict[str, Any]:
+    """那个实例码此刻在飞的那一趟（按编码认，不按名册名认）。
+
+    为什么按编码而不是按名：同名不同实例（不同父下的 `F2`）拿名字认会认到别人；
+    而同一个实例跨 summon 换的是台账号、不换编码。
+    """
+    from .conductor import UNFINISHED_STATUSES
+
+    want = str(code or "").strip()
+    if not want:
+        return {}
+    rows, _why = _role_rows(store, role)
+    alive = [r for r in rows
+             if str(r.get("status") or "") in UNFINISHED_STATUSES
+             and _row_instance_code(store, role, str(r.get("task_id") or "")) == want]
+    if not alive:
+        return {}
+    alive.sort(key=lambda r: (str(r.get("started_at") or ""), str(r.get("task_id") or "")))
+    return dict(alive[-1])
+
+
+def _instance_label_of_code(store: Any, role: str, code: str) -> str:
+    """实例码 ⇒ 它此刻的收件地址（名册名 / 展示标签）；读不出 ⇒ 空串。
+
+    先按编码那一号自己的行读名册名（出生那一趟的行还在台账里）；读不到再问
+    「这一码此刻在飞的那一趟」的标签。两处都读不出 ⇒ 空串（地址 unknown），
+    不拿编码冒充地址 —— `Conductor.open_items_for` 比的是标签那一格。
+    """
+    label = _row_instance(store, role, str(code or ""))
+    if label:
+        return label
+    live = _live_row_of_code(store, role, code)
+    if live:
+        return _row_instance(store, role, str(live.get("task_id") or ""))
+    return ""
+
+
 def _live_task_of(store: Any, role: str, instance: str) -> dict[str, Any]:
     """那个实例此刻在飞的台账号行（没有 ⇒ 空字典）。
 
@@ -1240,13 +1392,24 @@ def _live_task_of(store: Any, role: str, instance: str) -> dict[str, Any]:
 
 
 def _statement_registrar(store: Any, statement_id: str) -> dict[str, Any]:
-    """这条命题是谁登记的：`statements.created_by` 上的实例标签。
+    """这条命题是谁登记的：`statements.created_by` 上的实例级绝对编码。
 
-    「谁登记了这条命题，谁把它收录完整」是一个可复算的事实（`created_by` 是 B 的
-    写口落的），不是"谁醒着"那种推断。读不到实例标签（老行写的是 `secretary-B`
-    这种角色级值）⇒ 空串，由调用方退回角色地址。
+    「谁登记了这条命题，谁把它收录完整」是一个可复算的事实 —— 前提是那一格写的
+    是编码，而不是角色名。D6（R2）之后写侧（`secretary_statement._statement_from`）
+    写的就是名册项出生号（`identity.absolute_identity` 的 `instance_code`），角色级
+    那一份 actor 另存 `created_by_role`。
+
+    老行（`created_by="secretary-B"` / `"agent-B-B1"`，或空）⇒ 明确 `unknown`：
+    `instance` / `instance_code` 都是空串、`why` 里点名这是「判不了」，不拿角色名
+    兜底（拿角色桶当收件实例，等于把「谁登记」折成「B 里的谁都行」）。
+
+    返回 `{checked, instance, instance_code, address, created_by, created_by_role,
+    why}`：`instance` / `address` 是它此刻的收件地址（名册名，供
+    `Conductor.open_items_for` 用），`instance_code` 是身份。
     """
-    out: dict[str, Any] = {"checked": False, "instance": "", "created_by": "", "why": ""}
+    out: dict[str, Any] = {"checked": False, "instance": "", "instance_code": "",
+                           "address": "", "created_by": "", "created_by_role": "",
+                           "why": ""}
     sid = str(statement_id or "").strip()
     if store is None or not sid:
         out["why"] = "没有 store / 没有命题号 ⇒ 读不到登记实例"
@@ -1263,18 +1426,23 @@ def _statement_registrar(store: Any, statement_id: str) -> dict[str, Any]:
     out["checked"] = True
     created_by = str(row.get("created_by") or "").strip()
     out["created_by"] = created_by
+    out["created_by_role"] = str(row.get("created_by_role") or "").strip()
     if not created_by:
-        out["why"] = f"命题 {sid} 的 `created_by` 是空的 ⇒ 登记实例读不到"
+        out["why"] = (f"命题 {sid} 的 `created_by` 是空的 ⇒ 登记实例判不了（unknown）；"
+                      "不拿角色名兜底")
         return out
     from . import identity as _ID
 
-    got = _ID.split_actor(REGISTER_ROLE, created_by)
-    if not got.get("instance"):
-        out["why"] = (f"命题 {sid} 的登记者是 {created_by!r}（角色级）⇒ 没有实例标签"
-                      "（不拿角色桶当收件实例）")
+    if not _ID.looks_like_instance_code(created_by):
+        out["why"] = (f"命题 {sid} 的 `created_by={created_by!r}` 不是实例级绝对编码"
+                      "（老行 / 角色级 / actor 名）⇒ 收件实例判不了（unknown）；"
+                      "不拿角色名兜底")
         return out
-    out["instance"] = str(got["instance"])
-    out["why"] = f"命题 {sid} 由 {created_by} 登记 ⇒ 收件实例 {out['instance']}"
+    code = created_by
+    label = _instance_label_of_code(store, REGISTER_ROLE, code)
+    out.update(instance=label, instance_code=code, address=label,
+               why=(f"命题 {sid} 由实例码 {code} 登记 ⇒ 收件实例 "
+                    f"{label or '（地址此刻读不到，按角色地址）'}"))
     return out
 
 
@@ -1285,8 +1453,8 @@ def recipient_reading(store: Any, role: str, *, statement_id: str = "",
     地址只从三处读，按优先级：
 
     1. 调用方点名的 `owner_instance` / `owner`（`owner` 的实例标签按 `identity` 读）；
-    2. 收录义务：这条命题的登记实例（`statements.created_by`，见
-       :func:`_statement_registrar`）—— "谁登记，谁收录完整"；
+    2. 收录义务：这条命题的登记实例（`statements.created_by` 的实例级绝对编码，
+       见 :func:`_statement_registrar`）—— "谁登记，谁收录完整"；
     3. 都没有 ⇒ 空串 = 角色地址（该角色的任一实例都能领，见
        `Conductor.open_items_for`）。
 
@@ -1294,11 +1462,14 @@ def recipient_reading(store: Any, role: str, *, statement_id: str = "",
     开始"）都是在猜"哪一趟"，现在整段删除：查不出收件实例就记角色地址，由板项行
     自己带着这个事实（`Task.instance`）等它该等的人。
 
-    返回 `{checked, role, instance, task_id, source, why}`；`task_id` 只在那个实例
-    此刻在飞时非空（终态行不当地址）。
+    返回 `{checked, role, instance, instance_code, address, task_id, source, why}`：
+    `instance` / `address` 是收件地址（名册名，板项行 `Task.instance` 用的就是它），
+    `instance_code` 是身份（实例级绝对编码）；`task_id` 只在那一趟此刻在飞时非空
+    （终态行不当地址）。
     """
     out: dict[str, Any] = {"checked": False, "role": str(role or ""), "instance": "",
-                           "task_id": "", "source": "", "why": ""}
+                           "instance_code": "", "address": "", "task_id": "",
+                           "source": "", "why": ""}
     instance = str(owner_instance or "").strip()
     source = "caller_instance" if instance else ""
     tid = str(owner or "").strip()
@@ -1313,20 +1484,38 @@ def recipient_reading(store: Any, role: str, *, statement_id: str = "",
         got = _statement_registrar(store, str(statement_id))
         if not got.get("checked"):
             out["why"] = str(got.get("why") or "登记实例没查成")
+        out["instance_code"] = str(got.get("instance_code") or "")
         instance = str(got.get("instance") or "")
-        if instance:
+        if out["instance_code"] or instance:
             source = "statements.created_by"
+        elif str(got.get("why") or ""):
+            out["why"] = str(got.get("why") or "")
     out["checked"] = True
-    if not instance:
+    if not instance and not out["instance_code"]:
         out["source"] = "role"
         out["why"] = (out["why"] + "；" if out["why"] else "") + (
             "没有可判定的收件实例 ⇒ 这一条按角色地址落在板上"
             "（不按「唯一在飞 / 最近开始」挑一趟）")
         return out
-    live = _live_task_of(store, str(role or ""), instance)
+    live: dict[str, Any] = {}
+    if out["instance_code"]:
+        live = _live_row_of_code(store, str(role or ""), out["instance_code"])
+    if not live and instance:
+        live = _live_task_of(store, str(role or ""), instance)
+    if not out["instance_code"] and tid:
+        # 调用方点名的是台账号：它的实例码可以现读（那一趟可能就是实例的某一次 summon）
+        out["instance_code"] = _row_instance_code(store, str(role or ""), tid)
+    if not out["instance_code"] and live:
+        out["instance_code"] = _row_instance_code(
+            store, str(role or ""), str(live.get("task_id") or ""))
+    if not instance and live:
+        # 编码读到了、地址这一格没读到：拿在飞那一趟的标签补上（那是它此刻的 bind）。
+        instance = _row_instance(store, str(role or ""), str(live.get("task_id") or ""))
     out.update(instance=instance, task_id=str(live.get("task_id") or ""),
-               source=source or "explicit",
-               why=(f"收件实例 {instance}（来源 {source or 'explicit'}）"
+               address=instance, source=source or "explicit",
+               why=(f"收件实例 {instance or out['instance_code']}"
+                    f"（实例码 {out['instance_code'] or 'unknown'}，"
+                    f"来源 {source or 'explicit'}）"
                     + (f"，此刻在飞 {live.get('task_id')}" if live else
                        "，此刻没有在飞的台账号（义务等它下一次起跑）")))
     return out
@@ -1384,6 +1573,7 @@ def _registrar_task_text(*, key: str, label: str, manuscript: str, sha: str,
 def _wake_registrar(*, store: Any, conductor: Any, key: str, label: str,
                     manuscript: str = "", sha: str = "", at: str = "",
                     owner: str = "", owner_instance: str = "",
+                    owner_instance_code: str = "",
                     opened_under: str = "", item_id: str = "") -> dict[str, Any]:
     """「签落地 ⇒ 把义务投给它的收件实例」这一步落成盘上的事实（幂等，永不抛）。
 
@@ -1393,7 +1583,7 @@ def _wake_registrar(*, store: Any, conductor: Any, key: str, label: str,
     只有最近开始的那个能收到。现在地址是显式的：`owner_instance` 由调用方
     （`recipient_reading`）给出，这一格只做投递，不做选择。
 
-    六档（每档都是读数，不折平）：
+    七档（每档都是读数，不折平）：
 
     - `already`：这个键已经有召唤行 ⇒ 不重复召唤（重放 / 重复投递落在这一档）；
     - `running`：收件实例那一刻在飞 ⇒ 板项落在它名下，它下一拍自己读到；
@@ -1401,6 +1591,9 @@ def _wake_registrar(*, store: Any, conductor: Any, key: str, label: str,
       既有唯一带"已销号 / 在飞"双闸的唤醒口）；没接执行侧时停在 `attached`；
     - `addressed`：实例地址已知、而它这一刻没有在飞的台账号 ⇒ 不新召、也不拿别的
       B 顶；义务按实例地址留在板上，等它下一次起跑（`Conductor.open_items_for` 读得到）；
+    - `retired` / `retired_unknown`（D6 / R6 的「为什么没叫」读数）：收件实例的销号
+      名单说它已销号（不再叫 —— "彻底没有了"），或那一格读不全（fail-closed，交人看）。
+      这两档不把项改投给别人：义务仍按实例地址留在板上，等人决定；
     - `role_addressed`：地址只到角色（没有任何可判定的收件实例）⇒ 有 B 的台账号时
       不挑一趟：板项按角色地址留在板上，该角色任一实例都能领；
     - `summoned`：一个 B 都没有过 ⇒ 新召一趟（`summon_begin` + `start_summon`，
@@ -1409,6 +1602,7 @@ def _wake_registrar(*, store: Any, conductor: Any, key: str, label: str,
     """
     out: dict[str, Any] = {"checked": False, "state": "", "task_id": "", "at": "",
                            "key": str(key or ""), "instance": str(owner_instance or ""),
+                           "instance_code": str(owner_instance_code or ""),
                            "reason": ""}
     if conductor is None:
         out.update(state="skipped",
@@ -1424,13 +1618,66 @@ def _wake_registrar(*, store: Any, conductor: Any, key: str, label: str,
                            f"{seen.get('started_at')}）⇒ 不重复召唤"))
         return out
     # ---- ② 地址是实例 ⇒ 定向投递（不查别的实例） ---------------------------
-    if str(owner_instance or ""):
-        tid = str(owner or "").strip() or str(
-            _live_task_of(store, REGISTER_ROLE, str(owner_instance)).get("task_id") or "")
+    if str(owner_instance or "") or str(owner_instance_code or ""):
+        tid = str(owner or "").strip()
+        if not tid and str(owner_instance_code or ""):
+            tid = str(_live_row_of_code(
+                store, REGISTER_ROLE, str(owner_instance_code)).get("task_id") or "")
+        if not tid and str(owner_instance or ""):
+            tid = str(_live_task_of(
+                store, REGISTER_ROLE, str(owner_instance)).get("task_id") or "")
         if not tid:
-            out.update(state="addressed",
-                       reason=(f"收件实例 {owner_instance} 此刻没有在飞的台账号 ⇒ 不新召、"
-                               "也不拿别的 B 顶：义务按实例地址留在板上，它下一次起跑时收到"))
+            # D6 / R6：没叫起来也要说清为什么 —— 先读销号名单（它是不是已经没有了），
+            # 再才是"静默但还在册、等它下一次起跑"。两档的下一步不一样。
+            verdict = "unknown"
+            try:
+                verdict = str(conductor.retired_verdict(
+                    str(owner_instance_code or ""),
+                    name=str(owner_instance or "")) or "unknown")
+            except Exception:  # noqa: BLE001 —— 读不成按 fail-closed 的 unknown
+                verdict = "unknown"
+            if verdict == "retired":
+                out.update(state="retired",
+                           reason=(f"收件实例 {owner_instance or owner_instance_code} 已销号"
+                                   " ⇒ 叫不醒（彻底没有了；不拿别的 B 顶）：义务仍按"
+                                   "实例地址留在板上，由人决定要不要重新派"))
+                return out
+            if verdict == "unknown":
+                out.update(state="retired_unknown",
+                           reason=("收件实例的销号名单读不全（fail-closed）⇒ 不叫醒、"
+                                   "也不改投别人：义务仍按实例地址留在板上，交人看"))
+                return out
+            # 没在飞、也未销号 ⇒ 按实例编码「同号继续」叫它（D6 / R6：扫盘开出来的
+            # 义务也要真叫醒一次；叫不动的理由逐档落读数）。
+            wake_tid = str(owner_instance_code or "")
+            if not wake_tid:
+                out.update(state="addressed",
+                           reason=(f"收件实例 {owner_instance} 此刻没有在飞的台账号，"
+                                   "而这一档只拿得到名册名、拿不到实例码 ⇒ 不猜一个号去"
+                                   "叫（义务按实例地址留在板上，它下一次起跑时收到）"))
+                return out
+            try:
+                woke = dict(conductor.wake_on_lifeline(wake_tid) or {})
+            except Exception as exc:  # noqa: BLE001 —— 叫醒失败要如实回，不许带走投递
+                out.update(state="error", task_id=wake_tid,
+                           reason=f"叫醒那一笔抛了（{type(exc).__name__}: {exc}）")
+                return out
+            wake_reason = str(woke.get("reason") or "")
+            if woke.get("started"):
+                out.update(state="woken", task_id=wake_tid, at=str(at or ""),
+                           reason=(f"收件实例 {owner_instance or wake_tid} 静默未销号 ⇒ "
+                                   f"按实例码 {wake_tid} 同号继续叫醒"
+                                   f"（{wake_reason or '已起'}）"))
+                return out
+            if "执行侧" in wake_reason or "resume_runner" in wake_reason:
+                out.update(state="attached", task_id=wake_tid, at=str(at or ""),
+                           reason=(f"收件实例 {owner_instance or wake_tid} 静默未销号，"
+                                   f"但这一趟没有接执行侧（无 loop）⇒ 叫不动：{wake_reason}；"
+                                   "义务仍按实例地址留在板上"))
+                return out
+            out.update(state="skipped", task_id=wake_tid, at=str(at or ""),
+                       reason=(f"收件实例 {owner_instance or wake_tid} 没叫起来："
+                               f"{wake_reason or '没给理由'}；义务仍按实例地址留在板上"))
             return out
         if tid == str(opened_under or ""):
             # 板项刚刚就开在它名下 ⇒ `open_item` 的 `_ensure_consumer` 已经走过一遍
@@ -1546,7 +1793,8 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
                         manuscript: str = "", owner: str = "",
                         owner_instance: str = "", called_by: str = "V",
                         depth: int = 1, at: str = "", skip_gap: bool = False,
-                        wake: bool = False) -> dict[str, Any]:
+                        wake: bool = False,
+                        statement_id: str | None = None) -> dict[str, Any]:
     """开一条「必须收录」义务项（幂等；已清掉的不开，已收口的收口）。
 
     返回 `{"checked","state","key","item_id","owner","owner_known","reason","problems",
@@ -1558,8 +1806,20 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
     （`owner_known=False`，由 `registration_digest` 的 `unowned` 数出来，
     `board_view` 把这一条亮给主控去派）。
 
+    ## `statement_id`：这一条义务问的是哪一条命题（D6 / R3）
+
+    `label` 里的号可能是命题号（V 的在册路），也可能是稿号（未在册那一支 /
+    收工扫盘）。稿号与命题号 2026-11-13 起分家 ⇒ 扫盘路不许把 `label` 的号当
+    `statement_id` 传给 `recipient_reading`（那会读到同号的另一条命题的登记者，
+    指错人）。三态：
+
+    - 不给（`None`）：老口径 —— 用 `label` 里的号（V 在册路：那是命题号）；
+    - 给 `""`：调用方查过了，这一条义务没有可归的命题（未在册 / 稿没被任何命题
+      收下）⇒ 按角色地址，不猜；
+    - 给一个号：那是 `_manuscript_owner_row` 认出来的归属命题。
+
     `wake=True`（签落地那一刻，SGN1）：除了开项，还要有一条真能把 B 叫醒的动作
-    （`:func:`_wake_registrar` 的四档读数落在 `out["wake"]`）。为什么必须：改前只有一个
+    （`:func:`_wake_registrar` 的逐档读数落在 `out["wake"]`）。为什么必须：改前只有一个
     板项，而"没有 B 台账号"时它是无主的 —— 无主的项不进任何人的收件箱，
     `_ensure_consumer` 判"没有收件人 ⇒ 没有要跑的人"，于是 3 枚签落地、B 一次没醒
     （真机 `projects/lp-ball-5`，2026-11-17）。这一档在"一个 B 都没有"时新召一趟
@@ -1572,6 +1832,8 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
     out: dict[str, Any] = {"checked": False, "state": "", "key": "", "item_id": "",
                            "owner": str(owner or ""), "owner_instance": str(owner_instance or ""),
                            "owner_known": False, "owner_source": "",
+                           "owner_instance_code": "", "recipient_address": "",
+                           "recipient_state": "",
                            "owner_why": "", "reason": "", "problems": [], "wake": {}}
     sid = _label_parts(label)[0]
     sha = str(proof_sha or "").strip()
@@ -1579,6 +1841,8 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
         out.update(state="skipped",
                    reason="这一条没有命题号 / 没有被签正文的 sha ⇒ 做不出幂等键（不猜）")
         return out
+    rid = sid if statement_id is None else str(statement_id or "").strip()
+    out["statement_id"] = rid
     key = register_key(label, sha)
     out["key"] = key
     if skip_gap:
@@ -1626,11 +1890,18 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
         if wake:
             # 重放 / 重复投递落在这里：板项不重开；召唤那一侧按 `b-awake@` 键判
             # （`_wake_registrar` 的第一档：同键已有召唤行 ⇒ 不再召）。
+            # 老行（改前开的）正文里没有收件人两格 ⇒ 编码 unknown；不翻写正文，
+            # 只把已经知道的那一格（板项行 `instance`）当地址用。
+            _cells = recipient_cells_of(row.get("detail"))
+            out["recipient_instance_code"] = str(_cells.get("instance_code") or "")
+            out["recipient_address"] = str(out["owner_instance"] or "")
+            out["recipient_state"] = str(_cells.get("state") or "")
             out["wake"] = _wake_registrar(
                 store=store, conductor=conductor, key=register_wake_key(label, sha),
                 label=label, manuscript=str(manuscript or ""), sha=sha, at=at,
                 owner=str(out["owner"] or ""),
-                owner_instance=str(out["owner_instance"] or ""))
+                owner_instance=str(out["owner_instance"] or ""),
+                owner_instance_code=str(_cells.get("instance_code") or ""))
         return out
     if conductor is None:
         out.update(state="skipped",
@@ -1640,16 +1911,21 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
     # ---- 收件实例（K9）：显式地址，不挑 -------------------------------------
     #
     # 地址来源见 `recipient_reading`：调用方点名 > 这条命题的登记实例
-    # （`statements.created_by`）> 角色地址。改前那两段（"唯一在飞才认" /
-    # "≥2 取最近开始"）整段删除 —— 查不出收件实例就按角色地址落在板上，
-    # 由该角色的实例领取，不在多趟里挑一个。
-    rec = recipient_reading(store, REGISTER_ROLE, statement_id=sid,
+    # （`statements.created_by` 的实例级绝对编码）> 角色地址。改前那两段
+    # （"唯一在飞才认" / "≥2 取最近开始"）整段删除 —— 查不出收件实例就按角色地址
+    # 落在板上，由该角色的实例领取，不在多趟里挑一个。
+    #
+    # `rid` 是命题号，不是 `label` 里的号（D6 / R3）：扫盘的 label 是稿号，
+    # 拿它当命题号会读到同号另一条命题的登记者（指错人）。
+    rec = recipient_reading(store, REGISTER_ROLE, statement_id=rid,
                             owner=str(out["owner"] or ""),
                             owner_instance=owner_instance)
     out["owner"] = str(rec.get("task_id") or "")
     out["owner_instance"] = str(rec.get("instance") or "")
     out["owner_known"] = bool(out["owner_instance"])
     out["owner_source"] = str(rec.get("source") or "")
+    out["owner_instance_code"] = str(rec.get("instance_code") or "")
+    out["recipient_address"] = str(rec.get("address") or out["owner_instance"] or "")
     # 「负责人记 unknown」是读数、不是失败：它不进 `problems`（那会让收工读数把
     # "没有收件实例"报成"这一条没办成"），由 `registration_digest` 的 `unowned` 数出来。
     out["owner_why"] = str(rec.get("why") or "")
@@ -1661,10 +1937,13 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
         item_depth = 1
     summary, body = _register_body(
         label=label,
-        detail={"statement_id": sid, "proof_sha256": sha,
+        detail={"statement_id": rid or sid, "proof_sha256": sha,
                 "manuscript": str(manuscript or ""),
                 "reviewed_why": str(gap.get("reviewed_why") or "")},
-        manuscript=manuscript, at=at)
+        manuscript=manuscript, at=at,
+        recipient_instance_code=str(out["owner_instance_code"] or ""),
+        recipient_address=str(out["owner_instance"] or ""))
+    out["recipient_state"] = str(recipient_cells_of(body).get("state") or "")
     try:
         item_id = conductor.open_item(
             kind="notice", role=REGISTER_ROLE, expects="work", action="notice",
@@ -1691,23 +1970,35 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
             label=label, manuscript=str(manuscript or ""), sha=sha, at=at,
             owner=str(out["owner"] or ""),
             owner_instance=str(out["owner_instance"] or ""),
+            owner_instance_code=str(out["owner_instance_code"] or ""),
             opened_under=str(out["owner"] or ""), item_id=str(item_id))
     return out
 
 
 def sweep_registrations(*, store: Any, root: str | Path, limit: int = 50,
-                        at: str = "") -> dict[str, Any]:
+                        at: str = "", wake: bool = True) -> dict[str, Any]:
     """扫一遍 `reports/{f,b}-proof-*.md`：带成立的签而没入库 ⇒ 逐份开义务（幂等）。
 
     为什么还要扫盘（签发那一刻已经会开一条）：义务不能只依赖"签发那一路跑到了"——
     病根正是"没有任何东西把这件事摆到 B 面前"。这一趟是收工前的看门：谁漏开、
     谁在签发之后才改的稿，都在这里被数一遍。判据只认手上这份稿：`manuscript_sign_standing`
     说 signed 才算（负判 / stale / 没块 ⇒ 不是这一档的事）。
+
+    ## D6 的两处（R3 / R6）
+
+    - R3：`label` 里的号是稿号。这一趟先按 `_manuscript_owner_row` 把
+      「稿号 → 归属命题」认出来，再把命题号交给 `ensure_registration`
+      （`statement_id=`）。认不出归属 ⇒ 传空串（按角色地址），绝不把稿号当
+      命题号传进去 —— 那会读到同号另一条命题的登记者，指错人。
+    - R6：`wake=True`（缺省）—— 扫盘开出来的义务也走 `_wake_registrar`：
+      有收件实例就叫醒它（在飞 ⇒ 下一拍读到；静默 ⇒ 同号继续；已销号 ⇒ 记
+      `retired`，不满世界乱叫）；叫不动时逐条在 `out["wake"]` 里给"为什么没叫"。
+      改前这一趟不传 `wake`，于是 `b-awake@` 行 0 条：义务开在空场里，没人被叫。
     """
     out: dict[str, Any] = {"checked": False, "scanned": 0, "signed": 0,
                            "opened": [], "existing": [], "closed": [],
                            "cleared": [], "expired": [], "skipped": [],
-                           "problems": [], "reason": ""}
+                           "wake": [], "problems": [], "reason": ""}
     from . import verifications as _VR
     from . import vsigns as _VS
 
@@ -1755,10 +2046,25 @@ def sweep_registrations(*, store: Any, root: str | Path, limit: int = 50,
         out["signed"] += 1
         sha = str(block.get("proof_sha256") or "")
         label = f"{sid}#p{_VR.as_proof_no(_VS.manuscript_proof_no_of(rel)) or 1}"
+        # R3：稿号 ≠ 命题号。先认「这一份稿收进了哪一行」，只把命题号交给
+        # `ensure_registration`；认不出 ⇒ 空串（按角色地址），不拿稿号顶。
+        owner_row = _manuscript_owner_row(store=store, rel=rel, manuscript_id=sid)
+        stmt_id = str(owner_row.get("stmt_id") or "") if owner_row.get("found") else ""
         got = ensure_registration(store=store, root=root, label=label, proof_sha=sha,
                                   manuscript=rel, called_by="obligations.sweep",
-                                  at=str(block.get("at") or at or ""))
+                                  at=str(block.get("at") or at or ""),
+                                  statement_id=stmt_id, wake=bool(wake))
         out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        wake_reading = dict(got.get("wake") or {})
+        if wake_reading:
+            out["wake"].append({
+                "path": rel,
+                "item_id": str(got.get("item_id") or ""),
+                "statement_id": stmt_id,
+                "state": str(wake_reading.get("state") or ""),
+                "task_id": str(wake_reading.get("task_id") or ""),
+                "reason": str(wake_reading.get("reason") or ""),
+            })
         state = str(got.get("state") or "")
         if state == "opened":
             out["opened"].append(str(got.get("item_id") or ""))
@@ -1775,6 +2081,9 @@ def sweep_registrations(*, store: Any, root: str | Path, limit: int = 50,
                      f"新开 {len(out['opened'])} 条、已在板上 {len(out['existing'])} 条、"
                      f"顺手收口 {len(out['closed']) + len(out['cleared'])} 条、"
                      f"作废 {len(out['expired'])} 条、跳过 {len(out['skipped'])} 条"
+                     + (f"；叫醒/投递读数 {len(out['wake'])} 条"
+                        f"（没叫起来的那几档逐条带理由）" if out["wake"] else
+                        "；这一趟没有产生叫醒读数")
                      + (f"；{len(out['problems'])} 条没办成" if out["problems"] else ""))
     return out
 
@@ -1930,8 +2239,16 @@ def registration_digest(root: str | Path, store: Any = None) -> dict[str, Any]:
     而"按实例地址投递"/"按角色地址留在板上"这两档不落 `b-awake@` 行 —— 只给
     `summoned` 时，真机 lp-ball-15 的"4 条义务 / 0 条召唤"会被读成"叫醒缺读数"。
     判据在 :func:`wake_state_of`（唯一一处）。
+
+    ## D6 / R1：`unknown` 与 `unowned` 是两件事
+
+    `unowned` 只数查过了、两轴都空的项；改前开的义务正文里从来没有收件人两格
+    （实例码 / 地址），那几格是「没记」，不是「查过了没有」 ⇒ 进 `unknown`（逐行
+    `recipient_state="unknown"`），不进 `unowned`。把两者折平就是 D6 要治的那句
+    「7 条 = 没人收」—— 它其实只是「没人写」。判据在 :func:`recipient_cells_of`。
     """
-    out: dict[str, Any] = {"checked": False, "open": 0, "unowned": 0, "summoned": 0,
+    out: dict[str, Any] = {"checked": False, "open": 0, "unowned": 0, "unknown": 0,
+                           "summoned": 0,
                            "instance_addressed": 0, "role_addressed": 0,
                            "rows": [], "problems": [], "reason": ""}
     conductor = _conductor(store)
@@ -1958,8 +2275,12 @@ def registration_digest(root: str | Path, store: Any = None) -> dict[str, Any]:
         wake = wakes.get(register_wake_key(f"{sid}#p1", sha)) or {}
         wake_state = wake_state_of(row, wake)
         out["open"] += 1
-        if not owner and not instance:
+        cells = recipient_cells_of(row.get("detail"))
+        if cells.get("state") == "unowned" and not owner and not instance:
             out["unowned"] += 1
+        elif cells.get("state") == "unknown" and not owner and not instance:
+            # 改前开的义务：正文里从来没有收件人两格 ⇒ 「判不了」，不是「没人收」。
+            out["unknown"] += 1
         if wake_state == "summoned":
             out["summoned"] += 1
         elif wake_state == "instance_addressed":
@@ -1970,6 +2291,9 @@ def registration_digest(root: str | Path, store: Any = None) -> dict[str, Any]:
                             "key": key,
                             "owner": owner or "unknown",
                             "owner_instance": instance,
+                            "recipient_instance_code": str(cells.get("instance_code") or ""),
+                            "recipient_address": str(cells.get("address") or ""),
+                            "recipient_state": str(cells.get("state") or ""),
                             "item_state": str(row.get("item_state") or ""),
                             "role": str(row.get("role") or ""),
                             "wake": str(wake.get("task_id") or ""),
@@ -1979,6 +2303,9 @@ def registration_digest(root: str | Path, store: Any = None) -> dict[str, Any]:
     out["reason"] = (f"板上开着 {out['open']} 条收录义务"
                      + (f"（其中 {out['unowned']} 条负责人 unknown，等主控派人）"
                         if out["unowned"] else "")
+                     + (f"（另 {out['unknown']} 条收件人判不了：改前开的项，正文里没有"
+                        "实例码 / 地址两格 —— 这是 unknown，不是「没人收」）"
+                        if out["unknown"] else "")
                      + (f"；其中 {out['summoned']} 条已经召唤过 B" if out["summoned"] else "")
                      + (f"；{out['instance_addressed'] + out['role_addressed']} 条按地址"
                         "留在板上（不落召唤行，不是没叫醒）"

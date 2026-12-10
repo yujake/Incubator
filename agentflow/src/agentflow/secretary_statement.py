@@ -357,6 +357,51 @@ class StatementMixin:
                        reason=f"落盘没成（{message}）⇒ 这一笔按'没写成'读")
             return out
 
+    def _writer_identity_cells(self) -> dict[str, Any]:
+        """这一笔登记要写进 `statements` 的「写者两格」：身份（实例级绝对编码）+ 角色级。
+
+        FC-27：业主已批准（"逐个已知缺陷派人修"）；noai_gate 仍报
+        required_approvals=2，本次只满足 1/2（业主 1 名）。
+
+        ## 缺陷 D6 / R2（2026-12-10 取证）
+
+        `created_by` 改前写死 `secretary-<角色>`（本文件 `_statement_from` 那一行）：
+        全仓 60 个工作区 5142 行 `statements` 里实例级 0 行 ⇒ `obligations.
+        _statement_registrar` 那一档永远是空串，「谁登记，谁收录完整」在盘上不成立。
+        旧修法（2026-12-05）把它换成 `agent-B-<实例>`（actor 名）只是把"读不出"换成了
+        "读得出一个会重名的名字" —— 两个父各自名下的第二个 B 都叫 `B2`。
+
+        现在两格分开：
+
+        - `created_by` = 实例级绝对编码（名册项出生号，`identity.absolute_identity`
+          的 `code`；出生即定、跨 summon / 唤醒不变）；
+        - `created_by_role` = 角色级 actor（`secretary-<角色>`，改前那一格的值原样
+          留在这里，老读者要看"谁的角色写的"仍读得到）。
+
+        读不出编码（没有绑定台账号 / 没有 store / 名册里没有它）⇒ `created_by` 空串，
+        由 `transaction.actor` 记"哪一趟写的"（记录格）；读侧一律 unknown，不拿
+        角色名兜底（`obligations._statement_registrar`）。
+        """
+        from . import identity as _ID
+
+        out: dict[str, Any] = {"checked": False, "instance_code": "",
+                               "role_actor": f"secretary-{self.role}", "why": ""}
+        store = getattr(self, "store", None)
+        task_id = str(getattr(self, "task_id", "") or "")
+        if store is None or not task_id:
+            out["why"] = ("这一名秘书没有绑定台账号 / 没有 store ⇒ 实例级绝对编码没查成"
+                          "（created_by 留空 = unknown；不拿角色名兜底）")
+            return out
+        try:
+            got = _ID.absolute_identity(store, self.role, task_id=task_id)
+        except Exception as exc:  # noqa: BLE001 —— 读不成只是少一格身份，不许带走这一笔
+            out["why"] = f"实例级绝对编码读不成（{type(exc).__name__}: {exc}）"
+            return out
+        out.update(checked=bool(got.get("checked")),
+                   instance_code=str(got.get("code") or ""),
+                   why=str(got.get("why") or ""))
+        return out
+
     def _statement_from(self, body: Mapping[str, Any], *, full: str, kind: str,
                         stmt_id: str) -> Any:
         """按白名单把载荷拼成 `Statement`（未知键不进库：它多半是拼错的字段名）。"""
@@ -430,7 +475,12 @@ class StatementMixin:
             # 判据见 `_complete_statement_bits`。
             bits=_complete_statement_bits(body, kind=kind, origin=origin),
             created_at=S.now_iso(),
-            created_by=f"secretary-{self.role}")
+            # FC-27：业主已批准（"逐个已知缺陷派人修"）；noai_gate 仍报
+            # required_approvals=2，本次只满足 1/2（业主 1 名）。
+            # D6 / R2：这一格写实例级绝对编码（名册项出生号），不写角色名 /
+            # actor 名；角色级那一份另存 `created_by_role`（`_record_statement_tx`
+            # 落盘时写）。读不出编码 ⇒ 空串 = unknown，不拿角色名兜底。
+            created_by=str(self._writer_identity_cells().get("instance_code") or ""))
 
 
 #: 谁可以交命题内容给这一条路径（写入侧是 B 的活，别的人交 ⇒ 受控拒绝）。

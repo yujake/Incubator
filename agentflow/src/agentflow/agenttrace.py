@@ -355,11 +355,13 @@ def _refusals(records: Sequence[Mapping[str, Any]], steps: Mapping[str, Any],
 
 
 def _signs_row(row: Mapping[str, Any], *, task_id: str, role: str,
-               started_at: str, ended_at: str) -> bool:
+               started_at: str, ended_at: str, instance_code: str = "") -> bool:
     """这一行算不算本实例署名的产出。
 
     三种署名形态（都要求"对得上"，不做模糊匹配）：
-    - `created_by` 就是台账号（最强的一种，写者明确署了实例号）；
+    - `created_by` 就是实例级绝对编码（D6 / R2 之后 `statements.created_by` 的
+      写格：名册项出生号，跨 summon 不变 —— 最强的一种，写者明确署了实例身份）；
+    - `created_by` 就是这一趟的台账号（记录格，直调 / 老行）；
     - `created_by` 是 `role` 或 `agent-<role>` / `secretary-<role>` 这种带角色后缀
       的名字，且 `created_at` 落在这一趟的时间窗里（老写者只署角色）；
     - 时间窗读不出来时不看时间（只认角色署名）—— 这是"看不准"的那一档，
@@ -368,6 +370,8 @@ def _signs_row(row: Mapping[str, Any], *, task_id: str, role: str,
     who = str(row.get("created_by") or "")
     if not who:
         return False
+    if instance_code and who == str(instance_code):
+        return True
     if task_id and who == task_id:
         return True
     if not role:
@@ -388,6 +392,18 @@ def _products(store: Any, row: Mapping[str, Any]) -> dict[str, Any]:
     role = _role_of(row)
     started_at = str(row.get("started_at") or "")
     ended_at = str(row.get("ended_at") or "")
+    # D6 / R2：`statements.created_by` 写的是实例级绝对编码（不是这一趟的台账号，
+    # 也不是角色名）⇒ 产物署名要按编码认，否则同一实例的第二趟之后会把自家产出
+    # 读成"没有产出"（静默少算，没有任何读数会报）。
+    instance_code = ""
+    if store is not None and role:
+        try:
+            from . import identity as _ID
+
+            instance_code = str(_ID.absolute_identity(
+                store, role, task_id=task_id).get("code") or "")
+        except Exception:  # noqa: BLE001 —— 读不成只是少认一种署名形态
+            instance_code = ""
     tables: dict[str, Any] = {}
     total = 0
     checked_all = True
@@ -404,7 +420,7 @@ def _products(store: Any, row: Mapping[str, Any]) -> dict[str, Any]:
         hits = [
             str(r.get(id_field) or "") for r in rows
             if _signs_row(r, task_id=task_id, role=role, started_at=started_at,
-                          ended_at=ended_at)
+                          ended_at=ended_at, instance_code=instance_code)
         ]
         reading.update(checked=True, count=len(hits), ids=sorted(h for h in hits if h))
         total += len(hits)

@@ -1409,7 +1409,7 @@ export interface RosterCoverage {
   unrostered: number | null;
 }
 
-/** 出处：obligations_face() 的 families[] —— 一族义务（b-register / v-resubmit / b-awake / d-handoff）的计数。`prefix` 逐字来自 `obligations` 的四个常量；`unowned` 是「父台账号与收件实例都空」的那些（没人收）；`summoned` 只对 b-register 有意义（`d-handoff` 没有召唤行，恒为 0）。`tri` / `reason` 是这一族自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）。 */
+/** 出处：obligations_face() 的 families[] —— 一族义务（b-register / v-resubmit / b-awake / d-handoff）的计数。`prefix` 逐字来自 `obligations` 的四个常量；`unowned` 是「父台账号与收件实例都空、且义务正文的收件人两格写着没有可判定的实例」的那些（没人收）；`unknown` 是同一条件下、而正文里没有那两格的老项（判不了 —— 不是「没人收」）；`summoned` 只对 b-register 有意义（`d-handoff` 没有召唤行，恒为 0）。`tri` / `reason` 是这一族自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）。 */
 export interface ObligationFamily {
   name: string;
   role: string;
@@ -1417,19 +1417,22 @@ export interface ObligationFamily {
   prefix: string;
   open: number;
   unowned: number;
+  unknown: number;
   summoned: number;
   instances: string[];
   tri: Tri;
   reason: string;
 }
 
-/** 出处：obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / 项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列（`obligations.recipient_reading` 的落点）；`addressed` 是 instance / parent / unowned 三档。 */
+/** 出处：obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / 项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列（`obligations.recipient_reading` 的落点；正文里有实例码时退回那一格）；`recipient_instance_code` / `recipient_address` 是义务正文里的收件人两格（身份 / 地址，D6 之后新开的项才有）；`addressed` 是 instance / parent / unowned / unknown 四档（`unknown` = 改前开的项，正文里没有收件人两格）。 */
 export interface ObligationRow {
   task_id: string;
   key: string;
   family: string;
   role: string;
   recipient_instance: string;
+  recipient_instance_code: string;
+  recipient_address: string;
   parent_task_id: string;
   item_state: string;
   item_close: string;

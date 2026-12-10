@@ -218,15 +218,22 @@ class ConceptMixin:
                 sign = dict(_VS.sign_reading(
                     (getattr(self.store, "root", "") or ""), statement_id=sid,
                     proof_text=str(proof_text), proof_no=1, store=self.store))
+            # D6 / R2：概念行同样是 `statements` 的行 —— 写者身份也按同一把尺写
+            # （`created_by` = 实例级绝对编码；`created_by_role` = 角色级 actor）。
+            # 读不出编码 ⇒ 退回 actor（记录格），读侧仍判 unknown，不拿角色名兜底。
+            cells = self._writer_identity_cells()
             data = CR.concept_statement(stmt_id=sid, label=name, definition=full,
                                         aliases=alias_list, source_lit_id=lit,
-                                        doc_id=doc_id, actor=self.write_actor,
+                                        doc_id=doc_id,
+                                        actor=(str(cells.get("instance_code") or "")
+                                               or self.write_actor),
                                         origin=origin, self_authored=self_authored,
                                         page_range=page_range,
                                         # 概念行不新写第二份判据：有没有签由上面那一读
                                         # 决定，构造口只按 `sign.state` 留 / 清。
                                         proof_text=proof_text, sign=sign
                                         ).to_dict()
+            data["created_by_role"] = str(cells.get("role_actor") or "")
             data["bits"] = self._concept_bits(
                 origin=str(data.get("origin") or ""), source_lit_id=lit,
                 proof_text=str(data.get("proof_text") or ""), sign=sign)

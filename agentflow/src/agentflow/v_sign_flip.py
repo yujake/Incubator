@@ -488,7 +488,8 @@ def _registration_after_vsign(*, store: Any, root: Any, vsign: Mapping[str, Any]
 def _registration_after_sign(*, store: Any, root: Any, statement_id: str, proof_no: int,
                              sha: str, manuscript: str, at: str = "",
                              skip_gap: bool = False,
-                             wake: bool = False) -> dict[str, Any]:
+                             wake: bool = False,
+                             recipient_statement_id: str | None = None) -> dict[str, Any]:
     """签发（签块落成）之后：给 B 开一条「必须收录」义务（缺陷 B；永不抛）。
 
     为什么在这里（业主 2026-11-05）：87 的现场是"签了但没人收录"——
@@ -518,6 +519,11 @@ def _registration_after_sign(*, store: Any, root: Any, statement_id: str, proof_
     :func:`_registration_after_vsign`）；生产两处（`land_sign_without_ledger` /
     `sign_statement`）与未在册那一支（:func:`registration_after_unregistered_sign`）
     都传 `True`。
+
+    `recipient_statement_id`（D6 / R3）：`label` 里的号交给 `ensure_registration`
+    当幂等键（它是"这一条义务是哪一份稿/哪一条命题"的键，未在册那一支是稿号）；
+    而 `recipient_reading` 问的是"哪一条命题的登记实例" —— 两者不是一回事。
+    给了这一格就按它读收件人（不传 ⇒ 老口径：`label` 的号就是命题号）。
     """
     from . import obligations as _OBL
 
@@ -540,7 +546,8 @@ def _registration_after_sign(*, store: Any, root: Any, statement_id: str, proof_
         got = _OBL.ensure_registration(store=store, root=root, label=label,
                                        proof_sha=str(sha or ""), manuscript=rel,
                                        called_by="V", at=str(at or ""),
-                                       skip_gap=bool(skip_gap), wake=bool(wake))
+                                       skip_gap=bool(skip_gap), wake=bool(wake),
+                                       statement_id=recipient_statement_id)
     except Exception as exc:  # noqa: BLE001 —— 开义务失败不许带走这一签
         out.update(code="registration_raised",
                    reason=(f"开「必须收录」义务那一笔抛了（{type(exc).__name__}: {exc}）"
@@ -599,10 +606,17 @@ def registration_after_unregistered_sign(*, store: Any, root: Any, manuscript: s
                    reason=f"`{rel}` 是历史档（tier≠family）⇒ 不可收录")
         return out
     no = as_proof_no(_VS.manuscript_proof_no_of(rel)) or 1
+    # D6 / R3：这一支的 `sid` 是稿号，不是命题号。收件人这一格先按稿反查
+    # 「哪一条在册命题收下了它」；查不到 ⇒ 传空串（按角色地址），绝不把稿号
+    # 当命题号交下去（那会读到同号另一条命题的登记者，指错人）。
+    owner = _OBL.registration_statement_of(store=store, rel=rel, manuscript_id=sid)
     return _registration_after_sign(store=store, root=root, statement_id=sid,
                                     proof_no=int(no), sha=str(sha or ""),
                                     manuscript=rel, at=str(at or ""),
-                                    skip_gap=True, wake=True)
+                                    skip_gap=True, wake=True,
+                                    recipient_statement_id=(
+                                        owner["statement_id"]
+                                        if owner.get("found") else ""))
 
 
 def _vsigns_write_after_flip(store: Any, *, row: Mapping[str, Any], ledger: Path,
