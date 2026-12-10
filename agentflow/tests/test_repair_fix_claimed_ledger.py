@@ -160,15 +160,23 @@ def test_c_dry_run_writes_zero_bytes(tmp_path: pathlib.Path) -> None:
 
 
 def test_d_a_clean_workspace_reports_nothing_to_do(tmp_path: pathlib.Path) -> None:
-    """d：pending 台账里没有已认领的行 ⇒ 如实报 `nothing_to_do`（不是失败）。"""
+    """d：pending 台账里没有已认领的行 ⇒ 如实报 `nothing_to_do`（不是失败）。
+
+    抬头那一行也要钉：`nothing_to_do` 即使带 `--apply` 也是零写盘，不许印成「已写盘」。
+    """
+    from agentflow import claimledgerrepair as CLR
+
     st = _ws(tmp_path)
-    got = repair_claimed_ledger(st.root, st, apply=False)
+    got = repair_claimed_ledger(st.root, st, apply=True)
     assert got.get("checked") is True, got
     assert got.get("state") == "nothing_to_do", got
     assert int(got.get("claimed_groups") or 0) == 0, got
     assert int(got.get("would_write") or 0) == 0, got
     assert str(got.get("why") or ""), "nothing_to_do 必须带一句理由（不是空读数）"
     assert not (pathlib.Path(st.root) / REPAIR_LEDGER).exists()
+    lines = CLR.repair_claimed_ledger_lines(got)
+    assert "已写盘" not in lines[0], f"零写盘的那一档印成了「已写盘」：{lines[0]}"
+    assert "没有可补的" in lines[0], lines[0]
 
 
 # ------------------------------------------------------------------ e 命令签名

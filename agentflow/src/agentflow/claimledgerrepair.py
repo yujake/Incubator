@@ -363,13 +363,21 @@ def repair_claimed_ledger(root: Any, store: Any, *, apply: bool = False,
 
 
 def repair_claimed_ledger_lines(out: Mapping[str, Any]) -> list[str]:
-    """`repair --fix-claimed-ledger` 的人读读数（判定全在 :func:`repair_claimed_ledger`）。"""
+    """`repair --fix-claimed-ledger` 的人读读数（判定全在 :func:`repair_claimed_ledger`）。
+
+    抬头按三态给，不许把「没有可补的」印成「已写盘」：`nothing_to_do` 这一档即使带了
+    `--apply` 也是一个字节都没写（没有任何组需要补），照 `applied` 的抬头印会让读的人
+    以为这一趟动过盘 —— 三态纪律在这一行上同样成立。
+    """
     if not out.get("checked"):
         return ["[fix-claimed-ledger] 没查成（一个字节都没写）："] + [
             f"  - {one}" for one in (out.get("problems") or [])] + [
             f"  - {out.get('why') or '（没有理由）'}"]
-    head = ("[fix-claimed-ledger] 已写盘" if out.get("apply")
-            else "[fix-claimed-ledger] 试运行（没有写盘）")
+    if str(out.get("state") or "") == "nothing_to_do":
+        head = "[fix-claimed-ledger] 查成了：没有可补的（一个字节都没写）"
+    else:
+        head = ("[fix-claimed-ledger] 已写盘" if out.get("apply")
+                else "[fix-claimed-ledger] 试运行（没有写盘）")
     lines = [f"{head}：pending 台账 {out.get('pending_rows', 0)} 行，已认领 "
              f"{out.get('claimed_groups', 0)} 组，编号台账已有覆盖行 "
              f"{out.get('covered', 0)} 组；"
