@@ -1,7 +1,7 @@
 """判据：system 提示词的前缀稳定性 + 缓存读数进 run 记录（2026-10-19）。
 ## 这一组守什么（以及为什么现在才有）
 上游的前缀缓存（`usage.prompt_cache_hit_tokens`）只有在前缀逐字节相同时才命中。框架里 system 提示词是每一段对话的前缀，而它每一步都重算：
-agent_loop.py:2882（开局一次）→ agent_loop.py:3090（每个步边界再算一次）改前那一步（旧实现，今 `_system_at_step` 的前身）把每步会变的 `budget_left` /
+agent_loop.py::AgentLoop.run 里那次开局（`AP.system_prompt(...)`）→ agent_loop.py::AgentLoop._system_at_step（每个步边界再算一次）改前那一步（旧实现，今 `_system_at_step` 的前身）把每步会变的 `budget_left` /
 `notebook`重算并写回 system ⇒ 几乎每一步整条 system 都换了 ⇒ 前缀缓存结构性永不命中。
 实测（2026-10-19 本机、M 岗、非零价）：
 第 0 步 system 54,902 字 / 第 1 步 54,902 字，identical=False从第 35,035 个字符起不同：`剩余预算：5.000000 美元（…已用 0.000000…）`vs

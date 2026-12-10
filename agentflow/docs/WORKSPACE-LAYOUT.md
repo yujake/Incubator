@@ -65,7 +65,7 @@
 | `out/report/` | `review_tools.py:2642` / `cli.py:5240` | `REPORT.md`、`NO-GATE.json`、`REPORT-STYLE.json`、`m-verdicts.jsonl` + `STATUS-<时间戳>.{md,json}`、`<文档号>-review.md`（B 类） |
 | `out/roster/` | `secretary_ledger.py:293-330` | `<父>.jsonl`、`<父>-index.jsonl`、`<父>-surfaces.jsonl`、`<父>-retired.jsonl`、`refusals/<父>.jsonl`（B 类） |
 | `out/secretary/` | `secretary_ledger.py:33` | `<角色>.jsonl`、`<角色>-t-<6位>.jsonl` + `relay.jsonl`、`nontriviality.jsonl`、`proposition_form.jsonl`、`proposition_verdicts.jsonl`、`statement_same.jsonl`、`dispatch_fit.jsonl`、`refusals.jsonl` |
-| `out/steps/` | `conductor.py:489/606-613` | `<台账号>.jsonl`（B 类） |
+| `out/steps/` | `conductor.py::step_beats` | `<台账号>.jsonl`（B 类） |
 | `out/surfaces/` | `secretary_ledger.py:345` | `<父>/<槽位>/…`、`archive/<父>-<名>/`（B 类；槽位形如 `S01`） |
 | `out/sysguard/` | `sysguard.py:75/134` | `write-readings.jsonl` |
 | `out/tasks/` | `conductor.py:10449` | `<台账号>.json`（B 类） |
@@ -112,7 +112,7 @@
 | `work/C/<报告号>-<kind>.md` | `agent_c/_support.py:233` | `work/C/000000-gaps.md` |
 | `manuscripts/E/e-num-<E稿号>.md` | `manuscriptfamily.dir_of("e-num")` | `manuscripts/E/e-num-000000.md` |
 | `work/F/attack-<计划号>.md` | `agent_f/core.py:2153-2157` | `work/F/attack-000000.md` |
-| `notes/<角色>[-<实例>].md` | `agent_loop.py:2218-2229` | `notes/A-A1.md` |
+| `notes/<角色>[-<实例>].md` | `agent_loop.py::note_path` | `notes/A-A1.md` |
 | `doc-signatures/<文档号>-<16位hash>-<序号>.json` | `signatures.py:504-515` | `doc-signatures/000001-66c671e9a0e7361f-002.json` |
 | `verifications/<命题号>.jsonl` | `v_vocab.py:19` | `verifications/000034.jsonl` |
 | `verifications/pending/<载体 sha>.jsonl` | `vsigns.py:2284` | `verifications/pending/0cf2e9d6….jsonl` |

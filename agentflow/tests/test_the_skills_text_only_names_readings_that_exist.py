@@ -11,7 +11,7 @@
     `stats.closure_reminders` 不是统计，是点名：……
 
 而 `closure_reminders` 全仓只有一个产出点：`Conductor.stats()`
-（`conductor.py:9371`，值来自 `_closure_reading`）。`conductor.closing` 的返回
+（`conductor.py::Conductor.stats`，值来自 `_closure_reading`）。`conductor.closing` 的返回
 （`ClosingReport.to_dict()`，12 个键）里没有它 —— 所以这句话教模型去一个不存在的面上
 找一个不存在的格。模型照着找不到，只会得出"这一格没有东西"。
 
