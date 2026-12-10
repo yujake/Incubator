@@ -284,10 +284,18 @@ TOP_RUN_TASK_ID = "t-000001"
 
 
 def top_run(runs: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    """这一场会话的顶趟（`t-000001`；没有就取最早开始的那一趟）。一趟都没有 ⇒ `None`。"""
-    for run in runs:
-        if str(run.get("task_id") or "") == TOP_RUN_TASK_ID:
-            return run
+    """这一场会话的顶趟（`t-000001`；没有就取最早开始的那一趟）。一趟都没有 ⇒ `None`。
+
+    同一场会话里同一个顶编号可以出现不止一次（2026-12-10 真机
+    `projects/my-research-2`：15:52:10 一趟、19:37:50 又一趟，两趟都是
+    `t-000001`）。所以这里取最后一次，不取第一次：第一次那趟早已收尾，
+    它不是"这一场会话现在还在不在跑"的那一趟 —— 取第一次看到的会是
+    "顶趟已收尾"，于是一整段还在飞的循环被判成死读数。
+    """
+    hits = [run for run in runs
+            if str(run.get("task_id") or "") == TOP_RUN_TASK_ID]
+    if hits:
+        return max(hits, key=lambda r: int(r.get("start_index") or 0))
     if not runs:
         return None
     return min(runs, key=lambda r: int(r.get("start_index") or 0))
@@ -299,42 +307,71 @@ def top_run_closed(runs: Sequence[Mapping[str, Any]]) -> bool:
     三态口径：没有顶趟 / 顶趟没收到 end ⇒ `False`。`False` 在这里只有一种意思 ——
     "判不出它已收尾"，不是"它还在跑"：`stale_loop` 那一格拿它当「关闭条件」用，
     所以读不到时只会让行留在"未收尾"那一档（保守方向 = 不替它宣布死亡）。
+
+    它只是兜底判据（2026-12-10）：只要拿得到宿主 pid，`stale_loop` 就该先看
+    `stopctl.host_liveness`（见 :func:`mark_stale_loops`）。会话面说不出"写下这
+    一段的进程还在不在"，它只说得清"这一段记录收没收尾"。
     """
     top = top_run(runs)
     return top is not None and top.get("end_index") is not None
 
 
-def mark_stale_loops(runs: Sequence[dict[str, Any]]) -> Sequence[dict[str, Any]]:
-    """给每一趟补一格 `stale_loop`：「有 start 没 end、而顶趟已经收尾」。
+def host_alive_of(root: str | Path, sid: str = "") -> bool | None:
+    """宿主进程活不活（`stopctl.host_liveness` 的薄封装）。
+
+    三态原样透出：`True` 活 / `False` 登记着但全不在 / `None` 判不了
+    （没登记、登记读不成）。本模块不自己判 pid，也不把 `None` 折成死。
+    """
+    try:
+        from .. import stopctl as _SC
+
+        got = _SC.host_liveness(root, sid=sid)
+    except Exception:  # noqa: BLE001 —— 判不了就是判不了，不替它宣布死亡
+        return None
+    if not isinstance(got, Mapping) or not got.get("checked"):
+        return None
+    return got.get("alive")
+
+
+def mark_stale_loops(runs: Sequence[dict[str, Any]],
+                     *, host_alive: bool | None = None) -> Sequence[dict[str, Any]]:
+    """给每一趟补一格 `stale_loop`：先看宿主 pid，再看顶趟。
 
     ## 这一格回答的是什么
 
     `end_index is None`（或 `end_ts` 为空）只说得清"这一段记录没收到 end"，
-    说不清"它还在跑"。82 的定格数据就是这条缺陷的现场：两条 D 的
-    `agent_run_start`（20:38:22 / 20:38:23）一直没有对应的 `agent_run_end`，
-    而顶趟 `t-000001` 在 20:59:28 以 `stop_file` 收尾、宿主进程也已退出 ——
-    它们是被父叫停打断的循环记录，不是活着的循环。判据：
+    说不出"它还在跑"，也说不出"写下它那台进程还在不在"。
 
-    | 形态 | `stale_loop` |
+    ## 判据的顺序（2026-12-10 起）
+
+    | `host_alive` | `stale_loop` |
     |---|---|
-    | 有 start 有 end（已收尾） | `False` |
-    | 有 start 没 end，且顶趟已收尾（宿主走了 / 被叫停） | `True` |
-    | 有 start 没 end，但顶趟还在跑（那时它真的还在飞） | `False` |
+    | `True`（登记的宿主 pid 还活着） | 一律 `False` —— 还在飞；没收到 end 只说明没收尾 |
+    | `False`（登记着、全都不在了） | 没收到 end 的那些 `True` —— 已退出 |
+    | `None`（没登记 / 登记读不成） | 退回会话面：顶趟已收尾 ⇒ `True`；顶趟还在跑 ⇒ `False` |
 
-    ## 为什么判据挂在"顶趟"上
+    第一格必须在前：真机 `projects/my-research-2`（2026-12-10 19:50 取数）里
+    会话跑过两趟，最早那趟早在 16:03 收尾，而 pid 21348 一直活着、心跳每拍都在写
+    —— 改前只按"顶趟已收尾"判，于是 9 条在飞的循环逐行标"宿主进程已退出"。
+
+    ## 为什么兜底那一档仍挂在"顶趟"上
 
     子循环跑在父进程里（线程），它们没有各自的 pid 登记（`stopctl.running_loops`
-    的注释写着同一件事）——所以"宿主还在不在"只能从顶趟读：顶趟收了 end ⇒ 那一趟
-    宿主循环已经走完，它名下还没收尾的子循环只可能是"被打断后剩下的记录"。
-    纪律与 run-index 那套一致：不许把"没收到 end"说成"还在跑"。
+    的注释写着同一件事）——没有 pid 可看时，"宿主还在不在"只能从顶趟读。
+    纪律：不许把"没收到 end"说成"还在跑"（82 的定格数据），也不许把"判不了"
+    说成"已退出"（`None` 那一档仍按顶趟判，方向保守）。
 
     ## 为什么在这一层（读侧）加
 
     盘上格式一个字节都不动（`sessions.py` 的 `runs_in_session` 仍是纯会话读数）；
-    这一格是读模型给页面用的派生读数，两个读口（本模块的 `_scan` 与
-    `readers.run_view`）都调这一个函数，于是它们不会各说一套。
+    这一格是读模型给页面用的派生读数，三个读口（本模块的 `_scan`、
+    `readers.run_view`、`readers.live_face`）都调这一个判据，于是它们不会各说一套。
     """
-    closed = top_run_closed(runs)
+    if host_alive is True:
+        for run in runs:
+            run["stale_loop"] = False
+        return runs
+    closed = top_run_closed(runs) if host_alive is None else True
     for run in runs:
         run["stale_loop"] = bool(closed and run.get("end_index") is None)
     return runs
@@ -352,9 +389,9 @@ def _scan(session_root: Path, sid: str, events: Sequence[Mapping[str, Any]],
     另一份实现：两份漂移的形态是"CLI 说还有三条待答、网页说没有"，且没有任何东西
     会报错。现在本函数只负责运行态（趟次与零散事件），待答那一栏是搬进来的。
 
-    `session_root` 保留在签名里（调用方与它对齐；本函数自己不用它）。
+    `session_root` 用来问一件本函数判不了的事：这一段会话的宿主进程还在不在
+    （`host_alive_of`，读的是 `runs/*.pid` 与探活）。其余仍是纯读数。
     """
-    del session_root
     events = list(events)
     pending = [dict(q) for q in pending]
     # ---- 每一趟 = 一条 `agent_run_start` 到它自己那条 `agent_run_end`（或文件尾）。
@@ -470,8 +507,10 @@ def _scan(session_root: Path, sid: str, events: Sequence[Mapping[str, Any]],
                     cur["spend_unknown_usd_calls"] = unknown_reported
             open_runs.remove(hit)
     # ---- 未收尾的循环（82 的定格数据）：给每一趟补 `stale_loop`。
-    # 判据与逐格读数见 :func:`mark_stale_loops`：有 start 没 end、且顶趟已收尾 ⇒ True。
-    mark_stale_loops(runs)
+    # 判据顺序见 :func:`mark_stale_loops`：先看宿主 pid（`stopctl.host_liveness`），
+    # 拿不到才退回"顶趟已收尾"。2026-12-10 真机的假读数就是缺了第一格：
+    # 会话跑过两趟，最早那趟早已收尾，而宿主 pid 一直活着、心跳每拍都在写。
+    mark_stale_loops(runs, host_alive=host_alive_of(session_root, sid))
     # ---- 把待答问题挂到「正在等它」的那一趟上
     for run in runs:
         hi = run["end_index"] if run["end_index"] is not None else len(events)

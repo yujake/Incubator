@@ -716,8 +716,8 @@ def run_view(root: str | Path, sid: str) -> dict[str, Any]:
     runs = SS.runs_in_session(events, sid=sid)
     # 未收尾的循环（82 的定格数据）：`sessions.runs_in_session` 是纯会话
     # 读数（盘上格式不动），`stale_loop` 由 `webui.state` 现算 —— 与 `/api/state` 的
-    # `runs[]` 同一个函数、同一套判据（顶趟已收尾 + 这一趟没收到 end）。
-    _state.mark_stale_loops(runs)
+    # `runs[]` 同一个函数、同一套判据（先看宿主 pid，拿不到才退回"顶趟已收尾"）。
+    _state.mark_stale_loops(runs, host_alive=_state.host_alive_of(root_p, sid))
     rstatus, rtext = _read_report(root_p)
     ckpt = _checkpoint_of(root_p, sid)
     spend_tree = _checkpoint_spend(ckpt["checkpoint"])
@@ -5720,37 +5720,87 @@ def _tasks_running_of(root: Path) -> tuple[int | None, str, str]:
             TRI_COMPUTED, "")
 
 
-def _stale_loops_of(root: Path, running: Sequence[dict[str, Any]]) -> tuple[list[str], str]:
-    """给 `stopctl.running_loops().running[]` 的每一行补 `stale_loop`（就地写）。
+def _stale_loops_of(root: Path,
+                    running: Sequence[dict[str, Any]]) -> tuple[list[str], str]:
+    """给 `stopctl.running_loops().running[]` 的每一行补活/死读数（就地写）。
 
-    `running` 的行按定义都是"有 start 没 end"（`stopctl.running_loops` 只列这种），
-    所以这里只需判「这场会话的顶趟收没收到 end」：顶趟已收尾 ⇒ 这些行是"被打断后
-    剩下的循环记录"（宿主进程走了 / 被父叫停），不是活着的循环。判据与
-    `webui.state.mark_stale_loops` 同一处（`top_run_closed`），两台读口不会各说一套。
+    ## 判据的顺序（2026-12-10，业主报的那条假读数）
+
+    1. 先看宿主 pid（`stopctl.host_liveness`，读 `runs/*.pid` 并探活）：
+       pid 活着 ⇒ `stale_loop=False`，这一行是「在飞」（没收到 end 只表示没收尾）；
+       登记着但全都不在了 ⇒ `stale_loop=True`，只在这一档才说"已退出";
+    2. 拿不到 pid（没登记 / 登记读不成）⇒ 退回会话面：这场会话的顶趟收没收到 end
+       （`webui.state.top_run_closed`，与 `mark_stale_loops` 同一处判据）。
+
+    改前只有第 2 格。真机 `projects/my-research-2`（2026-12-10 19:50 取数）：
+    会话里 15:52:10 起的那趟 M 在 16:03:03 收尾，19:37:50 又起了一趟；
+    只按"顶趟已收尾"判 ⇒ 9 条还在飞的循环逐行标"宿主进程已退出/被叫停"，
+    而登记里 pid 21348 一直活着、`out/steps/` 下每拍都在写。
+
+    每行另带三格辅助读数（不是判决，只回答"多久没动静"）：
+    `host_pid`（这一行的宿主，`0` = 没有登记）、`host_alive`（三态）、
+    `heartbeat_age_sec`（`out/steps/<task_id>.jsonl` 的 mtime 距今秒数，`None` =
+    还没有第一拍）。租约（默认 600 秒）不作"进程已退出"的判据。
 
     读不出来 ⇒ `stale_loop=False` 并把原因带回（保守方向：不替它宣布"死了" ——
     读不到只说"判不了"，不许折成"不是活着"）。返回 `(问题, 说明)`。
     """
+    from .. import stopctl as SC
+
     problems: list[str] = []
     notes: list[str] = []
     stale_by_sid: dict[str, bool] = {}
+    host_by_sid: dict[str, dict[str, Any]] = {}
     for row in running:
         sid = str(row.get("sid") or "")
-        if sid and sid not in stale_by_sid:
-            try:
-                events, bad = SS.read_session(root, sid=sid)
-                if bad:
-                    notes.append(f"{sid} 的会话有坏行 ⇒ 顶趟有没有收尾判不了"
-                                 "（这些行留在「未收尾」，不替它们宣布死亡）")
-                    stale_by_sid[sid] = False
-                else:
-                    stale_by_sid[sid] = bool(_state.top_run_closed(
-                        SS.runs_in_session(events, sid=sid)))
-            except Exception as exc:  # noqa: BLE001
+        if sid in host_by_sid:
+            continue
+        try:
+            host_by_sid[sid] = dict(SC.host_liveness(root, sid=sid))
+        except Exception as exc:  # noqa: BLE001 —— 判不了，不替它宣布死亡
+            host_by_sid[sid] = {"checked": False, "alive": None, "pids": [],
+                                "by_role": {}, "reason": f"{type(exc).__name__}: {exc}"}
+    for sid, host in host_by_sid.items():
+        if host.get("alive") is True:
+            # 先看 pid：活着就不许说"已退出"，也不许把它算进"已不在跑"。
+            stale_by_sid[sid] = False
+            notes.append(f"会话 {sid}：{host.get('reason')} ⇒ 这一段的未收尾行按"
+                         "「在飞」读（没收到 end 只说明没收尾）")
+            continue
+        if host.get("alive") is False:
+            stale_by_sid[sid] = True
+            notes.append(f"会话 {sid}：{host.get('reason')} ⇒ 这些行不是在飞")
+            continue
+        # ---- 兜底：拿不到 pid ⇒ 会话面（顶趟已收尾）----
+        try:
+            events, bad = SS.read_session(root, sid=sid)
+            if bad:
+                notes.append(f"{sid} 的会话有坏行 ⇒ 顶趟有没有收尾判不了"
+                             "（这些行留在「未收尾」，不替它们宣布死亡）")
                 stale_by_sid[sid] = False
-                problems.append(f"判 {sid} 的顶趟有没有收尾时读盘失败："
-                                f"{type(exc).__name__}: {exc}")
+            else:
+                stale_by_sid[sid] = bool(_state.top_run_closed(
+                    SS.runs_in_session(events, sid=sid)))
+                if stale_by_sid[sid]:
+                    notes.append(f"会话 {sid}：没有宿主进程登记可看，退回会话面 —— "
+                                 "顶趟已收尾 ⇒ 这些行不是在飞")
+        except Exception as exc:  # noqa: BLE001
+            stale_by_sid[sid] = False
+            problems.append(f"判 {sid} 的顶趟有没有收尾时读盘失败："
+                            f"{type(exc).__name__}: {exc}")
+    for row in running:
+        sid = str(row.get("sid") or "")
+        role = str(row.get("role") or "")
+        host = host_by_sid.get(sid) or {}
         row["stale_loop"] = bool(stale_by_sid.get(sid, False))
+        row["host_alive"] = host.get("alive")
+        row["host_pid"] = int((host.get("by_role") or {}).get(role)
+                              or (host.get("pids") or [0])[0] or 0)
+        try:
+            row["heartbeat_age_sec"] = SC.loop_heartbeat_age(
+                root, str(row.get("task_id") or ""))
+        except Exception:  # noqa: BLE001 —— 心跳读不成是"判不了"
+            row["heartbeat_age_sec"] = None
     return problems, "；".join(notes)
 
 
@@ -5830,9 +5880,15 @@ def live_face(root: str | Path) -> dict[str, Any]:
     # 改前这一整个列表被丢掉，于是 7 条未收尾循环在 `/api/live` 上读成 0。
     stale_rows = [dict(r) for r in (loops.get("stale_rows") or [])]
     for row in stale_rows:
-        # 这一栏的定义就是"不是在飞"（进程已死 / 被强杀），行尾按 `stale_loop` 分档；
-        # 标成 True 才不会在页面上被画成"顶趟还在跑"。
+        # 这一栏的定义就是"不是在飞"（登记的宿主进程全都不在了 / 被强杀），行尾按
+        # `stale_loop` 分档；标成 True 才不会在页面上被画成"顶趟还在跑"。
         row["stale_loop"] = True
+        # 行一级的三个格与 `running` 的行同一套形状（同一个 `LiveLoopRow`）：
+        # 这一栏的宿主是"登记过、已经不在了"，所以 `host_alive=False`、`host_pid=0`。
+        row.setdefault("host_alive", False)
+        row.setdefault("host_pid", 0)
+        row.setdefault("heartbeat_age_sec", SC.loop_heartbeat_age(
+            root_p, str(row.get("task_id") or "")))
     live_rows = [dict(r) for r in (loops.get("live") or [])]
     # 进程面这一档要说清是"哪个进程"的号：`register_pid` 写的是父进程自己，
     # 同一趟 run 里的角色是同一进程里的线程 ⇒ 多行共用一个号（是事实，不是缺陷）。
@@ -5869,8 +5925,17 @@ def live_face(root: str | Path) -> dict[str, Any]:
         # 只有"没收到 end"的循环记录、且没有活进程 ⇒ 那不是"有人在跑"。
         # 纪律：不许把"没收到 end"说成"还在跑"（82 那 2 行就是这一档）。
         answer = "没有"
-        notes.append("没有活进程；循环表里的行都是未收尾的循环记录（顶趟已收尾）"
+        notes.append("没有活着的宿主进程；循环表里的行都是未收尾的循环记录"
                      "⇒ 「有/没有」读成「没有」")
+    # 租约（`AGENTFLOW_LOOP_LEASE_SEC`，缺省 600 秒）在这一面只作"多久没动静"的
+    # 辅助读数：它回答的是"最近一拍是多久以前"，不回答"进程还在不在"。
+    # 2026-12-10 真机：pid 活着、每个 task 的心跳都在几十秒到几分钟内，而旧读数
+    # 却把整段判成"宿主进程已退出" —— 那两件事混成一句就是假读数。
+    lease_sec = float(SC.loop_lease_sec())
+    loop_note = ("「在飞」的判据是登记里那个宿主 pid 还活不活（`runs/*.pid` + 探活）；"
+                 "每行的 `heartbeat_age_sec` 只回答「多久没动静」"
+                 "（`out/steps/<task_id>.jsonl` 的 mtime 距今秒数），"
+                 "租约不拿来说「进程已退出」。")
     return {
         "tri": TRI_UNREADABLE if problems else TRI_COMPUTED,
         "reason": "；".join(problems + notes),
@@ -5891,6 +5956,8 @@ def live_face(root: str | Path) -> dict[str, Any]:
         "stale_rows": stale_rows,
         "live": live_rows,
         "live_note": live_note,
+        "lease_sec": lease_sec,
+        "loop_note": loop_note,
         "unreadable_sessions": list(loops.get("unreadable_sessions") or []),
         "switch": switch,
         "switch_present": bool(switch.get("present") or switch.get("path")),
@@ -8820,6 +8887,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 2026-11-24：进程面那几行的 pid 是宿主进程的号（`register_pid` 写父进程自己；
       # 同一趟 run 的多个角色是同一进程里的线程）⇒ 面级一句可复算的话："N 行共用 M 个"。
       ("live_note", "string"),
+      # 2026-12-10（业主报的假读数）：租约只作"多久没动静"的辅助读数，不作"进程已退出"
+      # 的判据。`lease_sec` 是那一格租约的秒数（`stopctl.loop_lease_sec`）；
+      # `loop_note` 把"判据是宿主 pid、不是租约"这句话写成一条读数。
+      ("lease_sec", "number"), ("loop_note", "string"),
       ("unreadable_sessions", "string[]"),
       ("switch", "Record<string, unknown>"), ("switch_present", "boolean"),
       # 这两格没有具名行类型：它们是 `stop-history.jsonl` /
@@ -8837,7 +8908,15 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("task_id", "string"), ("evidence", "string"),
       # 顶趟已收尾 / 宿主进程已死 ⇒ 这一行是"被打断后剩下的循环记录"，
       # 不是活着的循环（页面据此写"宿主进程已退出/被叫停，不是活着"）。
+      # 2026-12-10 起这一格先看宿主 pid：pid 活着 ⇒ 恒 false（没收到 end 只说明没收尾），
+      # 只有"登记着、全都不在了"或"没有登记可看且顶趟已收尾"才判 true。
       ("stale_loop", "boolean"),
+      # 这一行的宿主是谁（`stopctl.host_liveness`）：`host_pid` 是那个进程号
+      # （`0` = 没有活着的登记），`host_alive` 是三态（`null` = 判不了），
+      # `heartbeat_age_sec` 是"多久没动静"（`out/steps/<task_id>.jsonl` 的 mtime
+      # 距今秒数；`null` = 还没有第一拍）。租约不作"已退出"的判据。
+      ("host_pid", "number"), ("host_alive", "boolean | null"),
+      ("heartbeat_age_sec", "number | null"),
       # 为什么判成不在跑（`stopctl.stale_rows[].why`；running 行没有这一格）。
       ("why?", "string"))),
     ("LivePidRow",

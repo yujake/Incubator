@@ -17,11 +17,14 @@
 | 判据 | 形态 | 期望 |
 |---|---|---|
 | ① 已收尾 | 两条 run 都有 end | 两条 `stale_loop` 都是 `False`；`未收尾=0` |
-| ② 未收尾且顶趟已 done | 子 run 有 start 没 end，顶趟收到 end | 子 `stale_loop=True`、顶趟 `False`；`在飞=0`、`未收尾=1`、`answer=没有` |
+| ② 未收尾且顶趟已 done | 子 run 有 start 没 end，顶趟收到 end，无进程登记 | 子 `stale_loop=True`、顶趟 `False`；`在飞=0`、`未收尾=1`、`answer=没有` |
 | ③ 未收尾但顶趟还在跑 | 两条 run 都只有 start | 两条 `stale_loop=False`（这时它真的还在飞） |
 | ④ 两个读口 | `state.snapshot()` 与 `readers.run_view()` | 同一批 `stale_loop`（逐字相同） |
 | ⑤ 页面口径 | `ui/src/pages/Live.tsx` | 两个数并列；循环表叫「未收尾的循环」；死行写"宿主进程已退出/被叫停，不是活着" |
 | ⑥ 反真空 | 把页面改回旧口径 / 把读数层改回"没 end 就算在飞" | ⑤ / ②③ 的检查必须响 |
+| ⑦ 宿主 pid 活 + 没 end | 同一会话跑过两趟顶趟（第一趟已收尾）、登记 pid 活着 | 一律"在飞"：`已不在跑=0`、`answer=有`（2026-12-10 真机那条假读数） |
+| ⑧ 宿主 pid 死 | 同样的两趟，登记 pid 不在 | 才是"已退出"：`仍在跑=0`、`已不在跑=2` |
+| ⑨ 反真空（pid 那一格） | 把 `host_liveness` 换成"判不了" | ⑦ 必须变红（退回改前那句假话） |
 
 ## 为什么这一条不冻结 82 的数字
 
@@ -32,16 +35,22 @@
 
 ## 三态纪律
 
-`stale_loop` 是一个布尔读数，但它的"读不到"方向是保守的：顶趟没收到 end
-（或判不了）⇒ `False`（不替循环宣布死亡）；只有"这一趟没 end 且顶趟已收尾"
-才 `True`。所以它永远不把"没收到 end"说成"还在跑" —— 那正是这一批要修的那句话。
+`stale_loop` 是一个布尔读数，但它的"读不到"方向是保守的：拿不到宿主 pid
+（没登记 / 登记读不成）时退回"顶趟收没收到 end"，顶趟没收到 end ⇒ `False`
+（不替循环宣布死亡）；只有"宿主 pid 登记着、全都不在了"或"没有 pid 可看且顶趟已收尾"
+才 `True`。所以它既不把"没收到 end"说成"还在跑"，也不把"判不了"说成"已退出"
+—— 后者正是 2026-12-10 真机那条假读数（pid 活着，而页面写"宿主进程已退出"）。
 """
 from __future__ import annotations
 
+import os
 import pathlib
+
+import pytest
 
 from agentflow import schema as S
 from agentflow import sessions as SS
+from agentflow import stopctl as SC
 from agentflow.store import Store
 from agentflow.webui import readers as R
 from agentflow.webui import state as W
@@ -194,6 +203,137 @@ def test_an_unclosed_loop_under_a_running_top_is_not_stale(
     assert got["unclosed_loops"] == 2, got
     # tasks 里两行都是 running ⇒ 「在飞」（tasks 口径）读 2，而不是 0。
     assert got["tasks_running"] == 2, got
+    assert got["answer"] == "有", got
+
+
+# ====================================================================== ⑦⑧ 先看宿主 pid
+#: ⑦⑧ 用的「登记着、但一定不在」的 pid（`stopctl.alive()` 对它是 `False`）。
+DEAD_PID = 999_999_999
+
+
+def _two_launches(tmp_path: pathlib.Path, *, pid: int | None) -> pathlib.Path:
+    """真机那条的形态：同一场会话里跑了两趟顶趟，第一趟已收尾、第二趟还在飞。
+
+    2026-12-10 真机（`projects/my-research-2`）的定格形态：15:52:10 起的那趟
+    M `t-000001` 在 16:03:03 以 `final` 收尾，19:37:50 又起了一趟 `t-000001`
+    （同一编号），另外还有几条子循环一直没收到 end。改前读侧只看"最早那一趟
+    已收尾" ⇒ 整段都判"宿主进程已退出"，而登记里 pid 一直活着。
+
+    `pid` 给 `None` ⇒ 不写登记（那一档只能退回会话面）。
+    """
+    root = _workspace(tmp_path)
+    _task(root, "t-000001", "M", "running")
+    _task(root, "t-000002", "D", "running")
+    _append(root, kind="agent_run_start", role="M", task="顶趟（第一趟）",
+            task_id="t-000001")
+    _append(root, kind="agent_run_end", role="M", task_id="t-000001",
+            stop_reason="final", ts="2026-11-01T01:00:00+08:00")
+    _append(root, kind="agent_run_start", role="M", task="顶趟（第二趟）",
+            task_id="t-000001", ts="2026-11-01T02:00:00+08:00")
+    _append(root, kind="agent_run_start", role="D", task="子循环",
+            task_id="t-000002", ts="2026-11-01T02:10:00+08:00")
+    if pid is not None:
+        # 登记的是"这台宿主进程"：`register_pid` 平常写的也是父进程自己。
+        SC.register_pid(root, "M", SID, pid=pid, task_id="t-000001")
+        SC.register_pid(root, "D", SID, pid=pid, task_id="t-000002")
+    return root
+
+
+def _top_closed_child_open(tmp_path: pathlib.Path, *, pid: int | None) -> pathlib.Path:
+    """⑦⑧⑨ 的形态：顶趟已收尾、子循环只有 start —— 这是 82 的形态。
+
+    与 82 的唯一差别是登记里还有一个宿主 pid：业主 2026-12-10 的口径是
+    "pid 活着就不许说已退出"。所以这一档是 pid 那一格唯一能"一票决定"的形态
+    （顶趟确实已收尾，会话面说什么都救不了它），正控与反真空都放在这里。
+    """
+    root = _workspace(tmp_path)
+    _task(root, "t-000001", "M", "done", detail="顶趟收工")
+    _task(root, "t-000002", "D", "running")
+    _append(root, kind="agent_run_start", role="M", task="顶趟", task_id="t-000001")
+    _append(root, kind="agent_run_start", role="D", task="子循环",
+            task_id="t-000002", ts="2026-11-01T00:10:00+08:00")
+    _append(root, kind="agent_run_end", role="M", task_id="t-000001",
+            stop_reason="final", ts="2026-11-01T01:00:00+08:00")
+    if pid is not None:
+        SC.register_pid(root, "D", SID, pid=pid, task_id="t-000002")
+    return root
+
+
+def test_a_live_host_pid_without_an_end_is_flying(tmp_path: pathlib.Path) -> None:
+    """⑦ 正控（业主 2026-12-10 报的那条）：pid 活 + 没 end ⇒ 读数必须是「在飞」。
+
+    顶趟已收尾、子循环只有 start，而登记里 pid 活着：改前这一行标
+    "宿主进程已退出/被叫停，不是活着"（业主看到的正是这句），改后必须在飞。
+    """
+    root = _top_closed_child_open(tmp_path, pid=os.getpid())
+    got = _readings(root)
+    assert got["state_runs"] == {"t-000001": False, "t-000002": False}, got
+    assert got["view_runs"] == got["state_runs"], got
+    assert got["live_runs"] == {"t-000002": False}, got
+    assert got["unclosed_loops"] == 1, got
+    assert got["live"]["unclosed_running"] == 1, got
+    assert got["live"]["unclosed_stale"] == 0, got
+    row = got["live"]["running"][0]
+    assert row["host_pid"] == os.getpid(), row
+    assert row["host_alive"] is True, row
+    # 辅助读数（不是判决）：心跳那一格回答"多久没动静"，可以是 None（还没有第一拍）。
+    assert "heartbeat_age_sec" in row, row
+
+
+def test_a_dead_host_pid_is_exited(tmp_path: pathlib.Path) -> None:
+    """⑧ 正控（反方向）：登记的宿主 pid 不在 ⇒ 这一行才是「已退出」。
+
+    没有这一条，⑦ 可以靠"凡有 pid 登记就算活"混过去 —— 而那正好会把真死掉的
+    循环说成在飞（方向相反的同一个假读数）。
+    """
+    root = _top_closed_child_open(tmp_path, pid=DEAD_PID)
+    got = _readings(root)
+    assert got["live"]["unclosed_running"] == 0, got
+    assert got["live"]["unclosed_stale"] == 1, got
+    assert got["unclosed_loops"] == 1, got
+    assert got["answer"] == "没有", got
+    for row in got["live"]["stale_rows"]:
+        assert row["stale_loop"] is True, row
+    assert got["live"]["running"] == [], got
+
+
+def test_without_the_pid_check_the_live_loop_goes_back_to_dead(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """⑨ 反真空：把「先看 pid」摘掉 ⇒ ⑦ 必须变红（读数退回改前那句假话）。
+
+    "摘掉"的做法是把 `stopctl.host_liveness` 换成"判不了那一档"（`alive=None`），
+    于是两个读口都退回会话面（顶趟已收尾）—— 与改前的行为逐字相同。
+    没有这一条，⑦ 可能是被别的什么弄绿的。
+    """
+    root = _top_closed_child_open(tmp_path, pid=os.getpid())
+    assert _readings(root)["live"]["unclosed_running"] == 1, "前提：真读口是绿的"
+
+    def _blind(_root: object, *, sid: str = "") -> dict[str, object]:
+        return {"checked": True, "alive": None, "pids": [], "by_role": {},
+                "ppid": [], "registered": 0, "reason": "判不了（反真空）",
+                "sid": str(sid)}
+
+    monkeypatch.setattr(SC, "host_liveness", _blind)
+    got = _readings(root)
+    assert got["live"]["unclosed_running"] == 0, got
+    assert got["live"]["unclosed_stale"] == 1, got
+    assert got["live_runs"] == {"t-000002": True}, got
+    assert got["state_runs"] == {"t-000001": False, "t-000002": True}, got
+
+
+def test_two_launches_in_one_session_are_not_all_dead(tmp_path: pathlib.Path) -> None:
+    """真机那条的回归：一场会话跑过两趟顶趟时，不能整段判"已退出"。
+
+    `projects/my-research-2` 的定格读数：8 条未收尾、`仍在跑 0 / 已不在跑 8`。
+    这里按同一个形态造夹具（第一趟已收尾、第二趟还在飞、pid 活着），要求
+    8 那一档翻成"全在跑"。
+    """
+    got = _readings(_two_launches(tmp_path, pid=os.getpid()))
+    assert got["live_runs"] == {"t-000001": False, "t-000002": False}, got
+    assert got["tasks_running"] == 2, got
+    assert got["unclosed_loops"] == 2, got
+    assert got["live"]["unclosed_running"] == 2, got
+    assert got["live"]["unclosed_stale"] == 0, got
     assert got["answer"] == "有", got
 
 

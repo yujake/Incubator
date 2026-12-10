@@ -267,7 +267,9 @@ export function Home() {
   // 刻意不叫 `running` 也不叫 `flying`：它读的既不是"代理三态"，也不是"名下有几件活"；
   // 它唯一决定的是这一句话走"插话"还是"续跑"（见上面那张表）。
   // READFIX-A：`stale_rows` 也要看 —— 改前只看 `running`，于是"盘上还有 7 条未收尾的
-  // 循环记录、只是宿主进程已死"被写成「循环不在盘上」（假话）。
+  // 循环记录"被写成「循环不在盘上」（假话）。
+  // 2026-12-10：后半句不再断言"宿主进程已退出" —— 这一格拿不到 pid 就不许替它判死
+  // （真机 my-research-2：pid 一直活着，而那句话写的是"已退出"）。
   const loopRows = liveFace.data === null
     ? []
     : [...liveFace.data.running, ...liveFace.data.stale_rows];
@@ -278,7 +280,7 @@ export function Home() {
   const loopWord = loopRunning
     ? "在跑"
     : sidLoopRows.length > 0
-      ? `不在跑（盘上还有 ${sidLoopRows.length} 条未收尾的循环记录，宿主进程已退出/被叫停）`
+      ? `不在跑（盘上还有 ${sidLoopRows.length} 条未收尾的循环记录）`
       : "不在盘上（没有未收尾的循环记录）";
   // 刚刚答过的那一条（AUDIT F13）：它自己那一段的循环还在不在盘上、原来那句话是什么。
   // 为什么不拿当前选中的 `sid` 去顶：待答清单是**全局**的，用户完全可能在 A 段里

@@ -666,6 +666,8 @@ export interface LiveView {
   stale_rows: LiveLoopRow[];
   live: LivePidRow[];
   live_note: string;
+  lease_sec: number;
+  loop_note: string;
   unreadable_sessions: string[];
   switch: Record<string, unknown>;
   switch_present: boolean;
@@ -681,6 +683,9 @@ export interface LiveLoopRow {
   task_id: string;
   evidence: string;
   stale_loop: boolean;
+  host_pid: number;
+  host_alive: boolean | null;
+  heartbeat_age_sec: number | null;
   why?: string;
 }
 

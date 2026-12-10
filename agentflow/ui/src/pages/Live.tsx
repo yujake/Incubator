@@ -97,8 +97,8 @@ export function Live() {
             <div class="readings">
               <b>在飞（tasks 里 running）= {cell(l.tasks_running)}</b>{" · "}<b>未收尾的循环 = {cell(l.unclosed_loops)}</b>
               {" 行（有 start 没 end 的循环记录）。"}
-              行尾那一格说这一行是什么：顶趟已收尾的行是"被打断后剩下的循环记录"，
-              顶趟还在跑的行才可能是活着的。
+              行尾那一格说这一行是什么：宿主进程还活着的行是在飞（没收到 end 只说明没收尾），
+              判死那一档才写"宿主进程已退出/被叫停"。
             </div>
             {/* READFIX-A：未收尾的总数拆成两档，并把 `stale_rows` 的来源写出来 ——
                 改前这里只数 `stopctl.running`，盘上 7 条死在 `stale_rows` 里的循环
@@ -106,9 +106,17 @@ export function Live() {
             <div class="readings">
               这 {cell(l.unclosed_loops)} 条里：<b>仍在跑 {cell(l.unclosed_running)} 条</b>；
               <b>已不在跑 {cell(l.unclosed_stale)} 条</b>
-              （会话记录里登记的进程已经退出、被强杀，或顶趟已收尾）。
+              （判据是登记里那个宿主 pid 还活不活：活着就是在飞；登记着、全都不在了
+              才叫"已退出"；拿不到登记退回"这场会话的顶趟收没收到 end"）。
               这两种由读数层分开给（`unclosed_running` / `unclosed_stale`），
               下面那张表把这两种都列出来 —— 已不在跑的行写"宿主进程已退出/被叫停，不是活着"。
+            </div>
+            {/* 2026-12-10（业主报的假读数）：租约只作"多久没动静"的辅助读数。
+                改前没有任何一行说这件事，于是"心跳静默了多久"被读成"进程已退出"。 */}
+            <div class="readings">
+              心跳那一列只是「多久没动静」（<span class="mono">out/steps/&lt;task_id&gt;.jsonl</span>{" "}
+              的 mtime 距今多久），租约 <b>{cell(l.lease_sec)}</b> 秒；它<b>不是</b>「进程已退出」的判据
+              —— 进程在不在只看宿主 pid。{l.loop_note}
             </div>
             {l.unclosed_loops_tri === "computed" ? null : (
               <div class="tri-reason">未收尾循环：{l.unclosed_loops_tri} —— {l.unclosed_loops_why}</div>
@@ -134,15 +142,31 @@ export function Live() {
                 { key: "sid", title: "会话号", render: (r) => <span class="mono">{r.sid}</span> },
                 { key: "since", title: "从什么时候起", render: (r) => <span class="mono">{r.since}</span> },
                 // 2026-11-01（82 的定格数据）：这一行是不是活着，由读数层的 `stale_loop`
-                // 说 —— 顶趟已收尾 ⇒ 宿主进程走了 / 被叫停，这一行不是活着。
+                // 说。2026-12-10 起那一格先看宿主 pid（活着 ⇒ 在飞），拿不到才退回
+                // "顶趟已收尾" —— 所以"已退出"这句话只在真的判死那一档出现。
                 {
                   key: "stale_loop",
                   title: "这一行是什么",
                   render: (r) =>
                     r.stale_loop ? (
                       <span class="badge badge-fail">宿主进程已退出/被叫停，不是活着</span>
+                    ) : r.host_pid > 0 ? (
+                      <span class="badge badge-pass">
+                        在飞（宿主进程 {cell(r.host_pid)} 还活着；没收到 end 只说明没收尾）
+                      </span>
                     ) : (
                       <span class="badge badge-pass">顶趟还在跑（这一趟确实还没收尾）</span>
+                    ),
+                },
+                // 辅助读数（2026-12-10）：只回答"多久没动静"，不作"进程已退出"的判据。
+                {
+                  key: "heartbeat_age_sec",
+                  title: "心跳（多久没动静）",
+                  render: (r) =>
+                    r.heartbeat_age_sec === null || r.heartbeat_age_sec === undefined ? (
+                      <span class="mono">还没有第一拍</span>
+                    ) : (
+                      <span class="mono">{`${Math.round(r.heartbeat_age_sec / 60)} 分钟前`}</span>
                     ),
                 },
               ]}

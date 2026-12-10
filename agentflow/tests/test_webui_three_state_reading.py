@@ -414,6 +414,12 @@ _ALLOWED: dict[tuple[str, str], str] = {
     ('pages/Live.tsx', '循环也被叫成「在飞」。业主的口径：在飞只许用在 tasks 状态上；循环表叫'): 'LOOP',
     ('pages/Live.tsx', '两处读数分开读：「在飞」只数 tasks 里 <span class="mono">status=running</span>{" "}'): 'TASK',
     ('pages/Live.tsx', '<b>{cell(l.unclosed_loops)}</b> —— 它不是「在飞」：没收到 end 只说明'): 'NOTE',
+    # 2026-12-10（业主报的假读数）：循环面那几行改成"先看宿主 pid" —— 这四处说的都是
+    # 那一趟循环在不在飞（不是代理三态），所以归 LOOP。
+    ('pages/Live.tsx', '行尾那一格说这一行是什么：宿主进程还活着的行是在飞（没收到 end 只说明没收尾），'): 'LOOP',
+    ('pages/Live.tsx', '（判据是登记里那个宿主 pid 还活不活：活着就是在飞；登记着、全都不在了'): 'LOOP',
+    ('pages/Live.tsx', '// 说。2026-12-10 起那一格先看宿主 pid（活着 ⇒ 在飞），拿不到才退回'): 'LOOP',
+    ('pages/Live.tsx', '在飞（宿主进程 {cell(r.host_pid)} 还活着；没收到 end 只说明没收尾）'): 'LOOP',
     # 2026-11-21（READFIX-D-2）：tasks 那一格自己有 tri（坏 / 没写过都不许借面级绿）。
     ('pages/Live.tsx', '「在飞（tasks 里 running）」这一格是 {l.tasks_running_tri}：{l.tasks_running_why}'): 'TASK',
     ('pages/Live.tsx', '紧挨着「在飞」那张卡，因为"谁在跑"与"它是谁的子"是同一个问题。 */}'): 'PAGE',

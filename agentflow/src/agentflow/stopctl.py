@@ -967,6 +967,74 @@ def live_pids(root: str | Path, *, role: str = "") -> list[dict[str, Any]]:
     return out
 
 
+def host_liveness(root: str | Path, *, sid: str = "") -> dict[str, Any]:
+    """宿主进程还在不在：先看登记里的 pid，会话面只配平"收没收尾"。
+
+    ## 为什么必须有这一格（2026-12-10 的真机假读数）
+
+    `agent_run_start` / `agent_run_end` 是叙事面：它只说"这一段记录收没收尾"，
+    说不出"写下这一段的那台进程还在不在"。改前 `webui.state.top_run_closed` 拿
+    "这场会话里最早那一趟已收到 end"当"宿主走了"，于是任何跑过第二趟的会话，
+    名下所有还没收到 end 的循环都被判成"宿主进程已退出/被叫停"。
+
+    真机现场（`projects/my-research-2`，2026-12-10 19:50 取数）：会话里
+    15:52:10 起的那趟 M 在 16:03:03 以 `final` 收尾，19:37:50 又起了一趟；
+    读侧只看最早那趟 ⇒ 9 条还在飞的循环逐行标"已退出"，而登记里
+    pid 21348 一直活着、`out/steps/` 下每拍都在写。那句话是假读数。
+
+    ## 三态（`alive`）
+
+    - `True`：登记里至少有一个宿主 pid 还活着（同一棵进程树的那个号）；
+    - `False`：登记着、但全都不在了 ⇒ 这一档才允许说"已退出"；
+    - `None`：没有登记 / 登记读不成 ⇒ 判不了（不是"已退出"，也不是"活着"）。
+
+    `ppid` 只作读数带出去、不作判据：它是起这一趟的包装进程（真机现场是
+    `pwsh` 5660），与循环不是一个东西 —— 它死了不代表循环死了，它活着也不代表
+    循环活着。
+
+    返回 `{"checked","alive","pids","by_role","ppid","registered","reason","sid"}`；
+    `by_role` 是 `{角色: 第一个活着的 pid}`：够页面印"这一行的宿主是谁"，
+    不冒充"这一行是独立进程"（同一趟 run 的角色是同一进程里的线程）。
+    """
+    want_sid = str(sid or "")
+    out: dict[str, Any] = {"checked": True, "alive": None, "pids": [], "by_role": {},
+                           "ppid": [], "registered": 0, "reason": "",
+                           "sid": want_sid}
+    try:
+        entries = [e for e in _registered_pids(root)
+                   if not want_sid or str(e.get("sid") or "") == want_sid]
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是"已退出"
+        out["checked"] = False
+        out["reason"] = (f"进程登记读不成（{type(exc).__name__}: {exc}）"
+                         "⇒ 宿主在不在判不了")
+        return out
+    out["registered"] = len(entries)
+    if not entries:
+        out["reason"] = ("盘上没有宿主进程登记 ⇒ 宿主在不在判不了"
+                         "（不拿「没登记」当「已退出」）")
+        return out
+    alive_pids: list[int] = []
+    by_role: dict[str, int] = {}
+    for e in entries:
+        pid = int(e.get("pid") or 0)
+        if pid <= 0 or not alive(pid):
+            continue
+        alive_pids.append(pid)
+        by_role.setdefault(str(e.get("role") or ""), pid)
+    out["pids"] = sorted(set(alive_pids))
+    out["by_role"] = by_role
+    out["ppid"] = sorted({int(e.get("ppid") or 0) for e in entries} - {0})
+    out["alive"] = bool(alive_pids)
+    if alive_pids:
+        out["reason"] = ("宿主进程 " + "、".join(f"pid {p}" for p in out["pids"])
+                         + " 还活着")
+    else:
+        dead = sorted({int(e.get("pid") or 0) for e in entries} - {0})
+        out["reason"] = ("登记的宿主进程都不在了（pid "
+                         + "、".join(str(p) for p in dead) + "）⇒ 已退出")
+    return out
+
+
 def kill_tree(pid: int, *, timeout: float = 60) -> dict[str, Any]:
     """「直接杀掉」这个进程及其子孙（`taskkill /T /F` / `kill -9`）。
 
