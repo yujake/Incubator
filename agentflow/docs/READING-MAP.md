@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **488 个 `.py`、383,535 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,807 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **489 个 `.py`、385,454 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,977 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1190,7 +1190,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `clockcost.py` | 160 | 到点判定的成本读数：最近一拍花了多少、下一拍该在多少秒后醒 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
-| `clockfire.py` | 796 | 到点那一整层：`_DUE_HANDLER` / `fire_due` / 投递 / 周期补拍 / 成本读数 / 假时钟 | 第 6 层 · 时钟零件（`clock.py` 拆出；2026-11-29 收口 I 把 `_rearm_deferred` 搬到 `clockrearm.py`，825 → 796） |
+| `clockfire.py` | 800 | 到点那一整层：`_DUE_HANDLER` / `fire_due` / 投递 / 周期补拍 / 成本读数 / 假时钟 | 第 6 层 · 时钟零件（`clock.py` 拆出；2026-11-29 收口 I 把 `_rearm_deferred` 搬到 `clockrearm.py`，825 → 796） |
 | `clockmem.py` | 396 | 计时器 / 闹钟 / 周期巡查的申请面：起表、补目的、取消、读清单 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockpatrol.py` | 447 | 巡查文案与异常清单：`patrol_*` 那一整层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockprobe.py` | 99 | 「等谁」的探针与判定：把外部读口折成三态的那一层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
@@ -1204,7 +1204,7 @@
 | `secretary_addressing.py` | 575 | 秘书的寻址与父子计数（U08 前半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_axes.py` | 316 | 秘书的四本判定旁支台账：append / rows / of / path（U30） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_axis.py` | 237 | 秘书的行轴与活口（唯一判据，U08 尾段） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_concept.py` | 639 | 秘书的概念行：一个概念一行（U24） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_concept.py` | 646 | 秘书的概念行：一个概念一行（U24） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_decl.py` | 144 | 秘书的共享声明面：命题 / 档位 / 证明 / 概念几个轴共用的键与形状 | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_deps.py` | 792 | 秘书的依赖面：不少一环（U23） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_evidence.py` | 798 | 秘书的证据升档与正文签闸（U22 证据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
@@ -1226,9 +1226,9 @@
 | `secretary_roster_write.py` | 771 | 秘书的名册写口与名字身份（U06+U05） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_session.py` | 292 | 秘书的实例台账读写：一实例一片（U13） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_sign.py` | 787 | 秘书的签：决定 ≠ 落地（U26） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_statement.py` | 543 | 秘书的登记外壳与形状闸（U22 外壳） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_statement.py` | 593 | 秘书的登记外壳与形状闸（U22 外壳） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_statement_meta.py` | 613 | 秘书的元数据改写与两个新终态（U22 元数据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_statement_tx.py` | 798 | 秘书的登记事务：一笔全落或一字节不落（U22 事务侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_statement_tx.py` | 800 | 秘书的登记事务：一笔全落或一字节不落（U22 事务侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_surface.py` | 489 | 秘书的读写面池：一槽一主（U07） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_tier_judge.py` | 607 | 秘书的档位判据：力气读数 + 指路（U25 前半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_tier_ledger.py` | 800 | 秘书的档位读侧：折叠与三态（U25 中段） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
@@ -1250,7 +1250,7 @@
 | `v_rowread.py` | 751 | 行轴与签资格：轴只由秘书给 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_selftest.py` | 101 | 自检 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign.py` | 639 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_sign_flip.py` | 770 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_sign_flip.py` | 784 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_standing.py` | 796 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_streak.py` | 663 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
@@ -1453,13 +1453,14 @@
 
 ### §1.13 2026-12-10 补登的模块（新模块在这里有位置）
 
-> 2026-12-10 新落的顶层模块（两条修复命令 + V 的审法 / 趟数计划）；行数现算。
+> 2026-12-10 新落的顶层模块（两条修复命令 + V 的审法 / 趟数计划 + 派活闸拒的留痕）；行数现算。
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `proofhistoryrepair.py` | 610 | `proof_history[*].text` 按条目自己记的 sha 修回原字节（`repair --fix-proof-history`）：源历史 → 源稿 → 本工作区稿三路取回，候选必须用 `proofregistry.proof_sha` 算回条目 sha，找不到就记 `unrecoverable`；缺省干跑，`--apply` 先快照再一笔事务，写后逐条回读并记账 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；取回口径与 `statementrowcells.py` 的两格修复同族） |
 | `claimledgerrepair.py` | 403 | 「已认领、但编号台账没有覆盖行」的补记账（`repair --fix-claimed-ledger`）：按 pending 那一叠的每一票落 `verifications/<号>.jsonl` 行（不新判、不问模型、不动签块），票数走 `agent_v.core.claimed_sign_tickets`、写入走 `write_claimed_sign_rows`（与 V 那一支同一个函数）；缺省干跑，`--apply` 先快照再逐组写后回读并记账；没有可补的组记 `nothing_to_do` | 第 1 层 · 数据面（V 台账的离线修复动作；认领与编号台账是两个物理落点，缺一半时这条命令补那一半） |
 | `reviewplan.py` | 290 | **V 按待审稿件的类型决定怎么审、审几趟**（业主 2026-12-10 裁定）：`kind_of_manuscript` 按稿路径分档（证明稿 / E 的穷举报告 / 同版副本 / 证伪稿，判不出给空串、不猜），`plan` / `plan_for_manuscript` 把「稿件类型 → 审法 + 计划趟数」变成可落盘的计划，`row_fields` 只写台账行那三个键（`manuscript_kind` / `review_mode` / `rounds_planned`）；读侧 `plan_of_row` / `standing_need` 只认 V 记下的计划，老行没有计划格 ⇒ `checked=False` / `unknown`，不拿外层常数 3 去猜；`decide_covering` 把「计划 3、实跑 1」记成 `holding` 并点名差额 | 第 4 层 · 角色面（写侧 `v_ledger_write.py` / `v_pending_write.py`，读侧 `sign_counting.py` / `v_standing.py` / `v_pending_read.py` 都只经它取计划；判据 `tests/test_v_plan_accounts_the_rounds_v_decided.py`） |
+| `dispatchrefusals.py` | 128 | 闸拒的留痕流水（业主 2026-12-10「闸拒就不会出实例，不会出实例就不会进台账」）：`record` 只做一件事 —— 按父追加一行 `dispatch_refused` 到 `out/roster/refusals/dispatch/<父>.jsonl`（`owner` / `parent` / `by` / `role` / `action` / `reason` / `detail` / `input_key` / `instance` / `depth` / `at`），刻意没有 `task_id` 键（拒绝发生在取号之前，没有号可写）；写失败不改拒绝的结论 | 第 3 层 · 工具面（`Conductor._refuse` 的留痕承担者；与 `out/roster/refusals/*.jsonl` 那一叠「名册写口拒过的号」分目录，因为派活闸拒根本没有号；判据 `tests/test_a_gate_refusal_never_reaches_the_ledger.py`） |
 
 ---
 

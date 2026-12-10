@@ -3516,6 +3516,17 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                      "plan_for_manuscript / plan_of_row / row_fields —— V 按待审稿件的"
                      "类型定几趟，签发与第 3 位读数都按这一格记账"
                      "（老行没有这一格 = unknown，不拿外层常数猜）",
+    # 2026-12-10（业主「闸拒就应该不会出实例，不会出实例就不会进台账」）：闸拒的留痕流水。
+    # 为什么必须是顶层模块：写它的是 `Conductor._refuse`（顶层模块），而它只做一件纯事
+    # （按父追加 `out/roster/refusals/dispatch/<父>.jsonl` 一行）；放进 `tools/` 会让
+    # conductor 反向依赖工具装配面，放进任一个角色包更会让「拒绝」这一层挂到某个角色名下
+    # —— 闸拒发生在角色之前，它不属于任何角色。判据要能只给一个工作区根就直接核那一行
+    # （`tests/test_a_gate_refusal_never_reaches_the_ledger.py`），所以落位固定在顶层。
+    "dispatchrefusals.py": "闸拒的留痕流水（2026-12-10）：`record` 按父追加一行 "
+                           "dispatch_refused 到 out/roster/refusals/dispatch/<父>.jsonl，"
+                           "字段含 owner/parent/by/role/action/reason/detail/input_key/"
+                           "instance/depth/at；刻意没有 task_id 键（拒绝发生在取号之前，"
+                           "没有号可写）—— 台账行从此只表示「这一趟真的被派出去了」",
     "__init__.py": "包入口：包级版本号与公开面（`import agentflow` 的第一落点）",
     "__main__.py": "`python -m agentflow` 的入口（只做转发）",
     # `goal-7f5116c1` M6/M7：八个角色（除主控 M）都改成了包，一个动作一个文件
