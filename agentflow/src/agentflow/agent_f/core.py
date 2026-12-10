@@ -974,11 +974,16 @@ class _Core:
         # 就保留那一格（直调 / 夹具的显式码优先；生产路径的快照本身来自现读）。
         # 快照没有才用这一次现读的结果。
         prev_code = str(self.identity.get("instance_code") or "").strip()
+        # 现读那一格也要读一次：快照没有码时用它（两处读法同一个键，不另写）。
+        fresh_code = str(got.get("instance_code") or "").strip()
         if prev_code:
             got = dict(got)
             got["instance_code"] = prev_code
             got["instance_checked"] = True
             got["instance_source"] = "snapshot"
+        elif fresh_code:
+            # 现读已经有码：保留它（实例码出生即定，两处读法同值）。
+            pass
         self.identity = dict(got)
         return dict(got)
 
