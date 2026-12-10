@@ -19,7 +19,8 @@
 - `item_state=done` 的项不许再出现（收口了就不是义务）；
 - 非板项（`kind` 为空）不进来；
 - `recipient_instance` 逐字是行上的 `instance`，`parent_task_id` 逐字是行上的父；
-  `addressed` 三档（instance / parent / unowned）；
+  `addressed` 四档（instance / parent / unowned / unknown）—— D6 / R1：`unknown` 是
+  「改前开的项，义务正文里没有收件人两格」，它不是「没人收」；
 - 表不在盘上 ⇒ `not_applicable`（不是"没有义务"）；表读不出来 ⇒ `unreadable`；
 - 页面：`components/Obligations.tsx` 读这两条轴，且没有 post（网页不销号）。
 
@@ -43,11 +44,19 @@ LIVE = UI / "pages" / "Live.tsx"
 
 
 def _task(task_id: str, key: str, *, kind: str = "notice", instance: str = "",
-          parent: str = "", state: str = "queued", role: str = "B") -> dict:
+          parent: str = "", state: str = "queued", role: str = "B",
+          detail: str = "") -> dict:
     return {"task_id": task_id, "kind": kind, "role": role, "action": "notice",
             "status": "pending", "item_state": state, "item_close": "",
             "input_key": key, "instance": instance, "parent_task_id": parent,
-            "started_at": "2026-11-19T00:00:00+08:00", "detail": f"{key} 的正文"}
+            "started_at": "2026-11-19T00:00:00+08:00",
+            "detail": detail or f"{key} 的正文"}
+
+
+def _new_cells(instance_code: str = "", address: str = "") -> str:
+    """义务正文里那两格（D6 / R1）：身份与地址分开写。"""
+    return (f"{OB.RECIPIENT_CODE_LABEL}{instance_code or 'unknown'}\n"
+            f"{OB.RECIPIENT_ADDRESS_LABEL}{address or 'unknown（按角色地址投递）'}\n")
 
 
 def _ws(tmp_path: pathlib.Path, rows: list[dict]) -> pathlib.Path:
@@ -64,7 +73,10 @@ def test_the_three_families_and_their_recipients(tmp_path: pathlib.Path) -> None
     other = "b" * 64
     rows = [
         _task("t-1", OB.register_key("000001", sha), instance="B1"),
-        _task("t-2", OB.register_key("000003", other)),          # 两轴都空 ⇒ unowned
+        # 改前开的项：正文里没有收件人两格 ⇒ unknown（不是「没人收」）。
+        _task("t-2", OB.register_key("000003", other)),
+        # D6 之后开的项：两格都在、都写着没有可判定的实例 ⇒ unowned。
+        _task("t-8", OB.register_key("000006", other), detail=_new_cells()),
         _task("t-3", OB.register_wake_key("000001#p1", sha), state="done"),
         _task("t-4", OB.resubmit_key("000002", sha), parent="t-000009", role="V"),
         _task("t-5", OB.register_key("000004", sha), state="done"),  # 已收口
@@ -75,24 +87,30 @@ def test_the_three_families_and_their_recipients(tmp_path: pathlib.Path) -> None
     face = RD.obligations_face(root)
     assert face["tri"] == "computed", face
     counts = face["counts"]
-    assert counts["b-register"] == {"open": 2, "unowned": 1, "summoned": 0}, counts
-    assert counts["v-resubmit"] == {"open": 1, "unowned": 0, "summoned": 0}, counts
-    assert counts["b-awake"] == {"open": 0, "unowned": 0, "summoned": 0}, counts
+    assert counts["b-register"] == {"open": 3, "unowned": 1, "unknown": 1,
+                                    "summoned": 0}, counts
+    assert counts["v-resubmit"] == {"open": 1, "unowned": 0, "unknown": 0,
+                                    "summoned": 0}, counts
+    assert counts["b-awake"] == {"open": 0, "unowned": 0, "unknown": 0,
+                                 "summoned": 0}, counts
     by_key = {r["key"]: r for r in face["rows"]}
     assert by_key[OB.register_key("000001", sha)]["recipient_instance"] == "B1", by_key
     assert by_key[OB.register_key("000001", sha)]["addressed"] == "instance"
-    assert by_key[OB.register_key("000003", other)]["addressed"] == "unowned"
+    assert by_key[OB.register_key("000003", other)]["addressed"] == "unknown"
+    assert by_key[OB.register_key("000006", other)]["addressed"] == "unowned"
     assert by_key[OB.resubmit_key("000002", sha)]["parent_task_id"] == "t-000009"
     assert by_key[OB.resubmit_key("000002", sha)]["addressed"] == "parent"
     assert OB.register_key("000004", sha) not in by_key, "已收口的项还在 rows 里"
     assert "irrelevant-key" not in by_key, "非三族的键进了义务表"
     assert face["addressing"]["by_instance"] == {"B1": 1}, face["addressing"]
     # `by_role` 是「没有收件实例」的那些（角色地址）：`open_items_for` 对它们照样取得到
-    # （`instance == ""` 且 `role` 相等）—— 所以 unowned 那一条也在这一栏里。
-    assert face["addressing"]["by_role"] == {"B": 1, "V": 1}, face["addressing"]
+    # （`instance == ""` 且 `role` 相等）—— 所以 unowned 与 unknown 都在这一栏里。
+    assert face["addressing"]["by_role"] == {"B": 2, "V": 1}, face["addressing"]
     assert face["addressing"]["unowned"] == 1, face["addressing"]
+    assert face["addressing"]["unknown"] == 1, face["addressing"]
     rule = face["recipient_rule"]
     assert "instance" in rule and "parent_task_id" in rule, rule
+    assert "unknown" in rule and "unowned" in rule, rule
 
 
 def test_the_wake_row_is_counted_and_then_unmarked(tmp_path: pathlib.Path) -> None:

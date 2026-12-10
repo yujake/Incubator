@@ -148,12 +148,27 @@ def test_b_without_an_owner_the_duty_is_role_addressed_not_picked(tmp_path):
 
 
 def test_b_the_registrar_instance_is_the_address_when_it_is_known(tmp_path):
-    """b3 命题的登记实例写了实例标签 ⇒ 它就是要收这条义务的那个实例。"""
+    """b3 命题的登记实例写了实例级绝对编码 ⇒ 它就是要收这条义务的那个实例。
+
+    D6 / R2 之后 `created_by` 是名册项出生号（`t-…`），不是角色名 / actor 名：
+    本用例走真名册登记（`Conductor._register_roster`）造出出生号，再把它写进
+    `statements.created_by`。
+    """
+    from agentflow import secretary as SEC
+
     st = _ws(tmp_path)
-    _statement(st, created_by="agent-B-B7")
     b7 = _task(st, role="B", instance="B7", started="2026-11-18T10:00:00+08:00")
+    cond = conductor_for(st)
+    if cond.roster_sink is None and cond.secretary is None:
+        cond.roster_sink = SEC.Secretary("M", root=st.root, store=st, enable_model=False)
+    reg = cond._register_roster(task_id=b7, role="B", owner="t-root",
+                                meta={"name": "B7", "brief": "夹具：B 子代理",
+                                      "task": "夹具：收录一份稿"})
+    assert str(reg.get("state") or "") == "written", reg
+    # 出生号就是 b7 这一号（名册 add 行的 first_task_id）。
+    _statement(st, created_by=b7)
     # 另一趟 B 更晚开始：改前它会赢（"最近开始"），现在不会。
-    _task(st, role="B", instance="B9", started="2026-11-18T10:09:00+08:00")
+    b9 = _task(st, role="B", instance="B9", started="2026-11-18T10:09:00+08:00")
     got = OBL.ensure_registration(
         store=st, root=st.root, label=f"{SID}#p1", proof_sha=SHA,
         manuscript=REL, wake=True)
@@ -161,6 +176,14 @@ def test_b_the_registrar_instance_is_the_address_when_it_is_known(tmp_path):
     assert str(item.get("instance") or "") == "B7", item
     assert str(item.get("parent_task_id") or "") == b7, item
     assert got.get("owner_source") == "statements.created_by", got
+    assert got.get("owner_instance_code") == b7, got
+    assert b9  # 更晚开始的那一趟不被挑中（夹具前提）
+    # 收件人可读：正文里两格分开写（身份 + 地址），D6 / R1。
+    detail = str(item.get("detail") or "")
+    cells = OBL.recipient_cells_of(detail)
+    assert cells["state"] == "addressed", cells
+    assert cells["instance_code"] == b7, cells
+    assert cells["address"] == "B7", cells
 
 
 # ============================================================ c：v-resubmit 的收件人
