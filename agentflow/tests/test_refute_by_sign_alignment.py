@@ -114,14 +114,15 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 2026-12-10（p372 读数随动）：9a6d7c41 抬 p372 重冻了两份 —— ① `prompt_cache_warm.json`
 #: 两档按 p372 重跑（末两行 prompt_version=p372；旧值 c4ffb85d…）；② `agent_surface_snapshot.json`
 #: 的 11 条提示词只差版本行 p371 → p372 + M 的 SKILLS_INDEX 多一句（旧值 4d314b5c…）。
-#: tool 那一格未动（仍是 671c6f9f…）。
+#: tool 那一格未动（仍是 671c6f9f…）；2026-12-11 `review.report` 的 observed_hash
+#: 契约演进由 lead 统一重冻，tool 那一格按现值重钉。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "32318fcf9ba4a7e5c72ec38f63fd2fb4d3055a1d8ba055119b7e2fa210d6a650",
+        "9f613df99d80d3d8530c0afb7eeea9c2ed5cc89e60771c4f15796f85ca7b919e",
     "tests/golden/agent_surface_snapshot.json":
-        "c7c7f98737a804956182cfe7fcca7e80dcb9ba7178ce2881eab08ecb4001e687",
+        "7d192b1aba260a8e9c25185af976b1cf17d5f280ffe0b1cb7c683b62d85cee6e",
     "tests/golden/tool_surface_snapshot.json":
-        "671c6f9f6a819397e2d87722349d7a32d4a468dcc96ec752841a8100cb9d3296",
+        "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99",
 }
 
 

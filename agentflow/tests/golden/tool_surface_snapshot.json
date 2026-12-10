@@ -4823,6 +4823,10 @@
      "doc_id": {
       "type": "string"
      },
+     "observed_hash": {
+      "description": "上一轮报告里钉住的被审版本 hash（报告返回的 `revision_hash`）。给了且与这一版重算值相等 ⇒ 版本冻结（G11 pass）；不等 ⇒ 审校期间被改过（G11 fail，点名两 sha）；不给 ⇒ 判不了（G11 unknown，不折成通过）",
+      "type": "string"
+     },
      "out_path": {
       "description": "工作区内的相对路径；越界即拒绝",
       "type": "string"
@@ -4849,7 +4853,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'doc_id','round','report_path','revision_hash','verdict','gates_total','pass_count','fail_count','unknown_count','not_applicable_count','failed_gates','unknown_gates','own_error_count','coverage','markdown'}",
+   "returns": "{'doc_id','round','report_path','revision_hash','observed_hash','verdict','gates_total','pass_count','fail_count','unknown_count','not_applicable_count','failed_gates','unknown_gates','own_error_count','coverage','markdown'}",
    "roles": [
     "H"
    ],

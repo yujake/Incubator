@@ -33,6 +33,7 @@ pdf），documents 只是它的登记行」。所以 `review.review_document` �
 
 from __future__ import annotations
 
+import difflib
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
@@ -1480,7 +1481,251 @@ def _recheck_verdict_of(evidence: str) -> tuple[str, str]:
     return "", ""
 
 
+#: 手工复核按"要点"认的相似度下限（见 :func:`_recheck_target`）。
+#: 同 `(kind, target)` 下有多条候选时，只有"最像的那一条足够像、且明显甩开第二名"
+#: 才敢认；否则受控拒绝 —— 认错一条比不认更坏。
+_RECHECK_SIMILARITY_FLOOR = 0.55
+_RECHECK_SIMILARITY_MARGIN = 0.20
+
+
+def _essence(text: Any) -> str:
+    """一句话的"要点"形态：只留字母/数字/汉字，去掉空白与标点。
+
+    为什么不用"前 N 个字"或逐字比较：真机的复核措辞会被整句重写
+    （`temp/audit-hvls/REPORT.md` §5⑥：同一条的 message 被改写是 62 次失败的根因），
+    逐字比一定认不出；而"要点"落在词上 —— 所以比较的是去掉标点后的字符序列相似度。
+    """
+    return "".join(ch.lower() for ch in str(text or "") if ch.isalnum())
+
+
+def _mentions_finding_id(message: Any, finding_id: str) -> bool:
+    """message 里有没有逐字点到这个 finding 号（前后都不许再是数字）。
+
+    复核的人常在 message 里写「复核 000010 …」「round 1 finding 000002」——
+    那是比措辞更硬的"要点"：它直接点名要关哪一条。用边界判据而不是裸 `in`，
+    是为了让 `0004` 不会把 `000004` 认成自己（旧数据是 4 位号）。
+    """
+    fid = str(finding_id or "")
+    text = str(message or "")
+    if not fid or not text:
+        return False
+    start = 0
+    while True:
+        pos = text.find(fid, start)
+        if pos < 0:
+            return False
+        before = text[pos - 1] if pos else ""
+        after = text[pos + len(fid)] if pos + len(fid) < len(text) else ""
+        if not before.isdigit() and not after.isdigit():
+            return True
+        start = pos + 1
+
+
+def _similarity(left: str, right: str) -> float:
+    """两条"要点"形态的相似度（0..1；空串只在两边都空时算 1）。"""
+    if not left or not right:
+        return 1.0 if left == right else 0.0
+    return difflib.SequenceMatcher(None, left, right).ratio()
+
+
+def _newest_finding(rows: Sequence[Mapping[str, Any]]) -> Mapping[str, Any]:
+    """同键多条时取"最晚的那一条"（轮次 → 创建时刻 → 号，三格都只读）。"""
+    return max(rows, key=lambda r: (int(r.get("round") or 1),
+                                    str(r.get("created_at") or ""),
+                                    str(r.get("finding_id") or "")))
+
+
+def _recheck_target(
+    existing: Sequence[Mapping[str, Any]], *, kind: str, target: str, message: str
+) -> tuple[Mapping[str, Any] | None, str]:
+    """按"去重键"给一条手工复核找对象（`message` 只作读数，不作身份）。
+
+    口径（2026-12-11，业主 2026-12-11「各角色能力实现审查」）：
+    复核认的是「同一处、同一类」（`kind` + `target`），措辞不同也认；`message`
+    只在"同一处有多条判词"时用来挑要点。改 `target` ⇒ 不认（那是另一处）。
+
+    依次尝试四条判据，第一条命中即返回 `(row, 命中方式)`：
+
+    1. `"message"`：措辞逐字相同（旧行为，最快也最准）；
+    2. `"finding_id_in_message"`：message 里点名了某条候选的号；
+    3. `"kind+target"`：同 `(kind, target)` 只有一条手工判词 —— 措辞无关；
+    4. `"wording"`：多条候选时按要点相似度挑，要求"最像的 ≥ 下限、且明显甩开
+       第二名"；达不到就返回 `(None, "ambiguous")`，由调用方受控拒绝。
+
+    找不到候选时返回 `(None, "")`。机械扫描产的发现不在这里认（`_is_manual_finding`
+    先过滤）—— 它们由 `verify_fixes` 重跑检查判定，不许用一句复核离场。
+    """
+    kind_s, target_s = str(kind or ""), str(target or "")
+    same = [dict(r) for r in existing
+            if _is_manual_finding(r)
+            and str(r.get("kind") or "") == kind_s
+            and str(r.get("target") or "") == target_s]
+    if not same:
+        return None, ""
+    exact = [r for r in same if str(r.get("message") or "") == str(message or "")]
+    if exact:
+        return _newest_finding(exact), "message"
+    named = [r for r in same if _mentions_finding_id(message, str(r.get("finding_id") or ""))]
+    if len(named) == 1:
+        return named[0], "finding_id_in_message"
+    if len(same) == 1:
+        return same[0], "kind+target"
+    wanted = _essence(message)
+    scored = sorted(
+        ((_similarity(wanted, _essence(r.get("message"))), str(r.get("finding_id") or ""), r)
+         for r in same),
+        key=lambda pair: (pair[0], pair[1]),
+        reverse=True,
+    )
+    best = scored[0]
+    second = scored[1][0] if len(scored) > 1 else 0.0
+    if best[0] >= _RECHECK_SIMILARITY_FLOOR and best[0] - second >= _RECHECK_SIMILARITY_MARGIN:
+        return best[2], "wording"
+    return None, "ambiguous"
+
+
 # ---------------------------------------------------------------- 审校（写发现）
+
+
+def _manual_gate_cells(
+    kind: str,
+    *,
+    target: str,
+    axis: Any,
+    suggestion: Any,
+    verbatim_quote: Any,
+    line: int | None,
+    line_unavailable_reason: Any,
+    paper: Mapping[str, Any] | None,
+) -> dict:
+    """手工判词的四格（`axis` / 引文 / `line` / 最小修法）的唯一补法（G10）。
+
+    ## 为什么补在产出侧而不是放宽 G10
+
+    `temp/audit-hvls/REPORT.md` §5① 的现场：手工 263 行里 69 空引文 / 4 空轴 /
+    6 空修法 / 9 无行号无理由；而机械那一支的 `_finding()` 六格齐、全盘 1785 行
+    只有 4 行有缺口。同一张声明表（`_FOUR_GATE_KEYS_OF_KIND`）已经按 kind 声明了
+    `axis` / `maths` / `suggestion`，机械那一支读它、手工这一支以前只读 `maths`。
+    这里把剩下两格也读同一张表 —— 一个 kind 的发现"该挂哪根轴、最小修法是什么"
+    仍然只有那一处声明（FC-03），G10 的判据一个字不动。
+
+    ## 三格的取值口径
+
+    * `axis` / `suggestion`：调用方给了非空值就以它为准（那是 H 看到的那一条），
+      否则按 kind 取声明表；表外 kind 走 `_FOUR_GATE_KEYS_FALLBACK`；
+    * `verbatim_quote`：一律过 `_verbatim_quote` —— 超过 20 词截断并以 `…` 标记，
+      不再交给 `ReviewFinding.validate()` 硬拒（真机 12 次被拒就是这一条）。
+      调用方没给引文时退到 `target`（那一行的定位符；与机械 `_finding` 的
+      `quote=text or cid` 同一条先例）—— 它不是正文摘句，但它是这一行里逐字存在的
+      定位符，比留空让 G10 判"缺格"更可复核；
+    * `line`：调用方给了就用；没给时读本次被审正文现定位（`_locate_quote`）。
+      定位不到 ⇒ `line=None` + 非空理由串（"没读到正文"或"读到了但引文不在
+      正文里"），不留空：行号那一格的三态在 G10 里是"给了行号 / 自证拿不到 /
+      空白"，空白会被读成"产出方漏写"。
+    """
+    default_axis, _default_maths, default_suggestion = _FOUR_GATE_KEYS_OF_KIND.get(
+        kind, _FOUR_GATE_KEYS_FALLBACK)
+    quote = _verbatim_quote(verbatim_quote or target)
+    line_no = line
+    reason = str(line_unavailable_reason or "")
+    body = _body_text_of(paper or {})
+    if line_no is None:
+        if _blank(body):
+            # 三态第三态：这一趟没有可定位的正文。理由取"为什么没读到"（不是空串）——
+            # 空串会让 G10 把"没查到"读成"产出方漏写"。
+            reason = reason or str((paper or {}).get("reason") or "") or _LINE_UNAVAILABLE_REASON
+        else:
+            line_no = _locate_quote(body, quote)
+            if line_no is None:
+                reason = reason or (
+                    f"本次读到了正文（{int((paper or {}).get('lines') or 0)} 行），"
+                    "但这条发现的逐字引文在正文里逐字定位不到 ⇒ 行号拿不到"
+                    "（不是『没有行号』：猜一个数字比空着更坏；"
+                    "`P-9` 的口径是行号只有在版本冻结（G11）之后才有意义）"
+                )
+    return {
+        "axis": str(axis or "").strip() or default_axis,
+        "suggestion": str(suggestion or "").strip() or default_suggestion,
+        "verbatim_quote": quote,
+        "line": line_no,
+        "line_unavailable_reason": reason,
+    }
+
+
+def _manual_recheck(
+    store: Any,
+    existing: Sequence[Mapping[str, Any]],
+    *,
+    doc_id: str,
+    kind: str,
+    target: str,
+    message: str,
+    verdict: str,
+    reason: str,
+    round_val: int,
+    level: str,
+    actor: str,
+) -> dict:
+    """H 的显式复核（P2-4 的唯一离场通道），从 `record_finding` 里拆出来。
+
+    为什么单独一格：`record_finding` 的跨度是体量软基线的一格（`fn200`），
+    而这段有 40+ 行错误处置与一整个事务；把它留在主函数里会让 `record_finding`
+    越过 200 行 —— 那是"加功能就把软基线抬了"，与原函数该做的事无关。
+
+    判据见 :func:`_recheck_target`：`(kind, target)` 是身份，`message` 只作读数。
+    找不到对象 / 要点判不准 / 机械发现这三种都受控拒绝（不写库），理由逐字可查。
+    """
+    target_row, matched_by = _recheck_target(
+        existing, kind=kind, target=target, message=message)
+    if target_row is None:
+        any_same = [r for r in existing
+                    if str(r.get("kind") or "") == kind
+                    and str(r.get("target") or "") == target]
+        manual_same = [r for r in any_same if _is_manual_finding(r)]
+        if manual_same:
+            raise ValueError(
+                "复核的要点判不准：稿件 "
+                f"{doc_id} 上有 {len(manual_same)} 条手工判词都属于 ({kind}, {target})（"
+                + "、".join(str(r.get("finding_id")) for r in manual_same)
+                + "），而这一条的 message 与它们都对不上 ⇒ 这一条不写库"
+                "（认错一条比不认更坏）：把要复核的那条的 finding 号写进 message 再试"
+            )
+        if any_same:
+            raise ValueError(
+                "显式复核只对**手工判词**（`record_finding` 落的发现）开放："
+                "机械扫描产的发现由 `verify_fixes` 重跑对应检查判定，不许用这句话替它盖章"
+            )
+        raise ValueError(
+            f"复核的对象不存在：稿件 {doc_id} 上没有 ({kind}, {target}) 这条手工判词 ⇒ "
+            "显式复核只能针对**已经登记过**的发现（它是回执，不是新发现）"
+        )
+    if verdict == "wontfix" and not reason:
+        raise ValueError(
+            f"`{RECHECK_WONTFIX_PREFIX}` 必须带理由（显式放弃 = 说清为什么可以不改，"
+            "与 `wontfix` 的 schema 硬要求同一条纪律）"
+        )
+    status_new = "fixed" if verdict == "fixed" else "wontfix"
+    with store.tx("review_findings", actor=actor,
+                  note=f"recheck doc:{doc_id} {target_row['finding_id']} -> {status_new}") as tx:
+        row = tx.find("review_findings", finding_id=str(target_row["finding_id"]))
+        if row is None:
+            raise ValueError(f"发现 {target_row['finding_id']} 在事务里读不到 ⇒ 复核不写库")
+        row["status"] = status_new
+        note_new = (
+            f"{MANUAL_RECHECK_MARK}[round {round_val}] H 显式复核 ⇒ {status_new}"
+            + (f"：{reason}" if reason else "")
+        )
+        row["resolution_note"] = (
+            str(row.get("resolution_note") or "").strip() + " " + note_new
+        ).strip()
+        tx.upsert("review_findings", row)
+    return {"checked": True, "created": False, "duplicate_skipped": 1,
+            "finding_id": str(row["finding_id"]), "doc_id": doc_id,
+            "kind": kind, "level": str(row.get("level") or level),
+            "round": round_val, "status": status_new,
+            # 读数：这一次按哪条判据认出来的（`message` / `finding_id_in_message` /
+            # `kind+target` / `wording`）。message 本身不进身份，只作读数。
+            "matched_by": matched_by, "recheck_message": message}
 
 
 def record_finding(
@@ -1522,6 +1767,12 @@ def record_finding(
     所以它既不推进轮次、也不发明轮次：不给 `round_no` 时盖当前复审轮次
     （0 = 还没复审过的新稿 ⇒ 至少记 1，那条判词属于即将进行的第 1 轮）。旧调用显式
     给的 `round_no` 仍被尊重（断点续跑 / 旧夹具的形状），但正常 H 流程不传它。
+    ## 四格补齐与复核口径（2026-12-11，`temp/audit-hvls/REPORT.md` §5①/§5⑥）
+    落库前四格走 `_manual_gate_cells`：`axis` / 最小修法按 kind 从
+    `_FOUR_GATE_KEYS_OF_KIND` 补（与 `maths` 同一张表），引文一律过 `_verbatim_quote`
+    （>20 词截断并以 `…` 标记，不再硬拒），`line` 没给时从本次被审正文现定位、
+    定位不到就给非空理由（不空着）。显式复核按 `_recheck_target` 认：`(kind, target)`
+    是身份，`message` 只作读数（措辞不同也认；换 target 不认）。
     """
     doc_id = str(doc_id or "")
     doc_row = _doc_of(store, doc_id)  # 稿件不存在 ⇒  ValueError（不能给不存在的稿件落发现）
@@ -1571,46 +1822,25 @@ def record_finding(
     dup = next((r for r in existing if _dedup_key(r) == key), None)
     recheck_verdict, recheck_reason = _recheck_verdict_of(evidence_s)
     if recheck_verdict:
-        # ---- H 的显式复核（P2-4 的唯一离场通道；见本节顶部那段注释）。
-        if dup is None:
-            raise ValueError(
-                f"复核的对象不存在：稿件 {doc_id} 上没有去重键为 {key!r} 的发现 ⇒ "
-                "显式复核只能针对**已经登记过**的发现（它是回执，不是新发现）"
-            )
-        if not _is_manual_finding(dup):
-            raise ValueError(
-                "显式复核只对**手工判词**（`record_finding` 落的发现）开放："
-                "机械扫描产的发现由 `verify_fixes` 重跑对应检查判定，不许用这句话替它盖章"
-            )
-        if recheck_verdict == "wontfix" and not recheck_reason:
-            raise ValueError(
-                f"`{RECHECK_WONTFIX_PREFIX}` 必须带理由（显式放弃 = 说清为什么可以不改，"
-                "与 `wontfix` 的 schema 硬要求同一条纪律）"
-            )
-        status_new = "fixed" if recheck_verdict == "fixed" else "wontfix"
-        with store.tx("review_findings", actor=actor,
-                      note=f"recheck doc:{doc_id} {dup['finding_id']} -> {status_new}") as tx:
-            row = tx.find("review_findings", finding_id=str(dup["finding_id"]))
-            if row is None:
-                raise ValueError(f"发现 {dup['finding_id']} 在事务里读不到 ⇒ 复核不写库")
-            row["status"] = status_new
-            note_new = (
-                f"{MANUAL_RECHECK_MARK}[round {round_val}] H 显式复核 ⇒ {status_new}"
-                + (f"：{recheck_reason}" if recheck_reason else "")
-            )
-            row["resolution_note"] = (
-                str(row.get("resolution_note") or "").strip() + " " + note_new
-            ).strip()
-            tx.upsert("review_findings", row)
-        return {"checked": True, "created": False, "duplicate_skipped": 1,
-                "finding_id": str(row["finding_id"]), "doc_id": doc_id,
-                "kind": kind_s, "level": str(row.get("level") or level_s),
-                "round": round_val, "status": status_new}
+        return _manual_recheck(
+            store, existing, doc_id=doc_id, kind=kind_s, target=target_s,
+            message=message_s, verdict=recheck_verdict, reason=recheck_reason,
+            round_val=round_val, level=level_s, actor=actor)
     if dup is not None:
         return {"checked": True, "created": False, "duplicate_skipped": 1,
                 "finding_id": str(dup.get("finding_id") or ""), "doc_id": doc_id,
                 "kind": kind_s, "level": str(dup.get("level") or level_s),
                 "round": int(dup.get("round") or 1), "status": str(dup.get("status") or "")}
+    # ---- 四格补齐（`temp/audit-hvls/REPORT.md` §5①）------------------------------
+    #
+    # 读正文在事务外：它只读盘、可能走 PDF 抽取，不该占着 `review_findings` 的写锁。
+    # 同一个 `read_paper_body` 也是 `review_document` 的被审对象来源（业主 2026-10-24：
+    # H 审论文），所以两条产出路的行号/引文指向的是同一份正文。
+    paper = read_paper_body(Path(getattr(store, "root", None) or "."))
+    cells = _manual_gate_cells(
+        kind_s, target=target_s, axis=axis_s, suggestion=suggestion,
+        verbatim_quote=verbatim_quote, line=line,
+        line_unavailable_reason=line_unavailable_reason, paper=paper)
     with store.tx("review_findings", "documents", actor=actor,
                   note=f"record_finding doc:{doc_id}") as tx:
         # ---- K14 / HR-01：判重与轮次都在事务里重算 -----------------------------
@@ -1635,9 +1865,11 @@ def record_finding(
         row = S.ReviewFinding(
             finding_id="", doc_id=doc_id, kind=kind_s, level=level_s, target=target_s,
             evidence=evidence_s, message=message_s, round=round_val,
-            suggestion=str(suggestion or ""), axis=axis_s, line=line,
-            line_unavailable_reason=str(line_unavailable_reason or ""),
-            verbatim_quote=str(verbatim_quote or ""),
+            # 四格来自 `_manual_gate_cells`（唯一补法）：axis / 最小修法按 kind 补，
+            # 引文截断并以 … 标记，line 没给时从被审正文现定位、拿不到给非空理由。
+            suggestion=cells["suggestion"], axis=cells["axis"], line=cells["line"],
+            line_unavailable_reason=cells["line_unavailable_reason"],
+            verbatim_quote=cells["verbatim_quote"],
             # ② G10 的 maths 那一格：没有输入通道，按 kind 从产出侧声明表读（见上面那段）。
             maths=maths_s,
             status="open",
@@ -2717,6 +2949,10 @@ def review_report(
     claim_counts: Mapping[str, Any] | None = None,
     workspace_root: Any = None,    actor: str = "agent-H",
     round_no: int = 1,
+    # G11 的输入：上一轮报告里钉住的被审版本 hash（`revision_hash`）。
+    # 不给 ⇒ G11 `unknown`（"钉住了 hash"≠"审校期间没被改过"）；给了且与这一版
+    # 重算的 hash 逐字相等 ⇒ G11 `pass`；不等 ⇒ `fail` 并点名两 sha。
+    observed_hash: str | None = None,
     # 语义判据的接缝（`draft/28` §196）：报告里的 `coverage.claims_semantically_judged`
     # 就从这里来。不传 ⇒ 那一格是 0 且 `semantic_check["checked"] is False`（没查），
     # 与"判过、都说一致"严格分开。
@@ -2727,6 +2963,12 @@ def review_report(
     1. 钉住被审版本 hash（G11）：报告头写 `revision_hash`（`claimanatomy.revision_hash`，算法逐字写进报告）。 2. 『我
     这一轮犯的错』一节（G15）：`own_errors` 是必填参数；`None` ⇒ 抛（"没写"不等于"没犯错"），`[]` ⇒ 合法（显式声明零错误）。 3. 零发现自
     证（G13）：每道报"零发现"的门都必须带"我用了什么过程、数出了什么数字" —— 由 `gates.GateResult` 的构造期校验保证， G13 再独立复核一遍。
+    ## G11 的那一格：`observed_hash` 是调用方的输入，不许在这里现算
+    报告头钉住本轮 hash 只能证明"我这一轮钉住了"，证明不了"审校期间没被改过"。后者要
+    拿**上一轮报告里钉住的 hash** 来比 —— 这正是 `observed_hash` 参数（不给 ⇒ G11
+    `unknown`，不折成通过）。这里刻意不拿本轮的 `revision_hash` 回填：那会让 G11 恒
+    pass，等于把"版本冻结"这道门取消（真机读数：`p06` 119 次报告 0 次 accepted 的根因
+    就是这一格没有入口，`temp/audit-hvls/REPORT.md` §1.3 断点 B）。
     ## 它写哪里、写什么
     只写一个 markdown 文件（默认 `<workspace>/out/report/<doc_id>-review.md`），不碰任何数据表、不碰 `claims`。这
     是 `AgentH` 落库代理的一个入口，因此它属于"能被显式拒绝的写工具"那一类（`include_writers=True` 才装配）。
@@ -2757,6 +2999,9 @@ def review_report(
             "报告只允许写在工作区里 —— 这是沙箱边界，不是建议"
         ) from e
 
+    # 三态：`""` 与 `None` 都是"调用方没给这一轮的被审版本" ⇒ 交给 G11 判 unknown
+    # （`GateContext.build` 里 `observed_hash=None`）；给了一个值就逐字比，不做归一。
+    observed_s = str(observed_hash or "").strip()
     ctx = G.GateContext.build(
         doc,
         dependencies=deps if deps_checked else None,
@@ -2770,6 +3015,8 @@ def review_report(
         claim_counts=claim_counts,
         banned_words=banned_words,
         own_errors=list(own_errors),
+        # G11 的唯一输入（见函数 docstring「G11 的那一格」）：不给就是 None。
+        observed_hash=observed_s or None,
     )
     report = G.gate_report(ctx, own_errors=list(own_errors), reviewer=actor, round_no=round_no)
     markdown = G.render_review_report(report)
@@ -2804,6 +3051,8 @@ def review_report(
         "round": int(round_no),
         "report_path": str(rel).replace("\\", "/"),
         "revision_hash": report["revision_hash"],
+        # 读数：这次拿哪一份 hash 去比（空串 = 没给 ⇒ G11 判 unknown）。
+        "observed_hash": observed_s,
         "verdict": report["verdict"]["verdict"],
         "gates_total": report["gates_total"],
         "pass_count": report["verdict"]["pass"],
@@ -3303,6 +3552,14 @@ def _review_verify_fixes_tool(_not_wired, store, actor, semantic_judge=None, **k
                 "type": "object",
                 "description": "调用方声明的计数（G9 计数一致门）：declared_claim_count 等",
             },
+            "observed_hash": {
+                "type": "string",
+                "description": (
+                    "上一轮报告里钉住的被审版本 hash（报告返回的 `revision_hash`）。"
+                    "给了且与这一版重算值相等 ⇒ 版本冻结（G11 pass）；不等 ⇒ 审校期间被改过"
+                    "（G11 fail，点名两 sha）；不给 ⇒ 判不了（G11 unknown，不折成通过）"
+                ),
+            },
            },
     # `own_errors` 是 required：G15 的判据是"缺失则退回"，
     # 而"参数可省略"正是"缺失"在工具层的形态。
@@ -3315,7 +3572,7 @@ def _review_verify_fixes_tool(_not_wired, store, actor, semantic_judge=None, **k
     example="报告落 out/report/000001-review.md（旧 reports/ 已退役）；own_errors 必填",
     example_code='review.report(doc_id="000001", own_errors=[])',
     returns=(
-            "{'doc_id','round','report_path','revision_hash','verdict','gates_total',"
+            "{'doc_id','round','report_path','revision_hash','observed_hash','verdict','gates_total',"
             "'pass_count','fail_count','unknown_count','not_applicable_count',"
             "'failed_gates','unknown_gates','own_error_count','coverage','markdown'}"
             ),

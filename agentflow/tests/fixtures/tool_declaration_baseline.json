@@ -7056,14 +7056,22 @@
         "review.report"
       ],
       "key": "params",
-      "reason": "2026-11-16 追账（`d30f5c49` 漏记）：G8 覆盖判据改成直接从 `experiments` 台账现算，删掉无写者的 RUN-EVIDENCE 回执；`review.report` 的 `run_evidence` 参数保留只为旧调用方不炸，传什么都不改变 G8 的读数 —— description 按现值重记。契约只改了说明，参数名 / 类型 / required 一格未动。",
-      "date": "2026-11-16",
+      "reason": "2026-11-16 追账（`d30f5c49` 漏记）：G8 覆盖判据改成直接从 `experiments` 台账现算，删掉无写者的 RUN-EVIDENCE 回执；`review.report` 的 `run_evidence` 参数保留只为旧调用方不炸，传什么都不改变 G8 的读数 —— description 按现值重记。契约只改了说明，参数名 / 类型 / required 一格未动。 ｜ 2026-12-11（G11 的 observed_hash 入口，temp/audit-hvls/REPORT.md §1.3 断点 B）：同一格追加可选参数 observed_hash（上一轮报告里钉住的 revision_hash）。它是 G11 从『恒 unknown』变成可判的唯一输入；不给时仍判 unknown，绝不拿本轮 hash 回填。只加一个键，既有参数的名字 / 类型 / required 一格未动，也没有放宽任何门。",
+      "date": "2026-12-11",
       "edits": [
         {
           "op": "set_scalar",
           "path": "params/properties/run_evidence/description",
           "from": "本轮的实跑记录（G8 可复跑门）：{'checked':true,'commands':[{'claim_id','command','output_tail'}]}。**不传 ⇒ G8 判 unknown**（『本轮实跑过』无法判定），绝不判 pass —— 把『没报错』读成『没问题』正是参考体例记录的教训",
           "to": "**已弃用（2026-11-16 AH2b）**：G8 不再读任何回执，证据只来自 `experiments` 台账行（脚本 + `code_hash` + `exit_code`）。这个参数保留只为旧调用方不炸；传什么都不会改变 G8 的读数 —— 回执可以由任何一方自己写出来，不是证据"
+        },
+        {
+          "op": "add_key",
+          "path": "params/properties/observed_hash",
+          "value": {
+            "type": "string",
+            "description": "上一轮报告里钉住的被审版本 hash（报告返回的 `revision_hash`）。给了且与这一版重算值相等 ⇒ 版本冻结（G11 pass）；不等 ⇒ 审校期间被改过（G11 fail，点名两 sha）；不给 ⇒ 判不了（G11 unknown，不折成通过）"
+          }
         }
       ]
     },
@@ -8801,6 +8809,22 @@
         }
       ],
       "date_amended": "2026-12-09"
+    },
+    {
+      "tools": [
+        "review.report"
+      ],
+      "key": "returns",
+      "reason": "2026-12-11（G11 的 observed_hash 入口）：return 里补 observed_hash 一格（空串 = 调用方没给，G11 判 unknown）。只加不减；其余返回键与任何判据强度一格未动。",
+      "date": "2026-12-11",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "returns",
+          "from": "{'doc_id','round','report_path','revision_hash','verdict','gates_total','pass_count','fail_count','unknown_count','not_applicable_count','failed_gates','unknown_gates','own_error_count','coverage','markdown'}",
+          "to": "{'doc_id','round','report_path','revision_hash','observed_hash','verdict','gates_total','pass_count','fail_count','unknown_count','not_applicable_count','failed_gates','unknown_gates','own_error_count','coverage','markdown'}"
+        }
+      ]
     }
   ],
   "summary_lens_before": {

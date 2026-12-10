@@ -90,14 +90,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: （其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796882786524612900,
-            "c7c7f98737a804956182cfe7fcca7e80dcb9ba7178ce2881eab08ecb4001e687"),
+            1796920489313506800,
+            "7d192b1aba260a8e9c25185af976b1cf17d5f280ffe0b1cb7c683b62d85cee6e"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796865966932109500,
-            "671c6f9f6a819397e2d87722349d7a32d4a468dcc96ec752841a8100cb9d3296"),
+            1796920192258643800,
+            "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1796866128893870000,
-        "9a50d18119dcf6dbad3d24587820f253ff705583ad9540f3396620df7b3a4e32"),
+        1796920355568886900,
+        "1e9e6367933ab84c11b7704c3d8f4b01b248c0dff34c9e947f46d8b8c9256079"),
     "tests/fixtures/f_prompt_literals.json": (
         1796882798205558700,
         "5976e00a8afb3f5e2b3de2ba10ad1c03cd449e215ef6ccf664f95a9468910362"),
