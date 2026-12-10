@@ -57,13 +57,14 @@ def _still(cand: Mapping[str, Any], state: str, why: str,
         "current_sha": str(current_sha or ""),
         "sha_matches": bool(signed_sha and signed_sha == current_sha),
         "state": str(state or ""), "why": str(why or ""),
+        "writer_instance_code": str(got.get("instance_code") or ""),
         "writer_task_id": str(got.get("task_id") or ""),
         "writer_source": str(got.get("source") or ""),
     }
 
 
 def _select(candidates: list[dict[str, Any]], *, root: Any, task_id: str,
-            submitted: Mapping[str, Any],
+            instance_code: str = "", submitted: Mapping[str, Any],
             row: Mapping[str, Any] | None, row_why: str, stamp: str,
             out: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:
     """选谁：已签、sha 与现行正文一致、artifacts 里还没有这个稿号 ⇒ `(候选, 记号)`。
@@ -94,13 +95,16 @@ def _select(candidates: list[dict[str, Any]], *, root: Any, task_id: str,
                 str(cand.get("why") or "没有可提交的签 ⇒ 不入提交单")))
             continue
         writer = _MO.writer_task_reading(root, str(cand.get("manuscript") or ""))
+        writer_code = str(writer.get("instance_code") or "")
         writer_task = str(writer.get("task_id") or "")
-        if task_id and _ID.same_task(writer_task, task_id) == "foreign":
+        if instance_code and writer_code and _ID.same_task(
+                writer_code, instance_code) == "foreign":
             out["still_unsubmitted"].append(_still(
                 cand, "other_writer",
-                (f"这一份稿归 task={writer_task} 写（{writer.get('source') or '写者登记'}），"
-                 f"本 task={task_id} 没有写过它 ⇒ 不记进本行的 artifacts："
-                 "每个产出者只提交自己的稿"), writer=writer))
+                (f"这一份稿归 instance_code={writer_code} 写"
+                 f"（{writer.get('source') or '写者登记'}），本趟实例码={instance_code} "
+                 "没有写过它 ⇒ 不记进本行的 artifacts：每个产出者只提交自己的稿"),
+                writer=writer))
             continue
         if row is None:
             out["still_unsubmitted"].append(_still(
@@ -178,7 +182,7 @@ def auto_submit_signed(*, store: Any, root: Any, plan_id: str, stamp: str) -> di
     out: dict[str, Any] = {
         "checked": False, "auto_submitted": [], "auto_submitted_count": 0,
         "still_unsubmitted": [], "problems": [],
-        "task_id": "", "plan_id": str(plan_id or ""),
+        "task_id": "", "instance_code": "", "plan_id": str(plan_id or ""),
         "why": "",
     }
     try:
@@ -199,8 +203,11 @@ def auto_submit_signed(*, store: Any, root: Any, plan_id: str, stamp: str) -> di
     # `code`（同一实例跨 summon 不变），也不是名册名。
     from .. import identity as _ID
 
-    task_id = str(_ID.absolute_identity(store, "F", read_roster=False).get("task_code") or "")
+    _ident = _ID.absolute_identity(store, "F")
+    task_id = str(_ident.get("task_code") or "")
+    instance_code = str(_ident.get("instance_code") or "")
     out["task_id"] = task_id
+    out["instance_code"] = instance_code
     row: dict[str, Any] | None = None
     row_why = ""
     tasks: list[dict[str, Any]] = []
@@ -241,7 +248,8 @@ def auto_submit_signed(*, store: Any, root: Any, plan_id: str, stamp: str) -> di
         else:
             row = found
 
-    pending = _select(candidates, root=root, task_id=task_id, submitted=submitted,
+    pending = _select(candidates, root=root, task_id=task_id,
+                      instance_code=instance_code, submitted=submitted,
                       row=row, row_why=row_why, stamp=stamp, out=out)
     if not pending:
         out["why"] = (

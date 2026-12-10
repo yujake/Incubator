@@ -110,7 +110,8 @@ def test_a_a_manuscript_written_by_another_task_is_not_submitted(
     st = _ws(tmp_path)
     _task(st)
     rel = _signed_manuscript(st)
-    claimed = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=WRITER)
+    claimed = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=WRITER,
+                        instance_code=WRITER)
     assert claimed["state"] == "free", claimed
 
     out = _close(st)
@@ -120,6 +121,7 @@ def test_a_a_manuscript_written_by_another_task_is_not_submitted(
     assert out.get("auto_submitted_count") == 0, out
     still = _still(out)
     assert still["000000"]["state"] == "other_writer", still
+    assert still["000000"]["writer_instance_code"] == WRITER, still
     assert still["000000"]["writer_task_id"] == WRITER, still
     assert WRITER in str(still["000000"]["why"]), still["000000"]["why"]
     assert _artifacts(st) == [], "别人的稿被记进了本行的 artifacts"
@@ -130,7 +132,8 @@ def test_b_the_task_that_wrote_it_submits_it(tmp_path: pathlib.Path) -> None:
     st = _ws(tmp_path)
     _task(st)
     rel = _signed_manuscript(st)
-    MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=ME)
+    MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=ME,
+                        instance_code=ME)
 
     out = _close(st)
 
@@ -160,7 +163,8 @@ def test_d_anti_vacuum_without_the_writer_reading_the_other_task_gets_it(
     st = _ws(tmp_path)
     _task(st)
     rel = _signed_manuscript(st)
-    MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=WRITER)
+    MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=WRITER,
+                        instance_code=WRITER)
 
     monkeypatch.setattr(MO, "writer_task_reading",
                         lambda root, rel: {"checked": True, "rel": str(rel),

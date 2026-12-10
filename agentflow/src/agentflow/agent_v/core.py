@@ -1476,11 +1476,19 @@ class AgentV:
             if sec is None or not tid:
                 return "", "", ""
             got = sec.parent_of(owner=tid)
-            # 绝对编码 = 父的台账号（`parent_of` 的第一格）；名册名只作展示
-            # （2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」）。
-            return (str(got.get("role") or ""),
-                    str(got.get("task_id") or ""),
-                    str(got.get("name") or ""))
+            parent_task = str(got.get("task_id") or "")
+            parent_role = str(got.get("role") or "")
+            # 身份 = 父那一趟的实例级绝对编码（名册项出生号；同一 E/F 实例跨 summon
+            # 不变）。`parent_of` 给出的是父的台账号（动作记录），这里把它解析成实例码；
+            # 解析不出 ⇒ 空串（读侧 unknown，不拿动作号 / 名册名兜底）。
+            code = ""
+            try:
+                from .. import identity as _ID
+                code = str(_ID.absolute_identity(
+                    self.store, parent_role, task_id=parent_task or None).get("code") or "")
+            except Exception:  # noqa: BLE001 —— 读不成 = 这一格判不了
+                code = ""
+            return (parent_role, code, str(got.get("name") or ""))
         except Exception:  # noqa: BLE001 —— 名册读不到只少一格对账，不动路径族
             return "", "", ""
 

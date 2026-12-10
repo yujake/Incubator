@@ -176,7 +176,11 @@ def dispatch_manuscript(root: Any, *, params: Any = None, task: Any = "") -> dic
 
 
 def writer_task_reading(root: Any, rel: Any) -> dict[str, Any]:
-    """这一份稿是哪个 task 写的：`{checked, rel, task_id, owner, instance, source, identity_conflict, why}`。
+    """这一份稿是哪个实例写的：`{checked, rel, instance_code, task_id, owner, instance,
+    source, identity_conflict, why}`。
+
+    判据键是 `instance_code`（实例级绝对编码，写者登记 / 落稿台账的
+    `instance_code` 格）；`task_id` 是记录（哪一趟写的），`owner` / `instance` 是展示。
 
     两处记、一个口径（写者登记优先，落稿台账兜底）：
 
@@ -190,9 +194,9 @@ def writer_task_reading(root: Any, rel: Any) -> dict[str, Any]:
     放不放由调用方按自己的口径定。
     """
     rel_txt = manuscript_rel_path(root, rel)
-    out: dict[str, Any] = {"checked": True, "rel": rel_txt, "task_id": "", "owner": "",
-                           "instance": "", "source": "", "identity_conflict": "",
-                           "why": ""}
+    out: dict[str, Any] = {"checked": True, "rel": rel_txt, "instance_code": "",
+                           "task_id": "", "owner": "", "instance": "", "source": "",
+                           "identity_conflict": "", "why": ""}
     if not rel_txt:
         out.update(checked=False, why="没有稿路径 ⇒ 写者归属没查成")
         return out
@@ -201,8 +205,9 @@ def writer_task_reading(root: Any, rel: Any) -> dict[str, Any]:
 
     claim = _MID.write_claim_reading(root, rel_txt)
     holder = dict(claim.get("holder") or {})
-    if claim.get("checked") and holder.get("task_id"):
-        out.update(task_id=str(holder.get("task_id") or ""),
+    if claim.get("checked") and (holder.get("instance_code") or holder.get("task_id")):
+        out.update(instance_code=str(holder.get("instance_code") or ""),
+                   task_id=str(holder.get("task_id") or ""),
                    owner=str(holder.get("owner") or ""),
                    instance=str(holder.get("instance") or ""),
                    source="claims",
@@ -221,6 +226,7 @@ def writer_task_reading(root: Any, rel: Any) -> dict[str, Any]:
         if not owner and not str(one.get("task_id") or ""):
             continue
         out.update(owner=owner, task_id=str(one.get("task_id") or ""),
+                   instance_code=str(one.get("instance_code") or ""),
                    instance=str(one.get("instance") or ""), source="artifacts")
         break
     if out["source"]:
@@ -240,7 +246,8 @@ def writer_task_reading(root: Any, rel: Any) -> dict[str, Any]:
 
 def review_dispatch_reading(root: Any, *, caller: Any = "", target: Any = "V",
                             params: Any = None, task: Any = "",
-                            task_id: Any = "") -> dict[str, Any]:
+                            task_id: Any = "",
+                            instance_code: Any = "") -> dict[str, Any]:
     """送审口（派 V 审一份稿）的归属判据：这一份稿是不是本 task 写的。
 
     业主口径（2026-12-09）：「每个产出者只送审自己的稿」。改前这句话只在提示词里，
@@ -263,8 +270,9 @@ def review_dispatch_reading(root: Any, *, caller: Any = "", target: Any = "V",
     """
     out: dict[str, Any] = {
         "applies": False, "allowed": True, "checked": True, "rel": "",
-        "rel_source": "", "writer_task_id": "", "writer_owner": "",
-        "writer_source": "", "identity_conflict": "", "same_task": False,
+        "rel_source": "", "writer_instance_code": "", "writer_task_id": "",
+        "writer_owner": "", "writer_source": "", "identity_conflict": "",
+        "mine_instance_code": "", "same_instance": False, "same_task": False,
         "unattributed": False, "dispatched_by": "", "refused": "", "why": "",
         "candidates": [],
     }
@@ -290,44 +298,64 @@ def review_dispatch_reading(root: Any, *, caller: Any = "", target: Any = "V",
     out["applies"] = True
     writer = writer_task_reading(root, scan["rel"])
     out.update(checked=bool(writer.get("checked")),
+               writer_instance_code=str(writer.get("instance_code") or ""),
                writer_task_id=str(writer.get("task_id") or ""),
                writer_owner=str(writer.get("owner") or ""),
                writer_source=str(writer.get("source") or ""),
                identity_conflict=str(writer.get("identity_conflict") or ""))
+    writer_code = out["writer_instance_code"]
     writer_task = out["writer_task_id"]
-    if not writer_task:
+    # 本趟的实例码：显式给最优先；只给动作号时用 store 解析（动作号是指针，不是键）。
+    my_code = str(instance_code or "").strip()
+    if not my_code and who:
+        try:
+            from . import identity as _ID
+            from .store import Store as _Store
+            my_code = str(_ID.absolute_identity(
+                _Store(str(root)), str(caller or ""), task_id=who).get("code") or "")
+        except Exception:  # noqa: BLE001 —— 解析不出 ⇒ 下面按 unknown 处理
+            my_code = ""
+    out["mine_instance_code"] = my_code
+    if not writer_code:
         out["unattributed"] = True
         if not out["checked"]:
             out["why"] = (f"`{scan['rel']}` 的写者归属没查成（{writer.get('why') or '没有原因'}）"
                           " ⇒ 不据此拦（送审时 V 入口的闸照旧会判）")
         else:
-            out["why"] = (f"`{scan['rel']}` 没有写者指向（{writer.get('why') or '无'}）"
+            out["why"] = (f"`{scan['rel']}` 没有写者实例码（{writer.get('why') or '无'}）"
                           " ⇒ 不据此拦，读数里带 unattributed=true")
         return out
-    from . import identity as _ID   # 唯一判据：两条 task 号是不是同一条
+    if my_code and writer_code:
+        from . import identity as _ID   # 唯一判据：两个实例码是不是同一个
 
-    relation = _ID.same_task(writer_task, who)
-    if relation == "same":
-        out.update(same_task=True,
-                   why=f"`{scan['rel']}` 的写者 task 就是本 task（{who}）⇒ 放行")
+        relation = _ID.same_task(writer_code, my_code)
+        if relation == "same":
+            out.update(same_instance=True, same_task=True,
+                       why=(f"`{scan['rel']}` 的写者实例码就是本趟（{my_code}）"
+                            " ⇒ 放行（动作号只作记录）"))
+            return out
+    else:
+        relation = "unknown"
+    if relation == "foreign" and _is_superior(caller):
+        out.update(same_instance=False, same_task=False,
+                   dispatched_by=str(caller or ""),
+                   why=(f"`{scan['rel']}` 归 instance_code={writer_code} 那一支笔；本趟"
+                        f"是上级 {caller} 代派 ⇒ 允许，留痕 dispatched_by={caller}"))
         return out
-    if relation == "unknown":
-        # 本趟没有绝对编码（直调 / 脚本）：判不了"是不是我的"，不拿名字兜底。
-        out.update(checked=False,
-                   why=(f"`{scan['rel']}` 归 task={writer_task} 写，而本趟没有 task 号 ⇒ "
-                        "判不了这一份是不是本 task 的；不拿名册名 / actor 兜底，读数里记 "
-                        "checked=false"))
+    if relation == "foreign":
+        out.update(same_instance=False, same_task=False, allowed=False,
+                   refused=CODE_REVIEW_NOT_MINE,
+                   why=(f"`{scan['rel']}` 归 instance_code={writer_code} 写（"
+                        f"{out['writer_source'] or '写者登记'}），本趟实例码="
+                        f"{my_code or '（判不了）'} 没有写过它 ⇒ 每个产出者只送审自己的稿："
+                        "这份稿由写它的那个实例送审（若确实是上级代派，由 D/M 派）"))
         return out
-    if _is_superior(caller):
-        out.update(dispatched_by=str(caller or ""),
-                   why=(f"`{scan['rel']}` 归 task={writer_task} 写；本趟是上级 "
-                        f"{caller} 代派 ⇒ 允许，留痕 dispatched_by={caller}"))
-        return out
-    out.update(allowed=False, refused=CODE_REVIEW_NOT_MINE,
-               why=(f"`{scan['rel']}` 归 task={writer_task} 写（"
-                    f"{out['writer_source'] or '写者登记'}），本 task={who or '未记'} "
-                    "没有写过它 ⇒ 每个产出者只送审自己的稿：这份稿由写它的那条 task 送审"
-                    "（若确实是上级代派，由 D/M 派）"))
+    # 有一边没有实例码（直调 / 老行）：判不了「是不是同一个实例」，不拿动作号兜底，
+    # 也不拦（拦错的代价是把整条送审链停摆；V 入口还有自己的签闸），读数记 checked=false。
+    out.update(checked=False, same_instance=False, same_task=False,
+               why=(f"`{scan['rel']}` 的写者实例码={writer_code!r}、本趟={my_code!r}："
+                    "有一边没有实例级绝对编码 ⇒ 判不了这一份是不是本实例的；"
+                    "不拿动作号 / 名册名兜底，读数里记 checked=false"))
     return out
 
 

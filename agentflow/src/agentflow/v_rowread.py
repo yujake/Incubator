@@ -539,7 +539,9 @@ def bit3_payload(row: Mapping[str, Any], *, streak: Any = None) -> dict[str, Any
             #: 只是"哪一趟审的"记录格。
             "reviewer_instance_code": str(row.get("reviewer_instance_code") or ""),
             "reviewer_task_id": str(row.get("reviewer_task_id") or ""),
-            "writer_task_id": str(row.get("producer_code") or ""),
+            #: 写者是手稿的产出实例：身份格 `writer_instance_code`（V 台账的
+            #: `producer_code` 已按实例级绝对编码落）；老行空 = unknown。
+            "writer_instance_code": str(row.get("producer_code") or ""),
             "manuscript": str(row.get("manuscript") or ""),
         },
     }

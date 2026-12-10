@@ -13,7 +13,7 @@
 | d | 老行只有展示名（`instance` / `producer_code` = `F2`） | 没有绝对编码 ⇒ `code=""`，不拿名字兜底 |
 | e | V 台账的产出方格 | `producer_code` = 父的台账号，`producer_name` = 父的名册名；老行只有名字时读成"没编码" |
 | f | V 的审校行 | `reviewer_task_id` = 本趟台账号；`reviewed_by` 带审者 / 写者 / 载体三格 |
-| g | E 撤销 | `voided_by_code` = 本趟台账号；展示名 `voided_by` 照旧 |
+| g | E 撤销 | `voided_by_instance_code` = 本趟实例码（身份）；`voided_by_task` 记录；展示名 `voided_by` 照旧 |
 | h | G 登记依赖 | 依赖行带 `owner_task` = 本趟台账号（写者归属），不是 actor 名字 |
 | i | 反真空：把任一处的"绝对编码"摘掉、退回名字 | 上面各条必须红 |
 
@@ -29,6 +29,8 @@ import pathlib
 import pytest
 
 from agentflow import artifacts as A
+from agentflow import manuscriptids as MID
+from agentflow import manuscriptown as MO
 from agentflow import ownership as OWN
 from agentflow import rowscope as RS
 from agentflow import v_paths as VP
@@ -238,26 +240,26 @@ def test_f_the_review_row_records_the_reviewer_code_and_carrier(
     by = VR.bit3_payload(row, streak=3)
     assert by, row
     assert by["reviewed_by"]["reviewer_task_id"] == "t-v1", by
-    assert by["reviewed_by"]["writer_task_id"] == TASK_A, by
+    assert by["reviewed_by"]["writer_instance_code"] == TASK_A, by
     assert by["reviewed_by"]["manuscript"] == "manuscripts/F/f-proof-000001.md", by
 
 
 # ============================================================ g：E 撤销
 def test_g_the_void_trail_records_the_absolute_code() -> None:
-    """撤销五格照旧；另加 `voided_by_code` = 本趟台账号（展示名不动）。"""
+    """撤销五格照旧；另加 `voided_by_instance_code` = 本趟实例码（展示名不动）。"""
     row = {"experiment_id": "000000", "code_hash": "a" * 64}
     trail = VE.void_trail_for(row=row, reason_code="duplicate_registration",
                               why="重复登记", actor="agent-E-E1",
                               at="2026-12-09T10:00:00+08:00",
                               code_hash_to="a" * 64, actor_code=TASK_A)
     assert trail["voided_by"] == "agent-E-E1", trail
-    assert trail["voided_by_code"] == TASK_A, trail
+    assert trail["voided_by_instance_code"] == TASK_A, trail
     # 没有号（直调 / 夹具）⇒ 不写这一格，不拿 actor 顶替。
     plain = VE.void_trail_for(row=row, reason_code="duplicate_registration",
                               why="重复登记", actor="agent-E-E1",
                               at="2026-12-09T10:00:00+08:00",
                               code_hash_to="a" * 64)
-    assert "voided_by_code" not in plain, plain
+    assert "voided_by_instance_code" not in plain, plain
 
 
 # ============================================================ h：G 登记依赖
@@ -359,3 +361,96 @@ def test_m_anti_vacuum_switching_the_identity_back_to_the_task_turns_it_red(
     assert RS.write_refusal("experiments", rows[1], op="update", role="E",
                             task_id=TASK_TWO, instance=NAME,
                             code=CODE_A) is not None
+
+
+# ============================================================ n：写者轴（2026-12-10）
+CODE_W = "t-000811"       # 写者实例码
+CODE_W2 = "t-000812"
+W_ONE = "t-000921"        # 同一写者实例的两个动作号（记录格）
+W_TWO = "t-000922"
+TS = "2026-12-10T09:00:00+08:00"
+
+
+def _claim(root: pathlib.Path, rel: str, *, task: str, code: str) -> dict:
+    return MID.claim_for_write(root, rel, owner="agent-F-F2", task_id=task,
+                               instance="F2", instance_code=code)
+
+
+def test_n_the_writer_identity_survives_two_actions(tmp_path: pathlib.Path) -> None:
+    """正控：同一个写者实例跨两个动作 ⇒ `writer_task_reading.instance_code` 不变。"""
+    st = _ws(tmp_path)
+    rel1 = "manuscripts/F/f-proof-000301.md"
+    rel2 = "manuscripts/F/f-proof-000302.md"
+    assert _claim(st.root, rel1, task=W_ONE, code=CODE_W)["state"] == "free"
+    assert _claim(st.root, rel2, task=W_TWO, code=CODE_W)["state"] == "free"
+    one = MO.writer_task_reading(st.root, rel1)
+    two = MO.writer_task_reading(st.root, rel2)
+    assert one["instance_code"] == two["instance_code"] == CODE_W, (one, two)
+    assert one["task_id"] == W_ONE and two["task_id"] == W_TWO, (one, two)
+
+
+def test_o_the_writer_same_name_two_instances_are_not_mutual(
+        tmp_path: pathlib.Path) -> None:
+    """同名不同实例：写者码不同 ⇒ 不互认（送审 / 提交读的是码）。"""
+    st = _ws(tmp_path)
+    rel = "manuscripts/F/f-proof-000303.md"
+    _claim(st.root, rel, task=W_ONE, code=CODE_W2)
+    got = MO.writer_task_reading(st.root, rel)
+    assert got["instance_code"] == CODE_W2, got
+    assert got["instance_code"] != CODE_W, got
+
+
+def test_p_an_old_writer_row_without_the_code_is_unknown(
+        tmp_path: pathlib.Path) -> None:
+    """老写者登记只有 task_id、没有实例码 ⇒ `instance_code=""`（unknown）。"""
+    st = _ws(tmp_path)
+    rel = "manuscripts/F/f-proof-000304.md"
+    _claim(st.root, rel, task=W_ONE, code="")
+    got = MO.writer_task_reading(st.root, rel)
+    assert got["instance_code"] == "", got
+    assert got["task_id"] == W_ONE, got
+
+
+def test_q_anti_vacuum_writer_identity_back_to_the_task_turns_n_red(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    """反真空（真跑）：写者身份换回动作号 ⇒ 同一实例两个动作读成两个写者。"""
+    st = _ws(tmp_path)
+    rel1 = "manuscripts/F/f-proof-000305.md"
+    rel2 = "manuscripts/F/f-proof-000306.md"
+    _claim(st.root, rel1, task=W_ONE, code=CODE_W)
+    _claim(st.root, rel2, task=W_TWO, code=CODE_W)
+    real = MO.writer_task_reading
+
+    def _by_task(root, rel):
+        got = dict(real(root, rel))
+        got["instance_code"] = got["task_id"]
+        return got
+
+    monkeypatch.setattr(MO, "writer_task_reading", _by_task)
+    one = MO.writer_task_reading(st.root, rel1)
+    two = MO.writer_task_reading(st.root, rel2)
+    assert one["instance_code"] != two["instance_code"], (one, two)
+
+
+# ============================================================ r：撤销轴（2026-12-10）
+def _void_trail(code: str, task: str) -> dict:
+    return VE.void_trail_for(row={}, reason_code="duplicate_registration",
+                             why="夹具", actor="agent-E-E1", at=TS,
+                             code_hash_to="0" * 64, actor_code=code,
+                             actor_task=task)
+
+
+def test_r_the_void_identity_survives_two_actions_and_old_rows_unknown() -> None:
+    """同一实例两个动作撤两行 ⇒ 身份码相同、记录不同；没有实例码 ⇒ 身份格不写。"""
+    one = _void_trail(CODE_W, W_ONE)
+    two = _void_trail(CODE_W, W_TWO)
+    assert one["voided_by_instance_code"] == two["voided_by_instance_code"] == CODE_W
+    assert one["voided_by_task"] == W_ONE and two["voided_by_task"] == W_TWO
+    old = _void_trail("", W_ONE)
+    assert "voided_by_instance_code" not in old, old
+    other = _void_trail(CODE_W2, W_ONE)
+    assert other["voided_by_instance_code"] != CODE_W, other
+    # 反真空：把身份换回动作号 ⇒ 同一实例两个动作变成两个撤者。
+    red_one = _void_trail(W_ONE, W_ONE)
+    red_two = _void_trail(W_TWO, W_TWO)
+    assert red_one["voided_by_instance_code"] != red_two["voided_by_instance_code"]

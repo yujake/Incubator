@@ -111,7 +111,8 @@ def test_b_the_four_judgement_points_take_the_same_code(tmp_path: pathlib.Path) 
 
     with CND.calling_as(code, "F", instance="F2"):
         who = ID.absolute_identity(st, "F")["code"]
-        claim = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=who)
+        claim = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=who,
+                                    instance_code=who)
         review = MO.review_dispatch_reading(st.root, caller="F",
                                             params={"proof_manuscript": REL},
                                             task=f"审 {REL}", task_id=who)
@@ -120,6 +121,7 @@ def test_b_the_four_judgement_points_take_the_same_code(tmp_path: pathlib.Path) 
 
     assert who == code, (who, code)
     assert claim["holder"]["task_id"] == code, claim
+    assert review["writer_instance_code"] == code, review
     assert review["writer_task_id"] == code, review
     assert review["same_task"] is True, review
     assert closing["task_id"] == code, closing
@@ -141,9 +143,13 @@ def test_c_two_fs_with_the_same_roster_name_are_two_tasks(tmp_path: pathlib.Path
 
     assert ID.same_task(one["task_id"], two["task_id"]) == "foreign"
 
-    first = MID.claim_for_write(st.root, REL, owner=one["actor"], task_id=one["task_id"])
+    first = MID.claim_for_write(st.root, REL, owner=one["actor"],
+                                task_id=one["task_id"],
+                                instance_code=one["task_id"])
     assert first["state"] == "free", first
-    second = MID.claim_for_write(st.root, REL, owner=two["actor"], task_id=two["task_id"])
+    second = MID.claim_for_write(st.root, REL, owner=two["actor"],
+                                 task_id=two["task_id"],
+                                 instance_code=two["task_id"])
     assert second["state"] == "other", second
     assert one["task_id"] in second["why"], second["why"]
 
@@ -152,6 +158,7 @@ def test_c_two_fs_with_the_same_roster_name_are_two_tasks(tmp_path: pathlib.Path
                                         params={"proof_manuscript": REL},
                                         task=f"审 {REL}", task_id=two["task_id"])
     assert review["applies"] is True and review["allowed"] is False, review
+    assert review["writer_instance_code"] == one["task_id"], review
     assert review["writer_task_id"] == one["task_id"], review
 
 

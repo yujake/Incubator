@@ -85,12 +85,13 @@ def infer_reason_code(why: str, *, script_changed: bool) -> tuple[str, str]:
 
 def void_trail_for(*, row: Mapping[str, Any], reason_code: str, why: str,
                    actor: str, at: str, code_hash_to: str,
-                   actor_code: str = "") -> dict[str, str]:
+                   actor_code: str = "",
+                   actor_task: str = "") -> dict[str, str]:
     """现算五格（纯函数，唯一实现；反真空判据把它打桩成空 ⇒ 专用写口必须拒）。
 
-    `voided_by` 是展示名（`AgentE.actor`），`voided_by_code` 是绝对编码
-    （2026-12-09 业主口径：识别产物归属实例要绝对编码）。没有号（直调 / 夹具）
-    ⇒ 不写 `voided_by_code`，不拿 actor 顶替。
+    `voided_by` 是展示名（`AgentE.actor`）；`voided_by_instance_code` 是身份
+    （实例级绝对编码，2026-12-10）；`voided_by_task` 是记录（哪一趟撤的）。
+    没有实例码（直调 / 夹具）⇒ 不写身份格，不拿 actor / 动作号顶替。
     """
     code = str(reason_code or "").strip()
     if code == S.VOID_REASON_CODE_CHANGED:
@@ -107,7 +108,9 @@ def void_trail_for(*, row: Mapping[str, Any], reason_code: str, why: str,
         "voided_code_to": str(code_hash_to or "").strip().lower(),
     }
     if str(actor_code or "").strip():
-        trail["voided_by_code"] = str(actor_code).strip()
+        trail["voided_by_instance_code"] = str(actor_code).strip()
+    if str(actor_task or "").strip():
+        trail["voided_by_task"] = str(actor_task).strip()
     return trail
 
 
@@ -219,10 +222,12 @@ class _VoidExperiment:
                     raise ExperimentError(
                         f"exp:{eid} 与替代行上都没有 `code_hash` ⇒ voided_code_to 没有可填的"
                         " 64 位 sha；先在盘上有一份脚本并在行上记下它的 `code_hash`")
+            _who = _RS.caller(getattr(self, "store", None))
             trail = void_trail_for(row=row, reason_code=code, why=why_text,
                                    actor=str(self.actor or ""), at=at,
                                    code_hash_to=code_to,
-                                   actor_code=str(_RS.caller().get("task_id") or ""))
+                                   actor_code=str(_who.get("code") or ""),
+                                   actor_task=str(_who.get("task_id") or ""))
             missing = _missing_trail(trail)
             if missing:
                 # 反真空的落点：有人把现算摘掉（或返回空）时，这里必须拒，而不是写一行

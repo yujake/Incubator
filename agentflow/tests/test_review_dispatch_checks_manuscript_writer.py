@@ -40,6 +40,7 @@ from agentflow import capabilities as CAP
 from agentflow import conductor as CND
 from agentflow import manuscriptids as MID
 from agentflow import manuscriptown as MO
+from agentflow import secretary as SEC
 from agentflow.agent_loop import AgentLoop
 from agentflow.conductor import Conductor, LocalBackend
 from agentflow.llmseam import LlmSeam
@@ -98,9 +99,13 @@ def _env(tmp_path: pathlib.Path, *, role: str = "F", writer: str = WRITER,
         fh.write("# 判据夹具：这一份稿\n")
     who_wrote = me if writer == "me" else writer
     if who_wrote:
-        claimed = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=who_wrote,
-                                      instance="F2")
+        claimed = MID.claim_for_write(st.root, REL, owner="agent-F-F2",
+                                      task_id=who_wrote, instance="F2",
+                                      instance_code=who_wrote)
         assert claimed["state"] == "free", claimed
+    # 让本趟 task 在父名册里有一个项（身份码 = 本趟出生号；跨 summon 不变）。
+    SEC.Secretary("D", root=ws, store=st).roster_add(
+        owner=top, role=role, task_id=me, brief="夹具：本趟")
     loop = AgentLoop(role=role, session_root=ws, registry=reg, conductor=cond,
                      seam=LlmSeam(role=role, session_root=ws, gateway=_Gate(),
                                   price=(0.0, 0.0), sid=SID),
@@ -177,9 +182,11 @@ def test_e_a_supervisor_dispatch_is_allowed_with_dispatched_by(tmp_path: pathlib
     assert "V" not in CAP.ALLOWED_EDGES.get("D", ()), CAP.ALLOWED_EDGES.get("D")
     got = MO.review_dispatch_reading(env["st"].root, caller="D", target="V",
                                      params={"proof_manuscript": REL},
-                                     task=f"审 {REL}", task_id="t-000999")
+                                     task=f"审 {REL}", task_id="t-000999",
+                                     instance_code="t-000999")
     assert got["applies"] is True and got["allowed"] is True, got
     assert got["dispatched_by"] == "D", got
+    assert got["writer_instance_code"] == WRITER, got
     assert got["writer_task_id"] == WRITER, got
 
 
@@ -190,6 +197,7 @@ def test_f_an_unattributed_manuscript_is_not_refused(tmp_path: pathlib.Path) -> 
     out = _summon(env, params={"proof_manuscript": REL})
     assert out.get("ok") is True, out
     assert out["review_dispatch"]["unattributed"] is True, out.get("review_dispatch")
+    assert out["review_dispatch"]["writer_instance_code"] == "", out.get("review_dispatch")
     assert out["review_dispatch"]["writer_task_id"] == "", out.get("review_dispatch")
 
 
