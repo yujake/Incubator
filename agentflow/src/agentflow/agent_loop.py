@@ -6001,6 +6001,11 @@ def _owner_instance_label(who: Mapping[str, Any]) -> str:
 
 
 
+# FC-27：业主已批准（"逐个已知缺陷派人修"）；noai_gate 仍报
+# required_approvals=2，本次只满足 1/2（业主 1 名）。
+# D6 / R2：`statements.created_by` 改成实例级绝对编码之后，本文件两处读它判归属的
+# 地方（`_statement_submitter` 的提交者、`loop_instance` 的 `instance_code`）必须
+# 认编码，否则概念行的「欠优化」归属会静默退回 `attribution_unknown`。
 def _statement_submitter(creator: Any, *, instance: str, actor: str,
                          instance_code: str = "") -> dict[str, Any]:
     """没有稿的候选：按台账那一行的 `created_by` 判"是不是我提交的"。
