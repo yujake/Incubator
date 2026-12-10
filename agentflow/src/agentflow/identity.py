@@ -267,9 +267,14 @@ def _instance_code_fields(store: Any, role: str, *, row: Mapping[str, Any],
         return out
     parent = str((row or {}).get("parent_task_id") or "").strip()
     if not parent:
-        out.update(instance_checked=True,
+        # 顶层发起（没有父台账号）：它不在任何名册里，这一趟就是它自己的实例 ——
+        # 出生号 = 本趟台账号。这不是"拿动作号兜底"：顶层 run 只有这一趟，
+        # 没有别的出生事件；有父的实例一律走名册项的 `first_task_id`。
+        out.update(instance_checked=True, instance_code=str(tid),
+                   instance_source=(INSTANCE_CODE_SOURCE
+                                    + " / 顶层发起：出生号 = 本趟台账号"),
                    instance_why=("这一趟是顶层发起（没有父台账号）⇒ 它不在任何名册里，"
-                                 "没有名册项可作实例级绝对编码"))
+                                 "本趟台账号就是它自己的出生号"))
         return out
     name = str((roster or {}).get("name") or "").strip()
     if not name:

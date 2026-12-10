@@ -871,6 +871,8 @@ class _RunExperiment:
                     owner=_e_owner,
                     task_id=str(_e_ident.get("task_id") or ""),
                     instance=str(_e_ident.get("instance") or ""),
+                    instance_code=str(_e_ident.get("instance_code") or ""),
+                    store=self.store,
                     identity=_e_ident)
                 if manuscript.get("problems"):
                     _manuscript_note = (
@@ -917,6 +919,8 @@ class _RunExperiment:
                     owner=_e_owner,
                     task_id=str(_e_ident.get("task_id") or ""),
                     instance=str(_e_ident.get("instance") or ""),
+                    instance_code=str(_e_ident.get("instance_code") or ""),
+                    store=self.store,
                     identity=_e_ident)
                 if numeric_manuscript.get("problems"):
                     _num_note = (

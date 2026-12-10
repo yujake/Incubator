@@ -163,7 +163,7 @@ def test_d_anti_vacuum_name_as_key_recognises_the_two_fs(
     st = env["st"]
     names = dict(env["names"])
 
-    def _by_name(holder, *, owner, task_id):
+    def _by_name(holder, *, owner, task_id, instance_code="", store=None, role=""):
         held_name = names.get(str((holder or {}).get("task_id") or ""), "")
         mine_name = names.get(str(task_id or ""), "")
         if not str((holder or {}).get("owner") or ""):
@@ -171,8 +171,10 @@ def test_d_anti_vacuum_name_as_key_recognises_the_two_fs(
         return "same" if held_name and held_name == mine_name else "foreign"
 
     monkeypatch.setattr(MID, "_claim_relation", _by_name)
-    one = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=env["t2"])
-    two = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=env["t4"])
+    one = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=env["t2"],
+                              instance_code=env["t2"])
+    two = MID.claim_for_write(st.root, REL, owner="agent-F-F2", task_id=env["t4"],
+                              instance_code=env["t4"])
     assert one["state"] == "free", one
     # 名册名当键 ⇒ 两条 F2 互认（正控在这里会红：state 不是 other）。
     assert two["state"] == "mine", two

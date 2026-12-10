@@ -505,8 +505,11 @@ class _Manuscript:
         preview = self.preview_dependencies(text)
         if kept is not None:
             # K5：重写支也核占用（改前直接 preserved=True，三个非属主实例重写过同一份稿）。
-            _claim = _MID.claim_for_write(root, rel, owner=str(self.actor or ""), role="F",
-                                          task_id=str(ident.get("task_id") or ""), identity=ident)
+            _claim = _MID.claim_for_write(
+                root, rel, owner=str(self.actor or ""), role="F",
+                task_id=str(ident.get("task_id") or ""),
+                instance_code=str(ident.get("instance_code") or ""),
+                store=self.store, identity=ident)
             _refusal = _MID.claim_refusal(
                 _claim, rel, path_taken=MANUSCRIPT_PATH_TAKEN,
                 unchecked=MANUSCRIPT_OWNER_UNCHECKED)
@@ -519,8 +522,11 @@ class _Manuscript:
         else:
             # E（2026-11-15）：同一份稿不许两个写者共用一个文件名。走到这一格时 `mid`
             # 已是点名要写的那一份 ⇒ 受控拒（不悄悄换号，否则送审 / 收录会指到另一份）。
-            _claim = _MID.claim_for_write(root, rel, owner=str(self.actor or ""), role="F",
-                                          task_id=str(ident.get("task_id") or ""), identity=ident)
+            _claim = _MID.claim_for_write(
+                root, rel, owner=str(self.actor or ""), role="F",
+                task_id=str(ident.get("task_id") or ""),
+                instance_code=str(ident.get("instance_code") or ""),
+                store=self.store, identity=ident)
             _refusal = _MID.claim_refusal(
                 _claim, rel, path_taken=MANUSCRIPT_PATH_TAKEN,
                 unchecked=MANUSCRIPT_OWNER_UNCHECKED)
@@ -533,7 +539,8 @@ class _Manuscript:
                 retitle="none", dependency_rows=rows,
                 producer=str(self.actor or ""),
                 instance=str(ident.get("instance") or ""),
-                task_id=str(ident.get("task_id") or ""))
+                task_id=str(ident.get("task_id") or ""),
+                instance_code=str(ident.get("instance_code") or ""))
         out = {"ok": bool(got.get("ok")), "path": rel, "text": text, "rows": rows,
                "preview": preview, "named_by": "manuscript",
                "manuscript_id": mid,

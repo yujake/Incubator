@@ -532,6 +532,7 @@ def commit_manuscript(
     #: 逐字不变；F 的写口传实例级的 `self.actor`（`agent-F-<实例>`）与 `instance` /
     #: `task_id`，于是 `ARTIFACTS.jsonl` 那一行不再只剩一个角色字面量。
     producer: str = "", instance: str = "", task_id: str = "",
+    instance_code: str = "",
 ) -> dict[str, Any]:
     """写一份证明手稿（三节 + 洗稿行），并把依赖边一起落盘。
 
@@ -684,6 +685,7 @@ def commit_manuscript(
             kind=(f"{_MFAM.prefix_of(_reg_family)}manuscript"
                   if _reg_family else "manuscript"),
             task_id=str(task_id or ""), instance=str(instance or ""),
+            instance_code=str(instance_code or ""),
             note=f"手稿 `{new_rel}`（manuscriptform.commit_manuscript）")
         if _reg_problem:
             return _refusal(out, "write_failed",

@@ -37,6 +37,8 @@ from agentflow import agent_f as AF
 from agentflow import agent_loop as AL
 from agentflow import artifacts as A
 from agentflow import claimanatomy as CA
+from agentflow import identity as ID
+from agentflow import manuscriptids as MID
 from agentflow import ownership as OWN
 from agentflow import proofregistry as PR
 from agentflow import schema as S
@@ -175,8 +177,10 @@ def _manuscript(ws: pathlib.Path, mid: str) -> tuple[str, str]:
 
 
 def _record(ws: pathlib.Path, rel: str, *, task_id: str) -> None:
+    # 台账行同时落记录格（task_id）与实例级绝对编码（本夹具：出生号 = 这一趟）。
     A.record(ws, path=rel, producer=NAME, kind="f-proof-manuscript",
-             task_id=task_id, instance="F2", at=AT, note="test:handover")
+             task_id=task_id, instance_code=task_id, instance="F2", at=AT,
+             note="test:handover")
 
 
 def _names(got: Mapping[str, Any]) -> list[str]:
@@ -185,7 +189,7 @@ def _names(got: Mapping[str, Any]) -> list[str]:
 
 def test_pending_positive_and_same_display_name_is_not_mutual_recognition(
         tmp_path: pathlib.Path) -> None:
-    """正控 + 同名不同 task：两行展示名都是 F2，只按 producer_task_id 分。"""
+    """正控 + 同名不同实例：两行展示名都是 F2，只按实例级绝对编码分。"""
     store = _ws(tmp_path)
     ws = pathlib.Path(store.root)
     rel_a, _ = _manuscript(ws, "000001")
@@ -193,17 +197,19 @@ def test_pending_positive_and_same_display_name_is_not_mutual_recognition(
     _record(ws, rel_a, task_id=TASK_A)
     _record(ws, rel_b, task_id=TASK_B)
 
-    got_a = FP.unsubmitted_reading(ws, owner_task=TASK_A, producer="F")
-    got_b = FP.unsubmitted_reading(ws, owner_task=TASK_B, producer="F")
+    got_a = FP.unsubmitted_reading(ws, owner_code=TASK_A, producer="F")
+    got_b = FP.unsubmitted_reading(ws, owner_code=TASK_B, producer="F")
     assert _names(got_a) == [rel_a], got_a
     assert _names(got_b) == [rel_b], got_b
+    assert str(got_a["rows"][0]["producer_instance_code"]) == TASK_A, got_a["rows"][0]
+    assert str(got_b["rows"][0]["producer_instance_code"]) == TASK_B, got_b["rows"][0]
+    # 记录格仍在（`producer_task_id`），但它不参与归属判定。
     assert str(got_a["rows"][0]["producer_task_id"]) == TASK_A, got_a["rows"][0]
-    assert str(got_b["rows"][0]["producer_task_id"]) == TASK_B, got_b["rows"][0]
 
 
 def test_pending_anti_vacuum_without_the_code_goes_unattributed(
         tmp_path: pathlib.Path) -> None:
-    """反真空：把台账行的 `task_id` 摘掉 ⇒ 落 unattributed（unknown），不算给谁。"""
+    """反真空：把台账行的 `instance_code` 摘掉 ⇒ unattributed（unknown），不拿 task 兜底。"""
     store = _ws(tmp_path)
     ws = pathlib.Path(store.root)
     rel, _ = _manuscript(ws, "000003")
@@ -214,14 +220,107 @@ def test_pending_anti_vacuum_without_the_code_goes_unattributed(
             if line.strip()]
     for row in rows:
         if str(row.get("path") or "") == rel:
-            row.pop("task_id", None)
+            row.pop("instance_code", None)   # 记录格 task_id 留着，证明它不被兜底
     ledger.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
                       encoding="utf-8")
 
-    got = FP.unsubmitted_reading(ws, owner_task=TASK_A, producer="F")
+    got = FP.unsubmitted_reading(ws, owner_code=TASK_A, producer="F")
     assert int(got.get("count") or 0) == 0, got
     assert [str(x.get("manuscript") or "") for x in got["unattributed"]] == [rel], got
     assert "没有绝对编码" in str(got.get("why") or ""), got
+
+
+# ============================================================ ②b 实例级绝对编码（2026-12-10）
+#
+# 业主口径：「口径中所有说绝对编码的地方都不是任务号，而应该是实例级绝对编码」。
+# 下面几条成对：同一实例跨两个动作仍认 / 同名不同实例不互认 / 老行 unknown /
+# 把键换回动作号 ⇒ 正控红。
+
+INST_A = "t-000501"      # 实例级绝对编码（名册项出生号）
+INST_B = "t-000502"
+WRITE_ONE = "t-000601"   # 同一实例的两个动作号（记录格）
+WRITE_TWO = "t-000602"
+
+
+def test_pending_the_same_instance_across_two_actions_keeps_both_manuscripts(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """正控：同一个实例码写了两笔（两个动作号）⇒ 两次都算「我名下」。
+
+    反真空：把 `producer_instance_code` 换成动作号（旧口径）⇒ 同一实例码一笔都对不上。
+    """
+    store = _ws(tmp_path)
+    ws = pathlib.Path(store.root)
+    rel_a, _ = _manuscript(ws, "000101")
+    rel_b, _ = _manuscript(ws, "000102")
+    A.record(ws, path=rel_a, producer=NAME, kind="f-proof-manuscript",
+             task_id=WRITE_ONE, instance_code=INST_A, instance="F2", at=AT)
+    A.record(ws, path=rel_b, producer=NAME, kind="f-proof-manuscript",
+             task_id=WRITE_TWO, instance_code=INST_A, instance="F2", at=AT)
+
+    got = FP.unsubmitted_reading(ws, owner_code=INST_A, producer="F")
+    assert _names(got) == [rel_a, rel_b], got
+    assert {str(x["producer_instance_code"]) for x in got["rows"]} == {INST_A}, got["rows"]
+
+    # 反真空：归属键退回动作号 ⇒ 同一实例码对不上任何一行（正控红）。
+    real = FP.manuscript_producer
+
+    def _by_action(root: Any, rel: Any, **kw: Any) -> dict[str, Any]:
+        one = dict(real(root, rel, **kw))
+        one["producer_instance_code"] = str(one.get("producer_task_id") or "")
+        return one
+
+    monkeypatch.setattr(FP, "manuscript_producer", _by_action)
+    red = FP.unsubmitted_reading(ws, owner_code=INST_A, producer="F")
+    assert int(red.get("count") or 0) == 0, red
+
+
+def test_claim_the_same_instance_across_two_actions_is_mine_and_old_rows_unknown(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """claims：同一实例跨两个动作 ⇒ mine；老登记没有实例码 ⇒ unknown；反真空退回动作号 ⇒ 红。"""
+    st = _ws(tmp_path)
+    mid = MID.claim_for_write(st.root, "manuscripts/F/f-proof-000201.md",
+                              owner=NAME, task_id=WRITE_ONE,
+                              instance_code=INST_A, instance="F2")
+    assert mid["state"] == "free", mid
+    again = MID.claim_for_write(st.root, "manuscripts/F/f-proof-000201.md",
+                                owner=NAME, task_id=WRITE_TWO,
+                                instance_code=INST_A, instance="F2")
+    assert again["state"] == "mine", again
+    assert again["holder"]["task_id"] == WRITE_TWO, again["holder"]
+    assert again["holder"]["instance_code"] == INST_A, again["holder"]
+
+    # 同名不同实例（码不同）⇒ 受控拒。
+    other = MID.claim_for_write(st.root, "manuscripts/F/f-proof-000201.md",
+                                owner=NAME, task_id=WRITE_TWO,
+                                instance_code=INST_B, instance="F2")
+    assert other["state"] == "other", other
+
+    # 老登记：有动作记录、没有实例码；本笔有实例码、没有 store 可解析 ⇒ unknown。
+    path = MID.claims_path(st.root)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["claims"]["manuscripts/F/f-proof-000201.md"].pop("instance_code", None)
+    path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    old = MID.claim_for_write(st.root, "manuscripts/F/f-proof-000201.md",
+                              owner=NAME, task_id=WRITE_ONE,
+                              instance_code=INST_A, instance="F2")
+    assert old["state"] == "unknown", old
+    assert "实例级绝对编码" in str(old.get("why") or ""), old
+
+    # 反真空：关系判定退回只比动作号 ⇒ 同一实例的另一笔被判成别人的（正控红）。
+    def _by_action(holder, *, owner, task_id, instance_code="", store=None, role=""):
+        held = str((holder or {}).get("task_id") or "")
+        mine = str(task_id or "")
+        if not held or not mine:
+            return "same"
+        return "same" if held == mine else "foreign"
+
+    monkeypatch.setattr(MID, "_claim_relation", _by_action)
+    # 盘上那一笔已经被上面的 unknown 挡住没写；先按实例码重新登记一笔。
+    MID.claim_for_write(st.root, "manuscripts/F/f-proof-000202.md",
+                        owner=NAME, task_id=WRITE_ONE, instance_code=INST_A)
+    red = MID.claim_for_write(st.root, "manuscripts/F/f-proof-000202.md",
+                              owner=NAME, task_id=WRITE_TWO, instance_code=INST_A)
+    assert red["state"] == "other", red
 
 
 # ============================================================ ③ 审校归属

@@ -75,9 +75,11 @@ def _write(st: Store, family: str, mid: str, *, body: str = BODY,
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_text(family, body=body, experiment_id=experiment_id),
                     encoding="utf-8")
-    # 收工门按绝对编码判归属（2026-12-09）：这一份稿的写者就是 `_Shell` 的台账号。
+    # 收工门按实例级绝对编码判归属（2026-12-10）：这一份稿的写者就是 `_Shell`
+    # 的台账号（夹具的实例是顶层 run ⇒ 出生号 = 本趟台账号）。
     A.record(st.root, path=rel, producer="agent-E-E1", kind=f"{family}-manuscript",
-             task_id="t-000001", instance="E1", at=TS, note="fixture:family-id")
+             task_id="t-000001", instance_code="t-000001", instance="E1", at=TS,
+             note="fixture:family-id")
     return rel
 
 

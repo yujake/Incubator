@@ -970,11 +970,11 @@ class _Core:
                 got["actor"] = _IDENTITY.actor_for("F", prev_instance)
         if got.get("attributed") and str(got.get("actor") or ""):
             self.actor = str(got["actor"])
-        # 实例级绝对编码（2026-12-10）：现读不到、而构造期快照里有 ⇒ 保留快照那一格。
-        # 与 `task_id` 的保留同一个道理：直调 / 夹具没有台账行，快照是那一层唯一读数；
-        # 生产路径现读总能读到（名册项自己的号），不需要这一步。
+        # 实例级绝对编码（2026-12-10）：出生即定、跨 summon 不变 ⇒ 构造期快照里有
+        # 就保留那一格（直调 / 夹具的显式码优先；生产路径的快照本身来自现读）。
+        # 快照没有才用这一次现读的结果。
         prev_code = str(self.identity.get("instance_code") or "").strip()
-        if not str(got.get("instance_code") or "").strip() and prev_code:
+        if prev_code:
             got = dict(got)
             got["instance_code"] = prev_code
             got["instance_checked"] = True

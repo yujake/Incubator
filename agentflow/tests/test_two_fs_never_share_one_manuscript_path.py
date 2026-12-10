@@ -82,9 +82,11 @@ def test_another_task_cannot_take_the_same_manuscript_path(tmp_path: pathlib.Pat
     assert (pathlib.Path(st.root) / rel).read_text(encoding="utf-8") == before, (
         "被拒之后盘上那份稿还是被改了 —— 互斥没生效")
     # 占用登记读得出来：这一份归 TASK_ONE。
-    got = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=TASK_ONE)
+    got = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=TASK_ONE,
+                              instance_code=TASK_ONE)
     assert got["state"] == "mine", got
-    got_other = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=TASK_TWO)
+    got_other = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=TASK_TWO,
+                                    instance_code=TASK_TWO)
     assert got_other["state"] == "other", got_other
 
 

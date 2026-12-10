@@ -181,7 +181,8 @@ def _write_manuscript(ws: pathlib.Path, *, role: str, mid: str = "000001",
     path.write_text(text, encoding="utf-8")
     if ledger:
         A.record(ws, path=rel, producer=ledger, kind=f"{family}-manuscript",
-                 task_id=str(task_id or ""), at=AT, note="test:producer-owns")
+                 task_id=str(task_id or ""), instance_code=str(task_id or ""),
+                 at=AT, note="test:producer-owns")
     return rel, sha
 
 
@@ -385,7 +386,8 @@ def test_f_hard_coding_the_producer_back_to_f_turns_b_and_c_red(tmp_path, bench,
         got = dict(real(root, rel, **kw))
         # 旧形态：按角色说"这是 F 写的" ⇒ 连绝对编码也一起折成 F 这一趟的。
         got.update(producer_role="F", producer_source="hard-coded:role==F",
-                   producer_task_id=str(loop_f.my_task_id or ""))
+                   producer_task_id=str(loop_f.my_task_id or ""),
+                   producer_instance_code=str(loop_f.my_task_id or ""))
         return got
 
     monkeypatch.setattr(FP, "manuscript_producer", _as_f)

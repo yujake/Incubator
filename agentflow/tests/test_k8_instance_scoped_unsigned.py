@@ -33,6 +33,7 @@ from _credential_fixture import issue_credential
 from agentflow import artifacts as A
 from agentflow import clock as CLK
 from agentflow import proofregistry as PR
+from agentflow import secretary as SEC
 from agentflow import researchpending as RP
 from agentflow.agent_loop import AgentLoop
 from agentflow.conductor import Conductor, LocalBackend
@@ -125,7 +126,8 @@ def _write_manuscript(ws: pathlib.Path, *, mid: str, instance: str,
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     A.record(ws, path=rel, producer=f"agent-F-{instance}", kind="f-proof-manuscript",
-             task_id=task_id, instance=instance, at=AT, note="test:k8")
+             task_id=task_id, instance=instance, instance_code=task_id, at=AT,
+             note="test:k8")
     return rel, sha
 
 
@@ -135,6 +137,9 @@ def _two_instances(tmp_path: pathlib.Path) -> tuple[Store, Conductor, pathlib.Pa
     top = cond.open_top_level_run("D", TASK)
     tasks = {"F1": _child_task(cond, top, instance="F1"),
              "F2": _child_task(cond, top, instance="F2")}
+    sec = SEC.Secretary("D", root=ws, store=st)
+    for inst, tid in tasks.items():
+        sec.roster_add(owner=top, role="F", task_id=tid, brief=f"夹具 {inst}")
     manuscripts = {}
     for inst, mid in (("F1", "000001"), ("F2", "000002")):
         rel, sha = _write_manuscript(ws, mid=mid, instance=inst,
@@ -222,7 +227,7 @@ def test_e_a_manuscript_without_instance_is_not_counted_for_any_instance(tmp_pat
         "## 依赖\n\n（自足证明。）\n"]), encoding="utf-8")
     A.record(ws, path=rel, producer="F", kind="f-proof-manuscript", at=AT,
              note="test:k8-unattributed")
-    scoped = dict(FP.unsubmitted_reading(ws, owner_task=tasks["F1"], producer="F"))
+    scoped = dict(FP.unsubmitted_reading(ws, owner_code=tasks["F1"], producer="F"))
     assert int(scoped.get("count") or 0) == 1, scoped
     assert [str(x.get("manuscript") or "") for x in scoped["unattributed"]] == [rel], scoped
     m = RP.pending_reading(st)
@@ -251,6 +256,9 @@ def test_f_e_autosubmit_only_takes_the_instance_own_signed_manuscript(tmp_path, 
             "started_at": AT, "ended_at": None, "tokens": 0, "usd": 0.0,
             "artifacts": [], "inputs": [],
         }, note="test:k8-e")
+    _esec = SEC.Secretary("D", root=ws, store=st)
+    for inst, tid in rows.items():
+        _esec.roster_add(owner=top, role="E", task_id=tid, brief=f"夹具 {inst}")
     for inst, mid in (("E1", "000001"), ("E2", "000002")):
         rel = f"manuscripts/E/e-proof-{mid}.md"
         body = f"{BODY}（{inst} 的稿）"
@@ -264,7 +272,8 @@ def test_f_e_autosubmit_only_takes_the_instance_own_signed_manuscript(tmp_path, 
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         A.record(ws, path=rel, producer=f"agent-E-{inst}", kind="e-proof-manuscript",
-                 task_id=rows[inst], instance=inst, at=AT, note="test:k8-e")
+                 task_id=rows[inst], instance=inst, instance_code=rows[inst], at=AT,
+                 note="test:k8-e")
         issue_credential(ws, proof_text=body, manuscript=rel, artifact_path=rel)
 
     mine = MC.auto_submit_for(store=st, root=ws, role="E",
@@ -320,6 +329,7 @@ def test_g_dropping_the_instance_filter_turns_a_red(tmp_path, bench, monkeypatch
     def _no_owner(root: Any, **kw: Any) -> dict[str, Any]:
         kw.pop("owner", None)               # 打桩：实例过滤整格摘掉（改前的口径）
         kw.pop("owner_task", None)
+        kw.pop("owner_code", None)
         return real(root, **kw)
 
     monkeypatch.setattr(FP, "unsubmitted_reading", _no_owner)

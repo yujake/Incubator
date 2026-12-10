@@ -37,9 +37,35 @@ def _still(cand: Mapping[str, Any], state: str, why: str) -> dict[str, Any]:
     }
 
 
+def _owner_code_of(root: Any, *, role: str = "", owner_task: str = "",
+                   owner_code: str = "", store: Any = None) -> tuple[str, str]:
+    """「我名下」的实例级绝对编码：`(code, why)`；why 非空 = 判不了（fail-closed）。
+
+    `owner_code` 直接给就是它；只给 `owner_task`（本趟动作号）⇒ 用 store 把它解析成
+    那个写者实例的码（动作号只是指针，不是键）。解析不出 ⇒ 空码 + 理由。
+    """
+    mine = str(owner_code or "").strip()
+    if mine or not str(owner_task or "").strip():
+        return mine, ""
+    try:
+        from . import identity as _ID
+        if store is None:
+            from .store import Store as _Store
+            store = _Store(root)
+        mine = str(_ID.absolute_identity(
+            store, str(role or ""), task_id=str(owner_task)).get("code") or "").strip()
+    except Exception:  # noqa: BLE001 —— 解析不出 ⇒ 下面按 fail-closed 处理
+        mine = ""
+    if not mine:
+        return "", (f"owner_task={owner_task!r}（本趟动作号）解析不出实例级绝对编码"
+                    " ⇒ 不知道「我名下」是哪些稿；不拿动作号兜底（判不了 ≠ 没有待签稿）")
+    return mine, ""
+
+
 def signed_candidates(root: Any, *, families: Sequence[str],
                       role: str = "", owner: str = "",
-                      owner_task: str = "") -> dict[str, Any]:
+                      owner_task: str = "", owner_code: str = "",
+                      store: Any = None) -> dict[str, Any]:
     """本工作区里 `families` 各族的稿 × V 的颁发表 ⇒ 每个稿「该不该提交」。
 
     稿的身份是 `(family, manuscript_id)`，不是单号：E 的两族各走自己的号段
@@ -47,17 +73,13 @@ def signed_candidates(root: Any, *, families: Sequence[str],
     `b-proof-000040` 是同一条命题的两条路径 —— 三类都是不同的稿。
     只有「同族 + 同号 + 指到多份不同的文件」才是真的 `ambiguous_path`。
 
-    ## `owner_task`：只扫「我名下」的稿（K8 + 2026-12-09 绝对编码口径）
-
-    不给 ⇒ 工作区级（老口径）。给了台账号 ⇒ 只留 `producer_task_id` 与它相同的稿；
-    同族里没有绝对编码的稿进 `out["unattributed"]`（归属 unknown，不算给任何实例：
+    不给 ⇒ 工作区级（老口径）。`owner_code` 给了 ⇒ 只留 `producer_instance_code`
+    与它相同的稿；只给 `owner_task`（本趟动作号）⇒ 先把它解析成那个写者实例的码
+    （动作号只是指针，不是键；解析不出 ⇒ `checked=False`，fail-closed）。
+    同族里没有实例码的稿进 `out["unattributed"]`（归属 unknown，不算给任何实例：
     两个 E 实例各有一份稿时，改前每一趟都扫到两族所有稿，谁收工谁就可能提交别人的
-    那一份）。归属来自 `agent_f.pending.manuscript_producer` 的 `producer_task_id`
-    （产物台账 `task_id`）。`owner` 是旧形参名，语义同样是绝对编码，不参与名字比较。
-
-    纯读（不碰 store、不写盘）。读数形状与 `agent_f.submission.submission_candidates`
-    同一套（`{checked, candidates, problems, why}`）—— 那一份只认 F 族，E 的两族
-    要在这里按同一个判据读，不另造一套"签算不算签"的口径。每个候选带 `family`。
+    那一份）。归属来自 `agent_f.pending.manuscript_producer` 的
+    `producer_instance_code`（产物台账 `instance_code`）。
     """
     from . import vsigns as _VS
 
@@ -224,7 +246,11 @@ def signed_candidates(root: Any, *, families: Sequence[str],
             cand.update(state="unsigned",
                         why="未签 ⇒ 不入提交单（V 的颁发表里没有这一份现行的签）")
         out["candidates"].append(cand)
-    mine = str(owner_task or owner or "").strip()
+    mine, why_mine = _owner_code_of(root, role=role, owner_task=owner_task,
+                                    owner_code=owner_code, store=store)
+    if why_mine:
+        out.update(checked=False, why=why_mine)
+        return out
     if mine:
         kept, unattributed = _mine_only(str(root or ""), out["candidates"], mine)
         out["candidates"] = kept
@@ -242,10 +268,10 @@ def _mine_only(root: str, candidates: list[dict[str, Any]], mine: str
     """只留 `mine` 这个台账号产出的稿（K8 + 绝对编码）；没有编码的进第二个返回值。
 
     归属只有一条来源：`agent_f.pending.manuscript_producer` 的
-    `producer_task_id`（产物台账 `task_id`）。`producer` / `instance` 是展示格，
-    不参与判定 —— 稿族兜底更不算归属：稿族只能说明"哪个角色"，说明不了"哪一趟"，
-    把它算给某个实例就是 K8 记的那个错。老行没有 `task_id` ⇒ 进 unattributed
-    （归属 unknown），不拿展示名兜底。
+    `producer_instance_code`（产物台账 `instance_code`）。`producer` / `instance`
+    是展示格，不参与判定 —— 稿族兜底更不算归属：稿族只能说明"哪个角色"，说明不了
+    "哪个实例"。老行没有 `instance_code` ⇒ 进 unattributed（归属 unknown），
+    不拿动作号 / 展示名兜底。
     """
     from .agent_f import pending as _FP
 
@@ -259,7 +285,7 @@ def _mine_only(root: str, candidates: list[dict[str, Any]], mine: str
                 got = dict(_FP.manuscript_producer(root, rel))
             except Exception:  # noqa: BLE001 —— 读不成按无归属处置（不猜一个实例）
                 got = {}
-            code = str(got.get("producer_task_id") or "")
+            code = str(got.get("producer_instance_code") or "")
         if not code:
             unattributed.append(cand)
             continue

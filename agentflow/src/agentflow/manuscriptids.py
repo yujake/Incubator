@@ -298,48 +298,73 @@ def _write_claims(root: Any, claims: dict[str, dict[str, Any]]) -> None:
         ) from exc
 
 
-def _claim_relation(holder: Mapping[str, Any], *, owner: str, task_id: str) -> str:
+def _claim_relation(holder: Mapping[str, Any], *, owner: str, task_id: str,
+                    instance_code: str = "", store: Any = None,
+                    role: str = "") -> str:
     """这一笔登记与当前写者的关系：`same` / `foreign` / `unknown`（写者互斥的唯一判据）。
 
-    业主口径（2026-12-09，逐字）：「说了不要拿名册名，要拿绝对编码」。所以这里只比
-    绝对编码（`task_id`）：
+    2026-12-10 业主口径「口径中所有说绝对编码的地方都不是任务号，而应该是实例级
+    绝对编码」：判据键是 `instance_code`（名册项出生号，同一实例跨 summon 不变），
+    `task_id` 只作"这一份登记是哪一趟写的"记录格。
 
-    - 两边都有 task 号 ⇒ 相等是 `same`，不等是 `foreign`；
-    - 登记那一笔没有 task 号（直调 / 老登记）⇒ `same`：这条登记没有绝对编码，它锁不住
-      任何人（名册名也不许拿来锁）；写下的新登记会把号补上；
-    - 登记有号、这一笔没有号 ⇒ `unknown`：判不了"是不是同一条 task"，而 actor 字符串
-      （`agent-F-F2`，由名册名派生）不许拿来兜底 —— 两个父各自名下的第二个 F 都叫
-      `F2`，拿名字比正是真机那次两条 task 互认的成因。
+    四档：
+
+    - 登记有 `instance_code` 且本笔也有 ⇒ 相等是 `same`，不等是 `foreign`；
+    - 登记没有 `instance_code`（老登记）而给了 `store`：拿它记录的 `task_id` 去
+      `identity.absolute_identity` 解析出当时那个写者实例的码再比 —— 老行不是
+      "拿动作号当键"，是把动作记录解析成实例身份；
+    - 老登记解析不出实例码、而这一笔有码 ⇒ `unknown`（判不了；不拿 owner 名字 / task
+      号兜底）；
+    - 登记连写者指向都没有（旧盘 / 手写稿）⇒ `same`：这一笔登记锁不住任何人（不是
+      "认成我的"）；写下的新登记会把码补上。这一档是兼容分支，读数 `why` 里写明。
 
     `owner` 只进读数（`why` / holder），不参与判定。
-
-    反真空：把它打桩成"只比 owner 字符串"⇒ 同名 actor 的两条 task 又互认
-    （`tests/test_claim_mutual_exclusion_is_per_task.py` 的正控必红）。
     """
-    from . import identity as _ID   # 唯一判据：两条 task 号是不是同一条
+    from . import identity as _ID   # 唯一判据：两条实例码是不是同一个
 
     held = str((holder or {}).get("owner") or "")
     if not held:
         return "same"
-    held_task = str((holder or {}).get("task_id") or "")
-    if not held_task:
-        # 这一笔登记没有绝对编码（直调 / 老登记）：它锁不住任何人 —— 名册名也不许
-        # 拿来锁。这一档不折成 other，否则没有台账号的老盘与直调夹具全写不了。
-        return "same"
-    return _ID.same_task(held_task, task_id)
+    held_code = str((holder or {}).get("instance_code") or "").strip()
+    held_task = str((holder or {}).get("task_id") or "").strip()
+    if not held_code and held_task and store is not None:
+        try:
+            held_code = str(_ID.absolute_identity(
+                store, str(role or ""), task_id=held_task).get("code") or "").strip()
+        except Exception:  # noqa: BLE001 —— 解析不出 ⇒ 走下面的 unknown 分支
+            held_code = ""
+    if not held_code:
+        if not str(instance_code or "").strip():
+            # 兼容层（只有"两边都没有实例码"才走）：直调 / 夹具 / 老盘没有名册，
+            # 退回旧的动作号比较 —— 它仍然能挡住"两条 task 写同一份稿"，只是
+            # 分不开"同一实例跨 summon"。生产路径两边都有码，不走这里。
+            if not held_task:
+                return "same"
+            mine_task = str(task_id or "").strip()
+            if not mine_task:
+                return "unknown"
+            return "same" if held_task == mine_task else "foreign"
+        # 老登记：有 task 记录但解析不出实例码 ⇒ 判不了；连记录都没有 ⇒ 锁不住。
+        return "unknown" if held_task else "same"
+    if not str(instance_code or "").strip():
+        return "unknown"
+    return _ID.same_task(held_code, instance_code)
 
 
 def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                     task_id: Any = "", instance: Any = "",
+                    instance_code: Any = "", store: Any = None,
                     identity: Mapping[str, Any] | None = None,
                     purpose: Any = "", sha256: Any = "", family: Any = "",
                     target: Any = "", takeover: bool = False) -> dict[str, Any]:
     """落稿前登记/核对"这一份稿归谁写"（E；落稿入口的唯一占用判据）。
 
-    ## 互斥键是 (task_id, 稿路径)，不是 actor 字符串 / 名册名（2026-12-09）
+    ## 互斥键是 (instance_code, 稿路径)，不是 actor 字符串 / 名册名（2026-12-10）
 
-    业主口径（逐字）：「说了不要拿名册名，要拿绝对编码」。`owner`（actor 字符串，
-    由名册名派生）现在只是读数；决定"这一份是不是我的"的只有 `task_id`。
+    业主口径（逐字）：「口径中所有说绝对编码的地方都不是任务号，而应该是实例级绝对
+    编码」。`owner`（actor 字符串，由名册名派生）只是读数；`task_id` 只是"这一笔是哪
+    一趟写的"记录格；决定"这一份是不是我的"的只有 `instance_code`（名册项出生号，
+    同一实例跨 summon 不变）。
 
     为什么改（真机读数）：两个不同的父各自名下的第二个 F 都叫 `F2`，
     `identity.resolve_identity` 按名册名优先把两条 task 都定成 actor `agent-F-F2`
@@ -347,12 +372,15 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
     改前只比 `held != who`，同名 actor 的两条 task 互认成"我" ⇒ 两道写口都放行，
     两条 F 任务真的写了同一份稿。要管的是两条 task，不是两个字符串。
 
-    判 `mine` 的次序：
-    1. 两条 task 都有号 ⇒ 相等才算同一条 task（名册名相同不算）；
-    2. 有一边没有号 ⇒ `unknown`（判不了）：绝对编码缺失时不许拿名字兜底。
+    判 `mine` 的次序（形参 `instance_code`）：
+    1. 两边都有实例码 ⇒ 相等才算同一个实例（名册名 / 动作号相同都不算）；
+    2. 登记没有实例码、给了 `store` ⇒ 拿它记录的 `task_id` 解析出当时写者的实例码；
+    3. 登记没有实例码、也没有 store 可解析 ⇒ `unknown`（判不了；不拿动作号 / 名字兜底）；
+    4. 两边都没有实例码（直调 / 老盘）⇒ 退回动作号比较的兼容层（仍能挡两条 task
+       写同一份稿，只是分不开"同一实例跨 summon"）。
 
-    所以「同一 task 重复写同一稿」照旧是 `mine`（续跑不被自己上一次的占用挡住）；
-    「两条 task 争同一份稿」——哪怕 actor 逐字相同——第二笔是 `other`。
+    所以「同一实例重复写同一稿」照旧是 `mine`（续跑不被自己上一次的占用挡住）；
+    「两个实例争同一份稿」——哪怕 actor 逐字相同——第二笔是 `other`。
 
     返回 `{checked, state, rel, holder, why}`，`state` 四档：
 
@@ -431,37 +459,41 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
             holder = dict(claims.get(key) or {})
             held = str(holder.get("owner") or "")
             held_task = str(holder.get("task_id") or "")
+            held_code = str(holder.get("instance_code") or "")
             mine_task = str(task_id or "").strip()
-            # 互斥键：(task_id, 稿路径)。判据本体在 `_claim_relation` 一处（只比绝对编码）。
-            relation = _claim_relation(holder, owner=who, task_id=mine_task)
+            mine_code = str(instance_code or "").strip()
+            # 互斥键：(instance_code, 稿路径)。判据本体在 `_claim_relation` 一处。
+            relation = _claim_relation(holder, owner=who, task_id=mine_task,
+                                       instance_code=mine_code, store=store,
+                                       role=str(role or ""))
             foreign = relation == "foreign"
             if relation == "unknown" and not takeover:
                 out.update(state="unknown", holder=holder,
                            why=(f"`{rel_txt}` 已经有人登记（owner={held or '未记'}，"
-                                f"task={held_task or '未记'}），而这一笔的 task 号是"
-                                f"{mine_task or '空'} ⇒ 判不了「是不是同一条 task」；"
-                                "不拿名册名 / actor 字符串兜底（绝对编码缺失 = 判不了）"))
+                                f"task={held_task or '未记'}，instance_code={held_code or '未记'}），"
+                                f"而这一笔的实例码是 {mine_code or '空'} ⇒ 判不了"
+                                "「是不是同一个实例」；不拿名册名 / actor / 台账号兜底"
+                                "（实例级绝对编码缺失 = 判不了）"))
                 return out
-            #: 这一笔是不是同一个认领者（同一条 task、同一个 owner）：决定 `previous` /
-            #: `replaced`。收编（`takeover=True`）换实例但 task 不变时，上一笔仍要带回来
+            #: 这一笔是不是同一个认领者（同一个实例码、同一个 owner）：决定 `previous` /
+            #: `replaced`。收编（`takeover=True`）换实例但码不变时，上一笔仍要带回来
             #: —— 那是"同一份稿上的第二笔事件"，不是"同一笔又写了一次"。
             same_claim = relation == "same" and held == who
             if foreign and not takeover:
                 out.update(state="other", holder=holder,
-                           why=(f"`{rel_txt}` 已经由另一条 task 占着"
-                                f"（task={held_task or '未记'}，owner={held or '未记'}，"
-                                f"at={holder.get('at') or '未记'}）⇒ 不许两条 task 共用同一个"
-                                "文件名（互斥键 = task 号 + 稿路径：名册名相同不算同一条 task）"))
+                           why=(f"`{rel_txt}` 已经由另一个实例占着"
+                                f"（instance_code={held_code or '未记'}，"
+                                f"task={held_task or '未记'}，owner={held or '未记'}，"
+                                f"at={holder.get('at') or '未记'}）⇒ 不许两个实例共用同一个"
+                                "文件名（互斥键 = 实例编码 + 稿路径：名册名相同不算同一个实例）"))
                 return out
             fresh = {"owner": who, "role": str(role or ""),
-                     # 本笔没有 task 号（直调）时保留上一笔的号：归属不因一次直调而消失。
+                     # 本笔没有号（直调）时保留上一笔的号：记录不因一次直调而消失。
                      "task_id": mine_task or held_task,
-                     # 实例身份三格（K1/K2）：`instance` 放绝对编码（台账号）——
-                     # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用
-                     # 绝对编码」；名册名 / 召唤标签移到 `roster_name` 展示格，只给人读。
-                     # `attributed` 是「真的归因了吗」、`identity_conflict` 是未归因的
-                     # 原因（空串 = 没有冲突）。老行没有这几格时读侧按「未记」处理。
-                     "instance": str(mine_task or ""),
+                     # 实例级绝对编码（2026-12-10）：归属判定的唯一键；`instance` 与它
+                     # 同值（兼容既有读者的格名），`roster_name` 才是展示名。
+                     "instance_code": mine_code,
+                     "instance": str(mine_code or ""),
                      "roster_name": str(instance or dict(identity or {}).get("instance") or ""),
                      "attributed": bool(dict(identity or {}).get("attributed", False)),
                      "identity_conflict": str(dict(identity or {}).get("conflict") or ""),
@@ -496,6 +528,7 @@ INTAKE_PURPOSE = "intake"
 
 def claim_intake(root: Any, rel: Any, *, owner: Any = "", role: Any = "B",
                  task_id: Any = "", instance: Any = "",
+                 instance_code: Any = "", store: Any = None,
                  identity: Mapping[str, Any] | None = None,
                  sha256: Any = "", family: Any = "", target: Any = "") -> dict[str, Any]:
     """登记"这一笔收编是我做的"（K17；键 = `intake:<rel>`，不挡写者登记）。
@@ -510,6 +543,7 @@ def claim_intake(root: Any, rel: Any, *, owner: Any = "", role: Any = "B",
     """
     return claim_for_write(
         root, rel, owner=owner, role=role, task_id=task_id, instance=instance,
+        instance_code=instance_code, store=store,
         identity=identity, purpose=INTAKE_PURPOSE, sha256=sha256,
         family=family, target=target, takeover=True)
 
@@ -571,6 +605,7 @@ def write_claim_conflicts(root: Any) -> dict[str, Any]:
                      "task_id": str(holder.get("task_id") or ""),
                      "owner": str(holder.get("owner") or ""),
                      "instance": str(holder.get("instance") or ""),
+                     "instance_code": str(holder.get("instance_code") or ""),
                      "roster_name": str(holder.get("roster_name") or ""),
                      "conflict": conflict,
                      "at": str(holder.get("at") or "")})
@@ -673,6 +708,7 @@ def reserved_manuscript_id(root: Any, manuscript_id: Any, *,
 
 def next_manuscript_id(root: Any, *, family: Any = FAMILY_F, owner: Any = "",
                        role: Any = "", task_id: Any = "",
+                       instance_code: Any = "", store: Any = None,
                        identity: Mapping[str, Any] | None = None) -> str:
     """发一个这一族自己的手稿号：`counters.<族键>` + 1，占用就继续往前推。
 
@@ -713,6 +749,7 @@ def next_manuscript_id(root: Any, *, family: Any = FAMILY_F, owner: Any = "",
         if str(owner or "").strip():
             claim_for_write(root, canonical_rel(allocated, family=family),
                             owner=owner, role=role, task_id=task_id,
+                            instance_code=instance_code, store=store,
                             identity=identity)
         return allocated
 

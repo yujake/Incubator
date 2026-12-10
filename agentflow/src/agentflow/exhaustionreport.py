@@ -799,6 +799,8 @@ def _claim_e_manuscript(root: str | Path, rel: Any, facts: Mapping[str, Any]) ->
         root, rel, owner=owner, role="E",
         task_id=str(facts.get("task_id") or ""),
         instance=str(facts.get("instance") or ""),
+        instance_code=str(facts.get("instance_code") or ""),
+        store=facts.get("store"),
         identity=facts.get("identity") if isinstance(facts.get("identity"), Mapping) else None)
 
 

@@ -96,7 +96,7 @@ def test_anti_vacuum_a_name_keyed_relation_recognises_the_other_task(
     st = _ws(tmp_path)
     MID.claim_for_write(st.root, REL_A, owner="agent-F-F2", task_id=TASK_ONE)
 
-    def _by_name(holder, *, owner, task_id):
+    def _by_name(holder, *, owner, task_id, instance_code="", store=None, role=""):
         held = str((holder or {}).get("owner") or "")
         if not held:
             return "same"
@@ -114,6 +114,7 @@ def test_identity_conflict_is_a_readable_reading(tmp_path: pathlib.Path) -> None
     st = _ws(tmp_path)
     for rel, tid in ((REL_A, TASK_ONE), (REL_B, TASK_TWO)):
         got = MID.claim_for_write(st.root, rel, owner="agent-F-F2", task_id=tid,
+                                  instance_code=tid,
                                   instance="F2",
                                   identity={"instance": "F2", "attributed": True,
                                             "conflict": CONFLICT})
@@ -124,8 +125,9 @@ def test_identity_conflict_is_a_readable_reading(tmp_path: pathlib.Path) -> None
     assert reading["count"] == 2, reading
     assert {r["task_id"] for r in reading["rows"]} == {TASK_ONE, TASK_TWO}, reading
     assert {r["owner"] for r in reading["rows"]} == {"agent-F-F2"}, reading
-    # 2026-12-09（业主「凡是要识别产物归属哪个实例的地方都要用绝对编码」）：
-    # `instance` 放绝对编码（台账号），名册名在 `roster_name` 展示格。
+    # 2026-12-10（业主「所有说绝对编码的地方都不是任务号，而是实例级绝对编码」）：
+    # `instance` / `instance_code` 放实例级编码，名册名在 `roster_name` 展示格。
+    assert {r["instance_code"] for r in reading["rows"]} == {TASK_ONE, TASK_TWO}, reading
     assert {r["instance"] for r in reading["rows"]} == {TASK_ONE, TASK_TWO}, reading
     assert {r["roster_name"] for r in reading["rows"]} == {"F2"}, reading
     assert all("名册名" in r["conflict"] for r in reading["rows"]), reading
