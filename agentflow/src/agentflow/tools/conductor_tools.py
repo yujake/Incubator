@@ -315,6 +315,16 @@ def conductor_summon(_conductor, target_role: str, task: str, params: dict | Non
                               # 简介没写时由秘书据它代写并留痕（2026-10-20 裁定）。
                               roster={"task": str(task)})
     data = _summon_dict(res)
+    # ---- 回执里带"这次派活顺手认领了什么"（2026-12-11，审计 M-1）----------------
+    #
+    # 认领发生在 `Conductor.summon` 的前半（M 的单件派活会先扫一遍 `search_requests`），
+    # 结果此前被丢掉 ⇒ M 只拿到一个计数。`Conductor.summon` 把那一句挂在结果的
+    # `consume_receipt` 属性上（不是声明键：`returns=` 一个字节没动，模型面逐字不变），
+    # 这里只把它接进 `detail` —— 回执本来就是"这一趟跑了什么"的那一句。
+    receipt = str(getattr(res, "consume_receipt", "") or "")
+    if receipt:
+        head = str(data.get("detail") or "").strip()
+        data["detail"] = f"{head}；{receipt}" if head else receipt
     return ok(data, **data)
 
 def summon_many_payload(targets: list, why: str = "") -> dict[str, Any]:
@@ -1034,7 +1044,11 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
                  "（重抽取）。收工前它应当是 0 —— 有的话要么派活做完，要么在交付说明里"
                  "逐条写清为什么留着。`literature.unprocessed` 是**第三条队列**："
                  "注册了、还没被消化的文献条数；消费它的动作是 B 的 `run_once` / `run`，"
-                 "而**一次调用只消化一篇**。"),
+                 "而**一次调用只消化一篇**。`literature.next_action` / `literature.dispatch` "
+                 "把「还剩 N 篇」与「该派谁」写成一条可照抄的读数；`last_consume` 是"
+                 "最近一次派活时框架自动认领 A 检索队列的回执（这次认领了什么、"
+                 "两条队列还剩多少）——`last_consume.last.count == 0` 表示那一次没有可认领的，"
+                 "与「没跑过」（`last.checked == false`）是两件事。"),
     }
     for table, key, is_open in (("search_requests", "request_id", _is_open_search),
                                 ("reprocess_requests", "reprocess_id", _is_open_reprocess)):
@@ -1063,15 +1077,41 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
     # 同一个形态：只有行数、没有"还有几条没人做"。
     try:
         lit_rows = [dict(r) for r in store_.rows("literature")]
-    except Exception:  # noqa: BLE001 —— 与上面两条同一条约定：-1 是"没查成"，不是 0
+    except Exception as exc:  # noqa: BLE001 —— 与上面两条同一条约定：-1 是"没查成"，不是 0
         out["literature"] = {"rows": -1, "unprocessed": -1, "unprocessed_ids": [],
-                             "unreadable": True}
+                             "unreadable": True,
+                             # 三态：没查成 ≠ 没有未处理 ⇒ 也绝不编一句"该派 B"。
+                             "should_dispatch": None,
+                             "next_action": (f"`literature` 读不出来（{type(exc).__name__}: "
+                                             f"{exc}）⇒ 不知道还有几篇没消化，不是「一篇都没有」"),
+                             "dispatch": {}}
     else:
         pending = [r for r in lit_rows if r.get("processed") is not True]
         out["literature"] = {
             "rows": len(lit_rows),
             "unprocessed": len(pending),
             "unprocessed_ids": [str(r.get("lit_id") or "") for r in pending[:12]],
+            # ---- 「未处理 N 条」与「该派 B」绑成一条可执行读数（2026-12-11） ----
+            #
+            # 为什么这一格必须有（审计 `temp/audit-mabc/REPORT.md` §1.3 M-2 / §2.3 A-2）：
+            # `unprocessed` 只回答"还剩几篇"，而下一跳"谁去做"此前只活在散文里
+            # （`specs/a.py` 的边界、`note` 那一句），默认 `run-agent` 装配下没有任何
+            # 自动消费者把新 `literature` 交给 B（全仓自动派 B 的点只有 V 签后的
+            # `_wake_registrar`）⇒ M 读得到数字、也读不到"下一步该派谁"。
+            # 这一格把两者写在同一处：`should_dispatch` 是布尔口径，`next_action`
+            # 是人话，`dispatch` 是照抄就能派的那一句（工具名 / 目标角色 / 任务原文）。
+            # 三态：`unprocessed` 为 -1（这一族读不成）时三格一并给"没查成"，不编 0。
+            "should_dispatch": len(pending) > 0,
+            "next_action": (
+                (f"派 B 消化未处理的文献：`conductor.summon(target_role=\"B\", "
+                 f"task=\"消化未处理的文献（还剩 {len(pending)} 篇；B.run_once 一次一篇）\")`"
+                 f"；或者 `conductor.summon(target_role=\"B\", task=…)` 派 `B.run` "
+                 f"一次清到空") if pending else
+                ("没有未消化文献：这条队列不用派 B（`literature.processed` 全为真）"
+                 if lit_rows else "`literature` 表还是空的：先让 A 检索入库")),
+            "dispatch": ({"tool": "conductor.summon", "target_role": "B",
+                          "task": (f"消化未处理的文献（还剩 {len(pending)} 篇；"
+                                   "B.run_once 一次一篇）")} if pending else {}),
         }
     # 第四条："你立了几条研究问题"与"那两档的隐式门槛"（T4 第 10 趟 `t4j` 的整改）。
     #
@@ -1309,9 +1349,26 @@ def conductor_state(_conductor, ) -> ToolResult:
                               "reports": 0, "proof_chain": 0, "report_ids": [],
                               "why": (f"证明链报告读数没取到（{type(exc).__name__}: {exc}）"
                                       "⇒ 没查成，不是「没派」")}
+    # ---- 队列余量 + 最近一次自动认领（2026-12-11，审计 M-1 / A-2）---------------
+    #
+    # `last_consume` 是"派活时框架顺手认领了 A 的检索队列"那件事的回执读数：改前它只
+    # 留在 `stats.consume_counts` 的一个计数里，M 要另开 `ledger` / `watch` 才知道
+    # 这次认领了什么、交回了什么。现在它与两条队列的余量同屏：`last.count` /
+    # `last.consumed`（请求号、台账号、结局、新登记文献号）+ `remaining` +
+    # `literature.next_action` / `dispatch`（"未处理 N 条 + 该派 B"的可执行读数）。
+    # 读失败只把这一格标三态，不许让整屏消失。
+    queues = _queue_backlog(store_)
+    try:
+        queues["last_consume"] = dict(c.consume_reading())
+    except Exception as exc:  # noqa: BLE001 —— 读不成是「没查成」，不是「没认领过」
+        queues["last_consume"] = {
+            "checked": False, "last": {}, "receipt": "",
+            "remaining": {"search_requests": -1, "literature": -1},
+            "why": f"最近一次自动认领的读数没取到（{type(exc).__name__}: {exc}）",
+        }
     data = {"root": str(getattr(store_, "root", "")), "tables": tables,
             "conjectures": conjectures, "tasks": len(c.tree()),
-            "queues": _queue_backlog(store_), "programs": programs,
+            "queues": queues, "programs": programs,
             "states": _states_reading(c), "registration_refusals": refused,
             "wall_clock": wall, "budget": budget, "ledger_assets": assets,
             "manuscript_assets": manuscript_assets,

@@ -9649,6 +9649,12 @@ class Conductor:
     #: 队列认领那一路的名册登记问题（非空 ⇒ 有名册外子代理的候选，读侧可查）。
     _consume_roster_problems: list[str]
 
+    #: 最近一次自动认领的读数（"这次认领了什么"）：`consume_pending_search_requests`
+    #: 每跑一次就写一格（计数为 0 也写 —— "这次没有待认领"与"没跑过"是两件事）。
+    #: 读侧 `consume_reading()` 再叠上两条队列的余量；`conductor.state.queues.last_consume`
+    #: 与 `conductor.summon` 回执的 `detail` 都从那一处取，不各算一份。
+    _consume_reading: dict[str, Any]
+
     #: 最近一次 `open_top_level_run` 拿到的绝对编号（台账发的，不是这里拼的）。
     #:
     #: 为什么需要它（2026-10-20，真机 `projects/tree-check` 的 t-000019）：框架自己
@@ -9704,6 +9710,7 @@ class Conductor:
         洞：改前 `conductor.summon` 直连后端，一次登记都没有）。
         """
         out: list[Any] = []
+        consumed: list[dict[str, Any]] = []
         owner = ""
         opened_root = ""
         roster_problems: list[str] = []
@@ -9711,6 +9718,12 @@ class Conductor:
             rows = list(self.store.rows("search_requests"))
         except Exception as exc:  # noqa: BLE001 - 扫不到队就如实留痕（不当成"队是空的"）
             self._log(f"扫队失败（{trigger}）：{type(exc).__name__}: {exc}")
+            self._consume_reading = {
+                "checked": False, "trigger": str(trigger), "at": S.now_iso(),
+                "count": 0, "consumed": [],
+                "why": f"扫队失败（{type(exc).__name__}: {exc}）⇒ 没认领成，"
+                       "不是「队是空的」",
+            }
             return out
         # 只把"真的被受理过"的行算进幂等键（D80）：见上面那一段。
         # 复用同一个谓词而不是就地写 `outcome != "refused"` —— "跑过又拒"与
@@ -9744,11 +9757,18 @@ class Conductor:
                 continue
             out.append(res)
             seen.add(key)
+            consumed.append(self._consume_entry(res, rid=rid))
             self._register_consumed(owner, res, rid=rid, problems=roster_problems)
             if len(out) >= max(1, int(limit)):
                 break
         if opened_root:
             self._close_consumed_root(opened_root, trigger=trigger)
+        # 认领的读数（不管消费到几条都写）：`conductor.state.queues.last_consume` 与
+        # `conductor.summon` 的回执都从这一格读，判据在 `consume_reading()` 一处叠余量。
+        self._consume_reading = {
+            "checked": True, "trigger": str(trigger), "at": S.now_iso(),
+            "count": len(consumed), "consumed": consumed, "why": "",
+        }
         if out:
             counts = getattr(self, "_consume_counts", None)
             if counts is None:
@@ -9762,6 +9782,127 @@ class Conductor:
             self._log(f"队列认领的名册登记有 {len(roster_problems)} 处没写进去："
                       f"{roster_problems[0]}")
         return out
+
+    # ---------------------------------------------------------------- 认领读数
+    def _consume_entry(self, res: Any, *, rid: str) -> dict[str, Any]:
+        """一次认领的逐条读数（"这次认领了什么"）。
+
+        `lit_ids` 从 `search_requests.<rid>.result_lit_ids` 读 —— 那是 A 那一趟
+        "真的新登记了哪些 literature"的落点（`agent_a/run_once.py` 在提交请求时写），
+        不是从 `payload` 里猜；`registered` 是 A 回执自报的计数，两格都给，读的人
+        不必在"自报"与"盘上"之间二选一。
+        """
+        payload = getattr(res, "payload", None)
+        registered = 0
+        if isinstance(payload, Mapping):
+            try:
+                registered = max(0, int(payload.get("registered") or 0))
+            except (TypeError, ValueError):
+                registered = 0
+        return {
+            "request_id": str(rid),
+            "task_id": str(getattr(res, "task_id", "") or ""),
+            "status": str(getattr(res, "status", "") or ""),
+            "outcome": str(getattr(res, "outcome") or ""),
+            "refusal_reason": str(getattr(res, "refusal_reason") or ""),
+            "error": str(getattr(res, "error") or ""),
+            "registered": registered,
+            "lit_ids": self._result_lit_ids(rid),
+        }
+
+    def _result_lit_ids(self, rid: str) -> list[str]:
+        """这一条检索请求在盘上记的"新登记文献号"（读不到 = 空表，不猜）。"""
+        try:
+            for row in self.store.rows("search_requests"):
+                if str(row.get("request_id") or "") == str(rid):
+                    return [str(x) for x in (row.get("result_lit_ids") or []) if str(x)]
+        except Exception:  # noqa: BLE001 - 读不到就空着（读数里另有"余量没查成"的格）
+            return []
+        return []
+
+    def _queue_remaining(self) -> tuple[dict[str, Any], bool, str]:
+        """两条队列的现算余量（`search_requests` 未完成 / `literature` 未消化）。
+
+        与 `closing.literature_unprocessed_rows`、`pipeline` 的那条读法逐字一致
+        （`not r.get("processed")`）：这是同一件事的又一个消费点，不另立口径。
+        三态：读不成 ⇒ 两格 `-1` + `checked=False`（`-1` 是"没查成"，不是 0）。
+        """
+        out: dict[str, Any] = {
+            "search_requests": -1, "search_request_ids": [],
+            "literature": -1, "literature_ids": [],
+        }
+        try:
+            req_rows = [dict(r) for r in self.store.rows("search_requests")]
+            lit_rows = [dict(r) for r in self.store.rows("literature")]
+        except Exception as exc:  # noqa: BLE001 - 读不到就是没查成（不编 0）
+            return out, False, (f"两条队列没读成（{type(exc).__name__}: {exc}）"
+                                "⇒ 余量是「没查成」，不是 0")
+        open_req = [r for r in req_rows if r.get("done") is not True]
+        open_lit = [r for r in lit_rows if not r.get("processed")]
+        out.update(
+            search_requests=len(open_req),
+            search_request_ids=[str(r.get("request_id") or "") for r in open_req[:12]],
+            literature=len(open_lit),
+            literature_ids=[str(r.get("lit_id") or "") for r in open_lit[:12]],
+        )
+        return out, True, ""
+
+    def consume_reading(self) -> dict[str, Any]:
+        """M 的下一拍读数：最近一次自动认领 + 两条队列的余量 + 一句可照抄的回执。
+
+        为什么要有这一格（2026-12-11，审计 `temp/audit-mabc/REPORT.md` §1.3 M-1 / §2.3 A-2）：
+        框架在 M 每次派活/收尾时顺手把 `search_requests` 认领给 A（`consume_pending_search_requests`），
+        但三个调用点都把返回列表丢掉 ⇒ M 只看到 `stats.consume_counts` 一个计数，
+        "这次认领了什么、还剩多少未处理"要另开 `ledger` / `watch` 才查得到。A 收进
+        `literature` 之后也没有任何自动消费者把它交给 B（全仓只有"扫请求→派 A"这一条），
+        于是"A 做完→B 收"完全靠 M 想起来再派。
+
+        这一格把两件事绑成一条可执行读数：`last.count` 回答"这次认领了几条"、
+        `last.consumed` 逐条给请求号/台账号/结局/新登记文献号，`remaining` 给两条队列
+        还剩多少，`receipt` 是原样可以贴进回执的一句人话。派 B 的动作不在框架里自动发生
+        （那会把"M 是唯一派活方"改掉，属另一个设计题、要人裁）；它在这里被写成
+        **可执行读数**（`conductor.state.queues.literature.next_action` / `dispatch`），
+        M 下一拍看得到、照抄就能派。
+
+        三态：`checked=False` = 余量没查成（不是"队列空了"）；`last.checked=False` =
+        上一次扫队没成功；两者分开给。
+        """
+        base = dict(getattr(self, "_consume_reading", {}) or {})
+        remaining, checked, why = self._queue_remaining()
+        consumed = [dict(x) for x in (base.get("consumed") or ()) if isinstance(x, Mapping)]
+        receipt = ""
+        if consumed:
+            parts = []
+            for one in consumed:
+                head = f"{one.get('request_id') or '?'}→{one.get('task_id') or '(无号)'}"
+                tail = f"{one.get('status') or '?'}/{one.get('outcome') or '-'}"
+                if one.get("refusal_reason"):
+                    tail += f"/{one.get('refusal_reason')}"
+                parts.append(f"{head}（{tail}）")
+            lit_n = sum(max(len(one.get("lit_ids") or []),
+                            int(one.get("registered") or 0)) for one in consumed)
+            receipt = (f"派活前框架自动认领了 {len(consumed)} 条检索请求："
+                       + "、".join(parts)
+                       + f"；这次新登记 literature {lit_n} 篇")
+            if checked:
+                receipt += (f"；两条队列还剩：检索请求 {remaining['search_requests']} 条、"
+                            f"未消化文献 {remaining['literature']} 篇")
+                if int(remaining.get("literature") or 0) > 0:
+                    receipt += " ⇒ 下一步该派 B.run_once（一次一篇）"
+            else:
+                receipt += "；队列余量没查成（不是 0）"
+        return {
+            "checked": checked,
+            "why": "；".join(x for x in (str(base.get("why") or ""), why) if x),
+            "last": {"checked": bool(base.get("checked")),
+                     "trigger": str(base.get("trigger") or ""),
+                     "at": str(base.get("at") or ""),
+                     "count": int(base.get("count") or 0),
+                     "consumed": consumed,
+                     "why": str(base.get("why") or "")},
+            "remaining": remaining,
+            "receipt": receipt,
+        }
 
     def _open_consume_root(self, trigger: str) -> str:
         """给"没有任何父在场"的队列认领造一个真树根行（编号由台账发）。
@@ -10470,17 +10611,29 @@ class Conductor:
         # 判据只挂在"M 自己发起的单件派活"上：`run_plan` / `summon_many` 已经扫过
         # （`_consume_queue_before_dispatch`），子角色派活不替 M 收研究链的队列。
         # `_queue_sweeping` 防递归：认领本身就是一次 `summon("A","run_once")`。
+        #
+        # 2026-12-11（审计 §1.3 M-1）：认领的读数不再只是实例上的一格 —— 它随**这一次
+        # 派活的回执**交回 M（`SummonResult.consume_receipt`，由 `conductor.summon`
+        # 的工具体拼进 `detail`；不新增声明键，模型面逐字不变）。收尾那一趟仍只留
+        # `stats.consume_counts`（`finish_top_level_run` 的返回值不是模型面的回执）。
+        consume_receipt = ""
         if (not getattr(self, "_queue_sweeping", False)
                 and current_caller_role() == S.CONDUCTOR_ROLE):
             self._queue_sweeping = True
             try:
                 self._consume_queue_before_dispatch()
+                consume_receipt = str(self.consume_reading().get("receipt") or "")
             finally:
                 self._queue_sweeping = False
-        return self.summon_run(self.summon_begin(
+        res = self.summon_run(self.summon_begin(
             role, action, params, by=by, parent_task_id=parent_task_id,
             input_key=input_key, budget=budget, token=token, lineage=lineage,
             instance=instance, roster=roster))
+        if consume_receipt:
+            # 这是"回执上的一句话"，不是 `SummonResult` 的字段：不进 `to_dict()`、
+            # 不写台账、不参与任何判据 —— 只有 `conductor.summon` 的工具体读它。
+            res.consume_receipt = consume_receipt
+        return res
 
     def summon_preemptible(
         self,
