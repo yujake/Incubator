@@ -1117,7 +1117,8 @@ class _FakeHandler:
 
 
 def test_the_state_endpoint_now_belongs_to_readers(
-        artifacts_ws: pathlib.Path, tmp_path: pathlib.Path) -> None:
+        artifacts_ws: pathlib.Path, tmp_path: pathlib.Path,
+        monkeypatch: pytest.MonkeyPatch) -> None:
     """裁定 2b：`/api/state` 的路由迁到 B 线，而公开面逐键不变。
 
     这一条在"两边都还在表里"的交接窗口里也必须是绿的（迁的是归属，不是行为）：
@@ -1146,6 +1147,15 @@ def test_the_state_endpoint_now_belongs_to_readers(
        没有退回 `{tri, snapshot, reason}` 那层包装。
     """
     from agentflow.webui import snapshot as W_snapshot
+
+    # 时钟钉住（2026-12-11 全量 shard 2 的 F11）：这条要的是"端点回值与裸 `snapshot()`
+    # 逐键同值"，而快照里有读数时刻 —— `ledger.read_at`（`webui.state._now_iso()`），
+    # `ledger.events_note` 的正文又把它原样写进去。两次调用之间跨过整秒，这两格就必然
+    # 不同（实测 02:06:29 vs 02:06:30）。同一类事故与钉法见本文件开头
+    # `test_the_state_face_keeps_the_snapshot_keys_verbatim`（2026-12-03 全量 #118 的 F1）。
+    # 钉住之后判据强度不变：仍是逐键逐值比。
+    import agentflow.webui as W
+    monkeypatch.setattr(W, "_now_iso", lambda: "2026-01-01T00:00:00+08:00")
 
     # ① 表项在总表里（且 B 线自己的子表里只登记一条）
     assert ("GET", "/api/state", "handle_state") in routes.ROUTES, routes.ROUTES
