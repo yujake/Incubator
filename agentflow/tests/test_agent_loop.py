@@ -92,7 +92,7 @@ def _wired(tmp_path: pathlib.Path, scripts: dict[str, list[str]], *,
     backend = LlmBackend(inner=inner, loops=LOOPS, session_root=ws_root,
                          seam_factory=seam_factory, max_steps=max_steps, store=st, sid="test-run",
                          # 子代理循环的 `workspace_root` 从这一格继承（`LlmBackend` 造
-                         # `AgentLoop` 时读它，见 `agent_loop.py:15403`）。不给 ⇒ 空串 ⇒
+                         # `AgentLoop` 时读它，见 `agent_loop.py::LlmBackend.call`）。不给 ⇒ 空串 ⇒
                          # 坏回复原样落进进程 cwd（OUTPROBE：仓库根 `out/invalid/*.txt`）。
                          workspace_root=str(ws_root))
     cond = Conductor(st, policy=None, backend=backend)

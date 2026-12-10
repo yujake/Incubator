@@ -19,7 +19,7 @@
 受理标记与 `status="running"` 同事务落盘（`_ADMITTED_MARK`）；旧法挂 `tokenmeter:settled`，而 `_charge_and_settle` 兜住异常 ⇒ 行缺标记
 ⇒ 累计少算 1（`_set_usage`）。
 夹具：`_seed_in_flight` / `_mark_returned` 直写 `status="running"`、`started_at`
-非空、`ended_at=None`（逐字对齐 `schema.Task.validate` 的 `schema.py:2131-2139`），等待窗同步点等 `readings`
+非空、`ended_at=None`（逐字对齐 `schema.py::Task.validate`），等待窗同步点等 `readings`
 非空而非 `sleep`（日志层另有 `_log`）。
 
 ## 夹具路径（2026-11-11 业主改边集之后）
@@ -214,8 +214,8 @@ def _seed_in_flight(store: Store, parent: str, n: int, *, base: int = 0,
                     role: str = "A", action: str = "run_once", called_by: str = "H") -> list[str]:
     """往台账写 n 行"此刻在飞"的子行（父 = `parent`），返回它们的 `task_id`。
 
-    口径 = `Conductor._in_flight_children_of` 认的那一档，逐字对齐 `schema.Task.validate`
-    （`schema.py:2131-2139`）：`status="running"` ⇒ `started_at` 必须非空；
+    口径 = `Conductor._in_flight_children_of` 认的那一档，逐字对齐 `schema.py::Task.validate`：
+    `status="running"` ⇒ `started_at` 必须非空；
     `status ∈ {"pending","running"}` ⇒ `ended_at` 必须为 None；`outcome` 必须是 None（不能是空串 ——
     `TASK_OUTCOMES` 里没有 `""`）。号段是 `t-9{base+i:03d}`：`base` 让同一个父任务分两批加在飞行
     而不撞号。读累计读数时注意：在飞的行在 `_occupies_fanout_slot` 眼里也算"曾经受理过的派活"
