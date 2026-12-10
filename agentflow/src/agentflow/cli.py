@@ -710,6 +710,23 @@ def _print_inherit_reading(got: dict, *, dry_run: bool) -> None:
             else:
                 counts = f"读不出来（unreadable；rows={src_rows}，skipped={skipped}）"
             print(f"    - {one.get('table')}：{counts} —— {one.get('why')}")
+    # 档位读数（`out/secretary/nontriviality.jsonl`，表之外的旁支）：源几行 / 搬了几行 /
+    # 为什么没搬。三态照 `uninherited` 的纪律分开印 —— 「没搬 0 行」与「源里没有」不是一回事。
+    tier = readings.get("nontriviality") or {}
+    if tier:
+        tri = str(tier.get("tri") or "")
+        if tri == "present":
+            print(f"  档位读数（{tier.get('path')}）：源 {tier.get('source_rows', 0)} 行，"
+                  f"搬 {tier.get('written', 0)} 行"
+                  f"（目标已有同键行 {tier.get('already_on_target', 0)} 条，不覆盖）")
+            for key, count in sorted((tier.get("skipped") or {}).items()):
+                print(f"    - 没搬 {count} 行：{key}")
+            for key, count in sorted((tier.get("by_state") or {}).items()):
+                print(f"    - 依赖指纹 {count} 行：{key}")
+        elif tri == "absent":
+            print(tty.paint(f"  档位读数：{tier.get('why')}", "grey"))
+        else:
+            print(tty.paint(f"  档位读数没查成：{tier.get('why')}", "grey"))
     for one in readings.get("manuscript_id_repairs") or []:
         print(tty.paint(
             f"  台账顺手修对：stmt:{one.get('stmt_id')} manuscript_id "

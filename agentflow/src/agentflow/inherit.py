@@ -57,8 +57,8 @@ reading`）；命题 / 依赖 / 稿三类号一起漂（`inherit_renumber`）；
 
 ## 落盘三列表
 
-- 整表复制：:data:`INHERIT_TABLES` 七张（statements / literature / relations /
-  experiments / dependencies / documents / analysis_reports），逐行按新号重写路径格；
+- 整表复制：:data:`INHERIT_TABLES` 五张（statements / literature / relations /
+  experiments / dependencies），逐行按新号重写路径格；
 - 清空重建：其余运行时表由目标工作区 `init` 出空表；`data/events.jsonl` 必须为空
   （否则 `rebuild()` 会按旧事件把清掉的表复活）、`runs/manuscript-claims.json` 不存在、
   `ARTIFACTS.jsonl` 为空；
@@ -66,7 +66,7 @@ reading`）；命题 / 依赖 / 稿三类号一起漂（`inherit_renumber`）；
   `line_range.label` / `bits.evidence.numeric.*`、`experiments.manuscript` /
   `observations.numeric_manuscript.*`、`literature.path`、`dependencies` 的两侧号、
   `documents.claims[].citations`、正文里的 `stmt:` / `rel:` / `exp:` / `doc:` / `lit:`，
-  以及签凭据里的路径字段。
+  以及签凭据里的路径字段、档位台账（`out/secretary/nontriviality.jsonl`）的号与依赖指纹。
 
 ## 拆分（2026-11-30，业主 800 行软基线）
 

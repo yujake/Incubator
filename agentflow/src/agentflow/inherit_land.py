@@ -12,11 +12,12 @@ import json
 import os
 import shutil
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
 from . import manuscriptfamily as MF   # 旧落点目录的唯一来源（`LEGACY_E_NUM_DIR`）
 from . import schema as S
 from . import programpaths as _PP   # 程序名 / Lean 程序号源的唯一实现
+from .secretary_ledger import NONTRIVIALITY_LEDGER, SECRETARY_DIR
 from .inherit_closure import INHERIT_TABLES, _as_rel
 from .inherit_renumber import (PREFIX_OF_TABLE, allocate_tables, filing_paths,
                                ledger_paths, merge_nested, rel_map_of,
@@ -30,6 +31,193 @@ from .inherit_renumber import (PREFIX_OF_TABLE, allocate_tables, filing_paths,
 #: 签的派生归档（`out/vsigns/issued.json`）。它「不按文件复制」：搬完侧文件之后
 #: 从目标盘上现算（`vsigns.rebuild_index`），多源追加时两份来源的签自然都在。
 SIGN_INDEX_REL = "out/vsigns/issued.json"
+
+#: 表之外的旁支台账：档位（非平凡度）台账 `out/secretary/nontriviality.jsonl`。
+#:
+#: 它按 `stmt_id` 关联命题，既不是表（`S.TABLES` 里没有它）、也不是任何表的路径格
+#: （`PATH_CELLS` 七个格都不指它）⇒ 继承原先的两条通道都走不到它：源里 75 条继承命题
+#: 条条有档位行，目标却一行都没有 —— 11 条已判的档位静默归零，61 条概念行的
+#: 「不适用」被压成「未判」（2026-12-10 真机 `my-research-1 → my-research-2`）。
+#:
+#: 落点与追加格式仍归秘书那一半（`secretary_ledger.nontriviality_path` /
+#: `secretary_tier_ledger.append_nontriviality` 的同一套键），本模块只负责"跟着命题搬"。
+TIER_LEDGER_REL: str = "/".join(SECRETARY_DIR) + "/" + NONTRIVIALITY_LEDGER
+
+
+def _read_tier_ledger(path: Path) -> tuple[list[dict[str, Any]], int, str]:
+    """读一份档位台账：`(行, 坏行数, 读不成原因)`；坏行跳过但计数，不折成「没有行」。
+
+    与 `secretary_tier_ledger._nontriviality_index` 同一套读法（`json.loads` 逐行、
+    不是对象就跳过），区别只有一处：这里要连号的与不带号的行都拿到（不带号的
+    旧行要被点名成"没搬"，见 `_tier_rows_for_inherit` 的 `skipped`）。
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], 0, f"{path} 读不出来（{type(exc).__name__}: {exc}）"
+    rows: list[dict[str, Any]] = []
+    bad = 0
+    for line in text.splitlines():
+        got = line.strip()
+        if not got:
+            continue
+        try:
+            row = json.loads(got)
+        except json.JSONDecodeError:
+            bad += 1
+            continue
+        if not isinstance(row, dict):
+            bad += 1
+            continue
+        rows.append(row)
+    return rows, bad, ""
+
+
+def _tier_row_keys(path: Path) -> tuple[set[tuple[str, int, str]], str]:
+    """目标盘上已有的档位行键 `(命题号, 路径号, 判料 sha)`；读不成 ⇒ `(空, 原因)`。
+
+    继承不覆盖目标自己的判档：那一趟重跑过的命题已经有自己的行（档位可能不同），
+    同一个键再追加一遍只会让"最后一行胜"的折叠规则把先判的那条盖掉。
+
+    「文件不在」与「读不出来」不许折平：第一次继承时目标本来就没有这份台账（`absent`
+    ⇒ 没有任何已有行，照常搬）；读不出来才是 `unreadable`（不搬，读数点名）。
+    """
+    from .secretary_tier_ledger import _row_path_group
+
+    if not path.is_file():
+        return set(), ""
+    rows, _bad, why = _read_tier_ledger(path)
+    if why:
+        return set(), why
+    return {(str(r.get("stmt_id") or "").strip(), _row_path_group(r),
+             str(r.get("judged_body_sha256") or "")) for r in rows}, ""
+
+
+def _tier_rows_for_inherit(source: Path, work: Path, tables: Mapping[str, Any],
+                           rewritten: Mapping[str, Any],
+                           by_table: Mapping[str, Any]
+                           ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """把源档位台账里属于本次继承命题的行改写成目标行（只读源、不写盘）。
+
+    ## 为什么不能原样搬（两条，都是 2026-12-10 真机实测）
+
+    ① `stmt_id` 必须按映射重写：继承会重新领号（该趟 75 条里 45 条号变了），而
+       "命题行与档位行"的唯一关系就是号（`_row_matches_stmt_id`）。
+    ② `judged_deps_sha` 必须按新号重算：`deps_sha256` 的指纹含号
+       （`derived_from` 与每个依赖的 `source_*_id`），依赖表被重编号 ⇒ 旧指纹必变 ⇒
+       版本闸判 `needs_rejudge` ⇒ 档位不沿用（原样搬的实测结局：13 条里 5 条当场
+       变成"没档位"，只是从 `unjudged` 挪进 `needs_rejudge` 那一栏）。
+
+    ## 两枚指纹的处置（三态，不许折平）
+
+    | 结局 | 条件 | `judged_deps_sha` 写什么 |
+    |---|---|---|
+    | `deps_renumbered` | 源盘现在算的指纹等于行上记的（判过之后依赖没变） | 目标盘按新号重算的指纹（版本闸判 `checked`） |
+    | `source_deps_stale` | 不等（源侧那一行继承之前就该重判） | 照抄行上原值（目标读成 `needs_rejudge`，不伪造一致） |
+    | `no_deps_fingerprint` | 行上没有这一格（旧行 / 概念行） | 照抄（空 ⇒ `unversioned`，沿用但记「没核过」） |
+
+    `judged_body_sha256` / `landed_body_sha256` 照抄：正文由继承逐字搬过来（`proof_text`
+    是签绑定的格，不改）。万一哪一天正文真被改了，版本闸判 `text_drift` —— 那是
+    信息读数，档位照旧沿用，不拦也不丢。
+
+    概念行（`applicable: false`）同样搬：它们零模型调用，搬过去就把「不适用」从
+    「未判」里分出来（改前目标 `not_applicable` 归零、61 条全部计进 `unjudged`）。
+    """
+    from .secretary_tier_ledger import _row_path_group, _statement_sha, deps_sha256
+    from .statementbody import body_of
+
+    reading: dict[str, Any] = {
+        "path": TIER_LEDGER_REL, "tri": "present", "source_rows": 0, "inherited": 0,
+        "written": 0, "already_on_target": 0, "bad_lines": 0,
+        "skipped": {}, "by_state": {}, "why": ""}
+    src_path = Path(source) / TIER_LEDGER_REL
+    if not src_path.is_file():
+        reading.update(tri="absent",
+                       why=(f"源里没有 {TIER_LEDGER_REL} ⇒ 没有档位行可继承"
+                            "（这不是「有 N 行被判不进闭包」）"))
+        return [], reading
+    rows, bad, why = _read_tier_ledger(src_path)
+    reading["bad_lines"] = bad
+    if why:
+        reading.update(tri="unreadable", why=why)
+        return [], reading
+    have, target_why = _tier_row_keys(Path(work) / TIER_LEDGER_REL)
+    if target_why:
+        reading.update(tri="unreadable", why=f"目标盘的台账读不出来：{target_why}")
+        return [], reading
+    mapping = {str(k): str(v) for k, v in (by_table.get("statements") or {}).items()}
+    src_stmt = {str(r.get("stmt_id") or ""): r for r in (tables.get("statements") or [])}
+    tgt_stmt = {str(r.get("stmt_id") or ""): r for r in (rewritten.get("statements") or [])}
+    src_deps = list(tables.get("dependencies") or [])
+    tgt_deps = list(rewritten.get("dependencies") or [])
+    out: list[dict[str, Any]] = []
+    skipped: dict[str, int] = {}
+    by_state: dict[str, int] = {}
+
+    def _bump(bucket: dict[str, int], key: str) -> None:
+        bucket[key] = bucket.get(key, 0) + 1
+
+    for row in rows:
+        reading["source_rows"] += 1
+        sid = str(row.get("stmt_id") or "").strip()
+        if not sid:
+            _bump(skipped, "no_stmt_id")
+            continue
+        new_id = mapping.get(sid, "")
+        if not new_id:
+            _bump(skipped, "statement_not_inherited")
+            continue
+        key = (new_id, _row_path_group(row), str(row.get("judged_body_sha256") or ""))
+        if key in have:
+            reading["already_on_target"] += 1
+            continue
+        new = dict(row)
+        new["stmt_id"] = new_id
+        landed = tgt_stmt.get(new_id) or {}
+        full = body_of(landed) if landed else ""
+        if full:
+            new["statement_sha256"] = _statement_sha(full)
+            new["statement_chars"] = len(full)
+        recorded = str(row.get("judged_deps_sha") or "")
+        if not recorded:
+            _bump(by_state, "no_deps_fingerprint")
+        else:
+            src_sha = deps_sha256(derived_from=(src_stmt.get(sid) or {}).get("derived_from"),
+                                  dependency_rows=src_deps, stmt_id=sid)
+            if src_sha == recorded:
+                new["judged_deps_sha"] = deps_sha256(
+                    derived_from=landed.get("derived_from"),
+                    dependency_rows=tgt_deps, stmt_id=new_id)
+                _bump(by_state, "deps_renumbered")
+            else:
+                _bump(by_state, "source_deps_stale")
+        new["inherited_from"] = {"workspace": str(source), "stmt_id": sid,
+                                 "at": str(row.get("at") or "")}
+        have.add(key)
+        out.append(new)
+        reading["inherited"] += 1
+    reading["skipped"] = dict(skipped)
+    reading["by_state"] = dict(by_state)
+    return out, reading
+
+
+def _append_tier_rows(work: Path, rows: Sequence[Mapping[str, Any]]) -> int:
+    """把算好的档位行追加进目标台账（append-only、显式 LF）。
+
+    序列化与 `append_nontriviality` 同一档（`sort_keys` / `ensure_ascii=False` /
+    `default=str`）：两份口径分家，改一行格式就有一份读侧认不出来。这里只追加，
+    不改已有行 —— 目标自己的判档行一个字都不动。
+    """
+    if not rows:
+        return 0
+    path = Path(work) / TIER_LEDGER_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        for row in rows:
+            handle.write(json.dumps(dict(row), ensure_ascii=False, sort_keys=True,
+                                    default=str) + "\n")
+    return len(rows)
+
 
 
 def _rebuild_sign_index(root: Path) -> dict[str, Any]:
@@ -369,6 +557,7 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                "ms_maps": ms_maps, "lit_maps": by_table.get("literature") or {},
                "copied_sha": copied_sha}
         written_tables: dict[str, int] = {}
+        new_rows: dict[str, list[dict]] = {}
         for table in INHERIT_TABLES:
             field = S.TABLES[table]["id_field"]
             already = dict(known.get("tables", {}).get(table) or {})
@@ -376,7 +565,13 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                      if str(row.get(field) or "") not in already]
             written_tables[table] = len(fresh)
             for row in fresh:
-                tx.upsert(table, rewrite_row(table, row, ctx, audits))
+                landed_row = rewrite_row(table, row, ctx, audits)
+                new_rows.setdefault(table, []).append(landed_row)
+                tx.upsert(table, landed_row)
+        # ---- 档位台账：表之外的旁支（按号关联）⇒ 单独一类资产。行在这里算好
+        #      （要用重编号后的行与依赖），落盘在事务提交、文件搬完之后（见下方）。
+        tier_rows, tier_reading = _tier_rows_for_inherit(
+            source, work, tables, new_rows, by_table)
         # ---- 签凭据 / 复核台账 / 签索引（pending 与侧文件按正文 sha 命名，不改名；
         #      在册复核台账按命题号命名 ⇒ 落点用 `copied_source` 的 dest，不写回旧名）
         for rel in files:
@@ -424,6 +619,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
     if claims.exists():
         claims.unlink()
     moved = _stage_and_move(work, staged)
+    # ---- 档位台账：跟着命题搬（行已按新号与目标依赖指纹算好，这里只追加）
+    tier_reading["written"] = _append_tier_rows(work, tier_rows)
     # ---- 签索引：从目标盘上的「全部」侧文件重建（多源追加 = 两个来源的签都在）
     issued = _rebuild_sign_index(work)
     # ---- Lean 程序号源：抬到"搬进来的最大号 + 1"（`programpaths` 是号源的唯一实现）
@@ -487,6 +684,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                                           if a.get("field") != "manuscript_id"],
                          "counters": counters,
                          "sign_index": issued,
+                         # 档位台账这一格：源几行 / 搬了几行 / 为什么没搬（三态见 `tri`）
+                         "nontriviality": tier_reading,
                          "uninherited": uninherited,
                          "allocated": plan["readings"]["allocated"]},
             "_ledger_view": ledger_view}
