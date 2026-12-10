@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **486 个 `.py`、381,808 行**，**73 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,807 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **488 个 `.py`、383,125 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，19,807 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1247,11 +1247,11 @@
 | `v_pending_read.py` | 682 | pending 读侧：哪一行算那一签 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_pending_write.py` | 340 | pending 写口：两层锁 + 跨文件发号 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_prompt.py` | 386 | 冷启动提示词：只有对象，没有句柄 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_rowread.py` | 718 | 行轴与签资格：轴只由秘书给 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_rowread.py` | 751 | 行轴与签资格：轴只由秘书给 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_selftest.py` | 101 | 自检 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign.py` | 639 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign_flip.py` | 770 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_standing.py` | 841 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_standing.py` | 796 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_streak.py` | 663 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
 | `v_unverified.py` | 476 | 未审命题：在册 / pending 两路 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
@@ -1451,6 +1451,14 @@
 | `docstatus.py` | 198 | **`documents.status` 的唯一现算口径**（业主 2026-12-02 的 `finish` 范例）：`derive_document_status` 由三样事实（未关闭的 error findings / 当前正文版本有没有签 / 这一份审校是否被明确放弃）推出受控词表里的 `status` 与语义档 `state`（`STATES`：abandoned / open_findings / signed / not_signed / unreadable），`status_of` 是单行读口；三态纪律：读不到事实给 `None` 而不是"没通过"，也不许拿它改盘 | 第 4 层 · 角色面（H 的写口 `tools/review_tools._set_doc_status` 只把它的结论写进那一行；收工读侧是 `closing.document_status_reading`） |
 | `litmd.py` | 183 | **论文包 `out/package/LIT.md` 的渲染 / 落盘 / 陈旧比对**：`render_lit_md` 按 `literature` 台账逐行现渲染（有 DOI 才写「含 DOI」、落盘哈希按行给），`write_lit_md` 是唯一写口（台账 0 行 / `out/package` 不在都不落空文件），`lit_md_reading` 给盘上那份与现渲染逐字一致的三态读数（present / drifted / missing） | 第 7 层 · 质量与产物面（`closing` 的收工读数调 `write_lit_md`；判据 `tests/test_lit_md_is_generated_from_the_literature_ledger.py`） |
 
+### §1.13 2026-12-10 补登的一个模块（新模块在这里有位置）
+
+> 2026-12-10 的修复命令 `repair --fix-proof-history` 落了一个新顶层模块；行数现算。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `proofhistoryrepair.py` | 610 | `proof_history[*].text` 按条目自己记的 sha 修回原字节（`repair --fix-proof-history`）：源历史 → 源稿 → 本工作区稿三路取回，候选必须用 `proofregistry.proof_sha` 算回条目 sha，找不到就记 `unrecoverable`；缺省干跑，`--apply` 先快照再一笔事务，写后逐条回读并记账 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；取回口径与 `statementrowcells.py` 的两格修复同族） |
+
 ---
 
 ## §2 想改什么 ⇒ 读哪几个文件（3 跳以内）
@@ -1504,7 +1512,7 @@
 | `schema.py` | 4894 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
 | `runflow.py` | 1733 | 一次 `run` 的全流程（取材料 → 跑模型 → 落六件产物） | 主路径把每个阶段的失败分支都写全了；`run_topic` 已按 `T-7` 拆成 6 个 `_phase_*`（最长 228 行）+ 130 行编排层。批 R113：单价改成按**这一趟自己的时间戳**取（`price_of(cfg, at=stamp)`），不再读结账时的墙钟 |
 | `evidence.py` | 1909 | 检索 + 逐字回验 + 来源登记 | 三档回验级别各一套路径 |
-| `cli.py` | 7292 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
+| `cli.py` | 7416 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
 | `claimanatomy.py` | 1885 | 断言解剖学（每条断言的可判定性）；批 R71 加了第 5 族的第二个码 `uncontrolled_disclaimer`（自造免责声明不再过关，见 `draft/116`） | 判据多且互相独立 |
 | `agent_b/core.py` | 1540 | B 的 10 个动作（**拆包**：一个动作一个文件；`agent_b/core.py` 是其余成员（含 core 自身共 1525 行）；`agent_b/_support.py` 是模块级 helper 与常量，273 行）：入库 / 重抽取 / 结构重复裁决 / 登记命题 / 显式落稿 / 按位置与格收录 | 回验是"每条关系都要过"，代码密度高 |
 | `verify.py` | 2420 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数；2026-12-02 把「使用点在不在册」那段抽成 `_check_dependency_use_points`，`_check_5` 回到 200 行内） | 40 多条不变量平铺（禁改区，见 T-5） |

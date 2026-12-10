@@ -212,7 +212,7 @@ def task_identity() -> tuple[str, str]:
     改前台账号读 `conductor.current_task_id()`（`calling_as` 的挂点），会话号却读
     `sessions.session_id()`（`sessionnames.py:41`：环境变量 `AGENTFLOW_SESSION` 优先，
     否则「当天日期」）。同一行里于是"任务号取得到、会话号取不到"：`--sid 2026-11-22n`
-    是命令行参数（`cli.py:3799` / `host.py:512` 只在进程内传，全仓没有一处把它写进
+    是命令行参数（`cli.py::build_parser` / `host.py:512` 只在进程内传，全仓没有一处把它写进
     环境变量）⇒ 这一支一律读成当天日期。读数：`sessions/2026-11-24.jsonl` 20 行
     `agent_tool_progress`（每条都带 `task_id=t-000004`），而这一趟真会话
     `sessions/2026-11-22n.jsonl` 里一条进度都没有；同一批 20 条还带着
