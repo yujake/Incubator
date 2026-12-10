@@ -2791,7 +2791,7 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "evidence_kind", "negation_kind", "exit_code", "code_path",
         "code_sha_consistency", "exhaustion_path", "exhaustion_tri",
         "artifact_paths", "void_reason", "code_sha_from", "code_sha_to",
-        "created_at", "runtime_sec", "owner_task",
+        "created_at", "runtime_sec", "owner_task", "owner_instance_code",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
     "relations": (
@@ -2802,7 +2802,8 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
     "documents": (
         "doc_id", "kind", "title", "status", "status_word", "review_rounds",
         "review_verdict", "revision", "updated_at", "created_at", "markdown_path",
-        "content_sha256", "owner_task", "owner_instance", "created_by",
+        "content_sha256", "owner_task", "owner_instance", "owner_instance_code",
+        "created_by",
         "lifecycle_state", "lifecycle_checked",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
@@ -9324,6 +9325,7 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("void_reason_code", "string"), ("voided_code_to", "string"),
       # 归属那两格：盘上不一定有（老行），声明成可选。
       ("owner_task?", "string"), ("owner_instance?", "string"),
+       ("owner_instance_code?", "string"),
       # 状态呈现读数（这一张表没有 lifecycle 入口 ⇒ 只译词）。
       ("status_word", "string"), ("lifecycle_state", "string"),
       ("lifecycle_checked", "boolean | null"),

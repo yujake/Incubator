@@ -55,7 +55,8 @@ def _artifact(root: pathlib.Path, *, task_id: str, instance: str = NAME) -> dict
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("# 稿\n\n## 证明\n\n内容\n", encoding="utf-8", newline="\n")
     return A.record(root, path=rel, producer="F", kind="f-proof-manuscript",
-                    task_id=task_id, instance=instance)
+                    task_id=task_id, instance=instance,
+                    instance_code=task_id)
 
 
 # ============================================================ a：同一现场同一个码
@@ -66,11 +67,13 @@ def test_a_same_scene_all_roles_read_one_absolute_code(tmp_path: pathlib.Path) -
     assert art["task_id"] == TASK_A, art
 
     doc_row = {"doc_id": "000001", "kind": "paper", "title": "t",
-               "owner_task": TASK_A, "owner_instance": NAME,
+               "owner_task": "t-000901", "owner_instance": NAME,
+               "owner_instance_code": TASK_A,
                "created_by": "agent-G-" + NAME}
     exp_row = {"experiment_id": "000000", "claim": "c", "claim_key": "k",
-               "method": "numeric", "owner_task": TASK_A,
-               "owner_instance": NAME, "created_by": "agent-E-" + NAME}
+               "method": "numeric", "owner_task": "t-000902",
+               "owner_instance": NAME, "owner_instance_code": TASK_A,
+               "created_by": "agent-E-" + NAME}
 
     readings = {
         "artifacts": OWN.row_cells(art),
@@ -89,7 +92,7 @@ def test_a_probe_stripping_the_code_turns_the_reading_red(
     st = _ws(tmp_path)
     art = _artifact(st.root, task_id=TASK_A)
     monkeypatch.setattr(A, "record", lambda *a, **k: {
-        **art, "task_id": "", "instance": NAME})
+        **art, "task_id": "", "instance": NAME, "instance_code": ""})
     stripped = A.record(st.root, path="manuscripts/F/f-proof-000000.md",
                         producer="F", kind="f-proof-manuscript", instance=NAME)
     assert OWN.row_cells(stripped)["code"] == "", stripped
@@ -99,41 +102,47 @@ def test_a_probe_stripping_the_code_turns_the_reading_red(
 # ============================================================ b：名字不参与判定
 def test_b_the_roster_name_does_not_decide_row_ownership() -> None:
     """两个父各自的 F2（同名、不同台账号）：读 / 写 / 撤销三处都按台账号分开。"""
-    from_a = {"owner_task": TASK_A, "owner_instance": NAME,
+    from_a = {"owner_task": "t-000901", "owner_instance": NAME,
+              "owner_instance_code": TASK_A,
               "created_by": "agent-E-" + NAME}
-    from_b = {"owner_task": TASK_B, "owner_instance": NAME,
+    from_b = {"owner_task": "t-000902", "owner_instance": NAME,
+              "owner_instance_code": TASK_B,
               "created_by": "agent-E-" + NAME}
 
     assert RS.owner_of(from_a)["code"] == TASK_A
     assert RS.owner_of(from_b)["code"] == TASK_B
     # 读：B 看不到 A 那一行，哪怕名册名逐字相同。
-    assert RS.visible("experiments", from_a, role="E", task_id=TASK_B,
-                      instance=NAME) is False
-    assert RS.visible("experiments", from_a, role="E", task_id=TASK_A,
-                      instance=NAME) is True
+    assert RS.visible("experiments", from_a, role="E", task_id="t-000902",
+                      instance=NAME, code=TASK_B) is False
+    assert RS.visible("experiments", from_a, role="E", task_id="t-000901",
+                      instance=NAME, code=TASK_A) is True
     # 写：B 改不了 A 那一行。
     refused = RS.write_refusal("experiments", from_a, role="E",
-                               task_id=TASK_B, instance=NAME)
+                               task_id="t-000902", instance=NAME, code=TASK_B)
     assert refused is not None and refused[0] == RS.ROW_NOT_YOURS, refused
     # 撤销：B 不是 A 那一支笔。
-    assert RS.same_writer(from_a, role="E", task_id=TASK_B, instance=NAME) is False
-    assert RS.same_writer(from_a, role="E", task_id=TASK_A, instance=NAME) is True
+    assert RS.same_writer(from_a, role="E", task_id="t-000902", instance=NAME,
+                          code=TASK_B) is False
+    assert RS.same_writer(from_a, role="E", task_id="t-000901", instance=NAME,
+                          code=TASK_A) is True
 
 
 def test_b_probe_name_keyed_ownership_recognises_the_other_task(
         monkeypatch) -> None:
     """反真空：把判定键退回"名册名相同就算同一行" ⇒ b 的正控必红。"""
-    row = {"owner_task": TASK_A, "owner_instance": NAME,
+    row = {"owner_task": "t-000901", "owner_instance": NAME,
+           "owner_instance_code": TASK_A,
            "created_by": "agent-E-" + NAME}
 
-    def _by_name(row, *, role="", task_id="", instance="", actor=""):
+    def _by_name(row, *, role="", task_id="", instance="", actor="", code=""):
         got = dict(row or {})
         return (str(got.get("owner_instance") or "") == str(instance or "")
                 and bool(instance))
 
     monkeypatch.setattr(RS, "same_writer", _by_name)
     # 名字当键 ⇒ B 被认成 A 那一支笔（正控在这里会红）。
-    assert RS.same_writer(row, role="E", task_id=TASK_B, instance=NAME) is True
+    assert RS.same_writer(row, role="E", task_id="t-000902", instance=NAME,
+                          code=TASK_B) is True
 
 
 # ============================================================ c：落稿登记的两格
@@ -223,6 +232,7 @@ def test_f_the_review_row_records_the_reviewer_code_and_carrier(
             store=st, flip=False, review_call="call-1", review_pass=1,
             manuscript="manuscripts/F/f-proof-000001.md",
             producer_code=TASK_A, producer_name=NAME, roster_role="F")
+    assert row["reviewer_instance_code"] == "t-v1", row
     assert row["reviewer_task_id"] == "t-v1", row
     assert row["producer_code"] == TASK_A, row
     by = VR.bit3_payload(row, streak=3)
@@ -270,10 +280,82 @@ def test_i_the_same_scene_uses_one_code_everywhere(tmp_path: pathlib.Path) -> No
     """同一现场：稿 / 审 / 实验 / 依赖四条读数取到同一个绝对编码。"""
     st = _ws(tmp_path)
     art = _artifact(st.root, task_id=TASK_A)
-    row = {"owner_task": TASK_A, "owner_instance": NAME}
+    row = {"owner_task": "t-000901", "owner_instance": NAME,
+           "owner_instance_code": TASK_A}
     assert OWN.row_cells(art)["code"] == TASK_A
     assert OWN.row_cells(row)["code"] == TASK_A
-    assert OWN.same(art["task_id"], row["owner_task"]) == "same"
+    assert OWN.same(art["instance_code"], row["owner_instance_code"]) == "same"
     assert OWN.same(art["task_id"], TASK_B) == "foreign"
     # 空号：判不了（不是"同一条"）。
     assert OWN.same(art["task_id"], "") == "unknown"
+
+
+# ============================================================ j：行级归属的身份（2026-12-10）
+CODE_A = "t-000801"      # 实例级绝对编码
+CODE_B = "t-000802"
+TASK_ONE = "t-000901"    # 同一实例的两个动作号（记录格）
+TASK_TWO = "t-000902"
+
+
+def _owned_row(*, task: str, code: str = CODE_A) -> dict:
+    return {"owner_task": task, "owner_instance": NAME,
+            "owner_instance_code": code, "created_by": "agent-E-" + NAME}
+
+
+def test_j_the_same_instance_across_two_actions_keeps_one_identity() -> None:
+    """正控：同一实例码、两个动作号 ⇒ 读得到、改得动、撤得掉（记录格不同不影响）。"""
+    first = _owned_row(task=TASK_ONE)
+    second = _owned_row(task=TASK_TWO)
+    assert RS.owner_of(first)["code"] == RS.owner_of(second)["code"] == CODE_A
+    assert RS.visible("experiments", second, role="E", task_id=TASK_TWO,
+                      instance=NAME, code=CODE_A) is True
+    assert RS.write_refusal("experiments", second, op="update", role="E",
+                            task_id=TASK_TWO, instance=NAME, code=CODE_A) is None
+    assert RS.same_writer(second, role="E", task_id=TASK_TWO, instance=NAME,
+                          code=CODE_A) is True
+
+
+def test_k_same_display_name_two_instances_are_not_mutual_recognition() -> None:
+    """同名不同实例：展示名逐字相同、码不同 ⇒ 不互认。"""
+    theirs = _owned_row(task=TASK_TWO, code=CODE_B)
+    assert RS.visible("experiments", theirs, role="E", task_id=TASK_ONE,
+                      instance=NAME, code=CODE_A) is False
+    refused = RS.write_refusal("experiments", theirs, op="update", role="E",
+                               task_id=TASK_ONE, instance=NAME, code=CODE_A)
+    assert refused is not None and refused[0] == RS.ROW_NOT_YOURS, refused
+    assert RS.same_writer(theirs, role="E", task_id=TASK_ONE, instance=NAME,
+                          code=CODE_A) is False
+
+
+def test_l_an_old_row_without_the_code_is_unknown() -> None:
+    """老行只有 owner_task / 展示名 ⇒ unknown：读不到、改不了、撤不掉，不拿动作号兜底。"""
+    old = {"owner_task": TASK_ONE, "owner_instance": NAME,
+           "created_by": "agent-E-" + NAME}
+    assert RS.owned("experiments") is True
+    assert RS.visible("experiments", old, role="E", task_id=TASK_ONE,
+                      instance=NAME, code=CODE_A) is False
+    refused = RS.write_refusal("experiments", old, op="delete", role="E",
+                               task_id=TASK_ONE, instance=NAME, code=CODE_A)
+    assert refused is not None and refused[0] == RS.ROW_OWNER_UNKNOWN, refused
+    assert RS.same_writer(old, role="E", task_id=TASK_ONE, instance=NAME,
+                          code=CODE_A) is False
+
+
+def test_m_anti_vacuum_switching_the_identity_back_to_the_task_turns_it_red(
+        monkeypatch) -> None:
+    """反真空（真跑）：把 `owner_of.code` 换回动作号 ⇒ 同一实例两趟变成两个人。"""
+    rows = [_owned_row(task=TASK_ONE), _owned_row(task=TASK_TWO)]
+    real = RS.owner_of
+
+    def _by_task(row):
+        got = dict(real(row))
+        got["code"] = got["task"]
+        return got
+
+    monkeypatch.setattr(RS, "owner_of", _by_task)
+    # 同一实例码在旧口径下对不上任何一行：第二趟读不到、也改不了（正控红）。
+    assert RS.visible("experiments", rows[1], role="E", task_id=TASK_TWO,
+                      instance=NAME, code=CODE_A) is False
+    assert RS.write_refusal("experiments", rows[1], op="update", role="E",
+                            task_id=TASK_TWO, instance=NAME,
+                            code=CODE_A) is not None

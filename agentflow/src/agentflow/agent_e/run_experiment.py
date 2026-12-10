@@ -117,7 +117,8 @@ VOID_REASON_CODE_CHANGED = S.VOID_REASON_CODE_CHANGED
 
 
 def _existing_experiment_rows(tx: Any, *, role: str = "E", task_id: str = "",
-                              instance: str = "") -> tuple[list[dict] | None, str]:
+                              instance: str = "",
+                              code: str = "") -> tuple[list[dict] | None, str]:
     """把「本写者名下的既有登记」读出来：`(行, "")` 或 `(None, 读不出来的原因)`。
 
     ## 键从「整张 experiments 表」改成「本写者名下」（K12，2026-11-19）
@@ -135,7 +136,7 @@ def _existing_experiment_rows(tx: Any, *, role: str = "E", task_id: str = "",
     except Exception as exc:  # noqa: BLE001 - 读不到不是本次实验的错，不许静默
         return None, f"{type(exc).__name__}: {exc}"
     return _RS.scope_rows("experiments", rows, role=role, task_id=task_id,
-                          instance=instance), ""
+                          instance=instance, code=code), ""
 
 
 def _same_code_path(row: Mapping[str, Any], code_path: str) -> bool:
@@ -187,6 +188,7 @@ def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: st
         if who and not _RS.same_writer(row, role=str(who.get("role") or ""),
                                        task_id=str(who.get("task_id") or ""),
                                        instance=str(who.get("instance") or ""),
+                                       code=str(who.get("code") or ""),
                                        actor=str(actor or "")):
             unclear.append(row)
             continue
@@ -241,7 +243,8 @@ class _RunExperiment:
         if cached is None:
             got = _IDENTITY.resolve_identity(self.store, "E", actor=str(self.actor or ""))
             cached = {"role": "E", "task_id": str(got.get("task_id") or ""),
-                      "instance": str(got.get("instance") or "")}
+                      "instance": str(got.get("instance") or ""),
+                      "code": str(got.get("instance_code") or "")}
             self._writer_reading = cached
         return cached
 
@@ -255,7 +258,7 @@ class _RunExperiment:
         who = self._writer()
         return _RS.scope_rows("experiments", self.store.rows("experiments"),
                               role=who["role"], task_id=who["task_id"],
-                              instance=who["instance"])
+                              instance=who["instance"], code=who["code"])
 
     def run_experiment(
         self,
@@ -760,7 +763,8 @@ class _RunExperiment:
             # 判据看见）；② 撤销与建行在同一个事务里 —— 要么一起落盘，要么一起不落。
             _existing, _read_error = _existing_experiment_rows(
                 tx, role=_writer_ident["role"], task_id=_writer_ident["task_id"],
-                instance=_writer_ident["instance"])
+                instance=_writer_ident["instance"],
+                code=_writer_ident.get("code") or "")
             if _read_error:
                 # 第三态：读不到既有行 ⇒ 不撤，但必须说出口（不许静默当没有）。
                 notes.append(
@@ -831,6 +835,7 @@ class _RunExperiment:
             # 这两格是「这一支笔」—— 撤销 / 复用 / progress / 读侧都按它判。
             row.owner_task = str(_writer_ident["task_id"])
             row.owner_instance = str(_writer_ident["instance"])
+            row.owner_instance_code = str(_writer_ident.get("code") or "")
             # ---- [5a3] E 的证明手稿（2026-11-03 业主：E 拿 V 签的流程与 F 一样） ----
             #
             # ②③ 的读数（上面 [5a]）回答的是「这份穷举证据可不可核」；「手稿」回答的是

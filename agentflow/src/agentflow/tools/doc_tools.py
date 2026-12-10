@@ -2376,6 +2376,7 @@ def build_document(
         )
         row.owner_task = str(_owner_ident.get("task_id") or "")
         row.owner_instance = str(_owner_ident.get("instance") or "")
+        row.owner_instance_code = str(_owner_ident.get("instance_code") or "")
         # 内容哈希由写侧算一次（`draft/30` §T4-A）：没有它，审批与内部引用都
         # 钉不住"审/引的是哪一版"。算法只有一份实现（`signatures`），读侧会重算比对。
         from .. import signatures as SIG
@@ -2519,6 +2520,7 @@ def record_research_report(
         )
         row.owner_task = str(_ident.get("task_id") or "")
         row.owner_instance = str(_ident.get("instance") or "")
+        row.owner_instance_code = str(_ident.get("instance_code") or "")
         from .. import signatures as SIG
 
         # 内容哈希与 `build_document` 同一个口径（算的是这一行本身，不含它自己那一格）。
@@ -2780,8 +2782,9 @@ def register_dependency(
 
             _cells = _OWN.cells(store, "G", actor=actor)
             if _cells.get("code"):
-                payload["owner_task"] = str(_cells["code"])
+                payload["owner_task"] = str(_cells.get("task_code") or "")
                 payload["owner_instance"] = str(_cells.get("roster_name") or "")
+                payload["owner_instance_code"] = str(_cells.get("instance_code") or "")
         except Exception:  # noqa: BLE001 —— 归属格读不到不该挡住依赖落库
             pass
         tx.upsert("dependencies", payload)

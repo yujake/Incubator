@@ -91,6 +91,7 @@ def _doc_row(*, created_by: str, task: str, instance: str) -> dict:
         "created_by": created_by,
         RS.OWNER_TASK: task,
         RS.OWNER_INSTANCE: instance,
+        RS.OWNER_CODE: task,
     }
 
 
@@ -155,14 +156,17 @@ def test_b_another_roles_row_is_still_refused() -> None:
     theirs = _doc_row(created_by="agent-G-G1", task="t-000001", instance="g1")
     # D 自己那一行：放行（同一支笔）。
     assert RS.write_refusal("documents", mine, op="update", role="D",
-                            task_id="t-000009", instance="d1") is None
+                            task_id="t-000009", instance="d1",
+                            code="t-000009") is None
     # D 改 G 那一行：受控拒，理由码是行级归属。
     refused = RS.write_refusal("documents", theirs, op="update", role="D",
-                               task_id="t-000009", instance="d1")
+                               task_id="t-000009", instance="d1",
+                               code="t-000009")
     assert refused is not None and refused[0] == RS.ROW_NOT_YOURS, refused
     # 反方向同样拒（这一格不是"G 放开了"）。
     reverse = RS.write_refusal("documents", mine, op="delete", role="G",
-                               task_id="t-000001", instance="g1")
+                               task_id="t-000001", instance="g1",
+                               code="t-000001")
     assert reverse is not None and reverse[0] == RS.ROW_NOT_YOURS, reverse
     # 造行判据与行面登记是两个问题：D 的 documents 行走框架写口，
     # 通用造行口仍认 G 是产出方；`producers` 管的是 `create_refusal`，不是"谁写这张表"的全集。

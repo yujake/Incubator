@@ -373,6 +373,7 @@ class _Record:
                 self.store, "L", actor=str(self.actor or ""))
             built.owner_task = str(_l_ident.get("task_id") or "")
             built.owner_instance = str(_l_ident.get("instance") or "")
+            built.owner_instance_code = str(_l_ident.get("instance_code") or "")
             tx.upsert("experiments", built.to_dict(), note=f"formal:{claim_key}")
         after_row, _ = self._statement_row(sid)
         after = str((after_row or {}).get("evidence_kind") or "")

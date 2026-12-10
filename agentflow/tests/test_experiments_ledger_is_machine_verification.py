@@ -28,7 +28,9 @@ import pytest
 from agentflow import schema as S
 
 #: c 的基线：`Experiment` 的字段元组（2026-11-04 改口径之前实测，逐字）。
-#: 2026-11-19（BATCH5 K11）：加两格行级归属 `owner_task` / `owner_instance`（在
+#: 2026-12-10：加一格实例级绝对编码 `owner_instance_code`（身份；`owner_task` 是记录、
+#: `owner_instance` 是展示名）。2026-11-19（BATCH5 K11）：加两格行级归属
+#: `owner_task` / `owner_instance`（在
 #: `created_at` 之前）。两格都有默认值（空串 = 加列之前的老行）⇒ 老行逐字读得进来，
 #: `SCHEMA_VERSION` 不抬（与 `Literature.pages` 同一先例）。方法词表与本条要守的
 #: 「结构未变」那一半（除这两格）逐字未动。
@@ -39,7 +41,7 @@ _BASELINE_EXPERIMENT_FIELDS = (
     "verifier_output", "verifier_subject_key", "certificate", "search_bound",
     "for_question_id", "notes", "status", "voided_by", "voided_at",
     "void_reason", "void_reason_code", "voided_code_to",
-    "owner_task", "owner_instance", "created_at",
+    "owner_task", "owner_instance", "owner_instance_code", "created_at",
     "created_by",
     # 2026-11-29（MOVEENUM，业主授权改 FC-27 schema-migration）：行级稿指针两格。
     "manuscript", "manuscript_sha256",

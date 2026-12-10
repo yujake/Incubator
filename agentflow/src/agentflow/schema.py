@@ -2110,6 +2110,9 @@ class Experiment:
     #: 角色级归属处理，写侧仍按角色级判 —— 「判不了」不许折成「判给了某个人」。
     owner_task: str = ""
     owner_instance: str = ""
+    #: 实例级绝对编码（身份，2026-12-10）：归属判定的唯一键；`owner_task` 是记录
+    #: （哪一趟写的），`owner_instance` 是展示名（名册名 / 召唤标签）。
+    owner_instance_code: str = ""
     created_at: str = ""
     created_by: str = "agent-E"
     #: ——— 行级稿指针（2026-11-29 业主裁定：E 侧落稿迁到 `manuscripts/` 那一笔）———
@@ -2632,6 +2635,8 @@ class Document:
     #: 同角色的另一个 G 实例不该把别人的稿当成自己那一支的。
     owner_task: str = ""
     owner_instance: str = ""
+    #: 实例级绝对编码（身份，2026-12-10）：归属判定的唯一键；另两格是记录 / 展示。
+    owner_instance_code: str = ""
     created_by: str = "agent-G"
 
     def validate(self) -> None:

@@ -673,10 +673,11 @@ def list_experiments(store: Any, *, claim_key: str | None = None, limit: int | N
     from .. import rowscope as _RS
 
     rows = [r for r in store.rows("experiments") if claim_key is None or r.get("claim_key") == claim_key]
-    who = _RS.caller()
+    who = _RS.caller(store)
     if not all_instances:
         rows = _RS.scope_rows("experiments", rows, role=who["role"],
-                              task_id=who["task_id"], instance=who["instance"])
+                              task_id=who["task_id"], instance=who["instance"],
+                              code=who.get("code") or "")
     rows.sort(key=lambda r: (str(r.get("created_at") or ""), str(r.get("experiment_id") or "")))
     total = len(rows)
     if lim is not None:
@@ -735,7 +736,7 @@ def _agent_for(store: Any, root: str | Path | None):
     from .. import rowscope as _RS
     from ..agent_e import AgentE  # 惰性：避免 tools ↔ agent 的循环导入
 
-    who = _RS.caller()
+    who = _RS.caller(store)
     ident = _IDENT.resolve_identity(store, "E", task_id=who["task_id"] or None,
                                     instance=who["instance"] or None)
     actor = str(ident.get("actor") or "") or None
@@ -1743,7 +1744,7 @@ def register(
         from .. import rowscope as _RS
         from ..agent_v import AgentV, default_llm
 
-        _who = _RS.caller()
+        _who = _RS.caller(store)
         _ident = _IDENT.resolve_identity(store, "V", task_id=_who["task_id"] or None,
                                          instance=_who["instance"] or None)
         _actor = str(_ident.get("actor") or "")

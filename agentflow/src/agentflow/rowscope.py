@@ -51,6 +51,8 @@ from . import schema as _S
 #: 两张归属两格的字段名（唯一定义处）。
 OWNER_TASK = "owner_task"
 OWNER_INSTANCE = "owner_instance"
+#: 实例级绝对编码（身份）：归属判定的唯一键（2026-12-10 业主口径）。
+OWNER_CODE = "owner_instance_code"
 
 #: 有行级归属的表 → 「哪几个角色会产出这张表的行」。
 #:
@@ -167,12 +169,12 @@ def row_disjoint(table: Any, role: Any) -> bool:
 # ---------------------------------------------------------------- 调用者身份
 
 
-def caller() -> dict[str, str]:
-    """这一次工具调用是「谁」：`{role, task_id, instance}`（读不到就是空串，不编）。
+def caller(store: Any = None) -> dict[str, str]:
+    """这一次工具调用是「谁」：`{role, task_id, instance, code}`（读不到就是空串，不编）。
 
-    三个来源与真机装配是同一处（`conductor.calling_as` 五格里的三格）：
-    `current_caller_role()` / `current_task_id()` / `identity.current_instance()`。
-    没有挂点（脚本 / 单测直调）⇒ 三格全空；判据据此 fail-closed。
+    `code` 是实例级绝对编码（身份，名册项出生号）；`task_id` 是动作记录格。
+    给了 `store` 才现读；没有 store ⇒ `code=""`（判不了，不拿动作号顶替）。
+    没有挂点（脚本 / 单测直调）⇒ 四格全空；判据据此 fail-closed。
     """
     role = task = ""
     try:
@@ -182,7 +184,15 @@ def caller() -> dict[str, str]:
         task = str(_C.current_task_id() or "")
     except Exception:  # noqa: BLE001 —— 读不到就是读不到（空串），不编一个身份出来
         role, task = "", ""
-    return {"role": role, "task_id": task, "instance": str(_IDENT.current_instance() or "")}
+    instance = str(_IDENT.current_instance() or "")
+    code = ""
+    if store is not None and task:
+        try:
+            code = str(_IDENT.absolute_identity(
+                store, role, task_id=task, instance=instance or None).get("code") or "")
+        except Exception:  # noqa: BLE001 —— 读不成 = 判不了
+            code = ""
+    return {"role": role, "task_id": task, "instance": instance, "code": code}
 
 
 def owned(table: str) -> bool:
@@ -222,6 +232,7 @@ def owner_of(row: Mapping[str, Any] | None) -> dict[str, str]:
     """
     got = dict(row or {})
     task = str(got.get(OWNER_TASK) or "").strip()
+    code = str(got.get(OWNER_CODE) or "").strip()
     instance = str(got.get(OWNER_INSTANCE) or "").strip()
     created_by = str(got.get("created_by") or "").strip()
     legacy = {"role": "", "instance": ""}
@@ -230,10 +241,12 @@ def owner_of(row: Mapping[str, Any] | None) -> dict[str, str]:
         if part.get("matched"):
             legacy = {"role": role, "instance": str(part.get("instance") or "")}
             break
-    attributed = bool(instance or legacy["instance"])
+    attributed = bool(code or instance or legacy["instance"])
     return {
+        # `task` 是记录格（这一行是哪一趟写的）；`code` 是身份（实例级绝对编码）。
+        # 老行没有 `owner_instance_code` ⇒ `code=""`（归属 unknown，不拿 task 兜底）。
         "task": task,
-        "code": task,
+        "code": code,
         "instance": instance,
         "legacy_role": legacy["role"],
         "legacy_instance": legacy["instance"],
@@ -265,8 +278,12 @@ def _all_producer_roles() -> set[str]:
 
 
 def visible(table: str, row: Mapping[str, Any], *, role: str = "",
-            task_id: str = "", instance: str = "") -> bool:
-    """这一行该不该给这个调用者看（判据见模块 docstring 的「读」那一条）。"""
+            task_id: str = "", instance: str = "", code: str = "") -> bool:
+    """这一行该不该给这个调用者看（判据见模块 docstring 的「读」那一条）。
+
+    判据键是 `owner_instance_code`（身份）；`task_id` / `instance` 只在"两边都没有
+    实例码"的直调 / 老盘兼容层里用。
+    """
     if not owned(table):
         return True
     mine = str(role or "")
@@ -278,16 +295,21 @@ def visible(table: str, row: Mapping[str, Any], *, role: str = "",
         # 同一张表、另一个产出角色（`experiments` 的 E 与 L）：那是它自己的账，
         # 读得到（证据是公共的），但写侧不认（归属判据在 `write_refusal`）。
         return True
+    my_code = str(code or "")
     my_task = str(task_id or "")
     my_instance = str(instance or "")
+    if not (got["code"] or got["task"] or got["instance"]):
+        # 加归属列之前的老行（只有 `created_by` 的角色级归属）：按角色级旧口径。
+        return got["legacy_role"] == mine
+    if got["code"] or my_code:
+        # 有一边带实例级绝对编码 ⇒ 只比码；另一边空 = 判不了（不是"可以看"）。
+        return bool(my_code) and got["code"] == my_code
+    # ---- 兼容层：两边都没有实例码（直调 / 老盘）
     if got["task"]:
-        # 新行 / 有绝对编码的行：只比台账号。两条 task 同名册名（两个父各自的 F2）
-        # 在改前会互认；这里不看 `my_instance` / `got["instance"]` 一眼。
-        return bool(my_task) and got["task"] == my_task
+        # 老 K11 行只有动作记录格：判不了「是不是同一个实例」⇒ 不给同角色实例看。
+        return False
     if got["instance"]:
-        # 没有台账号的行（老行 / 直调夹具）：展示名是唯一可读的键，兼容保留。
         return bool(my_instance) and got["instance"] == my_instance
-    # ---- 老行：没有归属两格 ⇒ 按 `created_by` 判角色 / 实例
     if got["legacy_instance"]:
         return bool(my_instance) and got["legacy_instance"] == my_instance
     if got["legacy_role"]:
@@ -298,19 +320,21 @@ def visible(table: str, row: Mapping[str, Any], *, role: str = "",
 
 
 def scope_rows(table: str, rows: Iterable[Mapping[str, Any]], *, role: str = "",
-               task_id: str = "", instance: str = "") -> list[dict]:
+               task_id: str = "", instance: str = "", code: str = "") -> list[dict]:
     """按可见面收窄一批行（读侧唯一实现：`table.*` 与 E 的台账读口都走它）。"""
     if not owned(table):
         return [dict(r) for r in rows]
     return [dict(r) for r in rows
-            if visible(table, r, role=role, task_id=task_id, instance=instance)]
+            if visible(table, r, role=role, task_id=task_id, instance=instance,
+                       code=code)]
 
 
 # ---------------------------------------------------------------- 写侧
 
 
 def create_refusal(table: str, payload: Mapping[str, Any], *, role: str = "",
-                   task_id: str = "", instance: str = "") -> tuple[str, str] | None:
+                   task_id: str = "", instance: str = "",
+                   code: str = "") -> tuple[str, str] | None:
     """造行前的判据：`(理由码, 人话)` 或 `None`（放行）。"""
     if not owned(table):
         return None
@@ -334,37 +358,46 @@ def create_refusal(table: str, payload: Mapping[str, Any], *, role: str = "",
                 f"{ROW_OWNER_UNKNOWN}：`{table}` 的行要写清「哪一趟、哪个实例」写下的，"
                 "而这一次调用没有身份（没有台账号，也没有实例标签）⇒ 拒。"
                 "「不知道是谁」不许写成「谁都可以」—— 请在有身份的循环里调用。")
-    forged = forged_owner_fields(payload, role=mine, task_id=task_id, instance=instance)
+    forged = forged_owner_fields(payload, role=mine, task_id=task_id,
+                                 instance=instance, code=code)
     if forged is not None:
         return forged
     return None
 
 
 def forged_owner_fields(payload: Mapping[str, Any], *, role: str = "", task_id: str = "",
-                        instance: str = "") -> tuple[str, str] | None:
-    """载荷里自带归属两格、且与调用者不一致 ⇒ 受控拒（伪造他人的归属）。"""
+                        instance: str = "",
+                        code: str = "") -> tuple[str, str] | None:
+    """载荷里自带归属格、且与调用者不一致 ⇒ 受控拒（伪造他人的归属）。"""
     got = dict(payload or {})
     task = str(got.get(OWNER_TASK) or "").strip()
     instance_value = str(got.get(OWNER_INSTANCE) or "").strip()
+    code_value = str(got.get(OWNER_CODE) or "").strip()
+    if code_value and code and code_value != str(code):
+        return (ROW_OWNER_FORGED,
+                f"{ROW_OWNER_FORGED}：载荷里的 `{OWNER_CODE}` 是 {code_value!r}，而你这一趟的"
+                f"实例级绝对编码是 {str(code)!r} ⇒ 归属两格由调用者身份现盖，"
+                "不许写成别的实例。")
     if task and task != str(task_id or ""):
         return (ROW_OWNER_FORGED,
                 f"{ROW_OWNER_FORGED}：载荷里的 `{OWNER_TASK}` 是 {task!r}，而你这一趟是 "
-                f"{str(task_id or '') or '（没有台账号）'!r} ⇒ 归属两格由调用者身份现盖，"
+                f"{str(task_id or '') or '（没有台账号）'!r} ⇒ 归属格由调用者身份现盖，"
                 "不许写成别人那一趟。")
     if instance_value and instance_value != str(instance or ""):
         return (ROW_OWNER_FORGED,
                 f"{ROW_OWNER_FORGED}：载荷里的 `{OWNER_INSTANCE}` 是 {instance_value!r}，"
-                f"而你这一趟的实例标签是 {str(instance or '') or '（空）'!r} ⇒ 归属两格由"
+                f"而你这一趟的实例标签是 {str(instance or '') or '（空）'!r} ⇒ 归属格由"
                 "调用者身份现盖，不许写成别人的实例。")
     return None
 
 
 def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "update",
-                  role: str = "", task_id: str = "", instance: str = "") -> tuple[str, str] | None:
+                  role: str = "", task_id: str = "", instance: str = "",
+                  code: str = "") -> tuple[str, str] | None:
     """改 / 删一行的判据：`(理由码, 人话)` 或 `None`（放行）。
 
-    `op` 只用于措辞（`update` / `delete`）：两条路判的是同一件事 ——
-    「这一笔改动替你改的是谁那一行」。
+    判据键是 `owner_instance_code`（身份）；`task_id` / `instance` 只在"两边都没有
+    实例码"的直调 / 老盘兼容层里用。`op` 只用于措辞（`update` / `delete`）。
     """
     if not owned(table):
         return None
@@ -373,24 +406,44 @@ def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "updat
     mine = str(role or "")
     my_task = str(task_id or "")
     my_instance = str(instance or "")
-    if got["task"]:
-        # 归属判据只认绝对编码（2026-12-09 业主口径）。同一条 task 的两次调用是
-        # 同一支笔；两条 task 哪怕名册名 / actor 逐字相同，也不是同一支。
-        if bool(my_task) and got["task"] == my_task:
+    my_code = str(code or "")
+    if not (got["code"] or got["task"] or got["instance"]):
+        # 加归属列之前的老行（只有 `created_by` 的角色级归属）：按角色级旧口径。
+        if got["legacy_role"] and got["legacy_role"] == mine:
             return None
-        who = got["task"]
+        if got["legacy_role"]:
+            return (ROW_NOT_YOURS,
+                    f"{ROW_NOT_YOURS}：这一行的 `created_by` 是 {got['legacy_role']} 那一族"
+                    f"（老行没带归属格），你这一趟是 {mine or '（没有角色）'!r} ⇒ 拒。")
+        return (ROW_OWNER_UNKNOWN,
+                f"{ROW_OWNER_UNKNOWN}：这一行没有归属（`{OWNER_CODE}` / `{OWNER_TASK}` / "
+                "`created_by` 都读不出主人）⇒ 受控拒。「判不了是谁的」不是「谁都能改」。")
+    if got["code"] or my_code:
+        if my_code and got["code"] == my_code:
+            return None
+        if not got["code"]:
+            return (ROW_OWNER_UNKNOWN,
+                    f"{ROW_OWNER_UNKNOWN}：这一行没有 `{OWNER_CODE}`（老行只有动作记录 "
+                    f"`{OWNER_TASK}`={got['task']!r} 或展示名）⇒ 判不了是不是你那一支笔；"
+                    "不拿动作号 / 展示名兜底。「判不了」不是「可以改」。")
         return (ROW_NOT_YOURS,
-                f"{ROW_NOT_YOURS}：`{where}(table=\"{table}\")` 的这一行归 task="
-                f"{who!r}（`{OWNER_TASK}`），你这一趟是 "
-                f"{my_task or '（没有台账号）'!r} ⇒ 拒。"
+                f"{ROW_NOT_YOURS}：`{where}(table=\"{table}\")` 的这一行归 "
+                f"instance_code={got['code']!r}，你这一趟是 "
+                f"{my_code or '（没有实例级绝对编码）'!r} ⇒ 拒。"
                 "改 / 删别人的行等于替别人收工：实验证据与稿件的归属只有它那一支笔能处置。")
+    # ---- 兼容层：两边都没有实例码（直调 / 老盘）
+    if got["task"]:
+        # 老 K11 行只有动作记录格：判不了「是不是同一个实例」⇒ 不许改。
+        return (ROW_OWNER_UNKNOWN,
+                f"{ROW_OWNER_UNKNOWN}：这一行只有动作记录 `{OWNER_TASK}`={got['task']!r}、"
+                f"没有实例级绝对编码 ⇒ 判不了是不是你那一支笔；不拿动作号兜底。")
     if got["instance"]:
         if my_instance and got["instance"] == my_instance:
             return None
         return (ROW_NOT_YOURS,
                 f"{ROW_NOT_YOURS}：`{where}(table=\"{table}\")` 的这一行归 "
-                f"{got['instance']!r}（老行只有 `{OWNER_INSTANCE}` 展示名、没有台账号），"
-                f"你这一趟是 {my_instance or '（没有实例标签）'!r} ⇒ 拒。")
+                f"{got['instance']!r}（只有展示名、没有实例码），你这一趟是 "
+                f"{my_instance or '（没有实例标签）'!r} ⇒ 拒。")
     if got["legacy_instance"]:
         if my_instance and got["legacy_instance"] == my_instance:
             return None
@@ -404,28 +457,30 @@ def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "updat
                 f"{ROW_NOT_YOURS}：这一行的 `created_by` 是 {got['legacy_role']} 那一族"
                 f"（老行没带实例两格），你这一趟是 {mine or '（没有角色）'!r} ⇒ 拒。")
     return (ROW_OWNER_UNKNOWN,
-            f"{ROW_OWNER_UNKNOWN}：这一行没有归属（`{OWNER_TASK}` / `{OWNER_INSTANCE}` 与 "
+            f"{ROW_OWNER_UNKNOWN}：这一行没有归属（`{OWNER_CODE}` / `{OWNER_TASK}` / "
             "`created_by` 都读不出主人）⇒ 受控拒。「判不了是谁的」不是「谁都能改」。"
             "处置：由这一行的产出角色按正路重建，或先补齐归属（人裁）。")
 
 
 def same_writer(row: Mapping[str, Any], *, role: str = "", task_id: str = "",
-                instance: str = "", actor: str = "") -> bool:
+                instance: str = "", actor: str = "", code: str = "") -> bool:
     """这一行是不是「我这一支笔」写下的（撤销 / 比对这类会改动别人证据的动作只认它）。
 
-    与 `visible` 的区别不是松紧，而是问的问题不同：`visible` 回答「我读不读得到」
-    （角色级老行对同角色每个实例都可读）；本函数回答「我能不能替它作决定」。
-    所以老行只在一种情况下算我的：`created_by` 逐字等于我这一趟的 actor
-    （同一个 actor 就是同一支笔 —— 直调 / 单测那一档没有实例标签，这是唯一可判的键）。
-    老行 `created_by` 是角色级而我是实例级（`agent-E` vs `agent-E-E1`）⇒ 判不了 ⇒ False：
-    「判不了是不是你的」不许读成「可以撤」。
+    与 `visible` 的区别不是松紧，而是问的问题不同。判据键同样是 `owner_instance_code`
+    （身份）；老行没有实例码 ⇒ False（判不了是不是你的，不许读成"可以撤"）。
     """
     got = owner_of(row)
+    my_code = str(code or "")
     my_task = str(task_id or "")
     my_instance = str(instance or "")
+    if not (got["code"] or got["task"] or got["instance"]):
+        # 加归属列之前的老行（只有 `created_by` 的角色级归属）：按角色级旧口径。
+        return bool(actor) and str(row.get("created_by") or "").strip() == str(actor).strip()
+    if got["code"] or my_code:
+        return bool(my_code) and got["code"] == my_code
+    # ---- 兼容层：两边都没有实例码（直调 / 老盘）
     if got["task"]:
-        # 能不能替它作决定：只认绝对编码（同 task = 同一支笔）。
-        return bool(my_task) and got["task"] == my_task
+        return False
     if got["instance"]:
         return bool(my_instance) and got["instance"] == my_instance
     if got["legacy_instance"]:
@@ -436,9 +491,10 @@ def same_writer(row: Mapping[str, Any], *, role: str = "", task_id: str = "",
 
 
 def stamp(table: str, payload: dict, *, role: str = "", task_id: str = "",
-          instance: str = "") -> dict:
-    """给要落盘的行现盖归属两格（非归属表原样返回）。只盖，不校验 —— 校验在上面。"""
+          instance: str = "", code: str = "") -> dict:
+    """给要落盘的行现盖归属三格（非归属表原样返回）。只盖，不校验。"""
     if owned(table):
-        payload[OWNER_TASK] = str(task_id or "")
-        payload[OWNER_INSTANCE] = str(instance or "")
+        payload[OWNER_TASK] = str(task_id or "")       # 记录格
+        payload[OWNER_INSTANCE] = str(instance or "")  # 展示格
+        payload[OWNER_CODE] = str(code or "")          # 身份格
     return payload

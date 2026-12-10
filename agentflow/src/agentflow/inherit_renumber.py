@@ -645,7 +645,7 @@ def rewrite_row(table: str, row: Mapping[str, Any], ctx: Mapping[str, Any],
         #
         # `documents.owner_task` 记的是上一趟的任务号；`tasks` 不继承、目标从 t-000001
         # 重新发号 ⇒ 留着要么撞上别人的顶趟、要么悬挂（p3 实测 t-000005 / t-000535）。
-        for key in ("owner_task", "owner_instance"):
+        for key in ("owner_task", "owner_instance", "owner_instance_code"):
             if got.get(key):
                 audits and audits.append(
                     {"table": "documents", "id": str(got.get("doc_id") or ""),

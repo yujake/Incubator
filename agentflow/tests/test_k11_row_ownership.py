@@ -91,8 +91,9 @@ def test_e2_create_stamps_the_caller_and_refuses_forged_owner_fields(tmp_path):
                 table="experiments", row=dict(EXP_ROW))
     assert got.ok is True, (got.error, got.meta)
     row = st.rows("experiments")[0]
-    assert row["owner_task"] == "t-k11-1", row
-    assert row["owner_instance"] == "E1", row
+    assert row["owner_task"] == "t-k11-1", row       # 记录格
+    assert row["owner_instance"] == "E1", row        # 展示格
+    assert row["owner_instance_code"] == "t-k11-1", row  # 身份格
 
     forged_task = _call(reg, "E", "table.create", task="t-k11-2", instance="E2",
                         table="experiments",
@@ -190,6 +191,7 @@ def test_e_document_rows_belong_to_the_g_instance_that_wrote_them(tmp_path):
     row = st.rows("documents")[0]
     assert row["owner_task"] == "t-k11-g1", row
     assert row["owner_instance"] == "G1", row
+    assert row["owner_instance_code"] == "t-k11-g1", row
 
     other = _call(reg, "G", "table.list", task="t-k11-g2", instance="G2",
                   table="documents")

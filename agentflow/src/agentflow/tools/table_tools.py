@@ -152,9 +152,9 @@ def _rows(ctx: TableContext, table: str, *,
                     else _caller_instance(ctx.store, role=role, me=me))
         return _visible_tasks(rows, role=role, task_id=me, instance=instance)
     if _RS.owned(table):
-        who = _RS.caller()
+        who = _RS.caller(ctx.store)
         return _RS.scope_rows(table, rows, role=who["role"], task_id=who["task_id"],
-                              instance=who["instance"])
+                              instance=who["instance"], code=who.get("code") or "")
     return rows
 
 
@@ -162,7 +162,8 @@ def _row_scope_reading(table: str) -> str:
     """读侧收窄的读数（进 `meta.row_scope`）：有归属的表才写，别的表返回空串。"""
     if not _RS.owned(table):
         return ""
-    who = _RS.caller()
+    # 这里只生说明文字，不需要实例码；`_rows` 那一侧才把 code 传给判据。
+    who = _RS.caller(None)
     mine = who["role"] in _RS.producers(table)
     if not mine:
         return "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
@@ -2877,7 +2878,7 @@ def table_get(ctx: TableContext, *, table: str, id: str) -> ToolResult:
         return fail(str(e), table=table, kind="unknown_table")
     # 行级归属（K11）：按主键点名取一行时，「不是你的行」与「没有这一行」必须分开说 ——
     # 折成 `found=False` 会让调用方把「别人的实验」读成「没做过这个实验」。
-    who = _RS.caller()
+    who = _RS.caller(ctx.store)
     # `tasks` 的可见面必须与 `table.list` 同一条判据（`_rows` → `_visible_tasks`）：
     # K11 把这里从 `_rows(ctx, table)` 换成直读 `store.rows` 之后，按主键点名
     # 绕过了 `_visible_tasks` —— `table.get(tasks, 别人那一行的号)` 会答 `found=true`，
@@ -2908,7 +2909,8 @@ def table_get(ctx: TableContext, *, table: str, id: str) -> ToolResult:
         if not invisible_tasks:
             if _RS.owned(table) and not _RS.visible(table, target, role=who["role"],
                                                     task_id=who["task_id"],
-                                                    instance=who["instance"]):
+                                                    instance=who["instance"],
+                                                    code=who.get("code") or ""):
                 return fail(
                     (f"{_RS.ROW_NOT_VISIBLE}：`{table}` 里确实有主键 {id}，但它归另一支笔"
                      "（同一角色的另一个实例）⇒ 这次调用读不到它。"
@@ -3080,9 +3082,10 @@ def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> To
     # 判据本体在 `rowscope.create_refusal`（唯一一处）；这里只做「拒就拒、过就盖两格」。
     # 位置在兜底路由之前：`documents` 那条正路（`doc.build_document`）自己盖归属，
     # 通用写口这一笔无论兜不兜底，都得先回答「你是谁、这一行归谁」。
-    who = _RS.caller()
+    who = _RS.caller(ctx.store)
     owner_refused = _RS.create_refusal(table, dict(row or {}), role=who["role"],
-                                       task_id=who["task_id"], instance=who["instance"])
+                                       task_id=who["task_id"], instance=who["instance"],
+                                       code=who.get("code") or "")
     if owner_refused is not None:
         kind_code, message = owner_refused
         return fail(message, table=table, kind=kind_code)
@@ -3109,7 +3112,7 @@ def table_create(ctx: TableContext, *, table: str, row: Mapping[str, Any]) -> To
     data: dict[str, Any] = dict(row or {})
     # 归属两格由调用者身份现盖（载荷里自带的已在校验里核过一致）。
     _RS.stamp(table, data, role=who["role"], task_id=who["task_id"],
-              instance=who["instance"])
+              instance=who["instance"], code=who.get("code") or "")
     # ---- `created_by`（2026-11-28 FIXCROSS ① 第二半）：有行级归属的表里"谁写的就是谁"。
     # 改前这一格没人盖 ⇒ L 建的 `experiments` 行落成 schema 缺省 `agent-E`（审计实测）：
     # 归属读数点名了另一个角色，而 `proofauthors` / `agenttrace` 一类判据读的就是这一格。
@@ -3464,15 +3467,16 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
             merged_raw.update(patch)
             # ---- 行级归属（K11）：改别人那一行 ⇒ 受控拒（判据本体在 `rowscope`）。
             # 位置在事务内、拿到 `current` 之后：归属是**行上的事实**，不在载荷里。
-            _who = _RS.caller()
+            _who = _RS.caller(ctx.store)
             _forged = _RS.forged_owner_fields(patch, role=_who["role"],
                                               task_id=_who["task_id"],
-                                              instance=_who["instance"])
+                                              instance=_who["instance"],
+                                              code=_who.get("code") or "")
             if _forged is not None:
                 return fail(_forged[1], table=table, id=id, kind=_forged[0])
             _owner_refused = _RS.write_refusal(table, current, op="update",
                                                role=_who["role"], task_id=_who["task_id"],
-                                               instance=_who["instance"])
+                                               instance=_who["instance"], code=_who.get("code") or "")
             if _owner_refused is not None:
                 return fail(_owner_refused[1], table=table, id=id, kind=_owner_refused[0])
             # ---- `literature` 身份格的写侧判据（BOOKPORT ②）：本口不改"这一行是谁"。
@@ -3606,10 +3610,11 @@ def table_delete(ctx: TableContext, *, table: str, id: str) -> ToolResult:
             if tasks_refused is not None:
                 return tasks_refused
             # ---- 行级归属（K11）：删别人那一行 ⇒ 受控拒（与 update 同一处判据）。
-            _who = _RS.caller()
+            _who = _RS.caller(ctx.store)
             _owner_refused = _RS.write_refusal(table, row, op="delete",
                                                role=_who["role"], task_id=_who["task_id"],
-                                               instance=_who["instance"])
+                                               instance=_who["instance"],
+                                               code=_who.get("code") or "")
             if _owner_refused is not None:
                 return fail(_owner_refused[1], table=table, id=id,
                             found=True, deleted=False, kind=_owner_refused[0])

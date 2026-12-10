@@ -2165,10 +2165,10 @@ def _statement_abandoned(row: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _conjecture_producer_task(store: Any, row: Mapping[str, Any]) -> str:
-    """这条猜想是哪一趟 E 产出的（`origin=experiment:<号>` ⇒ 实验行的 `owner_task`）。
+    """这条猜想是哪个 E 实例产出的（`origin=experiment:<号>` ⇒ `owner_instance_code`）。
 
     只认 E 的落点（`experiment:` 开头的 origin）：F 的稿命题 / B 的收录行不在这
-    一档 —— 它们是"猜想台账的另外两个时刻"，没有"递给 B"这回事。
+    一档。老行没有实例码 ⇒ 空串（判不了，不拿 `owner_task` 动作号兜底）。
     """
     origin = str(row.get("origin") or "")
     if not origin.startswith("experiment:"):
@@ -2179,7 +2179,7 @@ def _conjecture_producer_task(store: Any, row: Mapping[str, Any]) -> str:
     try:
         for one in store.rows("experiments"):
             if str(one.get("experiment_id") or "") == eid:
-                return str(one.get("owner_task") or "")
+                return str(one.get("owner_instance_code") or "")
     except Exception:  # noqa: BLE001 —— 读不成 ⇒ 认不出产出来源，由调用方记 unknown
         return ""
     return ""

@@ -78,11 +78,20 @@ class _Revise:
             # —— 没有实例可判，按角色族的既有语义走；② 这一行没有归属两格（老行）——
             # 「判不了是谁的」在这里不升级成「拒」，而是按角色级既有行为处理
             # （读写面那条更严的 fail-closed 判据在 `table.update` / `table.delete` 上）。
-            _who = _RS.caller()
+            _who = _RS.caller(self.store)
             _my_instance = (_who["instance"]
                             or str(_IDENT.split_actor("G", str(self.actor or "")).get("instance") or ""))
             _owner = _RS.owner_of(doc)
-            if _my_instance and _owner["instance"] and _owner["instance"] != _my_instance:
+            # 身份判据（2026-12-10）：两边都有实例码 ⇒ 只比码；否则退回旧的展示名兼容
+            # （直调 / 老盘没有名册，那一档判不了实例码）。
+            _my_code = str(_who.get("code") or "")
+            if _my_code and _owner["code"]:
+                if _owner["code"] != _my_code:
+                    raise DocumentError(
+                        f"{_RS.ROW_NOT_YOURS}：这份稿（doc:{doc_id}）归 "
+                        f"instance_code={_owner['code']!r} 那一支笔，你这一趟是 "
+                        f"{_my_code!r} ⇒ 不能改。")
+            elif _my_instance and _owner["instance"] and _owner["instance"] != _my_instance:
                 raise DocumentError(
                     f"{_RS.ROW_NOT_YOURS}：这份稿（doc:{doc_id}）归 {_owner['instance']!r} 那一支笔，"
                     f"你这一趟是 {_my_instance!r} ⇒ 不能改。"
