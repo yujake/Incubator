@@ -52,7 +52,7 @@ E 有 `check_formal`。
 ## 判据 5 为什么要把两处一起改回去
 
 `agent_prompts.collab_fivebits_text` 取 owner 的顺序是
-`BIT_LEDGERS[bit]["owner"]` 先、`BIT_OWNERS[bit]` 后（`agent_prompts.py:2848`），
+`BIT_LEDGERS[bit]["owner"]` 先、`BIT_OWNERS[bit]` 后（`agent_prompts.py::collab_fivebits_text`），
 所以只翻 `BIT_OWNERS["formal"]` 那一格不会让渲染变（用例最后一段把这件事也钉住：
 它是「这两格不是冗余」的读数）。改前那一版是两处都为 `"E"`，所以反真空把两处一起
 改回去 —— 那才是「改前」这个状态本身。
@@ -263,7 +263,7 @@ def test_2_the_formal_bit_line_points_at_l(grid) -> None:
     既没有「L 签」也点着 E；两处真身都是 `"E"`。
 
     为什么要两处真身一起判：`verify.py` 第 13 段按 `BIT_LEDGERS` 派判据，而
-    `agent_prompts.py:2848` 取 owner 时先读 `BIT_LEDGERS` 再读 `BIT_OWNERS` ——
+    `agent_prompts.py::collab_fivebits_text` 取 owner 时先读 `BIT_LEDGERS` 再读 `BIT_OWNERS` ——
     两处不一致时渲染只跟着前者变，而"位表说归谁"这件事会出现两个答案。
 
     正控（反真空的另一半）：`numeric` 那一行必须仍然是「E 签」（两档都是）。否则这一条
@@ -400,7 +400,7 @@ def test_5_restoring_the_old_owner_turns_1_and_2_red(
     只有「把真身改回改前那一版之后它变红」才能证明那把尺子真的量在这条路上。
 
     为什么两处一起改回去（而不是只改 `BIT_OWNERS`）：渲染点
-    `agent_prompts.py:2848` 先读 `BIT_LEDGERS[bit]["owner"]`、后读 `BIT_OWNERS[bit]`，
+    `agent_prompts.py::collab_fivebits_text` 先读 `BIT_LEDGERS[bit]["owner"]`、后读 `BIT_OWNERS[bit]`，
     所以只翻前者不会让渲染变 —— 用例最后一段把这件事单独钉住（它是「这两格不是冗余」
     的读数，也是下一次有人想"只改一处"时的提示）。
 

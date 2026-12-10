@@ -116,11 +116,16 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 的 11 条提示词只差版本行 p371 → p372 + M 的 SKILLS_INDEX 多一句（旧值 4d314b5c…）。
 #: tool 那一格未动（仍是 671c6f9f…）；2026-12-11 `review.report` 的 observed_hash
 #: 契约演进由 lead 统一重冻，tool 那一格按现值重钉。
+#: 2026-12-11（p373 收口，a87f851a）：G 的 FACULTIES 行收窄 + G policy 加顶层复审环，
+#: 抬版 p372 → p373 后官方 `--write` 重冻两份 —— ① `prompt_cache_warm.json` 两档按
+#: p373 真跑（旧值 9f613df9…）；② `agent_surface_snapshot.json` 的 11 条提示词差
+#: 版本行 p372 → p373（旧值 7d192b1a…）；tool 快照复跑报 same（3752a82f… 未变）。
+#: 三格都必须与 pin 同时改 —— 这两格是上一笔漏钉的，本次只补钉、不重冻。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "9f613df99d80d3d8530c0afb7eeea9c2ed5cc89e60771c4f15796f85ca7b919e",
+        "a693b99f48535b6e4954e71c2a496c209515b7cb93d66f652c6523da47f73722",
     "tests/golden/agent_surface_snapshot.json":
-        "7d192b1aba260a8e9c25185af976b1cf17d5f280ffe0b1cb7c683b62d85cee6e",
+        "dd871a82960c9843b6be1fc3442f9707b255cb44ac9f654662cbd9bc436aff1d",
     "tests/golden/tool_surface_snapshot.json":
         "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99",
 }
