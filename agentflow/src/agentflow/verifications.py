@@ -250,6 +250,7 @@ from .v_rowread import (  # noqa: F401 — 再导出：行轴与签资格（轴�
     ledger_axis,
     ledger_reading,
     list_verifications,
+    numbered_ledger_row_for_sha,
     read_verdict,
     row_signable,
     secretary_axis,

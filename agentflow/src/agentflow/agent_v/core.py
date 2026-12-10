@@ -843,6 +843,14 @@ def _ledger_row_for_sha(root: Any, statement_id: str, sha: str) -> dict[str, Any
     2026-11-08：V 不再读命题行，但"这一份稿已经签过"的短接仍要把那一签当初读到的
     引用结论 / findings 回放出来（返回值不许比真身更空）。来源只能是 V 自己的台账
     （`verifications/<号>.jsonl`），按正文 sha 认，不按命题行的第 3 位认。
+
+    这一口经 `list_verifications` 读，所以已认领给这条命题的 pending 行也在里面
+    （合并视图）：它答的是"那一签当初读到了什么"，而读它的人要回放裁决。
+
+    它答不了"这一版正文有没有编号台账行"——那一问走
+    `VR.numbered_ledger_row_for_sha`（只读顶层那一份，不并 pending）。两者不可互换：
+    2026-12-10 之前 `verify_proof` 的"按号记账"分支拿这一口当那一问的判据，
+    于是"pending 已认领、编号台账一行没有"被读成"已有覆盖行"，补写被跳过。
     """
     sid = str(statement_id or "").strip()
     if not sid or not str(sha or "").strip():
@@ -1842,9 +1850,17 @@ class AgentV:
 
         ## 幂等
 
-        调用方在进来之前已经用 `_ledger_row_for_sha` 判过覆盖行（`list_verifications`
-        会把已认领的 pending 行并进来）⇒ 认领之后第二次送审一定走 `already_signed`，
-        不会再进这里。这一格本身不是幂等入口，它是"没有覆盖行"那一档的唯一补写点。
+        调用方在进来之前已经用 `VR.numbered_ledger_row_for_sha` 判过覆盖行（只读顶层
+        编号台账那一份，不并 pending）⇒ 补写之后第二次送审一定走 `already_signed`，
+        不会再进这里。这一格本身不是幂等入口，它是"编号台账没有覆盖行"那一档的唯一
+        补写点。
+
+        2026-12-10 之前这里判的是 `_ledger_row_for_sha`（合并视图：已认领的 pending
+        行也算"有覆盖行"）⇒ "别处先认领了、编号台账一行没有"的半状态永远补不上：
+        真机 063 的 pending 三票在 14:33:31 被认领给 000063，之后的送审一律回
+        `already_signed`（`verification_id=u-000009`、零行），编号台账永远没有
+        v-000003/4/5，B 的命题层闸照旧 blocked。认领回答"这一签归谁"，
+        编号台账回答"这一版记没记进号下"—— 两个问题，不能拿一个当另一个的判据。
 
         ## 与 `defect_scope` 的关系
 
@@ -2726,7 +2742,23 @@ class AgentV:
             # ⇒ 编号台账永远拿不到"这一版 3/3"的行。现在先按正文 sha 找 pending 那一签：
             # 找得到、认得领、签得住 ⇒ 按号记一行（不是重判）；找不到 ⇒ 仍 already_signed
             # （不凭稿上那一行字造台账行 —— 块只是渲染视图）。
-            if not signed_id:
+            #
+            # ---- 2026-12-10（063）：判据问的是编号台账，不是合并视图 ------------------
+            #
+            # 上面那个 `signed_id` 取自 `_ledger_row_for_sha`，而它经 `list_verifications`
+            # 读、会把已认领给这条命题的 pending 行并进来。于是真机 063 的半状态被它
+            # 读成"已覆盖"：pending 三票（u-000007/8/9）在 14:33:31 已被认领给 000063，
+            # 编号台账仍只有 v-000001/000002 ⇒ `signed_id=u-000009` ⇒ 这一支被跳过 ⇒
+            # 编号台账永远没有 v-000003/4/5 ⇒ B 的 `statement_scope_gate` 看到 v-000002
+            # （命题层 fault）仍 blocked ⇒ 收录被拒。
+            #
+            # 认领回答"这一签归谁"，编号台账回答"这一版记没记进这个号下"：两个问题。
+            # 所以这一支的判据是 `VR.numbered_ledger_row_for_sha`（只读顶层那一份，
+            # 不并 pending）。合并视图那一口照旧留着 —— 它是下面回放那一签的读数来源，
+            # 不是这一问的判据。
+            _numbered_row = VR.numbered_ledger_row_for_sha(
+                self.workspace_root, sid, _PR.proof_sha(text))
+            if not _numbered_row:
                 _claimed = self._claim_signed_for_statement(
                     sid=sid, no=no, text=text, manuscript=manuscript_rel,
                     block=_sign_block, defect_scope=defect_scope)

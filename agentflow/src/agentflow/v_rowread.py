@@ -95,6 +95,39 @@ def list_verifications(root: str | Path, *, statement_id: str = "",
     return out[-max(0, int(limit)):] if int(limit) > 0 else [], problems
 
 
+def numbered_ledger_row_for_sha(root: str | Path, statement_id: str,
+                                sha: str) -> dict[str, Any]:
+    """编号台账（`verifications/<号>.jsonl`）里盖住这一份正文 sha 的最近一行（没有 ⇒ 空 dict）。
+
+    ## 它回答的是哪一个问题（2026-12-10，063 的「认领有了、按号记账没有」）
+
+    问题：「这一版正文有没有编号台账行」。这件事有两个读法，而它们给出不同的答案：
+
+    - `list_verifications` 的口径是「这一条命题有谁审过」：它把已经认领给这条命题的
+      pending 行一起并进来（口径见 `_claimed_pending_rows`）。用那一口问上面那个问题，
+      「pending 三票已认领给这条命题、编号台账一行没有」会被读成「有」—— 认领只说明
+      这一签归谁，不说明它已经记进编号台账：`verifications/<号>.jsonl` 是另一个物理
+      落点，两处可以一个有一个没有（真机 063：pending 的 u-000007/8/9 已认领，
+      编号台账只有 v-000001/000002 两行）。
+    - 本函数只读顶层那一份文件，不并 pending。返回空 dict = 编号台账没有覆盖行，
+      调用方据此走补写。
+
+    两者不可互换：并了 pending 的那一口（`agent_v.core._ledger_row_for_sha`）是
+    「回放那一签当初读到了什么」的读法，它答不了「编号台账有没有这一版」。
+    """
+    sid = str(statement_id or "").strip()
+    want = str(sha or "").strip().lower()
+    if not sid or not want:
+        return {}
+    try:
+        rows, _bad = JF.read_jsonl(verification_ledger_path(root, sid))
+    except OSError:
+        return {}
+    hit = [r for r in rows
+           if str(r.get("proof_sha256") or "").strip().lower() == want]
+    return dict(hit[-1]) if hit else {}
+
+
 def ledger_reading(root: str | Path, *, store: Any = None) -> dict[str, Any]:
     """验证台账的"真身"读数：文件是正本，同名的数据表从来不存在（一处真身）。
 
