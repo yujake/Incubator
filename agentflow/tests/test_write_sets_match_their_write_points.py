@@ -210,6 +210,13 @@ NOT_ROLE_CHANNELS: dict[str, str] = {
                             "（`proof_text` / `manuscript_id`）不在 `STATEMENT_LAND_OPS` 的"
                             "收录面上，但走的是同一条 `store.tx` 写口；写权限面仍由"
                             "`store.direct_write_refusal` 与秘书的角色判据守",
+    "proofhistoryrepair.py": "`agentflow repair --fix-proof-history` 的整笔回写"
+                              "（`store.tx(\"statements\", actor=\"repair\")` 里逐条 "
+                              "`tx.upsert(\"statements\", row, …)`，按条目自己记的 sha 修"
+                              "`proof_history`）：修复命令不是任何角色的动作，不进角色写集。"
+                              "它只改 statements 的 `proof_history` 一格，走的是同一条 "
+                              "`store.tx` 写口；写权限面仍由 `store.direct_write_refusal` "
+                              "与秘书的角色判据守",
     "tokenmeter.py": "用量记账（tasks / usage_ledger），框架级，不是角色写点",
     "runflow.py": "运行流水账（tasks），框架级",
     "stopctl.py": "停机时改 tasks 的剩余项，框架级",
