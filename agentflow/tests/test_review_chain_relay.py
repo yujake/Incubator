@@ -105,10 +105,14 @@ def test_a_forbidden_summon_becomes_a_relay_request_to_the_conductor(tmp_path):
     assert run.summons == [], run.summons
     assert [(r["to"], r["refused"]) for r in run.summons_refused] == \
         [("E", "forbidden_edge")], run.summons_refused
+    # 闸拒不出实例（业主 2026-12-10）：台账里没有 E 的行；留痕在拒绝流水里。
     e_rows = [r for r in st.rows("tasks") if str(r.get("role")) == "E"]
-    assert len(e_rows) == 1 and str(e_rows[0]["outcome"]) == "refused", e_rows
-    assert str(e_rows[0]["refusal_reason"]) == "forbidden_edge", e_rows[0]
-    assert str(e_rows[0]["called_by"]) == "B", e_rows[0]
+    assert e_rows == [], ("闸拒不许留实例行（改前那条 is phantom 子）", e_rows)
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner="")
+    edge = [r for r in got["items"] if str(r.get("by")) == "B"
+            and str(r.get("role")) == "E" and str(r.get("reason")) == "forbidden_edge"]
+    assert got["checked"] is True and len(edge) == 1, got
     relayed = [s for s in run.steps if "代唤" in json.dumps(s.to_dict(), ensure_ascii=False)]
     assert relayed, [s.to_dict() for s in run.steps]
     # M 的收件箱里必须有那条申请，而且它点名了要谁
@@ -136,12 +140,17 @@ def test_the_conductor_can_then_actually_send_e(tmp_path):
     assert "E" not in C.ALLOWED_EDGES.get("B", ()), C.ALLOWED_EDGES.get("B")
     res = cond.summon("E", "list_experiments", {}, by="M")
     assert res.outcome == "ok", (res.status, res.outcome, res.refusal_reason, res.error)
-    # 只数主控派的那一行：B 那次尝试也留了一行（refused），两件事必须分得开
+    # 只数主控派的那一行：B 那次尝试没有行（闸拒不出实例），两件事必须分得开。
     rows = [r for r in st.rows("tasks")
             if str(r.get("role")) == "E" and str(r.get("called_by")) == "M"]
     assert len(rows) == 1 and str(rows[0]["outcome"]) == "ok", rows
     refused = [r for r in st.rows("tasks") if str(r.get("outcome")) == "refused"]
-    assert len(refused) == 1 and str(refused[0]["called_by"]) == "B", refused
+    assert refused == [], ("闸拒的那一次不许进台账", refused)
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner="")
+    assert [r for r in got["items"] if str(r.get("by")) == "B"
+            and str(r.get("role")) == "E"
+            and str(r.get("reason")) == "forbidden_edge"], got
 
 
 def test_an_allowed_summon_does_not_create_a_relay_request(tmp_path):

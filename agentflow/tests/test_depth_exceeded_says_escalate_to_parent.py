@@ -335,9 +335,10 @@ def test_b_escalating_from_the_seventh_layer_lands_in_the_parent_and_spawns_noth
     root, cond = env["root"], env["cond"]
     parent_id = str(env["rows"]["A6"])
 
-    # ---- 它先自己派了一次（被深度拒），台账里只多一行 refused，没有子代理
+    # ---- 它先自己派了一次（被深度拒）：闸拒不出实例 ⇒ 台账里一行都不多
     refused = _over_the_depth(env)
     assert refused.outcome == "refused" and refused.refusal_reason == "depth_exceeded", refused
+    assert refused.task_id is None, ("闸拒不许占号", refused)
     assert _in_flight_children_of(env, seventh) == [], "被拒的召唤不许留下在飞的子代理"
     #: 夹具前提：下面这一趟循环就是 B7 在跑这一行（阻塞式 summon 已把它跑成 done）。
     _reopen_row(env, seventh)
@@ -364,12 +365,16 @@ def test_b_escalating_from_the_seventh_layer_lands_in_the_parent_and_spawns_noth
     assert str(up.get("escalation", {}).get("need") or "").startswith("我把这件列 findings"), up
     assert str(up.get("escalation", {}).get("to_task_id") or "") == parent_id, up
 
-    # ③ 它自己没有多出子任务：名下只有"被拒"的台账行，在飞的一个都没有、成功的一个都没有
+    # ③ 它自己没有多出子任务：名下 0 行（闸拒不出实例，业主 2026-12-10），
+    #    在飞的一个都没有、成功的一个都没有；拒信本身在拒绝流水里读得到。
+    from agentflow import dispatchrefusals as DR
     kids = _children_of(env, seventh)
-    assert kids, "被深度拒掉的那次召唤该在台账里留一行（拒绝也可审计）"
-    assert {str(k.get("refusal_reason") or "") for k in kids} == {"depth_exceeded"}, kids
+    assert kids == [], ("被深度拒掉的那次召唤不该在台账里留行", kids)
     assert _in_flight_children_of(env, seventh) == []
     assert [k for k in kids if str(k.get("outcome") or "") == "ok"] == []
+    got = DR.readings(root, owner=seventh)
+    assert got["checked"] is True and got["count"] >= 1, got
+    assert {str(r.get("reason")) for r in got["items"]} == {"depth_exceeded"}, got
 
 
 # ====================================================================== c) 正控

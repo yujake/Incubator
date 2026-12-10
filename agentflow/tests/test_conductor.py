@@ -39,6 +39,7 @@ import pytest
 
 from agentflow import capabilities as C
 from agentflow import conductor as CO
+from agentflow import dispatchrefusals as DR
 from agentflow import policy as P
 from agentflow import scheduler as SC
 from agentflow import schema as S
@@ -332,8 +333,11 @@ def test_i3_negative_control_dangling_parent_is_refused(tmp_path):
     # 原来的理由码把两件事混在一起，排查方向会被引到能力表上去。
     assert r.refusal_reason == "invalid_params"
     assert "不存在" in r.detail
-    # 拒绝也落台账（"我们拒绝了它"必须可审计）
-    assert len(store.rows("tasks")) == 1
+    # 闸拒不建台账行（业主 2026-12-10：闸拒不出实例 ⇒ 不进台账），只落拒绝流水。
+    assert store.rows("tasks") == []
+    got = DR.readings(store.root, owner="t-9999")
+    assert got["checked"] is True and got["count"] == 1, got
+    assert str(got["items"][0].get("reason")) == "invalid_params", got
 
 
 # ---------------------------------------------------------------- I-4
@@ -358,10 +362,11 @@ def test_i4_refused_always_has_controlled_reason(tmp_path):
         reasons.append(r.refusal_reason)
     assert reasons == ["forbidden_edge", "unknown_role", "unknown_action", "not_wired",
                        "invalid_params"]
-    # 拒绝也落台账 —— 每一行都在表里
+    # 闸拒的四笔（边 / 角色 / 动作 / 参数）都不进台账；只有 `not_wired` 那一笔
+    # 真的派出去了（它越过了全部闸门、行先落了，handler 才说"没接线"）⇒ 台账里只有它。
     rows = store.rows("tasks")
-    assert len(rows) == len(out)
-    assert all(r["outcome"] == "refused" and r["refusal_reason"] in S.REFUSAL_REASONS for r in rows)
+    assert len(rows) == 1, ("闸拒不该进台账；只有派出去过的那一笔有行", rows)
+    assert rows[0]["outcome"] == "refused" and rows[0]["refusal_reason"] == "not_wired", rows
     assert c.verify_tasks() == []
 
 
@@ -689,21 +694,25 @@ def test_i10_negative_control_order_is_input_order_not_completion(tmp_path):
 # ---------------------------------------------------------------- 拒绝也是一个结果（越权边）
 
 
-def test_forbidden_edge_is_recorded_in_ledger(tmp_path):
-    """拒绝也是一个结果：`C → B` ⇒ `outcome="refused"`,
-    `refusal_reason="forbidden_edge"`，且台账里有这一行。"""
+def test_forbidden_edge_is_not_recorded_in_the_ledger(tmp_path):
+    """闸拒不出实例：`C → B` ⇒ `outcome="refused"`、`refusal_reason="forbidden_edge"`，
+    但台账里没有这一行（业主 2026-12-10：「不会出实例就不会进台账」）。
+
+    改前这条测试断言的是反面（"拒绝也落台账"）；那条行正是真机 `t-000071` 的形态：
+    名册读侧按 `parent_task_id` 把它读成"未落名册的子"。留痕改由拒绝流水承担。
+    """
     store = _mk_store(tmp_path)
     c = _conductor(store, registry={"C": ("object", FakeC()), "B": ("object", TwoStep("b"))})
     r = c.summon("B", "run_once", {}, by="C", input_key="越权尝试")
-    assert r.status == "done", "拒绝是**成功的执行**（框架正确地说『不』），不是 failed"
+    assert r.status == "done", "拒绝是成功的执行（框架正确地说『不』），不是 failed"
     assert r.outcome == "refused"
     assert r.refusal_reason == "forbidden_edge"
-    rows = store.rows("tasks")
-    assert len(rows) == 1, "不写这一行，『我们拒绝了它』就无可审计"
-    assert rows[0]["role"] == "B" and rows[0]["called_by"] == "C"
-    assert rows[0]["outcome"] == "refused"
-    assert rows[0]["refusal_reason"] == "forbidden_edge"
-    assert rows[0]["started_at"] and rows[0]["ended_at"]
+    assert r.task_id is None, ("闸拒不占号", r)
+    assert store.rows("tasks") == [], ("闸拒不进台账", store.rows("tasks"))
+    got = DR.readings(store.root, owner="")
+    assert got["checked"] is True and got["count"] == 1, got
+    assert str(got["items"][0].get("reason")) == "forbidden_edge", got
+    assert "task_id" not in got["items"][0], got
     assert c.verify_tasks() == []
 
 
@@ -779,7 +788,7 @@ def test_dispose_closes_running_rows_and_is_idempotent(tmp_path):
     row = _row(store, "t-9998")
     assert row["status"] == "cancelled" and row["outcome"] == "cancelled"
     assert row["ended_at"], "每个 start 必须有 end（否则台账里会有永远在跑的僵尸）"
-    assert "结果未知" in row["detail"], "被中途砍掉的任务**结果未知**，不许写『失败』"
+    assert "结果未知" in row["detail"], "被中途砍掉的任务结果未知，不许写『失败』"
     assert "dispose" in row["detail"]
     assert c.verify_tasks() == []
 
@@ -991,19 +1000,20 @@ def test_tree_shows_parent_child_chain(tmp_path):
 def test_stats_counts_by_role_outcome_and_depth(tmp_path):
     """`stats()`：按角色/outcome 的计数 + 深度分布 + 拒绝理由分布。"""
     store = _mk_store(tmp_path)
-    c = _conductor(store, registry={"E": ("object", FakeE(tokens=7)), "C": ("object", FakeC()),
-                                    "H": ("object", FakeH())})
+    c = _conductor(store, registry={"E": ("object", FakeE(tokens=7)), "C": ("object", FakeC())})
     c.summon("E", "run_experiment", {"claim": "a", "claim_key": "ka", "script_path": "s.py"})
     c.summon("C", "cold", {"top_n": 1})                     # no_result
-    c.summon("H", "list_findings", {})                      # ok
-    c.summon("C", "hottest", {"top_n": 1}, by="C")          # refused/forbidden_edge
+    # H 没接线 ⇒ 派出去过、行已落，handler 说"没接线"（outcome=refused/not_wired）
+    c.summon("H", "list_findings", {})
+    c.summon("C", "hottest", {"top_n": 1}, by="C")          # refused/forbidden_edge（无行）
     s = c.stats()
-    assert s["total"] == 4
-    assert s["by_role"] == {"E": 1, "C": 2, "H": 1}
-    assert s["by_outcome"]["ok"] == 2 and s["by_outcome"]["no_result"] == 1
+    # 闸拒那一笔不在台账里（业主 2026-12-10）：stats 数的是台账行，所以 total 不含它。
+    assert s["total"] == 3
+    assert s["by_role"] == {"E": 1, "C": 1, "H": 1}
+    assert s["by_outcome"]["ok"] == 1 and s["by_outcome"]["no_result"] == 1
     assert s["by_outcome"]["refused"] == 1
-    assert s["by_depth"] == {"1": 4}
-    assert s["refusal_reasons"] == {"forbidden_edge": 1}
+    assert s["by_depth"] == {"1": 3}
+    assert s["refusal_reasons"] == {"not_wired": 1}
     assert s["budget"]["spent_tokens"] == 7
     assert s["unknown_outcome"] == 0
     # 未知结果必须单列（它不是 cancelled，是"我们不知道"）
@@ -1286,11 +1296,17 @@ def test_verify_tasks_reports_dangling_artifact(tmp_path):
 
 
 def test_children_are_reported_on_the_parent_result(tmp_path):
-    """`SummonResult.children` / `tree()` 是"本次召唤又召唤出了哪些任务"的可读视图。"""
+    """`SummonResult.children` / `tree()` 是"本次召唤又召唤出了哪些任务"的可读视图。
+
+    子必须是真派出去的：A 的出边只有 B（`ALLOWED_EDGES`），所以这里让 A 派 B。
+    改前这条用 A→C —— 那条边本来就被拒，改前它"有孩子"完全是因为被闸拒的那一笔
+    也落了一行（业主 2026-12-10 裁定：那种行不该存在，见 `temp/two-m-unrostered`）。
+    """
     store = _mk_store(tmp_path)
-    c = _conductor(store, registry={"A": ("object", TwoStep("a")), "C": ("object", FakeC())})
+    c = _conductor(store, registry={"A": ("object", TwoStep("a")),
+                                    "B": ("object", TwoStep("b"))})
     d1 = c.summon("A", "run_once", {})
-    kids = [c.summon("C", "hottest", {"top_n": 1}, by="A", parent_task_id=d1.task_id,
+    kids = [c.summon("B", "run_once", {}, by="A", parent_task_id=d1.task_id,
                      input_key=f"k{i}") for i in range(2)]
     assert d1.children == [], "d1 返回时孩子还没出生 —— 快照不许回填未来的信息"
     assert c.tree(d1.task_id)[0]["children"] == [k.task_id for k in kids]
@@ -1305,9 +1321,10 @@ def test_direct_summon_result_has_children_after_running(tmp_path):
     结果对象里的 `children` 确实是查表得到的，而不是恒为空列表。
     """
     store = _mk_store(tmp_path)
-    c = _conductor(store, registry={"A": ("object", TwoStep("a")), "C": ("object", FakeC())})
+    c = _conductor(store, registry={"A": ("object", TwoStep("a")),
+                                    "B": ("object", TwoStep("b"))})
     d1 = c.summon("A", "run_once", {})
-    c.summon("C", "hottest", {"top_n": 1}, by="A", parent_task_id=d1.task_id, input_key="k")
+    c.summon("B", "run_once", {}, by="A", parent_task_id=d1.task_id, input_key="k")
     # 结果对象是快照 ⇒ 第一次调用时 children 为空；表里已经有一个孩子
     assert d1.children == []
     assert c.tree(d1.task_id)[0]["children"] != []
@@ -1374,11 +1391,13 @@ def test_concurrent_summons_never_share_a_task_id(tmp_path):
     assert c.verify_tasks() == []
 
 
-def test_concurrent_refusals_also_never_share_a_task_id(tmp_path):
-    """回归（拒绝路径）：被拒的召唤同样并发写台账，取号必须一样安全。
+def test_concurrent_refusals_never_take_a_number(tmp_path):
+    """回归（拒绝路径）：并发闸拒一律不占号、不落行，只按锁序追加拒绝流水。
 
-    拒绝不抢并发配额 ⇒ 它比正常召唤更容易同时发生（一波里所有被拒的
-    呼叫会同时进来）。如果只有"开始"那条路径做了临界区保护，这里会漏。
+    改前这条测试断言的是反面（"拒绝也要落台账，取号必须一样安全"）；业主 2026-12-10
+    裁定闸拒不出实例之后，拒绝路径上根本不该有取号这一步。这里换成同一件事的新判据：
+    同时进来 16 笔闸拒 ⇒ `tasks` 0 行、16 个 `task_id` 全为 None、拒绝流水 16 条
+    （追加口的 `seq` 无重复 —— 并发写的安全性仍然被量着，只是量在流水上）。
     """
     store = _mk_store(tmp_path)
     c = _conductor(store, registry={"C": ("object", FakeC())})
@@ -1388,7 +1407,7 @@ def test_concurrent_refusals_also_never_share_a_task_id(tmp_path):
 
     def worker(i: int) -> None:
         bar.wait()
-        # C 不发起任何召唤 ⇒ 一律 forbidden_edge（拒绝也要落台账）
+        # C 不发起任何召唤 ⇒ 一律 forbidden_edge（闸拒：没有号，也没有行）
         results[i] = c.summon("C", "hottest", {"top_n": 1}, by="C", input_key=f"k{i}")
 
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(n)]
@@ -1397,9 +1416,12 @@ def test_concurrent_refusals_also_never_share_a_task_id(tmp_path):
     for t in threads:
         t.join(timeout=60.0)
     assert all(r.outcome == "refused" and r.refusal_reason == "forbidden_edge" for r in results)
-    ids = [r.task_id for r in results]
-    assert len(set(ids)) == n, f"拒绝路径上有重复 task_id：{sorted(ids)}"
-    assert len(store.rows("tasks")) == n
+    assert all(r.task_id is None for r in results), [r.task_id for r in results]
+    assert store.rows("tasks") == [], store.rows("tasks")
+    got = DR.readings(store.root, owner="")
+    assert got["checked"] is True and got["count"] == n, got
+    seqs = [r.get("seq") for r in got["items"]]
+    assert len(set(seqs)) == n, f"拒绝流水的 seq 有重复（并发写丢行/覆盖）：{sorted(seqs)}"
 
 
 # ---------------------------------------------------------------- FC-19：单一账（裁决 1）
@@ -1437,7 +1459,7 @@ def test_fc19_guard_refuses_before_work_starts(tmp_path):
     r1 = c.summon("E", "run_experiment",
                   {"claim": "a", "claim_key": "ka", "script_path": "s.py"}, input_key="k1")
     assert r1.status == "done" and r1.outcome == "refused", r1.detail
-    assert first.calls == 0, "守卫必须在**开工前**拦住 —— 干完再拒不是同一个功能"
+    assert first.calls == 0, "守卫必须在开工前拦住 —— 干完再拒不是同一个功能"
     assert c.meter.spent()["tokens"] == 0, "被拒的那一行不记账（它没花钱）"
 
     # 换一个"会数调用次数"的 E，确认它也一次都不会被调用（预算为零 ⇒ 一件都不许做）
@@ -1446,7 +1468,7 @@ def test_fc19_guard_refuses_before_work_starts(tmp_path):
                   {"claim": "b", "claim_key": "kb", "script_path": "s.py"}, input_key="k2")
     assert r2.status == "done" and r2.outcome == "refused"
     assert r2.refusal_reason == "budget_exceeded"
-    assert second.calls == 0, "守卫必须在**开工前**拦住 —— 干完再拒不是同一个功能"
+    assert second.calls == 0, "守卫必须在开工前拦住 —— 干完再拒不是同一个功能"
     assert "超" in r2.detail and "预算" in r2.detail
     # 被拒的那一行不记账（它没花钱）
     assert all(u["task_id"] != r2.task_id for u in store.rows("usage_ledger"))

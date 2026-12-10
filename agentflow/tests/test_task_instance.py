@@ -90,13 +90,23 @@ def test_two_instances_of_one_role_are_distinguishable_in_the_ledger(tmp_path):
 
 
 def test_a_refused_summon_still_records_its_instance(tmp_path):
-    """拒绝也是台账行，所以它同样要带标签（否则"谁被拒了"在并发下不可归因）。"""
+    """闸拒不进台账，但"谁被拒了"仍要可归因：实例标签落在拒绝流水里。
+
+    改前这一条断言的是"拒绝也是台账行，所以它同样要带标签"；业主 2026-12-10 裁定
+    闸拒不出实例之后，行没了 —— 可归因的那一格挪到 `dispatch_refused` 记录上
+    （`instance` 字段原样保留），否则并发下"哪个实例被拒"仍然不可读。
+    """
+    from agentflow import dispatchrefusals as DR
+
     st, cond = _world(tmp_path)
     res = cond.summon("M", "x", {}, by="M", instance="w9")   # M 不可被召唤 ⇒ refused
     assert res.outcome == "refused" and res.status == "done", (res.status, res.outcome)
-    row = _rows(st)[0]
-    assert row["instance"] == "w9", row
-    assert row["outcome"] == "refused" and row["refusal_reason"], row
+    assert _rows(st) == [], ("闸拒不许进台账", _rows(st))
+    got = DR.readings(st.root, owner="")
+    assert got["checked"] is True and got["count"] == 1, got
+    rec = got["items"][0]
+    assert str(rec.get("instance")) == "w9", rec
+    assert str(rec.get("reason")) and "task_id" not in rec, rec
 
 
 def test_rebuild_keeps_tasks_json_byte_identical_with_instance(tmp_path):
@@ -109,7 +119,7 @@ def test_rebuild_keeps_tasks_json_byte_identical_with_instance(tmp_path):
     """
     st, cond = _world(tmp_path)
     cond.summon("C", "hottest", {"top_n": 1}, by="M", instance="w1")
-    cond.summon("M", "x", {}, by="M", instance="w2")        # 一条 refused 行
+    cond.summon("M", "x", {}, by="M", instance="w2")        # 闸拒：不进台账（2026-12-10）
     path = st.data / "tasks.json"
     before = path.read_bytes()
     assert json.loads(before.decode("utf-8"))["rows"], "台账里必须有行，否则这条判据是真空的"

@@ -242,10 +242,16 @@ def test_a_refused_summon_is_not_registered(tmp_path: pathlib.Path) -> None:
     bad = env["loop"]._do_summon({"role": MY_ROLE, "task": "会被拒的那件"})  # M 不可被召唤
     assert bad.get("ok") is False, bad
     assert str(bad.get("refusal_reason") or "") == "forbidden_edge", bad
-    # 被拒也落台账（拒绝要可审计）—— 但它不在名册上。
-    refused_tid = str(bad.get("task_id") or "")
-    assert refused_tid, bad
-    assert str(_task_row(env["ws"], refused_tid).get("outcome")) == "refused"
+    # 闸拒不出实例（业主 2026-12-10）：被拒的那一次没有号、台账里没有行、
+    # 名册上当然也没有它 —— 两件事现在由"没有实例"一次分开。
+    assert not str(bad.get("task_id") or ""), ("闸拒不许占号", bad)
+    refused_rows = [r for r in env["cond"]._tasks()
+                    if str(r.get("role")) == MY_ROLE and str(r.get("parent_task_id") or "") == env["me"]]
+    assert refused_rows == [], ("闸拒不许进台账", refused_rows)
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(env["ws"], owner=env["me"])
+    assert got["checked"] is True and got["count"] == 1, got
+    assert str(got["items"][0].get("reason")) == "forbidden_edge", got
     adds = _adds(env["ws"], env["me"])
     assert [str(a.get("task_id")) for a in adds] == [str(good.get("task_id"))], adds
 

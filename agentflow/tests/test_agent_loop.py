@@ -449,15 +449,18 @@ def test_an_illegal_edge_is_refused_by_the_policy_not_by_the_prompt(tmp_path: pa
                    from_env=False)
     assert run.summons == ["D"], run.summons
     rows = _tasks(st)
-    # 拒绝也要留痕：台账里会有一条 role=G 的 refused 行（那次召唤真的被提出过），
-    # 但它不许是 done/running —— 那才是"越权成功"。
+    # 闸拒不出实例（业主 2026-12-10）：越权的 G 一次都没被派出去 ⇒ 台账里没有它的行。
+    # 改前这里断言的是反面（"拒绝也要留痕 ⇒ 有一条 refused 行"）；那条行正是真机
+    # `t-000071` 的形态（被边闸拒掉却进了台账，被名册读侧读成"未落名册的子"）。
     g_rows = [r for r in rows if str(r.get("role")) == "G"]
-    assert g_rows, "越权必须留下一条 refused 行（拒绝也是被提出过的一次召唤）"
-    assert all(str(r.get("outcome")) == "refused" for r in g_rows), g_rows
-    assert all(str(r.get("status")) != "running" for r in g_rows), g_rows
-    # 参数给合法了才轮到边判定：summon 的顺序是先参数、后策略，
-    # 所以这一格必须传一份 G.build_document 认得的参数，否则理由码会是 invalid_params。
-    assert str(g_rows[0].get("refusal_reason")) == "forbidden_edge", g_rows[0]
+    assert g_rows == [], ("越权不许在台账里留下实例行", g_rows)
+    # 留痕改由拒绝流水承担：这一笔在、理由码对、且记录里没有号。
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner="")
+    edge = [r for r in got["items"] if str(r.get("role")) == "G"
+            and str(r.get("by")) == "D" and str(r.get("reason")) == "forbidden_edge"]
+    assert got["checked"] is True and len(edge) == 1, got
+    assert "task_id" not in edge[0], edge[0]
 
 
 def test_an_unknown_action_is_refused_with_its_own_reason(tmp_path: pathlib.Path):
@@ -1205,9 +1208,16 @@ def test_the_collaboration_chain_works_end_to_end(tmp_path: pathlib.Path):
     direct = [r for r in rows if str(r.get("role")) == "A" and str(r.get("called_by")) == "C"]
     relayed = [r for r in rows if str(r.get("role")) == "A" and str(r.get("called_by")) == "M"]
     assert c_rows and c_rows[0]["called_by"] == "M", [dict(r) for r in rows]
-    # H 自己那一次被拒（边表里 H 只能叫 G）—— 这正是要转成代唤申请的那一次
-    assert direct and direct[0]["outcome"] == "refused", direct
-    assert direct[0]["refusal_reason"] in ("forbidden_edge", "invalid_params"), direct[0]
+    # C 自己那一次被拒（边表里 C 没有出边）—— 这正是要转成代唤申请的那一次。
+    # 闸拒不出实例（业主 2026-12-10）：台账里没有 `A called_by=C` 的行；
+    # 留痕在拒绝流水里（改前那条行是 phantom 子，见 `temp/two-m-unrostered` §2）。
+    assert not direct, ("闸拒不该在台账里留下实例行", direct)
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner="")
+    assert got["checked"] is True, got
+    assert [r for r in got["items"] if str(r.get("by")) == "C"
+            and str(r.get("role")) == "A"
+            and str(r.get("reason")) == "forbidden_edge"], got
     # 主控收到了那次申请 —— 判据锚在"申请被受理并变成一条真实的落点"上。
     #
     #  2026-10-16（口径 S2 迁移时实测，附读数）：
@@ -1232,7 +1242,7 @@ def test_the_collaboration_chain_works_end_to_end(tmp_path: pathlib.Path):
     # "派 A 必须发生在 C 的申请之后" —— 只在 M 真的派了 A 那一档上断言
     # （见上：单趟夹具里 M 的第二步没被喂进去，那一档由多趟运行覆盖）。
     if relayed:
-        assert str(relayed[0]["task_id"]) > str(direct[0]["task_id"]), \
+        assert str(relayed[0]["task_id"]) > str(c_rows[0]["task_id"]), \
             "派 A 必须发生在 C 的申请之后"
     # 申请本身也要留痕（不只看留言文本）
     reqs = [e for e in _events(root) if e.get("kind") == "agent_summon_request"]

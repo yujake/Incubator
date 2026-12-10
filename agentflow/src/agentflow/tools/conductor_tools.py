@@ -243,7 +243,9 @@ def _relay_requests(conductor: Conductor) -> tuple[list[dict[str, Any]], str]:
 # TOOLFACE-CLEAN（业主 2026-11-22：实现只留在代码注释里）
 # 旧 summary 的实现细节，逐字搬到这里（模型面只留能力与用法）：
 # 旧 summary 的实现：闸门共五道（出边 / 动作表 / 参数接缝 / policy 四上限 / 预算），
-# 全在 `Conductor.summon` 内部判；被拒也落台账并回 `refusal_reason`。模型面只说这条后果。
+# 全在 `Conductor.summon` 内部判；被拒时回 `refusal_reason`。闸拒（业主 2026-12-10：
+# "闸拒就不该出实例"）不建台账行、不占号，留痕落 `out/roster/refusals/dispatch/`；
+# 越过闸门之后被角色拒的（`not_wired` / 业务拒绝）才有行。模型面只说这条后果。
 @tool(
     "conductor.summon",
     '派活：把活交给某个角色（只写是什么活，怎么做由它定）。不能派、参数不合或被拒时回 refusal_reason，并落台账',
@@ -276,7 +278,7 @@ def _relay_requests(conductor: Conductor) -> tuple[list[dict[str, Any]], str]:
 )
 def conductor_summon(_conductor, target_role: str, task: str, params: dict | None = None,
                      input_key: str = "") -> ToolResult:
-    """工具体：一次派活。闸门全在 `Conductor.summon` 内部；被拒也落台账。
+    """工具体：一次派活。闸门全在 `Conductor.summon` 内部；闸拒不建行（只落拒绝流水）。
 
     2026-10-16（口径 S2「M 只派活」）：`action` 可以为空 —— 那就是「只派活」，
     由被召唤的角色跑自己的循环、按自己的能力范围选动作；此时 `task` 必填

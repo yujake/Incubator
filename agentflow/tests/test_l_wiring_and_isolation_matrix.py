@@ -364,20 +364,21 @@ def test_a3_the_conductor_refuses_everyone_but_b(tmp_path: pathlib.Path,
     assert ok.refusal_reason is None, (ok.outcome, ok.refusal_reason, ok.detail)
     assert ok.outcome != "refused", (ok.outcome, ok.detail)
 
-    # 拒绝也是一个结果：每一行都进了台账（不是"静默不派"）
+    # 闸拒不出实例（业主 2026-12-10）：每一笔越权都不进台账，只落拒绝流水；
+    # 正控那一笔（B → L）真的派出去了 ⇒ 台账里有且只有那一行。
     rows = [dict(row) for row in st.rows("tasks")]
     l_rows = [row for row in rows if str(row.get("role")) == "L"]
-    assert len(l_rows) == len(ALL_ROLES), len(l_rows)
-    called_by = {str(row.get("called_by")) for row in l_rows}
-    assert called_by == set(ALL_ROLES), called_by
-    refused_by = {str(row.get("called_by")) for row in l_rows
-                  if str(row.get("outcome")) == "refused"}
-    assert refused_by == set(refusals), refused_by
-    assert all(str(row.get("refusal_reason")) == "forbidden_edge"
-               for row in l_rows if str(row.get("outcome")) == "refused")
+    assert len(l_rows) == 1, ("闸拒不许进台账；只有 B 那一笔派出去过", l_rows)
+    assert str(l_rows[0].get("called_by")) == "B", l_rows
+    assert str(l_rows[0].get("outcome")) != "refused", l_rows
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner="")
+    assert got["checked"] is True and got["count"] == len(refusals), got
+    assert {str(r.get("by")) for r in got["items"]} == set(refusals), got
+    assert all(str(r.get("reason")) == "forbidden_edge" for r in got["items"]), got
 
     # 拒绝要可行动：主控的拒信必须点名"改派 B"（否则它只会重试同一条边）
-    m_row = next(row for row in l_rows if str(row.get("called_by")) == S.CONDUCTOR_ROLE)
+    m_row = next(row for row in got["items"] if str(row.get("by")) == S.CONDUCTOR_ROLE)
     assert "B" in str(m_row.get("detail") or ""), m_row.get("detail")
 
 

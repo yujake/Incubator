@@ -90,10 +90,17 @@ def _forbidden_edge_is_not_a_summon(root: pathlib.Path) -> None:
     assert step.get("ok") is False, step
     assert str(step.get("outcome") or "") == "refused", step
     assert str(step.get("refusal_reason") or "") == "forbidden_edge", step
-    # 被拒的那一行也有 `task_id`（`_refuse` 真的落了台账）—— 所以判据不能只看编号。
-    assert str(step.get("task_id") or ""), ("被拒的召唤也有一行台账", step)
+    # 闸拒不出实例（业主 2026-12-10）：那一步没有号、台账里也没有 A 的行。
+    # 改前这里断言的是反面（"被拒的召唤也有一行台账"）—— 那正是 phantom 子的形态。
+    assert not str(step.get("task_id") or ""), ("闸拒不许占号", step)
     rows = [r for r in st.rows("tasks") if str(r.get("role")) == "A"]
-    assert rows and str(rows[0].get("outcome")) == "refused", rows
+    assert rows == [], ("闸拒不许进台账", rows)
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner="")
+    assert got["checked"] is True, got
+    assert [r for r in got["items"] if str(r.get("by")) == "C"
+            and str(r.get("role")) == "A"
+            and str(r.get("reason")) == "forbidden_edge"], got
 
     assert run.summons == [], ("被拒的那一步不是派出去了", run.to_dict())
     refused = run.summons_refused

@@ -7,8 +7,11 @@
 触顶时"只可等待"：`Conductor._await_fanout_slot`（默认 `DEFAULT_FANOUT_WAIT_SEC`；`fanout_wait_sec=0` = 不等、立即拒），等到即派、
 窗口用完才拒。
 
-旧口径的代价：`len(self._children_of(parent))` 连闸门拒掉的召唤也数（`Conductor._refuse` 落 `note="refused:<reason>"` 行）⇒
+旧口径的代价：`len(self._children_of(parent))` 连闸门拒掉的召唤也数（改前 `Conductor._refuse` 落 `note="refused:<reason>"` 行）⇒
 触顶后每次召唤都被 `fanout_exceeded` 拒、每次拒绝又占一格 ⇒ 名额只增不减。
+（2026-12-10 业主裁定「闸拒就应该不会出实例，不会出实例就不会进台账」之后，闸拒不再落行 ——
+这一族判据现在量的是"闸拒没有号、没有行、两份读数都不含它"，见
+`tests/test_a_gate_refusal_never_reaches_the_ledger.py`。）
 真机（历史现场，该工作区随旧数据面 `agentflow/projects/` 于 2026-11-21 退役）：`p9-post-merge-probe` 2026-10-07 里 `t-0001` 下 10 个子行、末 5 条 `t-0007`…`t-0011`
 全是 `refused/fanout_exceeded`，主控只派出 3 件活 ⇒ `experiments=0`。
 另一头：`p5-review-t18`（sid `t1r` / `t1s`）第 51–88 步花完 20 个累计名额 ⇒ `G.build_document` 与 Lean 重派进不去、`documents` 0 行；
@@ -275,7 +278,8 @@ def test_gate_refusal_does_not_consume_a_fanout_slot(tmp_path):
     seed = _bad_dispatch(c, parent, "seed")
     assert seed.refusal_reason == "invalid_params", (
         f"这一条要的是闸门拒绝（根本没跑），拿到 {seed.outcome}/{seed.refusal_reason}")
-    assert seed.task_id, "被拒的召唤必须落行（谁试过什么不许丢）"
+    assert seed.task_id is None, (
+        "闸拒不出实例（业主 2026-12-10）⇒ 没有号、没有行（改前那条 refused 行是本轮修的形态）")
 
     # 合法派活：改前这里被 fanout_exceeded 拒掉（那一行占了名额），改后必须受理。
     assert len(c._in_flight_children_of(parent)) == 2, "被拒的那一行不许进在飞分子"
@@ -290,7 +294,7 @@ def test_gate_refusal_does_not_consume_a_fanout_slot(tmp_path):
 
 
 def test_refused_attempts_at_the_cap_never_deepen_the_poison(tmp_path):
-    """触顶之后每次尝试照旧落行，但在飞读数不许再涨（真机 detail 里那个 5→9）。"""
+    """触顶之后每次尝试照旧被拒，但既不再落行、也不许让在飞读数再涨（真机 5→9）。"""
     store = _mk_store(tmp_path)
     c = _mk_conductor(store, max_direct_children=3)
     parent = _parent(c)
@@ -302,15 +306,25 @@ def test_refused_attempts_at_the_cap_never_deepen_the_poison(tmp_path):
         assert "在飞 3" in r.detail and "上限 3" in r.detail, (
             f"报文要能看出此刻在飞几与上限是多少，拿到：{r.detail}")
 
-    assert len(c._children_of(parent)) == 3 + 3, "被拒的尝试照旧要落行"
+    # 闸拒不出实例：三次被拒的尝试没有号、没有行（业主 2026-12-10）。
+    assert all(r.task_id is None for r in refused), [r.task_id for r in refused]
+    assert len(c._children_of(parent)) == 3, (
+        "被拒的尝试不再落行（改前这里会多出 3 行 refused）")
     assert len(c._in_flight_children_of(parent)) == 3, "在飞读数不许随拒绝上涨"
-    # 累计读数 = seed 的 3 行（在飞的活已经被受理过），被闸门拒的那 3 行一格不进。
+    # 累计读数 = seed 的 3 行（在飞的活已经被受理过），被闸门拒的那 3 次一格不进。
     assert len(c._admitted_children_of(parent)) == 3, (
-        "累计读数不许随拒绝上涨（那三行是闸门拒的）")
+        "累计读数不许随拒绝上涨（那三次是闸门拒的）")
 
 
 def test_display_face_still_lists_attempts(tmp_path):
-    """展示面没被改坏：`_children_of` 仍然列出全部尝试（含被拒的）。"""
+    """展示面 `_children_of` 列的是真派出去的子行；闸拒的那一次在拒绝流水里。
+
+    改前它列全部尝试（含被拒的）—— 那正是"phantom 子"的读数面：被闸拒的那一次
+    没有实例，却出现在父的 children 里。业主 2026-12-10 裁定之后，展示面与台账
+    同一口径（只有派出去过才有行），拒绝那一次改由 `dispatchrefusals` 留痕。
+    """
+    from agentflow import dispatchrefusals as DR
+
     c = _mk_conductor(_mk_store(tmp_path), max_direct_children=3)
     parent = _parent(c)
     assert _dispatch(c, parent, "k0").outcome == "ok"
@@ -318,9 +332,10 @@ def test_display_face_still_lists_attempts(tmp_path):
 
     all_kids = c._children_of(parent)
     admitted = c._admitted_children_of(parent)
-    assert len(all_kids) == 2, f"展示面要看到两次尝试，拿到 {all_kids}"
+    assert len(all_kids) == 1, f"展示面只列真派出去的那一次，拿到 {all_kids}"
     assert len(admitted) == 1, f"审计面只数真的受理过的那一次，拿到 {admitted}"
     assert set(admitted) <= set(all_kids)
+    assert DR.readings(c.store.root, owner=parent)["count"] == 1, "被拒的那一次要去拒绝流水里看"
 
 
 # ---------------------------------------------------------------- 口径的另一半：返回即腾位
@@ -400,26 +415,27 @@ def test_the_admission_mark_is_on_disk_while_the_handler_runs(tmp_path):
     assert CO._ADMITTED_MARK in [str(x) for x in row["inputs"]], row["inputs"]
 
 
-def test_the_gate_refusal_row_carries_no_admission_mark(tmp_path):
-    """闸门拒掉的那一行没有受理标记；它在在飞与累计两份读数里都不占位。
+def test_the_gate_refusal_has_no_row_and_no_admission_mark(tmp_path):
+    """闸拒不建行 ⇒ 受理标记/结算标记根本不存在；它在在飞与累计两份读数里都不占位。
 
-    这里不再用"下一件被拒"来证明占位（上限看的是在飞数，不看累计值）——
-    改前的口径下这条断言咬的是"累计那一格被占住"，现在它咬的是三件事：
-    ①行上没有标记；②在飞分子不含它；③累计分子也不含它。
+    改前这条断言的是"被拒的那一行上没有受理标记"；业主 2026-12-10 之后连那一行
+    都不该有（闸拒不出实例）。这一条于是同时咬住"没有行"与"两份读数都不含它"。
     """
     store = _mk_store(tmp_path)
     c = _mk_conductor(store, max_direct_children=3)
     parent = _parent(c)
     seed = _bad_dispatch(c, parent, "seed")
     assert seed.refusal_reason == "invalid_params"
-    row = next(x for x in c.store.rows("tasks") if x["task_id"] == seed.task_id)
-    marks = [str(x) for x in row["inputs"]]
-    assert CO._ADMITTED_MARK not in marks, row["inputs"]
-    assert CO._SETTLED_MARK not in marks, row["inputs"]
-    assert row["inputs"] == [], "闸门拒绝的行连调用方给的 inputs 都不带（_refuse 的写法）"
-    assert CO._occupies_fanout_slot(row) is False
-    assert len(c._admitted_children_of(parent)) == 0
-    assert len(c._in_flight_children_of(parent)) == 0
+    assert seed.task_id is None, ("闸拒不许占号", seed)
+    assert [x for x in c.store.rows("tasks") if str(x.get("role")) == "A"
+            and str(x.get("parent_task_id")) == parent] == [], "闸拒不许落行"
+    assert c._in_flight_children_of(parent) == []
+    assert c._admitted_children_of(parent) == []
+    # 受理标记与结算标记只可能出现在行上；这个父名下没有行 ⇒ 两个标记都不存在（构造性的）。
+    assert not [x for x in c.store.rows("tasks")
+                if str(x.get("parent_task_id") or "") == parent
+                and (CO._ADMITTED_MARK in [str(v) for v in (x.get("inputs") or [])]
+                     or CO._SETTLED_MARK in [str(v) for v in (x.get("inputs") or [])])]
 
 
 def test_a_legacy_refused_row_keeps_the_old_verdict(tmp_path):

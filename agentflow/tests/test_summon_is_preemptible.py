@@ -496,9 +496,15 @@ def test_the_preempted_batch_ends_up_equivalent_to_the_blocking_one(
     refused_pre = [i for i, r in enumerate(final_rows) if r["refusal_reason"]]
     assert refused_block == refused_pre == [1], (refused_block, refused_pre)
     assert final_rows[1]["refusal_reason"] == "forbidden_edge", final_rows[1]
-    # 四、台账：两条路都恰好 3 行（被拒的那一条也有一行终态行）。
-    assert len(_kids(st1, me1)) == 3, _kids(st1, me1)
-    assert len(_kids(st2, me2)) == 3, _kids(st2, me2)
+    # 四、台账：两条路都恰好 2 行 —— 被拒的那一条没有号、没有行（闸拒不出实例，
+    #     业主 2026-12-10）；它的留痕在拒绝流水里，两条路的读数一样。
+    assert len(_kids(st1, me1)) == 2, _kids(st1, me1)
+    assert len(_kids(st2, me2)) == 2, _kids(st2, me2)
+    from agentflow import dispatchrefusals as DR
+    for st, me in ((st1, me1), (st2, me2)):
+        got = DR.readings(st.root, owner=me)
+        assert got["checked"] is True and got["count"] == 1, got
+        assert str(got["items"][0].get("reason")) == "forbidden_edge", got
 
 
 # ---------------------------------------------------------------- f. 单任务同形

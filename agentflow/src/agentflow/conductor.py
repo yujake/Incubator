@@ -6,7 +6,9 @@
 ## 两个最容易写错的地方
 1. 拒绝是 `status="done", outcome="refused"`：`refused` 是一次成功的执行（框架正确地说了
    "不"），写成 `failed` 会把"策略拦住了"与"代码崩了"混在一起；`schema.Task.validate` 已钉死
-   （`outcome=refused` ⇒ `status` 必须 `done`）。拒绝也落台账，否则"我们拒绝过它"无可审计。
+   （`outcome=refused` ⇒ `status` 必须 `done`）。但闸拒不建台账行（业主 2026-12-10：
+   "闸拒就应该不会出实例，不会出实例就不会进台账"）：被拒的那一次没有号、没有行，留痕落
+   `out/roster/refusals/dispatch/<父>.jsonl`；台账行只表示"这一趟真的派出去了"。
 2. `finish()` 必须幂等 —— 不在 `finish` 里判断，而在事务内重读当前行：只有
    `status in ("pending","running")` 才写（FC-20"终态先到先得"，`schema.Task.validate` 兜底）。
 ## 三态纪律在本模块的落点
@@ -6803,7 +6805,7 @@ class Conductor:
         # 判据与销号闸、`void_items` 同一个（`ack_obligation_state`）：同一件事只用
         # 一个判据。2026-11-28（真机 ode-cdc）：一条已被作废的停止通知，父去 ack 会
         # 吃到 `not_yours`，而销号闸又只认 ack ⇒ 谁也解不开。这里把"已经了结"排在
-        # 收件人判据**之前**：它一个字节都不写（没有替谁 ack 这件事），只是如实回
+        # 收件人判据之前：它一个字节都不写（没有替谁 ack 这件事），只是如实回
         # "这一条靠作废了结了、谁作废的、为什么"。
         settled_now = ack_obligation_state(row)
         if settled_now["state"] == "settled" and settled_now["how"] == "voided":
@@ -9834,76 +9836,59 @@ class Conductor:
         depth: int,
         instance: str = "",
     ) -> SummonResult:
-        """写一条"拒绝"的台账行并返回。拒绝也落台账（否则无可审计）。
+        """闸拒：只落拒绝流水，不建 `tasks` 行、不占号（业主 2026-12-10 裁定）。
 
-        `status="done"` 是刻意的：拒绝是一次成功的执行 —— 框架正确地说了"不"。
-        把它写成 `failed` 会让"策略拦住了"与"代码崩了"需要不同处置的这两件事
-        长得一样（`schema.Task.validate` 会把 `outcome=refused` 且 `status!=done`
-        直接判为非法，所以这里也没有第二种写法）。
+        ## 为什么改前是错的
+
+        业主原话：「闸拒就应该不会出实例，不会出实例就不会进台账」。改前这里调
+        `_write_new_row` 给被拒的那一次建了一条真台账行（`outcome="refused"`、
+        `status="done"`、`started_at == ended_at`、`tokens=0`）。后果不是"多一条日志"，
+        而是凭空多了一个号：那个号对应的子代理从来没被创建过，却被名册读侧按
+        `parent_task_id` 读成"未落名册的子"（`readers._roster_unrostered_children`），
+        页面于是报"子 N（其中 1 个未落名册）"—— 一条本不该存在的行。
+
+        ## 顺序（这一条是判据，不是注释）
+
+        `_summon_preflight` 的每一道闸（[1] 角色/动作、[2] 参数、[3] 深度、
+        [4] 策略、[4a] 预算）都排在 `[5] _write_new_row` 之前。这一条真的成立，
+        前提是闸拒的那条路（本方法）本身也不建行 —— 否则"先过闸"只对放行的那一支成立，
+        被拒的那一支照样在取号之后落一行。所以本方法只做三件事：
+
+        1. 往 `out/roster/refusals/dispatch/<父>.jsonl` 落一条 `dispatch_refused`
+           （见 `dispatchrefusals` 的模块 docstring：刻意没有 `task_id` 键 —— 没有号可写）；
+        2. 记一条 conductor 日志；
+        3. 返回 `task_id=None` 的 `SummonResult`。
+
+        `task_id` 是 `None` 而不是空串：`SummonResult` 的契约就是这么写的
+        （"把它写成 `''` 或编一个 id 会让调用方以为「有一条对应的行」，那是谎报"）。
+
+        ## 为什么不再写 `task_end`
+
+        改前这里还写一条同号 `task_end`（E-03 的那半：refused 905 行里 361 行没有它）。
+        行没了、号没了，`task_end` 就没有对手 —— 写它只会造出一条没有 start 的 end，
+        而"每个 start 恰好一个 end"正是会话读侧配对的判据。留痕改由上面那条流水承担。
+
+        ## 结论的形状没变
+
+        `status="done"` 仍是刻意的：拒绝是一次成功的执行 —— 框架正确地说了"不"。
+        `refusal_reason` / `detail` 仍是它的正式落点；`roster_considered=True` 仍让人
+        分得开"走过了、结论是不登记"与"根本没走过"。变的只有"有没有一部车被造出来"。
+
+        FC-27：业主已批准（"闸拒就不该出实例"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
         """
-        started = S.now_iso()
-        row = {
-            # `task_id` 放第一个键：快照按 dict 的键顺序序列化，而 `rebuild()`
-            # 用 `Task.to_dict()`（dataclass 字段顺序）重建 —— 顺序不一致会让
-            # `tasks.json` 在 rebuild 后逐字节不同（I-9）。见 `_write_new_row`。
-            "task_id": "",
-            "role": role if role in (*S.ROLES, S.CONDUCTOR_ROLE) else S.CONDUCTOR_ROLE,
-            "action": action or "unknown",
-            "called_by": by,
-            "parent_task_id": parent_task_id,
-            "depth": max(1, depth),
-            "input_key": input_key,
-            "status": "done",
-            "outcome": "refused",
-            "refusal_reason": reason,
-            # `instance` 的位置必须与 `Task` 的字段顺序一致（见上面 `task_id` 那条注记）：
-            # 它在 `refusal_reason` 之后、`detail` 之前。
-            "instance": instance,
-            "detail": detail,
-            "error": None,
-            # 拒绝没有真的跑，所以 started_at == ended_at。为什么不留空：
-            # `status="done"` 要求 `ended_at` 非空（每个 start 有且仅有一个 end），
-            # 而"它一毫秒也没跑"这件事由 detail 里的人话说明，不靠留空表达
-            # （留空是非法行，会被 schema 直接拒）。
-            "started_at": started,
-            "ended_at": started,
-            "tokens": 0,
-            "usd": 0.0,
-            "artifacts": [],
-            "inputs": [],
-        }
-        # 取号与建行同一临界区（见 `_write_new_row` 的缺陷说明）——
-        # 被拒的召唤也是并发写台账的（拒绝不需要抢策略的并发配额）。
-        tid = self._write_new_row(row, note=f"refused:{reason}")
-        self._log(f"拒绝 {by} → {role}.{action}：{reason}", detail=detail)
-        # ---- E-03 的机器半（A 线）：拒绝也必须写 `task_end`
-        #
-        # 真机基线（`44 J-27` 复核过的数）：refused 905 行里 361 行没有 `task_end`
-        # 会话事件。后果不是"少一条日志"，而是"留痕"与"被处理"分不开：
-        # `_refuse` 走的是"还没有 running 行"的那条路（它自己在 `_write_new_row`
-        # 里建行），于是它绕开了 `finish` 里唯一的 `task_end` 落点 ——
-        # 读会话的人看到的是"这一趟从来没结束过"，而读台账的人看到的是"它 done/refused"。
-        # 三态纪律在这里：`status`/`outcome`/`refusal_reason` 三格都要在叙事里。
-        #
-        # 闭环（谁去处理这条拒绝）不在这里：那是收件方秘书的职责 3（"留痕" ≠ "被处理"）。
-        # 写失败绝不改终态（与 `finish` 同一条纪律），原因进日志。
-        from . import sessions as _SESS
+        from . import dispatchrefusals as _DR
 
-        sid, sid_why = _session_for_task_end()
-        _path, _problem = _SESS.append(getattr(self.store, "root", "."), {
-            "kind": "task_end", "task_id": tid, "by": by, "role": row["role"],
-            "action": action or "unknown", "status": "done", "outcome": "refused",
-            "refusal_reason": reason, "detail": detail[:200], "artifacts": [],
-            # 取不到 sid 时这一行落在缺省会话里 —— 为什么，写在行上（不许静默）。
-            **({"sid_problem": sid_why} if sid_why else {}),
-        }, sid=(sid or None))
-        if sid_why:
-            self._log(f"会话记录落在缺省会话（拒绝那一行 {tid}）：{sid_why}", task_id=tid)
-        if _problem:
-            self._log(f"会话记录没写成（拒绝那一行）：{_problem}", task_id=tid)
+        written, why = _DR.record(
+            getattr(self.store, "root", "."),
+            owner=str(parent_task_id or ""), role=str(role), action=str(action or ""),
+            reason=str(reason), detail=str(detail), by=str(by),
+            input_key=str(input_key), instance=str(instance), depth=int(depth or 1))
+        self._log(f"拒绝 {by} → {role}.{action}：{reason}"
+                  f"（未建台账行、未占号；拒绝流水"
+                  + ("已写" if written else f"没写成：{why}") + "）", detail=detail)
         return SummonResult(
-            task_id=tid, role=row["role"], action=action, status="done", outcome="refused",
-            refusal_reason=reason, detail=detail, depth=row["depth"],  # type: ignore[arg-type]
+            task_id=None, role=role, action=action, status="done", outcome="refused",
+            refusal_reason=reason, detail=detail, depth=max(1, int(depth or 1)),
             # 名册那三格：被拒的那一次不登记（它没跑，没有可登记的子代理）。
             # 为什么 `roster_problem` 留空：拒绝的理由已经在 `refusal_reason` / `detail`
             # 上（那是它的正式落点）；把"一次正常的拒绝"也记成"名册出了一个问题"，
@@ -10400,11 +10385,10 @@ class Conductor:
 
         # ---- [0] 取消 / 销毁：不产生新任务
         #
-        # 这一条与"拒绝也落台账"不冲突：拒绝是策略对一次召唤说的"不"
-        # （那次召唤真的被提出过），而"取消之后不产生新任务"说的是
-        # 不再有新的召唤发生。给被取消的召唤补一行台账，恰恰违反了它。
-        # 返回 `task_id=None` 而不是编一个号：没有 start 就没有 end，
-        # 编一个号会让调用方去查一条不存在的行。
+        # 这一条与"闸拒只落拒绝流水、不建行"同一口径（业主 2026-12-10）：被取消的
+        # 召唤同样没有实例，所以同样没有号、没有行；两者的留痕都在"拒绝流水"那一侧
+        # （`dispatchrefusals`）。返回 `task_id=None` 而不是编一个号：没有 start 就没有
+        # end，编一个号会让调用方去查一条不存在的行。
         #
         # 名册那三格照旧要写：没被受理 ⇒ 不登记，但要留理由（"没跑成"与"不需要登记"
         # 与"登记过了"是三件事，折平了就没法读数）。
@@ -10443,7 +10427,7 @@ class Conductor:
             return self._stop_refusal(
                 role, action, by=by, parent_task_id=parent_task_id, gate=_stop)
 
-        # ---- [1] 角色 / 动作存在性（不落台账的只有"取消"这一种，见上）
+        # ---- [1] 角色 / 动作存在性（闸拒一律不落台账：只落拒绝流水，见 `_refuse`）
         #
         # [1a] 不可召唤要先于动作表判。`summon(role="M")` 若先撞上 `unknown_action`
         # （"这个角色没这个动作"），真相是"召唤主控这件事本身不允许"（`NON_SUMMONABLE`）。

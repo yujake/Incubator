@@ -1453,9 +1453,12 @@ def _message_landed(result: Mapping[str, Any]) -> bool:
 
 #: 这一步的结局里"没有派出去"的那几档（`_summon_landed` 判据 1 的取值表）。
 #:
-#: `refused`：策略/闸门说的"不"（`Conductor._refuse` 会为它写一行台账，所以那一行
-#: 也有 `task_id` —— 光看编号会把被拒读成"派出去了"）；`cancelled`：取消之后不产生
-#: 新任务；`wash_proposed`：两段式的第一段，结果自己写着"这一趟没有派活"。
+#: `refused`：策略/闸门说的"不"。2026-12-10 起闸拒不建台账行、`task_id` 为 `None`
+#: （业主：「闸拒就应该不会出实例，不会出实例就不会进台账」）；但历史工作区里仍有
+#: 带号的 refused 行，而且"派出去之后被角色拒"（`not_wired` / 业务拒绝）也带号 ——
+#: 所以"光看编号会把被拒读成派出去了"这条理由仍然成立，判据不能只看 `task_id`。
+#: `cancelled`：取消之后不产生新任务；`wash_proposed`：两段式的第一段，结果自己写着
+#: "这一趟没有派活"。
 SUMMON_NOT_DISPATCHED: tuple[str, ...] = ("refused", "cancelled", "wash_proposed")
 
 
@@ -1466,8 +1469,9 @@ def _summon_landed(result: Mapping[str, Any]) -> bool:
     什么也没派出去"的步同样产出一行 `shape == "summon"`：
 
     1. 受控拒绝（`forbidden_edge` / `depth_exceeded` / `invalid_params` / `no_owner` …）
-       —— `Conductor._refuse` 会为被拒的那一次写一行 `outcome="refused"` 的台账行，
-       于是 `task_id` 非空、看起来像"有落点"，但一个子代理都没有被唤起；
+       —— 闸拒（2026-12-10 起）没有号、没有行；但"派出去之后被角色拒"
+       （`not_wired` / 业务拒绝）仍有号，历史工作区里的 refused 行也带号 ⇒
+       只看 `task_id` 仍会把被拒读成"有落点"。第 1 条因此必须先判 `refused`；
     2. 两段式洗格式请示（`outcome="wash_proposed"`、`executed=False`）—— 结果自己
        写着"这一趟没有派活"。
 

@@ -13,21 +13,25 @@
 旁证：两文件的 `task_id` 交集 47、双向差集空、时刻逐条相等 —— 同一批收口，
 一份进了真会话、一份进了 `sessions.session_id()` 的缺省日期名。
 
-根因不是"谁传错了号"：`Conductor` 类没有 `sid` 字段，而 `task_end` 的两个
-写点（`Conductor.finish` 与 `Conductor._refuse`）写会话时一个 `sid=` 都没给。
+根因不是"谁传错了号"：`Conductor` 类没有 `sid` 字段，而 `task_end` 的写点
+（`Conductor.finish`）写会话时一个 `sid=` 都没给。
 号本来就在上下文里（`calling_as` 的 `sid=` 那一格），缺的只是写这一笔时现取一次。
+
+> 2026-12-10 之后 `_refuse` 不再是 `task_end` 的写点：业主裁定「闸拒就应该不会出实例，
+> 不会出实例就不会进台账」⇒ 闸拒没有号、没有行，也就没有 end。第 2 条因此改成
+> "闸拒一个 end 都不写"（留痕在拒绝流水里，见 `tests/test_a_gate_refusal_never_reaches_the_ledger.py`）。
 
 ## 这一组钉四件事
 
 1. 正控：`finish` 在 `calling_as(sid=...)` 里收一行 ⇒ `task_end` 落在带横线的那份
    会话里，缺省文件里 0 条（夹具就是真机那两文件形态：`AGENTFLOW_SESSION` 顶上
    缺省名，真跑给一个不同的 sid）；
-2. 正控：`_refuse` 的 `task_end` 同一条口径（拒绝也是这一趟的收口，不许掉进缺省）；
+2. 正控：闸拒不写 `task_end`（两份会话都必须是 0 条），留痕落在拒绝流水里；
 3. 退路：取不到 sid ⇒ 落缺省文件并写明 why（行上带 `sid_problem`，不是静默）；
 4. 反真空：把 `current_session` 打桩成"这一层不知道" ⇒ 第 1 条必须红（`task_end`
    回到缺省文件）—— 证明第 1 条真的在测"写这一笔时现取 sid"。
 
-改前红：第 1、2 条（两个写点的 `_SESS.append(...)` 都没有 `sid=`，`task_end` 全落缺省）。
+改前红：第 1 条（`finish` 的 `_SESS.append(...)` 没有 `sid=`，`task_end` 全落缺省）。
 """
 from __future__ import annotations
 
@@ -94,24 +98,30 @@ def test_a_finished_task_end_lands_in_this_runs_session(
 
 
 # ============================================================ 2 _refuse
-def test_a_refused_task_end_lands_in_this_runs_session(
+def test_a_gate_refusal_writes_no_task_end(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """判据 2：`_refuse` 收的那一行同一条口径（拒绝也是这一趟的收口）。
+    """判据 2：闸拒没有号、没有行 ⇒ 也不许写 `task_end`（两份会话都 0 条）。
 
-    为什么单独钉：`_refuse` 走的是"还没有 running 行"的另一条路（它自己建行），
-    与 `finish` 是两个写点 —— 只修一个，另一半仍然静默落缺省。
+    改前这一条钉的是"拒绝的 `task_end` 也要落本趟会话"。业主 2026-12-10 裁定
+    「闸拒就应该不会出实例，不会出实例就不会进台账」之后，闸拒根本没有号：
+    没有 start 就没有 end，写一条没有 start 的 end 只会让按 `task_id` 配对的读侧
+    读到一条悬空收口。留痕改由拒绝流水承担 —— 下面同时断言它在。
     """
+    from agentflow import dispatchrefusals as DR
+
     ws, _st, cond = _env(tmp_path, monkeypatch)
     with calling_as("", "M", session_root=str(ws), sid=SID_REAL):
         res = cond.summon("A", "run_once", {}, by="C")     # C 没有出边 ⇒ 受控拒绝
     assert str(res.outcome) == "refused", res
     assert str(res.refusal_reason) == "forbidden_edge", res
+    assert res.task_id is None, ("闸拒不许占号", res)
 
-    real = _task_ends(ws, SID_REAL)
-    assert [str(e.get("task_id") or "") for e in real] == [str(res.task_id)], (
-        f"拒绝那一行没落进本趟会话：{[e.get('task_id') for e in real]}")
-    assert _task_ends(ws, SID_DEFAULT) == [], (
-        "拒绝的 task_end 仍落进了缺省会话（改前形态）")
+    assert _task_ends(ws, SID_REAL) == [], (
+        "闸拒没有号，不许写一条没有 start 的 end")
+    assert _task_ends(ws, SID_DEFAULT) == []
+    got = DR.readings(ws, owner="")
+    assert got["checked"] is True and got["count"] == 1, got
+    assert str(got["items"][0].get("reason")) == "forbidden_edge", got
 
 
 # ============================================================ 3 退路 + why

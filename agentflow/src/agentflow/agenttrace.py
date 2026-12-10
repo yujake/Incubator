@@ -316,8 +316,9 @@ def _refusals(records: Sequence[Mapping[str, Any]], steps: Mapping[str, Any],
     """被拒次数与类目：复用 `errorstats` 的主码规则（一条记录只算一次）。
 
     两个来源都算（业主说的是"被拒次数"这件事，不是一个文件里的次数）：
-    - 这一趟的 `agent_step` 里的拒信原话（工具层 / 收工门 / 判据层）；
-    - 台账里这个台账号自己那一行 `outcome="refused"`（召唤期就拒了的那些）。
+    - 这一趟的 `agent_step` 里的拒信原话（工具层 / 收工门 / 判据层，含召唤期被闸拒的）；
+    - 台账里这个台账号自己那一行 `outcome="refused"`（派出去之后被角色拒的那些：
+      `not_wired` / 业务拒绝；闸拒自 2026-12-10 起不建行，所以只出现在上一格里）。
 
     类目只在码表里取（`CODE_TO_CATEGORY`）；码读不出来时记进 `unclassified`，
     不猜一个类目出来（与 `errorstats` 模块 docstring 第 2 条同一口径）。

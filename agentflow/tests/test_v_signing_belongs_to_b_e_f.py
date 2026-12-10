@@ -193,14 +193,18 @@ def test_m_dispatching_v_end_to_end_is_forbidden(tmp_path) -> None:
     assert str(out.get("refusal_reason") or "") == "forbidden_edge", (
         "M 真的把 V 派出去了（或拒成了别的理由）—— 2026-10-20 的裁定要求 forbidden_edge", out)
     assert "V" in str(out.get("detail") or "") or "只能召唤" in str(out.get("detail") or ""), out
-    # 台账那一行：被拒的尝试也落行，且父是顶趟的绝对编号（不是 None）
+    # 闸拒不出实例（业主 2026-12-10）：台账里没有 V 的行；留痕在拒绝流水里，
+    # 且那条记录带着父的绝对编号与发起方（"拒绝不是孤儿"这件事挪到了流水上）。
     rows = [r for r in st.rows("tasks") if str(r.get("role")) == "V"]
-    assert len(rows) == 1, rows
-    assert str(rows[0].get("outcome")) == "refused", rows[0]
-    assert str(rows[0].get("refusal_reason")) == "forbidden_edge", rows[0]
-    assert str(rows[0].get("parent_task_id") or "") == top, (
-        "被拒的那一行没有父（孤儿形态）—— 拒绝也是派活，父必须是顶趟的绝对编号", rows[0])
-    assert str(rows[0].get("called_by")) == "M", rows[0]
+    assert rows == [], ("闸拒不许进台账", rows)
+    from agentflow import dispatchrefusals as DR
+    got = DR.readings(st.root, owner=top)
+    assert got["checked"] is True and got["count"] == 1, got
+    rec = got["items"][0]
+    assert str(rec.get("reason")) == "forbidden_edge", rec
+    assert str(rec.get("by")) == "M", rec
+    assert str(rec.get("parent_task_id") or "") == top, rec
+    assert "task_id" not in rec, rec
 
 
 # ============================================================ ② M 不再有"派 V"的义务句

@@ -268,10 +268,14 @@ def test_every_other_caller_is_refused_by_the_conductor(
                           parent_task_id=parent)
         assert str(res.outcome) == "refused", f"{frm} → L 居然被受理了：{res}"
         assert str(res.refusal_reason) == "forbidden_edge", (frm, res.refusal_reason, res.detail)
+    # 闸拒不出实例（业主 2026-12-10）：台账里没有 L 的行；留痕在拒绝流水里。
+    from agentflow import dispatchrefusals as DR
     l_rows = [r for r in st.rows("tasks") if str(r.get("role")) == "L"]
-    assert l_rows, "越权那几次一次都没留痕 ⇒ 这一条判据没有东西可看"
-    assert all(str(r.get("outcome")) == "refused" for r in l_rows), l_rows
-    assert all(str(r.get("refusal_reason")) == "forbidden_edge" for r in l_rows), l_rows
+    assert l_rows == [], ("越权不许在台账里留下实例行（改前那条是 phantom 子）", l_rows)
+    got = DR.readings(st.root, owner=parent)
+    assert got["checked"] is True and got["count"] == 4, got
+    assert {str(r.get("by")) for r in got["items"]} == {"M", "F", "D", "A"}, got
+    assert all(str(r.get("reason")) == "forbidden_edge" for r in got["items"]), got
 
 
 # ============================================================ 判据 2：单条执行跑通
