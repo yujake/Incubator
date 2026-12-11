@@ -268,17 +268,17 @@
     },
     {
       "file": "ui/src/pages/Live.tsx",
-      "line": 114,
-      "numeral": "三",
+      "line": 116,
+      "numeral": "四",
       "quantifier": "档",
-      "literal": "这三档由读数层分开给",
+      "literal": "这四档由读数层分开给",
       "expect": {
         "kind": "py",
         "module": "agentflow.webui.readers",
         "attr": "_LOOP_STATES",
         "transform": "len"
       },
-      "why": "三档 = 未收尾循环的三档（仍在跑 / 未收口 / 已不在跑），真身是 readers._LOOP_STATES（D9 的 LOOP_STATE_RUNNING / INACTIVE / STALE）；加一档时页面这句与 live_face 的三个读数要一起变。"
+      "why": "四档 = 未收尾循环的四档（仍在跑 / 未收口 / 已不在跑 / 判不了），真身是 readers._LOOP_STATES（D9 的 LOOP_STATE_RUNNING / INACTIVE / STALE + 2026-12-11 的 UNKNOWN）；加一档时页面这句与 live_face 的四个读数要一起变。"
     }
   ]
 }

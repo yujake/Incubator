@@ -5833,8 +5833,8 @@ def budget_face(root: str | Path) -> dict[str, Any]:
 
 
 # ====================================================================== 8 在飞
-def _tasks_running_of(root: Path) -> tuple[int | None, str, str]:
-    """`tasks` 台账里 `status == "running"` 的行数 + 三态 + 原因。
+def _tasks_running_of(root: Path) -> tuple[int | None, str, str, set[str]]:
+    """`tasks` 台账里 `status == "running"` 的行数 + 三态 + 原因 + 这些行的编号。
 
     为什么只数 `running`（不数 `pending`）：业主的口径逐字是
     「在飞（tasks 里 running）」；`pending` 是「未收口的活」（`Roster.tsx` 已经把它
@@ -5845,12 +5845,18 @@ def _tasks_running_of(root: Path) -> tuple[int | None, str, str]:
     这一格只少了"挂机（parked）不算在飞"那一层细分，所以页面把它逐字标成
     「tasks 里 running」，不与名册卡上那个 `flying` 混用同一个名字。
 
-    返回 `(行数, tri, 原因)`（READFIX-D-2：改前只回 `(None, 原因)`，调用方于是
+    2026-12-11（权威口）：这一格是派生读数 —— 「在飞」的权威读数是
+    `live_face.answer` 与逐行 `loop_state`（宿主进程面 + 会话面）。台账行数可以
+    大于"真在跑"的条数（宿主进程已退出而 `tasks` 行没落终态），两处不一致时由
+    `live_face.conflicts` 点名、以权威口为准。返回编号是为了那一条对账：
+    同一份 `tasks` 表只读一次，不为了对账再读第二遍。
+
+    返回 `(行数, tri, 原因, 编号集合)`（READFIX-D-2：改前只回 `(None, 原因)`，调用方于是
     分不清"台账坏了"与"还没写过"，而两种都只能靠 `reason` 那一句兜底 —— 面级
     `tri` 仍是 computed）：
-    - 台账读不出来 ⇒ `(None, "unreadable", 原因)`（"没查成"，不是 0）；
-    - 台账不在盘上（还没写过）⇒ `(None, "not_applicable", 原因)`（也不是 0）；
-    - 读到了 ⇒ `(真数字, "computed", "")`。
+    - 台账读不出来 ⇒ `(None, "unreadable", 原因, set())`（"没查成"，不是 0）；
+    - 台账不在盘上（还没写过）⇒ `(None, "not_applicable", 原因, set())`（也不是 0）；
+    - 读到了 ⇒ `(真数字, "computed", "", 编号集合)`。
     """
     from ..store import Store
 
@@ -5859,25 +5865,81 @@ def _tasks_running_of(root: Path) -> tuple[int | None, str, str]:
     except Exception as exc:  # noqa: BLE001 - 读不到就是没查成，不折成 0
         return None, TRI_UNREADABLE, (
             f"tasks 台账读不出来（「在飞」那一格记「没查成」，不记 0）："
-            f"{type(exc).__name__}: {exc}")
+            f"{type(exc).__name__}: {exc}"), set()
     if tri == TRI_NOT_APPLICABLE:
         return None, TRI_NOT_APPLICABLE, (
-            "tasks 台账不在盘上（还没写过；「在飞」那一格是「读不到」，不是 0）")
-    return (sum(1 for row in rows if str(row.get("status") or "") == "running"),
-            TRI_COMPUTED, "")
+            "tasks 台账不在盘上（还没写过；「在飞」那一格是「读不到」，不是 0）"), set()
+    running_rows = [row for row in rows if str(row.get("status") or "") == "running"]
+    return (len(running_rows), TRI_COMPUTED, "",
+            {str(row.get("task_id") or "") for row in running_rows
+             if str(row.get("task_id") or "")})
 
 
-#: 一条未收尾循环的三档（D9，2026-12-10）。`stale_loop` 那一格只回答"死没死"，
-#: 回答不了"这一趟还在不在跑" —— 宿主 pid 活着只证明宿主还在，不证明这一趟还有活动。
+#: 一条未收尾循环的三档（D9，2026-12-10）+ 一档「判不了」（2026-12-11）。
+#: `stale_loop` 那一格只回答"死没死"，回答不了"这一趟还在不在跑" —— 宿主 pid 活着
+#: 只证明宿主还在，不证明这一趟还有活动。
 LOOP_STATE_RUNNING = "running"      # 宿主活着且这一趟还有步落痕（在租约内）
 LOOP_STATE_INACTIVE = "inactive"    # 宿主活着、但这一趟已无活动（D9 的「未收口」）
 LOOP_STATE_STALE = "stale"          # 登记着、宿主全都不在了（只有这一档说"已不在跑"）
+#: 宿主登记读不成、会话又读不成（顶趟收没收尾判不了）⇒ 这一行既不说是活、也不说死了。
+LOOP_STATE_UNKNOWN = "unknown"
 
-#: 上面三档的名单（阅读顺序：仍在跑 → 未收口 → 已不在跑）。它是页面那句
-#: 「这三档由读数层分开给」（`ui/src/pages/Live.tsx`）数的那个数 —— 这一句的期望值
+#: 上面四档的名单（阅读顺序：仍在跑 → 未收口 → 已不在跑 → 判不了）。它是页面那句
+#: 「这四档由读数层分开给」（`ui/src/pages/Live.tsx`）数的那个数 —— 这一句的期望值
 #: 由 `tests/fixtures/page_number_claims.json` 现算 `len` 得；加/删一档要同时改这里
 #: 与那一句（否则页面还印旧数）。
-_LOOP_STATES: tuple[str, ...] = (LOOP_STATE_RUNNING, LOOP_STATE_INACTIVE, LOOP_STATE_STALE)
+_LOOP_STATES: tuple[str, ...] = (LOOP_STATE_RUNNING, LOOP_STATE_INACTIVE,
+                                 LOOP_STATE_STALE, LOOP_STATE_UNKNOWN)
+
+#: 「在飞」这一面的一句话口径（`live_face.loop_note` 逐字用它）。
+_LOOP_NOTE = ("「在飞」的判据是登记里那个宿主 pid 还活不活（`runs/*.pid` + 探活）；"
+              "每行的 `heartbeat_age_sec` 只回答「多久没动静」"
+              "（`out/steps/<task_id>.jsonl` 的 mtime 距今秒数），"
+              "租约不拿来说「进程已退出」。D9（2026-12-10）：宿主 pid 活着只证明"
+              "宿主还在，反推不出「这一趟还在跑」—— 所以心跳超过租约的行单列"
+              "「未收口（进程在但这一趟已无活动）」，它与「疑似停滞」不是同一档："
+              "后者是名册上当前 bind 的那一趟仍挂在 running 行上（活循环），"
+              "前者只是记账债。")
+
+
+def _inflight_conflicts(running: Sequence[Mapping[str, Any]], *,
+                        ledger_running_ids: set[str], tasks_running: Any,
+                        tasks_tri: str, loops_ok: bool, answer: str,
+                        ) -> list[dict[str, Any]]:
+    """台账口径与进程口径对不上的地方（逐条点名；空 = 一致）。
+
+    权威口是 `answer` + 每行 `loop_state`（宿主进程面 + 会话面）；`tasks_running`
+    （台账 status=running 的行数）是派生读数。两个口不一致时权威口赢，这里只负责
+    把不一致写成可读的 `conflicts`（面级一条 + 逐行一条）。
+    """
+    out: list[dict[str, Any]] = []
+    if (loops_ok and tasks_tri == TRI_COMPUTED and answer == "没有"
+            and tasks_running):
+        out.append({
+            "kind": "ledger_running_without_host",
+            "tasks_running": int(tasks_running),
+            "answer": answer,
+            "authority": "loop_state（宿主进程面 + 会话面）",
+            "why": (f"台账里还有 {int(tasks_running)} 行 status=running（名册按 "
+                    "`conductor.agent_state` 会把它们读成 flying），而这一面的权威读数"
+                    "说没有活着的宿主进程、这些循环也已不在跑 ⇒ 以权威口为准；"
+                    "台账行没落终态是记账债，不是「有人在跑」"),
+            "ledger_task_ids": sorted(ledger_running_ids)})
+    for row in running:
+        tid = str(row.get("task_id") or "")
+        if (row.get("loop_state") == LOOP_STATE_STALE and tid
+                and tid in ledger_running_ids):
+            out.append({
+                "kind": "ledger_status_running_loop_stale",
+                "task_id": tid,
+                "sid": str(row.get("sid") or ""),
+                "ledger_status": "running",
+                "loop_state": LOOP_STATE_STALE,
+                "authority": "loop_state",
+                "why": ("台账那一行仍然是 running（名册若要派 state 会读成 flying），"
+                        "而宿主进程面说这一趟已不在跑（loop_state=stale）—— 以 "
+                        "loop_state 为准；要么补收尾，要么把台账行落终态")})
+    return out
 
 
 def _stale_loops_of(root: Path,
@@ -5904,14 +5966,16 @@ def _stale_loops_of(root: Path,
     还没有第一拍）。租约（默认 600 秒）不作"进程已退出"的判据；它判的是
     `loop_state` 的第二档 `inactive`（D9：宿主活着 + 这一趟已无活动 ⇒ 未收口，记账债）。
 
-    读不出来 ⇒ `stale_loop=False` 并把原因带回（保守方向：不替它宣布"死了" ——
-    读不到只说"判不了"，不许折成"不是活着"）。返回 `(问题, 说明)`。
+    读不出来 ⇒ `stale_loop=None`（第三态：判不了）并把原因带回 —— 保守方向：
+    不替它宣布"死了"，也不许把"判不了"折成"不是死的"（改前正是后者：`bad` 与读盘
+    异常都直接填 `False`，页面看到的是一个布尔读数）。返回 `(问题, 说明)`。
     """
     from .. import stopctl as SC
 
     problems: list[str] = []
     notes: list[str] = []
-    stale_by_sid: dict[str, bool] = {}
+    #: `sid -> True / False / None`（`None` = 判不了：没有登记可看、会话也读不成）。
+    stale_by_sid: dict[str, bool | None] = {}
     host_by_sid: dict[str, dict[str, Any]] = {}
     for row in running:
         sid = str(row.get("sid") or "")
@@ -5937,9 +6001,11 @@ def _stale_loops_of(root: Path,
         try:
             events, bad = SS.read_session(root, sid=sid)
             if bad:
+                # 三态：会话有坏行 ⇒ 顶趟有没有收尾判不了。`stale_loop` 留 None，
+                # 不许折成 False（"判不了"与"确实不是死的"同值就是三态折平）。
                 notes.append(f"{sid} 的会话有坏行 ⇒ 顶趟有没有收尾判不了"
                              "（这些行留在「未收尾」，不替它们宣布死亡）")
-                stale_by_sid[sid] = False
+                stale_by_sid[sid] = None
             else:
                 stale_by_sid[sid] = bool(_state.top_run_closed(
                     SS.runs_in_session(events, sid=sid)))
@@ -5947,9 +6013,9 @@ def _stale_loops_of(root: Path,
                     notes.append(f"会话 {sid}：没有宿主进程登记可看，退回会话面 —— "
                                  "顶趟已收尾 ⇒ 这些行不是在飞")
         except Exception as exc:  # noqa: BLE001
-            stale_by_sid[sid] = False
+            stale_by_sid[sid] = None
             problems.append(f"判 {sid} 的顶趟有没有收尾时读盘失败："
-                            f"{type(exc).__name__}: {exc}")
+                            f"{type(exc).__name__}: {exc} ⇒ 这一格判不了（stale_loop=null）")
     #: 循环锁租约：判"这一趟已无活动"的阈值（与 `stopctl._lease_problem` 同一个数）。
     lease = float(SC.loop_lease_sec())
     inactive = 0
@@ -5957,7 +6023,7 @@ def _stale_loops_of(root: Path,
         sid = str(row.get("sid") or "")
         role = str(row.get("role") or "")
         host = host_by_sid.get(sid) or {}
-        row["stale_loop"] = bool(stale_by_sid.get(sid, False))
+        row["stale_loop"] = stale_by_sid.get(sid)
         row["host_alive"] = host.get("alive")
         row["host_pid"] = int((host.get("by_role") or {}).get(role)
                               or (host.get("pids") or [0])[0] or 0)
@@ -5973,7 +6039,11 @@ def _stale_loops_of(root: Path,
         # - 其余 ⇒ running（这一趟在写步落痕）。
         # 心跳 `None`（还没有第一拍）不判 inactive：起跑那一瞬本来就没有落痕。
         age = row.get("heartbeat_age_sec")
-        if row["stale_loop"]:
+        if row["stale_loop"] is None:
+            # 兜底那一档也判不了（登记没有 / 读不成，会话又读不成）：这三档都不许
+            # 硬塞。`stale_loop=None` 与 `loop_state=unknown` 是同一件事的两个出口。
+            row["loop_state"] = LOOP_STATE_UNKNOWN
+        elif row["stale_loop"]:
             row["loop_state"] = LOOP_STATE_STALE
         elif (row["host_alive"] is True and isinstance(age, (int, float))
               and not isinstance(age, bool) and float(age) > lease):
@@ -6006,11 +6076,21 @@ def live_face(root: str | Path) -> dict[str, Any]:
     - `unclosed_loops`：「未收尾的循环总数」 = `unclosed_running + unclosed_stale`
       （READFIX-A：改前它只数 `running`，把 `stopctl.running_loops().stale_rows`
       整批丢掉 ⇒ 真机 17 个 start − 10 个 end = 7 条未收尾，端点却回 0）；
-    - `unclosed_running` / `unclosed_inactive` / `unclosed_stale`：总数拆成三档 ——
-      第一档"仍在跑"（`running` 且 `stale_loop=false` 且这一趟还有租约内的步落痕），
-      第二档"未收口（进程在但这一趟已无活动）"（宿主 pid 活着、心跳超租约：它是记账债，
-      不是"已不在跑"，也不是名册那枚「疑似停滞」），第三档"已经不在跑"（宿主进程已死、
-      或顶趟已收尾的循环记录）。三档分开，页面才不必用一句话既说"没在跑"又说"没这回事"。
+    - `unclosed_running` / `unclosed_inactive` / `unclosed_stale` / `unclosed_unknown`：
+      总数拆成四档 —— 第一档"仍在跑"（`running` 且 `stale_loop=false` 且这一趟还有租约内的
+      步落痕），第二档"未收口（进程在但这一趟已无活动）"（宿主 pid 活着、心跳超租约：它是
+      记账债，不是"已不在跑"，也不是名册那枚「疑似停滞」），第三档"已经不在跑"（宿主进程
+      已死、或顶趟已收尾的循环记录），第四档"判不了"（宿主登记读不成、会话也读不成）。
+      四档分开，页面才不必用一句话既说"没在跑"又说"没这回事"。
+
+    ## 权威口与矛盾读数（2026-12-11，读数审计 ①）
+
+    这一面「在飞」的权威读数是 `answer` + 每行 `loop_state`（宿主 pid 探活 + 会话面）；
+    `tasks_running` 只数台账行，是派生读数。两个口不一致时权威口赢，并把不一致写进
+    `conflicts`（逐条点名 task_id / 两个口各说什么）—— 改前页面会同时印
+    「在飞（tasks 里 running）= N」与「结论：没有」，却没有任何一格解释它们为什么能
+    同时成立。同一类矛盾的另一半在名册面：`roster_face` 的 `state` 是从 `tasks.status`
+    派生的（见那一格新加的 `state_basis`），与这里的 `loop_state` 冲突时以这里为准。
 
     每一行还带一格 `stale_loop`（判据同 `webui.state.mark_stale_loops`）：顶趟已收尾
     ⇒ `true`，页面据此在行尾写"宿主进程已退出/被叫停，不是活着"。`stale_rows` 整栏
@@ -6093,13 +6173,14 @@ def live_face(root: str | Path) -> dict[str, Any]:
                      "`stopctl.register_pid` 登记的是父进程自己，同一趟 run 里的角色都在"
                      "同一个 `python -m agentflow` 进程里跑 ⇒ 同一个号出现在多行不代表它们"
                      "是同一个代理，也不代表每一行是独立进程。判「谁在跑」看 role + sid。")
-    tasks_running, tasks_tri, tasks_note = _tasks_running_of(root_p)
+    tasks_running, tasks_tri, tasks_note, ledger_running_ids = _tasks_running_of(root_p)
     if tasks_note:
         notes.append(tasks_note)
     if tasks_tri == TRI_UNREADABLE:
         problems.append(tasks_note)
-    # 未收尾循环拆三档（D9，2026-12-10）：仍在跑 / 未收口（进程在但这一趟已无活动）
-    # / 已不在跑。改前只有两档，于是"宿主 pid 活着、而这一趟早没活动"被读成"仍在跑"。
+    # 未收尾循环拆四档（D9，2026-12-10；2026-12-11 补第四档）：仍在跑 / 未收口
+    # （进程在但这一趟已无活动）/ 已不在跑 / 判不了。改前只有两档，于是
+    # "宿主 pid 活着、而这一趟早没活动"被读成"仍在跑"；"判不了"又被折成"不是死的"。
     unclosed_running = (sum(1 for row in running
                             if row.get("loop_state") == LOOP_STATE_RUNNING)
                         if loops_ok else None)
@@ -6109,37 +6190,50 @@ def live_face(root: str | Path) -> dict[str, Any]:
     unclosed_stale = (sum(1 for row in running
                           if row.get("loop_state") == LOOP_STATE_STALE)
                       + len(stale_rows)) if loops_ok else None
-    unclosed_total = ((unclosed_running + unclosed_inactive + unclosed_stale)
+    unclosed_unknown = (sum(1 for row in running
+                            if row.get("loop_state") == LOOP_STATE_UNKNOWN)
+                        if loops_ok else None)
+    unclosed_total = ((unclosed_running + unclosed_inactive + unclosed_stale
+                       + unclosed_unknown)
                       if (unclosed_running is not None and unclosed_stale is not None
-                          and unclosed_inactive is not None)
+                          and unclosed_inactive is not None
+                          and unclosed_unknown is not None)
                       else None)
     answer = str(loops.get("answer") or "")
     if (answer == "有" and running and not live_rows
-            and all(row.get("stale_loop") for row in running)):
+            and all(row.get("stale_loop") is True for row in running)):
         # 只有"没收到 end"的循环记录、且没有活进程 ⇒ 那不是"有人在跑"。
         # 纪律：不许把"没收到 end"说成"还在跑"（82 那 2 行就是这一档）。
+        # `stale_loop is True` 才进这一档：`None`（判不了）不许被顺手折成"已不在跑"。
         answer = "没有"
         notes.append("没有活着的宿主进程；循环表里的行都是未收尾的循环记录"
                      "⇒ 「有/没有」读成「没有」")
+    # ---- 权威口与矛盾读数（2026-12-11，读数审计 ①）：判据在 `_inflight_conflicts`。
+    conflicts = _inflight_conflicts(
+        running, ledger_running_ids=ledger_running_ids, tasks_running=tasks_running,
+        tasks_tri=tasks_tri, loops_ok=loops_ok, answer=answer)
+
     # 租约（`AGENTFLOW_LOOP_LEASE_SEC`，缺省 600 秒）在这一面只作"多久没动静"的
     # 辅助读数：它回答的是"最近一拍是多久以前"，不回答"进程还在不在"。
     # 2026-12-10 真机：pid 活着、每个 task 的心跳都在几十秒到几分钟内，而旧读数
     # 却把整段判成"宿主进程已退出" —— 那两件事混成一句就是假读数。
-    lease_sec = float(SC.loop_lease_sec())
-    loop_note = ("「在飞」的判据是登记里那个宿主 pid 还活不活（`runs/*.pid` + 探活）；"
-                 "每行的 `heartbeat_age_sec` 只回答「多久没动静」"
-                 "（`out/steps/<task_id>.jsonl` 的 mtime 距今秒数），"
-                 "租约不拿来说「进程已退出」。D9（2026-12-10）：宿主 pid 活着只证明"
-                 "宿主还在，反推不出「这一趟还在跑」—— 所以心跳超过租约的行单列"
-                 "「未收口（进程在但这一趟已无活动）」，它与「疑似停滞」不是同一档："
-                 "后者是名册上当前 bind 的那一趟仍挂在 running 行上（活循环），"
-                 "前者只是记账债。")
     return {
         "tri": TRI_UNREADABLE if problems else TRI_COMPUTED,
         "reason": "；".join(problems + notes),
         "root": str(root_p),
         "answer": answer,
         "tasks_running": tasks_running,
+        # 派生读数（2026-12-11）：这一格是台账行数，不是「在飞」的权威口 ——
+        # 权威口是本面的 `answer` + 每行 `loop_state`；两处不一致时看 `conflicts`。
+        "tasks_running_basis": ("派生读数：tasks 台账里 status=running 的行数；"
+                                "「在飞」的权威读数是 answer + 每行 loop_state"
+                                "（宿主 pid 探活 + 会话面）"),
+        "inflight_authority": ("stopctl.running_loops 的 answer + 行上的 loop_state"
+                              "（宿主 pid 探活 + 会话面）；台账行数只是派生读数"),
+        #: 台账口径与进程口径对不上的地方（逐条点名；空 = 一致）。
+        "conflicts": conflicts,
+        #: 面级：有没有冲突（`conflicts` 非空）。它不是"读失败"，是"两个口在打架"。
+        "conflict": bool(conflicts),
         # 面级 tri 之外另给这一格的三态（READFIX-D-2）：tasks.json 坏 ⇒ face=unreadable；
         # 还没写过 ⇒ face 仍 computed，但这一格是 `not_applicable` + `tasks_running_why`。
         "tasks_running_tri": tasks_tri,
@@ -6148,6 +6242,8 @@ def live_face(root: str | Path) -> dict[str, Any]:
         "unclosed_running": unclosed_running,
         "unclosed_inactive": unclosed_inactive,
         "unclosed_stale": unclosed_stale,
+        # 第四档（2026-12-11）：判不了。它不是 0 —— `None` 只出现在 `loops_ok=False`。
+        "unclosed_unknown": unclosed_unknown,
         "unclosed_loops_tri": TRI_COMPUTED if loops_ok else TRI_UNREADABLE,
         "unclosed_loops_why": ("" if loops_ok else
                                "stopctl.running_loops 读不出来 ⇒ 未收尾循环记「没查成」，不记 0"),
@@ -6155,8 +6251,8 @@ def live_face(root: str | Path) -> dict[str, Any]:
         "stale_rows": stale_rows,
         "live": live_rows,
         "live_note": live_note,
-        "lease_sec": lease_sec,
-        "loop_note": loop_note,
+        "lease_sec": float(SC.loop_lease_sec()),
+        "loop_note": _LOOP_NOTE,
         "unreadable_sessions": list(loops.get("unreadable_sessions") or []),
         "switch": switch,
         "switch_present": bool(switch.get("present") or switch.get("path")),
@@ -7949,6 +8045,9 @@ ROSTER_RUN_ADDRESS = "address"      # 当前 bind 的地址（最近一次接的
 ROSTER_RUN_CODE = "code"            # 实例级绝对编码（出生号）
 ROSTER_RUN_NODE_KEY = "node_key"    # 节点键（出生号读不到时的退化键）
 ROSTER_RUN_TASK_LIST = "task_list"  # tasks 里最后一件台账里有的（老盘 / 半份登记）
+#: 「这一趟」不在本节点接过的活里（回退那一档）。2026-12-11 起这是显式取值：
+#: 改前回退时 `run_source` 仍写 address / code，读的人看不出 status 是从别的活取的。
+ROSTER_RUN_FALLBACK = "fallback"
 
 
 def _roster_this_run(task_ids: Sequence[str], *, code: str, address: str,
@@ -7979,9 +8078,11 @@ def _roster_current_reading(task_readings: Sequence[dict[str, Any]],
     """「这一趟」那条任务读数（找不到 ⇒ 退回按落盘序最后一条；空表 ⇒ `{}`）。
 
     单独成函数是为了它只有一处：`status` 与 `state` 必须说同一件活（D3）。
-    找不到「这一趟」的读数时退回最后一条，是为了老盘 / 半份登记里
-    `address` 指向一件名册 `tasks[]` 里还没有的行 —— 那一档宁可显示一条
-    可核的旧读数，也不显示一个空 status（空串会被读成"没有这一档"）。
+
+    2026-12-11（读数审计 ③-4）：回退那一条只给"拿它当显示用"的时候用，调用方必须
+    另判「这一趟」是否真的在 `task_readings` 里 —— 否则 `status` 会取到另一件活的
+    状态，与按 `run_id` 取的 `state` 各说一件事。`roster_face` 现在先算
+    `run_matched`；没命中时 `run_source="fallback"`、`status` 留空、`run_fallback=true`。
     """
     for reading in task_readings:
         if str(reading.get("task_id") or "") == run_id:
@@ -8848,6 +8949,14 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
         run_id, run_source = _roster_this_run(
             task_ids, code=code, address=address, node_key=tid, known=tasks_by_tid)
         current = _roster_current_reading(task_readings, run_id)
+        # 「这一趟」是不是真的落在本节点接过的活里（2026-12-11，读数审计 ③-4）：
+        # `_roster_current_reading` 的兜底只给显示用；status 不许从别的活取。
+        run_matched = any(str(reading.get("task_id") or "") == run_id
+                          for reading in task_readings)
+        run_fallback = bool(run_id) and not run_matched
+        run_source_detail = run_source
+        if run_fallback:
+            run_source = ROSTER_RUN_FALLBACK
         live = _roster_open_count(task_ids, agents=tasks_by_tid, items=board_by_tid)
         kids = [k for k in (children_of.get(tid) or []) if k]
         # 这个节点名下的台账子：节点键本身那一行（顶趟 / 名册项的建项那件活）的
@@ -8981,14 +9090,27 @@ def roster_face(root: str | Path, *, limit: int = ROSTER_NODES_MAX,
             "brief_source": str(row.get("brief_source") or ""),
             "surface": str(row.get("surface") or ""),
             # 「这一趟」是谁（D3）：当前 bind 的地址优先（`_roster_this_run` 的优先级）。
-            # `run_source` 如实写这一格是从哪一档算出来的（地址读不到时读的人要知道）。
+            # `run_source` 如实写这一格是从哪一档算出来的（地址读不到时读的人要知道）；
+            # 2026-12-11 起「这一趟」不在本节点接过的活里时它是 `fallback`，
+            # 原档位写到 `run_source_detail`，并带 `run_fallback=true`。
             "run_task_id": run_id,
             "run_source": run_source,
-            "status": str(current.get("status") or ""),
+            "run_source_detail": run_source_detail,
+            "run_fallback": run_fallback,
+            # status 只取「这一趟」那一行；回退时留空（空串 = 这一格没有读数，
+            # 不是"状态是空"）—— 不许拿另一件活的 done/failed 顶。
+            "status": (str(current.get("status") or "") if run_matched else ""),
+            "status_reason": ("" if run_matched else
+                              "「这一趟」不在本节点接过的活里 ⇒ status 不拿别的活顶（判不了）"),
             # 三态（`conductor.agent_state` 是唯一实现）+ 那一句"为什么是这一档"。
             # 2026-12-10 起按「这一趟」取：`state` 与 `status` 说的是同一件活。
+            # 2026-12-11：这一格是派生读数（源头是 tasks.status）——「在飞」的权威读数
+            # 是 `/api/live` 的 `answer` + 每行 `loop_state`；两处不一致时看那里的
+            # `conflicts`，不以本格为准。
             "state": state,
             "state_reason": state_reason,
+            "state_basis": ("派生读数：tasks.status（conductor.agent_state 的口径）；"
+                            "「在飞」的权威读数是 /api/live 的 answer + loop_state"),
             # 疑似停滞（业主第二条）：`state` 仍是 flying；这一格只是
             # "这一趟的最后活动离现在多久"，页面上画在徽标旁边。`stalled_sec` 是
             # `number | null`（null = 这一格没读到，不是 0）。
@@ -9466,6 +9588,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # （与名册三态同源），「未收尾的循环」数的是会话面 start/end 配对（含 stale_rows）。
       # 读不到 / 还没写过 ⇒ `null`（不是 0）。
       ("tasks_running", "number | null"),
+      # 2026-12-11（读数审计 ①）：`tasks_running` 是派生读数；「在飞」的权威读数是
+      # `answer` + 每行 `loop_state`。两个口不一致时 `conflicts` 逐条点名、权威口赢。
+      ("tasks_running_basis", "string"), ("inflight_authority", "string"),
+      ("conflicts", "Array<Record<string, unknown>>"), ("conflict", "boolean"),
       # READFIX-D-2：这一格自己带三态与原因（tasks.json 坏 ⇒ unreadable；还没写过
       # ⇒ not_applicable），不让面级 `tri=computed` 把"null"画成绿。
       ("tasks_running_tri", "Tri"), ("tasks_running_why", "string"),
@@ -9474,10 +9600,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # D9（2026-12-10）：拆成三档 —— 仍在跑 / 未收口（进程在但这一趟已无活动）/
       # 已不在跑。第二档只说"宿主 pid 活着、这一趟的步心跳超了租约"，不是"已退出"，
       # 也不是名册那一枚「疑似停滞」（那一枚是当前 bind 的那一趟仍挂在 running 行上）。
+      # 2026-12-11 补第四档 `unclosed_unknown`（宿主登记与会话都读不成 ⇒ 判不了）。
       ("unclosed_loops", "number | null"),
       ("unclosed_running", "number | null"),
       ("unclosed_inactive", "number | null"),
       ("unclosed_stale", "number | null"),
+      ("unclosed_unknown", "number | null"),
       ("unclosed_loops_tri", "Tri"), ("unclosed_loops_why", "string"),
       ("running", "LiveLoopRow[]"),
       # `stopctl.running_loops().stale_rows` 逐字透传（带 `why`），并标 `stale_loop=true`。
@@ -9509,7 +9637,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 不是活着的循环（页面据此写"宿主进程已退出/被叫停，不是活着"）。
       # 2026-12-10 起这一格先看宿主 pid：pid 活着 ⇒ 恒 false（没收到 end 只说明没收尾），
       # 只有"登记着、全都不在了"或"没有登记可看且顶趟已收尾"才判 true。
-      ("stale_loop", "boolean"),
+      # 2026-12-11：第三态 `null` = 判不了（登记读不成、会话也读不成）——
+      # 改前这一档折成 `false`（"判不了"与"不是死的"同值）。
+      ("stale_loop", "boolean | null"),
       # 这一行的宿主是谁（`stopctl.host_liveness`）：`host_pid` 是那个进程号
       # （`0` = 没有活着的登记），`host_alive` 是三态（`null` = 判不了），
       # `heartbeat_age_sec` 是"多久没动静"（`out/steps/<task_id>.jsonl` 的 mtime
@@ -9517,8 +9647,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("host_pid", "number"), ("host_alive", "boolean | null"),
       ("heartbeat_age_sec", "number | null"),
       # D9（2026-12-10）：这一行是哪一档 —— `running`（宿主活着且这一趟还有步落痕）/
-      # `inactive`（宿主活着、这一趟已无活动：未收口，记账债）/ `stale`（已不在跑）。
-      # `stale_loop` 是布尔旧格（死没死），`loop_state` 才是三态。
+      # `inactive`（宿主活着、这一趟已无活动：未收口，记账债）/ `stale`（已不在跑）/
+      # `unknown`（判不了，2026-12-11 补）。`stale_loop` 是死没死那一轴，
+      # `loop_state` 才是四档。
       ("loop_state", "string"),
       # 为什么判成不在跑（`stopctl.stale_rows[].why`；running 行没有这一格）。
       ("why?", "string"))),
@@ -10128,10 +10259,16 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 改前 status 取 `tasks[-1]`、state 取"最活跃的那一件"，于是同一节点会同时印
       # `state=flying` 与 `status=done`。
       ("run_task_id", "string"), ("run_source", "string"),
-      ("status", "string"), ("task_found", "boolean"),
+      # 2026-12-11（读数审计 ③-4）：`run_source` 为 `fallback` 表示「这一趟」不在
+      # 本节点接过的活里；`run_source_detail` 记它原本从哪一档算出来，
+      # `status` 只取这一趟那一行（回退时留空），`status_reason` 说为什么留空。
+      ("run_source_detail", "string"), ("run_fallback", "boolean"),
+      ("status", "string"), ("status_reason", "string"), ("task_found", "boolean"),
       # 三态（在飞 / 待机 / 静默 / 未读到）与"为什么是这一档"的那一句人话。
       # 判定只有 `conductor.agent_state` 一处；`state_reason` 在 `unknown` 时必有。
-      ("state", "string"), ("state_reason", "string"),
+      # 2026-12-11：`state` 是派生读数（源头 `tasks.status`），`state_basis` 写出这
+      # 一句与权威口（`/api/live` 的 `answer` + `loop_state`）。
+      ("state", "string"), ("state_reason", "string"), ("state_basis", "string"),
       # 疑似停滞（业主第二条）：只按「这一趟」判，秒数从它的最后活动起算 ——
       # 最后活动取 max(最后一条 step, 最后一条 llm_call)。`stalled_sec` 是
       # `number | null`（null = 没读到，不是 0）；`last_activity_kind` 说最后活动是
@@ -10883,7 +11020,8 @@ def _roster_from_tasks(root_p: Path) -> dict[str, Any]:
             "brief": "", "brief_source": "", "surface": "",
             # 台账兜底档的节点就是一行：这一趟 = 这一行（D3 同一格，形状必须一致）。
             "run_task_id": tid, "run_source": ROSTER_RUN_NODE_KEY,
-            "status": status, "task_found": True,
+            "run_source_detail": ROSTER_RUN_NODE_KEY, "run_fallback": False,
+            "status": status, "status_reason": "", "task_found": True,
             # 与名册那一侧同一条口径（`boardrows.row_is_open`）：板项按 item_state、
             # 代理行按 status。这一档的 `agents` 已经滤掉板项行，所以结果与旧写法相同，
             # 但"读的是哪个口径"只有一个答案。
@@ -10891,6 +11029,8 @@ def _roster_from_tasks(root_p: Path) -> dict[str, Any]:
             # 三态（判定在 `conductor.agent_state`）：这一档每个节点就是台账那一行。
             "state": str((three.get(tid) or {}).get("state") or AGENT_STATE_UNKNOWN),
             "state_reason": str((three.get(tid) or {}).get("reason") or ""),
+            "state_basis": ("派生读数：tasks.status（conductor.agent_state 的口径）；"
+                            "「在飞」的权威读数是 /api/live 的 answer + loop_state"),
             # 台账兜底档不判停滞（没有名册项、也就没有"这一趟"的第二件活可对；
             # 这三格与名册档同形状：空 / None = 这一档没读，不是 0）。
             "stalled": False, "stalled_sec": None, "stalled_reason": "",
