@@ -156,7 +156,7 @@ def report_fix_list(root: str | Path, *, statement_id: str,
     except (TypeError, ValueError):
         no = 1
     try:
-        rows, bad = list_verifications(root, statement_id=sid, limit=None)
+        rows, bad = verifications.list_verifications(root, statement_id=sid, limit=None)
     except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是"没有待改项"
         out["why"] = f"台账读不成（{type(exc).__name__}: {exc}）⇒ 没查成"
         return out
@@ -499,7 +499,7 @@ def statement_scope_gate(root: Any, *, statement_id: Any, store: Any = None,
         out.update(checked=True, why="没有命题号 ⇒ 没有可比的判定（未在册那一支不设这道闸）")
         return out
     try:
-        rows, bad = list_verifications(root, statement_id=sid, limit=None)
+        rows, bad = verifications.list_verifications(root, statement_id=sid, limit=None)
     except Exception as exc:  # noqa: BLE001 —— 读不成 = 没查成（下面按 fail-closed 挡）
         out.update(why=f"V 的台账读不出来（{type(exc).__name__}: {exc}）⇒ 没查成",
                    refused=REFUSED_SCOPE_LEDGER, blocked=True)

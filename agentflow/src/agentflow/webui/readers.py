@@ -3371,7 +3371,7 @@ def evidence_chain(root: str | Path, store: Any = None, *,
     还是全字段读模型 —— 分页与投影都只是「调用方显式开口」才发生的事。
     """
     from ..store import Store
-    from ..verifications import list_verifications
+    from .. import verifications as _V
 
     root_p = Path(str(root))
     out: dict[str, Any] = {"reason": "", "store_problems": []}
@@ -3392,7 +3392,7 @@ def evidence_chain(root: str | Path, store: Any = None, *,
         if tri == TRI_NOT_APPLICABLE:
             absent.append(key)
     try:
-        proofs, bad = list_verifications(root_p, limit=None)
+        proofs, bad = _V.list_verifications(root_p, limit=None)
         out["verifications"] = proofs
         out["verifications_tri"] = _verifications_tri(root_p, proofs, bad)
         out["store_problems"].extend(bad)
@@ -3497,10 +3497,10 @@ def _column_source(root_p: Path, store: Any,
             return [], TRI_UNREADABLE, [f"{table} 读不出来：{type(exc).__name__}: {exc}"]
         return list(rows), tri, []
     if key == "verifications":
-        from ..verifications import list_verifications
+        from .. import verifications as _V
 
         try:
-            proofs, bad = list_verifications(root_p, limit=None)
+            proofs, bad = _V.list_verifications(root_p, limit=None)
         except Exception as exc:  # noqa: BLE001
             return [], TRI_UNREADABLE, [
                 f"verifications.list_verifications 读不出来：{type(exc).__name__}: {exc}"]
@@ -3645,7 +3645,14 @@ def evidence_column_with_deadline(root: str | Path, table: str, *,
             box["error"] = exc
 
     started = time.perf_counter()
-    worker = threading.Thread(target=work, name=f"evidence-column-{table}", daemon=True)
+    # 执行上下文跟着进线程（G8）：读口本身没副作用，但它读的是"这一趟"的工作区与
+    # 归属读数 —— 线程里若丢了 `calling_as` / 台账号，读到的归属就是空的那一份。
+    # 与 `conductor` / `scheduler` 起线程的地方同一条纪律：`copy_context()` 再 `run`。
+    from contextvars import copy_context
+
+    ctx = copy_context()
+    worker = threading.Thread(target=ctx.run, args=(work,),
+                              name=f"evidence-column-{table}", daemon=True)
     worker.start()
     worker.join(budget)
     if worker.is_alive():

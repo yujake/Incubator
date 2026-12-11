@@ -55,10 +55,11 @@ def selftest() -> int:
     checks.append((f"连续 {verifications.SIGN_STREAK_NEED} 次成立才签第 3 位",
                    holds["streak"] >= verifications.SIGN_STREAK_NEED
                    and bit3_payload(ok_row, streak=holds).get("reviewed") is True))
-    checks.append(("追加式（四行）", len(list_verifications(root, limit=None)[0]) == 4))
+    checks.append(("追加式（四行）",
+                   len(verifications.list_verifications(root, limit=None)[0]) == 4))
     checks.append(("limit=0 是零条、limit=None 才是全量",
-                   list_verifications(root, limit=0)[0] == []
-                   and len(list_verifications(root, limit=None)[0]) == 4))
+                   verifications.list_verifications(root, limit=0)[0] == []
+                   and len(verifications.list_verifications(root, limit=None)[0]) == 4))
     try:
         parse_verdict("我不确定")
         unparsable = False

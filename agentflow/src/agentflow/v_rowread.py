@@ -183,7 +183,7 @@ def ledger_reading(root: str | Path, *, store: Any = None) -> dict[str, Any]:
         out["next_step"] = "派 V 走 `verify.verify_proof`（产物就是那个目录下的一行）"
         _ledger_table_state(out, store)
         return out
-    rows, bad = list_verifications(root_p, limit=None)
+    rows, bad = verifications.list_verifications(root_p, limit=None)
     out["checked"] = True
     out["file_names"] = sorted(p.name for p in base.glob("*.jsonl"))
     out["files"] = len(out["file_names"])
