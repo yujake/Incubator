@@ -334,21 +334,28 @@ def host_alive_of(root: str | Path, sid: str = "") -> bool | None:
 
 
 def mark_stale_loops(runs: Sequence[dict[str, Any]],
-                     *, host_alive: bool | None = None) -> Sequence[dict[str, Any]]:
-    """给每一趟补一格 `stale_loop`：先看宿主 pid，再看顶趟。
+                     *, host_alive: bool | None = None,
+                     session_readable: bool = True) -> Sequence[dict[str, Any]]:
+    """给每一趟补一格 `stale_loop`：先看宿主 pid，再看顶趟，读不成时留第三态。
 
     ## 这一格回答的是什么
 
     `end_index is None`（或 `end_ts` 为空）只说得清"这一段记录没收到 end"，
     说不出"它还在跑"，也说不出"写下它那台进程还在不在"。
 
-    ## 判据的顺序（2026-12-10 起）
+    ## 判据的顺序（2026-12-10 起；2026-12-11 补第三态）
 
-    | `host_alive` | `stale_loop` |
-    |---|---|
-    | `True`（登记的宿主 pid 还活着） | 一律 `False` —— 还在飞；没收到 end 只说明没收尾 |
-    | `False`（登记着、全都不在了） | 没收到 end 的那些 `True` —— 已退出 |
-    | `None`（没登记 / 登记读不成） | 退回会话面：顶趟已收尾 ⇒ `True`；顶趟还在跑 ⇒ `False` |
+    | `host_alive` | 会话面 | `stale_loop` |
+    |---|---|---|
+    | `True`（登记的宿主 pid 还活着） | 不看 | 一律 `False` —— 还在飞；没收到 end 只说明没收尾 |
+    | `False`（登记着、全都不在了） | 不看 | 没收到 end 的那些 `True` —— 已退出 |
+    | `None`（没登记 / 登记读不成） | 读得成 | 退回会话面：顶趟已收尾 ⇒ `True`；顶趟还在跑 ⇒ `False` |
+    | `None`（没登记 / 登记读不成） | 读不成 | 未收尾的那些 `None`（判不了）；已收尾的仍是 `False` |
+
+    第三态那一档与 `readers._stale_loops_of` 同一条口径：pid 那一格判不了、
+    会话面又有坏行 ⇒ 顶趟收没收尾也判不了。改前这里把"判不了"折成 `False`
+    （"确实不是死的"），页面看到的是一个确定的布尔读数 —— 那正是三态折平。
+    已收到 end 的行不受影响：它自己有 end，不依赖会话读没读成。
 
     第一格必须在前：真机 `projects/my-research-2`（2026-12-10 19:50 取数）里
     会话跑过两趟，最早那趟早在 16:03 收尾，而 pid 21348 一直活着、心跳每拍都在写
@@ -359,7 +366,7 @@ def mark_stale_loops(runs: Sequence[dict[str, Any]],
     子循环跑在父进程里（线程），它们没有各自的 pid 登记（`stopctl.running_loops`
     的注释写着同一件事）——没有 pid 可看时，"宿主还在不在"只能从顶趟读。
     纪律：不许把"没收到 end"说成"还在跑"（82 的定格数据），也不许把"判不了"
-    说成"已退出"（`None` 那一档仍按顶趟判，方向保守）。
+    说成"已退出"或"不是死的"（第三态就落在这里）。
 
     ## 为什么在这一层（读侧）加
 
@@ -370,6 +377,12 @@ def mark_stale_loops(runs: Sequence[dict[str, Any]],
     if host_alive is True:
         for run in runs:
             run["stale_loop"] = False
+        return runs
+    if host_alive is None and not session_readable:
+        # 三态：pid 那一格判不了、会话面也读不成 ⇒ 未收尾的那些行留 None。
+        # 已收尾的行自己有 end，仍然是 False（它不依赖会话读没读成）。
+        for run in runs:
+            run["stale_loop"] = (False if run.get("end_index") is not None else None)
         return runs
     closed = top_run_closed(runs) if host_alive is None else True
     for run in runs:
@@ -510,7 +523,9 @@ def _scan(session_root: Path, sid: str, events: Sequence[Mapping[str, Any]],
     # 判据顺序见 :func:`mark_stale_loops`：先看宿主 pid（`stopctl.host_liveness`），
     # 拿不到才退回"顶趟已收尾"。2026-12-10 真机的假读数就是缺了第一格：
     # 会话跑过两趟，最早那趟早已收尾，而宿主 pid 一直活着、心跳每拍都在写。
-    mark_stale_loops(runs, host_alive=host_alive_of(session_root, sid))
+    # `problems` 就是这一段会话的坏行说明：有坏行 ⇒ 会话面判不了（第三态）。
+    mark_stale_loops(runs, host_alive=host_alive_of(session_root, sid),
+                     session_readable=not problems)
     # ---- 把待答问题挂到「正在等它」的那一趟上
     for run in runs:
         hi = run["end_index"] if run["end_index"] is not None else len(events)
@@ -1283,7 +1298,8 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 「有 start 没 end」不等于「还在跑」（82 的定格数据）。这一格只说
       # "这一段记录没收到 end、而这一场会话的顶趟已经收尾" ⇒ 它是被打断后剩下的循环
       # 记录，不是活着的循环。顶趟还在跑时它恒为 false（那时它真的还在飞）。
-      ("stale_loop", "boolean"))),
+      # `null` = 判不了：拿不到宿主 pid、会话又有坏行 ⇒ 顶趟收没收尾也读不出来。
+      ("stale_loop", "boolean | null"))),
     ("OrphanRow",
      "snapshot() 的 `orphans[]` —— 轮次之外的一条零散事件（不许折成一趟运行）",
      (("sid", "string"), ("index", "number"), ("kind", "string"),

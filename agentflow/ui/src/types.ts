@@ -148,7 +148,7 @@ export interface RunRow {
   waiting: boolean;
   events_span: number;
   events_owned: number;
-  stale_loop: boolean;
+  stale_loop: boolean | null;
 }
 
 /** 出处：snapshot() 的 `orphans[]` —— 轮次之外的一条零散事件（不许折成一趟运行）。 */

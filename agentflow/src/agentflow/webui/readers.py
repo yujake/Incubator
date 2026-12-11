@@ -734,8 +734,10 @@ def run_view(root: str | Path, sid: str) -> dict[str, Any]:
     runs = SS.runs_in_session(events, sid=sid)
     # 未收尾的循环（82 的定格数据）：`sessions.runs_in_session` 是纯会话
     # 读数（盘上格式不动），`stale_loop` 由 `webui.state` 现算 —— 与 `/api/state` 的
-    # `runs[]` 同一个函数、同一套判据（先看宿主 pid，拿不到才退回"顶趟已收尾"）。
-    _state.mark_stale_loops(runs, host_alive=_state.host_alive_of(root_p, sid))
+    # `runs[]` 同一个函数、同一套判据（先看宿主 pid，拿不到才退回"顶趟已收尾"；
+    # 会话有坏行 ⇒ 判不了，第三态 `None`）。
+    _state.mark_stale_loops(runs, host_alive=_state.host_alive_of(root_p, sid),
+                            session_readable=not bad)
     rstatus, rtext = _read_report(root_p)
     ckpt = _checkpoint_of(root_p, sid)
     spend_tree = _checkpoint_spend(ckpt["checkpoint"])
