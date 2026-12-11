@@ -224,6 +224,7 @@ def _workspace(base: pathlib.Path) -> Store:
     return st
 
 
+@RC.resets_lean_readings
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          lean: str = "0", quote: str = QUOTE, books_dir: str = "books") -> dict[str, Any]:
     """从 CLI 入口真跑一趟；只替换出网那一层（+ 一个假 key）。"""

@@ -45,6 +45,7 @@
 from __future__ import annotations
 
 import ast
+import functools
 import re
 import warnings
 from collections import Counter
@@ -57,6 +58,33 @@ from typing import Any, Callable, Iterator, Mapping, Sequence
 TESTS_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = TESTS_DIR.parent
 SRC_DIR = PROJECT_ROOT / "src" / "agentflow"
+
+#: 收尾装饰器的名字（判据按名字认这一形态，定义只许本文件一处）。
+RESET_DECORATOR = "resets_lean_readings"
+
+
+def resets_lean_readings(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """装饰器：函数返回或抛错之后，清掉提示词层的 Lean 读数缓存。
+
+    2026-12-11（判据扩面）：彩排 `_run` 在本进程里跑 `cli.main`，把开关设成
+    `lean` 那一档并在关档渲染过提示词；收尾只有 `monkeypatch` 还原环境变量，
+    不还原 `agent_prompts` 的 `lru_cache`。给这类助手统一加这一层，收尾与
+    `conftest.restore_lean_baseline` 的第三件事等价：缓存清掉之后，下一次读
+    发生在 monkeypatch 的 undo 之后，按基线那一档现算。
+
+    刻意不在这里把开关写回某一档：调用方要的正是"跑完之后读到刚才那一档"
+    （`test_the_same_chain_runs_with_lean_off_and_no_l_in_the_roster` 就在
+    `_run(lean="0")` 之后断言 `verdict == "off"`）。环境变量仍归 monkeypatch。
+    """
+    @functools.wraps(fn)
+    def _wrapped(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            from agentflow import agent_prompts as _AP
+            _AP.reset_toolchain_readings()
+    return _wrapped
+
 
 #: 彩排文件的命名口径（业主与既有 14 份都按它认）。
 REHEARSAL_PREFIX = "test_rehearsal_"

@@ -191,6 +191,7 @@ def _blocked_workspace(base: pathlib.Path) -> tuple[Store, str, str, str]:
     return st, owner, str(item), got
 
 
+@RC.resets_lean_readings
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     base.mkdir(parents=True, exist_ok=True)
     st, owner, item, blocked = _blocked_workspace(base)

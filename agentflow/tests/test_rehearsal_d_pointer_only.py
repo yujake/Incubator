@@ -274,6 +274,7 @@ class _Wire:
 # ============================================================ 夹具与读数
 
 
+@RC.resets_lean_readings
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          lean: str = "0", fault: bool = False) -> dict[str, Any]:
     base.mkdir(parents=True, exist_ok=True)

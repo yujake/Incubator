@@ -284,6 +284,7 @@ def _workspace(base: pathlib.Path) -> Store:
     return st
 
 
+@RC.resets_lean_readings
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          lean: str = "0", close_as: bool = True) -> dict[str, Any]:
     st = _workspace(base)

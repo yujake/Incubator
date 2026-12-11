@@ -469,6 +469,7 @@ class _Wire:
 # ============================================================ 夹具与读数
 
 
+@RC.resets_lean_readings
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          lean: str = "0") -> dict[str, Any]:
     """真工作区 → 从 CLI 入口真跑一趟；只替换出网那一层。"""

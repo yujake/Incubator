@@ -175,6 +175,7 @@ def _seed_content_rows(st: Store) -> None:
     sync_counters(st)
 
 
+@RC.resets_lean_readings
 def _run(base: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *,
          lean: str = "0", pending_question: bool = False) -> dict[str, Any]:
     """真工作区（八格全过的底座）→ 从 CLI 入口真跑一趟；只替换出网那一层。"""
