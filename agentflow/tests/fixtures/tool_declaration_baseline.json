@@ -8825,6 +8825,22 @@
           "to": "{'doc_id','round','report_path','revision_hash','observed_hash','verdict','gates_total','pass_count','fail_count','unknown_count','not_applicable_count','failed_gates','unknown_gates','own_error_count','coverage','markdown'}"
         }
       ]
+    },
+    {
+      "tools": [
+        "verify.void_experiment"
+      ],
+      "key": "returns",
+      "reason": "2026-12-11（E 的撤销留痕）：实跑返回补三格 —— `void_reason_note`（模型给的那句人话原文；`code_changed` 档的 `void_reason` 是 canonical 串）、`voided_by_task` / `voided_by_instance_code`（撤销者的绝对编码）。只加不减；其余返回键与任何门的强度一格未动。",
+      "date": "2026-12-11",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "returns",
+          "from": "{'experiment_id','status','void_reason_code','void_reason','voided_code_to','voided_at','voided_by','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。",
+          "to": "{'experiment_id','status','void_reason_code','void_reason','void_reason_note','voided_code_to','voided_at','voided_by','voided_by_task','voided_by_instance_code','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。"
+        }
+      ]
     }
   ],
   "summary_lens_before": {
