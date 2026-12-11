@@ -75,11 +75,14 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .. import identity as _ID      # 实例级绝对编码的出处只有那一句（不另写一份口径）
 from .. import manuscripts as _MS
+from .. import readscope
 from .. import sessions as SS
 from .. import statementledger as SL   # 命题台账的查口（全表→索引，只读、零模型）
 # 板项行"状态"那一格的投影（D12 ②）：与状态报告是同一个函数，不许在网页这一侧
@@ -115,7 +118,8 @@ __all__ = [
     "ROSTER_NODES_MAX",
     "RUN_ROW_KEYS", "SHA_MATCH", "SHA_MISMATCH", "SHA_UNKNOWN", "UNCHECKED_TYPES",
     "acceptance_face", "annotate_errors_readout", "artifacts_face",
-    "chat_face", "code_consistency", "evidence_chain", "experiment_spots",
+    "chat_face", "code_consistency", "evidence_chain", "evidence_column",
+    "evidence_column_with_deadline", "experiment_spots",
     "handle_acceptance", "handle_artifacts",
     "handle_chat", "handle_evidence",
     "handle_library", "handle_machine", "handle_package", "handle_roster",
@@ -217,7 +221,7 @@ CHECKED_TYPES: tuple[str, ...] = (
     # `run_digest()` 的 `signs` 那一块（签文件 / 签台账分开数）：键在任何工作区上都在
     # （目录不在 ⇒ 0 / `ledger_present=False`，键集合不变），所以进受核对名单。
     "SignsView",
-    "EvidenceView", "ArtifactsView", "AcceptanceView", "SettingsReading",
+    "EvidenceView", "EvidenceColumnView", "ArtifactsView", "AcceptanceView", "SettingsReading",
     # 成本对账那一格（`ClosingView.cost.reconciliation`）的键在任何工作区上都在
     # （归口读不出来 ⇒ 各值 null，键集合不变），所以进受核对名单。
     "CostReconciliation",
@@ -1465,6 +1469,22 @@ _LEDGER_EVIDENCE_COLUMNS: tuple[str, ...] = (
     "verifications", "secretary",
 )
 
+#: 证据面的十一栏，顺序就是页面上十一张卡片的顺序（2026-12-11 分栏端点那一批）。
+#:
+#: 为什么单列一张顺序表：`_EVIDENCE_TABLES` 是「表」的次序（8 张），而页面上
+#: `verifications` / `secretary` 夹在中间、`documents` 在 `experiments` 之后 ——
+#: 直接拿表次序当页面次序，卡片会跳着读。这张表是「分栏端点认哪些栏」的唯一名单：
+#: `?table=` 的参数校验、分栏读模型的 `table` 字段、前端那十一条请求都从它取。
+EVIDENCE_COLUMN_KEYS: tuple[str, ...] = (
+    "statements", "conjectures", "experiments", "documents", "review_findings",
+    "relations", "verifications", "secretary", "analysis_reports",
+    "research_questions", "search_requests",
+)
+
+#: `栏 → 表名`（`_EVIDENCE_TABLES` 的反查；只有 8 张表有这一格）。
+_EVIDENCE_TABLE_BY_KEY: dict[str, str] = {
+    key: table for table, key, _source in _EVIDENCE_TABLES}
+
 
 # ============================================================== 台账行：谁写的、哪一趟写的
 # 这一节是"读模型的 join"：三张台账面（证据 / 产物 / 收工门）返回的每一行都补三格 ——
@@ -2230,114 +2250,121 @@ def _statement_readings(root: Path, rows: list[dict]) -> list[dict[str, Any]]:
 
     一个都不许自己算：每种读数各自只有一个出处，这里只搬运。
     """
+    with readscope.scope():
+        return [_statement_reading(root, row) if isinstance(row, Mapping) else row
+                for row in rows]
+
+
+def _statement_reading(root: Path, row: Mapping[str, Any]) -> dict[str, Any]:
+    """一条命题行的那四组呈现读数（真身；:func:`_statement_readings` 逐行调它）。
+
+    拆出来的理由只有一个：`_own_result_readings` 每一行都会读一次拿签稿表
+    （`vsigns.signed_table` 是全工作区扫描）。整页 175 行逐行读 ⇒ 同一张表被
+    重扫 175 次（真机 my-research-2 实测 2.1 s）。`readscope.scope()` 让同一行
+    队伍的 175 次问句共用一次扫描；逐行函数本身一个字没改。
+    """
     from .. import evidencebits as EB
 
-    out: list[dict[str, Any]] = []
-    for row in rows:
-        if not isinstance(row, Mapping):
-            out.append(row)
-            continue
-        got = dict(row)
-        try:
-            got["quote_state"] = EB.quote_state(row)
-        except Exception:  # noqa: BLE001 - 引文那一格读不出来 ⇒ 按没查处置
-            got["quote_state"] = "unchecked"
-        tier = _statement_tier_reading(root, row)
-        got["nontriviality"] = tier["level"]
-        got["nontriviality_label"] = tier["label"]
-        got["nontriviality_meaning"] = tier["meaning"]
-        got["nontriviality_tri"] = tier["tri"]
-        # 页面直接印这一个词：`T0`…`T4` / `不适用` / `未判`（三个词，见
-        # :func:`_statement_tier_reading`）。`label` 仍只装档位名 —— 让 `不适用`
-        # 借那一格会抹掉"这一行有没有档位"这个判据。
-        got["nontriviality_word"] = tier["word"]
-        # 这一档是按号命中的、还是读旧行时按 sha 回退的：
-        # 读的人要能分辨"正文改了档位还在"与"按文本碰巧对上"，两件事不许折平。
-        got["nontriviality_matched_by"] = tier["matched_by"]
-        # ---- 逐路径（NT2）：一个路径一行 + 命题级 min 可复算 --------------------
-        # `nontriviality_paths` = `[{path_group, level, floor, at, ...}]`（一条路径一行，
-        # 旧行无 `path_group` ⇒ 路径 1）；`nontriviality_min_of` = 命题级 min 的来源值；
-        # `nontriviality_partial` + `nontriviality_paths_unjudged` = "还有路径没判"，
-        # 不许把部分读数折成"命题级已算全"。
-        got["nontriviality_paths"] = list(tier.get("paths") or [])
-        got["nontriviality_min_of"] = list(tier.get("min_of") or [])
-        got["nontriviality_partial"] = bool(tier.get("partial"))
-        got["nontriviality_paths_unjudged"] = list(tier.get("paths_unjudged") or [])
-        # 这五位读数与下面派生的等级读的是同一份位数据（`bits_from_row`）：
-        # 读一次、两处共用 —— 原来同一行要读两遍，而两次之间没有任何东西会变。
-        bits: Mapping[str, Any] | None
-        try:
-            bits = EB.bits_from_row(row)
-        except Exception:  # noqa: BLE001 - 位读不出来 ⇒ 空串（页面按 unknown 处置）
-            bits = None
-        got.update(_bit_readings(row, bits))
-        try:
-            per = EB.formal_by_proof(row)
-        except Exception:  # noqa: BLE001 - 第 4 位读不出来 ⇒ 一条路径都不列（不是"没验过"）
-            per = {}
-        got["formal_paths"] = [{"proof_no": int(no), "state": str(state)}
-                               for no, state in sorted(per.items())]
+    got = dict(row)
+    try:
+        got["quote_state"] = EB.quote_state(row)
+    except Exception:  # noqa: BLE001 - 引文那一格读不出来 ⇒ 按没查处置
+        got["quote_state"] = "unchecked"
+    tier = _statement_tier_reading(root, row)
+    got["nontriviality"] = tier["level"]
+    got["nontriviality_label"] = tier["label"]
+    got["nontriviality_meaning"] = tier["meaning"]
+    got["nontriviality_tri"] = tier["tri"]
+    # 页面直接印这一个词：`T0`…`T4` / `不适用` / `未判`（三个词，见
+    # :func:`_statement_tier_reading`）。`label` 仍只装档位名 —— 让 `不适用`
+    # 借那一格会抹掉"这一行有没有档位"这个判据。
+    got["nontriviality_word"] = tier["word"]
+    # 这一档是按号命中的、还是读旧行时按 sha 回退的：
+    # 读的人要能分辨"正文改了档位还在"与"按文本碰巧对上"，两件事不许折平。
+    got["nontriviality_matched_by"] = tier["matched_by"]
+    # ---- 逐路径（NT2）：一个路径一行 + 命题级 min 可复算 --------------------
+    # `nontriviality_paths` = `[{path_group, level, floor, at, ...}]`（一条路径一行，
+    # 旧行无 `path_group` ⇒ 路径 1）；`nontriviality_min_of` = 命题级 min 的来源值；
+    # `nontriviality_partial` + `nontriviality_paths_unjudged` = "还有路径没判"，
+    # 不许把部分读数折成"命题级已算全"。
+    got["nontriviality_paths"] = list(tier.get("paths") or [])
+    got["nontriviality_min_of"] = list(tier.get("min_of") or [])
+    got["nontriviality_partial"] = bool(tier.get("partial"))
+    got["nontriviality_paths_unjudged"] = list(tier.get("paths_unjudged") or [])
+    # 这五位读数与下面派生的等级读的是同一份位数据（`bits_from_row`）：
+    # 读一次、两处共用 —— 原来同一行要读两遍，而两次之间没有任何东西会变。
+    bits: Mapping[str, Any] | None
+    try:
+        bits = EB.bits_from_row(row)
+    except Exception:  # noqa: BLE001 - 位读不出来 ⇒ 空串（页面按 unknown 处置）
+        bits = None
+    got.update(_bit_readings(row, bits))
+    try:
+        per = EB.formal_by_proof(row)
+    except Exception:  # noqa: BLE001 - 第 4 位读不出来 ⇒ 一条路径都不列（不是"没验过"）
+        per = {}
+    got["formal_paths"] = [{"proof_no": int(no), "state": str(state)}
+                           for no, state in sorted(per.items())]
+    grade = ""
+    grade_checked = False
+    grade_reason = ""
+    try:
+        grade = EB.derive_grade(bits if bits is not None else EB.bits_from_row(row),
+                                kind=str(row.get("kind") or ""))
+        grade_checked = True
+    except Exception as exc:  # noqa: BLE001 - 等级算不出来 ⇒ 三态里的"没查成"
         grade = ""
-        grade_checked = False
-        grade_reason = ""
+        grade_reason = f"等级没算成（{type(exc).__name__}: {exc}）"
+    got["grade"] = grade
+    got["grade_label"] = EB.GRADE_LABELS.get(grade, "")
+    # 2026-12-02 读数审计 R09：`evidence_kind` 是「历史列」（盘上那份可以过期：
+    # 2704 行里 238 行与五元位现算的档不符），证据页当"档"显示的必须是现算的。
+    # 所以读模型里叫 `evidence_kind` 的这一格从此是「现算值」，盘上原值另起一格
+    # `evidence_kind_stored`（只作历史/repair 对比，页面不拿它当档）。
+    # 三态：现算读不到 ⇒ `evidence_kind_checked=False`，页面写"没查成"，
+    # 绝不退回盘上那份旧值冒充现算。
+    stored_kind = str(row.get("evidence_kind") or "")
+    evidence_kind = ""
+    evidence_kind_checked = False
+    evidence_kind_reason = ""
+    if bits is not None:
         try:
-            grade = EB.derive_grade(bits if bits is not None else EB.bits_from_row(row),
-                                    kind=str(row.get("kind") or ""))
-            grade_checked = True
-        except Exception as exc:  # noqa: BLE001 - 等级算不出来 ⇒ 三态里的"没查成"
-            grade = ""
-            grade_reason = f"等级没算成（{type(exc).__name__}: {exc}）"
-        got["grade"] = grade
-        got["grade_label"] = EB.GRADE_LABELS.get(grade, "")
-        # 2026-12-02 读数审计 R09：`evidence_kind` 是「历史列」（盘上那份可以过期：
-        # 2704 行里 238 行与五元位现算的档不符），证据页当"档"显示的必须是现算的。
-        # 所以读模型里叫 `evidence_kind` 的这一格从此是「现算值」，盘上原值另起一格
-        # `evidence_kind_stored`（只作历史/repair 对比，页面不拿它当档）。
-        # 三态：现算读不到 ⇒ `evidence_kind_checked=False`，页面写"没查成"，
-        # 绝不退回盘上那份旧值冒充现算。
-        stored_kind = str(row.get("evidence_kind") or "")
-        evidence_kind = ""
-        evidence_kind_checked = False
-        evidence_kind_reason = ""
-        if bits is not None:
-            try:
-                evidence_kind = EB.kind_from_bits(bits, kind=str(row.get("kind") or ""))
-                evidence_kind_checked = True
-            except Exception as exc:  # noqa: BLE001 - 现算读不到 ⇒ 没查成（不读缓存顶）
-                evidence_kind_reason = f"档位没算成（{type(exc).__name__}: {exc}）"
-        else:
-            evidence_kind_reason = "位数据读不出来 ⇒ 档位没算成（不是盘上旧值）"
-        got["evidence_kind"] = evidence_kind
-        got["evidence_kind_stored"] = stored_kind
-        got["evidence_kind_checked"] = evidence_kind_checked
-        got["evidence_kind_reason"] = evidence_kind_reason
-        got["grade_checked"] = grade_checked
-        got["grade_reason"] = grade_reason
-        # ---- 读侧投影（KINDREAD，2026-11-20）：盘上 kind 与"按登记判据该叫什么"并列 ----
-        # 历史行（写侧判据落地之前入库的文献定理）盘上写着 `conjecture`，物理改写
-        # 等于让"当时交上去的那个名字"消失。所以读模型只现算一个并列值：`kind` 永远是
-        # 盘上原值，`kind_projected` 由 `evidencebits.kind_projection` 给（它调的仍是
-        # 写侧那唯一一处判据 `kind_at_registration`）。判据算不出来时两格都留着原值，
-        # `kind_projection_checked=False` + basis 说明"这一问没判成"（三态，不折平）。
-        try:
-            projection = EB.kind_projection(row)
-        except Exception:  # noqa: BLE001 - 投影算不出来 ⇒ 没判成（不猜一个更强的词）
-            projection = {"checked": False, "kind": str(row.get("kind") or ""),
-                          "changed": False, "basis": "",
-                          "why": "读侧投影没算成（按盘上原值显示）"}
-        got["kind_projected"] = str(projection.get("kind") or "")
-        got["kind_projection_changed"] = bool(projection.get("changed"))
-        got["kind_projection_checked"] = bool(projection.get("checked"))
-        got["kind_projection_basis"] = str(projection.get("basis")
-                                            or projection.get("why") or "")
-        # ---- 现行性（业主 2026-11-20 ④）：active 是补集兜底名，页面不印「活跃」；
-        # 非 active 那一档要带具体原因与所指编号（取代者 / 反例实验 / 放弃理由）。
-        got.update(_currentness_reading(row, bits))
-        # ---- 自产结果才有的两格：有没有稿 / 稿上有无 V 签（文献命题没有自产稿）。
-        # 它们只在 origin=own_result 上行取值，其余行留空串（页面不摆那两列）。
-        got.update(_own_result_readings(root, row))
-        out.append(got)
-    return out
+            evidence_kind = EB.kind_from_bits(bits, kind=str(row.get("kind") or ""))
+            evidence_kind_checked = True
+        except Exception as exc:  # noqa: BLE001 - 现算读不到 ⇒ 没查成（不读缓存顶）
+            evidence_kind_reason = f"档位没算成（{type(exc).__name__}: {exc}）"
+    else:
+        evidence_kind_reason = "位数据读不出来 ⇒ 档位没算成（不是盘上旧值）"
+    got["evidence_kind"] = evidence_kind
+    got["evidence_kind_stored"] = stored_kind
+    got["evidence_kind_checked"] = evidence_kind_checked
+    got["evidence_kind_reason"] = evidence_kind_reason
+    got["grade_checked"] = grade_checked
+    got["grade_reason"] = grade_reason
+    # ---- 读侧投影（KINDREAD，2026-11-20）：盘上 kind 与"按登记判据该叫什么"并列 ----
+    # 历史行（写侧判据落地之前入库的文献定理）盘上写着 `conjecture`，物理改写
+    # 等于让"当时交上去的那个名字"消失。所以读模型只现算一个并列值：`kind` 永远是
+    # 盘上原值，`kind_projected` 由 `evidencebits.kind_projection` 给（它调的仍是
+    # 写侧那唯一一处判据 `kind_at_registration`）。判据算不出来时两格都留着原值，
+    # `kind_projection_checked=False` + basis 说明"这一问没判成"（三态，不折平）。
+    try:
+        projection = EB.kind_projection(row)
+    except Exception:  # noqa: BLE001 - 投影算不出来 ⇒ 没判成（不猜一个更强的词）
+        projection = {"checked": False, "kind": str(row.get("kind") or ""),
+                      "changed": False, "basis": "",
+                      "why": "读侧投影没算成（按盘上原值显示）"}
+    got["kind_projected"] = str(projection.get("kind") or "")
+    got["kind_projection_changed"] = bool(projection.get("changed"))
+    got["kind_projection_checked"] = bool(projection.get("checked"))
+    got["kind_projection_basis"] = str(projection.get("basis")
+                                        or projection.get("why") or "")
+    # ---- 现行性（业主 2026-11-20 ④）：active 是补集兜底名，页面不印「活跃」；
+    # 非 active 那一档要带具体原因与所指编号（取代者 / 反例实验 / 放弃理由）。
+    got.update(_currentness_reading(row, bits))
+    # ---- 自产结果才有的两格：有没有稿 / 稿上有无 V 签（文献命题没有自产稿）。
+    # 它们只在 origin=own_result 上行取值，其余行留空串（页面不摆那两列）。
+    got.update(_own_result_readings(root, row))
+    return got
 
 
 def _superseded_ref(row: Mapping[str, Any]) -> str:
@@ -3420,6 +3447,212 @@ def evidence_chain(root: str | Path, store: Any = None, *,
                               nested_fields=_EVIDENCE_NESTED_FIELDS)
     else:
         _mark_full_fields(out)
+    return out
+
+
+#: 分栏端点的时限（秒）：单栏超过它 ⇒ 只这一栏回 `unreadable`
+#: （「这一栏没查成（耗时 > N 秒）」），其余栏各自的请求照常出。
+#:
+#: 为什么是 8：
+#: - 前端 `REQUEST_TIMEOUT_MS = 15000`（`ui/src/api.ts`）。后端必须在它之前回话 ——
+#:   否则页面拿到的是「请求超时」，那一句把责任推给传输层，读的人看不出是哪一栏慢；
+#: - 分栏后最慢的一栏（真机 `projects/my-research-2` 的「命题」，首屏 20 行）
+#:   实测 0.36 s（`temp/evidence-split/REPORT.md` 的逐栏表）—— 8 s 是它的 20 倍，
+#:   超过它就不是「这一栏本来慢」，而是盘或读口出了异常，值得报「没查成」。
+EVIDENCE_COLUMN_TIMEOUT_SEC = 8.0
+
+
+def _empty_column_face(table: str, *, limit: int, offset: int,
+                       compact: bool) -> dict[str, Any]:
+    """一栏读模型的信封：键恒在（超时那一份也走这里），`rows` 由调用方填。"""
+    return {
+        "table": str(table),
+        "tri": TRI_COMPUTED,
+        "reason": "",
+        "rows": [],
+        "rows_total": 0,
+        "rows_mode": "page" if limit > 0 else "full",
+        "rows_limit": int(limit),
+        "rows_offset": int(offset),
+        "rows_fields": ROWS_FIELDS_COMPACT if compact else ROWS_FIELDS_FULL,
+        "rows_omitted": {},
+        "rows_clipped": {},
+        "rows_nested": {},
+        "store_problems": [],
+        "elapsed_ms": 0.0,
+        "deadline_sec": EVIDENCE_COLUMN_TIMEOUT_SEC,
+    }
+
+
+def _column_source(root_p: Path, store: Any,
+                   key: str) -> tuple[list[Any], str, list[str]]:
+    """一栏的「原始行 + 三态 + 坏行说明」：表 / 验证台账 / 秘书台账三种出处。"""
+    table = _EVIDENCE_TABLE_BY_KEY.get(key)
+    if table is not None:
+        try:
+            rows, tri = _table_state(store, table)
+        except Exception as exc:  # noqa: BLE001 - 读数层：读不到就如实说没查成
+            return [], TRI_UNREADABLE, [f"{table} 读不出来：{type(exc).__name__}: {exc}"]
+        return list(rows), tri, []
+    if key == "verifications":
+        from ..verifications import list_verifications
+
+        try:
+            proofs, bad = list_verifications(root_p, limit=None)
+        except Exception as exc:  # noqa: BLE001
+            return [], TRI_UNREADABLE, [
+                f"verifications.list_verifications 读不出来：{type(exc).__name__}: {exc}"]
+        rows = list(proofs)
+        return rows, _verifications_tri(root_p, rows, list(bad)), list(bad)
+    sec = _secretary_rows(root_p)
+    problems = [str(sec.get("reason") or "")] if sec.get("tri") == TRI_UNREADABLE else []
+    return list(sec.get("rows") or []), str(sec.get("tri") or TRI_COMPUTED), problems
+
+
+def _column_page_readings(root_p: Path, store: Any, key: str,
+                          rows: list[Any]) -> list[Any]:
+    """一栏的逐行读数（补格顺序与 `evidence_chain` 里那一栏的同一串一致）。
+
+    只算「这一页」的行：`rows_total` 用的是切行前的真实行数，而逐行注解/读数
+    与别的行无关（每条命题的档、每条实验的代码一致性都是本行的读数）。
+    于是首屏 20 行只需 20 条反查口令，而不是整本台账的 175 条。
+    """
+    page = list(rows)
+    if not page:
+        return page
+    if key in _LEDGER_EVIDENCE_COLUMNS:
+        page = _annotate_ledger_rows(root_p, {key: page})[key]
+    if key == "statements":
+        page = _statement_readings(root_p, page)
+    elif key == "relations":
+        page = _quote_state_rows(page)
+    elif key == "experiments":
+        page = _experiment_code_consistency(root_p, page)
+    elif key == "verifications":
+        # 验证行的「V 签的那一份 vs 命题现在这一份」要比命题台账：这里只读
+        # `store.rows("statements")` 建索引，不走 `_statement_readings`（那一步的
+        # 五元位/档位读数与这一格无关）。
+        page = _verification_consistency(page, SL.index_by_id(store.rows("statements")))
+    table = _EVIDENCE_TABLE_BY_KEY.get(key)
+    if table is not None:
+        page = _status_readings(table, page)
+    field = _IDENTITY_CELL_COLUMNS.get(key)
+    if field is not None:
+        page = _identity_cell_rows(page, field)
+    return page
+
+
+def evidence_column(root: str | Path, table: str, store: Any = None, *,
+                    limit: int = 0, offset: int = 0,
+                    compact: bool = False) -> dict[str, Any]:
+    """`GET /api/evidence?table=<栏>` 的读模型：只算这一栏。
+
+    ## 为什么把十一栏拆成十一条请求（真机 `my-research-2`）
+
+    改前 `/api/evidence` 在一次请求里把证据面十一栏全算完：命中注解（扫 8 MB
+    会话尾巴）+ 175 条命题的逐行读数 + 八张表 + 验证/秘书台账。实测 4.3–5.1 s
+    （`temp/evidence-split/before.json`），而页面的 `REQUEST_TIMEOUT_MS` 是 15 s
+    —— 慢盘/并发时那一条请求就跨过 15 s，整面变成「未读出」：一栏慢，十一栏全没。
+
+    分栏之后每条请求只碰一栏：慢的那一栏到点由
+    :func:`evidence_column_with_deadline` 只把它自己判成「没查成」，其余栏照样出。
+
+    ## 语义与 `evidence_chain()` 那十一栏逐字一致
+
+    `rows` 与完整读模型里同名那一栏的同一页是同一批行（同一串补格、同一次
+    分页窗口、同一套 compact 投影）。分页先切、逐行读数后补：`rows_total` 仍是
+    切行前的真实行数，而逐行读数与别的行无关。
+
+    缺省的 `limit=0` 是「全量这一栏」（与 `evidence_chain` 的既有口径一致）；
+    首屏由 `?summary=1` 显式要（`SUMMARY_ROWS`）。
+    """
+    from ..store import Store
+
+    key = str(table or "").strip()
+    if key not in EVIDENCE_COLUMN_KEYS:
+        raise ValueError(
+            f"{key!r} 不是证据面的一栏；可选的栏：{'、'.join(EVIDENCE_COLUMN_KEYS)}")
+    root_p = Path(str(root))
+    out = _empty_column_face(key, limit=limit, offset=offset, compact=compact)
+    started = time.perf_counter()
+    if store is None:
+        store = Store(root_p)
+    rows, tri, problems = _column_source(root_p, store, key)
+    total = len(rows)
+    # 先切页、再补逐行读数：首屏（`?summary=1`）只付 20 行的注解代价，而
+    # `rows_total` 用的是切行前的真实行数。
+    page = rows[offset:offset + limit] if limit > 0 else rows[offset:]
+    page = _column_page_readings(root_p, store, key, page)
+    if compact:
+        scratch = {key: page}
+        _project_compact_face(scratch, {key: _EVIDENCE_COMPACT_FIELDS.get(key, ())},
+                              clip_fields=_EVIDENCE_CLIP_FIELDS,
+                              nested_fields=_EVIDENCE_NESTED_FIELDS)
+        page = scratch[key]
+        out.update({name: scratch[name] for name in
+                    ("rows_fields", "rows_omitted", "rows_clipped", "rows_nested")})
+    else:
+        _mark_full_fields(out)
+    out["rows"] = page
+    out["rows_total"] = total
+    out["tri"] = tri
+    out["reason"] = "；".join(str(one) for one in problems if str(one))
+    out["store_problems"] = [str(one) for one in problems if str(one)]
+    out["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 1)
+    return out
+
+
+def _column_timeout_face(table: str, *, limit: int, offset: int, compact: bool,
+                         budget: float, elapsed_ms: float) -> dict[str, Any]:
+    """一栏真算不完时的那一份回话（`tri=unreadable`，`rows_total=null`）。
+
+    `null` 不是 `0`：这一栏连「一共多少行」都没读到 —— 印 0 就是把「没查成」
+    读成「没有数据」。`reason` 里带时限，页面据此把「这一栏没查成（耗时 > N 秒）」
+    印在这一栏自己的卡片上，不说成「证据面未读出」。
+    """
+    out = _empty_column_face(table, limit=limit, offset=offset, compact=compact)
+    out["tri"] = TRI_UNREADABLE
+    out["rows_total"] = None
+    out["reason"] = (f"这一栏没查成（耗时 > {budget:g} 秒）—— 只这一栏停在 unknown，"
+                     "其余栏照常出；这不是「没有数据」")
+    out["elapsed_ms"] = round(elapsed_ms, 1)
+    out["deadline_sec"] = budget
+    return out
+
+
+def evidence_column_with_deadline(root: str | Path, table: str, *,
+                                  limit: int = 0, offset: int = 0,
+                                  compact: bool = False,
+                                  deadline: float | None = None) -> dict[str, Any]:
+    """在时限内算一栏：到点只回这一栏的 `unreadable`，不拖住别的栏。
+
+    超时不能用 `signal`（Windows 没有 `SIGALRM`），也不能在调用线程里等：
+    读口是纯读、没有副作用，所以放在 daemon 线程里跑，主线程 `join(budget)`。
+    到点就回一份「这一栏没查成」的信封；那条线程跑完即弃（它的结果没有人收，
+    也不写盘 —— 「读口只读」正是这条取舍成立的前提）。
+    """
+    budget = float(EVIDENCE_COLUMN_TIMEOUT_SEC if deadline is None else deadline)
+    box: dict[str, Any] = {}
+
+    def work() -> None:
+        try:
+            box["data"] = evidence_column(str(root), str(table), limit=limit,
+                                          offset=offset, compact=compact)
+        except Exception as exc:  # noqa: BLE001 - 交给调用线程按 500 处理
+            box["error"] = exc
+
+    started = time.perf_counter()
+    worker = threading.Thread(target=work, name=f"evidence-column-{table}", daemon=True)
+    worker.start()
+    worker.join(budget)
+    if worker.is_alive():
+        return _column_timeout_face(str(table), limit=limit, offset=offset,
+                                    compact=compact, budget=budget,
+                                    elapsed_ms=(time.perf_counter() - started) * 1000.0)
+    if "error" in box:
+        raise box["error"]
+    out = dict(box["data"])
+    out["deadline_sec"] = budget
     return out
 
 
@@ -5337,16 +5570,18 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
       既有梯子（`models.<角色>` → `models.default` → `model` → env → 缺省）；
     - 来源词表只有三个：`settings` / `env` / `default`（空串那一档记成 default）。
 
-    返回 `(raw_cells, effective, source)`，形状与机器面 `settings` 的五段逐字对齐。
+    返回 `(raw_cells, effective, source, source_env)`，形状与机器面 `settings` 的五段
+    逐字对齐。`source_env` 只记"压着这一格的环境变量名"（不是 env 那一档就是空串）；
+    面板的每一格据此写出「来自环境变量 X / 来自设置文件 / 来自默认」与"能不能改"。
     """
     from ..formalgw import ENV_MATHLIB_ROOT
     from ..modelgw import (ENV_BASE, ENV_EFFORT, ENV_KEY, ENV_NAME, ENV_TEMPERATURE,
                            spec_for)
     from ..projects import DEFAULT_PROJECTS_DIR, ENV_PROJECTS_DIR
-    from ..settings import (DEFAULT_MODEL_SLOT, LEAN_ENABLED_KEY, MODEL_KEYS,
-                            MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION, SIGN_KEYS,
-                            SIGN_SECTION, TOOLCHAIN_KEYS, WORKSPACE_KEYS, env_or_setting,
-                            lean_enabled, sign_streak_need)
+    from ..settings import (DEFAULT_MODEL_SLOT, ENV_LEAN_ENABLED, LEAN_ENABLED_KEY,
+                            MODEL_KEYS, MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION,
+                            SIGN_KEYS, SIGN_SECTION, TOOLCHAIN_KEYS, WORKSPACE_KEYS,
+                            env_or_setting, lean_enabled, sign_streak_need)
     from ..toolchain import ENV_COQ_BIN, ENV_ISABELLE_BIN, ENV_LEAN_BIN
     from . import settingsraw as SRAW
 
@@ -5358,6 +5593,10 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
     # ---- 工具链 / 工作区：env > settings > 缺省
     tool_eff: dict[str, str] = dict(raw_cells.get("toolchain") or {})
     tool_src: dict[str, str] = {}
+    #: 这一格若是被环境变量压着，压着它的变量名（否则空串）。面板据此写出
+    #: "来自环境变量 AGENTFLOW_...（改设置文件不生效）" —— 只给一个 `env` 词的话，
+    #: 用户知道该去环境里找，却不知道找哪一个。
+    tool_env_src: dict[str, str] = {}
     tool_env = {"lean_bin": ENV_LEAN_BIN, "coq_bin": ENV_COQ_BIN,
                 "isabelle_bin": ENV_ISABELLE_BIN, "mathlib_root": ENV_MATHLIB_ROOT}
     for k in TOOLCHAIN_KEYS:
@@ -5369,24 +5608,30 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
                     "1", "true", "yes", "on", "y", "t"), ""
             tool_eff[k] = "true" if on else "false"
             tool_src[k] = src or "default"
+            tool_env_src[k] = ENV_LEAN_ENABLED if src == "env" else ""
             continue
         env_name = tool_env.get(k, "")
         if env_name:
             value, src = env_or_setting(env_name, tool_eff.get(k, ""))
             tool_eff[k] = value
             tool_src[k] = src or "default"
+            tool_env_src[k] = env_name if src == "env" else ""
         else:
             tool_src[k] = "settings" if tool_eff.get(k) else "default"
+            tool_env_src[k] = ""
     proj_value, proj_src = env_or_setting(
         ENV_PROJECTS_DIR, (raw_cells.get("workspace") or {}).get("projects_dir", ""))
     work_eff: dict[str, str] = dict(raw_cells.get("workspace") or {})
     work_src: dict[str, str] = {}
+    work_env_src: dict[str, str] = {}
     work_eff["projects_dir"] = proj_value or str(DEFAULT_PROJECTS_DIR)
     work_src["projects_dir"] = proj_src or "default"
+    work_env_src["projects_dir"] = ENV_PROJECTS_DIR if proj_src == "env" else ""
     for k in WORKSPACE_KEYS:
         if k != "projects_dir":
             work_eff.setdefault(k, "")
             work_src[k] = "settings" if work_eff[k] else "default"
+            work_env_src[k] = ""
     # ---- 模型三档：来源逐格问答，判据与 `modelgw.key_source` 同一条梯子
     model_env = {"api_key": ENV_KEY, "base_url": ENV_BASE, "name": ENV_NAME,
                  "reasoning_effort": ENV_EFFORT, "temperature": ENV_TEMPERATURE}
@@ -5409,9 +5654,16 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
                  "reasoning_effort": effort_shown, "temperature": temperature_shown}
     model_src = {k: cell_source(raw_model.get(k, ""), model_env.get(k, ""))
                  for k in MODEL_KEYS}
+    model_env_src = {k: (model_env.get(k, "") if model_src[k] == "env" else "")
+                     for k in MODEL_KEYS}
     models_eff: dict[str, dict[str, str]] = {}
     models_src: dict[str, dict[str, str]] = {}
-    for slot in sorted(set(ROLE_SLOTS) | set(raw_models)):
+    models_env_src: dict[str, dict[str, str]] = {}
+    # `M` 也要进读数：面板给十个角色都画了输入框（`Machine.tsx` 的 ROLES），
+    # 而 `schema.ROLES` 只有 A–H / V / L。不补的话，主控那一档的生效值明明取得到
+    # （`spec_for("M")` 照常走 models.M → models.default → model），面板上却是空的
+    # —— 与这次报的"一堆空的"是同一形态。
+    for slot in sorted(set(ROLE_SLOTS) | set(raw_models) | {"M"}):
         own = raw_models.get(str(slot)) or {}
         try:
             slot_spec, _where = spec_for(str(slot))
@@ -5430,10 +5682,16 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
                            (default_slot_raw.get(k, ""), raw_model.get(k, "")))
             for k in MODEL_KEYS
         }
+        models_env_src[str(slot)] = {
+            k: (model_env.get(k, "") if models_src[str(slot)][k] == "env" else "")
+            for k in MODEL_KEYS
+        }
     sec_eff = {k: _as_text(sec_cell.get(k, "")) for k in MODEL_KEYS}
     sec_src = {k: cell_source(raw_sec.get(k, ""), model_env.get(k, ""),
                               (default_slot_raw.get(k, ""), raw_model.get(k, "")))
                for k in MODEL_KEYS}
+    sec_env_src = {k: (model_env.get(k, "") if sec_src[k] == "env" else "")
+                   for k in MODEL_KEYS}
     # ---- 发签门槛（`sign.streak_need`）：盘上写了就报盘上那个，没写就报现算的缺省 ——
     # 读侧与 `v_vocab.SIGN_STREAK_NEED` 同一份口径（`settings.sign_streak_need`）。
     raw_sign = raw_cells.get(SIGN_SECTION) or {}
@@ -5445,13 +5703,17 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
         sig_eff["streak_need"] = str(sign_streak_need())
     except Exception:  # noqa: BLE001 - 坏值由写侧拦；这一格不炸读数
         sig_eff["streak_need"] = str(raw_sign.get("streak_need") or "")
+    sig_env_src = {k: "" for k in SIGN_KEYS}
     effective = {"toolchain": tool_eff, "model": model_eff, "workspace": work_eff,
                  MODELS_SECTION: models_eff, SECRETARY_SECTION: sec_eff,
                  SIGN_SECTION: sig_eff}
     source = {"toolchain": tool_src, "model": model_src, "workspace": work_src,
               MODELS_SECTION: models_src, SECRETARY_SECTION: sec_src,
               SIGN_SECTION: sig_src}
-    return raw_cells, effective, source
+    source_env = {"toolchain": tool_env_src, "model": model_env_src,
+                  "workspace": work_env_src, MODELS_SECTION: models_env_src,
+                  SECRETARY_SECTION: sec_env_src, SIGN_SECTION: sig_env_src}
+    return raw_cells, effective, source, source_env
 
 
 def _settings_reading() -> tuple[dict[str, Any], str, str]:
@@ -5467,11 +5729,12 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
     在 key 非空时给 `*`）。判据 `tests/test_webui_readers.py` 有一条逐字符断言
     真 key 不在读数里。
     """
-    from ..modelgw import ModelSpec, key_source, spec_for
+    from ..modelgw import (ENV_BASE, ENV_EFFORT, ENV_KEY, ENV_NAME, ENV_TEMPERATURE,
+                           ModelSpec, key_source, spec_for)
     from ..settings import (MODELS_SECTION, SECRETARY_SECTION, SIGN_KEYS, SIGN_SECTION,
-                            TOOLCHAIN_KEYS, WORKSPACE_KEYS, load_settings, model_settings,
-                            settings_path, sign_streak_need, toolchain_settings,
-                            workspace_settings)
+                            TOOLCHAIN_KEYS, WORKSPACE_KEYS, env_or_setting, load_settings,
+                            model_settings, settings_path, sign_streak_need,
+                            toolchain_settings, workspace_settings)
 
     path = settings_path()
     on_disk = bool(path is not None and Path(path).is_file())
@@ -5488,7 +5751,10 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
                  "effective": {n: {} for n in ("toolchain", "model", "workspace",
                                                MODELS_SECTION, SECRETARY_SECTION, SIGN_SECTION)},
                  "source": {n: {} for n in ("toolchain", "model", "workspace",
-                                            MODELS_SECTION, SECRETARY_SECTION, SIGN_SECTION)}},
+                                            MODELS_SECTION, SECRETARY_SECTION, SIGN_SECTION)},
+                 "source_env": {n: {} for n in ("toolchain", "model", "workspace",
+                                                MODELS_SECTION, SECRETARY_SECTION,
+                                                SIGN_SECTION)}},
                 TRI_UNREADABLE, f"settings.load_settings 读不出来："
                                 f"{type(exc).__name__}: {exc}")
     tool = {k: str(v) for k, v in toolchain_settings().items()}
@@ -5541,15 +5807,22 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
     # 推理强度（所有者裁定「所有智能体都要能 thinking，默认 High」）：
     # 它同属"这台机器上的模型配置"，所以机器面必须报它 —— 否则台面上默认写着
     # 一切正常，而 `settings.json` 里那个值可能是 `off`。
-    effort_raw = model.get("reasoning_effort", "") or ""
-    # 采样温度：与强度同一条纪律 —— 盘上写了什么，机器面就报什么；
+    #
+    # 2026-12-11：这五格都按生效值取（env > 设置文件 > 空）。改前这里只读
+    # `model.get(...)`（盘上原样），于是环境变量盖着设置文件时，`source` 老老实实
+    # 报 `env`，`effective` 却是盘上/缺省那个值 —— 两格在同一行里互相矛盾。
+    effort_raw, _ = env_or_setting(ENV_EFFORT, model.get("reasoning_effort", "") or "")
+    # 采样温度：与强度同一条纪律 —— 生效值是什么，机器面就报什么；
     # 区间外的值判成 unreadable 并把原值原样回显（回显成缺省会让人以为配置生效了）。
-    temperature_raw = model.get("temperature", "") or ""
+    temperature_raw, _ = env_or_setting(ENV_TEMPERATURE, model.get("temperature", "") or "")
+    base_raw, _ = env_or_setting(ENV_BASE, model.get("base_url", "") or "")
+    name_raw, _ = env_or_setting(ENV_NAME, model.get("name", "") or "")
+    key_raw, _ = env_or_setting(ENV_KEY, model.get("api_key", "") or "")
     effort_problem = ""
     try:
-        spec = ModelSpec(base_url=model.get("base_url", "") or "",
-                         model=model.get("name", "") or "",
-                         api_key=model.get("api_key", "") or "",
+        spec = ModelSpec(base_url=base_raw,
+                         model=name_raw,
+                         api_key=key_raw,
                          # `vendor` 必须一起传：这一格的读数取自
                          # `spec.redacted()`，不传就等于"盘上写了厂商、机器面说没有"
                          # —— 而面板上那一格的初值正是从这份读数取的。
@@ -5562,16 +5835,16 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
         # 词表外/区间外的取值：这是"查过了、那格里是坏的"，不是崩溃，也不是"没配"。
         # 所以照旧给出成形的读数，只把这一段判成 unreadable 并把原值原样回显
         # （回显成缺省会让人以为配置生效了）。
-        spec = ModelSpec(base_url=model.get("base_url", "") or "",
-                         model=model.get("name", "") or "",
-                         api_key=model.get("api_key", "") or "",
+        spec = ModelSpec(base_url=base_raw,
+                         model=name_raw,
+                         api_key=key_raw,
                          vendor=model.get("vendor", "") or "")
         effort_shown = effort_raw
         temperature_shown = temperature_raw
         effort_problem = f"{type(exc).__name__}: {exc}"
     red = spec.redacted()
     # SETTINGS-RAW 的三格：盘上原样 / 生效值 / 每格来源（形状见 `_settings_cells`）。
-    raw_cells, effective_cells, source_cells = _settings_cells(
+    raw_cells, effective_cells, source_cells, source_env_cells = _settings_cells(
         raw, red, effort_shown, temperature_shown, sec_cell)
     reading = {
         "path": str(path) if path is not None else "",
@@ -5610,6 +5883,10 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
         "raw": raw_cells,
         "effective": effective_cells,
         "source": source_cells,
+        # 被环境变量压着时，压着它的变量名（空串 = 不是 env 那一档）。
+        # 只给 `source=env` 的话，页面能说"来自环境变量"，但说不出是哪一个；
+        # 而"去掉哪个变量才轮得到设置文件"正是这一格要回答的。
+        "source_env": source_env_cells,
         "raw_keys": sorted(raw) if isinstance(raw, dict) else [],
     }
     if effort_problem:
@@ -6667,6 +6944,272 @@ def _reconcile_obligation_families(store: Any, families: dict[str, dict[str, Any
                         "unknown": fam["unknown"], "summoned": fam["summoned"]}
 
 
+# ---------------------------------------------------------------- 8b-1 实例级绝对编码
+
+#: 父台账号为空时页面印的那一档词。
+#:
+#: 为什么不印「没有父」：这一格为空不是缺数据。义务由框架按盘上事实开出（签落了没人
+#: 收录 / 猜想该递 / 档位该判），它不是哪一趟父代理派下来的活；开项那一刻收件实例
+#: 没有在飞的台账号，或者连实例都没点名，就只剩地址留在板上。三种形态都要说清，
+#: 笼统写「没有父」会把「按实例地址等它起跑」「按角色地址」「老行判不了」折成一句。
+OBLIGATION_FRAMEWORK_OPEN = "框架开项"
+
+
+def _obligation_roster_codes(root_p: Path) -> dict[str, Any]:
+    """名册项的出生号索引（只读 `out/roster/`，读法与 `_roster_item_identity` 同源）。
+
+    返回 `{checked, reason, problems, items, by_task, by_name, name_of_code}`：
+
+    - `items`：`{(父编号, 名册名): 出生号}`（`add` 的 `first_task_id`；缺 `add` 时
+      第一条 `bind` —— 与 `Secretary.resolve_roster_item` 同一条规则）；
+    - `by_task`：`{台账号: {出生号}}`（`<父>-index.jsonl` 的每条 `bind` 都映射到
+      那个名册项的出生号）。同号多趟靠它把后一次 bind 折回出生号；
+    - `by_name`：`{名册名: {出生号}}`（同名不同父会有多个 —— 那一档判不了，不猜）；
+    - `name_of_code`：`{出生号: 名册名}`，只用于把次要显示补全。
+
+    读不成（目录列不出来 / 文件读不出来）⇒ `checked=False` + `reason`；坏行进
+    `problems`，但不把整份索引判成空：已经读到的项仍然用来解析（能读到多少算多少，
+    读不到的那几行由逐行的 `why` 说清）。
+    """
+    out: dict[str, Any] = {"checked": False, "reason": "", "problems": [],
+                           "items": {}, "by_task": {}, "by_name": {},
+                           "name_of_code": {}}
+    found, index_found, problem = _roster_files(root_p / "out" / "roster")
+    if problem:
+        out["reason"] = problem
+        return out
+    out["checked"] = True
+    items: dict[tuple[str, str], str] = {}
+    binds: list[tuple[str, str, str]] = []
+    problems: list[str] = []
+
+    def _rows(path: Path) -> list[dict]:
+        rows, bad, state = read_jsonl_state(path)
+        if state == "unreadable":
+            problems.append(f"{path.name} 读不出来 ⇒ 这一份名册的出生号没查成")
+        problems.extend(f"{path.name}：{one}" for one in (bad or []))
+        return rows
+
+    for owner, path in found:
+        for row in _rows(path):
+            name = str(row.get("name") or "")
+            if not name or str(row.get("kind") or "") == "retire":
+                continue
+            if (owner, name) in items:
+                continue
+            # 名册正文的一个名字只取第一行（与 `resolve_roster_item` 逐字同一条规则）。
+            code = str(row.get("first_task_id") or row.get("task_id") or "")
+            if code:
+                items[(owner, name)] = code
+    for owner, path in index_found:
+        for row in _rows(path):
+            name = str(row.get("name") or "")
+            kind = str(row.get("kind") or "")
+            tid = str(row.get("task_id") or "")
+            if not name or kind == "retire" or not tid:
+                continue
+            binds.append((owner, name, tid))
+            # 正文缺行（半份登记 / H7）：第一条 bind 就是这一项的出生号。
+            if (owner, name) not in items:
+                items[(owner, name)] = tid
+    by_task: dict[str, set[str]] = {}
+    by_name: dict[str, set[str]] = {}
+    name_of_code: dict[str, str] = {}
+    for (owner, name), code in items.items():
+        by_task.setdefault(code, set()).add(code)
+        by_name.setdefault(name, set()).add(code)
+        name_of_code.setdefault(code, name)
+    for owner, name, tid in binds:
+        code = items.get((owner, name))
+        if code:
+            by_task.setdefault(tid, set()).add(code)
+    out.update(items=items, by_task=by_task, by_name=by_name,
+               name_of_code=name_of_code, problems=problems,
+               reason=("；".join(problems) if problems else ""))
+    return out
+
+
+def _obligation_code_of_task(task_id: Any, roster: Mapping[str, Any],
+                             by_id: Mapping[str, Mapping[str, Any]]) -> str:
+    """台账号 → 实例级绝对编码（名册项出生号）；读不出 ⇒ 空串（不拿任务号顶）。
+
+    顶层发起（台账行不是板项、且没有父）按 `identity._instance_code_fields` 的同一句
+    口径：本趟台账号就是它自己的出生号。其余一律只认名册项的出生号 —— 一次 bind
+    的编号是「哪一趟动作」，不是「这是谁」。
+    """
+    tid = str(task_id or "").strip()
+    if not tid:
+        return ""
+    codes = sorted(roster.get("by_task", {}).get(tid) or ())
+    if len(codes) == 1:
+        return codes[0]
+    row = by_id.get(tid) or {}
+    if row and not str(row.get("kind") or "") and not str(row.get("parent_task_id") or ""):
+        return tid
+    return ""
+
+
+def _obligation_instance_identity(*, parent: str, instance: str,
+                                  cells: Mapping[str, Any],
+                                  roster: Mapping[str, Any],
+                                  by_id: Mapping[str, Mapping[str, Any]],
+                                  by_instance: Mapping[str, list[dict]]) -> dict[str, str]:
+    """一条义务的收件实例身份：`{code, name, source, why}`（读不出就是空码，不猜）。
+
+    取码次序（前一处读到就停）：
+
+    1. 义务正文的收件实例格（D6 之后新开的项，写的就是出生号）；
+    2. 父台账号那一行 → 它在名册里是哪个项 → 那一项的出生号；
+    3. 板项行的 `instance` 地址 → 台账里同地址的那些行 → 它们的出生号（唯一才认）；
+    4. 板项行的 `instance` 地址 → 名册名（只在一个父名下出现才认）。
+
+    第 3 / 4 步都可能重名：两个父下各有一个 `F2`、两个 `D1`。重名 ⇒ 空码 + 一句
+    「判不了」，不拿先读到的那一个顶 —— 那会把义务挂到别人头上。
+    """
+    out: dict[str, str] = {"code": "", "name": "", "source": "", "why": ""}
+    body_code = str(cells.get("instance_code") or "").strip()
+    if body_code:
+        out.update(code=body_code,
+                   name=str((roster.get("name_of_code") or {}).get(body_code) or instance),
+                   source="body_cells",
+                   why=f"义务正文的收件实例格写着出生号 {body_code}")
+        return out
+    if parent:
+        code = _obligation_code_of_task(parent, roster, by_id)
+        if code:
+            name = str((roster.get("name_of_code") or {}).get(code) or "")
+            out.update(code=code, name=name, source="parent_task_id",
+                       why=(f"父行 {parent} 是实例 {name or '（名字没读到）'} 的一次 bind；"
+                            f"它的出生号是 {code}（不是任务号）"))
+        else:
+            out.update(source="parent_task_id",
+                       why=f"父行 {parent} 读不出名册项出生号 ⇒ 未记（不拿任务号顶）")
+        return out
+    if instance:
+        codes: list[str] = []
+        for one in by_instance.get(instance, []):
+            code = _obligation_code_of_task(str(one.get("task_id") or ""), roster, by_id)
+            if code and code not in codes:
+                codes.append(code)
+        codes.sort()
+        if len(codes) == 1:
+            out.update(code=codes[0],
+                       name=str((roster.get("name_of_code") or {}).get(codes[0]) or instance),
+                       source="instance_label",
+                       why=f"板项行的地址 {instance} 对上名册项出生号 {codes[0]}")
+            return out
+        if len(codes) > 1:
+            out.update(source="instance_label",
+                       why=(f"板项行的地址 {instance} 对上 {len(codes)} 个出生号 "
+                            f"{codes} ⇒ 判不了（不猜）"))
+            return out
+        named = sorted((roster.get("by_name") or {}).get(instance) or ())
+        if len(named) == 1:
+            out.update(code=named[0], name=instance, source="roster_name",
+                       why=f"名册名 {instance} 只在一个父名下出现 ⇒ 出生号 {named[0]}")
+            return out
+        if len(named) > 1:
+            out.update(source="roster_name",
+                       why=(f"名册名 {instance} 在 {len(named)} 个父名下重名 "
+                            f"{named} ⇒ 判不了（不猜）"))
+            return out
+        out.update(source="unresolved",
+                   why=f"地址 {instance} 在台账与名册里都查不到出生号 ⇒ 未记（老行 / 未登记）")
+        return out
+    out.update(source="role", why="没有收件实例 ⇒ 按角色地址（该角色任一实例都能领）")
+    return out
+
+
+def _obligation_parent_reading(*, parent: str, instance: str,
+                               cells: Mapping[str, Any],
+                               identity: Mapping[str, str]) -> dict[str, str]:
+    """父台账号那一格：`{kind, code, name, why}`（kind 三档，页面据此换词）。
+
+    - `instance`：父行读得到名册项出生号（主显示 = 出生号，不显示任务号）；
+    - `unresolved`：父行有，但读不出出生号（老行 / 名册缺项）⇒ 页面印「未记（老行）」；
+    - `framework`：父行本来就没有（`parent_task_id` 空）⇒ 页面印「框架开项」，
+      具体是「按实例地址等它起跑」「按角色地址」「老行判不了」之一，写进 `why`。
+      写「按实例地址等它起跑」有代码依据：`handoff_owner` / `recipient_reading` /
+      `ensure_tier_judgement` 都只在那一刻找到在飞的台账号时才写父台账号；
+      父为空 = 那一刻没找到（不在飞，或地址与那一趟的标签不一致）。
+    """
+    out: dict[str, str] = {"kind": "", "code": "", "name": "", "why": ""}
+    if parent:
+        code = ""
+        if str(identity.get("source") or "") == "parent_task_id":
+            code = str(identity.get("code") or "")
+        if code:
+            out.update(kind="instance", code=code,
+                       name=str(identity.get("name") or ""),
+                       why=str(identity.get("why") or ""))
+        else:
+            out.update(kind="unresolved",
+                       why=(f"父行 {parent} 读不出名册项出生号 ⇒ 未记（老行），"
+                            "不拿任务号顶"))
+        return out
+    out["kind"] = "framework"
+    if identity.get("code"):
+        out["why"] = (
+            "框架开项：这条义务由框架按盘上事实开出，不是哪一趟父代理派的；"
+            "开项时按实例地址找在飞的那一趟没找到（不在飞，或地址与那一趟的标签"
+            f"不一致），所以只留实例地址（出生号 {identity['code']}）在板上等它下一次起跑")
+    elif instance:
+        out["why"] = (f"框架开项：老行只记了地址 {instance}，读不出名册项出生号 ⇒ 未记")
+    elif str(cells.get("state") or "") == "unowned":
+        out["why"] = ("框架开项：正文两格写着没有可判定的收件人 ⇒ 等主控派人"
+                      "（没人收，不是没有父）")
+    elif str(cells.get("state") or "") == "unknown":
+        out["why"] = ("框架开项：老行正文里没有收件人两格 ⇒ 判不了（不是没人收，"
+                      "也不是没有父）")
+    else:
+        out["why"] = ("框架开项：没有点名收件实例 ⇒ 按角色地址，该角色任一实例都能领")
+    return out
+
+
+def _obligation_detail_row(*, row: Mapping[str, Any], family: str, role: str,
+                           instance: str, parent: str, cells: Mapping[str, Any],
+                           body_code: str, wakes: Mapping[str, str], wake_key: str,
+                           roster: Mapping[str, Any],
+                           by_id: Mapping[str, Mapping[str, Any]],
+                           by_instance: Mapping[str, list[dict]]) -> dict[str, Any]:
+    """一条开着的义务 => 页面那一行（身份码 / 父台账号三分档 / 原地址与流水号照留）。
+
+    原值（`recipient_instance` / `parent_task_id` / `item_close` / `wake_task_id`）一个
+    都不改写：页面用 `data-*` 取样判据时读的仍是盘上那一份；新格只是给主显示用。
+    """
+    ident = _obligation_instance_identity(
+        parent=parent, instance=instance, cells=cells, roster=roster,
+        by_id=by_id, by_instance=by_instance)
+    parent_read = _obligation_parent_reading(
+        parent=parent, instance=instance, cells=cells, identity=ident)
+    return {
+        "task_id": str(row.get("task_id") or ""),
+        "key": str(row.get("input_key") or ""),
+        "family": family,
+        "role": role,
+        "recipient_instance": instance or (body_code
+                                           if cells.get("state") == "addressed" else ""),
+        "recipient_instance_code": body_code,
+        "recipient_address": str(cells.get("address") or ""),
+        "recipient_code": ident["code"],
+        "recipient_code_name": ident["name"],
+        "recipient_code_source": ident["source"],
+        "recipient_code_why": ident["why"],
+        "parent_task_id": parent,
+        "parent_code": parent_read["code"],
+        "parent_code_name": parent_read["name"],
+        "parent_kind": parent_read["kind"],
+        "parent_why": parent_read["why"],
+        "item_state": str(row.get("item_state") or ""),
+        "item_close": str(row.get("item_close") or ""),
+        "opened_at": str(row.get("started_at") or ""),
+        "wake_task_id": wakes.get(wake_key, "") if wake_key else "",
+        "addressed": ("instance" if (instance or body_code) else
+                      ("parent" if parent else str(cells.get("state") or "unknown"))),
+        "detail": str(row.get("detail") or "")[:200],
+    }
+
+
 def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
     """`GET /api/obligations` 的读模型：板上四族义务的收件人读数。
 
@@ -6697,6 +7240,15 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
     `tri="unreadable"` + `reason`，说明逐条读数没有。`b-awake` 是召唤行读数、没有
     第二份义务读数，显式记 `reconcile.tri="not_applicable"`（不许假装对上了）。
 
+    ## 身份码（2026-12-11，业主口径：实例身份用实例级绝对编码）
+
+    `recipient_instance` / `parent_task_id` 是地址与流水号，不是身份：`parent_task_id`
+    记的是「哪一趟动作」，同一个实例换一趟、号就换一个。页面主显示改用
+    `recipient_code` / `parent_code`（名册项出生号，出生即定、跨 summon / 唤醒不变），
+    名册名退到 `recipient_code_name` 作次要显示；读不出就给空串（页面印「未记」），
+    不拿任务号顶。父台账号为空不是说「没有父」，是这条义务由框架开出 —— 那一档读
+    `framework_word` 与 `parent_why`。
+
     ## 三态
 
     表不在盘上 ⇒ `tri="not_applicable"` + 理由（这个工作区还没有板项，是事实）；
@@ -6722,6 +7274,7 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
                 "checked": False, "families": [], "rows": [], "counts": {},
                 "recipient_rule": "", "addressing": {"by_instance": {},
                                                      "by_role": {}, "unowned": 0},
+                "framework_word": OBLIGATION_FRAMEWORK_OPEN,
                 "problems": [f"{type(exc).__name__}: {exc}"]}
     if tasks_tri == TRI_NOT_APPLICABLE:
         return {"tri": TRI_NOT_APPLICABLE,
@@ -6730,7 +7283,17 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
                 "checked": True, "families": [], "rows": [], "counts": {},
                 "recipient_rule": "", "addressing": {"by_instance": {},
                                                      "by_role": {}, "unowned": 0},
+                "framework_word": OBLIGATION_FRAMEWORK_OPEN,
                 "problems": []}
+    #: 台账行 → 行（解析父台账号要用它判断「顶层发起」那一档）。
+    by_id: dict[str, dict] = {str(r.get("task_id") or ""): r for r in rows}
+    #: 地址 → 台账里的实例行（只收代理行：板项行的 `instance` 是收件地址，不是身份）。
+    rows_by_instance: dict[str, list[dict]] = {}
+    for row in rows:
+        if not str(row.get("kind") or ""):
+            rows_by_instance.setdefault(str(row.get("instance") or ""), []).append(row)
+    #: 名册项出生号索引（只读 `out/roster/`；没有义务行时它是空表，代价只有一次 glob）。
+    roster = _obligation_roster_codes(root_p)
     awake_prefix = next(pre for name, pre, _role, _why in _obligation_families()
                         if name == "b-awake")
     #: 叫醒行的落点：`{input_key: task_id}`（只看还开着的召唤行）。
@@ -6797,24 +7360,10 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
             wake_key = OB.register_wake_key(f"{label}#p1", sha)
             if wakes.get(wake_key):
                 fam["summoned"] = int(fam["summoned"]) + 1
-        detail_rows.append({
-            "task_id": str(row.get("task_id") or ""),
-            "key": key,
-            "family": family,
-            "role": role,
-            "recipient_instance": instance or (code if cells.get("state") == "addressed"
-                                               else ""),
-            "recipient_instance_code": code,
-            "recipient_address": str(cells.get("address") or ""),
-            "parent_task_id": parent,
-            "item_state": str(row.get("item_state") or ""),
-            "item_close": str(row.get("item_close") or ""),
-            "opened_at": str(row.get("started_at") or ""),
-            "wake_task_id": wakes.get(wake_key, "") if wake_key else "",
-            "addressed": ("instance" if (instance or code) else
-                          ("parent" if parent else str(cells.get("state") or "unknown"))),
-            "detail": str(row.get("detail") or "")[:200],
-        })
+        detail_rows.append(_obligation_detail_row(
+            row=row, family=family, role=role, instance=instance, parent=parent,
+            cells=cells, body_code=code, wakes=wakes, wake_key=wake_key,
+            roster=roster, by_id=by_id, by_instance=rows_by_instance))
     counts = {name: {"open": f["open"], "unowned": f["unowned"],
                      "unknown": f["unknown"], "summoned": f["summoned"]}
               for name, f in families.items()}
@@ -6838,14 +7387,18 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
         "families": [families[name] for name in families],
         "rows": detail_rows,
         "counts": counts,
-        "recipient_rule": ("收件实例 = 板项行的 `instance` 列（`conductor.open_item` 的 "
-                           "`recipient_instance`，其值由 `obligations.recipient_reading` "
-                           "判：调用方点名 > 命题登记实例（实例级绝对编码）> 角色地址）；"
-                           "父台账号看 `parent_task_id`（名册收件箱那一轴）。"
-                           "父台账号与收件实例都空时，看义务正文里的收件人身份 / 地址格"
-                           "（`obligations.recipient_cells_of`）：有那些格 ⇒ 查过了、"
-                           "没点名到人，记 `unowned`；改前开的项没有那些格 ⇒ 判不了，"
-                           "记 `unknown` —— 这不是「没人收」。"),
+        "recipient_rule": ("收件实例那一格主显示实例级绝对编码（名册项出生号，"
+                           "`out/roster/<父>.jsonl` 的 add 行 first_task_id；读口 "
+                           "`Secretary.resolve_roster_item` / `identity`），名册名只作次要"
+                           "显示：板项行的 `instance` 列是地址，不是身份。取码次序：义务正文"
+                           "的收件实例格 > 父台账号那一行 > 板项地址对上的台账行 > 名册名"
+                           "（重名不猜）。父台账号同样显示出生号：`parent_task_id` 只用来"
+                           "找那一行，页面不拿任务号当身份；空 ⇒ 「框架开项」（这条义务由"
+                           "框架按盘上事实开出，不是哪一趟父代理派的），具体形态见 "
+                           "`parent_why`。父台账号与收件实例都空时，再看义务正文的收件人"
+                           "两格：写着没有可判定的收件人 ⇒ `unowned`（没人收，等主控派人）；"
+                           "改前开的项没有那两格 ⇒ `unknown`（判不了，不是「没人收」）。"),
+        "framework_word": OBLIGATION_FRAMEWORK_OPEN,
         "addressing": {"by_instance": by_instance, "by_role": by_role,
                        "unowned": unowned, "unknown": unknown},
         "problems": problems,
@@ -7262,13 +7815,18 @@ def handle_evidence(handler: Any, params: Mapping[str, str],
                     query: Mapping[str, Sequence[str]]) -> None:
     """`GET /api/evidence`：证据链十一栏的 JSON。
 
-    三组参数各管一根轴，互不顶替：
+    四组参数各管一根轴，互不顶替：
 
     - `?limit=` / `?offset=` / `?summary=1`：行那一轴（`rows_mode` / `rows_limit` /
       `rows_offset` / `rows_total` 四格说清是哪一档、一共多少行）；
     - `?full=1`：字段那一轴（默认 compact：只给面板会画的列；`full=1` 给全字段，
       `rows_fields` 说清是哪一档，`rows_omitted` / `rows_clipped` / `rows_nested`
       点名省了/截了哪些）；
+    - `?table=<栏>`：只算这一栏（2026-12-11 分栏端点）。给了它，回的是
+      `EvidenceColumnView`（`table` / `tri` / `rows` / `rows_total` / `elapsed_ms` /
+      `deadline_sec` …），不是十一栏的整面；这一栏真算不完时只它自己回
+      `tri=unreadable`（「这一栏没查成（耗时 > N 秒）」），其余栏的请求照常出。
+      参数不是那十一栏之一 ⇒ 400 并列出可选的栏；
     - 三态与各栏 `*_tri` 两档都一个不少。
 
     AUDIT F12：真机这一条曾回 2.1 MB / 2.6 s，页面一进来就卡。现在的缺省是
@@ -7282,6 +7840,20 @@ def handle_evidence(handler: Any, params: Mapping[str, str],
         _bad_page(handler, "/api/evidence 的分页参数不合法", why, query)
         return
     compact = not _query_flag(query, "full")
+    table = _query_text(query, "table").strip()
+    if table:
+        if table not in EVIDENCE_COLUMN_KEYS:
+            handler._json(400, {  # noqa: SLF001 - 与 handler 是同一族的约定接口
+                "ok": False, "tri": TRI_NOT_APPLICABLE,
+                "reason": (f"/api/evidence 的 table 参数不合法：{table!r} 不是证据面的一栏；"
+                           f"可选的栏：{'、'.join(EVIDENCE_COLUMN_KEYS)}"),
+                "table": table,
+                "columns": list(EVIDENCE_COLUMN_KEYS),
+            })
+            return
+        _json_of(handler, evidence_column_with_deadline(
+            handler.root, table, limit=limit, offset=offset, compact=compact))
+        return
     _json_of(handler, evidence_chain(handler.root, limit=limit, offset=offset,
                                      compact=compact))
 
@@ -9725,6 +10297,23 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("rows_omitted", "Record<string, string[]>"),
       ("rows_clipped", "Record<string, string[]>"),
       ("rows_nested", "Record<string, string[]>"))),
+    ("EvidenceColumnView",
+     "evidence_column() —— `GET /api/evidence?table=<栏>`：只算一栏的读模型"
+     "（`rows` 的形状由 `table` 决定；`rows_total` 是这一栏的真实总行数，"
+     "超时那一份是 null）",
+     (("table", "string"), ("tri", "Tri"), ("reason", "string"),
+      ("rows", "Record<string, unknown>[]"),
+      ("rows_total", "number | null"),
+      ("rows_mode", "string"), ("rows_limit", "number"),
+      ("rows_offset", "number"),
+      ("rows_fields", "string"),
+      ("rows_omitted", "Record<string, string[]>"),
+      ("rows_clipped", "Record<string, string[]>"),
+      ("rows_nested", "Record<string, string[]>"),
+      ("store_problems", "string[]"),
+      # 这一条请求自己花了多久 / 这一栏的时限：页面据此印「这一栏没查成（> N 秒）」
+      # 时说的是 N 是多少，而不是让读的人猜。
+      ("elapsed_ms", "number"), ("deadline_sec", "number"))),
     ("ArtifactsView",
      "artifacts_face() —— 产物面（各栏另带 `<栏>_tri`）",
      (("tri", "Tri"), ("reason", "string"),
@@ -9825,6 +10414,11 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                  "workspace: Record<string, string>; sign: Record<string, string>; "
                  "models: Record<string, Record<string, string>>; "
                  "secretary: Record<string, string> }"),
+      # 被环境变量压着的那一格：压着它的变量名（空串 = 这一格不是 env 那一档）。
+      ("source_env", "{ toolchain: Record<string, string>; model: Record<string, string>; "
+                     "workspace: Record<string, string>; sign: Record<string, string>; "
+                     "models: Record<string, Record<string, string>>; "
+                     "secretary: Record<string, string> }"),
       ("raw_keys", "string[]"))),
     ("MachineView",
      "machine_face() —— toolchain.toolchain_report() 的键 + 设置三段",
@@ -10785,15 +11379,23 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("reconcile", "Record<string, unknown>"))),
     ("ObligationRow",
      "obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / "
-     "项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列"
-     "（`obligations.recipient_reading` 的落点；正文里有实例码时退回那一格）；"
+     "项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列（地址）；"
      "`recipient_instance_code` / `recipient_address` 是义务正文里的收件人两格"
-     "（身份 / 地址，D6 之后新开的项才有）；`addressed` 是 instance / parent / "
+     "（身份 / 地址，D6 之后新开的项才有）。`recipient_code` / `recipient_code_name` / "
+     "`recipient_code_source` / `recipient_code_why` 是页面主显示用的实例级绝对编码"
+     "（名册项出生号）与它读自哪一处；读不出时 `recipient_code` 是空串，页面印「未记」。"
+     "`parent_code` / `parent_code_name` / `parent_kind` / `parent_why` 是父台账号那一格："
+     "`parent_kind` 三档 instance / unresolved / framework（`framework` 读 "
+     "`framework_word`，不印「没有父」）。`addressed` 是 instance / parent / "
      "unowned / unknown 四档（`unknown` = 改前开的项，正文里没有收件人两格）",
      (("task_id", "string"), ("key", "string"), ("family", "string"),
       ("role", "string"), ("recipient_instance", "string"),
       ("recipient_instance_code", "string"), ("recipient_address", "string"),
-      ("parent_task_id", "string"), ("item_state", "string"),
+      ("recipient_code", "string"), ("recipient_code_name", "string"),
+      ("recipient_code_source", "string"), ("recipient_code_why", "string"),
+      ("parent_task_id", "string"), ("parent_code", "string"),
+      ("parent_code_name", "string"), ("parent_kind", "string"),
+      ("parent_why", "string"), ("item_state", "string"),
       ("item_close", "string"), ("opened_at", "string"),
       ("wake_task_id", "string"), ("addressed", "string"), ("detail", "string"))),
     ("ObligationsView",
@@ -10802,7 +11404,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("checked", "boolean"), ("families", "ObligationFamily[]"),
       ("rows", "ObligationRow[]"),
       ("counts", "Record<string, Record<string, number>>"),
-      ("recipient_rule", "string"), ("addressing", "Record<string, unknown>"),
+      ("recipient_rule", "string"),
+      ("framework_word", "string"),
+      ("addressing", "Record<string, unknown>"),
       ("problems", "string[]"))),
     ("LibraryView",
      "library_face() —— 文献库那一面：只算「正式入库」的文献 + 每篇被哪些命题／"
@@ -10967,9 +11571,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("ts", "string"), ("detail", "string"))),
     ("ErrorClassRow",
      "errors_readout() 的 data.classes[] —— 按类的一行（四种桶各排各的，不许混排）。"
+     "`kind` 是错误面默认给不给看的那一格：默认等于 `bucket`，落进 "
+     "`errorstats.TRIAL_CATEGORIES` 的角色侧类目写成 `trial`（模型试错，默认折叠）。"
      "`computed` 只出现在现算预演那一类（`errorstats.PREVIEW_CATEGORIES`）的行上："
      "它的 `count` 不是发生次数，页面与脚本靠这一格把它分开",
-     (("category", "string"), ("bucket", "string"), ("count", "number"),
+     (("category", "string"), ("bucket", "string"), ("kind", "string"),
+      ("count", "number"),
       ("meaning", "string"), ("by_role", "Record<string, number>"),
       ("checked", "boolean"), ("state", "string"), ("reason", "string"),
       ("first_ts", "string"), ("last_ts", "string"), ("this_run", "number"),

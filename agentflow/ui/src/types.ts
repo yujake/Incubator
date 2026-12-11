@@ -408,6 +408,25 @@ export interface EvidenceView {
   rows_nested: Record<string, string[]>;
 }
 
+/** 出处：evidence_column() —— `GET /api/evidence?table=<栏>`：只算一栏的读模型（`rows` 的形状由 `table` 决定；`rows_total` 是这一栏的真实总行数，超时那一份是 null）。 */
+export interface EvidenceColumnView {
+  table: string;
+  tri: Tri;
+  reason: string;
+  rows: Record<string, unknown>[];
+  rows_total: number | null;
+  rows_mode: string;
+  rows_limit: number;
+  rows_offset: number;
+  rows_fields: string;
+  rows_omitted: Record<string, string[]>;
+  rows_clipped: Record<string, string[]>;
+  rows_nested: Record<string, string[]>;
+  store_problems: string[];
+  elapsed_ms: number;
+  deadline_sec: number;
+}
+
 /** 出处：artifacts_face() —— 产物面（各栏另带 `<栏>_tri`）。 */
 export interface ArtifactsView {
   tri: Tri;
@@ -505,6 +524,7 @@ export interface SettingsReading {
   raw: { toolchain: Record<string, string>; model: Record<string, string>; workspace: Record<string, string>; sign: Record<string, string>; models: Record<string, Record<string, string>>; secretary: Record<string, string> };
   effective: { toolchain: Record<string, string>; model: Record<string, string>; workspace: Record<string, string>; sign: Record<string, string>; models: Record<string, Record<string, string>>; secretary: Record<string, string> };
   source: { toolchain: Record<string, string>; model: Record<string, string>; workspace: Record<string, string>; sign: Record<string, string>; models: Record<string, Record<string, string>>; secretary: Record<string, string> };
+  source_env: { toolchain: Record<string, string>; model: Record<string, string>; workspace: Record<string, string>; sign: Record<string, string>; models: Record<string, Record<string, string>>; secretary: Record<string, string> };
   raw_keys: string[];
 }
 
@@ -1534,7 +1554,7 @@ export interface ObligationFamily {
   reconcile: Record<string, unknown>;
 }
 
-/** 出处：obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / 项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列（`obligations.recipient_reading` 的落点；正文里有实例码时退回那一格）；`recipient_instance_code` / `recipient_address` 是义务正文里的收件人两格（身份 / 地址，D6 之后新开的项才有）；`addressed` 是 instance / parent / unowned / unknown 四档（`unknown` = 改前开的项，正文里没有收件人两格）。 */
+/** 出处：obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / 项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列（地址）；`recipient_instance_code` / `recipient_address` 是义务正文里的收件人两格（身份 / 地址，D6 之后新开的项才有）。`recipient_code` / `recipient_code_name` / `recipient_code_source` / `recipient_code_why` 是页面主显示用的实例级绝对编码（名册项出生号）与它读自哪一处；读不出时 `recipient_code` 是空串，页面印「未记」。`parent_code` / `parent_code_name` / `parent_kind` / `parent_why` 是父台账号那一格：`parent_kind` 三档 instance / unresolved / framework（`framework` 读 `framework_word`，不印「没有父」）。`addressed` 是 instance / parent / unowned / unknown 四档（`unknown` = 改前开的项，正文里没有收件人两格）。 */
 export interface ObligationRow {
   task_id: string;
   key: string;
@@ -1543,7 +1563,15 @@ export interface ObligationRow {
   recipient_instance: string;
   recipient_instance_code: string;
   recipient_address: string;
+  recipient_code: string;
+  recipient_code_name: string;
+  recipient_code_source: string;
+  recipient_code_why: string;
   parent_task_id: string;
+  parent_code: string;
+  parent_code_name: string;
+  parent_kind: string;
+  parent_why: string;
   item_state: string;
   item_close: string;
   opened_at: string;
@@ -1562,6 +1590,7 @@ export interface ObligationsView {
   rows: ObligationRow[];
   counts: Record<string, Record<string, number>>;
   recipient_rule: string;
+  framework_word: string;
   addressing: Record<string, unknown>;
   problems: string[];
 }
@@ -1823,10 +1852,11 @@ export interface ErrorSignalSample {
   detail: string;
 }
 
-/** 出处：errors_readout() 的 data.classes[] —— 按类的一行（四种桶各排各的，不许混排）。`computed` 只出现在现算预演那一类（`errorstats.PREVIEW_CATEGORIES`）的行上：它的 `count` 不是发生次数，页面与脚本靠这一格把它分开。 */
+/** 出处：errors_readout() 的 data.classes[] —— 按类的一行（四种桶各排各的，不许混排）。`kind` 是错误面默认给不给看的那一格：默认等于 `bucket`，落进 `errorstats.TRIAL_CATEGORIES` 的角色侧类目写成 `trial`（模型试错，默认折叠）。`computed` 只出现在现算预演那一类（`errorstats.PREVIEW_CATEGORIES`）的行上：它的 `count` 不是发生次数，页面与脚本靠这一格把它分开。 */
 export interface ErrorClassRow {
   category: string;
   bucket: string;
+  kind: string;
   count: number;
   meaning: string;
   by_role: Record<string, number>;
