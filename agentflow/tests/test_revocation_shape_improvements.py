@@ -317,8 +317,8 @@ def _c_problems(tmp_path: pathlib.Path) -> list[str]:
     # `ack_items` 对"已被作废了结"的行是幂等空操作，不是把它收掉：
     # 2026-11-28 业主裁定（真机 ode-cdc 的互锁：父去 ack 一条已作废的通知吃
     # `not_yours`，而销号闸又只认 ack ⇒ 谁也解不开）让「已了结」排在收件人判据之前
-    # （`conductor.py:6575-6584` / `6736-6753`）⇒ 逐条读数 `already_settled_by_void`、
-    # `refused` 空、一个字节都不写。改前这一条期望 `bad_close`（空 expects 与 acked
+    # （`Conductor.ack_items` 的 `already_settled_by_void` 那一支）⇒ 逐条读数
+    # `already_settled_by_void`、`refused` 空、一个字节都不写。改前这一条期望 `bad_close`（空 expects 与 acked
     # 不配对）—— 那一档仍守着"没作废而 expects 为空"的行；撤销后的行已经了结，
     # 轮不到配对判据。这里改判据的旧期望，不改"撤销后的行不欠 ack"这条结论。
     before_row = _row(box, item)

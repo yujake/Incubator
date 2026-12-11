@@ -6,7 +6,7 @@
 `Secretary.retired_names(owner)` 就是 `jsonlfile.read_jsonl(<父>-retired.jsonl)`，它的
 `bad` 只认两件事：某行不是合法 JSON、或合法 JSON 但不是对象（`jsonlfile.py:87-98`）。
 其余每一种「读不全」都不出现在 `bad` 里，于是 `Conductor.retired_reading_of` 的
-`checked = not bad`（`conductor.py:3640`）读成 True，回执就写出一句没有根据的「未销号」：
+`checked = not bad` 读成 True，回执就写出一句没有根据的「未销号」：
 
 ```text
 盘上形态                                  bad   checked  _is_retired_task  wake_blocked
