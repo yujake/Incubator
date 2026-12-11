@@ -898,18 +898,25 @@ def selftest() -> int:
         by_scope = meter.by_scope()
         if by_scope["reason"]["entries"] != 1:
             problems.append(f"by_scope 必须看得见这一档：{by_scope['reason']}")
-        if by_scope["search"]["entries"] != 0:
-            problems.append("没花过钱的档必须以零值出现，而不是缺席")
+        # 改前这里读 `by_scope["search"]` 桩"没花过钱的档要以零值出现"；
+        # 2026-12-11 起 `search` 已从词表删掉（全盘历史 0 行），于是按词表逐个核。
+        absent = [s for s in USAGE_SCOPES if s not in by_scope]
+        if absent:
+            problems.append(f"没花过钱的档必须以零值出现，而不是缺席：缺 {absent}")
+        spilled = {s: v["entries"] for s, v in by_scope.items()
+                   if s != "reason" and int(v["entries"])}
+        if spilled:
+            problems.append(f"没花过钱的档必须是零值：{spilled}")
         if again["reason"] != "duplicate":
             problems.append(f"第二次入账应当是 duplicate：{again}")
         want = DEFAULT_PRICE_IN_USD_PER_M + DEFAULT_PRICE_OUT_USD_PER_M
         if abs(first["usd"] - want) > 1e-9:
             problems.append(f"一百万一进一百万出的价应当是 {want}：{first}")
-        third = charge_reply(meter, r, task_id="t1", call_index=1, scope="search")
+        third = charge_reply(meter, r, task_id="t1", call_index=1, scope="summon")
         if third["reason"] != "charged":
             problems.append(f"换了 call_index 就是另一笔：{third}")
-        if meter.by_scope()["search"]["entries"] != 1:
-            problems.append("第二笔落在 search 档 ⇒ 那一档必须非零")
+        if meter.by_scope()["summon"]["entries"] != 1:
+            problems.append("第二笔落在 summon 档 ⇒ 那一档必须非零")
         if meter.spent()["tokens"] != 2 * 2_000_000:
             problems.append(
                 f"总额不许因为换档而变化（重放那一笔不入账）：{meter.spent()}"

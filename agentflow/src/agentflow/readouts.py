@@ -461,7 +461,7 @@ def cost_readout(target: Any, *, scanned: Mapping[str, Any] | None = None,
     `data.total` 是同一形状的合计。
 
     为什么两个切面都要：`role` 回答"谁花的"，`scope`（`schema.USAGE_SCOPES`：summon /
-    experiment / search / extract / review / reason）回答"花在哪件事上"。只给一个切面时，
+    extract / reason）回答"花在哪件事上"。只给一个切面时，
     另一件事就得有人另算一份——而那正是本模块要收掉的形态。
 
     `scanned`：`stats all` 共读一份扫描（那份扫描没带

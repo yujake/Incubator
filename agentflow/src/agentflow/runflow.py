@@ -1633,9 +1633,16 @@ def selftest() -> int:
         by_scope = cost["usage_ledger"]["by_scope"]
         if by_scope[SCOPE_ANSWER]["entries"] < 1:
             problems.append(f"这一次调用必须落在 {SCOPE_ANSWER!r} 档：{by_scope}")
-        if by_scope["search"]["entries"] != 0:
-            problems.append("没花过钱的档必须以零值出现（不是缺席）："
-                            f"{sorted(by_scope)}")
+        # 词表里每一档都必须在产物里出现（零值也在）：改前这里读的是 `by_scope["search"]`,
+        # 2026-12-11 起那一档已从词表删掉（全盘历史 0 行），改成按词表逐个核 ——
+        # 既保住"零值档不许缺席"，也不再依赖某一个具体档名。
+        absent = [s for s in S.USAGE_SCOPES if s not in by_scope]
+        if absent:
+            problems.append(f"词表里每一档都必须在产物里出现（零值也在）：缺 {absent}")
+        spilled = [s for s in S.USAGE_SCOPES
+                   if s != SCOPE_ANSWER and int(by_scope[s]["entries"]) != 0]
+        if spilled:
+            problems.append(f"没花过钱的档必须以零值出现，不许非零：{spilled}")
         if cost["per_call"] and cost["per_call"][0]["scope"] != SCOPE_ANSWER:
             problems.append(f"逐笔也要看得见归口：{cost['per_call']}")
         # 归口只改"分档"，不改"总额"：三档相加必须等于账本总额。
