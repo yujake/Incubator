@@ -1094,6 +1094,7 @@ export interface ArtifactRow {
   instance: string;
   identity_conflict: string;
   family: string;
+  instance_why: string;
   instance_code: string;
   instance_code_tri: string;
   instance_code_word: string;

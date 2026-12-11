@@ -3161,6 +3161,8 @@ _ARTIFACTS_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         # 走 compact 档，于是"盘上有码、页面上一个码都读不到"。三态两格必须一起进：
         # 只给码，老行（无码）又会显示成空串。
         "instance_code", "instance_code_tri", "instance_code_word",
+        # 2026-12-11：没有码时的原因（这一档没有实例上下文 / 名册缺项 / 读不成）。
+        "instance_why",
         # 2026-12-11（审计 `temp/audit-sys-readings/REPORT.md` §4.2）：声明面（`ArtifactRow`）
         # 有、compact 档没放行的六格。`identity_conflict` 是"这一格有争议"的唯一出口，
         # 默认档看不见它 ⇒ 争议只存在于 `?full=1`；`roster_name` / `instance` / `family`
@@ -10959,6 +10961,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 所以这一格在类型面上是必填的。
       ("roster_name", "string"),
       ("instance", "string"), ("identity_conflict", "string"), ("family", "string"),
+      # 2026-12-11：同一行再带 `instance_why`（没有码时那一句为什么；有码时为空）——
+      # 它让页面 / 读者分得清「这一档没有实例上下文」与「名册缺项 / 读不成」。
+      ("instance_why", "string"),
       # 2026-12-10（业主口径「绝对编码 = 实例级」）：`artifacts.FIELDS` 再多一格
       # `instance_code`（归属判定的唯一键；`task_id` 只是记录格）。读模型同样按
       # `FIELDS` 给老行补空串 ⇒ 这一格在类型面上也是必填的。

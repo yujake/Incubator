@@ -2187,6 +2187,11 @@ def reregister_manuscript(root: Any, rel: str, *, why: str = "",
         # 实例级绝对编码（2026-12-10）：重登记是"同一份稿的又一次登记"，身份格必须
         # 原样带过去 —— 漏这一格，后面那条台账行会把归属读成 unknown（不拿动作号顶）。
         "instance_code": str(last.get("instance_code") or ""),
+        # 没有码时把上一条的理由原样带过去（重登记不制造新的"为什么没有码"）。
+        "instance_why": str(last.get("instance_why") or "") or (
+            "重登记沿用上一条登记：上一条没有实例级绝对编码（老行 / 手写登记）"
+            if not str(last.get("instance_code") or "").strip() else ""),
+        "roster_name": str(last.get("roster_name") or ""),
         "identity_conflict": str(last.get("identity_conflict") or ""),
         "family": str(last.get("family") or ""),
         "note": ("签块落盘后重登记（" + str(why or "签块写进了这一份稿")

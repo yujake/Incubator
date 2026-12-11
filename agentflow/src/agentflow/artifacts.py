@@ -27,6 +27,7 @@ exit_code  产生它的那次执行的退出码（可空；"没跑过"就不许�
 note       人读的补充（可空）
 instance_code  实例级绝对编码（归属判定的唯一键；没有它 = 归属 unknown，不拿 task_id 顶）
 instance   与 `instance_code` 同值（兼容既有读者的格名）
+instance_why  没有 `instance_code` 时那一句为什么（这一档没记 / 没上下文 / 名册缺项；有码时为空）
 roster_name    名册名 / 召唤标签（只作展示）
 identity_conflict  身份归因冲突那句原文（没有就不写）
 family     稿的族（非稿产物是空串）
@@ -72,7 +73,7 @@ LEDGER_NAME = "ARTIFACTS.jsonl"
 FIELDS: tuple[str, ...] = (
     "at", "path", "sha256", "bytes", "producer", "kind", "kind_unknown", "task_id",
     "exit_code", "note", "instance", "roster_name", "identity_conflict", "family",
-    "instance_code",
+    "instance_code", "instance_why",
 )
 
 #: `ARTIFACTS.jsonl` 的 `kind` 受控词表（2026-11-22 B2d）。
@@ -363,6 +364,8 @@ def record(
     family: str = "",
     role: str = "",
     instance_code: str = "",
+    instance_why: str = "",
+    store: Any = None,
 ) -> dict:
     """登记一条产物；返回写进去的那条记录。
 
@@ -374,32 +377,48 @@ def record(
     "框架没登记这个名字"就消失；它的可见性由
     `producer_is_known()` / `summarize()["unregistered"]` 提供
     （"写入期可见，不是写入期否决"）。
+
+    ## 实例级绝对编码（2026-12-10 业主口径）
+
+    `instance_code` 是归属判定的唯一键：名册项出生号（`identity.INSTANCE_CODE_SOURCE`），
+    不是 `task_id`、不是名册名。给了 `store` 时本函数按 `ownership.cells` 现算
+    （角色由 `role` 或 `producer` 拆出来，台账号由调用方给或从 `conductor` 挂点读）；
+    调用方显式给了 `instance_code` 时以它为准。两处都拿不到 ⇒ 这一格留空，
+    `instance_why` 必须说清为什么（"这一档没有实例上下文" / 名册缺项 / 读不成），
+    绝不用 `task_id` 或名册名顶成身份。
     """
     problem = producer_problem(producer)
     if problem:
         raise ArtifactError(problem)
-    # ---- 绝对编码（2026-12-10 业主口径：「所有说绝对编码的地方都不是任务号，
-    # 而是实例级绝对编码」）：归属键另立一格 `instance_code`（实例级编码），
-    # `task_id` 与本版的 `instance` 仍是这一趟动作的记录 / 展示读数。
-    # 本函数只拿得到根目录、拿不到 store，所以调用方没显式给实例编码时这一格留空
-    # = 归属 unknown（不拿台账号顶成实例编码）。
     from . import ownership as _OWN
 
     _instance_in = str(instance or "").strip()
+    _role = str(role or "").strip() or producer_role_of(producer)
     _cells = _OWN.cells(
-        None, str(role or "") or producer_role_of(producer),
+        store, _role,
         task_id=str(task_id or "").strip() or None,
         instance=_instance_in or None, actor=str(producer or ""))
-    _code = str(_cells.get("task_code") or "").strip()
-    _instance_code = str(instance_code or _cells.get("instance_code") or "").strip()
+    _code = str(instance_code or _cells.get("instance_code") or "").strip()
+    _task_code = str(_cells.get("task_code") or task_id or "").strip()
     if _code:
-        task_id = _code
+        # `instance` 与身份同值（兼容既有读者的格名）；展示名进 `roster_name`。
         instance = _code
-        roster_name = (_instance_in if _instance_in and _instance_in != _code
-                       else str(roster_name or _cells.get("roster_name") or ""))
+        roster_name = (str(_cells.get("roster_name") or "").strip()
+                       or _instance_in or str(roster_name or ""))
+        _why = ""
     else:
-        instance = _instance_in
-        roster_name = str(roster_name or "")
+        # 没有码时展示格仍可留名册名 / 召唤标签，但身份格必须是空串。
+        instance = ""
+        roster_name = (str(_cells.get("roster_name") or "").strip()
+                       or _instance_in or str(roster_name or ""))
+        _why = str(instance_why or "").strip() or str(_cells.get("why") or "").strip()
+        if not _why:
+            _why = ("这一档没有实例上下文：写口没有 store / 台账号 / 实例标签，"
+                    "取不到名册项出生号（不拿 task_id / 名册名顶）")
+    if _task_code:
+        task_id = _task_code
+    identity_conflict = (str(identity_conflict or "").strip()
+                         or str(_cells.get("identity_conflict") or "").strip())
     rel = rel_path(root, path)
     full = pathlib.Path(str(root)).resolve() / rel
     if full.is_dir():
@@ -424,13 +443,17 @@ def record(
         "task_id": str(task_id or ""),
         #: 实例级绝对编码（2026-12-10）：归属判定的唯一键。空串 = 这一份的写者
         #: 实例判不了（老行 / 外部生产者 / 直调）⇒ 读侧记 unknown，不拿 `task_id`
-        #: 或 `instance` 兜底。
-        "instance_code": str(_instance_code or ""),
+        #: 或 `instance` 兜底；理由在下一格 `instance_why`。
+        "instance_code": str(_code or ""),
+        #: 没有码时的原因（这一档没有实例上下文 / 名册缺项 / 读不成）；有码时为空。
+        #: 它与 `instance_code` 成对落，读的人不必猜"空串是哪一种空"。
+        "instance_why": str(_why or ""),
         # 本模块其余坏输入走 `ArtifactError`；这一格也只经 `_exit_code_of` 收成 int，
         # 不静默吞坏值。
         "exit_code": exit_code if exit_code is None else _exit_code_of(exit_code),
         "note": str(note or ""),
-        # 实例身份（K1/K2）：`producer` 已经是实例级 actor 时，这一格是拆出来的标签；
+        # 实例身份（K1/K2）：`instance` 与 `instance_code` 同值（兼容既有读者的格名）；
+        # 名册名 / 召唤标签只作展示，放在 `roster_name`。
         # `identity_conflict` 非空 = 这一笔没归因成功（写的人要在读数里看见它）。
         "instance": str(instance or ""),
         "roster_name": str(roster_name or ""),
