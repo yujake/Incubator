@@ -15,11 +15,13 @@
 | 判据 | 查什么 |
 |---|---|
 | ① 首屏每栏在预算内 | 十一栏各一条 HTTP，逐条计时 < 1 s；且与整面同一页逐行相等 |
-| ② 单栏慢只坏那一栏 | 一栏忙等超过时限 ⇒ 只它 `unreadable`，其余栏照常 `computed` |
+| ② 单栏慢只坏那一栏 | 一栏用 `time.sleep` 造慢超过时限 ⇒ 只它 `unreadable`，其余栏照常 `computed` |
 | ③ 反真空 | 把十一栏退回"一次请求全算" ⇒ 同一份工作区、同一批忙等 ⇒ 超过 1 s 预算 |
 
-计时断言不用 `sleep`（AGENTS R5）：忙等用 `time.perf_counter()` 真的过线；判据读的是
-HTTP 往返的墙钟时间，不是"睡够了没有"。
+计时断言不拿 `sleep` 当"准时"（AGENTS R5）：③ 的忙等用 `time.perf_counter()` 真的过线。
+② 里造慢必须用 `time.sleep()`：纯 Python 忙等持 GIL，会把同进程里下一栏的读口也拖过
+时限（clean HEAD 实测 617–643 ms > 0.6 s），把"别栏照常"判成假红。那只负责制造慢，
+先后仍由服务端的 `join(budget)` 与 `elapsed < 1.5` 判 —— 2.0 s 对 0.6 s / 1.5 s 留足余量。
 """
 from __future__ import annotations
 
@@ -133,7 +135,7 @@ def test_the_column_payload_carries_its_own_deadline_and_cost(artifacts_ws) -> N
 # ====================================================================== ② 单栏慢
 def test_a_slow_column_is_unknown_while_the_others_still_render(
         artifacts_ws, monkeypatch: pytest.MonkeyPatch) -> None:
-    """② 正控：一栏忙等超过时限 ⇒ 只它 `unreadable`，其余栏照常 `computed`。
+    """② 正控：一栏慢超过时限 ⇒ 只它 `unreadable`，其余栏照常 `computed`。
 
     为什么钉这一条：改前整面只有一份 `tri`，一栏慢就把"证据面"写成未读出 ——
     读的人分不清是哪一栏、也不知道别的栏其实读到了。分栏之后"这一栏没查成"
@@ -143,7 +145,9 @@ def test_a_slow_column_is_unknown_while_the_others_still_render(
 
     def slow(root_p, store, key, rows):
         if key == "experiments":
-            _busy(2.0)
+            # 造慢用 sleep：它不持 GIL，别栏的读口才不会被同进程的忙等拖过时限。
+            # 这里不判先后（R5）——到点回话由服务端的 join(budget) 保证。
+            time.sleep(2.0)
         return original(root_p, store, key, rows)
 
     monkeypatch.setattr(RD, "_column_page_readings", slow)
@@ -160,8 +164,8 @@ def test_a_slow_column_is_unknown_while_the_others_still_render(
             "超时那一栏的 rows_total 必须是 null（不是 0）", slow_col)
         assert "这一栏没查成" in slow_col["reason"], slow_col
         assert "耗时 > 0.6 秒" in slow_col["reason"], slow_col
-        # 时限是 0.6 s、忙等是 2.0 s ⇒ 回话必须早于忙等结束（真的到点就回）
-        assert elapsed < 1.5, f"超时那一栏拖了 {elapsed:.3f}s（时限 0.6s / 忙等 2.0s）"
+        # 时限是 0.6 s、慢栏睡 2.0 s ⇒ 回话必须早于慢栏结束（真的到点就回）
+        assert elapsed < 1.5, f"超时那一栏拖了 {elapsed:.3f}s（时限 0.6s / 慢栏 2.0s）"
 
         # 其余栏照常：验证台账那 1 行还在，三态是 computed
         code_v, verifications, sec_v = _get(base, _column_path("verifications"))
