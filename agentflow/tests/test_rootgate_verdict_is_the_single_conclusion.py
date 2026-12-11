@@ -49,6 +49,7 @@ import test_rehearsal_closing_eight_cells as REH8
 from agentflow import agent_loop as AL
 from agentflow import cli as CLI
 from agentflow import closing as CL
+from agentflow import reviewaccept as RX
 from agentflow import schema as S
 from agentflow import userio as U
 from agentflow.store import Store
@@ -331,6 +332,13 @@ def test_h_cli_closing_feeds_retire_and_programs_and_is_not_not_wired(
     点名的正是"CLI closing 必须把 retire 与 programs 喂进 closing_verdict"。
     """
     store, root = REH8.build(tmp_path)
+    # 2026-12-11：内容级验收进了门，REH8 只造八格现场、不造内容级验收现场（那五条
+    # 有自己的判据文件）。这一条测的是"CLI 把 retire / programs 喂进结论"，所以把
+    # 内容那一路打桩成"查过了、全 pass"，免得它把结论压成 1/2 而遮住这条判据要看的格子。
+    monkeypatch.setattr(
+        RX, "check_review",
+        lambda *_a, **_k: RX.ReviewAcceptance(
+            criteria={key: "pass" for key, _name in RX.CRITERIA}))
     code, out = _cli_closing(root)
     assert code == 0, out
     assert "收工结论：pass" in out, out

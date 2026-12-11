@@ -389,7 +389,10 @@ def test_unwiring_makes_that_control_dark(tmp_path, monkeypatch):
     code, out = _run(st, report, "--sid", _touch_session(st),
                      "--cap-usd", "1.0", "--acceptance-sid", sid,
                      "--no-review-acceptance")
-    assert code == 0, out
+    # 2026-12-11（「闸没查成要进制裁」）：显式没跑内容级验收 ⇒ 门那一格记 unknown
+    # （不是 na、不是通过）⇒ 整份结论 unknown（exit 2）。"安静跑完"仍成立：没有任何
+    # 判据入口被调到（上面两个 boom 一次都没炸），输出仍逐字说明这一格是没查成。
+    assert code == 2, out
     assert "没查成" in out and "内容级验收" in out, out
     assert RX.CRITERIA[0][1] not in out, ("摘掉接线之后判据名不该出现 —— "
                                           "出现了说明它还在跑（那这条对照就失效了）")
@@ -517,8 +520,10 @@ def test_the_readings_are_recomputed_not_hand_copied(tmp_path):
     _proof2 = "Proof. 这一条是另一版逐字摘录……"
     _stmt(st, "0002", page_range=_S.PageRange(), proof_text=_proof2)   # 缺页码 ⇒ 这一条必须红
     # 2026-11-01：收工门多了一格拦门读数 `statements_unsigned`。这一条要证的是"改坏一格
-    # ⇒ 那一格跟着红、而退出码仍由 M 的判据定"，所以新加的那条命题必须先把 V 签造出来
-    # （否则它自己会把退出码压成 1，测的就不是"读数按盘现算"了）。断言一个字没改。
+    # ⇒ 那一格跟着红、而出口按门那一份权威结论翻退出码"，所以新加的那条命题必须先把 V 签造出来
+    # （否则它自己会把退出码压成 1，测的就不是"读数按盘现算"了）。
+    # 2026-12-11（「闸没查成要进制裁」）：内容级验收现在是门的一格，`fail` ⇒ blocker ⇒
+    # exit 1；改前那半句"退出码仍由 M 的判据定"不再成立，断言随之改成 1。
     # 2026-11-10（D268 批 2 之后）：签只认可复算凭据（`out/vsigns/<正文 sha>.json`），
     # 只落台账三票 = `unissued`；这里改用批 2 那份夹具真发一份签（三票同源 + `vsigns.issue`）。
     # 正文必须与 0001 不同：签按正文 sha 发，同一份正文再发一次是同一份凭据 ⇒ 0002 会
@@ -527,7 +532,7 @@ def test_the_readings_are_recomputed_not_hand_copied(tmp_path):
                      manuscript="manuscripts/F/f-proof-0002.md")
     code2, out2 = _run(st, report, "--sid", _touch_session(st),
                        "--cap-usd", "1.0", "--acceptance-sid", sid)
-    assert code2 == 0, out2                                # 退出码仍由 M 的判据定
+    assert code2 == 1, out2                                # fail ⇒ blocker ⇒ 拦住
     assert f"{name}：{_MARKS['fail']}" in out2, out2
     assert "passed（只看上面这几条）＝False" in out2, out2
     assert f"没通过的：{key}" in out2, out2
@@ -744,19 +749,20 @@ def test_a_negative_cost_cap_is_a_param_error_not_a_verdict(tmp_path):
 
 
 def test_the_exit_code_still_comes_only_from_the_closing_gate(tmp_path):
-    """接线不许动门的强度：退出码仍然只由收工门定。
+    """退出码仍然只由收工门定 —— 2026-12-11 起内容级验收是门的一格。
 
     三个方向各跑一次同一个工作区：
 
     ① 接线跑着、五条全过、M 的判据说"达成" ⇒ 0；
-    ② 接线摘掉 ⇒ 必须还是 0（接线不参与退出码）；
-    ③ 接线跑着、而内容级验收"没查成"（没给 `--acceptance-sid`）⇒ 必须还是 0
-       —— "内容级验收没查成"绝不许把退出码从 0 变成 2 或 1。
+    ② 显式不跑内容级验收（`--no-review-acceptance`）⇒ 门的 `review_acceptance` 那一格
+       记 unknown ⇒ 2（"没查成"要进制裁，不再当不适用放行）；
+    ③ 跑着内容级验收但没给 `--acceptance-sid`（「调用姿势的缺口」那一档）⇒ 仍是 0：
+       那是 `unknown_kind="input"`，不是"读不成"，门只把它列成交付风险。
 
-    口径（业主 2026-10-09 + 2026-11-03 裁决 ②）：退出码由 M 的判据与机器读数共同定 ——
-    0 要两边都说行（`can_close` 且 `machine_pass`）。"内容级验收不参与退出码"这一条仍然成立：
-    它在这三个方向里都不进八格（实测三档 `acceptance` 都是 `pass`、退出码都是 0）。
-    本夹具补了论文对应表：少了那一格，`mapping_not_in_paper` 这条 blocker 会把三档全压成 1。
+    口径（业主 2026-10-09 + 2026-11-03 裁决 ② + 2026-12-11「闸没查成要进制裁」）：
+    退出码由门那一份权威结论定（0 要 M 判了达成且机器读数也过）。内容级验收不再在门外
+    旁观：它作为门的一格参与结论 —— 判据 `fail` ⇒ blocker；整格没查成 ⇒ unknown。
+    本夹具补了论文对应表：少了那一格，`mapping_not_in_paper` 这条 blocker 会把三档压成 1。
     """
     st, report, sid = _good_clean_and_sid(tmp_path)
     _gate_sid = _touch_session(st)
@@ -767,11 +773,13 @@ def test_the_exit_code_still_comes_only_from_the_closing_gate(tmp_path):
                                      "--acceptance-sid", sid, "--no-review-acceptance")
     code_no_sid, out_no_sid = _run(st, report, "--sid", _gate_sid,
                                    "--cap-usd", "1.0")
-    assert code_wired == code_unwired == code_no_sid == 0, (
+    assert (code_wired, code_unwired, code_no_sid) == (0, 2, 0), (
         code_wired, code_unwired, code_no_sid, out_unwired, out_no_sid)
     # 三态不许折平：没给会话身份 ⇒ 那一格必须"没查成"，而收工门那 8 格仍是"通过"
     assert f"{RX.CRITERIA[1][1]}：{_MARKS['unknown']}" in out_no_sid, out_no_sid
     assert f"{RX.CRITERIA[1][1]}：{_MARKS['unknown']}" not in out_unwired, out_unwired
+    # 显式不跑那一档：门点名的理由是"没有可审内容"，不是"没查成"以外的什么
+    assert "没有可审内容" in out_unwired, out_unwired
     assert CL.NO_SESSION == "", (
         "`closing.NO_SESSION` 不再是空串 ⇒ 出口传下去的那个『没有会话身份』"
         "会被读成缺省会话（那正是 §58/§63 记过两次的假绿）")

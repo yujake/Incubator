@@ -68,6 +68,7 @@ from agentflow import closing as CL
 from agentflow import litstage as LS
 from agentflow import papercompile as PC
 from agentflow import papermapping as PM
+from agentflow import reviewaccept as RX
 from agentflow import schema as S
 from agentflow import sessions as SESS
 from agentflow import userio as U
@@ -432,13 +433,23 @@ def build(tmp_path: pathlib.Path) -> tuple[Store, pathlib.Path]:
 
 
 def gate(store: Store, *, goal_met: bool = True, retire: Any = None,
-         programs: Any = None) -> CL.ClosingReport:
-    """与真机同形地跑一遍八格（`project_dir="."`、`report_path` 相对工作区）。"""
+         programs: Any = None, review_acceptance: Any = None) -> CL.ClosingReport:
+    """与真机同形地跑一遍八格（`project_dir="."`、`report_path` 相对工作区）。
+
+    `review_acceptance`（2026-12-11）：收工门把内容级验收当自己的一格（「闸没查成要
+    进制裁」），不给它就折 unknown。REH8 彩排只造八格现场、不造内容级验收的现场
+    （那五条判据有自己的判据文件），所以缺省给一格"查过了、全 pass"的读数把门那一格
+    钉住；要测那一格本身时显式传进来。
+    """
     return CL.check_closing(
         store, project_dir=".", report_path="out/report/REPORT.md",
         session_root=pathlib.Path(str(store.root)), sid=SID,
         goal="REH8：把这一项研究做到可交付", goal_met=goal_met,
         basis="八格逐格现算的读数（见 readings）",
+        review_acceptance=(review_acceptance if review_acceptance is not None
+                           else {"passed": True,
+                                 "criteria": {key: "pass" for key, _name
+                                              in RX.CRITERIA}}),
         task_list=[{"what": "八格逐格读数", "state": "done"},
                    {"what": "证据落台账", "state": "done"}],
         retire=retire if retire is not None
@@ -796,6 +807,10 @@ def test_an_unwired_machine_caliber_is_not_a_pass(tmp_path: pathlib.Path):
         store, project_dir=".", report_path="out/report/REPORT.md",
         session_root=pathlib.Path(str(store.root)), sid=SID,
         goal="REH8：把这一项研究做到可交付", goal_met=True, basis="八格读数",
+        # 2026-12-11：这一条测的是 `retire` / `programs` 没喂进来那一档；内容级验收
+        # 也进同一份结论，所以给它一格"查过了、全 pass"，免得它的 unknown 先占理由。
+        review_acceptance={"passed": True,
+                           "criteria": {key: "pass" for key, _name in RX.CRITERIA}},
         task_list=[{"what": "八格逐格读数", "state": "done"}])
     assert rep.machine_pass is True
     assert rep.can_close is None, rep.can_close_reason

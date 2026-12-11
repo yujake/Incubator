@@ -6073,14 +6073,18 @@ def cmd_closing(args) -> int:
     """跑收工门。退出码：0 可交付 / 1 被拦住 / 2 没查成。
 
     三态（与 `noai_gate` 同一套口径）：`unknown` 那一档绝不是通过 —— "没查成"（没给项目根、报告还没写）与"查过了有问题"必须给不同的退出码，否则 CI 会把两者读成同一件事。
-    ## 收工门之后再接一段内容级验收：这一层只读、零模型调用、不落任何台账，唯一的生产调用者是
+    ## 同一次调用里再接一段内容级验收：这一层只读、零模型调用、不落任何台账，唯一的生产调用者是
     这里。为什么挑这个出口：收工门问的正是"这份交付能不能交"，而 `reviewaccept` 问的是同一份
     交付的同一个问题（只是判据在内容层）；两者的入参（`project_dir` / `report_path` /
     `session_root` / `sid`）本来就是同一批，而那批入参在这里已经收齐了 ⇒ 不新开面、不新开子
     命令（子命令数被 `test_user_quickstart` / `test_doc_code_consistency` 逐字钉着）。
-    两件事刻意分开、读数分栏打：退出码仍只由收工门定（`tri_state_exit_code`）—— 把内容级验收并进
-    退出码等于偷偷改门的强度（那是裁定题）；`unknown` 不折平：六条各自打"通过/不通过/没查成"，
-    辅助读数照原样打出，并逐字说明"它们不构成通过"。
+    两件事同一次只读调用里做，读数分栏打：内容级验收的读数先算，作为门的一格
+    `review_acceptance` 交给 `check_closing`（与 `conductor.closing` 同一个次序），再由门
+    那一份权威结论定退出码。2026-12-11（「闸没查成要进制裁」）起这一格不再是门外读数：
+    判据 `fail` ⇒ blocker（exit 1），判据读不成 ⇒ 结论 unknown（exit 2），
+    这一路根本没跑（`--no-review-acceptance`）⇒ 记 unknown（也不是通过）。
+    `unknown` 不折平：六条各自打"通过/不通过/没查成"，辅助读数照原样打出，并逐字说明
+    "它们不构成通过"。
     `--acceptance-sid` 缺省传 `closing.NO_SESSION`（"这次调用没有会话身份"），于是「三态分支」那一格
     是"没查成" —— 不折进 `sid=None` 的"读缺省会话"，那是记过两次的假绿形态。
     ## `--sid`：运行外出口也要说清"你读的是哪一场"
@@ -6149,12 +6153,38 @@ def cmd_closing(args) -> int:
     # `machine_feeders`（两个出口一份口径）。喂不上（找不到顶趟行 / 读不成）⇒ 两个都是
     # None ⇒ `can_close` 落 None + `not_wired`（三态：算不出来既不是过也不是不过）。
     feed = CL.machine_feeders(st)
+    # 内容级验收（§17.3）：与运行内 `conductor.closing` 同一个次序 —— 先算，再交给门。
+    # 2026-12-11（「闸没查成要进制裁」）：门的 `review_acceptance` 那一格不再拿 `na`
+    # 放行；这一路若不给它，结论就折 unknown。而这一路本来就把六条内容判据跑了一遍，
+    # 所以把那份读数交给门，读数才与判据是同一份（有内容 ⇒ 正常判；`fail` ⇒ blocker）。
+    # `--no-review-acceptance` 是显式"没跑" ⇒ 不传，门那一格记 unknown（不是通过）。
+    _review = None
+    _review_acc = None
+    if not getattr(args, "no_review_acceptance", False):
+        # 坏表上内容级验收自己也可能抛：那一格记 unknown 就够，不许把整条收工门
+        # 挡在门外（门自己会在坏格上逐格记"没查成"并打汇总 —— 那是这一路要保的东西）。
+        try:
+            _review_acc = _print_review_acceptance(
+                st, project=project, report=report,
+                cap_usd=getattr(args, "cap_usd", None),
+                sid=(getattr(args, "acceptance_sid", None) or CL.NO_SESSION),
+                emit=False)
+            _review = _review_acc.to_dict()
+        except AssertionError:
+            # 断言失败是"我们自己的不变量坏了"，不是"盘上这张表读不成"：原样上抛，
+            # 别让它被下面那条"坏表记账"的兜底吞掉（那会让判据看起来是绿的）。
+            raise
+        except Exception as exc:  # noqa: BLE001 - 读数炸了 = 这一格没查成，不是整门不跑
+            print(tty.bullet(f"[review-acceptance] 内容级验收没跑成（{type(exc).__name__}: {exc}）"
+                             " ⇒ 这一格记没查成（不是通过）"))
+            _review_acc = None
     rep = CL.check_closing(st, project_dir=project, report_path=report,
                            sid=sid,
                            retire=feed.get("retire"), programs=feed.get("programs"),
                            goal=str(getattr(args, "goal", "") or ""),
                            goal_met=getattr(args, "goal_met", None),
-                           basis=str(getattr(args, "basis", "") or ""))
+                           basis=str(getattr(args, "basis", "") or ""),
+                           review_acceptance=_review)
     # 一份权威结论（ROOTGATE-①②）：verdict + 八格逐格 + 红格的 why + m_says_done，
     # 全部并列打出来 —— 不许让后面某一行绿色读数盖住前面一格红。
     _verdict = rep.verdict
@@ -6219,15 +6249,18 @@ def cmd_closing(args) -> int:
         print("[review-acceptance] 这一次没跑（`--no-review-acceptance`）—— "
               "这一格是「没查成」，不是「内容级验收通过了」")
         return _finish_closing(args, root, rep)
-    _print_review_acceptance(st, project=project, report=report,
-                             cap_usd=getattr(args, "cap_usd", None),
-                             sid=(getattr(args, "acceptance_sid", None)
-                                  or CL.NO_SESSION))
+    if _review_acc is not None:
+        _print_review_acceptance(st, project=project, report=report,
+                                 cap_usd=getattr(args, "cap_usd", None),
+                                 sid=(getattr(args, "acceptance_sid", None)
+                                      or CL.NO_SESSION),
+                                 acc=_review_acc)
     return _finish_closing(args, root, rep)
 
 
 def _print_review_acceptance(store, *, project: str, report: str,
-                             cap_usd: float | None, sid: str) -> None:
+                             cap_usd: float | None, sid: str,
+                             acc=None, emit: bool = True):
     """把内容级验收（`draft/37` §17.3 的六条）打到人能读的地方（只读）。
 
     `reviewaccept` 读的是同一批入参：`project_dir` / `report_path` / `session_root`（不给就用
@@ -6238,12 +6271,19 @@ def _print_review_acceptance(store, *, project: str, report: str,
     被读的人看见才有意义；它们与判据分栏给出，末尾再写一句它们不构成通过。
     这一段只读盘：`check_review` 走 `store.rows` / `sessions.read_session` / `userio` 的读口 /
     `papercompile.receipt_matches_tex`，一处都不写。
+
+    `acc` / `emit`（2026-12-11）：`cmd_closing` 要把这份读数交给收工门（门的
+    `review_acceptance` 那一格），所以先 `emit=False` 算一份、拿 `.to_dict()` 交给门，
+    再打印同一个 `acc` —— 同一趟只跑一遍判据，门与出口读到的是同一个数。
     """
     from . import reviewaccept as RX
 
-    acc = RX.check_review(store, project_dir=project, report_path=report,
-                          cost_cap_usd=cap_usd, sid=sid)
+    if acc is None:
+        acc = RX.check_review(store, project_dir=project, report_path=report,
+                              cost_cap_usd=cap_usd, sid=sid)
     readings = acc.to_dict()
+    if not emit:
+        return acc
     mark = {"pass": "通过", "fail": "不通过", "unknown": "没查成"}
     print("")
     print(tty.paint("[review-acceptance] 内容级验收（§17.3；只读，零模型调用）", "bold"))
@@ -6262,6 +6302,7 @@ def _print_review_acceptance(store, *, project: str, report: str,
     for key, value in readings["readings"].items():
         print(f"    （判据读数）{key}＝{value}")
     print(f"  {acc.summary()}")
+    return acc
 
 
 def _subparsers_action(parser: argparse.ArgumentParser):

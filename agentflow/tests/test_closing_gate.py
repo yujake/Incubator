@@ -273,11 +273,15 @@ def test_a_ready_workspace_passes_every_check(tmp_path: pathlib.Path):
     assert "没有提交自己的判据" in rep.summary(), rep.summary()
 
     # ② M 判了（它按自己列的任务列表说"活做完了"）⇒ 能停
+    # 2026-12-11（「闸没查成要进制裁」）：内容级验收是门的一格，直接调门时也要给它
+    # 一份"查过了"的读数，否则这一格 unknown ⇒ 整份结论 unknown（那正是新口径）。
     judged = CL.check_closing(st, project_dir=".", report_path=str(report),
                               goal="把论文包审完并交付修订稿",
                               goal_met=True, basis="P2/P7/P8/P9 全绿",
                               retire={"checked": True, "complete": True, "reason": "夹具"},
                               programs={"checked": True, "running_count": 0, "reason": "夹具"},
+                              review_acceptance={"passed": True,
+                                                 "criteria": {"fixture": "pass"}},
                               task_list=[{"what": "逐条核引文", "state": "done"},
                                          {"what": "形式化核两条定理", "state": "done"}])
     assert judged.m_says_done and CL.tri_state_exit_code(judged) == 0, judged.to_dict()
@@ -1028,6 +1032,8 @@ def test_the_user_pending_check_goes_red_alone(tmp_path: pathlib.Path):
                               goal="审完交付", goal_met=True,
                               retire={"checked": True, "complete": True, "reason": "夹具"},
                               programs={"checked": True, "running_count": 0, "reason": "夹具"},
+                              review_acceptance={"passed": True,
+                                                 "criteria": {"fixture": "pass"}},
                               task_list=[{"what": "审完", "state": "done"}])
     assert judged.m_says_done and CL.tri_state_exit_code(judged) == 0, judged.to_dict()
 

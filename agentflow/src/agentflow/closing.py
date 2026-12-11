@@ -14120,7 +14120,8 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
     #     没有会话身份）只列交付风险 —— 那是调用姿势的缺口，不是交付不合格；
     #   · `pass` ⇒ 不拦。
     # 运行外那一路（`agentflow closing`）不传这一格：它拿不到运行内那个 sid，
-    # 传进来只会把整份结论钉成 unknown。那一路照旧把内容级验收单独打出来。
+    # 也没有可审内容。那一路照旧把内容级验收单独打出来，但这一格记 `unknown`
+    # （没跑这一格 = 没查成 ⇒ 整份结论 unknown），不再拿 `na` 给它发通行证。
     if review_acceptance is not None:
         _ra = dict(review_acceptance) if isinstance(review_acceptance, Mapping) else {}
         _crit = {str(k): str(v) for k, v in dict(_ra.get("criteria") or {}).items()}
@@ -14166,17 +14167,23 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
                 + "、".join(f"{k}（{_det.get(k) or '没给原因'}）" for k in _input_unks[:6])))
     else:
         # 运行外那一路（`agentflow closing`）不传这一格：它拿不到运行内那个 sid。
-        # 但"不传"必须写成一条显式读数（`gate.state="na"`），不许靠整格不落来表达 ——
-        # 改前这一格在运行外那一路是缺席的，`gate_unknown_readings` 的 `continue`
-        # 于是把"这一路没查"与"查过了没问题"读成同一件事。
+        # 但"不传"必须写成一条显式读数，不许靠整格不落来表达 —— 改前这一格在运行外
+        # 那一路是缺席的，`gate_unknown_readings` 的 `continue` 于是把"这一路没查"与
+        # "查过了没问题"读成同一件事。
+        #
+        # 2026-12-11（业主新口径「闸没查成要进制裁」）：这一格改记 `unknown`，不再记
+        # `na`。"这一趟没有可审内容"是没查成，不是不适用：运行外那一路确实没跑内容级
+        # 验收，而验收是收工门的一格闸 —— 没跑就是没判过，结论必须折 unknown（exit 2），
+        # 不许拿"这一路不适用"给这一趟发通行证。`na` 仍留给八格里"这一档对这个项目
+        # 天然不成立"（例如形式化关档下的承重格），与"没跑这一格"是两件事。
+        why = ("运行外这一路没有可审内容（它拿不到运行内那个 sid）⇒ 这一格没查成"
+               "（unknown，不是通过，也不是不适用）")
         rep.readings["review_acceptance"] = {
             "checked": False,
             "passed": bool(False),
             "criteria": {}, "details": {}, "failed": [], "unchecked": [],
             "unknown_kind": {},
-            "gate": {"state": "na", "blocker": False,
-                     "why": ("运行外这一路不传内容级验收（它拿不到运行内那个 sid）"
-                             "⇒ 这一格在本路明确不适用（na），不是「查过了没问题」")},
+            "gate": {"state": "unknown", "blocker": False, "why": why},
         }
     return rep
 
@@ -14540,8 +14547,10 @@ def gate_unknown_readings(rep: ClosingReport) -> list[dict[str, Any]]:
 
     - `gate.state == "pass"` / `"fail"`：查过了，结论是过 / 拦 —— 不在这一档
       （`fail` 已经由 blocker 落成 fail，结论里 fail 优先）；
-    - `gate.state == "na"`：这一路明确不适用（例如运行外那一路不传内容级验收）——
-      它不是「没查成」，但它必须由 `check_closing` 显式写出来，不许靠"整格不落"表达；
+    - `gate.state == "na"`：这一路明确不适用 —— 它不是「没查成」，但它必须由
+      `check_closing` 显式写出来，不许靠"整格不落"表达。2026-12-11 起 `GATE_READINGS`
+      没有生产者写这一档：运行外那一路的内容级验收已改成 `unknown`（"没有可审内容"
+      是没查成，不是不适用）。这一支留着只为不把显式注入的 `na` 折成 unknown；
     - 其余一律算没查成：`gate.state == "unknown"`、有读数但没有 `gate` 键、
       读数整格不在（`missing`）。
 
@@ -14628,7 +14637,8 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
 
     `dependency_face` / `review_verdict` / `v_sign_obligations` / `review_acceptance`
     这四格不是八格里的格，但它们各自能拦。`gate.state` 是 `pass` / `fail` / `unknown`
-    三态；`na` 只表示"这一路明确不适用"（由 `check_closing` 显式写出来）。
+    三态；`na` 只表示"这一路明确不适用"（必须显式写出）。运行外那一路没有可审内容，
+    记 `unknown` 而不记 `na` —— 没跑这一格就是没查成，结论折 unknown（exit 2）。
     读数不在、没有 `gate` 键、`checked=false` 一律按没查成读（`gate_unknown` 非空）
     ⇒ 整份结论 `unknown`，退出码 2。改前只有 `gate.state == "unknown"` 进这一档，
     `_run_reading` 抛异常返回的 `{"checked": False, "reason": …}` 被静默跳过，

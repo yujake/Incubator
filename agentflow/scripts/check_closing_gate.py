@@ -22,7 +22,8 @@ python scripts/check_closing_gate.py --selftest
 八格的判据、四态（`pass` / `fail` / `unknown` / `na`）、机器口径（`m_says_done` ∧
 `retire.complete` ∧ `programs_ok`）与"唯一一份权威结论"都在
 `src/agentflow/closing.py` 里（`check_closing` 现算、`closing_verdict` 出结论）。
-本脚本只做三件事：打开工作区、把机器口径的两个喂参喂进去、把那一份结论原样打出来。
+本脚本只做四件事：打开工作区、把机器口径的两个喂参喂进去、把内容级验收算一份交给门
+（2026-12-11 起它是门的一格）、把那一份结论原样打出来。
 重写一份八格就是再造一个"这一趟能不能交"的判据 —— 2026-11-19 的 ROOTGATE-① 正是
 为了消灭第二个结论而做的。
 
@@ -151,12 +152,26 @@ def run(workspace: Path | str, *, root: Path | str | None = None,
         if candidate.is_file():
             report_path = str(candidate)
 
+    # 内容级验收（§17.3）也是收工门的一格（2026-12-11「闸没查成要进制裁」）：
+    # 与 `agentflow closing` 同一个次序 —— 先算，再交给门。算不出来 ⇒ 不传（那一格
+    # 记 unknown），并把原因留在读数里；不许替它编一个 pass。
+    review = None
+    try:
+        from agentflow import reviewaccept as RX  # noqa: PLC0415 - 必须在 load_closing 之后
+        review = RX.check_review(
+            store, project_dir=str(project_dir or ""), report_path=report_path,
+            sid=(sid if sid is not None else CL.NO_SESSION)).to_dict()
+    except Exception as exc:  # noqa: BLE001 - 读数炸了 = 这一格没查成，不是整门不跑
+        payload["review_acceptance_error"] = f"{type(exc).__name__}: {exc}"
+    payload["review_acceptance"] = review
+
     try:
         rep = CL.check_closing(store, project_dir=str(project_dir or ""),
                                report_path=report_path, sid=sid,
                                retire=feed.get("retire"), programs=feed.get("programs"),
                                goal=str(goal or ""), goal_met=goal_met,
-                               basis=str(basis or ""))
+                               basis=str(basis or ""),
+                               review_acceptance=review)
     except Exception as exc:  # noqa: BLE001 - 门自己抛了 = 没查成，不许折成 fail
         payload["reason"] = f"check_closing 自己抛了：{type(exc).__name__}: {exc} ⇒ 没查成"
         return EXIT_UNKNOWN, payload
@@ -287,6 +302,16 @@ def _fixture_report(CL, *, unknown_cell: str = "", fail_cell: str = "",
                 "unowned": [], "reason": "" if programs_ok else "夹具：还有程序在跑"}
     rep.readings["machine_caliber"] = CL.machine_caliber(
         m_says_done=bool(met), retire=retire, programs=programs)
+    # 2026-12-11（「闸没查成要进制裁」）：读数里的四道闸（`GATE_READINGS`）各是一格，
+    # 缺一格就折 unknown。夹具是"判据对象"的夹具，所以四格都给它"查过了、pass"的读数；
+    # 不给会让"通过"那一档折成 unknown（那不是自测该有的失败）。
+    for _name in CL.GATE_READINGS:
+        rep.readings[_name] = {"checked": True,
+                               "gate": {"state": "pass", "blocker": False,
+                                        "why": "夹具：这一格查过了"}}
+    rep.readings["review_acceptance"].update(
+        {"passed": True, "criteria": {}, "details": {}, "failed": [],
+         "unchecked": [], "unknown_kind": {}})
     return rep
 
 
