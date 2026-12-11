@@ -302,6 +302,23 @@ def gate(name: str, artifact: str, *, session_root: Path | str, seam: Any = None
     return result
 
 
+def _source_text(source: str) -> str:
+    """把工作项的 `source` 转成 task 文本里的人话（机器键仍留在工作项里）。
+
+    `criterion:<id>` / `mechanical:<kind>` 是台账里的键；写进给子代理看的那句话时
+    说成"交付闸门判据 <id>" / "交付闸门机械检查 <kind>"，否则读的人得先知道这两个
+    前缀是什么意思。未知形态原样返回 —— 不猜。
+    """
+    raw = str(source or "").strip()
+    head, sep, tail = raw.partition(":")
+    if sep and tail:
+        if head == "criterion":
+            return f"交付闸门判据 {tail}"
+        if head == "mechanical":
+            return f"交付闸门机械检查 {tail}"
+    return raw
+
+
 def task_text_of(item: WorkItem) -> tuple[str, tuple[str, ...]]:
     """按工作项拼一句人话任务，返回 `(task 文本, 缺的格)`。
 
@@ -331,7 +348,7 @@ def task_text_of(item: WorkItem) -> tuple[str, tuple[str, ...]]:
     if missing:
         return "", tuple(missing)
     text = (f"请处理 {str(item.object_id).strip()}：{str(item.what).strip()}"
-            f"（开这条活的原因：{str(item.source).strip()}）。")
+            f"（开这条活的原因：{_source_text(item.source)}）。")
     hint = str(getattr(item, "suggested_action", "") or "").strip()
     if hint:
         text += f"参考：多半是 {hint}；你按自己的判断定动作与参数。"

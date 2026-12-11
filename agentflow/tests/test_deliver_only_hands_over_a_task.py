@@ -132,7 +132,7 @@ def test_task_text_carries_the_three_musts_and_the_optional_hint():
     assert missing == ()
     assert "doc:000000" in task
     assert "对应表与现稿对不上" in task
-    assert "criterion:overview.essence" in task
+    assert "交付闸门判据 overview.essence" in task
     assert "参考：多半是 doc.refresh_markdown（要 doc_id）" in task
     assert "你按自己的判断定动作与参数" in task
 
