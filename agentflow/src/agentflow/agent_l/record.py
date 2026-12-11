@@ -413,7 +413,9 @@ class _Record:
                             f"检查器 status={fresh_status!r}，综合 status={composite!r}；"
                             f"命题档位写前 {before or '（空）'} / 写后 {after or '（空）'}；"
                             f"绑第 {path_number} 份证明（正文 sha256 前 12 位 "
-                            f"{proof_sha256[:12]}）"),
+                            f"{proof_sha256[:12]}）"
+                            + (f"；逐步对照 {steps_rel}" if steps_rel
+                               else "；逐步对照：盘上没有这一份")),
         )
 
     # ------------------------------------------------------------ 内部
