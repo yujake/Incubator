@@ -96,33 +96,45 @@ function roleCell(settings: SettingsReading, role: string): Record<string, unkno
   return seg as Record<string, unknown>;
 }
 
-/** 按角色那一档**盘上原样**（`settings.raw.models.<角色>`）；没这一档 ⇒ `{}`。 */
-function roleRaw(settings: SettingsReading, role: string): Record<string, unknown> {
-  const models = settings.raw.models as unknown as Record<string, Record<string, unknown>>;
-  const seg = models[role];
-  return seg === undefined || seg === null ? {} : seg;
+/** 从 `Record<string, unknown>` 里读一格成字符串：缺席 / null ⇒ 空串。 */
+function textOf(rec: Record<string, unknown>, key: string): string {
+  const value = rec[key];
+  if (value === undefined || value === null) {
+    return "";
+  }
+  return typeof value === "string" ? value : String(value);
 }
 
-/** 按角色那一档**生效值**（`settings.effective.models.<角色>`；只进 placeholder）。 */
+/** 按角色那一档的生效值（`settings.effective.models.<角色>`）。
+ *
+ * 初值就取它（业主 2026-12-11：「正在使用的设置文件肯定很多栏都不是空的」）——
+ * 只取 `raw` 的话，凡是"在 env / 默认 / 上一档里设过"的格子都会显示成空，
+ * 用户看着像自己什么都没配过。
+ */
 function roleEffective(settings: SettingsReading, role: string): Record<string, unknown> {
   const models = settings.effective.models as unknown as Record<string, Record<string, unknown>>;
   const seg = models[role];
   return seg === undefined || seg === null ? {} : seg;
 }
 
-/** 按角色那一档的输入框初值（盘上原样；`api_key` 配置了就给掩码）。 */
+/** 按角色那一档的现值来源（`settings.source.models.<角色>`；`settings`/`env`/`default`）。 */
+function roleSource(settings: SettingsReading, role: string, key: string): string {
+  const models = settings.source.models as unknown as Record<string, Record<string, unknown>>;
+  const seg = models[role];
+  return seg === undefined || seg === null ? "" : textOf(seg, key);
+}
+
+/** 按角色那一档被哪个环境变量压着（`settings.source_env.models.<角色>`；没有 ⇒ 空串）。 */
+function roleSourceEnv(settings: SettingsReading, role: string, key: string): string {
+  const bySlot = (settings.source_env?.models ?? {}) as unknown as
+    Record<string, Record<string, unknown>>;
+  const seg = bySlot[role];
+  return seg === undefined || seg === null ? "" : textOf(seg, key);
+}
+
+/** 按角色那一档的输入框初值：生效值（api_key 由后端掩码成 `***`；未配置是空串）。 */
 function roleValue(settings: SettingsReading, role: string, key: string): string {
-  if (key === "api_key") {
-    // 真 key 从不下发：配置了显示 `MASKED_KEY`（业主「填了就不该是空」），
-    // 没配置才是空串。写侧会把"全是星号"的值判成"这一格不改"。
-    const configured = roleCell(settings, role)["configured"] === true;
-    return configured ? MASKED_KEY : "";
-  }
-  const raw = roleRaw(settings, role)[key];
-  if (raw === undefined || raw === null) {
-    return "";
-  }
-  return typeof raw === "string" ? raw : String(raw);
+  return textOf(roleEffective(settings, role), key);
 }
 
 /** 从 `Record<string, unknown>` 里读一格：读不到 ⇒ `unknown`（不是空串、不是 false）。 */
@@ -130,39 +142,17 @@ function field(rec: Record<string, unknown>, key: string): string {
   return cell(rec[key]);
 }
 
-/** 设置文件里某一格**盘上原样**的值（按 `段.键` 取；取不到 ⇒ 空串 = 盘上没设过）。
+/** 某一个平段格子（`段.键`）的生效值：缺省 / 继承 / 环境变量都算进去之后的值。
  *
- * 为什么要它（业主：「设置面板启动后应该同步设置文件里的参数，不然空空的就像
- * 啥都没设置过一样」）：初值必须取盘上真有的那一份 —— 不是后端算出来的生效值。
- * SETTINGS-RAW 之前这里读的是 `settings.<段>.<键>`（生效值：缺省已经填进去），
- * 于是 `model.base_url` / `model.name` / `model.reasoning_effort` 这些盘上没设过的
- * 格子看起来"设过了"，用户点一次「写这些设置」就把缺省固化成了显式配置。
+ * 为什么初值取它（业主 2026-12-11）：「正在使用的设置文件肯定很多栏都不是空的，
+ * 为什么设置窗口里一堆空的」—— 只取盘上原样（`raw`）时，凡是在环境变量、内置缺省
+ * 或上一档里设过的格子都会显示成空，用户看着像自己什么都没配过。初值取生效值、
+ * 小字标出现值来源，"空"于是只剩一种意思：这一格没有任何来源。
  *
- * ⚠️ 这里有一处**要命的**地方：不许走 `cell()`。`cell("")` 的口径是
- * `unknown`（那一套是给**读数表**用的），可这一格的返回值会直接进输入框的 `value` ——
- * 于是盘上没写的四格（`coq_bin` / `isabelle_bin` / `lean_enabled` / `projects_dir`）
- * 全被填上了字面量 `unknown`，用户一按「写这些设置」就把 `lean_enabled=unknown` 写进盘上：
- * `settings.lean_enabled()` 对词表外的值**抛错**，开关从此读不出来 ——
- * 业主报的「lean 开关网页上没法真的开关」正是这一条。
- * 所以这里读**原值**：缺席 ⇒ 空串（输入框空着、placeholder 说"盘上没设过"），
- * 「空串 = 这一格不动」这条口径也才成立。
+ * 这里刻意不走 `cell()`：它的口径是"空串 ⇒ `unknown`"，而这一格的返回值会直接进
+ * 输入框的 `value` —— 盘上没写的格子会把字面量 `unknown` 填进去（历史缺陷：
+ * `lean_enabled=unknown` 被写回盘上，开关从此读不出来）。这里缺席一律空串。
  */
-function currentOf(settings: SettingsReading, key: string): string {
-  const parts = key.split(".");
-  const part = parts[0] ?? "";
-  const leaf = parts[1] ?? "";
-  const seg = (settings.raw as unknown as Record<string, Record<string, unknown>>)[part];
-  if (seg === undefined || seg === null) {
-    return "";
-  }
-  const raw = seg[leaf];
-  if (raw === undefined || raw === null) {
-    return "";
-  }
-  return typeof raw === "string" ? raw : String(raw);
-}
-
-/** 同一格的**生效值**（缺省/继承/环境变量已经算进去；只进 placeholder，绝不进 `value`）。 */
 function effectiveOf(settings: SettingsReading, key: string): string {
   const parts = key.split(".");
   const part = parts[0] ?? "";
@@ -171,24 +161,97 @@ function effectiveOf(settings: SettingsReading, key: string): string {
   if (seg === undefined || seg === null) {
     return "";
   }
-  const value = seg[leaf];
-  if (value === undefined || value === null) {
-    return "";
-  }
-  return typeof value === "string" ? value : String(value);
+  return textOf(seg, leaf);
 }
 
-/** 这一格的 placeholder：盘上没设时把生效值说出来，别只写一句「盘上没设过」。 */
-function placeholderOf(settings: SettingsReading, key: string, hint: string): string {
-  const raw = currentOf(settings, key);
-  if (raw !== "") {
-    return hint;
+/** 这一格的现值来源：`settings` / `env` / `default` / 空串（后端 `settings.source`）。 */
+function sourceOf(settings: SettingsReading, key: string): string {
+  const parts = key.split(".");
+  const part = parts[0] ?? "";
+  const leaf = parts[1] ?? "";
+  const seg = (settings.source as unknown as Record<string, Record<string, unknown>>)[part];
+  if (seg === undefined || seg === null) {
+    return "";
   }
-  const effective = effectiveOf(settings, key);
-  if (effective !== "" && effective !== raw) {
-    return `${hint}（盘上没设；当前生效：${effective}）`;
+  return textOf(seg, leaf);
+}
+
+/** 这一格被哪个环境变量压着（后端 `settings.source_env`；不是 env 那一档 ⇒ 空串）。 */
+function sourceEnvOf(settings: SettingsReading, key: string): string {
+  const parts = key.split(".");
+  const part = parts[0] ?? "";
+  const leaf = parts[1] ?? "";
+  const all = (settings.source_env ?? {}) as unknown as
+    Record<string, Record<string, unknown>>;
+  const seg = all[part];
+  if (seg === undefined || seg === null) {
+    return "";
   }
-  return `${hint}（盘上没设过）`;
+  return textOf(seg, leaf);
+}
+
+/** 来源词 → 页面上那句话（`settings` / `env` / `default`；空串 = 没读到）。 */
+function sourceText(source: string, envName: string): string {
+  if (source === "env") {
+    return envName === "" ? "环境变量" : `环境变量 ${envName}`;
+  }
+  if (source === "settings") {
+    return "设置文件";
+  }
+  if (source === "default") {
+    return "默认";
+  }
+  return "没读到";
+}
+
+/** 这一格的一行小字：现值来源 + 能不能改（业主：别让 placeholder 承担说明）。 */
+function originOf(settings: SettingsReading, key: string): string {
+  const value = effectiveOf(settings, key);
+  const source = sourceOf(settings, key);
+  const envName = sourceEnvOf(settings, key);
+  if (key.endsWith(".api_key")) {
+    if (value === "") {
+      return "未配置（留空 = 保持未配置；填了才写进这份文件）";
+    }
+    return `已配置（***）· 来源：${sourceText(source, envName)}` +
+      "；输入新值即覆盖，提交 *** 或留空 = 这一格不改";
+  }
+  if (value === "" || source === "") {
+    return "这一格没有任何来源（留空 = 用它自己的默认）";
+  }
+  if (source === "env") {
+    return `来自环境变量 ${envName || "（变量名没读到）"}` +
+      " —— 压着设置文件，改这份文件不生效";
+  }
+  if (source === "settings") {
+    return "来自设置文件 —— 改这一格会写回这份文件";
+  }
+  return "来自默认 —— 留空 = 用它自己的默认；填了才写进文件";
+}
+
+/** 按角色那一档的一行小字：来源 + 能不能改（形状与 `originOf` 同一条口径）。 */
+function roleOriginOf(settings: SettingsReading, role: string, key: string): string {
+  const value = textOf(roleEffective(settings, role), key);
+  const source = roleSource(settings, role, key);
+  const envName = roleSourceEnv(settings, role, key);
+  if (key === "api_key") {
+    if (value === "") {
+      return "未配置（留空 = 沿用下一档；填了才写进这份文件）";
+    }
+    return `已配置（***）· 来源：${sourceText(source, envName)}` +
+      "；输入新值即覆盖，留空 / *** = 这一格不改";
+  }
+  if (value === "" || source === "") {
+    return "这一格没有任何来源（留空 = 沿用下一档）";
+  }
+  if (source === "env") {
+    return `来自环境变量 ${envName || "（变量名没读到）"}` +
+      " —— 压着设置文件，改这份文件不生效";
+  }
+  if (source === "settings") {
+    return "来自设置文件 —— 改这一格会写回这份文件";
+  }
+  return "来自默认 —— 留空 = 沿用下一档；填了才写进文件";
 }
 
 /** 三态布尔：`null` / `undefined` ⇒ `unknown`（不折成 false）。 */
@@ -229,10 +292,15 @@ const SWITCH_SOURCES: Record<string, string> = {
   "": "缺省（设置文件里没写这一格）",
 };
 
-/** 初值：设置文件里的现值（`raw`）。
+/** 初值：当前生效值（`effective`），不是盘上原样。
+ *
+ * 业主 2026-12-11 的口径：设置窗口里"一堆空的"让用户觉得自己没设置过。
+ * 初值取生效值之后，空格子只剩一种意思 —— 这一格没有任何来源（小字会写明）。
+ * 写侧仍然拿盘上原样（`raw`）判断"改没改"，而且页面只提交用户真改过的格子
+ * （`values` 只在 `onInput` 时写入），所以把生效值显示出来不会把缺省固化进文件。
  *
  * `api_key` 那几格例外：真 key 从不下发，读数里只有掩码。业主的口径是
- * 「填了就不该是空，即使一串星号占位也是好的」—— 所以**配置了**就回填
+ * 「填了就不该是空，即使一串星号占位也是好的」—— 所以配置了就回填
  * `MASKED_KEY`（`***`），没配置才是空串。写侧认得这个值并跳过（不会把星号写成 key）。
  */
 function presetOf(settings: SettingsReading, key: string): string {
@@ -246,7 +314,7 @@ function presetOf(settings: SettingsReading, key: string): string {
     }
     return MASKED_KEY;
   }
-  return currentOf(settings, key);
+  return effectiveOf(settings, key);
 }
 
 export function Machine() {
@@ -281,37 +349,45 @@ export function Machine() {
   // —— 加一段时数字与行一起变，不会只剩标题里的那个数。
   // SETTINGS-RAW 之后这张表把「盘上原样」与「生效值 / 来源」分列：读的人不必再猜
   // 屏幕上那个 `https://api.deepseek.com/v1` 是文件里写的还是内置缺省。
+  // `source_env` 是后端 2026-12-11 新增的一格：来源是 env 时它给出变量名。
+  const sourceEnvSections = (settings.source_env ?? {}) as unknown as
+    Record<string, Record<string, string>>;
   const SETTING_SECTIONS: ReadonlyArray<{
     part: string;
     raw: Record<string, string>;
     effective: Record<string, string>;
     source: Record<string, string>;
+    sourceEnv: Record<string, string>;
   }> = [
     {
       part: "toolchain",
       raw: settings.raw.toolchain,
       effective: settings.effective.toolchain,
       source: settings.source.toolchain,
+      sourceEnv: sourceEnvSections.toolchain ?? {},
     },
     {
       part: "model",
       raw: settings.raw.model,
       effective: settings.effective.model,
       source: settings.source.model,
+      sourceEnv: sourceEnvSections.model ?? {},
     },
     {
       part: "workspace",
       raw: settings.raw.workspace,
       effective: settings.effective.workspace,
       source: settings.source.workspace,
+      sourceEnv: sourceEnvSections.workspace ?? {},
     },
   ];
-  const settingRows = SETTING_SECTIONS.flatMap(({ part, raw, effective, source }) =>
+  const settingRows = SETTING_SECTIONS.flatMap(({ part, raw, effective, source, sourceEnv }) =>
     pairs(raw).map((p) => ({
       ...p,
       part,
       effective: effective[p.k] ?? "",
       source: source[p.k] ?? "",
+      sourceEnv: sourceEnv[p.k] ?? "",
     })));
   const provers = m.provers;
   const mathlib = m.mathlib;
@@ -555,7 +631,11 @@ export function Machine() {
                 {
                   key: "source",
                   title: "来源",
-                  render: (r) => <span class="mono">{r.source === "" ? "unknown" : r.source}</span>,
+                  render: (r) => (
+                    <span class="mono">
+                      {r.source === "" ? "unknown" : sourceText(r.source, r.sourceEnv)}
+                    </span>
+                  ),
                 },
               ]}
             />
@@ -565,27 +645,29 @@ export function Machine() {
 
       <Card title="设置窗口（写设置）">
         <div class="readings">
- 写的是机器级设置文件（上面那一格里的路径）。每一格的初值就是设置文件里的现值
- （`raw`：盘上没设过的格子是空的，placeholder 会写出「当前生效」是多少）。
- model.api_key 只写不读：已配置时那一格显示 ***，改它就直接输入新 key；
- 提交 *** 会被后端判成「这一格不改」（不会把掩码写成真 key）。逐格改，
- 清空某一格表示"这一格不动"（settings.write_settings 的口径是只写给了值的键）。
- 写入回执里会点名"这次真正写了哪几格"。lean_enabled 那一格是业主的
- 省钱开关，取值只认 true / false；缺省是关。
+          写的是机器级设置文件（上面那一格里的路径）。每一格的初值就是当前生效值
+          （effective：环境变量 &gt; 设置文件 &gt; 内置默认），格子后面那行小字写清
+          它此刻来自哪一档、能不能改。空格子只表示"这一格没有任何来源" —— 留空 = 用
+          它自己的默认。api_key 只写不读：已配置时显示 ***（小字写「已配置（***）」），
+          输入新值即覆盖；提交 *** 或留空 = 这一格不改（不会把掩码写成真 key）。
+          只有你改过的格子会被提交；清空某一格 = 清掉盘上那一格、回到默认 / 继承。
+          写入回执里会点名"这次真正写了哪几格"。lean_enabled 那一格是业主的
+          省钱开关，取值只认 true / false；缺省是关。
         </div>
         <div class="readings">
-          {FIELDS.map((field) => (
-            <label class="opt" key={field.key}>
-              <span class="mono">{field.key}</span>
+          {FIELDS.map((f) => (
+            <label class="opt" key={f.key}>
+              <span class="mono">{f.key}</span>
               <input
-                type={field.key === "model.api_key" ? "password" : "text"}
-                placeholder={placeholderOf(settings, field.key, field.hint)}
-                value={values[field.key] ?? presetOf(settings, field.key)}
+                type={f.key === "model.api_key" ? "password" : "text"}
+                placeholder={f.hint}
+                value={values[f.key] ?? presetOf(settings, f.key)}
                 onInput={(ev) => {
                   const v = ev.currentTarget.value;
-                  setValues((old) => ({ ...old, [field.key]: v }));
+                  setValues((old) => ({ ...old, [f.key]: v }));
                 }}
               />
+              <span class="desc">{originOf(settings, f.key)}</span>
             </label>
           ))}
         </div>
@@ -613,36 +695,24 @@ export function Machine() {
                 kind={configured ? "badge-pass" : "badge-na"}
                 text={configured ? `配了（${src === "" ? "来源没读到" : src}）` : "沿用下一档"}
               />
-              {ROLE_FIELDS.map((rf) => {
-                // 这一格盘上的原值进 `value`；生效值只进 placeholder。
-                // 改前 `roleValue` 读的是 `settings.models.<角色>.<键>`（生效值），
-                // 于是"只有 api_key 配过"的那一档会把继承来的 base_url / name 回填进去。
-                const preset = roleValue(settings, role, rf.key);
-                const effective = roleEffective(settings, role)[rf.key];
-                const effectiveText = effective === undefined || effective === null
-                  ? ""
-                  : String(effective);
-                return (
-                  <label class="opt" key={rf.key}>
-                    <span class="mono">{rf.key}</span>
-                    <input
-                      type={rf.key === "api_key" ? "password" : "text"}
-                      placeholder={
-                        preset === ""
-                          ? effectiveText !== ""
-                            ? `${rf.hint}（盘上没设；当前生效：${effectiveText}）`
-                            : `${rf.hint}（盘上没设过）`
-                          : rf.hint
-                      }
-                      value={values[`models.${role}.${rf.key}`] ?? preset}
-                      onInput={(ev) => {
-                        const v = ev.currentTarget.value;
-                        setValues((old) => ({ ...old, [`models.${role}.${rf.key}`]: v }));
-                      }}
-                    />
-                  </label>
-                );
-              })}
+              {ROLE_FIELDS.map((rf) => (
+                // 初值取生效值（业主 2026-12-11）：只取 raw 的话，所有"在
+                // models.default / model / env / 默认里设过"的格子都会显示成空。
+                // 来源与可改性由下面那行小字说，placeholder 只留提示本身。
+                <label class="opt" key={rf.key}>
+                  <span class="mono">{rf.key}</span>
+                  <input
+                    type={rf.key === "api_key" ? "password" : "text"}
+                    placeholder={rf.hint}
+                    value={values[`models.${role}.${rf.key}`] ?? roleValue(settings, role, rf.key)}
+                    onInput={(ev) => {
+                      const v = ev.currentTarget.value;
+                      setValues((old) => ({ ...old, [`models.${role}.${rf.key}`]: v }));
+                    }}
+                  />
+                  <span class="desc">{roleOriginOf(settings, role, rf.key)}</span>
+                </label>
+              ))}
             </div>
           );
         })}

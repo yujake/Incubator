@@ -1,28 +1,30 @@
 # -*- coding: utf-8 -*-
-"""SETTINGS-RAW 判据：盘上原样 / 生效值 / 来源 三样必须分开。
+"""SETTINGS-RAW 判据：盘上原样 / 生效值 / 来源 三样必须分开；写侧按盘上原样判"改没改"。
 
-## 缺陷（2026-11-24 22:0x 用 DOM 探针 + `settings.json` 对拍钉死）
+## 2026-12-11 业主口径反转（本文件跟着改，显示口径的判据另有一份）
 
-`_settings_reading()` 过去每段只给「生效值」（`ModelSpec.redacted()`，缺省已经
-填进去），页面把这份值回填进输入框 ⇒ 盘上没设过的格子看起来"设过了"，点一次
-「写这些设置」就把缺省固化进 `settings.json`。后果是"未设过的格子看起来设过了"
-与"一键写回会改盘上语义"，而两者都不会有任何报错。
+上一版（2026-11-24）把设置窗口的初值改成了 `raw`（盘上原样）：盘上没设过的格子
+显示成空。业主 2026-12-11 指着页面说：「正在使用的设置文件肯定很多栏都不是空的，
+为什么设置窗口里一堆空的，这样用户看着觉得自己没设置过」。所以显示口径反转为
+"初值 = 生效值（effective）+ 每格标出来源"，判据在
+`tests/test_settings_panel_shows_effective.py`（含反真空：改回 raw 必须红）。
 
-## 五条 + 两条（f / g 是业主 22:3x 的加严）
+本文件保留的是写侧那条不许松的口径：写侧判"这一格改没改"仍然拿盘上原样
+（`raw`），提交值与盘上相同 ⇒ 不落盘；掩码（`***`）⇒ 不落盘；读侧照旧给
+`raw` / `effective` / `source` 三格。这两件事与"显示什么"是分开的两条轴。
+
+## 本文件还在管的五条
 
 | 判据 | 量什么 | 反真空 / 正负控 |
 |---|---|---|
-| a | `raw` 为空、`effective` 有值 ⇒ 输入框 `value` 为空、placeholder 写出生效值 | 反真空见 b |
-| b | 把 UI 的初值改回 `effective` ⇒ a 的尺子必须红 | 就地改一段源码字符串，不碰盘 |
-| c | 打开窗口、什么都不改、直接提交 ⇒ `settings.json` 字节与 mtime 都不变 | 负控：同一批值里混一格真的改动 ⇒ 必须变 |
-| d | 盘上真有的 `lean_bin` / `mathlib_root` ⇒ 回填 `raw`（不是空） | 正控，防"一律不回填" |
-| e | `api_key` 的真值永不上屏 / 不回显；写进去之后回执恒 `***`；未配置那一格是空 | 负控：真 key 不许出现在任何读数里 |
-| f | 已配置的 `api_key` ⇒ 输入框 `value` 非空且等于 `MASKED_KEY` | 反真空：把它改成空串 ⇒ 必红 |
+| a | 读数：`raw` 为空、`effective` 有缺省、`source=default` | 三格同形，旧键一个不少 |
+| c | 把盘上原样的值原样提交 ⇒ `settings.json` 字节与 mtime 都不变 | 负控：混一格真的改动 ⇒ 必须变 |
+| d | 盘上真有的 `lean_bin` / `mathlib_root` ⇒ `raw` 就是那个值（不是空） | 正控，防"一律不回填" |
+| e | `api_key` 的真值永不上屏 / 不回显；写进去之后回执恒 `***` | 负控：真 key 不许出现在任何读数里 |
 | g | 用 `MASKED_KEY` 提交 ⇒ 盘上字节/mtime 不变，回执点名"跳过（掩码）" | 负控：盘上那一把真 key 不许被 `***` 覆盖 |
 
-浏览器那两条（a / f 的 DOM 读数）挂 `browser` 标记（缺省不跑；没装 Playwright
-或起不来浏览器 ⇒ `skip` 并写明这是 unknown 不是 pass）。其余五条是纯 Python +
-本机 HTTP 服务，进常规全量。
+浏览器那条（f：已配置的 `api_key` 输入框显示 `***`）仍在本文件；"
+初值取生效值、每格标来源"的 DOM 读数搬到新文件。
 """
 
 from __future__ import annotations
@@ -45,9 +47,6 @@ from agentflow.webui import readers
 #: 判据里的"真 key"（只可能在判据自己手里出现）。
 SECRET = "SENTINEL-settings-raw-must-never-leak-0123456789"
 CSRF = "settings-raw-csrf-0123456789"
-#: `ui/src/pages/Machine.tsx`（b 条在源码上做反真空）。
-REPO = pathlib.Path(__file__).resolve().parents[1]
-MACHINE_TSX = REPO / "ui" / "src" / "pages" / "Machine.tsx"
 
 #: 影响"生效值"的环境变量：判据必须把它们全部清掉，否则测的是这台机器当前的
 #: 残留环境（R9：进要显式钉、断要断言、出要还原 —— monkeypatch 负责还原）。
@@ -141,54 +140,6 @@ def test_a_raw_is_empty_while_effective_has_the_default(
     for key in ("path", "exists", "toolchain", "model", "models", "secretary",
                 "workspace", "raw_keys", "raw", "effective", "source"):
         assert key in reading, key
-
-
-# ====================================================================== b（反真空）
-def _prefill_problems(src: str) -> list[str]:
-    """`Machine.tsx` 的初值/占位符是否按 raw/effective 分家（b 的尺子）。
-
-    做成纯函数是为了能喂"改坏了的源码"：只在正控上亮绿的判据等于没有判据。
-    """
-    problems: list[str] = []
-
-    def body_of(name: str) -> str:
-        start = src.find(f"function {name}(")
-        if start < 0:
-            return ""
-        end = src.find("\n}", start)
-        return src[start:end if end != -1 else len(src)]
-
-    cur = body_of("currentOf")
-    if "settings.raw" not in cur:
-        problems.append("currentOf 没读 settings.raw（初值取的不是盘上原样）")
-    if "settings.effective" in cur:
-        problems.append("currentOf 读了 settings.effective（把生效值当配置值）")
-    pre = body_of("presetOf")
-    if "return currentOf(settings, key);" not in pre:
-        problems.append("presetOf 的普通格没有回落到 currentOf（raw）")
-    if "presetOf(settings, field.key)" not in src:
-        problems.append("设置窗口的 value 没有走 presetOf")
-    ph = body_of("placeholderOf")
-    if "effectiveOf(settings, key)" not in ph:
-        problems.append("placeholderOf 没读 effective（生效值没写进 placeholder）")
-    if "当前生效：" not in src:
-        problems.append("placeholder 里没有「当前生效：」那句话")
-    role = body_of("roleValue")
-    if "roleRaw(settings, role)" not in role:
-        problems.append("按角色那一档的初值没读 roleRaw（raw）")
-    return problems
-
-
-def test_b_switching_the_ui_value_back_to_effective_must_turn_a_red() -> None:
-    """b 反真空：把 `presetOf` 的普通格改回 `effectiveOf` ⇒ a 的尺子必须红。"""
-    src = MACHINE_TSX.read_text(encoding="utf-8")
-    assert _prefill_problems(src) == [], _prefill_problems(src)
-    doctored = src.replace("return currentOf(settings, key);",
-                           "return effectiveOf(settings, key);")
-    assert doctored != src, "反真空的替换没生效 —— 尺子没牙"
-    problems = _prefill_problems(doctored)
-    assert problems, "把初值改回生效值了，尺子却没响"
-    assert any("currentOf" in one for one in problems), problems
 
 
 # ====================================================================== c（一键写回不改盘）
@@ -314,7 +265,7 @@ def test_g_submitting_the_mask_is_skipped_and_the_file_is_byte_identical(
     assert on_disk["model"]["api_key"] == SECRET, on_disk
 
 
-# ====================================================================== 浏览器那一半（a / d / e / f）
+# ====================================================================== 浏览器那一半
 def _browser_kwargs() -> dict[str, str]:
     """挑浏览器：playwright 自带 chromium 优先，否则本机 Edge。"""
     import os
@@ -414,66 +365,6 @@ def _key_cell_problems(configured: dict[str, bool],
         elif got != SET.MASKED_KEY:
             out.append(f"{key} 已配置，输入框是 {got!r} 而不是 {SET.MASKED_KEY!r}")
     return out
-
-
-@pytest.mark.browser
-def test_a_d_the_dom_value_is_raw_while_the_placeholder_carries_effective(
-        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """a + d + e（未配置）的 DOM 读数：`input.value` 只取 raw；缺省只进 placeholder。"""
-    _target(tmp_path, monkeypatch, {
-        "toolchain": {"lean_bin": "_env/lean/bin", "mathlib_root": "_env/mathlib"},
-        "model": {"api_key": "", "base_url": "", "name": "", "reasoning_effort": ""},
-    })
-    root = _workspace(tmp_path)
-    with _live(root) as live:
-        _enter_machine(live)
-        rows = _rows(live["page"])
-    for key in ("model.base_url", "model.name", "model.reasoning_effort"):
-        assert rows[key]["value"] == "", (key, rows[key])
-    assert "当前生效：https://api.deepseek.com/v1" in rows["model.base_url"]["placeholder"], \
-        rows["model.base_url"]["placeholder"]
-    assert "当前生效：deepseek-flash" in rows["model.name"]["placeholder"], \
-        rows["model.name"]["placeholder"]
-    assert "当前生效：high" in rows["model.reasoning_effort"]["placeholder"], \
-        rows["model.reasoning_effort"]["placeholder"]
-    assert "当前生效：https://api.deepseek.com/v1" in \
-        rows["secretary.base_url"]["placeholder"], rows["secretary.base_url"]["placeholder"]
-    # d：盘上真有的值必须回填 raw
-    assert rows["toolchain.lean_bin"]["value"] == "_env/lean/bin", rows["toolchain.lean_bin"]
-    assert rows["toolchain.mathlib_root"]["value"] == "_env/mathlib", \
-        rows["toolchain.mathlib_root"]
-    # e（未配置那一半）：空
-    assert rows["model.api_key"]["value"] == "", rows["model.api_key"]
-
-
-@pytest.mark.browser
-def test_c_the_dom_form_submitted_unchanged_does_not_touch_the_file(
-        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """c 的 DOM 一半：把页面上每一格的 `value` 原样提交 ⇒ 字节 + mtime 都不变。
-
-    这一条刻意不点按钮（一格没改时按钮本来就是 `disabled`，见
-    `test_no_settings_input_is_prefilled_with_the_word_unknown`），而是模拟"浏览器把
-    整张表单原样序列化提交" —— 那是旧页面/外部客户端最容易做的事，也正是把缺省
-    固化进 `settings.json` 的那条路。
-    """
-    target = _target(tmp_path, monkeypatch, {
-        "toolchain": {"lean_bin": "_env/lean/bin", "mathlib_root": "_env/mathlib"},
-    })
-    before_bytes = target.read_bytes()
-    before_mtime = target.stat().st_mtime_ns
-    root = _workspace(tmp_path)
-    with _live(root) as live:
-        _enter_machine(live)
-        rows = _rows(live["page"])
-        fields = {key: str(row["value"]) for key, row in rows.items()}
-        fields["confirm"] = "1"
-        got = _browser_post(live, "/api/settings", fields)
-    assert got["status"] == 200, got
-    payload = json.loads(got["body"])
-    assert payload["extra"]["changed"] is False, payload["extra"]
-    assert payload["extra"]["written"] == [], payload["extra"]
-    assert target.read_bytes() == before_bytes, "DOM 原样提交改了盘上的字节"
-    assert target.stat().st_mtime_ns == before_mtime, "DOM 原样提交改了盘上的 mtime"
 
 
 @pytest.mark.browser
