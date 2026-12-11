@@ -1083,7 +1083,7 @@ export function Evidence() {
           分析动作都会 <span class="mono">persist()</span> 一行，所以「关系分析跑没跑」在这一栏里
           读得到报告本身，不是只读有没有派过 C。它与「产物」那一面分工不同：那一面读的是盘上的
           文件行（<span class="mono">ARTIFACTS.jsonl</span>），这一面读的是台账行 ——
-          报告进表而稿没落盘（或反过来）是两件事，这里与那里各说各的一件。
+          报告进表而稿没落盘（或反过来）并不等同，这里与那里各说各的一件。
           <span class="mono">payload</span> / <span class="mono">params</span> 是给 D 的机读形状，
           首屏摘要档省掉，要读全点上面的「取全部」。
         </div>
@@ -1124,7 +1124,7 @@ export function Evidence() {
           把「要研究什么」立成一行可追踪的问题，这一栏读的就是那些行本身 —— 问题号 / 题面 /
           状态 / 类别 / 还在于哪几条检索请求 / 缺口理由。收工门那一格
           （<span class="mono">research_question_rows</span>）只数行数，答不了「停在哪个状态、
-          在等哪条请求」；这两件事在这一栏里各有自己的格子，且与收工门同源
+          在等哪条请求」；这两面在这一栏里各有自己的格子，且与收工门同源
           （同一处 <span class="mono">store.rows("research_questions")</span>）。
         </div>
         {isUnreadable(ev.research_questions_tri) ? (
@@ -1158,7 +1158,7 @@ export function Evidence() {
         <div class="readings">
           D 提交的检索请求台账（<span class="mono">search_requests</span>）：D 的 <span class="mono">submit_gaps</span>
           把缺口写成这里的行，A 领走跑完再写回终局。这一栏读的是「提交了什么 / 做没做 /
-          终局是哪一档 / 试了几次 / 取回了哪些文献 / 定位与反证三档」。收工门那两格
+          终局在哪一档 / 试了几次 / 取回了哪些文献 / 定位与反证的终局档」。收工门那两处
           （<span class="mono">retrieval_attempts</span> 与 <span class="mono">unfinished_request_rows</span>）
           各数一个子集（做过的 / 没做的），「一共提交了几条」只有这一栏给 ——
           两处读的是同一份 <span class="mono">store.rows("search_requests")</span>。
