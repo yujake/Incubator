@@ -27,6 +27,8 @@ export interface Column<T> {
   className?: string;
   /** 长正文默认只显示这么多字符（剩下的由「展开全文」给出）。 */
   clip?: number;
+  /** 整格的悬停文字（给并进这一格的读数用：收口 / 叫醒行 / 来源）。 */
+  cellTitle?: (row: T) => string;
 }
 
 export interface TableProps<T> {
@@ -36,6 +38,8 @@ export interface TableProps<T> {
   empty: string;
   /** 一行的稳定键（点开明细时用来记住哪一行开着）。 */
   rowKey?: (row: T) => string;
+  /** 行级 `data-*`（判据取样用；不改写任何显示值）。 */
+  rowAttrs?: (row: T) => Record<string, string>;
   /** 点开一行之后追加的那一行明细（不给 ⇒ 这一行不可点开）。 */
   detail?: (row: T) => ComponentChildren;
   /** 当前展开的那一行的键（由调用方持有；默认视图里不给 = 全部收起）。 */
@@ -152,7 +156,8 @@ function ColumnCell<T>(props: { row: T; column: Column<T> }) {
     body = <span class="mono">{raw}</span>;
   }
   return (
-    <td key={String(col.key)} data-col={String(col.key)} class={col.className}>
+    <td key={String(col.key)} data-col={String(col.key)} class={col.className}
+      title={col.cellTitle === undefined ? undefined : col.cellTitle(props.row)}>
       {body}
     </td>
   );
@@ -189,6 +194,7 @@ export function Table<T>(props: TableProps<T>) {
           return [
             <tr
               key={`${rowId}:row`}
+              {...(props.rowAttrs === undefined ? {} : props.rowAttrs(row))}
               data-row-key={rowId}
               data-expanded={open ? "true" : "false"}
               class={clickable ? "row-openable" : undefined}

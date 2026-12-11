@@ -35,6 +35,8 @@ export interface PagedTableProps<T> {
   searchPlaceholder?: string;
   /** 一行的稳定键（点开明细时用来记住哪一行开着）。 */
   rowKey?: (row: T) => string;
+  /** 行级 `data-*`（判据取样用；不改写任何显示值）。 */
+  rowAttrs?: (row: T) => Record<string, string>;
   /** 点开一行之后追加的那一行明细（不给 ⇒ 这一行不可点开）。 */
   detail?: (row: T) => ComponentChildren;
 }
@@ -72,7 +74,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
   if (!needPager) {
     return (
       <Table rows={props.rows} columns={props.columns} empty={props.empty}
-        rowKey={props.rowKey} detail={props.detail}
+        rowKey={props.rowKey} rowAttrs={props.rowAttrs} detail={props.detail}
         expandedKey={expandedKey} onToggleRow={toggleRow} />
     );
   }
@@ -143,6 +145,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
           columns={props.columns}
           empty={props.empty}
           rowKey={props.rowKey}
+          rowAttrs={props.rowAttrs}
           detail={props.detail}
           expandedKey={expandedKey}
           onToggleRow={toggleRow}

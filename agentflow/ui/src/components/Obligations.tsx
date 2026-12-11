@@ -21,7 +21,7 @@
  * 会把表格撑宽、挤掉「说明」。它在点开一行的明细里（`ObligationDetail`），带复制。
  */
 import { api } from "../api";
-import { obligationColumns } from "../obligationsView";
+import { obligationColumns, obligationRowAttrs } from "../obligationsView";
 import { Card } from "./Card";
 import { ObligationDetail } from "./ObligationDetail";
 import { PagedTable } from "./PagedTable";
@@ -69,8 +69,9 @@ export function ObligationsPanel() {
             rows={ob.rows}
             empty={emptyWord(ob.families)}
             rowKey={(r) => r.task_id}
+            rowAttrs={obligationRowAttrs}
             detail={(r) => <ObligationDetail row={r} />}
-            columns={obligationColumns()}
+            columns={obligationColumns(ob.framework_word)}
           />
           <div class="readings tri-reason" data-obligation-axes="instance,parent">
             收件实例看 <span class="mono">recipient_instance</span>（板项行的 instance 列）；
