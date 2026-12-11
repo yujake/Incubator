@@ -14145,7 +14145,7 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
                              ("内容级验收有判据查不成：" + "、".join(_read_unks)
                               if _read_unks else
                               ("内容级验收通过（判据全 pass）" if _crit else
-                               "调用方没给内容级验收的读数")))},
+                               "调用方给了这一格但一条判据都没有 ⇒ 没查成")))},
         }
         if _fails:
             rep.findings.append(Finding(
