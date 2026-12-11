@@ -14003,7 +14003,10 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
         _unks = sorted(k for k, v in _crit.items() if v == "unknown")
         _read_unks = [k for k in _unks if _kinds.get(k) != "input"]
         _input_unks = [k for k in _unks if _kinds.get(k) == "input"]
-        _ra_state = ("fail" if _fails else ("unknown" if _read_unks else "pass"))
+        # 一条判据都没有（调用方给了空壳）也是没查成：改前它落 "pass"
+        # （`if _crit else "调用方没给…"` 只在 why 里说，gate.state 仍是 pass）。
+        _ra_state = ("fail" if _fails else
+                     ("unknown" if (_read_unks or not _crit) else "pass"))
         rep.readings["review_acceptance"] = {
             "checked": bool(_crit),
             "passed": bool(_ra.get("passed")),
@@ -14034,6 +14037,20 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
                 "review_acceptance", "review_acceptance_input_gap", "warning",
                 "这些判据没查成是**调用方没给入参**（不是交付不合格，也不折成通过）："
                 + "、".join(f"{k}（{_det.get(k) or '没给原因'}）" for k in _input_unks[:6])))
+    else:
+        # 运行外那一路（`agentflow closing`）不传这一格：它拿不到运行内那个 sid。
+        # 但"不传"必须写成一条显式读数（`gate.state="na"`），不许靠整格不落来表达 ——
+        # 改前这一格在运行外那一路是缺席的，`gate_unknown_readings` 的 `continue`
+        # 于是把"这一路没查"与"查过了没问题"读成同一件事。
+        rep.readings["review_acceptance"] = {
+            "checked": False,
+            "passed": bool(False),
+            "criteria": {}, "details": {}, "failed": [], "unchecked": [],
+            "unknown_kind": {},
+            "gate": {"state": "na", "blocker": False,
+                     "why": ("运行外这一路不传内容级验收（它拿不到运行内那个 sid）"
+                             "⇒ 这一格在本路明确不适用（na），不是「查过了没问题」")},
+        }
     return rep
 
 
@@ -14377,7 +14394,8 @@ def _cell_why(rep: ClosingReport, name: str) -> str:
 
 
 #: 读数里"能拦的闸"：`readings[<name>]["gate"]["state"]` 是三态
-#: （`pass` / `fail` / `unknown`），`fail` 已经落成 blocker，`unknown` 由
+#: （`pass` / `fail` / `unknown`），另有 `na` 表示"这一路明确不适用"。
+#: `fail` 已经落成 blocker，`unknown` / 缺 `gate` / 读数不在 由
 #: :func:`closing_verdict` 折成 `unknown`（不许读成通过，也不许读成不通过）。
 #:
 #: 为什么登记在读数这一层而不是加进 `DEFAULT_CHECKS`：八格的格表、语义与退出码分布
@@ -14389,22 +14407,46 @@ GATE_READINGS: tuple[str, ...] = ("dependency_face", "review_verdict",
 
 
 def gate_unknown_readings(rep: ClosingReport) -> list[dict[str, Any]]:
-    """那些"闸没查成"的读数（`[{name, why}]`；空 = 没有这一档）。
+    """那些"闸没查成"的读数（`[{name, kind, why}]`；空 = 没有这一档）。
 
-    只读 `readings[name]["gate"]["state"] == "unknown"`；`fail` 不在这一档
-    （它已经由 blocker 落成 fail，结论里 fail 优先 —— 三态不折平）。
+    三态（2026-12-11）：
+
+    - `gate.state == "pass"` / `"fail"`：查过了，结论是过 / 拦 —— 不在这一档
+      （`fail` 已经由 blocker 落成 fail，结论里 fail 优先）；
+    - `gate.state == "na"`：这一路明确不适用（例如运行外那一路不传内容级验收）——
+      它不是「没查成」，但它必须由 `check_closing` 显式写出来，不许靠"整格不落"表达；
+    - 其余一律算没查成：`gate.state == "unknown"`、有读数但没有 `gate` 键、
+      读数整格不在（`missing`）。
+
+    改前只认第一条的 `unknown`：`_run_reading` 抛异常时返回
+    `{"checked": False, "reason": …}`（没有 `gate`），`gate_unknown_readings`
+    直接 `continue` ⇒ 闸没查成静默消失，结论仍可 `pass`。三态纪律：
+    「没查」不是「没拦」。这里改成"读不到也说出口"，`closing_verdict` 再把它
+    折成 `unknown`（不是 `fail`：没查成不是查过了、结论是坏）。
     """
     out: list[dict[str, Any]] = []
     for name in GATE_READINGS:
         got = rep.readings.get(name)
         if not isinstance(got, Mapping):
+            out.append({"name": name, "kind": "missing",
+                        "why": "这一格的读数不在（整格没落：没读数不等于没有闸）"})
             continue
         gate = got.get("gate")
         if not isinstance(gate, Mapping):
+            out.append({"name": name, "kind": "no_gate",
+                        "why": str(got.get("reason")
+                                   or "这一格有读数但没有 gate 三态 ⇒ 没查成")})
             continue
-        if str(gate.get("state") or "") == "unknown":
-            out.append({"name": name,
+        state = str(gate.get("state") or "")
+        if state == "unknown":
+            out.append({"name": name, "kind": "unknown",
                         "why": str(gate.get("why") or got.get("reason") or "没给原因")})
+        elif state == "na":
+            continue
+        elif state not in ("pass", "fail"):
+            out.append({"name": name, "kind": "bad_state",
+                        "why": (f"gate.state={state!r} 不是 pass/fail/unknown/na"
+                                " ⇒ 按没查成读")})
     return out
 
 
@@ -14422,6 +14464,7 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
           "retire": {"checked", "complete", "projected", "state", "reason", "auto_retire"},
           "programs": {"checked", "ok", "running_count", "unowned_count", "state", "reason"},
           "blockers": [{"check", "code", "why"}…],
+          "gate_unknown": [{"name", "kind", "why"}…],  # 闸没查成的那几条
           "machine_pass": bool,                         # 八格轴（由同一份 cells 算）
           "can_close": True | False | None,             # pass / fail / unknown
           "authoritative": bool,                        # 完整八格 + 给了 project_dir/report_path
@@ -14453,6 +14496,16 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
     `machine_pass` 仍是旧口径（八格全 `pass` 且没有 blocker）：`na` 不是 `pass`，
     所以有 na 格时它是假。它是读数，不参与这里的判定 —— `verdict` 只看
     `fail` / `unknown` / 至少一格 `pass`；两栏并列时 `reason` 里点名是哪些 na 格。
+
+    ## 读数里的闸没查成（`GATE_READINGS`，2026-12-11）
+
+    `dependency_face` / `review_verdict` / `v_sign_obligations` / `review_acceptance`
+    这四格不是八格里的格，但它们各自能拦。`gate.state` 是 `pass` / `fail` / `unknown`
+    三态；`na` 只表示"这一路明确不适用"（由 `check_closing` 显式写出来）。
+    读数不在、没有 `gate` 键、`checked=false` 一律按没查成读（`gate_unknown` 非空）
+    ⇒ 整份结论 `unknown`，退出码 2。改前只有 `gate.state == "unknown"` 进这一档，
+    `_run_reading` 抛异常返回的 `{"checked": False, "reason": …}` 被静默跳过，
+    结论仍可 `pass` —— 那是把「没查」读成了「没拦」。
 
     三态不许折平：
     - 任一格 `unknown`（或这一份根本没跑完整八格 / M 没提交判据 / 机器读数没查成）
@@ -14489,6 +14542,9 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
     pass_cells = [c["check"] for c in cells if c["status"] == "pass"]
     unknown_cells = [c["check"] for c in cells if c["status"] == "unknown"]
     na_cells = [c["check"] for c in cells if c["status"] == "na"]
+    # 读数里的闸（`GATE_READINGS`）没查成的那几条：只算一次 —— reason 与返回体
+    # 读的是同一份，不许两处各算一遍（改前这里在 reason 里又调了一次）。
+    gate_unknown = gate_unknown_readings(rep)
     # `na` 既不进 pass、也不进 fail、也不进分母：这里点名的"坏格"只收 fail。
     # 改前这一行是 `status not in ("pass", "unknown")` —— 加进第四档之后，`na` 会被
     # 当成 fail 落进 `hard`，于是"不适用"把门拦成红（四态退化成三态）。
@@ -14538,14 +14594,15 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
         reasons.append("这些格没查成：" + "、".join(
             f"{c['check']}（{c['why'] or '没给原因'}）" for c in cells
             if c["status"] == "unknown"))
-    elif gate_unknown_readings(rep):
-        # 读数里的闸（今天只有依赖面那一格）没查成 ⇒ 整份结论 unknown。
-        # 为什么不是"不管它"：那一格是这次专门接进来能拦的闸（"依赖面 0 行要能拦"），
+    elif gate_unknown:
+        # 读数里的闸没查成 ⇒ 整份结论 unknown。
+        # 为什么不是"不管它"：那几格是这次专门接进来能拦的闸（"依赖面 0 行要能拦"），
         # 它没查成时把它当"没有 0 行"就是三态折平（`checked=False` 折成 pass）。
         # 为什么也不是 fail：没查成不是"查过了、结论是坏"。所以 exit 2 / `can_close=None`。
+        # 2026-12-11 起「读数不在 / 没有 gate 键」也进这一档（改前被 `continue` 跳过）。
         verdict = "unknown"
         reasons.append("这些闸没查成（没查成不是通过，也不是不通过）：" + "、".join(
-            f"{one['name']}（{one['why']}）" for one in gate_unknown_readings(rep)))
+            f"{one['name']}（{one['why']}）" for one in gate_unknown))
     elif not pass_cells:
         # 四态：八格全是 na（没有 fail / unknown，也没有一格 pass）⇒ 一格都没判过。
         # 甲 规则要求"至少一格 pass"，所以这不是"可以交"；它也不是"被拦住"（没有证据
@@ -14574,6 +14631,7 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
         "retire": retire,
         "programs": programs,
         "blockers": blockers,
+        "gate_unknown": gate_unknown,
         "machine_pass": machine_pass,
         "can_close": can_close,
         "authoritative": bool(getattr(rep, "authoritative", False)),
