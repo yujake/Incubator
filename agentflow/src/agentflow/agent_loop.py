@@ -8954,8 +8954,18 @@ class AgentLoop:
                     out["problems"].append(
                         f"{tid}：花销没抄回来（{type(exc).__name__}: {exc}）⇒ 这一行记 0")
             try:
+                # 同号多趟：父的退场结算写的是"这个子当前那一趟"的终态。起点从台账行读；
+                # 子若已经被同号续跑接替过，这一笔只收它自己那一趟（不会盖掉新趟）。
+                _run_at = ""
+                _look = getattr(cond, "_task", None)
+                if callable(_look):
+                    try:
+                        _run_at = str((_look(tid) or {}).get("started_at") or "")
+                    except Exception:  # noqa: BLE001 —— 读不到起点就退回老口径（不带走结算）
+                        _run_at = ""
                 res = cond.finish(tid, status=ending["status"], outcome=ending["outcome"],
-                                  detail=detail, tokens=tokens, usd=usd)
+                                  detail=detail, tokens=tokens, usd=usd,
+                                  run_started_at=_run_at)
             except Exception as exc:  # noqa: BLE001 —— 一条写不成不许带走其余几条
                 out["problems"].append(
                     f"{tid}：退场结算没写成（{type(exc).__name__}: {exc}）")
@@ -13037,9 +13047,26 @@ class AgentLoop:
             # （它是续跑的输入面）。混用会让一趟收工（final）的 run_end 事件里
             # 挂着一个旧 qid —— 读的人会以为它停在等那个问题。
 
+        # ---- 同号多趟：这一趟在台账上的起点（2026-12-11，审计 §4.1）----
+        #
+        # 台账行的 `started_at` 是 `(task_id, started_at)` 的后半。续跑时台账在起跑前
+        # 就换了新起点，而这条 start 的 `ts` 是之后才写的（秒级、可能差一秒）——
+        # 只按 `ts` 配平会认不出"现在跑的是哪一趟"（`stopctl.reconcile_dead_rows`
+        # 不许猜，认不出就跳过）。这里把台账上那个起点原样抄进事件，读侧优先用它。
+        # 读不到就不写（老工作区没有这一格时，读侧退回 `ts`，见 `stopctl._runs_by_task`）。
+        _run_started_at = ""
+        try:
+            if self.store is not None and str(my_task_id or ""):
+                _mine = next((r for r in self.store.rows("tasks")
+                              if str(r.get("task_id") or "") == str(my_task_id)), None)
+                _run_started_at = str((_mine or {}).get("started_at") or "")
+        except Exception:  # noqa: BLE001 —— 读不到这一格不许带走这一趟（读侧有退回口径）
+            _run_started_at = ""
+
         SS.append(self.session_root, {
             "kind": "agent_run_start", "role": self.role, "task": task,
             "summoned_by": summoned_by, "task_id": my_task_id, "depth": depth,
+            "run_started_at": _run_started_at,
             # 实例身份（K1/SH-24）：这一趟是哪一个实例。`task_id` 只回答「哪一趟活」，
             # 同一角色两个并发实例各自有号、却看不出「谁是谁」—— 这一格补的就是它。
             # 空串 = 这一层没有实例标签（与 `host.get` 的「空串 = 单例」同一语义）。

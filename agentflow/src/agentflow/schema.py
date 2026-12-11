@@ -3609,6 +3609,21 @@ class Task:
     #: `expects` 被清空前的那一档（`ITEM_EXPECTS` 之一；空串 = 没有可留的来路）。
     expects_was: str = ""
 
+    # ---- 同号多趟：每一趟各自的收口读数
+    #
+    # 口径见 `temp/audit-sys-schedule/REPORT.md` §4.1 与
+    # `temp/fix-same-id-multi-run/REPORT.md`：同一个 task_id 被多次起跑时，行仍然是这份活的
+    # 身份（业主 2026-10-29「它的号还在就一直用」），趟记在这里 —— 每趟收口时按
+    # `(task_id, started_at)` 追加一段，`started_at` 是这一段的唯一键。
+    # 顶层 `status/started_at/ended_at/tokens/usd/...` 仍描述当前（或最近）那一趟，老读口
+    # 逐字不变；`runs[]` 只装已经收口的趟（正在跑的那一趟只在顶层）。
+    # 为什么不是"同号两行"：`tasks` 的主键是 `task_id`（`TABLES` 的 `id_field`），
+    # `validate_table` 会按它拒重复 ID；改主键等于改磁盘格式契约（FC-27），代价远大于收益。
+    #
+    # 位置在最后一位的理由同 `settled_at_parent_exit`（`to_dict()` 键序 / I-9 逐字节一致）。
+    #: 已经收口的各趟读数（`[{started_at, ended_at, status, outcome, ...}, …]`，按收口先后）。
+    runs: list[dict] = field(default_factory=list)
+
     def validate(self) -> None:
         if not str(self.task_id or "").strip():
             raise ValueError("task_id 不能为空")
@@ -3631,6 +3646,13 @@ class Task:
             raise ValueError("depth 从 1 开始（主控发起 = 1）")
         if self.tokens < 0 or self.usd < 0:
             raise ValueError("tokens/usd 不能为负")
+        # 同号多趟：每一段必须答得出"这是哪一趟"。没有 `started_at` 的段无法与
+        # finish/reconcile 的 `(task_id, started_at)` 对上 ⇒ 收不了、也读不出。
+        if not isinstance(self.runs, list) or any(not isinstance(x, dict) for x in self.runs):
+            raise ValueError("runs 必须是 [{...}] 数组（同号多趟的每趟收口读数）")
+        for i, _seg in enumerate(self.runs):
+            if not str(_seg.get("started_at") or ""):
+                raise ValueError(f"runs[{i}] 必须带 started_at（同号多趟靠它认趟）")
 
         # ---- 状态机：终态一旦写下就不许再改写（FC-20 的 first-wins）
         if self.status == "running" and not self.started_at:
@@ -4156,7 +4178,10 @@ ARRAY_FIELD_KINDS: dict[str, dict[str, str]] = {
     # 顺序没有数学含义（去重才有：重复引用会让"承重面"计数虚高）。
     "statements": {"derived_from": "set", "aliases": "seq"},
     "review_findings": {},
-    "tasks": {"artifacts": "set", "inputs": "set"},
+    # 同号多趟：`runs` 是"每一趟的收口读数"的序列 —— 顺序就是收口先后，绝不能排序
+    # （排序会把"哪一趟先收工"改掉）。元素是对象而不是字符串，所以它只登记成 `seq`，
+    # 不参与 `set` 的升序去重检查（`check_array_invariants` 只读 `kind == "set"`）。
+    "tasks": {"artifacts": "set", "inputs": "set", "runs": "seq"},
     "usage_ledger": {},
     # 待新增文献列表：没有任何数组字段 —— 空 dict 是"这张表没有
     # 数组字段"这个事实本身，不是"忘了登记"。登记它是必须的：未登录的表会让

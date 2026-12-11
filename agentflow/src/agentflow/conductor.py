@@ -2226,6 +2226,91 @@ def _admitted_inputs(params: Mapping[str, Any]) -> list[str]:
     return items
 
 
+# ====================================================================== 同号多趟（2026-12-11）
+#
+# 口径（`temp/fix-same-id-multi-run/REPORT.md` §1）：同号续跑（前一趟已收口、后一趟接着用号）
+# 与同号并发（D1 已由 `resume_refusal` / `open_run_of_task` 拦下）是两件事。续跑在台账上是
+# 合法的一行多趟：行是这份活的身份，趟记进 `tasks.runs[]`，每段以 `(task_id, started_at)`
+# 认。下面三个函数是这件事的唯一实现：写段、按 `started_at` 幂等、给新趟取一个不撞的起点。
+
+
+def _run_segment(row: Mapping[str, Any], *, by: str, at: str = "") -> dict[str, Any]:
+    """把这一行当前那一趟的收口读数折成一段（`runs[]` 的元素）。
+
+    `by` 是谁收的（`finish` / `resume` / `sweep` / `reconcile:...`），它是"这一段的结局
+    由哪条路写下"的唯一读数 —— 事后读台账要能分开"它自己收的工"与"框架替它收的"。
+    `started_at` 是这一段的唯一键；空串的段不收（schema 也会拒）。
+    """
+    return {
+        "started_at": str(row.get("started_at") or ""),
+        "ended_at": str(row.get("ended_at") or ""),
+        "status": str(row.get("status") or ""),
+        "outcome": row.get("outcome"),
+        "refusal_reason": row.get("refusal_reason"),
+        "detail": str(row.get("detail") or ""),
+        "error": row.get("error"),
+        "tokens": int(row.get("tokens") or 0),
+        "usd": float(row.get("usd") or 0.0),
+        "by": str(by or ""),
+        "at": str(at or S.now_iso()),
+    }
+
+
+def _runs_of(row: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """这一行已经收口的各段（坏元素丢掉；`runs` 由 schema 保证是对象数组）。"""
+    return [dict(x) for x in (row.get("runs") or []) if isinstance(x, Mapping)]
+
+
+def _record_run(row: dict[str, Any], segment: Mapping[str, Any], *,
+                overwrite: bool = True) -> list[dict[str, Any]]:
+    """把一段收口读数写进 `row["runs"]`：按 `started_at` 幂等（同一趟只留一段）。
+
+    `overwrite=False` 只补缺（resume 时用：那一趟的结局已经由它自己的收口写过，
+    续跑只补"上一趟曾经存在"这件事，不改它的结局读数）。
+    """
+    key = str(segment.get("started_at") or "")
+    runs = _runs_of(row)
+    if not key:
+        return runs
+    for i, old in enumerate(runs):
+        if str(old.get("started_at") or "") == key:
+            if overwrite:
+                runs[i] = dict(segment)
+            row["runs"] = runs
+            return runs
+    runs.append(dict(segment))
+    row["runs"] = runs
+    return runs
+
+
+def _next_run_started_at(previous: str, runs: Sequence[Mapping[str, Any]]) -> str:
+    """给新起的这一趟取一个与既有趟不撞的 `started_at`。
+
+    为什么需要它：`S.now_iso()` 是秒级，同一秒内"收口 + 续跑"会让两趟的起点逐字相等
+    ⇒ `runs[]` 按 `started_at` 认趟就认错了。撞上就往后挪一秒（起点只用于认趟，
+    不参与任何到期/租约计算），并在返回值里保证与 `previous` 及所有旧段都不同。
+    """
+    import datetime as _dt
+
+    def _parse(text: str) -> _dt.datetime | None:
+        try:
+            got = _dt.datetime.fromisoformat(str(text or ""))
+        except (TypeError, ValueError):
+            return None
+        return got if got.tzinfo is not None else None
+
+    taken = {str(previous or "")}
+    taken.update(str(x.get("started_at") or "") for x in runs)
+    chosen = str(S.now_iso())
+    base = _parse(chosen)
+    for _ in range(120):
+        if chosen not in taken:
+            return chosen
+        base = (base or _parse(S.now_iso())) + _dt.timedelta(seconds=1)
+        chosen = base.isoformat()
+    return chosen
+
+
 # ====================================================================== 趟次索引的生产入口
 #
 # `sessions.rebuild_run_index` 此前零生产调用者（2026-11-03 清点 E5：156 个工作区里
@@ -4714,7 +4799,8 @@ class Conductor:
         （两次 `agent_run_start`、两次 `task_end`、台账一行、花销相加）。
 
         返回 `{"started","role","task_id","item_id","reason"}`；拒的那一档另带
-        `{"refused","code","conflict_task_id"}`。从不抛。
+        `{"refused","code","conflict_task_id"}`。开始的那一档另带 `run_started_at`
+        （这一趟的认趟键：`(task_id, started_at)`）。从不抛。
         """
         out: dict[str, Any] = {"started": False, "task_id": task_id, "role": str(role or ""),
                               "item_id": str(item_id or ""), "reason": ""}
@@ -4737,9 +4823,25 @@ class Conductor:
                 return out
             role = str(role or row.get("role") or "")
             upd = dict(row)
+            # ---- 同号续跑：上一趟收口、这一趟换一个新的 `started_at`（认趟的唯一键）----
+            #
+            # 改前这里只翻 status，`started_at` 还是第一趟的 ⇒ 台账认不出"现在跑的是第二趟"：
+            # `reconcile_dead_rows` 拿第一趟的旧 end 会把这一趟写成 failed（D1 的现场），
+            # 而 `finish` 又用同一行写终态、把第一趟的读数盖掉。现在：先把上一趟的收口
+            # 读数补进 `runs[]`（补缺，不改写它自己的结局），再给新趟取一个不撞的起点。
+            if str(upd.get("status") or "") in TERMINAL_STATUSES:
+                _record_run(upd, _run_segment(upd, by="resume"), overwrite=False)
+            run_at = _next_run_started_at(str(upd.get("started_at") or ""), _runs_of(upd))
             upd["status"] = "running"
             upd["outcome"] = None
+            upd["refusal_reason"] = None
             upd["ended_at"] = None
+            upd["started_at"] = run_at
+            # 顶层此刻说的是"这一趟"（正在跑），不是上一趟的结局：上一趟的 detail/error
+            # 已经进了 runs[]，先把顶层清掉，读的人不会把旧结局当成新趟的读数。
+            upd["detail"] = ""
+            upd["error"] = None
+            upd["settled_at_parent_exit"] = False
             task = S.Task(**{k: v for k, v in upd.items()
                              if k in S.Task.__dataclass_fields__})
             task.validate()
@@ -4760,7 +4862,7 @@ class Conductor:
                 # （2026-11-15 CC4 缺陷 1 的接线实测：`started=True` 但 owner 行 failed）。
                 # 这个 token 就是主控自己的那一个：唤醒是同一条链上的继续，共用一个取消信号。
                 raw = self.backend.call(role, "", {}, token=self.token, task_id=task_id)
-                res = self._end_from_payload(task_id, raw)
+                res = self._end_from_payload(task_id, raw, run_started_at=run_at)
                 # ---- 花销写回：唤醒走的是"直接 backend.call + _end_from_payload"这条
                 # 短路，不经过 `summon_run` 的 `_charge_and_settle`。LlmBackend 的每一笔
                 # 真调用已经把行写进了 `usage_ledger`，但 `tasks.tokens/usd` 只在
@@ -4777,7 +4879,8 @@ class Conductor:
             except Exception as exc:  # noqa: BLE001 —— 跑坏了要落终态，不许僵尸 running
                 self._end(task_id, status="failed", outcome="failed",
                           error=f"{type(exc).__name__}: {exc}",
-                          detail="被一条来信叫起来之后跑坏了")
+                          detail="被一条来信叫起来之后跑坏了",
+                          run_started_at=run_at)
 
         # 上下文必须跟着线程走（2026-10-29 第 18 轮，G8 抓到的空归属）：被叫醒的代理在
         # 这个后台线程里跑 `backend.call` / `_end_from_payload`，而 `run_as` / `calling_as`
@@ -4788,9 +4891,10 @@ class Conductor:
                          name=f"agentflow-resume-{task_id}",
                          daemon=True).start()
         out["started"] = True
+        out["run_started_at"] = run_at
         out["reason"] = (f"{task_id} 已按同号继续（status 由 "
-                         f"{previous_status or '终态'} 改回 running，因为收到了 "
-                         f"{kind or '来信'} {item_id or '-'}）")
+                         f"{previous_status or '终态'} 改回 running、这一趟起于 {run_at}，"
+                         f"因为收到了 {kind or '来信'} {item_id or '-'}）")
         return out
 
     def wake_on_lifeline(self, task_id: str) -> dict[str, Any]:
@@ -9707,8 +9811,13 @@ class Conductor:
                 r["status"] = "failed"
                 r["outcome"] = "failed"   # schema：status=failed ⇒ outcome 必须是 failed
                 r["ended_at"] = S.now_iso()
+                swept_at = str(r.get("started_at") or "")
                 r["error"] = ("上一个进程已不在（被 kill 或崩溃），开新顶趟时清理 —— "
-                              "这不是这一次的失败")
+                              f"这不是这一次的失败（它扫的是起于 {swept_at or '（没记起点）'} 的"
+                              "那一趟）")
+                # 同号多趟：只收当前那一趟，并把它的起点写进 runs[] —— 已经收口的
+                # 前几趟原样留着（各自一行读数，不许被这一笔扫掉）。
+                _record_run(r, _run_segment(r, by="sweep"))
                 tx.upsert("tasks", r)
                 n += 1
         if n:
@@ -10094,12 +10203,16 @@ class Conductor:
         killed = [str(x) for x in (cut_off_children or ()) if str(x)]
         killed_text = (f"；我退出时掐断了 {len(killed)} 个还在跑的子：{'、'.join(killed)}"
                        if killed else "")
+        # 收自己这一趟：顶趟也可能被同号续跑（D1 的现场就是 M 的顶趟被复活）。
+        # 起点从台账行读（这一行的当前那一趟），不与别的趟混。
+        _top_row = self._task(task_id) or {}
         result = self._end(task_id, status=status, outcome=outcome,
                            detail=(head
                                    + (f"；{detail[:200]}" if detail else "")
                                    + killed_text
                                    + _closure_suffix(closure)),
-                           tokens=tokens_of_top, usd=usd_of_top)
+                           tokens=tokens_of_top, usd=usd_of_top,
+                           run_started_at=str(_top_row.get("started_at") or ""))
         # ---- E5 第二半（2026-11-03）：顶趟收工成功那一步落一次趟次索引。
         #
         # 「收工成功」= `stop_reason == "final"`（与上面 `done` 同一判据）；不完整那一档
@@ -10828,7 +10941,9 @@ class Conductor:
             res = self.finish(tid, status="failed", outcome="failed", error=text,
                               detail=(f"派活后半炸了（{text}）；这条终态由句柄的兜底写手"
                                       "补写 —— 改前它会留成永久 running"),
-                              tokens=out["tokens"], usd=out["usd"])
+                              tokens=out["tokens"], usd=out["usd"],
+                              run_started_at=str(getattr(getattr(handle, "start", None),
+                                                         "started_at", "") or ""))
         except Exception as exc:  # noqa: BLE001 —— 抛出去就没人接了，留 problem
             out["problem"] = (f"写终态自己炸了（{type(exc).__name__}: {exc}）"
                               f"⇒ {tid} 仍是 running，需要人工 reconcile")
@@ -11325,6 +11440,9 @@ class Conductor:
         role, action, params = start.role, start.action, start.params
         token, instance = start.token, start.instance
         roster, roster_rec, t0 = start.roster, start.roster_rec, start.t0
+        # 这一趟的键：`(task_id, started_at)`（`summon_begin` 建行时写下的那个起点）。
+        # 同号续跑之后，前一趟的迟到终态与这一趟的终态必须分得开 —— 见 `finish` 的 docstring。
+        run_at = str(getattr(start, "started_at", "") or "")
 
         # ---- [5d] 停机开关：开关落盘之前建好的那一趟，也不许真的开跑（A / B2）------
         #
@@ -11341,7 +11459,8 @@ class Conductor:
             return self.finish(
                 tid, status=_closing["status"], outcome=_closing["outcome"],
                 detail=(refusal.detail
-                        + f"（前半在开关落盘之前已建行 {tid}；按取消收口，不算执行失败）"))
+                        + f"（前半在开关落盘之前已建行 {tid}；按取消收口，不算执行失败）"),
+                run_started_at=run_at)
 
         # ---- [6] 执行
         try:
@@ -11350,7 +11469,7 @@ class Conductor:
             # 这里就是它唯一的权威来源，直接给，别让后端去猜。
             raw = self.backend.call(role, action, params, token=token, instance=instance,
                                     task_id=tid)
-            res = self._end_from_payload(tid, raw)
+            res = self._end_from_payload(tid, raw, run_started_at=run_at)
         except CancelRequested as e:
             # ---- 被叫停是"一个子代理结局"的第二档，判定只在 `S.child_ending` 一处
             # （字面量不许在这里另拼一份：这里若写死 `cancelled`/`cancelled`，与
@@ -11358,11 +11477,11 @@ class Conductor:
             _code = str(getattr(getattr(e, "reason", None), "code", "") or "cancelled")
             _stop = S.child_ending(stop_code=_code)
             res = self._end(tid, status=_stop["status"], outcome=_stop["outcome"],
-                            detail=f"被协作式取消：{e.reason}")
+                            detail=f"被协作式取消：{e.reason}", run_started_at=run_at)
         except NotWiredError as e:
             # 未接线不是失败：它是一次拒绝（框架正确地说了"这里还没接"）。
             res = self._end(tid, status="done", outcome="refused", refusal_reason="not_wired",
-                            detail=str(e))
+                            detail=str(e), run_started_at=run_at)
         except Exception as e:  # noqa: BLE001 —— 这里必须兜住一切，否则僵尸 running
             # ---- 业务拒绝 ≠ 崩溃
             #
@@ -11379,7 +11498,8 @@ class Conductor:
             code = _business_refusal_code(e)
             if code is not None:
                 res = self._end(tid, status="done", outcome="refused", refusal_reason=code,
-                                detail=f"{role}.{action} 拒绝了这次调用：{e}")
+                                detail=f"{role}.{action} 拒绝了这次调用：{e}",
+                                run_started_at=run_at)
             else:
                 res = self._end(tid, status="failed", outcome="failed",
                                 error=f"{type(e).__name__}: {e}",
@@ -11387,7 +11507,8 @@ class Conductor:
                                 # 不知道是导入失败、语法错、还是脚本自己抛的。
                                 # 三态纪律在这一层：失败要留下能据以改的原话。
                                 detail=f"{role}.{action} 执行中异常"
-                                       f"（{type(e).__name__}: {e}）")
+                                       f"（{type(e).__name__}: {e}）",
+                                run_started_at=run_at)
         finally:
             with self._lock:
                 self._running.discard(tid)
@@ -11442,7 +11563,7 @@ class Conductor:
         return None
 
     # ---------------------------------------------------------------- 结束态
-    def _end_from_payload(self, tid: str, raw: Any) -> SummonResult:
+    def _end_from_payload(self, tid: str, raw: Any, *, run_started_at: str = "") -> SummonResult:
         """把 handler 的返回值映射成终态。三态纪律在这里的落点。
 
         | handler 返回 | status | outcome |
@@ -11484,7 +11605,8 @@ class Conductor:
         """
         if raw is None:
             return self._end(tid, status="done", outcome="no_result",
-                             detail="执行完成，本动作没有产出（no_result）")
+                             detail="执行完成，本动作没有产出（no_result）",
+                             run_started_at=run_started_at)
         if isinstance(raw, Mapping):
             tri = _tri_state_of(raw)
             declared_status = str(raw.get("status") or "done")
@@ -11610,6 +11732,7 @@ class Conductor:
                 checked=raw.get("checked", None),
                 tokens=int(raw.get("tokens") or 0),
                 usd=float(raw.get("usd") or 0.0),
+                run_started_at=run_started_at,
             )
         # 返回值不是 Mapping 时，也认它自己声明的 `outcome` / `detail`：`BRunResult`
         # 这一类结果对象本来就带着 `outcome` / `detail` 两个属性，而这一支若一律记
@@ -11621,8 +11744,10 @@ class Conductor:
         if (isinstance(declared, str) and declared in S.TASK_OUTCOMES
                 and declared not in S.FRAMEWORK_ONLY_OUTCOMES):
             return self._end(tid, status="done", outcome=declared,
-                             detail=str(getattr(raw, "detail", "") or "执行完成"), payload=raw)
-        return self._end(tid, status="done", outcome="ok", detail="执行完成", payload=raw)
+                             detail=str(getattr(raw, "detail", "") or "执行完成"), payload=raw,
+                             run_started_at=run_started_at)
+        return self._end(tid, status="done", outcome="ok", detail="执行完成", payload=raw,
+                         run_started_at=run_started_at)
 
     def _end(
         self,
@@ -11638,12 +11763,14 @@ class Conductor:
         checked: bool | None = None,
         tokens: int = 0,
         usd: float = 0.0,
+        run_started_at: str = "",
     ) -> SummonResult:
         """写终态。幂等：见 :meth:`finish`。"""
         return self.finish(
             task_id, status=status, outcome=outcome, detail=detail, error=error,
             refusal_reason=refusal_reason, payload=payload, artifacts=list(artifacts),
             checked=checked, tokens=tokens, usd=usd,
+            run_started_at=str(run_started_at or ""),
         )
 
     # ---------------------------------------------------------------- finish
@@ -11705,6 +11832,35 @@ class Conductor:
             return ""
         return rel
 
+    def _closed_run_result(self, task_id: str, row: Mapping[str, Any],
+                           reading: Mapping[str, Any], *, tokens: int, usd: float,
+                           not_my_run: bool = False) -> SummonResult:
+        """把"这一趟已经有结局了"折成 `SummonResult`（finish 的两条幂等/迟到分支共用）。
+
+        `reading` 可以是台账行，也可以是 `runs[]` 里的某一段；身份三格（role/action/depth）
+        永远从行上取 —— 段里不存它们。`_late_terminal` 让 `_charge_and_settle` 按差额
+        补账（钱已经花出去了，不许因为行已被别人收口就静默丢掉）。
+        `_not_my_run` 是"这一笔连是哪一趟都对不上"的读数：调用方可以据此不把它当成本趟结局。
+        """
+        late = SummonResult(
+            task_id=task_id, role=str(row.get("role") or ""),
+            action=str(row.get("action") or ""),
+            status=str(reading.get("status") or row.get("status") or ""),
+            outcome=reading.get("outcome"),
+            refusal_reason=reading.get("refusal_reason"),
+            detail=str(reading.get("detail") or ""), error=reading.get("error"),
+            artifacts=list(row.get("artifacts") or []),
+            tokens=int(reading.get("tokens") or 0),
+            usd=float(reading.get("usd") or 0.0),
+            depth=int(row.get("depth") or 1),
+        )
+        late._late_terminal = True
+        late._declared_tokens = int(tokens or 0)
+        late._declared_usd = float(usd or 0.0)
+        if not_my_run:
+            late._not_my_run = True
+        return late
+
     def finish(
         self,
         task_id: str,
@@ -11719,6 +11875,7 @@ class Conductor:
         checked: bool | None = None,
         tokens: int = 0,
         usd: float = 0.0,
+        run_started_at: str = "",
     ) -> SummonResult:
         """把任务写成终态。幂等：对已结束的任务再调 ⇒ 零变更（逐字节）。
 
@@ -11727,6 +11884,18 @@ class Conductor:
         靠一个内存标志去串行化，等于把正确性押在"锁的粒度刚好够"上。重读磁盘的代价是一次文件读，收益是"终态先到
         先得"变成结构事实。`status` 与 `outcome` 的合法性由 `schema.Task.validate` 保证（例如 `outcome=refused` 时
         status 必须是 done、cancelled 时 outcome 只能是 cancelled/refused）—— 本方法不替它兜底，非法就抛。
+
+        ## 同号多趟：只收自己那一趟（2026-12-11，审计 §4.1）
+
+        `run_started_at` 非空时，这一笔只对那个 `(task_id, started_at)` 的趟生效：
+
+        - 与台账行当前的 `started_at` 相同 ⇒ 正常写终态，并把这一趟追加进 `runs[]`；
+        - 与当前那趟不同、但在 `runs[]` 里认得出 （那是被后一趟接替的旧趟）⇒ 只返回那一段的
+          读数（迟到终态），不碰顶层 —— 后一趟的 running 状态不会被旧趟的终态盖掉；
+        - 两处都对不上 ⇒ 不猜、不写，只留日志并把当前行读数交回（`_not_my_run`）。
+
+        空串 = 老调用方（不认趟）：行为逐字不变，按当前那一趟写。生产里的三条路
+        （`summon_run` / `resume_dispatched` / 父的退场结算）都显式给这一格。
         """
         if status not in TERMINAL_STATUSES:
             raise ValueError(
@@ -11734,11 +11903,31 @@ class Conductor:
                 "中间态由 summon 在开始时写（那时才有 started_at）"
             )
         ended = S.now_iso()
+        want_run = str(run_started_at or "")
         self._refuse_write_in_snapshot("写终态（finish）")
         with self.store.tx("tasks", actor="conductor", note=f"finish:{status}") as tx:
             row = tx.find("tasks", task_id=task_id)
             if row is None:
                 raise ValueError(f"finish 的任务 {task_id!r} 不在 tasks 表里（没有 start 就没有 end）")
+            current_run = str(row.get("started_at") or "")
+            if want_run and current_run != want_run:
+                # ---- 不是台账行当前那一趟：只认 runs[] 里同 started_at 的那一段 ----
+                #
+                # 同号续跑之后，前一趟的线程可能晚一步才收工（父的退场结算 / 取消晚了）。
+                # 若这里照旧写顶层，第二趟刚翻回 running 的行会被旧趟的终态盖掉 ——
+                # D1 的现场就是"两趟的终态写在同一行、后一趟盖掉前一趟"。所以：
+                # 认得出旧趟 ⇒ 只交回它的读数（钱由迟到终态那一支按差额补）；
+                # 认不出 ⇒ 不猜、不写（"认不出哪一趟"不是"可以随便收"）。
+                seg = next((x for x in _runs_of(row)
+                            if str(x.get("started_at") or "") == want_run), None)
+                if seg is not None:
+                    return self._closed_run_result(task_id, row, seg, tokens=tokens, usd=usd)
+                self._log(
+                    f"finish 不属于台账行当前那一趟（{task_id}：行={current_run or '空'}、"
+                    f"调用={want_run}）⇒ 不写终态、不改 running；这一笔的读数不并入任何一趟",
+                    task_id=task_id)
+                return self._closed_run_result(task_id, row, row, tokens=tokens, usd=usd,
+                                               not_my_run=True)
             if row.get("status") in TERMINAL_STATUSES:
                 # ---- 幂等分支：什么都不做（连事件都不追加）
                 #
@@ -11749,21 +11938,7 @@ class Conductor:
                 # 这一趟真实花掉的钱就永远写不回 `tasks.tokens`。这里只把"声明的
                 # 那一份"挂在返回对象的两个私有属性上（不进 `to_dict()`、不进 schema），
                 # 由 `_charge_and_settle` 的"迟到终态"分支按差额处理。
-                existing = dict(row)
-                late = SummonResult(
-                    task_id=task_id, role=str(existing.get("role") or ""),
-                    action=str(existing.get("action") or ""),
-                    status=str(existing.get("status")), outcome=existing.get("outcome"),
-                    refusal_reason=existing.get("refusal_reason"),
-                    detail=str(existing.get("detail") or ""), error=existing.get("error"),
-                    artifacts=list(existing.get("artifacts") or []),
-                    tokens=int(existing.get("tokens") or 0), usd=float(existing.get("usd") or 0.0),
-                    depth=int(existing.get("depth") or 1),
-                )
-                late._late_terminal = True
-                late._declared_tokens = int(tokens or 0)
-                late._declared_usd = float(usd or 0.0)
-                return late
+                return self._closed_run_result(task_id, row, row, tokens=tokens, usd=usd)
             if not row.get("started_at"):
                 row["started_at"] = ended
             row["status"] = status
@@ -11774,6 +11949,10 @@ class Conductor:
             row["ended_at"] = ended
             row["tokens"] = int(tokens or 0)
             row["usd"] = float(usd or 0.0)
+            # ---- 同号多趟：这一趟的收口读数追加进 `runs[]`（按 started_at 幂等）。
+            # 正在跑的那一趟只在顶层；一旦收口就同时留一段 —— 于是"后一趟收工"再也不会
+            # 让前一趟的终态消失（改前 `finish` 只写同一行，D1 的读数被覆盖）。
+            _record_run(row, _run_segment(row, by="finish"))
             # ---- D22：`settled_at_parent_exit` 由 `outcome` 派生（一格口径，不加形参）
             #
             # 为什么不给 `finish` 加一个形参：加了就是"调用方可以自己声明这一行是父结算的"，
@@ -12151,6 +12330,7 @@ class Conductor:
             self.finish(
                 tid, status=_stop["status"], outcome=_stop["outcome"],
                 detail=f"{text}（dispose 时该任务仍在 {row.get('status')}，结果未知）",
+                run_started_at=str(row.get("started_at") or ""),
             )
             closed.append(tid)
         # ---- 调用者自己那一行（2026-11-28，`temp/fmc/REPORT.md` R5 修法 ②）----
@@ -12237,6 +12417,7 @@ class Conductor:
             cond_caller, status=_stop["status"], outcome=_stop["outcome"],
             detail=f"{text}（调用者自己被这次停收口：dispose 时它仍在 "
                    f"{row.get('status')}，结果未知）",
+            run_started_at=str(row.get("started_at") or ""),
         )
         fresh = None
         for cand in self._tasks():

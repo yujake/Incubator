@@ -2111,7 +2111,11 @@ def _runs_by_task(sid: str, events: Any) -> dict[str, list[dict[str, Any]]]:
             continue
         kind = e.get("kind")
         if kind == "agent_run_start" and not e.get("resume_refused"):
-            out.setdefault(tid, []).append({"sid": sid, "since": str(e.get("ts") or ""),
+            # 认趟键优先用台账写的 `run_started_at`（2026-12-11，同号多趟）：续跑那一趟的
+            # 台账起点在起跑前就写下了，而事件的 `ts` 之后才写（秒级，可能差一秒）。
+            # 老事件没有这一格 ⇒ 退回 `ts`，与改前逐字相同。
+            since = str(e.get("run_started_at") or e.get("ts") or "")
+            out.setdefault(tid, []).append({"sid": sid, "since": since,
                                             "role": str(e.get("role") or ""), "end_ts": ""})
         elif kind == "agent_run_end":
             for run in reversed(out.get(tid) or []):
@@ -2119,6 +2123,35 @@ def _runs_by_task(sid: str, events: Any) -> dict[str, list[dict[str, Any]]]:
                     run["end_ts"] = str(e.get("ts") or "")
                     break
     return out
+
+
+def _record_reconciled_run(row: Any, patch: dict, *, by: str, at: str) -> None:
+    """把 reconcile 收掉的那一趟写进 `patch["runs"]`（同号多趟：各收各的）。
+
+    认趟键是台账行的 `started_at`（上面按 `(task_id, 起跑时刻)` 配平认出来的那一条）。
+    已经收口的前几趟原样留着；同一趟再收一次按 `started_at` 幂等替换。
+    段里的 `by` 让事后读得出"这一趟是 reconcile 按哪一种证据收的"。
+    """
+    started = str(row.get("started_at") or "")
+    runs = [dict(x) for x in (patch.get("runs") or []) if isinstance(x, dict)]
+    if started:
+        seg = {
+            "started_at": started,
+            "ended_at": str(patch.get("ended_at") or ""),
+            "status": "failed", "outcome": "failed", "refusal_reason": None,
+            "detail": str(patch.get("detail") or ""),
+            "error": patch.get("error"),
+            "tokens": int(row.get("tokens") or 0),
+            "usd": float(row.get("usd") or 0.0),
+            "by": f"reconcile:{by}", "at": at,
+        }
+        for i, old in enumerate(runs):
+            if str(old.get("started_at") or "") == started:
+                runs[i] = seg
+                break
+        else:
+            runs.append(seg)
+    patch["runs"] = runs
 
 
 def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | None" = None,
@@ -2301,6 +2334,8 @@ def reconcile_dead_rows(store: Any, *, role: str = "", task_ids: "set[str] | Non
                                     + ("；" if row.get("detail") else ""))
                                    + f"由 `reconcile-orphans` 收口（{by}）：{why}"
                                    " —— 这一行不是它自己收的工")
+                # ---- 同号多趟：收的是台账行当前那一趟，写进 runs[]（各收各的）----
+                _record_reconciled_run(row, patch, by=by, at=now)
                 tx.upsert("tasks", S.Task(
                     **{k: v for k, v in patch.items()
                        if k in S.Task.__dataclass_fields__}).to_dict())
