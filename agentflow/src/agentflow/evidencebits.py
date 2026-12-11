@@ -2496,6 +2496,13 @@ def formal_ledger_reading(row: Mapping[str, Any], experiments: Iterable[Mapping[
                                    or params.get("path_source") or ""),
                 "code_path": str(experiment.get("code_path") or ""),
                 "code_hash": str(experiment.get("code_hash") or ""),
+                # 逐步对照表也是 L 的产物（`formalize` 与 `.lean` 同一笔落的那一份）：
+                # 指针跟着凭据一起进 `bits.evidence.formal_by_proof`，命题那一行才
+                # 反查得到"验的是哪份源码、逐步对照在哪"。
+                "steps_path": str(obs.get("steps_path")
+                                  or params.get("steps_path") or ""),
+                "steps_sha256": str(obs.get("steps_sha256")
+                                    or params.get("steps_sha256") or ""),
                 "tri_state": str(obs.get("tri_state") or ""),
                 "recorded_by": str(obs.get("recorded_by") or ""),
                 "verified": state == "verified",

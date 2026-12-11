@@ -61,6 +61,7 @@ from ..agent_e._support import (
     _digest,
     build_experiment,
 )
+from .. import programpaths as _PP   # 逐步对照表的路径拼装只有这一处
 from .. import statementbody as SB
 from .. import statementledger as SL   # 命题台账的查口（按号 / 按关键词，只读、零模型）
 from .. import identity as _IDENT     # 实例身份的单一来源（K11：行级归属两格）
@@ -236,6 +237,13 @@ class _Record:
         source_text = payload.decode("utf-8", errors="replace")
         given_name = str(declaration_name or "").strip()
         checker_name = _checker_name(given_name, declaration_name_in(source_text))
+        # ---- 2c. 逐步对照表：`formalize` 与源码同一笔落的那一份也要登记到本行
+        #
+        # 为什么在这里补：`formalize` 的产物是两件（`.lean` + `.steps.jsonl`），而
+        # 本动作原来只把 `.lean` 记进 `code_path` / `artifact_paths` —— 对照表在盘上
+        # 有、台账里没有指针，读侧只能凭命名约定去猜。两件都是形式化的产物，一起
+        # 登记进这一行才算"L 的产物登记在 formal"。
+        steps_rel, steps_sha256 = self._steps_artifact(rel, path_number)
         # ---- 3. 现跑一次检查器（唯一实现：自检闸 + 桥接层）
         t0 = time.monotonic()
         data = dict(self.check_formal(
@@ -315,6 +323,10 @@ class _Record:
             "path_id": str(path_id or ""),
             "proof_sha256": proof_sha256,
             "path_source": wanted_source,
+            # 逐步对照表（`formalize` 的同一号产物）：路径 + 字节 sha，读侧拿它与
+            # 盘上那一份比 —— 没有这一格时对照表只能靠命名约定去猜。
+            "steps_path": steps_rel,
+            "steps_sha256": steps_sha256,
         })
         note_lines = [
             f"[formal] 检查器原样状态 {str(data.get('verifier_status') or '')!r}"
@@ -357,10 +369,16 @@ class _Record:
                 runtime_sec=runtime_sec,
                 params={"checker": checker_label, "statement_id": sid,
                         "declaration_name": checker_name,
-                        # 路径四格在这里各有一份：`observations` 是读数面、`params` 是
+                        # 路径六格在这里各有一份：`observations` 是读数面、`params` 是
                         # 复跑面（B 的登记那条路两处都认，见 `evidencebits.formal_ledger_reading`）。
                         "proof_no": path_number, "path_id": str(path_id or ""),
-                        "proof_sha256": proof_sha256, "path_source": wanted_source},
+                        "proof_sha256": proof_sha256, "path_source": wanted_source,
+                        # 复跑面同样带着这一格（`observations` 是读数面、`params` 是
+                        # 复跑面；B 的登记那条路两处都认，见 `evidencebits`）。
+                        "steps_path": steps_rel, "steps_sha256": steps_sha256},
+                # `artifact_paths` 沿用 `.lean` 那一格（与历史行同形）。逐步对照表
+                # 刻意不进这一格：`papermapping.experiment_cells` 把 `artifact_paths`
+                # 原样读成 `experiment_logs`，一份 JSONL 进去会被论文附录印成"读数日志"。
                 artifact_paths=(rel,),
                 for_question_id=for_question_id,
                 verifier_output=output,
@@ -399,6 +417,32 @@ class _Record:
         )
 
     # ------------------------------------------------------------ 内部
+    def _steps_artifact(self, rel: str, proof_no: int) -> tuple[str, str]:
+        """这一行绑的源码对应的逐步对照表：`(路径, 字节 sha256)`（没有 ⇒ 空串对）。
+
+        只登记盘上真有、且号与这份源码对得上的那一份：命名约定由 `programpaths`
+        一处给（本函数不拼路径）。源码不是规范名 / 证明号对不上 / 文件不在 ⇒
+        空串对 —— 不把别人的对照表记到这一行头上。三态里"没有"是合法的（手写的
+        `.lean` 没有对照表），不许拿一个猜出来的路径充数。
+        """
+        reading = _PP.program_reading(rel)
+        if str(reading.get("kind") or "") != "formal" or reading.get("legacy"):
+            return "", ""
+        got_no = int(reading.get("proof_no") or 0) or 1
+        if got_no != int(proof_no):
+            return "", ""
+        fid = str(reading.get("id") or "")
+        if not fid:
+            return "", ""
+        cand = _PP.formal_steps_rel(fid, int(proof_no))
+        if not cand:
+            return "", ""
+        try:
+            blob = self._resolve(cand).read_bytes()
+        except (ExperimentError, OSError):
+            return "", ""
+        return cand, sha256_of_bytes(blob)
+
     def _statement_row(self, sid: str) -> tuple[Mapping[str, Any] | None, str]:
         """按号取一条 `statements` 行：`(行, 没有时的人话)`。
 
