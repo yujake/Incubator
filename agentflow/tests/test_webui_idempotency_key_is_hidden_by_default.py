@@ -252,8 +252,11 @@ def test_the_detail_row_shows_the_key_and_a_copy_button(tmp_path: pathlib.Path) 
     for row in ROWS[:1]:
         assert row["key"] in text, f"明细里读不到幂等键原文：{row['key']}"
     attrs = dict((k, v) for k, v in sample["attrs"])
-    assert attrs.get("data-copy-text") == ROWS[0]["key"], (
-        f"明细里的复制按钮没有带上原文：{attrs.get('data-copy-text')!r}")
+    copies = [v for k, v in sample["attrs"] if k == "data-copy-text"]
+    assert ROWS[0]["key"] in copies, (
+        f"明细里的复制按钮没有带上原文：{copies!r}")
+    # 明细里可能还有别的可复制格（实例码 / 父台账号）：不能靠"最后一个按钮"碰巧对上。
+    assert attrs.get("data-detail-for") == ROWS[0]["task_id"], attrs
     # 默认视图里没有这一行（否则"只在明细里"就是一句空话）。
     assert KEY_LABEL not in got["default"]["text"]
 
@@ -282,5 +285,8 @@ def test_the_panel_source_does_not_put_the_key_back() -> None:
     code = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
     code = re.sub(r"//[^\n]*", "", code)
     assert not re.search(r'key:\s*"key"', code), "义务面板又把 key 当默认列了"
-    assert "obligationColumns()" in code, "义务面板没有读统一的默认列定义"
+    # 2026-12-11：`obligationColumns` 多了一个可选的「框架开项」词参数（后端
+    # `framework_word`）；这里只钉「面板读的是那一份统一列定义」，不钉调用括号里
+    # 有没有参数 —— 钉参数个数会把另一条 lane 的合法扩展判红。
+    assert re.search(r"obligationColumns\(", code), "义务面板没有读统一的默认列定义"
     assert "ObligationDetail" in code, "义务面板没有接点开一行的明细"
