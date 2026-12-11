@@ -115,19 +115,26 @@ def test_conditional_write_cannot_silently_disappear():
     )
 
 
-def test_side_effect_read_describes_default_call_only():
-    """裁决 3 的另一半：`gaps` 的 `side_effect` 必须是 `read`，不许改成写。
+def test_side_effect_describes_the_default_call_only():
+    """`gaps` 的默认调用会落一行 `analysis_reports` ⇒ 声明 `write_own`，且不吃只读面。
 
-    为什么这条也要有测试：最"直白"的修法就是把 `gaps` 标成 `write_local`，
-    而那会让 `ToolRegistry.for_role("C")` 把它从只读角色的工具面里过滤掉
-    （`tools/base.py:335`）—— 一个措辞修正变成能力删除。这条测试钉住那个决定。
+    2026-12-11（p374）：这一格的理由两半都没变，只是新档 `write_own` 把两半同时满足了 ——
+    - 判据那一半：`ToolSpec.side_effect` 描述默认调用的副作用。实测
+      `gaps(submit_requests=False)` 也落 1 行 `analysis_reports`（`ok 时产出即登记`），
+      所以它不再是 `read`；
+    - 能力那一半：只读角色的剥离判据读 `SIDE_EFFECTS_WRITE`，新档不在那一栏里
+      ⇒ `for_role("C")` 不会把它从 C 的工具面去掉（改前把"直白"修法写成
+      `write_local` 才会 —— `tests/test_c_actions_declare_their_own_writes.py::c`
+      把那个后果做成了机器证明）。
     """
+    from agentflow import tools as T
+
     spec = C.find_action("C", "gaps")
     assert spec is not None
-    assert spec.side_effect == "read", (
-        "gaps 的默认调用是纯读（submit_requests 默认 False）；"
-        "标成写会让 for_role 把它从 C 的工具面里去掉 —— 照字面修反而更坏"
-    )
+    assert spec.side_effect == "write_own", (
+        "gaps 默认就落 analysis_reports（实测 +1）；声明 read 就是定义缩水")
+    assert "write_own" not in T.SIDE_EFFECTS_WRITE, (
+        "新档进了写档 ⇒ for_role 会把 C 的 own.* 剥掉（面从 8 降到 2）")
     assert "search_requests" in C.WRITE_SETS["C"], "而可能写的口径必须留在写集里"
 
 
@@ -263,7 +270,9 @@ def test_axis_vocabularies_have_exactly_one_source():
 
     assert set(C.EFFECT) == set(TOOL_EFFECT)
     assert set(C.EXTERNAL) == set(TOOL_EXTERNAL)
-    assert set(C.EFFECT) == {"none", "read", "write_local"}
+    # 2026-12-11（p374）：副作用轴多了一档 `write_own`（只写自己的产出）。这里是
+    # 逐字词表，不是"子集"：再加取值必须同时改这一行 —— 那正是"单一来源"的牙。
+    assert set(C.EFFECT) == {"none", "read", "write_own", "write_local"}
     assert set(C.EXTERNAL) == {"none", "egress", "exec"}
 
 
