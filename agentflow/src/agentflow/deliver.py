@@ -11,12 +11,22 @@
 2. 报告：`<项目根>/gates/<名字>.json`（含每条判据的判定、理由、落地的发现、审计字段）
    + 一条会话事件 `delivery_gate`。
 3. 工作项：每一条不过的判据/机械问题 → 一条 `work_item` 落 `<项目根>/work_items.jsonl`
-   （append-only；状态由最后一条同名记录决定）。工作项带 `who`（该谁来改）与
-   `suggested_action`（可派的具体动作，可能为空）。
-   `dispatch_work_items` 只对"角色与动作都存在"的工作项真去召唤，其余如实记
-   `dispatch: skipped`，绝不编一个动作名 —— 编出来的动作会被工具层拒，而拒绝会被记成失败。
-   2026-12-10 起还有一条：召唤被闸拒（`SummonResult.task_id` 为空）也记 `skipped`
-   —— 闸拒不建行、不占号，所以"召回来了"不能当"派出去了"。
+   （append-only；状态由最后一条同名记录决定）。工作项带 `who`（该谁来改）与三件必须
+   说清的事：`object_id`（对谁）/ `what`（缺什么）/ `source`（为什么开这条活）。
+   工作项里没有 `action` 这一格（业主口径：「不留 action 这个参数待填」）：动作由
+   接活的人自己定；想给建议就写进 `suggested_action`，它只会进 task 文本，不是可被
+   填出去的动作参数。
+
+   `dispatch_work_items` 只做一件事：把工作项拼成一句 task，然后
+   `conductor.summon(target_role=…, task=…)` —— 不传 action、不拼动作参数
+   （业主口径：「父派子只交代任务」）。回执分三档如实：
+
+   - `dispatched`：有号、有 task 文本；
+   - `refused`：召唤被闸拒（或没有主控可召唤）—— 没有号、零台账行；
+   - `unexpressible`：工作项信息不足以拼出任务 —— 点名缺哪格、零台账行。
+
+   后两档都不写"已派"。2026-12-10 起还有一条：闸拒本来就不建行、不占号，所以
+   "召回来了"不能当"派出去了"。
 
 ## 为什么"谁该改"要单独写
 
@@ -60,24 +70,40 @@ MECHANICAL_FIXERS: dict[str, str] = {
 }
 
 
+#: 历史工作项里可能出现的动作格。读侧读到就忽略（并记 `legacy_action_ignored`），
+#: 写侧不再产出 —— 工作项不是"预填一个动作等被派出去"的表单。
+LEGACY_ACTION_KEY = "action"
+
+
 @dataclass
 class WorkItem:
-    """一条待办的修改项。`action` 为空 = 没有可直接派的具体动作（留给人或 M 决定）。"""
+    """一条待办的修改项：对象号 / 缺件描述 / 为什么开它（三件必须）。
+
+    没有 `action` 这一格（业主口径：「不留 action 这个参数待填」）。`suggested_action`
+    只是「参考意见」：写进 task 文本，告诉接活的人"多半该做哪个动作"，但绝不作为
+    `conductor.summon` 的形参传出去 —— 动作与参数由接活的人自己定。
+    """
 
     id: str
-    source: str            # `criterion:<id>` 或 `mechanical:<kind>`
+    source: str            # `criterion:<id>` 或 `mechanical:<kind>` —— 为什么开这条活
     who: str               # 该谁来改（角色名；可能为空 = 不知道）
-    what: str              # 一句话：改什么
+    what: str              # 缺件描述：一句话说清缺什么/哪里不对
     evidence: list[str] = field(default_factory=list)
-    action: str = ""       # 可派的具体动作（必须真的在该角色动作表里才会被派）
+    object_id: str = ""    # 对象号（doc:… / stmt:… / 稿路径）—— 对谁做
+    suggested_action: str = ""   # 参考意见（动作名，可带参数说明；只进 task 文本）
     status: str = "open"
     dispatched_task_id: str = ""
     at: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        """落 `work_items.jsonl` 的扁平结构（append-only：状态按最后一条记录折叠）。"""
+        """落 `work_items.jsonl` 的扁平结构（append-only：状态按最后一条记录折叠）。
+
+        刻意没有 `action` 键：工作项不欠一个"待填的动作"。历史行里若还有它，
+        由 :func:`read_work_items` 读到就丢掉并记 `legacy_action_ignored`。
+        """
         return {"id": self.id, "source": self.source, "who": self.who, "what": self.what,
-                "evidence": list(self.evidence), "action": self.action, "status": self.status,
+                "evidence": list(self.evidence), "object_id": self.object_id,
+                "suggested_action": self.suggested_action, "status": self.status,
                 "dispatched_task_id": self.dispatched_task_id, "at": self.at}
 
 
@@ -139,6 +165,11 @@ def read_work_items(session_root: Path | str) -> list[dict[str, Any]]:
             continue
         if not isinstance(obj, dict) or not obj.get("id"):
             continue
+        # 历史行里可能还有 `action` 这一格：读侧兼容 —— 丢掉它，留一条
+        # `legacy_action_ignored` 标记（"读到过、但按口径不认"）。写侧不再产出。
+        if LEGACY_ACTION_KEY in obj:
+            obj.pop(LEGACY_ACTION_KEY, None)
+            obj["legacy_action_ignored"] = True
         # 同一个 id 取最后一条的值；dict 的插入序就是它第一次出现的次序
         # （重复赋值不换位置），所以返回值直接取 values()。
         latest[str(obj["id"])] = obj
@@ -194,11 +225,17 @@ def _mechanical_checks(store: Any, artifact: str, *, claimed_pairs: Sequence[Seq
 def gate(name: str, artifact: str, *, session_root: Path | str, seam: Any = None,
          criteria: Sequence[str] = (), store: Any = None,
          claimed_pairs: Sequence[Sequence[str]] = (), context: str = "",
-         require_disclaimer: bool = False, disclaimer: str = "") -> DeliveryGate:
+         require_disclaimer: bool = False, disclaimer: str = "",
+         object_id: str = "") -> DeliveryGate:
     """跑一次交付闸门：逐条判据 + 机械半 → 结论、报告、工作项。
 
     三态：`pass`（全过）/ `needs_work`（有确定的不达标）/ `unknown`（有判据没判成）。
     有 `unknown` 时不产生"确定不达标"的工作项 —— 但会把"这几条没判成"写进报告与 notes。
+
+    `object_id` 是这次交付的对象号（`doc:…` / `stmt:…` / 稿路径）。它原样写进每条
+    工作项，是"任务拼得出来"的三件必须之一；不给 ⇒ 工作项照样落盘，但
+    `dispatch_work_items` 会如实回 `unexpressible`（缺 `object_id`），不会编一个
+    对象号把活派出去。
     """
     root = Path(session_root)
     result = DeliveryGate(name=name)
@@ -213,14 +250,16 @@ def gate(name: str, artifact: str, *, session_root: Path | str, seam: Any = None
                        f"：没判成（{verdict.problem}）"))
             evidence = [f["quote"] for f in verdict.findings][:3]
             result.work_items.append(WorkItem(id="", source=f"criterion:{cid}", who=who,
-                                              what=what, evidence=evidence))
+                                              what=what, evidence=evidence,
+                                              object_id=str(object_id)))
     result.mechanical = _mechanical_checks(store, artifact, claimed_pairs=claimed_pairs,
                                            require_disclaimer=require_disclaimer,
                                            disclaimer=disclaimer)
     for item in result.mechanical:
         result.work_items.append(WorkItem(id="", source=f"mechanical:{item['kind']}",
                                           who=MECHANICAL_FIXERS.get(item["kind"], ""),
-                                          what=item["detail"], evidence=[]))
+                                          what=item["detail"], evidence=[],
+                                          object_id=str(object_id)))
 
     if result.unknown_criteria:
         result.verdict = "unknown"
@@ -263,44 +302,101 @@ def gate(name: str, artifact: str, *, session_root: Path | str, seam: Any = None
     return result
 
 
+def task_text_of(item: WorkItem) -> tuple[str, tuple[str, ...]]:
+    """按工作项拼一句人话任务，返回 `(task 文本, 缺的格)`。
+
+    ## 三件必须 + 一件可选
+
+    - `object_id`：对谁做（对象号）；
+    - `what`：缺什么 / 哪里不对；
+    - `source`：为什么开这条活。
+
+    这三样缺任何一件就拼不出子代理能执行的任务 ⇒ 返回空文本与缺格名，调用方必须记
+    `unexpressible` 并点名缺哪格 —— 不许拿半句话把活派出去。
+
+    `suggested_action` 是可选的「参考意见」：只写进 task 文本（"参考：多半是 …"），
+    绝不作为 `conductor.summon` 的形参。业主口径（2026-12-11）：「如果想点名要子做的
+    动作，由于不再写动作，可以把参考意见写在任务里」；所以措辞必须是"多半是 / 你按自己
+    的判断定"，不能写成命令 —— 写成命令就等于绕回"点名动作"。
+    """
+    missing: list[str] = []
+    if not str(getattr(item, "who", "") or "").strip():
+        missing.append("who")
+    if not str(getattr(item, "object_id", "") or "").strip():
+        missing.append("object_id")
+    if not str(getattr(item, "what", "") or "").strip():
+        missing.append("what")
+    if not str(getattr(item, "source", "") or "").strip():
+        missing.append("source")
+    if missing:
+        return "", tuple(missing)
+    text = (f"请处理 {str(item.object_id).strip()}：{str(item.what).strip()}"
+            f"（开这条活的原因：{str(item.source).strip()}）。")
+    hint = str(getattr(item, "suggested_action", "") or "").strip()
+    if hint:
+        text += f"参考：多半是 {hint}；你按自己的判断定动作与参数。"
+    return text, ()
+
+
+def _summon_task_only(conductor: Any, role: str, task: str, *,
+                      budget: Mapping[str, Any] | None = None) -> Any:
+    """把一次派活交给主控：只给目标角色与一句任务，不传 action、不拼动作参数。
+
+    这是"父派子只交代任务"的唯一落点。`Conductor.summon` 的内部签名是
+    `(role, action="", params=None, …)` —— 这里不传 action 形参（不是传一个空串
+    占位）；接活的人自己按手册与工具面决定动作与参数。`params` 里只有 `task` 一格：
+    它是 `agent_loop._task_text` 读的那句话，不是动作参数。名册那一路同样只收这句话。
+    """
+    return conductor.summon(role, params={"task": task}, by=S.CONDUCTOR_ROLE,
+                            budget=budget, roster={"task": task})
+
+
 def dispatch_work_items(wiring: Mapping[str, Any], items: Sequence[WorkItem], *,
                         budget: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
-    """把工作项派回去。只派"角色与动作都真的存在"的那些，其余如实记 `skipped`。
+    """把工作项派回去：`dispatched` / `refused` / `unexpressible` 三档如实。
 
-    为什么这么严：编一个动作名递过去，会被工具层以 `unknown_action` 拒 ——
-    而那条拒绝在台账里看起来像"执行失败"，把"我不知道派谁"伪装成"派了但失败了"。
+    ## 三档各是什么
+
+    - `unexpressible`：工作项缺三件必须之一（`who` / `object_id` / `what` / `source`）
+      ⇒ 不召唤、零台账行，回执的 `missing` 点名缺哪格。
+    - `refused`：任务拼得出来，但这次召唤被闸拒（或根本没有主控可召唤）⇒ 没有号、
+      零台账行（闸拒本来就不建行），回执带原因。
+    - `dispatched`：有号、有 task 文本；号与 `dispatched` 写回工作项。
+
+    后两档都不写"已派"，也不改工作项状态。改前这里把 `action` / `{"note": …}` 递给
+    `Conductor.summon`：有必填参数的动作用一句 `note` 过不了参数闸，于是"真派回去"
+    这条路实际走不到（现场见 `tests/test_deliver.py` 改写前的注释与
+    `temp/` 的取证）。现在改成只交代任务，闸门只剩边 / 深度 / 策略那几道。
     """
-    from . import capabilities as C
-
     conductor = wiring.get("conductor") if wiring else None
     out: list[dict[str, Any]] = []
     for item in items:
-        if not item.who or not item.action or conductor is None:
-            out.append({"id": item.id, "dispatch": "skipped",
-                        "why": "没有可派的具体动作（或没有主控）⇒ 留给人或让 M 决定"})
+        task, missing = task_text_of(item)
+        if missing:
+            out.append({"id": item.id, "dispatch": "unexpressible", "task_id": None,
+                        "missing": list(missing),
+                        "why": ("工作项拼不出任务：缺 " + " / ".join(missing)
+                                + " ⇒ 不派（零台账行）")})
             continue
-        if C.find_action(item.who, item.action) is None:
-            out.append({"id": item.id, "dispatch": "skipped",
-                        "why": f"{item.who} 的动作表里没有 {item.action}（不许编动作名）"})
+        if conductor is None:
+            out.append({"id": item.id, "dispatch": "refused", "task_id": None,
+                        "task": task,
+                        "why": "没有主控（conductor 未接线）⇒ 没有可召唤的对象，零台账行"})
             continue
-        res = conductor.summon(item.who, item.action, {"note": item.what}, by="M",
-                               budget=budget)
+        res = _summon_task_only(conductor, item.who, task, budget=budget)
         # 2026-12-10（业主「闸拒就不会出实例，不会出实例就不会进台账」）：闸拒之后
         # `Conductor._refuse` 返回 `task_id=None`、`outcome="refused"`，并且不再建行。
-        # 所以"召唤回来了"不等于"派出去了"：没有号就必须记 `skipped` 并点名理由 ——
-        # 改前这里无条件写 `dispatch="summoned"`，那在今天就成了一句假读数
-        # （`task_id` 是 `None` 的 `summoned`），而下游按 `dispatch` 分支读的人会以为
-        # 活已经派出去了。`tests/test_deliver.py` 里那条派活判据盯这一格
-        # （summoned 与 skipped 两档各断言各的）。
+        # 所以"召唤回来了"不等于"派出去了"：没有号就如实记 `refused` 并点名理由。
         if not res.task_id:
-            out.append({"id": item.id, "dispatch": "skipped", "task_id": None,
+            out.append({"id": item.id, "dispatch": "refused", "task_id": None,
+                        "task": task,
                         "why": (f"召唤被闸拒（{res.refusal_reason or res.outcome}）⇒ "
                                 "没有实例、没有台账行、没有号"),
                         "status": res.status, "outcome": res.outcome,
                         "refusal_reason": res.refusal_reason})
             continue
-        out.append({"id": item.id, "dispatch": "summoned", "task_id": res.task_id,
-                    "status": res.status, "outcome": res.outcome,
+        out.append({"id": item.id, "dispatch": "dispatched", "task_id": res.task_id,
+                    "task": task, "status": res.status, "outcome": res.outcome,
                     "refusal_reason": res.refusal_reason})
         item.status = "dispatched"
         item.dispatched_task_id = str(res.task_id)
@@ -334,25 +430,33 @@ def selftest() -> int:
                        criteria=["overview.essence"])
         if unknown.verdict != "unknown" or not unknown.unknown_criteria:
             problems.append(f"没接线没判 unknown：{unknown.to_dict()}")
-        # 体例不达标 ⇒ needs_work + 工作项落盘
+        # 体例不达标 ⇒ needs_work + 工作项落盘（对象号是任务拼得出来的三件必须之一）
         bad = gate("selftest-bad", "没有标题的一段 TODO 文字\n", session_root=root, seam=seam,
-                   criteria=["brain.blocker_specificity"])
+                   criteria=["brain.blocker_specificity"], object_id="doc:000000")
         if bad.verdict == "pass":
             problems.append("有机械问题时仍判 pass")
         item_ids = [w["id"] for w in read_work_items(root)]
         if not item_ids:
             problems.append("工作项没有落盘")
-        # 派回去：动作不存在时必须 skipped（不许编动作名）
+        task, missing = task_text_of(bad.work_items[0])
+        if missing or "doc:000000" not in task:
+            problems.append(f"工作项拼不出任务：missing={missing} task={task!r}")
+        # 派回去：没有主控 ⇒ refused（有任务文本，但没有可召唤的对象）
         dispatched = dispatch_work_items({"conductor": None}, bad.work_items)
-        if any(d["dispatch"] != "skipped" for d in dispatched):
+        if any(d["dispatch"] != "refused" for d in dispatched):
             problems.append(f"没有主控却派了活：{dispatched}")
+        # 缺对象号 ⇒ unexpressible（点名缺哪格），不是 refused
+        no_object = WorkItem(id="w-selftest", source="criterion:x", who="G", what="改稿")
+        got = dispatch_work_items({"conductor": None}, [no_object])
+        if not got or got[0]["dispatch"] != "unexpressible" or "object_id" not in got[0]["missing"]:
+            problems.append(f"缺对象号没判 unexpressible：{got}")
 
     if problems:
         print("SELF-CHECK FAILED")
         for p in problems:
             print("  -", p)
         return 1
-    print("SELF-CHECK DONE（三态闸门 / 报告与工作项落盘 / 派回去 fail-closed）")
+    print("SELF-CHECK DONE（三态闸门 / 报告与工作项落盘 / 三档派活回执）")
     return 0
 
 

@@ -9,8 +9,10 @@
    （`unknown` 必须与 `pass` 分开，否则"没查"又被读成"没问题"）；
 2. 工作项要落盘：每条不达标 → 一条 `work_item` 追加进 `<root>/work_items.jsonl`
    （append-only，状态按最后一条记录折叠），闸门报告落 `<root>/gates/<名字>.json`；
-3. 派回去 fail-closed：没有"角色 + 动作"就不派，如实记 `skipped` ——
-   编一个动作名会被工具层拒，而那条拒绝在台账里像"执行失败"。
+3. 派回去 fail-closed：工作项拼不出任务（缺对象号 / 缺描述 / 缺原因 / 缺角色）⇒
+   `unexpressible`；召唤被闸拒 ⇒ `refused`。两档都是零台账行，不写"已派"。
+   派活的详细判据（只传 task、不传 action、三件必须 + 可选建议）在
+   `tests/test_deliver_only_hands_over_a_task.py`。
 """
 from __future__ import annotations
 
@@ -107,8 +109,12 @@ def test_an_unjudged_criterion_makes_the_gate_unknown_not_pass(tmp_path: pathlib
     assert any("没判成 ≠ 通过" in n for n in res.notes), res.notes
 
 
-def test_dispatch_skips_items_without_a_real_action(tmp_path: pathlib.Path):
-    """负控（派回去 fail-closed）：没有动作名 ⇒ `skipped`，且台账里不留任务行。"""
+def test_dispatch_reads_missing_object_as_unexpressible(tmp_path: pathlib.Path):
+    """负控（不许装作派出去了）：工作项缺对象号 ⇒ `unexpressible` 并点名缺格，零台账行。
+
+    `gate()` 不替调用方编一个对象号：不给 `object_id`，它落下的工作项就拼不出任务。
+    这一条同时盯住"闸门产物默认不可派"——把对象号补上才派得出去（见新判据文件）。
+    """
     st, root = _ws(tmp_path)
     res = D.gate("dispatch", "# 稿子\n\n三条并列。\n", session_root=root,
                  seam=_seam(root, [LISTING]), criteria=["overview.essence"], store=st)
@@ -116,62 +122,43 @@ def test_dispatch_skips_items_without_a_real_action(tmp_path: pathlib.Path):
 
     cond = Conductor(st, backend=LocalBackend({}))
     out = D.dispatch_work_items({"conductor": cond, "session_root": root}, res.work_items)
-    assert out and all(o["dispatch"] == "skipped" for o in out), out
-    assert st.rows("tasks") == [], "没有可派动作却留下了任务行"
+    assert out and all(o["dispatch"] == "unexpressible" for o in out), out
+    assert all("object_id" in o["missing"] for o in out), out
+    assert st.rows("tasks") == [], "拼不出任务却留下了任务行"
 
 
-def test_dispatch_refuses_an_action_that_does_not_exist(tmp_path: pathlib.Path):
-    """负控（不许编动作名）：工作项带了角色但动作不在能力表里 ⇒ `skipped` 并说明原因。"""
+def test_dispatch_reads_a_gate_refusal_as_refused(tmp_path: pathlib.Path):
+    """负控（闸拒 ≠ 已派）：召唤被闸拒 ⇒ `refused` + 理由，没有号、零台账行。"""
     st, root = _ws(tmp_path)
-    item = D.WorkItem(id="w-0001", source="criterion:x", who="G", what="改稿",
-                      action="不存在的动作")
+    # 主控不可被召唤：`Conductor` 的第一道闸就拒，且闸拒不建行。
+    item = D.WorkItem(id="w-0001", source="criterion:x", who="M", what="改稿",
+                      object_id="doc:000000")
     from agentflow.conductor import Conductor, LocalBackend
 
     cond = Conductor(st, backend=LocalBackend({}))
     out = D.dispatch_work_items({"conductor": cond, "session_root": root}, [item])
-    assert out[0]["dispatch"] == "skipped" and "动作表里没有" in out[0]["why"], out
-    assert st.rows("tasks") == []
+    assert out[0]["dispatch"] == "refused" and out[0]["task_id"] is None, out
+    assert out[0]["outcome"] == "refused" and out[0].get("refusal_reason"), out
+    assert "闸拒" in str(out[0].get("why") or ""), out
+    assert st.rows("tasks") == [], "闸拒却留下了任务行（改前那种 phantom 行）"
+    assert not any(w["status"] == "dispatched" for w in D.read_work_items(root)), \
+        D.read_work_items(root)
 
 
-def test_dispatch_summons_when_role_and_action_both_exist(tmp_path: pathlib.Path):
-    """角色与动作都在 ⇒ 真的走 `Conductor.summon`；被闸拒 ⇒ 如实记 `skipped`。
-
-    2026-12-10（业主「闸拒就不会出实例，不会出实例就不会进台账」）：`Conductor._refuse`
-    不再建行、不再占号，`task_id` 是 `None`。所以这一条要判的是两件分开的事：
-
-    - 召唤真的发起了（角色与动作都在，`dispatch` 不是"没角色/没动作"那一档的 skipped）；
-    - 召回来之后按"有没有号"分档：没有号（闸拒）⇒ `dispatch="skipped"` + 点名理由 +
-      台账零行；有号 ⇒ `dispatch="summoned"` + 号写回工作项。
-
-    改前这一条只断言 `task_id` 真值，而闸拒那一路也建行、也有号，于是它把一次
-    被拒的召唤读成了"派出去了"（`task_id` 是 `None` 的 `summoned` 那一格就是现场）。
-    这里刻意不替夹具补参数：`dispatch_work_items` 手上只有工作项（角色 / 动作 / 说明），
-    没有动作参数，而 `G.refresh_markdown` 要求 `doc_id` ⇒ 这一路今天走到闸拒那一档
-    是产品事实，不是夹具缺点。两档的读法在同一处判，哪一档真发生就按哪一档断言。
-    """
+def test_dispatch_summons_an_expressible_item_without_an_action(tmp_path: pathlib.Path):
+    """正控：三件必须齐 ⇒ 真的走 `Conductor.summon`；台账行的 action 是空的。"""
     st, root = _ws(tmp_path)
-    res = D.gate("summon", "# 稿子\n\n三条并列。\n", session_root=root,
-                 seam=_seam(root, [LISTING]), criteria=["overview.essence"], store=st)
-    item = res.work_items[0]
-    item.who, item.action = "G", "refresh_markdown"     # 真实存在的动作
+    item = D.WorkItem(id="w-0001", source="criterion:overview.essence", who="G",
+                      what="对应表与现稿对不上", object_id="doc:000000")
     from agentflow.conductor import Conductor, LocalBackend
 
     cond = Conductor(st, backend=LocalBackend({}))
     out = D.dispatch_work_items({"conductor": cond, "session_root": root}, [item])
-    assert out and out[0]["dispatch"] in ("summoned", "skipped"), out
-    got = out[0]
-    if got["dispatch"] == "summoned":
-        assert got["task_id"], got
-        assert got["outcome"] != "refused", got
-        rows = st.rows("tasks")
-        assert rows and str(rows[0].get("called_by")) == "M", rows
-        assert any(w["status"] == "dispatched" for w in D.read_work_items(root)), \
-            D.read_work_items(root)
-    else:
-        # 闸拒那一档：没有号、没有台账行，且理由要能读（不是一句空的 skipped）。
-        assert got["task_id"] is None, got
-        assert got["outcome"] == "refused" and got.get("refusal_reason"), got
-        assert "闸拒" in str(got.get("why") or ""), got
-        assert st.rows("tasks") == [], "闸拒却留下了任务行（改前那种 phantom 行）"
-        assert not any(w["status"] == "dispatched" for w in D.read_work_items(root)), \
-            D.read_work_items(root)
+    assert out[0]["dispatch"] == "dispatched" and out[0]["task_id"], out
+    assert "doc:000000" in out[0]["task"], out
+    rows = st.rows("tasks")
+    assert rows and str(rows[0].get("role")) == "G", rows
+    assert str(rows[0].get("action")) == "", f"派活点名了动作：{rows[0]}"
+    assert str(rows[0].get("called_by")) == "M", rows
+    assert any(w["status"] == "dispatched" for w in D.read_work_items(root)), \
+        D.read_work_items(root)

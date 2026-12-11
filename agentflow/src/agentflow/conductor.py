@@ -10706,7 +10706,7 @@ class Conductor:
 
         ## `action` 的缺省值（2026-12-11，业主口径「父派子只交代任务」）
 
-        `action` 现在有缺省值 `""`，调用方可以**完全不传它**：`deliver.dispatch_work_items`
+        `action` 现在有缺省值 `""`，调用方可以完全不传它：`deliver.dispatch_work_items`
         就是这么派活的 —— `summon(role, params={"task": …})`，只交代任务，不点名动作、
         不拼动作参数。`action=""` 是"由接活的人自己定动作"的缺省档，不是留给谁填的空格
         （模型面的 `conductor.summon` 早就没有 `action` 形参了）。
