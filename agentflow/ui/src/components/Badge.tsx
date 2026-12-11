@@ -7,11 +7,13 @@ export interface BadgeProps {
   kind: string;
   text: string;
   title?: string;
+  /** 机读落点：`data-*` 直接落到徽标那个 span 上（判据靠它取样，不用猜 DOM 结构）。 */
+  data?: Record<string, string>;
 }
 
 export function Badge(props: BadgeProps) {
   return (
-    <span class={`badge ${props.kind}`} title={props.title}>
+    <span class={`badge ${props.kind}`} title={props.title} {...(props.data ?? {})}>
       {props.text}
     </span>
   );

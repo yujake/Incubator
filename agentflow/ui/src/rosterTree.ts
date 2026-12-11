@@ -390,6 +390,68 @@ export function rosterIdentity(node: RosterNode): RosterIdentity {
   return { code, address, text, addressText, title };
 }
 
+/** 台账状态那一格（`RosterNode.status` + `status_reason`）。
+ *
+ * 空串 = 这一格没有读数（旧后端 / 回退读数）：页面照三态纪律写 `unknown`，
+ * 不拿别的活的 done 顶。回退时后端把原因写在 `status_reason` 里 —— 那一句必须
+ * 跟着状态格一起上屏（悬停 + 明细一行），否则读的人只看见 `unknown` 却不知道为什么。
+ *
+ * 没有原因（正常路径）时 `title` / `reason` 都是空串：页面据此不挂 title、不印空行。
+ */
+export interface RosterStatusCell {
+  /** 状态格上的文字（空串 ⇒ `unknown`）。 */
+  text: string;
+  /** 悬停那一句（空串 = 不挂 title）。 */
+  title: string;
+  /** 明细里那一行（形如 `原因：…`；空串 = 不显示）。 */
+  reason: string;
+}
+
+export function statusCell(node: RosterNode): RosterStatusCell {
+  const raw = typeof node.status === "string" ? node.status.trim() : "";
+  const text = raw === "" ? "unknown" : raw;
+  const why = typeof node.status_reason === "string" ? node.status_reason.trim() : "";
+  if (raw !== "" || why === "") {
+    return { text, title: "", reason: "" };
+  }
+  return { text, title: `状态判不了：${why}`, reason: `原因：${why}` };
+}
+
+/** 「这一趟」那一格（`run_task_id` + `run_source` / `run_source_detail` / `run_fallback`）。
+ *
+ * `run_task_id` 是这一趟的台账号（不是节点键、不是出生号）；`run_source` 说它从哪一档
+ * 算出来。回退时读侧把 `run_source` 改写成 `fallback`、原档位留在 `run_source_detail`、
+ * 并把 `run_fallback` 置真 —— 页面必须把"这是回退读数"与原档位一起说出来，否则同一格
+ * 上的 `status` 会被读成这一趟自己的读数。
+ *
+ * 没回退时 `title` / `badge` / `source` 都是空串：页面不印这些字样（别到处提醒）。
+ */
+export interface RosterRunCell {
+  /** 这一趟的台账号；空串 = 这一格没读到（页面写「未读到」）。 */
+  text: string;
+  /** 悬停那一句（空串 = 不挂 title）。 */
+  title: string;
+  /** 行上那一枚可见标识（回退时是「回退读数」；空串 = 不画）。 */
+  badge: string;
+  /** 原档位（`run_source_detail`）；空串 = 没有这一格或不适用。 */
+  source: string;
+}
+
+export function runCell(node: RosterNode): RosterRunCell {
+  const runId = typeof node.run_task_id === "string" ? node.run_task_id.trim() : "";
+  const text = runId === "" ? "未读到" : runId;
+  if (node.run_fallback !== true) {
+    return { text, title: "", badge: "", source: "" };
+  }
+  const source = typeof node.run_source_detail === "string" ? node.run_source_detail.trim() : "";
+  const origin = source === "" ? "未读到" : source;
+  // 原档位是读侧留在 `run_source_detail` 的那一格；`run_source` 此刻的值是 `fallback`。
+  const title = "这是回退读数：这一趟的台账号不在本节点接过的活里 ⇒ "
+    + `run_source 记成 fallback，原档位是 ${origin}（run_source_detail）；`
+    + "这一格的 status 来自另一件活，后端已留空并写了原因";
+  return { text, title, badge: "回退读数", source: origin };
+}
+
 /** 一件活那一行的文字（业主：「一个子代理后面可展开它管的任务号」）。
  *
  * 读不到的格子写"未读到"，不折成 0 / 空串冒充"没有"：这一行的用途是让人认出

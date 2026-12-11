@@ -94,7 +94,7 @@ import { useState } from "preact/hooks";
 
 import { api, postAck, postVoid } from "../api";
 import { useFace, useLive } from "../live";
-import { ACTIVE_TEXT, STATE_TEXT, asAgentState, buildRosterTree, kidsStateText, rosterIdentity, stalledTag, stateSummary, taskLine } from "../rosterTree";
+import { ACTIVE_TEXT, STATE_TEXT, asAgentState, buildRosterTree, kidsStateText, rosterIdentity, runCell, stalledTag, stateSummary, statusCell, taskLine } from "../rosterTree";
 import type { TreeRow } from "../rosterTree";
 import type { RosterChild, RosterInbox, RosterInboxItem, RosterNode, RosterTask, RosterUnrostered, RosterView } from "../types";
 import { ErrorBlock, faceOfError, faceOfWrite } from "./ErrorBlock";
@@ -175,16 +175,26 @@ function nameText(node: RosterNode): string {
  *
  * 悬停给 `state_reason`（后端那句"为什么判成这一格"）：三档文字只说得清"是哪一档"，
  * 说不清"凭什么" —— 而待机与静默的差别恰恰在理由里（挂着哪一条计时器 / 在等哪个子）。
+ * `state_basis` 是这一格的派生来源（后端把权威口指回 `/api/live` 的 `answer` +
+ * `loop_state`），接在悬停尾部：先给理由，再说这一格是不是可以拿它当权威读数。
  */
 function stateTitle(node: RosterNode): string {
   const state = asAgentState(node.state);
   const why = node.state_reason === "" ? "（后端没给原因）" : node.state_reason;
-  return `${STATE_TEXT[state]}：${why}`;
+  const basis = node.state_basis === "" ? "" : `；依据 ${node.state_basis}`;
+  return `${STATE_TEXT[state]}：${why}${basis}`;
 }
 
 function stateBadge(node: RosterNode) {
   const state = asAgentState(node.state);
-  return <Badge kind={`roster-state-${state}`} text={STATE_TEXT[state]} title={stateTitle(node)} />;
+  return (
+    <Badge
+      kind={`roster-state-${state}`}
+      text={STATE_TEXT[state]}
+      title={stateTitle(node)}
+      data={{ "data-state-basis": node.state_basis, "data-state-reason": node.state_reason }}
+    />
+  );
 }
 
 /** 疑似停滞那一枚小标记：画在三态徽标旁边。
@@ -509,6 +519,8 @@ function dictText(rec: Record<string, number>): string {
 function NodeDetail(props: { node: RosterNode }) {
   const n = props.node;
   const ident = rosterIdentity(n);
+  const status = statusCell(n);
+  const run = runCell(n);
   const parent =
     n.parent_task_id === ""
       ? "（没有父：这一棵树的根）"
@@ -539,6 +551,29 @@ function NodeDetail(props: { node: RosterNode }) {
           {n.address_source === "" ? "未读到" : n.address_source}
         </span>
       </div>
+      {/* 「这一趟」（D3）：`run_task_id` 是这一趟的台账号 —— 与节点键 / 地址并列，
+          但三者不是一回事（键是树的键、地址是寻址、这一格是这一趟）。回退时
+          `run_source` 被改写成 `fallback`、原档位留在 `run_source_detail`：
+          悬停与那一枚可见标识把"这是回退读数 + 原档位"说出来；没回退时两者都不印。 */}
+      <div class="row">
+        这一趟（台账号）：{" "}
+        <span
+          class="mono roster-run-task"
+          data-run-task-id={n.run_task_id}
+          data-run-source={n.run_source}
+          data-run-source-detail={n.run_source_detail}
+          data-run-fallback={n.run_fallback ? "true" : "false"}
+          title={run.title === "" ? undefined : run.title}
+        >
+          {run.text}
+        </span>
+        <span class="readings">这一趟的台账号（不是身份；身份看上面那一格编码）</span>
+        {run.badge === "" ? null : (
+          <span class="readings roster-run-fallback">
+            （{run.badge}：原档位 {run.source}）
+          </span>
+        )}
+      </div>
       <div class="row">
         节点键（树 / 页面用）：<span class="mono">{n.task_id === "" ? "unknown" : n.task_id}</span>
         <span class="readings">
@@ -564,13 +599,29 @@ function NodeDetail(props: { node: RosterNode }) {
       </div>
       <div class="row">
         台账那一行：{n.task_found ? "在" : "不在（tasks 里没有它这一行）"} ·
-        状态 <span class="mono">{n.status === "" ? "unknown" : n.status}</span> ·
+        状态{" "}
+        <span
+          class="mono"
+          data-status={n.status}
+          data-status-reason={n.status_reason}
+          title={status.title === "" ? undefined : status.title}
+        >
+          {status.text}
+        </span>{" "}
+        ·
         名下未收口的活（板项按 item_state、代理行按 status）{" "}
         <span class="mono" title="未收口的活：唯一口径是 boardrows.row_is_open；不是代理三态，也不是「活跃（非静默）」">
           {n.in_flight === null ? "未读到" : n.in_flight}
         </span>{" "}
         · 槽位面 <span class="mono">{n.surface === "" ? "（没有分到槽位）" : n.surface}</span>
       </div>
+      {/* `status_reason` 是状态格判不了时的原因（回退读数就落在这里）：状态格为
+          `unknown` 时它必须单独占一行，不能只藏在悬停里；没值时这一行整行不画。 */}
+      {status.reason === "" ? null : (
+        <div class="row roster-status-reason">
+          <span class="readings">{status.reason}</span>
+        </div>
+      )}
       <div class="row">
         三态：{stateBadge(n)}
         <span class="readings">
