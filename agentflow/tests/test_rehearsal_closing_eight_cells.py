@@ -76,7 +76,8 @@ from agentflow.store import Store
 #: 本趟的会话号。`user_pending` 与"每条账都归得了主"这两件事都要它。
 SID = "reh8-e8"
 
-#: M 的顶趟任务行与 C 的那一次关系分析（`c_analysis_runs` 读的就是这张表的 role=C 行）。
+#: M 的顶趟任务行与 C 的那一次派活（C 的报告登记行另见 `_seed_tables`：
+#: `c_analysis_runs` 读的是 `analysis_reports`，任务行只回答"派没派 C"）。
 TOP_TASK = "t-000001"
 C_TASK = "t-000002"
 
@@ -122,7 +123,7 @@ ACCEPTANCE_ROWS: tuple[dict[str, Any], ...] = (
     {"id": "R5", "name": "想（可检验猜想）", "kind": "conjecture_rows", "min": 1,
      "note": "statement 与 testable 都非空的猜想"},
     {"id": "R6", "name": "看（关系分析）", "kind": "c_analysis_runs", "min": 1,
-     "note": "tasks 里 role=C 且跑过的行"},
+     "note": "analysis_reports 的行数（C 的 persist 同源）"},
     {"id": "R7", "name": "攻（真推进）", "kind": "plan_progress_rows", "min": 1,
      "note": "至少有一轮 outcome=progress 且该轮有 cites 的计划"},
     {"id": "R8", "name": "交（手稿落盘）", "kind": "document_rows", "min": 1,
@@ -187,7 +188,8 @@ def _seed_session(root: pathlib.Path) -> None:
 
 def _seed_tables(store: Store) -> None:
     """把八格要的证据逐格造齐（每一行都从产品写口进盘）。"""
-    # ---- 任务台账：M 的顶趟行 + C 的一次关系分析（R6/`c_analysis_runs` 读它）。
+    # ---- 任务台账：M 的顶趟行 + C 的那一次关系分析（派活那一侧的读数；
+    # R6/`c_analysis_runs` 读的是 `analysis_reports`，见下面那一行报告登记行）。
     for row in (
         {"task_id": TOP_TASK, "role": "M", "action": "run", "called_by": "user",
          "status": "done", "outcome": "ok", "input_key": "M.run",
@@ -198,6 +200,19 @@ def _seed_tables(store: Store) -> None:
          "started_at": TS, "ended_at": TS},
     ):
         _upsert(store, "tasks", row)
+
+    # ---- C 的报告登记行（R6）：2026-12-11 起 `c_analysis_runs` 读 `analysis_reports`
+    # —— 与 C 的 `persist()` 同源（每个 ok 的分析动作落一行），不再读任务行。
+    # 这一行按 `schema.AnalysisReport` 的形状写（`validate()` 先过一遍再落库）。
+    report = S.AnalysisReport(
+        report_id="000001", kind="hottest",
+        request="找出关系图上的热点对",
+        summary="热点对：regular graph ↔ girth（度数中心性最高的两个概念）",
+        payload={"pairs": [["0000", "0001"]]},
+        markdown_path="manuscripts/C/c-analysis-000001.md",
+        created_at=TS, created_by="agent-C")
+    report.validate()
+    _upsert(store, "analysis_reports", report.to_dict())
 
     # ---- 立题（R1）+ 一次真的取回（R2）：`retrieval_ok_rows` 的下限 = 问题行数。
     q = S.ResearchQuestion(question_id="000000", question="m-正则图的围长下界是多少？",

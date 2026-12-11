@@ -564,10 +564,12 @@ LEG_CHECK_KINDS: dict[str, str] = {
                         "那一格变绿（那一格的通过只由 `plan_progress_rows` 决定）。"
                         "要声明「这一趟没有攻坚计划」就在这一行写 `na` + 理由"
                         "（`na` ≠ 通过 ≠ 失败）",
-    "c_analysis_runs": "关系分析真的跑过几次（`tasks` 里 role=C 且跑过的任务行）—— C 的产物"
-                       "是返回值本身、不落台账，所以「这一趟用没用 C」只有任务行能回答；"
-                       "0 表示一次都没用过（`draft/39` §6.41 的 D52：T5 第 1 趟用户点名"
-                       "「重点考察 C」，而 role=C 的任务行是 0、七格全绿、无人察觉）",
+    "c_analysis_runs": "C 的关系分析落了几份报告（`analysis_reports` 的行数；与 C 的 "
+                       "`persist()` 同源，每个 ok 的分析动作落一行）—— 0 表示这一趟没有一份 "
+                       "C 的报告落盘（`draft/39` §6.41 的 D52：T5 第 1 趟用户点名"
+                       "「重点考察 C」，而 role=C 的任务行是 0、七格全绿、无人察觉）。"
+                       "派的次数不在这里：那是 detail 里的 `c_tasks_ran`（`tasks` 只回答"
+                       "「派没派 C」；replay 那一趟不派 C 也写报告）",
     "numeric_experiment_rows": "给了结论的数值/计算实验条数（`experiments` 里 `method=numeric` "
                                "且 `result` 是 `supports`/`refutes`、带 `search_bound` 或 "
                                "`certificate`）—— 从零做研究时「先算一遍」是最便宜的证据来源，"
@@ -1184,6 +1186,27 @@ def paper_ledger_reading(project_root: Path) -> dict[str, Any]:
     }
 
 
+def _c_task_rows(store: Any) -> tuple[list[dict], list[dict]]:
+    """C 的任务行，以及其中「跑过」的那些（`tasks` 里 role=C）。
+
+    两个问题在这里分开（2026-12-11，审计 `temp/audit-mabc/REPORT.md` §4.4 的 C-5）：
+
+    - 派没派 C —— 这个函数回答。它数的是台账上的任务行，与「C 有没有产出」无关；
+    - 报告落没落 —— 那是 `_leg_reading("c_analysis_runs")` 的事，读
+      `analysis_reports`（与 C 的 `persist()` 同源）。
+
+    两个问题不许互相顶替：`pipeline` 的 replay 分支按 `report_id` 读报告、不召唤 C
+    （报告在、任务行 0），而派过 C 也可能一份报告都没落（进去就失败 / 不是 ok 的报告
+    不登记）。收工门的 D67 那一条问的是前者（"C 跑过而产物没进交付面"），验收表的
+    `c_analysis_runs` 那一行问的是后者 —— 这里把前者单独做出来，免得不许一处读两套。
+
+    「跑过」的判据与改前逐字相同：`status ∈ {done, ok, failed}`。
+    """
+    rows = [dict(r) for r in store.rows("tasks") if str(r.get("role") or "") == "C"]
+    ran = [r for r in rows if str(r.get("status") or "") in ("done", "ok", "failed")]
+    return rows, ran
+
+
 def c_products_in_delivery(store: Any, project_root: Path) -> dict[str, Any]:
     """C 的分析产物有没有进交付面。
 
@@ -1669,14 +1692,23 @@ def content_leg_unmet(store: Any, project_root: Path, *,
         c_runs, _c_detail = _leg_reading(store, "c_analysis_runs", project_root)
     except Exception:  # noqa: BLE001 —— 读不出来时这一条不算数
         c_runs = 0
+    # D67 的前提是「C 跑过」（派活那一侧），不是「报告落过」：报告行本身就是交付面的
+    # 一份产物（`in_delivery` 里已经算它），拿它当前提会让这一条自证成立。
+    # 2026-12-11（C-5）：`c_analysis_runs` 改成读 `analysis_reports` 之后，前提那一半
+    # 移到 `_c_task_rows`（同一个文件里的唯一实现，判据照旧是「status ∈ done/ok/failed」）。
+    try:
+        _c_task_rows_all, c_ran = _c_task_rows(store)
+    except Exception:  # noqa: BLE001 —— 任务台账读不出来 ⇒ 这一条不算数（不编一个 0）
+        c_ran = []
     c_face = c_products_in_delivery(store, project_root)
     c_face["c_analysis_runs"] = c_runs
+    c_face["c_task_runs"] = len(c_ran)
     readings["c_delivery"] = c_face
     in_delivery = bool(c_face["manuscript_rel_refs"] or c_face["document_rel_refs"]
                        or c_face["analysis_reports"])
-    if c_runs and not in_delivery:
+    if c_ran and not in_delivery:
         unmet.append(
-            f"C 的关系分析跑了 {c_runs} 次，而**产物一条都没进交付面**"
+            f"C 的关系分析派过 {len(c_ran)} 次（`tasks` 里 role=C 跑过的行），而**产物一条都没进交付面**"
             f"（手稿 `refs` 里 0 条 `rel:`、文档断言里 0 条 `rel:`、"
             f"`analysis_reports` 0 行）—— 用户点名「重点考察 C」，"
             "而 C 的读数（`hottest` / `gaps` / `contradictions`）至少要能被交付物引到："
@@ -3576,22 +3608,39 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
             {"id": str(r.get("report_id") or r.get("id") or ""),
              "status": str(r.get("status") or "")} for r in rows[:8]]}
     if kind == "c_analysis_runs":
-        # C 的关系分析跑过几次。
+        # C 的关系分析落了几份报告 —— 与写侧 `persist()` 同源。
         #
-        # 为什么必须单列这一档：C 的八个动作产物就是返回值本身、不落台账 ——
-        # 于是"这一趟到底用没用 C"在收工门上无处可读。用户点名"重点考察 C"也可以
-        # 而 `tasks` 表里 role=C 的行是 0、七格全绿（当时门是七格）、无人察觉。
-        # 这一档数的是任务行（`tasks` 里 role=C 且跑过的），不是 C 的产物 ——
-        # 因为 C 的产物本来就不落盘；"它被用过没有"只有任务行能回答。
-        rows = [dict(r) for r in store.rows("tasks")
-                if str(r.get("role") or "") == "C"]
-        ran = [r for r in rows if str(r.get("status") or "") in ("done", "ok", "failed")]
-        return len(ran), {"c_tasks": [
-            {"id": str(r.get("task_id") or r.get("id") or ""),
-             "action": str(r.get("action") or ""),
-             "status": str(r.get("status") or "")} for r in rows[:8]],
-            "note": ("C 的动作产物是它的返回值、不落台账 ⇒ 这一档数的是 `tasks` 里 role=C 的任务行"
-                     "（跑过的都算）。0 表示这一趟**一次都没用过 C**")}
+        # 2026-12-11（审计 `temp/audit-mabc/REPORT.md` §4.4 的 C-5）：改前这一档数
+        # `tasks` 里 role=C 跑过的行，而同一个 detail 的 note 还写着「C 的动作产物是
+        # 它的返回值、不落台账」—— 两句都与实现相反：C 的 `_report` 在 ok 时立刻
+        # `persist()`（`agent_c/core.py` 的 `_report` → `agent_c/_support.py` 的
+        # `AnalysisReport.persist`），一个 `st.tx("analysis_reports")` 写一行。
+        # 两条口径分叉的现场就是 `pipeline` 的 replay 分支：它按 `report_id` 直接读
+        # `analysis_reports` 交给 D，不召唤 C、不写 role=C 的 tasks 行
+        # （`pipeline.py`）⇒ 报告有、这一档读 0。
+        # 现在这一档与写侧同源：报告落了几行，这一档就是几。
+        # `tasks` 不丢 —— 它在 detail 里（`c_task_rows` / `c_tasks_ran`），只回答
+        # 「派没派 C」；那是另一个问题，不许拿它冒充「报告落没落」。
+        reports = [dict(r) for r in store.rows("analysis_reports")]
+        tasks, ran = _c_task_rows(store)
+        return len(reports), {
+            "analysis_reports": len(reports),
+            "report_kinds": sorted({str(r.get("kind") or "") for r in reports}),
+            "report_ids": [str(r.get("report_id") or r.get("id") or "")
+                           for r in reports[:8]],
+            # 另一个问题的那一格：派没派 C。它不进这一档的读数（见 note）。
+            "c_task_rows": len(tasks), "c_tasks_ran": len(ran),
+            "c_tasks": [
+                {"id": str(r.get("task_id") or r.get("id") or ""),
+                 "action": str(r.get("action") or ""),
+                 "status": str(r.get("status") or "")} for r in tasks[:8]],
+            "note": ("这一档读 `analysis_reports`（与 C 的 `persist()` 同源：每个 ok 的"
+                     "分析动作都落一行）。`tasks` 只回答「派没派 C」，它答不了"
+                     "「报告落没落」—— replay 那一趟按 `report_id` 读报告、不召唤 C，"
+                     "那时报告在而 tasks 是 0。两个数都在 detail 里"
+                     "（`analysis_reports` 与 `c_tasks_ran`），不许拿一个顶另一个。"
+                     "0 只表示**这一趟没有一份 C 的报告落盘**"),
+        }
     if kind == "attack_plan_rows":
         rows = list(store.rows("attack_plans"))
         return len(rows), {"attack_plans": [

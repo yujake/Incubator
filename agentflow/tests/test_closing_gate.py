@@ -2001,33 +2001,71 @@ def test_a_table_of_nothing_but_na_is_refused(tmp_path: pathlib.Path):
     assert [f.code for f in rep.blockers] == ["acceptance_all_na"], rep.to_dict()
 
 
-def test_the_c_analysis_kind_counts_role_c_task_rows(tmp_path: pathlib.Path, monkeypatch):
-    """判据（`draft/39` §6.41 的 D52）：`c_analysis_runs` 数的是 `tasks` 里 role=C 的任务行。
+def test_the_c_analysis_kind_counts_the_reports_c_really_landed(
+        tmp_path: pathlib.Path, monkeypatch):
+    """判据（审计 `temp/audit-mabc/REPORT.md` §4.4 的 C-5）：`c_analysis_runs` 数的是
+    `analysis_reports` 的行（与 C 的 `persist()` 同源），不是 `tasks` 里 role=C 的行。
 
-    为什么单列这一档（真机读数 T5 第 1 趟 `p8-fermat-shorter-proof`）：用户点名
-    "重点考察 C"，而那一趟 `tasks` 里 role=C 的行是 0、七格全绿、无人察觉 ——
-    因为 C 的八个动作产物就是返回值本身、不落台账，没有任何一格能回答"用没用 C"。
-    这一档把那个问题变成可复算的读数（任务行是 C 唯一会留下的痕迹）。
+    为什么改（2026-12-11）：改前这一档数任务行，而它自己的 note 还写着「C 的动作产物
+    是它的返回值、不落台账」—— 两处都与实现相反：C 的每个 ok 动作都会 `persist()`
+    一行（`agent_c/core.py` 的 `_report` → `agent_c/_support.py` 的 `persist`）。
+    两条口径分叉的现场就是 `pipeline` 的 replay：它按 `report_id` 直接读
+    `analysis_reports` 交给 D，不召唤 C、不写 role=C 的 tasks 行 ⇒ 报告有、
+    这一档读 0（`pipeline.py`）。
+
+    两端：
+    - 正控：3 份报告 + 2 行跑过的 C 任务 ⇒ 读数 3（任务行不许把它撑大；把它抬到 6 行
+      仍是 3 —— 读数不是 tasks）；
+    - 反真空：只有 2 行跑过的 C 任务、0 份报告 ⇒ 读数 0（把读口换回 `tasks`，
+      这里会得到 2 ⇒ 这一条红）。
     """
     from agentflow import closing as CL
 
-    st, report = _good(tmp_path)
+    st, _report = _good(tmp_path)
     real_rows = st.rows
+    reports = [{"report_id": f"report-{i:04d}", "kind": kind}
+               for i, kind in enumerate(("hottest", "gaps", "proof_chain"))]
     tasks = [
         {"task_id": "t-1", "role": "C", "action": "hottest", "status": "done"},
         {"task_id": "t-2", "role": "C", "action": "gaps", "status": "failed"},
         {"task_id": "t-3", "role": "D", "action": "propose_question", "status": "done"},
     ]
-    monkeypatch.setattr(st, "rows", lambda table: (tasks if table == "tasks" else real_rows(table)))
+
+    def _rows(table):
+        if table == "analysis_reports":
+            return reports
+        return tasks if table == "tasks" else real_rows(table)
+
+    monkeypatch.setattr(st, "rows", _rows)
     got, detail = CL._leg_reading(st, "c_analysis_runs", tmp_path)
-    assert got == 2, detail
+    assert got == 3, detail
+    assert detail["analysis_reports"] == 3, detail
+    assert detail["report_kinds"] == ["gaps", "hottest", "proof_chain"], detail
+    # 另一个问题（派没派 C）的读数在 detail 里，且不进这一档的数。
+    assert detail["c_tasks_ran"] == 2, detail
     assert [t["action"] for t in detail["c_tasks"]] == ["hottest", "gaps"], detail
 
-    # 负控：一次都没派过 C ⇒ 0（这一档的读数就是"用没用它"）
-    monkeypatch.setattr(st, "rows", lambda table: ([] if table == "tasks" else real_rows(table)))
+    # 任务行多一行跑过的 C ⇒ 这一档仍是 3：读数不是 tasks。
+    many = tasks + [{"task_id": "t-4", "role": "C", "action": "cold",
+                     "status": "done"}]
+    monkeypatch.setattr(
+        st, "rows",
+        lambda table: (many if table == "tasks"
+                       else (reports if table == "analysis_reports"
+                             else real_rows(table))))
     got2, detail2 = CL._leg_reading(st, "c_analysis_runs", tmp_path)
-    assert got2 == 0, detail2
-    assert "一次都没用过 C" in detail2["note"], detail2
+    assert got2 == 3, detail2
+    assert detail2["c_tasks_ran"] == 3, detail2
+
+    # 反真空：派过 C、而一份报告都没落 ⇒ 0（读口换回 tasks 时这里是 3）。
+    monkeypatch.setattr(
+        st, "rows",
+        lambda table: (tasks if table == "tasks"
+                       else ([] if table == "analysis_reports"
+                             else real_rows(table))))
+    got3, detail3 = CL._leg_reading(st, "c_analysis_runs", tmp_path)
+    assert got3 == 0, detail3
+    assert "0 只表示" in detail3["note"], detail3
 
 
 # ============================================================ 手稿成体与引文对得上（D61/D62/D63）
@@ -3007,6 +3045,18 @@ def _research_ready(root: pathlib.Path, *, cover: list[dict] | None = None,
             MS.write(root, sender="M", recipient="ALL", summary="C 的关系读数进交付面",
                      body="本轮 C 跑出 rel:0000（hottest 关系），据此交接。",
                      refs=["rel:0000"])
+            # ---- R5 那一行（`c_analysis_runs`）2026-12-11 起读 `analysis_reports`
+            # （与 C 的 `persist()` 同源）；底座若只有任务行，R5 会读 0 ⇒ 验收表红。
+            # 这一行就是"C 真的交了一份报告"的夹具（`AnalysisReport.validate` 先过一遍）。
+            row = S.AnalysisReport(
+                report_id="000001", kind="hottest", request="找出关系图上的热点对",
+                summary="热点对：0000 ↔ 0001（度数中心性）",
+                payload={"pairs": [["0000", "0001"]]},
+                markdown_path="manuscripts/C/c-analysis-000001.md",
+                created_at=TS, created_by="agent-C")
+            row.validate()
+            with s.tx("analysis_reports", actor="test") as tx:
+                tx.upsert("analysis_reports", row.to_dict())
 
     st = _project(root, seed=seed)
     _acceptance_checks(root, list(cover or _RESEARCH_COVER), st=st)
@@ -3193,16 +3243,33 @@ def test_a_rel_ref_carries_c_analysis_into_the_delivery(tmp_path: pathlib.Path):
     就算进交付面）：手稿/文档断言里引一条 `rel:`，或 `analysis_reports` 有行。
 
     两侧：红：C 跑过而交付面一条 `rel:` 都没有 ⇒ blocker 含「产物一条都没进交付面」，读数
-    `c_delivery.c_analysis_runs == 1` / `manuscript_rel_refs == []` / `analysis_reports == 0`；
-    绿：手稿引一条 `rel:0000`（那条关系行在册）⇒ 那句话消失，整格 `pass`。"""
+    `c_delivery.c_task_runs == 1`（"跑过"那一侧仍是任务行）/ `manuscript_rel_refs == []` /
+    `analysis_reports == 0` / `c_analysis_runs == 0`（报告那一侧读 `analysis_reports`，
+    2026-12-11 起与 `persist()` 同源）；绿：手稿引一条 `rel:0000`（那条关系行在册）⇒
+    那句话消失，整格 `pass`。"""
     st, report, ws = _research_ready(tmp_path, c_delivery=False)
+    # 这一条判的是 D67（C 的产物有没有进交付面），而 R5 那一行判的是另一件事
+    # （2026-12-11 起它读 `analysis_reports`，见 `c_analysis_runs` 那一档）。把两条
+    # 分开测：R5 写成验收表允许的 `na` 那一档。不删行 —— 删掉会触发
+    # 「研究链八个环节缺一环」那条红，那是另一条判据的对象。
+    cover = [dict(row) for row in _RESEARCH_COVER]
+    for row in cover:
+        if row["kind"] == "c_analysis_runs":
+            row.clear()
+            row.update({"id": "R5", "name": "看（关系分析）", "kind": "c_analysis_runs",
+                        "na": True,
+                        "note": "这一条测 D67；R5 的报告读数另有判据，见同文件"})
+    _acceptance_checks(ws, cover, st=st)
     red = _gate(st, report)
 
     detail = _acc_detail(red)
     assert red.status["acceptance"] == "fail", red.to_dict()
     assert "产物一条都没进交付面" in detail, detail
     face = red.readings["acceptance"]["content_branches"]["c_delivery"]
-    assert face["c_analysis_runs"] == 1, face
+    # D67 的前提是「派过 C」（任务行），结论是「产物进交付面」——两半不许读同一张表，
+    # 否则报告行既当前提又当结论，这一条永远成立（见 `_c_task_rows` 的 docstring）。
+    assert face["c_task_runs"] == 1, face
+    assert face["c_analysis_runs"] == 0, face
     assert face["manuscript_rel_refs"] == [] and face["document_rel_refs"] == [], face
     assert face["analysis_reports"] == 0, face
 
