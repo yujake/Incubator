@@ -515,6 +515,11 @@ export function Machine() {
           ) : null}
         </div>
         <div class="readings">
+          L 这一岗：<b>{m.formal_role.hidden ? "按设计不出现" : "存在"}</b>
+          {" "}（<span class="mono">{m.formal_role.reason}</span>）——{" "}
+          {m.formal_role.detail}
+        </div>
+        <div class="readings">
           <ConfirmButton
             action="打开形式化"
             impact="会把设置文件 toolchain.lean_enabled 写成 true（下一趟起按它走）"

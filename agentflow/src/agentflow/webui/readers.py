@@ -230,6 +230,9 @@ CHECKED_TYPES: tuple[str, ...] = (
     # `schema` 的模块级常量，读不出来只是 `checked=false` 的另一档，键集合同一批），
     # 所以外壳与两种行都进受核对名单（`_backend_keys` 里现读 `machine_face()["tables"]`）。
     "TableArchiveView", "TableRetiredRow", "TableNotEnabledRow",
+    # 2026-12-11（L 的存在性读数）：`machine_face()` 的 `formal_role` 六格在每一档
+    # 都在（开 / 关 / 读不出都只是同一批键的另一档）⇒ 进受核对名单。
+    "FormalRoleView",
     # SEEDFIX（2026-11-22）：种子读数（`library_face()["data"]["seed"]`）的键在任何
     # 工作区上都在（没投过种子是 `count=0` 的另一档；`library_unregistered=null`
     # 是"没查成"的另一档）⇒ 进受核对名单。
@@ -5601,6 +5604,43 @@ def table_archive_reading() -> dict[str, Any]:
             "reason": ""}
 
 
+def _formal_role_reading() -> dict[str, Any]:
+    """L 这一岗在 Lean 开关下的存在性读数（唯一判据仍是 `leanscope`）。
+
+    为什么要有这一格（2026-12-11，业主裁定「L 是需要的，是在 Lean 开关开后实际
+    工作的角色」）：关档时 `leanscope.is_hidden("L")` 为真，L 按设计不出现；而盘上
+    的 `tasks` / `experiments` 里 L 的痕迹是 0。两件事并排看，很容易被读成「L 从未
+    被派 / L 没干活」。这一格把「不存在」与「没干活」分开：`hidden=true` 时
+    `detail` 逐字说清这是 Lean 关着的结构结果，不是 L 的产出为零。
+
+    三档（与 `leanscope` 同一条三态）：`present` / `hidden` / `hidden` + `reason=
+    lean_unreadable`（读不懂按关处理，但 `detail` 要点名是配置读不懂，不是用户关了）。
+    """
+    from .. import leanscope as _LEANSCOPE
+
+    reading = _LEANSCOPE.lean_reading()
+    hidden = bool(_LEANSCOPE.is_hidden("L"))
+    if not hidden:
+        detail = ("Lean 形式化开关开着：角色 L 存在，`formal.formalize` / "
+                  "`formal.check_formal` / `formal.record` 三件在它的工具面上；"
+                  "入边只有 `B → L`（B 派 L），出边只有 `L → C`（L 派 C 梳理证明链）。")
+    elif reading.verdict == "unknown":
+        detail = ("Lean 形式化开关这一格读不出来（reason=lean_unreadable，来源 "
+                  f"{reading.source or 'unreadable'}）：按关处理 ⇒ 角色 L 按设计不出现"
+                  "（RoleHidden）。这不表示「L 从未被派」或「L 没干活」；先修那一格"
+                  "读不懂的配置再判断。")
+    else:
+        detail = ("Lean 形式化开关关着（reason=lean_off，来源 "
+                  f"{reading.source or 'default'}）：角色 L 这一岗按设计不出现"
+                  "（RoleHidden）。这不表示「L 从未被派」或「L 没干活」—— 关着的"
+                  "那几趟里它根本不存在，0 次派活是这一档的结构结果。要它工作就把"
+                  "开关打开（环境变量 AGENTFLOW_LEAN_ENABLED=1 或设置文件 "
+                  "`toolchain.lean_enabled=true`）。")
+    return {"role": "L", "state": "hidden" if hidden else "present",
+            "hidden": hidden, "reason": reading.reason, "detail": detail,
+            "lean": reading.to_dict()}
+
+
 def machine_face(root: str | Path = "", *, env: Mapping[str, str] | None = None) -> dict[str, Any]:
     """`GET /api/machine` 的读模型：`toolchain_report()` 的键 + 设置三段。
 
@@ -5638,6 +5678,9 @@ def machine_face(root: str | Path = "", *, env: Mapping[str, str] | None = None)
     out["settings"] = settings
     out["settings_tri"] = set_tri
     out["settings_reason"] = set_reason
+    # L 这一岗的存在性（2026-12-11，业主「L 是需要的」）：关档时它不是「没干活」，
+    # 而是「这一档里不存在」。放在本机面，与 Lean 开关同框。
+    out["formal_role"] = _formal_role_reading()
     # AUDIT F8：这一个服务在服务哪个工作区、以及"换不了"这件事（见 serving_reading）。
     # 放在本机面而不是 `/api/state`：它是"服务进程的事实"，与"工作区里有什么"分处两根轴，
     # 而 `/api/state` 的快照形状是既有公开面（加键要动另一条线的文件）。
@@ -9681,6 +9724,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 没有装）是两条独立的事实 —— 台面必须两条都看得见，否则"关掉了"会被读成"没装"。
       ("lean_enabled", "boolean"), ("lean_enabled_source", "string"),
       ("formal_mode", "string"),
+      # L 这一岗在开关下的存在性（2026-12-11）：关档时不是「L 没干活」，而是
+      # 「这一档里不存在」。与 `lean_enabled` 同框，页面据此说清两者的区别。
+      ("formal_role", "FormalRoleView"),
       ("lean_ready", "boolean | null"),
       ("lean_path", "string"), ("lean_version", "string"),
       ("mathlib", "Record<string, unknown>"), ("can_do_formal", "boolean | null"),
@@ -9707,6 +9753,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      "（`NOT_ENABLED_TABLES` 的一格：表在、线没跑过）",
      (("name", "string"), ("since", "string"), ("producers", "string[]"),
       ("consumers", "string[]"), ("evidence", "string"), ("to_enable", "string"))),
+    ("FormalRoleView",
+     "machine_face() 的 formal_role —— L 这一岗在 Lean 开关下的存在性"
+     "（唯一判据仍是 `leanscope`；`hidden=true` 时 `detail` 说清这是开关关着的结构结果）",
+     (("role", "string"), ("state", "string"), ("hidden", "boolean"),
+      ("reason", "string"), ("detail", "string"),
+      ("lean", "Record<string, unknown>"))),
     ("ServingWorkspace",
      "serving_reading() —— 这一个服务在服务哪个工作区，以及“换不了”这件事"
      "（根在 `serve()` 钉死；页面没有、也不该有切换入口）",

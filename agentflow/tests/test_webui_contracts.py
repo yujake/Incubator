@@ -642,6 +642,11 @@ def _backend_keys(root: pathlib.Path) -> dict[str, set[str]]:
     if isinstance(mac.get("settings"), dict):
         out["SettingsReading"] = set(mac["settings"])
     out.setdefault("MachineView", set(mac))
+    # 2026-12-11（L 的存在性读数）：`formal_role` 六格在任何一档都在（开 / 关 /
+    # 读不出只是 `state` 的另一档），所以与 `serving` / `tables` 同一条口径 ——
+    # 让后端真的去读它，否则 `FormalRoleView` 会落在"既不受核对、也不在欠账"的缝里。
+    if isinstance(mac.get("formal_role"), dict):
+        out["FormalRoleView"] = set(mac["formal_role"])
     # 2026-11-21（WEBFIX3 / AUDIT F8）：`machine_face()` 多了一格 `serving`（这一个服务
     # 在服务哪个工作区、以及"换不了"这件事）。与上面各面同一条口径：新面落地后要让
     # 后端那一侧真的去读它，否则 `ServingWorkspace` 会"既不在受核对名单、也没在欠账名单"。

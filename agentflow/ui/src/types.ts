@@ -513,6 +513,7 @@ export interface MachineView {
   lean_enabled: boolean;
   lean_enabled_source: string;
   formal_mode: string;
+  formal_role: FormalRoleView;
   lean_ready: boolean | null;
   lean_path: string;
   lean_version: string;
@@ -550,6 +551,16 @@ export interface TableNotEnabledRow {
   consumers: string[];
   evidence: string;
   to_enable: string;
+}
+
+/** 出处：machine_face() 的 formal_role —— L 这一岗在 Lean 开关下的存在性（唯一判据仍是 `leanscope`；`hidden=true` 时 `detail` 说清这是开关关着的结构结果）。 */
+export interface FormalRoleView {
+  role: string;
+  state: string;
+  hidden: boolean;
+  reason: string;
+  detail: string;
+  lean: Record<string, unknown>;
 }
 
 /** 出处：serving_reading() —— 这一个服务在服务哪个工作区，以及“换不了”这件事（根在 `serve()` 钉死；页面没有、也不该有切换入口）。 */
