@@ -42,9 +42,13 @@ def _full(*, met: bool = True, wired: bool = True,
         m_says_done=met,
         retire=(retire if retire is not None else _CLEAN_RETIRE) if wired else None,
         programs=(programs if programs is not None else _CLEAN_PROGRAMS) if wired else None)
+    # 读数里的四道闸也喂成 pass：2026-12-11 起"读数不在"按没查成读（`ce994c13`），
+    # 而这一组量的是机器读数那一半 —— 不喂的话另外四格会先把结论压成 unknown。
+    gates = {name: {"gate": {"state": "pass", "why": "", "blocker": False}}
+             for name in CL.GATE_READINGS}
     return CL.ClosingReport(status={name: "pass" for name in CL.DEFAULT_CHECKS},
                             full_gate=True, m_verdict={"met": met},
-                            readings={"machine_caliber": caliber})
+                            readings={**gates, "machine_caliber": caliber})
 
 
 def test_all_three_true_makes_the_machine_caliber_and_the_verdict_true() -> None:

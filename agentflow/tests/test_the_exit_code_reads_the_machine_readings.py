@@ -35,6 +35,16 @@ def _finding(level: str = "blocker", check: str = "J21") -> CL.Finding:
     return CL.Finding(check=check, code="cite_without_span", level=level, detail="夹具")
 
 
+#: 读数里的四道闸（`closing.GATE_READINGS`）都"查过了、结论是过"。
+#:
+#: 2026-12-11（`ce994c13`）：读数不在 / 没有 `gate` 键也按"没查成"读 ⇒ 一份手造的
+#: 八格报告若只喂 `machine_caliber`，另外四格会把它压成 unknown。这一组判据量的是
+#: 八格 + 机器读数那条轴，所以四道闸显式喂 pass（`check_closing` 真跑时就是这四格）。
+_GATE_PASS: dict[str, dict] = {
+    name: {"gate": {"state": "pass", "why": "", "blocker": False}}
+    for name in CL.GATE_READINGS}
+
+
 def _rep(*, status: str = "pass", met: bool | None = True,
          cell_overrides: dict[str, str] | None = None,
          findings: list[CL.Finding] | None = None,
@@ -48,7 +58,7 @@ def _rep(*, status: str = "pass", met: bool | None = True,
     return CL.ClosingReport(
         status=cells, findings=list(findings or []), full_gate=True,
         m_verdict=None if met is None else {"met": bool(met)},
-        readings={"machine_caliber": caliber})
+        readings={**_GATE_PASS, "machine_caliber": caliber})
 
 
 def test_a_machine_failure_makes_the_exit_code_nonzero() -> None:

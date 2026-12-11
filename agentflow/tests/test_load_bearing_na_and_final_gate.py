@@ -235,6 +235,10 @@ def test_a_zero_load_bearing_is_na_not_in_the_denominator_and_does_not_block_fin
         "retire": {"checked": True, "complete": True, "reason": "夹具：名册已清"},
         "programs": {"checked": True, "ok": True, "running_count": 0,
                      "reason": "夹具：没有在跑的程序"}}
+    # 四道闸喂 pass（2026-12-11 ce994c13：读数不在 = 没查成 ⇒ 会先把结论压成 unknown）。
+    for _gate_name in CL.GATE_READINGS:
+        rep.readings[_gate_name] = {"gate": {"state": "pass", "why": "",
+                                             "blocker": False}}
     for name in DEFAULT_CHECKS_BASELINE:
         rep.status.setdefault(name, "pass")
     rep.status["load_bearing"] = "na"      # 就是上面那一格；其余七格 pass

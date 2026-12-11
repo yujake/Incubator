@@ -163,7 +163,9 @@ def test_the_gate_domain_covers_the_three_shapes(tmp_path: pathlib.Path) -> None
             status={name: "pass" for name in CL.DEFAULT_CHECKS},
             full_gate=True,
             m_verdict=None if met is None else {"met": bool(met)},
-            readings={"machine_caliber": caliber})
+            readings={**{name: {"gate": {"state": "pass", "why": "", "blocker": False}}
+                         for name in CL.GATE_READINGS},
+                      "machine_caliber": caliber})
 
     codes = {CL.tri_state_exit_code(_rep()),                 # pass ⇒ 0
              CL.tri_state_exit_code(_rep(met=None)),         # 没人判过 ⇒ 2

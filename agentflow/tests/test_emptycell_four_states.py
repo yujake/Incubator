@@ -149,6 +149,10 @@ def _report(status: dict[str, str]) -> CL.ClosingReport:
         "programs": {"checked": True, "ok": True, "running_count": 0,
                      "unowned_count": 0, "state": "已停", "reason": ""},
     }
+    # 读数里的四道闸喂成 pass：2026-12-11 起"读数不在"按没查成读（`ce994c13`），
+    # 这一组量的是八格四态，四道闸不喂会把结论先压成 unknown。
+    for name in CL.GATE_READINGS:
+        rep.readings[name] = {"gate": {"state": "pass", "why": "", "blocker": False}}
     return rep
 
 

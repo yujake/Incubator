@@ -251,7 +251,9 @@ def test_g_an_unreadable_gate_reading_makes_can_close_none(tmp_path):
     rep = CL.ClosingReport(
         status={name: "pass" for name in CL.DEFAULT_CHECKS},
         findings=[],
-        readings={"review_verdict": {"gate": {"state": "unknown",
+        readings={**{name: {"gate": {"state": "pass", "why": "", "blocker": False}}
+                     for name in CL.GATE_READINGS},
+                  "review_verdict": {"gate": {"state": "unknown",
                                               "why": "夹具：表读不出来"}},
                   "machine_caliber": {
                       "checked": True,
