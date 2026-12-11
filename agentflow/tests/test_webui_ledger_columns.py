@@ -158,6 +158,9 @@ try {
       fields: mod.ledgerFields([r]),
       bits: mod.fiveBitBadges(r),
       grade_pair_title: mod.gradeNontrivialityTitle(r),
+      grade_cell: mod.gradeCellText(r),
+      grade_cell_label: mod.gradeCellLabel(r),
+      tier_cell: mod.tierCellWord(r),
       body: mod.bodyText(r),
       body_title: mod.bodyTooltip(r),
       current: mod.currentnessText(r),
@@ -377,9 +380,13 @@ def test_a_columns_follow_origin_and_kind(fixture_rows: list[dict[str, Any]],
     got = _render(fixture_rows, tmp_path)
     assert _a_problems(got["fields"], got["per_row"]) == [], _a_problems(
         got["fields"], got["per_row"])
-    # 混排表取并集：自产行的引文格写「不适用」，不是空白、也不是「未查」。
-    assert "不适用（自产结果没有引文）" in _page_body(), (
-        "混排表里自产行的引文格没有写「不适用」")
+    # 混排表取并集：自产行的引文格写「不适用」，不是空白、也不是「未查」；
+    # 2026-12-12：格内只留三态词，原因在悬停（`title`）里。
+    body = _page_body()
+    assert "不适用（自产结果没有引文）" not in body, (
+        "自产行的引文格又把解释塞回格内了")
+    assert "title=\"不适用：自产结果没有引文" in body, (
+        "自产行「不适用」的原因没有进悬停")
     # kind 轴：只有概念行的外采表里，引文那一列不出现（概念行结构上没有逐字摘录）。
     concept_only = [dict(row) for row in fixture_rows
                     if row["stmt_id"] in ("000000",)]
@@ -429,6 +436,97 @@ def test_d_judgment_cells_are_in_the_main_table_and_an_empty_grade_is_unjudged(
     assert "gradeText(" in block, "页面没有走 gradeText()（空 grade 那一支会漂）"
     assert '"未判"' in LEDGER_TS.read_text(encoding="utf-8"), (
         "statementLedger 没有把空 grade 写成「未判」")
+
+
+#: 等级那一格的上限（业主 2026-12-12：一格塞两句解释会把列撑宽）。
+MAX_GRADE_CELL_CHARS = 12
+
+
+def _grade_cell_problems(rows: list[dict[str, Any]], per_row: list[dict[str, Any]]) -> list[str]:
+    """① 的判据本体（纯函数，给反真空喂打桩行用）。
+
+    - 每一行的格内文本 ≤ :data:`MAX_GRADE_CELL_CHARS`；
+    - 概念行逐字 `—（概念行）`（不是一个被解释撑长的「不适用（…）」）；
+    - 有等级的行是 `短词 / 档位`（两根轴仍是两个读数，不折成一句）；
+    - 悬停里仍有「等级 / 非平凡度」两轴与「两根不同的轴」那句解释。
+    """
+    problems: list[str] = []
+    by_id = {str(row["stmt_id"]): row for row in per_row}
+    for row in rows:
+        got = by_id.get(str(row["stmt_id"]))
+        if got is None:
+            problems.append(f"{row['stmt_id']} 没有渲染读数（判据失去对象）")
+            continue
+        text = str(got["grade_cell"])
+        if len(text) > MAX_GRADE_CELL_CHARS:
+            problems.append(
+                f"{row['stmt_id']} 的等级格有 {len(text)} 字（>{MAX_GRADE_CELL_CHARS}）："
+                f"{text!r} —— 解释该进悬停，不该把列撑宽")
+        title = str(got["grade_pair_title"])
+        for needle in ("派生等级", "非平凡度", "两根不同的轴",
+                       "等级说的是证据强度", "非平凡度说的是"):
+            if needle not in title:
+                problems.append(f"{row['stmt_id']} 的悬停少了 {needle!r}：{title!r}")
+        if row.get("kind") == "concept" or row.get("grade") == "not_applicable":
+            if text != "—（概念行）":
+                problems.append(f"{row['stmt_id']} 是概念行，格内不是 `—（概念行）`：{text!r}")
+        elif text not in ("没查成", "未判") and " / " not in text:
+            problems.append(
+                f"{row['stmt_id']} 有等级却不是 `短词 / 档位` 形态：{text!r}")
+    return problems
+
+
+def test_the_grade_cell_is_short_and_the_hover_keeps_both_axes(
+        fixture_rows: list[dict[str, Any]], tmp_path: pathlib.Path) -> None:
+    """① 正控：概念行写 `—（概念行）`、有等级写 `定理 / T2`，两轴解释在悬停。"""
+    concept = dict(fixture_rows[0], stmt_id="900001", kind="concept", grade="not_applicable",
+                   grade_label="不适用（概念行不参与等级）", grade_checked=True,
+                   nontriviality_word="不适用", nontriviality_label="",
+                   nontriviality_tri="not_applicable")
+    theorem = dict(fixture_rows[1], stmt_id="900002", kind="theorem", grade="theorem",
+                   grade_label="正式定理", grade_checked=True,
+                   nontriviality_word="T2", nontriviality_label="T2",
+                   nontriviality_tri="computed")
+    rows = list(fixture_rows) + [concept, theorem]
+    got = _render(rows, tmp_path)
+    problems = _grade_cell_problems(rows, got["per_row"])
+    assert problems == [], "\n".join(problems)
+    by_id = {str(row["stmt_id"]): row for row in got["per_row"]}
+    assert by_id[str(concept["stmt_id"])]["grade_cell"] == "—（概念行）", by_id
+    assert by_id[str(theorem["stmt_id"])]["grade_cell"] == "定理 / T2", by_id
+    # 页面真的用了那个短格函数，而不是自己另拼一句。
+    assert "gradeCellText(" in _statement_block(), "Evidence 的等级格没有走 gradeCellText()"
+
+
+def test_moving_the_explanation_back_into_the_grade_cell_turns_it_red(
+        fixture_rows: list[dict[str, Any]], tmp_path: pathlib.Path) -> None:
+    """① 反真空：把 `不适用（概念行不参与等级） / 不适用` 搬回格内 ⇒ 长度判据必红。"""
+    concept = dict(fixture_rows[0], kind="concept", grade="not_applicable",
+                   grade_label="不适用（概念行不参与等级）", grade_checked=True,
+                   nontriviality_word="不适用", nontriviality_label="",
+                   nontriviality_tri="not_applicable")
+    got = _render([concept], tmp_path)
+    assert _grade_cell_problems([concept], got["per_row"]) == []
+
+    doctored = _stub_module(
+        tmp_path,
+        old='return "—（概念行）";',
+        new='return `${gradeText(row)} / ${tierCellWord(row)}`;')
+    stubbed = _render([concept], tmp_path, source=doctored)
+    problems = _grade_cell_problems([concept], stubbed["per_row"])
+    assert problems, "把解释搬回格内之后长度判据居然还是绿的"
+    assert any("超过" in p or f">{MAX_GRADE_CELL_CHARS}" in p for p in problems), problems
+    assert any("不适用（概念行不参与等级）" in p for p in problems), problems
+
+    # 悬停那一半的反真空：删掉「等级 / 非平凡度」的解释句 ⇒ 必红。
+    no_axes = _stub_module(
+        tmp_path,
+        old="等级说的是证据强度，非平凡度说的是这条结果有多不平凡。",
+        new="两者不同。")
+    stubbed_axes = _render([concept], tmp_path, source=no_axes)
+    problems = _grade_cell_problems([concept], stubbed_axes["per_row"])
+    assert problems, "悬停删掉两轴解释之后判据居然还是绿的"
+    assert any("等级说的是证据强度" in p for p in problems), problems
 
 
 def test_e_provenance_moves_to_the_detail(fixture_rows: list[dict[str, Any]],

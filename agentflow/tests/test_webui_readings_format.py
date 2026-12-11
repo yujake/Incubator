@@ -874,7 +874,9 @@ def test_criterion_9_the_experiment_table_links_the_exhaustion_report(
         "「报告」那一格没有指向产物页的实验落点卡")
     assert "{r.exhaustion_path}" in body, "链接的文字不是那份报告的仓库相对路径"
     assert "exhaustion_tri" in body, "「报告」那一格没有按三态分档"
-    assert "无（" in body, "没有报告时没有写「无」"
+    # 2026-12-12：格内只留三态词「无」，原因进悬停。
+    assert "title={`无：${why}`}" in body and ">无</span>" in body, (
+        "没有报告时没有写「无」（原因该进悬停，格内只留三态词）")
     # 链接指向的那张卡真的在（否则链接死在一个不存在的锚点上）。
     assert 'id="experiment-spots"' in _strip_js_comments(_page_text("Artifacts")), (
         "产物页那张实验落点卡没有 `id=\"experiment-spots\"`，链接会落在空处")

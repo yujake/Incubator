@@ -124,7 +124,7 @@ export function currentnessText(row: StatementRow): string {
 
 /** 档位那一格：现算读不到 ⇒ 「没查成」；算出来了但档位为空 ⇒ 「未判」。
  *
- * 2026-12-02 读数审计 R09：这一格显示的必须是五元位**现算**的等级（后端 `grade`），
+ * 2026-12-02 读数审计 R09：这一格显示的必须是五元位现算出来的等级（后端 `grade`），
  * 不是盘上 `evidence_kind` 那列旧值（2704 行里 238 行与现算不符）。
  * `grade_checked === false` 只可能是现算那一步失败 —— 它与「未判」（算出来了但为空）
  * 是两件事，不许折成同一个词。
@@ -134,6 +134,72 @@ export function gradeText(row: StatementRow): string {
     return "没查成";
   }
   return row.grade_label === "" ? "未判" : row.grade_label;
+}
+
+/** 等级那一格的短词（格内只印这一档；全称与解释在 :func:`gradeNontrivialityTitle`）。
+ *
+ * 为什么不直接印 `grade_label`：后端的全称里带着解释（`不适用（概念行不参与等级）`、
+ * `未判（等级算不出来）`），一格塞两句话会把整列撑宽。短词仍是同一个档位，
+ * 不是把三态词换成空串：`没查成` / `未判` / `错误` 各自还在。
+ */
+const GRADE_CELL_WORDS: Record<string, string> = {
+  theorem: "定理",
+  pre_theorem: "预备定理",
+  strong_conjecture: "强猜想",
+  conjecture: "猜想",
+  "错误": "错误",
+  unjudged: "未判",
+};
+
+/** 这一行是不是概念行（不参与等级链的那一档）。 */
+export function isConceptGrade(row: StatementRow): boolean {
+  return row.kind === "concept" || row.grade === "not_applicable";
+}
+
+/** 等级那一格的短词：概念行写 `—`（与后面的「概念行」拼成 `—（概念行）`）。 */
+export function gradeCellLabel(row: StatementRow): string {
+  if (!row.grade_checked) {
+    return "没查成";
+  }
+  if (isConceptGrade(row)) {
+    return "—";
+  }
+  return GRADE_CELL_WORDS[row.grade] ?? (row.grade_label === "" ? "未判" : row.grade_label);
+}
+
+/** 非平凡度那一格的三词（`T0`…`T4` / `不适用` / `未判`），与 `Nontriviality.tierWord`
+ * 同一份兜底；这里不 import 那个组件（它带 JSX，纯函数要能在 node 里直接跑）。 */
+export function tierCellWord(row: StatementRow): string {
+  if (row.nontriviality_word !== "") {
+    return row.nontriviality_word;
+  }
+  return row.nontriviality_label === "" ? "未判" : row.nontriviality_label;
+}
+
+/** 等级与非平凡度并在一格时的格内文本（≤ 12 字；全称与两轴解释在悬停里）。
+ *
+ * 形态：
+ * - 概念行 ⇒ `—（概念行）`（等级不参与，非平凡度也结构上不成立）；
+ * - 有等级 ⇒ `定理 / T2`（短词 + 档位；两轴仍是两个读数）；
+ * - 现算失败 / 还没判 ⇒ `没查成` / `未判`（三态词不许折成空串）。
+ *
+ * 解释不在这里展开：`不适用（概念行不参与等级）` 这类全称由
+ * :func:`gradeNontrivialityTitle` 放进 `title`。判据
+ * `tests/test_webui_ledger_columns.py` 量这一格的字符数，并把解释搬回格内当作反真空。
+ */
+export function gradeCellText(row: StatementRow): string {
+  if (!row.grade_checked) {
+    return "没查成";
+  }
+  if (isConceptGrade(row)) {
+    return "—（概念行）";
+  }
+  const grade = gradeCellLabel(row);
+  const tier = tierCellWord(row);
+  if (grade === "未判" && tier === "未判") {
+    return "未判";
+  }
+  return `${grade} / ${tier}`;
 }
 
 /**
@@ -167,7 +233,12 @@ export function originText(row: StatementRow): string {
   return row.origin === "" ? "unknown" : row.origin;
 }
 
-/** 「有没有稿」那一格（只对自产行有意义）。 */
+/** 「有没有稿」那一格（只对自产行有意义）。
+ *
+ * 2026-12-12：括号里的解释移到悬停（`manuscriptVsignTitle`），格内只留三态词。
+ * `不适用` / `无稿` 都是三态词，不折成空串；`有稿（路径）` / `稿没落盘（路径）`
+ * 里的路径是读数，留在格内。
+ */
 export function manuscriptText(row: StatementRow): string {
   if (row.manuscript_state === "found") {
     return `有稿（${row.manuscript_path}）`;
@@ -176,15 +247,19 @@ export function manuscriptText(row: StatementRow): string {
     return `稿没落盘（${row.manuscript_path}）`;
   }
   if (row.manuscript_state === "none") {
-    return "无稿（台账没记稿路径）";
+    return "无稿";
   }
   if (row.manuscript_state === "unknown") {
     return "稿读数没查成";
   }
-  return "不适用（文献命题没有自产稿）";
+  return "不适用";
 }
 
-/** 「稿上有无 V 签」那一格（只对自产行有意义）。 */
+/** 「稿上有无 V 签」那一格（只对自产行有意义）。
+ *
+ * 与 `manuscriptText` 同一档处置：解释进悬停，格内只留三态词；
+ * `V 已签（说明）` 里的说明是读数，留在格内。
+ */
 export function vsignText(row: StatementRow): string {
   if (row.vsign_state === "signed") {
     return row.vsign_detail === "" ? "V 已签" : `V 已签（${row.vsign_detail}）`;
@@ -195,7 +270,7 @@ export function vsignText(row: StatementRow): string {
   if (row.vsign_state === "unknown") {
     return "签表没查成";
   }
-  return "不适用（文献命题没有自产稿）";
+  return "不适用";
 }
 
 /** 页区间：盘上是 `{start,end}`，老行可能是字符串；读不出来就不写这一截。 */
@@ -397,19 +472,22 @@ export function gradeNontrivialityTitle(row: StatementRow): string {
   return (
     `派生等级：${gradeText(row)} —— 由五位现算。` +
     `非平凡度：${tier}${meaning} —— 由秘书按 T0–T4 判。` +
-    "两者不是同一个数：等级说的是证据强度，非平凡度说的是这条结果有多不平凡。"
+    "两者是两根不同的轴，不是同一个数：等级说的是证据强度，非平凡度说的是这条结果有多不平凡。"
   );
 }
 
-/** 正文短版优先、缺席退回全文（与页面那一格逐字一致）。 */
+/** 正文短版优先、缺席退回全文（与页面那一格逐字一致）。
+ *
+ * 2026-12-12：两处都空时格内只写「未写正文」，解释进悬停（`bodyTooltip`）。
+ */
 export function bodyText(row: StatementRow): string {
   if (row.statement_text !== "") {
     return row.statement_text;
   }
   if (row.statement_full !== "") {
-    return `${row.statement_full}（短版没写；这是含假设的全文）`;
+    return row.statement_full;
   }
-  return "（这一行没写正文）";
+  return "未写正文";
 }
 
 /** 正文的悬停全文：有全文给全文，并说明摘要档是否把全文截断。 */
@@ -417,6 +495,12 @@ export function bodyTooltip(row: StatementRow): string {
   const cut = row.statement_full_truncated
     ? "（摘要档把全文截断了：点这张卡上面的「取全部」看整段）"
     : "";
+  if (row.statement_text === "" && row.statement_full === "") {
+    return `这一行没写正文（statement_text / statement_full 都是空串）${cut}`;
+  }
+  if (row.statement_text === "" && row.statement_full !== "") {
+    return `短版没写；这里是含假设的全文：\n${row.statement_full}${cut}`;
+  }
   if (row.statement_full !== "" && row.statement_full !== row.statement_text) {
     const short = row.statement_text === "" ? "（短版没写）" : row.statement_text;
     return `短版：${short}\n全文：${row.statement_full}${cut}`;
@@ -424,7 +508,21 @@ export function bodyTooltip(row: StatementRow): string {
   return `${bodyText(row)}${cut}`;
 }
 
-/** 稿与 V 签并成一列时的悬停（两格读数各自保留，不折成一句"有稿"）。 */
+/** 稿与 V 签并成一列时的悬停（两格读数各自保留，不折成一句"有稿"）。
+ *
+ * 2026-12-12：两格在 `manuscriptText` / `vsignText` 里只印三态词，这里把
+ * 「这一档为什么不适用 / 为什么没记」补回来 —— 格内不塞解释，悬停仍读得到。
+ */
 export function manuscriptVsignTitle(row: StatementRow): string {
-  return `稿：${manuscriptText(row)} · V 签：${vsignText(row)}`;
+  const docWhy = row.manuscript_state === "none"
+    ? "（台账没记稿路径）"
+    : row.manuscript_state !== "found" && row.manuscript_state !== "missing"
+      && row.manuscript_state !== "unknown"
+      ? "（文献命题没有自产稿）"
+      : "";
+  const signWhy = row.vsign_state === "signed" || row.vsign_state === "unsigned"
+    || row.vsign_state === "unknown"
+    ? ""
+    : "（文献命题没有自产稿）";
+  return `稿：${manuscriptText(row)}${docWhy} · V 签：${vsignText(row)}${signWhy}`;
 }

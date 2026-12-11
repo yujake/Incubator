@@ -75,7 +75,6 @@ import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Consistency } from "../components/Consistency";
 import { FiveBits } from "../components/FiveBits";
-import { Nontriviality } from "../components/Nontriviality";
 import { formatUsd } from "../components/Money";
 import { PagedTable } from "../components/PagedTable";
 import { blank, cell, IdentityCell } from "../components/Table";
@@ -87,6 +86,7 @@ import {
   bodyTooltip,
   currentnessText,
   fiveBitBadges,
+  gradeCellText,
   gradeNontrivialityTitle,
   gradeText,
   kindText,
@@ -420,8 +420,11 @@ export function statusCell(r: {
   const tip = `盘上的原始 status=${r.status === "" ? "（空串）" : r.status}`;
   if (r.lifecycle_checked === false) {
     return (
-      <span class="tri-reason" title={tip}>
-        {word}（三态判不了：status 不在词表里，不折成活跃）
+      <span
+        class="tri-reason"
+        title={`${tip} · 三态判不了：status 不在词表里，不折成活跃`}
+      >
+        {word}（判不了）
       </span>
     );
   }
@@ -531,14 +534,18 @@ function codeCell(r: ExperimentRow) {
 
 function reportCell(r: ExperimentRow) {
   if (r.exhaustion_tri === "unreadable") {
-    return <span class="tri-reason">没查成（这一份报告读不出来，不是「无」）</span>;
+    return (
+      <span class="tri-reason" title="没查成：这一份报告读不出来，不是「无」">
+        没查成
+      </span>
+    );
   }
   if (r.exhaustion_tri !== "computed" || r.exhaustion_path === "") {
     const why =
       r.exhaustion_path === ""
         ? "台账里的实验号不成形，判不出落点"
         : `${r.exhaustion_path} 还没落盘`;
-    return <span class="tri-reason">无（{why}）</span>;
+    return <span class="tri-reason" title={`无：${why}`}>无</span>;
   }
   return (
     <a class="mono" href={REPORT_SPOT_HREF} title={`${r.exhaustion_path} —— 与产物页「实验产物的落点」那张卡是同一处`}>
@@ -566,10 +573,18 @@ function quoteStateOf(r: StatementRow | RelationRow): string {
  */
 function quoteCell(r: StatementRow) {
   if (r.origin === "own_result") {
-    return <span class="tri-reason">不适用（自产结果没有引文）</span>;
+    return (
+      <span class="tri-reason" title="不适用：自产结果没有引文（这一格对它不成立，不是「未查」）">
+        不适用
+      </span>
+    );
   }
   if (r.proof_text === "" && quoteStateOf(r) === "unchecked") {
-    return <span class="tri-reason">不适用（这一行没有逐字摘录）</span>;
+    return (
+      <span class="tri-reason" title="不适用：这一行没有逐字摘录（不是「未查」）">
+        不适用
+      </span>
+    );
   }
   const state = quoteStateOf(r);
   const got = QUOTE_WORDS[state];
@@ -636,6 +651,8 @@ const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
   // 等级与非平凡度并成一格：等级由五位现算，非平凡度是秘书按 T0–T4 判的另一根轴。
   // 2026-12-02 读数审计 R09：这一格读的是后端现算的 `grade`，盘上 `evidence_kind`
   // 那列旧值只进 tooltip 的「历史列」那半句（不进格子 —— 旧值不许冒充档）。
+  // 2026-12-12：格内只印短形态（`—（概念行）` / `定理 / T2`），全称与「两根不同的轴」
+  // 那句解释进 `title`；`data-tier` / `data-tier-label` 留着后端原词，判据与排障按它取。
   grade: {
     key: "grade_label",
     title: "派生等级 / 非平凡度",
@@ -647,16 +664,15 @@ const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
             r.evidence_kind_stored === "" ? "（空）" : r.evidence_kind_stored
           }（只作历史，不参与本格）`
         : `没查成：${r.grade_reason}`;
+      const concept = r.kind === "concept" || r.grade === "not_applicable";
       return (
-        <span class="grade-pair" title={`${gradeNontrivialityTitle(r)} · ${basis}`}>
-          <span class="mono">{gradeText(r)}</span>
-          <span class="pair-sep">/</span>
-          <Nontriviality
-            word={r.nontriviality_word}
-            label={r.nontriviality_label}
-            meaning={r.nontriviality_meaning}
-            tri={r.nontriviality_tri}
-          />
+        <span
+          class="grade-pair"
+          title={`${gradeNontrivialityTitle(r)} · 全称：${gradeText(r)} · ${basis}`}
+          data-tier={r.nontriviality_word}
+          data-tier-label={r.nontriviality_label}
+        >
+          <span class={concept ? "tri-reason" : "mono"}>{gradeCellText(r)}</span>
         </span>
       );
     },
@@ -920,7 +936,9 @@ export function Evidence() {
                 title: "可检验",
                 render: (r) => {
                   const t: Record<string, unknown> = r.testable ?? {};
-                  return Object.keys(t).length === 0 ? "—（盘上没写）" : cell(t);
+                  return Object.keys(t).length === 0 ? (
+                    <span class="tri-reason" title="盘上没写（testable 是空对象）">—</span>
+                  ) : cell(t);
                 },
               },
               { key: "statement", title: "陈述" },
@@ -928,9 +946,13 @@ export function Evidence() {
                 key: "counterexample_experiment_id",
                 title: "反例实验",
                 render: (r) =>
-                  r.counterexample_experiment_id === null
-                    ? "没有（未反驳 / 未记）"
-                    : r.counterexample_experiment_id,
+                  r.counterexample_experiment_id === null ? (
+                    <span class="tri-reason" title="没有反例实验（未反驳，或这一档没记）">
+                      没有
+                    </span>
+                  ) : (
+                    r.counterexample_experiment_id
+                  ),
               },
               { key: "experiment_ids", title: "相关实验" },
             ]}
@@ -1041,7 +1063,12 @@ export function Evidence() {
               {
                 key: "line",
                 title: "行",
-                render: (r) => (r.line === null ? "unknown（没记行号）" : String(r.line)),
+                render: (r) =>
+                  r.line === null ? (
+                    <span class="tri-reason" title="盘上没记行号（line 是 null）">unknown</span>
+                  ) : (
+                    String(r.line)
+                  ),
               },
               { key: "message", title: "正文" },
               { key: "status_word", title: "状态", render: (r) => statusCell(r) },
@@ -1317,7 +1344,14 @@ export function Evidence() {
                 title: "稿",
                 // `null` = 这一行没记稿（`schema.AnalysisReport.markdown_path` 可空），
                 // 与"没读到这一格"不是同一件事，所以给它一句自己的话，不印 unknown。
-                render: (r) => (r.markdown_path === null ? "（这一行没记稿）" : r.markdown_path),
+                render: (r) =>
+                  r.markdown_path === null ? (
+                    <span class="tri-reason" title="这一行没记稿（markdown_path 为 null）">
+                      未记
+                    </span>
+                  ) : (
+                    r.markdown_path
+                  ),
               },
               { key: "created_by", title: "产出者", render: (r) => cell(r.created_by) },
               { key: "created_at", title: "时间", render: (r) => cell(r.created_at) },
