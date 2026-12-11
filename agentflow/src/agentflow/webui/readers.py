@@ -769,14 +769,25 @@ EVENTS_LIMIT_MAX = 500
 #: 逐字对着题 T2-a 给的那一行形状；`index` / `kind` / `ts` / `role` 四个必带的键
 #: 在 :func:`_event_row` 里单列（它们不在这一张表里）。
 #:
-#: `stopped` 今天没有任何生产者（`sessions.append` 那一路的事件里搜不到这个键）：
-#: 它是"有就带上"的那一档，留着是为了与 T2-a 的字段表逐字对齐 —— 真有事件带它时
-#: 会自动出现在读数里，没有时不出现（不会伪造一个 `false`）。
+#: `stopped` 那一格 2026-12-11 删了：`EventRow` 声明过它，而 `sessions.append` 写下的
+#: 事件里没有这个键 —— 声明的格永远不出现，"可选"把"没有"掩盖成了"有就带上"。
+#: 同一趟审计（`temp/audit-sys-readings/REPORT.md` §4.1）里另两类键是反方向的差：
+#: 写侧一直在、读侧没放行。补在这里：
+#:
+#: - `task_id`：`agent_run_start` / `agent_run_end` 都带（`agent_loop.run` 的写入口），
+#:   不放行 ⇒ 事件页印不出「这条属于哪一趟」；
+#: - 收工那四个读数：`stop_reason` / `steps` / `spend` / `final_gaps_reading`。
+#:   `webui.state._scan` 与 `readers.run_digest` 早就按它们算账（趟次档案的
+#:   `stop_reasons` / `signed_proofs` 就是从这里来的），事件页却一个都读不到。
 _EVENT_FIELDS: tuple[tuple[str, str], ...] = (
+    ("task_id", "string"),
+    ("stop_reason", "string"), ("steps", "number"),
+    ("spend", "CheckpointSpendView"),
+    ("final_gaps_reading", "Record<string, unknown>"),
     ("shape", "string"), ("ok", "boolean"), ("usd", "number | null"),
     ("tokens_in", "number"), ("tokens_out", "number"),
     ("payload", "Record<string, unknown>"), ("result", "Record<string, unknown>"),
-    ("text", "string"), ("stopped", "boolean"),
+    ("text", "string"),
     # 2026-12-09：`agent_children` 把并发读数写在顶层（没有 `payload` 副本）——
     # 真机 1140 条里 `running` / `settled` / `wait_reason` 全在行上，而白名单不含它们，
     # 于是事件页只剩 `kind/ts/role`："谁在飞、等了多久、为什么等"看不见（R7 的第 2 种：
@@ -2930,17 +2941,34 @@ _ARTIFACTS_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         # 走 compact 档，于是"盘上有码、页面上一个码都读不到"。三态两格必须一起进：
         # 只给码，老行（无码）又会显示成空串。
         "instance_code", "instance_code_tri", "instance_code_word",
+        # 2026-12-11（审计 `temp/audit-sys-readings/REPORT.md` §4.2）：声明面（`ArtifactRow`）
+        # 有、compact 档没放行的六格。`identity_conflict` 是"这一格有争议"的唯一出口，
+        # 默认档看不见它 ⇒ 争议只存在于 `?full=1`；`roster_name` / `instance` / `family`
+        # 是展示与归属的读数；`by_role` / `by_role_source` 让这一栏也守「每一行都要带角色」
+        # （全仓十四栏里此前只有这一栏没有这两格）。
+        # `sha256` / `exit_code` / `note` 仍不进 compact：页面不画它们，理由照旧
+        # （sha 原文不显示；后两格是自由文本）。要它们就 `?full=1`，`rows_omitted` 会点名。
+        "roster_name", "instance", "identity_conflict", "family",
+        "by_role", "by_role_source",
     ),
     "ledger_verify": ("path", "producer", "status", "sha_consistency",
                       "by_task_id", "by_task_id_tri"),
     "handoffs": (
         "id", "sender", "sender_label", "to", "to_label", "summary", "refs", "sid",
         "task_id", "to_task_id", "format", "sha256", "body",
+        # 2026-12-11（同 §4.2）：`path` 是"点进原稿"的唯一落点，`created_at` / `bytes` /
+        # `note` / `kind` / `revises` / `ref_problems` 是`HandoffRow` 声明过的其余几格。
+        # 这一栏此前整条路径都不进默认档：页面上有交接、却没有一处能点开那份稿。
+        "path", "created_at", "bytes", "note", "kind", "revises", "ref_problems",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
+    # 验收行的声明是 `AcceptanceCheck`（`id/kind/min/max/na/name/note` + 读数正名两格）。
+    # 2026-12-11 删掉这里多放的 `got/state/ok/path/exists/lines/tri`：那七格在声明里
+    # 没有（盘上的验收表也不写它们），compact 档却照放 ⇒ 生成物不含它们而前端读它们时
+    # `tsc` 既不报错也不提示。多放行与漏放行是同一个病的两个方向，一起修。
     "checks": (
         "id", "kind", "kind_reading", "kind_deprecated", "name", "min", "max",
-        "na", "got", "state", "ok", "note", "path", "exists", "lines", "tri",
+        "na", "note",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
     "secretary": (
@@ -9124,10 +9152,17 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      "run_events() 的一行 —— 会话里的一条事件（`index` 与 `RunRow.start_index`/"
      "`end_index` 同一套编号：解析成功后的事件列表下标，0 起）",
      (("index", "number"), ("kind", "string"), ("ts", "string"), ("role", "string"),
+      # 2026-12-11：`task_id` 与收工四个读数进白名单（写侧一直在，见 `_EVENT_FIELDS`）。
+      # 四格都写成可选：`agent_step` / `llm_call` 这些行本来就没有它们，而事件行是
+      # "有就带上"的一族 —— 写成必填会让"这一行不是收工行"被读成"契约漂移"。
+      ("task_id?", "string"),
       ("shape?", "string"), ("ok?", "boolean"), ("usd?", "number | null"),
       ("tokens_in?", "number"), ("tokens_out?", "number"),
       ("payload?", "Record<string, unknown>"), ("result?", "Record<string, unknown>"),
-      ("text?", "string"), ("stopped?", "boolean"),
+      ("text?", "string"),
+      ("stop_reason?", "string"), ("steps?", "number"),
+      ("spend?", "CheckpointSpendView"),
+      ("final_gaps_reading?", "Record<string, unknown>"),
       # `agent_children` 的三个顶层并发读数（2026-12-09 放行；见 `_EVENT_FIELDS`）。
       ("running?", "string[]"), ("settled?", "string[]"), ("wait_reason?", "string"))),
     ("RunEventsView",
@@ -10362,6 +10397,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("system", "Record<string, number>"), ("system_total", "number"),
       ("state_readings", "Record<string, Record<string, number>>"),
       ("state_readings_total", "number"),
+      # 2026-12-11：与 `ErrorStats.as_dict()` 同键 —— `/api/errors` 的按角色过程
+      # 读数此前不存在（审计 ①-错误）。
+      ("process", "Record<string, number>"),
+      ("process_by_role", "Record<string, Record<string, number>>"),
       ("classes", "ErrorClassRow[]"),
       ("class_state", "Record<string, ErrorClassState>"),
       ("samples", "Record<string, ErrorSignalSample[]>"),

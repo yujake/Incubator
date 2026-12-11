@@ -294,6 +294,7 @@ export interface EventRow {
   kind: string;
   ts: string;
   role: string;
+  task_id?: string;
   shape?: string;
   ok?: boolean;
   usd?: number | null;
@@ -302,7 +303,10 @@ export interface EventRow {
   payload?: Record<string, unknown>;
   result?: Record<string, unknown>;
   text?: string;
-  stopped?: boolean;
+  stop_reason?: string;
+  steps?: number;
+  spend?: CheckpointSpendView;
+  final_gaps_reading?: Record<string, unknown>;
   running?: string[];
   settled?: string[];
   wait_reason?: string;
@@ -1750,6 +1754,8 @@ export interface ErrorStatsData {
   system_total: number;
   state_readings: Record<string, Record<string, number>>;
   state_readings_total: number;
+  process: Record<string, number>;
+  process_by_role: Record<string, Record<string, number>>;
   classes: ErrorClassRow[];
   class_state: Record<string, ErrorClassState>;
   samples: Record<string, ErrorSignalSample[]>;

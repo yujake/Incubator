@@ -276,8 +276,10 @@ def test_run_events_carries_the_optional_columns_only_when_the_row_has_them(
 
     三档在一条用例里摆齐：有值的（`ok`/`usd`/`tokens_*`/`shape`/`payload`/`result`）、
     有这一栏但算不出价钱的（`usd: null`，必须仍是 `null` 而不是被丢掉）、
-    以及"这一行根本没有这一栏"（键不出现）。`stopped` 今天没有生产者，
-    这一格至少要在"行里真有它"时转发得出去。
+    以及"这一行根本没有这一栏"（键不出现）。`wait_reason` 是白名单里的可选格，
+    这一条要证明它在"行里真有它"时转发得出去。
+    2026-12-11：原来这一格用的是 `stopped` —— 那一格声明过而全仓没有任何生产者
+    （读数审计 §4.1），已从白名单与 `EventRow` 一起删掉，所以换一个真有生产者的可选格。
     """
     root = tmp_path / "ws"
     root.mkdir()
@@ -286,7 +288,7 @@ def test_run_events_carries_the_optional_columns_only_when_the_row_has_them(
     SS.append(root, {"kind": "agent_step", "role": "M", "usd": None,
                      "payload": {"path": "out/x.md"}, "result": {"ok": True}}, sid="t")
     SS.append(root, {"kind": "agent_note", "role": "M", "text": "一句摘要"}, sid="t")
-    SS.append(root, {"kind": "agent_run_end", "role": "M", "stopped": True}, sid="t")
+    SS.append(root, {"kind": "agent_run_end", "role": "M", "wait_reason": "slice"}, sid="t")
     rows = R.run_events(root, "t")["events"]
     assert set(rows[0]) == {"index", "kind", "ts", "role", "shape", "ok", "usd",
                             "tokens_in", "tokens_out"}, sorted(rows[0])
@@ -294,7 +296,7 @@ def test_run_events_carries_the_optional_columns_only_when_the_row_has_them(
     assert rows[1]["usd"] is None, "有这一栏但算不出价钱：必须是 null，不许被丢掉"
     assert rows[1]["payload"] == {"path": "out/x.md"} and rows[1]["result"] == {"ok": True}
     assert rows[2]["text"] == "一句摘要" and "payload" not in rows[2], rows[2]
-    assert rows[3]["stopped"] is True, rows[3]
+    assert rows[3]["wait_reason"] == "slice", rows[3]
 
 
 def test_run_events_says_a_missing_session_is_unreadable(

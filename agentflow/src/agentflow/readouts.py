@@ -266,6 +266,9 @@ def errors_readout(target: Any, *, scanned: Mapping[str, Any] | None = None,
 
     - `system` / `system_total`：系统侧（hook 没判成 / 外部面掉了 / 收工门拦下）；
     - `state_readings` / `state_readings_total`：状态读数（板项没被 ack，快照会回落）；
+    - `process` / `process_by_role`：过程读数（拆分 / 转交办成 / 内容质量），与
+      `ErrorStats.as_dict()` 同名同义。2026-12-11 补：改前这一组只在 `as_dict()`
+      里，`/api/errors` 的 `data` 没有它 ⇒ 两个出口的键集合不同（读数审计 ①-错误）；
     - `classes` / `class_state` / `samples`：逐类的 `{count, bucket, state, reason, by_role}`
       与每一类前 N 条的 `{source, ref, ts, detail}` —— 页面"按类"与"展开到每条的 source"
       两段吃这一份，网页不另算一份口径。
@@ -301,6 +304,13 @@ def errors_readout(target: Any, *, scanned: Mapping[str, Any] | None = None,
                             "state_readings": {r: dict(c) for r, c
                                                in stats.state_readings.items()},
                             "state_readings_total": int(stats.state_readings_total),
+                            # 2026-12-11（读数审计 ①-错误）：`ErrorStats.as_dict()` 有
+                            # `process` / `process_by_role`，这里曾整组漏掉 ⇒ CLI
+                            # `stats errors --json` 与 `/api/errors` 不是同一份面，
+                            # "按角色的过程读数"在网页上不存在。本层不另算，逐字搬。
+                            "process": dict(stats.process_categories()),
+                            "process_by_role": {r: dict(c) for r, c
+                                                in stats.process.items()},
                             "classes": [dict(one) for one in classes],
                             "class_state": {k: dict(v) for k, v in stats.class_state.items()},
                             "samples": {k: [dict(s) for s in v]
