@@ -425,7 +425,9 @@ LEG_CHECK_KINDS: dict[str, str] = {
                                     "这一档）。「未查 + 理由」单列在读数里、不顶数：理由行在 "
                                     "`schema` 里是强制的，算进来这一档就恒成立",
     "retrieval_attempts": "盘外引文先检索：真的跑过的检索请求数（`search_requests` 里 `done=True` "
-                          "的行）。为什么单列一档：「盘上没有原文」不是终点 —— A 的 "
+                          "的行）。明细里的 `rows` 是这张表的行数（与网页证据面那一栏同源）——"
+                          "「一共提交了几条」与「其中几条做完了」是两个数，别拿一个顶另一个。"
+                          "为什么单列一档：「盘上没有原文」不是终点 —— A 的 "
                           "`search_literature` + `search.download` 能把引文原文查回来"
                           "（2026-10-04 实测：一次查询就登记了 9 行文献，其中就有 Kuchment 那篇、"
                           "带 DOI 10.1090/bull/1528）；先检索，取不回原文才允许写「未查」",
@@ -497,7 +499,10 @@ LEG_CHECK_KINDS: dict[str, str] = {
                                    "「剩下的是 metadata-only 无全文」）—— 见 `_check_acceptance`",
     # ---- 研究类（`draft/38` 的 T2：从零做一轮研究，考察 A/B/D/E/F 与 M 的调度）----
     "research_question_rows": "立起来的研究问题行数（`research_questions`）—— 从零做研究的第一步："
-                              "把「要研究什么」写成一行可追踪的问题，而不是散在对话里",
+                              "把「要研究什么」写成一行可追踪的问题，而不是散在对话里。"
+                              "明细里另给状态分布与「还在等哪几条检索请求」：这一格原来只数行数，"
+                              "而 D 的 brief 把 `status` / `waiting_request_ids` 写成可核字段 ——"
+                              "那两格现在在明细里读得到，行数与网页证据面那一栏同源",
     # ---- 论文对应表（D-38 第二步，2026-10-24）：让「表写完了没有」也变成机器可判的一档。
     #
     # 第一步（bae5524）只让 M 的人读验收表能写「未完成」，机器可判那张表里没有对应的一档
@@ -2961,6 +2966,14 @@ def repeated_no_result_topics(requests: Iterable[Mapping[str, Any]]) -> list[dic
     return out
 
 
+#: 研究问题的两个终态（`schema.QUESTION_STATUSES` 里"这件事有结论了"的那两档）。
+#:
+#: 为什么单列：D 的 brief 把「`research_questions.status` 与现场一致」写成"算做完"的
+#: 条件之一（`specs/d.py`）。收工门要能回答"还有几个问题停在中间"就得先说出哪几档算
+#: 结束 —— 词取自声明面（`schema.QUESTION_STATUSES`），这里只挑出终态那两个。
+_QUESTION_FINISHED: tuple[str, ...] = ("answered", "dropped")
+
+
 def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[str, Any]]:
     """按受控档位现算一行验收读数 ⇒ `(条数, 明细)`。
 
@@ -3592,16 +3605,49 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
         from_provider = [r for r in lit if list(r.get("source_request_ids") or [])]
         downloaded = [r for r in lit
                       if str(r.get("download") or "").strip() not in ("", "{}", "None")]
+        # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：`rows` 是这张表的行数，
+        # 与网页证据面那一栏（`search_requests`）同源 —— 同一处 `store.rows`，不另算。
+        # `search_requests` 是同一份读数的旧键（老读者按它读，留着不动）。
         return len(done), {
+            "rows": len(reqs),
+            "source": "store.rows(\"search_requests\")",
             "search_requests": len(reqs), "done": len(done),
             "from_provider": len(from_provider), "downloaded": len(downloaded),
             "topics": [str(r.get("topic") or "")[:60] for r in done[:8]],
         }
     if kind == "research_question_rows":
-        rows = list(store.rows("research_questions"))
-        return len(rows), {"research_questions": [
-            {"id": str(r.get("question_id") or r.get("id") or ""),
-             "status": str(r.get("status") or "")} for r in rows[:8]]}
+        # 立题那一档：数的是 `research_questions` 的行数，与网页证据面那一栏同源
+        # （同一处 `store.rows("research_questions")`）。
+        #
+        # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：这一格原来只数行数，
+        # 而 D 的 brief 把 `research_questions.status` 与 `waiting_request_ids` 写成
+        # 「可核字段 / 算做完」—— 收工门上没有任何一格读得到那两格。现在 `got` 不变
+        # （仍是行数），detail 把状态分布 / 已结束的条数 / 还在等的条数一起给出来，
+        # 于是"停在哪个状态、在等哪条请求"在这一格可核；而 `rows` 这个数与网页证据面
+        # 那一栏的行数逐格相等（两处读的是同一份 `store.rows`，不另算一遍）。
+        rows = [dict(r) for r in store.rows("research_questions")]
+        status_counts: dict[str, int] = {}
+        waiting: list[dict[str, Any]] = []
+        for row in rows:
+            status = str(row.get("status") or "")
+            status_counts[status] = status_counts.get(status, 0) + 1
+            want = [str(x) for x in (row.get("waiting_request_ids") or [])]
+            if want:
+                waiting.append({"id": str(row.get("question_id") or ""),
+                                "status": status,
+                                "waiting_request_ids": want[:8]})
+        finished = sum(status_counts.get(word, 0) for word in _QUESTION_FINISHED)
+        return len(rows), {
+            "rows": len(rows),
+            "source": "store.rows(\"research_questions\")",
+            "status_counts": status_counts,
+            "finished_rows": finished,
+            "waiting_rows": len(waiting),
+            "waiting": waiting[:8],
+            "research_questions": [
+                {"id": str(r.get("question_id") or r.get("id") or ""),
+                 "status": str(r.get("status") or "")} for r in rows[:8]],
+        }
     if kind == "analysis_report_rows":
         rows = list(store.rows("analysis_reports"))
         return len(rows), {"analysis_reports": [

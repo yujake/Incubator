@@ -296,7 +296,14 @@ UNCHECKED_TYPES: dict[str, str] = {
     "ExperimentRow": "夹具没有造 experiments 行 ⇒ 以 `schema.Experiment` 为准",
     "UsageRow": "夹具没有造 usage_ledger 行（真机 p9b/data/usage_ledger.json 有 37 行，"
                 "但那是运行数据面、不入库）",
-    "SearchRequestRow": "夹具没有造 search_requests 行（同上）",
+    # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：D 的两张自写表。夹具
+    # （`tests/conftest.py` 的样例工作区）不跑 D 的研究循环 ⇒ 两栏恒为空数组。
+    # 行一级的正控不在契约 C 条里，在
+    # `tests/test_d_self_written_tables_reach_the_evidence_face.py` 的 b（真写一行，
+    # 再读证据面，逐键比这里的声明）。
+    "SearchRequestRow": "夹具没有造 search_requests 行 ⇒ 以 `schema.SearchRequest` 为准",
+    "ResearchQuestionRow": "夹具没有造 research_questions 行 ⇒ 以 "
+                           "`schema.ResearchQuestion` 为准",
     # `BudgetEntry` / `UsageBucket` / `StatusReportRow` 三条：它们的行是运行期数据，
     # 夹具上恒为空数组。三态纪律在这里的落点与 `UsageRow` 同一条：没有读数就
     # 登记"为什么没有"，
@@ -1438,6 +1445,14 @@ _EVIDENCE_TABLES: tuple[tuple[str, str, str], ...] = (
     # 台账行 —— 报告落进表里而稿没落盘（或反过来）正是它要分得开的两件事。
     # 读法仍是同一处 `store.rows("analysis_reports")`，不另写一份投影。
     ("analysis_reports", "analysis_reports", "store.rows(\"analysis_reports\")"),
+    # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4 / §5 第 2 条）：D 的两张自写表
+    # `research_questions` / `search_requests` 此前在网页端一栏都没有 —— 页面上读不到
+    # 「立了哪些问题、各停在哪个状态、在等哪几条检索请求」，也读不到「提交了哪些检索
+    # 请求、做没做、取回了什么」。收工门只数它们的行数，brief 却把它们写成「可核字段 /
+    # 算做完」（`specs/d.py`）⇒ 那两个字段在盘上没有一个面读得到。
+    # 读法仍是同一处 `store.rows(...)`，不另写一份投影。
+    ("research_questions", "research_questions", "store.rows(\"research_questions\")"),
+    ("search_requests", "search_requests", "store.rows(\"search_requests\")"),
 )
 
 #: 会被逐行注解的栏（遍历顺序）：`_EVIDENCE_TABLES` 里除 `documents` 之外的五栏，再加两栏
@@ -2585,6 +2600,16 @@ CONJECTURE_STATUS_WORDS: dict[str, str] = {
     "withdrawn": "已撤回",
 }
 
+#: 研究问题状态的中文（`schema.QUESTION_STATUSES` 全覆盖；D 的 `research_questions`
+#: 台账那一栏用它 —— 2026-12-11 这张表接进证据面时补的，与其余五张同一条口径）。
+QUESTION_STATUS_WORDS: dict[str, str] = {
+    "open": "刚立题",
+    "needs_evidence": "待证据",
+    "researching": "研究中",
+    "answered": "已回答",
+    "dropped": "已放弃",
+}
+
 #: 实验状态的中文（`schema.EXPERIMENT_STATUSES` 全覆盖）。
 EXPERIMENT_STATUS_WORDS: dict[str, str] = {
     "active": "有效",
@@ -2619,6 +2644,9 @@ STATUS_WORDS: dict[str, dict[str, str]] = {
     "experiments": EXPERIMENT_STATUS_WORDS,
     "documents": DOCUMENT_STATUS_WORDS,
     "review_findings": FINDING_STATUS_WORDS,
+    # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：D 的研究问题台账接进证据面
+    # ⇒ 它的 `status` 也要有上屏词（否则页面印的是 `needs_evidence` 这种原始 token）。
+    "research_questions": QUESTION_STATUS_WORDS,
 }
 
 
@@ -3054,6 +3082,22 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "report_id", "kind", "request", "summary", "markdown_path",
         "created_at", "created_by",
     ),
+    # D 的研究问题台账（2026-12-11）：面板要的是「问题号 / 问题 / 状态 / 类别 / 等哪几条
+    # 检索请求 / 缺口理由 / 什么时候立的」。`related_*_ids` / `contradiction_*` 是给 D 的
+    # 机读形状，compact 档省掉（`?full=1` 照旧给全，省了会出现在 `rows_omitted` 里）。
+    "research_questions": (
+        "question_id", "question", "origin", "status", "status_word", "priority",
+        "kind", "waiting_request_ids", "gap_reason", "notes",
+        "created_at", "updated_at",
+    ),
+    # D 提交的检索请求（2026-12-11）：面板要的是「请求号 / 题面 / 方法 / 做没做 /
+    # 终局 / 等谁 / 试了几次 / 取回了哪些文献 / 定位与反证三档 / 什么时候提交」。
+    "search_requests": (
+        "request_id", "topic", "mode", "content_description", "done", "outcome",
+        "priority", "submitted_by", "for_question_id", "claimed_by", "attempts",
+        "result_lit_ids", "last_error", "located", "located_reason", "located_pages",
+        "located_quote", "refutation", "refutation_reason", "timestamp",
+    ),
     "verifications": (
         "verification_id", "statement_id", "stmt_id", "verifier", "verdict",
         "defect_step", "quote", "unresolved_errors", "proof_chars", "round",
@@ -3253,7 +3297,7 @@ def _mark_full_fields(out: dict[str, Any]) -> None:
 def evidence_chain(root: str | Path, store: Any = None, *,
                    limit: int = 0, offset: int = 0,
                    compact: bool = False) -> dict[str, Any]:
-    """`GET /api/evidence` 的读模型：证据链八栏 + 三态。
+    """`GET /api/evidence` 的读模型：证据链十一栏 + 三态。
 
     `statements` / `conjectures` / `experiments` / `documents` / `review_findings` /
     `relations` 逐行来自 `store.rows(...)`（不另写一份读法）；`verifications` 来自
@@ -3381,6 +3425,7 @@ def evidence_chain(root: str | Path, store: Any = None, *,
 _EVIDENCE_PAGE_COLUMNS: tuple[str, ...] = (
     "statements", "conjectures", "experiments", "documents", "review_findings",
     "relations", "verifications", "secretary", "analysis_reports",
+    "research_questions", "search_requests",
 )
 
 
@@ -7172,7 +7217,7 @@ def _bad_page(handler: Any, what: str, why: str,
 
 def handle_evidence(handler: Any, params: Mapping[str, str],
                     query: Mapping[str, Sequence[str]]) -> None:
-    """`GET /api/evidence`：证据链八栏的 JSON。
+    """`GET /api/evidence`：证据链十一栏的 JSON。
 
     三组参数各管一根轴，互不顶替：
 
@@ -9605,7 +9650,7 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("unbacked", "number | null"), ("ledger_present", "boolean"),
       ("ledger_path", "string"), ("why", "string"))),
     ("EvidenceView",
-     "evidence_chain() —— 证据链九栏（各栏另带 `<栏>_tri`）",
+     "evidence_chain() —— 证据链十一栏（各栏另带 `<栏>_tri`）",
      (("tri", "Tri"), ("reason", "string"), ("store_problems", "string[]"),
       ("statements", "StatementRow[]"), ("statements_tri", "Tri"),
       ("conjectures", "ConjectureRow[]"), ("conjectures_tri", "Tri"),
@@ -9619,6 +9664,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # `analysis_reports` 此前不在证据面上 —— 报告身份只有 CLI `table.list` /
       # 收工门 / 磁盘 JSON 读得到，网页只能从「产物」看到文件名。
       ("analysis_reports", "AnalysisReportRow[]"), ("analysis_reports_tri", "Tri"),
+      # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：D 的两张自写表接进证据面 ——
+      # 研究问题台账与检索请求台账。它们是 D 的交差面（立题 / 提交缺口 / 检索闭环），
+      # 此前只有 CLI `table.list` 与收工门那两格（只数行）读得到。
+      ("research_questions", "ResearchQuestionRow[]"),
+      ("research_questions_tri", "Tri"),
+      ("search_requests", "SearchRequestRow[]"), ("search_requests_tri", "Tri"),
       # 分页四格（AUDIT F12：真机 2.1 MB 一进来就卡）。「恒在」（`limit=0` 也写），
       # 于是页面不必猜"这一份是全量还是摘要"：`rows_mode="full"` ⇒ `rows_total` 与
       # 各栏 `length` 相等；`"page"` ⇒ `rows_total[栏]` 才是真实总行数。
@@ -10485,16 +10536,42 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("scope", "string"), ("task_id", "string"), ("idem_key", "string"),
       ("tokens_in", "number"), ("tokens_out", "number"), ("tokens_total", "number"),
       ("usd", "number | null"), ("attempts", "number"), ("note", "string"))),
+    ("ResearchQuestionRow",
+     "store.rows(\"research_questions\")（D 的研究问题台账；行形状以 `schema.ResearchQuestion`"
+     " 为准 —— 夹具不造这一行，行一级的正控见 "
+     "`tests/test_d_self_written_tables_reach_the_evidence_face.py` 的 b）",
+     (("question_id", "string"), ("question", "string"), ("origin", "string"),
+      ("related_concept_ids", "string[]"), ("related_relation_ids", "string[]"),
+      ("status", "string"), ("priority", "string"), ("evidence_lit_ids", "string[]"),
+      ("waiting_request_ids", "string[]"), ("gap_reason", "string"),
+      ("notes", "string"), ("created_at", "string"), ("updated_at", "string"),
+      ("kind", "string"), ("contradiction_relation_ids", "string[]"),
+      ("contradiction_rounds", "number"),
+      ("contradiction_verdict", "string | null"),
+      ("contradiction_request_ids", "string[]"), ("relation_chain", "string[]"),
+      # `_status_readings` 给证据面每一行无条件补的三格（见 `_status_reading`）。
+      ("status_word", "string"), ("lifecycle_state", "string"),
+      ("lifecycle_checked", "boolean | null"))),
     ("SearchRequestRow",
-     "store.rows(\"search_requests\")（真机 p9b/data/search_requests.json 17 键）",
-     (("request_id", "string"), ("topic", "string"), ("mode", "string"),
-      ("content_description", "string"), ("providers", "string[]"),
-      ("done", "boolean"), ("outcome", "string"), ("priority", "string"),
-      ("submitted_by", "string"), ("submit_note", "string"),
-      ("for_question_id", "string"), ("claimed_by", "string"),
+     "store.rows(\"search_requests\")（D 提交的检索请求台账；行形状以 "
+     "`schema.SearchRequest` 为准 —— 夹具不造这一行，行一级的正控见 "
+     "`tests/test_d_self_written_tables_reach_the_evidence_face.py` 的 b）",
+     (("request_id", "string"), ("timestamp", "string"), ("topic", "string"),
+      ("mode", "string"), ("content_description", "string"), ("done", "boolean"),
+      ("submitted_by", "string"), ("claimed_by", "string | null"),
       ("lease_until", "string | null"), ("attempts", "number"),
-      ("last_error", "string"), ("result_lit_ids", "string[]"),
-      ("timestamp", "string"))),
+      ("result_lit_ids", "string[]"), ("last_error", "string | null"),
+      ("outcome", "string | null"), ("priority", "string"),
+      ("for_question_id", "string | null"), ("submit_note", "string"),
+      ("providers", "string[]"), ("submitted_instance", "string"),
+      # 定位三档与反证两格（2026-12-11，A-1）：`located ∈ exact/partial/none` 与
+      # `refutation ∈ found/none/unresolved` 是 A 的边界义务终于有的落点。
+      ("located", "string"), ("located_reason", "string"), ("located_pages", "string"),
+      ("located_quote", "string"), ("closest_snippets", "string[]"),
+      ("refutation", "string"), ("refutation_reason", "string"),
+      # `_status_readings` 无条件补的三格（这张表没有 `status` 列 ⇒ 词是空串）。
+      ("status_word", "string"), ("lifecycle_state", "string"),
+      ("lifecycle_checked", "boolean | null"))),
     # 名册监视：`out/roster/<父编号>.jsonl` 折出来的那棵树。
     # 逐字段的盘上出处写在 `roster_face` 的 docstring 里那张表上（这里不抄第二份）。
     ("RosterView",

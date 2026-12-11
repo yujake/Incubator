@@ -371,7 +371,7 @@ export interface SignsView {
   why: string;
 }
 
-/** 出处：evidence_chain() —— 证据链九栏（各栏另带 `<栏>_tri`）。 */
+/** 出处：evidence_chain() —— 证据链十一栏（各栏另带 `<栏>_tri`）。 */
 export interface EvidenceView {
   tri: Tri;
   reason: string;
@@ -394,6 +394,10 @@ export interface EvidenceView {
   secretary_tri: Tri;
   analysis_reports: AnalysisReportRow[];
   analysis_reports_tri: Tri;
+  research_questions: ResearchQuestionRow[];
+  research_questions_tri: Tri;
+  search_requests: SearchRequestRow[];
+  search_requests_tri: Tri;
   rows_mode: string;
   rows_limit: number;
   rows_offset: number;
@@ -1312,25 +1316,62 @@ export interface UsageRow {
   note: string;
 }
 
-/** 出处：store.rows("search_requests")（真机 p9b/data/search_requests.json 17 键）。 */
+/** 出处：store.rows("research_questions")（D 的研究问题台账；行形状以 `schema.ResearchQuestion` 为准 —— 夹具不造这一行，行一级的正控见 `tests/test_d_self_written_tables_reach_the_evidence_face.py` 的 b）。 */
+export interface ResearchQuestionRow {
+  question_id: string;
+  question: string;
+  origin: string;
+  related_concept_ids: string[];
+  related_relation_ids: string[];
+  status: string;
+  priority: string;
+  evidence_lit_ids: string[];
+  waiting_request_ids: string[];
+  gap_reason: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+  kind: string;
+  contradiction_relation_ids: string[];
+  contradiction_rounds: number;
+  contradiction_verdict: string | null;
+  contradiction_request_ids: string[];
+  relation_chain: string[];
+  status_word: string;
+  lifecycle_state: string;
+  lifecycle_checked: boolean | null;
+}
+
+/** 出处：store.rows("search_requests")（D 提交的检索请求台账；行形状以 `schema.SearchRequest` 为准 —— 夹具不造这一行，行一级的正控见 `tests/test_d_self_written_tables_reach_the_evidence_face.py` 的 b）。 */
 export interface SearchRequestRow {
   request_id: string;
+  timestamp: string;
   topic: string;
   mode: string;
   content_description: string;
-  providers: string[];
   done: boolean;
-  outcome: string;
-  priority: string;
   submitted_by: string;
-  submit_note: string;
-  for_question_id: string;
-  claimed_by: string;
+  claimed_by: string | null;
   lease_until: string | null;
   attempts: number;
-  last_error: string;
   result_lit_ids: string[];
-  timestamp: string;
+  last_error: string | null;
+  outcome: string | null;
+  priority: string;
+  for_question_id: string | null;
+  submit_note: string;
+  providers: string[];
+  submitted_instance: string;
+  located: string;
+  located_reason: string;
+  located_pages: string;
+  located_quote: string;
+  closest_snippets: string[];
+  refutation: string;
+  refutation_reason: string;
+  status_word: string;
+  lifecycle_state: string;
+  lifecycle_checked: boolean | null;
 }
 
 /** 出处：roster_face() —— 当前工作区整棵名册树（`out/roster/<父编号>.jsonl` 与 `<父编号>-index.jsonl` 折叠出不落盘的名册项 + `data/tasks.json` 的状态/收件箱读数）。 */

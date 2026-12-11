@@ -603,6 +603,11 @@ export function Evidence() {
     ["秘书", ev.secretary.length, totalOf(ev, "secretary", ev.secretary.length)],
     ["报告", ev.analysis_reports.length,
       totalOf(ev, "analysis_reports", ev.analysis_reports.length)],
+    // 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：D 的两张自写表接进证据面。
+    ["研究问题", ev.research_questions.length,
+      totalOf(ev, "research_questions", ev.research_questions.length)],
+    ["检索请求", ev.search_requests.length,
+      totalOf(ev, "search_requests", ev.search_requests.length)],
   ]
     .filter(([, shown, total]) => Number(total) > Number(shown))
     .map(([name]) => String(name));
@@ -611,7 +616,7 @@ export function Evidence() {
     <>
       <Card
         title="证据链"
-        subtitle={`九栏 · 整面 tri=${ev.tri}`}
+        subtitle={`十一栏 · 整面 tri=${ev.tri}`}
         tone={isUnreadable(ev.tri) ? "problem" : "plain"}
         right={<TriState tri={ev.tri} label="证据面" reason={ev.reason} />}
       >
@@ -1103,6 +1108,82 @@ export function Evidence() {
               },
               { key: "created_by", title: "产出者", render: (r) => cell(r.created_by) },
               { key: "created_at", title: "时间", render: (r) => cell(r.created_at) },
+            ]}
+          />
+        )}
+      </Card>
+
+      <Card
+        title="研究问题（D 的自写台账）"
+        subtitle={`${ev.research_questions.length} 条`}
+        right={<TriState tri={ev.research_questions_tri} label="research_questions" />}
+      >
+        <PartialRows note={rowsNote(ev, "research_questions", ev.research_questions.length)} />
+        <div class="readings">
+          D 的研究问题台账（<span class="mono">research_questions</span>）：从零做研究的第一步是
+          把「要研究什么」立成一行可追踪的问题，这一栏读的就是那些行本身 —— 问题号 / 题面 /
+          状态 / 类别 / 还在于哪几条检索请求 / 缺口理由。收工门那一格
+          （<span class="mono">research_question_rows</span>）只数行数，答不了「停在哪个状态、
+          在等哪条请求」；这两件事在这一栏里各有自己的格子，且与收工门同源
+          （同一处 <span class="mono">store.rows("research_questions")</span>）。
+        </div>
+        {isUnreadable(ev.research_questions_tri) ? (
+          <span class="empty">这一栏没查成（不是"0 条"）。</span>
+        ) : ev.research_questions_tri === "not_applicable" ? (
+          <span class="empty">还没有这张表（这个工作区里 D 一次都没立过题） —— 不是"读到了、里面是 0 行"。</span>
+        ) : (
+          <PagedTable
+            rows={ev.research_questions}
+            empty="0 条研究问题（读到了，里面是空的）。"
+            columns={[
+              { key: "question_id", title: "问题号", render: (r) => cell(r.question_id) },
+              { key: "question", title: "问题" },
+              { key: "status_word", title: "状态", render: (r) => statusCell(r) },
+              { key: "kind", title: "类别", render: (r) => cell(r.kind) },
+              { key: "priority", title: "优先级", render: (r) => cell(r.priority) },
+              { key: "waiting_request_ids", title: "在等", render: (r) => cell(r.waiting_request_ids) },
+              { key: "gap_reason", title: "缺口理由", render: (r) => cell(r.gap_reason) },
+              { key: "created_at", title: "时间", render: (r) => cell(r.created_at) },
+            ]}
+          />
+        )}
+      </Card>
+
+      <Card
+        title="检索请求（D 提交的队列）"
+        subtitle={`${ev.search_requests.length} 条`}
+        right={<TriState tri={ev.search_requests_tri} label="search_requests" />}
+      >
+        <PartialRows note={rowsNote(ev, "search_requests", ev.search_requests.length)} />
+        <div class="readings">
+          D 提交的检索请求台账（<span class="mono">search_requests</span>）：D 的 <span class="mono">submit_gaps</span>
+          把缺口写成这里的行，A 领走跑完再写回终局。这一栏读的是「提交了什么 / 做没做 /
+          终局是哪一档 / 试了几次 / 取回了哪些文献 / 定位与反证三档」。收工门那两格
+          （<span class="mono">retrieval_attempts</span> 与 <span class="mono">unfinished_request_rows</span>）
+          各数一个子集（做过的 / 没做的），「一共提交了几条」只有这一栏给 ——
+          两处读的是同一份 <span class="mono">store.rows("search_requests")</span>。
+        </div>
+        {isUnreadable(ev.search_requests_tri) ? (
+          <span class="empty">这一栏没查成（不是"0 条"）。</span>
+        ) : ev.search_requests_tri === "not_applicable" ? (
+          <span class="empty">还没有这张表（这个工作区里一条检索请求都没提交过） —— 不是"读到了、里面是 0 行"。</span>
+        ) : (
+          <PagedTable
+            rows={ev.search_requests}
+            empty="0 条检索请求（读到了，里面是空的）。"
+            columns={[
+              { key: "request_id", title: "请求号", render: (r) => cell(r.request_id) },
+              { key: "topic", title: "题面" },
+              { key: "mode", title: "方法", render: (r) => cell(r.mode) },
+              { key: "done", title: "做完了", render: (r) => cell(r.done) },
+              { key: "outcome", title: "终局", render: (r) => cell(r.outcome) },
+              { key: "attempts", title: "试了几次", render: (r) => cell(r.attempts) },
+              { key: "for_question_id", title: "为哪个问题", render: (r) => cell(r.for_question_id) },
+              { key: "submitted_by", title: "提交者", render: (r) => cell(r.submitted_by) },
+              { key: "result_lit_ids", title: "取回文献", render: (r) => cell(r.result_lit_ids) },
+              { key: "located", title: "定位", render: (r) => cell(r.located) },
+              { key: "refutation", title: "反证", render: (r) => cell(r.refutation) },
+              { key: "timestamp", title: "提交时间", render: (r) => cell(r.timestamp) },
             ]}
           />
         )}
