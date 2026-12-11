@@ -404,7 +404,9 @@ def _revert_to_status_is_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     from agentflow.conductor import TERMINAL_STATUSES, Conductor
 
-    def _before(self, tid, raw):  # noqa: ANN001 - 与真方法同签名
+    def _before(self, tid, raw, *, run_started_at: str = ""):  # noqa: ANN001 - 与真方法同签名
+        # 真方法 2026-12-11 加了 `run_started_at`（同号多趟）：改前那一版不认趟，
+        # 这里收下就丢 —— 反真空要的是"改前的映射"，不是"改前的形参表"。
         if isinstance(raw, dict):
             status = str(raw.get("status") or "done")
             if status not in TERMINAL_STATUSES:

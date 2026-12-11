@@ -442,7 +442,10 @@ def test_e15_3_the_probe_does_not_write_into_the_store(tmp_path):
     assert was[tid].get("called_by") == "D" or was[tid].get("called_by"), was[tid]
     #: 收尾时允许变的字段（其余字段一律不许动 —— 那是"这一行只被收尾，没有被改写"）
     finish_only = {"status", "outcome", "ended_at", "detail", "error", "tokens", "usd",
-                   "refusal_reason", "artifacts", "inputs"}
+                   "refusal_reason", "artifacts", "inputs",
+                   # 2026-12-11 同号多趟：`TaskRow.runs` 是收尾那一刻追加的"这一趟"那一段
+                   # （`taskrow` 声明面、`conductor.finish` 落笔）⇒ 它属于终局字段。
+                   "runs"}
     for key, row in was.items():
         if key == tid:
             drift = {k for k in set(row) | set(now[key])
