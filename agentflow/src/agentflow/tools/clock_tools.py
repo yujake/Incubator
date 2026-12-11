@@ -779,11 +779,59 @@ def _deliver_due(timer: C.Timer) -> dict[str, Any]:
     if store is None:
         raise C.DueDeferred(
             f"工作区 {workspace} 没有绑定 store => 到点项写不进台账（计时器保持 pending）")
+    box = _conductor_for(store, binding.get("conductor"))
+    # ---- 收件人已经不在 / 已销号 ⇒ 到点按 `target_closed` 收口（2026-12-11 审计 §5-7）----
+    #
+    # 现场：`task:` 计时器等的是别人（通常是父等子），到点这一拍要投给持有这条表的人
+    # （`timer.task_id`）。改前 `_deferred_to_its_owner` 一律把 `task:` 表留给收件人
+    # 自己那一拍；收件人的进程没了 / 行已被收成终态 / 已销号时，那一拍永远不会来，
+    # 表就永久 pending（读侧"等子"的读数永不到点）。判据只看"收件人那一行还在不在、
+    # 是不是已经收口"（`target_state` 的 closed 含"台账里已经没有这一行"），
+    # 以及销号名单（`retired_verdict` 的 retired）。两档都按 `target_closed` 处置：
+    # 不开板项、不记唤醒标记（没人被叫醒就不许记），计时器照常 fired。
+    #
+    # 这一段必须排在 `_recipient` 之前：收件人的行已经不在时，`_recipient` 会抛
+    # `ClockNotFound`，旧的兜底会把它折成 `DueDeferred`（表永久 pending）——
+    # 那正是"收件人已死 ⇒ 永远不到点"的现场。
+    #
+    # 三态：读不成（unjudgeable / unknown）不据此拒 —— 没查成不等于收件人死了。
+    #
+    # 只对"等的是另一个人"的 `task:` 表用 closed 这一档判死（`wait_for=task:<号>` 且
+    # 号不是收件人自己）：时间类 / 闹钟 / 兜底表是"叫醒一个已静默的号"，收件人
+    # 那一行已经是终态正是它们存在的理由（D1 b2 的合法唤醒）。把那一档也判死
+    # 会把"静默的唤醒就是接到消息"整条正路掐掉。
+    waits_for_other = False
+    wait_text = str(timer.wait_for_resolved or timer.wait_for or "")
+    if wait_text.startswith("task:"):
+        waits_for_other = wait_text[5:].strip() != str(timer.task_id or "")
+    recipient_state = ""
+    recipient_why = ""
+    if str(timer.task_id or ""):
+        try:
+            recipient_state, _ref, recipient_why = C.target_state(
+                workspace, "task", str(timer.task_id or ""))
+        except Exception as exc:  # noqa: BLE001 —— 判不成不据此拒（票要投）
+            recipient_state = "unjudgeable"
+            recipient_why = f"收件人状态没查成（{type(exc).__name__}: {exc}）"
+    recipient_retired = ""
+    if box is not None and str(timer.task_id or ""):
+        look_retired = getattr(box, "retired_verdict", None)
+        if callable(look_retired):
+            try:
+                recipient_retired = str(look_retired(timer.task_id) or "")
+            except Exception:  # noqa: BLE001 —— 判不成按 unknown 处置（不据此拒）
+                recipient_retired = "unknown"
+    if (waits_for_other and recipient_state == "closed") or recipient_retired == "retired":
+        why = recipient_why or (f"{timer.task_id} 已销号 ⇒ 彻底没有了"
+                                if recipient_retired == "retired" else "")
+        return {"mailbox_item_id": "", "wake_id": "", "triggered_by": "target_closed",
+                "note": (f"target_closed：收件人 {timer.task_id} 已不存在/已收口"
+                         f"（{why or '台账里没有这一行或已是终态'}）⇒ 到点这一条不投件"
+                         "（不开板项、不记唤醒）")}
     try:
         recipient = _recipient(store, timer.task_id)
     except C.ClockError as exc:
         raise C.DueDeferred(f"到点收件人解析不了：{exc}") from None
-    box = _conductor_for(store, binding.get("conductor"))
     # ---- 过期计时器指向已终态顶趟 ⇒ 不投件（D1，2026-12-10 真机 t-000001）
     #
     # 判据不在这里：`Conductor.resume_refusal` 一处判"终态顶趟 + 同角色已有顶趟在跑"。

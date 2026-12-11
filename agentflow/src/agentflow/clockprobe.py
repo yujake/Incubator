@@ -35,6 +35,7 @@ from __future__ import annotations
 
 from .clockrun import (  # noqa: F401 — 这些名字由 clockrun 定义
     _resolve_root,
+    is_lifeline,
 )
 
 #: "等谁"的读口。工具层在装配期把"台账/名册里这个东西收口了没有"接上。
@@ -97,3 +98,51 @@ def _judge_target(got: Mapping[str, Any], kind: str, ref: str) -> tuple[str, str
     if got.get("closed"):
         return ("closed", resolved, why or "它收口了")
     return ("open", resolved, why or "它还在跑")
+
+
+def deferred_to_its_owner(timer: Any) -> str:
+    """这条到点项该不该留给收件人自己投？返回理由（空串 = 现在就投）。
+
+    ## 谁的谁投（REHEARSAL-FLAKE，2026-11-26）
+
+    `fire_due(workspace)` 按工作区扫全部待发计时器、不区分收件人；每个代理的循环都在推
+    它，于是"父在等子、子代理的步进点替父把到点项推响"被当成设计优点。但投递是一笔写：
+    它落一条 `expects="ack"` 的 notice 板项 + 一条唤醒标记。收件人那一拍如果已经走过了
+    `_take_wakes`，这笔投递就落在它这一拍之外 —— 而它随口就是 `final`：板项停在
+    `queued`，收件人的号已收工，再也没有任何一拍会渲染它。
+
+    只认 `wait_for` 解析后是 `task:<号>` 的那一档（派活时 `arm_child_waiter` 起的那条）；
+    时间类 / 闹钟 / 程序句柄没有这个问题。进程里读不到"正在推时钟的是谁" ⇒ 照旧投
+    （三态不许折成"都不投"）。读到的推钟者就是收件人 ⇒ 投。
+
+    ## 收件人已经不在/已收口（2026-12-11 审计 §5-7）
+
+    改前这一支对 `task:` 计时器一律推迟给收件人；而收件人（等待的父）进程没了、行已被
+    收成终态，就再也没有"它自己那一拍" —— 别的循环推时钟只会继续 deferred，pending
+    永久挂着（`_prune_terminal` 只清终态），"等子"读数永不到点。这里只判"收件人那一行
+    还在不在、是不是已经收口"：closed（`_judge_target` 的 closed 含"台账里已经没有这
+    一行"）⇒ 不推迟，交给 `clock_tools._deliver_due` 按 `target_closed` 收口（它还会再
+    核已销号）。读不成（unjudgeable）照旧推迟 —— "没查成"不许折成"它死了"。
+    """
+    if is_lifeline(timer):
+        return ""
+    wait = str(timer.wait_for_resolved or timer.wait_for or "")
+    if not wait.startswith("task:"):
+        return ""
+    recipient = str(timer.task_id or "")
+    if not recipient:
+        return ""
+    try:
+        # 惰性 import：conductor 在导入期会拉 clock，模块头写死会成环。
+        from .conductor import current_task_id
+        caller = str(current_task_id() or "")
+    except Exception:  # noqa: BLE001 —— 读不到推钟者不是"没有推钟者"
+        return ""
+    if not caller or caller == recipient:
+        return ""
+    recipient_state, _ref, _why = _judge_target(
+        _probe_read(timer.workspace, "task", recipient), "task", recipient)
+    if recipient_state == "closed":
+        return ""
+    return (f"这条计时器等的是 {recipient} 的活；投递留给它自己那一拍"
+            f"（{caller} 只是替它推了时钟）")

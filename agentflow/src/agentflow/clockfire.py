@@ -351,25 +351,16 @@ def _probe_targets(timers: Iterable[Timer]) -> dict[str, tuple[str, str, str]]:
 #: 被挡下的一律 `DueDeferred`：计时器保持 pending，由收件人自己的下一次 `_pump_clock` 投
 #: —— 那一拍紧跟着 `_take_wakes`，投与消费在同一段里，板项不会停在 `queued`。
 def _deferred_to_its_owner(timer: Timer) -> str:
-    """这条到点项该不该留给收件人自己投？返回理由（空串 = 现在就投）。"""
-    if is_lifeline(timer):
-        return ""
-    wait = str(timer.wait_for_resolved or timer.wait_for or "")
-    if not wait.startswith("task:"):
-        return ""
-    recipient = str(timer.task_id or "")
-    if not recipient:
-        return ""
-    try:
-        # 惰性 import：conductor 在导入期会拉 clock，模块头写死会成环。
-        from .conductor import current_task_id
-        caller = str(current_task_id() or "")
-    except Exception:  # noqa: BLE001 —— 读不到推钟者不是"没有推钟者"
-        return ""
-    if not caller or caller == recipient:
-        return ""
-    return (f"这条计时器等的是 {recipient} 的活；投递留给它自己那一拍"
-            f"（{caller} 只是替它推了时钟）")
+    """这条到点项该不该留给收件人自己投？返回理由（空串 = 现在就投）。
+
+    判据本体在 `clockprobe.deferred_to_its_owner`（本模块只留名字与调用点：
+    `clockfire.py` 是 800 行软基线的顶格文件，判据搬去探针那一层，再在这里加一份
+    实现就会让这一刀把文件抬过线）。搬的是字节：判据、注释与两个返回串逐字未动，
+    另加"收件人已不在/已收口 ⇒ 不推迟"那一档（2026-12-11 审计 §5-7）。
+    """
+    from .clockprobe import deferred_to_its_owner
+
+    return deferred_to_its_owner(timer)
 
 
 def _deliver_one(bucket: TimerBook, timer: Timer, reason: str, why: str,
