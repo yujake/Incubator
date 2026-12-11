@@ -3382,7 +3382,8 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
 #: H 的 `review` / `review_report` 不在这张表里：它们有 `_SHORT_NAME_TOOL_ALIASES`
 #: 与后缀唯一匹配两条别名正路（`review` ⇒ `review.review_document`、
 #: `review_report` ⇒ `review.report`），不需要一条"走 M 派活"的出口。
-#: 没有直路可走的动作，在「本回合还没结束」时怎么把这件事请 M 派下去。
+
+#: 没有直路可走的动作，在「本回合还没结束」时怎么把这件事请 M 派下去（`MID_RUN_UP_CHANNEL`）。
 #:
 #: 2026-12-11（审计 `temp/audit-de/REPORT.md` 的 §三④-2）：出口只写了「把这一句交给 M
 #: 照抄」，而 M 的派活发生在「本回合结束之后」（`conductor.summon` 是 M 那一趟的事）——
@@ -3390,10 +3391,11 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
 #: `message` 形状把需求发进 M 的收件箱，然后继续这一趟。
 #:
 #: 名字必须是「工具面上真有的那一份」：mid-run 上行是循环形状 `message`（原生函数面上
-#: 的广告名是 `framework_message`，见 `llmseam.META_FUNCTIONS`），不是某件叫
-#: `conductor.message` 的工具 —— 后者全仓不存在（`git grep` 0 命中），把它写进拒信
-#: 就是让模型去调一个不存在的工具、白走一步（本仓口径：出口里点名的直路必须是真的
-#: 工具，判据 `tests/test_unmatched_action_exits.py::test_e_...`）。
+#: 的广告名是 `framework_message`，见 `llmseam.META_FUNCTIONS`），不是任何一件以
+#: `conductor.` 开头、末段叫 message 的工具（本仓没有这一件：除这一句注释外，全仓
+#: 已跟踪文件里没有那种写法）—— 把它写进拒信就是让模型去调一个不存在的工具、
+#: 白走一步（本仓口径：出口里点名的直路必须是真的工具，判据
+#: `tests/test_unmatched_action_exits.py::test_e_...`）。
 #:
 #: 同时点名 `conductor.escalate` 是终态：它把判断交回父，这一趟就此以
 #: `stop_reason=escalated` 收工（退出码 5），不是 mid-run 通道。
