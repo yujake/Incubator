@@ -4072,9 +4072,11 @@ def _l_skills() -> tuple[Skill, ...]:
   与 `exit_code`（真实退出码，没跑成时它是 `null`，绝不用 0 冒充跑过）；
 - `failed`：检查器说了不通过（`compile_error` / `uses_sorry` / `extra_axioms` /
   `decl_mismatch`）。这是**有用**的信息，原话照抄，别改写；
-- `unknown`：**没查成** —— 开关关着（`lean_selfcheck_off`）、自检不过
-  （`lean_selfcheck_unusable`）、没有检查器、超时、缺库。它既不是通过、也不是
-  "命题可疑"：把原因写清，然后收手（同一条失败别重试第二遍）。
+- `unknown`：**没查成** —— 自检不过（`lean_selfcheck_unusable`：找不到检查器、
+  版本不符、正样例不过）、自检本身没查成（`lean_selfcheck_unknown`：超时、缺库、
+  自检自己崩了）。它既不是通过、也不是"命题可疑"：把原因写清，然后收手（同一条
+  失败别重试第二遍）。`lean_selfcheck_off` 不进这一档：开关关着时 L 这一岗不存在
+  （不渲染、不装配），产品路径走不到它。
 
 ## 登记：跑出 `verified` 之后用 `L.record` 落一行 `method="formal"`
 

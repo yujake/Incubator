@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p375"
+PROMPT_VERSION = "p376"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -4139,6 +4139,57 @@ def _local_material_key(text: str) -> str:
     return library_name_of(strip_landing_hash(Path(str(text or "")).name)).casefold()
 
 
+#: E 的程序清单最多列几份（最新的在前）。名单只服务「开工前看见最近落下的那份」，
+#: 全量看 `fs.list(path="code/exp")`。
+_EXPERIMENT_PROGRAMS_LIMIT = 10
+
+
+def _experiment_programs(root: str,
+                         limit: int = _EXPERIMENT_PROGRAMS_LIMIT) -> str:
+    """E 的程序目录（`code/exp/`）里最近改动的几份：文件名 + 字节数 + 总数。
+
+    三态，与 `_pending_local_materials` 同一条口径：
+    - 目录不存在 ⇒ 空串（合法初态，不写「0 份」）；
+    - 目录在但列不出来（OSError）⇒ 一句「没查成」，不折成 0 份；
+    - 目录在、是空的 ⇒ 空串。
+
+    为什么按修改时间而不是按名字：真机里程序是 `exp-000001.py` 这样的六位号，
+    按名字取前几份会让模型看不到最新落下的那一份，而"这一趟该跑的那份"通常正是它
+    （同一条口径见 `pathhints` 的目录提示）。
+    """
+    from .programpaths import EXP_DIR
+
+    folder = Path(root) / EXP_DIR
+    if not folder.is_dir():
+        return ""
+    try:
+        entries = [p for p in folder.iterdir() if p.is_file()]
+    except OSError:
+        return (f"- **程序目录**：`{EXP_DIR}/` 列不出来 —— 这一条没查成"
+                "（不是「没有程序」）。")
+    if not entries:
+        return ""
+
+    def _stamp(entry: Path) -> float:
+        try:
+            return entry.stat().st_mtime
+        except OSError:
+            return float("-inf")
+
+    def _size(entry: Path) -> str:
+        try:
+            return f"{entry.stat().st_size:,}"
+        except OSError:
+            return "?"
+
+    entries.sort(key=lambda p: (-_stamp(p), p.name.casefold()))
+    shown = "、".join(
+        f"`{p.name}`（{_size(p)} 字节）" for p in entries[:limit])
+    more = "…" if len(entries) > limit else ""
+    return (f"- **程序目录**：`{EXP_DIR}/` 下共 {len(entries)} 份，"
+            f"按修改时间从新到旧：{shown}{more}")
+
+
 def _pending_local_materials(root: str, role: str = "") -> str:
     """工作区里"盘上有、但还没登记进 literature"的本地材料（一行；没有或读不到 ⇒ 空串）。
 
@@ -4167,6 +4218,11 @@ def _pending_local_materials(root: str, role: str = "") -> str:
     if not root:
         return ""
     base = Path(root)
+    # 程序目录的清单只给 E：这一段是所有角色共用的（A/M 也读它），E 的程序目录
+    # 对别的角色是噪声（它们调不到 `verify.run_experiment`，列出来只会挤占它们的
+    # 可见面）。清单本身不点工具名，所以它不违反「只点名自己的工具面」那条判据。
+    programs = _experiment_programs(root) if str(role or "") == "E" else ""
+    programs_tail = ("\n" + programs) if programs else ""
     # 先看三个目录各有什么。目录不存在 ⇒ 这一条不写（scan 里没有它）。
     # `reference/` 是用户输入区与种子投放落点（`seedinject.SEED_SUBDIR`）；`library/`
     # 是已登记书架（判收之后才该有文件），两者分开报，读者才分得清"待判收"与"已入库"。
@@ -4186,16 +4242,16 @@ def _pending_local_materials(root: str, role: str = "") -> str:
         except OSError:
             list_failed.append(name)
     if not scan and not list_failed:
-        return ""
+        return programs
     known: set[str] = set()
     try:
         import json as _json
         payload = _json.loads((base / "data" / "literature.json").read_text(encoding="utf-8"))
     except FileNotFoundError:
         # 台账不在盘上不是"表里 0 行"：这一段沉默（与改前同一条口径）。
-        return ""
+        return programs
     except Exception:                     # noqa: BLE001 - 台账在、但读不出来 ⇒ 没查成
-        return _local_materials_not_checked(scan, list_failed)
+        return _local_materials_not_checked(scan, list_failed) + programs_tail
     if isinstance(payload, dict):
         rows = payload.get("rows")
     elif isinstance(payload, list):
@@ -4203,11 +4259,11 @@ def _pending_local_materials(root: str, role: str = "") -> str:
     else:
         rows = None
     if not isinstance(rows, list):
-        return _local_materials_not_checked(scan, list_failed)
+        return _local_materials_not_checked(scan, list_failed) + programs_tail
     for row in rows:
         if not isinstance(row, dict):
             # 一行不是对象 = 这张表读不出可信读数，不拿剩下的行凑一个数字。
-            return _local_materials_not_checked(scan, list_failed)
+            return _local_materials_not_checked(scan, list_failed) + programs_tail
         for key in ("path", "title"):
             val = str(row.get(key) or "").strip()
             if val:
@@ -4244,7 +4300,7 @@ def _pending_local_materials(root: str, role: str = "") -> str:
         parts.append(f"`RELIABLE-REFERENCES.json` 没查成（{decl_problem}）—— "
                      "在它修好之前按「一份都没声明」处理（fail-closed）")
     if not parts:
-        return ""
+        return programs
     head = "- **未收编的本地材料**：" + "；".join(parts) + "。\n"
     # 判收链上那几件工具只有 A 拿得到（`lit.*` / `search.ingest_local`）。给别的角色
     # 抄一遍工具名，等于在它们的提示词里点名它们调不到的工具（判据
@@ -4266,7 +4322,7 @@ def _pending_local_materials(root: str, role: str = "") -> str:
         chain = ("- 未入编的必须先走判收链（由 A 负责：发现 → 建候选 → 抽读 → 判收 → "
                  "提交），不许当已入库（`data/literature.json` 里没有行不等于判收过了）；"
                  "拿非 dry 档整目录登记会跳过判收、不算收编。")
-    return head + chain + declared_note
+    return head + chain + declared_note + programs_tail
 #: 只读判据：提示词里那几句口径必须与代码里的常量 / 词表对得上（对不上就返回一句人话）。
 #:
 #: 为什么要有它：这一段族的缺陷形态是"提示词写了一个代码里不成立的机制"，而两边的

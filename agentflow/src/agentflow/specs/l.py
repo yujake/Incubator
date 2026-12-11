@@ -77,10 +77,13 @@ L 的产出是三样：盘上的 `.lean`、检查器原话、以及 `record` 落
 `formalize` 的 `claim` 是一段自由文本，于是"它形式化的到底是不是 B 登记的那一条"
 需要机器判据（`check_formal` 不涉及这一点）：
 
-1. 参数多一格 `statement_id`（被形式化的那一条在 `statements` 表里的编号）。它是
-   可选而不是必填 —— 工具面 `formal.formalize` 还不收它，声明成必填会让每一次真实
-   调用都缺一格。不给编号时的唯一合法来源是"claim 与台账某一行正文逐字相同且唯一"
-   （实现在 `agent_l/formalize.py`，读数里 `statement_source` 说明这一趟用的是哪一条来源）；
+1. 参数多一格 `statement_id`（被形式化的那一条在 `statements` 表里的编号）。它仍是
+   可选而不是必填（不写进 `required`）—— 工具面 `formal.formalize` 今天也收这一格，
+   给了就按它读正文与 proof_text（不存在 / 没有正文 ⇒ 受控拒绝）；不给编号时，唯一
+   合法来源是"claim 与台账某一行正文逐字相同且唯一"。两种来源都记进读数的
+   `statement_source`（实现在 `agent_l/formalize.py`），说明这一趟用的是哪一条来源；
+   有证明号时用 `proof_no` 指出验的是哪一份，`record` 按 `statement_id` + `proof_no`
+   这一对绑到 `formal` 那一行；
 2. 摘要里写进"源码怎么标落点"的约定（`-- step <k>` / `-- assume <文本>`）：那是
    模型唯一看得见这条约定的地方（提示词只列必填参数，见
    `agent_prompts._params_hint`），所以它必须随动作声明一起走；
@@ -140,11 +143,12 @@ ACTIONS: tuple[ActionSpec, ...] = (
         # 的 `checker_name` 是同一个理由，那边逐字登记过）。L 从一开始就叫
         # `declaration_name`，于是动作面与工具面没有"名字对不上"的接缝要登记。
         #
-        # `statement_id` 是动作面独有的一格（把"忠实复述 B 的证明链路"从文字义务
-        # 变成机器读数）：它今天只在动作面上有，工具面 `formal.formalize` 还没收它，
-        # 所以它按"动作面独有参数"登记在
-        # `capabilities._KNOWN_ACTION_ONLY_PARAMS`（导入期第 [9] 条要求有出处）。
-        # 不写进 `required`：工具面还没有它，声明成必填会让每一次真实调用都缺一格。
+        # `statement_id` 是动作面与工具面同名同类型的一格（把"忠实复述 B 的证明链路"
+        # 从文字义务变成机器读数）：工具面 `formal.formalize` 已收它（同名同类型，
+        # 两层对账逐名比），所以它不在 `capabilities._KNOWN_ACTION_ONLY_PARAMS` 里
+        # （那一档只登记"动作面独有"的参数）。
+        # 仍不写进 `required`：不给编号时"claim 与台账正文逐字相同且唯一"那条来源
+        # 仍然合法，声明成必填会把那条路关掉。
         _obj({"claim": _S, "source": _S, "declaration_name": _S, "statement_id": _S,
               # 路径两格：`proof_no` 是这一趟验的第几份证明（1 = canonical，2 起在同行的
               # `proofs` 清单里）；`path_source` 记「这个号是谁选的」（B 指定 / 照 C 的建议 /
