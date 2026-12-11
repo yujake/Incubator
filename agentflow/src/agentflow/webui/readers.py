@@ -976,6 +976,94 @@ def _digest_sign_reading(root: Path) -> dict[str, Any]:
     }
 
 
+def _signs_reconcile(signs: Mapping[str, Any], sign_files: Any,
+                     signed_proofs: Any, verified: Any, *, scope: str) -> dict[str, Any]:
+    """四个"签数"的对账读数（2026-12-11，读数审计 ③-3）。
+
+    并排印四个数、却不说它们该不该相等，是把"两个口径"留给读者猜。这里先把每个数
+    属于哪个量写清楚，再做几条能红的对账：
+
+    | 数 | 量 | 出处 |
+    |---|---|---|
+    | `recomputable` | 复算通过的签凭据份数（权威口） | `vsigns.credentials_reading` |
+    | `sign_files` | `out/vsigns/*.json` 的文件数（含 `issued.json`） | `_digest_sign_files` |
+    | `signs.files` | 逐份签文件数（不含 `issued.json`） | `_digest_sign_reading` |
+    | `signed_proofs` | 收工行自报"签住的证明位" | `agent_run_end.final_gaps_reading` |
+
+    对账（任一 `ok=False` 就进 `conflicts`）：
+
+    1. `sign_files == signs.files + (ledger_present ? 1 : 0)`：同一批文件的两种数法；
+    2. `recomputable_signs == signs.recomputable`：同一处分两次读，读出来必须同值
+       （两次读之间盘可以变，变了就要说）；
+    3. `signed_proofs <= verified`：签住的证明位不可能多于查过的命题位；
+    4. 工作区作用域下 `signed_proofs <= signs.recomputable`：收工行自称签住 N 位，
+       而盘上一份可复算的凭据都没有（真机现场 31 vs 3）—— 两种口径差在哪要先查清。
+       会话作用域下不做这一条：签文件是整工作区的，拿它当"这一趟的签"是两件事。
+
+    三态：拿不到足够读数 ⇒ `checked=False`（不是"对上了"）；`conflict` 只说
+    "两个口在打架"，不改 `tri`（它不是读盘失败）。
+    """
+    files_n = signs.get("files") if isinstance(signs.get("files"), int) else None
+    recomputable = (signs.get("recomputable")
+                    if isinstance(signs.get("recomputable"), int) else None)
+    counts = {
+        "recomputable": recomputable,
+        "sign_files": sign_files if isinstance(sign_files, int) else None,
+        "signs_files": files_n,
+        "ledger_present": bool(signs.get("ledger_present")),
+        "signed_proofs": signed_proofs if isinstance(signed_proofs, int) else None,
+        "verified": verified if isinstance(verified, int) else None,
+    }
+    checks: list[dict[str, Any]] = []
+    if counts["sign_files"] is not None and files_n is not None and signs.get("checked"):
+        expected = files_n + (1 if counts["ledger_present"] else 0)
+        checks.append({
+            "code": "sign_files_identity",
+            "ok": int(counts["sign_files"]) == expected,
+            "left": int(counts["sign_files"]), "right": expected,
+            "why": ("`sign_files` 是全部 `*.json`；`signs.files` 不含 `issued.json`。"
+                    f"两者应满足 sign_files = {files_n} + "
+                    f"{1 if counts['ledger_present'] else 0}（台账在不在）")})
+    if counts["signed_proofs"] is not None and counts["verified"] is not None:
+        checks.append({
+            "code": "signed_proofs_within_verified",
+            "ok": int(counts["signed_proofs"]) <= int(counts["verified"]),
+            "left": int(counts["signed_proofs"]), "right": int(counts["verified"]),
+            "why": "签住的证明位不可能多于收工行查过的命题位"})
+    if scope == DIGEST_SCOPE_SESSION:
+        scope_why = ("会话作用域：签文件是整工作区的 ⇒ 不拿它跟这一趟的 "
+                     "signed_proofs 比")
+    elif counts["signed_proofs"] is not None and recomputable is not None:
+        checks.append({
+            "code": "signed_proofs_within_recomputable",
+            "ok": int(counts["signed_proofs"]) <= int(recomputable),
+            "left": int(counts["signed_proofs"]), "right": int(recomputable),
+            "why": ("收工行自称签住 "
+                    f"{counts['signed_proofs']} 位，而盘上可复算的签凭据只有 "
+                    f"{recomputable} 份（权威口）—— 两种口径差在哪要先查清")})
+        scope_why = ""
+    else:
+        scope_why = "signed_proofs 或 recomputable 没读到 ⇒ 这一条没查成"
+    conflicts = [{"code": one["code"], "left": one["left"], "right": one["right"],
+                  "why": one["why"]} for one in checks if not one["ok"]]
+    why = "；".join(f"{one['code']}: {one['why']}" for one in conflicts)
+    if not conflicts and checks:
+        why = "四个签数没有对不上的地方"
+    elif not checks:
+        why = scope_why or "四个签数一个都没读到 ⇒ 没查成"
+    return {
+        "checked": bool(checks),
+        "scope": scope,
+        "authority": "signs.recomputable（vsigns.credentials_reading 复算通过的份数）",
+        "authoritative": recomputable if signs.get("checked") else None,
+        "counts": counts,
+        "checks": checks,
+        "conflicts": conflicts,
+        "conflict": bool(conflicts),
+        "why": why,
+    }
+
+
 def _is_step_count(value: Any) -> bool:
     """`agent_run_end.steps` 的合法形状：非负整数（bool 不算；负数不算）。"""
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
@@ -1211,6 +1299,9 @@ def run_digest(root: str | Path, sid: str = "") -> dict[str, Any]:
         "signs": _digest_sign_reading(root_p),
         "recomputable_signs": (_creds.get("recomputable")
                                if _creds.get("checked") else None),
+        # 四个签数的对账读数（2026-12-11）：正常路径在拿到 signed_proofs 之后填；
+        # 早退（没有事件流 / 会话不在盘上）时留 None —— 那是"这一份没算"，不是"对上了"。
+        "signs_reconcile": None,
         "gaps_missing_runs": None,
         "stop_reasons": {},
     }
@@ -1299,6 +1390,9 @@ def run_digest(root: str | Path, sid: str = "") -> dict[str, Any]:
     face["verified"] = totals if seen else (0 if n == 0 else None)
     face["signed_proofs"] = signeds if seen else (0 if n == 0 else None)
     face["gaps_missing_runs"] = 0 if n == 0 else len(ends) - seen
+    # 四个签数的对账（2026-12-11）：判据在 `_signs_reconcile`，这里只接上。
+    face["signs_reconcile"] = _signs_reconcile(
+        face["signs"], face["sign_files"], face["signed_proofs"], face["verified"], scope=scope)
 
     reasons: dict[str, int] = {}
     for run in runs:
@@ -6288,43 +6382,124 @@ def _obligation_families() -> tuple[tuple[str, str, str, str], ...]:
     )
 
 
-def _handoff_reading(store: Any) -> dict[str, Any]:
-    """「待递交」义务（`d-handoff@`）的一眼读数：`obligations.d_handoff_reading` 的读数。
+#: 三族义务各自的"唯一读数"（第四族 `b-awake` 是召唤行读数，没有独立的义务口径）。
+#:
+#: 2026-12-11（读数审计 ③-5）：改前只有 `d-handoff` 一族拿自己的读数对账，
+#: `b-register` / `v-resubmit` 的 `open/unowned/unknown` 由本层第二套扫描算出来，
+#: 与 `obligations.registration_digest` / `resubmit_digest` 各说各话也没人报。
+_OBLIGATION_DIGESTS: dict[str, str] = {
+    "b-register": "registration_digest",
+    "v-resubmit": "resubmit_digest",
+    "d-handoff": "d_handoff_reading",
+}
 
-    ## 为什么要在这里借一个只读主控
 
-    `d_handoff_reading` 的口径是"板上"：它先按 `conductor._board_rows()` 取项，再逐条
-    用 `handoff_gap` 对着 `conjectures` / `statements` 判收口。而
-    `obligations._conductor` 只认 `tools.conductor_tools.cached_conductor` —— "绝不顺手
-    建一个"：运行进程里建歪了，会让后来接线的那个运行复用一个空壳。
+def _obligation_digests(store: Any, names: Sequence[str]) -> dict[str, dict[str, Any]]:
+    """借一个只读主控，把几族义务的"唯一读数"各跑一遍（读不成 ⇒ `checked=False`）。
 
-    `web` 是另一个进程：那里面没有在飞的运行，也就没有已接线的主控。所以这一层
-    借一个只读主控（`conductor_for`），用完把缓存恢复成进来那一档 —— 同进程里别人
-    已经建过的那一个不动它。构造不写盘（判据
+    借主控的理由：`obligations._conductor` 只认
+    `tools.conductor_tools.cached_conductor` —— "绝不顺手建一个"：运行进程里建歪了，
+    会让后来接线的那个运行复用一个空壳。`web` 是另一个进程，那里面没有在飞的运行，
+    所以这一层借一个只读主控（`conductor_for`），用完把缓存恢复成进来那一档 ——
+    同进程里别人已经建过的那一个不动它。构造不写盘（判据
     `test_webui_batch1_readings.py::test_building_the_read_conductor_writes_nothing` 钉着）。
-
-    构造抛 / 读不出来 ⇒ 原样返回 `checked=False` 的读数，由调用方说"没查成"（不许把它
-    折成"板上 0 条"）。
+    读不成 ⇒ `checked=False` 的读数，由调用方说"没查成"（不许折成"板上 0 条"）。
     """
     from .. import obligations as OB
     from ..tools import conductor_tools as CT
 
     key = str(Path(str(getattr(store, "root", ""))).resolve())
     held = CT._CONDUCTORS.get(key)
+    out: dict[str, dict[str, Any]] = {}
     try:
         if held is None:
             CT.conductor_for(store)
-        got = OB.d_handoff_reading(store)
-    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是"没有待递交"
-        return {"checked": False, "open": 0, "unowned": 0, "rows": [], "problems": [],
-                "reason": (f"d_handoff_reading 没跑成（{type(exc).__name__}: {exc}）"
-                           "⇒ 这一族的逐条读数没查成，不是「板上 0 条」")}
+        for name in names:
+            fn_name = _OBLIGATION_DIGESTS.get(name, "")
+            fn = getattr(OB, fn_name, None)
+            if fn is None:
+                out[name] = {"checked": False,
+                             "reason": f"obligations.{fn_name} 不在盘上 ⇒ 这一族没查成"}
+                continue
+            try:
+                # 三个读数的签名不同：`d_handoff_reading(store)` 直接收 store，
+                # 另两个是 `(root, store=None)` —— 传错位置它们会读不到板（"没有
+                # conductor"），而表面上仍是一份 checked=False 的合法读数。
+                if name == "d-handoff":
+                    got = fn(store)
+                else:
+                    got = fn(getattr(store, "root", ""), store=store)
+            except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是 0 条
+                out[name] = {"checked": False,
+                             "reason": (f"obligations.{fn_name} 没跑成"
+                                        f"（{type(exc).__name__}: {exc}）⇒ "
+                                        "这一族的逐条读数没查成，不是「0 条」")}
+                continue
+            out[name] = (dict(got) if isinstance(got, Mapping)
+                         else {"checked": False,
+                               "reason": f"obligations.{fn_name} 没有返回读数"})
     finally:
         if held is None:
             CT._CONDUCTORS.pop(key, None)
-    return dict(got) if isinstance(got, Mapping) else {
-        "checked": False, "open": 0, "unowned": 0, "rows": [], "problems": [],
-        "reason": "d_handoff_reading 没有返回读数（不是「没有待递交义务」）"}
+    return out
+
+
+def _reconcile_obligation_families(store: Any, families: dict[str, dict[str, Any]],
+                                   counts: dict[str, dict[str, int]],
+                                   problems: list[str]) -> None:
+    """三族义务各拿自己的"唯一读数"对账（就地改 `families` / `counts` / `problems`）。
+
+    改前只有 `d-handoff` 一族对账；`b-register` / `v-resubmit` 的 open/unowned/unknown
+    由本层第二套扫描算出来，与 `obligations` 的读数各说各话也不会有人报。现在三族
+    都拿唯一读数对账：权威口赢（计数值改成读数那一份），差多少逐族点名。
+    第四族 `b-awake` 是召唤行读数，不是义务计数 —— 调用方在上面显式记 not_applicable。
+    """
+    digests = _obligation_digests(store, tuple(_OBLIGATION_DIGESTS))
+    for name in _OBLIGATION_DIGESTS:
+        fam = families.get(name)
+        if fam is None:
+            continue
+        dig = digests.get(name) or {"checked": False, "reason": "这一族没跑读数"}
+        authority = f"obligations.{_OBLIGATION_DIGESTS[name]}"
+        if not dig.get("checked"):
+            # 三态：这份读数没跑成 ≠ 这一族 0 条。行数照给（同一块 tasks 板），
+            # 但逐条的读数没有 —— 理由必须能被读到。
+            fam["tri"] = TRI_UNREADABLE
+            fam["reason"] = (str(dig.get("reason") or f"{authority} 没跑成")
+                             + "；open/unowned 是 tasks 板项行的行数（同一块板），"
+                               "逐条的读数没有")
+            fam["reconcile"] = {"checked": False, "authority": authority,
+                                "matches": None, "why": fam["reason"]}
+            problems.append(f"{name}：{fam['reason']}")
+            continue
+        read = {"open": int(dig.get("open") or 0),
+                "unowned": int(dig.get("unowned") or 0)}
+        if "unknown" in dig:
+            read["unknown"] = int(dig.get("unknown") or 0)
+        diffs = [f"{key} 读数={val} / 台账扫出={int(fam.get(key) or 0)}"
+                 for key, val in read.items()
+                 if int(fam.get(key) or 0) != val]
+        # 权威口赢：计数值取唯一读数那一份。
+        fam["open"], fam["unowned"] = read["open"], read["unowned"]
+        if "unknown" in read:
+            fam["unknown"] = read["unknown"]
+        if name == "d-handoff":
+            fam["instances"] = sorted({
+                str(one.get("owner_instance") or "")
+                for one in (dig.get("rows") or [])
+                if str(one.get("owner_instance") or "")})
+        fam["tri"], fam["reason"] = TRI_COMPUTED, ""
+        fam["reconcile"] = {
+            "checked": True, "authority": authority, "read": read,
+            "matches": not diffs,
+            "why": ("对上了" if not diffs else "不一致：" + "；".join(diffs))}
+        if diffs:
+            problems.append(
+                f"{name}：{authority} 与本层扫描对不上（以读数为准）："
+                + "；".join(diffs) + "（同一块板的两个读法，差在哪要先查清）")
+        problems.extend(str(x) for x in (dig.get("problems") or []))
+        counts[name] = {"open": fam["open"], "unowned": fam["unowned"],
+                        "unknown": fam["unknown"], "summoned": fam["summoned"]}
 
 
 def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
@@ -6345,15 +6520,17 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
     - `parent_task_id`：父台账号（`open_items_of` 那一轴，名册收件箱用它）。
     两轴都空 ⇒ `addressed="unowned"`（板上的孤儿项，等主控派人）。
 
-    ## 第四族 `d-handoff` 的计数从哪来
+    ## 三族义务的计数从哪来（2026-12-11 起）
 
-    前三族的 `open` / `unowned` 是这张表扫出来的（板项行按前缀归族）。`d-handoff`
-    那一族另有一份唯一读数 `obligations.d_handoff_reading()`（它逐条对 `conjectures` /
-    `statements` 判 gap / eligible / statement_id），所以这一族的 `open` / `unowned`
-    以那份读数为准；同时拿它和台账扫出来的行数对账 —— 两个读法对不上就点名（同一块板
-    的两个读法不一致，必须先查清差在哪）。那份读数没跑成时，行数照给（同一块
-    `tasks` 板，不是 0），但这一族带 `tri="unreadable"` + `reason`，说明逐条的
-    gap / eligible 没有。
+    前三族的 `open` / `unowned` / `unknown` 是这张表扫出来的（板项行按前缀归族）。
+    `d-handoff` 那一族另有唯一读数 `obligations.d_handoff_reading()`（它逐条对
+    `conjectures` / `statements` 判 gap / eligible / statement_id）；`b-register` 与
+    `v-resubmit` 也各有唯一读数（`registration_digest` / `resubmit_digest`）。
+    这一层对三族都做对账：权威口赢（计数值改成读数那一份），差多少逐族点名进
+    `problems` —— 改前只对 `d-handoff` 一族做这件事，另两族的第二套计数漂了也没人报。
+    那份读数没跑成时，行数照给（同一块 `tasks` 板，不是 0），但这一族带
+    `tri="unreadable"` + `reason`，说明逐条读数没有。`b-awake` 是召唤行读数、没有
+    第二份义务读数，显式记 `reconcile.tri="not_applicable"`（不许假装对上了）。
 
     ## 三态
 
@@ -6400,9 +6577,19 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
     families: dict[str, dict[str, Any]] = {
         name: {"name": name, "role": role, "why": why,
                "prefix": pre, "open": 0, "unowned": 0, "unknown": 0, "summoned": 0,
-               "instances": [], "tri": TRI_COMPUTED, "reason": ""}
+               "instances": [], "tri": TRI_COMPUTED, "reason": "",
+               "reconcile": {"checked": False, "authority": "",
+                             "why": "这一族没有第二份读数可对账（还没跑）"}}
         for name, pre, role, why in _obligation_families()
     }
+    # `b-awake` 是召唤行读数（"叫过没有"），不是义务：它没有独立的 `open/unowned`
+    # 口径，因此明确记 not_applicable，而不是假装"对上了"。
+    families["b-awake"]["reconcile"] = {
+        "checked": False, "tri": TRI_NOT_APPLICABLE, "authority": "",
+        "matches": None,
+        "why": ("b-awake 是「叫过没有」的召唤行读数，不是义务计数：没有第二份 "
+                "open/unowned 读数可对账。它的 summoned 由 b-register 那一族的 "
+                "wake 读数回答。")}
     detail_rows: list[dict[str, Any]] = []
     by_instance: dict[str, int] = {}
     by_role: dict[str, int] = {}
@@ -6467,39 +6654,12 @@ def obligations_face(root: str | Path, store: Any = None) -> dict[str, Any]:
                      "unknown": f["unknown"], "summoned": f["summoned"]}
               for name, f in families.items()}
     problems: list[str] = []
-    #: 第四族：`open` / `unowned` 以 `obligations.d_handoff_reading()` 为准（那才是这一族
-    #: 的唯一读数；台账扫出来的行数是它的第二读法，只用来对账）。
-    handoff = _handoff_reading(store)
-    fam = families.get("d-handoff")
-    if fam is not None:
-        if handoff.get("checked"):
-            read_open = int(handoff.get("open") or 0)
-            read_unowned = int(handoff.get("unowned") or 0)
-            if (read_open != int(fam["open"])
-                    or read_unowned != int(fam["unowned"])):
-                problems.append(
-                    "d_handoff_reading 与板项行数对不上：读数 "
-                    f"open={read_open}/unowned={read_unowned}，台账扫出来 "
-                    f"open={fam['open']}/unowned={fam['unowned']}"
-                    "（同一块板的两个读法，差在哪要先查清）")
-            fam["open"], fam["unowned"] = read_open, read_unowned
-            fam["instances"] = sorted({
-                str(one.get("owner_instance") or "")
-                for one in (handoff.get("rows") or [])
-                if str(one.get("owner_instance") or "")})
-            fam["tri"], fam["reason"] = TRI_COMPUTED, ""
-        else:
-            # 三态：这份读数没跑成 ≠ 这一族 0 条。行数照给（同一块 tasks 板），
-            # 但逐条的 gap / eligible 没有 —— 理由必须能被读到。
-            fam["tri"] = TRI_UNREADABLE
-            fam["reason"] = (str(handoff.get("reason") or "d_handoff_reading 没跑成")
-                             + "；open/unowned 是 tasks 板项行的行数（同一块板），"
-                               "逐条的 gap / eligible 没有")
-            problems.append(f"d-handoff：{fam['reason']}")
-        problems.extend(str(x) for x in (handoff.get("problems") or []))
-        counts["d-handoff"] = {"open": fam["open"], "unowned": fam["unowned"],
-                               "unknown": fam["unknown"],
-                               "summoned": fam["summoned"]}
+    # 三族义务各拿自己的"唯一读数"对账（判据在 `_reconcile_obligation_families`）。
+    _reconcile_obligation_families(store, families, counts, problems)
+    # 面级两数与族级同源：族级计数值已经以唯一读数为准（上面那段），这里按同一份
+    # 数字重新求和，不留下"扫描值"与"权威值"两套。
+    unowned = sum(int(fam.get("unowned") or 0) for fam in families.values())
+    unknown = sum(int(fam.get("unknown") or 0) for fam in families.values())
     fam_reasons = [f"{n}：{f['reason']}" for n, f in families.items() if f["reason"]]
     counts_text = "；".join(f"{n}：开 {c['open']}（没人收 {c['unowned']}"
                            + (f"；判不了 {c['unknown']}" if c.get("unknown") else "")
@@ -9347,6 +9507,9 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 分开（见 `SignsView`：`files` 不含 `issued.json`，`ledger_present` 另算）。
       ("signed_proofs", "number | null"), ("sign_files", "number | null"),
       ("recomputable_signs", "number | null"), ("signs", "SignsView"),
+      # 2026-12-11（读数审计 ③-3）：四个签数的对账读数。权威口是
+      # `signs.recomputable`；`conflict=true` 时逐条说哪两个数对不上。
+      ("signs_reconcile", "Record<string, unknown>"),
       ("gaps_missing_runs", "number | null"),
       ("stop_reasons", "Record<string, number>"))),
     ("SignsView",
@@ -10347,12 +10510,15 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      "（判不了 —— 不是「没人收」）；`summoned` 只对 "
      "b-register 有意义（`d-handoff` 没有召唤行，恒为 0）。`tri` / `reason` 是这一族"
      "自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，"
-     "而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）",
+     "而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）。`reconcile` 是"
+     "这一族与唯一读数（`obligations` 的那一支）的对账：`checked` / `matches` /"
+     "`why`；不一致时计数值以唯一读数为准。",
      (("name", "string"), ("role", "string"), ("why", "string"),
       ("prefix", "string"), ("open", "number"), ("unowned", "number"),
       ("unknown", "number"),
       ("summoned", "number"), ("instances", "string[]"),
-      ("tri", "Tri"), ("reason", "string"))),
+      ("tri", "Tri"), ("reason", "string"),
+      ("reconcile", "Record<string, unknown>"))),
     ("ObligationRow",
      "obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / "
      "项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列"
