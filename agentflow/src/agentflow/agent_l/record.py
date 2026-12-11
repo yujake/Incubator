@@ -315,7 +315,7 @@ class _Record:
             "declaration_name": checker_name,
             "code_hash": code_hash,
             "recorded_by": self.actor,
-            # ---- 路径四格。
+            # ---- 路径六格。
             # `proof_sha256` 是"这次形式化验的是哪一份正文"的指纹：B 的登记那条路
             # （`register_statement`）把它抄进 `bits.evidence.formal_by_proof[证明号]`，
             # 读侧拿它与现行正文比 —— 不符就是"验过、过期了"（stale），不是"验过"。
