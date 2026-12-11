@@ -173,14 +173,29 @@ def test_two_hop_summoning_runs_end_to_end(tmp_path):
     bad = [(r.get("task_id"), r.get("role"), r.get("status"), r.get("outcome"),
             r.get("refusal_reason")) for r in chain
            if str(r.get("status")) != "done" or str(r.get("outcome")) != "ok"]
-    assert not bad, f"三跳里有没跑成的 ⇒ 「道路畅通」不成立：{bad}"
+    # 旧事实 → 新事实：改前 B（孙）登记完就能 `final`；2026-12-11 写口把稿的 producer
+    # 落成这一趟的 actor 之后，欠优化门（业主 2026-11-29：「B 自己负责提交的那批稿欠
+    # 优化则不能收工」）把它判成「本实例的欠账」⇒ B 以 `final_refused` 收场、台账
+    # `outcome=no_result`。这一条量的是"道路畅通"（三跳都跑到了），所以只允许 B
+    # 那一格带着这条已知的欠账，别的任何非 ok 仍然红。
+    b_tid = str(chain[2]["task_id"])
+    assert bad == [(b_tid, "B", "done", "no_result", None)], (
+        f"三跳里有没跑成的（B 的那一条欠优化除外）⇒ 「道路畅通」不成立：{bad}")
 
     # 孙代理那一趟：产出落盘 + 那一步 `table.schema` 在读数里
-    b_tid = str(chain[2]["task_id"])
     arts = sorted((st.root / "runs").glob("B-*.json"))
     assert arts, "孙代理那一趟的完整记录没落盘（跑完了但产出写不出去 = 读数上与崩掉同形）"
     payload = json.loads(arts[-1].read_text(encoding="utf-8"))
     json.dumps(payload, ensure_ascii=False)  # 不许有不可落盘的东西
+    # 非 ok 的那一格必须点名原因（不是"莫名 no_result"）：欠优化门 + 被点名的稿。
+    assert payload.get("stop_reason") == "final_refused", payload.get("stop_reason")
+    gates = [s.get("result", {}).get("final_refused")
+             for s in payload.get("steps", []) if s.get("shape") == "final"]
+    gates = [g for g in gates if isinstance(g, dict)]
+    assert gates, payload.get("steps")
+    opt = gates[0].get("optimization") or {}
+    assert opt.get("code") == "b_optimization_pending", opt
+    assert [str(x.get("stmt_id")) for x in opt.get("pending") or []] == ["000000"], opt
     shapes = [s.get("shape") for s in payload.get("steps", [])]
     assert "tool" in shapes, f"孙代理那一步没记进 LoopRun：{shapes}"
     tools = [str((s.get("payload") or {}).get("name")) for s in payload.get("steps", [])]

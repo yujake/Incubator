@@ -146,11 +146,28 @@ def _steps(res: dict) -> list[dict]:
 
 
 def test_the_loop_can_drive_b_to_register_a_statement(tmp_path):
-    """正控：模型说一句 `own.register_statement` ⇒ 那一行真的落库（循环路径，不只是工具面）。"""
+    """正控：模型说一句 `own.register_statement` ⇒ 那一行真的落库（循环路径，不只是工具面）。
+
+    旧事实 → 新事实：B 登记完就想 `final` 收工，改前确实能过（那时这条稿在产物台账上
+    只有角色级 producer「B」，欠优化门的归属读成「不是这趟的」）。2026-12-11 的写口
+    把 producer 落成这一趟的 actor（`agent-B`）之后，同一条门按业主 2026-11-29 的裁定
+    判它「本实例自己提交的那批还欠优化」⇒ `final` 受控拒（`b_optimization_pending`）。
+    这条判据的靶子是「循环能把登记这一步走通」，所以改成断言"登记落了、收工被欠优化门
+    挡住"；收工本身要等 B 把优化稿做完（那是另一条判据的对象）。
+    """
     st, cond, reg, gw, out = _drive(tmp_path)
-    assert out["stop_reason"] == "final", out
+    assert out["stop_reason"] == "final_refused", out
     steps = _steps(out)
-    assert [s.get("shape") for s in steps] == ["tool", "final"], steps
+    shapes = [s.get("shape") for s in steps]
+    assert shapes[:2] == ["tool", "final"], steps
+    assert set(shapes[1:]) == {"final"}, steps
+    gates = [s.get("result", {}).get("final_refused") for s in steps
+             if s.get("shape") == "final"]
+    gates = [g for g in gates if isinstance(g, dict)]
+    assert gates, steps
+    opt = gates[0].get("optimization") or {}
+    assert opt.get("code") == "b_optimization_pending", opt
+    assert [str(x.get("stmt_id")) for x in opt.get("pending") or []] == ["000000"], opt
     rows = st.rows("statements")
     assert len(rows) == 1, rows
     assert rows[0]["statement_full"] == _ROW["statement_full"], rows[0]

@@ -371,16 +371,31 @@ def _row(cond: Conductor, *, started_at: str) -> str:
     return str(tid)
 
 
-T1 = "2026-12-10T15:52:10+08:00"
-T2 = "2026-12-10T19:37:50+08:00"
+def _iso_ago(**delta: float) -> str:
+    """相对"现在"的一个时刻（UTC，带偏移）。
+
+    旧事实 → 新事实：这一组原先写死 `2026-12-10` 的日历时刻，而 ⑥ 的判据要
+    `reconcile_dead_rows` 拿墙钟去比 `stopctl.LOOP_LEASE_ENV=86400` 的租约 ——
+    跑到第二天，夹具里"半小时前起的第二趟"就成了"一天多没动步的卡死活循环"，
+    判据自己过期（2026-12-11 22:45 全量实测：`t-000001` 被 `process_gone` 配平）。
+    夹具改成相对 now 构造，判据测的才是"同号两趟的配对"，不是"夹具是哪一天写的"。
+    """
+    from datetime import datetime, timedelta, timezone
+
+    return (datetime.now(timezone.utc) + timedelta(**delta)).isoformat(timespec="seconds")
+
+
+T1 = _iso_ago(hours=-4)
+T1_END = _iso_ago(hours=-4, minutes=+11)
+T2 = _iso_ago(minutes=-30)
 
 
 def _two_runs_session(ws: pathlib.Path, tid: str) -> None:
-    """同一个号的两趟：15:52 起、16:03 end；19:37 又起一趟（没有 end）。"""
+    """同一个号的两趟：T1 起、T1+11 分钟 end；T2 又起一趟（没有 end）。"""
     SS.append(ws, {"kind": "agent_run_start", "role": "M", "task_id": tid,
                    "task": "第一趟", "ts": T1}, sid=SID)
     SS.append(ws, {"kind": "agent_run_end", "role": "M", "task_id": tid,
-                   "stop_reason": "final", "ts": "2026-12-10T16:03:03+08:00"}, sid=SID)
+                   "stop_reason": "final", "ts": T1_END}, sid=SID)
     SS.append(ws, {"kind": "agent_run_start", "role": "M", "task_id": tid,
                    "task": "第二趟（被唤醒）", "ts": T2}, sid=SID)
 
@@ -427,7 +442,7 @@ def test_f_reconcile_pairs_by_task_id_and_start_time(tmp_path: pathlib.Path,
     SS.append(ws3, {"kind": "agent_run_start", "role": "M", "task_id": tid3,
                     "task": "唯一一趟", "ts": T1}, sid=SID)
     SS.append(ws3, {"kind": "agent_run_end", "role": "M", "task_id": tid3,
-                    "stop_reason": "final", "ts": "2026-12-10T16:03:03+08:00"}, sid=SID)
+                    "stop_reason": "final", "ts": T1_END}, sid=SID)
     got3 = stopctl.reconcile_dead_rows(st3, dry_run=True)
     rows3 = got3.get("reconciled") or []
     assert [x["task_id"] for x in rows3] == [tid3], got3
