@@ -4822,33 +4822,18 @@ class Conductor:
                 out["reason"] = str(verdict.get("reason") or "同号续跑被拒")
                 return out
             role = str(role or row.get("role") or "")
-            upd = dict(row)
             # ---- 同号续跑：上一趟收口、这一趟换一个新的 `started_at`（认趟的唯一键）----
             #
             # 改前这里只翻 status，`started_at` 还是第一趟的 ⇒ 台账认不出"现在跑的是第二趟"：
             # `reconcile_dead_rows` 拿第一趟的旧 end 会把这一趟写成 failed（D1 的现场），
             # 而 `finish` 又用同一行写终态、把第一趟的读数盖掉。现在：先把上一趟的收口
             # 读数补进 `runs[]`（补缺，不改写它自己的结局），再给新趟取一个不撞的起点。
-            if str(upd.get("status") or "") in TERMINAL_STATUSES:
-                _record_run(upd, _run_segment(upd, by="resume"), overwrite=False)
-            run_at = _next_run_started_at(str(upd.get("started_at") or ""), _runs_of(upd))
-            upd["status"] = "running"
-            upd["outcome"] = None
-            upd["refusal_reason"] = None
-            upd["ended_at"] = None
-            upd["started_at"] = run_at
-            # 顶层此刻说的是"这一趟"（正在跑），不是上一趟的结局：上一趟的 detail/error
-            # 已经进了 runs[]，先把顶层清掉，读的人不会把旧结局当成新趟的读数。
-            upd["detail"] = ""
-            upd["error"] = None
-            upd["settled_at_parent_exit"] = False
-            task = S.Task(**{k: v for k, v in upd.items()
-                             if k in S.Task.__dataclass_fields__})
-            task.validate()
-            with self.store.tx("tasks", actor="conductor",
-                               note=f"resume:{kind or '-'}:{item_id or '-'}") as tx:
-                tx.upsert("tasks", task.to_dict(),
-                          note=f"resume:{kind or '-'}:{item_id or '-'}")
+            # 这一段与 `claim_top_level_run`（用户再起一趟）共用同一份实现
+            # （`_revive_row_for_new_run`）：两条路的"续一行"动作不许各写一份。
+            # 叫醒这一档不给 `task_text`：这一趟的活不在叫醒那句话里，在板项上，
+            # 所以顶层 `detail` 清空（上一趟的结局已经进了 `runs[]`）。
+            run_at = self._revive_row_for_new_run(
+                row, by="resume", note=f"resume:{kind or '-'}:{item_id or '-'}")
         except Exception as exc:  # noqa: BLE001 —— 改不回 running 就不假装跑起来了
             out["reason"] = f"{task_id} 改不回 running（{type(exc).__name__}: {exc}）"
             return out
@@ -9823,6 +9808,139 @@ class Conductor:
         if n:
             self._log(f"清理僵尸顶趟 {role} × {n}")
         return n
+
+    def _revive_row_for_new_run(self, row: Mapping[str, Any], *, by: str,
+                                note: str, task_text: str = "") -> str:
+        """把一条已经收口的顶趟行翻成"这一趟正在跑"，返回这一趟的 `started_at`。
+
+        ## 为什么要单拎出来
+
+        两条路都要同一套动作：① 板项叫醒一个已收工的代理（`resume_dispatched`，业主
+        2026-10-29「它的号还在就一直用」）；② 用户再起一趟时续上那个唯一的 M
+        （`claim_top_level_run`，业主 2026-12-11）。两份实现漂移的形态是"一路把上一趟
+        收进 `runs[]`、另一路直接盖掉"—— 台账上看不出，而 `(task_id, started_at)`
+        正是认趟的唯一键（`schema` 的 `runs[]` 口径）。
+
+        `by` 是"这一趟的收口读数由哪条路写进 `runs[]`"（`resume` / `claim` 分开记）。
+        `task_text` 非空时写进顶层 `detail`（新起的一趟要能读出"这一趟干什么"）；
+        叫醒那一档给空串 —— 那一趟的活不在这句话里，在板项上。
+        """
+        upd = dict(row)
+        if str(upd.get("status") or "") in TERMINAL_STATUSES:
+            _record_run(upd, _run_segment(upd, by=by), overwrite=False)
+        run_at = _next_run_started_at(str(upd.get("started_at") or ""), _runs_of(upd))
+        upd["status"] = "running"
+        upd["outcome"] = None
+        upd["refusal_reason"] = None
+        upd["ended_at"] = None
+        upd["started_at"] = run_at
+        upd["detail"] = str(task_text or "")[:200]
+        upd["error"] = None
+        upd["settled_at_parent_exit"] = False
+        task = S.Task(**{k: v for k, v in upd.items()
+                         if k in S.Task.__dataclass_fields__})
+        task.validate()
+        with self.store.tx("tasks", actor="conductor", note=note) as tx:
+            tx.upsert("tasks", task.to_dict(), note=note)
+        return run_at
+
+    def unique_top_level_run(self, role: str = "") -> dict[str, Any]:
+        """这个工作区里那一行"唯一的顶趟"（读口，三态）。
+
+        ## 判据（与 `closing.top_level_task_lookup` 同一份拓扑口径）
+
+        顶趟行 = `role` 对得上、`parent_task_id` 空、`action=="run"`、`called_by=="user"`。
+        前两条是"它是树根"；后两条把它与 `_open_consume_root` 那种框架自发的树根
+        （`called_by="conductor"`）分开 —— 后者不是用户起的 M，不该被当成"那个 M"。
+
+        ## 多行时给什么
+
+        按 `started_at` 取最早那一趟当"唯一那个"（它的台账号就是 M 的实例码：
+        `identity._instance_code_fields` 对顶层写的正是"出生号 = 本趟台账号"），
+        其余进 `duplicates`。为什么不在这里合并：合并要改写历史行，而历史行是读数
+        （业主 2026-12-11 的处置是"保留历史、不再新建"，见 `claim_top_level_run`）。
+
+        返回 `{"checked","role","task_id","row","count","duplicates","reason"}`；
+        `checked=False` = 台账读不成（不是"没有那一行"）。
+        """
+        want = str(role or S.CONDUCTOR_ROLE)
+        out: dict[str, Any] = {"checked": False, "role": want, "task_id": "",
+                               "row": {}, "count": None, "duplicates": [],
+                               "reason": ""}
+        try:
+            rows = [dict(r) for r in self._tasks()]
+        except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+            out["reason"] = f"台账读不成（{type(exc).__name__}: {exc}）"
+            return out
+        hits = [r for r in rows
+                if str(r.get("role") or "") == want
+                and not str(r.get("parent_task_id") or "")
+                and str(r.get("action") or "") == "run"
+                and str(r.get("called_by") or "") == "user"]
+        hits.sort(key=lambda r: str(r.get("started_at") or ""))
+        out.update(checked=True, count=len(hits))
+        if hits:
+            out["row"] = dict(hits[0])
+            out["task_id"] = str(hits[0].get("task_id") or "")
+            out["duplicates"] = [str(r.get("task_id") or "") for r in hits[1:]]
+        return out
+
+    def claim_top_level_run(self, role: str, task: str, *, by: str = "user",
+                            input_key: str = "") -> str:
+        """开这一趟之前先认下"这个工作区里那个 M"：已有就续它，没有才开新行。
+
+        ## 口径（业主 2026-12-11，逐字）
+
+        > 「为什么再起一趟时新搞了个 M？一个工作区只有一个 M，不能起一趟就一个 M，
+        >   就是向那个唯一的 M 发消息罢了。起一趟和插话其实都差不多，都是给 M 派任务。」
+
+        所以"再起一趟"不再造第二个 M 实例：台账里那一行 `parent_task_id` 为空的
+        用户顶趟就是那个 M，它的台账号就是它的实例码（出生即定，跨趟不变）。
+        再起一趟 = 给这一行换一个新的 `started_at`（认趟键）、把上一趟的收口读数
+        补进 `runs[]`（`_revive_row_for_new_run`）—— 即 `schema` 里已经有的
+        "一行多段 `runs[]`"（同号多趟），不新开行。
+
+        ## 为什么与 `open_top_level_run` 分成两个方法
+
+        `open_top_level_run` 是"另起一个树根"，判据与工具路径大量把它当"造一个新父"
+        用（`tests/` 里几百处），把它改成复用会让"两个不同的父"在夹具里变成同一个，
+        掩盖真实缺陷。生产入口只需要一种语义：M 只续，不新开。别的角色
+        （V / L 这些单条执行）不在这条口径里，照旧走 `open_top_level_run`。
+
+        ## 还在跑的那一档
+
+        退回 `open_top_level_run`（与改前同形）：那一行此刻在跑说明会话面的活循环闸
+        没拒（另一个 sid / 读不成），这一档不该由这里静默复活 —— 复活就是同一行两个
+        循环（`loop_conflict_reading` 记的 `ode-cdc` 形态）。`_sweep_stale_top_running`
+        的既有清扫照旧。
+
+        ## 读不成的那一档
+
+        台账读不成 ⇒ `open_top_level_run`（与改前同形）。"读不成"不是"没有那一行"，
+        但这一格也不许据此把这一趟挪进一个猜出来的号上（`三态` 纪律）。
+        """
+        if str(role) != S.CONDUCTOR_ROLE:
+            return self.open_top_level_run(role, task, by=by, input_key=input_key)
+        got = self.unique_top_level_run(role)
+        tid = str(got.get("task_id") or "")
+        if not got.get("checked") or not tid:
+            return self.open_top_level_run(role, task, by=by, input_key=input_key)
+        row = dict(got.get("row") or {})
+        if str(row.get("status") or "") in UNFINISHED_STATUSES:
+            self._log(f"那个 M（{tid}）还在跑 ⇒ 这一趟不复活它，照旧另开一行"
+                      "（活循环闸负责拒第二个循环）", task_id=tid)
+            return self.open_top_level_run(role, task, by=by, input_key=input_key)
+        try:
+            run_at = self._revive_row_for_new_run(
+                row, by="claim", note=f"claim:{tid}", task_text=task)
+        except Exception as exc:  # noqa: BLE001 —— 续不上就退回开新行（不许让这一趟无处落账）
+            self._log(f"那个 M（{tid}）续不上，退回另开一行：{type(exc).__name__}: {exc}",
+                      task_id=tid)
+            return self.open_top_level_run(role, task, by=by, input_key=input_key)
+        self._top_task_id = tid
+        self._log(f"顶趟复用 {role} → {tid}（这一趟起于 {run_at}；同一工作区只有一个 M）",
+                  task_id=tid)
+        return tid
 
     #: `consume_pending_search_requests` 的两处消费计数（"派活时 N 条 / 收尾时 M 条"）。
     #: 它是读数：让 (乙) 形态对"即"字的折扣可度量（主控批 (乙) 的条件之一）。

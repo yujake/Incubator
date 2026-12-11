@@ -19902,8 +19902,18 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
     # 失败姿态：开行失败不打断这一趟（留不下来的是读数，不是这一趟的活）。
     top_tid = ""
     if conductor is not None and hasattr(conductor, "open_top_level_run"):
+        # ---- 一个工作区只有一个 M（业主 2026-12-11）----
+        #
+        # 口径逐字：「一个工作区只有一个 M，不能起一趟就一个 M，就是向那个唯一的 M
+        # 发消息罢了。起一趟和插话其实都差不多，都是给 M 派任务。」
+        #
+        # 所以 M 这一档先问 `claim_top_level_run`：台账里已经有那个 M 就续它
+        # （换 `started_at`、上一趟进 `runs[]`，不新开行）；没有才开新行。
+        # 别的角色 / 还没有这个方法的主控照旧走 `open_top_level_run`（改前同形）。
+        _open = getattr(conductor, "claim_top_level_run", None)
         try:
-            top_tid = conductor.open_top_level_run(role, task)
+            top_tid = (_open(role, task) if callable(_open)
+                       else conductor.open_top_level_run(role, task))
         except Exception as exc:  # noqa: BLE001 - 开行失败不许打断顶趟（损失的是读数）
             log = getattr(conductor, "_log", None)
             if callable(log):
