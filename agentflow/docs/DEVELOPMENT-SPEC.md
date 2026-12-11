@@ -419,8 +419,11 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.BXapYhYN.js`（263616 B）+ `static/assets/index.B3NiEIHt.css`（26876 B）；
-    （2026-12-10 21:5x 实测 —— 缺陷 D3+D9 那次重建：名册节点的停滞 / 在飞 / status 改按
+    `static/assets/index.TjxqB-SB.js`（269728 B）+ `static/assets/index.DNkgb4yr.css`（28236 B）；
+    （2026-12-11 20:2x 本路重建：义务表默认列去掉幂等键，点开一行才在明细里给
+    「幂等键（排障用）」+ 复制；说明列默认前若干字、可展开全文；文献库的去重键也从
+    DOI 列挪进明细。上一支是 2026-12-10 21:5x 的缺陷 D3+D9 那次重建：名册节点的停滞 /
+    在飞 / status 改按
     「这一趟」（当前 bind 的台账号）判，最后活动取 max(step, llm_call) 并点名是哪一种；
     「在飞」页的未收尾循环拆三档（仍在跑 / 未收口（进程在但这一趟已无活动）/ 已不在跑）。
     同一棵工作树上还带着 21:4x 缺陷 D4 那次（名册三态合计那一行多一格「簿记 N 秒前」，
@@ -463,7 +466,7 @@ LIVE-READINGS:END
   - 另外两条形态被单独钉住：**静态路由与目录穿越**（`GET /static/<file>` 只服务
     `web/static/` 之下的文件，穿越一律 404、**不回落 `index.html`**）、
     **`/api/*` 未知路径不许吐 HTML**（给 API 客户端一段 HTML 比 404 更坏）；
-  - 判据文件共 **60** 个（`test_webui*.py`）；复跑
+  - 判据文件共 **64** 个（`test_webui*.py`）；复跑
     `(Get-ChildItem tests -Filter 'test_webui*.py').Count`，键 `webui_test_files`
     （2026-12-02 16:2x 按现盘复跑实测：60（pending-items 路加 `test_webui_delivery_risk.py`；2026-11-25 18:0x 是 59（BATCH3 路按工作树现数写定；再往前
     2026-11-23 03:32 是 56，2026-11-21 23:58 是 54（53 → 54；再往前 53 是 2026-11-20
