@@ -2708,6 +2708,9 @@ def _experiment_code_consistency(root: Path, rows: list[dict]) -> list[dict[str,
     见 :func:`code_consistency`：`match` / `revoked` / `mismatch` / `unknown`。
     「已撤销」不是红，而且它要能说清"从哪一份换到哪一份" ⇒ 同一行另给
     `code_sha_from` / `code_sha_to`（各 16 位，不印整串）与 `void_reason`（那句人话）。
+    2026-12-11 补撤销者：`voided_by`（展示名）+ `voided_by_instance_code` /
+    `voided_by_task`（身份 / 记录，三态由 `_code_cell_fields` 给）+ `void_reason_note`
+    （`code_changed` 档 void_reason 换成 canonical 串之后，模型那句人话的落点）。
     三种"没得比"都要落 `unknown` 而不是 `mismatch`：`code_path` 空、那一格 `code_hash`
     空、文件不在盘上/读不出来。
     超过 `_CODE_HASH_MAX_BYTES` 的脚本不读（有界：一个实验的脚本不该有几十兆，
@@ -2749,6 +2752,13 @@ def _experiment_code_consistency(root: Path, rows: list[dict]) -> list[dict[str,
         got["code_sha_from"] = str(row.get("code_hash") or "").strip()[:16]
         got["code_sha_to"] = str(row.get("voided_code_to") or "").strip()[:16]
         got["void_reason"] = str(row.get("void_reason") or "")
+        # 2026-12-11：撤销者。`voided_by` 是展示名；身份两格（实例级绝对编码 + 哪一趟）
+        # 走同一个三态读口 —— 老行 / 直调没身份时页面写「未记」，不是空串（空串与
+        # 「没撤」在页面上分不开）。
+        got["voided_by"] = str(row.get("voided_by") or "")
+        got["void_reason_note"] = str(row.get("void_reason_note") or "")
+        got.update(_code_cell_fields(row, "voided_by_instance_code"))
+        got.update(_code_cell_fields(row, "voided_by_task"))
         got["exhaustion_path"] = ""
         got["exhaustion_tri"] = TRI_NOT_APPLICABLE
         try:
@@ -3002,6 +3012,12 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "evidence_kind", "negation_kind", "exit_code", "code_path",
         "code_sha_consistency", "exhaustion_path", "exhaustion_tri",
         "artifact_paths", "void_reason", "code_sha_from", "code_sha_to",
+        # 2026-12-11：撤销者（展示名 + 身份两格 + 三态）与 code_changed 档的人话。
+        # 身份格三态必须跟着进：只给码，老行 / 直调又会变回页面上的空串。
+        "voided_by", "void_reason_note",
+        "voided_by_instance_code", "voided_by_instance_code_tri",
+        "voided_by_instance_code_word",
+        "voided_by_task", "voided_by_task_tri", "voided_by_task_word",
         "created_at", "runtime_sec", "owner_task", "owner_instance_code",
         # 身份格的三态（2026-12-10）：码 / 上屏词 / 档缺一不可 —— 只留码会让
         # "老行无码"又变回页面上的空串。
@@ -10429,6 +10445,14 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("status", "string"),
       ("voided_by", "string"), ("voided_at", "string"),
       ("void_reason_code", "string"), ("voided_code_to", "string"),
+      # 2026-12-11：撤销者两格（实例级绝对编码 / 哪一趟）与 code_changed 档的人话原文。
+      # 身份两格在盘上可空（老行 / 直调），所以本体可选；三态与上屏词是读模型无条件
+      # 给的，必填（与 `owner_instance_code` 那一组同一条口径）。
+      ("voided_by_instance_code?", "string"), ("voided_by_task?", "string"),
+      ("voided_by_instance_code_tri", "string"),
+      ("voided_by_instance_code_word", "string"),
+      ("voided_by_task_tri", "string"), ("voided_by_task_word", "string"),
+      ("void_reason_note", "string"),
       # 归属那两格：盘上不一定有（老行），声明成可选。
       ("owner_task?", "string"), ("owner_instance?", "string"),
        ("owner_instance_code?", "string"),

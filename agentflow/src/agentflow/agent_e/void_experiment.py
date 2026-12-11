@@ -92,18 +92,24 @@ def void_trail_for(*, row: Mapping[str, Any], reason_code: str, why: str,
     `voided_by` 是展示名（`AgentE.actor`）；`voided_by_instance_code` 是身份
     （实例级绝对编码，2026-12-10）；`voided_by_task` 是记录（哪一趟撤的）。
     没有实例码（直调 / 夹具）⇒ 不写身份格，不拿 actor / 动作号顶替。
+
+    `why`（模型给的那一句人话）落两处：`void_reason_note` 永远是原文；`void_reason`
+    在 `code_changed` 档是 canonical 串（两个 64 位 sha），其余四档就是这句原文。
+    `code_changed` 档若不另立这一格，人话就没有落点（2026-12-11 修）。
     """
     code = str(reason_code or "").strip()
+    human = str(why or "").strip()
     if code == S.VOID_REASON_CODE_CHANGED:
         reason = S.experiment_void_reason(code_hash_from=row.get("code_hash"),
                                           code_hash_to=code_hash_to)
     else:
-        reason = str(why or "").strip()
+        reason = human
     trail = {
         "status": S.EXPERIMENT_VOIDED,
         "voided_by": str(actor or "").strip(),
         "voided_at": str(at or "").strip(),
         "void_reason": reason,
+        "void_reason_note": human,
         "void_reason_code": code,
         "voided_code_to": str(code_hash_to or "").strip().lower(),
     }
@@ -146,7 +152,9 @@ class _VoidExperiment:
 
         参数面（与 `verify.void_experiment` 的工具 schema 逐字一致）：
           - `experiment_id`：要撤的那一行（必需）；
-          - `why`：一句人话，写进 `void_reason`（`code_changed` 档改由框架拼 canonical）；
+          - `why`：一句人话。非 `code_changed` 档写进 `void_reason`；`code_changed`
+            档 `void_reason` 由框架拼 canonical 串，这句原文落 `void_reason_note`
+            （两档都落，所以人话不会因为没有落点而被丢掉）；
           - `reason_code`：可选；不给就按「脚本是否变了 + 关键词」判一档（判不出来就拒）；
           - `replaced_by_experiment_id`：可选；`superseded` / `duplicate_registration`
             那一档给替代行的号，五格里的 `voided_code_to` 就取替代行的 sha。
@@ -236,6 +244,13 @@ class _VoidExperiment:
                 raise ExperimentError(
                     f"框架没能把撤销五格算齐（缺 {missing}）⇒ 这一笔不落库；"
                     "这是框架实现问题，不要改用 table.update 手填")
+            # 2026-12-11：code_changed 档的 void_reason 是 canonical 串，模型那句话
+            # 只有 `void_reason_note` 一个落点。这一格空 = 人话被静默丢了 ⇒ 整笔拒。
+            if str(trail.get("void_reason_note") or "") != why_text:
+                raise ExperimentError(
+                    "框架没把「为什么」落到 void_reason_note（code_changed 档的 "
+                    "void_reason 是 canonical 串，人话只有这一格）⇒ 这一笔不落库；"
+                    "这是框架实现问题，不要改用 table.update 手填")
             updated = dict(row)
             updated.update(trail)
             try:
@@ -249,9 +264,12 @@ class _VoidExperiment:
             "status": S.EXPERIMENT_VOIDED,
             "void_reason_code": code,
             "void_reason": trail["void_reason"],
+            "void_reason_note": trail["void_reason_note"],
             "voided_code_to": trail["voided_code_to"],
             "voided_at": trail["voided_at"],
             "voided_by": trail["voided_by"],
+            "voided_by_instance_code": trail.get("voided_by_instance_code", ""),
+            "voided_by_task": trail.get("voided_by_task", ""),
             "reason": (f"exp:{eid} 已撤销（{code}）：它不再算作该结论的证据；"
                        f"五格留痕由框架现算，{trail['voided_at']} 落库"),
         }

@@ -165,10 +165,11 @@ def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: st
     第四种情形要单独说：同一路径但那一行没有 `code_hash`（加哈希之前的史前行），
     判不了它是不是被改过 ⇒ 不撤，但把它放进第二张表，由调用方在返回值里点名。
 
-    为什么要就地改而不是造新 dict：`row` 就是台账里的那一行形状，撤销要补的四格
-    （状态 / 谁 / 何时 / 换成哪一份）必须与其余字段一并在同一次 `upsert` 里落盘，
-    否则「撤了一半」的行会写进台账（`schema.Experiment.validate` 会拒，但那时已经
-    花了脚本的钱）。
+    为什么要就地改而不是造新 dict：`row` 就是台账里的那一行形状，撤销要补的格
+    （状态 / 谁 / 何时 / 为什么 / 换成哪一份 + 撤销者身份两格）必须与其余字段一并
+    在同一次 `upsert` 里落盘，否则「撤了一半」的行会写进台账（`schema.Experiment.validate`
+    会拒，但那时已经花了脚本的钱）。这些格由 `void_experiment.void_trail_for` 现算
+    —— 与专用写口同一份实现，两条撤销路只许一种形状（2026-12-11）。
 
     ## 撤销只对「我这一支笔」的行（K12，2026-11-19）
     改前这里是「同一 `code_path` + 不同 hash ⇒ 撤」—— 撤的对象不分实例：E-2 改一行
@@ -200,13 +201,16 @@ def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: st
             # 历史行可能只记了 16 位；与本次的 64 位整串按前缀认同一份 ⇒ 不撤。
             # 逐字比会把「没改过的脚本」判成改过（R-3 的长度统一只改写侧，读侧兼容旧行）。
             continue
-        row["status"] = S.EXPERIMENT_VOIDED
-        row["void_reason_code"] = VOID_REASON_CODE_CHANGED
-        row["void_reason"] = S.experiment_void_reason(code_hash_from=old_hash,
-                                                      code_hash_to=want_hash)
-        row["voided_by"] = str(actor or "")
-        row["voided_at"] = str(at or "")
-        row["voided_code_to"] = str(want_hash).strip().lower()
+        from .void_experiment import void_trail_for as _void_trail_for
+
+        # 与专用写口同一份现算（2026-12-11）：五格 + 人话格 + 撤销者身份两格。
+        # 自动撤销没有模型给的 why（`code_changed` 是盘上现算的事实），人话格留空；
+        # 身份两格从同一份写者读法取（读不到就不写，不拿 actor / 动作号顶替）。
+        row.update(_void_trail_for(
+            row=row, reason_code=VOID_REASON_CODE_CHANGED, why="",
+            actor=str(actor or ""), at=str(at or ""), code_hash_to=want_hash,
+            actor_code=str(who.get("code") or ""),
+            actor_task=str(who.get("task_id") or "")))
         voided.append(row)
     return voided, unclear
 

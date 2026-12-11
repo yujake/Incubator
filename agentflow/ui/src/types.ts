@@ -1269,6 +1269,13 @@ export interface ExperimentRow {
   voided_at: string;
   void_reason_code: string;
   voided_code_to: string;
+  voided_by_instance_code?: string;
+  voided_by_task?: string;
+  voided_by_instance_code_tri: string;
+  voided_by_instance_code_word: string;
+  voided_by_task_tri: string;
+  voided_by_task_word: string;
+  void_reason_note: string;
   owner_task?: string;
   owner_instance?: string;
   owner_instance_code?: string;

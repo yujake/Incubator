@@ -34,13 +34,19 @@ from agentflow import schema as S
 #: `created_at` 之前）。两格都有默认值（空串 = 加列之前的老行）⇒ 老行逐字读得进来，
 #: `SCHEMA_VERSION` 不抬（与 `Literature.pages` 同一先例）。方法词表与本条要守的
 #: 「结构未变」那一半（除这两格）逐字未动。
+#:
+#: 2026-12-11：撤销留痕补三格 —— `void_reason_note`（人话原文；`code_changed` 档
+#: `void_reason` 是 canonical 串，人话只有这一格）与撤销者身份两格
+#: `voided_by_instance_code` / `voided_by_task`（身份 / 记录）。三格默认可空
+#: （加列之前撤销的老行没有它们）⇒ 老行读得进来，`SCHEMA_VERSION` 仍不抬。
 _BASELINE_EXPERIMENT_FIELDS = (
     "experiment_id", "claim", "claim_key", "method", "evidence_kind", "result",
     "negation_kind", "code_path", "code_hash", "params", "observations",
     "exit_code", "runtime_sec", "artifact_paths", "counterexample",
     "verifier_output", "verifier_subject_key", "certificate", "search_bound",
     "for_question_id", "notes", "status", "voided_by", "voided_at",
-    "void_reason", "void_reason_code", "voided_code_to",
+    "void_reason", "void_reason_note", "void_reason_code", "voided_code_to",
+    "voided_by_instance_code", "voided_by_task",
     "owner_task", "owner_instance", "owner_instance_code", "created_at",
     "created_by",
     # 2026-11-29（MOVEENUM，业主授权改 FC-27 schema-migration）：行级稿指针两格。

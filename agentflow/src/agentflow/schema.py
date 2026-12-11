@@ -2167,6 +2167,16 @@ class Experiment:
     voided_by: str = ""
     voided_at: str = ""
     void_reason: str = ""
+    #: 模型 / 调用方给的那一句「为什么」原文（2026-12-11）。
+    #:
+    #: 为什么需要单独一格：`code_changed` 档的 `void_reason` 被 canonical 串（两个
+    #: 64 位 sha）占满，模型必须说的「这一改是什么」没有地方落 —— 改了档位 / 推了界，
+    #: 读者只看得见两个 sha，看不见那句话。其余四档这一格与 `void_reason` 同文
+    #: （那一档本来就把人话写进 `void_reason`）。
+    #:
+    #: 老行（加这一格之前撤销的）这一格是空串：那是「没记」，不是「没写理由」；
+    #: `validate` 因此不要求它非空（与撤销五格不同）。
+    void_reason_note: str = ""
     void_reason_code: str = ""
     #: 撤销时那个脚本的新 sha256（64 位整串）。老那一份就是本行的 `code_hash` ⇒
     #: 两格合起来是「脚本 旧 → 新」这句人话的可核依据（`void_reason` 用整串写）。
@@ -2177,6 +2187,16 @@ class Experiment:
     #:     有替代行（`replaced_by_experiment_id`）时填替代行的 `code_hash`。
     #: 路径 / 16 位截断值一律拒（拒信给可照抄的 64 位写法）。
     voided_code_to: str = ""
+    #: 撤销者的身份两格（2026-12-11，与行级归属同一套读法）：
+    #: `voided_by_instance_code` = 本趟的实例级绝对编码（身份，判据键）；
+    #: `voided_by_task` = 哪一趟撤的（记录格）。展示名仍在 `voided_by`。
+    #:
+    #: 为什么两格都允许空：直调 / 夹具 / 加这两格之前撤销的老行读不到实例码，那时
+    #: 不许拿展示名或台账号顶成身份（「判不了」与「没有身份」是两件事）。两条撤销路
+    #: （专用写口与改脚本自动撤销）写的是同一份 `void_trail_for` ⇒ 形状一致；
+    #: 读侧（`webui.readers` / `table.list` 投影）据此给三态，而不是空串。
+    voided_by_instance_code: str = ""
+    voided_by_task: str = ""
     #: ——— 行级归属（K11，2026-11-19）———
     #:
     #: 这一行是**哪一趟、哪个实例**写下的：`owner_task` = 写这一行那一趟的台账号，
@@ -2419,6 +2439,13 @@ class Experiment:
                        "void_reason": self.void_reason,
                        "void_reason_code": self.void_reason_code,
                        "voided_code_to": self.voided_code_to}
+        # 2026-12-11：撤销留痕多了三格（人话原文 + 撤销者身份两格）。它们不进上面
+        # 那五格的「缺就拒」：老行（加列之前撤销的）与直调 / 夹具没有身份码，是
+        # 「判不了」而不是「撤了一半」；并进五格会让历史工作区整张表写不进去。
+        # 但有效行上挂着它们同样是撤了一半 —— 下面 `else` 那一支一并判。
+        _void_extra = {"void_reason_note": self.void_reason_note,
+                       "voided_by_instance_code": self.voided_by_instance_code,
+                       "voided_by_task": self.voided_by_task}
         if self.status == EXPERIMENT_VOIDED:
             if self.void_reason_code not in VOID_REASON_CODES:
                 raise ValueError(
@@ -2481,7 +2508,7 @@ class Experiment:
                         f"{_want!r}（两个 sha 都是 64 位整串；要照抄就抄这一整串，"
                         f"不要只抄前 16 位、也不要把路径当 sha），收到 {self.void_reason!r}")
         else:
-            _filled = [name for name, value in _void_trail.items()
+            _filled = [name for name, value in {**_void_trail, **_void_extra}.items()
                        if str(value or "").strip()]
             if _filled:
                 raise ValueError(

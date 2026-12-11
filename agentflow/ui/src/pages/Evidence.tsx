@@ -71,7 +71,7 @@ import { Consistency } from "../components/Consistency";
 import { Nontriviality } from "../components/Nontriviality";
 import { formatUsd } from "../components/Money";
 import { PagedTable } from "../components/PagedTable";
-import { cell, IdentityCell } from "../components/Table";
+import { blank, cell, IdentityCell } from "../components/Table";
 import type { Column } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
 import { useFace } from "../live";
@@ -286,9 +286,16 @@ const REPORT_SPOT_HREF = "/artifacts#experiment-spots";
 function codeCell(r: ExperimentRow) {
   if (r.code_sha_consistency === "revoked") {
     const detail = r.void_reason !== "" ? r.void_reason : `${r.code_sha_from} → ${r.code_sha_to}`;
+    // 2026-12-11：`void_reason` 在 code_changed 档是 canonical 串（两个 sha）；
+    // 模型说的那句「这一改是什么」在 `void_reason_note`。两句都印，别让人以为
+    // 撤销只有机器串、没有理由。
+    const human =
+      r.void_reason_note !== "" && r.void_reason_note !== r.void_reason
+        ? `；人话：${r.void_reason_note}`
+        : "";
     return (
-      <span class="consistency" title={`已撤销：${detail}（这一行不再算作该结论的证据）`}>
-        <Badge kind="badge-unknown" text={`已撤销（脚本已改：${detail}）`} />
+      <span class="consistency" title={`已撤销：${detail}${human}（这一行不再算作该结论的证据）`}>
+        <Badge kind="badge-unknown" text={`已撤销（脚本已改：${detail}${human}）`} />
       </span>
     );
   }
@@ -756,6 +763,18 @@ export function Evidence() {
                 ),
               },
               { key: "status_word", title: "状态", render: (r) => statusCell(r) },
+              {
+                // 2026-12-11：谁撤的。展示名 + 身份码；老行 / 直调没有身份码时印后端
+                // 给的上屏词（「未记」），不印空串 —— 空串与「没撤」在页面上分不开。
+                key: "voided_by",
+                title: "撤销者",
+                render: (r) =>
+                  r.voided_by === ""
+                    ? blank(r.voided_by)
+                    : r.voided_by_instance_code !== ""
+                      ? `${r.voided_by}（${r.voided_by_instance_code}）`
+                      : `${r.voided_by}（${r.voided_by_instance_code_word}）`,
+              },
               { key: "method", title: "方法", render: (r) => cell(r.method) },
               { key: "result", title: "结论", render: (r) => cell(r.result) },
               // 2026-12-02 读数审计 R09 把这一行当成"命题的 evidence_kind 被当档显示"；
