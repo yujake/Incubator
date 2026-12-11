@@ -1669,6 +1669,15 @@ _REF_KNOWN_MENTION_TOKENS = (
     # 负向断言必须点名被删的东西，否则读的人不知道"没有什么"。留痕不受理改指真名，
     # 按本表纪律逐条登记，不改那条 docstring。
     "_check_report_shape",
+    # —— 2026-12-11（同号多趟那一笔）：三条"真符号还在、但符号面只数到 1 次"的引用 ——
+    # 前两条是 SummonResult 上的标记属性（conductor 的 _closed_run_result 赋值一处；
+    # _charge_and_settle 用 getattr 按字符串读 ⇒ tokenize 数不到第二个 NAME），第三条
+    # 是存活但已无调用点的写法判定（定义处一次；5ad09c45 起 clean 只认 _clean_by_tail，
+    # 它留在原处供 docstring 回指）。按本表纪律登记，不改引用处文本：属性名与判据名
+    # 都是读的人按赋值处 / 定义处找得到的真东西。
+    "_late_terminal",              # 存活的标记属性（迟到结局那一档的读数；赋值一处）
+    "_not_my_run",                 # 同族的标记属性（"这一笔连是哪一趟都对不上"；赋值一处）
+    "_turns_switch_off",           # 存活但已无调用点的写法判定（tests/test_lean_state… 定义处一次）
 )
 _TICKED_PRIVATE = re.compile(r"`(_[A-Za-z][A-Za-z0-9_]*)`")
 _TICKED_TEMP_PATH = re.compile(r"`(temp/[A-Za-z0-9_.\-]+)`")

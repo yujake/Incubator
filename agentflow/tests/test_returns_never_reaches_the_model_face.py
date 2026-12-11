@@ -111,7 +111,7 @@ def test_a_no_comment_claims_returns_reaches_the_model_face():
 def test_b_the_correct_sentence_in_base_py_is_not_deleted():
     text = (ROOT / "src/agentflow/tools/base.py").read_text(encoding="utf-8")
     assert "description 不带 `returns`" in text, (
-        "`base.py::ToolSpec` 那句正确说法被删了 —— 判据 b 失去对象")
+        "`tools/base.py::ToolSpec` 那句正确说法被删了 —— 判据 b 失去对象")
 
 
 # ============================================================ c 反真空

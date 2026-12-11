@@ -293,7 +293,7 @@ def _literal_value(node: ast.AST, bindings: dict[str, object]):
 
 
 def _module_name(file_name: str) -> str:
-    """测试文件名 → 模块名（`test_x.py` → `test_x`）。"""
+    """测试文件名 → 模块名（去掉尾部的 `.py`）。"""
     return file_name[:-3] if file_name.endswith(".py") else file_name
 
 
