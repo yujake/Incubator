@@ -932,6 +932,14 @@ class _WriteReport:
             rows.append(one)
             seen_paths.add(str(one.get("path") or ""))
         note = auto_note
+        # ---- 2026-12-11：`d-handoff@` 的对象 —— E 的普通数值手稿（`e-num-*`） ------
+        # 上面那一圈只收 `evidence_kind="proof"`（e-proof 要 V 签）；「数值实验支持、
+        # 还没证明」的猜想走 `e-num`（绿色通道、不过 V、没有 `## 证明`）—— 这一源按
+        # 猜想行收稿；只收 `supported_not_proved` 与取哪份稿见 `_carried_numeric_rows`。
+        _num_rows, _num_note = self._carried_numeric_rows(seen=seen, seen_paths=seen_paths)
+        rows.extend(_num_rows)
+        if _num_note:
+            note = (note + " " + _num_note).strip()
         if len(rows) > _DS.CARRIED_LIMIT:
             limit_note = (f"另有 {len(rows) - _DS.CARRIED_LIMIT} 条没列出来"
                           f"（这张单只列前 {_DS.CARRIED_LIMIT} 条）—— 它们仍在盘上，"
@@ -939,6 +947,77 @@ class _WriteReport:
             note = (note + " " + limit_note).strip()
             rows = rows[:_DS.CARRIED_LIMIT]
         return rows, note
+
+    def _carried_numeric_rows(self, *, seen: set[str], seen_paths: set[str]
+                              ) -> tuple[list[dict], str]:
+        """E 的普通数值手稿（`e-num-*`）⇒ `(携带行, 附注)`（2026-12-11：`d-handoff@` 的对象）。
+
+        ## 为什么这一源读 `conjectures`，而不是扫全部 `e-num`
+
+        `d-handoff@<猜想号>` 的对象是「数值实验支持、还没证明」的那几条猜想
+        （`obligations.HANDOFF_PREFIX` 那一段的判据），不是 E 落过的每一份数值稿：
+        `refuted` / `withdrawn` 的稿递给 B 等于把已经判过的东西再登记一遍，
+        `testing` / `proposed` 还没有可引用的读数。所以这一源与
+        `obligations.sweep_handoffs` 同一把尺：只看 `conjectures` 里
+        `status=supported_not_proved` 且 `origin=experiment:<号>` 的行；已经进过
+        命题台账的（`registered_stmt_id` 非空）也不再上单 —— 那一格是 B 收录那一刻
+        写下的"已毕业"，不跳它，义务收口之后每一轮都会把同一份稿重新递一次。
+
+        ## 取哪一份稿（与义务正文同一个取法）
+
+        `obligations._conjecture_manuscript` —— 普通数值档优先、其次穷举证明稿；
+        实验号取 `origin` 那一格（与 `handoff_gap` 相同）。不是 `e-num-*` 的跳过：
+        穷举证明稿走上面那一圈（要 V 签，判据不同）。那一格是义务模块的私有实现，
+        本次不动它的公开面：两处各写一份取法的话，"板项正文点名的稿"与"携带单上
+        带的稿"就会在同一条猜想上分家，而那个形态与"这条义务还没有可递交的手稿"
+        长得一样（判据 d 把这一格打桩成空串 ⇒ 携带单必须变空）。
+
+        行形与 e-proof 那条完全同形（`statement_id` 空、`experiment_id` 非空），
+        去重键也是 `exp:<实验号>`：同一个实验只会落两族中的一族（`_wants_proof`
+        为真只落 e-proof、否则落 e-num），所以同一个键不会代表两份稿。
+
+        ## 三态
+
+        `conjectures` 读不出来 ⇒ 行照给（可能少列），附注写明「读不到 ≠ 没有」。
+        """
+        import hashlib
+
+        from .. import exhaustionreport as _ER
+        from .. import obligations as _OBL
+
+        rows: list[dict] = []
+        try:
+            conjectures = [dict(r) for r in self.store.rows("conjectures")]
+        except Exception as exc:  # noqa: BLE001 —— 读不到要说出来，不许当成"没有猜想"
+            return rows, (f"（`conjectures` 这一趟读不出来：{type(exc).__name__}: {exc} ⇒ "
+                          "这张携带单可能少列了「数值实验支持的猜想」那几份 `e-num` 稿。）")
+        for cj in conjectures:
+            if str(cj.get("status") or "") != "supported_not_proved":
+                continue
+            #: 已进命题台账的（B 收录那一刻写 `registered_stmt_id`）不再上单：与
+            #: `closing` / `conductor` 的「待登记」视图同一把尺。不跳这一格的话，
+            #: 义务收口之后每一轮 `write_report` 都会把同一份 e-num 重新递一次。
+            if str(cj.get("registered_stmt_id") or "").strip():
+                continue
+            origin = str(cj.get("origin") or "")
+            if not origin.startswith("experiment:"):
+                continue
+            eid = origin.split(":", 1)[1].strip()
+            rel = str(_OBL._conjecture_manuscript(self.store, cj) or "")  # noqa: SLF001
+            if not eid or not rel or not _ER.is_numeric_manuscript_relpath(rel):
+                continue
+            key = _carried_key("exp", eid)
+            if key in seen or rel in seen_paths:
+                continue
+            try:
+                blob = (Path(self.store.root) / rel).read_bytes()
+            except OSError:
+                continue
+            seen.add(key)
+            seen_paths.add(rel)
+            rows.append({"statement_id": "", "experiment_id": eid, "path": rel,
+                         "sha256": hashlib.sha256(blob).hexdigest()})
+        return rows, ""
 
     def _auto_submitted_carried(self, statements, known_stmt_ids) -> tuple[list[dict], str]:
         """F 收工自动提交、而还没被收录的拿签稿 ⇒ `(携带行, 附注)`。
@@ -1469,6 +1548,24 @@ class _WriteReport:
                    error=str(got.get("error") or ""))
         return rec
 
+    @staticmethod
+    def _numeric_manuscript_rel(exp_row: Mapping[str, Any]) -> str:
+        """实验行 ⇒ 普通数值手稿的工作区相对路径（`observations` 的 pocket 先、行级指针后）。
+
+        两处都读的理由：2026-11-29 起落稿函数把 path / sha 另抄到行级 `manuscript` /
+        `manuscript_sha256`（台账可直接反查），老盘只有 `observations` 里那一格。
+        只认 `e-num` 的规范名（族认不出 ⇒ 空串，不猜）。
+        """
+        from .. import exhaustionreport as _ER
+
+        obs = exp_row.get("observations")
+        obs = obs if isinstance(obs, Mapping) else {}
+        pocket = obs.get("numeric_manuscript")
+        rel = str((pocket or {}).get("path") or "") if isinstance(pocket, Mapping) else ""
+        if not rel:
+            rel = str(exp_row.get("manuscript") or "")
+        return rel if _ER.is_numeric_manuscript_relpath(rel) else ""
+
     def _deliver_exp_row(self, row: Mapping[str, Any]) -> dict[str, Any] | None:
         """把携带单上一条 E 的 `exp:` 稿递给 B（与 F 行同形；业主 2026-11-04 裁定 B）。
 
@@ -1483,8 +1580,14 @@ class _WriteReport:
           （编一个不存在的 doc 号比留空更坏）。
 
         命题正文、证明正文、`kind`、`evidence_kind` 一律由 B 从稿里读。D 传正文会被
-        B 受控拒。下面那两段预读只为把"稿缺 `## 证明` / 没有签"在 D 这一侧就记成
-        `error`（那是"这一条递不出去"的读数，不是登记参数）。
+        B 受控拒。下面那几段预读只为把"稿缺 `## 证明` / `## 命题` / 没有签"在 D 这一侧
+        就记成 `error`（那是"这一条递不出去"的读数，不是登记参数）。
+
+        ## 两族（2026-12-11）
+
+        `exp:` 键同时指 E 的两族稿：`e-proof`（穷举证明，要 V 签、正文在 `## 证明`）与
+        `e-num`（普通数值，绿色通道不过 V，正文 `## 命题` + `## 数值结果`，正是
+        `d-handoff@` 的对象）。判据按稿的族分岔，不按调用方自报。
 
         ## 三态（不折平）
 
@@ -1497,6 +1600,7 @@ class _WriteReport:
         处理（反真空打桩点就落在这里：摘掉它 ⇒ B 侧收不到、`statements` 里没有那一行）。
         """
         from .. import depsection as _DS
+        from .. import exhaustionreport as _ER
         from .. import vsigns as _VS
 
         eid = str(row.get("experiment_id") or "")
@@ -1525,30 +1629,50 @@ class _WriteReport:
             rec["error"] = (f"读不到手稿 {rel}（{type(exc).__name__}: {exc}）"
                             " ⇒ 这一条 exp 稿递不出去")
             return rec
-        # ---- 没签的 exp 行不代递（沿用 `_carried_manuscripts` 的同一把尺） ----------
+        # ---- 2026-12-11：两族共用 `exp:` 键，判据不同 ----------------------------
         #
-        # 携带单理论上只收已签的稿（`_carried_manuscripts` 已筛过一遍），但这里是
-        # 代递的最后一道：打桩/直调/清单漂移都可能把一份没签的稿送进来，而"没签"
-        # 与"B 说不行"是两件事，不许在读数上混成一条 `ok=False` 的拒收。
-        standing = _VS.manuscript_sign_standing(text, manuscript_path=rel,
-                                                root=self.store.root)
-        if str(standing.get("state") or "") != "signed":
-            rec["kind"] = "exp_proof_unsigned"
-            rec["error"] = (f"exp:{eid} 的稿没有覆盖它的 V 签块"
-                            f"（{standing.get('state') or 'unsigned'}："
-                            f"{standing.get('why') or '没有签'}）⇒ D 不代递："
-                            "没签的稿不是入库的证明，先让 E 派 V 拿签再带")
-            return rec
-        proof_reading = _DS.proof_body_reading(text)
-        proof_text = str(proof_reading.get("body") or "")
-        if not proof_text.strip():
-            _absent = str(proof_reading.get("state") or "") == _DS.PROOF_ABSENT
-            rec["error"] = (
-                f"exp:{eid} 的稿里没有 `{_DS.SECTION_PROOF}` 那一节 ⇒ 没有可登记的证明正文"
-                "（缺节不等于「证明为空」；不拿 `## 依赖` 或整份全文顶替）"
-                if _absent else
-                f"exp:{eid} 的稿里 `{_DS.SECTION_PROOF}` 那一节是空的 ⇒ 没有可登记的证明正文")
-            return rec
+        # `e-proof`（穷举证明）要 V 签、正文在 `## 证明`；`e-num`（普通数值）是绿色
+        # 通道（业主 2026-11-08：普通数值实验不过 V），正文是 `## 命题` + `## 数值
+        # 结果`。拿证明稿那两道闸判 e-num，会把"本来就该这样"的稿记成
+        # `exp_proof_unsigned` —— 那是"没签的证明"，不是这一族。
+        if _ER.is_numeric_manuscript_relpath(rel):
+            pocket = self._numeric_manuscript_rel(exp_row)
+            if pocket and pocket != rel:
+                rec["error"] = (f"exp:{eid} 的实验行点名的数值稿是 {pocket}，而携带单给的是"
+                                f" {rel} ⇒ 不递（两个来源指着不同的稿）")
+                return rec
+            from .. import proofregistry as _PR
+
+            _head, sections = _PR.split_sections(text)
+            if not next((body.strip() for name, body in sections if name == "命题"), ""):
+                rec["error"] = (f"{rel} 里没有 `## 命题` 那一节 ⇒ "
+                                "不知道要给 B 登记哪一条命题")
+                return rec
+        else:
+            # ---- 没签的 exp 行不代递（沿用 `_carried_manuscripts` 的同一把尺） ------
+            #
+            # 携带单理论上只收已签的稿（`_carried_manuscripts` 已筛过一遍），但这里是
+            # 代递的最后一道：打桩/直调/清单漂移都可能把一份没签的稿送进来，而"没签"
+            # 与"B 说不行"是两件事，不许在读数上混成一条 `ok=False` 的拒收。
+            standing = _VS.manuscript_sign_standing(text, manuscript_path=rel,
+                                                    root=self.store.root)
+            if str(standing.get("state") or "") != "signed":
+                rec["kind"] = "exp_proof_unsigned"
+                rec["error"] = (f"exp:{eid} 的稿没有覆盖它的 V 签块"
+                                f"（{standing.get('state') or 'unsigned'}："
+                                f"{standing.get('why') or '没有签'}）⇒ D 不代递："
+                                "没签的稿不是入库的证明，先让 E 派 V 拿签再带")
+                return rec
+            proof_reading = _DS.proof_body_reading(text)
+            proof_text = str(proof_reading.get("body") or "")
+            if not proof_text.strip():
+                _absent = str(proof_reading.get("state") or "") == _DS.PROOF_ABSENT
+                rec["error"] = (
+                    f"exp:{eid} 的稿里没有 `{_DS.SECTION_PROOF}` 那一节 ⇒ 没有可登记的证明正文"
+                    "（缺节不等于「证明为空」；不拿 `## 依赖` 或整份全文顶替）"
+                    if _absent else
+                    f"exp:{eid} 的稿里 `{_DS.SECTION_PROOF}` 那一节是空的 ⇒ 没有可登记的证明正文")
+                return rec
         try:
             # ---- 2026-11-08（业主三条裁定）：D 只递指针 -------------------------
             #
