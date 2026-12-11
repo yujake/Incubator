@@ -236,6 +236,37 @@ table.grid th {
   color: var(--dsw-alias-label-caption);
 }
 
+/* 产物台账：列多的时候别把「任务 / 字节 / 登记时间」压成几个字符宽 —— 真机
+   `temp/v-artifacts.png` 里 `t-000002` 被折成 `t-` + `000002` 两行。三列不折行、
+   给下限宽度；整表给一个下限，窄屏由容器横向滚，不裁掉最右那几列。
+   判据：`tests/test_webui_artifact_ledger_columns_nowrap.py`。 */
+.artifacts-scroll {
+  overflow-x: auto;
+  margin: var(--sp-2) 0;
+}
+
+.artifacts-scroll table.grid {
+  min-width: 960px;
+}
+
+.artifacts-scroll table.grid th.col-bytes,
+.artifacts-scroll table.grid td.col-bytes {
+  min-width: 64px;
+  white-space: nowrap;
+}
+
+.artifacts-scroll table.grid th.col-task,
+.artifacts-scroll table.grid td.col-task {
+  min-width: 92px;
+  white-space: nowrap;
+}
+
+.artifacts-scroll table.grid th.col-at,
+.artifacts-scroll table.grid td.col-at {
+  min-width: 190px;
+  white-space: nowrap;
+}
+
 .empty {
   color: var(--dsw-alias-label-tertiary);
   font-size: var(--fs-2);

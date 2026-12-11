@@ -562,68 +562,77 @@ export function Artifacts() {
           <span class="empty">还没有这张表（这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
           <>
-            <PagedTable
-              rows={art.ledger}
-              empty="暂无产物台账行。"
-              columns={[
-                { key: "path", title: "路径" },
-                { key: "producer", title: "谁产出的" },
-                {
-                  // 身份 = 实例级绝对编码（名册项出生号，`identity.absolute_identity`
-                  // 的 `code`）。这一格印后端给的那一句 `instance_code_word`，四档分开：
-                  // 有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」。
-                  // 不拿「任务」那一列或 `producer` 顶 —— 那两格是记录与展示，不是身份。
-                  key: "instance_code_word",
-                  title: "绝对编码（身份）",
-                  render: (r) => (
-                    <IdentityCell tri={r.instance_code_tri} word={r.instance_code_word} />
-                  ),
-                },
-                // 类别那一格带三态徽标（`kind_state`：canonical / legacy / unknown）——
-                // 后端判、页面印；判据见 `artifacts.kind_state`，这里不按取值猜。
-                { key: "kind", title: "类别", render: (r) => kindBadge(r) },
-                {
-                  // 这一格取同一路径的核对行读数，
-                  // 没有对应核对行 ⇒ unknown（没得比），不是"不一致"。
-                  key: "sha_consistency",
-                  title: "与盘上这一份",
-                  render: (r) => (
-                    <Consistency
-                      value={r.sha_consistency}
-                      note="台账钉住的那一份与盘上现在这一份（这一路径没有核对行 ⇒ 没得比）"
-                    />
-                  ),
-                },
-                {
-                  key: "bytes",
-                  title: "字节",
-                  // 走取值器：有值时逐字不变（`cell(number)` 就是 `String(number)`），
-                  // 这一格没有时才从字面量 `undefined` 变成 `unknown`。
-                  render: (r) => cell(r.bytes),
-                },
-                {
-                  // 归属三档（`by_task_id_tri`）：
-                  // - `row`：台账行自己记了 task_id（写入时落下的，最硬）；
-                  // - `event`：行上没记，按路径反查事件反查到；
-                  // - `not_recorded`：这一档写入方没记归属（框架的笔记 / 手稿骨架那几行）。
-                  // 这一档写「这一档没有归属」，不写「缺任务号」——后者听起来像该有却没有。
-                  key: "task_id",
-                  title: "任务",
-                  render: (r) =>
-                    r.by_task_id_tri === "not_recorded" ? (
-                      <span class="tri-reason">这一档没有归属</span>
-                    ) : (
-                      cell(r.by_task_id === "" ? r.task_id : r.by_task_id)
+            {/* 台账列多：窄屏把「任务 / 字节 / 登记时间」压成几个字符宽，`t-000002`
+                会被折成 `t-` + `000002` 两行（真机 `temp/v-artifacts.png`）。横向滚
+                兜底，三列的 `min-width` 与 `white-space: nowrap` 写在 `theme/app.css`
+                的 `.artifacts-scroll` 那一段（判据：
+                `tests/test_webui_artifact_ledger_columns_nowrap.py`）。 */}
+            <div class="artifacts-scroll">
+              <PagedTable
+                rows={art.ledger}
+                empty="暂无产物台账行。"
+                columns={[
+                  { key: "path", title: "路径" },
+                  { key: "producer", title: "谁产出的" },
+                  {
+                    // 身份 = 实例级绝对编码（名册项出生号，`identity.absolute_identity`
+                    // 的 `code`）。这一格印后端给的那一句 `instance_code_word`，四档分开：
+                    // 有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」。
+                    // 不拿「任务」那一列或 `producer` 顶 —— 那两格是记录与展示，不是身份。
+                    key: "instance_code_word",
+                    title: "绝对编码（身份）",
+                    render: (r) => (
+                      <IdentityCell tri={r.instance_code_tri} word={r.instance_code_word} />
                     ),
-                },
-                { key: "at", title: "登记时间", render: (r) => cell(r.at) },
-                // 这里不列「退出码」：台账的格式里有 `exit_code`
-                // 这一栏（`artifacts.FIELDS`），但真机上登记的都是 `out/tasks/` 下那些
-                // "任务结果文件"——那种东西没有退出码，整列恒 `unknown`
-                // （本机实测：t1-review-2 的 6 行全是）。退出码真正的落点是「证据链 →
-                // 实验」那一张表（`experiments.exit_code`，那里是真读数）。
+                  },
+                  // 类别那一格带三态徽标（`kind_state`：canonical / legacy / unknown）——
+                  // 后端判、页面印；判据见 `artifacts.kind_state`，这里不按取值猜。
+                  { key: "kind", title: "类别", render: (r) => kindBadge(r) },
+                  {
+                    // 这一格取同一路径的核对行读数，
+                    // 没有对应核对行 ⇒ unknown（没得比），不是"不一致"。
+                    key: "sha_consistency",
+                    title: "与盘上这一份",
+                    render: (r) => (
+                      <Consistency
+                        value={r.sha_consistency}
+                        note="台账钉住的那一份与盘上现在这一份（这一路径没有核对行 ⇒ 没得比）"
+                      />
+                    ),
+                  },
+                  {
+                    key: "bytes",
+                    title: "字节",
+                    className: "col-bytes",
+                    // 走取值器：有值时逐字不变（`cell(number)` 就是 `String(number)`），
+                    // 这一格没有时才从字面量 `undefined` 变成 `unknown`。
+                    render: (r) => cell(r.bytes),
+                  },
+                  {
+                    // 归属三档（`by_task_id_tri`）：
+                    // - `row`：台账行自己记了 task_id（写入时落下的，最硬）；
+                    // - `event`：行上没记，按路径反查事件反查到；
+                    // - `not_recorded`：这一档写入方没记归属（框架的笔记 / 手稿骨架那几行）。
+                    // 这一档写「这一档没有归属」，不写「缺任务号」——后者听起来像该有却没有。
+                    key: "task_id",
+                    title: "任务",
+                    className: "col-task",
+                    render: (r) =>
+                      r.by_task_id_tri === "not_recorded" ? (
+                        <span class="tri-reason">这一档没有归属</span>
+                      ) : (
+                        cell(r.by_task_id === "" ? r.task_id : r.by_task_id)
+                      ),
+                  },
+                  { key: "at", title: "登记时间", className: "col-at", render: (r) => cell(r.at) },
+                  // 这里不列「退出码」：台账的格式里有 `exit_code`
+                  // 这一栏（`artifacts.FIELDS`），但真机上登记的都是 `out/tasks/` 下那些
+                  // "任务结果文件"——那种东西没有退出码，整列恒 `unknown`
+                  // （本机实测：t1-review-2 的 6 行全是）。退出码真正的落点是「证据链 →
+                  // 实验」那一张表（`experiments.exit_code`，那里是真读数）。
               ]}
-            />
+              />
+            </div>
             <div class="readings">
               归属身份是实例级绝对编码（名册项出生号）；「任务」那一列只是"哪一趟写的"记录。
               老行没有这一格 ⇒ 印「未记（老行）」；这一档写路没带身份 ⇒ 印
