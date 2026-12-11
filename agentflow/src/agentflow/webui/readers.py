@@ -6414,6 +6414,54 @@ def _tasks_running_of(root: Path) -> tuple[int | None, str, str, set[str]]:
              if str(row.get("task_id") or "")})
 
 
+def _m_unique_fields(root: Path) -> dict[str, Any]:
+    """`/api/live` 的只读标注：这个工作区「那个唯一的 M」与历史重复的顶趟号。
+
+    唯一读口是 `conductor.unique_top_level_run()`（业主 2026-12-11：「一个工作区只有
+    一个 M」；真机 `projects/my-research-2` 读出 `t-000001` 与 `t-000008` 两行，
+    `duplicates=["t-000008"]`）。本层不自己扫 `tasks` 再判一遍：那会造第二份口径，
+    两份迟早会在"谁是那个 M"上分家。
+
+    `m_unique_code` 是那个唯一的 M 的实例级绝对编码。顶层发起时它等于本趟台账号
+    （`identity._instance_code_fields`：「顶层发起：出生号 = 本趟台账号」），
+    不是名册名、也不是"任务原文"；历史重复的号只作标注，不回写、不合并。
+
+    三态：`m_unique_checked=True` + `code=""` = 查过了、还没有顶趟 M；
+    `checked=False` = 台账读不成（不许折成"没有重复"）。
+    """
+    from .. import identity as ID
+    from ..conductor import Conductor
+    from ..store import Store
+
+    try:
+        store = Store(root)
+        got = Conductor(store).unique_top_level_run()
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        return {"m_unique_checked": False, "m_unique_code": "",
+                "m_unique_duplicates": [],
+                "m_unique_reason": (f"顶趟台账读不成（{type(exc).__name__}: {exc}）⇒ "
+                                    "「历史重复的 M」这一格没查成，不是「没有重复」")}
+    checked = bool(got.get("checked"))
+    tid = str(got.get("task_id") or "") if checked else ""
+    code = tid
+    if tid:
+        # 那个唯一的 M 用实例级绝对编码（名册项出生号）落位；顶层发起时
+        # `absolute_identity` 明确写「出生号 = 本趟台账号」，不是拿名册名 / 任务原文顶。
+        try:
+            ident = ID.absolute_identity(store, str(got.get("role") or "M"), task_id=tid)
+        except Exception:  # noqa: BLE001 —— 身份读不成时退回同一份读口的台账号
+            ident = {}
+        if ident.get("checked") and str(ident.get("code") or ""):
+            code = str(ident["code"])
+    return {
+        "m_unique_checked": checked,
+        "m_unique_code": code if checked else "",
+        "m_unique_duplicates": ([str(x) for x in (got.get("duplicates") or []) if str(x)]
+                                if checked else []),
+        "m_unique_reason": str(got.get("reason") or ""),
+    }
+
+
 #: 一条未收尾循环的三档（D9，2026-12-10）+ 一档「判不了」（2026-12-11）。
 #: `stale_loop` 那一格只回答"死没死"，回答不了"这一趟还在不在跑" —— 宿主 pid 活着
 #: 只证明宿主还在，不证明这一趟还有活动。
@@ -6648,7 +6696,6 @@ def live_face(root: str | Path) -> dict[str, Any]:
     可复算的读数：进程面证明的是"宿主还在"，不是"这一行是独立进程"。
     """
     from .. import stopctl as SC
-
     root_p = Path(str(root))
     problems: list[str] = []
     notes: list[str] = []
@@ -6769,6 +6816,7 @@ def live_face(root: str | Path) -> dict[str, Any]:
                                 "（宿主 pid 探活 + 会话面）"),
         "inflight_authority": ("stopctl.running_loops 的 answer + 行上的 loop_state"
                               "（宿主 pid 探活 + 会话面）；台账行数只是派生读数"),
+        **_m_unique_fields(root_p),
         #: 台账口径与进程口径对不上的地方（逐条点名；空 = 一致）。
         "conflicts": conflicts,
         #: 面级：有没有冲突（`conflicts` 非空）。它不是"读失败"，是"两个口在打架"。
@@ -10548,6 +10596,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # `answer` + 每行 `loop_state`。两个口不一致时 `conflicts` 逐条点名、权威口赢。
       ("tasks_running_basis", "string"), ("inflight_authority", "string"),
       ("conflicts", "Array<Record<string, unknown>>"), ("conflict", "boolean"),
+      # 2026-12-12：历史重复的 M（只读标注）。`m_unique_code` 是那个唯一的 M 的
+      # 实例级绝对编码（顶层发起：出生号 = 本趟台账号），不是名册名；
+      # `m_unique_duplicates` 是 `conductor.unique_top_level_run()` 的 duplicates。
+      # `m_unique_checked=False` ⇒ 台账读不成，页面不画标注（不折成"没有重复"）。
+      ("m_unique_checked", "boolean"), ("m_unique_code", "string"),
+      ("m_unique_duplicates", "string[]"), ("m_unique_reason", "string"),
       # READFIX-D-2：这一格自己带三态与原因（tasks.json 坏 ⇒ unreadable；还没写过
       # ⇒ not_applicable），不让面级 `tri=computed` 把"null"画成绿。
       ("tasks_running_tri", "Tri"), ("tasks_running_why", "string"),

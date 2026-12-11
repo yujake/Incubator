@@ -50,6 +50,7 @@ LLM_LATER = "2026-12-10T20:11:17+08:00"
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 LIVE_TSX = REPO / "ui" / "src" / "pages" / "Live.tsx"
+LIVE_LOOPS_TS = REPO / "ui" / "src" / "liveLoops.ts"
 ROSTER_TREE = REPO / "ui" / "src" / "rosterTree.ts"
 
 
@@ -323,9 +324,10 @@ def test_a_dead_host_is_the_only_stale_bucket(tmp_path: pathlib.Path) -> None:
 def test_the_page_shows_the_third_bucket_and_the_activity_kind() -> None:
     """页面那一半：D9 的第三档上屏；停滞悬停读最后活动是哪一种。"""
     live = LIVE_TSX.read_text(encoding="utf-8")
+    loops = LIVE_LOOPS_TS.read_text(encoding="utf-8")
     assert "unclosed_inactive" in live, "「在飞」页没读 `unclosed_inactive`"
-    assert "未收口（进程在但这一趟已无活动）" in live, live
-    assert "loop_state" in live, "行尾没有按 loop_state 分档（未收口的行会被画成在飞）"
+    assert "未收口（进程在但这一趟已无活动）" in loops, loops
+    assert "loop_state" in loops, "行尾没有按 loop_state 分档（未收口的行会被画成在飞）"
     tree = ROSTER_TREE.read_text(encoding="utf-8")
     assert "last_activity_kind" in tree, "停滞悬停没读最后活动是哪一种（step / llm_call）"
     assert "llm_call" in tree, "停滞悬停没点名 llm_call 这一种活动"

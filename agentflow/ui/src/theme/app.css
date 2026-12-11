@@ -811,6 +811,19 @@ h3 {
   color: var(--dsw-alias-label-tertiary);
 }
 
+/* 未收尾循环那一格：三态词 + 历史重复的 M 标注（两行，不挤在一句里）。 */
+.loop-row-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  align-items: flex-start;
+}
+
+.m-duplicate {
+  border-style: dashed;
+  white-space: normal;
+}
+
 /* 稿 / V 签并在一格：稿那一行 + 下面一句签的读数。 */
 .doc-sign {
   display: flex;

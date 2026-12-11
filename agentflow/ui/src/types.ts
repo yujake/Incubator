@@ -704,6 +704,10 @@ export interface LiveView {
   inflight_authority: string;
   conflicts: Array<Record<string, unknown>>;
   conflict: boolean;
+  m_unique_checked: boolean;
+  m_unique_code: string;
+  m_unique_duplicates: string[];
+  m_unique_reason: string;
   tasks_running_tri: Tri;
   tasks_running_why: string;
   unclosed_loops: number | null;

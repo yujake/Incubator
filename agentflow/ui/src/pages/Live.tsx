@@ -32,6 +32,7 @@ import { Table, buckets, cell } from "../components/Table";
 import { ClearStopButton, StopButtons } from "../components/Stop";
 import { TriState, isUnreadable } from "../components/TriState";
 import { useFace } from "../live";
+import { duplicateMTopLevelMark, loopStateMark } from "../liveLoops";
 import type { LiveLoopRow, LivePidRow } from "../types";
 
 export function Live() {
@@ -49,6 +50,15 @@ export function Live() {
   // 断言"每一趟都收到了自己的 agent_run_end"。现在两档并排列出来。
   const staleRows: LiveLoopRow[] = l?.stale_rows ?? [];
   const loopRows: LiveLoopRow[] = [...running, ...staleRows];
+  // 历史重复的 M：读口（`conductor.unique_top_level_run` 的 `duplicates`）已在后端
+  // 接成四个只读格；这里只做标注，不改台账、不合并历史行。`code` 是那个唯一的 M
+  // 的实例级绝对编码（顶层发起：出生号 = 本趟台账号），不是名册名。
+  const mUnique = {
+    checked: l?.m_unique_checked ?? false,
+    code: l?.m_unique_code ?? "",
+    duplicates: l?.m_unique_duplicates ?? [],
+    reason: l?.m_unique_reason ?? "",
+  };
   const pids: LivePidRow[] = l?.live ?? [];
   const history = l?.history ?? [];
   const interrupts = l?.interrupts ?? [];
@@ -105,7 +115,7 @@ export function Live() {
               <b>在飞（tasks 里 running）= {cell(l.tasks_running)}</b>{" · "}<b>未收尾的循环 = {cell(l.unclosed_loops)}</b>
               {" 行（有 start 没 end 的循环记录）。"}
               行尾那一格说这一行是什么：宿主进程还活着的行是在飞（没收到 end 只说明没收尾），
-              判死那一档才写"宿主进程已退出/被叫停"。
+              判死那一档格内只写「已不在跑」，悬停里才是"宿主进程已退出/被叫停，不是活着"。
             </div>
             {/* READFIX-A：未收尾的总数拆成两档，并把 `stale_rows` 的来源写出来 ——
                 改前这里只数 `stopctl.running`，盘上 7 条死在 `stale_rows` 里的循环
@@ -122,8 +132,8 @@ export function Live() {
               退回"这场会话的顶趟收没收到 end"，连这份会话都读不成的是「判不了」——
               不许把它折成"不是死的"）。这四档由读数层分开给
               （`unclosed_running` / `unclosed_inactive` / `unclosed_stale` /
-              `unclosed_unknown`），下面那张表把四档都列出来 —— 已不在跑的行写
-              "宿主进程已退出/被叫停，不是活着"，判不了的行写"判不了"。
+              `unclosed_unknown`），下面那张表把四档都列出来 —— 已不在跑的行格内写
+              「已不在跑」（悬停里是"宿主进程已退出/被叫停，不是活着"），判不了的行写「判不了」。
             </div>
             {/* 2026-12-10（业主报的假读数）：租约只作"多久没动静"的辅助读数。
                 改前没有任何一行说这件事，于是"心跳静默了多久"被读成"进程已退出"。 */}
@@ -158,38 +168,27 @@ export function Live() {
                 // 2026-11-01（82 的定格数据）：这一行是不是活着，由读数层的 `stale_loop`
                 // 说。2026-12-10 起那一格先看宿主 pid（活着 ⇒ 在飞），拿不到才退回
                 // "顶趟已收尾" —— 所以"已退出"这句话只在真的判死那一档出现。
+                // 2026-12-12：格内只留三态词，解释进悬停（`liveLoops.loopStateMark`）；
+                // 历史重复的 M 在同一个格子里追加一条标注（只读，不改台账）。
                 {
                   key: "stale_loop",
                   title: "这一行是什么",
-                  render: (r) =>
-                    r.stale_loop ? (
-                      <span class="badge badge-fail">宿主进程已退出/被叫停，不是活着</span>
-                    ) : r.loop_state === "unknown" ? (
-                      <span
-                        class="badge badge-unknown"
-                        title={"宿主进程登记读不成、会话也读不成 ⇒ 这一趟判不了。"
-                          + "它既不是「已不在跑」，也不是「确实还活着」——"
-                          + "三态里的第三档，不许折成一个布尔"}
-                      >
-                        判不了（宿主登记与会话都读不成）
-                      </span>
-                    ) : r.loop_state === "inactive" ? (
-                      <span
-                        class="badge badge-unknown"
-                        title={"宿主 pid 活着，但这一趟的步心跳已经超过租约 ⇒ 未收口"
-                          + "（进程在但这一趟已无活动）。这不是「已不在跑」（pid 还在），"
-                          + "也不是名册上那枚「疑似停滞」（那一枚是当前 bind 的那一趟）；"
-                          + "它只是记账债，该走 reconcile-orphans 收口"}
-                      >
-                        未收口（进程在但这一趟已无活动；宿主进程 {cell(r.host_pid)} 还活着）
-                      </span>
-                    ) : r.host_pid > 0 ? (
-                      <span class="badge badge-pass">
-                        在飞（宿主进程 {cell(r.host_pid)} 还活着；没收到 end 只说明没收尾）
-                      </span>
-                    ) : (
-                      <span class="badge badge-pass">顶趟还在跑（这一趟确实还没收尾）</span>
-                    ),
+                  render: (r) => {
+                    const state = loopStateMark(r);
+                    const dup = duplicateMTopLevelMark(r, mUnique);
+                    return (
+                      <div class="loop-row-state">
+                        <span class={`badge ${state.kind}`} title={state.title}>
+                          {state.text}
+                        </span>
+                        {dup === null ? null : (
+                          <span class="badge badge-unknown m-duplicate" title={dup.title}>
+                            {dup.text}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  },
                 },
                 // 辅助读数（2026-12-10）：只回答"多久没动静"，不作"进程已退出"的判据。
                 {
@@ -329,7 +328,7 @@ export function Live() {
                 { key: "ts", title: "时间戳", render: (r) => <span class="mono">{r.ts}</span> },
                 { key: "name", title: "文件", render: (r) => <span class="mono">{r.name}</span> },
                 { key: "bytes", title: "字节", render: (r) => <span class="mono">{cell(r.bytes)}</span> },
-                { key: "json_path", title: "JSON", render: (r) => <span class="mono">{r.json_path === "" ? "（没有）" : "有"}</span> },
+                { key: "json_path", title: "JSON", render: (r) => <span class="mono">{r.json_path === "" ? "没有" : "有"}</span> },
               ]}
             />
           </>

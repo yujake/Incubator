@@ -1197,3 +1197,84 @@ def test_the_settings_panel_prefills_from_the_reading() -> None:
     i = src.index("function presetOf(")
     body = src[i:i + 500]
     assert 'key === "model.api_key"' in body and 'return ""' in body, body
+
+
+# ====================================================================== 格内解释（2026-12-12）
+#: 这些是「把解释塞进单元格」的旧形态：格内只该留三态词，原因进 `title`。
+#: 清单只收业主点名的两类（`不适用（…）` / `未记（…）` / `判不了（…）` 一族），
+#: 以及同一次扫出来的同形格；不把带编号 / 路径的读数当成解释（那是证据，留着）。
+OLD_CELL_EXPLANATIONS: tuple[str, ...] = (
+    "不适用（自产结果没有引文）",
+    "不适用（这一行没有逐字摘录）",
+    "不适用（文献命题没有自产稿）",
+    "没查成（这一份报告读不出来，不是「无」）",
+    "无（{why}）",
+    "（三态判不了：status 不在词表里，不折成活跃）",
+    "没有（未反驳 / 未记）",
+    "—（盘上没写）",
+    "unknown（没记行号）",
+    "（这一行没记稿）",
+    "（这一行没写正文）",
+    "无稿（台账没记稿路径）",
+    "判不了（宿主登记与会话都读不成）",
+    "未收口（进程在但这一趟已无活动；宿主进程 ",
+    "在飞（宿主进程 ",
+    "顶趟还在跑（这一趟确实还没收尾）",
+    "（没有）",
+)
+
+#: 这些三态词必须还在（只移解释，不许把词折成空串 / 含糊的布尔）。
+KEPT_CELL_WORDS: tuple[str, ...] = (
+    "不适用", "没查成", "unknown", "未记", "没有",
+    "判不了", "未收口", "在飞", "已不在跑", "顶趟还在跑", "未记录",
+)
+
+
+def _cell_explanation_problems(evidence: str, live: str, loops: str) -> list[str]:
+    """③ 的判据本体（纯函数：正控与反真空共用）。
+
+    只看会渲染的源码（注释已剥）：旧形态不许留在格内；三态词必须仍在。
+    带编号 / 路径 / 两个 sha 的括号是读数（如 `已撤销（脚本已改：…）`、
+    `已取代（被 000123）`、`有稿（reports/…）`），不在本清单里 —— 它们不是解释。
+    """
+    text = evidence + "\n" + live + "\n" + loops
+    problems: list[str] = []
+    for old in OLD_CELL_EXPLANATIONS:
+        if old in text:
+            problems.append(f"格内还留着解释形态：{old!r}")
+    for word in KEPT_CELL_WORDS:
+        if word not in text:
+            problems.append(f"三态词 {word!r} 不见了（解释搬走时把词也折掉了？）")
+    return problems
+
+
+def test_cells_keep_the_state_word_and_move_the_explanation_to_the_title() -> None:
+    """③ 正控：`/evidence` 与 `/live` 的格内只留三态词，解释进悬停。"""
+    ev = _strip_js_comments(_page_text("Evidence"))
+    live = _strip_js_comments(_page_text("Live"))
+    loops = _strip_js_comments((UI_SRC / "liveLoops.ts").read_text(encoding="utf-8"))
+    problems = _cell_explanation_problems(ev, live, loops)
+    assert problems == [], "\n".join(problems)
+    # 两个页面都真的把原因放进了 title（不是删掉解释）。
+    assert "title=\"不适用：自产结果没有引文" in ev
+    assert "判不了" in loops and "宿主进程登记读不成" in loops
+    assert "未收口（进程在但这一趟已无活动）" in loops
+    assert "未记录" in ev, "「未记录」被折掉了（它是三态词，不是解释）"
+    assert "unknown（没得比）" in ev, "「unknown（没得比）」是第三态的名字，不该被缩掉"
+
+
+def test_putting_the_explanation_back_into_the_cell_is_reported() -> None:
+    """③ 反真空：把一条解释搬回格内 ⇒ 检查必须报。"""
+    ev = _strip_js_comments(_page_text("Evidence"))
+    live = _strip_js_comments(_page_text("Live"))
+    loops = _strip_js_comments((UI_SRC / "liveLoops.ts").read_text(encoding="utf-8"))
+    assert _cell_explanation_problems(ev, live, loops) == []
+
+    doctored = ev.replace(
+        "title=\"不适用：自产结果没有引文（这一格对它不成立，不是「未查」）\">",
+        ">不适用（自产结果没有引文）</span><span title=\"",
+        1)
+    assert doctored != ev, "反真空打桩点不在盘上（判据自己过期了）"
+    problems = _cell_explanation_problems(doctored, live, loops)
+    assert problems, "把解释搬回格内之后检查居然还是绿的"
+    assert any("不适用（自产结果没有引文）" in p for p in problems), problems

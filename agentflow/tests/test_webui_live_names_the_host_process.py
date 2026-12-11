@@ -64,14 +64,18 @@ import pathlib
 
 import nodejs as NODE
 
+from agentflow import projects as P
 from agentflow import schema as S
+from agentflow import sessions as SS
 from agentflow import stopctl as SC
+from agentflow.conductor import Conductor
 from agentflow.store import Store
 from agentflow.webui import readers as R
 
 #: 交付包根（`agentflow/`）。
 REPO = pathlib.Path(__file__).resolve().parents[1]
 LIVE_TSX = REPO / "ui" / "src" / "pages" / "Live.tsx"
+LIVE_LOOPS_TS = REPO / "ui" / "src" / "liveLoops.ts"
 TABLE_TSX = REPO / "ui" / "src" / "components" / "Table.tsx"
 
 #: 那一列的表头（改前是 `pid`）。
@@ -386,3 +390,139 @@ def test_the_live_reading_gives_one_pid_to_every_row_of_the_same_process(
     pids = {r["pid"] for r in live}
     assert pids == {os.getpid()}, pids
     assert face["answer"] == "有", face
+
+
+# ====================================================================== 历史重复的 M（2026-12-12）
+def _two_top_runs(ws: pathlib.Path) -> tuple[str, str]:
+    """一个工作区两条顶趟 M + 各自一条未收尾的循环记录（读口 / 页面同一份夹具）。"""
+    P.ensure_initialized(ws)
+    cond = Conductor(Store(ws))
+    early = str(cond.open_top_level_run("M", "第一趟"))
+    late = str(cond.open_top_level_run("M", "第二趟"))
+    SS.append(ws, {"kind": "agent_run_start", "role": "M",
+                   "task": "第一趟", "task_id": early}, sid="s-one")
+    SS.append(ws, {"kind": "agent_run_start", "role": "M",
+                   "task": "第二趟", "task_id": late}, sid="s-two")
+    return early, late
+
+
+def test_live_face_names_the_unique_m_and_the_duplicate(tmp_path: pathlib.Path) -> None:
+    """② 后端：`live_face` 把「那个 M」的出生号与 duplicates 逐字给页面。"""
+    ws = tmp_path / "ws"
+    early, late = _two_top_runs(ws)
+    face = R.live_face(ws)
+    assert face["m_unique_checked"] is True, face["m_unique_reason"]
+    assert face["m_unique_code"] == early, face
+    assert face["m_unique_duplicates"] == [late], face
+    rows = {str(r.get("task_id") or "") for r in face["running"]}
+    assert {early, late} <= rows, face["running"]
+
+
+#: 把 `liveLoops.duplicateMTopLevelMark` 真跑一遍的转轮（不碰 DOM / preact）。
+_DUP_MARK_JS = r"""
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const [modulePath, payloadPath] = process.argv.slice(2);
+const mod = await import(pathToFileURL(modulePath).href);
+const payload = JSON.parse(readFileSync(payloadPath, "utf8"));
+const out = payload.cases.map((one) => {
+  const got = mod.duplicateMTopLevelMark(one.row, one.reading);
+  return got === null ? null : { text: got.text, title: got.title };
+});
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _render_dup_marks(cases: list[dict], tmp: pathlib.Path) -> list[dict | None]:
+    module = NODE.transpile(LIVE_LOOPS_TS, tmp / "liveLoops.mjs")
+    payload = tmp / "dup-cases.json"
+    payload.write_text(json.dumps({"cases": cases}, ensure_ascii=False), encoding="utf-8")
+    runner = NODE.write_module(tmp / "dup-runner.mjs", _DUP_MARK_JS)
+    got = NODE.run_json(runner, str(module), str(payload), what="跑「历史重复的 M」标注失败")
+    return list(got)
+
+
+def _dup_mark_problems(marks: list[dict | None], early: str, late: str,
+                       roster_name: str = "M2") -> list[str]:
+    """② 的判据本体：标注有 / 出生号对 / why 三项在 / 唯一与单 M 不标。"""
+    problems: list[str] = []
+    if len(marks) != 4:
+        return [f"标注只跑出 {len(marks)} 个 case（要 4 个）"]
+    dup = marks[0]
+    if dup is None:
+        problems.append("非唯一那条没有标注")
+    else:
+        text = str(dup.get("text") or "")
+        title = str(dup.get("title") or "")
+        if "历史重复的 M" not in text:
+            problems.append(f"标注里没有「历史重复的 M」：{text!r}")
+        if early not in text:
+            problems.append(f"标注里没有出生号 {early}：{text!r}")
+        if roster_name in text + title:
+            problems.append(f"标注里出现了名册名 {roster_name}：{text!r} / {title!r}")
+        if late in text.split("只认")[0]:
+            problems.append(f"把重复行自己的号当成了「只认」的那一个：{text!r}")
+        for needle in ("append-only", "不回写", "不影响", f"本工作区只认 {early}"):
+            if needle not in title:
+                problems.append(f"保留理由里少了 {needle!r}：{title!r}")
+    if marks[1] is not None:
+        problems.append(f"那个唯一的 M 自己被标成重复：{marks[1]}")
+    if marks[2] is not None:
+        problems.append(f"只有一个 M 时仍出现了标注：{marks[2]}")
+    if marks[3] is not None:
+        problems.append(f"台账读不成时把「没查成」画成了「没有重复」：{marks[3]}")
+    return problems
+
+
+def test_the_duplicate_mark_uses_the_birth_code_not_the_roster_name(
+        tmp_path: pathlib.Path) -> None:
+    """② 正控：非唯一那条带标注与 why；标注里是出生号，不是名册名。"""
+    ws = tmp_path / "ws"
+    early, late = _two_top_runs(ws)
+    face = R.live_face(ws)
+    reading = {"checked": face["m_unique_checked"], "code": face["m_unique_code"],
+               "duplicates": face["m_unique_duplicates"], "reason": ""}
+    cases = [
+        {"row": {"task_id": late}, "reading": reading},
+        {"row": {"task_id": early}, "reading": reading},
+        {"row": {"task_id": early}, "reading": dict(reading, duplicates=[])},
+        {"row": {"task_id": late}, "reading": {"checked": False, "code": "",
+                                               "duplicates": [], "reason": "读不成"}},
+    ]
+    problems = _dup_mark_problems(_render_dup_marks(cases, tmp_path), early, late)
+    assert problems == [], "\n".join(problems)
+    live = LIVE_TSX.read_text(encoding="utf-8")
+    assert "duplicateMTopLevelMark(" in live, "Live.tsx 没有接「历史重复的 M」标注"
+    assert "m_unique_duplicates" in live, "Live.tsx 没有读后端的 duplicates 读数"
+
+
+def test_the_duplicate_mark_is_not_vacuous(tmp_path: pathlib.Path) -> None:
+    """② 反真空：把标注打桩成不含出生号的固定文案 ⇒ 检查必红。"""
+    early, late = "t-000001", "t-000002"
+    reading = {"checked": True, "code": early, "duplicates": [late], "reason": ""}
+    cases = [
+        {"row": {"task_id": late}, "reading": reading},
+        {"row": {"task_id": early}, "reading": reading},
+        {"row": {"task_id": early}, "reading": dict(reading, duplicates=[])},
+        {"row": {"task_id": late}, "reading": {"checked": False, "code": "",
+                                               "duplicates": [], "reason": "读不成"}},
+    ]
+    assert _dup_mark_problems(_render_dup_marks(cases, tmp_path), early, late) == []
+
+    text = LIVE_LOOPS_TS.read_text(encoding="utf-8")
+    doctored = text.replace(
+        "  if (!reading.duplicates.includes(row.task_id)) {\n    return null;\n  }",
+        "  return { text: \"历史重复的 M\", title: \"\" };", 1)
+    assert doctored != text, "反真空打桩点不在盘上（判据自己过期了）"
+    path = tmp_path / "liveLoops.stub.ts"
+    path.write_text(doctored, encoding="utf-8")
+    stub_module = NODE.transpile(path, tmp_path / "liveLoops.stub.mjs")
+    payload = tmp_path / "dup-stub-cases.json"
+    payload.write_text(json.dumps({"cases": cases}, ensure_ascii=False), encoding="utf-8")
+    runner = NODE.write_module(tmp_path / "dup-stub-runner.mjs", _DUP_MARK_JS)
+    got = NODE.run_json(runner, str(stub_module), str(payload),
+                        what="跑打桩后的「历史重复的 M」标注失败")
+    problems = _dup_mark_problems(list(got), early, late)
+    assert problems, "把标注打桩成不含出生号的固定文案之后，检查居然还是绿的"
+    assert any("出生号" in p for p in problems), problems

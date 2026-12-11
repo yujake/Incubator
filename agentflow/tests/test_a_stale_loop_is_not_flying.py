@@ -55,9 +55,10 @@ from agentflow.store import Store
 from agentflow.webui import readers as R
 from agentflow.webui import state as W
 
-#: 交付包根（`agentflow/`）。
+#: 交付包根（`agentflow/`）与「在飞」页 / 循环行渲染口径。
 REPO = pathlib.Path(__file__).resolve().parents[1]
 LIVE_TSX = REPO / "ui" / "src" / "pages" / "Live.tsx"
+LIVE_LOOPS_TS = REPO / "ui" / "src" / "liveLoops.ts"
 
 #: 判据自己的会话号（不碰任何真工作区）。
 SID = "s-stale-loop"
@@ -348,17 +349,21 @@ DEAD_WORDING = "宿主进程已退出/被叫停，不是活着"
 FLYING_TITLE = "在飞（tasks 里 running）"
 
 
-def _page_problems(source: str) -> list[str]:
+def _page_problems(source: str, loops_source: str | None = None) -> list[str]:
     """页面口径的判据本体（纯函数：给负控喂人造源码用）。
 
     五件事，缺一件就能被"看起来对"的页面蒙过去：
     1. 两个数并列：`在飞（tasks 里 running）= N` 与 `未收尾的循环 = M` 在同一句里；
     2. 两个数各自从 `tasks_running` / `unclosed_loops` 读（不是页面自己再数一遍）；
     3. 循环表的标题是「未收尾的循环」，不是「在飞」；
-    4. 行尾按 `stale_loop` 分档，死行逐字写「宿主进程已退出/被叫停，不是活着」；
+    4. 行尾按 `stale_loop` 分档，死行逐字写「宿主进程已退出/被叫停，不是活着」
+       （2026-12-12 起这句在 `liveLoops.loopStateMark` 的悬停里，格内只留三态词）；
     5. 旧口径的那句 `empty="没有在跑的循环。"` 已经退场（它把"没有 start/end 记录"
        说成"没有在跑"）。
     """
+    loops = (LIVE_LOOPS_TS.read_text(encoding="utf-8")
+             if loops_source is None else loops_source)
+    text = source + "\n" + loops
     problems: list[str] = []
     pairs = [ln for ln in source.splitlines()
              if FLYING_TITLE in ln and LOOP_TITLE in ln and "unclosed_loops" in ln]
@@ -370,9 +375,9 @@ def _page_problems(source: str) -> list[str]:
         problems.append("「在飞」那一格没有从 `tasks_running` 读（页面自己再数一遍就是第二份口径）")
     if "cell(l.unclosed_loops)" not in source:
         problems.append("「未收尾的循环」那一格没有从 `unclosed_loops` 读")
-    if "r.stale_loop ?" not in source:
-        problems.append("循环表的行尾没有按 `stale_loop` 分档（死行与在跑的行会印同一句）")
-    if DEAD_WORDING not in source:
+    if "loopStateMark(" not in source:
+        problems.append("循环表的行尾没有按 `loop_state` 分档（死行与在跑的行会印同一句）")
+    if DEAD_WORDING not in text:
         problems.append(f"死行没有逐字写出 {DEAD_WORDING!r}")
     if 'empty="没有在跑的循环。"' in source:
         problems.append(
@@ -396,26 +401,28 @@ def test_negative_control_the_old_loop_title_and_the_dead_wording_are_both_repor
     断言与一条被删掉的判据在输出上没有区别。
     """
     source = LIVE_TSX.read_text(encoding="utf-8")
-    assert _page_problems(source) == [], "前提：真源码本身是绿的"
+    loops = LIVE_LOOPS_TS.read_text(encoding="utf-8")
+    assert _page_problems(source, loops) == [], "前提：真源码本身是绿的"
 
     old_title = source.replace(f"<b>{LOOP_TITLE} =", "<b>在飞 =", 1)
     assert old_title != source
-    problems = _page_problems(old_title)
+    problems = _page_problems(old_title, loops)
     assert problems, "把表标题里的「未收尾的循环」改回「在飞」之后判据没响"
     assert any(LOOP_TITLE in p for p in problems), problems
 
-    no_dead = source.replace(DEAD_WORDING, "")
-    assert no_dead != source
-    problems = _page_problems(no_dead)
+    no_dead = loops.replace(DEAD_WORDING, "")
+    assert no_dead != loops
+    no_dead_source = source.replace(DEAD_WORDING, "")
+    problems = _page_problems(no_dead_source, no_dead)
     assert problems, "把死行那句话删掉之后判据没响"
     assert any(DEAD_WORDING in p for p in problems), problems
 
-    no_stale = source.replace("r.stale_loop ?", "")
+    no_stale = source.replace("loopStateMark(", "")
     assert no_stale != source
-    problems = _page_problems(no_stale)
-    assert problems, "把行尾的 `stale_loop` 分档删掉之后判据没响"
+    problems = _page_problems(no_stale, loops)
+    assert problems, "把行尾的 `loop_state` 分档删掉之后判据没响"
 
     no_number = source.replace("cell(l.tasks_running)", "")
     assert no_number != source
-    problems = _page_problems(no_number)
+    problems = _page_problems(no_number, loops)
     assert problems, "把「在飞」那一格的读数删掉之后判据没响"
