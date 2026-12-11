@@ -12,7 +12,7 @@
 | 组 | 条数 | 判什么 |
 |---|---:|---|
 | a | 8 | 七类各一条 + 关档扫描面一条：改后的读数（贴 nodeid 见报告 §3） |
-| b | 3 | 反真空：撤掉共用段关档替换 ⇒ 关档重漏 L；把 `load_bearing` 改回 `pass` ⇒ C9/C10 的负控红；撤掉一个"自己收干净"的关档助手 ⇒ 它的调用方立刻变红 |
+| b | 3 | 反真空：撤掉共用段关档替换 ⇒ 关档重漏 L；把 `load_bearing` 改回 `pass` ⇒ C9/C10 的负控红；逐行摘掉一个自清落点自己的重载口 ⇒ 那一行（及它的调用方）立刻变红 |
 | c | 1 | 断言强度：`authoritative_failure_problems` 的每一条都必须还能咬（七向） |
 | d | 1 | 冻结快照那 8 份产物逐份 sha 与最近一次统一重钉（`p344` 版）相同 |
 
@@ -23,6 +23,7 @@
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import pathlib
@@ -322,15 +323,16 @@ def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
     """a-8 关档扫描面（1 条红）：所有"摘开关 + 渲染提示词"的函数都收干净了。
 
     直接跑 `test_lean_state_does_not_leak_between_tests` 的扫描器与收尾判据
-    （同一份实现）：改后 `missing` 必须为空，且每个豁免条目都能自证。
+    （同一份实现）：改后 `missing` 必须为空。自清名单（旧 `EXEMPT_TAIL_RESET`）
+    不再参与这个判定 —— 扫描面的 clean 只认结构证据，名单只给 b-3 当承重锚点。
     """
     sites = LEAK._off_tier_render_sites()
     found = {(file_name, func) for file_name, func, _restored, _line in sites}
     assert set(LEAK.KNOWN_OFF_RENDER_FIXED) <= found
     missing = [(file_name, func, line) for file_name, func, restored, line in sites
-               if not restored and (file_name, func) not in LEAK.EXEMPT_TAIL_RESET]
+               if not restored]
     assert missing == [], f"这些函数摘了开关、渲染过提示词，却没有把基线收回来：{missing}"
-    assert not (set(LEAK.KNOWN_OFF_RENDER_FIXED) & LEAK.EXEMPT_TAIL_RESET)
+    assert not (set(LEAK.KNOWN_OFF_RENDER_FIXED) & set(LEAK.SELF_CLEAN_WITNESS))
 
 
 # ============================================================ b) 反真空（三类）
@@ -391,26 +393,79 @@ def test_b_reverting_load_bearing_to_pass_turns_the_rehearsal_red() -> None:
         "把 load_bearing 改回 pass 之后判据仍然绿 ⇒ 那条 na 登记没有牙")
 
 
-def test_b_unregistering_a_self_cleaning_helper_makes_its_callers_red(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    """b-3（关档扫描面）：撤掉一个"自己收干净"的助手登记 ⇒ 它的调用方立刻变成漏收。
+def _module_sites(file_name: str, strip_func: str | None = None
+                  ) -> dict[tuple[str, str], tuple[bool, str]]:
+    """单份测试模块的扫描读数（`strip_func` 自己的重载口先被摘掉）。
 
-    这证明 a-8 的两层判定不是"一律放过调用方"：助手不认账，调用方照旧红。
+    只喂一份真实模块的 deepcopy 语法树：自清落点自己写开关，链尾是它自己；
+    它的调用方也在同一份测试文件里。
     """
-    keep = frozenset(pair for pair in LEAK.EXEMPT_TAIL_RESET
-                     if pair != ("test_g_bearing_judgement_is_the_writers.py", "_render_g"))
-    monkeypatch.setattr(LEAK, "EXEMPT_TAIL_RESET", keep)
-    sites = {(file_name, func): restored
-             for file_name, func, restored, _line in LEAK._off_tier_render_sites()}
-    assert sites.get(("test_g_bearing_judgement_is_the_writers.py", "_render_g")) is False, (
-        "撤掉 `_render_g` 的豁免之后它自己仍算收干净 ⇒ 豁免表没在承重")
-    callers = {func: restored for (file_name, func), restored in sites.items()
-               if file_name == "test_g_bearing_judgement_is_the_writers.py"
-               and func.startswith("test_")}
-    assert callers, "扫描面没有读到 `_render_g` 的调用方 ⇒ 这条反真空没有落脚点"
-    still_clean = sorted(func for func, restored in callers.items() if restored)
-    assert not still_clean, (
-        f"`_render_g` 已经不认账，它的调用方却仍算收干净 ⇒ 两层判定是空转的：{still_clean}")
+    rows = LEAK._site_readings(LEAK._trees_without_cleanup(file_name, strip_func))
+    return {(row_file, func): (restored, state)
+            for row_file, func, restored, _line, state, _chains in rows}
+
+
+def test_b_every_self_cleaning_witness_is_load_bearing() -> None:
+    """b-3（关档扫描面）：自清落点每一行的收尾都必须承重 —— 摘掉就红。
+
+    历史：这条原先断言"把 `_render_g` 从 `EXEMPT_TAIL_RESET` 摘掉 ⇒ 它的调用方
+    变红"。2026-12-11 扩面（5ad09c45）之后，扫描面的 clean 只认结构证据，而豁免
+    表自己的自证断言（`_ends_clean_by_itself`）正是结构证据之一 ⇒ 表里每一行摘掉
+    也不红（实测：表清空后 `missing` 仍为 []；`_render_g` 的 try/finally 在
+    `test_g_bearing_judgement_is_the_writers.py:117-129`，它真把缓存与环境都还原了）。
+    表因此撤销，改成 `SELF_CLEAN_WITNESS`：逐行在 deepcopy 的真实语法树上摘掉它
+    自己的重载口，那一行必须从 clean 变红；`_render_g` 的调用方也必须跟着红。
+    表还要与 `_self_clean_sites()` 的机器读数逐条相同 —— 从表里删掉任何一行也红。
+    """
+    witnesses = tuple(sorted(LEAK.SELF_CLEAN_WITNESS))
+    assert witnesses, "自清锚点表空了 ⇒ 这条反真空没有落脚点"
+    target = ("test_g_bearing_judgement_is_the_writers.py", "_render_g")
+    assert target in witnesses, "`_render_g` 的承重锚点被摘掉了"
+    rows = LEAK._site_readings()
+    real = {(row_file, func): (restored, state)
+            for row_file, func, restored, _line, state, _chains in rows}
+    derived = LEAK._self_clean_sites(rows)
+    assert derived == witnesses, (
+        "自清锚点表与扫描面按同一把尺读出来的集合不同（表少一行 ⇒ "
+        "从表里删掉它就能绕过承重判据；表多一行 ⇒ 它已不再是自清落点）："
+        f"只在表里：{sorted(set(witnesses) - set(derived))}；"
+        f"只在扫描面：{sorted(set(derived) - set(witnesses))}")
+    for file_name, func in witnesses:
+        node = LEAK._function_node(file_name, func)
+        assert node is not None, f"承重锚点找不到落脚点：{file_name}::{func}"
+        calls = {LEAK._call_name(sub.func) for sub in ast.walk(node)
+                 if isinstance(sub, ast.Call)}
+        assert LEAK.HELPER not in calls and not LEAK._guarded_by_shared_reset(node), (
+            f"{file_name}::{func} 现在走共用收尾，不该再算自清锚点（表要按现盘重钉）")
+        assert LEAK._ends_clean_by_itself(node), (
+            f"{file_name}::{func} 已经不是自清落点（没有 finally 里的重载口，"
+            "也没有写回真值之后重载）—— 表要按现盘重钉")
+        assert real.get((file_name, func), (False, ""))[0] is True, (
+            f"正控没成立：{file_name}::{func} 在扫描面上不是 clean："
+            f"{real.get((file_name, func))}")
+        stripped = _module_sites(file_name, func)
+        assert (file_name, func) in stripped, (
+            f"摘掉重载口之后这一格从扫描面消失了（它本来就不摘开关/不渲染了）："
+            f"{file_name}::{func}")
+        assert stripped[(file_name, func)][0] is False, (
+            f"摘掉 {file_name}::{func} 自己的重载口之后它仍算 clean ⇒ 那几句收尾不承重")
+
+    # 调用方照旧红（原判据那一半）：`_render_g` 不认账 ⇒ 它的 6 条调用方进 missing。
+    file_name, func = target
+    rows = LEAK._site_readings(LEAK._trees_without_cleanup(file_name))
+    marker = (LEAK._module_name(file_name), func)
+    callers = {name for row_file, name, restored, _line, _state, chains in rows
+               if row_file == file_name and name.startswith("test_") and restored
+               and any(marker in chain for chain in chains)}
+    assert callers, "扫描面没读到 `_render_g` 的调用方 ⇒ 这条反真空没有落脚点"
+    stripped_rows = {(row_file, name): restored
+                     for row_file, name, restored, *_rest in
+                     LEAK._site_readings(LEAK._trees_without_cleanup(file_name, func))}
+    still_clean = sorted(name for name in callers
+                         if stripped_rows.get((file_name, name), True))
+    assert still_clean == [], (
+        f"`_render_g` 已经不认账，它的调用方却仍算收干净 ⇒ 两层判定是空转的："
+        f"{still_clean}")
 
 
 # ============================================================ c) 断言强度

@@ -23,14 +23,15 @@ b. 反真空：共用助手 :func:`conftest.restore_lean_baseline` 必须在 mon
 c. 扫全 `tests/`，三档写法一起量（凡"关档 + 渲染过提示词"都必须把读数收回基线）：
    ① 夹具里的 `delenv` / `setenv(假值)`；② 本地包装的实参绑定（`_lean_env(monkeypatch,
    False)` 里那句 `"1" if on else "0"`）；③ 直接赋值 `os.environ[SWITCH] = 假值`。
-   收尾只认两档：调用共用助手，或在豁免表里且能自证收干净（finally 里有重载口 /
-   写回真值之后重载）。另有一条更窄的：凡 `delenv` 开关的夹具（哪怕它不渲染提示词）
-   也必须调同一个助手 —— 助手的定义只许 `conftest.py` 一处；最后把这次真正漏掉的
-   那条"不挂夹具的用例"单独钉住。
+   收尾只认结构证据：调用共用助手、finally 里清缓存、或挂共用收尾装饰器（见
+   :func:`_clean_by_tail`）。另有一条更窄的：凡 `delenv` 开关的夹具（哪怕它不渲染
+   提示词）也必须调同一个助手 —— 助手的定义只许 `conftest.py` 一处；最后把这次真正
+   漏掉的那条"不挂夹具的用例"单独钉住。
 """
 from __future__ import annotations
 
 import ast
+import copy
 import importlib
 import sys
 import warnings
@@ -113,34 +114,30 @@ FALSE_WORDS: frozenset[str] = frozenset({"0", "false", "no", "off", "n", "f"})
 #: 重载口（清 `agent_prompts` 那几个 `lru_cache` 的两个公开/本地写法）。
 RELOADERS: frozenset[str] = frozenset({"reset_toolchain_readings", "_reload_switch"})
 
-#: 豁免面（2026-11-05 显式登记）：这些函数摘了开关、也渲染过提示词，但它们自己把
-#: 读数清干净了 —— 与共用助手做的是同一件事，只是没经过那一个函数。每一条都必须
-#: 通过 :func:`_ends_clean_by_itself`，否则豁免无效（见 c 扩面那条判据）。
-EXEMPT_TAIL_RESET: frozenset[tuple[str, str]] = frozenset({
-    # finally 里 `AP.reset_toolchain_readings()`：缓存清掉之后用例就退出，下一次读
-    # 发生在 monkeypatch 的 undo 之后（环境已是基线）⇒ 从基线重新算，不留关档读数。
-    ("test_lean_file_is_taught_by_channel.py",
-     "test_the_closed_tier_still_requires_lean_file_for_the_numeric_channel"),
-    # 下面三条自己把开关写回 "1" 再清缓存（finally 里，或最后两句），收尾那一刻
-    # 缓存是按基线算的 —— 同样不会把关档读数留给后面的用例。
-    ("test_lean_switch.py", "test_the_prompt_blocks_follow_the_switch"),
-    ("test_lean_switch.py", "test_the_no_lean_variant_rewrites_every_role_face"),
-    ("test_lean_switch.py", "test_a_corrupted_entry_in_the_rewrite_table_is_reported_by_name"),
-    # 直接写 `os.environ[...] = "0"` 的两处（第三档扫描面见到的）：都在 finally 里
-    # 按原值放回环境变量并 `AP.reset_toolchain_readings()` —— 与另外三处同一种收法。
-    ("test_g_h_v_l_prompt_has_no_stale_design.py", "corpus"),
-    ("test_g_h_v_l_prompt_has_no_stale_design.py",
-     "test_the_g_no_lean_table_rewrites_every_left"),
-    # 2026-11-29（FIX27）：本批其它修路新增的关档渲染助手，四条都自己把读数收干净了
-    # （finally 里调重载口，并把开关按进来那一档放回）。它们此前没进这张表，扩面判据
-    # 把"助手自己收"读成"没人收" ⇒ 13 条红。逐条按 `_ends_clean_by_itself` 的同一把尺
-    # 复核过（每一条都过），不是"看起来像"。
+#: 自清落点的承重锚点（2026-12-11 起不再是"免检表"，也不再参与收尾判定）。
+#:
+#: 这些函数摘了开关、渲染过提示词，收尾既不调共用助手、也没挂共用装饰器，全靠自己
+#: 写的那几句把读数收回去（finally 里的重载口，或写回真值之后再重载）。扫描面的
+#: "收干净"只认结构证据（:func:`_clean_by_tail`），所以它们本来就判 clean，不需要
+#: 豁免。旧表 `EXEMPT_TAIL_RESET` 的 11 行在这里；第 12 行 `_run` 是扩面之后按同一
+#: 把尺扫出来的。这张表现有的唯一用途：给"这几句收尾真的承重"提供逐行锚点 ——
+#: `test_fix27_gate_criteria.py` 把每一行自己的重载口摘掉，那一行必须从 clean 变红。
+SELF_CLEAN_WITNESS: tuple[tuple[str, str], ...] = (
     ("test_b_e_f_text_contracts.py", "prompts"),
     ("test_b_four_duties_one_authority.py", "rendered"),
     ("test_e_dedup_exhaustion_and_code_hash.py", "_render"),
     ("test_g_bearing_judgement_is_the_writers.py", "_render_g"),
     ("test_g_h_prompt_text_single_source.py", "_render"),
-})
+    ("test_g_h_v_l_prompt_has_no_stale_design.py", "corpus"),
+    ("test_g_h_v_l_prompt_has_no_stale_design.py",
+     "test_the_g_no_lean_table_rewrites_every_left"),
+    ("test_lean_file_is_taught_by_channel.py",
+     "test_the_closed_tier_still_requires_lean_file_for_the_numeric_channel"),
+    ("test_lean_switch.py", "test_a_corrupted_entry_in_the_rewrite_table_is_reported_by_name"),
+    ("test_lean_switch.py", "test_the_no_lean_variant_rewrites_every_role_face"),
+    ("test_lean_switch.py", "test_the_prompt_blocks_follow_the_switch"),
+    ("test_rehearsal_cli_proof_main_chain.py", "_run"),
+)
 
 
 # --------------------------------------------------------------------------- 读法
@@ -602,8 +599,8 @@ def _clean_by_tail(node: ast.AST) -> bool:
     """这一层自己有没有把读数收回去（调用共用助手 / finally 里清缓存）。
 
     只认结构证据：调了 `restore_lean_baseline`，`_ends_clean_by_itself`
-    认的那两种收尾，或挂了共用收尾装饰器。豁免表不参与这里 —— 豁免是另一条
-    自证断言，不是"免检"。
+    认的那两种收尾，或挂了共用收尾装饰器。名单表不参与这里 —— 名单只给
+    "承重性"提供锚点（见 :data:`SELF_CLEAN_WITNESS`），不是"免检"。
     """
     calls = {_call_name(sub.func) for sub in ast.walk(node)
              if isinstance(sub, ast.Call)}
@@ -695,15 +692,18 @@ def _off_tier_render_sites(trees=None) -> list[tuple[str, str, bool, int]]:
       这一层也算收干净；助手没收，这一层照旧红。
 
     这与旧的"直接层/委派层"是同一件事，只是调用图从"模块内"扩到了"测试目录的
-    导入面"。豁免表不再承担"收干净"的判定（`_chain_state` 只认结构证据），
-    它只保留原来的自证断言，防止有人把真漏的当免检。
+    导入面"。收尾判定只认结构证据（:func:`_clean_by_tail`）：名单表
+    （旧 `EXEMPT_TAIL_RESET`）不再参与"收干净"的判定 —— 表里每一行都靠
+    `_ends_clean_by_itself` 自证，而那个谓词本来就是结构证据之一，所以表行全是
+    死行（2026-12-11 实测：表清空后 `missing` 仍为 []）。现名
+    :data:`SELF_CLEAN_WITNESS`，只给承重判据当锚点。
     """
     return [(file_name, name, clean, line)
             for file_name, name, clean, line, _state, _chains in _site_readings(trees)]
 
 
 def _ends_clean_by_itself(fn: ast.AST) -> bool:
-    """这个函数自己把读数收回去了吗（豁免面的结构判据，两档都认）。
+    """这个函数自己把读数收回去了吗（自清落点的结构判据，两档都认）。
 
     ① `try/finally` 的 finally 里调了重载口；
     ② 它把开关写回真值，并在那之后调过重载口（`test_the_prompt_blocks_follow_the_switch`
@@ -824,6 +824,70 @@ def _function_node(file_name: str, func_name: str):
     return None
 
 
+def _drop_tail_reset_statements(stmts: list[ast.stmt]) -> list[ast.stmt]:
+    """把一段语句表里的"重载口"表达式语句摘掉（递归进分支与 try）。
+
+    只给承重判据用：在 deepcopy 出来的语法树上做实验，不执行、不写盘。
+    """
+    out: list[ast.stmt] = []
+    for stmt in stmts:
+        if (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
+                and _call_name(stmt.value.func) in RELOADERS):
+            continue
+        for field in ("body", "orelse", "finalbody"):
+            inner = getattr(stmt, field, None)
+            if isinstance(inner, list) and inner and isinstance(inner[0], ast.stmt):
+                setattr(stmt, field, _drop_tail_reset_statements(inner))
+        if isinstance(stmt, ast.Try):
+            for handler in stmt.handlers:
+                handler.body = _drop_tail_reset_statements(handler.body)
+        out.append(stmt)
+    return out or [ast.Pass()]
+
+
+def _trees_without_cleanup(file_name: str, func: str | None = None):
+    """真实测试目录的一份副本：`func` 里的重载口语句被摘掉（`None` = 不摘）。
+
+    只读真实源码（deepcopy 语法树），不执行、不写盘。给"这一句收尾承重吗"的判据
+    用：把某一行自己的重载口摘掉再喂给 :func:`_site_readings`，它必须从 clean
+    变红；`func=None` 是同一读法的正控。只带一份模块的语法树就够 —— 这些落点
+    自己写开关，链尾是它自己；调用方也在同一份测试文件里。
+    """
+    trees = dict(_parsed_trees())
+    if file_name not in trees:
+        raise KeyError(f"扫描面没有这份文件：{file_name}")
+    tree = copy.deepcopy(trees[file_name])
+    if func is not None:
+        node = next((one for one in tree.body
+                     if isinstance(one, (ast.FunctionDef, ast.AsyncFunctionDef))
+                     and one.name == func), None)
+        if node is None:
+            raise KeyError(f"{file_name} 里没有顶层函数 {func}")
+        node.body = _drop_tail_reset_statements(node.body)
+    return ((file_name, tree),)
+
+
+def _self_clean_sites(sites=None) -> tuple[tuple[str, str], ...]:
+    """收尾只靠自己那几句的落点（没调共用助手、没挂共用装饰器，且能自证）。
+
+    这是 :data:`SELF_CLEAN_WITNESS` 的机器读数：表里的行必须与这里逐条相同 ——
+    表多一行（不再是自清落点）或少一行（新长出一个自清落点没登记）都要红，
+    否则"逐行摘掉必须变红"的承重判据可以靠从表里删行绕过。
+    """
+    rows = _site_readings() if sites is None else sites
+    out: list[tuple[str, str]] = []
+    for file_name, func, _restored, _line, _state, _chains in rows:
+        node = _function_node(file_name, func)
+        if node is None or not _ends_clean_by_itself(node):
+            continue
+        calls = {_call_name(sub.func) for sub in ast.walk(node)
+                 if isinstance(sub, ast.Call)}
+        if HELPER in calls or _guarded_by_shared_reset(node):
+            continue
+        out.append((file_name, func))
+    return tuple(sorted(out))
+
+
 def test_every_fixture_that_removes_the_switch_restores_the_baseline() -> None:
     """c：凡摘掉 `AGENTFLOW_LEAN_ENABLED` 的夹具，收尾必须调用同一个助手。
 
@@ -859,36 +923,29 @@ def test_every_off_tier_render_restores_the_baseline() -> None:
     补进来的：先做过全树普查（当时没有"关档 + 渲染 + 不收回"的对象），加它是防将来
     有人用这种写法泄漏而判据看不见；加进来之后按同一把尺子又看见 5 处 —— 3 条用例
     收尾改调助手，2 处（一个 module 夹具 + 一条用例）本来就在 finally 里按原值放回
-    环境并重载，进豁免面。
+    环境并重载。
 
-    豁免面见 :data:`EXEMPT_TAIL_RESET`：每条都必须能自证"自己把读数清干净了"
-    （:func:`_ends_clean_by_itself`），而且豁免表不许留永不生效的条目 ——
-    把一条真漏的放进来，第一条断言就会红。
+    2026-12-11 扩面之后，收尾判定只认结构证据（:func:`_clean_by_tail`：调共用助手 /
+    finally 清缓存 / 挂共用收尾装饰器），旧 `EXEMPT_TAIL_RESET` 整张失效：表里每一行
+    的自证断言（:func:`_ends_clean_by_itself`）本身就是结构证据之一 ⇒ 每一行都自动
+    clean，"摘掉表行 ⇒ 红"不再成立（实测：表清空后 `missing` 仍为 []）。表已撤销；
+    :data:`SELF_CLEAN_WITNESS` 只留"哪些落点靠自己那几句收尾"的名单，承重性由
+    `test_fix27_gate_criteria.py` 的 b 组逐行真跑（摘掉重载口 ⇒ 该行必须红）。
     """
     sites = _off_tier_render_sites()
     found = {(file_name, func) for file_name, func, _restored, _line in sites}
     assert set(KNOWN_OFF_RENDER_FIXED) <= found, (
         "扫描面没读到已知的那批关档渲染函数（扩面判据没有落脚点）："
         f"{sorted(found)}")
-    assert not (set(KNOWN_OFF_RENDER_FIXED) & EXEMPT_TAIL_RESET), (
-        "本次修掉的那批不许再挂在豁免面上（那等于把真漏的当免检）")
+    assert not (set(KNOWN_OFF_RENDER_FIXED) & set(SELF_CLEAN_WITNESS)), (
+        "本次修掉的那批（走共用收尾）不许再算自清锚点"
+        "（那会把共用收尾的证据挪到另一条判据下面）")
 
     missing = [(file_name, func, line) for file_name, func, restored, line in sites
-               if not restored and (file_name, func) not in EXEMPT_TAIL_RESET]
+               if not restored]
     assert missing == [], (
         "这些函数摘了开关、渲染过提示词，却没有把基线收回来"
         f"（收尾调用 {HELPER}）：{missing}")
-
-    stale = sorted(EXEMPT_TAIL_RESET - found)
-    assert stale == [], (
-        "豁免表里这些条目已经不再摘开关/渲染提示词了（一张永不生效的表要收）："
-        f"{stale}")
-    for file_name, func in sorted(EXEMPT_TAIL_RESET):
-        node = _function_node(file_name, func)
-        assert node is not None, f"豁免条目找不到落脚点：{file_name}::{func}"
-        assert _ends_clean_by_itself(node), (
-            f"豁免不成立：{file_name}::{func} 既没有 finally 里的重载口，"
-            "也没有在写回真值之后重载 —— 它和真漏的那几条是同一种写法")
 
 
 def test_the_shared_reset_decorator_is_defined_once_and_clears_the_cache() -> None:
