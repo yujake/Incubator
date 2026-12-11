@@ -205,7 +205,7 @@ M  （空）
 全面退场 ⇒ 127/124 → **126/123**（这一段是落库时按现读校正的，见文件头）。
 
 **B20 — 两根受控轴**：
-`side_effect ∈ ("none","read","write_local")`（**旧的 `network` 已删**）；
+`side_effect ∈ ("none","read","write_own","write_local")`（**旧的 `network` 已删**；`write_own` = 只写自己的产出，不进 `SIDE_EFFECTS_WRITE`）；
 `external ∈ ("none","egress","exec")`。
 「某工具是不是 `network`」这个问题**已经没有取值可答**；要问的是"它的 `external` 是什么"。
 出处：`ROLE-SPECS.md:52-54`；`agentspec.EFFECT` / `SIDE_EFFECTS`。

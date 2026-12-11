@@ -68,7 +68,9 @@ cd D:\Incubator\agentflow; $env:PYTHONPATH='src'; $env:PYTHONIOENCODING='utf-8'
 python -c "import tempfile,pathlib;from agentflow.store import Store;from agentflow.tools import ROLES,build_registry;d=pathlib.Path(tempfile.mkdtemp());st=Store(d);st.init();reg=build_registry(store=st,workspace_root=d,roles=tuple(ROLES)).registry;f=[{s.name for s in reg.for_role(k)} for k in 'ABCDEFGH'];i=set.intersection(*f);print(len(i),sorted(i))"
 ```
 
-> ⚠️ **`side_effect` 的受控词表现在只有三个取值**：`("none","read","write_local")`（`agentspec.EFFECT` / `agentspec.SIDE_EFFECTS`）。
+> ⚠️ **`side_effect` 的受控词表现在有四个取值**：`("none","read","write_own","write_local")`（`agentspec.EFFECT` / `agentspec.SIDE_EFFECTS`）。
+> `write_own`（2026-12-11，p374）是"只写自己的产出"那一档（落点仍是工作区，如 `analysis_reports` 一类），
+> 它**不**进 `SIDE_EFFECTS_WRITE` ⇒ 只读角色的工具面不因这一档被剥；审批仍只由 `write_local` 触发。
 > 旧的 `network` 已从两处词表删除 —— 联网/起进程那件事搬到**第二根轴** `external ∈ ("none","egress","exec")` 上。
 > 所以"某工具是不是 `network`"这个问题已经**没有取值可答**；要问的是"它的 `external` 是什么"。
 >

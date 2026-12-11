@@ -59,7 +59,8 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 > ⚠️ **历史读数（留档，不构成判据）**：2026-09-26 那次装配是 **55** 个工具 / 11 个模块；
 > 当时手抄的分布是 `side_effect {'read':32,'write_local':18,'none':5}`、
 > `external {'none':49,'egress':4,'exec':2}`、需审批 21 / 55，且还有一个 `network: 2` 的取值。
-> **那个取值现在不存在**（`agentspec.EFFECT == ("none","read","write_local")`），
+> **那个取值现在不存在**（`agentspec.EFFECT == ("none","read","write_own","write_local")`，
+> 其中 `write_own` = 只写自己的产出、不进 `SIDE_EFFECTS_WRITE`），
 > 所以任何"`network` 有几个"的问题都已经**没有取值可答**。
 > 2026-10-21 那一次是 **94**；2026-10-25 是 **107**；2026-10-27（p206）是 **111**；
 > 2026-10-26（本版，`p210 待抬`）是 **112**（`conductor.post_task` 进册；当时只读角色 C/H/V 被剥所以
