@@ -2818,6 +2818,12 @@ IDLE_WAKE_LIMIT: int = 3
 #: 吃在等下一拍上），而是与 ③ 的空闲唤醒同一档：以 `final` 收口，`run_role` 的
 #: 收行闭包把顶趟那一行写成终态。取 3 与 `IDLE_WAKE_LIMIT` 同值：第一拍仍给盘上
 #: 的新事实一个机会，第三拍仍然什么都没有才收口。
+#:
+#: 2026-12-11 收窄：只有上一拍形状是 `note` 时这一支才计数（见
+#: `_empty_scene_reading`）。旧口径"只排除 invalid/final/ask_user"把正常动作拍
+#: 也数成空场，全量实测截断了 48 条运行（C10 的 M 没走到 `conductor.closing` 就
+#: 被收成 `final`）—— 那比"多烧几拍模型调用"更坏，所以宁可由
+#: `no_progress_limit` / 拒绝连击去收动作连击，这一支只收"自言自语"。
 EMPTY_SCENE_LIMIT: int = 3
 
 #: 挂机期间多久看一次停机开关（秒）：这一拍里每一片的上限，也是"叫停之后这一趟多久
@@ -10432,18 +10438,30 @@ class AgentLoop:
         - 不欠返场（`back.owed` 为假）；
         - 名下没有在跑的下级（读不成 ⇒ 不算空场，不误收口）；
         - 研究未尽读得成且为假、整棵树读得成且不忙（M 那份守卫的同一口径）；
-        - 上一拍是一个"真的做了点什么"的形状：`invalid`（坏 JSON）与 `final`
-          （收工被拒）各自有专门的判停/收工闸，不许被空场收口抢先改写结论；
+        - 上一拍是 `note`：只有"自述笔记"这一个形状什么都没发生（不落台账、不派活、
+          不投递、不结束这一趟）。`tool` / `summon` / `message` / `handoff` 都是动作，
+          不能从"世界此刻没有待办"推出"模型没有下一步"；`invalid`（坏 JSON）与
+          `final`（收工被拒）各有自己的判停/收工闸，不许被这一支抢先改写结论；
           第一拍（还没有步）也留给模型。
 
         三态：任何一格读不成 ⇒ `checked=False` + `why`，调用方按"照常问模型"处置。
         返回 `{checked, empty, why, children}`。
         """
         why: list[str] = []
-        if last_shape in ("", "invalid", "final", "ask_user"):
+        # 空场只接住"不做事"的那一拍：上一拍必须是 `note`（自述笔记 —— 既不落台账、
+        # 不派活、不投递、也不结束这一趟）。`tool` / `summon` / `summon_many` /
+        # `message` / `handoff` 都是"做了点什么"的形状：一次 `tool` 可能正是这一步的
+        # 全部工作（读一份材料、退一个子代理、调一次收工门），从"世界此刻没有待办"
+        # 推不出"模型没有下一步"。2026-12-11 的全量实测证明旧口径（只排除
+        # invalid/final/ask_user）会截断仍在正常走脚本的运行：13 条循环判据、20 条
+        # A/F 彩排、15 条 C9/C10 彩排因此变红 —— C10 的 M 在调 `conductor.closing`
+        # 之前就被截成 `final`，收工门整段被绕过（那不是"受控收口"，是静默放行）。
+        # `invalid` / `final` / `ask_user` 各有自己的判停/收工闸，同样不在这里收。
+        if last_shape != "note":
             return {"checked": True, "empty": False, "children": [],
                     "why": (f"上一拍形状是 {last_shape or '（还没有步）'} ⇒ "
-                            "不按空场收口（那一档各有自己的闸）")}
+                            "不按空场收口（只有 note 是'什么都没发生'的形状；"
+                            "动作形状各有自己的判停/收工闸）")}
         if pending_timers:
             why.append(f"还有 {len(pending_timers)} 条计时器没回来")
         if int(parked.get("count") or 0):
