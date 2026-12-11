@@ -15,6 +15,7 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 
+import { acceptanceSummary } from "../acceptanceView";
 import { api } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
@@ -237,16 +238,12 @@ export function Acceptance() {
           <span class="readings">{accFace.problem === "" ? "正在读盘……" : accFace.problem}</span>
         ) : (
           <>
+            {/* 未查成的名字只印在徽标行（`TriState` 的 `reason`）与下表里；这一行
+                只报条数，不把同一句再抄一遍（真机 `temp/v-acceptance.png` 里曾经
+                徽标行 / 正文行 / 下面那行 `tri-reason` 三份副本）。 */}
             <div class="readings">
-              没查成（不是通过）：
-              <b class="mono">{accFace.data.unchecked.join("、") || "无"}</b>
-              （<span class="mono">{accFace.data.unchecked.length}</span> 条）· 真不过：
-              <b class="mono">{accFace.data.failed.join("、") || "无"}</b>
-              （<span class="mono">{accFace.data.failed.length}</span> 条）
+              {acceptanceSummary(accFace.data.unchecked, accFace.data.failed)}
             </div>
-            {accFace.data.reason === "" ? null : (
-              <div class="tri-reason">{plain(accFace.data.reason)}</div>
-            )}
             <table class="grid">
               <thead>
                 <tr>
