@@ -681,6 +681,11 @@ def write_status_report(store: Any, root: str | Path, *, out_dir: str | Path | N
     for _path, _kind in ((md_path, "status-report"), (json_path, "status-report-readout")):
         _entry, _problem = A.record_or_problem(
             root, path=_path, producer="M", kind=_kind,
+            # 框架级状态报告：写口只拿得到 store 与落点，没有产出实例的台账号 /
+            # 实例标签 ⇒ 这一格按设计留空，并把"为什么"写在行上（不拿 M 或 task_id 顶）。
+            instance_why=("这一档没有实例上下文：框架级状态报告（statusreport."
+                          "write_status_report）只拿得到 store 与落点，没有产出实例的"
+                          "台账号 / 实例标签 ⇒ 取不到名册项出生号"),
             note="项目状态报告（statusreport.write_status_report）")
         if _problem:
             _problems.append(f"{_path.name}：{_problem}")

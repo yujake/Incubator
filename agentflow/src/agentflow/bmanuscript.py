@@ -467,6 +467,8 @@ def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
                  plan_id: Any = "",
                  sid: Any = "", wash_actor: Any = "", wash_filled: Any = "",
                  title: Any = "", manuscript_id: Any = "",
+                 producer: Any = "", instance: Any = "", task_id: Any = "",
+                 instance_code: Any = "", store: Any = None,
                  write_dependencies: Callable[
                      [Sequence[Mapping[str, Any]]],
                      Mapping[str, Any]] | None = None) -> dict[str, Any]:
@@ -568,7 +570,10 @@ def land_rewrite(root: Any, *, statement_id: Any, statement_full: Any,
     got = _MF.commit_manuscript(
         root, family=_MF.FAMILY_B, text=text, statement_id=sid_text,
         manuscript_id=mid, proof_no=1, old_rel="", retitle="none",
-        dependency_rows=rows, write_dependencies=write_dependencies)
+        dependency_rows=rows, write_dependencies=write_dependencies,
+        producer=str(producer or ""), instance=str(instance or ""),
+        task_id=str(task_id or ""), instance_code=str(instance_code or ""),
+        store=store)
     out["dependency_face"]["written"] = int(got.get("deps_written") or 0)
     out["deps_written"] = int(got.get("deps_written") or 0)
     if str(got.get("refused") or "") == _MF.DEPENDENCY_EDGES_NOT_WRITTEN:

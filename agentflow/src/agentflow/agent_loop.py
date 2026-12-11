@@ -2423,8 +2423,14 @@ def _identity_label(role: str, instance: str = "") -> str:
 
 
 def write_note(session_root: Path, role: str, text: str, *,
-               sid: str | None = None, instance: str = "") -> tuple[str, str]:
-    """往草稿本追加一行。返回 `(路径, 问题)`；问题非空表示没写成。"""
+               sid: str | None = None, instance: str = "",
+               store: Any = None, task_id: str = "") -> tuple[str, str]:
+    """往草稿本追加一行。返回 `(路径, 问题)`；问题非空表示没写成。
+
+    `store` / `task_id` 是产物归属的实例上下文（K1/K2）：有 store 时
+    `artifacts.record` 按名册项出生号落 `instance_code`；直调面（测试 / 脚本）
+    没有它们 ⇒ 那一格留空 + `instance_why`，不拿名册名或 task_id 顶。
+    """
     label = _identity_label(role, instance)
     path = note_path(session_root, role, label)
     stamp = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -2449,8 +2455,10 @@ def write_note(session_root: Path, role: str, text: str, *,
     producer = actor_for(role, label) if label else str(role or "")
     _entry, _reg_problem = A.record_or_problem(
         session_root, path=f"{NOTES_DIR_NAME}/{path.name}",
-        producer=producer,
-        kind="note", note="草稿本追加一行（agent_loop.write_note）")
+        producer=producer, kind="note",
+        task_id=str(task_id or ""), instance=str(label or ""),
+        store=store,
+        note="草稿本追加一行（agent_loop.write_note）")
     _p, problem = SS.append(session_root, {"kind": "agent_note", "role": role,
                                            "text": text.strip(), "path": str(path)},
                             sid=sid)
@@ -18712,7 +18720,9 @@ class AgentLoop:
     def _do_note(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         path, problem = write_note(self.session_root, self.role,
                                    str(payload.get("text") or ""), sid=self.sid,
-                                   instance=str(getattr(self, "instance", "") or ""))
+                                   instance=str(getattr(self, "instance", "") or ""),
+                                   store=self.store,
+                                   task_id=str(getattr(self, "my_task_id", "") or ""))
         if problem:
             return {"note": "没写成", "ok": False, "error": problem}
         return {"note_written": path, "ok": True}

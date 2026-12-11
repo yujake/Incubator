@@ -1973,7 +1973,9 @@ DOCUMENT_ARTIFACT_KIND_PREFIX = "document-"
 
 def register_markdown_artifact(root: Any, *, rel: Any, doc_kind: Any,
                                producer: Any, task_id: Any = "",
-                               note: Any = "") -> tuple[dict, str]:
+                               note: Any = "", store: Any = None,
+                               role: str = "", instance_code: str = "",
+                               identity_conflict: str = "") -> tuple[dict, str]:
     """把刚渲染到盘上的那份 `documents` markdown 登进产物台账（`ARTIFACTS.jsonl`）。
 
     它补的是 `D-44` 那条读数的另一半：`record_markdown_artifact` 只把 sha 记进
@@ -1996,7 +1998,10 @@ def register_markdown_artifact(root: Any, *, rel: Any, doc_kind: Any,
     entry, problem = A.record_or_problem(
         root, path=rel, producer=name or "G",
         kind=f"{DOCUMENT_ARTIFACT_KIND_PREFIX}{doc_kind or 'note'}",
-        task_id=str(task_id or ""),
+        task_id=str(task_id or ""), role=str(role or ""),
+        instance_code=str(instance_code or ""),
+        identity_conflict=str(identity_conflict or ""),
+        store=store,
         note=str(note or "documents 行指向的 markdown（由 doc_tools 渲染）"),
     )
     return entry, problem
@@ -2412,6 +2417,10 @@ def build_document(
     # 异常大声说出（`kind=artifact_not_registered`），而不是被回滚掩盖。
     _entry, _reg_problem = register_markdown_artifact(
         root, rel=rel, doc_kind=payload.get("kind"), producer=actor,
+        store=store, role="G",
+        task_id=str(_owner_ident.get("task_id") or ""),
+        instance_code=str(_owner_ident.get("instance_code") or ""),
+        identity_conflict=str(_owner_ident.get("conflict") or ""),
         note=f"doc:{doc_id} 由 doc.build_document 渲染（kind={payload.get('kind')}）")
     if _reg_problem:
         raise DocToolError(

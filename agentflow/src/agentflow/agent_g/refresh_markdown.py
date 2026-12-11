@@ -38,9 +38,16 @@ class _RefreshMarkdown:
         #
         # 与 `revise` 同一条纪律：登记失败让这次动作按失败报（`DocumentError`），
         # 不静默 —— 否则"盘上有这份稿、台账里没有归属"会重新变成沉默。
+        from .. import identity as _IDENT
+
+        _who = _IDENT.resolve_identity(self.store, "G", actor=str(self.actor or ""))
         _entry, _problem = DT.register_markdown_artifact(
             self.workspace_root, rel=rel, doc_kind=doc.get("kind"),
-            producer=self.actor, note=f"doc:{doc_id} 由 G.refresh_markdown 重画")
+            producer=self.actor, store=self.store, role="G",
+            task_id=str(_who.get("task_id") or ""),
+            instance_code=str(_who.get("instance_code") or ""),
+            identity_conflict=str(_who.get("conflict") or ""),
+            note=f"doc:{doc_id} 由 G.refresh_markdown 重画")
         if _problem:
             raise DocumentError(
                 f"{_problem}。稿件已重画（{rel}），但这条路径没有产物归属登记 "

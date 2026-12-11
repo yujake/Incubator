@@ -106,7 +106,8 @@ def claim_guard(root: Any, rel: Any, *, owner: Any, role: Any,
 
 
 def manuscript_artifact(out: dict[str, Any], root: Any, *, rel: Any, family: Any,
-                        mode: Any, author: str = "", instance_code: str = "") -> bool:
+                        mode: Any, author: str = "", instance_code: str = "",
+                        store: Any = None) -> bool:
     """把刚落盘的手稿登进 `<工作区>/ARTIFACTS.jsonl`；返回"登记成了吗"。
 
     失败时把该写进调用方读数的那几格直接更新到 `out` 上（`ok=False` /
@@ -148,7 +149,8 @@ def manuscript_artifact(out: dict[str, Any], root: Any, *, rel: Any, family: Any
         root, path=rel, producer=(who or role),
         kind=(f"{_MFAM.prefix_of(name)}manuscript"
               if name in _MFAM.FAMILIES else "manuscript"),
-        task_id=tid, instance=inst, instance_code=str(instance_code or ""), family=name,
+        task_id=tid, instance=inst, instance_code=str(instance_code or ""),
+        store=store, family=name,
         note=f"手稿 `{rel}`（proofregistry.register_or_rewrite，mode={mode}）")
     if not problem:
         return True

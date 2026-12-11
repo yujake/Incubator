@@ -606,9 +606,16 @@ class _WriteReport:
         _producer = str(self.actor or "agent-D").strip()
         if _producer.startswith("agent-"):
             _producer = _producer[len("agent-"):]
+        from .. import identity as _IDENT_D
+        _d_who = _IDENT_D.resolve_identity(self.store, "D", actor=str(self.actor or ""))
         _entry, _problem = A.record_or_problem(
             self.store.root, path=_rel, producer=_producer or "D",
-            kind="research-report", note="D 的初步研究报告（agent_d.write_report）")
+            kind="research-report", role="D", store=self.store,
+            task_id=str(_d_who.get("task_id") or ""),
+            instance=str(_d_who.get("instance") or ""),
+            instance_code=str(_d_who.get("instance_code") or ""),
+            identity_conflict=str(_d_who.get("conflict") or ""),
+            note="D 的初步研究报告（agent_d.write_report）")
         if _problem:
             raise RuntimeError(
                 f"{_problem}。报告已写盘（{path}），但这条路径没有产物归属登记 "

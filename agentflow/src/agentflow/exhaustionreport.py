@@ -284,7 +284,8 @@ def compose_report(*, experiment_id: Any, claim: Any, claim_key: Any,
 
 def _record_product(root: Any, *, rel: Any, kind: str, producer: str,
                     task_id: Any = "", note: Any = "", instance: Any = "",
-                    family: Any = "", identity_conflict: Any = "") -> str:
+                    family: Any = "", identity_conflict: Any = "",
+                    instance_code: Any = "", store: Any = None) -> str:
     """把刚落到盘上的产物登进 `<工作区>/ARTIFACTS.jsonl`；返回问题（空串 = 登记成了）。
 
     为什么三个写口共用一个私有函数：`kind` / `producer` 的口径必须只有一处，
@@ -298,6 +299,7 @@ def _record_product(root: Any, *, rel: Any, kind: str, producer: str,
         root, path=rel, producer=producer, kind=kind,
         task_id=str(task_id or ""), note=str(note or ""),
         instance=str(instance or ""), family=str(family or ""),
+        instance_code=str(instance_code or ""), store=store,
         identity_conflict=str(identity_conflict or ""))
     return problem
 
@@ -307,7 +309,8 @@ def land_report(root: str | Path, *, experiment_id: Any, claim: Any, claim_key: 
                  script_sha256: Any = "", search_space: Any = None,
                  environment: Any = "", result: Any = "",
                  evidence_kind: Any = "", instance: Any = "",
-                 task_id: Any = "", identity_conflict: Any = "") -> dict[str, Any]:
+                 task_id: Any = "", identity_conflict: Any = "",
+                 instance_code: Any = "", store: Any = None) -> dict[str, Any]:
     """把 ②③ 落成 `out/experiments/<实验号>/exhaustion.md`，并读回来记下事实。
 
     返回的 `exhaustion_report` 事实（写进 `observations[REPORT_KEY]`）::
@@ -394,6 +397,7 @@ def land_report(root: str | Path, *, experiment_id: Any, claim: Any, claim_key: 
     _reg_problem = _record_product(
         root, rel=rel, kind="experiment-report", producer="E",
         instance=instance, task_id=task_id, identity_conflict=identity_conflict,
+        instance_code=instance_code, store=store,
         note=f"exp:{facts['experiment_id']} 的 ②③ 读数（exhaustionreport.land_report）")
     if _reg_problem:
         problems.append(f"{_reg_problem}；报告本身已落盘（{rel}）")
@@ -756,7 +760,10 @@ def _released_reading(reason: str) -> dict[str, Any]:
 
 def _open_skeleton(root: str | Path, *, family: str, proposition: Any,
                    experiment_id: str, title: Any, kind: Any,
-                   form_reading: Any, fix: str, next_step: str) -> dict[str, Any]:
+                   form_reading: Any, fix: str, next_step: str,
+                   store: Any = None, instance_code: str = "",
+                   instance: str = "", task_id: str = "",
+                   producer: str = "E") -> dict[str, Any]:
     """E 的开稿口：骨架先落盘（稿头带 `- 实验号：`，命题逐字），正文随后写。
 
     业主 2026-11-13 裁定：「写命题 → 命题形式过审 → 拿稿号 → 写稿」。E 的闸在
@@ -777,7 +784,10 @@ def _open_skeleton(root: str | Path, *, family: str, proposition: Any,
         form_reading=reading, kind=str(kind or ""),
         title=str(title or ""),
         header_lines=(f"- 实验号：{EVIDENCE_PREFIX}{experiment_id}",),
-        fix=str(fix or ""), next_step=str(next_step or ""))
+        fix=str(fix or ""), next_step=str(next_step or ""),
+        task_id=str(task_id or ""), producer=str(producer or "E"),
+        instance=str(instance or ""), instance_code=str(instance_code or ""),
+        store=store)
 
 
 def _claim_e_manuscript(root: str | Path, rel: Any, facts: Mapping[str, Any]) -> dict[str, Any]:
@@ -861,7 +871,10 @@ def land_manuscript(root: str | Path, **facts: Any) -> dict[str, Any]:
             form_reading=facts.get("form_reading"),
             fix=("把命题描述改成「设…则…」（写清条件与结论）再重交；"
                  "形态判定读数已落 out/secretary/proposition_form.jsonl（role=E）"),
-            next_step="改好命题后重跑这一趟实验（闸在写盘之前）")
+            next_step="改好命题后重跑这一趟实验（闸在写盘之前）",
+            store=facts.get("store"), instance=facts.get("instance"),
+            task_id=facts.get("task_id"), instance_code=facts.get("instance_code"),
+            producer=str(facts.get("owner") or "E"))
         if not opened.get("ok"):
             problems.append(
                 "E 的证明手稿没有开稿（"
@@ -922,6 +935,7 @@ def land_manuscript(root: str | Path, **facts: Any) -> dict[str, Any]:
         identity_conflict=(facts.get("identity") or {}).get("conflict")
         if isinstance(facts.get("identity"), Mapping) else "",
         task_id=facts.get("task_id"),
+        instance_code=facts.get("instance_code"), store=facts.get("store"),
         note=f"exp:{eid} 的 V 签手稿（exhaustionreport.land_manuscript）")
     if _reg_problem:
         problems.append(f"{_reg_problem}；手稿本身已落盘（{rel}）")
@@ -1157,7 +1171,10 @@ def land_numeric_manuscript(root: str | Path, **facts: Any) -> dict[str, Any]:
             kind=(facts.get("kind") or "conjecture"),
             form_reading=facts.get("form_reading"),
             fix="这一族按 2026-11-13 放行口径不判形态；要它过闸请业主裁一句",
-            next_step="重跑这一趟实验（正文随实验读数落盘）")
+            next_step="重跑这一趟实验（正文随实验读数落盘）",
+            store=facts.get("store"), instance=facts.get("instance"),
+            task_id=facts.get("task_id"), instance_code=facts.get("instance_code"),
+            producer=str(facts.get("owner") or "E"))
         if not opened.get("ok"):
             problems.append(
                 "E 的数值实验手稿没有开稿（"
@@ -1218,6 +1235,7 @@ def land_numeric_manuscript(root: str | Path, **facts: Any) -> dict[str, Any]:
         identity_conflict=(facts.get("identity") or {}).get("conflict")
         if isinstance(facts.get("identity"), Mapping) else "",
         task_id=facts.get("task_id"),
+        instance_code=facts.get("instance_code"), store=facts.get("store"),
         note=f"exp:{eid} 的普通数值手稿（exhaustionreport.land_numeric_manuscript）")
     if _reg_problem:
         problems.append(f"{_reg_problem}；手稿本身已落盘（{rel}）")

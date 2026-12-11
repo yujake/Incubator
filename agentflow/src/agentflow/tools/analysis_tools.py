@@ -205,6 +205,17 @@ def _owner_key(name: Any) -> str:
     return text
 
 
+def _owner_identity(store: Any, actor: Any) -> dict[str, str]:
+    """`analysis.edit_report` 的归属四格（实例级绝对编码；与 `persist` 同一读口）。"""
+    from .. import identity as ID
+
+    who = ID.resolve_identity(store, "C", actor=str(actor or ""))
+    return {"task_id": str(who.get("task_id") or ""),
+            "instance": str(who.get("instance") or ""),
+            "instance_code": str(who.get("instance_code") or ""),
+            "identity_conflict": str(who.get("conflict") or "")}
+
+
 def _read_body(root: Any, markdown_path: Any) -> str | None:
     """把一份报告的正文从盘上读回来（读不到 ⇒ `None`，不是空串）。
 
@@ -425,10 +436,10 @@ def edit_report(
     if rel_md:
         try:
             from .. import artifacts as A
-
             _entry, _problem = A.record_or_problem(
                 store.root, path=rel_md, producer=_owner_key(actor).upper() or "C",
                 kind=f"analysis-report-{str(row_out.get('kind') or 'report')}",
+                role="C", store=store, **_owner_identity(store, actor),
                 note=f"C 修订自己的分析报告（第 {rev} 次）")
         except Exception as exc:  # noqa: BLE001 — 归属登记失败单独报
             _problem = f"{type(exc).__name__}: {exc}"

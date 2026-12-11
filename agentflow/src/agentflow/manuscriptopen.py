@@ -265,7 +265,8 @@ def open_manuscript(root: Any, *, role: str, family: str, proposition: str,
                     kind: str = "conjecture", label: str = "", task_id: str = "",
                     title: str = "", header_lines: Sequence[Any] = (),
                     manuscript_id: str = "", fix: str = "", next_step: str = "",
-                    producer: str = "", instance: str = "") -> dict:
+                    producer: str = "", instance: str = "",
+                    instance_code: str = "", store: Any = None) -> dict:
     """开一份稿：先过形态闸，再过号源，最后只落骨架。
 
     返回固定键集（成功与受控拒同形）：
@@ -432,6 +433,7 @@ def open_manuscript(root: Any, *, role: str, family: str, proposition: str,
         root, path=rel, producer=(str(producer or "").strip() or who),
         kind=f"{_MFAM.prefix_of(fam)}manuscript",
         task_id=str(task_id or ""), instance=str(instance or ""),
+        instance_code=str(instance_code or ""), store=store,
         note=f"手稿骨架 `{rel}`（manuscriptopen.open_manuscript）")
     if _reg_problem:
         return _refusal(
@@ -604,7 +606,8 @@ def foreign_refusal(*, rel: Any, role: Any, root: Any, edit: bool,
 
 
 def write_section(root: Any, *, role: str, rel: Any, section: str, body: Any,
-                  task_id: str = "", store: Any = None) -> dict[str, Any]:
+                  task_id: str = "", store: Any = None,
+                  instance_code: str = "") -> dict[str, Any]:
     """把稿上某一节换成给定正文（框架侧的「写内容」写口；不是整份重渲）。
 
     只换那一节，其余字节原样（判据：`## 命题` 一个字节都不动 —— 它只许开稿口写）。
@@ -674,7 +677,8 @@ def write_section(root: Any, *, role: str, rel: Any, section: str, body: Any,
     _reg_entry, _reg_problem = A.record_or_problem(
         root, path=_reg_rel, producer=str(role or ""),
         kind=(f"{_MFAM.prefix_of(fam)}manuscript" if fam else "manuscript"),
-        task_id=str(task_id or ""),
+        task_id=str(task_id or ""), instance_code=str(instance_code or ""),
+        store=store,
         note=f"手稿 `{_reg_rel}` 的 `## {name}` 节改写（manuscriptopen.write_section）")
     if _reg_problem:
         out.update(ok=False, refused=WRITE_FAILED, kind=WRITE_FAILED,

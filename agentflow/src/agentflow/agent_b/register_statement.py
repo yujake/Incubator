@@ -8613,10 +8613,20 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         mid = str(opened.get("manuscript_id") or "")
         rel = str(opened.get("path") or "")
         out.update(manuscript_id=mid, path=rel)
+        # 产物归属（实例级绝对编码）：B 的落稿口此前只落角色名，于是同一 B 角色
+        # 两个实例的 b-稿在台账上分不开。身份从 `identity.resolve_identity` 取
+        # （与收编占用同一处），`instance_code` 是名册项出生号、`task_id` 只作记录。
+        from .. import identity as _IDENT_B
+        _b_ident = _IDENT_B.resolve_identity(self.store, "B", actor=str(self.actor or ""))
         try:
             got = _BM.land_rewrite(
                 root, statement_id="", statement_full=statement_full,
-                proof_text=proof_text, label=label, manuscript_id=mid)
+                proof_text=proof_text, label=label, manuscript_id=mid,
+                producer=str(self.actor or ""),
+                instance=str(_b_ident.get("instance") or ""),
+                task_id=str(_b_ident.get("task_id") or ""),
+                instance_code=str(_b_ident.get("instance_code") or ""),
+                store=self.store)
         except Exception as exc:  # noqa: BLE001 —— 落稿失败要如实说，不许静默
             out.update(checked=False, refused="citation_manuscript_not_landed",
                        why=(f"引文侧登记的 b-稿没落成（{type(exc).__name__}: {exc}）⇒ "
@@ -8923,6 +8933,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             dep_writer=_dep_writer)
         if _existing is not None:
             return _existing
+        # 产物归属（实例级绝对编码）：与上面引文侧那一笔同一处身份读口。
+        from .. import identity as _IDENT_B2
+        _b_ident2 = _IDENT_B2.resolve_identity(self.store, "B", actor=str(self.actor or ""))
         try:
             got = _BM.land_rewrite(
                 root, statement_id=statement_id,
@@ -8941,7 +8954,12 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 sid=str(head.get("sid") or ""),
                 wash_actor=str(head.get("wash_actor") or ""),
                 wash_filled=str(head.get("wash_filled") or ""),
-                manuscript_id=mid)
+                manuscript_id=mid,
+                producer=str(self.actor or ""),
+                instance=str(_b_ident2.get("instance") or ""),
+                task_id=str(_b_ident2.get("task_id") or ""),
+                instance_code=str(_b_ident2.get("instance_code") or ""),
+                store=self.store)
         except Exception as exc:  # noqa: BLE001 —— 落稿失败要如实说，不许静默
             out.update(checked=False,
                        why=(f"B 的改写手稿没落成（{type(exc).__name__}: {exc}）⇒ "

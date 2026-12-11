@@ -278,13 +278,20 @@ class AnalysisReport:
         # 在，"这一条没有归属"由异常大声说出（不是被回滚盖住）。
         # `reports_dir` 指到工作区外时这里同样会失败 —— 那是"产物离开沙箱"，本该报。
         from .. import artifacts as A
+        from .. import identity as _IDENT
 
         _producer = str(who or "agent-C").strip()
         if _producer.startswith("agent-"):
             _producer = _producer[len("agent-"):]
+        _who_cells = _IDENT.resolve_identity(st, "C", actor=str(who or ""))
         _entry, _problem = A.record_or_problem(
             st.root, path=rel_name, producer=_producer or "C",
             kind=f"analysis-report-{self.kind}",
+            role="C", store=st,
+            task_id=str(_who_cells.get("task_id") or ""),
+            instance=str(_who_cells.get("instance") or ""),
+            instance_code=str(_who_cells.get("instance_code") or ""),
+            identity_conflict=str(_who_cells.get("conflict") or ""),
             note=f"C 的分析报告（{self.kind}，agent_c.AnalysisReport.persist）")
         if _problem:
             raise RuntimeError(

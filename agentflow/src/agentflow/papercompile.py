@@ -499,6 +499,8 @@ def compile_paper(project_root: str | Path, *, timeout_sec: float = DEFAULT_TIME
         _entry, _reg_problem = A.record_or_problem(
             root, path=f"out/package/{PDF_NAME}", producer="agentflow.papercompile",
             kind="paper-pdf",
+            instance_why=("这一档没有实例上下文：框架内置编译（papercompile）"
+                          "只拿得到工作区与编译产物，没有产出实例的台账号 / 实例标签"),
             note=f"由 {chosen} 编出（exit_codes={codes}，{pages} 页）")
         if _reg_problem:
             problems.append(f"{_reg_problem}；PDF 本身已在盘上（out/package/{PDF_NAME}）")

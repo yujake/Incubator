@@ -3032,9 +3032,15 @@ def review_report(
     _producer = str(actor or "").strip()
     if _producer.startswith("agent-"):
         _producer = _producer[len("agent-"):]
+    from .. import identity as _IDENT
+    _h_who = _IDENT.resolve_identity(store, "H", actor=str(actor or ""))
     _entry, _reg_problem = A.record_or_problem(
         root, path=str(rel).replace("\\", "/"), producer=_producer or "H",
-        kind="review-report", note=f"doc:{doc_id} 的审校报告（G1–G15 全量）")
+        kind="review-report", role="H", store=store,
+        task_id=str(_h_who.get("task_id") or ""),
+        instance_code=str(_h_who.get("instance_code") or ""),
+        identity_conflict=str(_h_who.get("conflict") or ""),
+        note=f"doc:{doc_id} 的审校报告（G1–G15 全量）")
     if _reg_problem:
         raise ValueError(
             f"{_reg_problem}。审校报告已写盘（{rel}），但这条路径没有产物归属登记 "

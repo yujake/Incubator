@@ -271,9 +271,14 @@ class _Revise:
         # 这件事按失败大声报出来（`DocumentError`），不静默。
         _reg_rel = str(payload.get("markdown_path") or "")
         if _reg_rel:
+            _who_reg = _IDENT.resolve_identity(self.store, "G", actor=str(self.actor or ""))
             _entry, _reg_problem = DT.register_markdown_artifact(
                 self.workspace_root, rel=_reg_rel, doc_kind=payload.get("kind"),
-                producer=self.actor, note=f"doc:{doc_id} 由 G.revise 重画")
+                producer=self.actor, store=self.store, role="G",
+                task_id=str(_who_reg.get("task_id") or ""),
+                instance_code=str(_who_reg.get("instance_code") or ""),
+                identity_conflict=str(_who_reg.get("conflict") or ""),
+                note=f"doc:{doc_id} 由 G.revise 重画")
             if _reg_problem:
                 raise DocumentError(
                     f"{_reg_problem}。修订已落库（doc:{doc_id}）且稿件已重画（{_reg_rel}），"

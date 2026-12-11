@@ -286,6 +286,9 @@ def migrate(root: str | Path, *, apply: bool = False) -> dict[str, Any]:
             try:
                 _entry, problem = _ART.record_or_problem(
                     root_p, path=new_rel, producer="E", kind="experiment-log",
+                    instance_why=("这一档没有实例上下文：迁移改名补登记"
+                                  "（programmigrate）只拿得到工作区与旧/新路径，"
+                                  "没有产出实例的台账号 / 实例标签"),
                     note=f"exp:{one['row_id']} 的原始输出（迁移改名自 {old_rel}）")
                 if problem:
                     problems.append(f"{new_rel} 的产物归属没补成（{problem}）")

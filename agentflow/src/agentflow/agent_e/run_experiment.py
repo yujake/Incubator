@@ -690,7 +690,8 @@ class _RunExperiment:
                 # 文件真的在盘上，"这一行引了哪份日志"照实写；缺的是归属，由 note 点名。
                 _log_entry, _log_problem = _ART.record_or_problem(
                     self.workspace_root, path=log_rel, producer="E",
-                    kind="experiment-log",
+                    kind="experiment-log", role="E", store=self.store,
+                    task_id=str(getattr(self, "my_task_id", "") or ""),
                     note=f"exp:{eid} 的原始输出（agent_e.run_experiment）")
                 if _log_problem:
                     notes.append(
@@ -743,7 +744,9 @@ class _RunExperiment:
                     # producer = 角色、instance = 哪一支笔）。
                     instance=str(_writer_ident.get("instance") or ""),
                     task_id=str(_writer_ident.get("task_id") or ""),
-                    identity_conflict=str(_writer_ident.get("conflict") or ""))
+                    identity_conflict=str(_writer_ident.get("conflict") or ""),
+                    instance_code=str(_writer_ident.get("instance_code") or ""),
+                    store=self.store)
                 if report.get("problems"):
                     notes.append("[report] ②③ 的读数没有落成："
                                  + "；".join(str(p) for p in report.get("problems") or [])

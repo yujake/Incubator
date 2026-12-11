@@ -3026,7 +3026,9 @@ class _Core:
             header_lines=tuple(header), manuscript_id=str(mid or ""),
             task_id=str(ident.get("task_id") or ""),
             producer=str(self.actor or ""),
-            instance=str(ident.get("instance") or ""))
+            instance=str(ident.get("instance") or ""),
+            instance_code=str(ident.get("instance_code") or ""),
+            store=self.store)
         return self._ledger_open_manuscript(got, product=product, plan=plan, sid=sid)
 
     def _ledger_open_manuscript(self, got: Mapping[str, Any], *,

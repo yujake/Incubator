@@ -532,7 +532,7 @@ def commit_manuscript(
     #: 逐字不变；F 的写口传实例级的 `self.actor`（`agent-F-<实例>`）与 `instance` /
     #: `task_id`，于是 `ARTIFACTS.jsonl` 那一行不再只剩一个角色字面量。
     producer: str = "", instance: str = "", task_id: str = "",
-    instance_code: str = "",
+    instance_code: str = "", store: Any = None,
 ) -> dict[str, Any]:
     """写一份证明手稿（三节 + 洗稿行），并把依赖边一起落盘。
 
@@ -685,7 +685,7 @@ def commit_manuscript(
             kind=(f"{_MFAM.prefix_of(_reg_family)}manuscript"
                   if _reg_family else "manuscript"),
             task_id=str(task_id or ""), instance=str(instance or ""),
-            instance_code=str(instance_code or ""),
+            instance_code=str(instance_code or ""), store=store,
             note=f"手稿 `{new_rel}`（manuscriptform.commit_manuscript）")
         if _reg_problem:
             return _refusal(out, "write_failed",
@@ -772,11 +772,15 @@ def promote_formal(root: Any, *, family: Any = FAMILY_F, statement_id: Any = "",
                        refused=_FZ.MANUSCRIPT_FROZEN,
                        why=str(_frozen.get("message") or ""))
             return out
+    from . import identity as _ID_P
+    _promote_who = _ID_P.resolve_identity(store, {"F": "F", "B": "B", "E": "E"}.get(str(family or ""), "M"))
     got = commit_manuscript(
-        root, family=family, text=body, statement_id=statement_id,
-        manuscript_id=manuscript_id,
+        root, family=family, text=body, statement_id=statement_id, manuscript_id=manuscript_id,
         old_rel=rel, retitle="ensure", require_washed=True,
-        delete_old=bool(delete_source), write_dependencies=write_dependencies)
+        delete_old=bool(delete_source), write_dependencies=write_dependencies,
+        producer=str(_promote_who.get("actor") or ""), store=store,
+        task_id=str(_promote_who.get("task_id") or ""), instance=str(_promote_who.get("instance") or ""),
+        instance_code=str(_promote_who.get("instance_code") or ""))
     out.update(path=str(got.get("path") or out["path"]),
                retitled=bool(got.get("retitled")), sign_moved=bool(got.get("sign_moved")),
                sign_step=dict(got.get("sign_step") or {}),

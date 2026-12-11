@@ -12141,7 +12141,9 @@ class Conductor:
             try:
                 _ART.record(getattr(self.store, "root", "."), path=digest_rel,
                             producer=str(row.get("role") or "M"), kind="task-result",
-                            task_id=task_id, note=f"outcome={outcome}")
+                            task_id=task_id, role=str(row.get("role") or ""),
+                            instance=str(row.get("instance") or ""),
+                            store=self.store, note=f"outcome={outcome}")
             except Exception as e:  # noqa: BLE001 - 登记不是判据本身，不许带走终态
                 self._log(f"产物归属没登记成：{type(e).__name__}: {e}", task_id=task_id)
         # ---- 落终态这一刻补名册（FC-27 提案；未过 2 名 reviewer 前不落 repo）--------
