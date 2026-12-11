@@ -10512,7 +10512,7 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      "自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，"
      "而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）。`reconcile` 是"
      "这一族与唯一读数（`obligations` 的那一支）的对账：`checked` / `matches` /"
-     "`why`；不一致时计数值以唯一读数为准。",
+     "`why`；不一致时计数值以唯一读数为准",
      (("name", "string"), ("role", "string"), ("why", "string"),
       ("prefix", "string"), ("open", "number"), ("unowned", "number"),
       ("unknown", "number"),

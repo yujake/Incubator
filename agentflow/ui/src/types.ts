@@ -354,6 +354,7 @@ export interface RunDigestView {
   sign_files: number | null;
   recomputable_signs: number | null;
   signs: SignsView;
+  signs_reconcile: Record<string, unknown>;
   gaps_missing_runs: number | null;
   stop_reasons: Record<string, number>;
 }
@@ -370,7 +371,7 @@ export interface SignsView {
   why: string;
 }
 
-/** 出处：evidence_chain() —— 证据链八栏（各栏另带 `<栏>_tri`）。 */
+/** 出处：evidence_chain() —— 证据链九栏（各栏另带 `<栏>_tri`）。 */
 export interface EvidenceView {
   tri: Tri;
   reason: string;
@@ -391,6 +392,8 @@ export interface EvidenceView {
   verifications_tri: Tri;
   secretary: SecretaryDecision[];
   secretary_tri: Tri;
+  analysis_reports: AnalysisReportRow[];
+  analysis_reports_tri: Tri;
   rows_mode: string;
   rows_limit: number;
   rows_offset: number;
@@ -659,12 +662,17 @@ export interface LiveView {
   root: string;
   answer: string;
   tasks_running: number | null;
+  tasks_running_basis: string;
+  inflight_authority: string;
+  conflicts: Array<Record<string, unknown>>;
+  conflict: boolean;
   tasks_running_tri: Tri;
   tasks_running_why: string;
   unclosed_loops: number | null;
   unclosed_running: number | null;
   unclosed_inactive: number | null;
   unclosed_stale: number | null;
+  unclosed_unknown: number | null;
   unclosed_loops_tri: Tri;
   unclosed_loops_why: string;
   running: LiveLoopRow[];
@@ -687,7 +695,7 @@ export interface LiveLoopRow {
   since: string;
   task_id: string;
   evidence: string;
-  stale_loop: boolean;
+  stale_loop: boolean | null;
   host_pid: number;
   host_alive: boolean | null;
   heartbeat_age_sec: number | null;
@@ -785,6 +793,22 @@ export interface ChatView {
   shown: number;
   clipped: boolean;
   sessions: ChatSession[];
+}
+
+/** 出处：store.rows("analysis_reports")（夹具不造这一行 ⇒ 形状以 `agent_c._support.AnalysisReport.persist()` 落盘的那一行为准；行一级的正控见 `tests/test_c_analysis_reports_reach_the_evidence_face.py`）。 */
+export interface AnalysisReportRow {
+  report_id: string;
+  kind: string;
+  request: string;
+  params: Record<string, unknown>;
+  payload: Record<string, unknown>;
+  summary: string;
+  markdown_path: string | null;
+  created_at: string;
+  created_by: string;
+  status_word: string;
+  lifecycle_state: string;
+  lifecycle_checked: boolean | null;
 }
 
 /** 出处：store.rows("documents")（夹具有 0 行 ⇒ 权威来源是 `schema.Document` 的dataclass；2026-11-14 补这一栏，网页端此前只有命令行读得到稿件台账）。 */
@@ -1333,10 +1357,14 @@ export interface RosterNode {
   surface: string;
   run_task_id: string;
   run_source: string;
+  run_source_detail: string;
+  run_fallback: boolean;
   status: string;
+  status_reason: string;
   task_found: boolean;
   state: string;
   state_reason: string;
+  state_basis: string;
   stalled: boolean;
   stalled_sec: number | null;
   stalled_reason: string;
@@ -1424,7 +1452,7 @@ export interface RosterCoverage {
   unrostered: number | null;
 }
 
-/** 出处：obligations_face() 的 families[] —— 一族义务（b-register / v-resubmit / b-awake / d-handoff）的计数。`prefix` 逐字来自 `obligations` 的四个常量；`unowned` 是「父台账号与收件实例都空、且义务正文的收件人两格写着没有可判定的实例」的那些（没人收）；`unknown` 是同一条件下、而正文里没有那两格的老项（判不了 —— 不是「没人收」）；`summoned` 只对 b-register 有意义（`d-handoff` 没有召唤行，恒为 0）。`tri` / `reason` 是这一族自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）。 */
+/** 出处：obligations_face() 的 families[] —— 一族义务（b-register / v-resubmit / b-awake / d-handoff）的计数。`prefix` 逐字来自 `obligations` 的四个常量；`unowned` 是「父台账号与收件实例都空、且义务正文的收件人两格写着没有可判定的实例」的那些（没人收）；`unknown` 是同一条件下、而正文里没有那两格的老项（判不了 —— 不是「没人收」）；`summoned` 只对 b-register 有意义（`d-handoff` 没有召唤行，恒为 0）。`tri` / `reason` 是这一族自己的三态：`d-handoff` 的逐条读数（gap/eligible）没跑成时是 `unreadable`，而 `open` / `unowned` 仍是同一块 tasks 板的行数（不是 0）。`reconcile` 是这一族与唯一读数（`obligations` 的那一支）的对账：`checked` / `matches` /`why`；不一致时计数值以唯一读数为准。 */
 export interface ObligationFamily {
   name: string;
   role: string;
@@ -1437,6 +1465,7 @@ export interface ObligationFamily {
   instances: string[];
   tri: Tri;
   reason: string;
+  reconcile: Record<string, unknown>;
 }
 
 /** 出处：obligations_face() 的 rows[] —— 一条还开着的板项（收件实例 / 父台账号 / 项状态 / 叫醒行）。`recipient_instance` 是板项行的 instance 列（`obligations.recipient_reading` 的落点；正文里有实例码时退回那一格）；`recipient_instance_code` / `recipient_address` 是义务正文里的收件人两格（身份 / 地址，D6 之后新开的项才有）；`addressed` 是 instance / parent / unowned / unknown 四档（`unknown` = 改前开的项，正文里没有收件人两格）。 */
