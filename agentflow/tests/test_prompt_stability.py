@@ -2067,6 +2067,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "（业主原话那一行 /「不许混语言」/ ⓪ 说清落 documents），同批再把 "
              "M 的⑤看细节收短（c_analysis_runs 口径不变）；facts 键集仍 15 格、"
              "count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p376", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p376（2026-12-11）：一次抬格只换 L 那一格 —— L 手册把 unknown "
+             "的三档原因改成「自检不过（lean_selfcheck_unusable）/ 自检本身没查成"
+             "（lean_selfcheck_unknown）」，并写明 lean_selfcheck_off 不进这一档"
+             "（关档时 L 不渲染）；E 的程序目录清单是动态段、走开场那条 user 消息之外"
+             "的工作区扫描，facts 键集仍 15 格、count / keys_sha256 与上一格同值"
+             "（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

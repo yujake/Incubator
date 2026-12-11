@@ -103,10 +103,17 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: （仍 3638 条、total_bytes 不变 —— 它冻的是 `agent_f/core.py`，这四处的文件都不在其中），
 #: 只换 `prompt_version` 与 `model_surface` 两格（`reason=version_bumped`）。这两格的 pin
 #: 按现值重钉（其余六份未动）。
+#: 2026-12-11 p376：一次抬格只换 L 那一格（L 手册的 `unknown` 三档原因改写；E 的
+#: 「程序目录」清单是动态段、摘要夹具渲染为空，`_FROZEN_PROMPT_DIGESTS["E"]` 未动）⇒
+#: 官方 `--write` 重冻两份：（a）`tests/golden/agent_surface_snapshot.json`（11 格版本行
+#: + L 那 5 行）；tool golden 报 `[same]`；（b）`tests/fixtures/f_prompt_literals.json`
+#: 条目逐条未变（仍 3638 条、total_bytes 不变 —— 它冻的是 `agent_f/core.py`，这三项
+#: 都不在那份文件里），只换 `prompt_version` 与 `model_surface` 两格
+#: （`reason=version_bumped`）。这两格的 pin 按现值重钉（其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796960973908762700,
-            "0a7644a6a9711b6f0a5c4e838a765c4afa3a20be83eaacf3569d18098a125a44"),
+            1796980602173976700,
+            "7df0fb78530352e0f4ff6ac88753a28fd8502fbb615350189a72bdac489f9852"),
     "tests/golden/tool_surface_snapshot.json": (
             1796960548560083400,
             "caf9603329b84fce9e9cabcabd0bf29aaf7ecebcb19b029a5e7e20b798d0109f"),
@@ -114,8 +121,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796977475074523600,
         "a65ab35e26e962d38e854215411056a11f60190380af864ed722be5cc5d88ee7"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796960989016990200,
-        "b3876048c0a720fdc1324f685859be8f1009657dfa0ed34a715de64c5f2f280b"),
+        1796980621135391300,
+        "be30cc037ac2d7a3257a3d38b88aa310568834b52fa8bb9037a93732f6ffbb6f"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

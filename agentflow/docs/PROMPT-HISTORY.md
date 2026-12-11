@@ -5037,3 +5037,36 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 未变（15 格）。
 
 本笔 = p375
+
+#: p375 → p376（2026-12-11，一次抬格：L 的手册改写 + E 的程序目录清单）
+
+这一笔把三项已出提案/已定位的模型面改动合成一次抬版本（一次重冻 + 一次 warm）。
+
+- E 那一格（本批 ①，`agent_prompts.py`）：`_pending_local_materials` 末尾追加一条
+  「程序目录」—— 扫工作区 `code/exp/` 里最近改动的至多 10 份（文件名 + 字节数 + 总数，
+  按 mtime 从新到旧），只给 E（`role == "E"`）；三处早退与「没查成」的两处都带上它
+  （目录不存在 / 台账不在盘上 ⇒ 只剩这一条，不编一个 0）。这一格是**动态段**：摘要夹具
+  按 `ROOT = "D:/x"`（不存在）渲染 ⇒ `_FROZEN_PROMPT_DIGESTS["E"]` 逐字未动（提案
+  §一之3 已预言）；它在真工作区里可见，判据 `tests/test_e_program_dir_is_in_the_prompt.py`
+  量正控 / 反真空 / 只给 E / 三态。
+- L 那一格（本批 ②，`agent_skills.py`）：L 手册里 `unknown` 的三档原因改写 ——
+  自检不过（`lean_selfcheck_unusable`：找不到检查器 / 版本不符 / 正样例不过）、
+  自检本身没查成（`lean_selfcheck_unknown`：超时 / 缺库 / 自检自己崩了）；
+  `lean_selfcheck_off` 不进这一档（开关关着时 L 这一岗不存在、不渲染）。
+- L 的声明正文（本批 ③，`specs/l.py`，**模型面之外**）：模块 docstring 与 `formalize`
+  参数注释里「工具面 `formal.formalize` 还不收 `statement_id`」改成现况（工具面已收这
+  一格、同名同类型；`record` 按 `statement_id` + `proof_no` 绑到 `formal` 那一行）。
+  它不进渲染面 ⇒ 摘要不因此动。`specs/l.py` 命中 FC-27（auth-audit），提案与批注见
+  `temp/land-p376/FC-27-PROPOSAL.md`。
+- 逐格旧值 → 新值：L ab7608b4… → 8c2b3905…。E 及其余九格逐字未动（只差版本行）。
+- 连带机械动作：`PROMPT_VERSION` / `_FROZEN_PROMPT_VERSION` p375 → p376；
+  `_FROZEN_PROMPT_DIGESTS` 只换 L 一格；两份 golden 与
+  `tests/fixtures/f_prompt_literals.json` 用官方 `--write` 重冻；`FROZEN_PINS` 与
+  `_VERSION_ARTIFACTS` 按现值重钉；`_VOLATILE_FACT_SETS` 追加 p376 一格（键集未变，
+  15 格）；warm 两档按 p376 重落。
+- 边界：不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p376

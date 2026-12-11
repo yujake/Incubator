@@ -2776,7 +2776,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION: str = "p375"
+_FROZEN_PROMPT_VERSION: str = "p376"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3079,6 +3079,17 @@ _FROZEN_PROMPT_VERSION: str = "p375"
 #:   其余九格逐字未动（只差版本行）。逐格旧值 → 新值：H 35700e36… → 014d6888…、
 #:   G c19e95de… → 922260b1…。十一格是 `python scripts/recompute_prompt_digests.py
 #:   --write` 的现算值，不是手抄。
+#: p375 → p376（2026-12-11，一次抬格：只换 L 那一格）。
+#:   ① E 那一格逐字未动：`agent_prompts._pending_local_materials` 末尾追加的
+#:      「程序目录」一行是动态段（扫工作区的 `code/exp/`），而本表的摘要按
+#:      `ROOT = "D:/x"`（不存在）渲染 ⇒ 那一段返回空串 ⇒ E 的渲染面一个字节都不变。
+#:      这一改在真工作区里可见（判据 `tests/test_e_program_dir_is_in_the_prompt.py`）。
+#:   ② L 那一格来自本笔：`agent_skills` 的 L 手册把 `unknown` 的三档原因改成
+#:      「自检不过（`lean_selfcheck_unusable`）/ 自检本身没查成（`lean_selfcheck_unknown`）」，
+#:      并写明 `lean_selfcheck_off` 不进这一档（关档时 L 不渲染）。逐格旧值 → 新值：
+#:      L ab7608b4… → 8c2b3905…。
+#:   其余十格逐字未动（只差版本行）。十一格是 `python scripts/recompute_prompt_digests.py
+#:   --write` 的现算值，不是手抄。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "A": "ad3ec96a0532b76a3c4c0d4797bd4bd6d4807605eef9deec5b10b99fcab0977b",
     "B": "5a1d9422990a91e974bee23a506d215e3a2b7a32ddcc66ca78e6d2102ef591b5",
@@ -3089,7 +3100,7 @@ _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "G": "2e3c446cfe8552b021f92dff8af8e79a6611ac2c0abff888318937fade34c0ae",
     "H": "014d68883835df744d6c7fb75614e6a736551a4219db7c9c1a8bccedc821f690",
     "V": "cc5a38ac87325b52777577b73523a93a0e2fdad51c547ce3549e85807f3971a5",
-    "L": "ab7608b4dd4d602d76ac2e2ec4d8115b5c56183d14ecd1c555769ab0c6dbd61d",
+    "L": "8c2b39056eaa6b6f6ee3d407774809a4e99760606d79a9976e9f921627cfddf6",
     "M": "43ca7b316a1890e254f47a9e0d8d5d643567ba3ed1f8667c89f554057e1ec50c",
 }
 

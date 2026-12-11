@@ -125,11 +125,16 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: ⇒ ① `agent_surface_snapshot.json` 的 11 条提示词只差版本行 p373 → p374 + C 的动作表
 #: 六行（旧值 dd871a82…）；tool 快照复跑报 same（3752a82f… 未变）；② `prompt_cache_warm.json`
 #: 两档按 p374 真跑（旧值 a693b99f…）。
+#: 2026-12-11（p376 收口）：一次抬格只换 L 那一格（L 手册的 `unknown` 三档原因改写；
+#: E 的「程序目录」是动态段、摘要夹具渲染为空）⇒ ① `prompt_cache_warm.json` 两档按
+#: p376 真跑（关档 $0.058348 / 开档 $0.062813，合计 $0.121161，两趟都没触 0.10 上限；
+#: 旧值 5c23fbd8…）；② `agent_surface_snapshot.json` 的 11 条提示词只差版本行
+#: p375 → p376 + L 那 5 行（旧值 0a7644a6…）；tool 快照复跑报 same（caf96033… 未变）。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "5c23fbd8ccc4aa700aaead42bc707998b21d4ad799057a1a5f59afc7779c66d2",
+        "7ef21c8fb39e04ef6eeb3fe4baa58e27360d76890cefca543a03332db57ff067",
     "tests/golden/agent_surface_snapshot.json":
-        "0a7644a6a9711b6f0a5c4e838a765c4afa3a20be83eaacf3569d18098a125a44",
+        "7df0fb78530352e0f4ff6ac88753a28fd8502fbb615350189a72bdac489f9852",
     "tests/golden/tool_surface_snapshot.json":
         "caf9603329b84fce9e9cabcabd0bf29aaf7ecebcb19b029a5e7e20b798d0109f",
 }
