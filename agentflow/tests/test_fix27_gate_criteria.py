@@ -122,8 +122,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796977475074523600,
         "a65ab35e26e962d38e854215411056a11f60190380af864ed722be5cc5d88ee7"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796980621135391300,
-        "be30cc037ac2d7a3257a3d38b88aa310568834b52fa8bb9037a93732f6ffbb6f"),
+        1797003972164000000,
+        "e1ecb1ebf3438d39573dd9df75fcd043ea7f51e47413abe647c87f95ed0cb4a1"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
