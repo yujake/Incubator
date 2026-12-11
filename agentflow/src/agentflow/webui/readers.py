@@ -1466,6 +1466,10 @@ _IDENTITY_CELL_COLUMNS: dict[str, str] = {
     "documents": "owner_instance_code",
     "experiments": "owner_instance_code",
     "verifications": "reviewer_instance_code",
+    # 2026-12-11：判断面/档位面也带身份格了（`note_decision` / `append_nontriviality`
+    # 写 `instance_code`）。秘书台账原先被写在"不是某个实例产出的那一行"那一类里，
+    # 于是判了档的行在页面上没有码；现在这一格在盘上，读侧就照同一套三态上屏。
+    "secretary": "instance_code",
 }
 
 
@@ -2927,6 +2931,13 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
     ),
     "secretary": (
         "role", "seq", "duty", "decision", "judge", "reason", "fail_open", "at",
+        # 2026-12-11：判断面的身份格（与命题登记同一套读法）。`task_id` 是记录格
+        # （这一行是哪一趟写的），`instance_code` 是身份（名册项出生号），
+        # `instance_code_tri` / `instance_code_word` 是对老行 0 码的三态上屏
+        # （见 `_code_cell_fields`），`instance_why` 是没读出码时的原因。
+        # 四格一起进：只给码，老行又会在页面上变回空串。
+        "task_id", "instance_code", "instance_code_tri", "instance_code_word",
+        "instance_why",
     ),
 }
 
@@ -2973,6 +2984,9 @@ _ARTIFACTS_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
     ),
     "secretary": (
         "role", "seq", "duty", "decision", "judge", "reason", "fail_open", "at",
+        # 2026-12-11：与证据面同一份身份格（`task_id` 记录格 + 实例码三态 + 原因）。
+        "task_id", "instance_code", "instance_code_tri", "instance_code_word",
+        "instance_why",
     ),
     "products": (
         "name", "path", "exists", "bytes", "lines", "sha256", "tri",
@@ -3699,6 +3713,8 @@ def artifacts_face(root: str | Path, store: Any = None, *,
     out["style_tri"] = style["tri"]
     out["secretary"] = sec["rows"]
     out["secretary_tri"] = sec["tri"]
+    # 身份格的三态两格（与证据面同一处 `_code_cell_fields`）：两个面共用一个类型。
+    out["secretary"] = _identity_cell_rows(out["secretary"], "instance_code")
     for name, got in (("验收表", checks), ("体例", style), ("秘书台账", sec)):
         if got["tri"] == TRI_UNREADABLE:
             problems.append(f"{name}：{got['reason']}")
@@ -9897,6 +9913,12 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      (("role", "string"), ("seq", "number"), ("at", "string"), ("kind", "string"),
       ("duty", "number"), ("from", "string"), ("fail_open", "boolean"),
       ("task_id?", "string"),
+      # 2026-12-11（判断面身份格）：`instance_code` 是判这一笔的实例级绝对编码
+      # （名册项出生号，与命题登记同一个读口），`instance_why` 是没读出码时的原因；
+      # `instance_code_tri` / `instance_code_word` 是读模型对老行 0 码补的三态
+      # （`_code_cell_fields`，与 artifacts / documents 那一族同一套词）。
+      ("instance_code", "string"), ("instance_why", "string"),
+      ("instance_code_tri", "string"), ("instance_code_word", "string"),
       ("decision?", "string"), ("judge?", "Record<string, unknown>"),
       ("reason?", "string"), ("basis?", "string[]"), ("before?", "string"),
       ("target?", "string"),

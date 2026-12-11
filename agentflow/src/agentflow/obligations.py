@@ -33,7 +33,7 @@ V 判「有毛病」之后，除了"这一条判词要送到送审者"，还有�
 `agent_loop.deliver_v_verdicts`（收件人下一次起跑时按台账递送）、
 以及本模块开的 `v-resubmit@` 工作项 —— 三条都落在收件人名下的板项上，都会唤醒它。
 
-## 三族义务
+## 四族义务
 
 - `v-resubmit@<命题号>@<proof_sha256>`：不带收件人后缀（带后缀会为每一次起跑各开
   一条）；负责人 = 那一次送审的送审者；关闭条件 = 同一份证明出现更新的干净「成立」
@@ -43,6 +43,9 @@ V 判「有毛病」之后，除了"这一条判词要送到送审者"，还有�
   `reviewed=true`，或命题被明确放弃（可解析的放弃标记）。
 - `d-handoff@<猜想号>`（模块下半场）：负责人 D；关闭条件 = B 收录成功 /
   猜想被 refuted / 命题被明确放弃（见那一节的长注释）。
+- `tier@<命题号>`（2026-12-11 第四族）：档位未判 / 依赖集在判档之后变了 ⇒ 开给
+  判档实例（档位台账那一行的 `instance_code`）；关闭条件 = 那一行出现可沿用的
+  档位读数（见 :func:`tier_judgement_gap`）。
 
 ## 三态
 
@@ -3400,11 +3403,296 @@ def reconcile_resubmits(*, store: Any, root: str | Path) -> dict[str, Any]:
 
 # ------------------------------------------------------------------ 收工前的补开与对账
 
+#: 「档位未判 / 需重判」义务的幂等键前缀（2026-12-11，第四族）。
+#:
+#: 与 `b-register@` / `v-resubmit@` 分开：每一族问的是不同的事（收录 / 重送 / 档位）。
+#: 键里只放命题号 —— 同一命题只开一条；理由（未判，还是依赖集在判档之后变了）
+#: 写在正文与读数里。带理由后缀会为每一次重判各开一条，而那些条目指向同一件事。
+TIER_PREFIX = "tier@"
+
+#: 这一族义务的负责人角色（判档是 B 的秘书那一笔）。
+TIER_ROLE = "B"
+
+
+def tier_key(statement_id: str) -> str:
+    """档位义务的幂等键：`tier@<命题号>`（没有号 ⇒ 空串，不猜）。"""
+    sid = str(statement_id or "").strip()
+    return f"{TIER_PREFIX}{sid}" if sid else ""
+
+
+def _tier_row_identity(row: Mapping[str, Any]) -> dict[str, Any]:
+    """档位台账最后一行的判档实例（三态 + 原因；一格都不折成角色名）。
+
+    | 盘上形态 | `tri` | 读成什么 |
+    |---|---|---|
+    | 没有这一行 | `missing` | 这条命题还没有档位行 ⇒ 判档实例判不了（unknown） |
+    | 有行、没有 `instance_code` 这一格 | `legacy` | 2026-12-11 之前的老行 ⇒ unknown |
+    | 有格、空串 | `not_recorded` | 这一档写行时没读出码，理由在 `instance_why` |
+    | 有格、非字符串 | `unreadable` | 读不到（值不成形），不是"没有记" |
+    | 有格、非空 | `recorded` | 判档实例 = 名册项出生号 |
+    """
+    out: dict[str, Any] = {"tri": "", "instance_code": "", "why": ""}
+    if not row:
+        out.update(tri="missing",
+                   why=("这条命题还没有档位行 ⇒ 判档实例判不了（unknown）；"
+                        "不拿登记实例 / 角色名兜底"))
+        return out
+    if "instance_code" not in row:
+        out.update(tri="legacy",
+                   why=("这一行是 2026-12-11 之前的档位行（没有 instance_code）⇒ "
+                        "判档实例判不了（unknown）；不拿角色名 / task_id 兜底"))
+        return out
+    raw = row.get("instance_code")
+    if not isinstance(raw, str):
+        out.update(tri="unreadable",
+                   why=f"instance_code 不是字符串（{type(raw).__name__}）⇒ 读不到判档实例")
+        return out
+    code = raw.strip()
+    if not code:
+        out.update(tri="not_recorded",
+                   why=(str(row.get("instance_why") or "")
+                        or "这一档写行时没读出实例码 ⇒ 判档实例 unknown"))
+        return out
+    out.update(tri="recorded", instance_code=code)
+    return out
+
+
+def tier_judgement_gap(*, store: Any, root: str | Path,
+                       statement_id: str) -> dict[str, Any]:
+    """这条命题的档位有没有「该判而没判 / 依赖变了要重判」—— 以档位台账为据。
+
+    判据只有两条，都从台账现算（不读模型的判词）：
+
+    1. `nontriviality_of` 的 `version == needs_rejudge`：判档之后依赖集变了
+       （`judged_deps_sha` 与现盘 `deps_sha256` 不同）⇒ 要重判一次；
+    2. `tri == unknown`：没有可沿用的档位读数（没有行 / 行上判不了 / 被判成要重判）。
+
+    `tri == not_applicable`（概念行的"不适用"）不是缺口：再判一次也不会有别的结论。
+
+    收件实例只从档位台账那一行的 `instance_code` 读（见 :func:`_tier_row_identity`）：
+    读不到就是 unknown、地址留空、按角色地址。不拿 `statements.created_by` 或角色名
+    兜底 —— 那会把"谁判的"换成"谁登记的"。
+    """
+    from . import secretary_tier_ledger as TL   # 惰性：这一族只在收工对账时用
+
+    out: dict[str, Any] = {"checked": False, "gap": False, "kind": "",
+                           "statement_id": str(statement_id or ""), "tri": "",
+                           "version": "", "instance_code": "", "instance": "",
+                           "instance_tri": "", "instance_why": "", "reason": ""}
+    sid = str(statement_id or "").strip()
+    if store is None or not sid:
+        out["reason"] = "没有 store / 没有命题号 ⇒ 档位这一格没查成"
+        return out
+    try:
+        rows, problem, error = SL.rows_of(store)
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是"没有义务"
+        out["reason"] = f"statements 读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    if problem:
+        out["reason"] = (str(problem) + "（" + str((error or {}).get("type") or "?") + "）")
+        return out
+    srow = dict(SL.index_by_id(rows).get(sid) or {})
+    if not srow:
+        out.update(checked=True, reason=f"命题 {sid} 不在册 ⇒ 档位这一格不适用")
+        return out
+    raw = TL.nontriviality_rows(root, stmt_id=sid)
+    last = dict((raw.get("rows") or [])[-1]) if raw.get("rows") else {}
+    ident = _tier_row_identity(last)
+    out.update(instance_code=str(ident.get("instance_code") or ""),
+               instance_tri=str(ident.get("tri") or ""),
+               instance_why=str(ident.get("why") or ""))
+    if not raw.get("checked"):
+        out["reason"] = str(raw.get("why") or "档位台账读不成 ⇒ 这一格没查成")
+        return out
+    try:
+        deps = [dict(r) for r in store.rows("dependencies")]
+    except Exception as exc:  # noqa: BLE001 —— 依赖集读不成 ⇒ 判不了重判
+        out["reason"] = f"dependencies 读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    groups: list[int] = []
+    for key in (srow.get("manuscripts") or {}):
+        try:
+            no = int(key)
+        except (TypeError, ValueError):
+            continue
+        if no >= 1 and no not in groups:
+            groups.append(no)
+    got = TL.nontriviality_of(
+        root, str(srow.get("statement_full") or ""), stmt_id=sid,
+        path_groups=groups,
+        current_deps_sha=TL.deps_sha256(derived_from=srow.get("derived_from"),
+                                        dependency_rows=deps, stmt_id=sid))
+    out.update(checked=True, tri=str(got.get("tri") or ""),
+               version=str(got.get("version") or ""))
+    code = str(out["instance_code"] or "")
+    if code:
+        role = str(last.get("role") or TIER_ROLE)
+        out["instance"] = _instance_label_of_code(store, role, code)
+    if out["version"] == TL.NT_VERSION_NEEDS_REJUDGE:
+        paths = [int(x) for x in (got.get("paths_needs_rejudge") or [])]
+        out.update(gap=True, kind="needs_rejudge",
+                   reason=(f"命题 {sid} 的依赖集在判档之后变了（路径 {paths}）"
+                           "⇒ 这一笔要重判一次"))
+    elif out["tri"] == "unknown":
+        out.update(gap=True, kind="unjudged",
+                   reason=f"命题 {sid} 还没有可沿用的档位读数 ⇒ 这一笔要判一次")
+    elif out["tri"] == "not_applicable":
+        out.update(reason=f"命题 {sid} 的档位这一问对它不适用（概念行）")
+    else:
+        out.update(reason=f"命题 {sid} 的档位可沿用（{out['tri']}）")
+    return out
+
+
+def _board_item_by_key(conductor: Any, key: str) -> dict[str, Any]:
+    """板上有没有这一条（精确键）。空字典的两档与 `_register_item_by_key` 同一条纪律。"""
+    if conductor is None:
+        return {}
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001
+        return {}
+    for row in rows:
+        if str(row.get("input_key") or "") == str(key or ""):
+            return row
+    return {}
+
+
+def _tier_item_text(*, statement_id: str, gap: Mapping[str, Any]) -> str:
+    """开给收件实例的那段正文：办什么、凭什么、怎么算办完。"""
+    kind = str(gap.get("kind") or "")
+    what = ("依赖集在判档之后变了 ⇒ 拿现盘依赖重判一次" if kind == "needs_rejudge"
+            else "还没有可沿用的档位读数 ⇒ 判一次并落一行")
+    return (f"档位义务 {TIER_PREFIX}{statement_id}：命题 {statement_id} 的档位{what}。"
+            f"依据：{gap.get('reason') or '档位台账读数'}。"
+            "办完的标志是档位台账里出现这一条命题的一行有效读数"
+            "（`nontriviality_of` 读到 `computed` 且 `version` 不再是 `needs_rejudge`）"
+            "⇒ 届时板项按证据收口，不需要 ack。")
+
+
+def ensure_tier_judgement(*, store: Any, root: str | Path, statement_id: str,
+                          at: str = "") -> dict[str, Any]:
+    """开一条「档位未判 / 需重判」义务（幂等；档位可沿用时按证据收口）。
+
+    返回 `{"checked","state","key","item_id","instance","instance_code",
+    "instance_tri","gap","reason","problems"}`。`state` 取
+    `opened` / `existing` / `closed` / `cleared` / `skipped` / `error`。
+    """
+    gap = tier_judgement_gap(store=store, root=root, statement_id=statement_id)
+    out: dict[str, Any] = {"checked": bool(gap.get("checked")), "state": "",
+                           "key": tier_key(statement_id), "item_id": "",
+                           "instance": "", "instance_code": "",
+                           "instance_tri": str(gap.get("instance_tri") or ""),
+                           "gap": bool(gap.get("gap")), "reason": "",
+                           "problems": []}
+    if not gap.get("checked"):
+        out.update(state="skipped",
+                   reason=(f"{gap.get('reason')}；不拿'读不出来'当'要判一次'去开一条待办"))
+        return out
+    conductor = _conductor(store)
+    row = _board_item_by_key(conductor, out["key"])
+    if not gap.get("gap"):
+        if row and str(row.get("item_state") or "") != "done" and conductor is not None:
+            _state, why = conductor.close_item_by_evidence(
+                str(row.get("task_id") or ""), close="completed",
+                why=f"档位已可沿用：{gap.get('reason')}")
+            if why:
+                out["problems"].append(why)
+            out.update(state="closed", item_id=str(row.get("task_id") or ""),
+                       reason=str(gap.get("reason") or "档位已可沿用"))
+            return out
+        out.update(state="cleared", item_id=str((row or {}).get("task_id") or ""),
+                   reason=str(gap.get("reason") or "档位已可沿用"))
+        return out
+    code = str(gap.get("instance_code") or "")
+    out.update(instance=str(gap.get("instance") or ""), instance_code=code)
+    if row:
+        out.update(state="existing", item_id=str(row.get("task_id") or ""),
+                   instance=str(row.get("instance") or out["instance"]),
+                   reason=(f"同键的板项已存在（{row.get('task_id')}，"
+                           f"item_state={row.get('item_state')}）⇒ 不重开"))
+        return out
+    if conductor is None:
+        out.update(state="skipped",
+                   reason=("这一趟没有 conductor ⇒ 板项开不了（义务不落盘 = 没人会看到）"))
+        return out
+    live = _live_row_of_code(store, str(TIER_ROLE), code) if code else {}
+    parent = str(live.get("task_id") or "")
+    depth = max(1, int(_task_row(store, parent).get("depth") or 1)) + 1 if parent else 1
+    text = _tier_item_text(statement_id=str(statement_id), gap=gap)
+    try:
+        item_id = conductor.open_item(
+            kind="notice", role=TIER_ROLE, expects="work", action="notice",
+            summary=f"档位义务 {out['key']}",
+            called_by="obligations.tier", parent_task_id=(parent or None),
+            depth=depth, input_key=out["key"],
+            recipient_instance=str(out["instance"] or ""))
+        conductor.set_item_detail(item_id, text)
+    except Exception as exc:  # noqa: BLE001 —— 一条开不成不许带走收工读数
+        out.update(state="error", reason=f"板项没开成（{type(exc).__name__}: {exc}）")
+        out["problems"].append(out["reason"])
+        return out
+    out.update(state="opened", item_id=item_id,
+               reason=(f"新开档位义务 {item_id}"
+                       + (f"（判档实例 {out['instance'] or code}）" if code
+                          else "（判档实例 unknown ⇒ 按角色地址，由 B 的实例领取）")))
+    return out
+
+
+def sweep_tier_judgements(*, store: Any, root: str | Path,
+                          limit: int = 200) -> dict[str, Any]:
+    """扫一遍在册命题：档位未判 / 要重判的开义务（幂等），可沿用的按证据收口。
+
+    扫盘是有界的（`limit` 条"开成 / 已在板上"就停），理由与 `sweep_registrations`
+    同一条：收工前这一趟是看门，不是全库迁移。跳过的条数进 `skipped`，不折成
+    "没有漏开的义务"。
+    """
+    out: dict[str, Any] = {"checked": False, "scanned": 0, "total": 0,
+                           "opened": [], "existing": [], "closed": [],
+                           "cleared": [], "skipped": [], "problems": [], "reason": ""}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有要判的档位」）"
+        return out
+    try:
+        rows, problem, error = SL.rows_of(store)
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"statements 读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    if problem:
+        out["reason"] = (str(problem) + "（" + str((error or {}).get("type") or "?") + "）")
+        return out
+    out["checked"] = True
+    out["total"] = len(rows)
+    for srow in rows:
+        sid = str(srow.get("stmt_id") or "").strip()
+        if not sid:
+            out["skipped"].append({"statement_id": "", "why": "这一行没有命题号"})
+            continue
+        if len(out["opened"]) + len(out["existing"]) >= max(1, int(limit)):
+            out["skipped"].append({"statement_id": sid,
+                                   "why": f"到了一次扫盘的上限 {int(limit)} 条"})
+            break
+        out["scanned"] += 1
+        got = ensure_tier_judgement(store=store, root=root, statement_id=sid)
+        out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        state = str(got.get("state") or "")
+        if state in ("opened", "existing", "closed", "cleared"):
+            out[state].append(str(got.get("item_id") or "") or sid)
+        else:
+            out["skipped"].append({"statement_id": sid,
+                                   "why": str(got.get("reason") or "这一条没开成")})
+    out["reason"] = (f"扫到 {out['scanned']} / {out['total']} 条命题："
+                     f"新开 {len(out['opened'])} 条、已在板上 {len(out['existing'])} 条、"
+                     f"按证据收口 {len(out['closed']) + len(out['cleared'])} 条、"
+                     f"跳过 {len(out['skipped'])} 条"
+                     + (f"；{len(out['problems'])} 条没办成" if out["problems"] else ""))
+    return out
+
+
 def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.closing"
               ) -> dict[str, Any]:
     """收工前把两族义务与盘上的事实对一次账（只维护义务，不投任何回执）。
 
-    三件事，顺序固定：
+    五件事，顺序固定：
 
     ① 漏开的补开：逐条「有毛病」判定，板上没有对应 `v-resubmit@<命题>@<sha>` 的，
        先按当时那一项判决的板项认送审者，认不出再按"那一拍唯一一趟 V"的时间窗解析
@@ -3412,7 +3700,10 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
     ② 重送义务对账（`reconcile_resubmits`）：命题被明确放弃 ⇒ `expired`，
        出现更新的干净「成立」⇒ `completed`；
     ③ 收录义务：先扫盘补开（`sweep_registrations`），再与盘上事实对账
-       （`reconcile_registrations`）。
+       （`reconcile_registrations`）；
+    ④ 递交义务（D 侧）：先扫盘补开（`sweep_handoffs`），再按盘上的事实收口；
+    ⑤ 档位义务：档位未判 / 依赖集在判档之后变了 ⇒ 开给判档实例
+       （`sweep_tier_judgements`，收件实例只从档位台账那一行读）。
 
     三态：台账 / 板项 / statements 读不出来 ⇒ `checked=False` + `reason`，
     不许折成"没有要补的"。补开是幂等的：同键只一条，重跑零写入。
@@ -3422,7 +3713,7 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                            "resubmit_reconcile": {}, "registration": {},
                            "registration_reconcile": {}, "d_handoff": {},
                            "d_handoff_settle": {}, "d_handoff_reading": {},
-                           "problems": [], "reason": ""}
+                           "tier": {}, "problems": [], "reason": ""}
     if store is None:
         out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有漏开的义务」）"
         return out
@@ -3531,11 +3822,22 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
         out["d_handoff_reading"] = {
             "checked": False, "open": 0, "unowned": 0, "rows": [], "problems": [],
             "reason": f"读数没跑成（{type(exc).__name__}: {exc}）"}
+    # ⑤ 档位义务（2026-12-11）：档位未判 / 依赖集在判档之后变了 ⇒ 开一条给
+    #    判档实例的义务。收件实例只从档位台账那一行的 instance_code 读（读不到
+    #    ⇒ 按角色地址），于是"补实例码"与"有人收"是同一件事的两端。
+    try:
+        out["tier"] = sweep_tier_judgements(store=store, root=root)
+    except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
+        out["tier"] = {"checked": False, "scanned": 0, "total": 0, "opened": [],
+                       "existing": [], "closed": [], "cleared": [], "skipped": [],
+                       "problems": [],
+                       "reason": f"扫盘没跑成（{type(exc).__name__}: {exc}）"}
     out["reason"] = (f"打回 {out['receipts']} 条；补开重送项 {len(out['opened'])} 条、"
                      f"认不出送审者 {len(out['left'])} 条；"
                      f"{str(out['resubmit_reconcile'].get('reason') or '')}；"
                      f"{str(out['registration'].get('reason') or '')}；"
                      f"{str(out['registration_reconcile'].get('reason') or '')}；"
                      f"{str(out['d_handoff'].get('reason') or '')}；"
-                     f"{str(out['d_handoff_settle'].get('reason') or '')}")
+                     f"{str(out['d_handoff_settle'].get('reason') or '')}；"
+                     f"{str(out['tier'].get('reason') or '')}")
     return out

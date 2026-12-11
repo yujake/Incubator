@@ -1098,6 +1098,10 @@ export interface SecretaryDecision {
   from: string;
   fail_open: boolean;
   task_id?: string;
+  instance_code: string;
+  instance_why: string;
+  instance_code_tri: string;
+  instance_code_word: string;
   decision?: string;
   judge?: Record<string, unknown>;
   reason?: string;

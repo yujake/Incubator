@@ -196,6 +196,13 @@ class SessionMixin:
         （12 hex），它让"接受/拒绝"那一步在台账里就能核"这个编号是不是对这份载荷发的" —— 不给的话，接受方可以
         拿 A 的编号去确认 B 的载荷。空串 = 不写这一格（老行逐字不变）。写入走 `append_jsonl`（S1m）：锁内算
         `seq`、进程内 + 跨进程两层锁；旧写法（先读全表算 `seq`、再裸 `open("a")`）在并发下会重号（D107）。
+
+        ## 身份格（2026-12-11）
+
+        每一行带 `instance_code`（判这一笔的实例级绝对编码 = 名册项出生号，与命题登记同一个
+        读口 `_writer_identity_cells`）与 `instance_why`（读不出码时的原因）。老行没有这两格 ⇒
+        读侧 unknown；空码不拿角色名 / 台账号兜底 —— 义务的收件实例从这一格读（见
+        `obligations.tier_judgement_gap`）。
         """
         rec: dict[str, Any] = {
             "at": _now_iso(),
@@ -206,6 +213,10 @@ class SessionMixin:
             "from": f"secretary/{self.role}",
             "fail_open": bool(fail_open),
         }
+        _who = self._writer_identity_cells()
+        code = str(_who.get("instance_code") or "")
+        rec["instance_code"] = code
+        rec["instance_why"] = str(_who.get("why") or "") if not code else ""
         if target is not None:
             rec["target"] = target
         if before:

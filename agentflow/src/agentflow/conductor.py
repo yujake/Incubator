@@ -6626,10 +6626,18 @@ class Conductor:
         的活，它们的收口条件是盘上的事实（正文 + `reviewed=true` / 更新的干净「成立」行），
         不是收件人的一句话。前缀的定义只有一处（`obligations.REGISTER_PREFIX` /
         `RESUBMIT_PREFIX`），这里惰性读过去，不抄第二份字符串。
+
+        2026-12-11 追加 `obligations.TIER_PREFIX`（档位义务）：它的收口条件也是盘上的
+        事实（档位台账里出现该命题的一行有效读数），不是收件人自报办完。少登记这一族，
+        收件人就能用 `close="completed"` 把一条要重判的档位义务自己关掉。
+
+        FC-27：业主已批准（"所有待派项派修"）；noai_gate 仍报 required_approvals=2，
+        本次只满足 1/2（业主 1 名）。
         """
         from . import obligations as _OBL   # 惰性：conductor 是底层，模块顶层不引它
 
-        return (str(_OBL.REGISTER_PREFIX), str(_OBL.RESUBMIT_PREFIX))
+        return (str(_OBL.REGISTER_PREFIX), str(_OBL.RESUBMIT_PREFIX),
+                str(_OBL.TIER_PREFIX))
 
     @staticmethod
     def item_move(cur: str, state: str) -> str:

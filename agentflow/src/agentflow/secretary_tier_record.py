@@ -119,6 +119,9 @@ class TierRecordMixin:
                     "reason": ("同一 (stmt_id, path_group) 且判的是同一份正文 ⇒ "
                                "沿用已有读数，不追加一行")}
         try:
+            # 身份格（2026-12-11）：与命题登记同一套读口（`_writer_identity_cells`：
+            # 名册项出生号）。读不出 ⇒ 空串 + `instance_why`，不拿角色名 / 台账号兜底。
+            _who = self._writer_identity_cells()
             append_nontriviality(
                 root, statement_full=(statement_full
                                       or str(got.get("statement_full") or "")),
@@ -126,6 +129,8 @@ class TierRecordMixin:
                 basis=str(got.get("nontriviality_basis")
                           or got.get("basis") or "")[:900],
                 role=str(self.role or ""), task_id=str(self.task_id or ""),
+                instance_code=str(_who.get("instance_code") or ""),
+                instance_why=str(_who.get("why") or "") if not _who.get("instance_code") else "",
                 stmt_id=sid,
                 effort=(got.get("effort") if isinstance(got.get("effort"), Mapping)
                         else {}),

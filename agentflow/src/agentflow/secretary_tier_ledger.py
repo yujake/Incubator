@@ -29,17 +29,10 @@ from .secretary_decl import (  # noqa: F401 — 这些名字由 secretary_decl �
 class TierLedgerMixin:
     """档位读侧（折叠与三态）的混入类：本模块今天没有方法，类在这里是为了组装口一致。"""
 
-from .secretary_ledger import (  # noqa: F401 — 这些名字由 secretary_ledger 定义
-    nontriviality_path,
-)
-
-from .secretary_time import (  # noqa: F401 — 这些名字由 secretary_time 定义
-    _now_iso,
-)
-
-from .secretary_vocab import (  # noqa: F401 — 这些名字由 secretary_vocab 定义
-    _nontriviality_level,
-    nontriviality_label,
+from .secretary_ledger import nontriviality_path  # noqa: F401 — 由 secretary_ledger 定义
+from .secretary_time import _now_iso  # noqa: F401 — 由 secretary_time 定义
+from .secretary_vocab import (  # noqa: F401 — 由 secretary_vocab 定义
+    _nontriviality_level, nontriviality_label,
 )
 
 
@@ -232,7 +225,8 @@ def append_nontriviality(root: str | Path, *, statement_full: str, level: Any,
                          judged_body_sha256: str = "",
                          judged_deps_sha: str = "",
                          landed_body_sha256: str = "",
-                         scope: str = "") -> None:
+                         scope: str = "", instance_code: str = "",
+                         instance_why: str = "") -> None:
     """追加一行档位读数（append-only；显式 LF，Windows 上不留 CRLF）。
 
     `level` 给 `None`（或缺省/坏值）⇒ 这一行记的是"判不了"：`nontriviality: null` 且
@@ -249,6 +243,8 @@ def append_nontriviality(root: str | Path, *, statement_full: str, level: Any,
     | `landed_body_sha256` | 落盘那一行的 `statement_full` 的 sha —— 与判料分开记，才答得出"判的是不是落的那一版" |
     | `applicable` | `False` = 这一问对它不成立（概念行没有证明正文）；`level` 恒 `None`、`label` 恒空。老行没有这一格 ⇒ 按 `True` 读 |
     | `effort` / `text_truncated` | 判档时手里的力气读数 / 输入是否被截断（"缺读数"与"判了"必须分得开） |
+    | `instance_code` | 判这一档的实例级绝对编码（名册项出生号，`identity.absolute_identity` 的 `instance_code`）。老行没有这一格 ⇒ 读侧 unknown；空串 = 这一档没读出码，理由在 `instance_why` |
+    | `instance_why` | 没有码时的原因（没绑定台账 / 没 store / 名册里没有它）。有码时为空：不拿角色名或 task_id 兜底 |
 
     `stmt_id` 必须带号：按正文 sha 关联会把"改了一个字"读成"没判过"（真机 mp3-r3 的
     第 1 行就是这样）。缺省空串只服务旧调用面与测试直调；生产面只有一个落点
@@ -275,7 +271,11 @@ def append_nontriviality(root: str | Path, *, statement_full: str, level: Any,
            "landed_body_sha256": str(landed_body_sha256 or ""),
            "basis": str(basis or ""),
            "effort": dict(effort or {}), "text_truncated": bool(text_truncated),
-           "role": str(role or ""), "task_id": str(task_id or "")}
+           "role": str(role or ""), "task_id": str(task_id or ""),
+           # 身份格（2026-12-11）：与命题登记同一套（`secretary_statement.
+           # _writer_identity_cells`）。老行没有这一格 ⇒ 读侧 unknown；不拿角色名/台账号顶。
+           "instance_code": str(instance_code or ""),
+           "instance_why": str(instance_why or "")}
     with path.open("a", encoding="utf-8", newline="\n") as handle:
         # `default=str` 与全仓同一口径（`tests/test_json_dumps_has_a_default.py`）：这一行是
         # append-only 档位台账的唯一写口，它抛出去会丢一行读数而调用方看不出来。
