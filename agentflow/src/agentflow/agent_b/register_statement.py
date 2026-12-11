@@ -670,10 +670,13 @@ def _landing_statement_row(store: Any, *, out: Mapping[str, Any],
     那一行"，不能拿一条同文的别的行。找不到 ⇒ 空字典（调用方按"这一档量不上"处置）。
     """
     from .. import conjectureledger as CL
+    from .. import statementledger as SL
 
-    try:
-        rows = [dict(r) for r in store.rows("statements")]
-    except Exception:  # noqa: BLE001 —— 读不到 ⇒ 空字典；调用方按"这一档没量上"处置
+    # 取数走唯一查口（`statementledger.rows_of`）：角色侧不自己扫 `statements` 全表
+    # （判据 `tests/test_the_statement_ledger_has_two_ways_to_be_asked.py` 的 n）。
+    rows, problem, _error = SL.rows_of(store)
+    if problem or rows is None:
+        # 读不到不是「没有这一行」：空字典只表示"这一档量不上"，调用方按那一档处置。
         return {}
     sid = _landing_statement_id(out)
     if sid:
