@@ -1161,21 +1161,28 @@ def test_the_home_page_is_a_chat_box_that_picks_the_right_endpoint() -> None:
 
 
 def test_the_settings_panel_prefills_from_the_reading() -> None:
-    """判据（业主 2026-10-13：「设置面板启动后应该同步设置文件里的参数，不然空空的就像啥都没设置过一样」）：设置窗口每一格的初值来自 `GET /api/machine` 的 `settings` 三段。
+    """判据（业主 2026-10-13 起，2026-12-11 改口径）：设置窗口每一格的初值来自 `GET /api/machine` 的 `settings`。
 
-    按源码读（与这一组其余判据同一条路）：页面是客户端渲染的，Python 判据看不到 DOM，但这件事实在源码里是结构可见的 —— 输入框的 `value` 必须落到"读数 ⊕ 用户输入"这个表达式上，而不是恒为空串。
+    按源码读（与这一组其余判据同一条路）：页面是客户端渲染的，Python 判据看不到 DOM，
+    但这件事实在源码里是结构可见的。两向都钉：
 
-    两向都钉：
-    - 正向：`value` 用 `presetOf(settings, …)`（读数为底）、存在 `currentOf` 取现值；
-    - 反向：`model.api_key` 不许回填（读数恒为 `*`，回填等于把 `*` 写回文件）。
+    - 正向：`value` 用 `presetOf(settings, …)`（读数为底）；普通格的 `presetOf` 落到
+      `effectiveOf`（当前生效值，不是盘上原样 —— 业主 2026-12-11：「设置窗口里一堆
+      空的，用户看着觉得自己没设置过」）；来源与可否改走 `originOf`
+      （`sourceOf` / `sourceEnvOf`）。
+    - 反向：`model.api_key` 不许把空值编出来（未配置就是空串，配置了才是掩码）。
 
-    2026-10-13（R88）再加一条：key 那一格必须是 `type=password`（输入时不上屏）。这是同一条"key 只写不读"纪律的另一半 —— 不回填不等于不上屏。
+    2026-10-13（R88）再加一条：key 那一格必须是 `type=password`（输入时不上屏）。
+    2026-12-11 起 `input` 的值还要求 `f.key === "model.api_key"` 这一支。
     """
     src = _page_text("Machine")
-    assert "presetOf(settings, field.key)" in src, "设置窗口的输入框没有按读数回填"
-    assert "function currentOf(" in src and "function presetOf(" in src, "取值帮手不在"
-    assert "盘上没设过" in src, "占位符里没写清这一格是空在哪一边"
-    assert 'field.key === "model.api_key" ? "password" : "text"' in src, \
+    assert re.search(r"presetOf\(settings, \w+\.key\)", src), "设置窗口的输入框没有按读数回填"
+    assert "function effectiveOf(" in src and "function presetOf(" in src, "取值帮手不在"
+    assert "function originOf(" in src and "sourceEnvOf(settings, key)" in src, \
+        "每格没有「来源 + 可否改」那行小字"
+    for phrase in ("来自设置文件", "来自环境变量", "来自默认", "这一格没有任何来源"):
+        assert phrase in src, f"来源小字缺了「{phrase}」"
+    assert 'f.key === "model.api_key" ? "password" : "text"' in src, \
         "key 那一格不是 password（输入的 key 会明文上屏）"
     # R90：输入框初值不许走 `cell()` —— 它的口径是"空串 ⇒ unknown"，于是盘上没写的
     # 那几格会被填上字面量 `unknown`，一按「写这些设置」就把它写进盘上（`lean_enabled`
@@ -1183,5 +1190,5 @@ def test_the_settings_panel_prefills_from_the_reading() -> None:
     assert "return field(seg, leaf)" not in src, (
         "输入框初值又走回 cell() 了 —— 盘上没写的格子会被填成字面量 unknown")
     i = src.index("function presetOf(")
-    body = src[i:i + 400]
+    body = src[i:i + 500]
     assert 'key === "model.api_key"' in body and 'return ""' in body, body
