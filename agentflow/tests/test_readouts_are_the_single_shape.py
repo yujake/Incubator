@@ -91,7 +91,8 @@ def _fixture_workspace(root: pathlib.Path) -> pathlib.Path:
         {"kind": "agent_message", "role": "G", "from": "G", "to": "M",
          "subject": "请代唤 V：这条边被拒，改派 V 复核"},
     ])
-    # 钱：一行 summon（M 花的）、一行 review（H 花的）
+    # 钱：一行 summon（M 花的）、一行 extract（H 花的；2026-12-11 起 review 已从
+    # 归口词表删掉 —— 它从没被任何生产代码产出过，这里改用真的有产出点的 extract）
     (root / "data").mkdir(parents=True, exist_ok=True)
     (root / "data" / "usage_ledger.json").write_text(json.dumps({
         "schema_version": ES.S.SCHEMA_VERSION,
@@ -99,7 +100,7 @@ def _fixture_workspace(root: pathlib.Path) -> pathlib.Path:
             {"usage_id": "u-000001", "scope": "summon", "role": "M", "task_id": "t-000001",
              "tokens_in": 100, "tokens_out": 50, "tokens_total": 150, "usd": 0.0125,
              "attempts": 1, "at": "2026-10-24T05:20:09+08:00", "note": "", "idem_key": ""},
-            {"usage_id": "u-000002", "scope": "review", "role": "H", "task_id": None,
+            {"usage_id": "u-000002", "scope": "extract", "role": "H", "task_id": None,
              "tokens_in": 20, "tokens_out": 10, "tokens_total": 30, "usd": 0.002,
              "attempts": 2, "at": "2026-10-24T05:20:10+08:00", "note": "", "idem_key": ""},
         ]}, ensure_ascii=False), encoding="utf-8")
@@ -141,7 +142,7 @@ def test_the_readouts_are_really_non_zero_on_this_fixture(tmp_path: pathlib.Path
     cost = R.cost_readout(ws)
     assert cost["data"]["total"]["rows"] == 2, cost["data"]["total"]
     assert cost["data"]["total"]["tokens_total"] == 180, cost["data"]["total"]
-    assert set(cost["data"]["by_scope"]) == {"summon", "review"}, cost["data"]["by_scope"]
+    assert set(cost["data"]["by_scope"]) == {"summon", "extract"}, cost["data"]["by_scope"]
     assert cost["data"]["by_role"]["M"]["usd"] == pytest.approx(0.0125, abs=1e-9)
 
     gates = R.gates_readout(ws)

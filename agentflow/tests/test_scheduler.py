@@ -722,7 +722,7 @@ def test_budget_exhaustion_refuses_later_summons(tmp_path):
     # 把全局账推过上限（模拟别的角色花的钱），再派新的 ⇒ 拒
     from agentflow.tokenmeter import Charge
 
-    c.meter.charge(Charge(role="A", scope="search", usd=2.0, task_id="t-9999",
+    c.meter.charge(Charge(role="A", scope="reason", usd=2.0, task_id="t-9999",
                           note="别的角色花的钱"))
     second = c.summon("E", "run_experiment",
                       {"claim": "c2", "claim_key": "k2", "script_path": "s.py"})
@@ -749,7 +749,7 @@ def test_budget_negative_control_no_task_is_mutated(tmp_path):
     # 推过上限之后再派一次：会被拒，且不改前面那一行
     from agentflow.tokenmeter import Charge
 
-    c.meter.charge(Charge(role="A", scope="search", usd=2.0, task_id="t-9999",
+    c.meter.charge(Charge(role="A", scope="reason", usd=2.0, task_id="t-9999",
                           note="别的角色花的钱"))
     r2 = c.summon("E", "run_experiment",
                   {"claim": "c2", "claim_key": "k2", "script_path": "s.py"})

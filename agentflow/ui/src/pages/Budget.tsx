@@ -70,9 +70,14 @@ export function Budget() {
   const added = b.added as unknown as EntryRow[];
   const byRole = buckets(b.by_role as unknown as Record<string, unknown>);
   const byScope = buckets(b.by_scope as unknown as Record<string, unknown>);
+  // 2026-12-11（费用/归口）：零项不进默认视图 —— 读模型另给两格，`by_scope` 仍是
+  // 全量（上面那行"三类合计"读的仍是它，见 `_usage_scope_display` 的口径）。
+  const scopeSpent = buckets((b.by_scope_spent ?? {}) as unknown as Record<string, unknown>);
+  const scopeUnused: string[] = b.by_scope_unused ?? [];
+  const scopeEmpty = b.by_scope_spent_note || "账本的归口还没读到（看上面的三态）。";
   const parsed = Number(amount);
-  // 三类账本行（reason / summon / extract）与"其余"几个归口：`buckets()` 已经把
-  // 每一格收成字符串（读不到就是 `unknown`），这里只做查表，不另写一处格式化。
+  // 三类账本行（reason / summon / extract）：`buckets()` 已经把每一格收成字符串
+  // （读不到就是 `unknown`），这里只做查表，不另写一处格式化。
   const scopeEntries = (name: string): string => {
     const row = byScope.find((one) => one.name === name);
     return row === undefined ? "unknown" : row.entries;
@@ -81,7 +86,6 @@ export function Budget() {
   const threeSum = three.every((name) => scopeEntries(name) !== "unknown")
     ? String(three.reduce((acc, name) => acc + Number(scopeEntries(name)), 0))
     : "unknown";
-  const otherScopes = ["experiment", "review", "search"];
 
   const submit = (which: "add" | "set"): void => {
     setBusy(true);
@@ -142,9 +146,12 @@ export function Budget() {
           <span class="mono">{scopeEntries("reason")}</span> + summon{" "}
           <span class="mono">{scopeEntries("summon")}</span> + extract{" "}
           <span class="mono">{scopeEntries("extract")}</span>
-          {otherScopes.map((name) => ` · ${name} ${scopeEntries(name)}`).join("")}
-          {" · 编外 "}
-          <span class="mono">{scopeEntries("unclassified")}</span>
+          {scopeEntries("unclassified") === "0" ? null : (
+            <>
+              {" · 编外 "}
+              <span class="mono">{scopeEntries("unclassified")}</span>
+            </>
+          )}
         </div>
         {/* 前缀缓存命中（2026-12-02 读数审计 R23）：读的是 `tokenmeter.cache_reading`
             的同一格（后端 `b.cache`），本页不另算一套口径。三态：
@@ -302,9 +309,16 @@ export function Budget() {
             { key: "attempts", title: "尝试" },
           ]}
         />
+        {scopeUnused.length === 0 ? null : (
+          <div class="readings">
+            另有 <span class="mono">{scopeUnused.length}</span> 个归口本趟没用（
+            <span class="mono">{scopeUnused.join("、")}</span>）：它们的笔数是 0，
+            不是没读到。
+          </div>
+        )}
         <Table
-          rows={byScope}
-          empty="账本里还没有行（读过、是空的）。"
+          rows={scopeSpent}
+          empty={scopeEmpty}
           columns={[
             { key: "name", title: "归口" },
             { key: "usd", title: "美元", render: (r) => <span class="mono">{r.usd}</span> },

@@ -53,6 +53,13 @@ export function Live() {
   const history = l?.history ?? [];
   const interrupts = l?.interrupts ?? [];
   const switchState = l?.switch ?? {};
+  // 2026-12-11（费用/归口）：零项不进默认视图。读模型另给两格
+  // （`by_scope` 仍是全量：账本那一层"查过、没花钱"与"没有这一档"必须分得开，
+  // 这里只是页面不把零值档当费用列出来）。`by_scope_spent_note` 只在
+  // "读到了账本、但一行都没有"时给那一句；没读成时是空串，不许印成"没花钱"。
+  const scopeSpent = buckets((usage.data?.by_scope_spent ?? {}) as unknown as Record<string, unknown>);
+  const scopeUnused: string[] = usage.data?.by_scope_unused ?? [];
+  const scopeEmpty = usage.data?.by_scope_spent_note || "账本的归口还没读到（看上面的三态）。";
 
   return (
     <>
@@ -369,9 +376,16 @@ export function Live() {
                 { key: "entries", title: "笔数" },
               ]}
             />
+            {scopeUnused.length === 0 ? null : (
+              <div class="readings">
+                另有 <span class="mono">{scopeUnused.length}</span> 个归口本趟没用（
+                <span class="mono">{scopeUnused.join("、")}</span>）：它们的笔数是 0，
+                不是没读到。
+              </div>
+            )}
             <Table
-              rows={buckets(usage.data.by_scope as unknown as Record<string, unknown>)}
-              empty="账本里还没有行。"
+              rows={scopeSpent}
+              empty={scopeEmpty}
               columns={[
                 { key: "name", title: "归口" },
                 { key: "usd", title: "美元", render: (r) => <span class="mono">{r.usd}</span> },

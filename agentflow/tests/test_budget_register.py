@@ -186,7 +186,7 @@ def test_the_money_gate_reads_the_shared_ledger_not_this_seams_pocket(
     st = Store(ws)
     st.init()
     meter = TokenMeter(st, budget_usd=1.0)
-    meter.charge(Charge(role="A", scope="search", usd=2.0, task_id="t-0001",
+    meter.charge(Charge(role="A", scope="reason", usd=2.0, task_id="t-0001",
                         note="别的角色花的钱"))
     seam = LlmSeam(role="M", session_root=ws, gateway=_Gateway(), price=(0.0, 0.0),
                    usd_budget=1.0, meter=meter)

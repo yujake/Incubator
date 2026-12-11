@@ -257,5 +257,5 @@ def test_scope_is_kept_even_on_the_failure_paths():
     """负控：失败/没查成也要带 `scope` —— 否则失败的那一档花销归不了口。"""
     no_key = G.ModelGateway(G.ModelSpec(api_key=""), transport=_transport(200, _ok_body()))
     assert no_key.complete("hi", scope="extract").scope == "extract"
-    assert _gw(401, '{"error":"x"}').complete("hi", scope="review").scope == "review"
-    assert _gw(200, "<html>").complete("hi", scope="search").scope == "search"
+    assert _gw(401, '{"error":"x"}').complete("hi", scope="extract").scope == "extract"
+    assert _gw(200, "<html>").complete("hi", scope="reason").scope == "reason"

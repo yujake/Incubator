@@ -635,6 +635,9 @@ export interface BudgetView {
   spent_unknown_usd_calls: number | null;
   by_role: Record<string, UsageBucket>;
   by_scope: Record<string, UsageBucket>;
+  by_scope_spent: Record<string, UsageBucket>;
+  by_scope_unused: string[];
+  by_scope_spent_note: string;
   reserve_usd: number | null;
   below_reserve: boolean | null;
   note: string;
@@ -739,6 +742,9 @@ export interface UsageView {
   spent_unknown_usd_calls: number | null;
   by_role: Record<string, UsageBucket>;
   by_scope: Record<string, UsageBucket>;
+  by_scope_spent: Record<string, UsageBucket>;
+  by_scope_unused: string[];
+  by_scope_spent_note: string;
   retry_overhead: Record<string, unknown>;
   recent: Array<Record<string, unknown>>;
 }

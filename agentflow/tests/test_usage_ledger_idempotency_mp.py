@@ -268,7 +268,7 @@ def test_charge_once_rejects_unusable_keys(store: Store):
     from agentflow.tokenmeter import Charge, TokenMeter
 
     meter = TokenMeter(store)
-    c = Charge(role="A", scope="search", tokens_in=1, note="x")
+    c = Charge(role="A", scope="reason", tokens_in=1, note="x")
     for bad in ("", "   ", "a b", "a；b"):
         with pytest.raises(ValueError):
             meter.charge_once(c, idem_key=bad)
@@ -285,7 +285,7 @@ def test_charge_once_zero_value_still_needs_a_note(store: Store):
 
     meter = TokenMeter(store)
     with pytest.raises(ValueError, match="零值花销必须写 note"):
-        meter.charge_once(Charge(role="A", scope="search", note=""), idem_key="idem-x")
+        meter.charge_once(Charge(role="A", scope="reason", note=""), idem_key="idem-x")
     assert store.rows("usage_ledger") == []
 
 
@@ -299,7 +299,7 @@ def test_charge_once_duplicate_does_not_burn_an_id(store: Store):
     from agentflow.tokenmeter import Charge, TokenMeter
 
     meter = TokenMeter(store)
-    c = Charge(role="A", scope="search", tokens_in=10, note="x")
+    c = Charge(role="A", scope="reason", tokens_in=10, note="x")
     first = meter.charge_once(c, idem_key="idem-once")
     after_first = dict(store.read("counters")["counters"])
     second = meter.charge_once(c, idem_key="idem-once")
@@ -317,7 +317,7 @@ def test_charge_once_different_keys_are_two_rows(store: Store):
     from agentflow.tokenmeter import Charge, TokenMeter
 
     meter = TokenMeter(store)
-    c = Charge(role="A", scope="search", tokens_in=10, note="x")
+    c = Charge(role="A", scope="reason", tokens_in=10, note="x")
     a = meter.charge_once(c, idem_key="idem-a")
     b = meter.charge_once(c, idem_key="idem-b")
     assert a["recorded"] and b["recorded"]
@@ -335,7 +335,7 @@ def test_charge_once_marker_lands_as_the_last_note_token(store: Store):
 
     meter = TokenMeter(store)
     meter.charge_once(
-        Charge(role="A", scope="search", tokens_in=10, attempts=2, note="base"),
+        Charge(role="A", scope="reason", tokens_in=10, attempts=2, note="base"),
         idem_key="idem-last",
     )
     note = store.rows("usage_ledger")[0]["note"]

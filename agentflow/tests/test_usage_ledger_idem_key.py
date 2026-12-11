@@ -39,7 +39,7 @@ TS = "2026-01-01T00:00:00+00:00"
 
 def _entry(usage_id: str, *, idem_key: str = "", note: str = "测试") -> S.UsageEntry:
     return S.UsageEntry(
-        usage_id=usage_id, scope="search", role="A", tokens_in=1, tokens_out=2,
+        usage_id=usage_id, scope="reason", role="A", tokens_in=1, tokens_out=2,
         at=TS, note=note, idem_key=idem_key,
     )
 
@@ -47,7 +47,7 @@ def _entry(usage_id: str, *, idem_key: str = "", note: str = "测试") -> S.Usag
 def _raw(usage_id: str, *, idem_key: str | None = None, note: str = "测试") -> dict:
     """直接构造快照 dict（`idem_key=None` = 模拟未升级进程/历史写下的行）。"""
     row = {
-        "usage_id": usage_id, "scope": "search", "role": "A", "task_id": None,
+        "usage_id": usage_id, "scope": "reason", "role": "A", "task_id": None,
         "tokens_in": 1, "tokens_out": 2, "tokens_total": 3, "usd": 0.0,
         "attempts": 1, "at": TS, "note": note,
     }
@@ -246,7 +246,7 @@ def test_rollback_drops_the_field_but_the_note_marker_survives(store: Store, mon
     """
     key = marker_of("idem", "t-rollback", 0)
     meter = TokenMeter(store)
-    meter.charge_once(Charge(role="A", scope="search", tokens_in=1500, note="x"), idem_key=key)
+    meter.charge_once(Charge(role="A", scope="reason", tokens_in=1500, note="x"), idem_key=key)
     with store.tx("usage_ledger", actor="test") as tx:
         r = tx.rows("usage_ledger")[0]
         r["idem_key"] = key

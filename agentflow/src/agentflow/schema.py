@@ -3815,17 +3815,26 @@ class Task:
 #: 花销台账的归口。为什么必须有受控词表：没有它，"这次花了多少"就没有可比口径
 #: （"搜索"与"审校"的 token 花在一个池子里，等于什么也没说）。
 #:
-#: 六档，没有 `"other"`。为什么没有它：`modelgw.complete` 的 docstring 自己写着
+#: 三档，每一档都有本版本真实的产出点（见 `USAGE_SCOPE_PRODUCERS`）。
+#:
+#: 2026-12-11 业主裁定删掉 `experiment` / `search` / `review`：这三个值从 2026-09-28
+#: 建仓起就在词表里，但全盘 81 个工作区 / 62,345 行账本里一次都没出现过
+#: （只读统计 `projects/*/data/usage_ledger.json`：三个值各 0 行、0 美元），而 `src/` 里
+#: 也没有任何一处以它们构造 `Charge` / `charge_reply` —— 它们是死词表。留着的唯一效果
+#: 是让 `by_scope` 多三个恒零的键，读者分不出"查过、没花钱"与"根本没有产出点"。
+#: 要重新启用某一档，就把它连同它的产出点一起加回来（导入期断言会逼后者）。
+#:
+#: 也没有 `"other"`。为什么没有它：`modelgw.complete` 的 docstring 自己写着
 #: "缺省也不许是「其它」：一个「其他」档会把「有人忘了写」伪装成一个正常的分类"，
 #: 而 `"other"` 若在词表里，那句承诺在数据上就不成立：`Charge(scope="other")` 不拒，
 #: `by_scope["other"]` 与正常档长得一模一样。一个"什么都不是"的档要么有真实产出点、
 #: 要么不在词表里；今天没有任何地方会产出 `"other"`，所以按后者处置。
 #: 编外的值不会被丢掉 —— `tokenmeter.by_scope` 把它们归到显式的 `SCOPE_UNCLASSIFIED`
 #: 档并记下原值（那里能看出"有人写了一个编外归口"）。
-USAGE_SCOPES = ("summon", "experiment", "search", "extract", "review", "reason")
+USAGE_SCOPES = ("summon", "extract", "reason")
 
 #: "这一行没有可辨的归口"的显式取值。它不在 `USAGE_SCOPES` 里，理由是
-#: 那六个值是调用方声明的用途，而这个值是读账方在遇到编外/空 scope 时的落位：
+#: 那三个值是调用方声明的用途，而这个值是读账方在遇到编外/空 scope 时的落位：
 #: 把它塞进词表会让"有人写了一个编外归口"看起来像一个合法的分类
 #: （G-20 的纪律逐字："缺省不许静默落到某个'其它'档"）。它只出现在只读汇总
 #: （`tokenmeter.by_scope`）里；写入方必须给出 `USAGE_SCOPES` 里的一个值。
@@ -3845,16 +3854,19 @@ SCOPE_UNCLASSIFIED = "unclassified"
 #: 注意这张表是人写的声明，不是推导出来的：能推导出来的只有"源码里出现了
 #: 这个字面量"，而那正是 `G-6` 要否掉的那种证据（`'other'` 在 modelgw 的自检里
 #: 也出现过）。所以这里逐档写下"谁产出它"，由测试与真实产物两条判据交叉验证。
+#:
+#: 2026-12-11 起 `None` 这一档在本表里没有成员：三个从没被产出过的档
+#: （`experiment` / `search` / `review`）已从词表里删掉。类型保留 `None` 是为了
+#: 让"本版本没有产出点"仍然是一个可登记的取值（新增一档而暂时没接线时用它），
+#: 但今天没有任何词表成员落在这一档 —— 判据（`tests/test_usage_scope_attribution.py`）
+#: 钉着"全盘历史 0 行"这个事实与"写侧再也写不进去"两件事。
 USAGE_SCOPE_PRODUCERS: dict[str, tuple[str, str] | None] = {
     "summon": ("conductor._charge_and_settle", "召唤级结算：Charge(scope='summon')"),
-    "experiment": None,
-    "search": None,
     # `extract` 的产出点是模型抽取那条通路（`projects.extract_with_model` 经
     # `modelclient.ModelClient` 调模型，归口 scope='extract'）：
     # 声明写着"没有代码会产出它"而实际有，就是一句假话（`G-6` 要防的正是这个）。
     "extract": ("modelclient.ModelClient.complete",
                 "模型读本地文献那一步：charge_reply(scope='extract')"),
-    "review": None,
     # `reason` 有两个产出点：`runflow` 的作答调用点，以及 `run-agent` 那条路的模型缝
     # （`llmseam.LlmSeam._charge_ledger`）。漏掉后者会让"谁产出这一档"这句声明
     # 变成一句半真的话（`G-6` 要防的正是"声明与产出脱节"）。

@@ -529,7 +529,7 @@ def test_i7_a_running_task_is_not_killed_when_the_budget_runs_out(tmp_path):
     # 把账上的钱推过上限（模拟另一个角色花掉的），再派一件新的
     from agentflow.tokenmeter import Charge
 
-    c.meter.charge(Charge(role="A", scope="search", usd=2.0, task_id="t-9999", note="别的角色花的"))
+    c.meter.charge(Charge(role="A", scope="reason", usd=2.0, task_id="t-9999", note="别的角色花的"))
     second = c.summon("E", "run_experiment", {"claim": "b", "claim_key": "kb", "script_path": "s.py"},
                       input_key="k2")
     assert second.outcome == "refused" and second.refusal_reason == "budget_exceeded"
@@ -1527,7 +1527,7 @@ def test_fc19_the_per_summon_estimate_is_checked_against_the_remaining_money(tmp
     assert c.meter.budget_usd == 1.0
     from agentflow.tokenmeter import Charge
 
-    c.meter.charge(Charge(role="A", scope="search", usd=0.2, task_id="t-9001", note="先花一点"))
+    c.meter.charge(Charge(role="A", scope="reason", usd=0.2, task_id="t-9001", note="先花一点"))
     ok = c._meter_guard("E", {"max_usd": 0.5})
     assert ok.allowed is True, ok.reason
     over = c._meter_guard("E", {"max_usd": 0.9})
@@ -1554,9 +1554,9 @@ def test_fc19_retry_charged_per_attempt(tmp_path):
 
     store = _mk_store(tmp_path)
     meter = CO.TokenMeter(store)
-    one = meter.charge(Charge(role="A", scope="search", tokens_in=100, tokens_out=50,
+    one = meter.charge(Charge(role="A", scope="reason", tokens_in=100, tokens_out=50,
                               attempts=1, task_id="t-0001", note="一次成功"))
-    three = meter.charge(Charge(role="A", scope="search", tokens_in=100, tokens_out=50,
+    three = meter.charge(Charge(role="A", scope="reason", tokens_in=100, tokens_out=50,
                                 attempts=3, task_id="t-0002", note="重试两次"))
     assert one["tokens"] == 150
     assert three["tokens"] == 450, "3 次尝试必须计 3 倍（150 × 3）"

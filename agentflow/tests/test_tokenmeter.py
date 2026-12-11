@@ -79,8 +79,8 @@ def test_charge_multiplies_by_attempts():
     只记一次的后果是"一直在重试的路径在账面上与一次就成功的路径一样贵" ——
     而那正是最该被看见的浪费。
     """
-    one = Charge(role="A", scope="search", tokens_in=1000, tokens_out=500, attempts=1)
-    three = Charge(role="A", scope="search", tokens_in=1000, tokens_out=500, attempts=3)
+    one = Charge(role="A", scope="reason", tokens_in=1000, tokens_out=500, attempts=1)
+    three = Charge(role="A", scope="reason", tokens_in=1000, tokens_out=500, attempts=3)
     assert one.tokens == 1500
     assert three.tokens == 4500, "重试按次计费"
 
@@ -94,7 +94,7 @@ def test_charge_rejects_a_bad_scope():
 def test_charge_rejects_zero_attempts():
     """负控：0 次尝试却记一笔花销是不自洽的。"""
     with pytest.raises(ValueError, match="attempts"):
-        Charge(role="A", scope="search", tokens_in=1, attempts=0)
+        Charge(role="A", scope="reason", tokens_in=1, attempts=0)
 
 
 # ============================================================ 记账
@@ -107,8 +107,8 @@ def test_zero_value_charge_is_recorded_with_a_note(store):
     """
     m = _meter(store)
     with pytest.raises(ValueError, match="note"):
-        m.charge(Charge(role="E", scope="experiment"))
-    got = m.charge(Charge(role="E", scope="experiment", note="纯本地数值计算，未调 LLM"))
+        m.charge(Charge(role="E", scope="reason"))
+    got = m.charge(Charge(role="E", scope="reason", note="纯本地数值计算，未调 LLM"))
     assert got["recorded"] is True and got["tokens"] == 0
     assert len(store.rows("usage_ledger")) == 1, "零值也要落一行"
 
@@ -116,7 +116,7 @@ def test_zero_value_charge_is_recorded_with_a_note(store):
 def test_charge_writes_a_valid_ledger_row(store):
     """记账写出的行必须能通过 schema 校验（含 `tokens_total >= in + out`）。"""
     m = _meter(store)
-    m.charge(Charge(role="A", scope="search", tokens_in=100, tokens_out=50, usd=0.002, attempts=2))
+    m.charge(Charge(role="A", scope="reason", tokens_in=100, tokens_out=50, usd=0.002, attempts=2))
     row = store.rows("usage_ledger")[0]
     S.UsageEntry(**{k: v for k, v in row.items() if k in S.UsageEntry.__dataclass_fields__}).validate()
     assert row["tokens_total"] == 300, "(100+50) × 2 次"
@@ -131,7 +131,7 @@ def test_retries_are_charged_individually(store):
     m = _meter(store)
     per_attempt = 800
     attempts = 4  # 3 次失败 + 1 次成功
-    m.charge(Charge(role="A", scope="search", tokens_in=per_attempt, attempts=attempts,
+    m.charge(Charge(role="A", scope="reason", tokens_in=per_attempt, attempts=attempts,
                     note="前 3 次 provider 超时后成功"))
     spent = m.spent()
     assert spent["tokens"] >= attempts * per_attempt, (
@@ -149,7 +149,7 @@ def test_spent_reads_from_the_ledger_not_from_memory(store):
     "预算判断按哪一份"这类问题的来源。
     """
     m = _meter(store)
-    m.charge(Charge(role="A", scope="search", tokens_in=100, note="第一笔"))
+    m.charge(Charge(role="A", scope="reason", tokens_in=100, note="第一笔"))
     before = m.spent()["tokens"]
     # 另一个"进程"（直接写表）记了一笔 —— 本实例必须看得见
     with store.tx("usage_ledger", "counters", actor="other") as tx:
@@ -183,9 +183,9 @@ def test_guard_refuses_before_work_when_the_budget_is_spent(store):
     已经花光（`spent >= budget`）⇒ 拒绝新工作。
     """
     m = _meter(store, budget_usd=0.01)
-    m.charge(Charge(role="A", scope="search", tokens_in=900, usd=0.004, note="先花掉一点"))
+    m.charge(Charge(role="A", scope="reason", tokens_in=900, usd=0.004, note="先花掉一点"))
     assert m.guard().allowed is True, "还没花光 ⇒ 放行"
-    m.charge(Charge(role="A", scope="search", tokens_in=900, usd=0.006, note="花光了"))
+    m.charge(Charge(role="A", scope="reason", tokens_in=900, usd=0.006, note="花光了"))
     r = m.guard()
     assert r.limited is True and r.allowed is False
     assert "已经超出预算" in r.reason and r.remaining_usd == 0.0
@@ -194,7 +194,7 @@ def test_guard_refuses_before_work_when_the_budget_is_spent(store):
 def test_guard_refuses_when_already_over_budget(store):
     """已经超了 ⇒ 拒绝（且 reason 给出实际数字，可复核）。"""
     m = _meter(store, budget_usd=0.01)
-    m.charge(Charge(role="A", scope="search", tokens_in=150, usd=0.02, note="超了"))
+    m.charge(Charge(role="A", scope="reason", tokens_in=150, usd=0.02, note="超了"))
     r = m.guard()
     assert r.allowed is False and "已经超出预算" in r.reason
     assert r.spent_usd == 0.02 and r.budget_usd == 0.01
@@ -209,7 +209,7 @@ def test_charge_still_records_when_over_budget(store):
     把两者混起来会得到一个既不准又拦不住的账本。
     """
     m = _meter(store, budget_usd=0.01)
-    got = m.charge(Charge(role="A", scope="search", tokens_in=500, usd=0.02, note="已经花了"))
+    got = m.charge(Charge(role="A", scope="reason", tokens_in=500, usd=0.02, note="已经花了"))
     assert got["recorded"] is True and got["over_budget"] is True
     assert len(store.rows("usage_ledger")) == 1
     assert "账照样记" in got["reason"]
@@ -234,8 +234,8 @@ def test_zero_budget_is_not_the_same_as_no_budget(store):
 def test_by_role_attributes_the_spend(store):
     """花销必须能归口：总量只说明"花了多少"，"是谁花的"才决定下一步压谁。"""
     m = _meter(store)
-    m.charge(Charge(role="A", scope="search", tokens_in=100, note="A"))
-    m.charge(Charge(role="E", scope="experiment", tokens_in=30, attempts=2, note="E，重试过一次"))
+    m.charge(Charge(role="A", scope="reason", tokens_in=100, note="A"))
+    m.charge(Charge(role="E", scope="reason", tokens_in=30, attempts=2, note="E，重试过一次"))
     got = m.by_role()
     assert got["A"]["tokens"] == 100
     assert got["E"]["tokens"] == 60 and got["E"]["attempts"] == 2
@@ -257,6 +257,6 @@ def test_meter_does_not_touch_other_tables(store):
     """
     m = _meter(store)
     before = {t: len(store.rows(t)) for t in S.TABLES if t not in ("usage_ledger",)}
-    m.charge(Charge(role="A", scope="search", tokens_in=10, note="x"))
+    m.charge(Charge(role="A", scope="reason", tokens_in=10, note="x"))
     after = {t: len(store.rows(t)) for t in S.TABLES if t not in ("usage_ledger",)}
     assert before == after, "记账不该写别的表"

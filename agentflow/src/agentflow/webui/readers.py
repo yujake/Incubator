@@ -5878,6 +5878,37 @@ def _budget_panel_note(snap: Mapping[str, Any]) -> str:
             "（那一句收在 `closing_note`，本页不替它下结论）。")
 
 
+def _usage_scope_display(by_scope: dict[str, Any], *,
+                         computed: bool = True) -> dict[str, Any]:
+    """把 `by_scope` 拆成"这一趟真的花过的归口"与"本趟没用到的归口"。
+
+    为什么要有它（2026-12-11 业主裁定）：`tokenmeter.by_scope()` 的词表契约是
+    "每一档都给固定键，零值档也在场" —— 那对账本是对的（"查过、没花钱"与"没有这一档"
+    必须分得开），但「对页面不是」：页面把七个 0/0/0 的行一起列出来，"费用/归口"表
+    读起来像有七种计费，实际只有三种。所以读数面保持全量，另给两格给页面：
+    `by_scope_spent`（只含有行的档）+ `by_scope_unused`（其余档的名字，按词表顺序）。
+    `by_scope_spent_note` 只在"读到了账本、但一行都没有"时给那一句；账本没读成
+    （`computed=False`）时是空串 —— "没读成"不许被印成"没花钱"。
+
+    三态：`entries` 读不出来（不是整数）时算进 spent，不算 unused —— "读不到"
+    不许被当成零（否则坏读数会静默从页面上消失）。
+    """
+    spent: dict[str, Any] = {}
+    unused: list[str] = []
+    for name, bucket in (by_scope or {}).items():
+        entries = (bucket or {}).get("entries") if isinstance(bucket, dict) else None
+        readable = isinstance(entries, int) and not isinstance(entries, bool)
+        if (not readable) or entries > 0:
+            spent[name] = bucket
+        else:
+            unused.append(name)
+    note = ""
+    if computed and not spent:
+        note = "这一趟还没有花费"
+    return {"by_scope_spent": spent, "by_scope_unused": unused,
+            "by_scope_spent_note": note}
+
+
 def budget_face(root: str | Path) -> dict[str, Any]:
     """`GET /api/budget` 的读模型：总额度 / 已花 / 剩余 / 追加历史 + 两个归口。
 
@@ -5922,9 +5953,11 @@ def budget_face(root: str | Path) -> dict[str, Any]:
     ## 账本行不是 llm_call 总数
 
     `entries` 是 `usage_ledger` 的行数；`by_scope` 把它按 `schema.USAGE_SCOPES`
-    六档加 `unclassified` 拆开（真机 lp-ball-10：reason 1200 + summon 55 +
+    三档加 `unclassified` 拆开（2026-12-11 起：`experiment` / `search` / `review`
+    三个从没被产出过的档已从词表删掉；真机 lp-ball-10：reason 1200 + summon 55 +
     extract 0 = 1255 行）。一次模型调用可能记 0..n 行（重试另记 `attempts`），
     所以"行数"与"调用次数"是两个数，页面不许互相顶替。
+    `by_scope_spent` / `by_scope_unused` 是页面用的两格（零值档不进默认视图）。
     """
     from .. import budget as B
     from .. import tokenmeter as TM
@@ -6032,6 +6065,9 @@ def budget_face(root: str | Path) -> dict[str, Any]:
         "added_count": len(snap.get("added") or []),
         "by_role": by_role,
         "by_scope": by_scope,
+        # 页面那两格（2026-12-11）：零值档不进默认视图 —— `by_scope` 仍是全量
+        # （账本契约不许改），页面读的是这两格。口径与三态见 `_usage_scope_display`。
+        **_usage_scope_display(by_scope, computed=(spent_tri == TRI_COMPUTED)),
         # 无人认领（会话口径）：事件流里归不到任何一趟的那些 `llm_call.usd`。
         # 三态：会话读不出来 ⇒ `None` + `unattributed_reason`，不折成 0。
         "unattributed_usd": unattributed,
@@ -6894,23 +6930,27 @@ def usage_face(root: str | Path) -> dict[str, Any]:
                     "path": str(root_p / "data" / "usage_ledger.json"),
                     "entries": None, "spent": {}, "by_role": {}, "by_scope": {},
                     "retry_overhead": {}, "recent": [],
-                    "spent_unknown_usd_calls": None}
+                    "spent_unknown_usd_calls": None,
+                    **_usage_scope_display({}, computed=False)}
         meter = TokenMeter(store)
         recent = [dict(r) for r in rows[-10:]]
         unknown_usd_rows = sum(
             1 for row in rows
             if not isinstance(row.get("usd"), (int, float))
             or isinstance(row.get("usd"), bool))
+        scope_reading = dict(meter.by_scope() or {})
         return {
             "tri": TRI_COMPUTED, "reason": "",
             "path": str(root_p / "data" / "usage_ledger.json"),
             "entries": len(rows),
             "spent": dict(meter.spent() or {}),
             "by_role": dict(meter.by_role() or {}),
-            "by_scope": dict(meter.by_scope() or {}),
+            "by_scope": scope_reading,
             "retry_overhead": dict(meter.retry_overhead() or {}),
             "recent": recent,
             "spent_unknown_usd_calls": unknown_usd_rows,
+            # 页面那两格（零值档不进默认视图；口径见 `_usage_scope_display`）。
+            **_usage_scope_display(scope_reading),
         }
     except Exception as exc:  # noqa: BLE001 - 读不到就是没查成，不许折成 0
         return {"tri": TRI_UNREADABLE,
@@ -6918,7 +6958,8 @@ def usage_face(root: str | Path) -> dict[str, Any]:
                 "path": str(root_p / "data" / "usage_ledger.json"),
                 "entries": None, "spent": {}, "by_role": {}, "by_scope": {},
                 "retry_overhead": {}, "recent": [],
-                "spent_unknown_usd_calls": None}
+                "spent_unknown_usd_calls": None,
+                **_usage_scope_display({}, computed=False)}
 
 
 # ====================================================================== 10 状态报告
@@ -9865,6 +9906,13 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("spent_unknown_usd_calls", "number | null"),
       ("by_role", "Record<string, UsageBucket>"),
       ("by_scope", "Record<string, UsageBucket>"),
+      # 2026-12-11 业主裁定：零值档不进默认视图。`by_scope` 仍是全量（账本契约
+      # 不许改：零值档在场才分得开"查过、没花钱"与"没有这一档"），页面读这两格：
+      # `by_scope_spent` 只有真的花过的档，`by_scope_unused` 是其余档的名字；
+      # `by_scope_spent_note` 只在"读到了、一行都没有"时非空（不是没读成）。
+      ("by_scope_spent", "Record<string, UsageBucket>"),
+      ("by_scope_unused", "string[]"),
+      ("by_scope_spent_note", "string"),
       # 收工储备线（M 自设 $1.00）：`below_reserve` 为 null 只可能是"剩余算不出来"
       # （没设过预算 / 账本读不成），不是"还剩很多"。
       ("reserve_usd", "number | null"), ("below_reserve", "boolean | null"),
@@ -9980,6 +10028,11 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("spent_unknown_usd_calls", "number | null"),
       ("by_role", "Record<string, UsageBucket>"),
       ("by_scope", "Record<string, UsageBucket>"),
+      # 与 `BudgetView` 同一份口径（同一个 `_usage_scope_display`）：零值档不进
+      # 默认视图，`by_scope` 保持全量。
+      ("by_scope_spent", "Record<string, UsageBucket>"),
+      ("by_scope_unused", "string[]"),
+      ("by_scope_spent_note", "string"),
       ("retry_overhead", "Record<string, unknown>"),
       ("recent", "Array<Record<string, unknown>>"))),
     ("StatusReportRow",

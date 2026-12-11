@@ -67,7 +67,7 @@ def _doc(*rows: dict) -> dict:
 def _raw(usage_id: str, *, idem_key: str | None = None, note: str = "测试") -> dict:
     """直接构造快照 dict；`idem_key=None` = 模拟"这一行根本没有这个键"。"""
     row = {
-        "usage_id": usage_id, "scope": "search", "role": "A", "task_id": None,
+        "usage_id": usage_id, "scope": "reason", "role": "A", "task_id": None,
         "tokens_in": 1, "tokens_out": 2, "tokens_total": 3, "usd": 0.0,
         "attempts": 1, "at": TS, "note": note,
     }
@@ -108,7 +108,7 @@ def test_charge_once_fills_the_field_and_keeps_the_note_token(store: Store):
     """正控（账本层）：`charge_once` 两层都写，且幂等语义逐字不变。"""
     meter = TokenMeter(store)
     key = marker_of("idem", "t-0009", 0)
-    charge = Charge(role="A", scope="search", tokens_in=1500, note="检索")
+    charge = Charge(role="A", scope="reason", tokens_in=1500, note="检索")
     first = meter.charge_once(charge, idem_key=key, now=TS)
     again = meter.charge_once(charge, idem_key=key, now=TS)
 
@@ -142,8 +142,8 @@ def test_charge_without_a_key_leaves_the_field_empty(store: Store):
     否则"没有幂等身份"与"有幂等身份"就分不开了。
     """
     meter = TokenMeter(store)
-    meter.charge(Charge(role="A", scope="search", tokens_in=1, note="a"), now=TS)
-    meter.charge(Charge(role="A", scope="search", tokens_in=2, note="b"), now=TS)
+    meter.charge(Charge(role="A", scope="reason", tokens_in=1, note="a"), now=TS)
+    meter.charge(Charge(role="A", scope="reason", tokens_in=2, note="b"), now=TS)
     rows = _usage_rows(store)
     assert [r["idem_key"] for r in rows] == ["", ""]
     S.validate_table("usage_ledger", _doc(*rows))
@@ -161,7 +161,7 @@ def test_negative_control_schema_rejects_the_second_row_with_the_same_key(store:
     """
     meter = TokenMeter(store)
     key = marker_of("idem", "t-0007", 0)
-    meter.charge_once(Charge(role="A", scope="search", tokens_in=1500, note="检索"),
+    meter.charge_once(Charge(role="A", scope="reason", tokens_in=1500, note="检索"),
                       idem_key=key, now=TS)
     dup = dict(_usage_rows(store)[0])
     dup["usage_id"] = "0001"
