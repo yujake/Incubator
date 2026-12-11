@@ -2452,6 +2452,16 @@ class SummonHandle:
         self._settled_at: float | None = None
         #: 落定回调（调度器把"这一项落定了"通知给 `WaveHandle`）。缺省 None。
         self.on_settle: Any = None
+        #: 后半炸了时把台账那一行写成终态的钩子（`Conductor.open_handle` 接线）。
+        #:
+        #: 为什么句柄要带这一格：`_summon_thread_main` 只拿得到句柄，拿不到
+        #: Conductor；而"兜底异常"必须有人真的写终态，否则那条 `running` 行没有任何
+        #: 自动清扫者（`_sweep_stale_top_running` 不碰子行、`reconcile_dead_rows`
+        #: 只有人工 CLI）。钩子的唯一实现是 `Conductor._fail_row_of_handle`。
+        self.on_terminal_failure: Any = None
+        #: `fail()` 那次终态写手的读数（`{"written","outcome","reason","problem"}`）。
+        #: 读侧从这里回答"它落没落成、没落成为什么"，不许折成一个布尔。
+        self.terminal_reading: dict[str, Any] = {}
 
     # ---------------------------------------------------------- 只读读数
     @property
@@ -2537,16 +2547,49 @@ class SummonHandle:
             pass
 
     def fail(self, error: BaseException) -> None:
-        """后半炸了（存储/记账那一层）。如实记下来，`result()` 时落成 failed 行。
+        """后半炸了（存储/记账那一层）：先把台账那一行写成终态，再落成 failed 结果。
 
-        改前这条异常会一路炸给 `run_waves` 的调用方 ⇒ 那一批整批丢结果
-        （列表变短或干脆没有列表）。现在它是一条 `failed` 结果：列表长度恒等
-        这条不变量因此更强了，而不是更弱。
+        ## 为什么它必须是终态写手（2026-12-11 审计 §5-1）
+
+        改前这里只把异常记在句柄上（`_settled_result()` 才把它折成 failed 结果），
+        不调 `finish`。于是任何抛到 `summon_run` 之外的异常（最典型的是
+        `_end`/`finish` 自己抛、或起线程之前那一段）都留下一条永久 `running` 子行 ——
+        子行没有自动清扫者（`_sweep_stale_top_running` 只碰无父顶趟，
+        `reconcile_dead_rows` 只有人工 CLI）。所以"兜底异常"这一支必须自己收口：
+        钩子（`on_terminal_failure`，生产里是 `Conductor._fail_row_of_handle`）
+        在 `_done` 置位之前跑，写终态与留痕都在那一步。
+
+        两条失败姿态：
+        - 没有钩子 / 钩子自己炸 ⇒ 记下 `terminal_reading` 里的原话，不抛
+          （`fail` 是兜底路径，它再抛就没人接了；留痕仍然成立，见 `terminal_reading`）；
+        - 行已经是终态（别的写者先到）⇒ 钩子按 `finish` 的幂等分支如实报
+          `written=False`，不改写别人的档。
         """
         if self._done.is_set():
             return
         self._error = error
         self._settled_at = time.monotonic()
+        hook = self.on_terminal_failure
+        if hook is None:
+            self.terminal_reading = {
+                "written": False,
+                "outcome": "",
+                "reason": "没有接终态写手（on_terminal_failure 为空）⇒ 这一行只能靠人工 reconcile",
+                "error": f"{type(error).__name__}: {error}",
+            }
+        else:
+            try:
+                got = hook(self, error)
+                self.terminal_reading = (dict(got) if isinstance(got, Mapping)
+                                         else {"written": False,
+                                               "reason": "终态写手的返回值不是读数"})
+            except Exception as exc:  # noqa: BLE001 - 兜底路径不许再抛
+                self.terminal_reading = {
+                    "written": False,
+                    "outcome": "",
+                    "reason": f"终态写手自己炸了（{type(exc).__name__}: {exc}）",
+                    "error": f"{type(error).__name__}: {error}",
+                }
         self._done.set()
         self._notify()
 
@@ -4418,9 +4461,31 @@ class Conductor:
             # 回到这里，不许被下面那句"已按同号继续"盖掉 —— 一句假读数会比不叫醒更坏。
             if isinstance(got, Mapping) and got.get("started") is False:
                 out["attempted"] = False
-                out["refused"] = True
+                # "执行侧自己拒"与"执行侧崩了"是两档：前者在返回体里带 `refused=True`
+                # 或受控 `code`，后者只有一句 reason（例如行读不到 / 改不回 running）。
+                # 读数必须分得开，否则下面"收不收 expired"就没有判据。
+                out["refused"] = bool(got.get("refused"))
                 out["code"] = str(got.get("code") or "")
-                out["reason"] = str(got.get("reason") or f"{recipient} 的执行侧没有起（没给理由）")
+                why = str(got.get("reason") or f"{recipient} 的执行侧没有起（没给理由）")
+                # ---- 收件侧自己拒 ⇒ 板项必须收成 expired（2026-12-11 审计 §5-5）----
+                #
+                # 改前只有第 ⑤' 支（`resume_refusal` 拒）会 `expire_item`（上面那一格）；
+                # 执行侧返回 `started=False` 这一支只写读数 ⇒ 板项永久 `queued`，而
+                # "名下还有未消的板项"是 `retire` / 收工门的拒因（`expire_item` 的
+                # docstring 自己写了这条）。一条投不出去的来信不许留在板上冒充待办。
+                #
+                # 只认"自己拒"（`refused=True` 或带受控 `code`）：执行侧**崩了**
+                # （行读不到 / 改不回 running，没有 refused/code）是另一档 ——
+                # 那时板项留着还有意义（下一拍/人工修好之后还能投），把它收掉是谎报。
+                if bool(got.get("refused")) or out["code"]:
+                    expired = self.expire_item(item_id, why=why, by_task_id=recipient)
+                    out["expired"] = dict(expired)
+                    out["reason"] = (
+                        f"不叫醒 {recipient}：{why}；{item_id} 收成 "
+                        f"{expired.get('state') or '（没写成）'}"
+                        f"（{expired.get('why') or ('expired' if expired.get('closed') else '没有理由读数')}）")
+                else:
+                    out["reason"] = why
                 return out
             out["started"] = True
             out["reason"] = (f"{recipient} 已按同号继续（status 由 {status} 改回 running，"
@@ -10482,6 +10547,37 @@ class Conductor:
         """
         note = f"{role}.{res.action} via {res.status}/{res.outcome}"
         spent = int(res.tokens or 0)
+        # ---- 迟到的终态：行已被别人收口（父的退场结算 / dispose），这一趟的花销
+        # 仍然要写回 `tasks.tokens/usd`（2026-12-11 审计 §5-2）。
+        #
+        # 为什么不能走下面的 `charge_once`：它按 `settle_key(task_id)` 只允许落一次账，
+        # 而"后台 loop 自己已经把每一笔调用记进账本"是常态（`llmseam`）；
+        # 这里再按调用方声明值记一次就是双记。正确做法是按差额补：
+        # 账本里没有的那部分（确定性后端直接返回的 tokens/usd）才补一笔，
+        # 然后把账本累计值抄回 tasks —— 与 `_charge_and_settle` 的构造性等式同源。
+        if bool(getattr(res, "_late_terminal", False)) and res.task_id:
+            declared_tokens = int(getattr(res, "_declared_tokens", 0) or 0)
+            declared_usd = float(getattr(res, "_declared_usd", 0.0) or 0.0)
+            try:
+                ledger_tokens = int(self.meter.tokens_for(res.task_id))
+                ledger_usd = float(self.meter.usd_for(res.task_id))
+                extra_tokens = max(0, declared_tokens - ledger_tokens)
+                extra_usd = max(0.0, declared_usd - ledger_usd)
+                if extra_tokens or extra_usd > 0.0:
+                    self.meter.charge(Charge(
+                        role=role if role in (*S.ROLES, S.CONDUCTOR_ROLE) else S.CONDUCTOR_ROLE,
+                        scope="summon", tokens_out=extra_tokens, usd=extra_usd,
+                        task_id=res.task_id,
+                        note=f"{note}（迟到的终态：行已由别人收口，按差额补账）"))
+                res.tokens = int(self.meter.tokens_for(res.task_id))
+                res.usd = float(self.meter.usd_for(res.task_id))
+                self._set_usage(res.task_id, res.tokens, res.usd,
+                                trace=f"late-settle:{res.status}/{res.outcome}")
+            except Exception as e:  # noqa: BLE001 - 与下面同一条：不许翻转一次已完成的召唤
+                self._log(f"迟到终态的花销写回失败（{res.task_id}）："
+                          f"{type(e).__name__}: {e}", task_id=res.task_id,
+                          tokens=declared_tokens)
+            return res
         try:
             # 恰好记一次。`finish()` 是幂等的（终态先到先得）：若这一行
             # 在本次 `finish` 之前已经是终态（另一个写者赢了），那么
@@ -10588,7 +10684,7 @@ class Conductor:
     def summon(
         self,
         role: str,
-        action: str,
+        action: str = "",
         params: Mapping[str, Any] | None = None,
         *,
         by: str = S.CONDUCTOR_ROLE,
@@ -10608,7 +10704,18 @@ class Conductor:
         `tests/test_summon_is_preemptible.py` 的 e 条（结果集/顺序/refusal 一致）
         就是靠这条构造性等式。
 
+        ## `action` 的缺省值（2026-12-11，业主口径「父派子只交代任务」）
+
+        `action` 现在有缺省值 `""`，调用方可以**完全不传它**：`deliver.dispatch_work_items`
+        就是这么派活的 —— `summon(role, params={"task": …})`，只交代任务，不点名动作、
+        不拼动作参数。`action=""` 是"由接活的人自己定动作"的缺省档，不是留给谁填的空格
+        （模型面的 `conductor.summon` 早就没有 `action` 形参了）。
+        显式给动作的老调用点（`pipeline` / `scheduler` / `agent_loop._do_summon` 等）
+        逐字不变。
+
         参数说明在 `summon_begin`（唯一的一份）。
+
+        FC-27：业主已批准（"父派子只交代任务"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
         """
         # ---- R9FIX-D3：单件派活也要扫一次待认领队列 -------------------------
         #
@@ -10686,9 +10793,57 @@ class Conductor:
         """
         handle = SummonHandle(start=start)
         handle.on_settle = on_settle
+        # 兜底异常的真终态写手：`SummonHandle.fail` 只在这里拿到 Conductor
+        # （`_summon_thread_main` / scheduler 的工作线程都只拿得到句柄）。
+        handle.on_terminal_failure = self._fail_row_of_handle
         if start.refusal is not None:
             handle.settle(start.refusal)
         return handle
+
+    def _fail_row_of_handle(self, handle: "SummonHandle",
+                            error: BaseException) -> dict[str, Any]:
+        """把"后半炸了"的那条 `running` 行写成 failed 终态（`SummonHandle.fail` 的钩子）。
+
+        返回逐项读数：`written` / `outcome` / `reason` / `problem` / `tokens` / `usd`。
+        - `written=True`：这一笔真的写下 failed（不是幂等命中别人的终态）；
+        - `written=False` + `reason`：行已经是终态（别人的档，不改写）或没有台账号；
+        - `problem`：写终态自己炸了的原话（此时行仍是 running，读数不许说"已收口"）。
+
+        花销从账本抄回（与 `_write_children_cut_off` 同一条纪律）：写 0 而账本有数
+        会让 `verify_all` 报 `usage_task_total_mismatch`。抄不到就记 0 并留 problem。
+        """
+        tid = str(getattr(handle, "task_id", "") or "")
+        out: dict[str, Any] = {"written": False, "outcome": "", "reason": "",
+                               "problem": "", "tokens": 0, "usd": 0.0}
+        if not tid:
+            out["reason"] = "没有台账号 ⇒ 没有可写的行（前半就没落行）"
+            return out
+        try:
+            out["tokens"] = int(self.meter.tokens_for(tid))
+            out["usd"] = float(self.meter.usd_for(tid))
+        except Exception as exc:  # noqa: BLE001 —— 抄账是旁路，不许带走终态
+            out["problem"] = f"花销没抄回来（{type(exc).__name__}: {exc}）⇒ 这一行记 0"
+        text = f"{type(error).__name__}: {error}"
+        try:
+            res = self.finish(tid, status="failed", outcome="failed", error=text,
+                              detail=(f"派活后半炸了（{text}）；这条终态由句柄的兜底写手"
+                                      "补写 —— 改前它会留成永久 running"),
+                              tokens=out["tokens"], usd=out["usd"])
+        except Exception as exc:  # noqa: BLE001 —— 抛出去就没人接了，留 problem
+            out["problem"] = (f"写终态自己炸了（{type(exc).__name__}: {exc}）"
+                              f"⇒ {tid} 仍是 running，需要人工 reconcile")
+            self._log(out["problem"], task_id=tid)
+            return out
+        out["outcome"] = str(getattr(res, "outcome", None) or "")
+        written = (str(getattr(res, "status", "") or "") == "failed"
+                   and out["outcome"] == "failed")
+        out["written"] = written
+        if not written:
+            out["reason"] = (f"这一行已是 {getattr(res, 'status', '') or '?'}/"
+                             f"{out['outcome'] or '无 outcome'}（别人的终态，不改写）")
+        else:
+            self._log(f"兜底写终态：{tid} 落 failed（{text}）", task_id=tid)
+        return out
 
     def start_summon(self, start: "SummonStart", *, on_settle: Any = None,
                      run: Any = None) -> "SummonHandle":
@@ -10728,7 +10883,28 @@ class Conductor:
             args=(handle, ctx, run or self.summon_run),
             name=f"agentflow-summon-{start.task_id or 'x'}", daemon=True)
         handle.attach(th)
-        th.start()
+        # ---- 起线程也要有保护伞（2026-12-11 审计 §5-1 硬断点）--------------
+        #
+        # `running` 行已在 [5] 落盘、`self._running` 里已放进这个 tid；`Thread.start()`
+        # 抛（线程资源耗尽）时改前没有任何分支收尾：行永久 running，并发占位永久
+        # 不归还（`discard` 只在 `summon_run` 的 finally 里）。这里按"派活失败"收口：
+        # 句柄的兜底写手把行写成 failed，然后无论成败都把占位还回去（finally），
+        # 最后留一条日志。异常不向上抛 —— 派活这一半已经发生（有号、有行），
+        # 把它折成"没派出去"会让调用方去查一条不存在的行；折成"成功"更糟。
+        try:
+            th.start()
+        except BaseException as exc:  # noqa: BLE001 —— 见上：这里必须兜住
+            try:
+                handle.fail(exc)
+                handle.terminal_reading = dict(
+                    handle.terminal_reading, start_failed=True,
+                    start_error=f"{type(exc).__name__}: {exc}")
+            finally:
+                with self._lock:
+                    if start.task_id:
+                        self._running.discard(start.task_id)
+            self._log(f"起线程失败（{type(exc).__name__}: {exc}）⇒ 行按 failed 收口、"
+                      f"并发占位已归还", task_id=start.task_id)
         return handle
 
     def summon_begin(
@@ -11565,8 +11741,16 @@ class Conductor:
                 raise ValueError(f"finish 的任务 {task_id!r} 不在 tasks 表里（没有 start 就没有 end）")
             if row.get("status") in TERMINAL_STATUSES:
                 # ---- 幂等分支：什么都不做（连事件都不追加）
+                #
+                # 但"这一趟迟到的花销"必须能交给记账那一侧（2026-12-11 审计 §5-2）：
+                # 父的退场结算先把行写成 `cut_off_by_parent`，子线程随后才跑完；
+                # 它的 `_end_from_payload` 走到这里时，调用方声明的 tokens/usd 不许
+                # 被静默丢掉 —— 否则 `_charge_and_settle` 只看到台账里的旧值/0，
+                # 这一趟真实花掉的钱就永远写不回 `tasks.tokens`。这里只把"声明的
+                # 那一份"挂在返回对象的两个私有属性上（不进 `to_dict()`、不进 schema），
+                # 由 `_charge_and_settle` 的"迟到终态"分支按差额处理。
                 existing = dict(row)
-                return SummonResult(
+                late = SummonResult(
                     task_id=task_id, role=str(existing.get("role") or ""),
                     action=str(existing.get("action") or ""),
                     status=str(existing.get("status")), outcome=existing.get("outcome"),
@@ -11576,6 +11760,10 @@ class Conductor:
                     tokens=int(existing.get("tokens") or 0), usd=float(existing.get("usd") or 0.0),
                     depth=int(existing.get("depth") or 1),
                 )
+                late._late_terminal = True
+                late._declared_tokens = int(tokens or 0)
+                late._declared_usd = float(usd or 0.0)
+                return late
             if not row.get("started_at"):
                 row["started_at"] = ended
             row["status"] = status
@@ -12614,20 +12802,151 @@ from .specs.m import SPEC  # noqa: E402,F401
 # ---------------------------------------------------------------- S-02 的读数
 
 
-#: `uncalled_actions_reading` 的口径（2026-10-02 主控现场更正，逐字的意思）：
-#: 它数的是 `store.rows("tasks")` —— tasks 台账的落盘行，而不是全量召唤流水。
-#: 权威读数是 `sessions/*.jsonl` 里的 `events`（重放能重建 tasks）。实测：某个工作区的
-#: `tasks.json` 只有 2 行，而同目录的 `events.jsonl` 有 1161 行 ⇒ 两个口径的数
-#: 差得很远，谁也不是"数据缩水"。所以这条读数把自己的口径印在返回里：
-#: 凡"数召唤行数"的读数都必须自带口径，跨口径比大小是错的那种用法。
+#: `uncalled_actions_reading` 的口径（2026-10-02 主控现场更正；2026-12-11 补第二处来源）：
+#: 它数两处 —— ① `store.rows("tasks")` 里 `action` 非空的落盘行（老台账）；② `sessions/*.jsonl`
+#: 里 `agent_step` 的实际工具调用（`own.<动作>` 与同名的工具）。权威读数是 events 重放
+#: （重放能重建 tasks）。实测：某个工作区的 `tasks.json` 只有 2 行，而同目录的
+#: `events.jsonl` 有 1161 行 ⇒ 两个口径的数差得很远，谁也不是"数据缩水"。所以这条读数
+#: 把自己的口径印在返回里：凡"数召唤行数"的读数都必须自带口径，跨口径比大小是错的那种用法。
+#:
+#: 为什么要第二处（审计 `temp/audit-de/REPORT.md` §1.4）：M 的派活工具今天恒写
+#: `action=""`（`tools/conductor_tools.py` 的 `conductor.summon`：动作不填，点哪个动作由
+#: 被派者自己定），于是"`tasks.action`"这一处对 `own.*` 结构性失明 —— D 的 14 条动作哪怕
+#: 每一趟都真的调过，在这张读数里也是"没被召唤过"（假零）。现在的判据是"这一趟实际调了
+#: 哪些 `own.*` / 哪些同名工具"，`action` 空不再等于"没被召唤"。
 _UNCALLED_ACTIONS_CALIBER = (
-    "按 store.rows(\"tasks\") 数（tasks 台账的落盘行，可能只是缓存/最近一次落盘）；"
+    "两处现算：① store.rows(\"tasks\") 里 action 非空的行（老台账；今天 M 的派活恒写 "
+    "action=\"\"）；② sessions/*.jsonl 里 agent_step 的实际工具调用（own.<动作> / 同名工具）。"
     "权威读数是 sessions/*.jsonl 的 events 重放 —— 两个口径的数不许互相比"
 )
 
 
+def _step_tool_name(event: Mapping[str, Any]) -> str:
+    """一步 `agent_step` 实际调的工具名（规范名优先，退回模型写下的原名）。
+
+    两个落点都要读，因为它们是同一件事的两个阶段：`_do_tool` 把短名 / 广告名映成规范名
+    之后写进结果的 `tool` 那一格（`{"tool": name, ...}`），而事件里留着的 `payload`
+    是模型原样写下的那一份（可能是 `write_report` 这种短名）。只读 payload 会把短名
+    当成"不是这个动作"；只读 result 会在老事件（没有 `tool` 那一格）上读空。
+    """
+    result = event.get("result")
+    if isinstance(result, Mapping):
+        got = str(result.get("tool") or "")
+        if got:
+            return got
+    payload = event.get("payload")
+    if isinstance(payload, Mapping):
+        return str(payload.get("name") or "")
+    return ""
+
+
+def _is_top_level_action_refusal(event: Mapping[str, Any]) -> bool:
+    """这一步是不是"顶层叫了本角色的动作、被受控拒"（`action_needs_a_summoned_child`）。
+
+    `refused` 不许算成"调过"：那道拒发生在 handler 之前，这个动作一次都没跑。
+    把它算进来，读数就会用"提出过"冒充"做过"（假绿），而它恰恰是这张读数要防的方向。
+    """
+    from . import capabilities as _C
+
+    kind = str(_C.TOP_LEVEL_ACTION_REFUSAL_KIND or "")
+    if not kind:
+        return False
+    result = event.get("result")
+    if not isinstance(result, Mapping):
+        return False
+    if str(result.get("kind") or "") == kind:
+        return True
+    meta = result.get("meta")
+    return isinstance(meta, Mapping) and str(meta.get("kind") or "") == kind
+
+
+def _declared_and_tool_map() -> tuple[set[tuple[str, str]], dict[str, set[tuple[str, str]]]]:
+    """声明面与它的反面索引：`(role, action)` 全集 + `工具名 -> 哪些 (role, action)`。
+
+    反面索引只收「同名工具」（`capabilities.matching_tool_name`，与 `own_action_exit`
+    同一份判据）：例如 `A.walk_citations` ↔ `search.walk_citations`、
+    `E.run_experiment` ↔ `verify.run_experiment`。没有同名工具的动作（D 的 14 条里
+    12 条）只可能经 `own.*` 被调，所以它们只从 `own.<动作>` 那一支进来。
+    """
+    from . import capabilities as _C
+
+    table = dict(getattr(_C, "CAPABILITIES", None) or {})
+    declared: set[tuple[str, str]] = set()
+    by_tool: dict[str, set[tuple[str, str]]] = {}
+    for role, specs in table.items():
+        for spec in specs:
+            action = str(getattr(spec, "action", "") or "")
+            if not action:
+                continue
+            pair = (str(role), action)
+            declared.add(pair)
+            tool = _C.matching_tool_name(spec)
+            if tool:
+                by_tool.setdefault(str(tool), set()).add(pair)
+    return declared, by_tool
+
+
+def _actions_called_in_sessions(
+    root: Any, declared: set[tuple[str, str]],
+    by_tool: Mapping[str, set[tuple[str, str]]],
+) -> tuple[set[tuple[str, str]], set[tuple[str, str]], dict[str, Any]]:
+    """从会话事件里现算"哪些动作真的被调过"：返回 `(调过, 只被拒过, 读数)`。
+
+    - `own.<动作>`：被 M 派活的子代理那一趟注入的工具（`agent_loop._own_actions_to_expose`），
+      调通与否都算"做过"（handler 跑了）；
+    - 同名工具：工具面上的那一件（`by_tool` 的反面索引，按事件的 `role` 收窄）；
+    - `{角色}.{动作}` 这种规范名只出现在「顶层受控拒」的结果里（
+      `_top_level_own_action_refusal`）⇒ 进"只被拒过"，不算"调过"。
+
+    三态：会话读不出来 ⇒ 读数 `checked=False` + `reason`（这一半没查成），调用方据此
+    把整条读数记成"没读成"，不许把没读到折成"全都没调过"。
+    """
+    from . import sessions as _SESS
+
+    events, reading = _SESS.read_all_sessions(root)
+    called: set[tuple[str, str]] = set()
+    refused: set[tuple[str, str]] = set()
+    steps = 0
+    for event in events:
+        if str(event.get("kind") or "") != "agent_step":
+            continue
+        if str(event.get("shape") or "") != "tool":
+            continue
+        role = str(event.get("role") or "")
+        name = _step_tool_name(event)
+        if not role or not name:
+            continue
+        steps += 1
+        hit: set[tuple[str, str]] = set()
+        if name.startswith("own."):
+            pair = (role, name[len("own."):])
+            if pair in declared:
+                hit.add(pair)
+        elif name.startswith(f"{role}."):
+            pair = (role, name.split(".", 1)[1])
+            if pair in declared and _is_top_level_action_refusal(event):
+                hit.add(pair)
+        else:
+            hit |= {pair for pair in by_tool.get(name, ()) if pair[0] == role}
+        if not hit:
+            continue
+        if _is_top_level_action_refusal(event):
+            refused |= hit
+        else:
+            called |= hit
+    return called, refused, {
+        "checked": bool(reading.get("checked")),
+        "reason": str(reading.get("reason") or ""),
+        "files": int(reading.get("files") or 0),
+        "records": int(reading.get("records") or 0),
+        "bad_lines": int(reading.get("bad_lines") or 0),
+        "unreadable_files": list(reading.get("unreadable_files") or ()),
+        "steps": steps,
+    }
+
+
 def uncalled_actions_reading(store: Any) -> dict:
-    """S-02 的读数：声明了、但一条召唤行都没有的动作（只读，不加闸门）。
+    """S-02 的读数：声明了、但一次都没真的调过的动作（只读，不加闸门）。
 
     ## 它回答的那个问题（`44 S-02`）：D 的五个核心动作（`assess`/`submit_gaps`/`adjudicate`/`trace_question`/
     `trace_l3`）都在声明表里、各有 handler，而真机 4127 行 `tasks` 里一次都没被召唤过。"声明了但没人召唤过"这件事
@@ -12635,12 +12954,16 @@ def uncalled_actions_reading(store: Any) -> dict:
     `by_action` —— 于是真机 0 次调用只能在临时探针里看见。这是一条纯读数：它服务的是 #1（无意义/重复的委托）的
     可见性，不是判决 —— "该不该派这个动作"归秘书（`J-37`/`J-40`：切勿全写死成机器判据），所以这里不接 handler、
     不进工具面、不加任何闸门。
-    ## 口径（2026-10-02 主控现场更正）：数的是 `store.rows("tasks")`（台账的落盘行），不是全量召唤流水；权威读数
-    是 `sessions/*.jsonl` 里的 `events` 重放。返回里的 `caliber` 逐字写这件事 —— 跨口径比大小是错的用法（实测
-    某个工作区 `tasks.json` 2 行、同目录 `events.jsonl` 1161 行，两者谁也不是"数据缩水"）。
-    ## 三态：`checked=True`（声明表与 `tasks` 都读到了，`uncalled` 是做差的结果）；`checked=False` + `reason`
-    （读不到 ⇒ 不许折成"全都没被调用"—— 那是一个很强的结论，只有真读到两边才配下）。`called` 是"至少有一条召唤
-    行"的那个集合（`refused` 也算 —— 它是一次真的提出过的召唤）；`declared_total` / `called_total` 给分母。
+    ## 口径（2026-12-11）：两处现算 —— `tasks` 里 `action` 非空的行，加上会话事件里
+    `agent_step` 的实际工具调用（`own.<动作>` 与同名工具）。为什么必须有第二处：M 的派活
+    今天恒写 `action=""`（动作由被派者自己选）⇒ 只数 `tasks.action` 会把"真的调过"读成
+    "没被召唤过"（假零）。权威读数是 `sessions/*.jsonl` 的 events 重放；返回里的 `caliber`
+    逐字写这件事 —— 跨口径比大小是错的用法。
+    ## 三态：`checked=True`（声明表、`tasks` 与会话事件都读到了，`uncalled` 是做差的结果）；
+    `checked=False` + `reason`（任一处读不到 ⇒ 不许折成"全都没被调用" —— 那是一个很强的
+    结论，只有三边都真读到才配下）。`refused` 单列"顶层提出过但被受控拒"的动作：
+    它不算调过（handler 一次都没跑），但也不是"没人想过"。`declared_total` / `called_total`
+    给分母与分子，`uncalled` 是两者的差。
     """
     try:
         rows = list(store.rows("tasks"))
@@ -12649,18 +12972,41 @@ def uncalled_actions_reading(store: Any) -> dict:
                 "uncalled": [], "declared_total": 0, "called_total": 0,
                 "caliber": _UNCALLED_ACTIONS_CALIBER}
     try:
-        from . import capabilities as _C
-
-        table = dict(getattr(_C, "CAPABILITIES", None) or {})
+        declared, by_tool = _declared_and_tool_map()
     except Exception as exc:  # noqa: BLE001 - 同上
         return {"checked": False, "reason": f"声明表读不出来：{type(exc).__name__}: {exc}",
                 "uncalled": [], "declared_total": 0, "called_total": 0,
                 "caliber": _UNCALLED_ACTIONS_CALIBER}
-    declared = {(str(role), str(getattr(spec, "action", "") or ""))
-                for role, specs in table.items() for spec in specs}
-    declared.discard(("", ""))
-    called = {(str(r.get("role") or ""), str(r.get("action") or "")) for r in rows}
+    called = {(str(r.get("role") or ""), str(r.get("action") or ""))
+              for r in rows if str(r.get("action") or "")}
+    called.discard(("", ""))
+    tasks_called = set(called)
+    root = getattr(store, "root", None)
+    if root is None:
+        return {"checked": False,
+                "reason": "读不到工作区根（store.root 不在）⇒ 会话事件那一半没查成；"
+                          f"tasks 那一半读到 {len(rows)} 行",
+                "uncalled": [], "declared_total": 0, "called_total": 0,
+                "caliber": _UNCALLED_ACTIONS_CALIBER}
+    try:
+        from_sessions, refused, events_reading = _actions_called_in_sessions(
+            root, declared, by_tool)
+    except Exception as exc:  # noqa: BLE001 - 会话读失败也是"没查成"
+        return {"checked": False,
+                "reason": (f"会话事件读不出来：{type(exc).__name__}: {exc} ⇒ own.* 那一半"
+                           f"没查成；tasks 那一半读到 {len(rows)} 行"),
+                "uncalled": [], "declared_total": 0, "called_total": 0,
+                "caliber": _UNCALLED_ACTIONS_CALIBER}
+    if not events_reading["checked"]:
+        return {"checked": False,
+                "reason": (f"会话事件没读成（{events_reading['reason'] or '没有可读的会话'}）"
+                           f" ⇒ own.* 与同名工具那一半没查成；tasks 那一半读到 {len(rows)} 行"),
+                "uncalled": [], "declared_total": 0, "called_total": 0,
+                "tasks_rows": len(rows), "sessions": events_reading,
+                "caliber": _UNCALLED_ACTIONS_CALIBER}
+    called |= from_sessions
     uncalled = sorted(p for p in declared - called if p[1])
+    refused_only = sorted(p for p in (refused - called) if p[1])
     return {
         "checked": True,
         "reason": "",
@@ -12669,6 +13015,14 @@ def uncalled_actions_reading(store: Any) -> dict:
         "count": len(uncalled),
         "declared_total": len(declared),
         "called_total": len(declared & called),
-        "note": ("这条读数只回答\"声明了但没被召唤过\"：为什么没人派、该不该派，"
+        # 两个来源分开点名：只数 `tasks` 的调用（老台账）与从会话事件里现算的调用。
+        "called": {
+            "tasks": len(declared & tasks_called),
+            "sessions": len(declared & from_sessions),
+        },
+        "refused": [{"role": role, "action": action} for role, action in refused_only],
+        "tasks_rows": len(rows),
+        "sessions": events_reading,
+        "note": ("这条读数只回答\"声明了但没被真的调过\"：为什么没人派、该不该派，"
                  "归秘书判断（`J-37`）；本读数不构成任何门的通过条件。"),
     }
