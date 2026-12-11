@@ -12,7 +12,7 @@
 | `ARTIFACTS.kind`（B2d） | `artifacts_face()` 的 `kind_states` / `unknown_kinds` / `kind_flag_mismatch` 与逐行 `kind_state` | `Artifacts.tsx` 的 `kindBadge`（三档三色）+ `kindStatesNote` |
 | `sign_reading` 的 `sign_does_not_back_the_row`（RECONFIX2） | `package_face()` 的 `proofs.vsign.sign_does_not_back_row`（只数不判） | `Acceptance.tsx` 的黄色徽标那一行 |
 | 种子 / 书架（SEEDFIX） | `library_face()` 的 `data.seed`（`reference/` + `library_unregistered`） | `Artifacts.tsx` 的 `seedLine` |
-| 库表档案（DATAHYGIENE） | `machine_face()` 的 `tables`（`retired` / `not_enabled`） | `Machine.tsx` 的「库表档案（已退役 / 未启用）」卡 |
+| 库表档案（DATAHYGIENE） | `machine_face()` 的 `tables`（`retired` / `not_enabled`） | `TableArchive.tsx` 的「开发者 / 诊断」折叠区（默认收起，点了才渲染正文） |
 | 停滞落痕（NAMEFIX-B1） | `conductor.step_beats` 读 `out/steps/<号>.jsonl` 的最后一行 | `rosterTree.ts` 的悬停写明 `.jsonl` 轨迹 |
 
 ## 负控
@@ -38,6 +38,7 @@ TYPES = UI / "types.ts"
 ARTIFACTS_TSX = UI / "pages" / "Artifacts.tsx"
 ACCEPTANCE_TSX = UI / "pages" / "Acceptance.tsx"
 MACHINE_TSX = UI / "pages" / "Machine.tsx"
+TABLE_ARCHIVE_TSX = UI / "components" / "TableArchive.tsx"
 ROSTER_TREE = UI / "rosterTree.ts"
 HELP_TSX = UI / "pages" / "Help.tsx"
 
@@ -187,25 +188,31 @@ def test_table_archive_names_retired_and_not_enabled() -> None:
             assert row["producers"] and row["consumers"], row
             assert row["evidence"], row
 
-    page = _text(MACHINE_TSX)
+    page = _text(TABLE_ARCHIVE_TSX)
     for token in ("库表档案", "已退役", "未启用（0 行 ≠ 做完了）", "badge-na",
                   "badge-pending"):
-        assert token in page, f"本机页没写 {token}"
+        assert token in page, f"库表登记面没写 {token}"
+    # 默认不进用户视图（2026-12-11 业主「这种不用显示」）：页面把读数交给折叠区，
+    # 折叠区默认收起、正文只在 open 时渲染 —— 行为那一侧由
+    # `test_webui_table_archive_is_hidden_by_default.py` 取样。
+    machine = _text(MACHINE_TSX)
+    assert "<TableArchivePanel" in machine, "本机页没有挂库表档案折叠区"
+    assert "view={m.tables}" in machine, "本机页没有把 tables 交给折叠区"
     # 负控：把"未启用"那一档的颜色改成灰色 ⇒ 判据必须报出来（两档不同色）。
     broken = page.replace('kind="badge-pending"', 'kind="badge-na"')
-    assert broken != page, "夹具前提：本机页里有黄色徽标"
+    assert broken != page, "夹具前提：登记面里有黄色徽标"
     assert 'kind="badge-pending"' not in broken
     # 页面判据直接看这一段：改坏之后"未启用"那一格的颜色与"已退役"混同。
-    assert not _machine_page_problems(page), _machine_page_problems(page)
-    assert _machine_page_problems(broken), "把未启用的黄色改成灰色，判据却一声不吭"
+    assert not _archive_page_problems(page), _archive_page_problems(page)
+    assert _archive_page_problems(broken), "把未启用的黄色改成灰色，判据却一声不吭"
 
 
-def _machine_page_problems(page: str) -> list[str]:
-    """本机页的库表档案卡：两档标题 + 两色徽标 + 读的是 `m.tables`。"""
+def _archive_page_problems(page: str) -> list[str]:
+    """库表登记面：两档标题 + 两色徽标 + 读的是 `view.retired` / `view.not_enabled`。"""
     problems: list[str] = []
-    for token in ("库表档案", "m.tables.retired", "m.tables.not_enabled"):
+    for token in ("库表档案", "view.retired", "view.not_enabled"):
         if token not in page:
-            problems.append(f"Machine.tsx 没写 {token}")
+            problems.append(f"TableArchive.tsx 没写 {token}")
     if 'kind="badge-na"' not in page:
         problems.append("已退役那一档没有灰色徽标")
     if 'kind="badge-pending"' not in page:
