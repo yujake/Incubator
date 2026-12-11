@@ -284,6 +284,12 @@ UNCHECKED_TYPES: dict[str, str] = {
                  "⇒ `web-actions.jsonl` 不在夹具里、`rows[]` 是空数组；形状以写侧"
                  "`webui/audit.record_action` 造的那一行（十个键）为准",
     "ConjectureRow": "夹具没有造 conjectures 行 ⇒ 以 `schema.Conjecture` 为准",
+    # 2026-12-11（C-4）：C 的分析报告行。夹具（`tests/conftest.py` 的 artifacts 样例）
+    # 不跑 C、也没有 `analysis_reports` 行 ⇒ 这一格没有可对账的现场读数。行一级的
+    # 正控不在契约 C 条里，在 `tests/test_c_analysis_reports_reach_the_evidence_face.py`
+    # 的 b（真 `persist()` 一行，再读证据面，逐键比这里的声明）。
+    "AnalysisReportRow": "夹具不跑 C 的分析动作（没有 `analysis_reports` 行）⇒ "
+                         "以 `agent_c._support.AnalysisReport.persist()` 落的那一行为准",
     "ExperimentRow": "夹具没有造 experiments 行 ⇒ 以 `schema.Experiment` 为准",
     "UsageRow": "夹具没有造 usage_ledger 行（真机 p9b/data/usage_ledger.json 有 37 行，"
                 "但那是运行数据面、不入库）",
@@ -1420,6 +1426,15 @@ _EVIDENCE_TABLES: tuple[tuple[str, str, str], ...] = (
     # 与上面四张表同一条口径：读的是同一处 `store.rows("documents")`，
     # 计数就是这份列表的长度（页面不另算一遍）。
     ("documents", "documents", "store.rows(\"documents\")"),
+    # 2026-12-11（`temp/audit-mabc/REPORT.md` §4.4 的 C-4）：C 的主产出
+    # `analysis_reports` 此前在网页端一栏都没有 —— 每个 ok 的分析动作都会
+    # `persist()` 写一行（`agent_c/core.py` 的 `_report` → `agent_c/_support.py` 的
+    # `AnalysisReport.persist`），而页面上只能从「产物」那一面看到
+    # `ARTIFACTS.jsonl` 里的文件名，看不到报告身份（`report_id` / `kind` /
+    # `summary`）。这一栏与「产物」那一面分工不同：那一面读的是文件行，这一面读的是
+    # 台账行 —— 报告落进表里而稿没落盘（或反过来）正是它要分得开的两件事。
+    # 读法仍是同一处 `store.rows("analysis_reports")`，不另写一份投影。
+    ("analysis_reports", "analysis_reports", "store.rows(\"analysis_reports\")"),
 )
 
 #: 会被逐行注解的栏（遍历顺序）：`_EVIDENCE_TABLES` 里除 `documents` 之外的五栏，再加两栏
@@ -3012,6 +3027,14 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "axis", "line", "verbatim_quote", "maths", "line_unavailable_reason",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
+    # C 的分析报告登记行（2026-12-11）：面板要的是「哪一份、哪一类、说了什么、
+    # 落在哪份稿上、谁产出、什么时候」。`payload` / `params` 是给 D 的机读形状
+    # （可能很大），compact 档省掉，`?full=1` 照旧给全 —— 省了它们会出现在
+    # `rows_omitted` 里（"省了"不是"没有"）。
+    "analysis_reports": (
+        "report_id", "kind", "request", "summary", "markdown_path",
+        "created_at", "created_by",
+    ),
     "verifications": (
         "verification_id", "statement_id", "stmt_id", "verifier", "verdict",
         "defect_step", "quote", "unresolved_errors", "proof_chars", "round",
@@ -3338,7 +3361,7 @@ def evidence_chain(root: str | Path, store: Any = None, *,
 #: 证据面会被 `?limit=` / `?offset=` 切的那几栏（行级；`store_problems` 不在其中）。
 _EVIDENCE_PAGE_COLUMNS: tuple[str, ...] = (
     "statements", "conjectures", "experiments", "documents", "review_findings",
-    "relations", "verifications", "secretary",
+    "relations", "verifications", "secretary", "analysis_reports",
 )
 
 
@@ -9523,7 +9546,7 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("unbacked", "number | null"), ("ledger_present", "boolean"),
       ("ledger_path", "string"), ("why", "string"))),
     ("EvidenceView",
-     "evidence_chain() —— 证据链八栏（各栏另带 `<栏>_tri`）",
+     "evidence_chain() —— 证据链九栏（各栏另带 `<栏>_tri`）",
      (("tri", "Tri"), ("reason", "string"), ("store_problems", "string[]"),
       ("statements", "StatementRow[]"), ("statements_tri", "Tri"),
       ("conjectures", "ConjectureRow[]"), ("conjectures_tri", "Tri"),
@@ -9533,6 +9556,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("relations", "RelationRow[]"), ("relations_tri", "Tri"),
       ("verifications", "VerificationRow[]"), ("verifications_tri", "Tri"),
       ("secretary", "SecretaryDecision[]"), ("secretary_tri", "Tri"),
+      # 2026-12-11（审计 `temp/audit-mabc/REPORT.md` §4.4 的 C-4）：C 的主产出
+      # `analysis_reports` 此前不在证据面上 —— 报告身份只有 CLI `table.list` /
+      # 收工门 / 磁盘 JSON 读得到，网页只能从「产物」看到文件名。
+      ("analysis_reports", "AnalysisReportRow[]"), ("analysis_reports_tri", "Tri"),
       # 分页四格（AUDIT F12：真机 2.1 MB 一进来就卡）。「恒在」（`limit=0` 也写），
       # 于是页面不必猜"这一份是全量还是摘要"：`rows_mode="full"` ⇒ `rows_total` 与
       # 各栏 `length` 相等；`"page"` ⇒ `rows_total[栏]` 才是真实总行数。
@@ -9878,6 +9905,26 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      (("tri", "Tri"), ("reason", "string"), ("sid", "string"),
       ("lines", "ChatLine[]"), ("total", "number"), ("shown", "number"),
       ("clipped", "boolean"), ("sessions", "ChatSession[]"))),
+    ("AnalysisReportRow",
+     "store.rows(\"analysis_reports\")（夹具不造这一行 ⇒ 形状以 "
+     "`agent_c._support.AnalysisReport.persist()` 落盘的那一行为准；行一级的正控见 "
+     "`tests/test_c_analysis_reports_reach_the_evidence_face.py`）",
+     (("report_id", "string"), ("kind", "string"), ("request", "string"),
+      # `params` / `payload` 是给 D 的机读形状（`schema.AnalysisReport` 的 dict 两格），
+      # 后端原样给 ⇒ 类型也必须原样声明（不许写成 `unknown`：紧凑档省掉它们之后，
+      # `?full=1` 这一段就是页面唯一能读全的地方）。
+      ("params", "Record<string, unknown>"),
+      ("payload", "Record<string, unknown>"),
+      ("summary", "string"),
+      # `markdown_path` 在 `schema.AnalysisReport` 里是 `str | None`（旧盘的行可能没有
+      # 这一格）⇒ 可空。读侧不替它编一个路径。
+      ("markdown_path", "string | null"),
+      ("created_at", "string"), ("created_by", "string"),
+      # `_status_readings` 给证据面每一行无条件补的三格（这张表没有 `status` 列 ⇒
+      # `status_word` 是空串，`lifecycle_*` 是"这一张表没有三态入口"的那一档）。
+      # 声明它们是因为后端真的会带：只给码不给词会让页面读成"没读到"。
+      ("status_word", "string"), ("lifecycle_state", "string"),
+      ("lifecycle_checked", "boolean | null"))),
     ("DocumentRow",
      "store.rows(\"documents\")（夹具有 0 行 ⇒ 权威来源是 `schema.Document` 的"
      "dataclass；2026-11-14 补这一栏，网页端此前只有命令行读得到稿件台账）",

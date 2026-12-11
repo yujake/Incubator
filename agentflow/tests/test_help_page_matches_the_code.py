@@ -247,6 +247,9 @@ _EVIDENCE_COLUMN_NAMES: dict[str, str] = {
     "relations": "引文回验",
     "verifications": "证明级验证",
     "secretary": "秘书决策",
+    # 2026-12-11（C-4）：C 的主产出 `analysis_reports` 接进了证据面（第九栏），
+    # 页面上的卡片挂在最后一张。
+    "analysis_reports": "分析报告",
 }
 
 _EVIDENCE_ROW = re.compile(r'page:\s*"证据链[^"]*".*?answers:\s*(.*?)\n\s*\},', re.S)
@@ -491,7 +494,7 @@ class Claim:
 
     `count` 收的是"读到的整份 Help 源码"（前端结构类读数需要它），后端读数忽略这个参数。
     `pin` 是这一段里"归这一条管"的那个数字（一段里有两个数目时必须给，例如
-    "八栏各带自己的三态"同时说了八栏与三态，两条断言各认领一个）。
+    "九栏各带自己的三态"同时说了九栏与三态，两条断言各认领一个）。
     `expected` 只在字面量里没有"数字 + 量词"可读时给（例如 `500` 后面跟的是括号）。
     """
 
@@ -522,8 +525,8 @@ CLAIMS: tuple[Claim, ...] = (
     Claim("五元位五位各一格", "evidencebits.BIT_NAMES 的位数", _bit_names),
     Claim("引文回验（五档，含 no_evidence）", "evidencebits.QUOTE_STATES 的档数",
           _quote_tiers),
-    Claim("八栏各带自己的三态", "EvidenceView 的数据键数", _evidence_columns, pin="八栏"),
-    Claim("八栏各带自己的三态", "三态词表（readers.TRI_ 那三个）的个数", _tri_count,
+    Claim("九栏各带自己的三态", "EvidenceView 的数据键数", _evidence_columns, pin="九栏"),
+    Claim("九栏各带自己的三态", "三态词表（readers.TRI_ 那三个）的个数", _tri_count,
           pin="三态"),
     Claim("台账写入笔数与 commit 标记两格", "LedgerReading 的 upserts/commit_markers",
           _ledger_pair),
@@ -999,9 +1002,9 @@ def test_a_counted_but_unnamed_evidence_column_turns_red() -> None:
     got = _evidence_name_problems(invented)
     assert got and any("文档" in p for p in got), got
 
-    # 三 名单多一栏而数字仍是八 ⇒ 也要红。
-    extra = raw.replace("、秘书决策 —— ", "、附录、秘书决策 —— ", 1)
-    assert extra != raw, "负控没改到东西（那一句里没有秘书决策）"
+    # 三 名单多一栏而数字仍是九 ⇒ 也要红。
+    extra = raw.replace('"分析报告（C 的产出登记行', '"附录、分析报告（C 的产出登记行', 1)
+    assert extra != raw, "负控没改到东西（那一句里没有分析报告）"
     got = _evidence_name_problems(extra)
     assert got and any("附录" in p for p in got), got
 
@@ -1053,7 +1056,7 @@ def test_wrong_numbers_wrong_commands_and_wrong_keys_all_turn_red() -> None:
     assert any("数字对不上" in p for p in got), got
 
     # 一-c 加一个没人核的数目 ⇒ 覆盖性那一半必红。
-    invented = raw.replace("八栏各带自己的三态", "八栏各带自己的三态、共 11 项", 1)
+    invented = raw.replace("九栏各带自己的三态", "九栏各带自己的三态、共 11 项", 1)
     assert any("没有出处" in p for p in _number_problems(invented)), (
         "新加的数字没人核，判据却一声不吭")
 

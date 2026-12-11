@@ -148,8 +148,9 @@ const PAGES: PageRow[] = [
       + "reviewed 按证明逐条 / formal 按路径 / audited）、猜想、实验（「报告」一列链到 "
       + "out/experiments/<号>/exhaustion.md）、审校发现、稿件台账（一份稿件的审校轮次与"
       + "结论）、引文回验（五档，含 no_evidence）、"
-      + "证明级验证（reviewed 按证明逐条、证明一致性而非 sha 原文）、秘书决策 —— "
-      + "八栏各带自己的三态",
+      + "证明级验证（reviewed 按证明逐条、证明一致性而非 sha 原文）、秘书决策、"
+      + "分析报告（C 的产出登记行：报告号 / 种类 / 摘要 / 落在哪份稿上） —— "
+      + "九栏各带自己的三态",
   },
   {
     page: "产物（/artifacts）",

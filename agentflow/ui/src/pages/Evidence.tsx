@@ -594,6 +594,8 @@ export function Evidence() {
     ["关系", ev.relations.length, totalOf(ev, "relations", ev.relations.length)],
     ["验证", ev.verifications.length, totalOf(ev, "verifications", ev.verifications.length)],
     ["秘书", ev.secretary.length, totalOf(ev, "secretary", ev.secretary.length)],
+    ["报告", ev.analysis_reports.length,
+      totalOf(ev, "analysis_reports", ev.analysis_reports.length)],
   ]
     .filter(([, shown, total]) => Number(total) > Number(shown))
     .map(([name]) => String(name));
@@ -602,7 +604,7 @@ export function Evidence() {
     <>
       <Card
         title="证据链"
-        subtitle={`八栏 · 整面 tri=${ev.tri}`}
+        subtitle={`九栏 · 整面 tri=${ev.tri}`}
         tone={isUnreadable(ev.tri) ? "problem" : "plain"}
         right={<TriState tri={ev.tri} label="证据面" reason={ev.reason} />}
       >
@@ -1041,6 +1043,47 @@ export function Evidence() {
               },
               { key: "target", title: "对象", render: (r) => cell(r.target) },
               { key: "at", title: "时间", render: (r) => cell(r.at) },
+            ]}
+          />
+        )}
+      </Card>
+
+      <Card
+        title="分析报告（C 的产出登记行）"
+        subtitle={`${ev.analysis_reports.length} 份`}
+        right={<TriState tri={ev.analysis_reports_tri} label="analysis_reports" />}
+      >
+        <PartialRows note={rowsNote(ev, "analysis_reports", ev.analysis_reports.length)} />
+        <div class="readings">
+          这一栏是 C 的产出登记行（<span class="mono">analysis_reports</span>）：每个 ok 的
+          分析动作都会 <span class="mono">persist()</span> 一行，所以「关系分析跑没跑」在这一栏里
+          读得到报告本身，不是只读有没有派过 C。它与「产物」那一面分工不同：那一面读的是盘上的
+          文件行（<span class="mono">ARTIFACTS.jsonl</span>），这一面读的是台账行 ——
+          报告进表而稿没落盘（或反过来）是两件事，这里与那里各说各的一件。
+          <span class="mono">payload</span> / <span class="mono">params</span> 是给 D 的机读形状，
+          首屏摘要档省掉，要读全点上面的「取全部」。
+        </div>
+        {isUnreadable(ev.analysis_reports_tri) ? (
+          <span class="empty">这一栏没查成（不是"0 份"）。</span>
+        ) : ev.analysis_reports_tri === "not_applicable" ? (
+          <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
+        ) : (
+          <PagedTable
+            rows={ev.analysis_reports}
+            empty="0 份分析报告（读到了，里面是空的）。"
+            columns={[
+              { key: "report_id", title: "报告号", render: (r) => cell(r.report_id) },
+              { key: "kind", title: "种类", render: (r) => cell(r.kind) },
+              { key: "summary", title: "摘要" },
+              {
+                key: "markdown_path",
+                title: "稿",
+                // `null` = 这一行没记稿（`schema.AnalysisReport.markdown_path` 可空），
+                // 与"没读到这一格"不是同一件事，所以给它一句自己的话，不印 unknown。
+                render: (r) => (r.markdown_path === null ? "（这一行没记稿）" : r.markdown_path),
+              },
+              { key: "created_by", title: "产出者", render: (r) => cell(r.created_by) },
+              { key: "created_at", title: "时间", render: (r) => cell(r.created_at) },
             ]}
           />
         )}
