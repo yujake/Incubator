@@ -74,7 +74,7 @@
 
 ### 1.3 工作区根上的固定文件
 
-`ARTIFACTS.jsonl`（`artifacts.py:60`）、`DOC-SIGNATURES.jsonl`（`signatures.py:252`）、
+`ARTIFACTS.jsonl`（`artifacts.py::LEDGER_NAME`）、`DOC-SIGNATURES.jsonl`（`signatures.py:252`）、
 `RELIABLE-REFERENCES.json`（`locallib.py:99`）、`budget.json`（`budget.py:60`）、
 `web-actions.jsonl`（`webui/audit.py:82`）、`AGENT-PROFILES.md`（`agent_prompts.py::profiles_markdown`）、
 `README.md`（`workspacereadme.README_NAME`：初始化只在缺失时落一份，已有字节不动）、

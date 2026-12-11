@@ -20,7 +20,7 @@
 | d | 稿的三态：未签=活跃；拿到 V 签=完工（冻结）+只读；所属命题退休=放弃（放弃压过完工） | 改前只有 `freeze_reading` / `retire_reading` 两份读数，没有统一三态 |
 | e | 状态判不了（不在 `ATTACK_STATUSES` 里的字面量）⇒ `checked=False` 且不进活跃集 | 改前 `status not in TERMINAL` 会把它当活跃 |
 | f | 命题面（`STATEMENT_STATUSES`）也走同一入口：活跃三档 / `superseded`=完工 / 其余（放弃 + 错误那一档）=放弃；未知状态 ⇒ `checked=False` | 改前命题面只有原始 status，没有三态；`closing` 三处各写 `status == "abandoned"`（FIX186-A） |
-| g | 静态判据：读数面（`closing.py` / `agent_loop.py`）不许再出现与 `"abandoned"` 的字面比较；全树新增一处即红 | 改前 `agent_loop.py:4890` 与 `closing.py:5688/:5929/:6157` 各写一遍 |
+| g | 静态判据：读数面（`closing.py` / `agent_loop.py`）不许再出现与 `"abandoned"` 的字面比较；全树新增一处即红 | 改前 `agent_loop.py::clean_notify` 与 `closing.py:5688/:5929/:6157` 各写一遍 |
 | h | 三类读数各带一格 `lifecycle_state`（计划 `list_plans` / 稿 `flow_reading` / 命题 `statement_review_reading`），原始 `status` 仍在 | 改前读数只有原始 status，网页/CLI 各印各的 |
 
 ## 边界
@@ -287,7 +287,7 @@ def _abandoned_compare_files(root: pathlib.Path) -> dict[str, int]:
 def test_g_the_read_side_never_compares_the_abandoned_word_itself() -> None:
     """g 判据：读数面必须调 `lifecycle`，不许再自写一份「还活着吗」。
 
-    改前红：`closing.py:5688/:5929/:6157` 与 `agent_loop.py:4890` 各写一遍
+    改前红：`closing.py:5688/:5929/:6157` 与 `agent_loop.py::clean_notify` 各写一遍
     `status == "abandoned"`；四份名单今天恰好相等 ⇒ 没有任何判据会红。
     """
     src = pathlib.Path(__file__).resolve().parents[1] / "src" / "agentflow"

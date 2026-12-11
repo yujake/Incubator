@@ -169,7 +169,7 @@ STEP_VOLATILE_FACTS: Mapping[str, str] = {
         "下次被 M 唤起 ⇒ 跨趟会变。"
     ),
     "children": (
-        "`AgentLoop._children_text()`（`agent_loop.py:3602`）：名册摘要按「这一趟开始那一刻」"
+        "`AgentLoop._children_text()`（`agent_loop.py::_v_delivery_lines`）：名册摘要按「这一趟开始那一刻」"
         "现读 ⇒ 换一趟活、派过不同的子代理，这一格就不同。"
     ),
     "board": (
