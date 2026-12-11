@@ -210,12 +210,19 @@ def _page_body() -> str:
 
 
 def _statement_block() -> str:
-    """命题台账那一段（列定义表 + 那张 Card，到下一张 Card 为止）。"""
+    """命题台账那一段（列定义表 + 那张 Card，到下一张 Card 为止）。
+
+    2026-12-11（分栏骨架）起，十一栏的卡片外壳从 `<Card` 改成了 `<ColumnShell`
+    （骨架 / 单栏失败都要各自有一个头），所以"下一张卡"的边界要把两种开标签都认。
+    """
     body = _page_body()
     at = body.find("const STATEMENT_COLUMNS")
     assert at >= 0, "Evidence 页没有命题台账的列定义表"
-    end = body.find("<Card", body.find('title="命题台账"'))
-    return body[at:end if end > body.find('title="命题台账"') else len(body)]
+    title_at = body.find('title="命题台账"')
+    ends = [pos for pos in (body.find("<Card", title_at),
+                            body.find("<ColumnShell", title_at)) if pos >= 0]
+    end = min(ends) if ends else len(body)
+    return body[at:end if end > title_at else len(body)]
 
 
 def _titles(block: str) -> list[str]:

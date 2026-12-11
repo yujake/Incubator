@@ -1,7 +1,11 @@
 /*
  * 证据链（`draft/74 §3.3` 逐行落）。
  *
- * 输入：`api.getEvidence()` → `EvidenceView`（B 线的 `readers.evidence_chain`）。
+ * 输入：十一栏各一条 `api.getEvidenceColumn(table)`（`GET /api/evidence?table=<栏>`）
+ * → `EvidenceColumnView`（B 线的 `readers.evidence_column`）。改前是一条
+ * `api.getEvidence()` 把整面一次取回；真机 `my-research-2` 上那一条要 4.3–5.1 s，
+ * 页面等 15 s 拿不到就整面「未读出」。现在页面先画十一张骨架，谁先回来谁先上屏，
+ * 单栏失败只坏那一栏（`ColumnShell`）。整面那一条端点仍在（兼容面），页面不再用它。
  * SSE：`state`。
  *
  * 七栏各自带一个 `<栏>_tri`（B 线的口径：整面一个词会吞掉"哪一栏没读成"），
@@ -62,9 +66,10 @@
  * 「读不到（原因）」），页面只照印 —— 判"盘上有没有这一格"要读原始行，而页面只拿到
  * 读模型（老行已被补过空串）。三档都不折成空串。
  */
-import { api } from "../api";
-import { useState } from "preact/hooks";
+import type { ComponentChildren } from "preact";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
+import { ApiError, REQUEST_TIMEOUT_MS, api, whyOf } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Consistency } from "../components/Consistency";
@@ -74,7 +79,7 @@ import { PagedTable } from "../components/PagedTable";
 import { blank, cell, IdentityCell } from "../components/Table";
 import type { Column } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
-import { useFace } from "../live";
+import { useLive } from "../live";
 import {
   currentnessText,
   gradeText,
@@ -86,7 +91,14 @@ import {
   vsignText,
 } from "../statementLedger";
 import type { LedgerField } from "../statementLedger";
-import type { EvidenceView, ExperimentRow, RelationRow, StatementRow } from "../types";
+import type {
+  EvidenceColumnView,
+  EvidenceView,
+  ExperimentRow,
+  RelationRow,
+  StatementRow,
+  Tri,
+} from "../types";
 
 /** 这一栏**真实**有多少行（AUDIT F12 的分页读数：`rows_total[栏]`；全量档与数组等长）。 */
 function totalOf(ev: EvidenceView, key: string, shown: number): number {
@@ -110,6 +122,275 @@ function rowsNote(ev: EvidenceView, key: string, shown: number): string {
 /** `rowsNote` 那一句的渲染（空串 ⇒ 什么都不画）。 */
 function PartialRows(props: { note: string }) {
   return props.note === "" ? null : <div class="readings tri-reason">{props.note}</div>;
+}
+
+// ============================================================== 分栏与骨架
+// 2026-12-11（真机 `my-research-2` 的「证据面 未读出」）：改前这一页只发一条
+// `/api/evidence`，后端在一次请求里把十一栏全算完（实测 4.3–5.1 s）。页面等 15 s
+// 拿不到就整面判「未读出」—— 一栏慢，十一栏全没。
+//
+// 现在的加载形状：
+// 1. 页面**先渲染十一张骨架**（每栏一句「正在读这一栏……」），不等任何一栏；
+// 2. 十一栏各发一条 `GET /api/evidence?table=<栏>`，谁先回来谁先上屏；
+// 3. 某一条失败/超时**只**把那一栏写成「这一栏没查成（耗时 > N 秒）」，其余栏照常；
+// 4. 后端对单栏另有 8 s 时限（`readers.EVIDENCE_COLUMN_TIMEOUT_SEC`），所以前端这条
+//    15 s 的 `ApiError.kind === "timeout"` 是第二道保险，不是常态。
+//
+// 哪十一栏、什么顺序：`readers.EVIDENCE_COLUMN_KEYS` 是后端的唯一名单，这里照它抄
+// 一份字面量（前端拿不到 Python 常量；抄错的后果是 400，后端会把可选栏列出来）。
+const COLUMN_KEYS = [
+  "statements",
+  "conjectures",
+  "experiments",
+  "documents",
+  "review_findings",
+  "relations",
+  "verifications",
+  "secretary",
+  "analysis_reports",
+  "research_questions",
+  "search_requests",
+] as const;
+
+type ColumnKey = (typeof COLUMN_KEYS)[number];
+
+/** 一栏的加载态：`pending` = 还在读；`problem` = 这一栏没查成（空串 = 读到了）。 */
+interface ColumnFlag {
+  pending: boolean;
+  problem: string;
+}
+
+type ColumnFlags = Record<ColumnKey, ColumnFlag>;
+
+/** 一栏的三态字段（与 `EvidenceView` 同名字段逐条对齐；`tsc` 会盯着）。 */
+const COLUMN_TRI: Record<ColumnKey, keyof EvidenceView> = {
+  statements: "statements_tri",
+  conjectures: "conjectures_tri",
+  experiments: "experiments_tri",
+  documents: "documents_tri",
+  review_findings: "review_findings_tri",
+  relations: "relations_tri",
+  verifications: "verifications_tri",
+  secretary: "secretary_tri",
+  analysis_reports: "analysis_reports_tri",
+  research_questions: "research_questions_tri",
+  search_requests: "search_requests_tri",
+};
+
+/** 一栏的真实总行数（骨架期是 0；回来后是后端 `rows_total`）。 */
+function allPending(): ColumnFlags {
+  const out = {} as ColumnFlags;
+  for (const key of COLUMN_KEYS) {
+    out[key] = { pending: true, problem: "" };
+  }
+  return out;
+}
+
+/** 骨架那一份 `EvidenceView`：十一栏都是空数组 + `unknown`，页面据此先画卡。 */
+function emptyEvidence(full: boolean): EvidenceView {
+  return {
+    tri: "computed",
+    reason: "",
+    store_problems: [],
+    statements: [],
+    statements_tri: "not_applicable",
+    conjectures: [],
+    conjectures_tri: "not_applicable",
+    experiments: [],
+    experiments_tri: "not_applicable",
+    documents: [],
+    documents_tri: "not_applicable",
+    review_findings: [],
+    review_findings_tri: "not_applicable",
+    relations: [],
+    relations_tri: "not_applicable",
+    verifications: [],
+    verifications_tri: "not_applicable",
+    secretary: [],
+    secretary_tri: "not_applicable",
+    analysis_reports: [],
+    analysis_reports_tri: "not_applicable",
+    research_questions: [],
+    research_questions_tri: "not_applicable",
+    search_requests: [],
+    search_requests_tri: "not_applicable",
+    rows_mode: full ? "full" : "page",
+    rows_limit: 0,
+    rows_offset: 0,
+    rows_total: {},
+    rows_fields: full ? "full" : "compact",
+    rows_omitted: {},
+    rows_clipped: {},
+    rows_nested: {},
+  };
+}
+
+/** 把一栏的响应并进整面（只动这一栏的格；别的栏原样留着）。 */
+function mergeColumn(prev: EvidenceView, got: EvidenceColumnView): EvidenceView {
+  const key = got.table as ColumnKey;
+  const next: EvidenceView = { ...prev };
+  // 两种形状在这里合流：`EvidenceView` 是十一栏的整面，`EvidenceColumnView` 是
+  // 一栏的 `{table, rows, ...}`。`rows` 的行形状由 `table` 决定（后端同一批行），
+  // 所以这里按栏名写回，并用 `unknown` 中转一次 —— 后端已经用同一个 `table` 认过栏，
+  // 真正的类型约束在 `EvidenceView` 的十一个字段上（`tsc` 仍会检查那一份）。
+  const bag = next as unknown as Record<string, unknown>;
+  bag[key] = got.rows;
+  bag[`${key}_tri`] = got.tri;
+  next.rows_total = { ...prev.rows_total, [key]: got.rows_total ?? 0 };
+  next.rows_mode = got.rows_mode;
+  next.rows_limit = got.rows_limit;
+  next.rows_offset = got.rows_offset;
+  next.rows_fields = got.rows_fields;
+  next.rows_omitted = { ...prev.rows_omitted, ...got.rows_omitted };
+  next.rows_clipped = { ...prev.rows_clipped, ...got.rows_clipped };
+  next.rows_nested = { ...prev.rows_nested, ...got.rows_nested };
+  const merged = [...prev.store_problems];
+  for (const one of got.store_problems) {
+    if (!merged.includes(one)) {
+      merged.push(one);
+    }
+  }
+  next.store_problems = merged;
+  return next;
+}
+
+/** 某一栏的三态词（`unknown` = 还没回来/没查成，页面不会把它折成 0）。 */
+function columnTri(ev: EvidenceView, key: ColumnKey): Tri {
+  return String(ev[COLUMN_TRI[key]] ?? "unknown") as Tri;
+}
+
+interface ColumnsState {
+  ev: EvidenceView;
+  flags: ColumnFlags;
+  loaded: number;
+  reload: () => void;
+}
+
+/**
+ * 十一栏各取一条（`?table=<栏>`），谁先回来谁先上屏。
+ *
+ * 合并刷新：SSE 每来一条事件都会把 `live.version` +1；如果上一波还没回来就再发
+ * 十一栏，慢盘上会叠出好几波请求（改前整面超时的现场就是这么堆出来的）。这里
+ * 上一波还没回来时只记一个「还有新事件」，等这一波全部落定再补一波 —— 页面上看到的
+ * 仍是"盘变了之后的一波读数"，而不是十一栏 × N 条的堆积。
+ */
+function useEvidenceColumns(full: boolean): ColumnsState {
+  const live = useLive();
+  const [ev, setEv] = useState<EvidenceView>(() => emptyEvidence(full));
+  const [flags, setFlags] = useState<ColumnFlags>(allPending);
+  const [tick, setTick] = useState(0);
+  const inFlight = useRef(false);
+  const dirty = useRef(false);
+  const fullRef = useRef(full);
+  fullRef.current = full;
+
+  useEffect(() => {
+    if (inFlight.current) {
+      dirty.current = true;
+      return;
+    }
+    inFlight.current = true;
+    dirty.current = false;
+    let alive = true;
+    let left = COLUMN_KEYS.length;
+    setEv(emptyEvidence(fullRef.current));
+    setFlags(allPending());
+    const settle = () => {
+      left -= 1;
+      if (left > 0) {
+        return;
+      }
+      inFlight.current = false;
+      if (dirty.current) {
+        dirty.current = false;
+        setTick((n) => n + 1);
+      }
+    };
+    for (const key of COLUMN_KEYS) {
+      api
+        .getEvidenceColumn(key, fullRef.current ? { full: true } : { summary: true })
+        .then((got) => {
+          if (!alive) {
+            return;
+          }
+          setEv((prev) => mergeColumn(prev, got));
+          setFlags((prev) => ({ ...prev, [key]: { pending: false, problem: "" } }));
+        })
+        .catch((exc: unknown) => {
+          if (!alive) {
+            return;
+          }
+          const problem =
+            exc instanceof ApiError && exc.kind === "timeout"
+              ? `这一栏没查成（耗时 > ${Math.round(REQUEST_TIMEOUT_MS / 1000)} 秒）` +
+                ` —— 其余栏照常出；这不是「没有数据」`
+              : whyOf(exc);
+          setFlags((prev) => ({ ...prev, [key]: { pending: false, problem } }));
+        })
+        .finally(() => {
+          if (alive) {
+            settle();
+          }
+        });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [live.version, tick]);
+
+  const reload = useCallback(() => {
+    setTick((n) => n + 1);
+  }, []);
+  const loaded = COLUMN_KEYS.filter((key) => !flags[key].pending).length;
+  return { ev, flags, loaded, reload };
+}
+
+/** 一栏的卡片外壳：先把骨架/「没查成」画出来，再轮到这一栏的正文。 */
+function ColumnShell(props: {
+  title: string;
+  subtitle: string;
+  keyName: string;
+  tri: Tri;
+  state: ColumnFlag;
+  children?: ComponentChildren;
+}) {
+  if (props.state.pending) {
+    return (
+      <Card
+        title={props.title}
+        subtitle={props.subtitle}
+        right={
+          <span class="tri">
+            <Badge kind="badge-unknown" text={`${props.keyName}：正在读…`} />
+          </span>
+        }
+      >
+        <div class="readings">正在读这一栏……（骨架已出；这一栏还没回来，其余栏照常）</div>
+      </Card>
+    );
+  }
+  if (props.state.problem !== "") {
+    return (
+      <Card
+        title={props.title}
+        subtitle={props.subtitle}
+        tone="problem"
+        right={<TriState tri="unreadable" label={props.keyName} reason={props.state.problem} />}
+      >
+        <span class="empty">{props.state.problem}（其余栏照常出，不是「证据面未读出」）</span>
+      </Card>
+    );
+  }
+  return (
+    <Card
+      title={props.title}
+      subtitle={props.subtitle}
+      tone={isUnreadable(props.tri) ? "problem" : "plain"}
+      right={<TriState tri={props.tri} label={props.keyName} />}
+    >
+      {props.children}
+    </Card>
+  );
 }
 
 /** 状态那一格：人话（`status_word`）上屏，原始 token 进 tooltip；命题面另报三态。
@@ -568,27 +849,15 @@ function statementColumns(rows: StatementRow[]): Array<Column<StatementRow>> {
 }
 
 export function Evidence() {
-  // 首屏摘要 vs 整表（AUDIT F12：真机上这一条端点回 2.1 MB / 2.6 s，一进页面就卡）。
+  // 首屏摘要 vs 整表（AUDIT F12：真机上这一条端点回 2.1 MB / 2.6 s，一进入页面就卡）。
   // `false` ⇒ 首屏只要每栏前 `readers.SUMMARY_ROWS` 行（`?summary=1`），字段也是
   // compact 档（长字段省掉/截断，后端 `rows_omitted` / `rows_clipped` 点名）；
   // `true` ⇒ 全量行 + 全字段（`?full=1`）。两根轴各走各的，"要读全"必须是一次点击
   // 就能做到的事，否则这一改就是把"慢"换成"看不全"。
   const [full, setFull] = useState(false);
-  const face = useFace(() => api.getEvidence(full ? { full: true } : { summary: true }));
+  // 十一栏各一条请求（`?table=<栏>`）：骨架先出，哪一栏先回来哪一栏先上屏。
+  const { ev, flags, loaded, reload } = useEvidenceColumns(full);
 
-  if (face.data === null) {
-    return (
-      <Card
-        title="证据链"
-        tone={face.problem === "" ? "plain" : "problem"}
-        right={face.problem === "" ? null : <TriState tri="unreadable" reason={face.problem} label="证据面" />}
-      >
-        <span class="readings">{face.problem === "" ? "正在读盘……" : face.problem}</span>
-      </Card>
-    );
-  }
-
-  const ev = face.data;
   // 五档计数与「不是逐字 / 语义通过」的那批行由同一趟扫出来（每行只算一次引文状态）。
   const { tally, notClean } = quoteScan(ev.relations);
   // 哪些栏被首屏摘要切过（按真实总行数与数组长度比，不按 `rows_mode` 猜）。
@@ -611,17 +880,38 @@ export function Evidence() {
   ]
     .filter(([, shown, total]) => Number(total) > Number(shown))
     .map(([name]) => String(name));
+  // 整面的三态由十一栏现算：有一栏没查成 ⇒ unreadable（并点名几栏）；还有栏没回来
+  // ⇒ 不写"已读出"（骨架期它还不是结论）。
+  const failed = COLUMN_KEYS.filter(
+    (key) =>
+      flags[key].problem !== "" ||
+      (!flags[key].pending && isUnreadable(columnTri(ev, key))),
+  ).length;
+  const headerTri: Tri =
+    failed > 0 ? "unreadable" : loaded < COLUMN_KEYS.length ? "not_applicable" : "computed";
+  const headerReason =
+    failed > 0
+      ? `${failed} 栏没查成（逐栏说明见各自卡片）—— 其余栏照常出`
+      : "";
 
   return (
     <>
       <Card
         title="证据链"
-        subtitle={`十一栏 · 整面 tri=${ev.tri}`}
-        tone={isUnreadable(ev.tri) ? "problem" : "plain"}
-        right={<TriState tri={ev.tri} label="证据面" reason={ev.reason} />}
+        subtitle={`十一栏 · 已回 ${loaded} / ${COLUMN_KEYS.length} 栏 · 整面 tri=${headerTri}`}
+        tone={failed > 0 ? "problem" : "plain"}
+        right={
+          loaded < COLUMN_KEYS.length ? (
+            <span class="tri">
+              <Badge kind="badge-unknown" text={`正在读 ${loaded}/${COLUMN_KEYS.length} 栏`} />
+            </span>
+          ) : (
+            <TriState tri={headerTri} label="证据面" reason={headerReason} />
+          )
+        }
       >
         <div class="readings">
-          每张表各有自己的三态。
+          每张表各有自己的三态；每栏一条请求，谁先回来谁先上屏。
         </div>
         {/* 首屏摘要（AUDIT F12）：这一格必须说清"这一份是全量还是摘要、一共多少行"，
             否则"命题台账 40 条"会把真实总数读没。四格读数全部来自后端的
@@ -648,7 +938,7 @@ export function Evidence() {
               type="button"
               onClick={() => {
                 setFull(false);
-                face.reload();
+                reload();
               }}
             >
               回到首屏摘要（快）
@@ -659,7 +949,7 @@ export function Evidence() {
               type="button"
               onClick={() => {
                 setFull(true);
-                face.reload();
+                reload();
               }}
             >
               取全部（整表，慢）
@@ -673,10 +963,12 @@ export function Evidence() {
         )}
       </Card>
 
-      <Card
+      <ColumnShell
         title="命题台账"
         subtitle={`${ev.statements.length} 条 · 共 ${totalOf(ev, "statements", ev.statements.length)} 条`}
-        right={<TriState tri={ev.statements_tri} label="statements" />}
+        keyName="statements"
+        tri={ev.statements_tri}
+        state={flags.statements}
       >
         <PartialRows note={rowsNote(ev, "statements", ev.statements.length)} />
         {isUnreadable(ev.statements_tri) ? (
@@ -692,12 +984,14 @@ export function Evidence() {
             />
           </div>
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="猜想与反例"
         subtitle={`${ev.conjectures.length} 条`}
-        right={<TriState tri={ev.conjectures_tri} label="conjectures" />}
+        keyName="conjectures"
+        tri={ev.conjectures_tri}
+        state={flags.conjectures}
       >
         <PartialRows note={rowsNote(ev, "conjectures", ev.conjectures.length)} />
         {isUnreadable(ev.conjectures_tri) ? (
@@ -737,12 +1031,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="实验"
         subtitle={`${ev.experiments.length} 条`}
-        right={<TriState tri={ev.experiments_tri} label="experiments" />}
+        keyName="experiments"
+        tri={ev.experiments_tri}
+        state={flags.experiments}
       >
         <PartialRows note={rowsNote(ev, "experiments", ev.experiments.length)} />
         {isUnreadable(ev.experiments_tri) ? (
@@ -813,12 +1109,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="审校发现"
         subtitle={`${ev.review_findings.length} 条`}
-        right={<TriState tri={ev.review_findings_tri} label="review_findings" />}
+        keyName="review_findings"
+        tri={ev.review_findings_tri}
+        state={flags.review_findings}
       >
         <PartialRows note={rowsNote(ev, "review_findings", ev.review_findings.length)} />
         {isUnreadable(ev.review_findings_tri) ? (
@@ -845,12 +1143,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="稿件台账"
         subtitle={`${ev.documents.length} 份`}
-        right={<TriState tri={ev.documents_tri} label="documents" />}
+        keyName="documents"
+        tri={ev.documents_tri}
+        state={flags.documents}
       >
         <PartialRows note={rowsNote(ev, "documents", ev.documents.length)} />
         {isUnreadable(ev.documents_tri) ? (
@@ -887,12 +1187,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="引文回验（relations 的五档 quote_state）"
         subtitle={`逐字 ${tally.verbatim} · 语义 ${tally.semantic} · 不一致 ${tally.mismatch} · 未查 ${tally.unchecked} · 没有可复核的区间 ${tally.no_evidence}`}
-        right={<TriState tri={ev.relations_tri} label="relations" />}
+        keyName="relations"
+        tri={ev.relations_tri}
+        state={flags.relations}
       >
         <PartialRows note={rowsNote(ev, "relations", ev.relations.length)} />
         {isUnreadable(ev.relations_tri) ? (
@@ -936,12 +1238,14 @@ export function Evidence() {
             )}
           </>
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="证明级（V 的验证台账）"
         subtitle={`${ev.verifications.length} 条 · reviewed 按证明逐条`}
-        right={<TriState tri={ev.verifications_tri} label="verifications" />}
+        keyName="verifications"
+        tri={ev.verifications_tri}
+        state={flags.verifications}
       >
         <PartialRows note={rowsNote(ev, "verifications", ev.verifications.length)} />
         <div class="readings">
@@ -1003,12 +1307,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="秘书决策"
         subtitle={`${ev.secretary.length} 条`}
-        right={<TriState tri={ev.secretary_tri} label="secretary" />}
+        keyName="secretary"
+        tri={ev.secretary_tri}
+        state={flags.secretary}
       >
         <PartialRows note={rowsNote(ev, "secretary", ev.secretary.length)} />
         {isUnreadable(ev.secretary_tri) ? (
@@ -1070,12 +1376,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="分析报告（C 的产出登记行）"
         subtitle={`${ev.analysis_reports.length} 份`}
-        right={<TriState tri={ev.analysis_reports_tri} label="analysis_reports" />}
+        keyName="analysis_reports"
+        tri={ev.analysis_reports_tri}
+        state={flags.analysis_reports}
       >
         <PartialRows note={rowsNote(ev, "analysis_reports", ev.analysis_reports.length)} />
         <div class="readings">
@@ -1111,12 +1419,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="研究问题（D 的自写台账）"
         subtitle={`${ev.research_questions.length} 条`}
-        right={<TriState tri={ev.research_questions_tri} label="research_questions" />}
+        keyName="research_questions"
+        tri={ev.research_questions_tri}
+        state={flags.research_questions}
       >
         <PartialRows note={rowsNote(ev, "research_questions", ev.research_questions.length)} />
         <div class="readings">
@@ -1147,12 +1457,14 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
 
-      <Card
+      <ColumnShell
         title="检索请求（D 提交的队列）"
         subtitle={`${ev.search_requests.length} 条`}
-        right={<TriState tri={ev.search_requests_tri} label="search_requests" />}
+        keyName="search_requests"
+        tri={ev.search_requests_tri}
+        state={flags.search_requests}
       >
         <PartialRows note={rowsNote(ev, "search_requests", ev.search_requests.length)} />
         <div class="readings">
@@ -1187,7 +1499,7 @@ export function Evidence() {
             ]}
           />
         )}
-      </Card>
+      </ColumnShell>
     </>
   );
 }

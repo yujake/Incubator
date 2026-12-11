@@ -19,6 +19,7 @@ import type {
   AcceptanceView,
   ArtifactsView,
   BudgetView,
+  EvidenceColumnView,
   EvidenceView,
   LibraryView,
   LiveView,
@@ -280,6 +281,35 @@ function rowPagingQuery(opts: RowPagingOptions): string {
 /** 证据链那一面的查询串（`?summary=1` / `?full=1` / `?limit=` / `?offset=`）。 */
 export function evidencePath(opts: RowPagingOptions = {}): string {
   return `${ENDPOINTS.evidence}${rowPagingQuery(opts)}`;
+}
+
+/**
+ * 证据面**单栏**那一份的查询串（`?table=<栏>` 加同一套分页/字段参数）。
+ *
+ * 为什么要有这一条：改前 `/api/evidence` 在一次请求里把十一栏全算完（真机
+ * `my-research-2` 4.3–5.1 s），页面等 15 s 拿不到就整面「未读出」。分栏之后
+ * 每条请求只碰一栏，慢的那一栏只把它自己判成「没查成」，其余栏照样出
+ * （后端 `readers.evidence_column_with_deadline`）。
+ *
+ * 端点本身还是 `ENDPOINTS.evidence`（`?table=` 是它的一个参数，不是第二条路由）
+ * —— 契约判据 A 比的是路径字面量集合，多一个字符串常量会当场红。
+ */
+export function evidenceColumnPath(table: string, opts: RowPagingOptions = {}): string {
+  const q = new URLSearchParams();
+  q.set("table", table);
+  if (opts.summary === true) {
+    q.set("summary", "1");
+  }
+  if (opts.full === true) {
+    q.set("full", "1");
+  }
+  if (typeof opts.limit === "number") {
+    q.set("limit", String(opts.limit));
+  }
+  if (typeof opts.offset === "number" && opts.offset > 0) {
+    q.set("offset", String(opts.offset));
+  }
+  return `${ENDPOINTS.evidence}?${q.toString()}`;
 }
 
 /** 产物面那一面的查询串（多一个 `run_dir`；其余与 `evidencePath` 同一套）。 */
@@ -626,6 +656,19 @@ export const api = {
   ): Promise<RunEventsView> => getJSON<RunEventsView>(runEventsPath(sid, opts)),
   getEvidence: (opts: RowPagingOptions = {}): Promise<EvidenceView> =>
     getJSON<EvidenceView>(evidencePath(opts)),
+  /**
+   * 证据面的**一栏**（`GET /api/evidence?table=<栏>`，2026-12-11 分栏端点）。
+   *
+   * 页面按十一栏各发一条，谁先回来谁先上屏；某一条失败/超时只把那一栏写成
+   * `unreadable`（`Evidence.tsx` 的骨架就是这么摆的）。`rows_total` 是这一栏的
+   * 真实总行数；这一栏真算不完时后端回 `tri="unreadable"` + `rows_total=null`
+   * （不是 0）。
+   */
+  getEvidenceColumn: (
+    table: string,
+    opts: RowPagingOptions = {},
+  ): Promise<EvidenceColumnView> =>
+    getJSON<EvidenceColumnView>(evidenceColumnPath(table, opts)),
   getArtifacts: (opts: RowPagingOptions & { runDir?: string } = {}): Promise<ArtifactsView> =>
     getJSON<ArtifactsView>(artifactsPath(opts)),
   /**
