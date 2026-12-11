@@ -24,9 +24,25 @@
  *    格=计数。全 0 的格灰显（`empty` 那一档配色），非 0 的格加粗；
  * 4. 点某一列 ⇒ 只看这一类；点某一行 ⇒ 展开该角色的类目明细（计数 + 类目释义那一句）。
  *
- * 三态纪律（扩面后更严）：一个源读不到只让**那一类**变 `unknown`，整页不因此变 0；而
- * "这一类这一趟 0 条"仍然是 `checked` 的绿 —— 这两件事在屏幕上必须长得不一样
- * （"按类"那一段的三态列就是它）。
+ * ## 错误面默认只列"真错误"（2026-12-11 业主口径）
+ *
+ * 判定标准只有一句（真身在 `errorstats` 模块 docstring 的"受控拒绝是模型试错"那一节）：
+ *
+ * > 一次受控拒绝发生在角色侧、且撞的是设计内的那道闸（越权边 / 撞名 / 参数门 /
+ * > 受控理由码 / 被拒之后的合法转投）⇒ 属于模型试错，不是产品缺陷 ⇒ 默认折叠；
+ * > 过程读数（拆步 / 执行条数 / 内容质量 / 转交办成 / 自愈）是过程事实 ⇒ 默认折叠；
+ * > 其余"需要人看 / 需要修"的（编工具名、绕写口、系统没判、判据自己失败、低报缺陷、
+ * > 板项没人收口……）才是真错误 ⇒ 默认展示。
+ *
+ * 这一页的分档不按类目名写死：`GET /api/errors` 的每一行带 `kind`（`error` / `trial` /
+ * `system` / `state` / `process`），默认表只画 `kind` 不是 `trial` / `process` 的行，
+ * 其余折成一行「另有 N 条…（展开看）」。为什么不是在这一页再抄一份类目名单：
+ * 类目表会变，两份名单迟早会漂，而漂了没有任何东西会报错。
+ *
+ * ## 三态纪律（不变，扩面后更严）
+ *
+ * 一个源读不到只让那一类变 `unknown`，整页不因此变 0；而"这一类这一趟 0 条"仍然是
+ * `checked` 的绿 —— 这两件事在屏幕上必须长得不一样（"按类"那一段的三态列就是它）。
  *
  * ## 为什么取数不挂 `useFace`
  *
@@ -70,24 +86,77 @@ export function matrixColumns(view: RoleErrorsView): string[] {
   return Object.keys(view.data.categories);
 }
 
-/** 最集中的那几类（合计降序；同数保持后端给的顺序，即类目表的顺序）。 */
+/**
+ * 最集中的那几类（合计降序；同数保持后端给的顺序，即类目表的顺序）。
+ *
+ * 只数真错误：抬头那一行是"先看哪里在漏"，把试错（撞设计内的闸）放进 top3 会把注意力
+ * 引到模型的正常试错上。折叠区自己报它的条数（`foldedSummary`），不靠这一行重复。
+ */
 export function topCategories(view: RoleErrorsView, limit: number): Array<{ name: string; count: number }> {
   return matrixColumns(view)
+    .filter((name) => !isFoldedKind(classKind(view, name)))
     .map((name) => ({ name, count: view.data.categories[name] ?? 0 }))
     .sort((a, b) => b.count - a.count)
     .slice(0, limit);
 }
 
-/** 桶的读法（后端 `bucket` 的四个取值）。四种单位不同，页面上必须分开写。 */
+/** 桶的读法（后端 `bucket` 的四个取值，外加呈现分档 `trial`）。四种单位不同，页面上必须分开写。 */
 const BUCKETS: Record<string, string> = {
   error: "角色侧",
   system: "系统侧",
   state: "状态读数",
   process: "过程读数",
+  trial: "试错（设计内的闸拒）",
 };
 
 /**
- * "按类"那一段的行：非 0 的要出现；**0 条但没查成的更要出现**。
+ * 折叠读数：模型试错（`kind="trial"`）与过程读数（`kind="process"`）。
+ *
+ * 判定标准只有一句，真身在 `errorstats` 模块 docstring 的"受控拒绝是模型试错"那一节：
+ * 受控拒绝发生在角色侧、且撞的是设计内的闸 ⇒ 模型试错；过程读数是过程事实 —— 两者
+ * 都不进错误面默认视图。不按类目名写死：`kind` 是后端给的机器可读分档，类目表会变。
+ */
+export function isFoldedClass(one: ErrorClassRow): boolean {
+  return isFoldedKind(one.kind);
+}
+
+/** 分档判断的唯一实现：`kind` 是 `trial` / `process` 的进折叠区。 */
+export function isFoldedKind(kind: string): boolean {
+  return kind === "trial" || kind === "process";
+}
+
+/** 错误面默认要给人看的那一批：真错误 + 系统侧 + 状态读数，去掉现算预演与折叠读数。 */
+export function trueErrorClasses(view: RoleErrorsView): ErrorClassRow[] {
+  return countedClasses(view).filter((one) => !isFoldedClass(one));
+}
+
+/** 折叠区：试错读数 + 过程读数（仍读得到、仍有三态，只是不占错误面默认视图）。 */
+export function foldedClasses(view: RoleErrorsView): ErrorClassRow[] {
+  return countedClasses(view).filter((one) => isFoldedClass(one));
+}
+
+/** 真错误合计（角色侧 `kind="error"` 的条数；不含试错 / 系统侧 / 状态读数）。 */
+export function trueErrorTotal(view: RoleErrorsView): number {
+  return trueErrorClasses(view)
+    .filter((one) => one.kind === "error")
+    .reduce((n, one) => n + one.count, 0);
+}
+
+/** 试错合计（角色侧 `kind="trial"` 的条数；与真错误同一单位，可相加）。 */
+export function trialTotal(view: RoleErrorsView): number {
+  return foldedClasses(view)
+    .filter((one) => one.kind === "trial")
+    .reduce((n, one) => n + one.count, 0);
+}
+
+/** 某一类目的呈现分档（`data.classes` 里那一格；查不到就按真错误算，不静默藏起来）。 */
+export function classKind(view: RoleErrorsView, category: string): string {
+  const row = (view.data.classes ?? []).find((one) => one.category === category);
+  return row === undefined || row.kind === "" ? "error" : row.kind;
+}
+
+/**
+ * "按类"那一段的行：非 0 的要出现；0 条但没查成的更要出现。
  *
  * 为什么 0 条还要留一行：这一栏回答的是"哪里在漏"，而"这一类这一趟 0 条（绿）"与
  * "这一类根本没接上（未知）"必须分得开 —— 只留非 0 的话，后者会整行消失，看起来像绿。
@@ -160,11 +229,101 @@ function stateWord(one: ErrorClassRow): string {
 }
 
 /**
+ * "按类"表里的一组行（含点开之后的明细行）。默认表与折叠区共用这一份画法 ——
+ * 两处各抄一遍的话，"点开看 source"迟早只在一处生效。
+ */
+function ClassRowList(props: {
+  rows: ErrorClassRow[];
+  open: string;
+  onToggle: (category: string) => void;
+  picked: string;
+}) {
+  return (
+    <>
+      {props.rows.flatMap((one) => {
+        const isOpen = props.open === one.category;
+        const samples = one.samples ?? [];
+        const out = [
+          <tr key={one.category} class={props.picked === one.category ? "err-picked" : undefined}>
+            <th>
+              <button
+                class="err-pick"
+                type="button"
+                title="点这一类看它的 source 明细"
+                onClick={() => {
+                  props.onToggle(one.category);
+                }}
+              >
+                <span class="mono">{one.category}</span>
+              </button>
+            </th>
+            <td class="tri-reason">{BUCKETS[one.kind] ?? BUCKETS[one.bucket] ?? one.bucket}</td>
+            <td class={one.count === 0 ? "mono err-zero" : "mono err-hot"}>{one.count}</td>
+            <td class="tri-reason">{roleSpread(one)}</td>
+            <td class="mono">
+              {one.this_run} / {one.earlier}
+              {one.no_ts > 0 ? `（${one.no_ts} 条没记时间）` : ""}
+            </td>
+            <td class="tri-reason">{stateWord(one)}</td>
+          </tr>,
+        ];
+        if (isOpen) {
+          out.push(
+            <tr key={`${one.category}-open`}>
+              <td colSpan={6}>
+                <div class="err-detail">
+                  <div class="section-title">{one.category} —— {one.meaning}</div>
+                  {one.state !== "checked" ? (
+                    <div class="tri-reason">{stateWord(one)}</div>
+                  ) : null}
+                  {samples.length === 0 ? (
+                    <div class="tri-reason">
+                      这一类没有留样的明细（0 条，或者样本是为 0 的旧读数）。
+                    </div>
+                  ) : (
+                    <ul class="list">
+                      {samples.map((s) => (
+                        <li key={`${s.source}|${s.ref}|${s.ts}|${s.code}`}>
+                          <span class="mono">{sampleWhere(s)}</span>
+                          <span class="tri-reason"> — {s.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </td>
+            </tr>,
+          );
+        }
+        return out;
+      })}
+    </>
+  );
+}
+
+/** 折叠那一行的说法：试错条数与过程类数分开报（过程读数的单位各不相同，不合成一个数）。 */
+function foldedSummary(trialN: number, processN: number): string {
+  const parts: string[] = [];
+  if (trialN > 0) {
+    parts.push(`试错读数 ${trialN} 条`);
+  }
+  if (processN > 0) {
+    parts.push(`过程读数 ${processN} 类`);
+  }
+  return `另有 ${parts.join(" / ")}（展开看）`;
+}
+
+/**
  * "按类"那一段：一行一类，点开看这一类的 source 明细。
  *
  * 为什么这一段排在最前面：业主的原话是"一眼看出系统哪里在漏"，而"按角色"那张矩阵回答的
  * 是"谁出错了" —— 两种问法。这一段的顺序是桶 → 条数（后端 `by_class()` 排好的），
  * 三种单位不会混在同一个降序里。
+ *
+ * 默认只画真错误（`trueErrorClasses`）：试错读数（`kind="trial"`）与过程读数
+ * （`kind="process"`）折成一行「另有 …（展开看）」。判定标准见文件头的"错误面默认只列
+ * 真错误"那一节。为什么 0 条的真错误仍可能留一行：`classRows` 把"没查成"留在表里 ——
+ * 那一条是 `unknown`，不是 0。
  *
  * 现算预演那一类（`computed: true`）不上这张表：它的数不是发生次数，所以单独一张表
  * 放在最下面（见 `previewClasses`），计数列也换了名字 —— 两件事在读数上分开。
@@ -173,77 +332,27 @@ function ClassTable(props: {
   view: RoleErrorsView;
   picked: string;
   onPick: (category: string) => void;
+  showFolded: boolean;
+  onToggleFolded: () => void;
 }) {
-  const { view, picked, onPick } = props;
+  const { view, picked, onPick, showFolded, onToggleFolded } = props;
   const [open, setOpen] = useState<string>("");
-  const rows = classRows(view);
-  const counted = countedClasses(view);
+  const rows = trueErrorClasses(view);
+  const folded = foldedClasses(view);
   const preview = previewClasses(view);
-  if (rows.length === 0) {
+  const trialN = trialTotal(view);
+  const processN = folded.filter((one) => one.kind === "process").length;
+  const toggle = (category: string): void => {
+    setOpen(open === category ? "" : category);
+    onPick(category);
+  };
+  if (rows.length === 0 && folded.length === 0 && preview.length === 0) {
     return (
       <div class="empty">
         四个桶里一条都没有，而且每一类都是读出来的 0（state=checked）——
         这不是"没查成"，是"查过了、真的没有"。
       </div>
     );
-  }
-  const out = [];
-  for (const one of counted) {
-    const isOpen = open === one.category;
-    const samples = one.samples ?? [];
-    out.push(
-      <tr key={one.category} class={picked === one.category ? "err-picked" : undefined}>
-        <th>
-          <button
-            class="err-pick"
-            type="button"
-            title="点这一类看它的 source 明细"
-            onClick={() => {
-              setOpen(isOpen ? "" : one.category);
-              onPick(one.category);
-            }}
-          >
-            <span class="mono">{one.category}</span>
-          </button>
-        </th>
-        <td class="tri-reason">{BUCKETS[one.bucket] ?? one.bucket}</td>
-        <td class={one.count === 0 ? "mono err-zero" : "mono err-hot"}>{one.count}</td>
-        <td class="tri-reason">{roleSpread(one)}</td>
-        <td class="mono">
-          {one.this_run} / {one.earlier}
-          {one.no_ts > 0 ? `（${one.no_ts} 条没记时间）` : ""}
-        </td>
-        <td class="tri-reason">{stateWord(one)}</td>
-      </tr>,
-    );
-    if (isOpen) {
-      out.push(
-        <tr key={`${one.category}-open`}>
-          <td colSpan={6}>
-            <div class="err-detail">
-              <div class="section-title">{one.category} —— {one.meaning}</div>
-              {one.state !== "checked" ? (
-                <div class="tri-reason">{stateWord(one)}</div>
-              ) : null}
-              {samples.length === 0 ? (
-                <div class="tri-reason">
-                  这一类没有留样的明细（0 条，或者样本是为 0 的旧读数）。
-                </div>
-              ) : (
-                <ul class="list">
-                  {samples.map((s) => (
-                    <li key={`${s.source}|${s.ref}|${s.ts}|${s.code}`}>
-                      <span class="mono">{sampleWhere(s)}</span>
-                      <span class="tri-reason"> — {s.detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </td>
-        </tr>,
-      );
-    }
   }
   return (
     <>
@@ -259,9 +368,63 @@ function ClassTable(props: {
               <th>三态</th>
             </tr>
           </thead>
-          <tbody>{out}</tbody>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={6} class="tri-reason">
+                  真错误 0 条（读出来的 0，不是没查成）；下面还有折叠的试错 / 过程读数。
+                </td>
+              </tr>
+            ) : (
+              <ClassRowList rows={rows} open={open} onToggle={toggle} picked={picked} />
+            )}
+            {folded.length === 0 ? null : (
+              <tr>
+                <td colSpan={6}>
+                  <button
+                    class="err-pick"
+                    type="button"
+                    title="展开：这些不是错误面默认要看的（模型试错 / 过程读数）"
+                    onClick={onToggleFolded}
+                  >
+                    <span class="mono">
+                      {showFolded ? "收起折叠的读数" : foldedSummary(trialN, processN)}
+                    </span>
+                  </button>
+                </td>
+              </tr>
+            )}
+          </tbody>
         </table>
       </div>
+      {showFolded && folded.length > 0 ? (
+        <>
+          <div class="section-title">折叠的读数（试错 + 过程；不是错误面默认要看的）</div>
+          <div class="tri-reason">
+            试错 = 受控拒绝撞在设计内的闸上（越权边 / 撞名 / 参数门 / 受控理由码 /
+            被拒之后的合法转投）：模型按拒信改一版就能重来，不是产品缺陷。过程读数 =
+            系统在按设计工作（拆步 / 执行条数 / 转交办成 / 自愈 / 内容质量）。
+            两者都仍读得到、仍有三态；过程读数的单位各不相同（步 / 条 / 次），不合计。
+          </div>
+          <div class="err-scroll">
+            <table class="grid err-matrix">
+              <thead>
+                <tr>
+                  <th>类目</th>
+                  <th>桶</th>
+                  <th>条数</th>
+                  <th>角色</th>
+                  <th>这一趟 / 更早</th>
+                  <th>三态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ClassRowList rows={folded} open={open} onToggle={toggle} picked={picked} />
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
       {preview.length === 0 ? null : (
         <>
           <div class="section-title">现算预演（以此刻盘面看，现在收工会被什么拦）</div>
@@ -369,12 +532,13 @@ export function UnreadableBand(props: { reason: string }) {
 function RoleDetail(props: {
   view: RoleErrorsView;
   role: string;
+  columns: string[];
   meanings: Record<string, string>;
   glossReady: boolean;
   glossProblem: string;
 }) {
-  const { view, role, meanings, glossReady, glossProblem } = props;
-  const cats = matrixColumns(view).filter((one) => cellCount(view, role, one) > 0);
+  const { view, role, columns, meanings, glossReady, glossProblem } = props;
+  const cats = columns.filter((one) => cellCount(view, role, one) > 0);
   /** 这一格没有释义时该说哪句话：还在读 / 表里没登记，是两句不同的话。 */
   const why = (category: string): string => {
     if (meanings[category] !== undefined) {
@@ -421,6 +585,8 @@ export function RoleErrors() {
   const [tick, setTick] = useState(0);
   const [openRole, setOpenRole] = useState("");
   const [onlyCategory, setOnlyCategory] = useState("");
+  /** 折叠区是否展开（默认不展开：错误面先给真错误）。 */
+  const [showFolded, setShowFolded] = useState(false);
   /** 矩阵那一层（量它有没有横向溢出）。 */
   const scrollRef = useRef<HTMLDivElement>(null);
   const [overflowing, setOverflowing] = useState(false);
@@ -471,7 +637,7 @@ export function RoleErrors() {
    * 所以只在"影响溢出的那几件事"变了才量：
    * 显示了哪几列（`measureKey`）与窗口尺寸（同一条 effect 里挂 `resize`）。
    */
-  const measureKey = `${onlyCategory}|${view === null ? "" : Object.keys(view.data.categories).length}`;
+  const measureKey = `${onlyCategory}|${showFolded}|${view === null ? "" : Object.keys(view.data.categories).length}`;
   useEffect(() => {
     const measure = (): void => {
       const box = scrollRef.current;
@@ -501,10 +667,22 @@ export function RoleErrors() {
   }
 
   const columns = matrixColumns(view);
-  const shown = onlyCategory === "" || columns.indexOf(onlyCategory) < 0
-    ? columns
+  // 默认视图只留真错误列：试错列与过程列折进「展开看」那一行。
+  // 过程读数本来就不在 `categories`（那是角色侧错误表），这里过滤的是试错列。
+  const visibleColumns = columns.filter(
+    (name) => showFolded || !isFoldedKind(classKind(view, name)),
+  );
+  const shown = onlyCategory === "" || visibleColumns.indexOf(onlyCategory) < 0
+    ? visibleColumns
     : [onlyCategory];
-  const rows = matrixRows(view);
+  const allRoles = matrixRows(view);
+  // 一行只在当前视图里至少有一格非 0 时才画：默认视图不替折叠的试错充条目。
+  const rows = allRoles.filter(
+    (role) => shown.some((category) => cellCount(view, role, category) > 0),
+  );
+  const foldedRows = foldedClasses(view);
+  const trueTotal = trueErrorTotal(view);
+  const trialN = trialTotal(view);
   const top = topCategories(view, TOP_LIMIT);
   const tally = classTally(view);
   const previewSum = previewTotal(view);
@@ -530,6 +708,10 @@ export function RoleErrors() {
     >
       <div class="readings">
         角色侧 <b class="mono">{view.data.total}</b>
+        <span class="tri-reason">
+          （真错误 <span class="mono">{trueTotal}</span> / 试错{" "}
+          <span class="mono">{trialN}</span>）
+        </span>
         <span class="tri-reason"> · </span>
         系统侧 <b class="mono">{view.data.system_total}</b>
         {previewSum === 0 ? null : (
@@ -543,7 +725,7 @@ export function RoleErrors() {
           {" "}
           · 三个数刻意不相加：三种单位（谁做错了 / 系统哪里坏了 / 现在积着什么）·
           {" "}
-          {rows.length} 个角色有记录 · 读数时间 {readAt === "" ? "（未记）" : readAt}
+          {allRoles.length} 个角色有记录 · 读数时间 {readAt === "" ? "（未记）" : readAt}
           （盘上一变就要重新读）
         </span>
       </div>
@@ -602,6 +784,14 @@ export function RoleErrors() {
       <ClassTable
         view={view}
         picked={onlyCategory}
+        showFolded={showFolded}
+        onToggleFolded={() => {
+          setShowFolded((one) => !one);
+          // 收起时把过滤留在一条看不见的列上会让矩阵只剩一列，看起来像"真错误只有这一格"。
+          if (showFolded && isFoldedKind(classKind(view, onlyCategory))) {
+            setOnlyCategory("");
+          }
+        }}
         onPick={(category) => {
           setOnlyCategory(onlyCategory === category ? "" : category);
         }}
@@ -610,8 +800,9 @@ export function RoleErrors() {
       <div class="section-title">按角色（谁出错了）</div>
       {rows.length === 0 ? (
         <div class="empty">
-          全 0：这个工作区里没有任何角色留下错误动作（已读出，checked=true）。
-          它不是"没查到"—— 这一栏在没查到时显示的是另一个样子。
+          {foldedRows.length === 0
+            ? "全 0：这个工作区里没有任何角色留下错误动作（已读出，checked=true）。它不是\"没查到\"—— 这一栏在没查到时显示的是另一个样子。"
+            : "真错误 0 条（读出来的 0，不是没查成）；这个工作区只剩试错 / 过程读数，点上面的「展开看」。"}
         </div>
       ) : (
         <div class="err-scroll" ref={scrollRef}>
@@ -633,7 +824,7 @@ export function RoleErrors() {
                     </button>
                   </th>
                 ))}
-                <th>合计</th>
+                <th>合计（当前视图）</th>
               </tr>
             </thead>
             <tbody>
@@ -659,7 +850,9 @@ export function RoleErrors() {
                       </td>
                     );
                   })}
-                  <td class="mono err-hot">{view.data.role_total[role] ?? 0}</td>
+                  <td class="mono err-hot">
+                    {shown.reduce((n, category) => n + cellCount(view, role, category), 0)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -695,6 +888,7 @@ export function RoleErrors() {
         <RoleDetail
           view={view}
           role={openRole}
+          columns={matrixColumns(view)}
           meanings={meanings}
           glossReady={gloss !== null}
           glossProblem={glossProblem}

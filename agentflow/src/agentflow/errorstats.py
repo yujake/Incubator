@@ -94,6 +94,25 @@
 判据 `tests/test_proof_defects_are_quality_not_error_actions.py` 钉住"换栏不丢读数"，
 并带反真空（把它的归宿改回 error ⇒ 必红）。
 
+## 受控拒绝是模型试错，不是产品缺陷（2026-12-11 业主口径）
+
+判定标准（错误面只按这一句分档）：
+
+> 一次受控拒绝发生在角色侧、且撞的是设计内的那道闸（越权边 / 撞名 / 参数门 /
+> 受控理由码 / 被拒之后的合法转投）⇒ 属于模型试错，不是产品缺陷 ⇒ 仍读得到
+> （`kind="trial"`），但错误面默认折叠；过程读数（`kind="process"`）是过程事实，
+> 同样默认折叠；其余"需要人看 / 需要修"的（编工具名、绕写口、系统没判、判据自己失败、
+> 低报缺陷、板项没人收口……）才是真错误，默认展示。
+
+所以 `by_class()` 的每一行多一格 `kind`：它就是这条口径的机器可读落点 ——
+`kind` 默认等于 `bucket`（`error` / `system` / `state` / `process`），
+只有落进 `TRIAL_CATEGORIES` 的角色侧类目写成 `trial`。页面据 `kind` 分默认视图与折叠区，
+不按类目名写死（类目表会变，写死的名单改名那一天会静默把试错重新混回错误面）。
+
+为什么这只是一格"呈现分档"而不是改计数：`total` / `role_total` / `by_role` 仍是
+`ERROR_CATEGORIES` 的全集 —— 试错也是真的发生过、真的被拒了，"错误动作计数"这个历史量
+不能追溯性变小（那会让老报告里的数字改义）。变的只是"错误面默认先给人看哪一批"。
+
 两处读数各有唯一来源，都不读"步的那段文字"：`steps_split` 取 `result` 里的结构字段
 `multi_call`（取 `call_index == 0` 的那一条 ⇒ 一步正好一次），逐条结局取 `agent_step_call`
 记录。为什么不扫 `warn` 里那句"这一步给了 N 条调用，已按顺序逐条"：
@@ -497,6 +516,39 @@ ALL_CATEGORIES: tuple[tuple[str, str], ...] = (
 
 #: 哪些类目算"角色侧错误动作"（计入 `total` / `role_total`）。分桶只认这一张表，不认调用点。
 ERROR_CATEGORY_NAMES: frozenset[str] = frozenset(cat for cat, _why in ERROR_CATEGORIES)
+
+#: "模型试错"：角色侧、且撞的是设计内的那道闸 —— 拒信给了正路，模型改一版就能重来。
+#:
+#: 判定标准（2026-12-11 业主口径，逐字见模块 docstring 那一节）：受控拒绝发生在角色侧、
+#: 且撞的是设计内的闸 ⇒ 模型试错，不是产品缺陷。仍留在 `ERROR_CATEGORIES` 里（`total` /
+#: 历史读数不追溯变小），只是 `by_class()` 的行上 `kind="trial"`，错误面默认折叠。
+#:
+#: 为什么逐个点名、不按 `controlled_refusal` 一类横扫：`unknown_tool` 也是"改一版就能重来"，
+#: 但它是模型编了一个不存在的名字 —— 幻觉与试错在读数上必须分得开（前者要人看工具面 /
+#: 提示词为什么没广告到，后者只要看拒信够不够清楚）。反过来 `tool_refused_path` 是对着
+#: 盘上不存在的东西干活，也不是"设计内的闸在正常拦"。
+#:
+#: 刻意不在这一张表里的（都算真错误）：`not_in_roster`（喊错收件人）、`capacity_refused`
+#: （超深度 / 扇出 / 预算）、`tool_refused_path`（幻觉路径）、`tool_refused_reserved`
+#: （手写框架产物）、`tool_refused_edit_window`（没读盘就改）、`schema_invalid` /
+#: `duplicate_conflict`（写入期）、`experiment_refused` / `reply_shape_rejected` 等。
+TRIAL_CATEGORIES: tuple[tuple[str, str], ...] = (
+    ("forbidden_edge",
+     "越权边是结构闸：换参数、换动作都还是同一条边，拒信点名正路 —— 模型试错"),
+    ("roster_write_refused",
+     "撞名 / reuse 与 want_name 同时给：这次派活没成立，换一个名字就能重来 —— 模型试错"),
+    ("param_invalid",
+     "参数门：必填缺失 / 类型或枚举不对，拒信给可照抄的形态 —— 模型试错"),
+    ("controlled_refusal",
+     "受控理由码拒收：码可枚举、拒信带正路 —— 模型试错"),
+    ("tool_refused_controlled",
+     "工具层受控拒（只有 state=refused、没有码）：框架按设计拒了这一笔 —— 模型试错"),
+    ("relay_after_refusal",
+     "被禁边拒掉之后的代唤请示：转投是设计里的正路，不是重试同一条边 —— 模型试错"),
+)
+
+#: 模型试错的类目名（`by_class()` 的 `kind="trial"` 只从这一张表来）。
+TRIAL_CATEGORY_NAMES: frozenset[str] = frozenset(cat for cat, _why in TRIAL_CATEGORIES)
 
 #: 哪些类目是系统侧（进 `system` 桶，不进角色合计）。
 SYSTEM_CATEGORY_NAMES: frozenset[str] = frozenset(cat for cat, _why in SYSTEM_CATEGORIES)
@@ -1071,6 +1123,29 @@ class ErrorStats:
                 out[cat] = n
         return out
 
+    def true_error_categories(self) -> dict[str, int]:
+        """真错误类目 → 全角色合计（`ERROR_CATEGORIES` 去掉 `TRIAL_CATEGORIES`，只留非 0）。
+
+        与 `categories()` 的关系：后者是"错误动作计数"的全集（含模型试错）；这一格是
+        错误面默认要给人看的那一批。两者都不改 `total` —— 差别只在呈现分档
+        （模块 docstring 的"受控拒绝是模型试错"那一节）。
+        """
+        return {cat: n for cat, n in self.categories().items()
+                if cat not in TRIAL_CATEGORY_NAMES}
+
+    def trial_categories(self) -> dict[str, int]:
+        """模型试错类目 → 全角色合计（按 `TRIAL_CATEGORIES` 的顺序，只留非 0）。
+
+        它们不进 `total` 之外的任何新数：这一格只是把"错误动作"里属于试错的那一批
+        单独摊开，让页面折起来时仍报得出"另有 N 条试错读数"。
+        """
+        out: dict[str, int] = {}
+        for cat, _why in TRIAL_CATEGORIES:
+            n = self.category_total(cat)
+            if n:
+                out[cat] = n
+        return out
+
     def system_categories(self) -> dict[str, int]:
         """系统侧类目 → 条数（按 `SYSTEM_CATEGORIES` 的顺序，只留非 0 的）。"""
         return {cat: int(self.system.get(cat, 0)) for cat, _why in SYSTEM_CATEGORIES
@@ -1097,12 +1172,15 @@ class ErrorStats:
     def by_class(self) -> list[dict[str, Any]]:
         """按类的一行一条（页面"按类"那一段与 CLI 都用这一份）。
 
-        一条 = `{category, bucket, count, meaning, state, checked, reason, by_role}`；
+        一条 = `{category, bucket, kind, count, meaning, state, checked, reason, by_role}`；
         现算预演那几类（`PREVIEW_CATEGORIES`）多一格 `computed: true` —— 它们的 `count`
         是"以此刻盘面看，现在收工会被几条拦"，不是"动作发生过几次"，所以不许与
         "发生次数"混排；这一格是网页与脚本分开它们的唯一机器可读标记（其它类不带这个键）。
         `bucket ∈ {error, system, state, process}` —— 页面上分栏、排序时也只在自己那一栏
         里排：把三种单位混在一个降序表里，第一条永远是单位最大的那个，读的人会以为它最严重。
+        `kind` 是"错误面默认给不给看"的那一格：默认等于 `bucket`，角色侧里落进
+        `TRIAL_CATEGORIES` 的写成 `trial`（模型试错，折叠）。页面只认这一格，不按类目名写死
+        （口径见模块 docstring 的"受控拒绝是模型试错"那一节）。
 
         为什么计数为 0 的类目也出现（而 `categories()` 只留非 0）：这一页的价值是
         "一眼看出哪里在漏"，而"这一类这一趟 0 条"与"这一类根本没接上"必须分得开 ——
@@ -1126,8 +1204,13 @@ class ErrorStats:
                     n = sum(per_role.values())
                 tri = dict(self.class_state.get(cat) or {})
                 span = dict(self.spans.get(cat) or {})
+                # 呈现分档：桶是"这个数是什么"，kind 是"错误面默认给不给看"。
+                # 只有角色侧里落进 TRIAL_CATEGORIES 的那几类才改档；系统侧 / 状态读数 /
+                # 过程读数各自保留桶名，页面据桶与 kind 一起画。
+                kind = ("trial" if bucket == "error" and cat in TRIAL_CATEGORY_NAMES
+                        else bucket)
                 row: dict[str, Any] = {
-                    "category": cat, "bucket": bucket, "count": int(n),
+                    "category": cat, "bucket": bucket, "kind": kind, "count": int(n),
                     "meaning": meaning.get(cat, ""), "by_role": per_role,
                     "checked": bool(tri.get("checked", self.checked)),
                     "state": str(tri.get("state") or ("checked" if self.checked
