@@ -1205,6 +1205,7 @@ export interface TaskRow {
   keep_alive: boolean;
   settled_at_parent_exit: boolean;
   expects_was: string;
+  runs: Record<string, unknown>[];
   by_role: string;
   by_role_source: string;
   by_task_id: string;

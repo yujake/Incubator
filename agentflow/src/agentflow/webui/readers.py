@@ -10436,6 +10436,15 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # 撤销之后 `expects` 被清空，原值落在这一格。
       # 同上一条：它是 `Task` 的列，盘上有它就得在 types.ts 里声明。
       ("expects_was", "string"),
+      # 同号多趟（`schema.Task.runs`）：一行仍是这份活的身份，已经收口的各趟读数
+      # 记在这里，按收口先后排。`ARRAY_FIELD_KINDS["tasks"]["runs"]` 登记成 `seq`
+      # 而不是 `set` ⇒ 顺序本身就是读数的一部分，声明层不许改成集合语义。
+      # 段里的格子由两个生产点给全（`conductor._run_segment` 与
+      # `stopctl._record_reconciled_run`）；而 `Task.validate` 只保证"对象数组、每段
+      # 带 started_at"，其余键不是 schema 的承诺 ⇒ 与 `DocumentRow.sections` /
+      # `VerificationRow.findings` 同一条写法，声明成对象数组，不在这里另立一份段的
+      # 类型（另立就等于替 schema 的兜底作保）。
+      ("runs", "Record<string, unknown>[]"),
       # 任务行的编号就是它自己的 `task_id`（按它反查，命中的是这一趟自己的收尾事件）。
       # 角色这一格照业主的口径只认 `created_by`（Task 没有那一栏）⇒ 空串。
       ("by_role", "string"), ("by_role_source", "string"),
