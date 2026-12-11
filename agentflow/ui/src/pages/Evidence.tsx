@@ -43,12 +43,13 @@
  * - 现行性列：active 是补集兜底名，写 `—`；只有被取代 / 被证否 / 被放弃时才写
  *   具体原因与所指编号。
  *
- * ## 五元位与「优化」
+ * ## 五元位与「优化」（2026-12-11 收窄）
  *
- * - 五元位每一位一格：第 1 位 numeric、第 2 位 proof、第 3 位 reviewed、
- *   第 4 位 formal（按路径那一格）、第 5 位 audited 各占一列；
- * - 第 3 位与第 4 位同一个样式：一份证明一格（`#p1 已签 ｜ #p2 未签`）；
- * - 命题台账补一列「优化」，与第 3 位 reviewed 并排：读后端逐份的 `optimized_paths`
+ * - 五个位折成一列「五位」：单元格里五个紧凑徽标（`N:pending P:pending R:…`），
+ *   悬停逐位给全称与状态说明；每一位的 `data-bit-*`（numeric / proof / reviewed /
+ *   formal / audited）仍在，判据与排障按位取得到读数；
+ * - 第 3 位与第 4 位仍是二维的：徽标里给签了几份 / 过了几条，悬停给逐证明 / 逐路径；
+ * - 命题台账补一列「优化」，读后端逐份的 `optimized_paths`
  *   （`[{proof_no, state}]`，三态由 `evidencebits.optimized_state` 给）；
  * - 三档词逐字是「已优化 / 未优化 / 未记录」：缺格（`not_recorded`）不许折成
  *   「未优化」—— 那一格在存量行上根本不存在，折平会让整库一次全变「未优化」；
@@ -73,6 +74,7 @@ import { ApiError, REQUEST_TIMEOUT_MS, api, whyOf } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Consistency } from "../components/Consistency";
+import { FiveBits } from "../components/FiveBits";
 import { Nontriviality } from "../components/Nontriviality";
 import { formatUsd } from "../components/Money";
 import { PagedTable } from "../components/PagedTable";
@@ -81,11 +83,16 @@ import type { Column } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
 import { useLive } from "../live";
 import {
+  bodyText,
+  bodyTooltip,
   currentnessText,
+  fiveBitBadges,
+  gradeNontrivialityTitle,
   gradeText,
   kindText,
-  ledgerFields,
+  ledgerColumns,
   manuscriptText,
+  manuscriptVsignTitle,
   originText,
   provenanceText,
   vsignText,
@@ -434,75 +441,9 @@ const QUOTE_WORDS: Record<string, { text: string; kind: string }> = {
   no_evidence: { text: "没有可复核的区间", kind: "badge-unknown" },
 };
 
-/** 五元位第 4 位逐路径的五档（后端 `evidencebits.FORMAL_PATH_STATES`）。 */
-const FORMAL_WORDS: Record<string, string> = {
-  verified: "verified",
-  failed: "failed",
-  pending: "pending",
-  na: "na（不适用）",
-  stale: "stale（验过、过期了）",
-};
-
-/** 五元位那四位标量位的状态词（后端 `evidencebits.BIT_STATES` 的四档）。
- *
- * 词表外的值原样印：把认不出的状态折成 `pending`（"还没做"）与折成 `verified`
- * 一样危险 —— 一个是把做过的事说成没做，一个是把没做的事说成做了。
- */
-const BIT_WORDS: Record<string, string> = {
-  verified: "verified（已做）",
-  failed: "failed（没通过）",
-  na: "na（不适用）",
-  pending: "pending（未做）",
-};
-
-/** 一个标量位的词（空串 = 这一位没读出来 ⇒ `unknown`，不冒充 `pending`）。 */
-function bitWord(state: string): string {
-  if (state === "") {
-    return "unknown（这一位没读出来）";
-  }
-  return BIT_WORDS[state] ?? state;
-}
-
-/** 第 1 / 2 / 5 位那一格：一位一个词（读不到写 `unknown`，不写「未做」）。 */
-function bitCell(state: string) {
-  return state === "" ? (
-    <span class="tri-reason">{bitWord(state)}</span>
-  ) : (
-    <span class="mono">{bitWord(state)}</span>
-  );
-}
-
-/** 第 3 位那一格：按证明逐条签（`#p1 已签 ｜ #p2 未签`）。
- *
- * 与第 4 位同一个样式（一份证明一行）：这一位在盘上是"证明号 ⇒ 签没签过"那张表，
- * 折成一句"审过"就等于让 `#p2` 借 `#p1` 的光。没有逐条记录时退回汇总位那个词，
- * 但明写"说不出是哪一份签的"—— 那与"没签"不是同一句话。
- */
-function reviewedCell(r: StatementRow) {
-  if (r.reviewed_paths.length === 0) {
-    // 同 `optimizedCell`：那句括注只在悬浮里，格子里留「汇总位 已签」这个读数。
-    return (
-      <span
-        class="tri-reason"
-        title="这一条没有逐证明的签名记录，说不出是哪一份签的 —— 所以这里退回汇总位那个词"
-      >
-        汇总位 {bitWord(r.bit_reviewed)}
-      </span>
-    );
-  }
-  return (
-    <span
-      class="mono"
-      title="第 3 位是按证明签的：一份证明一格，任一条签过即算过；签的是不是现在这一份正文，看「证明级」那一卡的证明一致"
-    >
-      {r.reviewed_paths.map((p) => `#p${p.proof_no} ${p.reviewed ? "已签" : "未签"}`).join(" ｜ ")}
-    </span>
-  );
-}
-
 /** 「优化」那一格的三档词（后端 `evidencebits.OPTIMIZED_STATES`：true / false / not_recorded）。
  *
- * 后端给 token、词只在这一处映射（与 `QUOTE_WORDS` / `FORMAL_WORDS` 同一条纪律）。
+ * 后端给 token、词只在这一处映射（与 `QUOTE_WORDS` 同一条纪律）。
  * `not_recorded` 的页面词逐字是「未记录」而不是「未优化」：缺格（存量行还没有这一格）
  * 与"这一份确实还没洗"是两件事 —— 折平会让整库一次全变「未优化」，读的人会去洗
  * 3000+ 条本来没欠账的证明。
@@ -641,37 +582,6 @@ function quoteCell(r: StatementRow) {
   );
 }
 
-/** 正文那一格：短版优先、缺席退回全文（R93：盘上短版常为空，整列 `unknown` 像没读到）。 */
-function bodyCell(r: StatementRow) {
-  if (r.statement_text !== "") {
-    return r.statement_text;
-  }
-  if (r.statement_full !== "") {
-    return (
-      <>
-        {r.statement_full}
-        <span class="tri-reason">（短版没写；这是含假设的全文）</span>
-      </>
-    );
-  }
-  return <span class="tri-reason">（这一行没写正文）</span>;
-}
-
-/** 第 4 位那一格：按路径逐条印（`形式化：路径1 verified ｜ 路径2 pending`）。 */
-function formalCell(r: StatementRow) {
-  if (r.formal_paths.length === 0) {
-    return <span class="tri-reason">不适用（这一条还没有形式化的路径读数）</span>;
-  }
-  const text = r.formal_paths
-    .map((p) => `路径${p.proof_no} ${FORMAL_WORDS[p.state] ?? p.state}`)
-    .join(" ｜ ");
-  return (
-    <span class="mono" title="第 4 位是二维的（一份证明一行）：任一路径通过即算过，而验的是哪一条逐条可读">
-      形式化：{text}
-    </span>
-  );
-}
-
 /** 引文回验的五档计数（读不到的那一档一律算"未查"）＋ 不是「逐字 / 语义」通过的那些行。
  *
  * 两件事本来各扫一遍（`quoteTally` 一趟 + `filter` 一趟，每行各算一次
@@ -700,16 +610,19 @@ function quoteScan(rows: RelationRow[]): {
   return { tally, notClean };
 }
 
-/** 命题台账的列定义表：列 id 与顺序由 `statementLedger.ledgerFields()` 给。
+/** 命题台账的列定义表：列 id 与顺序由 `statementLedger.ledgerColumns()` 给。
  *
- * 判读格在前（档位 / 优化 / 类别 / 出处 / 现行性）；provenance（谁写的、台账编号、
- * 哪篇文献哪一页）不占列 —— 挂在命题号的 tooltip 与「详情」里（业主 2026-11-20 ②③④）。
- * 引文那一列只在有文献行（且不是概念行）时出现；稿 / V 签只在自产行在场时出现。
+ * 判读格在前（等级 / 非平凡度 / 优化 / 类别 / 出处 / 现行性）；provenance（谁写的、
+ * 台账编号、哪篇文献哪一页）不占列 —— 挂在命题号的 tooltip 与「详情」里。
+ * 五个位折成「五位」一列；稿与 V 签并成一列；引文只在文献行（且不是概念行）出现。
+ * 混排表最多 11 列（`statementLedger.BASE_FIELDS` 九列 + quote + manuscript），
+ * 窄屏靠 `.ledger-scroll` 横向滚，不再把表头压成竖排字。
  */
 const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
   stmt_id: {
     key: "stmt_id",
     title: "命题号",
+    className: "col-stmt-id",
     render: (r) => (
       <div>
         <span class="mono" title={provenanceText(r)}>{cell(r.stmt_id)}</span>
@@ -720,38 +633,47 @@ const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
       </div>
     ),
   },
-  // 档位：现算读不到 ⇒ 「没查成」；算出来了但档位为空 ⇒ 「未判」。
+  // 等级与非平凡度并成一格：等级由五位现算，非平凡度是秘书按 T0–T4 判的另一根轴。
   // 2026-12-02 读数审计 R09：这一格读的是后端现算的 `grade`，盘上 `evidence_kind`
   // 那列旧值只进 tooltip 的「历史列」那半句（不进格子 —— 旧值不许冒充档）。
   grade: {
     key: "grade_label",
-    title: "派生等级",
-    render: (r) => (
-      <span
-        title={
-          r.grade_checked
-            ? `现算 grade=${r.grade === "" ? "（空）" : r.grade}（空档写「未判」）` +
-              ` · 盘上历史 evidence_kind=${
-                r.evidence_kind_stored === "" ? "（空）" : r.evidence_kind_stored
-              }（只作历史，不参与本格）`
-            : `没查成：${r.grade_reason}`
-        }
-      >
-        {gradeText(r)}
-      </span>
-    ),
+    title: "派生等级 / 非平凡度",
+    className: "col-grade",
+    render: (r) => {
+      const basis = r.grade_checked
+        ? `现算 grade=${r.grade === "" ? "（空）" : r.grade}（空档写「未判」）` +
+          ` · 盘上历史 evidence_kind=${
+            r.evidence_kind_stored === "" ? "（空）" : r.evidence_kind_stored
+          }（只作历史，不参与本格）`
+        : `没查成：${r.grade_reason}`;
+      return (
+        <span class="grade-pair" title={`${gradeNontrivialityTitle(r)} · ${basis}`}>
+          <span class="mono">{gradeText(r)}</span>
+          <span class="pair-sep">/</span>
+          <Nontriviality
+            word={r.nontriviality_word}
+            label={r.nontriviality_label}
+            meaning={r.nontriviality_meaning}
+            tri={r.nontriviality_tri}
+          />
+        </span>
+      );
+    },
   },
-  // 是否优化，与 reviewed 并排、同一条证明一格。
+  // 是否优化：按证明逐份（`#p1 已优化 ｜ #p2 未优化`）。
   // 三档词：已优化 / 未优化 / 未记录（缺格不许折成「未优化」）。
   optimized: {
     key: "optimized_paths",
     title: "优化",
+    className: "col-optimized",
     render: (r) => optimizedCell(r),
   },
   // 类别：盘上 `kind` 与读侧投影并列（差异用箭头 +「读侧投影」标出，投影不冒充原值）。
   kind: {
     key: "kind",
     title: "类别",
+    className: "col-kind",
     render: (r) => (
       <span class="mono" title={r.kind_projection_basis}>
         {kindText(r)}
@@ -762,6 +684,7 @@ const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
   origin: {
     key: "origin",
     title: "出处",
+    className: "col-origin",
     render: (r) => (
       <span class="mono" title={`盘上的原始 origin=${r.origin === "" ? "（空）" : r.origin}`}>
         {originText(r)}
@@ -772,80 +695,62 @@ const STATEMENT_COLUMNS: Record<LedgerField, Column<StatementRow>> = {
   current: {
     key: "current_word",
     title: "现行性",
+    className: "col-current",
     render: (r) => (
       <span title={r.current_detail === "" ? r.status_word : r.current_detail}>
         {currentnessText(r)}
       </span>
     ),
   },
-  nontriviality: {
-    key: "nontriviality_word",
-    title: "非平凡度",
-    render: (r) => (
-      <Nontriviality
-        word={r.nontriviality_word}
-        label={r.nontriviality_label}
-        meaning={r.nontriviality_meaning}
-        tri={r.nontriviality_tri}
-      />
-    ),
+  label: {
+    key: "label",
+    title: "标签",
+    className: "col-label",
+    render: (r) => cell(r.label),
   },
-  label: { key: "label", title: "标签", render: (r) => cell(r.label) },
-  // 五元位每一位一格：第 4 位按路径（二维），第 3 位按证明逐条。
-  bit_numeric: {
+  // 五个位折成一列：每个徽标带自己的 data-bit-*，悬停给全称 / 三态说明 / 逐证明读数。
+  bits: {
     key: "bit_numeric",
-    title: "第 1 位·numeric（数值实验）",
-    render: (r) => bitCell(r.bit_numeric),
+    title: "五位",
+    className: "col-bits",
+    render: (r) => <FiveBits badges={fiveBitBadges(r)} />,
   },
-  bit_proof: {
-    key: "bit_proof",
-    title: "第 2 位·proof（有证明）",
-    render: (r) => bitCell(r.bit_proof),
-  },
-  reviewed_paths: {
-    key: "reviewed_paths",
-    title: "第 3 位·reviewed（按证明）",
-    render: (r) => reviewedCell(r),
-  },
-  formal_paths: {
-    key: "formal_paths",
-    title: "第 4 位·formal（按路径）",
-    render: (r) => formalCell(r),
-  },
-  bit_audited: {
-    key: "bit_audited",
-    title: "第 5 位·audited（正式审查）",
-    render: (r) => bitCell(r.bit_audited),
-  },
+  // 正文：宽度有下限、单行省略号；悬停给短版与全文（摘要档截断时明说）。
   body: {
     key: "statement_text",
     title: "正文",
-    render: (r) => bodyCell(r),
+    className: "col-body",
+    render: (r) => bodyText(r),
+    cellTitle: (r) => bodyTooltip(r),
   },
   // 引文回验（五档）：只对文献行出现；理由进 tooltip，不再单独占一列。
   quote: {
     key: "quote_state",
     title: "引文回验",
+    className: "col-quote",
     render: (r) => quoteCell(r),
   },
-  // 自产结果才有的两格（文献命题写「不适用」，混排时也一眼看得出）。
+  // 稿与 V 签并成一列：V 签本来就在那份稿上，两格读数各自保留。
   manuscript: {
     key: "manuscript_path",
-    title: "稿",
-    render: (r) => <span class="mono">{manuscriptText(r)}</span>,
-  },
-  vsign: {
-    key: "vsign_state",
-    title: "V 签",
+    title: "稿 / V 签",
+    className: "col-manuscript",
     render: (r) => (
-      <span class="mono" title={r.vsign_detail}>{vsignText(r)}</span>
+      <div class="doc-sign">
+        <span class="mono">{manuscriptText(r)}</span>
+        <span class="doc-sign-vsign">V 签：{vsignText(r)}</span>
+      </div>
     ),
+    cellTitle: (r) => manuscriptVsignTitle(r),
   },
 };
 
 /** 这一批命题行的主表列集（按 origin / kind 算，不是一套列全行通用）。 */
 function statementColumns(rows: StatementRow[]): Array<Column<StatementRow>> {
-  return ledgerFields(rows).map((field) => STATEMENT_COLUMNS[field]);
+  return ledgerColumns(rows).map(({ field, title }) => ({
+    ...STATEMENT_COLUMNS[field],
+    title,
+  }));
 }
 
 export function Evidence() {

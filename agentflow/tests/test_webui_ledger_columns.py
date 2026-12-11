@@ -50,6 +50,19 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 UI_SRC = REPO / "ui" / "src"
 EVIDENCE_TSX = UI_SRC / "pages" / "Evidence.tsx"
 LEDGER_TS = UI_SRC / "statementLedger.ts"
+FIVE_BITS_TSX = UI_SRC / "components" / "FiveBits.tsx"
+APP_CSS = UI_SRC / "theme" / "app.css"
+
+#: 2026-12-11：混排表（外采 + 自产都有的那一批行）最多 11 列。
+MAX_LEDGER_COLUMNS = 11
+#: 五位的逐位 `data-*`（判据与排障按位取；缺一个就是读数丢了）。
+EXPECTED_BIT_ATTRS = [
+    "data-bit-numeric",
+    "data-bit-proof",
+    "data-bit-reviewed",
+    "data-bit-formal",
+    "data-bit-audited",
+]
 
 TS = "2026-11-20T10:00:00+08:00"
 
@@ -134,18 +147,24 @@ const [modulePath, payloadPath] = process.argv.slice(2);
 const mod = await import(pathToFileURL(modulePath).href);
 const payload = JSON.parse(readFileSync(payloadPath, "utf8"));
 
-const out = { fields: [], per_row: [], error: "" };
+const out = { fields: [], titles: [], per_row: [], error: "" };
 try {
   const rows = payload.rows;
   out.fields = mod.ledgerFields(rows);
+  out.titles = mod.ledgerColumns(rows).map((c) => c.title);
   for (const r of rows) {
     out.per_row.push({
       stmt_id: String(r.stmt_id || ""),
       fields: mod.ledgerFields([r]),
+      bits: mod.fiveBitBadges(r),
+      grade_pair_title: mod.gradeNontrivialityTitle(r),
+      body: mod.bodyText(r),
+      body_title: mod.bodyTooltip(r),
       current: mod.currentnessText(r),
       grade: mod.gradeText(r),
       origin: mod.originText(r),
       manuscript: mod.manuscriptText(r),
+      manuscript_title: mod.manuscriptVsignTitle(r),
       vsign: mod.vsignText(r),
       provenance: mod.provenanceText(r),
     });
@@ -198,6 +217,31 @@ def _stub_module(tmp: pathlib.Path, *, old: str, new: str) -> pathlib.Path:
     return doctored
 
 
+#: 五位徽标的渲染转轮：`h` 只记录 `(tag, props, kids)`，不碰 preact / DOM。
+_RENDER_BITS_JS = r"""
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const [modulePath, payloadPath] = process.argv.slice(2);
+globalThis.h = (tag, props, ...kids) => ({ tag, props: props || {}, kids });
+const mod = await import(pathToFileURL(modulePath).href);
+const payload = JSON.parse(readFileSync(payloadPath, "utf8"));
+const tree = mod.FiveBits({ badges: payload.badges });
+process.stdout.write(JSON.stringify(tree));
+"""
+
+
+def _render_bits(badges: list[dict[str, Any]], tmp: pathlib.Path) -> dict[str, Any]:
+    """把 `FiveBits.tsx` 真渲染成 h 调用树（JSX 用 `jsx_factory="h"` 转）。"""
+    assert FIVE_BITS_TSX.is_file(), f"{FIVE_BITS_TSX.relative_to(REPO)} 不在盘上"
+    module = NODE.transpile(FIVE_BITS_TSX, tmp / "FiveBits.mjs", jsx_factory="h")
+    payload = tmp / "bits-payload.json"
+    payload.write_text(json.dumps({"badges": badges}, ensure_ascii=False), encoding="utf-8")
+    runner = tmp / "bits-runner.mjs"
+    runner.write_text(_RENDER_BITS_JS, encoding="utf-8")
+    return NODE.run_json(runner, str(module), str(payload), what="跑五位徽标渲染失败")
+
+
 # ====================================================================== 页面源码
 _BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _LINE_COMMENT = re.compile(r"^[ \t]*//.*$", re.M)
@@ -242,10 +286,12 @@ def _a_problems(fields: list[str], per_row: list[dict[str, Any]]) -> list[str]:
         problems.append("external_lit 行没有引文列")
     if "quote" in own["fields"]:
         problems.append("own_result 行也有引文列（自产结果结构上没有引文）")
-    if "manuscript" not in own["fields"] or "vsign" not in own["fields"]:
-        problems.append("own_result 行没有「稿 / V 签」两列")
-    if "manuscript" in ext["fields"] or "vsign" in ext["fields"]:
+    if "manuscript" not in own["fields"]:
+        problems.append("own_result 行没有「稿 / V 签」列")
+    if "manuscript" in ext["fields"]:
         problems.append("external_lit 行也挂着自产才有的「稿 / V 签」列")
+    if "vsign" in fields or "manuscript" not in fields:
+        problems.append("V 签没有被并进「稿 / V 签」那一列（或仍单独占列）")
     if "quote" not in fields:
         problems.append("外采行在场时表头没有引文列")
     return problems
@@ -288,9 +334,12 @@ def _d_problems(fields: list[str], per_row: list[dict[str, Any]],
         if need not in fields:
             problems.append(f"主表缺判读格 {need!r}")
     titles = _titles(block)
-    for title in ("派生等级", "优化", "类别", "出处"):
+    for title in ("优化", "类别", "出处"):
         if title not in titles:
             problems.append(f"主表缺「{title}」列")
+    merged = [t for t in titles if t.startswith("派生等级") and "非平凡度" in t]
+    if not merged:
+        problems.append("主表缺「派生等级 / 非平凡度」那一格（两轴没有并进同一列）")
     by_id = {str(row["stmt_id"]): row for row in per_row}
     if by_id.get("000000", {}).get("origin") != "文献":
         problems.append("external_lit 行的出处没有译成人话")
@@ -460,3 +509,86 @@ def test_f_stubbing_the_provenance_detail_away_turns_e_red(
     stubbed = _render(fixture_rows, tmp_path, source=doctored)
     problems = _e_problems(stubbed["fields"], stubbed["per_row"], block)
     assert problems, "详情被打桩成空串之后，判据 e 居然还是绿的"
+
+
+# ====================================================================== 列宽 / 五位折叠
+def _column_problems(fields: list[str], titles: list[str],
+                     page_titles: list[str]) -> list[str]:
+    """① 渲染后的列数 ≤ 11、列名与纯函数那一份逐条同序、关键合并列都在。"""
+    problems: list[str] = []
+    if len(fields) > MAX_LEDGER_COLUMNS:
+        problems.append(
+            f"渲染后列数 {len(fields)} 超过 {MAX_LEDGER_COLUMNS}（十个位 / 等级 / 稿签没有折）")
+    if page_titles != titles:
+        problems.append(f"页面列名与 ledgerColumns() 不一致：页面 {page_titles} / 纯函数 {titles}")
+    if "五位" not in titles:
+        problems.append("主表没有「五位」那一列")
+    if not any(t.startswith("派生等级") and "非平凡度" in t for t in titles):
+        problems.append("派生等级与非平凡度没有并进同一列")
+    if "正文" not in titles:
+        problems.append("主表没有「正文」列")
+    if "稿 / V 签" not in titles:
+        problems.append("稿与 V 签没有并进同一列")
+    return problems
+
+
+def test_rendered_ledger_has_at_most_eleven_columns(fixture_rows: list[dict[str, Any]],
+                                                    tmp_path: pathlib.Path) -> None:
+    """① 正控：混排表（外采 + 自产都在场）渲染后 ≤ 11 列，且列名与页面逐条一致。"""
+    got = _render(fixture_rows, tmp_path)
+    page_titles = _titles(_statement_block())
+    assert _column_problems(got["fields"], got["titles"], page_titles) == [], (
+        _column_problems(got["fields"], got["titles"], page_titles))
+    # 正文列：最小宽度 + 单行省略号；全文在悬停里（`bodyTooltip` 这条读数还在）。
+    block = _statement_block()
+    assert 'className: "col-body"' in block, "正文列没有挂 col-body（宽度 / 省略号没有落点）"
+    assert "bodyTooltip(" in block, "正文列没有把全文放进悬停"
+    css = APP_CSS.read_text(encoding="utf-8")
+    for needle in ("overflow-x: auto", "text-overflow: ellipsis", "td.col-body",
+                   "th.col-bits", "white-space: nowrap"):
+        assert needle in css, f"命题台账的窄屏样式缺 `{needle}`"
+
+
+def test_the_five_bits_keep_one_data_attribute_per_bit(
+        fixture_rows: list[dict[str, Any]], tmp_path: pathlib.Path) -> None:
+    """② 正控：五个位折成一格之后，逐位 `data-bit-*` 仍在（读模型没有丢）。"""
+    got = _render(fixture_rows, tmp_path)
+    assert got["per_row"], "夹具没有行（判据失去对象）"
+    assert EXPECTED_BIT_ATTRS == [
+        "data-bit-numeric", "data-bit-proof", "data-bit-reviewed",
+        "data-bit-formal", "data-bit-audited",
+    ], "夹具写坏了：逐位 data-* 的名单被改过"
+    for row in got["per_row"]:
+        assert [b["attr"] for b in row["bits"]] == EXPECTED_BIT_ATTRS, row["bits"]
+    row = got["per_row"][0]
+    tree = _render_bits(row["bits"], tmp_path)
+    assert tree["tag"] == "span", tree
+    assert tree["props"]["class"] == "five-bits", tree["props"]
+    kids = tree["kids"]
+    nodes = kids[0] if len(kids) == 1 and isinstance(kids[0], list) else kids
+    assert len(nodes) == len(EXPECTED_BIT_ATTRS), nodes
+    for attr in EXPECTED_BIT_ATTRS:
+        hits = [node for node in nodes if attr in node["props"]]
+        assert len(hits) == 1, f"渲染树里 {attr} 不是恰好一个：{nodes}"
+        node = hits[0]
+        assert node["tag"] == "span", node
+        assert "bit-badge" in node["props"]["class"], node["props"]
+        assert node["props"].get("title", "") != "", f"{attr} 没有悬停全称"
+
+
+def test_splitting_the_five_bits_back_into_five_columns_turns_the_count_red(
+        fixture_rows: list[dict[str, Any]], tmp_path: pathlib.Path) -> None:
+    """③ 反真空：把五位拆回五列 ⇒ ① 的列数判据必须红。"""
+    got = _render(fixture_rows, tmp_path)
+    page_titles = _titles(_statement_block())
+    assert _column_problems(got["fields"], got["titles"], page_titles) == []
+
+    doctored = _stub_module(
+        tmp_path,
+        old='  "bits",\n  "body",\n',
+        new=('  "bit_numeric",\n  "bit_proof",\n  "reviewed_paths",\n'
+             '  "formal_paths",\n  "bit_audited",\n  "body",\n'))
+    stubbed = _render(fixture_rows, tmp_path, source=doctored)
+    problems = _column_problems(stubbed["fields"], stubbed["titles"], page_titles)
+    assert problems, "五位被拆回五列之后，列数判据居然还是绿的"
+    assert any("超过" in line for line in problems), problems

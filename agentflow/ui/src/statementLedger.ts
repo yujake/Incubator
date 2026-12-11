@@ -34,7 +34,13 @@
  */
 import type { StatementRow } from "./types";
 
-/** 主表能出现的那几格（顺序就是页面上的列序）。 */
+/** 主表能出现的那几格（顺序就是页面上的列序）。
+ *
+ * 2026-12-11（真机 my-research-2 的呈现缺陷）：五个位折成 `bits` 一列（单元格里
+ * 五个紧凑徽标，逐位的 `data-bit-*` 仍在）；`nontriviality` 不再单独占列，与
+ * `grade` 并进同一格；稿与 V 签并成 `manuscript` 一格（V 签本来就在那份稿上）。
+ * 这样混排表最多 11 列（见 `ledgerColumns`），窄屏不再把表头压成竖排字。
+ */
 export type LedgerField =
   | "stmt_id"
   | "grade"
@@ -42,17 +48,11 @@ export type LedgerField =
   | "kind"
   | "origin"
   | "current"
-  | "nontriviality"
   | "label"
-  | "bit_numeric"
-  | "bit_proof"
-  | "reviewed_paths"
-  | "formal_paths"
-  | "bit_audited"
+  | "bits"
   | "body"
   | "quote"
-  | "manuscript"
-  | "vsign";
+  | "manuscript";
 
 /** 每一行都要有的判读格（与 origin / kind 无关）。 */
 export const BASE_FIELDS: readonly LedgerField[] = [
@@ -62,13 +62,8 @@ export const BASE_FIELDS: readonly LedgerField[] = [
   "kind",
   "origin",
   "current",
-  "nontriviality",
   "label",
-  "bit_numeric",
-  "bit_proof",
-  "reviewed_paths",
-  "formal_paths",
-  "bit_audited",
+  "bits",
   "body",
 ];
 
@@ -97,9 +92,29 @@ export function ledgerFields(rows: StatementRow[]): LedgerField[] {
     fields.push("quote");
   }
   if (rows.some(isOwnResult)) {
-    fields.push("manuscript", "vsign");
+    fields.push("manuscript");
   }
   return fields;
+}
+
+/** 每一列的上屏名（与 `ledgerFields` 同一份顺序，页面不另抄一份字面量）。 */
+export const LEDGER_TITLES: Record<LedgerField, string> = {
+  stmt_id: "命题号",
+  grade: "派生等级 / 非平凡度",
+  optimized: "优化",
+  kind: "类别",
+  origin: "出处",
+  current: "现行性",
+  label: "标签",
+  bits: "五位",
+  body: "正文",
+  quote: "引文回验",
+  manuscript: "稿 / V 签",
+};
+
+/** 这一批行会渲染出来的列（`field` 对应页面列，`title` 是表头）。 */
+export function ledgerColumns(rows: StatementRow[]): Array<{ field: LedgerField; title: string }> {
+  return ledgerFields(rows).map((field) => ({ field, title: LEDGER_TITLES[field] }));
 }
 
 /** 现行性那一格：active 写 `—`（兜底名不印），其余用后端算好的那句话。 */
@@ -230,4 +245,186 @@ export function provenanceText(row: StatementRow): string {
     `收录：${at}`,
     `出处：${originDetail(row)}`,
   ].join(" · ");
+}
+
+// ============================================================== 五位（折成一列）
+/** 五位的位名（后端 `evidencebits.BIT_NAMES` 的同一组词，页面只用来写悬停全称）。 */
+export type BitKey = "numeric" | "proof" | "reviewed" | "formal" | "audited";
+
+/** 一格里一个位的读数：`attr` 是 `data-bit-*` 的名字，`state` 是逐位保留的原始读数。 */
+export interface BitBadge {
+  key: BitKey;
+  attr: string;
+  label: string;
+  state: string;
+  tone: string;
+  title: string;
+}
+
+const BIT_FULL: Record<BitKey, string> = {
+  numeric: "第 1 位 numeric（数值实验）",
+  proof: "第 2 位 proof（有证明）",
+  reviewed: "第 3 位 reviewed（按证明逐条签）",
+  formal: "第 4 位 formal（按路径逐条验）",
+  audited: "第 5 位 audited（正式审查）",
+};
+
+/** 逐位 `data-*` 的名字（判据与排障按位取；写成字面量，页面渲染时不会拼错）。 */
+const BIT_ATTRS: Record<BitKey, string> = {
+  numeric: "data-bit-numeric",
+  proof: "data-bit-proof",
+  reviewed: "data-bit-reviewed",
+  formal: "data-bit-formal",
+  audited: "data-bit-audited",
+};
+
+/** 每一档状态在页面上的意思（悬停里逐位都给这一句，不另编一套词）。 */
+const BIT_STATE_NOTE =
+  "状态词：verified（已做）/ failed（没通过）/ na（不适用）/ pending（未做）/" +
+  "unknown（空串：这一位没读出来，不当成 pending）";
+
+const BIT_TONES: Record<string, string> = {
+  verified: "bit-pass",
+  failed: "bit-fail",
+  na: "bit-na",
+  pending: "bit-pending",
+};
+
+/** 状态到徽标样式（认不出的 token 走 bit-unknown，不冒充 pending / verified）。 */
+function bitTone(state: string): string {
+  return BIT_TONES[state] ?? "bit-unknown";
+}
+
+/** 这一位的原始读法（空串仍是空串：data-* 保留读数，不在属性里折成 pending）。 */
+function bitStateWord(state: string): string {
+  return state === "" ? "unknown（这一位没读出来）" : state;
+}
+
+/** 第 1 / 2 / 5 位：一个短词。 */
+function scalarBadge(key: BitKey, prefix: string, state: string): BitBadge {
+  return {
+    key,
+    attr: BIT_ATTRS[key],
+    label: `${prefix}:${state === "" ? "unknown" : state}`,
+    state,
+    tone: bitTone(state),
+    title: `${BIT_FULL[key]}：${bitStateWord(state)}。${BIT_STATE_NOTE}`,
+  };
+}
+
+/** 第 3 位：按证明逐条签；没有逐条记录才退回汇总位（明说"说不出是哪一份"）。 */
+function reviewedBadge(row: StatementRow): BitBadge {
+  if (row.reviewed_paths.length === 0) {
+    return {
+      key: "reviewed",
+      attr: BIT_ATTRS.reviewed,
+      label: `R:${row.bit_reviewed === "" ? "unknown" : row.bit_reviewed}`,
+      state: row.bit_reviewed,
+      tone: bitTone(row.bit_reviewed),
+      title:
+        `${BIT_FULL.reviewed}：汇总位 ${bitStateWord(row.bit_reviewed)}` +
+        `（这一条没有逐证明的签名记录，说不出是哪一份签的）。${BIT_STATE_NOTE}`,
+    };
+  }
+  const signed = row.reviewed_paths.filter((p) => p.reviewed).length;
+  const detail = row.reviewed_paths
+    .map((p) => `#p${p.proof_no} ${p.reviewed ? "已签" : "未签"}`)
+    .join(" ｜ ");
+  return {
+    key: "reviewed",
+    attr: BIT_ATTRS.reviewed,
+    label: `R:${signed}/${row.reviewed_paths.length}签`,
+    state: row.reviewed_paths
+      .map((p) => `p${p.proof_no}:${p.reviewed ? "已签" : "未签"}`)
+      .join(";"),
+    tone: signed === row.reviewed_paths.length ? "bit-pass" : "bit-pending",
+    title:
+      `${BIT_FULL.reviewed}：${detail}。一份证明一格，任一份签过即算过；` +
+      `签的是不是现在这一份正文，看「证明级」那一卡的证明一致。${BIT_STATE_NOTE}`,
+  };
+}
+
+/** 第 4 位：按路径逐条验（二维读数，一条路径一个词）。 */
+function formalBadge(row: StatementRow): BitBadge {
+  if (row.formal_paths.length === 0) {
+    return {
+      key: "formal",
+      attr: BIT_ATTRS.formal,
+      label: "F:—",
+      state: "",
+      tone: "bit-na",
+      title:
+        `${BIT_FULL.formal}：这一条还没有形式化的路径读数（不适用，不是 pending）。` +
+        BIT_STATE_NOTE,
+    };
+  }
+  const passed = row.formal_paths.filter((p) => p.state === "verified").length;
+  const failed = row.formal_paths.filter((p) => p.state === "failed").length;
+  const detail = row.formal_paths.map((p) => `路径${p.proof_no} ${p.state}`).join(" ｜ ");
+  return {
+    key: "formal",
+    attr: BIT_ATTRS.formal,
+    label: `F:${passed}/${row.formal_paths.length}过`,
+    state: row.formal_paths.map((p) => `p${p.proof_no}:${p.state}`).join(";"),
+    tone: passed === row.formal_paths.length ? "bit-pass" : failed > 0 ? "bit-fail" : "bit-pending",
+    title:
+      `${BIT_FULL.formal}：${detail}。任一路径通过即算过，验的是哪一条逐条可读。` +
+      BIT_STATE_NOTE,
+  };
+}
+
+/** 五位的紧凑徽标（按位序；每一位带自己的 `data-bit-*` 与悬停全称）。 */
+export function fiveBitBadges(row: StatementRow): BitBadge[] {
+  return [
+    scalarBadge("numeric", "N", row.bit_numeric),
+    scalarBadge("proof", "P", row.bit_proof),
+    reviewedBadge(row),
+    formalBadge(row),
+    scalarBadge("audited", "A", row.bit_audited),
+  ];
+}
+
+// ============================================================== 合并格与正文
+/** 派生等级与非平凡度并在一格时的悬停：明说两根轴不是同一个数。 */
+export function gradeNontrivialityTitle(row: StatementRow): string {
+  const tier =
+    row.nontriviality_word === ""
+      ? row.nontriviality_label === ""
+        ? "未判"
+        : row.nontriviality_label
+      : row.nontriviality_word;
+  const meaning = row.nontriviality_meaning === "" ? "" : `（${row.nontriviality_meaning}）`;
+  return (
+    `派生等级：${gradeText(row)} —— 由五位现算。` +
+    `非平凡度：${tier}${meaning} —— 由秘书按 T0–T4 判。` +
+    "两者不是同一个数：等级说的是证据强度，非平凡度说的是这条结果有多不平凡。"
+  );
+}
+
+/** 正文短版优先、缺席退回全文（与页面那一格逐字一致）。 */
+export function bodyText(row: StatementRow): string {
+  if (row.statement_text !== "") {
+    return row.statement_text;
+  }
+  if (row.statement_full !== "") {
+    return `${row.statement_full}（短版没写；这是含假设的全文）`;
+  }
+  return "（这一行没写正文）";
+}
+
+/** 正文的悬停全文：有全文给全文，并说明摘要档是否把全文截断。 */
+export function bodyTooltip(row: StatementRow): string {
+  const cut = row.statement_full_truncated
+    ? "（摘要档把全文截断了：点这张卡上面的「取全部」看整段）"
+    : "";
+  if (row.statement_full !== "" && row.statement_full !== row.statement_text) {
+    const short = row.statement_text === "" ? "（短版没写）" : row.statement_text;
+    return `短版：${short}\n全文：${row.statement_full}${cut}`;
+  }
+  return `${bodyText(row)}${cut}`;
+}
+
+/** 稿与 V 签并成一列时的悬停（两格读数各自保留，不折成一句"有稿"）。 */
+export function manuscriptVsignTitle(row: StatementRow): string {
+  return `稿：${manuscriptText(row)} · V 签：${vsignText(row)}`;
 }

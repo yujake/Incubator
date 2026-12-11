@@ -661,9 +661,148 @@ h3 {
 }
 
 /* 列多的时候别把每一列压成两个字：给表一个下限宽度，剩下的交给上面那条横向滚。
-   下限按现盘 15 列（判读格 + 五元位 + 正文）的可读宽度取，不是"撑满屏幕"。 */
+   2026-12-11：五个位折成一列、等级与非平凡度并成一格、稿与 V 签并成一列之后，
+   混排表最多 11 列；下限按这 11 列的可读宽度取，窄屏横向滚而不是把表头竖排。 */
 .ledger-scroll table.grid {
-  min-width: 1080px;
+  min-width: 1180px;
+}
+
+/* 表头不折行：中文列名被压窄时，浏览器会一个字一行地竖排 —— 那正是真机
+   v-evidence.png 里的样子。列宽下限写在下面每一列上，滚动条兜底。 */
+.ledger-scroll table.grid th {
+  white-space: nowrap;
+}
+
+.ledger-scroll table.grid th.col-stmt-id,
+.ledger-scroll table.grid td.col-stmt-id {
+  min-width: 88px;
+}
+
+.ledger-scroll table.grid th.col-grade,
+.ledger-scroll table.grid td.col-grade {
+  min-width: 150px;
+}
+
+.ledger-scroll table.grid th.col-optimized,
+.ledger-scroll table.grid td.col-optimized {
+  min-width: 96px;
+}
+
+.ledger-scroll table.grid th.col-kind,
+.ledger-scroll table.grid td.col-kind {
+  min-width: 76px;
+}
+
+.ledger-scroll table.grid th.col-origin,
+.ledger-scroll table.grid td.col-origin {
+  min-width: 64px;
+}
+
+.ledger-scroll table.grid th.col-current,
+.ledger-scroll table.grid td.col-current {
+  min-width: 104px;
+}
+
+.ledger-scroll table.grid th.col-label,
+.ledger-scroll table.grid td.col-label {
+  min-width: 88px;
+}
+
+.ledger-scroll table.grid th.col-quote,
+.ledger-scroll table.grid td.col-quote {
+  min-width: 104px;
+}
+
+.ledger-scroll table.grid th.col-manuscript,
+.ledger-scroll table.grid td.col-manuscript {
+  min-width: 190px;
+}
+
+/* 五位：五个徽标允许在格内换行，但每个徽标本身不折行（短词不会被拆成竖排字）。 */
+.ledger-scroll table.grid th.col-bits,
+.ledger-scroll table.grid td.col-bits {
+  min-width: 286px;
+}
+
+.five-bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  align-items: baseline;
+}
+
+.bit-badge {
+  display: inline-block;
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: var(--fs-1);
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.bit-pass {
+  color: var(--dsw-alias-state-success-primary);
+  border-color: var(--dsw-alias-state-success-primary);
+}
+
+.bit-fail {
+  color: var(--dsw-alias-state-error-primary);
+  border-color: var(--dsw-alias-state-error-primary);
+}
+
+.bit-pending {
+  color: var(--dsw-alias-state-warn-primary);
+  border-color: var(--dsw-alias-state-warn-primary);
+}
+
+.bit-unknown {
+  color: var(--dsw-alias-state-warn-primary);
+  border-color: var(--dsw-alias-border-l2);
+}
+
+.bit-na {
+  color: var(--dsw-alias-label-tertiary);
+  border-style: dashed;
+}
+
+/* 等级与非平凡度并在一格：两个读数并排，不折成一句。 */
+.grade-pair {
+  display: inline-flex;
+  gap: var(--sp-1);
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.pair-sep {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* 稿 / V 签并在一格：稿那一行 + 下面一句签的读数。 */
+.doc-sign {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.doc-sign-vsign {
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--fs-1);
+}
+
+/* 正文：最小宽度 + 单行省略号；全文在 td 的 title（`bodyTooltip`）里。 */
+.ledger-scroll table.grid th.col-body,
+.ledger-scroll table.grid td.col-body {
+  min-width: 360px;
+  max-width: 520px;
+}
+
+.ledger-scroll table.grid td.col-body {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 命题号下面那一段「详情」：provenance（谁写的 / 台账编号 / 收录时间 / 出处）挂在这里，

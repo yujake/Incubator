@@ -523,18 +523,21 @@ def test_criterion_4_bit4_is_per_path_and_the_quote_reading_has_no_evidence(
 
     # 渲染面：路径记号、五档词、证明级那一栏的逐条证明号。
     src = _strip_js_comments(_page_text("Evidence"))
-    assert "形式化：" in src and "路径${p.proof_no}" in src, (
-        "Evidence 页没有按路径印第 4 位（`形式化：路径1 …`）")
+    bits_src = _strip_js_comments("\n".join([
+        _page_text("Evidence"),
+        _page_text("FiveBits"),
+        (UI_SRC / "statementLedger.ts").read_text(encoding="utf-8"),
+    ]))
+    assert "路径${p.proof_no}" in bits_src, (
+        "五位那一格没有按路径印第 4 位（逐路径的证明号 / 状态）")
     for word in ("逐字通过", "语义通过", "no_evidence", "没有可复核的区间"):
         assert word in src, f"Evidence 页的引文读数里没有「{word}」这一档"
-    # 2026-11-11：`VerificationRow.proof_no` 退役（b3ec250f）⇒ 验证台账那一栏不再有
-    # 「证明号」列（那格读的是已退役字段）；逐份证明的号改由命题台账的
-    # `reviewed_paths` 承担 —— 一份证明一格，逐条印出它自己的号与签没签
-    # （`#p1 已签 ｜ #p2 未签`，见 Evidence.tsx 的 reviewedCell）。这一条钉的意图不变：
-    # 读者要能从页面逐条读出「这一份证明是第几号」，不是一句折平的汇总。
-    assert 'key: "reviewed_paths"' in src, "证明级那一栏（reviewed_paths）没有逐条印证明号"
-    assert "#p${p.proof_no}" in src, (
-        "reviewed 那一栏没有逐条印证明号（应渲染出 `#p1 已签 ｜ #p2 未签`）")
+    # 2026-12-11：五个位折成「五位」一列，但逐证明 / 逐路径的号还在徽标的悬停里
+    # （`reviewed_paths` / `formal_paths`）。这一条钉的意图不变：读者要能从页面逐条
+    # 读出「这一份证明是第几号」，不是一句折平的汇总。
+    assert "reviewed_paths" in bits_src, "五位那一格没有读 reviewed_paths（reviewed 没逐条）"
+    assert "#p${p.proof_no}" in bits_src, (
+        "reviewed 那一格没有逐条印证明号（应渲染出 `#p1 已签 ｜ #p2 未签`）")
 
 
 def test_criterion_4_negative_control_folding_the_paths_into_one_state_is_reported(
@@ -618,9 +621,12 @@ def test_the_four_landing_points_are_in_place() -> None:
         assert path.is_file(), f"{path} 不在盘上"
 
     ev = _strip_js_comments(_page_text("Evidence"))
-    for token in ("nontriviality_label", "quote_state", "formal_paths", "proof_no",
-                  "proof_sha_consistency"):
+    for token in ("nontriviality_label", "quote_state", "proof_sha_consistency"):
         assert token in ev, f"Evidence 页缺 `{token}`"
+    # 2026-12-11：五位的读数在「五位」那一格的纯函数 / 徽标组件里（不再各占一列）。
+    bits = _strip_js_comments(_bits_sources())
+    for token in ("formal_paths", "reviewed_paths", "proof_no"):
+        assert token in bits, f"五位那一格缺 `{token}`"
 
     art = _strip_js_comments(_page_text("Artifacts"))
     for token in ("experiment_spots", "code_exp", "sha_consistency", "upserts",
@@ -706,35 +712,50 @@ def test_criterion_6_negative_control_the_bare_event_title_is_reported() -> None
 
 
 # ====================================================================== 判据⑦（§g）
-#: 五元位的五个名字（后端唯一来源：`evidencebits.BIT_NAMES`）。
-#: 每一位在页面上占一格，标题逐字含这个名字。
-BIT_CELL_TITLES: tuple[str, ...] = (
-    "第 1 位·numeric（数值实验）",
-    "第 2 位·proof（有证明）",
-    "第 3 位·reviewed（按证明）",
-    "第 4 位·formal（按路径）",
-    "第 5 位·audited（正式审查）",
+#: 2026-12-11：五个位折成「五位」一列；逐位读数靠 `data-bit-*` 与悬停保留。
+BIT_COLUMN_TITLE = "五位"
+BIT_ATTRS: tuple[str, ...] = (
+    "data-bit-numeric",
+    "data-bit-proof",
+    "data-bit-reviewed",
+    "data-bit-formal",
+    "data-bit-audited",
 )
 
 
-def _bit_cell_problems(source: str) -> list[str]:
-    """五位每位一格：五个标题都在，且第 4 位仍然是按路径那两句（纯函数）。
+def _bits_sources() -> str:
+    """五位那一格的渲染面：页面 + 徽标组件 + 纯函数（三处合起来才是一整格）。"""
+    return "\n".join([
+        _page_text("Evidence"),
+        _page_text("FiveBits"),
+        (UI_SRC / "statementLedger.ts").read_text(encoding="utf-8"),
+    ])
 
-    第 4 位那两句（`形式化：` / `路径${p.proof_no}`）是 2026-10-23 那一批的成果：
-    把它折成一句汇总就等于让 `#p2` 借 `#p1` 的光，所以这一条不许退化。
+
+def _bit_cell_problems(source: str) -> list[str]:
+    """五位折成一格之后的判据：一列、五个 `data-bit-*`、逐位明细仍在。
+
+    第 4 位那两句（`路径${p.proof_no}` / `#p${p.proof_no}`）是 2026-10-23 那一批的
+    成果：把它折成一句汇总就等于让 `#p2` 借 `#p1` 的光，所以这一条不许退化。
     """
     body = _strip_js_comments(source)
-    problems = [f"Evidence 页没有「{title}」这一格" for title in BIT_CELL_TITLES
-                if title not in body]
-    if "形式化：" not in body or "路径${p.proof_no}" not in body:
+    problems: list[str] = []
+    if f'title: "{BIT_COLUMN_TITLE}"' not in body:
+        problems.append(f"Evidence 页没有「{BIT_COLUMN_TITLE}」这一列")
+    for attr in BIT_ATTRS:
+        if attr not in body:
+            problems.append(f"五位那一格没有逐位 {attr}（读数取不到）")
+    if "路径${p.proof_no}" not in body:
         problems.append("第 4 位不再是按路径显示（退化成了汇总）")
     if "reviewed_paths" not in body:
         problems.append("第 3 位没有读 reviewed_paths（reviewed 没按证明逐条）")
+    if "#p${p.proof_no}" not in body:
+        problems.append("第 3 位没有逐条印证明号（退化成了汇总）")
     return problems
 
 
-def test_criterion_7_the_five_bits_each_get_their_own_cell(format_ws: pathlib.Path) -> None:
-    """判据⑦（§g）：五个位名都在页面上，每位一格；第 4 位仍按路径。"""
+def test_criterion_7_the_five_bits_are_folded_into_one_column(format_ws: pathlib.Path) -> None:
+    """判据⑦（§g）：五个位折成「五位」一列；五位的名字 / 逐位读数 / 逐路径明细都在。"""
     # 五位的名字只有一个来源（反真空：这一句不成立时下面的标题就是自说自话）。
     assert EB.BIT_NAMES == ("numeric", "proof", "reviewed", "formal", "audited"), EB.BIT_NAMES
     rows = R.evidence_chain(format_ws)["statements"]
@@ -748,23 +769,24 @@ def test_criterion_7_the_five_bits_each_get_their_own_cell(format_ws: pathlib.Pa
     for key in ("bit_numeric", "bit_proof", "bit_reviewed", "bit_audited"):
         assert bare[key] == "pending", (key, bare[key])
 
-    assert _bit_cell_problems(_page_text("Evidence")) == [], (
-        _bit_cell_problems(_page_text("Evidence")))
+    assert _bit_cell_problems(_bits_sources()) == [], _bit_cell_problems(_bits_sources())
 
 
-def test_criterion_7_negative_control_folding_bit4_into_one_word_is_reported() -> None:
-    """判据⑦的反真空：把第 4 位折成一句汇总（不再按路径）⇒ 检查函数必须报。"""
-    folded = """
+def test_criterion_7_negative_control_unfolding_the_five_bits_is_reported() -> None:
+    """判据⑦的反真空：把五位拆回五列、没有 `data-bit-*` ⇒ 检查函数必须报。"""
+    unfolded = """
       columns={[
-        { key: "stmt_id", title: "命题号" },
-        { key: "formal_paths", title: "第 4 位·formal（按路径）", render: (r) => cell(r.grade_label) },
+        { key: "bit_numeric", title: "第 1 位·numeric（数值实验）", render: (r) => cell(r.bit_numeric) },
+        { key: "bit_proof", title: "第 2 位·proof（有证明）", render: (r) => cell(r.bit_proof) },
         { key: "reviewed_paths", title: "第 3 位·reviewed（按证明）", render: (r) => cell(r.bit_reviewed) },
+        { key: "formal_paths", title: "第 4 位·formal（按路径）", render: (r) => cell(r.grade_label) },
+        { key: "bit_audited", title: "第 5 位·audited（正式审查）", render: (r) => cell(r.bit_audited) },
       ]}
     """
-    problems = _bit_cell_problems(folded)
-    assert problems, "折成汇总之后检查函数居然不报"
-    assert any("按路径" in p for p in problems), problems
-    assert any("numeric" in p for p in problems), problems
+    problems = _bit_cell_problems(unfolded)
+    assert problems, "五位拆回五列之后检查函数居然不报"
+    assert any(BIT_COLUMN_TITLE in p for p in problems), problems
+    assert any("data-bit" in p for p in problems), problems
 
 
 # ====================================================================== 判据⑧（§g）
@@ -776,7 +798,7 @@ def test_criterion_8_reviewed_is_signed_one_proof_at_a_time(format_ws: pathlib.P
     # 汇总位与逐条那一层是两件事：`reviewed` 是"任一条签过"，逐条才说得出是哪一条。
     assert first["bit_reviewed"] == "verified", first["bit_reviewed"]
 
-    body = _strip_js_comments(_page_text("Evidence"))
+    body = _strip_js_comments(_bits_sources())
     assert "#p${p.proof_no}" in body, "第 3 位不是按证明逐条印（没有 `#p` 那个记号）"
     assert "已签" in body and "未签" in body, "第 3 位没有分出「签过 / 没签」两档"
 

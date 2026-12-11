@@ -90,36 +90,6 @@
     },
     {
       "file": "ui/src/pages/Evidence.tsx",
-      "line": 203,
-      "numeral": "3",
-      "quantifier": "位",
-      "literal": "第 3 位是按证明签的",
-      "expect": {
-        "kind": "py",
-        "module": "agentflow.evidencebits",
-        "attr": "BIT_NAMES",
-        "transform": "index1",
-        "arg": "reviewed"
-      },
-      "why": "与 Acceptance 那一条同源：第 3 位 = reviewed 在 BIT_NAMES 里的序号。"
-    },
-    {
-      "file": "ui/src/pages/Evidence.tsx",
-      "line": 363,
-      "numeral": "4",
-      "quantifier": "位",
-      "literal": "第 4 位是二维的",
-      "expect": {
-        "kind": "py",
-        "module": "agentflow.evidencebits",
-        "attr": "BIT_NAMES",
-        "transform": "index1",
-        "arg": "formal"
-      },
-      "why": "第 4 位 = formal 在 BIT_NAMES 里的序号；它是一位多行的二维读数（按路径）。"
-    },
-    {
-      "file": "ui/src/pages/Evidence.tsx",
       "line": 808,
       "numeral": "五",
       "quantifier": "档",

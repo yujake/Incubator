@@ -1099,7 +1099,12 @@ def test_the_evidence_and_artifacts_pages_drop_the_dead_readings() -> None:
     live = _page_text("Live")
     run = _page_text("Run")
 
-    assert "r.statement_full" in ev and "短版没写" in ev, "正文没有退回 statement_full"
+    # 2026-12-11：正文的短版 / 全文兜底搬到 `statementLedger.bodyText()`（与列宽同一处），
+    # 页面只要真的走那个函数，就不是整列 `unknown`。
+    ledger = (UI_SRC / "statementLedger.ts").read_text(encoding="utf-8")
+    assert "bodyText(" in ev, "正文列没有走 bodyText()（短版 / 全文兜底没接线）"
+    assert "row.statement_full" in ledger and "短版没写" in ledger, (
+        "正文没有退回 statement_full")
     assert "这一行没有逐字摘录" in ev, "没有逐字摘录的行仍会被印成「未查」"
     assert "cell(r.judge)" not in ev, "判据那一栏还在把整份判定记录 String()"
     assert "这一行不经判据" in ev, "不经判据的行没说清那一档"
