@@ -419,8 +419,9 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.BklkM00k.js`（281630 B）+ `static/assets/index.DNkgb4yr.css`（28236 B）；
-    （2026-12-11 20:2x 本路重建：义务表默认列去掉幂等键，点开一行才在明细里给
+    `static/assets/index.DGNpVutI.js`（281627 B）+ `static/assets/index.DNkgb4yr.css`（28236 B）；
+    （2026-12-11 20:3x 设置窗口重建：初值改为当前生效值、每格加「来源 + 可否改」小字；
+    同一棵工作树上还带着 20:2x 义务表那次：默认列去掉幂等键，点开一行才在明细里给
     「幂等键（排障用）」+ 复制；说明列默认前若干字、可展开全文；文献库的去重键也从
     DOI 列挪进明细。上一支是 2026-12-10 21:5x 的缺陷 D3+D9 那次重建：名册节点的停滞 /
     在飞 / status 改按
