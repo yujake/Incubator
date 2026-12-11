@@ -29,6 +29,19 @@ submit_gaps —— 一次都没有把 conjecture 递给 B。结果 `statements` 
 | d | 同一条猜想重复落行（再跑一条 supports） | 只有一条义务（幂等键只带猜想号） |
 | e | 反真空：把开项那一步摘掉 | a 必红（板上 0 条，而"这一条还没递"的事实仍在） |
 | f | 负控：纯文献来源的 concept 落行 | 不开 `d-handoff`（不许把所有行都变成义务） |
+| g | 同一句话只换标点 / 空白再登记 | 仍按"同文"收口；把 `_norm_text` 换成"只去首尾空白" ⇒ 同一构造不匹配（这一档的绿真的来自那一次归一） |
+| h | 真机形态：B 收了同一条命题的第二笔数值实验，在册正文一个字没改 ⇒ 义务还开着 | 按去重键（那份证据指着的实验号）收口；把 `_statement_carrying_experiment` 摘掉 ⇒ 同一条构造重新开着 |
+| i | 负控：在册正文不同，而证据指的是另一条实验 | 不收口（去重键只认这条猜想名下的实验，不是"有实验就算"） |
+
+## 2026-12-11（`temp/vh-settle/REPORT.md` 的那次取证）
+
+真机 `projects/my-research-1` 上有 23 条开着的 `d-handoff@`，其中两条是"活干完了、
+单子还开着"：`t-001034`（`d-handoff@000096`）与 `t-000987`（`d-handoff@000090`）。
+两条都不是"归一化丢了字"——`handoff_gap` 两边本来就都过
+`conjectureledger.norm_statement`；漏的原因是 B 收下新一笔数值实验时不改在册正文
+（`_update_numeric_evidence`：「措辞差异只进读数」），于是"同文"这把尺永远量不上，
+而盘上其实留着结构性事实：那一行的数值证据指着这条猜想的实验号。g/h/i 三条钉的就是
+"归一化那一档仍然有效 / 去重键那一档补上它 / 两者都不许放宽成啥都算匹配"。
 
 边界：全部 `tmp_path` 工作区、零真实模型调用、不读写 `projects/`。
 """
@@ -53,6 +66,13 @@ from agentflow.tools.conductor_tools import conductor_for  # noqa: E402
 TS = "2026-11-24T14:00:00+08:00"
 CLAIM = "设 n<=10，则扫描全部 100 个点都满足 P(n)。"
 SCRIPT = "code/scan.py"
+#: g 用的同一句话：只差标点与空白（归一之后相等）。
+CLAIM_VARIANT = "设 n<=10 则扫描全部 100 个点都满足 P(n)"
+#: h/i 用的一对：措辞不同（归一之后仍不同）而同一条命题，与真机 t-001034 同形。
+CLAIM_OLD = "设 n<=10，则扫描全部 100 个点都满足 P(n)。"
+CLAIM_NEW = "设 n<=10；扫描全部 100 个点，每一点都满足 P(n)。"
+SCRIPT_NEW = "code/scan_b.py"
+SCRIPT_OTHER = "code/scan_c.py"
 SUPPORTS = """
 import json
 print("REPRO_RESULT: " + json.dumps({
@@ -102,13 +122,14 @@ def _e(store: Store) -> AgentE:
 
 
 def _run(store: Store, *, d_task: str, e_task: str, body: str = SUPPORTS,
-         claim: str = CLAIM) -> dict:
+         claim: str = CLAIM, script: str = SCRIPT,
+         claim_key: str = "scan=100") -> dict:
     """走 E 的真入口（`run_experiment`）：这一趟的父是那个 D 台账号。"""
-    path = pathlib.Path(store.root) / SCRIPT
+    path = pathlib.Path(store.root) / script
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(body, encoding="utf-8")
     with calling_as(e_task, "E", parent_task_id=d_task, parent_role="D", instance="E1"):
-        return _e(store).run_experiment(claim, "scan=100", SCRIPT, method="numeric")
+        return _e(store).run_experiment(claim, claim_key, script, method="numeric")
 
 
 def _handoff_items(store: Store) -> list[dict]:
@@ -134,6 +155,25 @@ def _register_numeric(store: Store, manuscript: str, claim: str = CLAIM) -> dict
         proof_text="", evidence_kind="cross_check",
         proof_manuscript=manuscript,
         quote_verified=False, quote_reason="own_result：E 的实验读数，没有第二份文本")
+
+
+def _attach_numeric_evidence(store: Store, *, manuscript: str,
+                             statement_id: str) -> dict:
+    """B 收下同一条命题的第二笔数值实验：`mode=apply` 只回填证据格，在册正文不动。
+
+    这正是真机 `t-001034` 那个形态的写口（`_update_numeric_evidence` 的 docstring：
+    「在册正文一个字都不改：措辞差异只进读数」）。
+    """
+    return AgentB(store, extractor=None, extract_text=None).ingest_manuscript(
+        manuscript=manuscript, target_stmt_id=statement_id, mode="apply",
+        cells=["numeric_evidence"], conflict="refuse",
+        reason="B 收录同一条命题的第二笔数值实验（在册正文不动）")
+
+
+def _duty_of(store: Store, conjecture_id: str) -> dict:
+    key = OBL.handoff_key(conjecture_id)
+    return next(dict(r) for r in _handoff_items(store)
+                if str(r.get("input_key")) == key)
 
 
 # ====================================================================== a 义务出现
@@ -326,6 +366,174 @@ def test_f_a_pure_literature_concept_opens_no_handoff(tmp_path):
     assert _handoff_items(st) == [], [r.get("input_key") for r in _handoff_items(st)]
     reading = OBL.d_handoff_reading(st)
     assert reading["checked"] is True and reading["open"] == 0, reading
+
+
+# ====================================================================== g 正控
+def _seed_statement(store: Store, *, statement_full: str,
+                    stmt_id: str = "000001") -> str:
+    """夹具直接落一行 `statements`（只为钉匹配键；真写口由 b 条与 h 条的绿色通道覆盖）。
+
+    为什么不用 `register_statement`：那条路会顺手把猜想行的 `statement` 改成这一版正文
+    （`_note_conjecture_landing` → `conjectureledger.register`），于是两栏变成同一段
+    字节，"换标点还认不认得出"这件事就被抹掉了 —— 这里要的恰恰是"两栏不同、
+    只在归一之后相同"。
+    """
+    with store.tx("statements") as tx:
+        tx.upsert("statements", {
+            "stmt_id": stmt_id, "statement_full": statement_full,
+            "statement_text": statement_full, "kind": "conjecture",
+            "status": "active", "origin": "own_result",
+            "evidence_kind": "cross_check",
+            "quote_reason": "夹具：构造样本（只为钉匹配键）",
+        }, note="probe:handoff-normalised-key")
+    return stmt_id
+
+
+def test_g_another_punctuation_closes_through_the_normalised_key(tmp_path):
+    """g（正控）：同一句话只换标点 / 空白 ⇒ 仍按"同文"收口。
+
+    `handoff_gap` 两边都过 `conjectureledger.norm_statement`（去空白 + 中英标点），
+    所以这一档不该因为排版差异就收不了口。
+    """
+    st = _ws(tmp_path)
+    d_task = _agent_row(st, role="D", instance="D1")
+    e_task = _agent_row(st, role="E", instance="E1", parent=d_task)
+    out = _run(st, d_task=d_task, e_task=e_task)
+    cid = str(out["conjecture_ledger"]["conjecture_id"])
+    duty = _duty_of(st, cid)
+    _seed_statement(st, statement_full=CLAIM_VARIANT)
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["checked"] is True, gap
+    assert gap["gap"] is False and gap["matched_by"] == "statement", gap
+    settled = OBL.settle_handoff(store=st)
+    assert str(duty["task_id"]) in settled["closed"], settled
+    assert str(_board_row(st, duty["task_id"])["item_state"]) == "done"
+
+
+def test_g2_without_the_normalisation_that_punctuation_variant_misses(
+        tmp_path, monkeypatch):
+    """g2（反真空）：把归一化摘成"只去首尾空白"⇒ 同一构造当场不匹配。
+
+    证明 g 的绿真的来自 `_norm_text` 那一次归一，不是"反正都能对上"。
+    """
+    monkeypatch.setattr(
+        OBL, "_norm_text",
+        lambda value: str(value or "").strip(),
+        raising=True)
+    st = _ws(tmp_path)
+    d_task = _agent_row(st, role="D", instance="D1")
+    e_task = _agent_row(st, role="E", instance="E1", parent=d_task)
+    out = _run(st, d_task=d_task, e_task=e_task)
+    cid = str(out["conjecture_ledger"]["conjecture_id"])
+    duty = _duty_of(st, cid)
+    _seed_statement(st, statement_full=CLAIM_VARIANT)
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["gap"] is True, gap
+    settled = OBL.settle_handoff(store=st)
+    assert settled["closed"] == [], settled
+    assert str(_board_row(st, duty["task_id"])["item_state"]) != "done"
+
+
+# ====================================================================== h 去重键
+def _second_experiment_fixture(tmp_path) -> dict:
+    """造真机 `t-001034` 的形态：在册正文是旧措辞 + 证据指着同一条命题的新实验。"""
+    st = _ws(tmp_path)
+    d_task = _agent_row(st, role="D", instance="D1")
+    e_task = _agent_row(st, role="E", instance="E1", parent=d_task)
+    old = _run(st, d_task=d_task, e_task=e_task, claim=CLAIM_OLD)
+    reg = _register_numeric(st, str(old["numeric_manuscript"]), claim=CLAIM_OLD)
+    assert reg.get("ok") is True, reg
+    sid = str(reg.get("stmt_id") or "")
+    assert sid, reg
+    new = _run(st, d_task=d_task, e_task=e_task, claim=CLAIM_NEW,
+               script=SCRIPT_NEW, claim_key="scan=100-new")
+    cid = str(new["conjecture_ledger"]["conjecture_id"])
+    assert cid != str(old["conjecture_ledger"]["conjecture_id"]), (old, new)
+    duty = _duty_of(st, cid)
+    # 收笔之前：正文措辞不同 ⇒ "同文"那一档量不上，义务还开着（这就是漏的现场）
+    before = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert before["gap"] is True, before
+    applied = _attach_numeric_evidence(
+        st, manuscript=str(new["numeric_manuscript"]), statement_id=sid)
+    assert applied.get("ok") is True, applied
+    row = next(dict(r) for r in st.rows("statements")
+               if str(r.get("stmt_id")) == sid)
+    assert row["statement_full"] == CLAIM_OLD, (
+        "在册正文被改写了 ⇒ 这条判据测的就不是「措辞不同」那个形态", row)
+    return {"store": st, "cid": cid, "sid": sid, "duty": duty, "applied": applied}
+
+
+def test_h_evidence_of_the_same_experiment_closes_a_wording_difference(tmp_path):
+    """h：B 收下第二笔实验、正文一字没改 ⇒ 按去重键（那份证据指着的实验号）收口。"""
+    env = _second_experiment_fixture(tmp_path)
+    st, cid, sid, duty = env["store"], env["cid"], env["sid"], env["duty"]
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["checked"] is True, gap
+    assert gap["gap"] is False, gap
+    assert gap["matched_by"] == "experiment", gap
+    assert gap["statement_id"] == sid, gap
+
+    # 收口发生在"这一笔收录落成那一刻"（`_mark_ingested` → `_settle_registration_duty`）
+    settled = dict((env["applied"] or {}).get("d_handoff_settled") or {})
+    assert str(duty["task_id"]) in settled.get("closed", []), settled
+    closed = _board_row(st, duty["task_id"])
+    assert str(closed["item_state"]) == "done", closed
+    assert str(closed["item_close"]) == "completed", closed
+
+
+def test_h2_without_the_dedup_key_that_wording_difference_stays_open(
+        tmp_path, monkeypatch):
+    """h2（反真空）：把去重键那一格摘掉 ⇒ 同一条构造重新开着（h 的绿来自这一格）。"""
+    monkeypatch.setattr(OBL, "_statement_carrying_experiment",
+                        lambda rows, **kw: {}, raising=True)
+    env = _second_experiment_fixture(tmp_path)
+    st, cid, duty = env["store"], env["cid"], env["duty"]
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["gap"] is True, gap
+    settled = dict((env["applied"] or {}).get("d_handoff_settled") or {})
+    assert settled.get("closed") == [], settled
+    assert str(_board_row(st, duty["task_id"])["item_state"]) != "done"
+
+
+# ====================================================================== i 负控
+def test_i_another_experiments_evidence_does_not_close_it(tmp_path):
+    """i（负控）：在册正文不同，而证据指的是另一条实验 ⇒ 不收口。
+
+    去重键只认"这条猜想名下的实验"，不是"有实验就算" —— 否则任何一条数值命题的
+    新证据都会把别人的递交义务顺手关掉。
+    """
+    st = _ws(tmp_path)
+    d_task = _agent_row(st, role="D", instance="D1")
+    e_task = _agent_row(st, role="E", instance="E1", parent=d_task)
+    old = _run(st, d_task=d_task, e_task=e_task, claim=CLAIM_OLD)
+    reg = _register_numeric(st, str(old["numeric_manuscript"]), claim=CLAIM_OLD)
+    assert reg.get("ok") is True, reg
+    sid = str(reg.get("stmt_id") or "")
+    new = _run(st, d_task=d_task, e_task=e_task, claim=CLAIM_NEW,
+               script=SCRIPT_NEW, claim_key="scan=100-new")
+    cid = str(new["conjecture_ledger"]["conjecture_id"])
+    duty = _duty_of(st, cid)
+    # 另一条命题的实验：它的证据被并进 S，而 S 的正文与它、与 cid 都不同
+    other = _run(st, d_task=d_task, e_task=e_task,
+                 claim="设 G 是有限群，则 G 的中心非平凡。",
+                 script=SCRIPT_OTHER, claim_key="scan=100-group")
+    applied = _attach_numeric_evidence(
+        st, manuscript=str(other["numeric_manuscript"]), statement_id=sid)
+    assert applied.get("ok") is True, applied
+    # 再来一条"真不同的一句话"：正文那一档也不许放宽成"有行就算"
+    _seed_statement(st, statement_full="设 G 是交换群，则 G 的每个子群都正规。",
+                    stmt_id="000002")
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["checked"] is True, gap
+    assert gap["gap"] is True, gap
+    settled = OBL.settle_handoff(store=st)
+    assert str(duty["task_id"]) not in settled["closed"], settled
+    assert str(_board_row(st, duty["task_id"])["item_state"]) != "done"
 
 
 if __name__ == "__main__":          # pragma: no cover - 手动跑这一份时用

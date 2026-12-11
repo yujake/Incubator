@@ -2342,7 +2342,9 @@ def registration_digest(root: str | Path, store: Any = None) -> dict[str, Any]:
 # - 收口三条（全是盘上的事实，不是回执）：
 #   ① B 收录成功 —— `statements` 出现同文命题（规范化正文相同），`kind` 是
 #      `theorem` / `conjecture` 且证据是数值那一档（第 1 位 `numeric=verified`，或
-#      老行 `evidence_kind=cross_check`）；`b-register@` 那一项被消账也算；
+#      老行 `evidence_kind=cross_check`）；或者按去重键认出：某条在册命题的数值证据
+#      指着这条猜想的来源实验（B 收下新一笔实验时就地更新证据、不改在册正文 ⇒
+#      只看同文会漏）；`b-register@` 那一项被消账也算；
 #   ② 该猜想被 `refuted` / `withdrawn`（不再值得递交）⇒ `close="expired"`；
 #   ③ 命题被明确放弃（`statementabandon.parse_abandon` 认得出的放弃标记）⇒ `expired`；
 # - 负责人：角色是 D，地址取"这条猜想的产出来源的父"（产出那一趟 E 的
@@ -2632,6 +2634,83 @@ def handoff_owner(*, store: Any, row: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _conjecture_experiment_ids(row: Mapping[str, Any]) -> list[str]:
+    """这条猜想名下的全部实验号（`experiment_ids` ∪ `origin=experiment:<号>` 那一格）。
+
+    为什么是"全部"而不是"origin 那一个"：一条猜想被几条实验先后支持过时，
+    `experiment_ids` 是所有支持它的实验（`conjectureledger` 的并集口径），而 `origin`
+    只记第一笔来路 —— 真机上 `projects/my-research-1` 的 c000090 就是
+    `origin="statements"`（B 先落了一行，E 的实验后并进来）、`experiment_ids=["000097"]`。
+    只看 `origin` 会漏掉它，于是"已经收在册上了"这条事实读不到。
+    """
+    out = [str(x) for x in (row.get("experiment_ids") or []) if str(x).strip()]
+    origin = str(row.get("origin") or "")
+    if origin.startswith("experiment:"):
+        eid = origin.split(":", 1)[1].strip()
+        if eid and eid not in out:
+            out.append(eid)
+    return out
+
+
+def _numeric_evidence_experiment_ids(row: Mapping[str, Any]) -> list[str]:
+    """这一条在册命题的数值证据引用了哪几条实验（凭据指针的唯一读法）。
+
+    形状有两代，盘上都还在：
+
+    - 新行：顶层 `numeric_evidence`（`register_statement._numeric_evidence_payload` 写的）；
+    - 真机老行：`bits.evidence.numeric`（`_update_numeric_evidence` 合并之后留在位里）。
+
+    指针可能写成单个号（`experiment_id`）或一列号（`experiments` / `experiment_ids`）：
+    列要摊平 —— 把整列 `str()` 成一个号会得到一条永远查不到的假指针
+    （`evidencebits.bit_evidence_gaps` 的同一句口径）。读不出来 ⇒ 空列表（不是"没有指针"
+    的结论，而是这一格没读到；调用方按"这一条不算证据"处置，不会因此关项）。
+    """
+    from . import evidencebits as _EB
+
+    payloads: list[dict[str, Any]] = []
+    top = row.get("numeric_evidence")
+    if isinstance(top, Mapping) and top:
+        payloads.append(dict(top))
+    try:
+        bits = dict(_EB.bits_from_row(row) or {})
+    except Exception:  # noqa: BLE001 —— 位读不出来时只认顶层那一份，不在这里抛
+        bits = {}
+    ev = bits.get("evidence")
+    if isinstance(ev, Mapping) and isinstance(ev.get("numeric"), Mapping):
+        payloads.append(dict(ev["numeric"]))
+    out: list[str] = []
+    for payload in payloads:
+        for cand in (payload.get("experiment_id"), payload.get("experiments"),
+                     payload.get("experiment_ids")):
+            values = cand if isinstance(cand, (list, tuple, set)) else [cand]
+            for value in values:
+                eid = str(value or "").strip()
+                if eid and eid not in out:
+                    out.append(eid)
+    return out
+
+
+def _statement_carrying_experiment(rows: Sequence[Mapping[str, Any]], *,
+                                   experiment_ids: Sequence[str]
+                                   ) -> dict[str, Any]:
+    """`statements` 里把这条猜想的实验读数收作数值证据的那一行（找不到 ⇒ 空字典）。
+
+    这是"按去重键比"的那把尺：`register_statement._resolve_same_statement` 判过"这是同
+    一条命题"之后，B 把新那笔实验的证据并进在册那一行（`_update_numeric_evidence`），
+    而"在册正文一个字都不改"（"在册正文一个字都不改：措辞差异只进读数"）。所以盘上
+    留下的结构性事实是"某条命题的数值证据指着这条实验"，不是"两段正文逐字相等"。
+    """
+    want = {str(x).strip() for x in (experiment_ids or ()) if str(x).strip()}
+    if not want:
+        return {}
+    for one in rows:
+        if not str(one.get("stmt_id") or ""):
+            continue
+        if want & set(_numeric_evidence_experiment_ids(one)):
+            return dict(one)
+    return {}
+
+
 def handoff_gap(*, store: Any, conjecture_id: str) -> dict[str, Any]:
     """这条递交义务还欠不欠（收口判据的唯一实现；纯读、不写任何东西）。
 
@@ -2640,7 +2719,9 @@ def handoff_gap(*, store: Any, conjecture_id: str) -> dict[str, Any]:
 
     - `gap=False` + `refuted=True`：猜想被 `refuted` / `withdrawn` ⇒ 义务作废；
     - `gap=False` + `abandoned=True`：命题被明确放弃（可解析标记）⇒ 义务作废；
-    - `gap=False` + `statement_id` 非空：B 收录成功（同文 + 数值证据；或 b-register 已消账）；
+    - `gap=False` + `statement_id` 非空：B 收录成功。三条路（`matched_by` 说清是哪一条）：
+      `statement`（同文 + 数值证据）/ `experiment`（按去重键：某条在册命题的数值证据
+      指着这条猜想的来源实验）/ `b-register`（那一项已凭证据消账）；
     - `gap=True` + `eligible=True`：还欠着，该有一条 `d-handoff@`；
     - `gap=True` + `eligible=False`：状态不是 `supported_not_proved`（例如 `testing`）——
       不新开，但也不凭空关掉已经开着的那一条（收口条件只有三条，见模块注释）；
@@ -2698,6 +2779,43 @@ def handoff_gap(*, store: Any, conjecture_id: str) -> dict[str, Any]:
                    reason=(f"`statements` 有同文命题 {sid}，但{evidence.get('why')}"
                            " ⇒ 不算收录成功"))
         return out
+    # ---- 按去重键比（2026-12-11，真机 `projects/my-research-1` 的现场）--------
+    #
+    # 上面那一档认的是"同一句话"；而 B 收一条普通数值命题时，在册正文可以一个字都
+    # 不改：`_resolve_same_statement` 判过"这是同一条命题"之后，
+    # `_update_numeric_evidence` 只把新那笔实验并进那一行的数值证据（其 docstring
+    # 逐字写着"在册正文一个字都不改：措辞差异只进读数"）。于是盘上会出现这种形态 ——
+    # 这一条猜想已经被收录了（某条在册命题的数值证据指着它的来源实验），而两边
+    # 正文措辞不同 ⇒ 同文那一档永远对不上，义务永远收不了口。真机读数：
+    # `t-001034`（`d-handoff@000096`，`item_state=seen`）对着 `statements` 000119
+    # （数值证据 experiments=['000100','000101']，而 c000096 的 `experiment_ids`
+    # 就是 ['000101']）；`t-000987`（`d-handoff@000090`）同形。
+    #
+    # 所以第二把尺改用"去重键"：这条猜想名下的实验读数已经挂在某一条在册命题上了吗。
+    # 它是结构性事实，不是字面相似度 —— B 只有在判定"同一条命题"之后才会把那份证据
+    # 并进那一行（同一性判定 / 按格回填点名的那一行），所以它比逐字相等更不容易漏。
+    #
+    # 反真空（判据 ②）：把这一格摘掉（`_statement_carrying_experiment` 恒返回 `{}`）⇒
+    # `tests/test_d_handoff_duty_for_numeric_conjectures.py` 的 h2 条当场红（h 条绿）。
+    by_exp = _statement_carrying_experiment(
+        rows, experiment_ids=_conjecture_experiment_ids(row))
+    if by_exp:
+        sid = str(by_exp.get("stmt_id") or "")
+        out["statement_id"] = sid
+        abandoned = _statement_abandoned(by_exp)
+        if abandoned.get("abandoned"):
+            out.update(gap=False, abandoned=True, matched_by="experiment",
+                       reason=(f"`statements` 的 {sid} 的数值证据指着这条猜想的来源实验"
+                               f"（{_conjecture_experiment_ids(row)}），而它"
+                               f"{abandoned.get('why')} ⇒ 义务作废"))
+            return out
+        evidence = _numeric_evidence_reading(by_exp)
+        if evidence.get("ok"):
+            out.update(gap=False, matched_by="experiment",
+                       reason=(f"`statements` 的 {sid} 的数值证据指着这条猜想的来源实验"
+                               f"（{_conjecture_experiment_ids(row)}；{evidence.get('why')}）"
+                               "⇒ B 收录成功（正文措辞不同：按去重键认作同一条）"))
+            return out
     # 同文命题一行都没有：再看 `b-register@` 那一侧有没有已经消账的（同一份正文）。
     settled = _settled_register_statement_ids(store, want=want, rows=rows)
     if settled:
@@ -2877,8 +2995,10 @@ def settle_handoff(*, store: Any, stmt_id: str = "") -> dict[str, Any]:
     （`agent_b.ingest_manuscript._settle_registration_duty` 的两个出口都过那里），
     收工时 `reconcile` 再调一次 —— 两处同一份判据，idempotent。
 
-    `stmt_id` 只进读数（"这一笔收录是哪一个号"），收口判据不依赖它：同文命题
-    在 `statements` 里出现这件事本身就是证据。
+    `stmt_id` 只进读数（"这一笔收录是哪一个号"），收口判据不依赖它：判据在
+    `handoff_gap` 那一处，认的盘上事实有两条 —— ① `statements` 里有同文命题（含数值
+    证据）；② 按去重键：某条在册命题的数值证据指着这条猜想的来源实验（B 收下新一笔
+    实验时会就地更新在册那一行的证据、不改正文措辞，所以 ① 会漏、② 不会）。
 
     三态：没有 conductor / 台账读不成 ⇒ `checked=False`（不是"没有要收口的"）。
     """
