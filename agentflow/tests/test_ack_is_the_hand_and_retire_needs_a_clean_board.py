@@ -481,11 +481,18 @@ def _run_m(env: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
 
     为什么固定台账号（`open_top_level_run` 打桩）：每一趟都会发新号，而判据要问的是
     「这一趟名下那棵树销号了没有」—— 号一变，树就是空的，这条判据会变成真空绿。
+
+    旧事实 → 新事实：2026-12-11 起"一个工作区只有一个 M"，`run_role` 的顶趟入口换成
+    `claim_top_level_run`（已有那一行就续它，`open_top_level_run` 只当兜底）。只钉旧
+    入口会让新入口的兜底调用（多 `by`/`input_key` 两个关键字）撞旧 lambda 的签名、
+    TypeError 被 `run_role` 吞掉 ⇒ 这一趟读成"台账号是空的"。两处都钉。
     """
     store, cond = env["store"], env["cond"]
     mine = str(env["owner"])
+    monkeypatch.setattr(Conductor, "claim_top_level_run",
+                        lambda self, role, task, **kw: mine)
     monkeypatch.setattr(Conductor, "open_top_level_run",
-                        lambda self, role, task: mine)
+                        lambda self, role, task, **kw: mine)
     reg = build_registry(store=store, conductor=cond).registry
     return run_role("M", "夹具：把这一趟做完", store=store, registry=reg, conductor=cond,
                     seam=LlmSeam(role="M", session_root=env["root"],
@@ -616,16 +623,16 @@ def test_a_final_with_an_unretired_node_is_not_recorded(
     改前红：`agent_run_end` 照记 `final`（M 名下有几个还在册的代理，与它收工无关）。
     """
     env = _workspace(tmp_path)
-    assert _final_gate_problems(env, monkeypatch, retired=False) == [], (
-        _final_gate_problems(env, monkeypatch, retired=False))
+    problems = _final_gate_problems(env, monkeypatch, retired=False)
+    assert problems == [], "\n".join(problems)
 
 
 def test_a_fully_retired_tree_records_the_final(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """f 正控：整棵树都销号之后，final 正常落盘（闸不制造永远收不了工的世界）。"""
     env = _workspace(tmp_path)
-    assert _final_gate_problems(env, monkeypatch, retired=True) == [], (
-        _final_gate_problems(env, monkeypatch, retired=True))
+    problems = _final_gate_problems(env, monkeypatch, retired=True)
+    assert problems == [], "\n".join(problems)
 
 
 def test_a_woken_turn_gets_no_exemption_from_the_gate(
@@ -638,8 +645,10 @@ def test_a_woken_turn_gets_no_exemption_from_the_gate(
     并且先把"这一趟真的被唤醒过"证出来（`run.wakes > 0`），否则它证明不了什么。
     """
     env = _workspace(tmp_path)
-    assert _woken_final_problems(env, monkeypatch) == [], (
-        _woken_final_problems(env, monkeypatch))
+    # 只跑一次：这一条有落盘副作用（起计时器、落唤醒标记），不能在断言消息里
+    # 复算一遍 —— 第二次会在同一工作区上再起一条 timer，precondition 读到 2 条。
+    problems = _woken_final_problems(env, monkeypatch)
+    assert problems == [], "\n".join(problems)
 
 
 # ====================================================================== g 反真空

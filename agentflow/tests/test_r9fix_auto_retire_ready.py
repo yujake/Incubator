@@ -158,8 +158,12 @@ def test_the_final_gate_auto_retires_and_then_records_the_final(
     owner = str(env["owner"])
     child = Q12._child(env["cond"], owner)
     Q12._roster(env, child)
+    # 旧事实 → 新事实：顶趟入口从 `open_top_level_run` 换成 `claim_top_level_run`
+    # （2026-12-11「一个工作区只有一个 M」）；两处都钉，才把这一趟钉在夹具那一行上。
+    monkeypatch.setattr(Conductor, "claim_top_level_run",
+                        lambda self, role, task, **kw: owner)
     monkeypatch.setattr(Conductor, "open_top_level_run",
-                        lambda self, role, task: owner)
+                        lambda self, role, task, **kw: owner)
     monkeypatch.setattr(AgentLoop, "auto_retire_before_final", True)
     gate = Q12._Gate([Q12._final_reply()])
     reg = build_registry(store=env["store"], conductor=env["cond"]).registry

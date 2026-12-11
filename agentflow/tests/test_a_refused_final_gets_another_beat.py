@@ -156,11 +156,27 @@ def _run_m(env: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
 
     固定台账号的理由与既有判据同一条：每一趟都会发新号，而判据问的是"这一趟名下那棵
     树销号了没有" —— 号一变树就是空的，判据会变成真空绿。
+
+    ## 钉的是新入口（旧事实 → 新事实）
+
+    旧事实：`run_role` 用 `open_top_level_run` 开这一趟的顶趟行 ⇒ 打桩它就能把这一趟
+    钉在夹具那一行上。新事实（2026-12-11「一个工作区只有一个 M」）：M 的顶趟入口是
+    `claim_top_level_run` —— 台账里已有那一行就续它（`open_top_level_run` 只是它的
+    兜底）。只打桩旧入口有两个后果：新入口先试 `open_top_level_run` 的兜底签名
+    （多 `by`/`input_key` 两个关键字）当场 TypeError，而 `run_role` 把它吞掉 ⇒
+    这一趟 `my_task_id` 是空串 ⇒ final 闸按『台账号是空的』fail-closed。两处都钉：
+    新入口是这一趟认的号，旧入口兜底也认同一个号。
     """
     store, cond = env["store"], env["cond"]
     mine = str(env["owner"])
+
+    def _claim(self: Any, role: str, task: str, *, by: str = "user",
+               input_key: str = "") -> str:
+        return mine
+
+    monkeypatch.setattr(Conductor, "claim_top_level_run", _claim)
     monkeypatch.setattr(Conductor, "open_top_level_run",
-                        lambda self, role, task: mine)
+                        lambda self, role, task, **kw: mine)
     # 本文件测的是"模型自己销号"那条补救路：把 R9FIX-D5 的收工前自动收尾关掉，
     # 否则静默子代理会在 final 那一拍被框架销掉，这条判据就测不到补救拍。
     monkeypatch.setattr(AgentLoop, "auto_retire_before_final", False)

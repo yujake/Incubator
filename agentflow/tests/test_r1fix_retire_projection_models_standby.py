@@ -118,11 +118,19 @@ def _closing(env: dict[str, Any], *, retire: Any = _PROJECTED,
 
 def _run_m(env: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
            replies: list[dict], *, auto_retire: bool = True) -> tuple[Any, Any]:
-    """以 M 的身份真跑一趟（替身网关，不联网）。"""
+    """以 M 的身份真跑一趟（替身网关，不联网）。
+
+    钉的是新入口：2026-12-11「一个工作区只有一个 M」之后，`run_role` 先问
+    `claim_top_level_run`（已有那一行就续它），`open_top_level_run` 只是兜底。
+    只钉旧入口会让兜底调用（多 `by`/`input_key`）撞旧 lambda 签名，TypeError 被
+    吞掉 ⇒ 这一趟读成"台账号是空的"，final 闸 fail-closed。两处都钉同一个号。
+    """
     cond = env["cond"]
     owner = str(env["owner"])
+    monkeypatch.setattr(Conductor, "claim_top_level_run",
+                        lambda self, role, task, **kw: owner)
     monkeypatch.setattr(Conductor, "open_top_level_run",
-                        lambda self, role, task: owner)
+                        lambda self, role, task, **kw: owner)
     monkeypatch.setattr(AgentLoop, "auto_retire_before_final", bool(auto_retire))
     gate = Q12._Gate(replies)
     reg = build_registry(store=env["store"], conductor=cond).registry
