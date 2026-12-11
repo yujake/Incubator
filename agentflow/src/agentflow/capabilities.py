@@ -3382,6 +3382,29 @@ _KNOWN_UNMATCHED_ACTIONS: frozenset[str] = frozenset({
 #: H 的 `review` / `review_report` 不在这张表里：它们有 `_SHORT_NAME_TOOL_ALIASES`
 #: 与后缀唯一匹配两条别名正路（`review` ⇒ `review.review_document`、
 #: `review_report` ⇒ `review.report`），不需要一条"走 M 派活"的出口。
+#: 没有直路可走的动作，在「本回合还没结束」时怎么把这件事请 M 派下去。
+#:
+#: 2026-12-11（审计 `temp/audit-de/REPORT.md` 的 §三④-2）：出口只写了「把这一句交给 M
+#: 照抄」，而 M 的派活发生在「本回合结束之后」（`conductor.summon` 是 M 那一趟的事）——
+#: 顶层 D 想一边干活一边请 M 现在就把这条动作派下去，mid-run 上的正路只有一条：用
+#: `message` 形状把需求发进 M 的收件箱，然后继续这一趟。
+#:
+#: 名字必须是「工具面上真有的那一份」：mid-run 上行是循环形状 `message`（原生函数面上
+#: 的广告名是 `framework_message`，见 `llmseam.META_FUNCTIONS`），不是某件叫
+#: `conductor.message` 的工具 —— 后者全仓不存在（`git grep` 0 命中），把它写进拒信
+#: 就是让模型去调一个不存在的工具、白走一步（本仓口径：出口里点名的直路必须是真的
+#: 工具，判据 `tests/test_unmatched_action_exits.py::test_e_...`）。
+#:
+#: 同时点名 `conductor.escalate` 是终态：它把判断交回父，这一趟就此以
+#: `stop_reason=escalated` 收工（退出码 5），不是 mid-run 通道。
+MID_RUN_UP_CHANNEL: str = (
+    "要在本回合结束前请 M 派活，用 message 形状发给 M（原生工具面上它叫 "
+    "framework_message：{\"message\": {\"to\": \"M\", \"subject\": …, \"body\": …}}）；"
+    "conductor.escalate 是终态（这一趟就此以 stop_reason=escalated 收工，退出码 5），"
+    "别拿它当通道。"
+)
+
+
 def _summon_exit(
     role: str,
     action: str,
@@ -3391,6 +3414,7 @@ def _summon_exit(
     params: str,
     direct: str = "",
     avoid: str = "",
+    up_channel: str = "",
 ) -> str:
     """造一条顶层受控拒的出口：说清只注入给被召唤的子角色，并给可照抄的 summon。
 
@@ -3400,7 +3424,9 @@ def _summon_exit(
     否则模型只知道"没有这件工具"，会去 `table.*` / `fs.*` 手写本应由动作门管的东西。
 
     `direct` 非空时先写顶层已有的正路（工具名与参数逐字来自工具面）；`avoid` 写
-    "不要改走哪条通用写口"——只在绕过会丢闸门时给，不给每一条都堆一句万能警告。
+    "不要改走哪条通用写口"——只在绕过会丢闸门时给，不给每一条都堆一句万能警告；
+    `up_channel` 给"本回合还没结束、要请 M 现在派"的那条上行通道（`:data:`MID_RUN_UP_CHANNEL`），
+    只给没有可用直路的动作 —— 有直路的动作在这一趟里本来就能做同一件事。
     """
     parents = sorted(p for p, targets in ALLOWED_EDGES.items() if role in targets)
     ordered = (["M"] if "M" in parents else []) + [p for p in parents if p != "M"]
@@ -3416,6 +3442,8 @@ def _summon_exit(
         f'conductor.summon(target_role="{role}", task="{task}")\n'
         f"子 {role} 拿到 own.{action} 后按 {params} 调用它。"
     )
+    if up_channel:
+        pieces.append(up_channel)
     if avoid:
         pieces.append(avoid)
     return "".join(pieces)
@@ -3649,6 +3677,14 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         avoid="不要把 ledger.expand 的一棵树当成最短链 —— 链搜索与分级在动作里。",
     ),
     # ---- D（14 条）：trace_* 与 research.* 有部分正路；其余判据与取号没有工具面 ----
+    #
+    # 2026-12-11（审计 `temp/audit-de/REPORT.md` §三④-2）：其中 8 条没有可用的
+    # 顶层直路（`ingest` / `ingest_detailed` / `assess` / `adjudicate` / `research` /
+    # `run_round` / `write_report` / `propose_question`）—— 出口原来只说"把这一句交给
+    # M 照抄"，而 M 的派活在「本回合结束之后」。这 8 条补 `up_channel`：mid-run 上
+    # 请 M 现在派的正路是 `message` 形状（原生面 `framework_message`），`escalate` 是
+    # 终态。其余 6 条（`probe_c` / `trace_question` / `trace_l3` / `submit_gaps` /
+    # `consider` / `poll`）在 `direct` 里已经给了本回合就能做的部分正路，不重复堆。
     "D.probe_c": _summon_exit(
         "D", "probe_c",
         "按问题向 C 点菜并记录问答",
@@ -3665,6 +3701,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         params="report / c_contradictions",
         avoid="不要用 table.create(research_questions) 手写问题行 —— 消化与去重判据"
               "在动作里。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.ingest_detailed": _summon_exit(
         "D", "ingest_detailed",
@@ -3673,6 +3710,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         params="report / c_contradictions",
         avoid="不要用 table.create(research_questions) 手写问题行 —— 消化与去重判据"
               "在动作里。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.trace_question": _summon_exit(
         "D", "trace_question",
@@ -3702,6 +3740,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         params="qid / evidence",
         direct="顶层直接正路：溯源用 trace.*、点菜用 graph.*；就绪判据与 C 侧证据汇总"
                "没有工具面。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.submit_gaps": _summon_exit(
         "D", "submit_gaps",
@@ -3739,6 +3778,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         direct="顶层直接正路：读关系用 trace.relation；裁决判据与状态迁移没有工具面。",
         avoid="不要用 research.set_status 直接收口 —— resolved / unresolved / persistent "
               "的判据在动作里。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.research": _summon_exit(
         "D", "research",
@@ -3748,6 +3788,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         direct="顶层直接正路：读证据用 trace.* / graph.*；结论合成与置信度没有工具面。",
         avoid="不要用 research.write_note 手写结论冒充 research —— 置信度与 C 侧证据 "
               "caveat 在动作里。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.run_round": _summon_exit(
         "D", "run_round",
@@ -3756,6 +3797,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         params="report / limit / submit",
         avoid="不要手工按顺序调一串 research.* 工具冒充 run_round —— 轮内顺序与有界"
               "判据在动作里。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.write_report": _summon_exit(
         "D", "write_report",
@@ -3764,6 +3806,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         params="out_path",
         avoid="不要用 fs.write 手写 manuscripts/D/*.md —— 报告渲染与工作区外拒写判据"
               "在动作里（真机踩过）。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     "D.propose_question": _summon_exit(
         "D", "propose_question",
@@ -3772,6 +3815,7 @@ UNMATCHED_ACTION_EXITS: dict[str, str] = {
         params="question / kind / priority / gap_reason / notes",
         avoid="不要用 table.create(research_questions) 手写行 —— schema 校验、取号与"
               "防重号在动作里。",
+        up_channel=MID_RUN_UP_CHANNEL,
     ),
     # ---- E（1 条）：动作本身是 run_experiment 的别名 ----
     "E.run_script_experiment": _summon_exit(
