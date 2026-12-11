@@ -62,7 +62,7 @@
 | `out/experiments/` | `exhaustionreport.py:72-115` | `<实验号>/exhaustion.md`（B 类） |
 | `out/invalid/` | `agent_loop.py:1112` | `<会话号>-<角色>-step<N>.txt`（B 类） |
 | `out/package/` | `papercompile.py:57-95` | `main.tex`、`main.pdf`、`mapping-appendix.tex`、`MAPPING.json`、`MAPPING.md`、`ACCEPTANCE-TARGETS.json`、`COMPILE-RECEIPT.json` + `compile-<时间戳>.log`、`main.<引擎后缀>` |
-| `out/report/` | `review_tools.py:2642` / `cli.py:5240` | `REPORT.md`、`NO-GATE.json`、`REPORT-STYLE.json`、`m-verdicts.jsonl` + `STATUS-<时间戳>.{md,json}`、`<文档号>-review.md`（B 类） |
+| `out/report/` | `review_tools.py:2642` / `cli.py::cmd_doctor` | `REPORT.md`、`NO-GATE.json`、`REPORT-STYLE.json`、`m-verdicts.jsonl` + `STATUS-<时间戳>.{md,json}`、`<文档号>-review.md`（B 类） |
 | `out/roster/` | `secretary_ledger.py:293-330` | `<父>.jsonl`、`<父>-index.jsonl`、`<父>-surfaces.jsonl`、`<父>-retired.jsonl`、`refusals/<父>.jsonl`（B 类） |
 | `out/secretary/` | `secretary_ledger.py:33` | `<角色>.jsonl`、`<角色>-t-<6位>.jsonl` + `relay.jsonl`、`nontriviality.jsonl`、`proposition_form.jsonl`、`proposition_verdicts.jsonl`、`statement_same.jsonl`、`dispatch_fit.jsonl`、`refusals.jsonl` |
 | `out/steps/` | `conductor.py::step_beats` | `<台账号>.jsonl`（B 类） |

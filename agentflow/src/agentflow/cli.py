@@ -1144,14 +1144,16 @@ def cmd_repair(args) -> int:
 def _repair_dispatch(args) -> int:
     """`repair` 的前置分派：四族子动作各自一条路，都不带 ⇒ 受控退场。
 
-    留下的五半：
+    留下的六半：
     - 按现行 V 签重算 `evidence_kind`（`cmd_repair_backfill_grades`）；
     - 行内两格对齐：`proof_text` ↔ `proof_sha256`、`manuscript_id` ↔ 现行稿号
       （`cmd_repair_cells`；2026-11-30 真机两处脏值）；
     - 已有历史正文按条目 sha 修回原字节（`cmd_repair_proof_history`；2026-12-10
       继承写入侧的同一形态在真机留下的 7 条）；
     - 「已认领、但编号台账没有覆盖行」那一半补记账（`cmd_repair_claimed_ledger`；
-      2026-12-10 真机 063 的半状态）。
+      2026-12-10 真机 063 的半状态）；
+    - 存量概念行的「不适用」就地补写（`cmd_repair_tier_not_applicable`；2026-12-11
+      —— 这一格原先是三条只覆盖新写 / 继承的入口，存量没有产品入口）。
 
     退场的那一半是重算派生列 `related_concepts`（那一列随老表退役，读侧由
     `relations` 现算，没有落点）。所以这里不是"整条命令消失"：带旗标照旧有活干，
@@ -1178,12 +1180,14 @@ def _repair_dispatch(args) -> int:
         "voids": bool(getattr(args, "fix_void_sha", False)),
         "hist": bool(getattr(args, "fix_proof_history", False)),
         "claimed": bool(getattr(args, "fix_claimed_ledger", False)),
+        "tierna": bool(getattr(args, "fix_tier_not_applicable", False)),
         "grades": bool(getattr(args, "backfill_grades", False)),
     }
     labels = {
         "cells": "`--fix-proof-text` / `--fix-manuscript-id`",
         "prog": "`--fix-program-names`", "voids": "`--fix-void-sha`",
         "hist": "`--fix-proof-history`", "claimed": "`--fix-claimed-ledger`",
+        "tierna": "`--fix-tier-not-applicable`",
         "grades": "`--backfill-grades`",
     }
     chosen = [name for name, on in families.items() if on]
@@ -1209,6 +1213,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_proof_history(args)
     if families["claimed"]:
         return cmd_repair_claimed_ledger(args)
+    if families["tierna"]:
+        return cmd_repair_tier_not_applicable(args)
     if chosen == ["cells"]:
         return cmd_repair_cells(args, cells)
     if chosen == ["prog"]:
@@ -1220,7 +1226,8 @@ def _repair_dispatch(args) -> int:
     if bool(getattr(args, "apply", False)) or bool(getattr(args, "dry_run", False)):
         print("[用法错误] `--apply` / `--dry-run` 只与 `--backfill-grades` / "
               "`--fix-proof-text` / `--fix-manuscript-id` / `--fix-program-names` / "
-              "`--fix-void-sha` / `--fix-proof-history` / `--fix-claimed-ledger` 之一连用；"
+              "`--fix-void-sha` / `--fix-proof-history` / `--fix-claimed-ledger` / "
+              "`--fix-tier-not-applicable` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1569,6 +1576,39 @@ def cmd_repair_claimed_ledger(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in CLR.repair_claimed_ledger_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_tier_not_applicable(args) -> int:
+    """`repair --fix-tier-not-applicable [--apply] [--json]`：给存量概念行补「不适用」。
+
+    2026-12-11：概念行的 `applicable: false` 原先只有两条产品入口（登记时、判档前置）
+    与继承搬运，存量（改前就已经在盘上的概念行）没有产品入口 —— 读侧只能把「台账里
+    没有这一行」读成未判。判定、造行、快照与账全在
+    `tiernotapplicablerepair.repair_tier_not_applicable`：只补缺行（台账里一行都没有 /
+    有行但没有 `applicable` 这一格），已有值一律不碰；行由唯一写口
+    `append_nontriviality` 产；零模型调用。
+
+    读写：缺省 dry-run 只读 `statements` / `dependencies` 与档位台账（一个字节都不写）；
+    `--apply` 先快照台账原字节，再把「原字节 + 这一批行」原子替换成新台账（一笔事务），
+    写后逐条回读，并往 `data/repair-tier-not-applicable.jsonl` 追加一行账。
+    退出码：0 = 查成了（含 0 改动）；1 = 写后回读有问题；2 = 没查成（表或台账读不出来 /
+    用法错）。
+    """
+    from . import tiernotapplicablerepair as TNR   # 惰性：只有这一条命令要它的补写口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = TNR.repair_tier_not_applicable(
+        root, st, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and out.get("state") == "failed":
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in TNR.repair_tier_not_applicable_lines(out):
         print(line)
     return code
 
@@ -6537,10 +6577,16 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--stmt", default="",
                     help="只与 --fix-claimed-ledger 连用：只看这一条命题号"
                          "（不给 = 全部已认领的组）")
+    # 2026-12-11：概念行「不适用」的存量就地补写。改前只有登记时 / 判档前置 / 继承搬运
+    # 三条入口，都会漏掉「改前就已经在盘上」的那一批（读侧只能把它们读成未判）。
+    sp.add_argument("--fix-tier-not-applicable", action="store_true",
+                    help="给存量概念 / 定义行补「不适用」档位行（台账里缺行或老行没有 "
+                         "`applicable` 的那一批；只补缺、不覆盖已有值；零模型调用；"
+                         "写入前快照；缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
-                         "--fix-claimed-ledger 之一连用："
+                         "--fix-claimed-ledger / --fix-tier-not-applicable 之一连用："
                          "真的写盘（一行一笔或一笔事务、幂等）")
     sp.add_argument("--dry-run", action="store_true",
                     help="不写盘（也是缺省）；与 --apply 互斥")

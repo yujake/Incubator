@@ -4459,6 +4459,17 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                             "（不新判、不问模型），票数走 `agent_v.core.claimed_sign_tickets`、"
                             "写入走 `write_claimed_sign_rows`；缺省干跑、`--apply` 先快照再"
                             "逐组写后回读（判据 `test_repair_fix_claimed_ledger`）",
+    # 2026-12-11（概念行的「不适用」缺存量就地补写的产品入口）：概念 / 定义行的
+    # `applicable: false` 原先只有登记时 / 判档前置 / 继承搬运三条入口，都会漏掉「改前
+    # 就已经在盘上」的那一批。为什么必须是顶层模块：它要能被判据当库函数直接调
+    # （不装配秘书、不起工具面、零模型调用），`cli.py` 只做旗标翻译；行的形状仍由
+    # `secretary_tier_ledger.append_nontriviality` 产，本模块不另拼一份台账口径；
+    # 放进任何角色包都会让「数据面修复」依赖一个角色。
+    "tiernotapplicablerepair.py": "存量概念行的「不适用」就地补写（`repair "
+                                  "--fix-tier-not-applicable`）：只补台账缺行 / 老行缺 "
+                                  "`applicable` 那一格，已有值不覆盖；零模型调用；缺省干跑、"
+                                  "`--apply` 先快照再一笔事务（判据 "
+                                  "`test_repair_tier_not_applicable`）",
     # 2026-12-01（SPLIT4：业主铁律「体量基线一格不许抬」）：以下四件都是从越过 800 行
     # 软基线的宿主里逐字搬出的实现半，不是新能力、也不是新层级。为什么仍必须是顶层模块
     # （而不是塞进某个包或 `tools/`）：宿主里三件就住在 `src/agentflow/` 顶层，
