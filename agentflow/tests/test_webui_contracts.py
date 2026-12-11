@@ -627,6 +627,10 @@ def _backend_keys(root: pathlib.Path) -> dict[str, set[str]]:
                       ("relations", "RelationRow"), ("verifications", "VerificationRow")):
         _take(ev.get(key), name)
     out.setdefault("EvidenceView", set(ev))
+    # 2026-12-11（分栏端点）：`GET /api/evidence?table=<栏>` 的读模型。
+    # 与 `EvidenceView` 同一条口径 —— 让后端真的去算一栏，那一份的键集合才受核对
+    # （否则 `EvidenceColumnView` 会"既不在受核对名单、也不在欠账名单"）。
+    out["EvidenceColumnView"] = set(RD.evidence_column(root, "statements", limit=1))
 
     art = RD.artifacts_face(root)
     for key, name in (("ledger", "ArtifactRow"), ("ledger_verify", "LedgerVerifyRow"),
