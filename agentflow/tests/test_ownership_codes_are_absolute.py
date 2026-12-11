@@ -161,7 +161,13 @@ def test_c_the_instance_cell_is_the_absolute_code_not_the_roster_name(
 # ============================================================ d：老行只有名字
 def test_c2_an_unlabelled_landing_picks_up_the_conductor_code(
         tmp_path: pathlib.Path) -> None:
-    """落稿口没有显式传 task_id ⇒ `record` 从身份入口现取绝对编码（不是空）。"""
+    """落稿口没有显式传 task_id ⇒ `record` 从身份入口现取绝对编码（不是空）。
+
+    旧事实 → 新事实（2026-12-11）：改前 `record` 只拿得到根目录，自己在函数里拿
+    `task_code` 顶成 `instance`；现在身份只从 `ownership.cells(store, …)` 现取，
+    调用方必须把 `store` 递进来（13 族写口都已按生产口径递）。这一条按生产形态递
+    `store`：这一趟是顶层发起，出生号就是它的台账号。
+    """
     st = _ws(tmp_path)
     rel = "manuscripts/F/f-proof-000003.md"
     path = pathlib.Path(st.root) / rel
@@ -169,9 +175,10 @@ def test_c2_an_unlabelled_landing_picks_up_the_conductor_code(
     path.write_text("# 稿\n", encoding="utf-8", newline="\n")
     with calling_as("t-000301", "F"):
         row = A.record(st.root, path=rel, producer="F",
-                       kind="f-proof-manuscript")
+                       kind="f-proof-manuscript", store=st)
     assert row["task_id"] == "t-000301", row
     assert row["instance"] == "t-000301", row
+    assert row["instance_why"] == "", row
 
 
 def test_d_a_name_only_row_has_no_absolute_code() -> None:

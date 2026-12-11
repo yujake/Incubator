@@ -208,12 +208,20 @@ def test_d2_pending_ids_are_unique_across_files(tmp_path):
 
 
 def test_d3_the_manuscript_head_and_artifacts_carry_family_and_instance(tmp_path):
-    """d3（K6④）：稿头带 `- 稿族：` / `- 产出者：`；ARTIFACTS 带族与实例。"""
+    """d3（K6④）：稿头带 `- 稿族：` / `- 产出者：`；ARTIFACTS 带族与实例。
+
+    旧事实 → 新事实（2026-12-10 口径「绝对编码 = 实例级」）：改前 `instance` 格放的是
+    调用方给的召唤标签（这一条传 `F1`）；现在 `instance` 只放实例级绝对编码，
+    标签移到展示格 `roster_name`。写口 `register_or_rewrite` 收 `instance_code`
+    （生产里 F/B 两处都显式递它，见 `agent_f/core.py` 与 `agent_b/register_statement.py`），
+    所以这一条也按生产形态显式递码：顶层这一趟的出生号就是它自己的台账号。
+    """
     st = _ws(tmp_path)
     root = str(st.root)
     got = PR.register_or_rewrite(
         root, family="F", label="夹具", proposition=FULL, proof_text=BODY,
-        manuscript_id="000001", author="agent-F-F1", task_id="t-000001", instance="F1")
+        manuscript_id="000001", author="agent-F-F1", task_id="t-000001",
+        instance="F1", instance_code="t-000001")
     assert got.get("ok") is True, got
     text = (pathlib.Path(root) / str(got["manuscript_path"])).read_text(encoding="utf-8")
     assert "- 稿族：f-proof" in text, text[:500]
@@ -221,7 +229,9 @@ def test_d3_the_manuscript_head_and_artifacts_carry_family_and_instance(tmp_path
     entry = json.loads(
         (pathlib.Path(root) / "ARTIFACTS.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert entry.get("family") == "f-proof", entry
-    assert entry.get("instance") == "F1", entry
+    # `instance` = 实例级绝对编码（不是召唤标签）；标签只作展示读数。
+    assert entry.get("instance") == "t-000001", entry
+    assert entry.get("roster_name") == "F1", entry
     assert entry.get("producer") == "agent-F-F1", entry
 
 

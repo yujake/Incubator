@@ -128,26 +128,33 @@ def test_b2_the_ledger_row_verifier_is_what_the_sign_names(
 
 # ------------------------------------------------------------------ c E 的报告写者
 def test_c_the_e_report_carries_the_instance(tmp_path: pathlib.Path) -> None:
-    """c：`land_report` 落的 `ARTIFACTS` 行同时有 producer（角色）与 instance（哪一支笔）。"""
+    """c：`land_report` 落的 `ARTIFACTS` 行同时有 producer（角色）与 instance（哪一支笔）。
+
+    旧事实 → 新事实：改前 `instance` 格由调用方给的 `instance` 标签直接落；现在
+    `instance` 只放实例级绝对编码，身份由 `store` 经 `ownership.cells` 现取
+    （生产里 `agent_e/run_experiment.py` 既递 `store` 也递 `instance_code`）。
+    这里按生产形态递 `store`：本趟是顶层发起，出生号 = 它的台账号；标签进
+    `roster_name` 展示格。
+    """
     st = _store(tmp_path)
     got = ER.land_report(str(st.root), experiment_id="000000", claim=PROPOSITION,
                          claim_key="k", script_path="code/x.py",
                          design="全枚举 n≤20", enumeration="逐 n 枚举",
-                         instance="e1", task_id="t-000123")
+                         instance="e1", task_id="t-000123", store=st)
     assert got.get("ok") is True, got
     rel = str(got["path"])
     rows = {row["path"]: row for row in _artifacts(st)
             if str(row.get("kind") or "") == "experiment-report"}
     assert rows[rel]["producer"] == "E", rows[rel]
     # 2026-12-09 业主口径「凡是要识别产物归属哪个实例的地方都要用绝对编码」：
-    # `instance` 这一格放绝对编码（台账号），名册名 / 召唤标签移到 `roster_name` 展示格。
+    # `instance` 这一格放实例级绝对编码，名册名 / 召唤标签移到 `roster_name` 展示格。
     assert rows[rel]["instance"] == "t-000123", rows[rel]
     assert rows[rel]["roster_name"] == "e1", rows[rel]
     assert rows[rel]["task_id"] == "t-000123", rows[rel]
-    # 反真空：不给身份 ⇒ 与改前逐字相同的两格（producer=E、instance 空）。
+    # 反真空：不给身份 ⇒ `instance` 仍是空串（这一格不是"填了个默认值"）。
     got2 = ER.land_report(str(st.root), experiment_id="000001", claim=PROPOSITION,
                           claim_key="k2", script_path="code/y.py",
-                          design="d", enumeration="e")
+                          design="d", enumeration="e", store=st)
     rel2 = str(got2["path"])
     row2 = {row["path"]: row for row in _artifacts(st)}[rel2]
     assert (row2["producer"], row2["instance"]) == ("E", ""), row2
