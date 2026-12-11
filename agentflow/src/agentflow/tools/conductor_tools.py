@@ -35,7 +35,7 @@ import time
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from .. import policy as P
 from .. import schema as S
@@ -1021,6 +1021,39 @@ def _states_reading(c: Any) -> dict[str, Any]:
     return out
 
 
+def _location_reading(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """A 的判定三档在这批检索请求行上的分布（`search_requests` 的读数面）。
+
+    读哪两格（`schema.SearchRequest` 的尾部字段）：
+
+    - `located`：`matched` / `none`，R14 的定位轴 —— 那条命题在抽出来的正文里
+      定位到了没有；
+    - `refutation`：`refuted` / `not_refuted` / `unresolved`，反证轴 ——
+      被问「有没有人说它不成立」时那一次检索的结论。
+
+    三态纪律：两格都空是「还没判」，单列 `not_recorded`，不折进 `none`
+    （没判 ≠ 判过、没定位到）。`unlocated_ids` 只收 `none` 与 `unresolved`
+    两类 —— 它们恰恰是不许交给下游的那些请求号，M 拿到这一格才知道该重派
+    还是该换关键词。
+    """
+    out: dict[str, Any] = {"matched": 0, "none": 0, "unresolved": 0,
+                           "not_recorded": 0, "unlocated_ids": []}
+    for row in rows:
+        located = str(row.get("located") or "")
+        refutation = str(row.get("refutation") or "")
+        if located == "matched":
+            out["matched"] += 1
+        elif located == "none":
+            out["none"] += 1
+        if refutation == "unresolved":
+            out["unresolved"] += 1
+        if not located and not refutation:
+            out["not_recorded"] += 1
+        if located == "none" or refutation == "unresolved":
+            out["unlocated_ids"].append(str(row.get("request_id") or ""))
+    return out
+
+
 def _queue_backlog(store_: Any) -> dict[str, Any]:
     """两条请求队列里「还没人做」的读数（`draft/39` §6.45 的 D56）。
 
@@ -1058,13 +1091,27 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
             out[table] = {"rows": -1, "unfinished": -1, "unfinished_ids": [], "unreadable": True}
             continue
         open_rows = [r for r in rows if is_open(r)]
-        out[table] = {
+        cell = {
             "rows": len(rows),
             "unfinished": len(open_rows),
             "unfinished_ids": [str(r.get(key) or "") for r in open_rows[:12]],
             "submitted_by": sorted({str(r.get("submitted_by") or "")
                                     for r in open_rows if r.get("submitted_by")}),
         }
+        if table == "search_requests":
+            # 2026-12-11（审计 `temp/audit-mabc/REPORT.md` §2.4 A-5）：A 的定位与反证
+            # 判定落在这张表的行上，改前没有任何读数面 —— 「报了 none 却把活交给 B」
+            # 在盘上既看不见也拦不住。这一格只搬运、不解释（判定本体在 schema 的
+            # 两个词表上），于是 `conductor.state` 一处就能回答「还剩几条没交给下游」。
+            cell["location"] = _location_reading(rows)
+            cell["location_note"] = (
+                "`location` 是 A 的判定分布：`matched` / `none` 来自定位轴"
+                "（`search_requests.located`），`unresolved` 来自反证轴"
+                "（`search_requests.refutation`）。`not_recorded` 是「还没判」（老行与"
+                "未做这次判定的请求），不是「没定位到」。`unlocated_ids` 里的请求"
+                "不许交给下游：`none` 要换关键词 / 换源再查，`unresolved` 要如实写"
+                "「找不到结论」而不是当「没有人说它不成立」。")
+        out[table] = cell
     # 第三条队列（T2 第 23 趟 `t2r` 的整改）：注册了、还没消化的文献。
     #
     # 为什么要有这一格：`tables["literature"] = 8` 读不出"其中 7 篇 `processed` 不是 True"。

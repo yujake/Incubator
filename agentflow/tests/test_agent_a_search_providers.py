@@ -594,7 +594,17 @@ def test_the_dataclass_fields_are_appended_so_positional_construction_still_work
     # FX-14（2026-11-19）把 `submitted_instance` 追加在尾部；改前它插在第 8 格
     # （`submitted_by` 与 `claimed_by` 之间），第一段断言因此红。尾巴从上一条
     # `providers` 变成它，但"老字段一个都没挪"这条口径不变。
-    assert names[-2:] == ["providers", "submitted_instance"], names[-5:]
+    # 2026-12-11：A 的判定七格（定位轴 + 反证轴）也只在尾部追加 —— 老字段的位置
+    # 仍然一个字没动，这一条断言的第二段跟着尾巴一起变长。
+    assert names[-9:] == [
+        "providers", "submitted_instance", "located", "located_reason",
+        "located_pages", "located_quote", "closest_snippets",
+        "refutation", "refutation_reason",
+    ], names[-9:]
+    # 位置参数构造：第 5 格之后的尾巴全用默认值，老调用方一个都不用改。
+    positional = S.SearchRequest("r-0001", TS, "t", "broad", "", False)
+    assert (positional.located, positional.refutation) == ("", ""), positional
+    assert positional.closest_snippets == [], positional.closest_snippets
     assert names[:14] == [
         "request_id", "timestamp", "topic", "mode", "content_description", "done",
         "submitted_by", "claimed_by", "lease_until", "attempts", "result_lit_ids",

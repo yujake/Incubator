@@ -404,19 +404,22 @@ SPEC = AgentSpec(
             "报告里「这条结论凭什么」要追到出处时，凭据只认 B 整理出的概念行与关系行"
             "（`relations` 的 `kind`/`quote`）；引用与否都不改变「收进 `literature` 就派 B 收编」这一步。",
             # 这一句说的是 R14 的「定位轴」（matched ∈ exact / partial / none ＋ 页码 ＋ 片段 ＋
-            # 「最接近的三段」），而台账里「没有这一格」：`schema.py:200` 逐字写它「由 A 在回报里
-            # 给出…「不落本栏」」。`literature.matched` 是「另一根轴」（身份：exact/partial/mismatch），
-            # 往它写 `none` 会被 `Literature.validate()` 拒。
-            # ⇒ 没有任何写入期闸能拿「报了 none」去比「写了候选」（`outcome="no_results"` 而
-            # `result_lit_ids` 非空的 `search_requests` 行照样通过校验）。
-            # 缺的字段：`search_requests` / `lit_candidates` 上没有 `located` / `closest_snippets` 这类落点。
+            # 「最接近的三段」）。2026-12-11 起它在台账上有落点：`search_requests` 尾部
+            # 追加了 `located`（`LOCATION_VERDICTS` = matched / none）＋ `located_reason`
+            # ＋ `located_pages` / `located_quote` / `closest_snippets`，`validate` 要求
+            # 非空判定必须带理由 ⇒ 「报了 none 却把活交给 B」终于有写入期的对象可比。
+            # `literature.matched` 仍是「另一根轴」（身份：exact/partial/mismatch）：
+            # 往它写 `none` 会被 `Literature.validate()` 拒 —— 两根轴别串。
+            # 读数面：`conductor.state.queues.search_requests.location`（matched / none /
+            # unresolved / not_recorded 四格 ＋ `unlocated_ids`），M 看一处就知道还剩
+            # 哪几条不许交给下游。
             "确认优先于登记 —— 见上面 boundary 那条（none 列最接近的三段、不交 B）。",
-            # `search_requests` 的 17 个字段里没有任何「反证检索」维度，`SEARCH_OUTCOMES` 里也没有
-            # `unresolved`（写入 `outcome="unresolved"` 会被 `SearchRequest.validate()` 拒）。
-            #   这个词只存在于 `CONTRADICTION_VERDICTS`（contradictions 表，写手是
-            #   `interactions.adjudicate_contradiction`）与 `DOC_STATUSES.unresolved_review`
-            #   （documents 表，F/H 的产出）—— 两者都不是 A 的产出。
-            #   缺的字段：反证检索的标记 ＋ 三态结论（refuted / not_refuted / unresolved）。
+            # 反证检索同样有落点了：`search_requests.refutation`
+            # （`REFUTATION_VERDICTS` = refuted / not_refuted / unresolved）＋
+            # `refutation_reason`。终局语刻意没有塞进 `SEARCH_OUTCOMES`：那一格答的是
+            # 「这一批文献处理到哪一步」，而 unresolved 答的是「这一次反证检索走不出
+            # 结论」；2026-11-29 撤掉 `no_results` / `gave_up` 的裁定已经把「模糊兜底
+            # 混进请求终局」这件事否掉了，所以新词表另起一根轴，不进 outcome。
             "被问「有没有人说它不成立」时做反证检索：找勘误、后续版本、独立确认；找不到就如实写 unresolved —— 不许拿「没搜到」当「不存在」。",
             "**泛化搜索**（D 在命题研究起手时派你的就是这一轮）：一次检索分三档交回 —— **推广**（哪些已入库结论是它的推广）/ **类比**"
             "（别的领域里的同构结构）/ **特例**（它退化成的已知结论），每档都要给到能查的那一行（`lit:` / `stmt:` / `rel:`）与逐字依据。"

@@ -123,6 +123,31 @@ RELATION_STATUS = ("active", "suspect", "rejected")
 #: 不在本次裁定范围内。本词表只管 `search_requests.outcome`。
 SEARCH_OUTCOMES = ("ok", "all_rejected", "search_failed", "query_not_applicable")
 
+#: A 的判定三态（2026-12-11）：一条命题交给下游之前「在这篇正文里定位到没有」，
+#: 以及「有没有人说它不成立」那一次反证检索的终局。
+#:
+#: 三档的回答不是同一件事，所以分两根轴落，不塞进同一个字段：
+#:
+#:   matched     —— 在抽出来的正文里定位到了（是否逐字一致、哪一页、哪一段，另见
+#:                  `located_reason` / `located_pages` / `located_quote`）；
+#:   none        —— 通读了正文、没定位到（`closest_snippets` 列最接近的三段供人复核；
+#:                  这一档不许交给下游 —— 没定位到就不算找到）；
+#:   unresolved  —— 判不了：没有可读正文，或反证检索走不出结论（找不到就如实写它）。
+#:
+#: 为什么不是 `outcome` 的第五个值：`outcome` 答的是「这一批文献处理到哪一步」，
+#: 这三档答的是「这一条命题在这篇里站不站得住」。塞进 `outcome` 会让「全被拒」与
+#: 「没定位到」争同一格，也会让 2026-11-29 撤掉 `no_results` / `gave_up` 的那条裁定
+#: 重新长出一个模糊兜底。名字也刻意不叫 `_STATUSES` 那一族：它不是某一行的状态机，
+#: 是两根轴各自的取值表（同 `LIT_MATCH_STATUSES` 的 `mismatch` 与这里的 `none` 分工）。
+LOCATION_VERDICTS = ("matched", "none")
+
+#: 反证检索的结论三档（与 `LOCATION_VERDICTS` 并列、不同轴）：
+#:
+#: `unresolved` 就是上面三态里的第三态（找不到结论，不等于「没有人说它不成立」）。
+#: `refuted` / `not_refuted` 是「找到了 / 找到的是反面」这两档 —— 它们与 `located`
+#: 可以同时成立（定位到这篇，且这篇里有反驳），所以不许折成一个字段。
+REFUTATION_VERDICTS = ("refuted", "not_refuted", "unresolved")
+
 #: 历史行上还读得到的两个旧档 → 新档的折算表（**只读兼容，不是新写入的合法取值**）。
 #:
 #: 为什么要它：撤词表不等于盘上那 15 条 `no_results` / 5 条 `gave_up` 会自己消失
@@ -417,6 +442,28 @@ class SearchRequest:
     #: 钉的就是这一条（改前 FX-14 把它插在第 8 格，老的位置参数构造会把 `claimed_by` 的值
     #: 喂给实例标签，而 `asdict` 的键序也与盘上老行不一致）。
     submitted_instance: str = ""
+    # ---- A 的判定（2026-12-11，边界 R14 的定位轴 + 反证检索轴）----
+    #
+    # 全部追加在尾部（同 `submitted_instance` 的理由：位置参数顺序与 `to_dict()` 的
+    # 键序都不许动，判据见 `tests/test_agent_a_search_providers.py` 的追加那一条）。
+    # 空串 / 空数组 = 还没判 —— 三态纪律：「没判」不许折成 `none`（那是判过了）。
+    #: 定位结论：`LOCATION_VERDICTS` 之一或空串。`matched` 这一档在 `located_reason`
+    #: 里写清是逐字一致还是只有片段对得上（R14 的 exact / partial 两档就在这里说）。
+    located: str = ""
+    #: 这一档的理由（每一档都必须写；`located` 非空而这一格空 ⇒ `validate` 拒）。
+    located_reason: str = ""
+    #: 定位到时的页码（书上的原样写法，如 `pp. 45-46`；空串 = 没给）。
+    located_pages: str = ""
+    #: 定位到时的逐字片段（人能拿着它回原文核对；空串 = 没给）。
+    located_quote: str = ""
+    #: `none` 那三档要能被复核：最接近的三段逐字并列（空数组 = 没给）。
+    #: 顺序 = 由近到远，所以它是 `seq` 而不是 `set`（见 `ARRAY_FIELD_KINDS`）。
+    closest_snippets: list[str] = field(default_factory=list)
+    #: 反证检索的结论：`REFUTATION_VERDICTS` 之一或空串（空串 = 没做这次检索）。
+    #: 第三档 `unresolved` 就是判定三态里的那一档：找不到结论也要落一行。
+    refutation: str = ""
+    #: 反证结论的理由（`refutation` 非空时必须写；`unresolved` 尤其要写清查了哪些源）。
+    refutation_reason: str = ""
 
     def validate(self) -> None:
         if not self.request_id:
@@ -480,6 +527,39 @@ class SearchRequest:
             # 处理结果）」）。
             if self.outcome == "search_failed" and not self.last_error:
                 raise ValueError("outcome=search_failed 时必须记录 last_error（下载不到：源/错/冷却）")
+        # ---- A 的判定（R14 定位 / 反证检索）：三档都能落，但每一档都要带理由 ----
+        #
+        # 为什么把「有没有理由」做成写入口的判据：这一格的全部价值是让下游（B / H /
+        # 收工门）看得出「没定位到」与「判不了」是两件事；没有理由的那一行与
+        # 「没判」在盘上同形，等于把三态折成两态。
+        if self.located not in ("",) + LOCATION_VERDICTS:
+            raise ValueError(
+                f"located 必须是 {LOCATION_VERDICTS} 之一或空串（还没判），收到 {self.located!r}"
+                " —— 空串是「没判」，不是第四档；把没判写成 none 会让下游以为判过了"
+            )
+        if self.located and not str(self.located_reason or "").strip():
+            raise ValueError(
+                f"located={self.located!r} 时必须写 located_reason（这一档凭什么得出）："
+                "没有理由的判定与「没判」在盘上同形，三态就折平了"
+            )
+        if not isinstance(self.closest_snippets, (list, tuple)):
+            raise ValueError(
+                "closest_snippets 必须是数组（最接近的三段逐字并列）；没有就给空数组，"
+                f"不要用 None，收到 {type(self.closest_snippets).__name__}"
+            )
+        for i, one in enumerate(self.closest_snippets):
+            if not isinstance(one, str) or not one.strip():
+                raise ValueError(f"closest_snippets[{i}] 必须是非空字符串，收到 {one!r}")
+        if self.refutation not in ("",) + REFUTATION_VERDICTS:
+            raise ValueError(
+                f"refutation 必须是 {REFUTATION_VERDICTS} 之一或空串（没做这次检索），"
+                f"收到 {self.refutation!r}"
+            )
+        if self.refutation and not str(self.refutation_reason or "").strip():
+            raise ValueError(
+                f"refutation={self.refutation!r} 时必须写 refutation_reason："
+                "「找不到结论」（unresolved）尤其要写清查了哪些源，否则它与「没人说过」同形"
+            )
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -4007,6 +4087,10 @@ ARRAY_FIELD_KINDS: dict[str, dict[str, str]] = {
         # 声明成 set 会让集中检查在写盘那一刻要求升序去重，于是调用方给的次序
         # 被静默重排 —— 那正是 FC-05 要防的形态（顺序本身携带信息）。
         "providers": "seq",
+        # 2026-12-11：`none` 那一档要列「最接近的三段」，三段是按由近到远排的
+        # （读的人从第一段看起）⇒ seq 而不是 set：声明成 set 会在写盘前静默重排，
+        # 把「哪一段最接近」这条信息丢掉。
+        "closest_snippets": "seq",
     },
     # 作者顺序是有意义的（第一作者 ≠ 末位作者），所以是 seq。
     "literature": {"source_request_ids": "set", "authors": "seq"},
