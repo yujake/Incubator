@@ -250,6 +250,10 @@ _EVIDENCE_COLUMN_NAMES: dict[str, str] = {
     # 2026-12-11（C-4）：C 的主产出 `analysis_reports` 接进了证据面（第九栏），
     # 页面上的卡片挂在最后一张。
     "analysis_reports": "分析报告",
+    # 2026-12-11（审计 `temp/audit-de/REPORT.md` §1.4）：D 的两张自写表接进证据面
+    # （第十、十一栏），卡片同序挂在最后。
+    "research_questions": "研究问题",
+    "search_requests": "检索请求",
 }
 
 _EVIDENCE_ROW = re.compile(r'page:\s*"证据链[^"]*".*?answers:\s*(.*?)\n\s*\},', re.S)
@@ -273,12 +277,31 @@ def _evidence_names(raw: str) -> list[str]:
     return [name for name in _EVIDENCE_PAREN.sub("", head).split("、") if name]
 
 
-def _evidence_card_titles() -> list[str]:
-    """`Evidence.tsx` 里 `Evidence()` 挂出的卡片标题（按挂出顺序；整面那张不算一栏）。"""
+def _evidence_column_cards() -> list[tuple[str, str]]:
+    """`Evidence.tsx` 里 `ColumnShell` 挂出的栏卡片：`(卡片标题, 数据键)`（按挂出顺序）。
+
+    口径是「栏卡片」= `<ColumnShell …>` 那一个骨架组件，不是文件里所有带 `title=`
+    的元素：2026-12-11 的逐栏骨架把空态说明写成 `<span class="tri-reason"
+    title="盘上没写（…）">`，按 `title="…"` 全集扫会把空态当成栏（实测 15 张）。
+    `keyName` 是这张卡片接的 `EvidenceView` 数据键 —— 用它把"卡片"与"栏"对上，
+    不再只靠中文标题的字符串缘分。
+    """
     text = EVIDENCE.read_text(encoding="utf-8")
     start = text.find("export function Evidence()")
     assert start >= 0, "`Evidence.tsx` 里找不到 `export function Evidence()`"
-    return [t for t in re.findall(r'title="([^"]+)"', text[start:]) if t != "证据链"]
+    out: list[tuple[str, str]] = []
+    for body in re.findall(r"<ColumnShell\b(.*?)>", text[start:], re.S):
+        title = re.search(r'title="([^"]+)"', body)
+        key = re.search(r'keyName="([^"]+)"', body)
+        assert title is not None and key is not None, (
+            f"`Evidence.tsx` 的 ColumnShell 少 title / keyName：{body[:120]!r}")
+        out.append((title.group(1), key.group(1)))
+    return out
+
+
+def _evidence_card_titles() -> list[str]:
+    """`Evidence.tsx` 里 `Evidence()` 挂出的栏卡片标题（按挂出顺序；整面那张不算一栏）。"""
+    return [t for t, _key in _evidence_column_cards() if t != "证据链"]
 
 
 def _evidence_name_problems(raw: str) -> list[str]:
@@ -303,6 +326,14 @@ def _evidence_name_problems(raw: str) -> list[str]:
     if len(titles) != len(want):
         problems.append(
             f"`Evidence.tsx` 挂了 {len(titles)} 张栏卡片（应有 {len(want)} 张）：{titles}")
+        return problems
+    # 卡片接的那一格（`keyName`）必须正好是 `EvidenceView` 的栏键：多一张、少一张、
+    # 或者某一张接错了栏，都在这里红 —— 只看中文标题认不出"卡片挂到了错的数据上"。
+    cards = _evidence_column_cards()
+    card_keys = [key for _title, key in cards if key in set(keys)]
+    if sorted(card_keys) != sorted(keys):
+        problems.append(
+            f"`Evidence.tsx` 的栏卡片接的键与 `EvidenceView` 对不上：卡片 {card_keys} / 应有 {keys}")
         return problems
     if len(got) != len(titles):
         # 名单的个数已经对不上（上面那条），逐个对位只会再报一串错位的噪声。
@@ -525,8 +556,8 @@ CLAIMS: tuple[Claim, ...] = (
     Claim("五元位五位各一格", "evidencebits.BIT_NAMES 的位数", _bit_names),
     Claim("引文回验（五档，含 no_evidence）", "evidencebits.QUOTE_STATES 的档数",
           _quote_tiers),
-    Claim("九栏各带自己的三态", "EvidenceView 的数据键数", _evidence_columns, pin="九栏"),
-    Claim("九栏各带自己的三态", "三态词表（readers.TRI_ 那三个）的个数", _tri_count,
+    Claim("十一栏各带自己的三态", "EvidenceView 的数据键数", _evidence_columns, pin="十一栏"),
+    Claim("十一栏各带自己的三态", "三态词表（readers.TRI_ 那三个）的个数", _tri_count,
           pin="三态"),
     Claim("台账写入笔数与 commit 标记两格", "LedgerReading 的 upserts/commit_markers",
           _ledger_pair),
@@ -1056,7 +1087,7 @@ def test_wrong_numbers_wrong_commands_and_wrong_keys_all_turn_red() -> None:
     assert any("数字对不上" in p for p in got), got
 
     # 一-c 加一个没人核的数目 ⇒ 覆盖性那一半必红。
-    invented = raw.replace("九栏各带自己的三态", "九栏各带自己的三态、共 11 项", 1)
+    invented = raw.replace("十一栏各带自己的三态", "十一栏各带自己的三态、共 11 项", 1)
     assert any("没有出处" in p for p in _number_problems(invented)), (
         "新加的数字没人核，判据却一声不吭")
 
