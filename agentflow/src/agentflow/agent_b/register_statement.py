@@ -623,14 +623,105 @@ def _ledger_origin(store: Any, statement: str) -> str:
     return str(_conjecture_row(store, statement).get("origin") or "statements")
 
 
-def _landed_notes(store: Any, statement: str, stmt_id: str) -> str:
-    """把 `[landed] stmt:<号>` 补进 notes（已经在里面就原样返回，不重复追加）。"""
-    prev = str(_conjecture_row(store, statement).get("notes") or "")
+def _landed_notes_of(row: Mapping[str, Any], stmt_id: str) -> str:
+    """把 `[landed] stmt:<号>` 补进给定那一行猜想的 notes（已有的不重复追加）。
+
+    与 `_landed_notes` 同一段措辞：差别只在"从哪一行取 notes"。按去重键认出来的
+    行正文与这一版不同，不能再用 `_conjecture_row(store, statement)` 按正文去取，
+    否则取到的是另一行（或空行），记号会贴错地方。
+    """
+    prev = str(row.get("notes") or "")
     mark = f"{_LANDED_MARK}{stmt_id}"
     if mark in prev:
         return prev
     return (prev + "\n" + mark
             + "（B 已收录进命题台账；猜想行状态不变 —— 2026-11-13 裁定 ①）").strip()
+
+
+def _landed_notes(store: Any, statement: str, stmt_id: str) -> str:
+    """把 `[landed] stmt:<号>` 补进 notes（已经在里面就原样返回，不重复追加）。"""
+    return _landed_notes_of(_conjecture_row(store, statement), stmt_id)
+
+
+def _landing_statement_id(out: Mapping[str, Any]) -> str:
+    """这一笔登记回执上的命题号（`register` / `target` / 顶层依次取；没有 ⇒ 空串）。
+
+    为什么不能只认 `conjectureledger.promoted_to_statement`：后者按"正文归一后全等"
+    在 `statements` 里找，措辞不同时它给空串。空串在那里是"没有同文的命题行"，
+    不是"这一笔没有落成" —— 而这一笔的命题号就在回执上，丢了它就会把一次成功收录
+    记成"没有可写回的命题"。
+    """
+    if not isinstance(out, Mapping):
+        return ""
+    for key in ("register", "target"):
+        one = out.get(key)
+        if isinstance(one, Mapping):
+            sid = str(one.get("stmt_id") or "").strip()
+            if sid:
+                return sid
+    return str(out.get("statement_id") or out.get("stmt_id") or "").strip()
+
+
+def _landing_statement_row(store: Any, *, out: Mapping[str, Any],
+                           text: str) -> dict:
+    """这一笔登记对应的 `statements` 行（按回执的号优先；号读不到再按归一正文找）。
+
+    去重键要从这一行读（它的数值证据指着哪几条实验），所以必须拿到"这一笔落成的
+    那一行"，不能拿一条同文的别的行。找不到 ⇒ 空字典（调用方按"这一档量不上"处置）。
+    """
+    from .. import conjectureledger as CL
+
+    try:
+        rows = [dict(r) for r in store.rows("statements")]
+    except Exception:  # noqa: BLE001 —— 读不到 ⇒ 空字典；调用方按"这一档没量上"处置
+        return {}
+    sid = _landing_statement_id(out)
+    if sid:
+        for row in rows:
+            if str(row.get("stmt_id") or "") == sid:
+                return row
+    key = CL.norm_statement(text)
+    for row in rows:
+        if not str(row.get("stmt_id") or ""):
+            continue
+        if CL.norm_statement(row.get("statement_full")) == key:
+            return row
+    return {}
+
+
+def _conjecture_rows_by_experiment(store: Any, *, statement_row: Mapping[str, Any]
+                                   ) -> tuple[list[dict], list[str]]:
+    """按去重键找这条在册命题对应的既有猜想行（找不到 ⇒ 空列表）。
+
+    去重键 = 在册命题的数值证据引用到的实验号，与猜想名下的实验号有交集。三个读法
+    全部复用 `obligations` 里已有的助手，不在这里另写一份：
+
+    - `_numeric_evidence_experiment_ids`：命题侧的凭据指针（两代形状都认）；
+    - `_conjecture_experiment_ids`：猜想名下的全部实验号（`experiment_ids` 并上
+      `origin=experiment:<号>`）；
+    - `_statement_carrying_experiment`：同一把尺的判定（这条命题的数值证据里有没有
+      这条猜想的实验）。
+
+    为什么这把尺比正文硬：B 只有在判定"同一条命题"之后才会把那笔实验并进在册那一行
+    （`_update_numeric_evidence` 的 docstring 逐字写着"在册正文一个字都不改"），
+    所以盘上留下的结构性事实是"证据指着这条实验"，不是"两段正文逐字相等"。
+    """
+    from .. import obligations as _OBL
+
+    if not str(statement_row.get("stmt_id") or ""):
+        return [], []
+    evidence = _OBL._numeric_evidence_experiment_ids(statement_row)
+    if not evidence:
+        return [], []
+    hits: list[dict] = []
+    for row in store.rows("conjectures"):
+        ids = _OBL._conjecture_experiment_ids(row)
+        if not ids:
+            continue
+        if _OBL._statement_carrying_experiment([statement_row], experiment_ids=ids):
+            hits.append(dict(row))
+    hits.sort(key=lambda one: str(one.get("conjecture_id") or ""))
+    return hits, evidence
 
 
 def _needs_v_reason(*, sid: str, sha12: str, state: str, verification_id: str = "",
@@ -7233,6 +7324,25 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
           （`b-refusal:<受控码>#<手稿或命题>`）。裁定 ②：被拒不等于"还没有反例实验"，
           它是另一条来路，`schema.Conjecture` 认这一格。
 
+        ## 认既有猜想行：先同文，再按去重键（2026-12-11）
+
+        改前只认"正文归一后全等"（`conjectureledger.promoted_to_statement` 与
+        `conjectureledger.register` 自己的判重都是这一把尺）。而 B 收一条措辞不同的
+        收录时，这条猜想的正文一个字都不改：盘上留下的只是"某条在册命题的数值证据
+        指着这条猜想的实验"（`_update_numeric_evidence`：「在册正文一个字都不改」）。
+        同文量不上 ⇒ 旧行为在这里新建一行 `needs_evidence`，于是同一条猜想在盘上
+        出现两行，而原来那一行的 `registered_stmt_id` 仍是空串。
+
+        所以与 `obligations.handoff_gap` 同一层次补一档：同文之后按去重键认。命中的
+        每一行都写回 `registered_stmt_id`，一行都不新建；它们的正文 / 状态 / 来路
+        原样保留。去重键的三个读法全部来自 `obligations`（见
+        `_conjecture_rows_by_experiment`），这里不抄第二份。
+
+        两种都不命中 ⇒ 旧行为不变（B 是第一个见到这条命题的，落 `needs_evidence`）。
+        回执上 `conjecture_ledger` 新增三格读数：`landed_by`（`statement` /
+        `experiment` / `new`）、`conjecture_ids`、`experiment_ids`，让"这一次是按哪一档
+        认出来的"可复算。
+
         ## 为什么记账失败不许改变收录结果
 
         收录本身是那一笔的主产物（`statements` 行已经落了）。台账这一侧失败只进读数
@@ -7261,9 +7371,49 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 ledger.setdefault("ok", bool(ledger.get("conjecture_id")))
             else:
                 landed = CL.promoted_to_statement(self.store, {"statement": text})
-                if landed.get("checked") and not landed.get("stmt_id"):
-                    # B 是第一个见到这条命题的：如实落一行（它已经进了命题台账，
-                    # 但先前没有任何产出侧记过它 ⇒ 没有可检验形式，落 needs_evidence）。
+                # 两个号分开记：`matched_stmt` 是"同文的 statements 行"（旧判据），
+                # `receipt_stmt` 是这一笔回执上的号（登记确实落成了的事实）。
+                # `promoted_to_statement` 只按同文找：措辞不同时它给空串，那是
+                # "没有同文的命题行"，不是"没有落成"。
+                matched_stmt = str(landed.get("stmt_id") or "")
+                receipt_stmt = _landing_statement_id(out)
+                stmt_id = matched_stmt or receipt_stmt
+                text_row = _conjecture_row(self.store, text)
+                key_rows: list[dict] = []
+                key_evidence: list[str] = []
+                if not text_row and stmt_id:
+                    statement_row = _landing_statement_row(
+                        self.store, out=out, text=text)
+                    key_rows, key_evidence = _conjecture_rows_by_experiment(
+                        self.store, statement_row=statement_row)
+                landed_by = ("statement" if text_row
+                             else "experiment" if key_rows else "")
+                if text_row:
+                    # 同文那一档：照旧（含把猜想行的正文更新成这一版）。
+                    if stmt_id:
+                        CL.register(
+                            store=self.store, statement=text,
+                            origin=_ledger_origin(self.store, text),
+                            notes=_landed_notes(self.store, text, stmt_id),
+                            registered_stmt_id=stmt_id, actor=self.actor)
+                elif key_rows:
+                    # 同文之后那一档（2026-12-11）：正文措辞不同，但这条在册命题的
+                    # 数值证据指着猜想名下的实验 ⇒ 这条猜想已经有册上之行。逐行写回
+                    # `registered_stmt_id`，一行都不新建；正文 / 状态 / 来路原样保留
+                    # （更新语义下不许把来路改掉，也不许把 supported_not_proved
+                    # 退回 needs_evidence）。
+                    for row in key_rows:
+                        CL.register(
+                            store=self.store,
+                            conjecture_id=str(row.get("conjecture_id") or ""),
+                            statement=str(row.get("statement") or text),
+                            origin=str(row.get("origin") or "statements"),
+                            notes=_landed_notes_of(row, stmt_id),
+                            registered_stmt_id=stmt_id, actor=self.actor)
+                elif landed.get("checked") and not matched_stmt:
+                    # 旧行为：同文一行都没有、去重键也量不上 ⇒ B 是第一个见到这条
+                    # 命题的，如实落一行（它已经进了命题台账，但先前没有任何产出侧
+                    # 记过它 ⇒ 没有可检验形式，落 needs_evidence）。
                     CL.register(
                         store=self.store, statement=text,
                         origin=(f"statements:{str(out.get('statement_id') or '')}"
@@ -7273,19 +7423,34 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                             "可检验形式，如实落 needs_evidence")},
                         actor=self.actor)
                     landed = CL.promoted_to_statement(self.store, {"statement": text})
-                stmt_id = str(landed.get("stmt_id") or "")
-                if stmt_id:
+                    stmt_id = str(landed.get("stmt_id") or "")
+                    if stmt_id:
+                        CL.register(
+                            store=self.store, statement=text,
+                            origin=_ledger_origin(self.store, text),
+                            notes=_landed_notes(self.store, text, stmt_id),
+                            # FIX186-E：把"这一条已经从猜想台账毕业"写成落盘事实（不是
+                            # 只在 notes 里留一句自由文本）——「待登记」视图与收工门的
+                            # `conjecture_rows` 都读这一格，已登记的从活跃集消失。
+                            registered_stmt_id=stmt_id,
+                            actor=self.actor)
+                    landed_by = "new"
+                elif landed.get("checked") and matched_stmt:
+                    # 旧行为：一条同文也没有、去重键也量不上 ⇒ 新建一行并写回
+                    # （缺可检验形式时这一笔会失败，失败只进读数、不带走收录）。
                     CL.register(
                         store=self.store, statement=text,
                         origin=_ledger_origin(self.store, text),
                         notes=_landed_notes(self.store, text, stmt_id),
-                        # FIX186-E：把"这一条已经从猜想台账毕业"写成落盘事实（不是
-                        # 只在 notes 里留一句自由文本）——「待登记」视图与收工门的
-                        # `conjecture_rows` 都读这一格，已登记的从活跃集消失。
-                        registered_stmt_id=stmt_id,
-                        actor=self.actor)
-                ledger = {"ok": bool(stmt_id), CL.PROMOTED_TO_STATEMENT: stmt_id,
-                          "landing": dict(landed)}
+                        registered_stmt_id=stmt_id, actor=self.actor)
+                    landed_by = "new"
+                landed_ok = bool(stmt_id) and (
+                    bool(text_row) or bool(key_rows) or bool(landed.get("checked")))
+                ledger = {"ok": landed_ok, CL.PROMOTED_TO_STATEMENT: stmt_id,
+                          "landing": dict(landed), "landed_by": landed_by,
+                          "conjecture_ids": [str(r.get("conjecture_id") or "")
+                                             for r in key_rows],
+                          "experiment_ids": key_evidence}
         except Exception as exc:  # noqa: BLE001 —— 记账失败不许把一次成功收录变成失败
             ledger = {"ok": False, "kind": CL.store_error_kind(exc), "error": str(exc)}
         out["conjecture_ledger"] = dict(ledger)
