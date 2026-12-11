@@ -797,6 +797,9 @@ def test_the_checked_types_really_have_readings(artifacts_ws: pathlib.Path) -> N
     mach = R.machine_face(artifacts_ws)
     got["MachineView"] = set(mach)
     got["SettingsReading"] = set(mach["settings"])
+    # 2026-12-11（L 的存在性读数）：`machine_face()` 的 `formal_role` 六格在每一档上都在
+    # （开 / 关 / 读不出都只是同一批键的另一档）⇒ 与 `settings` 同一条口径，进名单就要有落脚点。
+    got["FormalRoleView"] = set(mach["formal_role"])
     # 2026-11-21（WEBFIX3 / AUDIT F8）：`machine_face()` 多了一格 `serving`（这一个服务
     # 在服务哪个工作区、以及"换不了"这件事）。五格在任何工作区上都在 ⇒ 它进受核对
     # 名单时必须有落脚点（与上面几面同一条口径）。
