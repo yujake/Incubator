@@ -936,7 +936,7 @@ class _Core:
             # 通道名 = `actor` 之后那个冒号后面剩下的部分；没有冒号 ⇒ 缺口那一支（缺省通道）。
             channel = who.split(":", 1)[1] if ":" in who else "gap"
             by_channel[channel] = by_channel.get(channel, 0) + 1
-            # 归属优先读结构化字段（`for_question_id`，`schema.py:317-319`）；
+            # 归属优先读结构化字段（`for_question_id`，`schema.py::is_valid_id`）；
             # 只有老行（那个字段还是空的）才回落到描述文本里的 `[q:NNNN]`。
             # 为什么要有这条回落：并表/加字段之前落下的行没有那个键，
             # 而"读不到"与"不属于任何问题"必须分得开（三态纪律）——

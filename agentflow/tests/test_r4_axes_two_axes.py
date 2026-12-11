@@ -181,7 +181,7 @@ def test_sandbox_available_is_none_and_has_no_wiring() -> None:
     ## 2026-11-05：这次红是扫描器自己崩了，不是符号被删
 
     断言原文是 `assert []`（"扫描没读到任何出现"）。被扫的那个东西一直在：
-    `SANDBOX_AVAILABLE` 在 `src/agentflow/tools/base.py:112` 上定义了，源码树里多处提及
+    `SANDBOX_AVAILABLE` 在 `src/agentflow/tools/base.py::SANDBOX_AVAILABLE` 上定义了，源码树里多处提及
     （改前 `git grep` 数到 24 行，其中包括本判据自己的四行）。
     读到空集的机制是两个缺陷叠在一起：
 

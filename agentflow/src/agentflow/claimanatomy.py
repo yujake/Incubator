@@ -458,7 +458,7 @@ CLAIM_FIELDS: dict[str, FieldSpec] = {
             "`cross_check` 断言**必须**自带「数值交叉验证，不构成证明」——"
             "这句话由结构强制，**不靠人记得写**（FC-22）。"
         ),
-        source="本框架既有（schema.py:1091-1095；doc_tools.CROSS_CHECK_DISCLAIMER）",
+        source="本框架既有（schema.py::looks_like_a_question；doc_tools.CROSS_CHECK_DISCLAIMER）",
         from_reference=False,
     ),
     "section": FieldSpec(

@@ -1240,7 +1240,7 @@ def test_artifacts_are_recorded_and_verified(tmp_path):
     store = _mk_store(tmp_path)
     doc = S.Document(
         doc_id="0001", kind="survey", title="T", markdown_path="documents/0001.md",
-        # 一条没有引用的断言不允许进稿件（schema.py:1066），
+        # 一条没有引用的断言不允许进稿件（schema.py::Document.validate），
         # 所以这里造的是最小但合法的一行 —— 测试数据本身不合法会让
         # `store.tx` 在提交时抛，而错误信息看起来像框架坏了。
         claims=[{"claim_id": "c1", "text": "T", "citations": ["lit:0000"],

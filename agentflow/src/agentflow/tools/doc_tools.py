@@ -2862,7 +2862,7 @@ def guard_result(fn: Any) -> Any:
                   '"evidence_kind": "heuristic", "section": "2"})'),
     # 2026-10-15 补齐：这五格实跑都在返回里，而声明里没有。
     # 为什么这件事要紧（`draft/124` §15.2 的更正）：`returns` 只是台账/冻结快照的
-    # 声明契约（`tools/base.py:674-679`：description 不带 returns，模型面看不到它）。
+    # 声明契约（`tools/base.py::ToolSpec`：description 不带 returns，模型面看不到它）。
     # 声明与实跑分家时，`status_axis` / `undecided_reason` 这两格三态读数就少了一处
     # 书面口径（判据/探针会红）—— 那不是"模型看不到"，模型面本来就不看 returns。
     # 而"没查成"与"查过没问题"必须靠这两格分开，这条三态纪律在台账与快照侧同样成立。
@@ -3161,7 +3161,7 @@ def _doc_build_document(_not_wired, store, workspace, actor, kind=None, title=No
     # （`S.Dependency` 全字段，2026-10-09 加 `source_stmt_id` 与 `path_group` 后 14 个；
     # 2026-10-15 补 `source_claim_id` / `source_doc_id` —— 它们是"这条依赖的「来源」"
     # 那一族的两格，此前只写在声明之外 —— `returns` 只是台账/冻结快照的契约
-    # （`tools/base.py:674-679`：description 不带 returns，模型面看不到它）。
+    # （`tools/base.py::ToolSpec`：description 不带 returns，模型面看不到它）。
     # 2026-12-10（归属改按实例级绝对编码）：同一族的第三格 `owner_instance_code` 是身份
     # （名册项出生号，同一实例跨 summon 不变）；`owner_instance` 降为展示名、`owner_task`
     # 降为记录。第三格由下面 `register_dependency` 写在 `to_dict()` 之后，声明同样要带上。

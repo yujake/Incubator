@@ -6,14 +6,14 @@
 - `llmseam.build_tool_face` 的 `description` 取 `toolface.face_text` 的渲染：
   「能力 / 场景 / 例 / 代码」四段拼接（第一段就是 summary），不是只取 summary；
 - `agent_prompts.tools_lines` 只渲染「名字 + 同一份 `face_text` + 参数 + side_effect」；
-- `tools/base.py:674-679` 已如实写明「`ToolFace` 的 description 不带 `returns`」。
+- `tools/base.py::ToolSpec` 已如实写明「`ToolFace` 的 description 不带 `returns`」。
 
 所以 `returns` 只是台账 / 冻结快照的声明契约，模型面看不到它。这一份守三件事：
 
 | 判据 | 守的那件事 |
 |---|---|
 | a | 扫 `#` 注释：凡声称"returns 进 description / 模型看得到 returns"的 ⇒ 0 处 |
-| b | 反向：`base.py:674-679` 那句"不带 returns"仍在（别把正确说法删了） |
+| b | 反向：`base.py::ToolSpec` 那句"不带 returns"仍在（别把正确说法删了） |
 | c | 反真空：把一条注释改回错说法 ⇒ a 红（这里用同一只扫描器喂合成句子） |
 | d | 模型面实测：每个 function 的 description 就是 `toolface.face_text(spec)`（summary 是它的第一段）；`formal.record` 的 returns 不在里面 |
 | e | `formal.record` 的拒信码是 `reason` 的取值，不是 `returns` 的键（D17 口径） |
@@ -111,7 +111,7 @@ def test_a_no_comment_claims_returns_reaches_the_model_face():
 def test_b_the_correct_sentence_in_base_py_is_not_deleted():
     text = (ROOT / "src/agentflow/tools/base.py").read_text(encoding="utf-8")
     assert "description 不带 `returns`" in text, (
-        "`base.py:674-679` 那句正确说法被删了 —— 判据 b 失去对象")
+        "`base.py::ToolSpec` 那句正确说法被删了 —— 判据 b 失去对象")
 
 
 # ============================================================ c 反真空
@@ -120,7 +120,7 @@ def test_c_the_scanner_catches_a_reverted_comment():
     bad = ("`returns` 会拼进 function-calling 的 `description`"
            "（`tools/base.py:721`）⇒ 模型看得到。")
     assert _is_false_claim(bad), "扫描器抓不到旧错说法 ⇒ 判据 a 是真空的"
-    good = ("`returns` 只是台账/快照的契约（`tools/base.py:674-679`："
+    good = ("`returns` 只是台账/快照的契约（`tools/base.py::ToolSpec`："
             "description 不带 returns），模型面看不到它。")
     assert not _is_false_claim(good), "正确说法被误判 ⇒ 扫描器会制造假红"
 

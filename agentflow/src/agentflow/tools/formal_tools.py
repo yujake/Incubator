@@ -292,7 +292,7 @@ def _formal_check_formal(_store, _root, **kw: Any) -> Any:  # pragma: no cover -
     # D17（2026-11-05）：`RECORD_REASONS` 的八个拒信码是 `reason` 的取值，不是
     # `returns` 里的新键；受控拒绝那一支仍只报 `refused` / `refusal_reason`
     # （`refusal_reason` 恒为 `invalid_params`，细一档在 `reason` 里）。取值表真身只在
-    # `RECORD_REASONS` 一处；`returns` 不进模型面（`tools/base.py:674-679`），枚举它只会
+    # `RECORD_REASONS` 一处；`returns` 不进模型面（`tools/base.py::ToolSpec`），枚举它只会
     # 动冻结快照，所以保持现状。
     returns=(
         "{'recorded','experiment_id','statement_id','method','claim','claim_key','status',"

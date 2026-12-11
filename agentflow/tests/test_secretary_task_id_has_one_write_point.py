@@ -3,7 +3,7 @@
 
 ## 取证（2026-11-20；`temp/splitdesign/05-VERDICT.md` §顺带上报，复算见 `temp/sdfect/00-before.txt`）
 
-`tools/conductor_tools.py:3398` 曾以 `sender_secretary.task_id = sender` 绑实例。分片
+`tools/conductor_tools.py::conductor_post_task` 曾以 `sender_secretary.task_id = sender` 绑实例。分片
 照样生效（`decisions_path` 只读那一格），但 `bind_task` 的第二半 —— 存活标记
 （`out/secretary/<role>-<task>.jsonl.alive`）—— 一个字节都没落。实测那一支的 4 跳链：
 

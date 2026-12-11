@@ -324,7 +324,7 @@ def research_submit_gap(
                 # dataclass 的默认值碰巧等于它）：闸门算出来的口径与写进行里的那个值
                 # 必须是同一个，否则"谁排前面"会有两个答案。
                 priority=str(gate.get("priority") or "medium"),
-                # `for_question_id` 是这一行的结构化归属（`schema.py:317-319`："该请求
+                # `for_question_id` 是这一行的结构化归属（`schema.py::is_valid_id`："该请求
                 # 是为哪个研究问题服务的"）。从前不写它，消费方只能拿 `content_description`
                 # 里的 `[q:NNNN]` 做正则（CS-2/CS-3）；这里 `question_id` 现成，填它零成本。
                 for_question_id=str(question_id),

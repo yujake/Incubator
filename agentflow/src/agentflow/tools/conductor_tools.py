@@ -1436,7 +1436,7 @@ def conductor_state(_conductor, ) -> ToolResult:
     # 2026-10-15 补齐：这把工具体返回的是那个角色的整份 brief（六个字段），
     # 而声明里只列了 `{role, actions, tools, summonable}` ⇒ 声明契约与实跑分家
     # （`duty` / `boundary` / `policy` / `stance` / `signature_error` / `deliverable`
-    # 六格没进键集合）。`returns` 只是台账/冻结快照的声明契约（`tools/base.py:674-679`
+    # 六格没进键集合）。`returns` 只是台账/冻结快照的声明契约（`tools/base.py::ToolSpec`
     # 写明 ToolFace 的 description 不带 returns）—— 模型面看不到它，补齐它是为了让
     # 契约与实跑对上，不是为了让模型多看一眼。
     # 「2026-10-16（业主口径）」：这里「不再返回 `actions` / `tools`」。
@@ -3710,7 +3710,7 @@ def conductor_watch(_conductor: Any, store: Any, *, task_id: str = "",
     # 里出现的每个引号键都算成"声明的键"，而探针落在受控拒绝那一支时 `hops` 是空
     # 数组 ⇒ 逐跳键观察不到（那会让 `declared ⊆ actual` 假红）。逐跳的形状写在
     # 上面的摘要里（模型面只渲染 summary；`returns` 不进 description —— 见
-    # `tools/base.py:674-679`），所以这里只声明顶层键。
+    # `tools/base.py::ToolSpec`），所以这里只声明顶层键。
     returns=("{'checked','ok','delivered','status','to','chain','chain_text','names','roles','to_role',"
              "'delivered_to','hops','item_id','relay_id','refused','error','skipped',"
              "'text','note'}"),
