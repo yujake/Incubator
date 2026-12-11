@@ -423,12 +423,20 @@ def test_no_settings_input_is_prefilled_with_the_word_unknown(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """设置窗口那几格不许被填上字面量 `unknown`（R90，这一条是业主报的那件事的真身）。
 
-    取证（本机 2026-10-13，真浏览器读输入框的 `value`）：盘上没写的四格—— `toolchain.coq_bin` / `toolchain.isabelle_bin` /
-    `toolchain.lean_enabled` /`workspace.projects_dir` —— 全被填上了 `unknown`。原因是输入框初值走了`currentOf()` → `field()` →
-    `cell()`，而 `cell("")` 的口径是 `unknown`（那一套是给读数表用的）。用户一按「写这些设置」，
-    盘上就多出`lean_enabled: "unknown"` 这类值：`settings.lean_enabled()` 对词表外的值抛错，开关从此读不出来 —— 「lean 开关网页上没法真的开关」正是这一条。
+    取证（本机 2026-10-13，真浏览器读输入框的 `value`）：盘上没写的四格——
+    `toolchain.coq_bin` / `toolchain.isabelle_bin` / `toolchain.lean_enabled` /
+    `workspace.projects_dir` —— 全被填上了 `unknown`。原因是输入框初值走了
+    `currentOf()` → `field()` → `cell()`，而 `cell("")` 的口径是 `unknown`（那一套是
+    给读数表用的）。用户一按「写这些设置」，盘上就多出 `lean_enabled: "unknown"`
+    这类值：`settings.lean_enabled()` 对词表外的值抛错，开关从此读不出来 ——
+    「lean 开关网页上没法真的开关」正是这一条。
 
-    这一条量两处：每一格的 `value` 只能是"盘上真有的值"或空串；按一次「写这些设置」之后，盘上那份文件里只多出用户真填的那一格，一个 `unknown` 都不许落盘。
+    2026-12-11 起初值改取生效值：盘上没写的 `lean_enabled` / `projects_dir` 会显示
+    各自的生效值（`false` / 默认项目目录），`coq_bin` / `isabelle_bin` 没有来源仍是
+    空串。无论哪一档，`unknown` 都不许出现。
+
+    这一条量两处：每一格的 `value` 只能是数字面上的生效值或空串；按一次「写这些
+    设置」之后，盘上那份文件里只多出用户真填的那一格，一个 `unknown` 都不许落盘。
     """
     target = tmp_path / "settings.json"
     monkeypatch.setenv(SET.ENV_SETTINGS, str(target))
@@ -451,14 +459,17 @@ def test_no_settings_input_is_prefilled_with_the_word_unknown(
         assert bad == [], f"这些格被填上了字面量 unknown：{bad}"
         by_key = {r["key"]: r["value"] for r in rows}
         assert by_key["toolchain.lean_bin"] == "_env/lean/bin", by_key
-        for key in ("toolchain.coq_bin", "toolchain.isabelle_bin",
-                    "toolchain.lean_enabled", "workspace.projects_dir"):
+        # 没有来源的两格仍是空；有默认来源的两格显示生效值（不是 unknown、也不是空）。
+        for key in ("toolchain.coq_bin", "toolchain.isabelle_bin"):
             assert by_key[key] == "", (key, by_key[key])
+        assert by_key["toolchain.lean_enabled"] == "false", by_key
+        assert by_key["workspace.projects_dir"] != "", by_key
+        assert by_key["workspace.projects_dir"] != "unknown", by_key
 
-        # 一格都不填 ⇒ 按钮点不动（口径：空串 = 这一格不动）
+        # 一格都不填 ⇒ 按钮点不动（口径：没有要提交的格子）
         assert page.get_by_role("button", name="写这些设置").is_disabled(), \
             "一格都没填，'写这些设置'却点得动 —— 空串的口径被破坏了"
-        # 真填一格再写：盘上只多这一格
+        # 真填一格再写：盘上只多这一格（初值里的默认值不会被一起提交）
         page.fill('label.opt:has(span:text-is("model.name")) input', "deepseek-chat")
         page.get_by_role("button", name="写这些设置").click()
         page.wait_for_timeout(200)
@@ -469,6 +480,8 @@ def test_no_settings_input_is_prefilled_with_the_word_unknown(
         assert on_disk["toolchain"].get("lean_enabled") != "unknown", on_disk
         assert on_disk["model"]["name"] == "deepseek-chat", on_disk
         assert on_disk["toolchain"]["lean_bin"] == "_env/lean/bin", on_disk
+        # 初值里显示的默认值没有被一起写进文件（只提交真改过的那一格）。
+        assert "projects_dir" not in on_disk.get("workspace", {}), on_disk
         assert SET.lean_enabled() == (False, ""), SET.lean_enabled()
 
 
