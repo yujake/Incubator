@@ -743,7 +743,11 @@ export function RoleErrors() {
       <div class="readings">
         最集中的类目：
         {top.length === 0 ? (
-          <span class="empty">一个类目都没命中（全 0，而且这是读出来的 0）</span>
+          <span class="empty">
+            {foldedRows.length === 0
+              ? "一个类目都没命中（全 0，而且这是读出来的 0）"
+              : "真错误 0 条（读出来的 0）；试错 / 过程读数折叠在下面，点「展开看」"}
+          </span>
         ) : (
           top.map((one, index) => (
             <span key={one.name}>
