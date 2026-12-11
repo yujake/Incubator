@@ -1851,7 +1851,11 @@ export interface ErrorStatsData {
   classes: ErrorClassRow[];
   class_state: Record<string, ErrorClassState>;
   samples: Record<string, ErrorSignalSample[]>;
+  spans: Record<string, { first: string; last: string; this_run: number; earlier: number; no_ts: number }>;
   run_boundary: string;
+  checked: boolean;
+  state: string;
+  reason: string;
 }
 
 /** 出处：GET /api/errors 的整份读数（`readouts.errors_readout()` 逐字）。 */

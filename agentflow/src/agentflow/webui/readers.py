@@ -10931,7 +10931,16 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("classes", "ErrorClassRow[]"),
       ("class_state", "Record<string, ErrorClassState>"),
       ("samples", "Record<string, ErrorSignalSample[]>"),
-      ("run_boundary", "string"))),
+      # 2026-12-11（读数审计 ③-2）：`ErrorStats.as_dict()` 有 `spans`，这里没声明 ⇒
+      # 页面那一栏「时间」读不到。字段逐字对 `as_dict()` 的 `{first,last,this_run,
+      # earlier,no_ts}`（`errorstats._span` 写的那五格）。
+      ("spans", "Record<string, { first: string; last: string; this_run: number;"
+                " earlier: number; no_ts: number }>"),
+      ("run_boundary", "string"),
+      # errorstats 那一层自己的三态三格（逐字搬 `as_dict()`）。外层 `RoleErrorsView`
+      # 也有同名三格，但那是这份读数自己的三态（还看 `scan()` 的两个源）——
+      # 两个数不是同一件事，所以都声明（判据钉「写侧键集 ⊆ 读侧声明」）。
+      ("checked", "boolean"), ("state", "string"), ("reason", "string"))),
     ("RoleErrorsView",
      "GET /api/errors 的整份读数（`readouts.errors_readout()` 逐字）",
      (("checked", "boolean"), ("state", "string"), ("reason", "string"),

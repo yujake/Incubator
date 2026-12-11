@@ -60,11 +60,10 @@ READOUT_KEYS: tuple[str, ...] = ("checked", "state", "reason", "data", "problems
 ERRORS_DATA_KEYS: tuple[str, ...] = (
     "by_role", "role_total", "total", "categories", "sources",
     "system", "system_total", "state_readings", "state_readings_total",
-    # 2026-12-11（读数审计 ①-错误 / 1269bf6c）：`ErrorStats.as_dict()` 的 process /
-    # process_by_role 也进了 `/api/errors` 与 `stats errors --readout` 的 data ——
-    # 原来这里少两格 ⇒ 两个出口的键集合不同（「按角色的过程读数」在网页上不存在）。
+    # 2026-12-11（①-错误 / ③-2）：process 两格与 spans / 三态三格也进这一份 data。
     "process", "process_by_role",
-    "classes", "class_state", "samples", "run_boundary",
+    "classes", "class_state", "samples", "spans", "checked", "state", "reason",
+    "run_boundary",
 )
 
 #: `flow_readout` 的 `data` 键集。
@@ -271,11 +270,10 @@ def errors_readout(target: Any, *, scanned: Mapping[str, Any] | None = None,
     - `system` / `system_total`：系统侧（hook 没判成 / 外部面掉了 / 收工门拦下）；
     - `state_readings` / `state_readings_total`：状态读数（板项没被 ack，快照会回落）；
     - `process` / `process_by_role`：过程读数（拆分 / 转交办成 / 内容质量），与
-      `ErrorStats.as_dict()` 同名同义。2026-12-11 补：改前这一组只在 `as_dict()`
-      里，`/api/errors` 的 `data` 没有它 ⇒ 两个出口的键集合不同（读数审计 ①-错误）；
-    - `classes` / `class_state` / `samples`：逐类的 `{count, bucket, state, reason, by_role}`
-      与每一类前 N 条的 `{source, ref, ts, detail}` —— 页面"按类"与"展开到每条的 source"
-      两段吃这一份，网页不另算一份口径。
+      `as_dict()` 同名同义（2026-12-11 补：改前只在 `as_dict()` 里）；
+    - `classes` / `class_state` / `samples`：逐类的计数、三态、前 N 条样本与时间
+      `spans`，外加 errorstats 自己那三格 `checked` / `state` / `reason`（外层三格看
+      `scan()` 的两个源，不是同一个数）—— 全部逐字搬 `as_dict()`。
 
     `scanned`：调用方已经读过一份扫描（`scan()`）时传进来，
     于是这一条不再自己读一遍盘。扩面新读的四个目录不进 `scan()`（只有这条读数要用），
@@ -319,7 +317,9 @@ def errors_readout(target: Any, *, scanned: Mapping[str, Any] | None = None,
                             "class_state": {k: dict(v) for k, v in stats.class_state.items()},
                             "samples": {k: [dict(s) for s in v]
                                         for k, v in stats.samples.items()},
-                            "run_boundary": str(stats.run_boundary)}
+                            "spans": {k: dict(v) for k, v in stats.spans.items()},
+                            "checked": bool(stats.checked), "state": str(stats.state),
+                            "reason": str(stats.reason), "run_boundary": str(stats.run_boundary)}
     problems: list[dict[str, str]] = []
     unclassified = int((stats.sources.get("events") or {}).get("unclassified") or 0)
     if unclassified:

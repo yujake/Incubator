@@ -70,8 +70,10 @@
   不存在，按它读会把"问了还没答"读成 pass）。这一层没有 `--sid`；要看某一趟用
   `agentflow closing --sid <号>`，要看工作区整体在等什么用 `agentflow inbox`。
 - `data`：`errors` → `by_role` / `role_total` / `total` / `categories` / `sources` /
-  `system` / `system_total` / `state_readings` / `state_readings_total` / `classes` /
-  `class_state` / `samples` / `run_boundary`（键集真身是 `readouts.ERRORS_DATA_KEYS`）；
+  `system` / `system_total` / `state_readings` / `state_readings_total` / `process` /
+  `process_by_role` / `classes` / `class_state` / `samples` / `spans` / `run_boundary` /
+  `checked` / `state` / `reason`（键集真身是 `readouts.ERRORS_DATA_KEYS`，判据钉
+  「`ErrorStats.as_dict()` 的键集 ⊆ `ErrorStatsData` 的声明」）；
   `flow` → `roles` / `totals`；`cost` → `by_role` / `by_scope` / `total`；
   `gates` → `cells` / `counts` / `machine_pass` / `m_says_done` / `can_close` /
   `closable` / `verdict` / `closing_verdict` / `refusal`（真身
