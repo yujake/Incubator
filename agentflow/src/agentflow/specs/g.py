@@ -316,7 +316,7 @@ WRITING_SCOPE = (
     "标题、不写 tactic、不贴检查器输出，**附录与脚注也不进**；正文最多一句结论性表述（「这一条已由检查器验证」），"
     "并**指向对应表里那一行** —— 形式化凭据的落点只有两处：`out/package/MAPPING.json` 那一行（`lean_file` / "
     "`lean_target`，或数值实验定理那两格 `numeric_evidence` / `exhaustion_note`）与 `experiments` 台账那一行"
-    "（路径 + 三态 + sha 都在那里）。**`claim` 宏不得用来伪装定理类环境**：它是给"
+    "（路径 + 三态 + sha 都在那里），读者要看凭据就去那两处看。**`claim` 宏不得用来伪装定理类环境**：它是给"
     "「证明过程中的中间步骤」用的，不冒充 Lemma 标签 —— `\\newtheorem{claim}[theorem]{Lemma}` 这种定义会让它印成 "
     "Lemma、被当成正文里的另一个定理（真机实测：1 个 theorem 环境 + 5 个印成 Lemma 的 claim，而台账只有 1 条命题 ⇒ "
     "对应表只能 1 行，环境与行对不上），**禁写**；对应表按环境逐行核，印成 Lemma 的自定义宏同样算一个定理类环境。"
@@ -556,7 +556,7 @@ SPEC = AgentSpec(
             "而源码里一个中文字都没有：英文论文用 `\\documentclass[11pt]{article}`（配方里 `ctexart` 那一格"
             "按论文语言替换），也**不许**自己写 `\\renewcommand{\\proofname}{证明}` 这类把抬头换成中文的重定义。"
             "**附录说明由渲染函数按论文语言生成**（`doc.write_mapping` 出 `mapping-appendix.tex`）："
-            "不许手抄、混语言、手改 —— 手改的与 json 对不上（`mapping_paper_mismatch`）。",
+            "不许手抄、不许混语言、手改 —— 手改的与 json 对不上（`mapping_paper_mismatch`）。",
             # 上面几条只写到「写什么」与「抬头用哪种语言」，没写「长串进正文能不能断」——
             # 于是正文把 `out/experiments/…`、`code/…`、64 位 sha256 整串排进 typewriter，
             # 日志里出现多条 Overfull。判据：tests/test_d47_long_paths_break_in_the_body.py。
@@ -592,8 +592,8 @@ SPEC = AgentSpec(
             '断言里引 `stmt:XXXX` 指不到行就是悬空引用。',
             # 「同一份证据不能当第二份用」已由判据接手：
             # 判据：tests/test_g_evidence_obligations.py::test_the_same_experiment_cannot_support_two_claims
-            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行（H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 附录三份并补 `\\input{mapping-appendix}`；md 与附录不许手写），再调 `doc.proof_manuscripts_table` 出附录「Proof manuscripts」表（正文只留 `\\input{proof-manuscripts}`，第三列完整相对路径，每行都要对上台账）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file），正文与表都不许有孤儿，多证明每条一行；`file` 有两种落点都对：理论定理写包内相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常 —— 按「必须在包里」核会误判），它的证明栏就是那份程序" + LEAN_FILE_ROW +
-             "**数值实验定理那一行还要索引四格**（D-34：B 顺索引取正文）—— 四格见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）；**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。**成稿要交代内部依赖**：本稿引的每条自家命题/概念先 `doc.register_dependency` 登记到本稿（`used_by=\"doc:<doc_id>\"`、`closed` 核到已入库来源）；不引就写「本稿无内部依赖」。"),
+            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行 `documents`（H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 附录三份并补 `\\input{mapping-appendix}`；md 与附录不许手写），再调 `doc.proof_manuscripts_table` 出附录「Proof manuscripts」表（正文只留 `\\input{proof-manuscripts}`，第三列完整相对路径，每行都要对上台账）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file），正文与表都不许有孤儿，多证明每条一行；`file` 有两种落点都对：理论定理写包内相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常 —— 按「必须在包里」核会误判），它的证明栏就是那份程序" + LEAN_FILE_ROW +
+             "**数值实验定理那一行还要索引四格**（D-34）—— 四格见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）；**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。**成稿要交代内部依赖**：本稿引的每条自家命题/概念先 `doc.register_dependency` 登记（`used_by=\"doc:<doc_id>\"`）；不引就写「本稿无内部依赖」。"),
             # 「如果数据位置都知道，要给 G 开发辅助工具直接拿到」：这一条把「哪几格怎么拿」
             # 从"读台账自己拼"改成"先调工具"：工具只读、判据只有一处
             # （`papermapping.mapping_cells` → `numericproof.proof_channel` / `formal_slot`、

@@ -6856,7 +6856,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'experiment_id','status','void_reason_code','void_reason','voided_code_to','voided_at','voided_by','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。",
+   "returns": "{'experiment_id','status','void_reason_code','void_reason','void_reason_note','voided_code_to','voided_at','voided_by','voided_by_task','voided_by_instance_code','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。",
    "roles": [
     "E"
    ],

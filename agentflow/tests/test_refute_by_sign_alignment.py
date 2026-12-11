@@ -127,11 +127,11 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 两档按 p374 真跑（旧值 a693b99f…）。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "cdff677e0475a2b4a065749ba29115172cdb2c1aecd2f45321ffb1fbed0f7b94",
+        "5c23fbd8ccc4aa700aaead42bc707998b21d4ad799057a1a5f59afc7779c66d2",
     "tests/golden/agent_surface_snapshot.json":
-        "f5bd6f03416bc6717ed0d68877bd5e13134df48d5c5e88f275f9567d44be2d56",
+        "0a7644a6a9711b6f0a5c4e838a765c4afa3a20be83eaacf3569d18098a125a44",
     "tests/golden/tool_surface_snapshot.json":
-        "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99",
+        "caf9603329b84fce9e9cabcabd0bf29aaf7ecebcb19b029a5e7e20b798d0109f",
 }
 
 

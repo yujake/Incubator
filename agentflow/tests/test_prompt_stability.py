@@ -791,12 +791,12 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     # 「交接工作前先写一份手稿（交接手稿，handoff）」（8d80a398）。V 那一格这次没有换值
     # （p239 的 4daa02d9 仍成立）：6efb3079 改的是 verify.verify_proof 的 returns，而
     # `tools_lines` 只渲染「名字 + 摘要 + 必填参数 + 副作用」，returns 只进声明快照
-    # （不进 function-calling 的 description，见 `tools/base.py:674-679`）⇒ 它不进任何
+    # （不进 function-calling 的 description，见 `tools/base.py::ToolSpec`）⇒ 它不进任何
     # 角色的段（p239 提交信息里「V 的摘要会 stale」是预期落空，实测为准）。一格事实的
     # 落点都没挪 ⇒ count / keys_sha256 与上一格同值（现算值，不手抄）。
     {"version": "p240", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
-     "note": "抬版本 p240（2026-11-04，今晚最后一次冻结）：变化格 = B / M 两格，其余九格逐字未动。B：policy 把「再派 V 审这一份稿」写回裁定原话「再派 V 审核签字（`V.verify_proof`：`statement_id` + `proof_manuscript=<这份稿>`）」；`register_statement` 的动作摘要把「（证明稿，proof manuscript）」移到「是证明正文的载体」之后、参数说明给这一句加 `**` 强调（5f29ec24 / 646adcb5）。M：policy 首提改成「交接工作前先写一份手稿（交接手稿，handoff）」，旧判据针重新连通（8d80a398）。V 未变：6efb3079 给 verify.verify_proof 的 returns 补了两态词，但 returns 不进 tools_lines、也不进 function-calling 的 description（只进声明快照，见 `tools/base.py:674-679`）⇒ V 的提示词一个字没变，那一笔的模型可见落点在工具面 golden。facts 键集仍 15 格（键名与条数一格未动）"},
+     "note": "抬版本 p240（2026-11-04，今晚最后一次冻结）：变化格 = B / M 两格，其余九格逐字未动。B：policy 把「再派 V 审这一份稿」写回裁定原话「再派 V 审核签字（`V.verify_proof`：`statement_id` + `proof_manuscript=<这份稿>`）」；`register_statement` 的动作摘要把「（证明稿，proof manuscript）」移到「是证明正文的载体」之后、参数说明给这一句加 `**` 强调（5f29ec24 / 646adcb5）。M：policy 首提改成「交接工作前先写一份手稿（交接手稿，handoff）」，旧判据针重新连通（8d80a398）。V 未变：6efb3079 给 verify.verify_proof 的 returns 补了两态词，但 returns 不进 tools_lines、也不进 function-calling 的 description（只进声明快照，见 `tools/base.py::ToolSpec`）⇒ V 的提示词一个字没变，那一笔的模型可见落点在工具面 golden。facts 键集仍 15 格（键名与条数一格未动）"},
     # p240 → p241（2026-11-04，今晚最后一次冻结：p240 之后 D 的可见面一次对齐）：
     # 变化格 = ['D'] —— `specs/d.py` 的 policy 新增「想法 / 落稿与拿签 / 产物」三句并把研究
     # 手稿落点改回 `reports/RESEARCH.md` 七节（035b7365），`agent_skills.py` 的 D 手册新增
@@ -2061,6 +2061,12 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "G policy 加「成稿要交代内部依赖」并等量压缩、M 的⑤看改读 "
              "analysis_reports；facts 键集仍 15 格、count / keys_sha256 与上一格同值"
              "（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p375", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p375（2026-12-11）：收口 p374 的压缩伤 —— G 的三句恢复原文"
+             "（业主原话那一行 /「不许混语言」/ ⓪ 说清落 documents），同批再把 "
+             "M 的⑤看细节收短（c_analysis_runs 口径不变）；facts 键集仍 15 格、"
+             "count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

@@ -105,17 +105,17 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 按现值重钉（其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796954700626428600,
-            "f5bd6f03416bc6717ed0d68877bd5e13134df48d5c5e88f275f9567d44be2d56"),
+            1796960973908762700,
+            "0a7644a6a9711b6f0a5c4e838a765c4afa3a20be83eaacf3569d18098a125a44"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796920192258643800,
-            "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99"),
+            1796960548560083400,
+            "caf9603329b84fce9e9cabcabd0bf29aaf7ecebcb19b029a5e7e20b798d0109f"),
     "tests/fixtures/tool_declaration_baseline.json": (
         1796920355568886900,
         "1e9e6367933ab84c11b7704c3d8f4b01b248c0dff34c9e947f46d8b8c9256079"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796954733868784500,
-        "03cfe9ff1b6d0dbdd0f180bb2caa00a315d295378ea3225e416043bc3e23c2f3"),
+        1796960989016990200,
+        "b3876048c0a720fdc1324f685859be8f1009657dfa0ed34a715de64c5f2f280b"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
@@ -305,7 +305,10 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 2026-12-10（9babee6c，D3 收口）：D6 的同名局部改名 + D3 摘掉 `most_active_state`
     # 的唯一读者 ⇒ 基线补 1 行（wire_or_delete）；那笔漏改本断言 ⇒ 2026-12-11 按现盘
     # 补成 236（只改数字 pin，判据与核对面一格未动）。
-    assert len(rows) == 236, len(rows)
+    # 2026-12-11：`obligations.registration_digest` / `resubmit_digest` 被
+    # `webui/readers.py::_obligation_digests` 接成生产读者（1269bf6c 的三族对账）
+    # ⇒ 那两行按台账规则撤掉，236 → 234。核对面（逐条处置/理由）一格未动。
+    assert len(rows) == 234, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
