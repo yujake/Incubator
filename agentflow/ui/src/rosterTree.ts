@@ -310,11 +310,24 @@ function asNode(value: unknown): RosterNode | null {
     // 不拿节点键顶成"这一趟"）。
     run_task_id: asText(value["run_task_id"]),
     run_source: asText(value["run_source"]),
+    // 2026-12-11（读数审计 ③-4）：「这一趟」不在本节点接过的活里时后端把
+    // `run_source` 改写成 `fallback`，原档位留在 `run_source_detail`（两格同一次
+    // 落盘给出）。旧后端不给这一格 ⇒ 空串（这一格没读到，不是"它从空档算出来"）。
+    run_source_detail: asText(value["run_source_detail"]),
+    // 只有后端说 true 才是回退；旧后端不给这一格 ⇒ false（这一格没读到，
+    // 不是"确认没回退"）—— 与 `retired` / `stalled` 同一写法。
+    run_fallback: value["run_fallback"] === true,
     status: asText(value["status"]),
+    // 回退时后端留空 `status`（空串 = 这一格没有读数）并在这里说为什么；
+    // 旧后端不给这一格 ⇒ 空串，与"这一趟对上、没有理由要说"同形。
+    status_reason: asText(value["status_reason"]),
     // 三态：词表外 / 缺那一格 ⇒ `unknown`（旧后端不给这一格时，页面说的是"未读到"，
     // 而不是把它当成"静默" —— 那正是这一批要修的那个读数的反面）。
     state: asAgentState(value["state"]),
     state_reason: asText(value["state_reason"]),
+    // 这一格是派生读数（源头 `tasks.status`）；后端把"权威口是 /api/live 的
+    // answer + loop_state"写在 `state_basis` 里。旧后端不给 ⇒ 空串（这一格没读到）。
+    state_basis: asText(value["state_basis"]),
     // 疑似停滞（业主第二条）：旧后端不给这三格 ⇒ `stalled=false` 且秒数
     // `null`（那一枚标记不画）。这不是"没有停滞"的结论，只是"这一份读数没给这一格" ——
     // 所以秒数的缺省是 `null`，不是 0（0 会被读成"刚刚还走过一步"）。
