@@ -2807,6 +2807,19 @@ PARK_SLICE_MAX_SEC: float = 300.0
 #: "连续三拍都没有可做的事"这个更窄的形态上。
 IDLE_WAKE_LIMIT: int = 3
 
+#: 「空场」连着几拍 ⇒ 受控收口（与 `IDLE_WAKE_LIMIT` 同族，2026-12-11 审计 §5-3）。
+#:
+#: 现场：`_park_gate` 的五支没有一支覆盖"零计时器 + 零 wait_any 意图 + 零待办"：
+#: ① 要 wait_any+计时器、② 要 wait_any、③ 要"等谁"的唤醒、④ 要 parked、
+#: ⑤ 是"有活" ⇒ 落到"照常问模型"；而 `max_steps` 不是硬闸。于是 M 空转时
+#: 一拍接一拍烧模型调用，只有 `no_progress_limit` / 拒绝连击收尾。
+#:
+#: 收口不是"交差"（无事可做不等于这件事做完了）、不是"挂机"（那会把循环锁继续
+#: 吃在等下一拍上），而是与 ③ 的空闲唤醒同一档：以 `final` 收口，`run_role` 的
+#: 收行闭包把顶趟那一行写成终态。取 3 与 `IDLE_WAKE_LIMIT` 同值：第一拍仍给盘上
+#: 的新事实一个机会，第三拍仍然什么都没有才收口。
+EMPTY_SCENE_LIMIT: int = 3
+
 #: 挂机期间多久看一次停机开关（秒）：这一拍里每一片的上限，也是"叫停之后这一趟多久
 #: 收工"那个数的来源（Q21，2026-10-26）。
 #:
@@ -2871,6 +2884,15 @@ CHILD_RETURN_WAIT_SEC: float = 300.0
 #: 收工时还在跑的孩子最多再等多久（秒）。到点就如实留痕、不再等 ——
 #: 一次收工不该被一个后台 handler 拖成"这条命令不返回"。
 CHILD_EXIT_DRAIN_SEC: float = 5.0
+
+#: 退场时对"还在跑的子"做受控处置的窗口（秒）：先切那一支的取消信号，再最多等这么久。
+#:
+#: 为什么必须在写 `cut_off_by_parent` 之前先切信号（2026-12-11 审计 §5-2）：
+#: 改前退场结算只写台账、不碰执行 ⇒ 台账说"被父掐断"，子线程继续跑完自己那一趟、
+#: 继续花钱；而它的终态由父先占了（`finish` 幂等先到先得），后续花销要靠
+#: "迟到终态"那条路才写得回 `tasks.tokens`。给一个有限窗口既能把它停住，
+#: 又不会把父的收工拖成一个后台 handler。
+CHILD_EXIT_CANCEL_SEC: float = 0.5
 
 #: 可抢占派活的开关（D-64）。`False` = 退回改前"派完等全部完成"的旧拼法。
 #:
@@ -7808,6 +7830,8 @@ class AgentLoop:
     child_return_wait_sec: float = CHILD_RETURN_WAIT_SEC
     #: 收工时还没回来的孩子最多再等多久（秒）；到点就如实留痕，不再等。
     child_exit_drain_sec: float = CHILD_EXIT_DRAIN_SEC
+    #: 退场受控处置窗口（秒）：给还在跑的子切取消信号之后，最多再等这么久让它收。
+    child_exit_cancel_sec: float = CHILD_EXIT_CANCEL_SEC
     #: 这一趟还挂着的派活句柄（`{"kind", "handle", "calls", "task_ids", "step"}`）。
     #:
     #: 只装"派出去但还没全部落定"的那些：全部落定的在派活那一步就消费掉了
@@ -8834,6 +8858,43 @@ class AgentLoop:
                 f"（{'、'.join(stalled[:6])}）"
                 " —— 停滞不等于静默：它们仍要等交差才能销号")
 
+    def _cancel_children_at_exit(self, tids: Sequence[str]) -> dict[str, Any]:
+        """退场受控处置：给还在跑的子切那一支的取消信号（不是全局取消）。
+
+        为什么不是 `conductor.cancel()`：那是全局信号，会把父自己与别的支一起停掉
+        （`temp/fmc/REPORT.md` R1 的教训）。这里只切 `scope_task_id=<子号>` 那一支：
+        `CancelToken.cancel_scope` 的默认判据是"台账号恰好等于子树根"，而子循环的
+        `my_task_id` 就是那个号 ⇒ 它下一次步进判停时命中。
+
+        返回 `{checked, requested, skipped, reason}`：
+        - `checked=False` ⇒ 没有可用的取消信号，子线程没有被处置（读数必须这么说，
+          不许折成"已经取消了"）；
+        - `requested` 是切成功的子号；`skipped` 是逐条理由（子号 + 为什么没切）。
+        """
+        out: dict[str, Any] = {"checked": True, "requested": [], "skipped": [],
+                               "reason": ""}
+        want = [str(t) for t in tids if str(t)]
+        tok = self.token
+        cancel_scope = getattr(tok, "cancel_scope", None)
+        if not callable(cancel_scope):
+            out["checked"] = False
+            out["reason"] = ("这一趟没有可用的取消信号（token.cancel_scope 未接线）⇒ "
+                             "在跑的子没有被处置：只写台账，不停执行")
+            return out
+        for tid in want:
+            try:
+                cancel_scope(tid, "user",
+                             detail=("父代理退场：这一趟不再需要它的产出，"
+                                     "退场结算按受控处置结束它"),
+                             by="parent_exit")
+            except Exception as exc:  # noqa: BLE001 —— 一条切不成不许带走其余几条
+                out["skipped"].append(f"{tid}：切取消信号失败（{type(exc).__name__}: {exc}）")
+                continue
+            out["requested"].append(tid)
+        if not out["requested"] and out["skipped"]:
+            out["reason"] = "；".join(out["skipped"])
+        return out
+
     def _write_children_cut_off(self, tids: Sequence[str], *, run: "AgentLoop.LoopRun",
                                 waited_sec: float = 0.0) -> dict[str, Any]:
         """把"父退场时还在跑的那几个子"结算成 `cut_off_by_parent`（唯一写字那一步）。
@@ -8931,9 +8992,12 @@ class AgentLoop:
         为什么不是无限等：一次收工（预算用完 / 叫停 / 协议连击）不许被一个后台
         handler 拖住；那些孩子是台账里真实的行 —— 改前这一句只写读数、一个字段都不落
         到子行上，于是"被父退场掐断"与"自己正常交付"在台账上长得一模一样（D22）。
-        现在它做三件事，顺序不能换：
-          1. 先结算（`_write_children_cut_off`：写子行的终态 + 标记）；
-          2. 再留痕（`run.notes` 那一句点名到编号）；
+        现在它做四件事，顺序不能换：
+          0. 先受控处置（`_cancel_children_at_exit`：给在跑的子切那一支的取消信号，
+             再最多等 `child_exit_cancel_sec` 让它收）—— 台先说"被掐断"、执行还在
+             烧钱的形态必须断在写台账之前（2026-12-11 审计 §5-2）；
+          1. 再结算（`_write_children_cut_off`：写子行的终态 + 标记）；
+          2. 再留痕（`run.notes` 那一句点名到编号 + 受控处置的读数）；
           3. 最后落事件（`agent_children` 的 `why="exit"`，`settled` 那格写的是真被结算的）。
         `run.cut_off_children` 只从第 1 步的返回值取 —— 这样"打标记那一步被打桩掉"时，
         子行没有标记、父行也不点名（反真空的机器形态）。
@@ -8950,12 +9014,26 @@ class AgentLoop:
         if not left:
             self._child_handles = []
             return
-        settled = self._write_children_cut_off(left, run=run, waited_sec=waited)
+        # ---- 受控处置：先把还在跑的那几支切停，再写台账（顺序是判据的一部分）
+        cancel = self._cancel_children_at_exit(left)
+        cancel_waited = 0.0
+        if cancel["requested"] and float(self.child_exit_cancel_sec) > 0:
+            got = self._wait_for_children(timeout=float(self.child_exit_cancel_sec))
+            cancel_waited = float(got.get("waited_sec") or 0.0)
+        settled = self._write_children_cut_off(
+            left, run=run, waited_sec=waited + cancel_waited)
         written = len(run.cut_off_children)
         note = (f"收工时还有 {len(left)} 项派出去的活没回来（{'、'.join(left)}）；"
                 f"已经又等了 {waited:.1f}s，其中 {written} 项已由父的退场结算写成终态"
                 f"（outcome=cut_off_by_parent、settled_at_parent_exit=True："
                 "它们当时还在跑，结果未知 —— 不假装它们回来了）")
+        if cancel["requested"]:
+            note += (f"；退场前已给 {len(cancel['requested'])} 项切了取消信号"
+                     f"（{'、'.join(cancel['requested'])}），又等了 {cancel_waited:.1f}s")
+        if cancel["skipped"]:
+            note += "；没有切成的：" + "、".join(cancel["skipped"])
+        if not cancel["checked"]:
+            note += f"；{cancel['reason']}"
         if settled["already_terminal"]:
             note += ("；另有 " + "、".join(settled["already_terminal"])
                      + " 已经在台账里落了别人的终态（那是它们自己的档，这一处不改写）")
@@ -8968,7 +9046,11 @@ class AgentLoop:
             "settled_at_parent_exit": list(run.cut_off_children),
             "kept": list(settled["already_terminal"]),
             "problems": list(settled["problems"]),
-            "waited_sec": round(waited, 3),
+            "waited_sec": round(waited + cancel_waited, 3),
+            "cancel_checked": bool(cancel["checked"]),
+            "cancel_requested": list(cancel["requested"]),
+            "cancel_skipped": list(cancel["skipped"]),
+            "cancel_reason": str(cancel["reason"]),
             "why": "exit", "checked": True,
         }, sid=self.sid)
 
@@ -10336,6 +10418,66 @@ class AgentLoop:
                           "派的活（那是等别人，按 p206 挂机）")
         return out
 
+    def _empty_scene_reading(self, *, pending_timers: Sequence[str],
+                             parked: Mapping[str, Any], want: Mapping[str, Any],
+                             work: Mapping[str, Any], back: Mapping[str, Any],
+                             research: Mapping[str, Any], tree: Mapping[str, Any],
+                             last_shape: str = "") -> dict[str, Any]:
+        """「这一拍是不是空场」的唯一判据（`_park_gate` 第 ⑥ 支的输入）。
+
+        空场 = 下列全部成立：
+        - 一条待发计时器都没有（`pending_timers` 空）；
+        - 一条"等谁"的 parked waiter 都没有、也没有 wait_any 意图；
+        - 这一拍没有新投递 / 未消板项 / 待消费子产出（`work.busy` 为假）；
+        - 不欠返场（`back.owed` 为假）；
+        - 名下没有在跑的下级（读不成 ⇒ 不算空场，不误收口）；
+        - 研究未尽读得成且为假、整棵树读得成且不忙（M 那份守卫的同一口径）；
+        - 上一拍是一个"真的做了点什么"的形状：`invalid`（坏 JSON）与 `final`
+          （收工被拒）各自有专门的判停/收工闸，不许被空场收口抢先改写结论；
+          第一拍（还没有步）也留给模型。
+
+        三态：任何一格读不成 ⇒ `checked=False` + `why`，调用方按"照常问模型"处置。
+        返回 `{checked, empty, why, children}`。
+        """
+        why: list[str] = []
+        if last_shape in ("", "invalid", "final", "ask_user"):
+            return {"checked": True, "empty": False, "children": [],
+                    "why": (f"上一拍形状是 {last_shape or '（还没有步）'} ⇒ "
+                            "不按空场收口（那一档各有自己的闸）")}
+        if pending_timers:
+            why.append(f"还有 {len(pending_timers)} 条计时器没回来")
+        if int(parked.get("count") or 0):
+            why.append(f"还挂着 {int(parked.get('count') or 0)} 条等谁的计时器")
+        if bool(want.get("requested")):
+            why.append("有 wait_any 意图")
+        if bool(work.get("busy")):
+            why.append(f"手上有活（{work.get('why_text')}）")
+        if bool(back.get("owed")):
+            why.append("欠模型一个返场回合")
+        if bool(research.get("pending")):
+            why.append("研究未尽")
+        if not bool(research.get("checked", True)):
+            return {"checked": False, "empty": False, "children": [],
+                    "why": f"研究未尽读数没查成（{research.get('reason') or '没查成'}）"}
+        if not bool(tree.get("checked", True)):
+            return {"checked": False, "empty": False, "children": [],
+                    "why": (f"整棵树读数没查成（{tree.get('reason') or '没查成'}）")}
+        if bool(tree.get("busy")):
+            why.append(f"整棵树还有人在干活（{tree.get('why_text') or '忙'}）")
+        if why:
+            return {"checked": True, "empty": False, "children": [],
+                    "why": "；".join(why)}
+        try:
+            children = [str(x) for x in self._children_running() if str(x)]
+        except Exception as exc:  # noqa: BLE001 —— 读不成按"有孩子在跑"处置
+            return {"checked": False, "empty": False, "children": [],
+                    "why": (f"在飞子句柄账读不成（{type(exc).__name__}: {exc}）⇒ "
+                            "不按空场收口")}
+        if children:
+            return {"checked": True, "empty": False, "children": children,
+                    "why": f"名下还有 {len(children)} 个在跑的下级"}
+        return {"checked": True, "empty": True, "children": [], "why": "空场"}
+
     def _park_gate(self, *, step: int, run: "AgentLoop.LoopRun",
                    mailbox: Mapping[str, Any]) -> dict[str, Any]:
         """这一拍调不调模型 —— 挂机/交差那一支的唯一判据（`_deliver_mailbox` 之后调）。
@@ -10376,6 +10518,13 @@ class AgentLoop:
         怎么等"的那一档；另外 `clock.request_wait_any` 在零条计时器时会受控拒绝
         （`no_timers_to_wait`），所以第 ② 支在 M 身上只有"起意之后那条表被撤掉"这一种
         来路（见 `tests/test_timers_and_handoff_semantics.py` 的 d 条），不该被轮查掩盖。
+
+        ## 第 ⑥ 支：空场受控收口（2026-12-11 审计 §5-3）
+
+        上面五支都不命中的"零计时器 + 零 wait_any 意图 + 零待办 + 零下级"落到这里：
+        连数 `EMPTY_SCENE_LIMIT` 拍仍是空场 ⇒ `decision="idle"`（与第 ③ 支的空闲唤醒
+        同一档），由 `run()` 以 `final` 收口。判定本体在 `_empty_scene_reading`；
+        读不成（研究 / 整树 / 子句柄账）一律不算空场，照常问模型。
 
         返回 `{skip_model, decision, woke_reason, waited_sec, reason, ...}`；`decision` 是
         `park` / `woke` / `handoff` / `run` 四档（进 `agent_park` 事件与 `run.park` 的读数）。
@@ -10437,6 +10586,18 @@ class AgentLoop:
                                "checked": bool(wakes["checked"] and parked["checked"]
                                                and want["checked"] and work["checked"]
                                                and back.get("checked", True))}
+        # ---- 第 ⑥ 支的输入：这一拍是不是空场（零计时器 + 零等谁 + 零待办 + 零下级）
+        _steps = list(getattr(run, "steps", ()) or ())
+        empty_scene = self._empty_scene_reading(
+            pending_timers=pending_timers, parked=parked, want=want, work=work,
+            back=back, research=research, tree=tree,
+            last_shape=str(getattr(_steps[-1], "shape", "")) if _steps else "")
+        out["empty_scene"] = bool(empty_scene.get("empty"))
+        out["empty_checked"] = bool(empty_scene.get("checked"))
+        out["empty_reason"] = str(empty_scene.get("why") or "")
+        if not empty_scene.get("empty"):
+            # 只要出现任何一件"有活"的事，连着的空场计数就断（与 `idle_wake_streak` 同族）。
+            run.park["empty_scene_streak"] = 0
         if not out["checked"]:
             why = (parked.get("reason") or want.get("reason")
                    or wakes.get("reason") or work.get("why_text") or "没查成")
@@ -10623,6 +10784,35 @@ class AgentLoop:
             # ⑤ 有计时器在等，但手上有活 ⇒ 照常调模型（"计时器不阻塞动作"）
             out["reason"] = (f"有 {int(parked['count'])} 条计时器在后台走，但手上有活"
                              f"（{work.get('why_text')}）⇒ 照常问模型")
+        elif empty_scene.get("empty"):
+            # ⑥ 零计时器 + 零等谁 + 零待办 + 零下级 ⇒ 受控收口（2026-12-11 审计 §5-3）
+            #
+            # 这一支不是"交差"（无事可做 ≠ 这件事做完了），也不是"挂机"（没有计时器可挂，
+            # 挂机只会把循环锁继续吃在"等下一拍"上）：它走 `decision="idle"` 这一档，
+            # 由 `run()` 的同一支以 `final` 收口并收行 —— 与第 ③ 支的
+            # `IDLE_WAKE_LIMIT` 同族，只是触发面从"等谁的唤醒"扩到"整拍都空"。
+            #
+            # 为什么要连数几拍而不是第一拍就收：第一拍仍给盘上的新事实一个机会
+            # （模型可能正要在同一拍里起表 / 开项 / 派活）；连到上限仍然什么都没有，
+            # 才是"这一趟没有下一步可做了"。
+            streak = int(run.park.get("empty_scene_streak") or 0) + 1
+            run.park["empty_scene_streak"] = streak
+            if streak >= EMPTY_SCENE_LIMIT:
+                out.update(
+                    skip_model=True, decision="idle", idle_kind="empty",
+                    reason=(f"连续 {streak} 拍空场：没有计时器、没有等谁、没有待办、"
+                            "名下也没有在跑的下级 ⇒ 受控收口（不挂机、不空转、"
+                            "不占着循环锁）"))
+                run.park["empty_scene_exit"] = True
+                run.park["skip_calls"] = int(run.park.get("skip_calls") or 0) + 1
+            else:
+                out.update(
+                    skip_model=False, decision="run",
+                    reason=(f"空场第 {streak} 拍（零计时器 / 零等谁 / 零待办）⇒ "
+                            "再给模型一拍（到 "
+                            f"{EMPTY_SCENE_LIMIT} 拍照旧空场就受控收口）"))
+                run.notes.append(
+                    f"空场第 {streak} 拍：{empty_scene.get('why') or '没有下一步可做'}")
         if not out["skip_model"]:
             # 这一拍真的问模型了 ⇒ "连续无事可做"的计数清零（只数连着的那几拍）。
             run.park["idle_wake_streak"] = 0
@@ -13121,22 +13311,36 @@ class AgentLoop:
                 # 判定只在 `_park_gate` 一处，这里只消费它的结论。
                 park = self._park_gate(step=step, run=run, mailbox=mailbox)
                 if str(park.get("decision") or "") == "idle":
-                    # ---- 唤醒趟无事可做 ⇒ 受控收口（2026-12-09，真机 my-research-1）----
+                    # ---- 无事可做 ⇒ 受控收口（两个同族触发面，2026-12-09 / 2026-12-11）
                     #
-                    # 不挂机（那会把循环锁继续吃在"等下一拍"上）、不交差（无事可做不等于
-                    # 这件事做完了）、也不空转：以 `final` 收口，`run_role` 的收行闭包
-                    # 把顶趟那一行写成终态。判据在 `_park_gate` 第 ③ 支（连续
-                    # `IDLE_WAKE_LIMIT` 拍只消费到"等谁"的唤醒且没有别的事）。
-                    streak = int(run.park.get("idle_wake_streak") or 0)
+                    # ① 唤醒趟：连续 `IDLE_WAKE_LIMIT` 拍只消费到"等谁"的唤醒；
+                    # ② 空场：连续 `EMPTY_SCENE_LIMIT` 拍零计时器 / 零等谁 / 零待办
+                    #    （2026-12-11 审计 §5-3，`_park_gate` 第 ⑥ 支）。
+                    # 两者同一条出口：不挂机（那会把循环锁继续吃在"等下一拍"上）、
+                    # 不交差（无事可做不等于这件事做完了）、也不空转：以 `final` 收口，
+                    # `run_role` 的收行闭包把顶趟那一行写成终态。文案按触发面分开，
+                    # 读数里带 `idle_kind`，事后读得出是哪一档。
+                    kind = str(park.get("idle_kind") or "wake")
+                    if kind == "empty":
+                        streak = int(run.park.get("empty_scene_streak") or 0)
+                        run.final = (
+                            f"空场收口：连续 {streak} 拍没有计时器、没有等谁、没有待办、"
+                            "名下也没有在跑的下级 ⇒ 受控收口（不挂机、不空转；"
+                            "不是把这件事做完了）")
+                    else:
+                        streak = int(run.park.get("idle_wake_streak") or 0)
+                        run.final = (
+                            f"唤醒回合没有可做的事：连续 {streak} 拍只消费到「等谁」的唤醒，"
+                            "而没有新投递、没有未消的板项、没有在等谁、没有计时器、"
+                            "研究也尽了 ⇒ 受控收口（不挂机、不空转；不是把这件事做完了）")
                     run.stop_reason = "final"
-                    run.final = (
-                        f"唤醒回合没有可做的事：连续 {streak} 拍只消费到「等谁」的唤醒，"
-                        "而没有新投递、没有未消的板项、没有在等谁、没有计时器、研究也尽了 "
-                        "⇒ 受控收口（不挂机、不空转；不是把这件事做完了）")
                     SS.append(self.session_root, {
                         "kind": "agent_note", "role": self.role,
                         "task_id": str(self.my_task_id or ""), "step": int(step),
-                        "note": run.final, "idle_wake_streak": streak,
+                        "note": run.final, "idle_kind": kind,
+                        "idle_wake_streak": int(run.park.get("idle_wake_streak") or 0),
+                        "empty_scene_streak": int(run.park.get("empty_scene_streak") or 0),
+                        "empty_reason": str(park.get("empty_reason") or ""),
                     }, sid=self.sid)
                     break
                 if str(park.get("decision") or "") == "handoff":
