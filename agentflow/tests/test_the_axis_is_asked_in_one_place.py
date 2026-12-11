@@ -58,6 +58,12 @@ _ASKS_ANOTHER_KIND: dict[str, str] = {
         "问的是'这一条板项是哪一种投递'（message / 带 `relay@` 的 notice）—— 那是"
         "**来信判据**（`unread_incoming_of` 与 lifeline 扫描共用），不是'板项还是实例行'"
         "那根轴；它判出来的每一行都已经是板项（2026-11-30 lifeline 按号查时新增）",
+    "_is_top_level_action_refusal":
+        "读的是**模型载荷**里的 `kind`（`result.kind` / `meta.kind`：顶层受控拒的标记），"
+        "不是台账行 —— 与 `_end_from_payload` 同一族（2026-12-11 撤销动作面新增）",
+    "_actions_called_in_sessions":
+        "读的是**会话事件**的 `kind`（`agent_step` 过滤），不是台账行的轴"
+        "（2026-12-11 动作审计读数新增）",
 }
 
 #: 读了轴、但本轮按纪律不许动的函数（O1 在改"事件消账"）：只登记，不判它违规。

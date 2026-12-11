@@ -60,6 +60,10 @@ READOUT_KEYS: tuple[str, ...] = ("checked", "state", "reason", "data", "problems
 ERRORS_DATA_KEYS: tuple[str, ...] = (
     "by_role", "role_total", "total", "categories", "sources",
     "system", "system_total", "state_readings", "state_readings_total",
+    # 2026-12-11（读数审计 ①-错误 / 1269bf6c）：`ErrorStats.as_dict()` 的 process /
+    # process_by_role 也进了 `/api/errors` 与 `stats errors --readout` 的 data ——
+    # 原来这里少两格 ⇒ 两个出口的键集合不同（「按角色的过程读数」在网页上不存在）。
+    "process", "process_by_role",
     "classes", "class_state", "samples", "run_boundary",
 )
 

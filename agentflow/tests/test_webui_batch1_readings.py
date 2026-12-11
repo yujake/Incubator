@@ -131,12 +131,18 @@ def test_negative_control_removing_the_family_row_hides_those_items(
 
 def test_a_failed_handoff_reading_is_not_folded_to_zero(
         tmp_path: pathlib.Path, monkeypatch) -> None:
-    """三态：`d_handoff_reading` 没跑成 ⇒ 行数照给（同一块板），但带 unreadable + 理由。"""
+    """三态：`d_handoff_reading` 没跑成 ⇒ 行数照给（同一块板），但带 unreadable + 理由。
+
+    2026-12-11（读数审计 ③-5 / `1269bf6c`）：旧的单族读数入口已被
+    `_obligation_digests` 取代（三族各拿唯一读数对账）—— 打桩点跟着换到新的唯一入口，
+    判据本身没放宽：这一族仍是"没跑成 ≠ 0 条"。
+    """
     rows = [_task("t-1", OB.handoff_key("000003"), instance="D1")]
     root = _ws(tmp_path, rows)
-    monkeypatch.setattr(RD, "_handoff_reading", lambda _store: {
-        "checked": False, "open": 0, "unowned": 0, "rows": [], "problems": [],
-        "reason": "d_handoff_reading 没跑成（构造主控失败）"})
+    monkeypatch.setattr(RD, "_obligation_digests", lambda _store, names: {
+        name: {"checked": False,
+               "reason": "d_handoff_reading 没跑成（构造主控失败）"}
+        for name in names})
     face = RD.obligations_face(root)
     fam = _families(face)["d-handoff"]
     assert fam["open"] == 1, "没查成被折成了 0（板项行明明还在）"

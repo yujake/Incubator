@@ -786,7 +786,7 @@ def _verify_code_hash(_hash_of, path):
     # 「2026-10-15 补齐」（`draft/124` §17，「本文件是 FC-27 禁改区 [prover-bridge]」，
     # 按业主"先改后签"口径登记，待 2 名人审）：`looked_in` 是"我「去哪几处找过」"、
     # `sources` 是逐处结果 —— 它们承载三态（没找到 / 没查）里"查过哪几处"那一半，
-    # 而 `returns` 只是台账/冻结快照的声明契约（`tools/base.py:674-679`：`ToolFace`
+    # 而 `returns` 只是台账/冻结快照的声明契约（`tools/base.py::ToolSpec`：`ToolFace`
     # 的 description 不带 returns，模型面看不到它），不拼进任何模型可见文本。
     returns="{'checked','available','available_names','reason','probe_errors','looked_in','sources','lean_enabled','lean_enabled_source','can_do_formal','note'}",
     tags=("experiment", "formal"),
@@ -946,7 +946,7 @@ def _verify_detect_verifier():
     # 穷举那一档多落一份被签的证明手稿 `reports/e-proof-<实验号>.md`，返回值多四格 ——
     # `proof_manuscript`（送审时点名的那一格）/ `manuscript_sha256` /
     # `manuscript_proof_sha256` / `manuscript_problems`。只加不减：它们是"把稿交给 V"
-    # 的入口；工具声明的 `returns` 是台账/冻结快照的契约（`tools/base.py:674-679`
+    # 的入口；工具声明的 `returns` 是台账/冻结快照的契约（`tools/base.py::ToolSpec`
     # 写明 description 不带 returns），漏了实现真给的键，声明与实跑就分家
     # （`test_no_tool_returns_a_top_level_key_it_does_not_declare` 会红）。
     # 键清单从实现的真返回读出（`tests/test_tools_returns_declaration.py` 的探针那条路）。
@@ -1216,7 +1216,7 @@ _ROLES_V = ("V",)
             # verdict ∈ consistent / weaker / stronger / unrelated / inadmissible / unknown），
             # `citation_gate` 是签字前置读数的五格（`ok` / `blocking` / `weaker` / `problem` / `why`）。
             # 声明必须跟上（判据 `test_no_tool_returns_a_top_level_key_it_does_not_declare`：
-            # `returns` 是台账/冻结快照的声明契约，模型面看不到它（`tools/base.py:674-679`
+            # `returns` 是台账/冻结快照的声明契约，模型面看不到它（`tools/base.py::ToolSpec`
             # 写明 description 不带 returns），漏了实跑多出来的键，契约与实现就分家）。
             "'citations','citation_checks','citation_gate',"
             # 2026-10-27：写回那一格（台账行上的 `statement_writeback`：写没写成 / 为什么 /
@@ -1462,8 +1462,10 @@ def _verify_cited_surface(_need_store, _cited_surface_reading, proof_manuscript=
     },
     side_effect="write_local",
     roles=_ROLES_VOID,
-    returns=("{'experiment_id','status','void_reason_code','void_reason','voided_code_to',"
-             "'voided_at','voided_by','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。"),
+    returns=("{'experiment_id','status','void_reason_code','void_reason','void_reason_note',"
+             "'voided_code_to','voided_at','voided_by','voided_by_task',"
+             "'voided_by_instance_code','reason'}；失败时 data=None，"
+             "meta.kind=void_refused 并给拒信。"),
     tags=("experiment", "write", "ledger"),
     scenario="某条实验不该再算数时用它；不要用 table.update 手填五格。",
     example="撤销重复登记的一行 → status=voided + 五格留痕。",
