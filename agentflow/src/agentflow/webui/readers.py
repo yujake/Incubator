@@ -3580,8 +3580,9 @@ def evidence_column(root: str | Path, table: str, store: Any = None, *,
     rows, tri, problems = _column_source(root_p, store, key)
     total = len(rows)
     # 先切页、再补逐行读数：首屏（`?summary=1`）只付 20 行的注解代价，而
-    # `rows_total` 用的是切行前的真实行数。
-    page = rows[offset:offset + limit] if limit > 0 else rows[offset:]
+    # `rows_total` 用的是切行前的真实行数。全量档（`limit=0`）不切 —— 与整面
+    # `page_columns` 同一条口径（那一档里 `offset` 不参与切行）。
+    page = rows[offset:offset + limit] if limit > 0 else list(rows)
     page = _column_page_readings(root_p, store, key, page)
     if compact:
         scratch = {key: page}
