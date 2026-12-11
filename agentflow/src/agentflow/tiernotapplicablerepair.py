@@ -356,6 +356,9 @@ def repair_tier_not_applicable(root: Any, store: Any, *, apply: bool = False
     - `candidates` / `would_write` / `written`：要补几条 / 会补几条 / 已补几条；
     - `appended` / `filled`：写后新增的行数 / 被补上 `applicable` 那一格的老行数；
     - `items`：逐条候选（`stmt_id` / `kind` / `action` / `why` / 写后 `state`）；
+    - `tier_ledger_rows` / `bad_lines`：档位台账读成了几行、其中几行读不懂
+      （键名不叫 `ledger_rows`：那个旧名在四个面上指过三件不同的事，见
+      `tests/test_ledger_rows_names_are_unambiguous.py`）；
     - `snapshot` / `ledger`：写入前快照的落点与修复账的落点（dry-run 都为空）；
     - `problems` / `why`：读不出来的行与这一趟的总理由；
     - `model_calls`：恒 0（这一档不问模型；写进读数是为了让「零调用」可被读出来）。
@@ -363,7 +366,7 @@ def repair_tier_not_applicable(root: Any, store: Any, *, apply: bool = False
     out: dict[str, Any] = {
         "checked": False, "state": "unknown", "apply": bool(apply),
         "root": str(root or ""), "model_calls": 0,
-        "ledger_rows": 0, "bad_lines": 0,
+        "tier_ledger_rows": 0, "bad_lines": 0,
         "counts": {"statements": 0, "not_applicable": 0, "already_recorded": 0,
                    "missing_row": 0, "missing_key": 0},
         "candidates": 0, "would_write": 0, "written": 0,
@@ -390,7 +393,7 @@ def repair_tier_not_applicable(root: Any, store: Any, *, apply: bool = False
         return out
     path = nontriviality_path(workspace)
     ledger_rows, bad, ledger_why = _read_ledger(path)
-    out["ledger_rows"] = len(ledger_rows)
+    out["tier_ledger_rows"] = len(ledger_rows)
     out["bad_lines"] = bad
     if ledger_why:
         out["state"] = "unreadable"
@@ -481,7 +484,7 @@ def repair_tier_not_applicable_lines(out: Mapping[str, Any]) -> list[str]:
             f"  - {out.get('why') or '（没有理由）'}"]
     counts = dict(out.get("counts") or {})
     row = "概念 / 定义行 {na} 条（台账 {rows} 行，其中 {have} 条已有 `applicable`）".format(
-        na=counts.get("not_applicable", 0), rows=out.get("ledger_rows", 0),
+        na=counts.get("not_applicable", 0), rows=out.get("tier_ledger_rows", 0),
         have=counts.get("already_recorded", 0))
     if out.get("state") == "nothing_to_do":
         head = "[fix-tier-not-applicable] 查成了：没有可补的（一个字节都没写）"
