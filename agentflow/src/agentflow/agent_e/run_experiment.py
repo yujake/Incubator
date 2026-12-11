@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from ._support import Any, E_NO_FORMAL_REASON, ExperimentError, Mapping, S, Sequence, ToolError, VT, _derive, _digest, _relpath, _result_reason, _write_run_log, build_experiment
+from . import scriptguesses as _SG
 from .. import artifacts as _ART
 from .. import conjectureledger as CL
 from .. import exhaustionreport as _ER
@@ -434,8 +435,11 @@ class _RunExperiment:
             # 来跑。拒信只说"不存在"时下一拍还是同一个猜法 —— 这里把程序目录里真实
             # 的脚本名与 `fs.list` 的调用一并给出（判据本体在 `pathhints.disk_hint`，
             # `fs.read` / `fs.list` / `fs.search` 那三处用的是同一份）。
+            # 2026-12-11：再补一句「这是你第 N 次」（N 从 `sessions/*.jsonl` 现算，
+            # 读不出就不写 —— 三态；见 `agent_e.scriptguesses`）。
             raise _before_run(f"脚本不存在：{script_path!r}（解析为 {path}）。"
                               + _PH.disk_hint(self.workspace_root, path)
+                              + _SG.guess_note(self.workspace_root)
                               + "落到上面某个真实脚本再重交："
                               "verify.run_experiment(..., script_path=\"code/exp/<那份>\")")
         _src_rel = _relpath(path, self.workspace_root)

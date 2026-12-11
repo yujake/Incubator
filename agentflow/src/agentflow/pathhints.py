@@ -15,8 +15,10 @@
 
 - 只列名字，不列绝对路径（绝对路径泄露机器布局，且让同样的调用在不同机器上读数不同）。
 - 目录带尾 `/`，一眼分得清文件与目录。
-- 名字上限 `_LIMIT`（默认 6）：拒信要把「该传什么」放进同一个观测窗，列几十个名字
-  反而会把下一步挤出去；截断时写清「共 N 项」。
+- 按修改时间从新到旧取前 `_LIMIT`（默认 12）个：真机里程序目录是 `exp-000001.py`
+  这样的六位号，按名字取前几个会让模型看不到最新落下的那一份（2026-12-11 的诊断）；
+  最新改的那一份通常就是「这一次该跑的那份」。截断时写清「只列最近改动的几项」。
+- 总数永远写出来（`共 N 项`），否则「只列了 12 个」会被读成「这一层只有 12 个」。
 - 找不到任何存在的祖先（连工作区根都不在）⇒ 返回空串，由调用方保留原拒信。
 """
 from __future__ import annotations
@@ -25,7 +27,10 @@ import re
 from pathlib import Path, PurePosixPath
 
 #: 拒信里最多列几个真实条目名。
-_LIMIT = 6
+#:
+#: 12（原为 6）：程序目录里六位号排到 20 份是常态，按名字取前 6 时最新那一份
+#: 永远不在窗口里；12 仍能把候选压在同一屏内。
+_LIMIT = 12
 
 #: 看着像「号」而不是「路径名」的那一档：纯十进制号，或 `lit-000001` / `stmt:000001`
 #: 这类前缀加号。命中它时拒信会多说一句「这是编号不是路径」。
@@ -49,18 +54,29 @@ def _rel_to(root: Path, path: Path) -> str:
 
 
 def _entry_names(directory: Path, limit: int) -> tuple[list[str], int]:
-    """`directory` 下的条目名（目录带 `/`），按名排序，取前 `limit` 个。
+    """`directory` 下的条目名（目录带 `/`），按修改时间从新到旧取前 `limit` 个。
 
     `__pycache__` 跳过：它是解释器产物，占掉一两个名额却从不回答「盘上有哪几份稿」。
+
+    同一 mtime 时按名字排（大小写不敏感）：mtime 只到秒级粗粒度时，读数仍要可复算，
+    不能靠目录返回顺序。mtime 读不出来的条目排在最后（不让一个坏条目挤掉可读的），
+    但它仍计入总数 —— 总数是「这一层有几项」，不是「有几项量得出来」。
     """
     try:
-        entries = sorted(
-            (p for p in directory.iterdir() if p.name != "__pycache__"),
-            key=lambda p: p.name.casefold())
+        entries = [p for p in directory.iterdir() if p.name != "__pycache__"]
     except OSError:
         return [], 0
+
+    def _recency(entry: Path) -> tuple[float, str]:
+        try:
+            stamp = entry.stat().st_mtime
+        except OSError:
+            stamp = float("-inf")
+        return (-stamp, entry.name.casefold())
+
+    ordered = sorted(entries, key=_recency)
     names: list[str] = []
-    for entry in entries[:max(0, int(limit))]:
+    for entry in ordered[:max(0, int(limit))]:
         try:
             is_dir = entry.is_dir()
         except OSError:
@@ -92,6 +108,7 @@ def disk_hint(root: Path | str, target: Path | str, *, limit: int = _LIMIT) -> s
         return (f"{id_note}最近的上一层 `{rel}` 在盘上但是空的 ⇒ "
                 f"先 fs.list(path=\"{rel}\") 确认，再按真实名字重交。")
     shown = "、".join(names)
-    more = f"…（共 {total} 项）" if total > len(names) else ""
+    more = f"…（这里只列最近改动的 {len(names)} 项）" if total > len(names) else ""
     where = "工作区根" if rel == "." else "这一层"
-    return f"{id_note}{where} `{rel}` 下现在有：{shown}{more}；{next_line}"
+    return (f"{id_note}{where} `{rel}` 下现在有（按修改时间从新到旧，共 {total} 项）："
+            f"{shown}{more}；{next_line}")
