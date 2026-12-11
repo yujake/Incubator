@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p373"
+PROMPT_VERSION = "p374"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1708,6 +1708,16 @@ def _action_pointer_line(role: str, spec: Any, tool: Any) -> str:
             f"{_action_param_phrase(role, spec, tool)}{ret}。")
 
 
+#: 动作表的"副作用"那一栏怎么念给人看。
+#:
+#: token（`read` / `write_local` / `write_own`）是机器词表；模型读的是这一行，
+#: 所以新档必须在这里给一句人话，不能只印 token（2026-12-11，p374：C 的自写档）。
+#: 没登记的取值照印 token —— 不静默改词，也不假装它是读。
+_ACTION_SIDE_EFFECT_WORDS: dict[str, str] = {
+    "write_own": "自写（只写自己的产出，比如 `analysis_reports`；不改别人的东西）",
+}
+
+
 def actions_lines(role: str, registry: Any = None) -> list[str]:
     """动作表逐条：动作名 + 摘要 + 参数 + 产出 + 副作用。
 
@@ -1732,8 +1742,10 @@ def actions_lines(role: str, registry: Any = None) -> list[str]:
         # DANGLE ④：`PARAM_SEAMS` 里的键只服务替身夹具、实现侧刻意不收 ——
         # 它们不进模型面的「可选 ?」那一行（声明本身留着，见 capabilities.PARAM_SEAMS）。
         seams = tuple(p for (r, a, p) in C.PARAM_SEAMS if (r, a) == (role, spec.action))
+        effect_text = _ACTION_SIDE_EFFECT_WORDS.get(
+            str(spec.side_effect), str(spec.side_effect))
         out.append(f"- {spec.action}：{spec.summary}{_params_hint(spec, drop=seams)}；"
-                   f"副作用 {spec.side_effect}{returns}")
+                   f"副作用 {effect_text}{returns}")
     return out
 def _duty_of(role: str) -> str:
     brief = ROLE_BRIEFS.get(role)

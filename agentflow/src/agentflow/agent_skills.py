@@ -3366,7 +3366,7 @@ D 的收获（数值实验结果、理论攻坚成果）→ 立新猜想 → 再
    `manuscripts/E/e-num-<E稿号>.md`（`## 命题` + `## 数值结果`；程序只引用实验行的 `code_path`）；
    **E 不需要 V 的签**（业主：「E侧普通数值实验不用过V」）；
 2. 把**那份稿的路径**交给 B（`summon` 派 B 的 `register_statement`，`proof_manuscript` 给这个
-   路径、`kind=conjecture`）；B 从 `## 命题` 取命题、从实验行取程序，`proof_text` 空着、
+   路径；不要传 `kind` —— B 按手稿的族判：`e-num` ⇒ 猜想、`e-proof` ⇒ 定理）；B 从 `## 命题` 取命题、从实验行取程序，`proof_text` 空着、
    等级 `strong_conjecture`（`evidence_kind` 历史列 `cross_check`）；
 3. 这样你交出去的每一条强猜想都有 E 侧的读数背书；**穷举**那一档仍走
    `manuscripts/E/e-proof-<实验号>.md`（它要 V 签）、F 的文字证明走 F 的手稿 —— 三档的载体不同，

@@ -525,7 +525,7 @@ SPEC = AgentSpec(
             "（去派签位的人：实验 E、证明 F、审过 V、正式审查 H；写位的是 B 的 `register_statement`），**小于**它 ⇒ 算了"
             "只是不够档；自报的 `status=proved` / 等级 `theorem` 不算凭据 —— 非数值方向走「造」这条腿，并在验收表里写清"
             "为什么不用数值（那就是第 1 位 `na` 的理由）；④想（`conjecture_rows` / `statement_rows` / `counterexample_or_proof_rows`）；"
-            "⑤**看（关系分析）**：`c_analysis_runs`（数 `tasks` 里 role=C 跑过的行）—— 要么真的派过 C 的关系分析，要么写 `na` + 理由；"
+            "⑤**看（关系分析）**：`c_analysis_runs`（数 `analysis_reports` 里 C 真落的报告行 —— 与 C 的 `persist()` 同源，任务行不撑大这个数；detail 另给 `c_task_rows` / `c_tasks_ran`）—— 要么真的派过 C 的关系分析，要么写 `na` + 理由；"
             "⑥**攻（攻坚推进）**：**只认 `plan_progress_rows`** —— `attack_plan_rows` 只是**立项计数（informational）**，写它不会让"
             "这一环变绿（只写它 ⇒ 这一环算「一行都没有」⇒ 整格红）；⑦**交（手稿落盘）**：`document_rows` / `document_body_rows` / "
             "`document_claim_rows`，或必须在稿件里才成立的档（`document_literature_citations` / `supported_claims` / "

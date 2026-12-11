@@ -10308,6 +10308,14 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
     `表读不懂`（那一节在、但 `parse_dependency_section` 报了格式问题/受控拒绝）。
     它们是 `missing` 里的两种子因，不是第四态，所以不并进上面四个数。
 
+    ## 稿侧依赖（`doc_roots`，2026-12-11，p374）
+
+    四个桶数的是 `used_by = stmt:<号>` 的边；而 G 用 `doc.register_dependency` 把
+    "本稿用了谁的哪条命题"登记在 `used_by = doc:<doc_id>[#claim-n]` 上 —— 那不是
+    某一条命题的依赖面，却是"G 到底登记过没有"的唯一落盘读数。所以另给三格：
+    `doc_roots`（条数）/ `doc_roots_docs`（涉及几份稿）/ `doc_roots_ids`（哪几份）。
+    三态与四个桶一致：`dependencies` 读不到时它们是 `None`，不是 0。
+
     ## `gate`（2026-12-01，业主口径：0 行要能拦）
 
     改前这一格自述「只报不拦 … 不动退出码，自足的证明仍然是合法形态，必须放行」，
@@ -10349,6 +10357,9 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
         "checked": False, "reason": "", "note": "",
         "present": None, "self_sufficient": None, "section_missing": None, "unread": None,
         "inconsistent": None, "malformed": None,
+        #: 稿侧依赖（`used_by` 以 `doc:` 开头）：条数 / 涉及几份稿 / 是哪几份。
+        #: 三态与四个桶一致：读不到就是 `None`（不是 0 —— "没查成"不许看起来像"一条没登记"）。
+        "doc_roots": None, "doc_roots_docs": None, "doc_roots_ids": None,
         "scanned": 0, "rows": [], "problems": [],
         "gate": {"state": "unknown", "why": "这一格还没跑", "blocker": False,
                  "fail_rows": [], "unknown_rows": [], "refs_cited": 0,
@@ -10361,9 +10372,19 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
         return out
     try:
         edges_by_id: dict[str, int] = {}
+        doc_edges: dict[str, int] = {}
         for dep in store.rows("dependencies"):
             head, _no = parse_used_by(str(dep.get("used_by") or ""))
             if not head.startswith("stmt:"):
+                #: 稿侧依赖（`doc:<doc_id>`）：G 用 `doc.register_dependency` 把"本稿用了
+                #: 谁的哪条命题"登记到这份稿上。它不是某一行的依赖面，但它是"G 到底
+                #: 登记过没有"的唯一落盘读数 —— 所以单独数一份，不进四个桶。
+                if head.startswith("doc:"):
+                    # `#claim-n` 是"这份稿的第几条断言"，同一份稿只算一份；
+                    # `parse_used_by` 只认 `#pN`（证明路径号），所以这里自己按 `#` 截。
+                    did = head[len("doc:"):].split("#", 1)[0].strip()
+                    if did:
+                        doc_edges[did] = int(doc_edges.get(did) or 0) + 1
                 continue
             sid = head[len("stmt:"):].strip()
             if sid:
@@ -10391,6 +10412,13 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
     out["checked"] = True
     for key in counts:
         out[key] = int(counts[key])
+    #: 稿侧依赖的读数（`used_by = doc:<doc_id>[#claim-n]`）：条数 / 涉及几份稿 / 哪几份。
+    #: 为什么单列：它是"G 有没有把内部依赖登记到稿上"的唯一落盘读数，而四个桶只数
+    #: `stmt:` 开头的边（稿侧依赖不挂在某一条命题下）。0 是合法读数（一条都没登记），
+    #: 与"读不到"（`None`）分开。
+    out["doc_roots"] = int(sum(doc_edges.values()))
+    out["doc_roots_docs"] = len(doc_edges)
+    out["doc_roots_ids"] = sorted(doc_edges)
     total = sum(int(v) for v in counts.values())
     if total != len(out["rows"]):
         # 防空集：桶之和必须等于逐条数（同一个事实两个算法不一致 = 这一格自己坏了）。
@@ -10402,6 +10430,10 @@ def dependency_face_reading(store: Any, project_root: Any = None) -> dict[str, A
         note += f" / 说不一致 {counts['inconsistent']}"
     if counts["malformed"]:
         note += f" / 表读不懂 {counts['malformed']}"
+    if out["doc_roots"]:
+        note += (f" / 稿依赖 doc:{out['doc_roots']}"
+                 f"（{out['doc_roots_docs']} 份：{'、'.join(out['doc_roots_ids'][:6])}"
+                 f"{'…' if len(out['doc_roots_ids']) > 6 else ''}）")
     out["note"] = note
     out["reason"] = (f"查过了：扫了 {out['scanned']} 条带正文的命题；" + note.split("：", 1)[1])
     #: 闸要回答"正文点的号在不在册"：在册 = statements 里那一行存在，任何 kind 都算

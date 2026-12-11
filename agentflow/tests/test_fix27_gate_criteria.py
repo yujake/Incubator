@@ -97,10 +97,16 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 钉 Lean 开档并 `reset_toolchain_readings()`（全量串跑时前面某条关档用例把 `_lean_switch`
 #: 的 lru_cache 留成 False ⇒ 11 条提示词全换成关档措辞、快照整面红；单跑不复现）。尺子本身
 #: 改了 ⇒ 本表那一格按现值重钉；其余七份未动。
+#: 2026-12-11 p374：一次抬四格（C 的自写档 / D 的 kind / G 的依赖要求 / M 的 ⑤看）⇒ 官方
+#: `--write` 重冻两份：（a）`tests/golden/agent_surface_snapshot.json`（11 格版本行 + C 的
+#: 动作表）；tool golden 报 `[same]`；（b）`tests/fixtures/f_prompt_literals.json` 条目逐条未变
+#: （仍 3638 条、total_bytes 不变 —— 它冻的是 `agent_f/core.py`，这四处的文件都不在其中），
+#: 只换 `prompt_version` 与 `model_surface` 两格（`reason=version_bumped`）。这两格的 pin
+#: 按现值重钉（其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796922121047220800,
-            "dd871a82960c9843b6be1fc3442f9707b255cb44ac9f654662cbd9bc436aff1d"),
+            1796954700626428600,
+            "f5bd6f03416bc6717ed0d68877bd5e13134df48d5c5e88f275f9567d44be2d56"),
     "tests/golden/tool_surface_snapshot.json": (
             1796920192258643800,
             "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99"),
@@ -108,8 +114,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1796920355568886900,
         "1e9e6367933ab84c11b7704c3d8f4b01b248c0dff34c9e947f46d8b8c9256079"),
     "tests/fixtures/f_prompt_literals.json": (
-        1796922136978493200,
-        "fd62dc5f5287c1dd45365084deda348a54b71611d46c05b3810ea5c0ff745065"),
+        1796954733868784500,
+        "03cfe9ff1b6d0dbdd0f180bb2caa00a315d295378ea3225e416043bc3e23c2f3"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

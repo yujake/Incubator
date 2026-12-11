@@ -2523,7 +2523,7 @@ def _conjecture_manuscript(store: Any, row: Mapping[str, Any]) -> str:
     """这条猜想可引用的 E 手稿路径（普通数值档优先，其次穷举证明稿）。
 
     为什么义务正文里要带它：`specs/d.py` 要求 D 递指针时"`proof_manuscript` 给这个
-    路径 + `kind=conjecture`"—— 义务正文不点名那份稿，D 还得自己再找一遍。
+    路径"（不传 `kind`：B 按手稿的族判，`e-num` ⇒ 猜想）—— 义务正文不点名那份稿，D 还得自己再找一遍。
     """
     origin = str(row.get("origin") or "")
     if not origin.startswith("experiment:"):
@@ -2757,7 +2757,7 @@ def _handoff_body(*, row: Mapping[str, Any], manuscript: str, at: str = ""
         f"落于 {at or '时刻没读到'}），而 `statements` 里还没有它。\n"
         "要交的那一笔：把这条猜想递给 B —— `register_statement` 只递指针："
         f"`proof_manuscript` 给 {manuscript or 'E 的数值手稿（路径没读到，按实验号找）'}"
-        "、`kind=conjecture`、出处给 `exp:<实验号>`；命题正文 / 证明正文都由 B 从那份稿里读。\n"
+        "、出处给 `exp:<实验号>`；不要传 `kind`（B 按手稿的族判：`e-num` ⇒ 猜想）；命题正文 / 证明正文都由 B 从那份稿里读。\n"
         "收口条件（任一即由框架自动收口，不靠 ack）：① B 收录成功（`statements` 出现同文命题，"
         "kind=theorem|conjecture 且证据是数值那一档）；② 这条猜想被 refuted / withdrawn"
         "（届时这一项作废）。退回一句「知道了」不会让它消失。"

@@ -121,11 +121,15 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: p373 真跑（旧值 9f613df9…）；② `agent_surface_snapshot.json` 的 11 条提示词差
 #: 版本行 p372 → p373（旧值 7d192b1a…）；tool 快照复跑报 same（3752a82f… 未变）。
 #: 三格都必须与 pin 同时改 —— 这两格是上一笔漏钉的，本次只补钉、不重冻。
+#: 2026-12-11（p374 收口）：一次抬四格（C 的自写档 / D 的 kind / G 的依赖要求 / M 的⑤看）
+#: ⇒ ① `agent_surface_snapshot.json` 的 11 条提示词只差版本行 p373 → p374 + C 的动作表
+#: 六行（旧值 dd871a82…）；tool 快照复跑报 same（3752a82f… 未变）；② `prompt_cache_warm.json`
+#: 两档按 p374 真跑（旧值 a693b99f…）。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "a693b99f48535b6e4954e71c2a496c209515b7cb93d66f652c6523da47f73722",
+        "cdff677e0475a2b4a065749ba29115172cdb2c1aecd2f45321ffb1fbed0f7b94",
     "tests/golden/agent_surface_snapshot.json":
-        "dd871a82960c9843b6be1fc3442f9707b255cb44ac9f654662cbd9bc436aff1d",
+        "f5bd6f03416bc6717ed0d68877bd5e13134df48d5c5e88f275f9567d44be2d56",
     "tests/golden/tool_surface_snapshot.json":
         "3752a82f2d6947d6b426868c393ac86a3b65de1f8331cde1ae9731474ea4cd99",
 }

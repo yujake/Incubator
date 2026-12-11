@@ -355,10 +355,10 @@ def test_network_is_no_longer_a_legal_side_effect():
 
     这条用例是"词表里真的没有 `network` 了"的直接证据 —— 它不看文档、不看常量，
     只看 `ToolSpec` 的构造行为。负控的另一半（正控）在同一用例里：
-    三个合法取值必须都能构造出来，否则上面那条 `pytest.raises` 可能是因为
+    四个合法取值必须都能构造出来，否则上面那条 `pytest.raises` 可能是因为
     夹具本身坏了（`params` 写错之类）而通过的 —— 那是一条不会失败的断言。
     """
-    for good in ("none", "read", "write_local"):
+    for good in ("none", "read", "write_own", "write_local"):
         spec = ToolSpec(name="sample.one", summary="样本",
                         params={"type": "object", "properties": {}}, handler=lambda: None,
                         returns="（样本不返回）", side_effect=good)
@@ -366,10 +366,10 @@ def test_network_is_no_longer_a_legal_side_effect():
     with pytest.raises(ValueError) as excinfo:
         ToolSpec(name="sample.one", summary="样本", params={"type": "object", "properties": {}},
                  handler=lambda: None, returns="（样本不返回）", side_effect="network")
-    # 错误信息里必须给出真正的词表（三个合法取值），而不是只骂一句"非法"：
+    # 错误信息里必须给出真正的词表（四个合法取值），而不是只骂一句"非法"：
     # 下一个人要知道该写什么，而不是只知道写错了。
     message = str(excinfo.value)
-    assert "'none', 'read', 'write_local'" in message
+    assert "'none', 'read', 'write_own', 'write_local'" in message
     assert "network" in message
 
 
@@ -388,8 +388,8 @@ def test_legacy_translation_tables_are_gone():
                       (B, "NEEDS_APPROVAL"), (T, "LEGACY_TRANSLATIONS"),
                       (T, "untranslated_legacy_tools"), (C, "LEGACY_NETWORK_AXES")):
         assert not hasattr(mod, name), f"{mod.__name__}.{name} 应当已随 B3 收官删除"
-    assert B.SIDE_EFFECTS == ("none", "read", "write_local")
-    assert C.SIDE_EFFECTS == ("none", "read", "write_local")
+    assert B.SIDE_EFFECTS == ("none", "read", "write_own", "write_local")
+    assert C.SIDE_EFFECTS == ("none", "read", "write_own", "write_local")
     assert T.SIDE_EFFECTS_WRITE == ("write_local",)
 
 

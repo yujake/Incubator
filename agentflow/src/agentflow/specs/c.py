@@ -35,13 +35,20 @@ from .. import schema as S
 _KIND_ENUM = "|".join(S.REPORT_KINDS)
 
 #: 本角色的动作表。
+#:
+#: 副作用那一格据实写（2026-12-11，p374）：会 `persist()` 落 `analysis_reports` 的
+#: 六个动作声明 `write_own`（只写自己的产出），四个纯读动作仍是 `read`。
+#: 为什么不写 `write_local`：`tools.base._role_surface` 按 `SIDE_EFFECTS_WRITE`
+#: 剥只读角色的写工具，`write_local` 会把 C 装配期的 `own.*` 一起剥掉（C 的八个
+#: own-only 动作没有同名工具可退）⇒ 一个动作都调不到。判据（成对 + 面不受影响的
+#: 机器证明）见 `tests/test_c_actions_declare_their_own_writes.py`。
 ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
         "C", "hottest",
         "最热概念榜（度数中心性）",
         _obj({"top_n": {**_I, "minimum": 1}, "request": _S}),
         "AnalysisReport（**产出即登记**：ok 时自己落 `analysis_reports` 一行 —— 业主 2026-10-12 裁定 CS-10 ②「直接调分析器也落库」；`handle` 还会再收口一次，幂等）",
-        side_effect="read", handler_name="hottest",
+        side_effect="write_own", handler_name="hottest",
     ),
 
     ActionSpec(
@@ -49,14 +56,14 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "两个概念之间的关系路径",
         _obj({"a": _S, "b": _S, "max_paths": _I, "max_len": _I,
               "max_overlap": _N, "request": _S}, ("a", "b")),
-        "AnalysisReport（ok 时产出即登记 `analysis_reports`）", side_effect="read", handler_name="paths",
+        "AnalysisReport（ok 时产出即登记 `analysis_reports`）", side_effect="write_own", handler_name="paths",
     ),
 
     ActionSpec(
         "C", "cold",
         "冷门/完全孤立概念",
         _obj({"top_n": {**_I, "minimum": 1}, "request": _S}),
-        "AnalysisReport（ok 时产出即登记 `analysis_reports`）", side_effect="read", handler_name="cold",
+        "AnalysisReport（ok 时产出即登记 `analysis_reports`）", side_effect="write_own", handler_name="cold",
     ),
 
     ActionSpec(
@@ -64,7 +71,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "结构缺口候选（可显式选择是否提交检索请求）",
         _obj({"limit": {**_I, "minimum": 1}, "request": _S, "submit_requests": _B}),
         "AnalysisReport（ok 时产出即登记 `analysis_reports`；`submit_requests=true` 时另把候选落成检索请求）",
-        side_effect="read", handler_name="gaps",
+        # `gaps` 的 `submit_requests=true` 另把候选落成 `search_requests` —— 那也是
+        # 本角色的产出（`WRITE_SETS["C"]` 就是这两张表），所以同属「自写」这一档，
+        # 不是写别人的东西，也不进 `SIDE_EFFECTS_WRITE`。
+        side_effect="write_own", handler_name="gaps",
     ),
 
     ActionSpec(
@@ -103,7 +113,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "并把 `report_id` / `markdown_path` 带回来",
         _obj({"request_text": _S}, ("request_text",)),
         "AnalysisReport（带 `report_id` / `markdown_path`；`kind='unknown'` 那种失败报告不落库）",
-        side_effect="read", handler_name="handle",
+        side_effect="write_own", handler_name="handle",
     ),
 
     # 只读、零模型调用 ——
@@ -118,7 +128,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "给 `targets` 时改为多目标的去重自足路径规划（order / roots / excluded / choices）",
         _obj({"target": _S, "targets": _ARR_S, "max_depth": _I, "k": _I,
               "weights": _OBJ}, ("target",)),
-        "AnalysisReport", side_effect="read", handler_name="proof_chain",
+        "AnalysisReport", side_effect="write_own", handler_name="proof_chain",
     ),
 )
 

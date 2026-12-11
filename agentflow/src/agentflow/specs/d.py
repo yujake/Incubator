@@ -222,7 +222,7 @@ SPEC = AgentSpec(
             # D 对 statements 只读；提交强猜想时引用 E 的手稿。
             "**提交强猜想时引用 E 的普通数值手稿**（业主 2026-11-08）：`statements` 对你只读（真身见下面「命题台账由 B 写」那一条）—— "
             "要把一条「有数值实验支持的猜想」交给 B 登记时，交的是那条 E 的 `manuscripts/E/e-num-<E稿号>.md`"
-            "（`proof_manuscript` 给这个路径）+ `kind=conjecture`；B 从那份稿的 `## 命题` 取命题、从实验行取程序，"
+            "（`proof_manuscript` 给这个路径；不要传 `kind` —— B 按手稿的族判：`e-num` ⇒ 猜想、`e-proof` ⇒ 定理）；B 从那份稿的 `## 命题` 取命题、从实验行取程序，"
             "`proof_text` 空着、等级 `strong_conjecture`、不过 V。穷举证据仍走 `manuscripts/E/e-proof-<实验号>.md`"
             "（它要 V 签，按原路走）；F 的文字证明走 F 的手稿。这样你的每一件提交物都有 E 或 F 侧的背书。"
             # D 交稿只递指针，正文由 B 从手稿里读。

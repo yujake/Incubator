@@ -134,7 +134,13 @@ SIDE_EFFECTS_WRITE = ("write_local",)
 #: （新加一个写等级、只改词表不改这张表时那个方向的判据仍然是绿的）。
 #: 把两栏都写下来，"词表 = 非写 ∪ 写"这条等式才有分辨力 —— 新取值落在哪一栏
 #: 都必须由人显式决定，而不是默认落进"不算写"那一栏。
-_NON_WRITE_EFFECTS = ("none", "read")
+#:
+#: `write_own` 为什么在这一栏（2026-12-11，p374）：它只写**自己的产出**
+#: （`analysis_reports` 一类），不改知识表、不动别人的东西。只读角色的剥离判据
+#: （`_role_surface`）问的是"会不会改别人的/共用的东西"，所以这一档落在非写栏，
+#: C 的 `own.*` 面因此不被剥；它写盘这件事由 `capabilities._WRITE_LIKE`（并发轴）
+#: 与声明本身承担，不靠这一栏。
+_NON_WRITE_EFFECTS = ("none", "read", "write_own")
 
 
 def _check_write_levels_are_registered(

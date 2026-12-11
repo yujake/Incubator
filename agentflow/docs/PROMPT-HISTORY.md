@@ -4966,3 +4966,43 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 
 本笔 = p373
 
+#: p373 → p374（2026-12-11，一次抬四格：C 的自写档 / D 的 kind / G 的依赖要求 / M 的 ⑤看）
+
+这一笔只做「版本 + 重冻 + warm」，四处文本改动同批落（一次重冻、一次 warm），不再分四次抬。
+
+- C 那一格（本批 ①）：新增副作用档 `write_own`（只写自己的产出）。词表三处同步
+  （`agentspec.SIDE_EFFECTS` / `tools/base.SIDE_EFFECTS|EFFECT` / `capabilities` 的派生），
+  `tools.SIDE_EFFECTS_WRITE` 仍只有 `write_local`、`_NON_WRITE_EFFECTS` 收 `write_own`
+  —— 只读角色的剥离判据读的是写档，所以 C 的面不受影响（`own.*` 仍 8 件）；
+  `capabilities._WRITE_LIKE` 收它（并发轴：确实写盘）。`specs/c.py` 六个会 `persist()`
+  的动作（`hottest` / `paths` / `cold` / `gaps` / `handle` / `proof_chain`）声明改
+  `write_own`，四个纯读动作仍 `read`；`agent_prompts.actions_lines` 把它印成人话
+  （自写）。逐格旧值 → 新值：C 7e78f4a8… → 6fdc94a4…。
+- D 那一格（本批 ②，四处同批）：`specs/d.py` / `agent_skills` 的 D 手册 /
+  `obligations` 的两处义务正文统一成「递指针不传 `kind`，B 按手稿的族判（`e-num` ⇒
+  猜想、`e-proof` ⇒ 定理）」—— 改前那几句互相矛盾（`kind=conjecture` 与"传了 kind 会被
+  受控拒"同时为真）。逐格旧值 → 新值：D 0a5d43a3… → b928ed84…。
+- G 那一格（本批 ③）：policy 的 O23 那条末尾加一句「成稿要交代内部依赖」（本稿引的
+  每条自家命题 / 概念先 `doc.register_dependency` 登记；一条不引就写明「本稿无内部
+  依赖」）；G policy 有 11,808 内联字上限且开工时在顶格 ⇒ 同批压掉等量文字（净 −4 字，
+  27 条不变）。收工门的依赖面另加 `doc_roots` / `doc_roots_docs` / `doc_roots_ids`
+  三格读数（读数不进模型面，但与政策同源：看得见 G 到底登记过没有）。逐格旧值 →
+  新值：G 922260b1… → 8696a6d6…。
+- M 那一格（本批 ④）：`specs/m.py` 的「⑤看（关系分析）」从「数 `tasks` 里 role=C
+  跑过的行」改成新口径（`c_analysis_runs` 数 `analysis_reports` 里 C 真落的报告行，
+  与 `persist()` 同源；detail 另给 `c_task_rows` / `c_tasks_ran`）。逐格旧值 → 新值：
+  M d36ffd96… → fbb746a2…。
+- 其余七格（A/B/E/F/H/V/L）逐字未动（只差版本行）。
+- 连带机械动作：`PROMPT_VERSION` / `_FROZEN_PROMPT_VERSION` p373 → p374；
+  `_FROZEN_PROMPT_DIGESTS` 只换 C / D / G / M 四格（版本行在摘要口径里已归一为
+  `<PROMPT_VERSION>`）；两份 golden 与 `tests/fixtures/f_prompt_literals.json` 用官方
+  `--write` 重冻（后者条目未变 —— 它冻的是 `agent_f/core.py`；只换 `prompt_version`
+  与 `model_surface` 两格）；`tests/test_fix27_gate_criteria.py` 的 `FROZEN_PINS`
+  按现值重钉；`tests/test_prompt_stability.py` 的 `_VOLATILE_FACT_SETS` 追加 p374
+  一格（键集未变，15 格）；warm 两档按 p374 重落。
+- 边界：不动 `projects/`；不动四处改动的正文之外的东西。
+
+## 键集
+未变（15 格）。
+
+本笔 = p374

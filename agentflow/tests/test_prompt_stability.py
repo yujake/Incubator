@@ -2053,6 +2053,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "specs/g.py 加 TOP_LEVEL_REVIEW_ROUTE 写清 H 复审环的两条正路；"
              "facts 键集仍 15 格、count / keys_sha256 与上一格同值"
              "（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p374", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p374（2026-12-11）：一次抬四格 —— C 新增「自写」副作用档"
+             "（specs/c.py 六个写动作据实声明 write_own；词表三处同步、写档仍只有"
+             "write_local）、D 的 kind 四处统一成「不传 kind，B 按手稿的族判」、"
+             "G policy 加「成稿要交代内部依赖」并等量压缩、M 的⑤看改读 "
+             "analysis_reports；facts 键集仍 15 格、count / keys_sha256 与上一格同值"
+             "（PS.volatile_facts_digest() 现算，不手抄）"},
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

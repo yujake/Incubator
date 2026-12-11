@@ -316,7 +316,7 @@ WRITING_SCOPE = (
     "标题、不写 tactic、不贴检查器输出，**附录与脚注也不进**；正文最多一句结论性表述（「这一条已由检查器验证」），"
     "并**指向对应表里那一行** —— 形式化凭据的落点只有两处：`out/package/MAPPING.json` 那一行（`lean_file` / "
     "`lean_target`，或数值实验定理那两格 `numeric_evidence` / `exhaustion_note`）与 `experiments` 台账那一行"
-    "（路径 + 三态 + sha 都在那里），读者要看凭据就去那两处看。**`claim` 宏不得用来伪装定理类环境**：它是给"
+    "（路径 + 三态 + sha 都在那里）。**`claim` 宏不得用来伪装定理类环境**：它是给"
     "「证明过程中的中间步骤」用的，不冒充 Lemma 标签 —— `\\newtheorem{claim}[theorem]{Lemma}` 这种定义会让它印成 "
     "Lemma、被当成正文里的另一个定理（真机实测：1 个 theorem 环境 + 5 个印成 Lemma 的 claim，而台账只有 1 条命题 ⇒ "
     "对应表只能 1 行，环境与行对不上），**禁写**；对应表按环境逐行核，印成 Lemma 的自定义宏同样算一个定理类环境。"
@@ -432,20 +432,20 @@ SPEC = AgentSpec(
             "被拒就按点名的那条改，别换说法重交；⑤ 登记 —— `documents.doc_id` / `content_sha256` "
             "落库后读回，对应表用 `doc.write_mapping` 按 `(stmt_id, path_group)` 出行。",
             "**写作落点与写口一一对应（只按这张表认）**：① **论文正文** `out/package/main.tex` —— 你写的论文本体"
-            "（散文体、章节自己排），用 `fs.write` 写、`fs.edit` 改，写前写后用 `fs.read` 读回来核；它编成"
-            "`out/package/main.pdf`，只过成文门（≥1 签 或 ≥1 地基），引用与证据锚在 ②③ 上核。② **主稿** `manuscripts/G/<doc_id>.md` —— "
-            "稿件行的渲染产物，只由 `doc.build_document` 写；改已有稿走 `G.revise`、重画走 `G.refresh_markdown`；`fs.write` / `fs.edit`"
-            "直写它一律受控拒（手写等于把行、内容 sha、断言与依赖表一起跳过）。③ **对应表三件** `out/package/MAPPING.json` / "
+            "（散文体、章节自己排），用 `fs.write` 写、`fs.edit` 改，写前写后 `fs.read` 读回核；它编成"
+            "`out/package/main.pdf`，只过成文门（≥1 签或 ≥1 地基），引用与证据锚在 ②③ 上核。② **主稿** `manuscripts/G/<doc_id>.md` —— "
+            "渲染产物，只由 `doc.build_document` 写；改稿走 `G.revise`、重画走 `G.refresh_markdown`；`fs.write` / `fs.edit`"
+            "直写一律受控拒（手写等于把行、内容 sha、断言与依赖表一起跳过）。③ **对应表三件** `out/package/MAPPING.json` / "
             "`MAPPING.md` / `mapping-appendix.tex` —— 只由 `doc.write_mapping` 渲染，md 与附录不许手写。④ **其余通用写口**"
             "（`table.create` / `table.update` / `table.delete`）不许造稿或改稿：`documents` 行只有 `doc.build_document` 一条正路。"
             "**没有「渲染脚本」这回事**：不建论文包、不核锚；写完调 `doc.paper_compile` 编 PDF，页数与退出码看回执"
-            "（MiKTeX 可能写完 PDF 却以 0xC0000409 退出 ⇒ 产物与退出码分两栏读）。",
+            "（MiKTeX 可能写完 PDF 却以 0xC0000409 退出 ⇒ 两栏分开读）。",
             "**论文只在成文阶段写**：题面没说「整理成论文 / 交付论文 / 稿件」时，你的产出是 `documents` 里的研究与进展手稿"
             "（`kind=\"note\"/\"survey\"`）与断言台账 —— **不要**去写 `out/package/main.tex`。成文阶段那些手稿是重建正文的"
             "原料（`doc:` 引用在正式论文里会被拒，成果按台账引用重建）。",
             # 2026-11-19（K11）：稿件台账按实例归属 —— 别人的稿不归我删、也不归我改。
             "**稿件行归写它的那一支笔**：`doc.build_document` 落下的每一行都带 `owner_task` / "
-            "`owner_instance`（写它那一趟 / 那个实例）。`table.list(\"documents\")` 默认只回你"
+            "`owner_instance`（写它那一趟/那个实例）。`table.list(\"documents\")` 默认只回你"
             "自己的稿；`table.delete` 删别人的稿会被受控拒（`row_not_yours`）——「这份稿算谁的」"
             "是台账上的事实（写口见上一条那张表）。",
             "**论文是写给同行的数学文本，不是研究报告；成文阶段按这份体例写正文，骨架顺序固定**：`Title` + `Author/Date` → "
@@ -481,7 +481,7 @@ SPEC = AgentSpec(
             # （虚构命题 / 把一份证明拆细）都已经被这一条下面那一段禁掉了。
             # 判据：tests/test_d40_paper_follows_the_b_registry_not_the_lean_split.py。
             "**第 3 节的合格线：台账登记的每条命题各占一个定理类环境，每个都带 `\\begin{proof}…\\end{proof}` 且分 (1)(2)(3) "
-            "步**（环境数量由 `statements` 里定理类的行定：**一条命题对一个环境，不凑数、不拆细**）：每一步写成「由 X 得 Y」，粒度 = 假设 → 推理链 → 结论，可被人逐行检查；**不许**用"
+            "步**（环境数量由台账定理类的行定：**一条命题对一个环境，不凑数、不拆细**）：每步写成「由 X 得 Y」，粒度 = 假设 → 推理链 → 结论，可逐行检查；**不许**用"
             "「由 `exp:NNNN` 可得」「见附录表 "
             "N」代替论证；平凡或已知的事实也要写成引理并给出处，不许用「众所周知」蒙过去；**证不了的写成 `Conjecture` 或 "
             "`Open problem` 并写明缺哪一步**；无 Lean 时**自然语言证明必须有**，但不许写「机器验证」"
@@ -503,7 +503,7 @@ SPEC = AgentSpec(
             "③ B 收录成功之后 **D 的向上汇报只带指针**（哪几条在台账里了、命题号/稿号/落点，**不夹带正文**）"
             "→ ④ **你从台账拿东西**（读 `statements` 行 / 依赖面 / 判词），再写进稿子。"
             "**G→B 这条边不存在**，你也**不需要、不能直接召唤 B**：收录由 D 那侧的交付触发；"
-            "**G→D 是一条真边**，**你只能召唤 C / D / H**（C 做关系推断、D 去补材料、H 判稿）；"
+            "**G→D 是一条真边**，**你只能召唤 C / D / H**（C 推理、D 补材料、H 判稿）；"
             "派活文字要够具体（否则 D 补回来的不是你缺的那一块）。",
             # 成文之前先派 C 拿依赖链：G 要成文时，对一个台账上已有成果，需要向 C 请求分析
             # 它的依赖链，从而 G 能保证成文时逻辑清晰、凭据完整。
@@ -548,15 +548,15 @@ SPEC = AgentSpec(
             # 标题由文档类印，证明的开头由 `\proofname` 印，附录的说明段由渲染器印。
             # 于是英文论文的 PDF 上会出现「摘要」「参考文献」「证明。」与整段中文说明。
             # 判据：tests/test_d45_d46_paper_language_and_appendix_width.py。
-            "**论文语言 = 正文语言，标题与页眉也是同一种语言**（业主 2026-10-24，D-45）：这批论文写英文，"
-            "那就**整份英文**：正文、`Abstract` / `References` / `Appendix` 这些**标题**、页眉里的节名、"
+            "**论文语言 = 正文语言，标题与页眉也是同一种语言**（业主 2026-10-24，D-45）：这批论文写英文 ⇒ "
+            "**整份英文**：正文、`Abstract` / `References` / `Appendix` 这些**标题**、页眉里的节名、"
             "定理与证明的抬头（`Theorem` / `Lemma` / `Proof.`）**全部同一种语言**；除文献条目里的原文书名，"
             "**正文与标题不出现中文**，全文 CJK 字符数为 0。**抬头是文档类印的，不是你在正文里写的**："
             "`\\documentclass{ctexart}` 的默认方案把 abstract/references/appendix/proof 四个抬头印成中文，"
-            "而源码里一个中文字都没有 —— 英文论文用 `\\documentclass[11pt]{article}`（配方里 `ctexart` 那一格"
+            "而源码里一个中文字都没有：英文论文用 `\\documentclass[11pt]{article}`（配方里 `ctexart` 那一格"
             "按论文语言替换），也**不许**自己写 `\\renewcommand{\\proofname}{证明}` 这类把抬头换成中文的重定义。"
-            "**附录那一段说明由渲染函数按论文语言生成**（`doc.write_mapping` 渲染出 `mapping-appendix.tex`）："
-            "不许手抄、不许混语言、不许手改 —— 手改的与 json 对不上（`mapping_paper_mismatch`）。",
+            "**附录说明由渲染函数按论文语言生成**（`doc.write_mapping` 出 `mapping-appendix.tex`）："
+            "不许手抄、混语言、手改 —— 手改的与 json 对不上（`mapping_paper_mismatch`）。",
             # 上面几条只写到「写什么」与「抬头用哪种语言」，没写「长串进正文能不能断」——
             # 于是正文把 `out/experiments/…`、`code/…`、64 位 sha256 整串排进 typewriter，
             # 日志里出现多条 Overfull。判据：tests/test_d47_long_paths_break_in_the_body.py。
@@ -583,8 +583,8 @@ SPEC = AgentSpec(
             # 真机 paper-rewrite-4 的现场是"从 literature 表里挑了 3 条"，与正文真正用到谁无关。
             # 参考文献的来源因此钉成读数：证明链的 `literature_citations`。
             "**参考文献与数值证据都从证明链读数取**：C 的 `proof_chain` 报告里 "
-            "`literature_citations`（文献：`cited_by` 是谁引的、`via` 从哪走过去）与 "
-            "`dependency_provenance`（`experiments` 数值证据 / `definitions` / `propositions`，逐条同样带 "
+            "`literature_citations`（`cited_by` 是谁引的、`via` 从哪走过去）与 "
+            "`dependency_provenance`（`experiments` / `definitions` / `propositions`，同带 "
             "`cited_by` / `via`）—— 只把 `cited_by` 非空的写进 `\\bibitem`，按 `via` 在正文放 `\\cite`；"
             "数值证据还要在 mapping 行填 `numeric_evidence`。不要从 `literature` 表里挑。`checked=false` ⇒ "
             "没查成，先让 C 重出；`rows=[]` ⇒ 结果章节确实不引文献，正文只留背景引用并写明原因。",
@@ -592,8 +592,8 @@ SPEC = AgentSpec(
             '断言里引 `stmt:XXXX` 指不到行就是悬空引用。',
             # 「同一份证据不能当第二份用」已由判据接手：
             # 判据：tests/test_g_evidence_obligations.py::test_the_same_experiment_cannot_support_two_claims
-            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行（`documents`——H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 附录三份并补 `\\input{mapping-appendix}`；md 与附录不许手写），再调 `doc.proof_manuscripts_table` 出附录「Proof manuscripts」表（正文只留 `\\input{proof-manuscripts}`，第三列完整相对路径，每行都要对上台账）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file）；正文与表都不许有孤儿；多证明每条一行；`file` 有两种落点，都对：理论定理写论文包内的相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常 —— 按「必须在包里」核会误判） —— 它的证明栏就是那份程序" + LEAN_FILE_ROW +
-             "**数值实验定理那一行还要索引四格**（D-34：D 的报告是目录，B 顺索引取正文）—— 四格的名字与定义见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）。**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。"),
+            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行（H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 附录三份并补 `\\input{mapping-appendix}`；md 与附录不许手写），再调 `doc.proof_manuscripts_table` 出附录「Proof manuscripts」表（正文只留 `\\input{proof-manuscripts}`，第三列完整相对路径，每行都要对上台账）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file），正文与表都不许有孤儿，多证明每条一行；`file` 有两种落点都对：理论定理写包内相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常 —— 按「必须在包里」核会误判），它的证明栏就是那份程序" + LEAN_FILE_ROW +
+             "**数值实验定理那一行还要索引四格**（D-34：B 顺索引取正文）—— 四格见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）；**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。**成稿要交代内部依赖**：本稿引的每条自家命题/概念先 `doc.register_dependency` 登记到本稿（`used_by=\"doc:<doc_id>\"`、`closed` 核到已入库来源）；不引就写「本稿无内部依赖」。"),
             # 「如果数据位置都知道，要给 G 开发辅助工具直接拿到」：这一条把「哪几格怎么拿」
             # 从"读台账自己拼"改成"先调工具"：工具只读、判据只有一处
             # （`papermapping.mapping_cells` → `numericproof.proof_channel` / `formal_slot`、

@@ -66,10 +66,13 @@ if TYPE_CHECKING:  # pragma: no cover - 仅供类型检查；运行期不导入�
 #: `_callable_for` 共用的 `_role_surface`）读的是装配层那张 `SIDE_EFFECTS_WRITE`，不是本元组。所以往这里
 #: 加取值时必须同时决定它落在 `SIDE_EFFECTS_WRITE`（会被剥离）还是 `_NON_WRITE_EFFECTS`（不会）：这条二分
 #: 由 `tools/__init__.py` 的 `_check_write_levels_are_registered()` 在导入期断言。
-SIDE_EFFECTS = ("none", "read", "write_local")
+#: `write_own`（2026-12-11，p374）：只写自己的产出（`analysis_reports` 一类）。
+#: 它**不在** `SIDE_EFFECTS_WRITE` 里 —— 只读角色的剥离判据读的是那一栏，所以
+#: 这一档不会把 C 的 `own.*` 剥掉；它在 `_NON_WRITE_EFFECTS` 里与那一栏一起二分。
+SIDE_EFFECTS = ("none", "read", "write_own", "write_local")
 
 #: 第一根轴：能不能改我们拥有的东西（数据表 / 工作区）。
-EFFECT = ("none", "read", "write_local")
+EFFECT = ("none", "read", "write_own", "write_local")
 
 #: 上面两份字面量是同一个轴的两个名字，这里在导入期钉住它们不许分叉。
 #: 为什么需要这条断言（而不是靠"它们现在相等"）：`ToolSpec.__post_init__` 用 `SIDE_EFFECTS` 挡非法

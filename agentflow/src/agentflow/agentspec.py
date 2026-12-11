@@ -214,12 +214,18 @@ def builtin_registry() -> AgentRegistry:
 #: 它要能被 `verify`、能被 CLI 单独读，而不该拖上整个工具层。两处字面量由
 #: :func:`assert_capabilities` 交叉断言（`assert set(SIDE_EFFECTS) == set(TOOL_SIDE_EFFECTS)`），
 #: 于是"两套说法"不可能悄悄分叉。
-SIDE_EFFECTS: tuple[str, ...] = ("none", "read", "write_local")
+#:
+#: `write_own`（2026-12-11，p374）：只写**自己的产出**（`analysis_reports` 一类），
+#: 不写知识表、不改别人的东西。它与 `write_local` 的区别不是"写多少"，而是
+#: "写谁的东西" —— 只读角色的工具面判据问的正是后者，所以它**不进**
+#: `tools.SIDE_EFFECTS_WRITE`（那一栏仍只有 `write_local`）：C 的面不因这一档被剥。
+#: 顺序是危险度次序，`write_own` 在 `write_local` 之前（写自己的产出 ⊂ 写本地数据）。
+SIDE_EFFECTS: tuple[str, ...] = ("none", "read", "write_own", "write_local")
 
 
 #: 第一根轴（改不改我们拥有的东西）的取值。与 `tools.base.EFFECT` 逐字一致，
 #: 同样由 :func:`assert_capabilities` 交叉断言 —— 不发明第二套机制。
-EFFECT: tuple[str, ...] = ("none", "read", "write_local")
+EFFECT: tuple[str, ...] = ("none", "read", "write_own", "write_local")
 
 
 #: 第二根轴（能不能触到我们不拥有的东西）的取值。与 `tools.base.EXTERNAL` 逐字一致。

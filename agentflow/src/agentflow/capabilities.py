@@ -72,9 +72,12 @@ assert set(EFFECT) == set(SIDE_EFFECTS), (
 
 #: 保守判据：哪些副作用等级算"会碰数据"。
 #: `unknown` 也算 —— 宁可少并发，不可让一个不确定的东西和别的任务并行改数据。
+#: `write_own`（2026-12-11，p374）也算：它只写自己的产出，但**确实写盘**
+#: （`analysis_reports` 一类），并发轴要按"会碰数据"处理；它不进取值那一栏的
+#: 写集（`tools.SIDE_EFFECTS_WRITE` 仍只有 `write_local`），那是权限轴，两件事。
 #: `network` 曾在表里（它把出网与起进程压成一档）；B3 收官删掉那个取值之后，
 #: 它在这里也没有对象了。
-_WRITE_LIKE = ("write_local", UNKNOWN_SIDE_EFFECT)
+_WRITE_LIKE = ("write_own", "write_local", UNKNOWN_SIDE_EFFECT)
 
 
 
