@@ -740,3 +740,104 @@ table.err-matrix td:last-child {
   border-left: 2px solid var(--dsw-alias-border-l2);
 }
 
+/* 义务表：默认列里没有幂等键（机器键），省下来的宽度给「说明」。
+ *
+ * 为什么宽度钉在「说明」：其它列都是短读数（族 / 项状态 / 短号），唯一会折行的是
+ * 说明。table-layout 保持 auto（浏览器按内容分配），这里只给说明列一个占比与
+ * 最小宽度，剩下的列自然收紧 —— 不再被一条「族@号@sha256」撑开。 */
+table.grid th.col-note {
+  width: 44%;
+}
+
+table.grid td.col-note {
+  min-width: 260px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+/* 点开一行：整行可点（键盘也能开），展开的明细跟在这一行下面。 */
+table.grid tr.row-openable {
+  cursor: pointer;
+}
+
+table.grid tr.row-openable:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+table.grid tr.row-openable:focus-visible {
+  outline: 2px solid var(--dsw-alias-border-l2);
+  outline-offset: -2px;
+}
+
+table.grid tr.grid-detail-row td.grid-detail {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--dsw-alias-bg-layer-2);
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+}
+
+/* 长正文：默认前 N 字 + 原生展开（summary 就是那个「展开全文」按钮）。 */
+.cell-clip > summary {
+  cursor: pointer;
+  list-style: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cell-clip > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cell-clip > summary::after {
+  content: "▸";
+  margin-left: 4px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.cell-clip[open] > summary::after {
+  content: "▾";
+}
+
+.cell-clip .clip-more {
+  margin-left: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--fs-1);
+}
+
+.cell-clip .clip-full {
+  display: block;
+  margin-top: var(--sp-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 明细：一行一条「标签 + 值 +（可复制的给个按钮）」。 */
+.detail-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.detail-line {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.detail-label {
+  min-width: 132px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--fs-1);
+}
+
+.detail-value {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.btn-copy {
+  padding: 1px 8px;
+  font-size: var(--fs-1);
+}
+

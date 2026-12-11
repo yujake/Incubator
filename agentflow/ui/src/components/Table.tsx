@@ -5,6 +5,14 @@
  * 三态纪律在单元格上也成立：`null` / `undefined` / 空串一律渲染成 `unknown`
  * （不是 `0`、不是空、不是 `false`）。"这一格没读到"与"这一格是零"在读数上
  * 必须分得开 —— 后端把读不到的东西写成 `None`，前端不许在最后一跳把它折平。
+ *
+ * 两件事在这一层：
+ *
+ * 1. `clip`：长正文（例如义务的「说明」）默认只显示前 N 字，`<details>` 展开全文。
+ *    展开是浏览器原生的披露控件，不引入受控状态；机器键那类"默认不许出现"的东西
+ *    不靠它藏 —— 那种走 `detail`（点开一行才渲染，默认视图里连文字都没有）。
+ * 2. `detail` + `expandedKey`：点开一行时在下面追加一行明细。展开状态由调用方
+ *    （`PagedTable`）持有，本组件保持纯函数，判据才能在 node 里直接渲染并取样文本。
  */
 import type { ComponentChildren } from "preact";
 
@@ -13,13 +21,27 @@ export interface Column<T> {
   title: string;
   /** 自定义单元格（不给就按 `cell()` 的通用读法渲染）。 */
   render?: (row: T) => ComponentChildren;
+  /** 这一列不加粗展示（机器号、实例码、题名里的标识符）。 */
+  mono?: boolean;
+  /** 这一列额外挂的 class（列宽 / 换行策略在 `theme/app.css` 里定）。 */
+  className?: string;
+  /** 长正文默认只显示这么多字符（剩下的由「展开全文」给出）。 */
+  clip?: number;
 }
 
 export interface TableProps<T> {
   rows: T[];
   columns: Array<Column<T>>;
-  /** 空态那句话（必须是"读到了，里面是 0 行"，不是"没查成"）。 */
+  /** 空态那句话（必须是"读到了、里面是 0 行"，不是"没查成"）。 */
   empty: string;
+  /** 一行的稳定键（点开明细时用来记住哪一行开着）。 */
+  rowKey?: (row: T) => string;
+  /** 点开一行之后追加的那一行明细（不给 ⇒ 这一行不可点开）。 */
+  detail?: (row: T) => ComponentChildren;
+  /** 当前展开的那一行的键（由调用方持有；默认视图里不给 = 全部收起）。 */
+  expandedKey?: string | null;
+  /** 点一行 / 键盘回车时切换展开。 */
+  onToggleRow?: (key: string) => void;
 }
 
 /** 一个单元格的通用读法：读不到 ⇒ `unknown`（三态，不折成 0 / 空 / false）。 */
@@ -99,29 +121,100 @@ export function IdentityCell(props: { tri: string; word: string }) {
   );
 }
 
+/** 长正文：默认前 N 字 + 原生的「展开全文」（点击不会连带展开行明细）。 */
+function ClipCell(props: { text: string; limit: number }) {
+  return (
+    <details
+      class="cell-clip"
+      data-detail-clip={String(props.limit)}
+      data-detail-shown={String(props.limit)}
+      data-detail-total={String(props.text.length)}
+      onClick={(ev) => {
+        ev.stopPropagation();
+      }}
+    >
+      <summary>
+        {props.text.slice(0, props.limit)}…
+        <span class="clip-more">展开全文</span>
+      </summary>
+      <span class="clip-full">{props.text}</span>
+    </details>
+  );
+}
+
+function ColumnCell<T>(props: { row: T; column: Column<T> }) {
+  const col = props.column;
+  const raw = col.render === undefined ? cell(props.row[col.key]) : col.render(props.row);
+  let body: ComponentChildren = raw;
+  if (col.clip !== undefined && typeof raw === "string" && raw.length > col.clip) {
+    body = <ClipCell text={raw} limit={col.clip} />;
+  } else if (col.mono && typeof raw === "string") {
+    body = <span class="mono">{raw}</span>;
+  }
+  return (
+    <td key={String(col.key)} data-col={String(col.key)} class={col.className}>
+      {body}
+    </td>
+  );
+}
+
 export function Table<T>(props: TableProps<T>) {
   if (props.rows.length === 0) {
     return <div class="empty">{props.empty}</div>;
   }
+  const keyOf = (row: T, index: number): string => (
+    props.rowKey === undefined ? String(index) : props.rowKey(row)
+  );
   return (
     <table class="grid">
       <thead>
         <tr>
           {props.columns.map((col) => (
-            <th key={String(col.key)}>{col.title}</th>
+            <th key={String(col.key)} data-col={String(col.key)} class={col.className}>
+              {col.title}
+            </th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {props.rows.map((row, i) => (
-          <tr key={i}>
-            {props.columns.map((col) => (
-              <td key={String(col.key)}>
-                {col.render === undefined ? cell(row[col.key]) : col.render(row)}
-              </td>
-            ))}
-          </tr>
-        ))}
+        {props.rows.map((row, i) => {
+          const rowId = keyOf(row, i);
+          const open = props.detail !== undefined && props.expandedKey === rowId;
+          const clickable = props.detail !== undefined && props.onToggleRow !== undefined;
+          const toggle = (): void => {
+            if (clickable) {
+              props.onToggleRow?.(rowId);
+            }
+          };
+          return [
+            <tr
+              key={`${rowId}:row`}
+              data-row-key={rowId}
+              data-expanded={open ? "true" : "false"}
+              class={clickable ? "row-openable" : undefined}
+              tabIndex={clickable ? 0 : undefined}
+              aria-expanded={clickable ? open : undefined}
+              onClick={clickable ? toggle : undefined}
+              onKeyDown={clickable ? (ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  toggle();
+                }
+              } : undefined}
+            >
+              {props.columns.map((col) => (
+                <ColumnCell row={row} column={col} />
+              ))}
+            </tr>,
+            open ? (
+              <tr key={`${rowId}:detail`} class="grid-detail-row" data-detail-row={rowId}>
+                <td colSpan={props.columns.length} class="grid-detail">
+                  {props.detail?.(row)}
+                </td>
+              </tr>
+            ) : null,
+          ];
+        })}
       </tbody>
     </table>
   );

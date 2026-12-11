@@ -16,9 +16,11 @@
  * 6. 任务产物 `tasks`（`out/tasks/t-*.json` 与 `tasks` 台账行对应）；
  * 7. 文献库 `library` —— 读 `GET /api/literature`
  *    （`api.getLibrary()` → `LibraryView`）：只算「正式入库」的那一档，每条带
- *    题名 / 作者 / DOI 或去重键 / 命中校验 / 认领与挖掘尝试 / 下载落地（与盘上的
+ *    题名 / 作者 / DOI / 命中校验 / 认领与挖掘尝试 / 下载落地（与盘上的
  *    文件核过：在 / 不在 / 读不到）/ 被哪条命题、哪一份证明（`#pN`）用过。三种空态
  *    分三档显示：这条端点读不到、台账里 0 条、台账读不到 —— 它们不许被画成同一个样子；
+ *    去重键是机器键（`title:<规范化题名>|<年>` 可以很长），默认不上屏，只在点开
+ *    这一行的明细里给（与义务表的幂等键同一口径）；
  * 8. 台账对账 `ledger_verify`（台账钉住的那一份 vs 盘上现在这一份）；
  * 9. 实验产物的落点 `experiment_spots` 与 `code_exp` —— 第九张是它：
  *    `code/exp/` 下的脚本与 `out/experiments/<号>/{design,exhaustion}.md`；
@@ -48,6 +50,7 @@ import { api } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Consistency } from "../components/Consistency";
+import { CopyButton } from "../components/CopyButton";
 import { PagedTable } from "../components/PagedTable";
 import { blank, cell, IdentityCell, plain } from "../components/Table";
 import { formatUsd } from "../components/Money";
@@ -365,6 +368,18 @@ function libraryBody(view: LibraryView | null, problem: string): ComponentChildr
       <PagedTable
         rows={data.works}
         empty="没有入库文献。"
+        rowKey={(w) => w.lit_id}
+        detail={(w) => (
+          <div class="detail-lines" data-detail-for={w.lit_id}>
+            <div class="detail-line" data-detail-line="去重键（排障用）">
+              <span class="detail-label">去重键（排障用）</span>
+              <span class="mono detail-value">
+                {w.dedup_key === "" ? "—（这一行没有去重键）" : w.dedup_key}
+              </span>
+              {w.dedup_key === "" ? null : <CopyButton text={w.dedup_key} label="去重键" />}
+            </div>
+          </div>
+        )}
         columns={[
           { key: "lit_id", title: "编号" },
           { key: "title", title: "题名", render: (w) => clip(w.title) },
@@ -375,11 +390,11 @@ function libraryBody(view: LibraryView | null, problem: string): ComponentChildr
           },
           {
             key: "doi",
-            title: "DOI / 去重键",
+            title: "DOI",
             render: (w) => {
-              const key =
-                w.doi !== "" ? w.doi : w.dedup_key !== "" ? `去重键 ${w.dedup_key}` : "unknown";
-              return w.pages === "" ? key : `${key} · pp. ${w.pages}`;
+              // 去重键是机器键：默认不上屏（它在点开这一行的明细里），DOI 没有就直说。
+              const doi = w.doi !== "" ? w.doi : "—（没有 DOI）";
+              return w.pages === "" ? doi : `${doi} · pp. ${w.pages}`;
             },
           },
           { key: "matched", title: "命中校验", render: (w) => cell(w.matched) },

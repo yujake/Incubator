@@ -11,7 +11,11 @@
  *
  * 三态不变：空表仍然走 `empty` 那句话（"读到了、里面是 0 行"）；搜索没有命中
  * 与"表里没有行"是两句话，不许折成一句（前者是用户输入的结果，后者是读数）。
+ *
+ * 展开状态在这一层：点开一行看明细（`detail`）只在用户点过之后才渲染 —— 默认
+ * 视图里那一段 DOM 根本不存在，所以机器键之类"默认不许出现"的文本不会漏出去。
  */
+import type { ComponentChildren } from "preact";
 import { useMemo, useState } from "preact/hooks";
 
 import { Table } from "./Table";
@@ -29,6 +33,10 @@ export interface PagedTableProps<T> {
   pageSize?: number;
   /** 搜索框的提示词（缺省按行数自动写）。 */
   searchPlaceholder?: string;
+  /** 一行的稳定键（点开明细时用来记住哪一行开着）。 */
+  rowKey?: (row: T) => string;
+  /** 点开一行之后追加的那一行明细（不给 ⇒ 这一行不可点开）。 */
+  detail?: (row: T) => ComponentChildren;
 }
 
 /** 一行在搜索里参与匹配的文本：只取这一行在表格里真的会显示的那几列。 */
@@ -49,6 +57,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
   const size = props.pageSize === undefined ? DEFAULT_PAGE_SIZE : props.pageSize;
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const needPager = props.rows.length > size;
   const word = query.trim().toLowerCase();
   const filtered = useMemo(() => {
@@ -57,8 +66,15 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
     }
     return props.rows.filter((row) => searchBlob(row, props.columns).includes(word));
   }, [props.rows, props.columns, word, needPager]);
+  const toggleRow = (key: string): void => {
+    setExpandedKey((current) => (current === key ? null : key));
+  };
   if (!needPager) {
-    return <Table rows={props.rows} columns={props.columns} empty={props.empty} />;
+    return (
+      <Table rows={props.rows} columns={props.columns} empty={props.empty}
+        rowKey={props.rowKey} detail={props.detail}
+        expandedKey={expandedKey} onToggleRow={toggleRow} />
+    );
   }
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages - 1);
@@ -82,6 +98,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
             onInput={(ev) => {
               setQuery(ev.currentTarget.value);
               setPage(0);
+              setExpandedKey(null);
             }}
           />
         </label>
@@ -99,6 +116,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
           disabled={current <= 0}
           onClick={() => {
             setPage(Math.max(0, current - 1));
+            setExpandedKey(null);
           }}
         >
           上一页
@@ -109,6 +127,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
           disabled={current >= pages - 1}
           onClick={() => {
             setPage(Math.min(pages - 1, current + 1));
+            setExpandedKey(null);
           }}
         >
           下一页
@@ -119,7 +138,15 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
           没有匹配的行（搜索词：{query}）—— 这是搜索结果，不是"表里没有行"。
         </div>
       ) : (
-        <Table rows={shown} columns={props.columns} empty={props.empty} />
+        <Table
+          rows={shown}
+          columns={props.columns}
+          empty={props.empty}
+          rowKey={props.rowKey}
+          detail={props.detail}
+          expandedKey={expandedKey}
+          onToggleRow={toggleRow}
+        />
       )}
     </div>
   );

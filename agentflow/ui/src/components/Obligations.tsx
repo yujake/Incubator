@@ -2,11 +2,11 @@
  * 板上的义务（`GET /api/obligations`，2026-11-19 的 ⑥）。
  *
  * 族名从 payload 的 `families[]` 现取（今天四族：b-register / v-resubmit / b-awake /
- * d-handoff —— 真身在 `obligations` 的四个前缀常量），**不写死**：产品侧加一族时
+ * d-handoff —— 真身在 `obligations` 的四个前缀常量），不写死：产品侧加一族时
  * 这一页的标题与计数跟着 payload 走，不会再把族数写死。标题与空态的真身在
  * `obligationsState.ts`（纯函数，可由判据直接喂人造数组）。
  *
- * 名册的收件箱按 `parent_task_id`（父台账号）分，而一条板项可以只带**收件实例**
+ * 名册的收件箱按 `parent_task_id`（父台账号）分，而一条板项可以只带收件实例
  * （板项行的 `instance` 列）—— 父为空的项不挂在任何人的收件箱上，页面上就看不见它。
  * 这一块把两条轴分开摆：
  *
@@ -16,9 +16,14 @@
  *
  * 两轴都空 ⇒ `addressed="unowned"`：这不是"没有义务"，是"这条义务没人收"。
  * 只读：销号只发生在 conductor 的写路径上，网页不提供销号按钮。
+ *
+ * 默认列里没有幂等键（`key`）：那一串 `族@号@sha256` 只在排障时有用，默认占一整列
+ * 会把表格撑宽、挤掉「说明」。它在点开一行的明细里（`ObligationDetail`），带复制。
  */
 import { api } from "../api";
+import { obligationColumns } from "../obligationsView";
 import { Card } from "./Card";
+import { ObligationDetail } from "./ObligationDetail";
 import { PagedTable } from "./PagedTable";
 import { cell } from "./Table";
 import { TriState, isUnreadable } from "./TriState";
@@ -63,36 +68,20 @@ export function ObligationsPanel() {
           <PagedTable
             rows={ob.rows}
             empty={emptyWord(ob.families)}
-            columns={[
-              { key: "family", title: "族" },
-              { key: "key", title: "幂等键", render: (r) => <span class="mono">{r.key}</span> },
-              {
-                key: "recipient_instance",
-                title: "收件实例",
-                render: (r) => (
-                  <span class="mono">{r.recipient_instance === "" ? "—（角色地址）" : r.recipient_instance}</span>
-                ),
-              },
-              {
-                key: "parent_task_id",
-                title: "父台账号",
-                render: (r) => (
-                  <span class="mono">{r.parent_task_id === "" ? "—（没有父）" : r.parent_task_id}</span>
-                ),
-              },
-              { key: "item_state", title: "项状态" },
-              { key: "item_close", title: "收口", render: (r) => (r.item_close === "" ? "—" : r.item_close) },
-              {
-                key: "wake_task_id",
-                title: "叫醒行",
-                render: (r) => (
-                  <span class="mono">{r.wake_task_id === "" ? "—（没叫醒过）" : r.wake_task_id}</span>
-                ),
-              },
-              { key: "addressed", title: "投给谁" },
-              { key: "detail", title: "说明", render: (r) => (r.detail === "" ? "—" : r.detail) },
-            ]}
+            rowKey={(r) => r.task_id}
+            detail={(r) => <ObligationDetail row={r} />}
+            columns={obligationColumns()}
           />
+          <div class="readings tri-reason" data-obligation-axes="instance,parent">
+            收件实例看 <span class="mono">recipient_instance</span>（板项行的 instance 列）；
+            父台账号看 <span class="mono">parent_task_id</span>（名册收件箱那一轴）。
+            投给谁 = <span class="mono">addressed</span> 的 instance / parent / unowned /
+            unknown（不折成一句）；收件实例与父台账号都空才是没人收（unowned），改前开的项
+            判不了记 unknown。
+          </div>
+          <div class="readings tri-reason" data-detail-machine-key="hidden-by-default">
+            机器键（幂等键）默认不显示：点开一行，在明细里读「幂等键（排障用）」并复制。
+          </div>
         </>
       )}
     </Card>
