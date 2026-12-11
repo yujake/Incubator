@@ -1064,7 +1064,7 @@ def _signs_reconcile(signs: Mapping[str, Any], sign_files: Any,
                   "why": one["why"]} for one in checks if not one["ok"]]
     why = "；".join(f"{one['code']}: {one['why']}" for one in conflicts)
     if not conflicts and checks:
-        why = "四个签数没有对不上的地方"
+        why = "各签数之间没有对不上的地方"
     elif not checks:
         why = scope_why or "四个签数一个都没读到 ⇒ 没查成"
     return {
