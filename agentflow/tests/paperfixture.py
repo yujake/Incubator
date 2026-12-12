@@ -18,6 +18,7 @@ import contextlib
 import os
 import pathlib
 import sys
+import time
 from collections.abc import Iterator
 
 from agentflow import papercompile as PC
@@ -35,6 +36,36 @@ _FAKE_ENGINE_PY = (
     "sys.stderr.write({stderr!r})\n"
     "sys.exit({exit_code})\n"
 )
+
+
+#: 写可执行脚本时的忙等上限（秒）。Windows 上刚被执行过的 `.cmd` 会被扫描器
+#: 短暂占住（2026-12-13 全量唯一一条红就落在这里）；窗口过了还写不进才抛。
+_SCRIPT_WRITE_DEADLINE_SEC = 2.0
+
+
+def _write_engine_script(path: pathlib.Path, text: str) -> None:
+    """写假引擎脚本；内容与盘上逐字相同就不重写。
+
+    2026-12-13 全量 `failed=7` 里那条 ③b 负控红在 `fake_engine` 的 `write_text`
+    上：判据连着 `_seal` 两次，第二次要重写刚被执行完的同一个 `fake_latex.cmd`，
+    Windows 上撞上占用窗口 ⇒ `PermissionError`。脚本内容与 `fake_engine` 的参数
+    无关（参数全写进 `_fake_engine_body.py`）⇒ 相同内容跳过重写；真要改写就在窗口内
+    忙等到写进去。判据意图一格未动：引擎照造、内容照旧。
+    """
+    try:
+        with path.open("r", encoding="ascii", newline="") as fh:
+            if fh.read() == text:
+                return
+    except OSError:
+        pass
+    deadline = time.perf_counter() + _SCRIPT_WRITE_DEADLINE_SEC
+    while True:
+        try:
+            path.write_text(text, encoding="ascii", newline="")
+            return
+        except PermissionError:
+            if time.perf_counter() >= deadline:
+                raise
 
 
 def fake_engine(dirpath: str | pathlib.Path, *, exit_code: int = 0, writes_pdf: bool = True,
@@ -55,8 +86,7 @@ def fake_engine(dirpath: str | pathlib.Path, *, exit_code: int = 0, writes_pdf: 
     py.write_text(body, encoding="utf-8", newline="\n")
     if os.name == "nt":
         script = d / "fake_latex.cmd"
-        script.write_text(f'@echo off\r\n"{sys.executable}" "{py}"\r\n',
-                          encoding="ascii", newline="")
+        _write_engine_script(script, f'@echo off\r\n"{sys.executable}" "{py}"\r\n')
     else:
         script = d / "fake_latex.sh"
         script.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{py}"\n',
