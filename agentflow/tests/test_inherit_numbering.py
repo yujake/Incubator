@@ -164,6 +164,25 @@ def _snap(root: pathlib.Path) -> dict[str, str]:
             for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+#: 目标工作区里唯一允许"同源第二趟之后字节变了"的那一份东西：表锁埋点流水。
+#:
+#: 为什么它是例外（2026-12-12，`locktrace` 落地之后的读数）：
+#:
+#:   * 它是 append-only 的诊断流水，不是被继承的状态 —— 落点在 `data/.locks/`（锁文件
+#:     本来也住那里，`wellformed/naming` 把这个目录整条当管道），与 `data/*.json` 那
+#:     几张表、`manuscripts/` 那几份稿不是同一类东西；
+#:   * 它按「值得看才落一行」的口径写盘：等锁 >= 5ms 或持锁 >= 50ms 才留一条。第二趟
+#:     继承要拿 `experiments` / `relations` / `literature` 三把锁去比对整份盘，实测持锁
+#:     51.9 / 53.1 / 59.6ms ⇒ 正好越过 50ms 那条线，于是多三行 release 记录；
+#:   * 把它当成"继承写了东西"会指错方向：这一趟 `allocated` 两张都是空、`written.files`
+#:     是 0、`counters` 与每张表的行数都没动（下面那几条断言仍然全在，一条没放宽）；
+#:   * 反过来把阈值抬高来让它不写，会让这条判据变成"看这一趟跑多快"的运气题。
+#:
+#: 所以这里只放行这一个路径，且仍逐条比对：除它以外任何一个字节变了都算红（下面那条
+#: 断言把"变了哪些"整份列出来）。
+_LOCK_TRACE_REL = "data/.locks/locktrace.jsonl"
+
+
 def _append_rows(root: pathlib.Path, table: str, extra: list[dict]) -> None:
     """往小源的某张表追加行（同源第二趟：源里新增实体，不是换一个源）。"""
     path = root / "data" / f"{table}.json"
@@ -333,7 +352,11 @@ def test_b_same_source_second_time_allocates_nothing(tmp_path):
     assert counters_before == counters_after
     assert {table: len(_row_ids(target, table)) for table in REN.ID_TABLES} == rows_before
     after = _snap(target)
-    assert before == after, [key for key in before if before[key] != after.get(key)]
+    changed = sorted(key for key in (set(before) | set(after))
+                     if before.get(key) != after.get(key))
+    # 逐字节比对照旧，只多一个例外（锁埋点流水，理由见 `_LOCK_TRACE_REL` 的注释）：
+    # 除它以外改名 / 多一份 / 少一份 / 内容变了都算红，且把整份清单列出来。
+    assert [key for key in changed if key != _LOCK_TRACE_REL] == [], changed
 
 
 # --------------------------------------- b2：同源第二趟（源里新增实体）⇒ 接着发号
@@ -715,8 +738,17 @@ def test_g_no_max_plus_one_anywhere_in_the_inherit_path():
 # ---------------------------------------------------------------- h：逐字节可复现
 
 
-def test_h_two_fresh_runs_are_byte_identical(tmp_path):
-    """h 同一份源、两个空目标 ⇒ 结果逐字节相同（继承不写时间戳类字段）。"""
+def test_h_two_fresh_runs_are_byte_identical(tmp_path, monkeypatch):
+    """h 同一份源、两个空目标 ⇒ 结果逐字节相同（时钟钉住之后）。
+
+    2026-12-12 业主裁定给继承来的签加了 `inherit_origin.at`（继承时刻）：它是墙钟
+    读数，两次独立继承本来就该不同。所以这一条按 R5 的做法把时钟钉住，其余每一个
+    字节仍然逐字节相同 —— 判据没有被放宽成"大概一样"。反真空照旧：少拷一份稿 ⇒
+    快照当场不等。
+    """
+    from agentflow import schema as S
+
+    monkeypatch.setattr(S, "now_iso", lambda: "2026-12-12T00:00:00+08:00")
     source = _mini_source(tmp_path / "src")
     left, right = tmp_path / "left", tmp_path / "right"
     assert INH.inherit_workspace(source, left)["checked"]
