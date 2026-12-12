@@ -1086,6 +1086,12 @@ RETIRED_COMMANDS: dict[str, str] = {
         "走 `--fix-inherited-signers`：按 `data/inherit-ledger.json` 把签者格改写成"
         "`source-workspace:<源名>`（原签者进 `inherit_origin`；签的正文 sha 不动），"
         "同样缺省 dry-run、`--apply` 才写。"
+        "继承进来的工作区里那四族存量各有一条：撤销没落库的 8 行走 "
+        "`--void-experiments --ids …`（理由码与那句为什么逐字取自源会话）；"
+        "voided 行缺 `voided_by_task` 走 `--backfill-voided-by-task`（继承链上唯一"
+        "候选才写）；同一引理登记两遍走 `--mark-duplicate`（只改 status / "
+        "quote_reason 两格）；`for_question_id` 指向没继承进来的表走 "
+        "`--fix-dangling-question-ref`（只清悬空那一格）。"
     ),
     "demo": (
         "离线演示已彻底移除，不只是命令行这一层（2026-11-22 业主裁定 DEMORETIRE）："
@@ -1192,6 +1198,10 @@ def _repair_dispatch(args) -> int:
         "signers": bool(getattr(args, "fix_inherited_signers", False)),
         "grades": bool(getattr(args, "backfill_grades", False)),
         "owners": bool(getattr(args, "fix_experiment_owner_codes", False)),
+        "voidexp": bool(getattr(args, "void_experiments", False)),
+        "backfill": bool(getattr(args, "backfill_voided_by_task", False)),
+        "dup": bool(getattr(args, "mark_duplicate", False)),
+        "dangling": bool(getattr(args, "fix_dangling_question_ref", False)),
     }
     labels = {
         "cells": "`--fix-proof-text` / `--fix-manuscript-id`",
@@ -1201,6 +1211,10 @@ def _repair_dispatch(args) -> int:
         "signers": "`--fix-inherited-signers`",
         "grades": "`--backfill-grades`",
         "owners": "`--fix-experiment-owner-codes`",
+        "voidexp": "`--void-experiments`",
+        "backfill": "`--backfill-voided-by-task`",
+        "dup": "`--mark-duplicate`",
+        "dangling": "`--fix-dangling-question-ref`",
     }
     chosen = [name for name, on in families.items() if on]
     if len(chosen) > 1:
@@ -1213,13 +1227,26 @@ def _repair_dispatch(args) -> int:
               "（一个字节都不写）；同时给会让「到底写了没有」读不出来。",
               file=sys.stderr)
         return 2
-    if str(getattr(args, "from_workspace", "") or "").strip() and not families["hist"]:
-        print("[用法错误] `--from` 只与 `--fix-proof-history` 连用：别的子动作不读源工作区，"
+    if str(getattr(args, "from_workspace", "") or "").strip() and not (
+            families["hist"] or families["voidexp"] or families["backfill"]):
+        print("[用法错误] `--from` 只与 `--fix-proof-history` / `--void-experiments` / "
+              "`--backfill-voided-by-task` 连用：别的子动作不读源工作区，"
               "静默忽略会让「我点名的源」看起来被用了。", file=sys.stderr)
         return 2
     if str(getattr(args, "stmt", "") or "").strip() and not families["claimed"]:
         print("[用法错误] `--stmt` 只与 `--fix-claimed-ledger` 连用：别的子动作不按命题号"
               "筛组，静默忽略会让「我点名的号」看起来被用了。", file=sys.stderr)
+        return 2
+    if str(getattr(args, "ids", "") or "").strip() and not families["voidexp"]:
+        print("[用法错误] `--ids` 只与 `--void-experiments` 连用：别的子动作不按实验号"
+              "点名，静默忽略会让「我点名的号」看起来被用了。", file=sys.stderr)
+        return 2
+    if (str(getattr(args, "keep", "") or "").strip()
+            or str(getattr(args, "mark", "") or "").strip()
+            or str(getattr(args, "reason", "") or "").strip()) and not families["dup"]:
+        print("[用法错误] `--keep` / `--mark` / `--reason` 只与 `--mark-duplicate` 连用："
+              "别的子动作不标重复，静默忽略会让「我点名的那一对」看起来被用了。",
+              file=sys.stderr)
         return 2
     if families["hist"]:
         return cmd_repair_proof_history(args)
@@ -1231,6 +1258,14 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_inherited_signers(args)
     if families["owners"]:
         return cmd_repair_experiment_owner_codes(args)
+    if families["voidexp"]:
+        return cmd_repair_void_experiments(args)
+    if families["backfill"]:
+        return cmd_repair_backfill_voided_by_task(args)
+    if families["dup"]:
+        return cmd_repair_mark_duplicate(args)
+    if families["dangling"]:
+        return cmd_repair_dangling_question_ref(args)
     if chosen == ["cells"]:
         return cmd_repair_cells(args, cells)
     if chosen == ["prog"]:
@@ -1240,11 +1275,13 @@ def _repair_dispatch(args) -> int:
     if chosen == ["grades"]:
         return cmd_repair_backfill_grades(args)
     if bool(getattr(args, "apply", False)) or bool(getattr(args, "dry_run", False)):
-        print("[用法错误] `--apply` / `--dry-run` 只与 `--backfill-grades` / "
-              "`--fix-proof-text` / `--fix-manuscript-id` / `--fix-program-names` / "
-              "`--fix-void-sha` / `--fix-proof-history` / `--fix-claimed-ledger` / "
-              "`--fix-tier-not-applicable` / `--fix-inherited-signers` / "
-              "`--fix-experiment-owner-codes` 之一连用；"
+        print("[用法错误] `--apply` / `--dry-run` 只与 "
+              "`--backfill-grades` / `--fix-proof-text` / `--fix-manuscript-id` / "
+              "`--fix-program-names` / `--fix-void-sha` / `--fix-proof-history` / "
+              "`--fix-claimed-ledger` / `--fix-tier-not-applicable` / "
+              "`--fix-inherited-signers` / `--fix-experiment-owner-codes` / "
+              "`--void-experiments` / `--backfill-voided-by-task` / "
+              "`--mark-duplicate` / `--fix-dangling-question-ref` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1690,6 +1727,146 @@ def cmd_repair_inherited_signers(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in IS.repair_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_void_experiments(args) -> int:
+    """`repair --void-experiments --ids … [--from <源工作区>] [--apply]`：补落 8 条撤销。
+
+    2026-12-12：源工作区的会话流里有 17 次 `verify.void_experiment`、8 个实验号、
+    0 次落库（归属判据已在 `91b3a7f5` 修好，但那 8 行至今是 active）。判定、取原话、
+    现算五格与落盘全在 `voidexperimentsrepair.repair_void_experiments`：理由码与那一句
+    「为什么」逐字取自源 `sessions/*.jsonl`（缺 `why` 的那几次不是判定，不取）；
+    调用者身份取行上的 `owner_instance_code`（取别处又会吃 `row_not_yours`）。
+
+    读写：缺省 dry-run 只读目标 `experiments` 与源会话流（源工作区只读）；`--apply`
+    先快照整份 `data/experiments.json`，一个事务改完所有会撤的行，写后逐行回读，
+    并往 `data/repair-void-experiments.jsonl` 追加一行账。
+    退出码：0 = 查成了、点名的号都撤了或已撤过；1 = 查成了、但有判不了的行；
+    2 = 没查成（表或源读不出来 / 用法错）。
+    """
+    from . import voidexperimentsrepair as VER   # 惰性：只有这一条命令要它的取原话口径
+
+    ids = [x for x in str(getattr(args, "ids", "") or "").replace("，", ",").split(",")
+           if x.strip()]
+    root = _root_of(args)
+    st = make_store(root)
+    out = VER.repair_void_experiments(
+        root, st, ids=[x.strip() for x in ids],
+        source=str(getattr(args, "from_workspace", "") or ""),
+        apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("unrepairable") or out.get("unmoved")
+                               or out.get("problems")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in VER.repair_void_experiments_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_backfill_voided_by_task(args) -> int:
+    """`repair --backfill-voided-by-task [--from <源工作区>] [--apply]`：只补一格。
+
+    2026-12-12：目标 33 条 voided 里 27 条只缺 `voided_by_task`（其余四格齐），
+    而它们的 `voided_at` 落在继承链上更早的几代。判定、找撤销事件、找那一刻那一趟
+    与落盘全在 `voidedtaskbackfill.backfill_voided_by_task`：`voided_at` 逐字相等
+    才算同一次撤销；那一刻恰好 1 趟 E / L 任务的窗口覆盖它才写，0 或 ≥2 候选
+    记 `unrepairable`（不猜），理由里列出候选号。
+
+    读写：缺省 dry-run 只读目标 `experiments` 与继承链上每一代的
+    `data/events.jsonl` / `data/tasks.json`（全部只读）；`--apply` 先快照整份
+    `data/experiments.json`，一个事务只改这一格，写后逐行回读（其余五格逐字不变），
+    并往 `data/repair-voided-by-task.jsonl` 追加一行账。
+    退出码：0 = 查成了、缺格都补了（或本来就没有缺格）；1 = 查成了、但有判不了的行；
+    2 = 没查成（表读不出来 / 继承链读不到 / 用法错）。
+    """
+    from . import voidedtaskbackfill as VTB   # 惰性：只有这一条命令要它的对窗口口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = VTB.backfill_voided_by_task(
+        root, st, source=str(getattr(args, "from_workspace", "") or ""),
+        apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("unrepairable") or out.get("unmoved")
+                               or out.get("problems")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in VTB.backfill_voided_by_task_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_mark_duplicate(args) -> int:
+    """`repair --mark-duplicate --mark <号> --keep <号> --reason <句> [--apply]`。
+
+    2026-12-12：目标 `stmt:000171` 与 `stmt:000172` 是同一引理的两个副本（陈述相似度
+    0.921、证明 0.471），`000205` 只引 `000172`。判定、快照与落盘全在
+    `duplicatemarkrepair.mark_duplicate`：只改 `status` 与 `quote_reason` 两格，走
+    `Secretary.amend_statement_meta`（唯一白名单写口，role=B）；`--keep` 那一条
+    一个字节都不动，也不加 `duplicate_of` 指针（那要 FC-27）。
+
+    读写：缺省 dry-run 只读 `statements` / `dependencies`；`--apply` 先快照整份
+    `data/statements.json`，再经秘书那一笔事务改两格，写后回读（mark 是 superseded、
+    keep 两格未动、行数不变），并往 `data/repair-mark-duplicate.jsonl` 追加一行账。
+    退出码：0 = 查成了（含已经是目标值 / 0 变化）；1 = 查成了、但判不了或写后未落；
+    2 = 没查成（两条命题有一条不在册 / 用法错）。
+    """
+    from . import duplicatemarkrepair as DMR   # 惰性：只有这一条命令要它
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = DMR.mark_duplicate(
+        root, st, mark=str(getattr(args, "mark", "") or ""),
+        keep=str(getattr(args, "keep", "") or ""),
+        reason=str(getattr(args, "reason", "") or ""),
+        apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("problems") or out.get("unmoved")
+                               or out.get("status") == DMR.UNREPAIRABLE):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in DMR.mark_duplicate_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_dangling_question_ref(args) -> int:
+    """`repair --fix-dangling-question-ref [--apply]`：清掉指向没继承进来的表的那一格。
+
+    2026-12-12：目标 `experiments 000141` 的 `for_question_id='000000'`，而
+    `research_questions` 按设计不继承（目标 0 行）⇒ `verify` 唯一 error
+    `dangling_question_ref`。判定、快照与落盘全在
+    `danglingquestionrepair.repair_dangling_question_refs`：只清「非空 且 目标表里
+    没有这个号」的那一格；旧值进快照与修复账（不丢）。
+
+    读写：缺省 dry-run 只读 `experiments` / `attack_plans` / `research_questions`；
+    `--apply` 先快照要动的那几张表，一个事务把悬空那一格置空，写后逐行回读，
+    并往 `data/repair-dangling-question-ref.jsonl` 追加一行账。
+    退出码：0 = 查成了（含 0 变化）；1 = 查成了、但有写后未落 / 问题；
+    2 = 没查成（表读不出来 / 用法错）。
+    """
+    from . import danglingquestionrepair as DQR   # 惰性：只有这一条命令要它的处置面
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = DQR.repair_dangling_question_refs(
+        root, st, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("problems") or out.get("unmoved")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in DQR.repair_dangling_question_refs_lines(out):
         print(line)
     return code
 
@@ -6689,7 +6866,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "（源工作区取回；找不到原文记 unrecoverable、不猜；"
                          "写入前快照；缺省 dry-run）")
     sp.add_argument("--from", dest="from_workspace", default="",
-                    help="只与 --fix-proof-history 连用：源工作区根（不给则读 "
+                    help="只与 --fix-proof-history / --void-experiments / "
+                         "--backfill-voided-by-task 连用：源工作区根（不给则读 "
                          "data/inherit-ledger.json 的 sources）")
     # 2026-12-10：真机 063 的半状态 —— pending 三票已认领给 000063，编号台账只有更早的
     # 两行。补记账走 V 那一支用的同一个写函数（不新判、不问模型），缺省 dry-run。
@@ -6718,11 +6896,43 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把 experiments 行上写成台账号的 owner_instance_code 改回"
                          "名册项出生号（由 tasks + 名册现推；推不出来记判不了、不动；"
                          "写入前快照；缺省 dry-run）")
+    # 2026-12-12（`temp/inherit4probe/REPORT.md` §4 ①②）：继承进来的工作区里两组
+    # 「撤销没落库」与「撤销留痕缺一格」的存量。前者按源会话里的原话补落，
+    # 后者只补 voided_by_task 一格（唯一命中才写）。
+    sp.add_argument("--void-experiments", action="store_true",
+                    help="把「模型判过、但撤销没落库」的实验行按源会话里的原话补落成 "
+                         "voided（理由码与那一句为什么逐字取自 sessions/*.jsonl；"
+                         "身份取行上的 owner_instance_code；写入前快照；缺省 dry-run）")
+    sp.add_argument("--ids", default="",
+                    help="只与 --void-experiments 连用：要撤的实验号（逗号分隔）")
+    sp.add_argument("--backfill-voided-by-task", action="store_true",
+                    help="给缺 voided_by_task 的 voided 行补上撤销那一趟的台账号"
+                         "（在继承链的 events + tasks 里按 voided_at 找**唯一**候选；"
+                         "0 或 ≥2 记 unrepairable、不猜；只改这一格；缺省 dry-run）")
+    # 2026-12-12（`temp/myres3-math/REPORT.md` §5）：同一引理登记了两遍。最小做法是
+    # 用秘书的白名单写口（status / quote_reason 两格）把副本标成 superseded，
+    # 不动 schema、不加 duplicate_of 指针（那要 FC-27）。
+    sp.add_argument("--mark-duplicate", action="store_true",
+                    help="把 --mark 那一条命题标成 superseded 并写清 quote_reason"
+                         "（走 Secretary.amend_statement_meta，role=B；--keep 那一条"
+                         "一个字节都不动；写入前快照；缺省 dry-run）")
+    sp.add_argument("--mark", default="", help="只与 --mark-duplicate 连用：要标重复的命题号")
+    sp.add_argument("--keep", default="", help="只与 --mark-duplicate 连用：留下不动的命题号")
+    sp.add_argument("--reason", default="",
+                    help="只与 --mark-duplicate 连用：写进 quote_reason 的那一句")
+    # 2026-12-12（`temp/inherit4probe/REPORT.md` §4 另发现 ①）：for_question_id 指向
+    # 按设计不继承的表 ⇒ verify 唯一 error。数据修复：只清悬空那一格（旧值进快照与账）。
+    sp.add_argument("--fix-dangling-question-ref", action="store_true",
+                    help="把 for_question_id 指向不存在的 research_questions 行的那些格"
+                         "置空（experiments / attack_plans；旧值进快照与修复账；"
+                         "写入前快照；缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
                          "--fix-claimed-ledger / --fix-tier-not-applicable / "
-                         "--fix-inherited-signers / --fix-experiment-owner-codes 之一连用："
+                         "--fix-inherited-signers / --fix-experiment-owner-codes / "
+                         "--void-experiments / --backfill-voided-by-task / "
+                         "--mark-duplicate / --fix-dangling-question-ref 之一连用："
                          "真的写盘（一行一笔或一笔事务、幂等）")
     sp.add_argument("--dry-run", action="store_true",
                     help="不写盘（也是缺省）；与 --apply 互斥")
