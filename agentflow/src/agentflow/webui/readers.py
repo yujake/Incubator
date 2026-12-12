@@ -2992,6 +2992,25 @@ SUMMARY_ROWS = 20
 #: `?limit=` 的上限（再多就不叫"首屏"了，而且它不该成为导出通道）。
 PAGE_ROWS_MAX = 500
 
+#: 全字段档（`?table=<栏>&full=1`）一页给多少行 —— 这一档**只按页给**，不再有
+#: "一次把整表全字段算完"的档（`handle_evidence` 的接线见那里）。
+#:
+#: 为什么必须分页（真机 `projects/my-research-3`，2026-12-12 只读取证）：
+#: 一次算完这一档时单栏代价**只取决于行数**，而 8 s 时限（`EVIDENCE_COLUMN_TIMEOUT_SEC`）
+#: 是按"一页"定的。同一份读口在 185 行的「命题」上是 1.42 s，在 582 行的
+#: `task-hw-loc-1` 上是 40.6 s（同一台机、同一条代码路径）—— 后者到点就被判成
+#: 「这一栏没查成」，于是"取全部"只对小栏可用。分页之后单请求只算一页：
+#: 同一份 `task-hw-loc-1` 上 50 行的一页是 3.77 s（其中约 1.4 s 是每请求一次的
+#: 会话反查，与行数无关），仍然在 8 s 内。
+#:
+#: 为什么是 50（同上两台真机，全字段档）：
+#: `my-research-3` 的「命题」50 行 = 0.80 s / 155 KB、「实验」50 行 = 0.79 s / 758 KB；
+#: `task-hw-loc-1` 的「命题」50 行 = 3.77 s。20 行更保险但 185 行要点九次「加载更多」，
+#: 50 与页面 `PagedTable` 的缺省页大小同一档（一次点击 = 一页 = 一屏分页）。
+#:
+#: 上限那条（`PAGE_ROWS_MAX`）仍然管着显式 `?limit=`；本常量只定**缺省**。
+FULL_PAGE_ROWS = 50
+
 
 def page_columns(out: dict[str, Any], keys: Sequence[str], *,
                  limit: int = 0, offset: int = 0) -> None:
@@ -3566,7 +3585,9 @@ def evidence_column(root: str | Path, table: str, store: Any = None, *,
     切行前的真实行数，而逐行读数与别的行无关。
 
     缺省的 `limit=0` 是「全量这一栏」（与 `evidence_chain` 的既有口径一致）；
-    首屏由 `?summary=1` 显式要（`SUMMARY_ROWS`）。
+    首屏由 `?summary=1` 显式要（`SUMMARY_ROWS`）。全字段档（`?full=1`）在 HTTP 那一层
+    另有页大小（`FULL_PAGE_ROWS` / `_column_page_limit`）—— 读模型自己不变，是
+    "调用方显式开口"那条纪律（命令行与判据读的还是全量那一份）。
     """
     from ..store import Store
 
@@ -7872,6 +7893,27 @@ def _bad_page(handler: Any, what: str, why: str,
     })
 
 
+def _column_page_limit(query: Mapping[str, Sequence[str]], *, limit: int,
+                       compact: bool) -> int:
+    """分栏端点这一条请求的行窗：全字段档没显式给 `limit` 时按 `FULL_PAGE_ROWS` 一页。
+
+    为什么这一档不给"一次算完整表"的入口（显式 `limit=0` 也按一页算）：这一条请求
+    的时限是 `EVIDENCE_COLUMN_TIMEOUT_SEC`，而代价随行数涨 —— 让调用方一次能要完整
+    表，等于把"这一栏会不会超时"交回给"盘上刚好有多少行"（`FULL_PAGE_ROWS` 的注释里
+    有 185 行 / 582 行的两组实测）。要整表就带 `?offset=` 一页一页取，`rows_total`
+    一直是这一栏的真实总行数，页面据此说"共 N 行、已取 M 行"。
+
+    compact 档（首屏摘要）不在这里动：它的行窗由 `_page_window` 定（`?summary=1` ⇒
+    `SUMMARY_ROWS`），而且它本来就不是"取全部"那一档。
+    """
+    if compact:
+        return limit
+    explicit = _query_text(query, "limit").strip()
+    if explicit == "" or limit <= 0:
+        return FULL_PAGE_ROWS
+    return limit
+
+
 def handle_evidence(handler: Any, params: Mapping[str, str],
                     query: Mapping[str, Sequence[str]]) -> None:
     """`GET /api/evidence`：证据链十一栏的 JSON。
@@ -7888,6 +7930,11 @@ def handle_evidence(handler: Any, params: Mapping[str, str],
       `deadline_sec` …），不是十一栏的整面；这一栏真算不完时只它自己回
       `tri=unreadable`（「这一栏没查成（耗时 > N 秒）」），其余栏的请求照常出。
       参数不是那十一栏之一 ⇒ 400 并列出可选的栏；
+      **这一支的全字段档（`?full=1`）按页给行**（2026-12-12）：没显式给 `limit` 就是
+      `FULL_PAGE_ROWS` 行，`?offset=` 接着取下一页 —— 一次请求只算一页，代价不随行数
+      涨（理由与实测在 `FULL_PAGE_ROWS` 那一段）。读数照旧：`rows_total` 是这一栏的
+      真实总行数，`rows_mode="page"` / `rows_limit` / `rows_offset` 说清取的是哪一页。
+      显式给 `limit` 仍然优先（`0` 也按一页算 —— 这一档没有"一次算完整表"的入口）；
     - 三态与各栏 `*_tri` 两档都一个不少。
 
     AUDIT F12：真机这一条曾回 2.1 MB / 2.6 s，页面一进来就卡。现在的缺省是
@@ -7912,6 +7959,7 @@ def handle_evidence(handler: Any, params: Mapping[str, str],
                 "columns": list(EVIDENCE_COLUMN_KEYS),
             })
             return
+        limit = _column_page_limit(query, limit=limit, compact=compact)
         _json_of(handler, evidence_column_with_deadline(
             handler.root, table, limit=limit, offset=offset, compact=compact))
         return
