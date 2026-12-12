@@ -15,7 +15,7 @@
  * 2. 猜想与反例 `conjectures`（`status=refuted` 时要显 `experiment_ids` 与
  *    `counterexample_experiment_id`）；
  * 3. 实验 `experiments`；
- * 4. 审校发现 `review_findings`；
+ * 4. H 审校发现 `review_findings`（V 的证明级审阅报告是另一本账，见 6）；
  * 5. 引文回验：`relations` 的 `quote_state` 五档（逐字 / 语义 / 不一致 / 未查 /
  *    没有可复核的区间）—— 不是"通过"的那几档必须把 `quote_reason` 一起显出来，
  *    否则读的人不知道为什么；
