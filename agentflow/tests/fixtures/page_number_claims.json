@@ -118,21 +118,6 @@
     },
     {
       "file": "ui/src/pages/Help.tsx",
-      "line": 251,
-      "numeral": "十一",
-      "quantifier": "个",
-      "literal": "十一个角色",
-      "expect": {
-        "kind": "py",
-        "module": "agentflow.specs",
-        "attr": "builtin_specs",
-        "transform": "len",
-        "call": true
-      },
-      "why": "十一个角色 = 内置角色声明表的条数，真身是 specs.builtin_specs()（A–H、V、L、M）。加/减一个角色时帮助页这句必须跟着变 —— 它正是业主「页面上每个数字都要对上」的那类数。"
-    },
-    {
-      "file": "ui/src/pages/Help.tsx",
       "line": 304,
       "numeral": "十一",
       "quantifier": "条",
@@ -162,17 +147,73 @@
     },
     {
       "file": "ui/src/pages/Help.tsx",
-      "line": 539,
-      "numeral": "六",
-      "quantifier": "档",
-      "literal": "退出码六档",
+      "line": 902,
+      "numeral": "五",
+      "quantifier": "位",
+      "literal": "五元位五位各一格",
       "expect": {
         "kind": "py",
-        "module": "agentflow.cli",
-        "attr": "EXIT_CODE_BY_STOP",
-        "transform": "distinct_values"
+        "module": "agentflow.evidencebits",
+        "attr": "BIT_NAMES",
+        "transform": "len"
       },
-      "why": "退出码六档 = `EXIT_CODE_BY_STOP` 里**不同**退出码的个数（0–5），不是停止理由的条数（那张表 25 条）。数的是档，就该用去重后的集合大小。"
+      "why": "五位 = 五元位的位数，真身是 evidencebits.BIT_NAMES（numeric / proof / reviewed / formal / audited）。2026-12-12 把这一句从数据表搬进渲染正文之后，NUMCLAIM 才第一次看见它；判据口径不变：数目由产品常量现算。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 902,
+      "numeral": "五",
+      "quantifier": "档",
+      "literal": "引文回验（五档，含 no_evidence）",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.evidencebits",
+        "attr": "QUOTE_STATES",
+        "transform": "len"
+      },
+      "why": "五档 = 引文回验的 quote_state 档数，真身是 evidencebits.QUOTE_STATES（verbatim / semantic / mismatch / unchecked / no_evidence）。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 938,
+      "numeral": "八",
+      "quantifier": "格",
+      "literal": "八格四态",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.closing",
+        "attr": "DEFAULT_CHECKS",
+        "transform": "len"
+      },
+      "why": "八格 = 收工门的格数，真身是 closing.DEFAULT_CHECKS；同页另一处「八格四态」说的是验收页 C 块。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 938,
+      "numeral": "六",
+      "quantifier": "类",
+      "literal": "字符六类",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.texaudit",
+        "attr": "_CHAR_WHY",
+        "transform": "len"
+      },
+      "why": "六类 = 正文结构扫描的字符问题分类，真身是 texaudit._CHAR_WHY（cjk / control / zero_width / replacement / bidi / nbsp）。"
+    },
+    {
+      "file": "ui/src/pages/Help.tsx",
+      "line": 944,
+      "numeral": "五",
+      "quantifier": "条",
+      "literal": "五条判据 + 五种辅助读数",
+      "expect": {
+        "kind": "py",
+        "module": "agentflow.reviewaccept",
+        "attr": "CRITERIA",
+        "transform": "len"
+      },
+      "why": "五条 = 内容级验收判据的条数，真身是 reviewaccept.CRITERIA；同句的「五种辅助读数」由 AUXILIARY_SIGNALS 管（Help 判据里另有 CLAIM）。"
     },
     {
       "file": "ui/src/pages/Help.tsx",

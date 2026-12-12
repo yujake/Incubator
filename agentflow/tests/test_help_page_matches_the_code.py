@@ -142,32 +142,92 @@ def _roles(_raw: str) -> int:
 
 
 def _pages(_raw: str) -> int:
-    """页面数：`main.tsx` 的 `ROUTES` 条数（客户端路由的唯一真身）。"""
+    """路由总数：`main.tsx` 的 `ROUTES` 条数（客户端路由的唯一真身）。"""
     text = MAIN.read_text(encoding="utf-8")
     block = text[text.index("export const ROUTES"):]
     return len(re.findall(r'"[^"]+"', block[: block.index("] as const")]))
 
 
+def _nav_pages(_raw: str) -> int:
+    """顶部导航的页面数：`main.tsx` 的 `NAV` 条数（`/run/:sid` 不在导航里）。
+
+    2026-12-12：说明页原来把 `ROUTES` 的条数当"页面数"，于是把 `/run/:sid`
+    也数成一页（页面上"九页"与"十个页面"自相矛盾）。现在的口径是"导航页"
+    （`NAV`），`/run/:sid` 从首页的会话概览点进来 —— 路由总数仍由 `_pages` 管，
+    下面 `_help_pages` 同时断言 `NAV + 1 == ROUTES`，免得两张表偷偷分家。
+    """
+    text = MAIN.read_text(encoding="utf-8")
+    block = text[text.index("const NAV"):]
+    block = block[: block.index("];")]
+    return len(re.findall(r'^\s*\{ path: "', block, re.M))
+
+
 def _pages_besides_this(_raw: str) -> int:
-    """「旁边九页」：路由总数减去本页那一格。"""
-    return _pages(_raw) - 1
+    """「旁边几页」：导航页总数减去本页那一格。"""
+    return _nav_pages(_raw) - 1
 
 
 def _help_pages(_raw: str) -> int:
     """`Help.tsx` 自己那张 `PAGES` 表的条数（页面上 `{PAGES.length}` 由它现算）。
 
-    为什么要从 Help 自己读、再与 `main.tsx` 的 `ROUTES` 对：页面写的是
-    `{PAGES.length}`，它的值来自这张表；而"全站有几页"的唯一真身是路由表。
-    两者不同数 ⇒ 页面会把一个错的页数显示出来，所以这里当场断言相等。
+    为什么要从 Help 自己读、再与 `main.tsx` 的 `NAV` 对：页面写的是
+    `{PAGES.length}`，它的值来自这张表；而"导航里有几页"的唯一真身是 `NAV`。
+    两者不同数 ⇒ 页面会把一个错的页数显示出来，所以这里当场断言相等；
+    同时断言 `NAV + 1 == ROUTES`（多出来的那一格就是不在导航里的 `/run/:sid`）。
     """
-    text = HELP.read_text(encoding="utf-8")
+    text = _raw
     block = text[text.index("const PAGES"):]
     block = block[:block.index("];")]
     got = len(re.findall(r'^\s*page: "', block, re.M))
-    assert got == _pages(_raw), (
-        f"Help.tsx 的 PAGES 有 {got} 行，而 main.tsx 的 ROUTES 有 {_pages(_raw)} 条 "
-        "⇒ 页面上 {PAGES.length} 会印出一个与路由表不同的数")
+    assert _nav_pages(_raw) + 1 == _pages(_raw), (
+        f"main.tsx 的 NAV 有 {_nav_pages(_raw)} 条、ROUTES 有 {_pages(_raw)} 条 —— "
+        "两者应当只差 /run/:sid 那一格")
+    assert got == _nav_pages(_raw), (
+        f"Help.tsx 的 PAGES 有 {got} 行，而 main.tsx 的 NAV 有 {_nav_pages(_raw)} 条 "
+        "⇒ 页面上 {PAGES.length} 会印出一个与导航表不同的数")
     return got
+
+
+def _help_roles(_raw: str) -> int:
+    """`Help.tsx` 的 `ROLES` 条数（页面上 `{ROLES.length}` 由它现算）。
+
+    与 `_roles()`（`capabilities.CAPABILITIES` 的键数）对账：页面上的角色数
+    必须等于权限面里真有几个角色。2026-12-12 之前页面写死"十一个"，而清单
+    `A–H、V、L、M` 本身就是十一 —— 写死的那个数没人核，所以把它改成现算。
+    """
+    text = _raw
+    block = text[text.index("const ROLES"):]
+    block = block[: block.index("];")]
+    return len(re.findall(r'"[A-Z]"', block))
+
+
+def _help_summary_rows(_raw: str) -> int:
+    """`Help.tsx` 的 `SUMMARY_ROWS` 字面值（证据面首屏摘要每栏给多少行）。"""
+    text = _raw
+    got = re.search(r"const SUMMARY_ROWS\s*=\s*(\d+)", text)
+    assert got is not None, "Help.tsx 里读不到 `const SUMMARY_ROWS`"
+    return int(got.group(1))
+
+
+def _help_evidence_columns(_raw: str) -> int:
+    """`Help.tsx` 的 `EVIDENCE_COLUMNS` 条数（页面上 `{EVIDENCE_COLUMNS.length}` 用它）。"""
+    text = _raw
+    block = text[text.index("const EVIDENCE_COLUMNS"):]
+    block = block[: block.index("];")]
+    return len(re.findall(r'"[^"]+"', block))
+
+
+def _help_artifact_cards(_raw: str) -> int:
+    """`Help.tsx` 的 `ARTIFACT_CARDS` 字面值（产物页卡片数）。"""
+    text = _raw
+    got = re.search(r"const ARTIFACT_CARDS\s*=\s*(\d+)", text)
+    assert got is not None, "Help.tsx 里读不到 `const ARTIFACT_CARDS`"
+    return int(got.group(1))
+
+
+def _summary_rows(_raw: str) -> int:
+    """后端 `readers.SUMMARY_ROWS` 的当前值。"""
+    return int(readers.SUMMARY_ROWS)
 
 
 def _help_auth_layers(_raw: str) -> int:
@@ -176,7 +236,7 @@ def _help_auth_layers(_raw: str) -> int:
     与 `_auth_layers()`（`writes.authorize` 里那几道闸）对账：页面插值的层数
     必须等于真授权链的层数，两边差一层就是"页面说四层、真身三层"。
     """
-    text = HELP.read_text(encoding="utf-8")
+    text = _raw
     block = text[text.index("const AUTH_LAYERS"):]
     block = block[:block.index("];")]
     got = len(re.findall(r'^\s*"', block, re.M))
@@ -481,15 +541,15 @@ def _levels(_raw: str) -> int:
 
 
 # ---------------------------------------------------------------- 前端同一份表的读数
-def _card_block(raw: str, title_piece: str) -> str:
-    """从 `<Card title="…">` 到它自己的 `</Card>`（这一张卡的那一段源码）。"""
-    start = raw.index(f'<Card title="{title_piece}')
-    return raw[start: raw.index("</Card>", start)]
+def _section_block(raw: str, key: str) -> str:
+    """`<Section spec="…">` 到它自己的 `</Section>`（`/help` 重做成 Section 卡片之后）。"""
+    start = raw.index(f'<Section spec="{key}">')
+    return raw[start: raw.index("</Section>", start)]
 
 
 def _six_cells(raw: str) -> int:
-    """「六格读数」那一格：那张卡里有几个 `<b>` 小标题。"""
-    return len(re.findall(r"<b>", _card_block(raw, "容易读混的")))
+    """「容易读混的几格读数」那一节里有几个 `<b>` 小标题。"""
+    return len(re.findall(r"<b>", _section_block(raw, "reads")))
 
 
 def _pending_places(_raw: str) -> int:
@@ -505,9 +565,9 @@ def _settings_parts(_raw: str) -> int:
 
 
 def _error_places(raw: str) -> int:
-    """「报错看三处」的那三处：那一句里用「；」分出的段数。"""
-    got = re.search(r"报错看三处：(.+?)。", _squash(_plain(raw)))
-    assert got is not None, "说明页里找不到「报错看三处」那一句了"
+    """「报错看这几处」的那几处：那一句里用「；」分出的段数。"""
+    got = re.search(r"报错看这几处：(.+?)。", _squash(_plain(raw)))
+    assert got is not None, "说明页里找不到「报错看这几处」那一句了"
     return len([p for p in got.group(1).split("；") if p.strip()])
 
 
@@ -541,17 +601,26 @@ class Claim:
 
 #: 页面里每一个数字断言的出处。三列：页面上的那段话、代码里的那个读数、读数在哪。
 CLAIMS: tuple[Claim, ...] = (
-    Claim("十一个角色（A–H、V、L、M）", "capabilities.CAPABILITIES 的键数", _roles),
-    Claim("旁边 {PAGES.length - 1} 页读的就是那些盘上事实", "main.tsx 的 ROUTES 条数减本页那一格",
+    # 2026-12-12：角色数不再写死"十一"（A–H、V、L、M 其实是 11 项，写"十"是数错）。
+    # 现在页面写 `{ROLES.length}`，这里把那张表与 `capabilities.CAPABILITIES` 对拍。
+    Claim("这些角色（A–H、V、L、M）共 {ROLES.length} 个", "capabilities.CAPABILITIES 的键数",
+          _roles, page_value=_help_roles),
+    # 2026-12-12：页面数改成"导航页"（`NAV` 的条数）。`/run/:sid` 从首页点进来，
+    # 不占导航的一格；`_help_pages` 同时断言 NAV + 1 == ROUTES。
+    Claim("旁边 {PAGES.length - 1} 页读的就是那些盘上事实", "main.tsx 的 NAV 条数减本页那一格",
           _pages_besides_this, page_value=lambda raw: _help_pages(raw) - 1),
-    Claim("（加上本页一共 {PAGES.length} 页）", "main.tsx 的 ROUTES 条数", _pages,
+    Claim("（加上本页一共 {PAGES.length} 页）", "main.tsx 的 NAV 条数", _nav_pages,
           page_value=_help_pages),
-    Claim("就是本页：十页分工", "main.tsx 的 ROUTES 条数", _pages),
-    Claim("{PAGES.length} 页共享那份快照与连接态", "main.tsx 的 ROUTES 条数", _pages,
+    Claim("{PAGES.length} 页共享那份快照与连接态", "main.tsx 的 NAV 条数", _nav_pages,
           page_value=_help_pages),
-    Claim("title={`${PAGES.length} 个页面各看什么`}", "main.tsx 的 ROUTES 条数", _pages,
-          page_value=_help_pages),
-    Claim("九张卡（数字与标题同数 ARTIFACT_CARDS", "ARTIFACT_CARDS 的键数", _card_count),
+    # 2026-12-12：证据面首屏摘要每栏多少行，页面写 `{SUMMARY_ROWS}`；这里与后端常量对拍。
+    Claim("首屏摘要档每栏 {SUMMARY_ROWS} 行", "readers.SUMMARY_ROWS", _summary_rows,
+          page_value=_help_summary_rows),
+    # 2026-12-12：证据面骨架的条数也由页面那张表现算，再与 `EvidenceView` 的栏数对拍。
+    Claim("页面先渲染 {EVIDENCE_COLUMNS.length} 张骨架", "EvidenceView 的数据键数",
+          _evidence_columns, page_value=_help_evidence_columns),
+    Claim("{ARTIFACT_CARDS} 张卡（数字与标题同数 ARTIFACT_CARDS", "ARTIFACT_CARDS 的键数",
+          _card_count, page_value=_help_artifact_cards),
     Claim("第九张是实验产物的落点", "spots 在 ARTIFACT_CARDS 里的位次", _spots_ordinal),
     Claim("五元位五位各一格", "evidencebits.BIT_NAMES 的位数", _bit_names),
     Claim("引文回验（五档，含 no_evidence）", "evidencebits.QUOTE_STATES 的档数",
@@ -619,7 +688,7 @@ CLAIMS: tuple[Claim, ...] = (
     Claim("两者并排摆着", "SessionRow.events_seen 与 LedgerReading.upserts", _two_counts,
           expected=2),
     Claim("另外两套词表各自独立", "交付说明与验收判据各一套三档词表", _two_vocabularies),
-    Claim("报错看三处", "那一句里用「；」分出的段数", _error_places),
+    Claim("报错看这几处", "那一句里用「；」分出的段数", _error_places, expected=4),
     Claim("退出码六档", "cli.EXIT_CODE_BY_STOP 的值集合", _exit_tiers),
     Claim("只多两种", "AUTONOMY_ONLY_EXIT_CODE 加 rounds 那一档", _autonomy_extras, expected=2),
     Claim("各自独立的事实", "MachineView 的 lean_enabled 与 lean_ready", _two_lean_facts,
@@ -884,6 +953,25 @@ NON_FIELD_NAMES: dict[str, str] = {
         "读模型的键 —— 2026-10-26 裁定：说明页那一句没写错（`webui/readers.py` 的"
         "`RosterNode` 段 docstring 逐字写着同一件事），是第 3 层把\"方法名\"当成"
         "\"键名\"量了；单列在这里，而不是把页面改歪"),
+    # 2026-12-12（Help 重做 / SIDEFX）：副作用轴四档里的两个取值。它们是
+    # `agentspec.SIDE_EFFECTS` / `tools.base.SIDE_EFFECTS` 的词表取值，不是任何读模型
+    # 的键；说明页要写清"四档"就必须点名它们。写歪一个字母时这里没有出处 ⇒ 第 5 层红。
+    "write_own": (
+        "副作用轴的一个取值（`agentspec.SIDE_EFFECTS`：只写自己的产出，不写知识表）；"
+        "它是受控词表取值，不是任何读模型的键。2026-12-11 加进词表的第四档，页面若还按"
+        "旧三档写就会漏掉它"),
+    "write_local": (
+        "副作用轴的一个取值（`agentspec.SIDE_EFFECTS`：写本地数据）；它是受控词表取值，"
+        "不是任何读模型的键"),
+    # 设置窗口的两个键：`model.api_key` 与 `sign.streak_need`。它们出现在
+    # `webui/readers.py` 的设置读数与 `settings.py` 里，页面点名的是"设置文件里的键"，
+    # 不是读模型的数据字段。
+    "api_key": (
+        "设置文件里 `model.api_key` 那一格（只写不读、读数里只给配置没配置与掩码）；"
+        "页面讲「设置窗口空格的含义」时点名它，不是读模型的键"),
+    "streak_need": (
+        "设置文件里 `sign.streak_need` 那一格（发签门槛 1/2/3，缺省 3）；真身是"
+        "`settings.sign_streak_reading`，页面讲来源三元时点名它，不是读模型的键"),
 }
 
 
@@ -1027,9 +1115,12 @@ def test_a_counted_but_unnamed_evidence_column_turns_red() -> None:
     got = _evidence_name_problems(dropped)
     assert got and any("稿件台账" in p for p in got), got
 
-    # 二 名字换成代码里没有的词 ⇒ 也要红。
-    invented = raw.replace("稿件台账", "文档", 1)
-    assert invented != raw, "负控没改到东西（那一句里没有稿件台账）"
+    # 二 名字换成代码里没有的词 ⇒ 也要红。替换点必须落在"证据链那一句"里：
+    # 栏名清单在页面上有两处（口径速查的 EVIDENCE_COLUMNS 与证据链那一句），
+    # 只换第一处会换成数组、那一层根本读不到，负控就成了假红。
+    invented = raw.replace("、稿件台账（一份稿件的审校轮次与",
+                           "、文档（一份稿件的审校轮次与", 1)
+    assert invented != raw, "负控没改到东西（证据链那一句里没有稿件台账）"
     got = _evidence_name_problems(invented)
     assert got and any("文档" in p for p in got), got
 
@@ -1070,21 +1161,23 @@ def test_wrong_numbers_wrong_commands_and_wrong_keys_all_turn_red() -> None:
     assert _command_problems(raw) == []
     assert _field_problems(raw) == []
 
-    # 一 把一张卡的数字改错 ⇒ 数字那一层必红。
-    wrong_number = raw.replace("九张卡", "八张卡", 1)
-    assert wrong_number != raw, "负控没改到东西（页面里没有九张卡那一段）"
+    # 一 把页面常量改错（`ARTIFACT_CARDS` 9 -> 8）⇒ 数字那一层必红。
+    # 2026-12-12 之后卡数写成 `{ARTIFACT_CARDS}`（不再有"九张卡"那个字面量），
+    # 所以负控改的是喂给它的常量；算式值与 `ARTIFACTS.tsx` 的键数当场分家。
+    wrong_number = raw.replace("const ARTIFACT_CARDS = 9;",
+                               "const ARTIFACT_CARDS = 8;", 1)
+    assert wrong_number != raw, "负控没改到东西（页面里没有 `const ARTIFACT_CARDS = 9;`）"
     got = _number_problems(wrong_number)
     assert got, "把卡数改错，判据却一声不吭"
-    assert any("九张卡" in p for p in got), got
-    assert any("没有出处" in p for p in got), got
+    assert any("算出来 8" in p for p in got), got
 
     # 一-b 反方向：代码那一侧变了而页面没改 ⇒ 也要红（这里打桩那个计数，不动真代码）。
     stubbed = tuple(
-        Claim(c.literal, c.source, (lambda _raw: 99), c.pin, c.expected)
-        if c.literal.startswith("九张卡") else c
+        Claim(c.literal, c.source, (lambda _raw: 99), c.pin, c.expected, c.page_value)
+        if c.literal.startswith("{ARTIFACT_CARDS}") else c
         for c in CLAIMS)
     got = _number_problems(raw, stubbed)
-    assert any("数字对不上" in p for p in got), got
+    assert any("算出来" in p for p in got), got
 
     # 一-c 加一个没人核的数目 ⇒ 覆盖性那一半必红。
     invented = raw.replace("十一栏各带自己的三态", "十一栏各带自己的三态、共 11 项", 1)
