@@ -16,6 +16,14 @@
 "清空到一半"的中间态）· `tx` 的提交块（先快照后事件 ⇒ 崩一次就留下"快照有、事件无"
 的行并被重建静默丢掉）· `_merge_counters_for_commit`（用事务缓存整份覆盖
 `counters.json` ⇒ 窗口内的 `set_counters` 被静默吞掉）。
+
+## 锁的取用是有读数的（2026-12-12 起）
+
+取锁/放锁不再"只等、不记"：`tx` 与提交阶段那把写者锁都走 `locktrace`——它记
+谁等了多久、谁持有了多久，并在"一次等不到就判死"之前按退避重试（有限次、总预算）。
+真机 `my-research-3` 的两条任务正是被一次 30 秒等锁判死的，而当时盘上查不出
+"谁在等、等了多久"（`temp/myres3-failures/REPORT.md` §1.6 的缺读数 (a)）。
+`locktrace` 是新模块，本文件只加三处接线：`tx` 取锁、提交阶段写者锁、放锁。
 """
 
 from __future__ import annotations
@@ -29,10 +37,11 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping
+from typing import Any, Callable, Iterable, Iterator, Mapping
 
 from filelock import FileLock, Timeout
 
+from . import locktrace as LT
 from . import migrate_concepts as MC
 from . import schema as S
 from .litread import RETIRED_LAYOUT_NOTE
@@ -962,6 +971,17 @@ class Store:
         #: 别的进程一写，mtime/size 就变 ⇒ 立刻重读。`tx` 提交块里那次 `before_rows`
         #: 因此仍然读到新鲜盘（判据 `tests/test_store_load_cache.py` 钉着这一条）。
         self._load_cache: dict[str, tuple[str, int, int, dict]] = {}
+        #: 读表之前的钩子（`rows()` / `read()` 在取行之前逐个调一次，参数是表名）。
+        #:
+        #: 为什么读路径上要有钩子：`chargebatch` 把 `tasks.tokens/usd` 的回写攒成
+        #: 一批，于是"任务行上写着多少"要等到下一次刷。读的人不该看见那个窗口 ——
+        #: 谁要读 `tasks`，就先把攒着的写回落下来，再读。钩子只由 `tokenmeter` 注册，
+        #: 读路径本身不因此改语义（没有攒着的写回时它一次也不调）。
+        #: 钩子自己必须不抛（这里兜住异常：一个读数钩子不许把一次读变成失败）。
+        self.read_hooks: list[Callable[[str], None]] = []
+        #: 读钩子抛过的异常（只留原文，最后几条）。它是读数不是判据：
+        #: 有内容就说明"某次读之前的写回没落成"，该看的人在这里看得见。
+        self._read_hook_errors: list[str] = []
 
     # ---------------------------------------------------------------- 初始化
     def _writer_lock(self, *, timeout: float = 60.0) -> FileLock:
@@ -1455,7 +1475,11 @@ class Store:
 
         出口把顶层做成副本（`rows` 逐行新建 dict、`counters` 新建映射），于是"就地改
         交回的东西"污染不到 `_load` 的缓存；深一层的共享见 `_load` 的"已知边界"。
+
+        读之前先跑一遍 `read_hooks`（见 `Store.__init__` 里那一格的文档）：攒着写回
+        的账本要在读的人看见这一份之前落地。
         """
+        self._run_read_hooks(table)
         doc = self._load(table)
         if not isinstance(doc, dict):
             # 2026-10-17（store #2）：表文件被写成顶层数组时 `doc.get` 会抛 AttributeError。
@@ -1483,6 +1507,18 @@ class Store:
                 "处置：跑 `agentflow verify` 定位，必要时 `agentflow rebuild` 重建")
         return rows
 
+    def _run_read_hooks(self, table: str) -> None:
+        """跑一遍读表钩子（没有钩子时一次函数调用就返回）。
+
+        钩子抛出的一切都被吞掉并记进 `self._read_hook_errors`：读路径失败的原因
+        必须还是"表读不成"，不许被一个读数钩子的异常改写（那是另一种三态折叠）。
+        """
+        for hook in list(self.read_hooks):
+            try:
+                hook(table)
+            except Exception as exc:  # noqa: BLE001 - 见 docstring：钩子不许改写读的结局
+                self._read_hook_errors.append(f"{type(exc).__name__}: {exc}")
+
     # ---------------------------------------------------------------- 事务
     @contextmanager
     def tx(self, *tables: str, actor: str = "unknown", note: str = "", timeout: float = 30.0) -> Iterator[Tx]:
@@ -1502,18 +1538,23 @@ class Store:
         ordered = tuple(sorted({t for t in tables if t not in retired} | {"counters"},
                                key=LOCK_ORDER.index))
         held: list[FileLock] = []
+        grants: list[dict] = []
         try:
             self.locks.mkdir(parents=True, exist_ok=True)
             for t in ordered:
-                lk = FileLock(str(self.locks / f"{t}.lock"))
+                # 取锁走 `locktrace`（`FC-27` 提案第 1、2 条）：那里做三件事 ——
+                # ① 量这一次等/持多久并落点；② 同线程重入立刻报（而不是等满上限）；
+                # ③ 一次拿不到就按退避重试，策略用尽才判死（错误串里带次数、总时长、
+                # 最后是谁在写）。下面这一段只负责"拿不到就翻成 `StoreError`"。
                 try:
-                    lk.acquire(timeout=timeout)
-                except Timeout as e:
-                    raise StoreError(
-                        f"获取 {t} 的锁超时（{timeout}s）。可能有另一个智能体持有该锁；"
-                        "若进程已死，锁文件是可安全删除的（filelock 用 OS 锁，不含内容）。"
-                    ) from e
+                    lk, grant = LT.acquire_lock(
+                        lambda t=t: FileLock(str(self.locks / f"{t}.lock")),
+                        store=self, table=t, actor=actor, note=note,
+                        timeout=timeout, where="store.tx")
+                except LT.LockAcquireFailed as e:
+                    raise StoreError(LT.describe_failure(e, timeout=timeout)) from e
                 held.append(lk)
+                grants.append(grant)
 
             t = Tx(self, ordered + tuple(retired), actor, note)
             yield t
@@ -1577,12 +1618,17 @@ class Store:
                 to_write.append((self.data / spec["file"], doc))
 
             wlock = self._writer_lock(timeout=timeout)
+            # 写者锁也走同一套取锁埋点（它是"提交阶段"那一支，真机上与表锁不是同一个
+            # 失败面，所以读数要分开：`table="_writer"`）。
             try:
-                wlock.acquire()
-            except Timeout as e:
+                wlock, wgrant = LT.acquire_lock(
+                    lambda: wlock, store=self, table="_writer", actor=actor,
+                    note=note, timeout=timeout, where="store.tx:commit")
+            except LT.LockAcquireFailed as e:
                 raise StoreError(
                     f"获取写者锁超时（{timeout}s，提交阶段）。可能有另一个进程正在"
                     "rebuild/init 这个工作区；若进程已死，锁文件是可安全删除的。"
+                    + LT.describe_failure(e, timeout=timeout)
                 ) from e
             try:
                 # `R6-AN-1`：counters 的最终内容在写者锁内定 —— 读盘、合并、
@@ -1616,25 +1662,20 @@ class Store:
                             "处置是腾出空间或改权限后重试，而不是重跑整个流程。"
                         ) from exc
             finally:
-                try:
-                    wlock.release()
-                except Exception:  # noqa: BLE001
-                    pass
+                LT.release_lock(wlock, wgrant)
         finally:
             #  无论成功还是失败都必须清空事务内的计数器缓存。
             # 只在提交成功时清，会让失败事务把改过的计数留在内存里：下一次
             # alloc_id 会基于一个磁盘上并不存在的值发号，轻则产生 ID 空洞，
             # 重则与另一个进程发出的号真撞号，而按主键 upsert 会静默覆盖。
             self._dirty_counters = None
-            for lk in reversed(held):
-                try:
-                    lk.release()
-                except Exception:  # noqa: BLE001
-                    # 释放锁失败刻意不向上抛：这段在 `finally` 里，抛出去会掩盖
-                    # 真正的失败原因（事务里那个异常才是要报的）。而且 filelock 用的是
-                    # OS 锁，进程退出时由内核回收，锁文件可安全删除 —— 泄漏的代价是有限的，
-                    # 而掩盖原始异常会让"为什么这笔事务失败"永远查不出来。
-                    pass
+            for lk, grant in reversed(list(zip(held, grants))):
+                # 放锁失败刻意不向上抛（`LT.release_lock` 自己吞掉并记一条）：
+                # 这段在 `finally` 里，抛出去会掩盖真正的失败原因（事务里那个异常
+                # 才是要报的）。而且 filelock 用的是 OS 锁，进程退出时由内核回收，
+                # 锁文件可安全删除 —— 泄漏的代价是有限的，而掩盖原始异常会让
+                # "为什么这笔事务失败"永远查不出来。
+                LT.release_lock(lk, grant)
 
     # ---------------------------------------------------------------- 事件日志
     def _append_events(self, events: list[dict]) -> None:
