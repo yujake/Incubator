@@ -195,6 +195,61 @@ def caller(store: Any = None) -> dict[str, str]:
     return {"role": role, "task_id": task, "instance": instance, "code": code}
 
 
+def write_identity(store: Any, role: Any, *, actor: Any = "", task_id: Any = None,
+                   instance: Any = None) -> dict[str, Any]:
+    """落行时的身份读数：身份格 / 记录格 / 展示格三格一次读齐（写侧唯一实现）。
+
+    返回值与 `identity.absolute_identity` 同一份读数，另把三格折成写侧直接能用的名字：
+
+    - `code` / `instance_code`：身份格。只取实例级绝对编码（名册项出生号，
+      `identity.INSTANCE_CODE_SOURCE`），同一实例跨 summon / 唤醒不变；
+    - `task_id`：记录格（这一行是哪一趟写的）；它只进 `owner_task`；
+    - `instance`：展示格（名册名 / 召唤标签）；它只进 `owner_instance`；
+    - `checked` / `why`：三态。`checked=False` 是没查成；`checked=True, code=""`
+      是查过了、这一笔没有实例编码 —— 两档都要留下，不折成一个空串了事。
+
+    为什么身份格不许退回台账号（2026-12-12，真机 `projects/my-research-3` §6）：
+    台账号是「哪一趟」，不是「哪一支笔」。拿它当身份，同一实例的第二趟就与第一趟
+    成了两个人 —— 自己的实验行撤不掉（受控拒 `row_not_yours`），复用 / 比对也都
+    读不到自己那一行。名册项出生号在第一次 summon 时恰好等于本趟台账号，
+    所以两种写法在首趟的行上长得一样；能分开它们的只有同一实例的第二趟
+    （判据见 `tests/test_experiment_owner_code_is_the_birth_code.py`）。
+    拿不到码就留空 + 一句 `why`：那一行的归属是 unknown（撤销会受控拒），
+    这比把台账号写进身份格诚实。
+
+    唯一读法是 `owner_cells`（三格映射也只许这一处）。
+    """
+    got = dict(_IDENT.absolute_identity(store, role, task_id=task_id,
+                                        instance=instance, actor=str(actor or "")))
+    display = dict(got.get("display") or {})
+    code = str(got.get("code") or "").strip()
+    return {
+        "role": str(role or ""),
+        "task_id": str(got.get("task_id") or "").strip(),
+        "instance": str(display.get("instance") or "").strip(),
+        "code": code,
+        "instance_code": code,
+        "checked": bool(got.get("checked")),
+        "conflict": str(display.get("conflict") or ""),
+        "why": str(got.get("why") or ""),
+    }
+
+
+def owner_cells(reading: Mapping[str, Any]) -> dict[str, str]:
+    """把一份身份读数折成落行的三格：`{owner_task, owner_instance, owner_instance_code}`。
+
+    只许这一处做映射：`owner_task` 永远取记录格 `task_id`，`owner_instance_code`
+    永远取身份格 `code`（没有就空串），`owner_instance` 永远取展示格。三者互换任一格
+    就是「拿台账号 / 名册名当身份」那条旧缺陷（`write_identity` 的 docstring）。
+    """
+    got = dict(reading or {})
+    return {
+        OWNER_TASK: str(got.get("task_id") or "").strip(),
+        OWNER_INSTANCE: str(got.get("instance") or "").strip(),
+        OWNER_CODE: str(got.get("code") or got.get("instance_code") or "").strip(),
+    }
+
+
 def owned(table: str) -> bool:
     """这张表有没有行级归属（没有 ⇒ 本模块全部放行、一个字节都不动）。"""
     return str(table or "") in OWNED_TABLES

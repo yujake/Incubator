@@ -64,7 +64,7 @@ from ..agent_e._support import (
 from .. import programpaths as _PP   # 逐步对照表的路径拼装只有这一处
 from .. import statementbody as SB
 from .. import statementledger as SL   # 命题台账的查口（按号 / 按关键词，只读、零模型）
-from .. import identity as _IDENT     # 实例身份的单一来源（K11：行级归属两格）
+from .. import rowscope as _RS        # 行级归属三格的唯一折法（K11）
 from .. import schema as S            # 号段表 / 归属字段名的唯一来源
 from .. import verifications as _VR   # 正文 sha 与证明清单的口径各只有一处
 from .. import proofregistry as _PR
@@ -385,13 +385,15 @@ class _Record:
                 verifier_subject_key=claim_key if output else "",
                 created_by=self.actor,
             )
-            # 行级归属（K11）：这一行是哪一趟、哪个 L 实例写下的。两格与 `created_by`
-            # 分开：`created_by` 是 actor（可能只剩角色桶），这两格是「这一支笔」。
-            _l_ident = _IDENT.resolve_identity(
-                self.store, "L", actor=str(self.actor or ""))
-            built.owner_task = str(_l_ident.get("task_id") or "")
-            built.owner_instance = str(_l_ident.get("instance") or "")
-            built.owner_instance_code = str(_l_ident.get("instance_code") or "")
+            # 行级归属（K11）：这一行是哪一趟、哪个 L 实例写下的。三格与 `created_by`
+            # 分开：`created_by` 是 actor（可能只剩角色桶），这三格是「这一支笔」。
+            # 身份读数只走 `rowscope.write_identity`（内部 `identity.absolute_identity`）：
+            # 身份格是名册项出生号、记录格是本趟台账号、展示格是名册名；拿不到码就空。
+            _l_ident = _RS.write_identity(self.store, "L", actor=str(self.actor or ""))
+            _cells = _RS.owner_cells(_l_ident)
+            built.owner_task = _cells[_RS.OWNER_TASK]
+            built.owner_instance = _cells[_RS.OWNER_INSTANCE]
+            built.owner_instance_code = _cells[_RS.OWNER_CODE]
             tx.upsert("experiments", built.to_dict(), note=f"formal:{claim_key}")
         after_row, _ = self._statement_row(sid)
         after = str((after_row or {}).get("evidence_kind") or "")

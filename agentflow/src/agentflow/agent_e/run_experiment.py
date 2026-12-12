@@ -238,18 +238,27 @@ def is_toy_example(reading: object) -> bool:
 
 class _RunExperiment:
     def _writer(self) -> dict[str, str]:
-        """这一趟 E 的写者身份：`{role, task_id, instance}`（一次读全，本趟共用）。
+        """这一趟 E 的写者身份：`{role, task_id, instance, code, instance_code, conflict, why}`。
 
         K12（2026-11-19）：撤销 / 复用 / progress 三条台账读法都改成本写者名下的行，
-        而「本写者是谁」只有这一处回答 —— 三处各拼一份身份，迟早会拼出三种口径
-        （`identity.resolve_identity` 是唯一来源；读不到 ⇒ 空串，`rowscope` 据此 fail-closed）。
+        而「本写者是谁」只有这一处回答 —— 三处各拼一份身份，迟早会拼出三种口径。
+        身份读数只走 `rowscope.write_identity`（内部是 `identity.absolute_identity`
+        这一个入口）：`code` 是名册项出生号，`task_id` 只是记录格；读不到码 ⇒
+        `code=""` + 一句 `why`，不拿台账号顶（见 `write_identity` 的 docstring）。
         """
         cached = getattr(self, "_writer_reading", None)
         if cached is None:
-            got = _IDENTITY.resolve_identity(self.store, "E", actor=str(self.actor or ""))
-            cached = {"role": "E", "task_id": str(got.get("task_id") or ""),
-                      "instance": str(got.get("instance") or ""),
-                      "code": str(got.get("instance_code") or "")}
+            got = _RS.write_identity(self.store, "E", actor=str(self.actor or ""))
+            cached = {
+                "role": "E",
+                "task_id": str(got.get("task_id") or ""),
+                "instance": str(got.get("instance") or ""),
+                "code": str(got.get("code") or ""),
+                # `land_report` / `land_manuscript` 读的是这个名字（与 `code` 同值）。
+                "instance_code": str(got.get("instance_code") or ""),
+                "conflict": str(got.get("conflict") or ""),
+                "why": str(got.get("why") or ""),
+            }
             self._writer_reading = cached
         return cached
 
@@ -844,9 +853,12 @@ class _RunExperiment:
             # ---- 行级归属（K11）：这一行是哪一趟、哪个 E 实例写下的。
             # 与 `created_by` 分开：`created_by` 是 actor（可能只剩角色桶 `agent-E`），
             # 这两格是「这一支笔」—— 撤销 / 复用 / progress / 读侧都按它判。
-            row.owner_task = str(_writer_ident["task_id"])
-            row.owner_instance = str(_writer_ident["instance"])
-            row.owner_instance_code = str(_writer_ident.get("code") or "")
+            # 三格只从 `rowscope.owner_cells` 折出（映射唯一一处）：身份格是名册项出生号，
+            # 记录格是本趟台账号；身份格拿不到就空，绝不拿台账号顶上。
+            _owner = _RS.owner_cells(_writer_ident)
+            row.owner_task = _owner[_RS.OWNER_TASK]
+            row.owner_instance = _owner[_RS.OWNER_INSTANCE]
+            row.owner_instance_code = _owner[_RS.OWNER_CODE]
             # ---- [5a3] E 的证明手稿（2026-11-03 业主：E 拿 V 签的流程与 F 一样） ----
             #
             # ②③ 的读数（上面 [5a]）回答的是「这份穷举证据可不可核」；「手稿」回答的是
