@@ -80,8 +80,9 @@ import { PagedTable } from "../components/PagedTable";
 import { blank, cell, IdentityCell } from "../components/Table";
 import type { Column } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
-import { COLUMN_KEYS, columnTri, useEvidenceColumns } from "../evidenceColumns";
-import type { ColumnFlag, ColumnKey } from "../evidenceColumns";
+import { COLUMN_KEYS, COLUMN_PAGE_ROWS, columnTri, SUMMARY_ROWS, useEvidenceColumns }
+  from "../evidenceColumns";
+import type { ColumnFlag, ColumnKey, ColumnPage, ColumnRequest } from "../evidenceColumns";
 import { useLive } from "../live";
 import {
   bodyText,
@@ -109,9 +110,22 @@ import type {
   Tri,
 } from "../types";
 
-/** 单栏取数：摘要档与全量档各走各的查询参数（两次点击、两种档，不混）。 */
-function fetchEvidenceColumn(key: ColumnKey, full: boolean): Promise<EvidenceColumnView> {
-  return api.getEvidenceColumn(key, full ? { full: true } : { summary: true });
+/** 单栏取数：摘要档与全量档各走各的查询参数（两次点击、两种档，不混）。
+ *
+ * 两根轴都在 `req` 里：`full` 是字段档，`offset` / `limit` 是行窗。全字段档一页
+ * `COLUMN_PAGE_ROWS` 行（后端同一个页大小），摘要档是首屏 `SUMMARY_ROWS` 行 ——
+ * 「取全部」不再一次要整表（那会把重栏打过 8 s 时限，见 `evidenceColumns.ts`）。
+ */
+function fetchEvidenceColumn(
+  key: ColumnKey,
+  req: ColumnRequest,
+): Promise<EvidenceColumnView> {
+  return api.getEvidenceColumn(
+    key,
+    req.full
+      ? { full: true, limit: req.limit, offset: req.offset }
+      : { summary: true, limit: req.limit, offset: req.offset },
+  );
 }
 
 /** 单栏取数失败的那一句（超时与别的失败分开说，且都不折成「没有数据」）。 */
@@ -129,22 +143,78 @@ function totalOf(ev: EvidenceView, key: string, shown: number): number {
   return typeof raw === "number" ? raw : shown;
 }
 
-/** 这一栏被首屏摘要切过时那一句（不许把"首屏画了 N 行"读成"一共 N 行"）。
+/** 卡片抬头那句「几行 / 共几行」：没读出时写「未读出」，不印 0。
  *
- * 空串 = 没切过（这一栏给全了）。判据 `${shown} < ${total}` 而不是看 `rows_mode`：
- * 全量档里也可能某一栏本来就只有几行，那种情况一个字都不该多说。
+ * 为什么需要它（真机截图：整面 11/11 已回、命题台账那栏 `未读出`，抬头却印着
+ * 「0 条 · 共 0 条」）：`rows_total` 在"连一共多少行都没读到"时是 `null`，而
+ * 兜底成 0 就把「没查成」读成了「读到了、里面是空的」。这一格只改抬头那句话，
+ * 三态与行一个都不动。
  */
-function rowsNote(ev: EvidenceView, key: string, shown: number): string {
-  const total = totalOf(ev, key, shown);
-  if (total <= shown) {
-    return "";
+function countLine(ev: EvidenceView, key: ColumnKey, unit: string, withTotal: boolean): string {
+  const shown = (ev[key] as unknown as unknown[]).length;
+  if (isUnreadable(columnTri(ev, key))) {
+    return `未读出（不是 0 ${unit}）`;
   }
-  return `这一栏共 ${total} 行，首屏只画了前 ${shown} 行（摘要档）—— 点这张卡上面的「取全部」拉整表。`;
+  const total = totalOf(ev, key, shown);
+  return withTotal ? `${shown} ${unit} · 共 ${total} ${unit}` : `${shown} ${unit}`;
 }
 
-/** `rowsNote` 那一句的渲染（空串 ⇒ 什么都不画）。 */
-function PartialRows(props: { note: string }) {
-  return props.note === "" ? null : <div class="readings tri-reason">{props.note}</div>;
+/** 一栏的分页读数与「加载更多」：已取多少 / 共多少 / 下一页；页错只写在这一栏里。
+ *
+ * 摘要档不给「加载更多」：那一档的出口是上面那张卡里的「取全部」（换成全字段档，
+ * 每页 `COLUMN_PAGE_ROWS` 行）。全字段档每栏一页一次点击，起点由服务端回的
+ * `rows_offset + rows.length` 推 —— 页面不自己数行。
+ */
+function ColumnPaging(props: {
+  columnKey: ColumnKey;
+  full: boolean;
+  page: ColumnPage;
+  shown: number;
+  onLoadMore: (key: ColumnKey) => void;
+}) {
+  const total = props.page.total;
+  if (!props.full) {
+    if (total === null || total <= props.shown) {
+      return null;
+    }
+    return (
+      <div class="readings tri-reason">
+        这一栏共 {total} 行，首屏只画了前 {props.shown} 行（摘要档）—— 点这张卡上面的
+        「取全部」拉整表（全字段档每页 {COLUMN_PAGE_ROWS} 行，一页一页取）。
+      </div>
+    );
+  }
+  return (
+    <div class="readings" data-column-page={props.columnKey}>
+      <span
+        data-rows-shown={String(props.shown)}
+        data-rows-total={total === null ? "" : String(total)}
+      >
+        {total === null
+          ? `已取 ${props.shown} 行（这一栏的真实总行数还没读到）`
+          : `已取 ${props.shown} / 共 ${total} 行`}
+      </span>{" "}
+      {props.page.hasMore ? (
+        <button
+          class="btn"
+          type="button"
+          disabled={props.page.loading}
+          data-column-more={props.columnKey}
+          data-loading={props.page.loading ? "1" : "0"}
+          onClick={() => props.onLoadMore(props.columnKey)}
+        >
+          {props.page.loading ? "正在取下一页…" : `加载更多（每页 ${COLUMN_PAGE_ROWS} 行）`}
+        </button>
+      ) : (
+        <span class="tri-reason">{total === null ? "" : "这一栏取完了。"}</span>
+      )}
+      {props.page.problem === "" ? null : (
+        <div class="tri-reason" data-page-problem={props.columnKey}>
+          {props.page.problem}（已取的 {props.shown} 行仍在上屏）
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ============================================================== 分栏与骨架
@@ -589,12 +659,13 @@ export function Evidence() {
   const live = useLive();
   // 十一栏各一条请求（`?table=<栏>`）：骨架先出，哪一栏先回来哪一栏先上屏。
   // `live.version` 只用来提示「盘上变了」，不触发取数（策略在 `evidenceColumns.ts`）。
-  const { ev, flags, loaded, reload, refreshing, stale, changes } = useEvidenceColumns(
-    full,
-    live.version,
-    fetchEvidenceColumn,
-    columnProblem,
-  );
+  const { ev, flags, loaded, pages, reload, loadMore, refreshing, stale, changes } =
+    useEvidenceColumns(
+      full,
+      live.version,
+      fetchEvidenceColumn,
+      columnProblem,
+    );
 
   // 五档计数与「不是逐字 / 语义通过」的那批行由同一趟扫出来（每行只算一次引文状态）。
   const { tally, notClean } = quoteScan(ev.relations);
@@ -669,21 +740,25 @@ export function Evidence() {
         </div>
         {/* 首屏摘要（AUDIT F12）：这一格必须说清"这一份是全量还是摘要、一共多少行"，
             否则"命题台账 40 条"会把真实总数读没。四格读数全部来自后端的
-            `rows_mode` / `rows_limit` / `rows_offset` / `rows_total`。 */}
+            `rows_mode` / `rows_limit` / `rows_offset` / `rows_total`。
+            2026-12-12：全字段档按页取（后端 `FULL_PAGE_ROWS`），所以这一行说"每栏
+            每页 N 行、切过哪几栏"，不再说"最多全部 行"（那句在全字段档已经是假的）。 */}
         <div class="readings">
-          读数档{" "}
-          <span class="mono">{ev.rows_mode}</span>（每栏 {ev.rows_offset} 起，最多{" "}
-          <span class="mono">{ev.rows_limit === 0 ? "全部" : ev.rows_limit}</span> 行）·{" "}
-          字段档 <span class="mono">{ev.rows_fields}</span>
+          读数档 <span class="mono">{ev.rows_mode}</span>（
+          {full
+            ? <>每栏每页 <span class="mono">{COLUMN_PAGE_ROWS}</span> 行，一页一页取</>
+            : <>每栏首屏 <span class="mono">{SUMMARY_ROWS}</span> 行</>}
+          ）· 字段档 <span class="mono">{ev.rows_fields}</span>
           {ev.rows_fields === "compact"
             ? "（长字段省掉/截断：省了哪些见 rows_omitted，截了哪些见 rows_clipped；要全文点「取全部」）"
             : "（全字段）"} ·{" "}
           {cutColumns.length === 0 ? (
-            <span>这一份是全量：每一栏给全了。</span>
+            <span>{full ? "每一栏一页就取完了。" : "这一份是全量：每一栏给全了。"}</span>
           ) : (
             <span>
-              首屏摘要切过这几栏：<span class="mono">{cutColumns.join(" / ")}</span>
-              （每栏下面的「共 N 行」是真实总数）
+              {full ? "这一页之外还有行的栏：" : "首屏摘要切过这几栏："}
+              <span class="mono">{cutColumns.join(" / ")}</span>
+              （每栏下面的「已取 M / 共 N 行」都是真实读数；要接着取点各栏的「加载更多」）
             </span>
           )}{" "}
           {full ? (
@@ -706,7 +781,7 @@ export function Evidence() {
                 reload();
               }}
             >
-              取全部（整表，慢）
+              取全部（全字段档，每页 {COLUMN_PAGE_ROWS} 行）
             </button>
           )}
         </div>
@@ -719,12 +794,12 @@ export function Evidence() {
 
       <ColumnShell
         title="命题台账"
-        subtitle={`${ev.statements.length} 条 · 共 ${totalOf(ev, "statements", ev.statements.length)} 条`}
+        subtitle={`${countLine(ev, "statements", "条", true)}`}
         keyName="statements"
         tri={ev.statements_tri}
         state={flags.statements}
       >
-        <PartialRows note={rowsNote(ev, "statements", ev.statements.length)} />
+        <ColumnPaging columnKey="statements" full={full} page={pages.statements} shown={ev.statements.length} onLoadMore={loadMore} />
         {isUnreadable(ev.statements_tri) ? (
           <span class="empty">这一栏没查成（不是"0 条"）。</span>
         ) : ev.statements_tri === "not_applicable" ? (
@@ -742,12 +817,12 @@ export function Evidence() {
 
       <ColumnShell
         title="猜想与反例"
-        subtitle={`${ev.conjectures.length} 条`}
+        subtitle={`${countLine(ev, "conjectures", "条", false)}`}
         keyName="conjectures"
         tri={ev.conjectures_tri}
         state={flags.conjectures}
       >
-        <PartialRows note={rowsNote(ev, "conjectures", ev.conjectures.length)} />
+        <ColumnPaging columnKey="conjectures" full={full} page={pages.conjectures} shown={ev.conjectures.length} onLoadMore={loadMore} />
         {isUnreadable(ev.conjectures_tri) ? (
           <span class="empty">这一栏没查成（不是"0 条"）。</span>
         ) : ev.conjectures_tri === "not_applicable" ? (
@@ -795,12 +870,12 @@ export function Evidence() {
 
       <ColumnShell
         title="实验"
-        subtitle={`${ev.experiments.length} 条`}
+        subtitle={`${countLine(ev, "experiments", "条", false)}`}
         keyName="experiments"
         tri={ev.experiments_tri}
         state={flags.experiments}
       >
-        <PartialRows note={rowsNote(ev, "experiments", ev.experiments.length)} />
+        <ColumnPaging columnKey="experiments" full={full} page={pages.experiments} shown={ev.experiments.length} onLoadMore={loadMore} />
         {isUnreadable(ev.experiments_tri) ? (
           <span class="empty">这一栏没查成（不是"0 条"）。</span>
         ) : ev.experiments_tri === "not_applicable" ? (
@@ -873,12 +948,12 @@ export function Evidence() {
 
       <ColumnShell
         title="审校发现"
-        subtitle={`${ev.review_findings.length} 条`}
+        subtitle={`${countLine(ev, "review_findings", "条", false)}`}
         keyName="review_findings"
         tri={ev.review_findings_tri}
         state={flags.review_findings}
       >
-        <PartialRows note={rowsNote(ev, "review_findings", ev.review_findings.length)} />
+        <ColumnPaging columnKey="review_findings" full={full} page={pages.review_findings} shown={ev.review_findings.length} onLoadMore={loadMore} />
         {isUnreadable(ev.review_findings_tri) ? (
           <span class="empty">这一栏没查成（不是"0 条"）。</span>
         ) : ev.review_findings_tri === "not_applicable" ? (
@@ -912,12 +987,12 @@ export function Evidence() {
 
       <ColumnShell
         title="稿件台账"
-        subtitle={`${ev.documents.length} 份`}
+        subtitle={`${countLine(ev, "documents", "份", false)}`}
         keyName="documents"
         tri={ev.documents_tri}
         state={flags.documents}
       >
-        <PartialRows note={rowsNote(ev, "documents", ev.documents.length)} />
+        <ColumnPaging columnKey="documents" full={full} page={pages.documents} shown={ev.documents.length} onLoadMore={loadMore} />
         {isUnreadable(ev.documents_tri) ? (
           <span class="empty">这一栏没查成（不是"0 份"）。</span>
         ) : ev.documents_tri === "not_applicable" ? (
@@ -961,7 +1036,7 @@ export function Evidence() {
         tri={ev.relations_tri}
         state={flags.relations}
       >
-        <PartialRows note={rowsNote(ev, "relations", ev.relations.length)} />
+        <ColumnPaging columnKey="relations" full={full} page={pages.relations} shown={ev.relations.length} onLoadMore={loadMore} />
         {isUnreadable(ev.relations_tri) ? (
           <span class="empty">这一栏没查成 —— 那几个数不是 0，是没读到。</span>
         ) : ev.relations_tri === "not_applicable" ? (
@@ -1007,12 +1082,12 @@ export function Evidence() {
 
       <ColumnShell
         title="证明级（V 的验证台账）"
-        subtitle={`${ev.verifications.length} 条 · reviewed 按证明逐条`}
+        subtitle={`${countLine(ev, "verifications", "条", false)} · reviewed 按证明逐条`}
         keyName="verifications"
         tri={ev.verifications_tri}
         state={flags.verifications}
       >
-        <PartialRows note={rowsNote(ev, "verifications", ev.verifications.length)} />
+        <ColumnPaging columnKey="verifications" full={full} page={pages.verifications} shown={ev.verifications.length} onLoadMore={loadMore} />
         <div class="readings">
           这一栏是 V 的签名行：<span class="mono">verdict</span> 只有「成立」显绿，其余档显黄
           （不假装通过）；<span class="mono">unresolved_errors</span> 与「证明一致」那一格要一起读，
@@ -1076,12 +1151,12 @@ export function Evidence() {
 
       <ColumnShell
         title="秘书决策"
-        subtitle={`${ev.secretary.length} 条`}
+        subtitle={`${countLine(ev, "secretary", "条", false)}`}
         keyName="secretary"
         tri={ev.secretary_tri}
         state={flags.secretary}
       >
-        <PartialRows note={rowsNote(ev, "secretary", ev.secretary.length)} />
+        <ColumnPaging columnKey="secretary" full={full} page={pages.secretary} shown={ev.secretary.length} onLoadMore={loadMore} />
         {isUnreadable(ev.secretary_tri) ? (
           <span class="empty">这一栏没查成（不是"0 条"）。</span>
         ) : ev.secretary_tri === "not_applicable" ? (
@@ -1145,12 +1220,12 @@ export function Evidence() {
 
       <ColumnShell
         title="分析报告（C 的产出登记行）"
-        subtitle={`${ev.analysis_reports.length} 份`}
+        subtitle={`${countLine(ev, "analysis_reports", "份", false)}`}
         keyName="analysis_reports"
         tri={ev.analysis_reports_tri}
         state={flags.analysis_reports}
       >
-        <PartialRows note={rowsNote(ev, "analysis_reports", ev.analysis_reports.length)} />
+        <ColumnPaging columnKey="analysis_reports" full={full} page={pages.analysis_reports} shown={ev.analysis_reports.length} onLoadMore={loadMore} />
         <div class="readings">
           这一栏是 C 的产出登记行（<span class="mono">analysis_reports</span>）：每个 ok 的
           分析动作都会 <span class="mono">persist()</span> 一行，所以「关系分析跑没跑」在这一栏里
@@ -1195,12 +1270,12 @@ export function Evidence() {
 
       <ColumnShell
         title="研究问题（D 的自写台账）"
-        subtitle={`${ev.research_questions.length} 条`}
+        subtitle={`${countLine(ev, "research_questions", "条", false)}`}
         keyName="research_questions"
         tri={ev.research_questions_tri}
         state={flags.research_questions}
       >
-        <PartialRows note={rowsNote(ev, "research_questions", ev.research_questions.length)} />
+        <ColumnPaging columnKey="research_questions" full={full} page={pages.research_questions} shown={ev.research_questions.length} onLoadMore={loadMore} />
         <div class="readings">
           D 的研究问题台账（<span class="mono">research_questions</span>）：从零做研究的第一步是
           把「要研究什么」立成一行可追踪的问题，这一栏读的就是那些行本身 —— 问题号 / 题面 /
@@ -1233,12 +1308,12 @@ export function Evidence() {
 
       <ColumnShell
         title="检索请求（D 提交的队列）"
-        subtitle={`${ev.search_requests.length} 条`}
+        subtitle={`${countLine(ev, "search_requests", "条", false)}`}
         keyName="search_requests"
         tri={ev.search_requests_tri}
         state={flags.search_requests}
       >
-        <PartialRows note={rowsNote(ev, "search_requests", ev.search_requests.length)} />
+        <ColumnPaging columnKey="search_requests" full={full} page={pages.search_requests} shown={ev.search_requests.length} onLoadMore={loadMore} />
         <div class="readings">
           D 提交的检索请求台账（<span class="mono">search_requests</span>）：D 的 <span class="mono">submit_gaps</span>
           把缺口写成这里的行，A 领走跑完再写回终局。这一栏读的是「提交了什么 / 做没做 /
