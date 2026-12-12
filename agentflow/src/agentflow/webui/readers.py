@@ -1488,7 +1488,6 @@ _EVIDENCE_TABLE_BY_KEY: dict[str, str] = {
     key: table for table, key, _source in _EVIDENCE_TABLES}
 
 
-# ============================================================== 台账行：谁写的、哪一趟写的
 #: 证据面每一栏的「分档字段」。为什么要有这一格（业主 2026-12-12：真机截图里
 #: 「引文回验 149+0+0+1+0 = 150，而正文说 158 条关系」）：一栏的「一共多少行」
 #: 与「每一档多少行」必须是同一份读数上的两个数，否则分档会静默吞行，读的人
@@ -1642,6 +1641,7 @@ def bucket_problems(bucket: Any) -> list[str]:
     return problems
 
 
+# ============================================================== 台账行：谁写的、哪一趟写的
 # 这一节是"读模型的 join"：三张台账面（证据 / 产物 / 收工门）返回的每一行都补三格 ——
 # `by_role` / `by_task_id` / `by_task_id_tri`。磁盘格式一个字节都不变（`schema.py` 不在
 # 这一批的改动面里），补的是"给页面读的那一刻"的派生字段。
@@ -1865,7 +1865,6 @@ def _ledger_token(field_name: str, prefix: str, row: Mapping[str, Any]) -> str:
     return f"{prefix}:{bare}" if prefix else bare
 
 
-def _token_pattern(tokens: Sequence[str]) -> re.Pattern[str]:
 #: 会话扫描缓存（每进程一份）：把「最近几段会话里能当答案的事件」解析一次，十一个
 #: 分栏请求共用。为什么需要它（真机 `projects/my-research-3`，2026-12-12 只读取证）：
 #: 单栏 `?summary=1` 的约 87% 时间花在同一条 8MB 会话尾巴的 `json.loads` + 逐行口令
@@ -1948,6 +1947,7 @@ def _ledger_scan_events(root_p: Path) -> list[tuple[str, str]] | None:
         return cached
 
 
+def _token_pattern(tokens: Sequence[str]) -> re.Pattern[str]:
     """把一批反查口令编成一条正则（词边界那一条见 :func:`_ledger_by_task_id` 第 3 条）。
 
     口令按长度倒序进交替：`re` 在同一个起点上按书写顺序试候选，长的排在前才不会被
@@ -2104,12 +2104,12 @@ def _annotate_ledger_rows(root_p: Path,
     为什么按"面"而不是按"栏"：一面上有五到七栏，每栏各扫一遍事件流就是五到七次全文件
     读。口令先收集齐、扫一遍、再回填 —— 于是"这一面一次请求一次扫描"是结构上的事实，
     不是记在文档里的一句提醒。
-    """
 
     2026-12-12 补：分栏端点把"一面"拆成了十一条请求，每个请求各调一次这里 ⇒
     "每面一遍"变成"每栏一遍"。所以候选事件那一层的扫描进了进程内缓存
     （`_ledger_scan_events`，键是会话文件的 mtime_ns + size）：同一轮刷新里
     十一个请求共用一次解析，口令匹配仍各跑各的（它依赖各栏的 token 集合）。
+    """
     tokens: list[str] = []
     for column, rows in columns.items():
         spec = _LEDGER_ROW_TOKENS.get(column)
@@ -2913,7 +2913,6 @@ STATUS_WORDS: dict[str, dict[str, str]] = {
 }
 
 
-def _status_reading(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
 def _document_review_reading(row: Mapping[str, Any]) -> dict[str, Any]:
     """稿件台账的「审校结论」三态：没审过 / 审了没结论 / 有结论，三档不许折平。
 
@@ -2956,6 +2955,7 @@ def _document_review_reading(row: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _status_reading(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
     """一行状态的呈现读数：`{status_word, lifecycle_state, lifecycle_checked}`。
 
     - `status_word`：给人读的那个词（词表见 :data:`STATUS_WORDS`；词表外的 token
@@ -2970,12 +2970,12 @@ def _document_review_reading(row: Mapping[str, Any]) -> dict[str, Any]:
     word = (STATUS_WORDS.get(table) or {}).get(raw, raw)
     out: dict[str, Any] = {"status_word": word, "lifecycle_state": "",
                            "lifecycle_checked": None}
-    if table != "statements":
     if table == "documents":
         # 稿件台账另带「审校结论」三态（见 `_document_review_reading`）：状态那一格
         # 说的是稿走到哪一步，结论那一格说的是审没审、有没有结论，两根轴不互相顶替。
         out.update(_document_review_reading(row))
         return out
+    if table != "statements":
         return out
     from .. import lifecycle as _LC
 
@@ -3389,10 +3389,10 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
     "documents": (
         "doc_id", "kind", "title", "status", "status_word", "review_rounds",
         "review_verdict", "revision", "updated_at", "created_at", "markdown_path",
-        "content_sha256", "owner_task", "owner_instance", "owner_instance_code",
         # 2026-12-12：审校结论的三态（词 / 三态 / 原因）—— 空串既不是「没审」也不是
         # 「审了没结论」，三格一起进白名单，页面才有话可说（见 `_document_review_reading`）。
         "review_verdict_word", "review_verdict_tri", "review_verdict_reason",
+        "content_sha256", "owner_task", "owner_instance", "owner_instance_code",
         # 身份格的三态（2026-12-10）：同上，码与上屏词一起给。
         "owner_instance_code_tri", "owner_instance_code_word",
         "created_by",
@@ -3790,6 +3790,10 @@ def _empty_column_face(table: str, *, limit: int, offset: int,
         "rows_clipped": {},
         "rows_nested": {},
         "store_problems": [],
+        # 分档计数（全表）：正常那一份由 `evidence_column` 填；超时那一份恒为
+        # `None`（连一共多少行都没读到，就不该有"各档多少"）。键恒在，于是两档
+        # 的键集合一致（页面只写一套读法）。
+        "buckets": None,
         "elapsed_ms": 0.0,
         "deadline_sec": EVIDENCE_COLUMN_TIMEOUT_SEC,
     }
@@ -3797,10 +3801,6 @@ def _empty_column_face(table: str, *, limit: int, offset: int,
 
 def _column_source(root_p: Path, store: Any,
                    key: str) -> tuple[list[Any], str, list[str]]:
-        # 分档计数（全表）：正常那一份由 `evidence_column` 填；超时那一份恒为
-        # `None`（连一共多少行都没读到，就不该有"各档多少"）。键恒在，于是两档
-        # 的键集合一致（页面只写一套读法）。
-        "buckets": None,
     """一栏的「原始行 + 三态 + 坏行说明」：表 / 验证台账 / 秘书台账三种出处。"""
     table = _EVIDENCE_TABLE_BY_KEY.get(key)
     if table is not None:
@@ -3897,6 +3897,9 @@ def evidence_column(root: str | Path, table: str, store: Any = None, *,
         store = Store(root_p)
     rows, tri, problems = _column_source(root_p, store, key)
     total = len(rows)
+    # 分档计数必须在切页之前算（全表，不是这一页）：页面在摘要档只拿到 20 行，
+    # 五档却要说清 150 行各落哪一档。它与 `rows_total` 是同一个 `len(rows)`。
+    out["buckets"] = _bucket_reading(key, rows)
     # 先切页、再补逐行读数：首屏（`?summary=1`）只付 20 行的注解代价，而
     # `rows_total` 用的是切行前的真实行数。全量档（`limit=0`）不切 —— 与整面
     # `page_columns` 同一条口径（那一档里 `offset` 不参与切行）。
@@ -3905,9 +3908,6 @@ def evidence_column(root: str | Path, table: str, store: Any = None, *,
     if compact:
         scratch = {key: page}
         _project_compact_face(scratch, {key: _EVIDENCE_COMPACT_FIELDS.get(key, ())},
-    # 分档计数必须在切页之前算（全表，不是这一页）：页面在摘要档只拿到 20 行，
-    # 五档却要说清 150 行各落哪一档。它与 `rows_total` 是同一个 `len(rows)`。
-    out["buckets"] = _bucket_reading(key, rows)
                               clip_fields=_EVIDENCE_CLIP_FIELDS,
                               nested_fields=_EVIDENCE_NESTED_FIELDS)
         page = scratch[key]
@@ -10704,14 +10704,6 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("rows_omitted", "Record<string, string[]>"),
       ("rows_clipped", "Record<string, string[]>"),
       ("rows_nested", "Record<string, string[]>"))),
-    ("EvidenceColumnView",
-     "evidence_column() —— `GET /api/evidence?table=<栏>`：只算一栏的读模型"
-     "（`rows` 的形状由 `table` 决定；`rows_total` 是这一栏的真实总行数，"
-     "超时那一份是 null）",
-     (("table", "string"), ("tri", "Tri"), ("reason", "string"),
-      ("rows", "Record<string, unknown>[]"),
-      ("rows_total", "number | null"),
-      ("rows_mode", "string"), ("rows_limit", "number"),
     ("EvidenceBucketView",
      "evidence_column() 的分档读数（`_bucket_reading`）：这一栏全表每一档多少行。"
      "词表各档恒在（0 也写），词表外的取值进 `other`、那一格没内容的行进 `blank`；"
@@ -10719,6 +10711,16 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
      (("table", "string"), ("field", "string"), ("vocab", "string[]"),
       ("counts", "Record<string, number>"), ("other", "number"),
       ("blank", "number"), ("rows", "number"), ("sum", "number"))),
+    ("EvidenceColumnView",
+     "evidence_column() —— `GET /api/evidence?table=<栏>`：只算一栏的读模型"
+     "（`rows` 的形状由 `table` 决定；`rows_total` 是这一栏的真实总行数，"
+     "超时那一份是 null）",
+     (("table", "string"), ("tri", "Tri"), ("reason", "string"),
+      ("rows", "Record<string, unknown>[]"),
+      ("rows_total", "number | null"),
+      # 分档计数：全表口径（不是这一页）。超时那一份是 null（连总行数都没读到）。
+      ("buckets", "EvidenceBucketView | null"),
+      ("rows_mode", "string"), ("rows_limit", "number"),
       ("rows_offset", "number"),
       ("rows_fields", "string"),
       ("rows_omitted", "Record<string, string[]>"),
@@ -10726,8 +10728,6 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("rows_nested", "Record<string, string[]>"),
       ("store_problems", "string[]"),
       # 这一条请求自己花了多久 / 这一栏的时限：页面据此印「这一栏没查成（> N 秒）」
-      # 分档计数：全表口径（不是这一页）。超时那一份是 null（连总行数都没读到）。
-      ("buckets", "EvidenceBucketView | null"),
       # 时说的是 N 是多少，而不是让读的人猜。
       ("elapsed_ms", "number"), ("deadline_sec", "number"))),
     ("ArtifactsView",
@@ -11128,6 +11128,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("lifecycle_checked", "boolean | null"),
       ("review_rounds", "number"), ("review_verdict", "string"),
       ("reviewed_at", "string"), ("reviewed_by", "string"),
+      # 2026-12-12：审校结论的三态（`_document_review_reading`）—— 没审过 /
+      # 审了没结论 / 有结论，三档各有一格词与一格原因。
+      ("review_verdict_word", "string"), ("review_verdict_tri", "Tri"),
+      ("review_verdict_reason", "string"),
       ("created_at", "string"), ("updated_at", "string"), ("revision", "number"),
       ("content_sha256", "string"), ("created_by", "string"),
       # 2026-12-10（绝对编码）：稿件行的归属身份是 `owner_instance_code`（`rowscope`
@@ -11136,10 +11140,6 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("owner_instance_code", "string"), ("owner_instance_code_tri", "string"),
       ("owner_instance_code_word", "string"))),
     ("StatementRow",
-      # 2026-12-12：审校结论的三态（`_document_review_reading`）—— 没审过 /
-      # 审了没结论 / 有结论，三档各有一格词与一格原因。
-      ("review_verdict_word", "string"), ("review_verdict_tri", "Tri"),
-      ("review_verdict_reason", "string"),
      "store.rows(\"statements\")（无真机样本 ⇒ 权威来源是 `schema.Statement`）",
      (("stmt_id", "string"), ("origin", "string"), ("kind", "string"),
       ("label", "string"), ("statement_text", "string"), ("statement_full", "string"),
