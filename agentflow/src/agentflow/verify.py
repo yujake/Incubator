@@ -984,10 +984,71 @@ def _check_5(rep, lit_by_id, questions, store):
 
 
 
+#: `evidence_kind="proof"` 的两条合法通道（设计口径，不是为某一次真机新增的规则）：
+#:
+#: 1. 穷举论证 —— `method="exhaustive_search"`：凭据是那份穷举程序的运行结果，
+#:    不是证明检查器的绑定诊断；
+#: 2. 形式化通过 —— `method="formal"`：凭据是检查器原话里绑在被检查声明名上的诊断。
+#:
+#: 两条都表示"绝对正确"；两条都不满足的 proof 档才是"自我宣称"。判据本体见
+#: :func:`_exhaustive_proof_missing` 与 `_check_6` 里的 `selfreported` 分支。
+PROOF_CHANNELS: tuple[str, ...] = ("exhaustive_search", "formal")
+
+#: 穷举通道的证据格清单（缺任一格 ⇒ 这条 proof 仍是无据的自报）。
+#:
+#: 五格都是写侧 `agent_e.run_experiment` 的穷举支实际写下的格，不是为这条判据
+#: 新加的格：`code_path` / `exit_code` / `result` / `artifact_paths` 在实验行上，
+#: 穷举结论读数在 `observations` 里（`exhaustion_report` 或 `conclusion_source`）。
+EXHAUSTIVE_PROOF_CELLS: tuple[str, ...] = (
+    "code_path", "exit_code", "result", "artifact_paths", "conclusion",
+)
+
+
+def _exhaustive_proof_missing(experiment: Mapping[str, Any] | None) -> list[str]:
+    """穷举通道缺哪几格（空清单 = 齐）。五格清单见 :data:`EXHAUSTIVE_PROOF_CELLS`。
+
+    逐格要求（从严，不许读成"proof 档什么都行"）：
+
+    1. `code_path` 非空 —— 穷举证明的签名就是那份程序（证明栏写程序地址）；
+    2. `exit_code == 0` —— 程序真的正常跑完；崩溃/超时不得当证明；
+    3. `result == "supports"` —— 正面结论；`inconclusive` 不是结论；
+    4. `artifact_paths` 里至少一份运行日志 —— 原始输出要能复读；
+    5. `observations` 里有穷举结论读数（`exhaustion_report` 或 `conclusion_source` 之一）——
+       覆盖说明 / 结论出处那一格（写侧 `agent_e.run_experiment` 的穷举支写它）。
+
+    为什么这五格而不是"检查器绑定诊断"：穷举档的凭据是程序跑出来的读数，检查器从没
+    检查过这条命题 ⇒ 拿 `verifier_output` 判它，等于要求一条根本不存在的证据。
+    """
+    row = experiment if isinstance(experiment, Mapping) else {}
+    missing: list[str] = []
+    if not str(row.get("code_path") or "").strip():
+        missing.append("`code_path`（穷举程序的相对路径）")
+    exit_code = row.get("exit_code")
+    if isinstance(exit_code, bool) or not isinstance(exit_code, int) or exit_code != 0:
+        missing.append(f"`exit_code=0`（读到 {exit_code!r}：崩溃/超时不得当证明）")
+    result = str(row.get("result") or "").strip()
+    if result != "supports":
+        missing.append(f"`result='supports'`（读到 {result!r}：没有结论的结果不是证明）")
+    artifacts = row.get("artifact_paths")
+    logs = ([str(a).strip() for a in artifacts if str(a).strip()]
+            if isinstance(artifacts, (list, tuple)) else [])
+    if not logs:
+        missing.append("`artifact_paths` 里至少一份运行日志（原始输出要能复读）")
+    obs = row.get("observations")
+    obs = obs if isinstance(obs, Mapping) else {}
+    has_conclusion = bool(obs.get("exhaustion_report")) or bool(obs.get("conclusion_source"))
+    if not has_conclusion:
+        missing.append("`observations` 里的穷举结论读数"
+                       "（`exhaustion_report` 或 `conclusion_source` 之一）")
+    return missing
+
+
 def _check_6(rep, dependencies, documents, exp_by_id, experiments):
     """`verify_all` 的第 6 段（行 582–716）。
 
-    由 `temp/_t5_split.py` 逐字搬移而来：判据一条没改，只是换了个位置。
+    由 `temp/_t5_split.py` 逐字搬移而来；本函数里唯一被改过的判据是
+    `selfreported_proof`（proof 档按通道分叉，见模块级 `PROOF_CHANNELS` 的说明）——
+    其余判据一条没动。
     入参 / 出参见该脚本的 dry-run 输出；出参是为了保持原来 for 循环变量的
     泄漏语义（后面的段确实读到了它们）。
     """
@@ -1026,37 +1087,62 @@ def _check_6(rep, dependencies, documents, exp_by_id, experiments):
             f"evidence_kind={exp_kind!r} ⇒ **断言不能强于它的依据**（FC-22）",
         ))
 
-    # ---- proof 只锚在自报字段上是漏洞：手写一行
-    # `method='formal'` + `evidence_kind='proof'` + 任意 `verifier_output` 就能进库，
-    # 口径：在 verify 里事后加严。两条硬检查（都 fail-closed、报 error）：① proof 级实验行的
-    # `verifier_output` 里必须有绑在被检查声明名上的结构化诊断（`R2-AN-2`：绑的是检查器实际检查的那个声明
-    # 名，写在 `notes` 里 —— 写入 `agent_e._declared_name_note`、读法 `formalgw.concluded_names`（只一处
-    # 实现），读不到才退回 `verifier_subject_key`）；② proof 级 claim 不能只引 `lit:`，必须至少引一条
-    # `exp:`（"那条实验较弱"由下面 `weaker` 判据负责，两条互补）。证据上界（`R2b-AN-2-A`）：`notes` 是
-    # 可写自由文本、不校验它等于本行 `claim_key` ⇒ 只到"依据可以被读出来"，不是"依据就是本行命题的"。
-    selfreported: list[tuple[str, str, str, str]] = []
+    # ---- proof 只锚在自报字段上是漏洞：手写一行就能进库。
+    # 口径：在 verify 里事后加严，且按通道分叉 —— proof 档有两条合法通道（见
+    # `PROOF_CHANNELS`）：① 穷举论证（`method="exhaustive_search"`，凭据是那份程序的运行
+    # 结果，五格清单见 `_exhaustive_proof_missing`）；② 形式化通过（`method="formal"`，
+    # 凭据是检查器原话里绑在被检查声明名上的结构化诊断）。两条都表示"绝对正确"；
+    # 两条都不满足的 proof 档才是自报，报 error。
+    #
+    # 形式化那一支的判据（`R2-AN-2`）：绑的是检查器实际检查的那个声明名，写在 `notes` 里
+    # —— 写入 `agent_e._declared_name_note`、读法 `formalgw.concluded_names`（只一处实现），
+    # 读不到才退回 `verifier_subject_key`。证据上界（`R2b-AN-2-A`）：`notes` 是
+    # 可写自由文本、不校验它等于本行 `claim_key` ⇒ 只到"依据可以被读出来"，不是"依据就是
+    # 本行命题的"。
+    #
+    # 穷举那一支不读 `verifier_output`：穷举档的检查器从没检查过这条命题，要求检查器
+    # 绑定诊断等于要求一条不存在的证据（写侧 `agent_e.run_experiment` 的穷举支根本不写
+    # 那一格）。它读的是程序运行结果那五格 —— 缺任一格仍报，不放成"proof 档什么都行"。
+    selfreported: list[tuple[str, str, str]] = []   # (experiment_id, method, 为什么不算)
     for e in experiments:
         if str(e.get("evidence_kind")) != "proof":
             continue
         eid = str(e.get("experiment_id") or "")
+        method = str(e.get("method") or "")
+        if method not in PROOF_CHANNELS:
+            selfreported.append((eid, method, (
+                f"method={method!r} 既不是穷举论证（'exhaustive_search'）"
+                "也不是形式化通过（'formal'）—— 两条合法通道都不成立")))
+            continue
+        if method == "exhaustive_search":
+            missing = _exhaustive_proof_missing(e)
+            if missing:
+                selfreported.append((eid, method, (
+                    "穷举通道的证据格不齐（缺 " + "；".join(missing) + "）—— "
+                    "穷举档的凭据就是那份程序的运行结果，缺一格就不能叫证明")))
+            continue
         key = str(e.get("verifier_subject_key") or "").strip()
         out_text = str(e.get("verifier_output") or "")
         # 被检查的声明名：优先 `notes` 里那一段（写入期的事实），
         # 读不到（历史行 / 手工行）才退回本行自己声称的 `verifier_subject_key`。
         nm = declared_name_of_notes(e.get("notes")) or key
         if not key or nm not in concluded_names(out_text):
-            selfreported.append((eid, key, nm, out_text[:80]))
-    for eid, key, nm, out_head in selfreported:
+            selfreported.append((eid, method, (
+                f"`verifier_output` 里没有**绑在**被检查声明名 {nm!r} 上的检查器诊断"
+                f"（本行 `verifier_subject_key={key!r}`；"
+                f"要的是 `'<声明名>' does not depend on any axioms` 或 "
+                f"`'<声明名>' depends on axioms: [...]`；输出开头：{out_text[:80]!r}）"
+                "—— 形式化通道的凭据就是检查器原话")))
+    for eid, method, why in selfreported:
         rep.issues.append(Issue(
             "error", "experiments", eid, "selfreported_proof",
-            f"实验 {eid} 声称 evidence_kind='proof'，但 `verifier_output` 里没有**绑在** "
-            f"被检查声明名 {nm!r} 上的检查器诊断（本行 `verifier_subject_key={key!r}`；"
-            f"要的是 `'<声明名>' does not depend on any axioms` 或 "
-            f"`'<声明名>' depends on axioms: [...]`；输出开头：{out_head!r}）"
-            "⇒ **这条 proof 是自报的**：没有任何检查器对这条命题给出过结论。"
-            "处置：拿 `formalgw`/真检查器重跑一次，把它的原始输出写回 `verifier_output`；"
-            "若本来就只是断言，就把 `evidence_kind` 改成它真实的等级"
-            "（`E-2`/`R2-AN-2`，FC-22：断言不能强于它的依据）。",
+            f"实验 {eid}（method={method!r}）声称 evidence_kind='proof'，但{why}。"
+            "⇒ **这条 proof 是自报的**：没有任何一条合法通道对这条命题给出过结论。"
+            "proof 档只有两条合法通道：① 穷举论证（`method='exhaustive_search'`：程序路径 + "
+            "`exit_code=0` + 正面结论 + 运行日志 + 穷举结论读数）；② 形式化通过"
+            "（`method='formal'`：检查器原话 + 绑在被检查声明名上的诊断）。"
+            "处置：补上该通道的证据格；若本来就只是断言，就把 `evidence_kind` 改成它真实的"
+            "等级（`E-2`/`R2-AN-2`，FC-22：断言不能强于它的依据）。",
         ))
 
     no_exp_ref: list[tuple[str, str]] = []
