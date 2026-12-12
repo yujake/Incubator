@@ -631,6 +631,11 @@ def _backend_keys(root: pathlib.Path) -> dict[str, set[str]]:
     # 与 `EvidenceView` 同一条口径 —— 让后端真的去算一栏，那一份的键集合才受核对
     # （否则 `EvidenceColumnView` 会"既不在受核对名单、也不在欠账名单"）。
     out["EvidenceColumnView"] = set(RD.evidence_column(root, "statements", limit=1))
+    # 2026-12-12：分档读数（`EvidenceColumnView.buckets`）是一层真读数，不是纯声明——
+    # 让后端真的算一栏的分档，这一层的键集合才受核对（否则 `EvidenceBucketView`
+    # 会"既不在受核对名单、也不在欠账名单"）。
+    out["EvidenceBucketView"] = set(
+        RD.evidence_column(root, "statements", limit=1)["buckets"])
 
     art = RD.artifacts_face(root)
     for key, name in (("ledger", "ArtifactRow"), ("ledger_verify", "LedgerVerifyRow"),

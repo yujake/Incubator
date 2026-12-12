@@ -777,6 +777,9 @@ def test_the_checked_types_really_have_readings(artifacts_ws: pathlib.Path) -> N
     # 2026-12-11（分栏端点）：`GET /api/evidence?table=<栏>` 的读模型。
     # 与 `EvidenceView` 同一条口径 —— 受核对名单里的接口必须在这里真的读出来。
     got["EvidenceColumnView"] = set(R.evidence_column(artifacts_ws, "statements", limit=1))
+    # 2026-12-12：分档那一层（`buckets`）也是受核对名单里的接口 —— 让后端真的算它。
+    got["EvidenceBucketView"] = set(
+        R.evidence_column(artifacts_ws, "statements", limit=1)["buckets"])
     got["VerificationRow"] = set(ev["verifications"][0])
     acc = R.acceptance_face(artifacts_ws, project_dir=str(artifacts_ws))
     got["AcceptanceView"] = set(acc)

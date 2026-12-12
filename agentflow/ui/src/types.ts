@@ -408,6 +408,18 @@ export interface EvidenceView {
   rows_nested: Record<string, string[]>;
 }
 
+/** 出处：evidence_column() 的分档读数（`_bucket_reading`）：这一栏全表每一档多少行。词表各档恒在（0 也写），词表外的取值进 `other`、那一格没内容的行进 `blank`；`rows_total == sum(counts) + other + blank` 是结构上的恒等式。 */
+export interface EvidenceBucketView {
+  table: string;
+  field: string;
+  vocab: string[];
+  counts: Record<string, number>;
+  other: number;
+  blank: number;
+  rows: number;
+  sum: number;
+}
+
 /** 出处：evidence_column() —— `GET /api/evidence?table=<栏>`：只算一栏的读模型（`rows` 的形状由 `table` 决定；`rows_total` 是这一栏的真实总行数，超时那一份是 null）。 */
 export interface EvidenceColumnView {
   table: string;
@@ -415,6 +427,7 @@ export interface EvidenceColumnView {
   reason: string;
   rows: Record<string, unknown>[];
   rows_total: number | null;
+  buckets: EvidenceBucketView | null;
   rows_mode: string;
   rows_limit: number;
   rows_offset: number;
@@ -873,6 +886,9 @@ export interface DocumentRow {
   review_verdict: string;
   reviewed_at: string;
   reviewed_by: string;
+  review_verdict_word: string;
+  review_verdict_tri: Tri;
+  review_verdict_reason: string;
   created_at: string;
   updated_at: string;
   revision: number;

@@ -2992,11 +2992,11 @@ SUMMARY_ROWS = 20
 #: `?limit=` 的上限（再多就不叫"首屏"了，而且它不该成为导出通道）。
 PAGE_ROWS_MAX = 500
 
-#: 全字段档（`?table=<栏>&full=1`）一页给多少行 —— 这一档**只按页给**，不再有
+#: 全字段档（`?table=<栏>&full=1`）一页给多少行 —— 这一档只按页给行，不再有
 #: "一次把整表全字段算完"的档（`handle_evidence` 的接线见那里）。
 #:
 #: 为什么必须分页（真机 `projects/my-research-3`，2026-12-12 只读取证）：
-#: 一次算完这一档时单栏代价**只取决于行数**，而 8 s 时限（`EVIDENCE_COLUMN_TIMEOUT_SEC`）
+#: 一次算完这一档时单栏代价只取决于行数，而 8 s 时限（`EVIDENCE_COLUMN_TIMEOUT_SEC`）
 #: 是按"一页"定的。同一份读口在 185 行的「命题」上是 1.42 s，在 582 行的
 #: `task-hw-loc-1` 上是 40.6 s（同一台机、同一条代码路径）—— 后者到点就被判成
 #: 「这一栏没查成」，于是"取全部"只对小栏可用。分页之后单请求只算一页：
@@ -3008,7 +3008,7 @@ PAGE_ROWS_MAX = 500
 #: `task-hw-loc-1` 的「命题」50 行 = 3.77 s。20 行更保险但 185 行要点九次「加载更多」，
 #: 50 与页面 `PagedTable` 的缺省页大小同一档（一次点击 = 一页 = 一屏分页）。
 #:
-#: 上限那条（`PAGE_ROWS_MAX`）仍然管着显式 `?limit=`；本常量只定**缺省**。
+#: 上限那条（`PAGE_ROWS_MAX`）仍然管着显式 `?limit=`；本常量只定缺省。
 FULL_PAGE_ROWS = 50
 
 
@@ -7930,7 +7930,7 @@ def handle_evidence(handler: Any, params: Mapping[str, str],
       `deadline_sec` …），不是十一栏的整面；这一栏真算不完时只它自己回
       `tri=unreadable`（「这一栏没查成（耗时 > N 秒）」），其余栏的请求照常出。
       参数不是那十一栏之一 ⇒ 400 并列出可选的栏；
-      **这一支的全字段档（`?full=1`）按页给行**（2026-12-12）：没显式给 `limit` 就是
+      这一支的全字段档（`?full=1`）按页给行（2026-12-12）：没显式给 `limit` 就是
       `FULL_PAGE_ROWS` 行，`?offset=` 接着取下一页 —— 一次请求只算一页，代价不随行数
       涨（理由与实测在 `FULL_PAGE_ROWS` 那一段）。读数照旧：`rows_total` 是这一栏的
       真实总行数，`rows_mode="page"` / `rows_limit` / `rows_offset` 说清取的是哪一页。
