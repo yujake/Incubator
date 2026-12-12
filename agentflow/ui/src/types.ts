@@ -542,7 +542,7 @@ export interface SettingsReading {
   raw_keys: string[];
 }
 
-/** 出处：machine_face() —— toolchain.toolchain_report() 的键 + 设置三段。 */
+/** 出处：machine_face() —— toolchain.toolchain_report() 的键 + 设置四段。 */
 export interface MachineView {
   tri: Tri;
   reason: string;
