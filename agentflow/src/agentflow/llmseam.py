@@ -835,8 +835,38 @@ class LlmSeam:
         try:
             logged = self.meter.charge_once(charge, idem_key=key)
         except Exception as exc:  # 记账失败必须看得见（它是审计面，不是可选项）
-            return {"charged": False, "usage_id": "", "reason": "charge_failed",
-                    "note": f"入账失败：{type(exc).__name__}: {exc}"}
+            # ---- 但"看得见"不等于"可以丢"（2026-12-12，真机 32 笔的根因）
+            #
+            # 改前的这一支只回一句 `charge_failed` 就返回：读数说得清"这一笔没入账"，
+            # 钱却只剩在会话流里。真机 `my-research-3` 的 32 笔、$0.056788 /
+            # 1,617,937 tokens 就是这样从账本与预算里消失的（`temp/myres3-anomalies/
+            # REPORT.md` §1 §9：它们全在 `llm_call` 上、账本一行没有）。
+            #
+            # 现在落一条"待补"（`chargefallback`）：先账外日志、再账本行
+            # （带 `pending_writeback` 记号），由下一次 flush 补齐。
+            # 三种结局各有自己的读数，不折成一档：
+            #   charge_pending —— 已落待补（账本行或账外日志），钱没丢；
+            #   charge_lost    —— 连账外日志都写不进去（盘满/权限），只剩这条事件；
+            #   no_meter       —— 没接账本（上面那一支），不是失败。
+            from . import chargefallback as CF
+
+            store = getattr(self.meter, "store", None)
+            kept = CF.record_pending(store, charge, idem_key=key, note=note,
+                                     error=f"{type(exc).__name__}: {exc}")
+            pending_id = str(kept.get("pending_id") or "")
+            in_ledger = bool(kept.get("in_ledger"))
+            kept_somewhere = bool(kept.get("journaled") or in_ledger)
+            if kept_somewhere:
+                tail = (f"；待补 {pending_id}（{kept.get('reason') or ''}）"
+                        "—— 钱没有丢，下一次 flush 补齐")
+            else:
+                tail = (f"；待补也没落成（{kept.get('reason') or ''}）"
+                        "—— 这一笔只剩这条事件，必须人工补账")
+            return {"charged": False, "usage_id": str(kept.get("usage_id") or ""),
+                    "reason": "charge_pending" if kept_somewhere else "charge_lost",
+                    "idem_key": key, "pending_id": pending_id,
+                    "pending_in_ledger": in_ledger,
+                    "note": f"入账失败：{type(exc).__name__}: {exc}{tail}"}
         return {
             "charged": bool(logged.get("recorded")),
             "usage_id": str(logged.get("usage_id") or ""),

@@ -185,6 +185,7 @@ DATA_LEDGERS: tuple[str, ...] = (
     "lit_url_origins.jsonl",         # search_tools._URL_ORIGIN_LEDGER_NAME
     "research_request_ledger.json",  # verify.py:1469
     "inherit-ledger.json",           # inherit.LEDGER_REL（继承台账，目标工作区自己的账）
+    "usage_pending.jsonl",           # chargefallback.JOURNAL_NAME（记账失败的待补日志）
 )
 
 #: 角色名（`schema.ROLES` + 主控）：`manuscripts/<角色>/`、`work/<角色>/` 的第二段只认它们。

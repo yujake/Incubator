@@ -159,22 +159,70 @@ def writeback_now(store: Any, task_id: Any, *, role: str = "",
         return meter._sync_task_usage(tx, tid)
 
 
+def observe_terminal(store: Any, task_id: Any, *, role: str = "",
+                     scope: str = "summon") -> dict:
+    """任务刚落终态：把账本上该号的汇总补回 `tasks`（终态也是回写的观察点）。
+
+    为什么要这一格（真机 `my-research-3` 的 `t-000685` / `t-000686`）：
+    这两行 `tasks.tokens/usd` 是 0，而账本上各有 8 行 / 4 行钱。判决是
+    "行上没回写"，不是"账上多记" —— 事件流里 `charge:writeback` 一路把
+    `t-000685` 抄到 400,949，然后 `conductor` 的 `finish:done` 用调用方
+    声明的 0 把两格盖了回去（`t-000686` 是 dispose 收口，连结算都没有）。
+    改前回写只发生在"记账那一刻"与"读 `tasks` 之前"，于是终态行一旦被盖，
+    就一直停在 0 直到有人读它。
+
+    这里先无锁读一次账本合计与该行，不同才开事务（常见路径一次锁都不抢）。
+    不抛：失败如实回 `reason`，由调用方记日志 —— 终态已成事实，观察点不许翻转它。
+    """
+    tid = str(task_id or "").strip()
+    if not tid:
+        return {"written": False, "reason": "no_task_id"}
+    from .tokenmeter import TokenMeter
+
+    meter = TokenMeter(store)
+    try:
+        tokens = int(meter.tokens_for(tid))
+        usd = float(meter.usd_for(tid))
+    except Exception as exc:  # noqa: BLE001 —— 读不出来就如实说，不假装"已同步"
+        return {"written": False, "reason": f"账本读不出来：{type(exc).__name__}: {exc}"}
+    row = next((r for r in store.rows("tasks")
+                if str(r.get("task_id") or "") == tid), None)
+    if row is None:
+        return {"written": False, "reason": "task_not_in_tasks", "task_id": tid}
+    if (int(row.get("tokens") or 0) == tokens
+            and round(float(row.get("usd") or 0.0), 6) == round(usd, 6)):
+        return {"written": False, "reason": "already_in_sync",
+                "tokens": tokens, "usd": usd}
+    try:
+        return writeback_now(store, tid, role=role, scope=scope)
+    except Exception as exc:  # noqa: BLE001 —— 见 docstring：不抛
+        return {"written": False, "task_id": tid,
+                "reason": f"回写失败：{type(exc).__name__}: {exc}"}
+
+
 def flush_pending(store: Any) -> dict:
     """把攒着的 `tasks.tokens/usd` 回写一次刷完（一张 `tasks` 锁、一笔事务）。
 
-    返回 `{flushed, rows_written, task_ids, per_task, reason}`。它不抛：读路径与
+    返回 `{flushed, rows_written, task_ids, per_task, reason, settle}`。它不抛：读路径与
     记账路径都会调它（读路径的钩子不允许把一次读变成失败），失败如实回 `reason`
-    并把这一批放回去等下一次。
+    并把这一批放回去等下一次。`settle` 是这一次顺带补掉的"待补"读数
+    （`chargefallback.settle_pending` 的返回；攒批与待补在同一个观察点上收口）。
 
     重入闸：本线程正持着 `tasks` 的锁时不刷（`locktrace.thread_holds`）——
     在锁内再开一笔 `tx("tasks")` 就是同线程重入，那正是这次要修掉的那类死等。
     """
+    # ---- 观察点先补"待补"（记账失败兜底）：攒批与待补是两件事，
+    # 但它们在同一个观察点上收口（读 `tasks` 的人 / 结算 / 对账都会走到这里）。
+    # `settle_pending` 自己不抛；它补齐之后 `_PEND` 里可能又多出几行，所以放在最前面。
+    from .chargefallback import settle_pending
+
+    settled = settle_pending(store)
     with _PEND_LOCK:
         pend = _PEND.pop(store, None) or {}
         _PEND_LAST[store] = time.monotonic()
     if not pend:
         return {"flushed": 0, "rows_written": 0, "task_ids": [], "per_task": {},
-                "reason": ""}
+                "reason": "", "settle": settled}
     from . import locktrace as LT
 
     if LT.thread_holds("tasks"):
@@ -183,7 +231,8 @@ def flush_pending(store: Any) -> dict:
             _MERGE_STATS["skipped_held"] += 1
         return {"flushed": 0, "rows_written": 0, "task_ids": sorted(pend),
                 "per_task": {},
-                "reason": "本线程此刻持着 tasks 的锁 ⇒ 这次不刷（在锁内再开一笔就是重入）"}
+                "reason": "本线程此刻持着 tasks 的锁 ⇒ 这次不刷（在锁内再开一笔就是重入）",
+                "settle": settled}
     # 延迟导入：`tokenmeter` 在模块级引本模块，反向在顶层引会成环。
     from .tokenmeter import TokenMeter
 
@@ -208,9 +257,11 @@ def flush_pending(store: Any) -> dict:
             _MERGE_STATS["flush_failures"] += 1
         return {"flushed": 0, "rows_written": 0, "task_ids": sorted(pend),
                 "per_task": per_task,
-                "reason": f"刷回写失败（已放回攒批里等下一次）：{type(exc).__name__}: {exc}"}
+                "reason": f"刷回写失败（已放回攒批里等下一次）：{type(exc).__name__}: {exc}",
+                "settle": settled}
     with _PEND_LOCK:
         _MERGE_STATS["flushes"] += 1
         _MERGE_STATS["rows_written"] += int(written)
     return {"flushed": len(pend), "rows_written": int(written),
-            "task_ids": sorted(pend), "per_task": per_task, "reason": ""}
+            "task_ids": sorted(pend), "per_task": per_task, "reason": "",
+            "settle": settled}

@@ -1,6 +1,6 @@
 {
   "ledger_version": 1,
-  "generated_at": "2026-12-12T19:11:20+08:00",
+  "generated_at": "2026-12-12T20:48:17+08:00",
   "entries": [
     {
       "path": ".noai-approvals.json",
@@ -149,10 +149,10 @@
       "path": "src/agentflow/conductor.py",
       "glob": "src/agentflow/conductor.py",
       "category": "auth-audit",
-      "sha256": "0fb80fd0a079c68c85532435038426be8fb223be2aeca0e83b394ff47a8f7adf",
+      "sha256": "040194448aafe380ba454d95cbf36f5f8dd1768039ddf3cf7dbd3d9b9e1df66b",
       "authored": "unknown",
       "authored_basis": "inferred",
-      "change_note": "（未提供变更说明：内容 hash 从 fbbbb57a040f 变为 0fb80fd0a079，改动内容需人补 —— 登记只记 hash，不假装知道改了什么）",
+      "change_note": "CHARGEKEEP（2026-12-12）：finish 的 tokens/usd 改成不降（max），并在落终态之后加 _observe_terminal_usage（按账本补一次回写）—— 修真机 t-000685/686 的两行差；业主已批准修产品缺陷（1/2），reviewers 待 2 名人逐行走查。",
       "changed_this_session": null,
       "reviewers": [],
       "audits": [],

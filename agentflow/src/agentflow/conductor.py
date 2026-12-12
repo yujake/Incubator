@@ -12073,8 +12073,10 @@ class Conductor:
             row["detail"] = detail
             row["error"] = error
             row["ended_at"] = ended
-            row["tokens"] = int(tokens or 0)
-            row["usd"] = float(usd or 0.0)
+            # 终态写入不许把账本派生的两格降下去（真机 t-000685/686：声明值 0 盖掉了
+            # 400,949 与 342,571；判决是"行上没回写"）。声明值只在账本空着时兜底。
+            row["tokens"] = max(int(tokens or 0), int(row.get("tokens") or 0))
+            row["usd"] = max(float(usd or 0.0), float(row.get("usd") or 0.0))
             # ---- 同号多趟：这一趟的收口读数追加进 `runs[]`（按 started_at 幂等）。
             # 正在跑的那一趟只在顶层；一旦收口就同时留一段 —— 于是"后一趟收工"再也不会
             # 让前一趟的终态消失（改前 `finish` 只写同一行，D1 的读数被覆盖）。
@@ -12107,6 +12109,9 @@ class Conductor:
                 row["artifacts"] = S.sorted_unique(merged)
             S.Task(**{k: v for k, v in row.items() if k in S.Task.__dataclass_fields__}).validate()
             tx.upsert("tasks", row, note=f"finish:{status}")
+        # ---- 观察点：终态行也要按账本抄一次（真机 t-000685/686 的两行差，
+        # 见 `chargebatch.observe_terminal` 的 docstring）。
+        self._observe_terminal_usage(task_id, row)
         # ---- 会话记录（按项目存放）：一次终态 = 一条叙事行（`agentflow.sessions`）。
         #
         # 为什么在这里写：`tasks` 是运行时状态，而"这次运行的叙事"（谁在何时对谁说了什么、
@@ -12176,6 +12181,29 @@ class Conductor:
             tokens=int(tokens or 0), usd=float(usd or 0.0),
             depth=int(row.get("depth") or 1), checked=checked,
         )
+
+    def _observe_terminal_usage(self, task_id: str, row: Mapping[str, Any]) -> None:
+        """终态行也要按账本补一次回写（终态是回写的观察点之一）。
+
+        为什么需要它（真机 `my-research-3` 的 `t-000685` / `t-000686`）：
+        改前回写只发生在"记账那一刻"与"读 `tasks` 之前"，于是终态行一旦被
+        调用方声明的 0 盖住，就一直停在 0 直到有人读它；`t-000686` 更彻底 ——
+        dispose 收口根本不结算，账本上那 4 行从来没有第二次机会抄回行上。
+        判决（`temp/myres3-anomalies/REPORT.md` §1）是"行上没回写"，不是"账上多记"。
+
+        不抛：终态已成事实，观察点失败不许把一条 done 的任务翻成 failed（只记日志）。
+        """
+        from . import chargebatch as _CB
+
+        try:
+            got = _CB.observe_terminal(self.store, task_id,
+                                       role=str(row.get("role") or ""))
+        except Exception as exc:  # noqa: BLE001 —— 见 docstring：不翻转终态
+            got = {"written": False, "reason": f"{type(exc).__name__}: {exc}"}
+        quiet = ("already_in_sync", "no_task_id")
+        if not got.get("written") and str(got.get("reason") or "") not in quiet:
+            self._log(f"终态行的花销回写没成（{task_id}）：{got.get('reason')}",
+                      task_id=task_id)
 
     def _repair_roster_at_finish(self, row: Mapping[str, Any]) -> None:
         """落终态之后补两侧名册：这一行自己的父，以及这一行名下的子。

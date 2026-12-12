@@ -621,12 +621,36 @@ def reconcile_usage(store: Any) -> dict:
 
     第三个允许出现的名字是 `dangling`：账本挂着一个 `tasks` 里不存在的号。那是
     写入侧的缺陷（`verify.dangling_usage_task` 会报 error），这里只如实点名。
+
+    ## 三格回答"有没有没进账的钱"（2026-12-12，真机 32 笔的读数缺口）
+
+    真机 `my-research-3` 的 32 笔调用（`$0.056788`）只在会话流上、账本一行没有，
+    而当时所有对账读数都只比 `tasks` 与 `usage_ledger` 两本账 —— 两本账互相
+    自洽，丢的那一笔两边都没有。所以这里补三格，分三种"没闭环"：
+
+    | 格 | 内容 |
+    |---|---|
+    | `pending_writeback` | 账本有、`tasks` 行上还没有（含带 `pending_writeback` 记号的待补行）：下一次 flush 的目标 |
+    | `unrecorded` | 只在账外日志 `data/usage_pending.jsonl` 里、账本还没有（逐条 `pending_id` 点名） |
+    | `unbalanced` | 上面两份的金额合计（一格数字）；`unbalanced_items` 是逐条点名的合表 |
+
+    `unbalanced == 0` 是"没有没进账的钱"的唯一判据；它非零时 `unbalanced_items`
+    必须能说出是谁、多少钱 —— 不许只给一个数字。
     """
     flush_pending(store)
+    from . import chargefallback as CF
+
+    pending = CF.unsettled_reading(store)
     ledger = store.rows("usage_ledger")
     tasks = store.rows("tasks")
     task_rows = {str(r.get("task_id") or ""): r for r in tasks}
+    marked_by_task: dict[str, list[str]] = {}
+    for one in pending.get("marked", {}).get("items") or []:
+        tid = str(one.get("task_id") or "")
+        if tid:
+            marked_by_task.setdefault(tid, []).append(str(one.get("usage_id") or ""))
     per_task: dict[str, int] = {}
+    per_task_tokens: dict[str, int] = {}
     unattributed_micro = 0
     unattributed_ids: list[str] = []
     ledger_micro = 0
@@ -639,11 +663,15 @@ def reconcile_usage(store: Any) -> dict:
             unattributed_ids.append(str(row.get("usage_id") or ""))
             continue
         per_task[tid] = per_task.get(tid, 0) + amount
+        per_task_tokens[tid] = per_task_tokens.get(tid, 0) + int(
+            row.get("tokens_total") or 0)
     unattributed = {"count": len(unattributed_ids),
                     "usd": round(unattributed_micro / 1_000_000, 6),
                     "usage_ids": unattributed_ids}
     tasks_micro = sum(_micro(r.get("usd")) for r in tasks)
+    tasks_tokens = sum(int(r.get("tokens") or 0) for r in tasks)
     named: list[dict] = []
+    pending_items: list[dict] = []
     dangling: list[dict] = []
     for tid, amount in sorted(per_task.items()):
         row = task_rows.get(tid)
@@ -651,17 +679,45 @@ def reconcile_usage(store: Any) -> dict:
             dangling.append({"task_id": tid, "ledger_usd": round(amount / 1_000_000, 6)})
             continue
         declared = _micro(row.get("usd"))
-        if declared == amount:
+        declared_tokens = int(row.get("tokens") or 0)
+        ledger_tokens = int(per_task_tokens.get(tid, 0))
+        if declared == amount and declared_tokens == ledger_tokens:
             continue
-        named.append({
+        one = {
             "task_id": tid,
             "role": str(row.get("role") or ""),
             "status": str(row.get("status") or ""),
             "tasks_usd": round(declared / 1_000_000, 6),
             "ledger_usd": round(amount / 1_000_000, 6),
             "diff_usd": round((amount - declared) / 1_000_000, 6),
+            "tasks_tokens": declared_tokens,
+            "ledger_tokens": ledger_tokens,
+            "diff_tokens": ledger_tokens - declared_tokens,
+            "pending_marked_usage_ids": sorted(marked_by_task.get(tid) or []),
             "settled": _settled_mark() in [str(x) for x in (row.get("inputs") or [])],
+        }
+        named.append(one)
+        if amount > declared:
+            # 账本多出来的那一截 = 待补到这一行上的钱（下一次 flush 的目标）。
+            pending_items.append(one)
+    unbalanced_items: list[dict] = []
+    for one in pending.get("open", {}).get("items") or []:
+        unbalanced_items.append({
+            "kind": "unrecorded", "task_id": str(one.get("task_id") or ""),
+            "role": str(one.get("role") or ""), "usd": float(one.get("usd") or 0.0),
+            "tokens": int(one.get("tokens") or 0), "pending_id": str(one.get("pending_id") or ""),
+            "why": "只在待补日志里（账本还没有这一行）⇒ 下一次 flush 用同一个幂等键补记",
         })
+    for one in pending_items:
+        unbalanced_items.append({
+            "kind": "writeback_pending", "task_id": one["task_id"], "role": one["role"],
+            "usd": one["diff_usd"], "tokens": one["diff_tokens"],
+            "usage_ids": one["pending_marked_usage_ids"],
+            "why": "账本有、tasks 行上还没有 ⇒ 下一次 flush 把行抄成账本汇总",
+        })
+    unbalanced = round(sum(float(x.get("usd") or 0.0) for x in unbalanced_items), 6)
+    pending_usd = round(sum(x["diff_usd"] for x in pending_items), 6)
+    pending_tokens = int(sum(x["diff_tokens"] for x in pending_items))
     return {
         # 键名曾叫 `ledger_rows`（与验收辅助读数 / statements 台账行数同名不同物）。
         # 这里数的只有 `usage_ledger` 的行数。
@@ -670,10 +726,21 @@ def reconcile_usage(store: Any) -> dict:
         "ledger_usd": round(ledger_micro / 1_000_000, 6),
         "tasks_usd": round(tasks_micro / 1_000_000, 6),
         "diff_usd": round((ledger_micro - tasks_micro) / 1_000_000, 6),
+        "tasks_tokens": int(tasks_tokens),
         "equal": ledger_micro == tasks_micro,
         "unattributed": unattributed,
         "named_residual": named,
         "dangling": dangling,
+        # ---- "有没有没进账的钱"这三格（见 docstring 末一节）
+        "pending_writeback": {
+            "rows": len(pending_items), "usd": pending_usd, "tokens": pending_tokens,
+            "task_ids": [x["task_id"] for x in pending_items], "items": pending_items,
+        },
+        "unrecorded": dict(pending.get("open") or {}),
+        "pending_marks": dict(pending.get("marked") or {}),
+        "unbalanced": unbalanced,
+        "unbalanced_items": unbalanced_items,
+        "pending_problems": list(pending.get("problems") or []),
     }
 
 
