@@ -168,7 +168,7 @@ def corrupt(store: Store, filename: str) -> None:
     """把一张表写成不是合法 JSON 的文件（模拟"快照损坏"这类真实故障）。
 
     为什么用这种造法而不是打桩：`Store._load` 对坏 JSON 抛 `StoreError`
-    （`store.py:297-302`），这正是"表读不出来"在生产里的形态。
+    （`store.py::StoreError`），这正是"表读不出来"在生产里的形态。
     """
     (store.data / filename).write_text("{ 这不是 JSON", encoding="utf-8")
 

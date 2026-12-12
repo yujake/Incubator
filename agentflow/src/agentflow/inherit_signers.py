@@ -333,7 +333,7 @@ def _read_json(path: Path) -> tuple[Any, str]:
 
 
 def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], str]:
-    """读一份 JSONL：坏行逐条计数（`_bad_lines`），不静默跳过。"""
+    """读一份 JSONL：坏行逐条计数（本函数的 `bad` 局部量），不静默跳过。"""
     rows: list[dict[str, Any]] = []
     bad = 0
     try:

@@ -503,10 +503,8 @@ class TokenMeter:
         只有给了 `task_id` 的那一笔才有可回写的行；不给的账如实留
         `task_id=None`（"没有台账号"是合法读数，不是缺一个字符串）。
 
-        ## 回写可以攒批（2026-12-12，见 `chargebatch`）
-
-        账本行照旧立刻落；`tasks` 那一侧攒着刷（读的人、结算、对账先调
-        `flush_pending`），于是这一笔经常只声明两把锁，"两处相等"按"观察点前先刷"成立。
+        回写攒批见 `chargebatch`：账本行照旧立刻落，`tasks` 那一侧攒着刷
+        （读的人、结算、对账先调 `flush_pending`），于是这一笔经常只声明两把锁。
         """
         self._reject_information_free_zero(c)
         at = now or S.now_iso()

@@ -1180,7 +1180,7 @@ def handle_stop_clear(handler: Any, params: Mapping[str, str],
 
     现场：叫停之后开关一直留在盘上（没有任何在跑的循环去消费它），于是"用户从网页
     再起一趟"的那一趟第一步就被这把旧开关停掉 —— 白起一趟。而路由表里没有撤销入口
-    （`stopctl.clear_stop` 只有 CLI 一个调用者，`cli.py:4920`）。
+    （`stopctl.clear_stop` 只有 CLI 一个调用者，`cli.py::cmd_stop`）。
 
     ## 唯一写入口
 
