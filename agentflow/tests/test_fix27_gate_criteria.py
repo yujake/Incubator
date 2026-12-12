@@ -320,7 +320,10 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # `bucket_problems` 测试面 · `sign_streak_need` / `verification_identity_rows` 两条别名链活名字）
     # −1（`QUOTE_STATES` 已被 `readers.py` 的 `EB.QUOTE_STATES` 接上生产读者）⇒ 234 + 4 − 1 = 237。
     # 只改数字 pin，判据与核对面一格未动。
-    assert len(rows) == 237, len(rows)
+    # 2026-12-13：15967909 已按现盘补五行（`inheritchain.has_events` / `chargebatch.merge_stats` /
+    # `chargebatch.reset_merge_stats` / `locktrace.set_enabled` / `locktrace.reset_switch`）⇒ 237 → 242。
+    # 只改数字 pin，判据与核对面一格未动。
+    assert len(rows) == 242, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
