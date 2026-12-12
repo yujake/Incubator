@@ -55,7 +55,7 @@ Q1 说"其余未知路径吐 index.html"，而既有判据
 
 口令档不能"开关一开，服务站不住、站住了也是白屏"，所以有两条硬约束：
 
-1. 自证不带口令（E1）：`run()` 的 `_self_check` 调 `verify_serving(url, root=root)`
+1. 自证不带口令（E1）：`run()` 起的自证线程（`_self_check_worker`）调 `verify_serving(url, root=root)`
    去打 `/api/ping`（2026-12-12 起；改前打 `/api/state`），而口令那一格
    （:meth:`WebHandler._token_ok`）没有查询串就回 401
    ⇒ 自证 8 秒后判 `unknown`、`srv.shutdown()`、退出 1。打出去的那一行 URL
