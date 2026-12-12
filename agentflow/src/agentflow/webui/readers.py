@@ -5591,7 +5591,8 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
     from ..settings import (DEFAULT_MODEL_SLOT, ENV_LEAN_ENABLED, LEAN_ENABLED_KEY,
                             MODEL_KEYS, MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION,
                             SIGN_KEYS, SIGN_SECTION, TOOLCHAIN_KEYS, WORKSPACE_KEYS,
-                            env_or_setting, lean_enabled, sign_streak_need)
+                            env_or_setting, lean_enabled, sign_streak_need,
+                            sign_streak_reading)
     from ..toolchain import ENV_COQ_BIN, ENV_ISABELLE_BIN, ENV_LEAN_BIN
     from . import settingsraw as SRAW
 
@@ -5703,17 +5704,19 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
     sec_env_src = {k: (model_env.get(k, "") if sec_src[k] == "env" else "")
                    for k in MODEL_KEYS}
     # ---- 发签门槛（`sign.streak_need`）：盘上写了就报盘上那个，没写就报现算的缺省 ——
-    # 读侧与 `v_vocab.SIGN_STREAK_NEED` 同一份口径（`settings.sign_streak_need`）。
+    # 读侧与 `v_vocab.SIGN_STREAK_NEED` 同一份口径（`settings.sign_streak_reading`）。
+    #
+    # 来源也要如实报：这一格有三档来源（环境变量 > 设置文件 > 缺省），而环境变量压着文件 ——
+    # 页面若把"来自环境变量"读成"来自默认"，人会以为改设置文件就能改它（改不动）。
     raw_sign = raw_cells.get(SIGN_SECTION) or {}
     sig_eff: dict[str, str] = {}
     sig_src: dict[str, str] = {}
+    sig_env_src: dict[str, str] = {k: "" for k in SIGN_KEYS}
+    sign_reading = sign_streak_reading()
     for k in SIGN_KEYS:
-        sig_src[k] = "settings" if raw_sign.get(k) else "default"
-    try:
-        sig_eff["streak_need"] = str(sign_streak_need())
-    except Exception:  # noqa: BLE001 - 坏值由写侧拦；这一格不炸读数
-        sig_eff["streak_need"] = str(raw_sign.get("streak_need") or "")
-    sig_env_src = {k: "" for k in SIGN_KEYS}
+        sig_src[k] = str(sign_reading["source"])
+    sig_eff["streak_need"] = str(sign_reading["value"])
+    sig_env_src["streak_need"] = str(sign_reading["source_env"])
     effective = {"toolchain": tool_eff, "model": model_eff, "workspace": work_eff,
                  MODELS_SECTION: models_eff, SECRETARY_SECTION: sec_eff,
                  SIGN_SECTION: sig_eff}

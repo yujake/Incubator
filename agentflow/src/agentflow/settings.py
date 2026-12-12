@@ -493,6 +493,58 @@ def workspace_settings(path: str | Path | None = None, *,
     return _section("workspace", WORKSPACE_KEYS, path, env)
 
 
+#: `sign.streak_need` 的那一格在环境变量里的名字（读数要报"来自哪个变量"）。
+SIGN_STREAK_ENV = "AGENTFLOW_SIGN_STREAK_NEED"
+
+
+def sign_streak_reading(path: str | Path | None = None, *,
+                        env: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """`sign.streak_need` 的同一次读法，连来源一起交出去。
+
+    为什么要有这一档（而不是调用方自己再比一遍环境变量）：来源是这一格的一半读数
+    —— 页面要写「来自环境变量 `AGENTFLOW_SIGN_STREAK_NEED`（压着，改文件不生效）」还是
+    「来自默认」；调用方若各写一份判定，就有第二套口径，且它会在"env 给了空串"
+    "env 给了非法值"这些边界上与这里分家。所以取值与来源都在本函数里判一次。
+
+    返回：`{"value": int, "raw": str, "source": "env"|"settings"|"default",
+           "source_env": str, "problem": str}`。
+    `problem` 非空 = 这一格的值非法（此时 `value` 是缺省 3，`source` 仍如实报给它值的
+    那一档）；`source_env` 只在 `source == "env"` 时是变量名，其余是空串。
+    """
+    raw: Any = None
+    source = "default"
+    env_map = env if env is not None else os.environ
+    if SIGN_STREAK_ENV in env_map:
+        raw = str(env_map.get(SIGN_STREAK_ENV) or "").strip()
+        # 空串 = "这个变量存在但没给值" ⇒ 退回下一档（与 `sign_streak_need` 同口径）
+        if raw:
+            source = "env"
+        else:
+            raw = None
+    if raw is None or raw == "":
+        got = load_settings(path, env=env)
+        section = got.get("sign") if isinstance(got, Mapping) else None
+        if isinstance(section, Mapping) and "streak_need" in section:
+            raw = section.get("streak_need")
+            if str(raw or "").strip():
+                source = "settings"
+    if raw is None or str(raw).strip() == "":
+        return {"value": 3, "raw": "", "source": "default", "source_env": "", "problem": ""}
+    problem = ""
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        value = 3
+        problem = f"sign.streak_need 必须是 1 / 2 / 3 之一（收到 {raw!r}，来源={source}）"
+    else:
+        if value not in (1, 2, 3):
+            problem = f"sign.streak_need 必须是 1 / 2 / 3 之一（收到 {value}，来源={source}）"
+            value = 3
+    return {"value": value, "raw": str(raw), "source": source,
+            "source_env": (SIGN_STREAK_ENV if source == "env" else ""),
+            "problem": problem}
+
+
 def sign_streak_need(path: str | Path | None = None, *,
                      env: Mapping[str, str] | None = None) -> int:
     """V 那一签要几连判（业主 2026-12-05：可设 1 / 2 / 3，缺省 3）。
@@ -503,28 +555,14 @@ def sign_streak_need(path: str | Path | None = None, *,
     取值只收 1 / 2 / 3 —— 别的值一律 ``ValueError``（这一格是"发不发签"的门槛，
     写错一个数就是把某一份稿的签发放宽松或收紧，静默回退等于让错值隐形）。
     三态读法：文件不存在 / 这一格没写 = "用缺省"，不是"没查成"。
+
+    实现只有一条路：取值与来源都在 :func:`sign_streak_reading` 里判一次，这里只做
+    "非法值抛出去"这一件事。
     """
-    raw: Any = None
-    source = "default"
-    env_map = env if env is not None else os.environ
-    if "AGENTFLOW_SIGN_STREAK_NEED" in env_map:
-        raw = str(env_map.get("AGENTFLOW_SIGN_STREAK_NEED") or "").strip()
-        source = "env"
-    if raw is None or raw == "":
-        got = load_settings(path, env=env)
-        section = got.get("sign") if isinstance(got, Mapping) else None
-        if isinstance(section, Mapping) and "streak_need" in section:
-            raw = section.get("streak_need")
-            source = "settings"
-    if raw is None or raw == "":
-        return 3
-    try:
-        value = int(str(raw).strip())
-    except (TypeError, ValueError):
-        raise ValueError(f"sign.streak_need 必须是 1 / 2 / 3 之一（收到 {raw!r}，来源={source}）")
-    if value not in (1, 2, 3):
-        raise ValueError(f"sign.streak_need 必须是 1 / 2 / 3 之一（收到 {value}，来源={source}）")
-    return value
+    got = sign_streak_reading(path, env=env)
+    if got["problem"]:
+        raise ValueError(got["problem"])
+    return int(got["value"])
 
 
 def reconnect_settings(path: str | Path | None = None, *,
