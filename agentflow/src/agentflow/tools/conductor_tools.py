@@ -709,6 +709,24 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
             CLK.await_io(0.05, "等正在跑的活收工（优雅停止）",
                          kind="drain", where="conductor.stop")
         waited = round(time.monotonic() - t0, 3)
+    # ---- 停前的受控结算（2026-12-12）------------------------------------------
+    #
+    # 顺序是判据的一部分：必须在 `dispose` 之前 —— 它要处置的正是"这一支里已经落盘、
+    # 还没入账"的产出（跑一半的实验行 / 对不上的签 / 盘上有而台账没有的稿），而
+    # `dispose` 一落就把任务行收成终态，之后再结算已经找不到"这一支刚刚被停"的上下文。
+    # 反真空：没有可结算的产出时它一个字节都不写（详见 `stopsurvey` 模块 docstring）。
+    # FC-27：业主已批准（"修产品缺陷"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+    from .. import stopsurvey
+
+    try:
+        settled = stopsurvey.settle_before_stop(
+            c, scope_task_id=root_task_id, why=str(code), by=str(S.CONDUCTOR_ROLE), sid=sid)
+    except Exception as exc:  # noqa: BLE001 —— 结算失败不许把"停"这个动作带走
+        settled = {"checked": False, "scope": str(root_task_id or ""), "branch": [],
+                   "experiments": {}, "signs": {}, "manuscripts": {},
+                   "wrote": False, "ledger": "",
+                   "why": (f"停前结算没走成（{type(exc).__name__}: {exc}）⇒ "
+                           "这一停的产出没入账，如实报；不要读成「没有产出」")}
     disposed = c.dispose(scope_task_id=root_task_id)
     killed = {}
     if force:
@@ -759,6 +777,10 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
     }
     # 取消信号三格（用户判据 g）：置位时刻 / 到期时刻 / 是否已失效。
     switch_reading["cancel_signal"] = c.token.cancel_state(root_task_id)
+    # 停前结算的读数（2026-12-12）：把"这一支已落盘未入账的产出怎么处置了"带回去。
+    # 为什么嵌进 `stop_switch` 而不新开顶层键：工具面的 `returns=` 是冻结契约，
+    # 多一个顶层键就是改工具面（与上面那三组读数的落法同一条）。
+    switch_reading["settlement"] = settled
     data = {"reason": code, "reason_mapped_from": mapped_from,
             "blocked_remaining": blocked_remaining,
             "detail": receipt.get("detail", ""),

@@ -1,6 +1,6 @@
 {
   "ledger_version": 1,
-  "generated_at": "2026-12-12T19:07:33+08:00",
+  "generated_at": "2026-12-12T19:11:20+08:00",
   "entries": [
     {
       "path": ".noai-approvals.json",
@@ -635,10 +635,10 @@
       "path": "src/agentflow/tools/conductor_tools.py",
       "glob": "src/agentflow/tools/conductor_tools.py",
       "category": "auth-audit",
-      "sha256": "595937319411dbf60c18e8513f546589c6bfb1cdd00ab3a6cd42537488d5b7a5",
-      "authored": "ai-agent",
+      "sha256": "8308be7cbb218d3d816b713c187fe8943ccdd66c7eebcd6b13055046b3e29c02",
+      "authored": "unknown",
       "authored_basis": "inferred",
-      "change_note": "p326（2026-11-23）：M 成文预留 policy + state 的墙钟/预算 returns + wall_clock_reading + url_origin/url_source。登记≠批准，仍需 2 名人类 reviewer 逐行走查",
+      "change_note": "B：conductor.stop 在 dispose 之前加一步受控结算（stopsurvey）——业主已批准修产品缺陷（1/2）",
       "changed_this_session": null,
       "reviewers": [],
       "audits": [],
