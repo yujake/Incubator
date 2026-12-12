@@ -585,7 +585,7 @@ def test_no_construction_site_forgets_the_seam_again():
 
     改前被点名的五处（把 `src/agentflow` 换成改前的树，`_assembly_sites` 的读数）：
     `tools/table_tools.py` 的 923 / 1780 行（改前树）、`conductor.py::Conductor.__init__`、
-    `agent_b/core.py:124`（`for_role("B", …)`）、`tools/conductor_tools.py:1487`
+    `agent_b/core.py:124`（`for_role("B", …)`）、`tools/conductor_tools.py::_ROLE_SPEC_BRIEF_KEYS`
     （`for_role_as` 那一支）—— 全部没带 `seam=`。
 
     `agent_loop.py` 与 `readouts.py` 那两处本轮在"不许碰"的清单里，所以它们留在这里

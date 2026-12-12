@@ -66,7 +66,7 @@ HIGH_FREQ_MIN = 25
 #: 不算（那是禁令，是模型必须知道的那一句）。
 RETIRED: tuple[tuple[str, str, str], ...] = (
     ("conductor.broadcast", r"(?<![A-Za-z0-9_.])conductor\.broadcast(?![A-Za-z0-9_])",
-     "2026-11-16 工具面全面退场（tools/conductor_tools.py:3113；"
+     "2026-11-16 工具面全面退场（tools/conductor_tools.py::conductor_void_items；"
      "agent_loop.BROADCAST_RETIRED 受控拒）"),
     ("给所有人写 to=ALL / to=#public",
      r"给所有人写\s*`?to\s*=\s*[\"']?(?:ALL|#public)",
