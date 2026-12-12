@@ -68,7 +68,7 @@
  * 读模型（老行已被补过空串）。三档都不折成空串。
  */
 import type { ComponentChildren } from "preact";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 
 import { ApiError, REQUEST_TIMEOUT_MS, api, whyOf } from "../api";
 import { Badge } from "../components/Badge";
@@ -80,6 +80,8 @@ import { PagedTable } from "../components/PagedTable";
 import { blank, cell, IdentityCell } from "../components/Table";
 import type { Column } from "../components/Table";
 import { TriState, isUnreadable } from "../components/TriState";
+import { COLUMN_KEYS, columnTri, useEvidenceColumns } from "../evidenceColumns";
+import type { ColumnFlag, ColumnKey } from "../evidenceColumns";
 import { useLive } from "../live";
 import {
   bodyText,
@@ -106,6 +108,20 @@ import type {
   StatementRow,
   Tri,
 } from "../types";
+
+/** 单栏取数：摘要档与全量档各走各的查询参数（两次点击、两种档，不混）。 */
+function fetchEvidenceColumn(key: ColumnKey, full: boolean): Promise<EvidenceColumnView> {
+  return api.getEvidenceColumn(key, full ? { full: true } : { summary: true });
+}
+
+/** 单栏取数失败的那一句（超时与别的失败分开说，且都不折成「没有数据」）。 */
+function columnProblem(exc: unknown): string {
+  if (exc instanceof ApiError && exc.kind === "timeout") {
+    return `这一栏没查成（耗时 > ${Math.round(REQUEST_TIMEOUT_MS / 1000)} 秒）` +
+      ` —— 其余栏照常出；这不是「没有数据」`;
+  }
+  return whyOf(exc);
+}
 
 /** 这一栏**真实**有多少行（AUDIT F12 的分页读数：`rows_total[栏]`；全量档与数组等长）。 */
 function totalOf(ev: EvidenceView, key: string, shown: number): number {
@@ -143,215 +159,9 @@ function PartialRows(props: { note: string }) {
 // 4. 后端对单栏另有 8 s 时限（`readers.EVIDENCE_COLUMN_TIMEOUT_SEC`），所以前端这条
 //    15 s 的 `ApiError.kind === "timeout"` 是第二道保险，不是常态。
 //
-// 哪十一栏、什么顺序：`readers.EVIDENCE_COLUMN_KEYS` 是后端的唯一名单，这里照它抄
-// 一份字面量（前端拿不到 Python 常量；抄错的后果是 400，后端会把可选栏列出来）。
-const COLUMN_KEYS = [
-  "statements",
-  "conjectures",
-  "experiments",
-  "documents",
-  "review_findings",
-  "relations",
-  "verifications",
-  "secretary",
-  "analysis_reports",
-  "research_questions",
-  "search_requests",
-] as const;
-
-type ColumnKey = (typeof COLUMN_KEYS)[number];
-
-/** 一栏的加载态：`pending` = 还在读；`problem` = 这一栏没查成（空串 = 读到了）。 */
-interface ColumnFlag {
-  pending: boolean;
-  problem: string;
-}
-
-type ColumnFlags = Record<ColumnKey, ColumnFlag>;
-
-/** 一栏的三态字段（与 `EvidenceView` 同名字段逐条对齐；`tsc` 会盯着）。 */
-const COLUMN_TRI: Record<ColumnKey, keyof EvidenceView> = {
-  statements: "statements_tri",
-  conjectures: "conjectures_tri",
-  experiments: "experiments_tri",
-  documents: "documents_tri",
-  review_findings: "review_findings_tri",
-  relations: "relations_tri",
-  verifications: "verifications_tri",
-  secretary: "secretary_tri",
-  analysis_reports: "analysis_reports_tri",
-  research_questions: "research_questions_tri",
-  search_requests: "search_requests_tri",
-};
-
-/** 一栏的真实总行数（骨架期是 0；回来后是后端 `rows_total`）。 */
-function allPending(): ColumnFlags {
-  const out = {} as ColumnFlags;
-  for (const key of COLUMN_KEYS) {
-    out[key] = { pending: true, problem: "" };
-  }
-  return out;
-}
-
-/** 骨架那一份 `EvidenceView`：十一栏都是空数组 + `unknown`，页面据此先画卡。 */
-function emptyEvidence(full: boolean): EvidenceView {
-  return {
-    tri: "computed",
-    reason: "",
-    store_problems: [],
-    statements: [],
-    statements_tri: "not_applicable",
-    conjectures: [],
-    conjectures_tri: "not_applicable",
-    experiments: [],
-    experiments_tri: "not_applicable",
-    documents: [],
-    documents_tri: "not_applicable",
-    review_findings: [],
-    review_findings_tri: "not_applicable",
-    relations: [],
-    relations_tri: "not_applicable",
-    verifications: [],
-    verifications_tri: "not_applicable",
-    secretary: [],
-    secretary_tri: "not_applicable",
-    analysis_reports: [],
-    analysis_reports_tri: "not_applicable",
-    research_questions: [],
-    research_questions_tri: "not_applicable",
-    search_requests: [],
-    search_requests_tri: "not_applicable",
-    rows_mode: full ? "full" : "page",
-    rows_limit: 0,
-    rows_offset: 0,
-    rows_total: {},
-    rows_fields: full ? "full" : "compact",
-    rows_omitted: {},
-    rows_clipped: {},
-    rows_nested: {},
-  };
-}
-
-/** 把一栏的响应并进整面（只动这一栏的格；别的栏原样留着）。 */
-function mergeColumn(prev: EvidenceView, got: EvidenceColumnView): EvidenceView {
-  const key = got.table as ColumnKey;
-  const next: EvidenceView = { ...prev };
-  // 两种形状在这里合流：`EvidenceView` 是十一栏的整面，`EvidenceColumnView` 是
-  // 一栏的 `{table, rows, ...}`。`rows` 的行形状由 `table` 决定（后端同一批行），
-  // 所以这里按栏名写回，并用 `unknown` 中转一次 —— 后端已经用同一个 `table` 认过栏，
-  // 真正的类型约束在 `EvidenceView` 的十一个字段上（`tsc` 仍会检查那一份）。
-  const bag = next as unknown as Record<string, unknown>;
-  bag[key] = got.rows;
-  bag[`${key}_tri`] = got.tri;
-  next.rows_total = { ...prev.rows_total, [key]: got.rows_total ?? 0 };
-  next.rows_mode = got.rows_mode;
-  next.rows_limit = got.rows_limit;
-  next.rows_offset = got.rows_offset;
-  next.rows_fields = got.rows_fields;
-  next.rows_omitted = { ...prev.rows_omitted, ...got.rows_omitted };
-  next.rows_clipped = { ...prev.rows_clipped, ...got.rows_clipped };
-  next.rows_nested = { ...prev.rows_nested, ...got.rows_nested };
-  const merged = [...prev.store_problems];
-  for (const one of got.store_problems) {
-    if (!merged.includes(one)) {
-      merged.push(one);
-    }
-  }
-  next.store_problems = merged;
-  return next;
-}
-
-/** 某一栏的三态词（`unknown` = 还没回来/没查成，页面不会把它折成 0）。 */
-function columnTri(ev: EvidenceView, key: ColumnKey): Tri {
-  return String(ev[COLUMN_TRI[key]] ?? "unknown") as Tri;
-}
-
-interface ColumnsState {
-  ev: EvidenceView;
-  flags: ColumnFlags;
-  loaded: number;
-  reload: () => void;
-}
-
-/**
- * 十一栏各取一条（`?table=<栏>`），谁先回来谁先上屏。
- *
- * 合并刷新：SSE 每来一条事件都会把 `live.version` +1；如果上一波还没回来就再发
- * 十一栏，慢盘上会叠出好几波请求（改前整面超时的现场就是这么堆出来的）。这里
- * 上一波还没回来时只记一个「还有新事件」，等这一波全部落定再补一波 —— 页面上看到的
- * 仍是"盘变了之后的一波读数"，而不是十一栏 × N 条的堆积。
- */
-function useEvidenceColumns(full: boolean): ColumnsState {
-  const live = useLive();
-  const [ev, setEv] = useState<EvidenceView>(() => emptyEvidence(full));
-  const [flags, setFlags] = useState<ColumnFlags>(allPending);
-  const [tick, setTick] = useState(0);
-  const inFlight = useRef(false);
-  const dirty = useRef(false);
-  const fullRef = useRef(full);
-  fullRef.current = full;
-
-  useEffect(() => {
-    if (inFlight.current) {
-      dirty.current = true;
-      return;
-    }
-    inFlight.current = true;
-    dirty.current = false;
-    let alive = true;
-    let left = COLUMN_KEYS.length;
-    setEv(emptyEvidence(fullRef.current));
-    setFlags(allPending());
-    const settle = () => {
-      left -= 1;
-      if (left > 0) {
-        return;
-      }
-      inFlight.current = false;
-      if (dirty.current) {
-        dirty.current = false;
-        setTick((n) => n + 1);
-      }
-    };
-    for (const key of COLUMN_KEYS) {
-      api
-        .getEvidenceColumn(key, fullRef.current ? { full: true } : { summary: true })
-        .then((got) => {
-          if (!alive) {
-            return;
-          }
-          setEv((prev) => mergeColumn(prev, got));
-          setFlags((prev) => ({ ...prev, [key]: { pending: false, problem: "" } }));
-        })
-        .catch((exc: unknown) => {
-          if (!alive) {
-            return;
-          }
-          const problem =
-            exc instanceof ApiError && exc.kind === "timeout"
-              ? `这一栏没查成（耗时 > ${Math.round(REQUEST_TIMEOUT_MS / 1000)} 秒）` +
-                ` —— 其余栏照常出；这不是「没有数据」`
-              : whyOf(exc);
-          setFlags((prev) => ({ ...prev, [key]: { pending: false, problem } }));
-        })
-        .finally(() => {
-          if (alive) {
-            settle();
-          }
-        });
-    }
-    return () => {
-      alive = false;
-    };
-  }, [live.version, tick]);
-
-  const reload = useCallback(() => {
-    setTick((n) => n + 1);
-  }, []);
-  const loaded = COLUMN_KEYS.filter((key) => !flags[key].pending).length;
-  return { ev, flags, loaded, reload };
-}
-
+// 重取策略见 `evidenceColumns.ts`：只有首次挂载与显式刷新各取一轮；live 帧只记
+// 「盘上变了」，不清屏、不重取。取数形状与策略住在那个模块里，页面只消费读数。
+//
 /** 一栏的卡片外壳：先把骨架/「没查成」画出来，再轮到这一栏的正文。 */
 function ColumnShell(props: {
   title: string;
@@ -776,8 +586,15 @@ export function Evidence() {
   // `true` ⇒ 全量行 + 全字段（`?full=1`）。两根轴各走各的，"要读全"必须是一次点击
   // 就能做到的事，否则这一改就是把"慢"换成"看不全"。
   const [full, setFull] = useState(false);
+  const live = useLive();
   // 十一栏各一条请求（`?table=<栏>`）：骨架先出，哪一栏先回来哪一栏先上屏。
-  const { ev, flags, loaded, reload } = useEvidenceColumns(full);
+  // `live.version` 只用来提示「盘上变了」，不触发取数（策略在 `evidenceColumns.ts`）。
+  const { ev, flags, loaded, reload, refreshing, stale, changes } = useEvidenceColumns(
+    full,
+    live.version,
+    fetchEvidenceColumn,
+    columnProblem,
+  );
 
   // 五档计数与「不是逐字 / 语义通过」的那批行由同一趟扫出来（每行只算一次引文状态）。
   const { tally, notClean } = quoteScan(ev.relations);
@@ -822,17 +639,33 @@ export function Evidence() {
         subtitle={`十一栏 · 已回 ${loaded} / ${COLUMN_KEYS.length} 栏 · 整面 tri=${headerTri}`}
         tone={failed > 0 ? "problem" : "plain"}
         right={
-          loaded < COLUMN_KEYS.length ? (
-            <span class="tri">
+          <span class="tri" data-refreshing={refreshing ? "1" : "0"}>
+            {refreshing ? (
+              <Badge kind="badge-unknown" text="更新中…（旧读数仍在上屏）" />
+            ) : loaded < COLUMN_KEYS.length ? (
               <Badge kind="badge-unknown" text={`正在读 ${loaded}/${COLUMN_KEYS.length} 栏`} />
-            </span>
-          ) : (
-            <TriState tri={headerTri} label="证据面" reason={headerReason} />
-          )
+            ) : (
+              <TriState tri={headerTri} label="证据面" reason={headerReason} />
+            )}
+          </span>
         }
       >
-        <div class="readings">
-          每张表各有自己的三态；每栏一条请求，谁先回来谁先上屏。
+        <div class="readings" data-stale={stale ? "1" : "0"}>
+          {refreshing
+            ? "正在取新一版读数：旧读数仍在上屏，回来之前不清空。"
+            : stale
+              ? `盘上有了新变化（自上次取数起收到 ${changes} 条 live 事件）—— ` +
+                "这一面不自动重取，点「刷新读数」取最新；上屏的仍是上一次的读数。"
+              : "每栏一条请求，首屏先画骨架，谁先回来谁先上屏；之后只在点「刷新读数」时重取。"}
+          <button
+            class="btn"
+            type="button"
+            onClick={reload}
+            disabled={refreshing}
+            data-refreshing={refreshing ? "1" : "0"}
+          >
+            {refreshing ? "正在更新…" : "刷新读数"}
+          </button>
         </div>
         {/* 首屏摘要（AUDIT F12）：这一格必须说清"这一份是全量还是摘要、一共多少行"，
             否则"命题台账 40 条"会把真实总数读没。四格读数全部来自后端的
