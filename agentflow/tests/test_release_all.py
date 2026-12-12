@@ -2964,6 +2964,11 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                          "跨天不写错文件；多场同时在跑则空串 + 点名要 --sid。判据 "
                          "test_session_id_follows_the_running_run"),
     "litrefs.py": ("一条命题（或一组）的依赖闭包里实际用到的在册文献：逐条给 `cited_by`（哪条命题引的）与 `via`（怎么走到）—— 参考文献的唯一机器来源；判据 `test_literature_citations_follow_the_chain`）"),
+    # 2026-12-12（修真机 my-research-3「停了但产出没入账」）：停一支之前的一次受控结算。
+    # 为什么必须是顶层模块而不是 `tools/` 下的一件工具：它要同时读书两张表、V 的颁发表、
+    # `tasks.artifacts` 与盘上稿，且写 `experiments` 与产物台账 —— 这不是模型的一个动作，
+    # 是 `conductor.stop` 在 dispose 之前必须走完的一步（放进角色包会让停机路径 import 角色）。
+    "stopsurvey.py": ("停一支之前的受控结算：未完实验按 run_failed 撤销 / 签与颁发表对账三态 / 稿补归属登记；无产出不写空行。判据 test_stop_settles_outputs_before_dispose"),
     "manuscriptown.py": ("读一份稿的 `产出者` 并判「这一笔写允不允许」：新建 / 本实例 / 不属于本实例（受控拒）/ 归属不明（受控拒，三态不折平）"),
     # 2026-11-30（收口 #91）：多证明路径号的两条判据从 `manuscriptpaths.py` 搬出，
     # 为把那份文件挡回 800 行软基线（业主口径：线一格不许抬）。为什么仍留在顶层：
@@ -4520,6 +4525,57 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                                "SYSTEM_NOTES / TABLE_PURPOSE / TABLE_WRITER / DIR_INTROS / "
                                "RUNTIME_ROWS / ROOT_FILE_NOTES 与 Entry / RuntimeRow 两个形状 —— "
                                "只放「写什么」，不读盘",
+    # 2026-12-12（并行三路：记账攒批与兜底 / 表锁埋点 / 存量修复五条命令）：那一批只落了
+    # 模块，顶层登记表没跟上。本批按 `test_agentflow_top_level_modules_match_the_registry`
+    # 的集合相等读数逐条补登（漏登记会让这条判据把整批读数判红）。
+    # 每一行都写清「为什么它必须是一个顶层模块」：判据要能在不装配工具面 / 不建角色的
+    # 情况下直接调它，或它被两条互不相干的写路共用 —— 两者都意味着放进某个角色包里
+    # 会让另一条路 import 一个角色。
+    "chargebatch.py": "`tasks` 的 tokens/usd 回写攒批（merge_stats / reset_merge_stats / "
+                      "defer_now / flush_pending）：账本行照旧一笔一落，攒的只有可重建的那"
+                      "一侧，读 `tasks` 之前先刷。为什么是顶层模块：`tokenmeter`（记账主"
+                      "通道）与 `conductor`（结算前刷）两处共用，而它贴着 `tasks` 这把最热"
+                      "的锁 —— 放进角色包会让「记账口径」变成某个角色的一份实现",
+    "chargefallback.py": "记账失败的兜底三层（record_pending / settle_pending / "
+                         "unsettled_reading 与账外日志 usage_pending.jsonl）：重试用尽之后"
+                         "先落待补行，连那一行都写不进去才走账外日志。为什么是顶层模块："
+                         "`llmseam`（记账主通道）与 `modelcost`（对账）两条互不相干的写路"
+                         "共用同一份兜底口径，抄第二份就等于允许两处对「这一笔算不算入账」"
+                         "各说各话",
+    "locktrace.py": "表锁取用的埋点与退避重试（acquire_lock / release_lock / reading / "
+                    "flush / describe_failure）：谁、等了多久、持有多久、判死时谁持着。"
+                    "为什么是顶层模块：`store.tx` 是唯一调用方，而 `store` 不能 import 任何"
+                    "角色包或工具包；判据还要能在不建 Store 的情况下钉三态与「关掉就是真的"
+                    "什么都不写」那一档",
+    "inheritchain.py": "继承链读出（sources_of / chain / has_events）：沿继承台账的 sources "
+                       "往上走，遇到没有 data/events.jsonl 的一代就不再往上（判不了不是"
+                       "「这一代没有撤销」）。为什么是顶层模块：两条修复命令共用同一份走链"
+                       "口径，而读侧只读、不写盘 —— 判据可以直接摆一棵多代夹具树调它",
+    "inherit_signers.py": "继承落盘时把签者格改写成 source-workspace:<源工作区名>（seal_row / "
+                          "seal_sign / repair_workspace_signers）：演员标签与实例码移进 "
+                          "inherit_origin，可追溯信息不丢。为什么是顶层模块：`inherit_land`"
+                          "（继承落盘）与 `signercell`（读侧）两处共用同一份「这一签属于哪"
+                          "一份工作区」的写法，CLI 那一条修复命令也调它",
+    "duplicatemarkrepair.py": "`repair --mark-duplicate` 的实现体（mark_duplicate）：把「同一"
+                              "引理登记了两遍」的那一条经秘书唯一白名单写口标成 superseded，"
+                              "只动 status / quote_reason 两格、不加 duplicate_of 指针。为什么"
+                              "是顶层模块：工作区级修复动作，不是任何角色的动作 —— 放进角色包"
+                              "等于给「谁能改命题」多开一条路径",
+    "danglingquestionrepair.py": "`repair --fix-dangling-question-ref` 的实现体"
+                                 "（repair_dangling_question_refs）：把指向「没继承进来的表」的 "
+                                 "for_question_id 清空，旧值进快照与修复账。为什么是顶层模块："
+                                 "工作区级数据修复，不是任何角色的动作；判据要能在不装配工具面"
+                                 "的情况下直接调它",
+    "voidedtaskbackfill.py": "`repair --backfill-voided-by-task` 的实现体"
+                             "（backfill_voided_by_task）：给缺 voided_by_task 的 voided 行补"
+                             "撤销那一趟的台账号 —— 撤销时刻逐字相等才算同一次撤销，那一刻"
+                             "恰好一趟才写，0 或 ≥2 候选记 unrepairable。为什么是顶层模块："
+                             "工作区级修复动作，且它读的是继承链上好几代的盘",
+    "voidexperimentsrepair.py": "`repair --void-experiments` 的实现体"
+                                "（repair_void_experiments）：按源会话流里的原话把「模型判过、"
+                                "撤销没落库」的实验行补落成 voided，理由码与那一句「为什么」"
+                                "逐字取原文。为什么是顶层模块：工作区级修复动作，进的仍是 "
+                                "`experiments` 这一张角色表，所以它不走角色写集而是单独登记",
 }
 
 

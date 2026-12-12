@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **496 个 `.py`、394,628 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,270 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **503 个 `.py`、397,469 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,270 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1348,7 +1348,7 @@
 | `inherit.py` | 300 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_closure.py` | 783 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包 | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_filter.py` | 529 | 继承的筛选口径（唯一实现）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
+| `inherit_filter.py` | 599 | 继承的筛选口径（唯一实现）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
 | `signcarrier.py` | 107 | V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态）|
 | `inherit_land.py` | 798 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘 | 第 1 层 · 数据面（`inherit` 的实现半） |
@@ -1473,6 +1473,27 @@
 |---|---:|---|---|
 | `tiernotapplicablerepair.py` | 517 | `repair --fix-tier-not-applicable` 的实现体（缺省干跑、零模型调用）：给存量概念 / 定义行就地把「不适用」补进档位台账（`nontriviality`），只补缺行 / 缺 `applicable` 格，读不懂的行不硬补；`--apply` 先快照再一笔写，写后回读并记账 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；与 `programmigrate.py` / `claimledgerrepair.py` 同族） |
 
+### §1.15 2026-12-12 新落的九个模块（新模块在这里有位置）
+
+> 2026-12-12 并行三路新落的顶层模块：记账攒批与兜底（`chargebatch.py` / `chargefallback.py`）、
+> 表锁埋点（`locktrace.py`）、继承链读出与签者格（`inheritchain.py` / `inherit_signers.py`），
+> 以及存量修复四条命令（`danglingquestionrepair.py` / `duplicatemarkrepair.py` /
+> `voidedtaskbackfill.py` / `voidexperimentsrepair.py`）。开工时只落了模块，顶层登记表与
+> 这张图都没跟上 —— 本轮按 `tests/test_release_all.py` 与 `tests/test_reading_map.py`
+> 的失败读数补登。行数现算（与 §3 同形）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `chargebatch.py` | 267 | `tasks` 的 tokens/usd 回写攒批：账本行照旧一笔一落、攒的只有可重建的那一侧，读 `tasks` 之前先刷（`flush_pending`）；`merge_stats` 给「合并前 / 合并后」的读数，`AGENTFLOW_CHARGE_MERGE=off` 关掉合并 | 第 1 层 · 数据面（框架级记账，不是角色写点；`tokenmeter` 与 `conductor` 两处共用） |
+| `chargefallback.py` | 422 | 记账失败的兜底三层：重试用尽 ⇒ 先在 `usage_ledger` 落一行带 `pending_writeback` 记号的账，连那一行都写不进去 ⇒ 追加一行到账外日志（`usage_pending` 那一份，自带私有锁），下一次 flush 用同一个 `idem_key` 补记、不重复扣费 | 第 1 层 · 数据面（`llmseam` 的记账主通道与 `modelcost` 的对账共用同一份兜底口径） |
+| `locktrace.py` | 797 | 表锁取用的埋点与退避重试：每一次取/放锁进进程内聚合，只有慢等 / 慢持 / 超时 / 重入与显式 `flush()` 才落锁那一层目录下的 `locktrace` 流水；判死时 `describe_failure` 给出试了几次、等了多久、谁持着 | 第 1 层 · 数据面（`store.tx` 底下那一层；`store` 不能 import 角色包或工具包） |
+| `inheritchain.py` | 83 | 继承链读出：沿继承台账的 `sources` 往上走，遇到没有事件日志的一代就不再往上（判不了不是「这一代没有撤销」）；只读、不写盘 | 第 1 层 · 数据面（两条修复命令共用的「去哪一份盘上找」） |
+| `inherit_signers.py` | 645 | 继承落盘时把签者格改写成 `source-workspace:<源工作区名>`：演员标签与实例码移进 `inherit_origin`；另带 `repair --fix-inherited-signers` 的判定与快照 / 账 | 第 1 层 · 数据面（`inherit_land` 落盘与 `signercell` 读侧共用同一份写法） |
+| `danglingquestionrepair.py` | 263 | `repair --fix-dangling-question-ref` 的实现体：把指向「没继承进来的表」的 `for_question_id` 清空，只清「非空且目标表里没有这个号」的那一格，旧值进快照与修复账（不丢） | 第 1 层 · 数据面（工作区级修复动作，不是任何角色的动作） |
+| `duplicatemarkrepair.py` | 264 | `repair --mark-duplicate` 的实现体：把「同一引理登记了两遍」的那一条经秘书唯一白名单写口（`amend_statement_meta`，role=B）标成 `superseded`，只动 `status` / `quote_reason` 两格、不加 `duplicate_of` 指针 | 第 1 层 · 数据面（工作区级修复动作；写权限面仍由秘书的角色判据守） |
+| `voidedtaskbackfill.py` | 439 | `repair --backfill-voided-by-task` 的实现体：给缺 `voided_by_task` 的 voided 行补撤销那一趟的台账号 —— 撤销时刻逐字相等才算同一次撤销，那一刻恰好一趟才写，0 或 ≥2 候选记 `unrepairable`（不猜） | 第 1 层 · 数据面（工作区级修复动作；读的是继承链上好几代的盘） |
+| `voidexperimentsrepair.py` | 481 | `repair --void-experiments` 的实现体：按源会话流里 `verify.void_experiment` 的原话把「模型判过、撤销没落库」的实验行补落成 `voided`，理由码与那一句「为什么」逐字取原文；调用者身份取行上的 `owner_instance_code` | 第 1 层 · 数据面（工作区级修复动作；进的仍是 `experiments` 这张角色表，所以单独登记而不进角色写集） |
+
 ---
 
 ## §2 想改什么 ⇒ 读哪几个文件（3 跳以内）
@@ -1526,7 +1547,7 @@
 | `schema.py` | 5042 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
 | `runflow.py` | 1740 | 一次 `run` 的全流程（取材料 → 跑模型 → 落六件产物） | 主路径把每个阶段的失败分支都写全了；`run_topic` 已按 `T-7` 拆成 6 个 `_phase_*`（最长 228 行）+ 130 行编排层。批 R113：单价改成按**这一趟自己的时间戳**取（`price_of(cfg, at=stamp)`），不再读结账时的墙钟 |
 | `evidence.py` | 1909 | 检索 + 逐字回验 + 来源登记 | 三档回验级别各一套路径 |
-| `cli.py` | 7569 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
+| `cli.py` | 7825 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
 | `claimanatomy.py` | 1885 | 断言解剖学（每条断言的可判定性）；批 R71 加了第 5 族的第二个码 `uncontrolled_disclaimer`（自造免责声明不再过关，见 `draft/116`） | 判据多且互相独立 |
 | `agent_b/core.py` | 1540 | B 的 10 个动作（**拆包**：一个动作一个文件；`agent_b/core.py` 是其余成员（含 core 自身共 1525 行）；`agent_b/_support.py` 是模块级 helper 与常量，273 行）：入库 / 重抽取 / 结构重复裁决 / 登记命题 / 显式落稿 / 按位置与格收录 | 回验是"每条关系都要过"，代码密度高 |
 | `verify.py` | 2577 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数；2026-12-02 把「使用点在不在册」那段抽成 `_check_dependency_use_points`，`_check_5` 回到 200 行内） | 40 多条不变量平铺（禁改区，见 T-5） |
