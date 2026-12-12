@@ -73,6 +73,7 @@ import { useState } from "preact/hooks";
 import { ApiError, REQUEST_TIMEOUT_MS, api, whyOf } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
+import { CellText } from "../components/CellText";
 import { Consistency } from "../components/Consistency";
 import { FiveBits } from "../components/FiveBits";
 import { formatUsd } from "../components/Money";
@@ -887,43 +888,74 @@ export function Evidence() {
         ) : ev.conjectures_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.conjectures}
-            empty="0 条猜想（读到了，里面是空的）。"
-            columns={[
-              { key: "conjecture_id", title: "猜想号" },
-              { key: "status_word", title: "状态", render: (r) => statusCell(r) },
-              { key: "form", title: "形态", render: (r) => cell(r.form) },
-              {
-                // `testable` 的真身是 dict（`{"params","bounds","why"}`，`schema.Conjecture`）。
-                // 改前这里是 `String(r.testable)` ⇒ 真机 13 行全印 `[object Object]`；
-                // `cell()` 对对象走 `JSON.stringify`，至少是真的读数、读得懂。
-                // 空对象印「—（盘上没写）」—— 那是"这一格没有内容"，不是"没读到"。
-                key: "testable",
-                title: "可检验",
-                render: (r) => {
-                  const t: Record<string, unknown> = r.testable ?? {};
-                  return Object.keys(t).length === 0 ? (
-                    <span class="tri-reason" title="盘上没写（testable 是空对象）">—</span>
-                  ) : cell(t);
+          // 2026-12-12（真机 my-research-3）：这一栏改前没有滚动容器、也没有列宽
+          // 下限，`table.grid` 的 `width: 100%` 把六个列名压成一列一个字。
+          // 现在与命题台账同一套口径：`.evidence-scroll` 横滚 + 每列 class
+          // （`col-id` / `col-word` / `col-status` / `col-text`），正文列走
+          // `CellText`（单行省略号 + 悬停全文），表头与格内 `nowrap` 在 CSS 里。
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.conjectures}
+              empty="0 条猜想（读到了，里面是空的）。"
+              columns={[
+                { key: "conjecture_id", title: "猜想号", className: "col-id" },
+                {
+                  key: "status_word",
+                  title: "状态",
+                  className: "col-status",
+                  render: (r) => statusCell(r),
                 },
-              },
-              { key: "statement", title: "陈述" },
-              {
-                key: "counterexample_experiment_id",
-                title: "反例实验",
-                render: (r) =>
-                  r.counterexample_experiment_id === null ? (
-                    <span class="tri-reason" title="没有反例实验（未反驳，或这一档没记）">
-                      没有
-                    </span>
-                  ) : (
-                    r.counterexample_experiment_id
-                  ),
-              },
-              { key: "experiment_ids", title: "相关实验" },
-            ]}
-          />
+                {
+                  key: "form",
+                  title: "形态",
+                  className: "col-word",
+                  render: (r) => cell(r.form),
+                },
+                {
+                  // `testable` 的真身是 dict（`{"params","bounds","why"}`，`schema.Conjecture`）。
+                  // 改前这里是 `String(r.testable)` ⇒ 真机 13 行全印 `[object Object]`；
+                  // `cell()` 对对象走 `JSON.stringify`，至少是真的读数、读得懂。
+                  // 空对象印「—（盘上没写）」—— 那是"这一格没有内容"，不是"没读到"。
+                  key: "testable",
+                  title: "可检验",
+                  className: "col-text",
+                  render: (r) => {
+                    const t: Record<string, unknown> = r.testable ?? {};
+                    return Object.keys(t).length === 0 ? (
+                      <span class="tri-reason" title="盘上没写（testable 是空对象）">—</span>
+                    ) : (
+                      <CellText value={cell(t)} />
+                    );
+                  },
+                },
+                {
+                  key: "statement",
+                  title: "陈述",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.statement} />,
+                },
+                {
+                  key: "counterexample_experiment_id",
+                  title: "反例实验",
+                  className: "col-status",
+                  render: (r) =>
+                    r.counterexample_experiment_id === null ? (
+                      <span class="tri-reason" title="没有反例实验（未反驳，或这一档没记）">
+                        没有
+                      </span>
+                    ) : (
+                      r.counterexample_experiment_id
+                    ),
+                },
+                {
+                  key: "experiment_ids",
+                  title: "相关实验",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.experiment_ids} />,
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -940,68 +972,112 @@ export function Evidence() {
         ) : ev.experiments_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.experiments}
-            empty="0 条实验（读到了，里面是空的）。"
-            columns={[
-              { key: "experiment_id", title: "实验号" },
-              {
-                // E 实例的归属身份（实例级绝对编码，`owner_instance_code`）；
-                // 词与三档在后端（`owner_instance_code_word` / `_tri`），页面照印。
-                key: "owner_instance_code_word",
-                title: "绝对编码（身份）",
-                render: (r) => (
-                  <IdentityCell
-                    tri={r.owner_instance_code_tri}
-                    word={r.owner_instance_code_word}
-                  />
-                ),
-              },
-              { key: "status_word", title: "状态", render: (r) => statusCell(r) },
-              {
-                // 2026-12-11：谁撤的。展示名 + 身份码；老行 / 直调没有身份码时印后端
-                // 给的上屏词（「未记」），不印空串 —— 空串与「没撤」在页面上分不开。
-                key: "voided_by",
-                title: "撤销者",
-                render: (r) =>
-                  r.voided_by === ""
-                    ? blank(r.voided_by)
-                    : r.voided_by_instance_code !== ""
-                      ? `${r.voided_by}（${r.voided_by_instance_code}）`
-                      : `${r.voided_by}（${r.voided_by_instance_code_word}）`,
-              },
-              { key: "method", title: "方法", render: (r) => cell(r.method) },
-              { key: "result", title: "结论", render: (r) => cell(r.result) },
-              // 2026-12-02 读数审计 R09 把这一行当成"命题的 evidence_kind 被当档显示"；
-              // 复算后它是**实验行自己的** `evidence_kind`（E 登记时按 method/result 定的
-              // 那一格，不是 `statements.evidence_kind` 那份历史副本）。命题的档在上面的
-              // 命题表「派生等级」那一列（后端现算 `grade`），两处不是同一件事。
-              { key: "evidence_kind", title: "实验证据类型", render: (r) => cell(r.evidence_kind) },
-              { key: "negation_kind", title: "否定档", render: (r) => cell(r.negation_kind) },
-              {
-                key: "exit_code",
-                title: "退出码",
-                render: (r) => (r.exit_code === null ? "unknown" : String(r.exit_code)),
-              },
-              { key: "code_path", title: "代码", render: (r) => cell(r.code_path) },
-              {
-                // 这一格只说"台账钉的代码 sha 与盘上现在这一份脚本"一致不一致。
-                // 三种"没得比"（没记 sha / 脚本不在盘上 / 读不出来）都落 unknown，
-                // 不冒充"不一致"。第四档「已撤销」（脚本已改：旧 → 新）不是红。
-                key: "code_sha_consistency",
-                title: "代码一致",
-                render: (r) => codeCell(r),
-              },
-              {
-                // ②③ 的落点是 `out/experiments/<号>/exhaustion.md`
-                // （V 会照它判证据档）。这一格把那份报告挂出来，没有就写「无」。
-                key: "exhaustion_path",
-                title: "报告",
-                render: (r) => reportCell(r),
-              },
-              { key: "artifact_paths", title: "产物" },
-            ]}
-          />
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.experiments}
+              empty="0 条实验（读到了，里面是空的）。"
+              columns={[
+                { key: "experiment_id", title: "实验号", className: "col-id" },
+                {
+                  // E 实例的归属身份（实例级绝对编码，`owner_instance_code`）；
+                  // 词与三档在后端（`owner_instance_code_word` / `_tri`），页面照印。
+                  key: "owner_instance_code_word",
+                  title: "绝对编码（身份）",
+                  className: "col-status",
+                  render: (r) => (
+                    <IdentityCell
+                      tri={r.owner_instance_code_tri}
+                      word={r.owner_instance_code_word}
+                    />
+                  ),
+                },
+                {
+                  key: "status_word",
+                  title: "状态",
+                  className: "col-status",
+                  render: (r) => statusCell(r),
+                },
+                {
+                  // 2026-12-11：谁撤的。展示名 + 身份码；老行 / 直调没有身份码时印后端
+                  // 给的上屏词（「未记」），不印空串 —— 空串与「没撤」在页面上分不开。
+                  key: "voided_by",
+                  title: "撤销者",
+                  className: "col-status",
+                  render: (r) =>
+                    r.voided_by === ""
+                      ? blank(r.voided_by)
+                      : r.voided_by_instance_code !== ""
+                        ? `${r.voided_by}（${r.voided_by_instance_code}）`
+                        : `${r.voided_by}（${r.voided_by_instance_code_word}）`,
+                },
+                {
+                  key: "method",
+                  title: "方法",
+                  className: "col-word",
+                  render: (r) => cell(r.method),
+                },
+                {
+                  key: "result",
+                  title: "结论",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.result} />,
+                },
+                // 2026-12-02 读数审计 R09 把这一行当成"命题的 evidence_kind 被当档显示"；
+                // 复算后它是**实验行自己的** `evidence_kind`（E 登记时按 method/result 定的
+                // 那一格，不是 `statements.evidence_kind` 那份历史副本）。命题的档在上面的
+                // 命题表「派生等级」那一列（后端现算 `grade`），两处不是同一件事。
+                {
+                  key: "evidence_kind",
+                  title: "实验证据类型",
+                  className: "col-word",
+                  render: (r) => cell(r.evidence_kind),
+                },
+                {
+                  key: "negation_kind",
+                  title: "否定档",
+                  className: "col-word",
+                  render: (r) => cell(r.negation_kind),
+                },
+                {
+                  key: "exit_code",
+                  title: "退出码",
+                  className: "col-word",
+                  render: (r) => (r.exit_code === null ? "unknown" : String(r.exit_code)),
+                },
+                {
+                  key: "code_path",
+                  title: "代码",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.code_path} />,
+                },
+                {
+                  // 这一格只说"台账钉的代码 sha 与盘上现在这一份脚本"一致不一致。
+                  // 三种"没得比"（没记 sha / 脚本不在盘上 / 读不出来）都落 unknown，
+                  // 不冒充"不一致"。第四档「已撤销」（脚本已改：旧 → 新）不是红。
+                  key: "code_sha_consistency",
+                  title: "代码一致",
+                  className: "col-status",
+                  render: (r) => codeCell(r),
+                },
+                {
+                  // ②③ 的落点是 `out/experiments/<号>/exhaustion.md`
+                  // （V 会照它判证据档）。这一格把那份报告挂出来，没有就写「无」。
+                  // 它不是正文格（`col-path` 只给下限宽度）：格内是一个三态链接，
+                  // 全文与解释在 `reportCell` 自己的悬停里。
+                  key: "exhaustion_path",
+                  title: "报告",
+                  className: "col-path",
+                  render: (r) => reportCell(r),
+                },
+                {
+                  key: "artifact_paths",
+                  title: "产物",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.artifact_paths} />,
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1028,29 +1104,41 @@ export function Evidence() {
         ) : ev.review_findings_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.review_findings}
-            empty="0 条 H 审校发现（`review_findings` 读到了，里面是空的；V 的审阅报告不在这本账里）。"
-            columns={[
-              { key: "finding_id", title: "发现号" },
-              { key: "round", title: "轮次" },
-              { key: "level", title: "档", render: (r) => cell(r.level) },
-              { key: "kind", title: "类别", render: (r) => cell(r.kind) },
-              { key: "axis", title: "轴", render: (r) => cell(r.axis) },
-              {
-                key: "line",
-                title: "行",
-                render: (r) =>
-                  r.line === null ? (
-                    <span class="tri-reason" title="盘上没记行号（line 是 null）">unknown</span>
-                  ) : (
-                    String(r.line)
-                  ),
-              },
-              { key: "message", title: "正文" },
-              { key: "status_word", title: "状态", render: (r) => statusCell(r) },
-            ]}
-          />
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.review_findings}
+              empty="0 条 H 审校发现（`review_findings` 读到了，里面是空的；V 的审阅报告不在这本账里）。"
+              columns={[
+                { key: "finding_id", title: "发现号", className: "col-id" },
+                { key: "round", title: "轮次" },
+                { key: "level", title: "档", className: "col-word", render: (r) => cell(r.level) },
+                { key: "kind", title: "类别", className: "col-word", render: (r) => cell(r.kind) },
+                { key: "axis", title: "轴", className: "col-word", render: (r) => cell(r.axis) },
+                {
+                  key: "line",
+                  title: "行",
+                  render: (r) =>
+                    r.line === null ? (
+                      <span class="tri-reason" title="盘上没记行号（line 是 null）">unknown</span>
+                    ) : (
+                      String(r.line)
+                    ),
+                },
+                {
+                  key: "message",
+                  title: "正文",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.message} />,
+                },
+                {
+                  key: "status_word",
+                  title: "状态",
+                  className: "col-status",
+                  render: (r) => statusCell(r),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1067,49 +1155,68 @@ export function Evidence() {
         ) : ev.documents_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.documents}
-            empty="0 份稿件（读到了，里面是空的）。"
-            columns={[
-              { key: "doc_id", title: "稿件号", render: (r) => cell(r.doc_id) },
-              {
-                // 归属身份 = 实例级绝对编码（`owner_instance_code`，写侧 `rowscope` 的
-                // OWNER_CODE 那一格）。词在后端定（`owner_instance_code_word`）：
-                // 有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」。
-                // 不拿 `created_by`（展示名）顶。
-                key: "owner_instance_code_word",
-                title: "绝对编码（身份）",
-                render: (r) => (
-                  <IdentityCell
-                    tri={r.owner_instance_code_tri}
-                    word={r.owner_instance_code_word}
-                  />
-                ),
-              },
-              { key: "kind", title: "种类", render: (r) => cell(r.kind) },
-              { key: "title", title: "标题", render: (r) => cell(r.title) },
-              { key: "status_word", title: "状态", render: (r) => statusCell(r) },
-              { key: "review_rounds", title: "审校轮次" },
-              {
-                // 2026-12-12（业主：审校结论「unknown」是没查还是查了没有）：
-                // 三档分开印 —— 轮次 0 = 还没审过（not_applicable）、审过而盘上没记
-                // 结论 = 没读到结论（unreadable + 原因）、有结论 = 盘上那个词。
-                // 不拿空串硬印成「unknown」。
-                key: "review_verdict_word",
-                title: "审校结论",
-                render: (r) =>
-                  r.review_verdict_tri === "computed" ? (
-                    cell(r.review_verdict_word)
-                  ) : (
-                    <span class="tri-reason" title={r.review_verdict_reason || "这一格对它不成立"}>
-                      {r.review_verdict_word}
-                    </span>
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.documents}
+              empty="0 份稿件（读到了，里面是空的）。"
+              columns={[
+                { key: "doc_id", title: "稿件号", className: "col-id", render: (r) => cell(r.doc_id) },
+                {
+                  // 归属身份 = 实例级绝对编码（`owner_instance_code`，写侧 `rowscope` 的
+                  // OWNER_CODE 那一格）。词在后端定（`owner_instance_code_word`）：
+                  // 有码印码 / 老行「未记（老行）」/「未记（这一档没记）」/「读不到（原因）」。
+                  // 不拿 `created_by`（展示名）顶。
+                  key: "owner_instance_code_word",
+                  title: "绝对编码（身份）",
+                  className: "col-status",
+                  render: (r) => (
+                    <IdentityCell
+                      tri={r.owner_instance_code_tri}
+                      word={r.owner_instance_code_word}
+                    />
                   ),
-              },
-              { key: "revision", title: "修订号" },
-              { key: "updated_at", title: "最后改于", render: (r) => cell(r.updated_at) },
-            ]}
-          />
+                },
+                { key: "kind", title: "种类", className: "col-word", render: (r) => cell(r.kind) },
+                {
+                  key: "title",
+                  title: "标题",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.title} />,
+                },
+                {
+                  key: "status_word",
+                  title: "状态",
+                  className: "col-status",
+                  render: (r) => statusCell(r),
+                },
+                { key: "review_rounds", title: "审校轮次" },
+                {
+                  // 2026-12-12（业主：审校结论「unknown」是没查还是查了没有）：
+                  // 三档分开印 —— 轮次 0 = 还没审过（not_applicable）、审过而盘上没记
+                  // 结论 = 没读到结论（unreadable + 原因）、有结论 = 盘上那个词。
+                  // 不拿空串硬印成「unknown」。
+                  key: "review_verdict_word",
+                  title: "审校结论",
+                  className: "col-status",
+                  render: (r) =>
+                    r.review_verdict_tri === "computed" ? (
+                      cell(r.review_verdict_word)
+                    ) : (
+                      <span class="tri-reason" title={r.review_verdict_reason || "这一格对它不成立"}>
+                        {r.review_verdict_word}
+                      </span>
+                    ),
+                },
+                { key: "revision", title: "修订号" },
+                {
+                  key: "updated_at",
+                  title: "最后改于",
+                  className: "col-time",
+                  render: (r) => cell(r.updated_at),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1140,28 +1247,41 @@ export function Evidence() {
                 本页没有不是「逐字 / 语义」通过的引文。
               </span>
             ) : (
-              <PagedTable
-                rows={quote.notClean}
-                empty="没有不是「逐字 / 语义」通过的引文。"
-                columns={[
-                  { key: "relation_id", title: "关系号" },
-                  {
-                    key: "quote_state",
-                    title: "回验",
-                    render: (r) => {
-                      const state = quoteStateOf(r);
-                      const got = QUOTE_WORDS[state];
-                      return got === undefined ? (
-                        <span class="tri-reason">{state === "" ? "unknown" : state}</span>
-                      ) : (
-                        <Badge kind={got.kind} text={got.text} />
-                      );
+              <div class="evidence-scroll">
+                <PagedTable
+                  rows={quote.notClean}
+                  empty="没有不是「逐字 / 语义」通过的引文。"
+                  columns={[
+                    { key: "relation_id", title: "关系号", className: "col-id" },
+                    {
+                      key: "quote_state",
+                      title: "回验",
+                      className: "col-status",
+                      render: (r) => {
+                        const state = quoteStateOf(r);
+                        const got = QUOTE_WORDS[state];
+                        return got === undefined ? (
+                          <span class="tri-reason">{state === "" ? "unknown" : state}</span>
+                        ) : (
+                          <Badge kind={got.kind} text={got.text} />
+                        );
+                      },
                     },
-                  },
-                  { key: "quote", title: "引文" },
-                  { key: "statement", title: "断言" },
-                ]}
-              />
+                    {
+                      key: "quote",
+                      title: "引文",
+                      className: "col-text",
+                      render: (r) => <CellText value={r.quote} />,
+                    },
+                    {
+                      key: "statement",
+                      title: "断言",
+                      className: "col-text",
+                      render: (r) => <CellText value={r.statement} />,
+                    },
+                  ]}
+                />
+              </div>
             )}
           </>
         )}
@@ -1188,40 +1308,49 @@ export function Evidence() {
         ) : ev.verifications_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.verifications}
-            empty="暂无验证台账（合法初态）。"
-            columns={[
-              { key: "verification_id", title: "验证号" },
-              { key: "statement_id", title: "命题号" },
-              // 签名者两半并成一列：主显示实例级绝对编码，展示名进括号、演员标签
-              // 与编码出处进悬停。词与三档在后端（`webui/signercell.py`），页面照印。
-              signerColumn(),
-              {
-                key: "verdict",
-                title: "结论",
-                render: (r) => (
-                  <Badge
-                    kind={r.verdict === "成立" ? "badge-pass" : "badge-unknown"}
-                    text={cell(r.verdict)}
-                  />
-                ),
-              },
-              {
-                // 这一格只说两份是不是同一份（sha 原文不上屏）。
-                key: "proof_sha_consistency",
-                title: "证明一致",
-                render: (r) => (
-                  <Consistency
-                    value={r.proof_sha_consistency}
-                    note="V 签的那一份证明与命题现在这一份（同一个证明号；命题正文没读到或那一行没记 sha ⇒ 没得比）"
-                  />
-                ),
-              },
-              { key: "unresolved_errors", title: "未解错误数" },
-              { key: "at", title: "时间", render: (r) => cell(r.at) },
-            ]}
-          />
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.verifications}
+              empty="暂无验证台账（合法初态）。"
+              columns={[
+                { key: "verification_id", title: "验证号", className: "col-id" },
+                { key: "statement_id", title: "命题号", className: "col-id" },
+                // 签名者两半并成一列：主显示实例级绝对编码，展示名进括号、演员标签
+                // 与编码出处进悬停。词与三档在后端（`webui/signercell.py`），页面照印。
+                signerColumn(),
+                {
+                  key: "verdict",
+                  title: "结论",
+                  className: "col-status",
+                  render: (r) => (
+                    <Badge
+                      kind={r.verdict === "成立" ? "badge-pass" : "badge-unknown"}
+                      text={cell(r.verdict)}
+                    />
+                  ),
+                },
+                {
+                  // 这一格只说两份是不是同一份（sha 原文不上屏）。
+                  key: "proof_sha_consistency",
+                  title: "证明一致",
+                  className: "col-status",
+                  render: (r) => (
+                    <Consistency
+                      value={r.proof_sha_consistency}
+                      note="V 签的那一份证明与命题现在这一份（同一个证明号；命题正文没读到或那一行没记 sha ⇒ 没得比）"
+                    />
+                  ),
+                },
+                { key: "unresolved_errors", title: "未解错误数" },
+                {
+                  key: "at",
+                  title: "时间",
+                  className: "col-time",
+                  render: (r) => cell(r.at),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1238,59 +1367,88 @@ export function Evidence() {
         ) : ev.secretary_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.secretary}
-            empty="还没有秘书决策台账（合法初态）。"
-            columns={[
-              { key: "role", title: "角色" },
-              { key: "seq", title: "序号" },
-              { key: "duty", title: "职责号" },
-              { key: "decision", title: "决定", render: (r) => cell(r.decision) },
-              {
-                // 判据那一栏（R93 体检）：盘上它是一个**整份判定记录**（`basis`/`checked`/
-                // `cost`/`decision`/`reason`…），只有"建议不派"那一类才有；"已执笔"这类
-                // 不经判据的行它是 `null`。直接 `cell()` 会把对象印成 JSON 一大坨、
-                // 把 `null` 印成 `unknown` —— 两种都不是给人看的。这里只读人真正要问的
-                // 两件事：这一行经不经判据、判过没有；细节（依据/花销）折在理由那一栏里。
-                key: "judge",
-                title: "判据",
-                render: (r) => {
-                  const j = r.judge as Record<string, unknown> | null;
-                  if (j === null || j === undefined) {
-                    return <span class="tri-reason">不适用（这一行不经判据）</span>;
-                  }
-                  const checked = j["checked"];
-                  const cost = j["cost"] as Record<string, unknown> | undefined;
-                  const usd = cost === undefined ? undefined : cost["usd"];
-                  return (
-                    <>
-                      <Badge
-                        kind={checked === true ? "badge-pass" : "badge-unknown"}
-                        text={checked === true ? "查过" : "没查成"}
-                      />
-                      {typeof usd === "number" ? (
-                        <span class="mono"> {formatUsd(usd)}</span>
-                      ) : null}
-                    </>
-                  );
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.secretary}
+              empty="还没有秘书决策台账（合法初态）。"
+              columns={[
+                { key: "role", title: "角色", className: "col-word" },
+                { key: "seq", title: "序号" },
+                { key: "duty", title: "职责号", className: "col-id" },
+                {
+                  key: "decision",
+                  title: "决定",
+                  className: "col-word",
+                  render: (r) => cell(r.decision),
                 },
-              },
-              { key: "reason", title: "理由", render: (r) => cell(r.reason) },
-              { key: "basis", title: "依据" },
-              {
-                key: "fail_open",
-                title: "fail_open",
-                // 走 `cell()`，与同页其余列同一个取值器：`out/secretary/` 下那份旁支台账
-                // （`nontriviality.jsonl` / `proposition_verdicts.jsonl`）的行**根本没有**
-                // `fail_open` 这一栏（真机读数：613 行里 143 行没有），`String()` 会把它们
-                // 印成字面量 `undefined`。`undefined` 是"没读到"，不是"false"：这一列的
-                // 三态就是 cell() 承诺的那三档。
-                render: (r) => cell(r.fail_open),
-              },
-              { key: "target", title: "对象", render: (r) => cell(r.target) },
-              { key: "at", title: "时间", render: (r) => cell(r.at) },
-            ]}
-          />
+                {
+                  // 判据那一栏（R93 体检）：盘上它是一个整份判定记录（`basis`/`checked`/
+                  // `cost`/`decision`/`reason`…），只有"建议不派"那一类才有；"已执笔"这类
+                  // 不经判据的行它是 `null`。直接 `cell()` 会把对象印成 JSON 一大坨、
+                  // 把 `null` 印成 `unknown` —— 两种都不是给人看的。这里只读人真正要问的
+                  // 两件事：这一行经不经判据、判过没有；细节（依据/花销）折在理由那一栏里。
+                  key: "judge",
+                  title: "判据",
+                  className: "col-status",
+                  render: (r) => {
+                    const j = r.judge as Record<string, unknown> | null;
+                    if (j === null || j === undefined) {
+                      return <span class="tri-reason">不适用（这一行不经判据）</span>;
+                    }
+                    const checked = j["checked"];
+                    const cost = j["cost"] as Record<string, unknown> | undefined;
+                    const usd = cost === undefined ? undefined : cost["usd"];
+                    return (
+                      <>
+                        <Badge
+                          kind={checked === true ? "badge-pass" : "badge-unknown"}
+                          text={checked === true ? "查过" : "没查成"}
+                        />
+                        {typeof usd === "number" ? (
+                          <span class="mono"> {formatUsd(usd)}</span>
+                        ) : null}
+                      </>
+                    );
+                  },
+                },
+                {
+                  key: "reason",
+                  title: "理由",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.reason} />,
+                },
+                {
+                  key: "basis",
+                  title: "依据",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.basis} />,
+                },
+                {
+                  key: "fail_open",
+                  title: "fail_open",
+                  className: "col-word",
+                  // 走 `cell()`，与同页其余列同一个取值器：`out/secretary/` 下那份旁支台账
+                  // （`nontriviality.jsonl` / `proposition_verdicts.jsonl`）的行根本没有
+                  // `fail_open` 这一栏（真机读数：613 行里 143 行没有），`String()` 会把它们
+                  // 印成字面量 `undefined`。`undefined` 是"没读到"，不是"false"：这一列的
+                  // 三态就是 cell() 承诺的那三档。
+                  render: (r) => cell(r.fail_open),
+                },
+                {
+                  key: "target",
+                  title: "对象",
+                  className: "col-id",
+                  render: (r) => cell(r.target),
+                },
+                {
+                  key: "at",
+                  title: "时间",
+                  className: "col-time",
+                  render: (r) => cell(r.at),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1316,31 +1474,54 @@ export function Evidence() {
         ) : ev.analysis_reports_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.analysis_reports}
-            empty="0 份分析报告（读到了，里面是空的）。"
-            columns={[
-              { key: "report_id", title: "报告号", render: (r) => cell(r.report_id) },
-              { key: "kind", title: "种类", render: (r) => cell(r.kind) },
-              { key: "summary", title: "摘要" },
-              {
-                key: "markdown_path",
-                title: "稿",
-                // `null` = 这一行没记稿（`schema.AnalysisReport.markdown_path` 可空），
-                // 与"没读到这一格"不是同一件事，所以给它一句自己的话，不印 unknown。
-                render: (r) =>
-                  r.markdown_path === null ? (
-                    <span class="tri-reason" title="这一行没记稿（markdown_path 为 null）">
-                      未记
-                    </span>
-                  ) : (
-                    r.markdown_path
-                  ),
-              },
-              { key: "created_by", title: "产出者", render: (r) => cell(r.created_by) },
-              { key: "created_at", title: "时间", render: (r) => cell(r.created_at) },
-            ]}
-          />
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.analysis_reports}
+              empty="0 份分析报告（读到了，里面是空的）。"
+              columns={[
+                {
+                  key: "report_id",
+                  title: "报告号",
+                  className: "col-id",
+                  render: (r) => cell(r.report_id),
+                },
+                { key: "kind", title: "种类", className: "col-word", render: (r) => cell(r.kind) },
+                {
+                  key: "summary",
+                  title: "摘要",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.summary} />,
+                },
+                {
+                  key: "markdown_path",
+                  title: "稿",
+                  className: "col-text",
+                  // `null` = 这一行没记稿（`schema.AnalysisReport.markdown_path` 可空），
+                  // 与"没读到这一格"不是同一件事，所以给它一句自己的话，不印 unknown。
+                  render: (r) =>
+                    r.markdown_path === null ? (
+                      <span class="tri-reason" title="这一行没记稿（markdown_path 为 null）">
+                        未记
+                      </span>
+                    ) : (
+                      <CellText value={r.markdown_path} />
+                    ),
+                },
+                {
+                  key: "created_by",
+                  title: "产出者",
+                  className: "col-word",
+                  render: (r) => cell(r.created_by),
+                },
+                {
+                  key: "created_at",
+                  title: "时间",
+                  className: "col-time",
+                  render: (r) => cell(r.created_at),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1365,20 +1546,52 @@ export function Evidence() {
         ) : ev.research_questions_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里 D 一次都没立过题） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.research_questions}
-            empty="0 条研究问题（读到了，里面是空的）。"
-            columns={[
-              { key: "question_id", title: "问题号", render: (r) => cell(r.question_id) },
-              { key: "question", title: "问题" },
-              { key: "status_word", title: "状态", render: (r) => statusCell(r) },
-              { key: "kind", title: "类别", render: (r) => cell(r.kind) },
-              { key: "priority", title: "优先级", render: (r) => cell(r.priority) },
-              { key: "waiting_request_ids", title: "在等", render: (r) => cell(r.waiting_request_ids) },
-              { key: "gap_reason", title: "缺口理由", render: (r) => cell(r.gap_reason) },
-              { key: "created_at", title: "时间", render: (r) => cell(r.created_at) },
-            ]}
-          />
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.research_questions}
+              empty="0 条研究问题（读到了，里面是空的）。"
+              columns={[
+                {
+                  key: "question_id",
+                  title: "问题号",
+                  className: "col-id",
+                  render: (r) => cell(r.question_id),
+                },
+                {
+                  key: "question",
+                  title: "问题",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.question} />,
+                },
+                {
+                  key: "status_word",
+                  title: "状态",
+                  className: "col-status",
+                  render: (r) => statusCell(r),
+                },
+                { key: "kind", title: "类别", className: "col-word", render: (r) => cell(r.kind) },
+                { key: "priority", title: "优先级", render: (r) => cell(r.priority) },
+                {
+                  key: "waiting_request_ids",
+                  title: "在等",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.waiting_request_ids} />,
+                },
+                {
+                  key: "gap_reason",
+                  title: "缺口理由",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.gap_reason} />,
+                },
+                {
+                  key: "created_at",
+                  title: "时间",
+                  className: "col-time",
+                  render: (r) => cell(r.created_at),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
 
@@ -1403,24 +1616,66 @@ export function Evidence() {
         ) : ev.search_requests_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这个工作区里一条检索请求都没提交过） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={ev.search_requests}
-            empty="0 条检索请求（读到了，里面是空的）。"
-            columns={[
-              { key: "request_id", title: "请求号", render: (r) => cell(r.request_id) },
-              { key: "topic", title: "题面" },
-              { key: "mode", title: "方法", render: (r) => cell(r.mode) },
-              { key: "done", title: "做完了", render: (r) => cell(r.done) },
-              { key: "outcome", title: "终局", render: (r) => cell(r.outcome) },
-              { key: "attempts", title: "试了几次", render: (r) => cell(r.attempts) },
-              { key: "for_question_id", title: "为哪个问题", render: (r) => cell(r.for_question_id) },
-              { key: "submitted_by", title: "提交者", render: (r) => cell(r.submitted_by) },
-              { key: "result_lit_ids", title: "取回文献", render: (r) => cell(r.result_lit_ids) },
-              { key: "located", title: "定位", render: (r) => cell(r.located) },
-              { key: "refutation", title: "反证", render: (r) => cell(r.refutation) },
-              { key: "timestamp", title: "提交时间", render: (r) => cell(r.timestamp) },
-            ]}
-          />
+          <div class="evidence-scroll">
+            <PagedTable
+              rows={ev.search_requests}
+              empty="0 条检索请求（读到了，里面是空的）。"
+              columns={[
+                {
+                  key: "request_id",
+                  title: "请求号",
+                  className: "col-id",
+                  render: (r) => cell(r.request_id),
+                },
+                {
+                  key: "topic",
+                  title: "题面",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.topic} />,
+                },
+                { key: "mode", title: "方法", className: "col-word", render: (r) => cell(r.mode) },
+                { key: "done", title: "做完了", className: "col-word", render: (r) => cell(r.done) },
+                {
+                  key: "outcome",
+                  title: "终局",
+                  className: "col-word",
+                  render: (r) => cell(r.outcome),
+                },
+                { key: "attempts", title: "试了几次", render: (r) => cell(r.attempts) },
+                {
+                  key: "for_question_id",
+                  title: "为哪个问题",
+                  className: "col-id",
+                  render: (r) => cell(r.for_question_id),
+                },
+                {
+                  key: "submitted_by",
+                  title: "提交者",
+                  className: "col-word",
+                  render: (r) => cell(r.submitted_by),
+                },
+                {
+                  key: "result_lit_ids",
+                  title: "取回文献",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.result_lit_ids} />,
+                },
+                { key: "located", title: "定位", className: "col-word", render: (r) => cell(r.located) },
+                {
+                  key: "refutation",
+                  title: "反证",
+                  className: "col-word",
+                  render: (r) => cell(r.refutation),
+                },
+                {
+                  key: "timestamp",
+                  title: "提交时间",
+                  className: "col-time",
+                  render: (r) => cell(r.timestamp),
+                },
+              ]}
+            />
+          </div>
         )}
       </ColumnShell>
     </>
