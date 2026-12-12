@@ -221,7 +221,8 @@ CHECKED_TYPES: tuple[str, ...] = (
     # `run_digest()` 的 `signs` 那一块（签文件 / 签台账分开数）：键在任何工作区上都在
     # （目录不在 ⇒ 0 / `ledger_present=False`，键集合不变），所以进受核对名单。
     "SignsView",
-    "EvidenceView", "EvidenceColumnView", "ArtifactsView", "AcceptanceView", "SettingsReading",
+    "EvidenceView", "EvidenceColumnView", "EvidenceBucketView",
+    "ArtifactsView", "AcceptanceView", "SettingsReading",
     # 成本对账那一格（`ClosingView.cost.reconciliation`）的键在任何工作区上都在
     # （归口读不出来 ⇒ 各值 null，键集合不变），所以进受核对名单。
     "CostReconciliation",
@@ -1487,6 +1488,159 @@ _EVIDENCE_TABLE_BY_KEY: dict[str, str] = {
 
 
 # ============================================================== 台账行：谁写的、哪一趟写的
+#: 证据面每一栏的「分档字段」。为什么要有这一格（业主 2026-12-12：真机截图里
+#: 「引文回验 149+0+0+1+0 = 150，而正文说 158 条关系」）：一栏的「一共多少行」
+#: 与「每一档多少行」必须是同一份读数上的两个数，否则分档会静默吞行，读的人
+#: 只看见五个数加起来不等于总数。口径只用这一栏自己声明的列：
+#: 命题 / 猜想 / 实验 / 稿件 / 审校发现 / 研究问题读 `status`，关系读
+#: `quote_state`（引文五档的唯一读口 `evidencebits.quote_state`），验证读
+#: `verdict`，分析报告读 `kind`，检索请求读 `outcome`，秘书读 `judge.checked`
+#: （这一行经不经判据、判过没有）。词表不在这里另抄一份，见 :func:`_bucket_vocab`。
+EVIDENCE_BUCKET_FIELDS: dict[str, str] = {
+    "statements": "status",
+    "conjectures": "status",
+    "experiments": "status",
+    "documents": "status",
+    "review_findings": "status",
+    "relations": "quote_state",
+    "verifications": "verdict",
+    "secretary": "judge.checked",
+    "analysis_reports": "kind",
+    "research_questions": "status",
+    "search_requests": "outcome",
+}
+
+
+def _bucket_vocab(table: str) -> tuple[str, ...]:
+    """这一栏的分档词表（从各词表的唯一声明面取，不另抄一份）。
+
+    `verifications` 用 `v_vocab.VERDICTS`（V 的两态词）；老台账里的
+    `看不出来` 因此落在 `other` 档，而不是被折进两态之一（三态纪律）。
+    `secretary` 没有 status 列，它自己的三态是「经不经判据 / 判过没有」。
+    """
+    from .. import evidencebits as EB
+    from .. import schema as S
+    from .. import v_vocab as VV
+
+    by_table = {
+        "statements": S.STATEMENT_STATUSES,
+        "conjectures": S.CONJECTURE_STATUSES,
+        "experiments": S.EXPERIMENT_STATUSES,
+        "documents": S.DOC_STATUSES,
+        "review_findings": S.FINDING_STATUSES,
+        "relations": EB.QUOTE_STATES,
+        "verifications": VV.VERDICTS,
+        "secretary": ("checked", "unchecked"),
+        "analysis_reports": S.REPORT_KINDS,
+        "research_questions": S.QUESTION_STATUSES,
+        "search_requests": S.SEARCH_OUTCOMES,
+    }
+    return tuple(str(one) for one in by_table.get(table, ()))
+
+
+def _bucket_value(table: str, row: Mapping[str, Any]) -> Any:
+    """一行在分档字段上的取值（空串 / None = 这一行那一格没有内容）。"""
+    if table == "relations":
+        from .. import evidencebits as EB
+
+        try:
+            return EB.quote_state(row)
+        except Exception:  # noqa: BLE001 - 单行读不出引文状态 ⇒ 落 blank，不冒充一档
+            return ""
+    if table == "secretary":
+        judge = row.get("judge")
+        if not isinstance(judge, Mapping):
+            return ""
+        checked = judge.get("checked")
+        if checked is True:
+            return "checked"
+        if checked is False:
+            return "unchecked"
+        return ""
+    return row.get(EVIDENCE_BUCKET_FIELDS.get(table, ""))
+
+
+def _bucket_reading(table: str, rows: Sequence[Any]) -> dict[str, Any]:
+    """一整栏的分档计数（全表，不是这一页）：词表各档 + `other` + `blank`。
+
+    三条不许破的读数纪律：
+
+    - 词表里每一档都在 `counts` 里（0 也写）—— 少一个键就是少一档，判据当场红；
+    - 词表外的取值进 `other`（显式计数，不静默丢）—— 页面对它写「其它」；
+    - 那一格没有内容（缺键 / None / 空串 / 非 Mapping 的行）进 `blank`。
+
+    于是 `sum(counts) + other + blank == rows` 是结构上的恒等式；这一栏的
+    `rows_total` 也是同一个 `len(rows)`，两条读数由同一个调用点给出。
+    """
+    vocab = _bucket_vocab(table)
+    counts: dict[str, int] = {one: 0 for one in vocab}
+    other = blank = 0
+    for row in rows:
+        if not isinstance(row, Mapping):
+            blank += 1
+            continue
+        value = _bucket_value(table, row)
+        if value is None or value == "":
+            blank += 1
+            continue
+        key = str(value)
+        if key in counts:
+            counts[key] += 1
+        else:
+            other += 1
+    return {
+        "table": str(table),
+        "field": EVIDENCE_BUCKET_FIELDS.get(table, ""),
+        "vocab": list(vocab),
+        "counts": counts,
+        "other": other,
+        "blank": blank,
+        "rows": len(rows),
+        "sum": sum(counts.values()) + other + blank,
+    }
+
+
+def bucket_problems(bucket: Any) -> list[str]:
+    """`rows_total == 各档之和` 的机器判据：空列表 = 对得上。
+
+    四个方向都查（判据 `tests/test_evidence_columns_add_up.py` 逐栏参数化地跑它）：
+
+    - 词表里少了一个档键（`counts` 不是词表的逐项覆盖）；
+    - `counts` 里多出词表外的键（那一档没有出处）；
+    - `other` / `blank` 不是整数（读数形状坏了）；
+    - 各档之和 != `rows`（这一栏漏计了行）。
+    """
+    if not isinstance(bucket, Mapping):
+        return ["buckets 不是对象"]
+    problems: list[str] = []
+    rows = bucket.get("rows")
+    if not isinstance(rows, int) or isinstance(rows, bool):
+        problems.append(f"buckets.rows 不是整数：{rows!r}")
+    counts = bucket.get("counts")
+    if not isinstance(counts, Mapping):
+        problems.append("buckets.counts 不是对象")
+        counts = {}
+    vocab = [str(one) for one in (bucket.get("vocab") or [])]
+    missing = [one for one in vocab if one not in counts]
+    extra = [str(one) for one in counts if str(one) not in vocab]
+    if missing:
+        problems.append(f"分档缺词表项：{missing}")
+    if extra:
+        problems.append(f"分档多出词表外的键：{extra}")
+    other = bucket.get("other")
+    blank = bucket.get("blank")
+    if not isinstance(other, int) or isinstance(other, bool):
+        problems.append(f"buckets.other 不是整数：{other!r}")
+    if not isinstance(blank, int) or isinstance(blank, bool):
+        problems.append(f"buckets.blank 不是整数：{blank!r}")
+    total = (sum(int(one) for one in counts.values())
+             + (int(other) if isinstance(other, int) else 0)
+             + (int(blank) if isinstance(blank, int) else 0))
+    if isinstance(rows, int) and not isinstance(rows, bool) and total != rows:
+        problems.append(f"各档之和 {total} != 行数 {rows}")
+    return problems
+
+
 # 这一节是"读模型的 join"：三张台账面（证据 / 产物 / 收工门）返回的每一行都补三格 ——
 # `by_role` / `by_task_id` / `by_task_id_tri`。磁盘格式一个字节都不变（`schema.py` 不在
 # 这一批的改动面里），补的是"给页面读的那一刻"的派生字段。
@@ -1711,6 +1865,88 @@ def _ledger_token(field_name: str, prefix: str, row: Mapping[str, Any]) -> str:
 
 
 def _token_pattern(tokens: Sequence[str]) -> re.Pattern[str]:
+#: 会话扫描缓存（每进程一份）：把「最近几段会话里能当答案的事件」解析一次，十一个
+#: 分栏请求共用。为什么需要它（真机 `projects/my-research-3`，2026-12-12 只读取证）：
+#: 单栏 `?summary=1` 的约 87% 时间花在同一条 8MB 会话尾巴的 `json.loads` + 逐行口令
+#: 匹配上（`temp/evidence-truth/` 的 profile），而页面一次刷新要发十一条请求 ——
+#: 同一段会话被读、被解析十一遍。缓存把"每栏一遍"降成"每轮一遍"，口径一个字不改
+#: （候选行的筛选仍是 `kind` + 非空 `task_id`，答案仍是扫描顺序上的第一条）。
+#:
+#: 键是每段会话的 `(路径, st_mtime_ns, st_size)`：工作区在跑、尾巴一直长，mtime/size
+#: 一变就重扫。不用 TTL —— TTL 会让"刚写进去的行"在一段时间里假装不存在，那是读数
+#: 说谎，不是缓存。也不用"进程启动时间"之类的粗键。
+#:
+#: 值只存候选行原文；超过 `_LEDGER_SCAN_CACHE_MAX_CHARS` 就整份不缓存（宁可每次重扫，
+#: 也不让一个读面按会话大小吃内存）。
+_LEDGER_SCAN_LOCK = threading.Lock()
+_LEDGER_SCAN_CACHE: dict[str, Any] = {"key": None, "events": None}
+_LEDGER_SCAN_CACHE_MAX_CHARS = 16 * 1024 * 1024
+
+
+def _ledger_scan_key(paths: Sequence[Path]) -> tuple[tuple[str, int, int], ...]:
+    """缓存键：每段会话的 `(绝对路径, mtime_ns, size)`；读不到 stat 的段用 `(-1, -1)`。"""
+    key: list[tuple[str, int, int]] = []
+    for path in paths:
+        try:
+            st = path.stat()
+        except OSError:
+            key.append((str(path), -1, -1))
+            continue
+        key.append((str(path), int(st.st_mtime_ns), int(st.st_size)))
+    return tuple(key)
+
+
+def _iter_ledger_events(paths: Sequence[Path]):
+    """按扫描顺序产出 `(task_id, 那一行原文)`：只收两种 kind 与带非空 task_id 的行。
+
+    这是缓存与"超预算不缓存"两条路唯一的解析实现 —— 两处的候选集合不会分叉。
+    """
+    kinds = set(LEDGER_EVENT_SCAN_KINDS)
+    for path in paths:
+        text = _session_tail(path)
+        if not text:
+            continue
+        for line in text.splitlines():
+            if '"task_id"' not in line:
+                continue          # 便宜的预筛：没有编号的事件不可能是答案
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue          # 坏行：这一段里它算没读到（不猜）
+            if str(event.get("kind") or "") not in kinds:
+                continue          # 先 kind 后正则：正则只跑在会进答案的那几行上
+            task_id = str(event.get("task_id") or "").strip()
+            if not task_id:
+                continue
+            yield task_id, line
+
+
+def _ledger_scan_events(root_p: Path) -> list[tuple[str, str]] | None:
+    """最近几段会话的候选事件（带缓存）；`None` = 这一份太大，这次不缓存。
+
+    单飞：命中检查与重扫在同一把锁里，十一条并发请求里只有第一条真扫，其余等它
+    填好缓存后直接复用（它们各自的口令匹配仍各跑一遍）。
+    """
+    paths = _recent_session_files(root_p)
+    key = _ledger_scan_key(paths)
+    with _LEDGER_SCAN_LOCK:
+        if _LEDGER_SCAN_CACHE.get("key") == key:
+            return _LEDGER_SCAN_CACHE.get("events")
+        events: list[tuple[str, str]] = []
+        chars = 0
+        too_big = False
+        for task_id, line in _iter_ledger_events(paths):
+            chars += len(line)
+            if chars > _LEDGER_SCAN_CACHE_MAX_CHARS:
+                too_big = True
+                break
+            events.append((task_id, line))
+        cached: list[tuple[str, str]] | None = None if too_big else events
+        _LEDGER_SCAN_CACHE["key"] = key
+        _LEDGER_SCAN_CACHE["events"] = cached
+        return cached
+
+
     """把一批反查口令编成一条正则（词边界那一条见 :func:`_ledger_by_task_id` 第 3 条）。
 
     口令按长度倒序进交替：`re` 在同一个起点上按书写顺序试候选，长的排在前才不会被
@@ -1764,30 +2000,22 @@ def _ledger_by_task_id(root_p: Path, tokens: Sequence[str]) -> dict[str, str]:
     if not wanted:
         return {}
     pattern = _token_pattern(wanted)
-    kinds = set(LEDGER_EVENT_SCAN_KINDS)
     found: dict[str, str] = {}
-    for path in _recent_session_files(root_p):
-        text = _session_tail(path)
-        if not text:
-            continue
-        for line in text.splitlines():
-            if '"task_id"' not in line:
-                continue          # 便宜的预筛：没有编号的事件不可能是答案
-            try:
-                event = json.loads(line)
-            except ValueError:
-                continue          # 坏行：这一段里它算没读到（不猜）
-            if str(event.get("kind") or "") not in kinds:
-                continue          # 先 kind 后正则：正则只跑在会进答案的那几行上
-            task_id = str(event.get("task_id") or "").strip()
-            if not task_id:
-                continue
-            present = [one for one in wanted if one in line]
-            if not present:
-                continue          # 这一行一条口令都不含 ⇒ 正则在那条上不可能命中
-            rx = pattern if len(present) == len(wanted) else _token_pattern(present)
-            for token in rx.findall(line):
-                found.setdefault(token, task_id)
+    # 候选事件先走进程内缓存（十一条分栏请求共用一次扫描）；这份太大时缓存返回
+    # `None`，这一次就现扫 —— 两条路的解析实现是同一个 `_iter_ledger_events`。
+    events = _ledger_scan_events(root_p)
+    if events is None:
+        events = _iter_ledger_events(_recent_session_files(root_p))
+    for task_id, line in events:
+        present = [one for one in wanted if one in line]
+        if not present:
+            continue              # 这一行一条口令都不含 ⇒ 正则在那条上不可能命中
+        rx = pattern if len(present) == len(wanted) else _token_pattern(present)
+        for token in rx.findall(line):
+            found.setdefault(token, task_id)
+        if len(found) == len(wanted):
+            # 每个口令都有答案了：扫描顺序上更靠后的行不可能改写第一条命中。
+            break
     return found
 
 
@@ -1876,6 +2104,11 @@ def _annotate_ledger_rows(root_p: Path,
     读。口令先收集齐、扫一遍、再回填 —— 于是"这一面一次请求一次扫描"是结构上的事实，
     不是记在文档里的一句提醒。
     """
+
+    2026-12-12 补：分栏端点把"一面"拆成了十一条请求，每个请求各调一次这里 ⇒
+    "每面一遍"变成"每栏一遍"。所以候选事件那一层的扫描进了进程内缓存
+    （`_ledger_scan_events`，键是会话文件的 mtime_ns + size）：同一轮刷新里
+    十一个请求共用一次解析，口令匹配仍各跑各的（它依赖各栏的 token 集合）。
     tokens: list[str] = []
     for column, rows in columns.items():
         spec = _LEDGER_ROW_TOKENS.get(column)
@@ -2680,6 +2913,48 @@ STATUS_WORDS: dict[str, dict[str, str]] = {
 
 
 def _status_reading(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
+def _document_review_reading(row: Mapping[str, Any]) -> dict[str, Any]:
+    """稿件台账的「审校结论」三态：没审过 / 审了没结论 / 有结论，三档不许折平。
+
+    为什么需要这一格（业主 2026-12-12：真机截图上两份稿件都印「审校结论 unknown」，
+    而盘上是 `review_rounds=0` / `review_verdict=""`）：空串既不是「没查」，也不是
+    「查了没有结论」。这一格把它们分开：
+
+    - `review_rounds == 0` 且没有 `reviewed_at` ⇒ `not_applicable`，
+      上屏词「未审（0 轮）」（这一格对它不成立，不是没读成）；
+    - 轮次 > 0（或已有 `reviewed_at`）而 `review_verdict` 空 ⇒ `unreadable`，
+      上屏词「审了没结论」+ 原因（审过了，盘上却没记结论 —— 这是缺记，不是没审）；
+    - `review_rounds` 不是整数 ⇒ `unreadable` + 「读不到审校轮次」（那一格坏了）；
+    - 有结论 ⇒ `computed`，上屏词就是盘上那个词（词表外的 token 原样印）。
+
+    词表外不折成 unknown：`review_verdict` 是写侧的自由陈述，读侧只负责原样印。
+    """
+    out: dict[str, Any] = {"review_verdict_word": "", "review_verdict_tri": TRI_NOT_APPLICABLE,
+                           "review_verdict_reason": ""}
+    verdict = str(row.get("review_verdict") or "").strip()
+    reviewed_at = str(row.get("reviewed_at") or "").strip()
+    rounds = row.get("review_rounds")
+    if verdict:
+        out["review_verdict_word"] = verdict
+        out["review_verdict_tri"] = TRI_COMPUTED
+        return out
+    if not isinstance(rounds, int) or isinstance(rounds, bool):
+        out["review_verdict_word"] = "读不到审校轮次"
+        out["review_verdict_tri"] = TRI_UNREADABLE
+        out["review_verdict_reason"] = f"review_rounds={rounds!r} 不是整数"
+        return out
+    if rounds <= 0 and not reviewed_at:
+        out["review_verdict_word"] = "未审（0 轮）"
+        out["review_verdict_tri"] = TRI_NOT_APPLICABLE
+        return out
+    out["review_verdict_word"] = "审了没结论"
+    out["review_verdict_tri"] = TRI_UNREADABLE
+    out["review_verdict_reason"] = (
+        f"review_rounds={rounds}，但 review_verdict 空"
+        + (f"（reviewed_at={reviewed_at}）" if reviewed_at else ""))
+    return out
+
+
     """一行状态的呈现读数：`{status_word, lifecycle_state, lifecycle_checked}`。
 
     - `status_word`：给人读的那个词（词表见 :data:`STATUS_WORDS`；词表外的 token
@@ -2695,6 +2970,11 @@ def _status_reading(table: str, row: Mapping[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"status_word": word, "lifecycle_state": "",
                            "lifecycle_checked": None}
     if table != "statements":
+    if table == "documents":
+        # 稿件台账另带「审校结论」三态（见 `_document_review_reading`）：状态那一格
+        # 说的是稿走到哪一步，结论那一格说的是审没审、有没有结论，两根轴不互相顶替。
+        out.update(_document_review_reading(row))
+        return out
         return out
     from .. import lifecycle as _LC
 
@@ -3109,6 +3389,9 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         "doc_id", "kind", "title", "status", "status_word", "review_rounds",
         "review_verdict", "revision", "updated_at", "created_at", "markdown_path",
         "content_sha256", "owner_task", "owner_instance", "owner_instance_code",
+        # 2026-12-12：审校结论的三态（词 / 三态 / 原因）—— 空串既不是「没审」也不是
+        # 「审了没结论」，三格一起进白名单，页面才有话可说（见 `_document_review_reading`）。
+        "review_verdict_word", "review_verdict_tri", "review_verdict_reason",
         # 身份格的三态（2026-12-10）：同上，码与上屏词一起给。
         "owner_instance_code_tri", "owner_instance_code_word",
         "created_by",
@@ -3507,6 +3790,10 @@ def _empty_column_face(table: str, *, limit: int, offset: int,
 
 def _column_source(root_p: Path, store: Any,
                    key: str) -> tuple[list[Any], str, list[str]]:
+        # 分档计数（全表）：正常那一份由 `evidence_column` 填；超时那一份恒为
+        # `None`（连一共多少行都没读到，就不该有"各档多少"）。键恒在，于是两档
+        # 的键集合一致（页面只写一套读法）。
+        "buckets": None,
     """一栏的「原始行 + 三态 + 坏行说明」：表 / 验证台账 / 秘书台账三种出处。"""
     table = _EVIDENCE_TABLE_BY_KEY.get(key)
     if table is not None:
@@ -3610,6 +3897,9 @@ def evidence_column(root: str | Path, table: str, store: Any = None, *,
     if compact:
         scratch = {key: page}
         _project_compact_face(scratch, {key: _EVIDENCE_COMPACT_FIELDS.get(key, ())},
+    # 分档计数必须在切页之前算（全表，不是这一页）：页面在摘要档只拿到 20 行，
+    # 五档却要说清 150 行各落哪一档。它与 `rows_total` 是同一个 `len(rows)`。
+    out["buckets"] = _bucket_reading(key, rows)
                               clip_fields=_EVIDENCE_CLIP_FIELDS,
                               nested_fields=_EVIDENCE_NESTED_FIELDS)
         page = scratch[key]
@@ -10414,6 +10704,13 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("rows", "Record<string, unknown>[]"),
       ("rows_total", "number | null"),
       ("rows_mode", "string"), ("rows_limit", "number"),
+    ("EvidenceBucketView",
+     "evidence_column() 的分档读数（`_bucket_reading`）：这一栏全表每一档多少行。"
+     "词表各档恒在（0 也写），词表外的取值进 `other`、那一格没内容的行进 `blank`；"
+     "`rows_total == sum(counts) + other + blank` 是结构上的恒等式",
+     (("table", "string"), ("field", "string"), ("vocab", "string[]"),
+      ("counts", "Record<string, number>"), ("other", "number"),
+      ("blank", "number"), ("rows", "number"), ("sum", "number"))),
       ("rows_offset", "number"),
       ("rows_fields", "string"),
       ("rows_omitted", "Record<string, string[]>"),
@@ -10421,6 +10718,8 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("rows_nested", "Record<string, string[]>"),
       ("store_problems", "string[]"),
       # 这一条请求自己花了多久 / 这一栏的时限：页面据此印「这一栏没查成（> N 秒）」
+      # 分档计数：全表口径（不是这一页）。超时那一份是 null（连总行数都没读到）。
+      ("buckets", "EvidenceBucketView | null"),
       # 时说的是 N 是多少，而不是让读的人猜。
       ("elapsed_ms", "number"), ("deadline_sec", "number"))),
     ("ArtifactsView",
@@ -10829,6 +11128,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("owner_instance_code", "string"), ("owner_instance_code_tri", "string"),
       ("owner_instance_code_word", "string"))),
     ("StatementRow",
+      # 2026-12-12：审校结论的三态（`_document_review_reading`）—— 没审过 /
+      # 审了没结论 / 有结论，三档各有一格词与一格原因。
+      ("review_verdict_word", "string"), ("review_verdict_tri", "Tri"),
+      ("review_verdict_reason", "string"),
      "store.rows(\"statements\")（无真机样本 ⇒ 权威来源是 `schema.Statement`）",
      (("stmt_id", "string"), ("origin", "string"), ("kind", "string"),
       ("label", "string"), ("statement_text", "string"), ("statement_full", "string"),
