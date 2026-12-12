@@ -62,6 +62,8 @@ const FIELDS: ReadonlyArray<{ key: string; hint: string }> = [
   { key: "workspace.projects_dir", hint: "默认项目目录（留空 = 工作区自己那一个）" },
   // 发签门槛（业主 2026-12-05）：V 那一签要几连判。取值集合是闭的，写别的数后端当场拒。
   { key: "sign.streak_need", hint: "1 / 2 / 3 —— V 连判几轮才发签（留空 = 3）" },
+  // 表锁埋点（2026-12-12）：记不记"谁在何时取/放哪张表的锁"。缺省 true。
+  { key: "lock.trace", hint: "true / false —— 记不记表锁埋点（留空 = true；诊断档走环境变量 full）" },
 ];
 
 /** 十个角色（`capabilities.CAPABILITIES` 的十个键，含主控 M；`models.<角色>.<键>` 是三段形状）。
@@ -379,6 +381,16 @@ export function Machine() {
       effective: settings.effective.workspace,
       source: settings.source.workspace,
       sourceEnv: sourceEnvSections.workspace ?? {},
+    },
+    {
+      // 表锁埋点的开关（`lock.trace`）：与上面三段同列铺开 —— 这一格是"记不记
+      // 锁的取/放"，真机出过"锁超时判死却查不出谁在等"的事故，所以它必须在
+      // 面板上被看见，而不是只藏在环境变量里。
+      part: "lock",
+      raw: settings.raw.lock,
+      effective: settings.effective.lock,
+      source: settings.source.lock,
+      sourceEnv: sourceEnvSections.lock ?? {},
     },
   ];
   const settingRows = SETTING_SECTIONS.flatMap(({ part, raw, effective, source, sourceEnv }) =>

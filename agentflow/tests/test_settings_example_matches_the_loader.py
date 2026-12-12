@@ -36,6 +36,10 @@ SECTIONS: dict[str, tuple[str, ...]] = {
     # 1 / 2 / 3），用户照示例抄永远抄不到它。段名与键都从载入器现取，不手写。
     "sign": tuple(S.SIGN_KEYS),
     "reconnect": tuple(S.RECONNECT_KEYS),
+    # 2026-12-12（表锁埋点）：`lock.trace` 是"要不要记锁的取/放"那一个开关。
+    # 它不加进这一段的话，示例里整段 `lock` 消失也不会红 —— 与上面 `sign`
+    # 当初被加进来的理由同一条（段名与键都从载入器现取，不手写）。
+    "lock": tuple(S.LOCK_KEYS),
 }
 
 

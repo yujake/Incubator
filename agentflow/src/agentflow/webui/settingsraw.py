@@ -34,13 +34,15 @@ from .. import settings as SET
 
 __all__ = ["FLAT_SECTIONS", "is_masked", "raw_models", "raw_sections", "same_text"]
 
-#: 平的三个段与各自认的键（顺序即文档顺序；与 `settings._write_sections` 同源）。
+#: 平的四个段与各自认的键（顺序即文档顺序；与 `settings._write_sections` 同源）。
 FLAT_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("toolchain", SET.TOOLCHAIN_KEYS),
     ("model", SET.MODEL_KEYS),
     ("workspace", SET.WORKSPACE_KEYS),
     # 发签门槛（业主 2026-12-05）：与其余平段同一形状，面板直接可写。
     (SET.SIGN_SECTION, SET.SIGN_KEYS),
+    # 表锁埋点的开关（2026-12-12）：面板要看得见这一格（读侧三态来源同 `sign`）。
+    (SET.LOCK_SECTION, SET.LOCK_KEYS),
 )
 
 

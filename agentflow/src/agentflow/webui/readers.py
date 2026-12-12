@@ -5907,11 +5907,12 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
     from ..modelgw import (ENV_BASE, ENV_EFFORT, ENV_KEY, ENV_NAME, ENV_TEMPERATURE,
                            spec_for)
     from ..projects import DEFAULT_PROJECTS_DIR, ENV_PROJECTS_DIR
-    from ..settings import (DEFAULT_MODEL_SLOT, ENV_LEAN_ENABLED, LEAN_ENABLED_KEY,
-                            MODEL_KEYS, MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION,
+    from ..settings import (DEFAULT_MODEL_SLOT, ENV_LEAN_ENABLED, ENV_LOCK_TRACE,
+                            LEAN_ENABLED_KEY, LOCK_KEYS, LOCK_SECTION, MODEL_KEYS,
+                            MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION,
                             SIGN_KEYS, SIGN_SECTION, TOOLCHAIN_KEYS, WORKSPACE_KEYS,
-                            env_or_setting, lean_enabled, sign_streak_need,
-                            sign_streak_reading)
+                            env_or_setting, lean_enabled, lock_trace_enabled,
+                            sign_streak_need, sign_streak_reading)
     from ..toolchain import ENV_COQ_BIN, ENV_ISABELLE_BIN, ENV_LEAN_BIN
     from . import settingsraw as SRAW
 
@@ -6036,15 +6037,33 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
         sig_src[k] = str(sign_reading["source"])
     sig_eff["streak_need"] = str(sign_reading["value"])
     sig_env_src["streak_need"] = str(sign_reading["source_env"])
+    # ---- 表锁埋点的开关（`lock.trace`）：与发签门槛同一条梯子、同一套三态来源。
+    # 它回答的是"要不要记锁的取/放"—— 真机 my-research-3 那两条任务被判死时，
+    # 缺的就是这条读数，所以这一格必须能在面板上被看见、也能看出是谁压着它。
+    raw_lock = raw_cells.get(LOCK_SECTION) or {}
+    lock_eff: dict[str, str] = {}
+    lock_src: dict[str, str] = {}
+    lock_env_src: dict[str, str] = {k: "" for k in LOCK_KEYS}
+    for k in LOCK_KEYS:
+        on, src = lock_trace_enabled()
+        lock_eff[k] = "true" if on else "false"
+        lock_src[k] = str(src or "default")
+        lock_env_src[k] = ENV_LOCK_TRACE if src == "env" else ""
+    if not raw_lock:
+        # 盘上没写这一段：raw 那一格给空串（"没配"），不给 effective 的那个值 ——
+        # 那两格混起来，人就看不出"我配过没有"。
+        raw_lock = {k: "" for k in LOCK_KEYS}
     effective = {"toolchain": tool_eff, "model": model_eff, "workspace": work_eff,
                  MODELS_SECTION: models_eff, SECRETARY_SECTION: sec_eff,
-                 SIGN_SECTION: sig_eff}
+                 SIGN_SECTION: sig_eff, LOCK_SECTION: lock_eff}
     source = {"toolchain": tool_src, "model": model_src, "workspace": work_src,
               MODELS_SECTION: models_src, SECRETARY_SECTION: sec_src,
-              SIGN_SECTION: sig_src}
+              SIGN_SECTION: sig_src, LOCK_SECTION: lock_src}
     source_env = {"toolchain": tool_env_src, "model": model_env_src,
                   "workspace": work_env_src, MODELS_SECTION: models_env_src,
-                  SECRETARY_SECTION: sec_env_src, SIGN_SECTION: sig_env_src}
+                  SECRETARY_SECTION: sec_env_src, SIGN_SECTION: sig_env_src,
+                  LOCK_SECTION: lock_env_src}
+    raw_cells[LOCK_SECTION] = raw_lock
     return raw_cells, effective, source, source_env
 
 
@@ -6205,6 +6224,8 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
         # 发签门槛：盘上写了就报那个数，没写就报现算的缺省（与 `v_vocab` 同一份口径）。
         SIGN_SECTION: {"streak_need": str(effective_cells.get(SIGN_SECTION, {})
                                           .get("streak_need", ""))},
+        # 表锁埋点的开关：与 `sign` 同形（盘上原样进 `raw`，生效值进这里）。
+        "lock": {"trace": str(effective_cells.get("lock", {}).get("trace", ""))},
         # 按角色那一档与秘书那一档：`key_source` 报的是
         # 那份设置文件里 key 的来源，`configured` 是"这一档到底有没有 key"。
         MODELS_SECTION: slots,
@@ -10816,23 +10837,30 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("workspace", "Record<string, string>"),
       # 发签门槛（`settings.sign.streak_need`，取值 1/2/3；缺省 3）—— 面板与机器面同源。
       ("sign", "{ streak_need: string }"),
+      # 表锁埋点的开关（`settings.lock.trace`，缺省 true）—— 与 `sign` 同一条梯子
+      # （环境变量 > 设置文件 > 缺省），`source` / `source_env` 逐格报来源。
+      ("lock", "{ trace: string }"),
       # ---- SETTINGS-RAW：三样分开放（形状直接内联，不再多一个需要在契约 C 里
-      # 登记的接口 —— 这三格的段名与上面五段逐字对齐）。
+      # 登记的接口 —— 这三格的段名与上面那几段逐字对齐）。
       ("raw", "{ toolchain: Record<string, string>; model: Record<string, string>; "
               "workspace: Record<string, string>; sign: Record<string, string>; "
+              "lock: Record<string, string>; "
               "models: Record<string, Record<string, string>>; "
               "secretary: Record<string, string> }"),
       ("effective", "{ toolchain: Record<string, string>; model: Record<string, string>; "
                     "workspace: Record<string, string>; sign: Record<string, string>; "
+                    "lock: Record<string, string>; "
                     "models: Record<string, Record<string, string>>; "
                     "secretary: Record<string, string> }"),
       ("source", "{ toolchain: Record<string, string>; model: Record<string, string>; "
                  "workspace: Record<string, string>; sign: Record<string, string>; "
+                 "lock: Record<string, string>; "
                  "models: Record<string, Record<string, string>>; "
                  "secretary: Record<string, string> }"),
       # 被环境变量压着的那一格：压着它的变量名（空串 = 这一格不是 env 那一档）。
       ("source_env", "{ toolchain: Record<string, string>; model: Record<string, string>; "
                      "workspace: Record<string, string>; sign: Record<string, string>; "
+                     "lock: Record<string, string>; "
                      "models: Record<string, Record<string, string>>; "
                      "secretary: Record<string, string> }"),
       ("raw_keys", "string[]"))),

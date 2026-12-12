@@ -109,10 +109,15 @@ from . import schema as S   # `ROLE_SLOTS` 从 `S.ROLES` 现取（角色名单�
 __all__ = [
     "BOOL_KEYS",
     "DEFAULT_LEAN_ENABLED",
+    "DEFAULT_LOCK_TRACE",
     "DEFAULT_SETTINGS_REL",
     "ENV_LEAN_ENABLED",
+    "ENV_LOCK_TRACE",
     "ENV_SETTINGS",
     "LEAN_ENABLED_KEY",
+    "LOCK_KEYS",
+    "LOCK_SECTION",
+    "LOCK_TRACE_KEY",
     "MASKED_KEY",
     "MODEL_KEYS",
     "PROJECT_ROOT",
@@ -124,6 +129,8 @@ __all__ = [
     "env_or_setting",
     "lean_enabled",
     "load_settings",
+    "lock_settings",
+    "lock_trace_enabled",
     "model_settings",
     "reconnect_settings",
     "resolve_setting_path",
@@ -174,8 +181,28 @@ DEFAULT_LEAN_ENABLED = False
 #: 认得的真/假写法（大小写不敏感）。不认得的写法不静默按缺省跑（见 :func:`lean_enabled`）。
 _TRUE_WORDS: tuple[str, ...] = ("1", "true", "yes", "on", "y", "t")
 _FALSE_WORDS: tuple[str, ...] = ("0", "false", "no", "off", "n", "f")
-#: 值可能是 JSON 布尔（而不只是字符串）的那几格。
-BOOL_KEYS: tuple[str, ...] = (LEAN_ENABLED_KEY,)
+
+#: `lock` 段：表锁埋点的开关（`locktrace` 读它）。
+#:
+#: 这一格回答的是"要不要把每次取锁/放锁记下来"，缺省是开：真机
+#: `my-research-3` 的两条任务被判死在「获取 tasks 的锁超时（30.0s）」上，而盘上
+#: 否证了"有人连续持锁 30 秒"（窗口内 `tasks` 行 1–5 秒一次持续提交）——
+#: 当时缺的正是这条读数。默认开着是"下次同类事故能当场查"，不是"想多记一点"。
+#: 关掉它的代价是那次事故只能再靠推断；开着它的代价见 `tests/test_store_lock_trace.py`
+#: 的耗时读数（每笔事务多几次 `perf_counter`，量级是微秒）。
+LOCK_SECTION = "lock"
+#: `lock` 段里那个布尔开关的键名。
+LOCK_TRACE_KEY = "trace"
+#: `lock` 段认识的键（顺序即文档顺序）。
+LOCK_KEYS: tuple[str, ...] = (LOCK_TRACE_KEY,)
+#: 环境变量档（与其余键同一条梯子：环境变量 > 设置文件 > 缺省）。
+ENV_LOCK_TRACE = "AGENTFLOW_LOCK_TRACE"
+#: 缺省：开（理由见 :data:`LOCK_SECTION` 上面那一段）。
+DEFAULT_LOCK_TRACE = True
+#: 值可能是 JSON 布尔（而不只是字符串）的那几格 —— 现在两格：Lean 那一个开关，
+#: 与表锁埋点的 `lock.trace`（两者都正经地会写 JSON `false`，按"非字符串 ⇒ 空串"
+#: 那条路折掉就等于把用户关掉的开关又打开）。
+BOOL_KEYS: tuple[str, ...] = (LEAN_ENABLED_KEY, LOCK_TRACE_KEY)
 #: `model` 段认识的键（顺序即文档顺序）。
 #:
 #: `reasoning_effort` 的取值（所有者裁定逐字：「所有智能体都要能 thinking，
@@ -378,6 +405,59 @@ def _parse_switch(raw: str, *, where: str) -> bool:
         "这一个值不静默按缺省跑（缺省是 true）："
         "'我关掉了形式化'与'我以为我关掉了'分不开的代价是一整套 proof 级证据 —— "
         "该跑的没跑，或者该停的没停"
+    )
+
+
+def lock_settings(path: str | Path | None = None, *,
+                  env: Mapping[str, str] | None = None) -> dict[str, str]:
+    """`lock` 段：`trace`（表锁埋点的开关；缺的补空串，空串 = 用缺省"开"）。
+
+    与其余段同一套形状（`_section`）：键总在返回里，值归一成字符串，
+    JSON 布尔先过 `_bool_cell`（`false` 不会被折成"没配"）。
+    """
+    return _section(LOCK_SECTION, LOCK_KEYS, path, env)
+
+
+def lock_trace_enabled(path: str | Path | None = None, *,
+                       env: Mapping[str, str] | None = None) -> tuple[bool, str]:
+    """这一趟要不要记表锁埋点。返回 `(值, 来源)`；来源是 `"env"` / `"settings"` / `""`。
+
+    梯子与 :func:`lean_enabled` 逐条同形（模块 docstring 的"唯一口径"）：
+    环境变量 `AGENTFLOW_LOCK_TRACE` > 设置文件 `lock.trace` >
+    :data:`DEFAULT_LOCK_TRACE`（`True`）。
+
+    与 Lean 那一个开关的差别只有缺省不同（那边缺省关、这边缺省开），
+    以及这里多认一个值 `full`：`locktrace` 用它进"每一条取/放锁都落盘"的诊断档。
+    `full` 只认环境变量（设置文件里写 `full` 会按 :func:`_parse_switch` 报错 ——
+    那是一个不该常开的档，让它藏在设置文件里比藏在环境变量里更容易被忘掉）。
+
+    读不懂的值当场抛（与 :func:`_parse_switch` 同一条 fail-closed 纪律）：
+    静默按缺省跑会让"我关掉了埋点"与"我以为我关掉了"分不开。
+    """
+    src = os.environ if env is None else env
+    raw = str(src.get(ENV_LOCK_TRACE) or "").strip()
+    if raw:
+        return _parse_lock_switch(raw, where=f"环境变量 {ENV_LOCK_TRACE}"), "env"
+    cell = lock_settings(path, env=env).get(LOCK_TRACE_KEY) or ""
+    if cell:
+        where = f"设置文件 {DEFAULT_SETTINGS_REL} 的 {LOCK_SECTION}.{LOCK_TRACE_KEY}"
+        return _parse_lock_switch(cell, where=where), "settings"
+    return DEFAULT_LOCK_TRACE, ""
+
+
+def _parse_lock_switch(raw: str, *, where: str) -> bool:
+    """`lock.trace` 的取值：真/假字样，或 `full`（= 开，且进诊断档）。"""
+    low = str(raw).strip().lower()
+    if low == "full":
+        return True
+    if low in _TRUE_WORDS:
+        return True
+    if low in _FALSE_WORDS:
+        return False
+    raise ValueError(
+        f"{where} 读不懂：{raw!r} —— 只认真值 {list(_TRUE_WORDS)}、假值 "
+        f"{list(_FALSE_WORDS)}（大小写不敏感），或 `full`（诊断档）。"
+        "这一个值不静默按缺省跑（缺省是 true）：分不开的代价是事故现场只剩推断"
     )
 
 
@@ -635,9 +715,10 @@ MASKED_KEY = "***"
 
 
 def _write_sections() -> tuple[tuple[str, tuple[str, ...]], ...]:
-    """三段与各自认的键（顺序即文档顺序）—— 写入口与读入口共用同一批常量。"""
+    """几段与各自认的键（顺序即文档顺序）—— 写入口与读入口共用同一批常量。"""
     return (("toolchain", TOOLCHAIN_KEYS), ("model", MODEL_KEYS),
-            ("workspace", WORKSPACE_KEYS), (SIGN_SECTION, SIGN_KEYS))
+            ("workspace", WORKSPACE_KEYS), (SIGN_SECTION, SIGN_KEYS),
+            (LOCK_SECTION, LOCK_KEYS))
 
 
 def _nested_write_sections() -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
