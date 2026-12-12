@@ -14,6 +14,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
+from . import inherit_signers as SIGNS   # 签者格写成源工作区（业主 2026-12-12 裁定）
 from . import manuscriptfamily as MF   # 旧落点目录的唯一来源（`LEGACY_E_NUM_DIR`）
 from . import schema as S
 from . import programpaths as _PP   # 程序名 / Lean 程序号源的唯一实现
@@ -491,6 +492,67 @@ def _rewritten_per_row(rel: str) -> bool:
             and not rel.endswith("issued.json"))
 
 
+def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any],
+                            source: Path, copied_source: Mapping[str, str],
+                            rel_map: Mapping[str, str],
+                            id_maps: Mapping[str, Mapping[str, str]],
+                            copied_sha: Mapping[str, str],
+                            copied_sizes: Mapping[str, int],
+                            audits: list[dict[str, str]],
+                            staged: dict[str, bytes],
+                            signer_reading: dict[str, Any],
+                            at: str) -> None:
+    """把签凭据 / 复核台账 / 签文件的字节算好放进 `staged`（只算，不写盘）。
+
+    三类文件各自的改写都在这里收口：pending 台账（`_rewrite_pending`）、在册复核
+    台账（`_rewrite_verification`）、签文件（`_rewrite_sign`）。改完再走签者格那一半
+    （`inherit_signers.seal_rows` / `seal_sign`）：签者写成源工作区，原值进
+    `inherit_origin`，签绑定的正文 sha 与票数一个字节都不动。`signer_reading` 就地
+    累加这一趟封了几份签 / 几行 / 几格（进继承读数）。
+    """
+    for rel in files:
+        if rel in prior:
+            continue
+        source_path = source / rel
+        dest_rel = copied_source.get(rel, rel)
+        if rel.startswith("verifications/pending/"):
+            rows = _rewrite_pending(source_path, rel_map, id_maps, copied_sha, audits)
+            rows, changed_rows, changed_cells = SIGNS.seal_rows(
+                rows, source=source, at=at, table="verifications/pending",
+                ident=dest_rel, audits=audits)
+            signer_reading["rows"] += changed_rows
+            signer_reading["cells"] += changed_cells
+            if not changed_rows:
+                signer_reading["skipped_ledgers"] += 1
+            staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
+        elif rel.startswith("verifications/") and rel.endswith(".jsonl") \
+                and "/pending/" not in rel:
+            rows = _rewrite_verification(source_path, rel_map, id_maps,
+                                         copied_source, audits)
+            rows, changed_rows, changed_cells = SIGNS.seal_rows(
+                rows, source=source, at=at, table="verifications",
+                ident=dest_rel, audits=audits)
+            signer_reading["rows"] += changed_rows
+            signer_reading["cells"] += changed_cells
+            if not changed_rows:
+                signer_reading["skipped_ledgers"] += 1
+            staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
+        elif rel.startswith("out/vsigns/") and rel.endswith(".json") \
+                and not rel.endswith("issued.json"):
+            got = _rewrite_sign(source_path, rel_map, id_maps, copied_sha,
+                                copied_sizes, audits)
+            # 签文件里的签者格只有信封那一格（`envelope.issued_by`）：
+            # 签的有效性靠 `artifact_sha` / `passes` / 台账锚点，不靠签者名。
+            got, changed_cells = SIGNS.seal_sign(
+                got, source=source, at=at, ident=dest_rel, audits=audits)
+            if changed_cells:
+                signer_reading["signs"] += 1
+                signer_reading["cells"] += len(changed_cells)
+            else:
+                signer_reading["skipped_signs"] += 1
+            staged[dest_rel] = _dump_json(got).encode("utf-8")
+
+
 def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                work: Path, source: Path, *, dry_run: bool,
                known: Mapping[str, Any], ms_maps: Mapping[str, Any],
@@ -506,6 +568,12 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
              if rel != SIGN_INDEX_REL}
     tables = closure.get("tables") or {}
     prior_files = dict(known.get("files") or {})
+    # 这一趟继承的时刻：签者格的 `inherit_origin.at` 用它（一次继承一个时刻，
+    # 不按文件各取一个 —— 同一趟搬进来的签必须是同一个时刻）。
+    inherit_at = S.now_iso()
+    signer_reading = {"source": SIGNS.source_label(source), "at": inherit_at,
+                      "signs": 0, "rows": 0, "cells": 0,
+                      "skipped_signs": 0, "skipped_ledgers": 0}
     with store.tx(*INHERIT_TABLES, actor="inherit",
                   note=f"inherit:{source.name}") as tx:
         table_alloc = allocate_tables(tx, order, known=known)
@@ -574,24 +642,11 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
             source, work, tables, new_rows, by_table)
         # ---- 签凭据 / 复核台账 / 签索引（pending 与侧文件按正文 sha 命名，不改名；
         #      在册复核台账按命题号命名 ⇒ 落点用 `copied_source` 的 dest，不写回旧名）
-        for rel in files:
-            if rel in prior_files:
-                continue
-            source_path = source / rel
-            dest_rel = copied_source.get(rel, rel)
-            if rel.startswith("verifications/pending/"):
-                rows = _rewrite_pending(source_path, rel_map, id_maps, copied_sha, audits)
-                staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
-            elif rel.startswith("verifications/") and rel.endswith(".jsonl") \
-                    and "/pending/" not in rel:
-                rows = _rewrite_verification(source_path, rel_map, id_maps,
-                                             copied_source, audits)
-                staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
-            elif rel.startswith("out/vsigns/") and rel.endswith(".json") \
-                    and not rel.endswith("issued.json"):
-                got = _rewrite_sign(source_path, rel_map, id_maps, copied_sha,
-                                    copied_sizes, audits)
-                staged[dest_rel] = _dump_json(got).encode("utf-8")
+        _stage_sign_credentials(
+            files=files, prior=prior_files, source=source,
+            copied_source=copied_source, rel_map=rel_map, id_maps=id_maps,
+            copied_sha=copied_sha, copied_sizes=copied_sizes, audits=audits,
+            staged=staged, signer_reading=signer_reading, at=inherit_at)
         # 签索引 `out/vsigns/issued.json` 「不在这一层落」：它是派生归档（`vsigns`
         # 的 docstring：「归档是派生且自动的 ⇒ 它永远不该是任何判据的依据」），多源
         # 追加时把两个来源的索引合并、或让后一个覆盖前一个，都是在手拼一份派生账。
@@ -686,6 +741,10 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                          "sign_index": issued,
                          # 档位台账这一格：源几行 / 搬了几行 / 为什么没搬（三态见 `tri`）
                          "nontriviality": tier_reading,
+                         # 签者格这一趟改了几处：签几份 / 行几行 / 格几格 / 写成了什么
+                         # （业主 2026-12-12 裁定；追溯信息在每份签 / 每行的
+                         # `inherit_origin`，悬停由 `webui.signercell` 读）。
+                         "signers": dict(signer_reading),
                          "uninherited": uninherited,
                          "allocated": plan["readings"]["allocated"]},
             "_ledger_view": ledger_view}

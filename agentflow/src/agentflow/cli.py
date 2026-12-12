@@ -1082,6 +1082,9 @@ RETIRED_COMMANDS: dict[str, str] = {
         "「已认领、但编号台账没有覆盖行」的半状态（V 的签已归属到某条命题、"
         "而 `verifications/<号>.jsonl` 一行没记）走 `--fix-claimed-ledger`："
         "把 pending 那一叠的每一票按号补进编号台账（不新判、不问模型），"
+        "同样缺省 dry-run、`--apply` 才写。继承来的 V 签里签者格仍是演员标签的旧行"
+        "走 `--fix-inherited-signers`：按 `data/inherit-ledger.json` 把签者格改写成"
+        "`source-workspace:<源名>`（原签者进 `inherit_origin`；签的正文 sha 不动），"
         "同样缺省 dry-run、`--apply` 才写。"
     ),
     "demo": (
@@ -1153,7 +1156,9 @@ def _repair_dispatch(args) -> int:
     - 「已认领、但编号台账没有覆盖行」那一半补记账（`cmd_repair_claimed_ledger`；
       2026-12-10 真机 063 的半状态）；
     - 存量概念行的「不适用」就地补写（`cmd_repair_tier_not_applicable`；2026-12-11
-      —— 这一格原先是三条只覆盖新写 / 继承的入口，存量没有产品入口）。
+      —— 这一格原先是三条只覆盖新写 / 继承的入口，存量没有产品入口）；
+    - 旧继承的签者格改写成源工作区（`cmd_repair_inherited_signers`；2026-12-12
+      业主裁定：继承 V 签的签者一律写成源工作区）。
 
     退场的那一半是重算派生列 `related_concepts`（那一列随老表退役，读侧由
     `relations` 现算，没有落点）。所以这里不是"整条命令消失"：带旗标照旧有活干，
@@ -1181,6 +1186,7 @@ def _repair_dispatch(args) -> int:
         "hist": bool(getattr(args, "fix_proof_history", False)),
         "claimed": bool(getattr(args, "fix_claimed_ledger", False)),
         "tierna": bool(getattr(args, "fix_tier_not_applicable", False)),
+        "signers": bool(getattr(args, "fix_inherited_signers", False)),
         "grades": bool(getattr(args, "backfill_grades", False)),
     }
     labels = {
@@ -1188,6 +1194,7 @@ def _repair_dispatch(args) -> int:
         "prog": "`--fix-program-names`", "voids": "`--fix-void-sha`",
         "hist": "`--fix-proof-history`", "claimed": "`--fix-claimed-ledger`",
         "tierna": "`--fix-tier-not-applicable`",
+        "signers": "`--fix-inherited-signers`",
         "grades": "`--backfill-grades`",
     }
     chosen = [name for name, on in families.items() if on]
@@ -1215,6 +1222,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_claimed_ledger(args)
     if families["tierna"]:
         return cmd_repair_tier_not_applicable(args)
+    if families["signers"]:
+        return cmd_repair_inherited_signers(args)
     if chosen == ["cells"]:
         return cmd_repair_cells(args, cells)
     if chosen == ["prog"]:
@@ -1227,7 +1236,7 @@ def _repair_dispatch(args) -> int:
         print("[用法错误] `--apply` / `--dry-run` 只与 `--backfill-grades` / "
               "`--fix-proof-text` / `--fix-manuscript-id` / `--fix-program-names` / "
               "`--fix-void-sha` / `--fix-proof-history` / `--fix-claimed-ledger` / "
-              "`--fix-tier-not-applicable` 之一连用；"
+              "`--fix-tier-not-applicable` / `--fix-inherited-signers` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1609,6 +1618,39 @@ def cmd_repair_tier_not_applicable(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in TNR.repair_tier_not_applicable_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_inherited_signers(args) -> int:
+    """`repair --fix-inherited-signers [--apply] [--json]`：旧继承的签者格改写成源工作区。
+
+    2026-12-12 业主裁定：「继承 V 签时，签者一律写成源工作区以防签者名与当前工作区
+    角色混淆」。新继承已在落盘时执行（`inherit_land.write_plan` 调
+    `inherit_signers.seal_rows` / `seal_sign`）；这一族只修改前就已经继承过的工作区。
+    判定、改写、快照与账全在 `inherit_signers.repair_workspace_signers`：只认
+    `data/inherit-ledger.json` 里登记过的继承文件，签者格改成
+    `source-workspace:<源工作区名>`，原签者与源路径进 `inherit_origin`，签的正文 sha
+    一个字节都不动。
+
+    读写：缺省 dry-run 只读继承台账 / `out/vsigns/**` / `verifications/**`；`--apply`
+    先把要改的原字节存进 `data/repair-inherited-signers/snapshot-<时刻>.json`，再逐份
+    原子写回，写后回读签者格与正文 sha，并往 `data/repair-inherited-signers.jsonl`
+    追加一行账。
+    退出码：0 = 查成了（含 0 改动）；1 = 查成了、但有坏行 / 写后回读有问题；
+    2 = 没查成（继承台账读不出来 / 用法错）。
+    """
+    from . import inherit_signers as IS   # 惰性：只有这一条命令要它的改写口径
+
+    root = _root_of(args)
+    out = IS.repair_workspace_signers(root, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("state") == "failed" or out.get("problems")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in IS.repair_lines(out):
         print(line)
     return code
 
@@ -6624,10 +6666,17 @@ def build_parser() -> argparse.ArgumentParser:
                     help="给存量概念 / 定义行补「不适用」档位行（台账里缺行或老行没有 "
                          "`applicable` 的那一批；只补缺、不覆盖已有值；零模型调用；"
                          "写入前快照；缺省 dry-run）")
+    # 2026-12-12（业主：「继承 V 签时，签者一律写成源工作区」）：改前继承过的旧行
+    # 仍是演员标签，产品没有别的写口能改它们。缺省 dry-run，先看清单再 --apply。
+    sp.add_argument("--fix-inherited-signers", action="store_true",
+                    help="把已继承的签者格（verifier / reviewer_instance_code / "
+                         "envelope.issued_by）改写成 `source-workspace:<源名>`，"
+                         "原签者与源路径进 inherit_origin（写入前快照；缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
-                         "--fix-claimed-ledger / --fix-tier-not-applicable 之一连用："
+                         "--fix-claimed-ledger / --fix-tier-not-applicable / "
+                         "--fix-inherited-signers 之一连用："
                          "真的写盘（一行一笔或一笔事务、幂等）")
     sp.add_argument("--dry-run", action="store_true",
                     help="不写盘（也是缺省）；与 --apply 互斥")

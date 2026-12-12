@@ -33,6 +33,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from .. import inherit_signers as _IS   # 继承签的「源工作区」写法与追溯读数（纯 stdlib）
+
 
 def _readers() -> Any:
     """读模型模块（`_code_cell_fields` 与三态常量的唯一来源）。
@@ -69,7 +71,13 @@ def reviewer_code_of_record_cell(store: Any, task_id: str) -> tuple[str, str]:
 
 
 def reviewer_display_name(actor: Any) -> str:
-    """`verifier` 里的实例标签（只作展示名：`agent-V-V1` ⇒ `V1`）。"""
+    """`verifier` 里的实例标签（只作展示名：`agent-V-V1` ⇒ `V1`）。
+
+    继承来的签者格是 `source-workspace:<源工作区名>`：它是「哪一份工作区签的」，
+    没有可展示的实例标签 ⇒ 空串（括号里不再重复印一遍同一个词）。
+    """
+    if _IS.is_source_label(actor):
+        return ""
     from .. import identity as _ID
 
     got = _ID.split_actor("V", str(actor or ""))
@@ -89,6 +97,16 @@ def reviewer_code_title(row: Mapping[str, Any], code: str, name: str,
     tri = str(row.get("reviewer_instance_code_tri") or "")
     word = str(row.get("reviewer_instance_code_word") or "")
     vid = str(row.get("verification_id") or "").strip()
+    if tri == readers._CODE_TRI_RECORDED and _IS.is_source_label(code):
+        parts = [
+            f"签名者：源工作区 {_IS.source_name_of(code)}（这一签是在那份工作区签的，"
+            "不是本工作区的实例；实例级绝对编码与演员标签都随继承改写）"]
+        origin = _IS.origin_reading(row)
+        if origin:
+            parts.append(origin)
+        if vid:
+            parts.append(f"台账行：{vid}")
+        return "；".join(parts)
     if tri != readers._CODE_TRI_RECORDED or code == "":
         if tri == readers._CODE_TRI_LEGACY:
             reason = "这一行的盘上没有 reviewer_instance_code 格（身份格 2026-12-10 才加）"
@@ -122,7 +140,11 @@ def verification_identity_rows(rows: Sequence[Any], store: Any) -> list[Any]:
         cells = readers._code_cell_fields(row, "reviewer_instance_code")
         code = str(cells.get("reviewer_instance_code") or "")
         source = ""
-        if code:
+        if code and _IS.is_source_label(code):
+            source = ("这一行的 reviewer_instance_code 记的是源工作区"
+                      "（继承时按业主 2026-12-12 裁定改写；原实例级绝对编码见 "
+                      "inherit_origin）")
+        elif code:
             source = ("这一行的 reviewer_instance_code（写侧 ownership.cells → "
                       "identity.absolute_identity 的实例级绝对编码）")
         else:

@@ -295,6 +295,42 @@ pending 的文件名是 `object_sha256 or proof_sha256`（`v_pending_write.py::r
 
 新形态的 `passes` 不是调用方递进来的清单，而是 `_system_count_update` 数过的那几行（`vsigns.py::_sign_document`）；`streak` 那个数也是框架现数（`vsigns.py::_sign_document`）。签文件因此能自己回答“这三票是不是同一趟”。
 
+### 3.7 继承来的签：签者写成源工作区（2026-12-12 业主裁定）
+
+业主原话逐字：
+
+> 「继承 V 签时，签者一律写成源工作区以防签者名与当前工作区角色混淆」
+
+**为什么**：真机 `projects/my-research-3` 的 21 份签继承自 `projects/my-research-2`。改前继承只搬字节，签文件的 `envelope.issued_by` 与复核行的 `verifier` 原样留着源工作区的演员标签（`agent-V-V1` / `agent-V-V2` / `agent-V-V-mid-s1` …），`reviewer_instance_code` 是源工作区的台账号。这个号在目标里指另一个人：继承行 `verifications/000064.jsonl` 的 `v-000010` 记 `reviewer_instance_code=t-000044`，而 `t-000044` 在源里是 role V / done、在目标里是 role D / pending。同一份目标盘上，本趟自签的 pending 行里还有同名的 `agent-V-V2`（12 行）⇒ 读侧只凭这一格分不清“这一签是源工作区签的还是本趟签的”。
+
+**哪些格**（`inherit_signers.py::ROW_SIGNER_CELLS` / `SIGN_ISSUER_CELL`）：
+
+| 落点 | 格 | 继承之后写什么 |
+|---|---|---|
+| `out/vsigns/<正文 sha>.json` | `envelope.issued_by` | `source-workspace:<源工作区名>` |
+| `verifications/pending/<sha>.jsonl` | `verifier` / `reviewer_instance_code` | 同上（源行没有身份码时也写这一形，`absent_signer_cells` 记“源行本来没有”） |
+| `verifications/<命题号>.jsonl` | `verifier` / `reviewer_instance_code` | 同上 |
+
+不算签者格、刻意不动的：`manuscript_write.artifact.producer`（稿的产出者，不是签者）、`written_by` / `manuscript_write.reading.signer` / 签块里的 `签名者=`（收方秘书，即落签人，角色级稳定标签）、`statements.bits.evidence.reviewed_by.verifier`（真机上只写角色级 `"V"` 或空串）。
+
+**签的有效性不靠签者名**：判据仍是 `artifact_sha` / `passes[*].proof_sha256` / 台账锚点（`vsigns.py::sign_reading`、`vsigns.py::credential_reading`）—— 所以只改签者格，签绑定的正文 sha 逐字未动。
+
+**可追溯信息**落在同行的 `inherit_origin` 一格（`inherit_signers.py::origin_of` / `origin_reading`）：
+
+```json
+"inherit_origin": {
+  "workspace": "D:\\Incubator\\projects\\paper-rewrite-2",
+  "workspace_name": "paper-rewrite-2",
+  "at": "2026-12-12T18:51:25+08:00",
+  "at_state": "recorded",
+  "signer": {"issued_by": "agent-V-V1", "signed_at": "2026-12-01T22:00:11+08:00"}
+}
+```
+
+`at_state="not_recorded"` 是旧台账那一档（`repair` 只补签者格，不拿文件时间冒充继承时刻）；`relayed` 是再继承链（C 从 B、B 从 A 时首签的源不被后来的源顶掉）。网页「签名者」那一列（`webui/signercell.py::reviewer_code_title`）把这段读成整格悬停：源工作区、原签者、原实例码、继承时刻一处说完。
+
+**老行**：改前已经继承过、签者格仍是演员标签的工作区，走 `agentflow repair --fix-inherited-signers`（缺省 dry-run，`--apply` 才写；先快照再原子写，写后回读签者格与正文 sha）。真机 `my-research-3` 的干跑清单是 41 个文件 / 21 份签 / 90 行 / 201 格（读数见 `temp/signs-source-ws/REPORT.md`）；按只读纪律，本次不回填真机。
+
 ---
 
 ## 4. 写侧闸：为什么必须写侧拒，而不是读侧宽容
