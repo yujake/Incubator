@@ -1158,7 +1158,10 @@ def _repair_dispatch(args) -> int:
     - 存量概念行的「不适用」就地补写（`cmd_repair_tier_not_applicable`；2026-12-11
       —— 这一格原先是三条只覆盖新写 / 继承的入口，存量没有产品入口）；
     - 旧继承的签者格改写成源工作区（`cmd_repair_inherited_signers`；2026-12-12
-      业主裁定：继承 V 签的签者一律写成源工作区）。
+      业主裁定：继承 V 签的签者一律写成源工作区）；
+    - `experiments.owner_instance_code` 里写成台账号的身份格改回名册项出生号
+      （`cmd_repair_experiment_owner_codes`；2026-12-12 真机 my-research-3 的
+      撤销 17 次 0 落库那一组读数）。
 
     退场的那一半是重算派生列 `related_concepts`（那一列随老表退役，读侧由
     `relations` 现算，没有落点）。所以这里不是"整条命令消失"：带旗标照旧有活干，
@@ -1188,6 +1191,7 @@ def _repair_dispatch(args) -> int:
         "tierna": bool(getattr(args, "fix_tier_not_applicable", False)),
         "signers": bool(getattr(args, "fix_inherited_signers", False)),
         "grades": bool(getattr(args, "backfill_grades", False)),
+        "owners": bool(getattr(args, "fix_experiment_owner_codes", False)),
     }
     labels = {
         "cells": "`--fix-proof-text` / `--fix-manuscript-id`",
@@ -1196,6 +1200,7 @@ def _repair_dispatch(args) -> int:
         "tierna": "`--fix-tier-not-applicable`",
         "signers": "`--fix-inherited-signers`",
         "grades": "`--backfill-grades`",
+        "owners": "`--fix-experiment-owner-codes`",
     }
     chosen = [name for name, on in families.items() if on]
     if len(chosen) > 1:
@@ -1224,6 +1229,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_tier_not_applicable(args)
     if families["signers"]:
         return cmd_repair_inherited_signers(args)
+    if families["owners"]:
+        return cmd_repair_experiment_owner_codes(args)
     if chosen == ["cells"]:
         return cmd_repair_cells(args, cells)
     if chosen == ["prog"]:
@@ -1236,7 +1243,8 @@ def _repair_dispatch(args) -> int:
         print("[用法错误] `--apply` / `--dry-run` 只与 `--backfill-grades` / "
               "`--fix-proof-text` / `--fix-manuscript-id` / `--fix-program-names` / "
               "`--fix-void-sha` / `--fix-proof-history` / `--fix-claimed-ledger` / "
-              "`--fix-tier-not-applicable` / `--fix-inherited-signers` 之一连用；"
+              "`--fix-tier-not-applicable` / `--fix-inherited-signers` / "
+              "`--fix-experiment-owner-codes` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1515,6 +1523,37 @@ def cmd_repair_void_sha(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in VE.repair_void_sha_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_experiment_owner_codes(args) -> int:
+    """`repair --fix-experiment-owner-codes [--apply] [--json]`：身份格改回出生号（缺省干跑）。
+
+    2026-12-12：真机 `projects/my-research-3` 的 `verify.void_experiment` 17 次调用 0 次
+    落库。取证（`temp/void-ownership/REPORT.md`）钉到两处：撤销写口没有把调用方自己的
+    实例级绝对编码交给归属判据（判据本身是对的），以及盘上有一批行的
+    `owner_instance_code` 写的是台账号而不是名册项出生号。前者在
+    `agent_e.void_experiment` 里修；这一条命令修后者。
+
+    判定与落盘全在 `agent_e.repair_owner_codes.repair_owner_codes`：只修台账推得出
+    出生号的行（`tasks` + `out/roster/` 现推）；推不出来记 `unrepairable`、一个字节
+    不动；空的身份格不在处置面。缺省 dry-run；`--apply` 先快照整份 `experiments.json`，
+    再一个事务改完，写后逐行回读，并往 `data/repair-experiment-owner-codes.jsonl` 追加一行。
+    退出码：0 = 查成了、没有判不了的行；1 = 查成了、但有判不了的行；2 = 没查成。
+    """
+    from .agent_e import repair_owner_codes as ROC   # 惰性：只有这一条命令要它的推号口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    out = ROC.repair_owner_codes(root, st, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if code == 0 and (out.get("unrepairable") or out.get("problems")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in ROC.repair_owner_code_lines(out):
         print(line)
     return code
 
@@ -6672,11 +6711,18 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把已继承的签者格（verifier / reviewer_instance_code / "
                          "envelope.issued_by）改写成 `source-workspace:<源名>`，"
                          "原签者与源路径进 inherit_origin（写入前快照；缺省 dry-run）")
+    # 2026-12-12（`temp/void-ownership/REPORT.md`）：行级归属的判据键是
+    # `owner_instance_code`（名册项出生号），而盘上有行把它写成了台账号
+    # （首趟行上两值同形；继承行带的是源工作区的任务号）。只修台账推得出出生号的行。
+    sp.add_argument("--fix-experiment-owner-codes", action="store_true",
+                    help="把 experiments 行上写成台账号的 owner_instance_code 改回"
+                         "名册项出生号（由 tasks + 名册现推；推不出来记判不了、不动；"
+                         "写入前快照；缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
                          "--fix-claimed-ledger / --fix-tier-not-applicable / "
-                         "--fix-inherited-signers 之一连用："
+                         "--fix-inherited-signers / --fix-experiment-owner-codes 之一连用："
                          "真的写盘（一行一笔或一笔事务、幂等）")
     sp.add_argument("--dry-run", action="store_true",
                     help="不写盘（也是缺省）；与 --apply 互斥")
