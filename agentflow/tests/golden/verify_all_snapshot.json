@@ -30,6 +30,7 @@
    "statements": 0,
    "statements_usable": 0,
    "tasks": 0,
+   "unprocessed_literature": 0,
    "usage_ledger": 0,
    "usage_tokens_total": 0
   },
@@ -38,6 +39,17 @@
   "errors": [],
   "issues": [],
   "ok": true,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 0,
   "warnings": []
  },
@@ -72,6 +84,7 @@
    "statements": 0,
    "statements_usable": 0,
    "tasks": 0,
+   "unprocessed_literature": 0,
    "usage_ledger": 0,
    "usage_tokens_total": 0
   },
@@ -80,6 +93,17 @@
   "errors": [],
   "issues": [],
   "ok": true,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 0,
   "warnings": []
  },
@@ -114,6 +138,7 @@
    "statements": 0,
    "statements_usable": 0,
    "tasks": 1,
+   "unprocessed_literature": 0,
    "usage_ledger": 0,
    "usage_tokens_total": 0
   },
@@ -130,6 +155,17 @@
    }
   ],
   "ok": true,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 1,
   "warnings": [
    "unknown_artifact_kind"
@@ -166,6 +202,7 @@
    "statements": 0,
    "statements_usable": 0,
    "tasks": 0,
+   "unprocessed_literature": 0,
    "usage_ledger": 1,
    "usage_tokens_total": 15
   },
@@ -191,6 +228,17 @@
    }
   ],
   "ok": false,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 1,
   "warnings": [
    "usage_task_total_mismatch"
@@ -227,6 +275,7 @@
    "statements": 0,
    "statements_usable": 0,
    "tasks": 0,
+   "unprocessed_literature": 0,
    "usage_ledger": 0,
    "usage_tokens_total": 0
   },
@@ -235,6 +284,17 @@
   "errors": [],
   "issues": [],
   "ok": true,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 0,
   "warnings": []
  },
@@ -270,6 +330,7 @@
    "statements": 2,
    "statements_usable": 2,
    "tasks": 0,
+   "unprocessed_literature": 0,
    "usage_ledger": 0,
    "usage_tokens_total": 0
   },
@@ -304,6 +365,17 @@
    }
   ],
   "ok": false,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 0,
   "warnings": []
  },
@@ -338,6 +410,7 @@
    "statements": 0,
    "statements_usable": 0,
    "tasks": 1,
+   "unprocessed_literature": 0,
    "usage_ledger": 0,
    "usage_tokens_total": 0
   },
@@ -361,6 +434,17 @@
    }
   ],
   "ok": true,
+  "unprocessed_literature": {
+   "checked": true,
+   "count": 0,
+   "dispatch": {},
+   "ids": [],
+   "note": "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。需要处理就单派 B：`conductor.summon(target_role=\"B\", task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` 从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇：合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的仍报 error（关系写在读之前）。",
+   "rows": [],
+   "should_dispatch": false,
+   "why": "",
+   "with_relations": []
+  },
   "warning_count": 2,
   "warnings": [
    "task_still_running",
