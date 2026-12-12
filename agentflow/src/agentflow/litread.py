@@ -57,7 +57,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 from .schema import LIT_PATH_PREFIX
 
@@ -490,3 +490,160 @@ def with_fulltext(download: dict | None, tier: str | None) -> dict:
     else:
         out["fulltext"] = tier
     return out
+
+
+#: 候选期抽读回执的机器标记：`tools/search_tools._mark_read_fulltext` 写进
+#: `download.note` 的那一句。它证明"这一条在候选期真的抽过、读过"，不是自由文本。
+CANDIDATE_READ_MARK = "候选期已抽读"
+
+#: 未处理队列那一句的唯一出处：verify 的读数、M 的 `conductor.state` /
+#: `conductor.closing` 都从这里取，不各写一份措辞。
+UNPROCESSED_LITERATURE_NOTE = (
+    "这些是拿到了、还没处理的文献（源已入库，B 还没消化完），不是坏数据。"
+    "需要处理就单派 B：`conductor.summon(target_role=\"B\", "
+    "task=\"消化未处理的文献\")`；B 的 `run_once` 会按 `literature.extract_resume` "
+    "从上次停处接着抽（一篇一次）。`with_relations` 是已经建了关系的那几篇："
+    "合法写路（预算停止 / 候选期抽读）产出的只报 warning；两条机器证据都没有的"
+    "仍报 error（关系写在读之前）。"
+)
+
+
+def _int_or_zero(value: Any) -> int:
+    """读一个可能是字符串 / None 的计数；读不出来当 0（只用于读数，不用于判存在）。"""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def extract_cursor(lit: Mapping[str, Any]) -> dict[str, Any] | None:
+    """这一篇的续跑游标（`literature.extract_resume`）；没有 / 不是对象 ⇒ None。
+
+    游标只由 B 的预算停止支写（`agent_b.budgeted_extract.mark_unfinished`）：
+    `chunks_done / chunks_usable` 是机器读数，`at` 是那一段停止的时刻。
+    """
+    cur = lit.get("extract_resume")
+    if not isinstance(cur, Mapping) or not cur:
+        return None
+    return {
+        "chunks_done": _int_or_zero(cur.get("chunks_done")),
+        "chunks_usable": _int_or_zero(cur.get("chunks_usable")),
+        "pages_done": _int_or_zero(cur.get("pages_done")),
+        "stage": str(cur.get("stage") or ""),
+        "at": str(cur.get("at") or ""),
+    }
+
+
+def classify_unprocessed(lit: Mapping[str, Any],
+                         relations: Iterable[Mapping[str, Any]] = ()) -> dict[str, Any]:
+    """一条未处理文献（`processed` 不为真）的写路判定与证据（纯读，零 I/O）。
+
+    为什么需要"写路"这一格：`processed=false` + 已有关系有两种来路，处置相反 ——
+
+    - `budget_stop`：B 的预算停止支。抽取段到点就停，已落的概念 / 关系一条都不回滚，
+      同时故意不翻 `processed`、留下 `extract_resume` 游标
+      （`agent_b.budgeted_extract.mark_unfinished` 与 `agent_b.run_once` 的停止分支）。
+      这是"源拿到了、抽了一部分"，下一次照着游标接着抽。
+    - `candidate_read`：B 的手工登记路（`table.create`）。引文取自候选期抽读件，
+      候选期确实抽过、读过，`download.note` 里有机器回执（`search_tools._mark_read_fulltext`）。
+    - `unexplained`：两条机器证据都没有。这是真违规的形态 —— 关系写在读之前，
+      它要 reporter 去查，不是"还没轮到"。
+
+    只认机器证据（游标 / 候选期回执），不认 `unprocessed_reason` 这类自由文本：
+    自由文本可以写得很像证据，但它证明不了"读过"。
+    """
+    lit_id = str(lit.get("lit_id") or "")
+    rels = [r for r in relations if isinstance(r, Mapping)
+            and str(r.get("lit_id") or "") == lit_id]
+    rel_ids = sorted({str(r.get("relation_id") or "") for r in rels
+                      if str(r.get("relation_id") or "")})
+    rel_at = sorted({str(r.get("created_at") or "") for r in rels
+                     if str(r.get("created_at") or "")})
+    download = lit.get("download") if isinstance(lit.get("download"), Mapping) else {}
+    note = str(download.get("note") or "")
+    cursor = extract_cursor(lit)
+    has_cursor = bool(cursor and (cursor["chunks_done"] > 0 or cursor["chunks_usable"] > 0))
+    has_candidate = CANDIDATE_READ_MARK in note
+    if has_cursor:
+        write_path = "budget_stop"
+    elif has_candidate:
+        write_path = "candidate_read"
+    else:
+        write_path = "unexplained"
+    return {
+        "lit_id": lit_id,
+        "title": str(lit.get("title") or ""),
+        "processed": bool(lit.get("processed")),
+        "write_path": write_path,
+        "has_cursor": has_cursor,
+        "has_candidate_receipt": has_candidate,
+        "cursor": cursor,
+        "download_note": note,
+        "unprocessed_reason": str(lit.get("unprocessed_reason") or ""),
+        "relation_ids": rel_ids,
+        "relation_created_at": rel_at,
+    }
+
+
+def unprocessed_literature_from_rows(
+        literature: Iterable[Mapping[str, Any]],
+        relations: Iterable[Mapping[str, Any]] | None) -> dict[str, Any]:
+    """未处理文献的读数（`{count, ids, with_relations}` + 逐条证据）。
+
+    `relations=None` 表示关系表没读成：这时 `with_relations` 给 None（不是空表），
+    `checked=false` 且 `why` 点名缺哪一条 —— "关系表读不到"不许读成"这些都没关系"。
+    """
+    rel_list = None if relations is None else [dict(r) for r in relations
+                                               if isinstance(r, Mapping)]
+    rows: list[dict[str, Any]] = []
+    for lit in literature:
+        if not isinstance(lit, Mapping) or lit.get("processed") is True:
+            continue
+        one = classify_unprocessed(lit, rel_list or ())
+        if rel_list is None:
+            one["write_path"] = "unknown"
+        rows.append(one)
+    ids = [str(r["lit_id"]) for r in rows]
+    checked = rel_list is not None
+    with_relations = ([str(r["lit_id"]) for r in rows if r["relation_ids"]]
+                      if checked else None)
+    out: dict[str, Any] = {
+        "checked": checked,
+        "count": len(ids),
+        "ids": ids,
+        "with_relations": with_relations,
+        "rows": rows,
+        "note": UNPROCESSED_LITERATURE_NOTE,
+        "should_dispatch": bool(ids),
+        "dispatch": ({"tool": "conductor.summon", "target_role": "B",
+                      "task": f"消化未处理的文献（还剩 {len(ids)} 篇；B.run_once 一篇一次）"}
+                     if ids else {}),
+        "why": "",
+    }
+    if not checked:
+        out["why"] = ("关系表读不出来 ⇒ `with_relations` 没查成（给 None，不是空表）")
+    return out
+
+
+def unprocessed_literature_reading(store: Any) -> dict[str, Any]:
+    """从盘上现算未处理文献的读数（M 的 `conductor.state` / `conductor.closing` 用）。
+
+    三态：`checked=false` 是"这一格没查成"（表读不出来），那时 `count` / `ids` /
+    `with_relations` 都不许被读成 0 / 空表。`count` 是全部未处理文献（不只是有
+    关系的那些）：它回答"还有几篇等着 B"，`with_relations` 再点出其中已经动过手的。
+    """
+    try:
+        literature = [dict(r) for r in store.rows("literature")]
+    except Exception as exc:  # noqa: BLE001 - 读不到 ≠ 一篇都没有
+        return {
+            "checked": False, "count": None, "ids": [], "with_relations": None,
+            "rows": [], "note": UNPROCESSED_LITERATURE_NOTE,
+            "should_dispatch": None, "dispatch": {},
+            "why": f"`literature` 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成，不是 0 篇",
+        }
+    try:
+        relations: Iterable[Mapping[str, Any]] | None = (
+            [dict(r) for r in store.rows("relations")])
+    except Exception:  # noqa: BLE001 - 关系表读不到 ⇒ with_relations 没查成
+        relations = None
+    return unprocessed_literature_from_rows(literature, relations)

@@ -172,7 +172,8 @@ print('调用点',n,'字面量',sum(c.values()),'去重',len(c))"
 | `inflight_over_limit` | warning | 在途请求超过 I7 上限（按提交方点名）。只报不拦：人工面（CLI `submit` / WebUI `/api/submit`）刻意不过闸门，人有权把队列排长，机器只把"谁排长的"记下来 | A |
 | `unregistered_submitter` | warning | 在途行的提交方不在 `SUBMITTER_DEFAULT_PRIORITY` 里 ⇒ 过闸门的来源优先级会落到 low、理由串写成"陌生来源"（那对框架自己的角色是一句错话）。只读在途行 | A |
 | `file_missing` / `ok_without_path` / `mismatch_without_evidence` | error / warning×2 | 文献文件与下载状态一致 | A |
-| `unsorted_concepts` / `dangling_concept` / `stale_group_key` / `dangling_lit` / `lit_not_processed` / `bad_page_range` | error | 关系行自身的一致性 | B |
+| `unsorted_concepts` / `dangling_concept` / `stale_group_key` / `dangling_lit` / `bad_page_range` | error | 关系行自身的一致性 | B |
+| `lit_not_processed` | error / warning | 关系引用的文献未处理：无续跑游标且无候选期抽读回执（关系写在读之前）⇒ error；来自合法写路（预算停止 / 候选期抽读）⇒ warning，读数看 `verify` 的 `unprocessed_literature` | B |
 | `duplicate_quote` / `near_duplicate` | error / warning | 同概念组内引文重复 | B |
 | `unsorted_related` / `self_related` / `dangling_related` / `related_drift` | error×3 / warning | 概念派生字段 | B |
 | `dangling_concept_ref` / `dangling_relation_ref` / `dangling_lit_ref` / `dangling_request_ref` / `stale_waiting` | error×4 / warning | 研究问题的引用闭合 | D |
@@ -738,8 +739,8 @@ A 的"没有结果"逐个列：
 
 | 迁移 | 允许？ | 谁拦 |
 |---|---|---|
-| `False → True` | ✅ | — |
-| `True → False` | ❌ | `verify.lit_not_processed`（error）—— 被关系引用的文献必须 `processed=true` |
+| `False → True`（整篇抽完） | ✅ | B 的 `run_once` 领取路径（续跑完成时同一笔事务翻真并清游标） |
+| 被关系引用的文献保持 `False` | ✅（合法写路）/ ❌（无机器证据） | 未处理也可以有关系，条件是来自合法写路：预算停止的 `extract_resume` 游标 / 候选期抽读的 `download.note` 回执。两条都没有 ⇒ `verify.lit_not_processed`（error，关系写在读之前）；有 ⇒ warning（不是坏数据），读数看 `unprocessed_literature` |
 
 ### B.6 预算与终止条件
 
@@ -780,7 +781,7 @@ B 的"没有结果"逐个列：
 - `concept_ids` 升序去重且 ≥ 2 个。
 - 概念代号真实存在。
 - `concept_group_key` 与 `concept_ids` 一致。
-- `lit_id` 存在且该文献 `processed=true`。
+- `lit_id` 存在；该文献 `processed=false` 时，关系必须来自合法写路（预算停止的续跑游标 / 候选期抽读回执）——两条机器证据都没有 ⇒ `lit_not_processed`（error），有 ⇒ warning 且读数 `unprocessed_literature` 点名。
 - 页码 `start ≤ end`。
 - 同概念组内无逐字重复引文。
 - `related_concepts` 与从关系表重算一致。

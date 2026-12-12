@@ -98,6 +98,10 @@ class VerifyReport:
     checked: dict[str, int | None] = field(default_factory=dict)
     issues: list[Issue] = field(default_factory=list)
     deep: bool = False
+    #: 未处理文献的读数（`litread.unprocessed_literature_reading` 的同一份实现）：
+    #: `{checked, count, ids, with_relations, rows, note, should_dispatch, dispatch}`。
+    #: 它是给 M/B 的可执行读数（"还剩几篇没消化、哪几篇已经动过手"），不是第二套判据。
+    unprocessed_literature: dict = field(default_factory=dict)
 
     @property
     def errors(self) -> list[Issue]:
@@ -120,6 +124,7 @@ class VerifyReport:
             "warnings": [i.to_dict() for i in self.warnings],
             "error_count": len(self.errors),
             "warning_count": len(self.warnings),
+            "unprocessed_literature": self.unprocessed_literature,
         }
 
 
@@ -536,6 +541,63 @@ def _check_2(rep, lit_by_id, literature, requests, store):
 
 
 
+def _unprocessed_lit_evidence(cls: Mapping[str, Any]) -> str:
+    """`processed=false` 那一档的证据格（游标 / 关系时刻 / `download.note`）。
+
+    这三个格是判"要不要派 B 处理"的最小集合：有没有游标说明 B 抽到哪、关系是什么
+    时候建的说明它写在读前还是读后、`download.note` 说明候选期到底抽没抽过。
+    """
+    at = "、".join(cls.get("relation_created_at") or ()) or "（行上没有 created_at）"
+    note = str(cls.get("download_note") or "") or "（空）"
+    cursor = cls.get("cursor")
+    if isinstance(cursor, Mapping):
+        cur = (f"extract_resume.chunks_done={cursor.get('chunks_done')}/"
+               f"chunks_usable={cursor.get('chunks_usable')}"
+               f"（stage={cursor.get('stage') or '?'}，"
+               f"游标时刻={cursor.get('at') or '?'}）")
+    else:
+        cur = "无 extract_resume 游标"
+    return (f"文献 {cls.get('lit_id')}：processed=false；{cur}；"
+            f"关系建立时刻={at}；download.note={note}")
+
+
+def _lit_not_processed_message(cls: Mapping[str, Any], rid: Any) -> tuple[str, str]:
+    """`lit_not_processed` 的分级与证据句（返回 `(level, message)`）。
+
+    判据不是"有没有关系"，而是"这条关系有没有读证据"：
+
+    - `budget_stop` / `candidate_read`：两条合法写路，各有机器证据（续跑游标 /
+      候选期抽读回执）⇒ warning。这是"源拿到了、还没处理"的正常状态，保留可见性，
+      但不再当 error 去修 —— 要处理就单派 B。
+    - 两条机器证据都没有 ⇒ error。这是真的"关系写在读之前"（§2.4 的写入顺序），
+      不能因为上面那一档放宽而一并放掉（反真空）。
+
+    自由文本 `unprocessed_reason` 不参与分级：它可以写得很像证据，但证明不了读过。
+    """
+    ev = _unprocessed_lit_evidence(cls)
+    path = str(cls.get("write_path") or "")
+    if path == "budget_stop":
+        return ("warning",
+                f"{ev}；关系={rid}。这是「源拿到了、还没处理」的正常状态"
+                "（写路=预算停止：已抽块的关系落盘、processed 故意不翻、游标留着）"
+                "，不是写入顺序违规。需要处理就单派 B"
+                "（conductor.summon(target_role=\"B\", task=…)；B.run_once 会按 "
+                "extract_resume 从上次停处接着抽），别把这一档当错误修。")
+    if path == "candidate_read":
+        return ("warning",
+                f"{ev}；关系={rid}。这是「源拿到了、还没处理」的正常状态"
+                "（写路=候选期抽读：引文取自候选期抽读件，全文还没被 B 抽完）"
+                "，不是写入顺序违规。需要处理就单派 B"
+                "（conductor.summon(target_role=\"B\", task=…)；B.run_once 会抽全文），"
+                "别把这一档当错误修。")
+    return ("error",
+            f"{ev}；关系={rid}。这一条在盘上没有可解释的读证据（无续跑游标、"
+            "download.note 里也没有「候选期已抽读」回执），而关系已经存在 "
+            "⇒ 关系写在读之前（违反 §2.4 的写入顺序）。先让 B 读这一篇"
+            "（run_once）再建关系；若它确实读过，补上机器证据（预算停止游标 / "
+            "候选期抽读回执）。")
+
+
 def _check_3(rep, con_by_id, lit_by_id, rel_by_id, relations):
     """`verify_all` 的第 3 段（行 337–402）。
 
@@ -551,6 +613,9 @@ def _check_3(rep, con_by_id, lit_by_id, rel_by_id, relations):
     # （三态纪律）：`checked.dangling_concept_skipped_relations` 是这一段的"没查成"读数。
     concept_view_ok = rep.checked.get("concept_view", 0) is not None
     dangling_skipped = 0
+    rels_by_lit: dict[str, list[dict]] = {}
+    for r in relations:
+        rels_by_lit.setdefault(str(r.get("lit_id") or ""), []).append(r)
     for r in relations:
         rid = r.get("relation_id")
         cids = r.get("concept_ids") or []
@@ -573,13 +638,14 @@ def _check_3(rep, con_by_id, lit_by_id, rel_by_id, relations):
         lid = r.get("lit_id")
         if lid not in lit_by_id:
             rep.issues.append(Issue("error", "relations", rid, "dangling_lit", f"引用了不存在的文献 {lid}"))
-        else:
-            # 需求的因果顺序：只有处理过的文献才可能产出关系
-            if not lit_by_id[lid].get("processed"):
-                rep.issues.append(
-                    Issue("error", "relations", rid, "lit_not_processed",
-                          f"文献 {lid} 的 processed=false，但它已经有了关系（违反 §2.4 的写入顺序）")
-                )
+        elif not lit_by_id[lid].get("processed"):
+            # 需求的因果顺序在这里从"只要未处理就 error"改成"看写路"：预算停止 /
+            # 候选期抽读这两条合法写路产出的关系是"源拿到了、还没处理"的正常状态，
+            # 降 warning 保留可见性；两条机器证据都没有才是写入顺序违规（仍 error）。
+            cls = LR.classify_unprocessed(
+                lit_by_id[lid], rels_by_lit.get(str(lid or ""), ()))
+            level, message = _lit_not_processed_message(cls, rid)
+            rep.issues.append(Issue(level, "relations", rid, "lit_not_processed", message))
         if r.get("duplicate_of") and r["duplicate_of"] not in rel_by_id:
             rep.issues.append(Issue("warning", "relations", rid, "dangling_duplicate_of",
                                     f"duplicate_of 指向不存在的关系 {r['duplicate_of']}"))
@@ -2491,6 +2557,11 @@ def verify_all(
     _check_12(rep, closed_dep_exps, doc_by_id, exp_by_id, lit_by_id, store)
     _check_13(rep, store)
     _check_14(rep, store)
+    # 未处理文献的可执行读数（同一份实现也给 M 的 `conductor.state` / `conductor.closing`）：
+    # 它回答"还剩几篇等着 B、哪几篇已经动过手"，是 `lit_not_processed` 降 warning 之后
+    # 保留可见性的那一半 —— 判据变宽了，读数必须变得更有用。
+    rep.unprocessed_literature = LR.unprocessed_literature_from_rows(literature, relations)
+    rep.checked["unprocessed_literature"] = rep.unprocessed_literature.get("count")
     return rep
 
 

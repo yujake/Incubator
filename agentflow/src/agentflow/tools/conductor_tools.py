@@ -37,6 +37,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
+from .. import litread as _LR
 from .. import policy as P
 from .. import schema as S
 from ..cancellation import CANCEL_CODES
@@ -1160,6 +1161,11 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
                           "task": (f"消化未处理的文献（还剩 {len(pending)} 篇；"
                                    "B.run_once 一次一篇）")} if pending else {}),
         }
+    # 未处理文献的独立读数（2026-12-12，业主裁定「未处理应当正确保留」的读数面）：
+    # 与 `verify` 的 `unprocessed_literature`、`litread.unprocessed_literature_reading`
+    # 是同一份实现 —— 判据降 warning 之后，"还有几篇等着 B / 哪几篇已经动过手"
+    # 必须比原来更可见，而不是靠 `literature.unprocessed` 一个数。
+    out["unprocessed_literature"] = _LR.unprocessed_literature_reading(store_)
     # 第四条："你立了几条研究问题"与"那两档的隐式门槛"（T4 第 10 趟 `t4j` 的整改）。
     #
     # 为什么要有这一格：`closing` 的 `retrieval_ok_rows` 与 `document_claim_rows` 两档，
@@ -1838,6 +1844,19 @@ def conductor_closing(store, session=None, project_dir: str = "", report_path: s
                            retire=feed.get("retire"), programs=feed.get("programs"),
                            review_acceptance=ra)
     data = rep.to_dict()
+    # 未处理文献的读数挂进收工面（与 `conductor.state` 的 `queues.unprocessed_literature`
+    # 同一份实现）：M 决定"收工前还要不要单派 B"时，这一格与八格同屏，不用另开一轮
+    # `conductor.state`。读不到只把这一格标三态，不许带走收工读数。
+    try:
+        data.setdefault("readings", {})["unprocessed_literature"] = (
+            _LR.unprocessed_literature_reading(store))
+    except Exception as exc:  # noqa: BLE001 - 读数挂不上不许带走收工
+        data.setdefault("readings", {})["unprocessed_literature"] = {
+            "checked": False, "count": None, "ids": [], "with_relations": None,
+            "rows": [], "note": _LR.UNPROCESSED_LITERATURE_NOTE,
+            "should_dispatch": None, "dispatch": {},
+            "why": f"未处理文献读数没取到（{type(exc).__name__}: {exc}）⇒ 没查成",
+        }
     # ---- 2026-11-16（V 回执层退场）：门读数算完之后，同一条调用链补开/对账两族义务。
     #
     # 落点刻意选在"门读数已经算完"之后：`check_closing` 仍然只读（它被文档与

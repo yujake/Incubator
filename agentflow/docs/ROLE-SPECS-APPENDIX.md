@@ -554,7 +554,8 @@ A 产出的行有**两个**状态机。
 | `concept_ids` 升序去重且 ≥ 2 个 | `unsorted_concepts` / `too_few_concepts` | error |
 | 概念代号真实存在 | `dangling_concept` | error |
 | `concept_group_key` 与 `concept_ids` 一致 | `stale_group_key` | error |
-| `lit_id` 存在且该文献 `processed=true` | `dangling_lit` / `lit_not_processed` | error |
+| `lit_id` 存在 | `dangling_lit` | error |
+| 未处理文献（`processed=false`）上的关系必须来自合法写路：预算停止的 `extract_resume` 游标 / 候选期抽读的 `download.note` 回执 | `lit_not_processed` | error（两条都没有）/ warning（有） |
 | 页码 `start ≤ end` | `bad_page_range` | error |
 | 同概念组内无逐字重复引文 | `duplicate_quote` / `near_duplicate` | error / warning |
 | `related_concepts` 与从关系表重算一致 | `related_drift` | warning |
