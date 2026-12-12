@@ -6,7 +6,7 @@
   "_regenerate": "python -B temp/deadpublic/build_baseline.py --write（判据与本脚本共用 test_clean_invariant 的同一个扫描器）",
   "_frozen_at": "2026-11-20",
   "_repinned_at": "2026-12-12",
-  "_repin_note": "2026-11-22 REDFIX-3 按现盘重钉：FULLTEXT_TIERS / STATES 已有生产读者 ⇒ 删行；新出现且确认要留的四条（CHANGE_REASONS / OfflineFixtureExtractor / SEARCH_STYLE / readings_summary）按判据失败信息补行并在 why 里写明读者。扫描器与判据一个字未放宽。2026-11-23 CONDUCTOR-DEAD-DEL：删 `Conductor._write_completion_manuscript` 后 `rows_for_task` 失去唯一生产读者 ⇒ 补 1 行；同一轮并行路在 `agent_skills.py` 摘掉技能正文里的三处实现名，`SIGN_BLOCK_KEYS` / `estimate_write_conflict` / `manuscript_proof_no` 因此各失去唯一生产侧字符串提及 ⇒ 各补 1 行（217 → 221）；四条的理由与出处都写在各行 why 里。2026-11-29 FIX27 按现盘重钉：`ALL_PROBLEM_KINDS` 已有生产读者 ⇒ 删该行；本批新模块（read_usage / shared_policy）新出现且确认要留的六条（AUDIT_GROUPS / RETIRED_FROM_MODEL_FACE / SECTION_NAME / gap_tools / notice_addressee_of / void_evidence_of）按判据失败信息补行并在 why 里写明出处（217 → 222）。扫描器与判据一个字未放宽。 2026-11-30 收口：本批两条新公开名（`experiment_manuscript_reading` / `repeated_no_result_topics`）按判据失败信息补行 —— 生产侧零读者、测试在读，登记为已知欠账（wire_or_delete），扫描器与判据一个字未放宽。 2026-11-30 收口：`refute_by_sign` 已由本批接线（B 的动作面 `refute_by_sign` + `agent_b/refute_by_sign.py` 的生产读者），按判据「处理掉了就把那一行删掉」收掉基线那行。 2026-11-30 收口：并发路新模块 `inherit.py` 的 `RUNTIME_TABLES` 生产零读者 ⇒ 补 1 行（223 → 224）。 2026-11-30 收口（登记缺口路）：并发路新拆出的 `inherit_renumber.py` 里三个公开名（`PREFIX_OF_TABLE` / `SIGNED_TEXT_CELLS` / `merge_maps`）生产零读者 ⇒ 各补 1 行（224 → 227），理由与出处写在各行 why 里；扫描器与判据一个字未放宽。 2026-12-02 收口路 B（#105b 全量 32 red 的登记簇）按现盘重钉两向：`cache_reading`（`webui/readers.py:5568` 起真调 `TM.cache_reading(rows)`）与 `refresh_acceptance_numbers`（`tools/doc_tools.py:3360` / `tools/fs_tools.py:2966` 真调）都已有生产读者 ⇒ 各删一行；新模块 `litmd.py` 的只读半 `lit_md_reading` 生产零读者（`__all__` 导出 + 判据 5 处读）⇒ 补 1 行（233 → 232，含 2026-11-30 的 227 与本轮 −2/+1）。扫描器与判据一个字未放宽。 2026-12-09：`ownership.row_cells` 与 `manuscriptids.write_claim_conflicts` 两条新公开名按判据失败信息补行（生产侧零读者、测试/注释在读，wire_or_delete），扫描器与判据一个字未放宽。 2026-12-10（V/趟数 39598f14 的登记随动）：新模块 `reviewplan.py` 的三个公开名（`MODES` / `ROW_KEYS` / `plan_for_manuscript`）生产侧零读者 ⇒ 按判据失败信息各补 1 行并在 why 里写明出处；`SIGNED_TEXT_CELLS` 已由 `inherit_renumber` 的生产读者接上（c620ed8d）⇒ 删该行。扫描器与判据一个字未放宽；2026-12-12 收口（7 红路）按现盘重钉：`QUOTE_STATES` 已有生产读者（`webui/readers.py` 的 `EB.QUOTE_STATES` 进了引文五档那一栏）⇒ 那一行过期、撤行；新出现四条按判据失败信息补行并逐条写清：两条是别名链造成的名字级盲区（`sign_streak_need` / `verification_identity_rows`，生产真有读者）、一条是设计声明面（`EXHAUSTIVE_PROOF_CELLS`，判据实现逐格写文案、不循环读它）、一条是测试面谓词（`bucket_problems`，页面只算不检）。"
+  "_repin_note": "2026-11-22 REDFIX-3 按现盘重钉：FULLTEXT_TIERS / STATES 已有生产读者 ⇒ 删行；新出现且确认要留的四条（CHANGE_REASONS / OfflineFixtureExtractor / SEARCH_STYLE / readings_summary）按判据失败信息补行并在 why 里写明读者。扫描器与判据一个字未放宽。2026-11-23 CONDUCTOR-DEAD-DEL：删 `Conductor._write_completion_manuscript` 后 `rows_for_task` 失去唯一生产读者 ⇒ 补 1 行；同一轮并行路在 `agent_skills.py` 摘掉技能正文里的三处实现名，`SIGN_BLOCK_KEYS` / `estimate_write_conflict` / `manuscript_proof_no` 因此各失去唯一生产侧字符串提及 ⇒ 各补 1 行（217 → 221）；四条的理由与出处都写在各行 why 里。2026-11-29 FIX27 按现盘重钉：`ALL_PROBLEM_KINDS` 已有生产读者 ⇒ 删该行；本批新模块（read_usage / shared_policy）新出现且确认要留的六条（AUDIT_GROUPS / RETIRED_FROM_MODEL_FACE / SECTION_NAME / gap_tools / notice_addressee_of / void_evidence_of）按判据失败信息补行并在 why 里写明出处（217 → 222）。扫描器与判据一个字未放宽。 2026-11-30 收口：本批两条新公开名（`experiment_manuscript_reading` / `repeated_no_result_topics`）按判据失败信息补行 —— 生产侧零读者、测试在读，登记为已知欠账（wire_or_delete），扫描器与判据一个字未放宽。 2026-11-30 收口：`refute_by_sign` 已由本批接线（B 的动作面 `refute_by_sign` + `agent_b/refute_by_sign.py` 的生产读者），按判据「处理掉了就把那一行删掉」收掉基线那行。 2026-11-30 收口：并发路新模块 `inherit.py` 的 `RUNTIME_TABLES` 生产零读者 ⇒ 补 1 行（223 → 224）。 2026-11-30 收口（登记缺口路）：并发路新拆出的 `inherit_renumber.py` 里三个公开名（`PREFIX_OF_TABLE` / `SIGNED_TEXT_CELLS` / `merge_maps`）生产零读者 ⇒ 各补 1 行（224 → 227），理由与出处写在各行 why 里；扫描器与判据一个字未放宽。 2026-12-02 收口路 B（#105b 全量 32 red 的登记簇）按现盘重钉两向：`cache_reading`（`webui/readers.py:5568` 起真调 `TM.cache_reading(rows)`）与 `refresh_acceptance_numbers`（`tools/doc_tools.py:3360` / `tools/fs_tools.py:2966` 真调）都已有生产读者 ⇒ 各删一行；新模块 `litmd.py` 的只读半 `lit_md_reading` 生产零读者（`__all__` 导出 + 判据 5 处读）⇒ 补 1 行（233 → 232，含 2026-11-30 的 227 与本轮 −2/+1）。扫描器与判据一个字未放宽。 2026-12-09：`ownership.row_cells` 与 `manuscriptids.write_claim_conflicts` 两条新公开名按判据失败信息补行（生产侧零读者、测试/注释在读，wire_or_delete），扫描器与判据一个字未放宽。 2026-12-10（V/趟数 39598f14 的登记随动）：新模块 `reviewplan.py` 的三个公开名（`MODES` / `ROW_KEYS` / `plan_for_manuscript`）生产侧零读者 ⇒ 按判据失败信息各补 1 行并在 why 里写明出处；`SIGNED_TEXT_CELLS` 已由 `inherit_renumber` 的生产读者接上（c620ed8d）⇒ 删该行。扫描器与判据一个字未放宽；2026-12-12 收口（7 红路）按现盘重钉：`QUOTE_STATES` 已有生产读者（`webui/readers.py` 的 `EB.QUOTE_STATES` 进了引文五档那一栏）⇒ 那一行过期、撤行；新出现四条按判据失败信息补行并逐条写清：两条是别名链造成的名字级盲区（`sign_streak_need` / `verification_identity_rows`，生产真有读者）、一条是设计声明面（`EXHAUSTIVE_PROOF_CELLS`，判据实现逐格写文案、不循环读它）、一条是测试面谓词（`bucket_problems`，页面只算不检）。 2026-12-12（27 红收口）：并行三路新模块的五个公开名（`inheritchain.has_events` / `chargebatch.merge_stats` / `chargebatch.reset_merge_stats` / `locktrace.set_enabled` / `locktrace.reset_switch`）生产侧零读者 ⇒ 按判据失败信息各补 1 行并逐条写清处置（237 → 242）；扫描器与判据一个字未放宽。"
  },
  "rows": [
   {
@@ -1042,6 +1042,14 @@
    "why": "生产侧零读者；只被测试代码读（测试不是生产读者）；测试侧 3 处提及"
   },
   {
+   "name": "has_events",
+   "rel": "inheritchain.py",
+   "kind": "FunctionDef",
+   "categories": "",
+   "action": "delete",
+   "why": "2026-12-12 新模块 `inheritchain.py` 的公开只读谓词（这一代有没有事件日志）；全仓零提及：定义行之外，生产代码 / 测试 / 文档 / `__all__` / 动态取都没有第二处。处置是删 —— 走链那一段自己判「没有 events 就不往上」，不需要对外再开一个同名谓词；扫描器与判据一个字未放宽。"
+  },
+  {
    "name": "has_issue",
    "rel": "claimanatomy.py",
    "kind": "FunctionDef",
@@ -1256,6 +1264,14 @@
    "categories": "import",
    "action": "wire_or_delete",
    "why": "生产侧零读者；现有引用类别：re-export（`inherit.py` 从 `inherit_renumber` 再导出，全仓无调用方）。2026-11-30 收口（登记缺口路）按判据失败信息补行：它与同文件的 `merge_nested` 功能重叠、重构后只剩后者在用 —— 已知欠账，由 lead 裁「接线还是删」（删要与 `inherit.py` 的再导出行同笔）。"
+  },
+  {
+   "name": "merge_stats",
+   "rel": "chargebatch.py",
+   "kind": "FunctionDef",
+   "categories": "prose,tests",
+   "action": "wire_or_delete",
+   "why": "2026-12-12 新模块 `chargebatch.py` 的攒批累计读数（deferred / flushes / rows_written）；生产侧零读者，只有注释/docstring 与测试在读 ⇒ 登记为已知欠账，由 lead 裁「把它挂进结算或状态读数，还是删」；扫描器与判据一个字未放宽。"
   },
   {
    "name": "message_sequence_problem",
@@ -1602,6 +1618,14 @@
    "why": "只在 __all__ 里被列出，没有任何读者（__all__ 不许当读者）"
   },
   {
+   "name": "reset_merge_stats",
+   "rel": "chargebatch.py",
+   "kind": "FunctionDef",
+   "categories": "tests",
+   "action": "wire_or_delete",
+   "why": "2026-12-12 新模块 `chargebatch.py` 的读数复位（判据用它把两次测量分开）；生产侧零读者，只有测试在读 ⇒ 已知欠账，由 lead 裁「接线还是删」；扫描器与判据一个字未放宽。"
+  },
+  {
    "name": "reset_parked",
    "rel": "clock.py",
    "kind": "FunctionDef",
@@ -1624,6 +1648,14 @@
    "categories": "tests",
    "action": "drop_export_or_wire",
    "why": "生产侧零读者；`__all__` 导出已摘（DELPUB2 4/N，2026-11-20）；现有引用类别：测试；名字保留，待接线或下一批删"
+  },
+  {
+   "name": "reset_switch",
+   "rel": "locktrace.py",
+   "kind": "FunctionDef",
+   "categories": "",
+   "action": "wire_or_delete",
+   "why": "2026-12-12 新模块 `locktrace.py` 丢掉缓存的那一次开关解析；全仓零提及，而它自己的 docstring 写着「判据改过环境变量或设置文件之后要它」—— 今天没有任何一处判据真调它 ⇒ 两种处置都要被裁：让改环境变量的那条判据真调它（接线），或者删掉这个公开名；扫描器与判据一个字未放宽。"
   },
   {
    "name": "resume_transcript",
@@ -1688,6 +1720,14 @@
    "categories": "all_export,tests",
    "action": "drop_export_or_wire",
    "why": "生产侧零读者；现有引用类别：__all__ / 测试；测试侧 3 处提及"
+  },
+  {
+   "name": "set_enabled",
+   "rel": "locktrace.py",
+   "kind": "FunctionDef",
+   "categories": "tests",
+   "action": "wire_or_delete",
+   "why": "2026-12-12 新模块 `locktrace.py` 的进程内强制开关（判据用它钉「进 / 断 / 出」三档）；生产侧零读者，只有测试在读 ⇒ 已知欠账，由 lead 裁「接到设置面（lock.trace 那一档）还是删」；扫描器与判据一个字未放宽。"
   },
   {
    "name": "set_role_config",
