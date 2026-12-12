@@ -218,7 +218,7 @@ const ERROR_BUCKETS: readonly string[] = [
 
 /** 证据面的栏名（顺序 = `readers.EVIDENCE_COLUMN_KEYS` 的页面叫法）。 */
 const EVIDENCE_COLUMNS: readonly string[] = [
-  "命题", "猜想", "实验", "审校发现", "稿件台账", "引文回验",
+  "命题", "猜想", "实验", "H 审校发现", "稿件台账", "引文回验",
   "证明级验证", "秘书决策", "分析报告", "研究问题", "检索请求",
 ];
 
@@ -342,7 +342,7 @@ const PAGES: PageRow[] = [
     reads: "GET /api/evidence?table=<栏>（分栏按需加载；`?summary=1` 是首屏摘要档）",
     answers: "命题（含非平凡度 T0–T4 / 未判、五元位五位各一格：numeric / proof / "
       + "reviewed 按证明逐条 / formal 按路径 / audited）、猜想、实验（「报告」一列链到 "
-      + "out/experiments/<号>/exhaustion.md）、审校发现、稿件台账（一份稿件的审校轮次与"
+      + "out/experiments/<号>/exhaustion.md）、H 审校发现、稿件台账（一份稿件的审校轮次与"
       + "结论）、引文回验（五档，含 no_evidence）、"
       + "证明级验证（reviewed 按证明逐条、证明一致性而非 sha 原文）、秘书决策、"
       + "分析报告（C 的产出登记行：报告号 / 种类 / 摘要 / 落在哪份稿上）、"

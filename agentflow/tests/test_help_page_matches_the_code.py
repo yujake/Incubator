@@ -297,12 +297,12 @@ def _evidence_columns(_raw: str) -> int:
 #: 证据面那一句里列举的栏名：`EvidenceView` 的数据键 → 页面上给它起的名字。
 #:
 #: 顺序 = 卡片在 `Evidence.tsx` 里挂出的顺序（`documents` 在声明里排第 4，卡片却挂在
-#: 「审校发现」之后 —— 一句里的次序跟着卡片走，不跟声明走）。
+#: 「H 审校发现」之后 —— 一句里的次序跟着卡片走，不跟声明走）。
 _EVIDENCE_COLUMN_NAMES: dict[str, str] = {
     "statements": "命题",
     "conjectures": "猜想",
     "experiments": "实验",
-    "review_findings": "审校发现",
+    "review_findings": "H 审校发现",
     "documents": "稿件台账",
     "relations": "引文回验",
     "verifications": "证明级验证",
@@ -380,7 +380,10 @@ def _evidence_name_problems(raw: str) -> list[str]:
         return problems
     want = list(_EVIDENCE_COLUMN_NAMES.values())
     got = _evidence_names(raw)
-    if got != want:
+    # 空格不敏感：`_evidence_names` 取的是那一句里按「、」切出来的原文，而页面里
+    # 「H 审校发现」带一个空格、`_squash` 之后是「H审校发现」—— 名字的对错不该由
+    # 一个排版空格决定（次序与逐字仍由下面的顺序比较钉住）。
+    if [_squash(one) for one in got] != [_squash(one) for one in want]:
         problems.append(f"证据链那一句列出的栏名对不上：页面 {got} / 应有 {want}")
     titles = _evidence_card_titles()
     if len(titles) != len(want):
@@ -400,7 +403,10 @@ def _evidence_name_problems(raw: str) -> list[str]:
         return problems
     for name, title in zip(got, titles):
         head = title.split("（")[0]
-        if name not in head and head not in name:
+        # 空格不敏感（与上面那句名单的比较同一口径）：页面写「H 审校发现」、
+        # 卡片头也写「H 审校发现」，`_squash` 之后两边都是「H审校发现」。
+        name_sq, head_sq = _squash(name), _squash(head)
+        if name_sq not in head_sq and head_sq not in name_sq:
             problems.append(f"栏名 {name!r} 在卡片标题 {title!r} 里认不出来"
                             "（名字要么是标题主干，要么是它的一段）")
     return problems

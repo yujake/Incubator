@@ -315,7 +315,7 @@ DOM 文本级（自上而下）：顶部是品牌 + 「项目 … · 工作区�
 | 项 | 内容 |
 |---|---|
 | URL | `http://127.0.0.1:8893/evidence` |
-| 它回答什么 | 每条命题的五元位（numeric / proof / reviewed / formal / audited）各到哪了；猜想、实验、审校发现、稿件台账、引文回验、证明级验证、秘书决策 |
+| 它回答什么 | 每条命题的五元位（numeric / proof / reviewed / formal / audited）各到哪了；猜想、实验、H 审校发现、稿件台账、引文回验、证明级验证、秘书决策 |
 | 读哪条端点 | `GET /api/evidence`（页面用 `?summary=1` 只取摘要；默认是 compact 字段档，`?full=1` 才是全字段） |
 | 关键读数 | 每一栏各自带 `*_tri`；`bit_*` 五格是**按证明/按路径**记的，不是按行 |
 
