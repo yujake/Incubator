@@ -12,7 +12,7 @@
 | ① 不可用状态 | `status ∈ schema.STATEMENT_UNUSABLE_STATUSES`（`refuted` / `abandoned` / `superseded` / `disputed` / `pending_definition`） | `reject_status_refuted`（refuted 单列）/ `reject_status_unusable` |
 | ② 猜想 | `kind == "conjecture"` | `reject_kind_conjecture` |
 | ③ 假 V 签占位 | `proof_source == "citation"`，或"V 签位"那一格填的不是签凭据（`lit:000002` 这种文献号） | `reject_sign_placeholder` |
-| ④ 真 V 签 | 上述都不成立时，问「产品唯一的签读口」 `vsigns.sign_reading`：`state == "signed"` 才算真签 | 不是 ⇒ `reject_no_real_v_sign`（带 `state` / `why`）；读不出来 ⇒ `reject_sign_unknown`（三态，不折成"没有"） |
+| ④ 真 V 签 | 上述都不成立时，问「产品唯一的签读口」 `vsigns.sign_reading`：`state == "signed"` 才算真签；`state == "signed_other_copy"`（签盖的正文 sha 与本行稿的正文 sha 逐字相同，只是签里记的稿路径是同一段正文的另一份副本）按真签收，单列 `inherit_real_v_sign_other_copy` | 不是 ⇒ `reject_no_real_v_sign`（带 `state` / `why`）；读不出来 ⇒ `reject_sign_unknown`（三态，不折成"没有"） |
 
 ## 为什么"真签"要问 `vsigns.sign_reading`，而不是"盘上有没有 `<sha>.json`"
 
@@ -24,6 +24,26 @@
 
 所以：「判据只有一处实现」（本模块），它读的签「只有一处实现」（`vsigns.sign_reading`）。
 拒绝时把 state 与 why 原样带出来 —— 读的人看得见"为什么这一条不算真签"。
+
+## `signed_other_copy` 为什么按真签收（2026-12-12）
+
+`vsigns.sign_reading` 把"签盖的正文 sha 与本行稿逐字相同、但签里记的稿路径是同一段
+正文的另一份副本"单列成 `signed_other_copy`，而不是 `signed`：那一份稿自己没有
+签。这个区分对「某一份稿签没签」是对的（收工门按稿读），但对继承这件事问的不是
+同一句话：继承问的是「这条命题的证明正文有没有一份真 V 签」。签的 `artifact_sha`
+已由 `sign_reading` 复算通过、并且与本行 `manuscripts[proof_no]` 那一份稿的
+`## 证明` 正文 sha 逐字相等 ⇒ 签盖的就是这一行现在的正文，只是签里记的载体路径是
+另一份副本（同一段字节的拷贝）。这既不是「借光」（`borrowed`：签是别条命题的，本模块
+照样拒）、也不是「复算不上」（`unbacked`），更不是「没签过」（`unsigned`）。
+
+所以这里单列一档收下，不改任何一格：被收下的行、它的 `manuscripts` 指针、
+`proof_text` 与签文件都按原样搬走（正文不重写、指针不改写）。读数里点名
+`inherit_real_v_sign_other_copy` 与两份路径，谁看继承台账都能看出"签在哪一份副本上"。
+
+判据的反真空（`tests/test_inherit_signed_other_copy_counts.py`）：把行里的稿指针换成
+另一份正文不同的稿 ⇒ `sign_reading` 不再回 `signed_other_copy`（正文 sha 对不上）
+⇒ 照样 `reject_no_real_v_sign`。也就是说放行的不是"有这个状态词"，而是"签盖的字节
+== 本行稿现在的字节"。
 
 ## 非命题行（`concept` / `definition`）为什么跟着走
 
@@ -70,8 +90,10 @@ from typing import Any, Iterable, Mapping
 from . import schema as S
 from . import inherit_closure as IC
 
-#: 进了目标台账的两档（读数按它数 `kept`）。
+#: 进了目标台账的三档（读数按它们数 `kept`）。
 KEPT_SIGNED = "inherit_real_v_sign"
+#: 真签，但签里记的稿路径是同一段正文的另一份副本（`signed_other_copy`）。
+KEPT_SIGNED_OTHER_COPY = "inherit_real_v_sign_other_copy"
 KEPT_NON_PROPOSITION = "inherit_non_proposition"
 
 #: 没进目标台账的六档（业主点名的三档 + 状态兜底 + 无真签 + 三态）。
@@ -92,6 +114,9 @@ REASONS: tuple[str, ...] = (
     REJECT_SIGN_PLACEHOLDER,
     REJECT_NO_REAL_SIGN,
     REJECT_SIGN_UNKNOWN,
+    # 2026-12-12 新增。按"新增只许往后加"排在最后；它算 kept（`by_reason` 与
+    # `kept` 一起读），不是拒因 —— 排位不代表它是拒的那一档。
+    KEPT_SIGNED_OTHER_COPY,
 )
 
 #: 非命题行（产品词表；不在本模块另立一份）。
@@ -194,6 +219,20 @@ def _sign_state(root: Path, row: Mapping[str, Any], *, reader: Any) -> dict[str,
                proof_sha256=str(got.get("sha") or ""))
     if not state:
         out.update(checked=False, state="unknown", why="签读口没有给 state")
+    if state == "signed_other_copy":
+        # 这一档要放行，判据必须落在"签盖的字节 == 本行稿现在的字节"上，而不是
+        # 落在状态词上：把 `credential.manuscript` 那三格原样带出来（认签的目标稿
+        # 路径 / 签里记的副本路径 / 两份正文 sha 是否相等）。
+        cred = got.get("credential")
+        mm = (cred.get("manuscript") if isinstance(cred, Mapping) else None) or {}
+        out["other_copy"] = {
+            "checked": bool(mm.get("checked")),
+            "sha_matched": bool(mm.get("sha_matched")),
+            "path_matched": bool(mm.get("path_matched")),
+            "target_path": str(mm.get("target_path") or ""),
+            "sign_path": str(mm.get("effective_path") or ""),
+            "target_sha": str(mm.get("target_sha") or ""),
+        }
     return out
 
 
@@ -207,6 +246,7 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
          "kept": [stmt_id], "kept_rows": {stmt_id: row},
          "rejected": [{stmt_id, kind, status, reason, detail, sign_state}],
          "by_reason": {原因码: 条数}, "unknown": [...],
+         "signed_other_copy": [{stmt_id, sign_path, row_path, body_sha}],
          "invariant": {"kept": n, "rejected": n, "scanned": n, "ok": bool}}
 
     判据顺序 = 业主那句话的顺序：状态 → 猜想 → 占位 → 真签。
@@ -221,6 +261,7 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
     kept_rows: dict[str, Mapping[str, Any]] = {}
     rejected: list[dict[str, Any]] = []
     unknown: list[dict[str, str]] = []
+    other_copy_rows: list[dict[str, str]] = []
     by_reason: dict[str, int] = {code: 0 for code in REASONS}
     scanned = 0
     field = _id_field()
@@ -273,7 +314,33 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
         if not sign.get("checked"):
             _reject(REJECT_SIGN_UNKNOWN, str(sign.get("why") or "签读不出来"), sign)
             continue
-        if str(sign.get("state") or "") != "signed":
+        state = str(sign.get("state") or "")
+        if state == "signed_other_copy":
+            other = sign.get("other_copy") or {}
+            body = str(sign.get("proof_sha256") or "")
+            # 放行的三条（缺一不许）：认签那一格查成了；签的正文 sha == 本行稿的
+            # 正文 sha；签里记的稿路径与本行稿不是同一条（否则那叫 signed）。
+            if (other.get("checked") and other.get("sha_matched")
+                    and not other.get("path_matched")
+                    and body and body == str(other.get("target_sha") or "")):
+                record.update(
+                    verdict="inherit", reason=KEPT_SIGNED_OTHER_COPY,
+                    detail=("真 V 签（同一段正文的另一份副本）：签 `"
+                            f"{other.get('sign_path')}` 的正文 sha {body[:12]}… 与本行稿 `"
+                            f"{other.get('target_path')}` 的 `## 证明` 正文逐字相同 ⇒ "
+                            "签盖的就是本行的正文；只是这一份稿没有它自己的签"
+                            "（不改指针、不改正文，原样搬走）"),
+                    sign_state=state, sign_checked=True,
+                    other_copy=dict(other))
+                other_copy_rows.append({"stmt_id": sid,
+                                        "sign_path": str(other.get("sign_path") or ""),
+                                        "row_path": str(other.get("target_path") or ""),
+                                        "body_sha": body})
+                kept.append(sid)
+                kept_rows[sid] = row
+                by_reason[KEPT_SIGNED_OTHER_COPY] += 1
+                continue
+        if state != "signed":
             _reject(REJECT_NO_REAL_SIGN,
                     f"签读数 state={sign.get('state')}（{sign.get('why') or '没有真签'}）",
                     sign)
@@ -293,7 +360,8 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
             f"≠ scanned {scanned}（同一个事实两个算法不一致）")
     return {"checked": not problems, "problems": problems, "scanned": scanned,
             "kept": kept, "kept_rows": kept_rows, "rejected": rejected,
-            "by_reason": by_reason, "unknown": unknown, "invariant": invariant}
+            "by_reason": by_reason, "unknown": unknown,
+            "signed_other_copy": other_copy_rows, "invariant": invariant}
 
 
 # ---------------------------------------------------------------- 行集连带改动
@@ -493,6 +561,8 @@ def triage_summary(triage: Mapping[str, Any]) -> dict[str, Any]:
             "rejected": [dict(one) for one in (triage.get("rejected") or [])],
             "by_reason": dict(triage.get("by_reason") or {}),
             "unknown": [dict(one) for one in (triage.get("unknown") or [])],
+            "signed_other_copy": [dict(one) for one in
+                                  (triage.get("signed_other_copy") or [])],
             "invariant": dict(triage.get("invariant") or {})}
 
 
