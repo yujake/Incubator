@@ -229,6 +229,20 @@ NOT_ROLE_CHANNELS: dict[str, str] = {
                             "表名是参数 ⇒ 见 `_DYNAMIC_WRITE_POINTS`",
     "webui/writes.py": "Web 提交入口（`web-submit`），不是角色动作",
     "faculty_checks.py": "只有 `selftest` 一处写点（夹具）",
+    # 2026-12-12（并行三路）：这三族有字面量写点（`experiments` / `usage_ledger`），但
+    # 它们的写都发生在「框架级记账 / 停机结算 / 存量修复命令」里，不是任何角色的一次
+    # 动作 —— 登记在这里而不是塞进某个角色的写集：写集是并发轴的读数，把它算给某个
+    # 角色会让那一格凭空多一张「这一趟可能与谁冲突」的表。
+    "chargefallback.py": "记账失败的兜底（`usage_ledger` 的待补行）：框架级记账，不是角色写点"
+                          "（与 `chargebatch` / `tokenmeter` 同一族）",
+    "stopsurvey.py": "停一支之前的受控结算（`experiments` 按 `run_failed` 撤销 + 产物台账"
+                     "补登）：`conductor.stop` 在 dispose 之前走完的一步，不是任何角色的动作",
+    "voidedtaskbackfill.py": "`repair --backfill-voided-by-task` 的整笔回写（只改 `voided_by_task`"
+                             " 一格）：修复命令不是任何角色的动作，不进角色写集；写权限面仍由 "
+                             "`store.direct_write_refusal` 守",
+    "voidexperimentsrepair.py": "`repair --void-experiments` 的整笔回写（按会话原话补落 `voided`）："
+                                "修复命令不是任何角色的动作，不进角色写集；调用者身份取行上的 "
+                                "`owner_instance_code`，权限面仍由那一格判",
 }
 
 #: 实际写、但登记为不进写集的 (角色, 表) -> 理由。
@@ -272,6 +286,12 @@ _DYNAMIC_WRITE_POINTS: dict[str, str] = {
     "programmigrate.py": "程序命名迁移的整表改写（`tx.upsert(table, row)`，`table` 取自 "
                          "`INHERIT_TABLES`）：`agentflow repair --fix-program-names` 的"
                          "框架级落盘（`actor=\"repair\"`），不是任何角色的动作",
+    # 2026-12-12：同一族的第五条修复命令。表名取自模块自己的 `SCOPE` 那两张
+    # （experiments / attack_plans），静态算不出字面量 ⇒ 逐条登记，不静默跳过。
+    "danglingquestionrepair.py": "`repair --fix-dangling-question-ref` 的整笔回写"
+                                 "（`tx.upsert(table, row)`，`table` 取自 `SCOPE` 那两张："
+                                 "experiments / attack_plans）：修复命令不是任何角色的动作"
+                                 "（`actor=\"repair\"`），表名不是字面量，不进角色写集",
 }
 
 
