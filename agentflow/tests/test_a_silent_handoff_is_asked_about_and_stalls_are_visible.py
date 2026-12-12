@@ -353,8 +353,19 @@ def _d_problems(env: dict[str, Any]) -> list[str]:
         problems.append(f"理由里要写清「已经多少分钟没有新步」：{reason!r}")
     # 同一个读数在销号门那一份里也要在（`retire_state_of` 是它的唯一读口）
     gate = env["cond"].retire_state_of(tid)
-    if gate.get("stalled") is not True or gate.get("stalled_sec") != sec:
-        problems.append(f"`retire_state_of` 那一份读数没跟上：{gate!r}")
+    # `stalled_sec` 是活读数：每次读都按当时的钟现算 `now - 最后一步`。
+    # 两次读之间隔开一秒（全量 8 路并行时很常见），两个数就必然差 1–2 秒 ⇒
+    # 拿它们做精确相等是判据自己的缺陷（2026-12-12 全量里正是这一条红，
+    # 单跑绿：两次读落在同一秒内）。这里改成"同一份读数、差在容差内"：
+    # 容差 5 秒远小于 900 秒与 600 秒门槛之间的余量，改不了它要守的东西。
+    gate_sec = gate.get("stalled_sec")
+    same_reading = (
+        isinstance(gate_sec, (int, float))
+        and isinstance(sec, (int, float))
+        and abs(float(gate_sec) - float(sec)) <= 5.0
+    )
+    if gate.get("stalled") is not True or not same_reading:
+        problems.append(f"`retire_state_of` 那一份读数没跟上：{gate!r}（activity_snapshot 给的是 {sec!r}）")
     # 网页那一面（`readers.roster_face`）逐节点也要有这三格
     face = R.roster_face(str(env["root"]))
     nodes = [n for n in (face.get("nodes") or []) if str(n.get("task_id") or "") == tid]
