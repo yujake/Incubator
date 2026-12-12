@@ -68,8 +68,8 @@ from typing import Any, Mapping
 
 from .schema import USAGE_SCOPES
 from . import sysguard as SG
-from .tokenmeter import (Charge, TokenMeter, _micro, _settled_mark, marker_of,
-                         row_with_idem_key)
+from .tokenmeter import (Charge, TokenMeter, _micro, _settled_mark, flush_pending,
+                         marker_of, row_with_idem_key)
 
 __all__ = [
     "DEFAULT_PRICE_IN_USD_PER_M",
@@ -612,14 +612,17 @@ def reconcile_usage(store: Any) -> dict:
 
     ## 为什么只有"未结算 / 没有台账号"才允许差
 
-    仍在跑的那一行还没有终态，所以它的 `tasks.usd` 可能落后于账本（本次修复之后
-    每次记账都会回写，这种落后只剩"记账与回写之间的那一瞬"）；`task_id=None` 的账
-    没有可回写的行。两种都必须逐笔点名，不许折成一句"总体对得上"——
-    `usage_task_total_mismatch`（`verify.py`）判的是逐行相等，这里补的是"总额差在哪"。
+    仍在跑的那一行还没有终态，所以它的 `tasks.usd` 可能落后于账本（记账即回写
+    之后，落后只剩"记账与回写之间的那一瞬"；2026-12-12 起回写改成攒批，
+    于是这一读进来先把攒着的刷掉 —— 见 `tokenmeter.flush_pending`）；
+    `task_id=None` 的账没有可回写的行。两种都必须逐笔点名，不许折成一句
+    "总体对得上"——`usage_task_total_mismatch`（`verify.py`）判的是逐行相等，
+    这里补的是"总额差在哪"。
 
     第三个允许出现的名字是 `dangling`：账本挂着一个 `tasks` 里不存在的号。那是
     写入侧的缺陷（`verify.dangling_usage_task` 会报 error），这里只如实点名。
     """
+    flush_pending(store)
     ledger = store.rows("usage_ledger")
     tasks = store.rows("tasks")
     task_rows = {str(r.get("task_id") or ""): r for r in tasks}

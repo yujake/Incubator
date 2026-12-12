@@ -62,6 +62,7 @@ __all__ = [
     "MeterReading",
     "NOTE_SEP",
     "cache_reading",
+    "flush_pending",
     "marker_of",
     "note_tokens",
     "reconcile_usage",
@@ -124,11 +125,18 @@ def reconcile_usage(store: Any) -> dict:
     实现在 `modelcost.reconcile_usage`：对账是"花销口径"那一侧的事（它读的是
     `usage_ledger` 与 `tasks` 两本账的逐笔差额），而 `modelcost` 本来就只向下
     依赖本模块 ⇒ 搬过去不会成环。这里留一个同名转发，调用方（`TM.reconcile_usage`）
-    的 import 面一个字都没变。
+    的 import 面一个字都没变。读之前先把攒着的回写刷掉（攒批见 `chargebatch`）：
+    对账要读的正是 `tasks.tokens/usd`，让它看见"账本记了、行还差一截"就是假差。
     """
     from .modelcost import reconcile_usage as _impl
 
+    flush_pending(store)
     return _impl(store)
+
+
+#: 回写攒批在 `chargebatch`（`merge_*` 读数与 `flush_pending` 也在那边）。
+from .chargebatch import (defer_now, flush_due, flush_pending, note_deferred,
+                          writeback_now)
 
 
 def row_with_idem_key(rows: Any, idem_key: str) -> dict | None:
@@ -492,9 +500,13 @@ class TokenMeter:
 
         ## 一笔账 = 一处账本行 + 一处 `tasks` 回写（判据 a）
 
-        事务声明里带 `tasks`：回写与记账同生共死（见 :meth:`_sync_task_usage`）。
-        只有给了 `task_id` 的那一笔才需要它；不给的账没有可回写的行，如实留
+        只有给了 `task_id` 的那一笔才有可回写的行；不给的账如实留
         `task_id=None`（"没有台账号"是合法读数，不是缺一个字符串）。
+
+        ## 回写可以攒批（2026-12-12，见 `chargebatch`）
+
+        账本行照旧立刻落；`tasks` 那一侧攒着刷（读的人、结算、对账先调
+        `flush_pending`），于是这一笔经常只声明两把锁，"两处相等"按"观察点前先刷"成立。
         """
         self._reject_information_free_zero(c)
         at = now or S.now_iso()
@@ -505,8 +517,9 @@ class TokenMeter:
         # 那会直接抛 `usage_id 必须是 4 位十进制字符串，收到 'PENDING'`。
         # 这条错很浅，但它示范了一条纪律：4 位 ID 的合法性只能在拿到真号之后判断，
         # 因为号是 `alloc_id` 在持锁事务内发的。用占位符"先校验后换号"在结构上不可能成立。
-        tables = ("usage_ledger", "counters", "tasks") if c.task_id else (
-            "usage_ledger", "counters")
+        defer = bool(c.task_id) and defer_now(self.store)
+        tables = ("usage_ledger", "counters", "tasks") if (
+            c.task_id and not defer) else ("usage_ledger", "counters")
         with self.store.tx(*tables, actor=f"tokenmeter:{c.role}",
                            note=f"charge:{c.scope}") as tx:
             uid = tx.alloc_id("usage")
@@ -514,7 +527,12 @@ class TokenMeter:
             # 早炸：不合法就别写（与 store 的"先校验后落盘"同一条纪律）
             row.validate()
             tx.upsert("usage_ledger", row.to_dict(), note=f"charge:{c.scope}")
-            self._sync_task_usage(tx, c.task_id)
+            if not defer:
+                self._sync_task_usage(tx, c.task_id)
+        if defer:
+            note_deferred(self.store, c.task_id)
+            if flush_due(self.store):
+                flush_pending(self.store)
 
         after = self.spent()
         over = self._over(after["tokens"], after["usd"])
@@ -587,10 +605,12 @@ class TokenMeter:
             )
         at = now or S.now_iso()
         note = self._note_for(c, extra_token=key)
-        # 与 :meth:`charge` 同一条：给了 `task_id` 就把 `tasks` 拉进同一笔事务，
-        # 记账与回写同生共死（见 :meth:`_sync_task_usage`）。
-        tables = ("usage_ledger", "counters", "tasks") if c.task_id else (
-            "usage_ledger", "counters")
+        # 记与回写分两半（见 `chargebatch`）：`tasks` 的抄写可以攒着，于是这一笔
+        # 通常不必声明 `tasks` 那把最热的锁。判重那一支是修复路径（账已落、行还没
+        # 抄过去），单独一笔立刻写 —— 见 `writeback_now`。
+        defer = bool(c.task_id) and defer_now(self.store)
+        tables = ("usage_ledger", "counters", "tasks") if (
+            c.task_id and not defer) else ("usage_ledger", "counters")
 
         with self.store.tx(*tables, actor=f"tokenmeter:{c.role}",
                            note=f"charge:{c.scope}") as tx:
@@ -598,30 +618,36 @@ class TokenMeter:
             # 所以另一个进程刚刚提交的那一行在这里一定看得见；
             # 反过来，若把这一读挪到 `with` 之外（无锁快照读），窗口就回来了。
             prior = row_with_idem_key(tx.rows("usage_ledger"), key)
-            if prior is not None:
-                # 判重这一支也要回写：典型现场是"账已落、`tasks` 还没写回就断了"
-                # （或两个写者竞争、其中一个先落了账）。早退会把回写一起跳过，
-                # 于是两处又分家 —— 与 `conductor._charge_and_settle` 同一条理由。
-                # 只按本笔的 `task_id` 回写：`task_id` 为空时 `tables` 里没有
-                # `tasks`（省一把锁），而 `prior` 那一行的回写属于当初写它的那一笔。
-                self._sync_task_usage(tx, c.task_id)
-                return {
-                    "recorded": False,
-                    "duplicate": True,
-                    "usage_id": str(prior.get("usage_id") or ""),
-                    "row": dict(prior),
-                }
-            uid = tx.alloc_id("usage")
-            row = self._row_for(c, uid=uid, at=at, note=note, idem_key=key)
-            row.validate()
-            tx.upsert("usage_ledger", row.to_dict(), note=f"charge:{c.scope}")
-            self._sync_task_usage(tx, c.task_id)
+            if prior is None:
+                uid = tx.alloc_id("usage")
+                row = self._row_for(c, uid=uid, at=at, note=note, idem_key=key)
+                row.validate()
+                tx.upsert("usage_ledger", row.to_dict(), note=f"charge:{c.scope}")
+                if not defer:
+                    self._sync_task_usage(tx, c.task_id)
+        if prior is not None:
+            # 判重这一支也要回写：典型现场是"账已落、`tasks` 还没写回就断了"
+            # （或两个写者竞争、其中一个先落了账）。早退会把回写一起跳过，
+            # 于是两处又分家 —— 与 `conductor._charge_and_settle` 同一条理由。
+            # 只按本笔的 `task_id` 回写：`task_id` 为空时没有可回写的行，
+            # 而 `prior` 那一行的回写属于当初写它的那一笔。
+            writeback_now(self.store, c.task_id, role=c.role, scope=c.scope)
             return {
-                "recorded": True,
-                "duplicate": False,
-                "usage_id": uid,
-                "row": row.to_dict(),
+                "recorded": False,
+                "duplicate": True,
+                "usage_id": str(prior.get("usage_id") or ""),
+                "row": dict(prior),
             }
+        if defer:
+            note_deferred(self.store, c.task_id)
+            if flush_due(self.store):
+                flush_pending(self.store)
+        return {
+            "recorded": True,
+            "duplicate": False,
+            "usage_id": uid,
+            "row": row.to_dict(),
+        }
 
     # ---------------------------------------------------------------- 守卫
 
