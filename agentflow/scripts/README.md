@@ -14,6 +14,7 @@
 | **门禁** | `noai_gate.py`（FC-27 禁改区门）、`lint_rules.py`（R001–R012 机械规则）、`release_check.py`（发布前一键检查） |
 | **发布 / 重冻** | `refreeze_goldens.py`（重冻两份"面"快照，**禁改区动作**）、`golden_diff.py`（逐格 diff，重冻前必须看过）、`recompute_prompt_digests.py`、`recompute_map_headline.py` |
 | **审计 / 读数** | `recon_b.py`（真机一趟之后七项对账，口径见 [`RECON-B.md`](RECON-B.md)）、`check_wellformed.py`（产物畸形，逐类给出文件/位置/逐字读数）、`check_doc_refs.py`（文档与注释里的行号/`文件::符号` 指路：行号报 info 并给符号化建议，死引用退出 1）、`sign_audit.py`、`verify_audit.py`、`usage_ledger_audit.py` |
+| **存量修复** | `repair_exhaustion_proof_exit_code.py`（把"穷举 + proof + 跑崩/没结论"的行降成 `cross_check` 并写 `observations.evidence_downgraded_why`；缺省 dry-run，`--apply` 要 `--backup-dir`，一笔事务 + 逐条回读；不重跑任何程序） |
 | **真机 / 证据** | `seed_corpus.py`（种子包清点与按 manifest 复算）、`manuscripts_query.py`、`pytest_all.py`（分 N 路并行全量，**需本机有 `tests/`**：tests 不随仓库交付）、`warm_prompt_cache.py` |
 | **签字 / 登记** | `noai_batch_sign.py`（批量签字前端）、`render_registration_skeletons.py`（只打印缺口与账骨架） |
 | **代码整理** | `safe_comment_fix.py`（清理成对强调标记，FC-27 默认跳过）、`docstring_patch.py` |

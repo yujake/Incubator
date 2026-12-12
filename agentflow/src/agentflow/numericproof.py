@@ -109,6 +109,17 @@ SUPPORTED_ONLY_KIND = "cross_check"
 #: 上面那一档给人读的名字（读数与拒信里用它，免得读者去猜 `cross_check` 是什么）。
 SUPPORTED_ONLY_LABEL = "有数值实验支持（cross_check，不构成证明）"
 
+#: `exhaustion_problems` 的 `exit_code` 形参的缺省值：调用方手上没有这一格。
+#:
+#: 三态纪律：没给这一格 != 0。`exhaustion_problems` 的四个读侧调用点
+#: （`schema.validate` / `verify` / `papermapping` / 本模块的签名）不都拿得到退出码，
+#: 所以"没给"必须与"给了 None 或给了非 0"分开：没给 ⇒ 这一格不判（老调用点行为不变），
+#: 给了 None / 非 0 ⇒ 跑崩那一档，不许升 proof。
+#:
+#: 为什么它不能是 `None`：`experiments.exit_code` 存下来的 `None` 就是"这一趟没有退出码
+#: 读数"，它同样不构成"正常跑完"（存量里有三条这样的 proof 行）。
+_EXIT_UNSET = object()
+
 #: 穷尽证据的几格在盘上的键名（`observations` / `certificate.detail` / `search_bound`）。
 EXHAUSTIVE_KEY = "exhaustive"
 #: ③ 穷举论证的键名。`coverage` 是它的历史别名（同一件事的两种写法都认，
@@ -309,12 +320,42 @@ def wants_numeric_proof(*, method: Any = "",
     return flag is True
 
 
+def _exit_code_problems(*, exit_code: Any = _EXIT_UNSET) -> list[str]:
+    """跑没跑完那一格：`exit_code == 0` 才算"这一趟真的跑完了"。
+
+    业主口径（本次缺陷的裁定）：proof 档 = 穷举论证 或 形式化通过，两者都表示
+    "绝对正确"；跑崩的那一趟（exit != 0 / 没有退出码 / 结论 inconclusive）
+    没有验证过任何东西 ⇒ 不构成穷举论证，不许是 proof，最多是 cross_check。
+
+    三态：`_EXIT_UNSET` = 调用方没有这一格 ⇒ 不判（读侧的老调用点）；
+    `None` / 非整数 / 非 0 = 这一趟没跑完 ⇒ 拒（拒信点名 exit_code 的值）。
+    用 `is` 判哨兵而不是 `==`：`0 == False`，两个都在本格里有意义，不许混。
+    """
+    if exit_code is _EXIT_UNSET:
+        return []
+    if isinstance(exit_code, bool) or not isinstance(exit_code, int):
+        return [
+            f"exit_code={exit_code!r} 不是一个退出码读数 ⇒ 判不了这一趟跑完没有；"
+            "穷举论证要的是一趟正常结束的运行（exit_code == 0 这个整数本身），"
+            "没有它就只能是有数值实验支持（cross_check），不是 proof"
+        ]
+    if exit_code != 0:
+        return [
+            f"exit_code={exit_code} ⇒ 脚本没有正常跑完（只有 exit_code == 0 才算跑完）："
+            "崩溃 / 超时 / 被中止的那一趟没有验证过任何东西，"
+            "不构成穷举论证 ⇒ 这一条最多是 "
+            f"{SUPPORTED_ONLY_LABEL}，不许是 proof"
+        ]
+    return []
+
+
 def exhaustion_problems(*, method: Any,
                         observations: Mapping[str, Any] | None = None,
                         certificate: Mapping[str, Any] | None = None,
                         search_bound: Mapping[str, Any] | None = None,
                         code_path: Any = "",
                         result: Any = "supports",
+                        exit_code: Any = _EXIT_UNSET,
                         evidence_kind: Any = "") -> list[str]:
     """穷尽判定：空清单 = 整个论域被穷尽验证过（够 proof）；非空 = 缺什么，逐条写清。
 
@@ -325,6 +366,11 @@ def exhaustion_problems(*, method: Any,
 
     `evidence_kind` 只是 :func:`wants_numeric_proof` 的第三条入口（调用方显式声称 proof），
     缺省空串表示这一趟没人在喊"我要 proof"。
+
+    `exit_code` 与 `result` 是"这一趟到底算不算一次论证"的入场券（本次缺陷的裁定）：
+    只有 `exit_code == 0` 且 `result == "supports"` 才谈得上升 proof；`exit_code` 缺省是
+    :data:`_EXIT_UNSET`（调用方没有这一格 ⇒ 不判，老调用点行为不变），而
+    :func:`exhaustion_verdict` / :func:`sign_experiment` 的缺省是 `None`（判不了 ⇒ 拒）。
     """
     problems: list[str] = []
     if not is_calculation(method):
@@ -332,9 +378,16 @@ def exhaustion_problems(*, method: Any,
             f"method={method!r} 不是计算类方法（"
             f"{CALCULATION_METHODS}）⇒ 这一档不由本模块判"
             "（形式化的证据由检查器说，走 formal 那一支）")
-    if str(result or "") == "refutes":
+    problems.extend(_exit_code_problems(exit_code=exit_code))
+    _result = str(result or "")
+    if _result == "refutes":
         problems.append(
             "result='refutes' ⇒ 反例推翻命题，不是对命题的证明；把证否标成 proof 会让下游误读")
+    elif _result != "supports":
+        problems.append(
+            f"result={result!r} ⇒ 不是 'supports'：穷举论证要的是「跑完了、没有反例」这一份"
+            "正面结论；inconclusive 只说这一趟没得到结论（未证明 / 没搜到 / 没跑完），"
+            f"它不构成证明 ⇒ 这一条最多是 {SUPPORTED_ONLY_LABEL}")
     obs = _as_mapping(observations)
     cert = _as_mapping(certificate)
     bound = _as_mapping(search_bound)
@@ -615,6 +668,7 @@ def exhaustion_verdict(*, method: Any,
                        search_bound: Mapping[str, Any] | None = None,
                        code_path: Any = "",
                        result: Any = "supports",
+                       exit_code: Any = None,
                        evidence_kind: Any = "") -> dict[str, Any]:
     """一次计算类实验的穷尽判定读数（写侧、B 的入库闸、审计三处共用这一份）。
 
@@ -623,10 +677,15 @@ def exhaustion_verdict(*, method: Any,
 
     `evidence_kind` 形参是调用方"这一条想登记成什么"的声称（传给
     :func:`wants_numeric_proof` 的第三条入口），不是本函数要返回的那一格。
+
+    `exit_code` 缺省是 `None` —— 判不了"这一趟跑完没有"就不许升 proof（fail-closed）。
+    写侧（:func:`sign_experiment`）必须把实验那一趟的退出码原样递进来；跑崩的那一条
+    不是穷举论证，拒信会点名 exit_code 的值。
     """
     problems = exhaustion_problems(method=method, observations=observations,
                                    certificate=certificate, search_bound=search_bound,
                                    code_path=code_path, result=result,
+                                   exit_code=exit_code,
                                    evidence_kind=evidence_kind)
     obs = _as_mapping(observations)
     cert = _as_mapping(certificate)
@@ -667,17 +726,19 @@ def sign_experiment(*, method: Any,
                     code_hash: Any = "",
                     certificate: Mapping[str, Any] | None = None,
                     search_bound: Mapping[str, Any] | None = None,
-                    experiment_id: Any = "") -> dict[str, Any]:
+                    experiment_id: Any = "",
+                    exit_code: Any = None) -> dict[str, Any]:
     """写侧：把签名与（可能的）proof 升档算成"这一行该怎么登记"。
 
     返回 `{}` 表示"这一档不归本模块管"（`formal`：证据由检查器说，调用方原样登记）。
     否则返回 `{"evidence_kind", "observations"}`：
 
-    - `evidence_kind`：穷尽证据齐备、结论是 `supports`、且 ②③ 的落盘读数也在
-      （`exhaustionreport.landing_problems` 空清单）⇒ `proof`；否则保留推导侧给的等级
-      （典型是 `cross_check`）。业主 2026-10-23 晚：「E 没给 ②③ ⇒ B 不许把这条登记成
-      proof（只能『有数值实验支持』）」—— 所以落盘核查这一关在签名这一刻就问，
-      不留到 B 那一侧才发现。
+    - `evidence_kind`：穷尽证据齐备、这一趟真的跑完了（`exit_code == 0`）、结论是
+      `supports`、且 ②③ 的落盘读数也在（`exhaustionreport.landing_problems` 空清单）
+      ⇒ `proof`；否则保留推导侧给的等级（典型是 `cross_check`）。业主 2026-10-23 晚：
+      「E 没给 ②③ ⇒ B 不许把这条登记成 proof（只能『有数值实验支持』）」—— 所以落盘核查
+      这一关在签名这一刻就问，不留到 B 那一侧才发现。跑崩（`exit_code` 非 0 / `None`）
+      或结论 `inconclusive` 的那一条同样在这一刻被拒，拒信在 `problems` 里点名是哪一格。
     - `observations`：在既有读数之上加一格 :data:`SIGNATURE_KEY` —— 签名主体、
       穷举论证的作者、证明理由、证明栏原文（2026-11-08 起只有 ③）、脚本哈希、
       以及"缺什么"。签名落在这里而不是新加一列：`observations` 是"这一次到底算了什么"
@@ -690,6 +751,9 @@ def sign_experiment(*, method: Any,
     verdict = exhaustion_verdict(method=method, observations=obs,
                                  certificate=certificate, search_bound=search_bound,
                                  code_path=code_path, result=facts.get("result"),
+                                 # 退出码是这一趟的既有事实，不是可选加料：
+                                 # 跑崩的那一条不是穷举论证（本次缺陷的裁定）。
+                                 exit_code=exit_code,
                                  # 调用方显式声称 proof 也是"想升格"的入口（D-43）：
                                  # 声称了就是想要那一档，三件套得按那一档问。
                                  evidence_kind=facts.get("evidence_kind"))

@@ -652,7 +652,7 @@ def build_experiment(
 
     sign = _NP.sign_experiment(method=method, derived=derived, code_path=code_path,
                                code_hash=code_hash, certificate=certificate,
-                               search_bound=search_bound, experiment_id=experiment_id)
+                               search_bound=search_bound, experiment_id=experiment_id, exit_code=exit_code)
     evidence_kind = str(sign.get("evidence_kind")
                         or derived.get("evidence_kind") or "cross_check")
     observations = (dict(sign["observations"]) if "observations" in sign
