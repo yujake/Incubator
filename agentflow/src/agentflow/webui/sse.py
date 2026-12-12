@@ -515,7 +515,7 @@ def attach(*, publish: Any = None) -> dict[str, Any]:
     | `append` | `sessions.append` 写成功之后 | `state`（payload=全量快照） |
     | `question` | `userio.ask_user` 真的落了一条新问题之后 | `question` |
     | `answered` | `userio.answer_question` 写成功之后 | `answered` |
-    | `stop` | `stopctl` 的开关真的变了（created/upgraded/cleared） | `stop` |
+    | `stop` | `stopctl` 的开关真的变了（created/upgraded/scoped/cleared） | `stop` |
 
     `publish` 可注入（缺省 = `default_broadcaster().publish`）：判据用一个记账函数
     替掉它，就能断言"发了几条、哪几条"，而不必起一条流。

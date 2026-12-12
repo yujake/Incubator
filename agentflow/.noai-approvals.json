@@ -1,6 +1,6 @@
 {
   "ledger_version": 1,
-  "generated_at": "2026-12-11T23:48:21+08:00",
+  "generated_at": "2026-12-12T19:07:33+08:00",
   "entries": [
     {
       "path": ".noai-approvals.json",
@@ -97,10 +97,10 @@
       "path": "src/agentflow/agent_loop.py",
       "glob": "src/agentflow/agent_loop.py",
       "category": "auth-audit",
-      "sha256": "ce69f55bda91f18ccc1713c3b0a03a74ef4af6efdc1bc77f58a938cc8116afee",
+      "sha256": "e84202997ba38883843fe0d3983dbc90fe17850fc986c8b127d7be9ea88ae928",
       "authored": "unknown",
       "authored_basis": "inferred",
-      "change_note": "（未提供变更说明：内容 hash 从 12bddbbb65ed 变为 ce69f55bda91，改动内容需人补 —— 登记只记 hash，不假装知道改了什么）",
+      "change_note": "A：停机作用面落盘（多支并列）——读侧改按 stop_hits 判清单里每一支；业主已批准修产品缺陷（1/2）",
       "changed_this_session": null,
       "reviewers": [],
       "audits": [],

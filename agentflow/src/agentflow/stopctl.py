@@ -53,6 +53,19 @@ PID_DIR_NAME = "runs"
 DEFAULT_REASON = "user"
 #: 墓碑的文件名（`<工作区>/runs/` 下）：删掉开关之后留下"停过"这件事。
 STOP_CLOSED_NAME = "stop-closed.jsonl"
+#: 开关负载里的作用面清单键：一份开关可以同时管多支（多支并列）。
+#:
+#: 为什么不是"一个文件一支"：开关文件是"谁在什么时候为什么叫停"的唯一审计面，
+#: 拆成 N 份就要读侧自己聚合 N 个文件，而那 N 份互相矛盾的形态没有任何判据能拦
+#: （同一时刻两把开关、一支被撤另一支还在）。清单落在同一份负载里，读侧仍只有一个
+#: 读口（`read_stop` + `stop_scope`），"多支"是这份负载里的一个字段而不是第二套读法。
+SCOPES_KEY = "root_task_ids"
+#: 每一支的落盘留痕（谁按的 / 何时 / 为什么 / 是不是强停）—— 按 scope 幂等。
+#:
+#: 为什么留痕要逐支记：顶层那几格（`reason` / `by` / `at`）说的是第一支那一次的请求；
+#: 第二支的请求若只写进清单、不写留痕，"第二个停"就只剩一个编号 —— 事后读不出它是
+#: 谁在什么时候按的、按的是什么理由。
+SCOPE_LOG_KEY = "scope_log"
 
 
 def stop_path(root: str | Path, explicit: str | Path | None = None) -> Path:
@@ -70,14 +83,15 @@ def stop_path(root: str | Path, explicit: str | Path | None = None) -> Path:
 # 1. 缺省 `None` ⇒ 既有行为逐字节不变；
 # 2. 监听器是旁路：它坏掉不许把停机路径带坏（接住异常并记进 `stop_hook_problem()`，
 #    不是静默吞掉 —— 三态纪律：不许把"没查成"折成"没发生"）；
-# 3. 只有开关真的变了才通知 —— `created`（新写）与 `upgraded`（升级成强制）算变，
+# 3. 只有开关真的变了才通知 —— `created`（新写）、`upgraded`（升级成强制）与
+#    `scoped`（同一个开关上多并列了一支作用面）算变，
 #    `existing`（盘上已有一把、这次什么都没改）与"没开关可撤"不算。
 #    理由与 `request_stop_detail` 把"结局"单独返回是同一条：把"喊了一声但什么都没变"
 #    也报成变化，读的人就分不出"谁真的叫停过"。
 #
 #: 停机开关变化后的监听器：`(root, action, payload) -> None`；
-#: `action` 是 `"created"` / `"upgraded"` / `"cleared"` 三档，`payload` 是开关里那份内容
-#: （`cleared` 时是那次撤掉之前读到的那一份，读不到就是 `{}`）。
+#: `action` 是 `"created"` / `"upgraded"` / `"scoped"` / `"cleared"` 四档，`payload` 是
+#: 开关里那份内容（`cleared` 时是那次撤掉之前读到的那一份，读不到就是 `{}`）。
 _STOP_HOOK: "Callable[[Any, str, Mapping[str, Any]], None] | None" = None
 #: 上一次监听器抛出的问题（空串 = 没出过问题）。
 _STOP_HOOK_PROBLEM: str = ""
@@ -111,75 +125,245 @@ def _notify_stop(root: str | Path, action: str,
         _STOP_HOOK_PROBLEM = ""
 
 
+def _write_stop_payload(path: Path, payload: Mapping[str, Any]) -> None:
+    """把一份开关负载原子地写回盘上（换行固定 `\\n`，与既有写点逐字同形）。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(dict(payload), ensure_ascii=False, indent=2, default=str) + "\n",
+                    encoding="utf-8", newline="\n")
+
+
+def _scope_log_entries(state: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    """开关负载 → 作用面留痕（每一支一条，按落盘顺序、按编号去重）。
+
+    老负载（只有 `root_task_id` 一格、没有 `scope_log`）补成一条：顶层那几个格
+    （`reason` / `by` / `at` / `force`）本来就是那一次的留痕，不另造读数。
+    读不懂的键一律跳过（不让一个坏格把整份作用面读空）。
+    """
+    if not isinstance(state, Mapping):
+        return []
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    raw = state.get(SCOPE_LOG_KEY)
+    if isinstance(raw, (list, tuple)):
+        for item in raw:
+            if not isinstance(item, Mapping):
+                continue
+            rid = str(item.get("root_task_id") or "")
+            if not rid or rid in seen:
+                continue
+            seen.add(rid)
+            out.append({"root_task_id": rid,
+                        "reason": str(item.get("reason") or state.get("reason")
+                                      or DEFAULT_REASON),
+                        "by": str(item.get("by") or state.get("by") or "user"),
+                        "at": str(item.get("at") or state.get("at") or ""),
+                        "force": bool(item.get("force", state.get("force")))})
+    ids = state.get(SCOPES_KEY)
+    if not isinstance(ids, (list, tuple)):
+        one = str(state.get("root_task_id") or "")
+        ids = [one] if one else []
+    for value in ids:
+        rid = str(value or "")
+        if not rid or rid in seen:
+            continue
+        seen.add(rid)
+        out.append({"root_task_id": rid,
+                    "reason": str(state.get("reason") or DEFAULT_REASON),
+                    "by": str(state.get("by") or "user"),
+                    "at": str(state.get("at") or ""),
+                    "force": bool(state.get("force"))})
+    return out
+
+
+def stop_scopes(state: Mapping[str, Any] | None) -> list[str]:
+    """这把开关管哪几支（有序、去重）；空表 = 全工作区（或负载读不懂）。
+
+    读侧的唯一入口：`stop_scope` 与 `stop_hits` 都从这里取清单，调用方不许自己
+    去摸 `root_task_ids` / `scope_log` 的键（摸出第二套读法，就是下一次漂移的现场）。
+    老负载只有 `root_task_id` 一格 ⇒ 清单就是那一支，行为与改前逐字相同。
+    """
+    if not isinstance(state, Mapping) or "unreadable" in state:
+        return []
+    return [str(e["root_task_id"]) for e in _scope_log_entries(state)]
+
+
 def request_stop_detail(root: str | Path, *, reason: str = DEFAULT_REASON, by: str = "user",
                         force: bool = False, sid: str | None = None,
                         explicit: str | Path | None = None,
                         root_task_id: str = "") -> tuple[dict[str, Any], str]:
     """写下停机开关，并回答"这把开关是谁的"。
 
-    返回 `(负载, 结局)`，结局三态：
+    返回 `(负载, 结局)`，结局四态：
 
     - `"created"` —— 这次调用新写了开关（调用方可以清）；
     - `"upgraded"` —— 盘上已有一把别人写的开关，这次只追加了 `force` 升级（不许清）；
+    - `"scoped"` —— 盘上已有一把别的支的开关，这次把这一支并列写进作用面
+      （不许清；这不是"什么都没改"：新的那一支从这一刻起也在作用面里）；
     - `"existing"` —— 盘上已有的开关原样返回（这次什么都没改，不许清）。
 
     为什么要把"结局"与"负载"分开返回（而不是塞进负载）：负载是写进开关文件的内容，
     它是"谁在什么时候为什么叫停"的审计面；把调用方的结局塞进去会让下一次读它的人
     把"上一次是谁写的"与"这一次是谁在问"混起来。驱动器按这个结局决定要不要清：
-    只有 `created` 才清（`3`/`4` 一律不动别人的痕迹）。
+    只有 `created` 才清（`upgraded` / `scoped` / `existing` 一律不动别人的痕迹）。
 
     ## `root_task_id`：这把开关管哪一支
 
     缺省（空串）= 全工作区（老行为逐字不变）；给了台账里的一个实例号 ⇒ 只对
     那一支（它自己 + 它的子孙）生效 —— 于是"停 D 那一支"不必停掉整个工作区。
 
-    只在给了的时候写这一格（与 S6-a 的 `from_task_id` 同一条纪律：恒为空的键会让
-    "谁都没写"与"特意写了空"在记录上长得一样）。已有开关在场时先到先得
-    （与 `reason` 同一口径）：升级只加 `force`，不改作用面 —— 否则"后来的人"能悄悄
-    把一把子树开关变成全工作区开关。
+    ## 多支并列（2026-12-12 修：第二个停不许被静默吞掉）
+
+    改前这里对已存在的开关一律 `existing`（先到先得）：15:21:27 落了 `t-000003`
+    那一次之后，16:30 再停 `t-000659` 时开关一个字节都没变 —— 盘上只剩
+    "只管 t-000003 那一支"，而任务行 detail 写着"因只停 t-000659 那一支而终止"，
+    两处读数互相矛盾（D3 自己的 notes 反复写"这把开关只管 t-000003 那一支，
+    我不在那一支里"，而它那一行正是被 `t-000659` 那次 dispose 收的）。
+
+    现在作用面是并列的：同一份负载里 `root_task_ids` 是清单、`scope_log` 是每一支的
+    落盘留痕。同一支再请求 ⇒ 幂等（`existing`，不新增一条留痕）；不同的支 ⇒ 追加
+    （`scoped`）。全工作区开关仍在场时不许被后来的请求窄化成某一支（作用面只许变宽，
+    不许变窄）：`force` 仍可以升级，别的什么都不改。
     """
     path = stop_path(root, explicit)
+    want = str(root_task_id or "")
     existing = read_stop(root, explicit=explicit)
-    if existing is not None:
-        # 幂等：理由取第一次那份。但 `force` 可以升级：
-        # 先有人说了"优雅停"、随后用户要求"直接杀掉"，那次强制必须生效 ——
-        # 否则"我现在就要它停"会被一个更早的软请求挡掉。升级只在 false→true 一个方向，
-        # 并把"什么时候升级的"写进负载（可复核）。
-        if force and not bool(existing.get("force")) and "unreadable" not in existing:
+    if existing is not None and "unreadable" not in existing:
+        if force and not bool(existing.get("force")):
             upgraded = dict(existing)
             upgraded.update({"force": True, "escalated_at": _now_iso(),
                              "escalated_by": str(by or "user")})
-            path.write_text(json.dumps(upgraded, ensure_ascii=False, indent=2, default=str) + "\n",
-                            encoding="utf-8", newline="\n")
+            entries = _scope_log_entries(existing)
+            for entry in entries:
+                if not want or entry["root_task_id"] == want:
+                    entry["force"] = True
+            if entries:
+                upgraded[SCOPE_LOG_KEY] = entries
+            _write_stop_payload(path, upgraded)
             _notify_stop(root, "upgraded", upgraded)
             return upgraded, "upgraded"
+        scopes = stop_scopes(existing)
+        if want and scopes and want not in scopes:
+            added = dict(existing)
+            entries = _scope_log_entries(existing)
+            entries.append({"root_task_id": want,
+                            "reason": str(reason or DEFAULT_REASON),
+                            "by": str(by or "user"), "force": bool(force),
+                            "at": _now_iso()})
+            added[SCOPE_LOG_KEY] = entries
+            added[SCOPES_KEY] = scopes + [want]
+            added["root_task_id"] = scopes[0]
+            _write_stop_payload(path, added)
+            _notify_stop(root, "scoped", added)
+            return added, "scoped"
         return existing, "existing"
-    payload = {"reason": str(reason or DEFAULT_REASON), "by": str(by or "user"),
-               "force": bool(force), "at": _now_iso(), "sid": str(sid or ""),
-               "path": str(path)}
-    if str(root_task_id or ""):
-        payload["root_task_id"] = str(root_task_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n",
-                    encoding="utf-8", newline="\n")
+    payload: dict[str, Any] = {"reason": str(reason or DEFAULT_REASON),
+                               "by": str(by or "user"),
+                               "force": bool(force), "at": _now_iso(),
+                               "sid": str(sid or ""), "path": str(path)}
+    if want:
+        payload["root_task_id"] = want
+        payload[SCOPES_KEY] = [want]
+        payload[SCOPE_LOG_KEY] = [{"root_task_id": want,
+                                   "reason": payload["reason"],
+                                   "by": payload["by"], "force": bool(force),
+                                   "at": payload["at"]}]
+    _write_stop_payload(path, payload)
     _notify_stop(root, "created", payload)
     return payload, "created"
 
 
 def stop_scope(state: Mapping[str, Any] | None) -> dict[str, Any]:
-    """这把开关的作用面：`{"checked","scope","root_task_id","reason"}`。
+    """这把开关的作用面：`{"checked","scope","root_task_id","root_task_ids","reason"}`。
 
     - `scope="all"`：全工作区（老行为；缺省那一档）；
-    - `scope="subtree"`：只管 `root_task_id` 那一支（S4）；
+    - `scope="subtree"`：只管 `root_task_ids` 里那几支（多支并列）；
     - `checked=False`：读不成（`state` 不是 Mapping）⇒ 判不了，不许折成"全工作区"
       （那会把一把子树开关变成全停）。
+
+    `root_task_id` 仍给第一支：只认单支的老读侧（与历史记录）照旧读得懂；
+    判"这一支管不管我"请用 :func:`stop_hits`（它对清单里每一支都判一次），
+    别拿 `root_task_id` 当唯一作用面 —— 那会把第二支静默漏掉。
     """
     if not isinstance(state, Mapping):
         return {"checked": False, "scope": "", "root_task_id": "",
-                "reason": "没有开关负载 ⇒ 作用面判不了"}
-    rid = str(state.get("root_task_id") or "")
-    return {"checked": True, "scope": "subtree" if rid else "all", "root_task_id": rid,
+                "root_task_ids": [], "reason": "没有开关负载 ⇒ 作用面判不了"}
+    ids = stop_scopes(state)
+    return {"checked": True, "scope": "subtree" if ids else "all",
+            "root_task_id": ids[0] if ids else "", "root_task_ids": ids,
             "reason": ""}
+
+
+def stop_hits(state: Mapping[str, Any] | None, *, task_id: str,
+              inside: "Callable[[str, str], Mapping[str, Any]] | None" = None
+              ) -> dict[str, Any]:
+    """这把开关管不管 `task_id`（多支作用面的唯一读侧判据）。
+
+    返回 `{checked, applies, decided, scopes, matched, why}`：
+
+    | 字段 | 含义 |
+    |---|---|
+    | `checked` | 作用面读成了没有（负载读不懂 / 没负载 ⇒ False） |
+    | `applies` | 这一支在不在作用面里（全工作区开关恒 True） |
+    | `decided` | 这条结论是"判出来的"还是"判不了"（判不了 ≠ 不适用） |
+    | `scopes` | 作用面清单（空表 = 全工作区） |
+    | `matched` | 命中的那一支（`applies=True` 且是子树开关时） |
+
+    多支的判法：清单里任一支把 `task_id` 判成"在里面"⇒ 停；每一支都判成"不在里面"
+    ⇒ 不停（`decided=True`，这是"查过了、不适用"）；出现"判不了"且没有命中 ⇒
+    不停但 `decided=False`（不许把"没查成"折成"不适用"，也不许折成"适用"）。
+
+    为什么单起一条判据、而不让每个调用方各写一遍循环：`agent_loop` 的步首判据与
+    `dispatch_stop_reading` 的派活前判据是同一件事的两个入口，各写一遍时
+    "只判了第一支"不会有任何东西变红 —— 而它正是第二支被静默漏掉的形态。
+    """
+    out: dict[str, Any] = {"checked": False, "applies": False, "decided": False,
+                           "scopes": [], "matched": "", "why": ""}
+    scope = stop_scope(state)
+    if not scope.get("checked"):
+        out["why"] = f"作用面判不了（{scope.get('reason')}）⇒ 不停（判不了 ≠ 适用）"
+        return out
+    ids = [str(x) for x in (scope.get("root_task_ids") or [])]
+    out["checked"] = True
+    out["scopes"] = ids
+    if not ids:
+        out.update(applies=True, decided=True,
+                   why="停机开关在（全工作区）⇒ 谁都停")
+        return out
+    me = str(task_id or "")
+    if not me:
+        out["why"] = ("这是一把只管某一支的开关，而这一层没有自己的台账号 ⇒ "
+                      "判不了我在不在里面（判不了 ≠ 适用）")
+        return out
+    if not callable(inside):
+        out["why"] = ("这是一把只管某一支的开关，但这一层没有「我这一支在不在里面」"
+                      "的判据 ⇒ 不停（判不了 ≠ 适用）")
+        return out
+    problems: list[str] = []
+    decided = True
+    for rid in ids:
+        try:
+            got = dict(inside(rid, me) or {})
+        except Exception as exc:  # noqa: BLE001 —— 判不成不是"在里面"，也不是"不在"
+            problems.append(f"判 {me} 在不在 {rid} 那一支里时出错"
+                            f"（{type(exc).__name__}: {exc}）")
+            decided = False
+            continue
+        if not got.get("checked"):
+            problems.append(f"判不了 {me} 在不在 {rid} 那一支里（{got.get('reason')}）")
+            decided = False
+            continue
+        if got.get("inside"):
+            out.update(applies=True, decided=True, matched=rid,
+                       why=f"停机开关在（只管 {rid} 那一支，我在里面）")
+            return out
+    out["decided"] = decided
+    if problems:
+        out["why"] = ("；".join(problems) + " ⇒ 不停（判不了 ≠ 适用）"
+                      if not decided else "；".join(problems))
+    else:
+        out["why"] = (f"这把开关只管 {'、'.join(ids)} 那一支，{me} 不在那一支里 ⇒ 不停"
+                      "（子树开关不许变成全停）")
+    return out
 
 
 def _closure_reading(root: str | Path) -> dict[str, Any]:
@@ -263,42 +447,31 @@ def dispatch_stop_reading(root: str | Path, *, parent_task_id: str = "",
         out.update(state="unknown_scope",
                    why=f"开关作用面判不了（{scope.get('reason')}）⇒ 不停（判不了 ≠ 适用）")
         return out
-    root_task_id = str(scope.get("root_task_id") or "")
     if scope.get("scope") != "subtree":
         out.update(state="applies", stopped=True,
                    why=(f"停机开关在（{out['reason'] or 'stop_file'}，全工作区）⇒ "
                         "不派新活"))
         return out
+    ids = [str(x) for x in (scope.get("root_task_ids") or [])]
     me = str(parent_task_id or "")
     if not me:
         out.update(state="other_branch",
-                   why=(f"这是一把只管 {root_task_id} 那一支的开关，派活方是树根（没有父任务）"
-                        "⇒ 不在那一支里，不停（子树开关不许变成全停）"))
+                   why=(f"这是一把只管 {'、'.join(ids)} 那一支的开关，派活方是树根"
+                        "（没有父任务）⇒ 不在那一支里，不停（子树开关不许变成全停）"))
         return out
-    if not callable(inside):
+    hits = stop_hits(state, task_id=me, inside=inside)
+    if hits.get("applies"):
+        matched = str(hits.get("matched") or "")
+        out.update(state="applies", stopped=True,
+                   why=(f"停机开关在（{out['reason'] or 'stop_file'}，只管 {matched} "
+                        f"那一支，我在里面）⇒ 不派新活"))
+        return out
+    if not hits.get("checked") or not hits.get("decided"):
         out.update(state="unknown_scope",
-                   why=(f"这是一把只管 {root_task_id} 那一支的开关，但这一层没有"
-                        "「我这一支在不在里面」的判据 ⇒ 不停（判不了 ≠ 适用）"))
+                   why=f"{hits.get('why') or '这一支在不在作用面里判不了'} ⇒ 不停（判不了 ≠ 适用）")
         return out
-    try:
-        got = dict(inside(root_task_id, me) or {})
-    except Exception as exc:  # noqa: BLE001 —— 判不成不是"在里面"
-        out.update(state="unknown_scope",
-                   why=(f"判 {me} 在不在 {root_task_id} 那一支里时出错"
-                        f"（{type(exc).__name__}: {exc}）⇒ 不停（判不了 ≠ 适用）"))
-        return out
-    if not got.get("checked"):
-        out.update(state="unknown_scope",
-                   why=(f"判不了 {me} 在不在 {root_task_id} 那一支里"
-                        f"（{got.get('reason')}）⇒ 不停（判不了 ≠ 适用）"))
-        return out
-    if not got.get("inside"):
-        out.update(state="other_branch",
-                   why=f"这把开关只管 {root_task_id} 那一支，{me} 不在那一支里 ⇒ 不停")
-        return out
-    out.update(state="applies", stopped=True,
-               why=(f"停机开关在（{out['reason'] or 'stop_file'}，只管 {root_task_id} "
-                    f"那一支，我在里面）⇒ 不派新活"))
+    out.update(state="other_branch",
+               why=str(hits.get("why") or "这一支不在这把开关的作用面里 ⇒ 不停"))
     return out
 
 
@@ -543,9 +716,26 @@ def history_path(root: str | Path) -> Path:
     return Path(root) / PID_DIR_NAME / "stop-history.jsonl"
 
 
+def _append_history(root: str | Path, record: Mapping[str, Any]) -> bool:
+    """把一条消费记录追加进 `runs/stop-history.jsonl`（写不下去 ⇒ False，不抛）。
+
+    唯一写点：整份撤掉与"逐支撤"两路都要留同一形状的账，各写一份 JSON 序列化迟早
+    在缩进/`default=` 上分叉。
+    """
+    try:
+        hist = history_path(root)
+        hist.parent.mkdir(parents=True, exist_ok=True)
+        with hist.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        return False
+    return True
+
+
 def consume_stop(root: str | Path, *, sid: str | None = None, level: str = "stop_file",
                  explicit: str | Path | None = None, remove: bool = True,
-                 programs: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                 programs: Mapping[str, Any] | None = None,
+                 scope: str = "") -> dict[str, Any]:
     """消费掉这一把开关：把"谁在什么时候为什么叫停、被哪一趟用掉"记进历史，然后撤掉它。
 
     ## 为什么必须撤
@@ -611,6 +801,17 @@ def consume_stop(root: str | Path, *, sid: str | None = None, level: str = "stop
     有可读墓碑 = `closed`、文件在但读不出来 = `unknown`（不许当"没停过"）。
     墓碑只在确实删掉的那一笔写；成员只记一笔（`remove=False`）不写墓碑 —— 开关还在
     盘上，那不是"停了并已消费"。
+
+    ## `scope`（多支并列时的"只撤我这一支"）
+
+    `scope` 给了 ⇒ 只把这一支从作用面清单里撤掉：开关文件改写（其余支原样留着，
+    上下文那几格与它们的留痕一起留），历史记一笔 `consumed_scope` /
+    `scopes_remaining`，`removed=False`（盘上那份开关还在，这不是"撤不掉"）。
+    清单里只剩这一支时走老路：删文件 + 写墓碑。不给 `scope` ⇒ 整份撤掉（老行为）。
+
+    为什么必须逐支撤：多支并列之后，"读到的那一支的根把整份文件删掉"会让另一支
+    下一刻读到"没人叫停" —— 那正是 §140 的反向形态。逐支撤把撤销责任仍然留在
+    "该为这一支负责的那一个"身上。
     """
     path = stop_path(root, explicit)
     state = read_stop(root, explicit=explicit)
@@ -619,6 +820,30 @@ def consume_stop(root: str | Path, *, sid: str | None = None, level: str = "stop
         # 调用方据此知道"没有人叫停过"；要区分的那一档是"读了但读不懂"，
         # 那一支不返回 None 而是带 `unreadable` 的负载，照常被消费掉）。
         return {}
+    want = str(scope or "")
+    scopes = stop_scopes(state)
+    remaining = [s for s in scopes if s != want] if want else []
+    if want and want in scopes and remaining:
+        # ---- 只撤这一支的作用面：开关仍在盘上（其余支还要读到它）--------------
+        #
+        # 这不是"没撤成"：请求撤的那一支确实从清单里没了（`scopes_remaining` 是证据），
+        # 而文件还在是设计（别的支还没读到）。所以 `removed=False` + 单独一格
+        # `consumed_scope`，让 `consumption_outcome` 读得出这是"逐支撤"而不是"撤不掉"。
+        kept = [e for e in _scope_log_entries(state) if e["root_task_id"] != want]
+        payload = dict(state)
+        payload[SCOPES_KEY] = remaining
+        payload[SCOPE_LOG_KEY] = kept
+        payload["root_task_id"] = remaining[0]
+        _write_stop_payload(path, payload)
+        record = dict(state)
+        record.update({"consumed_at": _now_iso(), "consumed_by_sid": str(sid or ""),
+                       "level": str(level or "stop_file"),
+                       "remove_requested": bool(remove), "removed": False,
+                       "consumed_scope": want, "scopes_remaining": remaining})
+        if isinstance(programs, Mapping) and programs:
+            record["programs"] = dict(programs)
+        _append_history(root, record)
+        return record
     # ---- 先删、再记结局（B4）：`removed` 记的是"确实已删"，不是"请求删"。
     #
     # 顺序是判据的一部分：要在一行里同时给出"请求了什么"与"结局是什么"，只能先做
@@ -658,10 +883,7 @@ def consume_stop(root: str | Path, *, sid: str | None = None, level: str = "stop
         if logged.get("problem"):
             record["tombstone_problem"] = str(logged["problem"])
     try:
-        hist = history_path(root)
-        hist.parent.mkdir(parents=True, exist_ok=True)
-        with hist.open("a", encoding="utf-8", newline="\n") as fh:
-            fh.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+        _append_history(root, record)
     except OSError:
         pass                      # 历史写不下去也不许让"停下"这件事失效
     return record
@@ -762,17 +984,25 @@ def consumption_outcome(record: Mapping[str, Any]) -> dict[str, Any]:
     | `state` | 含义 | 依据 |
     |---|---|---|
     | `deleted` | 请求撤、复查盘上确实没有 | `remove_requested=true` 且 `removed=true` |
+    | `scope_consumed` | 只撤掉了清单里的一支，开关仍在盘上（其余支还要读） | `consumed_scope` 非空且 `scopes_remaining` 非空 |
     | `requested_not_deleted` | 请求撤、撤不掉 | `remove_requested=true` 且 `removed=false` |
     | `kept` | 没请求撤（成员只记一笔，开关留给别人） | `remove_requested=false` |
     | `unknown_legacy` | 老记录：只有 `removed`（请求值），没有 `remove_requested` | 旧实现先写请求值再删，`removed=true` 也可能是"没撤成" |
     | `unknown` | 记录读不懂（不是对象） | — |
 
     为什么读侧要单列最后一档：把"老记录说不准"读成"已删"就是给审计再造一次谎；
-    读成"没停过"更错（它明明停过）。
+    读成"没停过"更错（它明明停过）。`scope_consumed` 同理：它既不是"已删"（文件还在），
+    也不是"撤不掉"（该撤的那一支确实撤了）—— 折进任何一边都是假读数。
     """
     if not isinstance(record, Mapping):
         return {"state": "unknown", "deleted": False,
                 "why": "这一条记录读不懂（不是对象）⇒ 删除结局没查成"}
+    consumed_scope = str(record.get("consumed_scope") or "")
+    remaining = record.get("scopes_remaining")
+    if consumed_scope and isinstance(remaining, (list, tuple)) and remaining:
+        return {"state": "scope_consumed", "deleted": False,
+                "why": (f"只撤掉了 {consumed_scope} 这一支的作用面；开关仍在盘上"
+                        f"（还剩 {'、'.join(str(x) for x in remaining)} 要读它）")}
     if "remove_requested" not in record:
         return {"state": "unknown_legacy", "deleted": False,
                 "why": ("老记录只记了请求值（`removed`），没有删除结局 ⇒ 不许当「已删」"

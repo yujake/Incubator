@@ -15063,10 +15063,14 @@ class AgentLoop:
         |---|---|---|
         | 全工作区（没有 `root_task_id`） | 树根 | 停，读时不撤；`consume_at_end=True` ⇒ 由我收尾时撤 |
         | 全工作区 | 成员（有父） | 停，不撤（`remove=False`、`consume_at_end=False`）—— 别人还要读到它 |
-        | 子树（有 `root_task_id`） | 我就是那一支的根 | 停，并且由我撤（`remove=True`，读时即撤） |
-        | 子树 | 我在那一支里、是成员 | 停，但不撤（`remove=False`）—— 同支别的循环还要读到它 |
-        | 子树 | 我不在那一支里 | 不停（"停 D 那一支"不许停到 E 那一支） |
+        | 子树（有 `root_task_ids`） | 我就是其中一支的根 | 停，并且由我撤我那一支（`remove=True`；撤哪一支 = 我的台账号） |
+        | 子树 | 我在其中一支里、是成员 | 停，但不撤（`remove=False`）—— 同支别的循环还要读到它 |
+        | 子树 | 我不在清单里任何一支 | 不停（"停 D 那一支"不许停到 E 那一支） |
         | 子树 | 判不了（台账读不成 / 我没编号） | 不停 + 一句读数（判不了 ≠ 适用） |
+
+        多支并列（2026-12-12）：作用面是清单，判"管不管我"用 `stopctl.stop_hits`
+        （它对清单里每一支都判一次）。只拿第一支判会让第二支静默漏掉 —— 真机里
+        16:30 那一次停就是被第一支（t-000003）吃掉的。
         为什么"读时不删、收工时树根才删"：改前是"读到的第一个撤掉它"（§140 一次性信号），可并行子孙各有各的步边界 ——
         谁先读到谁撤了开关，其余人下一刻读到"没人叫停"，静默继续跑。第一次修（"只有树根撤"）只挡住一半：树根读到时即删，
         兄弟下一刻同样读不到。真机读数：第 1 趟 `s1 stop_reason='stop_file' … 开关还在=False`，第 2 趟
@@ -15075,11 +15079,14 @@ class AgentLoop:
         `consume_stop(remove=True)`。成员一律 `remove=False`、`consume_at_end=False`，只把这一笔记进
         `runs/stop-history.jsonl`（`removed=False`）。子树那一档语义一个字没动（`stop_scope="subtree"` 仍按
         `inside_subtree` 四档判）；`force` 与 `stop_file` 走同一条判据（`_user_stop_reason` 只在理由码上分岔）。
+
+        FC-27：业主已批准（"修产品缺陷"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
         """
         try:
             from . import stopctl
         except Exception:  # noqa: BLE001 —— 模块都导不进来 ⇒ 判不了
-            return {"stop": False, "remove": False, "why": "stopctl 没导进来 ⇒ 判不了"}
+            return {"stop": False, "remove": False,
+                    "why": "stopctl 没导进来 ⇒ 判不了"}
         scope = stopctl.stop_scope(state)
         if not scope.get("checked"):
             return {"stop": False, "remove": False,
@@ -15089,29 +15096,28 @@ class AgentLoop:
             # （`consume_at_end`，见 docstring 那一节与 `_consume_stop_at_teardown`）。
             return {"stop": True, "remove": False,
                     "consume_at_end": self._is_tree_root(), "why": ""}
-        root_tid = str(scope["root_task_id"])
+        ids = [str(x) for x in (scope.get("root_task_ids") or [])]
         cond = self.conductor
         mine = str(self.my_task_id or "")
         if cond is None or not mine:
             return {"stop": False, "remove": False,
                     "why": ("这一趟没有主控句柄或没有台账号 ⇒ 判不了我在不在"
-                            f"{root_tid} 那一支里（不停）")}
+                            f"{'、'.join(ids)} 那一支里（不停）")}
         look = getattr(cond, "inside_subtree", None)
         if not callable(look):
             return {"stop": False, "remove": False,
                     "why": "这个主控没有 `inside_subtree` ⇒ 判不了（不停）"}
-        try:
-            got = look(root_tid, mine)
-        except Exception as exc:  # noqa: BLE001 —— 读不成 ≠ 在里面
+        hits = stopctl.stop_hits(state, task_id=mine,
+                                 inside=lambda rid, tid: look(rid, tid))
+        if not hits.get("applies"):
             return {"stop": False, "remove": False,
-                    "why": f"判我在不在 {root_tid} 那一支里时出错（{type(exc).__name__}）⇒ 不停"}
-        if not got.get("checked"):
-            return {"stop": False, "remove": False,
-                    "why": f"判不了我在不在 {root_tid} 那一支里（{got.get('reason')}）⇒ 不停"}
-        if not got.get("inside"):
-            return {"stop": False, "remove": False,
-                    "why": f"这把开关只管 {root_tid} 那一支，我不在那一支里"}
-        return {"stop": True, "remove": mine == root_tid, "why": ""}
+                    "why": str(hits.get("why") or "这一支不在作用面里")}
+        # 逐支撤：只有"我就是命中的那一支的根"才由我撤这一支（成员不撤）。
+        # 撤的是哪一支 = 我自己（`remove=True` 只在 matched == mine 时为真），
+        # 所以调用方拿 `my_task_id` 当 `consume_stop(scope=...)` 就够，不必多一格返回键
+        # （`_stop_applies` 的键集被既有判据逐字钉着，多一格会红）。
+        matched = str(hits.get("matched") or "")
+        return {"stop": True, "remove": bool(matched and matched == mine), "why": ""}
 
     def _arm_stop_teardown(self, reason: str, *, explicit: str = "",
                            programs: Mapping[str, Any] | None = None) -> None:
@@ -15133,13 +15139,16 @@ class AgentLoop:
                                         "programs": dict(programs or {})}
 
     def _release_cancel_for_stop(self, state: Mapping[str, Any] | None, *,
-                                 why: str) -> str:
+                                 why: str, scope: str = "") -> str:
         """停机开关被消费/撤走之后，让取消 token 的同一作用面一起失效。
 
         真机读数（`temp/fmc/REPORT.md` R1）：开关 14:24:01 已被 `removed=true`
         撤走，而全局 token 永不失效 ⇒ 循环 B 读到 `exists=false` 后写下
         "No stop switch file exists. So I'm free to act." 却被 token 拒了三次。
         "开关没了、闩还在"是同一个作用面被拆成两处的后果；这里把它们接回一处。
+
+        `scope`（多支并列，2026-12-12）：只释放我撤掉的那一支。不给就退到负载里的
+        第一支 —— 多支时那可能是别人的一支，所以逐支撤的调用点必须显式给。
 
         返回一句读数（空串 = 没什么要报的 / 已经失效）。不抛：释放失败只留读数，
         不改"这一趟已经停了"这个事实。
@@ -15148,9 +15157,9 @@ class AgentLoop:
         fn = getattr(cond, "release_cancel", None)
         if not callable(fn):
             return ""
-        scope = str((state or {}).get("root_task_id") or "")
+        target = str(scope or "") or str((state or {}).get("root_task_id") or "")
         try:
-            out = fn(scope, by=self.role, why=str(why or "停机开关已消费"))
+            out = fn(target, by=self.role, why=str(why or "停机开关已消费"))
         except Exception as exc:  # noqa: BLE001 —— 释放失败只留读数
             return (f"取消信号没释放成（{type(exc).__name__}: {exc}）⇒ "
                     "开关已撤但 token 可能还挂着")
@@ -15256,15 +15265,24 @@ class AgentLoop:
                                f"{type(exc).__name__}）⇒ 这一格没查成，别把它读成「没人在跑」")}
         task_ids: set[str] | None = None
         try:
-            scope = _SC.stop_scope(state)
-            root_tid = str(scope.get("root_task_id") or "")
-            if scope.get("scope") == "subtree" and root_tid:
+            _scope = _SC.stop_scope(state)
+            cond = self.conductor
+            look = getattr(cond, "inside_subtree", None) if cond is not None else None
+            # 多支并列时只动"管我的那一支"：先问一次 `stop_hits`（与步首判据同一把尺），
+            # 命中的那一支就是我的作用面；判不了才退到负载里的第一支。
+            root_tid = str(_scope.get("root_task_id") or "")
+            if _scope.get("scope") == "subtree" and callable(look):
+                _inside = lambda rid, tid: look(rid, tid)  # noqa: E731
+                hits = _SC.stop_hits(state, task_id=str(self.my_task_id or ""),
+                                     inside=_inside)
+                if str(hits.get("matched") or ""):
+                    root_tid = str(hits["matched"])
+            if _scope.get("scope") == "subtree" and root_tid:
                 order: dict[str, Any] = {}
-                cond = self.conductor
-                look = getattr(cond, "subtree_postorder", None)
-                if callable(look):
+                post = getattr(cond, "subtree_postorder", None)
+                if callable(post):
                     try:
-                        order = dict(look(root_tid) or {})
+                        order = dict(post(root_tid) or {})
                     except Exception as exc:  # noqa: BLE001 —— 判不了那一支就退到最窄的那一档
                         order = {"checked": False, "reason": f"{type(exc).__name__}: {exc}"}
                 branch = [str(t) for t in (order.get("order") or ()) if str(t)]
@@ -15482,10 +15500,13 @@ class AgentLoop:
 
                         stopctl.consume_stop(self.session_root, sid=self.sid, level=reason,
                                              explicit=self.stop_file, remove=verdict["remove"],
-                                             programs=programs)
+                                             programs=programs,
+                                             scope=(self.my_task_id or ""
+                                                    if verdict.get("remove") else ""))
                         if verdict.get("remove"):
                             _rel = self._release_cancel_for_stop(
-                                state, why="那一支的根消费停机开关（removed=true）")
+                                state, why="那一支的根消费停机开关（removed=true）",
+                                scope=(self.my_task_id or ""))
                             if _rel:
                                 run.notes.append(_rel)
                     except Exception:  # noqa: BLE001 —— 记账失败不让"停下"这件事失效
@@ -15517,10 +15538,13 @@ class AgentLoop:
                     from . import stopctl
 
                     stopctl.consume_stop(self.session_root, sid=self.sid, level=reason,
-                                         remove=verdict["remove"], programs=programs)
+                                         remove=verdict["remove"], programs=programs,
+                                         scope=(self.my_task_id or ""
+                                                if verdict.get("remove") else ""))
                     if verdict.get("remove"):
                         _rel = self._release_cancel_for_stop(
-                            state, why="那一支的根消费停机开关（removed=true）")
+                            state, why="那一支的根消费停机开关（removed=true）",
+                            scope=(self.my_task_id or ""))
                         if _rel:
                             run.notes.append(_rel)
                 except Exception:  # noqa: BLE001 —— 记账失败不让"停下"这件事失效
