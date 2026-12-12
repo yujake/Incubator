@@ -708,12 +708,16 @@ def _instance_of_task(conductor: Any, task_id: str) -> str:
 
 
 def _is_incoming_board_item(row: Mapping[str, Any]) -> bool:
-    """这一条板项是不是**来信**（唯一判据；`unread_incoming_of` 与判据都读它）。
+    """这一条板项是不是来信（唯一判据；`unread_incoming_of` 与判据都读它）。
 
-    只认两条"别人要它办/看"的投递路（2026-11-24 全量 #21 的教训：不能只看"未读"）：
+    认三条"别人要它办/看"的投递路（2026-11-24 全量 #21 的教训：不能只看"未读"）：
 
     - `kind="message"`：一条发给它的留言；
-    - `kind="notice"` 且 `input_key` 以 `relay@` 开头：指导沿秘书链下发的链尾落点。
+    - `kind="notice"` 且 `input_key` 以 `relay@` 开头：指导沿秘书链下发的链尾落点；
+    - `kind="notice"` 且 `expects="work"`：必须递交的义务（`d-handoff@` /
+      `b-register@` / `v-resubmit@` 三族）。`expects` 是 schema 的受控两档
+      （`schema.py::ITEM_EXPECTS`），`work` 就是"要它办一件事"那一档；`ack`
+      那一档的通报（收工汇报 / relay@ / 到点通知）仍不算来信。
 
     其余（`notice@…` 的收工汇报、`clock:<timer>` 的到点通知、progress）都不算来信：
     它们要么是收件人自己产出的，要么是 HEAD 就不叫人的那一档。
@@ -722,7 +726,11 @@ def _is_incoming_board_item(row: Mapping[str, Any]) -> bool:
     if kind == "message":
         return True
     if kind == "notice":
-        return str(row.get("input_key") or "").startswith("relay@")
+        if str(row.get("input_key") or "").startswith("relay@"):
+            return True
+        # 必须递交的义务：只认受控字段 expects 的 work 那一档，不认自由文本；
+        # ack 档的通报（收工汇报 / 到点通知）仍不算来信。
+        return str(row.get("expects") or "") == "work"
     return False
 
 
