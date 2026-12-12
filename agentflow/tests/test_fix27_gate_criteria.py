@@ -316,7 +316,11 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 2026-12-11：`obligations.registration_digest` / `resubmit_digest` 被
     # `webui/readers.py::_obligation_digests` 接成生产读者（1269bf6c 的三族对账）
     # ⇒ 那两行按台账规则撤掉，236 → 234。核对面（逐条处置/理由）一格未动。
-    assert len(rows) == 234, len(rows)
+    # 2026-12-12（eefbe1d0，证据面收口）：+4（`EXHAUSTIVE_PROOF_CELLS` 声明面 ·
+    # `bucket_problems` 测试面 · `sign_streak_need` / `verification_identity_rows` 两条别名链活名字）
+    # −1（`QUOTE_STATES` 已被 `readers.py` 的 `EB.QUOTE_STATES` 接上生产读者）⇒ 234 + 4 − 1 = 237。
+    # 只改数字 pin，判据与核对面一格未动。
+    assert len(rows) == 237, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
