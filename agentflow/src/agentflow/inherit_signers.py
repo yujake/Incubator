@@ -390,7 +390,7 @@ def _sealed_files_of_sign(path: Path, source: str
                            at_why="旧继承台账没有记继承时刻（这一趟只补签者格，不编时间）")
     if not cells:
         return "", [], 0, ""
-    return (json.dumps(got, ensure_ascii=False, indent=2, sort_keys=False) + "\n",
+    return (json.dumps(got, ensure_ascii=False, indent=2, sort_keys=False, default=str) + "\n",
             [{"cell": one, "to": source_label(source)} for one in cells], len(cells), "")
 
 
@@ -533,7 +533,7 @@ def repair_workspace_signers(root: Any, *, apply: bool = False) -> dict[str, Any
                 "files": originals}
     _write_bytes(root_p / snapshot_rel,
                  (json.dumps(snapshot, ensure_ascii=False, indent=2,
-                             sort_keys=False) + "\n").encode("utf-8"))
+                             sort_keys=False, default=str) + "\n").encode("utf-8"))
     out["snapshot"] = snapshot_rel
     failed: list[str] = []
     for rel, data in sorted(staged.items()):
