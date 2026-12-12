@@ -2,7 +2,7 @@
  * 本机读数（`draft/74 §3.5` 逐行落）。
  *
  * 输入：`api.getMachine()` → `MachineView`（B 线的 `readers.machine_face`：
- * `toolchain.toolchain_report()` 的键 + 设置三段）。SSE：`state`。
+ * `toolchain.toolchain_report()` 的键 + 设置四段）。SSE：`state`。
  *
  * 三态纪律在这页上有三条硬要求：
  *

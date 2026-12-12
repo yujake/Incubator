@@ -6335,7 +6335,7 @@ def _formal_role_reading() -> dict[str, Any]:
 
 
 def machine_face(root: str | Path = "", *, env: Mapping[str, str] | None = None) -> dict[str, Any]:
-    """`GET /api/machine` 的读模型：`toolchain_report()` 的键 + 设置三段。
+    """`GET /api/machine` 的读模型：`toolchain_report()` 的键 + 设置四段。
 
     `toolchain.toolchain_report` 的顶层键逐字保留（`model` / `provers` / `lean_ready` /
     `lean_path` / `lean_version` / `mathlib` / `can_do_formal`），另加 `settings`
@@ -10865,7 +10865,7 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                      "secretary: Record<string, string> }"),
       ("raw_keys", "string[]"))),
     ("MachineView",
-     "machine_face() —— toolchain.toolchain_report() 的键 + 设置三段",
+     "machine_face() —— toolchain.toolchain_report() 的键 + 设置四段",
      (("tri", "Tri"), ("reason", "string"), ("model", "Record<string, unknown>"),
       ("provers", "Record<string, unknown>"),
       # 开关（`toolchain.lean_enabled`）：与 `lean_ready`（机器上有

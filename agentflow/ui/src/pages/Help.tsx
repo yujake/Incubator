@@ -372,7 +372,7 @@ const PAGES: PageRow[] = [
   {
     page: "本机（/machine）",
     reads: "GET /api/machine · /api/actions",
-    answers: "工具链（含 Lean 开关）、模型接线、设置三段、设置窗口、网页操作历史，"
+    answers: "工具链（含 Lean 开关）、模型接线、设置四段（含锁埋点开关）、设置窗口、网页操作历史，"
       + "以及默认收起的「开发者 / 诊断」折叠区（库表档案：退役 / 未启用）—— 这一页也能改设置、翻开关",
   },
   {

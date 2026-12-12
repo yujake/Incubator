@@ -564,9 +564,9 @@ def _pending_places(_raw: str) -> int:
 
 
 def _settings_parts(_raw: str) -> int:
-    """「设置三段」的三段：`Machine.tsx` 里 `part: "…"` 的不同取值。"""
+    """「设置四段」的四段：`Machine.tsx` 里 `part: "…"` 的不同取值（2026-12-12 加了 `lock`）。"""
     got = set(re.findall(r'part: "(\w+)"', MACHINE.read_text(encoding="utf-8")))
-    assert got, "Machine.tsx 里读不出 part 那三段了"
+    assert got, "Machine.tsx 里读不出 part 那四段了"
     return len(got)
 
 
@@ -658,7 +658,10 @@ CLAIMS: tuple[Claim, ...] = (
           _verdict_words),
     Claim("「有」/「没有」/「没查成」这几种", "在飞面 answer 的档（stopctl + live_face）",
           _live_answer_tiers, expected=3),
-    Claim("模型接线、设置三段", "Machine.tsx 里 part 三种（toolchain/model/workspace）",
+    # 2026-12-12（锁埋点开关上屏）：`Machine.tsx` 的表从三段变四段（多了 `lock`，
+    # 那是「记不记锁的取 / 放」那一格）⇒ 页面那句同笔改成「设置四段」，判据本体
+    # （页面写的数 == `part:` 的现算数）一个字都没动。
+    Claim("模型接线、设置四段", "Machine.tsx 里 part 四种（toolchain/model/workspace/lock）",
           _settings_parts),
     Claim("unreadable / not_applicable 两档的计数栏是 null",
           "三态里计数栏为 null 的那两档", _tri_null_tiers),

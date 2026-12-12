@@ -387,7 +387,7 @@ GET /compliance   （脚本形态，不带 Accept: text/html） -> 404  text/htm
 | 项 | 内容 |
 |---|---|
 | URL | `http://127.0.0.1:8893/machine` |
-| 它回答什么 | 这台机器能做哪些事（Lean / Mathlib / 证明检查器）；模型 key 配没配；设置三段；这一页也能改设置、翻 Lean 开关 |
+| 它回答什么 | 这台机器能做哪些事（Lean / Mathlib / 证明检查器）；模型 key 配没配；设置四段；这一页也能改设置、翻 Lean 开关 |
 | 读哪条端点 | `GET /api/machine`；网页操作历史走 `GET /api/actions` |
 | 关键读数 | `lean_ready` / `lean_enabled` / `lean_version` · `mathlib.detected` / `mathlib.graph_import_measured` · `can_do_formal` / `formal_mode` · `provers.available` · `settings_tri` · `serving.switch_how` |
 
