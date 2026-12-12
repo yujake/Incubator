@@ -186,9 +186,13 @@ def mark_duplicate(root: str | Path, store: Any, *, mark: str = "", keep: str = 
         out["problems"].append(f"快照没落成 ⇒ 这一趟不写盘（{exc}）")
         return out
     out["snapshot"], out["snapshot_sha256"] = snapshot, before_sha
-    from . import secretary as SEC   # 惰性：只有这一族要秘书的白名单写口
+    # 惰性：只有这一族要秘书的白名单写口。
+    # 2026-12-12：构造点走 `for_role_wired` 而不是裸的 `Secretary(...)` —— 后者不传
+    # `seam=`，这一名秘书的命题判断面就是一条死链（`test_secretary_adjudication_is_wired`
+    # 的装配护栏第 5 条点名过这一处；真机 sylow5 的死链正是这个形态）。
+    from .secretary import for_role_wired as _for_role_wired
     try:
-        sec = SEC.Secretary("B", root=workspace, store=store)
+        sec = _for_role_wired("B", root=workspace, store=store)
     except Exception as exc:  # noqa: BLE001 —— 装配不上要说出口
         out["problems"].append(f"秘书装配不上（{type(exc).__name__}: {exc}）⇒ 这一趟不写盘")
         return out
