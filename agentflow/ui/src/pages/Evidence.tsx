@@ -103,6 +103,7 @@ import {
 } from "../statementLedger";
 import type { LedgerField } from "../statementLedger";
 import type {
+  EvidenceBucketView,
   EvidenceColumnView,
   EvidenceView,
   ExperimentRow,
@@ -478,14 +479,20 @@ function quoteCell(r: StatementRow) {
   );
 }
 
-/** 引文回验的五档计数（读不到的那一档一律算"未查"）＋ 不是「逐字 / 语义」通过的那些行。
+/** 引文五档计数（这一页的行）＋ 不是「逐字 / 语义」通过的那些行。
  *
  * 两件事本来各扫一遍（`quoteTally` 一趟 + `filter` 一趟，每行各算一次
  * `quoteStateOf`）。合到一趟里：`quoteStateOf` 每行只算一次，`notClean` 的
- * 行序仍是 `relations` 的行序，五个计数仍是那五档各自的条数 —— 读数一个都不变。
+ * 行序仍是 `relations` 的行序。
+ *
+ * 2026-12-12（业主：「149+0+0+1+0 = 150，而正文说 158 条关系」）：词表外的状态
+ * 不再写进 `tally[state]` 这个"第六个没人印的键"—— 它进 `other` 并计数，页面对它
+ * 印「其它 N」。这一份是**这一页**的兜底读数（后端 `buckets` 才是全表口径）；
+ * 旧后端没有 `buckets` 时，它至少不会把未知档静默吞掉。
  */
 function quoteScan(rows: RelationRow[]): {
   tally: Record<string, number>;
+  other: number;
   notClean: RelationRow[];
 } {
   const tally: Record<string, number> = {
@@ -495,16 +502,50 @@ function quoteScan(rows: RelationRow[]): {
     unchecked: 0,
     no_evidence: 0,
   };
+  let other = 0;
   const notClean: RelationRow[] = [];
   for (const r of rows) {
     const state = quoteStateOf(r);
-    tally[state] = (tally[state] ?? 0) + 1;
+    if (Object.prototype.hasOwnProperty.call(tally, state)) {
+      tally[state] = (tally[state] ?? 0) + 1;
+    } else {
+      other += 1;
+    }
     if (state !== "verbatim" && state !== "semantic") {
       notClean.push(r);
     }
   }
-  return { tally, notClean };
+  return { tally, other, notClean };
 }
+
+/** 引文五档的展示口径：后端 `buckets`（全表）优先，没有才退回这一页的扫描。
+ *
+ * 为什么优先后端：摘要档只给 20 行，而五档要说清整栏 150 行各落哪一档。只看
+ * `ev.relations` 会把"这一页的 20 行"印成"全表的 150 行"（业主 2026-12-12：
+ * 「没完整显示」）。
+ *
+ * `sum` 与 `total` 不等 = 这一栏的读数不自洽（有行没落进任何档，或有一档被漏印）。
+ * 页面不许只印五个档就完事：那正是「8 条差」看不见的地方。
+ */
+function quoteCounts(
+  bucket: EvidenceBucketView | undefined,
+  scan: { tally: Record<string, number>; other: number; total: number },
+): {
+  counts: Record<string, number>;
+  other: number;
+  blank: number;
+  total: number;
+  sum: number;
+  whole: boolean;
+} {
+  const counts = bucket === undefined ? scan.tally : bucket.counts;
+  const other = bucket === undefined ? scan.other : bucket.other;
+  const blank = bucket === undefined ? 0 : bucket.blank;
+  const total = bucket === undefined ? scan.total : bucket.rows;
+  const sum = Object.values(counts).reduce((n, one) => n + one, 0) + other + blank;
+  return { counts, other, blank, total, sum, whole: bucket !== undefined };
+}
+
 
 /** 命题台账的列定义表：列 id 与顺序由 `statementLedger.ledgerColumns()` 给。
  *
@@ -660,7 +701,7 @@ export function Evidence() {
   const live = useLive();
   // 十一栏各一条请求（`?table=<栏>`）：骨架先出，哪一栏先回来哪一栏先上屏。
   // `live.version` 只用来提示「盘上变了」，不触发取数（策略在 `evidenceColumns.ts`）。
-  const { ev, flags, loaded, pages, reload, loadMore, refreshing, stale, changes } =
+  const { ev, flags, loaded, pages, buckets, reload, loadMore, refreshing, stale, changes } =
     useEvidenceColumns(
       full,
       live.version,
@@ -669,14 +710,31 @@ export function Evidence() {
     );
 
   // 五档计数与「不是逐字 / 语义通过」的那批行由同一趟扫出来（每行只算一次引文状态）。
-  const { tally, notClean } = quoteScan(ev.relations);
+  // 五档**数字**优先读后端 `buckets`（全表口径）；这一页的扫描只为下面的行表与旧后端兜底。
+  const quote = quoteScan(ev.relations);
+  const quotes = quoteCounts(buckets.relations, {
+    tally: quote.tally,
+    other: quote.other,
+    total: ev.relations.length,
+  });
+  const quoteSubtitle = isUnreadable(ev.relations_tri)
+    ? "未读出（不是 0 条）"
+    : `${quotes.whole ? "全表" : "本页"} ${quotes.total} 条：` +
+      `逐字 ${quotes.counts.verbatim ?? 0} · 语义 ${quotes.counts.semantic ?? 0} · ` +
+      `不一致 ${quotes.counts.mismatch ?? 0} · 未查 ${quotes.counts.unchecked ?? 0} · ` +
+      `没有可复核的区间 ${quotes.counts.no_evidence ?? 0}` +
+      (quotes.other > 0 ? ` · 其它 ${quotes.other}` : "") +
+      (quotes.blank > 0 ? ` · 空 ${quotes.blank}` : "") +
+      (quotes.sum !== quotes.total
+        ? ` · 合计 ${quotes.sum} ≠ ${quotes.total}（读数不自洽）`
+        : "");
   // 哪些栏被首屏摘要切过（按真实总行数与数组长度比，不按 `rows_mode` 猜）。
   const cutColumns: string[] = [
     ["命题", ev.statements.length, totalOf(ev, "statements", ev.statements.length)],
     ["猜想", ev.conjectures.length, totalOf(ev, "conjectures", ev.conjectures.length)],
     ["实验", ev.experiments.length, totalOf(ev, "experiments", ev.experiments.length)],
     ["稿件", ev.documents.length, totalOf(ev, "documents", ev.documents.length)],
-    ["审校", ev.review_findings.length, totalOf(ev, "review_findings", ev.review_findings.length)],
+    ["H 审校", ev.review_findings.length, totalOf(ev, "review_findings", ev.review_findings.length)],
     ["关系", ev.relations.length, totalOf(ev, "relations", ev.relations.length)],
     ["验证", ev.verifications.length, totalOf(ev, "verifications", ev.verifications.length)],
     ["秘书", ev.secretary.length, totalOf(ev, "secretary", ev.secretary.length)],
@@ -948,13 +1006,23 @@ export function Evidence() {
       </ColumnShell>
 
       <ColumnShell
-        title="审校发现"
+        title="H 审校发现（review_findings 表）"
         subtitle={`${countLine(ev, "review_findings", "条", false)}`}
         keyName="review_findings"
         tri={ev.review_findings_tri}
         state={flags.review_findings}
       >
         <ColumnPaging columnKey="review_findings" full={full} page={pages.review_findings} shown={ev.review_findings.length} onLoadMore={loadMore} />
+        {/* 2026-12-12（业主：盘上有 findings 而这里 0，是不是读错表）：这一栏只读
+            H 落库的 `review_findings` 表；V 的证明级审阅报告是另一本账
+            （`verifications/reviews/v-review-*.md` + `index.jsonl`，逐份记 findings），
+            两者不合并计数。把名字写进卡片，读的人才不会把「H 这栏 0 行」读成
+            「盘上没有审校发现」。 */}
+        <div class="readings tri-reason">
+          H 落库的审校发现（`review_findings` 表）。V 的证明级审阅报告是另一本账
+          （`verifications/reviews/` 下的 v-review 报告，逐份记 findings）—— 两本账
+          不合并计数；要读 V 的审阅见「证明级」那一栏。
+        </div>
         {isUnreadable(ev.review_findings_tri) ? (
           <span class="empty">这一栏没查成（不是"0 条"）。</span>
         ) : ev.review_findings_tri === "not_applicable" ? (
@@ -962,7 +1030,7 @@ export function Evidence() {
         ) : (
           <PagedTable
             rows={ev.review_findings}
-            empty="0 条审校发现（读到了，里面是空的）。"
+            empty="0 条 H 审校发现（`review_findings` 读到了，里面是空的；V 的审阅报告不在这本账里）。"
             columns={[
               { key: "finding_id", title: "发现号" },
               { key: "round", title: "轮次" },
@@ -1022,7 +1090,22 @@ export function Evidence() {
               { key: "title", title: "标题", render: (r) => cell(r.title) },
               { key: "status_word", title: "状态", render: (r) => statusCell(r) },
               { key: "review_rounds", title: "审校轮次" },
-              { key: "review_verdict", title: "审校结论", render: (r) => cell(r.review_verdict) },
+              {
+                // 2026-12-12（业主：审校结论「unknown」是没查还是查了没有）：
+                // 三档分开印 —— 轮次 0 = 还没审过（not_applicable）、审过而盘上没记
+                // 结论 = 没读到结论（unreadable + 原因）、有结论 = 盘上那个词。
+                // 不拿空串硬印成「unknown」。
+                key: "review_verdict_word",
+                title: "审校结论",
+                render: (r) =>
+                  r.review_verdict_tri === "computed" ? (
+                    cell(r.review_verdict_word)
+                  ) : (
+                    <span class="tri-reason" title={r.review_verdict_reason || "这一格对它不成立"}>
+                      {r.review_verdict_word}
+                    </span>
+                  ),
+              },
               { key: "revision", title: "修订号" },
               { key: "updated_at", title: "最后改于", render: (r) => cell(r.updated_at) },
             ]}
@@ -1032,7 +1115,7 @@ export function Evidence() {
 
       <ColumnShell
         title="引文回验（relations 的五档 quote_state）"
-        subtitle={`逐字 ${tally.verbatim} · 语义 ${tally.semantic} · 不一致 ${tally.mismatch} · 未查 ${tally.unchecked} · 没有可复核的区间 ${tally.no_evidence}`}
+        subtitle={quoteSubtitle}
         keyName="relations"
         tri={ev.relations_tri}
         state={flags.relations}
@@ -1045,17 +1128,20 @@ export function Evidence() {
         ) : (
           <>
             <div class="readings">
-              <span class="mono">{ev.relations.length}</span> 条关系；不是「逐字 / 语义」通过的那些
-              须连同理由阅读。五档里「没有可复核的区间」与「未查」是不同的事：前者说通过了、
-              却指不出核的是哪一段（欠一次重核），后者是还没人查（欠一次回验）。
+              <span class="mono">{quotes.total}</span> 条关系
+              {ev.relations.length < quotes.total ? `（本页 ${ev.relations.length} 行）` : ""}；
+              五档计数是<span class="mono">{quotes.whole ? "全表" : "本页"}</span>口径，
+              不是「逐字 / 语义」通过的那些须连同理由阅读。五档里「没有可复核的区间」与
+              「未查」是不同的事：前者说通过了、却指不出核的是哪一段（欠一次重核），
+              后者是还没人查（欠一次回验）。词表外的状态进「其它」档，不静默丢。
             </div>
-            {notClean.length === 0 ? (
+            {quote.notClean.length === 0 ? (
               <span class="empty">
-                没有不是「逐字 / 语义」通过的引文。
+                本页没有不是「逐字 / 语义」通过的引文。
               </span>
             ) : (
               <PagedTable
-                rows={notClean}
+                rows={quote.notClean}
                 empty="没有不是「逐字 / 语义」通过的引文。"
                 columns={[
                   { key: "relation_id", title: "关系号" },

@@ -120,13 +120,13 @@ cli_tools_role_v       = 30
 cli_tools_role_l       = 32
 cli_tools_role_m       = 41
 webui_modules           = 14   # `(Get-ChildItem src/agentflow/webui -Filter '*.py').Count`（2026-11-21 追平：11 → 12，多的是 WEBFIX2 的 `sse_external.py`）（2026-11-25：SETTINGS-RAW 新增 `settingsraw.py`，12 → 13）
-webui_routes            = 39   # `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import routes as r;print(len(r.ROUTES))"`（2026-11-21 23:49 按现盘追平：38 → 39，`writes.py` 又加了一条 POST 写端点；当日早先 35 → 38 是同批只读面/写面各一条）
-webui_routes_get        = 28   # 同上，按 `x[0] == 'GET'` 计数（2026-11-21：27 → 28）
+webui_routes            = 40   # `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import routes as r;print(len(r.ROUTES))"`（2026-11-21 23:49 按现盘追平：38 → 39，`writes.py` 又加了一条 POST 写端点；当日早先 35 → 38 是同批只读面/写面各一条）
+webui_routes_get        = 29   # 同上，按 `x[0] == 'GET'` 计数（2026-11-21：27 → 28）
 webui_routes_post       = 11   # 同上，按 `x[0] == 'POST'` 计数（2026-11-21：8 → 10 → 11）
 webui_routes_reader     = 19   # `len(r.READER_ROUTES)`（同上那条复跑命令的第四个数；只读面子表，2026-11-21：18 → 19，多的是 `/api/actions`）
 webui_routes_writer     = 12   # `len(r.WRITE_ROUTES)`（同上那条复跑命令的第五个数；写面子表，2026-11-21：9 → 11 → 12）
 webui_event_kinds       = 6    # `python -c "...from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`
-webui_test_files        = 69   # `(Get-ChildItem tests -Filter 'test_webui*.py').Count`（2026-12-02 pending-items 路加 `test_webui_delivery_risk.py` ⇒ 60；2026-11-25 18:0x 按工作树复跑 59；BATCH3 路按现盘现数写定。再往前 2026-11-23 03:32 复跑 56；A-3-EXEC 同日 03:1x 按现盘追平 54 → 56；再往前 2026-11-21 23:58 是 53 → 54，52 → 53 是 2026-11-20 收口第三批之后，45 → 52 是同日 WEBCLEAN 收口之后，36 → 45 是 2026-11-19，35 → 36 是 2026-11-14 的 +test_webui_cli_landing_alignment.py）。**这一格是活读数**：`tests/test_release_all.py` 的 `webui_readings()` 现算盘上条数、`live_reading_problems()` 逐键比对，写死旧值必红；`tests/` 按业主裁定不入 git（`.gitignore` 忽略、索引清空）⇒ 它跟的是**工作树**，不是索引 —— 2026-11-21 那句"刻意不抬"的旧口径（把它当"入库交付物口径"钉死）已作废，别再照它写
+webui_test_files        = 70   # `(Get-ChildItem tests -Filter 'test_webui*.py').Count`（2026-12-02 pending-items 路加 `test_webui_delivery_risk.py` ⇒ 60；2026-11-25 18:0x 按工作树复跑 59；BATCH3 路按现盘现数写定。再往前 2026-11-23 03:32 复跑 56；A-3-EXEC 同日 03:1x 按现盘追平 54 → 56；再往前 2026-11-21 23:58 是 53 → 54，52 → 53 是 2026-11-20 收口第三批之后，45 → 52 是同日 WEBCLEAN 收口之后，36 → 45 是 2026-11-19，35 → 36 是 2026-11-14 的 +test_webui_cli_landing_alignment.py）。**这一格是活读数**：`tests/test_release_all.py` 的 `webui_readings()` 现算盘上条数、`live_reading_problems()` 逐键比对，写死旧值必红；`tests/` 按业主裁定不入 git（`.gitignore` 忽略、索引清空）⇒ 它跟的是**工作树**，不是索引 —— 2026-11-21 那句"刻意不抬"的旧口径（把它当"入库交付物口径"钉死）已作废，别再照它写
 LIVE-READINGS:END
 ```
 
@@ -399,13 +399,13 @@ LIVE-READINGS:END
     `routes.py` / `server.py` / `state.py` / `writes.py` / `readers.py` / `sse.py` / `sse_external.py` /
     `audit.py` / `cacheface.py` / `facecache.py`）；
     复跑 `(Get-ChildItem src/agentflow/webui -Filter '*.py').Count`，键 `webui_modules`；
-  - 端点清单的唯一来源是 `webui/routes.py` 的 `ROUTES`：**39 条**（GET **28** / POST **11**；
+  - 端点清单的唯一来源是 `webui/routes.py` 的 `ROUTES`：**40 条**（GET **29** / POST **11**；
     按读写二分 `READER_ROUTES` **19** / `WRITE_ROUTES` **12**，余 **8** 条是 A 线自有端点与外壳/静态：
     `/`、`/index.html`、`/run/{sid}`、`/static/{file...}`、`/api/run-index`、`/api/run-digest`、
     `/api/errors`、`/api/errors/categories` —— 这 8 条读的是 A 线自己的页面 / 静态 / 派生读数，
     不属于 B 线只读面）。2026-11-21 23:49 实测，复跑
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import routes as r;print(len(r.ROUTES),sum(1 for x in r.ROUTES if str(x[0]).upper()=='GET'),sum(1 for x in r.ROUTES if str(x[0]).upper()=='POST'),len(r.READER_ROUTES),len(r.WRITE_ROUTES))"`
-    ⇒ `39 28 11 19 12`；键 `webui_routes` / `webui_routes_get` / `webui_routes_post` /
+    ⇒ `40 29 11 19 12`；键 `webui_routes` / `webui_routes_get` / `webui_routes_post` /
     `webui_routes_reader` / `webui_routes_writer`；
   - **写端点清单不写死在这份文档里**：唯一名单是 `webui/writes.py` 的 `ROUTES`（现 12 条：
     POST 11 条 + GET 1 条 `/api/cache`；其中 `/api/` 下的 POST 是 10 条，`/answer` 是 1 条）。复跑
@@ -419,7 +419,7 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.crMaHJug.js`（306718 B）+ `static/assets/index.Br5-DUfW.css`（34785 B）；
+    `static/assets/index.i5ck-JaF.js`（308271 B）+ `static/assets/index.Br5-DUfW.css`（34785 B）；
     （2026-12-11 20:5x 证据表重建：命题台账五个位折成一列「五位」（逐位 `data-bit-*` 与悬停
     全称保留）、派生等级与非平凡度并进一格、正文单行省略 + 悬停全文、窄屏横向滚；
     同一棵工作树上还带着 20:3x 设置窗口那次：初值改为当前生效值、每格加「来源 + 可否改」小字；
@@ -469,7 +469,7 @@ LIVE-READINGS:END
   - 另外两条形态被单独钉住：**静态路由与目录穿越**（`GET /static/<file>` 只服务
     `web/static/` 之下的文件，穿越一律 404、**不回落 `index.html`**）、
     **`/api/*` 未知路径不许吐 HTML**（给 API 客户端一段 HTML 比 404 更坏）；
-  - 判据文件共 **69** 个（`test_webui*.py`）；复跑
+  - 判据文件共 **70** 个（`test_webui*.py`）；复跑
     `(Get-ChildItem tests -Filter 'test_webui*.py').Count`，键 `webui_test_files`
     （2026-12-02 16:2x 按现盘复跑实测：60（pending-items 路加 `test_webui_delivery_risk.py`；2026-11-25 18:0x 是 59（BATCH3 路按工作树现数写定；再往前
     2026-11-23 03:32 是 56，2026-11-21 23:58 是 54（53 → 54；再往前 53 是 2026-11-20

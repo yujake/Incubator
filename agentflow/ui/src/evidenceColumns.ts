@@ -44,7 +44,12 @@
  */
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
-import type { EvidenceColumnView, EvidenceView, Tri } from "./types";
+import type {
+  EvidenceBucketView,
+  EvidenceColumnView,
+  EvidenceView,
+  Tri,
+} from "./types";
 
 // ============================================================== 分栏与骨架
 // 2026-12-11（真机 `my-research-2` 的「证据面 未读出」）：改前这一页只发一条
@@ -281,6 +286,14 @@ export interface ColumnsState {
   loaded: number;
   /** 每一栏的分页读数（已取到哪一位、一共多少行、还有没有下一页）。 */
   pages: ColumnPages;
+  /**
+   * 每一栏的分档计数（后端 `EvidenceColumnView.buckets`，全表口径）。
+   *
+   * 为什么要单独一份而不是并进 `ev`：`ev` 的行是**这一页**的行，而分档是**整栏**的
+   * 计数 —— 摘要档只给 20 行时，五档要说清 150 行各落哪一档。两者混在一份对象里，
+   * 下一个读的人很容易又把"这一页的计数"当成"整栏的计数"。
+   */
+  buckets: Partial<Record<ColumnKey, EvidenceBucketView>>;
   /** 正在取新读数：旧读数仍在上屏，页面挂「更新中」角标。 */
   refreshing: boolean;
   /** 上次取数之后 live 帧来过（盘上可能变了，但页面没有自动重取）。 */
@@ -311,6 +324,7 @@ export function useEvidenceColumns(
   const [ev, setEv] = useState<EvidenceView>(() => emptyEvidence(full));
   const [flags, setFlags] = useState<ColumnFlags>(allPending);
   const [pages, setPages] = useState<ColumnPages>(emptyPages);
+  const [buckets, setBuckets] = useState<Partial<Record<ColumnKey, EvidenceBucketView>>>({});
   const [tick, setTick] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [stale, setStale] = useState(false);
@@ -402,6 +416,9 @@ export function useEvidenceColumns(
         .then((got) => {
           setEv((prev) => mergeColumn(prev, got));
           setPages((prev) => ({ ...prev, [key]: pageOf(got, got.rows.length) }));
+          // 分档计数是全表的（与这一页几行无关）；没读到（`null`）就清成 undefined，
+          // 不拿上一次的旧五档顶这一次没查成的那一栏。
+          setBuckets((prev) => ({ ...prev, [key]: got.buckets ?? undefined }));
           // 第一页就读不出来（`unreadable` 带着原因）：把原因交给这一栏的卡片，
           // 页面因此说得出"为什么"，而不是只印一枚「未读出」+「0 条」。
           const problem = got.tri === "unreadable"
@@ -446,6 +463,7 @@ export function useEvidenceColumns(
         }
         setEv((prev) => mergeColumn(prev, got));
         setPages((prev) => ({ ...prev, [key]: pageOf(got, got.rows.length) }));
+        setBuckets((prev) => ({ ...prev, [key]: got.buckets ?? undefined }));
       })
       .catch((exc: unknown) => {
         setPages((prev) => ({
@@ -459,5 +477,5 @@ export function useEvidenceColumns(
     setTick((n) => n + 1);
   }, []);
   const loaded = COLUMN_KEYS.filter((key) => !flags[key].pending).length;
-  return { ev, flags, loaded, pages, refreshing, stale, changes, reload, loadMore };
+  return { ev, flags, loaded, pages, buckets, refreshing, stale, changes, reload, loadMore };
 }
