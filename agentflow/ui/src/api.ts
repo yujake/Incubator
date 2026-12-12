@@ -48,6 +48,10 @@ import type {
  */
 export const ENDPOINTS = {
   state: "/api/state",
+  // 存活探针（常量应答，不读盘）：后端 `serve web` 绑完端口后用它自证
+  // "端口能应答"，不再拿最重的 `/api/state` 当存活判据。页面不调它 ——
+  // 它登记在这里是为了和其余端点在 `ROUTES` 里一一对齐（A 条判据）。
+  ping: "/api/ping",
   runIndex: "/api/run-index",
   // 裁定「甲」：趟次档案 —— 从事件流现算，不读也不落
   // `index/run-index.json`。与 runIndex 是两格并排的独立读数。

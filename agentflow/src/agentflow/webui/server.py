@@ -56,7 +56,8 @@ Q1 说"其余未知路径吐 index.html"，而既有判据
 口令档不能"开关一开，服务站不住、站住了也是白屏"，所以有两条硬约束：
 
 1. 自证不带口令（E1）：`run()` 的 `_self_check` 调 `verify_serving(url, root=root)`
-   去打 `/api/state`，而口令那一格（:meth:`WebHandler._token_ok`）没有查询串就回 401
+   去打 `/api/ping`（2026-12-12 起；改前打 `/api/state`），而口令那一格
+   （:meth:`WebHandler._token_ok`）没有查询串就回 401
    ⇒ 自证 8 秒后判 `unknown`、`srv.shutdown()`、退出 1。打出去的那一行 URL
    于是是一个死地址。修法：口令是 `serve()` 挂到句柄上的同一个事实
    （`handler.token`），`verify_serving(..., token=...)` 把它带进自证请求
@@ -106,10 +107,12 @@ cookie 只多一个响应头，`_token_ok` 的口径（`secrets.compare_digest`�
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -117,7 +120,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Mapping, Sequence
-from urllib.parse import parse_qs, quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse, urlsplit
 
 from ..stop_reasons import STOP_REASONS
 from . import routes, sse
@@ -769,6 +772,24 @@ class WebHandler(BaseHTTPRequestHandler):
         self._html(200, self._inject_placeholders(self._inject_csrf(shell)))
         return True
 
+    def handle_ping(self, params: Mapping[str, str],
+                    query: Mapping[str, Sequence[str]]) -> None:
+        """`GET /api/ping`：这一趟在服务吗（常量应答，绑完自证的存活判据）。
+
+        为什么单开一条端点：自证原先打 `/api/state`，而大工作区构造一次快照真机
+        超过 5 秒 ⇒ 自证把"慢"判成"打不通"、服务自己退出 1（2026-12-12 复现两次）。
+        存活判据只该问"端口能不能应答"，不该问"最重的读数能不能在 5 秒内算完"。
+
+        本处理器不读盘：`root` 是 `serve()` 挂上来的那一格（一次 `resolve()`），
+        `pid` 是本进程号。应答体是 `{ok, root, pid}`；`verify_serving` 从 `root`
+        这一格做"答话的是不是这一趟"的判定（`mismatch` 那一档仍然分得出来）。
+        与其余 `/api/*` 一样在 `do_GET` 的口令闸门后面（`verify_serving` 带同一个
+        口令来打）。
+        """
+        del params, query
+        self._json(200, {"ok": True, "root": str(Path(self.root).resolve()),
+                         "pid": os.getpid()})
+
     def handle_run_index(self, params: Mapping[str, str],
                          query: Mapping[str, Sequence[str]]) -> None:
         """`GET /api/run-index`：趟次索引与"它与事件现算结果是否一致"的读数。
@@ -1046,8 +1067,8 @@ def port_owner(host: str, port: int, *, timeout: float = 2.0,
     - 超时 / 其它 ⇒ 退回裸 bind：bind 不上就 `busy`（fail-closed，宁可不绑也不双绑），
       bind 得上就是 `free`。
 
-        返回 `{"checked","state","root","pid","reason"}`；`root` / `pid` 来自对面 `/api/state`
-    的自述（读不出就是空串 / 0，不代表"没有占位者"）。
+        返回 `{"checked","state","root","pid","reason"}`；`root` 来自对面 `/api/ping`
+    的常量自述（`pid` 那一格本函数不填，读不出就是 0，不代表"没有占位者"）。
 
     `token` 是这一趟的口令：口令档下自述那一趟必须带它，否则 401 会让一个真正在
     服务的自己人被读成 `unknown`（E1 的同一处口径；这里缺了那一条，`--port N` 的
@@ -1089,17 +1110,20 @@ def port_owner(host: str, port: int, *, timeout: float = 2.0,
                 out["state"] = "free"
                 return out
         # 连上了不等于"在服务网页"：TIME_WAIT 里也连得上（真机 8788 全是 TimeWait、
-        # 零个 listener，`Get-NetTCPConnection` 可核）。所以再用一次 `/api/state` 自述：
-        # 真答得上来才判 busy，否则回 unknown（让真正的 bind + 起服务后的自证去决定）。
+        # 零个 listener，`Get-NetTCPConnection` 可核）。所以再用一次廉价探针自述
+        # （`/api/ping` 的常量应答）：真答得上来才判 busy，否则回 unknown（让真正的
+        # bind + 起服务后的自证去决定）。`slow` 也算 busy —— 连上了就是有人在听。
         got = verify_serving(f"http://{host}:{int(port)}/", root="", token=token)
-        if isinstance(got, dict) and str(got.get("state") or "") in ("ok", "mismatch"):
-            # "ok" = 在服务就是我们要的那个工作区；"mismatch" = 在服务、但根不是我们 ——
-            # 两种都算"有人在服务这个端口"，只有 "unknown"（答不上来）才判不了。
+        if isinstance(got, dict) and str(got.get("state") or "") in ("ok", "mismatch",
+                                                                    "slow"):
+            # "ok" = 在服务就是我们要的那个工作区；"mismatch" = 在服务、但根不是我们；
+            # "slow" = 连上了但答得慢。三种都算"有人在服务这个端口"，只有 "unknown"
+            # （真连不上 / 没查成）才判不了。
             out["state"] = "busy"
             out["root"] = str(got.get("root") or "")
             return out
         out["state"] = "unknown"
-        out["reason"] = ("连得上但 /api/state 没有正答 ⇒ 判不了（"
+        out["reason"] = ("连得上但 /api/ping 没有正答 ⇒ 判不了（"
                          + str((got or {}).get("state") if isinstance(got, dict) else got)
                          + "），交给起服务之后的自证")
         return out
@@ -1108,12 +1132,156 @@ def port_owner(host: str, port: int, *, timeout: float = 2.0,
                 "reason": f"{type(exc).__name__}: {exc}"}
 
 
-def verify_serving(url: str, *, root: str | Path, timeout: float = 5.0,
-                   token: str = "") -> dict:
-    """绑完自证：这一趟的端口真是自己在服务吗（三态，`ok` 才放行）。
+# ====================================================================== 绑完自证
+#: 绑完自证打的那条存活端点：常量应答，零盘上读取（处理器见
+#: `WebHandler.handle_ping`）。为什么不是 `/api/state`：那条端点的代价随工作区
+#: 变大 —— 真机大工作区构造一次快照超过 5 秒，于是自证把"慢"判成"打不通"、
+#: 服务自己退出 1（2026-12-12 复现两次）。存活判据只问"端口能不能应答"。
+SELF_CHECK_PROBE_PATH = "/api/ping"
+#: 这一趟算"活着、可以放行"的几档。`slow` 必须在这里：连上了但慢不是打不通
+#: （2026-12-12 业主口径：不许把慢写成打不通）。
+SELF_CHECK_ALIVE_STATES = frozenset({"ok", "slow"})
+#: 自证顺带读一次的重端点：只用来记"读数面慢（N 秒）"，不参与存活判定。
+SELF_CHECK_READ_PATH = "/api/state"
+#: 常量应答超过这个秒数就记 `slow`（不改变放行结论）。
+SELF_CHECK_SLOW_SEC = 1.0
+#: 自证最多重试多久（accept 循环起来之前的那一小段）。判据可注入更小的值。
+SELF_CHECK_DEADLINE_SEC = 8.0
+#: 重读数探针的时限。超了只记"慢"（连上了），不是失败。
+SELF_CHECK_READ_TIMEOUT_SEC = 5.0
 
-    `mismatch` = 200 但 root 不是这一趟 ⇒ 端口上答话的是别人（"绑上了却空转、
-    真正答话的是旧服务"的形态）；`unknown` = 连不上/不通 ⇒ 没查成，不许折成 ok。
+
+def _probe_json(url: str, path: str, *, timeout: float,
+                token: str = "") -> dict[str, Any]:
+    """打一次本机 HTTP，把"连接"与"读应答"两段分开计时（三态：ok / slow / unknown）。
+
+    为什么不用 `urllib.request.urlopen`：它把连接与读应答裹进同一层异常里，于是
+    "端口没人听（连接被拒/超时）"与"连上了但 N 秒没答完"分不开 —— 而那正是
+    2026-12-12 那次缺陷的形状（慢被写成打不通）。这里显式分两段：
+
+    - 连不上（被拒 / 连接超时 / 其它连接错误）⇒ `state="unknown"`, `connected=False`。
+      这一档才配叫"打不通"，`run()` 据此退出 1（行为与改前一致）；
+    - 连接成功之后读应答超时 ⇒ `state="slow"`, `connected=True`（连上了，只是慢）；
+    - 连上了但请求/读应答出了别的错 ⇒ `state="unknown"`, `connected=True`
+      （没查成：说清是哪一种，不折成"慢"也不折成"通过"）。
+
+    返回 `{state, connected, code, body, seconds, reason, url, path}`。`seconds` 从
+    建连之前量起（连接 + 读应答），是"这一次探针一共用了多久"。
+    """
+    parts = urlsplit(url)
+    scheme = (parts.scheme or "http").lower()
+    host = parts.hostname or DEFAULT_HOST
+    port = int(parts.port or (443 if scheme == "https" else 80))
+    target = path if path.startswith("/") else "/" + path
+    conn_cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    out: dict[str, Any] = {"state": "unknown", "connected": False, "code": 0,
+                           "body": b"", "seconds": 0.0, "reason": "",
+                           "url": url, "path": target}
+    started = time.perf_counter()
+    conn = conn_cls(host, port, timeout=timeout)
+    try:
+        try:
+            conn.connect()
+        except (socket.timeout, TimeoutError):
+            out["reason"] = (f"打不通 {url}：连接 {timeout:.1f} 秒没接上"
+                             "（真连不上，不是慢）")
+            return out
+        except ConnectionRefusedError as exc:
+            out["reason"] = (f"打不通 {url}：连接被拒绝（端口上没有 listener）"
+                             f"：{type(exc).__name__}")
+            return out
+        except OSError as exc:
+            out["reason"] = f"打不通 {url}：连不上（{type(exc).__name__}: {exc}）"
+            return out
+        out["connected"] = True
+        try:
+            conn.request("GET", target, headers=headers)
+            resp = conn.getresponse()
+            body = resp.read()
+        except (socket.timeout, TimeoutError):
+            out["state"] = "slow"
+            out["seconds"] = round(time.perf_counter() - started, 3)
+            out["reason"] = (f"连得上但 {target} {out['seconds']:.1f} 秒内没答完"
+                             "（慢；端口应答了）")
+            return out
+        except (http.client.HTTPException, OSError) as exc:
+            out["seconds"] = round(time.perf_counter() - started, 3)
+            out["reason"] = (f"连上了但 {target} 没查成："
+                             f"{type(exc).__name__}: {exc}")
+            return out
+        out["state"] = "ok"
+        out["code"] = int(getattr(resp, "status", 0) or 0)
+        out["body"] = body
+        out["seconds"] = round(time.perf_counter() - started, 3)
+        return out
+    finally:
+        try:
+            conn.close()
+        except OSError:
+            # 套接字已经没了；这一趟反正结束。
+            pass
+
+
+def _read_probe(url: str, *, token: str, timeout: float) -> dict[str, Any]:
+    """重读数探针（`/api/state`）：只回 `{state, seconds, code, reason, path}`。
+
+    它不参与存活判定：`/api/state` 慢只说明读数面贵，不说明端口不在服务。失败
+    （500 / 坏 JSON / 没查成）也只记进读数，绝不把自证判成失败。
+    """
+    got = _probe_json(url, SELF_CHECK_READ_PATH, timeout=timeout, token=token)
+    state = str(got.get("state") or "unknown")
+    code = int(got.get("code") or 0)
+    reason = str(got.get("reason") or "")
+    if state == "ok":
+        if code != 200:
+            state = "unknown"
+            reason = f"{SELF_CHECK_READ_PATH} 回了 {code}（不是 200）⇒ 没查成"
+        else:
+            try:
+                json.loads((got.get("body") or b"").decode("utf-8"))
+            except Exception as exc:  # noqa: BLE001 - 读数解不开 = 没查成
+                state = "unknown"
+                reason = (f"{SELF_CHECK_READ_PATH} 的应答解不成 JSON："
+                          f"{type(exc).__name__} ⇒ 没查成")
+    out = {"state": state, "seconds": round(float(got.get("seconds") or 0.0), 3),
+           "code": code, "reason": reason, "path": SELF_CHECK_READ_PATH}
+    if state != "ok" and not out["reason"]:
+        out["reason"] = f"{SELF_CHECK_READ_PATH} 没查成"
+    return out
+
+
+def self_check_passed(reading: Mapping[str, Any] | None) -> bool:
+    """这一趟的自证算不算通过（`run()` 的收场判据，只此一处）。
+
+    只问一件事：端口应答了没有。`ok`（应答快）与 `slow`（连上了但慢）都算通过；
+    `unknown`（真连不上 / 没查成）与 `mismatch`（答话的是别人）不算。
+
+    为什么 `slow` 算通过：慢是"读数面贵"，不是"服务不在" —— 把慢折成失败正是
+    2026-12-12 那次服务自杀的根因。这也解释了为什么本函数不读 `read` 那一格：
+    重读数慢到什么程度都不改变"端口在不在"这个事实。
+    """
+    if not reading:
+        return False
+    return str(reading.get("state") or "") in SELF_CHECK_ALIVE_STATES
+
+
+def verify_serving(url: str, *, root: str | Path, timeout: float = 5.0,
+                   token: str = "", read_probe: bool = False,
+                   read_timeout: float | None = None) -> dict:
+    """绑完自证：这一趟的端口真是自己在服务吗（`ok` / `slow` 放行，其余不放行）。
+
+    存活判据是 `GET /api/ping`（:data:`SELF_CHECK_PROBE_PATH`，常量应答），不是
+    `/api/state`：后者在大工作区上要 5 秒以上，拿它当"在不在"的判据会把"慢"读成
+    "打不通"（2026-12-12 真机两次）。`mismatch` = 应答 200 但 root 不是这一趟 ⇒
+    端口上答话的是别人（"绑上了却空转、真正答话的是旧服务"的形态）；`unknown` =
+    真连不上 / 没查成，不许折成 ok；`slow` = 连上了但应答慢（放行，日志写慢）。
+
+    `read_probe=True` 时顺带打一次 :data:`SELF_CHECK_READ_PATH`（`/api/state`），
+    把"读数面慢（N 秒）"记进 `slow` / `slow_endpoint` / `slow_seconds` / `read`。
+    它只影响读数，不影响 `state` 与放行结论 —— 自证要回答的是"端口在不在"，
+    不是"最重的读数能不能在 5 秒内算完"。`run()` 传 True；端口探测 / 复用判断
+    不传（它们只要一个快问快答，不必把重读数算一遍）。
 
     `token` 是这一趟的口令（缺省空 = 不要求口令，与"服务没开口令"同一档）。
     E1 的修法就是这一个参数：自证要证明的是"带口令的这一趟在服务"，所以它必须
@@ -1121,34 +1289,55 @@ def verify_serving(url: str, *, root: str | Path, timeout: float = 5.0,
     免得口令进 URL；两者在 `_token_ok` 里是同一条比对）。不带 ⇒ 口令档下恒 401
     ⇒ 自证判 `unknown`（今天那条 9.2 秒后退出 1 的路）。
     """
-    import urllib.request
-
-    want = str(Path(root).resolve())
-    out: dict[str, Any] = {"checked": True, "state": "unknown", "code": 0, "root": "",
-                           "reason": "", "url": url}
-    target = url.rstrip("/") + "/api/state"
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
-    request = urllib.request.Request(target, headers=headers)
+    want = str(Path(root).resolve()) if str(root) else ""
+    out: dict[str, Any] = {"checked": True, "state": "unknown", "code": 0,
+                           "root": "", "reason": "", "url": url,
+                           "probe": SELF_CHECK_PROBE_PATH, "seconds": 0.0,
+                           "slow": False, "slow_endpoint": "", "slow_seconds": 0.0,
+                           "read": None}
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as resp:  # noqa: S310 - 本机自检
-            out["code"] = int(getattr(resp, "status", 0) or 0)
-            body = resp.read()
-    except Exception as exc:  # noqa: BLE001
-        out["reason"] = f"打不通 {target}：{type(exc).__name__}: {exc}（没查成，不是通过）"
+        ping = _probe_json(url, SELF_CHECK_PROBE_PATH, timeout=timeout, token=token)
+    except Exception as exc:  # noqa: BLE001 - 探针自己崩了 = 没查成
+        out["reason"] = (f"自证探针没查成：{type(exc).__name__}: {exc}"
+                         "（不是通过）")
         return out
+    out["seconds"] = round(float(ping.get("seconds") or 0.0), 3)
+    if ping.get("state") == "unknown":
+        out["reason"] = str(ping.get("reason") or "打不通 / 没查成")
+        return out
+    if ping.get("state") == "slow":
+        # 连上了但常量应答都没在时限内回来：按慢放行，不折成打不通。
+        out.update(state="slow", slow=True, slow_endpoint=SELF_CHECK_PROBE_PATH,
+                   slow_seconds=out["seconds"],
+                   reason=(f"连得上但 {SELF_CHECK_PROBE_PATH} "
+                           f"{out['seconds']:.1f} 秒内没答完（慢；端口应答了）"))
+        return out
+    out["code"] = int(ping.get("code") or 0)
     if out["code"] != 200:
-        out["reason"] = f"{target} 回了 {out['code']}（不是 200）"
+        out["reason"] = f"{SELF_CHECK_PROBE_PATH} 回了 {out['code']}（不是 200）⇒ 没查成"
         return out
     try:
-        out["root"] = str((json.loads(body.decode("utf-8")) or {}).get("root") or "")
-    except Exception as exc:  # noqa: BLE001
-        out["reason"] = f"应答解不成 JSON：{type(exc).__name__}"
+        doc = json.loads((ping.get("body") or b"").decode("utf-8")) or {}
+        out["root"] = str(doc.get("root") or "")
+    except Exception as exc:  # noqa: BLE001 - 应答解不开 = 没查成
+        out["reason"] = (f"{SELF_CHECK_PROBE_PATH} 的应答解不成 JSON："
+                         f"{type(exc).__name__} ⇒ 没查成")
         return out
     if out["root"] != want:
         out.update(state="mismatch",
                    reason=f"答话的是 {out['root'] or '（空）'}，不是这一趟的 {want}")
         return out
-    out.update(state="ok", reason="端口自证通过")
+    out.update(state="ok", reason="端口自证通过（/api/ping 应答）")
+    if out["seconds"] > SELF_CHECK_SLOW_SEC:
+        out.update(slow=True, slow_endpoint=SELF_CHECK_PROBE_PATH,
+                   slow_seconds=out["seconds"])
+    if read_probe:
+        budget = (SELF_CHECK_READ_TIMEOUT_SEC if read_timeout is None
+                  else float(read_timeout))
+        out["read"] = _read_probe(url, token=token, timeout=budget)
+        if out["read"].get("state") == "slow":
+            out.update(slow=True, slow_endpoint=SELF_CHECK_READ_PATH,
+                       slow_seconds=float(out["read"].get("seconds") or 0.0))
     return out
 
 
@@ -1364,6 +1553,52 @@ def ensure_serving(root: str | Path, *, host: str = DEFAULT_HOST,
             "url": f"http://{shown}:{int(DEFAULT_PORT)}/", "why": "第一次开（没有登记）"}
 
 
+def _self_check_worker(url: str, *, root: str | Path, token: str,
+                       srv: Any, reading: dict[str, Any]) -> None:
+    """`run()` 的自证线程体：重试一次廉价探针，把读数写进 `reading`，慢/失败各打一行。
+
+    分成独立函数而不是内嵌在 `run()` 里：体量三格（`>200` 行函数）是只许降的
+    基线，`run()` 里加一段自证就会越线（实测 195 → 218）。行为与内嵌那一段逐字
+    等价：`ok` / `slow` 放行；`mismatch` / `unknown` 写失败行并 shutdown；`slow`
+    只写一行"慢"、绝不 shutdown（2026-12-12 业主口径：慢不是打不通）。
+    """
+    from .. import clock as _CLK
+
+    deadline = time.monotonic() + SELF_CHECK_DEADLINE_SEC
+    got: dict[str, Any] = {}
+    while time.monotonic() < deadline:
+        # 每一次尝试的时限不超过剩下的窗口：连接超时那一档不该把 8 秒过成 10 秒。
+        left = max(0.5, deadline - time.monotonic())
+        got = verify_serving(
+            url, root=root, token=token,
+            timeout=min(5.0, left),
+            read_probe=True,
+            read_timeout=min(SELF_CHECK_READ_TIMEOUT_SEC, left))
+        # `ok` / `slow`：端口应答了 ⇒ 通过（`slow` 只是读数面慢，不退出）。
+        # `mismatch`：端口上答话的是别人 ⇒ 重试也没用，交给下面判失败。
+        if str(got.get("state") or "") in ("ok", "slow", "mismatch"):
+            break
+        # 等一等再试：这里不许裸 `time.sleep` —— 判据 `test_clock_governs_all_timed_work`
+        # 的普查扫全树、零例外；框架里"等一会儿"只有 `clock.await_io` 一个入口，
+        # 它把 purpose / kind / where 三样记进同一本等待账。
+        _CLK.await_io(0.25, "网页绑完自证：等 accept 循环起来再打一次",
+                      kind="poll", where="webui.server._self_check_worker")
+    reading.update(got or {"state": "unknown", "reason": "自证没跑完"})
+    if not self_check_passed(reading):
+        sys.stderr.write(f"[webui] 绑完了但自证没过：{reading.get('reason')} "
+                         "⇒ 停止服务并退出 1\n")
+        sys.stderr.flush()
+        srv.shutdown()
+        return
+    if reading.get("slow"):
+        endpoint = str(reading.get("slow_endpoint") or "")
+        seconds = float(reading.get("slow_seconds") or 0.0)
+        sys.stderr.write(
+            f"[webui] 绑完自证通过，但读数慢：{endpoint} 用了 {seconds:.1f} 秒"
+            "（连得上，只是慢）⇒ 不退出，继续服务\n")
+        sys.stderr.flush()
+
+
 def run(argv: Sequence[str] | None = None) -> int:
     """命令行入口：起服务；`--json` 只打印一行 `{"url": ...}` 便于后台任务取 URL。
 
@@ -1496,30 +1731,16 @@ def run(argv: Sequence[str] | None = None) -> int:
     # ---- 绑完自证：在服务的必须是"这一趟"，不是端口上原来那个。
     # 为什么不能省：Windows 的 SO_REUSEADDR 让第二个 bind 静默成功（这次的现场），于是
     # "URL 打出来了"与"请求真的进这个进程"是两件事。打法：起服务之后从这个进程往自己
-    # 端口打一次 `/api/state`，`root` 对不上就不再假装在服务（`verify_serving` 三态）。
+    # 端口打一次廉价探针（`/api/ping` 的常量应答），`root` 对不上就不再假装在服务
+    # （`verify_serving` 三态）。自证另按 `read_probe=True` 顺带记一次 `/api/state`
+    # 的慢读数 —— 那只是读数，不参与"在不在"的判定。
     # 放进后台线程而不是挡住主线程：`serve_forever()` 必须在主线程上跑（Ctrl-C 才走得通），
     # 而自证要等 accept 循环起来才有意义。
     self_check: dict[str, Any] = {}
-
-    def _self_check() -> None:
-        from .. import clock as _CLK
-
-        deadline = time.monotonic() + 8.0
-        got: dict[str, Any] = {}
-        while time.monotonic() < deadline:
-            got = verify_serving(url, root=root, token=token)
-            if got.get("state") == "ok":
-                break
-            # 等一等再试：这里不许裸 `time.sleep` —— 判据 `test_clock_governs_all_timed_work`
-            # 的普查扫全树、零例外；框架里"等一会儿"只有 `clock.await_io` 一个入口，
-            # 它把 purpose / kind / where 三样记进同一本等待账。
-            _CLK.await_io(0.25, "网页绑完自证：等 accept 循环起来再打一次",
-                          kind="poll", where="webui.server.run._self_check")
-        self_check.update(got or {"state": "unknown", "reason": "自证没跑完"})
-        if got.get("state") != "ok":
-            sys.stderr.write(f"[webui] 绑完了但自证没过：{got.get('reason')} ⇒ 停止服务并退出 1\n")
-            sys.stderr.flush()
-            srv.shutdown()
+    # 自证的读数挂到句柄上：判据（与"事后问一句"的人）从这里读 —— `slow` /
+    # `slow_endpoint` / `slow_seconds` / `read` 这几格说清"哪条端点慢了几秒"，
+    # 而不是只剩一句"打不通"。
+    srv.self_check = self_check
 
     def _self_check_with_context() -> None:
         # 判据 `test_g8_a_program_belongs_to_the_run::test_d` 要求每一处起线程都带
@@ -1527,7 +1748,8 @@ def run(argv: Sequence[str] | None = None) -> int:
         # 判据是"扫落点"的 —— 按同一条纪律抄一份，不给它留豁免。
         from contextvars import copy_context
 
-        copy_context().run(_self_check)
+        copy_context().run(_self_check_worker, url, root=root, token=token,
+                           srv=srv, reading=self_check)
 
     threading.Thread(target=_self_check_with_context, name="webui-self-check",
                      daemon=True).start()
@@ -1550,9 +1772,9 @@ def run(argv: Sequence[str] | None = None) -> int:
         srv.shutdown()
         srv.server_close()
         sse.detach()
-    if self_check and str(self_check.get("state") or "") != "ok":
+    if self_check and not self_check_passed(self_check):
         return 1
-    # 走到这里 = 自证过了（或没跑），端口这才算数。
+    # 走到这里 = 自证过了（或没跑；`slow` 也算过），端口这才算数。
     _remember_port()
     if args.json:
         # 第二行：给"读到 URL 之后再确认一次"的调用方（第一行必须先打，launcher 要拿它）。
