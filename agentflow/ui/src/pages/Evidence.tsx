@@ -83,6 +83,7 @@ import { TriState, isUnreadable } from "../components/TriState";
 import { COLUMN_KEYS, COLUMN_PAGE_ROWS, columnTri, SUMMARY_ROWS, useEvidenceColumns }
   from "../evidenceColumns";
 import type { ColumnFlag, ColumnKey, ColumnPage, ColumnRequest } from "../evidenceColumns";
+import { signerColumn } from "../evidenceSigner";
 import { useLive } from "../live";
 import {
   bodyText,
@@ -1107,20 +1108,9 @@ export function Evidence() {
             columns={[
               { key: "verification_id", title: "验证号" },
               { key: "statement_id", title: "命题号" },
-              { key: "verifier", title: "签名者" },
-              {
-                // 审校者的归属身份 = 实例级绝对编码（`reviewer_instance_code`）；
-                // `verifier` 只是展示名。词与三档在后端（`reviewer_instance_code_word` /
-                // `_tri`），页面照印 —— 不拿签名者或 `producer_code` 顶。
-                key: "reviewer_instance_code_word",
-                title: "绝对编码（身份）",
-                render: (r) => (
-                  <IdentityCell
-                    tri={r.reviewer_instance_code_tri}
-                    word={r.reviewer_instance_code_word}
-                  />
-                ),
-              },
+              // 签名者两半并成一列：主显示实例级绝对编码，展示名进括号、演员标签
+              // 与编码出处进悬停。词与三档在后端（`webui/signercell.py`），页面照印。
+              signerColumn(),
               {
                 key: "verdict",
                 title: "结论",

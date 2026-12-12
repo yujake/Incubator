@@ -96,6 +96,7 @@ from ..conductor import (AGENT_STATE_FLYING, AGENT_STATE_LABELS, AGENT_STATE_SIL
 from ..jsonlfile import read_jsonl_state
 from . import facecache
 from . import state as _state
+from .signercell import verification_identity_rows as _verification_identity_rows
 from .. import proofregistry as _PR
 from .. import programpaths as _PP   # 程序/日志名的唯一实现（产物页照它认名字）
 
@@ -3438,6 +3439,9 @@ _EVIDENCE_COMPACT_FIELDS: dict[str, tuple[str, ...]] = {
         # 只给 `by_role` 等于把"哪个实例签的"又折回展示名（2026-12-10 口径）。
         "reviewer_instance_code", "reviewer_instance_code_tri",
         "reviewer_instance_code_word",
+        # 2026-12-12（签名者并成一列）：展示名（括号）、码的出处、整格悬停。
+        # 页面默认走 compact 档，不放行这三格就等于"合并了、字没了"。
+        "reviewer_code_name", "reviewer_code_source", "reviewer_code_title",
         "by_role", "by_role_source", "by_task_id", "by_task_id_tri",
     ),
     "secretary": (
@@ -3730,7 +3734,10 @@ def evidence_chain(root: str | Path, store: Any = None, *,
     # `_code_cell_fields` 一处。排在分页与字段档之前：切行只改"给多少行"，
     # 而这一格每一行都要在；compact 档把这三格列进了白名单。
     for _col, _field in _IDENTITY_CELL_COLUMNS.items():
-        out[_col] = _identity_cell_rows(out.get(_col) or [], _field)
+        _rows = out.get(_col) or []
+        out[_col] = (_verification_identity_rows(_rows, store)
+                     if _col == "verifications"
+                     else _identity_cell_rows(_rows, _field))
     if problems:
         out["tri"] = TRI_UNREADABLE
     elif len(absent) == len(_EVIDENCE_TABLES):
@@ -3846,7 +3853,8 @@ def _column_page_readings(root_p: Path, store: Any, key: str,
         page = _status_readings(table, page)
     field = _IDENTITY_CELL_COLUMNS.get(key)
     if field is not None:
-        page = _identity_cell_rows(page, field)
+        page = (_verification_identity_rows(page, store)
+                if key == "verifications" else _identity_cell_rows(page, field))
     return page
 
 
@@ -11306,6 +11314,10 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       # `verifier` 只是展示名。三格由读模型无条件给（老行给老行那一档的词）⇒ 必填。
       ("reviewer_instance_code", "string"),
       ("reviewer_instance_code_tri", "string"), ("reviewer_instance_code_word", "string"),
+      # 2026-12-12（签名者并成一列）：展示名（括号里那个标签）、码的出处、整格悬停。
+      # 三格由 `_verification_identity_rows` 无条件给 ⇒ 必填。
+      ("reviewer_code_name", "string"), ("reviewer_code_source", "string"),
+      ("reviewer_code_title", "string"),
       ("verdict", "string"), ("defect_step", "string"), ("quote", "string"),
       ("why", "string"), ("findings", "Record<string, unknown>[]"),
       ("unresolved_errors", "number"), ("proof_sha256", "string"),

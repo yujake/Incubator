@@ -1068,6 +1068,9 @@ export interface VerificationRow {
   reviewer_instance_code: string;
   reviewer_instance_code_tri: string;
   reviewer_instance_code_word: string;
+  reviewer_code_name: string;
+  reviewer_code_source: string;
+  reviewer_code_title: string;
   verdict: string;
   defect_step: string;
   quote: string;
