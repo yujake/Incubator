@@ -183,9 +183,17 @@ class _VoidExperiment:
                     f"exp:{eid} 已经是 status=voided（理由码 "
                     f"{row.get('void_reason_code')!r}），不重复撤")
             who = self._writer()
+            # 归属判据的四个入参必须从同一份身份读数来。改前这里漏了 `code=`：
+            # 判据键是 `owner_instance_code`（`rowscope.OWNER_CODE`），而调用方没把自己的
+            # 实例级绝对编码交进来 ⇒ `write_refusal` 走"你这一趟没有实例码"那一支，
+            # 把任何带码的行（包括自己刚写的那一行）都判成 `row_not_yours`。
+            # 真机 my-research-3 的 11 次撤销全中这一支（`temp/void-ownership/REPORT.md`）。
+            # 补上它不是放宽判据：比的一直是「行的身份码 == 调用者的身份码」，
+            # 只是从前调用者那一侧永远空着；别的实例来撤仍然 `row_not_yours`。
             refused = _RS.write_refusal(
                 "experiments", row, op="update", role=who["role"],
-                task_id=who["task_id"], instance=who["instance"])
+                task_id=who["task_id"], instance=who["instance"],
+                code=str(who.get("code") or ""))
             if refused is not None:
                 raise ExperimentError(f"受控拒（{refused[0]}）：{refused[1]}")
             row_hash = str(row.get("code_hash") or "").strip().lower()
@@ -230,12 +238,14 @@ class _VoidExperiment:
                     raise ExperimentError(
                         f"exp:{eid} 与替代行上都没有 `code_hash` ⇒ voided_code_to 没有可填的"
                         " 64 位 sha；先在盘上有一份脚本并在行上记下它的 `code_hash`")
-            _who = _RS.caller(getattr(self, "store", None))
+            # 撤销者的身份两格与上面判据同一份读数（`who`）：`caller(store)` 是第二次
+            # 身份读法，它读不到码时会把 `voided_by_instance_code` 静默留空 —— 而这一笔
+            # 恰恰知道撤的人是谁（判据刚比过）。两处各读一次 = 两套口径的入口。
             trail = void_trail_for(row=row, reason_code=code, why=why_text,
                                    actor=str(self.actor or ""), at=at,
                                    code_hash_to=code_to,
-                                   actor_code=str(_who.get("code") or ""),
-                                   actor_task=str(_who.get("task_id") or ""))
+                                   actor_code=str(who.get("code") or ""),
+                                   actor_task=str(who.get("task_id") or ""))
             missing = _missing_trail(trail)
             if missing:
                 # 反真空的落点：有人把现算摘掉（或返回空）时，这里必须拒，而不是写一行
