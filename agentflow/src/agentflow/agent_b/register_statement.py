@@ -1665,7 +1665,7 @@ class _LandingRollback:
             path = Path(self.root) / "runs" / "landing-rollbacks.jsonl"
             path.parent.mkdir(parents=True, exist_ok=True)
             row = {"at": reading.get("at") or S.now_iso(), "role": self.role,
-                   "task_id": self.task_id, "instance_code": self.instance_code,
+                   "task_id": self.landing_task_id, "instance_code": self.instance_code,
                    "rel": self.rel, "reason": str(reading.get("reason") or self.why),
                    "ok": bool(reading.get("ok")),
                    "file_restored": bool(reading.get("file_restored")),
