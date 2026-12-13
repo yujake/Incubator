@@ -9010,6 +9010,64 @@ class AgentLoop:
         run.cut_off_children = list(out["written"])
         return out
 
+    def _settle_items_at_exit(self, *, run: "AgentLoop.LoopRun") -> None:
+        """退场：把这一趟留下的写权占用释放掉（D2 治本，2026-12-13）。
+
+        为什么必须在退场这一处：占用登记 `runs/manuscript-claims.json` 的键是
+        实例级绝对编码，而"这一趟结束了"只有退场这一刻说得准 —— 收工门、收工对账、
+        自动收尾都不在每个出口上经过，只有这里在每个 `break` 之后都经过。
+
+        三态纪律：读不到实例码 ⇒ 不释放（不拿台账号兜底），但 `run.notes` 里要
+        看得见"这一格没查成"；释放失败 ⇒ 同样如实写，不许把"没释放"折成"没有占用"。
+
+        返回读数挂在会话事件 `agent_items` 的 `claims` 那一格（append-only，供
+        事后复算"这一趟放开了哪些稿"）。
+        """
+        out: dict[str, Any] = {"checked": False, "released": [], "count": 0,
+                               "rows": [], "why": "", "audit_problem": ""}
+        if self.store is None or self.conductor is None:
+            out["why"] = ("没有 store / conductor ⇒ 释放写权占用这一格没查成"
+                          "（不是「没有占用」）")
+            run.notes.append(f"退场释放写权占用没查成：{out['why']}")
+            return
+        try:
+            from . import identity as _ID
+            from . import manuscriptids as _MID
+
+            ident = _ID.absolute_identity(self.store, self.role,
+                                          task_id=str(self.my_task_id or ""))
+            code = str(ident.get("instance_code") or "")
+            if not code:
+                out["why"] = (str(ident.get("why") or "")
+                              or "这一趟没有实例级绝对编码 ⇒ 不知道释放谁的占用")
+                run.notes.append(f"退场释放写权占用没查成：{out['why']}")
+                return
+            out = dict(_MID.release_claims_for(
+                getattr(self.store, "root", ""), instance_code=code,
+                task_id=str(self.my_task_id or ""), role=str(self.role),
+                store=self.store, by=f"task_exit:{self.role}",
+                reason=(f"{self.role} {self.my_task_id} 收尾：写权占用随任务结束释放")))
+        except Exception as exc:  # noqa: BLE001 —— 释放失败不许带走退场
+            out.update(checked=False, why=f"{type(exc).__name__}: {exc}")
+            run.notes.append(f"退场释放写权占用抛了：{out['why']}")
+            return
+        if out.get("count"):
+            run.notes.append(
+                f"退场释放写权占用：{out['count']} 条"
+                f"（{'、'.join(str(x) for x in out.get('released') or [])}）")
+        elif not out.get("checked"):
+            run.notes.append(f"退场释放写权占用没查成：{out.get('why') or '没给原因'}")
+        if out.get("audit_problem"):
+            run.notes.append(f"退场释放的审计台账没写成：{out['audit_problem']}")
+        try:
+            SS.append(self.session_root, {
+                "kind": "agent_items", "role": self.role,
+                "task_id": str(self.my_task_id or ""), "step": -1,
+                "claims": dict(out), "why": "exit", "checked": bool(out.get("checked")),
+            }, sid=self.sid)
+        except Exception:  # noqa: BLE001 —— 事件写不成不改变已释放的登记
+            pass
+
     def _settle_children_at_exit(self, *, run: "AgentLoop.LoopRun") -> None:
         """退场：还挂着的孩子最多再等 `child_exit_drain_sec` 秒，然后如实留痕。
 
@@ -14390,6 +14448,13 @@ class AgentLoop:
         # 别的出口（预算/叫停/协议连击/上行/等用户）。那些孩子不在这条调用栈上，
         # 会在后台跑完 —— 这一趟要给的是"我走的时候它们还没回来"，不是假装没有。
         self._settle_children_at_exit(run=run)
+        # ---- D2（2026-12-13）：写权占用随任务结束释放 ----------------------
+        #
+        # 位置只能在这里：上面每一个 `break`（收工 / 判停 / 预算 / 叫停 / 墙钟 /
+        # 上行 / 被闸拒满）都落到这一行之后，而占用登记的键是实例级绝对编码 ——
+        # "这一趟结束了"只有这一刻说得准。改前 `manuscriptids` 没有 release，
+        # 死实例的编码永久占着稿（真机 b-proof-000043 就是被一个 done 的号占住）。
+        self._settle_items_at_exit(run=run)
 
         run.spend = self.seam.spend.to_dict()
         # ---- SYSRESIDUE ③：自报花销 vs 两本实际账的核对读数（只读数，不改自报值）。
