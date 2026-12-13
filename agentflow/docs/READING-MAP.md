@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **507 个 `.py`、400,778 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,539 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **507 个 `.py`、400,787 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,539 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1503,7 +1503,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `manuscriptclaims.py` | 304 | 写权占用的释放（D2）：`release_claims_for` 与 `claim_for_write` 同一把锁、同一份 `runs/` 下的占用登记（条目留墓碑 `released_at/by/why/task_id` + 释放审计台账），`effective_holder` 把墓碑读成 `mine` / `free`，另给 `write_claim_conflicts`；从 `manuscriptids` 原样再导出，拆出只为 `gt800` 基线不抬 | 第 2 层 · 声明面（与 `manuscriptids.py` 同一份占用登记文件的两件事；判据 `tests/test_f_manuscript_ids_are_its_own_source.py`） |
-| `signcarrierrepair.py` | 348 | `repair --fix-pending-carrier` 的实现体（缺省 dry-run）：给 `verdict=成立` 而 `manuscript` 空的 pending 行按正文 sha 认唯一稿、只补这一格；多稿 / 零稿 / 无 sha 进 `unrepairable`，写前快照、写后逐行回读并落修复账 | 第 1 层 · 数据面（工作区级存量修复动作，不是模型的动作；V 没有 pending 写面，只能由运维面补 —— 与 `danglingquestionrepair.py` 那一批同族） |
+| `signcarrierrepair.py` | 349 | `repair --fix-pending-carrier` 的实现体（缺省 dry-run）：给 `verdict=成立` 而 `manuscript` 空的 pending 行按正文 sha 认唯一稿、只补这一格；多稿 / 零稿 / 无 sha 进 `unrepairable`，写前快照、写后逐行回读并落修复账 | 第 1 层 · 数据面（工作区级存量修复动作，不是模型的动作；V 没有 pending 写面，只能由运维面补 —— 与 `danglingquestionrepair.py` 那一批同族） |
 
 ### §1.17 2026-12-13 第二波治本新落的两个模块（新模块在这里有位置）
 
