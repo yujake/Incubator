@@ -659,7 +659,8 @@ def test_acceptance_page_reads_the_three_package_blocks(
         assert set(names) == set(_CL.DEFAULT_CHECKS), (
             f"页面那八格与 `closing.DEFAULT_CHECKS` 不是同一张表：{names} vs "
             f"{list(_CL.DEFAULT_CHECKS)}")
-        assert set(gates["counts"]) == {"pass", "fail", "unknown", "na"}, gates["counts"]
+        # 状态集从产品现取（2026-12-13 起了第五档 blocked_pending_fix：缺陷待修）；写死四档会让新增一档必红。
+        assert set(gates["counts"]) == set(_CL.CELL_STATUSES), gates["counts"]
         for cell in gates["cells"]:
             assert cell["source"]["path"], cell
         content = pkg["closing"]["content"]

@@ -2101,7 +2101,7 @@ export interface LedgerFacts {
   mapping_state: string;
 }
 
-/** 出处：package_face() 的 closing —— C 块（八格五态 / 机器口径 / 成本 / 时间轴 / 内容级）。 */
+/** 出处：package_face() 的 closing —— C 块（八格四态 / 机器口径 / 成本 / 时间轴 / 内容级）。 */
 export interface ClosingView {
   tri: Tri;
   reason: string;
@@ -2138,7 +2138,7 @@ export interface SignObligationRow {
   delivery_risk: string;
 }
 
-/** 出处：ClosingView.gates —— 收工门八格的五态一张表（＋ machine_pass 的两条来源）。 */
+/** 出处：ClosingView.gates —— 收工门八格的四态一张表（＋ machine_pass 的两条来源）。 */
 export interface GateTable {
   cells: GateCell[];
   counts: Record<string, number>;
@@ -2188,7 +2188,7 @@ export interface GateBlocker {
   detail: string;
 }
 
-/** 出处：GateTable.cells[] —— 一格（`pass` / `fail` / `unknown` / `na` / `blocked_pending_fix`）。 */
+/** 出处：GateTable.cells[] —— 一格（`pass` / `fail` / `unknown` / `na`）。 */
 export interface GateCell {
   name: string;
   status: string;
