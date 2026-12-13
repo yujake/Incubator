@@ -11,7 +11,7 @@
 
 角色之间没有直连通路：想叫谁干活就走 conductor.summon（受 ALLOWED_EDGES 约束）；想给谁说句话就沿秘书链逐跳转发（中间各跳不看正文）。
 
-角色数 **11**｜动作总数 **68**｜工具面合计 **487** 件（同一件工具可被多个角色拿到，故合计大于总件数）。
+角色数 **11**｜动作总数 **68**｜工具面合计 **490** 件（同一件工具可被多个角色拿到，故合计大于总件数）。
 
 ## 角色 A
 
@@ -256,6 +256,7 @@
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
 | `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
+| `manuscripts.adopt_claim` | 接手一份原主已经不干了的证明稿；只在任务确实要你继续、完善或收录它时才用 | `write_local` | `manuscript`、`why` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
 | `manuscripts.submission_reading` | 读一份证明稿的提交状态：产出方、已签、已提交、时刻与 via；未提交与没查成分开报 | `read` | （无） |
@@ -274,7 +275,7 @@
 | `table.update` | 改一行：statements 改 status/kind/quote_reason；放弃按四档给证据；refuted 只经证伪通道：证伪论证稿 + V 签 → own.refute_by_sign。 | `write_local` | `table`、`id`、`patch` |
 | `trace.children` | 看我自己直接下级此刻在做什么：状态、最近 N 步、被拒次数与类目、产出是否真落盘、最近一次交接摘要。非主控只给一层 | `read` | （无） |
 
-共 **39** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
+共 **40** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
 
 ### 主要读写的文档与细节
 
@@ -647,6 +648,7 @@
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
 | `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
+| `manuscripts.adopt_claim` | 接手一份原主已经不干了的证明稿；只在任务确实要你继续、完善或收录它时才用 | `write_local` | `manuscript`、`why` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
 | `manuscripts.submission_reading` | 读一份证明稿的提交状态：产出方、已签、已提交、时刻与 via；未提交与没查成分开报 | `read` | （无） |
@@ -667,7 +669,7 @@
 | `verify.run_experiment` | 登记一条实验记录；穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签），普通数值 `manuscripts/E/e-num-<E稿号>.md`（不需 V 签）。 | `write_local` | `claim`、`claim_key`、`script_path` |
 | `verify.void_experiment` | 撤销一行实验：只给实验行与一句为什么，五格留痕（谁 / 何时 / 64 位 sha / 理由 / 码）由框架现算；不要用 table.update 手填。 | `write_local` | `experiment_id`、`why` |
 
-共 **41** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
+共 **42** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
 
 ### 主要读写的文档与细节
 
@@ -794,6 +796,7 @@
 | `fs.search` | 在工作区文本文件里按正则搜内容，返回「文件:行号: 行内容」。 | `read` | `pattern` |
 | `fs.stat` | 查看路径的大小 / 类型 / 修改时间；文件另给 sha256（64 位十六进制整串，与脚本指纹同一把尺） | `read` | `path` |
 | `fs.write` | 写文本文件（UTF-8）；覆盖要显式 overwrite=true。证明稿 / 研究稿的拒写面按你的角色，见 path。 | `write_local` | `path`、`content` |
+| `manuscripts.adopt_claim` | 接手一份原主已经不干了的证明稿；只在任务确实要你继续、完善或收录它时才用 | `write_local` | `manuscript`、`why` |
 | `manuscripts.list` | 列最近的交接手稿（可按收件人、作者过滤）；交接前先看，别重复别人的结论 | `read` | （无） |
 | `manuscripts.read` | 按编号读一份交接手稿的全文；没有这份就如实说没有，不是空文本 | `read` | `id` |
 | `manuscripts.submission_reading` | 读一份证明稿的提交状态：产出方、已签、已提交、时刻与 via；未提交与没查成分开报 | `read` | （无） |
@@ -814,7 +817,7 @@
 | `verify.list_experiments` | 按登记顺序列出实验记录（只读）。 | `read` | （无） |
 | `verify.run_experiment` | 登记一条实验记录；穷举 `manuscripts/E/e-proof-<实验号>.md`（要 V 签），普通数值 `manuscripts/E/e-num-<E稿号>.md`（不需 V 签）。 | `write_local` | `claim`、`claim_key`、`script_path` |
 
-共 **48** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
+共 **49** 件（声明在 src/agentflow/tools/；写面按上表的 side_effect 读）。
 
 ### 主要读写的文档与细节
 
