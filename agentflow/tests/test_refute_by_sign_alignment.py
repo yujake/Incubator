@@ -130,13 +130,18 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: p376 真跑（关档 $0.058348 / 开档 $0.062813，合计 $0.121161，两趟都没触 0.10 上限；
 #: 旧值 5c23fbd8…）；② `agent_surface_snapshot.json` 的 11 条提示词只差版本行
 #: p375 → p376 + L 那 5 行（旧值 0a7644a6…）；tool 快照复跑报 same（caf96033… 未变）。
+#: 2026-12-13（p377 收口）：`b2142d88` 的 manuscripts.adopt_claim 进 B/E/F 工具行 ⇒
+#: ① `agent_surface_snapshot.json` 的 11 条提示词只差版本行 p376 → p377（旧值
+#: 7df0fb78…）；tool 快照复跑报 same、现 sha bd7bde5c…（那一笔已重冻、本表仍停在
+#: caf96033…）⇒ 这一格补钉；② `prompt_cache_warm.json` 两档按 p377 真跑（关档
+#: $0.046282 / 开档 $0.047058，合计 $0.093340，两趟都没触 0.10 上限；旧值 7ef21c8f…）。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "7ef21c8fb39e04ef6eeb3fe4baa58e27360d76890cefca543a03332db57ff067",
+        "d72f96f3f43c72e4bb3eae7cb2c0faa585239cd87fa4597e7bfe37abb3d6fcc9",
     "tests/golden/agent_surface_snapshot.json":
-        "7df0fb78530352e0f4ff6ac88753a28fd8502fbb615350189a72bdac489f9852",
+        "69ce1788c0b3ba986ceca027f301abf6c876a56eda4bf721c8ad4b2f453b1d7e",
     "tests/golden/tool_surface_snapshot.json":
-        "caf9603329b84fce9e9cabcabd0bf29aaf7ecebcb19b029a5e7e20b798d0109f",
+        "bd7bde5c92625aa416a544cf060d3ae1f9c55bffd652e5dcc312a8c98456df49",
 }
 
 

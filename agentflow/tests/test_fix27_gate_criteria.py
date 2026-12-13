@@ -111,19 +111,25 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 条目逐条未变（仍 3638 条、total_bytes 不变 —— 它冻的是 `agent_f/core.py`，这三项
 #: 都不在那份文件里），只换 `prompt_version` 与 `model_surface` 两格
 #: （`reason=version_bumped`）。这两格的 pin 按现值重钉（其余六份未动）。
+#: 2026-12-13 p377：`b2142d88` 的 manuscripts.adopt_claim 进 B/E/F 工具行 ⇒ 按官方
+#: `--write` 抬版重冻 `agent_surface_snapshot.json`（11 格版本行）与
+#: `f_prompt_literals.json`（仍 3640 条，只换 prompt_version / model_surface，
+#: `reason=version_bumped`）；那一笔此前已重冻两份 golden 与契约基线、却没重钉本表 ⇒
+#: 本笔把四格按现值重钉（agent / tool golden、契约基线、f_prompt_literals；
+#: 其余四份未动）。重钉之后语义不变：这八份冻结产物在这一刻是这一版。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1796980602173976700,
-            "7df0fb78530352e0f4ff6ac88753a28fd8502fbb615350189a72bdac489f9852"),
+            1797166066504383400,
+            "69ce1788c0b3ba986ceca027f301abf6c876a56eda4bf721c8ad4b2f453b1d7e"),
     "tests/golden/tool_surface_snapshot.json": (
-            1796960548560083400,
-            "caf9603329b84fce9e9cabcabd0bf29aaf7ecebcb19b029a5e7e20b798d0109f"),
+            1797157843662177000,
+            "bd7bde5c92625aa416a544cf060d3ae1f9c55bffd652e5dcc312a8c98456df49"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1796977475074523600,
-        "a65ab35e26e962d38e854215411056a11f60190380af864ed722be5cc5d88ee7"),
+        1797157810919839900,
+        "06184af8ccf56e48cd6a16574ac307fd280f6d376d31783c53ad0d5fa2ae239b"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797003972164000000,
-        "e1ecb1ebf3438d39573dd9df75fcd043ea7f51e47413abe647c87f95ed0cb4a1"),
+        1797166083094871300,
+        "d741947273f7adc056c959f0352450d36e8f308c5e0be5d63af317e3501954fb"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
