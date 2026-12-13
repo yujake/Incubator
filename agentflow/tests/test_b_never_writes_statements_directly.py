@@ -217,7 +217,9 @@ def test_c_without_the_secretarys_landing_nothing_is_written(store, monkeypatch)
              evidence_kind="heuristic"), role="B")
     assert seeded.get("created") is True, seeded
     sid = str(seeded["stmt_id"])
-    sign_for_the_gate(store.root, statement_id=sid, proof_text=PROOF, store=store)
+    # 2026-12-06: the sign's carrier must exist on disk (sign and manuscript are one)
+    sign_for_the_gate(store.root, statement_id=sid, proof_text=PROOF, store=store,
+                      manuscript=f"manuscripts/F/f-proof-{sid}.md")
 
     called: list[str] = []
 

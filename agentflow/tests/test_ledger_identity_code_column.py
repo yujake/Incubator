@@ -42,6 +42,9 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 UI = REPO / "ui" / "src"
 ARTIFACTS_TSX = UI / "pages" / "Artifacts.tsx"
 EVIDENCE_TSX = UI / "pages" / "Evidence.tsx"
+#: 2026-12-12：验证台账的签名者两列并成一列，列定义搬到这个纯模块（判据仍按同一套
+#: 口径核：`*_word` + `IdentityCell`，不许回落到任务号 / 名册名 / 演员标签）。
+SIGNER_TSX = UI / "evidenceSigner.tsx"
 TABLE_TSX = UI / "components" / "Table.tsx"
 
 TS = "2026-12-10T00:00:00+08:00"
@@ -289,14 +292,15 @@ def test_the_page_default_compact_keeps_the_column(tmp_path: pathlib.Path) -> No
 
 
 # ====================================================================== ⑤ 页面
-def _page_problems(artifacts_src: str, evidence_src: str, table_src: str) -> list[str]:
+def _page_problems(artifacts_src: str, evidence_src: str, signer_src: str,
+                   table_src: str) -> list[str]:
     """四张台账表的身份列：在不在、读的是不是 `*_word`、有没有拿另三格顶。"""
     problems: list[str] = []
     wanted = {
         "产物台账": (artifacts_src, "instance_code"),
         "稿件台账": (evidence_src, "owner_instance_code"),
         "实验": (evidence_src, "owner_instance_code"),
-        "验证台账": (evidence_src, "reviewer_instance_code"),
+        "验证台账": (signer_src, "reviewer_instance_code"),
     }
     for name, (source, field) in wanted.items():
         column = f'key: "{field}_word"'
@@ -319,16 +323,22 @@ def test_the_pages_print_the_word_and_do_not_fall_back() -> None:
     """正控（页面）：四张表都有这一列，读 `*_word`，不读任务号 / 名册名；负控必须红。"""
     art = ARTIFACTS_TSX.read_text(encoding="utf-8")
     ev = EVIDENCE_TSX.read_text(encoding="utf-8")
+    signer = SIGNER_TSX.read_text(encoding="utf-8")
     table = TABLE_TSX.read_text(encoding="utf-8")
-    assert _page_problems(art, ev, table) == [], _page_problems(art, ev, table)
+    assert _page_problems(art, ev, signer, table) == [], _page_problems(art, ev, signer, table)
 
     # 负控一：拿掉产物台账那一列 ⇒ 必红。
     stripped = art.replace('key: "instance_code_word"', 'key: "instance"', 1)
-    assert _page_problems(stripped, ev, table), "删掉身份列之后判据仍然绿"
+    assert _page_problems(stripped, ev, signer, table), "删掉身份列之后判据仍然绿"
     # 负控二：把列改成读任务号（回落到记录格）⇒ 必红。
     fallen = art.replace("tri={r.instance_code_tri} word={r.instance_code_word}",
                          "tri={r.instance_code_tri} word={r.task_id}", 1)
-    assert _page_problems(fallen, ev, table), "身份列回落到 task_id 之后判据仍然绿"
+    assert _page_problems(fallen, ev, signer, table), "身份列回落到 task_id 之后判据仍然绿"
+    # 负控三（2026-12-12）：验证台账那一列改成读演员标签 ⇒ 必红。
+    fallen_signer = signer.replace("word={r.reviewer_instance_code_word}",
+                                   "word={r.verifier}", 1)
+    assert _page_problems(art, ev, fallen_signer, table), (
+        "验证台账的身份列回落到演员标签之后判据仍然绿")
 
 
 # ====================================================================== 类型面

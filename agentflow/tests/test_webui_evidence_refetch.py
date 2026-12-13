@@ -154,18 +154,20 @@ const keys = Array.from(mod.COLUMN_KEYS);
 const counts = Object.fromEntries(keys.map((key) => [key, 0]));
 
 // 计数取数口：每次调用 +1，回一栏"读到了 1 行"的合法读数。
-const fetchColumn = (key, full) => {
+// 行窗是 `req`（`full` / `offset` / `limit`）：全字段档按页取之后，取数口的第二
+// 个参数从"一个布尔"变成了这一页的窗口，计数口径不变。
+const fetchColumn = (key, req) => {
   counts[key] += 1;
   return Promise.resolve({
     table: key,
     tri: "computed",
     reason: "",
-    rows: [{ id: `row-${key}`, note: full ? "full" : "summary" }],
+    rows: [{ id: `row-${key}`, note: req.full ? "full" : "summary" }],
     rows_total: 1,
-    rows_mode: full ? "full" : "page",
-    rows_limit: 0,
-    rows_offset: 0,
-    rows_fields: full ? "full" : "compact",
+    rows_mode: req.limit > 0 ? "page" : "full",
+    rows_limit: req.limit,
+    rows_offset: req.offset,
+    rows_fields: req.full ? "full" : "compact",
     rows_omitted: {},
     rows_clipped: {},
     rows_nested: {},

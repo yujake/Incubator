@@ -59,7 +59,7 @@ def _workspace(tmp_path: pathlib.Path) -> dict:
     target = pathlib.Path(st.root) / MANUSCRIPT
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
-    sign_before_registration(st.root, proof_text=PROOF)
+    sign_before_registration(st.root, proof_text=PROOF, object_path=MANUSCRIPT)
     # 台账里先有一条别的命题：`_resolve_same_statement` 只有在"有可检索命题"时才
     # 走秘书那一趟（空台账是"查过 0 条"的确定性短路）。
     seed_statement_row(st, statement_full="另一条命题：设 n<=3，则 Q(n) 成立。",

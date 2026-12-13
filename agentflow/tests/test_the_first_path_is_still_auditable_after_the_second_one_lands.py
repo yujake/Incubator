@@ -135,7 +135,7 @@ def _land_both_paths(st: Store, b: AgentB, seam: _CleanSeam) -> tuple[str, Agent
     `manuscript=manuscripts/F/f-proof-000007.md`，逐路径记录由此认得出路径 1 的稿。
     """
     _write(st, REL1, _manuscript("", P1))
-    conftest.sign_before_registration(st.root, proof_text=P1)
+    conftest.sign_before_registration(st.root, proof_text=P1, object_path=REL1)
     got1 = b.ingest_manuscript(manuscript=REL1, mode="register")
     assert got1.get("ok") is True, got1
     sid = str((got1.get("target") or {}).get("stmt_id") or "")

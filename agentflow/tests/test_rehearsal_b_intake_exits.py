@@ -235,7 +235,7 @@ def test_a_an_f_manuscript_with_a_revision_note_is_allowed(tmp_path: pathlib.Pat
     """
     st = _ws(tmp_path)
     _write(st)
-    conftest.sign_before_registration(st.root, proof_text=PROOF)
+    conftest.sign_before_registration(st.root, proof_text=PROOF, object_path=REL)
     seam = _Seam(well_formed=False, identity="different")  # 若 B 真问了，它会判「不是命题」
     got = _b(st, seam).ingest_manuscript(manuscript=REL, mode="register")
 
@@ -303,7 +303,7 @@ def test_d1_an_unregistered_same_proposition_is_rewritten_and_b_ingests(
     """d1：未入册 + 判「同一条」⇒ 只换命题节；正文 sha 未变、签仍有效、B 能收编。"""
     st = _ws(tmp_path)
     path = _write(st)
-    conftest.sign_before_registration(st.root, proof_text=PROOF)
+    conftest.sign_before_registration(st.root, proof_text=PROOF, object_path=REL)
     pending_before = _pending_bytes(st)
     assert pending_before, "夹具的 pending 签没落成，这条证明不了「签不动」"
     before_text = path.read_text(encoding="utf-8")

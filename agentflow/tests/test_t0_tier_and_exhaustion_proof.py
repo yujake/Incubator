@@ -168,7 +168,9 @@ def _land_report_and_resign(store: Store, row: dict) -> dict:
                  "negation_kind": row.get("negation_kind"), "observations": obs},
         code_path=row.get("code_path"), code_hash=row.get("code_hash"),
         certificate=row.get("certificate"), search_bound=row.get("search_bound") or {},
-        experiment_id=row["experiment_id"])
+        experiment_id=row["experiment_id"],
+        # 这一份夹具重签的是一趟真跑完的行（exit_code=0）—— 升 proof 的入场券之一。
+        exit_code=row.get("exit_code"))
     new_row = dict(row, evidence_kind=redo["evidence_kind"],
                    observations=redo["observations"])
     with store.tx("experiments", actor="test") as tx:
@@ -521,7 +523,8 @@ def test_criterion1b_the_verdict_helper_names_the_signature_parts() -> None:
     obs = {"exhaustive": True, "design": "按 4-子集编码枚举",
            "enumeration": "全部 2^36 个染色", "search_space": {"graph": "K_9"},
            "exhaustion_report": _report_facts()}
-    v = NP.exhaustion_verdict(method="numeric", observations=obs, code_path="code/enum.py")
+    v = NP.exhaustion_verdict(method="numeric", observations=obs, code_path="code/enum.py",
+                              exit_code=0)
     assert v["evidence_kind"] == "proof" and v["proof_reason"] == NP.PROOF_REASON_EXHAUSTION
     assert v["signed_by"] == "V" and v["proof_authors"] == ["E"]
     assert NP.parse_proof_column(v["proof_text"],
@@ -537,7 +540,7 @@ def _assert_partial_cannot_be_proof(tmp_path: pathlib.Path) -> None:
     # 负控 A：判定函数 —— 只有"扫了很多点"⇒ 有数值实验支持，不是证明
     partial_obs = {"points": 100000, "grid": 64}
     v = NP.exhaustion_verdict(method="numeric", observations=partial_obs,
-                              code_path="code/scan.py")
+                              code_path="code/scan.py", exit_code=0)
     assert v["evidence_kind"] == NP.SUPPORTED_ONLY_KIND, v
     assert v["proof_reason"] == "" and v["script_path"] == "" and v["proof_text"] == "", v
     assert v["problems"], "缺什么必须逐条写清（不许只说一句'不合格'）"
@@ -569,7 +572,7 @@ def _assert_partial_cannot_be_proof(tmp_path: pathlib.Path) -> None:
                                          "negation_kind": "not_proved",
                                          "observations": abundant},
                                 code_path="code/enum.py", code_hash="deadbeef",
-                                experiment_id=S.format_id(4))
+                                experiment_id=S.format_id(4), exit_code=0)
     assert signed["evidence_kind"] == "cross_check", signed
     sig = NP.signature_of({"observations": signed["observations"]})
     assert sig["proof_text"] == "" and sig["proof_reason"] == "", sig
@@ -592,7 +595,7 @@ def test_criterion2_an_incomplete_experiment_is_only_supported_not_proved(
     v = NP.exhaustion_verdict(method="numeric",
                               observations={"exhaustive": False, "design": "d",
                                             "enumeration": "e"},
-                              code_path="code/sample.py")
+                              code_path="code/sample.py", exit_code=0)
     assert v["evidence_kind"] == NP.SUPPORTED_ONLY_KIND, v
 
 
@@ -724,19 +727,19 @@ def test_criterion6_only_an_exhaustion_argument_without_a_code_path_is_not_enoug
     base = {"exhaustive": True, "enumeration": "全部 2^36 个染色，按同构剪枝",
             "search_space": {"graph": "K_9"}, "exhaustion_report": _report_facts()}
     no_design = NP.exhaustion_verdict(method="numeric", observations=dict(base),
-                                      code_path="code/enum.py")
+                                      code_path="code/enum.py", exit_code=0)
     assert no_design["evidence_kind"] == NP.SUPPORTED_ONLY_KIND, no_design
     assert any("程序设计" in p for p in no_design["problems"]), no_design["problems"]
     no_enum = NP.exhaustion_verdict(method="numeric",
                                     observations={"exhaustive": True, "design": "按 4-子集编码",
                                                   "search_space": {"graph": "K_9"},
                                                   "exhaustion_report": _report_facts()},
-                                    code_path="code/enum.py")
+                                    code_path="code/enum.py", exit_code=0)
     assert any("穷举论证" in p for p in no_enum["problems"]), no_enum["problems"]
     # 负控：②③ 齐了（且落盘事实在）才够
     assert NP.exhaustion_verdict(
         method="numeric", observations=dict(base, design="按 4-子集编码"),
-        code_path="code/enum.py")["evidence_kind"] == "proof"
+        code_path="code/enum.py", exit_code=0)["evidence_kind"] == "proof"
 
 
 # ------------------------------------------------------------------ ⑦ 作者必须是 E

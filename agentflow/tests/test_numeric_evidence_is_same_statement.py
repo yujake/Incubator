@@ -573,9 +573,11 @@ def _proof_manuscript(store: Store, *, sid: str,
     return rel
 
 
-def _sign_proof_pending(store: Store, *, proof_no: int, proof_text: str) -> None:
-    """命题还没在册时 V 审过的那一签（pending，按正文 sha 认领），号改成 `proof_no`。"""
-    sign_before_registration(store.root, proof_text=proof_text)
+def _sign_proof_pending(store: Store, *, proof_no: int, proof_text: str,
+                        manuscript: str = "") -> None:
+    """命题还没在册时 V 审过的那一签（pending，按（稿路径, 正文 sha）认领），号改成 `proof_no`。"""
+    sign_before_registration(store.root, proof_text=proof_text,
+                             object_path=str(manuscript or ""))
     for pend in (pathlib.Path(store.root) / "verifications" / "pending").glob("*.jsonl"):
         text = pend.read_text(encoding="utf-8").replace(
             '"proof_no": 1', f'"proof_no": {int(proof_no)}')
@@ -596,7 +598,8 @@ def _sign_proof(store: Store, *, sid: str, proof_no: int, proof_text: str,
 
 
 def _first_proof(store: Store) -> str:
-    sign_before_registration(store.root, proof_text=P1)
+    sign_before_registration(store.root, proof_text=P1,
+                             object_path="manuscripts/F/f-proof-999999.md")
     got = _register_proof(store, Seam(keywords=["弦长函数"], found=""),
                           S1, "manuscripts/F/f-proof-999999.md")
     assert got.get("ok") is True, got
@@ -718,10 +721,10 @@ def test_o_without_semantic_found_l_would_register_a_second_proposition(tmp_path
     """o：反真空 —— 摘掉语义 found ⇒ l 变成新注册两行（红）。"""
     store = _store(tmp_path)
     sid = _first_proof(store)
-    _sign_proof_pending(store, proof_no=2, proof_text=P2)
     # 稿名 / 稿头不能点名在册那一行：这一条测的是"摘掉语义 found 之后会新注册"。
     rel = _proof_manuscript(store, sid="999998", proof_text=P2,
                             proposition=S1)
+    _sign_proof_pending(store, proof_no=2, proof_text=P2, manuscript=rel)
     monkeypatch.setattr(
         AgentB, "_resolve_same_statement",
         lambda self, **kw: {"checked": True, "found": "", "why": "夹具：摘掉语义",

@@ -4,15 +4,19 @@
 ## 四类（与 `selfheal` 模块 docstring 同一张表）
 
 - S1：未消的 `expects=work` 项挂在终态任务名下 ⇒ 转交给最近的存活祖先；
-- S2：写权占用挂在终态任务/实例名下 ⇒ 释放并留墓碑；
+- S2：写权占用挂在终态任务/实例名下 ⇒ 转交同族活实例（无同族 ⇒ 标无主并开义务）；
 - S3：站得住的 fault 没有修复义务 ⇒ `ensure_fix_defect` 补开；
-- S4：空载体签 ⇒ `repair_pending_carrier` 回填。
+- S4：空载体签 ⇒ 显式入口回填；自动钩子那一档只报告（`report_only`，一个字节都不写）。
 
 ## 判据的三态
 
 每一条正控都同时断言第二遍不再 `healed`（幂等）；反真空把该类的判据源摘掉，
 断言它不会凭空变绿（S1 没有顶趟、S2 持有者还在飞、S3 扫不到缺陷、S4 记录载体
 与正文不一致）。dry-run 一条单独钉"一个字节都不写"。
+
+`selfheal` 的"位置"判据（它是 `repair` 的一个模式、自动钩子里 S4 只报告）与
+"改回自动写必红"那条反真空在 `tests/test_selfheal_cli_and_report_only.py`
+（CLI 面与"只报告"口径，与这里的 S1–S4 语义用例不同族）。
 
 零模型调用；`tmp_path` 工作区，不读写 `projects/`。
 """
@@ -126,23 +130,35 @@ def _claim(st: Store, *, task: str = "t-000002", code: str = "t-000002") -> None
     assert got.get("state") in ("free", "mine", "replaced"), got
 
 
-def test_s2_a_terminal_holder_is_released_with_a_tombstone_and_is_idempotent(
+def test_s2_a_terminal_holder_is_handed_over_to_a_same_family_peer_and_is_idempotent(
         tmp_path: pathlib.Path) -> None:
+    """正控：终态持有者的稿转交给同族活实例（不是释放成无主）。"""
     st = _ws(tmp_path)
     _dead_parent_item(st)
+    _task(st, "t-000004", role="B", called_by="user", parent="", status="running")
+    _manuscript(pathlib.Path(st.root), "manuscripts/B/b-proof-000043.md")
     _claim(st)
     out = SH.sweep(st.root, store=st, conductor=_conductor(st), apply=True)
     s2 = next(c for c in out["classes"] if c["class"] == "S2")
-    assert s2["counts"]["healed"] == 1 and s2["counts"]["unrepairable"] == 0, s2
+    assert s2["counts"]["healed"] == 1 and s2["counts"]["orphaned"] == 0, s2
     claims = json.loads((pathlib.Path(st.root) / MID.CLAIMS_REL).read_text(encoding="utf-8"))
     holder = claims["claims"]["manuscripts/B/b-proof-000043.md"]
-    assert holder.get("released_at") and holder.get("released_why") == \
-        "selfheal:terminal-holder", holder
-    assert (pathlib.Path(st.root) / MID.RELEASES_REL).is_file(), "释放审计台账没落"
+    assert holder.get("instance_code") == "t-000004", holder
+    assert (holder.get("adopted_from") or {}).get("instance_code") == "t-000002", holder
+    assert (holder.get("chain") or [])[-1]["kind"] == "adopt", holder
+    assert not holder.get("released_at"), f"转交不许落成 released：{holder}"
+    wake = [r for r in st.rows("tasks")
+            if str(r.get("input_key") or "").startswith("manuscript-handover@")]
+    assert len(wake) == 1 and wake[0]["parent_task_id"] == "t-000004", wake
+    assert (pathlib.Path(st.root) / MID.ADOPTIONS_REL).is_file(), "认领审计台账没落"
 
     again = SH.sweep(st.root, store=st, conductor=_conductor(st), apply=True)
     s2_again = next(c for c in again["classes"] if c["class"] == "S2")
-    assert s2_again["counts"]["healed"] == 0, s2_again
+    assert s2_again["counts"]["healed"] == 0 and s2_again["counts"]["orphaned"] == 0, s2_again
+
+
+# 无主 / 跨族 / adoptable 的逐条用例在 `tests/test_selfheal_hands_over_to_a_same_family_peer.py`
+# （本文件与并行的自愈路共用，S2 的细节不进这里，避免整文件重写时被冲掉）。
 
 
 def test_s2_a_live_holder_keeps_its_claim(tmp_path: pathlib.Path) -> None:
@@ -203,7 +219,7 @@ def _manuscript(root: pathlib.Path, rel: str, proof: str = PROOF) -> str:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("# 证明手稿（夹具）\n\n## 命题\n\n" + FULL + "\n\n## 证明\n\n"
-                    + proof + "\n", encoding="utf-8")
+                    + proof + "\n", encoding="utf-8", newline="\n")
     return PR.proof_sha(path.read_text(encoding="utf-8"))
 
 

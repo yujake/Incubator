@@ -68,7 +68,11 @@ def _write_jsonl(path: pathlib.Path, rows: list[dict]) -> None:
 
 
 def _ledger_row(n: int, sha: str) -> dict:
+    # `manuscript`：V 审的是哪一份稿。2026-12-09 起认签的唯一键是（稿路径, 正文 sha），
+    # 目标稿由「调用方点名 / 这一行记录 / 台账锚点行这一格」三处来 —— 夹具不许
+    # 留给"签自己填"（那一支已删），所以台账行要把这一格写出来。
     return {"verification_id": f"v-{n:06d}", "statement_id": SID, "stmt_id": SID,
+            "manuscript": MANUSCRIPT,
             "proof_no": 1, "proof_sha256": sha, "verdict": "成立",
             "secretary_judge": {"checked": True, "axis": "clean"},
             "findings": [], "defect_step": None, "unresolved_errors": 0,

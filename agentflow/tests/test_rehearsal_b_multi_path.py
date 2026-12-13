@@ -299,7 +299,7 @@ def _sign(st: Store, sid: str, rel: str, proof: str) -> None:
 
 def _deliver_register(st: Store, b: AgentB, rel: str, proof: str) -> dict:
     _write(st, rel, _manuscript("", proof))
-    conftest.sign_before_registration(st.root, proof_text=proof)
+    conftest.sign_before_registration(st.root, proof_text=proof, object_path=rel)
     return b.ingest_manuscript(manuscript=rel, mode="register")
 
 

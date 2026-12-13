@@ -73,7 +73,13 @@ def test_a_a_signed_manuscript_is_readable_by_each_of_the_three_keys(tmp_path) -
     assert entry["artifact_sha"] == VS._sign_sha(BODY_1), entry
     assert entry["at"] == AT, entry
     assert entry["verdict"] == "成立", entry
+    # 2026-12-07: sign files no longer carry `statement_id` (owner ruling); the index
+    # entry is empty for it and the row link lives in the ledger anchor.
+    # 2026-12-07: the index derives it from the ledger anchor (the sign file itself
+    # still carries no `statement_id`), and marks where it came from.
     assert entry["statement_id"] == SID, entry
+    assert entry["statement_id_from_ledger"] is True, entry
+    assert str(entry.get("ledger") or "").startswith(f"verifications/{SID}.jsonl#"), entry
     assert entry["index_listed"] is True, entry
 
     for kw in ({"statement_id": SID}, {"manuscript_id": MID},

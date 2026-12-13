@@ -585,3 +585,35 @@ def test_a_legacy_abandoned_row_is_still_idempotent(tmp_path):
     got = SA.apply_abandonment(st, statement_id=SID, reason="无干净依据", at=TS)
     assert got["checked"] is True and got["already"] is True, got
     assert got["changes"] == [], got
+
+
+def test_g_difficulty_refusal_carries_the_per_item_reasons(tmp_path):
+    """g：难度档判「不是真困难」时，拒信要带秘书那一问的逐条 problems。
+
+    现场（refusal-table 的 `abandon_difficulty_not_genuine`）：decsion 只有一句
+    「不是真困难」，逐条依据落在 `detail.difficulty_judgment` 里、没进拒信正文
+    ⇒ 读的人不知道「缺哪一条」。这一格只搬读数，不改判定：`genuine=False`
+    仍然受控拒。
+    """
+    st = _ws(tmp_path)
+    row = _put(st)
+    items = ["difficulty 只有「做不动了」，没指出卡在哪条引理 / 哪一步 / 哪条假设",
+             "abandon_basis 里没有可复核的困难证据（拆不出任何引理也是它）"]
+
+    def _judge(**_kw):
+        return {"checked": True, "genuine": False, "salvaged_from_proof": False,
+                "problems": list(items), "decision": "不合格",
+                "reason": "不是真困难：difficulty 没有内容"}
+
+    got = SA.check_abandon_reason(
+        st, kind="difficulty", basis="做不动了，先放弃", difficulty="做不动了，先放弃",
+        statement=row, statement_id=SID, difficulty_judge=_judge,
+        judgment_required=True)
+    assert got.get("refused") == SA.ABANDON_DIFFICULTY_NOT_GENUINE, got
+    assert got.get("checked") is False, got
+    assert got.get("problems") == items, got.get("problems")
+    why = str(got.get("why") or "")
+    assert "逐条依据" in why, why
+    for one in items:
+        assert one in why, (one, why)
+

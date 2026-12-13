@@ -47,6 +47,7 @@ SCRIPTS_TOOLS = (
     "recon_b.py",
     "check_doc_numbers.py",
     "check_all.py",
+    "repair_exhaustion_proof_exit_code.py",
 )
 
 _DYNAMIC_LOADERS = {"spec_from_file_location", "import_module", "SourceFileLoader"}

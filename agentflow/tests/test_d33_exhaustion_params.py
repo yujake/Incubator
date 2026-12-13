@@ -171,7 +171,8 @@ def test_2_all_three_blocks_land_a_non_empty_report_and_numericproof_says_proof(
     obs = dict(row.get("observations") or {})
     verdict = NP.exhaustion_verdict(
         method="exhaustive_search", observations=obs,
-        certificate=_CERT, search_bound=_BOUND, code_path=_SCRIPT_REL, result="supports")
+        certificate=_CERT, search_bound=_BOUND, code_path=_SCRIPT_REL, result="supports",
+        exit_code=0)
     assert verdict["problems"] == [], verdict["problems"]
     assert verdict["evidence_kind"] == "proof", verdict
     # 台账那一行也必须是 proof（它还要过落盘核查那一关）

@@ -275,6 +275,17 @@ def test_a_later_canonical_proof_is_written_not_reported_as_a_duplicate(tmp_path
     # 2026-11-03（87 的漏洞）：换正文这一笔要打 `optimized=true`，判据是"这一份正文
     # 已经有签"（`reviewed_by_proof` / `reviewed_sha_by_proof` 覆盖现行正文）。
     # 于是这一笔不能再靠 `signed_v_handoffs` 的一票（holding）进来 —— 按发签门槛签满。
+    # 2026-12-06：签记的载体必须真的在盘上（新规则：签与稿同源）——
+    # 这里备一份 F 稿，正文就是这一笔将要交的 P2。
+    _carrier = pathlib.Path(str(st.root)) / "manuscripts" / "F" / "f-proof-000000.md"
+    _carrier.parent.mkdir(parents=True, exist_ok=True)
+    _carrier.write_text(
+        "# 证明手稿（夹具）\n\n"
+        "- 依赖面洗稿：已洗=true；执行者=secretary-F；补节=by_secretary\n\n"
+        "## 命题\n\n夹具命题。\n\n"
+        f"## 证明\n\n{P2}\n\n"
+        "## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+        encoding="utf-8")
     for _i in range(VR.SIGN_STREAK_NEED):
         _sign(st, text=P2)
 
@@ -294,11 +305,13 @@ def test_a_later_canonical_proof_is_written_not_reported_as_a_duplicate(tmp_path
 # ============================================================ ③ 最近一签能否决
 
 def test_a_later_rejection_supersedes_the_earlier_ok_signature(tmp_path):
-    """③ 同一份正文上先「成立」后「有毛病」⇒ 读侧 rejected、R10 不计。
+    """③ 同一份正文上先「成立」后「有毛病」⇒ 读侧 `sign_then_fault`、R10 不计。
 
     改前：`review_standing` 先挑有「成立」的签，后一次否决投不出去，读成 signed。
-    改后：同一份正文的覆盖集里最近一签说了算；更早的成立签降为 `superseded`
-    （仍读得出来，不参与判定）。
+    2026-12-09（FC-27 逐 sha 拦「签后 fault」）：同一 sha 上既有签、又有未解决的
+    fault ⇒ 第三态 `sign_then_fault`（不是 `rejected`：`rejected` 是"最近一签是否决、
+    没有签"那一档）。旧事实"后一次否决把签降成 rejected"不再存在；新事实是
+    "签+fault 是病态，既不算签也不折成普通否决"，R10 照样不计。
     """
     st = _ws(tmp_path)
     _put(st)
@@ -311,36 +324,31 @@ def test_a_later_rejection_supersedes_the_earlier_ok_signature(tmp_path):
 
     standing = VR.review_standing(st.root, statement_id=SID, proof_text=P1,
                                   proof_no=1)
-    assert standing["state"] == "rejected", standing
-    assert standing["ok"] is False and standing["in_sync"] is True, standing
-    assert standing["verification_id"] == bad_sign["verification_id"], standing
-    # 更早的三票（含真的签住第 3 位的那一票）全部降为 superseded，一条都不许丢。
-    superseded = list(standing.get("superseded") or [])
-    assert [x.get("verification_id") for x in superseded] == \
-        [r["verification_id"] for r in oks], superseded
-    # 三票各自的"当年算第几票"也要如实：前两票没到门槛 ⇒ 它们当年没签住。
-    assert [x.get("signed_bit3") for x in superseded] == [False, False, True], superseded
-    old = [x for x in superseded if x.get("verification_id") == ok_sign["verification_id"]]
-    assert len(old) == 1, superseded
-    assert old[0]["verdict"] == "成立" and old[0]["signed_bit3"] is True, old[0]
-    assert standing.get("superseded_total") == 3, standing
+    assert standing["state"] == "sign_then_fault", standing
+    assert standing["ok"] is False and standing["in_sync"] is False, standing
+    # `sign_then_fault` 那一档不给单一 `verification_id`（"最近一签"不是它的判据：
+    # 它是"签与 fault 同时在场"的病态）—— 旧断言钉的是 rejected 那一档的编号。
+    assert str(standing.get("why") or "").strip(), standing
+    # 2026-12-09：`sign_then_fault` 是"签与 fault 同时在场"的病态 —— 读侧不再把
+    # 更早那三票折成 `superseded`（旧事实是 rejected 那一档的形状：最近一签否决、
+    # 更早的降为历史）。这一档一条都不丢的读法改在 `pathology` / `why` 里：下面
+    # 逐条钉"没有签、没有计数"，旧的 superseded 明细不再存在。
+    assert list(standing.get("superseded") or []) == [], standing
+    assert int(standing.get("superseded_total") or 0) == 0, standing
 
     reading = VR.statement_review_reading(st.root, _row(st))
     assert reading["reviewed"] is False, reading
-    assert reading["state"] == "rejected", reading
+    assert reading["state"] == "sign_then_fault", reading
     assert reading["grade"] == "conjecture", reading
     first = reading["proofs"][0]
-    assert first["state"] == "rejected" and first["reviewed"] is False, first
-    assert [x["verification_id"] for x in first["superseded"]] == \
-        [r["verification_id"] for r in oks], first["superseded"]
-    assert f"{SID}#p1:{ok_sign['verification_id']}" in reading["proofs_superseded"]
+    assert first["state"] == "sign_then_fault" and first["reviewed"] is False, first
+    assert list(first.get("superseded") or []) == [], first
 
     n, detail = _r10(st)
     assert n == 0, detail
-    assert detail["review_states"]["rejected"] == 1, detail
-    assert detail["rejected_ids"] == [SID], detail
+    assert detail["review_states"].get("sign_then_fault") == 1, detail
     assert detail["counted"] == [], detail
-    assert detail["stale_ids"] == [], "rejected 不许折成 stale"
+    assert detail["stale_ids"] == [], "sign_then_fault 不许折成 stale"
 
 
 # ============================================================ ④ 可定位才计数

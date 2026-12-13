@@ -16,7 +16,9 @@ b. `ok=False` 的老形态仍按原样计（回归，不许被新判据抢走）
 c. 反真空：把结构判据摘掉 ⇒ a 回到 0（数出来的确实是这一条判据，不是别的）；
 d. 同一次拒绝不重复计两次：`data.reason` 里已经有一个可扫的码时，只记一次。
 
-码与类目的口径：受控拒绝记进 `tool_refused_controlled`（与既有 `tool_refused_*` 并列），
+码与类目的口径：受控拒绝有码时记进码表登记的那一类（`_controlled_refusal_family`
+先查 `CODE_TO_CATEGORY`；没登记过 ⇒ `controlled_refusal`），只有 `state=="refused"`
+而没有码的那一档才记 `tool_refused_controlled` —— 后者的语义是「只有状态、没有码」。
 不硬塞进参数错误那一族 —— "你的参数形状不合法"与"框架按受控码拒了这次操作"不是
 同一件事，混在一起会让参数错误那一族的读数说谎。
 """
@@ -64,14 +66,22 @@ def _real_refusal_record(role: str = "H") -> dict:
 
 
 def test_a_controlled_refusal_is_counted_in_by_role(tmp_path: pathlib.Path) -> None:
-    """a：真形受控拒绝 ⇒ `by_role` 里数得到；改前这条是 0（本文件第一段）。"""
+    """a：真形受控拒绝 ⇒ `by_role` 里数得到；改前这条是 0（本文件第一段）。
+
+    2026-12-09：这一格随 `_controlled_refusal_family` 的码位判据改成现值 —— 这一笔
+    带码（`bad_close`，码表里登记在 `controlled_refusal`），所以记的是
+    `controlled_refusal` 而不是「只有状态、没有码」那一档的 `tool_refused_controlled`
+    （旧值 → 新值：`tool_refused_controlled` → `controlled_refusal`；它该变，因为
+    「有码的受控拒绝按码归类」是本批的读数口径，而 `tool_refused_controlled` 收的是
+    没有码的那一档）。
+    """
     assert _real_refusal_record()["result"]["ok"] is True
     stats = ES.error_action_stats(_workspace(tmp_path / "ws", [_real_refusal_record()]))
 
     assert stats.checked is True
     assert stats.total == 1, "改前（没有结构判据时）这里是 0 —— 受控拒绝在统计上不存在"
-    assert stats.by_role["H"] == {"tool_refused_controlled": 1}, stats.by_role
-    assert stats.count("H", "tool_refused_controlled") == 1
+    assert stats.by_role["H"] == {"controlled_refusal": 1}, stats.by_role
+    assert stats.count("H", "controlled_refusal") == 1
 
 
 # ---------------------------------------------------------------- b 老形态回归
@@ -93,9 +103,14 @@ def test_an_ok_false_tool_refusal_still_counts_by_its_old_rule(
 
 def test_the_structural_predicate_is_load_bearing(
         monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
-    """c：把结构判据摘掉 ⇒ a 回到 0（且拒绝仍然"看得见"：进 unclassified）。"""
+    """c：把结构判据摘掉 ⇒ a 回到 0（且拒绝仍然"看得见"：进 unclassified）。
+
+    2026-12-09：返回值随现盘 —— 这一笔带码（`bad_close`），
+    `_controlled_refusal_family` 给 `("bad_close", "controlled_refusal")`
+    （旧值 `("", "tool_refused_controlled")`：那一档是「只有状态、没有码」）。
+    """
     assert ES._controlled_refusal_family(_ACK_REFUSAL.to_dict()) == (
-        "", "tool_refused_controlled")
+        "bad_close", "controlled_refusal")
 
     monkeypatch.setattr(ES, "_controlled_refusal_family", lambda result: None)
     stats = ES.error_action_stats(_workspace(tmp_path / "ws", [_real_refusal_record()]))

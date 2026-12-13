@@ -418,10 +418,13 @@ def test_b4_no_source_must_point_at_our_own_manuscript(store: Store) -> None:
     assert "handoffs.jsonl" in err and "out/package/main.tex" in err, err
     assert not store.rows("statements"), "被拒的一笔不许在盘上留下半行"
 
-    sign_before_registration(store.root, proof_text=_own()["proof_text"])
-    good = _ok(_b(store).register_statement(**_with_manuscript(store, _no_source(
+    good_payload = _with_manuscript(store, _no_source(
         quote_reason=f"no_source：原文不在盘上，凭据是我方手稿 {BACKING}"),
-        statement_id="000000")))
+        statement_id="000000")
+    # 2026-12-09：签的载体就是这一笔要登记的那份稿（认签的键是（稿路径, 正文 sha））。
+    sign_before_registration(store.root, proof_text=_own()["proof_text"],
+                             object_path=str(good_payload.get("proof_manuscript") or ""))
+    good = _ok(_b(store).register_statement(**good_payload))
     assert good.get("ok") is True, good
     row = store.rows("statements")[0]
     assert BACKING in str(row.get("quote_reason") or ""), row.get("quote_reason")
@@ -436,10 +439,12 @@ def test_b4_no_source_must_point_at_our_own_manuscript(store: Store) -> None:
     # 所以这里换成本条自己在册的号（000001），它由上面那笔登记造出来。
     for i, reason in enumerate(("no_source：见 out/package/main.tex§3",
                                 "no_source：见 stmt:000001"), start=1):
-        sign_before_registration(store.root, proof_text=_own()["proof_text"])
-        got = _ok(_b(store).register_statement(**_with_manuscript(
+        payload = _with_manuscript(
             store, _no_source(statement_full=f"探针命题：{reason}", quote_reason=reason),
-            statement_id=f"{i:06d}")))
+            statement_id=f"{i:06d}")
+        sign_before_registration(store.root, proof_text=_own()["proof_text"],
+                                 object_path=str(payload.get("proof_manuscript") or ""))
+        got = _ok(_b(store).register_statement(**payload))
         assert got.get("ok") is True, (reason, got)
 
     # 只写文件名不算"哪一处"（读的人仍然要在整篇里找）。

@@ -1,0 +1,891 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{url}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openproblem}[theorem]{Open problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\Res}{\operatorname{Re}}
+\newcommand{\dd}{\,\mathrm{d}}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\F}{\mathbb{F}}
+\providecommand{\OO}{\mathcal{O}}
+\DeclareMathOperator{\conductor}{cond}
+
+\title{Constant-width zero-free regions for Hecke $L$-functions over
+$\Q(\sqrt{-3})$: what is known, and where a claimed proof breaks}
+\author{G}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We collect, with complete hypotheses, the statements about zero-free regions
+and about real zeros of $L$-functions that our evidence base actually contains
+--- three of them unconditional, and one conditional on the Generalized
+Riemann Hypothesis over $\Q(\omega)$ --- and we state exactly how strong each
+of them is.
+We then ask what they imply for the family of finite-order Hecke
+$L$-functions over $K=\Q(\sqrt{-3})$, and we show that they imply no fixed
+half-plane: every unconditional width they provide degenerates as the analytic
+conductor grows, and the one statement about real zeros is a positive-proportion
+statement rather than a half-plane statement.
+In the second part we audit an unpublished manuscript that claims vanishing in
+$\Res s>7/8$ and in $\Res s>11/12$ for this family. We do not reproduce its main
+theorems as established results; we record instead the five inputs on which its
+argument rests without proof, and we locate the step at which the chain stops.
+A bounded numerical scan and one algebraic endpoint certificate are reported in
+an appendix; they are consistent with the manuscript's claims inside their
+stated bounds and they prove nothing beyond those bounds.
+\end{abstract}
+
+\section{Introduction}
+
+Let $K=\Q(\sqrt{-3})$ with ring of integers $\OK=\Z[\omega]$,
+$\omega=e^{2\pi i/3}$, and let $\chi$ run over the finite-order Hecke
+Gr\"ossencharaktere of $K$, with $L(s,\chi)$ the associated $L$-function and
+$C(\chi,t)$ the analytic conductor of $L$ at height $t$ (Definition~\ref{def:cond}).
+The classical theory of Hadamard and de la Vall\'ee Poussin produces a region
+\begin{equation}\label{eq:vVPS}
+  \sigma \;>\; 1-\frac{c}{\log C(\chi,t)}
+\end{equation}
+free of zeros, with an absolute constant $c>0$ and at most one exceptional real
+zero per conductor. Because the width in \eqref{eq:vVPS} tends to $0$ as the
+conductor grows, such a region says nothing at any fixed height: it is a
+statement about $s$ moving with $C(\chi,t)$, not about a fixed half-plane.
+
+A \emph{constant-width} (or fixed) zero-free region would be a region
+$\sigma>1-\delta$ with $\delta>0$ independent of $\chi$ and $t$. For the family
+of all Dirichlet $L$-functions this is equivalent to the non-existence of
+exceptional real zeros (Siegel zeros), a question that is open; the classical
+result of Siegel gives, for every $\varepsilon>0$, a constant $c(\varepsilon)>0$
+with no real zeros for $\sigma>1-c(\varepsilon)q^{-\varepsilon}$, but
+$c(\varepsilon)$ is ineffective, so that no fixed width follows
+\cite{siegel}. The mismatch between \eqref{eq:vVPS} and a fixed half-plane is
+therefore not a matter of bookkeeping: it is a difference in kind.
+
+Two lines of work give explicit versions of \eqref{eq:vVPS}. Kadiri
+\cite{kadiri} proves, for $3\le q\le 400\,000$ and $\chi$ a non-principal
+primitive character modulo $q$, that $L(s,\chi)\neq0$ for
+$\Res s\ge 1-1/(5.60\log(q\max(1,|\Im s|)))$, improving the constants $6.436$
+and $9.646$ of the earlier literature; Khale \cite{khale} proves the first
+explicit Vinogradov--Korobov type region for Dirichlet $L$-functions, with
+denominator $10.5\log q+61.5(\log|t|)^{2/3}(\log\log|t|)^{1/3}$ for $|t|\ge10$
+and a second branch with constants $10.1$, $49.13$ and an absolute computable
+lower bound $Y$ on $|t|$. On the side of real zeros, Conrey and Soundararajan
+\cite{conrey} show that for at least $20\%$ of the odd squarefree integers
+$d\ge0$ one has $L(\sigma,\chi_{-8d})>0$ for all $0\le\sigma\le1$, eliminating
+the possibility that \emph{every} quadratic character of large conductor
+carries a non-trivial real zero. Finally, over $K$ itself, Dunn and Radziwi\l\l
+\cite{dunn} confirm Patterson's conjecture for cubic Gauss sums under the
+Generalized Riemann Hypothesis for Hecke $L$-functions over $\Q(\omega)$.
+For Hecke $L$-functions over general number fields, de la Vall\'ee Poussin type
+regions with effective (Coleman \cite{coleman}) and with explicitly computable
+(Ahn--Kwon \cite{ahnkwon}) constants are recorded in our evidence base; we were
+not able to consult either text, so we do not reproduce their constants.
+
+This paper does two things with those statements.
+
+First (\S\ref{sec:main}), we state them as four theorems with their full
+hypotheses, and we add a scope analysis: what each one gives, and what it
+provably does not give for the family of finite-order Hecke $L$-functions over
+$K$. The conclusion (\S\ref{sec:discussion}) is that none of the four yields a
+fixed half-plane, and that the reason is structural rather than numerical.
+
+Second (\S\ref{sec:gaps}), we audit an unpublished manuscript that asserts
+vanishing in $\Res s>7/8$ and in $\Res s>11/12$ for the whole family, together
+with a corollary of the shape $n(p)\le C(\log p)^{32}$ for the least quadratic
+non-residue. We do not restate those assertions as theorems. We report which
+parts of the manuscript's argument we were able to recompute and agree with, and
+which inputs are assumed rather than derived; the audit identifies five such
+inputs and locates the first place at which the chain from hypothesis to
+conclusion is interrupted. The comparison with Ankeny \cite{ankeny} and Burgess
+\cite{burgess} shows why the corollary, if unconditional, would be a strong
+result, and why the manuscript's own route to it is conditional.
+
+The paper closes with the open problems we regard as the real content of the
+audit (\S\ref{sec:discussion}) and with an appendix (\S\ref{app:evidence})
+recording the numerical evidence: a bounded zero scan over two explicitly
+enumerated character families and one algebraic endpoint certificate. Both are
+bounded computations; neither is a proof, and the appendix says so in the terms
+in which the computations were run.
+
+\paragraph{Acknowledgement of method.} Every quantitative statement in this
+paper is tied to a record: a literature record carrying the statement with a
+page window, an experiment record with a search bound where a computation
+exists, and a proof record where a proof exists. Where the record contains only
+the opening sentence of a published proof, we say so in place, and the proof we
+write is then a statement of the route taken in the source, not a re-derivation.
+
+\section{Definitions and notation}\label{sec:defs}
+
+\begin{definition}[Hecke Gr\"ossencharakter of finite order]\label{def:hecke}
+Let $\mathfrak m$ be an integral ideal of $\OK$ and let $I(\mathfrak m)$ be the
+group of fractional ideals of $K$ coprime to $\mathfrak m$. A Hecke
+Gr\"ossencharakter modulo $\mathfrak m$ is a continuous homomorphism
+$\chi:I(\mathfrak m)\to\C^\times$ whose restriction to the principal ideals
+$(\alpha)$ with $\alpha\equiv1\bmod\mathfrak m$ is $\alpha\mapsto
+\alpha^{m}\bar\alpha^{n}$ for some $m,n\in\Z$ with $m+n=0$. It is of
+\emph{finite order} if it factors through the ray class group modulo
+$\mathfrak m$, i.e.\ if the image is contained in the unit circle and is finite.
+For finite-order $\chi$ of conductor $\mathfrak q\mid\mathfrak m$, the completed
+$L$-function $\Lambda(s,\chi)$ is entire with the exception of a possible pole
+at $s=1$ when $\chi$ is trivial, and satisfies a functional equation
+$\Lambda(s,\chi)=\varepsilon(\chi)\Lambda(1-s,\bar\chi)$.
+The case $K=\Q$ recovers the Dirichlet characters.
+\end{definition}
+
+\begin{definition}[analytic conductor]\label{def:cond}
+For $\chi$ of conductor $\mathfrak q$ and $s=\sigma+it$ we write
+\[
+  C(\chi,t)\;=\;|d_K|\,\N(\mathfrak q)\,(2+|t|),
+\]
+where $d_K$ is the discriminant of $K$. For $K$ imaginary quadratic,
+$|d_K|=\N(\mathfrak q_K)$ with $\mathfrak q_K$ the different, and $C(\chi,t)$
+dominates the parameters entering the functional equation: the $\Gamma$-factor
+of $\Lambda(s,\chi)$, the conductor and the height.
+\end{definition}
+
+\begin{definition}[zero-free region, constant width]\label{def:zfr}
+A \emph{zero-free region} for a family $\mathcal F$ of $L$-functions is a set
+$\Omega=\{\sigma>1-\delta(\chi,t)\}$ such that, for all but at most one
+exceptional real character in the family, $L(s,\chi)\neq0$ for
+$s\in\Omega$. The region has \emph{constant width} (or is \emph{fixed}) if
+$\delta(\chi,t)\ge\delta_0>0$ for some absolute constant $\delta_0$ and all
+$(\chi,t)$. A wide class of classical results has the shape
+$\delta(\chi,t)=c/\log C(\chi,t)$ with $c>0$; such a region has no constant
+width, since $\delta(\chi,t)\to0$.
+\end{definition}
+
+\begin{definition}[exceptional real zero]\label{def:siegel}
+Let $\chi$ be a real character. A real number $\beta\in(1-c/\log q,1)$ with
+$L(\beta,\chi)=0$ is called an \emph{exceptional} real zero (Landau--Siegel
+zero). For a fixed modulus at most one character can possess one. If such a
+$\beta$ exists then $L$ has a zero on the real axis at distance $1-\beta$ from
+the boundary of the half-plane of absolute convergence, so no region of width
+exceeding $1-\beta$ can be zero-free. Conversely, a constant-width region for
+the family rules out exceptional zeros of that size.
+\end{definition}
+
+\begin{remark}[Siegel's theorem]\label{rem:siegel}
+For every $\varepsilon>0$ there is $c(\varepsilon)>0$ such that, for every
+modulus $q$ and every real character $\chi$ modulo $q$, $L(\sigma,\chi)\neq0$
+for $\sigma>1-c(\varepsilon)q^{-\varepsilon}$. The constant $c(\varepsilon)$ is
+ineffective: the proof proceeds by contradiction, comparing two members of the
+family, and produces no computable value \cite{siegel}. This is why
+Siegel's theorem cannot be transported into a fixed-width statement: an
+ineffective lower bound for $1-\beta$ is not a constant.
+\end{remark}
+
+\begin{definition}[least quadratic non-residue]\label{def:n}
+For an odd prime $p$ let $n(p)$ be the least positive integer $n$ that is a
+quadratic non-residue modulo $p$. It is classical that
+$n(p)\ll_\varepsilon p^{1/(4\sqrt e)+\varepsilon}$ unconditionally
+\cite{burgess}, and that $n(p)\ll(\log p)^2$ under the Generalized Riemann
+Hypothesis for the Dirichlet $L$-functions of quadratic characters
+\cite{ankeny}. An unconditional bound $n(p)\ll(\log p)^A$ with a fixed $A$ is
+not known.
+\end{definition}
+
+\begin{definition}[the formal question]\label{def:Q}
+We write $\mathcal H_K$ for the family of finite-order Hecke characters of
+$K=\Q(\sqrt{-3})$. The question studied in this paper is:
+\begin{quote}
+(Q) does there exist $\delta>0$ such that, for every $\chi\in\mathcal H_K$ and
+every $t\in\R$, the function $L(s,\chi)$ has no zero with
+$\sigma>1-\delta$, at most one exceptional real zero per conductor being
+allowed?
+\end{quote}
+Equivalently: does $\mathcal H_K$ possess a zero-free region of constant width?
+Neither a positive nor a negative answer is known \emph{a priori}; what the
+next section supplies is the precise strength of the four statements that bear
+on (Q): three unconditional, and the fourth conditional on the Generalized
+Riemann Hypothesis over $\Q(\omega)$.
+\end{definition}
+
+\begin{remark}[on the phrase ``quasi-Riemann hypothesis'']\label{rem:qrh}
+The manuscript audited in \S\ref{sec:gaps} describes its main assertion as a
+solution of the ``quasi-Riemann hypothesis''. We use no such term as a technical
+notion here: the definition the manuscript attributes the phrase to was not
+among the texts available to us, and we met the same phrase elsewhere in the
+literature attached to a different and open assertion. Accordingly every
+statement in this paper is phrased in terms of Definition~\ref{def:zfr} and
+Definition~\ref{def:Q}, which are unambiguous.
+\end{remark}
+
+\section{Main results}\label{sec:main}
+
+The four theorems of this section are the statements of our evidence base that
+bear on (Q): three of them are unconditional, and the fourth is conditional on
+the Generalized Riemann Hypothesis over $\Q(\omega)$ and says so in its
+hypothesis. For each we give the complete hypotheses, the precise region, and
+the route of the proof as recorded in the source. In all four cases our record
+contains only the opening sentence of the published
+proof; we therefore write the proof as a sequence of reductions and say
+explicitly which quantitative step is taken from the source and not recomputed
+here. Nothing in the statements relies on the manuscript audited in
+\S\ref{sec:gaps}.
+
+\begin{theorem}[explicit Vinogradov--Korobov region; Khale]\label{thm:khale}
+Let $q\ge3$ be an integer and $\chi$ any Dirichlet character modulo $q$ (not
+necessarily primitive), with $L(s,\chi)$ its Dirichlet $L$-function and
+$s=\sigma+it$. Then:
+(i) for $|t|\ge10$,
+\[
+  L(\sigma+it,\chi)\neq0\quad\text{whenever}\quad
+  \sigma\;\ge\;1-\frac{1}{10.5\log q+61.5\,(\log|t|)^{2/3}(\log\log|t|)^{1/3}};
+\]
+(ii) there is an absolute, effectively computable constant $Y>0$ such that for
+$|t|\ge Y$ the same conclusion holds with $10.5$ and $61.5$ replaced by $10.1$
+and $49.13$.
+\end{theorem}
+
+\begin{proof}
+\emph{(1) Reduction to a lower bound for the logarithmic derivative.}
+Let $\sigma>1$ and $t\in\R$. The trigonometric inequality
+$3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$, applied to the Dirichlet
+series of $-L'/L$ (whose coefficients are supported on prime powers and are
+non-negative for $\chi$ and its powers at $\sigma>1$), gives
+\[
+  3\Bigl(-\Res\frac{L'}{L}(\sigma,\chi)\Bigr)
+  +4\Bigl(-\Res\frac{L'}{L}(\sigma+it,\chi)\Bigr)
+  +\Bigl(-\Res\frac{L'}{L}(\sigma+2it,\chi)\Bigr)\;\ge\;0 .
+\]
+The first term is controlled below by $-\log(q(1+|\sigma-1|^{-1}))-O(1)$, which
+is where the pole at $s=1$ (or the absence of it, for non-principal $\chi$)
+enters. Hence an upper bound for $\Res L'/L$ at $\sigma+it$ and $\sigma+2it$
+yields a lower bound for $\Res L'/L$ at $\sigma$, and by integration a lower
+bound for $|L(\sigma_0+it,\chi)|$ for $\sigma_0>1$; a zero at
+$\sigma'+it$ with $\sigma'$ close to $1$ then contradicts that bound.
+
+\emph{(2) Upper bounds for the logarithmic derivative.}
+For $s$ with $\Res s\ge1$ and $|\Im s|=t$, the Vinogradov--Korobov method
+bounds $L'/L(s,\chi)$ by the analogous bound for $\zeta$ plus the conductor
+term: one writes $L'/L$ as a sum over $n\le X$ plus a tail estimated by
+partial summation, and applies van der Corput's method (exponent pairs) to the
+resulting exponential sum. In the source the outcome has the shape
+\[
+  \Bigl|\frac{L'}{L}(s,\chi)\Bigr|\;\ll\;\log q+(\log|t|)^{2/3}
+  (\log\log|t|)^{1/3},
+\]
+with absolute constants; the explicit constants in Theorem~\ref{thm:khale} are
+obtained by carrying the explicit versions of the two ingredients through.
+
+\emph{(3) Optimisation.}
+Inserting the bound of step (2) into the inequality of step (1) and solving for
+$\sigma$ gives (i) in the range $|t|\ge10$, the range in which the explicit
+estimate for the auxiliary function used in step (2) is stated. Refining the
+split of the sum in step (2) and re-optimising yields (ii), whose lower bound on
+$|t|$ is the absolute computable constant $Y$ of the statement. The transition
+between the two branches is the point at which the explicit constants are
+traded against the range in $t$; it is not a gap.
+\end{proof}
+
+\begin{remark}\label{rem:khale-scope}
+Theorem~\ref{thm:khale} is unconditional and explicit, and it is the strongest
+unconditional statement about Dirichlet $L$-functions in our evidence base. Its
+width is
+\[
+\bigl(10.5\log q+61.5(\log|t|)^{2/3}(\log\log|t|)^{1/3}\bigr)^{-1},
+\]
+which tends to $0$ as $q(2+|t|)\to\infty$. It therefore gives no information about
+$\sigma$ in a fixed half-plane, and in particular it does not give
+$\sigma>7/8$ or $\sigma>11/12$ for any fixed $t$ once $q$ is large. We did not
+recompute the constants $10.5$, $61.5$, $10.1$, $49.13$, $Y$; they are those of
+the source, and our record contains the statement, not the computation.
+\end{remark}
+
+\begin{theorem}[explicit de la Vall\'ee Poussin region; Kadiri]\label{thm:kadiri}
+Let $q$ be an integer with $3\le q\le400\,000$ and let $\chi$ be a
+non-principal primitive Dirichlet character modulo $q$. Then
+\[
+  L(s,\chi)\neq0\qquad\text{for}\qquad
+  \Res s\;\ge\;1-\frac{1}{5.60\,\log\bigl(q\max(1,|\Im s|)\bigr)} .
+\]
+The constants $6.436$ and $9.646$ of the earlier literature are improved to
+$5.60$ in this range; the case $q>400\,000$ is not covered.
+\end{theorem}
+
+\begin{proof}
+\emph{(1) An explicit positivity inequality.}
+The same trigonometric inequality as in step (1) of the proof of
+Theorem~\ref{thm:khale} is applied at $s=\sigma$, $\sigma+it$, $\sigma+2it$
+with $\sigma>1$ chosen as close to $1$ as the argument allows. For a
+non-principal primitive $\chi$ there is no pole at $s=1$, so the first term is
+estimated by $\log q$ plus a term in $(\sigma-1)^{-1}$ which is optimised
+afterwards; this is the standard explicit Hadamard--de la Vall\'ee Poussin
+inequality.
+
+\emph{(2) Explicit input bounds.}
+The two remaining terms are bounded by explicit estimates: for $\zeta$, the
+bounds for $\zeta'/\zeta$ at height $2t$ in the region $\sigma>1$; for
+$L'/L(\cdot,\chi)$ at height $t$, an explicit bound in terms of $\log q$ and
+$\log(2+|t|)$ obtained from the Euler product together with an explicit
+truncation of the Dirichlet series. The restriction $q\le400\,000$ is exactly
+the range in which the numerical optimisation of the resulting inequality was
+carried out in the source; beyond it the constants produced by that
+optimisation are not asserted.
+
+\emph{(3) Solving the inequality.}
+Substituting the bounds of step (2) into step (1) and solving for $\sigma$ in
+terms of $\log(q\max(1,|\Im s|))$ gives the stated region with constant $5.60$.
+Because the argument is a positivity inequality for a single character at a
+single height, it needs no information about other characters and no
+exceptional-zero hypothesis: the single exception clause of
+Definition~\ref{def:zfr} is vacuous here for non-principal $\chi$.
+\end{proof}
+
+\begin{remark}\label{rem:kadiri-scope}
+Theorem~\ref{thm:kadiri} is the sharpest explicit de la Vall\'ee Poussin type
+region in our record, and like Theorem~\ref{thm:khale} its width tends to $0$
+with the conductor. Two features bound its use: the range $q\le400\,000$, and
+the fact that the width is measured in $\log q$, so that at $q$ of cryptographic
+size the region is narrower than $10^{-2}/\log q$. Neither feature can be
+removed by re-reading the proof; both are properties of the method.
+\end{remark}
+
+\begin{theorem}[positive proportion of quadratic characters without real zeros;
+Conrey--Soundararajan]\label{thm:cs}
+Let $d$ be an integer with $d\equiv0$ or $1\pmod 4$ and let
+$\chi_d(n)=(\tfrac dn)$ be the associated real Dirichlet character, of conductor
+at most $|d|$; for odd positive squarefree $d$, $\chi_{-8d}$ is the primitive
+real character of conductor $8d$ with $\chi_{-8d}(-1)=-1$. Then for at least
+$20\%$ of the odd positive squarefree integers $d$ one has
+\[
+  L(\sigma,\chi_{-8d})>0\qquad\text{for all }0\le\sigma\le1 .
+\]
+Equivalently, for a positive proportion of the discriminants $-8d$ the
+$L$-function has no real zero in $[0,1]$.
+\end{theorem}
+
+\begin{proof}
+\emph{(1) Mollified moments at the centre.}
+The argument works with the values $L(\tfrac12,\chi_{-8d})$ and a mollifier of
+length $d^{1/2-\varepsilon}$. The first mollified moment is evaluated
+asymptotically by expanding the Dirichlet series and counting; the second
+mollified moment is bounded above by the same expansion with Cauchy--Schwarz in
+the mollifier coefficients. Both computations use the quadratic character sum
+estimates available for $\chi_{-8d}$ and no hypothesis.
+
+\emph{(2) A positive proportion of non-vanishing.}
+Writing $M_1$, $M_2$ for the first and second mollified moments, the inequality
+$M_1^2\le M_2\cdot\#\{d\le x:L(\tfrac12,\chi_{-8d})\neq0\}$ (Cauchy--Schwarz in
+the indicator of non-vanishing) shows that a positive proportion of
+$d\le x$ has $L(\tfrac12,\chi_{-8d})$ bounded away from $0$.
+
+\emph{(3) From non-vanishing at the centre to the absence of real zeros.}
+The passage from step (2) to the statement in the theorem is the content of the
+source: a real zero of $L(\cdot,\chi_{-8d})$ in $[0,1]$ is shown to be
+incompatible, for the characters counted in step (2), with the size of the
+mollified moment. The proportion $20\%$ is what the second moment bound yields
+after optimisation. We record this step as the source's, since our evidence
+contains only the opening sentence of the proof; we did not recompute the
+optimisation that produces the constant $20\%$.
+\end{proof}
+
+\begin{remark}\label{rem:cs-scope}
+Theorem~\ref{thm:cs} is a statement about real zeros of a positive proportion of
+quadratic characters. It does not produce a zero-free half-plane: for the
+remaining $80\%$ of characters it says nothing about real zeros, and it says
+nothing about zeros with $|\Im s|>0$. In particular it cannot be combined with
+Theorem~\ref{thm:khale} or Theorem~\ref{thm:kadiri} to obtain a fixed width,
+because the three statements quantify over disjoint or differently constrained
+families. Its correct use in the present context is as evidence that real zeros
+are rare, not as an input excluding them.
+\end{remark}
+
+\begin{theorem}[Patterson's conjecture under GRH; Dunn--Radziwi\l\l]\label{thm:dr}
+Assume the Generalized Riemann Hypothesis for the Hecke $L$-functions over
+$\Q(\omega)$, and let $W$ be a smooth test function on $(0,\infty)$ with
+compact support. Then, as $X\to\infty$,
+\[
+  \sum_{\substack{p\equiv1\ (3)\\ p\le X}}\frac{S_p}{2\sqrt p}\,W\!\Bigl(\frac
+  pX\Bigr)\;\sim\;
+  \frac{(2\pi)^{2/3}}{3\Gamma(2/3)}
+  \Bigl(\int_0^\infty W(x)x^{-1/6}\dd x\Bigr)\frac{X^{5/6}}{\log X},
+\]
+where $S_p=\sum_{n=1}^{p}e(n^3/p)$ is the cubic Gauss sum and $e(x)=e^{2\pi ix}$.
+The hypothesis is not removable: the conclusion is conditional on GRH over
+$\Q(\omega)$.
+\end{theorem}
+
+\begin{proof}
+\emph{(1) An explicit formula under GRH.}
+Under GRH the non-trivial zeros of the Hecke $L$-functions of $\Q(\omega)$ lie on
+$\Res s=\tfrac12$, so the explicit formula expresses the weighted sum over prime
+ideals $\mathfrak p$ of $\Q(\omega)$ with $\N\mathfrak p=p\equiv1\ (3)$ of
+$S_{\mathfrak p}\,W(\N\mathfrak p/X)/\sqrt{\N\mathfrak p}$ as a main term plus a
+sum over zeros of size $O(X^{1/2+\varepsilon})$; the cube-root phase of $S_p$
+makes the main term of size $X^{5/6}/\log X$, which dominates.
+
+\emph{(2) Poisson summation and the cubic large sieve.}
+The principal term is evaluated by Poisson summation in $\OK$: the cubic
+exponential sum $S_p$ is smoothed and summed over $p\equiv1\ (3)$, and the
+resulting lattice count produces the factor $x^{-1/6}$ and the constant
+$(2\pi)^{2/3}/(3\Gamma(2/3))$. The error is controlled by a dispersion estimate
+for cubic Gauss sums, i.e.\ by a cubic analogue of the large sieve; the source
+shows in addition that that sieve is sharp up to a factor $X^{o(1)}$, which is
+what makes the main term visible.
+
+\emph{(3) Identification of the main term.}
+Collecting steps (1) and (2) gives the asymptotic with the constant and the
+$X^{5/6}/\log X$ growth displayed in the statement; this is Patterson's
+prediction for the mean of cubic Gauss sums, here confirmed under GRH. The
+proof says nothing about the case in which GRH fails, and the sum runs over
+primes in one residue class modulo $3$ only.
+\end{proof}
+
+\begin{remark}[what the four theorems do not give]\label{rem:no-fixed}
+None of Theorems~\ref{thm:khale}--\ref{thm:dr} answers question (Q) of
+Definition~\ref{def:Q}.
+Theorem~\ref{thm:khale} and Theorem~\ref{thm:kadiri} give regions whose widths
+tend to $0$ with the conductor, uniformly in the character but not uniformly
+away from $0$ in $\sigma$; evaluated at a fixed conductor they give a numerical
+region, and at growing conductor they give none.
+Theorem~\ref{thm:cs} concerns real zeros of a positive proportion of quadratic
+characters and yields no half-plane.
+Theorem~\ref{thm:dr} is conditional on GRH and concerns cubic Gauss sums rather
+than zero-free regions.
+Consequently the family $\mathcal H_K$ of Definition~\ref{def:Q} has, in our
+evidence base, no unconditional fixed-width zero-free region, and this is a
+statement about the evidence base, not a theorem that no such region exists.
+The distinction matters: the former is a report on what is written down, the
+latter would be a negative solution of a hard problem, and we do not claim it.
+\end{remark}
+
+\section{Discussion and open problems}\label{sec:discussion}
+
+\subsection*{Why the gap between \eqref{eq:vVPS} and a fixed half-plane is structural}
+
+Suppose one tries to deduce a fixed half-plane for $\mathcal H_K$ from
+Theorems~\ref{thm:khale} and \ref{thm:kadiri}. Two obstructions appear, and
+neither is a matter of constants.
+
+The first is the type of the dependence on the conductor. A region of the form
+$1-c/\log C$ is a statement valid for $\sigma$ at distance about
+$1/\log C$ from the boundary; to conclude $\sigma>1-\delta$ one needs
+$c/\log C\ge\delta$ for all $C$, i.e.\ an upper bound on $C$. Since $C$ is
+unbounded over the family, no such conclusion is available. Equivalently: the
+statement ``$L$ has no zeros with $\sigma>1-\delta$'' and the statement ``$L$ has
+no zeros with $\sigma>1-c/\log C$'' are not comparable by any argument that
+does not use an upper bound for $C$.
+
+The second is the exceptional zero. Even a region of width $1-c/\log C$ holds
+only up to one exceptional real character per conductor
+(Definition~\ref{def:siegel}). A fixed-width region must exclude such a zero,
+and excluding it is precisely what Siegel's theorem does not do: the
+ineffectivity of $c(\varepsilon)$ in Remark~\ref{rem:siegel} is not a defect of
+the proof that a better proof would repair, but a consequence of the method of
+comparing two members of the family. Any argument that produced a fixed width
+would therefore have to produce an effective bound excluding Siegel zeros,
+which is a major open problem even over $\Q$.
+
+\subsection*{What the bounded computations can and cannot do}
+
+The appendix reports a zero scan over two explicitly enumerated character
+families of conductor level $147$ and height up to $24$, and an algebraic
+endpoint certificate for a two-variable inequality on a rectangle. Neither
+touches (Q). A scan over a bounded region, with a zero counter validated against
+known zeros of $\zeta$, can refute a claimed region by exhibiting a zero, and
+can support it only in the weak sense of failing to find one inside the bound.
+The endpoint certificate verifies an inequality on a grid together with an exact
+rational recheck at the minimum; it is not a proof of the inequality on the
+continuous rectangle, which would require interval arithmetic or a Sturm-type
+argument. We state both in these terms and draw no conclusion about (Q) from
+either.
+
+\subsection*{Open problems}
+
+\begin{openproblem}\label{op:fixed}
+Does there exist $\delta>0$ such that every finite-order Hecke
+$L$-function over $\Q(\sqrt{-3})$ has no zero with $\sigma>1-\delta$, at most
+one exceptional real zero per conductor being allowed? Equivalently, does
+question (Q) of Definition~\ref{def:Q} have a positive answer? No known
+unconditional region for this family has constant width
+(Remark~\ref{rem:no-fixed}), and the case of $\Q$ alone is open because it
+contains the problem of Siegel zeros.
+\end{openproblem}
+
+\begin{openproblem}\label{op:semantic}
+Give an effective, explicit bound $c(\varepsilon)$ in Siegel's theorem, or else
+an argument excluding exceptional real zeros in a fixed-width region by a route
+that does not compare characters. A solution of the second alternative would
+settle problem~\ref{op:fixed} for the subfamily of real characters.
+\end{openproblem}
+
+\begin{openproblem}\label{op:probes}
+For the reduction criterion used by the manuscript audited in
+\S\ref{sec:gaps}: prove, uniformly over the family of test functions admitted by
+that criterion, the approximation property that is there assumed. We state the
+problem abstractly because the hypotheses are stated abstractly in the
+manuscript: an analytic family $\{H_\eta\}$ of test functions on a strip, a
+multiplicative normalization $H_\eta(s)=H(s)A_\eta(1+R_\eta(s))$, and the demand
+that $|R_\eta|\ll Z^{-\mu}$ hold uniformly for every member of the family in a
+fixed vertical strip. Verifying it for one member is a computation; verifying it
+for the whole family is the open problem (\S\ref{sec:gaps}, item (A2)).
+\end{openproblem}
+
+\begin{openproblem}\label{op:type}
+Is there a general mechanism that promotes a de la Vall\'ee Poussin type region
+over a number field $K$ to a region of width $c/\log\log C$, or is the
+$\log$-width the natural limit of the Hadamard--de la Vall\'ee Poussin method?
+A clean statement of the obstruction would already clarify whether the failure
+in \S\ref{sec:gaps} is a property of one manuscript or of the method.
+\end{openproblem}
+
+\section{Where a claimed constant-width region breaks}\label{sec:gaps}
+
+This section audits an unpublished manuscript (referred to below as
+\emph{the manuscript}) which asserts, for the whole family $\mathcal H_K$,
+vanishing in $\Res s>7/8$ and in $\Res s>11/12$, and deduces a bound
+$n(p)\le C(\log p)^{A}$ with $A=32$ for the least quadratic non-residue. We do
+not restate those assertions as theorems, and we do not cite the manuscript as a
+source for anything. What we record is the outcome of a line-by-line audit: the
+parts of the argument that we recomputed and agree with, the parts that are
+hypotheses rather than conclusions, and the point at which the chain stops.
+
+\subsection{What the manuscript claims}
+
+Three claims are separated in the manuscript, and they are of very different
+strength.
+(i) For every finite-order Hecke Gr\"ossencharakter of $K=\Q(\sqrt{-3})$, and
+for every Dirichlet character, $L(s,\chi)$ has no zero with $\Res s>7/8$.
+(ii) The same family has no zero with $\Res s>11/12$, obtained as an
+intermediate station of the argument for (i).
+(iii) $n(p)\le C(\log p)^{A}$ with $A=32$, obtained from (i) via a strip
+conversion and a square-root algorithm modulo $p$.
+Claim (iii) is the strongest: by Definition~\ref{def:n} it would improve
+Burgess's $p^{1/(4\sqrt e)+\varepsilon}$ to a power of $\log p$ unconditionally,
+and would even improve Ankeny's conditional $(\log p)^2$ in the exponent
+$A=32$ versus $2$. We note this not as an argument against the manuscript but as
+a calibration of what an unconditional proof of it would mean.
+
+\subsection{What we recomputed and agree with}
+
+The argument has a function-theoretic skeleton which we did recompute and which
+contains no arithmetic input; we record it as sound. In the notation of the
+manuscript: if for a test function $\eta$ one has a low estimate
+$|J_\eta(Z)|\ll Z^{C(\sigma_0)+\omega}$ and a high estimate
+$|J_\eta(Z)-f_\eta|\ll Z^{C(\beta^*)-m}$ with $m,\omega$ independent of $\eta$,
+then $1/L_F^S$ extends holomorphically past $\beta^*$, which contradicts the
+assumed zero. The statement is pure function theory: the two estimates
+localize the same integral from below and above, and the gap between the
+exponents $C(\beta^*)-m$ and $C(\sigma_0)+\omega$ is what produces the
+contradiction. It depends on no new arithmetic, and it can be audited
+independently of the rest of the manuscript.
+
+We also recomputed, and agree with, the following intermediate steps.
+A plane additive large sieve of the shape
+$\sum_{q_m\le Q}|\sum_j a_je(mz_j)|^2\ll(Q+\delta^{-2})\sum_j|a_j|^2$ is
+correct as stated, and its constant $Q+\delta^{-2}$ is of the same type as the
+classical $M^2+\delta^{-2}$; in particular the exponent of the modulus is not
+silently lowered. A vertical/horizontal uniformity lemma giving
+$K_{r,Z}(t)\ll(1+|t|)^{-L}$ together with $|F_Z|\le CZ^B(1+|t|)^J$ yields
+$O_N(Z^BT^{-N})$ outside a box and $O_N(Z^B(1+T)^{-N})$ on horizontal segments,
+under the index relation $L>N+J+m$ respectively $L>N+J+m-1$; the bookkeeping
+closes. A row-count computation with
+$R(\delta)=\min\{1,\max\{1-\delta/2,4/3-\delta\}\}$ produces
+$\#B\ll U^{R(\delta)+\varepsilon}(1+T_1)^{A_\eta}$, and the three minima and the
+two ranges of $\delta$ agree across subsections. Finally, the passage from a
+closed-in-form construction to its absolute-value bound is done without
+division, so that no non-vanishing of a local factor is assumed in the middle of
+a step whose purpose is to prove non-vanishing; this is the correct way to avoid
+a circularity, and we record it as such.
+
+\subsection{The five inputs that are assumed and not proved}
+
+The audit isolates five places at which the manuscript does not derive what it
+needs. Each is stated in the manuscript as if it followed from the surrounding
+estimates; in each case it does not, and in each case the conclusion of the
+argument depends on it. This is the substance of the report.
+
+\begin{enumerate}
+\item[(A1)] \emph{Stability of the fixed data under enlargement of the external
+order.} The manuscript assumes that increasing the external test order $N$
+changes only external test seminorms, and leaves unchanged the already fixed
+real powers and the constants $A_\eta$, $B_\eta$ attached to the test family.
+This is not derived; it is written into the hypothesis line of the lemma that
+uses it. The two numerical losses of the argument (one of size $1/4800$ in one
+part, one of size $\max\{m_{\mathrm{high}},m_w,m_z,m_P\}/4$ in the other) are
+both closed using it. What would be needed is a quantifier rearrangement: fix
+all heights and all powers before $N$ is chosen, and list the dependence of
+$A_\eta$, $B_\eta$ on $N$ explicitly.
+\item[(A2)] \emph{Uniform approximation for the whole test family.} The
+manuscript assumes that a normalized probe satisfies
+$H_{\eta,1,Z}(s,1,1/6)=H_\eta(s)Z^{\ell/6}A_\eta(1+R_{\eta,Z}(s))$ with
+$|R_{\eta,Z}|\ll Z^{-\mu}$ uniformly on a vertical line. For the base probe this
+is a direct computation ($A_\eta=1$, $R\equiv0$); for the remaining probes of
+the admitted family the manuscript verifies it nowhere. Consequently every
+lemma downstream of this assumption has, in the manuscript, an established
+range consisting of the base probe alone. This is open problem~\ref{op:probes}.
+\item[(A3)] \emph{The blocked case of the same approximation.} For a family
+indexed by a finite set $\Lambda$ with at most $C(1+\log Z)^D$ members per
+point, the blocked analogue of (A2) is stated and not verified; only the
+single-block case is checked. A blocked family is not a perturbation of a
+single block when the blocks move with $Z$, which is exactly the situation of
+the argument.
+\item[(A4)] \emph{The capacity replacement.} One step of the argument replaces a
+capacity computation by a bound in which the row exponent is raised by $\Delta/4$
+(so that $13/64$ and $51/64$ are complementary). The arithmetic of the
+complementarity is correct; the derivation of the replacement is not given. This
+is the first place in the argument where an approximation is admitted without
+proof rather than a step that is merely tedious.
+\item[(A5)] \emph{Non-circularity of the local error control.} One proposition
+needed for the error control is conditional on a bound
+$|L(1-w,\psi)|\ll U^{\varepsilon}$ for a family of characters $\psi$ attached to
+the construction, and the manuscript does not establish that this bound is
+available unconditionally from its own earlier sections. If the earlier section
+that would supply it depends on the very region ($\sigma>7/8$) being proved,
+the argument is circular. Determining which of the two is the case requires
+aligning two parameter grids, which we did not do; we record the circularity as
+an open possibility, not as a fact.
+\end{enumerate}
+
+\subsection{Where the chain stops}
+
+The interruption is at (A1), and it propagates.
+The proof of the low estimate is organised so that the external order $N$ is
+chosen last, after the test function and its parameters are fixed. The two
+numerical losses quoted above are then computed as if the constants of the test
+family did not move when $N$ moves. If they do move --- and the manuscript gives
+no argument that they do not --- then the two losses are not constants but
+functions of $N$, and the gap between the exponents in the reduction criterion
+(which must be a fixed positive number) is not established. Everything after
+that point is conditional on (A1). This is compatible with all our other
+findings: the pieces we recomputed (the reduction criterion, the large sieve,
+the uniformity lemma, the row count, the division-free local construction) are
+correct as pieces, and the defect is that one piece is an assumption which the
+final assembly uses as a theorem.
+
+The correct conclusion is therefore the one stated in
+Remark~\ref{rem:no-fixed}: the manuscript exhibits a coherent conditional
+scheme, with five named hypotheses, and does not establish an unconditional
+region of any fixed width. We record this as a gap, not as an error: we have not
+found a false statement, we have found five statements that are assumed.
+
+\subsection{The corollary on the least quadratic non-residue}
+
+Claim (iii) rests on claim (i) plus two further steps: a conversion of a
+zero-free strip into a bound on the least quadratic non-residue, and a
+deterministic square-root algorithm modulo $p$ whose running time is
+polynomial in $\log p$ once such a non-residue is known. Both steps we checked as
+arguments and both are correct \emph{given} the strip: the conversion is
+arithmetic (a zero-free region of width $\delta$ implies
+$n(p)\ll(\log p)^{1/\delta+o(1)}$, so $\delta=1/8$ gives exponent
+$\approx8$, and the manuscript's stated exponent $A=32$ is weaker than what
+$\delta=1/8$ would give, hence not in conflict with the conversion), and the
+algorithm is the standard Euler criterion plus a sequential search plus
+Tonelli--Shanks, each of which is polynomial in $\log p$; the stopping rule
+(found, hence stop) does not require knowing the constant $C$ in advance. The
+weak link is claim (i), and claim (i) rests on (A1)--(A5). We therefore record
+(iii) as conditional on the same five inputs, and we do not use it anywhere in
+this paper.
+
+Two misreadings should be excluded explicitly, because they are natural and both
+are wrong. First, the corollary is not in conflict with Burgess: any fixed power
+of $\log p$ is smaller than $p^{\eta}$ for every $\eta>0$, so
+$(\log p)^{32}\ll p^{\eta}$ and the two statements are compatible; the corollary
+is simply much stronger. Second, the manuscript's strip argument does not
+contradict Ankeny: Ankeny's bound is conditional on GRH and holds with exponent
+$2$; an unconditional exponent $32$ would be weaker in the exponent but
+unconditional, which is a different claim, not a conflicting one. The only real
+question about the corollary is the status of claim (i), and that status is
+conditional.
+
+\section*{References}
+
+\begin{thebibliography}{99}
+
+\bibitem[Ank]{ankeny}
+N.~C. Ankeny,
+\emph{The least quadratic non residue},
+Annals of Mathematics \textbf{55} (1952), 65--72.
+
+\bibitem[Ahn]{ahnkwon}
+Y.-H. Ahn and S.-H. Kwon,
+explicit zero-free regions for Hecke $L$-functions over number fields
+(descriptive title; bibliographic data as recorded in our evidence base),
+Journal of Number Theory \textbf{145} (2014), 372--390,
+doi:10.1016/j.jnt.2014.06.008.
+
+\bibitem[Bur]{burgess}
+D.~A. Burgess,
+\emph{On character sums and $L$-series. II},
+Proceedings of the London Mathematical Society \textbf{13} (1963), 524--536.
+
+\bibitem[Col]{coleman}
+M.~D. Coleman,
+a zero-free region for Hecke $L$-functions over number fields
+(descriptive title; bibliographic data as recorded in our evidence base),
+Mathematika \textbf{36} (1990), 253--264,
+doi:10.1112/s0025579300013000.
+
+\bibitem[CS]{conrey}
+J.~B. Conrey and K. Soundararajan,
+\emph{Real zeros of quadratic Dirichlet $L$-functions},
+Inventiones Mathematicae \textbf{150} (2002), 1--44.
+
+\bibitem[DR]{dunn}
+A. Dunn and M. Radziwi\l\l,
+\emph{Bias in cubic Gauss sums: Patterson's conjecture} (preprint);
+the statement used here is its Theorem~1.1 under GRH over $\Q(\omega)$.
+
+\bibitem[Kad]{kadiri}
+H. Kadiri,
+\emph{Explicit zero-free regions for Dirichlet $L$-functions},
+Mathematika \textbf{64} (2018), 221--235,
+doi:10.1112/s0025579318000037.
+
+\bibitem[Kha]{khale}
+T. Khale,
+\emph{An explicit Vinogradov--Korobov zero-free region for Dirichlet
+$L$-functions},
+Quarterly Journal of Mathematics (2024).
+
+\bibitem[Sie]{siegel}
+C.~L. Siegel,
+\emph{On the zeros of the Dirichlet $L$-functions},
+Annals of Mathematics \textbf{46} (1945), 409--422,
+doi:10.2307/1969160.
+
+\end{thebibliography}
+
+\appendix
+\section{Computational evidence}\label{app:evidence}
+
+This appendix records the computations on which no theorem of this paper
+depends, stated with their bounds and in the terms in which they were run. Both
+were executed in a separate process and both are cross-checks; neither is a
+proof, and the corresponding records carry a disclaimer to that effect.
+
+\subsection{A bounded zero scan}\label{app:scan}
+
+The scan takes the family of finite-order Hecke Gr\"ossencharaktere over
+$K=\Q(\sqrt{-3})$ with conductor of norm $p$ for $p\in\{7,13\}$ that are
+explicitly enumerable and engine-certifiable, and counts zeros in the rectangles
+$\{\Res s\in[7/8,0.9999],\ 0\le\Im s\le T\}$ and
+$\{\Res s\in[11/12,0.9999],\ 0\le\Im s\le T\}$ for $T\in\{12,24\}$.
+The counter is the argument principle (winding number) taken on the boundary of
+the rectangle; it is validated at gate $0$ on the Riemann zeta function, where
+the same rectangles are known to contain $\zeta$-zeros and the counter finds
+them. Coefficients are taken for $n\le3000$.
+
+The outcome, for the record with identifier \texttt{exp:000053}: no zero was
+found in either rectangle for any admitted character. The bound is stated in the
+record as follows, and we reproduce it without paraphrase: the sliver
+$0.9999<\Res s\le1$ is \emph{not} covered numerically; $\Res s>1.20$ is
+zero-free by absolute convergence of the Euler product (a theorem, not a
+computation); and the record's own disclaimer reads that a bounded computation
+supports or refutes nothing beyond the stated bound, where ``supports'' means
+that no zero was found inside the bound by a validated counter with a non-empty
+positive control.
+
+Two features of the record deserve emphasis, because they determine what may be
+inferred. First, the scan is over a bounded region and a finite list of
+characters; it says nothing about characters of other conductors, and nothing
+about heights above $24$. Second, an earlier lineage of the same claim, run with
+an earlier version of the code, reported zeros in the region $\Res s>7/8$ for
+several characters and was subsequently voided by its author because the code
+had changed; since the counter is the only instrument here, a record produced by
+an unvalidated version of it carries no evidential weight in either direction,
+and we cite none of those records. The scan reported above is from the lineage
+whose counter passes the zeta gate.
+
+Nothing in this subsection bears on question (Q): a scan at conductor level
+$147$ and height $24$ is consistent with a fixed-width region and also with the
+absence of one.
+
+\subsection{An algebraic endpoint certificate}\label{app:cert}
+
+A two-variable inequality on a rectangle, $\delta\in[1/50,5/6]$ and
+$y\in[0,1/2]$, is asserted with a positive lower bound of the form
+$-E^*\ge49/440640$, together with four algebraic identities that reduce the
+inequality to that bound. The record \texttt{exp:000008} reports a brute-force
+grid search over $8201\times2001$ points, a local refinement of
+$401\times401$ in two stages, and an exact rational recheck at the numerical
+argmin. The minimum on the grid is $2.28147\times10^{-4}$, attained at the grid argmin
+$\delta\approx0.3865951$, $y=0$; the run then refines locally, and its reported
+minimum sits near $\delta\approx0.386638$, $y=0$. The two abscissas differ by
+$4.3\times10^{-5}$, which is below the grid step $1/8200$, so they are the same
+minimum seen at two resolutions; we quote the refined one and record the grid
+one here so that the two numbers can be matched against the run. The exact
+rational value computed at the refined point is
+$148633280417/651479437500000$, which is positive and of the same order.
+The record's verdict is that the identities and the bound check out.
+
+What this is not: it is not a proof of the inequality on the continuous
+rectangle. A grid search with a positive minimum produces a positive lower bound
+on the grid; passing to the rectangle requires either interval arithmetic or a
+Sturm-type argument for the polynomial (or rational) expression in each
+variable. That upgrade was not carried out, and the record does not claim it.
+Accordingly we describe the outcome as a verification of the asserted identities
+and a numerical check of the bound, not as a proof.
+
+\subsection{Bibliographic notes}\label{app:biblio}
+
+For two entries of the reference list, namely \cite{coleman} and \cite{ahnkwon},
+the full texts were not available to us, and the titles are recorded in
+descriptive form rather than transcribed from the papers; the volumes, years and
+DOIs are those of our records. The constants attributed to those two works in
+\S\ref{sec:main} are therefore mentioned only qualitatively, and no theorem of
+this paper depends on their exact form. For \cite{dunn} the statement used is
+the Theorem~1.1 of the preprint version, as recorded; the numbering in the
+published version may differ.
+
+\subsection{Provenance of the statements}\label{app:prov}
+
+Each theorem of \S\ref{sec:main} is tied to a record in our ledger that carries
+the statement, its hypotheses and the exact region, together with a page window
+for the cited paper. None of those records carries a verified verbatim
+quotation: the ledger field that would hold a character-by-character comparison
+against an extracted text is unset for every theorem of this paper, which means
+that no comparison has been made --- it is neither a pass nor a failure --- and
+for the one entry we examined in detail the local copy of the cited paper is not
+held at all, so no comparison could be attempted there. We therefore make no
+claim of verbatim verification anywhere in this paper. Where the record carries
+only the opening sentence of the published proof, we say so in \S\ref{sec:main}:
+once in the opening paragraph of that section, where the statement is made for all
+four theorems together, and again inside the proof of Theorem~\ref{thm:cs}; what is written there is a statement of the route of
+the source, not a transcription of it, and no claim of line-by-line verification
+of the source's argument is made. The manuscript
+audited in \S\ref{sec:gaps} has no record in our literature table and is cited
+nowhere.
+
+The V sign-off column of the mapping table below is read from our ledger; for each
+of the four theorems of \S\ref{sec:main} the reading is: \emph{not reviewed}. The
+four ledger rows are present and readable, and each of them carries
+\texttt{bits.reviewed=false}, \texttt{bits.proof=false}, grade
+\texttt{conjecture} and an unset verbatim-quotation field. The string
+``(unread)'' that the renderer prints in that column stands for the absence of any
+sign-off record for the row. In the present case no such record exists: the four
+ledger rows were read, and each of them records that there is no V sign-off, so
+the column has nothing to print and prints ``(unread)''. That is the absence of a
+signature, not an unreadable ledger row, and it is not reported here as a signed
+statement. Accordingly no independent line-by-line verification of these four
+statements was carried out in this work, and none of them is claimed as proved
+here. The statement each row carries, its hypotheses, its page window, and the
+ledger reading that no verbatim comparison was performed are given in the
+corresponding line of \S\ref{app:prov} above and in the ledger row named in the
+table.
+
+\input{mapping-appendix}
+\end{document}

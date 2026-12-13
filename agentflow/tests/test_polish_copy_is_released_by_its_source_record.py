@@ -126,6 +126,13 @@ def _signed_source(st: Store, *, body: str = BODY) -> str:
     (pathlib.Path(st.root) / REL_F).write_text(text, encoding="utf-8")
     CF.issue_credential(st.root, proof_text=body, statement_id=SID,
                         manuscript=REL_F, artifact_path=REL_F)
+    # 2026-12-06：签不再带命题号 => 源稿的归属只按（稿路径, 正文 sha）认，
+    # 所以这份稿要记到命题行上（真实工作区里 B 收录之后就是这样）。
+    with st.tx("statements") as tx:
+        one = tx.find("statements", stmt_id=SID)
+        one["manuscripts"] = {"1": REL_F}
+        one["proof_sha256"] = sha
+        tx.upsert("statements", one)
     return REL_F
 
 

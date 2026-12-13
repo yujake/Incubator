@@ -3609,7 +3609,13 @@ def test_negative_control_a_claimed_pending_sign_that_does_not_sign_is_still_mis
     assert one["pending_rows"] == 1 and one["pending_signable"] is False, one
     assert "签不住" in one["why"], one
     red = _gate(st, report)
-    assert red.status["acceptance"] == "unknown", red.to_dict()
+    # 2026-12-13：这一格从 `unknown` 变 `blocked_pending_fix` —— 判词行是「有毛病」、
+    # 秘书轴也是 fault（盘上就有一条站得住的缺陷），而板上没有任何修复义务 ⇒ 交付门
+    # 按"缺陷没人被派去修"读（`readings.pending_fix.unopened`）。这是"确定的坏压过
+    # 没查成"（与 `closing_verdict` 的判序同一条纪律），不是放宽：P6 那一半仍然
+    # missing（上面两行断言逐字未动），门仍然不绿。
+    assert red.status["acceptance"] == CL.BLOCKED_PENDING_FIX, red.to_dict()
+    assert dict(red.readings.get("pending_fix") or {}).get("unopened"), red.readings
 
 
 def test_negative_control_an_unclaimed_pending_sign_is_still_missing(

@@ -119,7 +119,9 @@ def _run_exhaustive(store: Store) -> dict:
                  "negation_kind": row.get("negation_kind"), "observations": obs},
         code_path=row.get("code_path"), code_hash=row.get("code_hash"),
         certificate=row.get("certificate"), search_bound=row.get("search_bound") or {},
-        experiment_id=row["experiment_id"])
+        experiment_id=row["experiment_id"],
+        # 重签的是一趟跑完的行；退出码是升 proof 的入场券之一。
+        exit_code=row.get("exit_code"))
     new_row = dict(row, evidence_kind=redo["evidence_kind"],
                    observations=redo["observations"])
     with store.tx("experiments", actor="test") as tx:

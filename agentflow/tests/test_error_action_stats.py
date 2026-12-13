@@ -268,15 +268,22 @@ def test_an_unreadable_session_file_is_unknown_not_zero(tmp_path: pathlib.Path) 
 
 def test_the_code_table_is_load_bearing(monkeypatch: pytest.MonkeyPatch,
                                         tmp_path: pathlib.Path) -> None:
-    """把码到类目那张表打桩成空 ⇒ 第 1 条判据必红（计数不是硬编码出来的）。"""
+    """把码到类目那张表打桩成空 ⇒ 第 1 条判据必红（计数不是硬编码出来的）。
+
+    2026-12-09 起还有一档不靠码表：`ok=False` 且族表/码表都不认的那条落
+    `tool_refused_other`（它是结构判据，按设计不读 `CODE_TABLE`）。所以打桩后
+    允许剩下的只有这一档，且逐字核它落在谁头上 —— 不许出现别的类目。
+    """
     ws = _fixture_workspace(tmp_path / "ws")
     assert ES.error_action_stats(ws).total == 4
     # `_MATCH_ORDER` 是 `CODE_TABLE` 的唯一派生（同一个表的物化形态），一起清空。
     monkeypatch.setattr(ES, "CODE_TABLE", ())
     monkeypatch.setattr(ES, "_MATCH_ORDER", ())
     stubbed = ES.error_action_stats(ws)
-    assert stubbed.total == 0
-    assert stubbed.by_role == {}
+    assert stubbed.by_role == {"C": {"tool_refused_other": 1}}, (
+        "打桩后只许剩结构性兜底那一档（那条 agent_step 的 ok=False 不依赖码表）",
+        stubbed.by_role)
+    assert stubbed.total == 1
     assert stubbed.checked is True, "打桩只该让计数变空，不该顺手把三态也弄成 unknown"
 
 
@@ -379,7 +386,11 @@ def test_the_category_table_has_no_duplicate_or_unknown_categories() -> None:
     # 2026-11-04：第 12 类是 `tool_refused_controlled`（受控拒绝），逐字点名 ——
     # 只数个数的话，下次有人换掉一个类目也照样 12。
     assert "tool_refused_controlled" in ES.EXPANDED_ROLE_CATEGORIES
-    assert len(ES.SYSTEM_CATEGORY_NAMES) == 3 and len(ES.STATE_CATEGORY_NAMES) == 1
+    # 2026-12-09：系统侧从 3 类变 4 类（`store_error`：`run.log` 的写盘失败）。
+    # 逐字点名它 —— 只数个数的话，下次有人拿掉它、再塞一个别的类也照样 4。
+    assert len(ES.SYSTEM_CATEGORY_NAMES) == 4
+    assert "store_error" in ES.SYSTEM_CATEGORY_NAMES
+    assert len(ES.STATE_CATEGORY_NAMES) == 1
     # 2026-12-08 业主裁定：`proof_defect_found` 是内容质量读数，从 ERROR 表搬进过程读数表 ——
     # 于是"扩面的结构化类目"这一族横跨 error / process 两张表。逐字点名它，免得下一次有人
     # 按"扩面类目当然在错误表里"把它搬回去（那会把内容质量重新记成"谁做错了"）。

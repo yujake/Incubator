@@ -9,13 +9,16 @@
 | r2 | `roster_add` 的「名字分配 + 槽位分配 + 去重」在同一个 per-owner 临界区 | 红：3 线程同时 add ⇒ 三个都拿到 `E1` / `S01`（`temp/probe_roster_one_row.py` A） |
 | r2b | 槽位不许重叠：3 线程同时 add 不许都拿到 `S01` | 红（同上） |
 | r3 | `roster_repair` 的已知集 = 全部 `add` 行 ∪ 全部 `bind` 行的 `task_id` 并集（不是 `_fold_index` 的"只留最新 bind"） | 红：零并发 `add(new) → add(reuse) → repair` ⇒ 多一行 `D2/t-000002`（机制 B） |
-| r4 | 同一个 `task_id` 不许出现在两条 `add` 行（`task_id_reused`）；同一个 `(owner,name)` 不许 `add` 两次（`name_taken`） | 红：同一个号拿到第二个名字 `E2`；`name_taken` 只在人话里、没有判据可认 |
+| r4 | 同一个 `task_id` 不许出现在两条 `add` 行（`task_id_reused`）；同一个 `(owner,name)` 只许一行 —— 第二笔点名要它时由秘书就地更名（2026-12-08） | 红：同一个号拿到第二个名字 `E2`；`name_taken` 只在人话里、没有判据可认 |
 | r5 | 销号要标死该名字绑过的全部号（不只当前号） | 红：`D1/t-000002` 复用出 `t-000003`，销号后 `retired_reading_of(t-000002).retired=False`（旧号永久可唤醒） |
 | r6 | `add` / `bind` 到已销号的号必须拒绝 | 红：已销号的 `t-000002` 换个名字 `D2` 再 `add` 成功；再 `bind` 给 `D2` 也成功 |
 | r7 | 按号寻址多成员要拒歧义（`agent_loop.py:3655` 现静默取 `hit[0]`） | 红：两个名字共用一个号时 `roster_addresses(to=号)` 静默返回 `D1` |
 
-外加一条（同一笔口径的另一半）：`Conductor._register_roster` 的"撞名 ⇒ 静默换名"
-（`conductor.py:3061-3110`）去掉，改成 `name_taken` 拒绝。
+外加一条（同一笔口径的另一半）：`Conductor._register_roster` 里"撞名 ⇒ 静默换名"
+曾经被 `4e2963b4` 改成 `name_taken` 受控拒绝；2026-12-08 业主又定成"派子撞名拒时
+这个子应当由秘书灵活更名并报告"—— 更名、报告、审计三条都在
+`tests/test_a_taken_name_is_renamed_in_place_and_reported.py` 里钉着；本文件这一条
+只守"一个名字仍然只许一行"。
 
 ## 夹具的纪律
 
@@ -275,7 +278,8 @@ def test_r3_repair_does_not_forget_a_task_the_name_already_bound(
 
 
 def test_r4_a_task_id_and_a_name_are_both_used_at_most_once(tmp_path: pathlib.Path) -> None:
-    """r4：同一个号不许两条 `add`（`task_id_reused`）；同一个名字不许 `add` 两次（`name_taken`）。"""
+    """r4：同一个号不许两条 `add`（`task_id_reused`）；同一个名字只许一行 ——
+    第二笔点名要它时由秘书就地更名（2026-12-08），名册里仍是一个名字一行。"""
     env = _env(tmp_path)
     sec, owner = env["sec"], env["owner"]
     first = sec.roster_add(owner=owner, role="E", task_id="t-000001", brief="甲这件活")
@@ -290,10 +294,16 @@ def test_r4_a_task_id_and_a_name_are_both_used_at_most_once(tmp_path: pathlib.Pa
 
     same_name = sec.roster_add(owner=owner, role="E", task_id="t-000002", brief="丙这件活",
                                want_name=name)
-    assert same_name.get("problem"), same_name
-    assert str(same_name.get("refusal_code") or "") == "name_taken", same_name
-    assert "name_taken" in str(same_name.get("problem")), same_name
-    assert len(_adds(env)) == 1, _adds(env)
+    assert same_name.get("problem") == "", same_name
+    assert str(same_name.get("name") or "") == "E2", same_name
+    rows = _adds(env)
+    assert len(rows) == 2, rows
+    assert len({str(r.get("name")) for r in rows}) == 2, rows
+    audit = [a for a in _lines(SEC.refusals_path(env["ws"], owner))
+             if str(a.get("refusal_code")) == "name_taken"]
+    assert [(str(a.get("task_id")), str(a.get("requested_name")),
+             str(a.get("renamed_to"))) for a in audit] == [
+        ("t-000002", "E1", "E2")], audit
 
 
 # ---------------------------------------------------------------- r5（销号标死全部号）
@@ -397,15 +407,17 @@ def test_r7_addressing_by_a_shared_task_id_refuses_ambiguity(tmp_path: pathlib.P
     assert str(one.get("name") or "") == "D1" and not one.get("refused"), one
 
 
-# ---------------------------------------------------------------- 外加（撞名 ⇒ name_taken，不静默改名）
+# ---------------------------------------------------------------- 外加（撞名 ⇒ 就地更名并报告）
 
 
-def test_the_conductor_refuses_a_taken_name_instead_of_renaming(
-        tmp_path: pathlib.Path) -> None:
-    """`_register_roster`：父给的名字撞车 ⇒ `name_taken` 拒绝，不许静默顺延换名。
+def test_the_conductor_renames_a_taken_name_in_place(tmp_path: pathlib.Path) -> None:
+    """`_register_roster`：父给的名字撞车 ⇒ 秘书就地更名（下一个未用名），这一笔照常登记。
 
     改前读数（`temp/probe_roster_one_row.py` G）：第二次登记回 `name=D2`、`problem=""`，
-    note 里写"改用框架顺延发的 D2"；名册里两条行是 `D1/t-000009` 与 `D2/t-000012`。
+    note 里写"改用框架顺延发的 D2"；`4e2963b4` 又把它改成 `name_taken` 受控拒绝；
+    2026-12-08 业主定成"派子撞名拒时这个子应当由秘书灵活更名并报告"—— 与最早那版
+    形似而实质不同：改名必须报告（`note`）、撞名事实必须留在拒绝流水
+    （`requested_name` + `renamed_to`），而名册行不多格。
     """
     env = _env(tmp_path)
     cond, owner = env["cond"], env["owner"]
@@ -414,11 +426,15 @@ def test_the_conductor_refuses_a_taken_name_instead_of_renaming(
     assert first.get("problem") == "", first
     second = cond._register_roster(task_id="t-000012", role="D", owner=owner,
                                    meta={"name": "D1", "brief": "研究包B", "task": "做研究"})
-    assert second.get("problem"), second
-    assert "name_taken" in str(second.get("problem")), second
-    assert str(second.get("state") or "") == "missing", second
-    assert "顺延发" not in str(second.get("note") or ""), second
+    assert second.get("problem") == "", second
+    assert str(second.get("name") or "") == "D2", second
+    note = str(second.get("note") or "")
+    assert "D1" in note and "D2" in note and "改名" in note, second
     rows = _adds(env)
-    assert [(str(r.get("name")), str(r.get("task_id"))) for r in rows] == [("D1", "t-000009")], rows
-    # 反真空：被拒的那一条也没有被兜底自愈偷偷补上（"拒绝交父决定"不是"换个名字继续"）。
-    assert _add_rows_for(env, "t-000012") == [], _adds(env)
+    assert [(str(r.get("name")), str(r.get("task_id"))) for r in rows] == [
+        ("D1", "t-000009"), ("D2", "t-000012")], rows
+    assert "t-000012" in {str(r.get("task_id")) for r in rows}, rows
+    audit = _lines(SEC.refusals_path(env["ws"], owner))
+    assert [(str(a.get("task_id")), str(a.get("refusal_code")),
+             str(a.get("requested_name")), str(a.get("renamed_to"))) for a in audit] == [
+        ("t-000012", "name_taken", "D1", "D2")], audit

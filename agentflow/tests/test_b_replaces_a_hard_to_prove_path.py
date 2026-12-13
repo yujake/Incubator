@@ -433,3 +433,53 @@ def test_e_unreadable_hard_to_prove_is_not_a_vacant_number(tmp_path, bad):
     assert str(row.get("proof_text") or "") == P_CITE, row.get("proof_text")
     assert MP.vacant_path_reading(row).get("checked") is False, (
         MP.vacant_path_reading(row))
+
+
+# ============================================================ f：同种拒信的逐条对照
+class _SeamWithBasis(_Seam):
+    """在默认替身上只补一格：同种证明那一问带回「哪几处证法相同」的逐条对照。
+
+    真实题面（`secretary_prompts._judge_system("proof_kind")`）本来就要求
+    `basis 写清你凭哪几步这么判（引证明里的步骤，不要引相似度数字）`；
+    这个替身模拟秘书照办的那一档。
+    """
+
+    def ask_json(self, prompt, **kw):
+        note = str(kw.get("note") or "")
+        data, call = super().ask_json(prompt, **kw)
+        if note.endswith("proof_kind"):
+            data = dict(data or {})
+            data["basis"] = ["第 2 步：两份都用 C_n 的围长论证",
+                             "第 3 步：都由第 1 步直接推出结论，没有第二种工具"]
+        return data, call
+
+
+def test_f_the_same_kind_refusal_says_which_steps_are_the_same(tmp_path, monkeypatch):
+    """判据 f：`proof_same_kind` 的拒信要带「哪几处证法相同」的逐条读数。
+
+    改前（`5634271d` 之外的 refusal-table 8 条）：拒信只有「同种」结论 + 一个
+    相似度数字，读的人无法定性「到底哪几处相同」。这一格是读数，不是新判据：
+    仍然拒收，只是把秘书那一问本来就给的 `basis` 带回 `same_kind_material`
+    与拒信正文。
+    """
+    #: 把「空号」读法打桩成"没有空号" ⇒ 正式稿走普通「已有证明」比较，必被
+    #: `proof_same_kind` 拒（与判据 c 同一个打桩点；不打它则整条替换合法收下）。
+    monkeypatch.setattr(MP, "vacant_path_reading",
+                        lambda row: {"checked": True, "groups": [], "entries": {},
+                                     "why": "打桩：这一行没有空号"})
+    st, b, sid = _fixture(tmp_path, "basis")
+    _signed_manuscript(st, sid)
+    b.secretary = Secretary("B", root=st.root, store=st, seam=_SeamWithBasis(),
+                            enable_model=True)
+    got = _apply(st, b, sid)
+    assert got.get("ok") is False, got
+    assert str(got.get("refused") or "") == "proof_same_kind", got
+    why = str(got.get("reason") or "")
+    assert "哪几处证法相同" in why, why
+    assert "围长论证" in why, why
+    # 依赖那一格的拒信也要带同一句（两处读的是同一份判词，不是各拼一句）。
+    cell = dict((got.get("cells") or {}).get("dependencies") or {})
+    assert "哪几处证法相同" in str(cell.get("reason") or ""), cell
+    # 判定一个字没改：仍然是拒收，盘面正文不许动。
+    assert str(_row(st, sid).get("proof_text") or "") == P_CITE
+

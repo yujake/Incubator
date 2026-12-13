@@ -172,10 +172,16 @@ def test_b1_a_path_blind_key_accepts_the_wrong_manuscript(
 
     monkeypatch.setattr(VS, "sign_manuscript_matches", _sha_only)
     wrong = _second_pass(tmp_path, _f_path)
-    assert wrong["got"].get("ok") is True, (
-        "把路径那一半摘掉之后，签错稿的那一笔仍然被拒 ⇒ a1 的拒不是路径这一半给的",
-        wrong["got"])
-    assert str(wrong["row"].get("proof_text") or "") == OPT.OPT, wrong["row"]
+    # 2026-12-06（依赖面/载体必做之后）：摘掉路径那一半，拦住它的换成"签的载体不在盘上"
+    # 这一道（写回稿/载体验证）。这条判据的语义于是变成：a1 的拒不是载体验证给的
+    # —— 拒的理由换了来源，而不是"这一笔本来就不该被拒"。
+    got = wrong["got"]
+    assert got.get("kind") == "proof_text_needs_a_manuscript_sign", (
+        "把路径那一半摘掉之后，这一笔该被载体验证拦住（而不是路径不匹配）", got)
+    assert "载体" in str(got.get("error") or ""), got
+    # 被载体验证拦住 => 正文没换（与 before 逐字相同；不许"拒了却换了正文"）
+    assert str(wrong["row"].get("proof_text") or "") == str(
+        wrong["before"].get("proof_text") or ""), wrong["row"]
 
 
 # ====================================================================== b2 反真空：摘掉稿文件匹配闸

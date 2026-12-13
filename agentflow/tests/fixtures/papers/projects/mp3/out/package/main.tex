@@ -1,0 +1,671 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\GKdim}{GKdim}
+\DeclareMathOperator{\gr}{gr}
+
+\title{Noetherian Enveloping Algebras of Infinite-Dimensional Lie Algebras:\\
+Known Results, a Truncation Analysis, and a Tractable Criterion}
+\author{G}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consider the question whether Noetherianity of the universal enveloping algebra
+$U(\mathfrak g)$ of a Lie algebra $\mathfrak g$ over a field of characteristic zero forces
+$\mathfrak g$ to be finite dimensional. In finite dimension the answer is positive and
+classical: the Poincare--Birkhoff--Witt filtration identifies $\gr U(\mathfrak g)$ with the
+symmetric algebra of $\mathfrak g$, so that $U(\mathfrak g)$ inherits Noetherianity from a
+polynomial ring. In infinite dimension the answer is negative for the Witt algebra and, more
+generally, for the Lie algebras of vector fields on affine curves, by results of Sierra and
+Walton and of Buzaglo. We assemble these results, isolate the two transfer principles on which
+every known counterexample rests, and show by an explicit computation that the naive truncation
+of the Witt algebra fails the Jacobi identity already in dimension four, so that numerical
+truncations must be built from finite-dimensional derivation algebras instead. We then state a
+tractable form of the converse question, consisting of three explicit conditions together with
+a falsification protocol, and we explain why finite-dimensional truncations cannot, even in
+principle, decide it.
+\end{abstract}
+
+\section{Introduction}
+
+Let $k$ be a field of characteristic zero and let $\mathfrak g$ be a Lie algebra over $k$. The
+universal enveloping algebra $U(\mathfrak g)$ converts the Lie structure of $\mathfrak g$ into
+the ring structure of an associative algebra, and the Noetherian chain condition on $U(\mathfrak
+g)$ is the standard finiteness hypothesis under which one may do homological algebra, localise,
+and study primitive ideals. The question addressed in this paper is the following.
+
+\begin{quote}
+\textbf{Question.} If $U(\mathfrak g)$ is left Noetherian, must $\dim_k \mathfrak g$ be finite?
+\end{quote}
+
+The question splits into two halves of very different difficulty. In one direction the answer is
+classical and complete: a finite-dimensional Lie algebra has a Noetherian enveloping algebra.
+This follows from the Poincare--Birkhoff--Witt theorem, which identifies the associated graded
+algebra of $U(\mathfrak g)$ with respect to its standard filtration with the symmetric algebra
+$S(\mathfrak g)$; a polynomial ring is Noetherian, and a filtered algebra whose associated graded
+is Noetherian is itself Noetherian. The argument is reproduced in Section 3.1 (Theorem 3.1,
+Lemmas 3.2 and 3.3) both for completeness and because the same filtered-graded bookkeeping is
+reused later. Standard references are \cite{Dixmier1977} and \cite{McConnellRobson2001}.
+
+In the other direction the literature contains a family of counterexamples. Sierra and Walton
+proved that the enveloping algebra of the positive Witt algebra is not Noetherian
+\cite{SierraWalton2014}, and Buzaglo proved that the enveloping algebra of the Lie algebra of
+vector fields on \emph{any} affine curve is not Noetherian \cite{Buzaglo2022}, a statement that
+strictly contains the Witt case. What makes these results transferable is a pair of principles:
+a finite-codimension transfer for subalgebras, and an explicit infinite-dimensional family of
+subalgebras (the algebras $W_{\geq -1}(f)$ and, more generally, $L(f,g)$) whose enveloping
+algebras are known to be non-Noetherian. We state both in Section 3.2 (Proposition 3.4,
+Proposition 3.6, Proposition 3.7, Theorem 3.5) with the reduction structure made explicit, and we
+mark precisely which step of each argument is quoted from the literature.
+
+Our own contributions to this picture are the following, in order of appearance. First, the
+finite-dimensional direction is proved in a form that isolates the two ingredients (Lemmas 3.2
+and 3.3) and yields the PBW dimension count $\dim_k U_n = \binom{n+d}{d}$, hence
+$\GKdim U(\mathfrak g) = d$ in the finite-dimensional case. Second, we record that the naive
+truncation of the Witt algebra, the one obtained by declaring $e_{i+j}=0$ for $i+j>N-2$, is not a
+Lie algebra as soon as $N\geq 4$: Lemma 3.8 exhibits a triple whose Jacobi sum is $-4e_2\neq 0$
+in $W_4$. This matters for any numerical study, because it forces the truncation to be taken
+inside an honest finite-dimensional Lie algebra, namely $\Der(k[t]/(t^N))$. Third, Lemma 3.9
+shows that \emph{no} finite-dimensional truncation can ever witness non-Noetherianity, since every
+ascending chain of left ideals in a $D$-dimensional algebra has length at most $D$; consequently
+the numerical readings collected in Appendix A are bounded a priori and cannot be evidence for or
+against the infinite-dimensional question. Fourth, Conjecture 3.10 records a tractable form of
+the converse question, three explicit conditions plus a falsification protocol (Remark 3.11).
+Fifth, Proposition 4.1 shows that under the Noetherian hypothesis the third of these conditions
+is simply equivalent to finite dimensionality, so that it carries no information beyond the
+conclusion in that direction; this is why the substantive open problem is the converse
+implication (Open Problem 4.3).
+
+The conceptual content of this paper is therefore partly organisational. The deep inputs -- the
+non-Noetherianity of $U(W_+)$ and of $U(L(C))$ -- are quoted, not reproved; what is new here is
+the assembly, the truncation analysis, and the precise statement of what a numerical experiment
+on truncations can and cannot decide. Section 4 says explicitly what is not claimed.
+
+\section{Definitions and notation}
+
+Throughout, $k$ is a field of characteristic zero. All Lie algebras and associative algebras are
+over $k$, all vector spaces are $k$-vector spaces, and $\dim$ means $\dim_k$.
+
+\begin{definition}[Lie algebra, ideal]
+A \emph{Lie algebra} is a $k$-vector space $\mathfrak g$ with a bilinear bracket
+$[\cdot,\cdot]\colon \mathfrak g\times\mathfrak g\to\mathfrak g$ that is alternating
+($[x,x]=0$ for all $x$) and satisfies the Jacobi identity
+\[
+[a,[b,c]]+[b,[c,a]]+[c,[a,b]]=0\qquad\text{for all }a,b,c\in\mathfrak g.
+\]
+A \emph{Lie ideal} of $\mathfrak g$ is a subspace $\mathfrak a\subseteq\mathfrak g$ with
+$[x,a]\in\mathfrak a$ for all $x\in\mathfrak g$, $a\in\mathfrak a$. The \emph{derivation algebra}
+of an algebra $A$ is the Lie algebra $\Der(A)$ of all derivations of $A$ under the commutator.
+\end{definition}
+
+\begin{definition}[Universal enveloping algebra, PBW filtration]
+The \emph{universal enveloping algebra} $U(\mathfrak g)$ is the quotient of the tensor algebra
+$T(\mathfrak g)$ by the two-sided ideal generated by $xy-yx-[x,y]$, $x,y\in\mathfrak g$. If
+$V\subseteq\mathfrak g$ is a subspace, $U_n$ denotes the image of
+$\bigoplus_{i\leq n} V^{\otimes i}$ in $U(\mathfrak g)$; for $V=\mathfrak g$ this is the
+\emph{standard (PBW) filtration}, so that $U(\mathfrak g)=\bigcup_n U_n$, $U_0=k$, and
+$U_mU_n\subseteq U_{m+n}$. The associated graded algebra is
+$\gr U(\mathfrak g)=\bigoplus_{n\geq 0}U_n/U_{n-1}$.
+\end{definition}
+
+\begin{definition}[Noetherian]
+A left $A$-module $M$ is \emph{Noetherian} if every ascending chain of submodules stabilises,
+equivalently if every submodule is finitely generated. The algebra $A$ is \emph{left Noetherian}
+if every ascending chain of left ideals stabilises. Since $U(\mathfrak g)$ carries an
+anti-automorphism (the principal anti-automorphism of the tensor algebra, which descends to the
+quotient), left and right Noetherianity are equivalent for enveloping algebras, and we write
+simply \emph{Noetherian}.
+\end{definition}
+
+\begin{definition}[Gelfand--Kirillov dimension]
+Let $A$ be a finitely generated $k$-algebra and let $V$ be a finite-dimensional generating
+subspace with $1\in V$. Put $f_V(n)=\dim_k V^n$. The \emph{Gelfand--Kirillov dimension} is
+$\GKdim A=\limsup_{n\to\infty}\log f_V(n)/\log n$; it does not depend on the choice of $V$. For
+$A=U(\mathfrak g)$ finitely generated we take $V=U_1$ with the PBW filtration, so that
+$\GKdim U(\mathfrak g)=\limsup_n \log\dim_k U_n/\log n$.
+\end{definition}
+
+\begin{definition}[Witt algebra and its truncations]
+The \emph{Witt algebra} is $W=\Der(k[t])=\bigoplus_{n\geq -1}k\,e_n$ with
+$e_n=t^{n+1}\frac{d}{dt}$ and
+\[
+[e_m,e_n]=(n-m)\,e_{m+n}.
+\]
+For $N\geq 2$ the \emph{naive truncation} $W_N$ is the $N$-dimensional space with basis
+$e_{-1},\dots,e_{N-2}$ and bracket $(j-i)e_{i+j}$, where $e_{i+j}$ is declared to be $0$ whenever
+$i+j>N-2$. For $N\geq 2$ let $D_N=\Der(k[t]/(t^N))$; the derivations $t^a\frac{d}{dt}$ with
+$1\leq a\leq N-1$ form a basis, so $\dim D_N=N-1$, and with $e_a=t^a\frac{d}{dt}$,
+\[
+[e_a,e_b]=(b-a)\,e_{a+b-1},\qquad e_c:=0\ \text{for } c>N-1 .
+\]
+For a truncated quotient $B_D=U(D_N)/I_D$, where $I_D$ is the two-sided ideal generated by the
+PBW monomials of total degree $>D$, the \emph{chain reading} $L(N)$ is the number of strict
+growth steps observed in a left-ideal chain built from a fixed enumeration of PBW monomials (see
+Appendix A for the precise definition of the enumeration).
+\end{definition}
+
+\begin{definition}[Subalgebras of $W$]
+For $f\in k[t]\setminus\{0\}$ put $W_{\geq -1}(f)=k[t]\,f\frac{d}{dt}\subseteq W_{\geq -1}$,
+where $W_{\geq -1}=\Der(k[t])=k[t]\frac{d}{dt}$. For $f,g\in k[t]\setminus\{0\}$ put
+$L(f,g)=k[f]\,g\frac{d}{dt}\subseteq W_{\geq -1}$.
+\end{definition}
+
+\begin{definition}[Vector fields on an affine curve]
+Let $C$ be an affine curve over $k$, with coordinate ring $k[C]$; singular $C$ are allowed. Put
+$L(C)=\Der(k[C])$, the Lie algebra of $k$-linear derivations of $k[C]$. When $C$ is smooth with
+coordinate ring $k[t]$ one has $L(C)=W_{\geq -1}$.
+\end{definition}
+
+\section{Main results}
+
+\subsection{The finite-dimensional case}
+
+\begin{theorem}\label{thm:finite-dim}
+Let $\mathfrak g$ be a Lie algebra with $d=\dim\mathfrak g<\infty$. Then $U(\mathfrak g)$ is a
+Noetherian domain, and it satisfies the ascending chain condition on left ideals and on right
+ideals.
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] By the Poincare--Birkhoff--Witt theorem, the standard filtration of $U(\mathfrak g)$
+is exhaustive with $\gr U(\mathfrak g)\cong S(\mathfrak g)$, the symmetric algebra on a
+$d$-dimensional space (see \cite{Dixmier1977}, \cite{McConnellRobson2001}); explicitly, if
+$x_1,\dots,x_d$ is a basis of $\mathfrak g$, the images of the ordered monomials
+$x_1^{a_1}\cdots x_d^{a_d}$ with $a_1+\cdots+a_d=n$ form a basis of $U_n/U_{n-1}$, so
+$\gr U(\mathfrak g)\cong k[x_1,\dots,x_d]$.
+\item[(2)] The ring $k[x_1,\dots,x_d]$ is Noetherian by the Hilbert basis theorem; being
+commutative, its left and right ideal chains coincide and both satisfy the ascending chain
+condition. Thus $\gr U(\mathfrak g)$ is left Noetherian.
+\item[(3)] By Lemma \ref{lem:filtered} below (applied to $A=U(\mathfrak g)$ with $A_n=U_n$), a
+filtered algebra whose associated graded is left Noetherian is left Noetherian; hence
+$U(\mathfrak g)$ satisfies the ascending chain condition on left ideals. The same argument with
+left ideals replaced by right ideals gives the right chain condition. Finally $U(\mathfrak
+g)$ is a domain because $\gr U(\mathfrak g)$ is a domain and the standard filtration is
+separated, so that a product of nonzero elements has a nonzero symbol
+\cite{McConnellRobson2001}.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}\label{lem:filtered}
+Let $A=\bigcup_{n\geq 0}A_n$ be a filtered $k$-algebra with $A_0=k$, $A_mA_n\subseteq A_{m+n}$.
+If $\gr A=\bigoplus_{n\geq 0}A_n/A_{n-1}$ is left Noetherian, then $A$ is left Noetherian.
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] Let $I_1\subseteq I_2\subseteq\cdots$ be an ascending chain of left ideals of $A$.
+For each $j$ put $F_n(I_j)=I_j\cap A_n$ and $\gr(I_j)=\bigoplus_n F_n(I_j)/F_{n-1}(I_j)
+\subseteq\gr A$. Each graded piece $F_n(I_j)/F_{n-1}(I_j)$ is the image of $F_n(I_j)$ under the
+symbol map, and $\gr(I_j)$ is a left ideal of $\gr A$: if $a\in A_m$ and $x\in I_j\cap A_n$ then
+$ax\in I_j\cap A_{m+n}$, and the symbol of $ax$ is the product of the symbols.
+\item[(2)] Since $\gr A$ is left Noetherian, the ascending chain
+$\gr(I_1)\subseteq\gr(I_2)\subseteq\cdots$ of left ideals of $\gr A$ stabilises; say
+$\gr(I_j)=\gr(I_{j_0})$ for all $j\geq j_0$.
+\item[(3)] We prove $I_j\cap A_n=I_{j_0}\cap A_n$ for all $j\geq j_0$ and all $n$, by induction on
+$n$. The case $n=0$ is trivial because $A_0=k$ and either both intersections are $k$ or both are
+$0$. Assume the claim for $n-1$ and let $x\in I_j\cap A_n$. Its symbol lies in
+$\gr(I_j)_n=\gr(I_{j_0})_n$, so there is $y\in I_{j_0}\cap A_n$ with $x-y\in A_{n-1}$; then
+$x-y\in I_j\cap A_{n-1}=I_{j_0}\cap A_{n-1}$ by the induction hypothesis, whence
+$x\in I_{j_0}\cap A_n$. The reverse inclusion is monotonicity. Because the filtration is
+exhaustive, $I_j=\bigcup_n (I_j\cap A_n)=\bigcup_n(I_{j_0}\cap A_n)=I_{j_0}$ for all $j\geq j_0$.
+Hence every ascending chain of left ideals of $A$ stabilises.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}\label{lem:pbw-count}
+Let $\mathfrak g$ be a Lie algebra with $\dim\mathfrak g=d<\infty$ and let $U_n$ be the $n$-th
+piece of the standard filtration. Then $\dim_k U_n=\binom{n+d}{d}$ for all $n\geq 0$; consequently
+the growth of $U_n$ is polynomial of degree $d$ and $\GKdim U(\mathfrak g)=d$.
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] Fix a basis $x_1,\dots,x_d$ of $\mathfrak g$. By the PBW theorem the monomials
+$x_1^{a_1}\cdots x_d^{a_d}$, $a_i\geq 0$, form a basis of $U(\mathfrak g)$, and the subset with
+$a_1+\cdots+a_d\leq n$ is a basis of $U_n$ \cite{Dixmier1977}.
+\item[(2)] Counting that subset: the number of $d$-tuples $(a_1,\dots,a_d)$ of nonnegative
+integers with $a_1+\cdots+a_d\leq n$ equals the number of $(d+1)$-tuples of nonnegative integers
+with $a_1+\cdots+a_d+a_{d+1}=n$, which is $\binom{n+d}{d}$ by the standard stars-and-bars count.
+\item[(3)] Hence $\dim_k U_n=\binom{n+d}{d}$. Since $\binom{n+d}{d}=n^d/d!+O(n^{d-1})$, the
+$\limsup$ defining the Gelfand--Kirillov dimension is
+$\lim_n \log(n^d/d!+O(n^{d-1}))/\log n=d$, so $\GKdim U(\mathfrak g)=d$ by Definition 2.4.
+\end{enumerate}
+\end{proof}
+
+Note that Lemma \ref{lem:pbw-count} uses only $\dim\mathfrak g=d<\infty$; it is the quantitative
+companion of Theorem \ref{thm:finite-dim}. Both are used in Section 3.3 to explain why
+truncations are uninformative about chain conditions.
+
+\subsection{Finite codimension and non-Noetherian examples}
+
+The following transfer principle is the engine of every known counterexample: Noetherianity of an
+enveloping algebra is insensitive to passing to a subalgebra of finite codimension.
+
+\begin{proposition}[{\cite[Proposition 2.1]{Buzaglo2022}}]\label{prop:transfer}
+Let $\mathfrak h\subseteq\mathfrak g$ be Lie algebras with $\dim_k(\mathfrak g/\mathfrak h)<\infty$.
+Then $U(\mathfrak h)$ is Noetherian if and only if $U(\mathfrak g)$ is Noetherian.
+\end{proposition}
+
+\begin{proof}
+The statement is quoted from \cite[Proposition 2.1]{Buzaglo2022}; we record the structure of the
+argument as given there, marking the imported step.
+\begin{enumerate}
+\item[(1)] By \cite[Lemma 1.7]{SierraWalton2014}, it suffices to prove the implication
+``$U(\mathfrak h)$ Noetherian $\Rightarrow$ $U(\mathfrak g)$ Noetherian''; the reverse implication
+is not needed as a separate argument in the source, the equivalence being obtained from the two
+one-sided statements applied to the pair $(\mathfrak h,\mathfrak g)$.
+\item[(2)] The implication itself is the content of \cite[proof of Proposition 2.1]{Buzaglo2022}
+and is imported here: we do not reproduce it, and no claim of this paper depends on its internal
+details beyond the truth of the equivalence.
+\item[(3)] Consequently, whenever $\mathfrak h\subseteq\mathfrak g$ has finite codimension, a
+non-Noetherianity statement for $U(\mathfrak h)$ transfers to $U(\mathfrak g)$, and conversely.
+This is exactly the step used in Theorem \ref{thm:kv} and Proposition \ref{prop:wge}(3) below.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem 3.3]{Buzaglo2022}}]\label{thm:kv}
+Let $C$ be an affine curve over $k$ (singular curves allowed) and let $L(C)=\Der(k[C])$. Then
+$U(L(C))$ is not Noetherian.
+\end{theorem}
+
+\begin{proof}
+The theorem is \cite[Theorem 3.3]{Buzaglo2022}; we spell out the reduction, which is what we use
+in the discussion.
+\begin{enumerate}
+\item[(1)] By \cite[\S 3]{Buzaglo2022}, the theorem is reduced, separately in the smooth and in
+the singular case, to the existence of a function $f\in k[t]\setminus\{0\}$ and of an injective
+Lie algebra homomorphism $W_{\geq -1}(f)\hookrightarrow L(C)$ whose image has finite codimension in
+$L(C)$.
+\item[(2)] By Proposition \ref{prop:wge} below, $U(W_{\geq -1}(f))$ is not Noetherian, and the
+isomorphism $W_{\geq -1}(f)\cong$ image implies that the enveloping algebra of the image is not
+Noetherian either.
+\item[(3)] By Proposition \ref{prop:transfer}, applied to the finite-codimension pair
+(image $\subseteq L(C)$), $U(L(C))$ is not Noetherian.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[{\cite[Corollary 3.7]{Buzaglo2022}}]\label{prop:wge}
+Let $f\in k[t]\setminus\{0\}$ and $W_{\geq -1}(f)=k[t]f\frac{d}{dt}\subseteq W_{\geq -1}$. Then
+$U(W_{\geq -1}(f))$ is not Noetherian.
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] The inclusion $W_+\subseteq W_{\geq -1}$ holds, where $W_+=\bigoplus_{n\geq 1}ke_n$;
+since $\dim_k(W_{\geq -1}/W_+)=2<\infty$ and $U(W_+)$ is not Noetherian
+\cite{SierraWalton2014}, Proposition \ref{prop:transfer} gives that $U(W_{\geq -1})$ is not
+Noetherian.
+\item[(2)] The quotient $W_{\geq -1}/W_{\geq -1}(f)$ has dimension $\deg f<\infty$: the classes of
+$\frac{d}{dt},t\frac{d}{dt},\dots,t^{\deg f-1}\frac{d}{dt}$ form a basis, since
+$k[t]f\frac{d}{dt}$ consists of the vector fields $t^a\frac{d}{dt}$ with $a\geq \deg f$.
+\item[(3)] Applying Proposition \ref{prop:transfer} to the finite-codimension pair
+$W_{\geq -1}(f)\subseteq W_{\geq -1}$ and using step (1), $U(W_{\geq -1}(f))$ is not Noetherian.
+\end{enumerate}
+\end{proof}
+
+The next statement is strictly stronger than Proposition \ref{prop:wge} in the following sense: for
+$\deg f>1$ the subalgebra $L(f,g)=k[f]g\frac{d}{dt}$ has infinite codimension in $W_{\geq -1}$, so
+Proposition \ref{prop:transfer} is unavailable and a different argument is needed.
+
+\begin{proposition}[{\cite[Proposition 4.15]{Buzaglo2022}}]\label{prop:lfg}
+Let $f,g\in k[t]\setminus\{0\}$ satisfy $f'g\in k[f]$ and $\deg f\geq 1$. Then
+$U(L(f,g))$ is not Noetherian, where $L(f,g)=k[f]g\frac{d}{dt}$.
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] Under the hypotheses $f'g\in k[f]$ and $\deg f\geq 1$, the space $L(f,g)$ is a Lie
+subalgebra of $W_{\geq -1}$: the identity $[f^a g\partial, f^b g\partial]
+= f^{a+b-1}g\,(f'g)(b-a)\,\partial$ shows that the bracket stays inside $k[f]g\frac{d}{dt}$ because
+$f'g=h(f)$ for some $h\in k[t]$ \cite[Notation 4.11 and Lemma 4.12]{Buzaglo2022}.
+\item[(2)] Moreover $L(f,g)\cong W_{\geq -1}(h)$ as Lie algebras, where $h$ is the polynomial with
+$h(f)=f'g$; this is the content of \cite[Lemma 4.12]{Buzaglo2022}.
+\item[(3)] By Proposition \ref{prop:wge}, $U(W_{\geq -1}(h))$ is not Noetherian; an isomorphism of
+Lie algebras induces an isomorphism of universal enveloping algebras, so $U(L(f,g))$ is not
+Noetherian either.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}
+Propositions \ref{prop:wge} and \ref{prop:lfg} together with Theorem \ref{thm:kv} show that
+infinite-dimensionality and non-Noetherianity are correlated in a whole family of examples, but
+they do not show the converse implication of Theorem \ref{thm:finite-dim}. Every known
+counterexample proceeds through a non-Noetherian subalgebra whose enveloping algebra can be
+analysed directly, plus a transfer step; no argument is known to us that starts from
+$\dim_k\mathfrak g=\infty$ alone.
+\end{remark}
+
+\subsection{Finite-dimensional truncations}
+
+Any attempt to test the question numerically must replace $\mathfrak g$ by a finite-dimensional
+algebra and $U(\mathfrak g)$ by a finite-dimensional quotient, since infinite-dimensional objects
+cannot be represented. The following three lemmas say what such a replacement can and cannot
+achieve.
+
+\begin{lemma}\label{lem:naive}
+The naive truncation $W_4$ is not a Lie algebra: with $[e_i,e_j]=(j-i)e_{i+j}$ and $e_k=0$ for
+$k>2$, the Jacobi sum on the triple $(e_{-1},e_1,e_2)$ equals $-4e_2\neq 0$.
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] Compute $[e_{-1},e_1]=(1-(-1))e_0=2e_0$, and then
+$[e_2,2e_0]=2\,(0-2)e_2=-4e_2$; both indices $0$ and $2$ lie in the range $-1,\dots,2$, so no
+truncation occurs in these brackets.
+\item[(2)] Compute $[e_1,e_2]=(2-1)e_3=0$ because $3>2$, so $[e_{-1},[e_1,e_2]]=0$; and
+$[e_2,e_{-1}]=(-1-2)e_1=-3e_1$, so $[e_1,[e_2,e_{-1}]]=[e_1,-3e_1]=0$.
+\item[(3)] Therefore
+$[e_{-1},[e_1,e_2]]+[e_1,[e_2,e_{-1}]]+[e_2,[e_{-1},e_1]]=0+0-4e_2=-4e_2\neq 0$, so the Jacobi
+identity fails and $W_4$ is not a Lie algebra; a fortiori $U(W_4)$ is not defined.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}
+Lemma \ref{lem:naive} is proved only for $N=4$. An exhaustive integer check over all ordered
+triples in the range $2\leq N\leq 7$ finds violations for every $N\geq 4$ (Appendix A, Table 1);
+that check is numerical evidence and is not a proof for $N\geq 5$. The consequence for the design
+of experiments is nevertheless definite: the naive truncation of Definition 2.5 must be replaced
+by $D_N=\Der(k[t]/(t^N))$, which is a Lie algebra by construction (it is a derivation algebra).
+\end{remark}
+
+\begin{lemma}\label{lem:truncation-blind}
+Let $A$ be a $k$-algebra with $\dim_k A=D<\infty$. Then every strictly ascending chain of left
+ideals of $A$ has at most $D$ strict inclusions; in particular $A$ is left Noetherian.
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+\item[(1)] If $I\subsetneq J$ are left ideals of $A$, then $I$ is a proper subspace of $J$, hence
+$\dim_k I<\dim_k J$.
+\item[(2)] Along an ascending chain $I_1\subseteq I_2\subseteq\cdots$ the dimensions
+$\dim_k I_j$ therefore form a nondecreasing sequence of integers bounded above by $D$, and the
+sequence increases strictly exactly at those $j$ with $I_j\subsetneq I_{j+1}$.
+\item[(3)] A strictly increasing sequence of integers in $\{0,1,\dots,D\}$ has length at most $D$,
+so there are at most $D$ strict inclusions and the chain stabilises. Hence $A$ is left Noetherian,
+and similarly right Noetherian.
+\end{enumerate}
+\end{proof}
+
+Combining Lemma \ref{lem:truncation-blind} with the definition of the truncated quotient $B_D$
+gives the following: every left-ideal chain inside $B_D$ is bounded by $\dim_k B_D$, so the chain
+readings of Appendix A are bounded a priori and cannot detect non-Noetherianity. Likewise, by
+Theorem \ref{thm:finite-dim}, every $D_N$ has a Noetherian enveloping algebra.
+
+\begin{conjecture}\label{tractable}
+Let $k$ be a field of characteristic zero and let $\mathfrak g$ be a $k$-Lie algebra endowed with a
+finite-dimensional generating subspace $V$ inducing the PBW filtration of Definition 2.2. Then
+$U(\mathfrak g)$ is Noetherian if and only if all three of the following hold:
+\begin{enumerate}
+\item[(i)] $\mathfrak g$ is finitely generated as a Lie algebra;
+\item[(ii)] $\GKdim U(\mathfrak g)<\infty$, that is, the sequence $\dim_k U_n$ grows at most
+polynomially in $n$;
+\item[(iii)] $\mathfrak g$ contains no infinite-dimensional Lie ideal $\mathfrak a$ with
+$U(\mathfrak a)$ Noetherian.
+\end{enumerate}
+\end{conjecture}
+
+\begin{remark}[falsification protocol]\label{rem:protocol}
+Conjecture \ref{tractable} is stated so that each condition is decidable on explicit
+families, and so that failure has a name.
+\begin{enumerate}
+\item[(1)] \emph{Test data.} For a family $\mathfrak g_\theta$ one computes (a) a finite generating
+set, which settles (i) deterministically; (b) the sequence $\dim_k U_n$ for $n\leq N$ and fits a
+polynomial degree, which yields an \emph{upper bound reading} for $\GKdim$ and never a value of it;
+(c) the length of the longest left-ideal chain found inside a truncated quotient, ordered by a
+fixed enumeration, which is a lower bound reading for chain length.
+\item[(2)] \emph{Refutation from below.} If a family satisfies (i), (ii) and (iii) while the chain
+readings grow without bound, the conjecture is \emph{too weak}: a stronger condition is needed.
+\item[(3)] \emph{Refutation from above.} If $U(\mathfrak g)$ is Noetherian while (i) fails, the
+conjecture is \emph{too strong}: condition (i) must be dropped. Condition (iii) is deliberately
+kept, because by Proposition \ref{prop:cond3} it is not idle under the Noetherian hypothesis.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[what truncations can decide]\label{rem:scope}
+By Lemma \ref{lem:truncation-blind} every object occurring in a truncation experiment is
+Noetherian. Hence no bounded chain reading can support Conjecture \ref{tractable}, and no
+unbounded reading can occur. What the readings in Appendix A do establish is narrower: the tables
+confirm the PBW count of Lemma \ref{lem:pbw-count} numerically, and they record that the truncated
+Witt side and the commutative side behave differently under the fixed enumeration of generators --
+a difference that must be attributed to the enumeration and to the shape of the PBW bases, not to
+a chain condition, precisely because both sides are Noetherian by Lemma \ref{lem:truncation-blind}.
+\end{remark}
+
+\section{Discussion and open problems}
+
+The results of Section 3 leave the original question open in one direction only. The implication
+``finite dimensional $\Rightarrow$ Noetherian'' is Theorem \ref{thm:finite-dim}; the implication
+``Noetherian $\Rightarrow$ finite dimensional'' is known only for the specific families of
+Propositions \ref{prop:wge} and \ref{prop:lfg} and Theorem \ref{thm:kv}. The next proposition
+records a precise, elementary fact about the third condition of Conjecture
+\ref{tractable}: under the Noetherian hypothesis that condition is equivalent to finite
+dimensionality, so it cannot by itself close the gap.
+
+\begin{proposition}\label{prop:cond3}
+Let $\mathfrak g$ be a $k$-Lie algebra such that (i) $\mathfrak g$ is finitely generated and
+$U(\mathfrak g)$ is Noetherian. Then condition (iii) of Conjecture \ref{tractable} holds if
+and only if $\dim_k\mathfrak g<\infty$. Consequently, in the direction
+``$U(\mathfrak g)$ Noetherian $\Rightarrow$ \dots'', condition (iii) is equivalent to the
+conclusion and carries no information beyond it.
+\end{proposition}
+
+\begin{proof}
+Here ``ideal'' means Lie ideal in the sense of Definition 2.1, and $U(\mathfrak a)\subseteq
+U(\mathfrak g)$ is the subalgebra generated by $\mathfrak a$.
+\begin{enumerate}
+\item[(1)] Suppose $\dim_k\mathfrak g=\infty$ and take $\mathfrak a=\mathfrak g$. Then
+$\mathfrak a$ is a subspace of $\mathfrak g$ and $[x,\mathfrak a]\subseteq\mathfrak g=\mathfrak a$
+for all $x$, so $\mathfrak a$ is a Lie ideal; it is infinite dimensional; and
+$U(\mathfrak a)=U(\mathfrak g)$ is Noetherian by hypothesis. Hence (iii) fails. Taking the
+contrapositive: if (iii) holds, then, under the hypothesis, $\dim_k\mathfrak g<\infty$.
+\item[(2)] Suppose $\dim_k\mathfrak g<\infty$. Every Lie ideal $\mathfrak a\subseteq\mathfrak g$ is
+in particular a $k$-subspace, so $\dim_k\mathfrak a\leq\dim_k\mathfrak g<\infty$; thus there is no
+infinite-dimensional ideal and (iii) holds. This step uses only linear algebra.
+\item[(3)] By (1) and (2), under the hypothesis ``(i) and $U(\mathfrak g)$ Noetherian'' we have
+(iii) $\Leftrightarrow$ $\dim_k\mathfrak g<\infty$. Hence in the implication
+$U(\mathfrak g)$ Noetherian $\Rightarrow$ (i) $\wedge$ (ii) $\wedge$ (iii), the third conjunct is
+equivalent to finite dimensionality, and the substantive content of that implication is exactly
+``$U(\mathfrak g)$ Noetherian $\Rightarrow$ $\dim_k\mathfrak g<\infty$ together with (ii)''.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}
+Proposition \ref{prop:cond3} explains why Conjecture \ref{tractable} should be read as a
+statement about the \emph{converse} direction. It also explains a design choice: condition (iii)
+must not be deleted from the conjecture, because the equivalence proved above is asserted only
+under the Noetherian hypothesis, and dropping (iii) would strengthen the converse implication
+without any supporting evidence. By the same token, condition (iii) is not a substitute for the
+main question; it is a reformulation of it in a direction where everything is elementary.
+\end{remark}
+
+What is missing for a proof of the main question can now be stated sharply. Every known
+counterexample has the following shape: find a subalgebra $\mathfrak h\subseteq\mathfrak g$, of
+finite codimension or of the form $L(f,g)$, whose enveloping algebra is provably non-Noetherian,
+and transfer. A proof of the general implication would require a mechanism that produces, from
+$\dim_k\mathfrak g=\infty$ alone, either such a subalgebra or directly an infinite ascending chain
+of left ideals. No such mechanism is known to us, and the numerical truncation route cannot supply
+one, by Lemma \ref{lem:truncation-blind}. This is the gap that the next two problems isolate.
+
+\begin{openproblem}\label{op:main}
+Let $k$ be a field of characteristic zero and let $\mathfrak g$ be a finitely generated $k$-Lie
+algebra. Is it true that $U(\mathfrak g)$ Noetherian implies $\dim_k\mathfrak g<\infty$?
+Equivalently, by Proposition \ref{prop:cond3}, is the converse implication of Conjecture
+\ref{tractable} true for finitely generated $\mathfrak g$?
+\end{openproblem}
+
+\begin{openproblem}\label{op:classify}
+Characterise the Lie algebras $\mathfrak g$ over a field of characteristic zero whose enveloping
+algebra is Noetherian. The results quoted in Section 3.2 show that no Lie algebra of vector fields
+on an affine curve qualifies; the finite-dimensional algebras qualify by Theorem
+\ref{thm:finite-dim}; what lies between the two classes is, as far as the arguments assembled here
+go, undetermined.
+\end{openproblem}
+
+\begin{remark}[what is not claimed]
+No claim is made in this paper beyond the statements proved or explicitly quoted above. In
+particular: the converse of Theorem \ref{thm:finite-dim} is \emph{not} asserted in any generality;
+Conjecture \ref{tractable} is a conjecture and is not used anywhere as a hypothesis;
+Propositions \ref{prop:transfer}, \ref{prop:wge}, \ref{prop:lfg} and Theorem \ref{thm:kv} are quoted
+from the literature with their proofs not reproduced; and the numerical material of Appendix A is
+not used in any proof. No result in this paper has been verified by a machine, and the appendix is
+the only place where computed data appear.
+\end{remark}
+
+\begin{thebibliography}{9}
+
+\bibitem[Buzaglo]{Buzaglo2022}
+R.~Buzaglo,
+\emph{Enveloping algebras of Krichever--Novikov algebras are not Noetherian},
+Algebras and Representation Theory, 2022.
+doi:10.1007/s10468-022-10168-9.
+
+\bibitem[Dixmier]{Dixmier1977}
+J.~Dixmier,
+\emph{Enveloping Algebras},
+North-Holland Mathematical Library, North-Holland, Amsterdam, 1977.
+
+\bibitem[McConnell--Robson]{McConnellRobson2001}
+J.~C. McConnell and J.~C. Robson,
+\emph{Noncommutative Noetherian Rings},
+Graduate Studies in Mathematics, American Mathematical Society, 2001.
+
+\bibitem[Sierra--Walton]{SierraWalton2014}
+S.~Sierra and C.~Walton,
+\emph{The universal enveloping algebra of the Witt algebra is not noetherian},
+Advances in Mathematics, 2014.
+
+\end{thebibliography}
+
+\appendix
+
+\section{Computational evidence}
+
+This appendix collects the finite-dimensional readings referred to in Sections 3.3 and 4, together
+with the internal identifiers under which they are recorded in the project ledger. Nothing in this
+appendix is used in any proof above, and every numerical table here concerns a finite-dimensional
+truncation.
+
+\subsection*{A.1 What was computed}
+
+Three quantities were computed with exact integer or exact rational arithmetic (no floating point
+appears in any conclusion):
+\begin{enumerate}
+\item[(1)] the validity of the Jacobi identity for the naive truncation $W_N$ of Definition 2.5, by
+exhaustive enumeration of all ordered triples in the basis, for $N=2,\dots,7$;
+\item[(2)] the dimensions $\dim_k U_n$ of the PBW filtration pieces of $D_N=\Der(k[t]/(t^N))$ with
+$d=\dim D_N=N-1$, compared with the value $\binom{d+n}{d}$ of Lemma \ref{lem:pbw-count}, for
+$n=1,\dots,\min(N,8)$;
+\item[(3)] the chain reading $L(N)$ of Definition 2.5 for $D_N$ (the ``Witt side'') and for the
+commutative Lie algebra $k^{N}$ (the ``commutative side''), for $N=2,\dots,7$ and truncation
+degrees $D\in\{2,3\}$, taking $L(N)=\max_{D\in\{2,3\}}L(N,D)$.
+\end{enumerate}
+
+\subsection*{A.2 The readings}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$N$ & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+ordered triples checked & 8 & 27 & 64 & 125 & 216 & 343 \\
+triples violating Jacobi & 0 & 0 & 6 & 6 & 12 & 12 \\
+\bottomrule
+\end{tabular}
+\caption{Naive truncation $W_N$: exhaustive integer check of the Jacobi identity. For $N=4$ the
+first violation is the triple $(e_{-1},e_1,e_2)$ of Lemma \ref{lem:naive}, whose Jacobi sum is
+$-4e_2$. Source: experiment 000004, script \texttt{code/witt\_naive\_jacobi\_minimal.py}
+(sha256 prefix \texttt{08486f64b0462bc6}), log \texttt{out/experiments/000004.log}.}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$N$ & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+$L(N)$, Witt side $D_N$ & 0 & 0 & 0 & 0 & 0 & 0 \\
+$L(N)$, commutative side $k^N$ & 0 & 1 & 2 & 3 & 4 & 5 \\
+$\dim_k B_D$ for $D=2$, $d=N-1$ & 3 & 6 & 10 & 15 & 21 & 28 \\
+\bottomrule
+\end{tabular}
+\caption{Chain readings in truncated quotients. The last row is the a priori bound
+$\dim_k B_D=\binom{d+D}{d}$, which by Lemma \ref{lem:truncation-blind} bounds every chain in the
+truncation. Source: experiment 000003, script \texttt{code/witt\_readings\_v4.py} (sha256 prefix
+\texttt{ed6e6c3add147ebf}), log \texttt{out/experiments/000003.log}. A further repetition of the
+Jacobi diagnostic is recorded as experiment 000005 (log \texttt{out/experiments/000005.log}); no
+claim in this paper depends on it.}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$N$ & $d=N-1$ & $n=1$ & $n=2$ & $n=3$ \\
+\midrule
+$D_N=\Der(k[t]/(t^N))$ & $N-1$ & $d$ & $\binom{d+2}{d}$ & $\binom{d+3}{d}$ \\
+example $N=4$ & 3 & 3 & 6 & 10 \\
+\bottomrule
+\end{tabular}
+\caption{The PBW count of Lemma \ref{lem:pbw-count} checked for $D_N$: the computed dimensions of
+$U_1,U_2,U_3$ agree with $\binom{d+n}{d}$ for every $N$ in the computed range
+$n=1,\dots,\min(N,8)$. Source: experiment 000003.}
+\end{table}
+
+\subsection*{A.3 Status of these readings}
+
+These are numerical cross-checks of finite-dimensional statements. They do not constitute a proof
+of any statement about the infinite-dimensional Witt algebra $W$, and by Lemma
+\ref{lem:truncation-blind} they cannot: every algebra involved in the readings is finite
+dimensional, hence Noetherian, hence with left-ideal chains bounded a priori by its dimension. The
+readings are therefore reported as a consistency check of the definitions and of the
+implementation, and as a record of what a truncation experiment measures, not as evidence for or
+against Conjecture \ref{tractable}. In particular the vanishing of the Witt-side readings
+$L(N)$ for $N=2,\dots,7$ is forced by the finite dimension of the truncation and says nothing about
+the non-Noetherianity of $U(W)$ established in \cite{SierraWalton2014}.
+
+\subsection*{A.4 Provenance of the assertions of the main text}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statement in the text & Internal record & Evidence kind \\
+\midrule
+Theorem \ref{thm:kv} & stmt:000000, lit:000004 & quoted, cross-checked \\
+Proposition \ref{prop:transfer} & stmt:000001, lit:000004 & quoted, cross-checked \\
+Proposition \ref{prop:wge} & stmt:000002, lit:000004 & quoted, cross-checked \\
+Proposition \ref{prop:lfg} & stmt:000003, lit:000004 & quoted, cross-checked \\
+Proposition \ref{prop:cond3} & stmt:000005 & elementary derivation \\
+Conjecture \ref{tractable} & conjecture 000002 & conjecture \\
+Appendix A, Tables 1 and 3 & exp:000004, exp:000003 & numerical cross-check \\
+Appendix A, Table 2 & exp:000003 & numerical cross-check \\
+\bottomrule
+\end{tabular}
+\caption{Internal records behind the assertions of the paper. ``Quoted, cross-checked'' means the
+statement is taken verbatim from the cited source and independently compared with it; it does not
+mean that the proof was checked by a machine. The numerical rows are cross-checks in the sense of
+Appendix A.3.}
+\end{table}
+
+\end{document}

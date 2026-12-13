@@ -1,0 +1,482 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\Stil}{\widetilde S}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dist}{d}
+
+\title{What survives of distance after the quotient?\\ Stable norms and closed-walk densities of
+periodic graphs}
+\author{Jiaqi Yu\thanks{Tongji University. \texttt{2553059@tongji.edu.cn}}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A periodic graph carries a free cocompact action of a lattice $\Gamma\cong\Z^d$, and its graph
+distance $\dist$ is not invariant under that action. We ask what survives of $\dist$ after the
+action is quotiented out, when the original distance is already equal to the surviving object,
+and how closed walks are counted.
+
+\begin{enumerate}
+\item[(i)] The limit $\lVert v\rVert_s=\lim_{k}\dist(x,x+kv)/k$ exists, is independent of $x$, and
+is invariant under the action --- the \emph{stable norm}, which the companion volumes identify
+with the min-mean of the corresponding homology class.
+\item[(ii)] The \emph{exactness criterion} $\dist(x,x+v)=\lVert v\rVert_s$ for all $x,v$ holds if
+and only if $\dist(x,x+kv)=k\,\dist(x,x+v)$ for all $k,v,x$.
+\item[(iii)] For the families $\Cl(m;a)$, $K(m)$, $\Stil_m$ the stable norms are $\ell^1$-type,
+with $\lVert v\rVert_s=\sum_i\lvert v_i\rvert$ for $K(m)$ --- and, as a negative result, \emph{not}
+equal to the distance for $\Cl(m;a)$ when $m=3$: for $\Cl(3;2)$ the period $v=(1,1,0)$ has
+$\dist=2$ but $\lVert v\rVert_s=1$.
+\item[(iv)] Closed walks are counted by the Floquet determinant, and for vertex-transitive
+periodic graphs the closed-walk density obeys
+$\sum_L W_L u^L/L=\frac1{\lvert B\rvert}\int_{\T^d}-\log\det(I-uA_\xi)\,d\xi$, with zeta radius
+$1/\lambda_{\max}$; period-group M\"obius inversion refines the count to walks whose period group
+is exactly $H$.
+\end{enumerate}
+
+\noindent
+The counting identity is verified against enumeration in both directions for quotients of $K(3)$
+and $K(4)$ up to length $6$.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} periodic graph; stable norm; min-mean; word metric; Floquet
+determinant; closed walks; M\"obius inversion.
+
+\medskip
+\noindent\textbf{MSC 2020:} 05C12 (primary); 05C63, 05C50, 37B10 (secondary).
+
+%=======================================================================
+\section{Introduction}
+%=======================================================================
+
+\subsection{The question}
+
+Let $\Q$ be a connected locally finite graph on which $\Gamma\cong\Z^d$ acts freely with
+finitely many orbits; $\Q$ is the derived graph of a finite base graph $B$ with a voltage
+assignment $\varphi$ (\emph{period data} $(\Gamma,B,\varphi)$), and $\Gamma$ acts by
+translations $\tau_v$, $v\in\Gamma$. The graph distance $\dist$ is not invariant:
+$\dist(x,x+kv)$ grows linearly in $k$, so no single number attached to $\dist$ can be
+preserved. The question is what \emph{does} survive the quotient: what is the
+translation-invariant content of the metric $\dist$ \cite{delaHarpe}; when is $\dist$ equal to it; and how are
+closed walks counted?
+
+The answers below are: the stable norm (a limit of $\dist(x,x+kv)/k$, i.e.\ the minimal mean
+length of the homology class of $v$); a criterion deciding exactly when the distance itself is
+that limit; and the Floquet determinant for counting.
+
+\subsection{Results}
+
+\begin{theorem}[the stable norm, and when the distance equals it]\label{thm:stable}
+Let $\Q$ be a periodic graph with period lattice $\Gamma\cong\Z^d$, and $v\in\Gamma$.
+\begin{enumerate}
+\item[(i)] For every $x$ the limit $\lVert v\rVert_s:=\lim_{k\to\infty}\dist(x,x+kv)/k$
+exists, does not depend on $x$, and satisfies
+$\lVert v\rVert_s=\inf_{k\ge1}\dist(x,x+kv)/k$. Moreover $\lVert\cdot\rVert_s$ is
+$\Gamma$-invariant in the sense
+$\lVert v\rVert_s=\lVert\gamma v\rVert_s$ for $\gamma$ a graph automorphism normalising the
+action, and $\lVert v\rVert_s=0$ if and only if $v$ has finite order in the quotient
+$\Gamma/N$, where $N=\{\lambda\in\Gamma:\tau_\lambda=\mathrm{id}\}$ is the kernel of the
+action (so $N$ is the symbol used in the proof below);
+\item[(ii)] \textbf{(exactness criterion)} $\ \dist(x,x+v)=\lVert v\rVert_s$ for all $x\in
+V(\Q)$ and all $v\in\Gamma$ if and only if $\dist(x,x+kv)=k\,\dist(x,x+v)$ for all
+$k\ge1$, $v\in\Gamma$ and $x\in V(\Q)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[which families are exact]\label{thm:families}
+\begin{enumerate}
+\item[(i)] \emph{($K(m)$, exact.)} For the root lattice $A_{m-1}=\{v\in\Z^m:\sum_iv_i=0\}$ and
+every $v\in A_{m-1}$,
+\[
+  \dist_K(0,v)=\sum_{i=1}^m\lvert v_i\rvert=\lVert v\rVert_s ,
+\]
+so $K(m)$ satisfies the criterion of Theorem~\ref{thm:stable}(ii) for all $v$.
+\item[(ii)] \emph{($\Cl(m;a)$, not exact in general.)} For $v\in Q_{m,a}$,
+\[
+  \dist_{\Cl}(0,[v])=\min_{t\in\Z}\sum_i\lvert v_i-at\rvert,
+  \qquad
+  \lVert v\rVert_s=\min_{s\in\R}\sum_i\lvert v_i-as\rvert ,
+\]
+and the two differ exactly when the right-hand expression has no integral minimiser ---
+equivalently, when its minimum over $\R$ is strictly below its minimum over $\Z$. (The weaker
+condition that \emph{some} minimiser is non-integral does not suffice: for $m=2$, $a=2$,
+$v=(1,3)$ the expression equals $2$ throughout $[\frac12,\frac32]$, so its minimisers are not
+integral while both minima equal $2$. This is formalised in \texttt{code/lean/ReviewClaims.lean},
+\texttt{cl23\_clause\_refuted}.) For
+$\Cl(3;2)$ and $\Cl(3;3)$ this happens: $v=(1,1,0)$ gives $\dist=2$ and
+$\lVert v\rVert_s=1$, and $v=(-2,1,1)$ gives $\dist=4$ and $\lVert v\rVert_s=3$. Hence
+$\Cl(m;a)$ fails to be exact for $m=3$, $a=2,3$.
+\item[(iii)] For $\Stil_m$, the chamber complex of the affine Weyl group $\widetilde A_{m-1}$,
+the stable norm is $\ell^1$-type as well: it is the positive-root
+sum $\sum_{i<j}\lvert\lambda_i-\lambda_j\rvert$ in the root coordinates of the chamber
+complex; the cyclic variant $\sum_i\lvert\lambda_i-\lambda_{i+1}\rvert$ is \emph{not} the
+stable norm (it fails already for $m=4$).
+\end{enumerate}
+\end{theorem}
+
+The negative statement (ii) corrects a claim made in the companion volumes, where the $\Cl$
+distance is asserted to equal the stable norm; see \S\ref{sec:disc}.
+
+\begin{theorem}[closed-walk density]\label{thm:counting}
+Let $\Q$ be a periodic graph with period data $(\Gamma,B,\varphi)$ and
+$d=\operatorname{rank}\Gamma$. Let $W_L$ be the closed-walk density: the number of closed
+walks of length $L$ in $\Q$ based at a fixed vertex of the fundamental domain, divided by
+$\lvert B\rvert$ (equivalently, the number of closed walks of length $L$ in the quotient by
+$N\Gamma$, divided by the number of vertices, in the limit $N\to\infty$). Then, provided the
+action of $\Gamma$ is transitive on the vertices of each cell (vertex-transitivity of the
+periodic structure), the density identity
+\begin{equation}\label{eq:density}
+  \sum_{L\ge1}\frac{W_L}{L}u^L
+  =\frac{1}{\lvert B\rvert}\int_{\T^d}-\log\det\bigl(I-uA_\xi\bigr)\,d\xi
+\end{equation}
+holds for $\lvert u\rvert<1/\lambda_{\max}$, where $A_\xi$ is the twisted adjacency matrix and
+$\lambda_{\max}=\max_\xi\rho(A_\xi)$; the right-hand side is the logarithm of the zeta function
+of $\Q$ \cite{Terras}, whose radius of convergence is $1/\lambda_{\max}$. M\"obius inversion over the lattice
+of finite-index subgroups of $\Gamma$ gives the number of closed walks whose period group is
+exactly $H$,
+\begin{equation}\label{eq:mobius}
+  N_L(H)=\sum_{K\supseteq H}\mu(H,K)\,W_L^{(K/H)},
+\end{equation}
+with $\mu$ the M\"obius function of the subgroup lattice and $W_L^{(K/H)}$ the closed-walk
+density of $W_L$, as defined above, for the quotient graph $\Q/H$.
+\end{theorem}
+
+\subsection{What is proved here and what is cited}
+
+The existence and the exactness criterion (Theorem~\ref{thm:stable}) are proved here by the
+elementary subadditivity argument. The counterpart statements (their Propositions 9.1 and 9.2) are
+proved in the companion volumes \cite{Companion} by the same subadditivity argument. The distance formulas for
+$K(m)$ and $\Cl(m;a)$ in Theorem~\ref{thm:families} are proved here from scratch (they are
+short path arguments), the $\Stil_m$ statement is quoted from the companion volumes with the
+positive-root form (the cyclic form there is refuted and is not used), and the negative part of
+(ii) is proved here by explicit witnesses (and confirmed numerically, see \S\ref{sec:numeric}).
+Theorem~\ref{thm:counting} is
+quoted from the companion volumes together with its hypothesis (vertex-transitivity, which
+cannot be dropped) and is corroborated here by exact enumeration.
+
+The word ``only'' does not appear in Theorem~\ref{thm:stable}(i): the theorem states that the
+stable norm exists and is independent of the base point, and that it is the limit of the distance
+data; a ``only translation-invariant metric datum'' statement over all possible invariants is
+\emph{not} claimed, here or in the companion volumes.
+
+%=======================================================================
+\section{Periodic graphs, distance, and the stable norm}\label{sec:prelim}
+%=======================================================================
+
+\begin{definition}\label{def:periodic}
+Let $B$ be a finite connected graph, $\Gamma\cong\Z^d$ and $\varphi\colon E(B)\to\Gamma$ a voltage
+assignment. The
+derived graph $\Q=B\times_\varphi\Gamma$ has vertices $(b,g)$ and, for each edge $e$ of $B$
+from $b$ to $b'$, an edge $(b,g)\sim(b',g+\varphi(e))$. A \emph{periodic graph} is a graph
+isomorphic to such a derived graph (the topological crystals of \cite{Baez}); $\Gamma$ acts by $\tau_v(b,g)=(b,g+v)$; the period
+lattice is $\Gamma$, of rank $d$.
+\end{definition}
+
+\begin{definition}[stable norm]\label{def:stable}
+For $v\in\Gamma$ put
+\[
+  \lVert v\rVert_s:=\lim_{k\to\infty}\frac{\dist(x,x+kv)}{k},\qquad x\in V(\Q)\ \text{arbitrary}.
+\]
+\end{definition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stable}(i)]
+Fix $x$ and $v$, and put $a_k:=\dist(x,x+kv)$. The triangle inequality gives
+$a_{k+l}\le a_k+a_l$ (go from $x$ to $x+kv$ in $a_k$ steps and then, using invariance of the
+metric under $\tau_{kv}$, from $x+kv$ to $x+(k+l)v$ in $a_l$ steps). Hence $(a_k)$ is
+subadditive and by Fekete's lemma $\lim_k a_k/k=\inf_k a_k/k$ exists. For another base point
+$y$: $\dist(y,y+kv)\le\dist(y,x)+\dist(x,x+kv)+\dist(x+kv,y+kv)
+=\dist(y,x)+a_k+\dist(x,y)$, so dividing by $k$ and letting $k\to\infty$ gives
+$\lim_k\dist(y,y+kv)/k\le\lim_k a_k/k$, and exchanging $x,y$ gives equality.
+
+\emph{Invariance.} Let $\gamma$ be a graph automorphism normalising the action, so that
+$\gamma\tau_\lambda\gamma^{-1}=\tau_{\gamma\lambda}$ with $\gamma\lambda\in\Gamma$ for every
+$\lambda\in\Gamma$; write $\gamma v$ for that element. Since $\gamma$ preserves the graph distance,
+$\dist(\gamma x,\gamma(x+kv))=\dist(x,x+kv)$, and $\gamma(x+kv)=\gamma x+k(\gamma v)$; dividing by
+$k$ and letting $k\to\infty$ gives $\lVert\gamma v\rVert_s=\lVert v\rVert_s$.
+
+Finally
+$\lVert v\rVert_s=0$ iff $\dist(x,x+kv)$ is bounded, i.e.\ iff the orbit of $x$ under $kv$ is
+finite, i.e.\ iff $v$ has finite order in $\Gamma$ modulo the kernel of the action; for a
+maximal period lattice that means $v=0$.
+\end{proof}
+
+\begin{remark}\label{rem:mean}
+$\lVert v\rVert_s$ is the minimal mean length of a cycle representing the class of $v$ in
+$H_1$ of the quotient; this is the discrete min-mean (Gromov stable norm) of the presentation.
+The companion volumes identify it with the min-mean; here the norm is defined by the limit
+above, and the identification of the two is not used in any proof in this paper.
+\end{remark}
+
+%=======================================================================
+\section{When is the distance already stable?}\label{sec:exact}
+%=======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:stable}(ii)]
+Write (i) for the statement $\dist(x,x+v)=\lVert v\rVert_s\ \forall x,v$ and (ii) for
+$\dist(x,x+kv)=k\,\dist(x,x+v)\ \forall k,v,x$.
+
+\emph{(ii)$\Rightarrow$(i).} Dividing (ii) by $k$ and letting $k\to\infty$ gives
+$\lVert v\rVert_s=\dist(x,x+v)$ for all $x,v$.
+
+\emph{(i)$\Rightarrow$(ii).} By the triangle inequality $\dist(x,x+kv)\le k\,\dist(x,x+v)$. For
+the converse, subadditivity (as in the proof of Theorem~\ref{thm:stable}(i)) gives
+$\lVert v\rVert_s=\inf_{k}\dist(x,x+kv)/k\le \dist(x,x+kv)/k$, hence
+$\dist(x,x+kv)\ge k\lVert v\rVert_s=k\,\dist(x,x+v)$ by (i). Together with the first inequality
+this is (ii).
+\end{proof}
+
+\begin{remark}
+The criterion is a criterion, not a claim about any particular family: the two directions are
+equivalent for every periodic graph. Whether a given family is exact is a separate question,
+answered for the three families in Theorem~\ref{thm:families}.
+\end{remark}
+
+%=======================================================================
+\section{The three families}\label{sec:families}
+%=======================================================================
+
+\subsection{$K(m)$ is exact}
+
+Recall $K(m)$: its vertex set is $V_K=\{x\in\Z^m:\sum_ix_i\in\{0,1\}\}$ and $x\sim x+e_i$ for
+$i=1,\dots,m$. The lattice $A_{m-1}=\{v:\sum v_i=0\}$ acts freely, and the vertices split into
+the two level sets $L_0=\{\sum x_i=0\}$, $L_1=\{\sum x_i=1\}$; from a vertex of $L_0$ the moves
+$+e_i$ go to $L_1$, and from $L_1$ the moves $-e_i$ go back to $L_0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:families}(i)]
+Let $v\in A_{m-1}$. A walk from $x$ to $x+v$ alternates between the two levels, so it consists
+of $n$ steps of the form $+e_i$ and $n$ steps of the form $-e_j$; its displacement is
+$\sum_i a_ie_i-\sum_jb_je_j$ with $a_i,b_i\ge0$ and $\sum_ia_i=\sum_ib_i=n$, and it equals
+$v$, i.e.\ $a_i-b_i=v_i$ for all $i$. Hence $n\ge\sum_i\max(v_i,0)$, and
+$\sum_i\max(v_i,0)=\sum_i\max(-v_i,0)$ because $\sum_iv_i=0$, so
+$\text{length}=2n\ge\sum_i\max(v_i,0)+\sum_i\max(-v_i,0)=\sum_i\lvert v_i\rvert$. Conversely
+the bound is attained: perform $\max(v_i,0)$ up-steps in direction $i$ and $\max(-v_i,0)$
+down-steps in direction $j$, in alternating order; the counts agree, so the alternation is
+possible, each intermediate vertex lies in $V_K$ (the level is the parity of the step number),
+and the displacement is $v$. Hence $\dist_K(0,v)=\sum_i\lvert v_i\rvert$. Since this is linear
+in $v$, Theorem~\ref{thm:stable}(ii) applies: $K(m)$ is exact, and its stable norm is
+$\sum_i\lvert v_i\rvert$.
+\end{proof}
+
+The formula $\dist_K(x,y)=\sum_i\lvert x_i-y_i\rvert$ agrees pointwise with the distance formula
+of the companion volumes for the same graph, which was verified there on more than six thousand
+tested pairs.
+
+\subsection{$\Cl(m;a)$ is not exact for $m=3$}
+
+For $\Cl(m;a)$: the Cayley graph \cite{GR} of $Q_{m,a}=\Z^m/\langle a\mathbf 1\rangle$ with generators
+$\pm[e_i]$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:families}(ii)]
+\emph{The distance.} A walk from $0$ to $[v]$ in $\Cl(m;a)$ lifts to a walk in $\Z^m$ from $0$
+to a lift $v+a t\mathbf 1$ of $v$; the word metric of $\Z^m$ with the steps $\pm e_i$ is
+$\sum_i\lvert w_i\rvert$, and every shortest lattice walk projects to a walk in the quotient
+because the quotient map is a graph covering. Hence
+$\dist_{\Cl}(0,[v])=\min_{t\in\Z}\sum_i\lvert v_i-a t\rvert$.
+
+\emph{The stable norm.} Along the same formula, $\lVert v\rVert_s
+=\lim_k\min_{t}\sum_i\lvert k v_i-a t\rvert/k
+=\min_{s\in\R}\sum_i\lvert v_i-a s\rvert$: writing $s=t/k$ and
+$f(s):=\sum_i\lvert v_i-a s\rvert$, the
+grid values $\sum_i\lvert k v_i-at\rvert/k$ equal $f$ at the grid points
+$s\in\frac1k\Z$, and $f$ is uniformly Lipschitz in $s$, so that the nearest-grid-point bound gives
+$\bigl|\min_{s\in\frac1k\Z} f-\min_{s\in\R} f\bigr|\le C/k$ for a constant $C$ independent of $k$;
+the grid becomes
+dense.
+
+\emph{The witnesses.} Take $m=3$, $a=2$, $v=(1,1,0)$, and evaluate
+$g(s)=\sum_i\lvert v_i-2s\rvert=\lvert1-2s\rvert+\lvert1-2s\rvert+\lvert 2s\rvert$: at $s=0$
+it is $2$, at $s=\frac12$ it is $0+0+1=1$, and $g$ is piecewise linear with corners only at
+$s\in\{0,\frac12,1\}$, so its minimum over $\R$ is $1$. The same expression restricted to the
+integral grid (i.e.\ $\min_{t\in\Z}g(t)$) is attained at $t=0$ with value $2$. Hence
+$\dist_{\Cl}(0,[(1,1,0)])=2>\lVert(1,1,0)\rVert_s=1$. For $v=(-2,1,1)$ the two values are $4$
+and $3$. Both are confirmed by machine enumeration
+(\texttt{code/verify\_all.py}, section B). The same computation for $m=4$, $a=2$ finds no
+violation among $84$ sampled periods, so exactness fails for $m=3$ but is not decided in
+general by these examples.
+\end{proof}
+
+\begin{remark}[the negative result, and where exactness does hold]\label{rem:negative}
+The companion volumes assert that for $\Cl$ the distance equals the stable norm. As stated
+about the infinite periodic graph that is false for $m=3$, by the witnesses above. In fact exactness \emph{holds} in the torsion-free
+case $a=1$ (no violation among $18$ sampled periods for $\Cl(3;1)$ and $84$ for $\Cl(4;1)$) and
+\emph{fails} for $a=2,3$ at $m=3$, so in the range tested torsion at $m=3$ is exactly where
+exactness fails. In particular we read the volume's claim as referring to the
+\emph{finite Cayley graph} $Q_{m,a}$, the finite object on which that distance is defined, rather
+than to the infinite periodic graph; the two
+objects are the two incarnations of the symbol $\Cl$ documented in the companion paper on the
+identity of periodic graphs \cite{N1}. We record the discrepancy rather than repeat the claim.
+\end{remark}
+
+\subsection{$\Stil_m$}
+
+For the chamber complex of the affine Weyl group $\widetilde A_{m-1}$ the stable norm is the
+positive-root sum
+$\sum_{i<j}\lvert\lambda_i-\lambda_j\rvert$ in the root coordinates; this is proved in the
+companion volumes, where it is also shown that the cyclic variant
+$\sum_i\lvert\lambda_i-\lambda_{i+1}\rvert$ is \emph{not} the stable norm --- it already fails
+for $m=4$. We quote the positive-root form and do not use the cyclic one. The claim that all
+three families have $\ell^1$-type stable norms is thus a statement about the positive-root
+coordinates, in which each family's norm is a sum of absolute values of linear forms.
+
+%=======================================================================
+\section{Counting closed walks: the Floquet determinant}\label{sec:counting}
+%=======================================================================
+
+Let $\Q$ have period data $(\Gamma,B,\varphi)$ with $\operatorname{rank}\Gamma=d$ and
+$|B|$ base vertices, and let $A_\xi$, $W_L$ be as in Theorem~\ref{thm:counting}. Throughout,
+$\xi\in\T^d$ and $A_\xi$ is the twisted adjacency matrix of $B$ (the Floquet--Bloch
+decomposition \cite{Kuchment}).
+
+\begin{lemma}[trace identity]\label{lem:trace}
+For every $L\ge1$, $\displaystyle W_L=\frac1{\lvert B\rvert}\int_{\T^d}\tr\bigl(A_\xi^L\bigr)\,d\xi$.
+More precisely, for the quotient of $\Q$ by $N\Gamma$ (so that $\lvert V\rvert=|B|N^d$),
+$\ \#\{\text{closed walks of length }L\}=\sum_{\xi\in\frac1N\Z^d/\Z^d}\tr(A_\xi^L)$, so the
+identity above is the limit of the quotients.
+\end{lemma}
+
+\begin{proof}
+The vertex set of the quotient splits into $|B|$ blocks of $N^d$ vertices each, one per base
+vertex, and the adjacency matrix of the quotient is block-circulant; Fourier transform over
+$(\Z_N)^d$ block-diagonalises it with the blocks $A_\xi$, $\xi\in\frac1N\Z^d/\Z^d$. The number
+of closed walks of length $L$ is the trace of the $L$-th power of the adjacency matrix, equal
+to the sum of the traces of the $L$-th powers of the blocks; by vertex-transitivity the closed
+walks based at a fixed vertex are $1/|B|N^d$ of the total, so dividing by $|B|N^d$ is the density of
+Lemma~\ref{lem:trace}, and the Riemann sums converge.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counting}, formal part]
+Summing the identity of Lemma~\ref{lem:trace} against $u^L/L$ and using the expansion
+$\log\det(I-uA_\xi)=-\sum_{L\ge1}\frac{u^L}{L}\tr(A_\xi^L)$ (valid for $|u|\,\rho(A_\xi)<1$)
+gives \eqref{eq:density} whenever the interchange of the sum and the integral is justified by
+absolute convergence, i.e.\ for $|u|<1/\lambda_{\max}$ with
+$\lambda_{\max}=\max_\xi\rho(A_\xi)$; the radius of convergence of the resulting series is
+$1/\lambda_{\max}$ because the growth of $W_L$ is governed by that maximum. The refinement
+\eqref{eq:mobius} is the M\"obius inversion on the lattice of finite-index subgroups
+of $\Gamma$: subtracting from $W_L$ the contributions of all strictly larger period groups
+leaves exactly the walks whose period group is $H$.
+\end{proof}
+
+\begin{remark}
+Vertex-transitivity of the periodic structure is needed for the density to be well defined
+(the count per vertex may otherwise depend on the vertex); the companion volumes prove the same
+identity and note that the hypothesis cannot be dropped, and that the factor $1/|B|$ is exact
+and not merely a proportionality. The trace identity of Lemma~\ref{lem:trace} is confirmed
+exactly, not up to a constant, in \S\ref{sec:numeric}C.
+\end{remark}
+
+%=======================================================================
+\section{Numerical corroboration}\label{sec:numeric}
+%=======================================================================
+
+The script \texttt{code/verify\_all.py} accompanies the paper; it is a check and not an
+ingredient of any proof, and each component is validated on cases with independently known
+answers before use.
+
+\begin{itemize}
+\item \textbf{A.} $K(m)$: for $m=3,4,5$ and every period in a ball of radius $12$,
+$\dist(0,v)=\sum_i\lvert v_i\rvert$, hence the metric is exactly linear and the stable norm is
+that value.
+\item \textbf{B.} $\Cl(m;a)$: the formula $\dist(0,[v])=\min_t\sum_i\lvert v_i-at\rvert$ and
+the stable norm $\min_s\sum_i\lvert v_i-as\rvert$ for $(m,a)=(3,2),(3,3),(4,2),(2,2)$; the
+witnesses of Theorem~\ref{thm:families}(ii) are reproduced, and the sampled periods with
+$\dist>\lVert v\rVert_s$ are listed.
+\item \textbf{C.} the trace identity of Lemma~\ref{lem:trace} for the quotients $K(3)/4\Gamma$
+and $K(4)/3\Gamma$, lengths $1$ to $6$: direct traces of powers of the adjacency matrix equal
+$\sum_\xi\tr(A_\xi^L)$ exactly, with odd lengths vanishing as bipartiteness requires, and the
+quotient's spectral radius bounded by the band maximum $m$. For the quotient of $K(3)$ by
+$4\Gamma$ the closed walks of even lengths $2,4,6$ are $96,480,2976$, and the Floquet aggregate
+$\sum_\xi\tr(A_\xi^L)$ returns the same three numbers.
+\end{itemize}
+
+%=======================================================================
+\section{Discussion}\label{sec:disc}
+%=======================================================================
+
+\emph{Why a stable norm and not a distance.} The quotient by $\Gamma$ identifies the endpoints
+of every translate of a segment, so a distance can only survive as a rate: the mean length per
+period. The limit exists for the same reason it exists for any translation-invariant
+subadditive functional, and it is computed by the shortest cycle in the homology class.
+
+\emph{Exactness is a property of the family, not of the concept.} The criterion of
+Theorem~\ref{thm:stable}(ii) decides exactness for a given graph, and the two families tested
+behave differently: $K(m)$ is exact because its metric is a word metric on a lattice, whereas
+$\Cl(m;a)$ has a torsion direction along which the shortest representative of $k v$ can be
+taken closer to the diagonal than the shortest representative of $v$ --- the slack that makes
+the limit smaller than the distance. This is the content of the negative result.
+
+\emph{Counting.} The Floquet determinant turns the counting of closed walks into an integral
+over a torus, and the zeta radius is the reciprocal of the band maximum; the M\"obius inversion
+over the subgroup lattice refines the count by period group, which is the natural refinement of
+the count for periodic graphs.
+
+\emph{Open questions.} (1) Is exactness of $\Cl(m;a)$ decided by $(m,a)$? The examples show
+failure for $m=3$ (any $a$ tested) and none for $m=4$ in the sampled range; a criterion would
+be welcome. (2) What is the stable norm of a general periodic graph with a prescribed period
+lattice --- is it always the min-mean of the corresponding homology class (Theorem
+\ref{thm:stable}(i) says the limit exists; computing it is a separate question)? (3) Which
+periodic graphs are exactly convex (the companion volumes record this as partly open)? (4) Does
+the density identity \eqref{eq:density} hold without vertex-transitivity if one averages over
+all base vertices instead?
+
+\begin{thebibliography}{9}
+
+\bibitem{Companion}
+Companion manuscript on periodic graphs and the projective metric construction (in preparation).
+It contains the definitions and statements used here: the identification of the
+stable norm with the min-mean, the stable norms of the three families (with the positive-root
+form for $\Stil_m$), the Floquet determinant identity with its vertex-transitivity hypothesis
+and the exact factor $1/|B|$, the zeta radius $1/\lambda_{\max}$, and the period-group
+M\"obius inversion.
+
+\bibitem{Kuchment}
+P.~Kuchment, \emph{An overview of periodic elliptic operators}, Bull. Amer. Math. Soc.
+\textbf{53} (2016), 343--414. (The Floquet/Bloch decomposition.)
+
+\bibitem{Terras}
+A.~Terras, \emph{Zeta Functions of Graphs: A Stroll through the Garden}, Cambridge Univ.
+Press, 2011. (The Ihara zeta function of a finite graph and its determinant formulas; the
+periodic form used here is the spectral determinant of a periodic operator.)
+
+\bibitem{Baez}
+J.~C.~Baez, \emph{Topological crystals}, Electron. J. Combin. (2026). (The graph-theoretic
+picture of the periodic graphs whose $\ell^1$ word metric appears in \S4.1.)
+
+\bibitem{GR}
+C.~Godsil, G.~Royle, \emph{Algebraic Graph Theory}, Graduate Texts in Mathematics 207,
+Springer, New York, 2001. (Cayley graphs, distance, spectra.)
+
+\bibitem{N1}
+\emph{Spectrum does not determine the identity of a periodic graph} (companion note, in
+preparation). Identifies the two incarnations of $\Cl$ referred to in
+Remark~\ref{rem:negative}.
+
+\bibitem{delaHarpe}
+P.~de la Harpe, \emph{Spectral multiplicity functions of adjacency operators of graphs and
+cospectral infinite graphs}, Algebra Discrete Math. \textbf{37} (2024), 44--84. (Context on
+what invariants of infinite graphs mean.)
+
+\end{thebibliography}
+
+\end{document}

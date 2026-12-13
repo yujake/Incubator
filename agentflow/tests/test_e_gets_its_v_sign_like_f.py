@@ -408,7 +408,9 @@ def test_g_without_the_manuscript_the_sign_has_no_carrier(tmp_path):
         got = env["v"].verify_proof(proof_text=_column(env))
     assert got.get("checked") is False, got
     # 没有点名稿 ⇒ 认不出这条穷举实验 ⇒ 没查成（既不判成立、也不判有毛病）。
-    assert got.get("reason") == "missing_material", got
+    # 2026-12-06（业主裁定 ③）：没有稿文件 ⇒ 在"认实验号"之前就受控拒
+    # （V 审的是盘上那份稿；只给正文这一档不再往下走，所以不会是 missing_material）
+    assert got.get("reason") == "proof_text_needs_a_manuscript", got
     assert got.get("kind") != "numeric_evidence_reviewed_not_signed", got
     assert got.get("signed_bit3") is False, got
     pend = pathlib.Path(env["store"].root) / "verifications" / "pending"

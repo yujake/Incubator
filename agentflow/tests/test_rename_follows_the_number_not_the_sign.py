@@ -100,7 +100,7 @@ def test_a2_f_registration_lands_an_entry_and_b_does_not_rename_it(store: Store)
     assert entry.get("checked") is True, entry
 
     body = DS.proof_body(_read(store, rel)).strip("\n")
-    sign_before_registration(store.root, proof_text=body)
+    sign_before_registration(store.root, proof_text=body, object_path=rel)
     out = AgentB(store, extractor=None, extract_text=None).register_statement(
 # 2026-11-17（语义纠正）：`derived_from` / `source_lit_id` 是可选信息（`origin` 只是状态：自产/引用）；这一份夹具不测来路。
         statement_full=STATEMENT, statement_text=STATEMENT[:20], origin="own_result", derived_from=["999999"],
@@ -126,7 +126,7 @@ def test_b_the_sign_still_matches_after_collection(store: Store) -> None:
     got = _round(store)
     rel = str(got["path"])
     body = DS.proof_body(_read(store, rel)).strip("\n")
-    sign_before_registration(store.root, proof_text=body)
+    sign_before_registration(store.root, proof_text=body, object_path=rel)
     out = AgentB(store, extractor=None, extract_text=None).register_statement(
         statement_full=STATEMENT, statement_text=STATEMENT[:20], origin="own_result", derived_from=["999999"],
         kind="conjecture", label="夹具", proof_text=body, proof_manuscript=rel,

@@ -5,16 +5,19 @@
 
 `4e2963b4` 把 `_register_roster` 的"撞名 ⇒ 静默换名"整块删掉了，但解释这件事的
 句子散在三处（活代码注释、判据文件头、`roster_repair` 的 docstring），它们不会跟
-着代码一起变。改前实测的三句：
+着代码一起变。2026-12-08 业主又把口径改回来（"派子撞名拒时这个子应当由秘书灵活
+更名并报告"），所以今天的要求是：不许再出现被删那一版的旧说法（"撞名字改发新号"），
+同时撞名那一档的判据文件要留着"改前曾静默顺延换名"的历史读数。
 
 - `secretary.py` 的 `retire` 收工兜底写着「治本在登记侧（`Conductor._register_roster`：
-  撞名字时改发新号，不许因此丢一行）」—— 改造后撞名是 `name_taken` 拒绝，不发新号；
+  撞名字时改发新号，不许因此丢一行）」—— 那一版删掉之后撞名改成 `name_taken` 拒绝，
+  2026-12-08 又改成"秘书就地更名并报告"；两种旧说法都不许再作为现状出现；
 - `test_retiring_repairs_the_roster_first.py` 的文件头写同一句；
 - `roster_repair` 的 docstring 把"两个并发修复不会重复分配"归因给 `next_name`
   —— 真因是 `_roster_section` 的 per-owner 临界区（`b10cee3a`）。
 
-这三句都读得出"代码还允许换名"，而代码已经不允许了；下一个照着注释改代码的人会
-把 `4e2963b4` 的裁定改回去。
+这三句若照旧写，下一个照着注释改代码的人会把裁定改回去（一次改回静默换名、一次改回
+受控拒绝，后者已被 2026-12-08 的裁定取代）。
 
 ## 这一组守什么
 
@@ -178,7 +181,8 @@ def test_the_new_wording_landed_and_the_history_keeps_its_word() -> None:
     assert "顺延" in conductor, (
         "`conductor.py` 里已删换名行为的留痕被洗掉了：历史记录要继续用「顺延」这个词"
         "才说得清删的是哪一条")
-    old_case = (ROOT / "tests" / "test_a_taken_name_is_refused.py").read_text(encoding="utf-8")
+    old_case = (ROOT / "tests" / "test_a_taken_name_is_renamed_in_place_and_reported.py"
+                ).read_text(encoding="utf-8")
     assert "顺延" in old_case, (
-        "`test_a_taken_name_is_refused.py` 里'改前改发顺延名'的读数被洗掉了 —— "
-        "那一条证明的正是'静默换名已经删掉'")
+        "撞名那一档的判据文件里'改前曾静默顺延换名'的读数被洗掉了 —— "
+        "那一条证明的正是业主 2026-12-08 把口径改成'秘书灵活更名并报告'")

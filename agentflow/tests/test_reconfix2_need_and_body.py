@@ -184,7 +184,11 @@ def test_e_anti_vacuum_old_hardcoded_three_kills_the_e_sign(tmp_path, monkeypatc
 # ====================================================================== ② sign_reading：正文回指
 
 def _ledger_row(vid: str, sha: str, sid: str, pass_no: int) -> dict:
+    # `manuscript`：V 审的是哪一份稿（2026-11-11 之后签侧身份的另一半）。
+    # 2026-12-09 起认签的唯一键是（稿路径, 正文 sha），目标稿由「调用方点名 /
+    # 这一行记录 / 台账锚点行这一格」三处来 —— 夹具不许留给"签自己填"。
     return {"verification_id": vid, "statement_id": sid, "stmt_id": sid,
+            "manuscript": "manuscripts/F/f-proof-000003.md",
             "proof_no": 1, "proof_sha256": sha, "verdict": "成立",
             "secretary_judge": {"checked": True, "axis": "clean"},
             "findings": [], "defect_step": None, "unresolved_errors": 0,

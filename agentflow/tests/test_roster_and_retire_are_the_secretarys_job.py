@@ -12,7 +12,8 @@
 正控：① 造一个 D1 ⇒ 名册 +1、对照表 +1、两处 `task_id` 一致，且简介就是父给的那一句；
 ② 退役三分支各一条（活跃 ⇒ `reported` 带最近报告；名下还有活跃子 ⇒ `reported` 带那些活的简介；
 都不在跑且名下空 ⇒ `retired`）；③ 对账读数（台账 → 名册两个方向）。
-负控：① 名字用过就拒（含已销号 ⇒ "已销号"，不许静默改名）② 简介为空 / 超长、多行 ⇒ 拒
+负控：① 名字用过 ⇒ 秘书就地更名（下一个未用名）并把报告交回，撞名事实留在拒绝流水
+（2026-12-08；不许静默换名）② 简介为空 / 超长、多行 ⇒ 拒
 （内容面：秘书不许替它编、也不许替它删）③ 查只报不修（`roster_view` 不许写盘）。
 反真空：① 未登记的名字退役 ⇒ `refused` ② 台账读不成 ⇒ 三态（`checked=False`）。
 口径：四态折叠（活跃 / 待命 / 已停 / 已退役）只在一处做（`_state_reading`）。
@@ -24,7 +25,8 @@ import pathlib
 from typing import Any
 
 from agentflow.conductor import Conductor, LocalBackend
-from agentflow.secretary import Secretary, retired_path, roster_index_path, roster_path
+from agentflow.secretary import (Secretary, refusals_path, retired_path,
+                                 roster_index_path, roster_path)
 from agentflow.store import Store
 
 
@@ -74,17 +76,26 @@ def test_add_writes_both_the_roster_and_the_index(tmp_path: pathlib.Path):
     assert roster_index_path(tmp_path / "ws", owner).is_file()
 
 
-def test_a_used_name_is_refused_and_never_silently_renamed(tmp_path: pathlib.Path):
-    """负控：名字用过就拒（在用 / 已销号两种理由），不许静默改名（业主 B2）。"""
+def test_a_used_name_is_renamed_with_a_report(tmp_path: pathlib.Path):
+    """正题：名字用过 ⇒ 秘书就地更名（下一个未用名）并报告；不是静默换名，也不是拒。"""
     _st, cond, sec = _env(tmp_path)
     owner = cond.open_top_level_run("M", "父那一趟")
     first = _child(cond, owner, key="s1k@a")
     second = _child(cond, owner, key="s1k@b")
-    assert sec.roster_add(owner=owner, role="D", task_id=first, brief="第一件").get("name") == "D1"
-    dup = sec.roster_add(owner=owner, role="D", task_id=second, brief="第二件", want_name="D1")
-    assert dup["problem"] and "已经用过" in dup["problem"], dup
-    assert dup["name"] == "D1", ("受控拒绝时也要把父说的那个名字回给它（不许悄悄换）", dup)
-    assert len(sec.roster_rows(owner)[0]) == 1, sec.roster_rows(owner)
+    assert sec.roster_add(owner=owner, role="D", task_id=first,
+                          brief="第一件").get("name") == "D1"
+    dup = sec.roster_add(owner=owner, role="D", task_id=second, brief="第二件",
+                         want_name="D1")
+    assert dup.get("problem") == "", dup
+    assert dup.get("name") == "D2", ("撞名必须换成下一个未用名", dup)
+    note = str(dup.get("note") or "")
+    assert "D1" in note and "D2" in note and "改名" in note, dup
+    rows = sec.roster_rows(owner)[0]
+    assert sorted(str(r.get("name")) for r in rows) == ["D1", "D2"], rows
+    audit = _lines(refusals_path(tmp_path / "ws", owner))
+    assert [(str(a.get("task_id")), str(a.get("refusal_code")),
+             str(a.get("requested_name")), str(a.get("renamed_to"))) for a in audit] == [
+        (second, "name_taken", "D1", "D2")], audit
 
 
 def test_brief_is_mandatory_and_single_line(tmp_path: pathlib.Path):
@@ -150,10 +161,11 @@ def test_retire_executes_and_remembers_the_name(tmp_path: pathlib.Path):
     assert sec.roster_rows(owner)[0][0]["retired"] is True, sec.roster_rows(owner)
     # 父侧那一笔幂等落痕（S1h 的 note_edge_release）
     assert cond.released_edges(owner)["edges"] == [{"child_task_id": free, "attempt": 1}]
-    # 已销号的名字不许再用（B1）
+    # 已销号的名字不许再用（B1）：点名 D1 时这个号已经在本兜底补的 D2 名下 ⇒
+    # 先撞 `task_id_reused`；换一个没登记过的号再点名 D1 会拿到下一个未用名（不是 D1）。
     again = sec.roster_add(owner=owner, role="D", task_id=later, brief="后来的那件",
                            want_name="D1")
-    assert again["problem"] and "销号" in again["problem"], again
+    assert again.get("refusal_code") == "task_id_reused", again
     # 序号不回收：下一个新名字必须是"D 的最大已用序号 + 1"，而且绝不是 D1。
     #
     # 读数为什么是 D3 不是 D2（2026-10-29 的收工兜底上线之后）：`retire` 在解析名字之前
@@ -172,6 +184,15 @@ def test_retire_executes_and_remembers_the_name(tmp_path: pathlib.Path):
     nxt = sec.roster_add(owner=owner, role="D", task_id=fresh, brief="后来的那件")
     assert nxt.get("name") == "D3" and nxt.get("name") != "D1", (
         "序号回收了（销号的名字又被发出去）", nxt)
+    # B1 的今天形态：换一个没登记过的号、点名那个已销号的名字 ⇒ 拿到下一个未用名 D4
+    # （它不是 D1）；撞名事实留在拒绝流水里。
+    extra = _child(cond, owner, status="done", key="s1k@extra")
+    tried = sec.roster_add(owner=owner, role="D", task_id=extra,
+                           brief="点名一个已销号的名字", want_name="D1")
+    assert tried.get("problem") == "", tried
+    assert tried.get("name") == "D4", tried
+    assert "D1" not in {str(r.get("name")) for r in sec.roster_rows(owner)[0]
+                        if str(r.get("task_id")) == extra}, sec.roster_rows(owner)
 
 
 def test_retire_of_an_unknown_name_is_refused(tmp_path: pathlib.Path):

@@ -5,7 +5,7 @@
 
 登记发生在 `Conductor.summon_begin` 的 [5b]（子代理跑起来之前），所以"登记成没成"在
 派活那一刻就已有值。但 `agent_loop._do_summon` 在句柄没落定时提前 `return out`
-（改前在 `agent_loop.py:10448-10460`），而名册两格只在"孩子落定之后"那一条路上才
+（改前在 `agent_loop.py::AgentLoop._do_summon` 的提前返回那一支），而名册两格只在"孩子落定之后"那一条路上才
 交回 ⇒ 可抢占派活（真机上的绝大多数）把 `roster_problem` 丢了。
 
 81 趟的盘上读数：2419 个 `agent_step` 里只有 9 个带任何 `roster_*` 键；派出
@@ -17,7 +17,8 @@
 
 ## 这一组守什么
 
-1. 正题：可抢占派活被写口拒（`name_taken`）⇒ 那一步的返回值必须带 `roster_problem`；
+1. 正题：可抢占派活被写口拒（`not_in_roster` 这一档；撞名今天已经当场更名、不再拒）
+   ⇒ 那一步的返回值必须带 `roster_problem`；
 2. 正题：可抢占派活登记成功 ⇒ 必须带 `roster_name`（不是只有失败那一支才带）；
 3. 负控：把 `SummonHandle.roster_reading` 打桩成空 ⇒ 上面两条必红（证明判据量的是
    新加的那一段，不是别处顺手给的）；
@@ -101,27 +102,32 @@ def _summon(loop: AgentLoop, name: str, task: str) -> dict[str, Any]:
                             "name": name})
 
 
+def _summon_reuse(loop: AgentLoop, name: str, task: str) -> dict[str, Any]:
+    return loop._do_summon({"role": "E", "task": task, "brief": "判据：一件活",
+                            "reuse": name})
+
+
 def _finish(loop: AgentLoop, backend: _BlockingBackend) -> None:
     """放掉阻塞的后端并等它落定（判据之后收尾，别把在场线程留给下一个用例）。"""
     backend.release.set()
     loop._wait_for_children(timeout=10.0)
 
 
-def test_a_refused_name_still_reports_on_the_preemptible_path(
+def test_a_refused_registration_still_reports_on_the_preemptible_path(
         tmp_path: pathlib.Path) -> None:
-    """正题：可抢占派活被写口拒（`name_taken`）⇒ 那一步必须带 `roster_problem`。"""
+    """正题：可抢占派活被写口拒（`not_in_roster`）⇒ 那一步必须带 `roster_problem`。"""
     loop, cond, top, backend = _env(tmp_path)
     taken = _seed_row(cond, top, key="taken")
     made = loop.secretary.roster_add(owner=top, role="E", task_id=taken,
                                      brief="占掉 E1", task="占名")
     assert made.get("problem") == "" and made.get("name") == "E1", made
 
-    out = _summon(loop, "E1", "点名撞车的这一件")
+    out = _summon_reuse(loop, "E99", "点名复用一个名册里没有的名字")
     assert out.get("ok") is True, out
     assert out.get("status") == "running", ("这一支必须是『还在跑』那一档", out)
     assert str(out.get("roster_problem") or ""), (
         "可抢占派活把名册读数丢了（81 的 t-000106 就是这么消失的）", out)
-    assert "name_taken" in str(out["roster_problem"]), out
+    assert "not_in_roster" in str(out["roster_problem"]), out
     assert out.get("roster_considered") is True, out
     # 与 `_roster_reading` 同一口径：有 problem 时不许再交一个 `roster_name`
     # （回执里的 name 是"它点名要的那个"，写出来会被 `roster_registration.registered`
@@ -152,7 +158,7 @@ def test_negctl_an_emptied_handle_reading_makes_it_red(
                         lambda self: {"roster_name": "", "roster_problem": "",
                                       "roster_state": "", "roster_note": "",
                                       "roster_considered": False})
-    out = _summon(loop, "E1", "点名撞车的这一件")
+    out = _summon_reuse(loop, "E99", "点名复用一个名册里没有的名字")
     assert out.get("status") == "running", out
     assert not str(out.get("roster_problem") or ""), (
         "打桩之后仍然读到了 problem ⇒ 判据没量在新加的那一段上", out)

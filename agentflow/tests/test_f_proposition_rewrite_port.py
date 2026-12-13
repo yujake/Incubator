@@ -130,7 +130,7 @@ def _secretary(st: Store, decision: str = "same") -> SEC.Secretary:
 def _rewrite(st: Store, *, decision: str = "same", proposition: str = PROPOSITION,
              proposition_before: str = NOTE) -> dict:
     _write(st, proposition=proposition_before)
-    conftest.sign_before_registration(st.root, proof_text=PROOF)
+    conftest.sign_before_registration(st.root, proof_text=PROOF, object_path=REL)
     return PRW.rewrite_proposition(
         store=st, root=st.root, manuscript=REL, proposition=proposition,
         secretary=_secretary(st, decision), label="F 攻坚 000002 子目标 S4")
@@ -262,7 +262,7 @@ def test_f_the_f_chain_entry_delegates_to_the_one_port(tmp_path):
     """f：`AgentF.rewrite_manuscript_proposition` 委托同一个实现（agent=F）。"""
     st = _store(tmp_path)
     _write(st)
-    conftest.sign_before_registration(st.root, proof_text=PROOF)
+    conftest.sign_before_registration(st.root, proof_text=PROOF, object_path=REL)
     f = AgentF(st, config={"workspace_root": str(st.root), "plan_id": "0002"})
     f.f_secretary = _secretary(st, "same")
     got = f.rewrite_manuscript_proposition(

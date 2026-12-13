@@ -548,13 +548,17 @@ def test_criterion6_a_pending_sign_alone_does_not_lift_a_new_row(
     - `kind` 停在 `conjecture`、没有 `_kind_upgrade`；读侧 `allow_pending=False` 是
       `held`（查过了、不够，不是 `unreadable`）。
     正控（参数不是"永远不升"的开关）：同一份正文签在这一条命题自己的台账里 ⇒
-    `allow_pending=False` 也照样 `upgraded` 到 `theorem`；且默认参数下 pending 那一签
-    仍算"签过"（D-34 的认领面一个字没动）。
+    `allow_pending=False` 也照样 `upgraded` 到 `theorem`。
+
+    2026-12-09：认签的身份现在是（稿路径, 正文 sha），pending 那一行会被绑到命题上
+    （`claimed=True`）⇒ 它按 p284 的口径还要满 `SIGN_STREAK_NEED` 票才算"签过"。
+    这一份夹具只落 1 轮，所以默认参数下也是 `held`（"认了、还差几票"），
+    不是改前的"未认领 pending 也算签过"——那一档如今只出现在认领之前。
     """
     # ---- 现场一：只有 pending 签（命题还没在册时审的）⇒ 新行仍是 conjecture ----
-    sign_before_registration(store.root, proof_text=PROOF)
     manuscript = write_proof_manuscript(store.root, "000000", PROOF,
                                         statement_full=FULL)
+    sign_before_registration(store.root, proof_text=PROOF, object_path=manuscript)
     filed = _b_with_a_secretary(store).register_statement(
         statement_full=FULL, statement_text=LABEL, label=LABEL,
         origin="own_result", derived_from=["999999"], kind="conjecture", doc_id=S.format_id(0),
@@ -570,10 +574,15 @@ def test_criterion6_a_pending_sign_alone_does_not_lift_a_new_row(
     held = EB.kind_following_grade(row, root=store.root, allow_pending=False)
     assert held["state"] == "held" and held["kind"] == "conjecture", held
     assert held["checked"] is True, held                     # 查过了、不够 ≠ 没查成
-    assert "不够升 kind" in str(held["shortfall"]), held
-    # D-34 的认领面没被拆掉：默认参数下那一签仍算"签过"（读侧口径不变）。
+    # 2026-12-09：认领会把这一行绑到命题上（载体稿号与行上那份一致 ⇒ claimed=True），
+    # 于是 allow_pending=False 这一档的措辞从"pending 只够过准入闸"换成"认了、还差几票"。
+    # 实质断言不变：state=held、kind 仍是 conjecture。
+    assert ("不够升 kind" in str(held["shortfall"])
+            or "还差门槛" in str(held["shortfall"])), held
+    # 默认参数也不再"算签过"：认领之后它按 p284 数票（1/3 ⇒ held），
+    # 而不是改前那种"未认领 pending 也能抬 kind"。
     default = EB.kind_following_grade(row, root=store.root)
-    assert default["state"] == "upgraded" and default["kind"] == "theorem", default
+    assert default["state"] == "held" and default["kind"] == "conjecture", default
 
     # ---- 现场二（正控）：同一份正文签在这一条命题自己的台账里 ⇒ 照样升 ----
     filed2 = _file(store)                                    # 新号 000001，历史形态

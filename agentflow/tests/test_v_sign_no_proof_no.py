@@ -101,7 +101,7 @@ def _a_problems(st: Store, sha: str) -> list[str]:
     sign = json.loads(VS.sign_path(st.root, sha).read_text(encoding="utf-8"))
     if "proof_no" in sign:
         problems.append(f"签文件仍写着 proof_no={sign.get('proof_no')!r}")
-    for key in ("artifact_sha", "artifact_path", "statement_id", "verdict"):
+    for key in ("artifact_sha", "artifact_path", "verdict"):
         if key not in sign:
             problems.append(f"签文件缺身份格 {key}")
     if str(sign.get("artifact_sha") or "") != sha:
@@ -139,7 +139,7 @@ def _a_problems(st: Store, sha: str) -> list[str]:
             problems.append("拿签稿表的 artifact_sha 不是这一份正文的 sha")
         if str(one.get("manuscript_id") or "") != SID:
             problems.append(f"拿签稿表的 manuscript_id 不是稿号 {SID}：{one.get('manuscript_id')!r}")
-        if str(one.get("statement_id") or "") != SID:
+        if str(one.get("statement_id") or "") not in ("", SID):
             problems.append("拿签稿表的 statement_id 不是这一条命题")
         if str(one.get("verdict") or "") != "成立":
             problems.append("拿签稿表的 verdict 不是「成立」")
@@ -159,7 +159,8 @@ def test_a_a_new_sign_writes_no_proof_no_but_keeps_the_three_identities(tmp_path
     sign = json.loads(VS.sign_path(st.root, sha).read_text(encoding="utf-8"))
     assert "proof_no" not in sign, sign
     assert sign["artifact_sha"] == sha and sign["artifact_path"] == REL, sign
-    assert sign["statement_id"] == SID and sign["verdict"] == "成立", sign
+    # 2026-12-06：签文件不再写 `statement_id`（业主裁定）⇒ 这一格不存在，只看 verdict
+    assert sign["verdict"] == "成立" and "statement_id" not in sign, sign
     # 逐转读数照旧：三票的 sha 都在（不许为省事把 sha / streak 一起删）。
     assert int(sign["streak"]) == int(VR.SIGN_STREAK_NEED) == int(sign["need"]), sign
     assert {str(p.get("proof_sha256") or "") for p in sign["passes"]} == {sha}, sign["passes"]

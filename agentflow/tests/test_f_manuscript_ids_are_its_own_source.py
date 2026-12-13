@@ -74,7 +74,7 @@ def _register(store: Store, *, rel: str, statement: str, proof_text: str,
 
     whole = str(proof_text)
     body = DS.proof_body(whole).strip("\n") or whole.strip("\n")
-    sign_before_registration(store.root, proof_text=body)
+    sign_before_registration(store.root, proof_text=body, object_path=rel)
     agent = _b(store)
     # 这一份量的是"稿号 / 收录不改名 / 两个命题号"，不是 B 的命题同一性判定
     # （那一问要模型；没模型时 fail-closed 会整笔拒）。夹具把"不是同一条"判死。

@@ -209,9 +209,12 @@ def test_a_name_taken_dispatch_is_named_at_retire_under_the_new_ruling(
                           task="做研究", want_name="D1")
     assert made.get("problem") == "", made
     t2 = _child(cond, parent, tag="second")      # 判据夹具：done/ok ⇒ 真跑过
-    rec = cond._register_roster(task_id=t2, role="D", owner=parent,
-                                meta={"name": "D1", "brief": "第二件活", "task": "接着做"})
-    assert str(rec.get("refusal_code") or "") == "name_taken", rec
+    # 撞名从 2026-12-08 起当场由秘书更名、不再留下"跑过却没名"的形态；这一组要的是
+    # 那种历史形态的盘上读数（真机 t-000349 就是它），所以直接在写口的留痕层写出流水。
+    ok, why = sec.roster_refusal_note(
+        owner=parent, task_id=t2, name="D1", refusal_code="name_taken",
+        problem="D1 已经用过 ⇒ 受控拒绝（name_taken）")
+    assert ok, why
     got = sec.retire(owner=parent, name="D1", by_task_id=parent, reason="判据")
     assert got.get("ok") is True, got
     # 拒绝流水一条不少（拒绝本身没被改写）
@@ -274,9 +277,10 @@ def test_a_refused_registration_without_run_evidence_is_never_named(
                           task="做研究", want_name="D1")
     assert made.get("problem") == "", made
     flying = _running_child(cond, parent, tag="flying")
-    rec = cond._register_roster(task_id=flying, role="D", owner=parent,
-                                meta={"name": "D1", "brief": "还在跑的那件", "task": "接着做"})
-    assert str(rec.get("refusal_code") or "") == "name_taken", rec
+    ok, why = sec.roster_refusal_note(
+        owner=parent, task_id=flying, name="D1", refusal_code="name_taken",
+        problem="D1 已经用过 ⇒ 受控拒绝（name_taken）")
+    assert ok, why
     fixed, why, skipped = sec.roster_repair(owner=parent)
     assert fixed == 0 and why == "", (fixed, why, skipped)
     assert flying not in _ids(cond, parent), ("还在飞的不许被补名", _ids(cond, parent))
@@ -295,8 +299,10 @@ def test_the_same_number_is_named_once_it_really_ran(tmp_path: pathlib.Path) -> 
                           task="做研究", want_name="D1")
     assert made.get("problem") == "", made
     flying = _running_child(cond, parent, tag="flying")
-    cond._register_roster(task_id=flying, role="D", owner=parent,
-                          meta={"name": "D1", "brief": "还在跑的那件", "task": "接着做"})
+    ok, why = sec.roster_refusal_note(
+        owner=parent, task_id=flying, name="D1", refusal_code="name_taken",
+        problem="D1 已经用过 ⇒ 受控拒绝（name_taken）")
+    assert ok, why
     assert sec.roster_repair(owner=parent)[0] == 0
     # 落定：它真跑完了
     row = dict(cond._task(flying) or {})

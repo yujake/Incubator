@@ -247,7 +247,7 @@ def test_c_a_signed_f_manuscript_with_a_revision_note_is_released(
         "- 依赖面洗稿：已洗=true；执行者=secretary:F\n\n"
         "## 命题\n\n" + NOTE + "\n\n## 证明\n\n" + PROOF + "\n\n"
         + DS.render_dependency_section([]) + "\n", encoding="utf-8")
-    conftest.sign_before_registration(st.root, proof_text=PROOF)
+    conftest.sign_before_registration(st.root, proof_text=PROOF, object_path=F_REL)
     seam = _Seam(well_formed=False)   # 若 B 真问了，它会判"不是命题"
     got = _b(st, seam).ingest_manuscript(manuscript=F_REL, mode="register")
 

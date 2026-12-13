@@ -250,7 +250,8 @@ def test_a_three_clean_rounds_sign_the_manuscript_and_back_it_with_pending(tmp_p
     files = _sign_files(st)
     assert len(files) == 1, files
     doc = json.loads(files[0].read_text(encoding="utf-8"))
-    assert doc["statement_id"] == "", doc
+    # 2026-12-06：签文件不再写 `statement_id`（业主裁定）=> 未在册那一档就是"没有这一格"
+    assert "statement_id" not in doc, doc
     assert doc["ledger"] == block["ledger"], doc
     assert [p["verification_id"] for p in doc["passes"]] == [
         "u-000001", "u-000002", "u-000003"], doc["passes"]
@@ -507,7 +508,8 @@ def test_g_a_plan_manuscript_is_a_sign_carrier_now(tmp_path):
     files = _sign_files(st)
     assert len(files) == 1, files
     doc = json.loads(files[0].read_text(encoding="utf-8"))
-    assert doc["statement_id"] == "", doc
+    # 2026-12-06：签文件不再写 `statement_id`（业主裁定）=> 未在册那一档就是"没有这一格"
+    assert "statement_id" not in doc, doc
     assert doc["ledger"] == block["ledger"], doc
     assert [p["verification_id"] for p in doc["passes"]] == [
         "u-000001", "u-000002", "u-000003"], doc["passes"]

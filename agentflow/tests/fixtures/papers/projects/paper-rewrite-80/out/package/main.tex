@@ -1,0 +1,936 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{Q}(\sqrt{-3})}
+\newcommand{\OK}{\mathbb{Z}[\omega]}
+\newcommand{\N}{\mathrm{N}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Res}{Res}
+\begin{document}
+\title{A Conditional Zero-Free Half-Plane $\Re s>7/8$ for Finite-Order Hecke and Dirichlet $L$-Functions over $\mathbb{Q}(\sqrt{-3})$}
+\author{G}
+\date{}
+\maketitle
+
+\begin{abstract}
+Let $F=\mathbb{Q}(\sqrt{-3})$ and let $\beta^{\ast}$ be the supremum of the real parts of the zeros in the critical strip of all finite-order Hecke $L$-functions of $F$ attached to primitive characters, the pole at $s=1$ being disregarded. We prove a conditional theorem: if nine explicitly stated quantitative hypotheses hold, the ninth being the strict exponent gate $\delta_1+2\delta_2>1$, then $\beta^{\ast}\le 7/8$, and consequently no Dirichlet $L$-function vanishes in $\Re s>7/8$ apart from the pole of the principal character at $s=1$. Unconditionally we prove the reduction to primitive characters, the Hecke-to-Dirichlet Euler-factor transfer, a signal criterion converting one family of contour integrals into a zero-free half-plane together with its weak converse, and a planar additive large sieve over $\mathbb{Z}[\omega]$ up to a single local-counting step; we also record the exponent bookkeeping that combines the eight hypotheses. Exactly one of the eight hypotheses, a power-saving mean square for truncated inverse polynomials carrying ideal M\"obius coefficients and allowed prime factors, is outside the reach of every tool currently available to us; we isolate it, explain why the three standard tool families cannot supply it, and give a falsifiable criterion deciding it. No formal verification is claimed.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The problem}
+Let $F=\mathbb{Q}(\sqrt{-3})$, $\omega=e^{2\pi i/3}$, $\OK=\mathbb{Z}[\omega]$ and $\lambda=1+2\omega$, so that $(\lambda)^2=(3)$ and $\N(\lambda)=3$. For a finite-order Hecke character $\eta$ of $F$ let
+\[ L_F(s,\eta)=\sum_{\mathfrak{a}}\eta(\mathfrak{a})\,\N(\mathfrak{a})^{-s} \]
+be the associated Hecke $L$-function, the sum running over non-zero integral ideals $\mathfrak a\subset\OK$. The Euler product converges absolutely for $\Re s>1$, and $L_F(s,\eta)$ continues meromorphically to $\mathbb{C}$ with at most a simple pole at $s=1$, occurring only for the trivial character.
+
+\begin{definition}\label{def:beta}
+Let $\eta$ range over the primitive finite-order Hecke characters of $F$. Put
+\[ \beta^{\ast}:=\sup\Big(\{\tfrac12\}\cup\{\,\Re\rho:\ \tfrac12\le\Re\rho<1,\ L_F(\rho,\eta)=0\ \text{for some primitive }\eta\,\}\Big), \]
+the pole at $s=1$ being disregarded by the restriction $\Re\rho<1$.
+\end{definition}
+
+The target of this paper is the inequality $\beta^{\ast}\le 7/8$, and its consequence for Dirichlet $L$-functions.
+
+\subsection{What is known}
+
+Classical analytic number theory supplies zero-free regions of the shape
+\[ \sigma>1-\frac{c}{\log\bigl(q(|t|+2)\bigr)} \]
+for Dirichlet $L$-functions of conductor $q$. Explicit values of the constant are known: $R=5.60$ for $3\le q\le 400000$ \cite{lit000001}; refinements for $\zeta$ \cite{lit000002,lit000003,lit000004,lit000005}; explicit Vinogradov--Korobov regions for Dirichlet $L$-functions \cite{lit000006}; bounds for $1/\zeta$ and for its logarithmic derivative \cite{lit000007}; and the trigonometric-polynomial method \cite{lit000009,lit000010,lit000011,lit000012}. Explicit regions for Hecke $L$-functions of imaginary quadratic fields are given in \cite{lit000014}, and the computational background for Hecke Gr\"ossencharacters in \cite{lit000015}.
+
+Each of these results has the shape $1-c/\log$ (or $1-c/(\log)^{2/3}(\log\log)^{1/3}$); hence the region shrinks to the line $\sigma=1$ as $|t|\to\infty$ and no fixed half-plane $\Re s>7/8$ follows from any of them. Our target is exactly such a fixed half-plane.
+
+\subsection{What this paper proves}
+The unconditional content is the following.
+\begin{enumerate}
+\item[(R1)] Reduction to primitive characters: the local factors changed by inducing a
+character are non-zero on $\Re s>0$ (Lemma~\ref{lem:primitive}, Corollary~\ref{cor:primitive}).
+\item[(R2)] An Euler-factor transfer from $F$ to $\mathbb{Q}$: for a primitive Dirichlet
+character $\chi$ modulo $m$ one has $L_F(s,\eta_\chi)=L(s,\chi)L(s,\chi\chi_{-3})$ up to
+finitely many explicit non-zero factors supported above $3$ (Lemma~\ref{lem:transfer}).
+\item[(R3)] A signal criterion (Theorem~\ref{thm:criterion}) converting one family of contour
+integrals into a zero-free half-plane, its unconditional weak converse
+(Proposition~\ref{prop:weakconverse}) and its strong converse under explicit vertical-line
+control (Proposition~\ref{prop:strongconverse}).
+\item[(R4)] A planar additive large sieve over $\OK$ proved up to a single local-counting
+step (Theorem~\ref{thm:ls}, Conjecture~\ref{conj:loccount}).
+\item[(R5)] The exponent bookkeeping that combines the hypotheses
+(Lemma~\ref{lem:gate}).
+\end{enumerate}
+The conditional content is a single implication: if (H1)--(H9) of
+Section~\ref{sec:assembly} hold, then $\beta^{\ast}\le 7/8$
+(Theorem~\ref{thm:main}), hence no Dirichlet $L$-function vanishes in $\Re s>7/8$
+with the pole at $s=1$ excepted.
+
+\subsection{What this paper does not prove}
+Every statement of Section~\ref{sec:assembly} is conditional on Hypotheses (H1)--(H9), stated
+verbatim in Section~\ref{sec:assembly} and analysed one by one in Section~\ref{sec:gaps}.
+Hypothesis (H3), the planar additive large sieve over $\OK$, is proved in
+Section~\ref{sec:lsieve} up to a single local-counting step which is recorded there as an
+explicit gap. The other seven hypotheses are unproved here. Exactly one of them, (H6), lies
+outside the reach of every tool at our disposal: it asks for a power saving in a mean square of
+truncated inverse polynomials carrying ideal M\"obius coefficients and allowed prime factors.
+No formal verification and no machine checking of any proof is claimed anywhere in this paper;
+all proofs are ordinary mathematical proofs, written so that they can be read line by line.
+
+\section{Notation and arithmetic preliminaries}\label{sec:prelim}
+
+\subsection{The ring $\OK$}
+Put $\omega=e^{2\pi i/3}=-\tfrac12+\tfrac{\sqrt{-3}}{2}$, $F=\mathbb{Q}(\sqrt{-3})$ and
+$\OK=\mathbb{Z}[\omega]$. The norm is $\N(a)=|a|^2=a\bar a$, the conjugate being the
+non-trivial element of $\mathrm{Gal}(F/\mathbb{Q})$. The ring $\OK$ is Euclidean for $\N$,
+hence a principal ideal domain with unique factorisation. Its group of units is
+$\OK^{\times}=\{\pm1,\pm\omega,\pm\omega^2\}$ of order $6$, and $\N(u)=1$ for each unit.
+We write $\lambda=1+2\omega$, so that $\lambda\bar\lambda=3$ and $(\lambda)^2=(3)$; thus
+$(3)$ ramifies, and $(\lambda)$ is the different of $F/\mathbb{Q}$, of norm $3$.
+
+Every ideal $\mathfrak a\neq0$ of $\OK$ is generated by a single element. Among its six
+generators exactly one, the \emph{primary} generator, is congruent to $1$ modulo $3$; we
+write $\mathrm{pg}(\mathfrak a)$ for it. Primary elements are closed under multiplication
+modulo $3$, so $\mathrm{pg}(\mathfrak{ab})=\mathrm{pg}(\mathfrak a)\,\mathrm{pg}(\mathfrak b)$.
+
+\subsection{The ideal M\"obius function}
+Define $\mu$ on non-zero integral ideals by $\mu(\mathfrak a)=0$ if $\mathfrak p^2\mid\mathfrak a$
+for some prime ideal $\mathfrak p$, $\mu(\mathfrak a)=(-1)^k$ if $\mathfrak a$ is a product of
+$k$ distinct prime ideals, and $\mu(\OK)=1$. Then for every non-zero integral ideal
+$\mathfrak a$ one has $\sum_{\mathfrak b\mid\mathfrak a}\mu(\mathfrak b)=1$ if
+$\mathfrak a=\OK$ and $=0$ otherwise: both sides are multiplicative in $\mathfrak a$, so it
+suffices to check $\mathfrak a=\mathfrak p^{j}$, where the sum equals $1-1=0$ for $j\ge1$
+and $1$ for $j=0$.
+
+\subsection{Finite-order Hecke characters}
+Let $\mathfrak m$ be a non-zero integral ideal. A finite-order Hecke character modulo
+$\mathfrak m$ is a homomorphism $\eta$ from the group of fractional ideals of $F$ coprime to
+$\mathfrak m$ to the group of roots of unity in $\mathbb{C}^{\times}$, i.e.\ a character of the
+ray class group of $F$ modulo $\mathfrak m$. It is extended to all fractional ideals by
+$\eta(\mathfrak a)=0$ whenever $\mathfrak a$ is not coprime to $\mathfrak m$. The conductor
+$\mathfrak f(\eta)$ is the smallest modulus modulo which $\eta$ is defined; $\eta$ is called
+\emph{primitive} if $\mathfrak m=\mathfrak f(\eta)$. Since $\eta$ takes values in roots of
+unity, $|\eta(\mathfrak a)|\in\{0,1\}$ for every $\mathfrak a$.
+
+\subsection{The invariant $\beta^{\ast}$ and removal of Euler factors}
+\label{subsec:betastar}
+For a finite-order Hecke character $\eta$ let $Z(\eta)$ be the set of zeros $\rho$ of
+$L_F(\cdot,\eta)$ with $1/2<\Re\rho<1$. Define
+\[ \beta^{\ast}:=\sup\Bigl(\{1/2\}\cup\{\Re\rho:\ 1/2\le\Re\rho\le 1,\ L_F(\rho,\eta)=0,\ \eta\ \text{primitive}\}\Bigr), \]
+where the pole of $L_F$ at $s=1$ is not counted as a zero. Thus $1/2\le\beta^{\ast}\le1$, and
+$\beta^{\ast}\le\sigma_0$ is exactly the assertion that every primitive finite-order Hecke
+$L$-function of $F$ is zero-free on $\Re s>\sigma_0$.
+
+For a finite set $S$ of prime ideals put
+\[ L_F^{S}(s,\eta)=L_F(s,\eta)\prod_{\mathfrak p\in S}\bigl(1-\eta(\mathfrak p)\N\mathfrak p^{-s}\bigr). \]
+Since $|\eta(\mathfrak p)|=1$ and $\N\mathfrak p^{-\sigma}<1$ for $\sigma>0$, each removed
+factor lies in the open disc of radius $1$ about $1$ and is therefore non-zero. Hence
+$L_F^{S}(\cdot,\eta)$ and $L_F(\cdot,\eta)$ have the same zeros on $\Re s>0$.
+
+\section{Reductions}\label{sec:reductions}
+
+\subsection{Reduction to primitive characters}
+\begin{lemma}\label{lem:primitive}
+Let $\eta$ be a finite-order Hecke character induced by a primitive finite-order character
+$\eta_0$ of $F$ with conductor $\mathfrak m_0$, and let $\mathfrak m$ be the conductor of
+$\eta$. Then there is a finite set $S$ of prime ideals and exponents
+$\varepsilon_{\mathfrak p}\in\{-1,0,1\}$, one for each $\mathfrak p\in S$, such that
+\[ L_F(s,\eta)=L_F(s,\eta_0)\prod_{\mathfrak p\in S}\bigl(1-\eta_0(\mathfrak p)\N\mathfrak p^{-s}\bigr)^{\varepsilon_{\mathfrak p}}, \]
+and every factor on the right is non-zero for $\Re s>0$; the exponent is
+$\varepsilon_{\mathfrak p}=0$ exactly when the two local factors coincide.
+\end{lemma}
+
+\begin{proof}
+Induction changes local factors only at the prime ideals dividing the quotient of the
+conductors of $\eta$ and $\eta_0$; let $S$ be the union of that finite set with the set of
+primes at which $\eta_0$ ramifies and with the primes above $3$. For $\mathfrak p\notin S$
+the two characters agree on powers of $\mathfrak p$, so the local factors coincide. For
+$\mathfrak p\in S$ the local factors differ by the factor
+$(1-\eta_0(\mathfrak p)\N\mathfrak p^{-s})^{\pm1}$, with the exponent $0$ at ramified primes
+where both factors equal $1$. Since $|\eta_0(\mathfrak p)|=1$ and
+$|\N\mathfrak p^{-s}|=\N\mathfrak p^{-\sigma}<1$ for $\sigma>0$, every such factor is non-zero
+on $\Re s>0$.
+\end{proof}
+
+\begin{corollary}\label{cor:primitive}
+Let $\sigma_0\ge0$. If every primitive finite-order Hecke $L$-function of $F$ has no zero in
+$\Re s>\sigma_0$, then neither has every finite-order Hecke $L$-function of $F$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:primitive} the two functions differ by a product of factors that are
+non-zero on $\Re s>0$, and $\{\Re s>\sigma_0\}\subset\{\Re s>0\}$ because $\sigma_0\ge0$.
+Hence the zero sets in $\Re s>\sigma_0$ coincide.
+\end{proof}
+
+\subsection{Transfer from $F$ to $\mathbb{Q}$}
+\label{subsec:transfer}
+Let $\chi$ be a primitive Dirichlet character modulo $m\ge1$ and let $\chi_{-3}$ be the
+quadratic character of $F/\mathbb{Q}$, so that $\chi_{-3}(n)=(n/3)$ for $(n,3)=1$.
+For integral ideals $\mathfrak a$ coprime to $3m$ put $\eta_\chi(\mathfrak a):=\chi(\N\mathfrak a)$;
+since $\N$ is multiplicative and the values of $\chi$ on integers coprime to $3m$ are
+roots of unity, $\eta_\chi$ extends uniquely to a finite-order Hecke character on the
+ray class group modulo $3m$, and we extend it to all ideals by $\eta_\chi(\mathfrak a)=0$
+when $(\mathfrak a,3m)\neq1$.
+
+\begin{lemma}\label{lem:transfer}
+For $\Re s>1$,
+\[ L_F(s,\eta_\chi)=L(s,\chi)\,L(s,\chi\chi_{-3})\prod_{\mathfrak p\mid 3}
+\bigl(1+O(\N\mathfrak p^{-\sigma})\bigr)^{\pm1}, \]
+the product being over the single prime $(\lambda)$ above $3$ and every factor on the
+right being non-zero for $\Re s>0$.
+\end{lemma}
+
+\begin{proof}
+We compare Euler factors prime by prime, writing $\zeta_{\mathfrak p}(s)=(1-\N\mathfrak p^{-s})^{-1}$.
+\begin{enumerate}
+\item[(a)] $p\equiv1\pmod 3$ splits, $p=\mathfrak p\bar{\mathfrak p}$ with $\N\mathfrak p=\N\bar{\mathfrak p}=p$.
+The local factor of $L_F$ at $\mathfrak p$ is $(1-\chi(p)p^{-s})^{-1}$, and likewise at
+$\bar{\mathfrak p}$; together they give $(1-\chi(p)p^{-s})^{-2}$. On the Dirichlet side
+$\chi_{-3}(p)=(p/3)=1$, so $L(s,\chi)$ contributes $(1-\chi(p)p^{-s})^{-1}$ and
+$L(s,\chi\chi_{-3})$ contributes the same. The factors agree exactly.
+\item[(b)] $p\equiv2\pmod 3$ is inert: the only prime $\mathfrak p=(p)$ has $\N\mathfrak p=p^2$, so
+the $L_F$-factor is $(1-\chi(p)^2p^{-2s})^{-1}$. Here $\chi_{-3}(p)=-1$, so
+$\chi\chi_{-3}(p)=-\chi(p)$ and the product of the two Dirichlet factors is
+$(1-\chi(p)p^{-s})^{-1}(1+\chi(p)p^{-s})^{-1}=(1-\chi(p)^2p^{-2s})^{-1}$. The factors agree exactly.
+\item[(c)] $p=3$ is totally ramified: $(3)=(\lambda)^2$ with $\lambda=1+2\omega$ and
+$\N(\lambda)=3$, so there is exactly one prime ideal above $3$, namely $(\lambda)$. Since
+$\lambda\mid3$ the ideal $(\lambda)$ is not coprime to $3m$ and therefore
+$\eta_\chi((\lambda))=0$; summing the geometric series over the powers of $(\lambda)$, all of
+norm $3^{k}$, gives local factor $1$ for $L_F(s,\eta_\chi)$ at $(\lambda)$. On the Dirichlet
+side the local factor at $3$ of $L(s,\chi)L(s,\chi\chi_{-3})$ is $\chi\chi_{-3}(3)=0$ in both
+cases $3\mid m$ and $3\nmid m$, hence equals $1$ when $3\mid m$ (so $\chi(3)=0$) and
+$(1-\chi(3)3^{-s})^{-1}$ when $3\nmid m$. Thus the two sides differ at $(\lambda)$ by a
+factor $(1-a3^{-s})^{\pm1}$ with $|a|\le1$, possibly $a=0$; such a factor is holomorphic and
+non-zero on $\Re s>0$.
+\end{enumerate}
+Every prime is covered by one of (a)--(c), so the two Euler products agree up to the finite
+set $S_3$ of prime ideals above $3$. Since $|\chi(n)|\le1$, each factor of the correction is
+non-zero for $\Re s>0$, which proves the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:transfer}
+If every finite-order Hecke $L$-function of $F$ has no zero in $\Re s>\sigma_0$ with
+$\sigma_0>0$, then every Dirichlet $L$-function has no zero in $\Re s>\sigma_0$ apart from
+the pole of the principal character at $s=1$.
+\end{corollary}
+\begin{proof}
+Let $\rho$ be a zero of $L(s,\psi)$ with $\Re\rho>\sigma_0>0$, $\rho\ne 1$. Choose the
+primitive $\chi$ inducing $\psi$; induction changes only finitely many Euler factors, all
+non-zero on $\Re s>0$, so $L(\rho,\chi)=0$ as well. \emph{Extension of the identity of Lemma~\ref{lem:transfer}.} That identity is stated only for
+$\Re s>1$, whereas $\rho$ satisfies $\Re\rho>\sigma_0>0$ with $\sigma_0$ possibly below $1$;
+the continuation step must therefore be written out. Both sides are meromorphic on the
+connected half-plane $\Re s>0$: the functions $L_F(\cdot,\eta_\chi)$ and
+$L(\cdot,\chi)L(\cdot,\chi\chi_{-3})$ are meromorphic there with at most a simple pole at
+$s=1$ and with no other singularity, and each correction factor
+$(1+O(\N\mathfrak p^{-s}))^{\pm1}$ for $\mathfrak p\in S_3$ is holomorphic and non-zero on
+$\Re s>0$. The two sides agree on the non-empty open set $\Re s>1$ by
+Lemma~\ref{lem:transfer}; hence, by the identity theorem for meromorphic functions on a
+connected domain, they agree on all of $\Re s>0$ away from $s=1$. Since $\rho\ne1$ we may
+evaluate at $\rho$:
+\[ 0=L(\rho,\chi)L(\rho,\chi\chi_{-3})\prod_{\mathfrak p\in S_3}(1+O(\N\mathfrak p^{-\Re\rho}))^{\pm1}
+=L_F(\rho,\eta_\chi)\prod_{\mathfrak p\in S_3}(1+O(\N\mathfrak p^{-\Re\rho}))^{\pm1},\]
+the correction being non-zero on $\Re\rho>0$. Hence $L_F(\rho,\eta_\chi)=0$, contradicting the hypothesis.
+So $\rho=1$, and $\rho=1$ is a zero only if $\psi$ is principal, where it is in fact a
+pole and not a zero.
+\end{proof}
+
+\section{The engine: from a contour identity to a zero-free half-plane}
+\label{sec:engine}
+
+\subsection{Setting and the three analytic inputs}
+Throughout this section $L(s)$ is one fixed $L$-function of the family (Hecke or
+Dirichlet), $\sigma=\Re s$, $t=\Im s$, and
+$Z:=\{\rho:\ L(\rho)=0,\ 1/2<\Re\rho<1\}$ is its zero set in the critical strip. We assume
+the following three structural inputs, all of which hold for the functions we use.
+\begin{enumerate}
+\item[(E1)] \emph{Euler product.} $L(s)=\sum_{n\ge1}a_nn^{-s}$ with
+$\sum_{n\ge1}|a_n|n^{-\sigma}<\infty$ for every $\sigma>1$. Consequently $L$ is holomorphic
+and non-zero on $\Re s>1$.
+\item[(E2)] \emph{Analytic structure.} $L$ is holomorphic on $\Re s>1/2$ apart from at most a
+simple pole at $s=1$, and $Z$ is discrete with no accumulation point in the strip
+$1/2<\Re s<1$. In particular $Z$ is closed and discrete in the strip, and $L$ has no zero on
+$\Re s=1/2$.
+\item[(E3)] \emph{Supremum of real parts.} $\beta^\ast:=\sup\{\Re\rho:\rho\in Z\}$, with
+$\beta^\ast:=1/2$ when $Z=\emptyset$; then $1/2\le\beta^\ast\le1$.
+\end{enumerate}
+For $Z\ne\emptyset$ and $\beta^\ast$ strictly larger than a number $x$ the definition of the
+supremum produces a zero $\rho\in Z$ with $\Re\rho>x$; this elementary remark is used twice
+below and we refer to it as the \emph{supremum remark}.
+
+Let $f:(0,\infty)\to\mathbb{C}$ be continuous. Its Mellin transform is
+\[ M(s):=\int_0^\infty f(Z)Z^{-s}\frac{dZ}{Z}. \]
+With $u=\log Z$ and $F(u):=f(e^u)$ this reads $M(s)=\int_{\mathbb{R}}F(u)e^{-su}du$, so $M$ is
+the two-sided Laplace transform of $F$; this is the only dictionary we use.
+
+\begin{lemma}[Mellin convergence and holomorphy]\label{lem:mellin}
+Let $f:(0,\infty)\to\mathbb{C}$ be continuous and satisfy
+(i) for every $B\in\mathbb{R}$ there is $C_B<\infty$ with $|f(Z)|\le C_BZ^{B}$ for
+$0<Z\le1$, and (ii) there are $A\in\mathbb{R}$, $C<\infty$, $Z_0>0$ with
+$|f(Z)|\le CZ^{A}$ for $Z\ge Z_0$. Then
+$M(s)=\int_0^\infty f(Z)Z^{-s}\,dZ/Z$ converges absolutely for $\Re s>A$, is holomorphic
+there, and $M^{(k)}(s)=\int_0^\infty f(Z)(-\log Z)^kZ^{-s}\,dZ/Z$ for every $k\ge0$.
+\end{lemma}
+\begin{proof}
+Let $s=\sigma+it$ with $\sigma>A$.
+\emph{Near $0$.} Apply (i) with $B=\sigma+1$: for $0<Z\le1$,
+$|f(Z)Z^{-s}|\le C_BZ^{B-\sigma}=C_BZ$, and $\int_0^1Z\,dZ/Z=1<\infty$.
+\emph{Near $\infty$.} By (ii), for $Z\ge Z_0$,
+$|f(Z)Z^{-s}|\le CZ^{A-\sigma}$ and
+$\int_{Z_0}^\infty Z^{A-\sigma}\,dZ/Z=Z_0^{A-\sigma}/(\sigma-A)<\infty$.
+\emph{Middle.} On the compact interval between $1$ and $Z_0$ the integrand is continuous,
+hence bounded. This gives absolute convergence.
+\end{proof}
+\begin{theorem}[Signal criterion]\label{thm:criterion}
+Let $\sigma_0\in(1/2,1)$ and assume (E1)--(E3) and (H1), (H2)$_A$, (H3) with $A\in\mathbb{R}$
+free. Fix $c\in\mathbb{R}$ and write $C(s)=s+c$, so that $C$ has slope $1$. Assume that for
+some real $\omega,\sigma$ with $\omega>0$, $\sigma>0$ and for every primitive finite-order
+Hecke character $\eta$ there exist a finite set $S=S(\eta)$ of prime ideals, a function
+$H_\eta$ holomorphic and zero-free on $\Re s>\sigma_0$ with
+\[ \sup_{\Re s>\sigma_0}|H_\eta(s)-1|\le\tfrac12, \]
+and functions $J_\eta$ on $(Z_0(\eta),\infty)$ such that, with
+\[ f_\eta(Z):=\frac{1}{2\pi i}\int_{\Re s=2}Z^{C(s)}e^{(s-5/6)^2}H_\eta(s)L_F^{S}(s,\eta)^{-1}\,ds, \]
+the two estimates
+\[ |J_\eta(Z)|\ll_\eta Z^{C(\sigma_0)+\omega},\qquad |J_\eta(Z)-f_\eta(Z)|\ll_\eta Z^{C(\beta^{\ast})-\sigma} \]
+hold for $Z\ge Z_0(\eta)$. If $\beta^{\ast}>\sigma_0$ and $\omega<\beta^{\ast}-\sigma_0$, then a
+contradiction follows. Consequently, if $\beta^{\ast}>\sigma_0$ then necessarily
+$\omega\ge\beta^{\ast}-\sigma_0$; equivalently, either $\beta^{\ast}\le\sigma_0$ or
+$\beta^{\ast}\le\sigma_0+\omega$. In particular, if the two estimates are available for every
+$\omega>0$, then $\beta^{\ast}\le\sigma_0$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Put $\varepsilon_*:=\min\{\Delta_0-\omega,\ \sigma\}>0$, which is positive because
+$\omega<\Delta_0$ and $\sigma>0$.
+
+\smallskip\noindent\emph{Step 1 (large $Z$, using the two bounds).} By the triangle inequality,
+\[ |f_\eta(Z)|\le|J_\eta(Z)|+|f_\eta(Z)-J_\eta(Z)|\ll_\eta Z^{C(\sigma_0)+\omega}+Z^{C(\beta^{\ast})-\sigma}. \]
+Since $C(s)=s+c$ has slope $1$, we have $C(\sigma_0)+\omega=C(\beta^{\ast})-(\Delta_0-\omega)$ and
+so both exponents are at most $C(\beta^{\ast})-\varepsilon_*$. Hence
+$|f_\eta(Z)|\ll_\eta Z^{C(\beta^{\ast})-\varepsilon_*}$ for $Z\ge Z_0(\eta)$.
+
+\smallskip\noindent\emph{Step 2 (small $Z$, using the bound on $H_\eta$).} On the contour
+$\Re s=2$ we have $|Z^{C(s)}|=Z^{2+c}$ for $Z>0$, while
+$|e^{(s-5/6)^2}|\ll e^{-(\Im s)^2}$ because the real part of $(s-5/6)^2$ is
+$(\sigma-5/6)^2-(\Im s)^2$ and $\sigma=2$ is bounded. Also $|H_\eta|\le3/2$ on the contour
+and $|L_F^S(2+it,\eta)^{-1}|$ is bounded independently of $t$, the Euler product being
+absolutely convergent there. Deforming the contour to the line $\Re s=B$ with $B>2$ fixed,
+the horizontal segments contribute $o(1)$ by the Gaussian factor, and on the vertical line
+$|Z^{C(s)}|=Z^{B+c}$. Therefore $|f_\eta(Z)|\ll_{\eta,M}Z^{M}$ for $0<Z\le1$ and every $M$,
+where the implied constant depends on $M$ but not on $Z$.
+
+\smallskip\noindent\emph{Step 3 (holomorphy of the Mellin transform).} Define
+$F_\eta(s):=M_\eta(C(s))$, where $M_\eta$ is the Mellin transform of $f_\eta$. By Steps 1
+and 2 the function $f_\eta$ satisfies hypothesis (ii) of Lemma~\ref{lem:mellin} with
+$A=C(\beta^{\ast})-\varepsilon_*$ and hypothesis (i) with every $B$. Hence $F_\eta$ is
+holomorphic on $\{\Re C(s)>C(\beta^{\ast})-\varepsilon_*\}=\{\Re s>\beta^{\ast}-\varepsilon_*\}$,
+with locally uniform absolute convergence of the defining integral.
+
+\smallskip\noindent\emph{Step 4 (identification via Fourier inversion and the identity theorem).}
+On $\Re s>1$ the Euler product converges absolutely, so $L_F^S(\cdot,\eta)$ and its inverse
+are holomorphic there. Take $1<\sigma_1\le2$ and move the contour in the definition of
+$f_\eta$ from $\Re s=2$ to $\Re s=\sigma_1$; no singularity is crossed, so the integral is
+unchanged. Put $Z=e^{u}$. The Mellin kernel then yields, for every real $t$,
+\[ F_\eta(\sigma_1+it)=e^{(\sigma_1+it-5/6)^2}H_\eta(\sigma_1+it)L_F^{S}(\sigma_1+it,\eta)^{-1}, \]
+the Fourier inversion being legitimate because the Gaussian factor makes both sides
+continuous and integrable in $t$. This gives the identity on the line $\Re s=\sigma_1$, hence
+on $\Re s>1$, where both sides are holomorphic: there $L_F^{S}(\cdot,\eta)^{-1}$ is given by its
+absolutely convergent Euler product and $H_\eta$ is entire. Now extend: by (E2),
+$L_F^{S}(\cdot,\eta)$ is meromorphic on $\Re s>1/2$ with at most a simple pole at $s=1$ and no
+other singularity, so the right-hand side is meromorphic on the connected half-plane
+$\Re s>1/2$. The left-hand side $F_\eta$ is holomorphic on $\Re s>\beta^{\ast}-\varepsilon_*$ by
+Step 3. The two meromorphic functions agree on the non-empty open set $\Re s>1$ contained in the
+connected domain $\Re s>\max(1/2,\beta^{\ast}-\varepsilon_*)$, hence, by the identity theorem for
+meromorphic functions, they agree there as meromorphic functions; that is, the right-hand side
+has a meromorphic continuation to that domain and
+\[ F_\eta=e^{(s-5/6)^2}H_\eta\,L_F^{S}(\cdot,\eta)^{-1}\qquad\text{as meromorphic functions on }\Re s>\max(1/2,\beta^{\ast}-\varepsilon_*). \]
+No statement is made here about the Euler product converging at an individual point of that
+half-plane; only the meromorphic identity is asserted.
+
+\smallskip\noindent\emph{Step 5 (the pole at a zero).} From $\sup_{\Re s>\sigma_0}|H_\eta-1|\le\tfrac12$ we get $|H_\eta(s)|\ge\tfrac12$ on $\Re s>\sigma_0$, so $H_\eta$ has no zero there and $1/H_\eta$ is holomorphic on $\Re s>\sigma_0$. Combining this with Step 4,
+\[ L_F^{S}(s,\eta)^{-1}=e^{-(s-5/6)^2}F_\eta(s)/H_\eta(s) \]
+continues holomorphically from $\Re s>1$ to the half-plane $\Re s>\beta^{\ast}-\varepsilon_*$. Since $\varepsilon_*\le\Delta_0=\beta^{\ast}-\sigma_0$, that half-plane is \emph{contained} in $\Re s>\sigma_0$, where $1/H_\eta$ is holomorphic; the inclusion in this direction is exactly what the continuation needs. Now let $\rho$ be a zero of some target $L_F(\cdot,\eta)$ with $\beta^{\ast}-\varepsilon_*<\Re\rho\le\beta^{\ast}$, which exists by the definition of the supremum $\beta^{\ast}$ and by $\beta^{\ast}>\sigma_0$. Then $\Re\rho>\sigma_0>0$, so every factor removed in passing from $L_F$ to $L_F^S$ is non-zero at $\rho$; hence $L_F^S(\rho,\eta)=0$ and $L_F^S(\cdot,\eta)^{-1}$ has a pole at $\rho$, contradicting the holomorphic continuation. Hence the branch $\beta^{\ast}>\sigma_0$ together with $\omega<\Delta_0$ is impossible: if $\beta^{\ast}>\sigma_0$ then necessarily $\Delta_0\le\omega$, that is, $\beta^{\ast}\le\sigma_0+\omega$. If in addition the two estimates are available for every $\omega>0$, then $\Delta_0\le0$, that is, $\beta^{\ast}\le\sigma_0$.
+\end{proof}
+
+\subsection{The continuation criterion}\label{subsec:continuation}
+The engine has a second, equivalent form which makes the absence of a cycle explicit.
+\begin{proposition}[Continuation criterion]\label{prop:continuation}
+Assume (E1)--(E3), let $f:(0,\infty)\to\mathbb{C}$ be continuous, satisfying
+\begin{enumerate}
+\item[(H1)] for every $B\in\mathbb{R}$ there is $C_B<\infty$ with $|f(Z)|\le C_BZ^{B}$ for $0<Z\le1$;
+\item[(H2)$_A$] there are $A\in\mathbb{R}$, $C<\infty$, $Z_0>0$ with $|f(Z)|\le CZ^{A}$ for $Z\ge Z_0$,
+\end{enumerate}
+where $A$ is a free real parameter. Suppose there are $\sigma_0\in(1/2,1)$, $\sigma_1>\max(A,1)$, and $\varphi$ holomorphic and nowhere zero on $\{\Re s>\sigma_0\}$ with $|\varphi|\ge c_0>0$ there, such that
+\[ M(s)=\frac{\varphi(s)}{L(s)}\qquad\text{for all }\Re s>\sigma_1. \]
+Then $L(s)\neq0$ for $\Re s>\sigma_*:=\max(A,\sigma_0)$, and in particular $\beta^{\ast}\le\sigma_*$.
+\end{proposition}
+
+\begin{proof}
+Write $\sigma_\ast:=\max(A,\sigma_0)$.
+\emph{Step 1 (domain of $M$).} By Lemma~\ref{lem:mellin}, $M$ is holomorphic on
+$\Omega:=\{\sigma>A\}$; since $\sigma_\ast\ge A$, the set
+$\Omega_\ast:=\Omega\cap\{\sigma>\sigma_0\}=\{\sigma>\sigma_\ast\}$ is a connected open subset
+of $\Omega$.
+\emph{Step 2 (meromorphic structure of $\Phi$).} By (E2), $L$ is holomorphic on
+$\{\sigma>1/2\}$ except possibly at $s=1$, and $\sigma_0>1/2$, so $\Phi=\varphi/L$ is
+meromorphic on $\{\sigma>\sigma_0\}$; its poles are exactly the points of
+$Z\cap\{\sigma>\sigma_0\}$ at which $L$ vanishes, because $\varphi$ has no zeros there. By
+(E1) and the absolute convergence of the Euler product, $L(s)\neq0$ for $\sigma>1$, hence
+$\Phi$ is holomorphic on $\{\sigma>1\}$.
+\emph{Step 3 (identity).} By (H3), $M=\Phi$ on the open set $U:=\{\sigma>\sigma_1\}$, and
+$\sigma_1>\max(A,1)$ ensures $U\subset\Omega_\ast$ and $U\neq\emptyset$. On the connected open
+set $\Omega_\ast$ the function $M$ is holomorphic and $\Phi$ meromorphic; they agree on the
+non-empty open subset $U$, so by the identity theorem for meromorphic functions they agree on
+all of $\Omega_\ast$.
+\emph{Step 4 (no poles).} Since $M$ is holomorphic on $\Omega_\ast$, it has no pole there;
+by Step 3 so does $\Phi$. Hence $Z\cap\{\sigma>\sigma_\ast\}=\emptyset$, that is $L(\rho)\neq0$
+whenever $\Re\rho>\sigma_\ast$. If $Z=\emptyset$ then $\beta^{\ast}=1/2\le\sigma_0\le\sigma_\ast$;
+otherwise $\beta^{\ast}=\sup\{\Re\rho:\rho\in Z\}\le\sigma_\ast$ as well.
+\end{proof}
+
+\subsection{The converse: a zero forces a lower bound on the exponent}
+\begin{proposition}[Weak converse]\label{prop:weakconverse}
+Assume (E1)--(E3) and (H1), (H2)$_A$, (H3) of Proposition~\ref{prop:continuation}, with
+$\sigma_0\in(1/2,1)$. If some zero $\rho$ of $L$ satisfies $\beta:=\Re\rho>\sigma_0$, then
+$A\ge\beta$. Equivalently, for every $\rho\in Z$ one has
+$\max(A,\sigma_0)\ge\Re\rho$.
+\end{proposition}
+\begin{proof}
+Assume $A<\Re\rho$. Since also $\sigma_0<\Re\rho$, we get
+$\Re\rho>\max(A,\sigma_0)=\sigma_\ast$, that is, $\rho\in\Omega_\ast$. Steps 1--3 of the proof
+of Proposition~\ref{prop:continuation} use only (H1), (H2)$_A$ and (H3), not any
+statement about zeros, so they give $M\equiv\Phi$ as meromorphic functions on
+$\Omega_\ast$; in particular $M$ and $\Phi$ have the same principal parts there. Now $M$ is
+holomorphic on $\Omega_\ast$ by Lemma~\ref{lem:mellin}. On the other hand $L(\rho)=0$ and
+$\varphi(\rho)\ne0$ (as $\varphi$ has no zero on $\{\sigma>\sigma_0\}$), so $\Phi=\varphi/L$ has
+a pole at $\rho$, of order equal to the multiplicity of $\rho$ as a zero of $L$. This
+contradicts the holomorphy of $M$ at $\rho$. Hence $A\ge\Re\rho$.
+\end{proof}
+
+\begin{proposition}[Strong converse, conditional on vertical control]\label{prop:strongconverse}
+Assume (E1)--(E3) and (H1), (H2)$_A$, (H3) of Proposition~\ref{prop:continuation}, and in
+addition
+\begin{enumerate}
+\item[(V1)] $\int_{\mathbb{R}}|\Phi(\sigma_1+it)|\,dt<\infty$, where $\sigma_1>\max(A,1)$ is the
+number appearing in (H3);
+\item[(V2)] $\Phi$ is meromorphic on a neighbourhood of the closed rectangle with vertical
+sides $\Re s=\sigma_1$ and $\Re s=c_2$, $c_2<\sigma_1$, and has no pole on $\Re s=c_2$;
+\item[(V3)] $\int_{\mathbb{R}}|\Phi(c_2+it)|\,dt<\infty$ and the horizontal segments contribute
+$o(1)$ as their height tends to infinity;
+\item[(V4)] the set $Z_\delta:=\{\rho'\in Z:\ \Re\rho'>\beta-\delta\}$ is finite for some
+$\delta>0$, and $c_2<\beta-\delta$.
+\end{enumerate}
+Let $\rho$ be a zero of $L$ of order $m\ge1$ with $\beta=\Re\rho>\sigma_0$. Then
+\[ \limsup_{Z\to\infty}|f(Z)|Z^{-\beta}\ \ge\ |\varphi(\rho)|\cdot\bigl|\,\mathrm{lead}\bigl(L^{-1}\ \text{at}\ \rho\bigr)\bigr|\ >\ 0, \]
+where the leading coefficient is $(m-1)!/L^{(m)}(\rho)\ne0$. In particular the limsup is
+strictly positive.
+\end{proposition}
+\begin{proof}
+\emph{Step 1 (Mellin inversion).} Put $u=\log Z$, $F(u):=f(e^u)$ and
+$G(u):=F(u)e^{-\sigma_1u}$. By (H1) with $B>\sigma_1$ we get
+$|G(u)|\le C_Be^{(B-\sigma_1)u}$ as $u\to-\infty$, and by (H2)$_A$ with $A<\sigma_1$ we get
+$|G(u)|\le Ce^{(A-\sigma_1)u}$ as $u\to+\infty$; both bounds are integrable, so
+$G\in L^1(\mathbb{R})$. Its Fourier transform is $\widehat G(t)=\Phi(\sigma_1+it)$, and (V1) says
+$\widehat G\in L^1(\mathbb{R})$. Since $G$ is continuous and both $G$ and $\widehat G$ are
+integrable, Fourier inversion gives
+\[ f(Z)=F(u)=\frac1{2\pi i}\int_{(\sigma_1)}\Phi(s)Z^{s}\,ds \]
+for every $Z>0$, the substitution $s=\sigma_1+it$ converting the inverse Fourier integral into
+this form.
+
+\smallskip\noindent\emph{Step 2 (moving the contour).} By (V2) the function $\Phi$ is
+meromorphic on a neighbourhood of the rectangle bounded by $\Re s=\sigma_1$,
+$\Re s=c_2$, $|\Im s|\le T$. By the residue theorem the integral over the boundary of that
+rectangle equals $2\pi i$ times the sum of residues of $\Phi(s)Z^s$ at the poles inside. By
+(V3) the integrals over the two horizontal sides tend to $0$ as $T\to\infty$, and by (V2)
+the integral over $\Re s=c_2$ converges absolutely. Hence
+\[ f(Z)=\sum_{\rho'\in Z,\ c_2<\Re\rho'<\sigma_1}\Res_{s=\rho'}\bigl(\Phi(s)Z^{s}\bigr)+\frac1{2\pi i}\int_{(c_2)}\Phi(s)Z^{s}\,ds, \]
+the sum being finite by (V4).
+
+\emph{Step 3 (contour shift and residues).} Move the contour in the inversion formula to $\Re s=c_2$. By (V2) and (V3) the horizontal segments tend to $0$ and the remaining vertical integral is $O(Z^{c_2})$; by (V4) only finitely many poles of $\Phi$ lie in the strip $c_2<\Re s<\sigma_1$. Hence
+\[ f(Z)=\sum_{\rho'\in Z_\delta}\Res_{s=\rho'}\bigl(\Phi(s)Z^s\bigr)+O(Z^{c_2}). \]
+At a simple zero $\rho'$ one has $\Res_{s=\rho'}(\Phi(s)Z^s)=\varphi(\rho')Z^{\rho'}/L'(\rho')$, and $\varphi(\rho')\ne0$, $L'(\rho')\ne0$; write $c_{\rho'}:=\varphi(\rho')/L'(\rho')\ne0$.
+\emph{Step 4 (limsup).} Let $\rho$ be a zero with $\beta=\Re\rho$. Dividing by $Z^{\beta}$,
+\[ |f(Z)|Z^{-\beta}\ge|c_\rho|-\sum_{\rho'\ne\rho}|c_{\rho'}|Z^{\Re\rho'-\beta}-O(Z^{c_2-\beta}). \]
+If some $\rho'\in Z_\delta$ has $\Re\rho'>\beta$, the right side tends to $+\infty$. Otherwise every exponent on the right is $\le0$, the terms with $\Re\rho'<\beta$ tend to $0$, and the remaining finite sum is $\sum_{\Re\rho'=\beta}c_{\rho'}Z^{i\Im\rho'}$. For distinct frequencies $\gamma_j:=\Im\rho'_j$ the elementary inequality $\sup_u|\sum_jc_je^{i\gamma_ju}|\ge(\sum_j|c_j|^2)^{1/2}$ (average over a long interval; the cross terms are $o(1)$) yields $\limsup_{Z}|f(Z)|Z^{-\beta}\ge|c_\rho|>0$.
+\end{proof}
+
+\section{The zero detector and inverse moments}\label{sec:detector}
+
+\subsection{The detector output, recorded as an input}
+Fix a primitive Dirichlet character $\chi$ modulo $q\ge3$ and a simple zero
+$\rho=\beta+i\gamma$ of $L(\cdot,\chi)$ with $1/2<\beta<1$, and put
+$S(x):=\sum_{n\le x}\mu(n)\chi(n)n^{-\rho}$. The detector we use rests on three
+quantitative inputs:
+\begin{enumerate}
+\item[(P1)] \emph{zero-free region}: $L(\cdot,\chi)$ has no zero in
+$\Re s\ge1-c_0/\log(q(|t|+2))$ with $c_0>0$ explicit;
+\item[(P2)] \emph{zero count}: $N_\chi(T):=\#\{\rho':L(\rho',\chi)=0,\ |\Im\rho'|\le T\}
+\le A_1T\log(q(T+2))+A_2\log(q(T+2))$ for $T\ge2$;
+\item[(P3)] \emph{derivative bound}: $1/|L'(\rho',\chi)|\le A_3\log(q|\Im\rho'|+3)$ for
+every zero $\rho'$.
+\end{enumerate}
+\begin{assumption}[Detector output]\label{ass:detector}
+There are $c_1(\beta)>0$ and $x_0=x_0(\beta,q,|\gamma|,c_0,A_1,A_2,A_3)$ such that for some
+$x\in[x_0,2x_0]$,
+\[ |S(x)|\ge\frac{\log x}{3\,|L'(\rho,\chi)|}\ge c_1(\beta)\,x^{\beta}\,\frac{x^{-1}}{|L'(\rho,\chi)|}. \]
+\end{assumption}
+\begin{remark}
+We do not prove Assumption~\ref{ass:detector}. Its natural derivation is a Perron
+representation of $S(x)$, the explicit evaluation of the residue at $s=0$, an estimate of
+the contribution of the remaining zeros using (P1)--(P3), and a choice of $x_0$; none of
+these four steps is carried out here, and we therefore record the output itself as a
+quantitative input rather than a theorem.
+\end{remark}
+
+\subsection{Inverse moments: the three counting inputs}
+\begin{enumerate}
+\item[(H5)] \emph{Retained-row count.} There are absolute constants $\delta_1>0$,
+$A_3\ge0$ and $K_3(\eta)$ such that for every $\eta$ and $X\ge2$,
+\[ \#\{u:\ \N u\in[X,2X],\ u\ \text{sixth-power-free and retaining a zero}\}\le K_3(\eta)X^{1-\delta_1}(\log X)^{A_3}. \]
+\item[(H6)] \emph{Inverse moment with allowed prime factors.} There are absolute constants
+$\delta_2>0$, $A_4\ge0$ and $K_4(\eta)$ such that for every $\eta$ and $Z\ge2$,
+\[ \sum_{\N u\le Z^{1/2}}|P^{\mu}_u(1)|^2\le K_4(\eta)Z^{2\cdot3/16-2\delta_2}(\log Z)^{A_4}, \]
+where $P^{\mu}_u$ is the truncated inverse polynomial on the row $u$, with ideal M\"obius
+coefficients and length at most $Z^{1/2}$.
+\item[(H7)] \emph{Difference of plain polynomials.} There are absolute constants
+$\delta_3>0$, $A_5\ge0$, $K_5(\eta)$ such that for every $\eta$ and $Z\ge2$,
+\[ \sum_{\N u\le Z^{1/2}}|P_u(1)-P_u'(1)|^2\le K_5(\eta)Z^{2\cdot3/16-2\delta_3}(\log Z)^{A_5}, \]
+the two plain polynomials being taken with the same profile and the same scale.
+\end{enumerate}
+Hypothesis (H6) is the single input we cannot supply; Section~\ref{sec:gaps} explains why the
+three standard tool families fail on it. Hypothesis (H7) is its counterpart for the rows
+without M\"obius coefficients. Both are mean-square \emph{savings} statements: the trivial
+size of the sum is $Z^{2\cdot3/16}=Z^{3/8}$, and the hypotheses demand a power saving
+$2\delta_2$ (resp. $2\delta_3$) below it.
+
+\section{The planar additive large sieve over $\OK$}\label{sec:lsieve}
+
+\subsection{Geometry of the lattice}
+Write an element of $\OK$ as $a+b\omega$ with $a,b\in\mathbb{Z}$. For
+$x=a+b\omega$ and $y=c+d\omega$ the trace pairing is
+\[ \Tr(xy)=2ac-ad-bc-bd={\bf x}^{T}M{\bf y},\qquad M=\begin{pmatrix}2&-1\\-1&-1\end{pmatrix},\quad \det M=-3. \]
+Since $\det M=-3=|\mathrm{disc}F|$, $M$ is the Gram matrix of $\Tr$; it is symmetric with
+eigenvalues $(1\pm\sqrt{13})/2$. Put
+$\kappa_1:=\sqrt{(1+\sqrt{13})/2}\approx1.5176$; then
+$|x|_{\Tr}\le\kappa_1|x|_{\mathrm{Euc}}$ and $|x|_{\mathrm{Euc}}\le\kappa_1|x|_{\Tr}$.
+The different of $F$ is $(\lambda)$ with $\N(\lambda)=3$, so the dual lattice is
+$\OK^{\ast}=\lambda^{-1}\OK\supseteq\OK$ of index $3$.
+
+\begin{lemma}[Spacing of reduced fractions]\label{lem:spacing}
+Let $\alpha=a/q$ and $\alpha'=a'/q'$ be distinct fractions with $a,q,a',q'\in\OK$, the
+pairs $(a,q)$ and $(a',q')$ coprime, and $\N q,\N q'\le Q$. Then
+$|\alpha-\alpha'|\ge1/(|q||q'|)\ge 1/Q^{2}$.
+\end{lemma}
+\begin{proof}
+Since $\alpha\ne\alpha'$, the element $aq'-a'q$ of $\OK$ is non-zero, hence
+$\N(aq'-a'q)\ge1$, i.e.\ $|aq'-a'q|\ge1$. Moreover
+\[ \alpha-\alpha'=\frac{aq'-a'q}{qq'}, \qquad |\alpha-\alpha'|=\frac{|aq'-a'q|}{|q||q'|}\ge\frac{1}{|q||q'|}\ge\frac1{Q^{2}}, \]
+the last step because $|q|=\N q^{1/2}\le Q^{1/2}$ and $|q'|\le Q^{1/2}$.
+\end{proof}
+
+\begin{lemma}[Rectangularisation, with explicit loss]\label{lem:rect}
+For $n=a+b\omega\in\OK$ one has
+$\N n=a^{2}-ab+b^{2}\ge(a^{2}+b^{2})/2$. Consequently the disc $\{\N n\le X\}$ is contained in
+the square $[-\sqrt{2X},\sqrt{2X}]^{2}$, and the number of lattice points in that square is at
+most $(2\sqrt{2X}+1)^{2}=(8+o(1))X$, against $(2\pi/\sqrt3+o(1))X\approx3.6276X$ in the disc;
+the rectangularisation loss is therefore $4\sqrt3/\pi+o(1)\approx2.2054$ as $X\to\infty$, an
+absolute constant as far as the large sieve is concerned.
+\end{lemma}
+\begin{proof}
+$a^{2}-ab+b^{2}-(a^{2}+b^{2})/2=(a-b)^{2}/2\ge0$, which gives both the inequality
+$\N n\ge(a^{2}+b^{2})/2$ and the inclusion of the disc in the square; the count of lattice
+points in a square of side $2\sqrt{2X}$ is $(2\sqrt{2X}+1)^{2}$. The area of the disc is
+$\pi X$ and the fundamental area of $\OK$ is $\sqrt3/2$. To justify the error term, attach to
+each lattice point $n\in\OK$ its Dirichlet cell, the translate of a fixed fundamental
+parallelogram of diameter $\varrho$; cells of points at distance $\ge\varrho$ from the boundary
+of the disc lie entirely inside it and conversely, so the count differs from
+$\mathrm{area}/\mathrm{covolume}$ by the number of cells meeting the boundary strip of width
+$\varrho$, which is at most $O(\text{perimeter}+1)=O(\sqrt X+1)$. Hence the disc contains
+$(2\pi/\sqrt3)X+O(\sqrt X+1)$ lattice points. The ratio
+$8/(2\pi/\sqrt3)=4\sqrt3/\pi$ is the stated loss.
+\end{proof}
+
+\begin{lemma}[Poisson summation over $\OK$]\label{lem:poisson}
+Use coordinates $x=(a,b)\leftrightarrow a+b\omega$, so that $\Tr(\beta n)=M\beta\cdot n$ in the
+Euclidean inner product. Let $g:\mathbb{R}^{2}\to\mathbb{C}$ be continuous with Fourier
+transform $\widehat G(\xi):=\int_{\mathbb{R}^{2}}g(x)e^{-2\pi i\xi\cdot x}dx$, and assume both
+decay bounds
+\[ |g(x)|\le C(1+|x|)^{-3},\qquad |\widehat G(\xi)|\le C'(1+|\xi|)^{-3} \]
+(the second is a hypothesis here, not a consequence of the first). Under these two conditions
+Fourier inversion holds pointwise for $g$, both Poisson series below converge absolutely, and
+one has
+\[ \sum_{n\in\mathbb{Z}^{2}}g(n)e(\Tr(\beta n))=\sum_{m\in\mathbb{Z}^{2}}\widehat G(m-M\beta), \qquad e(z):=e^{2\pi iz}. \]
+\end{lemma}
+\begin{proof}
+Set $h(x):=g(x)e^{2\pi i(M\beta)\cdot x}$. Then $h$ is integrable and
+$\widehat h(\xi)=\widehat G(\xi-M\beta)$, since translation of the argument multiplies the
+transform by $e^{2\pi i(M\beta)\cdot\xi}$. The lattice $\mathbb{Z}^{2}$ has covolume $1$, so the
+standard Poisson formula applies verbatim: $\sum_{n}h(n)=\sum_{m}\widehat h(m)$, which is the
+stated identity. In the language of $\OK$ the dual lattice is
+$\OK^{\ast}=\lambda^{-1}\OK\supseteq\OK$ of index $3$ and covolume $\sqrt3/6$; the two
+normalisations differ by the constant $2/\sqrt3$ and a factor in the summation index, which is
+immaterial for the large sieve since only absolute constants are affected.
+\end{proof}
+
+\begin{lemma}[Box character sums]\label{lem:boxsum}
+Take $g={\bf 1}_{[-R,R]^{2}}$. Then
+$\widehat G(\xi)=\prod_{j=1,2}\sin(2\pi\xi_jR)/(\pi\xi_j)$, so
+$|\widehat G(\xi)|\le4R^{2}$ and $|\widehat G(\xi)|\le1/(\pi^{2}|\xi_1\xi_2|)$. Moreover the box
+sum factorises exactly: with $\xi=M\beta$,
+\[ \sum_{n\in\mathrm{Box}(R)}e(\Tr(\beta n))=\prod_{j=1,2}\ \sum_{|n_j|\le R}e(\xi_jn_j), \]
+and therefore
+\[ \Bigl|\sum_{n\in\mathrm{Box}(R)}e(\Tr(\beta n))\Bigr|\le\min\Bigl(2R+1,\frac1{\|\xi_1\|}\Bigr)
+\min\Bigl(2R+1,\frac1{\|\xi_2\|}\Bigr), \]
+where $\|x\|$ is the distance from $x$ to the nearest integer.
+\end{lemma}
+\begin{proof}
+The first two bounds are the computation of the Fourier transform of a rectangle. The
+factorisation is Fubini together with $\Tr(\beta n)=\xi_1n_1+\xi_2n_2$. For the last bound use
+the geometric sum: $|\sum_{|n|\le R}e(n\theta)|\le\min(2R+1,1/(2\|\theta\|))\le\min(2R+1,1/\|\theta\|)$.
+\end{proof}
+\begin{remark}
+When both $\xi_j$ are at distance more than $1/R$ from the integers the box sum is $O(1)$, a
+saving of a full power over the trivial bound $4R^{2}$. This is the geometric source of every
+power saving used later.
+\end{remark}
+
+\subsection{The large sieve and the local-counting gap}
+The additive large sieve we need is the following statement, in which $\sum^{*}_{a\bmod q}$
+runs over reduced residues modulo $q$ (that is, over $(a,q)=1$ with $a$ taken modulo $q$).
+\begin{theorem}[Planar additive large sieve, conditional on the local count]\label{thm:ls}
+Assume Conjecture~\ref{conj:loccount} below, the one local-counting step which is not proved
+in this paper. Then there is an absolute constant $C_{\Diamond}$ such that for all $Q\ge2$,
+$N\ge1$ and all complex numbers $(z_n)_{\N n\le N}$,
+\[ \sum_{\N q\le Q}\ \sideset{}{^{*}}\sum_{a\bmod q}\Bigl|\sum_{\N n\le N}z_ne(\Tr(an/q))\Bigr|^{2}\le C_{\Diamond}(Q^{2}+N)\sum_{\N n\le N}|z_n|^{2}. \]
+\end{theorem}
+\begin{proof}[What is complete towards Theorem~\ref{thm:ls}]
+Five steps, numbered (1)--(5), are complete; the passage from (4) and (5) to the inequality is
+not, and is isolated as Conjecture~\ref{conj:loccount}.
+\begin{enumerate}
+\item[(1)] \emph{Box reduction.} By Lemma~\ref{lem:rect} the disc $\{\N n\le N\}$ lies in a box of area $(8+o(1))N$, so a sum over the disc is bounded by the corresponding box sum with the loss $4\sqrt3/\pi$.
+\item[(2)] \emph{Duality.} By duality of the Euclidean norm in finite dimension, the inequality is equivalent to the same inequality for the transposed operator, with weights $(w_\alpha)$ in place of $(z_n)$; the constant is unchanged.
+\item[(3)] \emph{Expansion.} The squared sums expand as $\sum_{\alpha,\alpha'}w_\alpha\bar w_{\alpha'}\sum_{n}e(\Tr((\alpha-\alpha')n))$, where $\alpha$ runs over the reduced fractions $a/q$ with $\N q\le Q$.
+\item[(4)] \emph{Inner sums.} By Lemma~\ref{lem:boxsum} the inner sum over a box is at most $\min\bigl((2R+1)^{2},1/(\pi^{2}\|\xi_1\|\|\xi_2\|)\bigr)$, the two constants being exactly those of that lemma.
+\item[(5)] \emph{Spacing.} By Lemma~\ref{lem:spacing} distinct reduced fractions with $\N q\le Q$ are at distance at least $Q^{-2}$.
+\end{enumerate}
+The passage from (4) and (5) to the inequality of Theorem~\ref{thm:ls} is the one step we do
+not close; it requires the following local count.
+\end{proof}
+\begin{conjecture}[Local counting lemma; unproved here]\label{conj:loccount}
+There is $C_{\flat}$ such that for every $\beta$ and every $0<\delta<1$,
+\[ \#\{(a,q)\ \text{reduced}:\ \N q\le Q,\ |M(a/q-\beta)|_{\infty}\le\delta\}\le C_{\flat}(1+\delta Q^{3}). \]
+\end{conjecture}
+\begin{remark}[What (5) does and does not give]\label{rem:gap-ls}
+For a fixed modulus $q$ the reduced residues are separated by $c/|q|$ in the $M$-metric, so
+one modulus contributes $\ll1+\delta|q|$ points; summing over $\N q\le Q$ gives
+$Q^{2}+\delta Q^{3}$. Feeding this into the dualised sum and applying a harmonic decomposition
+to the far Fourier sums produces an extra factor $(\log Q)^{2}$, so the constant obtained this
+way has the shape $C_{\Diamond}=O(\kappa_1^{4}(\log Q)^{2}C_{\flat})$. A factor which is any
+fixed power of $\log Q$ is absorbed by $Z^{\omega}$ for every $\omega>0$
+(Lemma~\ref{lem:insens}), so this constant is harmless for the assembly of
+Section~\ref{sec:assembly}. A clean form of $C_{\Diamond}$, with no logarithm, is not
+obtained here and is not claimed. The existence of $C_{\Diamond}$ itself is classical for
+large sieves over number fields \cite{lit000016,lit000017}.
+\end{remark}
+\section{Assembly: the conditional main theorem}\label{sec:assembly}
+
+\subsection{The normalisation constants}
+From now on $\sigma_0=7/8$ and $c=-11/16$, so that $C(s)=s-11/16$ and
+\[ C(7/8)=\tfrac{3}{16},\qquad C(\beta^{\ast})=\tfrac{3}{16}+\Delta_0,\qquad \Delta_0:=\beta^{\ast}-\tfrac78. \]
+The nine hypotheses below are stated as quantitative assertions with explicit constants;
+(H3) is Theorem~\ref{thm:ls} and is proved in Section~\ref{sec:lsieve} up to the local count
+of Conjecture~\ref{conj:loccount}. All the others are unproved inputs.
+
+\begin{enumerate}
+\item[(H1)] \emph{Entire normalisation.} For every primitive finite-order Hecke character
+$\eta$, with $S(\eta)$ the union of the prime ideals above $6$, of the primes dividing the
+conductor of $\eta$, and of a fixed finite set, there is an \emph{entire} $H_\eta$ with
+\[ \sup_{\Re s>7/8}|H_\eta(s)-1|\le\tfrac12,\qquad
+f_\eta(s)=e^{(s-5/6)^2}H_\eta(s)L_F^{S}(s,\eta)^{-1}\ \ (\Re s>1). \]
+\emph{Consistency requirement}: $H_\eta$ must be built from theta data and from the functional equation of $L_F(\cdot,\eta)$; if that construction itself uses the absence of zeros in $\Re s>7/8$, the assembly is circular (Section~\ref{sec:gaps}).
+\item[(H2)] \emph{Theta reflection bound.} There are $A_1\ge0$ and $K_1(\eta)$ such that for every $\eta$ and $Z\ge Z_0(\eta)$ one has $|\theta_\eta(Z)|\le K_1(\eta)Z^{3/16}(\log Z)^{A_1}$.
+\item[(H3)] \emph{Planar additive large sieve.} Theorem~\ref{thm:ls} holds with constant $C_{\Diamond}$.
+\item[(H4)] \emph{Balanced lower bound.} There are $A_2\ge0$ and $K_2(\eta)$ with $|J_\eta(Z)|\le K_2(\eta)Z^{3/16}(\log Z)^{A_2}$ for $Z\ge Z_0(\eta)$, where $J_\eta=J_\theta+J_{\mathrm{add}}$.
+\item[(H5)] \emph{Retained-row count} as in Section~\ref{sec:detector}: constants $\delta_1>0$, $A_3\ge0$, $K_3(\eta)$.
+\item[(H6)] \emph{Inverse moment with allowed prime factors} as in Section~\ref{sec:detector}: constants $\delta_2>0$, $A_4\ge0$, $K_4(\eta)$.
+\item[(H7)] \emph{Plain mean square} as in Section~\ref{sec:detector}: constants $\delta_3>0$, $A_5\ge0$.
+\item[(H8)] \emph{Non-retained rows, main residue and contour tail.} There are $A_6\ge0$ and $K_6(\eta)$ with
+\[ \sum_{u\ \mathrm{not\ retained}}|\mathrm{row}_u|+|\mathrm{main\ residue}-f_\eta(Z)|+|\mathrm{contour\ tail}|\le K_6(\eta)Z^{3/16}(\log Z)^{A_6} \]
+for $Z\ge Z_0(\eta)$.
+\item[(H9)] \emph{Strict exponent gate.} The power savings $\delta_1>0$ of (H5) and
+$\delta_2>0$ of (H6) satisfy
+\[ \delta_1+2\delta_2>1. \]
+This is exactly the strict inequality under which Lemma~\ref{lem:gate} produces a negative
+power saving in the retained rows; it is a condition on the two constants already introduced
+in (H5) and (H6) and introduces no new constant.
+\end{enumerate}
+Hypothesis (H8) is polylogarithmic, so by Lemma~\ref{lem:insens} below it consumes no power
+saving: it enters the exponent bookkeeping with the exponent $3/16$.
+
+\subsection{The conditional main theorem}
+\begin{theorem}[Conditional main theorem]\label{thm:main}
+Assume (H1)--(H9) of Section~\ref{sec:assembly}. Then
+\begin{enumerate}
+\item[(i)] every finite-order Hecke $L$-function of $F$ has no zero in $\Re s>7/8$;
+\item[(ii)] every Dirichlet $L$-function has no zero in $\Re s>7/8$ apart from the pole of
+the principal character at $s=1$.
+\end{enumerate}
+The strength of the conclusion is the following: the exponent margin is independent of the
+target character, while the absolute constants and the thresholds may depend on it.
+\end{theorem}
+\begin{proof}
+The proof is the chain (A0)--(A8) below, and each step names the hypothesis and the lemma it
+uses.
+\begin{enumerate}
+\item[(A0)] It suffices to treat primitive $\eta$, by Lemma~\ref{lem:primitive} and
+Corollary~\ref{cor:primitive}.
+\item[(A1)] Suppose that $\Delta_0=\beta^{\ast}-7/8\in(0,1/8]$. Here $\beta^{\ast}\le1$ because
+the Euler product converges absolutely on $\Re s>1$ and (E2) places all zeros in
+$1/2<\Re s<1$.
+\item[(A2)] Take $\omega=\sigma=\Delta_0/3$. Then $0<\omega<\Delta_0$ and
+$\varepsilon_*=\Delta_0/3$, which is the admissible range of Theorem~\ref{thm:criterion}.
+\item[(A3)] $|J_\eta(Z)|\ll_\eta Z^{3/16+\omega}$. This is (H4) combined with (H2) and (H3)
+and with Lemma~\ref{lem:insens}(a), using $C(7/8)=3/16$.
+\item[(A4)] $|J_\eta(Z)-f_\eta(Z)|\ll_\eta Z^{3/16+\Delta_0-\sigma}$. This is
+(H5)--(H9) together with Lemma~\ref{lem:gate}, using $C(\beta^{\ast})=3/16+\Delta_0$: the
+power saving comes from (H5)--(H8) as computed in Lemma~\ref{lem:gate}, and hypothesis (H9)
+is what makes that saving strict.
+\item[(A5)] $H_\eta$ is entire, $|H_\eta-1|\le1/2$ on $\Re s>7/8$, and the contour
+integral defining $f_\eta$ converges: this is (H1).
+\item[(A6)] Steps (A3)--(A5) are precisely the inputs of Theorem~\ref{thm:criterion}, applied
+with $C(s)=s-11/16$; hence $\beta^{\ast}>7/8$ is impossible, i.e.\ $\beta^{\ast}\le7/8$.
+\item[(A7)] Every finite-order Hecke $L$-function has no zero in $\Re s>7/8$, by
+Lemma~\ref{lem:primitive} and (A6).
+\item[(A8)] Every Dirichlet $L$-function has no zero in $\Re s>7/8$ apart from the pole of the
+principal character at $s=1$, by the corollary to Lemma~\ref{lem:transfer}.
+\end{enumerate}
+\end{proof}
+
+\subsection{Two bookkeeping lemmas}
+\begin{lemma}[Constant insensitivity]\label{lem:insens}
+Let $K=K(\eta)$ and $A$ be constants.
+\begin{enumerate}
+\item[(a)] If $|J_\eta(Z)|\le KZ^{C(\sigma_0)}(\log Z)^{A}$ for $Z\ge Z_0(\eta)$, then for every
+$\omega>0$ one has $|J_\eta(Z)|\ll_{\eta,\omega}Z^{C(\sigma_0)+\omega}$.
+\item[(b)] If one knows only $|J_\eta(Z)-f_\eta(Z)|\le K'Z^{C(\beta^{\ast})}$ with a constant
+$K'$, then for every fixed $\sigma>0$ one has $Z^{C(\beta^{\ast})}/K'>Z^{C(\beta^{\ast})-\sigma}$
+for all large $Z$; hence no power margin follows.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) For $\omega>0$ the ratio $(\log Z)^{A}/Z^{\omega}$ tends to $0$ as $Z\to\infty$, so there is
+$Z_0(\eta,\omega)$ with $(\log Z)^{A}\le Z^{\omega}/K$ for $Z\ge Z_0(\eta,\omega)$; absorbing $K$
+into the threshold gives the claim.
+(b) Taking logarithms, $\log\bigl(Z^{C(\beta^{\ast})}/K'\bigr)/\log Z=C(\beta^{\ast})-\log K'/\log Z
+\to C(\beta^{\ast})$, whereas the exponent required is $C(\beta^{\ast})-\sigma<C(\beta^{\ast})$.
+A constant factor contributes only $\log K'/\log Z\to0$ and never produces a fixed positive margin.
+\end{proof}
+\begin{lemma}[Exponent gate]\label{lem:gate}
+Assume (H5)--(H8) and that the row range is $\N u\le Z^{1/2}$. Then
+\[ |J_\eta(Z)-f_\eta(Z)|\le K_7(\eta)\Bigl[Z^{(1-\delta_1)/4+3/16-\delta_2}+Z^{3/16-\delta_3}+Z^{3/16}(\log Z)^{A_6}\Bigr]. \]
+Consequently estimate (2.5) of Theorem~\ref{thm:criterion} holds with $\sigma_0=7/8$ as soon as
+hypothesis (H9), the strict gate
+\[ \delta_1+2\delta_2>1, \]
+is satisfied; one may then take
+$\sigma=-(\tfrac14-\tfrac{\delta_1}{4}-\tfrac{\delta_2}{2})/2>0$, which does not depend on $\eta$.
+\end{lemma}
+\begin{proof}
+Split the retained rows into blocks with $\N u\in[X,2X]$, $X\le Z^{1/2}$. On a block,
+Cauchy--Schwarz gives
+\[ \text{block}\le(\#\text{retained rows})^{1/2}(\text{mean square})^{1/2}
+\le(X^{1-\delta_1})^{1/2}(Z^{3/8-2\delta_2})^{1/2}, \]
+by (H5) and (H6), the logarithmic factors being absorbed in the constants. Summing over
+$X=2^{j}\le Z^{1/2}$ gives $\sum_{X}X^{(1-\delta_1)/2}\ll Z^{(1-\delta_1)/4}$, so the retained
+contribution is at most $Z^{(1-\delta_1)/4+3/16-\delta_2}$; the rows without M\"obius
+contribute $Z^{3/16-\delta_3}$ by (H7), and (H8) gives the polylogarithmic term. For the total
+to lie strictly below $Z^{3/16}$ uniformly in $\Delta_0>0$ one needs
+$(1-\delta_1)/4-\delta_2<0$, that is $\delta_1+4\delta_2>1$, not $\delta_1+2\delta_2>1$; the
+gate (H9), namely $\delta_1+2\delta_2>1$, is stronger, since together with $\delta_2>0$ it gives
+$\delta_1+4\delta_2=(\delta_1+2\delta_2)+2\delta_2>1$. Hence (H9) is sufficient for the required
+bound, and this is the only place where it is used.
+\end{proof}
+\section{Consistency check: the engine fed with classical data}\label{sec:consistency}
+
+The engine of Section~\ref{sec:engine} would be empty if it could not be fed at all. We
+perform two checks. First, the arithmetic of the constants of the assembly. Second, that the
+engine reproduces the classical shape of a zero-free region when the input already has that
+shape, and that the target half-plane is strictly stronger than anything a height-dependent
+region can give.
+
+\subsection{The arithmetic of the constants}
+With $\sigma_0=7/8$ and $C(s)=s-11/16$ one has $C(7/8)=3/16$ and
+$C(\beta^{\ast})=3/16+\Delta_0$. The only exponent condition entering
+Theorem~\ref{thm:main} is the strict gate $\delta_1+2\delta_2>1$ of
+Lemma~\ref{lem:gate}; neither the large sieve constant $C_{\Diamond}$, nor the
+rectangularisation loss $4\sqrt3/\pi$ of Lemma~\ref{lem:rect}, nor any fixed power of
+$\log Z$ enters it (Lemma~\ref{lem:insens}). This is the sense in which the assembly is
+insensitive to constants and sensitive only to exponents.
+
+\begin{remark}
+The constant $C(7/8)=3/16$ is exactly the exponent produced by the row range $\N u\le
+Z^{1/2}$ combined with the trace metric of Lemma~\ref{lem:spacing}; a different row range
+would move $3/16$ and hence the admissible gap between $\delta_1$ and $\delta_2$.
+\end{remark}
+
+\subsection{A height-dependent region cannot give a fixed half-plane}
+\begin{proposition}\label{prop:zfr}
+Let $R>0$, $B\ge2$, and let (ZFR) be the assertion: for every $q\ge1$ and every character
+$\chi$ modulo $q$, $L(s,\chi)$ has no zero in the region
+\[ \sigma>1-\frac{1}{R\log(q(|t|+B))}. \]
+Then (ZFR) does not imply that every Dirichlet $L$-function is zero-free in $\Re s>7/8$.
+\end{proposition}
+\begin{proof}
+Put $\varepsilon(q,t):=1/(R\log(q(|t|+B)))$. By (ZFR) every zero $\rho=\beta+i\gamma$ with
+$0\le\beta\le1$ satisfies $\beta\le1-\varepsilon(q,|\gamma|)$. For (ZFR) to force $\beta\le7/8$
+for all zeros of all characters it is therefore necessary and sufficient that
+$1-\varepsilon(q,|\gamma|)\le7/8$ for all $q\ge1$ and $\gamma\in\mathbb{R}$, that is
+$R\log(q(|\gamma|+B))\le8$, that is $q(|\gamma|+B)\le e^{8/R}$. But
+$\sup_{q\ge1,\ \gamma\in\mathbb{R}}q(|\gamma|+B)=+\infty$, so this condition fails for every
+$R>0$ and every $B\ge2$. Hence there are $q,\gamma$ with $1-\varepsilon(q,|\gamma|)>7/8$, and
+(ZFR) says nothing about the interval $7/8<\beta\le1-\varepsilon(q,|\gamma|)$ at that height.
+This does not assert that a zero lies in that interval; it asserts that the implication fails.
+\end{proof}
+\begin{remark}
+The set actually covered is
+$\Lambda(R,B)=\{(q,t):\ q(|t|+B)\le e^{8/R}\}$. For $R=11.5$ and $B=2$ one has
+$e^{8/R}=e^{16/23}\in(2.005016,2.005017)$, so $\Lambda$ contains only $q=1$ and
+$|t|\le e^{16/23}-2=0.005016266940782507\ldots$; a strip of height five thousandths, not a
+half-plane. The proposition shows that no choice of $(R,B)$ can repair this, because the
+defect is the direction of the implication and not the size of the constants.
+\end{remark}
+\section{The unresolved quantitative inputs}\label{sec:gaps}
+
+We go through (H1)--(H9) one by one and state for each whether it is proved here and, if not,
+which class of tool is missing.
+\begin{enumerate}
+\item[(H1)] Unproved. It is not a missing estimate but a construction: an entire normalisation
+built from theta data and from the functional equation. The danger is circularity, and the
+criterion is explicit: if the construction of $H_\eta$ uses the absence of zeros in
+$\Re s>7/8$, the assembly is circular. Entry points in the literature are
+\cite{lit000014,lit000015}; their statements were not verified verbatim here.
+\item[(H2)] Unproved. Missing: pointwise bounds for the reflection of the cubic theta
+function; these are not reachable from the explicit zero-free region literature
+\cite{lit000001,lit000002,lit000003,lit000004,lit000005,lit000006,lit000007}.
+\item[(H3)] Proved up to the local count of Conjecture~\ref{conj:loccount}. Proved here:
+the rectangularisation with loss $4\sqrt3/\pi$ (Lemma~\ref{lem:rect}), Poisson summation
+with dual lattice $\lambda^{-1}\OK$ (Lemma~\ref{lem:poisson}), the exact factorisation of box
+sums (Lemma~\ref{lem:boxsum}) and the spacing $1/Q^{2}$ (Lemma~\ref{lem:spacing}).
+Missing: the count of reduced fractions in a small ball of the $M$-metric.
+\item[(H6)] \emph{The genuine gap.} It asks for a power saving $\delta_2>0$ in the mean square of truncated inverse polynomials which carry ideal M\"obius coefficients and allowed prime factors. Three tool families are available, and each fails for a structural reason. (i) The large sieve supplies the exact main term $(Q^{2}+N)$ and no power saving; by Lemma~\ref{lem:insens}(b) a constant factor can never be converted into a power margin. (ii) Convexity bounds give an upper bound for a single value of $L$, whereas (H6) is a mean square with a saving, that is, the opposite direction. (iii) Zero-density estimates count zeros, and there is no zero variable in (H6). What is needed is a two-variable iterated Poisson argument which repeatedly shortens the row range until the reflection energy gives a terminal bound; this is the only mechanism known to us which handles the inverse coefficients and the allowed prime factors at the same time.
+\item[(H7)] Unproved, of the same shape as (H6) but without M\"obius coefficients.
+\item[(H8)] Unproved but only polylogarithmic, hence harmless by Lemma~\ref{lem:insens}(a).
+\item[(H9)] Not proved here and not needed as an estimate: it is a numerical condition on the
+savings $\delta_1$ of (H5) and $\delta_2$ of (H6). It is listed as a hypothesis so that the
+conditional main theorem does not silently consume it; Lemma~\ref{lem:gate} shows that under
+it the retained rows contribute strictly less than the trivial exponent $3/16$.
+\end{enumerate}
+\subsection{A falsifiable criterion for (H6)}
+Hypothesis (H6) is a statement about the growth of one explicit quantity. Put
+\[ M(Z):=\sum_{u:\ \N u\le Z^{1/2}}|P^{\mu}_u(1)|^{2}. \]
+If for some $\eta$ there are $Z_j\to\infty$ and $c>0$ with $M(Z_j)\ge cZ_j^{3/8}$ for all $j$,
+then no $\delta_2>0$ is admissible and (H6) is false. Conversely, if a mean square estimate of
+this shape with a power saving is found in the literature, then (H6) is downgraded from a gap
+to a citation, and the only remaining unproved input of Theorem~\ref{thm:main} would be the
+circularity question attached to (H1).
+\subsection{A decidable refutation path for (H6)}\label{subsec:falsify}
+Write $M(Z):=\sum_{\N u\le Z^{1/2}}|P^{\mu}_u(1)|^{2}$ and $E(Z):=M(Z)Z^{-3/8}$. If (H6) holds
+with some $\delta_2>0$ and constants $A_4,K_4(\eta)$, then
+$E(Z)\le K_4(\eta)Z^{-2\delta_2}(\log Z)^{A_4}$, hence $E(Z)\to0$. Therefore (H6) is refuted
+as soon as a sequence $Z_j\to\infty$ with $\liminf_jE(Z_j)>0$ is exhibited; this is a
+decidable condition, since it needs only the numerical evaluation of finitely many M\"obius
+sums at each $Z_j$. The same test decides the quantitative side of the gate: if $\delta_1$ is
+fixed by a detector count, (H6) needs $\delta_2>(1-\delta_1)/2$, and a numerical lower bound
+$\liminf E(Z_j)=c_0>0$ contradicts it.
+
+The two constants $\delta_1$ and $\delta_2$ are coupled: by Lemma~\ref{lem:gate} the assembly
+needs $\delta_1+2\delta_2>1$. Hence a large $\delta_1$ from the detector relaxes the demand on
+$\delta_2$, and conversely a large $\delta_2$ compensates for a weak detector. Neither of the
+two has been established here, so the gate is stated as a condition and not as a fact.
+
+\subsection{Summary of the status of the nine hypotheses}
+Of the nine hypotheses, (H3) is proved in Section~\ref{sec:lsieve} up to
+Conjecture~\ref{conj:loccount}; (H5), (H7) and (H8) are quantitative inputs of the same kind
+as classical mean-square estimates and are not proved here; (H2) and (H4) require theta
+reflection bounds which are not available to us; (H1) is a construction whose risk is
+circularity; and (H6) is the single input for which no tool at our disposal can substitute.
+Nothing in this paper improves an unconditional zero-free region.
+
+\appendix
+\section{Notation and index of results proved here}\label{app:index}
+
+\subsection{Notation}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Symbol & Meaning \\
+\midrule
+$F$, $\OK$, $\omega$, $\lambda$ & $\mathbb{Q}(\sqrt{-3})$, $\mathbb{Z}[\omega]$, $e^{2\pi i/3}$, $1+2\omega$ with $(\lambda)^2=(3)$ \\
+$\N(\mathfrak a)$ & absolute norm; $\N(x)=|x|^{2}$ for $x\in\OK$ \\
+$\mu$ & ideal M\"obius function, Section~\ref{sec:prelim} \\
+$L_F(s,\eta)$, $L(s,\chi)$ & Hecke and Dirichlet $L$-functions \\
+$\beta^{\ast}$ & supremum of the real parts of the zeros in $1/2<\Re s<1$ \\
+$\Delta_0$ & $\beta^{\ast}-7/8$ \\
+$C(s)$ & $s+c$ with $c=-11/16$, so $C$ has slope $1$ \\
+$\delta_1,\delta_2,\delta_3$ & power savings of (H5), (H6), (H7) \\
+$\kappa_1$ & $\sqrt{(1+\sqrt{13})/2}\approx1.5176$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Index of the results proved in this paper}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Result & Section & Status \\
+\midrule
+Lemma~\ref{lem:primitive}, Corollary~\ref{cor:primitive} & \ref{sec:reductions} & proved \\
+Lemma~\ref{lem:transfer}, Corollary~\ref{cor:transfer} & \ref{sec:reductions} & proved \\
+Lemma~\ref{lem:mellin} & \ref{sec:engine} & proved \\
+Theorem~\ref{thm:criterion} & \ref{sec:engine} & proved (conditional on its four inputs) \\
+Proposition~\ref{prop:continuation} & \ref{sec:engine} & proved \\
+Proposition~\ref{prop:weakconverse} & \ref{sec:engine} & proved \\
+Proposition~\ref{prop:strongconverse} & \ref{sec:engine} & proved conditional on (V1)--(V4) \\
+Lemma~\ref{lem:spacing} & \ref{sec:lsieve} & proved \\
+Lemma~\ref{lem:rect} & \ref{sec:lsieve} & proved \\
+Lemma~\ref{lem:poisson} & \ref{sec:lsieve} & proved \\
+Lemma~\ref{lem:boxsum} & \ref{sec:lsieve} & proved \\
+Theorem~\ref{thm:ls} & \ref{sec:lsieve} & unproved in full (Conjecture~\ref{conj:loccount}) \\
+Theorem~\ref{thm:main} & \ref{sec:assembly} & conditional on (H1)--(H9) \\
+Lemma~\ref{lem:insens}, Lemma~\ref{lem:gate} & \ref{sec:assembly} & proved \\
+Proposition~\ref{prop:zfr} & \ref{sec:consistency} & proved \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{lit000001} \emph{An explicit zero-free region for the Dirichlet $L$-functions}, arXiv:math/0510570, 2005.
+\bibitem{lit000002} \emph{Explicit zero-free regions for the Riemann zeta-function}, 2024, doi:10.1007/s40993-023-00498-y.
+\bibitem{lit000003} \emph{Explicit bounds for the Riemann zeta function and a new zero-free region}, 2024, doi:10.1016/j.jmaa.2024.128249.
+\bibitem{lit000004} \emph{Explicit bounds on $\zeta(s)$ in the critical strip and a zero-free region}, 2024, doi:10.1016/j.jmaa.2024.128124.
+\bibitem{lit000005} \emph{A note on Kadiri's explicit zero-free region for the Riemann zeta function}, J. Korean Math. Soc. 51 (2014), doi:10.4134/jkms.2014.51.6.1291.
+\bibitem{lit000006} \emph{An explicit Vinogradov--Korobov zero-free region for Dirichlet $L$-functions}, arXiv:2210.06457, 2022.
+\bibitem{lit000007} \emph{Explicit estimates for the logarithmic derivative and the reciprocal of the Riemann zeta function}, J. Number Theory, 2026, doi:10.1016/j.jnt.2026.01.007.
+\bibitem{lit000008} \emph{Improved explicit bounds for some functions of prime numbers}, 2018, doi:10.7169/facm/1547.
+\bibitem{lit000009} \emph{Trigonometric inequalities and the Riemann zeta-function}, arXiv:2210.14130, 2022.
+\bibitem{lit000010} \emph{A note on trigonometric polynomials for lower bounds of $\zeta(s)$}, 2025, doi:10.7169/facm/240408-31-12.
+\bibitem{lit000011} \emph{Optimal cosine polynomials for Riemann zeta zero-free region}, arXiv:2411.01385, 2024.
+\bibitem{lit000012} \emph{Nonnegative trigonometric polynomials and a zero-free region for the Riemann zeta-function}, J. Number Theory 151 (2015), doi:10.1016/j.jnt.2015.05.010.
+\bibitem{lit000013} \emph{Subconvexity for a double Dirichlet series}, 2010, doi:10.1112/s0010437x10004926.
+\bibitem{lit000014} \emph{Some explicit zero-free regions for Hecke $L$-functions}, J. Number Theory, 2014, doi:10.1016/j.jnt.2014.06.008.
+\bibitem{lit000015} \emph{Computing with Hecke Gr\"ossencharacters}, 2011, doi:10.5802/pmb.a-138.
+\bibitem{lit000016} \emph{A variant of the large sieve inequality with explicit constants}, J. Math. Cryptol. 14 (2020), doi:10.1515/jmc-2019-0022.
+\bibitem{lit000017} \emph{Some new density theorems for Dirichlet $L$-functions}, Banach Center Publ. 118 (2019), doi:10.4064/bc118-14.
+\bibitem{lit000018} \emph{A subconvexity bound for Hecke $L$-functions}, Ann. Sci. \'Ecole Norm. Sup., 2001, doi:10.1016/s0012-9593(01)01073-4.
+\end{thebibliography}
+\input{mapping-appendix}
+\end{document}
+
+…（原文 1188 字，已截断）

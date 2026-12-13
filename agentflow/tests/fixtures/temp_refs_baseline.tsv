@@ -1,0 +1,282 @@
+# EVIDENCEFIX 2026-11-21 —— 仓内文件（被跟踪文件 + 盘上的 `tests/`）里 `temp/…` 引用的三档分类基线。
+#
+# 口径与 tests/test_r5_orchestration_cost.py 的 `_temp_reference_audit` 逐字一致：
+#   引用 = 反引号里的 `temp/[A-Za-z0-9_.\-]+`；
+#   扫描面 = `git ls-files` 的 .py/.md 并上盘上的 `tests/`（2026-11-21 业主裁定
+#   `agentflow/tests/` 不随仓库交付、但不改"它算仓内内容"；见 `_iter_ref_scan_files`）；
+#   去重键 = (引用文件, ref)。本表只登记 **clean clone 上解析不到** 的那些。
+#
+# 2026-11-22（REDFIX-4）：按等额纪律删掉三条登记过期的 provenance 行 ——
+# `temp/RS-fc27-close-as-and-stale-registration.patch`、`temp/RS-p283-prompt-version.patch`
+# 与 `temp/_cold_start_task_uap.txt` 今天在仓内一处 ticked 引用都没有（最后那一条在
+# `docs/USER-GUIDE.md:611` 写的是 Windows 反斜杠形态 `temp\_cold_start_task_uap.txt`，
+# 不在 `_TICKED_TEMP_PATH` 的匹配面里）。留着它们会被反向等额判成"登记过期"。
+#
+# class 三档（数：provenance=225 / unknown=26 / evidence=0）：
+# 2026-11-23（B2FIX-REF）：按等额纪律剪掉 53 条过期 provenance/unknown 行 ——
+# 它们原来的 ticked 引用随 DOCS-CLEANUP 的归档/清理（文档移到 draft/、扫描面
+# 只剩被跟踪文件 + 盘上 tests/）已经不在仓内，判据的 `stale` 一档逐条点名了它们。
+# 剪除后按现盘重算三档条数（见下面 class 三档那一行）。
+#   provenance —— 出处引用：判据不读它，读数已在引用处复述或由判据内联复算；
+#                 why 列是 tag（probe / report / reading / patch / example），
+#                 句子见测试文件 `_TEMP_PROVENANCE_TAG_WHY`。
+#   unknown    —— 缺证据：真机现场（整树副本 / 运行日志）或已按 R2 删除；
+#                 why 与 needs 都必须非空，`needs` 是要复核时缺哪些文件。
+#   evidence   —— 判据真要读的输入：why 列 = 入库相对路径（相对 agentflow/），
+#                 needs 列 = sha256。今天 0 条（全仓无一处读取这些路径）。
+#
+# 列：ref<TAB>class<TAB>why<TAB>needs
+
+temp/...	provenance	example	
+temp/161_replica_81	unknown	161 那一批反真空用的整树副本（与另外 9 棵整树副本一起删掉，扫描面从 39,852 文件降到 20,588）	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/161_scan_variants.py	provenance	probe	
+temp/AR-fs-write-draft.patch	provenance	patch	
+temp/AUDIT-A.json	provenance	reading	
+temp/AUDIT-VD	unknown	K8/K9 那一轮义务投递审计的报告；按 R2 删掉本体	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/CL2-fc27-b-policy.patch	provenance	patch	
+temp/DRIFT-LIST.md	provenance	report	
+temp/FIX16-PLAN.md	provenance	report	
+temp/FIX6-F1.md	provenance	report	
+temp/FIX6-F4-before_tests_test_r4_roles_surface.py	provenance	probe	
+temp/FIX6-F4.md	provenance	report	
+temp/FIXG4.md	provenance	report	
+temp/G46-evidence.md	provenance	report	
+temp/NAMING-HANDOFF-VS-PROOF.patch	provenance	patch	
+temp/Q1-fc27-schema-qualified.patch	provenance	patch	
+temp/REAUDIT-R2.json	provenance	reading	
+temp/REAUDIT6-R3.json	provenance	reading	
+temp/REAUDIT6-R5.json	provenance	reading	
+temp/REAUDIT8-R5.json	provenance	reading	
+temp/REPORT-v-info-note-20261106.md	provenance	report	
+
+temp/_178_recompute_p232.py	provenance	probe	
+temp/_add_amendments.py	provenance	probe	
+temp/_add_amendments2.py	provenance	probe	
+temp/_add_amendments4.py	provenance	probe	
+temp/_audit_newdesign_gates1.md	provenance	report	
+temp/_audit_prompt_tool_consistency.md	provenance	report	
+temp/_audit_prompt_tool_consistency.py	provenance	probe	
+temp/_audit_steps_and_timeouts.md	provenance	report	
+temp/_b5a_p4_before.txt	provenance	reading	
+temp/_chunk0_stream.err	unknown	真机运行的 stderr 现场；不入库（R2）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2043	该 stderr 原文件，或重跑同一命令留下的清场日志
+temp/_chunk0_stream.log	unknown	真机运行日志（跑完整套 / 单文件的现场）；不入库（R2）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2026	该日志原文件，或重跑同一命令留下的清场日志
+temp/_clean_deco.py	provenance	probe	
+temp/_clock_bench.py	provenance	probe	
+temp/_clock_digest.py	provenance	probe	
+
+temp/_contract_out.txt	unknown	docs/DEVELOPMENT-SPEC.md 的 amendment 批处理叙述（01:19 的脚本从这份判据打印里取 json 块）	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/_d2_config_probe.py	provenance	probe	
+temp/_design_D3.md	provenance	report	
+temp/_design_two_rulers.md	provenance	report	
+temp/_e5_replay2.ps1	provenance	probe	
+temp/_equiv_probe.py	provenance	probe	
+temp/_f4cc_ident_variants.py	provenance	probe	
+temp/_f4cc_iter_baseline.json	provenance	reading	
+temp/_f_chain_rehearsal.py	provenance	probe	
+temp/_final_chain	unknown	真机现场目录（整树副本 / 只读对账输出）；不入库（.gitignore §1 整目录排除 + R2 探针与证据只放 temp/）；引用处 agentflow/tests/test_f_prompt_lists_signed_concepts.py:4	该目录整树（29 文件 / 0.1 MB），或重跑同一轮真机产生的同形目录
+temp/_fix_concept_probe_before.json	provenance	reading	
+temp/_fixdup.py	provenance	probe	
+temp/_full_CLOSE3.txt	provenance	reading	
+temp/_gen_digests.py	provenance	probe	
+temp/_handrun.py	provenance	probe	
+temp/_m6_verify_verbatim.py	provenance	probe	
+temp/_m8_probe_lean.py	provenance	probe	
+temp/_mention_diff.py	provenance	probe	
+temp/_min6_repro.py	provenance	probe	
+temp/_msg_closeout_freeze.txt	provenance	reading	
+temp/_msg_scan_closeout.txt	provenance	reading	
+temp/_owner_probe_after.out.txt	unknown	tests/test_abandon_gate_is_not_bypassable.py 的改前 / 改后对照读数	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/_p210_digests.py	provenance	probe	
+temp/_p233_recompute.py	provenance	probe	
+temp/_p235_recompute.py	provenance	probe	
+temp/_p239_recompute.py	provenance	probe	
+temp/_p240_recompute.py	provenance	probe	
+temp/_p240_refreeze_goldens.py	unknown	scripts/refreeze_goldens.py 记的原稿（2026-11-20 提升进 scripts/，temp 那份按 R2 清掉）	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/_p241_recompute.py	provenance	probe	
+temp/_p242_commit_msg.txt	unknown	docs/DEVELOPMENT-SPEC.md 引的那条提交纪律原文	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/_p242_freeze_digests.py	provenance	probe	
+temp/_p243_freeze_digests.py	provenance	probe	
+temp/_p244_freeze_digests.py	provenance	probe	
+temp/_p248_freeze_digests.py	provenance	probe	
+temp/_p249_digest_table.txt	unknown	docs/PROMPT-HISTORY.md 的逐格读数出处	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/_p249_freeze_digests.py	provenance	probe	
+temp/_p251_freeze_digests.py	provenance	probe	
+temp/_p253_freeze_digests.py	provenance	probe	
+temp/_p254_freeze_digests.py	provenance	probe	
+temp/_p255_freeze_digests.py	provenance	probe	
+temp/_p256_freeze_digests.py	provenance	probe	
+temp/_p257_freeze_digests.py	provenance	probe	
+temp/_p258_freeze_digests.py	provenance	probe	
+temp/_p263_role_query_sites.py	provenance	probe	
+temp/_p264_compress.py	provenance	probe	
+temp/_p266_recompute.py	provenance	probe	
+temp/_p267_recompute.py	provenance	probe	
+temp/_p268_recompute.py	provenance	probe	
+temp/_p269_recompute.py	provenance	probe	
+temp/_p270_recompute.py	provenance	probe	
+temp/_p271_recompute.py	provenance	probe	
+temp/_p272_recompute.py	provenance	probe	
+temp/_p273_recompute.py	provenance	probe	
+temp/_p274_recompute.py	provenance	probe	
+temp/_p275_recompute.py	provenance	probe	
+temp/_p276_recompute.py	provenance	probe	
+temp/_p278_recompute.py	provenance	probe	
+temp/_p279_recompute.py	provenance	probe	
+temp/_p280_recompute.py	provenance	probe	
+temp/_p283_recompute.py	provenance	probe	
+temp/_p284_recompute.py	provenance	probe	
+temp/_p40_m_tool_smoke.py	provenance	probe	
+temp/_page_fix_ab.py	provenance	probe	
+temp/_probe_b_claim.py	provenance	probe	
+temp/_probe_board_vs_fanout_and_dispose.py	provenance	probe	
+temp/_probe_chain.py	provenance	probe	
+temp/_probe_chain.txt	provenance	reading	
+temp/_probe_citation_walk.py	provenance	probe	
+temp/_probe_doc_vs_code.py	provenance	probe	
+temp/_probe_fc05_messages.py	provenance	probe	
+temp/_probe_g35_patch_target.py	provenance	probe	
+temp/_probe_oa_flag.py	provenance	probe	
+temp/_probe_own_manuscript_cite.py	provenance	probe	
+temp/_probe_retrieval2.py	provenance	probe	
+temp/_probe_shape_keys.py	provenance	probe	
+temp/_probe_submitters.py	provenance	probe	
+temp/_probe_two_rulers_before.py	provenance	probe	
+temp/_r009_fix.py	provenance	probe	
+temp/_r1a1_status_probe.py	provenance	probe	
+temp/_r3_baseline.py	provenance	probe	
+temp/_r52_probe.py	provenance	probe	
+temp/_r61_recon.py	provenance	probe	
+temp/_rbe1_same_closure.py	provenance	probe	
+temp/_reachability_probe.py	provenance	probe	
+temp/_recompute_160.py	provenance	probe	
+temp/_recompute_digests.py	provenance	probe	
+temp/_recompute_p228.py	provenance	probe	
+temp/_recompute_p231.py	provenance	probe	
+temp/_refusal_inventory_probe.py	provenance	probe	
+temp/_rehfix_evidence.md	provenance	report	
+temp/_repro_concurrent.py	provenance	probe	
+temp/_s1r_plan_readings.py	provenance	probe	
+temp/_s1r_prompt_digests.py	provenance	probe	
+temp/_split_any.py	provenance	probe	
+temp/_stop_probe.py	provenance	probe	
+temp/_suite_stream.log	unknown	真机运行日志（跑完整套 / 单文件的现场）；不入库（R2）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2078	该日志原文件，或重跑同一命令留下的清场日志
+temp/_t5_split.py	provenance	probe	
+temp/_t7_verify.py	provenance	probe	
+temp/_thinking_probe.py	provenance	probe	
+temp/_user_end_verify.py	provenance	probe	
+temp/_verify_82_stale_loop.py	provenance	probe	
+temp/_verify_r2.py	provenance	probe	
+temp/_verify_w0.py	provenance	probe	
+temp/_walkthrough_report.md	provenance	report	
+temp/auditC-05-skip-bypass.txt	provenance	reading	
+temp/auditD-proof-selfreport.txt	provenance	reading	
+temp/auditF-probe1.txt	provenance	reading	
+temp/auditF-probe2.txt	provenance	reading	
+temp/auditF-probe3.txt	provenance	reading	
+temp/auditG-probe1.txt	provenance	reading	
+temp/audit_d_fs_gate2.py	provenance	probe	
+temp/b73-release-all.json	provenance	reading	
+temp/b_probe_citation_shapes.py	provenance	probe	
+temp/batchC-axes5-vacuous-monkeypatch.txt	provenance	reading	
+temp/batchE2-README.md.bak	provenance	patch	
+temp/batchL-probe.py	provenance	probe	
+temp/batchM-verify.py	provenance	probe	
+temp/batchR1c-evidence.md	provenance	report	
+temp/batchR1c-pos2.py	provenance	probe	
+temp/batchR6ac-pristine-baseline.txt	provenance	reading	
+temp/batchS-agent_e.py.bak	provenance	patch	
+temp/cmp1_recompute_digests.py	unknown	CMP1 那批（p291 → p292）的十一格重算探针；按 R2 删掉本体，出处 tests/test_agent_prompts.py 的 p292 段	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/e2e-sign-20261105-b	unknown	真机现场目录（整树副本 / 只读对账输出）；不入库（.gitignore §1 整目录排除 + R2 探针与证据只放 temp/）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2157	该目录整树（260 文件 / 0.5 MB），或重跑同一轮真机产生的同形目录
+temp/f7-before.txt	provenance	reading	
+temp/fc05-messages.txt	provenance	reading	
+temp/fix6_f5-after-an1.txt	provenance	reading	
+temp/fix6_f5-minimal.txt	provenance	reading	
+temp/fix6_f5-neg-R8-layouts.txt	provenance	reading	
+temp/fix6_f5-neg-V4-an4-line-refs.txt	provenance	reading	
+temp/fix6_f5-neg-V5-an5-old-doc.txt	provenance	reading	
+temp/fix6_f5-neg-V9-r7-dangling-refs.txt	provenance	reading	
+temp/fix6_f5-shape.txt	provenance	reading	
+temp/fix6_f5-smoke-pre.txt	provenance	reading	
+temp/fx3_recompute_digests.py	provenance	probe	
+temp/g1_probe_user_pending.py	provenance	probe	
+temp/g4-nospace.txt	provenance	reading	
+temp/g5-mp3.txt	provenance	reading	
+temp/golden_diff_p203.py	unknown	`agent_prompts.py` 注释里点名的两份 golden diff 探针之一（当时的读数出处）	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/golden_diff_p205.py	unknown	同上：两份 golden diff 探针之二（当时的读数出处）	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/grade_audit.py	unknown	等级只读审计探针；读数已写进 docs/TWO-AXES-GRADE-AND-KIND.md §5.3，按 R2 跑完即清	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/grade_probe.py	provenance	probe	
+temp/h_fact_calibers.json	provenance	reading	
+temp/h_scan_unify_report.md	provenance	report	
+temp/k1_recompute_digests.py	provenance	probe	
+temp/l1_digests.py	provenance	probe	
+temp/live-collab-fanout-20260930-144422.txt	provenance	reading	
+temp/msg_note_49729b99_attribution.txt	unknown	docs/DEVELOPMENT-SPEC.md 的归因更正说明	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/n6_p1_compose_claim.py	provenance	probe	
+temp/p237_digests.py	provenance	probe	
+temp/p238_digests.py	provenance	probe	
+temp/probe_153_u09_before_after.py	provenance	probe	
+temp/probe_1_failclosed.py	provenance	probe	
+temp/probe_g12_baseline.py	provenance	probe	
+temp/probe_h11_leftovers.py	provenance	probe	
+temp/probe_handoff_vs_proof_naming.py	provenance	probe	
+temp/probe_manuscript_gate.py	provenance	probe	
+temp/probe_o5_ledger.py	provenance	probe	
+temp/probe_owner_rule_20261106.py	provenance	probe	
+temp/probe_p245_antivacuum.py	provenance	probe	
+temp/probe_p245_consistency.py	provenance	probe	
+temp/probe_p248_digests.py	provenance	probe	
+temp/probe_p249_antivacuum.py	provenance	probe	
+temp/probe_residue_20261110.py	provenance	probe	
+temp/probe_roster_one_row.py	provenance	probe	
+temp/probe_start_flags.py	provenance	probe	
+temp/probe_v_audit_20261106.py	provenance	probe	
+temp/probe_verify_tool_face.py	provenance	probe	
+temp/pytest-all	unknown	scripts/pytest_all.py 的旧 run 目录、src/agentflow/webui/server.py 与 tests/test_prompt_cache_is_callable.py 引的历史复现读数目录	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/r10check	unknown	真机现场目录（整树副本 / 只读对账输出）；不入库（.gitignore §1 整目录排除 + R2 探针与证据只放 temp/）；引用处 agentflow/tests/test_jsonl_line_boundary_is_newline_only.py:4	该目录整树（55 文件 / 0.8 MB），或重跑同一轮真机产生的同形目录
+temp/r2-d1-probe.txt	provenance	reading	
+temp/r2-e6-out2.txt	provenance	reading	
+temp/r2-e6-out5.txt	provenance	reading	
+temp/r2-e6-out6.txt	provenance	reading	
+temp/r2-e6-out7.txt	provenance	reading	
+temp/r2-revise-bypass.txt	provenance	reading	
+temp/r5_run1.log	unknown	真机运行日志（跑完整套 / 单文件的现场）；不入库（R2）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2100	该日志原文件，或重跑同一命令留下的清场日志
+temp/r5_timeout180.log	unknown	真机运行日志（跑完整套 / 单文件的现场）；不入库（R2）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2081	该日志原文件，或重跑同一命令留下的清场日志
+temp/r_be2_after_reads.py	provenance	probe	
+temp/r_be2_board_write_cost.py	provenance	probe	
+temp/r_be2_cap_profile.py	provenance	probe	
+temp/r_be2_import_cost.py	provenance	probe	
+temp/r_be2_reads_per_beat2.py	provenance	probe	
+temp/rbe4_append_amp.py	provenance	probe	
+temp/rbe4_codetable_provenance.py	provenance	probe	
+temp/rbe4_nested_mutation_scan2.py	provenance	probe	
+temp/rbe4_prompt_digests.py	provenance	probe	
+temp/rbe4_rows_cost.py	provenance	probe	
+temp/reaudit4B-d2-contract-keys.txt	provenance	reading	
+temp/reaudit5-R1b-attack.py	provenance	probe	
+temp/reaudit5-R1b-pos.py	provenance	probe	
+temp/reaudit5-R1b-solo.txt	provenance	reading	
+temp/reaudit6-R5-p4.txt	provenance	reading	
+temp/reaudit6-R5-p6.txt	provenance	reading	
+temp/reaudit7-R5-p3.py	provenance	probe	
+temp/reaudit8-R5-p8.py	provenance	probe	
+temp/reauditR3-A5-f1-probe.txt	provenance	reading	
+temp/recompute_digests.py	provenance	probe	
+temp/recompute_map_headline.py	unknown	scripts/recompute_map_headline.py 记的原稿（2026-11-20 提升进 scripts/）	原文（已按 R2 删除；要复核只能重跑生成该读数的探针）
+temp/recompute_prompt_digests.py	provenance	probe	
+temp/reconB	unknown	真机现场目录（整树副本 / 只读对账输出）；不入库（.gitignore §1 整目录排除 + R2 探针与证据只放 temp/）；引用处 agentflow/src/agentflow/obligations.py:685	该目录整树（9 文件 / 0.3 MB），或重跑同一轮真机产生的同形目录
+temp/rootledger	unknown	真机现场目录（整树副本 / 只读对账输出）；不入库（.gitignore §1 整目录排除 + R2 探针与证据只放 temp/）；引用处 agentflow/src/agentflow/closing.py:3538	该目录整树（1 文件 / 0.0 MB），或重跑同一轮真机产生的同形目录
+temp/run_gates.py	provenance	probe	
+temp/scan_sign_secretary.py	provenance	probe	
+temp/split1_mixin.py	provenance	probe	
+temp/split1_move.py	provenance	probe	
+temp/t0260-evidence	unknown	真机现场目录（整树副本 / 只读对账输出）；不入库（.gitignore §1 整目录排除 + R2 探针与证据只放 temp/）；引用处 agentflow/src/agentflow/agent_loop.py:15547	该目录整树（2 文件 / 0.2 MB），或重跑同一轮真机产生的同形目录
+temp/u2_legacy_refuted.py	provenance	probe	
+temp/verify-audit-forge-after.txt	provenance	reading	
+temp/verify-audit-forge.txt	provenance	reading	
+temp/w1_answers.json	provenance	reading	
+temp/w5_negctl_abort.py	provenance	probe	
+temp/wash_negative_realwait.log	unknown	真机运行日志（跑完整套 / 单文件的现场）；不入库（R2）；引用处 agentflow/docs/DEVELOPMENT-SPEC.md:2082	该日志原文件，或重跑同一命令留下的清场日志
+temp/zone-backup-r3-src_agentflow_store.py	provenance	probe	
+temp/zone-backup-r4-src_agentflow_capabilities.py	provenance	probe	
+temp/zone-backup-r4-src_agentflow_tools_base.py	provenance	probe	
+temp/zone-backup-r4-src_agentflow_tools_verify_tools.py	provenance	probe	

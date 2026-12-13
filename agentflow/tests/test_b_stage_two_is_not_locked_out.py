@@ -148,7 +148,7 @@ def _ingest_theorem(st: Store) -> tuple[str, str]:
         _manuscript(body=BODY_F, prop=PROP, manuscript_id="000003"), encoding="utf-8")
     CF.issue_credential(st.root, proof_text=BODY_F, statement_id="",
                         manuscript=rel, artifact_path=rel)
-    conftest.sign_before_registration(st.root, proof_text=BODY_F)
+    conftest.sign_before_registration(st.root, proof_text=BODY_F, object_path=rel)
     with calling_as("t-000001", "B"):
         ing = _b(st).ingest_manuscript(
             manuscript=rel, mode="register",

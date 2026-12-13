@@ -217,7 +217,7 @@ def test_b_frozen_refusal_points_to_the_copy_and_b_gets_one(
         (pathlib.Path(st.root) / rel).read_text(encoding="utf-8")).strip("\n")
     CF.issue_credential(st.root, proof_text=body, statement_id="",
                         manuscript=rel, artifact_path=rel)
-    conftest.sign_before_registration(st.root, proof_text=body)
+    conftest.sign_before_registration(st.root, proof_text=body, object_path=rel)
 
     # D→B 的收录（这一批 ⑥ 之外的那条路）：B 真收进来，行上才记得住「这一条的稿是哪一份」
     b = _b(st)

@@ -329,7 +329,9 @@ def _ingest_unregistered_signed(st: Store) -> tuple[str, str, str]:
         _unregistered_manuscript(manuscript_id=mid, signed=True), encoding="utf-8")
     CF.issue_credential(st.root, proof_text=BODY, statement_id="",
                         manuscript=rel, artifact_path=rel)
-    conftest.sign_before_registration(st.root, proof_text=BODY)
+    # 2026-12-09：pending 那一行的载体必须是这一笔要登记的那份稿（同一路径）。
+    # 认签的键是（稿路径, 正文 sha）；默认的 999999 是"另一份稿"，按 signed_other_copy 不认。
+    conftest.sign_before_registration(st.root, proof_text=BODY, object_path=rel)
     got = _b(st).ingest_manuscript(
         manuscript=rel, mode="register",
         cells=("statement_full", "proof_text", "dependencies"))
@@ -355,7 +357,9 @@ def test_a2_the_row_manuscript_id_finds_the_signed_source(tmp_path) -> None:
     # 前三条证据确实够不着：签里的命题号是空串、稿里也没有命题号（业主 2026-11-13）
     table = VS.signed_manuscripts(st.root, artifact_path=rel)
     assert table["found"] is True, table
-    assert str(table["latest"].get("statement_id") or "") == "", table
+    # 2026-12-07: the index hands the row id back from the ledger anchor;
+    # the sign file itself still carries no `statement_id`.
+    assert str(table["latest"].get("statement_id") or "") == "000000", table
     assert str(table["latest"].get("manuscript_id") or "") == mid, table
     head = (pathlib.Path(st.root) / rel).read_text(encoding="utf-8")
     assert "- 命题号：" not in head, head.split("\n")[:6]

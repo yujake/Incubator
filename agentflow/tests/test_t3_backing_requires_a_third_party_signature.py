@@ -132,10 +132,13 @@ def _run_exhaustive(store: Store, *, probe: str = EXHAUSTIVE_PROBE) -> dict:
     return _land_and_resign(store, row)
 
 
-def _land_and_resign(store: Store, row: dict, *, result: Any = None) -> dict:
+def _land_and_resign(store: Store, row: dict, *, environment: Any = "") -> dict:
     """E 的 ②③ 落盘（`exhaustionreport.land_report`）＋ 按落盘事实重新签一次。
 
     走的是 E 自己那两个写入口（`land_report` / `sign_experiment`），不手写签名格。
+    `environment` 是"重跑那一趟的运行环境读数"：用它改报告字节（从而换对象 sha），
+    不改 `result` —— 升 proof 的入场券之一是 `result == "supports"`，
+    而这一条夹具要的是"②③ 原文不变、读数变了"。
     """
     sig = NP.signature_of(row)
     facts = ER.land_report(
@@ -143,18 +146,20 @@ def _land_and_resign(store: Store, row: dict, *, result: Any = None) -> dict:
         claim_key=row.get("claim_key"), script_path=row.get("code_path"),
         script_sha256=row.get("code_hash"), design=sig.get("design"),
         enumeration=sig.get("enumeration"), search_space=sig.get("search_space"),
-        result=result if result is not None else row.get("result"),
-        evidence_kind=row.get("evidence_kind"))
+        environment=environment,
+        result=row.get("result"), evidence_kind=row.get("evidence_kind"))
     obs = dict(row.get("observations") or {})
     obs[ER.REPORT_KEY] = facts
     redo = NP.sign_experiment(
         method=row["method"],
-        derived={"result": result if result is not None else row.get("result"),
+        derived={"result": row.get("result"),
                  "evidence_kind": row.get("evidence_kind"),
                  "negation_kind": row.get("negation_kind"), "observations": obs},
         code_path=row.get("code_path"), code_hash=row.get("code_hash"),
         certificate=row.get("certificate"), search_bound=row.get("search_bound") or {},
-        experiment_id=row["experiment_id"])
+        experiment_id=row["experiment_id"],
+        # 重签的是一趟跑完的行；退出码是升 proof 的入场券之一。
+        exit_code=row.get("exit_code"))
     new_row = dict(row, evidence_kind=redo["evidence_kind"], observations=redo["observations"])
     with store.tx("experiments", actor="test") as tx:
         tx.upsert("experiments", new_row, note="e-sign")
@@ -350,7 +355,7 @@ def _assert_stale_cannot_back(tmp_path: pathlib.Path) -> None:
     fresh = [r for r in st.rows("experiments") if r["experiment_id"] == row["experiment_id"]][0]
     outdated = NP.exhaustion_backing(fresh, root=st.root, statements=st.rows("statements"))
     assert outdated["state"] == NP.EXHAUSTION_BACKING_SIGNED, outdated
-    redone = _land_and_resign(st, fresh, result="supports（重跑：读数变了）")
+    redone = _land_and_resign(st, fresh, environment="重跑：环境读数变了（Python 3.12 / exit_code=0）")
     assert NP.proof_column(redone) == column, "②③ 原文变了 ⇒ 这一条夹具测的就不是『旧版对象』"
     reading = NP.exhaustion_backing(redone, root=st.root, statements=st.rows("statements"))
     assert reading["state"] == NP.EXHAUSTION_BACKING_STALE, reading

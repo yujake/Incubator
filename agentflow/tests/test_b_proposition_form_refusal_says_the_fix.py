@@ -300,7 +300,7 @@ def test_e_the_same_note_on_an_f_manuscript_is_now_released(tmp_path):
     path = pathlib.Path(st.root) / F_REL
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_manuscript(NOTE), encoding="utf-8")
-    conftest.sign_before_registration(st.root, proof_text=PROOF)
+    conftest.sign_before_registration(st.root, proof_text=PROOF, object_path=F_REL)
     seam = _ill_formed_seam()   # 若 B 真问了，它会判"不是命题"
     got = _b(st, seam).ingest_manuscript(manuscript=F_REL, mode="register")
 
