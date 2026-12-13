@@ -1972,7 +1972,11 @@ def test_closing_gate_prose_matches_the_gate_and_cell_state_tables():
 
     checks, states = len(CL.DEFAULT_CHECKS), len(R.CELL_STATES)
     assert checks == 8, f"`DEFAULT_CHECKS` 现是 {checks} 格（本判据写于八格时）"
-    assert states == 4, f"`CELL_STATES` 现是 {states} 态（本判据写于四态时）"
+    assert states == len(CL.CELL_STATUSES) == 5, (
+        f"`CELL_STATES` / `CELL_STATUSES` 现是 {states} 态"
+        "（本判据按 2026-12-13 的五态写；加档要同时改这里）")
+    assert set(R.CELL_STATES) == set(CL.CELL_STATUSES), (
+        f"两个词表分家了：{sorted(R.CELL_STATES)} vs {sorted(CL.CELL_STATUSES)}")
     text = (REPO / "src" / "agentflow" / "closing.py").read_text(encoding="utf-8")
     problems = closing_count_claim_problems(text, checks)
     for rel in ("tests/test_cli_stats_four_tables.py", "tests/test_release_all.py"):
@@ -2006,8 +2010,8 @@ def test_closing_gate_prose_claim_criterion_is_not_vacuous():
     for rel in ("tests/test_cli_stats_four_tables.py", "tests/test_release_all.py"):
         blob = (REPO / rel).read_text(encoding="utf-8")
         bad_phrase = "收工门" + "八格" + "三态"
-        swapped = blob.replace("收工门八格四态", bad_phrase, 1)
-        assert swapped != blob, f"夹具前提：`{rel}` 写着「八格四态」"
+        swapped = blob.replace("收工门八格五态", bad_phrase, 1)
+        assert swapped != blob, f"夹具前提：`{rel}` 写着「八格五态」"
         assert gate_state_claim_problems(swapped, checks, states), (
             f"把 `{rel}` 的四态改回三态之后判据必须红")
     assert gate_state_claim_problems("这一段里没有那句话。", checks, states), (
@@ -2974,6 +2978,19 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 为把那份文件挡回 800 行软基线（业主口径：线一格不许抬）。为什么仍留在顶层：
     # 「这份稿自己是不是签载体」是写盘前与读组时的判据（不经过工具面），
     # 而 `manuscriptpaths` 只做再导出 —— 判据口径与调用方名字都没变。
+    # 2026-12-13（第二波治本：签+fault 的假配对）：载体配对的唯一判据。
+    # 为什么必须是顶层模块而不是某个角色的子模块：短路口（`v_gap_read`）、病态口
+    # （`v_streak`）、撤签（`vsigns`）三处都要读同一句话「签盖的稿是不是这条判定审的
+    # 那份稿」，放进任何一处都等于让另外两处 import 它、或者各写一套（那正是真机
+    # my-research-4 把 F 稿的签配成 B 稿 fault 的成因）。判据
+    # `test_the_carrier_decides_the_pathology_pair`。
+    "v_carrier.py": ("载体配对的唯一判据（三态 same/different/unknown）：签钉的是文件，同一份正文不是同一份稿"),
+    # 2026-12-13（第二波治本：继承不许把 fault 洗成有效签）：搬签这一支。
+    # 为什么必须是顶层模块而不是留在 `inherit_land.py` 里：那一份已经贴到 800 行软
+    # 基线（业主口径：线一格不许抬），而这三件事（载体路径重写 / 签者格盖章 / 源盘
+    # fault 扫描）各有独立口径，拆出去与 `specs/b_*_policy.py` 同一种拆法；
+    # `inherit_land._rewrite_sign` 留同名门面，出口表与既有判据逐字不变。
+    "inherit_vsigns.py": ("继承的签凭据：签文件重写 + 「源盘已判 fault」标记（`known_defect`）；判据 `test_d_inherit_does_not_wash_a_faulted_sign`"),
     "manuscriptpaths_sign.py": ("「这一签盖的是不是这一份稿」与「逐路径记录只补组、不造组」两条判据（从 `manuscriptpaths` 搬出）"),
     # 2026-11-13（业主裁定「D 不该立项临时命题，猜想台账的唯一写点搬到产出侧」）：
     # `conjectures` 的唯一写点从 D 的工具层搬到库层，成为三族（E 的实验 / F 的稿命题 /
@@ -3202,7 +3219,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "readouts.py": "四个只读读数的统一外层（checked/state/reason/data/problems）："
                    "errors_readout（复用 errorstats 的计数）/ flow_readout（按角色的动作、"
                    "被拦、转投分布）/ cost_readout（usage_ledger 按角色与 scope 的花费与 "
-                   "token）/ gates_readout（收工门八格四态一张表，现算不读缓存）/ scan（四条"
+                   "token）/ gates_readout（收工门八格五态一张表，现算不读缓存）/ scan（四条"
                    "读数共用的那一次读盘）/ READOUT_DATA_KEYS（每张表的键集，判据从它取）/ "
                    "render_text（人读的呈现）",
     "readscope.py": "一次调用内的读快照（`snapshot`）：同一次读里全工作区级的扫描只做一遍 —— "
