@@ -1635,6 +1635,102 @@ def _construct_leg_unmet(store: Any, project_root: Path,
     return unmet, readings
 
 
+#: 引文断言的第二个载体（除 `quote_span` 之外）：行上的原文摘录 `quote`。
+#:
+#: 为什么只认这两格：
+#: - `quote_span` 是 `quoteevidence.span_of` 的唯一读口，也是 `evidencebits.quote_state`
+#:   判「核的是哪一段」的载子（`QUOTE_NO_EVIDENCE` 就是"说通过而这一格空"）；
+#: - `quote` 是关系行的原文摘录（`schema.Relation.quote`；别名 `quote_text` 已在
+#:   `secretary_wash.STEP_KEY_ALIASES` 里归到它）。
+#:
+#: `proof_text` 刻意不在里面：`statements` 的 `proof_text` 是这一行自己的证明正文
+#: （`projects/my-research-4` 的 stmt:000062 就是一段派生证明，不是原文摘录），
+#: 拿它当「带引文」会把没有引文断言的行算进分母 —— 那个分母正是这一笔要收窄的东西。
+_QUOTE_TEXT_FIELD = "quote"
+
+
+def _quote_fragment_of(row: Mapping[str, Any]) -> str:
+    """这一行承载的原文片段（去首尾空白）；空串 = 没有可逐字比对的片段。
+
+    读侧只认已登记的字段名（`quote_span` 走 `quoteevidence.span_of`，另一个是
+    `quote`），不猜；`quote_reason` 写满「未核到」也不让这一行进分母 —— 理由不是证据。
+    """
+    span = QE.span_of(row)
+    if span:
+        return span
+    return str(row.get(_QUOTE_TEXT_FIELD) or "").strip()
+
+
+def _quote_leg_unmet(store: Any) -> tuple[list[str], dict[str, Any]]:
+    """④ 逐字引文一条都没核到不算交付（T1 口径）的判据与分母。
+
+    只看 `origin="external_lit"` 的行：`quote_verified` 管的是「文献里的原文摘录有没有
+    逐字核过」，我方自产的命题（`own_result`）本来就没有外部原文可比对 —— 把
+    自产命题算进来会把「自己证的定理」当成「没核到的引文」（真机 T1 的 7 行全是
+    `external_lit`：`projects/p5-review-t17/data/statements.json`）。
+
+    2026-12-01（C7）：这一格原先只在「盘上有一份只读基线 `source/main.tex`」时才触发
+    （分母取那份稿子的 `\\bibitem` 条数）。那个分母是一套按任务类型定做的口径，而且让
+    「引文一条都没核」这件事在没有基线的工作区里永远不报。现在只看台账。
+
+    2026-12-14（这一格在真机上不可满足）：分母再收窄一次 —— 从「所有 `external_lit`
+    行」改成「真的作了逐字引文断言的行」，即行上带着可核对的原文片段
+    （`quote_span` / `quote` 非空，见 `_quote_fragment_of`）。现场：
+    `projects/my-research-4` 的 `external_lit` 376 行（concept 375 + theorem 1）里，
+    `quote_span` 非空 0 行、`quote` 非空 0 行 ⇒ 旧分母 376 而分子恒为 0，这一格永远
+    不可能 pass；B 逐行写 376 条 `quote_reason`（"无逐字引文可核"）也改变不了
+    「分母里没有一条带逐字引文的行」这件事。三种结局分开（判据还是那一句：
+    有带引文的行、而一条都没核到才红）：
+
+      · 分母 = 0 ⇒ `na`：没有一条引文断言 ⇒ 无逐字可比对（不是「没核」、也不是
+        「核过」），不进 blocker、不进八格分母；
+      · 分母 > 0 且 verified = 0 ⇒ 仍 `fail`（一个字不放宽）；
+      · verified > 0 ⇒ `pass`（至少核到一条就算过）。
+
+    返回 `(unmet, 读数)`。读不出来不在这里吞：交给 `content_leg_unmet` 的调用方那一道
+    三态收口 —— 「没查成」不是「没有引文」。
+    """
+    quote_rows = [dict(r) for r in store.rows("statements")
+                  if str(r.get("origin") or "") == "external_lit"]
+    cited = [q for q in quote_rows if _quote_fragment_of(q)]
+    verified = [q for q in cited if q.get("quote_verified") is True]
+    if not cited:
+        state = "na"
+        why = (f"`external_lit` {len(quote_rows)} 行里 0 行带引文片段"
+               "（`quote_span` / `quote` 都空）⇒ 没有可逐字比对的原文，这一格 `na` —— "
+               "这不是「没核」，也不是「核过」：没有引文片段的 concept 行本来就不进分母")
+    elif verified:
+        state = "pass"
+        why = (f"{len(cited)} 行带引文片段，其中 {len(verified)} 行 "
+               "`quote_verified=True` —— 至少核到一条就算过")
+    else:
+        state = "fail"
+        why = (f"{len(cited)} 行带引文片段，0 行 `quote_verified=True` ⇒ "
+               "一条都没核到")
+    reading = {
+        # 读数三格：`rows` = 全部 `external_lit` 行（分母收窄前的那个数，留着看规模）；
+        # `has_quote` = 真的带引文片段的行（这一格的分母）；`verified` = 其中核到的行。
+        "state": state, "why": why,
+        "rows": len(quote_rows), "has_quote": len(cited), "verified": len(verified),
+        # 旧键保留：`citation_rows` 与 `rows` 同值、`unverified_ids` 只点分母里的行。
+        "citation_rows": len(quote_rows),
+        "unverified_ids": [str(q.get("stmt_id") or "") for q in cited
+                           if q.get("quote_verified") is not True][:8],
+    }
+    unmet: list[str] = []
+    if state == "fail":
+        unmet.append(
+            f"逐字引文一条都没核到：`statements` 里 `origin=external_lit` 共 "
+            f"{len(quote_rows)} 行，其中 {len(cited)} 行带了可核对的原文片段"
+            f"（`quote_span` / `quote` 非空），而这 {len(cited)} 条"
+            "没有一条 `quote_verified=True` —— "
+            "「哪几条没查到」本身不是交付（T1 口径）："
+            "原文取不回就派检索把原文取回来、或者换成核得到的引文；"
+            "只有真的取不回才允许记「未核到」，而且要在 `quote_reason` 里写清"
+            "为什么解决不了（不是把同一句「原文未取回」抄 N 遍）")
+    return unmet, reading
+
+
 def content_leg_unmet(store: Any, project_root: Path, *,
                       researched: bool,
                       computed_kinds: Iterable[str]) -> tuple[list[str], dict[str, Any]]:
@@ -1734,31 +1830,11 @@ def content_leg_unmet(store: Any, project_root: Path, *,
             "或让 C 的分析报告落进 `manuscripts/C/c-analysis-<号>.md` 与 `analysis_reports` 表")
 
     # ---- ④ 逐字引文一条都没核到不算交付（T1 口径）。
-    # 只看 `origin="external_lit"` 的行：`quote_verified` 管的是「文献里的原文摘录有没有
-    # 逐字核过」，我方自产的命题（`own_result`）本来就没有外部原文可比对 —— 把
-    # 自产命题算进来会把「自己证的定理」当成「没核到的引文」（真机 T1 的 7 行全是
-    # `external_lit`：`projects/p5-review-t17/data/statements.json`）。
-    #
-    # 2026-12-01（C7）：这一格原先只在「盘上有一份只读基线 `source/main.tex`」时才触发
-    # （分母取那份稿子的 `\bibitem` 条数）。那个分母是一套按任务类型定做的口径，而且让
-    # 「引文一条都没核」这件事在没有基线的工作区里**永远不报**。现在只看台账：有
-    # `external_lit` 行、而一条 `quote_verified=True` 都没有 ⇒ 红 —— 与盘上有哪份稿子无关。
-    quote_rows = [dict(r) for r in store.rows("statements")
-                  if str(r.get("origin") or "") == "external_lit"]
-    verified = [q for q in quote_rows if q.get("quote_verified") is True]
-    readings["quote_verification"] = {
-        "citation_rows": len(quote_rows), "verified": len(verified),
-        "unverified_ids": [str(q.get("stmt_id") or "") for q in quote_rows
-                           if q.get("quote_verified") is not True][:8],
-    }
-    if quote_rows and not verified:
-        unmet.append(
-            f"逐字引文一条都没核到：台账里 {len(quote_rows)} 条引文记录"
-            f"（`origin=external_lit`）**没有一条 `quote_verified=True`** —— "
-            "「哪几条没查到」本身不是交付（T1 口径）："
-            "原文取不回就派检索把原文取回来、或者换成核得到的引文；"
-            "只有真的取不回才允许记「未核到」，而且要在 `quote_reason` 里写清"
-            "为什么解决不了（不是把同一句「原文未取回」抄 N 遍）")
+    # 判据、分母与文案的唯一实现在 `_quote_leg_unmet`（三种结局与读数三格都在那里）；
+    # 这里只把它接进内容判据 —— 降成 `na` 的那一档不进 unmet（也就不进八格分母）。
+    quote_unmet, quote_reading = _quote_leg_unmet(store)
+    readings["quote_verification"] = quote_reading
+    unmet.extend(quote_unmet)
 
     # ---- ⑤ 论文要承载本轮结果（T3 口径）。
     # 只在「这一趟产出了我们自己的结果」时判：判据是本轮台账里有没有
