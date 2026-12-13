@@ -1151,9 +1151,9 @@ def cmd_repair(args) -> int:
 
 
 def _repair_dispatch(args) -> int:
-    """`repair` 的前置分派：四族子动作各自一条路，都不带 ⇒ 受控退场。
+    """`repair` 的前置分派：一族子动作各自一条路，都不带 ⇒ 受控退场。
 
-    留下的六半：
+    留下的七半：
     - 按现行 V 签重算 `evidence_kind`（`cmd_repair_backfill_grades`）；
     - 行内两格对齐：`proof_text` ↔ `proof_sha256`、`manuscript_id` ↔ 现行稿号
       （`cmd_repair_cells`；2026-11-30 真机两处脏值）；
@@ -1167,7 +1167,9 @@ def _repair_dispatch(args) -> int:
       业主裁定：继承 V 签的签者一律写成源工作区）；
     - `experiments.owner_instance_code` 里写成台账号的身份格改回名册项出生号
       （`cmd_repair_experiment_owner_codes`；2026-12-12 真机 my-research-3 的
-      撤销 17 次 0 落库那一组读数）。
+      撤销 17 次 0 落库那一组读数）；
+    - 启动自愈清扫（`cmd_selfheal`；2026-12-13 业主裁定 A：自愈是自动能力，
+      人工看清单归数据修复 ⇒ 它没有自己的顶层命令，是 repair 的一个模式）。
 
     退场的那一半是重算派生列 `related_concepts`（那一列随老表退役，读侧由
     `relations` 现算，没有落点）。所以这里不是"整条命令消失"：带旗标照旧有活干，
@@ -1203,6 +1205,7 @@ def _repair_dispatch(args) -> int:
         "dup": bool(getattr(args, "mark_duplicate", False)),
         "dangling": bool(getattr(args, "fix_dangling_question_ref", False)),
         "carrier": bool(getattr(args, "fix_pending_carrier", False)),
+        "selfheal": bool(getattr(args, "selfheal", False)),
     }
     labels = {
         "cells": "`--fix-proof-text` / `--fix-manuscript-id`",
@@ -1217,6 +1220,7 @@ def _repair_dispatch(args) -> int:
         "dup": "`--mark-duplicate`",
         "dangling": "`--fix-dangling-question-ref`",
         "carrier": "`--fix-pending-carrier`",
+        "selfheal": "`--selfheal`",
     }
     chosen = [name for name, on in families.items() if on]
     if len(chosen) > 1:
@@ -1250,6 +1254,8 @@ def _repair_dispatch(args) -> int:
               "别的子动作不标重复，静默忽略会让「我点名的那一对」看起来被用了。",
               file=sys.stderr)
         return 2
+    if families["selfheal"]:
+        return cmd_selfheal(args)
     if families["hist"]:
         return cmd_repair_proof_history(args)
     if families["claimed"]:
@@ -1286,7 +1292,7 @@ def _repair_dispatch(args) -> int:
               "`--fix-inherited-signers` / `--fix-experiment-owner-codes` / "
               "`--void-experiments` / `--backfill-voided-by-task` / "
               "`--mark-duplicate` / `--fix-dangling-question-ref` / "
-              "`--fix-pending-carrier` 之一连用；"
+              "`--fix-pending-carrier` / `--selfheal` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1845,13 +1851,20 @@ def cmd_repair_mark_duplicate(args) -> int:
 
 
 def cmd_selfheal(args) -> int:
-    """`selfheal [--apply] [--dry-run] [--json]`：启动自愈清扫的独立入口。
+    """`repair --selfheal [--apply] [--dry-run] [--json]`：启动自愈清扫的显式入口。
 
-    四类存量病态（死父未消项 / 终态占用 / 缺陷未开义务 / 空载体签）的判定、快照、
-    写后回读与记账全在 `selfheal.sweep`。缺省是 dry-run（`--dry-run` 可显式写）；
-    `--apply` 才写。`start` / `run-agent --resume` 起跑时会自动跑同一份实现
-    （`--no-selfheal` 可关），本命令用于"先看清单"或单独补一遍。
+    四类存量病态（S1 死父未消项 / S2 终态占用 / S3 缺陷未开义务 / S4 空载体签）的
+    判定、快照、写后回读与记账全在 `selfheal.sweep`。缺省是 dry-run（`--dry-run` 可
+    显式写）；`--apply` 才写。`start` / `run-agent --resume` 起跑时会自动跑同一份实现
+    （`--no-selfheal` 可关），但自动钩子那一档 S4 只报告、一个字节都不写（`sweep` 的
+    `auto=True`）；本模式用于"先看清单"或把 S4 那批空载体签单独补写一遍。
 
+    读写：缺省 dry-run 只读 `tasks` / `runs/manuscript-claims.json` / 缺陷台账 /
+    `verifications/pending/`；`--apply` 先快照每份要改的文件（`data/selfheal/<stamp>/`），
+    再走四类各自的既有写口（转交死父项 / 处置终态占用 / 补开修复义务 / 回填载体），
+    写后回读，并往 `data/selfheal-ledger.jsonl` 追加一行账。
+    实现方式一句话：本函数只做入口（取 root / 判工作区 / 折三态退出码），判定与落盘
+    都在 `selfheal.sweep`。
     退出码：0 = 查成了（含 0 条要清）；1 = 查成了、但有判不了的行或写后问题；
     2 = 没查成（工作区 / 台账读不出来）。
     """
@@ -1860,13 +1873,13 @@ def cmd_selfheal(args) -> int:
 
     root = _root_of(args)
     if not (root / ".agentflow-workspace").is_file():
-        print(tty.paint(f"[selfheal] 没查成：{root} 不是已初始化的工作区"
+        print(tty.paint(f"[repair --selfheal] 没查成：{root} 不是已初始化的工作区"
                         "（先跑 `agentflow init` 或 `start --project ...`）", "yellow"),
               file=sys.stderr)
         return 2
     apply = bool(getattr(args, "apply", False))
     if apply and bool(getattr(args, "dry_run", False)):
-        print(tty.paint("[selfheal] 没查成：--apply 与 --dry-run 只能给一个", "yellow"),
+        print(tty.paint("[repair --selfheal] 没查成：--apply 与 --dry-run 只能给一个", "yellow"),
               file=sys.stderr)
         return 2
     st = make_store(root)
@@ -1874,7 +1887,7 @@ def cmd_selfheal(args) -> int:
         conductor = conductor_for(st)
     except Exception as exc:  # noqa: BLE001 —— 没有主控时 S1 记"没查成"，不猜
         conductor = None
-        print(tty.paint(f"[selfheal] 注意：主控没造出来（{type(exc).__name__}: {exc}）"
+        print(tty.paint(f"[repair --selfheal] 注意：主控没造出来（{type(exc).__name__}: {exc}）"
                         "⇒ S1 转交那一类会记「没查成」", "yellow"), file=sys.stderr)
     out = SH.sweep(root, store=st, conductor=conductor, apply=apply)
     code = 0 if out.get("checked") else 2
@@ -6942,18 +6955,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-backup", action="store_true")
     sp.set_defaults(func=cmd_rebuild)
 
-    sp = sub.add_parser(
-        "selfheal",
-        help="启动自愈清扫：死父未消项 / 终态占用 / 缺陷未开义务 / 空载体签"
-             "（start 与 --resume 起跑时自动跑；缺省 dry-run）")
-    sp.add_argument("--apply", action="store_true",
-                    help="真写盘（缺省与 --dry-run 都是只看清单、一个字节都不写）")
-    sp.add_argument("--dry-run", action="store_true",
-                    help="显式试运行（与缺省同义；不能与 --apply 同时给）")
-    sp.add_argument("--json", action="store_true", help="机器可读的那一份")
-    sp.set_defaults(func=cmd_selfheal)
-
-    sp = sub.add_parser("repair", help="已退场（无旗标 ⇒ 退出码 2）：子动作走 --backfill-grades / --fix-*")
+    sp = sub.add_parser("repair", help="已退场（无旗标 ⇒ 退出码 2）：子动作走 --backfill-grades / --fix-* / --selfheal")
     sp.add_argument("--related", action="store_true", help="已退场（related_concepts 随并表退役）")
     # 2026-11-04：`--backfill-grades` 接进 CLI（只做 dry-run 入口；`--apply` 是写入口）。
     # 分派在 `_repair_dispatch`：带旗标 ⇒ 走对应的那一族；不带旗标 ⇒ 退场层
@@ -7055,6 +7057,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="给「成立但没有载体格」的 pending 签补 manuscript（按正文 sha "
                          "反查唯一的稿；多份/零份记 unrepairable、不猜；只改这一格；"
                          "写入前快照；缺省 dry-run）")
+    # 2026-12-13（业主裁定 A）：启动自愈清扫没有自己的顶层命令 —— 它是自动能力
+    # （`start` / `--resume` 的起跑钩里跑），人工看清单属数据修复 ⇒ 归 repair 这一族。
+    # 自动钩子里 S4 只报告不写盘；这一档才是"真写"的那条显式入口。
+    sp.add_argument("--selfheal", action="store_true",
+                    help="跑一遍启动自愈清扫（S1 死父未消项 / S2 终态占用 / "
+                         "S3 缺陷未开义务 / S4 空载体签）；缺省 dry-run，只 --apply 才写盘")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
@@ -7062,7 +7070,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "--fix-inherited-signers / --fix-experiment-owner-codes / "
                          "--void-experiments / --backfill-voided-by-task / "
                          "--mark-duplicate / --fix-dangling-question-ref / "
-                         "--fix-pending-carrier 之一连用："
+                         "--fix-pending-carrier / --selfheal 之一连用："
                          "真的写盘（一行一笔或一笔事务、幂等）")
     sp.add_argument("--dry-run", action="store_true",
                     help="不写盘（也是缺省）；与 --apply 互斥")
