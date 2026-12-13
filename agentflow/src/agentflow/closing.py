@@ -13039,15 +13039,38 @@ def _apply_pending_fix(rep: ClosingReport, store: Any, project_dir: str) -> None
     opens = [dict(one) for one in (reading.get("open") or ())]
     unopened = [dict(one) for one in (reading.get("unopened") or ())]
     _ids = [str(one.get("item_id") or one.get("key") or "") for one in opens][:4]
-    _roles = sorted({str(one.get("role") or "") for one in opens if one.get("role")})
-    _next = ("下一步：派 " + ("/".join(_roles) if _roles else "能改的人")
-             + " 按义务正文去改那一份稿（步号 / 证据指针 / 正文 sha 都在正文里）；"
-             "改完重签 —— 同一份证明出现干净的「成立」时义务自动收口、这一格自动转 pass；"
-             "或者明确放弃该命题并给理由（放弃时义务同时作废）")
+    _roles = sorted({str(one.get("role") or "") for one in (opens + unopened)
+                     if one.get("role")})
+    _reopen = [one for one in opens if one.get("closed_without_evidence")]
+    if unopened:
+        # 这一档的下一步不是"现在派人"：义务还没开，先让清扫把它开出来（读数点名
+        # 入口与键），否则派活侧没有任何可领的东西。这是"门知道、系统要做"的那一接。
+        _next = ("下一步：先调 `obligations.sweep_fixes`（开局清扫 / `selfheal` 的 S3）"
+                 "把缺的义务补开（键 "
+                 + "、".join(f"`{one.get('key')}`" for one in unopened[:3])
+                 + "）；开出来后派 "
+                 + ("/".join(_roles) if _roles else "能改的人")
+                 + " 按义务正文去改那一份稿（步号 / 证据指针 / 正文 sha 都在正文里）")
+    elif _reopen:
+        _next = (f"下一步：这 {len(_reopen)} 条是上一条义务被无证据收口（任务收尾时按"
+                 "「模型说做完了」标了 completed，而盘上还没有干净的「成立」）⇒ 清扫会以 "
+                 "`fix-reopen@` 重开一条；重开之后派 "
+                 + ("/".join(_roles) if _roles else "能改的人")
+                 + " 按义务正文去改那一份稿、重签")
+    else:
+        _next = ("下一步：派 " + ("/".join(_roles) if _roles else "能改的人")
+                 + " 按义务正文去改那一份稿（步号 / 证据指针 / 正文 sha 都在正文里）；"
+                 "改完重签 —— 同一份证明出现干净的「成立」时义务自动收口、这一格自动转 pass；"
+                 "或者明确放弃该命题并给理由（放弃时义务同时作废）")
     rep.findings.append(Finding(
         "acceptance", "blocked_pending_fix", "blocker",
-        f"待修 {len(opens)} 条（义务 {'、'.join(i for i in _ids if i) or '（没有义务号）'}）"
-        + (f"；另有 {len(unopened)} 条缺陷连义务都没开出来（`obligations.sweep_fixes` 会补开）"
+        f"待修 {len(opens)} 条（义务 {'、'.join(i for i in _ids if i) or '（没有义务号）'}"
+        + (f"；其中 {len(_reopen)} 条是上一条义务被无证据收口、要重开"
+           if _reopen else "")
+        + "）"
+        + (f"；另有 {len(unopened)} 条缺陷连义务都没开出来"
+           f"（{'、'.join(str(one.get('key') or '') for one in unopened[:2])}；"
+           "`obligations.sweep_fixes` 会补开）"
            if unopened else "")
         + f" ⇒ 这一格记 blocked_pending_fix（不是「停摆」，也不是「未知」）。{_next}"
         "（逐条材料在 `readings.pending_fix`）"))

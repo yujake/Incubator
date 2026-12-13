@@ -168,11 +168,61 @@ def _proof_no_of_sha(rows: Sequence[Mapping[str, Any]], sha: str) -> int | None:
     return None
 
 
+def _carrier_of_sha(rows: Sequence[Mapping[str, Any]], sha: str) -> str:
+    """这个正文 sha 的那一行记的是哪一份稿（认不出 ⇒ 空串，不猜）。
+
+    为什么要反查载体：签行上的 `proof_no` 常常是空的（V 不写那一格），只按证明号
+    对账会把"同一份稿改好之后又签了一版"读成"还没改"。载体（稿路径）是这些行里
+    唯一稳定、且由签自己写下的那一格。
+    """
+    want = str(sha or "").strip().lower()
+    if not want:
+        return ""
+    for row in rows:
+        if str(row.get("proof_sha256") or "").strip().lower() != want:
+            continue
+        rel = str(row.get("manuscript") or "").strip().replace("\\", "/")
+        if rel:
+            return rel
+    return ""
+
+
+def _manuscript_body_sha(root: str | Path, rel: str) -> str:
+    """稿此刻 `## 证明` 那一节的正文 sha（读不出 / 没有正文 ⇒ 空串，不猜）。
+
+    与签块、台账 `proof_sha256` 同一把尺（`proofregistry.proof_sha`）：这一格只回答
+    "现在盘上这份稿的正文是哪一版"，不回答"哪一版该算数"。
+    """
+    if not str(root or "").strip() or not str(rel or "").strip():
+        return ""
+    from . import proofregistry as _PR
+    from . import vsigns as _VS
+
+    try:
+        text = (Path(str(root)) / str(rel)).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    body = _VS.manuscript_proof_body(text)
+    if not body.strip():
+        return ""
+    return _PR.proof_sha(body)
+
+
 def resubmit_cleared(*, root: str | Path, label: str, proof_sha: str) -> dict[str, Any]:
     """这一份正文（sha）的"重送义务"是否已经被一条更新的干净「成立」行清掉。
 
     判据（三态）：台账读不成 ⇒ `checked=False`（不是"没清掉"，也不是"清掉了"）；
     查成了 ⇒ `cleared` 说结论，`later_at` / `later_verification_id` 是那条成立的签。
+
+    ## 两条路（缺一不可）
+
+    ① 同一证明号：打回之后又出现同号、更晚、干净的「成立」（原判据）；
+    ② 同一份稿：这一份 sha 的签行记着载体（`manuscript`），而那份稿此刻的正文
+       就是一条更晚、干净的「成立」所签的 sha ⇒ 也算清了。2026-12-13 加这一条，
+       因为签行上的 `proof_no` 常常是空的（真机 `000204#p2` 的后续两签都没有这一格），
+       只按号对账会把"改好也签干净了"永久读成"还没改"，于是开出一条永远收不了口的义务。
+       载体不同不算（那是另一条路径的签）；稿此刻的正文不是那一条签的正文也不算
+       （读不到稿就按①那一档判，不猜）。
     """
     from . import verifications as VR
     from . import vsigns as VSP
@@ -226,6 +276,32 @@ def resubmit_cleared(*, root: str | Path, label: str, proof_sha: str) -> dict[st
                    why=(f"{label} 在那次打回之后又有一次干净的「成立」"
                         f"（{row.get('verification_id')}，{row.get('at')}）⇒ 义务已清"))
         return out
+    # ---- ② 同一份稿的后续版本（2026-12-13）--------------------------------
+    carrier = _carrier_of_sha(rows, sha)
+    if carrier:
+        now_sha = _manuscript_body_sha(root, carrier)
+        for i in range(len(rows) - 1, max(last_fault, -1), -1):
+            row = rows[i]
+            if i < len(void) and void[i]:
+                continue
+            if VR.read_verdict(row) != "成立":
+                continue
+            if VSP.verdict_axis(row):
+                continue
+            if str(row.get("manuscript") or "").strip().replace("\\", "/") != carrier:
+                continue
+            later = str(row.get("proof_sha256") or "").strip().lower()
+            if not later or later == sha.strip().lower():
+                continue
+            if not now_sha or now_sha != later:
+                continue
+            out.update(cleared=True, later_at=str(row.get("at") or ""),
+                       later_verification_id=str(row.get("verification_id") or ""),
+                       why=(f"{label} 的那份稿 `{carrier}` 之后又签了一版干净的「成立」"
+                            f"（{row.get('verification_id')}，{row.get('at')}；"
+                            f"sha {later[:12]}…，就是稿此刻的正文）⇒ 义务已清"
+                            "（改稿换 sha 也算）"))
+            return out
     out["why"] = "这一次打回之后还没有更新的干净「成立」⇒ 义务还在"
     return out
 
@@ -1015,6 +1091,62 @@ def _manuscript_of_body_sha(*, root: str | Path, proof_sha: str) -> dict[str, An
     return out
 
 
+def _registration_route_by_proposition(*, store: Any, root: str | Path, rel: str,
+                                      proof_sha: str, no: int,
+                                      by_id: Mapping[str, Any], claim: Mapping[str, Any],
+                                      retired_row: str) -> dict[str, Any] | None:
+    """同号那一行不能当收口对象时，按稿上 `## 命题` 的逐字正文把收口对象指对。
+
+    ## 现场（真机 `projects/my-research-4`，2026-12-13，只读取证）
+
+    10 条 `b-register@<稿号>@<sha>`：义务键里那个号是稿号，同号的 statements 行
+    恰是一条无关的 concept（`000003` 等）。这份稿又从来没被登记进任何一行的
+    `manuscripts`（V 签是内联审出来的），于是按号、按稿两条路都指向"没有那一行"。
+    而稿上的 `## 命题` 与在册另一行逐字相同（`000003` ⇒ `000067`）。
+
+    ## 触发面刻意收窄
+
+    只在"同号那一行不能当收口对象"这一档（`_same_number_row_blocks` 给出理由的那些）
+    才走本路：这是本缺陷的形状，也是"不许放宽"的界 —— 一般的"没在任何一行里"仍按老
+    判据走。本路只把收口对象指对，不登记任何东西、不新建路径：确实没收录的，
+    义务照旧开着并点名那一行；确实收录过的，义务按证据清掉（避免重复登记）。
+
+    判据只认"逐字全等、且唯一"：它回答的是"这一份稿承载的是哪一条命题"，不回答
+    "哪一版正文算数"—— 后者由 `_registered_body_reading` 按现行 / 历史 / 更晚的干净签判。
+
+    返回要并进 `registration_gap` 读数的那几格；不走本路 ⇒ `None`（交回老判据）。
+    """
+    if not (not claim.get("found") and not retired_row and rel and by_id.get("found")):
+        return None
+    if not _same_number_row_blocks(by_id.get("row") or {}, rel, int(no)):
+        return None
+    carrier = _carrier_by_proposition(store=store, root=root, rel=rel)
+    if not carrier.get("checked"):
+        return {"checked": False,
+                "reason": str(carrier.get("why") or "按正文认行没查成")}
+    if not carrier.get("found"):
+        return None
+    row = dict(carrier.get("row") or {})
+    body = _registered_body_reading(store=store, root=root, row=row,
+                                    proof_sha=proof_sha, proof_no=int(no))
+    return {"checked": True, "matched_by": "proposition_text",
+            "resolved_statement_id": str(carrier.get("sid") or ""),
+            "status": str(row.get("status") or ""),
+            "body": _proof_body_present(row, int(no)),
+            "reviewed": _proof_reviewed(row, int(no)),
+            "gap": not bool(body.get("registered")),
+            "reason": f"{carrier.get('why')}；{body.get('why')}"}
+
+
+def _unregistered_reading(out: dict[str, Any], rel: str) -> dict[str, Any]:
+    """按 sha 认出的稿不在任何一行、同号行也不能用时的那一句读数（供 `registration_gap`）。"""
+    out.update(matched_by="manuscript", resolved_statement_id="",
+               reason=(f"按正文 sha 认出的稿 {rel} 还没有登记进任何命题"
+                       "（签在册上、册里没有这一行）⇒ 先要 B 把它登记进册；"
+                       "同号的命题行与这份稿无关，不拿来判"))
+    return out
+
+
 def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                      manuscript: str = "", root: str | Path = "") -> dict[str, Any]:
     """这一份签过的正文入库了没有（收口判据的唯一实现；纯读、不写任何东西）。
@@ -1134,6 +1266,12 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
         matched = ""
     unregistered = bool(
         not claim.get("found") and out.get("claim_source") == CLAIM_BY_SHA and rel)
+    routed = _registration_route_by_proposition(
+        store=store, root=root, rel=rel, proof_sha=proof_sha, no=int(no),
+        by_id=by_id, claim=claim, retired_row=retired_row)
+    if routed is not None:
+        out.update(routed)
+        return out
     if claim.get("found") and not retired_row:
         claimed = str(claim.get("stmt_id") or "")
         # 只有"只给了一个裸号"时才存在二义：号既可能是命题号、也可能是稿号。给了稿路径
@@ -1203,11 +1341,7 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
             store=store, out=out, claim=claim, retired_row=retired_row, rel=rel,
             no=int(no), proof_sha=str(proof_sha or ""))
     if unregistered:
-        out.update(matched_by="manuscript", resolved_statement_id="",
-                   reason=(f"按正文 sha 认出的稿 {rel} 还没有登记进任何命题"
-                           "（签在册上、册里没有这一行）⇒ 先要 B 把它登记进册；"
-                           "同号的命题行与这份稿无关，不拿来判"))
-        return out
+        return _unregistered_reading(out, rel)
     out["reason"] = (f"{resolved}#p{no} 还没入库（{out['reviewed_why']}）"
                      f"⇒ 这一份稿的签没有任何人登记过")
     return out
@@ -1293,6 +1427,156 @@ def _same_number_row_blocks(row: Mapping[str, Any], rel: str, no: int) -> str:
             return (f"同号的这一行的第 {no} 份证明登记的是另一份稿（{other}）"
                     " ⇒ 它不是这一份稿的落点")
     return ""
+
+
+def _norm_prop(text: Any) -> str:
+    """命题正文的比较键：只归并空白（不做任何"相似"放宽）。"""
+    return " ".join(str(text or "").split())
+
+
+def _carrier_by_proposition(*, store: Any, root: str | Path, rel: str) -> dict[str, Any]:
+    """按稿上 `## 命题` 的逐字正文认它在册的那一行（精确全等，唯一才算）。
+
+    ## 为什么需要这一路
+
+    义务键里的号是稿号（未在册那一条签路从稿名读号），而同号的 statements 行可能是
+    一条无关的概念（真机 `000003` 是 concept、命题正文在 `000067`）。只按号对，
+    `registration_gap` 会一路读到"签而无行"；而按稿路径对也不够 —— 这份稿从来没有
+    被登记进任何一行的 `manuscripts`（V 签是内联审出来的，载体绑定缺失）。
+
+    稿上 `## 命题` 那一节是作者写下的那条命题本身，且在册行的 `statement_text`
+    也是逐字保留的。两者全等 ⇒ 这是同一条命题，不是"相似"。判据因此只做两件事：
+    去空白后全等；命中多于一行就不猜（返回 `found=False` 并写明"对得上 N 行"）。
+
+    返回 `{checked, found, sid, row, why}`：`checked=False` 只在 `statements` 读不出时
+    出现（那是"没查成"）；稿本身读不出来只算"这一路认不出"（`found=False`，交回老判据）。
+    """
+    out: dict[str, Any] = {"checked": True, "found": False, "sid": "", "row": {},
+                           "why": ""}
+    want_rel = str(rel or "").strip().replace("\\", "/")
+    if not want_rel:
+        out.update(checked=False, why="没有稿路径 ⇒ 按正文认不了行（不是「没有那一行」）")
+        return out
+    try:
+        text = (Path(str(root)) / want_rel).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        # 稿读不出来不是"没有那一行"：这一路认不出，交给下面按号 / 按稿的老判据。
+        out.update(why=f"稿 `{want_rel}` 读不出来（{type(exc).__name__}: {exc}）"
+                       " ⇒ 按正文认不了行")
+        return out
+    from . import depsection as _DS
+
+    prop = _DS.statement_body(text)
+    if not str(prop or "").strip():
+        out.update(why=f"稿 `{want_rel}` 里没有 `## 命题` 的正文 ⇒ 认不出它在册哪一行")
+        return out
+    rows, problem, error = SL.rows_of(store)
+    if problem:
+        out.update(checked=False,
+                   why=(f"`statements` 读不出来（{error.get('type') or '?'}: "
+                        f"{error.get('message') or problem}）⇒ 这一格没查成"))
+        return out
+    want = _norm_prop(prop)
+    # 候选只收"能承载证明正文的活行"：概念 / 定义行不是命题（同号撞上它们时，
+    # 正文相同也承载不了）；已终态的行有各自的处置（`_terminal_owner_row_reading` /
+    # 放弃那一档），不从这里绕过去。
+    _skip_kinds = set(_S.STATEMENT_NON_PROPOSITION_KINDS)
+    _skip_status = set(_RETIRED_CARRIER_STATUSES + _MERGED_CARRIER_STATUSES
+                       + ("abandoned",))
+    hits = [dict(r) for r in rows
+            if _norm_prop(r.get("statement_text")) == want
+            and str(r.get("kind") or "") not in _skip_kinds
+            and str(r.get("status") or "") not in _skip_status]
+    if len(hits) > 1:
+        narrowed = [r for r in hits
+                    if _norm_prop(r.get("statement_full")) == want]
+        hits = narrowed or hits
+    if not hits:
+        out.update(why=(f"稿 `{want_rel}` 的 `## 命题` 与在册任何一行的 `statement_text` "
+                        "都不逐字相同 ⇒ 还没有那一行（要 B 登记）"))
+        return out
+    if len(hits) > 1:
+        out.update(why=(f"稿 `{want_rel}` 的 `## 命题` 同时对得上 {len(hits)} 行"
+                        f"（{'、'.join(str(r.get('stmt_id')) for r in hits[:5])}）"
+                        " ⇒ 认不出唯一的收口对象（不猜）"))
+        return out
+    row = hits[0]
+    out.update(found=True, sid=str(row.get("stmt_id") or ""), row=row,
+               why=f"稿 `{want_rel}` 的 `## 命题` 与命题 {row.get('stmt_id')} 逐字相同")
+    return out
+
+
+def _clean_sign_of_body(*, root: str | Path, sid: str, sha: str) -> str:
+    """这一版正文在这个命题的台账里有没有一条干净的「成立」行（返回编号，认不出 ⇒ 空串）。
+
+    "干净"只用既有两把尺：`verifications.read_verdict == "成立"` 与
+    `vsigns.verdict_axis` 为空。不按证明号收窄：稿上的这一版常常没有号（V 不写那一格），
+    而这一格问的是"这一版正文被签过没有"。
+    """
+    from . import verifications as _VR
+    from . import vsigns as _VSP
+
+    want = str(sha or "").strip().lower()
+    if not want:
+        return ""
+    rows, problems = _ledger_rows(root=root, statement_id=str(sid or ""))
+    if problems:
+        return ""
+    for row in rows:
+        if str(row.get("proof_sha256") or "").strip().lower() != want:
+            continue
+        if _VR.read_verdict(row) != "成立" or _VSP.verdict_axis(row):
+            continue
+        return str(row.get("verification_id") or "")
+    return ""
+
+
+def _registered_body_reading(*, store: Any, root: str | Path,
+                             row: Mapping[str, Any], proof_sha: str,
+                             proof_no: int) -> dict[str, Any]:
+    """这一份被签正文，在"命题正文对上的那一行"里算不算已经收录（三态之外的二值 + 理由）。
+
+    - 现行正文就是它 / 历史正文里有它 ⇒ `registered=True`（那一行收下过这一份正文）；
+    - 现行正文不是它，但那一行有正文、reviewed，且现行正文另有一条干净的「成立」⇒
+      `registered=True`：稿上的这一份是更早的草稿，命题已经有更新的、签过的正文；
+      再登记一份只会多一条重复路径。
+    - 其余 ⇒ `registered=False`，并写清"缺哪一环"。
+    """
+    from . import proofregistry as _PR
+
+    out: dict[str, Any] = {"registered": False, "where": "", "why": ""}
+    body_now = _PR.proof_sha(str(row.get("proof_text") or ""))
+    hist: list[str] = []
+    for one in (row.get("proof_history") or ()):
+        if isinstance(one, Mapping):
+            hist.append(_PR.proof_sha(str(one.get("text") or "")))
+    want = str(proof_sha or "").strip().lower()
+    if want and want == body_now:
+        out.update(registered=True, where="current",
+                   why=(f"这一份被签正文（sha {want[:12]}…）就是命题 {row.get('stmt_id')} "
+                        "的现行正文 ⇒ 已收录"))
+        return out
+    if want and want in hist:
+        out.update(registered=True, where="history",
+                   why=(f"这一份被签正文（sha {want[:12]}…）在命题 {row.get('stmt_id')} 的"
+                        f"历史正文里（后一版是 sha {body_now[:12] or '（空）'}…）⇒ 收过，"
+                        "再登记只会多一条重复路径"))
+        return out
+    if body_now and _proof_body_present(row, proof_no) and _proof_reviewed(row, proof_no):
+        vid = _clean_sign_of_body(root=root, sid=str(row.get("stmt_id") or ""),
+                                  sha=body_now)
+        if vid:
+            out.update(registered=True, where="later_version",
+                       why=(f"命题 {row.get('stmt_id')} 已有的现行正文（sha {body_now[:12]}…）"
+                            f"另有一条干净的「成立」（{vid}）；稿上的这一份（sha {want[:12]}…）"
+                            "是更早的草稿 ⇒ 不另开路径（登记它只会重复）"))
+            return out
+    out["why"] = (f"命题 {row.get('stmt_id')} 在册，但这一份被签正文（sha "
+                  f"{want[:12] or '（空）'}…）不在那一行（现行 / 历史都没有）；"
+                  f"现行正文{('有' if body_now else '没有')}、"
+                  f"{('reviewed' if _proof_reviewed(row, proof_no) else '未 reviewed')}"
+                  " ⇒ 要 B 把这一份正文登记进这一行")
+    return out
 
 
 def _terminal_owner_row_reading(*, store: Any, out: dict[str, Any],
@@ -4244,6 +4528,18 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
 #: 修复义务板项的幂等键前缀（第六族）。与 `v-resubmit@` / `b-register@` 分开。
 FIX_PREFIX = "fix-defect@"
 
+#: 被无证据收口之后清扫重开的那一族：`fix-reopen@<命题号>@<sha>@<被收口的那条 t-…>`。
+#:
+#: 为什么要另一族键（2026-12-13）：板项的生命周期会在任务收尾时按"模型说做完了"把项
+#: 收口成 `completed`，而修复义务的收口条件只有两个可复算的证据（干净「成立」/ 命题
+#: 明确放弃）。若同键的项已经 done、而证据说还没清，`ensure_fix_defect` 原来只回
+#: `closed` ⇒ 清扫永远不再开，收工门那一格成永久 blocker（"门知道、系统不做"）。
+#: 新键里带"被收口的那一条"：每条被无证据收口的项最多重开一次，幂等。
+FIX_REOPEN_PREFIX = "fix-reopen@"
+
+#: 这一族认的两族键（读侧只认一个谓词 `is_fix_key`，不在各处抄 `startswith`）。
+FIX_FAMILY_PREFIXES: tuple[str, ...] = (FIX_PREFIX, FIX_REOPEN_PREFIX)
+
 #: 叫醒收件角色的召唤行键（与义务键分开，理由与 `REGISTER_WAKE_PREFIX` 相同：
 #: 板项行与召唤行共用一张 `tasks` 表，键若相同，`_wake_row` 会把"刚开的那条板项"
 #: 当成"已经召唤过" ⇒ 一次都叫不起来（那条键的真身在这个常量里，不另抄字面量）。
@@ -4272,22 +4568,41 @@ def fix_key(label: str, proof_sha: str) -> str:
     return f"{FIX_PREFIX}{sid}@{str(proof_sha or '').strip()}"
 
 
+def is_fix_key(key: Any) -> bool:
+    """这一条键是不是修复义务族（原族或重开族）。读侧只认这一处谓词。"""
+    return str(key or "").startswith(FIX_FAMILY_PREFIXES)
+
+
 def fix_sha_of(key: str) -> str:
-    """从修复义务的键里取回正文 sha（认不出 ⇒ 空串，不猜）。"""
+    """从修复义务的键里取回正文 sha（两族同解；认不出 ⇒ 空串，不猜）。"""
     raw = str(key or "")
-    if not raw.startswith(FIX_PREFIX):
-        return ""
-    rest = raw[len(FIX_PREFIX):]
-    _sid, sep, sha = rest.partition("@")
-    return sha if sep else ""
+    for prefix in FIX_FAMILY_PREFIXES:
+        if not raw.startswith(prefix):
+            continue
+        parts = raw[len(prefix):].split("@")
+        return parts[1] if len(parts) > 1 else ""
+    return ""
 
 
 def fix_sid_of(key: str) -> str:
-    """从修复义务的键里取回命题号（认不出 ⇒ 空串，不猜）。"""
+    """从修复义务的键里取回命题号（两族同解；认不出 ⇒ 空串，不猜）。"""
     raw = str(key or "")
-    if not raw.startswith(FIX_PREFIX):
-        return ""
-    return raw[len(FIX_PREFIX):].partition("@")[0]
+    for prefix in FIX_FAMILY_PREFIXES:
+        if not raw.startswith(prefix):
+            continue
+        return raw[len(prefix):].partition("@")[0]
+    return ""
+
+
+def fix_reopen_key(label: str, proof_sha: str, closed_item: str) -> str:
+    """无证据收口之后重开的那一条的幂等键（每条被收口的项最多一条）。
+
+    `closed_item` 是那条被收口的板项（`t-…`）：同一份正文被收口两次就重开两次，
+    每次各一条 —— 那正是"每次无证据收口都该有人再看一眼"的意思，不会互相吃掉。
+    """
+    sid = str(label or "").split("#", 1)[0]
+    return (f"{FIX_REOPEN_PREFIX}{sid}@{str(proof_sha or '').strip()}"
+            f"@{str(closed_item or '').strip()}")
 
 
 def fix_wake_key(label: str, proof_sha: str) -> str:
@@ -4334,7 +4649,7 @@ def _fix_items(conductor: Any) -> list[dict[str, Any]]:
     except Exception:  # noqa: BLE001 —— 读不成不是"没有义务"
         return []
     return [r for r in rows
-            if str(r.get("input_key") or "").startswith(FIX_PREFIX)
+            if is_fix_key(r.get("input_key"))
             and str(r.get("item_state") or "") != "done"]
 
 
@@ -4475,6 +4790,21 @@ def _wake_for_role(*, store: Any, conductor: Any, role: str, key: str,
     return out
 
 
+def _fix_reopen_body(*, label: str, detail: Mapping[str, Any], role: str,
+                     role_why: str, closed_item: str) -> tuple[str, str]:
+    """无证据收口之后重开的那一条：摘要点名"重开"，正文保留四样证据并说明为什么重开。"""
+    from .agent_loop import BOARD_DETAIL_CHARS
+
+    summary, body = _fix_body(label=label, detail=detail, role=role,
+                              role_why=role_why)
+    note = ("\n这是重开：上一条义务 "
+            f"{str(closed_item or '（编号没读到）')} 被收口了，而盘上的证据仍说这一份"
+            "没修完（没有更新的干净「成立」，命题也没被明确放弃）⇒ 不许让它以 "
+            "completed 静默消失。")
+    return (f"重开{summary}",
+            (body + note)[:int(BOARD_DETAIL_CHARS)])
+
+
 def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
                       verification_id: str, detail: Mapping[str, Any],
                       at: str = "") -> dict[str, Any]:
@@ -4483,6 +4813,15 @@ def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
     返回 `{"checked","state","key","item_id","role","owner","wake","reason",
     "problems"}`，`state ∈ {opened, existing, closed, cleared, skipped, error}`
     （与 `ensure_resubmit` 同一套词；`closed` = 板上那条已经 done）。
+
+    ## 无证据收口 = 重开（2026-12-13，R5）
+
+    `done` 只有一种情况能算真的收口：`resubmit_cleared` 说这份正文已有更新的干净
+    「成立」（或命题被明确放弃，那一档在更上面就返回了）。板项的通用生命周期会在
+    任务收尾时按"模型说做完了"把它标 `completed`，那不是证据。所以同键的项是 `done`
+    而证据说没清时，这一条不能回 `closed` 了事：它开一条 `fix-reopen@…@<被收口的那条>`
+    的新项（同一份正文被收口两次就重开两次，每次一条），让"门知道、系统不做"那一形态
+    没有落点。
 
     三态纪律：
     - 台账读不成 ⇒ `skipped` + 理由（不拿"读不出来"当"还没改"去开一条待办）；
@@ -4530,21 +4869,58 @@ def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
                            store=store, root=root, sid=sid, sha=sha,
                            manuscript=str(detail.get("manuscript") or ""))
     out["role"] = str(role_got.get("role") or "")
+    reopened_from = ""
     row = _fix_item_by_key(conductor, key)
     if row:
         state = str(row.get("item_state") or "")
-        out.update(checked=True, item_id=str(row.get("task_id") or ""),
-                   owner=str(row.get("parent_task_id") or ""),
-                   state=("closed" if state == "done" else "existing"),
-                   reason=(f"同键的板项已存在（{row.get('task_id')}，item_state={state}）"
-                           "⇒ 不重开"))
-        return out
+        if state != "done":
+            out.update(checked=True, item_id=str(row.get("task_id") or ""),
+                       owner=str(row.get("parent_task_id") or ""),
+                       state="existing",
+                       reason=(f"同键的板项已存在（{row.get('task_id')}，item_state={state}）"
+                               "⇒ 不重开"))
+            return out
+        # done 而证据说没清 ⇒ 这是"无证据收口"：重开一条，不把 done 当"已修完"。
+        # 顺着重开链往下走：上一条重开项若也被无证据收口，就为重开项再开一条
+        # （键里带着"被收口的那条"，所以每条最多一个后继、幂等）。上限 8 只为挡住
+        # 盘上被手工造出来的环，不是业务上限。
+        reopened_from = str(row.get("task_id") or "")
+        probe = row
+        for _ in range(8):
+            nxt = _fix_item_by_key(
+                conductor, fix_reopen_key(label, sha, str(probe.get("task_id") or "")))
+            if not nxt:
+                break
+            if str(nxt.get("item_state") or "") != "done":
+                out.update(checked=True,
+                           item_id=str(nxt.get("task_id") or ""),
+                           owner=str(nxt.get("parent_task_id") or ""),
+                           state="existing",
+                           reason=(f"{probe.get('task_id')} 已收口，而重开项 "
+                                   f"{nxt.get('task_id')} 已在板上"
+                                   f"（item_state={nxt.get('item_state')}）；"
+                                   "盘上证据仍说这一份没修完"))
+                return out
+            reopened_from = str(nxt.get("task_id") or "")
+            probe = nxt
     if conductor is None:
         out.update(state="skipped",
                    reason="这一趟没有 conductor ⇒ 板项开不了（不拿意图当交付）")
         return out
-    summary, body = _fix_body(label=label, detail=detail, role=out["role"],
-                              role_why=str(role_got.get("why") or ""))
+    if reopened_from:
+        open_key = fix_reopen_key(label, sha, reopened_from)
+        wake_key = f"{fix_wake_key(label, sha)}#{reopened_from}"
+        called_by = "obligations.sweep"
+        summary, body = _fix_reopen_body(
+            label=label, detail=detail, role=out["role"],
+            role_why=str(role_got.get("why") or ""), closed_item=reopened_from)
+    else:
+        open_key = key
+        wake_key = fix_wake_key(label, sha)
+        called_by = "V"
+        summary, body = _fix_body(label=label, detail=detail, role=out["role"],
+                                  role_why=str(role_got.get("why") or ""))
+    out["key"] = open_key
     live, _why = _role_rows(store, out["role"])
     parent = ""
     for one in live:
@@ -4555,8 +4931,8 @@ def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
     try:
         item_id = conductor.open_item(
             kind="notice", role=out["role"], expects="work", action="notice",
-            summary=summary, called_by="V", parent_task_id=(parent or None),
-            depth=item_depth, input_key=key)
+            summary=summary, called_by=called_by, parent_task_id=(parent or None),
+            depth=item_depth, input_key=open_key)
         conductor.set_item_detail(item_id, body)
     except Exception as exc:  # noqa: BLE001 —— 一条开不成不许带走这一签
         out.update(state="error",
@@ -4565,11 +4941,14 @@ def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
         return out
     out.update(checked=True, state="opened", item_id=item_id, owner=parent)
     out["wake"] = _wake_for_role(store=store, conductor=conductor, role=out["role"],
-                                 key=fix_wake_key(label, sha), text=body,
+                                 key=wake_key, text=body,
                                  item_id=item_id,
                                  at=str(at or detail.get("at") or ""))
-    out["reason"] = (f"新开修复义务 {item_id}（要 {out['role']} 改；"
-                     f"{role_got.get('why')}；叫醒：{out['wake'].get('state') or '没有读数'}）")
+    out["reason"] = (("重开" if reopened_from else "新开")
+                     + f"修复义务 {item_id}（要 {out['role']} 改；"
+                     + (f"上一条 {reopened_from} 无证据收口；" if reopened_from else "")
+                     + f"{role_got.get('why')}；叫醒："
+                     + f"{out['wake'].get('state') or '没有读数'}）")
     return out
 
 
@@ -4746,10 +5125,10 @@ def sweep_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
         if state in ("opened", "existing", "cleared", "closed", "skipped"):
             out[{"opened": "opened", "existing": "existing", "cleared": "cleared",
                  "closed": "cleared", "skipped": "skipped"}[state]].append(
-                {"key": key, "item_id": str(got.get("item_id") or ""),
+                {"key": str(got.get("key") or key), "item_id": str(got.get("item_id") or ""),
                  "state": state, "why": str(got.get("reason") or "")})
         else:
-            out["skipped"].append({"key": key, "state": state,
+            out["skipped"].append({"key": str(got.get("key") or key), "state": state,
                                    "why": str(got.get("reason") or "")})
     # ---- 来源 2：继承进来的签带着「已知缺陷」---------------------------------
     #
@@ -4781,7 +5160,8 @@ def sweep_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
         state = str(got.get("state") or "")
         bucket = {"opened": "opened", "existing": "existing", "cleared": "cleared",
                   "closed": "cleared", "skipped": "skipped"}.get(state, "skipped")
-        out[bucket].append({"key": key, "item_id": str(got.get("item_id") or ""),
+        out[bucket].append({"key": str(got.get("key") or key),
+                            "item_id": str(got.get("item_id") or ""),
                             "state": state, "why": str(got.get("reason") or ""),
                             "via": "known_defect"})
     # 收口：已修好的（干净「成立」）由 `settle_fix_defect` 一族的判据收；
@@ -4836,56 +5216,104 @@ def reconcile_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
     return out
 
 
+def _board_items_for_reading(store: Any) -> tuple[list[dict[str, Any]], bool, str, str]:
+    """这一格要读的板项：有主控走它，没有主控就读 `tasks` 表（只读，不建主控）。
+
+    返回 `(items, checked, source, why)`。为什么没有主控也要读：`agentflow closing`
+    是运行外那一路（没有在飞的 conductor），而板项就是 `tasks` 里 `kind` 非空的行
+    —— 读它不需要主控。改前这一路看不见板 ⇒ 把"板上明明有一条已收口的义务"读成
+    "连义务都没开出来"（真机 `my-research-4` 的 `fix-defect@000204@1f98e…` 就是这样），
+    读数于是指向"去补开"，而不是"去重开/去修"。
+    """
+    conductor = _conductor(store)
+    if conductor is not None:
+        try:
+            return ([dict(r) for r in conductor._board_rows()], True, "conductor", "")
+        except Exception as exc:  # noqa: BLE001 —— 读不成不是"板上没事"
+            return ([], False, "conductor",
+                    f"板项读不出来（{type(exc).__name__}: {exc}）")
+    if store is None:
+        return [], False, "none", "没有 store ⇒ 板项读不出来（不是「板上没事」）"
+    try:
+        rows = [dict(r) for r in store.rows("tasks") if str(r.get("kind") or "")]
+    except Exception as exc:  # noqa: BLE001
+        return ([], False, "tasks",
+                f"`tasks` 读不出来（{type(exc).__name__}: {exc}）")
+    return rows, True, "tasks", ""
+
+
 def fix_reading(*, store: Any, root: str | Path) -> dict[str, Any]:
     """交付门那一格读的「待修」：`{checked, board_checked, state, open, unopened, fixed, why}`。
 
     - `open`：板上开着、盘上还没清的修复义务（每条带 `key` / 义务号 / 要谁改 / 步号 /
-      证据指针）；
+      证据指针）。含"无证据收口"那一档：板项 `item_state=done` 而
+      `resubmit_cleared` 说没清 ⇒ 它不是"已修完"，恰恰是要重开的那一条
+      （`closed_without_evidence=True`，`why` 写明"上一条没有证据就收口了"）；
     - `unopened`：盘上明明有站得住的 fault（或继承来的已知缺陷），却没有对应的义务
-      —— 那是自愈回路漏了一环，必须看得见（不许折成"没有待修"）；
-    - `fixed`：已经清掉/放弃了的（读数，不拦）；
+      —— 那是自愈回路漏了一环，必须看得见（不许折成"没有待修"）；每条带 `role` 与
+      `next_action`（该调谁去补开：`obligations.sweep_fixes` / `selfheal` 的 S3）；
+    - `fixed`：已经凭证据清掉/放弃了的（读数，不拦）；
     - `state`：`blocked_pending_fix`（还有没修完的）/ `pass` / `unknown`（读不成，
       或半格看不见且没有别的证据）。
-    - `board_checked`：板项那一半查没查成（没有主控 ⇒ `False`）。它与 `checked` 分开：
-      没有主控时台账那一半照样能回答"有没有缺陷没开义务"（`unopened`），只有"还开着
-      哪几条"看不见 —— 所以不能因为板读不到就把整格折成 unknown。
+    - `board_checked`：板项那一半查没查成。它与 `checked` 分开：没有主控时从 `tasks`
+      表读（`board_source="tasks"`），仍读得出"还开着哪几条"；只有连 `tasks` 都读不出来
+      才是没查成。
 
     三态：台账读不成 ⇒ `checked=False, state="unknown"` —— 不许把"没查成"读成"没有待修"。
     """
     out: dict[str, Any] = {"checked": True, "state": "unknown", "open": [],
                            "unopened": [], "fixed": [], "board_checked": True,
-                           "why": ""}
+                           "board_source": "", "why": ""}
     keys: set[str] = set()
-    conductor = _conductor(store)
-    if conductor is None:
-        # 板项那一半看不见：`checked` 仍为真（台账那一半马上要读），`board_checked` 假。
-        out["board_checked"] = False
-        items: list[dict[str, Any]] = []
-    else:
-        try:
-            items = [dict(r) for r in conductor._board_rows()]
-        except Exception as exc:  # noqa: BLE001
-            out.update(checked=False, board_checked=False,
-                       why=f"板项读不出来（{type(exc).__name__}: {exc}）")
-            items = []
+    items, board_checked, board_source, board_why = _board_items_for_reading(store)
+    out["board_checked"] = board_checked
+    out["board_source"] = board_source
+    if board_why and not board_checked:
+        out.update(checked=False, why=board_why)
+    # 同一份正文可能同时有一条"被收口"的旧项和一条重开项：只要还有一条活项，
+    # 旧项就不再是"要重开的那一条"（它已经被重开了）。
+    live_groups: set[tuple[str, str]] = set()
+    for item in items:
+        _k = str(item.get("input_key") or "")
+        if not is_fix_key(_k) or str(item.get("item_state") or "") == "done":
+            continue
+        live_groups.add((fix_sid_of(_k), fix_sha_of(_k)))
     for item in items:
         key = str(item.get("input_key") or "")
-        if not key.startswith(FIX_PREFIX):
+        if not is_fix_key(key):
             continue
         sid, sha = fix_sid_of(key), fix_sha_of(key)
         if not sid or not sha:
             continue
         keys.add(key)
+        # 两族键指向同一条缺陷：重开项也算"这一条已经有义务"（否则同一条会同时
+        # 出现在 open 与 unopened 里，读数自相矛盾）。
+        keys.add(fix_key(f"{sid}#p1", sha))
         cleared = resubmit_cleared(root=root, label=f"{sid}#p1", proof_sha=sha)
         one = {"key": key, "item_id": str(item.get("task_id") or ""),
                "role": str(item.get("role") or ""),
                "owner": str(item.get("parent_task_id") or ""),
                "item_state": str(item.get("item_state") or ""),
-               "sid": sid, "sha": sha,
+               "sid": sid, "sha": sha, "closed_without_evidence": False,
                "why": str(cleared.get("why") or "")}
         if str(item.get("item_state") or "") == "done":
-            out["fixed"].append(one)
-        elif cleared.get("cleared"):
+            if cleared.get("checked") and cleared.get("cleared"):
+                out["fixed"].append(one)
+            elif (sid, sha) in live_groups:
+                one["why"] = ("这一条已经被重开（同一份正文另有活项）⇒ 旧项只是历史读数"
+                              f"；{one['why'] or '（没有读数）'}")
+                out["fixed"].append(one)
+            else:
+                # done 不是证据：证据说没清（或判不了）⇒ 当作要重开的那一条。
+                one["closed_without_evidence"] = True
+                one["why"] = (
+                    f"上一条义务（{one['item_id']}）以 "
+                    f"{str(item.get('item_close') or 'completed')} 收口，而盘上的证据"
+                    f"{'说这一份还没修完' if cleared.get('checked') else '判不了清没清'}"
+                    f"：{one['why'] or '（没有读数）'}"
+                    " ⇒ 这一条要由清扫重开（`fix-reopen@`），不能当已修完")
+                out["open"].append(one)
+        elif cleared.get("checked") and cleared.get("cleared"):
             out["fixed"].append(one)
         else:
             out["open"].append(one)
@@ -4904,13 +5332,11 @@ def fix_reading(*, store: Any, root: str | Path) -> dict[str, Any]:
             out["fixed"].append({"key": key, "state": "cleared",
                                  "why": str(cleared.get("why") or "")})
             continue
-        out["unopened"].append({"key": key, "sha": one["sha"], "sid": one["sid"],
-                                "verification_id": one["vid"],
-                                "defect_step": one["defect_step"],
-                                "manuscript": one["manuscript"],
-                                "fault_kind": one["fault_kind"],
-                                "why": ("盘上有站得住的 fault，却没有开过修复义务"
-                                        "（漏开：`obligations.sweep_fixes` 会补开）")})
+        out["unopened"].append(_unopened_fix_entry(
+            one, key=key,
+            why=("盘上有站得住的 fault，却没有开过修复义务"
+                 "（漏开：`obligations.sweep_fixes` 会补开）"),
+            store=store, root=root))
     for one in _known_defect_signs(root):
         key = fix_key(one["label"], one["sha"])
         if key in keys:
@@ -4920,32 +5346,53 @@ def fix_reading(*, store: Any, root: str | Path) -> dict[str, Any]:
             out["fixed"].append({"key": key, "state": "cleared",
                                  "why": str(cleared.get("why") or "")})
             continue
-        out["unopened"].append({"key": key, "sha": one["sha"], "sid": one["sid"],
-                                "verification_id": one["vid"],
-                                "defect_step": one["defect_step"],
-                                "manuscript": one["manuscript"],
-                                "fault_kind": one["fault_kind"],
-                                "why": ("继承进来的签带着已知缺陷（源盘已判 fault 并撤回），"
-                                        "目标里没有对应的修复义务（`sweep_fixes` 会补开）")})
+        out["unopened"].append(_unopened_fix_entry(
+            one, key=key,
+            why=("继承进来的签带着已知缺陷（源盘已判 fault 并撤回），"
+                 "目标里没有对应的修复义务（`sweep_fixes` 会补开）"),
+            store=store, root=root))
     if out["open"] or out["unopened"]:
         out["state"] = "blocked_pending_fix"
+        _reopen = [one for one in out["open"] if one.get("closed_without_evidence")]
         out["why"] = (f"还有 {len(out['open'])} 条修复义务没修完"
+                      + (f"（其中 {len(_reopen)} 条是被无证据收口的，清扫会以 "
+                         f"`fix-reopen@` 重开）" if _reopen else "")
                       + (f"；{len(out['unopened'])} 条缺陷没有对应的义务（回路漏了一环）"
                          if out["unopened"] else "")
-                      + ("" if out["board_checked"]
-                         else "；板项那一半没读到（没有主控）"))
+                      + ("" if out["board_checked"] else "；板项那一半没读到"))
     elif not out.get("checked"):
         out["state"] = "unknown"
     elif not out["board_checked"]:
         # 板读不到、台账上也没有未清的缺陷 ⇒ 只差"还开着哪几条"这一半：
         # 那是没查成，不是"没有待修"（三态不折平）。
         out["state"] = "unknown"
-        out["why"] = ("没有 conductor ⇒ 板上还开着哪几条修复义务读不到"
+        out["why"] = ("板项那一半没查到 ⇒ 板上还开着哪几条修复义务读不到"
                       f"（台账那一半读到了：已清 {len(out['fixed'])} 条）")
     else:
         out["state"] = "pass"
         out["why"] = (f"没有没修完的缺陷（已清 {len(out['fixed'])} 条）")
     return out
+
+
+def _unopened_fix_entry(one: Mapping[str, Any], *, key: str, why: str,
+                        store: Any, root: str | Path) -> dict[str, Any]:
+    """一条"有 fault 无义务"的读数：点名要谁去补开、用哪一个入口、哪一条键。"""
+    role_got = fix_role_of(fault_kind=str(one.get("fault_kind") or ""),
+                           store=store, root=root, sid=str(one.get("sid") or ""),
+                           sha=str(one.get("sha") or ""),
+                           manuscript=str(one.get("manuscript") or ""))
+    role = str(role_got.get("role") or "")
+    return {"key": key, "sha": str(one.get("sha") or ""),
+            "sid": str(one.get("sid") or ""),
+            "verification_id": str(one.get("vid") or ""),
+            "defect_step": one.get("defect_step"),
+            "manuscript": str(one.get("manuscript") or ""),
+            "fault_kind": str(one.get("fault_kind") or ""),
+            "role": role,
+            "next_action": (
+                "调 `obligations.sweep_fixes`（开局清扫 / `selfheal` 的 S3）补开这一条"
+                f"（键 `{key}`）；开出来之后由 {role or '能改的人'} 按义务正文改稿、重签"),
+            "why": why}
 
 
 def _known_defect_signs(root: str | Path) -> list[dict[str, Any]]:

@@ -330,8 +330,9 @@ def _sweep_claims(store: Any, conductor: Any, *, apply: bool,
 
 
 def _fix_item_keys(rows: list[dict[str, Any]]) -> set[str]:
+    """板上属于修复义务族的键（原族 `fix-defect@` 与重开族 `fix-reopen@` 同认）。"""
     return {_text(r.get("input_key")) for r in rows
-            if _is_board(r) and _text(r.get("input_key")).startswith(_OB.FIX_PREFIX)}
+            if _is_board(r) and _OB.is_fix_key(_text(r.get("input_key")))}
 
 
 def _sweep_faults(store: Any, conductor: Any, root: Path, *, apply: bool,
