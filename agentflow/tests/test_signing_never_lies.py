@@ -249,6 +249,10 @@ def _record(*args, **kwargs):
 
 def _pending(*args, **kwargs):
     kwargs.setdefault("secretary_judge", _CLEAN_JUDGE)
+    # 2026-12-13（R1）：写口要求「成立」签必带载体（`manuscript_carrier_required`）。
+    # 这一族量的是 pending 那一路的判据（`signs_bit3` / 拒码），不量载体配对；
+    # 给一份名义上的 F 稿路径（写口只把这一格记进行里，不读那份文件）。
+    kwargs.setdefault("manuscript", "manuscripts/F/f-proof-000001.md")
     return _vr_pending(*args, **kwargs)
 
 
