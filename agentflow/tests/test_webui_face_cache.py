@@ -255,10 +255,10 @@ def test_a_second_read_is_a_hit_and_at_least_three_times_faster(
     assert hit_cpu > 0.0, (
         f"命中侧 {CPU_HITS} 次的 CPU 读数被时钟 tick（本机 15.625 ms）量化成 0 "
         "⇒ 这一条没有可比的 CPU 读数（不能把 0 读成'快'）")
-    # 量化容差：`time.process_time()` 在本机是 **15.625 ms 一格**（1/64 s）。`miss_cpu` 只量
-    # 一次、`hit_cpu` 是 CPU_HITS 次的均值 —— 两边都被同一把尺量化，但**取整方向可能相反**：
+    # 量化容差：process_time() 在本机是 15.625 ms 一格（1/64 s）。miss_cpu 只量一次、
+    # hit_cpu 是 CPU_HITS 次的均值 —— 两边都被同一把尺量化，但取整方向可能相反：
     # 全量 8 分片实测过 `miss 15.6 ms / hit 15.6 ms`（真值约 44 / 15），比值读成 1× 而产品没变。
-    # 这属于"尺子的分辨率"，不是"快得不够"：允许**一格**的量化误差，阈值 3× 与断言意图不变
+    # 这属于"尺子的分辨率"，不是"快得不够"：允许一格的量化误差，阈值 3× 与断言意图不变
     # （真回归仍然抓得住：命中走另一条拼装路径时 hit_cpu 会回到 miss 的量级，远超一格）。
     _TICK = 1.0 / 64.0
     assert hit_cpu * 3 <= miss_cpu + _TICK, (
