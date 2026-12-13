@@ -3562,10 +3562,23 @@ def _verdict_detail(store: Any, root: str, label: str,
               and str(kind.get("kind") or "") in ("procedural", "style"))
     step = sign.get("defect_step")
     manuscript = str(sign.get("manuscript") or sign.get("object_path") or "").strip()
+    findings = sign.get("findings")
+    first = ""
+    if isinstance(findings, list) and findings:
+        one = findings[0]
+        first = str((dict(one) if isinstance(one, Mapping) else {}).get("detail") or "")
     return {"verification_id": str(verification_id or ""),
             "proof_sha256": str(sign.get("proof_sha256") or ""),
             "defect_step": step if isinstance(step, int) else None,
             "requires_rewrite": not report,
+            #: 2026-12-13（修复义务）：错的类别决定"要谁改"（数学 ⇒ F；登记/载体/文本 ⇒ B）。
+            #: 读法只走 `fault_kind_of`（一处判据），这里只是把它带进义务的正文。
+            "fault_kind": str(kind.get("kind") or ""),
+            "at": str(sign.get("at") or ""),
+            "findings": len(findings) if isinstance(findings, list) else 0,
+            "first_finding": first,
+            #: 这一行的真实台账锚点（义务正文里的"证据指针"要能打开）。
+            "ledger": _ledger_ref(root, sid, sign),
             "manuscript": manuscript.replace("\\", "/")}
 
 
@@ -3582,7 +3595,7 @@ def record_verdict(store: Any, row: Mapping[str, Any], *, at: str = "",
     `error`（后几档由 `ensure_resubmit` 的读数原样带出）。
     """
     out: dict[str, Any] = {"checked": False, "state": "", "reason": "",
-                           "problems": [], "resubmit": {}}
+                           "problems": [], "resubmit": {}, "fix": {}}
     if store is None:
         out["reason"] = "没有 store ⇒ 义务没处落（不是「没有义务」）"
         return out
@@ -3602,6 +3615,13 @@ def record_verdict(store: Any, row: Mapping[str, Any], *, at: str = "",
                        "reason": f"重送项收口没跑成（{type(exc).__name__}: {exc}）"}
         out["resubmit"] = settled
         out["problems"].extend(str(x) for x in (settled.get("problems") or []))
+        # 修复义务的收口与重送项同一刻、同一把尺（干净「成立」⇒ 缺陷已修）。
+        try:
+            out["fix"] = settle_fix_defect(store=store, root=root, row=row)
+        except Exception as exc:  # noqa: BLE001 —— 收口失败不许带走这一签
+            out["fix"] = {"checked": False, "closed": [], "reason":
+                          f"修复义务收口没跑成（{type(exc).__name__}: {exc}）"}
+        out["problems"].extend(str(x) for x in (out["fix"].get("problems") or []))
         if settled.get("closed"):
             out.update(checked=bool(settled.get("checked")), state="settled",
                        reason=str(settled.get("reason") or "义务已清"))
@@ -3623,6 +3643,25 @@ def record_verdict(store: Any, row: Mapping[str, Any], *, at: str = "",
         depth=int(who["depth"]), at=str(at or row.get("at") or ""))
     out["resubmit"] = got
     out["problems"].extend(str(x) for x in (got.get("problems") or []))
+    # ---- 修复义务（2026-12-13）：判出「有毛病」⇒ 开一条"谁去改" ----
+    #
+    # 只对站得住的 fault（数学/契约；`fault_stands` 的既有口径）开：
+    # 程序性 / 文风不是对正文的判定，同一份正文可以原样再送，不该派谁去改稿。
+    try:
+        from .sign_rows import fault_stands as _fault_stands
+
+        if _fault_stands(row):
+            out["fix"] = ensure_fix_defect(
+                store=store, root=root, label=label, verification_id=vid,
+                detail=detail, at=str(at or row.get("at") or ""))
+        else:
+            out["fix"] = {"checked": True, "state": "skipped",
+                          "reason": ("程序性 / 文风：这一份正文没有被指出数学缺陷 ⇒ "
+                                     "不开修复义务（待改的是 V 的报告，不是这份正文）")}
+    except Exception as exc:  # noqa: BLE001 —— 义务失败不许带走这一签
+        out["fix"] = {"checked": False, "state": "error",
+                      "reason": f"修复义务没落成（{type(exc).__name__}: {exc}）"}
+    out["problems"].extend(str(x) for x in (out["fix"].get("problems") or []))
     out.update(checked=bool(got.get("checked")), state=str(got.get("state") or ""),
                reason=str(got.get("reason") or ""))
     return out
@@ -4153,6 +4192,16 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                        "existing": [], "closed": [], "cleared": [], "skipped": [],
                        "problems": [],
                        "reason": f"扫盘没跑成（{type(exc).__name__}: {exc}）"}
+    # ⑥ 修复义务（第六件事，2026-12-13）：V 判出「有毛病」⇒ 必须有一条"谁去改"的活。
+    #    先补开（`sweep_fixes`：漏开的不许靠下一次有人想起来），再按盘上的事实收口
+    #    （干净「成立」/ 命题被明确放弃）。这一族与 ① 的重送义务分开：收件人不同
+    #    （数学错 ⇒ F；登记/载体/文本错 ⇒ B），见 `FIX_PREFIX` 那一段。
+    try:
+        out["fix"] = sweep_fixes(store=store, root=root)
+    except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
+        out["fix"] = {"checked": False, "scanned": 0, "opened": [], "existing": [],
+                      "closed": [], "cleared": [], "skipped": [], "problems": [],
+                      "reason": f"扫盘没跑成（{type(exc).__name__}: {exc}）"}
     out["reason"] = (f"打回 {out['receipts']} 条；补开重送项 {len(out['opened'])} 条、"
                      f"认不出送审者 {len(out['left'])} 条；"
                      f"{str(out['resubmit_reconcile'].get('reason') or '')}；"
@@ -4160,5 +4209,707 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                      f"{str(out['registration_reconcile'].get('reason') or '')}；"
                      f"{str(out['d_handoff'].get('reason') or '')}；"
                      f"{str(out['d_handoff_settle'].get('reason') or '')}；"
-                     f"{str(out['tier'].get('reason') or '')}")
+                     f"{str(out['tier'].get('reason') or '')}；"
+                     f"{str(out['fix'].get('reason') or '')}")
     return out
+
+
+# ------------------------------------------------------------------ 修复义务（第六族，2026-12-13）
+#
+# ## 现场（规矩 R1：先取证据）
+#
+# `projects/my-research-4`，2026-12-13T06:13:15：V 判 `manuscripts/B/b-proof-000043.md`
+# 第 9 步有毛病（`defect_step=9`、`fault_kind=math`），落
+# `verifications/000169.jsonl#v-000003`。之后：06:15:06 B 把决定权交给 D；06:49:15 D 判
+# 「范围外一行照旧」；M 只在 06:24 / 07:32 / 07:33 重跑收工门，07:33:07 停机。
+# 缺陷从判出到停机（1 小时 20 分）没有任何一条"谁去改第 9 步"的活。
+#
+# ## 为什么单开一族，不复用 `v-resubmit@`
+#
+# 重送义务回答"改完再送"，它的收件人是「这份稿的产出实例」（谁送审谁重送，
+# `ensure_resubmit` 的 K9 那一段）。而"要谁改"是另一个问题：数学错只有 F 改得了，
+# 登记 / 载体 / 文本错是 B 的活。本例里两者恰好不是同一个人（稿是 B 产的、错在数学），
+# 复用一个键就会把"收件人"这一格丢掉 —— 那正是"缺陷没人被派去修"的病根。
+#
+# ## 键与收口
+#
+# - 幂等键 `fix-defect@<命题号>@<被判 fault 的正文 sha>`：不带收件人后缀、不带步号
+#   （同一份正文重判只刷读数，不另开一条；步号在正文里）；
+# - 收口条件（凭证据，不靠 ack）：同一份证明改好后重新送审拿到干净的「成立」
+#   （`resubmit_cleared` 同一把尺：改稿换 sha 也算），或命题被明确放弃并给理由
+#   （`statement_terminal` / `expired`）。两条都由 `settle_fix_defect` /
+#   `reconcile_fixes` 按盘上事实判，不由收件人自己说"改好了"。
+# - 三态：读不成 ⇒ `checked=False` + 理由（不许折成"没有待修"）。
+
+#: 修复义务板项的幂等键前缀（第六族）。与 `v-resubmit@` / `b-register@` 分开。
+FIX_PREFIX = "fix-defect@"
+
+#: 叫醒收件角色的召唤行键（与义务键分开，理由与 `REGISTER_WAKE_PREFIX` 相同：
+#: 板项行与召唤行共用一张 `tasks` 表，键若相同，`_wake_row` 会把"刚开的那条板项"
+#: 当成"已经召唤过" ⇒ 一次都叫不起来（那条键的真身在这个常量里，不另抄字面量）。
+FIX_WAKE_PREFIX = "fix-awake@"
+
+#: 这一族按「错的类别」派活（业主 2026-12-13 口径：数学错 ⇒ F；登记/载体/文本错 ⇒ B）。
+#: 词表来源只有一处：`v_vocab.FAULT_KINDS`（本表是它的派发表，不是第二份词表）。
+FIX_ROLE_BY_KIND: dict[str, str] = {"math": "F", "contract": "B", "style": "B"}
+
+#: 给读的人看的类别名字（只用于正文，不参与判定）。
+FIX_KIND_LABELS: dict[str, str] = {"math": "数学", "contract": "命题/契约",
+                                   "style": "文本", "procedural": "程序性"}
+
+#: 认不出类别时派给谁：这份稿的产出角色（谁写的谁先看），再退 B。
+FIX_DEFAULT_ROLE = "B"
+
+#: 「修完了」的唯一判据名（写进读数，便于按字面复算）。
+FIX_CLEARED_BY = "clean_resign_or_abandon"
+
+
+def fix_key(label: str, proof_sha: str) -> str:
+    """修复义务的幂等键：`fix-defect@<命题号>@<正文 sha>`（不做别的事）。
+
+    与 `resubmit_key` 同形，但刻意是另一族：两者的收件人、收口理由都不同
+    （见上面那一段）。
+    """
+    sid = str(label or "").split("#", 1)[0]
+    return f"{FIX_PREFIX}{sid}@{str(proof_sha or '').strip()}"
+
+
+def fix_sha_of(key: str) -> str:
+    """从修复义务的键里取回正文 sha（认不出 ⇒ 空串，不猜）。"""
+    raw = str(key or "")
+    if not raw.startswith(FIX_PREFIX):
+        return ""
+    rest = raw[len(FIX_PREFIX):]
+    _sid, sep, sha = rest.partition("@")
+    return sha if sep else ""
+
+
+def fix_sid_of(key: str) -> str:
+    """从修复义务的键里取回命题号（认不出 ⇒ 空串，不猜）。"""
+    raw = str(key or "")
+    if not raw.startswith(FIX_PREFIX):
+        return ""
+    return raw[len(FIX_PREFIX):].partition("@")[0]
+
+
+def fix_wake_key(label: str, proof_sha: str) -> str:
+    """叫醒收件角色的召唤行键：`fix-awake@<命题号>@<sha>`（与义务键分开）。"""
+    sid = str(label or "").split("#", 1)[0]
+    return f"{FIX_WAKE_PREFIX}{sid}@{str(proof_sha or '').strip()}"
+
+
+def fix_role_of(*, fault_kind: str, store: Any = None, root: str | Path = "",
+                sid: str = "", sha: str = "", manuscript: str = "") -> dict[str, Any]:
+    """这一类缺陷该派给谁：`{"role", "known", "why"}`（三态，不折平）。
+
+    - `math` ⇒ F（证明链上的数学错只有写证明的人改得了）；
+    - `contract` / `style` ⇒ B（命题契约 / 登记 / 载体 / 文本是 B 的写面）；
+    - 类别没读到 ⇒ 派给这份稿的产出角色；连产出角色都认不出 ⇒ B（登记/文本的默认责任），
+      并在 `why` 里写清"类别没读到 ⇒ 按默认那一档派"（不是"确定是 B 的活"）。
+    """
+    kind = str(fault_kind or "").strip()
+    if kind in FIX_ROLE_BY_KIND:
+        role = FIX_ROLE_BY_KIND[kind]
+        return {"role": role, "known": True,
+                "why": (f"错的类别是 {kind}（{FIX_KIND_LABELS.get(kind, kind)}）"
+                        f"⇒ 派给 {role}")}
+    producer = {"role": "", "instance": ""}
+    if store is not None and str(sid or "") and str(sha or ""):
+        got = _manuscript_owner(store, root, str(sid), str(sha),
+                               manuscript=str(manuscript or ""))
+        producer = {"role": str(got.get("role") or ""),
+                    "instance": str(got.get("instance") or "")}
+    role = str(producer.get("role") or "") or FIX_DEFAULT_ROLE
+    return {"role": role, "known": False,
+            "why": (f"fault 的类别没读到（fault_kind={kind or '（空）'}）⇒ 不猜："
+                    f"派给这份稿的产出角色 {role}"
+                    + ("" if producer.get("role") else
+                       "（产出角色也认不出 ⇒ 按登记/文本那一档的默认责任）"))}
+
+
+def _fix_items(conductor: Any) -> list[dict[str, Any]]:
+    """这一族在板上还没收口的项（读不成 ⇒ 空列表，由调用方说清）。"""
+    if conductor is None:
+        return []
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001 —— 读不成不是"没有义务"
+        return []
+    return [r for r in rows
+            if str(r.get("input_key") or "").startswith(FIX_PREFIX)
+            and str(r.get("item_state") or "") != "done"]
+
+
+def _fix_item_by_key(conductor: Any, key: str) -> dict[str, Any]:
+    """板上有没有这一条（精确键：认收件人后缀就是另一条义务了）。"""
+    if conductor is None:
+        return {}
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001
+        return {}
+    for row in rows:
+        if str(row.get("input_key") or "") == str(key or ""):
+            return row
+    return {}
+
+
+def _ledger_ref(root: str | Path, sid: str, row: Mapping[str, Any]) -> str:
+    """这一行在盘上的真实锚点（在册 / pending 分开拼，与 `vsigns.ledger_anchor` 同尺）。
+
+    为什么必须拼真路径：撤签与修复义务的正文都要"可反查"——写一个打不开的
+    `verifications/<号>.jsonl#u-…` 等于没有指针（真机 pending 行就是 `u-` 号）。
+    """
+    from . import verifications as VR
+
+    vid = str(row.get("verification_id") or "")
+    if vid.startswith(VR.PENDING_PREFIX):
+        try:
+            key = str(VR.pending_ledger_key(row, root) or "")
+        except Exception:  # noqa: BLE001 —— 键读不出来就不冒充一条路径
+            key = ""
+        if key:
+            return f"{VR.VERIFICATIONS_DIR}/{VR.PENDING_DIR_NAME}/{key}.jsonl#{vid}"
+    return f"{VR.VERIFICATIONS_DIR}/{sid}.jsonl#{vid}"
+
+
+def _fix_body(*, label: str, detail: Mapping[str, Any], role: str,
+              role_why: str) -> tuple[str, str]:
+    """修复义务的一句话摘要 + 正文（上限 = `agent_loop.BOARD_DETAIL_CHARS`）。
+
+    正文必须带四样东西（业主口径）：哪一个步、要谁改、证据指针、稿（路径 + 正文 sha）——
+    缺任何一样，收件人都得自己再去猜一遍。
+    """
+    from .agent_loop import BOARD_DETAIL_CHARS
+
+    step = detail.get("defect_step")
+    step_text = f"第 {step} 步" if step else "步号没读到"
+    sha = str(detail.get("proof_sha256") or "")
+    manuscript = str(detail.get("manuscript") or "")
+    kind = str(detail.get("fault_kind") or "")
+    sid = str(label or "").split("#", 1)[0]
+    summary = f"待修：{manuscript or sid} {step_text}有缺陷（要 {role} 改）"
+    body = (
+        f"这是一条修复义务，不是通知：{label}（稿 {manuscript or '（稿路径没读到）'}，"
+        f"正文 sha {sha[:12]}…）被 V 判 {step_text}有缺陷"
+        f"（类别 {kind or '没读到'}，判词 {detail.get('verification_id') or '（没读到编号）'}"
+        f" @ {detail.get('at') or '（时刻没读到）'}）。\n"
+        f"要谁改：{role}（{role_why}）。\n"
+        f"证据指针：{detail.get('ledger') or '（台账锚点没读到）'}；"
+        f"findings {int(detail.get('findings') or 0)} 条"
+        + (f"，第一条：{str(detail.get('first_finding') or '')[:120]}"
+           if str(detail.get('first_finding') or "") else "") + "。\n"
+        "收口条件（凭证据，不靠 ack）：改好之后重新送审拿到干净的「成立」（改稿换了 sha "
+        "也算），或明确放弃原命题并给理由 —— 届时这一项由框架自动收口。\n"
+        "它同时是交付门那一格的依据：这一份没修完，收工门记 blocked_pending_fix，"
+        "不许拿那条被撤的签当有效签。"
+    )
+    return summary, body[:int(BOARD_DETAIL_CHARS)]
+
+
+def _wake_for_role(*, store: Any, conductor: Any, role: str, key: str,
+                   text: str, item_id: str = "", at: str = "") -> dict[str, Any]:
+    """把这一条修复义务真的叫醒收件角色（幂等；永不抛）。
+
+    与 `_wake_registrar` 的差别在地址：那条的地址是「实例」（谁产的稿谁收），
+    这一条的地址是「角色」（哪一类错归谁改）—— 一个角色可能还没有任何台账号，
+    所以必须有"一个都没有 ⇒ 新召一趟"这一档，否则板项只是躺在板上。
+
+    六档：`already` / `running` / `role_addressed` / `summoned` / `skipped` / `error`。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "", "task_id": "", "at": "",
+                           "key": str(key or ""), "role": str(role or ""), "reason": ""}
+    if conductor is None:
+        out.update(state="skipped", reason="这一趟没有 conductor ⇒ 叫不了人（板项仍在板上）")
+        return out
+    out["checked"] = True
+    seen = _wake_row(store, key)
+    if seen:
+        out.update(state="already", task_id=str(seen.get("task_id") or ""),
+                   at=str(seen.get("started_at") or ""),
+                   reason=(f"同键（{key}）的召唤行已在台账上（{seen.get('task_id')}）"
+                           "⇒ 不重复召唤"))
+        return out
+    rows, why = _role_rows(store, role)
+    live = [r for r in rows if _task_running(store, str(r.get("task_id") or ""))]
+    if live:
+        out.update(state=("running" if len(live) == 1 else "role_addressed"),
+                   task_id=str(live[0].get("task_id") or ""), at=str(at or ""),
+                   reason=(f"盘上有 {len(live)} 趟 {role} 的台账号 ⇒ 板项按角色地址落在板上，"
+                           "该角色任一实例都能领（不按「唯一在飞」挑一趟）"))
+        return out
+    can, why_not = _executor_can_run(conductor, role)
+    if not can:
+        out.update(state="skipped",
+                   reason=(f"{why_not} ⇒ 这一键没有召唤（板项仍在板上，由收工读数看得见）；"
+                           f"现场：{why or f'没有 {role} 的台账号'}"))
+        return out
+    try:
+        from . import schema as _S
+
+        started = conductor.summon_begin(
+            role, "", {"task": text}, by=_S.CONDUCTOR_ROLE,
+            parent_task_id=None, input_key=str(key), roster={"task": text})
+    except Exception as exc:  # noqa: BLE001 —— 召唤抛了不许带走这一条义务
+        out.update(state="error",
+                   reason=f"召唤那一笔抛了（{type(exc).__name__}: {exc}）")
+        return out
+    refusal = getattr(started, "refusal", None)
+    if refusal is not None:
+        out.update(state="error", task_id="",
+                   reason=(f"召唤被拒（{getattr(refusal, 'status', '')}/"
+                           f"{getattr(refusal, 'refusal_reason', '')}）："
+                           f"{getattr(refusal, 'detail', '') or '没有理由'}"))
+        return out
+    new_id = str(getattr(started, "task_id", "") or "")
+    try:
+        conductor.start_summon(started)      # 非阻塞：不占 V 这一拍
+    except Exception as exc:  # noqa: BLE001 —— 前半已经在台账上了，照实报
+        _re_address_wake_item(conductor, item_id=item_id, task_id=new_id, out=out)
+        out.update(state="summoned", task_id=new_id,
+                   reason=(f"台账那一行已经派出去了（{new_id}），但执行侧没起来"
+                           f"（{type(exc).__name__}: {exc}）"))
+        return out
+    _re_address_wake_item(conductor, item_id=item_id, task_id=new_id, out=out)
+    out.update(state="summoned", task_id=new_id,
+               at=str(_wake_row(store, key).get("started_at") or ""),
+               reason=f"已召唤 {role} {new_id}（键 {key}）")
+    return out
+
+
+def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
+                      verification_id: str, detail: Mapping[str, Any],
+                      at: str = "") -> dict[str, Any]:
+    """开一条「这份正文第 N 步有缺陷、要谁改」的义务（幂等；已清的不开）。
+
+    返回 `{"checked","state","key","item_id","role","owner","wake","reason",
+    "problems"}`，`state ∈ {opened, existing, closed, cleared, skipped, error}`
+    （与 `ensure_resubmit` 同一套词；`closed` = 板上那条已经 done）。
+
+    三态纪律：
+    - 台账读不成 ⇒ `skipped` + 理由（不拿"读不出来"当"还没改"去开一条待办）；
+    - 命题已是终态（放弃/推翻/被取代）⇒ `skipped`，不开（"放弃之后不再有修复义务"）；
+    - 已经有更新的干净「成立」⇒ `cleared`，顺手把板上那条按证据收口。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "", "key": "", "item_id": "",
+                           "role": "", "owner": "", "wake": {}, "reason": "",
+                           "problems": []}
+    sid = str(label or "").split("#", 1)[0]
+    sha = str(detail.get("proof_sha256") or "")
+    if not sid or not sha:
+        out.update(state="skipped",
+                   reason="这一行没有命题号 / 没有 proof_sha256 ⇒ 做不出幂等键（不猜）")
+        return out
+    key = fix_key(label, sha)
+    out["key"] = key
+    term = statement_terminal(store, sid)
+    if term.get("checked") and term.get("terminal"):
+        out.update(state="skipped",
+                   reason=(f"{term.get('why')} ⇒ 不开修复义务（放弃/推翻/被取代的命题"
+                           "不再欠任何人一次改稿）"))
+        return out
+    cleared = resubmit_cleared(root=root, label=label, proof_sha=sha)
+    if not cleared.get("checked"):
+        out.update(state="skipped",
+                   reason=(f"台账读不成 ⇒ 判不了这一条清没清（{cleared.get('why')}）；"
+                           "不拿「读不出来」当「还没改」去开一条待办"))
+        out["problems"].append(str(cleared.get("why") or "台账读不成"))
+        return out
+    conductor = _conductor(store)
+    if cleared.get("cleared"):
+        row = _fix_item_by_key(conductor, key)
+        if row and conductor is not None:
+            _state, why = conductor.close_item_by_evidence(
+                str(row.get("task_id") or ""), close="completed",
+                why=f"义务已清：{cleared.get('why')}")
+            if why:
+                out["problems"].append(why)
+        out.update(checked=True, state="cleared",
+                   item_id=str(row.get("task_id") or ""),
+                   reason=str(cleared.get("why") or "义务已清"))
+        return out
+    role_got = fix_role_of(fault_kind=str(detail.get("fault_kind") or ""),
+                           store=store, root=root, sid=sid, sha=sha,
+                           manuscript=str(detail.get("manuscript") or ""))
+    out["role"] = str(role_got.get("role") or "")
+    row = _fix_item_by_key(conductor, key)
+    if row:
+        state = str(row.get("item_state") or "")
+        out.update(checked=True, item_id=str(row.get("task_id") or ""),
+                   owner=str(row.get("parent_task_id") or ""),
+                   state=("closed" if state == "done" else "existing"),
+                   reason=(f"同键的板项已存在（{row.get('task_id')}，item_state={state}）"
+                           "⇒ 不重开"))
+        return out
+    if conductor is None:
+        out.update(state="skipped",
+                   reason="这一趟没有 conductor ⇒ 板项开不了（不拿意图当交付）")
+        return out
+    summary, body = _fix_body(label=label, detail=detail, role=out["role"],
+                              role_why=str(role_got.get("why") or ""))
+    live, _why = _role_rows(store, out["role"])
+    parent = ""
+    for one in live:
+        if _task_running(store, str(one.get("task_id") or "")):
+            parent = str(one.get("task_id") or "")
+            break
+    item_depth = max(1, int(_task_row(store, parent).get("depth") or 1)) + 1 if parent else 1
+    try:
+        item_id = conductor.open_item(
+            kind="notice", role=out["role"], expects="work", action="notice",
+            summary=summary, called_by="V", parent_task_id=(parent or None),
+            depth=item_depth, input_key=key)
+        conductor.set_item_detail(item_id, body)
+    except Exception as exc:  # noqa: BLE001 —— 一条开不成不许带走这一签
+        out.update(state="error",
+                   reason=f"板项没开成（{type(exc).__name__}: {exc}）")
+        out["problems"].append(out["reason"])
+        return out
+    out.update(checked=True, state="opened", item_id=item_id, owner=parent)
+    out["wake"] = _wake_for_role(store=store, conductor=conductor, role=out["role"],
+                                 key=fix_wake_key(label, sha), text=body,
+                                 item_id=item_id,
+                                 at=str(at or detail.get("at") or ""))
+    out["reason"] = (f"新开修复义务 {item_id}（要 {out['role']} 改；"
+                     f"{role_got.get('why')}；叫醒：{out['wake'].get('state') or '没有读数'}）")
+    return out
+
+
+def settle_fix_defect(*, store: Any, root: str | Path,
+                      row: Mapping[str, Any]) -> dict[str, Any]:
+    """一条干净的「成立」落下之后：把同一命题名下已清掉的修复项按证据收口。
+
+    判据（缺一不可）：这一行的结论词是「成立」、秘书没有判 fault，且这一行之后
+    `resubmit_cleared` 说那份正文的义务已清（同一把尺，不另写一套）。
+    """
+    from . import verifications as VR
+    from . import vsigns as VSP
+
+    out: dict[str, Any] = {"checked": False, "closed": [], "skipped": [],
+                           "problems": [], "reason": ""}
+    sid = str(row.get("stmt_id") or row.get("statement_id") or "")
+    if not sid:
+        out["reason"] = "这一行没有命题号 ⇒ 判不了要收口哪一条"
+        return out
+    if VR.read_verdict(row) != "成立" or VSP.verdict_axis(row):
+        out.update(checked=True, reason="这一签不是干净的「成立」⇒ 没有修复义务要收口")
+        return out
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "这一趟没有 conductor ⇒ 板项收不了口（不是「没有要收口的」）"
+        return out
+    out["checked"] = True
+    for item in _fix_items(conductor):
+        key = str(item.get("input_key") or "")
+        item_sid, item_sha = fix_sid_of(key), fix_sha_of(key)
+        if item_sid != sid or not item_sha:
+            continue
+        cleared = resubmit_cleared(root=root, label=f"{sid}#p1", proof_sha=item_sha)
+        if not cleared.get("checked"):
+            out["skipped"].append({"key": key, "why": str(cleared.get("why") or "")})
+            continue
+        if not cleared.get("cleared"):
+            out["skipped"].append({"key": key,
+                                   "why": "还没有更新的干净「成立」⇒ 修复义务仍开着"})
+            continue
+        task_id = str(item.get("task_id") or "")
+        _state, why = conductor.close_item_by_evidence(
+            task_id, close="completed",
+            why=(f"缺陷已修：{cleared.get('why')}；重签那一行是 "
+                 f"{cleared.get('later_verification_id') or '（编号没读到）'}"))
+        if why:
+            out["problems"].append(f"{task_id}：{why}")
+            continue
+        out["closed"].append(task_id)
+    out["reason"] = (f"收口 {len(out['closed'])} 条修复义务"
+                     + (f"；{len(out['skipped'])} 条还没修完" if out["skipped"] else ""))
+    return out
+
+
+def close_fixes_for(store: Any, *, statement_id: str, why: str) -> dict[str, Any]:
+    """把一条命题名下全部开着的修复义务作废（`close="expired"`）。
+
+    与 `close_resubmits_for` 同一处触发（命题被明确放弃）：放弃就是"不修了，并给了理由"，
+    第 2 格因此转 pass（不是"修完了"，但也不是"待修"）。
+    """
+    out: dict[str, Any] = {"checked": False, "closed": [], "problems": [], "reason": ""}
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "这一趟没有 conductor ⇒ 修复项收不了口（不是「没有要收口的」）"
+        return out
+    out["checked"] = True
+    for item in _fix_items(conductor):
+        if fix_sid_of(str(item.get("input_key") or "")) != str(statement_id or ""):
+            continue
+        task_id = str(item.get("task_id") or "")
+        _state, problem = conductor.close_item_by_evidence(
+            task_id, close="expired", why=str(why or "命题被明确放弃"))
+        if problem:
+            out["problems"].append(f"{task_id}：{problem}")
+            continue
+        out["closed"].append(task_id)
+    out["reason"] = (f"作废 {len(out['closed'])} 条修复义务"
+                     + (f"；{len(out['problems'])} 条没收成" if out["problems"] else ""))
+    return out
+
+
+def _standing_fault_rows(root: str | Path) -> tuple[list[dict[str, Any]], list[str]]:
+    """盘上全部「站得住」的 fault 行（带台账锚点；纯读）。
+
+    与 `v_streak._standing_faults` 同源（`sign_counting` 的轴与 `fault_stands` 那两个
+    判据），只是这里要的是"逐条可开义务"的形状：`sid` / `sha` / `vid` / `ledger` /
+    `defect_step` / `fault_kind` / `manuscript`。
+    """
+    from . import sign_counting as _SC
+    from . import verifications as _VR
+
+    out: list[dict[str, Any]] = []
+    try:
+        rows, problems = _SC.all_ledger_rows(root)
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        return [], [f"台账读不出（{type(exc).__name__}: {exc}）"]
+    for source, _position, row in rows:
+        if _SC._axis(row) != "fault" or not _SC.fault_stands(row):
+            continue
+        sid = str(row.get("statement_id") or row.get("stmt_id") or "")
+        sha = str(_SC.row_sha(row) or "")
+        vid = str(row.get("verification_id") or "")
+        if not sid or not sha or not vid:
+            continue
+        findings = row.get("findings")
+        first = ""
+        if isinstance(findings, list) and findings:
+            one = findings[0]
+            first = str((dict(one) if isinstance(one, Mapping) else {}).get("detail") or "")
+        kind = _fault_kind_of_row(row)
+        out.append({"sid": sid, "sha": sha, "vid": vid,
+                    "label": f"{sid}#p{int(_VR.as_proof_no(row.get('proof_no')) or 1)}",
+                    "ledger": f"{source}#{vid}",
+                    "at": str(_SC._row_at(row) or ""),
+                    "defect_step": row.get("defect_step"),
+                    "fault_kind": kind,
+                    "manuscript": str(_SC.manuscript_of(row) or "").replace("\\", "/"),
+                    "findings": len(findings) if isinstance(findings, list) else 0,
+                    "first_finding": first})
+    return out, [str(p) for p in problems]
+
+
+def _fault_kind_of_row(row: Mapping[str, Any]) -> str:
+    """这一行的 fault 类别（`verifications.fault_kind_of` 是唯一读口；读不成 ⇒ 空串）。"""
+    try:
+        from . import verifications as VR
+
+        return str(dict(VR.fault_kind_of(row)).get("kind") or "")
+    except Exception:  # noqa: BLE001 —— 读不成 = 类别没读到（不是"没有类别"）
+        return ""
+
+
+def sweep_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
+    """扫盘补开修复义务（漏开的不许靠下一次有人想起来），并收口已修好的。
+
+    三个来源（每一档都是盘上的事实）：
+    1. 全部站得住的 fault 行（`_standing_fault_rows`）—— V 判缺陷那一刻 `record_verdict`
+       已经开过一次，这里补的是"当时没开成 / 历史行 / 继承来的"；
+    2. 继承进目标的签文件上的 `known_defect` 标记（源盘已判 fault 并撤回的签，
+       `vsigns.known_defects`）—— 目标里那条 fault 台账可能压根没继承；
+    3. 已清掉的（干净「成立」/ 命题放弃）⇒ `settle_fix_defect` / `expire` 收口。
+
+    三态：台账读不成 ⇒ `checked=False` + 理由（不是"没有待修"）。
+    """
+    out: dict[str, Any] = {"checked": False, "scanned": 0, "opened": [], "existing": [],
+                           "closed": [], "cleared": [], "skipped": [], "problems": [],
+                           "reason": ""}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 扫盘没跑（不是「没有待修的缺陷」）"
+        return out
+    rows, problems = _standing_fault_rows(root)
+    out["problems"].extend(problems)
+    if problems and not rows:
+        out["reason"] = "台账读不成 ⇒ 扫盘没跑（不是「没有待修的缺陷」）"
+        return out
+    out["checked"] = True
+    seen: set[str] = set()
+    for one in rows:
+        key = fix_key(one["label"], one["sha"])
+        if key in seen:
+            continue
+        seen.add(key)
+        out["scanned"] += 1
+        got = ensure_fix_defect(
+            store=store, root=root, label=one["label"], verification_id=one["vid"],
+            detail={"verification_id": one["vid"], "proof_sha256": one["sha"],
+                    "defect_step": one["defect_step"], "fault_kind": one["fault_kind"],
+                    "manuscript": one["manuscript"], "ledger": one["ledger"],
+                    "at": one["at"], "findings": one["findings"],
+                    "first_finding": one["first_finding"]},
+            at=one["at"])
+        out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        state = str(got.get("state") or "")
+        if state in ("opened", "existing", "cleared", "closed", "skipped"):
+            out[{"opened": "opened", "existing": "existing", "cleared": "cleared",
+                 "closed": "cleared", "skipped": "skipped"}[state]].append(
+                {"key": key, "item_id": str(got.get("item_id") or ""),
+                 "state": state, "why": str(got.get("reason") or "")})
+        else:
+            out["skipped"].append({"key": key, "state": state,
+                                   "why": str(got.get("reason") or "")})
+    # 收口：已修好的（干净「成立」）由 `settle_fix_defect` 一族的判据收；
+    # 这里只把"板上开着、而盘上已经清了"的那几条扫掉（幂等）。
+    try:
+        settled = reconcile_fixes(store=store, root=root)
+    except Exception as exc:  # noqa: BLE001 —— 收口没跑成不许带走补开
+        settled = {"checked": False, "closed": [], "problems": [],
+                   "reason": f"收口没跑成（{type(exc).__name__}: {exc}）"}
+    out["closed"] = list(settled.get("closed") or [])
+    out["problems"].extend(str(x) for x in (settled.get("problems") or []))
+    out["reason"] = (f"扫了 {out['scanned']} 条站得住的 fault：新开 {len(out['opened'])}、"
+                     f"已有 {len(out['existing'])}、已清 {len(out['cleared'])}、"
+                     f"收口 {len(out['closed'])}、跳过 {len(out['skipped'])}")
+    return out
+
+
+def reconcile_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
+    """把板上开着的修复义务与盘上的事实对一次账（干净「成立」⇒ completed）。
+
+    只读两样：板项（本族）与 `resubmit_cleared` 那一条既有判据（改稿换 sha 也算）。
+    命题被放弃的那一档由 `close_fixes_for` 管（放弃那一刻的写口），不在这里重判。
+    """
+    out: dict[str, Any] = {"checked": False, "closed": [], "left": [], "problems": [],
+                           "reason": ""}
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "没有 conductor ⇒ 对账没跑（不是「没有开着的修复义务」）"
+        return out
+    out["checked"] = True
+    for item in _fix_items(conductor):
+        key = str(item.get("input_key") or "")
+        sid, sha = fix_sid_of(key), fix_sha_of(key)
+        if not sid or not sha:
+            out["problems"].append(f"{key}：键读不成命题号 / sha ⇒ 跳过（不猜）")
+            continue
+        cleared = resubmit_cleared(root=root, label=f"{sid}#p1", proof_sha=sha)
+        if not cleared.get("checked"):
+            out["left"].append({"key": key, "why": str(cleared.get("why") or "")})
+            continue
+        if not cleared.get("cleared"):
+            out["left"].append({"key": key, "why": str(cleared.get("why") or "还没修完")})
+            continue
+        _state, why = conductor.close_item_by_evidence(
+            str(item.get("task_id") or ""), close="completed",
+            why=f"缺陷已修：{cleared.get('why')}")
+        if why:
+            out["problems"].append(f"{item.get('task_id')}：{why}")
+            continue
+        out["closed"].append(str(item.get("task_id") or ""))
+    out["reason"] = (f"收口 {len(out['closed'])} 条修复义务、还开着 {len(out['left'])} 条")
+    return out
+
+
+def fix_reading(*, store: Any, root: str | Path) -> dict[str, Any]:
+    """交付门那一格读的「待修」：`{checked, state, open, unopened, fixed, why}`。
+
+    - `open`：板上开着、盘上还没清的修复义务（每条带 `key` / 义务号 / 要谁改 / 步号 /
+      证据指针）；
+    - `unopened`：盘上明明有站得住的 fault（或继承来的已知缺陷），却没有对应的义务
+      —— 那是自愈回路漏了一环，必须看得见（不许折成"没有待修"）；
+    - `fixed`：已经清掉/放弃了的（读数，不拦）；
+    - `state`：`blocked_pending_fix`（还有没修完的）/ `pass` / `unknown`（读不成）。
+
+    三态：任何一处读不成 ⇒ `checked=False, state="unknown"` —— 不许把"没查成"读成
+    "没有待修"。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "unknown", "open": [],
+                           "unopened": [], "fixed": [], "why": ""}
+    conductor = _conductor(store)
+    if conductor is None:
+        out["why"] = "没有 conductor ⇒ 板项读不出来（不是「没有待修的缺陷」）"
+        return out
+    try:
+        items = [dict(r) for r in conductor._board_rows()]
+    except Exception as exc:  # noqa: BLE001
+        out["why"] = f"板项读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    out["checked"] = True
+    keys: set[str] = set()
+    for item in items:
+        key = str(item.get("input_key") or "")
+        if not key.startswith(FIX_PREFIX):
+            continue
+        sid, sha = fix_sid_of(key), fix_sha_of(key)
+        if not sid or not sha:
+            continue
+        keys.add(key)
+        cleared = resubmit_cleared(root=root, label=f"{sid}#p1", proof_sha=sha)
+        one = {"key": key, "item_id": str(item.get("task_id") or ""),
+               "role": str(item.get("role") or ""),
+               "owner": str(item.get("parent_task_id") or ""),
+               "item_state": str(item.get("item_state") or ""),
+               "sid": sid, "sha": sha,
+               "why": str(cleared.get("why") or "")}
+        if str(item.get("item_state") or "") == "done":
+            out["fixed"].append(one)
+        elif cleared.get("cleared"):
+            out["fixed"].append(one)
+        else:
+            out["open"].append(one)
+    rows, problems = _standing_fault_rows(root)
+    if problems:
+        out.update(checked=False, state="unknown",
+                   why=("台账读不出来 ⇒ 这一格没查成（不是「没有待修」）："
+                        + "；".join(problems[:2])))
+        return out
+    for one in rows:
+        key = fix_key(one["label"], one["sha"])
+        if key in keys:
+            continue
+        cleared = resubmit_cleared(root=root, label=one["label"], proof_sha=one["sha"])
+        if cleared.get("checked") and cleared.get("cleared"):
+            out["fixed"].append({"key": key, "state": "cleared",
+                                 "why": str(cleared.get("why") or "")})
+            continue
+        out["unopened"].append({"key": key, "sha": one["sha"], "sid": one["sid"],
+                                "verification_id": one["vid"],
+                                "defect_step": one["defect_step"],
+                                "manuscript": one["manuscript"],
+                                "fault_kind": one["fault_kind"],
+                                "why": ("盘上有站得住的 fault，却没有开过修复义务"
+                                        "（漏开：`obligations.sweep_fixes` 会补开）")})
+    for one in _known_defect_signs(root):
+        key = fix_key(one["label"], one["sha"])
+        if key in keys:
+            continue
+        cleared = resubmit_cleared(root=root, label=one["label"], proof_sha=one["sha"])
+        if cleared.get("checked") and cleared.get("cleared"):
+            out["fixed"].append({"key": key, "state": "cleared",
+                                 "why": str(cleared.get("why") or "")})
+            continue
+        out["unopened"].append({"key": key, "sha": one["sha"], "sid": one["sid"],
+                                "verification_id": one["vid"],
+                                "defect_step": one["defect_step"],
+                                "manuscript": one["manuscript"],
+                                "fault_kind": one["fault_kind"],
+                                "why": ("继承进来的签带着已知缺陷（源盘已判 fault 并撤回），"
+                                        "目标里没有对应的修复义务（`sweep_fixes` 会补开）")})
+    if out["open"] or out["unopened"]:
+        out["state"] = "blocked_pending_fix"
+        out["why"] = (f"还有 {len(out['open'])} 条修复义务没修完"
+                      + (f"；{len(out['unopened'])} 条缺陷没有对应的义务（回路漏了一环）"
+                         if out["unopened"] else ""))
+    else:
+        out["state"] = "pass"
+        out["why"] = (f"没有没修完的缺陷（已清 {len(out['fixed'])} 条）")
+    return out
+
+
+def _known_defect_signs(root: str | Path) -> list[dict[str, Any]]:
+    """签文件上带 `known_defect` 标记的那些（继承进来的已知缺陷；读不成 ⇒ 空表）。
+
+    为什么从签文件读：源盘那条 fault 台账可能没有继承进目标（`_drop_uninherited_ledgers`
+    按"命题有没有继承"摘），于是目标里唯一还记得这个缺陷的就是签文件上那份标记。
+    """
+    try:
+        from . import vsigns as VS
+
+        return [dict(one) for one in (VS.known_defects(root) or [])]
+    except Exception:  # noqa: BLE001 —— 读不成 ⇒ 空表（调用方另有 `checked` 那一档）
+        return []

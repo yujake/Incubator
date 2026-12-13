@@ -1503,13 +1503,29 @@ def apply_abandonment(store: Any, *, statement_id: str, reason: str, at: str = "
 
 
 def close_resubmits(store: Any, *, statement_id: str, why: str) -> dict[str, Any]:
-    """把一条命题名下的重送义务作废（`obligations` 的同一份实现，惰性引用避开环）。"""
+    """把一条命题名下的重送义务作废（`obligations` 的同一份实现，惰性引用避开环）。
+
+    2026-12-13：同一刻也作废这一条命题名下的修复义务（`close_fixes_for`）——
+    放弃就是"不修了，并给了理由"，两条义务的出口必须是同一笔（否则交付门那一格会
+    永远停在 `blocked_pending_fix`，而谁也修不了：命题已经被放弃了）。
+    """
     try:
         from . import obligations as _OBL
 
-        return _OBL.close_resubmits_for(store, statement_id=str(statement_id), why=str(why))
+        got = _OBL.close_resubmits_for(store, statement_id=str(statement_id),
+                                      why=str(why))
     except Exception as exc:  # noqa: BLE001 —— 作废失败不许带走"放弃"这件事本身
         return {"checked": False, "closed": [], "problems": [f"{type(exc).__name__}: {exc}"],
                 "reason": "重送项作废没跑成（放弃这一笔已经落盘）"}
+    try:
+        from . import obligations as _OBL
+
+        got["fixes"] = _OBL.close_fixes_for(store, statement_id=str(statement_id),
+                                           why=str(why))
+    except Exception as exc:  # noqa: BLE001 —— 修复义务作废失败同样只落读数
+        got["fixes"] = {"checked": False, "closed": [],
+                        "problems": [f"{type(exc).__name__}: {exc}"],
+                        "reason": "修复义务作废没跑成（放弃这一笔已经落盘）"}
+    return got
 
 

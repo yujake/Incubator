@@ -425,6 +425,57 @@ def rel(path: Path, root: Any) -> str:
         return str(path).replace("\\", "/")
 
 
+def known_defects(root: Any) -> list[dict[str, Any]]:
+    """签文件上带「已知缺陷（待修）」标记的那些（纯读；读不成 ⇒ 空表）。
+
+    ## 为什么要有这一格（2026-12-13）
+
+    继承会把源工作区的签整份搬进目标，而"这一签在源盘已经判过 fault 并撤回"这件事
+    只写在源盘的台账里。台账按"命题有没有继承"摘（`inherit_land._drop_uninherited_ledgers`），
+    签文件不摘 —— 于是目标里可能出现一份"看起来已签、其实源盘已判缺陷"的签
+    （真机 `4575b47a2f5f…` 就是：源盘 13:07:07 已撤，21:44:53 照样继承，06:24 起成为
+    目标收工门的 blocker）。
+
+    本函数只回答"哪些签文件自己带着这个标记"，以及标记里那几格（步号 / 判词 / 台账锚点）。
+    它不判"修没修完" —— 那是 `obligations.resubmit_cleared` 的事（同一把尺）。
+    """
+    out: list[dict[str, Any]] = []
+    try:
+        folder = signs_dir(root)
+    except Exception:  # noqa: BLE001 —— 目录读不成 = 这一格没查成（空表）
+        return out
+    if not folder.is_dir():
+        return out
+    for path in sorted(folder.glob("*.json")):
+        if path.name == INDEX_NAME:
+            continue
+        doc, _problem = _read_json(path)
+        if not isinstance(doc, Mapping):
+            continue
+        marker = doc.get("known_defect")
+        if not isinstance(marker, Mapping):
+            continue
+        sha = str(doc.get("artifact_sha") or path.stem or "").strip().lower()
+        if len(sha) != 64:
+            continue
+        sid = str(marker.get("statement_id") or "").strip()
+        if not sid:
+            sid = str(_sid_from_ledger(doc.get("ledger")) or "")
+        out.append({
+            "sha": sha, "sid": sid,
+            "label": f"{sid}#p{int(marker.get('proof_no') or 1)}" if sid else "",
+            "verification_id": str(marker.get("verification_id") or ""),
+            "ledger": str(marker.get("ledger") or ""),
+            "at": str(marker.get("at") or ""),
+            "defect_step": marker.get("defect_step"),
+            "fault_kind": str(marker.get("fault_kind") or ""),
+            "manuscript": _norm_rel(marker.get("manuscript")),
+            "path": f"{SIGNS_DIR}/{path.name}",
+            "known_at": str(marker.get("at") or ""),
+        })
+    return out
+
+
 def _norm_rel(value: Any) -> str:
     """比较用的稿路径归一：反斜杠换正斜杠、去掉开头的 `./`（不碰盘）。"""
     text = str(value or "").strip().replace("\\", "/")
