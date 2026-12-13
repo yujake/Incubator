@@ -46,7 +46,7 @@ import os
 import threading
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from . import manuscriptfamily as _MFAM
 from . import schema as _S
@@ -573,7 +573,8 @@ def _append_release_audit(root: Any, rows: list[dict[str, Any]]) -> str:
 def release_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "",
                        role: Any = "", reason: str = "", by: str = "",
                        store: Any = None, include_intake: bool = False,
-                       restore: Mapping[str, Mapping[str, Any]] | None = None
+                       restore: Mapping[str, Mapping[str, Any]] | None = None,
+                       drop: Sequence[str] | None = None
                        ) -> dict[str, Any]:
     """释放一个实例的写权占用（任务收尾／拒收回滚的唯一入口）。
 
@@ -602,7 +603,8 @@ def release_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "",
     out: dict[str, Any] = {"checked": True, "released": [], "count": 0,
                            "rows": [], "why": "", "audit_problem": ""}
     code = str(instance_code or "").strip()
-    if not code:
+    drop_list = [str(x).replace("\\", "/") for x in (drop or []) if str(x).strip()]
+    if not code and not drop_list:
         out.update(checked=False,
                    why="没有实例级绝对编码 ⇒ 不知道释放谁的占用（不拿 task_id 兜底）")
         return out
@@ -634,12 +636,16 @@ def release_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "",
                            why=(f"`{CLAIMS_REL}` 读不出来 ⇒ 释放没查成"
                                 "（不是「没有占用」）"))
                 return out
-            for rel, holder in restore_map.items():
-                claims[rel] = dict(holder)
+            drop_set = set(drop_list)
             now = _now_iso()
             audit: list[dict[str, Any]] = []
+            to_drop: list[str] = []
             for rel, holder in sorted(claims.items()):
                 if not isinstance(holder, Mapping):
+                    continue
+                if rel in restore_map:
+                    # 回滚写回的那一条不参与本次释放（它是"写之前"的状态，
+                    # 不是这一趟要放开的占用）。
                     continue
                 purpose = str(holder.get("purpose") or "")
                 if purpose and not include_intake:
@@ -658,25 +664,37 @@ def release_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "",
                             store, str(role or ""), task_id=held_task).get("code") or "").strip()
                     except Exception:  # noqa: BLE001 —— 解析不出 ⇒ 不认这一条
                         held_code = ""
-                if not held_code or not _same_code(held_code, code):
-                    continue
-                if mine_task and held_task and held_task != mine_task:
-                    # 同一实例的另一趟仍在飞 ⇒ 不抢它的占用；终态 / 读不到 ⇒ 释放。
-                    if store is not None and _task_is_running(store, held_task):
+                if rel not in drop_set:
+                    # 释放（墓碑）必须按实例码认；`drop` 是回滚专用的显式目标，
+                    # 调用方已经知道"写之前没有这一条"，不再要求实例码。
+                    if not held_code or not _same_code(held_code, code):
                         continue
-                row = dict(holder)
-                row.update(released_at=now, released_by=str(by or ""),
-                           released_why=str(reason or ""),
-                           released_task_id=held_task)
-                claims[rel] = row
-                out["released"].append(str(rel))
+                    if mine_task and held_task and held_task != mine_task:
+                        # 同一实例的另一趟仍在飞 ⇒ 不抢它的占用；终态 / 读不到 ⇒ 释放。
+                        if store is not None and _task_is_running(store, held_task):
+                            continue
+                if rel in drop_set:
+                    # 回滚用：写之前没有这一条 ⇒ 摘掉，而不是留墓碑（"无新增行"）。
+                    to_drop.append(rel)
+                else:
+                    row = dict(holder)
+                    row.update(released_at=now, released_by=str(by or ""),
+                               released_why=str(reason or ""),
+                               released_task_id=held_task)
+                    claims[rel] = row
+                    out["released"].append(str(rel))
                 audit.append({"at": now, "rel": str(rel), "task_id": held_task,
                               "instance_code": held_code,
                               "owner": str(holder.get("owner") or ""),
                               "purpose": purpose, "by": str(by or ""),
                               "why": str(reason or ""),
-                              "release_task_id": mine_task})
-            if out["released"] or restore_map:
+                              "release_task_id": mine_task,
+                              "tombstone": rel not in drop_set})
+            for rel in to_drop:
+                claims.pop(rel, None)
+            for rel, holder in restore_map.items():
+                claims[rel] = dict(holder)
+            if out["released"] or restore_map or to_drop:
                 try:
                     _write_claims(root, claims)
                 except ManuscriptIdError as exc:

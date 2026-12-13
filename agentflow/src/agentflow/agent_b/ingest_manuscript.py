@@ -254,6 +254,32 @@ class _IngestManuscript:
         return self._finish_filing_nontriviality(
             self._mark_ingested(got, rel=rel, path_group=_pg_no), _nt)
 
+    def _release_ingest_claim(self, out: dict, *, rel: str, why: str) -> dict:
+        """这一笔收录被拒 ⇒ 放开写库前登记的那条收编占用（K17 的"零新增"）。
+
+        收编占用是"谁收了这份稿"的事件登记，但"这一笔没写成"时它不该留下 ——
+        否则下一个人读到"某实例已经收过"，而台账里一行都没有。释放只认实例级
+        绝对编码（与 `claim_for_write` 同一把锁），释放不到就如实带读数，不抛。
+        """
+        from .. import manuscriptids as _MID
+
+        claim = dict(out.get("intake_claim") or {})
+        holder = dict(claim.get("holder") or {})
+        code = str(holder.get("instance_code") or "")
+        if not code:
+            return {"checked": False, "count": 0,
+                    "why": "这一笔没有收编占用的实例码 ⇒ 没有可释放的（不是没释放）"}
+        try:
+            got = _MID.release_claims_for(
+                getattr(self.store, "root", ""), instance_code=code,
+                task_id=str(holder.get("task_id") or ""), role="B",
+                store=self.store, include_intake=True,
+                by="ingest_refusal", reason=str(why or "受控拒：这一笔没有写库"))
+        except Exception as exc:  # noqa: BLE001 —— 释放失败带读数，不改拒信
+            got = {"checked": False, "count": 0,
+                   "why": f"{type(exc).__name__}: {exc}"}
+        return dict(got)
+
     def _ingest_intake_register(self, out: dict, *, rel: str, family: str,
                                 target: str, reading: Mapping) -> dict | None:
         """登记"这一笔收编是我做的"（K17）；判据没查成 ⇒ 受控拒（判不了 ≠ 可以写）。

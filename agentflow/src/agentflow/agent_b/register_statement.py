@@ -1451,6 +1451,230 @@ def _caller_role() -> str:
         return ""
 
 
+def _artifacts_line_count(root: Any) -> int:
+    """`ARTIFACTS.jsonl` 现在有几行（读不到 ⇒ 0，此时回滚只按"文件是不是新"判）。"""
+    try:
+        from .. import artifacts as _A
+
+        path = _A.ledger_path(root)
+        if not path.is_file():
+            return 0
+        return len([x for x in path.read_text(encoding="utf-8").splitlines() if x.strip()])
+    except Exception:  # noqa: BLE001 —— 读不到不改变"这一笔要不要回滚"
+        return 0
+
+
+class _LandingRollback:
+    """一份手稿落盘的可撤销快照（①：被拒的登记不许留副作用）。
+
+    ## 它记哪四样（判据就是这四样）
+
+    1. 稿文件本来的字节（新文件 ⇒ 无）；
+    2. 稿文件的 mtime / atime（新文件 ⇒ 无）；
+    3. 这一份稿的写权占用（`runs/manuscript-claims.json` 的 holder）；
+    4. `ARTIFACTS.jsonl` 的行数（落稿成功会追加一行归属）。
+
+    回滚把这四样恢复成快照时刻的样子，并追加一行审计
+    （`runs/landing-rollbacks.jsonl`）。回滚本身失败不抛：返回
+    `{ok, problems, ...}`，调用方据此仍然判受控拒（不许静默吞）。
+
+    ## 为什么不是"拒了再删"
+
+    删除只对"新文件"成立；真机 `b-proof-000043` 是**就地重写**（旧稿还在，
+    旧签还盖着它）—— 只删会把一份本来存在的稿弄丢。所以必须逐字节恢复 +
+    恢复 mtime，让"被拒之后盘上没变"成为可复算的事实（mtime 不变才算真的没动）。
+
+    ## 并发边界
+
+    `ARTIFACTS.jsonl` 没有事务：回滚只摘"追加在快照行数之后、且 `path` 就是这一份稿"
+    的行；有一段对不上就整体不动并记 `problems`。宁可留下副作用并如实报，也不猜。
+    """
+
+    def __init__(self, root: Any, rel: str, *, role: str = "", task_id: str = "",
+                 instance_code: str = "", why: str = "",
+                 existed: bool | None = None, bytes_before: bytes | None = None,
+                 mtime_ns: int | None = None, atime_ns: int | None = None,
+                 claim_before: Mapping[str, Any] | None = None,
+                 artifacts_lines: int | None = None) -> None:
+        self.root = str(root or "")
+        self.rel = str(rel or "").strip().replace("\\", "/")
+        self.role = str(role or "")
+        self.task_id = str(task_id or "")
+        self.instance_code = str(instance_code or "")
+        self.why = str(why or "")
+        self.existed = bool(existed)
+        self.bytes_before = bytes_before
+        self.mtime_ns = mtime_ns
+        self.atime_ns = atime_ns
+        self.claim_before = dict(claim_before or {})
+        self.artifacts_lines = int(artifacts_lines or 0)
+        self.armed = bool(self.rel)
+        self.path = (Path(self.root) / self.rel) if self.rel else None
+
+    @classmethod
+    def capture(cls, root: Any, rel: str, *, role: str = "", task_id: str = "",
+                instance_code: str = "", why: str = "",
+                existed: bool | None = None, bytes_before: bytes | None = None,
+                artifacts_lines: int | None = None) -> "_LandingRollback":
+        """定格这一份稿在"落稿之前"的样子（纯读）。"""
+        from .. import manuscriptids as _MID
+
+        path = (Path(str(root)) / str(rel).replace("\\", "/")) if rel else None
+        if existed is None:
+            existed = bool(path is not None and path.is_file())
+        mtime_ns = atime_ns = None
+        if existed and bytes_before is None and path is not None:
+            try:
+                bytes_before = path.read_bytes()
+            except OSError:  # noqa: BLE001 —— 读不出来就只恢复"是否存在"，并记读数
+                bytes_before = None
+        if existed and path is not None:
+            try:
+                st = path.stat()
+                mtime_ns, atime_ns = int(st.st_mtime_ns), int(st.st_atime_ns)
+            except OSError:  # noqa: BLE001
+                mtime_ns = atime_ns = None
+        claim_before: Mapping[str, Any] = {}
+        if rel:
+            try:
+                claim_before = _MID.write_claim_reading(root, rel).get("holder") or {}
+            except Exception:  # noqa: BLE001 —— 读不出来就不回写占用，回滚如实报
+                claim_before = {}
+        return cls(root, rel, role=role, task_id=task_id,
+                   instance_code=instance_code, why=why, existed=existed,
+                   bytes_before=bytes_before, mtime_ns=mtime_ns, atime_ns=atime_ns,
+                   claim_before=dict(claim_before),
+                   artifacts_lines=(_artifacts_line_count(root)
+                                    if artifacts_lines is None else artifacts_lines))
+
+    def rollback(self, *, reason: str = "") -> dict[str, Any]:
+        """把四样恢复成快照时刻的样子；返回读数（永远不抛）。"""
+        out: dict[str, Any] = {"checked": self.armed, "ok": False, "rel": self.rel,
+                               "reason": str(reason or ""), "existed": self.existed,
+                               "file_restored": False, "mtime_restored": False,
+                               "claim_restored": False, "artifacts_removed": 0,
+                               "problems": [], "at": ""}
+        if not self.armed or self.path is None:
+            out["problems"].append("没有可回滚的落稿快照（这一笔没有落稿）")
+            return out
+        problems: list[str] = out["problems"]
+        # ---- 1) 稿文件 + 2) mtime ----------------------------------------------
+        try:
+            if self.existed:
+                if self.bytes_before is None:
+                    problems.append("快照没有旧字节 ⇒ 不覆盖这一份稿（无法恢复原样）")
+                else:
+                    self.path.write_bytes(self.bytes_before)
+                    out["file_restored"] = True
+                    if self.mtime_ns is not None and self.atime_ns is not None:
+                        import os as _os
+
+                        _os.utime(self.path, ns=(self.atime_ns, self.mtime_ns))
+                        out["mtime_restored"] = True
+            else:
+                if self.path.is_file():
+                    self.path.unlink()
+                out["file_restored"] = not self.path.is_file()
+        except OSError as exc:  # noqa: BLE001 —— 回滚失败如实报
+            problems.append(f"稿文件没恢复（{type(exc).__name__}: {exc}）")
+        # ---- 3) 写权占用 ---------------------------------------------------------
+        try:
+            from .. import manuscriptids as _MID
+
+            if self.instance_code or not self.claim_before:
+                # 有实例码 ⇒ 正常释放；没有实例码但"写之前本来就没有占用"⇒
+                # 按显式 drop 摘掉（回滚专用：这一条不可能是别人的，因为它刚才不在）。
+                got = _MID.release_claims_for(
+                    self.root, instance_code=self.instance_code,
+                    task_id=self.task_id, role=self.role, store=None,
+                    by=f"rollback:{self.role}", reason=str(reason or self.why),
+                    restore=({self.rel: self.claim_before} if self.claim_before else None),
+                    # 写之前没有这一条 ⇒ 摘掉（"claims 无新增行"）；有 ⇒ 原样写回。
+                    drop=(None if self.claim_before else [self.rel]))
+                out["claim_restored"] = bool(got.get("checked"))
+                if not got.get("checked"):
+                    problems.append(f"写权占用没恢复：{got.get('why') or '没给原因'}")
+            else:
+                problems.append("没有实例码 ⇒ 写权占用没恢复（不拿 task_id 兜底）")
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"写权占用没恢复（{type(exc).__name__}: {exc}）")
+        # ---- 4) ARTIFACTS -------------------------------------------------------
+        try:
+            out["artifacts_removed"] = self._trim_artifacts(problems)
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"产物归属没回退（{type(exc).__name__}: {exc}）")
+        out["ok"] = not problems
+        out["at"] = S.now_iso()
+        self.armed = False
+        self._audit(out)
+        return out
+
+    def _trim_artifacts(self, problems: list[str]) -> int:
+        """摘掉快照之后追加、且 `path` 就是这一份稿的那些行；返回摘掉几行。"""
+        if not self.root or not self.rel:
+            return 0
+        from .. import artifacts as _A
+
+        path = _A.ledger_path(self.root)
+        if not path.is_file():
+            return 0
+        raw = path.read_bytes()
+        if not raw:
+            return 0
+        body = raw.split(b"\n")
+        if body and body[-1] == b"":
+            body = body[:-1]
+        if len(body) <= self.artifacts_lines:
+            return 0
+        tail = body[self.artifacts_lines:]
+        keep = body[:self.artifacts_lines]
+        removed = 0
+        for line in tail:
+            if not line.strip():
+                continue
+            try:
+                import json as _json
+
+                one = _json.loads(line.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                problems.append("ARTIFACTS 追加段有一行读不懂 ⇒ 整段不动")
+                return 0
+            if str((one or {}).get("path") or "").replace("\\", "/") != self.rel:
+                problems.append("ARTIFACTS 追加段里混着别的产物 ⇒ 整段不动")
+                return 0
+            removed += 1
+        payload = (b"\n".join(keep) + b"\n") if keep else b""
+        tmp = path.with_name(f"{path.name}.{id(self)}.rollback.tmp")
+        tmp.write_bytes(payload)
+        import os as _os
+
+        _os.replace(tmp, path)
+        return removed
+
+    def _audit(self, reading: Mapping[str, Any]) -> None:
+        """追加一行回滚审计；写不进去不改变回滚结论（但留问题串）。"""
+        if not self.root:
+            return
+        try:
+            path = Path(self.root) / "runs" / "landing-rollbacks.jsonl"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            row = {"at": reading.get("at") or S.now_iso(), "role": self.role,
+                   "task_id": self.task_id, "instance_code": self.instance_code,
+                   "rel": self.rel, "reason": str(reading.get("reason") or self.why),
+                   "ok": bool(reading.get("ok")),
+                   "file_restored": bool(reading.get("file_restored")),
+                   "mtime_restored": bool(reading.get("mtime_restored")),
+                   "claim_restored": bool(reading.get("claim_restored")),
+                   "artifacts_removed": int(reading.get("artifacts_removed") or 0),
+                   "problems": list(reading.get("problems") or [])}
+            with open(path, "a", encoding="utf-8", newline="\n") as fh:
+                import json as _json
+
+                fh.write(_json.dumps(row, ensure_ascii=False, default=str) + "\n")
+        except OSError:  # noqa: BLE001 —— 审计写不进去不改变回滚结论（读数里已有 problems）
+            pass
+
+
 class _RegisterStatement(_LandManuscript, _IngestManuscript):
     def _statement_bits(self, *, origin: str, lit_id: str, proof_text: str,
                         quote_verified: bool | None,
@@ -3609,6 +3833,48 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         out["reading"]["why"] = out["reason"]
         out["reading"]["missing"] = missing
         return out
+
+    @staticmethod
+    def _preflight_proof_text_gate(*, kind: str, statement_full: str,
+                                   statement_id: str, proof_text: str,
+                                   proof_no: Any, origin: str, lit_id: str,
+                                   manuscript_path: str, bits: Any,
+                                   store: Any = None) -> dict | None:
+        """正文闸的落稿前预检（①：同一判据，只把顺序提前）。
+
+        判据本体只有 `secretary_evidence.proof_text_manuscript_sign_gate` 一处；
+        秘书在 `record_statement` 里跑的是同一个函数。这里提前跑一次，被拒就
+        在落稿 / 占 claim 之前返回 —— 不改判据、不复制措辞、不新增拒码。
+
+        返回 `None` = 这一笔可以继续（含"这一格不适用"与"交给 B 的无签闸判"）；
+        返回 dict = 秘书会拒的那一份读数（调用方原样带回 `proof_text_gate`）。
+        """
+        if str(kind or "") == "concept":
+            # 秘书的 `_statement_body_gate` 对概念行跳过这一闸（良定义证明不认
+            # 文献占位签，但它有自己的 V 签闸），这里保持同一分界。
+            return None
+        if not str(proof_text or "").strip():
+            return None
+        from ..secretary_evidence import (
+            _bits_bear_evidence as _bear,
+            proof_text_manuscript_sign_gate as _gate,
+        )
+
+        try:
+            got = _gate(
+                store, proof_text=str(proof_text or ""),
+                statement_full=str(statement_full or ""),
+                statement_id=str(statement_id or ""),
+                proof_no=proof_no, origin=str(origin or ""),
+                source_lit_id=str(lit_id or ""),
+                defer_without_sign=bool(_bear(bits)),
+                manuscript_path=str(manuscript_path or ""))
+        except Exception as exc:  # noqa: BLE001 —— 预检没查成不许折成"放行"
+            return {"checked": False, "required": True, "ok": False,
+                    "refused": "proof_text_gate_unchecked", "covering": [],
+                    "reason": (f"正文闸的落稿前预检抛了（{type(exc).__name__}: {exc}）"
+                               "⇒ 判不了这一份正文有没有手稿签（没查成不是通过）")}
+        return got if str(got.get("refused") or "") else None
 
     @staticmethod
     def _signature_covers(store: Any, *, stmt_id: str, proof_no: Any, text: str,
@@ -5879,7 +6145,41 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # 边界：这里之后只剩"环境 / 写库"失败（没有秘书 / 写入期闸 / 秘书写失败）。
         # 那些不是"被拒的登记"——内容是闸接下来了的；它们的拒信带
         # `manuscript_landed=True`，不谎报"稿没落盘"。
+        # ---- ①（2026-12-13）：正文闸的预检，必须先于落稿 -------------------------
+        #
+        # 现场（真机 b-proof-000043，06:08:37）：B 自己的无签闸放行了（同一段正文
+        # 有一份跨载体的签），秘书的"签必须盖在手稿上"闸在 `record_statement` 里
+        # 才拒 —— 那时稿已经就地重写、写权占用已经落盘。真正的判据只有一处
+        # （`secretary_evidence.proof_text_manuscript_sign_gate`），这里只是把同一
+        # 个判据提前到"任何写入之前"跑一次：判据不复制，顺序改掉。
+        _preflight_gate = self._preflight_proof_text_gate(
+            kind=str(kind_now or ""), statement_full=full,
+            statement_id=str(stmt_id_now or ""),
+            proof_text=str(proof_text or ""), proof_no=proof_no_placement,
+            origin=str(origin or ""), lit_id=str(lit_id or ""),
+            manuscript_path=str(manuscript_path or ""), bits=bits,
+            store=self.store)
+        if _preflight_gate:
+            return _refuse(str(_preflight_gate.get("refused") or ""),
+                           str(_preflight_gate.get("reason") or ""),
+                           proof_text_gate=dict(_preflight_gate),
+                           manuscript_landed=False)
         _manuscript_landed = False
+        #: 落稿的可撤销快照（`_LandingRollback`）。只在真有落稿动作时被填；
+        #: 任何"落稿之后的受控拒"都先回滚它，再返回拒信。
+        _rollback: dict = {}
+
+        def _refuse_landed(code: str, why: str, **extra: Any) -> dict:
+            """落稿之后的受控拒：先撤销这一笔的落稿，再返回拒信（不回滚成功就如实说）。"""
+            snap = _rollback.get("snapshot")
+            if snap is not None:
+                got = snap.rollback(reason=str(code or ""))
+                extra["manuscript_rollback"] = got
+                # 回滚成功 ⇒ 稿回到写之前（新文件已删 / 旧字节与 mtime 已恢复），
+                # 这一笔就不再是"稿落了、台账没落"；回滚失败 ⇒ 保留真实读数。
+                if got.get("ok"):
+                    extra["manuscript_landed"] = False
+            return _refuse(code, why, **extra)
         # ---- 甲（2026-11-13 裁决）：引文侧新命题先落一份 B 稿，再登记 ----------------
         #
         # 业主：「从引文侧录入命题…每个命题落手稿（落是正确的）」＋「闸设在 B 侧写手稿侧
@@ -5895,14 +6195,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 statement_full=full, proof_text=str(proof_text or ""), label=label,
                 # 2026-11-13（统一开稿）：上面刚判过的那份读数交给开稿口复用
                 # （同一段字节、同一道判据；开稿口不再问第二次模型）。
-                form_reading=_own_form_reading)
+                form_reading=_own_form_reading, rollback=_rollback)
             _citation_reading = dict(_cited)
             if not _cited.get("ok"):
-                return _refuse(
+                return _refuse_landed(
                     str(_cited.get("refused") or "citation_manuscript_not_landed"),
                     str(_cited.get("why")
                         or "引文侧登记要先落一份 b-稿，而这一份没落成 ⇒ 整笔不写"),
-                    manuscript_landed=False,
+                    manuscript_landed=_manuscript_landed,
                     citation_manuscript=dict(_cited))
             manuscript_text = str(_cited.get("text") or "")
             manuscript_path = str(_cited.get("path") or "")
@@ -5915,12 +6215,13 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             manuscript_washed = bool(manuscript_wash.get("washed"))
             _manuscript_landed = bool(_cited.get("written"))
             if not _manuscript_landed:
-                return _refuse(
+                return _refuse_landed(
                     "citation_manuscript_not_landed",
                     "引文侧登记：b-稿没有写成（不是「已经有一份相同的」就是「写不进去」）⇒ "
                     f"整笔不写。改法：确认工作区 `{_MFAM.DIR_OF['b-proof']}/` 可写、"
                     "号源可用，再重交这一笔",
-                    manuscript_landed=False, citation_manuscript=dict(_cited))
+                    manuscript_landed=_manuscript_landed,
+                    citation_manuscript=dict(_cited))
         if _rewrite_body:
             b_manuscript = self._land_b_manuscript(
                 statement_id=stmt_id_now, statement_full=full,
@@ -5929,7 +6230,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 # 登记这一笔自己会在后面按携带稿写一次依赖面
                 # （`_receive_carried_manuscript`）：落稿口径不重复写，否则同一条边
                 # 会落成 `stmt:X` 与 `stmt:X#p2` 两行（两个路径组）。
-                write_dependency_edges=False)
+                write_dependency_edges=False, rollback=_rollback)
             _manuscript_landed = bool(
                 b_manuscript.get("written") or b_manuscript.get("preserved"))
             if not _manuscript_landed and not _b_source_text.strip():
@@ -5937,7 +6238,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 # 落稿失败读成整笔拒：调用方已经递了一份（盘上 / 参数）稿的那一档，
                 # 登记能不能落不取决于 b-稿这一份改写载体（改前也是这个口径）。
                 _land_problem = dict(b_manuscript.get("problem") or {})
-                return _refuse(
+                return _refuse_landed(
                     str(_land_problem.get("kind") or "b_manuscript_not_landed"),
                     "这一笔过了全部内容/签闸，而 B 的改写稿没有落成"
                     f"（{str(b_manuscript.get('why') or '未说明原因')}）⇒ "
@@ -5945,7 +6246,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     f"`{_MFAM.DIR_OF['b-proof']}/b-proof-<B稿号>.md` 可写、且没有被另一版已签"
                     "正文占住；再重交这一笔（同一份正文重放是幂等的）",
                     b_manuscript=dict(b_manuscript),
-                    manuscript_landed=False)
+                    manuscript_landed=_manuscript_landed)
             if not _b_source_text.strip():
                 # 本次手稿来自预览 ⇒ 用落盘后的最终字节（登记元信息已补上）替换。
                 manuscript_text = str(b_manuscript.get("text") or "")
@@ -5959,7 +6260,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 manuscript_washed = bool(manuscript_wash.get("washed"))
         sec = self._statement_secretary()
         if sec is None:
-            return _refuse("secretary_unavailable",
+            return _refuse_landed("secretary_unavailable",
                            "这一趟没有秘书 ⇒ 命题写不了（写入侧是 B 的活，但落盘归秘书："
                            "`Secretary.record_statement`。不许退回'B 自己写'那条后备路）"
                            + (f"；{self.secretary_problem}" if self.secretary_problem else ""),
@@ -6104,7 +6405,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                             quote_manuscript=_quote_rel)
             # 正文写不进去 ⇒ 升档这一笔也不用问了（闸只会拒）：照实回这一笔的拒码。
             if pre_write.get("refused"):
-                return _refuse(str(pre_write.get("refused") or "proof_text_not_written"),
+                return _refuse_landed(
+                               str(pre_write.get("refused") or "proof_text_not_written"),
                                str(pre_write.get("reason") or ""),
                                stmt_id=stmt_id_now, upgraded=False,
                                manuscript_landed=_manuscript_landed,
@@ -6119,9 +6421,17 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # 自己的号段（`f-proof-<稿号>.md`），与命题号是两个号段，不能当候选。
         candidate_stmt_id = ""
         candidate_source = ""
-        written = sec.record_statement(payload, role="B",
-                                       candidate_id=candidate_stmt_id,
-                                       adjudication=_same_adjudication)
+        try:
+            written = sec.record_statement(payload, role="B",
+                                           candidate_id=candidate_stmt_id,
+                                           adjudication=_same_adjudication)
+        except Exception:  # noqa: BLE001 —— 抛了也要把落稿撤掉，再原样抛
+            _snap = _rollback.get("snapshot")
+            if _snap is not None:
+                _rb = _snap.rollback(reason="record_statement_exception")
+                if _rb.get("ok"):
+                    _manuscript_landed = False
+            raise
         # ---- 判/落拆段的落点（NT2）：号与路径号拿到了，才把判过的档位追加一行 ----
         #
         # 业主口径：「在语义判断拿到（注册或匹配到）准确的命题号及路径号后一并录入」。
@@ -6169,7 +6479,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             refused_extra = {k: v for k, v in written.items()
                              if k in ("literature_rows", "available_lit_ids", "unresolved",
                                       "stmt_id_candidate")}
-            return _refuse(str(written.get("refused") or "write_failed"),
+            return _refuse_landed(
+                           str(written.get("refused") or "write_failed"),
                            str(written.get("reason") or "秘书没写这一笔"),
                            # D2：候选号被占（`stmt_id_taken`）时，拒信要点名是哪个号被占。
                            stmt_id=str(written.get("stmt_id") or stmt_id_now or ""),
@@ -6180,6 +6491,17 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                            **refused_extra,
                            **({"canonical_history": list(pre_write.get("canonical_history") or [])}
                               if pre_write.get("canonical_written") else {}))
+        # ---- ①：台账这一笔有没有真的把这一份稿接住？ -------------------------
+        #
+        # `created` / `merged` / canonical 覆盖这三档里，行已经指向这份稿（或正文
+        # 已经写进行），再回滚稿就会留下"行说稿在、盘上没有"的悬挂引用 ⇒ 从这一刻
+        # 起禁止回滚（后面的受控拒只针对"附件没挂上"）。重复 / 升档但没写 canonical
+        # 的那几档，行仍是旧正文 —— 稿可以安全回到写之前，继续留着快照。
+        if (written.get("created") or written.get("merged")
+                or pre_write.get("canonical_written")):
+            _snap_done = _rollback.get("snapshot")
+            if _snap_done is not None:
+                _snap_done.armed = False
         # ---- verifications 行也落同一个路径号 --------------------------------------
         #
         # 三处同号的那第三处：V 落签时还没有路径号（那一格空着），这一笔由秘书分配完
@@ -6550,14 +6872,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 _dup_row = dict(written.get("row") or {})
             _dup_has_proof = _row_has_proof(_dup_row)
             if attach.get("refused"):
-                return _refuse(str(attach["refused"]), str(attach.get("reason") or ""),
+                return _refuse_landed(str(attach["refused"]), str(attach.get("reason") or ""),
                                stmt_id=stmt_dup,
                                **_optimized_reading(attach))
             if attach.get("canonical_pending"):
                 # 这一笔要写 canonical 而写不进去（没有 store / 行不在）⇒ 必须给一条
                 # 明确的拒绝码。折成 duplicate_statement 会让"正文一行没落"看起来
                 # 像"这条定理早就登记过了"，而正文去哪了没有任何一格说得出来。
-                return _refuse("canonical_not_written",
+                return _refuse_landed("canonical_not_written",
                                ("这一笔带来的 canonical 正文没有写进库："
                                 + str(attach.get("reason") or "没有可写的行")
                                 + " ⇒ 盘上那一份 `proof_text` 没有被改动。"
@@ -6674,7 +6996,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     out.update(_path_receipt)
                 return out
             if proofs_listed and not attach.get("already"):
-                return _refuse("proofs_not_attached",
+                return _refuse_landed("proofs_not_attached",
                                str(attach.get("reason") or "证明清单没挂上"),
                                stmt_id=stmt_dup,
                                evidence_kind=self._evidence_kind_on_disk(stmt_dup),
@@ -6686,7 +7008,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             # 指回正路，指的必须是这条动作上真有的做法：同一条命题的第 2 份及以后的证明走
             # `proofs=[{proof_no: N, text: …}]`；确实是另一条命题就把差异写进
             # `statement_full`（正文按规范化比不同才会落新的一行）。
-            return _refuse("duplicate_statement",
+            return _refuse_landed("duplicate_statement",
                            "同一条命题（按规范化后的 statement_full 比）已在册 ⇒ "
                            "秘书查重后没有新建行；要引用它请用返回的 stmt_id。"
                            "同一命题的第 2 份及以后的证明走 `proofs=[{proof_no: N, text: …}]`"
@@ -6709,7 +7031,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         if not written.get("checked") or not written.get("created"):
             extra = {k: v for k, v in written.items()
                      if k in ("literature_rows", "available_lit_ids", "unresolved")}
-            return _refuse(str(written.get("refused") or "write_failed"),
+            return _refuse_landed(str(written.get("refused") or "write_failed"),
                            str(written.get("reason") or "秘书没写这一笔"),
                            stmt_id=str(written.get("stmt_id") or ""), **extra)
         stmt_id = str(written["stmt_id"])
@@ -6743,12 +7065,12 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         if attach.get("refused"):
             # 换正文那一笔被拒（`optimized_blocked`：没有签 / 签的不是这一份）⇒ 不许当
             # 成功返回：盘上那一份 `proof_text` 一个字都没动，读数在 `_optimized_reading`。
-            return _refuse(str(attach["refused"]), str(attach.get("reason") or ""),
+            return _refuse_landed(str(attach["refused"]), str(attach.get("reason") or ""),
                            stmt_id=stmt_id, **_optimized_reading(attach))
         if proofs_listed and not attach.get("written"):
             # 行已经由秘书落好了（#p1 在盘上），而清单没挂上 —— 不许当成功返回：
             # 调用方会以为"这条定理的第二份证明交上去了"。如实报，并给出 stmt_id。
-            return _refuse("proofs_not_attached",
+            return _refuse_landed("proofs_not_attached",
                            ("命题那一行已经落好了（stmt_id 见下），而证明清单没挂上："
                             + str(attach.get("reason") or "原因不明")
                             + " ⇒ 第 2 份及以后的证明没有写进库（不是写了一半，是那几条没写）"),
@@ -8535,7 +8857,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
 
     def _land_citation_manuscript(self, *, statement_full: str, proof_text: str,
                                   label: str = "",
-                                  form_reading: Mapping[str, Any] | None = None
+                                  form_reading: Mapping[str, Any] | None = None,
+                                  rollback: dict | None = None
                                   ) -> dict[str, Any]:
         """引文侧登记：先给这条新命题落一份 B 稿（`reports/b-proof-<B稿号>.md`）。
 
@@ -8578,6 +8901,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                "fix": "", "next_step": "", "problems": [],
                                "form": {}}
         root = str(getattr(self.store, "root", "") or "")
+        #: ① 快照必须取在 `open_manuscript` 之前：开稿会落骨架 + 追加 ARTIFACTS，
+        #: 落稿之后再取快照会把"新建的那份稿"当成"原来就在"，回滚就删不掉它。
+        _artifacts_before = _artifacts_line_count(root) if rollback is not None else 0
         if not root:
             out.update(checked=False, refused="no_workspace",
                        why="这一趟没有工作区 ⇒ 这份 b-稿没有落点（不是「不用落稿」）")
@@ -8613,6 +8939,18 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         mid = str(opened.get("manuscript_id") or "")
         rel = str(opened.get("path") or "")
         out.update(manuscript_id=mid, path=rel)
+        if rollback is not None and "snapshot" not in rollback and rel:
+            from .. import identity as _IDENT_CB_RB
+
+            _rb_ident = _IDENT_CB_RB.absolute_identity(
+                self.store, "B", actor=str(self.actor or ""))
+            rollback["snapshot"] = _LandingRollback.capture(
+                root, rel, role="B",
+                task_id=str(_rb_ident.get("task_id") or ""),
+                instance_code=str(_rb_ident.get("code") or ""),
+                why="citation_manuscript 落稿",
+                existed=bool(opened.get("existing")),
+                artifacts_lines=_artifacts_before)
         # 产物归属（实例级绝对编码）：B 的落稿口此前只落角色名，于是同一 B 角色
         # 两个实例的 b-稿在台账上分不开。身份从 `identity.resolve_identity` 取
         # （与收编占用同一处），`instance_code` 是名册项出生号、`task_id` 只作记录。
@@ -8753,7 +9091,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                            source_manuscript: str = "",
                            dependencies: Any = None,
                            write_dependency_edges: bool = True,
-                           manuscript_id: str = "") -> dict:
+                           manuscript_id: str = "",
+                           rollback: dict | None = None) -> dict:
         """把 B 的改写正文落成 `reports/b-proof-<B稿号>.md`（可签的载体）。
 
         ## 为什么在 B 的动作里落盘（而不是让 B 自己写文件）
@@ -8913,6 +9252,20 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # 重渲 `## 依赖`），`proof_no` 递增、正文 sha256 重算，不新落第二个文件
         # （不出现 `b-proof-000041-v2.md` 这类新名）。
         _target = _PR.entry_relpath(family="B", manuscript_id=mid)
+        # ---- ①（2026-12-13）：落稿前定格这一份稿的"写之前"四样 -------------
+        #
+        # 为什么在这里（而不是落稿之后）：就地重写那一支会覆盖旧字节，落稿之后
+        # 就再也读不到"原来是什么"；mtime 也已经被改写。快照只读，不写盘。
+        if rollback is not None and "snapshot" not in rollback:
+            from .. import identity as _IDENT_RB
+
+            _rb_ident = _IDENT_RB.absolute_identity(
+                self.store, "B", actor=str(self.actor or ""))
+            rollback["snapshot"] = _LandingRollback.capture(
+                root, _target, role="B",
+                task_id=str(_rb_ident.get("task_id") or ""),
+                instance_code=str(_rb_ident.get("code") or ""),
+                why="register_statement 落稿")
         #: 依赖面的写口（R5 第二半）：行进 `## 依赖` 段的那一次事务里一起落台账。
         #: `rel` 是这一份稿的落点（`_target`），`body_sha` 是这一版正文的签尺 ——
         #: 秘书按它们认「这是第几条路径的依赖面」，不按调用方给的号。
@@ -9575,13 +9928,22 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             out, rel=path, family=family, target="", reading=reading)
         if _claim_refused:
             return _claim_refused
-        got, origin, kind = self._register_pointer_manuscript(
-            path, provenance=provenance, reading=reading,
-            nontriviality=nontriviality)
+        try:
+            got, origin, kind = self._register_pointer_manuscript(
+                path, provenance=provenance, reading=reading,
+                nontriviality=nontriviality)
+        except Exception:
+            out["intake_claim_released"] = self._release_ingest_claim(
+                out, rel=path, why="登记那一笔抛了 ⇒ 收编占用随这一笔撤销")
+            raise
         if not isinstance(got, dict):
+            out["intake_claim_released"] = self._release_ingest_claim(
+                out, rel=path, why="登记没有返回读数 ⇒ 收编占用随这一笔撤销")
             return self._ingest_fail(out, "registration_refused",
                                      "登记没有返回读数（不假装写成）")
         if not got.get("ok"):
+            out["intake_claim_released"] = self._release_ingest_claim(
+                out, rel=path, why=str(got.get("why") or got.get("reason") or "登记被拒"))
             code = str(got.get("kind") or got.get("refused")
                        or "registration_refused")
             why = str(got.get("error") or got.get("reason")
@@ -10158,6 +10520,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             reading=reading, row=row, plan=plan, out=out, requested=requested,
             family=family, want_no=want_no, target=target, path=path,
             path_group=path_group)
+        if not got.get("ok"):
+            # 写库这一笔被拒 / 一格没写 ⇒ 写库前登记的收编占用随这一笔撤销。
+            out["intake_claim_released"] = self._release_ingest_claim(
+                out, rel=path, why=str(got.get("reason") or got.get("refused")
+                                        or "apply 受控拒"))
         if got.get("ok") and not isinstance(_nt.get("record"), Mapping):
             from .. import secretary as _SEC
 
