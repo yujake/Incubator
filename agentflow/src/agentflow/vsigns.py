@@ -712,7 +712,8 @@ def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
     """
     out: dict[str, Any] = {"checked": False, "found": False, "written": False,
                            "already": False, "path": "", "sha": "", "at": "",
-                           "reason": "", "why": "", "fault": {}}
+                           "reason": "", "why": "", "fault": {}, "state": "",
+                           "carrier": "", "pairing": ""}
     f = dict(fault or {})
     out["fault"] = {
         "ledger": str(f.get("ledger") or ""),
@@ -722,6 +723,9 @@ def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
         "fault_kind": str((f.get("secretary_judge") or {}).get("fault_kind")
                           if isinstance(f.get("secretary_judge"), Mapping)
                           else f.get("fault_kind") or ""),
+        #: 2026-12-13：这条 fault 审的是哪份稿（撤签证据的一部分 —— 读侧要能反查
+        #: "撤的那一签与这条 fault 是不是同一份稿"；真机上它们曾经不是）。
+        "manuscript": _norm_rel(f.get("manuscript") or f.get("object_path")),
     }
     try:
         key = _sha_key(proof_sha)
@@ -736,6 +740,23 @@ def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
         return out
     out["found"] = True
     doc = dict(got.get("sign") or {})
+    # ---- 2026-12-13：载体不同就不撤（撤错签 = 把一份成立的签弄死） ---------------
+    #
+    # 现场：同一段正文（同 sha）落在 F 与 B 两份稿上，V 对 B 那份判「有毛病」，
+    # 而 `out/vsigns/<sha>.json` 那份签盖在 F 那份稿上 —— 改前按 sha 撤，把 F 的签
+    # 弄成了"病态"。判据本体在 `v_carrier.pairing`（与病态口、短路口同一份实现）；
+    # 只有两边都记载体且确实不同才收手，任何一侧没记载体仍按旧口径撤（fail-closed）。
+    from . import v_carrier as _VC
+
+    out["carrier"] = _VC.sign_carrier(doc)
+    _how = _VC.pairing(sign=doc, row=f)
+    out["pairing"] = str(_how.get("state") or "")
+    if str(_how.get("state") or "") == _VC.CARRIER_DIFFERENT:
+        out.update(checked=True, written=False, state="carrier_mismatch",
+                   why=("不撤这一签：" + str(_how.get("why") or "")
+                        + " ⇒ 撤签只撤盖在同一份稿上的那一签（要撤这份稿上的签，"
+                          "得先有对这份稿的判定）"))
+        return out
     if doc.get("withdrawn"):
         out.update(already=True, at=str(doc.get("withdrawn_at") or ""),
                    reason=str(doc.get("withdrawn_reason") or ""),
@@ -791,7 +812,10 @@ def sign_pathology(root: Any, artifact_sha: Any = "") -> dict[str, Any]:
         "checked": False, "found": False, "state": "unreadable",
         "pathological": False, "unrepaired": False, "blocker": "",
         "already_withdrawn": False, "sha": str(artifact_sha or "").strip().lower(),
-        "sign_at": "", "last_fault_at": "", "fault": {}, "why": ""}
+        "sign_at": "", "last_fault_at": "", "fault": {}, "why": "",
+        #: 2026-12-13：这一签的载体 / 它与那条 fault 的载体配对（`same` / `different` /
+        #: `unknown`）/ 撤签记录盖在另一份稿上的那一条读数（错撤，不按病态读）。
+        "carrier": "", "pairing": "", "withdrawn_carrier_mismatch": {}}
     try:
         from . import verifications as _VR
 
@@ -812,13 +836,36 @@ def sign_pathology(root: Any, artifact_sha: Any = "") -> dict[str, Any]:
         return out
     blocked = bool(got.get("blocker"))
     withdrawn = bool(got.get("already_withdrawn"))
+    # ---- 2026-12-13：撤签是不是"这一签"的，看载体（`v_carrier.pairing`）--------
+    #
+    # 现场：一份 F 稿的签被 B 稿上的 fault 撤掉（同 sha、不同稿），改前这里只看
+    # `withdrawn` ⇒ 那份本来成立的签永久读成病态。撤签文件里记着 fault 的载体
+    # （`withdrawn_by_fault` 的 `manuscript`，见 `withdraw_sign_for_fault`），与这一签的
+    # `artifact_path` 一比就知道是不是同一份稿：确实不同 ⇒ 那一笔撤签是错撤，不按病态读
+    # （读数里说清 "错撤"，不静默清掉历史）。
+    mismatch = {}
+    if withdrawn and not blocked:
+        from . import v_carrier as _VC
+
+        fault_cell = dict(doc.get("withdrawn_by_fault") or {}) \
+            if isinstance(doc.get("withdrawn_by_fault"), Mapping) else {}
+        how = _VC.pairing(sign=dict(got.get("sign") or {}), row=fault_cell)
+        if str(how.get("state") or "") == _VC.CARRIER_DIFFERENT:
+            mismatch = dict(how)
+            withdrawn = False
     pathological = bool(blocked or withdrawn)
     out.update(pathological=pathological,
                unrepaired=bool(blocked and not withdrawn),
+               carrier=str(got.get("carrier") or ""),
+               pairing=str(got.get("pairing") or ""),
+               withdrawn_carrier_mismatch=mismatch,
                state=("sign_then_fault" if pathological else "clean"))
     if pathological:
         out["why"] = ("病态：签+fault —— "
                       + str(got.get("why") or "同一份正文先有签、之后又有站得住的 fault"))
+    elif mismatch:
+        out["why"] = ("这一签的撤签记录盖在另一份稿上（" + str(mismatch.get("why") or "")
+                      + "）⇒ 不按病态读：那份 fault 不是这一签的")
     return out
 
 

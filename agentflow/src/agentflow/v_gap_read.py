@@ -15,6 +15,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 from . import evidencebits as EB  # 等级的唯一派生口（`derive_grade` / 反算表）
 from . import jsonlfile as JF
 from . import schema as S  # 编号形态的唯一来源（六位 / 旧四位读侧兼容）
+from . import v_carrier as _CV  # 载体配对的唯一判据（与病态口同一份实现）
 from .proofloc import DEFAULT_PROOF_NO  # canonical 证明号只有一个出处（`proofloc`）
 
 
@@ -199,14 +200,19 @@ def issued_sign_short_circuit(root: str | Path, *, proof_text: str = "",
     #
     # 三态：签没记载体（老签文件）/ 这一趟没点名手稿 ⇒ `covers_manuscript=None`，
     # 按旧口径继续短接（"不知道"不许折成"盖不到"）。
-    _wanted = str(rel or "").strip()
-    _signed_on = str(sign.get("artifact_path") or "").strip().replace("\\", "/")
-    if _wanted and _signed_on and _wanted != _signed_on:
+    #
+    # 2026-12-13：判据本体搬进 `v_carrier.pairing`（与病态口 `sign_then_fault_scar`
+    # 同一份实现）—— 两处各写一套正是"签后 fault 假配对"的成因（同一个正文 sha 落在
+    # F / B 两份稿上时，一处说"盖不到"、另一处说"就是这一签的病态"）。
+    _wanted = _CV.norm_rel(rel)
+    _how = _CV.pairing(sign=sign, row_path=_wanted)
+    _signed_on = str(_how.get("sign") or "")
+    if str(_how.get("state") or "") == _CV.CARRIER_DIFFERENT:
         out.update(found=False, covers_manuscript=False,
                    ledger=str(pointer.get("ledger") or ""),
                    verification_id=str(pointer.get("verification_id") or ""),
                    why=(f"这一份正文（sha {key[:12]}…）的签盖在 `{_signed_on}` 上，"
-                        f"而这一趟要审的是 `{_wanted}` ⇒ 那一签盖不到这一份稿"
+                        f"而这一趟要审的是 `{_how.get('row')}` ⇒ 那一签盖不到这一份稿"
                         "（正文相同不是同一份稿：签钉的是文件）⇒ 照常判、照常发签"))
         return out
     out["covers_manuscript"] = (True if (_wanted and _signed_on) else None)

@@ -19,6 +19,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from . import jsonlfile as JF
 from . import schema as S  # 编号形态的唯一来源（六位 / 旧四位读侧兼容）
+from . import v_carrier as _VC  # 载体配对的唯一判据（纯模块，无环）
 
 
 def _hold_runs(
@@ -336,22 +337,43 @@ def _standing_faults(
 
 def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
                          manuscript_rel: Any = "") -> dict[str, Any]:
-    """这一份正文是不是「先签了、之后同 sha 又落了站得住的 fault」（纯读）。
+    """这一份正文是不是「先签了、之后同一份稿上又落了站得住的 fault」（纯读）。
 
-    判据（业主 2026-12-09 裁定，probe-resubmit §7）：
+    判据（业主 2026-12-09 裁定，probe-resubmit §7；2026-12-13 补载体维）：
     1. `out/vsigns/<sha>.json` 在盘上（签只认正式颁发的那一份，不认稿上的字）；
     2. 全部 V 台账（`verifications/*.jsonl` + `verifications/pending/*.jsonl`）里
-       同一 `proof_sha256` 的最晚一条「站得住的 fault」；
-    3. `sign.at < last_fault.at` ⇒ `blocker="sign_then_fault"`。
+       同一 `proof_sha256` 的、「站得住的 fault」；
+    3. 那一条 fault 的载体 == 这一签的载体（`artifact_path` vs 台账行的
+       `manuscript` / `object_path`；判据本体在 `v_carrier.pairing`，与短路口
+       `issued_sign_short_circuit` 同一份实现）；
+    4. 取配对上的那些里最晚的一条，`sign.at < last_fault.at` ⇒ `blocker="sign_then_fault"`。
+
+    ## 为什么第 3 条必须有（2026-12-13，真机 my-research-4）
+
+    同一份 `## 证明` 正文可以落在两条稿路径上（F 的稿与 B 的稿），正文 sha 相同、稿不同。
+    改前这一格只比 sha 与两个时刻 ⇒ 「F 稿的签 + B 稿的 fault」被读成同一条病态，
+    那份本来成立的 F 签被撤、收工门从 06:24 红到停机。签钉的是文件（`artifact_path`），
+    fault 钉的是它审的那份稿 —— 两边都记载体时，不同就不配对。
 
     「站得住」用 `sign_rows.fault_stands` 的既有口径（程序性 / 文风不是对正文的判定，
     同一份正文可原样再送，不算签后 fault）。读不出来 ⇒ `checked=False` + `why`
     （不是「没有签后 fault」）。签文件已经标 `withdrawn` 时仍报 blocker（那是证据），
     另给 `already_withdrawn=True`。
+
+    返回键：`checked` / `found` / `sha` / `sign_at` / `last_fault_at` / `fault` /
+    `blocker` / `already_withdrawn` / `why`，另有
+    `carrier`（这一签的载体）/ `pairing`（`same` / `different` / `unknown`）/
+    `other_carrier_faults`（同 sha 但不配对的那几条：读数，不拦）。
     """
     out: dict[str, Any] = {"checked": False, "found": False, "sha": "",
                            "sign_at": "", "last_fault_at": "", "fault": {},
-                           "blocker": "", "already_withdrawn": False, "why": ""}
+                           "blocker": "", "already_withdrawn": False, "why": "",
+                           #: 这一签盖在哪份稿上（签文件的 `artifact_path`）。
+                           "carrier": "",
+                           #: 这一签与最晚那条同 sha fault 的载体配对（三态）。
+                           "pairing": "", "pairing_why": "",
+                           #: 同 sha、但盖在另一份稿上的 fault（读数，不拦门）。
+                           "other_carrier_faults": []}
     sha = str(proof_sha256 or "").strip().lower()
     if not sha:
         sha = submission_body_sha(root, manuscript_rel=manuscript_rel)
@@ -373,6 +395,7 @@ def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
     out["found"] = True
     out["sign_at"] = str(doc.get("at") or "")
     out["already_withdrawn"] = bool(doc.get("withdrawn"))
+    out["carrier"] = _VC.sign_carrier(doc)
     try:
         faults_by_sha, problems = _standing_faults(root)
     except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
@@ -389,7 +412,40 @@ def sign_then_fault_scar(root: Any, proof_sha256: Any = "", *,
         out["why"] = "同一份正文没有站得住的 fault ⇒ 不是「签后 fault」"
         return out
     faults.sort(key=lambda one: (one[0], one[1], one[2]))
-    at, source, _index, row = faults[-1]
+    # ---- 载体维（2026-12-13）：只有盖在同一份稿上的 fault 才算这一签的病态 -------
+    paired: list[tuple[str, str, int, dict[str, Any]]] = []
+    pairing_why = ""
+    for one in faults:
+        how = _VC.pairing(sign=doc, row=one[3])
+        if how.get("paired"):
+            paired.append(one)
+            if not pairing_why:
+                pairing_why = str(how.get("why") or "")
+            continue
+        out["other_carrier_faults"].append({
+            "at": str(one[0] or ""),
+            "verification_id": str(dict(one[3]).get("verification_id") or ""),
+            "carrier": str(how.get("row") or ""),
+            "why": str(how.get("why") or ""),
+        })
+    if not paired:
+        # 一条都不配对：这一签与那些 fault 盖在不同的稿上 —— 不是同一条病态。
+        # 三态：`pairing` 说清是"确实不同"还是"某一侧没记载体"（后者会进 `paired`，
+        # 所以走到这里的一定是 `different`）。
+        from . import sign_counting as _SC2
+
+        out["pairing"] = _VC.CARRIER_DIFFERENT
+        out["pairing_why"] = pairing_why
+        out["last_fault_at"] = str(faults[-1][0] or "")
+        out["fault"] = _SC2._fault_reading(faults[-1][1], faults[-1][3])
+        out["why"] = (
+            "同一份正文（sha " + sha[:12] + "…）上的站得住 fault 盖在另一份稿上："
+            + "；".join(str(x.get("why") or "") for x in out["other_carrier_faults"][:2])
+            + " ⇒ 不是这一签的病态对（签钉的是文件：正文相同不是同一份稿）")
+        return out
+    out["pairing"] = _VC.CARRIER_SAME
+    out["pairing_why"] = pairing_why
+    at, source, _index, row = paired[-1]
     out["last_fault_at"] = at
     from . import sign_counting as _SC
 
