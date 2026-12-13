@@ -1724,10 +1724,18 @@ def _quote_leg_unmet(store: Any) -> tuple[list[str], dict[str, Any]]:
             f"{len(quote_rows)} 行，其中 {len(cited)} 行带了可核对的原文片段"
             f"（`quote_span` / `quote` 非空），而这 {len(cited)} 条"
             "没有一条 `quote_verified=True` —— "
-            "「哪几条没查到」本身不是交付（T1 口径）："
-            "原文取不回就派检索把原文取回来、或者换成核得到的引文；"
-            "只有真的取不回才允许记「未核到」，而且要在 `quote_reason` 里写清"
-            "为什么解决不了（不是把同一句「原文未取回」抄 N 遍）")
+            "判据原话是「有带引文的行、而一条都没核到」才红：至少核到一条就算过，"
+            "不是要求每一条都核。谁来核、用哪个入口：由 B 走 `own.register_statement`"
+            "（动作面 `B.register_statement`）把要核的那一行重新交一次"
+            "（`quote_verified=true`，原文片段放进 `proof_text` 或 `quote_span`）—— "
+            "写侧经 `quoteevidence.enforce_quote_evidence` → `quoteverify.check_quote` "
+            "当场逐字比对，命中就回填 `quote_span`；逐字对不上但语义相同的，由 H 的 "
+            "`H.judge_quote_semantics` 判、B 按回执回填 `quote_mode=semantic` + "
+            "`quote_span` + `quote_call_sha256`。另外：没有引文片段的 concept 行"
+            "（`quote_span` / `quote` 都空）不算分母 —— 它们不是「没核到的引文」，"
+            "别为了过这一格去给它们逐条补理由"
+            "（带着引文片段的那条确实取不回原文时，仍要在 `quote_reason` 记「未核到」；"
+            "它不会因此离开分母）")
     return unmet, reading
 
 
