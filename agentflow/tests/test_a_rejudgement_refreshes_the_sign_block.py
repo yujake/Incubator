@@ -191,10 +191,14 @@ def test_b_a_fault_on_the_same_sha_demotes_the_block(tmp_path, clock):
     row = _verify(st, verdict="有毛病", step=6, judge="fault")
     after = _block(st)
     assert after["signed"] is False, f"负判之后块还写着签：{after}"
-    assert after["verdict"] == "有毛病", after
+    # 2026-12-13（D6）：同 sha 的 fault 落到签之后，签块改成「已撤（late_fault#<那一行>）」——
+    # 判词不再抄 fault 的「有毛病」两个字，而是说清"这一签是被哪一行撤的"。
+    assert after["verdict"] == f"已撤（late_fault#{row['verification_id']}）", after
     assert (after["streak"], after["need"]) == (0, 3), after
     assert after["ledger"] == f"verifications/{SID}.jsonl#{row['verification_id']}", after
-    assert after["at"] == str(row["at"]), after
+    # 时间格是撤签时刻（与签文件里的 `withdrawn_at` 同一笔）；它不是 fault 行的 `at`。
+    sign_doc = VS.sign_of(st.root, after["proof_sha256"])["sign"]
+    assert after["at"] == str(sign_doc.get("withdrawn_at") or ""), (after, sign_doc)
     standing = VS.manuscript_sign_standing(
         (pathlib.Path(st.root) / REL).read_text(encoding="utf-8"),
         proof_sha=after["proof_sha256"], manuscript_path=REL)

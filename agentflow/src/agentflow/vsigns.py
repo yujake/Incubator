@@ -786,14 +786,18 @@ def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
     # 改前撤签只改 `out/vsigns/`，稿上那一行还是「已签=true；正文sha=旧值」⇒ 读稿的
     # 人/模型看到"这份稿有签"，与签文件相反（真机 b-proof-000043 的签块一直挂着
     # b3a8cf4a 的「已签=true」）。三处（台账 / 签文件 / 稿面）必须说同一句话。
+    #: 2026-12-13（D6）：`ledger` 是这一笔撤签的证据行（`fault["ledger"]`，真实台账
+    #: 锚点）；没有它才退回块上原值 —— 块上那两格必须能反查到"凭什么撤的"。
     out["manuscript_block"] = _stamp_withdrawn_sign_block(
         root, sign=doc, sha=key, reason=out["reason"],
-        at=str(doc.get("withdrawn_at") or ""))
+        at=str(doc.get("withdrawn_at") or ""),
+        ledger=str(out["fault"].get("ledger") or ""))
     return out
 
 
 def _stamp_withdrawn_sign_block(root: Any, *, sign: Mapping[str, Any], sha: str,
-                                reason: str, at: str) -> dict[str, Any]:
+                                reason: str, at: str,
+                                ledger: str = "") -> dict[str, Any]:
     """把签的载体上那一行签块改成「已撤（原因 + 时刻）」（永不抛；三态）。
 
     判据（缺一条就落那一档，不改别的字节）：
@@ -841,7 +845,7 @@ def _stamp_withdrawn_sign_block(root: Any, *, sign: Mapping[str, Any], sha: str,
     stamped = stamp_manuscript_sign(
         text, proof_sha=sha, streak=0, need=need, verdict=verdict,
         signer=str(block.get("signer") or "V"), at=str(at or ""),
-        ledger=str(block.get("ledger") or ""), statement_id="",
+        ledger=str(ledger or block.get("ledger") or ""), statement_id="",
         manuscript_id=manuscript_id_of(rel), signed=False)
     out["after"] = {"signed": False, "verdict": verdict, "at": str(at or "")}
     if stamped == text:
