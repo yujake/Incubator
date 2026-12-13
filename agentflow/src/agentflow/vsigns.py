@@ -781,6 +781,93 @@ def withdraw_sign_for_fault(root: Any, *, proof_sha: Any,
     out.update(written=True, at=str(doc.get("withdrawn_at") or ""),
                why=(f"签文件已标 withdrawn（{out['reason']}）：文件留在盘上作证据，"
                     "读侧不再把它当「已签」"))
+    # ---- D6（2026-12-13）：稿面签块也要改成「已撤（原因 + 时刻）」 -----------------
+    #
+    # 改前撤签只改 `out/vsigns/`，稿上那一行还是「已签=true；正文sha=旧值」⇒ 读稿的
+    # 人/模型看到"这份稿有签"，与签文件相反（真机 b-proof-000043 的签块一直挂着
+    # b3a8cf4a 的「已签=true」）。三处（台账 / 签文件 / 稿面）必须说同一句话。
+    out["manuscript_block"] = _stamp_withdrawn_sign_block(
+        root, sign=doc, sha=key, reason=out["reason"],
+        at=str(doc.get("withdrawn_at") or ""))
+    return out
+
+
+def _stamp_withdrawn_sign_block(root: Any, *, sign: Mapping[str, Any], sha: str,
+                                reason: str, at: str) -> dict[str, Any]:
+    """把签的载体上那一行签块改成「已撤（原因 + 时刻）」（永不抛；三态）。
+
+    判据（缺一条就落那一档，不改别的字节）：
+    1. 签自己记着载体且那份稿在盘上（`artifact_path`；不在 ⇒ `manuscript_missing`）；
+    2. 稿上有签块（没有 ⇒ `no_block`）；
+    3. 块盖的就是这一份正文（不是 ⇒ `not_this_sha`：不拿别的签去改这一块）；
+    4. 写盘失败 ⇒ `checked=False` + 理由（这一格没写成，不是"改过了"）。
+
+    写法复用 :func:`stamp_manuscript_sign`（同一行、同一组格子）：`已签=false`、
+    `判词=已撤（<理由>）`、`连续=0/need`、`时间=`=撤签时刻、`台账=`=撤签证据那一行。
+    不加新格子 —— 读侧（`manuscript_sign_reading`）因此逐字不变就能读出"这一份已撤"。
+    """
+    out: dict[str, Any] = {"checked": True, "state": "", "path": "", "line": 0,
+                           "why": "", "before": {}, "after": {}}
+    rel = _norm_rel(sign.get("artifact_path"))
+    if not rel or not (Path(str(root or "")) / rel).is_file():
+        out.update(state="manuscript_missing",
+                   why=(f"签记的载体 {rel!r} 不在盘上 ⇒ 没有可改的签块"
+                        "（不是「改过了」）"))
+        return out
+    out["path"] = rel
+    path = Path(str(root or "")) / rel
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        out.update(checked=False, state="unreadable",
+                   why=f"`{rel}` 读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成")
+        return out
+    block = manuscript_sign_reading(text, manuscript_path=rel)
+    if not block.get("found"):
+        out.update(state="no_block", why=f"`{rel}` 里没有 V 签块 ⇒ 没有可改的")
+        return out
+    if str(block.get("proof_sha256") or "") != str(sha or ""):
+        out.update(state="not_this_sha",
+                   why=(f"`{rel}` 的签块盖的是 "
+                        f"{str(block.get('proof_sha256') or '（空）')[:12]}…，"
+                        f"而撤的是 {str(sha or '')[:12]}… ⇒ 不改别人的块"))
+        return out
+    need = int(block.get("need") or 0) or int(SIGN_STREAK_NEED)
+    out["before"] = {"signed": bool(block.get("signed")),
+                     "verdict": str(block.get("verdict") or ""),
+                     "at": str(block.get("at") or ""),
+                     "ledger": str(block.get("ledger") or "")}
+    verdict = f"已撤（{reason}）"
+    stamped = stamp_manuscript_sign(
+        text, proof_sha=sha, streak=0, need=need, verdict=verdict,
+        signer=str(block.get("signer") or "V"), at=str(at or ""),
+        ledger=str(block.get("ledger") or ""), statement_id="",
+        manuscript_id=manuscript_id_of(rel), signed=False)
+    out["after"] = {"signed": False, "verdict": verdict, "at": str(at or "")}
+    if stamped == text:
+        out.update(state="unchanged",
+                   why=f"`{rel}` 的签块已经是「{verdict}」那一档（幂等：一个字节都没写）")
+        return out
+    tmp = path.with_name(path.name + ".withdraw.tmp")
+    try:
+        tmp.write_text(stamped, encoding="utf-8", newline="\n")
+        tmp.replace(path)
+    except OSError as exc:
+        out.update(checked=False, state="failed",
+                   why=(f"改稿面签块没写成（{type(exc).__name__}: {exc}）"
+                        " ⇒ 这一格没查成（块还是改之前那一版）"))
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass  # 临时文件删不掉不改变"这一笔没写成"这件事
+        return out
+    out["line"] = _sign_block_line(stamped)
+    out["state"] = "written"
+    out["artifact"] = reregister_manuscript(
+        root, rel, why=f"撤签之后改稿面签块（{verdict}，第 {out['line']} 行）")
+    out["why"] = (f"`{rel}` 第 {out['line']} 行的签块改成「{verdict}」"
+                  f"（时间={at or '（没读到）'}）")
     return out
 
 

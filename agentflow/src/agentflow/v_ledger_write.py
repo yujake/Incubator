@@ -31,6 +31,57 @@ def next_verification_id(root: str | Path, statement_id: str) -> str:
     return f"v-{S.format_id(len(rows) + 1)}"
 
 
+def _fault_ledger_ref(root: str | Path, ledger_path: Any, vid: str) -> str:
+    """这条 fault 在盘上的真实锚点（`verifications/<号>.jsonl#v-…`；拼不出 ⇒ 空串）。
+
+    为什么不猜：撤签与修复义务的正文都要"可反查"，一个打不开的锚点等于没有指针
+    （真机 pending 行是 `u-` 号、物理在 `verifications/pending/<sha>.jsonl`）。
+    """
+    try:
+        return (str(Path(ledger_path).relative_to(Path(str(root)))).replace("\\", "/")
+                + f"#{vid}")
+    except (ValueError, OSError):
+        return ""
+
+
+def _withdraw_before_append(root: str | Path, *, row: dict[str, Any],
+                            ledger_path: Any) -> None:
+    """fault 行落盘之前把同 sha 的签撤掉，并把读数写进这一行（D3）。
+
+    判据与 `_note_conjecture_refutation` 那一支逐字相同（只撤站得住的 fault；
+    程序性 / 文风不是对正文的判定），差别只在时机与指针：
+
+    - 时机：先算后落 ⇒ `sign_withdrawal` 会随这一行落盘（改前只进内存）；
+    - 指针：`fault["ledger"]` 用真实台账路径拼（改前 fault 行没有 `ledger` 键 ⇒
+      签文件里写的是空串，反查不到那一行）；
+    - 载体：撤不撤由 `vsigns.withdraw_sign_for_fault` 按 `v_carrier.pairing` 判
+      （另一份稿上的 fault 不许撤这一签）；本函数不另写一份判据。
+
+    永不抛：撤签失败不许把一次审校变成失败（台账那一行还没落，异常会把整笔带走）。
+    """
+    if str(row.get("verdict") or "") != _FAULT_VERDICT:
+        return
+    if "sign_withdrawal" in row:
+        return
+    try:
+        from .sign_rows import fault_stands as _fault_stands
+
+        if not _fault_stands(row):
+            return
+        from . import vsigns as _VS
+
+        vid = str(row.get("verification_id") or "")
+        fault = dict(row)
+        fault["ledger"] = _fault_ledger_ref(root, ledger_path, vid)
+        got = _VS.withdraw_sign_for_fault(
+            root, proof_sha=row.get("proof_sha256"), fault=fault)
+        if got.get("found"):
+            #: 只在这一行真的对着一份签时写上（"没有签可撤"的行逐字节不变）。
+            row["sign_withdrawal"] = got
+    except Exception:  # noqa: BLE001 —— 撤签失败不许带走这一行判定
+        return
+
+
 def _note_conjecture_refutation(root: str | Path, row: dict[str, Any]) -> dict[str, Any]:
     """V 判「有毛病」⇒ 把猜想台账那一行落成 `refuted`（唯一写点：`conjectureledger`）。
 
@@ -57,19 +108,13 @@ def _note_conjecture_refutation(root: str | Path, row: dict[str, Any]) -> dict[s
         return row
     # ---- 2026-12-09（probe-resubmit）：fault 落在签之后 ⇒ 同 sha 的签标 withdrawn ----
     #
-    # 在册这一支的 fault 行从 `record_verification` 落盘；这一格是它落盘之后的
-    # 第一笔（与 `_note_conjecture_refutation` 同一位置）。只对「站得住的 fault」
-    # （数学 / 命题 / 契约；`fault_stands` 的既有口径）撤签：程序性 / 文风不是对正文的
-    # 判定，同一份正文可以原样再送，撤签会把那条既有出路堵死。签文件留在盘上作证据。
-    from . import vsigns as _VS
-    from .sign_rows import fault_stands as _fault_stands
-
-    if _fault_stands(row):
-        _withdrawal = _VS.withdraw_sign_for_fault(
-            root, proof_sha=row.get("proof_sha256"), fault=row)
-        if _withdrawal.get("found"):
-            #: 只在这一行真的撤到了一份签时写上（"没有签可撤"的行逐字节不变）。
-            row["sign_withdrawal"] = _withdrawal
+    # 2026-12-13（D3）：主路径已经提前到落盘之前（`_withdraw_before_append`，为了让
+    # `sign_withdrawal` 随这一行落盘）。这里保留同样的判据作为兜底：别的调用面若直接
+    # 拿一行来记账（没经过 `record_verification` 的前置那一步），撤签仍然发生 ——
+    # 只是那一笔只进内存，盘上那一行不会有这个键（那种调用面本来就是"行已在盘上"）。
+    if "sign_withdrawal" not in row:
+        _withdraw_before_append(root, row=row, ledger_path=verification_ledger_path(
+            root, str(row.get("statement_id") or "")))
     sid = str(row.get("statement_id") or "")
     vid = str(row.get("verification_id") or "")
     reading: dict[str, Any] = {
@@ -440,6 +485,14 @@ def record_verification(root: str | Path, *, statement_id: str, proof_text: str,
             "dropped": [dict(f) for f in (washed_relay.get("dropped") or [])
                         if isinstance(f, Mapping)],
         }
+    # ---- D3（2026-12-13）：撤签必须在落盘之前做完 -------------------------------
+    #
+    # 改前 `_note_conjecture_refutation` 在 `_append_verification` 之后才撤签，
+    # `row["sign_withdrawal"]` 只写进内存字典 ⇒ 盘上那一行没有这个键（真机
+    # `verifications/000169.jsonl#v-000003` 的 33 个键里没有它），撤签这件事在台账侧
+    # 读不出来 —— 三处（台账 / 签文件 / 稿面）对不上。现在先算撤签、再落行：
+    # 同一行既给出判定，也给出"这一判撤了哪一份签"。
+    _withdraw_before_append(root, row=row, ledger_path=path)
     if store is None:
         _append_verification(path, row)
         # 缺陷 A（2026-11-05）：重判之后把签块那两格刷到台账最新那一行。
