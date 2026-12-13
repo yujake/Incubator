@@ -119,8 +119,20 @@ DEFAULT_CHECKS: tuple[str, ...] = (
     "literature_pending",
 )
 
-#: 「实质产出」那一格认的表：至少一张非空 ⇒ 这一趟真的产出了东西。
+#: 「待修」那一格的状态值（2026-12-13，业主口径「把待修当待修」）。
 #:
+#: 为什么需要一个第五个状态值、而不是拿 `fail` 顶：`fail` 说的是"查过了、结论是坏"，
+#: 读的人只知道"坏了"；`unknown` 说的是"没查成"，读的人会去重跑门。缺陷已判出、
+#: 修复义务已开出去的那一档两样都不是 —— 它是"有一条活正在修"，读的人要看到义务号与
+#: 下一步。所以单列这一个值，并在 `closing_verdict` 里按"确定的、不能交"处理
+#: （它进 `fail` 那一组的判定与退出码，不软化任何一格）。
+BLOCKED_PENDING_FIX = "blocked_pending_fix"
+
+#: 一格可以取的全部状态值（`closing_verdict` 的唯一词表）。
+#: 加值必须同时想清楚三件事：进不进 `fail` 那一组、进不进分母、退出码怎么变。
+CELL_STATUSES: tuple[str, ...] = ("pass", "fail", "unknown", "na", BLOCKED_PENDING_FIX)
+
+#: 「实质产出」那一格认的表：至少一张非空 ⇒ 这一趟真的产出了东西。
 #: 为什么是这五张：它们分别对应「稿件 / 概念关系 / 实验证据 / 审校发现 / 命题台账」——
 #: 一份 review 交付至少要在其中一格留下痕迹。`tasks` / `usage_ledger` 刻意不算：
 #: 它们记的是"派过活、花过钱"，而那两件事恰恰可以在什么都没产出时也非空
@@ -6799,8 +6811,13 @@ class ClosingReport:
 
     @property
     def failed(self) -> list[str]:
-        """查过了、结论是"被拦住"的那些检查。"""
-        return sorted(k for k, v in self.status.items() if v == "fail")
+        """查过了、结论是"被拦住"的那些检查（含 `blocked_pending_fix` 那一档）。
+
+        `blocked_pending_fix` 不是 `unknown`：它查过了、结论是"有一条没修完的缺陷义务"
+        —— 它同样交不了工，所以进这一列（读的人才不会以为"只是没查成"）。
+        """
+        return sorted(k for k, v in self.status.items()
+                      if v == "fail" or v == BLOCKED_PENDING_FIX)
 
     @property
     def machine_pass(self) -> bool:
@@ -7157,10 +7174,24 @@ class ClosingReport:
             acc_note = (f"；**验收表数字与台账不符** {len(_acc.get('drift') or [])} 处"
                         f"（{sorted({str(x.get('cell')) for x in _acc['drift']})}；"
                         "收工前会按台账改写，读数不拦门）")
+        # 「待修」那一格（2026-12-13）：只在真的有没修完的缺陷义务时念，且必须念出
+        # 义务号与下一步 —— 收工那一行是 M 最先读到的那一句（真机 07:32 只念了两条
+        # sign_then_fault，看不出"谁在修"）。
+        _pf = self.readings.get("pending_fix") or {}
+        pf_note = ""
+        if isinstance(_pf, Mapping) and _pf.get("state") == BLOCKED_PENDING_FIX:
+            _open = [dict(x) for x in (_pf.get("open") or ())]
+            _ids = [str(x.get("item_id") or "") for x in _open][:4]
+            pf_note = (f"；**待修 {len(_open)} 条**（义务 "
+                       f"{'、'.join(i for i in _ids if i) or '（没有义务号）'}；"
+                       + (f"另有 {len(_pf.get('unopened') or [])} 条缺陷没有义务；"
+                          if _pf.get("unopened") else "")
+                       + "这一格记 blocked_pending_fix —— 派能改的人去改、改完重签，"
+                         "或明确放弃并给理由）")
         if not self.m_verdict:
             return (head + f"收工门：{machine} —— M 没有提交自己的判据（它按自己列的任务列表判"
                     f"『活做完了没有』）⇒ `m_says_done=false`{un_note}{sum_note}{ros_note}"
-                    f"{cc_note}{map_note}{dep_note}{ds_note}{acc_note}")
+                    f"{cc_note}{map_note}{dep_note}{ds_note}{acc_note}{pf_note}")
         tasks = [t for t in (self.m_verdict.get("tasks") or []) if isinstance(t, Mapping)]
         done = sum(1 for t in tasks if str(t.get("state") or "") == "done")
         list_note = f"；任务列表 {done}/{len(tasks)} done" if tasks else "；任务列表：没提交"
@@ -7172,7 +7203,7 @@ class ClosingReport:
         return (head + f"收工门：M 判「我这一趟的活{met}」⇒ m_says_done={self.m_says_done}"
                 f"（机器口径 can_close={self.can_close}，{self.can_close_reason or '已接线'}"
                 f"{machine}{list_note}{tail}{gap_note}{un_note}{sum_note}{ros_note}{cc_note}"
-                f"{map_note}{dep_note}{ds_note}{acc_note}）")
+                f"{map_note}{dep_note}{ds_note}{acc_note}{pf_note}）")
 
 
 # ------------------------------------------------------------------ 各条实现
@@ -12922,6 +12953,8 @@ def _check_sign_then_fault(rep: ClosingReport, store: Any, project_dir: str) -> 
             "acceptance", "sign_then_fault_unreadable", "warning",
             f"签后 fault 这一格没查成（{got.get('why') or '没有理由'}）⇒ "
             "不许当成「没有签后 fault」"))
+        # 「待修」那一格与病态对是两个来源（一方读不成不代表另一方没有），照旧读它。
+        _apply_pending_fix(rep, store, project_dir)
         return
     for one in got.get("blockers") or []:
         fault = dict(one.get("fault") or {})
@@ -12935,6 +12968,84 @@ def _check_sign_then_fault(rep: ClosingReport, store: Any, project_dir: str) -> 
             f"被判「有毛病」（defect_step={fault.get('defect_step')}）⇒ 病态：签+fault"
             f"{_repaired_note}，这一份不许静默交付；改稿重审，或显式在风险清单里处置"
             "（`readings.sign_then_fault.blockers` 有逐条材料）"))
+    _apply_pending_fix(rep, store, project_dir)
+
+
+def _apply_pending_fix(rep: ClosingReport, store: Any, project_dir: str) -> None:
+    """缺陷没修完 ⇒ 这一格记 `blocked_pending_fix`（带义务号与下一步）。
+
+    ## 为什么它是独立的一格状态（2026-12-13，业主口径「把待修当待修」）
+
+    改前这一路只有两条读数：`sign_then_fault` 的 blocker（"不许静默交付"）与
+    撤签之后的 `already_withdrawn`（同一句话换一句措辞）。两者都没有回答
+    「谁在修、修到哪一步、下一步是什么」—— 真机 `my-research-4` 因此从 06:24 红到
+    07:33 停机，读的人只能反复重跑收工门。现在：
+
+    - 有没修完的修复义务（`obligations.fix_reading` 的 `open`）⇒ 这一格是
+      `blocked_pending_fix`，`why` 里点名**义务号**（板项 `t-…`）与**下一步**
+      （派谁改哪一步的稿；或者明确放弃并给理由）；
+    - 修完（重签拿到干净「成立」）或明确放弃（`close_fixes_for`）⇒ 义务按证据收口，
+      这一格回到 `acceptance` 原来的读数（通常是 `pass`）—— 自动转，不需要谁去点它；
+    - 盘上有站得住的缺陷、却没有对应的义务（`unopened`：自愈回路漏了一环）⇒ 同样记
+      `blocked_pending_fix`，并在 `why` 里写明"义务都没开出来"（不许折成"没有待修"）；
+    - 读数读不成 ⇒ `warning` + 不动 `status`（三态：没查成不是"没有待修"）。
+
+    不软化的那一档：`acceptance` 已经是 `fail`（别的原因，比如 G8 没台账背书）时
+    保留 `fail` —— 这个状态只负责"把待修说成待修"，不替别的格背锅。
+    """
+    from . import obligations as _OBL
+
+    if store is None:
+        # 没有 store ⇒ 板与台账都读不到。这一档 `acceptance` 自己已经记了 unknown
+        # （`acceptance_not_checked`），再补一条同因的 warning 只会淹掉读数。
+        rep.readings["pending_fix"] = {
+            "checked": False, "state": "unknown", "open": [], "unopened": [],
+            "fixed": [], "why": "没有 store ⇒ 「待修」这一格没查成（不是「没有待修」）"}
+        return
+    root = resolve_under_workspace(store, project_dir) or str(
+        getattr(store, "root", "") or "")
+    if not root:
+        rep.readings["pending_fix"] = {
+            "checked": False, "state": "unknown", "open": [], "unopened": [],
+            "fixed": [], "why": "没有工作区根 ⇒ 「待修」这一格没查成（不是「没有待修」）"}
+        return
+    reading = _OBL.fix_reading(store=store, root=root)
+    before = str(rep.status.get("acceptance") or "")
+    reading["acceptance_before"] = before
+    rep.readings["pending_fix"] = reading
+    if not reading.get("checked"):
+        # 台账那一半读不成。没有主控那一档不报（`acceptance` 自己已经因为同一个原因记过
+        # unknown，再补一条同因的 warning 只会淹掉读数）。
+        if not reading.get("board_checked") and not (reading.get("open")
+                                                     or reading.get("unopened")):
+            return
+        rep.findings.append(Finding(
+            "acceptance", "pending_fix_unreadable", "warning",
+            f"「待修」这一格没查成（{reading.get('why') or '没有理由'}）⇒ "
+            "不许当成「没有待修的缺陷」"))
+        return
+    state = str(reading.get("state") or "")
+    if state != "blocked_pending_fix":
+        # 修完了（或本来就没有缺陷）：这一格回到 acceptance 自己的读数 —— 不去把它写成
+        # pass（别的格可能还在 fail），也不留一条"已清"的警告（寻常日子不加噪声）。
+        return
+    if before != "fail":
+        rep.status["acceptance"] = "blocked_pending_fix"
+    opens = [dict(one) for one in (reading.get("open") or ())]
+    unopened = [dict(one) for one in (reading.get("unopened") or ())]
+    _ids = [str(one.get("item_id") or one.get("key") or "") for one in opens][:4]
+    _roles = sorted({str(one.get("role") or "") for one in opens if one.get("role")})
+    _next = ("下一步：派 " + ("/".join(_roles) if _roles else "能改的人")
+             + " 按义务正文去改那一份稿（步号 / 证据指针 / 正文 sha 都在正文里）；"
+             "改完重签 —— 同一份证明出现干净的「成立」时义务自动收口、这一格自动转 pass；"
+             "或者明确放弃该命题并给理由（放弃时义务同时作废）")
+    rep.findings.append(Finding(
+        "acceptance", "blocked_pending_fix", "blocker",
+        f"待修 {len(opens)} 条（义务 {'、'.join(i for i in _ids if i) or '（没有义务号）'}）"
+        + (f"；另有 {len(unopened)} 条缺陷连义务都没开出来（`obligations.sweep_fixes` 会补开）"
+           if unopened else "")
+        + f" ⇒ 这一格记 blocked_pending_fix（不是「停摆」，也不是「未知」）。{_next}"
+        "（逐条材料在 `readings.pending_fix`）"))
 
 
 def _check_substance(rep: ClosingReport, store: Any) -> None:
@@ -14701,7 +14812,7 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
     cells: list[dict[str, Any]] = []
     for name in names:
         state = str(status.get(name) or "unknown")
-        if state not in ("pass", "fail", "unknown", "na"):
+        if state not in CELL_STATUSES:
             state = "unknown"
         why = _cell_why(rep, name)
         if state == "unknown" and not why:
@@ -14709,12 +14820,13 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
                    if getattr(rep, "full_gate", False) else "这一份没有跑这一格")
         cells.append({"check": name, "status": state, "why": why})
     counts = {s: sum(1 for c in cells if c["status"] == s)
-              for s in ("pass", "fail", "unknown", "na")}
+              for s in ("pass", "fail", "unknown", "na", BLOCKED_PENDING_FIX)}
     blockers = [{"check": f.check, "code": f.code, "why": f.detail}
                 for f in rep.blockers]
     pass_cells = [c["check"] for c in cells if c["status"] == "pass"]
     unknown_cells = [c["check"] for c in cells if c["status"] == "unknown"]
     na_cells = [c["check"] for c in cells if c["status"] == "na"]
+    pending_fix_cells = [c["check"] for c in cells if c["status"] == BLOCKED_PENDING_FIX]
     # 读数里的闸（`GATE_READINGS`）没查成的那几条：只算一次 —— reason 与返回体
     # 读的是同一份，不许两处各算一遍（改前这里在 reason 里又调了一次）。
     gate_unknown = gate_unknown_readings(rep)
@@ -14739,6 +14851,11 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
     hard: list[str] = []
     if fail_cells:
         hard.append("格 fail：" + "、".join(fail_cells))
+    if pending_fix_cells:
+        # 待修是一条确定的"不能交"，但它不是"没查成"：读的人要同时看到"谁在修、下一步"。
+        # （`fail_cells` 已经含它；这一句是把口径写成人话，不重复计数。）
+        hard.append("格 " + BLOCKED_PENDING_FIX + "：" + "、".join(pending_fix_cells)
+                    + "（有没修完的缺陷义务，见 `readings.pending_fix`）")
     if blockers:
         hard.append("blocker：" + "、".join(sorted({b["check"] for b in blockers})))
     if rep.m_verdict and not rep.m_says_done:
@@ -14805,6 +14922,7 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
         "programs": programs,
         "blockers": blockers,
         "gate_unknown": gate_unknown,
+        "pending_fix": pending_fix_cells,
         "machine_pass": machine_pass,
         "can_close": can_close,
         "authoritative": bool(getattr(rep, "authoritative", False)),
