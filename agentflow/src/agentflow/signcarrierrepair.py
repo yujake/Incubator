@@ -13,13 +13,22 @@ V 没有 pending 写面（`fs.write` 受控拒 `role_denied`；V 的写面只有
 `clock.*` / `conductor.ack|escalate|post_task` / `verify.verify_proof`），所以只能由
 运维面补这一格 —— 这就是本模块。
 
-## 判据（与题面同一把尺）
+## 判据（2026-12-13 第二版：记录载体优先）
 
-- 能补：这一行的正文 sha（`proof_sha256`）在 `manuscripts//*.md` 里恰好对着
-  一份稿（`proofregistry.proof_sha(整个文件文本)` 逐字相等）⇒ 写 `manuscript=<那份稿>`；
-- 判不了：同一份正文落在多份稿上（`multi`）／一份都对不上（`zero`）／这一行没有
-  正文 sha ⇒ 进 `unrepairable` 并给理由。多份时不拿 `object_path` 去挑（题面口径：
-  多份 = 判不了；`object_path` 与候选的关系只作读数带出来，由人裁定）。
+三档，按顺序判：
+
+1. 这一行记的 `object_path` 是 `manuscripts/` 下的一份稿，且它的正文 sha 等于
+   这一行的 `proof_sha256` ⇒ 就用它（理由写「记录载体，正文一致」）。同一份正文
+   落在多份稿上时，这一档把「记录里本来就写着是哪一份」认下来 —— 它不是替人挑，
+   是把已经记在行上的事实读回来；
+2. 否则，若按正文 sha 反查只对上一份稿（`proof_sha256` 在 `manuscripts//*.md` 里
+   唯一的那个文件）⇒ 用它（旧行为）；
+3. 否则进 `unrepairable` 并给理由：正文 sha 对不上任何稿；或者记录里那个
+   `manuscripts/` 路径的正文已经被改写、与签不一致 —— 后者不许拿「恰好只剩一份
+   候选」顶替（记录说 A、正文说 B，这一格不猜）。
+
+`object_path` 不在 `manuscripts/` 下（例如 `out/experiments/...`）时不算载体记录，
+照旧走第 2 / 3 档。
 
 ## 三条纪律
 
@@ -129,7 +138,12 @@ def scan_pending(workspace: Path) -> dict[str, Any]:
 
 
 def _plan_one(one: Mapping[str, Any], by_sha: Mapping[str, list[str]]) -> dict[str, Any]:
-    """一行怎么处置：唯一稿 ⇒ `planned`；多份 / 零份 ⇒ `unrepairable` + 理由。"""
+    """一行怎么处置：记录载体一致 ⇒ 用它；否则唯一稿 ⇒ 用它；再否则判不了。
+
+    `object_path` 只有在「它是 `manuscripts/` 下的稿，且它的正文 sha 就是这一行的
+    `proof_sha256`」时才算证据。记录写着一个稿、而那个稿的正文与签不一致时，这一行
+    回 `unrepairable`，不拿别的唯一候选顶替（记录与正文互相矛盾，这一格不猜）。
+    """
     sha = str(one.get("proof_sha256") or "")
     hits = list(by_sha.get(sha) or []) if sha else []
     entry = {k: one.get(k) for k in
@@ -137,8 +151,24 @@ def _plan_one(one: Mapping[str, Any], by_sha: Mapping[str, list[str]]) -> dict[s
               "manuscript_kind")}
     entry["candidates"] = hits
     entry["object_path_is_candidate"] = bool(entry["object_path"] in hits)
+    op = _text(entry.get("object_path")).replace("\\", "/")
+    op_is_manuscript = op.startswith("manuscripts/")
+    if op_is_manuscript and op in hits:
+        entry.update(status=PLANNED, manuscript=op,
+                     why="记录载体，正文一致")
+        return entry
+    if op_is_manuscript and op not in hits:
+        if not hits:
+            why = (f"没有一份稿的正文 sha 等于 {sha[:12]}… "
+                   f"⇒ 反查不到（记录里的载体 {op} 也对不上；这一格不猜）")
+        else:
+            why = (f"记录里的载体 {op} 的正文 sha 不等于签的 {sha[:12]}…，"
+                   f"而另有 {len(hits)} 份候选 ⇒ 记录与正文不一致，这一格不猜"
+                   "（更不拿别的候选顶替）")
+        entry.update(status=UNREPAIRABLE, manuscript="", why=why)
+        return entry
     if len(hits) == 1:
-        entry.update(status=PLANNED, manuscript=hits[0], why="")
+        entry.update(status=PLANNED, manuscript=hits[0], why="候选唯一")
         return entry
     if not sha:
         why = "这一行没有正文 sha（`proof_sha256` 空）⇒ 反查不了是哪一份稿"
