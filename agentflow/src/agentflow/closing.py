@@ -8832,6 +8832,31 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
       `sign_without_row`（`statements` 里根本没有这一行 ⇒ 签而无行，缺陷）、
       `voided_while_owed`（作废了，而按盘上事实义务其实还没清 ⇒ 缺陷）。
 
+    ## 分桶口径（2026-12-13 逐桶写明；一次点名只进一个桶，`open_owed` 除外）
+
+    「桶」回答的是这一条义务现在该被当成什么，不是"它有多严重"。每条板项按
+    `item_state` / `item_close` 与 `registration_gap` 的读数落进一个终态桶；
+    `open_owed` 是"还开着"那一轴，它的成员同时可以带一个终态桶的标记
+    （`sign_without_row` 就是这种：开着，而且是"签而无行"）。
+
+    | 桶 | 定义（判据） | 算不算拦门 | 业主口径 |
+    |---|---|---|---|
+    | `open_owed` | 板项还开着（`item_state != "done"` 且没有终态 `item_close`）⇒ 义务没被消掉 | 拦（hard） | 签了而 B 没收录就是欠账 |
+    | `sign_without_row` | 义务开着，而 `registration_gap` 的 `resolved_statement_id` 空（`statements` 里没有一条能收下这份正文的行 —— 注意：`matched_by` 非空只说明"按什么问的"，不是"认到了哪一行"） | 拦（hard，另起一条） | 「V 签成立但无 statements 行 ⇒ 显式报『签而无行』」 |
+    | `sign_after_abandon` | 板项已了结（`item_close="expired"`），而放弃的时刻早于签的时刻 ⇒ V 给一条已废止的命题盖了「成立」 | 拦（hard） | 签在废止之后 = 缺陷 |
+    | `voided_after_sign` | 板项已了结（`expired`），放弃发生在签之后，且按盘上事实义务已清 ⇒ 合法作废 | 不拦；列交付风险 | 「作废可以，但要显式列出来」 |
+    | `voided_while_owed` | 板项已了结（`expired`），而按盘上事实义务还没清 ⇒ 静默豁免 | 拦（hard） | 不许用过期把欠账抹掉 |
+    | `completed_while_owed` | 板项写着完成，而盘上事实还欠着 | 不拦（历史账不重开）；列交付风险 | ack 不能代替收录 |
+    | `stale_open` | 板项还开着，而盘上事实已了结（账面滞后） | 不拦；列交付风险 | 下一次对账会收口 |
+    | `settled` | 板项了结、盘上事实也了结 | 不拦 | —— |
+
+    `sign_without_row` 与 `open_owed` 的交集是故意的（R6，2026-12-13）：改前
+    `no_row` 要求 `not matched_by`，而"按正文 sha 认出的稿不在任何一行"那一支把
+    `matched_by` 置成 `"manuscript"` ⇒ 那 8 条只进 `open_owed`，这一桶读成 0 条。
+    现在 `no_row` 只看"有没有 resolved 行"，所以同一行会同时出现两次：一次在
+    `open_owed`（还开着），一次在 `sign_without_row`（签而无行）。两处的 `why` 相同，
+    计数因此能分开读。
+
     ## 三态
 
     板项 / `statements` 读不出来 ⇒ `unknown`（`checked=False`，不是"没有欠账"）。
@@ -8997,6 +9022,12 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
     还开着的进 `open_owed`，已经了结的按 `item_close` / 放弃标记分档；
     **板上开着而盘上事实已了结**的进 `stale_open`（账面滞后，不算 blocker）。
     搬出来只为把 `v_sign_obligations_reading` 留在 200 行内。
+
+    2026-12-13（R2c）：`:func:`_manuscript_rel_of`` 算出来的 `rel` 要传给
+    `registration_gap`。改前只有 `matched_by=="ambiguous"` 的重试才按稿认一次，
+    于是"同一个正文 sha 同时落在两份稿上"（真机 `01f0cafa…` 在 F 与 B 两份稿里）
+    那一档会回落到同号的 concept 行，`why` 写成「000010#p1 还没入库」。配对的键是
+    （稿路径, 正文 sha）：路径算出来了就传下去，让判据按稿认行。
     """
     from . import obligations as _OBL
     from . import statementabandon as _SA
@@ -9004,10 +9035,11 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
     out["register_items"] += 1
     norm = label if "#p" in label else f"{label}#p1"
     rel = _manuscript_rel_of(root, label)
-    # 与 `reconcile_registrations` 逐字同一条调用（不带稿路径）—— 门要判的正是
-    # "按收工对账那条路，这一条还能不能收口"。`root` 给的是同一条路的"按正文 sha
-    # 认稿"那一格（B-OWED）：给了它，撞号的那条义务才和收工对账读到同一个结论。
-    gap = _OBL.registration_gap(store=store, label=norm, proof_sha=sha, root=root)
+    # 与 `reconcile_registrations` 同一条调用，但这一格带稿路径（R2c）：门要判的
+    # 是"这一份稿（路径 + 正文 sha）有没有被收下"，而 `rel` 已经算出来了。`root` 给的是
+    # 同一条路的"按正文 sha 认稿"那一格（B-OWED）。
+    gap = _OBL.registration_gap(store=store, label=norm, proof_sha=sha, root=root,
+                                manuscript=rel)
     if str(gap.get("matched_by") or "") == "ambiguous" and rel:
         # 只给一个裸号时两个号段都命中 ⇒ 对账判不了；这一格再按稿认一次：
         # 稿属于哪一行是 1:1（`_manuscript_owner_row`），认得上就不算"判不了"。
@@ -9023,8 +9055,12 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
     if not gap.get("checked"):
         out["unknown_rows"].append({**base, "why": str(gap.get("reason") or "查不成")})
         return
-    no_row = (not gap.get("matched_by") and not gap.get("resolved_statement_id")
-              and bool(gap.get("gap")))
+    # 2026-12-13（R6）：`no_row` 的口径 = 没有 resolved 行，不是"没有 matched_by"。
+    # 改前要求 `not matched_by`，而 `obligations.registration_gap` 在"按正文 sha 认出的
+    # 稿不在任何一行"那一支把 `matched_by` 置成 `"manuscript"`（那是"按什么认的"，
+    # 不是"认到了哪一行"）⇒ 8 条「签在、册里没有登记记录」全被挡在 `sign_without_row`
+    # 外面，07:32 那一桶读成 0。口径见 `v_sign_obligations_reading` 的 docstring。
+    no_row = not gap.get("resolved_statement_id") and bool(gap.get("gap"))
     reason = str(gap.get("reason") or "")
     if owed:
         if not bool(gap.get("gap")):
