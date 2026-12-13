@@ -170,10 +170,10 @@ DUTIES: dict[str, dict[str, object]] = {
     "duty4_rework": {
         "code": "rework_inbound",
         "where": "secretary.py",
-        "call": ("agent_loop.py:5400",),
+        "call": ("agent_loop.py::_deliver_mailbox",),
         "visibility": "internal",
         "why": "收件后重解读：重解读结果由**框架直接替换进交给角色的那批 item**"
-               "（`agent_loop.py:5400` 的 `reworked.append(...)`）⇒ 角色无需知情。"
+               "（`agent_loop.py::_deliver_mailbox` 的 `reworked.append(...)`）⇒ 角色无需知情。"
                "⚠️ 这一条是**登记**：实测它在十角色提示词里 0/10 命中（探针见 `probe_internal`）",
     },
     "handoff": {
@@ -275,10 +275,24 @@ DUTIES: dict[str, dict[str, object]] = {
         "visibility": "conditional",
         "roles": ("V",),
         "probe": ("秘书按题面判", "秘书按题面", "秘书只看 `findings`",
-                  "秘书那一侧按"),
+                  "秘书那一侧按",
+                  # 2026-12-09（cd5cd86b：措辞建议的定性权交回 V 秘书）：V 那一格新增
+                  # 四句 —— 「你的结论与秘书那一问是两根轴」/「判定权在秘书读完你的回复
+                  # 之后那一问（`v_reply_defect`）」/「秘书认为那只是写得可以更好…」/
+                  # 「你写「成立 + 一条 info」而秘书判有缺陷…」。它们承诺的仍是同一条
+                  # 职责（`judge_v_reply` 的 `v_reply_defect` 轴：措辞 / 记号 / 排版
+                  # 那类建议算不算缺陷由秘书判），不是新的一件事 ⇒ 逐句登记到这一条，
+                  # 不新开 duty（多开一条会让方向一的等额断言红）。
+                  "措辞、记号、排版一类的建议算不算缺陷",
+                  "判定权在秘书读完你的回复之后",
+                  "秘书认为那只是写得可以更好",
+                  "秘书认为这一处确实要改",
+                  "而秘书判有缺陷"),
         "why": "审阅回复的语义判定：V 的回复（「我没逐行验证」「判不了」等）由它自己的秘书"
                "按题面判 clean / fault；fault ⇒ 这一转不算干净、这一签不签发 —— V 必须知道"
-               "这件事有接住方，否则它会把「我写了成立」读成「秘书会照单发签」",
+               "这件事有接住方，否则它会把「我写了成立」读成「秘书会照单发签」。"
+               "2026-12-09 起这一条还认领「措辞 / 记号 / 排版一类建议的定性权」那四句："
+               "那同样是 `v_reply_defect` 这一问，只是把「建议还是缺陷」的判定权写明归秘书",
     },
     # 2026-11-06（p247：第三次收紧「V 的判词只是陈述」）：`specs/v.py` / `cold_start_prompt` /
     # `agent_skills` 三处新增「每一转的轴（clean / fault）由你的秘书读这段回复后语义判定」

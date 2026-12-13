@@ -306,7 +306,7 @@ def test_f_stubbing_the_forwarding_param_makes_a_and_e_red(tmp_path: pathlib.Pat
     # `roster_addresses` 的契约是"角色代号、而该角色在册多个 ⇒ `ambiguous_in_roster`"
     # （`agent_loop.py::_step_task_id`，改前实测就红在这一格：`refused=not_an_edge`，不是转发形参
     # 的事），落到 `_handoff_address` 的角色那一支又要有协作边
-    # （`agent_loop.py:11862-11873`），而 B 的边里没有 F
+    # （`agent_loop.py::_deliver_mailbox`），而 B 的边里没有 F
     # （`src/agentflow/specs/b.py:602`：`edges=('C','D','H','L','V')`）⇒ 受控拒。
     # "点名那一个实例"在这套口径里就是写名册名 —— 与判据 e 同一个写法（判据没放宽：
     # 仍要求 `ok=True`、行里不许有 `to_task_id`、读侧写「旧账无号」）。

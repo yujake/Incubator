@@ -3,7 +3,7 @@
 
 ## 缺陷现场（审计 `temp/audit-mabc/REPORT.md` §1.3 M-1 / M-2、§2.3 A-2）
 
-    框架只自动消费 search_requests→A.run_once（conductor.py:9679-9764）；新 literature
+    框架只自动消费 search_requests→A.run_once（`conductor.py::consume_pending_search_requests`）；新 literature
     不会自动交给 B。默认 run-agent 的 loops 为空，自动认领跑确定性 AgentA.run_once
     （无 summon）⇒ "A 做完→B 收"完全靠 M 再派。另：M 派活内部自动认领 A 的检索队列，
     但认领结果不随这次派活返回。

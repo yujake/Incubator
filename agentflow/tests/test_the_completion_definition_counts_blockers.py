@@ -16,7 +16,7 @@
 - 2026-11-17（本批）：两处判据一起改口径 —— 「七格」→「八格」；`statements_unsigned`
   从「必须点名它是 blocker」改成「必须点名它是读数（不是 blocker）」。真身
   `closing.py` 早在 2026-11-16 裁定 3 + 追加裁定 B 就把它降成 `readings` 了
-  （`closing.py:8589` 只写 `rep.readings["statements_unsigned"]`），本文件此前把错的那一侧
+  （`closing.py` 的 `statements_unsigned` 读数只写 `rep.readings["statements_unsigned"]`），本文件此前把错的那一侧
   钉着：谁把教法改对，这里就红。
 """
 from __future__ import annotations
