@@ -9230,21 +9230,27 @@ class AgentLoop:
                 out["why"] = (str(ident.get("why") or "")
                               or "这一趟没有实例级绝对编码 ⇒ 不知道释放谁的占用")
             else:
-                out = dict(_MID.release_claims_for(
+                # 2026-12-13（业主「不许出现无主的稿」）：收工不释放成无主，先转交给
+                # 同族活实例；确实没有同族活实例才标 orphaned 并开义务。释放只留给
+                # 写入口回滚（`release_claims_for`），不是收工处置。
+                out = dict(_MID.hand_over_claims_for(
                     getattr(self.store, "root", ""), instance_code=code,
                     task_id=str(self.my_task_id or ""), role=str(self.role),
-                    store=self.store, by=f"task_exit:{self.role}",
-                    reason=(f"{self.role} {self.my_task_id} 收尾：写权占用随任务结束释放")))
-        except Exception as exc:  # noqa: BLE001 —— 释放失败不许带走退场
+                    store=self.store, conductor=self.conductor,
+                    by=f"task_exit:{self.role}",
+                    reason=(f"{self.role} {self.my_task_id} 收尾：写权占用转交同族活实例")))
+        except Exception as exc:  # noqa: BLE001 —— 转交失败不许带走退场
             out.update(checked=False, why=f"{type(exc).__name__}: {exc}")
-        if out.get("count"):
+        if out.get("handed_over") or out.get("orphaned"):
             run.notes.append(
-                f"退场释放写权占用：{out['count']} 条"
-                f"（{'、'.join(str(x) for x in out.get('released') or [])}）")
+                f"退场转交写权占用：转交 {len(out.get('handed_over') or [])} 条、"
+                f"无主 {len(out.get('orphaned') or [])} 条"
+                f"（{'、'.join(str(x) for x in (out.get('handed_over') or []))}"
+                + ("；无主已开义务" if out.get("orphaned") else "") + "）")
         elif not out.get("checked"):
-            run.notes.append(f"退场释放写权占用没查成：{out.get('why') or '没给原因'}")
+            run.notes.append(f"退场转交写权占用没查成：{out.get('why') or '没给原因'}")
         if out.get("audit_problem"):
-            run.notes.append(f"退场释放的审计台账没写成：{out['audit_problem']}")
+            run.notes.append(f"退场转交的审计台账没写成：{out['audit_problem']}")
         # ---- ③（2026-12-13）：名下未收口的 work 项转交出去 --------------------
         try:
             transfer = transfer_open_work_items(
@@ -20131,7 +20137,8 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
     现造一只；`False` = 显式摘掉（改前行为）；给了对象 = 用它（判据注入小秒数的闸）。
 
     `selfheal=True`：只对 M 顶趟生效 —— 在顶趟认下之后、第一拍之前跑一遍启动自愈
-    清扫（`selfheal.sweep`），把"清了什么"写进这一趟的开场事实。子代理不跑。
+    清扫（`selfheal.sweep`，`auto=True`：S1–S3 自动写、S4 只报告），把"清了什么"
+    写进这一趟的开场事实。子代理不跑。
     """
     root = Path(session_root) if session_root is not None else Path(str(getattr(store, "root", "")))
     if not str(root):
@@ -20246,13 +20253,17 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
     # 为什么在顶趟认下之后：工作区只有一个 M，`claim_top_level_run` 会把那一行翻成
     # running；S1 找"最近的存活祖先"时，M 那一行才真的是活的。子代理这一趟不跑：
     # 它拿到的台账号是子行，扫出来的活项会被转交给它自己。
+    #
+    # `auto=True`（业主 2026-12-13 裁定）：S1–S3 是所有权 / 义务，自动写；S4 空载体签
+    # 是数据回填，自动钩子只报告（`report_only`）—— 一个字节都不写 pending 台账。
+    # 真要补写走显式入口 `repair --selfheal --apply`（或 B 在义务里按正路重登记）。
     selfheal_text = ""
     if selfheal and str(role) == S.CONDUCTOR_ROLE and str(top_tid or "") and conductor is not None:
         try:
             from . import selfheal as _SH
 
             _got = _SH.sweep(root, store=store, conductor=conductor, apply=True,
-                             current_task_id=str(top_tid))
+                             current_task_id=str(top_tid), auto=True)
             selfheal_text = str(_got.get("summary") or "")
             loop.selfheal_text = selfheal_text
             if not _got.get("checked") or _got.get("problems"):

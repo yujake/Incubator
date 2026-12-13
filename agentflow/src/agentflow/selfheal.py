@@ -6,9 +6,9 @@
 | 类 | 病 | 处置 | 复用的既有写口 |
 |---|---|---|---|
 | S1 | 未消的 `expects=work` 项挂在一条已经终态的任务名下 | 转交给最近的存活祖先（祖先链上没有活的就交给唯一的 M 顶趟） | `Conductor.reparent_item` + 开一条 message 板项叫醒 |
-| S2 | 写权占用还挂在已经终态的任务/实例名下 | 释放并留墓碑 | `manuscriptclaims.release_claims_for` |
+| S2 | 写权占用还挂在已经终态的任务/实例名下 | 转交同族活实例；没有才标无主 + 开义务 | `manuscripthandover.sweep_terminal_claims`（内部 `adopt_claim`） |
 | S3 | 盘上有站得住的 fault，却没有对应的修复义务 | 开 `fix-defect@` 义务并叫醒能改的人 | `obligations.ensure_fix_defect` |
-| S4 | `verdict=成立` 而 `manuscript` 空的 pending 签 | 按记录载体 / 唯一稿回填 | `signcarrierrepair.repair_pending_carrier` |
+| S4 | `verdict=成立` 而 `manuscript` 空的 pending 签 | 按记录载体 / 唯一稿回填（自动钩子只报告：判得出该回填哪一份的记 `planned`，一个字节都不写） | `signcarrierrepair.repair_pending_carrier` |
 
 ## 三态纪律
 
@@ -19,6 +19,14 @@
   缺陷行读不成 / 空载体有多份候选且记录不一致…）；
 - `nothing`：查成了、这一条不需要动（已经在活任务名下 / 占用已释放 /
   修复义务已存在 / 已经带载体）。
+
+### S4 在自动钩子里是第四态 `report_only`
+
+启动钩子（`sweep(auto=True)`）只把 S4 的读数念出来：判得出该回填哪一份的行记
+`planned`（人读作「可定」），判不了的照记 `unrepairable`，类级三态记 `report_only`
+—— 不是 `healed`（没写），也不是 `unrepairable`（判得了）。写盘只走显式入口
+`repair --selfheal --apply`。为什么：S1–S3 是所有权与义务（可逆、有快照、有账），
+S4 是数据回填 —— 自动改写 pending 台账等于让"系统自己改证据"，越权。
 
 ### 读不成不是 nothing
 
@@ -31,7 +39,8 @@
 2. S1 死父项：先转交，再开叫醒项（转交是写口，叫醒是让收件人知道）；
 3. S2 占用：按实例码释放（同一把锁、同一份 `runs/manuscript-claims.json`）；
 4. S3 修复义务：`ensure_fix_defect` 幂等，已有同键项时只回 `existing`；
-5. S4 空载体：交给 `repair_pending_carrier`（它自己快照、逐行回读、落修复账）；
+5. S4 空载体：自动钩子只报告（`report_only`），显式入口交 `repair_pending_carrier`
+   （它自己快照、逐行回读、落修复账）；
 6. 写后回读：S1 读 `parent_task_id`、S2 读 `released_at`、S3 读同键项；
 7. 记账：`data/selfheal-ledger.jsonl` 追加一行（含四类计数、快照、问题）。
 
@@ -41,7 +50,7 @@
 ## 关闭开关
 
 `start` / `run-agent` 的 `--no-selfheal` 让调用方根本不进本模块 ——
-一个字节都不写。`selfheal --dry-run` 只读，快照 / 账 / 任何表都不落。
+一个字节都不写。`repair --selfheal --dry-run` 只读，快照 / 账 / 任何表都不落。
 
 写文件一律 `open(..., newline="\\n")`。
 """
@@ -63,6 +72,12 @@ from .conductor import TERMINAL_STATUSES, UNFINISHED_STATUSES
 HEALED = "healed"
 UNREPAIRABLE = "unrepairable"
 NOTHING = "nothing"
+#: 只报告那一档的逐条状态：判得出该回填哪一份，但这一趟没写（S4 的自动钩子）。
+PLANNED = "planned"
+#: S4 在自动钩子里的类级三态（不是 healed，也不是 unrepairable）。
+REPORT_ONLY = "report_only"
+#: S2 的第四档：查成了、确实没有同族活实例可接 ⇒ 标 orphaned 并开了义务（不是 healed）。
+ORPHANED = "orphaned"
 
 #: 写前快照的落点（只在工作区的 `data/` 下）。
 SNAPSHOT_DIR = "data/selfheal"
@@ -72,7 +87,7 @@ LEDGER_REL = "data/selfheal-ledger.jsonl"
 #: 四类的人读名字（CLI 与开场摘要共用一份）。
 CLASS_TITLES: tuple[tuple[str, str], ...] = (
     ("S1", "死父未消项"),
-    ("S2", "终态占用"),
+    ("S2", "收工转交 / 无主"),
     ("S3", "缺陷未开义务"),
     ("S4", "空载体签"),
 )
@@ -293,101 +308,25 @@ def _readback_dead_parents(store: Any, touched: list[dict[str, Any]]) -> list[st
     return problems
 
 
-def _sweep_claims(store: Any, *, apply: bool, stamp: str) -> dict[str, Any]:
-    """S2：释放挂在终态任务/实例名下的写权占用（留墓碑）。"""
-    out: dict[str, Any] = {"checked": True, "rows": [], "snapshot": {}}
-    rows = _task_rows(store)
-    if rows is None:
-        out.update(checked=False, why="`tasks` 读不出来 ⇒ S2 判不了谁已终态")
-        return out
-    by_id = _by_task(rows)
+def _sweep_claims(store: Any, conductor: Any, *, apply: bool,
+                  stamp: str) -> dict[str, Any]:
+    """S2：把终态持有者的写权转交同族活实例（判定与读数在 `manuscripthandover`）。"""
+    from . import manuscripthandover as _MH
+
     workspace = store_path(store)
-    try:
-        claims, ok = _MID._read_claims(workspace)
-    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
-        out.update(checked=False, why=f"占用登记读不出来（{type(exc).__name__}: {exc}）")
-        return out
-    if not ok:
-        out.update(checked=False, why="占用登记读不出来 ⇒ S2 没查成（不是「没有占用」）")
-        return out
-    plans: list[dict[str, Any]] = []
-    for rel, holder in sorted(claims.items()):
-        if not isinstance(holder, Mapping):
-            continue
-        if _text(holder.get("released_at")).strip():
-            continue
-        if _text(holder.get("purpose")).strip():
-            continue                       # 收编登记是事件，不是写权占用
-        held_task = _text(holder.get("task_id"))
-        held_code = _text(holder.get("instance_code"))
-        held_role = _text(holder.get("role"))
-        row = by_id.get(held_task) if held_task else None
-        if row is None and held_code:
-            row = by_id.get(held_code) or next(
-                (r for r in rows if _text(r.get("instance")) == held_code), None)
-        if row is None:
-            out["rows"].append({"status": NOTHING, "rel": rel,
-                                "why": "这一条没有可解析的台账号/实例码 ⇒ 不归类为终态占用"})
-            continue
-        if not _is_terminal(row):
-            out["rows"].append({"status": NOTHING, "rel": rel,
-                                "why": f"持有者 {_text(row.get('task_id'))} 还在飞"})
-            continue
-        code = held_code or _text(row.get("instance_code")) or _text(row.get("task_id"))
-        if not code:
-            out["rows"].append({"status": UNREPAIRABLE, "rel": rel,
-                                "why": "持有任务已终态，但推不出实例码 ⇒ 释放不了"})
-            continue
-        plans.append({"rel": rel, "code": code,
-                      "task_id": held_task or _text(row.get("task_id"))})
-    if apply and plans:
+    out: dict[str, Any] = {"checked": True, "rows": [], "snapshot": {},
+                           "handed_over": [], "orphaned": []}
+    if apply:
         try:
             out["snapshot"] = _snapshot(workspace, ["runs/manuscript-claims.json"],
                                         f"{stamp}/s2")
         except (OSError, ValueError) as exc:
             out.update(checked=False, why=f"写前快照没落成 ⇒ S2 不写盘（{exc}）")
             return out
-    released: list[str] = []
-    for one in plans:
-        if not apply:
-            out["rows"].append({"status": HEALED, "rel": one["rel"],
-                                "why": f"计划释放（实例 {one['code']}）"})
-            continue
-        got = _MC.release_claims_for(
-            workspace, instance_code=one["code"], task_id=one["task_id"],
-            reason="selfheal:terminal-holder", by="selfheal",
-            store=store, only_rels=[one["rel"]])
-        if not got.get("checked"):
-            out["rows"].append({"status": UNREPAIRABLE, "rel": one["rel"],
-                                "why": f"释放没查成（{got.get('why') or '没有理由'}）"})
-            continue
-        if not got.get("released"):
-            out["rows"].append({"status": UNREPAIRABLE, "rel": one["rel"],
-                                "why": f"释放没有命中（{got.get('why') or '没有理由'}）"})
-            continue
-        out["rows"].append({"status": HEALED, "rel": one["rel"],
-                            "why": f"已释放（实例 {one['code']}）"})
-        released.append(one["rel"])
-    if released:
-        out["readback"] = _readback_claims(workspace, released)
-        if out["readback"]:
-            out["checked"] = False
-    out["write_count"] = len(released)
+    got = _MH.sweep_terminal_claims(workspace, store=store, conductor=conductor,
+                                    apply=apply)
+    out.update(got)
     return out
-
-
-def _readback_claims(workspace: Path, released: list[str]) -> list[str]:
-    try:
-        claims, ok = _MID._read_claims(workspace)
-    except Exception as exc:  # noqa: BLE001
-        return [f"S2 写后回读没查成（{type(exc).__name__}: {exc}）"]
-    if not ok:
-        return ["S2 写后回读没查成：占用登记读不出来"]
-    problems = []
-    for rel in released:
-        if not _text((claims.get(rel) or {}).get("released_at")).strip():
-            problems.append(f"S2 {rel} 回读没有 `released_at` 墓碑")
-    return problems
 
 
 def _fix_item_keys(rows: list[dict[str, Any]]) -> set[str]:
@@ -480,17 +419,28 @@ def _readback_faults(store: Any, opened: list[dict[str, Any]]) -> list[str]:
             if one["key"] not in have]
 
 
-def _sweep_carriers(root: Path, *, apply: bool) -> dict[str, Any]:
-    """S4：空载体签回填（判定与落盘全在 `signcarrierrepair`）。"""
-    got = _SCR.repair_pending_carrier(root, apply=apply)
+def _sweep_carriers(root: Path, *, apply: bool,
+                    report_only: bool = False) -> dict[str, Any]:
+    """S4：空载体签（判定与落盘全在 `signcarrierrepair`）。
+
+    `report_only=True` 是启动钩子那一档：只做判定、一个字节都不写 —— 判得出该回填
+    哪一份的行记 `planned`（人读作「可定」），判不了的照记 `unrepairable`。
+    """
+    got = _SCR.repair_pending_carrier(root, apply=bool(apply) and not report_only)
     out: dict[str, Any] = {"checked": bool(got.get("checked")), "rows": [],
-                           "snapshot": {}, "empty": int(got.get("empty") or 0)}
+                           "snapshot": {}, "empty": int(got.get("empty") or 0),
+                           "report_only": bool(report_only)}
     if not out["checked"]:
         out.update(why=_text(got.get("why")) or "pending 台账读不出来")
         return out
     written = set(_text(x) for x in (got.get("written") or []))
     for one in got.get("planned") or []:
         vid = _text(one.get("verification_id"))
+        if report_only:
+            out["rows"].append({"status": PLANNED, "verification_id": vid,
+                                "manuscript": _text(one.get("manuscript")),
+                                "why": f"可回填（{one.get('why')}）；自动钩子只报告，没写"})
+            continue
         out["rows"].append({"status": HEALED, "verification_id": vid,
                             "manuscript": _text(one.get("manuscript")),
                             "why": (f"已回填（{one.get('why')}）" if vid in written
@@ -510,12 +460,15 @@ def _sweep_carriers(root: Path, *, apply: bool) -> dict[str, Any]:
     return out
 
 
-def _summary(name: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
-    counts = {HEALED: 0, UNREPAIRABLE: 0, NOTHING: 0}
+def _summary(name: str, rows: list[dict[str, Any]], *,
+             state: str = "") -> dict[str, Any]:
+    """一类的读数：`counts` 逐态计数 + 类级三态（`state` 可由调用方钉住）。"""
+    counts = {HEALED: 0, UNREPAIRABLE: 0, NOTHING: 0, ORPHANED: 0}
     for one in rows:
         counts[one["status"]] = counts.get(one["status"], 0) + 1
-    state = (HEALED if counts[HEALED] else
-             UNREPAIRABLE if counts[UNREPAIRABLE] else NOTHING)
+    state = state or (HEALED if counts[HEALED] else
+                      ORPHANED if counts[ORPHANED] else
+                      UNREPAIRABLE if counts[UNREPAIRABLE] else NOTHING)
     return {"class": name, "state": state, "counts": counts, "rows": rows}
 
 
@@ -535,8 +488,11 @@ def _append_ledger(workspace: Path, entry: Mapping[str, Any]) -> str:
 
 def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
           apply: bool = False, current_task_id: str = "",
-          stamp: str = "") -> dict[str, Any]:
+          stamp: str = "", auto: bool = False) -> dict[str, Any]:
     """跑一遍四类清扫。`apply=False` 时只读（不写快照 / 账 / 任何表）。
+
+    `auto=True` 是启动钩子那一档：S1–S3 照写，S4 只报告（`report_only`，
+    一个字节都不写 —— 见模块 docstring 那一节）。
 
     返回 `{checked, applied, root, classes, counts, snapshot, ledger, problems,
     reason, summary}`。`classes` 是四个 `{class, state, counts, rows}`。
@@ -562,7 +518,7 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["readback"] = list(s1.get("readback") or [])
     classes[-1]["write_count"] = int(s1.get("write_count") or 0)
     try:
-        s2 = _sweep_claims(store, apply=apply, stamp=stamp_now)
+        s2 = _sweep_claims(store, conductor, apply=apply, stamp=stamp_now)
     except Exception as exc:  # noqa: BLE001
         s2 = {"checked": False, "rows": [], "why": f"S2 抛了（{type(exc).__name__}: {exc}）"}
     classes.append(_summary("S2", list(s2.get("rows") or [])))
@@ -571,6 +527,13 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["snapshot"] = s2.get("snapshot") or {}
     classes[-1]["readback"] = list(s2.get("readback") or [])
     classes[-1]["write_count"] = int(s2.get("write_count") or 0)
+    classes[-1]["handed_over"] = list(s2.get("handed_over") or [])
+    classes[-1]["orphaned"] = list(s2.get("orphaned") or [])
+    # ---- adoptable：S2/S4 共用的只读一格（只报告，不自动认领） -----------------
+    _adopt = {"checked": bool(s2.get("adoptable_checked", True)),
+              "rows": list(s2.get("adoptable") or [])}
+    classes[-1]["adoptable"] = list(_adopt.get("rows") or [])
+    classes[-1]["adoptable_checked"] = bool(_adopt.get("checked"))
     try:
         s3 = _sweep_faults(store, conductor, workspace, apply=apply, stamp=stamp_now)
     except Exception as exc:  # noqa: BLE001
@@ -582,10 +545,14 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["readback"] = list(s3.get("readback") or [])
     classes[-1]["write_count"] = int(s3.get("write_count") or 0)
     try:
-        s4 = _sweep_carriers(workspace, apply=apply)
+        s4 = _sweep_carriers(workspace, apply=apply, report_only=bool(auto))
     except Exception as exc:  # noqa: BLE001
         s4 = {"checked": False, "rows": [], "why": f"S4 抛了（{type(exc).__name__}: {exc}）"}
-    classes.append(_summary("S4", list(s4.get("rows") or [])))
+    s4_rows = list(s4.get("rows") or [])
+    classes.append(_summary(
+        "S4", s4_rows,
+        state=(REPORT_ONLY if (bool(s4.get("report_only")) and any(
+            one["status"] in (PLANNED, UNREPAIRABLE) for one in s4_rows)) else "")))
     classes[-1]["checked"] = bool(s4.get("checked"))
     classes[-1]["why"] = _text(s4.get("why"))
     classes[-1]["snapshot"] = {"pending": s4.get("snapshot") or ""}
@@ -593,9 +560,13 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["readback"] = []
     classes[-1]["write_count"] = int(s4.get("write_count") or 0)
     classes[-1]["problems"] = list(s4.get("problems") or [])
+    # adoptable 与 S2 同一份读数：S4 的空载体若指向一份无主的稿，这一格是它的去路。
+    classes[-1]["adoptable"] = list(_adopt.get("rows") or [])
+    classes[-1]["adoptable_checked"] = bool(_adopt.get("checked"))
     out["classes"] = classes
     out["checked"] = all(c["checked"] for c in classes)
     out["counts"] = {c["class"]: c["counts"] for c in classes}
+    out["adoptable"] = list(_adopt.get("rows") or [])
     for c in classes:
         for problem in (c.get("readback") or []):
             out["problems"].append(str(problem))
@@ -620,41 +591,79 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
 
 
 def _reason(classes: list[dict[str, Any]], checked: bool) -> str:
-    parts = [f"{c['class']} 清 {c['counts'][HEALED]} / 判不了 {c['counts'][UNREPAIRABLE]}"
-             f" / 无 {c['counts'][NOTHING]}" for c in classes]
+    """一句话理由：逐类读数；S4 的 `report_only` 档念「只报告 / 可定 / 判不了」。"""
+    parts = []
+    for c in classes:
+        counts = c["counts"]
+        if c.get("state") == REPORT_ONLY:
+            parts.append(f"{c['class']} 只报告 可定 {counts.get(PLANNED, 0)}"
+                         f" / 判不了 {counts[UNREPAIRABLE]}")
+            continue
+        if c["class"] == "S2":
+            parts.append(f"S2 转交 {counts[HEALED]} / 无主 {counts.get(ORPHANED, 0)}"
+                         f" / 判不了 {counts[UNREPAIRABLE]}"
+                         f" / 无 {counts[NOTHING]}")
+            continue
+        parts.append(f"{c['class']} 清 {counts[HEALED]} / 判不了 {counts[UNREPAIRABLE]}"
+                     f" / 无 {counts[NOTHING]}")
     head = "启动自愈已跑" if checked else "启动自愈有一类没查成"
     return head + "：" + "；".join(parts)
 
 
 def summary_line(out: Mapping[str, Any]) -> str:
-    """给 M 的开场摘要那一行（四类计数，一句话）。"""
+    """给 M 的开场摘要那一行（四类计数，一句话）。
+
+    S4 在自动钩子里只报告：这一句要能让人读出「N 行空载体：可定 X / 判不了 Y」，
+    而不是把它折成"清了 0 条"或"不需要动"。
+    """
     classes = list(out.get("classes") or [])
     if not classes:
         return _text(out.get("reason"))
     healed = [c for c in classes if c["counts"][HEALED]]
     bad = [c for c in classes if c["counts"][UNREPAIRABLE]]
-    if not healed and not bad:
+    orphaned = [c for c in classes if c["counts"].get(ORPHANED)]
+    reported = [c for c in classes if c.get("state") == REPORT_ONLY]
+    if not healed and not bad and not orphaned and not reported:
         return "（这一趟启动没有需要清扫的存量病态）"
     parts = []
     for c in classes:
-        if c["counts"][HEALED]:
+        if c["class"] == "S2" and c["counts"][HEALED]:
+            parts.append(f"S2 转交 {c['counts'][HEALED]} 条")
+        elif c["counts"][HEALED]:
             parts.append(f"{c['class']} 清了 {c['counts'][HEALED]} 条")
     for c in classes:
-        if c["counts"][UNREPAIRABLE]:
+        if c["counts"].get(ORPHANED):
+            parts.append(f"{c['class']} 无主 {c['counts'][ORPHANED]} 条（已开义务）")
+    adoptable = sum(len(c.get("adoptable") or []) for c in classes
+                    if c["class"] == "S2")
+    if adoptable:
+        parts.append(f"可接手 {adoptable} 份（adoptable，不自动认领）")
+    for c in classes:
+        if c.get("state") == REPORT_ONLY:
+            planned = int(c["counts"].get(PLANNED) or 0)
+            missing = int(c["counts"][UNREPAIRABLE] or 0)
+            parts.append(f"{c['class']} 只报告 {planned + missing} 行空载体"
+                         f"（可定 {planned} / 判不了 {missing}）")
+        elif c["counts"][UNREPAIRABLE]:
             parts.append(f"{c['class']} 判不了 {c['counts'][UNREPAIRABLE]} 条")
     return "本次启动自愈：" + "、".join(parts)
 
 
 def lines(out: Mapping[str, Any]) -> list[str]:
-    """`selfheal` 命令的人读读数。"""
-    head = ("[selfheal] 已写盘" if out.get("applied")
-            else "[selfheal] 试运行（没有写盘）")
+    """`repair --selfheal` 命令的人读读数。"""
+    head = ("[repair --selfheal] 已写盘" if out.get("applied")
+            else "[repair --selfheal] 试运行（没有写盘）")
     rows = [f"{head}：{out.get('reason') or '没有读数'}"]
     for c in out.get("classes") or []:
         title = dict(CLASS_TITLES).get(c["class"], c["class"])
         mark = "" if c.get("checked") else "（没查成）"
-        rows.append(f"  {c['class']} {title}{mark}：清 {c['counts'][HEALED]} / "
-                    f"判不了 {c['counts'][UNREPAIRABLE]} / 无 {c['counts'][NOTHING]}")
+        if c.get("state") == REPORT_ONLY:
+            rows.append(f"  {c['class']} {title}{mark}：只报告 可定 "
+                        f"{c['counts'].get(PLANNED, 0)} / 判不了 {c['counts'][UNREPAIRABLE]}"
+                        "（自动钩子不写盘；补写走 `repair --selfheal --apply`）")
+        else:
+            rows.append(f"  {c['class']} {title}{mark}：清 {c['counts'][HEALED]} / "
+                        f"判不了 {c['counts'][UNREPAIRABLE]} / 无 {c['counts'][NOTHING]}")
         for one in (c.get("rows") or [])[:8]:
             who = one.get("item_id") or one.get("rel") or one.get("verification_id") or one.get("key")
             rows.append(f"    - [{one['status']}] {who}：{one.get('why') or ''}")
