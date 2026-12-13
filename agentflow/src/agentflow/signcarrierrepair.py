@@ -44,6 +44,7 @@ from typing import Any, Mapping
 from . import jsonlfile as _JF
 from . import proofregistry as _PR
 from . import schema as _S
+from . import v_vocab as _VV
 
 #: 修复账（工作区自己的账）。
 REPAIR_LEDGER_REL = "data/repair-pending-carrier.jsonl"
@@ -55,8 +56,8 @@ UNREPAIRABLE = "unrepairable"
 
 #: 这一格补的就是它（唯一允许改的键）。
 CARRIER_KEY = "manuscript"
-#: 这一行是不是签：`verdict` 的「成立」那一档（`v_vocab.VERDICTS[-1]`）。
-SIGN_VERDICT = "成立"
+#: 这一行是不是签：`verdict` 的「成立」那一档（按位置引用真身，不抄字面量）。
+SIGN_VERDICT = _VV.VERDICTS[-1]
 
 
 def _text(value: Any) -> str:

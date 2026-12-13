@@ -44,7 +44,7 @@ _FAILURES_NOT_REFUSALS: dict[tuple[str, str], str] = {
         "与 `proof_chain` 既有的三态口径同一形态（『没查成』必须与『没有依赖』分得开）。"
         "动作层没有『拒绝』这件事可报 —— C 的这件是只读分析，不是写口",
     ("agent_b/register_statement.py", ""):
-        "盘上五处手写 `ok=False`，全是子结果 / 读数格，不是动作自己手写的终态拒绝："
+        "盘上七处手写 `ok=False`，全是子结果 / 读数格，不是动作自己手写的终态拒绝："
         "① `_numeric_manuscript_channel` 的「这一笔不是 E 的普通数值手稿 / 读不成」"
         "（内部判读的三态返回值，调用方据此继续走普通登记路；真受控拒由收录口按 "
         "`refusals.refuse` 报 `numeric_manuscript_refused` 一类）；"
@@ -53,7 +53,13 @@ _FAILURES_NOT_REFUSALS: dict[tuple[str, str], str] = {
         "b-稿的骨架）；④ `_land_b_manuscript` 的 `out` 初值（B 改写稿的骨架，`refused` "
         "由 `land_rewrite` 那一侧写）；⑤ `_note_conjecture_landing` 的 `ledger`"
         "（猜想台账记账失败时折进 `conjecture_ledger` 的读数，`kind` 取 "
-        "`store_error_kind`）。动作层按 `refused` 落终态，这里不各写一次 `refuse`",
+        "`store_error_kind`）。动作层按 `refused` 落终态，这里不各写一次 `refuse`。"
+        "⑥ `_preflight_proof_text_gate` 的落稿前预检（`checked=False` + "
+        "`refused=proof_text_gate_unchecked`）：正文闸预检没查成 ⇒ 整笔拒由调用方"
+        "报 `proof_text_not_written`，它是「没查成」的子结果，不是这一格的终态拒绝。"
+        "⑦ `_LandingRollback.rollback` 的回滚读数（`ok` = 四样是否都恢复）：它回答"
+        "「被拒之后盘上有没有回到原样」，不是「这次调用成立不成立」；受控拒由调用方"
+        "按 `problems` 报，回滚本身不冒充一次拒绝",
     ("agent_b/land_manuscript.py", ""):
         "`land_manuscript` 的返回骨架 `out` 初值（`ok=False`，受控码写在 `refused` 那一格）："
         "与 `register_statement.py` 里那几个同形骨架是同一件事 —— 不是手写的终态拒绝，"
@@ -230,8 +236,10 @@ _REPEAT_COUNTS: dict[tuple[str, str], int] = {
     # （见 `_FAILURES_NOT_REFUSALS` 里那两条的登记理由：都是 `out` 初值 / 固定键信封，
     # 受控码走 `refused`，不是手写的终态拒绝）。2026-11-14（TR 收口）盘上 5 处：
     # 另两处是 `_land_b_manuscript` 的骨架与 `_note_conjecture_landing` 的台账读数
-    # （理由同在那一格：子结果，不是终态拒绝）⇒ 3 → 5。
-    ("agent_b/register_statement.py", ""): 5,
+    # （理由同在那一格：子结果，不是终态拒绝）⇒ 3 → 5。2026-12-13（受控拒收不留落稿
+    # 副作用）又加两处读数骨架：`_preflight_proof_text_gate` 与 `_LandingRollback.rollback`
+    # （理由同那一格）⇒ 5 → 7。
+    ("agent_b/register_statement.py", ""): 7,
     ("agent_b/land_manuscript.py", ""): 1,
     # L 的形式化入口：十一条"这一条候选不成立"的子结果（`_pick_statement` 五条、
     # `_path_choice` 五条、`_checked_row` 一条），kind 都是空串；2026-11-09 多出第十二处

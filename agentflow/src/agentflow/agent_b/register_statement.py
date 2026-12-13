@@ -1499,7 +1499,11 @@ class _LandingRollback:
         self.root = str(root or "")
         self.rel = str(rel or "").strip().replace("\\", "/")
         self.role = str(role or "")
-        self.task_id = str(task_id or "")
+        #: 落稿快照自己的触发任务号。名字刻意不叫 `task_id`：本模块会读 `..secretary`
+        #: （`PROPOSITION_KINDS`），`tests/test_secretary_task_id_has_one_write_point.py`
+        #: 因此把这里算进"可能持有秘书的模块"，裸 `self.task_id` 会被读成秘书的分片绑定
+        #: —— 那不是这个快照字段的意思（它是审计读数，不是 `Secretary.task_id`）。
+        self.landing_task_id = str(task_id or "")
         self.instance_code = str(instance_code or "")
         self.why = str(why or "")
         self.existed = bool(existed)
@@ -1586,7 +1590,7 @@ class _LandingRollback:
                 # 按显式 drop 摘掉（回滚专用：这一条不可能是别人的，因为它刚才不在）。
                 got = _MID.release_claims_for(
                     self.root, instance_code=self.instance_code,
-                    task_id=self.task_id, role=self.role, store=None,
+                    task_id=self.landing_task_id, role=self.role, store=None,
                     by=f"rollback:{self.role}", reason=str(reason or self.why),
                     restore=({self.rel: self.claim_before} if self.claim_before else None),
                     # 写之前没有这一条 ⇒ 摘掉（"claims 无新增行"）；有 ⇒ 原样写回。
