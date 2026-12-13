@@ -269,6 +269,14 @@ def _run_proof_round(store: Store, cites: list[str]) -> dict:
                          if str(r.get("stmt_id")) == str(seeded["stmt_id"])))
         _row["manuscript_id"] = _mid_now
         _row["proof_no"] = int(out.get("proof_no") or 1)
+        # 2026-12-13（R2a）：反查的键是稿路径，裸稿号只在"没给路径"时才用。真机 B 的
+        # 收录回执同时写 `manuscript_id` 与逐路径那一格；这里补上后者，否则这一行在
+        # "这份稿属于谁"的反查里读成"不属于任何命题"（缺的是一格记录，不是这条判据的前提）。
+        from agentflow import manuscriptpaths as _MP_FIX
+
+        _MP_FIX.record_manuscript(
+            _row, int(_row.get("proof_no") or 1), str(out["manuscript_path"]),
+            root=store.root)
         with store.tx("statements", actor="test", note="fixture:record-manuscript-id") as _tx:
             _tx.upsert("statements", _row)
     # 2026-11-10（夹具归一）：这一组用例量的是"D 携带 → B 读稿"那条链，不是 F 的秘书

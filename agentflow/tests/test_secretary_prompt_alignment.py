@@ -170,10 +170,10 @@ DUTIES: dict[str, dict[str, object]] = {
     "duty4_rework": {
         "code": "rework_inbound",
         "where": "secretary.py",
-        "call": ("agent_loop.py::_deliver_mailbox",),
+        "call": ("agent_loop.py::AgentLoop._deliver_mailbox",),
         "visibility": "internal",
         "why": "收件后重解读：重解读结果由**框架直接替换进交给角色的那批 item**"
-               "（`agent_loop.py::_deliver_mailbox` 的 `reworked.append(...)`）⇒ 角色无需知情。"
+               "（`agent_loop.py::AgentLoop._deliver_mailbox` 的 `reworked.append(...)`）⇒ 角色无需知情。"
                "⚠️ 这一条是**登记**：实测它在十角色提示词里 0/10 命中（探针见 `probe_internal`）",
     },
     "handoff": {

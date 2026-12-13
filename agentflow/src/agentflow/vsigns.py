@@ -907,7 +907,7 @@ def sign_pathology(root: Any, artifact_sha: Any = "") -> dict[str, Any]:
         #: 2026-12-13：这一签的载体 / 它与那条 fault 的载体配对（`same` / `different` /
         #: `unknown`）/ 撤签记录盖在另一份稿上的那一条读数（错撤，不按病态读）。
         "carrier": "", "pairing": "", "withdrawn_carrier_mismatch": {},
-        #: 2026-12-13：继承时带进来的「已知缺陷（待修）」标记（`inherit_land._sign_fault_scan`
+        #: 2026-12-13：继承时带进来的「已知缺陷（待修）」标记（`inherit_vsigns.mark_known_defects`
         #: 写）。有它 ⇒ 这一份是待修，不许当有效签（源盘那条 fault 台账可能压根没继承）。
         "known_defect": {}}
     try:
