@@ -13029,8 +13029,13 @@ def _apply_pending_fix(rep: ClosingReport, store: Any, project_dir: str) -> None
         # 修完了（或本来就没有缺陷）：这一格回到 acceptance 自己的读数 —— 不去把它写成
         # pass（别的格可能还在 fail），也不留一条"已清"的警告（寻常日子不加噪声）。
         return
-    if before != "fail":
-        rep.status["acceptance"] = "blocked_pending_fix"
+    # 有没修完的缺陷 ⇒ 这一格就是 blocked_pending_fix（哪怕它此刻已经是 fail）。
+    #
+    # 为什么覆盖 fail 而不是"保留更硬的 fail"：这一格问的是"现在最该做的那件事"，而
+    # 缺陷没修完时答案就是它（义务号 + 下一步）。别的 blocker 一个都没被藏起来 ——
+    # `_cell_why` 会把这一格的全部 finding（含 `acceptance_unmet` 之类）逐条拼进
+    # `why`，`readings.pending_fix.acceptance_before` 还留着覆盖之前那一档。
+    rep.status["acceptance"] = BLOCKED_PENDING_FIX
     opens = [dict(one) for one in (reading.get("open") or ())]
     unopened = [dict(one) for one in (reading.get("unopened") or ())]
     _ids = [str(one.get("item_id") or one.get("key") or "") for one in opens][:4]
@@ -14833,7 +14838,8 @@ def closing_verdict(rep: ClosingReport) -> dict[str, Any]:
     # `na` 既不进 pass、也不进 fail、也不进分母：这里点名的"坏格"只收 fail。
     # 改前这一行是 `status not in ("pass", "unknown")` —— 加进第四档之后，`na` 会被
     # 当成 fail 落进 `hard`，于是"不适用"把门拦成红（四态退化成三态）。
-    fail_cells = [c["check"] for c in cells if c["status"] not in ("pass", "unknown", "na")]
+    fail_cells = [c["check"] for c in cells
+                  if c["status"] not in ("pass", "unknown", "na", BLOCKED_PENDING_FIX)]
     # 八格轴（旧口径，2026-11-14 起就是这一句）：门里那几格每条都 `pass` 且没有 blocker。
     # `na` 不是 `pass` ⇒ 有 na 格时这一格是假（webui 的判据
     # `test_webui_gate_failure_causes.py` 用它点名"格没全 pass"）。它是读数：
