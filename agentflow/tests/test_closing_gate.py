@@ -3294,24 +3294,33 @@ def test_a_rel_ref_carries_c_analysis_into_the_delivery(tmp_path: pathlib.Path):
 def test_unretrieved_quotes_alone_do_not_satisfy_the_citation_leg(tmp_path: pathlib.Path):
     """T1 口径（`draft/39` §6.49 八 第四条）：「哪几条没查到」本身不是交付。
 
-    触发条件两条：台账里 `origin="external_lit"` 的行数 > 0、而这些行里一条
-    `quote_verified=True` 都没有。只看 `external_lit`：我方自产命题（`own_result`）
-    本来就没有外部原文可比对，算进来会把"自己证的定理"读成"没核到的引文"。
+    触发条件两条：台账里 `origin="external_lit"` 且「行上真的带着原文片段」
+    （`quote_span` / `quote` 非空）的行数 > 0、而这些行里一条 `quote_verified=True`
+    都没有。只看 `external_lit`：我方自产命题（`own_result`）本来就没有外部原文可比对，
+    算进来会把"自己证的定理"读成"没核到的引文"。
 
     2026-12-01（C7）：改前触发条件里还有一条「只读基线 `source/main.tex` 存在且含
     `\\bibitem`」—— 于是"引文一条都没核"这件事在没有基线的工作区里永远不报。现在这一格
     只看台账（读数里也没有 `baseline` / `baseline_bibitems` 两格了）。
 
-    两侧：红：三条 `external_lit` 记录全停在"未查 / 不一致" ⇒ blocker 含「逐字引文一条都没核到」，
-    读数 `quote_verification.citation_rows == 3` / `verified == 0`；
-    绿：其中一条改成 `quote_verified=True` + 逐字理由 ⇒ 那句话消失、`verified == 1`，整格 `pass`。
+    2026-12-14：分母再收窄到「带引文片段的行」（真机 `my-research-4` 的 376 条
+    `external_lit` 里 0 条带 `quote_span` ⇒ 旧分母让这一格永远不可能 pass）。所以这条
+    负控的三行都带 `quote_span` —— 它们才是"作了逐字引文断言、却一条都没核到"的形态；
+    没有片段的 concept 行另有一条判据（`test_external_lit_rows_without_a_quote_fragment_are_na`）。
+
+    两侧：红：三条带片段 `external_lit` 记录全停在"未查 / 不一致" ⇒ blocker 含
+    「逐字引文一条都没核到」，读数 `quote_verification.citation_rows == 3` / `verified == 0`；
+    绿：其中一条改成 `quote_verified=True` + 逐字理由 ⇒ 那句话消失、`verified == 1`，
+    整格 `pass`。
     """
     st, report, ws = _research_ready(tmp_path)
     _valid_statement(st, "0001", origin="external_lit", source_lit_id="0000",
+                     quote_span="p1:norm[4:40]",
                      quote_verified=False,
                      quote_reason="与原文不一致（英文转述 vs 中文原文）")
     for i in (2, 3):
         _valid_statement(st, f"{i:04d}", origin="external_lit", source_lit_id="0000",
+                         quote_span=f"p1:norm[{i}:{i + 12}]",
                          quote_reason="原文不在盘上 ⇒ 未查")
     _seal(ws, st)
     red = _gate(st, report)
