@@ -106,13 +106,11 @@ def test_p1_a_a_stop_without_closing_still_records_the_eight_cells(
     cells = list(reading.get("cells") or ())
     assert len(cells) == len(CL.DEFAULT_CHECKS), cells
     assert {str(c.get("check") or "") for c in cells} == set(CL.DEFAULT_CHECKS)
-    assert all(str(c.get("status") or "") in ("pass", "fail", "unknown", "na")
-               for c in cells), cells
+    assert all(str(c.get("status") or "") in CL.CELL_STATUSES for c in cells), cells
     assert isinstance(reading.get("blocker_count"), int), reading
     assert isinstance(reading.get("warning_count"), int), reading
     assert reading.get("can_close") in (True, False, None), reading
-    assert "counts" in reading and set(reading["counts"]) == {
-        "pass", "fail", "unknown", "na"}, reading
+    assert "counts" in reading and set(reading["counts"]) == set(CL.CELL_STATUSES), reading
     # 这一格是读数：停手原因一个字都不改。
     assert end["stop_reason"] == run.stop_reason == "no_progress_limit"
 

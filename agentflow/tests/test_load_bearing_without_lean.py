@@ -233,7 +233,9 @@ def test_machine_pass_can_become_true_on_a_lean_off_workspace_with_evidence(
     rep = _gate(st, report)
 
     assert dict(rep.status) == {name: "pass" for name in CL.DEFAULT_CHECKS}, rep.to_dict()
-    assert rep.verdict["counts"] == {"pass": 8, "fail": 0, "unknown": 0, "na": 0}, \
+    want = {state: 0 for state in CL.CELL_STATUSES}
+    want["pass"] = 8
+    assert rep.verdict["counts"] == want, \
         rep.verdict["counts"]
     assert rep.blockers == [], [f.to_dict() for f in rep.blockers]
     assert rep.machine_pass is True, rep.to_dict()

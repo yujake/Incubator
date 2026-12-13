@@ -90,10 +90,17 @@ def _closing_counts(status: dict[str, str]) -> dict[str, int]:
     return dict(collections.Counter(status[name] for name in CL.DEFAULT_CHECKS))
 
 
+def _counts(by_state: dict[str, int] | None = None) -> dict[str, int]:
+    """五态各几格的期望表：键域从 `closing.CELL_STATUSES` 现取，不在判据里抄词表。"""
+    return {state: int((by_state or {}).get(state, 0)) for state in CL.CELL_STATUSES}
+
+
 def _parity_problems(got: dict, status: dict[str, str]) -> list[str]:
     """两读口的逐格比对：cells 里的 status 与 counts 的分布都要与 closing 侧一致。"""
     cells = {str(c["name"]): str(c["status"]) for c in got["data"]["cells"]}
-    want = _closing_counts(status)
+    closed = _closing_counts(status)
+    # 键域是 `closing.CELL_STATUSES`（五态一张表、0 也占一格），值按 closing 侧逐格数。
+    want = {state: int(closed.get(state, 0)) for state in CL.CELL_STATUSES}
     problems: list[str] = []
     for name in CL.DEFAULT_CHECKS:
         if cells.get(name) != status[name]:
@@ -138,7 +145,7 @@ def test_a_real_gate_on_an_empty_workspace_writes_na_and_the_reading_side_still_
     assert rep.status.get("delivery") == "na", rep.status
 
     verdict = CL.closing_verdict(rep)
-    assert verdict["counts"] == {"pass": 0, "fail": 1, "unknown": 0, "na": 7}, verdict["counts"]
+    assert verdict["counts"] == _counts({"fail": 1, "na": 7}), verdict["counts"]
     verdict_cells = {c["check"]: c for c in verdict["cells"]}
     for name in na_want:
         assert verdict_cells[name]["status"] == "na", verdict_cells[name]
@@ -166,7 +173,7 @@ def test_a_real_gate_on_an_empty_workspace_writes_na_and_the_reading_side_still_
         got["data"]["counts"], _closing_counts(state))
     assert set(got["data"]["counts"]) == set(R.CELL_STATES), got["data"]["counts"]
     # na 不进 pass 计数、也不进 fail 计数：空工作区上 pass 是 0，fail 只有 substance 一格。
-    assert got["data"]["counts"] == {"pass": 0, "fail": 1, "unknown": 0, "na": 7}, \
+    assert got["data"]["counts"] == _counts({"fail": 1, "na": 7}), \
         got["data"]["counts"]
 
 
@@ -196,8 +203,8 @@ def test_counts_are_the_closing_statuses_cell_by_cell(
     Store(ws).init()
     got = _stub_gates(monkeypatch, ws)
     assert _parity_problems(got, MIXED) == [], _parity_problems(got, MIXED)
-    assert got["data"]["counts"] == {"pass": 5, "fail": 1, "unknown": 1, "na": 1}, \
-        got["data"]["counts"]
+    assert got["data"]["counts"] == _counts(
+        {"pass": 5, "fail": 1, "unknown": 1, "na": 1}), got["data"]["counts"]
     assert got["data"]["counts"]["na"] == 1, got["data"]["counts"]
     # 每格都要被数到（sum 相等是必要条件，不是充分条件 —— 见负控）
     assert sum(got["data"]["counts"].values()) == len(CL.DEFAULT_CHECKS) == 8
@@ -232,8 +239,31 @@ def _status_literals(path: pathlib.Path) -> set[str]:
     """`rep.status[…] = <字面量>` 的全部取值（`IfExp` 两支都收；非字面量单独报出来）。
 
     只读 AST，不 import、不执行 —— 扫的是"closing 会写出哪些状态词"，与它怎么算是两件事。
+    模块级字符串常量（如 `BLOCKED_PENDING_FIX = "blocked_pending_fix"`）按名字解析成
+    那个词：写入口用常量、而扫描器只认字面量的话，"词表里每个状态都有写入点"这一向
+    会漏掉最新补的那一档。
     """
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    constants: dict[str, str] = {}
+    for top in tree.body:
+        targets: list[ast.AST] = []
+        value: ast.AST | None = None
+        if isinstance(top, ast.Assign):
+            targets, value = list(top.targets), top.value
+        elif isinstance(top, ast.AnnAssign):
+            targets, value = [top.target], top.value
+        if (isinstance(value, ast.Constant) and isinstance(value.value, str)):
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    constants[target.id] = value.value
+
+    def _word(expr: ast.AST | None) -> str | None:
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+            return expr.value
+        if isinstance(expr, ast.Name):
+            return constants.get(expr.id)
+        return None
+
     found: set[str] = set()
     unknown_values: list[str] = []
     for node in ast.walk(tree):
@@ -245,48 +275,57 @@ def _status_literals(path: pathlib.Path) -> set[str]:
                     and target.value.attr == "status"):
                 continue
             value = node.value
-            if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                found.add(value.value)
+            word = _word(value)
+            if word is not None:
+                found.add(word)
             elif isinstance(value, ast.IfExp):
                 for branch in (value.body, value.orelse):
-                    if isinstance(branch, ast.Constant) and isinstance(branch.value, str):
-                        found.add(branch.value)
+                    branch_word = _word(branch)
+                    if branch_word is not None:
+                        found.add(branch_word)
                     else:
                         unknown_values.append(type(branch).__name__)
             else:
                 unknown_values.append(type(value).__name__)
     assert not unknown_values, (
-        "有 `rep.status[…]` 赋的不是字符串字面量（判据的扫描器要跟着升级）："
+        "有 `rep.status[…]` 赋的不是可解析的状态词（判据的扫描器要跟着升级）："
         f"{unknown_values}")
     return found
 
 
 def test_the_cell_vocabulary_covers_every_status_the_gate_can_write() -> None:
-    """类判据：`closing` 能写出的每个状态词都必须在 `CELL_STATES` 里（今天是四档）。
+    """类判据：`closing` 能写出的状态词与读数层词表是同一份（今天是五档）。
 
     2026-11-20（EMPTYCELL）：`na` 回到门里 —— 含义是"这一格依赖的东西整个不存在
-    （没有可判对象）"，不是 2026-11-14 撤掉的"这一档对这个项目天然不成立"。所以这条
-    判据钉三句：
-    ① `closing` 今天写出的词一个都不许落在词表外（新加一档而读数层不认 ⇒ 红）；
-    ② `na` 必须在写出的词里（删掉那一档 ⇒ "没有可判对象"又只能折回 pass/unknown）；
-    ③ 读数层词表仍是四档（加档要同时改这里与判据）。
+    （没有可判对象）"，不是 2026-11-14 撤掉的"这一档对这个项目天然不成立"。
+    2026-12-13：第五档 `blocked_pending_fix`（缺陷义务没修完）进同一个词表。
+    所以这条判据钉两个方向：
+    ① 产品写入的每个状态都在 `closing.CELL_STATUSES` 里（新加一档而词表不认 ⇒ 红）；
+    ② 词表里每个状态都有写入点（词表声明了、门从不写 ⇒ 那一档是死值）；
+    外加：`na` 与第五档都必须在写出的词里，读数层词表必须与门的词表相等。
     """
     written = _status_literals(CLOSING)
-    # 反真空：真的扫到了字面量，而且词表外一个都没有
-    assert len(written) >= 4, written
-    assert "na" in written, (
-        "`closing.py` 不再写 `na` 了 —— \"这一格没有可判对象\"没有自己的状态，就只能折回 "
-        f"`pass`（真空通过）或 `unknown`（没查成）；今天写到的是 {sorted(written)}")
-    missing = sorted(written - set(R.CELL_STATES))
+    vocab = set(CL.CELL_STATUSES)
+    # 反真空：真的扫到了状态词，而且两条方向都成立
+    assert written, "`closing.py` 里扫不到任何 `rep.status[…]` 赋值 ⇒ 扫描器失去对象"
+    missing = sorted(written - vocab)
     assert not missing, (
-        f"`closing` 会写这些状态词，而读数层的词表没有：{missing}。"
-        "少了它，那一格会被折成 `unknown`「没查成」（改前 na 就是这么丢的）")
+        f"`closing` 会写这些状态词，而 `CELL_STATUSES` 没有：{missing}。"
+        "少了它，那一格会被读成别的状态（改前 na 就是这么丢的）")
+    no_writer = sorted(vocab - written)
+    assert not no_writer, (
+        f"`CELL_STATUSES` 里有这些状态，而 `closing` 一个写入点都没有：{no_writer} —— "
+        "词表声明了却永远写不出来，是死值")
+    assert "na" in written and "na" in vocab, (
+        "`na` 不在门的状态词里 —— \"这一格没有可判对象\"没有自己的状态，就只能折回 "
+        f"`pass`（真空通过）或 `unknown`（没查成）；今天写到的是 {sorted(written)}")
     # 词表里仍然认 `na`：历史盘上的读数不能因为门改了写法就被折成 unknown
     assert "na" in R.CELL_STATES, (
         "`na` 从读数层词表里消失了 —— 历史盘上的旧读数会被折成 `unknown`"
         f"（今天词表是 {list(R.CELL_STATES)}）")
-    assert set(R.CELL_STATES) == {"pass", "fail", "unknown", "na"}, (
-        f"词表变了：{R.CELL_STATES}（真身是四档；加档要同时改这里与判据）")
+    assert set(R.CELL_STATES) == vocab, (
+        f"读数层词表与门的状态词分家了：{sorted(R.CELL_STATES)} vs {sorted(vocab)}"
+        "（两处必须是同一份；加档要同时改这里）")
 
 
 # ====================================================================== 语义纪律

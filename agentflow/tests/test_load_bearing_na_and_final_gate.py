@@ -244,8 +244,11 @@ def test_a_zero_load_bearing_is_na_not_in_the_denominator_and_does_not_block_fin
     rep.status["load_bearing"] = "na"      # 就是上面那一格；其余七格 pass
     got = CL.closing_verdict(rep)
 
-    assert got["counts"] == {"pass": 7, "fail": 0, "unknown": 0, "na": 1}, got["counts"]
-    counted = {k: v for k, v in got["counts"].items() if k != "na"}
+    want = {state: 0 for state in CL.CELL_STATUSES}
+    want.update({"pass": 7, "na": 1})
+    assert got["counts"] == want, got["counts"]
+    counted = {k: v for k, v in got["counts"].items()
+               if k not in ("na", CL.BLOCKED_PENDING_FIX)}
     assert sum(counted.values()) == 7, got["counts"]      # na 不进分母
     assert got["verdict"] == "pass" and got["exit_code"] == 0, got
     assert "na 格" in got["reason"], got["reason"]

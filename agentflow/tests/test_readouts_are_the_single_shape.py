@@ -282,8 +282,9 @@ def test_every_readout_renders_a_table_from_its_own_data(
     # ④ gates：整张表逐格画出来，不是"某一行碰巧含 gates"。
     gates = R.render_readout("gates", R.READOUTS["gates"](ws))
     names = list(CL.DEFAULT_CHECKS)
+    # 2026-12-13：列名随词表从「四态」改成「五态」（第五档 `blocked_pending_fix`）。
     head_at = next((i for i, line in enumerate(gates)
-                    if "格" in line and "四态" in line and "原话" in line), None)
+                    if "格" in line and "五态" in line and "原话" in line), None)
     assert head_at is not None, ("gates 那张表没有表头（整张表被删掉了？）", gates)
     assert _is_table_rule(gates[head_at + 1]), (
         "表头下面不是分隔线", gates[head_at:head_at + 2])

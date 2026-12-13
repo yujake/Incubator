@@ -119,6 +119,11 @@ def _a_problems(rep: CL.ClosingReport) -> list[str]:
     return problems
 
 
+def _counts(by_state: dict[str, int] | None = None) -> dict[str, int]:
+    """五态各几格的期望表：键域从 `closing.CELL_STATUSES` 现取，不在判据里抄词表。"""
+    return {state: int((by_state or {}).get(state, 0)) for state in CL.CELL_STATUSES}
+
+
 def _statuses(pass_n: int, fail_n: int, unknown_n: int, na_n: int) -> dict[str, str]:
     """按 `DEFAULT_CHECKS` 的顺序造一份状态表（四档各取几格）。"""
     names = list(CL.DEFAULT_CHECKS)
@@ -179,7 +184,7 @@ def test_a_empty_workspace_turns_the_six_vacuous_passes_into_not_applicable(
     assert delivery.get("state") == "not_applicable", delivery
     assert "没有交付记录可判" in str(delivery.get("reason") or ""), delivery.get("reason")
     verdict = CL.closing_verdict(rep)
-    assert verdict["counts"] == {"pass": 0, "fail": 1, "unknown": 0, "na": 7}, verdict["counts"]
+    assert verdict["counts"] == _counts({"fail": 1, "na": 7}), verdict["counts"]
     # 没有一格判过 ⇒ machine_pass 是假（na 不是 pass）
     assert rep.machine_pass is False, rep.to_dict()
     # 没人判过 ⇒ 结论仍是 unknown（真空通过拆掉之后也不许变成"可以交"）
@@ -217,7 +222,7 @@ def test_b_a_non_empty_workspace_still_passes_every_cell(tmp_path: pathlib.Path)
     st, report = _good(tmp_path)
     rep = _gate(st, report)
     assert dict(rep.status) == {name: "pass" for name in CL.DEFAULT_CHECKS}, rep.to_dict()
-    assert rep.verdict["counts"] == {"pass": 8, "fail": 0, "unknown": 0, "na": 0}, \
+    assert rep.verdict["counts"] == _counts({"pass": 8}), \
         rep.verdict["counts"]
     assert rep.machine_pass is True, rep.to_dict()
 
@@ -279,7 +284,7 @@ def test_d_stubbing_not_applicable_back_to_pass_makes_a_red(
     assert problems, "打桩回 pass 之后 a 的检查居然还是绿的 ⇒ a 没有接线到 na 这个落点"
     assert any("要 na" in p for p in problems), problems
     # 打桩之后复现的就是改前那一份读数：七格 pass（六格真空 + delivery）、一格 fail、机器说不过。
-    assert stubbed.verdict["counts"] == {"pass": 7, "fail": 1, "unknown": 0, "na": 0}, \
+    assert stubbed.verdict["counts"] == _counts({"pass": 7, "fail": 1}), \
         stubbed.verdict["counts"]
 
 
@@ -297,10 +302,11 @@ def test_e_na_is_not_pass_not_fail_and_not_in_the_denominator() -> None:
     """
     # na 不进 pass 计数：三格 pass、五格 na ⇒ counts 分开各数
     ok = CL.closing_verdict(_report(_statuses(3, 0, 0, 5)))
-    assert ok["counts"] == {"pass": 3, "fail": 0, "unknown": 0, "na": 5}, ok["counts"]
+    assert ok["counts"] == _counts({"pass": 3, "na": 5}), ok["counts"]
     assert ok["verdict"] == "pass" and ok["exit_code"] == 0, ok
-    # na 不进分母：可判的格数就是 pass + fail + unknown = 3（na 那五格不算）
-    counted = {k: v for k, v in ok["counts"].items() if k != "na"}
+    # na 不进分母：可判的格数就是 pass + fail + unknown = 3（na 与待修那两格不算）
+    counted = {k: v for k, v in ok["counts"].items()
+               if k not in ("na", CL.BLOCKED_PENDING_FIX)}
     assert sum(counted.values()) == 3, ok["counts"]
     # na 不是 pass：旧口径 machine_pass（八格全 pass）因此在有 na 时为假（webui 那条判据）
     assert ok["machine_pass"] is False, ok
@@ -309,7 +315,7 @@ def test_e_na_is_not_pass_not_fail_and_not_in_the_denominator() -> None:
 
     # na 旁边有真 fail ⇒ fail（na 不进 fail 计数，也不替 fail 说情）
     bad = CL.closing_verdict(_report(_statuses(2, 1, 0, 5)))
-    assert bad["counts"] == {"pass": 2, "fail": 1, "unknown": 0, "na": 5}, bad["counts"]
+    assert bad["counts"] == _counts({"pass": 2, "fail": 1, "na": 5}), bad["counts"]
     assert bad["verdict"] == "fail" and bad["exit_code"] == 1, bad
     assert bad["can_close"] is False, bad
 
@@ -319,7 +325,7 @@ def test_e_na_is_not_pass_not_fail_and_not_in_the_denominator() -> None:
 
     # 八格全 na ⇒ 一格都没判过 ⇒ unknown（甲 的"至少一格 pass"不成立；乙 会在这里给 pass）
     all_na = CL.closing_verdict(_report(_statuses(0, 0, 0, 8)))
-    assert all_na["counts"] == {"pass": 0, "fail": 0, "unknown": 0, "na": 8}, all_na["counts"]
+    assert all_na["counts"] == _counts({"na": 8}), all_na["counts"]
     assert all_na["verdict"] == "unknown" and all_na["exit_code"] == 2, all_na
     assert all_na["can_close"] is None, all_na
     assert "全是 na" in all_na["reason"], all_na["reason"]
@@ -328,6 +334,22 @@ def test_e_na_is_not_pass_not_fail_and_not_in_the_denominator() -> None:
     one = CL.closing_verdict(_report(_statuses(1, 0, 0, 7)))
     assert one["counts"]["pass"] == 1 and one["counts"]["na"] == 7, one["counts"]
     assert one["verdict"] == "pass" and one["exit_code"] == 0, one
+
+
+def test_e3_blocked_pending_fix_is_its_own_state_and_still_blocks_the_final() -> None:
+    """第五档（2026-12-13）：`blocked_pending_fix` 自己一格，不折成 unknown，且仍然拦 final。
+
+    「待修」不是"没查成"（`unknown` 会让人去重跑门），也不是 `na`（不适用）；
+    它是确定的"不能交"：结论 fail、退出码 1、reason 点名这一档。它不进八格分母
+    （分母仍是 pass + fail + unknown 这些"判过"的格；这一档单列、自己说明为什么不能交）。
+    """
+    status = _statuses(8, 0, 0, 0)
+    status[list(CL.DEFAULT_CHECKS)[0]] = CL.BLOCKED_PENDING_FIX
+    got = CL.closing_verdict(_report(status))
+    assert got["counts"] == _counts({"pass": 7, CL.BLOCKED_PENDING_FIX: 1}), got["counts"]
+    assert got["counts"]["unknown"] == 0, got["counts"]
+    assert got["verdict"] == "fail" and got["exit_code"] == 1, got
+    assert CL.BLOCKED_PENDING_FIX in got["reason"], got["reason"]
 
 
 def test_e2_the_na_rule_is_pinned_in_the_verdict_docstring() -> None:
