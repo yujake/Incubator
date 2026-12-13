@@ -5070,3 +5070,28 @@ p357 那批把手册正文的粗体去了，而 `NO_LEAN_SKILL_REPLACEMENTS` 的
 未变（15 格）。
 
 本笔 = p376
+
+#: p376 → p377（2026-12-13，manuscripts.adopt_claim 进 B/E/F 的工具行）
+
+这一笔是 `b2142d88`（feat(manuscript): add responsibility chain adopt/handover，
+FC-27 业主批准 1/2）的收口：那一笔把 `manuscripts.adopt_claim` 注册进 B/E/F 的工具面，
+两份 golden 与契约基线已由官方 `--write` 重冻，但没有抬版本、没有重算十一格摘要、
+文档与两份 warm 读数也停在 p376 —— 那五项在本笔补上。
+
+- 变化格只有三格：`manuscripts.adopt_claim` 的 summary / `roles=("B","E","F")` 经注册表
+  渲染进这三格的工具行；A/C/D/G/H/V/L/M 八格逐字未动（只差版本行）。
+  逐格现算值见 `tests/test_agent_prompts.py::_FROZEN_PROMPT_DIGESTS`
+  （`python -B scripts/recompute_prompt_digests.py --write` 写出，不手抄）。
+- 连带机械动作：`PROMPT_VERSION` p376 → p377（`_FROZEN_PROMPT_VERSION` 同抬）；
+  `tests/fixtures/f_prompt_literals.json` 与两份 golden 用官方 `--write` 重冻；
+  `FROZEN_PINS` 与 `_VERSION_ARTIFACTS` 按现值重钉；`_VOLATILE_FACT_SETS` 追加 p377
+  一格（键集未变，15 格）；warm 两档按 p377 重落（先关后开）。
+- 生成物（同一批的工具面读数变了）：`docs/ROLE-SPECS.md` / `ROLE-SPECS-APPENDIX.md` /
+  `DEVELOPMENT-SPEC.md` 走 `tools/verify_role_specs.py --write`，`docs/ROLE-GUIDE.md`
+  走 `tools/write_system_docs.py` 重生成。
+- 边界：不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p377
