@@ -917,6 +917,17 @@ def final_refusal_beats_text(first_refusal: Mapping[str, Any] | None,
         return ("这一格始终没查成（"
                 f"{str(last.get('reason') or first.get('reason') or '没给原因')}）"
                 "⇒ 在册数读不出来：既不能说清空了，也不能说它没试过销号")
+    if last.get("count") is None:
+        # 2026-12-13（D2 同批）：`machine.refuse` 那一支在 `retire_integrity` 之前
+        # 就 return，`count` 是 None（不是 0）。改前 0 被读成"在册 0 个" ⇒ 收尾语
+        # 断言"在册节点已清空"；真机 07:32 的读数是 57 个在册、t-000230 从未销号。
+        return ("最后一次拒信来自收工门的 machine 那一支（名册那一格还没跑）"
+                "⇒ 在册数没读到（count=None）：既不能说清空了，"
+                "也不能说它没试过销号；按 machine 的拒因逐格处置")
+    if first.get("count") is None:
+        return (f"第一次拒信时名册那一格没读到（count=None），最后一次在册 "
+                f"{int(last.get('count') or 0)} 个 ⇒ 不能判它动没动过销号；"
+                "按最后一次的拒信处置")
     was = int(first.get("count") or 0)
     now = int(last.get("count") or 0)
     if now < was:
@@ -2658,6 +2669,20 @@ def transfer_open_work_items(conductor: Any, *, role: Any, task_id: Any,
     return out
 
 
+def board_item_sort_key(row: Mapping[str, Any]) -> tuple[int, int, str, str]:
+    """板摘要的排序键：有父的 work 项 → 有父的 ack → 无父的 work → 无父的 ack。
+
+    2026-12-13（③ 同批）：老的键只有 `(started_at, task_id)`，而广播项的
+    `started_at` 是空串 ⇒ 它们永远排在前面，把"挂在自己名下、要自己干的活"
+    挤出 window=8（真机 `t-000242` 排第 64/65）。有父 = 有人点名"这件事归谁"，
+    它比"角色广播"更该先被读到；同组内仍按老键，保持同一条时间序。
+    """
+    return (0 if str(row.get("parent_task_id") or "") else 1,
+            0 if str(row.get("expects") or "") == "work" else 1,
+            str(row.get("started_at") or ""),
+            str(row.get("task_id") or ""))
+
+
 def board_digest(conductor: Any, *, my_task_id: str,
                  window: int | None = 8) -> tuple[str, list[str], list[str]]:
     """板摘要（挂在我名下的工作项进上下文）：`(文本, 这一轮渲染出来的项 id, 问题)`。
@@ -2687,7 +2712,15 @@ def board_digest(conductor: Any, *, my_task_id: str,
     if not rows:
         return "（板上没有要你处理的事）", [], []
     # 老的先读：按落行时间 + 编号（与 board_view 的排序同口径，免得两处读出两个顺序）
-    rows.sort(key=lambda r: (str(r.get("started_at") or ""), str(r.get("task_id") or "")))
+    # ---- 2026-12-13（③ 同批）：有父的 work 项排在广播项之前 --------------------
+    #
+    # 现场（`temp/retire-dirty/REPORT.md` §5 R4）：`t-000318` 的 `open_items_of`
+    # 有 65 项，按 `(started_at="", task_id)` 排，`t-000242` 排第 64/65；前 63 条
+    # 全是 `parent=None` 的角色广播项（11 条 `b-register@` + 52 条 `tier@`）⇒
+    # window=8 起跑永远看不到那条"挂在自己名下、要自己干的活"。
+    # 排序轴只加一条：有父（挂树上、有人点名"这件事归谁"）优先于无父广播；
+    # 同一组内仍按老的 `(started_at, task_id)`，work 再优先于 ack。
+    rows.sort(key=board_item_sort_key)
     n = len(rows) if window is None else max(1, int(window))
     pick = rows[:n]
     lines: list[str] = []
@@ -12446,6 +12479,13 @@ class AgentLoop:
                            code=str(machine.get("code") or ""),
                            why=str(machine.get("why") or ""),
                            how_to_fix=str(machine.get("how_to_fix") or ""))
+            # ---- 2026-12-13：这一支提前 return，`retire_integrity` 还没跑 ------
+            #
+            # `count` 的初值是 0（:data:`reading` 的默认值），改前它就这样被
+            # `final_refusal_beats_text` 读成"在册 0 个" ⇒ 收尾语写出"在册节点已清空"
+            # 这种假原因（真机 07:32：57 个在册、t-000230 从未销号）。这里显式写
+            # `None`：这一格不是"读到了 0"，是"根本没读到"。
+            reading["count"] = None
             if run is not None:
                 run.notes.append(reading["why"])
             return reading
