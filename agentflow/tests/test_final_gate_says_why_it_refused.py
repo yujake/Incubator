@@ -80,7 +80,7 @@ class _Shell:
 
 
 def _refused(reading: dict[str, Any]) -> bool:
-    """抄调用方 `agent_loop.py:7786` 那一个判据。"""
+    """抄调用方 `agent_loop.py::AgentLoop` 那一个判据。"""
     return bool(reading.get("applicable")) and not bool(reading.get("complete"))
 
 

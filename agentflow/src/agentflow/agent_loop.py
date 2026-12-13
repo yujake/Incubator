@@ -13475,7 +13475,7 @@ class AgentLoop:
                 # 报给父代理；主控是顶层（`depth == 1`，上面没有人可发）⇒ 读数留在会话里，
                 # 由它自己裁。判"有没有父"用的是层号而不是 `summoned_by`：
                 # `run_role` 给顶趟的 `summoned_by` 填的就是 `S.CONDUCTOR_ROLE`
-                # （`agent_loop.py:4814`），所以"父的角色是 M"这件事既可能是顶层、
+                # （`agent_loop.py::delivery_addressing`），所以"父的角色是 M"这件事既可能是顶层、
                 # 也可能是"被 M 召唤的孩子"—— 两者用 `summoned_by` 分不开，
                 # 而 `depth` 分得开（顶趟 1、被召唤 2 起，`agent_loop.py:4815`）。
                 parent_role = str(self.parent_role or "")
