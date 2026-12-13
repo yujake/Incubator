@@ -135,10 +135,58 @@ def pending_file_key(proof_sha: str, object_sha: str = "") -> str:
     return str(object_sha or "").strip().lower()
 
 
+#: `manuscript` 没传时的哨兵（与"显式传空串"必须分得开）。
+#:
+#: 2026-12-13（R1 治本）：散文签那一支（`agent_v/core.py` 的未在册散文支）此前
+#: 不传这一格，写口就静默落了一行 `manuscript=""`；下游 `secretary_evidence`
+#: 的 intake 闸只认 `manuscript` 非空的行 ⇒ 盘上 59 行「签在、载体空」，B 反复收到
+#: `proof_text_needs_a_manuscript_sign`。缺参数与"这一行确实没有载体"是两件事：
+#: 前者是写侧的错，必须受控拒；后者只许显式声明（`legacy_inline=True`）。
+_MANUSCRIPT_MISSING = object()
+
+
+def _carrier_required(manuscript: Any, *, legacy_inline: bool,
+                      verdict: str) -> str:
+    """载体格的唯一判据（R1，2026-12-13）：返回归一化后的 `manuscript`，或受控拒。
+
+    两档受控拒（同一个理由码 `manuscript_carrier_required`，一个字节都不写）：
+
+    - 没传这一格（哨兵 `_MANUSCRIPT_MISSING`）：写侧漏了参数 —— 散文签那一支
+      改前就是这么写的（`agent_v/core.py` 未在册散文支），结果是盘上落了一行
+      `verdict=成立 ∧ manuscript=""`；
+    - 「成立」行而载体是空串：这就是"签在、载体空"的悬空签。B 的 intake 闸
+      （`secretary_evidence.proof_text_manuscript_sign_gate`）只把 `manuscript` 非空
+      的行收进 `covers` ⇒ 这种行签了也收不进去（真机 `projects/my-research-4` 上
+      59 行，其中 10 条就是"签了没收"）。
+
+    确实要造历史形态（没有载体文件的内联签；存量读侧照旧认 `object_path`）的
+    夹具 / 迁移工具必须显式写 `legacy_inline=True`：默认路径上不许静默留空。
+    """
+    if manuscript is _MANUSCRIPT_MISSING:
+        raise VerificationError(
+            "manuscript_carrier_required：`record_pending_sign` 的 `manuscript` 没传。"
+            "散文签与穷举签走的是同一个写口，这一格 = 这一签盖的是哪一份稿（审的那一份"
+            "手稿的相对路径），是必填项。少了它这一行就落成「签在、载体空」，而 B 的 "
+            "intake 闸（`secretary_evidence.proof_text_manuscript_sign_gate`）只收 "
+            "`manuscript` 非空的行 ⇒ 签了也收不进去。确实没有载体的历史形态要用 "
+            "`legacy_inline=True` 显式声明（存量读侧照旧认 `object_path`）。")
+    carrier = str(manuscript or "").strip().replace("\\", "/")
+    #: `成立` 是签；`v_vocab.VERDICTS` 的最后一格就是它（那一格永远是「成立」）。
+    if not carrier and not legacy_inline and str(verdict or "").strip() == "成立":
+        raise VerificationError(
+            "manuscript_carrier_required：这一行是「成立」签，而 `manuscript` 是空串 —— "
+            "那正是「签在、载体空」的悬空签（真机 my-research-4 盘上 59 行）。B 的 intake "
+            "闸只收 `manuscript` 非空的行，这种行签了也收不进去。正路：把审的那一份手稿"
+            "路径传进来（`manuscript=<rel>`）；确实要造历史形态的内联签，显式写 "
+            "`legacy_inline=True`。")
+    return carrier
+
+
 def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[str, Any],
                         verifier: str = "V", object_sha256: Any = "",
                         object_path: Any = "",
-                        manuscript: Any = "",
+                        manuscript: Any = _MANUSCRIPT_MISSING,
+                        legacy_inline: bool = False,
                         producer_path: Any = "",
                         producer_code: Any = "",
                         producer_name: Any = "",
@@ -185,9 +233,15 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
     - `at` —— 这一轮判词落下的时刻（调用方把判词时刻递进来；不给才取写行时刻）。
       改前三行是一次批量写的、`at` 取写行时刻 ⇒ 三行必然同秒，盘上分不出
       "三次独立审阅"与"一次审阅、三行重述"。
-
     不给这三格（老调用点 / 夹具）⇒ `review_call=""`、`review_pass=None`、`at=写行时刻`
     —— 读侧按历史形态（`legacy`）读，不许静默当成新形态的一份。
+
+    ## 载体（`manuscript`）是必填项（2026-12-13，R1 治本）
+
+    散文签与穷举签走的是这一个写口。`manuscript` = 这一签盖的是哪一份稿，
+    与 `object_path`（被审的对象）分开；缺一格 / 「成立」行留空都受控拒
+    （`manuscript_carrier_required`，一个字节都不写）—— 判据与理由在
+    :func:`_carrier_required`，默认路径上不许静默留空。
     """
     checked = parse_verdict(json.dumps({"verdict": verdict.get("verdict"),
                                         # 老调用方带的原话照旧带下去（审计用）。
@@ -198,6 +252,9 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
                                         "findings": list(verdict.get("findings") or []),
                                         "citation_checks": list(verdict.get("citation_checks") or [])},
                                        ensure_ascii=False, default=str))
+    # ---- R1（2026-12-13）：载体必填，缺一格就受控拒，一个字节都不写 ----------------
+    _carrier = _carrier_required(manuscript, legacy_inline=legacy_inline,
+                                 verdict=str(checked.get("verdict") or ""))
     text = str(proof_text or "")
     sha = _sign_sha(text)
     obj = str(object_sha256 or "").strip().lower()
@@ -232,7 +289,8 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
             #: 2026-12-09：改前这一格不存在 ⇒ 认领只能拿 `object_path` 当载体，于是
             #: E 的签被读成"盖在穷举报告上"，而登记稿是 `manuscripts/E/e-proof-<号>.md`
             #: ⇒ 第 3 位不写。空串 = 这一趟没有可点名的稿（老调用点），读侧按老样子兜底。
-            "manuscript": str(manuscript or "").strip().replace("\\", "/"),
+            #: 2026-12-13（R1）：这一格受上面两道闸保护 —— 「成立」那一行不许留空。
+            "manuscript": _carrier,
             #: 2026-11-17（系统计数）：这一行是哪一趟送审的第几轮（键无条件存在 ——
             #: "没有这一格"与"这一格是空的"必须分得开；老调用点不传 ⇒ 空串 / None，
             #: 读侧按 legacy 读，见 `sign_counting`）。

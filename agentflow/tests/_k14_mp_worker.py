@@ -83,7 +83,7 @@ def _run_pending(args: argparse.Namespace) -> dict:
         proof_text=args.proof_text,
         verdict={"verdict": "成立", "findings": []},
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "K14 夹具：秘书判 clean"})
+                         "reason": "K14 夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     #: 结果里那两格就是判据：`verification_id` 跨文件唯一、`round` 逐行 +1。
     return {"pid": os.getpid(),
             "verification_id": str(row.get("verification_id") or ""),

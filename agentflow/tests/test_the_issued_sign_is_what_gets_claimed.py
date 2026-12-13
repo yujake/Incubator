@@ -56,7 +56,7 @@ def _pending(st: object, *, i: int, call: str, judge: dict, at: str) -> dict:
         str(getattr(st, "root")), proof_text=PROOF, object_sha256=CARRIER,
         object_path=REL_TAIL, verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", secretary_judge=judge,
-        review_call=call, review_pass=i, at=at)
+        review_call=call, review_pass=i, at=at, manuscript="", legacy_inline=True)
 
 
 def _issue(st: object, rows: list[dict]) -> dict:

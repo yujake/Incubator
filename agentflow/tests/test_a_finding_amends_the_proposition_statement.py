@@ -140,7 +140,7 @@ def _fault(st: Store, proof_text: str = BODY, *, axis: str = "fault",
         object_path=rel,
         secretary_judge={"checked": True, "axis": axis,
                          "decision": "夹具：秘书的语义判定",
-                         "reason": "夹具：带步号的缺陷" if defect else "夹具：核过"})
+                         "reason": "夹具：带步号的缺陷" if defect else "夹具：核过"}, manuscript="", legacy_inline=True)
 
 
 def _text(st: Store) -> str:
@@ -272,7 +272,7 @@ def test_a3_the_production_path_keeps_editing_after_the_amendment(tmp_path):
         verdict={"verdict": "有毛病", "defect_step": 1,
                  "findings": [{"level": "error", "step": 1, "kind": "无依据的步骤",
                                "detail": "第 1 步直接用了结论"}]},
-        secretary_judge={"checked": True, "axis": "fault", "reason": "夹具：秘书的语义判定"})
+        secretary_judge={"checked": True, "axis": "fault", "reason": "夹具：秘书的语义判定"}, manuscript="")
 
     f.llm = _ProofSeam(BODY_FIXED, PROP_NEW)
     second = dict(f.step(pid))

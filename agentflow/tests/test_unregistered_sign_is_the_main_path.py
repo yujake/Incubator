@@ -185,7 +185,10 @@ def test_b_a_registered_statement_still_signs_into_its_own_ledger(tmp_path):
     assert len(rows) == int(VR.SIGN_STREAK_NEED), rows
     assert all(str(r["verification_id"]).startswith("v-") for r in rows), rows
     doc = json.loads(VS.sign_path(st.root, SHA).read_text(encoding="utf-8"))
-    assert doc["statement_id"] == sid, doc
+    # 2026-12-06：签文件不再写 `statement_id`（业主裁定）=> 这一格不存在，
+    # 认签靠（稿路径, 正文 sha）；台账锚点那一行仍归这条命题
+    assert "statement_id" not in doc, doc
+    assert sid in str(doc.get("ledger") or ""), doc
     assert doc["ledger"] == f"verifications/{sid}.jsonl#{rows[-1]['verification_id']}", doc
     assert _pending_rows(st) == [], "有号那一档不该往 pending 台账落行"
 
@@ -300,7 +303,7 @@ def test_c3_a_plan_manuscript_is_a_legal_carrier(tmp_path):
         st.root, proof_text=PROOF, verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", object_path=plan_rel,
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具：秘书判 clean"})
+                         "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     new, reading = _claim(st)
     assert reading.get("applied") is True, reading
     assert dict(reading["claim"]).get("ledger") == _pending_ref(row), reading["claim"]
@@ -310,7 +313,7 @@ def test_c3_a_plan_manuscript_is_a_legal_carrier(tmp_path):
                 st.root, proof_text=PROOF, verdict={"verdict": "成立", "findings": []},
                 verifier="agent-V", object_path=plan_rel,
                 secretary_judge={"checked": True, "axis": "clean",
-                                 "decision": "没问题", "reason": "夹具：秘书判 clean"})
+                                 "decision": "没问题", "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
             for _ in range(2)]
     passes = [{"verification_id": str(r["verification_id"]), "at": str(r["at"]),
                "proof_sha256": str(r["proof_sha256"])} for r in (row, *more)]
@@ -339,7 +342,7 @@ def test_d_the_claim_reaches_proof_review(tmp_path):
     _put(st, REL, MANUSCRIPT)
     row = VR.record_pending_sign(st.root, proof_text=PROOF,
                                  verdict={"verdict": "成立", "findings": []},
-                                 verifier="agent-V", object_path=REL, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
+                                 verifier="agent-V", object_path=REL, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     new, reading = _claim(st, statement_id="")     # B 新建那一档：还没有号
     assert reading.get("applied") is True, reading
     assert reading.get("claim"), reading
@@ -373,7 +376,7 @@ def test_d2_a_different_body_sha_cannot_claim(tmp_path):
     _put(st, REL, MANUSCRIPT)
     row = VR.record_pending_sign(st.root, proof_text=PROOF,
                                  verdict={"verdict": "成立", "findings": []},
-                                 verifier="agent-V", object_path=REL, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
+                                 verifier="agent-V", object_path=REL, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     other = PROOF + "改动一个字。"
     _new, reading = _claim(st, proof=other)
     assert reading.get("applied") is False, reading
@@ -406,7 +409,7 @@ def test_e_a_pending_sign_is_claimed_exactly_once(tmp_path):
     _put(st, REL, MANUSCRIPT)
     row = VR.record_pending_sign(st.root, proof_text=PROOF,
                                  verdict={"verdict": "成立", "findings": []},
-                                 verifier="agent-V", object_path=REL, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
+                                 verifier="agent-V", object_path=REL, secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     claim = {"ledger": _pending_ref(row), "verification_id": row["verification_id"],
              "proof_sha256": row["proof_sha256"]}
     first = VS.bind_pending_claim(st.root, claim=claim, statement_id=SID)

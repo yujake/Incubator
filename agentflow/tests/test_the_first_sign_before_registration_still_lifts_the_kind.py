@@ -138,7 +138,7 @@ def _pending_sign(st: Store, *, rel: str, votes: int | None = None,
             verdict={"verdict": "成立", "findings": []},
             verifier="agent-V", object_path=rel,
             secretary_judge={"checked": True, "axis": "clean",
-                             "decision": "没问题", "reason": "夹具：秘书判 clean"})
+                             "decision": "没问题", "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     return out
 
 

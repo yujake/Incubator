@@ -120,7 +120,7 @@ def _pending(st: Store, *, object_path: str = "", manuscript: str = "") -> dict:
     return VR.record_pending_sign(
         st.root, proof_text=PROOF, verdict=dict(OK), object_path=object_path,
         manuscript=manuscript,
-        secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"})
+        secretary_judge={"checked": True, "axis": "clean", "decision": "没问题", "reason": "夹具：秘书判 clean"}, legacy_inline=True)
 
 
 def _manuscript_text() -> str:

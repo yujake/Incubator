@@ -116,7 +116,7 @@ def _signed(st: Store, family: str, mid: str) -> str:
         st.root, proof_text=body, verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", object_path=rel,
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具：clean"}) for _ in range(3)]
+                         "reason": "夹具：clean"}, manuscript="", legacy_inline=True) for _ in range(3)]
     key = str(rows[0].get("object_sha256") or rows[0].get("proof_sha256") or "")
     passes = [{"verification_id": r["verification_id"], "at": r["at"],
                "proof_sha256": r["proof_sha256"]} for r in rows]

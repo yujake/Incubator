@@ -45,7 +45,7 @@ def _row(st: Store, rel: str, *, code: str = "", roster_role: str = "") -> dict:
         object_path=rel, producer_path=rel, producer_code=code,
         roster_role=roster_role,
         secretary_judge={"checked": True, "axis": "clean",
-                         "decision": "没问题", "reason": "夹具：clean"})
+                         "decision": "没问题", "reason": "夹具：clean"}, manuscript="", legacy_inline=True)
 
 
 # ============================================================ a：四族都对上路径

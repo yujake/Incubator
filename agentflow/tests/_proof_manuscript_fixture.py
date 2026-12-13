@@ -94,7 +94,7 @@ def carry_proof_manuscript(root: Any, payload: Mapping[str, Any], *,
         verdict={"verdict": "成立", "findings": []},
         object_path=rel,
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具：秘书判 clean"})
+                         "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
     out["proof_manuscript"] = rel
     if not out.get("bits"):
         out["bits"] = _EB.bits_of(

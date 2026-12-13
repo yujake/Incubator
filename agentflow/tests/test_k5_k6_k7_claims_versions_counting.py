@@ -128,7 +128,7 @@ def _pending_trip(root: str, body: str, call: str) -> tuple[list[dict], str]:
         verifier="agent-V", object_path="manuscripts/F/f-proof-000001.md",
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
                          "reason": "夹具：clean"},
-        review_call=call, review_pass=n) for n in (1, 2, 3)]
+        review_call=call, review_pass=n, manuscript="", legacy_inline=True) for n in (1, 2, 3)]
     key = str(rows[0].get("object_sha256") or rows[0].get("proof_sha256") or "")
     ledger = f"verifications/pending/{key}.jsonl#{rows[-1]['verification_id']}"
     return rows, ledger
@@ -196,11 +196,11 @@ def test_d2_pending_ids_are_unique_across_files(tmp_path):
     one = VR.record_pending_sign(
         root, proof_text=BODY, verdict={"verdict": "成立", "findings": []},
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具"})
+                         "reason": "夹具"}, manuscript="", legacy_inline=True)
     two = VR.record_pending_sign(
         root, proof_text=BODY2, verdict={"verdict": "成立", "findings": []},
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具"})
+                         "reason": "夹具"}, manuscript="", legacy_inline=True)
     assert one["verification_id"] != two["verification_id"], (one, two)
     passes, _ = VR.pending_rows(root)
     ids = [str(r.get("verification_id") or "") for r in passes]
@@ -244,7 +244,7 @@ def _clean_rows(root: str, *, call: str, n: int) -> list[dict]:
             verifier="agent-V", object_path="manuscripts/F/f-proof-000001.md",
             secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
                              "reason": "夹具：clean"},
-            review_call=call, review_pass=p))
+            review_call=call, review_pass=p, manuscript="", legacy_inline=True))
     return out
 
 

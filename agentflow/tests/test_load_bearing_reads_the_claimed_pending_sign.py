@@ -66,7 +66,7 @@ def _signed_rows(st: object, *, issue: bool = True) -> list[dict]:
         str(getattr(st, "root")), proof_text=PROOF, object_sha256=CARRIER,
         object_path=REL, verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", secretary_judge=CLEAN,
-        review_call="c1", review_pass=i, at=f"2026-11-19T13:42:1{i}+08:00")
+        review_call="c1", review_pass=i, at=f"2026-11-19T13:42:1{i}+08:00", manuscript="", legacy_inline=True)
         for i in (1, 2, 3)]
     if issue:
         VS.issue(str(getattr(st, "root")), artifact_sha=rows[0]["proof_sha256"],

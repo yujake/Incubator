@@ -4852,6 +4852,14 @@ class AgentV:
                 pending_rows = [VR.record_pending_sign(
                     self.workspace_root, proof_text=body, verdict=judged[i]["verdict"],
                     verifier=self.actor, object_path=rel, object_sha256=object_sha,
+                    #: 2026-12-13（R1 治本）：这一签盖的是哪一份稿（签的载体）= 这一趟审
+                    #: 的那一份手稿 —— 与穷举那一支（`_finish_unregistered_exhaustion`）
+                    #: 同一个写口、同一格。改前这一支只给 `object_path`、不给 `manuscript`，
+                    #: 写口就静默落了一行 `manuscript=""`；B 的 intake 闸只收 `manuscript`
+                    #: 非空的行 ⇒ 真机 `projects/my-research-4` 上 59 行「签在、载体空」，
+                    #: 其中 10 条就是从这里来的。写口现在对这一格是必填（缺参数受控拒），
+                    #: 所以这一行不是"补一个可选的字段"，是这一支必须声明的东西。
+                    manuscript=rel,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
                     producer_name=_producer_name,
@@ -4894,6 +4902,9 @@ class AgentV:
                 pending = VR.record_pending_sign(
                     self.workspace_root, proof_text=body, verdict=last,
                     verifier=self.actor, object_path=rel, object_sha256=object_sha,
+                    #: 2026-12-13：负判那一支也带上"这一趟审的是哪一份稿"（与穷举那一支
+                    #: 同形）—— 负判不是签，载体可以是空串（没有手稿的那一档），有就照写。
+                    manuscript=rel,
                     producer_path=rel, producer_code=_producer_code,
                     roster_role=_producer_hint,
                     producer_name=_producer_name,

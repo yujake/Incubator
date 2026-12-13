@@ -428,7 +428,7 @@ def _cited_manuscript_with_a_real_sign(st: Store, *, mid: str) -> str:
         st.root, proof_text=CITED_PROOF, verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", object_path=rel,
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具：clean"})
+                         "reason": "夹具：clean"}, manuscript="", legacy_inline=True)
     key = str(row.get("object_sha256") or row.get("proof_sha256") or "")
     anchor = (f"{VR.VERIFICATIONS_DIR}/{VR.PENDING_DIR_NAME}/{key}.jsonl"
               f"#{row.get('verification_id')}")

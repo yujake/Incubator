@@ -3519,7 +3519,7 @@ def _sign_in_pending(ws: pathlib.Path, *, verdict: dict, secretary_judge: dict) 
     return VR.record_pending_sign(
         ws, proof_text="（逐步论证）", verdict=dict(verdict),
         object_path="manuscripts/F/f-proof-000000.md",
-        secretary_judge=dict(secretary_judge))
+        secretary_judge=dict(secretary_judge), manuscript="", legacy_inline=True)
 
 
 def _claim_pending(ws: pathlib.Path, row: dict, statement_id: str) -> dict:

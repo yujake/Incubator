@@ -95,7 +95,7 @@ def _pending_stack(st: Store, *, body: str, later_rounds: int = 1) -> dict:
     first = [VR.record_pending_sign(
         st.root, proof_text=body, verdict=dict(OK), object_path=REL,
         object_sha256=object_sha, secretary_judge=dict(CLEAN),
-        review_call=CALL, review_pass=n, at=AT[n - 1]) for n in (1, 2, 3)]
+        review_call=CALL, review_pass=n, at=AT[n - 1], manuscript="", legacy_inline=True) for n in (1, 2, 3)]
     sha = VR.text_sha(body)
     # 2026-11-28：pending 文件名取正文 sha（`proofregistry.proof_sha`），载体 sha 只
     # 写进行里（横切审计第 4 条）。夹具跟着改，断言本身（回写 / 不重复认领 / 拒收不认领）
@@ -115,7 +115,7 @@ def _pending_stack(st: Store, *, body: str, later_rounds: int = 1) -> dict:
         VR.record_pending_sign(
             st.root, proof_text=body, verdict=dict(OK), object_path=REL,
             object_sha256=object_sha, secretary_judge=dict(CLEAN),
-            review_call=LATER_CALL, review_pass=k + 1, at=AT[3])
+            review_call=LATER_CALL, review_pass=k + 1, at=AT[3], manuscript="", legacy_inline=True)
     rows, problems = VR.JF.read_jsonl(path)
     assert problems == [], problems
     return {"path": path, "rows": [dict(r) for r in rows], "credential": got}

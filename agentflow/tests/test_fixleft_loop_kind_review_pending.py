@@ -315,7 +315,7 @@ def _sign(st: Store, proof_text: str, carrier: str) -> dict[str, Any]:
         st.root, proof_text=proof_text,
         verdict={"verdict": VERDICT["verdict"], "findings": []},
         object_sha256=carrier, object_path="manuscripts/B/b-proof-000002.md",
-        secretary_judge=dict(VERDICT["secretary_judge"]))
+        secretary_judge=dict(VERDICT["secretary_judge"]), manuscript="", legacy_inline=True)
 
 
 def _ledgers(st: Store) -> list[pathlib.Path]:

@@ -71,7 +71,7 @@ def _manuscript(st: Store, *, block: bool = True, signed: bool = True,
             "quote": "夹具：第 1 步直接取 δ=ε", "why": "夹具：对一般连续函数不成立"}),
         verifier="agent-V", object_path=REL,
         secretary_judge={"checked": True, "axis": "clean", "decision": "没问题",
-                         "reason": "夹具：秘书判 clean"})
+                         "reason": "夹具：秘书判 clean"}, manuscript="", legacy_inline=True)
         for _ in range(3)]
     ledger = (f"verifications/pending/"
               f"{str(rows[-1].get('object_sha256') or rows[-1].get('proof_sha256'))}.jsonl"

@@ -92,7 +92,7 @@ def _three_votes(st: object, *, proof_text: str = PROOF, rel: str = REL,
         verdict={"verdict": "成立", "findings": []},
         verifier="agent-V", secretary_judge=CLEAN,
         review_call=call, review_pass=i,
-        at=f"2026-11-29T17:19:5{i}+08:00") for i in range(1, need + 1)]
+        at=f"2026-11-29T17:19:5{i}+08:00", manuscript="", legacy_inline=True) for i in range(1, need + 1)]
 
 
 def _old_registered_row(st: object, sid: str, *, proof_text: str = OLD_PROOF,

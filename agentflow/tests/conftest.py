@@ -707,7 +707,7 @@ def sign_before_registration(root, *, proof_text: str,
             object_path=rel,
             #: p247：轴只由秘书给；夹具给 clean（不是由 `verdict` 字面推）。
             secretary_judge={"checked": True, "axis": "clean",
-                             "decision": "没问题", "reason": "夹具：clean"})
+                             "decision": "没问题", "reason": "夹具：clean"}, manuscript="", legacy_inline=True)
     return out
 
 
@@ -725,7 +725,7 @@ def sign_before_registration_legacy(root, *, proof_text: str,
         verdict={"verdict": "成立", "findings": []},
         object_path="manuscripts/F/f-proof-000000.md",
         secretary_judge={"checked": True, "axis": "clean",
-                         "decision": "没问题", "reason": "夹具：clean"})
+                         "decision": "没问题", "reason": "夹具：clean"}, manuscript="", legacy_inline=True)
     _ = times
     return out
 
