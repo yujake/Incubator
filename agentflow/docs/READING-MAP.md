@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **503 个 `.py`、397,469 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,270 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **507 个 `.py`、400,772 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,539 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1241,9 +1241,9 @@
 | `v_citation.py` | 333 | 引用核实：V 核 F 在 `dependencies` 上登记的引用，够不够格被引 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_defect.py` | 665 | 缺陷分类与投票（纯读） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_evidence.py` | 175 | 证据同一性：同一份读数只算一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_gap_read.py` | 785 | 凭据缺口读数（pending / 短回路）；pending 那一支的实现半在 `v_gap_pending.py`，这里末尾回引 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_gap_read.py` | 791 | 凭据缺口读数（pending / 短回路）；pending 那一支的实现半在 `v_gap_pending.py`，这里末尾回引 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_grades.py` | 282 | 等级反算（apply 才写盘） | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_ledger_write.py` | 652 | 台账写口：追加 + 可撤回 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_ledger_write.py` | 705 | 台账写口：追加 + 可撤回 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_paths.py` | 396 | 台账路径 + 证明号 / 哈希 / 判词解析 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_pending_read.py` | 682 | pending 读侧：哪一行算那一签 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_pending_write.py` | 398 | pending 写口：两层锁 + 跨文件发号 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
@@ -1253,7 +1253,7 @@
 | `v_sign.py` | 639 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign_flip.py` | 787 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_standing.py` | 796 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_streak.py` | 663 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_streak.py` | 719 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
 | `v_unverified.py` | 476 | 未审命题：在册 / pending 两路 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_vocab.py` | 475 | 词表与常量 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
@@ -1351,7 +1351,7 @@
 | `inherit_filter.py` | 599 | 继承的筛选口径（唯一实现）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
 | `signcarrier.py` | 107 | V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态）|
-| `inherit_land.py` | 798 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_land.py` | 747 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_renumber.py` | 788 | 族内压实重编号：先算 `{族: {旧号: 新号}}` 与 `rel_map`，文本 / 行的重写帮手（单趟替换，避免重编号链被连改两次）；`relations.concept_ids[]` 与组键 / 去重键同源重算 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `v_defect_faultkind.py` | 254 | 缺陷类别的读侧归类：`fault_kind_of` 与它要的形状谓词（从 `v_defect.py` 逐字搬出；宿主末尾按名字回引，公开面不变） | 第 4 层 · V 的台账零件（`v_defect.py` 733 行拆出） |
 
@@ -1504,6 +1504,19 @@
 |---|---:|---|---|
 | `manuscriptclaims.py` | 304 | 写权占用的释放（D2）：`release_claims_for` 与 `claim_for_write` 同一把锁、同一份 `runs/` 下的占用登记（条目留墓碑 `released_at/by/why/task_id` + 释放审计台账），`effective_holder` 把墓碑读成 `mine` / `free`，另给 `write_claim_conflicts`；从 `manuscriptids` 原样再导出，拆出只为 `gt800` 基线不抬 | 第 2 层 · 声明面（与 `manuscriptids.py` 同一份占用登记文件的两件事；判据 `tests/test_f_manuscript_ids_are_its_own_source.py`） |
 | `signcarrierrepair.py` | 348 | `repair --fix-pending-carrier` 的实现体（缺省 dry-run）：给 `verdict=成立` 而 `manuscript` 空的 pending 行按正文 sha 认唯一稿、只补这一格；多稿 / 零稿 / 无 sha 进 `unrepairable`，写前快照、写后逐行回读并落修复账 | 第 1 层 · 数据面（工作区级存量修复动作，不是模型的动作；V 没有 pending 写面，只能由运维面补 —— 与 `danglingquestionrepair.py` 那一批同族） |
+
+### §1.17 2026-12-13 第二波治本新落的两个模块（新模块在这里有位置）
+
+> 2026-12-13 第二波治本（业主：「系统要能自我修复所有病态」）新落的顶层模块：载体配对的
+> 唯一判据（`v_carrier.py`）与继承的签凭据半（`inherit_vsigns.py`）。前者补的是「签钉的是
+> 文件、同一份正文不是同一份稿」这条判据（短路口 / 病态口 / 撤签三处共用）；后者是从
+> `inherit_land.py` 拆出的搬签半 —— 那份文件当时 798 行，再放三件事就越过 800 行软基线
+> （业主铁律：一格不许抬），拆法与 §1.15 那一批 policy 拆法同源。行数现算（与 §3 同形）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `v_carrier.py` | 106 | 载体配对的唯一判据：`norm_rel` / `sign_carrier` / `row_carrier` / `pairing`（三态 `same` / `different` / `unknown`；不知道不等于「不同」，fail-closed）——签钉的是文件，同一份正文不是同一份稿 | 第 4 层 · V 的台账零件（`v_streak.sign_then_fault_scar` / `v_gap_read.issued_sign_short_circuit` / `vsigns.withdraw_sign_for_fault` 三处共用；判据 `tests/test_the_carrier_decides_the_pathology_pair.py`） |
+| `inherit_vsigns.py` | 223 | 继承的签凭据：签文件的载体路径与字节 sha 重写、签者格盖章、以及源盘 fault 扫描（命中 ⇒ 目标签文件写 `known_defect`「待修」并保持撤签标记） | 第 1 层 · 数据面（`inherit_land` 的搬签半拆出；宿主留 `_rewrite_sign` 同名门面；判据 `tests/test_d_inherit_does_not_wash_a_faulted_sign.py`） |
 
 ---
 

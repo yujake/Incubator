@@ -4260,8 +4260,6 @@ FIX_KIND_LABELS: dict[str, str] = {"math": "数学", "contract": "命题/契约"
 #: 认不出类别时派给谁：这份稿的产出角色（谁写的谁先看），再退 B。
 FIX_DEFAULT_ROLE = "B"
 
-#: 「修完了」的唯一判据名（写进读数，便于按字面复算）。
-FIX_CLEARED_BY = "clean_resign_or_abandon"
 
 
 def fix_key(label: str, proof_sha: str) -> str:
