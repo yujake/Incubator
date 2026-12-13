@@ -4753,6 +4753,39 @@ def sweep_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
         else:
             out["skipped"].append({"key": key, "state": state,
                                    "why": str(got.get("reason") or "")})
+    # ---- 来源 2：继承进来的签带着「已知缺陷」---------------------------------
+    #
+    # 目标里那条 fault 台账可能压根没继承（台账按"命题有没有继承"摘，签文件不摘），
+    # 于是盘上唯一还记得这个缺陷的就是签文件的 `known_defect` 标记。这里按同一族开
+    # 义务（判据不另写：还是 `ensure_fix_defect`）。
+    for one in _known_defect_signs(root):
+        if not str(one.get("sid") or "") or not str(one.get("sha") or ""):
+            continue
+        key = fix_key(one["label"], one["sha"])
+        if key in seen:
+            continue
+        seen.add(key)
+        out["scanned"] += 1
+        got = ensure_fix_defect(
+            store=store, root=root, label=one["label"],
+            verification_id=str(one.get("verification_id") or ""),
+            detail={"verification_id": str(one.get("verification_id") or ""),
+                    "proof_sha256": str(one.get("sha") or ""),
+                    "defect_step": one.get("defect_step"),
+                    "fault_kind": str(one.get("fault_kind") or ""),
+                    "manuscript": str(one.get("manuscript") or ""),
+                    "ledger": str(one.get("ledger") or ""),
+                    "at": str(one.get("at") or ""),
+                    "findings": 0,
+                    "first_finding": "（继承来的已知缺陷：源盘的判词没跟着搬进来）"},
+            at=str(one.get("at") or ""))
+        out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        state = str(got.get("state") or "")
+        bucket = {"opened": "opened", "existing": "existing", "cleared": "cleared",
+                  "closed": "cleared", "skipped": "skipped"}.get(state, "skipped")
+        out[bucket].append({"key": key, "item_id": str(got.get("item_id") or ""),
+                            "state": state, "why": str(got.get("reason") or ""),
+                            "via": "known_defect"})
     # 收口：已修好的（干净「成立」）由 `settle_fix_defect` 一族的判据收；
     # 这里只把"板上开着、而盘上已经清了"的那几条扫掉（幂等）。
     try:
@@ -4806,31 +4839,37 @@ def reconcile_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
 
 
 def fix_reading(*, store: Any, root: str | Path) -> dict[str, Any]:
-    """交付门那一格读的「待修」：`{checked, state, open, unopened, fixed, why}`。
+    """交付门那一格读的「待修」：`{checked, board_checked, state, open, unopened, fixed, why}`。
 
     - `open`：板上开着、盘上还没清的修复义务（每条带 `key` / 义务号 / 要谁改 / 步号 /
       证据指针）；
     - `unopened`：盘上明明有站得住的 fault（或继承来的已知缺陷），却没有对应的义务
       —— 那是自愈回路漏了一环，必须看得见（不许折成"没有待修"）；
     - `fixed`：已经清掉/放弃了的（读数，不拦）；
-    - `state`：`blocked_pending_fix`（还有没修完的）/ `pass` / `unknown`（读不成）。
+    - `state`：`blocked_pending_fix`（还有没修完的）/ `pass` / `unknown`（读不成，
+      或半格看不见且没有别的证据）。
+    - `board_checked`：板项那一半查没查成（没有主控 ⇒ `False`）。它与 `checked` 分开：
+      没有主控时台账那一半照样能回答"有没有缺陷没开义务"（`unopened`），只有"还开着
+      哪几条"看不见 —— 所以不能因为板读不到就把整格折成 unknown。
 
-    三态：任何一处读不成 ⇒ `checked=False, state="unknown"` —— 不许把"没查成"读成
-    "没有待修"。
+    三态：台账读不成 ⇒ `checked=False, state="unknown"` —— 不许把"没查成"读成"没有待修"。
     """
-    out: dict[str, Any] = {"checked": False, "state": "unknown", "open": [],
-                           "unopened": [], "fixed": [], "why": ""}
+    out: dict[str, Any] = {"checked": True, "state": "unknown", "open": [],
+                           "unopened": [], "fixed": [], "board_checked": True,
+                           "why": ""}
+    keys: set[str] = set()
     conductor = _conductor(store)
     if conductor is None:
-        out["why"] = "没有 conductor ⇒ 板项读不出来（不是「没有待修的缺陷」）"
-        return out
-    try:
-        items = [dict(r) for r in conductor._board_rows()]
-    except Exception as exc:  # noqa: BLE001
-        out["why"] = f"板项读不出来（{type(exc).__name__}: {exc}）"
-        return out
-    out["checked"] = True
-    keys: set[str] = set()
+        # 板项那一半看不见：`checked` 仍为真（台账那一半马上要读），`board_checked` 假。
+        out["board_checked"] = False
+        items: list[dict[str, Any]] = []
+    else:
+        try:
+            items = [dict(r) for r in conductor._board_rows()]
+        except Exception as exc:  # noqa: BLE001
+            out.update(checked=False, board_checked=False,
+                       why=f"板项读不出来（{type(exc).__name__}: {exc}）")
+            items = []
     for item in items:
         key = str(item.get("input_key") or "")
         if not key.startswith(FIX_PREFIX):
@@ -4894,7 +4933,17 @@ def fix_reading(*, store: Any, root: str | Path) -> dict[str, Any]:
         out["state"] = "blocked_pending_fix"
         out["why"] = (f"还有 {len(out['open'])} 条修复义务没修完"
                       + (f"；{len(out['unopened'])} 条缺陷没有对应的义务（回路漏了一环）"
-                         if out["unopened"] else ""))
+                         if out["unopened"] else "")
+                      + ("" if out["board_checked"]
+                         else "；板项那一半没读到（没有主控）"))
+    elif not out.get("checked"):
+        out["state"] = "unknown"
+    elif not out["board_checked"]:
+        # 板读不到、台账上也没有未清的缺陷 ⇒ 只差"还开着哪几条"这一半：
+        # 那是没查成，不是"没有待修"（三态不折平）。
+        out["state"] = "unknown"
+        out["why"] = ("没有 conductor ⇒ 板上还开着哪几条修复义务读不到"
+                      f"（台账那一半读到了：已清 {len(out['fixed'])} 条）")
     else:
         out["state"] = "pass"
         out["why"] = (f"没有没修完的缺陷（已清 {len(out['fixed'])} 条）")

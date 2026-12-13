@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from . import inherit_signers as SIGNS   # 签者格写成源工作区（业主 2026-12-12 裁定）
+from . import inherit_vsigns as VSIGNS   # 签文件的改写与「源盘已判 fault」标记
+# 门面兼容：`_rewrite_sign` 的实现在 `inherit_vsigns.rewrite_sign`（2026-12-13 拆出去），
+# 但 `inherit.py` 的出口表与既有判据按老名字取它 —— 这里保留同一个名字，不另写一份实现。
+from .inherit_vsigns import rewrite_sign as _rewrite_sign  # noqa: F401
 from . import manuscriptfamily as MF   # 旧落点目录的唯一来源（`LEGACY_E_NUM_DIR`）
 from . import schema as S
 from . import programpaths as _PP   # 程序名 / Lean 程序号源的唯一实现
@@ -360,60 +364,6 @@ def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
     return rows
 
 
-def _rewrite_sign(path: Path, rel_map: Mapping[str, str],
-                  id_maps: Mapping[str, Mapping[str, str]],
-                  copied: Mapping[str, str], copied_sizes: Mapping[str, int],
-                  audits: list[dict[str, str]]) -> dict[str, Any]:
-    """`out/vsigns/<正文sha>.json`：改签名里的载体路径与登记 sha/字节数。
-
-    `artifact_sha` 是正文 sha（不随稿头改名变），`artifact_path` / `manuscript_write.*`
-    是载体路径；`manuscript_write.artifact.sha256` 是签块落盘后那份文件的字节 sha，
-    稿头改过号就跟着变（登记面必须与盘上一致，否则读的人会看到 `registered=false`）。
-    `manuscript_write.reading` 是签块那一行的快照（`mark` / `manuscript_id` /
-    `identity_why` 三者里的旧号要一起改，否则快照与正文分家）。
-    """
-    from .inherit_renumber import SIGN_CELL_RE, _id_of_rel
-
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    old_artifact = _as_rel(doc.get("artifact_path"))
-    new_artifact = rel_map.get(old_artifact, old_artifact)
-    old_id = _id_of_rel(old_artifact)
-    new_id = _id_of_rel(new_artifact) or old_id
-    got = rewrite_obj(doc, rel_map, id_maps)
-    if "artifact_path" in got:
-        got["artifact_path"] = new_artifact
-    write = got.get("manuscript_write")
-    if isinstance(write, Mapping):
-        write = dict(write)
-        artifact = write.get("artifact")
-        if isinstance(artifact, Mapping):
-            artifact = dict(artifact)
-            target = _as_rel(artifact.get("path"))
-            if target in copied:
-                artifact["sha256"] = copied[target]
-                if "bytes" in artifact:
-                    artifact["bytes"] = int(copied_sizes.get(target) or 0)
-            write["artifact"] = artifact
-        reading = write.get("reading")
-        if isinstance(reading, Mapping):
-            reading = dict(reading)
-            for key in ("manuscript_id", "manuscript_key"):
-                if reading.get(key) and new_id:
-                    reading[key] = new_id
-            if reading.get("mark") and old_id and new_id != old_id:
-                reading["mark"] = SIGN_CELL_RE.sub(
-                    lambda match: match.group(1) + new_id
-                    if match.group(2) == old_id else match.group(0), str(reading.get("mark")))
-            if reading.get("identity_why") and old_id and new_id != old_id:
-                reading["identity_why"] = str(reading.get("identity_why")).replace(old_id, new_id)
-            write["reading"] = reading
-        got["manuscript_write"] = write
-    audits.append({"table": "out/vsigns", "id": path.name, "field": "artifact_path",
-                   "from": old_artifact, "to": new_artifact,
-                   "why": "稿改名后签名里的载体路径同步"})
-    return got
-
-
 def _stage_and_move(target: Path, staged: Mapping[str, bytes]) -> int:
     """两阶段落盘：先写进 `target/.inherit-staging/`，再逐份 `os.replace` 进最终落点。
 
@@ -505,7 +455,7 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
     """把签凭据 / 复核台账 / 签文件的字节算好放进 `staged`（只算，不写盘）。
 
     三类文件各自的改写都在这里收口：pending 台账（`_rewrite_pending`）、在册复核
-    台账（`_rewrite_verification`）、签文件（`_rewrite_sign`）。改完再走签者格那一半
+    台账（`_rewrite_verification`）、签文件（`inherit_vsigns.stage_sign`）。改完再走签者格那一半
     （`inherit_signers.seal_rows` / `seal_sign`）：签者写成源工作区，原值进
     `inherit_origin`，签绑定的正文 sha 与票数一个字节都不动。`signer_reading` 就地
     累加这一趟封了几份签 / 几行 / 几格（进继承读数）。
@@ -539,17 +489,13 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
             staged[dest_rel] = _dump_jsonl(rows).encode("utf-8")
         elif rel.startswith("out/vsigns/") and rel.endswith(".json") \
                 and not rel.endswith("issued.json"):
-            got = _rewrite_sign(source_path, rel_map, id_maps, copied_sha,
-                                copied_sizes, audits)
-            # 签文件里的签者格只有信封那一格（`envelope.issued_by`）：
-            # 签的有效性靠 `artifact_sha` / `passes` / 台账锚点，不靠签者名。
-            got, changed_cells = SIGNS.seal_sign(
-                got, source=source, at=at, ident=dest_rel, audits=audits)
-            if changed_cells:
-                signer_reading["signs"] += 1
-                signer_reading["cells"] += len(changed_cells)
-            else:
-                signer_reading["skipped_signs"] += 1
+            # 搬签这一支（重写载体 / 盖签者格 / 标「源盘已判 fault」）在
+            # `inherit_vsigns.stage_sign`：2026-12-13 为把本文件拉回 800 行线内拆出去。
+            got = VSIGNS.stage_sign(
+                source=source, source_path=source_path, dest_rel=dest_rel,
+                rel_map=rel_map, id_maps=id_maps, copied_sha=copied_sha,
+                copied_sizes=copied_sizes, audits=audits,
+                signer_reading=signer_reading, at=at)
             staged[dest_rel] = _dump_json(got).encode("utf-8")
 
 
@@ -573,7 +519,10 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
     inherit_at = S.now_iso()
     signer_reading = {"source": SIGNS.source_label(source), "at": inherit_at,
                       "signs": 0, "rows": 0, "cells": 0,
-                      "skipped_signs": 0, "skipped_ledgers": 0}
+                      "skipped_signs": 0, "skipped_ledgers": 0,
+                      #: 2026-12-13：逐份签问过"源盘上它是不是已判 fault"没有
+                      #: （`fault_scanned`），以及逐条「已知缺陷（待修）」/ 没查成的。
+                      "fault_scanned": 0, "sign_faulted": [], "fault_unreadable": []}
     with store.tx(*INHERIT_TABLES, actor="inherit",
                   note=f"inherit:{source.name}") as tx:
         table_alloc = allocate_tables(tx, order, known=known)

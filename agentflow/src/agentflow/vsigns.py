@@ -902,7 +902,10 @@ def sign_pathology(root: Any, artifact_sha: Any = "") -> dict[str, Any]:
         "sign_at": "", "last_fault_at": "", "fault": {}, "why": "",
         #: 2026-12-13：这一签的载体 / 它与那条 fault 的载体配对（`same` / `different` /
         #: `unknown`）/ 撤签记录盖在另一份稿上的那一条读数（错撤，不按病态读）。
-        "carrier": "", "pairing": "", "withdrawn_carrier_mismatch": {}}
+        "carrier": "", "pairing": "", "withdrawn_carrier_mismatch": {},
+        #: 2026-12-13：继承时带进来的「已知缺陷（待修）」标记（`inherit_land._sign_fault_scan`
+        #: 写）。有它 ⇒ 这一份是待修，不许当有效签（源盘那条 fault 台账可能压根没继承）。
+        "known_defect": {}}
     try:
         from . import verifications as _VR
 
@@ -912,8 +915,35 @@ def sign_pathology(root: Any, artifact_sha: Any = "") -> dict[str, Any]:
                       " ⇒ 不许当成「没有病态」")
         return out
     out.update(got)
+    # 签文件的全文：`sign_then_fault_scar` 只回"签在不在、时刻、配对"，不回文件本身。
+    # 这一格要读它自己的两样东西（`known_defect` 标记 / `withdrawn_by_fault` 的载体）。
+    doc: dict[str, Any] = {}
+    try:
+        doc = dict(sign_of(root, got.get("sha") or artifact_sha).get("sign") or {})
+    except Exception:  # noqa: BLE001 —— 读不到就只少这几格读数，不改判定
+        doc = {}
     if not got.get("found"):
         out.update(state="no_sign", pathological=False, unrepaired=False)
+        return out
+    # ---- 2026-12-13：继承来的「已知缺陷（待修）」先于别的读法 --------------------
+    #
+    # 源盘那条 fault 台账可能没继承进目标（台账按"命题有没有继承"摘），签文件却整份
+    # 搬了过来。签文件自己带的 `known_defect` 就是那一档的唯一来源：有它 ⇒ 这一份是
+    # 待修（病态那一档），不许读成"已签、票数够"。
+    _known = doc.get("known_defect")
+    if isinstance(_known, Mapping) and _known:
+        marker = dict(_known)
+        out.update(state="sign_then_fault", pathological=True, unrepaired=True,
+                   known_defect=marker,
+                   fault=(dict(got.get("fault") or {}) or {
+                       "verification_id": str(marker.get("verification_id") or ""),
+                       "ledger": str(marker.get("ledger") or ""),
+                       "at": str(marker.get("at") or ""),
+                       "defect_step": marker.get("defect_step"),
+                       "fault_kind": str(marker.get("fault_kind") or ""),
+                       "manuscript": str(marker.get("manuscript") or "")}),
+                   why=("病态：签+fault（继承时已知：" + str(marker.get("why") or "")
+                        + "）⇒ 这一份是「待修」，不许当有效签"))
         return out
     if not got.get("checked"):
         out.update(state="unreadable", pathological=False, unrepaired=False,
