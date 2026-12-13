@@ -3255,6 +3255,26 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                         "canonical_rel / manuscript_path / is_manuscript_id / "
                         "reserved_manuscript_id / peek_manuscript_counter / ManuscriptIdError"
                         "（号段用尽受控抛，不静默升位宽）—— 表外发号口，与 `store.alloc_id` 同形",
+    # 2026-12-13（占用释放 / gt800）：写权占用的释放与身份冲突读数。
+    # 为什么必须是顶层模块而不是塞回 manuscriptids：gt800 软基线 72 不许抬，拆出
+    # 释放这一块只为把 manuscriptids 留在 800 行以内；名字仍从 manuscriptids 再导出，
+    # 调用方一个字不改。
+    "manuscriptclaims.py": "写权占用的释放（D2）：release_claims_for（与 claim_for_write "
+                           "同一把锁 / 同一份 `runs/manuscript-claims.json`；条目留墓碑 "
+                           "released_at/by/why/released_task_id + 审计台账 "
+                           "`runs/manuscript-claim-releases.jsonl`；回滚专用 restore/drop/"
+                           "only_rels）/ effective_holder（墓碑读成 mine 或 free）/ "
+                           "write_claim_conflicts —— 从 manuscriptids 原样再导出，"
+                           "拆出只为 gt800 基线不抬",
+    # 2026-12-13（存量修复 R1）：给「成立、但没有载体格」的 pending 签补 `manuscript`。
+    # 为什么必须是顶层模块而不是塞进 `agent_v/`：它是工作区级的存量修复动作（缺省干跑、
+    # 写前快照、写后逐行回读），不是 V 的模型动作 —— V 的写面里没有 pending 一格；
+    # 判据要能在不装配工具面 / 不建角色的情况下直接调它，与 `danglingquestionrepair.py`
+    # 那一批同族（`cli.cmd_repair_pending_carrier` 只是它的命令行壳）。
+    "signcarrierrepair.py": "`repair --fix-pending-carrier` 的实现体（缺省 dry-run）："
+                            "给 `verdict=成立` 而 `manuscript` 空的 pending 行按正文 sha "
+                            "在 `manuscripts/` 里认唯一稿、只补这一格；多稿 / 零稿 / 无 sha "
+                            "进 `unrepairable` 并给理由，写前快照、写后逐行回读并记账",
     # F 手稿依赖段的唯一解析点：作者只写内容、登记由收方（B）读稿产生
     # （与 V 读 F 的手稿再签字同构）⇒ 解析若有两份，"台账上是第 2 条、
     # 读出来是第 1 条"这类错没有任何东西会报。
