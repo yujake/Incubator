@@ -58,6 +58,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from . import manuscriptfamily as _MFAM
+from . import schema as _S  # `STATEMENT_NON_PROPOSITION_KINDS`：哪些行承载不了证明正文
 from . import statementledger as SL
 
 
@@ -793,7 +794,12 @@ def _label_parts(label: str) -> tuple[str, int]:
 
 
 def _proof_body_present(row: Mapping[str, Any], proof_no: int) -> bool:
-    """那一行里第 `proof_no` 份证明有没有正文（`proof_text` 与 `proofs[]` 两处都认）。"""
+    """那一行里第 `proof_no` 份证明有没有正文（`proof_text` 与 `proofs[]` 两处都认）。
+
+    2026-12-13（R3）：`proofs[]` 里正文的键在盘上是 `text`（真机 `my-research-4` 的
+    `000171.proofs = [{"proof_no": 2, "text": …}]`），而这一格改前只读 `proof_text`
+    ⇒ 第 2 份及以后的正文一律读成"没有"。两种键都认：同一件事不许两套读法。
+    """
     if int(proof_no or 1) == 1 and str(row.get("proof_text") or "").strip():
         return True
     for one in (row.get("proofs") or ()):
@@ -805,7 +811,7 @@ def _proof_body_present(row: Mapping[str, Any], proof_no: int) -> bool:
             no = 1
         if no != int(proof_no or 1):
             continue
-        if str(one.get("proof_text") or "").strip():
+        if str(one.get("proof_text") or one.get("text") or "").strip():
             return True
     return False
 
@@ -827,7 +833,8 @@ def _proof_reviewed(row: Mapping[str, Any], proof_no: int) -> bool:
 
 
 def _manuscript_owner_row(*, store: Any, rel: str = "",
-                          manuscript_id: str = "") -> dict[str, Any]:
+                          manuscript_id: str = "",
+                          proof_sha: str = "") -> dict[str, Any]:
     """按稿认这一份签该收到哪一行（「两个号段」里稿那一半的唯一落点）。
 
     为什么义务必须有这一半：SGN1（`a30844ef`）给"未在册的签"开的义务键是
@@ -842,6 +849,9 @@ def _manuscript_owner_row(*, store: Any, rel: str = "",
 
     返回 `{"checked","found","stmt_id","why"}`；反查的唯一实现在
     `manuscriptretire.statement_of_manuscript`，本函数只收窄它的源、不另写一份扫描。
+
+    `proof_sha` 只作收窄（同一份稿被多行登记时挑正文对上的那一行）：配对的键是
+    （稿路径, 正文 sha），稿号只在没有稿路径时才许用（R2a，2026-12-13）。
     """
     text = str(rel or "").strip().replace("\\", "/")
     mid = str(manuscript_id or "").strip()
@@ -853,7 +863,7 @@ def _manuscript_owner_row(*, store: Any, rel: str = "",
         from . import manuscriptretire as _MR
 
         got = _MR.statement_of_manuscript(store, rel=text, manuscript_id=mid,
-                                          sign_rows=False)
+                                          proof_sha=proof_sha, sign_rows=False)
     except Exception as exc:  # noqa: BLE001 —— 读不出来是"没查成"，不折成"没有这一行"
         out.update(checked=False, why=f"按稿反查抛了（{type(exc).__name__}: {exc}）")
         return out
@@ -868,7 +878,8 @@ def _manuscript_owner_row(*, store: Any, rel: str = "",
 
 
 def registration_statement_of(*, store: Any, rel: str = "",
-                              manuscript_id: str = "") -> dict[str, Any]:
+                              manuscript_id: str = "",
+                              proof_sha: str = "") -> dict[str, Any]:
     """这一份稿归哪一条在册命题（D6 / R3 的唯一换算口：稿号 → 命题号）。
 
     为什么需要一个公开口而不是让调用方自己调 `_manuscript_owner_row`：未在册的签
@@ -880,8 +891,12 @@ def registration_statement_of(*, store: Any, rel: str = "",
     三态原样转发 `_manuscript_owner_row`：`checked=False` 是"没查成"；
     `found=False` 是"查过了、这一份稿还没有任何命题收下"（义务照开，但收件人按
     角色地址，不猜）。返回 `{checked, found, statement_id, status, why}`。
+
+    配对口径与 `_manuscript_owner_row` 同一处：（稿路径, 正文 sha）；`manuscript_id`
+    只在没有稿路径时才许用（R2a，2026-12-13）。
     """
-    got = _manuscript_owner_row(store=store, rel=rel, manuscript_id=manuscript_id)
+    got = _manuscript_owner_row(store=store, rel=rel, manuscript_id=manuscript_id,
+                                proof_sha=proof_sha)
     return {"checked": bool(got.get("checked")), "found": bool(got.get("found")),
             "statement_id": str(got.get("stmt_id") or "") if got.get("found") else "",
             "status": str(got.get("status") or ""),
@@ -891,10 +906,19 @@ def registration_statement_of(*, store: Any, rel: str = "",
 #: `registration_gap` 的 `claim_source`：这一行的"是哪一份稿"是按正文 sha 认出来的。
 CLAIM_BY_SHA = "proof_sha256"
 
-#: `registration_gap` 里"载体已作废"的两档：被取代 / 被驳。
-#: `abandoned` 不在这里 —— 它有自己的判据（status=abandoned + 可解析的放弃标记 ⇒ gap=False，
-#: 「明确不收录」不是"载体坏了"）。
-_RETIRED_CARRIER_STATUSES: tuple[str, ...] = ("superseded", "refuted")
+#: `registration_gap` 里"载体已作废"的那一档：只有 `refuted`（命题被证否 ⇒ 这一份稿
+#: 不再有任何收口对象）。`superseded` 不在这里（2026-12-13，R3）：它是"这一行被并进了
+#: 另一条活行"，登记记录跟着命题一起搬过去，不是"载体坏了"。
+_RETIRED_CARRIER_STATUSES: tuple[str, ...] = ("refuted",)
+
+#: 被并进另一条活行的状态：反查命中的那一行已终态，但它有一条可搬的活行（R3）。
+_MERGED_CARRIER_STATUSES: tuple[str, ...] = ("superseded",)
+
+#: `statements.quote_reason` 里"并到哪一条"的两种写法（`duplicatemarkrepair` 写
+#: `与 stmt:000172 同一引理…`；老表迁移写 `已并入 000172（同步自老表的 merged_into）`）。
+#: 新标准没有 `merged_into` 这一列（加列要动 schema ⇒ FC-27），所以唯一可读的指针在这里。
+_MERGE_TARGET_PATTERNS: tuple[str, ...] = (r"stmt\s*[:：]\s*(\d{4,6})",
+                                          r"已并入\s*(\d{4,6})")
 
 
 
@@ -1079,7 +1103,8 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
             except (TypeError, ValueError):
                 sign_no = 0
     claim = _manuscript_owner_row(store=store, rel=rel,
-                                  manuscript_id="" if rel else sid)
+                                  manuscript_id="" if rel else sid,
+                                  proof_sha=proof_sha)
     if not claim.get("checked"):
         out["reason"] = f"{claim.get('why') or '按稿认领没查成'} ⇒ 这一格没查成"
         return out
@@ -1094,11 +1119,16 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
     #    产出侧只有稿号（`f-proof-000004`），同号的命题行与这份稿无关（真机里是两条
     #    external_lit 概念）。回落会让拒信点名一条概念行，同样是错载体。
     # 2026-12-05（真机 task-flt-1，三条 b-register 恒开）：两处只说载体不对，不改 gap 的真假。
-    # ① 反查给的那一行已作废（superseded / refuted）⇒ 不当收口对象，理由点名那份稿与那一条；
+    # ① 反查给的那一行已作废 ⇒ 不当收口对象，理由点名那份稿与那一条；
     # ② 按 sha 认出的稿不在任何一行 ⇒ 理由点名那份稿，而不是同号的命题行。
     # abandoned 不在这两处里：它有自己的判据（明确不收录 ⇒ gap=False）。
+    #
+    # 2026-12-13（R3）：`superseded` 从"载体已作废"里拿出来 —— 它是"被并进另一条活行"，
+    # 已登记的路径要能搬过去（`_terminal_owner_row_reading` 逐档处置并留痕）。
+    # `refuted` 仍在那一档：证否的命题没有收口对象。
     retired_row = ""
-    if claim.get("found") and str(claim.get("status") or "") in _RETIRED_CARRIER_STATUSES:
+    if claim.get("found") and str(claim.get("status") or "") in (
+            _RETIRED_CARRIER_STATUSES + _MERGED_CARRIER_STATUSES):
         retired_row = str(claim.get("stmt_id") or "")
         row = {}
         matched = ""
@@ -1125,6 +1155,13 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                 return out
             row = got["row"] if got["found"] else {}
         matched = "manuscript_id"
+    elif not claim.get("found") and by_id["found"] and (
+            _why := _same_number_row_blocks(by_id.get("row") or {}, rel, int(no))):
+        out.update(checked=True, gap=True, matched_by="not_this_manuscript",
+                   resolved_statement_id="",
+                   reason=(_why + f" ⇒ 不拿 {sid} 当收口对象；"
+                           f"{('稿 ' + rel) if rel else '这一份稿'}还没有登记进任何命题"))
+        return out
     elif not by_id["found"] and not retired_row and not unregistered:
         out.update(checked=True, gap=True, matched_by="", resolved_statement_id="",
                    reason=(f"`statements` 里没有命题 {sid} 那一行（按命题号查），"
@@ -1162,12 +1199,9 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
     out["reviewed_why"] = ("正文在" if out["body"] else "正文是空的")
     out["reviewed_why"] += ("、reviewed=true" if out["reviewed"] else "、reviewed 不是 true")
     if retired_row:
-        out.update(matched_by="manuscript_owner_retired", resolved_statement_id="",
-                   reason=(f"这一份稿{'（' + rel + '）' if rel else ''}归的那一行 {retired_row} "
-                           f"已作废（status={claim.get('status')}）⇒ 不许拿它当收口对象；"
-                           + (f"反查附注：{claim.get('why')}"
-                              if str(claim.get("why") or "") else "这一份签还没有被任何在册命题收下")))
-        return out
+        return _terminal_owner_row_reading(
+            store=store, out=out, claim=claim, retired_row=retired_row, rel=rel,
+            no=int(no), proof_sha=str(proof_sha or ""))
     if unregistered:
         out.update(matched_by="manuscript", resolved_statement_id="",
                    reason=(f"按正文 sha 认出的稿 {rel} 还没有登记进任何命题"
@@ -1176,6 +1210,147 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
         return out
     out["reason"] = (f"{resolved}#p{no} 还没入库（{out['reviewed_why']}）"
                      f"⇒ 这一份稿的签没有任何人登记过")
+    return out
+
+
+def _merge_target_of(store: Any, retired_row: str) -> str:
+    """这一条已作废的命题并进了哪一条活行（读不出 ⇒ 空串，不猜）。
+
+    `statements` 的新标准里没有 `merged_into` 这一列（加列要动 schema ⇒ FC-27），
+    唯一的落点是 `duplicatemarkrepair` 写进 `quote_reason` 的那一句话
+    （`与 stmt:000172 同一引理…` / 老表迁移的 `已并入 000172（…）`）。所以这一格只做
+    「从那一句话里读出一个在册且不是终态的命题号」；读不到、或读到的那一条也终态
+    ⇒ 空串（这一档仍然按"载体已作废"读，不许凭空指一条活行）。
+    """
+    import re
+
+    got = SL.by_id(store, stmt_id=str(retired_row or "").strip())
+    if not got["checked"] or not got["found"]:
+        return ""
+    text = str((got.get("row") or {}).get("quote_reason") or "")
+    for pattern in _MERGE_TARGET_PATTERNS:
+        hit = re.search(pattern, text)
+        if not hit:
+            continue
+        target = hit.group(1)
+        if target == str(retired_row or "").strip():
+            continue
+        live = SL.by_id(store, stmt_id=target)
+        if live["checked"] and live["found"] and str(
+                (live.get("row") or {}).get("status") or "") not in (
+                _RETIRED_CARRIER_STATUSES + _MERGED_CARRIER_STATUSES + ("abandoned",)):
+            return target
+    return ""
+
+
+def _registered_proof_no_of(row: Mapping[str, Any], rel: str) -> int:
+    """这一份稿在那一行的 `manuscripts` 里是第几份证明（认不出 ⇒ 0）。
+
+    为什么必须按稿定位号段（R3，2026-12-13）：`b-register@` 的键里那个 `#pN` 是稿
+    自己的证明号（`b-proof-000045` 的 `#p1`），而它在目标行上可能是 `#2`。拿键里的
+    `#p1` 去读 `#1`，会把另一份稿的正文/reviewed 当成这一份的（真机 000171：`#1` 是
+    `F/f-proof-000012.md`、`B/b-proof-000045.md` 在 `#2`）。所以"同一正文"这一步先按
+    稿路径找出它真实的号段，再用那个号段读正文与 reviewed。
+    """
+    want = str(rel or "").strip().replace("\\", "/")
+    per = row.get("manuscripts")
+    if isinstance(per, Mapping):
+        for key, value in per.items():
+            if str(value or "").strip().replace("\\", "/") != want:
+                continue
+            try:
+                return int(key)
+            except (TypeError, ValueError):
+                continue
+    if want and str(row.get("manuscript_id") or "").strip().replace("\\", "/") == want:
+        return 1
+    return 0
+
+
+def _same_number_row_blocks(row: Mapping[str, Any], rel: str, no: int) -> str:
+    """同号命中的那一行不能当收口对象时给理由（空串 = 可以用）。
+
+    "同号"是稿号撞上命题号时的常态（两个号段 2026-11-13 起分家）。给了稿路径之后，
+    同号的那一行只有在它不与这份稿冲突时才还能当收口对象 —— 两类冲突：
+
+    - 非命题类（`concept` / `definition`）：承载不了证明正文。改前这一档会把它当收口
+      对象，理由写成「000009#p1 还没入库」（真机 000009/000010/000011/000013/000017
+      都是 concept 行）—— 错载体，而且让"册里没有登记记录"读起来像"那一行还没补正文"；
+    - 那一行的第 `no` 份证明登记的是另一份稿（真机 000003 撞上
+      `B/b-proof-000003.md` 那一行）⇒ 它不是这一份稿的落点。
+
+    空 `manuscripts`（命题在、稿还没写进那一格）不算冲突：那是在册义务的常见形态，
+    收口对象仍然是这一行。
+    """
+    kind_now = str(row.get("kind") or "")
+    if kind_now in _S.STATEMENT_NON_PROPOSITION_KINDS:
+        return f"同号的这一行是 {kind_now}（不是命题）⇒ 承载不了证明正文"
+    want = str(rel or "").strip().replace("\\", "/")
+    per = row.get("manuscripts")
+    if want and isinstance(per, Mapping):
+        other = str(per.get(str(no)) or per.get(no) or "").strip().replace("\\", "/")
+        if other and other != want:
+            return (f"同号的这一行的第 {no} 份证明登记的是另一份稿（{other}）"
+                    " ⇒ 它不是这一份稿的落点")
+    return ""
+
+
+def _terminal_owner_row_reading(*, store: Any, out: dict[str, Any],
+                                claim: Mapping[str, Any], retired_row: str,
+                                rel: str, no: int, proof_sha: str) -> dict[str, Any]:
+    """反查命中的那一行已终态时怎么读（R3，2026-12-13）：`superseded` ≠「载体作废」。
+
+    ## 两档处置
+
+    - `superseded` 且那句话点得出活行：这一条命题被并进了 `X`。它在 `X` 上该不该
+      算"已收"仍按产品同一条判据（那一份稿在这一行的号段上有正文、且
+      `reviewed=true`）—— 有 ⇒ `gap=False`，并把 `carried_from` / `carried_to` /
+      `carried_proof_no` 一起写进读数（留痕：收口理由里会带着它落进板项）；没有
+      ⇒ 义务仍在，但收口对象改成活行 `X`（`resolved_statement_id=X`），不再写
+      "不许拿它当收口对象"那种把 B 挡在门外的句子。
+    - `refuted` / 读不出活行：仍然按"载体已作废"读（`manuscript_owner_retired`）——
+      证否的命题没有收口对象，这是对的；读不出活行时也不许凭空指一条。
+    """
+    status = str(claim.get("status") or "")
+    target = _merge_target_of(store, retired_row) if status in _MERGED_CARRIER_STATUSES else ""
+    where = f"这一份稿{'（' + rel + '）' if rel else ''}归的那一行 {retired_row}"
+    if not target or not str(rel or "").strip():
+        out.update(matched_by="manuscript_owner_retired", resolved_statement_id="",
+                   reason=(f"{where} 已作废（status={status}）⇒ 不许拿它当收口对象；"
+                           + (f"反查附注：{claim.get('why')}"
+                              if str(claim.get("why") or "")
+                              else "这一份签还没有被任何在册命题收下")))
+        return out
+    retired = SL.by_id(store, stmt_id=retired_row)
+    rrow = dict(retired.get("row") or {}) if retired["checked"] and retired["found"] else {}
+    index = _registered_proof_no_of(rrow, rel)
+    body = _proof_body_present(rrow, index) if index else False
+    reviewed = _proof_reviewed(rrow, index) if index else False
+    registered_sha = ""
+    shas = rrow.get("manuscript_sha256")
+    if index and isinstance(shas, Mapping):
+        registered_sha = str(shas.get(str(index)) or "").strip().lower()
+    shown = (f"它在 {retired_row} 上是第 {index} 份证明、正文与 reviewed 都在"
+             f"（登记的正文 sha {registered_sha[:12] + '…' if registered_sha else '（没记）'}，"
+             f"这一签盖的正文 sha {str(proof_sha or '')[:12]}…）")
+    if index and body and reviewed:
+        out.update(gap=False, matched_by="carried_superseded",
+                   resolved_statement_id=target, status=status,
+                   carried_from=retired_row, carried_to=target,
+                   carried_proof_no=int(index),
+                   reason=(f"{where} 已作废（status={status}）并已并入活行 {target}；"
+                           f"这一份登记记录随命题合并搬过去：{shown}"
+                           " ⇒ 义务已清（搬的方向有读数，见 carried_from / carried_to）"))
+        return out
+    out.update(matched_by="manuscript_owner_merged", resolved_statement_id=target,
+               status=status, carried_from=retired_row, carried_to=target,
+               carried_proof_no=int(index),
+               reason=(f"{where} 已作废（status={status}）并已并入活行 {target} ⇒ "
+                       f"收口对象改成 {target}；"
+                       + (f"这一份稿在那边是第 {index} 份证明，正文或 reviewed 还缺"
+                          f"（{out.get('reviewed_why') or '没有正文 / 未 reviewed'}）"
+                          if index else "那一行没有登记这一份稿")
+                       + f" ⇒ 要 B 把这一份正文登记进 {target}（不许拿 {retired_row} 当收口对象）"))
     return out
 
 
@@ -1206,10 +1381,23 @@ def _register_body(*, label: str, detail: Mapping[str, Any], manuscript: str,
 
     读侧是 :func:`recipient_cells_of`：老义务（改前开的）没有这两格 ⇒ 明确
     `unknown`，不是 `unowned`。
+
+    ## R2b（2026-12-13）：认不出归属时，绝不把稿号当命题号念
+
+    `label` 里那个号是稿号（扫盘 / 未在册那一支）还是命题号（在册那一条路），
+    这一层分不出来 —— 分得出来的是调用方：`ensure_registration` 传
+    `detail["statement_id"]`（认出来了才有值；`None` 档由它折成 label 里的号）。
+    改前这里写的是 `detail.get("statement_id") or label.split("#")[0]` ⇒ 认不出归属时
+    正文就念成 `000009#p1` 那样的一行，而 `000009` 是稿号（盘上那一条是同号的
+    concept 行）—— 真机 B 照着这个号收，当然收不进（`my-research-4` 的
+    000009/000010/000011/000013/000017 五条）。现在：有 `statement_id` 才念命题号；
+    没有就明说「稿号 X，未找到归属命题」，收件人按角色地址。
     """
     from .agent_loop import BOARD_DETAIL_CHARS
 
-    sid = str(detail.get("statement_id") or label.split("#", 1)[0])
+    sid = str(detail.get("statement_id") or "").strip()
+    #: `label` 里那个号：认不出归属时只当稿号念，不冒充命题号。
+    mid = str(label or "").split("#", 1)[0].strip()
     # `proof_no` 在 V 签侧退役：这一段只用 `label` 里老行可能带的 `#pN` 做措辞兼容
     # （新行没有这一格 ⇒ `_label_parts` 按 canonical 1），明细字典里不再单独带一格。
     _, no = _label_parts(label)
@@ -1217,10 +1405,16 @@ def _register_body(*, label: str, detail: Mapping[str, Any], manuscript: str,
     path = str(manuscript or detail.get("manuscript") or "")
     code = str(recipient_instance_code or "").strip() or "unknown"
     address = str(recipient_address or "").strip() or "unknown（按角色地址投递）"
-    summary = f"待收录：{sid}#p{no}（稿上已有成立的 V 签，`statements` 里还没入库）"
+    if sid:
+        who = f"命题 {sid}#p{no}"
+        summary = f"待收录：{sid}#p{no}（稿上已有成立的 V 签，`statements` 里还没入库）"
+    else:
+        who = f"稿号 {mid or '（没读到）'}（未找到归属命题，按角色地址投递）"
+        summary = (f"待收录：稿 {mid or '（没读到）'}（稿上已有成立的 V 签，"
+                   "`statements` 里还没登记这一份）")
     body = (
         f"这是一条必须收录的义务，不是通知：`{path or '（稿路径没读到）'}` 上有成立的 V 签"
-        f"（命题 {sid}#p{no}，被签正文 sha {sha or '（没读到）'}，签于 {at or '（时刻没读到）'}），"
+        f"（{who}，被签正文 sha {sha or '（没读到）'}，签于 {at or '（时刻没读到）'}），"
         f"而 `statements` 那一行仍然{detail.get('reviewed_why') or '没有正文 / 未 reviewed'}。\n"
         f"{RECIPIENT_CODE_LABEL}{code}\n"
         f"{RECIPIENT_ADDRESS_LABEL}{address}\n"
@@ -1944,7 +2138,9 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
         item_depth = 1
     summary, body = _register_body(
         label=label,
-        detail={"statement_id": rid or sid, "proof_sha256": sha,
+        #: 2026-12-13（R2b）：只交认出来的命题号（`rid`）；认不出就是空串 ——
+        #: 改前这里是 `rid or sid`，于是把 `label` 里的稿号顶成了命题号。
+        detail={"statement_id": rid, "proof_sha256": sha,
                 "manuscript": str(manuscript or ""),
                 "reviewed_why": str(gap.get("reviewed_why") or "")},
         manuscript=manuscript, at=at,
@@ -2055,7 +2251,12 @@ def sweep_registrations(*, store: Any, root: str | Path, limit: int = 50,
         label = f"{sid}#p{_VR.as_proof_no(_VS.manuscript_proof_no_of(rel)) or 1}"
         # R3：稿号 ≠ 命题号。先认「这一份稿收进了哪一行」，只把命题号交给
         # `ensure_registration`；认不出 ⇒ 空串（按角色地址），不拿稿号顶。
-        owner_row = _manuscript_owner_row(store=store, rel=rel, manuscript_id=sid)
+        #
+        # 2026-12-13（R2a）：配对的键是（稿路径, 正文 sha）—— 只传 `rel` 与 `proof_sha`，
+        # 不再把裸稿号（`sid`）一起传下去。改前两者一起传，`statement_of_manuscript`
+        # 的裸号支会先命中"另一族稿的同号稿"（真机 000003 命中 000064，而按正文对上的
+        # 活行是 000067）。
+        owner_row = _manuscript_owner_row(store=store, rel=rel, proof_sha=sha)
         stmt_id = str(owner_row.get("stmt_id") or "") if owner_row.get("found") else ""
         got = ensure_registration(store=store, root=root, label=label, proof_sha=sha,
                                   manuscript=rel, called_by="obligations.sweep",

@@ -609,7 +609,10 @@ def registration_after_unregistered_sign(*, store: Any, root: Any, manuscript: s
     # D6 / R3：这一支的 `sid` 是稿号，不是命题号。收件人这一格先按稿反查
     # 「哪一条在册命题收下了它」；查不到 ⇒ 传空串（按角色地址），绝不把稿号
     # 当命题号交下去（那会读到同号另一条命题的登记者，指错人）。
-    owner = _OBL.registration_statement_of(store=store, rel=rel, manuscript_id=sid)
+    #
+    # 2026-12-13（R2a）：配对的键是（稿路径, 正文 sha）—— 只传 `rel` 与 `sha`，
+    # 不把裸稿号一起传（改前那一支会先命中"另一族稿的同号稿"）。
+    owner = _OBL.registration_statement_of(store=store, rel=rel, proof_sha=sha)
     return _registration_after_sign(store=store, root=root, statement_id=sid,
                                     proof_no=int(no), sha=str(sha or ""),
                                     manuscript=rel, at=str(at or ""),

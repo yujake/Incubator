@@ -233,8 +233,10 @@ def test_5_replacing_the_owner_mapping_with_the_manuscript_number_turns_4_red(
     _signed_manuscript(st)
     _statement_row(st, created_by=code)
 
-    def _wrong(*, store=None, rel="", manuscript_id=""):
+    def _wrong(*, store=None, rel="", manuscript_id="", proof_sha=""):
         # 改前那一格：拿稿号当命题号（`obligations.py:1646` 的老形态）。
+        # 2026-12-13（R2a）之后 `sweep_registrations` 不再传裸稿号，所以这一支的
+        # "降级"由 `manuscript_id or MID` 显式重放（MID 就是稿号）。
         return {"checked": True, "found": True, "stmt_id": str(manuscript_id or MID),
                 "status": "active", "why": "反真空：把归属映射换回稿号"}
 

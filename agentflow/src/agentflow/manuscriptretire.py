@@ -465,8 +465,34 @@ def attack_ledger_of(store: Any, *, rel: Any = "", plan_id: Any = "") -> dict[st
     return out
 
 
+def _same_body_registered(row: Mapping[str, Any], rel: str, sha: str) -> bool:
+    """这一行的「（稿路径, 正文 sha）」里有没有 `rel` + `sha` 这一对（只读，收窄用）。
+
+    两个 sha 列都认（`manuscript_sha256` 是登记时那一条证明的正文 sha；老行/夹具用
+    `proof_sha256`）。同一份稿在 `manuscripts` 里可能有多个号（`#1` / `#2`），逐格对。
+    """
+    per = row.get("manuscripts")
+    if not isinstance(per, Mapping):
+        return False
+    want = str(rel or "").strip().replace("\\", "/")
+    for key, value in per.items():
+        if str(value or "").strip().replace("\\", "/") != want:
+            continue
+        for cell in ("manuscript_sha256", "proof_sha256"):
+            shas = row.get(cell)
+            if not isinstance(shas, Mapping):
+                continue
+            got = shas.get(str(key))
+            if got is None:
+                got = shas.get(key)
+            if str(got or "").strip().lower() == str(sha or "").strip().lower():
+                return True
+    return False
+
+
 def statement_of_manuscript(store: Any, *, rel: Any = "",
                             manuscript_id: Any = "",
+                            proof_sha: Any = "",
                             sign_rows: bool = True) -> dict[str, Any]:
     """反查：这一份稿属于哪一条命题（唯一实现；反查的源与正查同一个并集）。
 
@@ -474,6 +500,20 @@ def statement_of_manuscript(store: Any, *, rel: Any = "",
     三态：`checked=False` ⇒ 台账读不出来（没查成）；`found=False` ⇒ 查过了、四个来源都不
     指向任何一行（未在册的稿，例如 F 交上来还没被 B 收录的那一份）—— 那一档不是"没问题"，
     只是本判据对它不说话（plan 级那边另有门）。
+
+    ## 配对口径（2026-12-13，R2a 治本）：给了稿路径就不许退化到裸稿号
+
+    反查的键是（稿路径, 正文 sha）：`rel` 回答"这是哪一份稿"，`proof_sha` 在
+    多行都登记了同一份稿时用"同一正文"收窄。`manuscript_id`（裸稿号）只在没有
+    稿路径时才用 —— 稿号与命题号/另一族稿的稿号会撞（真机 `my-research-4`：稿
+    `f-proof-000003` 的裸号 `000003` 恰好是另一族稿 `B/b-proof-000003.md` 的
+    `manuscript_id`，于是给了 `rel` 也命中 `stmt:000064`，而按正文对上的活行是
+    `000067`）。`_manuscript_owner_row`（收口判据的唯一换算口）与
+    `obligations.sweep_registrations` 都经这里，所以口径只在这一处。
+
+    `proof_sha` 只用来收窄（多行登记同一份稿时挑正文对上的那一行），不单独成
+    命中源：没有稿路径、只有一份正文 sha 时，"这是哪一份稿"由
+    `obligations._manuscript_of_body_sha` 回答，不在这一层猜。
 
     `sign_rows=False` 收窄到收录记录那两源（`statements.manuscript_id` 与
     `statements.manuscripts`），不读签行那一源。为什么有人要收窄：问"这一份稿收进了
@@ -516,13 +556,22 @@ def statement_of_manuscript(store: Any, *, rel: Any = "",
         if text and str(row.get("manuscript_id") or "").strip() == text:
             hits.append(sid)
             continue
-        if mid and str(row.get("manuscript_id") or "").strip() == mid:
+        #: 裸稿号只在没有稿路径时才许命中：给了路径还按裸号认，等于把"另一族稿的
+        #: 同号稿"当成本稿（R2a；真机 000003 → 000064 而活行是 000067）。
+        if mid and not text and str(row.get("manuscript_id") or "").strip() == mid:
             hits.append(sid)
             continue
         per = row.get("manuscripts")
         if text and isinstance(per, Mapping) and text in {
                 str(v or "").strip().replace("\\", "/") for v in per.values()}:
             hits.append(sid)
+    same_body = str(proof_sha or "").strip().lower()
+    if len(hits) > 1 and same_body:
+        #: 同一份稿被多行登记时，用"同一正文"收窄：只留那些在同一份稿上记着这个
+        #: 正文 sha 的行（按（稿路径, 正文 sha）配对；记不出 sha 的行不算对上了）。
+        narrowed = [sid for sid in hits if _same_body_registered(rows[sid], text, same_body)]
+        if narrowed:
+            hits = narrowed
     numeric_why = ""
     numeric_unchecked = ""
     if not hits and text:
