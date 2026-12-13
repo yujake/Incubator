@@ -456,21 +456,13 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                            why=(f"`{CLAIMS_REL}` 读不出来 ⇒ 占用判据没查成"
                                 "（不是「没人占」）"))
                 return out
-            holder = dict(claims.get(key) or {})
-            # ---- 已释放的墓碑（2026-12-13，D2 治本）--------------------------------
-            #
-            # 释放不删条目（审计要能回答"谁在哪一刻放开过"），但读侧必须把它读成
-            # "没有人占着"：
-            #   · 同一实例 ⇒ 仍是 `mine`（续写自己刚释放的稿不需要再登记一次）；
-            #   · 别的实例 ⇒ 空 holder ⇒ `free`（谁都能接手，这正是释放的目的）。
-            # 判据只在 `_claim_relation` 一处；这里只决定要不要把墓碑当成"有人占"。
-            if str(holder.get("released_at") or "").strip():
-                _rel_released = _claim_relation(
-                    holder, owner=who, task_id=str(task_id or "").strip(),
-                    instance_code=str(instance_code or "").strip(), store=store,
-                    role=str(role or ""))
-                if _rel_released != "same":
-                    holder = {}
+            # 已释放的墓碑（D2）：同一实例仍 mine，别的实例读成空 holder ⇒ free。
+            # 判据本体在 `manuscriptclaims.effective_holder`（与释放同一把锁）。
+            holder = effective_holder(
+                claims.get(key) or {}, owner=who,
+                task_id=str(task_id or "").strip(),
+                instance_code=str(instance_code or "").strip(),
+                store=store, role=str(role or ""))
             held = str(holder.get("owner") or "")
             held_task = str(holder.get("task_id") or "")
             held_code = str(holder.get("instance_code") or "")
