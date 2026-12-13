@@ -7012,6 +7012,64 @@ class Conductor:
         return (f"板项 {tid} 改投到 {parent} 名下"
                 + (f"（实例 {recipient_instance}）" if str(recipient_instance or "") else "")), ""
 
+    def reparent_item(self, task_id: str, *, to_task_id: str,
+                      by_task_id: str = "", why: str = "") -> tuple[str, str]:
+        """把一条未收口的 work 项转交给另一个收件人（③ 退场转交的唯一写口）。
+
+        ## 与 `re_address_item` 的分界
+
+        `re_address_item` 是"开项时补收件人"（SGN1 的催签路），它同样改
+        `parent_task_id`，事件记 `item:re-address`。本口是退场转交：原收件人
+        已经收工，这一项必须换一个还能处置它的人/实例；它要求"目标在册、源项
+        未收口、且目标不是板项"，并把这一段写进行的 `inputs` 留痕
+        （`reparent:<旧父>->:<新父>@<at>`），事件记 `item:reparent` —— 两种来路
+        在 journal 上必须分得开。
+
+        ## 为什么只改父 / 实例 / 深度，不碰 `item_state`
+
+        未消项的判据是 `kind 非空 ∧ item_state != "done"`（`retire_integrity`）。
+        转交只回答"挂到谁名下"，不是"办完了"：`seen` 仍是 `seen`，下一个收件人
+        会照常读到它（`board_digest` 会把有父的 work 项排在广播项之前）。
+        """
+        tid = str(task_id or "")
+        to = str(to_task_id or "")
+        if not tid:
+            return "", "没有板项号 ⇒ 什么都不改"
+        if not to:
+            return "", "没有新收件人的台账号 ⇒ 不把板项改成无主"
+        self._refuse_write_in_snapshot("转交板项（reparent_item）")
+        with self.store.tx("tasks", actor="conductor") as tx:
+            rows = list(tx.rows("tasks"))
+            row = next((r for r in rows if str(r.get("task_id")) == tid), None)
+            if row is None:
+                return "", f"没有这一项（task_id={tid!r}）"
+            if not Conductor._is_board_item(row):
+                return "", "这一行不是板项 ⇒ 不转交（台账号的父子关系是派活时定的）"
+            if str(row.get("item_state") or "") == "done":
+                return "", "这一项已经收口 ⇒ 不转交"
+            prow = next((r for r in rows if str(r.get("task_id")) == to), None)
+            if prow is None:
+                return "", f"收件人 {to!r} 在台账里没有那一行 ⇒ 不改"
+            if Conductor._is_board_item(prow):
+                return "", "收件人那一行是板项 ⇒ 不把一项挂到另一项名下"
+            old = str(row.get("parent_task_id") or "")
+            if old == to:
+                return f"板项 {tid} 本来就在 {to} 名下（幂等）", ""
+            row["parent_task_id"] = to
+            row["instance"] = _instance_of_task(self, to)
+            row["depth"] = max(1, int(prow.get("depth") or 1)) + 1
+            marks = [str(x) for x in (row.get("inputs") or [])]
+            marks.append(f"reparent:{old or '-'}->:{to}@{S.now_iso()}"
+                         + (f"|by={by_task_id}" if str(by_task_id or "") else "")
+                         + (f"|why={why}" if str(why or "") else ""))
+            row["inputs"] = marks
+            task = S.Task(**{k: v for k, v in row.items()
+                             if k in S.Task.__dataclass_fields__})
+            task.validate()
+            tx.upsert("tasks", task.to_dict(), note="item:reparent")
+        return (f"板项 {tid} 从 {old or '（无主）'} 转交到 {to} 名下"
+                f"（实例 {_instance_of_task(self, to) or '（空）'}）"), ""
+
     def close_item(self, task_id: str, *, close: str, by_task_id: str = "") -> tuple[str, str]:
         """`→ done`（行为完成）：`close="acked"`（知道了）或 `"completed"`（做完了）。
 

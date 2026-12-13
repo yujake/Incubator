@@ -2522,6 +2522,142 @@ def inbox_digest(session_root: Path, role: str, *, sid: str | None = None,
     # 但它们已经标过了（重复标是幂等的，可把它们混进来会让"标记集合"这个读数变糊）。
     return "\n".join(lines), [str(m["msg_id"]) for m in pick if not m.get("delivered")], problems
 
+def find_live_same_instance(store: Any, role: Any, instance_code: Any, *,
+                            exclude_task_id: Any = "") -> dict[str, Any]:
+    """这个实例码此刻在飞的那一趟（按实例级绝对编码认，不按名册名认）。
+
+    ③ 的"有同实例活号就 reparent"那一支：实例码出生即定、跨 summon 不变，
+    所以同一个 B1 换了台账号仍是同一个实例。终态行 / 别的实例 / 读不出码的
+    行都不算。读不成 ⇒ 空字典（调用方按"没有活号"走转交父那一支，不猜）。
+    """
+    if store is None or not str(instance_code or "").strip():
+        return {}
+    want = str(instance_code).strip()
+    try:
+        from .conductor import UNFINISHED_STATUSES
+        from . import identity as _ID
+
+        rows = list(store.rows("tasks"))
+    except Exception:  # noqa: BLE001 —— 读不成 ⇒ 没有可判的活号
+        return {}
+    alive: list[dict[str, Any]] = []
+    for row in rows:
+        tid = str(row.get("task_id") or "")
+        if not tid or tid == str(exclude_task_id or ""):
+            continue
+        if str(row.get("kind") or ""):          # 板项不是"在飞的一趟"
+            continue
+        if str(row.get("status") or "") not in UNFINISHED_STATUSES:
+            continue
+        if str(row.get("role") or "") != str(role or ""):
+            continue
+        try:
+            code = str(_ID.absolute_identity(
+                store, str(role or ""), task_id=tid).get("code") or "")
+        except Exception:  # noqa: BLE001 —— 这一行判不了 ⇒ 不算活号
+            continue
+        if code == want:
+            alive.append(dict(row))
+    if not alive:
+        return {}
+    alive.sort(key=lambda r: (str(r.get("started_at") or ""), str(r.get("task_id") or "")))
+    return alive[-1]
+
+
+def transfer_open_work_items(conductor: Any, *, role: Any, task_id: Any,
+                             parent_task_id: Any = "",
+                             instance_code: Any = "",
+                             live_task_id: Any = "") -> dict[str, Any]:
+    """把已收工任务名下未收口的 work 项转交出去（③ 的唯一实现）。
+
+    ## 判据只有两个面
+
+    - 收件人：同实例还有在飞的一趟 ⇒ 转给它（它才是还能改这份稿/办这件事的人）；
+      没有 ⇒ 转给父（并给它开一条 message 点名这一项）；父也没有 ⇒ 留在板上
+      （读数 `kept` 点名，不静默）。
+    - 判据行：`parent_task_id == 我 ∧ expects == "work" ∧ item_state != "done"`。
+      只转"要干活"的项；`ack` 类不转（那是收件人读完就完的通报）。
+
+    ## 为什么转交不是作废
+
+    `autoretire` 对 `expects=work` 一条都不许作废；转交只改归属（`item:reparent`
+    留痕），项本身仍开着。原实例名下的未消项因此变 0（收工门按父计数），
+    而义务没有消失 —— 它换了一个还能处置它的人。
+    """
+    out: dict[str, Any] = {"checked": True, "items": [], "transferred": [],
+                           "kept": [], "target": "", "target_kind": "",
+                           "message_item": "", "problems": [], "why": ""}
+    tid = str(task_id or "")
+    if conductor is None or not tid:
+        out.update(checked=False,
+                   why="没有 conductor / 台账号 ⇒ 读不到名下未消项（不是「没有」）")
+        return out
+    look = getattr(conductor, "open_items_of", None)
+    if not callable(look):
+        out.update(checked=False, why="这个 conductor 没有 `open_items_of` ⇒ 没查成")
+        return out
+    try:
+        rows = [dict(r) for r in look(tid)]
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        out.update(checked=False, why=f"{type(exc).__name__}: {exc}")
+        return out
+    mine = [r for r in rows
+            if str(r.get("parent_task_id") or "") == tid
+            and str(r.get("expects") or "") == "work"
+            and str(r.get("item_state") or "") != "done"]
+    out["items"] = [str(r.get("task_id") or "") for r in mine]
+    if not mine:
+        out["why"] = "名下没有未收口的 work 项（没有要转交的）"
+        return out
+    target = str(live_task_id or "")
+    kind = "same_instance" if target else ""
+    if not target:
+        live = find_live_same_instance(conductor.store, role, instance_code,
+                                       exclude_task_id=tid)
+        if live:
+            target, kind = str(live.get("task_id") or ""), "same_instance"
+    parent = str(parent_task_id or "")
+    if not target and parent and parent != tid:
+        target, kind = parent, "parent"
+    if not target:
+        out.update(kept=list(out["items"]),
+                   why=("名下没有同实例活号、也没有父号 ⇒ 这些项留在板上"
+                        "（上位会从树读数里看到；不是「已经转交」）"))
+        return out
+    out["target"], out["target_kind"] = target, kind
+    for row in mine:
+        iid = str(row.get("task_id") or "")
+        text, problem = conductor.reparent_item(
+            iid, to_task_id=target, by_task_id=tid,
+            why=f"task_exit:{role}:{tid}")
+        if problem:
+            out["kept"].append(iid)
+            out["problems"].append(f"{iid}：{problem}")
+        else:
+            out["transferred"].append(iid)
+    if kind == "parent" and out["transferred"]:
+        # 父那一支：转交之外还要发一条 message 点名这一项 —— 父的板面上"多了一条
+        # 别人的活"不等于它知道"这是刚退场那一趟交回来的"。
+        try:
+            prow = conductor._task(target) or {}
+            body = ("这些项原本挂在已收工的任务 " + tid + " 名下，收工时转交给你："
+                    + "、".join(out["transferred"]))
+            mid = conductor.open_item(
+                kind="message", role=str(prow.get("role") or S.CONDUCTOR_ROLE),
+                expects="ack", action="message",
+                summary=f"退场转交：{len(out['transferred'])} 项来自 {tid}",
+                called_by=str(role or ""), parent_task_id=target,
+                depth=max(1, int(prow.get("depth") or 1)) + 1,
+                input_key=f"exit-transfer@{tid}->{target}")
+            conductor.set_item_detail(mid, body[:400])
+            out["message_item"] = mid
+        except Exception as exc:  # noqa: BLE001 —— 转交照旧，消息没开成要如实报
+            out["problems"].append(f"转交消息没开成（{type(exc).__name__}: {exc}）")
+    out["why"] = (f"转交 {len(out['transferred'])} 项到 {target}"
+                  + ("（同实例活号）" if kind == "same_instance" else "（父）"))
+    return out
+
+
 def board_digest(conductor: Any, *, my_task_id: str,
                  window: int | None = 8) -> tuple[str, list[str], list[str]]:
     """板摘要（挂在我名下的工作项进上下文）：`(文本, 这一轮渲染出来的项 id, 问题)`。
@@ -9025,11 +9161,19 @@ class AgentLoop:
         """
         out: dict[str, Any] = {"checked": False, "released": [], "count": 0,
                                "rows": [], "why": "", "audit_problem": ""}
+        transfer: dict[str, Any] = {"checked": False, "items": [],
+                                    "transferred": [], "kept": [], "target": "",
+                                    "target_kind": "", "message_item": "",
+                                    "problems": [], "why": ""}
         if self.store is None or self.conductor is None:
             out["why"] = ("没有 store / conductor ⇒ 释放写权占用这一格没查成"
                           "（不是「没有占用」）")
+            transfer["why"] = ("没有 store / conductor ⇒ 转交未消项这一格没查成"
+                               "（不是「名下没有未消项」）")
             run.notes.append(f"退场释放写权占用没查成：{out['why']}")
+            run.notes.append(f"退场转交未消项没查成：{transfer['why']}")
             return
+        code = ""
         try:
             from . import identity as _ID
             from . import manuscriptids as _MID
@@ -9040,17 +9184,14 @@ class AgentLoop:
             if not code:
                 out["why"] = (str(ident.get("why") or "")
                               or "这一趟没有实例级绝对编码 ⇒ 不知道释放谁的占用")
-                run.notes.append(f"退场释放写权占用没查成：{out['why']}")
-                return
-            out = dict(_MID.release_claims_for(
-                getattr(self.store, "root", ""), instance_code=code,
-                task_id=str(self.my_task_id or ""), role=str(self.role),
-                store=self.store, by=f"task_exit:{self.role}",
-                reason=(f"{self.role} {self.my_task_id} 收尾：写权占用随任务结束释放")))
+            else:
+                out = dict(_MID.release_claims_for(
+                    getattr(self.store, "root", ""), instance_code=code,
+                    task_id=str(self.my_task_id or ""), role=str(self.role),
+                    store=self.store, by=f"task_exit:{self.role}",
+                    reason=(f"{self.role} {self.my_task_id} 收尾：写权占用随任务结束释放")))
         except Exception as exc:  # noqa: BLE001 —— 释放失败不许带走退场
             out.update(checked=False, why=f"{type(exc).__name__}: {exc}")
-            run.notes.append(f"退场释放写权占用抛了：{out['why']}")
-            return
         if out.get("count"):
             run.notes.append(
                 f"退场释放写权占用：{out['count']} 条"
@@ -9059,11 +9200,34 @@ class AgentLoop:
             run.notes.append(f"退场释放写权占用没查成：{out.get('why') or '没给原因'}")
         if out.get("audit_problem"):
             run.notes.append(f"退场释放的审计台账没写成：{out['audit_problem']}")
+        # ---- ③（2026-12-13）：名下未收口的 work 项转交出去 --------------------
+        try:
+            transfer = transfer_open_work_items(
+                self.conductor, role=self.role, task_id=self.my_task_id,
+                parent_task_id=str(self.parent_task_id or ""),
+                instance_code=code)
+        except Exception as exc:  # noqa: BLE001 —— 转交失败不许带走退场
+            transfer = {"checked": False, "items": [], "transferred": [],
+                        "kept": [], "target": "", "target_kind": "",
+                        "message_item": "", "problems": [],
+                        "why": f"{type(exc).__name__}: {exc}"}
+        if transfer.get("transferred"):
+            run.notes.append(
+                f"退场转交未消项：{len(transfer['transferred'])} 项 → "
+                f"{transfer.get('target')}（{transfer.get('target_kind')}）"
+                + (f"；消息 {transfer['message_item']}" if transfer.get("message_item") else ""))
+        if transfer.get("kept"):
+            run.notes.append(
+                "退场转交未消项：没转成的 " + "、".join(transfer["kept"]))
+        if not transfer.get("checked"):
+            run.notes.append(f"退场转交未消项没查成：{transfer.get('why') or '没给原因'}")
+        run.notes.extend(f"退场转交：{p}" for p in (transfer.get("problems") or []))
         try:
             SS.append(self.session_root, {
                 "kind": "agent_items", "role": self.role,
                 "task_id": str(self.my_task_id or ""), "step": -1,
-                "claims": dict(out), "why": "exit", "checked": bool(out.get("checked")),
+                "claims": dict(out), "transfer": dict(transfer),
+                "why": "exit", "checked": bool(out.get("checked")),
             }, sid=self.sid)
         except Exception:  # noqa: BLE001 —— 事件写不成不改变已释放的登记
             pass
