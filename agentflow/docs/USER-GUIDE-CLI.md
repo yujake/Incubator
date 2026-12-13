@@ -421,6 +421,7 @@ usage: agentflow start [-h] [--task TASK]
                        [--max-steps MAX_STEPS]
                        [--wall-clock-sec WALL_CLOCK_SEC] [--rounds ROUNDS]
                        [--report-every REPORT_EVERY] [--sid SID] [--resume]
+                       [--selfheal] [--apply] [--no-selfheal]
                        [--user-wait-sec USER_WAIT_SEC] [--no-ask]
                        [--stop-file STOP_FILE]
 
@@ -525,6 +526,9 @@ options:
   --sid SID             会话号（缺省当天；投递那一支就写进这一段）
   --resume              从检查点续跑（给闲着的那一段用；M 正在跑时不许 resume ——
                         要说话就不带它再发一次，会投进它的收件箱）
+  --selfheal            只跑启动自愈清扫、不起跑（缺省 dry-run；真写要再加 --apply）
+  --apply               只与 --selfheal 连用：真写盘（不写就只出清单）
+  --no-selfheal         这一趟起跑前不做启动自愈清扫（一个字节都不写）
   --user-wait-sec USER_WAIT_SEC
                         问用户时等多久（秒）
   --no-ask              无人值守档：问用户被确定性拒绝

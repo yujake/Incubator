@@ -1844,6 +1844,52 @@ def cmd_repair_mark_duplicate(args) -> int:
     return code
 
 
+def cmd_selfheal(args) -> int:
+    """`selfheal [--apply] [--dry-run] [--json]`：启动自愈清扫的独立入口。
+
+    四类存量病态（死父未消项 / 终态占用 / 缺陷未开义务 / 空载体签）的判定、快照、
+    写后回读与记账全在 `selfheal.sweep`。缺省是 dry-run（`--dry-run` 可显式写）；
+    `--apply` 才写。`start` / `run-agent --resume` 起跑时会自动跑同一份实现
+    （`--no-selfheal` 可关），本命令用于"先看清单"或单独补一遍。
+
+    退出码：0 = 查成了（含 0 条要清）；1 = 查成了、但有判不了的行或写后问题；
+    2 = 没查成（工作区 / 台账读不出来）。
+    """
+    from . import selfheal as SH   # 惰性：只有这一条命令与启动那一钩要它
+    from .tools.conductor_tools import conductor_for
+
+    root = _root_of(args)
+    if not (root / ".agentflow-workspace").is_file():
+        print(tty.paint(f"[selfheal] 没查成：{root} 不是已初始化的工作区"
+                        "（先跑 `agentflow init` 或 `start --project ...`）", "yellow"),
+              file=sys.stderr)
+        return 2
+    apply = bool(getattr(args, "apply", False))
+    if apply and bool(getattr(args, "dry_run", False)):
+        print(tty.paint("[selfheal] 没查成：--apply 与 --dry-run 只能给一个", "yellow"),
+              file=sys.stderr)
+        return 2
+    st = make_store(root)
+    try:
+        conductor = conductor_for(st)
+    except Exception as exc:  # noqa: BLE001 —— 没有主控时 S1 记"没查成"，不猜
+        conductor = None
+        print(tty.paint(f"[selfheal] 注意：主控没造出来（{type(exc).__name__}: {exc}）"
+                        "⇒ S1 转交那一类会记「没查成」", "yellow"), file=sys.stderr)
+    out = SH.sweep(root, store=st, conductor=conductor, apply=apply)
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (bool(out.get("problems"))
+                               or any(c["counts"][SH.UNREPAIRABLE]
+                                      for c in out.get("classes") or [])):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in SH.lines(out):
+        print(line)
+    return code
+
+
 def cmd_repair_pending_carrier(args) -> int:
     """`repair --fix-pending-carrier [--apply] [--json]`：给空载体的「成立」签补上 `manuscript`。
 
@@ -3337,6 +3383,32 @@ def _speak_to_conductor(spec: RunSpec, args, *, launch=None):
     return int(speech.start_code), speech
 
 
+def _selfheal_only(args) -> int:
+    """`start --selfheal`：只跑启动自愈清扫，不解析任务、不起跑。
+
+    落点与 `start` 同源：给了 `--project` 就落在 `<projects-dir>/<名字>`，否则 `--root`。
+    本函数只改 `args.root` 一格，再把判定交给 `cmd_selfheal`（同一份实现）。
+    """
+    if bool(getattr(args, "no_selfheal", False)):
+        print(tty.paint("[start] 没查成：--selfheal 与 --no-selfheal 只能给一个", "yellow"),
+              file=sys.stderr)
+        return 2
+    root = _root_of(args)
+    name = getattr(args, "name", None)
+    if name:
+        from . import projects as P
+
+        base = P.projects_dir(getattr(args, "projects_dir", None))
+        try:
+            ref = P.resolve(base, name, start=(_start_kind(args) or "auto"))
+        except (P.ProjectExists, P.ProjectMissing, P.ProjectNotAWorkspace) as exc:
+            print(tty.paint(f"[start] 没查成：{exc}", "yellow"), file=sys.stderr)
+            return 2
+        root = ref.path
+    args.root = str(root)
+    return cmd_selfheal(args)
+
+
 def cmd_start(args) -> int:
     """统一入口：给一句话，就是你对主控 M 说的那句话（先进工作区，再投给 M）。
 
@@ -3395,6 +3467,8 @@ def cmd_start(args) -> int:
     `usage_ledger` / `sessions/` / `runs/`）。`--dry-run` 一个字节都不写、一次模型都不调。
     实现方式一句话：`startup.speak`（投递或起一趟的唯一实现）→ `_run_spec`（起跑）。
     """
+    if getattr(args, "selfheal", False):
+        return _selfheal_only(args)
     spec, problem = _spec_of_start(args)
     if problem:
         print(tty.paint(problem, "yellow"), file=sys.stderr)
@@ -4915,7 +4989,8 @@ def _exec_role(spec: RunSpec, args) -> int:
                                  # D19：开跑之前那一份闩式快照（开关是一次性信号，
                                  # 读到它的那一趟收尾时会把它撤走 —— 只看盘必然读漏）。
                                  stop_latch=(stop_latch or None),
-                                 user_timeout_sec=getattr(args, "user_wait_sec", None))
+                                 user_timeout_sec=getattr(args, "user_wait_sec", None),
+                                 selfheal=not bool(getattr(args, "no_selfheal", False)))
         print(tty.paint(f"角色 {args.role} 自主跑完 {auto.rounds_done} 轮"
                         + (f"（其中 {auto.resumed_from} 轮是上一段做过的）"
                            if auto.resumed_from else ""), "bold"))
@@ -4987,7 +5062,8 @@ def _exec_role(spec: RunSpec, args) -> int:
                       # 由 autonomy 在每轮之间查，两处不叠加）。
                       stop_file=(str(getattr(args, "stop_file", "") or "")
                                  if not multi_round else ""),
-                      resume=bool(getattr(args, "resume", False)))
+                      resume=bool(getattr(args, "resume", False)),
+                      selfheal=not bool(getattr(args, "no_selfheal", False)))
     code = _run_agent_exit_code(run)
     if args.json:
         print(json.dumps(run.to_dict(), ensure_ascii=False, indent=2, default=str))
@@ -6866,6 +6942,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-backup", action="store_true")
     sp.set_defaults(func=cmd_rebuild)
 
+    sp = sub.add_parser(
+        "selfheal",
+        help="启动自愈清扫：死父未消项 / 终态占用 / 缺陷未开义务 / 空载体签"
+             "（start 与 --resume 起跑时自动跑；缺省 dry-run）")
+    sp.add_argument("--apply", action="store_true",
+                    help="真写盘（缺省与 --dry-run 都是只看清单、一个字节都不写）")
+    sp.add_argument("--dry-run", action="store_true",
+                    help="显式试运行（与缺省同义；不能与 --apply 同时给）")
+    sp.add_argument("--json", action="store_true", help="机器可读的那一份")
+    sp.set_defaults(func=cmd_selfheal)
+
     sp = sub.add_parser("repair", help="已退场（无旗标 ⇒ 退出码 2）：子动作走 --backfill-grades / --fix-*")
     sp.add_argument("--related", action="store_true", help="已退场（related_concepts 随并表退役）")
     # 2026-11-04：`--backfill-grades` 接进 CLI（只做 dry-run 入口；`--apply` 是写入口）。
@@ -7155,6 +7242,15 @@ def build_parser() -> argparse.ArgumentParser:
     _more.add_argument("--resume", action="store_true",
                        help="从检查点续跑（给闲着的那一段用；M 正在跑时不许 resume —— "
                             "要说话就不带它再发一次，会投进它的收件箱）")
+    # 启动自愈清扫（2026-12-13）：`start` 与 `--resume` 起跑时默认跑一遍；
+    # `--no-selfheal` 一个字节都不写。`--selfheal` 是"只跑清扫、不起跑"的入口
+    # （缺省 dry-run；要真写再加 --apply 不行 —— start 这一档用 --dry-run 的反面）。
+    _more.add_argument("--selfheal", action="store_true",
+                       help="只跑启动自愈清扫、不起跑（缺省 dry-run；真写要再加 --apply）")
+    _more.add_argument("--apply", action="store_true",
+                       help="只与 --selfheal 连用：真写盘（不写就只出清单）")
+    _more.add_argument("--no-selfheal", action="store_true",
+                       help="这一趟起跑前不做启动自愈清扫（一个字节都不写）")
     _more.add_argument("--user-wait-sec", type=float, default=None, help="问用户时等多久（秒）")
     _more.add_argument("--no-ask", action="store_true", help="无人值守档：问用户被确定性拒绝")
     _more.add_argument("--stop-file", default=None, help="停止开关文件")
@@ -7401,6 +7497,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="停止开关（人可随时按停）：这个文件一出现就停 —— 单趟运行时在"
                          "步与步之间查（做完当前这一步再收工，留步检查点与运行记录）；"
                          "`--rounds > 1` 时在每轮之间查（当前这一轮跑完再停）")
+    sp.add_argument("--no-selfheal", action="store_true",
+                    help="这一趟起跑前不做启动自愈清扫（一个字节都不写）")
     sp.add_argument("--json", action="store_true", help="把运行记录打成 JSON")
     sp.set_defaults(func=cmd_run_agent, budget_usd_given=False)
 

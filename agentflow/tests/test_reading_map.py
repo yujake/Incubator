@@ -89,6 +89,10 @@ _RUNTIME_PRODUCTS = frozenset({
     # `<工作区>/reference/SEED-README.md`（输入区，2026-11-22 起；改前在工作区根），
     # 只在开 `--seed-literature` 建新工作区时出现 —— 仓库这一层没有它。
     "SEED-README.md",
+    # 启动自愈清扫的账（`selfheal.LEDGER_REL`）：落点是 `<工作区>/data/selfheal-ledger.jsonl`，
+    # 仓库这一层永远没有它（与 ARTIFACTS.jsonl 同一条道理）。切词把 `.jsonl` 切成
+    # `.json`，所以登记 `selfheal-ledger.json` 这一个 token。
+    "selfheal-ledger.json",
 })
 
 #: 运行时产物可以带的工作区相对目录前缀（白名单）。读图里会把工作区里的落点写成

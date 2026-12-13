@@ -3391,8 +3391,8 @@ def prompt_facts(*, task: str = "", summoned_by: str = "", task_id: str = "",
                  notebook: str = "", user_replies: str = "",
                  workspace_root: str = "",
                  availability: Any = None, parent_limits: str = "",
-                 v_rejections: str = "") -> dict[str, str]:
-    """这十五格事实的字符串值（缺省句也在这里，一处定义、两个读者）。
+                 v_rejections: str = "", selfheal: str = "") -> dict[str, str]:
+    """这十六格事实的字符串值（缺省句也在这里，一处定义、两个读者）。
 
     键序与改前那张字面量逐格一致（`prompt_audit["variables"]` 是排序过的，
     但"顺序只在能读出来的地方才有意义"）：
@@ -3445,6 +3445,10 @@ def prompt_facts(*, task: str = "", summoned_by: str = "", task_id: str = "",
         # 真值由 `agent_loop.v_rejections_digest` 现算（唯一判据是
         # `verifications.statement_review_reading`，与收工门 R10 同一个函数）。
         "v_rejections": v_rejections or "（名下没有被 V 判「有毛病」的证明）",
+        # ---- 2026-12-13（启动自愈清扫）：这一趟起跑前四类存量病态清了什么。
+        #
+        # 它按「这一趟启动」变，所以只念在开场那条 user 消息里（不进 system）。
+        "selfheal": selfheal or "（这一趟启动没有需要清扫的存量病态）",
     }
 #: 这条「证明审阅」的路，谁真的走得通：写 statements 的写面、`verify.verify_proof`、
 #: 或 `formal.*` 入口，三样有一样即可。E8（2026-10-25）：E 三样都没有，而 TOOLCHAIN_FACTS

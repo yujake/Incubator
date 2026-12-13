@@ -450,7 +450,8 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
                    min_usd_between_reports: float = 0.0,
                    user_timeout_sec: float | None = None,
                    resume: bool = False,
-                   stop_latch: Mapping[str, Any] | None = None) -> AutonomyRun:
+                   stop_latch: Mapping[str, Any] | None = None,
+                   selfheal: bool = False) -> AutonomyRun:
     """把 `role` 的这件事跑成最多 `rounds` 轮，并按节拍向公共频道发阶段汇报。
 
     每一轮都是一次完整的 `run_role(...)`：工具面、权限面、审计面与单轮运行完全一样，
@@ -820,7 +821,8 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
                                 usd_budget=_round_budget(root, usd_budget),
                                 workspace_root=str(root), sid=sid, from_env=from_env,
                                 user_timeout_sec=user_timeout_sec,
-                                monitoring_of=monitoring_of)
+                                monitoring_of=monitoring_of,
+                                selfheal=bool(selfheal and index == 1))
         delta = _spend_delta(before, _spend_of(run.spend))
         for key in _COUNTER_KEYS:
             total[key] += delta[key]

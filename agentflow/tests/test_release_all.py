@@ -3292,6 +3292,18 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                             "给 `verdict=成立` 而 `manuscript` 空的 pending 行按正文 sha "
                             "在 `manuscripts/` 里认唯一稿、只补这一格；多稿 / 零稿 / 无 sha "
                             "进 `unrepairable` 并给理由，写前快照、写后逐行回读并记账",
+    # 2026-12-13（启动自愈清扫）：`start` / `--resume` 开局清四类存量病态。
+    # 为什么必须是顶层模块而不是塞进 cli：四类清扫各自复用一条既有写口（reparent /
+    # release_claims_for / ensure_fix_defect / repair_pending_carrier），但"先快照、
+    # 写后回读、四类三态读数、幂等"这一层不属于任何单个写口；判据要能在不装配
+    # 模型循环的情况下直接调 `sweep`，CLI 的 `start --selfheal` 只是它的壳。
+    "selfheal.py": "启动自愈清扫（`start` / `--resume` 缺省跑，`--no-selfheal` 可关）："
+                   "S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ "
+                   "S2 终态占用释放（`manuscriptclaims.release_claims_for` 留墓碑）/ "
+                   "S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ "
+                   "S4 空载体签回填（`signcarrierrepair.repair_pending_carrier`）；"
+                   "四类逐条 healed/unrepairable/nothing，写前快照、写后回读、"
+                   "`data/selfheal-ledger.jsonl` 记账，第二遍不重复写",
     # F 手稿依赖段的唯一解析点：作者只写内容、登记由收方（B）读稿产生
     # （与 V 读 F 的手稿再签字同构）⇒ 解析若有两份，"台账上是第 2 条、
     # 读出来是第 1 条"这类错没有任何东西会报。

@@ -1,0 +1,686 @@
+# -*- coding: utf-8 -*-
+"""启动自愈清扫：`start` / `--resume` 开局先把盘上的存量病态清一遍。
+
+## 它治的四类病（2026-12-13，真机 `projects/my-research-4` 只读取证）
+
+| 类 | 病 | 处置 | 复用的既有写口 |
+|---|---|---|---|
+| S1 | 未消的 `expects=work` 项挂在一条已经终态的任务名下 | 转交给最近的存活祖先（祖先链上没有活的就交给唯一的 M 顶趟） | `Conductor.reparent_item` + 开一条 message 板项叫醒 |
+| S2 | 写权占用还挂在已经终态的任务/实例名下 | 释放并留墓碑 | `manuscriptclaims.release_claims_for` |
+| S3 | 盘上有站得住的 fault，却没有对应的修复义务 | 开 `fix-defect@` 义务并叫醒能改的人 | `obligations.ensure_fix_defect` |
+| S4 | `verdict=成立` 而 `manuscript` 空的 pending 签 | 按记录载体 / 唯一稿回填 | `signcarrierrepair.repair_pending_carrier` |
+
+## 三态纪律
+
+每一类都逐条给 `healed` / `unrepairable` / `nothing` 三态与理由：
+
+- `healed`：这一趟真的改了（dry-run 时是"计划改"）；
+- `unrepairable`：查成了、但这一条判不了（父不在台账 / 没有实例码 /
+  缺陷行读不成 / 空载体有多份候选且记录不一致…）；
+- `nothing`：查成了、这一条不需要动（已经在活任务名下 / 占用已释放 /
+  修复义务已存在 / 已经带载体）。
+
+### 读不成不是 nothing
+
+台账 / 占用登记 / pending 目录读不出来时，这一类记 `checked=False` 并带理由；
+不许折成"没有要清的"。四类里只要有一类没查成，`sweep()["checked"]` 就是假。
+
+## 顺序（以及为什么这么排）
+
+1. 快照：`data/selfheal/<stamp>/` 里各留一份写前整文件（只记 sha 与相对路径）；
+2. S1 死父项：先转交，再开叫醒项（转交是写口，叫醒是让收件人知道）；
+3. S2 占用：按实例码释放（同一把锁、同一份 `runs/manuscript-claims.json`）；
+4. S3 修复义务：`ensure_fix_defect` 幂等，已有同键项时只回 `existing`；
+5. S4 空载体：交给 `repair_pending_carrier`（它自己快照、逐行回读、落修复账）；
+6. 写后回读：S1 读 `parent_task_id`、S2 读 `released_at`、S3 读同键项；
+7. 记账：`data/selfheal-ledger.jsonl` 追加一行（含四类计数、快照、问题）。
+
+幂等：第二遍四类都不再有 `healed`（S4 的三条判不了仍在册，照实记
+`unrepairable`，不折成"没有"）。
+
+## 关闭开关
+
+`start` / `run-agent` 的 `--no-selfheal` 让调用方根本不进本模块 ——
+一个字节都不写。`selfheal --dry-run` 只读，快照 / 账 / 任何表都不落。
+
+写文件一律 `open(..., newline="\\n")`。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Mapping
+
+from . import manuscriptclaims as _MC
+from . import manuscriptids as _MID
+from . import obligations as _OB
+from . import schema as _S
+from . import signcarrierrepair as _SCR
+from .conductor import TERMINAL_STATUSES, UNFINISHED_STATUSES
+
+#: 逐条三态。
+HEALED = "healed"
+UNREPAIRABLE = "unrepairable"
+NOTHING = "nothing"
+
+#: 写前快照的落点（只在工作区的 `data/` 下）。
+SNAPSHOT_DIR = "data/selfheal"
+#: 清扫账（每次真跑追加一行）。
+LEDGER_REL = "data/selfheal-ledger.jsonl"
+
+#: 四类的人读名字（CLI 与开场摘要共用一份）。
+CLASS_TITLES: tuple[tuple[str, str], ...] = (
+    ("S1", "死父未消项"),
+    ("S2", "终态占用"),
+    ("S3", "缺陷未开义务"),
+    ("S4", "空载体签"),
+)
+
+
+def _text(value: Any) -> str:
+    return "" if value is None else str(value)
+
+
+def _sha_bytes(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _write_lf(path: Path, text: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        got = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return dict(got) if isinstance(got, dict) else {}
+
+
+def _snapshot(workspace: Path, rels: list[str], slot: str) -> dict[str, str]:
+    """写前快照：每个文件整份留在 `data/selfheal/<stamp>/<slot>/`，返回 sha。"""
+    out: dict[str, str] = {}
+    dest_dir = workspace / SNAPSHOT_DIR / slot
+    for rel in rels:
+        path = workspace / rel
+        if not path.is_file():
+            continue
+        payload = path.read_bytes()
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / Path(rel).name
+        dest.write_bytes(payload)
+        if dest.read_bytes() != payload:
+            raise ValueError(f"快照写完回读不一致：{dest}")
+        out[rel] = _sha_bytes(payload)
+    return out
+
+
+def _task_rows(store: Any) -> list[dict[str, Any]] | None:
+    if store is None:
+        return None
+    try:
+        return [dict(row) for row in store.rows("tasks")]
+    except Exception:  # noqa: BLE001 —— 读不成由调用方记 checked=False
+        return None
+
+
+def _by_task(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {_text(r.get("task_id")): r for r in rows if _text(r.get("task_id"))}
+
+
+def _is_board(row: Mapping[str, Any]) -> bool:
+    return bool(_text(row.get("kind")))
+
+
+def _is_terminal(row: Mapping[str, Any]) -> bool:
+    return _text(row.get("status")) in TERMINAL_STATUSES
+
+
+def _is_live(row: Mapping[str, Any]) -> bool:
+    return _text(row.get("status")) in UNFINISHED_STATUSES
+
+
+def _unique_top(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """这个工作区里那一行唯一的 M 顶趟（与 `conductor.unique_top_level_run` 同口径）。"""
+    hits = [r for r in rows
+            if _text(r.get("role")) == _S.CONDUCTOR_ROLE
+            and not _text(r.get("parent_task_id"))
+            and _text(r.get("action")) == "run"
+            and _text(r.get("called_by")) == "user"
+            and not _is_board(r)]
+    hits.sort(key=lambda r: _text(r.get("started_at")))
+    return dict(hits[0]) if hits else {}
+
+
+def _nearest_living(by_id: Mapping[str, dict[str, Any]], parent_id: str,
+                    root_id: str, current_id: str) -> tuple[str, str]:
+    """从死父往上找最近的活祖先；都没有就退回唯一 M 顶趟。
+
+    返回 `(目标台账号, 理由)`；空目标 = 这一条判不了。
+    """
+    seen: set[str] = set()
+    pid = parent_id
+    while pid and pid not in seen:
+        seen.add(pid)
+        row = by_id.get(pid) or {}
+        if not _is_board(row) and _is_live(row):
+            return pid, f"存活祖先 {pid}"
+        if root_id and pid == root_id:
+            return pid, f"唯一 M 顶趟 {pid}"
+        pid = _text(row.get("parent_task_id"))
+    if current_id and current_id in by_id:
+        cur = by_id[current_id]
+        if not _is_board(cur) and _is_live(cur):
+            return current_id, f"本次在飞顶趟 {current_id}"
+    if root_id and root_id in by_id:
+        return root_id, f"唯一 M 顶趟 {root_id}（下一次启动会复活它）"
+    return "", ""
+
+
+def _wake(conductor: Any, rows: list[dict[str, Any]], *, target: str,
+          item_id: str, old_parent: str, apply: bool) -> tuple[str, str]:
+    """给收件人开一条 message 项（幂等键 `selfheal:dead-parent@<item>`）。"""
+    key = f"selfheal:dead-parent@{item_id}"
+    for row in rows:
+        if (_is_board(row) and _text(row.get("input_key")) == key
+                and _text(row.get("item_state")) != "done"):
+            return _text(row.get("task_id")), ""
+    if not apply:
+        return "", ""
+    target_row = next((r for r in rows if _text(r.get("task_id")) == target), {})
+    depth = max(1, int(target_row.get("depth") or 1)) + 1
+    try:
+        mid = conductor.open_item(
+            kind="message", role=_text(target_row.get("role")),
+            expects="ack", action="message",
+            summary=f"启动自愈转交：{item_id} 原挂在 {old_parent} 名下",
+            called_by="selfheal", parent_task_id=target, depth=depth,
+            input_key=key)
+        body = (f"{item_id} 原来挂在已经终态的任务 {old_parent} 名下。启动自愈把它转交给"
+                f" {target}；它仍然未收口，收口条件没有变。")
+        _detail, problem = conductor.set_item_detail(mid, body)
+    except Exception as exc:  # noqa: BLE001 —— 叫醒失败不改变转交已成立
+        return "", f"叫醒项没开成（{type(exc).__name__}: {exc}）"
+    return mid, problem
+
+
+def _sweep_dead_parents(store: Any, conductor: Any, *, apply: bool,
+                        current_id: str, stamp: str) -> dict[str, Any]:
+    """S1：把死父项转交给最近的存活祖先（或唯一 M 顶趟）。"""
+    out: dict[str, Any] = {"checked": True, "rows": [], "snapshot": {}}
+    rows = _task_rows(store)
+    if rows is None:
+        out.update(checked=False,
+                   why="`tasks` 读不出来 ⇒ S1 没查成（不是「没有死父项」）")
+        return out
+    if conductor is None:
+        out.update(checked=False, why="没有 conductor ⇒ S1 转交不了（不是「没有死父项」）")
+        return out
+    if apply:
+        try:
+            out["snapshot"] = _snapshot(store_path(store), ["data/tasks.json"],
+                                        f"{stamp}/s1")
+        except (OSError, ValueError) as exc:
+            out.update(checked=False, why=f"写前快照没落成 ⇒ S1 不写盘（{exc}）")
+            return out
+    by_id = _by_task(rows)
+    root = _unique_top(rows)
+    root_id = _text(root.get("task_id"))
+    touched: list[dict[str, Any]] = []
+    for row in rows:
+        if (not _is_board(row) or _text(row.get("expects")) != "work"
+                or _text(row.get("item_state")) == "done"):
+            continue
+        parent = _text(row.get("parent_task_id"))
+        if not parent:
+            continue
+        prow = by_id.get(parent)
+        if prow is None:
+            out["rows"].append({"status": UNREPAIRABLE, "item_id": _text(row.get("task_id")),
+                                "why": f"父 {parent} 不在台账里 ⇒ 这一条不猜收件人"})
+            continue
+        if not _is_terminal(prow):
+            continue
+        if parent == root_id:
+            continue                      # 已经挂在唯一 M 顶趟名下：活的
+        target, how = _nearest_living(by_id, parent, root_id, current_id)
+        item_id = _text(row.get("task_id"))
+        if not target:
+            out["rows"].append({"status": UNREPAIRABLE, "item_id": item_id,
+                                "why": "祖先链上没有存活任务、也没有唯一 M 顶趟"})
+            continue
+        if not apply:
+            out["rows"].append({"status": HEALED, "item_id": item_id, "target": target,
+                                "why": f"计划转交：{how}", "wake_item": ""})
+            continue
+        _text_msg, problem = conductor.reparent_item(
+            item_id, to_task_id=target, by_task_id=current_id,
+            why=f"selfheal:dead-parent:{parent}")
+        if problem:
+            out["rows"].append({"status": UNREPAIRABLE, "item_id": item_id,
+                                "why": f"转交被拒（{problem}）"})
+            continue
+        wake_id, wake_problem = _wake(conductor, rows, target=target, item_id=item_id,
+                                      old_parent=parent, apply=apply)
+        entry = {"status": HEALED, "item_id": item_id, "target": target,
+                 "why": f"已转交：{how}", "wake_item": wake_id}
+        if wake_problem:
+            entry.update(status=UNREPAIRABLE, why=f"转交成功，但{wake_problem}")
+        out["rows"].append(entry)
+        touched.append(entry)
+    out["write_count"] = len(touched)
+    out["readback"] = _readback_dead_parents(store, touched)
+    if out["readback"]:
+        out["checked"] = False
+    return out
+
+
+def _readback_dead_parents(store: Any, touched: list[dict[str, Any]]) -> list[str]:
+    """写后回读：每一条真的换到目标名下了没有。"""
+    rows = _task_rows(store)
+    if rows is None:
+        return ["S1 写后回读没查成：`tasks` 读不出来"]
+    by_id = _by_task(rows)
+    problems: list[str] = []
+    for one in touched:
+        if one.get("status") != HEALED:
+            continue
+        row = by_id.get(_text(one.get("item_id"))) or {}
+        if _text(row.get("parent_task_id")) != _text(one.get("target")):
+            problems.append(f"S1 {one.get('item_id')} 回读的父不是 {one.get('target')}")
+    return problems
+
+
+def _sweep_claims(store: Any, *, apply: bool, stamp: str) -> dict[str, Any]:
+    """S2：释放挂在终态任务/实例名下的写权占用（留墓碑）。"""
+    out: dict[str, Any] = {"checked": True, "rows": [], "snapshot": {}}
+    rows = _task_rows(store)
+    if rows is None:
+        out.update(checked=False, why="`tasks` 读不出来 ⇒ S2 判不了谁已终态")
+        return out
+    by_id = _by_task(rows)
+    workspace = store_path(store)
+    try:
+        claims, ok = _MID._read_claims(workspace)
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        out.update(checked=False, why=f"占用登记读不出来（{type(exc).__name__}: {exc}）")
+        return out
+    if not ok:
+        out.update(checked=False, why="占用登记读不出来 ⇒ S2 没查成（不是「没有占用」）")
+        return out
+    plans: list[dict[str, Any]] = []
+    for rel, holder in sorted(claims.items()):
+        if not isinstance(holder, Mapping):
+            continue
+        if _text(holder.get("released_at")).strip():
+            continue
+        if _text(holder.get("purpose")).strip():
+            continue                       # 收编登记是事件，不是写权占用
+        held_task = _text(holder.get("task_id"))
+        held_code = _text(holder.get("instance_code"))
+        held_role = _text(holder.get("role"))
+        row = by_id.get(held_task) if held_task else None
+        if row is None and held_code:
+            row = by_id.get(held_code) or next(
+                (r for r in rows if _text(r.get("instance")) == held_code), None)
+        if row is None:
+            out["rows"].append({"status": NOTHING, "rel": rel,
+                                "why": "这一条没有可解析的台账号/实例码 ⇒ 不归类为终态占用"})
+            continue
+        if not _is_terminal(row):
+            out["rows"].append({"status": NOTHING, "rel": rel,
+                                "why": f"持有者 {_text(row.get('task_id'))} 还在飞"})
+            continue
+        code = held_code or _text(row.get("instance_code")) or _text(row.get("task_id"))
+        if not code:
+            out["rows"].append({"status": UNREPAIRABLE, "rel": rel,
+                                "why": "持有任务已终态，但推不出实例码 ⇒ 释放不了"})
+            continue
+        plans.append({"rel": rel, "code": code,
+                      "task_id": held_task or _text(row.get("task_id"))})
+    if apply and plans:
+        try:
+            out["snapshot"] = _snapshot(workspace, ["runs/manuscript-claims.json"],
+                                        f"{stamp}/s2")
+        except (OSError, ValueError) as exc:
+            out.update(checked=False, why=f"写前快照没落成 ⇒ S2 不写盘（{exc}）")
+            return out
+    released: list[str] = []
+    for one in plans:
+        if not apply:
+            out["rows"].append({"status": HEALED, "rel": one["rel"],
+                                "why": f"计划释放（实例 {one['code']}）"})
+            continue
+        got = _MC.release_claims_for(
+            workspace, instance_code=one["code"], task_id=one["task_id"],
+            reason="selfheal:terminal-holder", by="selfheal",
+            store=store, only_rels=[one["rel"]])
+        if not got.get("checked"):
+            out["rows"].append({"status": UNREPAIRABLE, "rel": one["rel"],
+                                "why": f"释放没查成（{got.get('why') or '没有理由'}）"})
+            continue
+        if not got.get("released"):
+            out["rows"].append({"status": UNREPAIRABLE, "rel": one["rel"],
+                                "why": f"释放没有命中（{got.get('why') or '没有理由'}）"})
+            continue
+        out["rows"].append({"status": HEALED, "rel": one["rel"],
+                            "why": f"已释放（实例 {one['code']}）"})
+        released.append(one["rel"])
+    if released:
+        out["readback"] = _readback_claims(workspace, released)
+        if out["readback"]:
+            out["checked"] = False
+    out["write_count"] = len(released)
+    return out
+
+
+def _readback_claims(workspace: Path, released: list[str]) -> list[str]:
+    try:
+        claims, ok = _MID._read_claims(workspace)
+    except Exception as exc:  # noqa: BLE001
+        return [f"S2 写后回读没查成（{type(exc).__name__}: {exc}）"]
+    if not ok:
+        return ["S2 写后回读没查成：占用登记读不出来"]
+    problems = []
+    for rel in released:
+        if not _text((claims.get(rel) or {}).get("released_at")).strip():
+            problems.append(f"S2 {rel} 回读没有 `released_at` 墓碑")
+    return problems
+
+
+def _fix_item_keys(rows: list[dict[str, Any]]) -> set[str]:
+    return {_text(r.get("input_key")) for r in rows
+            if _is_board(r) and _text(r.get("input_key")).startswith(_OB.FIX_PREFIX)}
+
+
+def _sweep_faults(store: Any, conductor: Any, root: Path, *, apply: bool,
+                  stamp: str) -> dict[str, Any]:
+    """S3：给站得住的 fault 补开修复义务（`ensure_fix_defect` 幂等）。"""
+    out: dict[str, Any] = {"checked": True, "rows": [], "snapshot": {}}
+    faults, problems = _OB._standing_fault_rows(root)
+    if problems and not faults:
+        out.update(checked=False, why="缺陷台账读不成 ⇒ S3 没查成（不是「没有缺陷」）")
+        return out
+    rows = _task_rows(store)
+    if rows is None:
+        out.update(checked=False, why="`tasks` 读不出来 ⇒ S3 判不了义务开没开")
+        return out
+    if apply:
+        try:
+            out["snapshot"] = _snapshot(root, ["data/tasks.json"], f"{stamp}/s3")
+        except (OSError, ValueError) as exc:
+            out.update(checked=False, why=f"写前快照没落成 ⇒ S3 不写盘（{exc}）")
+            return out
+    existing = _fix_item_keys(rows)
+    seen: set[str] = set()
+    opened: list[dict[str, Any]] = []
+    for one in faults:
+        key = _OB.fix_key(one["label"], one["sha"])
+        if key in seen:
+            continue
+        seen.add(key)
+        if key in existing:
+            out["rows"].append({"status": NOTHING, "key": key,
+                                "why": f"同键的修复义务已存在（{one['label']}）"})
+            continue
+        if not apply:
+            # 试运行也要与 `ensure_fix_defect` 的早退三档同口径：命题已终态、
+            # 或者已经有更新的干净「成立」⇒ 这一条不该开义务（不是"判不了"）。
+            term = _OB.statement_terminal(store, _text(one["sid"]))
+            if term.get("checked") and term.get("terminal"):
+                out["rows"].append({"status": NOTHING, "key": key,
+                                    "why": f"命题已终态 ⇒ 不开义务（{term.get('why')}）"})
+                continue
+            cleared = _OB.resubmit_cleared(root=root, label=one["label"],
+                                           proof_sha=one["sha"])
+            if cleared.get("checked") and cleared.get("cleared"):
+                out["rows"].append({"status": NOTHING, "key": key,
+                                    "why": f"义务已清（{cleared.get('why')}）"})
+                continue
+            out["rows"].append({"status": HEALED, "key": key,
+                                "why": f"计划开义务：{one['label']}"})
+            continue
+        got = _OB.ensure_fix_defect(
+            store=store, root=root, label=one["label"],
+            verification_id=one["vid"],
+            detail={"verification_id": one["vid"], "proof_sha256": one["sha"],
+                    "defect_step": one["defect_step"], "fault_kind": one["fault_kind"],
+                    "manuscript": one["manuscript"], "ledger": one["ledger"],
+                    "at": one["at"], "findings": one["findings"],
+                    "first_finding": one["first_finding"]},
+            at=one["at"])
+        state = _text(got.get("state"))
+        why = _text(got.get("reason")) or state
+        if state in ("opened", "existing", "cleared", "closed"):
+            out["rows"].append({"status": HEALED if state == "opened" else NOTHING,
+                                "key": key, "item_id": _text(got.get("item_id")),
+                                "why": why})
+            if state == "opened":
+                opened.append({"key": key, "item_id": _text(got.get("item_id"))})
+        elif state == "skipped" and ("终态" in why or "不再欠" in why):
+            out["rows"].append({"status": NOTHING, "key": key, "why": why})
+        else:
+            out["rows"].append({"status": UNREPAIRABLE, "key": key, "why": why})
+    if opened:
+        out["readback"] = _readback_faults(store, opened)
+        if out["readback"]:
+            out["checked"] = False
+    out["write_count"] = len(opened)
+    return out
+
+
+def _readback_faults(store: Any, opened: list[dict[str, Any]]) -> list[str]:
+    rows = _task_rows(store)
+    if rows is None:
+        return ["S3 写后回读没查成：`tasks` 读不出来"]
+    have = _fix_item_keys(rows)
+    return [f"S3 {one['key']} 回读没有对应的修复义务" for one in opened
+            if one["key"] not in have]
+
+
+def _sweep_carriers(root: Path, *, apply: bool) -> dict[str, Any]:
+    """S4：空载体签回填（判定与落盘全在 `signcarrierrepair`）。"""
+    got = _SCR.repair_pending_carrier(root, apply=apply)
+    out: dict[str, Any] = {"checked": bool(got.get("checked")), "rows": [],
+                           "snapshot": {}, "empty": int(got.get("empty") or 0)}
+    if not out["checked"]:
+        out.update(why=_text(got.get("why")) or "pending 台账读不出来")
+        return out
+    written = set(_text(x) for x in (got.get("written") or []))
+    for one in got.get("planned") or []:
+        vid = _text(one.get("verification_id"))
+        out["rows"].append({"status": HEALED, "verification_id": vid,
+                            "manuscript": _text(one.get("manuscript")),
+                            "why": (f"已回填（{one.get('why')}）" if vid in written
+                                    else f"计划回填（{one.get('why')}）")})
+    for one in got.get("unrepairable") or []:
+        out["rows"].append({"status": UNREPAIRABLE,
+                            "verification_id": _text(one.get("verification_id")),
+                            "why": _text(one.get("why"))})
+    if not got.get("planned") and not got.get("unrepairable"):
+        out["rows"].append({"status": NOTHING, "why": "没有空载体的「成立」签"})
+    out["snapshot"] = _text(got.get("snapshot"))
+    out["ledger"] = _text(got.get("ledger"))
+    out["write_count"] = len(written)
+    if got.get("problems"):
+        out["checked"] = False
+        out["problems"] = [str(x) for x in (got.get("problems") or [])]
+    return out
+
+
+def _summary(name: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    counts = {HEALED: 0, UNREPAIRABLE: 0, NOTHING: 0}
+    for one in rows:
+        counts[one["status"]] = counts.get(one["status"], 0) + 1
+    state = (HEALED if counts[HEALED] else
+             UNREPAIRABLE if counts[UNREPAIRABLE] else NOTHING)
+    return {"class": name, "state": state, "counts": counts, "rows": rows}
+
+
+def store_path(store: Any) -> Path:
+    """`store` 的工作区根（没有 store 的调用方不该走到这里）。"""
+    return Path(str(getattr(store, "root", ""))).expanduser().resolve()
+
+
+def _append_ledger(workspace: Path, entry: Mapping[str, Any]) -> str:
+    path = workspace / LEDGER_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(dict(entry), ensure_ascii=False, sort_keys=True,
+                            default=str) + "\n")
+    return LEDGER_REL
+
+
+def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
+          apply: bool = False, current_task_id: str = "",
+          stamp: str = "") -> dict[str, Any]:
+    """跑一遍四类清扫。`apply=False` 时只读（不写快照 / 账 / 任何表）。
+
+    返回 `{checked, applied, root, classes, counts, snapshot, ledger, problems,
+    reason, summary}`。`classes` 是四个 `{class, state, counts, rows}`。
+    """
+    workspace = Path(str(root or "")).expanduser().resolve()
+    out: dict[str, Any] = {"checked": True, "applied": False, "root": str(workspace),
+                           "classes": [], "counts": {}, "snapshot": {}, "ledger": "",
+                           "problems": [], "reason": "", "summary": ""}
+    if store is None:
+        out.update(checked=False, reason="没有 store ⇒ 清扫没跑（不是「没有病态」）")
+        return out
+    stamp_now = str(stamp or _S.now_iso().replace(":", "").replace("+", "_"))
+    classes: list[dict[str, Any]] = []
+    try:
+        s1 = _sweep_dead_parents(store, conductor, apply=apply,
+                                 current_id=current_task_id, stamp=stamp_now)
+    except Exception as exc:  # noqa: BLE001 —— 一类抛了不带走其余三类
+        s1 = {"checked": False, "rows": [], "why": f"S1 抛了（{type(exc).__name__}: {exc}）"}
+    classes.append(_summary("S1", list(s1.get("rows") or [])))
+    classes[-1]["checked"] = bool(s1.get("checked"))
+    classes[-1]["why"] = _text(s1.get("why"))
+    classes[-1]["snapshot"] = s1.get("snapshot") or {}
+    classes[-1]["readback"] = list(s1.get("readback") or [])
+    classes[-1]["write_count"] = int(s1.get("write_count") or 0)
+    try:
+        s2 = _sweep_claims(store, apply=apply, stamp=stamp_now)
+    except Exception as exc:  # noqa: BLE001
+        s2 = {"checked": False, "rows": [], "why": f"S2 抛了（{type(exc).__name__}: {exc}）"}
+    classes.append(_summary("S2", list(s2.get("rows") or [])))
+    classes[-1]["checked"] = bool(s2.get("checked"))
+    classes[-1]["why"] = _text(s2.get("why"))
+    classes[-1]["snapshot"] = s2.get("snapshot") or {}
+    classes[-1]["readback"] = list(s2.get("readback") or [])
+    classes[-1]["write_count"] = int(s2.get("write_count") or 0)
+    try:
+        s3 = _sweep_faults(store, conductor, workspace, apply=apply, stamp=stamp_now)
+    except Exception as exc:  # noqa: BLE001
+        s3 = {"checked": False, "rows": [], "why": f"S3 抛了（{type(exc).__name__}: {exc}）"}
+    classes.append(_summary("S3", list(s3.get("rows") or [])))
+    classes[-1]["checked"] = bool(s3.get("checked"))
+    classes[-1]["why"] = _text(s3.get("why"))
+    classes[-1]["snapshot"] = s3.get("snapshot") or {}
+    classes[-1]["readback"] = list(s3.get("readback") or [])
+    classes[-1]["write_count"] = int(s3.get("write_count") or 0)
+    try:
+        s4 = _sweep_carriers(workspace, apply=apply)
+    except Exception as exc:  # noqa: BLE001
+        s4 = {"checked": False, "rows": [], "why": f"S4 抛了（{type(exc).__name__}: {exc}）"}
+    classes.append(_summary("S4", list(s4.get("rows") or [])))
+    classes[-1]["checked"] = bool(s4.get("checked"))
+    classes[-1]["why"] = _text(s4.get("why"))
+    classes[-1]["snapshot"] = {"pending": s4.get("snapshot") or ""}
+    classes[-1]["ledger"] = _text(s4.get("ledger"))
+    classes[-1]["readback"] = []
+    classes[-1]["write_count"] = int(s4.get("write_count") or 0)
+    classes[-1]["problems"] = list(s4.get("problems") or [])
+    out["classes"] = classes
+    out["checked"] = all(c["checked"] for c in classes)
+    out["counts"] = {c["class"]: c["counts"] for c in classes}
+    for c in classes:
+        for problem in (c.get("readback") or []):
+            out["problems"].append(str(problem))
+        for problem in (c.get("problems") or []):
+            out["problems"].append(str(problem))
+        if c.get("snapshot"):
+            out["snapshot"][c["class"]] = c["snapshot"]
+    out["applied"] = bool(apply)
+    out["reason"] = _reason(classes, out["checked"])
+    out["summary"] = summary_line(out)
+    if apply and any(c["counts"][HEALED] for c in classes):
+        out["ledger"] = _append_ledger(workspace, {
+            "at": _S.now_iso(), "root": str(workspace), "command": "selfheal",
+            "current_task_id": str(current_task_id or ""),
+            "classes": [{"class": c["class"], "state": c["state"],
+                         "counts": c["counts"],
+                         "snapshot": c.get("snapshot"),
+                         "why": c.get("why")} for c in classes],
+            "problems": out["problems"],
+        })
+    return out
+
+
+def _reason(classes: list[dict[str, Any]], checked: bool) -> str:
+    parts = [f"{c['class']} 清 {c['counts'][HEALED]} / 判不了 {c['counts'][UNREPAIRABLE]}"
+             f" / 无 {c['counts'][NOTHING]}" for c in classes]
+    head = "启动自愈已跑" if checked else "启动自愈有一类没查成"
+    return head + "：" + "；".join(parts)
+
+
+def summary_line(out: Mapping[str, Any]) -> str:
+    """给 M 的开场摘要那一行（四类计数，一句话）。"""
+    classes = list(out.get("classes") or [])
+    if not classes:
+        return _text(out.get("reason"))
+    healed = [c for c in classes if c["counts"][HEALED]]
+    bad = [c for c in classes if c["counts"][UNREPAIRABLE]]
+    if not healed and not bad:
+        return "（这一趟启动没有需要清扫的存量病态）"
+    parts = []
+    for c in classes:
+        if c["counts"][HEALED]:
+            parts.append(f"{c['class']} 清了 {c['counts'][HEALED]} 条")
+    for c in classes:
+        if c["counts"][UNREPAIRABLE]:
+            parts.append(f"{c['class']} 判不了 {c['counts'][UNREPAIRABLE]} 条")
+    return "本次启动自愈：" + "、".join(parts)
+
+
+def lines(out: Mapping[str, Any]) -> list[str]:
+    """`selfheal` 命令的人读读数。"""
+    head = ("[selfheal] 已写盘" if out.get("applied")
+            else "[selfheal] 试运行（没有写盘）")
+    rows = [f"{head}：{out.get('reason') or '没有读数'}"]
+    for c in out.get("classes") or []:
+        title = dict(CLASS_TITLES).get(c["class"], c["class"])
+        mark = "" if c.get("checked") else "（没查成）"
+        rows.append(f"  {c['class']} {title}{mark}：清 {c['counts'][HEALED]} / "
+                    f"判不了 {c['counts'][UNREPAIRABLE]} / 无 {c['counts'][NOTHING]}")
+        for one in (c.get("rows") or [])[:8]:
+            who = one.get("item_id") or one.get("rel") or one.get("verification_id") or one.get("key")
+            rows.append(f"    - [{one['status']}] {who}：{one.get('why') or ''}")
+        if len(c.get("rows") or []) > 8:
+            rows.append(f"    …另 {len(c['rows']) - 8} 条（--json 看全量）")
+        if c.get("why"):
+            rows.append(f"    ! {c['why']}")
+        for problem in (c.get("readback") or []):
+            rows.append(f"    ! {problem}")
+    if out.get("snapshot"):
+        got = out["snapshot"]
+        stamp = ""
+        for _cls, one in got.items():
+            if isinstance(one, Mapping) and one:
+                stamp = next((str(Path(rel).parent.name) for rel in one
+                              if rel != "pending"), "")
+                if stamp:
+                    break
+        if stamp:
+            rows.append(f"  写入前快照：{SNAPSHOT_DIR}/{stamp}/（S1/S2/S3 各一份）")
+        pending = [v for v in got.values()
+                   if isinstance(v, Mapping) and v.get("pending")]
+        if pending:
+            rows.append(f"  S4 快照：{pending[0].get('pending')}（pending-carrier 自己的）")
+    if out.get("ledger"):
+        rows.append(f"  清扫账：{out['ledger']}（已追加一行）")
+    for problem in (out.get("problems") or [])[:8]:
+        rows.append(f"  ! {problem}")
+    return rows

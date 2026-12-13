@@ -1331,11 +1331,15 @@ OPENING_FACT_KEYS: tuple[str, ...] = (
     # 消息），因为它是"这一趟要补哪几条"的活账 —— 换一趟活/V 多签一签，它就不同；
     # 放进 system 会让前缀在每一签之后作废。
     "v_rejections",
+    # 2026-12-13（启动自愈清扫）：这一趟起跑前清了哪些存量病态。它按"这一趟启动"
+    # 变（同一工作区第二趟起跑通常一条都不清），所以与上面那些格同一个落点：
+    # 只念在开场那条 user 消息里。
+    "selfheal",
 )
 
 
 def opening_facts(facts: Mapping[str, Any]) -> dict[str, Any]:
-    """开场那条消息里真的念出来的那十三格（缺省句已代入）—— 落事件用这一份。
+    """开场那条消息里真的念出来的那十四格（缺省句已代入）—— 落事件用这一份。
 
     为什么要代入缺省（而不是落原始值）：`agent_run_start.opening_facts` 的读者是
     "这一趟的模型到底读到了什么"。原始值里的空串在消息里会被 `prompt_facts` 换成
@@ -1345,8 +1349,13 @@ def opening_facts(facts: Mapping[str, Any]) -> dict[str, Any]:
 
     代入是幂等的：把这些值再喂回 `_opening_transcript`（续跑重建走那条路）
     得到同一句话，所以"重建 == 当时那一份"不受这一层影响。
+
+    `selfheal` 这一格对缺格宽容（缺省当"没有需要清扫的"）：它是 2026-12-13 才加的，
+    老夹具 / 老调用方还没有这一格；其余格仍然严格点名（缺一格就是循环忘了算）。
     """
-    defaulted = AP.prompt_facts(**{k: facts[k] for k in OPENING_FACT_KEYS})
+    defaulted = AP.prompt_facts(
+        **{k: facts[k] for k in OPENING_FACT_KEYS if k != "selfheal"},
+        selfheal=str(facts.get("selfheal") or ""))
     return {k: defaulted[k] for k in OPENING_FACT_KEYS}
 
 
@@ -1354,7 +1363,8 @@ def _opening_transcript(task: str, *, inbox: str, summoned_by: str, task_id: str
                         depth: int, parent_task_id: str = "", children: str = "",
                         board: str = "", user_replies: str = "",
                         workspace_root: str = "", availability: str = "",
-                        parent_limits: str = "", v_rejections: str = "") -> str:
+                        parent_limits: str = "", v_rejections: str = "",
+                        selfheal: str = "") -> str:
     """一趟循环开头的简报（任务 / 父与子 / 用户回答 / 处境 / 派活上限）。
 
     ## 为什么这里没有「收件箱」与「板」两格
@@ -1393,11 +1403,13 @@ def _opening_transcript(task: str, *, inbox: str, summoned_by: str, task_id: str
                                children=children, board=board, inbox=inbox,
                                user_replies=user_replies, workspace_root=workspace_root,
                                availability=availability, parent_limits=parent_limits,
-                               v_rejections=v_rejections)
+                               v_rejections=v_rejections, selfheal=selfheal)
     # `inbox` / `board` 仍然过一遍 `prompt_facts`（缺省句的代入口只有那一处），
     # 但这里刻意不把 `defaulted['inbox']` / `defaulted['board']` 念出来：它们是流水，
     # 归属 `_deliver_mailbox`（见 docstring 的第一节）。
     return (f"你的任务：{defaulted['task']}\n\n"
+            # 启动自愈清扫的读数：这一趟起跑前清了什么、什么判不了。
+            f"本次启动自愈清扫（清了什么）：{defaulted['selfheal']}\n\n"
             # V 的判决必须递到 F（让 F 去修）：这一栏是
             # "V 已经判过、判的是有毛病"的逐条读数（数据源只有 V 的台账）。
             f"我名下被 V 判「有毛病」的证明（逐条读 V 的台账）："
@@ -13266,6 +13278,9 @@ class AgentLoop:
                      # 2026-10-22（业主 B-3）：我名下被 V 判「有毛病」的证明明细
                      # （读侧那一格；递送那一条走 `deliver_v_verdicts` 的板项）。
                      v_rejections=v_text,
+                     # 2026-12-13（启动自愈清扫）：这一趟起跑前清了什么（只念在开场
+                     # 那条 user 消息里；它按"这一趟启动"变，不是 system 的前缀）。
+                     selfheal=str(getattr(self, "selfheal_text", "") or ""),
                      budget_left=self._budget_text(), inbox=inbox,
                      workspace_root=self.workspace_root, availability=availability,
                      notebook=notebook, user_replies=replies,
@@ -13289,10 +13304,11 @@ class AgentLoop:
         # `parent_task_id` / `summoned_by` / `children` / `board` / `inbox` / `user_replies` /
         # `workspace_root` 是这一趟的事实 —— 前者让"同一趟第 2 步"命中不了、后者让"另一趟第一步"命中不了
         # （实测：两份不同的活从第 95 个字符起就不同），而上游前缀缓存要求前缀逐字节相同。现在这些值走
-        # user 消息（每步会变的两格在 `_prompt` 尾部现读，其余十三格在 `_opening_transcript` 里），system 只留
+        # user 消息（每步会变的两格在 `_prompt` 尾部现读，其余十四格在 `_opening_transcript` 里），system 只留
         # 静态指路语（`promptstability.SYSTEM_PLACEHOLDERS`）；`moved`（判为"会变"的键）落进
         # `agent_run_start` ⇒"哪些事实被挪出了 system"在盘上可复核，不用读这段代码。
-        system_facts, moved_facts = PSTAB.split_facts(facts)
+        system_facts, moved_facts = PSTAB.split_facts(
+            {k: v for k, v in facts.items() if k != "selfheal"})
         # `prompt_audit` 用同一份 system 事实：它的 `prompt_sha256` 从此等于
         # 真正发出去的那版 system 的哈希（改前它等于"开局带实时预算那一版"）。
         run.prompt_audit = AP.prompt_audit(self.role, registry=self.registry, **system_facts)
@@ -20092,7 +20108,8 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
              from_env: bool = True, user_timeout_sec: float | None = None,
              ask_policy: str | None = None, resume: bool = False,
              stop_file: str = "", secretary: Any = None,
-             monitoring_of: str = "", reconnect: Any = None) -> LoopRun:
+             monitoring_of: str = "", reconnect: Any = None,
+             selfheal: bool = False) -> LoopRun:
     """跑一个角色的一次循环（真机或替身都走这一条）。
 
     `session_root` 不给时取 `store.root`：会话记录的落点就该是项目根，两处分开写迟早会出现"审计记录落在别处"
@@ -20112,6 +20129,9 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
 
     `reconnect`（连接类失败的等待闸，`reconnect.BackoffGate`）：`None` = 按设置梯子
     现造一只；`False` = 显式摘掉（改前行为）；给了对象 = 用它（判据注入小秒数的闸）。
+
+    `selfheal=True`：只对 M 顶趟生效 —— 在顶趟认下之后、第一拍之前跑一遍启动自愈
+    清扫（`selfheal.sweep`），把"清了什么"写进这一趟的开场事实。子代理不跑。
     """
     root = Path(session_root) if session_root is not None else Path(str(getattr(store, "root", "")))
     if not str(root):
@@ -20221,6 +20241,31 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
             log = getattr(conductor, "_log", None)
             if callable(log):
                 log(f"顶趟开行失败（这一趟的账会读不出归属）：{type(exc).__name__}: {exc}")
+    # ---- 启动自愈清扫（2026-12-13）：只对 M 顶趟跑，且必须在顶趟认下之后 ----------
+    #
+    # 为什么在顶趟认下之后：工作区只有一个 M，`claim_top_level_run` 会把那一行翻成
+    # running；S1 找"最近的存活祖先"时，M 那一行才真的是活的。子代理这一趟不跑：
+    # 它拿到的台账号是子行，扫出来的活项会被转交给它自己。
+    selfheal_text = ""
+    if selfheal and str(role) == S.CONDUCTOR_ROLE and str(top_tid or "") and conductor is not None:
+        try:
+            from . import selfheal as _SH
+
+            _got = _SH.sweep(root, store=store, conductor=conductor, apply=True,
+                             current_task_id=str(top_tid))
+            selfheal_text = str(_got.get("summary") or "")
+            loop.selfheal_text = selfheal_text
+            if not _got.get("checked") or _got.get("problems"):
+                SS.append(root, {
+                    "kind": "agent_note", "role": role,
+                    "note": ("启动自愈清扫有一类没查成/有写后问题（这一趟照跑）："
+                             + "；".join(str(x) for x in (_got.get("problems") or []))),
+                }, sid=sid)
+        except Exception as exc:  # noqa: BLE001 —— 自愈失败不许带走这一趟
+            SS.append(root, {"kind": "agent_note", "role": role,
+                             "note": (f"启动自愈清扫没跑成（{type(exc).__name__}: {exc}）"
+                                      "——这一趟照跑，但盘上的存量病态这一趟没清")},
+                      sid=sid)
     # ---- 用户指定单条执行的角色：自己给自己开名册行 + 读写面（业主 B-5）
     #
     # 为什么落在这里：B-5 之后 L 没有入边（没有任何角色能派它），于是"父的秘书
