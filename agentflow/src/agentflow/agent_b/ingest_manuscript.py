@@ -270,11 +270,17 @@ class _IngestManuscript:
             return {"checked": False, "count": 0,
                     "why": "这一笔没有收编占用的实例码 ⇒ 没有可释放的（不是没释放）"}
         try:
+            # 收编占用是"事件"：这一笔覆盖了上一笔时把上一笔带回来；写之前
+            # 本来没有这一条 ⇒ 摘掉（"claims 无新增行"），而不是留一个墓碑。
+            prev = dict(holder.get("previous") or {})
             got = _MID.release_claims_for(
                 getattr(self.store, "root", ""), instance_code=code,
                 task_id=str(holder.get("task_id") or ""), role="B",
                 store=self.store, include_intake=True,
-                by="ingest_refusal", reason=str(why or "受控拒：这一笔没有写库"))
+                by="ingest_refusal", reason=str(why or "受控拒：这一笔没有写库"),
+                only_purpose=_MID.INTAKE_PURPOSE,
+                restore=({f"{_MID.INTAKE_PURPOSE}:{rel}": prev} if prev else None),
+                drop=(None if prev else [f"{_MID.INTAKE_PURPOSE}:{rel}"]))
         except Exception as exc:  # noqa: BLE001 —— 释放失败带读数，不改拒信
             got = {"checked": False, "count": 0,
                    "why": f"{type(exc).__name__}: {exc}"}

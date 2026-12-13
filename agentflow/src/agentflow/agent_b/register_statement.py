@@ -1480,7 +1480,7 @@ class _LandingRollback:
 
     ## 为什么不是"拒了再删"
 
-    删除只对"新文件"成立；真机 `b-proof-000043` 是**就地重写**（旧稿还在，
+    删除只对"新文件"成立；真机 `b-proof-000043` 是就地重写（旧稿还在，
     旧签还盖着它）—— 只删会把一份本来存在的稿弄丢。所以必须逐字节恢复 +
     恢复 mtime，让"被拒之后盘上没变"成为可复算的事实（mtime 不变才算真的没动）。
 
@@ -1590,7 +1590,9 @@ class _LandingRollback:
                     by=f"rollback:{self.role}", reason=str(reason or self.why),
                     restore=({self.rel: self.claim_before} if self.claim_before else None),
                     # 写之前没有这一条 ⇒ 摘掉（"claims 无新增行"）；有 ⇒ 原样写回。
-                    drop=(None if self.claim_before else [self.rel]))
+                    drop=(None if self.claim_before else [self.rel]),
+                    # 回滚只碰这一份稿的占用，不顺手释放同一实例的别的稿。
+                    only_rels=[self.rel])
                 out["claim_restored"] = bool(got.get("checked"))
                 if not got.get("checked"):
                     problems.append(f"写权占用没恢复：{got.get('why') or '没给原因'}")
