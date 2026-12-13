@@ -896,6 +896,20 @@ CODE_TABLE: tuple[tuple[str, str, str], ...] = (
     ("proof_review_without_evidence", "tool_refused_controlled",
      "src/agentflow/v_vocab.py::CODE_WRITE"
      "（写入期闸：声称 `proof_review` 却没有证据 ⇒ 当场拒收）"),
+    # 2026-12-13（责任链）：认领 / 转交的四类受控拒。码名说清是哪一类；出处指写口
+    # 的产出符号（不是注释），拒信正文必须四件事齐（码 / 为什么 / 下一步 / 一字节不写）。
+    ("adopt_family_forbidden", "tool_refused_controlled",
+     "src/agentflow/manuscriptresponsibility.py::adopt_claim"
+     "（跨族认领：B 只能接 b-proof，F 只能接 f-proof，E 接 e-proof / e-num）"),
+    ("adopt_held_by_live_owner", "tool_refused_controlled",
+     "src/agentflow/manuscriptresponsibility.py::adopt_claim"
+     "（占用人还活着：点名实例出生号 / 名册名 / 状态，不许抢）"),
+    ("adopt_manuscript_not_real", "tool_refused_controlled",
+     "src/agentflow/manuscriptresponsibility.py::adopt_claim"
+     "（路径不存在 / 正文读不出 / 号不合法 / 非规范名 ⇒ 不是一份真实存在的稿）"),
+    ("handover_no_same_family_peer", "tool_refused_controlled",
+     "src/agentflow/manuscripthandover.py::hand_over_claims_for"
+     "（收工转交找不到同族活实例 ⇒ 标 orphaned 并开义务，不跨族塞）"),
     # ---- 2026-11-20（GUARDFIX）：框架内部错误那一档。
     #
     # 为什么它必须进这张码表（业主口径「门和读数都要看得见」）：真机

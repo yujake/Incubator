@@ -49,23 +49,22 @@ from . import depsection as _DS
 from . import manuscriptfamily as _MFAM
 from . import manuscriptfreeze as _FZ
 from . import manuscriptids as _MID
+from . import manuscriptproducers as _MP
 from .manuscriptwrite import _atomic_write
 
 #: 角色 ⇒ 它自己那一族（手稿写口的角色面；不在这张表里的角色不产出手稿）。
-#: `E` 有两族（穷举证明 / 普通数值），`B` 只有 `b-proof`，`F` 只有 `f-proof`。
+#:
+#: 2026-12-13（责任链）起不再是第二张表：真身是
+#: `manuscriptproducers.ROLE_FAMILIES`（全角色），这里只取本模块负责的 B / E / F
+#: 三行。`E` 有两族（穷举证明 / 普通数值），`B` 只有 `b-proof`，`F` 只有 `f-proof`。
 ROLE_FAMILIES: Mapping[str, tuple[str, ...]] = MappingProxyType({
-    "F": ("f-proof",),
-    "E": ("e-proof", "e-num"),
-    "B": ("b-proof",),
+    role: tuple(_MP.ROLE_FAMILIES[role]) for role in ("F", "E", "B")
 })
 
 #: 族 ⇒ 渲染稿头时署的角色名（与 `manuscriptform.render_proof_manuscript` 同一取舍：
-#: 稿头那句「X 的证明手稿」写的是产出侧角色）。
+#: 稿头那句「X 的证明手稿」写的是产出侧角色）。由上面那张表反向派生，不另写一份。
 _ROLE_OF_FAMILY: Mapping[str, str] = MappingProxyType({
-    "f-proof": "F",
-    "b-proof": "B",
-    "e-proof": "E",
-    "e-num": "E",
+    family: role for role, families in ROLE_FAMILIES.items() for family in families
 })
 
 #: 骨架的节序（`## 命题` 之后的分节）：`e-num` 没有 `## 证明`，它写 `## 数值结果`。

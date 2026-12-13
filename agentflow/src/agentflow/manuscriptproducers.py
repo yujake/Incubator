@@ -11,17 +11,45 @@ from typing import Any, Mapping
 
 from . import manuscriptfamily as _MFAM
 
-#: 稿族 ⇒ 产出方角色（唯一一张映射表；事实来源仍是路径族，不是调用方自报）。
-PRODUCER_OF_FAMILY: dict[str, str] = {
-    "f-proof": "F",
-    "b-proof": "B",
-    "e-proof": "E",
-    "e-num": "E",
-    # 2026-11-27（MSOWN）：A 的汇报稿与 C 的分析稿各有产出角色（保留表的族名矩阵要用它们）。
-    "a-report": "A",
-    "c-analysis": "C",
-    "d-research": "D",
+#: 角色 ⇒ 它能产出 / 承接的手稿族（单一来源；下面的 `PRODUCER_OF_FAMILY` 由它反向派生）。
+#:
+#: 2026-12-13（业主：「B 只能增加 B 稿进责任面，F 只能追加 F 稿进责任面等等，不能乱掉」）：
+#: 认领与转交都在写口里核这张表，越族一律受控拒 —— 不靠调用方自觉，也不靠工具包装层。
+#:
+#: 为什么每行是元组：E 有两族（`e-proof` 证明稿与 `e-num` 普通数值稿）；其余角色各一族。
+#: `G` 写的是论文稿（`manuscripts/G/`），它不是手稿族（`FAMILY_ORDER` 里没有 `g-proof`）
+#: ⇒ 空元组，不是「漏了一族」。`H` / `L` / `M` / `V` 不产出任何手稿族 ⇒ 同样空元组。
+ROLE_FAMILIES: dict[str, tuple[str, ...]] = {
+    "A": ("a-report",),
+    "B": ("b-proof",),
+    "C": ("c-analysis",),
+    "D": ("d-research",),
+    "E": ("e-proof", "e-num"),
+    "F": ("f-proof",),
+    "G": (),
+    "H": (),
+    "L": (),
+    "M": (),
+    "V": (),
 }
+
+#: 稿族 ⇒ 产出方角色（由 :data:`ROLE_FAMILIES` 反向派生，不另写第二份名单）。
+#:
+#: 为什么反向派生而不是各写一份：族与角色的对应一旦分成两张表，改一张、忘另一张时
+#: 「谁能接哪一族」会与「谁是产出方」各说各话，而判据只守其中一处 —— 本轮把认领写口
+#: 接在 `ROLE_FAMILIES` 上，这里就只许是它的投影。
+PRODUCER_OF_FAMILY: dict[str, str] = {
+    family: role for role, families in ROLE_FAMILIES.items() for family in families
+}
+
+assert set(PRODUCER_OF_FAMILY) == set(_MFAM.FAMILY_ORDER), (
+    f"ROLE_FAMILIES 覆盖的族 {sorted(PRODUCER_OF_FAMILY)} 与 "
+    f"manuscriptfamily.FAMILY_ORDER {sorted(_MFAM.FAMILY_ORDER)} 不一致 —— "
+    "新增一族必须显式登记它的产出角色（认领 / 转交的族闸读的就是这张表）"
+)
+assert len(PRODUCER_OF_FAMILY) == sum(len(x) for x in ROLE_FAMILIES.values()), (
+    "ROLE_FAMILIES 里同一族出现了两次 —— 一个族只能有一个产出角色，否则认领族闸有两个口径"
+)
 
 UNKNOWN = "unknown"
 

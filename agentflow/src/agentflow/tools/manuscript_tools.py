@@ -141,6 +141,65 @@ def manuscripts_submission_reading(store, manuscript: str = "",
     return ok(got, **got)
 
 
+@tool(
+    "manuscripts.adopt_claim",
+    "接手一份原主已经不干了的证明稿；只在任务确实要你继续、完善或收录它时才用",
+    {"type": "object",
+     "properties": {
+         "manuscript": {"type": "string",
+                        "description": "工作区相对路径，只收 `manuscripts/<角色>/` 下规范名"},
+         "why": {"type": "string",
+                 "description": "一句话说明为什么由你接手（落进登记与审计）"},
+         "evidence": {"type": "string",
+                      "description": "可选：接手依据（例如父的派活文字 / 原主收工的时刻）"},
+     },
+     "required": ["manuscript", "why"], "additionalProperties": False},
+    side_effect="write_local",
+    roles=("B", "E", "F"),
+    scenario="父把它派给你、或你要收的正是这一份；先看诊断读数里的归属与家族",
+    example="原主已收工、父派我收录这一份；族不对或原主还活着会被拒，按拒信下一步做",
+    example_code='manuscripts.adopt_claim(manuscript="manuscripts/B/b-proof-000043.md", '
+                 'why="原主已收工，父派我收录这一份")',
+    returns="{'checked','ok','state','rel','family','manuscript_id','sha256','holder',"
+            "'adopted_from','chain','audit','audit_problem','refused','why'}",
+)
+def manuscripts_adopt_claim(store, manuscript: str, why: str = "",
+                            evidence: str = "") -> ToolResult:
+    """工具体：接手一份没有活主、且与调用者同族的证明稿。
+
+    身份从调用上下文现读（`rowscope.caller` + `identity.resolve_identity`）：工具层
+    拿不到 per-call 身份这件事在这里不是障碍 —— 读的是同一个挂点，与 `attack.step`
+    那条工具路径同源。写口本体是 `manuscriptids.adopt_claim`，族界 / 活主 / 真实存在
+    三条判据都在那边，本层只做身份归一与拒信转形。
+    """
+    root = getattr(store, "root", None)
+    if root is None:
+        raise ToolError("manuscripts.adopt_claim 需要一个带 root 的 store")
+    from .. import identity as _IDENT
+    from .. import manuscriptids as _MID
+    from .. import rowscope as _RS
+
+    who = _RS.caller(store)
+    ident = _IDENT.resolve_identity(store, who.get("role") or "",
+                                    task_id=who.get("task_id") or None,
+                                    instance=who.get("instance") or None)
+    got = _MID.adopt_claim(
+        root, manuscript,
+        owner=str(ident.get("actor") or who.get("role") or ""),
+        task_id=str(ident.get("task_id") or who.get("task_id") or ""),
+        role=str(who.get("role") or ident.get("role") or ""),
+        why=str(why or ""), evidence=str(evidence or ""),
+        instance_code=str(ident.get("instance_code") or who.get("code") or ""),
+        instance=str(ident.get("instance") or who.get("instance") or ""),
+        store=store, identity=ident)
+    if got.get("ok"):
+        return ok(got, **got)
+    return fail(str(got.get("why") or "这一笔认领没有落成"),
+                kind=str(got.get("refused") or "adopt_refused"),
+                refused=str(got.get("refused") or ""),
+                rel=str(got.get("rel") or manuscript))
+
+
 #: 装配清单（与 `attack_tools` 同一形态）：`(工具体函数, 需要从装配期注入的名字)`。
 #:
 #: 「只有读/列两件」：写手稿走循环形状 `handoff`（它知道"我是谁"，文件名要用它），
@@ -150,6 +209,7 @@ _TOOL_FUNCTIONS: tuple[tuple[Any, tuple[str, ...]], ...] = (
     (manuscripts_read, ("store",)),
     (manuscripts_list, ("store",)),
     (manuscripts_submission_reading, ("store",)),
+    (manuscripts_adopt_claim, ("store",)),
 )
 
 # ---- 板的两件（`manuscripts.items` / `manuscripts.ack`）暂不注册（2026-10-08 晚，S1b）

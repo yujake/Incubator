@@ -49,6 +49,12 @@ EXPECTED: tuple[tuple[str, str, str], ...] = (
     ("dependency_section_unreadable", "src/agentflow/depsection.py", "REFUSED_SECTION"),
     # 2026-11-20（VERSPLIT2）：`CODE_WRITE` 随词表搬进 `v_vocab.py`（`verifications.py` 成了门面）。
     ("proof_review_without_evidence", "src/agentflow/v_vocab.py", "CODE_WRITE"),
+    # 2026-12-13（责任链）：认领 / 转交的四类受控拒，产出符号是写口本身。
+    ("adopt_family_forbidden", "src/agentflow/manuscriptresponsibility.py", "adopt_claim"),
+    ("adopt_held_by_live_owner", "src/agentflow/manuscriptresponsibility.py", "adopt_claim"),
+    ("adopt_manuscript_not_real", "src/agentflow/manuscriptresponsibility.py", "adopt_claim"),
+    ("handover_no_same_family_peer", "src/agentflow/manuscripthandover.py",
+     "hand_over_claims_for"),
 )
 
 
@@ -83,7 +89,7 @@ def _string_constants(path: pathlib.Path) -> set[str]:
 
 def test_the_twelve_model_facing_codes_are_registered() -> None:
     """a：12 个码逐条在码表里，类目是新类目，出处点名的符号与 EXPECTED 逐字一致。"""
-    assert len(EXPECTED) == 13, f"清单本身的条数漂了：{len(EXPECTED)}"
+    assert len(EXPECTED) == 17, f"清单本身的条数漂了：{len(EXPECTED)}"
     bad: list[str] = []
     for code, rel, symbol in EXPECTED:
         category = ES.CODE_TO_CATEGORY.get(code)

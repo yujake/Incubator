@@ -512,6 +512,15 @@ def claim_for_write(root: Any, rel: Any, *, owner: Any = "", role: Any = "",
                      #: 这一笔覆盖了谁那一笔（`takeover` 才可能非空）。
                      "previous": {} if (not held or same_claim) else holder,
                      "at": _now_iso()}
+            if same_claim:
+                # 认领 / 转交留下的出处不许被同一实例的续写擦掉：`adopted_from` /
+                # `chain` / 稿身份三格是"这一格从哪来"的证据，续写只该更新写者格。
+                for _key in ("adopted_from", "adopt_state", "chain", "evidence"):
+                    if _key in holder and _key not in fresh:
+                        fresh[_key] = holder[_key]
+                for _key in ("sha256", "family"):
+                    if not fresh.get(_key) and holder.get(_key):
+                        fresh[_key] = holder[_key]
             claims[key] = fresh
             try:
                 _write_claims(root, claims)
@@ -776,3 +785,8 @@ def instance_numbers(root: Any, *, owner: Any = "", family: Any = FAMILY_F) -> l
 from .manuscriptclaims import (  # noqa: E402,F401
     RELEASES_REL, effective_holder, release_claims_for, write_claim_conflicts,
 )
+from .manuscriptproducers import ROLE_FAMILIES  # noqa: E402,F401
+from .manuscriptresponsibility import (  # noqa: E402,F401
+    ADOPTIONS_REL, adopt_claim, adoptable_readings,
+)
+from .manuscripthandover import hand_over_claims_for, handover_claim  # noqa: E402,F401

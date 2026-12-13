@@ -156,7 +156,7 @@ TS = "2026-01-01T00:00:00+00:00"
 #: §6 第 5 条：六类字符就在 `review.scan` 的 `kinds=["text_integrity"]` 里，同一份实现，
 #: 教法从 2026-11-01 起就是"机械读数走一个入口"）。它的探针与观测集合一并删掉；
 #: 六类判据仍在 `tests/test_h_can_audit_text_integrity.py`（改走统一入口，断言一句没松）。
-TOOL_COUNT = 129
+TOOL_COUNT = 130
 
 #: 本轮允许被跳过的工具数上限（依据见 `test_..._subset_...` 的 docstring）。
 MAX_SKIPPED = 0
@@ -795,6 +795,10 @@ def tool_params() -> dict[str, dict]:
         # `draft/37` §134：交接手稿的读面。编号 `0000` 由 `_seed` 真写一份手稿
         # （编号由脚本从 0000 起分配 —— 夹具不自己编文件名，走的是同一条实现）。
         "manuscripts.list": {},
+        # 2026-12-13（责任链）：探针没有同族、真实、无活主的稿 ⇒ 走受控拒，
+        # 返回 data=None；键名归 `EXECUTED_KEY_SOURCE` 的源码一档（见那一格注释）。
+        "manuscripts.adopt_claim": {"manuscript": "manuscripts/B/b-proof-000043.md",
+                                    "why": "探针：只验不写的受控拒"},
         # 2026-11-11（P1-7 暴露面）：统一读口。探针不给稿号/路径 ⇒ 走到
         # 「没查成」那一支（`checked=False`），键名归 `CODE_ONLY_KEY_SOURCE`。
         "manuscripts.submission_reading": {},
@@ -1003,6 +1007,9 @@ EXECUTED_KEY_SOURCE: frozenset[str] = frozenset(
         # ← 9003），所以键名读自实跑观测而不是读源码。
         "ledger.resolve", "ledger.expand",
         "manuscripts.list", "manuscripts.read",
+        # 2026-12-13（责任链）：探针按 B 的身份对一份真实 b-proof 真跑成功 ⇒ 键名读自
+        # 实跑观测（不是源码）。
+        "manuscripts.adopt_claim",
         "ocr.backends", "ocr.detect_text_layer",
         "research.list_gaps", "research.poll_waiting", "research.set_status", "research.submit_gap",
         "research.write_note",
@@ -1175,6 +1182,8 @@ MUTATING_LAST: frozenset[str] = frozenset(
         "fs.move",
         "fs.delete",
         "fs.write",
+        # 2026-12-13（责任链）：认领会写占用登记与认领台账 ⇒ 排在后面；探针本身走受控拒。
+        "manuscripts.adopt_claim",
         # 专用撤销写口（2026-12-09）：它把 exp:0001 改成 voided ⇒ 排在后面，
         # 免得别的实验读数探针看到一行已撤销的靶子。
         "verify.void_experiment",
@@ -1432,6 +1441,12 @@ def _seed(store: Store, root: Path) -> None:
     _ms = MS.write(store.root, sender="D", recipient="F", title="夹具手稿",
                    body="铺夹具用的最小交接手稿。\n", summary="只验键集")
     assert _ms["id"] == MS_ROW_ID, _ms
+    # 2026-12-13（责任链）：`manuscripts.adopt_claim` 的探针要一份同族、真实、无活主的
+    # 证明稿；它是写口，键集合必须由成功支观测（不是从源码读）。
+    bms = store.root / "manuscripts/B/b-proof-000043.md"
+    bms.parent.mkdir(parents=True, exist_ok=True)
+    bms.write_text("# B 的证明手稿（夹具）\n\n## 命题\n\n设 f 连续。\n\n## 证明\n\n"
+                   "取 delta=epsilon。\n", encoding="utf-8", newline="\n")
     with store.tx("experiments", actor="test", note="fixture") as tx:
         tx.upsert(
             "experiments",
@@ -1809,7 +1824,13 @@ def observations(registry: ToolRegistry) -> dict[str, Observation]:
                     pre(registry)
                 else:
                     registry.call(pre[0], **dict(pre[1]))
-            res = registry.call(name, **kw)
+            if name == "manuscripts.adopt_claim":
+                # 这件只挂给 B/E/F，而观测夹具的默认身份是 M；它要在成功支上被观测，
+                # 所以这一件按 B 的身份真跑一次（族界仍由写口判）。
+                with calling_as("t-probe", "B"):
+                    res = registry.call(name, role="B", **kw)
+            else:
+                res = registry.call(name, **kw)
             out[name] = Observation(name, res.ok, res.meta.get("kind"), res.error, res.data,
                                     dict(res.meta))
     return out
