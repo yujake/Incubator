@@ -1202,6 +1202,7 @@ def _repair_dispatch(args) -> int:
         "backfill": bool(getattr(args, "backfill_voided_by_task", False)),
         "dup": bool(getattr(args, "mark_duplicate", False)),
         "dangling": bool(getattr(args, "fix_dangling_question_ref", False)),
+        "carrier": bool(getattr(args, "fix_pending_carrier", False)),
     }
     labels = {
         "cells": "`--fix-proof-text` / `--fix-manuscript-id`",
@@ -1215,6 +1216,7 @@ def _repair_dispatch(args) -> int:
         "backfill": "`--backfill-voided-by-task`",
         "dup": "`--mark-duplicate`",
         "dangling": "`--fix-dangling-question-ref`",
+        "carrier": "`--fix-pending-carrier`",
     }
     chosen = [name for name, on in families.items() if on]
     if len(chosen) > 1:
@@ -1264,6 +1266,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_backfill_voided_by_task(args)
     if families["dup"]:
         return cmd_repair_mark_duplicate(args)
+    if families["carrier"]:
+        return cmd_repair_pending_carrier(args)
     if families["dangling"]:
         return cmd_repair_dangling_question_ref(args)
     if chosen == ["cells"]:
@@ -1281,7 +1285,8 @@ def _repair_dispatch(args) -> int:
               "`--fix-claimed-ledger` / `--fix-tier-not-applicable` / "
               "`--fix-inherited-signers` / `--fix-experiment-owner-codes` / "
               "`--void-experiments` / `--backfill-voided-by-task` / "
-              "`--mark-duplicate` / `--fix-dangling-question-ref` 之一连用；"
+              "`--mark-duplicate` / `--fix-dangling-question-ref` / "
+              "`--fix-pending-carrier` 之一连用；"
               "不带旗标时 `repair` 已退场"
               "（没有可重算的 `related_concepts` 落点，一个字节都不会写）。",
               file=sys.stderr)
@@ -1835,6 +1840,36 @@ def cmd_repair_mark_duplicate(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in DMR.mark_duplicate_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_pending_carrier(args) -> int:
+    """`repair --fix-pending-carrier [--apply] [--json]`：给空载体的「成立」签补上 `manuscript`。
+
+    2026-12-13（`temp/vsign-owed/REPORT.md` R1）：真机 `projects/my-research-4` 的
+    `verifications/pending/*.jsonl` 里有 59 行 `verdict=成立` 而 `manuscript` 空
+    （27 行 `manuscript_kind=proof` + 32 行缺这一格的旧行）。它们全是散文签那个不传
+    载体的写口落下的；B 的 intake 闸只收 `manuscript` 非空的行 ⇒ 那 10 条「签了没收」
+    就卡在这里。判定、快照与落盘全在 `signcarrierrepair.repair_pending_carrier`。
+
+    读写：缺省 dry-run 只读 `verifications/pending/` 与 `manuscripts/`；`--apply` 先快照
+    每个要改的文件，再只改目标行的 `manuscript` 一格，写后逐行回读（其余行逐字节不变）
+    并往 `data/repair-pending-carrier.jsonl` 追加一行账。
+    退出码：0 = 查成了（含 0 行要补）；1 = 查成了、但有判不了的行或写后问题；
+    2 = 没查成（`verifications/pending/` 不在盘上）。
+    """
+    from . import signcarrierrepair as SCR   # 惰性：只有这一条命令要它
+
+    root = _root_of(args)
+    out = SCR.repair_pending_carrier(root, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (out.get("unrepairable") or out.get("problems")):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in SCR.repair_lines(out):
         print(line)
     return code
 
@@ -6926,13 +6961,21 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把 for_question_id 指向不存在的 research_questions 行的那些格"
                          "置空（experiments / attack_plans；旧值进快照与修复账；"
                          "写入前快照；缺省 dry-run）")
+    # 2026-12-13（`temp/vsign-owed/REPORT.md` R1）：散文签那一支改前不传载体 ⇒ 盘上
+    # 59 行「成立、`manuscript` 空」。写口已补齐；这一族修存量（唯一稿才补，多份/零份
+    # 记判不了）。只改 `manuscript` 一格，写入前快照，缺省 dry-run。
+    sp.add_argument("--fix-pending-carrier", action="store_true",
+                    help="给「成立但没有载体格」的 pending 签补 manuscript（按正文 sha "
+                         "反查唯一的稿；多份/零份记 unrepairable、不猜；只改这一格；"
+                         "写入前快照；缺省 dry-run）")
     sp.add_argument("--apply", action="store_true",
                     help="与 --backfill-grades / --fix-proof-text / --fix-manuscript-id / "
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
                          "--fix-claimed-ledger / --fix-tier-not-applicable / "
                          "--fix-inherited-signers / --fix-experiment-owner-codes / "
                          "--void-experiments / --backfill-voided-by-task / "
-                         "--mark-duplicate / --fix-dangling-question-ref 之一连用："
+                         "--mark-duplicate / --fix-dangling-question-ref / "
+                         "--fix-pending-carrier 之一连用："
                          "真的写盘（一行一笔或一笔事务、幂等）")
     sp.add_argument("--dry-run", action="store_true",
                     help="不写盘（也是缺省）；与 --apply 互斥")
