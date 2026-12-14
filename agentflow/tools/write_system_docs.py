@@ -31,6 +31,21 @@ if str(ROOT / "src") not in sys.path:
 ROLE_GUIDE = ROOT / "docs" / "ROLE-GUIDE.md"
 COMPONENTS_DOC = ROOT / "docs" / "SYSTEM-COMPONENTS.md"
 
+
+def _subcommand_count() -> int:
+    """现算子命令数（与 `build_parser()` 同源）。
+
+    为什么现算而不是手写：这句是手写组件表里唯一会随 CLI 变的数字 —— 它已经漂过一次
+    （手写 29，盘上 30）。表里其它数字都由注册表现算，这一格也交给现算才不会再被漏掉。
+    """
+    from agentflow import cli
+
+    parser = cli.build_parser()
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            return len(action.choices)
+    return 0
+
 #: 生成文档里点名的判据文件形态（组件表第 6 格那一列，以及页首那种"重新生成就红"的指路）。
 TEST_REF_RE = re.compile(r"tests/test_[A-Za-z0-9_]+\.py")
 
@@ -381,7 +396,7 @@ COMPONENTS: tuple[tuple[str, str, str, str, str, str], ...] = (
     (
         "命令行入口",
         "src/agentflow/cli.py",
-        "四组入口（incubate / inspect / run / serve）加 29 个子命令的薄壳（含 2026-10-27 新增的 interject）。",
+        f"四组入口（incubate / inspect / run / serve）加 {_subcommand_count()} 个子命令的薄壳（含 2026-10-27 新增的 interject）。",
         "build_parser（热调 5 到 7 毫秒）、main（把异常翻成退出码）、_envelope_state（读数外壳的三态）；"
         "命令实现都在别的模块，CLI 只做转发与打印。",
         "读所有模块；不写领域数据",
