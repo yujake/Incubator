@@ -4640,6 +4640,15 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                                 "撤销没落库」的实验行补落成 voided，理由码与那一句「为什么」"
                                 "逐字取原文。为什么是顶层模块：工作区级修复动作，进的仍是 "
                                 "`experiments` 这一张角色表，所以它不走角色写集而是单独登记",
+    # 2026-12-14（真机 `my-research-4`）：V 已判 28 条老穷举行「有毛病」，E 的撤销
+    # 写口因老行没有身份码一律受控拒。这一步不是角色动作，是框架按 V 的判词落实降档。
+    "defectiveexhaustionrepair.py": "`repair --downgrade-defective-exhaustion` 的实现体"
+                                     "（repair_defective_exhaustion）：把 V 判「有毛病」且仍"
+                                     "活着的穷举证明行的 evidence_kind 如实降成 cross_check，"
+                                     "只改这一格 + 行上留痕（judged_by=V / 判词行 / 改后档位），"
+                                     "其余逐条进 refused / retired / already。为什么是顶层模块："
+                                     "工作区级数据修复，不是任何角色的动作；判据要能在不装配"
+                                     "工具面的情况下直接调它",
     # 2026-12-14（真机 `my-research-4`：「被唤醒」不再等于「监控回合」）：回合类型的唯一判据。
     # 为什么必须是顶层模块而不是 `tools/` 下的一件工具：它不是模型的动作，是循环在开一个
     # 回合之前问的那一句判据（`agent_loop._monitor_block` 与 `_open_item_rows` 读它），

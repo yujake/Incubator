@@ -1200,6 +1200,7 @@ def _repair_dispatch(args) -> int:
         "signers": bool(getattr(args, "fix_inherited_signers", False)),
         "grades": bool(getattr(args, "backfill_grades", False)),
         "owners": bool(getattr(args, "fix_experiment_owner_codes", False)),
+        "downgrade": bool(getattr(args, "downgrade_defective_exhaustion", False)),
         "voidexp": bool(getattr(args, "void_experiments", False)),
         "backfill": bool(getattr(args, "backfill_voided_by_task", False)),
         "dup": bool(getattr(args, "mark_duplicate", False)),
@@ -1215,6 +1216,7 @@ def _repair_dispatch(args) -> int:
         "signers": "`--fix-inherited-signers`",
         "grades": "`--backfill-grades`",
         "owners": "`--fix-experiment-owner-codes`",
+        "downgrade": "`--downgrade-defective-exhaustion`",
         "voidexp": "`--void-experiments`",
         "backfill": "`--backfill-voided-by-task`",
         "dup": "`--mark-duplicate`",
@@ -1266,6 +1268,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_inherited_signers(args)
     if families["owners"]:
         return cmd_repair_experiment_owner_codes(args)
+    if families["downgrade"]:
+        return cmd_repair_downgrade_defective_exhaustion(args)
     if families["voidexp"]:
         return cmd_repair_void_experiments(args)
     if families["backfill"]:
@@ -1290,6 +1294,7 @@ def _repair_dispatch(args) -> int:
               "`--fix-program-names` / `--fix-void-sha` / `--fix-proof-history` / "
               "`--fix-claimed-ledger` / `--fix-tier-not-applicable` / "
               "`--fix-inherited-signers` / `--fix-experiment-owner-codes` / "
+              "`--downgrade-defective-exhaustion` / "
               "`--void-experiments` / `--backfill-voided-by-task` / "
               "`--mark-duplicate` / `--fix-dangling-question-ref` / "
               "`--fix-pending-carrier` / `--selfheal` 之一连用；"
@@ -1602,6 +1607,40 @@ def cmd_repair_experiment_owner_codes(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in ROC.repair_owner_code_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_downgrade_defective_exhaustion(args) -> int:
+    """`repair --downgrade-defective-exhaustion [--apply] [--json]`：按 V 判词降档（缺省干跑）。
+
+    2026-12-14：真机 `projects/my-research-4` 的 28 条老穷举行，V 已逐条判「有毛病」，
+    但 E 的 `verify.void_experiment` 因老行没有 `owner_instance_code` 一律受控拒
+    （`row_owner_unknown`）。判据（行级归属）不放宽；这一步由框架按 V 的判词把
+    `evidence_kind` 如实降成 cross_check，判定与落盘全在
+    `defectiveexhaustionrepair.repair_defective_exhaustion`：只碰 V 判「有毛病」且
+    仍活着的穷举证明行，其余逐条进 `refused` / `retired` / `already`；缺省 dry-run，
+    `--apply` 先快照整份 `data/experiments.json`，一个事务改完，写后逐行回读并记账。
+
+    退出码：0 = 查成了，且没有待降档的行（apply 已落盘 / 本来就没有）；
+    1 = 查成了，但有待降档的行（dry-run）或有回读问题；2 = 没查成（表读不出来 /
+    用法错）。
+    """
+    from . import defectiveexhaustionrepair as DER   # 惰性：只有这条命令要它的判词口径
+
+    root = _root_of(args)
+    st = make_store(root)
+    apply = bool(getattr(args, "apply", False))
+    out = DER.repair_defective_exhaustion(root, st, apply=apply)
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (
+            (out.get("problems") or out.get("unmoved") or out.get("unexpected"))
+            or (not apply and out.get("changes"))):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in DER.repair_defective_exhaustion_lines(out):
         print(line)
     return code
 
@@ -7032,6 +7071,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把 experiments 行上写成台账号的 owner_instance_code 改回"
                          "名册项出生号（由 tasks + 名册现推；推不出来记判不了、不动；"
                          "写入前快照；缺省 dry-run）")
+    # 2026-12-14（真机 my-research-4）：V 已判 28 条老穷举行「有毛病」，但 E 的撤销
+    # 写口因老行没有身份码一律受控拒。判据不放宽；这一步由框架按 V 的判词落实降档。
+    sp.add_argument("--downgrade-defective-exhaustion", action="store_true",
+                    help="把 V 判「有毛病」且仍活着的穷举证明行的 evidence_kind 如实降成 "
+                         "cross_check（只改这一格 + 行上留痕；V 签成立 / 没审过 / 已作废的"
+                         "不动；写入前快照；缺省 dry-run）")
     # 2026-12-12（`temp/inherit4probe/REPORT.md` §4 ①②）：继承进来的工作区里两组
     # 「撤销没落库」与「撤销留痕缺一格」的存量。前者按源会话里的原话补落，
     # 后者只补 voided_by_task 一格（唯一命中才写）。
@@ -7080,6 +7125,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
                          "--fix-claimed-ledger / --fix-tier-not-applicable / "
                          "--fix-inherited-signers / --fix-experiment-owner-codes / "
+                         "--downgrade-defective-exhaustion / "
                          "--void-experiments / --backfill-voided-by-task / "
                          "--mark-duplicate / --fix-dangling-question-ref / "
                          "--fix-pending-carrier / --selfheal 之一连用："

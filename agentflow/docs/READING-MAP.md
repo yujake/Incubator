@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **511 个 `.py`、404,762 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,758 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **512 个 `.py`、405,220 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,758 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1555,6 +1555,17 @@
 |---|---:|---|---|
 | `workdemand.py` | 179 | 回合类型的唯一判据：`incoming_item_evidence` 给「这条投递要不要它干活」的证据串（`expects=work` / `kind=message` / `input_key=relay@`，纯通报回空串），`fresh_work_demand` 按 `FRESH_STEP_WINDOW` 只看最近几拍投到板上的项，`monitor_turn_verdict` 折成 `woke` / `monitor` / `checked` 三态读数（空表不等于没查成） | 第 5 层 · 循环面（`agent_loop._monitor_block` 与 `_open_item_rows` 读它；判据 `tests/test_wake_demands_work_is_an_execution_turn.py`） |
 
+### §1.21 2026-12-14 新落的模块：V 判「有毛病」的穷举证明降档
+
+> 2026-12-14 真机 `my-research-4`（只读复核）：28 条仍活着的老穷举行，V 已逐条判
+> 「有毛病」，但 `verify.void_experiment` 因老行没有 `owner_instance_code`（或实例码
+> 不是这一支的）0/28 受控拒。判据（行级归属）不放宽；这一步由框架按 V 的判词把
+> `evidence_kind` 如实降成 cross_check。行数现算（与 §3 同形）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `defectiveexhaustionrepair.py` | 412 | `repair --downgrade-defective-exhaustion` 的实现体（缺省 dry-run）：按 `numericproof.exhaustion_backing` 逐条问 V 的台账，只把 V 判「有毛病」且仍活着的穷举证明行降成 `cross_check`，每行在 `observations.evidence_downgrade` 留痕（谁判的 / 哪一行判词 / 改前改后档位）；没有「有毛病」判词的进 `refused`、已作废的进 `retired`、已降过的进 `already`；写前快照、写后逐行回读、账追加一行 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；与 `voidexperimentsrepair.py` / `signcarrierrepair.py` 同族） |
+
 ---
 
 ## §2 想改什么 ⇒ 读哪几个文件（3 跳以内）
@@ -1609,7 +1620,7 @@
 | `schema.py` | 5066 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
 | `runflow.py` | 1740 | 一次 `run` 的全流程（取材料 → 跑模型 → 落六件产物） | 主路径把每个阶段的失败分支都写全了；`run_topic` 已按 `T-7` 拆成 6 个 `_phase_*`（最长 228 行）+ 130 行编排层。批 R113：单价改成按**这一趟自己的时间戳**取（`price_of(cfg, at=stamp)`），不再读结账时的墙钟 |
 | `evidence.py` | 1909 | 检索 + 逐字回验 + 来源登记 | 三档回验级别各一套路径 |
-| `cli.py` | 7986 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
+| `cli.py` | 8032 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
 | `claimanatomy.py` | 1885 | 断言解剖学（每条断言的可判定性）；批 R71 加了第 5 族的第二个码 `uncontrolled_disclaimer`（自造免责声明不再过关，见 `draft/116`） | 判据多且互相独立 |
 | `agent_b/core.py` | 1540 | B 的 10 个动作（**拆包**：一个动作一个文件；`agent_b/core.py` 是其余成员（含 core 自身共 1525 行）；`agent_b/_support.py` 是模块级 helper 与常量，273 行）：入库 / 重抽取 / 结构重复裁决 / 登记命题 / 显式落稿 / 按位置与格收录 | 回验是"每条关系都要过"，代码密度高 |
 | `verify.py` | 2577 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数；2026-12-02 把「使用点在不在册」那段抽成 `_check_dependency_use_points`，`_check_5` 回到 200 行内） | 40 多条不变量平铺（禁改区，见 T-5） |

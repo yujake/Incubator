@@ -243,6 +243,11 @@ NOT_ROLE_CHANNELS: dict[str, str] = {
     "voidexperimentsrepair.py": "`repair --void-experiments` 的整笔回写（按会话原话补落 `voided`）："
                                 "修复命令不是任何角色的动作，不进角色写集；调用者身份取行上的 "
                                 "`owner_instance_code`，权限面仍由那一格判",
+    "defectiveexhaustionrepair.py": "`repair --downgrade-defective-exhaustion` 的整笔回写"
+                                     "（只改 V 判「有毛病」的穷举证明行的 `evidence_kind` 与行上"
+                                     "留痕）：修复命令不是任何角色的动作，不进角色写集；判据是 "
+                                     "V 的台账判词（`numericproof.exhaustion_backing`），"
+                                     "不是角色写权限",
 }
 
 #: 实际写、但登记为不进写集的 (角色, 表) -> 理由。
