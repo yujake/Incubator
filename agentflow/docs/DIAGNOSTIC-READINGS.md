@@ -19,10 +19,10 @@
 | `readings.proposition_form` | `closing.py:13072` | B / M | 怀疑命题表述不合法却被放过时 | B 的登记闸 `proposition_form_refused` 才是门；这一格是全台账的覆盖面快照 |
 | `readings.sign_without_statement` | `closing.py:13065` | V / B / M | 签了但台账没有对应行时 | 与 `v_sign_obligations` 的 blocker 重叠；后者才是门 |
 | `readings.statements_abandoned` | `closing.py:13053` | M | 收工前看「放弃了几条、按什么类」 | 放弃是合法动作；拦它会逼模型把没证的写成证了 |
-| `readings.statement_grade` | `closing.py:13030` | B / V | 分级覆盖异常时 | 分级门在 `depsection`，这一格只是覆盖统计 |
+| `readings.statement_grade` | `closing.py::_check_sign_then_fault` | B / V | 分级覆盖异常时 | 分级门在 `depsection`，这一格只是覆盖统计 |
 | `readings.suspected_splits` | `closing.py:13180` | M | 怀疑一条定理被拆成多条时 | 拆分可能是合法写法；只报不拦（与 `D-54 ③` 同档） |
 | `readings.verification_ledger` | `closing.py:13363` | V / M | 验证台账与 `statements` 对不上时 | 对账的硬判据在 `verify_all`；这一格是收工时的快照 |
-| `readings.verdict_escalation` | `closing.py:12971` | M | M 说「干不了/没做完」却没上行时 | 上行缺口是提醒，不是交付真假；M 的判断仍归 M |
+| `readings.verdict_escalation` | `closing.py::_check_run_evidence` | M | M 说「干不了/没做完」却没上行时 | 上行缺口是提醒，不是交付真假；M 的判断仍归 M |
 | `readings.acceptance_numbers` | `closing.py::acceptance_numbers_reading` | G / M | 交付前核对验收表上的数字与盘上是否一致 | 改写入口是 `refresh_acceptance_numbers`；门只报不改 |
 | `reviewaccept.readings.statements_missing_fields` | `reviewaccept.py:267` | H / M | 内容级验收有缺口时 | 同一份清单已驱动 `review_acceptance` 的 fail；键只是明细 |
 | `readings.dep_classes` | `depsection.py:2666` | B | 依赖里出现概念/定义、想确认分类时 | 分类门在 `depsection` 的 `DEP_CLASSES_NOT_PROPOSITION`；键只是回执 |

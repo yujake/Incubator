@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-09 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **510 个 `.py`、403,399 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,595 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **510 个 `.py`、404,372 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,662 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1208,7 +1208,7 @@
 | `secretary_concept.py` | 646 | 秘书的概念行：一个概念一行（U24） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_decl.py` | 144 | 秘书的共享声明面：命题 / 档位 / 证明 / 概念几个轴共用的键与形状 | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_deps.py` | 792 | 秘书的依赖面：不少一环（U23） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_evidence.py` | 798 | 秘书的证据升档与正文签闸（U22 证据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_evidence.py` | 799 | 秘书的证据升档与正文签闸（U22 证据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_handoff.py` | 730 | 秘书的交接稿与稿通道（U11） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_identity.py` | 683 | 秘书的命题同一性判定：判不了不许新建 / 合并（U21 前半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_identity_side.py` | 500 | 秘书的挑词、形态闸与修稿同一性（U21 后半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
@@ -1503,7 +1503,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `manuscriptclaims.py` | 304 | 写权占用的释放（D2）：`release_claims_for` 与 `claim_for_write` 同一把锁、同一份 `runs/` 下的占用登记（条目留墓碑 `released_at/by/why/task_id` + 释放审计台账），`effective_holder` 把墓碑读成 `mine` / `free`，另给 `write_claim_conflicts`；从 `manuscriptids` 原样再导出，拆出只为 `gt800` 基线不抬 | 第 2 层 · 声明面（与 `manuscriptids.py` 同一份占用登记文件的两件事；判据 `tests/test_f_manuscript_ids_are_its_own_source.py`） |
-| `signcarrierrepair.py` | 379 | `repair --fix-pending-carrier` 的实现体（缺省 dry-run）：给 `verdict=成立` 而 `manuscript` 空的 pending 行按记录载体 / 唯一稿回填、只补这一格；多稿且记录不一致 / 零稿 / 无 sha 进 `unrepairable`，写前快照、写后逐行回读并落修复账 | 第 1 层 · 数据面（工作区级存量修复动作，不是模型的动作；V 没有 pending 写面，只能由运维面补 —— 与 `danglingquestionrepair.py` 那一批同族） |
+| `signcarrierrepair.py` | 662 | `repair --fix-pending-carrier` 的实现体（缺省 dry-run）：给 `verdict=成立` 而 `manuscript` 空的 pending 行按记录载体 / 唯一稿回填、只补这一格；多稿且记录不一致 / 零稿 / 无 sha 进 `unrepairable`，写前快照、写后逐行回读并落修复账 | 第 1 层 · 数据面（工作区级存量修复动作，不是模型的动作；V 没有 pending 写面，只能由运维面补 —— 与 `danglingquestionrepair.py` 那一批同族） |
 
 ### §1.17 2026-12-13 第二波治本新落的两个模块（新模块在这里有位置）
 
@@ -1526,7 +1526,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `selfheal.py` | 696 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
+| `selfheal.py` | 718 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
 
 ### §1.19 2026-12-13 责任链新落的两个模块（收工转交 / 活实例认领）
 
@@ -1593,10 +1593,10 @@
 | `agent_skills.py` | 4877 | 各智能体的 skills（2026-11-22 业主裁定「skills 应该在系统内而非在工作区」）：**50 条**操作手册的**目录 + 正文**（一处定义）、`SURVEY`（38 个来源 skill 的调研记录）、`validate()`（动作可达 + 工具在**本角色**的面上 + **正文里点名**的动作/工具也算 + **落点必须在登记过的根下** + slug 可当文件名，配一张具名的"指到别人"豁免表）与导出用的 `materialize()`（2026-10-15：A/C/B/D 各补手册 + A 一条讲引文图，38 → 40；同日再加 `shared/取数-编号一律从台账读`，40 → 41 条 shared→**44 条**；2026-10-16：第 10 趟 T5 真机读数驱动 D 的攻坚口径更正；2026-10-30：F 的两份手册从三态收成两态；2026-11-21 SKILLFIX：删 `B/重抽取`（场景不存在）、并 `V/假设轴` 进 `V/复核` ⇒ 52 → **50 条**，四处语义错与三条零读取的触发点同笔改；2026-11-21 FINALIZE p315：PA6 的规矩 7 两处技能正文压缩 —— `产出-只产意见-签分两档` §一 340 → 221 字、`找文献-换招法而不是换说法` 1270 → 204 字 ⇒ 4,859 → **4,828** 行，条数仍 50；2026-11-22 PROMPTFIX：正文改由 `index_block` 随提示词渲染、工作区不再落 `skills/`；关档提示词另走 `PROMPT_ONLY_NO_LEAN_REPLACEMENTS`，导出件保留 D-40 原话） | 正文是**给人（模型）读的操作手册**，一条一大段；2026-11-22 起它随提示词渲染（手册就在模型面前），不再靠工作区文件"现做现读" |
 | `providers.py` | 3567 | 每个数据源一个 `_parse_*` + 查询编排 + 限速重试（2026-10-15 两件：① `_europepmc_urls` 不再把 Europe PMC 报来的 `?pdf=render` 网站页当下载直链 —— 它永远 403；有 `pmcid` 且 `isOpenAccess=Y` 时走 EBI 的 OA 全文路由，T5 的可读语料 6 → 11 篇；② 新增 `walk_citations` / `_fetch_one_work` 给新动作 `A.walk_citations`，`SELECT_FIELDS` 加 `referenced_works`；**取不到源记录时抛错而不是返回空表**） | 上游越多、字段越脏，解析越长（禁改区） |
 | `gates.py` | 2914 | G1–G15 十五道独立检查器 | 一道门一个函数，每道门都带判据说明与负控 |
-| `schema.py` | 5042 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
+| `schema.py` | 5066 | 16 张在用表的 dataclass（另有 1 张退役表 `eval_results`，见 `RETIRED_TABLES`）+ 词表 + 校验 | 字段多、每个字段都带契约注释（禁改区）。S1r 并表（2026-10-10）：`concepts` 从 `TABLES` 退役、`SCHEMA_VERSION=2`；2026-11-22：`eval_results` 退役（无产出方） |
 | `runflow.py` | 1740 | 一次 `run` 的全流程（取材料 → 跑模型 → 落六件产物） | 主路径把每个阶段的失败分支都写全了；`run_topic` 已按 `T-7` 拆成 6 个 `_phase_*`（最长 228 行）+ 130 行编排层。批 R113：单价改成按**这一趟自己的时间戳**取（`price_of(cfg, at=stamp)`），不再读结账时的墙钟 |
 | `evidence.py` | 1909 | 检索 + 逐字回验 + 来源登记 | 三档回验级别各一套路径 |
-| `cli.py` | 7974 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
+| `cli.py` | 7986 | 30 个子命令的入口与打印 | 每个子命令的 `--help`、三态 / 六档退出码（门是三态 `0/1/2`；`run-agent` 是六档 `0/1/2/3/4/5`，见 `cli.EXIT_CODE_BY_STOP`）、卡片式输出 |
 | `claimanatomy.py` | 1885 | 断言解剖学（每条断言的可判定性）；批 R71 加了第 5 族的第二个码 `uncontrolled_disclaimer`（自造免责声明不再过关，见 `draft/116`） | 判据多且互相独立 |
 | `agent_b/core.py` | 1540 | B 的 10 个动作（**拆包**：一个动作一个文件；`agent_b/core.py` 是其余成员（含 core 自身共 1525 行）；`agent_b/_support.py` 是模块级 helper 与常量，273 行）：入库 / 重抽取 / 结构重复裁决 / 登记命题 / 显式落稿 / 按位置与格收录 | 回验是"每条关系都要过"，代码密度高 |
 | `verify.py` | 2577 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数；2026-12-02 把「使用点在不在册」那段抽成 `_check_dependency_use_points`，`_check_5` 回到 200 行内） | 40 多条不变量平铺（禁改区，见 T-5） |

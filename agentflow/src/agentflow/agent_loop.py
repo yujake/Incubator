@@ -20106,6 +20106,48 @@ def loop_conflict_reading(root: Any, *, role: str, sid: str = "") -> dict[str, A
     return out
 
 
+def _selfheal_opening_line(got: Mapping[str, Any]) -> str:
+    """把一次 `selfheal.sweep` 的读数压成开场那一行（永远非空）。
+
+    为什么不能只在"清了东西"时才有字：四类都 `nothing` 也是一份读数（"这一趟起跑
+    查过、没有存量病态"），空串/缺省句会让读的人分不清"查过且干净"与"根本没查"。
+    三档按 sweep 自己的三态给：
+
+    - `checked=False`（有一类没查成）⇒ 用 sweep 的 `reason`（点名是哪一类）；
+    - 有写后问题 ⇒ 明说"有写后问题（这一趟照跑）"（另有一条 `agent_note` 带逐条）；
+    - 查成了、四类都 `nothing` ⇒ 逐字一行 `本次启动自愈：S1–S4 全 nothing`；
+    - 否则用 sweep 的 `summary`（它已经念出清了几条 / 判不了几条）。
+
+    这一行只是读数，不是门：自愈失败不许拦住这一趟（调用方的 except 也照此）。
+    """
+    classes = [c for c in (got.get("classes") or []) if isinstance(c, Mapping)]
+    problems = [str(x) for x in (got.get("problems") or [])]
+    if not got.get("checked"):
+        reason = str(got.get("reason") or "").strip()
+        return reason or "本次启动自愈：有一类没查成（这一趟照跑）"
+    if problems:
+        return ("本次启动自愈：有写后问题（这一趟照跑）—— "
+                + "；".join(problems[:2]))
+    if classes:
+        quiet = True
+        for one in classes:
+            counts = (one.get("counts") if isinstance(one.get("counts"), Mapping) else {})
+            if any(int(counts.get(key) or 0)
+                   for key in ("healed", "unrepairable", "orphaned", "planned")):
+                quiet = False
+                break
+            if str(one.get("state") or "") == "report_only":
+                quiet = False
+                break
+        if quiet:
+            return "本次启动自愈：S1–S4 全 nothing"
+    summary = str(got.get("summary") or "").strip()
+    if summary:
+        return summary
+    reason = str(got.get("reason") or "").strip()
+    return reason or "本次启动自愈：没有读数（这一趟照跑）"
+
+
 def run_role(role: str, task: str, *, store: Any, registry: Any,
              session_root: Path | str | None = None,
              conductor: Any = None, seam: LlmSeam | None = None, gateway: Any | None = None,
@@ -20115,7 +20157,7 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
              ask_policy: str | None = None, resume: bool = False,
              stop_file: str = "", secretary: Any = None,
              monitoring_of: str = "", reconnect: Any = None,
-             selfheal: bool = False) -> LoopRun:
+             selfheal: bool | None = None) -> LoopRun:
     """跑一个角色的一次循环（真机或替身都走这一条）。
 
     `session_root` 不给时取 `store.root`：会话记录的落点就该是项目根，两处分开写迟早会出现"审计记录落在别处"
@@ -20136,9 +20178,17 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
     `reconnect`（连接类失败的等待闸，`reconnect.BackoffGate`）：`None` = 按设置梯子
     现造一只；`False` = 显式摘掉（改前行为）；给了对象 = 用它（判据注入小秒数的闸）。
 
-    `selfheal=True`：只对 M 顶趟生效 —— 在顶趟认下之后、第一拍之前跑一遍启动自愈
-    清扫（`selfheal.sweep`，`auto=True`：S1–S3 自动写、S4 只报告），把"清了什么"
-    写进这一趟的开场事实。子代理不跑。
+    `selfheal`（2026-12-14 业主裁定「每次起跑时默认挂上自愈」）：只对 M 顶趟生效 ——
+    在顶趟认下之后、第一拍之前跑一遍启动自愈清扫（`selfheal.sweep`，`auto=True`；
+    各类的写 / 报告边界以该模块 docstring 为准），把读数写进这一趟的开场事实。
+
+    三态：`None` = 调用方没表态 ⇒ 按业主裁定的缺省开；`True` = 显式开（产品入口
+    一律显式传它）；`False` = 显式关（`--no-selfheal`，一个字节都不写）。缺省不是
+    `False`：那个值会被下一个人当成"产品缺省关"照抄，而业主裁定要的正好相反。
+
+    读数的三档都在开场事实里：跑成了（含四类全 `nothing`）⇒ `本次启动自愈：…`；
+    显式关 ⇒ `本次关闭…`；不是 M 顶趟（子代理 / 没有顶趟台账号）⇒ `本次没跑…`。
+    四类里有一类没查成或有写后问题，另有一条 `agent_note`（自愈失败不许带走这一趟）。
     """
     root = Path(session_root) if session_root is not None else Path(str(getattr(store, "root", "")))
     if not str(root):
@@ -20254,17 +20304,33 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
     # running；S1 找"最近的存活祖先"时，M 那一行才真的是活的。子代理这一趟不跑：
     # 它拿到的台账号是子行，扫出来的活项会被转交给它自己。
     #
-    # `auto=True`（业主 2026-12-13 裁定）：S1–S3 是所有权 / 义务，自动写；S4 空载体签
-    # 是数据回填，自动钩子只报告（`report_only`）—— 一个字节都不写 pending 台账。
-    # 真要补写走显式入口 `repair --selfheal --apply`（或 B 在义务里按正路重登记）。
+    # `auto=True`（业主 2026-12-13 裁定）：S1–S3 是所有权 / 义务，自动写；S4 的空载体签
+    # 按 `selfheal` 自己那一档（自动钩子的写 / 报告边界在模块 docstring 里）—— 这一层
+    # 只负责把读数念进开场，不另判一遍。真要补写走显式入口 `repair --selfheal --apply`
+    # （或 B 在义务里按正路重登记）。
+    #
+    # 2026-12-14 业主裁定「每次起跑时默认挂上自愈」：`None`（调用方没表态）按开算，
+    # 只有显式 `False`（`--no-selfheal`）才一个字节都不写。开场那一行三档都给读数
+    # （全 nothing / 本次关闭 / 本次没跑），不是空串 —— 见 `_selfheal_opening_line`。
+    requested_selfheal = True if selfheal is None else bool(selfheal)
+    heal_top = (str(role) == S.CONDUCTOR_ROLE and str(top_tid or "")
+                and conductor is not None)
     selfheal_text = ""
-    if selfheal and str(role) == S.CONDUCTOR_ROLE and str(top_tid or "") and conductor is not None:
+    if not heal_top:
+        selfheal_text = ("本次没跑（只有 M 顶趟跑启动自愈；子代理不跑）"
+                         if str(role) != S.CONDUCTOR_ROLE
+                         else "本次没跑（这一趟没有 M 顶趟台账号）")
+        loop.selfheal_text = selfheal_text
+    elif not requested_selfheal:
+        selfheal_text = "本次关闭（这一趟没有开启动自愈）"
+        loop.selfheal_text = selfheal_text
+    else:
         try:
             from . import selfheal as _SH
 
             _got = _SH.sweep(root, store=store, conductor=conductor, apply=True,
                              current_task_id=str(top_tid), auto=True)
-            selfheal_text = str(_got.get("summary") or "")
+            selfheal_text = _selfheal_opening_line(_got)
             loop.selfheal_text = selfheal_text
             if not _got.get("checked") or _got.get("problems"):
                 SS.append(root, {
@@ -20273,10 +20339,11 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
                              + "；".join(str(x) for x in (_got.get("problems") or []))),
                 }, sid=sid)
         except Exception as exc:  # noqa: BLE001 —— 自愈失败不许带走这一趟
+            selfheal_text = (f"本次没跑成（{type(exc).__name__}: {exc}）"
+                             "——这一趟照跑，但盘上的存量病态这一趟没清")
+            loop.selfheal_text = selfheal_text
             SS.append(root, {"kind": "agent_note", "role": role,
-                             "note": (f"启动自愈清扫没跑成（{type(exc).__name__}: {exc}）"
-                                      "——这一趟照跑，但盘上的存量病态这一趟没清")},
-                      sid=sid)
+                             "note": selfheal_text}, sid=sid)
     # ---- 用户指定单条执行的角色：自己给自己开名册行 + 读写面（业主 B-5）
     #
     # 为什么落在这里：B-5 之后 L 没有入边（没有任何角色能派它），于是"父的秘书

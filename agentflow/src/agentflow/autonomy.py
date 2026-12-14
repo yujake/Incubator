@@ -451,7 +451,7 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
                    user_timeout_sec: float | None = None,
                    resume: bool = False,
                    stop_latch: Mapping[str, Any] | None = None,
-                   selfheal: bool = False) -> AutonomyRun:
+                   selfheal: bool | None = None) -> AutonomyRun:
     """把 `role` 的这件事跑成最多 `rounds` 轮，并按节拍向公共频道发阶段汇报。
 
     每一轮都是一次完整的 `run_role(...)`：工具面、权限面、审计面与单轮运行完全一样，
@@ -478,6 +478,10 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
         调用方在开跑之前取的那一份闩式快照（`stopctl.read_stop` 的负载，没有就传 `None`）。
         它与"每一轮开跑前现读一次盘"合起来回答"这一趟见过那把开关没有"：
         开关是一次性信号，读到它的那一趟收尾时会撤走，于是"用户摁过停"在盘上不留痕。
+    selfheal
+        这一程每一轮要不要挂启动自愈（`None` = 按业主裁定的缺省开；`False` 只在
+        `--no-selfheal` 那一档出现）。每一轮都是一次完整的 `run_role(...)` 起跑，
+        所以每一轮都传下去；子代理那一趟由 `run_role` 自己挡掉（它不跑）。
     """
     notes: list[str] = []
     root = _root_of(store, session_root)
@@ -510,6 +514,8 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
     if shared is None and gateway is not None:
         shared = LlmSeam.for_role(role, session_root=root, gateway=gateway,
                                   usd_budget=usd_budget, sid=sid, from_env=False)
+    # `None` = 调用方没表态 ⇒ 按业主 2026-12-14 裁定的缺省开；只有显式 False 才关。
+    want_selfheal = True if selfheal is None else bool(selfheal)
 
     total = _spend_of(None)          # 本段（这一次调用）的用量，进 run.spend
     baseline = _spend_of(None)       # 上一段（检查点里读到的）的用量，只进预算口径
@@ -822,7 +828,9 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
                                 workspace_root=str(root), sid=sid, from_env=from_env,
                                 user_timeout_sec=user_timeout_sec,
                                 monitoring_of=monitoring_of,
-                                selfheal=bool(selfheal and index == 1))
+                                # 每一轮都是一次完整的 run_role 起跑 ⇒ 每一轮都传；
+                                # 子代理那一趟由 run_role 按角色挡掉。
+                                selfheal=want_selfheal)
         delta = _spend_delta(before, _spend_of(run.spend))
         for key in _COUNTER_KEYS:
             total[key] += delta[key]

@@ -4781,6 +4781,18 @@ def cmd_run_agent(args) -> int:
     return _run_spec(_spec_from(args, mode=MODE_ROLE, origin="run-agent"), args)
 
 
+def _selfheal_enabled(args) -> bool:
+    """这一趟起跑要不要挂启动自愈：缺省开，只有显式 ``--no-selfheal`` 关。
+
+    为什么抽成一个函数：`start` / `run-agent` / `start --resume` 与多轮自主跑都从
+    `_exec_role` 这一侧读同一格，而 `autonomy` 那一支还要把它再传给每一轮。两处各写
+    一次 ``not bool(getattr(...))`` 的形态下，漏改一处就是"这个入口又静默关掉了"。
+    三态：没有这一格（老 Namespace / 测试手搭）也按开算 —— 业主 2026-12-14 裁定的
+    缺省就是开，只有显式的 `--no-selfheal`（`args.no_selfheal is True`）才关。
+    """
+    return not bool(getattr(args, "no_selfheal", False))
+
+
 def _exec_role(spec: RunSpec, args) -> int:
     """原 `cmd_run_agent` 的执行体（形状逐字保留；差异只有 `--subagents` 那一处：
     `start --mode research` 归一成的 `spec.research` 与它同义）。"""
@@ -5003,7 +5015,7 @@ def _exec_role(spec: RunSpec, args) -> int:
                                  # 读到它的那一趟收尾时会把它撤走 —— 只看盘必然读漏）。
                                  stop_latch=(stop_latch or None),
                                  user_timeout_sec=getattr(args, "user_wait_sec", None),
-                                 selfheal=not bool(getattr(args, "no_selfheal", False)))
+                                 selfheal=_selfheal_enabled(args))
         print(tty.paint(f"角色 {args.role} 自主跑完 {auto.rounds_done} 轮"
                         + (f"（其中 {auto.resumed_from} 轮是上一段做过的）"
                            if auto.resumed_from else ""), "bold"))
@@ -5076,7 +5088,7 @@ def _exec_role(spec: RunSpec, args) -> int:
                       stop_file=(str(getattr(args, "stop_file", "") or "")
                                  if not multi_round else ""),
                       resume=bool(getattr(args, "resume", False)),
-                      selfheal=not bool(getattr(args, "no_selfheal", False)))
+                      selfheal=_selfheal_enabled(args))
     code = _run_agent_exit_code(run)
     if args.json:
         print(json.dumps(run.to_dict(), ensure_ascii=False, indent=2, default=str))
