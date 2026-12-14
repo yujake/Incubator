@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **511 个 `.py`、404,759 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,758 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **511 个 `.py`、404,762 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,758 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1486,7 +1486,7 @@
 |---|---:|---|---|
 | `chargebatch.py` | 267 | `tasks` 的 tokens/usd 回写攒批：账本行照旧一笔一落、攒的只有可重建的那一侧，读 `tasks` 之前先刷（`flush_pending`）；`merge_stats` 给「合并前 / 合并后」的读数，`AGENTFLOW_CHARGE_MERGE=off` 关掉合并 | 第 1 层 · 数据面（框架级记账，不是角色写点；`tokenmeter` 与 `conductor` 两处共用） |
 | `chargefallback.py` | 422 | 记账失败的兜底三层：重试用尽 ⇒ 先在 `usage_ledger` 落一行带 `pending_writeback` 记号的账，连那一行都写不进去 ⇒ 追加一行到账外日志（`usage_pending` 那一份，自带私有锁），下一次 flush 用同一个 `idem_key` 补记、不重复扣费 | 第 1 层 · 数据面（`llmseam` 的记账主通道与 `modelcost` 的对账共用同一份兜底口径） |
-| `locktrace.py` | 797 | 表锁取用的埋点与退避重试：每一次取/放锁进进程内聚合，只有慢等 / 慢持 / 超时 / 重入与显式 `flush()` 才落锁那一层目录下的 `locktrace` 流水；判死时 `describe_failure` 给出试了几次、等了多久、谁持着 | 第 1 层 · 数据面（`store.tx` 底下那一层；`store` 不能 import 角色包或工具包） |
+| `locktrace.py` | 800 | 表锁取用的埋点与退避重试：每一次取/放锁进进程内聚合，只有慢等 / 慢持 / 超时 / 重入与显式 `flush()` 才落锁那一层目录下的 `locktrace` 流水；判死时 `describe_failure` 给出试了几次、等了多久、谁持着 | 第 1 层 · 数据面（`store.tx` 底下那一层；`store` 不能 import 角色包或工具包） |
 | `inheritchain.py` | 83 | 继承链读出：沿继承台账的 `sources` 往上走，遇到没有事件日志的一代就不再往上（判不了不是「这一代没有撤销」）；只读、不写盘 | 第 1 层 · 数据面（两条修复命令共用的「去哪一份盘上找」） |
 | `inherit_signers.py` | 645 | 继承落盘时把签者格改写成 `source-workspace:<源工作区名>`：演员标签与实例码移进 `inherit_origin`；另带 `repair --fix-inherited-signers` 的判定与快照 / 账 | 第 1 层 · 数据面（`inherit_land` 落盘与 `signercell` 读侧共用同一份写法） |
 | `danglingquestionrepair.py` | 263 | `repair --fix-dangling-question-ref` 的实现体：把指向「没继承进来的表」的 `for_question_id` 清空，只清「非空且目标表里没有这个号」的那一格，旧值进快照与修复账（不丢） | 第 1 层 · 数据面（工作区级修复动作，不是任何角色的动作） |
