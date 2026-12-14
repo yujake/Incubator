@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **511 个 `.py`、404,652 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,736 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **511 个 `.py`、404,759 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,758 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1430,7 +1430,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `writemenu.py` | 460 | M 的行动菜单读数：`task_wants_paper` / `package_reading` / `write_menu` / `render_write_menu` —— 「派 G 成文」是不是下一步的默认动作、还缺什么才能收工（纯读，不注册工具、不写盘） | 第 6 层 · 编排与接线面（`agent_loop._write_menu_block` 每拍调；判据 `tests/test_m_write_menu_offers_dispatch_g.py`） |
+| `writemenu.py` | 466 | M 的行动菜单读数：`task_wants_paper` / `package_reading` / `write_menu` / `render_write_menu` —— 「派 G 成文」是不是下一步的默认动作、还缺什么才能收工（纯读，不注册工具、不写盘） | 第 6 层 · 编排与接线面（`agent_loop._write_menu_block` 每拍调；判据 `tests/test_m_write_menu_offers_dispatch_g.py`） |
 | `conceptusage.py` | 169 | 零引用概念的收工读数：`orphan_ids` / `concept_usage` / `render_concept_block` —— `external_lit` 概念里没在 `dependencies` 两头（used_by / source_stmt_id）出现过的那一批（纯读） | 第 1 层 · 数据面（`agent_loop._concept_block` 每拍调；判据 `tests/test_b_orphan_concepts_are_named.py`） |
 | `workspacereadme.py` | 565 | 工作区根 `README.md` 的现算与落盘：`build` / `check_references` / `link_problems` / `seed_workspace_readme` —— 系统清单里的每个路径逐条成文，写盘前按真身自检（表名 / 列名 / 论文包文件名） | 第 0 层 · 入口（`projects.ensure_initialized` / `startup.init_workspace` 共用；判据 `tests/test_workspace_readme_seed.py`） |
 | `workspacereadme_text.py` | 369 | README 的文案表（`workspacereadme.py` 拆出）：`SYSTEM_NOTES` / `TABLE_PURPOSE` / `TABLE_WRITER` / `DIR_INTROS` / `RUNTIME_ROWS` / `ROOT_FILE_NOTES` 与 `Entry` / `RuntimeRow` 两个形状 —— 只放「写什么」，不读盘 | 第 0 层 · 入口（`workspacereadme.py` 拆出；宿主按名字回引） |
@@ -1526,7 +1526,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `selfheal.py` | 718 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
+| `selfheal.py` | 771 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
 
 ### §1.19 2026-12-13 责任链新落的两个模块（收工转交 / 活实例认领）
 
@@ -1600,7 +1600,7 @@
 |---|---:|---|---|
 | `agent_d/core.py` | 1754 | D 的全部动作（14 个，**拆包**：一个动作一个文件；`agent_d/core.py` 是其余成员（含 core 自身共 1707 行）；`agent_d/_support.py` 是模块级 helper 与常量，867 行）：摄入 / 溯源 / 评估 / 提问（`propose_question`）/ 裁决 / 研究 / 汇报（批 R22 把两处请求账本收成一处 `_d_requests`，1702 → 1772 行） | 每个动作都自带"数据面前置检查 + 落库 + 三态"三段，15 个叠起来就是几千行 |
 | `agent_loop.py` | 20,584 | 角色循环：模型决定调哪个工具 / 唤起谁 / 给谁留言，框架负责执行与留痕（**批 R40 补进本表** —— 它此前只在 §2 的用途表里；2026-11-16 读数：全仓最大的是 `secretary.py`，本表里最大的一行仍是它）。批 R62：`max_output_tokens` 8,192 → 32,768（严格口径 T1 的 `ModelReplyNotOk` 与 2026-10-03 第八趟的整份重写被截断，是同一格）。批 R68：新增一档 `no_reply`（"没拿到可用的回复"：超时与"思考吃光输出预算"分开计数、分开收场，各配一句只对它说的纠正）。批 R105：新增 `_registry_with_own_action`（把"我这一趟被派的那个动作"包成 `own.<动作>` 交给循环 —— `--subagents` 那一档的收尾）。批 R119：新增 B 入库前的秘书判档（只在那件动作**真在注册表里**时才问）；NT2（2026-11-15）判/落拆段之后，判在 `Secretary.judge_statement`、落行在 `Secretary.record_nontriviality`（拿到命题号与路径号之后），本文件只把回执抬成 `out["tier"]` | 一次循环要管八种形状、每一步的提醒/闸门/读数与续跑重建 |
-| `papermapping.py` | 8757 | **论文对应表 + 三条覆盖读数 + 图1 三列表**：逐行给 `kind` / `label` / `env_no` / `ledger_id` / `proof_no` / `file` / `citation_loc` / `lean_file` 各格的口径与校验，`write_mapping` 是唯一写口；数值实验定理那一行另有 `numeric_evidence` / `exhaustion_note` 两格（判据在 `numerictheorem.py`）；`ledger_paper_coverage` 给 G 成文前的三条读数（`in_paper_not_in_ledger` / `in_ledger_not_in_paper` / `in_paper_not_backed`）；`proof_manuscripts_rows` / `write_proof_manuscripts` 生成图1 三列表（第三列是台账 `manuscripts` 里的完整相对路径） | 一张表的每一格都要有来路与拒信码，另加三条覆盖读数各自的取数链（2026-11-28 BEARINGJUDGE 新增，已按 ≤200 行拆成五个 helper）；2026-12-02 图1 工具另加一整套三态与逐条点名 |
+| `papermapping.py` | 8760 | **论文对应表 + 三条覆盖读数 + 图1 三列表**：逐行给 `kind` / `label` / `env_no` / `ledger_id` / `proof_no` / `file` / `citation_loc` / `lean_file` 各格的口径与校验，`write_mapping` 是唯一写口；数值实验定理那一行另有 `numeric_evidence` / `exhaustion_note` 两格（判据在 `numerictheorem.py`）；`ledger_paper_coverage` 给 G 成文前的三条读数（`in_paper_not_in_ledger` / `in_ledger_not_in_paper` / `in_paper_not_backed`）；`proof_manuscripts_rows` / `write_proof_manuscripts` 生成图1 三列表（第三列是台账 `manuscripts` 里的完整相对路径） | 一张表的每一格都要有来路与拒信码，另加三条覆盖读数各自的取数链（2026-11-28 BEARINGJUDGE 新增，已按 ≤200 行拆成五个 helper）；2026-12-02 图1 工具另加一整套三态与逐条点名 |
 | `agent_c/core.py` | 1139 | C 的 10 个纯读分析动作（**拆包**：一个动作一个文件；`agent_c/core.py` 是其余成员（含 core 自身共 1087 行）（批 R54 的 CS-10 ② 加了 `_report` 的产出即登记）；`agent_c/_support.py` 是模块级 helper 与常量，268 行）（批 R22 把 payload 里那句取不到的 `graph.*` 换成 `detail_reading`） | 分析类动作的**输出形状**很宽（每条都要给人读的措辞 + 给机器读的结构） |
 | `capabilities.py` | 3985 | 动作表 + 写集 + 边表 + 导入期交叉断言（批 R21 加了空写集的并发含义表 `EMPTY_WRITE_SETS` 与它的两条反真空断言：2490 → 2569 行；2026-10-15 加 `A.walk_citations` 之后两层对账的读数更新为 61 = 22 + 39 + 0；2026-11-09 T1 加 B 的两条动作之后两层对账读数更新为 66 = 25 + 41 + 0；2026-11-11 `open_polish_copy` 进 unmatched 之后现算 67 = 25 + 42 + 0，只动注释、+2 行；2026-11-22 PROMPTFIX 把 L 补进 `_INDIRECT_FROM_M`，+6 行） | 声明本身不长，长的是**逐条理由**与断言（禁改区，必须写清为什么） |
 | `agent_skills.py` | 4877 | 各智能体的 skills（2026-11-22 业主裁定「skills 应该在系统内而非在工作区」）：**50 条**操作手册的**目录 + 正文**（一处定义）、`SURVEY`（38 个来源 skill 的调研记录）、`validate()`（动作可达 + 工具在**本角色**的面上 + **正文里点名**的动作/工具也算 + **落点必须在登记过的根下** + slug 可当文件名，配一张具名的"指到别人"豁免表）与导出用的 `materialize()`（2026-10-15：A/C/B/D 各补手册 + A 一条讲引文图，38 → 40；同日再加 `shared/取数-编号一律从台账读`，40 → 41 条 shared→**44 条**；2026-10-16：第 10 趟 T5 真机读数驱动 D 的攻坚口径更正；2026-10-30：F 的两份手册从三态收成两态；2026-11-21 SKILLFIX：删 `B/重抽取`（场景不存在）、并 `V/假设轴` 进 `V/复核` ⇒ 52 → **50 条**，四处语义错与三条零读取的触发点同笔改；2026-11-21 FINALIZE p315：PA6 的规矩 7 两处技能正文压缩 —— `产出-只产意见-签分两档` §一 340 → 221 字、`找文献-换招法而不是换说法` 1270 → 204 字 ⇒ 4,859 → **4,828** 行，条数仍 50；2026-11-22 PROMPTFIX：正文改由 `index_block` 随提示词渲染、工作区不再落 `skills/`；关档提示词另走 `PROMPT_ONLY_NO_LEAN_REPLACEMENTS`，导出件保留 D-40 原话） | 正文是**给人（模型）读的操作手册**，一条一大段；2026-11-22 起它随提示词渲染（手册就在模型面前），不再靠工作区文件"现做现读" |
