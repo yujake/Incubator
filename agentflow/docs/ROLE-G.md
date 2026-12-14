@@ -29,7 +29,7 @@
 ## 1. 定位
 
 G 站在这条链的**落笔位**，不是判定位。它做三件事：**汇编**（把台账已有的结论按论证结构重组）、
-**登记**（claims / dependencies / documents 三张表）、**成文**（`out/paper/main.tex` + `MAPPING.json`）。
+**登记**（claims / dependencies / documents 三张表）、**成文**（`out/package/main.tex` + `MAPPING.json`）。
 
 三条结构性约束决定了它「写得出什么」：
 
@@ -63,9 +63,9 @@ L 的形式化产物只作「这一条命题的形式化已验证」的凭据、
 | 入 | 对应表格子 | `doc.mapping_cells`（工具，只读现算） | `write_mapping` 的 `rows` | 值以 `cells` 为准，取不到照 `problems` 缺口上报（`specs/g.py::SPEC.brief.policy`） |
 | 出 | claim dict | `compose_claim` | 内存（`side_effect="none"`） | 至少一份引用；强度与证据相称 |
 | 出 | `dependencies` 行 | `register_dependency` | `data/dependencies.json` | `status` ∈ `DEP_STATUSES`（`schema.py::DEP_STATUSES`） |
-| 出 | `documents` 行 + markdown | `build_document` / `refresh_markdown` | `data/documents.json` + `documents/<doc_id>.md` | `kind` ∈ `DOC_KINDS`、`claims` 至少 1 条（`schema.py::DOC_KINDS`） |
-| 出 | 论文正文与 PDF | `fs.write` → `doc.paper_compile` | `out/paper/main.tex` / `main.pdf` | 英文（CJK=0）、正文 Overfull>20pt 条数必须 0（`specs/g.py::SPEC.brief.policy`） |
-| 出 | 对应表三份 | `write_mapping` | `out/paper/MAPPING.json` + MD + 正文附录 | 顺序死：json → MD/附录 → 编 PDF（`specs/g.py::SPEC.brief.policy`） |
+| 出 | `documents` 行 + markdown | `build_document` / `refresh_markdown` | `data/documents.json` + `manuscripts/G/<doc_id>.md` | `kind` ∈ `DOC_KINDS`、`claims` 至少 1 条（`schema.py::DOC_KINDS`） |
+| 出 | 论文正文与 PDF | `fs.write` → `doc.paper_compile` | `out/package/main.tex` / `main.pdf` | 英文（CJK=0）、正文 Overfull>20pt 条数必须 0（`specs/g.py::SPEC.brief.policy`） |
+| 出 | 对应表三份 | `write_mapping` | `out/package/MAPPING.json` + MD + 正文附录 | 顺序死：json → MD/附录 → 编 PDF（`specs/g.py::SPEC.brief.policy`） |
 | 出 | findings 状态 | `revise` | `review_findings.status` | 仍复现 ⇒ H 的 `verify_fixes` 重新打开（`agent_g/__init__.py` 的模块 docstring） |
 
 ---
@@ -78,7 +78,7 @@ L 的形式化产物只作「这一条命题的形式化已验证」的凭据、
 |---|---|---|---|---|---|
 | `compose_claim`（`agent_g/compose_claim.py::_ComposeClaim.compose_claim`） | `text` `citations` `evidence_kind` `section` | `citations` 至少 1 项；`kind` ∈ `CLAIM_KINDS`（定义/定理/命题/引理/推论/例/注/反例）；`status` ∈ `CLAIM_STATUSES`（证/验/待精化/作废）；`allowed_use` ∈ `ALLOWED_USE_KINDS`；另 11 格（`proof_location` / `numeric_evidence` / `counterexamples` / `frozen` / `freeze_reason` / `scope_caveat` / `revision_hash` / `errata_ids` …）逐个转发 `doc.compose_claim` | claim dict | `none` | `agent_g/compose_claim.py` |
 | `register_dependency`（`agent_g/register_dependency.py::_RegisterDependency.register_dependency`） | `used_by` `kind` `label` | `source_stmt_id` / `path_group`（同组=一条路径，组间任一）；`page_range` = `[start, end]` 且 1–2 格；`status` ∈ `DEP_STATUSES` | dependency dict | `write_local` | `agent_g/register_dependency.py` |
-| `build_document`（`agent_g/build_document.py::_BuildDocument.build_document`） | `kind` `title` `claims` | `kind` ∈ `DOC_KINDS`（survey/paper/note）；`claims` 至少 1 条；`out_path` **只写渲染落点、不是论文本体** —— 指到 `out/paper/main.tex` 会把 26 KB 正文换成 4 KB 台账稿（真机实测，不可逆），既有且不属于任何 `documents` 行的文件一律拒绝覆盖 | dict（`doc_id` / `markdown_path`） | `write_local` | `agent_g/build_document.py` |
+| `build_document`（`agent_g/build_document.py::_BuildDocument.build_document`） | `kind` `title` `claims` | `kind` ∈ `DOC_KINDS`（survey/paper/note）；`claims` 至少 1 条；`out_path` **只写渲染落点、不是论文本体** —— 指到 `out/paper/main.tex`（旧布局）会把 26 KB 正文换成 4 KB 台账稿（真机实测，不可逆），既有且不属于任何 `documents` 行的文件一律拒绝覆盖 | dict（`doc_id` / `markdown_path`） | `write_local` | `agent_g/build_document.py` |
 | `render`（`agent_g/render.py::_Render.render`） | `doc` | `dependencies` 可选；**不写库、不落盘** | markdown 文本 | `read` | `agent_g/render.py` |
 | `refresh_markdown`（`agent_g/refresh_markdown.py::_RefreshMarkdown.refresh_markdown`） | `doc_id` | 按库里当前数据重画；不改数据行 | 文件绝对路径 / `None` | `write_local` | `agent_g/refresh_markdown.py` |
 | `revise`（`agent_g/revise.py::_Revise.revise`） | `doc_id` | `fixed_findings[]` / `new_claims[]` / `note`；把稿推成 `revised` —— 签名仍钉着改前那一版 | dict | `write_local` | `agent_g/revise.py` |
@@ -108,7 +108,7 @@ L 的形式化产物只作「这一条命题的形式化已验证」的凭据、
 | boundary ③ | 没有证据的判断不写进稿件；确实要写就写进待办或缺口 | `specs/g.py::SPEC.brief.boundary` |
 | boundary ④ | 证据不足要回去要：把「缺什么、要什么样的证据」写清**交给 D**；形式化要不要做由用户指定 | `specs/g.py::SPEC.brief.boundary` |
 | signature_error | 「把『有一条数值/交叉验证支持』说成『这条断言已经成立』」 | `specs/g.py::SPEC.brief.signature_error` |
-| deliverable | `documents` 行 + markdown + `out/paper/main.tex` / `main.pdf` + `MAPPING.json`；算做完 = `build_document` 回 `doc_id`、每条 claim 引得到台账、H 审到 `accepted` | `specs/g.py::SPEC.brief.deliverable` |
+| deliverable | `documents` 行 + markdown + `out/package/main.tex` / `main.pdf` + `MAPPING.json`；算做完 = `build_document` 回 `doc_id`、每条 claim 引得到台账、H 审到 `accepted` | `specs/g.py::SPEC.brief.deliverable` |
 | stance | 取舍要留痕（删了什么、并进谁、为什么写进 `revise` 的 `fixed_findings`/`note`）；写稿不是复述 | `specs/g.py::SPEC.brief.stance` |
 | 官能 | 眼睛 core、脑子 core、手 core、高观点 core、有品味 core；**敢创新 denied** | `specs/g.py::SPEC.emphasis` |
 | local_notes | 「敢创新：不新增论断 —— 没有证据的话回头要证据，或者删掉」 | `specs/g.py::SPEC.local_notes` |
@@ -119,7 +119,7 @@ L 的形式化产物只作「这一条命题的形式化已验证」的凭据、
 |---|---|---|
 | 1 | 能撤自己孩子的板项：`conductor.void_items(item_ids, why)`，`why` 逐字进留痕 | `specs/g.py::SPEC.brief.policy` |
 | 2 | 方法学五步：断言一行 · 强度与证据相称 · 结构照台账 · 自检再落库 · 登记后读回 | `specs/g.py::SPEC.brief.policy` |
-| 3 | **正文是 G 自己写的、不是脚本生成的**：`fs.write` 写 `out/paper/main.tex`，`doc.paper_compile` 编译；产物与退出码分两栏读（MiKTeX 可能写完 PDF 却以 0xC0000409 退出） | `specs/g.py::SPEC.brief.policy` |
+| 3 | **正文是 G 自己写的、不是脚本生成的**：`fs.write` 写 `out/package/main.tex`，`doc.paper_compile` 编译；产物与退出码分两栏读（MiKTeX 可能写完 PDF 却以 0xC0000409 退出） | `specs/g.py::SPEC.brief.policy` |
 | 4 | **论文只在成文阶段写**：没让交付论文时，产出是 `kind=note/survey` 的研究手稿，不要写 `main.tex` | `specs/g.py::SPEC.brief.policy` |
 | 5 | 稿件行归写它的那一支笔：`owner_task` / `owner_instance`；删别人的稿受控拒 `row_not_yours`；通用写口造稿/改稿一律拒 | `specs/g.py::SPEC.brief.policy` |
 | 6 | 论文体例：Abstract（3–6 句，不含内部编号）→ 1 Intro → 2 Definitions → 3 Main results → 4 Discussion → References → Appendix A；「没有新增结论的稿子不许投」 | `specs/g.py::SPEC.brief.policy` |
@@ -190,10 +190,10 @@ flowchart TD
   G -->|"3 成文前派 C"| C["C：proof_chain / paths"]
   C -->|"依赖链（先根后叶）"| G
   G -->|"4 doc.compose_claim<br/>（citations ≥ 1）"| CL["claim dict（内存）"]
-  CL -->|"5 doc.build_document"| DOC[("documents 行<br/>+ documents/&lt;id&gt;.md")]
-  G -->|"6 成文阶段：fs.write"| TEX["out/paper/main.tex"]
+  CL -->|"5 doc.build_document"| DOC[("documents 行<br/>+ manuscripts/G/&lt;doc_id&gt;.md")]
+  G -->|"6 成文阶段：fs.write"| TEX["out/package/main.tex"]
   G -->|"7 doc.write_mapping"| MAP["MAPPING.json + MD + 附录"]
-  G -->|"8 doc.paper_compile"| PDF["out/paper/main.pdf"]
+  G -->|"8 doc.paper_compile"| PDF["out/package/main.pdf"]
   DOC -->|"9 送审"| H["H：review / review_report"]
   H -->|"findings（只判说清楚没有）"| G
   G -->|"10 revise → revised"| DOC
@@ -213,7 +213,7 @@ flowchart TD
 |---|---|---|---|
 | 零引用的断言进了稿 | `compose_claim` / `build_document` 受控拒（工具层 `citations.minItems=1`） | `specs/g.py::ACTIONS` | — |
 | `out_path` 指到主稿，正文被台账稿覆盖 | 拒绝覆盖；真机事故 26 KB → 4 KB（不可逆） | `specs/g.py::ACTIONS` | — |
-| 只写正文、没写对应表 | 收工门 `mapping_not_written`，这一趟被拦 | `specs/g.py::SPEC.brief.policy` | lp-ball-15 无 `out/paper/MAPPING.json`（未进成文阶段，合乎口径） |
+| 只写正文、没写对应表 | 收工门 `mapping_not_written`，这一趟被拦 | `specs/g.py::SPEC.brief.policy` | lp-ball-15 无 `out/paper/MAPPING.json`（旧布局；未进成文阶段，合乎口径） |
 | `cross_check` 写成「已证明」 | FC-22 当场抛错（结构强制免责声明） | `agent_g/__init__.py` 的模块 docstring | lp-ball-15 的 4 条 claim 全 `cross_check`，逐条带「不构成证明」 |
 | 改完稿不复核 | `reviewed_current_rows` 掉下来（签名钉的是旧版） | `specs/g.py::SPEC.brief.policy` | lp-ball-15：`documents` 1 行、status=`draft`、`review_findings` 0 —— **H 一趟都没被派**（tasks 里 H=0），链断在审读这一步 |
 | 缺内容直接找 B / A / E / F | `forbidden_edge` | `specs/g.py::SPEC.brief.policy` | — |

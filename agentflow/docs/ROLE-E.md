@@ -21,10 +21,10 @@
 | 入 | 上一轮的实验行 / 界 | 只读 | `evidence_for` / `list_experiments` | `specs/e.py::ACTIONS` |
 | 出 | `experiments` 行（`result` / `exit_code` / `code_hash` / `observations`） | 表行 | `WRITE_SETS['E']` | `specs/e.py::SPEC.write_set` |
 | 出 | `conjectures` 行（"我提出过这条命题"） | 表行 | 同事务里落 | `specs/e.py::SPEC.write_set` |
-| 出 | 脚本原样输出 | `out/experiments/<实验号>.log` | 文件 | `specs/e.py::SPEC.brief.policy` |
+| 出 | 脚本原样输出 | `out/exp-logs/<实验号>.log` | 文件 | `specs/e.py::SPEC.brief.policy` |
 | 出 | 穷举三块 + 签名 | `out/experiments/<实验号>/exhaustion.md` | 文件 | `specs/e.py::SPEC.brief.policy` |
 | 出 | 普通数值手稿（**不过 V**） | `manuscripts/E/e-num-<E稿号>.md`（`## 命题` + `## 数值结果`） | 文件 | `specs/e.py::SPEC.brief.policy`、`exhaustionreport.py::land_numeric_manuscript` |
-| 出 | 穷举手稿（**要 V 签**） | `reports/e-proof-<E稿号>.md`（三节：`## 命题`/`## 证明`/`## 依赖`） | 文件 | `specs/e.py::SPEC.brief.policy`、`exhaustionreport.py::MANUSCRIPT_PREFIX`、`exhaustionreport.py::land_manuscript` |
+| 出 | 穷举手稿（**要 V 签**） | `manuscripts/E/e-proof-<E稿号>.md`（三节：`## 命题`/`## 证明`/`## 依赖`） | 文件 | `specs/e.py::SPEC.brief.policy`、`exhaustionreport.py::MANUSCRIPT_PREFIX`、`exhaustionreport.py::land_manuscript` |
 | 上报 | 拿到签之后**报父**（父是 D 就报 D），不自己去入库 | 回执（程序路径 + ②③ + V 的签） | 父的收件箱 | `specs/e.py::SPEC.brief.policy` |
 
 **现算命令**
@@ -109,7 +109,7 @@ flowchart TD
     C -- "能" --> E["exhaustive_search<br/>+ certificate + search_bound<br/>+ exhaustive=true + design + enumeration"]
     D --> F["③ 先设计能推翻的方案<br/>脚本落 code/，stdout 打 REPRO_RESULT:"]
     E --> F
-    F --> G["④ 运行：exit_code 与日志落盘<br/>out/experiments/&lt;号&gt;.log"]
+    F --> G["④ 运行：exit_code 与日志落盘<br/>out/exp-logs/&lt;号&gt;.log"]
     G --> H{"⑤ result 是哪一档？"}
     H -- "refutes" --> I{"给了非空 counterexample？"}
     I -- "没给" --> I1["受控拒（schema.py::Experiment.to_dict）<br/>证否不可复核"]

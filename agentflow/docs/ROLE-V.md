@@ -62,7 +62,7 @@ V 的边界里那句「**发签的判定与写盘是两件事**」逐字写在�
 | 方向 | 对象 | 从哪来 | 落到哪 | 判据 / 读数 |
 |---|---|---|---|---|
 | 入 | 派活 `params` | F / E / B（`conductor.summon`） | 参数门 | `required=()`：根级没有必填（二选一由实现按 `checked=False` 如实拒） |
-| 入 | `proof_manuscript` | 送审方（F / E / B 的稿） | `fs.read` 读 | 只收三种规范名 `reports/f-proof-*` / `b-proof-*` / `e-proof-*`（`specs/v.py::SPEC.brief.policy`） |
+| 入 | `proof_manuscript` | 送审方（F / E / B 的稿） | `fs.read` 读 | 只收三种规范名 `manuscripts/F/f-proof-*` / `manuscripts/B/b-proof-*` / `manuscripts/E/e-proof-*`（`specs/v.py::SPEC.brief.policy`） |
 | 入 | `statement_id` | 在册命题号（4–6 位） | 台账落点 | 在册档必须配 `proof_manuscript`；只给内联正文 ⇒ `proof_text_needs_a_manuscript`（`specs/v.py::SPEC.brief.policy`） |
 | 入 | `proof_text` | 可省（推荐省） | 与稿 `## 证明` 比对 | 必须逐字同源、去掉首尾换行（差一个换行就是另一份 sha）（`specs/v.py::SPEC.brief.policy`） |
 | 入 | `readonly_facts` | 调用方取好传进来 | 冷启动提示词 | 传字符串而不是传 store —— 「它能碰什么」在接口上就固定下来（`specs/v.py::ACTIONS`） |
@@ -160,9 +160,9 @@ ALLOWED_EDGES['V'] = set()               # specs/v.py::SPEC（出边为空）
 
 | 对方 | 关系 | 交接物 | 出处 / 判据 |
 |---|---|---|---|
-| **F** | 入边（送审） | 证明稿 `reports/f-proof-<稿号>.md` → 两态结论 + findings（带步号）；F 按那一条改、不重写整篇 | `specs/v.py::SPEC.brief.boundary`、`specs/v.py::SPEC` |
+| **F** | 入边（送审） | 证明稿 `manuscripts/F/f-proof-<稿号>.md` → 两态结论 + findings（带步号）；F 按那一条改、不重写整篇 | `specs/v.py::SPEC.brief.boundary`、`specs/v.py::SPEC` |
 | **E** | 入边（穷举证据送审） | 程序 + `out/experiments/<号>/exhaustion.md` → 七项机械会审结论（`need=1`） | `specs/v.py::SPEC.brief.policy`、`v_vocab.py::SECRETARY_JUDGE_KEY` |
-| **B** | 入边（自产结果登记前送审） | 改写稿 `reports/b-proof-<号>.md` → 签；B 收录时读签翻第 3 位 | `specs/b.py::ACTIONS`、`specs/b_sign_policy.py::SIGN_SUBMIT_POLICY` |
+| **B** | 入边（自产结果登记前送审） | 改写稿 `manuscripts/B/b-proof-<号>.md` → 签；B 收录时读签翻第 3 位 | `specs/b.py::ACTIONS`、`specs/b_sign_policy.py::SIGN_SUBMIT_POLICY` |
 | **收方秘书**（`secretary:F/B/E`） | 落签方 | V 的结论 + 信封 → 签块 / 第 3 位 / V 稿 | `vsigns.py::SECRETARY_OF`、`specs/v.py::SPEC.brief.policy` |
 | **H** | 下游消费者（不直接对话） | V 的签行 → H 采信 `pre_theorem` 的凭据 | `specs/h.py::SPEC.brief.boundary` |
 | **D** | 无直接边 | 收录那一跳由 D（或 F）派 B，不是 V 派 B | `specs/v.py` 的模块 docstring「边：入边 `B` / `E` / `F`，出边为空」一节 |

@@ -44,7 +44,7 @@
 - 还没结构化输出的四条（`status-report` / `evidence` / `artifacts` / `analyze`）：
   `data = {"text": "<这条命令打印的原文>"}`。这一格不假装有结构，但也不把原文丢掉；
   要结构化的那一份，看原文里点名的落盘文件（例如 `status-report` 的
-  `out/review/STATUS-<ts>.json`）。
+  `out/report/STATUS-<ts>.json`）。
 
 ## 3. 逐条契约（`inspect` 组十条）
 
@@ -52,7 +52,7 @@
 
 ### 3.1 `inspect status-report`
 
-- 用途：项目状态报告（只读台账与手稿，零模型调用），落 `out/review/STATUS-<ts>.{md,json}`。
+- 用途：项目状态报告（只读台账与手稿，零模型调用），落 `out/report/STATUS-<ts>.{md,json}`。
 - 参数：`--since <ISO 前缀>`、`--out <目录>`、`--json`。
 - `data`：`{"text": <它打印的那段读数>}`（结构化那一份在它落盘的 `.json` 里）。
 - 三态：`0` 报告已落盘；`2` 没查成（工作区不在盘上 / 打开失败）。

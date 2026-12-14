@@ -5,7 +5,7 @@
 
 ## 1. 一句话定位
 
-C 用**确定性代码**在 `statements` / `relations` 构成的图上算度数、路径、结构洞与证明链，只在「排序」与「措辞」两件事上允许模型介入，并把结果登记成 `analysis_reports` 一行 + `reports/<report_id>-<kind>.md` 一份（`src/agentflow/specs/c.py::SPEC.brief.duty`、`src/agentflow/specs/c.py::SPEC.brief.boundary`）。
+C 用**确定性代码**在 `statements` / `relations` 构成的图上算度数、路径、结构洞与证明链，只在「排序」与「措辞」两件事上允许模型介入，并把结果登记成 `analysis_reports` 一行 + `manuscripts/C/c-analysis-<号>.md` 一份（`src/agentflow/specs/c.py::SPEC.brief.duty`、`src/agentflow/specs/c.py::SPEC.brief.boundary`）。
 
 ## 2. 输入 / 输出
 
@@ -15,7 +15,7 @@ C 用**确定性代码**在 `statements` / `relations` 构成的图上算度数�
 | 2 | 自然语言需求 | 召唤方给 `request_text` | 字符串 | 关键词分派到 hottest / paths / cold / gaps | `src/agentflow/agent_c/handle.py::_Handle.handle`、`src/agentflow/agent_c/handle.py::_Handle._dispatch_request` |
 | 3 | 结构化参数 | `top_n` / `a,b` / `limit` / `concept_id` / `target` 等 | 动作参数 | 分析器入参 | `src/agentflow/specs/c.py::ACTIONS` |
 | 4 | 报告行 | 输出 | `analysis_reports` 一行（`report_id` / `kind` / `summary` / `payload` / `markdown_path`） | 同表 | `src/agentflow/agent_c/_support.py::AnalysisReport.persist` |
-| 5 | 报告文件 | 输出 | `reports/<report_id>-<kind>.md`（原子写） | 盘上 | `src/agentflow/agent_c/_support.py::AnalysisReport.persist` |
+| 5 | 报告文件 | 输出 | `manuscripts/C/c-analysis-<号>.md`（原子写） | 盘上 | `src/agentflow/agent_c/_support.py::AnalysisReport.persist` |
 | 6 | 检索请求（条件性） | `gaps(submit_requests=true)` | 表行 | `search_requests`（只由调用方显式开启） | `src/agentflow/agent_c/core.py::_Core._submit_gap_requests` |
 | 7 | 返回值 | 输出 | `AnalysisReport`（带 `report_id` / `markdown_path`）或 `dict` | 召唤方（报告随返回值交回） | `src/agentflow/agent_c/handle.py::_Handle.handle`、`src/agentflow/specs/c.py::SPEC.brief.deliverable` |
 
@@ -106,7 +106,7 @@ sequenceDiagram
 | 分派关键词未命中 | `handle` 的 `kind=unknown` / `error`；`analysis_reports` 是否新增 | 空请求与关键词未命中都不落盘；`persist` 会因 `kind` 不在 `REPORT_KINDS` 再拒一次（`agent_c/handle.py::_Handle._dispatch_request`、`agent_c/_support.py::AnalysisReport.persist`） |
 | LLM 钩子返回坏结果 | `payload.hook` / `warnings` / `confidence_deterministic` | 钩子不可用 ⇒ 回退确定性结论并写 `hook_note`；`confidence_deterministic` 保留对照（`agent_c/gaps.py::_Gaps.gaps`） |
 | 截断被读成「就这些」 | `gaps` 的 `truncated` + `warning`；`neighbors` 的 `truncated` + `budget_notes` | 触 `pair_budget` / `max_nodes` 会明说「结果不完整，不能据此断言就这些」（`agent_c/gaps.py::_Gaps.gaps`、`agent_c/neighbors.py::_Neighbors.neighbors`） |
-| 历史上确实跑通过一次 | `analysis_reports.kind` 与 `markdown_path` | lp-ball-12 有 1 行 C 任务、3 份报告（`hottest` 1 + `gaps` 2，`reports/000000-hottest.md` 等）；lp-ball-6 有 4 份、lp-ball-7 有 3 份 —— 说明这条链只在被派到时才长出来 |
+| 历史上确实跑通过一次 | `analysis_reports.kind` 与 `markdown_path` | lp-ball-12 有 1 行 C 任务、3 份报告（`hottest` 1 + `gaps` 2，`reports/000000-hottest.md` 等，旧布局）；lp-ball-6 有 4 份、lp-ball-7 有 3 份 —— 说明这条链只在被派到时才长出来 |
 
 ## 取数命令
 

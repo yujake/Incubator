@@ -291,7 +291,7 @@ pending 的文件名是 `object_sha256 or proof_sha256`（`v_pending_write.py::r
 |---|---|
 | `schema` | `"vsign/1"`（`vsigns.py::SIGN_SCHEMA`） |
 | `artifact_sha` | 被签正文的 sha；同时是文件名（`sign_path`，`vsigns.py::sign_path`） |
-| `artifact_path` | 签的载体（`reports/(f/b/e)-proof-*.md`） |
+| `artifact_path` | 签的载体（`manuscripts/F|B|E/` 下的 `f-proof-*` / `b-proof-*` / `e-proof-*`） |
 | `artifact_sha_rule` | 这把 sha 是什么的说明（`proofregistry.proof_sha`，不是文件字节 sha） |
 | `ledger` | 锚点（`verifications/<号>.jsonl#v-…` 或 `verifications/pending/<键>.jsonl#u-…`） |
 | `statement_id` | 命题号；空 = 未在册（合法形态） |
@@ -567,6 +567,8 @@ python -X utf8 -c "import sys;sys.path.insert(0,r'src');from agentflow import vs
 ```
 
 ### 8.2 签：4 份文件，3 份合格
+
+> 下表是 `lp-ball-15` 的历史读数，`artifact_path` 是**旧布局**（`reports/`）时期的路径；现行落点是 `manuscripts/<角色>/`。
 
 | 签文件 | `statement_id` | `artifact_path` | passes | `object_sha256` | `reconB` 判 | 对上的命题 |
 |---|---|---:|---:|---|---|---|

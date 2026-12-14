@@ -41,7 +41,7 @@ flowchart TD
 | 环节 | 具体形态 | 真身 file:line |
 |---|---|---|
 | D 给想法 | 写进派活文本或 `F.create_plan` 的 `problem` / `subgoals`（每个 `{sid,text,owner}`） | `specs/d.py::SPEC.brief.policy` |
-| 落稿 | 框架渲染 `reports/f-proof-<稿号>.md`，**三节顺序固定**：`## 命题` / `## 证明` / `## 依赖` | `manuscriptform.py::render_proof_manuscript`（节序见 `manuscriptform.py::render_proof_manuscript`）、`agent_f/manuscript.py` 的模块 docstring「命题」一节、`agent_f/manuscript.py` 的模块 docstring「证明」一节、`agent_f/manuscript.py` 的模块 docstring「依赖」一节 |
+| 落稿 | 框架渲染 `manuscripts/F/f-proof-<稿号>.md`，**三节顺序固定**：`## 命题` / `## 证明` / `## 依赖` | `manuscriptform.py::render_proof_manuscript`（节序见 `manuscriptform.py::render_proof_manuscript`）、`agent_f/manuscript.py` 的模块 docstring「命题」一节、`agent_f/manuscript.py` 的模块 docstring「证明」一节、`agent_f/manuscript.py` 的模块 docstring「依赖」一节 |
 | 形态闸（写盘前） | `## 命题` 恰好一节、`## 证明` 恰好一节且非空；`## 依赖` 缺节而正文引了在册号 ⇒ 整份退回 | `manuscriptform.py::formal_shape_problem`、`manuscriptform.py::dependency_section_problem` |
 | 三个节名逐字 | `## 命题` / `## 证明` / `## 依赖` | `depsection.py::SECTION_STATEMENT`、`depsection.py::SECTION_PROOF`、`depsection.py::SECTION_HEADING` |
 | V 读哪几节 | V **只审手稿**：命题正文读 `## 命题`、证明全文读 `## 证明`、依赖面读 `## 依赖` | `v_prompt.py::cold_start_prompt` |
@@ -60,7 +60,7 @@ flowchart TD
 
 ### 3.1 进表
 
-`run_experiment` 一次调用同时落四样：`experiments` 行（`result` / `exit_code` / `code_hash` / `observations`）、`out/experiments/<号>.log`、按档落一份手稿、以及同事务里的 `conjectures` 行（`specs/e.py::ACTIONS`、`specs/e.py::SPEC.write_set`；实现在 `agent_e/run_experiment.py::_RunExperiment.run_experiment`）。
+`run_experiment` 一次调用同时落四样：`experiments` 行（`result` / `exit_code` / `code_hash` / `observations`）、`out/exp-logs/<号>.log`、按档落一份手稿、以及同事务里的 `conjectures` 行（`specs/e.py::ACTIONS`、`specs/e.py::SPEC.write_set`；实现在 `agent_e/run_experiment.py::_RunExperiment.run_experiment`）。
 
 ### 3.2 三档结果各自的后果（这是链上最容易被写错的一格）
 
@@ -96,10 +96,10 @@ flowchart TD
 先把三件事分开，它们是三个不同的读数：
 
 **（a）`na` 在 lp-ball-15 里是 C5，不是 `attack_plan_rows`。**
-`projects/lp-ball-15/out/paper/ACCEPTANCE-CHECKS.json:7` 的 C5 是 `"kind": "c_analysis_runs", "na": true`（理由是"本趟未派 C"）。收工读数的 `na_groups` 里，只有 `看（关系分析）: ["c_analysis_runs"]`，`攻（攻坚推进）: []`。
+`projects/lp-ball-15/out/paper/ACCEPTANCE-CHECKS.json:7`（旧布局）的 C5 是 `"kind": "c_analysis_runs", "na": true`（理由是"本趟未派 C"）。收工读数的 `na_groups` 里，只有 `看（关系分析）: ["c_analysis_runs"]`，`攻（攻坚推进）: []`。
 
 **（b）`attack_plan_rows` 在 lp-ball-15 里根本没有被写进验收表 —— 不是被读成 `na`。**
-`ACCEPTANCE-CHECKS.json` 里有 9 条 check（C1–C9；文件 13 行），"攻"那一行是 `"kind": "plan_progress_rows"`（`projects/lp-ball-15/out/paper/ACCEPTANCE-CHECKS.json:8`）。收工读数里 `"kind": "attack_plan_rows"` 出现 **0** 次（现算命令见 §6）。
+`ACCEPTANCE-CHECKS.json` 里有 9 条 check（C1–C9；文件 13 行），"攻"那一行是 `"kind": "plan_progress_rows"`（`projects/lp-ball-15/out/paper/ACCEPTANCE-CHECKS.json:8`，旧布局）。收工读数里 `"kind": "attack_plan_rows"` 出现 **0** 次（现算命令见 §6）。
 这不是笔误，是框架口径要求的：`attack_plan_rows` 属于 `INFORMATIONAL_KINDS`（`closing.py::INFORMATIONAL_KINDS`）——它**只报立项数、不判 pass/fail、也不进研究链覆盖面**（`closing.py::INFORMATIONAL_KINDS`）。写它进表只会得到 `state=informational`；"攻"那一环的通过**只由 `plan_progress_rows` 决定**（`specs/m.py::SPEC.brief.policy`）。
 
 **（c）"攻"那一行真正的麻烦是 `unknown`，而它的根因是一条 `external_lit` 命题。**

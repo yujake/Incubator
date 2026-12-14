@@ -216,4 +216,6 @@ python -B -c "import sys;sys.path.insert(0,'agentflow/src');from agentflow impor
 python -B -c "import sys;sys.path.insert(0,'agentflow/src');from agentflow import artifacts as A;print(A.unowned('projects/lp-ball-15',['notes/A.md','reports/b-proof-000000.md','不存在的目录/x.md']))"
 ```
 
+> 上面 ③ 的 `reports/b-proof-000000.md` 是 `lp-ball-15` 的**旧布局**路径（历史读数，原样保留）；现行落点是 `manuscripts/B/`。
+
 本文档配套探针：`temp/syscomp1/artifacts_reading.py`。

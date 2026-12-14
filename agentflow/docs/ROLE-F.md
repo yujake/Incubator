@@ -20,8 +20,8 @@
 | 入 | 台账里在册的 `stmt:`（可引池） | 只读 | 写证明前的"依赖面" | `specs/f.py::SPEC.brief.policy` |
 | 入 | E 的实验读数 / A 的文献号 / V 的判词 | 回执 | 下一轮往哪打 | `specs/f.py::SPEC.brief.policy` |
 | 出 | `attack_plans` 行（`status` / `subgoals` / `history` / `best_partial`） | 表行 | `WRITE_SETS['F']` | `specs/f.py::SPEC.write_set` |
-| 出 | `reports/attack-<plan_id>.md`（阶段性推进台账） | 文件 | 一条一行（状态 / 依据 / 下一步） | `specs/f.py::SPEC.brief.policy` |
-| 出 | `reports/f-proof-<稿号>.md`（`## 命题` / `## 证明` / `## 依赖`） | 文件（框架渲染，不手写） | 交付物 | `specs/f.py::SPEC.brief.policy`、`manuscriptform.py::render_proof_manuscript` |
+| 出 | `work/F/attack-<plan_id>.md`（阶段性推进台账） | 文件 | 一条一行（状态 / 依据 / 下一步） | `specs/f.py::SPEC.brief.policy` |
+| 出 | `manuscripts/F/f-proof-<稿号>.md`（`## 命题` / `## 证明` / `## 依赖`） | 文件（框架渲染，不手写） | 交付物 | `specs/f.py::SPEC.brief.policy`、`manuscriptform.py::render_proof_manuscript` |
 | 出 | `reprocess_requests` / `search_requests` 行 | 表行 | 写集里 | `specs/f.py::SPEC.write_set` |
 | 出 | `conjectures` 行（"我提出过这条"） | 表行 | 开稿那一刻 | `specs/f.py::SPEC.write_set` |
 | 上报 | 稿路径 + `v_sign` 向上交给 **D**（不是向下派 B） | 回执 | D 携带 → B | `specs/f.py::SPEC.edges`、`specs/f.py::SPEC.brief.deliverable` |
@@ -76,7 +76,7 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 | 闸 | 内容 | file:line |
 |---|---|---|
 | 写集 | `attack_plans` / `reprocess_requests` / `search_requests` / `conjectures`；**`dependencies` 与 `statements` 都不在** | `specs/f.py::SPEC.write_set` |
-| 手稿写口 | `reports/f-proof-*` 由框架渲染；F 手写撞保留表 ⇒ `reserved_framework_artifact` | `tools/fs_tools.py::RESERVED_ARTIFACT_TABLE`、`specs/f.py::SPEC.brief.policy` |
+| 手稿写口 | `manuscripts/F/f-proof-*` 由框架渲染；F 手写撞保留表 ⇒ `reserved_framework_artifact` | `tools/fs_tools.py::RESERVED_ARTIFACT_TABLE`、`specs/f.py::SPEC.brief.policy` |
 | 计划归属 | 计划归立它的那个 F 实例，非属主读/推都拒（K3） | `agent_f/core.py::_Core._require_own_plan`、`agent_f/status.py::_Status.status`、`schema.py::AttackPlan`（`created_by`） |
 | 预算 | 四类键缺一 ⇒ 拒创建、一行不写（FC-18） | `schema.py::AttackPlan.to_dict`、`agent_f/create_plan.py::_CreatePlan.create_plan` |
 | 子目标关闭 | 只有 proof 级证据（`proof_experiment_ids`）才能 `closed`；数值支持只能 `supported_not_proved` | `schema.py::Document`、`specs/f.py::SPEC.brief.boundary` |
@@ -113,7 +113,7 @@ flowchart TD
     F -- "否（reduction）" --> G["new_subgoals 1–3 条<br/>→ 回 step"]
     F -- "是" --> H["product.proposition + steps[].cites<br/>过形态闸 + 在册闸"]
     H -- "闸不过" --> H1["proposition_form_refused<br/>dependency_section_missing<br/>稿一个字节都不写"]
-    H -- "过闸" --> I["框架渲染 reports/f-proof-稿号.md<br/>回 manuscript_path / manuscript_id"]
+    H -- "过闸" --> I["框架渲染 manuscripts/F/f-proof-稿号.md<br/>回 manuscript_path / manuscript_id"]
     I --> J["派 V 审这一份稿（只点稿，不给号）"]
     J --> K{"★ 判收②：V 判『成立』且 delivery.delivered？"}
     K -- "有毛病" --> L["按步号改稿 → 重送<br/>v-resubmit 义务未收口"]

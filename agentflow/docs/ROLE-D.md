@@ -24,11 +24,11 @@
 | 入 | 证据包（`relations` / `literature` / L1-L3） | 只读 | `trace_question` / `trace_l3` / `assess` | `specs/d.py::ACTIONS` |
 | 入 | A · 检索请求被认领后的结果 | 只读（`relations` 行） | `poll` → 问题行 | `specs/d.py::ACTIONS` |
 | 入 | E · 实验行 + `manuscripts/E/e-num-<E稿号>.md` | `exp:` 行 + 手稿 | 报告"已确定的结论"的目录行 | `specs/d.py::SPEC.brief.policy` |
-| 入 | F · `reports/f-proof-<稿号>.md` + V 的签 | 三节手稿 + 稿路径 | 携带单 → B | `specs/d.py::SPEC.brief.policy` |
+| 入 | F · `manuscripts/F/f-proof-<稿号>.md` + V 的签 | 三节手稿 + 稿路径 | 携带单 → B | `specs/d.py::SPEC.brief.policy` |
 | 出 | `research_questions` 行（问题/状态/等待集） | 表行 | `WRITE_SETS['D']` 第一张 | `specs/d.py::SPEC.write_set` |
 | 出 | `search_requests` 行（缺口 → 检索请求） | 表行 | `WRITE_SETS['D']` 第二张 | `specs/d.py::SPEC.write_set` |
-| 出 | `reports/RESEARCH.md`（七节） | 文件 | 跨趟记忆 | `specs/d.py::SPEC.brief.policy` |
-| 出 | `reports/<qid>-research.md` + 携带单 | 文件（`write_report` 渲染） | 交给 B 的那一份 | `specs/d.py::ACTIONS`、`agent_d/write_report.py::_WriteReport.write_report` |
+| 出 | `manuscripts/D/RESEARCH.md`（七节） | 文件 | 跨趟记忆 | `specs/d.py::SPEC.brief.policy` |
+| 出 | `manuscripts/D/d-research-<号>.md` + 携带单 | 文件（`write_report` 渲染） | 交给 B 的那一份 | `specs/d.py::ACTIONS`、`agent_d/write_report.py::_WriteReport.write_report` |
 | 出 | 携带单（`## 携带的证明手稿` 四列表） | 文件的一节 | B 按它寻址取稿 | `agent_d/write_report.py::_WriteReport.write_report`、`agent_d/write_report.py::_WriteReport._deliver_carried_to_b` |
 | 出 | `out/proofs/` 攻坚过程记录 | 文件（只许 `## 思路` / `## 依赖面参考`） | 不许带 `## 证明` | `specs/d.py::SPEC.brief.policy`、`tools/fs_tools.py::D_PROOF_BODY_MESSAGE` |
 | 只读 | `statements`（命题台账）、`conjectures`（猜想台账） | 只读 | D 只递指针 | `specs/d.py::SPEC.brief.policy`、`specs/d.py::SPEC.write_set` |
@@ -62,7 +62,7 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 | `research` | **qid** | 问题行（按三判据现算收口） | 停在 `researching` 不是出口（`specs/d.py::SPEC.brief.boundary`） |
 | `run_round` | **report**（一份 C 报告对象）；`submit`、`limit` | 串 `ingest→…→research` | spec 记着第 10 趟 T5 实测：**传字符串被 `invalid_params` 拒**（`specs/d.py::ACTIONS`） |
 | `propose_question` | **question**；`kind` ∈ `QUESTION_KINDS`、`priority` ∈ `PRIORITIES` | `research_questions` 新行 | 取值不在词表 ⇒ `bad_kind`（`specs/d.py::ACTIONS`） |
-| `write_report` | `out_path`（缺省 `reports/<qid>-research.md`） | **只写文件、不落表** | 路径跳出工作区 ⇒ 拒（`specs/d.py::ACTIONS`） |
+| `write_report` | `out_path`（缺省 `manuscripts/D/d-research-<号>.md`） | **只写文件、不落表** | 路径跳出工作区 ⇒ 拒（`specs/d.py::ACTIONS`） |
 
 > 动作面之上还有两件"不在这张表里、但会被拒"的写口：
 > `fs.write` / `fs.edit` 撞 `RESERVED_ARTIFACT_TABLE` ⇒ `reserved_framework_artifact`（`tools/fs_tools.py::RESERVED_ARTIFACT_TABLE`）；
@@ -80,7 +80,7 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 | policy（主导权） | **研究侧由你主导**：派 C/E/F、让 F 带 V 的签都由 D 决定，不必等 M 批准 | `specs/d.py::SPEC.brief.policy` |
 | policy（判据） | 证据够不够由**三条可核实判据**给（关键词零命中 / 最高度数低于阈值且无逐字核验引文 / 存在成对矛盾） | `specs/d.py::SPEC.brief.policy` |
 | policy（只递指针） | 向 B 登记只给三样：`proof_manuscript` / 命题号或实验号 / 出处；抄正文 ⇒ `d_gives_manuscript_pointers_only` | `specs/d.py::SPEC.brief.policy` |
-| policy（不给证明落稿） | 可以给"证明思路 + 依赖面参考"，**落稿与拿签不属于 D**；`reports/f-proof-<号>.md` 由 F 落 | `specs/d.py::SPEC.brief.policy` |
+| policy（不给证明落稿） | 可以给"证明思路 + 依赖面参考"，**落稿与拿签不属于 D**；`manuscripts/F/f-proof-<号>.md` 由 F 落 | `specs/d.py::SPEC.brief.policy` |
 | deliverable | 报告 + 两张表行；算做完 = 每条结论在"已确定的结论"有一行、四格都指得到盘上对象 | `specs/d.py::SPEC.brief.deliverable` |
 | signature_error | 「把没有证据写成没有争议」 | `specs/d.py::SPEC.brief.signature_error` |
 
@@ -137,14 +137,14 @@ flowchart TD
     E0 -- "仍不足" --> D0
     E0 -- "判不下去" --> G0["research.set_status=dropped<br/>＋写理由（两个终态之一）"]
     F0 --> H0["派 E 做数值 / 派 F 攻坚<br/>（一个方向一条派活）"]
-    H0 --> I0["F 落 reports/f-proof-稿号.md<br/>E 落 experiments 行 + e-num 稿"]
+    H0 --> I0["F 落 manuscripts/F/f-proof-稿号.md<br/>E 落 experiments 行 + e-num 稿"]
     I0 --> J0{"判收①：F 的稿有 V 的签？<br/>（D 自己不能派 V）"}
     J0 -- "无签" --> K0["让 F 去补签<br/>D 只核『带没带签』"]
-    J0 -- "有签" --> L0["write_report<br/>→ reports/&lt;qid&gt;-research.md ＋ 携带单 ＋ 索引四格"]
+    J0 -- "有签" --> L0["write_report<br/>→ manuscripts/D/d-research-&lt;号&gt;.md ＋ 携带单 ＋ 索引四格"]
     L0 --> M0{"判收②：四格都指得到盘上对象？<br/>（report_landing_reading）"}
     M0 -- "指不到" --> L0
     M0 -- "指得到" --> N0["派 B 入库（携带单 + 稿路径）"]
-    N0 --> O0["更新 reports/RESEARCH.md 七节<br/>（先读后改）"]
+    N0 --> O0["更新 manuscripts/D/RESEARCH.md 七节<br/>（先读后改）"]
 ```
 
 判收点共三处：**C0（三条判据）**、**J0（V 的签）**、**M0（四格可核）**；`research_questions.status` 与 `waiting_request_ids` 必须与现场一致才算收口（`specs/d.py::SPEC.brief.policy`、`specs/d.py::SPEC.brief.deliverable`）。
@@ -156,10 +156,10 @@ flowchart TD
 | 现象 | 读数（哪一趟 · 哪个字段 · 原话摘） | 判定 |
 |---|---|---|
 | 派活文本写了猜想号 | lp-ball-15 `2026-11-21T15:30:09`、`16:25:02`（派 F2 时）：`这一条派活没有出去：派活文本点名了 D 自己登记的猜想号 000000` | 机制正确：`dispatchpolicy.dispatch_text_problems` 判红（`dispatchpolicy.py::dispatch_text_problems`）；改法是只写方向 |
-| 覆盖研究手稿被拒 | lp-ball-15 `2026-11-21T15:50:56`：`reports/RESEARCH.md 已存在；要覆盖请显式传 overwrite=true` | 先 `fs.read` 后 `fs.edit`，或整份 `fs.write(overwrite=true)`（`specs/d.py::SPEC.brief.policy`） |
+| 覆盖研究手稿被拒 | lp-ball-15 `2026-11-21T15:50:56`：`reports/RESEARCH.md 已存在；要覆盖请显式传 overwrite=true`（旧布局） | 先 `fs.read` 后 `fs.edit`，或整份 `fs.write(overwrite=true)`（`specs/d.py::SPEC.brief.policy`） |
 | 定点替换超限 | lp-ball-15 `2026-11-21T16:16:58`：`new_string 有 8495 字节 > 单次定点替换上限 2000 字节` | 拆几处改或整份写；不是权限问题 |
 | 工具调用信封写错 | lp-ball-15 `t-000046` `2026-11-21T15:28:04`：`参数形状不对：args 里带了 name（='table.list'）…这一次没有执行` | 内层 `args` 不许再放工具名（只在调用的 `name` 字段） |
-| 读还没写的报告 | lp-ball-14 `2026-11-21T01:12:09`：`文件不存在：reports/RESEARCH.md（你读到的是「它不在」，不是「它是空的」）` | 用 `fs.list` 确认；新建走 `fs.write` |
+| 读还没写的报告 | lp-ball-14 `2026-11-21T01:12:09`：`文件不存在：reports/RESEARCH.md（你读到的是「它不在」，不是「它是空的」）`（旧布局） | 用 `fs.list` 确认；新建走 `fs.write` |
 | 反复确认已办完的板项 | lp-ball-15 末趟 `runs/D-20261121-170004-001.json`：`conductor.ack` 请求 7 条、`already_done` 6 条；`stop_reason=stop_file` | 已终态项不必再 ack；反复 ack 只是白跑 |
 
 **现算命令**

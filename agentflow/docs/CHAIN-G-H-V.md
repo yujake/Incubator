@@ -17,8 +17,8 @@
 flowchart TD
   TB[("B 台账 statements<br/>+ 逐字出处 quote_verified")]
   TB -->|"G 只读：定理类环境只能来自这里"| G["G：compose_claim<br/>（citations ≥ 1）"]
-  G --> DOC[("documents 行 + documents/&lt;id&gt;.md")]
-  G -->|"成文阶段"| PAPER["out/paper/main.tex<br/>main.pdf + MAPPING.json"]
+  G --> DOC[("documents 行 + manuscripts/G/&lt;doc_id&gt;.md")]
+  G -->|"成文阶段"| PAPER["out/package/main.tex<br/>main.pdf + MAPPING.json"]
 
   DOC -->|"派 H 审读"| H["H：review / review_report"]
   PAPER -->|"派 H 审论文"| H
@@ -31,8 +31,8 @@ flowchart TD
   D -->|"交台账（B 收录）"| TB
 
   subgraph PROOF["证明侧：签只从这里来"]
-    B["B：land_manuscript<br/>reports/b-proof-&lt;号&gt;.md"] -->|"派 V 送审<br/>statement_id + proof_manuscript"| V["V：verify_proof<br/>冷启动 · 两态"]
-    F["F：reports/f-proof-&lt;稿号&gt;.md"] -->|"送审"| V
+    B["B：land_manuscript<br/>manuscripts/B/b-proof-&lt;号&gt;.md"] -->|"派 V 送审<br/>statement_id + proof_manuscript"| V["V：verify_proof<br/>冷启动 · 两态"]
+    F["F：manuscripts/F/f-proof-&lt;稿号&gt;.md"] -->|"送审"| V
     E["E：exhaustion.md + 程序"] -->|"送审（穷举）"| V
   end
   V --> LED[("verifications/&lt;号&gt;.jsonl<br/>或 verifications/pending/&lt;sha&gt;.jsonl")]
@@ -42,7 +42,7 @@ flowchart TD
   VS -->|"★ B 收录 / 认领时翻第 3 位<br/>（V 不写 statements）"| TB
 
   TB -->|"证据够 → 正文才许写「已证明」"| G
-  DOC --> M["M：写 out/review/REPORT.md<br/>（交付说明，不是 H 的报告）"]
+  DOC --> M["M：写 out/report/REPORT.md<br/>（交付说明，不是 H 的报告）"]
   PAPER --> M
   RF -->|"收工门 review_files / reviewed_current_rows"| M
   ST --> M
@@ -72,9 +72,9 @@ flowchart TD
 ## 3. G → H：手稿怎么被审读
 
 1. **G 落稿**：`doc.compose_claim`（`citations` 至少 1 项）→ `doc.build_document` 落一行 `documents` 并渲染
-   `documents/<doc_id>.md`（`specs/g.py::ACTIONS`）。这一行是 H 的**唯一审校对象**：没有它，`doc.paper_compile`
+   `manuscripts/G/<doc_id>.md`（`specs/g.py::ACTIONS`）。这一行是 H 的**唯一审校对象**：没有它，`doc.paper_compile`
    会受控拒 `paper_not_registered`（`specs/g.py::SPEC.brief.policy`）。
-2. **H 审什么由派活说**：`doc_id` 或论文落点（通常 `out/paper/main.tex` / `main.pdf`）；H 用 `fs.read` 读，
+2. **H 审什么由派活说**：`doc_id` 或论文落点（通常 `out/package/main.tex` / `main.pdf`）；H 用 `fs.read` 读，
    用 `review.scan(kinds=[…])` 一次拿七类机械读数（`specs/h.py::SPEC.brief.boundary`、`specs/h.py::SPEC.brief.policy`）。
 3. **H 判什么**：四条审稿清单 + 六项正文禁令 + 骨架与证明粒度（`specs/h.py::SPEC.brief.policy`）；每条问题都要
    **指得到行**（行号或逐字引文），读不到就如实落「没查成什么」（`specs/h.py::SPEC.brief.policy`）。
@@ -97,7 +97,7 @@ flowchart TD
 
 ### 4.1 在册路（B 自己产出的证明）
 
-`own.land_manuscript` 把正文落成 `reports/b-proof-<命题号>.md`（三节：`## 命题` / `## 证明` / `## 依赖`；
+`own.land_manuscript` 把正文落成 `manuscripts/B/b-proof-<B稿号>.md`（三节：`## 命题` / `## 证明` / `## 依赖`；
 只写文件、幂等）→ 派 V 审这一份手稿（`V.verify_proof`，带 `statement_id` + `proof_manuscript`）→
 签到位后签块由收方秘书 `secretary:B` 落回稿里 → 最后 `own.ingest_manuscript` 按 `target_stmt_id` +
 `cells=["proof_text"]` 收录（第 3 位翻真）（`specs/b.py::ACTIONS`、`specs/b_sign_policy.py::SIGN_SUBMIT_POLICY`）。
@@ -291,7 +291,7 @@ pending 台账的文件名是 **64 位 hex 的对象内容 sha**（正文 sha �
 
 口径：等级只由五元位现算（`evidencebits.py::derive_grade`；映射 `evidencebits.py` 的模块 docstring「等级机械派生（不许任何角色自报等级）」一节）；`evidence_kind` 是历史列，
 只由等级反算（`evidencebits.py::kind_from_bits`）。15 的 13 条 `theorem` 类里 10 条 `conjecture`（外引文献命题）、
-3 条 `pre_theorem`（自有结果）；**一条 `theorem` 都没有** —— 与 `out/review/REPORT.md` 第四节的自述一致。
+3 条 `pre_theorem`（自有结果）；**一条 `theorem` 都没有** —— 与 `out/review/REPORT.md`（旧布局）第四节的自述一致。
 
 ### 7.3 三条红/绿（定义先写清）
 
@@ -316,10 +316,10 @@ pending 台账的文件名是 **64 位 hex 的对象内容 sha**（正文 sha �
 |---|---|---|
 | 任务数 / 角色分布 | 179（M29 / A32 / B14 / D23 / E2 / F63 / **V15** / **G1** / **H0**） | **H = 0**：审读这一段没发生 |
 | G 的产出 | `documents` 1 行（`kind=note`、4 条 claim 全 `cross_check`、`status=draft`） | 手稿存在；未冒 proof 级（对） |
-| H 的产出 | `review_findings` 0 行；`out/review/` 里只有 M 的 `REPORT.md` / `STATUS-*` / `m-verdicts.jsonl`，**没有任何 `*-review.md`** | `review_files` 这一档为 0 |
+| H 的产出 | `review_findings` 0 行；`out/review/`（旧布局）里只有 M 的 `REPORT.md` / `STATUS-*` / `m-verdicts.jsonl`，**没有任何 `*-review.md`** | `review_files` 这一档为 0 |
 | V 的产出 | 4 份签 / 7 行在册 + 19 行 pending / 9 份 V 稿 | 见 §7.1 |
 | 证明稿 | `f-proof-*.md` 4 份（4 份有签）；`b-proof-*.md` 12 份（**0 份有签**） | B 族稿的签义务未清 |
-| 交付说明 | `out/review/REPORT.md`（M 写）第四节自述：「没有任何一条命题到达 theorem 级」 | 与 grade 分布一致 |
+| 交付说明 | `out/review/REPORT.md`（M 写，旧布局）第四节自述：「没有任何一条命题到达 theorem 级」 | 与 grade 分布一致 |
 
 ---
 
@@ -340,7 +340,7 @@ pending 台账的文件名是 **64 位 hex 的对象内容 sha**（正文 sha �
 | B 收录 / 认领 | 没有签 ⇒ 不翻第 3 位；第二阶段「精准替换」被拒 `optimized_blocked` | `v_sign.py::land_sign_without_ledger`、`specs/b_sign_policy.py::SIGN_SUBMIT_POLICY` |
 | H 采信 | 等级没到 `theorem`、也没有 `pre_theorem` + 三票签行 ⇒「这条我采信不了」 | `specs/h.py::SPEC.brief.boundary` |
 | 收工门 | `statements_unsigned` 逐条点名「既无 V 签也未放弃」；`unsigned_manuscripts` 单列 | `closing.py::statements_unsigned_reading`、`closing.py::check_closing` |
-| M 的交付说明 | 只能把未签的写成「未清偿的义务」，不许标 theorem 级 | `projects/lp-ball-15/out/review/REPORT.md` 第四节 |
+| M 的交付说明 | 只能把未签的写成「未清偿的义务」，不许标 theorem 级 | `projects/lp-ball-15/out/review/REPORT.md`（旧布局）第四节 |
 
 **真机反例（这条闸真的拦住了东西）**：`lp-ball-15` 的 10 条外引命题与 3 条自有命题里，只有 3 条拿到
 `pre_theorem`；16 份证明手稿（`f-proof` 4 + `b-proof` 12；f 的 4 份全有签、b 的 12 份全无签）里 12 份 B 族稿
@@ -384,18 +384,18 @@ pending 台账的文件名是 **64 位 hex 的对象内容 sha**（正文 sha �
    （`secretary_sign.py::SignMixin.decide_sign_issuance`）。`within_call` 不参与判定。
 4. **`lp-ball-15` 的在册签指向一条 concept**：`out/vsigns/2f77e321….json` 的 `statement_id=000003`，
    而 `000003` 是 `support function`（`kind=concept`、`grade=not_applicable`）；被签的
-   `reports/f-proof-000003.md` 说的是 `c(p)` 的单调性。签指向的对象与正文不是同一条命题。
+   `reports/f-proof-000003.md`（旧布局）说的是 `c(p)` 的单调性。签指向的对象与正文不是同一条命题。
 5. **同一份在册签落了盘，却没换到第 3 位**：`000003` 行 `bits.reviewed=false`、`proof=false`、
    `proof_text=""`，而签文件 + 7 行台账都在。原因在口径里：2026-11-08 起 V 不写 `statements`，翻位是
    B 收录时的活（`v_sign.py::land_sign_without_ledger`），而 B 没收录这一条。
 6. **一份签格式不合格**：`2f77e321` 三票的 `object_sha256` 全空；写侧闸 `malformed_sign_file` 是
    2026-11-21（SIGNMAL）之后才补的，这一份签在补之前落的盘（`vsigns.py::MALFORMED_SIGN_FILE`、`vsigns.py::sign_file_problems`）。
-7. **`lp-ball-15` 的 H 任务为 0**：179 个任务里没有一个 `role=H`；`review_findings=0`、`out/review/` 无
+7. **`lp-ball-15` 的 H 任务为 0**：179 个任务里没有一个 `role=H`；`review_findings=0`、`out/review/`（旧布局）无
    `*-review.md`、`documents.status=draft`。G→H 这一段在盘上没有发生。
-8. **`out/review/REPORT.md` 的两个数字与盘上对不上**：第二节读数表写「statements 12 行」
-   （`projects/lp-ball-15/out/review/REPORT.md:21`），`data/statements.json` 实测 190 行（177 concept + 13 theorem）；
-   第四节写「B 族稿仍有 14 份（`b-proof-000000.md` … `b-proof-000011.md`）」（`projects/lp-ball-15/out/review/REPORT.md:36`），
-   盘上 `reports/b-proof-*.md` 实测 **12 份**（编号范围只到 `000011`）—— 差 2 份，报告没点名另外 2 份是什么。
+8. **`out/review/REPORT.md`（旧布局）的两个数字与盘上对不上**：第二节读数表写「statements 12 行」
+   （`projects/lp-ball-15/out/review/REPORT.md:21`，旧布局），`data/statements.json` 实测 190 行（177 concept + 13 theorem）；
+   第四节写「B 族稿仍有 14 份（`b-proof-000000.md` … `b-proof-000011.md`）」（`projects/lp-ball-15/out/review/REPORT.md:36`，旧布局），
+   盘上 `reports/b-proof-*.md`（旧布局）实测 **12 份**（编号范围只到 `000011`）—— 差 2 份，报告没点名另外 2 份是什么。
 9. **一趟 3 转 clean 没落签**：`verifications/000003.jsonl` 里 `review_call=4fe1fcef3925` 有
    `review_pass=1,2,3` 三行全「成立」（16:49:55 / 16:52:25 / 16:54:09），却没有对应签文件；同一 sha 的
    另一趟 `63d3444b63bb` 在 16:58:56 落了签。`runs/` 里 13 份 `V-*.json` 的 `end_ts` 分钟表是

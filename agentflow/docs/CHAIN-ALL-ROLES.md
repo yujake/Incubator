@@ -246,14 +246,14 @@ sequenceDiagram
     Note over B: statements（秘书唯一写点）· conjectures
 
     M->>G: summon（全部方向落定 ⇒ 成文）
-    Note over G: documents（doc.build_document 四闸）· dependencies<br/>· review_findings · out/paper/MAPPING.json
+    Note over G: documents（doc.build_document 四闸）· dependencies<br/>· review_findings · out/package/MAPPING.json
     G->>H: summon（送审，落点 doc_id）
-    Note over H: review_findings · documents(status) · out/review/<doc_id>-review.md
+    Note over H: review_findings · documents(status) · out/report/<doc_id>-review.md
     H->>A: summon（引文核实，仅当对不上）
     H-->>G: 回执 findings（不是边）
 
     M->>M: conductor.closing（八格 + 内容级验收）
-    Note over M: out/review/REPORT.md · out/package/ACCEPTANCE-TARGETS.json<br/>· out/review/m-verdicts.jsonl
+    Note over M: out/report/REPORT.md · out/package/ACCEPTANCE-TARGETS.json<br/>· out/report/m-verdicts.jsonl
     M-->>U: final + 收工结论（can_close 三态）
 ```
 
@@ -273,7 +273,7 @@ sequenceDiagram
 | 成文 | G | `documents`（唯一写点 `doc.build_document`）、`dependencies`、`review_findings` | `src/agentflow/specs/g.py::SPEC.write_set`、`src/agentflow/store.py::direct_write_refusal` |
 | 审校 | H | `review_findings`、`documents`（仅 status） | `src/agentflow/specs/h.py::SPEC.write_set`、`src/agentflow/capabilities.py::READ_ONLY_WRITE_EXCEPTIONS` |
 | 形式化（可选） | L | `experiments`（`method="formal"`） | `src/agentflow/specs/l.py::SPEC.write_set` |
-| 收工 | M | `out/review/REPORT.md`、验收表、`out/review/m-verdicts.jsonl` | `src/agentflow/specs/m.py::SPEC.brief.deliverable` |
+| 收工 | M | `out/report/REPORT.md`、验收表、`out/report/m-verdicts.jsonl` | `src/agentflow/specs/m.py::SPEC.brief.deliverable` |
 
 ---
 

@@ -122,8 +122,8 @@ M 填了也没地方填 —— 形状里就不存在那一格。
 | **C** | 关系读数：`C.hottest` / `C.gaps` / `C.contradictions`（不过模型、确定性，**产物就是返回值**） | 说清要看哪一类读数 | 回执里有读数本体（C 不落台账，`tasks` 里只有一行 `role=C`）。`src/agentflow/specs/m.py::SPEC.brief.policy` |
 | **D** | 研究侧执行的总入口：派 F 攻坚、补检索/补实验、把带 V 签的穷举报告转交、核签（缺签由 D 让 F 补） | 要动哪条结论（猜想/断言/验收档） | D 的回执把产物落成台账行（`attack_plans` / `verifications` / 报告索引四格）。`src/agentflow/specs/m.py::SPEC.brief.policy` |
 | **E** | **M 不主动派 E**（研究执行归 D）；两处例外：M 自己写的核验脚本交给 E 跑、G8 复跑 `verify.run_experiment` | 脚本路径 `script_path`（长文本先 `fs.write` 落盘） | `experiments` 落了一行且带 `code_hash` + 整数 `exit_code`。`src/agentflow/specs/m.py::SPEC.brief.policy` |
-| **G** | **全部方向落定之后**才统一派 G 成文；论文正文由 G 自己写 | 说清交付形态（论文/手稿/清单/报告），给 A 收回来的对口文献 | `out/paper/main.tex` + `main.pdf` + 两份验收表 + `MAPPING.json`（论文包）；或 `documents` 一行 + `REPORT.md`（手稿）。`src/agentflow/specs/m.py::SPEC.brief.policy` |
-| **H** | 审校：审哪份稿、落点在哪 | `doc_id` + 正文落点；**不要填 `action`** | `review_findings` 有行、`out/review/<doc_id>-review.md` 存在（`review_files` 数它）。`src/agentflow/specs/m.py::SPEC.brief.policy` |
+| **G** | **全部方向落定之后**才统一派 G 成文；论文正文由 G 自己写 | 说清交付形态（论文/手稿/清单/报告），给 A 收回来的对口文献 | `out/package/main.tex` + `main.pdf` + 两份验收表 + `MAPPING.json`（论文包）；或 `documents` 一行 + `REPORT.md`（手稿）。`src/agentflow/specs/m.py::SPEC.brief.policy` |
+| **H** | 审校：审哪份稿、落点在哪 | `doc_id` + 正文落点；**不要填 `action`** | `review_findings` 有行、`out/report/<doc_id>-review.md` 存在（`review_files` 数它）。`src/agentflow/specs/m.py::SPEC.brief.policy` |
 
 **派不动的四个**（不是故障，是边不存在）：
 
@@ -181,7 +181,7 @@ flowchart TD
     J{"这一轮动了哪条结论<br/>conductor.ledger 核它动没动"}
     N["换路：换伙伴 / 换动作 / 写清缺口<br/>（成功后代 + 板项清干净 ⇒ conductor.retire_child）"]
     G{"收工门<br/>conductor.closing 八格 ∧ goal_met ∧ 名册净 ∧ 程序停 ∧ 无 blocker"}
-    DONE(["final：out/review/REPORT.md + 验收表<br/>+ m-verdicts.jsonl"])
+    DONE(["final：out/report/REPORT.md + 验收表<br/>+ m-verdicts.jsonl"])
     U --> R --> Q
     Q -->|"缺材料 / 缺命题 / 缺证据 / 要审校"| P
     Q -->|"都齐了"| G
@@ -281,7 +281,7 @@ can_close = 八格逐格 ∧ m_says_done ∧ retire.complete ∧ programs_ok ∧
   按不能交处理（exit 1）。
 - **M 的那一格**：`goal_met` + `basis` + 自列的 `task_list`（`src/agentflow/tools/conductor_tools.py::conductor_closing`）；
   不给 ⇒ `m_says_done=false`（"没人判过"不是"判过能交"）。
-- **两处收工必需物**：`out/review/REPORT.md` 与 `out/package/ACCEPTANCE-TARGETS.json`；
+- **两处收工必需物**：`out/report/REPORT.md` 与 `out/package/ACCEPTANCE-TARGETS.json`；
   预算余量掉到 `budget.PAPERWORK_RESERVE_USD`（今天 $1.00）以下时**先落盘再攻证明**
   （政策句 `src/agentflow/specs/m.py::SPEC.brief.policy`，正文本体 `budget.PAPERWORK_FIRST_RULE`）。
 - **收工的那句话**：`conductor.closing` 的 `can_close` 是**三态**（`bool | None`）；

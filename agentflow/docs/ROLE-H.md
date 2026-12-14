@@ -55,14 +55,14 @@ H 的三态纪律：`dependencies` **没查**（显式 `None`）与「查了、�
 |---|---|---|---|---|
 | 入 | 派活 `params` | M / G / B（`conductor.summon`） | 动作参数门 | `review_report` 的 `own_errors` 是必填（`specs/h.py::ACTIONS`） |
 | 入 | `documents` 行 | G 的 `build_document` | `doc_id` 参数 | 没有它就没有审校对象（`documents.status` 只有那一行可改） |
-| 入 | 论文正文 / PDF | G 的 `fs.write` + `paper_compile` | `fs.read` 读 | 落点通常 `out/paper/main.tex`（`specs/h.py::SPEC.brief.boundary`） |
+| 入 | 论文正文 / PDF | G 的 `fs.write` + `paper_compile` | `fs.read` 读 | 落点通常 `out/package/main.tex`（`specs/h.py::SPEC.brief.boundary`） |
 | 入 | `statements` 行 + 逐字出处 | B（`quote_verified`） | 采信规则第 1 条 | 正文与台账**逐字一致**才算采信（`specs/h.py::SPEC.brief.boundary`） |
 | 入 | `verifications/<号>.jsonl`（或 `pending/<sha>.jsonl`） | V 的签行 | 采信规则例外档 | 等级 `pre_theorem` 的凭据 = 三票齐的签行（`specs/h.py::SPEC.brief.boundary`） |
 | 入 | `dependencies` | 库（缺省）/ 调用方（显式三态） | `review` / `verify_fixes` / `review_report` | 显式 `None` = 没查 ⇒ 不许 `accepted`（`specs/h.py::SPEC.brief.boundary`） |
 | 入 | `review.scan` 七类读数 | 工具（只读） | H 自己的交付与回报 | `checked=false` 只表示没查成，不是零命中（`specs/h.py::SPEC.brief.policy`） |
 | 出 | `review_findings` 行 | `review` / `verify_fixes` / `record_finding` | `data/review_findings.json` | `level` ∈ `FINDING_LEVELS`（error/warning/info，`schema.py::FINDING_LEVELS`） |
 | 出 | `documents.status` | `review` / `verify_fixes` | `data/documents.json` | `accepted` 必须有一条钉住该版的签名（`tools/review_tools.py::CODE_ACCEPT_WITHOUT_PIN`） |
-| 出 | 审校报告 | `review_report` | `out/review/<doc_id>-review.md` | 落点由框架定（`tools/review_tools.py::DEFAULT_REPORT_SUBDIR`） |
+| 出 | 审校报告 | `review_report` | `out/report/<doc_id>-review.md` | 落点由框架定（`tools/review_tools.py::DEFAULT_REPORT_SUBDIR`） |
 | 出 | `note` | H 自己 | `notes/<角色号>.md` | 记这一轮的判断与纠结 |
 | 出 | 复审裁决 | `verify_fixes` 的 `close_as` | `documents.status` | `close_as="unresolved_review"` ⇒ 交人复核（轮数上限已撤除） |
 
@@ -96,7 +96,7 @@ H 的三态纪律：`dependencies` **没查**（显式 `None`）与「查了、�
 | boundary ④ | G8（可复跑门）不归 H 跑：证据只有 `experiments` 台账行（`code_hash` + 整数 `exit_code`），由收工门现算；H 看到正文引了台账里没有的 `exp:` 号就落 finding | `specs/h.py::SPEC.brief.boundary` |
 | boundary ⑤ | **采信规则**：逐字一致（`quote_verified`）+ 等级到 `theorem`（凭据 = `experiments` 行 + V 签）；开关关时文字证明采信 `pre_theorem`，凭据是 V 逐行走查的三票齐签行 | `specs/h.py::SPEC.brief.boundary` |
 | boundary ⑥ | 「开关开着但没有检查器」⇒ 按**没查**处置（写环境缺口 `no_backend` / `tool_crashed`），不许读成「断言不成立」、不许写「已形式化验证」 | `specs/h.py::SPEC.brief.boundary` |
-| boundary ⑦ | 审什么、在哪由派活告诉；审校报告由 `review_report` 落框架定的 `out/review/<doc_id>-review.md` | `specs/h.py::SPEC.brief.boundary` |
+| boundary ⑦ | 审什么、在哪由派活告诉；审校报告由 `review_report` 落框架定的 `out/report/<doc_id>-review.md` | `specs/h.py::SPEC.brief.boundary` |
 | boundary ⑧ | 裁决四档：有 error ⇒ `rejected`；依赖闭合没查 ⇒ `unverified`；只有 warning ⇒ `accepted_with_warnings`；都没有 ⇒ `accepted`；判 `accepted` 时框架**签一条**（钉住那一版内容哈希） | `specs/h.py::SPEC.brief.boundary` |
 | signature_error | 「把『这一轮没查出 error』说成『这份稿子没问题』（只有 warning 不等于审过了）」 | `specs/h.py::SPEC.brief.signature_error` |
 | deliverable | `review_findings` 行 + `documents.status`；每条 finding 指得到节或行；算做完 = 一次审校在 status 上给出裁决 | `specs/h.py::SPEC.brief.deliverable` |
@@ -159,7 +159,7 @@ H 的结构保护是一条**运行期断言**，不是提示词：审校前后�
 
 ```mermaid
 flowchart TD
-  P["派活：审 doc:&lt;id&gt;<br/>（或 out/paper/main.tex）"] --> H["H 这一趟"]
+  P["派活：审 doc:&lt;id&gt;<br/>（或 out/package/main.tex）"] --> H["H 这一趟"]
   H -->|"fs.read 稿 / 附录"| H1["读成文后的样子"]
   H -->|"review.scan（七类一次拿全）"| SC["findings[] + detail[] + bad[]"]
   H1 --> CL["四条清单 + 六项正文禁令<br/>+ 骨架与证明粒度"]
@@ -170,7 +170,7 @@ flowchart TD
   V -->|"error"| REJ["documents.status = in_review<br/>verdict=rejected"]
   V -->|"依赖没查"| UNV["verdict=unverified<br/>不许 accepted"]
   V -->|"无 error"| ACC["documents.status = accepted<br/>+ 签一条钉住这一版"]
-  ACC -->|"review.report"| REP["out/review/&lt;doc_id&gt;-review.md"]
+  ACC -->|"review.report"| REP["out/report/&lt;doc_id&gt;-review.md"]
   REJ -->|"G revise"| G["G 改稿"]
   G -->|"送回复审"| H
   UNV -->|"补查依赖"| H
@@ -188,9 +188,9 @@ flowchart TD
 | 把 `review.scan` 读数当 finding 塞库 | 当场拒收（7/7），kind 不在词表 | `specs/h.py::SPEC.brief.policy` | — |
 | 没审就判通过 | `checked=False` + 理由（台账不留行） | `specs/h.py::SPEC.brief.boundary` | — |
 | 给研究报告体判 `accepted` | 只能落 error 级 finding（⇒ `rejected`）或压 `accepted_with_warnings`；`accepted` 在这一形态上不可用 | `specs/h.py::SPEC.brief.policy` | lp-ball-15 的 `documents 000000`（kind=note、4 条 claim 全 `cross_check`）**未被审**，所以这一形态在盘上没有裁决 |
-| 改完不复核 | 收工门 `reviewed_current_rows` 掉（签名钉的是旧版） | `specs/h.py::SPEC.brief.boundary` | lp-ball-15：`documents.status=draft`、`review_findings=0`、`out/review/` 里只有 M 的 `REPORT.md` / `STATUS-*` / `m-verdicts.jsonl`，**没有任何 `*-review.md`** |
+| 改完不复核 | 收工门 `reviewed_current_rows` 掉（签名钉的是旧版） | `specs/h.py::SPEC.brief.boundary` | lp-ball-15：`documents.status=draft`、`review_findings=0`、`out/review/`（旧布局）里只有 M 的 `REPORT.md` / `STATUS-*` / `m-verdicts.jsonl`，**没有任何 `*-review.md`** |
 | 只派 `doc_id`（漏 `own_errors`） | 派活那一刻被参数门拒 | `specs/h.py::ACTIONS` | — |
 
 **读数**：`projects/lp-ball-15` 的 179 个任务里 **H = 0 趟**（M29 / A32 / B14 / D23 / E2 / F63 / V15 / G1）。
-这不是「H 没查出问题」，而是**审读这一段根本没发生** —— `review_findings` 0 行、`out/review/` 无审校报告、
+这不是「H 没查出问题」，而是**审读这一段根本没发生** —— `review_findings` 0 行、`out/review/`（旧布局）无审校报告、
 稿件停在 `draft`。链的「可信」在这里断掉：G 交的稿没有任何一份被「发现者 ≠ 修正者」的结构看过。

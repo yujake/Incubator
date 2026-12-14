@@ -145,11 +145,11 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 |---|---|---|---|---|---|---|
 | **A** 文献检索 | 把搜索请求变成已登记的文献行，并如实报告每次失败 | D、F、H、M | B | `search_requests`、`literature` | 6 | `literature` 行、`search_requests.outcome`、下载与抽读件 |
 | **B** 文献整理 | 第一阶段机械录入；第二阶段逐个优化（洗稿→重拿 V 签→精准替换），自驱 | A、D、E、F、M | C、D、H、L、V | `statements`、`relations`、`conjectures`、`literature`、`reprocess_requests` | 10 | 概念行/命题行、关系行、`manuscripts/B/b-proof-*.md` 副本 |
-| **C** 关系分析 | 用确定性代码算图与计数，只在排序与措辞上用模型 | B、D、F、G、L、M | （空） | `analysis_reports`、`search_requests` | 10 | `analysis_reports` 一行 + `work/C/<report_id>-<kind>.md` |
+| **C** 关系分析 | 用确定性代码算图与计数，只在排序与措辞上用模型 | B、D、F、G、L、M | （空） | `analysis_reports`、`search_requests` | 10 | `analysis_reports` 一行 + `manuscripts/C/c-analysis-<号>.md` |
 | **D** 研究循环 | 把一个方向收敛成有证据的结论，或如实说证据不足 | B、F、G、M | A、B、C、E、F | `research_questions`、`search_requests` | 14 | `manuscripts/D/RESEARCH.md`、问题状态、检索/实验请求 |
 | **E** 数值实验 | 把一条断言变成可复现的实验或反例 | D、F、H、M | B、D、V | `experiments`、`conjectures` | 4 | `experiments` 行 + `out/exp-logs/*.log` + `manuscripts/E/e-num-*.md` |
 | **F** 多轮攻坚 | 在预算内一轮轮逼近平息或反例，并如实报告进展 | D、M | A、C、D、E、V | `attack_plans`、`conjectures`、`search_requests`、`reprocess_requests` | 5 | `attack_plans` 行 + `work/F/attack-*.md` + `manuscripts/F/f-proof-*.md` + V 签 |
-| **G** 论文撰写 | 把台账里的结论汇编成可审校的稿件，附每条断言的来路 | M | C、D、H | `documents`、`dependencies`、`review_findings` | 7 | `documents` 行 + `manuscripts/G/paper-<doc_id>.md` + `out/package/*` + `MAPPING.json` |
+| **G** 论文撰写 | 把台账里的结论汇编成可审校的稿件，附每条断言的来路 | M | C、D、H | `documents`、`dependencies`、`review_findings` | 7 | `documents` 行 + `manuscripts/G/<doc_id>.md` + `out/package/*` + `MAPPING.json` |
 | **H** 审校（只读） | 只判稿件有没有把自己说清楚，不判数学对不对 | B、G、M | A、E | `documents`、`review_findings` | 5 | `review_findings` 行、`documents.status`、`out/report/<doc>-review.md` |
 | **V** 证明验证 | 把证明按写成后的样子整体重读，逐条查硬禁令与同段依据，给两态结论 | B、E、F | （空） | （空） | 3 | `verifications/<号>.jsonl` 或 `pending/<sha>.jsonl`、`out/vsigns/<sha>.json`、稿上签块（签块由收方秘书落） |
 | **L** Lean 形式化 | 把 B 登记的那条命题与证明链路忠实搬进 Lean，交给检查器真跑 | B | C | `experiments` | 3 | `code/formal/<声明名>.lean` + 检查器原话 + `experiments` 行 |
@@ -199,7 +199,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 - **吐**：`analysis_reports` 一行（落库口是 `AnalysisReport.persist()`，`handle` 在用：
   `agent_c/_support.py::AnalysisReport.persist`；自由产出的登记口是 `analysis.register_report`，登记在
   `READONLY_CALL_EXCEPTIONS["C"]` 里的**自有产物代理**，`src/agentflow/tools/base.py::READONLY_CALL_EXCEPTIONS`）＋
-  `work/C/<report_id>-<kind>.md`。
+  `manuscripts/C/c-analysis-<号>.md`。
 - **硬约束**：计数、索引、图搜索、路径枚举、去重、评分、溯源**全部由代码算**，不许模型重算；
   模型只能给排列或"值不值得研究"的判断，不许改分数、不许删路径；钩子坏了退回确定性顺序并写明。
 - **出边为空**：C 不向任何人发请求；缺口要变成检索/实验请求时，由调用方（D）去做。
@@ -247,7 +247,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 - **吃**：`statements`（含 `kind=concept` 的概念行）、`experiments`、B 的台账、D 的研究稿、
   C 的分析报告；`compose_claim` 组织 claims。
 - **吐**：`documents` 行（`doc_id`、`kind`、`title`、`markdown_path`、`claims`、`status`、
-  `content_sha256`）＋ `manuscripts/G/paper-<doc_id>.md`；成文阶段 `out/package/main.tex`、`out/package/main.pdf`、
+  `content_sha256`）＋ `manuscripts/G/<doc_id>.md`；成文阶段 `out/package/main.tex`、`out/package/main.pdf`、
   `out/package/MAPPING.json`；引用依赖 `dependencies`。
 - **硬约束**：不做语义判定（引文是否可达、强度是否超过引文由判据与 H 判）；`evidence_kind` 历史列
   写错会导致断言强度错；没有证据的判断不进稿件；证据不足要回去要（交 D），不许把话说软。
@@ -909,7 +909,7 @@ git check-ignore -v agentflow/tests/whatever.py                                 
 
 ### 9.4 demo：现在是 4 份历史导出，D-2 后换成一整份真机工作区
 
-根 `demo/` **现在是四份历史真机导出**（`mp1`–`mp4`）：各带 paper（`out/paper/main.tex` / `main.pdf`）、
+根 `demo/` **现在是四份历史真机导出**（`mp1`–`mp4`）：各带 paper（`out/paper/main.tex` / `main.pdf`，旧布局）、
 编译回执、验收表、交付报告与研究手稿，但**四份都没有 `data/`** —— 台账快照没导出，正文里的数字
 **不能**从这个目录复算。它们来自 `projects/`（git-ignored）的历史真机，把它们当**证据**，不是可复现构建。
 **产品自带的 `agentflow demo` 与 `agentflow/demo/` 是另一件事**（2026-11-22 DEMORETIRE，见 §9.3）。

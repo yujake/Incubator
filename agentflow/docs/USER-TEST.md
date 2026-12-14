@@ -47,9 +47,9 @@ REPRO_RESULT: {"anchor": "written", "touched_main_tex": false}
 > `code/compile_paper.py` 是**项目自带脚本**那条通道。业主 2026-10-13 裁定逐字
 > 「paper_package 里那些东西都是古早废案了，我们要智能体写文章」⇒ 那条通道整条退场
 > （`draft/117`）：不再有"渲染锚"，框架也不再要求任何项目脚本。**今天新面的走法**：
-> 正文由 **G 自己用 `fs.write` 写进 `out/paper/main.tex`**（散文体、章节自排），
-> 再调工具 **`doc.paper_compile`**（只给 G）编出 `out/paper/main.pdf`，并读**框架自己写**的
-> 回执 **`out/paper/COMPILE-RECEIPT.json`** 核 `tex_sha256`（是不是盘上那份 `main.tex`
+> 正文由 **G 自己用 `fs.write` 写进 `out/package/main.tex`**（散文体、章节自排），
+> 再调工具 **`doc.paper_compile`**（只给 G）编出 `out/package/main.pdf`，并读**框架自己写**的
+> 回执 **`out/package/COMPILE-RECEIPT.json`** 核 `tex_sha256`（是不是盘上那份 `main.tex`
 > 的摘要）与 `pages`；交付论文那一档还要两份验收表（`ACCEPTANCE.md` /
 > `ACCEPTANCE-TARGETS.json`，**M** 写）。构件这个工作区的那支临时脚本
 > （`D:\Incubator\temp\_p53_new_ws.py`）**仍然在按旧路往工作区里写 `code/` 那一对脚本**
@@ -236,7 +236,7 @@ python -B -m agentflow.cli --root projects\user-test-1 run-agent M --task $task 
 ```powershell
 cd D:\Incubator\agentflow\projects\user-test-1
 python -B -m agentflow.cli --root . inbox      # 应为空
-python -B -m agentflow.cli --root . closing --project-dir . --report out\review\REPORT.md
+python -B -m agentflow.cli --root . closing --project-dir . --report out\report\REPORT.md
 ```
 
 **该看到**（实测，这是真机跑过 15 趟的那个包）：
@@ -257,7 +257,7 @@ python -B -m agentflow.cli --root . closing --project-dir . --report out\review\
 
 > ⚠️ **这一屏也是"旧路"的真机记录**（那一格当时叫 `anchor`）。**2026-10-13 起它改名叫 `paper`**，
 > 判据也从"渲染锚三维（源表 / 渲染出的源文件 / 编译回执）"换成
-> **"回执里的 `tex_sha256` 与盘上那份 `out/paper/main.tex` 的摘要对得上"**
+> **"回执里的 `tex_sha256` 与盘上那份 `out/package/main.tex` 的摘要对得上"**
 > （实现只有一处：`src/agentflow/papercompile.py::receipt_matches_tex`，`closing._check_paper` 读它）。
 > 所以今天在新面下重跑，第一行会印 `· paper：…`。**而它的结论取决于那个工作区里那份
 > `COMPILE-RECEIPT.json` 是不是新面写的** —— 老工作区（回执由 `code/compile_paper.py` 写）
@@ -272,15 +272,15 @@ python -B -m agentflow.cli --root . closing --project-dir . --report out\review\
 > 旧记录里写的是 `anchor_unknown` —— 旧码今天不再产生）；
 > ② 所以这个块要先 `cd` 进项目目录，而这就更需要上面那条**绝对** `PYTHONPATH`。
 > 这两条合起来正是"能交"这一步最容易假红的地方 —— 它报的不是包坏了，是路径写错了。
-> ③ 另一头也要小心：**别把论文包目录本身当项目根传**（`--project-dir out\paper`）——
+> ③ 另一头也要小心：**别把论文包目录本身当项目根传**（`--project-dir out\package`）——
 > `closing._check_paper` 会认出来（它看见那个目录下有 `main.tex`）并如实报
 > `paper_not_checked`："给的目录看起来是论文包本身 ⇒ 论文那一格没查成"。
-> 所以"项目根"始终是**装着 `out/paper/` 的那一层**。
+> 所以"项目根"始终是**装着 `out/package/` 的那一层**。
 
 > ④ **2026-11-03 起这条命令要带 `--sid`**（153-U-07）：收工门的 `user_pending`
 > 那一格问的是"**这一趟**有没有话在等用户"，而缺省（不带 `--sid`）是「这次调用没有
 > 会话身份」⇒ 那一格是**没查成**、退出码不可能是 0。要重跑上面那一屏，写成
-> `closing --sid <这一趟的会话号> --project-dir . --report out\review\REPORT.md`；
+> `closing --sid <这一趟的会话号> --project-dir . --report out\report\REPORT.md`；
 > 给了号而盘上没有 `sessions\<号>.jsonl` 是**受控拒绝**（退出码 2、门不跑）。
 > 上面那段"该看到"是 2026-10 的真机记录，按原样留着、没有重跑。
 

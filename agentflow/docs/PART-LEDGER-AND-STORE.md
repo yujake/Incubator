@@ -39,7 +39,7 @@ projects/<workspace>/
 ├── work/                     ← 草稿区与交接账本（work/<角色>/、work/handoffs.jsonl）
 ├── reports/                  ← 退役（不再支持）：手稿/报告曾平铺在这里；现落点 manuscripts/<角色>/ 与 work/<角色>/
 ├── notes/                    ← 研究笔记（可被提升为手稿的来源之一）
-├── out/                      ← 运行期产物：out/clock、out/paper、out/review、out/secretary、out/surfaces
+├── out/                      ← 运行期产物：out/clock、out/package、out/report、out/secretary、out/surfaces
 ├── runs/                     ← 运行期簿记：cache 档位、stopctl 的 pid/停历史、checkpoint、手稿占用登记
 ├── sessions/                 ← 会话记录 sessions/<sid>.jsonl（只追加，一行一步）
 ├── verifications/            ← 签的台账：verifications/<命题号>.jsonl、verifications/pending/
@@ -634,15 +634,15 @@ python -B -c "import json,pathlib,collections;rows=json.loads(pathlib.Path('proj
 | | `report` | **历史的"台账渲染表"**：`out/SCRIPTS.md`，M 的 A4/R-52 登记；不指任何审校报告 |
 | 手稿 | `f-proof-manuscript` / `b-proof-manuscript` / `e-proof-manuscript` / `e-num-manuscript` | `manuscriptfamily.FAMILY_ORDER` 四族的手稿（`manuscripts/<角色>/<族>-<号>.md`） |
 | | `manuscript` | 无族手稿的泛称（`family` 为空时的兜底；今天 0 行） |
-| 报告与成稿 | `research-report` | D 的初步研究报告（`reports/<号>-research.md`） |
-| | `review-report` | H 的审校报告（`out/review/<doc>-review.md`，G1–G15 全量） |
+| 报告与成稿 | `research-report` | D 的初步研究报告（`manuscripts/D/d-research-<号>.md`） |
+| | `review-report` | H 的审校报告（`out/report/<doc>-review.md`，G1–G15 全量） |
 | | `experiment-report` | E 的实验报告（`exhaustionreport.land_report`） |
 | | `analysis-report-hottest` / `-paths` / `-cold` / `-gaps` / `-proof_chain` | C 的分析器报告：`analysis-report-<schema.REPORT_KINDS>`（5 档，**不是模型自造**：`REPORT_KINDS` 是受控词表） |
 | | `document-survey` / `document-paper` / `document-note` | G 渲染的 `documents` markdown：`document-<schema.DOC_KINDS>`（3 档） |
-| 日志 | `experiment-log` | E 的 `out/experiments/<号>.log` 原始运行日志 |
+| 日志 | `experiment-log` | E 的 `out/exp-logs/<号>.log` 原始运行日志 |
 | 其它 | `note` | `notes/<角色>.md`：代理自己的过程笔记（`agent_loop.write_note`） |
-| | `paper` | 外部 `paper-generator` 逐文件登记的**论文包成员**（同一工作区 `out/paper/` 下每个文件各一行；不是"论文正文"） |
-| | `paper-pdf` | `papercompile` 编出的那一份 PDF（`out/paper/main.pdf`） |
+| | `paper` | 外部 `paper-generator` 逐文件登记的**论文包成员**（同一工作区 `out/package/` 下每个文件各一行；不是"论文正文"） |
+| | `paper-pdf` | `papercompile` 编出的那一份 PDF（`out/package/main.pdf`） |
 | | `script` | `code/*.py`：M 的历史登记（A4/R-52） |
 | | `file` | `record` 的缺省值（调用方没给 `kind`） |
 
@@ -651,8 +651,8 @@ python -B -c "import json,pathlib,collections;rows=json.loads(pathlib.Path('proj
 | 看着像一对 | 证据 | 判决 |
 |---|---|---|
 | `report` / `review-report` | `report`（7 行）的 `path` 全是 `out/SCRIPTS.md`、`producer=M`、`note` 逐字「A4/R-52：把 artifacts report 台账渲染」；`review-report`（10 行）是 H 的 `<doc>-review.md` | **不合并**：前者是"台账的渲染表"，后者是审校报告 |
-| `paper` / `paper-pdf` | `paper` 2,985 行全是外部 `paper-generator` 逐文件登记（同一工作区多行、路径在 `out/paper/` 下各不相同）；`paper-pdf` 是 `papercompile` 对一份 PDF 的登记（今天 0 行） | **不合并**：一个是"包里的每个文件"，一个是"编译产物本身"；也没有 `paper-package` 这个取值 |
-| `note` / `document-note` | `note` 218 行、路径 `notes/<角色>.md`、`note` 字段逐字「草稿本追加一行（agent_loop.write_note）」；`document-note` 20 行、路径 `documents/<doc_id>.md`、`note` 逐字「documents 行指向的 markdown（由 doc_tools 渲染）」 | **不合并**：前者是过程笔记，后者是交付成稿 |
+| `paper` / `paper-pdf` | `paper` 2,985 行全是外部 `paper-generator` 逐文件登记（同一工作区多行、路径在 `out/paper/` 下各不相同，旧布局）；`paper-pdf` 是 `papercompile` 对一份 PDF 的登记（今天 0 行） | **不合并**：一个是"包里的每个文件"，一个是"编译产物本身"；也没有 `paper-package` 这个取值 |
+| `note` / `document-note` | `note` 218 行、路径 `notes/<角色>.md`、`note` 字段逐字「草稿本追加一行（agent_loop.write_note）」；`document-note` 20 行、路径 `documents/<doc_id>.md`（旧布局）、`note` 逐字「documents 行指向的 markdown（由 doc_tools 渲染）」 | **不合并**：前者是过程笔记，后者是交付成稿 |
 
 **判决：词表外照写 + 受控标记。** `artifacts.record` 对词表外的 `kind` **不拒收**
 （台账少一行 = 下游读不到那份产物，是不可逆的信息损失，与 `producer` 的"未登记是可见、

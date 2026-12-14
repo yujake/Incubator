@@ -18,7 +18,7 @@ A 把「一条检索委托」变成 `literature` 台账里**可被 B 抽读的�
 | 5 | 判收 / 判拒 | A 的模型动作（`lit.admit` / `lit.stage_reject`） | 候选状态 | `lit_candidates.status`；判收只到 `qualified`，**提交才发号** | `src/agentflow/agent_a/run_once.py::_RunOnce.run_once`（结算） |
 | 6 | 文献行 | 输出 | `literature` 行（`path` / `download` / `processed=false`） | B 的 `run_once` 领取 | `src/agentflow/agent_a/run_once.py::_RunOnce.run_once`、`src/agentflow/agent_b/core.py::_Core._claim` |
 | 7 | 请求终局 | 输出 | `outcome ∈ {ok,no_results,search_failed,gave_up}` + `result_lit_ids` + `last_error` | 召唤方、收工门第八格 | `src/agentflow/agent_a/run_once.py::_RunOnce.run_once`、`src/agentflow/schema.py::SEARCH_OUTCOMES` |
-| 8 | 交付报告 | 输出 | `reports/lit-<request_id>.md`（进度稿，非定稿） | 召唤方 / 归档 | `src/agentflow/agent_a/run_once.py::_RunOnce.run_once` |
+| 8 | 交付报告 | 输出 | `manuscripts/A/a-report-<号>.md`（进度稿，非定稿） | 召唤方 / 归档 | `src/agentflow/agent_a/run_once.py::_RunOnce.run_once` |
 | 9 | 返回值 | 输出 | `ARunResult` / `ASearchResult`（含 `pending_total` / `sources[]`） | 调用栈上的召唤方 | `src/agentflow/agent_a/run_once.py::_RunOnce.run_once`、`src/agentflow/agent_a/search_literature.py::_SearchLiterature.search_literature` |
 
 要点：`ok` 不等于「登记成功」。`ingest_local` 的 `ok` 只说调用做完了，有没有进台账看 `ingested / already_present / unreadable`（`src/agentflow/agent_a/ingest_local.py::_IngestLocal.ingest_local`）；`run_once` 的 `outcome=no_results` 还要结合 `last_error` 的「命中 N 条、入库 0 条」读（`src/agentflow/agent_a/run_once.py::_hits_reading`）。
@@ -88,7 +88,7 @@ sequenceDiagram
   Note over A,S: 判据⑤ 有 new_ids ⇒ ok；有源失败不许清 last_error
   A->>A: _finish：清表自驱 + 未消化理由自驱
   Note over A: 判据⑥ 逐委托：还有 pending 不清；已判完没 cleared_at 自己 admit_all
-  A-->>M: ARunResult + reports/lit-<rid>.md
+  A-->>M: ARunResult + manuscripts/A/a-report-<号>.md
   A->>B: summon（把本批 literature 交给 B 收编）
   B-->>A: 概念行 / 关系行条数回执
 ```

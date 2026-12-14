@@ -105,11 +105,10 @@
 | `manuscripts/B/b-proof-<号>.md` | `manuscriptfamily.relpath` | `manuscripts/B/b-proof-000001.md` |
 | `manuscripts/F/f-proof-<号>.md` | 同上 | `manuscripts/F/f-proof-000001.md` |
 | `manuscripts/E/e-proof-<号>.md` | 同上 | — |
-| `manuscripts/D/<问题号>-research.md` | `depsection.py:1444` | `manuscripts/D/000000-research.md` |
+| `manuscripts/D/d-research-<号>.md` | `manuscriptfamily.relpath` | `manuscripts/D/d-research-000000.md` |
 | `manuscripts/G/<文档号>.md` | `doc_tools.py:1981` | `manuscripts/G/000001.md` |
-| `work/A/lit-r-<文献号>.md` | `litstage.py:156` | `work/A/lit-r-000001.md` |
-| `work/A/lit-<请求号>.submitted.md` | `litstage.py:158/164` | `work/A/lit-r-000001.submitted.md` |
-| `work/C/<报告号>-<kind>.md` | `agent_c/_support.py:233` | `work/C/000000-gaps.md` |
+| `manuscripts/A/a-report-<号>.md` | `manuscriptfamily.relpath` | `manuscripts/A/a-report-000000.md` |
+| `manuscripts/C/c-analysis-<号>.md` | `manuscriptfamily.relpath` | `manuscripts/C/c-analysis-000000.md` |
 | `manuscripts/E/e-num-<E稿号>.md` | `manuscriptfamily.dir_of("e-num")` | `manuscripts/E/e-num-000000.md` |
 | `work/F/attack-<计划号>.md` | `agent_f/core.py:2153-2157` | `work/F/attack-000000.md` |
 | `notes/<角色>[-<实例>].md` | `agent_loop.py::note_path` | `notes/A-A1.md` |
@@ -132,7 +131,7 @@ B 类的名字是「框架认领它的凭证」：名字不对，这份产物就
 |---|---|---|---|---|---|
 | 实验脚本 | `code/` | `<名>.py` / `<名>.lean` / `<名>.steps.jsonl`，名字 `[A-Za-z0-9_][A-Za-z0-9_.-]*` | `code/<名>` 或 `code/<一层目录>/<名>`（**不许第三层**） | `code/exp/lpsec_validate.py`、`code/formal/000004.lean` | `code/a/b/c.py`、`code/exp/x.txt` |
 | 草稿本 | `notes/` | `<角色>[-<实例>].md`，实例标签 `[A-Za-z0-9._-]{1,40}` | 一层 | `notes/A.md`、`notes/A-A1.md`、`notes/B-B-digest1.md` | `notes/probe.md`（不以角色开头）、`notes/A/sub/x.md` |
-| 草稿区 | `work/<角色>/` | `<名>.md`，名字 `[A-Za-z0-9][A-Za-z0-9._-]{0,119}` | 一层 | `work/E/lp3-section-report.md`、`work/A/lit-r-000001.md` | `work/A/sub/x.md`、`work/A/x.json` |
+| 草稿区 | `work/<角色>/` | `<名>.md`，名字 `[A-Za-z0-9][A-Za-z0-9._-]{0,119}` | 一层 | `work/E/lp3-section-report.md`、`work/A/draft.md` | `work/A/sub/x.md`、`work/A/x.json` |
 | 面池里的槽位 | `out/surfaces/<父>/` | `S<两位>`（池发的号） | 槽位目录里随便（那是子代理自己的根） | `out/surfaces/t-000001/S01/` | `out/surfaces/t-000001/scratch/` |
 | Lean 声明名 | `code/formal/` | 同上（`<声明名>.lean`，声明名由模型写的 Lean 给） | 一层 | `code/formal/add_zero.lean` | `code/formal/深/层/add_zero.lean` |
 

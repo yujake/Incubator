@@ -682,7 +682,7 @@ agentflow/
 │   ├── gates.py               ★ H 的门引擎（`GATES` 声明表；门数按 `len(gates.GATES)` 当次读，四态裁决）
 │   ├── judges.py / judge.py   ★ 语义判据（`CRITERIA`）与模型判定的唯一缝协议
 │   ├── deliver.py             ★ 交付闸门（`gate(...)` ⇒ `DeliveryGate`；不通过时产出可派回的工作项）
-│   ├── papercompile.py        ★ 论文包只剩一件事：把 `<项目根>/out/paper/main.tex`（**正文由智能体自己写**）编成 `main.pdf`，并写**框架自己产**的编译回执 `COMPILE-RECEIPT.json`（`tex_sha256` / `pages` / `exit_codes` …）；`receipt_matches_tex()` 是"这份 PDF 是不是盘上这份 tex 编的"的唯一判据
+│   ├── papercompile.py        ★ 论文包只剩一件事：把 `<项目根>/out/package/main.tex`（**正文由智能体自己写**）编成 `main.pdf`，并写**框架自己产**的编译回执 `COMPILE-RECEIPT.json`（`tex_sha256` / `pages` / `exit_codes` …）；`receipt_matches_tex()` 是"这份 PDF 是不是盘上这份 tex 编的"的唯一判据
 │   ├── agent_loop.py          ★ 模型驱动的决策循环（六种形状 + 观测层 + 长产出落盘）
 │   ├── agent_prompts.py       ★ 提示词装配（`PROMPT_VERSION` / `ROLE_BRIEFS` / `SECTION_ORDERS`）
 │   ├── modelgw.py             ★ provider 无关的模型网关（**key 的唯一入口**：环境变量 → 机器级设置文件 `settings.json` 的 `model.api_key` → 缺省）
@@ -722,7 +722,7 @@ agentflow/
 | `gates.py` | H 的门引擎：`GATES` 声明表 + 四态裁决（`GateResult`） | 不做"没查"与"查了没问题"的折叠（零发现必须自证） |
 | `judges.py` / `judge.py` | 语义判据注册表（`CRITERIA`）与模型判定的唯一缝协议 | 不把"没查成"写成"没找到" |
 | `deliver.py` | 交付闸门：给一份产物出裁决，不通过时产出**可派回去的工作项** | 不自己改产物 |
-| `papercompile.py` | 把智能体写好的正文（`<项目根>/out/paper/main.tex`）编成 `main.pdf`，并写框架自己的编译回执 | **不生成正文、不渲染、不核锚**（正文归智能体自己写） |
+| `papercompile.py` | 把智能体写好的正文（`<项目根>/out/package/main.tex`）编成 `main.pdf`，并写框架自己的编译回执 | **不生成正文、不渲染、不核锚**（正文归智能体自己写） |
 | `webui/` | 把台账 / 运行态 / 待回答面板**读出来**给人看，并把人的回答写回去 | 不产生知识、不改台账语义、不绕过 `READONLY_CALL_EXCEPTIONS` 的权限面 |
 | `verify.py` | 全库不变量审计 | **不许有写路径** |
 | `cli.py` | 入口（把操作固定成几个动词） | 不写业务逻辑（只装配与打印） |
