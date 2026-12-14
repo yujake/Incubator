@@ -1542,6 +1542,19 @@
 | `manuscriptresponsibility.py` | 514 | 写权责任链的认领半：`adopt_claim`（合法 / 真实 / 同族 / 无活主四条在写口里判；记 `adopted_from` + `chain` + `runs/` 下的认领审计台账）/ `adoptable_readings`（S2/S4 的 `adoptable` 一格，只读）；与 `claim_for_write` 同一份占用登记、同一把锁 | 第 2 层 · 声明面（B/E/F 经 `manuscripts.adopt_claim` 用；判据 `tests/test_manuscript_responsibility_chain.py`） |
 | `manuscripthandover.py` | 535 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
 
+### §1.20 2026-12-14 新落的模块：回合类型判据
+
+> 2026-12-14 真机 `my-research-4`（只读取证）：「被唤醒」不再等于「监控回合」。那条判据
+> 原先只是 `agent_loop._monitor_block` 里的一个布尔表达式，真机把它判错了一整回合 ——
+> G7 的 `t-000559` 正在写论文正文，M 沿链下发的 `t-000560`（`input_key=relay@`）把它叫醒，
+> 于是那一回合被开成监控回合，`monitor_turn_restricted` 把 `fs.edit` / `doc.paper_compile` /
+> `doc.build_document` / `doc.write_mapping` 四件全拒（四件交付 0/4）。判据搬成独立顶层
+> 模块，`autonomy` 的轮边界与循环读同一份。行数现算（与 §3 同形）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `workdemand.py` | 179 | 回合类型的唯一判据：`incoming_item_evidence` 给「这条投递要不要它干活」的证据串（`expects=work` / `kind=message` / `input_key=relay@`，纯通报回空串），`fresh_work_demand` 按 `FRESH_STEP_WINDOW` 只看最近几拍投到板上的项，`monitor_turn_verdict` 折成 `woke` / `monitor` / `checked` 三态读数（空表不等于没查成） | 第 5 层 · 循环面（`agent_loop._monitor_block` 与 `_open_item_rows` 读它；判据 `tests/test_wake_demands_work_is_an_execution_turn.py`） |
+
 ---
 
 ## §2 想改什么 ⇒ 读哪几个文件（3 跳以内）

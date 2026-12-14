@@ -4640,6 +4640,13 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                                 "撤销没落库」的实验行补落成 voided，理由码与那一句「为什么」"
                                 "逐字取原文。为什么是顶层模块：工作区级修复动作，进的仍是 "
                                 "`experiments` 这一张角色表，所以它不走角色写集而是单独登记",
+    # 2026-12-14（真机 `my-research-4`：「被唤醒」不再等于「监控回合」）：回合类型的唯一判据。
+    # 为什么必须是顶层模块而不是 `tools/` 下的一件工具：它不是模型的动作，是循环在开一个
+    # 回合之前问的那一句判据（`agent_loop._monitor_block` 与 `_open_item_rows` 读它），
+    # 放进任何角色包都会让循环层 import 一个角色模块；它也不写盘，所以没有写集要登记。
+    "workdemand.py": ("回合类型判据：按「这条投递要不要它干活」（expects=work / kind=message / "
+                      "input_key=relay@）判执行回合还是监控回合，另给新鲜度窗口与三态；判据 "
+                      "test_wake_demands_work_is_an_execution_turn"),
 }
 
 

@@ -329,7 +329,10 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 2026-12-13：15967909 已按现盘补五行（`inheritchain.has_events` / `chargebatch.merge_stats` /
     # `chargebatch.reset_merge_stats` / `locktrace.set_enabled` / `locktrace.reset_switch`）⇒ 237 → 242。
     # 只改数字 pin，判据与核对面一格未动。
-    assert len(rows) == 242, len(rows)
+    # 2026-12-14：`1a5ac08e` 新落的 `workdemand.py` 里那个公开布尔面
+    # `is_work_demand_item` 生产侧零读者（生产读口是证据串与三态读数，这一格只有判据读）
+    # ⇒ 按判据失败信息补 1 行，242 → 243。只改数字 pin，判据与核对面一格未动。
+    assert len(rows) == 243, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:
