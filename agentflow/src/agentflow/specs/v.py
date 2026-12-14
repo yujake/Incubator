@@ -75,7 +75,7 @@ B 的登记入口 / 收工门同一个判据（`depsection.dependency_entry_clas
 **发签判定**（`decide_sign_issuance` 的 `issue` 那一路：它不再自己数次数、也不再问模型），
 **不是「要不要轴」**。
 
-未在册档（`reports/f-proof-*.md` / `reports/e-proof-*.md` / `reports/b-proof-*.md`
+未在册档（`manuscripts/F/f-proof-*.md` / `manuscripts/E/e-proof-*.md` / `manuscripts/B/b-proof-*.md`
 那一支，`agent_v/core.py::_review_unregistered_prose` 与
 `_review_unregistered_exhaustion`）常常没有「收方秘书在场」这个前提：F / E 的稿在被
 收方接手之前就要签，强行要求秘书判「发不发」会把这一档变成死路。所以：
@@ -165,7 +165,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
                 # （I12 的结构形态，见 `verifications.cold_start_prompt`）。
                 "readonly_facts": _S,
                 # 给一条"还没在册"的入口 —— 传 F 那一份证明手稿的
-                # 工作区相对路径（`reports/f-proof-*.md`），V 就读稿审、三转干净就把签块
+                # 工作区相对路径（`manuscripts/F/f-proof-*.md`），V 就读稿审、三转干净就把签块
                 # 盖回**那一份手稿**（`vsigns.write_manuscript_sign`）。此时 `statement_id`
                 # 不给（空串 = 还没在册），落点不是 `verifications/<号>.jsonl`。
                 # 为什么不是新动作：V 做的还是同一件事（重读一份证明、给两态结论），

@@ -319,7 +319,7 @@ SPEC = AgentSpec(
             # 作者只写内容，登记由收方读稿产生；与 V 读你的手稿再签字同一个逻辑。
             # 手稿是 `agent_f/manuscript.py::_Manuscript.proof_manuscript` 写的，那一节由
             # `render_dependency_section` 按 `steps[].cites` 现算渲染；F 手写
-            # `reports/f-proof-*` 会撞 `fs` 保留表（`reserved_framework_artifact`）。
+            # `manuscripts/F/f-proof-*` 会撞 `fs` 保留表（`reserved_framework_artifact`）。
             # 所以这一条只教"你交 cites"：渲染是框架的活，格式仍在 `agentflow.depsection`。
             "**依赖面不用你手写那一节 —— 你只交 `cites`**：你每一份证明的正文由 `F.step` 落成手稿"
             "（`manuscripts/F/f-proof-<你的稿号>.md`；返回里给 `manuscript_path` 与 `deps_preview`，全文不进返回值），"
@@ -605,7 +605,7 @@ SPEC = AgentSpec(
                      # 成为一条可选后门。
                      # `statements` 也不在 F 的写集里 —— 权限面以秘书那一层为准
                      # （`secretary.STATEMENT_WRITER_ROLES = ("B",)`，命题只经秘书 / B 登记）：
-                     # F 把命题正文与证明全文落成自己的手稿（`reports/f-proof-<稿号>.md`），
+                     # F 把命题正文与证明全文落成自己的手稿（`manuscripts/F/f-proof-<稿号>.md`），
                      # 经 D 携带给 B、B 在 V 签之后读稿收录（`F -> B` 直连边 2026-11-07
                      # 已裁掉；改前这一句写的是「把命题与证明直接交给 B」，那是直连
                      # 时代的说法）。这一格连着两个更细的口径：

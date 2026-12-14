@@ -181,7 +181,7 @@ INGEST_POLICY: tuple[str, ...] = (
     # 仍逐条在它里面（对照表见 `temp/fixbdedup/REPORT.md` §4）。
     STAGE_TWO_AUTHORITY,
     # 2026-11-21（BQUOTE 路）：收工门那条「断言与它引的证据对不上」只在 documents 上现算，
-    # B 登记那一刻看不到（真机 lp-ball-14：documents/000000 的 claim-2 / 10 / 11 / 12
+    # B 登记那一刻看不到（真机 lp-ball-14：documents/000000（旧布局）的 claim-2 / 10 / 11 / 12
     # 全因「引了 lit:000000 而正文与《Cube Slicing in R n》的实词无交集」被点名）。
     # 现在登记回执带 `citation_fit`（同一判据 `closing.claim_evidence_fit`），
     # 这一条教的是「这格读数该怎么读、对不上时改哪一边」。

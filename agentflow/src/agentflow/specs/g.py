@@ -287,7 +287,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # ---- `paper_package` 已退场：它原是 G 的角色级动作"重渲染 → 重编译 → 核锚"，
     # 要求项目里自带一对渲染/编译脚本（`code/make_paper.py` / `code/compile_paper.py`），
     # 而从零研究工作区没有那对脚本（于是它只能 `package_build_failed`，主控只好自己现写
-    # 一个 Python 生成器）。现在正文由智能体自己写进 `out/paper/main.tex`，
+    # 一个 Python 生成器）。现在正文由智能体自己写进 `out/package/main.tex`，
     # 框架只保留一件工具 `doc.paper_compile`（内置编译 + 回执）。
     # 退场理由：那对脚本把排版固化成脚本模板（一节一整段、摘要硬编码、非 ASCII 静默变
     # 空格、没有 fontenc），而它本该是智能体自己写的散文。渲染锚那一格也随之从收工门拿掉。

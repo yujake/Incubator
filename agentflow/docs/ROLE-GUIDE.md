@@ -562,7 +562,7 @@
 | `data/conjectures.json` | 只读 | 读产出侧记进来的命题；D 不立项临时命题，也没有 `register_conjecture` 这个动作（2026-11-13 裁定） |
 | `data/attack_plans.json`（含 `rounds` 每轮进展） | 写 | 攻坚计划与每轮进展（经 `attack.*` 工具） |
 | `out/proofs/*.md` | 写 | 攻坚过程记录：`## 思路` / `## 依赖面参考`；带 `## 证明` 节 ⇒ 受控拒（`reserved_framework_artifact`），要落稿就派 F |
-| `out/review/*.md` | 写 | 研究报告 |
+| `manuscripts/D/RESEARCH.md` 与 `manuscripts/D/d-research-<号>.md` | 写 | 研究记忆（七节，先读后改）与交给 B 的研究报告（`write_report` 渲染） |
 
 ---
 
@@ -968,8 +968,8 @@
 
 | 路径或落点 | 读还是写 | 细节 |
 |---|---|---|
-| `out/paper/*.tex` 与 `*.md` | 写 | 论文与报告正文 |
-| `out/paper/ACCEPTANCE.md` | 写 | 验收表（P1–P11 逐条判据名 / 结论 / 读数） |
+| `out/package/main.tex` 与 `out/package/*.md` | 写 | 论文正文与报告 |
+| `out/package/ACCEPTANCE.md` | 写 | 验收表（P1–P11 逐条判据名 / 结论 / 读数） |
 | `data/statements.json` | 只读 | 只能引用已签住的结论 |
 
 ---
@@ -1083,8 +1083,8 @@
 
 | 路径或落点 | 读还是写 | 细节 |
 |---|---|---|
-| `out/review/*.md` | 写 | 审稿意见与 G1–G15 门的读数 |
-| `out/paper/*` | 只读 | 被审的稿件（H 只出意见与门读数） |
+| `out/report/*.md` | 写 | 审稿意见与 G1–G15 门的读数 |
+| `out/package/*` | 只读 | 被审的稿件（H 只出意见与门读数） |
 | `data/*.json` | 只读 | 一致性检查（gates.py 的十五道门读这些表） |
 
 ---
@@ -1462,7 +1462,7 @@
 |---|---|---|
 | `out/secretary/roster.jsonl` 与 `relay.jsonl` | 写 | 名册与转发台账 |
 | `out/clock/state.json` 与 `wake.json` | 写 | 计时器簿记与唤醒标记 |
-| `out/review/STATUS-*.md` | 写 | 状态报告 |
+| `out/report/STATUS-*.md` | 写 | 状态报告 |
 | `data/*.json` | 只读 | M 不写领域表：它的写面是编排状态（台账行、取消信号、停止回执） |
 
 ---

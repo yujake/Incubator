@@ -127,7 +127,8 @@ ARTIFACTS: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("`out/proofs/*.md`", "写",
          "攻坚过程记录：`## 思路` / `## 依赖面参考`；带 `## 证明` 节 ⇒ 受控拒"
          "（`reserved_framework_artifact`），要落稿就派 F"),
-        ("`out/review/*.md`", "写", "研究报告"),
+        ("`manuscripts/D/RESEARCH.md` 与 `manuscripts/D/d-research-<号>.md`", "写",
+         "研究记忆（七节，先读后改）与交给 B 的研究报告（`write_report` 渲染）"),
     ),
     "E": (
         ("`data/experiments.json`", "写", "数值实验行：脚本、参数、读数、退出码、复现命令"),
@@ -147,13 +148,13 @@ ARTIFACTS: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("`data/dependencies.json`", "不写", "依赖边由 B 读你手稿里的 `## 依赖` 三列表登记（`used_by=\"stmt:<命题号>#pN\"`）；你不直接写这张表"),
     ),
     "G": (
-        ("`out/paper/*.tex` 与 `*.md`", "写", "论文与报告正文"),
-        ("`out/paper/ACCEPTANCE.md`", "写", "验收表（P1–P11 逐条判据名 / 结论 / 读数）"),
+        ("`out/package/main.tex` 与 `out/package/*.md`", "写", "论文正文与报告"),
+        ("`out/package/ACCEPTANCE.md`", "写", "验收表（P1–P11 逐条判据名 / 结论 / 读数）"),
         ("`data/statements.json`", "只读", "只能引用已签住的结论"),
     ),
     "H": (
-        ("`out/review/*.md`", "写", "审稿意见与 G1–G15 门的读数"),
-        ("`out/paper/*`", "只读", "被审的稿件（H 只出意见与门读数）"),
+        ("`out/report/*.md`", "写", "审稿意见与 G1–G15 门的读数"),
+        ("`out/package/*`", "只读", "被审的稿件（H 只出意见与门读数）"),
         ("`data/*.json`", "只读", "一致性检查（gates.py 的十五道门读这些表）"),
     ),
     "V": (
@@ -169,7 +170,7 @@ ARTIFACTS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "M": (
         ("`out/secretary/roster.jsonl` 与 `relay.jsonl`", "写", "名册与转发台账"),
         ("`out/clock/state.json` 与 `wake.json`", "写", "计时器簿记与唤醒标记"),
-        ("`out/review/STATUS-*.md`", "写", "状态报告"),
+        ("`out/report/STATUS-*.md`", "写", "状态报告"),
         ("`data/*.json`", "只读", "M 不写领域表：它的写面是编排状态（台账行、取消信号、停止回执）"),
     ),
 }
@@ -206,7 +207,7 @@ COMPONENTS: tuple[tuple[str, str, str, str, str, str], ...] = (
         "一拍一拍地问模型下一步做什么，把工具调用变成真实副作用并留痕。",
         "run 是主循环：_deliver_mailbox 到 _pump_clock 到 ask_step 到 _do_tool（带 calling_as 身份）到 _park_gate；"
         "每步写一条事件，唤醒与计时走 clock。",
-        "读 out/clock/state.json 与 data/tasks.json；写 events.jsonl 与 out/reports",
+        "读 out/clock/state.json 与 data/tasks.json；写 data/events.jsonl 与 sessions/",
         "tests/test_agent_loop.py",
     ),
     (
@@ -351,7 +352,7 @@ COMPONENTS: tuple[tuple[str, str, str, str, str, str], ...] = (
         "`can_close` 与 `machine_pass` 都从它派生（`None`/unknown = 没查成，不许读成通过）；"
         "任一格 unknown ⇒ 整份 unknown —— 业主 2026-10-09、2026-11-03 与 2026-11-19「要修根因」的裁定）；"
         "tri_state_exit_code（0 只在整份结论 pass 时给，fail ⇒ 1、unknown ⇒ 2）。",
-        "读 data 与 out/paper；CLI closing",
+        "读 data 与 out/package；CLI closing",
         "tests/test_closing_gate.py、tests/test_a_crashed_cell_is_unknown_not_a_traceback.py",
     ),
     (
@@ -376,11 +377,11 @@ COMPONENTS: tuple[tuple[str, str, str, str, str, str], ...] = (
     (
         "手稿与论文",
         "src/agentflow/manuscripts.py",
-        "证明正文与论文的落盘形态，以及把 out/paper/main.tex 编成 PDF。",
+        "证明正文与论文的落盘形态，以及把 out/package/main.tex 编成 PDF。",
         "manuscripts（write 与 row_of 与 read_rows，带解析缓存）、depsection（三列依赖表解析；"
         "老盘带路径号那一列的四列仍读得回）、"
         "papermapping（论文到命题的对应表）、papercompile（xelatex 三遍，失败分类）。",
-        "写 manuscripts/ 与 out/paper；读 reports/*-proof-*.md",
+        "写 manuscripts/ 与 out/package；读 manuscripts/<角色>/*-proof-*.md（旧盘 reports/ 只读兼容）",
         "tests/test_manuscript_handoff.py、tests/test_paper_pack.py",
     ),
     (
@@ -389,7 +390,7 @@ COMPONENTS: tuple[tuple[str, str, str, str, str, str], ...] = (
         "把台账读成给人看的读数（CLI stats、status-report、网页十页）。",
         "readouts.scan（一次读盘，四份读数共用）、errors 与 flow 与 cost 与 gates 四切面；"
         "webui 的 readers 与 writes（POST 端点，CSRF 与回环来源校验）。",
-        "只读 data 与 out；写 out/review",
+        "只读 data 与 out；写 out/report",
         "tests/test_readouts_are_the_single_shape.py、tests/test_webui_readers.py、"
         "tests/test_webui_writes.py",
     ),

@@ -383,7 +383,7 @@ SPEC = AgentSpec(
             "当洗不洗的前提**（洗过的必然有 V 签）；但替换那一刻仍要 V 的签盖住这一版。",
             # 2026-11-21（LITCELLFIX，真机 lp-ball-14 的 P0-2 / ⑦）：收工门报
             # `literature_pending` fail 时读的是 `lit_candidates` 里 24 条待裁候选；
-            # M 在 out/review/REPORT.md:59 把它写成「lit 000001-000005 无本地全文」
+            # M 在 out/review/REPORT.md:59（旧布局）把它写成「lit 000001-000005 无本地全文」
             # （那是 `literature` 表的 5 行），于是派 B2 去改那 5 行的下载判档
             # （候选一行没动、门一格没变）。同一趟它三次派活都写了「不要洗稿」，
             # B 的二阶段一次没发生。两张表的区别与各自的出口不写清楚，下一次还会读错。
@@ -696,7 +696,7 @@ SPEC = AgentSpec(
             #     做；计划不拥有稿，一个计划期间可以产出若干份稿（各自独立编号）；
             #   · 命题号：**B 收录时现取**（V 判成立之后），只落在 `statements` 行上。
             # 事实逐条核过（别改写）：
-            #   · `agent_f/manuscript.py`：稿只叫 `reports/f-proof-<稿号>.md`，命题号 /
+            #   · `agent_f/manuscript.py`：稿只叫 `manuscripts/F/f-proof-<稿号>.md`，命题号 /
             #     计划号都不进稿名；`publish_manuscript` 已停用改名（收录不改稿名）；
             #   · `manuscriptfamily.sign_carrier`：老盘上的 `f-proof-plan-*` 只读兼容，
             #     与数字名同等（可签）；新稿不再写这种名字；
