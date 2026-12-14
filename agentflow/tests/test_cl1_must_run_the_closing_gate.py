@@ -170,3 +170,60 @@ def test_f_a_no_gate_declaration_without_a_reason_is_not_an_exemption(
     reading = _loop(st, root)._final_gate_reading()
     assert reading.get("code") == AL.CLOSING_NOT_RUN_CODE, reading
     assert reading["closing_gate"]["exempt"]["declared"] is False, reading["closing_gate"]
+
+
+# ============================================================ g 拒信四件事
+def test_g_the_not_run_refusal_names_the_run_scope_and_the_memory_reset(
+        tmp_path: pathlib.Path) -> None:
+    """g：拒信四件事齐，并把「这一趟」的边界与清零事实写出来。
+
+    2026-12-14 现场：M 在上一趟（第 163 步）跑过 `conductor.closing`，续跑后
+    第一拍就发 final ⇒ 被 `closing_not_run_before_final` 拒。调用账是循环自己的
+    内存账，续跑清零 —— 但旧拒信只说「这一趟从未成功调用过」，M 只能自己猜。
+    这一条钉住：码 / 为什么（含本次 run 的范围与清零事实）/ 下一步 / 读数。
+    """
+    st, root = _ws(tmp_path)
+    reading = _loop(st, root)._final_gate_reading()
+    why = str(reading.get("why") or "")
+    problems: list[str] = []
+    if reading.get("code") != AL.CLOSING_NOT_RUN_CODE:
+        problems.append(f"码不对：{reading.get('code')!r}")
+    if "从未成功调用过" in why:
+        problems.append("拒信还在说「从未成功调用过」——跑过门的 M 读起来是在否认事实")
+    for needle in ("本趟", "内存", "--resume", "清零", "conductor.closing"):
+        if needle not in why:
+            problems.append(f"why 没写清「{needle}」")
+    how = str(reading.get("how_to_fix") or "")
+    if "重新调用" not in how or "conductor.closing" not in how:
+        problems.append(f"how_to_fix 没有下一步：{how!r}")
+    gate = dict(reading.get("closing_gate") or {})
+    if gate.get("calls") != 0 or gate.get("consulted") is not False:
+        problems.append(f"读数不是 zero-calls：calls={gate.get('calls')!r} "
+                        f"consulted={gate.get('consulted')!r}")
+    assert not problems, "\n  - ".join(["拒信四件事不齐："] + problems)
+
+
+# ============================================================ h 根因复现：续跑清零
+def test_h_a_resumed_loop_starts_with_an_empty_closing_account(
+        tmp_path: pathlib.Path) -> None:
+    """h：同一工作区、同一任务号、同一份盘，新起一个 AgentLoop 账就清零。
+
+    现场可复算：上一趟成功跑过门（本趟照过）⇒ 续跑那一趟的 `closing_gate`
+    又是 `calls=0 / consulted=false`。所以「跑过」只在同一趟 run 里算数，
+    `--resume` 不会继承上一趟的调用账 —— 根因在这里，不在 M 没跑。
+    """
+    st, root = _ws(tmp_path)
+    first = _loop(st, root, registry=_ClosingRegistry())
+    result = first._do_tool({"name": "conductor.closing",
+                             "args": {"project_dir": "."}})
+    assert result["ok"] is True, result
+    assert first._closing_gate_readings, first._closing_gate_readings
+    assert first._final_gate_reading().get("code") != AL.CLOSING_NOT_RUN_CODE
+
+    # 续跑：新的循环实例、同一工作区 / 任务号 / 盘上内容。
+    second = _loop(st, root)
+    reading = second._final_gate_reading()
+    assert reading.get("code") == AL.CLOSING_NOT_RUN_CODE, reading
+    gate = dict(reading.get("closing_gate") or {})
+    assert gate.get("calls") == 0 and gate.get("consulted") is False, gate
+    assert "上一趟" in str(reading.get("why") or ""), reading.get("why")

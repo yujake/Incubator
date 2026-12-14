@@ -12509,21 +12509,37 @@ class AgentLoop:
         reading["closing_gate"] = {**gate_req, **consulted, "exempt": exemption}
         if gate_req.get("required") and not consulted.get("consulted") \
                 and not exemption.get("declared"):
+            # FC-27：业主已批准（"整理缺陷并修"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+            # 这一格的调用账是循环自己的内存账（`_closing_gate_readings`），
+            # `--resume` / 重启后清零。旧拒信只说「这一趟从未成功调用过」，既没有
+            # 说明「这一趟」指单次 run、也没说上一趟会被清掉，于是跑过门的 M 也被
+            # 说成没跑、只能自己猜。现在把范围与清零事实写进 why，并把改法落到
+            # how_to_fix：拒信四件事（码 / 为什么 / 下一步 / 读数）分别有落点。
             reading.update(applicable=True, checked=True, complete=False,
                            code=CLOSING_NOT_RUN_CODE)
             why = (
                 f"还没收工：这是个研究型 / 有门的项目（{gate_req.get('why')}），"
-                "而这一趟**从未成功调用过** `conductor.closing` ⇒ "
-                "「收工门跑没跑、机器那八格说了什么」在盘上没有任何读数。"
+                "而**本趟（这一次进程 / 这一次续跑）**还没成功调用过 `conductor.closing` ⇒ "
+                "「本趟的收工门跑没跑、机器那八格说了什么」没有任何读数。"
+                "收工门的调用账只记在本趟内存里（`AgentLoop._closing_gate_readings`）："
+                "`--resume` / 会话重启会把它清零（上一趟的调用不算进本趟）。"
+                "所以「上一趟跑过、续跑后立刻发 final」也会落在这一支 —— "
+                "这不是「你从来没跑过」，而是「这一趟还没跑过」。"
                 "M 在 final 里把「跑收工门」列成待办然后交 final，正是真机 "
                 "`projects/lp-ball-2` 的形态（AH2b：全表 0 次调用）。"
-                "处置：现在调 `conductor.closing`（给 `goal_met` 与 `basis`，"
+                "处置：现在（本趟）调 `conductor.closing`（给 `goal_met` 与 `basis`，"
                 "让判据落到 `out/report/m-verdicts.jsonl`），按它回的 `failed` / "
                 "`unknowns` 逐条处置（或明确说清为什么不认），然后再发 final。"
                 "若这一趟应当明确不设门：写 `out/report/NO-GATE.json`"
                 "（`{\"no_gate\": true, \"reason\": \"…为什么这一趟不需要收工门…\"}`）"
                 "再发 final —— 非研究型项目本来就不会被这一道拦")
             reading["why"] = why
+            reading["how_to_fix"] = (
+                "在本趟（眼下这一次续跑里）重新调用 `conductor.closing`，"
+                "把 `goal_met` / `basis` 与 `project_dir` / `report_path` 都带上，"
+                "按回执的 `failed` / `unknowns` 逐条处置后再发 final；"
+                "续跑 / 重启后收工门的调用账会清零，须重新问一次门。"
+                "确属不设门的项目才写 `out/report/NO-GATE.json`（带理由）")
             if run is not None:
                 run.notes.append(why)
             return reading
