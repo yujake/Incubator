@@ -5500,6 +5500,20 @@ def _exhaustion_review_body(*, experiment_id: str, report_path: str,
     return summary, body
 
 
+def _statement_rows_for_backing(store: Any) -> tuple[list[dict[str, Any]] | None, str]:
+    """穷举会审要的那份 statements 快照 —— 走唯一取数口，不自己扫全表。
+
+    `numericproof.exhaustion_backing` 只拿它认命题号（认不出也照样查 pending 那一路），
+    但「读不出来」与「台账里没有这一行」是两件事：`rows_of` 把前者给 `None`，这里就把
+    那句理由原样带回去，让调用方记 `skipped`，而不是拿空表去判「没签」。
+    """
+    rows, problem, error = SL.rows_of(store)
+    if rows is not None:
+        return rows, ""
+    return None, (f"`statements` 台账读不出来（{error.get('type') or '?'}: "
+                  f"{error.get('message') or problem}）⇒ 认不出命题号，这一条判不了")
+
+
 def ensure_exhaustion_review(*, store: Any, root: str | Path,
                              experiment_id: Any, at: str = "") -> dict[str, Any]:
     """给"一份没签的穷举报告"开一条派给 V 的会审义务（幂等；已清 / 已作废的不开）。
@@ -5539,7 +5553,11 @@ def ensure_exhaustion_review(*, store: Any, root: str | Path,
         out.update(state="skipped",
                    reason=f"exp:{eid} 已作废 ⇒ 不再是证据，也就不再欠任何人一次会审")
         return out
-    got = _NP.exhaustion_backing(row, root=root_text, statements=store.rows("statements"))
+    stmt_rows, stmt_problem = _statement_rows_for_backing(store)
+    if stmt_rows is None:
+        out.update(state="skipped", reason=stmt_problem)
+        return out
+    got = _NP.exhaustion_backing(row, root=root_text, statements=stmt_rows)
     out["report_path"] = str(got.get("report_path") or "")
     out["report_sha256"] = str(got.get("report_sha256") or "")
     state = str(got.get("state") or "")
@@ -5632,6 +5650,10 @@ def settle_exhaustion_reviews(*, store: Any, root: str | Path = "") -> dict[str,
     except Exception as exc:  # noqa: BLE001
         out["reason"] = f"读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
         return out
+    stmt_rows, stmt_problem = _statement_rows_for_backing(store)
+    if stmt_rows is None:
+        out["reason"] = stmt_problem + "；这一格没查成"
+        return out
     out["checked"] = True
     by_id = {str(r.get("experiment_id") or ""): r for r in rows}
     for item in board:
@@ -5652,7 +5674,7 @@ def settle_exhaustion_reviews(*, store: Any, root: str | Path = "") -> dict[str,
             out["closed"].append({"key": key, "task_id": item.get("task_id"),
                                   "why": why or "已作废"})
             continue
-        got = _NP.exhaustion_backing(row, root=root_text, statements=store.rows("statements"))
+        got = _NP.exhaustion_backing(row, root=root_text, statements=stmt_rows)
         if str(got.get("state") or "") == _NP.EXHAUSTION_BACKING_SIGNED \
                 and str(got.get("report_sha256") or "").lower() == sha.lower():
             _s, why = conductor.close_item_by_evidence(
