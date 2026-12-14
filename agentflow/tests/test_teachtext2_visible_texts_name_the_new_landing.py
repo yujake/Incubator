@@ -20,6 +20,14 @@
 | b | 渲 11 角色的 `system_prompt` + `tools_lines`，搜 26 处特征串 | 一处都搜不到；3 处「不进模型面」的判定因此有正面证据 |
 | c | 反真空：把两处（一处字面量、一处派生）改回 `reports/` | a1 的扫描器当场点名 |
 
+## 2026-12-14 的一处搬迁（仍是 26 处）
+
+`aa637630` 把「签在、载体格空」那一档的下一步从「另落一份稿
+（`manuscripts/F/f-proof-*.md`）」改成「按行上记着的载体读回」，新句子住在
+`signcarrierrepair.carrier_cell_reason`。教法站点没有消失、是搬了家：a2 的清单里
+`secretary_evidence` 那一行从 2 处降到 1 处，新家补 1 处（派生锚），总数仍是 26 ——
+处数只写在 `_EDITS` 表里，a2 不另抄一个数字。
+
 ## 为什么 3 处"保留"不是漏
 
 - `capabilities.py` 的那句在一张能力自检的说明表里，只在 `assert_capabilities` 的
@@ -61,6 +69,17 @@ _PATHS = {
         "depsection.py", "manuscriptids.py", "manuscriptopen.py",
         "secretary_evidence.py", "v_sign_flip.py", "verify.py")
 }
+
+#: 2026-12-14（aa637630）：「签在、载体格空」那一档的下一步不再教「另落一份稿」，
+#: 改由 `signcarrierrepair.carrier_cell_reason` 按行上记着的载体现算。教法站点没有
+#: 消失、是搬了家：a2 按站点登记（26 处仍是 26 处，处数从表里来，不另抄一个数字）。
+_MOVED_PATHS = {"signcarrierrepair.py": _F / "signcarrierrepair.py"}
+
+
+def _site_path(name: str) -> pathlib.Path:
+    """一处教法站点所在的文件（搬迁后的站点不在那 13 份老债文件里）。"""
+    return _PATHS[name] if name in _PATHS else _MOVED_PATHS[name]
+
 
 #: 旧落点的四种形态（与 `temp/srcolayout/scan_oldlayout.py` 同一套判据）。
 _PATTERNS = (
@@ -118,7 +137,12 @@ _EDITS = (
     ("manuscriptopen.py", "落成 `reports/{_MFAM.prefix_of(fam)}<六位号>.md`",
      ("落成 `{_MFAM.dir_of(fam)}/{_MFAM.prefix_of(fam)}<六位号>.md`",), 1),
     ("secretary_evidence.py", "（`reports/f-proof-*.md` / `notes/*.md`）",
-     ("（`manuscripts/F/f-proof-*.md`）",), 2),
+     ("（`manuscripts/F/f-proof-*.md`）",), 1),
+    # 2026-12-14（aa637630）：「签在、载体格空」那一档的下一步从「另落一份稿」改成
+    # 「按行上记着的载体读回」，新句子住在 `signcarrierrepair.carrier_cell_reason`。
+    # 搬迁的站点在这一格点名新家与派生锚（载体前缀只在那一行定）。
+    ("signcarrierrepair.py", "（`reports/f-proof-*.md` / `notes/*.md`）",
+     ('if op.startswith("manuscripts/") and op in hits:',), 1),
     ("v_sign_flip.py", "不是 `reports/{{f,b}}-proof-…` 那一类载体",
      ("不是 {carriers} 那一类载体",), 2),
 )
@@ -277,7 +301,7 @@ def test_a2_all_26_sites_are_accounted_for() -> None:
     assert sum(row[3] for row in _EDITS) + len(_HOLD) == 26, (
         "逐处表加不到 26 ⇒ 表里有漏项或重复计")
     for name, before, after, count in _EDITS:
-        text = _visible_text(_PATHS[name].read_text(encoding="utf-8"))
+        text = _visible_text(_site_path(name).read_text(encoding="utf-8"))
         assert text.count(before) == 0, (
             f"{name} 改前那一句还在模型面文案里：{before!r}")
         for want in after:
@@ -287,11 +311,15 @@ def test_a2_all_26_sites_are_accounted_for() -> None:
         text = _visible_text(_PATHS[name].read_text(encoding="utf-8"))
         assert text.count(kept) == 1, (
             f"{name} 的「不进模型面」那一条不见了或被改成了别的：{kept!r}")
-    # 两批同文按处数核（别把"改了一处"当成"改了这一批"）。
-    assert _visible_text(_PATHS["secretary_evidence.py"].read_text(
-        encoding="utf-8")).count("（`manuscripts/F/f-proof-*.md`）") == 2
-    assert _visible_text(_PATHS["v_sign_flip.py"].read_text(
-        encoding="utf-8")).count("不是 {carriers} 那一类载体") == 2
+    # 两批同文按处数核（别把"改了一处"当成"改了这一批"）：处数从表里取 ——
+    # 上面 `>= count` 只管"够不够"，这里按登记值核"正好几处"，数字只写在表里。
+    for name, _before, afters, count in _EDITS:
+        if count < 2:
+            continue
+        text = _visible_text(_site_path(name).read_text(encoding="utf-8"))
+        for want in afters:
+            assert text.count(want) == count, (
+                f"{name} 的 {want!r} 实际 {text.count(want)} 处 ≠ 登记的 {count} 处")
 
 
 def test_a3_scanner_flags_a_planted_line() -> None:
