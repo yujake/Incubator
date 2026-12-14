@@ -572,13 +572,14 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
     out["covering"] = covers[:5]
     if not covers:
         if any_cover:
+            # 2026-12-14：这一档的下一步是「把台账行上那一格按记录载体读回来」，不是
+            # 「重新落稿 / 重签」。拒信的读法与正路在 `signcarrierrepair` 那一侧现算
+            # （与补写口同住一处，判据不复制）：本模块只把它的结论念出来。
+            from . import signcarrierrepair as _SCR
+
             out.update(ok=False, refused=PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN,
-                       reason=("这一份正文（sha {sha}…）在 V 的台账里有签，但那一签是"
-                               "内联审出来的（台账行上没有 `manuscript`）—— 内联签没有"
-                               "载体，签块 / `## 依赖` / 按号寻址三样都落不了盘。正路：先把"
-                               "正文落成一份稿（`manuscripts/F/f-proof-*.md`）→ "
-                               "派 V 用 `verify.verify_proof` 带 `proof_manuscript` 审那一份"
-                               "稿 → 签块落回稿 → 再入库。").format(sha=sha[:12]))
+                       reason=_SCR.carrier_cell_reason(
+                           root=getattr(store, "root", ""), sha=sha, rows=any_cover))
             return out
         if defer_without_sign:
             out["reason"] = ("这一份正文还没有任何覆盖它的签：有没有签由 B 的 "

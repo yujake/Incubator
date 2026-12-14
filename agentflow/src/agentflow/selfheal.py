@@ -8,7 +8,7 @@
 | S1 | 未消的 `expects=work` 项挂在一条已经终态的任务名下 | 转交给最近的存活祖先（祖先链上没有活的就交给唯一的 M 顶趟） | `Conductor.reparent_item` + 开一条 message 板项叫醒 |
 | S2 | 写权占用还挂在已经终态的任务/实例名下 | 转交同族活实例；没有才标无主 + 开义务 | `manuscripthandover.sweep_terminal_claims`（内部 `adopt_claim`） |
 | S3 | 盘上有站得住的 fault，却没有对应的修复义务 | 开 `fix-defect@` 义务并叫醒能改的人 | `obligations.ensure_fix_defect` |
-| S4 | `verdict=成立` 而 `manuscript` 空的 pending 签 | 按记录载体 / 唯一稿回填（自动钩子只报告：判得出该回填哪一份的记 `planned`，一个字节都不写） | `signcarrierrepair.repair_pending_carrier` |
+| S4 | `verdict=成立` 而 `manuscript` 空的 pending 签 | 按行上记着的载体回填（只补「记录载体 + 正文 sha 一致」那一档；候选唯一那一档自动钩子不替你挑） | `signcarrierrepair.repair_pending_carrier` |
 
 ## 三态纪律
 
@@ -20,13 +20,21 @@
 - `nothing`：查成了、这一条不需要动（已经在活任务名下 / 占用已释放 /
   修复义务已存在 / 已经带载体）。
 
-### S4 在自动钩子里是第四态 `report_only`
+### S4 在自动钩子里只写「记录载体」那一档（2026-12-14 改口径）
 
-启动钩子（`sweep(auto=True)`）只把 S4 的读数念出来：判得出该回填哪一份的行记
-`planned`（人读作「可定」），判不了的照记 `unrepairable`，类级三态记 `report_only`
-—— 不是 `healed`（没写），也不是 `unrepairable`（判得了）。写盘只走显式入口
-`repair --selfheal --apply`。为什么：S1–S3 是所有权与义务（可逆、有快照、有账），
-S4 是数据回填 —— 自动改写 pending 台账等于让"系统自己改证据"，越权。
+启动钩子（`sweep(auto=True)`）在 S4 上只写「行上记着的是哪一份稿、那份稿的正文 sha
+就是这一行的正文 sha」这一档（`signcarrierrepair.TIER_RECORDED`）：那不是替人挑，是把
+行上已经记着的事实读回来（同一份正文落在多份稿上时也读得回来 —— 记录本身就是那一份的
+证据）。只有正文 sha、要靠它反推唯一一份稿的那一档（`TIER_UNIQUE`）不写：那一步是
+推导，记 `planned`（类级仍记 `report_only`），要补就走显式入口
+`repair --fix-pending-carrier --apply`。判不了（多份 / 零份 / 记录与正文矛盾）照记
+`unrepairable`。
+
+为什么这一档可以自动写（与 S1–S3 同一条理由）：它不产生任何新判断，只把这一行里已经有
+的两个读数（`object_path` + `proof_sha256`）与盘上那份稿的正文 sha 对上一次；对不上就
+一个字节都不写。改前一律 `report_only` 的代价在盘上看得见：一批「签在、载体格空」的行
+把 B 的收录入口堵死，而没有任何角色有这一格的写口（D 到不了 V；V 的工具面按结构剥掉一切
+写工具；E 到得了 V，但 V 那一侧仍然没有这一格的写口 —— 换谁去叫都一样）。
 
 ### 读不成不是 nothing
 
@@ -39,13 +47,13 @@ S4 是数据回填 —— 自动改写 pending 台账等于让"系统自己改�
 2. S1 死父项：先转交，再开叫醒项（转交是写口，叫醒是让收件人知道）；
 3. S2 占用：按实例码释放（同一把锁、同一份 `runs/manuscript-claims.json`）；
 4. S3 修复义务：`ensure_fix_defect` 幂等，已有同键项时只回 `existing`；
-5. S4 空载体：自动钩子只报告（`report_only`），显式入口交 `repair_pending_carrier`
-   （它自己快照、逐行回读、落修复账）；
+5. S4 空载体：自动钩子只写「记录载体」那一档，候选唯一那一档只列出来；显式入口交
+   `repair_pending_carrier` 的 `all` 档（它自己快照、逐行回读、落修复账）；
 6. 写后回读：S1 读 `parent_task_id`、S2 读 `released_at`、S3 读同键项；
 7. 记账：`data/selfheal-ledger.jsonl` 追加一行（含四类计数、快照、问题）。
 
-幂等：第二遍四类都不再有 `healed`（S4 的三条判不了仍在册，照实记
-`unrepairable`，不折成"没有"）。
+幂等：第二遍四类都不再有 `healed`（S4 的记录载体那一档补完就不再有它，候选唯一 / 判不了
+仍在册，照实记 `planned` / `unrepairable`，不折成"没有"）。
 
 ## 关闭开关
 
@@ -72,7 +80,7 @@ from .conductor import TERMINAL_STATUSES, UNFINISHED_STATUSES
 HEALED = "healed"
 UNREPAIRABLE = "unrepairable"
 NOTHING = "nothing"
-#: 只报告那一档的逐条状态：判得出该回填哪一份，但这一趟没写（S4 的自动钩子）。
+#: 判得出该回填哪一份、但自动钩子这一档不写（候选唯一那一档）。
 PLANNED = "planned"
 #: S4 在自动钩子里的类级三态（不是 healed，也不是 unrepairable）。
 REPORT_ONLY = "report_only"
@@ -421,32 +429,39 @@ def _readback_faults(store: Any, opened: list[dict[str, Any]]) -> list[str]:
 
 
 def _sweep_carriers(root: Path, *, apply: bool,
-                    report_only: bool = False) -> dict[str, Any]:
+                    auto: bool = False) -> dict[str, Any]:
     """S4：空载体签（判定与落盘全在 `signcarrierrepair`）。
 
-    `report_only=True` 是启动钩子那一档：只做判定、一个字节都不写 —— 判得出该回填
-    哪一份的行记 `planned`（人读作「可定」），判不了的照记 `unrepairable`。
+    `auto=True` 是启动钩子那一档：`scope="recorded"` —— 只写「记录载体 + 正文 sha
+    一致」那一档；候选唯一那一档记 `planned`（类级 `report_only`），一个字节都不写。
+    显式入口（`auto=False`）走 `scope="all"`：两档都补。
+
+    `apply=False` 时两档都只判定，一个字节都不写。
     """
-    got = _SCR.repair_pending_carrier(root, apply=bool(apply) and not report_only)
+    scope = _SCR.SCOPE_RECORDED if auto else _SCR.SCOPE_ALL
+    got = _SCR.repair_pending_carrier(root, apply=bool(apply), scope=scope)
     out: dict[str, Any] = {"checked": bool(got.get("checked")), "rows": [],
                            "snapshot": {}, "empty": int(got.get("empty") or 0),
-                           "report_only": bool(report_only)}
+                           "auto": bool(auto), "scope": scope,
+                           "report_only": bool(auto)}
     if not out["checked"]:
         out.update(why=_text(got.get("why")) or "pending 台账读不出来")
         return out
     written = set(_text(x) for x in (got.get("written") or []))
     for one in got.get("planned") or []:
         vid = _text(one.get("verification_id"))
-        if report_only:
-            out["rows"].append({"status": PLANNED, "verification_id": vid,
-                                "manuscript": _text(one.get("manuscript")),
-                                "why": f"可回填（{one.get('why')}）；自动钩子只报告，没写"})
-            continue
         out["rows"].append({"status": HEALED, "verification_id": vid,
                             "manuscript": _text(one.get("manuscript")),
                             "why": (f"已回填（{one.get('why')}）" if vid in written
                                     else f"计划回填（{one.get('why')}）")})
+    for one in got.get("deferred") or []:
+        out["rows"].append({"status": PLANNED,
+                            "verification_id": _text(one.get("verification_id")),
+                            "manuscript": _text(one.get("manuscript")),
+                            "why": _text(one.get("why"))})
     for one in got.get("unrepairable") or []:
+        if one.get("tier") == _SCR.TIER_UNIQUE:
+            continue   # 已经在 deferred 里念过（同一行不重复计数）
         out["rows"].append({"status": UNREPAIRABLE,
                             "verification_id": _text(one.get("verification_id")),
                             "why": _text(one.get("why"))})
@@ -492,8 +507,9 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
           stamp: str = "", auto: bool = False) -> dict[str, Any]:
     """跑一遍四类清扫。`apply=False` 时只读（不写快照 / 账 / 任何表）。
 
-    `auto=True` 是启动钩子那一档：S1–S3 照写，S4 只报告（`report_only`，
-    一个字节都不写 —— 见模块 docstring 那一节）。
+    `auto=True` 是启动钩子那一档：S1–S3 照写，S4 只写「记录载体」那一档
+    （`scope="recorded"`；候选唯一那一档记 `planned`、类级记 `report_only` —— 见模块
+    docstring 那一节）。
 
     返回 `{checked, applied, root, classes, counts, snapshot, ledger, problems,
     reason, summary}`。`classes` 是四个 `{class, state, counts, rows}`。
@@ -546,14 +562,19 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["readback"] = list(s3.get("readback") or [])
     classes[-1]["write_count"] = int(s3.get("write_count") or 0)
     try:
-        s4 = _sweep_carriers(workspace, apply=apply, report_only=bool(auto))
+        s4 = _sweep_carriers(workspace, apply=apply, auto=bool(auto))
     except Exception as exc:  # noqa: BLE001
         s4 = {"checked": False, "rows": [], "why": f"S4 抛了（{type(exc).__name__}: {exc}）"}
     s4_rows = list(s4.get("rows") or [])
+    # 类级三态：这一趟真写了（`healed`）就是 healed；只有记下来的（候选唯一 / 判不了）
+    # 又走的是自动钩子那一档 ⇒ `report_only`；两样都没有 ⇒ `nothing`。
     classes.append(_summary(
         "S4", s4_rows,
-        state=(REPORT_ONLY if (bool(s4.get("report_only")) and any(
-            one["status"] in (PLANNED, UNREPAIRABLE) for one in s4_rows)) else "")))
+        state=(REPORT_ONLY if (bool(s4.get("report_only"))
+                               and not any(one["status"] == HEALED for one in s4_rows)
+                               and any(one["status"] in (PLANNED, UNREPAIRABLE)
+                                       for one in s4_rows)) else "")))
+    classes[-1]["scope"] = _text(s4.get("scope"))
     classes[-1]["checked"] = bool(s4.get("checked"))
     classes[-1]["why"] = _text(s4.get("why"))
     classes[-1]["snapshot"] = {"pending": s4.get("snapshot") or ""}
@@ -592,12 +613,12 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
 
 
 def _reason(classes: list[dict[str, Any]], checked: bool) -> str:
-    """一句话理由：逐类读数；S4 的 `report_only` 档念「只报告 / 可定 / 判不了」。"""
+    """一句话理由：逐类读数；S4 的 `report_only` 档念「可定未写 / 判不了」。"""
     parts = []
     for c in classes:
         counts = c["counts"]
         if c.get("state") == REPORT_ONLY:
-            parts.append(f"{c['class']} 只报告 可定 {counts.get(PLANNED, 0)}"
+            parts.append(f"{c['class']} 可定未写 {counts.get(PLANNED, 0)}"
                          f" / 判不了 {counts[UNREPAIRABLE]}")
             continue
         if c["class"] == "S2":
@@ -614,8 +635,8 @@ def _reason(classes: list[dict[str, Any]], checked: bool) -> str:
 def summary_line(out: Mapping[str, Any]) -> str:
     """给 M 的开场摘要那一行（四类计数，一句话）。
 
-    S4 在自动钩子里只报告：这一句要能让人读出「N 行空载体：可定 X / 判不了 Y」，
-    而不是把它折成"清了 0 条"或"不需要动"。
+    S4 在自动钩子里只写记录载体那一档：这一句要能让人读出「N 行空载体：可定未写 X
+    / 判不了 Y」，而不是把它折成"清了 0 条"或"不需要动"。
     """
     classes = list(out.get("classes") or [])
     if not classes:
@@ -644,7 +665,7 @@ def summary_line(out: Mapping[str, Any]) -> str:
             planned = int(c["counts"].get(PLANNED) or 0)
             missing = int(c["counts"][UNREPAIRABLE] or 0)
             parts.append(f"{c['class']} 只报告 {planned + missing} 行空载体"
-                         f"（可定 {planned} / 判不了 {missing}）")
+                         f"（可定未写 {planned} / 判不了 {missing}）")
         elif c["counts"][UNREPAIRABLE]:
             parts.append(f"{c['class']} 判不了 {c['counts'][UNREPAIRABLE]} 条")
     return "本次启动自愈：" + "、".join(parts)
@@ -659,9 +680,10 @@ def lines(out: Mapping[str, Any]) -> list[str]:
         title = dict(CLASS_TITLES).get(c["class"], c["class"])
         mark = "" if c.get("checked") else "（没查成）"
         if c.get("state") == REPORT_ONLY:
-            rows.append(f"  {c['class']} {title}{mark}：只报告 可定 "
+            rows.append(f"  {c['class']} {title}{mark}：可定未写 "
                         f"{c['counts'].get(PLANNED, 0)} / 判不了 {c['counts'][UNREPAIRABLE]}"
-                        "（自动钩子不写盘；补写走 `repair --selfheal --apply`）")
+                        "（自动钩子只写记录载体那一档；候选唯一那一档走 "
+                        "`repair --fix-pending-carrier --apply`）")
         else:
             rows.append(f"  {c['class']} {title}{mark}：清 {c['counts'][HEALED]} / "
                         f"判不了 {c['counts'][UNREPAIRABLE]} / 无 {c['counts'][NOTHING]}")

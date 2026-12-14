@@ -30,6 +30,22 @@ V 没有 pending 写面（`fs.write` 受控拒 `role_denied`；V 的写面只有
 `object_path` 不在 `manuscripts/` 下（例如 `out/experiments/...`）时不算载体记录，
 照旧走第 2 / 3 档。
 
+## 这一格该由谁写（2026-12-14，按盘上三条事实判）
+
+这一格的唯一写者是 V 的收方秘书（`v_pending_write.record_pending_sign`）。出问题的是
+写口漏了参数之后的存量行，而存量行在角色面上没有写口：
+
+1. D 到不了 V（`capabilities.ALLOWED_EDGES["D"]` 只有 A/B/C/E/F）；
+2. V 的工具面按结构剥掉一切写工具（`tools.READ_ONLY_ROLES` 含 `"V"`），`fs.write`
+   受控拒 `role_denied`；
+3. E 到 V 的边在，但 V 那一侧仍然没有这一格的写口 —— 换谁去叫都一样。
+
+所以只能由框架侧补，且只补「行上已经记着是哪一份稿、那份稿的正文 sha 就是这一行的
+正文 sha」这一档：那不是替人挑，是把行上已有的事实读回来（第 1 档）。第二档（只有正文
+sha、要替它选唯一那一份）是推导而不是读回，清扫不自动写，只列出来等显式入口或人裁定。
+`fill_carrier` 是这一格的受控写口：调用方必须点名一份稿，正文 sha 不符就受控拒并点名
+（越界不写），拒信四件事齐（动作 / 拒因 / 正路 / 读数）。
+
 ## 三条纪律
 
 - 缺省 dry-run：`apply=False` 时一个字节都不写（只读 `verifications/pending/` 与
@@ -62,6 +78,20 @@ REPAIR_SNAPSHOT_DIR = "data/repairs/pending-carrier"
 #: 逐行三档处置。
 PLANNED = "planned"
 UNREPAIRABLE = "unrepairable"
+#: 清扫只自动写的那一档（`scope`）：计划里按什么认出来的。
+TIER_RECORDED = "recorded"   # 行上记着载体，且那份稿的正文 sha 就是这一行的正文 sha
+TIER_UNIQUE = "unique"       # 只有正文 sha，按它反查到唯一一份稿（推导，不自动写）
+SCOPE_ALL = "all"
+SCOPE_RECORDED = "recorded"
+
+#: 受控补写口（`fill_carrier`）的拒码。每个都用 `_fill_refusal` 拼四件事。
+FILL_ROW_NOT_FOUND = "carrier_fill_row_not_found"
+FILL_NOT_A_SIGN = "carrier_fill_not_a_sign"
+FILL_ALREADY_FILLED = "carrier_fill_already_filled"
+FILL_MANUSCRIPT_MISSING = "carrier_fill_manuscript_missing"
+FILL_BODY_MISMATCH = "carrier_fill_body_mismatch"
+FILL_RECORDED_DISAGREES = "carrier_fill_recorded_disagrees"
+FILL_UNREADABLE = "carrier_fill_unreadable"
 
 #: 这一格补的就是它（唯一允许改的键）。
 CARRIER_KEY = "manuscript"
@@ -154,7 +184,7 @@ def _plan_one(one: Mapping[str, Any], by_sha: Mapping[str, list[str]]) -> dict[s
     op = _text(entry.get("object_path")).replace("\\", "/")
     op_is_manuscript = op.startswith("manuscripts/")
     if op_is_manuscript and op in hits:
-        entry.update(status=PLANNED, manuscript=op,
+        entry.update(status=PLANNED, tier=TIER_RECORDED, manuscript=op,
                      why="记录载体，正文一致")
         return entry
     if op_is_manuscript and op not in hits:
@@ -165,10 +195,11 @@ def _plan_one(one: Mapping[str, Any], by_sha: Mapping[str, list[str]]) -> dict[s
             why = (f"记录里的载体 {op} 的正文 sha 不等于签的 {sha[:12]}…，"
                    f"而另有 {len(hits)} 份候选 ⇒ 记录与正文不一致，这一格不猜"
                    "（更不拿别的候选顶替）")
-        entry.update(status=UNREPAIRABLE, manuscript="", why=why)
+        entry.update(status=UNREPAIRABLE, tier="", manuscript="", why=why)
         return entry
     if len(hits) == 1:
-        entry.update(status=PLANNED, manuscript=hits[0], why="候选唯一")
+        entry.update(status=PLANNED, tier=TIER_UNIQUE, manuscript=hits[0],
+                     why="候选唯一")
         return entry
     if not sha:
         why = "这一行没有正文 sha（`proof_sha256` 空）⇒ 反查不了是哪一份稿"
@@ -180,7 +211,7 @@ def _plan_one(one: Mapping[str, Any], by_sha: Mapping[str, list[str]]) -> dict[s
                + "、".join(hits) + " ⇒ 多份 = 判不了（不由这一趟替你挑；"
                + ("`object_path` 逐字是其中一份，由人裁定" if entry["object_path_is_candidate"]
                   else "`object_path` 不在候选里") + "）")
-    entry.update(status=UNREPAIRABLE, manuscript="", why=why)
+    entry.update(status=UNREPAIRABLE, tier="", manuscript="", why=why)
     return entry
 
 
@@ -271,20 +302,91 @@ def _append_ledger(workspace: Path, entry: Mapping[str, Any]) -> str:
     return REPAIR_LEDGER_REL
 
 
+def carrier_cell_reason(*, root: Any, sha: str,
+                        rows: list[Mapping[str, Any]]) -> str:
+    """「签在、载体格空」那一档的拒信：四件事齐（动作 / 拒因 / 正路 / 读数）。
+
+    ## 为什么这一步要写这么长
+
+    这一档的下一步以前写成「先把正文落成一份稿 → 派 V 带 `proof_manuscript` 审」。
+    对存量行那是错的建议：稿已经在盘上、签也已经盖在它上面，缺的只是台账那一行
+    上的 `manuscript` 格（写侧漏了参数）。照着旧建议去重签，会撞「同一份正文只认领
+    一次」—— 那一签早就归了别的命题，重签只会多一份没人认的签。
+
+    所以这里现算「这一格能不能确定性补上」：行上记着 `object_path`（`manuscripts/`
+    下的一份稿）而那份稿的正文 sha 就是这一份 ⇒ 清扫（`selfheal` 的 S4）或
+    `repair --fix-pending-carrier --apply` 会把这一格补成它；补不了（行上没记、
+    多份候选、一份都对不上）就明说是人裁定的活。判据本体在
+    `signcarrierrepair._plan_one`，这里只把它的读数念出来。
+    """
+    ids = [str(one.get("verification_id") or "") for one in rows]
+    ids_text = "、".join(x for x in ids if x) or "（没有号）"
+    recorded: dict[str, str] = {}
+    try:
+        from . import verifications as _VR
+
+        pending, _bad = _VR.pending_rows(root)
+        for item in pending:
+            vid = str((item or {}).get("verification_id") or "")
+            if vid in ids:
+                recorded[vid] = str((item or {}).get("object_path") or "")
+        by_sha = _body_shas_of_manuscripts(Path(str(root or ".")))
+        hits = list(by_sha.get(str(sha or "").lower()) or [])
+    except Exception as exc:  # noqa: BLE001 —— 反查不到就不猜，照实说没查成
+        return (f"这一份正文（sha {sha[:12]}…）在 V 的台账里有 {len(rows)} 行「成立」"
+                f"（{ids_text}），但那些行的 `manuscript` 格是空的 —— 签在、载体格空。"
+                "这一格能不能确定性补上，反查没查成"
+                f"（{type(exc).__name__}: {exc}）⇒ 请走 "
+                "`repair --fix-pending-carrier`（缺省干跑，会逐行给出能补 / 判不了）。")
+    fillable: list[str] = []
+    stuck: list[str] = []
+    for one in rows:
+        vid = str(one.get("verification_id") or "")
+        op = recorded.get(vid, "").replace("\\", "/")
+        if op.startswith("manuscripts/") and op in hits:
+            fillable.append(f"{vid} → `{op}`")
+        elif len(hits) == 1:
+            stuck.append(f"{vid}（行上没记载体，正文 sha 只对上一份 `{hits[0]}`）")
+        elif hits:
+            stuck.append(f"{vid}（行上记的载体与正文对不上，另有 {len(hits)} 份候选）")
+        else:
+            stuck.append(f"{vid}（一份稿的正文 sha 都对不上）")
+    right = ("正路：这一格由框架侧按行上记着的载体确定性地补（`selfheal` 的 S4 在开工清扫"
+             "里做；显式入口 `repair --fix-pending-carrier --apply`），不用重签、也不用"
+             "另落一份稿 —— 稿已经在盘上、签也已经盖在它上面。")
+    if stuck and not fillable:
+        right += ("判不了的那几条要人裁定（" + "；".join(stuck[:5]) + "）："
+                  "同一份正文落在多份稿上、或行上记的载体与正文已不一致时，这一格不猜。")
+    elif stuck:
+        right += "另有要人裁定的：" + "；".join(stuck[:5]) + "。"
+    return (f"这一份正文（sha {sha[:12]}…）在 V 的台账里有签，但那一签是内联审出来的"
+            f"（台账行上没有 `manuscript` 载体格；{len(rows)} 行：{ids_text}）—— "
+            "内联签没有载体，签块 / `## 依赖` / 按号寻址三样都落不了盘。"
+            + right
+            + (("现在就能确定性补上的：" + "；".join(fillable[:5]) + "。")
+               if fillable else ""))
+
+
 def repair_pending_carrier(root: str | Path, *, apply: bool = False,
-                           stamp: str = "") -> dict[str, Any]:
+                           stamp: str = "", scope: str = SCOPE_ALL) -> dict[str, Any]:
     """`repair --fix-pending-carrier [--apply]` 的实现体（缺省 dry-run，一个字节都不写）。
 
-    返回 `{checked, applied, root, files, signed, empty, counts, planned,
+    `scope` 决定"哪一档进计划"：
+
+    - `all`（缺省，显式入口那一档）：记录载体那一档 + 候选唯一那一档都补；
+    - `recorded`（清扫自动写那一档）：只补「记录载体 + 正文 sha 一致」—— 那是把行上
+      已经记着的事实读回来；候选唯一那一档是推导，自动写它等于替人挑，列进 `deferred`。
+
+    返回 `{checked, applied, root, files, signed, empty, counts, planned, deferred,
     unrepairable, written, snapshot, snapshot_sha256, ledger, problems, reason}`。
     """
     workspace = Path(str(root or "")).expanduser().resolve()
     out: dict[str, Any] = {
         "checked": False, "applied": False, "root": str(workspace),
         "files": 0, "signed": 0, "empty": 0, "counts": {},
-        "planned": [], "unrepairable": [], "written": [],
+        "planned": [], "deferred": [], "unrepairable": [], "written": [],
         "snapshot": "", "snapshot_sha256": {}, "ledger": "",
-        "problems": [], "why": "",
+        "problems": [], "why": "", "scope": str(scope or SCOPE_ALL),
     }
     pending = workspace / "verifications" / "pending"
     if not pending.is_dir():
@@ -294,17 +396,35 @@ def repair_pending_carrier(root: str | Path, *, apply: bool = False,
     by_sha = _body_shas_of_manuscripts(workspace)
     out.update(checked=True, files=scan["files"], signed=scan["signed"],
                empty=scan["empty"])
+    recorded_only = str(scope or "") == SCOPE_RECORDED
     for raw in scan["rows"]:
         one = _plan_one(raw, by_sha)
-        (out["planned"] if one["status"] == PLANNED
-         else out["unrepairable"]).append(one)
+        if one["status"] != PLANNED:
+            out["unrepairable"].append(one)
+        elif recorded_only and one.get("tier") != TIER_RECORDED:
+            one = dict(one)
+            one.update(status=UNREPAIRABLE, manuscript="",
+                       why=("只有正文 sha、没有记录载体（候选唯一 = "
+                            f"`{one.get('manuscript')}`）⇒ 自动清扫不替你挑；"
+                            "要补就显式走 `repair --fix-pending-carrier --apply`"))
+            out["unrepairable"].append(one)
+        else:
+            out["planned"].append(one)
     out["counts"] = {PLANNED: len(out["planned"]),
                      UNREPAIRABLE: len(out["unrepairable"])}
-    multi = sum(1 for x in out["unrepairable"] if x["candidates"])
+    deferred = sum(1 for x in out["unrepairable"] if x.get("tier") == TIER_UNIQUE)
+    out["deferred"] = [{"verification_id": x["verification_id"],
+                        "manuscript": x.get("manuscript") or "",
+                        "why": x["why"]}
+                       for x in out["unrepairable"] if x.get("tier") == TIER_UNIQUE]
+    multi = sum(1 for x in out["unrepairable"]
+                if len(x.get("candidates") or []) > 1)
+    zero = len(out["unrepairable"]) - multi - deferred
     out["reason"] = (f"空载体的「成立」签 {out['empty']} 行（签行共 {out['signed']} 行 / "
-                     f"{out['files']} 份文件）：能按正文反查到唯一稿的 "
-                     f"{len(out['planned'])} 行，判不了的 {len(out['unrepairable'])} 行"
-                     f"（多份 {multi} 行、零份 {len(out['unrepairable']) - multi} 行）")
+                     f"{out['files']} 份文件）：能补的 {len(out['planned'])} 行"
+                     f"（记录载体一致），判不了的 {len(out['unrepairable'])} 行"
+                     f"（其中多份 {multi} 行、零份 {zero} 行、"
+                     f"候选唯一但不在这一档 {deferred} 行）")
     if not apply or not out["planned"]:
         return out
     # ---- 写盘：先快照、再逐文件重写、再逐行回读 ---------------------------------
@@ -340,6 +460,7 @@ def repair_pending_carrier(root: str | Path, *, apply: bool = False,
         out["written"] = [one["verification_id"] for one in out["planned"]]
         out["ledger"] = _append_ledger(workspace, {
             "at": _S.now_iso(), "command": "repair --fix-pending-carrier",
+            "scope": str(out.get("scope") or SCOPE_ALL),
             "snapshot": out["snapshot"], "snapshot_sha256": snap,
             "files": sorted(files),
             "before": before_of,
@@ -348,6 +469,163 @@ def repair_pending_carrier(root: str | Path, *, apply: bool = False,
             "unrepairable": [{"verification_id": x["verification_id"], "why": x["why"]}
                              for x in out["unrepairable"]],
         })
+    return out
+
+
+def _fill_refusal(code: str, *, action: str, why: str, right_path: str,
+                  reading: Mapping[str, Any]) -> dict[str, Any]:
+    """受控拒的四件事拼成同一份返回（动作 / 拒因 / 正路 / 读数），一个字节都不写。"""
+    reading_now = dict(reading)
+    return {"checked": True, "applied": False, "written": False, "refused": code,
+            "action": action, "why": why, "right_path": right_path,
+            "reading": reading_now,
+            "message": (f"{code}：{why} 正路：{right_path} 读数："
+                        + "；".join(f"{k}={v!r}" for k, v in reading_now.items()))}
+
+
+def fill_carrier(root: str | Path, *, verification_id: str = "", file: str = "",
+                 line: int = 0, manuscript: str = "", apply: bool = False,
+                 stamp: str = "") -> dict[str, Any]:
+    """这一格（`manuscript`）的受控补写口：只补「点名的那一份稿的正文 sha 就是这一行的」。
+
+    谁可以调：框架侧（清扫 / 继承 / 运维入口）。不是模型可达的工具面 —— V 的只读是
+    三条结构保证（声明、工具面、冷启动提示词），给它一个"事后指定载体"的写口等于让
+    「V 的判词只是陈述」变成「V 可以事后挑稿」。所以这一口刻意落在框架这一侧，和这一格
+    的写者（`v_pending_write`）同一边。
+
+    判据（按顺序；任一不过就受控拒，一个字节都不写）：
+    1. 行在不在（按 `verification_id`，或 `file` + `line`）；
+    2. 这一行是不是「成立」签；
+    3. 这一格是不是已经填过（已填 ⇒ 不改）；
+    4. 点名的那份稿在不在、读不读得出；
+    5. 它的正文 sha（`proofregistry.proof_sha`，与签同一把尺）是不是就是这一行的
+       `proof_sha256` —— 不是就点名两个 sha 拒；
+    6. 行上若记着另一份载体（`object_path` 是 `manuscripts/` 下的稿），点名的那一份
+       必须就是它 —— 记录说 A、你要写 B ⇒ 拒（记录与请求互相矛盾时不由写口裁决）。
+
+    返回 `{checked, applied, written, refused, action, why, right_path, reading,
+    message, verification_id, manuscript, snapshot, ledger, problems}`。
+    """
+    workspace = Path(str(root or "")).expanduser().resolve()
+    action = (f"给 pending 签 {verification_id or (f'{file}:{line}' if file else '（未点名）')}"
+              " 的载体格补写一份稿")
+    reading: dict[str, Any] = {"root": str(workspace), "verification_id": verification_id,
+                               "file": file, "line": int(line or 0),
+                               "manuscript": str(manuscript or "")}
+    pending = workspace / "verifications" / "pending"
+    if not pending.is_dir():
+        return _fill_refusal(FILL_UNREADABLE, action=action,
+                             why=f"`{pending}` 不在盘上 ⇒ 这一格读不出来",
+                             right_path="确认工作区根给对了，再重交这一笔",
+                             reading=reading)
+    scan = scan_pending(workspace)
+    if not scan["files"]:
+        return _fill_refusal(FILL_UNREADABLE, action=action,
+                             why="pending 目录下一份台账都没有 ⇒ 这一格读不出来",
+                             right_path="先确认这一签真的落在 `verifications/pending/` 下",
+                             reading={**reading, "files": 0})
+    wanted = str(verification_id or "").strip()
+    row = None
+    for raw in scan["rows"]:
+        if wanted and str(raw["verification_id"]).strip() == wanted:
+            row = raw
+            break
+        if not wanted and file and raw["file"] == str(file) and int(raw["line"]) == int(line or 0):
+            row = raw
+            break
+    if row is None:
+        return _fill_refusal(FILL_ROW_NOT_FOUND, action=action,
+                             why=("空载体的「成立」签里找不到这一行"
+                                  f"（点了 {wanted or f'{file}:{line}'}）"),
+                             right_path=("按 `scan_pending` 的读数点名："
+                                         "`verification_id` 或 `file` + `line`"),
+                             reading={**reading, "empty_rows": int(scan["empty"])})
+    rel = str(manuscript or "").strip().replace("\\", "/")
+    row_reading = {"verification_id": row["verification_id"],
+                   "file": row["file"], "line": row["line"],
+                   "proof_sha256": row["proof_sha256"],
+                   "object_path": row["object_path"],
+                   "verdict": _text(row["row"].get("verdict"))}
+    if _text(row["row"].get("verdict")).strip() != SIGN_VERDICT:
+        return _fill_refusal(FILL_NOT_A_SIGN, action=action,
+                             why=(f"这一行不是「{SIGN_VERDICT}」签（读到 "
+                                  f"{row_reading['verdict']!r}）"),
+                             right_path="这一格只补「成立」签；别的判词不补",
+                             reading={**reading, **row_reading})
+    if _text(row["row"].get(CARRIER_KEY)).strip():
+        return _fill_refusal(FILL_ALREADY_FILLED, action=action,
+                             why=(f"这一格已经填着 `{row['row'].get(CARRIER_KEY)}`"),
+                             right_path="已填的格不改写（要改就是另一件事，走人裁定）",
+                             reading={**reading, **row_reading})
+    if not rel:
+        return _fill_refusal(FILL_MANUSCRIPT_MISSING, action=action,
+                             why="没有点名要补哪一份稿（`manuscript` 空）",
+                             right_path=("点名行上记着的那一份（`object_path`），"
+                                         "或正文 sha 反查到的那唯一一份"),
+                             reading={**reading, **row_reading})
+    path = workspace / rel
+    if not rel.startswith("manuscripts/") or not path.is_file():
+        return _fill_refusal(FILL_MANUSCRIPT_MISSING, action=action,
+                             why=(f"`{rel}` 不是 `manuscripts/` 下的一份稿，"
+                                  "或盘上没有这一份"),
+                             right_path="只认 `manuscripts/` 下真实存在的稿",
+                             reading={**reading, **row_reading})
+    try:
+        body_sha = _PR.proof_sha(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as exc:
+        return _fill_refusal(FILL_MANUSCRIPT_MISSING, action=action,
+                             why=f"`{rel}` 读不出来（{type(exc).__name__}: {exc}）",
+                             right_path="确认这份稿可读（编码 / 权限）再重交",
+                             reading={**reading, **row_reading})
+    want = row["proof_sha256"]
+    if body_sha != want:
+        return _fill_refusal(FILL_BODY_MISMATCH, action=action,
+                             why=(f"`{rel}` 的正文 sha 是 {body_sha[:12]}…，"
+                                  f"而这一行签的是 {want[:12]}… ⇒ 正文不一致"),
+                             right_path=("换一份正文 sha 等于这一行的稿；"
+                                         "一份都对不上就不补（这一格不猜）"),
+                             reading={**reading, **row_reading,
+                                      "manuscript_body_sha256": body_sha})
+    recorded = _text(row["object_path"]).replace("\\", "/")
+    if recorded.startswith("manuscripts/") and recorded != rel:
+        return _fill_refusal(FILL_RECORDED_DISAGREES, action=action,
+                             why=(f"这一行记着的载体是 `{recorded}`，而这一笔要写 `{rel}` "
+                                  "⇒ 记录与请求互相矛盾"),
+                             right_path=(f"写行上记着的那一份（`{recorded}`）；"
+                                         "要换载体是另一件事，走人裁定"),
+                             reading={**reading, **row_reading})
+    out: dict[str, Any] = {"checked": True, "applied": False, "written": False,
+                           "refused": "", "action": action, "why": "",
+                           "right_path": "", "message": "",
+                           "verification_id": row["verification_id"],
+                           "manuscript": rel, "snapshot": "", "ledger": "",
+                           "problems": [], "reading": {**reading, **row_reading,
+                                                       "manuscript_body_sha256": body_sha}}
+    if not apply:
+        out.update(why="试运行：一个字节都没写", right_path="加 `apply=True` 才写盘")
+        return out
+    plans = {row["file"]: {int(row["line"]): {"status": PLANNED, "manuscript": rel,
+                                              "row": row["row"]}}}
+    files = {row["file"]: (workspace / row["file"]).read_text(encoding="utf-8")}
+    stamp_now = str(stamp or _S.now_iso().replace(":", "").replace("+", "_"))
+    try:
+        snap = _snapshot(workspace, sorted(files), stamp_now)
+    except (OSError, ValueError) as exc:
+        out["problems"].append(f"快照没落成 ⇒ 这一笔不写盘（{exc}）")
+        return out
+    out["snapshot"] = f"{REPAIR_SNAPSHOT_DIR}/{stamp_now}"
+    out["problems"].extend(_rewrite(files, plans, workspace))
+    out["applied"] = True
+    out["problems"].extend(_verify(workspace, files, plans))
+    out["written"] = not bool(out["problems"])
+    if out["written"]:
+        out["ledger"] = _append_ledger(workspace, {
+            "at": _S.now_iso(), "command": "fill_carrier",
+            "verification_id": row["verification_id"], "manuscript": rel,
+            "snapshot": out["snapshot"], "snapshot_sha256": snap,
+            "files": sorted(files),
+            "before": {row["verification_id"]: row["row"].get(CARRIER_KEY)},
+            "written": {row["verification_id"]: rel}})
     return out
 
 
@@ -360,7 +638,12 @@ def repair_lines(out: Mapping[str, Any]) -> list[str]:
             else "[fix-pending-carrier] 试运行（没有写盘）")
     lines = [f"{head}：空载体的「成立」签 {out.get('empty')} 行；"
              f"补 {len(out.get('planned') or [])} 行、判不了 "
-             f"{len(out.get('unrepairable') or [])} 行"]
+             f"{len(out.get('unrepairable') or [])} 行"
+             + (f"（档位 {out.get('scope')}）" if out.get("scope") else "")]
+    for one in (out.get("deferred") or [])[:10]:
+        lines.append(f"  ~ {one.get('verification_id')}：{one.get('why')}")
+    if len(out.get("deferred") or []) > 10:
+        lines.append(f"  …另 {len(out['deferred']) - 10} 行候选唯一、留给显式入口")
     for one in (out.get("planned") or [])[:20]:
         lines.append(f"  + {one.get('verification_id')}（{one.get('file')}:"
                      f"{one.get('line')}）→ {one.get('manuscript')}")

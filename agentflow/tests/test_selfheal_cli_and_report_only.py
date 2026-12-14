@@ -7,8 +7,8 @@
 |---|---|---|
 | ① | 顶层子命令表里没有 `selfheal`，而 `repair --selfheal` 解析得出、`repair --help` 里有它 | 有人把 `selfheal` 又加回顶层（两个入口两套口径），或者把它从 repair 里摘掉 |
 | ② | `repair --selfheal` 是显式写入口：dry-run 不写、`--apply` 才写并记账 | 一个"只看清单"的命令把 pending 台账改了 |
-| ③ | 启动钩子（`sweep(auto=True)`）照写 S1/S2，S4 只报告（`report_only`），pending 的 sha 不变 | 自动钩子替你改证据；或者 S1/S2 也一起不写了 |
-| ④ | 把 S4 改回自动写 ⇒ ③ 的"pending 不变"当场变红 | 那条正控是空转（不写的时候它也绿） |
+| ③ | 启动钩子（`sweep(auto=True)`）照写 S1/S2；S4 只写「记录载体 + 正文 sha 一致」那一档，候选唯一那一档不写 | 自动钩子替你挑稿（把候选唯一那一档也写了）；或者 S1/S2 也一起不写了 |
+| ④ | 把 S4 改回「哪一档都写」 ⇒ ③ 的"候选唯一那一行没动"当场变红 | 那条正控是空转（不写的时候它也绿） |
 
 ## 为什么 ① 要两个方向
 
@@ -16,8 +16,9 @@
 既查顶层表，也查 `repair --help` 与 `repair --selfheal` 的解析结果。
 
 2026-12-13 业主裁定 A：自愈是自动能力（起跑钩里跑）；人工看清单属数据修复 ⇒ 归
-`repair` 那一族。自动钩子里 S4 只报告（数据回填不自动写证据），写盘只走
-`repair --selfheal --apply`。
+`repair` 那一族。2026-12-14 改口径：自动钩子里 S4 只写「行上记着的那一份稿、其正文 sha
+就是这一行的」这一档（那是把行上已有的事实读回来，不是替你挑）；只有正文 sha、要反推
+唯一一份稿的那一档仍不写（写盘只走 `repair --fix-pending-carrier --apply`）。
 
 零模型调用；`tmp_path` 工作区，不读写 `projects/`。
 """
@@ -41,6 +42,7 @@ from agentflow.tools.conductor_tools import conductor_for, reset_cache
 FULL = "设 f 在 [0,1] 上连续，则 f 一致连续。"
 PROOF = "1. 取 δ=ε；逐点验证。"
 OTHER = "1. 另一条证法：按紧性。"
+THIRD = "1. 第三条证法：按覆盖。"
 
 
 # ---------------------------------------------------------------- 夹具
@@ -106,6 +108,13 @@ def _pending(root: pathlib.Path, sha: str, *, object_path: str, vid: str) -> Non
            "at": "2026-12-13T07:00:00+08:00"}
     with open(base / f"{sha or 'nosha'}.jsonl", "a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def _rows_of(root: pathlib.Path) -> list[dict[str, Any]]:
+    """`verifications/pending/` 下的全部行（按文件名排序）。"""
+    base = root / "verifications" / "pending"
+    return [json.loads(line) for path in sorted(base.glob("*.jsonl"))
+            for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def _pending_shas(root: pathlib.Path) -> dict[str, str]:
@@ -246,56 +255,67 @@ def _run_hook(st, cond, reg, root, sid: str, monkeypatch):
     return run, seen.get("out") or {}, events
 
 
-def test_s4_in_the_auto_hook_is_report_only_and_leaves_pending_bytes_alone(
+def test_s4_in_the_auto_hook_writes_only_the_recorded_carrier(
         tmp_path: pathlib.Path, monkeypatch) -> None:
-    """正控：自动钩子照写 S1 / S2，S4 只报告 —— pending 台账的 sha 一个都不许变。
+    """正控：自动钩子照写 S1 / S2；S4 只补「记录载体」那一档，候选唯一那一档不动。
 
-    读数形态也一起钉：S4 的类级三态是 `report_only`，逐条记 `planned`（可定）与
-    `unrepairable`（判不了），摘要一句话里能读出「2 行空载体：可定 1 / 判不了 1」。
+    读数形态也一起钉：记录载体那一档是 `healed`，候选唯一那一档是 `planned`（类级
+    `report_only` 由它撑着），判不了的是 `unrepairable`；摘要一句话里读得出
+    「S4 清了 1 条」与「S4 判不了 1 条」。
     """
     st, cond, reg, root = _hook_scene(tmp_path)
+    # 第三行：正文 sha 只对上一份稿，但行上没记载体（`object_path` 不在 `manuscripts/`
+    # 下）⇒ 候选唯一那一档：自动钩子不写它。
+    uniq = _manuscript(root, "manuscripts/F/f-proof-000030.md", proof=THIRD)
+    _pending(root, uniq, object_path="out/experiments/000030/exhaustion.md",
+             vid="u-000203")
     before = _pending_shas(root)
     run, got, events = _run_hook(st, cond, reg, root, "t-selfheal-s4", monkeypatch)
-    # 夹具里 S1 会开一条 expects=ack 的叫醒项 ⇒ M 的结构闸拒 final（本判据不测收工门，
-    # 只要求这一趟真的跑过、钩子的读数拿到了）。
     assert run.steps and run.stop_reason in {"final", "final_refused"}, run.to_dict()
     assert got.get("applied") is True, sorted(got)
-    # S1 / S2 仍然是自动写：S1 真的转了交（下一行）；S2 对这一条占用的处置不是
-    # `nothing`（转交 / 释放 / 标无主三条形态都算"动了" —— 具体哪一档归 S2 自己的用例）。
+    # S1 / S2 仍然是自动写
     assert _row(st, "t-000003")["parent_task_id"] == "t-000001", _row(st, "t-000003")
     s2 = next(c for c in got["classes"] if c["class"] == "S2")
     assert s2["checked"] is True, s2
     statuses = [r.get("status") for r in (s2.get("rows") or [])
                 if r.get("rel") == "manuscripts/B/b-proof-000043.md"]
     assert statuses and statuses[0] in {"healed", "orphaned"}, s2
-    # S4 只报告：不是 healed，也不是 unrepairable
     s4 = next(c for c in got["classes"] if c["class"] == "S4")
-    assert s4["state"] == SH.REPORT_ONLY, s4
-    assert s4["counts"].get(SH.PLANNED) == 1 and s4["counts"][SH.UNREPAIRABLE] == 1, s4
-    assert not s4["counts"][SH.HEALED], s4
-    assert "S4 只报告 2 行空载体（可定 1 / 判不了 1）" in str(got.get("summary")), \
-        got.get("summary")
-    assert _pending_shas(root) == before, "自动钩子写了 pending 台账"
+    assert s4["counts"][SH.HEALED] == 1, s4          # 记录载体那一行补上了
+    assert s4["counts"].get(SH.PLANNED) == 1, s4     # 候选唯一那一行只记下来
+    assert s4["counts"][SH.UNREPAIRABLE] == 1, s4    # 记录与正文不一致那一行判不了
+    assert "S4 清了 1 条" in str(got.get("summary")), got.get("summary")
+    assert "S4 判不了 1 条" in str(got.get("summary")), got.get("summary")
+    after = _pending_shas(root)
+    changed = {name for name, sha in after.items() if before.get(name) != sha}
+    assert len(changed) == 1, (changed, "自动钩子动了不止一份 pending 台账")
+    rows = {row.get("verification_id"): row for row in _rows_of(root)}
+    assert rows["u-000201"]["manuscript"] == "manuscripts/F/f-proof-000010.md", rows
+    assert rows["u-000202"]["manuscript"] == "", rows      # 记录与正文不一致：不猜
+    assert rows["u-000203"]["manuscript"] == "", rows      # 候选唯一：自动档不写
     starts = [e for e in events if e.get("kind") == "agent_run_start"]
-    assert starts and "S4 只报告" in str(starts[-1]["opening_facts"]["selfheal"]), \
+    assert starts and "S4 清了 1 条" in str(starts[-1]["opening_facts"]["selfheal"]), \
         starts[-1].get("opening_facts")
 
 
-def test_s4_reverting_to_auto_write_turns_the_pending_probe_red(
+def test_s4_writing_every_tier_turns_the_deferred_probe_red(
         tmp_path: pathlib.Path, monkeypatch) -> None:
-    """反真空：把 S4 改回"自动钩子也写" ⇒ 正控里那条『pending 的 sha 不变』当场变红。"""
+    """反真空：把 S4 改回「哪一档都写」⇒ 正控里那条『候选唯一那一行没动』当场变红。"""
     st, cond, reg, root = _hook_scene(tmp_path)
-    before = _pending_shas(root)
+    uniq = _manuscript(root, "manuscripts/F/f-proof-000030.md", proof=THIRD)
+    _pending(root, uniq, object_path="out/experiments/000030/exhaustion.md",
+             vid="u-000203")
     real = SH._sweep_carriers
 
-    def _old_auto_write(carriers_root, *, apply, report_only=False):
-        _ = report_only                     # 旧形态：不看这一档，一律照写
-        return real(carriers_root, apply=apply, report_only=False)
+    def _write_every_tier(carriers_root, *, apply, auto=False):
+        _ = auto                            # 旧形态：不看档位，一律照写
+        return real(carriers_root, apply=apply, auto=False)
 
-    monkeypatch.setattr(SH, "_sweep_carriers", _old_auto_write)
+    monkeypatch.setattr(SH, "_sweep_carriers", _write_every_tier)
     run, got, _events = _run_hook(st, cond, reg, root, "t-selfheal-s4-neg", monkeypatch)
     assert run.steps and run.stop_reason in {"final", "final_refused"}, run.to_dict()
     s4 = next(c for c in got["classes"] if c["class"] == "S4")
-    assert s4["counts"][SH.HEALED] == 1, s4      # 旧形态：判得出就写
-    assert _pending_shas(root) != before, (
-        "S4 改回自动写而 pending 的字节没变 ⇒ 正控那条『pending 不变』是空转")
+    assert s4["counts"][SH.HEALED] == 2, s4     # 旧形态：候选唯一那一档也写了
+    rows = {row.get("verification_id"): row for row in _rows_of(root)}
+    assert rows["u-000203"]["manuscript"] == "manuscripts/F/f-proof-000030.md", (
+        "S4 改回哪一档都写而候选唯一那一行没动 ⇒ 正控那条『它没动』是空转")
