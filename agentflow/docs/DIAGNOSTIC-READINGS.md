@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | `readings.document_versions` | `closing.py::document_versions_reading` | M / 排障人 | 收工读数与 `agentflow closing` 落档后，怀疑「同一稿多版本」时 | 版本漂移是过程事实，不是交付真假；拦它会误伤正常改稿 |
 | `readings.literature_intake` | `closing.py::_check_substance` | A / M | 文献入库路径可疑（直登 vs 候选）时 | 来源路径是审计信息；入库与否由 A 的动作与 `literature` 行判 |
-| `readings.proof_revisions` | `closing.py:13115` | B / M | 怀疑重复登记、版本错位时 | 重复登记已有 `statements` 唯一性闸；这一格只报历史 |
+| `readings.proof_revisions` | `closing.py::_check_substance` | B / M | 怀疑重复登记、版本错位时 | 重复登记已有 `statements` 唯一性闸；这一格只报历史 |
 | `readings.proposition_form` | `closing.py:13072` | B / M | 怀疑命题表述不合法却被放过时 | B 的登记闸 `proposition_form_refused` 才是门；这一格是全台账的覆盖面快照 |
 | `readings.sign_without_statement` | `closing.py:13065` | V / B / M | 签了但台账没有对应行时 | 与 `v_sign_obligations` 的 blocker 重叠；后者才是门 |
 | `readings.statements_abandoned` | `closing.py:13053` | M | 收工前看「放弃了几条、按什么类」 | 放弃是合法动作；拦它会逼模型把没证的写成证了 |
