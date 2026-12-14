@@ -33,9 +33,9 @@
 
 | 目录 | 谁在拼 | 里面装什么 |
 |---|---|---|
-| `data/` | `store.py:868` | 台账表（`schema.TABLES`）+ 已登记账本（`events.jsonl` / `counters.json` / `lit_*.jsonl` / `research_request_ledger.json`）+ `data/.locks/` + `data/archive/lit_candidates/` |
+| `data/` | `store.py:868` | 台账表（`schema.TABLES`）+ 已登记账本（`events.jsonl` / `counters.json` / `lit_*.jsonl` / `research_request_ledger.json`）+ `data/.locks/` + `data/archive/lit_candidates/` + 启动自愈的写前快照 `data/selfheal/<stamp>/` 与清扫账 `data/selfheal-ledger.jsonl`（`selfheal.py::SNAPSHOT_DIR` / `LEDGER_REL`） |
 | `sessions/` | `sessionnames.py:28/36` | 会话事件流 `<会话号>.jsonl` |
-| `runs/` | `cacheface.py:222` / `errorstats.py:1346` / `manuscriptids.py:92` | 每趟记录、缓存档位、停历史 |
+| `runs/` | `cacheface.py:222` / `errorstats.py:1346` / `manuscriptids.py:92` | 每趟记录、缓存档位、停历史；稿件写权占用 `runs/manuscript-claims.json` 与认领审计账 `runs/manuscript-claim-adoptions.jsonl`（`manuscriptids.CLAIMS_REL`、`manuscriptresponsibility.ADOPTIONS_REL`） |
 | `library/` | `schema.py:418` / `locallib.py` | 已登记书架（内部命名归 `wellformed/literature.py`） |
 | `manuscripts/` | `manuscriptfamily.py:37/44-47/64` | 正文手稿 `manuscripts/<角色>/` |
 | `work/` | `layout.py:72` | 草稿区 `work/<角色>/` 与交接账本 `work/handoffs.jsonl` |

@@ -73,7 +73,7 @@ $ python -m agentflow.cli --version
 agentflow 1.0.0                                          EXIT=0
 ```
 
-### 0.3 有多少条子命令：现算 29
+### 0.3 有多少条子命令：现算 30
 
 **不要背数字，现算**（`build_parser()` 是唯一真身）：
 
@@ -82,7 +82,7 @@ python -c "import sys;sys.path.insert(0,'agentflow/src');from agentflow import c
 ```
 
 ```text
-{29}
+{30}
 ```
 
 `python -m agentflow --help` 只把它们归成 **4 个组**（组内地名就是旧名）：
@@ -101,7 +101,7 @@ usage: agentflow [-h] [--root ROOT] [--config CONFIG] [--no-color] [--plain]
                 cache  budget  doctor  verify
     run         跑：流水线与角色循环，以及它们的维护
                 topic  pipeline  run-a  run-b  run-agent  repair  rebuild
-                project  closing
+                project  closing  reconcile-orphans
     serve       服务：网页与离线演示
                 web  demo
   …
@@ -112,7 +112,7 @@ usage: agentflow [-h] [--root ROOT] [--config CONFIG] [--no-color] [--plain]
 EXIT=0
 ```
 
-29 条旧名的全文对照表（一条都没删，新旧逐字等价）：
+30 条旧名的全文对照表（一条都没删，新旧逐字等价）：
 
 ```text
 $ python -m agentflow --help-legacy
@@ -120,6 +120,7 @@ $ python -m agentflow --help-legacy
   start          →  agentflow incubate start
   …
   closing        →  agentflow run closing
+  reconcile-orphans  →  agentflow run reconcile-orphans
   web            →  agentflow serve web
   demo           →  agentflow serve demo
 EXIT=0
@@ -538,6 +539,13 @@ EXIT=0
 ```
 <!-- START-HELP:END -->
 
+**启动自愈（2026-12-14 起缺省开）**：`start`、`start --resume`、`run-agent` 在 M 顶趟跑起来
+之后先扫一次四类存量病态（S1 死父未消项 / S2 终态写权占用 / S3 缺陷未开修复义务 / S4 空载体
+pending 签），再进主循环。四类逐条给 `healed` / `unrepairable` / `nothing` 读数，落
+`<ws>/data/selfheal-ledger.jsonl`，读数进开场事实（四类全 nothing 也有一行；显式关记
+「本次关闭」；子代理那一趟记「本次没跑」）。`--no-selfheal` 是唯一的关闭开关，关了一个字节都
+不写；`--selfheal`（只跑清扫、不起跑；缺省 dry-run，`--apply` 才真写）是同一模块的人工入口。
+
 ### 2.1 先看会发生什么：`--dry-run`
 
 **`--dry-run` 只打印、不建目录、不写字节、一次模型都不调、也不起 Lean 子进程。**
@@ -550,7 +558,7 @@ python -m agentflow --root $WS start `
 ```
 
 ```text
-缓存：使用 非 Lean 版缓存（p315 · 11/12）
+缓存：使用 非 Lean 版缓存（p377 · 11/12）
 
 ┌── 试运行：将要发生的一切（一个字节都不写、一次模型都不调） ──────────────────┐
 │ 模式                research（十角色循环）                                    │
@@ -764,7 +772,7 @@ EXIT=0
 > 入口自己走"扫一遍 → 重名确认 → 只补缺"，不撞这一道）。
 > 只读体检请用 §3.5 的 `verify` / `doctor`。
 
-### 3.2 `stats gates`：八格四态一张表（**最该先看的一条**）
+### 3.2 `stats gates`：八格五态一张表（**最该先看的一条**）
 
 ```powershell
 python -m agentflow --root $WS stats gates
@@ -774,18 +782,18 @@ python -m agentflow --root $WS stats gates
 读数 gates（只读，零模型调用）
 三态    checked=True  state=checked
 
-格                  四态     原话（缩 46 字，全文见 --json）
+格                  五态     原话（缩 46 字，全文见 --json）
 ------------------  -------  -----------------------------------------------------------------
 contradictions      na
 load_bearing        na
-report_shape        unknown  没给报告路径 ⇒ 报告形状没查成（不是「报告没问题」）
-user_pending        unknown  这次调用没有会话身份（装配期没注入 sid…）
+delivery            unknown  这次调用没有会话身份（装配期没注入 sid…
+user_pending        unknown  这次调用没有会话身份（装配期没注入 sid…
 substance           fail     这一趟没有任何实质产出（documents=0、relations=0、experiment…
 acceptance          unknown  没给项目根 ⇒ 验收表的机器可判行没查成（不是「没有这一条」）
 artifact_ledger     unknown  没给项目根 ⇒ 产物台账这一格没查成（不是「盘上一致」）
 literature_pending  na
 
-计数：pass=0  fail=1  unknown=4  na=3
+计数：pass=0  fail=1  unknown=4  na=3  blocked_pending_fix=0
 机器口径 machine_pass=False；M 判据 m_says_done=False，机器口径 can_close=None
 M 的判据：没有人判过（这一格是 unknown，不是『通过』）
 
@@ -795,17 +803,20 @@ M 的判据：没有人判过（这一格是 unknown，不是『通过』）
 EXIT=0
 ```
 
-**四态的读法（这是整份说明书最要紧的一张表）**：
+**五态的读法（这是整份说明书最要紧的一张表）**：
 
-| 四态 | 意思是 | 不是 |
+| 五态 | 意思是 | 不是 |
 |---|---|---|
 | `pass` | 查过了，这一格过了 | — |
 | `fail` | 查过了，这一格没过（附原话与处置） | 不是"跑挂了" |
 | `unknown` | **没查成**（缺输入 / 缺会话号 / 缺项目根） | **绝不是 pass** |
 | `na` | 没有可判对象（依赖的表一行都没有），记"不适用" | 不是 pass，也不是 unknown |
+| `blocked_pending_fix` | 查过了，有没修完的缺陷修复义务（点名义务号与下一步）；**与 fail 同组，exit 1** | 不是 unknown（不用重跑门），也不是 pass |
 
 注意 `state=checked` 与 `pass` 是两件事：`checked` 说的是"这次读数读到了"，
-八格里照样可以有 4 个 `unknown`、1 个 `fail`。
+八格里照样可以有 4 个 `unknown`、1 个 `fail`。`blocked_pending_fix` 只在有修复义务
+（或站得住的缺陷却没有义务）时出现，它在 `counts` 里单列、在 `closing_verdict` 里按
+「确定不能交」处理（exit 1）；修完或明确放弃后自动回到 `acceptance` 自己的读数。
 
 `--json` 是外层四格信封（`ok` / `state` / `data` / `problems`），完整契约见 `CLI-CONTRACT.md`：
 
@@ -858,19 +869,21 @@ python -m agentflow --root $WS closing
 ```text
   · 会话：缺省会话（没给 `--sid` ⇒ 这一次调用没有会话身份：「待答问题」那一格是「没查成」…）
   · 收工结论：unknown（exit 2） · m_says_done=False · retire=干净 · programs=已停
+  （2026-12-14 复跑；下述输出为节选，机器侧的格名以 `closing.DEFAULT_CHECKS` 为准：第三格是 `delivery`，
+  不是旧的 `report_shape`；五态计数多一栏 `blocked_pending_fix`）
   · contradictions：na —— 这一格依赖的表都在盘上但一行都没有（…）⇒ 没有可判对象，记 na
   · load_bearing：na —— …
-  · report_shape：没查成 —— 没给报告路径 ⇒ 报告形状没查成（不是「报告没问题」）
+  · delivery：没查成 —— 这次调用没有会话身份（装配期没注入 sid…）
   · user_pending：没查成 —— 这次调用没有会话身份…
   · substance：拦住 —— no_substantive_output: 这一趟没有任何实质产出（documents=0…）
   · acceptance：没查成 —— 没给项目根…
   · artifact_ledger：没查成 —— 没给项目根…
   · literature_pending：na —— …
   · 收工结论的理由：M 没有提交自己的判据（没人判过）⇒ 没查成，不是可以交
-  [warning] report_path_missing：…        [blocker] no_substantive_output：…
+  [warning] no_session_identity：…        [blocker] no_substantive_output：…
 收工结论：unknown（exit 2） · 八格 0/8 pass · m_says_done=False · retire=干净 · programs=已停；
 收工门：机器八格：pass 0/8；fail=['substance']；
-unknown=['acceptance','artifact_ledger','report_shape','user_pending']；
+unknown=['acceptance','artifact_ledger','delivery','user_pending']；
 na=['contradictions','load_bearing','literature_pending'] —— M 没有提交自己的判据…
 EXIT=2
 ```
@@ -949,7 +962,7 @@ EXIT=0
 
 ### 3.7 `run-digest`：**CLI 没有这条命令**
 
-任务清单里提到的 `run-digest` 在 CLI 侧**不存在**（现算 29 条子命令里没有它）：
+任务清单里提到的 `run-digest` 在 CLI 侧**不存在**（现算 30 条子命令里没有它）：
 
 ```text
 $ python -m agentflow run-digest
@@ -964,7 +977,7 @@ EXIT=2
 | 想知道 | CLI 用哪条 |
 |---|---|
 | 每张表几行 | `status`（§3.1） |
-| 八格四态 | `stats gates`（§3.2） |
+| 八格五态 | `stats gates`（§3.2） |
 | 汇总成一份人读报告 | `status-report`（§3.6） |
 | 一趟到底发生了什么（逐步事件） | 直接读 `sessions/<sid>.jsonl` / `data/events.jsonl`（每行一条，带 `seq`/`ts`/`kind`） |
 
@@ -1157,7 +1170,7 @@ python -m agentflow project run --name guide-proj --projects-dir "$WS\projects" 
 ```
 
 ```text
-… 缓存：使用 非 Lean 版缓存（p315 · 11/12）
+… 缓存：使用 非 Lean 版缓存（p377 · 11/12）
 … [开机自检] Lean 工具链 （开关：关 … 首屏不跑自检，完整读数请跑 `agentflow doctor`）
 ┌── 项目 guide-proj ──────────────────────────────────────────────────────┐
 │ 本次启动            · cold 冷启动：文件夹不存在                          │
@@ -1253,8 +1266,11 @@ $ python -m agentflow --root $WS stats gates --json
 
 ### 6.4 退场命令：**退出码 2**，不是 0，也不是 1
 
-`rebuild` / `demo` / `repair`（除 `--backfill-grades`）/ `evidence migrate` 在 2026-11-20
-（业主批准 A4）已经退场：**实现删了，名字留着**，行为是"明确拒绝 + 给替代指引"。
+`rebuild` / `demo` / `repair`（不带任何修补旗标时）/ `evidence migrate` 在 2026-11-20
+（业主批准 A4）已经退场：**实现删了，名字留着**，行为是"明确拒绝 + 给替代指引"。带具名
+修补旗标的路径仍然活着（如 `--backfill-grades`、`--fix-pending-carrier`、
+`--fix-tier-not-applicable`、`--selfheal`、`--fix-inherited-signers`），缺省 dry-run；
+不带任何旗标才走退场那一条。
 其中 `demo` 在 2026-11-22 又走了一步（业主裁定 DEMORETIRE）：命令行之外，**演示本体、
 它的产物与夹具也一并删除** —— `src/agentflow/demo.py` 与 `agentflow/demo/`
 （`run/` / `sources/` / `fixtures/` / `selftest/`）都不在了，库里**没有**替代入口。
@@ -1317,7 +1333,7 @@ python -m agentflow project list --projects-dir "$WS\projects"
 # 5) 看表
 python -m agentflow --root $WS status
 
-# 6) 看八格四态
+# 6) 看八格五态
 python -m agentflow --root $WS stats gates
 
 # 7) 跑收工门（读退出码：0 / 1 / 2）
@@ -1350,9 +1366,9 @@ python -m agentflow --root $WS doctor
 | 3 | `agentflow --version` | 0 | `agentflow 1.0.0` |
 | 4 | `python -m agentflow --version` | 0 | `agentflow 1.0.0` |
 | 5 | `python -m agentflow.cli --version` | 0 | `agentflow 1.0.0` |
-| 6 | `python -m agentflow --help` | 0 | 四个组 + 29 条旧名 |
-| 7 | `python -m agentflow --help-legacy` | 0 | 29 行新旧对照 |
-| 8 | `python -c "…build_parser()…len(choices)"` | 0 | `{29}` |
+| 6 | `python -m agentflow --help` | 0 | 四个组 + 30 条旧名 |
+| 7 | `python -m agentflow --help-legacy` | 0 | 30 行新旧对照 |
+| 8 | `python -c "…build_parser()…len(choices)"` | 0 | `{30}` |
 | 9 | `python -m agentflow --root $WS init` | 0 | `[init] 已初始化：…\ws\data` |
 | 10 | `python -m agentflow --root $WS-foreign init`（非空、无重名） | 0 | `[init] 已初始化：…\ws-foreign\data`；`原有 1 个顶条目…一个字节都没动：我的笔记.txt`（2026-12-01 起非空不是拒绝理由） |
 | 11 | `… --root $WS-collide init --no-ask`（盘上已有 `library/`） | **2** | `[init] 没查成：… 里已经有 1 个与系统默认同名的路径：`library``（零写入） |
@@ -1370,7 +1386,7 @@ python -m agentflow --root $WS doctor
 | 23 | `python -m agentflow start`（无 `--task`） | **2** | `[start] 缺一样要跑的东西…` |
 | 24 | `… --root $WS status` | 0 | 18 行表 / 全 0 |
 | 25 | `… --root $WS status --json` | 0 | `{"root": …, "search_requests": {"count": 0, …` |
-| 26 | `… --root $WS stats gates` | 0 | `pass=0 fail=1 unknown=4 na=3` |
+| 26 | `… --root $WS stats gates` | 0 | `pass=0 fail=1 unknown=4 na=3 blocked_pending_fix=0` |
 | 27 | `… --root $WS stats gates --json` | 0 | `{"checked": true, "state": "checked", "data": {…}}` |
 | 28 | `… --root $WS stats errors` | 0 | `角色侧 0 / 系统侧 2 / 状态读数 0` |
 | 29 | `… --root $WS stats cost` | 0 | `（0 行：一分钱都没记过）` |
@@ -1383,7 +1399,7 @@ python -m agentflow --root $WS doctor
 | 36 | `… --root $WS verify --json` | 0 | `{"ok": true, "deep": false, "checked": {…}}` |
 | 37 | `… --root $WS doctor` | **1** | `state=off` / `结论：这一趟做不了形式化核验` |
 | 38 | `… --root $WS status-report` | 0 | `报告已落盘：…\out\review\STATUS-20261121-2313.md` |
-| 39 | `… --root $WS tools --role A` | 0 | `工具总数：123（已装模块 17…）` / `角色 A 可用工具（54 个）` |
+| 39 | `… --root $WS tools --role A` | 0 | `工具总数：127（已装模块 17…）` / `角色 A 可用工具（54 个）` |
 | 40 | `… --root $WS inbox` | 0 | `没有待回答的问题。` |
 | 41 | `… --root $WS inbox --json` | 0 | `[]` |
 | 42 | `… --root $WS interject --text … --sid guide-s1` | 0 | `[interject] 已写入 i-000001（收件人 M）` |

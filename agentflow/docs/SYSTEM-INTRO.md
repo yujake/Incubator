@@ -40,7 +40,7 @@
 |---|---|
 | **第一次拿到 repo 的人** | 本文 → 根 [`README.md`](../../README.md)（怎么装/怎么跑）→ [`docs/INDEX.md`](INDEX.md)（哪份算数） |
 | **要跑一次的人** | 本文 §2.4 与 §5；命令在 [`USER-GUIDE-CLI.md`](USER-GUIDE-CLI.md)（原 `USER-GUIDE.md` 已归档，见 `INDEX.md` §3.2） |
-| **要改代码的 agent** | 根 [`AGENTS.md`](../../AGENTS.md)（工作方式 R1–R4）→ [`../AGENTS.md`](../AGENTS.md)（FC-27 禁改区）→ [`DEVELOPMENT.md`](../DEVELOPMENT.md) |
+| **要改代码的 agent** | 根 [`AGENTS.md`](../../AGENTS.md)（工作方式 R1–R9）→ [`../AGENTS.md`](../AGENTS.md)（FC-27 禁改区）→ [`DEVELOPMENT.md`](../DEVELOPMENT.md) |
 | **角色模型** | **不读本文**：提示词来自 `src/agentflow/specs/<角色>.py` 的声明与随提示词渲染的 skills 手册（[`../README-PRODUCT.md`](../README-PRODUCT.md) §谁读这份） |
 | **要判断"结论能不能信"的人** | 本文 §6–§8 |
 
@@ -225,6 +225,10 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 - **硬约束**：数值判读是确定性的，不许过模型；脚本自报的"proof 级"一律降级（计算类最多到
   `strong_conjecture`）；跑不过/读不到就 `inconclusive` 或 `failed/unknown`，不许补写结论。
 - **为什么 E 能到 `theorem`**：穷举证书与 Lean 核查**同级**（`src/agentflow/evidencebits.py` 的模块 docstring「等级机械派生（不许任何角色自报等级）」一节）。
+- **E 不自称 V 已签**（2026-12-14）：`sign_experiment` 只写 `signer_required="V"` + `review_state="pending_review"`，
+  `signed_by` 留空；「V 到底签没签」只由 `numericproof.exhaustion_backing` 读 V 的台账回答。行上有
+  `signer_required` 而拿不出签的活行欠一条 `v-review@<实验号>@<报告 sha>` 义务（`obligations`），
+  收工门那一格对活欠账是 blocker。
 
 #### F —— 多轮攻坚（`specs/f.py::SPEC`，动作表 `specs/f.py::ACTIONS`）
 
@@ -446,7 +450,7 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 | 4 | Lean 首屏自检（关着就如实说"没查"） | 读数进报告/会话 | `_lean_first_screen`（`cli.py::_lean_first_screen`） |
 | 5 | 定会话号（一次定下，之后不再漂） | `sessions/<sid>.jsonl` | `cli.py::_task_text_of` |
 | 6 | 装配：Conductor + LlmBackend + 工具注册表 + 名册 | `host.wired_llm_conductor`（`host.py::wired_llm_conductor`） | `cli.py::_exec_role` |
-| 7 | 跑主控 M 的循环：开场提示词（收件箱/板/名册/预算） | `agent_run_start`（`agent_loop.py::AgentLoop.run`） | `AL.run_role`（`agent_loop.py::run_role`）→ `AgentLoop.run`（`agent_loop.py::AgentLoop.run`） |
+| 7 | 跑主控 M 的循环：**先做启动自愈清扫（缺省开）**，再进开场提示词（收件箱/板/名册/预算） | `agent_run_start`（`agent_loop.py::AgentLoop.run`）；自愈账 `data/selfheal/` 与 `data/selfheal-ledger.jsonl` | `AL.run_role`（`agent_loop.py::run_role`）→ `AgentLoop.run`（`agent_loop.py::AgentLoop.run`） |
 | 8 | M 派活：`conductor.summon` / `summon_many` 开 `tasks` 行、登记名册、调后端 | `tasks` 行 + `out/roster/*` | `conductor.py::Conductor._meter_guard` |
 | 9 | 子角色：`LlmBackend.call` 造子 `AgentLoop` → `loop.run` | 子趟 `agent_run_start/end` | `agent_loop.py::LlmBackend.call` |
 | 10 | 子角色收工：写 `runs/<角色>-<时间戳>-<序号>.json`，结果回父 | `runs/*.json` | `_write_run_artifact`（`agent_loop.py::_write_run_artifact`）、`run.to_dict` |
@@ -454,6 +458,17 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 | 12 | 门结论不是 pass ⇒ 改停止理由：`closing_failed` / `closing_unknown` | `stop_reason` | `final_stop_reason`（`agent_loop.py::final_stop_reason`） |
 | 13 | 收工事件：`agent_run_end`（final、spend、wakes、notes、读数） | `sessions/<sid>.jsonl` | `agent_loop.py::AgentLoop.run` |
 | 14 | 退出码：`EXIT_CODE_BY_STOP[stop_reason]` | `0/1/2/3/4/5` | `cli.EXIT_CODE_BY_STOP`（`cli.py::EXIT_CODE_BY_STOP`）、`_run_agent_exit_code`（`cli.py::_run_agent_exit_code`） |
+
+**启动自愈（2026-12-14 起缺省开）**：`start` / `start --resume` / `run-agent` 与网页起跑
+（网页那条 argv 是 `run-agent M`）在 M 顶趟认下之后先扫一次四类存量病态 —— S1 死父未消项
+（转交最近的存活祖先）、S2 终态写权占用（转交同族活实例；没有才标 `orphaned` 并开义务）、
+S3 站得住的 fault 没开修复义务（补开）、S4 `verdict=成立` 而 `manuscript` 空的 pending 签
+（自动钩子只写「行上记录的载体与正文 sha 一致」那一档；候选唯一那一档只列 `planned`，要写走
+显式入口 `repair --fix-pending-carrier --apply`）。四类都逐条给 `healed` / `unrepairable` /
+`nothing`，写前快照、写后回读、记 `data/selfheal-ledger.jsonl`。读数进开场事实的三档是
+「S1–S4 全 nothing」（四类全 nothing 也留一行）/「本次关闭」/「本次没跑（子代理）」；
+`--no-selfheal` 是唯一的关闭开关，关了就一个字节都不写（`selfheal.py`、`agent_loop.py::_selfheal_opening_line`）。
+子代理那一趟即使外层传 selfheal 也不跑。
 
 **一个容易误解的点**：主控 M 自己也走 `AgentLoop.run`，它的"动作"不是 Agent 方法，而是
 `summon()` 本身（`agentspec.py::AgentSpec` 的注释）；它的 `tasks` 行由 `run_role` 在跑之前开
@@ -467,6 +482,11 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 - **② 交 final 的那一刻必须权威**：最后一次 `conductor.closing` 必须同时给 `project_dir` 与
   `report_path`，八格跑全；否则**受控拒**，让 M 带上两个参数重交，不许 rc=0
   （`closing_final_authority`，`agent_loop.py::closing_final_authority`；拒信码 `closing_not_authoritative`，`agent_loop.py::CLOSING_NOT_RUN_CODE`）。
+- **「这一趟」的范围**：`final` 之前必须在本趟（这一次进程 / 这一次续跑）成功调用过
+  `conductor.closing`，否则受控拒 `closing_not_run_before_final`。调用账只记在
+  `AgentLoop._closing_gate_readings` 这份内存账里，`--resume` / 会话重启会把它清零 ——
+  上一趟跑过门、续跑后立刻发 final 也落这一支：拒信把范围、清零事实与下一步写全，不再让
+  人误读成「从来没跑过」。
 
 ### 5.3 停止与续跑
 
@@ -474,6 +494,15 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 - `--resume` 先读步检查点，四种结局分开：`no_checkpoint` / `checkpoint_mismatch` /
   `already_finished` / 接着跑（`run_role` docstring，`agent_loop.py::run_role`）。
 - 没有检查点时从会话记录重建（根 [`README.md`](../../README.md) §Continuation）。
+
+### 5.4 回合类型：被唤醒不等于监控回合（2026-12-14）
+
+回合类型（监控回合 / 执行回合）由**投给它的这一批板项要不要它干活**判，不由「是不是被唤醒」
+判（`workdemand.py::incoming_item_evidence` / `monitor_turn_verdict`）。要它干活的三档是：
+`expects="work"`、`kind="message"`、`kind="notice"` 且 `input_key` 以 `relay@` 开头 —— 这一回合
+是执行回合，工具面不收窄；到点通知 / 轮查 / 保活 / 回执仍是监控回合。只认最近几拍投到板上
+（`FRESH_STEP_WINDOW`）的项；板上读不成回落到监控回合并如实报 `checked=False`。被唤醒那一轮
+的 note 只说「这一轮是被唤醒开起来的」，不再替它判回合类型（`autonomy.run_autonomous`）。
 
 ---
 
@@ -488,10 +517,10 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 |---|---|---|---|
 | 1 | `contradictions` | 没有未裁决的矛盾：`dependencies.status ∈ {disputed, refuted}`、`statements.status=disputed`、稿件 `unresolved_review` | 有未裁决矛盾 ⇒ `fail`；表读不出 ⇒ `unknown` |
 | 2 | `load_bearing` | 承重结论（正文 `evidence_kind="proof"` 的断言）必须有 T3 形式化或已降档 | 承重断言拿不出背书 ⇒ `fail`；Lean 关时按替代口径（T3/穷举 **或** 引用命题现行版有 V 签） |
-| 3 | `report_shape` | 报告形状：附件三件套（来源 / 依据 / 版本 sha）＋ M 声明的体例 | 缺件按档记 `fail` 或 `pass`+warning；报告不在 ⇒ `unknown` |
+| 3 | `delivery` | 交付：M 这一趟的 `final` 有「收件人=用户」与「投递 / 已读」读数，且交付本体落在既有落点之一（`final` / `documents` 行 / `out/package/main.tex`+`main.pdf` / 调用方给的可选工作报告） | 缺件按档记 `fail` 或 `pass`+warning；落点不在一处/读不成 ⇒ `unknown` |
 | 4 | `user_pending` | 没有还在等用户回答的问题（有 ⇒ 停在等待用户） | 有 ⇒ `fail`；会话读不成 ⇒ `unknown` |
 | 5 | `substance` | 实质产出：`documents`/`relations`/`experiments`/`review_findings`/`statements` 至少一张非空（`tasks`/`usage_ledger` 不算） | 全 0 ⇒ `fail`；空工作区 ⇒ `na` |
-| 6 | `acceptance` | 验收表 `out/package/ACCEPTANCE-TARGETS.json` 的机器可判行逐行现算 | 任一行不满足 ⇒ `fail`；行读不懂 ⇒ 该行 `unreadable`、整格 `unknown` |
+| 6 | `acceptance` | 验收表 `out/package/ACCEPTANCE-TARGETS.json` 的机器可判行逐行现算；有没修完的缺陷修复义务时这一格记 `blocked_pending_fix`（`_apply_pending_fix`，连义务号与下一步一起给） | 任一行不满足 ⇒ `fail`；行读不懂 ⇒ 该行 `unreadable`、整格 `unknown`；有活欠账 ⇒ `blocked_pending_fix`（同 exit 1） |
 | 7 | `artifact_ledger` | `ARTIFACTS.jsonl` 与盘上一致 | `missing`/`unreadable` ⇒ `fail`；只 `changed` ⇒ `pass` + warning；台账整份不在 ⇒ `na` |
 | 8 | `literature_pending` | 待入库候选表 `lit_candidates` 全表无 `pending`，且当前委托清过表（每行有 `cleared_at`） | 有 `pending` / 没清表 ⇒ `fail` + blocker；表读不到 ⇒ `unknown` |
 
@@ -523,7 +552,7 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 正在 p316 冻结期 —— 改一个字就破冻结。所以写侧这一版照旧名写（正名也已经照收），
 读数侧先把名字改过来；p317 解冻后按上表的删除窗口收尾。
 
-### 6.2 四态（`pass` / `fail` / `unknown` / `na`）
+### 6.2 五态（`pass` / `fail` / `unknown` / `na` / `blocked_pending_fix`）
 
 - `pass`：这一格依赖的东西存在、而且判过；
 - `fail`：存在、判过、结论是坏；
@@ -531,6 +560,13 @@ python -c "import json;d=json.loads(open(r'projects/lp-ball-15/data/events.jsonl
 - `na`：这一格依赖的东西整个不存在（表不在盘上 / 表在盘上零行 / 没有会话记录）—— 没有可判对象。
   `na` 不是通过、不是失败、也不是没查成；它不进 `pass` 计数、不进 `fail` 计数、**不进分母**
   （可判格数 = pass + fail + unknown）。
+- `blocked_pending_fix`（2026-12-13 新增的第五态）：**查过了**，盘上有站得住的缺陷、修复义务
+  还没修完（或根本没有义务开出来）⇒ 这一格是「有一条活正在修」，`why` 点名义务号与下一步。
+  它不是 `unknown`（读的人不用去重跑门），也不是 `fail`（`fail` 只说坏了）；但在
+  `closing_verdict` 里与 `fail` 同组：**不能交，exit 1**，`counts.blocked_pending_fix` 单列，
+  `verdict["pending_fix"]` 点名是哪几格；修完（重签拿到干净「成立」）或明确放弃后自动回到
+  `acceptance` 自己的读数。已经是 `fail` 的格不软化（`closing.py::BLOCKED_PENDING_FIX`、
+  `closing.py::CELL_STATUSES`、`closing.py::_apply_pending_fix`）。
 
 判据是"这一格问的东西在不在"，不是"答案好不好"；八格全 `na` ⇒ `unknown`（一格都没判过 ⇒ exit 2），
 不许当"可以交"（`src/agentflow/closing.py` 的模块 docstring；仓库根 `../draft/191`（本地、不入库）§3 的"真空通过"那条先例）。
@@ -544,10 +580,10 @@ verdict = "pass"  ⟺  没有 fail 格 ∧ 没有 unknown 格 ∧ 至少一格 p
                     ∧ m_says_done ∧ retire.complete ∧ programs_ok ∧ 没有 blocker
 ```
 
-- 任一格 `fail` / blocker / M 说没做完 / retire 不干净 / 程序没停 ⇒ `fail`（exit 1）；
+- 任一格 `fail` / `blocked_pending_fix` / blocker / M 说没做完 / retire 不干净 / 程序没停 ⇒ `fail`（exit 1）；
 - 任一格 `unknown` / 不是完整八格 / M 没提交判据 / 机器读数没接线 ⇒ `unknown`（exit 2）；
 - 八格全 `na` ⇒ `unknown`；
-- 没有 fail/unknown、至少一格 pass、其余至多 `na` ⇒ `pass`（exit 0）。
+- 没有 fail / `blocked_pending_fix` / unknown、至少一格 pass、其余至多 `na` ⇒ `pass`（exit 0）。
 
 ### 6.4 五个名字的关系（不要各算一套）
 
@@ -727,12 +763,12 @@ python -c "import json;d=json.load(open(r'projects/lp-ball-15/out/vsigns/2f77e32
 
 | 族 | 一句话 | 入口命令（在 `agentflow/` 下） | 落点 | 交付 |
 |---|---|---|---|---|
-| **体量三格** | 仓库体量不许比基线更差：`>800` 行文件数 / `>200` 行函数数 / 重复 docstring 段数 | `python tools/repo_survey.py --root .` | `tools/repo_survey.py`、基线 `tests/test_repo_survey_does_not_get_worse.py::BASELINE`（75 / 95 / 2） | 命令是，判据本机 |
+| **体量三格** | 仓库体量不许比基线更差：`>800` 行文件数 / `>200` 行函数数 / 重复 docstring 段数 | `python tools/repo_survey.py --root .` | `tools/repo_survey.py`、基线 `tests/test_repo_survey_does_not_get_worse.py::BASELINE`（72 / 95 / 2） | 命令是，判据本机 |
 | **lint** | 机械可查的 12 条规则（bare except、死词表、重复实现…） | `python scripts/lint_rules.py`（`--strict` 更严） | `scripts/lint_rules.py`（`RULES`） | **是** |
 | **八格收工门** | "能不能交"由八格现算 + 一份权威结论 | `python -m agentflow --root <ws> closing --project-dir <ws> --report <ws>/out/report/REPORT.md --no-index` | `closing.DEFAULT_CHECKS` / `closing_verdict` | **是** |
 | **一致性审计** | 关系/引文/台账/计数器等全局不变量 | `python -m agentflow --root <ws> verify`（`--deep` 重读文献） | `verify.verify_all`（`verify.py`） | **是** |
 | **禁改区门（FC-27）** | 改动是否落在人类专属区；命中要 2 名 reviewer | `python scripts/noai_gate.py --git --since <ref>`；一致性 `--check-consistency` | `scripts/noai_gate.py` + `.noai-paths` + `../AGENTS.md` | **是** |
-| **产物畸形（MALFORM）** | 14 类产物的形状/词表/内部一致性/跨表指向/落点布局；三态 `ok/malformed/unchecked` | `python scripts/check_wellformed.py --root <ws> [--kind …] [--json]` | `src/agentflow/wellformed/`（`RULES`） | **是** |
+| **产物畸形（MALFORM）** | 16 类产物的形状/词表/内部一致性/跨表指向/落点布局；三态 `ok/malformed/unchecked` | `python scripts/check_wellformed.py --root <ws> [--kind …] [--json]` | `src/agentflow/wellformed/`（`RULES`） | **是** |
 | **系统写点（SYSGUARD/SYSRESIDUE）** | 系统自己写的字段必须由写点保证，逐笔读数 `ok/refused/derived/unchecked` | 读数进 `python -m agentflow --root <ws> inspect stats` / `status-report`；台账 `out/sysguard/write-readings.jsonl` | `sysguard.py`、`sysresidue.py` | **是** |
 | **声明闸 / 参数门** | 两层声明一致（动作表 ↔ 工具面）、参数形状 ∩ 实现签名 | `python -c "import sys;sys.path.insert(0,'src');from agentflow import capabilities as c;c.run_capability_audit()"`；运行期 `Conductor._check_params` | `capabilities.assert_capabilities`（`sysresidue.py`） | **是**（审计默认不自动跑） |
 | **提示词冻结** | 11 个角色的提示词逐字节摘要 + 版本号 `PROMPT_VERSION` 必须同时动 | `python scripts/recompute_prompt_digests.py`（0 一致 / 1 漂 / 2 没查成） | `tests/test_agent_prompts.py` 的冻结表（本机）、`docs/PROMPT-HISTORY.md` | 脚本是，**判据本机** |
@@ -740,14 +776,14 @@ python -c "import json;d=json.load(open(r'projects/lp-ball-15/out/vsigns/2f77e32
 | **签名审计** | 签文件与台账逐票对账、派生索引漂移（只读） | `python scripts/sign_audit.py --root <ws> [--json]` | `scripts/sign_audit.py` | **是** |
 | **用量审计** | `usage_ledger` 与任务/会话的对账（默认只检查；`--apply` 才清洗） | `python scripts/usage_ledger_audit.py --root <ws> [--json]` | `scripts/usage_ledger_audit.py` | **是** |
 | **发布门** | 7 步：release-check / acceptance / repro / role-specs / coverage / per-file / frontend | `python tools/release_all.py`（编排）；`python scripts/release_check.py` | `tools/release_all.py`、`scripts/release_check.py` | **是**（缺 `tests/` 的步骤记 `unknown`） |
-| **源码自检** | 包内 419 个 `.py` 逐文件 `compile` | `python -m agentflow doctor --selfcheck` | `cli.cmd_doctor` | **是** |
+| **源码自检** | 包内 511 个 `.py` 逐文件 `compile` | `python -m agentflow doctor --selfcheck` | `cli.cmd_doctor` | **是** |
 
 **三态贯穿所有门**：`0` 查过且好 / `1` 查过且坏 / `2` 没查成。`2` 不是 `0`
 （`README-PRODUCT.md` 的"三态纪律"、`stop_reasons.EXIT_CODE_UNIFIED`）。
 
 ### 8.2 收工门之外的两件只读护栏
 
-- `wellformed/`：14 类（现算 `python scripts/check_wellformed.py --list-kinds`），三态
+- `wellformed/`：16 类（现算 `python scripts/check_wellformed.py --list-kinds`），三态
   `ok/malformed/unchecked`；**不进收工门、不加 blocker**（业主 2026-11-21：畸形要看得见，
   不是再拦一道）。读数也接在 `status-report` 的 `wellformed` 一格（`statusreport.py::collect`）。
 - `sysguard` + `sysresidue`：写点读数落 `out/sysguard/write-readings.jsonl`，不是表、不进重建、
@@ -798,13 +834,13 @@ git check-ignore -v agentflow/tests/whatever.py                                 
 
 | 读数 | 值 | 现算命令 | 观测时刻 |
 |---|---|---|---|
-| 包内源码语法自检 | 419 个文件 / 0 语法错误 / exit 0 | `python -m agentflow doctor --selfcheck` | 2026-11-21 23:20 |
-| 工具面（Lean 关） | 123 件 / 17 模块 | `python -m agentflow --root . tools`（不设 `AGENTFLOW_LEAN_ENABLED`） | 同上 |
-| 工具面（Lean 开） | 126 件 / 18 模块 | `$env:AGENTFLOW_LEAN_ENABLED='1'; python -m agentflow --root . tools` | 同上 |
+| 包内源码语法自检 | 511 个文件 / 0 语法错误 / exit 0 | `python -m agentflow doctor --selfcheck` | 2026-12-14 复跑 |
+| 工具面（Lean 关） | 127 件 / 17 模块 | `python -m agentflow --root . tools`（不设 `AGENTFLOW_LEAN_ENABLED`） | 2026-12-14 复跑 |
+| 工具面（Lean 开） | 130 件 / 18 模块 | `$env:AGENTFLOW_LEAN_ENABLED='1'; python -m agentflow --root . tools` | 2026-12-14 复跑 |
 | `.noai-paths` | 71 条目 / 68 唯一路径 / 7 分组 | `(Select-String -Path agentflow/.noai-paths -Pattern '^\S+\s+\[category:').Count` 等 | 2026-11-23 |
 | 禁改区两处一致性 | 一致（exit 0） | `python scripts/noai_gate.py --check-consistency` | 同上 |
 | lint（日常档） | `error 6 / warning 18 / info 45`，exit 1（并行改动下这个数会继续变） | `python scripts/lint_rules.py` | 2026-11-21 23:23 |
-| 体量三格 | 72 / 95 / 2（基线 75 / 95 / 2，只许降） | `python tools/repo_survey.py --root .` | 同上 |
+| 体量三格 | 72 / 95 / 2（基线 72 / 95 / 2，只许降） | `python tools/repo_survey.py --root .` | 2026-12-14 复跑 |
 | lp-ball-15 收工 | `fail` / exit 1 / 6/8 pass | §6.6 那条命令 | 同上 |
 | lp-ball-15 `verify` | 17 error / 9 warning / exit 1 | `python -m agentflow --root D:\Incubator\projects\lp-ball-15 verify` | 同上 |
 | lp-ball-15 `wellformed` | **按新口径是红**：`layout` 一类 49 份「不再支持」（旧布局时期那一版读到的是「全 ok（0 畸形）」；2026-11-22 B2b-1 加了 `layout` 类之后，旧工作区必然这样 —— 那不是回归，是「还没搬」） | `python scripts/check_wellformed.py --root D:\Incubator\projects\lp-ball-15 --kind layout` | 2026-11-22 现算 |
@@ -978,7 +1014,7 @@ git check-ignore -v agentflow/tests/whatever.py
 | 2 | 16 张在用表（另有 1 张退役表 `eval_results`）；`{"schema_version","rows"}` 契约 | 跑 `len(TABLES)`；读 `store.py::Store._load_for_write` | ✅ |
 | 3 | 68 个动作；32 条边；25 个写集格 | 跑 `capabilities` 现算 | ✅ |
 | 4 | 八格名字与顺序 == docstring 表 | 跑 `DEFAULT_CHECKS`；`src/agentflow/closing.py` 的模块 docstring 表逐行 | ✅ |
-| 5 | 四态语义与 `verdict` 规则 | 读 `src/agentflow/closing.py` 的模块 docstring、`closing.py::machine_caliber` | ✅ |
+| 5 | 五态语义与 `verdict` 规则 | 读 `src/agentflow/closing.py` 的模块 docstring、`closing.py::machine_caliber` | ✅ |
 | 6 | `can_close` / `machine_pass` / `tri_state_exit_code` 同源 | 读 `closing.py::closing_verdict`；跑 lp-ball-15 收工 | ✅ |
 | 7 | 三态退出码 0/1/2 的含义 | `stop_reasons.py::EXIT_CODE_DOMAINS`、`stop_reasons.py::EXIT_CODE_UNIFIED`；跑收工得 exit 1 | ✅ |
 | 8 | 五元位 / 等级派生 / `quote_verified` 三态 | 读 `src/agentflow/evidencebits.py` 的模块 docstring「五个位（每一位都有明确的 owner，owner 是判据的一部分）」一节、`evidencebits.py::QUOTE_NO_EVIDENCE`、`schema.py::Document.validate` | ✅ |

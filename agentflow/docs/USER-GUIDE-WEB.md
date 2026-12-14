@@ -49,7 +49,7 @@ $ python -m agentflow --root D:\Incubator\agentflow\temp\userguide-web\ws web --
 
 ```text
 $ python -m agentflow --root D:\Incubator\agentflow\temp\userguide-web\ws web --port 8899 --allow-writes
-缓存：使用 非 Lean 版缓存（p315 · 11/12）
+缓存：使用 非 Lean 版缓存（p377 · 11/12）
 agentflow 用户端：http://127.0.0.1:8899/
 工作区根：D:\Incubator\agentflow\temp\userguide-web\ws
 Ctrl-C 停止。
@@ -60,6 +60,11 @@ Ctrl-C 停止。
 
 `python -m agentflow.cli web …` 与 `python -m agentflow web …` 是同一个入口，两种写法都实跑过
 （`web --help` 输出的 usage 行逐字相同）。
+
+**网页起跑也带启动自愈**：`POST /api/run` 与 `POST /api/task` 在没人跑时拼的那条 argv 是
+`python -m agentflow --root <ws> run-agent M --task … --subagents`（`startup.run_argv`），
+缺省于是和 CLI 的 `run-agent` 一样先做启动自愈清扫（四类 S1–S4，读数进开场事实）。网页没有
+关闭这一档的开关；要关只能在 CLI 侧用 `--no-selfheal` 起跑（`webui/writes.py::_run_argv`）。
 
 ### 1.2 两档的差别只有一处，后果有一串
 
@@ -1316,7 +1321,7 @@ POST /api/void 没有这个号    -> 409「没有这一项（不是'已经作废
 | 24 | `GET /api/errors/categories` | 200 | `categories` · `source` |
 | 25 | `GET /api/artifacts?summary=1` | 200 | `ledger_tri=computed` · `products`（`exists=false` 的项） · `checks`（C1…） |
 | 26 | `GET /api/budget` | 200 | `total_usd=5.0` · `spent_usd=4.102949…` · `remaining_usd=0.897051` · `entries=1227` |
-| 27 | `GET /api/cache` | 200 | `active.text="当前使用：**非 Lean 版缓存**（p315 · 11/12…）"` · `writes_allowed=false` |
+| 27 | `GET /api/cache` | 200 | `active.text="当前使用：**非 Lean 版缓存**（p377 · 11/12…）"` · `writes_allowed=false` |
 | 28 | `GET /api/usage` | 200 | `tri=computed` · `by_role` / `by_scope` / `spent` |
 | 29 | `GET /api/run-index` | 200 | `usable=false` · `tri="unreadable"` · `reason="索引不在盘上（还没建）：…"` |
 | 30 | `GET /api/status-reports` | 200 | `count` |

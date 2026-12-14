@@ -25,7 +25,7 @@ B 把 A 交来的 `literature` 行、E/D 交来的手稿（F 的稿经 D 转到 
 
 ## 3. 动作面
 
-从 `specs/b.py::ACTIONS` 现读（10 条，`src/agentflow/specs/b.py::ACTIONS`）。
+从 `specs/b.py::ACTIONS` 现读（11 条，`src/agentflow/specs/b.py::ACTIONS`）。
 
 | 动作 | 参数要点 | 它写什么 | 不满足时哪种受控拒 |
 |---|---|---|---|
@@ -39,6 +39,7 @@ B 把 A 交来的 `literature` 行、E/D 交来的手稿（F 的稿经 D 转到 
 | `land_manuscript`（`specs/b.py::ACTIONS`） | `statement_id` + `proof_text`（必填）、`statement_full`、`label`、`source_manuscript`、`if_match_sha256` | 只写文件 `reports/b-proof-<B稿号>.md`，不写台账 | `statement_missing` / `empty_statement_text` / `stale_target` / `path_not_found`（`agent_b/land_manuscript.py::_LandManuscript.land_manuscript`） |
 | `ingest_manuscript`（`specs/b.py::ACTIONS`） | `manuscript`（必填）、`target_stmt_id`、`cells`、`conflict`、`mode`、`if_match_proof_sha256`、`path_group` | 按 `target_stmt_id` 回填 `statements` 的点名格 | `path_not_found` / `path_mismatch`（`agent_b/ingest_manuscript.py::_IngestManuscript.ingest_manuscript`）；`manuscript_owner_mismatch`（`agent_b/register_statement.py::_RegisterStatement._register_statement_impl`） |
 | `open_polish_copy`（`specs/b.py::ACTIONS`） | `statement_id`（必填）、`source_manuscript` | 只写 `reports/b-proof-<B稿号>.md` 副本，清掉 `- V 签：` 行 | `no_source_draft` / `signed_table_unreadable` / `source_missing` / `manuscript_frozen`（`src/agentflow/manuscriptfreeze.py::MANUSCRIPT_FROZEN`、`agent_b/open_polish_copy.py::_OpenPolishCopy._polish_source`） |
+| `refute_by_sign`（`specs/b.py::ACTIONS`） | `statement_id`、证伪论证稿 `manuscript` | 判一条命题为错误（`refuted`）的唯一正路：把 V 对**证伪论证稿**的签翻译成证伪签，`proof` 栏换成证伪论证、`status` 落 `refuted`、等级打「错误」；旧正文进 `proof_history` | 先有证伪稿与证伪形态的 V 签才走这一格；不许用 `table.update(patch={"status":"refuted"})` 跳过稿与签（`agent_b/refute_by_sign.py`、`src/agentflow/refutation.py::refute_by_sign`） |
 
 ## 4. 职责正文要点
 
@@ -56,6 +57,7 @@ B 把 A 交来的 `literature` 行、E/D 交来的手稿（F 的稿经 D 转到 
 6. **已拿签的稿只读**：就地改会被 `manuscript_frozen` 拒；正确路是 `open_polish_copy` 副本 → 洗 → 重签 → 替换（`src/agentflow/specs/b.py::SPEC.brief.boundary`、`agent_b/open_polish_copy.py::_OpenPolishCopy.open_polish_copy`）。
 7. **不受理无 V 签的 F 证明**：收到没有 V 签的 F 稿 ⇒ 不润色、整笔退回，让 F 先拿签（`src/agentflow/specs/b.py::SPEC.brief.policy`）。
 8. **D 只递指针、不递正文**：D 传正文会被 `d_gives_manuscript_pointers_only` 拒（`src/agentflow/agent_b/register_statement.py::D_POINTER_ONLY_REFUSAL`）。
+9. **写权责任面**：证明稿的写权占用随实例收工转交同族活实例，没有才 `orphaned` + 开义务；B 只能接 B 族的稿，活实例接手同族无活主的稿只经 `manuscripts.adopt_claim`（**只在任务确实需要时用**，非法/非真实/跨族/有活主都在写口拒）（`src/agentflow/manuscriptresponsibility.py::adopt_claim`、`src/agentflow/manuscripthandover.py::hand_over_claims_for`）。
 
 ## 6. 与谁协作
 
@@ -117,7 +119,7 @@ sequenceDiagram
 
 ```powershell
 cd D:\Incubator\agentflow
-# B 的动作表（10 条）
+# B 的动作表（11 条）
 python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;print([a.action for a in specs.builtin_specs()['B'].actions])"
 # lp-ball-15 的 B 盘上读数
 python -c "import json,collections;d=json.load(open(r'D:\Incubator\projects\lp-ball-15\data\statements.json',encoding='utf-8'));print(collections.Counter(r['kind'] for r in d['rows']),collections.Counter(str(r.get('quote_verified')) for r in d['rows']))"

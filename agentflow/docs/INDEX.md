@@ -25,7 +25,7 @@
 
 | 文件 | 管什么 |
 |---|---|
-| [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) | **系统总览（新读者从这进）**：架构八层 / 十一角色职责与协作 / 16 张在用表（另有 1 张退役表 `eval_results`，见 `schema.RETIRED_TABLES`）与文件契约 / 一次运行的完整生命周期 / 收工门八格四态与退出码 0–1–2 / 证据与签名链 / 判据族与"tests 不随仓库交付"的本机门边界 / 当前状态与已知边界；每个数字带现算命令（2026-11-21 新增） |
+| [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) | **系统总览（新读者从这进）**：架构八层 / 十一角色职责与协作 / 16 张在用表（另有 1 张退役表 `eval_results`，见 `schema.RETIRED_TABLES`）与文件契约 / 一次运行的完整生命周期 / 收工门八格五态与退出码 0–1–2 / 证据与签名链 / 判据族与"tests 不随仓库交付"的本机门边界 / 当前状态与已知边界；每个数字带现算命令（2026-11-21 新增） |
 | [`ROLE-SPECS.md`](ROLE-SPECS.md) | 十一个角色（A–H V L + 主控 M）的职责面 / 动作表 / 边 / 写集 —— **只放规格（判据）**。**何时读它**：要判"这一改合规不合规"、要引"哪一句才是判据"时读它（判据面）；只想弄懂"这个角色是干什么的"，先读 [`ROLE-A.md`](ROLE-A.md) 那一族 |
 | [`DESIGN-BASELINE.md`](DESIGN-BASELINE.md) | **现行设计基线**：51 条（B01–B51）＋六层权威序（§1）＋判级规则（甲乙丙丁）；判据 `tests/test_design_baseline_is_present.py`（文件在 / 51 条在 / 顶部指针 / INDEX 登记） |
 | [`ROLE-GUIDE.md`](ROLE-GUIDE.md) | **角色指南（生成物）**：十个角色 + 主控逐一介绍 —— 角色设定 / 具体职责 / 协作面 / 工具面 / 主要读写（由 `tools/write_system_docs.py` 现算，判据 `tests/test_system_docs_are_generated.py`）。**何时读它**：想**通读**一个角色（设定 / 职责 / 工具面按人话摆在一起）时读它；三份讲工具面的文档里**先看这份**，要引判据再回 `ROLE-SPECS.md`、要当次逐格读数再翻 `ROLE-SPECS-APPENDIX.md` |
@@ -80,7 +80,7 @@
 |---|---|---|
 | [`INSTALL-AND-FIRST-RUN.md`](INSTALL-AND-FIRST-RUN.md) | **从 clone 到第一次 `--dry-run` 的最短路径**：六步、零模型零花费，每条命令都真跑过（输出来自 2026-11-22 21:24–21:33 的本机实跑）。装法 / 快速开始的英文权威版在仓库根 README，逐条详解在 `USER-GUIDE-CLI.md` §0–§7 —— 这份只是"第一次该按什么顺序做" | **第一次上手的人**（拿到 clone、还没跑过任何命令）；以及**要给人一条可复算的最小路径**的人 |
 | [`LIMITS-AND-NON-GOALS.md`](LIMITS-AND-NON-GOALS.md) | **已知限制 ＋ 不做清单 ＋ 可证伪条件**：限制条目带读法 / 出处（素材：`draft/197` §十八「不做清单」、`draft/198` §四·§六、历史工作区不兼容、`tests/` 不交付、demo 线退役、reprocess 未启用）；不做清单逐条给一句理由 | **报缺陷之前**先读（多数"看起来坏"的东西已登记）；以及**要判断"这条限制是有意还是漏了"**的人 |
-| [`GLOSSARY.md`](GLOSSARY.md) | **术语表**：工作区 / 角色 / 主控 / 名册 / 召唤 / 边 / 动作 / 写集 / 板项 / 交接 / 阶段 / 收编 / 契约 / 台账 / 三态 / 四态 / 收工门八格 / 门（三种）/ 禁改区 / 发签 / 等级 / 档位 / 引文回验 / 形式化 / 教法 / 提示词版本 / 十一格 / golden —— 每条一句话 ＋ 权威落点，末尾附同义词与旧名 | **读任何一份文档卡在词上**时；以及**写新文档要给词下定义**的人（先查这里有没有现成定义） |
+| [`GLOSSARY.md`](GLOSSARY.md) | **术语表**：工作区 / 角色 / 主控 / 名册 / 召唤 / 边 / 动作 / 写集 / 板项 / 交接 / 阶段 / 收编 / 契约 / 台账 / 三态 / 五态 / 收工门八格 / 门（三种）/ 禁改区 / 发签 / 等级 / 档位 / 引文回验 / 形式化 / 教法 / 提示词版本 / 十一格 / golden —— 每条一句话 ＋ 权威落点，末尾附同义词与旧名 | **读任何一份文档卡在词上**时；以及**写新文档要给词下定义**的人（先查这里有没有现成定义） |
 | [`TEACHING-VERSION-BUMP.md`](TEACHING-VERSION-BUMP.md) | **抬提示词版本的同步清单**：改教法 / 工具面时必须同时改的 **7 处**（`PROMPT_VERSION` · 十一格 · 两份 golden · 账末 · volatile 账本 · 两份生成物 · warm 读数），每处给命令与"缺了谁红"，另附可复制的执行顺序与两条收尾判据 | **改到模型读得到的文本**（`specs/*.py` / 工具声明 / 技能索引行）的人，动手之前；以及**判据红在"十一格 / golden / 账末"**时先来这里对表 |
 
 ## 3. 历史证据（**不构成判据**，但被代码注释与其它文档大量引用，故保留）
@@ -155,7 +155,7 @@
 | `agentflow/DESIGN-ROLES.md` | **2026-11-22 ARCHIVE2（业主指令）**：E/F/G/H 四角色设计 v1.0。角色表停在 A–H（退役当日 `schema.ROLES` = A–H + V、L），§2.1 的接口只是示意（`DEVELOPMENT-SPEC.md` §12 明写「读签名用 `inspect.signature`」）。现行角色规格见 `ROLE-SPECS.md`，五条被推翻的条款逐条见 `DESIGN-BASELINE.md` §4。→ `draft/archive-DESIGN-ROLES.md` |
 | `agentflow/DESIGN-CONDUCTOR.md` | **2026-11-22 ARCHIVE2（业主指令）**：主控编队设计 v1.0。§3 声称「七个字段与默认值逐一与 `policy.Policy` 相同」，而退役当日复跑：`max_concurrency=None`（文 4）、`max_tasks_per_run=5000`（文 200）、`wall_clock_sec=14400`（文 900）。边表与不变式已由 `DESIGN-BASELINE.md` B07/B08 承接。→ `draft/archive-DESIGN-CONDUCTOR.md` |
 | `agentflow/NOAI-REVIEW-REGISTER.md` | **2026-11-22 ARCHIVE2（业主指令）**：2026-09-24 那一轮 FC-27 人工复核登记表。核心前提「`agentflow` 不是 git 仓库 ⇒ `--git` 永远 `unknown(2)`」今天不成立（`.git` 在 `D:\Incubator`）；治理现行面是 `NOAI-GOVERNANCE.md` + `.noai-approvals.json` + `scripts/noai_gate.py`。→ `draft/archive-NOAI-REVIEW-REGISTER.md` |
-| `docs/PROPOSALS.md` | **2026-11-22 DOCS-CLEANUP（业主指令「内容过时就要归档」）**：424 KB 的提案/缺口登记册。它自己首行就写"本文是登记册：条目正文记录的是**登记当时**的状态，不是当前状态"，并在「⓪ 会漂的数」里自述"55 个工具 / 12 个模块"是历史快照（现盘 `python -m agentflow.cli tools` = **123** 件 / **17** 个已装模块，Lean 开时 126 件）。→ `draft/archive-docs/PROPOSALS.md`（正文一字未改；编号 `G-` / `P-` / `N-` 仍是测试 docstring 的引用命名空间，落点改为归档件） |
+| `docs/PROPOSALS.md` | **2026-11-22 DOCS-CLEANUP（业主指令「内容过时就要归档」）**：424 KB 的提案/缺口登记册。它自己首行就写"本文是登记册：条目正文记录的是**登记当时**的状态，不是当前状态"，并在「⓪ 会漂的数」里自述"55 个工具 / 12 个模块"是历史快照（现盘 `python -m agentflow.cli tools` = **130** 件 / **18** 个已装模块，Lean 关时 127 件 / 17 个模块）。→ `draft/archive-docs/PROPOSALS.md`（正文一字未改；编号 `G-` / `P-` / `N-` 仍是测试 docstring 的引用命名空间，落点改为归档件） |
 | `docs/DEVELOPMENT-APPENDIX.md` | **2026-11-22 DOCS-CLEANUP**：开发规范的历史面，自述"每一个数字都是当时读数，除明确写出复跑命令者外本轮一律未复跑"。现行面是 `DEVELOPMENT-SPEC.md`（规范）＋ `../DEVELOPMENT.md`（入口）。→ `draft/archive-docs/DEVELOPMENT-APPENDIX.md` |
 | `docs/USER-GUIDE.md` | **2026-11-22 DOCS-CLEANUP**：2026-10-23 的合并版用户手册。§5 的网页清单写"九页（导航八条）"，而现盘 `ui/src/main.tsx` 的 `NAV` 是 **9 条**（含 `错误动作` `/errors`）＋ `/run/:sid` = **十页**；CLI 侧由 `USER-GUIDE-CLI.md`（2026-11-21 逐条实跑）、网页侧由 `USER-GUIDE-WEB.md`（2026-11-22 逐请求实跑）承担，钱 / 退出码 / doctor 三节在 CLI 册 §5.4 / §6.1 / §3.5，Lean 两档在 `LEAN-MODES.md`。→ `draft/archive-docs/USER-GUIDE.md` |
 | `docs/FC27-SIGNING-GUIDE-2026-10-27.md` | **2026-11-22 DOCS-CLEANUP**：2026-10-27 第二批的签字操作单（一次性批次件）。§1 自述的"46 条唯一路径"已是旧读数（现盘 **68** 条唯一路径）。现行门语义见 `NOAI-GOVERNANCE.md` §5，硬约束见 `../AGENTS.md`。→ `draft/archive-docs/FC27-SIGNING-GUIDE-2026-10-27.md` |
@@ -175,7 +175,7 @@
 
 - `ROLE-SPECS.md` / `ROLE-SPECS-APPENDIX.md`：终端的工具面 / 动作条数 / 逐角色清单由
   `tests/test_role_specs_complete.py`、`tests/test_role_specs_appendix_is_live.py` 与
-  `tools/verify_role_specs.py` **逐格对拍现盘装配**（126 件 = Lean 开；关着 123）；
+  `tools/verify_role_specs.py` **逐格对拍现盘装配**（130 件 = Lean 开；关着 127）；
 - `USER-END-DSH-STYLE.md`：DSH 令牌的 MIT 出处与 `tests/test_webui.py` 钉的三条纪律；
 - `REPRO-eval-results-no-producer.md`：`tests/test_eval_results_has_no_producer.py` 读它的逐字文本；
 - `USER-TEST.md`：人读的验收剧本；`tests/test_release_all.py` 钉它那句"现在的门…八格"与

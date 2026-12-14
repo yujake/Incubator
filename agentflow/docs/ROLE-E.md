@@ -61,7 +61,7 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 | policy（两样原话） | 每条实验必须留 `exit_code`（没跑成是 `None`，不许拿 0 冒充）与脚本原样输出 | `specs/e.py::SPEC.brief.policy` |
 | policy（穷举协议） | 跑前报三件套（搜索空间 / 穷尽判据 `exhaustive=true` / 边界处理）；②③ 只写在 `exhaustion.md`；跑完立刻派 V | `specs/e.py::SPEC.brief.policy` |
 | policy（反例唯一落法） | `result=refutes` + 非空 `counterexample`；只写进 `certificate` 不算法 | `specs/e.py::SPEC.brief.policy` |
-| deliverable | `experiments` 行 + 日志 + 两族手稿；算做完 = 每条断言有 `result` 且 `exit_code` 为真实值，穷举三件套齐且 V 的签读到 | `specs/e.py::SPEC.brief.deliverable` |
+| deliverable | `experiments` 行 + 日志 + 两族手稿；算做完 = 每条断言有 `result` 且 `exit_code` 为真实值，穷举三件套齐且 V 的签读到（签不到的行欠 `v-review@` 义务，收工门对活欠账是 blocker） | `specs/e.py::SPEC.brief.deliverable` |
 | signature_error | 「把跑不过的代码块当成通过」 | `specs/e.py::SPEC.brief.signature_error` |
 
 ---
@@ -78,7 +78,8 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 | 写集 | 只有 `experiments` / `conjectures` | `specs/e.py::SPEC.write_set` |
 | 作用域 | 改/删别人的实验行 ⇒ `row_not_yours`；`list_experiments` 默认只回本实例 | `specs/e.py::SPEC.brief.policy` |
 | 证据等级 | 计算类要 `proof` 必须过 `numericproof.exhaustion_problems`（搜索空间 / 布尔 `exhaustive` / 覆盖说明 / 程序相对路径） | `schema.py::Experiment.validate`、`numericproof.py::exhaustion_problems` |
-| 签名 | 计算类 proof 行必须带 `signed_by=V`、`proof_authors` 含 E、`proof_reason=exhaustion` | `schema.py::Experiment.validate`、`numericproof.py::is_signed_exhaustion` |
+| 签名 | 计算类 proof 行写侧只写 `signer_required="V"` + `review_state="pending_review"`（`signed_by` 留空）、`proof_authors` 含 E、`proof_reason=exhaustion`；「V 到底签没签」只由读侧 `exhaustion_backing` 读 V 的台账回答（`is_signed_exhaustion` 只是缺陷信号） | `schema.py::Experiment.validate`、`numericproof.py::is_exhaustion_proof`、`numericproof.py::exhaustion_backing` |
+| 写权责任 | 证明稿的写权占用随收工转交同族活实例，没有才 `orphaned` + 开义务；活实例接手只经 `manuscripts.adopt_claim`（同族、无活主；**只在任务确实需要时用**），E 不能接别的族的稿 | `manuscriptresponsibility.py::adopt_claim`、`manuscripthandover.py::hand_over_claims_for` |
 | 落盘 | ②③ 必须落成盘上可核的读数（`out/experiments/<号>/exhaustion.md` 三块齐） | `numericproof.py::report_problems`、`schema.py::Experiment.validate` |
 | 入库 | B 那一侧还要核 V 的会审签与索引四格 | `numericproof.py::filing_problems`、`numericproof.py::resolve_index` |
 

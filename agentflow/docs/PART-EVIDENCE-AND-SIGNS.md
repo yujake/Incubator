@@ -77,6 +77,16 @@
 1. **`theorem` 不要求 V 签。** 机器通道（Lean/Coq/Isabelle 的 `formal` 或穷举证书）与 V 签是两条并列凭据；一条证明只要机器可核，就到了定理（TWO-AXES 表一 #04/#05/#20/#21）。这是“穷举证书相当于 Lean 形式化”那条口径的落点，不是漏判。
 2. **`kind` 只是历史名。** `evidence_kind` / `kind` 是等级的反算名（`GRADE_TO_KIND`，`evidencebits.py::GRADE_TO_KIND`），判定面读等级。真机 `lp-ball-15` 的 13 行全部写着 `kind="theorem"`，现算之后只有 3 行到 `pre_theorem`、10 行仍是 `conjecture`（§8.3）。这不是“档位写错了”，而是“作者写的名字不许替证据说话”。
 
+**穷举签的写侧口径（2026-12-14，业主裁定「穷举证明找不到签是缺陷」）**：
+`numericproof.sign_experiment` 不再写 `signed_by="V"` —— E 手上没有 root / store，
+写侧结构上不可能校验 V，把「该由谁签」写进「谁签了」就是自我背书。现在写侧只写
+`signer_required="V"` + `review_state="pending_review"`（`signed_by` 留空）；「这一行是不是
+E 的穷举证明」看结构判据 `is_exhaustion_proof`（不读签名者），「V 到底签没签」只由
+`numericproof.exhaustion_backing` 读 V 的台账回答。`is_signed_exhaustion` 只剩缺陷信号；
+签不到的行开 `v-review@<实验号>@<报告 sha>` 义务（`obligations`），收工门对**活着的**欠账
+是 blocker（已作废行只进 info）；存量行由 `scripts/repair_exhaustion_self_endorsement.py`
+按盘上真签改正（缺省 dry-run）。
+
 ---
 
 ## 2. 引文：三态、五档与 `no_evidence`

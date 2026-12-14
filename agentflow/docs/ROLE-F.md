@@ -80,6 +80,7 @@ python -c "import sys;sys.path.insert(0,'src');import agentflow.capabilities as 
 | 计划归属 | 计划归立它的那个 F 实例，非属主读/推都拒（K3） | `agent_f/core.py::_Core._require_own_plan`、`agent_f/status.py::_Status.status`、`schema.py::AttackPlan`（`created_by`） |
 | 预算 | 四类键缺一 ⇒ 拒创建、一行不写（FC-18） | `schema.py::AttackPlan.to_dict`、`agent_f/create_plan.py::_CreatePlan.create_plan` |
 | 子目标关闭 | 只有 proof 级证据（`proof_experiment_ids`）才能 `closed`；数值支持只能 `supported_not_proved` | `schema.py::Document`、`specs/f.py::SPEC.brief.boundary` |
+| 写权责任 | 证明稿的写权占用随实例收工转交同族活实例，没有才 `orphaned` + 开义务；F 只能接 F 族的稿，接手同族无活主的稿只经 `manuscripts.adopt_claim`（**只在任务确实需要时用**；跨族/非真实/有活主都拒） | `manuscriptresponsibility.py::adopt_claim`、`manuscripthandover.py::hand_over_claims_for` |
 
 **禁令**：不许把没推进写成已完成（`signature_error`）；不许拿"再建一份计划"代替推进（同 `problem_key` 会命中既有计划原样返回，`specs/f.py::SPEC.brief.policy`）；不许自己把命题拆成多条来凑路径（`specs/f.py::SPEC.brief.policy`）。
 

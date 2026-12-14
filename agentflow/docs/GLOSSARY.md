@@ -15,6 +15,8 @@
 | **一趟 / 运行**（run，`sid`） | 从 `start` / `run-agent` 起到结束的这一段；会话事件流落 `sessions/<sid>.jsonl` | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §5 |
 | **收工**（closing） | 判"这一趟能不能交"的那道门；结论是 `0` 可交付 / `1` 被拦 / `2` 没查成 | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §6.1 |
 | **`final`** | 这一趟最后交回给派活方的那份交代；**与收工是两半**，收工门不看 `final` 写得好不好 | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §5.2 |
+| **启动自愈**（self-heal） | `start` / `--resume` / `run-agent` / 网页起跑缺省先清四类存量病态（S1–S4）；`--no-selfheal` 才关，读数进开场事实（四类全 nothing 也有一行） | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §5.1、`src/agentflow/selfheal.py` |
+| **认领 / 转交**（adopt / handover） | 写权占用随实例收工转交同族活实例、没有才 `orphaned` + 开义务；活实例经 `manuscripts.adopt_claim` 接手同族无活主的稿，**只在任务确实需要时用** | [`ROLE-SPECS.md`](ROLE-SPECS.md)、[`READING-MAP.md`](READING-MAP.md) §1.19 |
 
 ## 二、角色与协作
 
@@ -41,16 +43,17 @@
 | **关系**（relation） | 两条断言 / 概念之间的一条边（支撑、推翻、推广…）；引用闸只认它的 `kind` / `quote` | [`PART-EVIDENCE-AND-SIGNS.md`](PART-EVIDENCE-AND-SIGNS.md) |
 | **发签 / 签**（sign） | V 对命题或手稿的签发动作；没有签不许升档 | [`PART-EVIDENCE-AND-SIGNS.md`](PART-EVIDENCE-AND-SIGNS.md) |
 | **等级**（grade） | 结论的**强度**（最低到 `proof` 那一档） | [`TWO-AXES-GRADE-AND-KIND.md`](TWO-AXES-GRADE-AND-KIND.md) |
+| **穷举签**（exhaustion signature） | E 的穷举证明行不自称 V 已签：写侧只写 `signer_required="V"` + `review_state="pending_review"`；真签由 V 的台账回答，欠签开 `v-review@` 义务，活欠账是收工门 blocker | [`PART-EVIDENCE-AND-SIGNS.md`](PART-EVIDENCE-AND-SIGNS.md)、`src/agentflow/numericproof.py` |
 | **档位**（kind / 证据档位） | 证据的**类型**（引文、数值、形式化…）。**等级与档位是两根轴，不是一件事** | [`TWO-AXES-GRADE-AND-KIND.md`](TWO-AXES-GRADE-AND-KIND.md) |
 | **引文回验**（quote verify） | 断言与来源逐字比对；`quote_verified` 是**三态**（查过一致 / 查过不一致 / 没查成），不是布尔 | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §7.2 |
 | **形式化**（formal） | 交给检查器（Lean）验的那一路，归角色 L；默认关，关着时 `formal.*` 不装配 | [`LEAN-MODES.md`](LEAN-MODES.md)、[`FORMAL-TOOLCHAIN.md`](FORMAL-TOOLCHAIN.md) |
 
-## 四、三态 / 四态 / 门
+## 四、三态 / 五态 / 门
 
 | 词 | 一句话 | 权威落点 |
 |---|---|---|
 | **三态**（0 / 1 / 2） | 命令与脚本的退出码语义：`0` 查过且一致、`1` 查过且不一致、`2` **没查成**。**`2` 不是 `0`** | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §6.5 |
-| **四态**（`pass` / `fail` / `unknown` / `na`） | 收工门每一格的取值；**`na` 不是 pass，`unknown` 也不是 pass** | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §6.2 |
+| **五态**（`pass` / `fail` / `unknown` / `na` / `blocked_pending_fix`） | 收工门每一格的取值；**`na` 不是 pass，`unknown` 也不是 pass**；`blocked_pending_fix`（2026-12-13 新增）是查过了、有没修完的缺陷义务，按不能交（exit 1）处理，单列不入 `unknown` | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §6.2 |
 | **收工门 / 八格** | 一次运行能不能收工的八项判据（组成以 `closing.DEFAULT_CHECKS` 现读为准） | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §6.1、[`USER-TEST.md`](USER-TEST.md) |
 | **门**（gate） | 本仓有三种，别混：**收工门**（产品内、判一趟运行）、**禁改区门**（FC-27，判一次改动）、**发布门**（本机，判一份交付） | [`NOAI-GOVERNANCE.md`](NOAI-GOVERNANCE.md)、[`../DEVELOPMENT.md`](../DEVELOPMENT.md) |
 | **禁改区 / FC-27** | 错误**不可逆**的路径清单；改它要人写或人逐行走查 ＋ 2 名 reviewer 批准 | [`../AGENTS.md`](../AGENTS.md)、[`NOAI-GOVERNANCE.md`](NOAI-GOVERNANCE.md) |

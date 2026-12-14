@@ -67,7 +67,7 @@ M 是**调度器**：它读台账、决定派谁做什么、把结果收敛成�
 | `conductor.watch` | 任意一支任务树：每节点的 status/outcome、`recent_steps`、`subtask_refusals`、`products`、`last_handoff`；`depth` 缺省 0 = 全树 | M 专属（别的角色只有 `trace.children` 一层） | `src/agentflow/tools/conductor_tools.py::conductor_watch` |
 | `conductor.ledger` | `tree` / `stats` / `issues` / `verify` / `relays` | `task_count` 含顶趟行；召唤数看 `stats.started_total` | `src/agentflow/tools/conductor_tools.py::conductor_ledger`；口径 `src/agentflow/tools/conductor_tools.py::conductor_ledger` |
 | `conductor.board` | 板上还挂着什么（未消项） | 销号闸与收工闸都读它 | `src/agentflow/tools/conductor_tools.py::conductor_board` |
-| `conductor.closing` | 收工门八格 + 内容级验收；`can_close` 三态 | 见 §7 | `src/agentflow/tools/conductor_tools.py::conductor_closing` |
+| `conductor.closing` | 收工门八格（五态）+ 内容级验收；`can_close` 三态；`final` 前必须在本趟调用过（调用账只记内存，续跑清零） | 见 §7 | `src/agentflow/tools/conductor_tools.py::conductor_closing` |
 
 **关于"读 `tasks` 表"这件事要说准**：M **没有** `table.*` 工具 —— `table.list/create/...`
 的 `TOOL_ROLES` 是 `("A","B","C","D")`（`src/agentflow/tools/table_tools.py::TOOL_ROLES`）。
@@ -274,16 +274,22 @@ M 的收工不是自述，是**一份合成结论**（`src/agentflow/closing.py:
 can_close = 八格逐格 ∧ m_says_done ∧ retire.complete ∧ programs_ok ∧ 没有 blocker
 ```
 
-- **八格**：`contradictions / load_bearing / report_shape / user_pending / substance /
+- **八格**：`contradictions / load_bearing / delivery / user_pending / substance /
   acceptance / artifact_ledger / literature_pending`（`src/agentflow/closing.py::DEFAULT_CHECKS`），
-  每格三态（通过 / 拦住 / 没查成）；**`unknown` 不算通过**，也不折成 fail。
+  每格五态（`pass` / `fail` / `unknown` / `na` / `blocked_pending_fix`）；**`unknown` 不算通过**，
+  也不折成 fail；`blocked_pending_fix` 是查过了、有没修完的缺陷义务（带义务号与下一步），
+  按不能交处理（exit 1）。
 - **M 的那一格**：`goal_met` + `basis` + 自列的 `task_list`（`src/agentflow/tools/conductor_tools.py::conductor_closing`）；
   不给 ⇒ `m_says_done=false`（"没人判过"不是"判过能交"）。
-- **两处收工必需物**：`out/review/REPORT.md` 与 `out/paper/ACCEPTANCE-TARGETS.json`；
+- **两处收工必需物**：`out/review/REPORT.md` 与 `out/package/ACCEPTANCE-TARGETS.json`；
   预算余量掉到 `budget.PAPERWORK_RESERVE_USD`（今天 $1.00）以下时**先落盘再攻证明**
   （政策句 `src/agentflow/specs/m.py::SPEC.brief.policy`，正文本体 `budget.PAPERWORK_FIRST_RULE`）。
 - **收工的那句话**：`conductor.closing` 的 `can_close` 是**三态**（`bool | None`）；
   `None` = 没查成，既不是过也不是不过（`src/agentflow/tools/conductor_tools.py::conductor_closing`）。
+- **收工门的调用账只记本趟**：`final` 之前必须在本趟（这一次进程 / 这一次续跑）成功调用过
+  `conductor.closing`，否则受控拒 `closing_not_run_before_final`；这只算本趟内存里的调用账，
+  `--resume` / 重启后清零 —— 上一趟跑过不算本趟跑过，续跑后要重新问一次门
+  （`src/agentflow/agent_loop.py::AgentLoop._final_gate_reading`）。
 
 ---
 
