@@ -423,7 +423,7 @@ def using_workspace(workspace: str | Path):
 #:
 #: ## 为什么需要这一格
 #:
-#: `calling_as`（`conductor.py::calling_as`）只包住 `registry.call`（`agent_loop.py:9616`），
+#: `calling_as`（`conductor.py::calling_as`）只包住 `registry.call`（`agent_loop.py::AgentLoop._do_tool`），
 #: 于是装配期起的程序取不到号：真机 `projects/mp3-r4` 的 `tm-000001`
 #: （`note="toolchain._version_of"`、`task_id=""`、`role=""`）正是
 #: `agent_loop.py::AgentLoop.run` 拼提示词那一步起的。这不是少一格读数：`is_my_program`（`clock.py`
@@ -442,7 +442,7 @@ def using_workspace(workspace: str | Path):
 #:
 #: ## 为什么它比 `calling_as` 优先（顺序见 `_calling_identity`）
 #:
-#: 工具路径上两个来源是同一个号（`agent_loop.py:9616` 传的就是 `self.my_task_id`）
+#: 工具路径上两个来源是同一个号（`agent_loop.py::AgentLoop._do_tool` 传的就是 `self.my_task_id`）
 #: ⇒ 谁优先在工具路径上逐字节相同。差别只在召唤线程：`conductor.start_summon`
 #: （`conductor.py:6152`）用 `copy_context()` 起线程，会把父的 `calling_as`
 #: 复制进去 —— 子代理的装配期程序若读 `calling_as` 就会被记成父的；那是"错归属"，

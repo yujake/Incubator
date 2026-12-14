@@ -5,7 +5,7 @@
 `projects/mp3-r4/out/clock/state.json` 的 `tm-000001`：`note="toolchain._version_of"`、
 `purpose="问 lean 的版本（等它回话）"`、`task_id="" role=""` —— 它是
 `AgentLoop.run` 拼提示词那一步（`agent_loop.py::closing_machine_gate`）起的，而 `calling_as`
-只包 `registry.call`（`agent_loop.py:9616`）⇒ 装配期起程序取不到号。
+只包 `registry.call`（`agent_loop.py::AgentLoop._do_tool`）⇒ 装配期起程序取不到号。
 后果不是"少一格读数"：`is_my_program`（`clockprogram.py::is_my_program`）把空归属一律判成
 "不是我的" ⇒ `program.stop` 对整族落点结构性不可停。
 

@@ -8010,7 +8010,7 @@ class AgentLoop:
     #: 监控回合里被出口限定拒了几次（读数；到上限之后放开，免得把一圈拒信当收工）。
     _monitor_refusals: int = 0
     #: 最近一次唤醒回合的类型判据读数（`workdemand.monitor_turn_verdict` 那一份）。
-    #: 为什么留着它：`_mailbox_round_trip` 要在 `run.notes` 里留一句"为什么这一回合
+    #: 为什么留着它：`_deliver_mailbox` 要在 `run.notes` 里留一句"为什么这一回合
     #: 没收窄"，而 `_monitor_block` 只回一段文字 —— 判据只算一次，文字与读数读同一份。
     _monitor_verdict: dict[str, Any] = field(default_factory=dict)
 
@@ -8776,7 +8776,7 @@ class AgentLoop:
         （`item_state == "queued"` 且这一趟没渲染过），而真机上叫醒 G7 的那条指导
         （`t-000560`）在上一拍的 `step_tail` 里就已经投过、状态是 `seen` ——
         按"新到的"读会读不到它，于是那一格会恒判成监控回合（缺陷原样保留）。
-        只在"这一回合真的有唤醒"时读它（`_mailbox_round_trip` 那一支），所以
+        只在"这一回合真的有唤醒"时读它（`_deliver_mailbox` 那一支），所以
         每一步多读一次台账这件事只发生在唤醒回合上。
 
         三态：没有 conductor / 没有台账号 / 读失败 ⇒ `checked=False` 并给理由，
@@ -13557,7 +13557,7 @@ class AgentLoop:
                 # `run_role` 给顶趟的 `summoned_by` 填的就是 `S.CONDUCTOR_ROLE`
                 # （`agent_loop.py::delivery_addressing`），所以"父的角色是 M"这件事既可能是顶层、
                 # 也可能是"被 M 召唤的孩子"—— 两者用 `summoned_by` 分不开，
-                # 而 `depth` 分得开（顶趟 1、被召唤 2 起，`agent_loop.py:4815`）。
+                # 而 `depth` 分得开（顶趟 1、被召唤 2 起，`agent_loop.py::run_role`）。
                 parent_role = str(self.parent_role or "")
                 if int(self.depth or 1) > 1 and parent_role:
                     # 名册（业主 2026-10-19）：步数上报也是"代理发给代理"（它挂的是
