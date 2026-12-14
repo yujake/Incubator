@@ -20423,10 +20423,16 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
             selfheal_text = _selfheal_opening_line(_got)
             loop.selfheal_text = selfheal_text
             if not _got.get("checked") or _got.get("problems"):
+                details = [str(x) for x in (_got.get("problems") or [])]
+                for one in (_got.get("unreadable") or []):
+                    if isinstance(one, Mapping):
+                        details.append(f"{one.get('class')} 没查成：{one.get('why')}")
+                if not details:
+                    details = [selfheal_text]
                 SS.append(root, {
                     "kind": "agent_note", "role": role,
                     "note": ("启动自愈清扫有一类没查成/有写后问题（这一趟照跑）："
-                             + "；".join(str(x) for x in (_got.get("problems") or []))),
+                             + "；".join(details)),
                 }, sid=sid)
         except Exception as exc:  # noqa: BLE001 —— 自愈失败不许带走这一趟
             selfheal_text = (f"本次没跑成（{type(exc).__name__}: {exc}）"

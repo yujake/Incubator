@@ -36,10 +36,17 @@
 把 B 的收录入口堵死，而没有任何角色有这一格的写口（D 到不了 V；V 的工具面按结构剥掉一切
 写工具；E 到得了 V，但 V 那一侧仍然没有这一格的写口 —— 换谁去叫都一样）。
 
+显式入口的 dry-run 对「候选唯一」那一档也记 `planned`（可定未写），只有真正写盘
+（`--apply`）才记 `healed`；于是同一份盘上自动钩子与 CLI dry-run 的类级 `counts`
+逐格一致。
+
 ### 读不成不是 nothing
 
-台账 / 占用登记 / pending 目录读不出来时，这一类记 `checked=False` 并带理由；
-不许折成"没有要清的"。四类里只要有一类没查成，`sweep()["checked"]` 就是假。
+台账 / 占用登记 / pending 目录读不出来时，这一类记 `checked=False`、类级 `state`
+记 `unreadable` 并带理由；不许折成"没有要清的"。四类里只要有一类没查成，
+`sweep()["checked"]` 就是假（它回答的是"四类是否都有结论"，不是"其余三类能不能
+继续做"）；其余三类照跑、照写，顶层 `unreadable` 逐类点名是哪一类与为什么。
+每一类自己的 `why` 会进 `reason` 与 `unreadable`，不再只剩一个空 `problems`。
 
 ## 顺序（以及为什么这么排）
 
@@ -80,6 +87,8 @@ from .conductor import TERMINAL_STATUSES, UNFINISHED_STATUSES
 HEALED = "healed"
 UNREPAIRABLE = "unrepairable"
 NOTHING = "nothing"
+#: 类级第四态：这一类的判据源读不成（`checked=False`），不是「没有要清的」。
+UNREADABLE = "unreadable"
 #: 判得出该回填哪一份、但自动钩子这一档不写（候选唯一那一档）。
 PLANNED = "planned"
 #: S4 在自动钩子里的类级三态（不是 healed，也不是 unrepairable）。
@@ -450,10 +459,18 @@ def _sweep_carriers(root: Path, *, apply: bool,
     written = set(_text(x) for x in (got.get("written") or []))
     for one in got.get("planned") or []:
         vid = _text(one.get("verification_id"))
-        out["rows"].append({"status": HEALED, "verification_id": vid,
-                            "manuscript": _text(one.get("manuscript")),
-                            "why": (f"已回填（{one.get('why')}）" if vid in written
-                                    else f"计划回填（{one.get('why')}）")})
+        wrote = vid in written
+        # 候选唯一那一档在没真写（dry-run / 自动钩子）时记 `planned`（可定未写）：
+        # 这样同一份盘上自动钩子与 CLI dry-run 的类级 counts 逐格一致；真写
+        # （显式 --apply）之后才是 healed。记录载体那一档照旧按「计划回填 / 已回填」。
+        unique_deferred = (not wrote
+                           and _text(one.get("tier")) == _SCR.TIER_UNIQUE)
+        out["rows"].append({
+            "status": PLANNED if unique_deferred else HEALED,
+            "verification_id": vid,
+            "manuscript": _text(one.get("manuscript")),
+            "why": (f"已回填（{one.get('why')}）" if wrote
+                    else f"计划回填（{one.get('why')}）")})
     for one in got.get("deferred") or []:
         out["rows"].append({"status": PLANNED,
                             "verification_id": _text(one.get("verification_id")),
@@ -484,7 +501,8 @@ def _summary(name: str, rows: list[dict[str, Any]], *,
         counts[one["status"]] = counts.get(one["status"], 0) + 1
     state = state or (HEALED if counts[HEALED] else
                       ORPHANED if counts[ORPHANED] else
-                      UNREPAIRABLE if counts[UNREPAIRABLE] else NOTHING)
+                      UNREPAIRABLE if counts[UNREPAIRABLE] else
+                      REPORT_ONLY if counts.get(PLANNED) else NOTHING)
     return {"class": name, "state": state, "counts": counts, "rows": rows}
 
 
@@ -512,12 +530,14 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     docstring 那一节）。
 
     返回 `{checked, applied, root, classes, counts, snapshot, ledger, problems,
-    reason, summary}`。`classes` 是四个 `{class, state, counts, rows}`。
+    unreadable, reason, summary}`。`classes` 是四个 `{class, state, counts, rows}`；
+    某一类读不成时它自己的 `state` 记 `unreadable`、并在顶层 `unreadable` 里点名
+    是哪一类与为什么（其余三类照跑，`counts` 照留）。
     """
     workspace = Path(str(root or "")).expanduser().resolve()
     out: dict[str, Any] = {"checked": True, "applied": False, "root": str(workspace),
                            "classes": [], "counts": {}, "snapshot": {}, "ledger": "",
-                           "problems": [], "reason": "", "summary": ""}
+                           "problems": [], "unreadable": [], "reason": "", "summary": ""}
     if store is None:
         out.update(checked=False, reason="没有 store ⇒ 清扫没跑（不是「没有病态」）")
         return out
@@ -585,8 +605,16 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     # adoptable 与 S2 同一份读数：S4 的空载体若指向一份无主的稿，这一格是它的去路。
     classes[-1]["adoptable"] = list(_adopt.get("rows") or [])
     classes[-1]["adoptable_checked"] = bool(_adopt.get("checked"))
+    for c in classes:
+        if not c.get("checked"):
+            c["state"] = UNREADABLE
     out["classes"] = classes
     out["checked"] = all(c["checked"] for c in classes)
+    out["unreadable"] = [
+        {"class": c["class"],
+         "why": _text(c.get("why")) or "这一类的读数没给理由"}
+        for c in classes if not c.get("checked")
+    ]
     out["counts"] = {c["class"]: c["counts"] for c in classes}
     out["adoptable"] = list(_adopt.get("rows") or [])
     for c in classes:
@@ -613,7 +641,12 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
 
 
 def _reason(classes: list[dict[str, Any]], checked: bool) -> str:
-    """一句话理由：逐类读数；S4 的 `report_only` 档念「可定未写 / 判不了」。"""
+    """一句话理由：逐类读数；没查成的类逐类点名（哪一类 + 为什么）。
+
+    `checked=False` 时只念「有一类没查成」是说不清是哪一类的（真机 2026-12-14
+    18:30 的起跑钩正是这一行 + 空 `problems`）：所以头一句就把每一类的名字与
+    它自己的 `why` 原样写出来，计数照旧逐类保留。
+    """
     parts = []
     for c in classes:
         counts = c["counts"]
@@ -626,9 +659,20 @@ def _reason(classes: list[dict[str, Any]], checked: bool) -> str:
                          f" / 判不了 {counts[UNREPAIRABLE]}"
                          f" / 无 {counts[NOTHING]}")
             continue
+        if c["class"] == "S4" and counts.get(PLANNED, 0):
+            parts.append(f"S4 清 {counts[HEALED]} / 可定未写 {counts[PLANNED]}"
+                         f" / 判不了 {counts[UNREPAIRABLE]} / 无 {counts[NOTHING]}")
+            continue
         parts.append(f"{c['class']} 清 {counts[HEALED]} / 判不了 {counts[UNREPAIRABLE]}"
                      f" / 无 {counts[NOTHING]}")
-    head = "启动自愈已跑" if checked else "启动自愈有一类没查成"
+    bad = [c for c in classes if not c.get("checked")]
+    if bad:
+        head = "启动自愈有 %d 类没查成（%s）" % (
+            len(bad),
+            "；".join(f"{c['class']}：{_text(c.get('why')) or '没给理由'}"
+                      for c in bad))
+    else:
+        head = "启动自愈已跑" if checked else "启动自愈有一类没查成"
     return head + "：" + "；".join(parts)
 
 
@@ -645,7 +689,10 @@ def summary_line(out: Mapping[str, Any]) -> str:
     bad = [c for c in classes if c["counts"][UNREPAIRABLE]]
     orphaned = [c for c in classes if c["counts"].get(ORPHANED)]
     reported = [c for c in classes if c.get("state") == REPORT_ONLY]
-    if not healed and not bad and not orphaned and not reported:
+    unreadable = [c for c in classes if not c.get("checked")]
+    planned = [c for c in classes if c["counts"].get(PLANNED)]
+    if (not healed and not bad and not orphaned and not reported
+            and not unreadable and not planned):
         return "（这一趟启动没有需要清扫的存量病态）"
     parts = []
     for c in classes:
@@ -668,6 +715,12 @@ def summary_line(out: Mapping[str, Any]) -> str:
                          f"（可定未写 {planned} / 判不了 {missing}）")
         elif c["counts"][UNREPAIRABLE]:
             parts.append(f"{c['class']} 判不了 {c['counts'][UNREPAIRABLE]} 条")
+    for c in classes:
+        if (c["class"] == "S4" and c.get("state") != REPORT_ONLY
+                and c["counts"].get(PLANNED)):
+            parts.append(f"S4 可定未写 {c['counts'][PLANNED]} 条")
+    for c in unreadable:
+        parts.append(f"{c['class']} 没查成（{_text(c.get('why')) or '没给理由'}）")
     return "本次启动自愈：" + "、".join(parts)
 
 

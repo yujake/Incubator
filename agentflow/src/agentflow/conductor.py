@@ -7062,7 +7062,10 @@ class Conductor:
             marks.append(f"reparent:{old or '-'}->:{to}@{S.now_iso()}"
                          + (f"|by={by_task_id}" if str(by_task_id or "") else "")
                          + (f"|why={why}" if str(why or "") else ""))
-            row["inputs"] = marks
+            # `inputs` 是集合（升序去重）：一条项可能被转交不止一次（收工转交一次、
+            # 起跑自愈再转一次），直接 append 会把上次那一条排到新条目后面 ⇒ 写口校验
+            # 以 ValueError 整笔拒收，连同一类里其余该转交的项一起停掉。
+            row["inputs"] = sorted(set(marks))
             task = S.Task(**{k: v for k, v in row.items()
                              if k in S.Task.__dataclass_fields__})
             task.validate()
