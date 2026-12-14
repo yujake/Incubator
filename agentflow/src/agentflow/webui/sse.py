@@ -570,7 +570,7 @@ def detach() -> dict[str, Any]:
     `sessions.append` 这一槽上。旧实现第二次 `detach()` 时 `_PREV` 已经清空，
     于是把第一次还原回来的 clock 观测器当成自己的又摘一遍 ⇒ 之后
     `observe_work` / `observe_message` 不再跑，`parked_steps` / `delivery` 恒 0；
-    同一个缺陷也让 `detach()` 不幂等（`test_webui_pages.py:796`）。
+    同一个缺陷也让 `detach()` 不幂等（`tests/test_webui_pages.py::test_serve_opens_a_broadcaster_generation_and_attaches_the_four_hooks`）。
     """
     removed: dict[str, Any] = {}
     for name, setter in (("append", SS.set_append_hook),
