@@ -2163,7 +2163,10 @@ def paper_citations(project_root: str | Path, *,
     - 正文源：`main.tex`（以及它 `\\input` 进来的分节）的原文，用
       `textutil.find_citations` 扫 —— 论文在正文/注释里真写了什么，这是唯一能回答的地方；
     - 注记：`documents.claims[].citations` —— `doc.build_document` 要求每条 claim
-      至少一条引用，于是它记的是"论文自己声明写了哪些号"。
+      至少一条引用，于是它记的是"论文自己声明写了哪些号"。同一篇论文重新登记会留下
+      多行（`documents` 是版本账），这里只读现行那一行
+      （`current_paper_documents`）；旧行里已经删掉的断言若也并进来，会把它重新算成
+      "论文声明写了"的号。
 
     为什么取并集而不是二选一：只读注记，会漏掉"正文写了、claim 没记"的号（那正是要抓的
     "表里不全"）；只读正文，会漏掉注释掉的/结构化注记里的号（那同样是论文侧的事实）。
@@ -2182,7 +2185,7 @@ def paper_citations(project_root: str | Path, *,
         seen.add((prefix, code))
         out.append({"raw": raw, "prefix": prefix, "code": code, "source": source})
 
-    for item in citations_of_documents(paper_documents(read_document_rows(workspace))):
+    for item in citations_of_documents(current_paper_documents(read_document_rows(workspace))):
         take(item["prefix"], item["code"], item["raw"], item["source"])
     text = tex
     if text is None:

@@ -201,7 +201,13 @@ def _documents_paper_row(store: Any) -> dict[str, Any]:
         return {"checked": False, "paper_row": None, "count": None,
                 "why": f"documents 表读不出来（{type(exc).__name__}: {exc}）"}
     papers = [r for r in rows if str(r.get("kind") or "") == "paper"]
-    first = papers[0] if papers else None
+    first = None
+    if papers:
+        from . import papermapping as _PM
+        # 同一篇论文重新登记会留下多行：这一格下面写的是"最近一条"，就必须取现行
+        # 那一行（与 papermapping.current_paper_documents / closing 同一口径），
+        # 不能拿 store 里的第一条冒充最近一条。
+        first = (_PM.current_paper_documents(papers) or [None])[0]
     return {"checked": True, "paper_row": (None if first is None else {
         "doc_id": str(first.get("doc_id") or ""),
         "status": str(first.get("status") or ""),

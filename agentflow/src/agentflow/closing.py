@@ -4745,7 +4745,7 @@ PAPER_LEDGER_KEYS: tuple[str, str, str] = (
 def paper_claims_reading(store: Any) -> dict[str, Any]:
     """论文（`documents.kind=paper`）里每一条断言引到了哪些 `stmt:` 号（纯读）。
 
-    返回 `{checked, claims, why}`；`claims` 每项
+    返回 `{checked, claims, doc_ids, superseded_doc_ids, why}`；`claims` 每项
     `{doc_id, claim_id, citations, stmt_ids}`（`citations` 去掉 `#` 锚点；
     `stmt_ids` 只留 `stmt:` 那一族）。`checked=False` = `documents` 读不出来
     （不是「论文里一条断言都没有」）。
@@ -4753,8 +4753,14 @@ def paper_claims_reading(store: Any) -> dict[str, Any]:
     为什么让 `kind=paper` 优先、没有 paper 行时退回全部 documents 行：有的工作区把
     交付稿登记成别的 kind（`survey` / `report`），而"论文"这一档问的是"交付稿里
     写的东西有没有台账行"—— 退回全部行会把它读成 0 条，比"读错一份"更糟。
+
+    同一篇论文重新登记会在 `documents` 里留下两行（`documents` 是版本账）：这里只读
+    现行那一行（`papermapping.current_paper_documents` 同一口径），旧行进
+    `superseded_doc_ids` 读数。旧行的断言可能已在现行版里删掉，把它并进来会成为
+    “论文里写了、现行版却没写”的假断言，同一条断言还会被数两遍。
     """
-    out: dict[str, Any] = {"checked": False, "claims": [], "why": ""}
+    out: dict[str, Any] = {"checked": False, "claims": [], "why": "",
+                           "doc_ids": [], "superseded_doc_ids": []}
     if store is None:
         out["why"] = "没有 store ⇒ 论文里的断言读不出来"
         return out
@@ -4763,7 +4769,17 @@ def paper_claims_reading(store: Any) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
         out["why"] = f"`documents` 读不出来（{type(exc).__name__}: {exc}）⇒ 论文↔台账没查成"
         return out
-    papers = [r for r in rows if str(r.get("kind") or "") == "paper"] or rows
+    paper_rows = [r for r in rows if str(r.get("kind") or "") == "paper"]
+    if paper_rows:
+        # FC-27：业主已批准（"整理缺陷并修"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+        from . import papermapping as _PM
+        papers = [dict(r) for r in _PM.current_paper_documents(paper_rows)]
+        out["doc_ids"] = [str(r.get("doc_id") or "") for r in papers]
+        current_ids = set(out["doc_ids"])
+        out["superseded_doc_ids"] = [str(r.get("doc_id") or "") for r in paper_rows
+                                     if str(r.get("doc_id") or "") not in current_ids]
+    else:
+        papers = rows
     for doc in papers:
         for claim in doc.get("claims") or []:
             if not isinstance(claim, Mapping):
@@ -7466,9 +7482,13 @@ def mapping_absence_reading(store: Any, project_root: Any) -> dict[str, Any]:
                 f"论文包里却没有 {json_path} ⇒ 缺对应表 ⇒ "
                 "这份论文追溯不回台账（每条断言 -> 证据 -> 签 的那一环在盘上没有落点）")
         else:
+            # FC-27：业主已批准（"整理缺陷并修"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+            _current_paper = PM.current_paper_documents(documents)
+            _current_paper_id = str(_current_paper[0].get("doc_id") or "") if _current_paper else ""
             out["reason"] = (
-                f"有 {statements} 条命题、{len(delivery['paper_documents'])} 份论文成稿"
-                f"（`documents` 里 `kind=paper` 的行 = `doc.build_document` 的论文档），"
+                f"有 {statements} 条命题、{len(delivery['paper_documents'])} 条 `kind=paper` "
+                "登记行（同一篇重新登记会各占一行；现行取最新那一行 = "
+                f"{'doc:' + _current_paper_id if _current_paper_id else '（无）'}），"
                 f"论文包里却没有 {json_path} ⇒ 缺对应表 ⇒ "
                 "论文无法从稿件追溯到台账（每条断言 -> 证据 -> 签 的那一环在盘上没有落点）")
     elif exists:
