@@ -11818,10 +11818,11 @@ def _has_t3(exp: Mapping[str, Any], *, root: Any = None,
     给背书；有毛病 / 没审过 / 签的是旧版 / 没查成 都不给 —— 理由各不相同，由
     `_check_load_bearing` 逐条写进读数（判据在那一侧只写一遍，这里只回答真假）。
 
-    为什么这一支的判据不能只有 `is_signed_exhaustion`：那一格读的 `signed_by="V"` 是 E 在
+    为什么这一支的判据不能只有 `is_signed_exhaustion`：那一格读的 `signed_by="V"` 曾是 E 在
     `numericproof.sign_experiment` 里写的自述（`suspect_self_signed` 的 docstring 逐字承认），
-    V 从来没有在这条路径上盖过章 —— 拿它当"V 签过"等于把 E 的自述当成第三方签字，
-    于是"V 判了有毛病"与"V 签过"在这一格里长得一模一样。
+    而写侧没有 `root` / `store`，结构上不可能校验 V —— 拿它当"V 签过"等于把 E 的自述当成
+    第三方签字，于是"V 判了有毛病"与"V 签过"在这一格里长得一模一样。2026-12-14（业主裁定
+    「穷举证明找不到签是缺陷」）之后写侧不再写它，`is_signed_exhaustion` 只留作缺陷信号。
     不加穷举这一支的后果也是可量化的：一条真的穷举证明会被判成"没有 T3 背书"，于是
     "穷举也能拿 proof"这句话在收工门上永远是一个 blocker —— 那一条由下面这个入口解决
     （核 V 的真签），而不是靠不核签解决。
@@ -11838,7 +11839,7 @@ def _has_t3(exp: Mapping[str, Any], *, root: Any = None,
         return False
     from . import numericproof as _NP
 
-    if not _NP.is_signed_exhaustion(exp):
+    if not _NP.is_exhaustion_proof(exp):
         return False
     return bool(_NP.exhaustion_backing(exp, root=root, statements=statements)["backed"])
 
@@ -11936,6 +11937,10 @@ def _record_suspect_self_signed(rep: ClosingReport, store: Any, *,
         "by_project": dict(suspect.get("by_project") or {}),
         # 2026-11-03（154）：四结局的逐条分布与逐行读数（与承重门同一份判据）。
         "states": dict(suspect.get("states") or {}),
+        # 2026-12-14（业主「穷举证明找不到签是缺陷」）：这一格从"读数"改成"账" ——
+        # `account` 说清谁欠谁、欠多少（`owed_to_v` / `owed_to_producer` /
+        # `repair_cell` / `retired` / `measured`），`rows` 逐条给 `disposition`。
+        "account": dict(suspect.get("account") or {}),
         "rows": list(suspect.get("rows") or [])[:20],
     }
     if na_reason:
@@ -12149,7 +12154,7 @@ def _check_load_bearing(rep: ClosingReport, store: Any) -> None:
             # 穷举那一路的读数：只对"自签穷举行"问（别的行不在这一问的射程里）。
             got_by_eid: dict[str, dict[str, Any]] = {}
             for eid, row in cited:
-                if not _NP.is_signed_exhaustion(row):
+                if not _NP.is_exhaustion_proof(row):
                     continue
                 got = _NP.exhaustion_backing(row, root=store.root, statements=statements)
                 got_by_eid[str(eid)] = got
@@ -12320,20 +12325,48 @@ def _check_load_bearing(rep: ClosingReport, store: Any) -> None:
     # 去重（2026-11-03）：承重门那一条 finding 已经逐条点名过的行，这里不再说第二遍
     # —— 同一份判据、同一句话只留一处。这一格只报"没被正文引到"的残余（集合不同：
     # 这一格覆盖全工作区，承重门只判被引到的那些）。
+    #
+    # 2026-12-14（业主裁定「穷举证明找不到签是缺陷」）：这一格从"只报不拦"改成进账。
+    # 原文是 `warning` + 「这一格只是读数、不拦收工（业主 2026-10-27 裁定：先报不拦）」——
+    # 那条裁定是 interim，现在被推翻：一份 E 写的穷举报告拿不出 V 的签，就是有人欠一次
+    # 会审（或 E 欠一次改稿）。于是按 `disposition` 分两档：
+    #   · 活着的欠账（V 欠会审 / E 欠改稿）⇒ blocker：收工门不许读成"没事"；
+    #   · 已作废的行 ⇒ info：不再是证据，但那一格"V 已签"的自述仍是假背书，要修格。
     residual = [s for s in suspect_rows
                 if str(s.get("experiment_id") or "") not in reported_eids]
-    if residual:
-        _ids = "、".join(f"{s.get('experiment_id') or '?'}（{s.get('state') or '?'}"
+    _owed = [s for s in residual
+             if str(s.get("disposition") or "") in ("owed_to_v", "owed_to_producer")]
+    _retired = [s for s in residual if str(s.get("disposition") or "") == "retired"]
+    if _owed:
+        _to_v = [s for s in _owed if str(s.get("disposition") or "") == "owed_to_v"]
+        _to_e = [s for s in _owed if str(s.get("disposition") or "") == "owed_to_producer"]
+        _ids = "、".join(f"{s.get('experiment_id') or '?'}"
+                         f"（{s.get('state') or '?'}"
                          f"{'，第 ' + str(s['defect_step']) + ' 步' if s.get('defect_step') else ''}）"
-                         for s in residual[:5])
+                         for s in _owed[:6])
         rep.findings.append(Finding(
-            "load_bearing", "suspect_self_signed", "warning",
-            f"另有 {len(residual)} 条实验行声称穷举证明已由 V 签下，而 `verifications/` 里"
+            "load_bearing", "suspect_self_signed", "blocker",
+            f"另有 {len(_owed)} 条活着的实验行声称穷举证明已由 V 签下，而 `verifications/` 里"
             f"拿不出盖住那一份的签（没被正文引到，所以承重门那一条没点到它们）：{_ids}。"
-            "判据与承重门同一份（`numericproof.exhaustion_backing`，逐条理由见 "
-            "`readings.suspect_self_signed.rows` 的 `state`）；这一格只是读数、不拦收工"
-            "（业主 2026-10-27 裁定：先报不拦）。要消掉它：让 V 会审那一份报告"
-            "（`verify.verify_proof`），或把那一行的档如实降成 cross_check/heuristic"))
+            f"业主 2026-12-14：「穷举证明找不到签是缺陷」——这不是读数，是欠账："
+            f"V 欠一次会审 {len(_to_v)} 条、E 欠一次改稿 {len(_to_e)} 条"
+            f"（判据与承重门同一份 `numericproof.exhaustion_backing`；逐条理由见 "
+            f"`readings.suspect_self_signed.rows` 的 `state` / `disposition`）。"
+            "处置：① 让 V 会审那一份报告（`verify.verify_proof`，产物落 "
+            "`verifications/<命题号>.jsonl` 或 `verifications/pending/<正文 sha>.jsonl`，"
+            "行上 `object_sha256` 必须就是那份报告的字节 sha）；"
+            "② 或把那一行的档如实降成 cross_check/heuristic；"
+            "③ 已作废的行不再欠会审，但仍要用 "
+            "`scripts/repair_exhaustion_self_endorsement.py` 把那一格改回待审。"
+            "`obligations.reconcile` 会为每一条活着的欠账开一条 `v-review@` 义务。"))
+    if _retired:
+        _rids = "、".join(str(s.get("experiment_id") or "?") for s in _retired[:6])
+        rep.findings.append(Finding(
+            "load_bearing", "suspect_self_signed_retired", "info",
+            f"另有 {len(_retired)} 条**已作废**的实验行仍写着「穷举证明已由 V 签下」"
+            f"（{_rids}）：它们不再是证据、也不再欠任何人一次会审，但那一格是假背书 —— "
+            "用 `scripts/repair_exhaustion_self_endorsement.py`（缺省 dry-run）按盘上真签"
+            "把 `signed_by` 改回空串 + `review_state` 改成它真实的态。"))
     if bad:
         rep.status["load_bearing"] = "fail"
         if lean_on:
@@ -12363,6 +12396,11 @@ def _check_load_bearing(rep: ClosingReport, store: Any) -> None:
                 "cross_check/heuristic 并改稿件的措辞（§10.2：措辞不许出现"
                 "「已证明/定理/必然」）",
             ))
+    elif _owed:
+        # 2026-12-14：零承重断言、但有活着的"穷举报告欠 V 一次会审"的欠账 ⇒ 这一格
+        # 也不许落 `na`。`na` 说的是"没有可判对象"，而这里恰恰有：一份被声明成 proof
+        # 的穷举报告拿不出签。业主裁定「穷举证明找不到签是缺陷」⇒ 那是 fail，不是"不适用"。
+        rep.status["load_bearing"] = "fail"
     elif not load_bearing:
         # 2026-11-28（R4 的修法 + 两条路口径合一）：零承重断言 ⇒ `na`，不是
         # `pass` / `unknown`。这一格问"承重结论有没有背书"；一条承重断言都没有时，

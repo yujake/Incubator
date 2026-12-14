@@ -4334,9 +4334,9 @@ def sweep_tier_judgements(*, store: Any, root: str | Path,
 
 def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.closing"
               ) -> dict[str, Any]:
-    """收工前把两族义务与盘上的事实对一次账（只维护义务，不投任何回执）。
+    """收工前把各族义务与盘上的事实对一次账（只维护义务，不投任何回执）。
 
-    五件事，顺序固定：
+    七件事，顺序固定：
 
     ① 漏开的补开：逐条「有毛病」判定，板上没有对应 `v-resubmit@<命题>@<sha>` 的，
        先按当时那一项判决的板项认送审者，认不出再按"那一拍唯一一趟 V"的时间窗解析
@@ -4347,7 +4347,11 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
        （`reconcile_registrations`）；
     ④ 递交义务（D 侧）：先扫盘补开（`sweep_handoffs`），再按盘上的事实收口；
     ⑤ 档位义务：档位未判 / 依赖集在判档之后变了 ⇒ 开给判档实例
-       （`sweep_tier_judgements`，收件实例只从档位台账那一行读）。
+       （`sweep_tier_judgements`，收件实例只从档位台账那一行读）；
+    ⑥ 修复义务：V 判「有毛病」⇒ 开给能改的人（`sweep_fixes`）；
+    ⑦ 穷举报告的会审义务（2026-12-14，业主「穷举证明找不到签是缺陷」）：一份 E 写的
+       穷举报告没有盖住它的「成立」签 ⇒ 开一条派给 V 的会审义务
+       （`sweep_exhaustion_reviews`，键 `v-review@<实验号>@<报告 sha>`）。
 
     三态：台账 / 板项 / statements 读不出来 ⇒ `checked=False` + `reason`，
     不许折成"没有要补的"。补开是幂等的：同键只一条，重跑零写入。
@@ -4357,7 +4361,8 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                            "resubmit_reconcile": {}, "registration": {},
                            "registration_reconcile": {}, "d_handoff": {},
                            "d_handoff_settle": {}, "d_handoff_reading": {},
-                           "tier": {}, "problems": [], "reason": ""}
+                           "tier": {}, "fix": {}, "exhaustion_review": {},
+                           "problems": [], "reason": ""}
     if store is None:
         out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有漏开的义务」）"
         return out
@@ -4486,6 +4491,17 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
         out["fix"] = {"checked": False, "scanned": 0, "opened": [], "existing": [],
                       "closed": [], "cleared": [], "skipped": [], "problems": [],
                       "reason": f"扫盘没跑成（{type(exc).__name__}: {exc}）"}
+    # ⑦ 穷举报告的会审义务（第七件事，2026-12-14，业主裁定「穷举证明找不到签是缺陷」）：
+    #    一份 E 写的穷举报告没有 V 的签 ⇒ 那不是"读数"，是欠账。先按盘上的事实收口
+    #    （有成立签 / 实验作废），再给还欠着的补开一条派给 V 的会审义务
+    #    （键 `v-review@<实验号>@<报告 sha>`）。先收口再补开：清掉的不许被重开。
+    try:
+        out["exhaustion_review"] = sweep_exhaustion_reviews(store=store, root=root)
+    except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
+        out["exhaustion_review"] = {
+            "checked": False, "scanned": 0, "opened": [], "existing": [],
+            "cleared": [], "skipped": [], "problems": [],
+            "reason": f"扫盘没跑成（{type(exc).__name__}: {exc}）"}
     out["reason"] = (f"打回 {out['receipts']} 条；补开重送项 {len(out['opened'])} 条、"
                      f"认不出送审者 {len(out['left'])} 条；"
                      f"{str(out['resubmit_reconcile'].get('reason') or '')}；"
@@ -4494,7 +4510,8 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                      f"{str(out['d_handoff'].get('reason') or '')}；"
                      f"{str(out['d_handoff_settle'].get('reason') or '')}；"
                      f"{str(out['tier'].get('reason') or '')}；"
-                     f"{str(out['fix'].get('reason') or '')}")
+                     f"{str(out['fix'].get('reason') or '')}；"
+                     f"{str(out['exhaustion_review'].get('reason') or '')}")
     return out
 
 
@@ -5407,3 +5424,297 @@ def _known_defect_signs(root: str | Path) -> list[dict[str, Any]]:
         return [dict(one) for one in (VS.known_defects(root) or [])]
     except Exception:  # noqa: BLE001 —— 读不成 ⇒ 空表（调用方另有 `checked` 那一档）
         return []
+
+
+# ------------------------------------------------------------------ 穷举报告欠 V 一次会审（2026-12-14）
+
+
+#: 「这份 E 的穷举报告还欠 V 一次会审」这一族义务的键。
+#:
+#: 为什么另立一族（业主 2026-12-14：「穷举证明找不到签是缺陷」）：
+#: 改前这一形态只是收工读数里一条 warning（「只报不拦」，2026-10-27 裁定），
+#: 于是"V 没审过这一份"在系统里没有责任人、没有板项、也没有收口条件 ——
+#: 真机 my-research-4 上 62 条这样的行活了整整一程，没有一条进过任何人的待办。
+#: 现在它是一条真的义务：收件人 = V（这一签只能由 V 盖），收口条件 = 盘上出现
+#: 盖住这一份报告（对象 sha）的「成立」签，或这一条实验被明确作废。
+EXHAUSTION_REVIEW_PREFIX = "v-review@"
+
+#: 叫醒 V 的召唤行键（与义务键分开，理由同 `FIX_WAKE_PREFIX`）。
+EXHAUSTION_REVIEW_WAKE_PREFIX = "v-review-awake@"
+
+#: 这一族义务的收件角色：只有 V 能签（业主 2026-10-23 晚「签字仍然由 V 签」）。
+EXHAUSTION_REVIEW_ROLE = "V"
+
+
+def exhaustion_review_key(experiment_id: Any, report_sha: Any) -> str:
+    """幂等键：`v-review@<实验号>@<报告正文 sha>`（同一份报告只欠一次会审）。"""
+    return (f"{EXHAUSTION_REVIEW_PREFIX}{str(experiment_id or '').strip()}"
+            f"@{str(report_sha or '').strip().lower()}")
+
+
+def is_exhaustion_review_key(key: Any) -> bool:
+    """这一条键是不是"穷举报告欠会审"族（读侧只认这一处谓词）。"""
+    return str(key or "").startswith(EXHAUSTION_REVIEW_PREFIX)
+
+
+def exhaustion_review_parts(key: Any) -> tuple[str, str]:
+    """从键里取回 `(实验号, 报告 sha)`；认不出 ⇒ `("", "")`（不猜）。"""
+    raw = str(key or "")
+    if not raw.startswith(EXHAUSTION_REVIEW_PREFIX):
+        return "", ""
+    parts = raw[len(EXHAUSTION_REVIEW_PREFIX):].split("@")
+    return (parts[0] if parts else ""), (parts[1] if len(parts) > 1 else "")
+
+
+def _exhaustion_review_item_by_key(conductor: Any, key: str) -> dict[str, Any]:
+    """板上有没有这一条（精确键）。"""
+    if conductor is None:
+        return {}
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001 —— 读不成不是"没有义务"
+        return {}
+    for row in rows:
+        if str(row.get("input_key") or "") == str(key or ""):
+            return row
+    return {}
+
+
+def _exhaustion_review_body(*, experiment_id: str, report_path: str,
+                            report_sha: str) -> tuple[str, str]:
+    """这条义务的摘要与正文（正文要说清：审哪一份、怎么判、什么时候算清）。"""
+    summary = (f"穷举报告欠 V 一次会审：exp:{experiment_id} 的 "
+               f"`{report_path}`（正文 sha {report_sha[:12]}…）")
+    body = (
+        f"实验 exp:{experiment_id} 的穷举读数报告 `{report_path}` 还没有 V 的会审签名。\n"
+        f"被审的对象：`{report_path}`（字节 sha256 = {report_sha}）；"
+        "E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\n"
+        "怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / "
+        "剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\n"
+        "（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 "
+        f"`verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 "
+        f"{report_sha}）。\n"
+        "什么时候算清：盘上出现一行盖住这份报告（同一个 `object_sha256`）、"
+        "`verdict=成立`、且那一行签得住的台账行；或者这条实验被明确作废。\n"
+        "业主 2026-12-14：「穷举证明找不到签是缺陷」—— 这条义务不清，收工门那一格是 blocker。")
+    return summary, body
+
+
+def ensure_exhaustion_review(*, store: Any, root: str | Path,
+                             experiment_id: Any, at: str = "") -> dict[str, Any]:
+    """给"一份没签的穷举报告"开一条派给 V 的会审义务（幂等；已清 / 已作废的不开）。
+
+    返回 `{"checked","state","key","item_id","role","wake","reason","problems"}`，
+    `state ∈ {opened, existing, cleared, skipped, error}`。
+
+    三态纪律：
+    - 台账 / 实验行读不出来 ⇒ `skipped` + 理由（不拿"读不出来"当"还欠着"去开一条待办）；
+    - 已经有盖住这一份的「成立」签 ⇒ `cleared`（顺手把板上那条按证据收口）；
+    - 实验已作废 ⇒ `skipped`（不再是证据，也就不再欠会审）。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "", "key": "", "item_id": "",
+                           "role": EXHAUSTION_REVIEW_ROLE, "wake": {}, "reason": "",
+                           "problems": [], "report_path": "", "report_sha256": ""}
+    from . import numericproof as _NP
+
+    if store is None:
+        out.update(state="skipped", reason="这一趟没有 store ⇒ 开不了义务（不拿意图当欠账）")
+        return out
+    root_text = _root_of(store, root)
+    eid = str(experiment_id or "").strip()
+    if not eid:
+        out.update(state="skipped", reason="没给实验号 ⇒ 做不出幂等键（不猜）")
+        return out
+    try:
+        rows = [dict(r) for r in store.rows("experiments")]
+    except Exception as exc:  # noqa: BLE001
+        out.update(state="skipped",
+                   reason=f"`experiments` 读不出来（{type(exc).__name__}: {exc}）⇒ 判不了这一条")
+        return out
+    row = next((r for r in rows if str(r.get("experiment_id") or "") == eid), None)
+    if row is None:
+        out.update(state="skipped", reason=f"台账里没有 exp:{eid} 这一行（不猜一份报告）")
+        return out
+    if str(row.get("voided_by") or "") or str(row.get("status") or "") == "voided":
+        out.update(state="skipped",
+                   reason=f"exp:{eid} 已作废 ⇒ 不再是证据，也就不再欠任何人一次会审")
+        return out
+    got = _NP.exhaustion_backing(row, root=root_text, statements=store.rows("statements"))
+    out["report_path"] = str(got.get("report_path") or "")
+    out["report_sha256"] = str(got.get("report_sha256") or "")
+    state = str(got.get("state") or "")
+    key = exhaustion_review_key(eid, out["report_sha256"])
+    out["key"] = key
+    out["checked"] = bool(got.get("checked"))
+    conductor = _conductor(store)
+    if state == _NP.EXHAUSTION_BACKING_SIGNED:
+        item = _exhaustion_review_item_by_key(conductor, key)
+        if item and conductor is not None:
+            _state, why = conductor.close_item_by_evidence(
+                str(item.get("task_id") or ""), close="completed",
+                why=f"义务已清：{got.get('ledger') or '盘上已有盖住这一份的成立签'}")
+            if why:
+                out["problems"].append(why)
+        out.update(state="cleared", item_id=str((item or {}).get("task_id") or ""),
+                   reason=(f"盘上已有盖住这一份的「成立」签（{got.get('ledger') or '台账'}）"
+                           "⇒ 不欠会审"))
+        return out
+    if not got.get("checked"):
+        out.update(state="skipped",
+                   reason=(f"V 的台账读不出来（{got.get('why') or '没有读数'}）⇒ "
+                           "判不了这一份清没清，不拿「读不出来」当「还欠着」"))
+        out["problems"].append(str(got.get("why") or "台账读不出来"))
+        return out
+    if not out["report_path"] or not out["report_sha256"]:
+        out.update(state="skipped",
+                   reason=("这一行没有落盘的 ②③ 读数（没有可签的对象）⇒ 先让 E 把报告落了，"
+                           "会审义务才有对象"))
+        return out
+    item = _exhaustion_review_item_by_key(conductor, key)
+    if item:
+        out.update(state="existing", item_id=str(item.get("task_id") or ""),
+                   reason=(f"同键的板项已在板上（{item.get('task_id')}，"
+                           f"item_state={item.get('item_state')}）⇒ 不重开"))
+        return out
+    if conductor is None:
+        out.update(state="skipped", reason="这一趟没有 conductor ⇒ 板项开不了（不拿意图当交付）")
+        return out
+    summary, body = _exhaustion_review_body(
+        experiment_id=eid, report_path=out["report_path"],
+        report_sha=out["report_sha256"])
+    parent = ""
+    for one in _role_rows(store, EXHAUSTION_REVIEW_ROLE)[0]:
+        if _task_running(store, str(one.get("task_id") or "")):
+            parent = str(one.get("task_id") or "")
+            break
+    item_depth = max(1, int(_task_row(store, parent).get("depth") or 1)) + 1 if parent else 1
+    try:
+        item_id = conductor.open_item(
+            kind="notice", role=EXHAUSTION_REVIEW_ROLE, expects="work", action="notice",
+            summary=summary, called_by="V", parent_task_id=(parent or None),
+            depth=item_depth, input_key=key)
+        conductor.set_item_detail(item_id, body)
+    except Exception as exc:  # noqa: BLE001 —— 一条开不成不许带走这一格
+        out.update(state="error", reason=f"板项没开成（{type(exc).__name__}: {exc}）")
+        out["problems"].append(out["reason"])
+        return out
+    out.update(state="opened", item_id=item_id)
+    out["wake"] = _wake_for_role(
+        store=store, conductor=conductor, role=EXHAUSTION_REVIEW_ROLE,
+        key=(f"{EXHAUSTION_REVIEW_WAKE_PREFIX}{eid}@{out['report_sha256']}"),
+        text=body, item_id=item_id, at=str(at or ""))
+    out["reason"] = (f"新开会审义务 {item_id}（要 V 审 `{out['report_path']}`；叫醒："
+                     f"{out['wake'].get('state') or '没有读数'}）")
+    return out
+
+
+def settle_exhaustion_reviews(*, store: Any, root: str | Path = "") -> dict[str, Any]:
+    """把板上还开着的会审义务按盘上的事实收口（有签 / 已作废）。
+
+    收口条件只有两个可复算的证据：同一份报告有了「成立」签，或这条实验被明确作废。
+    其余一律留着，并逐条点名为什么还开着（"还说不出为什么"不许当成"已经清了"）。
+    """
+    out: dict[str, Any] = {"checked": False, "closed": [], "left": [], "problems": [],
+                           "reason": ""}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有会审义务」）"
+        return out
+    from . import numericproof as _NP
+
+    root_text = _root_of(store, root)
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "这一趟没有 conductor ⇒ 板项读不出来（不是「没有会审义务」）"
+        return out
+    try:
+        board = [dict(r) for r in conductor._board_rows()]
+        rows = [dict(r) for r in store.rows("experiments")]
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        return out
+    out["checked"] = True
+    by_id = {str(r.get("experiment_id") or ""): r for r in rows}
+    for item in board:
+        key = str(item.get("input_key") or "")
+        if not is_exhaustion_review_key(key):
+            continue
+        if str(item.get("item_state") or "") == "done":
+            continue
+        eid, sha = exhaustion_review_parts(key)
+        row = by_id.get(eid)
+        if row is None:
+            out["left"].append({"key": key, "why": f"台账里没有 exp:{eid}（义务留着，不猜）"})
+            continue
+        if str(row.get("voided_by") or "") or str(row.get("status") or "") == "voided":
+            _s, why = conductor.close_item_by_evidence(
+                str(item.get("task_id") or ""), close="expired",
+                why=f"实验 exp:{eid} 已作废 ⇒ 这份报告不再是证据，会审义务随之结束")
+            out["closed"].append({"key": key, "task_id": item.get("task_id"),
+                                  "why": why or "已作废"})
+            continue
+        got = _NP.exhaustion_backing(row, root=root_text, statements=store.rows("statements"))
+        if str(got.get("state") or "") == _NP.EXHAUSTION_BACKING_SIGNED \
+                and str(got.get("report_sha256") or "").lower() == sha.lower():
+            _s, why = conductor.close_item_by_evidence(
+                str(item.get("task_id") or ""), close="completed",
+                why=f"义务已清：{got.get('ledger') or '盘上已有盖住这一份的成立签'}")
+            out["closed"].append({"key": key, "task_id": item.get("task_id"),
+                                  "why": why or "已签"})
+            continue
+        out["left"].append({"key": key,
+                            "why": (str(got.get("why") or "")
+                                    or "还没有盖住这一份的「成立」签")})
+    return out
+
+
+def sweep_exhaustion_reviews(*, store: Any, root: str | Path = "",
+                             limit: int = 200) -> dict[str, Any]:
+    """扫盘：给还没签的活穷举报告补开会审义务（幂等；先收口再补开）。
+
+    只看 :func:`numericproof.is_exhaustion_proof` 且没作废的行；每一条问一次
+    :func:`numericproof.exhaustion_backing`（唯一判据）。`limit` 只挡住一次开太多条
+    （超出的记在 `skipped` 里，下一次对账再开），不是业务上限。
+    """
+    out: dict[str, Any] = {"checked": False, "scanned": 0, "opened": [], "existing": [],
+                           "cleared": [], "skipped": [], "problems": [], "reason": ""}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有缺签的报告」）"
+        return out
+    try:
+        from . import numericproof as _NP
+
+        rows = [dict(r) for r in store.rows("experiments")]
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"`experiments` 读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        return out
+    out["checked"] = True
+    try:
+        out["settle"] = settle_exhaustion_reviews(store=store, root=root)
+        out["problems"].extend(str(x) for x in (out["settle"].get("problems") or []))
+    except Exception as exc:  # noqa: BLE001 —— 收口没跑成不许带走补开
+        out["settle"] = {"checked": False, "reason": f"{type(exc).__name__}: {exc}"}
+    for row in rows:
+        if not _NP.is_exhaustion_proof(row):
+            continue
+        out["scanned"] += 1
+        eid = str(row.get("experiment_id") or "")
+        if str(row.get("voided_by") or "") or str(row.get("status") or "") == "voided":
+            out["skipped"].append({"experiment_id": eid, "why": "已作废"})
+            continue
+        got = ensure_exhaustion_review(store=store, root=root, experiment_id=eid)
+        state = str(got.get("state") or "")
+        entry = {"experiment_id": eid, "key": got.get("key"),
+                 "item_id": got.get("item_id"), "why": got.get("reason")}
+        if state == "opened":
+            out["opened"].append(entry)
+        elif state == "existing":
+            out["existing"].append(entry)
+        elif state == "cleared":
+            out["cleared"].append(entry)
+        else:
+            out["skipped"].append(entry)
+        out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        if len(out["opened"]) >= max(1, int(limit)):
+            out["limit_reached"] = True
+            break
+    return out

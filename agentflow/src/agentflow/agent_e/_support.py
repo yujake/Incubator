@@ -721,18 +721,18 @@ def _result_reason(row: S.Experiment) -> str:
         return f"脚本 exit_code={row.exit_code} ⇒ 未正常跑完，记 inconclusive（崩溃不得当成支持）"
     if row.evidence_kind == "proof":
         # 2026-10-23 起 proof 有两个入口：形式化（检查器说的）与穷举（V 签、②③ 由 E 写）。
-        # 这一句要说出是哪一个 —— 两档的凭据形态不同，读的人据此去查不同的地方。
         from .. import numericproof as _NP
 
-        # 这一行的扁平视图只造一次：`is_signed_exhaustion` 与 `signature_of`
-        # 读的是同一份（`row.to_dict()` 是纯转换，中间没有对 row 的写）。
+        # 扁平视图只造一次：`is_exhaustion_proof` 与 `signature_of` 读的是同一份。
         as_dict = row.to_dict()
-        if _NP.is_signed_exhaustion(as_dict):
+        if _NP.is_exhaustion_proof(as_dict):
             sig = _NP.signature_of(as_dict)
             return (
                 f"{row.method} 实验穷尽了整个论域 ⇒ 等级 `theorem`"
-                f"（历史列 evidence_kind={row.evidence_kind}；签名者 E，理由 {sig.get('proof_reason')}，"
-                f"证明栏写程序 {sig.get('script_path')}；覆盖说明已入台账）")
+                f"（历史列 evidence_kind={row.evidence_kind}；②③ 的作者 E，理由 {sig.get('proof_reason')}，"
+                f"证明栏写程序 {sig.get('script_path')}；覆盖说明已入台账；"
+                f"签名岗位 {sig.get('signer_required') or _NP.PROOF_SIGNER} 的签由 V 会审后落，"
+                f"现在处于 {sig.get('review_state') or '未标'}）")
         return (
             f"{row.method} 实验支持该命题 ⇒ 等级 `theorem`"
             f"（历史列 evidence_kind={row.evidence_kind}；有形式化检查器输出）"

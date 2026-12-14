@@ -151,8 +151,8 @@ def _exhaustion_proof_channel(row: Mapping[str, Any], *,
 
     ## 判据只有一处（不另立第二套穷举口径）
     这一格只问 `numericproof.find_signed_exhaustion_for_column` —— 它内部读
-    `is_signed_exhaustion`（方法属于计算类、`evidence_kind="proof"`、签名主体 V、
-    ②③ 作者含 E、`proof_reason="exhaustion"`），正是 `verify` 审计
+    `is_exhaustion_proof`（方法属于计算类、`evidence_kind="proof"`、②③ 作者含 E、
+    `proof_reason="exhaustion"`，不读签名者），正是 `verify` 审计
     （`proof_stmt_without_formal_backing` 的第二条合法背书）与 B 的入库闸用的那一个函数。
     于是"回填给的档"与"审计认的背书"结构上是同一件事，不会分家。
 

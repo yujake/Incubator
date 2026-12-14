@@ -2278,29 +2278,53 @@ class Experiment:
                     f"{_NP.SUPPORTED_ONLY_KIND}（{_NP.SUPPORTED_ONLY_LABEL}）；"
                     "要主张已证明也可以走 method='formal' 并给出 verifier_output。"
                 )
-            # ---- 硬约束 1b：穷举那一档的签名主体必须是 V、②③ 的作者必须含 E
-            #      （签字仍然由 V 签；E 是 ②③ 的原作者，但签名主体是 V）。
+            # ---- 硬约束 1b：穷举那一档必须是"E 写的穷举证明行"（结构判据）
+            #      （业主 2026-12-14：「穷举证明找不到签是缺陷」）。
             #
-            # 判据本体 `numericproof.is_signed_exhaustion`：signed_by=V、proof_authors 含 E、
-            # 证明理由在受控词表里。缺它 ⇒ 这一行是"手写的 proof"，没有任何人签过 ——
-            # 而"谁签的、②③ 是谁写的"正是这一档与"数值实验支持"之间唯一可核的分界。
+            # 判据本体 `numericproof.is_exhaustion_proof`：方法属于计算类、
+            # `evidence_kind="proof"`、`proof_authors` 含 E、证明理由在受控词表里。
+            # 缺它 ⇒ 这一行是"手写的 proof"，没有任何人写过 ②③ —— 而"②③ 是谁写的、
+            # 该由谁签"正是这一档与"数值实验支持"之间唯一可核的分界。
             #
-            # 第三方签字那一半（V 的会审签名真落在 `verifications/<号>.jsonl` 里）不在这里判：
-            # `validate` 是纯的（手上没有工作区根），而这条实验行是在 V 审之前写的
-            # （E 跑完实验就要落行，V 审的是随后登记成命题的那份证明栏）⇒ 在这一层要那
-            # 一签会让正控永远过不去。它落在 B 的入库闸 `numericproof.filing_problems`
-            # （那一步手上既有根、又正是"命题要以 proof 进库"的那一刻）。
-            if not _NP.is_signed_exhaustion({"method": self.method,
-                                             "evidence_kind": self.evidence_kind,
-                                             "observations": self.observations}):
+            # ## 为什么这里不再要求 `signed_by="V"`（2026-12-14）
+            #
+            # 改前这一格读 `numericproof.is_signed_exhaustion`，而它读的 `signed_by="V"`
+            # 是 E 的 `sign_experiment` 自己写上去的（写侧没有 root/store ⇒ 结构上不可能
+            # 校验 V）⇒ 这一格实际在要求"E 必须在行上写下 V 已签"，正是业主裁定的那个缺陷
+            # （真机 my-research-4：67 条穷举行里 62 条写着 V 已签、盘上拿不出签）。
+            # 现在写侧只写 `signer_required="V"` + `review_state="pending_review"`；
+            # 真正的第三方签字不在这里判：`validate` 是纯的（手上没有工作区根），
+            # 它落在 B 的入库闸 `numericproof.filing_problems` 与收工门
+            # `numericproof.exhaustion_backing`（那两步手上既有根、又正是"要背书"的那一刻）。
+            if not _NP.is_exhaustion_proof({"method": self.method,
+                                            "evidence_kind": self.evidence_kind,
+                                            "observations": self.observations}):
                 raise ValueError(
-                    "计算类的 proof 行必须带签名：`observations"
-                    f"[{_NP.SIGNATURE_KEY!r}]` 里要有 `signed_by={_NP.PROOF_SIGNER!r}`、"
+                    "计算类的 proof 行必须带签名格：`observations"
+                    f"[{_NP.SIGNATURE_KEY!r}]` 里要有 "
+                    f"`{_NP.SIGNER_REQUIRED_KEY}={_NP.PROOF_SIGNER!r}`、"
                     f"`{_NP.PROOF_AUTHORS_KEY}` 含 `{_NP.NUMERIC_AUTHOR!r}`、"
                     f"`proof_reason={_NP.PROOF_REASON_EXHAUSTION!r}`。"
-                    "没有签名者的'已证明'与 cross_check 在证据上是同一件事；"
-                    "签名只由 E 的 run_experiment 在判定穷尽之后写"
-                    "（`numericproof.sign_experiment`）"
+                    "没有作者与签名岗位的'已证明'与 cross_check 在证据上是同一件事；"
+                    "签名格只由 E 的 run_experiment 在判定穷尽之后写"
+                    "（`numericproof.sign_experiment`），它写的是'该由 V 签、现在待审'，"
+                    "不是'V 已签'"
+                )
+            # ---- 硬约束 1b-2：`signed_by` 只有两个合法值 —— 空串（待审）与 V（真签）
+            #      （判据 ⑦ 的 schema 版；业主 2026-10-23 晚「签字仍然由 V 签（不是 E）」）。
+            #
+            # 空串是 2026-12-14 之后写侧的缺省态（E 不许写"V 已签"）；V 那一档只能由
+            # V 的真签 / 修复脚本按盘上真签写。`signed_by="E"` 是改口径之前的那一版，
+            # 一律拒 —— 这一条是判据 ⑦ 在磁盘格式这一层的负控。
+            _sig_cell = self.observations.get(_NP.SIGNATURE_KEY)
+            _sig_cell = dict(_sig_cell) if isinstance(_sig_cell, dict) else {}
+            _signer = str(_sig_cell.get("signed_by") or "")
+            if _signer not in ("", _NP.PROOF_SIGNER):
+                raise ValueError(
+                    f"计算类 proof 行的 `{_NP.SIGNATURE_KEY}.signed_by` 只能是空串"
+                    f"（待审）或 {_NP.PROOF_SIGNER!r}（V 的真签），读到 {_signer!r}。"
+                    f"E 是 ②③ 的作者（{_NP.PROOF_AUTHORS_KEY}），不是签名主体；"
+                    f"该由谁签写在 `{_NP.SIGNER_REQUIRED_KEY}` 这一格"
                 )
             # ---- 硬约束 1c：②③ 必须已经落成盘上一份可核的读数（E 写的报告要能落下来）。
             #

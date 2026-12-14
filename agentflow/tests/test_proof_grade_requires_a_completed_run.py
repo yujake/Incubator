@@ -88,12 +88,19 @@ def _sig_of(signed: dict) -> dict:
 # ------------------------------------------------------------------ ① 正控：跑完 + supports
 
 def test_1_a_completed_exhaustive_run_can_be_proof() -> None:
-    """① 穷举 exit=0 且 supports ⇒ 可升 proof（签名主体 V、理由 exhaustion、证明栏非空）。"""
+    """① 穷举 exit=0 且 supports ⇒ 可升 proof（签名岗位 V、理由 exhaustion、证明栏非空）。
+
+    2026-12-14：写侧不再写 `signed_by="V"`（业主裁定「穷举证明找不到签是缺陷」）；
+    "该由 V 签"写在 `signer_required`，`signed_by` 留给 V 的真签。这一条测的是
+    "这一行够不够升 proof"，不是"V 签没签"（后者只有 `exhaustion_backing` 回答）。
+    """
     signed = _sign(exit_code=0, result="supports")
     assert signed["evidence_kind"] == "proof", signed
     sig = _sig_of(signed)
     assert sig["proof_reason"] == NP.PROOF_REASON_EXHAUSTION, sig
-    assert sig["signed_by"] == NP.PROOF_SIGNER == "V", sig
+    assert sig["signed_by"] == "", sig
+    assert sig[NP.SIGNER_REQUIRED_KEY] == NP.PROOF_SIGNER == "V", sig
+    assert sig[NP.REVIEW_STATE_KEY] == NP.REVIEW_PENDING, sig
     assert sig["problems"] == [], sig["problems"]
     assert NP.parse_proof_column(sig["proof_text"],
                                  code_path="code/enum.py")["script"] == "code/enum.py"

@@ -161,9 +161,9 @@ def test_1_the_two_blocks_really_land_on_disk_with_a_stable_relative_path(
     assert facts["path"] == rel and facts["ok"] is True, facts
     assert facts["bytes"] == out["report_bytes"] and facts["sha256"] == out["report_sha256"]
     assert ER.landing_problems(row) == [], ER.landing_problems(row)
-    # 落盘之后这条证据才够 proof（V 签、E 写 ②③）
+    # 落盘之后这条证据才够 proof（E 写 ②③、签名岗位 V、现在待审）
     assert out["evidence_kind"] == "proof", out
-    assert out["signed_by"] == NP.PROOF_SIGNER == "V", out
+    assert out["signed_by"] == "", out
     assert out["proof_authors"] == [NP.NUMERIC_AUTHOR] == ["E"], out
 
 

@@ -26,8 +26,8 @@
 
 - 证明栏是程序：`numericproof.is_script_path` 判"这是不是一段脚本的相对路径"，
   与「入定理证明库时证明栏写程序地址（相对仓库）」是同一份口径；
-- 那块读数是不是"确实穷举"：不另立口径，直接用 `numericproof.is_signed_exhaustion`
-  （方法属于计算类、`evidence_kind="proof"`、签名者 E、证明理由 exhaustion）与
+- 那块读数是不是"确实穷举"：不另立口径，直接用 `numericproof.is_exhaustion_proof`
+  （方法属于计算类、`evidence_kind="proof"`、②③ 作者含 E、证明理由 exhaustion）与
   `numericproof.exhaustion_problems`（搜索空间 + 布尔 exhaustive + 覆盖说明）。
   于是"不完全的数值实验"在数据面上根本拿不到 proof，也就在对应表这一格上过不去；
 - 三块的"齐"：`blocks_missing` 只认字面记号（两个论证的标题、运行环境、署名 `作者：E`、

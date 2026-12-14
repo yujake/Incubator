@@ -2709,7 +2709,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: `strong_conjecture`，不许因为它和一份 V 签证明并在一行就把等级读成定理。
         #: 集合里只要有一份是签下的穷举，整位仍按证书读（业主：取已有证据里最高那档）。
         merged["certificate"] = bool(old_map.get("certificate")) or bool(
-            _NP.is_signed_exhaustion(green.get("experiment_row") or {}))
+            _NP.is_exhaustion_proof(green.get("experiment_row") or {}))
         return merged
 
     def _numeric_evidence_payload(self, green: Mapping) -> dict:

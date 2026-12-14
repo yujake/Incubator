@@ -6423,7 +6423,7 @@ def _numeric_problems(row: Row, ledger_row: Mapping[str, Any] | None,
         add(NT.NUMERIC_EVIDENCE_MISSING,
             f"表里 label={label!r} 的 `{NT.EVIDENCE_FIELD}` = {want!r} 在台账里没有这一行实验")
         return out
-    if not NP.is_signed_exhaustion(found):
+    if not NP.is_exhaustion_proof(found):
         reasons = NP.exhaustion_problems(
             method=found.get("method"),
             observations=found.get("observations"),
@@ -6432,7 +6432,7 @@ def _numeric_problems(row: Row, ledger_row: Mapping[str, Any] | None,
             code_path=found.get("code_path"),
             result=found.get("result"))
         add(NT.PROOF_PROGRAM_UNBACKED,
-            f"表里 label={label!r} 的读数 {want} 不是 E 签的穷举证明"
+            f"表里 label={label!r} 的读数 {want} 不是 E 写的穷举证明"
             f"（method={found.get('method')!r}，evidence_kind={found.get('evidence_kind')!r}，"
             f"签名的证明理由={NP.signature_of(found).get('proof_reason')!r}）："
             f"{'；'.join(reasons) if reasons else '签名或证明理由不齐'}"

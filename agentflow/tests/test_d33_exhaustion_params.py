@@ -267,10 +267,11 @@ def test_6_the_r34b_shape_reads_back_as_proof(tmp_path: pathlib.Path) -> None:
     assert row["method"] == "exhaustive_search", row
     assert row["evidence_kind"] == "proof", (row["evidence_kind"], row.get("notes"))
     signature = NP.signature_of(row)
-    assert signature.get("signed_by") == NP.PROOF_SIGNER == "V", signature
+    assert signature.get("signed_by") == "", signature
+    assert signature.get(NP.SIGNER_REQUIRED_KEY) == NP.PROOF_SIGNER == "V", signature
     assert signature.get("proof_authors") == [NP.NUMERIC_AUTHOR] == ["E"], signature
     assert signature.get("proof_reason") == NP.PROOF_REASON_EXHAUSTION, signature
-    assert NP.is_signed_exhaustion(row) is True
+    assert NP.is_exhaustion_proof(row) is True
     # 报告读数：字节数、sha256 与盘上那份逐字对得上，三块都有字
     facts = ER.report_facts(row)
     assert facts["ok"] is True, facts

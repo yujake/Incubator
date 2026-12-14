@@ -434,12 +434,15 @@ def test_criterion1_an_exhaustive_run_is_proof_signed_by_v_with_an_exhaustion_co
     assert len(rows) == 1
     row = rows[0]
     sig = NP.signature_of(row)
-    # ⑦ 的读数形状（业主 2026-10-23 晚）：签字由 V，③ 的作者是 E，不许 signed_by=E
-    assert sig["signed_by"] == NP.PROOF_SIGNER == "V", sig
+    # ⑦ 的读数形状（业主 2026-10-23 晚 + 2026-12-14）：签名格写"该由 V 签、现在待审"，
+    # ③ 的作者是 E；E 不许在行上写"V 已签"（`signed_by` 只有 V 的真签能写）。
+    assert sig["signed_by"] == "", sig
+    assert sig[NP.SIGNER_REQUIRED_KEY] == NP.PROOF_SIGNER == "V", sig
+    assert sig[NP.REVIEW_STATE_KEY] == NP.REVIEW_PENDING, sig
     assert sig[NP.PROOF_AUTHORS_KEY] == ["E"], sig
     assert np_author_not_signer(sig), sig
     assert sig["proof_reason"] == NP.PROOF_REASON_EXHAUSTION, sig
-    assert NP.is_signed_exhaustion(row), row
+    assert NP.is_exhaustion_proof(row), row
     # 证明栏：只有 ③；程序路径在实验行、程序设计在 observations 里
     column = NP.proof_column(row)
     parts = NP.parse_proof_column(column, code_path=row["code_path"])
@@ -514,8 +517,14 @@ def test_criterion1c_the_third_clean_sign_backfills_proof_not_proof_review(
 
 
 def np_author_not_signer(sig: dict) -> bool:
-    """反真空：签名主体与 ②③ 的作者是两个人（业主 2026-10-23 晚：不许 signed_by=E）。"""
-    return str(sig.get("signed_by")) == "V" and "E" in [str(a) for a in sig.get("proof_authors") or []]
+    """反真空：签名主体与 ②③ 的作者是两个人（业主 2026-10-23 晚：不许 signed_by=E）。
+
+    2026-12-14：签名主体的合法值只有"空串（待审）"与 `V`（真签）—— 写侧不再写 `V`。
+    这一条仍要挡住"作者自己签自己"：读到的签名主体绝不能是 E。
+    """
+    signer = str(sig.get("signed_by"))
+    return (signer in ("", "V")
+            and "E" in [str(a) for a in sig.get("proof_authors") or []])
 
 
 def test_criterion1b_the_verdict_helper_names_the_signature_parts() -> None:
@@ -745,10 +754,11 @@ def test_criterion6_only_an_exhaustion_argument_without_a_code_path_is_not_enoug
 # ------------------------------------------------------------------ ⑦ 作者必须是 E
 
 def test_criterion7_the_signature_is_v_and_the_authors_are_e(tmp_path: pathlib.Path) -> None:
-    """⑦ 签名主体是 V、②③ 的作者是 E；B 自称作者 / 改写 / signed_by=E ⇒ 受控拒绝。
+    """⑦ 签名格说"该由 V 签"、②③ 的作者是 E；B 自称作者 / 改写 / signed_by=E ⇒ 受控拒绝。
 
     业主 2026-10-23 晚的更正逐字：「签字仍然由 V 签（不是 E）。E 是 ②③ 的原作者，
-    但签名主体是 V。读数形状：signed_by = "V"；proof_authors 里含 "E"；不许出现 signed_by=E。」
+    但签名主体是 V。」2026-12-14 业主又裁定「穷举证明找不到签是缺陷」：于是"该由 V 签"
+    写在 `signer_required`，`signed_by` 只留给 V 的真签（写侧落空串 + `pending_review`）。
     """
     store = _store(tmp_path)
     _run_exhaustive(store)
@@ -758,8 +768,10 @@ def test_criterion7_the_signature_is_v_and_the_authors_are_e(tmp_path: pathlib.P
     parts = NP.parse_proof_column(column, code_path=row.get("code_path"))
     assert parts["problems"] == []
     sig = NP.signature_of(row)
-    # ⑦-c 读数形状（业主点名的两个字段）
-    assert sig["signed_by"] == "V" and sig[NP.PROOF_AUTHORS_KEY] == ["E"], sig
+    # ⑦-c 读数形状（业主点名的两个字段 + 2026-12-14 的新格）
+    assert sig["signed_by"] == "", sig
+    assert sig[NP.SIGNER_REQUIRED_KEY] == "V", sig
+    assert sig[NP.PROOF_AUTHORS_KEY] == ["E"], sig
 
     # ⑦-a：B 把 ③ 改写成自己的话 ⇒ 拒（认法是实验号 / code_path，不是文本）
     rewritten = NP.compose_proof_column(enumeration="我自己想的搜法（E 那份我没看）")
@@ -773,7 +785,7 @@ def test_criterion7_the_signature_is_v_and_the_authors_are_e(tmp_path: pathlib.P
     forged_sig = {**sig, NP.PROOF_AUTHORS_KEY: ["B"]}
     forged = dict(row)
     forged["observations"] = {**row["observations"], NP.SIGNATURE_KEY: forged_sig}
-    assert not NP.is_signed_exhaustion(forged), "作者不是 E 的行被当成了这份证明"
+    assert not NP.is_exhaustion_proof(forged), "作者不是 E 的行被当成了这份证明"
     with pytest.raises(ValueError):
         S.Experiment(**{k: v for k, v in forged.items()
                         if k in S.Experiment.__dataclass_fields__}).validate()

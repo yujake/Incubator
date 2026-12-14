@@ -141,6 +141,30 @@ SIGNATURE_KEY = "e_signature"
 #: 签名里"这两块是谁写的"那一格（②③ 的作者必须是 E）。
 PROOF_AUTHORS_KEY = "proof_authors"
 
+#: 签名里"这一签应当由谁签"这一格（2026-12-14，业主裁定「穷举证明找不到签是缺陷」）。
+#:
+#: 为什么另起一格而不是继续写 `signed_by="V"`：`signed_by` 的字面意思是"谁签了"，
+#: 而 E 的 `run_experiment` 那一刻没有任何人签过 —— 它把"该由谁签"写进"谁签了"这一格，
+#: 于是行上出现了 E 自己造的第三方背书（真机 my-research-4：67 条穷举行里 62 条
+#: 拿不出签，而 62 条都写着 `signed_by="V"`）。写侧从此只写"该由 V 签、现在待审"。
+SIGNER_REQUIRED_KEY = "signer_required"
+
+#: 签名里"这一份报告现在处于哪一态"这一格（与 `numericproof.exhaustion_backing` 的结局同名）。
+#:
+#: 它是读数，不是授权：真正决定有没有背书的是 `exhaustion_backing` 读 V 的台账。
+#: 写侧只写 :data:`REVIEW_PENDING`；其余四档由修复脚本按盘上的真签判定后写。
+REVIEW_STATE_KEY = "review_state"
+#: 待审：E 写完了 ②③，V 还没审过这一份（写侧的缺省态）。
+REVIEW_PENDING = "pending_review"
+#: V 的台账里有一行盖住这一份、判「成立」且那一行签得住。
+REVIEW_SIGNED = "signed"
+#: V 审过这一份、判了不成立（`defect_step` 在 V 那一行上）。
+REVIEW_DEFECTIVE = "defective"
+#: V 审过，但签的是这一份的旧版（对象 sha 对不上）。
+REVIEW_STALE = "stale"
+#: 这一条实验已作废（`voided_by` 非空）：它不再是证据，也就不再欠任何人一次会审。
+REVIEW_RETIRED = "retired"
+
 #: 证明栏的那一段：穷举式的 proof_test 应该是填穷举论证，
 #: 实验栏填相对路径 ⇒ 证明栏只剩 ③。
 #:
@@ -772,7 +796,15 @@ def sign_experiment(*, method: Any,
             kind = str(facts.get("evidence_kind") or SUPPORTED_ONLY_KIND)
             composed = ""
     signature = {
-        "signed_by": verdict["signed_by"],
+        #: 2026-12-14（业主裁定「穷举证明找不到签是缺陷」）：写侧不许写"V 已签"。
+        #:
+        #: 改前这里是 `verdict["signed_by"]`（恒 `"V"`），而 `sign_experiment` 手上没有
+        #: `root` / `store` ⇒ 结构上不可能校验 V —— 于是"该由谁签"被写进了"谁签了"那一格。
+        #: 现在 `signed_by` 只由 V 的真签（或修复脚本按真签）写；写侧落的是
+        #: `signer_required="V"` + `review_state="pending_review"`。
+        "signed_by": "",
+        SIGNER_REQUIRED_KEY: verdict["signed_by"],
+        REVIEW_STATE_KEY: (REVIEW_PENDING if kind == "proof" else ""),
         PROOF_AUTHORS_KEY: list(verdict["proof_authors"]),
         "method": str(method),
         "evidence_kind": ("proof" if kind == "proof" else SUPPORTED_ONLY_KIND),
@@ -801,14 +833,20 @@ def signature_of(experiment: Mapping[str, Any] | None) -> dict[str, Any]:
     return _as_mapping(obs.get(SIGNATURE_KEY))
 
 
-def is_signed_exhaustion(experiment: Mapping[str, Any] | None) -> bool:
-    """这一行实验是不是"V 签下、E 写 ②③ 的那份穷举证明"。
+def is_exhaustion_proof(experiment: Mapping[str, Any] | None) -> bool:
+    """这一行实验是不是"E 写的穷举证明行"（结构判据，不读签名者）。
 
-    四条同时成立（业主 2026-10-23 晚：`signed_by="V"`、`proof_authors` 含 `"E"`）：
-    方法属于计算类、`evidence_kind="proof"`、签名主体是 V、②③ 的作者里有 E、
-    证明理由在受控词表里且是 exhaustion。
-    缺一条都不算 —— 宁可读成"没有这份证据"，也不许把一条只是"数值支持"的行读成证明。
-    `signed_by="E"` 的行在这里是 False（那是改口径之前的那一版，判据 ⑦ 明确拒它）。
+    三条同时成立：方法属于计算类、`evidence_kind="proof"`、②③ 的作者里有 E、
+    且证明理由在受控词表里且是 exhaustion。
+
+    ## 为什么把它从 `is_signed_exhaustion` 里拆出来（2026-12-14）
+
+    改前只有一个判据，它把"这是 E 的穷举行"与"V 签过"混在同一句里 —— 而"V 签过"那一
+    半读的是 E 自己写的 `signed_by="V"`。于是选择子（谁进射程）与判据（谁真有签）成了
+    同一个东西：写侧一改，"哪些行算穷举证明"也跟着变。
+
+    现在分工明确：本函数只回答"这一行是不是 E 交的穷举证明"（读侧的范围），
+    "V 到底签没签"一律问 :func:`exhaustion_backing`（读 V 的台账）。
     """
     row = _as_mapping(experiment)
     if not is_calculation(row.get("method")):
@@ -816,12 +854,34 @@ def is_signed_exhaustion(experiment: Mapping[str, Any] | None) -> bool:
     if str(row.get("evidence_kind") or "") != "proof":
         return False
     sig = signature_of(row)
-    if str(sig.get("signed_by") or "") != PROOF_SIGNER:
-        return False
     authors = sig.get(PROOF_AUTHORS_KEY)
     if not isinstance(authors, (list, tuple)) or NUMERIC_AUTHOR not in [str(a) for a in authors]:
         return False
     return str(sig.get("proof_reason") or "") in PROOF_REASONS
+
+
+def is_signed_exhaustion(experiment: Mapping[str, Any] | None) -> bool:
+    """这一行自称"V 已签下这份穷举证明"（`signed_by="V"` 是 E 写的自述）。
+
+    2026-12-14（业主裁定「穷举证明找不到签是缺陷」）之后，本函数不再是"这一条给不给
+    背书"的判据 —— 真签只有一份读口 :func:`exhaustion_backing`（读 V 的台账）。
+    它留下的唯一用途是缺陷信号：写侧已经不再写 `signed_by="V"`，所以今天还读到
+    `True` 的行只有两种可能：
+
+    - 存量行（旧版 `sign_experiment` 写的、或从别的盘继承来的）—— 由
+      `scripts/repair_exhaustion_self_endorsement.py` 按盘上真签改正；
+    - 手写 / 伪造的行 —— 判据 ⑦（`filing_problems`）会拒它。
+
+    ## 历史（为什么这个函数一度读起来像"V 签下了"）
+
+    业主 2026-10-23 晚：「签字仍然由 V 签（不是 E）」—— 于是写侧把 V 写成签名主体、
+    把 E 写在 `proof_authors` 里。字面没错（该由 V 签），但它落在 `signed_by`
+    这一格上，读侧就把"该签"读成了"签了"。2026-10-27 业主裁定"先报不拦"；
+    2026-12-14 业主裁定「穷举证明找不到签是缺陷」，写侧与读侧同时改。
+    """
+    if not is_exhaustion_proof(experiment):
+        return False
+    return str(signature_of(experiment).get("signed_by") or "") == PROOF_SIGNER
 
 
 def proof_column(experiment: Mapping[str, Any]) -> str:
@@ -840,8 +900,12 @@ def proof_column(experiment: Mapping[str, Any]) -> str:
 
 
 def signed_exhaustion_experiments(experiments: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """台账里所有"E 按穷举签下的 proof"行（审计与入库闸共用这一份筛选）。"""
-    return [dict(r) for r in (experiments or ()) if isinstance(r, Mapping) and is_signed_exhaustion(r)]
+    """台账里所有"E 写的穷举证明行"（审计与入库闸共用这一份筛选）。
+
+    2026-12-14：筛的是 :func:`is_exhaustion_proof`（结构），不是 `signed_by="V"` ——
+    "谁在射程里"与"谁真有签"是两件事，后者只有 `exhaustion_backing` 回答。
+    """
+    return [dict(r) for r in (experiments or ()) if isinstance(r, Mapping) and is_exhaustion_proof(r)]
 
 
 #: "可疑的自签背书"这一档的读数码（2026-10-27，业主裁定：先报不拦）。
@@ -850,32 +914,32 @@ SUSPECT_SELF_SIGNED = "suspect_self_signed"
 
 def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
                         statements: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
-    """声称 V 签下了穷举证明、而 `verifications/` 里拿不出那一签的实验行 —— 只报不拦。
+    """E 写的穷举证明行里，`verifications/` 拿不出 V 那一签的 —— 逐条给 state 与欠账。
 
-    ## 治哪一处（R-EVID ① 的 D4，业主 2026-10-27 裁定"先报不拦"）
+    ## 治哪一处（业主 2026-12-14：「穷举证明找不到签是缺陷」）
 
-    `is_signed_exhaustion` 读的 `signed_by="V"` 是 E 在 `sign_experiment` 里写进去的
-    一格自述 —— V 从来没有在这条路径上盖过章。真正的第三方签字在
-    `verifications/<命题号>.jsonl`（判据本体 `third_party_problems`）。
-    2026-11-03 之后：收工门（`closing._has_t3` 的穷举支路）与 B 的入库闸都改调
-    `exhaustion_backing` —— 那一格不再给"V 没真签过"的穷举行背书。本函数仍是读数
-    （覆盖全工作区、不只被正文引到的那几条），但它算的是同一份判据，不再另有一套口径。
+    改前这一格是"只报不拦"的读数（2026-10-27 业主裁定先报不拦），而它数的还是
+    `is_signed_exhaustion`（读 E 自己写的 `signed_by="V"`）。于是同一件事在系统里有
+    三套说法：`verify.selfreported_proof` 说这些行"proof 档合格"、
+    `v_signs` 的穷举通道说"V 签过"、收工门说"没签"。业主 2026-12-14 的裁定把
+    "找不到签"定成缺陷，于是这一格从"读数"改成账：
 
-    为什么不直接删掉/升级成闸：它数的是"全工作区有多少条声称 V 签下"，承重门只判
-    "被正文引到的那几条"；两者集合不同（`draft/154` §4.2），保留读数是为了让没被引到的
-    那些行也看得见。但它不再和被引到的那几条各说一遍：收工门那一条 finding 会跳过
-    已经逐条点名的实验行（`closing._check_load_bearing` 里的去重）。
+    - 射程 = :func:`is_exhaustion_proof`（E 写的穷举证明行，不读签名者）；
+    - 每条按 :func:`exhaustion_backing` 的结局给 `state` 与 `disposition`；
+    - 已作废（`voided_by` 非空）的行单列 `retired` —— 它不再是证据，也就不再欠
+      任何人一次会审，但它那一格"V 已签"的自述仍然要修（`repair_cell`）；
+    - 活着的 `unsigned` 进 `account.owed_to_v`（V 欠一次会审）；
+    - 活着的 `defective` 进 `account.owed_to_producer`（E 欠一次改稿，V 已判）。
 
-    返回 `{"checked", "suspects", "total", "why"}`，另有六格读数（2026-11-03，153-U-06 的丙+乙
-    ＋ 154 的四结局）：
-    `signer_required`（这一签应当由谁签 —— 恒 `"V"`，`signed_by` 只能是它，E 只是 ②③
-    的作者）、`e_signature_backed`（本工作区多少条靠 `e_signature` 背书）、
-    `third_party_verdicts`（这些行的第三方签名分布：`已签·成立` / `已签·<判决>` / `没签` /
-    `签的是旧版` / `没查成`）、`by_project`（本工作区的名字 → 三个计数；跨工作区的合计数
-    不在一个 per-workspace 读数里编造）、`states`（`exhaustion_backing` 的四结局逐条计数）、
-    `rows`（逐条的 `state` / `report_sha256` / `defect_step` / `ledger` —— 读的人照着它能
-    直接翻到那一签）。`checked=False` 是"没查成"（没给工作区根 ⇒ 查不到
-    `verifications/`），不是"没有可疑行"。
+    返回 `{"checked", "suspects", "total", "why"}` 与这些读数：
+    `signer_required`（应当由谁签 —— 恒 `"V"`）、`e_signature_backed`（还带着
+    `signed_by="V"` 自述的行数：写侧已不写它，所以这个数是"存量假背书的规模"）、
+    `third_party_verdicts`（`已签·成立` / `已签·<判决>` / `没签` / `签的是旧版` /
+    `没查成`）、`by_project`、`states`（四结局逐条计数）、`rows`（逐条的 `state` /
+    `disposition` / `claimed_signed_by` / `retired` / `report_sha256` / `defect_step` /
+    `ledger`）、`account`（`owed_to_v` / `owed_to_producer` / `repair_cell` / `retired` /
+    `measured` —— 谁欠谁、欠多少，一次说清）。`checked=False` 是"没查成"（没给工作区根
+    ⇒ 查不到 `verifications/`），不是"没有可疑行"。
     """
     rows = [dict(r) for r in (experiments or ()) if isinstance(r, Mapping)]
     out: dict[str, Any] = {"checked": False, "suspects": [], "total": 0, "why": "",
@@ -886,6 +950,8 @@ def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
                            # 的穷举支路同一份判据（`exhaustion_backing`）⇒ 这一格的
                            # "会掉多少条"就是承重门那一格会掉多少条。
                            "states": {s: 0 for s in EXHAUSTION_BACKING_STATES},
+                           "account": {"owed_to_v": 0, "owed_to_producer": 0,
+                                       "repair_cell": 0, "retired": 0, "measured": 0},
                            "rows": []}
     if not str(root or "").strip():
         out["why"] = ("没给工作区根 ⇒ 查不到 `verifications/`（这一格没查成，"
@@ -896,17 +962,20 @@ def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
     backed = 0
     verdicts: dict[str, int] = {}
     states: dict[str, int] = {s: 0 for s in EXHAUSTION_BACKING_STATES}
+    account: dict[str, int] = {"owed_to_v": 0, "owed_to_producer": 0,
+                               "repair_cell": 0, "retired": 0, "measured": 0}
     detail_rows: list[dict[str, Any]] = []
     for row in rows:
-        # 只看"声称自己够 proof 的那一档"：`sign_experiment` 给每一条计算类实验都写
-        # `signed_by="V"`（那是签字岗位的名字，不是"V 盖过章"），拿它当射程会把
-        # 每一条普通数值实验都点成可疑 —— 那是噪音，不是读数。
-        if not is_signed_exhaustion(row):
+        # 射程 = "E 写的穷举证明行"（结构),不是"自称 V 签过"那一格（2026-12-14）。
+        if not is_exhaustion_proof(row):
             continue
-        backed += 1
+        account["measured"] += 1
+        claimed = str(signature_of(row).get("signed_by") or "")
+        if claimed == PROOF_SIGNER:
+            # 存量假背书：旧版写侧写的"V 已签"。写侧已经不写了。
+            backed += 1
+        retired = bool(row.get("voided_by") or str(row.get("status") or "") == "voided")
         # 判据只有一处：`exhaustion_backing`（收工门的穷举支路调的是同一个函数）。
-        # 改前这里自己算一遍 `third_party_problems` ⇒ 同一条行在两个出口上各有各的说法
-        # （`draft/144:505` 说的"与 `_has_t3` 认自签直接对立"）。
         got = exhaustion_backing(row, root=root, statements=statements)
         state = str(got.get("state") or EXHAUSTION_BACKING_UNCHECKED)
         states[state] = states.get(state, 0) + 1
@@ -921,9 +990,21 @@ def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
         else:
             label = "没签"
         verdicts[label] = verdicts.get(label, 0) + 1
+        disposition = _suspect_disposition(state, retired=retired)
+        if disposition in account:
+            account[disposition] += 1
+        if claimed == PROOF_SIGNER and state != EXHAUSTION_BACKING_SIGNED:
+            # 这一格写着"V 已签"而盘上拿不出那一签 ⇒ 假背书，要修（谁修是 E）。
+            # 与"V 欠一次会审"（`owed_to_v`）是两笔账：作废的行也要修这一格。
+            account["repair_cell"] += 1
         detail_rows.append({
             "experiment_id": str(row.get("experiment_id") or row.get("id") or ""),
             "state": state,
+            "disposition": disposition,
+            "retired": retired,
+            "claimed_signed_by": claimed,
+            "signer_required": str(PROOF_SIGNER),
+            "code_path": str(row.get("code_path") or ""),
             "statement_id": str(got.get("statement_id") or ""),
             "report_path": str(got.get("report_path") or ""),
             "report_sha256": str(got.get("report_sha256") or ""),
@@ -938,8 +1019,11 @@ def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
             "code": SUSPECT_SELF_SIGNED,
             "statement_id": str(got.get("statement_id") or ""),
             "method": str(row.get("method") or ""),
-            "signed_by": str(signature_of(row).get("signed_by") or ""),
+            "signed_by": claimed,
+            "signer_required": str(PROOF_SIGNER),
             "state": state,
+            "disposition": disposition,
+            "retired": retired,
             "defect_step": got.get("defect_step"),
             "why": str(got.get("why") or ""),
         })
@@ -948,6 +1032,7 @@ def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
     out["e_signature_backed"] = backed
     out["third_party_verdicts"] = verdicts
     out["states"] = states
+    out["account"] = account
     out["rows"] = detail_rows
     out["by_project"] = {
         str(root).replace("\\", "/").rstrip("/").split("/")[-1]: {
@@ -956,10 +1041,111 @@ def suspect_self_signed(experiments: Sequence[Mapping[str, Any]], *, root: Any,
             "third_party_signed": states.get(EXHAUSTION_BACKING_SIGNED, 0),
         }
     }
-    out["why"] = (f"台账 {len(rows)} 条实验行里有 {len(suspects)} 条声称穷举证明已由 V 签下，"
-                  "而 `verifications/` 里拿不出对应的第三方签字行（只报不拦；逐条理由见 "
-                  "`rows` 的 `state`）")
+    out["why"] = (f"台账 {len(rows)} 条里 {account['measured']} 条是 E 写的穷举证明行，"
+                  f"其中 {len(suspects)} 条拿不出 V 那一条第三方签字"
+                  f"（活着的欠账：V 欠会审 {account['owed_to_v']} 条、"
+                  f"E 欠改稿 {account['owed_to_producer']} 条；已作废 {account['retired']} 条；"
+                  f"还带着 `signed_by=\"{PROOF_SIGNER}\"` 自述需修格的 {backed} 条）。"
+                  "逐条理由见 `rows` 的 `state` 与 `disposition`")
     return out
+
+
+#: 一条拿不出签的穷举行该怎么处置（`suspect_self_signed` 的 `disposition` 取值）。
+#:
+#: 分的是"谁欠什么"，不是"有多严重"：折成一个数，读的人就不知道该派 V 还是派 E。
+DISPOSITION_OWED_TO_V = "owed_to_v"              #: V 欠一次会审（活行、从没签过）
+DISPOSITION_OWED_TO_PRODUCER = "owed_to_producer"  #: E 欠一次改稿（V 判了有毛病）
+DISPOSITION_RETIRED = "retired"                  #: 已作废：不再是证据，不再欠会审
+DISPOSITION_UNCHECKED = "unchecked"              #: 没查成（台账读不出来）
+
+
+def _suspect_disposition(state: str, *, retired: bool) -> str:
+    """把 `exhaustion_backing` 的结局翻成"谁欠什么"（作废的行不再欠会审）。"""
+    if state == EXHAUSTION_BACKING_SIGNED:
+        return ""
+    if state == EXHAUSTION_BACKING_UNCHECKED:
+        return DISPOSITION_UNCHECKED
+    if retired:
+        return DISPOSITION_RETIRED
+    if state == EXHAUSTION_BACKING_DEFECTIVE:
+        return DISPOSITION_OWED_TO_PRODUCER
+    return DISPOSITION_OWED_TO_V
+
+
+#: 修复计划的动作（`plan_self_endorsement` 的 `action` 取值）。
+PLAN_ACTION_KEEP = "keep_signed"        #: 盘上的签盖住这一份 ⇒ 这一格写 V 是对的
+PLAN_ACTION_PENDING = "mark_pending"    #: 从没审过 ⇒ 改成"待审"
+PLAN_ACTION_DEFECTIVE = "mark_defective"  #: V 判了有毛病 ⇒ 改成"待审"并记下那一签
+PLAN_ACTION_STALE = "mark_stale"        #: 签的是旧版 ⇒ 改成"待审"并记下旧签
+PLAN_ACTION_RETIRED = "mark_retired"    #: 已作废 ⇒ 改成"已作废"，不再欠会审
+PLAN_ACTION_UNREPAIRABLE = "unrepairable"  #: 判不了（台账读不出来）⇒ 不动，列出来
+
+
+def plan_self_endorsement(experiments: Sequence[Mapping[str, Any]], *, root: Any,
+                          statements: Sequence[Mapping[str, Any]] = ()
+                          ) -> list[dict[str, Any]]:
+    """存量修复计划：每一条"还写着 V 已签"的穷举行该改成什么（纯读，不写盘）。
+
+    判据只有一处：逐条问 :func:`exhaustion_backing`（读 V 的台账），按它的结局决定：
+
+    | 结局 | 动作 | 这一格改成 |
+    |---|---|---|
+    | `signed` | `keep_signed` | 保持 `signed_by="V"`（真签就在盘上），补 `review_state="signed"` |
+    | `defective` | `mark_defective` | `signed_by=""`、`review_state="defective"`（V 判了有毛病） |
+    | `stale` | `mark_stale` | `signed_by=""`、`review_state="stale"`（签的是旧版） |
+    | `unsigned`（活行） | `mark_pending` | `signed_by=""`、`review_state="pending_review"` |
+    | `unsigned`（作废） | `mark_retired` | `signed_by=""`、`review_state="retired"` |
+    | `unchecked` | `unrepairable` | 一个字节不动，`why` 说清缺哪条读数 |
+
+    只处理 :func:`is_signed_exhaustion` 为真的行（还写着 `signed_by="V"` 的存量）——
+    写侧 2026-12-14 之后不再产生这种行，所以"计划为空"是正常态。
+    """
+    plan: list[dict[str, Any]] = []
+    for row in experiments or ():
+        if not isinstance(row, Mapping) or not is_signed_exhaustion(row):
+            continue
+        eid = str(row.get("experiment_id") or row.get("id") or "")
+        retired = bool(row.get("voided_by") or str(row.get("status") or "") == "voided")
+        got = exhaustion_backing(row, root=root, statements=statements)
+        state = str(got.get("state") or EXHAUSTION_BACKING_UNCHECKED)
+        item: dict[str, Any] = {
+            "experiment_id": eid,
+            "state": state,
+            "retired": retired,
+            "report_path": str(got.get("report_path") or ""),
+            "report_sha256": str(got.get("report_sha256") or ""),
+            "ledger": str(got.get("ledger") or ""),
+            "verdict": str(got.get("verdict") or ""),
+            "defect_step": got.get("defect_step"),
+            "old_signed_by": str(signature_of(row).get("signed_by") or ""),
+            "why": str(got.get("why") or ""),
+        }
+        if state == EXHAUSTION_BACKING_UNCHECKED:
+            item.update(action=PLAN_ACTION_UNREPAIRABLE, new_signed_by="",
+                        new_review_state="")
+        elif state == EXHAUSTION_BACKING_SIGNED:
+            item.update(action=PLAN_ACTION_KEEP, new_signed_by=str(PROOF_SIGNER),
+                        new_review_state=REVIEW_SIGNED)
+        elif state == EXHAUSTION_BACKING_DEFECTIVE:
+            item.update(action=PLAN_ACTION_DEFECTIVE, new_signed_by="",
+                        new_review_state=REVIEW_DEFECTIVE)
+        elif state == EXHAUSTION_BACKING_STALE:
+            item.update(action=PLAN_ACTION_STALE, new_signed_by="",
+                        new_review_state=REVIEW_STALE)
+        elif retired:
+            item.update(action=PLAN_ACTION_RETIRED, new_signed_by="",
+                        new_review_state=REVIEW_RETIRED)
+        else:
+            item.update(action=PLAN_ACTION_PENDING, new_signed_by="",
+                        new_review_state=REVIEW_PENDING)
+        # 已经修成这个形态的行不再进计划（否则 `keep_signed` 会让"修完之后再跑一次"
+        # 永远报 requires_action —— 那不是待修，是已经对了）。
+        if (str(signature_of(row).get("signed_by") or "") == item["new_signed_by"]
+                and str(signature_of(row).get(REVIEW_STATE_KEY) or "")
+                == item["new_review_state"]):
+            continue
+        plan.append(item)
+    return plan
 
 
 def norm_rel(path: Any) -> str:
@@ -1884,11 +2070,11 @@ def exhaustion_backing(experiment: Mapping[str, Any] | None, *, root: Any,
         "verdict": "", "defect_step": None, "ledger": "",
         "why": "", "problems": [],
     }
-    if not is_signed_exhaustion(row):
-        # 不是"E 签下的穷举证明行" ⇒ 这一问对它不成立（调用方据此不给背书，理由要说清
+    if not is_exhaustion_proof(row):
+        # 不是"E 写的穷举证明行" ⇒ 这一问对它不成立（调用方据此不给背书，理由要说清
         # 是"这一行不在射程里"，不是"V 没签它"）。
         out.update(checked=True, state=EXHAUSTION_BACKING_UNSIGNED,
-                   why="这一行不是「V 签、E 写 ②③」的穷举证明行 ⇒ 没有可签的报告对象")
+                   why="这一行不是「E 写 ②③、V 签」的穷举证明行 ⇒ 没有可签的报告对象")
         out["problems"] = [_refusal(out["why"])]
         return out
     if root is None or not str(root).strip():
@@ -2186,7 +2372,8 @@ def filing_problems(*, origin: Any, evidence_kind: Any, proof_text: Any,
             "这条先把实验跑成 proof（E 的 run_experiment），再来原样登记"
         ]
     sig = signature_of(found)
-    authors = [str(a) for a in (sig.get(PROOF_AUTHORS_KEY) or [])]
+    if (deprecated := _deprecated_signer_problems(sig)):
+        return deprecated
     want_enum = str(sig.get("enumeration") or "").strip()
     if norm_text(parsed["enumeration"]) != norm_text(want_enum):
         # ⑦ 的另一半：改写成自己的话也算"替 E 写"。
@@ -2227,9 +2414,28 @@ def filing_problems(*, origin: Any, evidence_kind: Any, proof_text: Any,
                                        statement_id=sid)
 
 
+def _deprecated_signer_problems(sig: Mapping[str, Any]) -> list[str]:
+    """判据 ⑦（2026-10-23 晚「签字仍然由 V 签（不是 E）」+ 2026-12-14 的新写侧）。
+
+    `signed_by` 只许是空串（待审）或 V（真签）；写成 E 的那一版口径已作废。
+    这一条必须在第三方签判据之前说：否则一行 `signed_by="E"` 会先被读成"缺 V 签"，
+    读的人就不知道病根是"作者自己签了自己"。
+    """
+    signer = str(sig.get("signed_by") or "")
+    if signer in ("", PROOF_SIGNER):
+        return []
+    return [
+        f"这条实验的签名主体写的是 {signer!r}（`signed_by`）⇒ 那一版口径已经作废："
+        f"签字由 {PROOF_SIGNER}，E 只是 ③ 与程序设计的作者；写侧现在只写"
+        f" `{SIGNER_REQUIRED_KEY}=\"{PROOF_SIGNER}\"` + `{REVIEW_STATE_KEY}="
+        f"\"{REVIEW_PENDING}\"`（2026-12-14 业主裁定：E 不许在行上写"
+        f"\"V 已签\"）。把签名格改回 `signed_by=\"\"`、`proof_authors` 含 "
+        f"\"{NUMERIC_AUTHOR}\" 之后再来登记"
+    ]
+
+
 #: 「实验号」在文本里的写法（`exp:000000` / `exp：000000`；只认带前缀的号）。
 _EXPERIMENT_TOKEN_RE = re.compile(r"exp\s*[:：]\s*(\d+)")
-
 
 def _experiment_pins(statement: Mapping[str, Any], experiments: Sequence[Mapping[str, Any]]
                      ) -> list[dict[str, Any]]:

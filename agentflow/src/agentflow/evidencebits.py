@@ -1560,8 +1560,9 @@ def _numeric_is_certificate(bits: Mapping[str, Any]) -> bool:
     一个命题可以追加多份数值实验；普通数值实验只抬到
     `strong_conjecture`，不许因为同一行还有一份 V 签证明就把等级读成定理。
     判据落在 `bits.evidence.numeric.certificate`（由写侧按
-    `numericproof.is_signed_exhaustion` 填）。旧行没有这一格 ⇒ 保持既有读法
-    （当年第 1 位只有穷举证书一个来源，缺这一格等于它是那条路）。
+    `numericproof.is_exhaustion_proof` 的结构判据填：那是 E 的穷举证明行；
+    V 到底签没签由 `numericproof.exhaustion_backing` 读台账回答）。旧行没有这一格 ⇒
+    保持既有读法（当年第 1 位只有穷举证书一个来源，缺这一格等于它是那条路）。
     """
     ev = dict(bits.get("evidence") or {})
     num = ev.get("numeric")
@@ -1578,7 +1579,7 @@ def derive_grade(bits: Mapping[str, Any], *, kind: str = "") -> str:
 
     - 第 2 位（证明）∧ 第 4 位任一形式化路径 `verified`（Lean/Coq/Isabelle 真编译过）；
     - 第 2 位（证明）∧ 第 1 位 `verified`（E 的穷举证书：程序穷尽了整个论域，
-      V 签下的那一份 —— `numericproof` 的 `is_signed_exhaustion` 口径）。
+      V 签下的那一份 —— `numericproof.is_exhaustion_proof` 的结构口径）。
 
     第 1 位若只把等级抬到强猜想（"数值验证不构成证明"），则
     穷举证书与"普通数值实验"分开：前者穷尽论域、是可机器复核的证书，后者只是抽样。

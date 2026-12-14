@@ -245,7 +245,7 @@ def test_1_a_signature_on_the_current_report_backs_the_claim(
     monkeypatch.setenv(SET.ENV_LEAN_ENABLED, "1")
     st, row = _world(tmp_path)
     column = NP.proof_column(row)
-    assert NP.is_signed_exhaustion(row), row
+    assert NP.is_exhaustion_proof(row), row
     filed = _file_conjecture(st, column)
     assert filed.get("ok") is True, filed
     signed = _v(st).verify_proof(str(filed["stmt_id"]), proof_text=column,
@@ -409,36 +409,39 @@ def test_5_stubbing_the_backing_check_makes_2_3_4_red(
 
 # ------------------------------------------------------------------ ⑥ 去重的另一半
 
-def test_6_an_uncited_row_is_named_exactly_once_by_the_warning(
+def test_6_an_uncited_row_is_named_exactly_once_and_blocks_the_gate(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """⑥ 没被正文引到的自签穷举行仍然被那条 warning 点名一次（只报不拦）。
+    """⑥ 没被正文引到的穷举行仍然被点名一次 —— 2026-12-14 起它是 blocker，不是 warning。
 
-    真机存量（`paper-rewrite-78` 的 `000078`、`r34c` 两条、`r34d` 三条，共 6 条 unsigned）
-    就是这个形态：承重门碰不到它们（正文里没有 proof 级断言引到它们），所以只由这条 warning
-    点名。去重之后恰好一次 —— 既不许因为它不进 blocker 就消失（那是"不报也不拦"），
-    也不许在被引到时与承重门那条 finding 各说一遍。
+    业主 2026-10-27 的 interim「先报不拦」已被 2026-12-14「穷举证明找不到签是缺陷」
+    推翻：一份 E 写的穷举报告拿不出 V 的签 ⇒ V 欠一次会审（或 E 欠一次改稿），
+    收工门不许把它读成"没事"。这一条钉两件事：
+
+    1. 点名恰好一次（承重门没引到它 ⇒ 由这一格点名；引到它时由承重门点名，二者不重复）；
+    2. 它是 `blocker`，这一格落 `fail`，且读数里 `account.owed_to_v == 1`。
     """
     monkeypatch.setenv(SET.ENV_LEAN_ENABLED, "1")
     st, row = _world(tmp_path)
-    # 2026-11-28（R4 的修法）：零承重断言那一档不再是 `pass`（没有可判对象 ⇒ 没查成 /
-    # 不适用；这一支当天先后落过 `unknown` 与 `na`，都不是 `pass`）。这一条要证的是
-    # 「承重那格真的判过且 pass 时，那条 warning 也只报不拦」——所以夹具必须把这一格
-    # 弄成真判过的：补一条 T3 形态的实验行（`formal` + `proof` + 检查器原话）与一条引到
-    # 它的 proof 级正文断言（`test_closing_gate` 的正控底座用的同一对夹具；doc_id="0001"
-    # 与 `_gate` 的 "000000" 各占一行）。`exp:000000` 仍然没被任何断言引到、也没有第三方签，
-    # 所以那条 warning 仍然只能点名它一次。
+    # 夹具必须把承重那一格弄成真判过的：补一条 T3 形态的实验行与一条引到它的
+    # proof 级正文断言。`exp:000000` 仍然没被任何断言引到、也没有第三方签，
+    # 所以那一条 blocker 仍然只能点名它一次。
     _t3_experiment(st, "0001")
     _paper_with_claim(st, citations=["exp:0001"])
     assert not (pathlib.Path(st.root) / VR.VERIFICATIONS_DIR).exists()
     rep = CL.check_closing(st, checks=("load_bearing",), project_dir="", report_path="")
-    assert rep.status["load_bearing"] == "pass", rep.to_dict()
-    assert rep.readings["load_bearing"]["claims_with_proof"] == 1, rep.readings
-    warnings = [f for f in rep.findings if f.code == "suspect_self_signed"]
-    assert len(warnings) == 1, [f.code for f in rep.findings]
-    assert row["experiment_id"] in str(warnings[0].detail), warnings[0].detail
-    assert "没被正文引到" in str(warnings[0].detail), warnings[0].detail
-    assert warnings[0].level != "blocker", warnings[0].level      # 只报不拦
-    assert rep.readings["suspect_self_signed"]["states"]["unsigned"] == 1, rep.readings
+    # 承重的 T3 那条断言本身是有背书的 ⇒ 这一格不会因为 `bad` 变 fail；
+    # 它变 fail 只可能是因为那条欠会审的穷举行（这正是本条要钉的）。
+    assert rep.status["load_bearing"] == "fail", rep.to_dict()
+    hits = [f for f in rep.findings if f.code == "suspect_self_signed"]
+    assert len(hits) == 1, [f.code for f in rep.findings]
+    assert row["experiment_id"] in str(hits[0].detail), hits[0].detail
+    assert "没被正文引到" in str(hits[0].detail), hits[0].detail
+    assert hits[0].level == "blocker", hits[0].level
+    assert "欠一次会审" in str(hits[0].detail), hits[0].detail
+    reading = rep.readings["suspect_self_signed"]
+    assert reading["states"]["unsigned"] == 1, reading
+    assert reading["account"]["owed_to_v"] == 1, reading["account"]
+    assert reading["rows"][0]["disposition"] == "owed_to_v", reading["rows"]
 
 
 #: 2026-11-02 准入闸默认 strict 之后，本文件的夹具一律先给"B 即将写进台账的那一份

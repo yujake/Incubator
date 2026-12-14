@@ -269,9 +269,12 @@ def test_1_without_v_review_b_cannot_register_proof(tmp_path: pathlib.Path) -> N
     column = env["column"]
     # 现场：`verifications/` 不存在
     assert not (pathlib.Path(store.root) / VR.VERIFICATIONS_DIR).exists()
-    # 而 E 的章照样在（这正是改前被当成"第三方签字"的那一串字）
+    # 而 E 的签名格照样在 —— 它写的是"该由 V 签、现在待审"，不是"V 已签"
+    # （2026-12-14 业主裁定「穷举证明找不到签是缺陷」：写侧不再造第三方背书）。
     sig = NP.signature_of(env["row"])
-    assert sig["signed_by"] == NP.PROOF_SIGNER and sig[NP.PROOF_AUTHORS_KEY] == ["E"], sig
+    assert (sig["signed_by"] == "" and sig[NP.SIGNER_REQUIRED_KEY] == NP.PROOF_SIGNER
+            and sig[NP.REVIEW_STATE_KEY] == NP.REVIEW_PENDING
+            and sig[NP.PROOF_AUTHORS_KEY] == ["E"]), sig
 
     got = _file(store, column=column)
     assert got.get("ok") is False, f"V 没审却登记成 proof 了：{got}"

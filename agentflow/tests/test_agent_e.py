@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pytest
 
+from agentflow import numericproof as NP
 from agentflow import schema as S
 from agentflow.agent_e import AgentE, ExperimentError, _derive
 from agentflow.store import Store
@@ -243,7 +244,8 @@ def test_run_experiment_records_row_with_hash_and_exit_code(store):
     # 签名这一格必须真的在（它决定"这条证据能不能叫 proof"）；非穷举的那一趟只能是
     # "有数值实验支持"，且签名里逐条写着缺什么。
     sig = row["observations"]["e_signature"]
-    assert sig["signed_by"] == "V" and sig["evidence_kind"] == "cross_check", sig
+    assert sig["signed_by"] == "" and sig["evidence_kind"] == "cross_check", sig
+    assert sig[NP.SIGNER_REQUIRED_KEY] == NP.PROOF_SIGNER, sig
     assert sig["problems"], "不构成证明的读数必须点名缺哪一块"
     assert row["created_by"] == "agent-E"
 
