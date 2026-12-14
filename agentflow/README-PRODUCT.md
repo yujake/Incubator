@@ -80,9 +80,10 @@ python scripts/lint_rules.py
 
 ## 与谁相邻
 
-- **上游（本仓库内）**：仓库根的 [`../AGENTS.md`](../AGENTS.md)（agent 的工作方式规矩 R1–R4）；
-  离线演示 `demo/` 已整条退场（2026-11-22 DEMORETIRE，见下"边界"一节），
-  要看产物长什么样请读一个真机工作区的 `out/` / `manuscripts/` / `work/`（本地、不入库；`reports/` 已于 2026-11-22 退役）。
+- **上游（本仓库内）**：仓库根的 [`../AGENTS.md`](../AGENTS.md)（agent 的工作方式规矩 R1–R9）；
+  旧离线演示的模块与夹具已退场（2026-11-22 DEMORETIRE，见下"边界"一节），`../demo/` 现是两次
+  真机验收的逐文件导出（`sylow-4` / `lp-ball-22`，见 [`../demo/README.md`](../demo/README.md)）；
+  要看产物长什么样也可回一个真机工作区的 `out/` / `manuscripts/` / `work/`（`projects/` 本地、不入库；`reports/` 已于 2026-11-22 退役）。
 - **下游（运行时）**：每个工作区 `<ws>/` 自己是一套：`data/` 台账、`manuscripts/` 正文、`work/` 草稿与交接账本（`work/handoffs.jsonl`）、`out/` 产物、`sessions/` 会话。
   产品代码**不写工作区以外的地方**。
 - **不入库的邻居**：`../draft/`（业主裁定与施工单，本地草稿）、`../projects/`（真机运行数据）、
@@ -96,10 +97,11 @@ python scripts/lint_rules.py
 - **`example/`、`temp/` 被 `.gitignore` 覆盖**
   （2026-10-18 业主清理），但因为早已跟踪，`git ls-files` 仍会列出它们。
   ⇒ **往这些目录里新增文件（包括 README）不会进版本库**，除非显式 `git add -f`。
-- **`demo/` 已整条退场**（2026-11-22 业主裁定 DEMORETIRE）：`src/agentflow/demo.py`、
+- **旧离线演示已退场**（2026-11-22 业主裁定 DEMORETIRE）：`src/agentflow/demo.py`、
   `demo/run/`（旧产物）、`demo/sources/` + `demo/fixtures/`（夹具）、`demo/selftest/`
   （自检素材）全部删除；`agentflow demo` 仍能解析，但只做受控退场（exit 2 + 说明）。
   离线检索（`--provider fixture`）保留，候选清单改由调用方放在
-  `<工作区>/fixtures/candidates.json`。
+  `<工作区>/fixtures/candidates.json`。仓库根的 `demo/` 目录现在装的是两次真机验收的
+  逐文件导出（`sylow-4` / `lp-ball-22`），不是旧的离线演示。
 - **`src/agentflow/specs/` 与 `src/agentflow/webui/` 是禁改区族**（FC-27 的 auth-audit 一组）：
   改它们要 2 名 reviewer，见 `AGENTS.md`。

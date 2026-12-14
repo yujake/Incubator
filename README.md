@@ -91,17 +91,23 @@ authority** and makes every step land on an append-only ledger.
 - **Eleven roles.** Ten specialists plus a conductor: **A** literature retrieval, **B** statement
   ledger, **C** relation analysis (read-only), **D** research loop, **E** numerical experiments,
   **F** multi-round attack, **G** manuscript writing, **H** review (read-only), **V** proof
-  verification (read-only), **L** Lean formalization, and **M**, the conductor. **67 actions**
-  are declared across them, **56** of which are summonable.
-- **Sixteen ledger tables.** Statements, concepts and relations, literature and pending
-  candidates, conjectures, research questions, attack plans, experiments, manuscripts,
-  dependencies, review findings, analysis reports, requests, tasks and usage —
-  each a JSON snapshot, plus one append-only `data/events.jsonl` from which every snapshot can be
-  rebuilt. A seventeenth table, `eval_results`, was retired on 2026-11-22 — it never
-  had a writer.
+  verification (read-only), **L** Lean formalization, and **M**, the conductor. **68 actions**
+  are declared across them, **57** of which are summonable.
+- **Sixteen ledger tables.** `statements` (concept rows included), `relations`, `literature` and
+  `lit_candidates`, `conjectures`, `research_questions`, `attack_plans`, `experiments`,
+  `documents`, `dependencies`, `review_findings`, `analysis_reports`, `search_requests` /
+  `reprocess_requests`, `tasks` and `usage_ledger` — each a JSON snapshot, plus one append-only
+  `data/events.jsonl` from which every snapshot can be rebuilt. A seventeenth table,
+  `eval_results`, was retired on 2026-11-22 — it never had a writer.
 - **A hard closing gate.** Eight cells are computed from the ledger (never typed by hand); each
-  reports `pass` / `fail` / `unknown` / `na`, and the gate reduces them to a tri-state verdict
-  (`pass` / `fail` / `unknown`) with exit codes `0` / `1` / `2`.
+  reports one of five states — `pass` / `fail` / `unknown` / `na` / `blocked_pending_fix` — and
+  the gate reduces them to a tri-state verdict (`pass` / `fail` / `unknown`) with exit codes
+  `0` / `1` / `2`. `blocked_pending_fix` is a checked, definite blocker (a defect obligation is
+  still open), not a "could not check".
+- **Startup self-heal.** A run started through `start`, `--resume`, `run-agent`, or the web run
+  surface first sweeps four classes of stale state on the board (S1 dead-parent work items, S2
+  terminal ownership, S3 defects without a fix obligation, S4 pending signatures with an empty
+  carrier) and writes the reading into the opening facts; `--no-selfheal` turns it off.
 - **Evidence, not adjectives.** A five-bit model (`numeric`, `proof`, `reviewed`, `formal`,
   `audited`) mechanically derives each statement's grade; a row that says "theorem" must be
   readable in the table that owns proofs.
@@ -153,24 +159,29 @@ chain**, and a **closing gate** whose cells are computed rather than asserted.
 ### The eight-cell closing gate
 
 "Can this be delivered?" is not a judgement call. `closing.DEFAULT_CHECKS` defines eight cells;
-each is computed from the ledger and reports one of four states — `pass`, `fail`, `unknown`,
-`na` — and `na` is **not** a pass (it is not in the pass count, nor in the denominator).
+each is computed from the ledger and reports one of five states — `pass`, `fail`, `unknown`,
+`na`, `blocked_pending_fix` — and `na` is **not** a pass (it is not in the pass count, nor in
+the denominator). `blocked_pending_fix` covers a cell with a checked, open defect-fix obligation
+(it names the obligation and the next step; it is counted with `fail`, never with `unknown`).
 
 | # | Cell | What it asks |
 |---:|---|---|
 | 1 | `contradictions` | no unresolved contradiction (disputed/refuted dependencies, disputed statements, unresolved reviews) |
 | 2 | `load_bearing` | every load-bearing claim is backed, or has been honestly downgraded |
-| 3 | `report_shape` | the report has the three attachments (sources / basis / version sha) and the declared form |
+| 3 | `delivery` | the run's `final` names the user as recipient with delivery/read readings, and the delivery body lands at an existing landing point (`final`, a `documents` row, the paper package, or the optional report path) |
 | 4 | `user_pending` | no question is still waiting on a human answer |
 | 5 | `substance` | at least one substantive table is non-empty (tasks and usage do not count) |
-| 6 | `acceptance` | every machine-checkable row of `out/package/ACCEPTANCE-CHECKS.json` holds |
+| 6 | `acceptance` | every machine-checkable row of `out/package/ACCEPTANCE-TARGETS.json` holds |
 | 7 | `artifact_ledger` | `ARTIFACTS.jsonl` agrees with what is on disk |
 | 8 | `literature_pending` | the pending-literature table has no `pending` rows and was cleared |
 
 The verdict is one function (`closing.closing_verdict`): `pass` means no `fail` and no `unknown`
 cell, at least one `pass`, the conductor says done, retirement is complete, programs are stopped,
-and there is no blocker. Exit code `0` = deliverable, `1` = blocked, `2` = **could not check**.
-The `2` is the important one: it is not a soft `0`.
+and there is no blocker. A `blocked_pending_fix` cell blocks delivery with exit code `1` (the
+obligation is open); it is **not** an `unknown`. Exit code `0` = deliverable, `1` = blocked,
+`2` = **could not check**. The `2` is the important one: it is not a soft `0`; and a run's final
+gate only counts a `conductor.closing` call made in the current process/continuation — the
+reading is in-memory and is cleared by `--resume`.
 
 ### Evidence and the signature chain
 
@@ -194,18 +205,22 @@ claim (documents.claims)
   → V signature (verifications/… + out/vsigns/<sha>.json; F/B need 3/3 consecutive passes, E's exhaustion path 1/1)
   → manuscript sign block (nine cells; its sha must equal the current body's sha)
   → closing gate (eight computed cells)
-  → acceptance table (ACCEPTANCE-CHECKS.json, row by row)
+  → acceptance table (ACCEPTANCE-TARGETS.json, row by row)
 ```
 
 Every link points at a real object. Break one, and the downstream "theorem" stops being true —
 the framework has named refusals for exactly those breaks (`proof_without_v_sign`,
-`quote_not_found`, `sign_count_short`).
+`quote_not_found`, `sign_count_short`). An E exhaustion report does not self-certify a V
+signature: the write side records `signer_required="V"` and `review_state="pending_review"`, the
+real backing is read from V's verification ledger, and an unsigned report opens a `v-review@`
+obligation whose live debt is a closing-gate blocker.
 
 Experiments are the numeric end of the same chain. Role E runs them through one entry point with
-four methods (`numeric`, `symbolic`, `exhaustive_search`, `formal`); each run records its method,
-its result (`supports` / `refutes` / `inconclusive`), its code path and hash, the checker's real
-output and its real exit code. A `formal` run needs a Lean source file and may claim `proof` only
-when the checker says so; a refutation is a first-class result, not a failure.
+three computational methods (`numeric`, `symbolic`, `exhaustive_search`; E has no `formal`
+path); each run records its method, its result (`supports` / `refutes` / `inconclusive`), its code
+path and hash, the checker's real output and its real exit code. A `formal` experiment row
+(`method=formal`) is L's; it needs a Lean source file and may claim `proof` only when the checker
+says so. A refutation is a first-class result, not a failure.
 
 ### The ledger and write authority
 
@@ -245,8 +260,13 @@ Structural facts that follow, and that the judges pin:
 
 - **M cannot be summoned.**
 - **C and V have no outgoing edges** — a read-only conclusion cannot issue requests.
-- **B is the only hub** (five inbound, five outbound edges).
+- **B is the only hub** (four inbound, five outbound edges).
 - **L exists only when Lean is enabled**, and only B may summon it.
+- **Responsibility moves, but never silently.** A manuscript's write claim held by a finished
+  instance is handed to a live instance of the same family; only when none exists is it marked
+  orphaned and an obligation opened. A live instance adopts a manuscript through
+  `manuscripts.adopt_claim` (B/E/F, same family only, no live holder), and only when its task
+  really needs to continue or ingest that manuscript.
 
 ## Architecture
 
@@ -275,9 +295,9 @@ flowchart LR
 ```
 
 The full, implementation-linked architecture — every layer, all eleven role cards, all
-sixteen tables, the run lifecycle, the gate's four states, and the evidence/signature chain —
-is in **[`agentflow/docs/SYSTEM-INTRO.md`](agentflow/docs/SYSTEM-INTRO.md)**. It is a map, not a
-spec: code and judges outrank it.
+sixteen tables, the run lifecycle, the gate's five cell states, and the evidence/signature
+chain — is in **[`agentflow/docs/SYSTEM-INTRO.md`](agentflow/docs/SYSTEM-INTRO.md)**. It is a
+map, not a spec: code and judges outrank it.
 
 **Authority order** (highest first): code and judges → `agentflow/docs/INDEX.md` → the specs it
 lists → design rationale → history.
@@ -505,23 +525,25 @@ still work" note, and `agentflow --help-legacy` prints the full 30-row mapping.
 ```text
 incubate   init start stop status answer inbox submit interject
 inspect    status-report stats evidence artifacts analyze tools cache budget doctor verify
-run        topic pipeline run-a run-b run-agent repair rebuild project closing
+run        topic pipeline run-a run-b run-agent repair rebuild project closing reconcile-orphans
 serve      web demo
 ```
 
 The group names are not subcommands: `agentflow inspect stats` is folded back to
 `agentflow stats` before parsing, so every old name keeps its flags, defaults, output and exit
-code. `repair`, `rebuild`, `demo` and `evidence migrate` are **controlled retirements**: still
-parseable, but they exit `2` with a replacement pointer — not silence, and not `0`. The library
-implementations that remain (`Store.rebuild()`) are untouched; the offline demo was removed
-outright on 2026-11-22.
+code. `rebuild`, `demo` and `repair` without one of its named repair flags are **controlled
+retirements**: still parseable, but they exit `2` with a replacement pointer — not silence, and
+not `0`. The live repair entry points (`--backfill-grades`, `--fix-pending-carrier`,
+`--fix-tier-not-applicable`, `--selfheal`, …) are dry-run by default. The library implementations
+that remain (`Store.rebuild()`) are untouched; the offline demo was removed outright on
+2026-11-22.
 
 ## Repository layout
 
 ```text
 Incubator/                        # git root — this repository
 ├── README.md                     # this file (the authoritative user-facing README)
-├── AGENTS.md                     # how coding agents work here (R1–R4)
+├── AGENTS.md                     # how coding agents work here (R1–R9)
 ├── requirements.txt              # runtime deps, mirrored from pyproject
 ├── requirements-dev.txt          # dev-only deps (pytest); local dev gate
 ├── agentflow/                    # the product root (pyproject.toml lives here)
@@ -534,8 +556,9 @@ Incubator/                        # git root — this repository
 │   │   ├── agent_loop.py         # the ReAct loop; llmseam / modelgw / modelclient
 │   │   ├── conductor.py host.py  # orchestration, roster, dispatch
 │   │   ├── closing.py verify.py  # the closing gate and the invariant audit
-│   │   ├── wellformed/           # malformed-artifact judges (13 kinds)
-│   │   ├── web/                  # web server + committed `static/` frontend build
+│   │   ├── wellformed/           # malformed-artifact judges (16 kinds)
+│   │   ├── web/                  # committed `static/` frontend build + web generators
+│   │   ├── webui/                # web server, readers, writes, SSE
 │   │   └── .noai-paths           # FC-27 protected zones (see agentflow/AGENTS.md)
 │   ├── docs/                     # specs, rationale, history — mapped by docs/INDEX.md
 │   ├── scripts/                  # long-lived gates: noai_gate, lint_rules, release_check…
@@ -560,7 +583,7 @@ gate**: it is not part of the delivery surface (owner ruling 2026-11-21), so a c
 
 `agentflow/docs/INDEX.md` is the authoritative map: which document is the current spec, which is
 history, and which is design rationale. Code and judges outrank all of them. Start with these
-nine, in this order:
+eight, in this order:
 
 | Document | Read it for |
 |---|---|
@@ -575,6 +598,18 @@ nine, in this order:
 
 ## Latest updates
 
+- **2026-12-14 — Self-heal, responsibility chain, honest exhaustion signs.** `start`,
+  `--resume`, `run-agent` and the web run surface now run a startup self-heal sweep (S1–S4) by
+  default; the opening facts carry the reading (even when all four classes are `nothing`) and
+  `--no-selfheal` is the only switch that turns it off. A manuscript's write claim is handed to a
+  live same-family instance, or marked orphaned with an obligation; `manuscripts.adopt_claim`
+  lets B/E/F adopt an orphaned same-family manuscript only when the task really needs it. An E
+  exhaustion report no longer writes `signed_by="V"`: it writes `signer_required="V"` +
+  `review_state="pending_review"`, real backing comes from V's verification ledger, a missing
+  signature opens a `v-review@` obligation, and live debt is a closing-gate blocker. The closing
+  gate gains the fifth cell state `blocked_pending_fix`; a wake-up is no longer automatically a
+  monitor turn — the turn type is decided by whether the delivery demands work (`expects=work`,
+  `kind=message`, `relay@`). Prompt version is `p377`.
 - **2026-11-22 — DEMORETIRE.** The offline demo was removed wholesale: `agentflow.demo`, the
   CLI implementation, `demo/run/` artifacts and `demo/sources/` + `demo/fixtures/` fixtures.
   `agentflow demo` still parses but exits `2` with a pointer. Offline retrieval (`--provider
@@ -627,9 +662,10 @@ what it produces. The following are stated rather than hidden:
   the absolute default). `--projects-dir` is a separate axis whose default is the
   repository-level `projects/` directory, **not** `<root>/projects` — that only applies when you
   pass `--root`.
-- **Retired commands are controlled retirements.** `rebuild`, `repair` (except
-  `--backfill-grades`) and `demo` stay in the parser but exit `2` with a replacement pointer —
-  not silence, and not `0`.
+- **Retired commands are controlled retirements.** `rebuild`, `demo`, and `repair` without one
+  of its named repair flags stay in the parser but exit `2` with a replacement pointer — not
+  silence, and not `0`. Named repair paths (`--backfill-grades`, `--fix-pending-carrier`,
+  `--fix-tier-not-applicable`, `--selfheal`, …) are live and dry-run by default.
 - **`cache_tools` is not wired** into the conductor's tool surface (`cache.status` / `cache.warm`
   are CLI and web only); `agentflow/docs/KNOWN-UNWIRED.md` is the single register.
 - **A number in prose is a reading, not a spec.** Re-derive it with the commands in
@@ -640,7 +676,7 @@ what it produces. The following are stated rather than hidden:
 This repository is a research project with a strict change discipline; read the rules before
 touching anything.
 
-- **[`AGENTS.md`](AGENTS.md) — how a coding agent works here (R1–R4).** Evidence before repair;
+- **[`AGENTS.md`](AGENTS.md) — how a coding agent works here (R1–R9).** Evidence before repair;
   probes and one-off scripts go under `temp/`; one topic per commit; gates are the floor, not the
   goal. Rule R1 is the important one: for a real run, a full test suite, or any unexpected
   behaviour, gather **on-disk evidence first** (event stream, run params/results, task ledger,
@@ -696,13 +732,14 @@ agentflow/src/agentflow/tools/   **19** 个 `*_tools.py`（工具层按角色装
 
 - **16 tables** — `len(schema.TABLES)`; a seventeenth, `eval_results`, is retired (`schema.RETIRED_TABLES`, no writer).
 - **11 roles** = ten specialists (A–H, V, L) + conductor M — `len(schema.ROLES)`, `schema.CONDUCTOR_ROLE`.
-- **67 actions / 56 summonable** — `sum(len(v) for v in capabilities.CAPABILITIES.values())` and
+- **68 actions / 57 summonable** — `sum(len(v) for v in capabilities.CAPABILITIES.values())` and
   `sum(len(capabilities.actions_for(r)) for r in capabilities.ALLOWED_EDGES["M"])`.
-- **8 closing-gate cells** — `len(closing.DEFAULT_CHECKS)`. The four states are `pass` / `fail` /
-  `unknown` / `na`, and `na` is not a pass.
+- **8 closing-gate cells** — `len(closing.DEFAULT_CHECKS)`. The five cell states are `pass` /
+  `fail` / `unknown` / `na` / `blocked_pending_fix`; `na` is not a pass, and
+  `blocked_pending_fix` counts with `fail` (exit 1), not with `unknown`.
 - **30 subcommands** — `len(next(a for a in build_parser()._actions if getattr(a, "choices", None)).choices)`.
-- **123 / 126 tool items** — the union of the per-role faces with Lean off (123; `formal.*` and L
-  are absent) and the full declared count with Lean on (126).
+- **130 / 127 tool items** — the full declared count with Lean on (130; 18 modules) and the
+  union of the per-role faces with Lean off (127; 17 modules — `formal.*` and L are absent).
 - **12 lint rules, `R001–R012`** — `scripts/lint_rules.py` (`R004`/`R006` are retired and
   registered in `RETIRED_RULES`). The three `--json` writers (`scripts/lint_rules.py`,
   `tools/release_all.py`, `tools/run_each_test_file.py`) all write with `newline=""`, so their
@@ -710,7 +747,7 @@ agentflow/src/agentflow/tools/   **19** 个 `*_tools.py`（工具层按角色装
 - **Repository-size guard 72 / 95 / 2** — files over 800 lines / source functions over 200 lines
   / duplicate docstring segments, from `python tools/repo_survey.py --root .`. Baseline is
   72 / 95 / 2: it may go down, never up.
-- **Version 1.0.0 / `PROMPT_VERSION` p315** — `agentflow/pyproject.toml` and
+- **Version 1.0.0 / `PROMPT_VERSION` p377** — `agentflow/pyproject.toml` and
   `agentflow.agent_prompts.PROMPT_VERSION`. Prompt digests and `PROMPT_VERSION` move together.
 
 Recompute (from `agentflow/`, with `$env:PYTHONPATH = "src"` or after an editable install):
