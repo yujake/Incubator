@@ -232,6 +232,8 @@ def test_without_the_retry_and_the_fallback_the_money_is_gone(store: Store,
     """
     _seed_running_task(store)
     monkeypatch.setattr(LT, "ATTEMPT_CAP_S", ATTEMPT_CAP_S, raising=True)
+    # 2026-12-14：`attempts` 已不再是硬上限（预算优先）——要真的"摘掉重试"，必须同时把硬上限打开。
+    monkeypatch.setattr(LT, "ATTEMPTS_AS_HARD_CAP", True, raising=True)
     monkeypatch.setattr(LT, "RETRY_ATTEMPTS", 1, raising=True)
     monkeypatch.setattr(CF, "record_pending",
                         lambda *a, **k: {"pending_id": "", "journaled": False,
@@ -264,6 +266,8 @@ def test_the_pending_row_alone_brings_the_charge_back(store: Store, trace_on,
     """④ 次选：只摘重试、留着补写 ⇒ 待补行 + 下一次 flush 把这一笔补回来。"""
     _seed_running_task(store)
     monkeypatch.setattr(LT, "ATTEMPT_CAP_S", ATTEMPT_CAP_S, raising=True)
+    # 2026-12-14：`attempts` 已不再是硬上限（预算优先）——要真的"摘掉重试"，必须同时把硬上限打开。
+    monkeypatch.setattr(LT, "ATTEMPTS_AS_HARD_CAP", True, raising=True)
     monkeypatch.setattr(LT, "RETRY_ATTEMPTS", 1, raising=True)
     CB.defer_now(store)   # 同上：让这一笔只声明 usage_ledger + counters
     holder = _CounterHolder(store).start()

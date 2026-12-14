@@ -460,9 +460,9 @@ _REPO_LITERAL_WHITELIST: dict[str, tuple[int, str, str]] = {
     # 2026-11-22 ARCHIVE：`docs/AUDIT-VSIGN-CHANNELS-AND-PROMPTS-2026-11-04.md` 已退役到
     # `draft/`（它是 2026-11-04 的一次性审计）⇒ 那一行登记随之摘掉（文件已不在扫描面里，
     # 留着会被两向比对判成"登记过期"）。
-    "agentflow/docs/ROLE-SPECS.md": (
-        2, "文档",
-        "F 写集那一段（:279）与 F-7（:1150，自带「2026-10-27 口径」标注）；待到文档批统一"),
+    # 2026-12-14：描述面那批统一之后，ROLE-SPECS.md 里两处旧字面已改成现规范名 ⇒
+    # 这一行登记按『两向比对』摘掉（文件里 0 处命中，留着会被判成『登记过期』）。
+
     # ---- 源码：历史记录（保留原文，就地已注明现行口径）
     "agentflow/src/agentflow/agent_b/register_statement.py": (
         2, "历史",
