@@ -44,6 +44,7 @@ from . import policy as P
 from . import schema as S
 from . import sessions as SS
 from . import userio as U
+from . import workdemand as WD
 from . import llmseam as LL
 from . import promptstability as PSTAB
 from . import reconnect as RC
@@ -8008,6 +8009,10 @@ class AgentLoop:
     _monitor_turn_step: int = -1
     #: 监控回合里被出口限定拒了几次（读数；到上限之后放开，免得把一圈拒信当收工）。
     _monitor_refusals: int = 0
+    #: 最近一次唤醒回合的类型判据读数（`workdemand.monitor_turn_verdict` 那一份）。
+    #: 为什么留着它：`_mailbox_round_trip` 要在 `run.notes` 里留一句"为什么这一回合
+    #: 没收窄"，而 `_monitor_block` 只回一段文字 —— 判据只算一次，文字与读数读同一份。
+    _monitor_verdict: dict[str, Any] = field(default_factory=dict)
 
     # ---------------------------------------------------------------- 可抢占的派活（D-64）
     #: 派完在"这一步"里最多等多久（秒）。到点就把"已派出 / 还在跑"交回父代理。
@@ -8764,14 +8769,58 @@ class AgentLoop:
             lines.append(f"- （还有 {len(rows) - 40} 行没渲染）")
         return "\n".join(lines)
 
-    def _monitor_block(self, *, wakes: Mapping[str, Any], step: int) -> str:
+    def _open_item_rows(self) -> dict[str, Any]:
+        """板上挂在我名下、还没消的项（判"这一拍有没有要它干活的投递"的唯一读口）。
+
+        为什么单独读一次而不复用 `mailbox_digest`：那一份只回"这一拍新到的"
+        （`item_state == "queued"` 且这一趟没渲染过），而真机上叫醒 G7 的那条指导
+        （`t-000560`）在上一拍的 `step_tail` 里就已经投过、状态是 `seen` ——
+        按"新到的"读会读不到它，于是那一格会恒判成监控回合（缺陷原样保留）。
+        只在"这一回合真的有唤醒"时读它（`_mailbox_round_trip` 那一支），所以
+        每一步多读一次台账这件事只发生在唤醒回合上。
+
+        三态：没有 conductor / 没有台账号 / 读失败 ⇒ `checked=False` 并给理由，
+        不许折成"板上没有要它干活的投递"。
+        """
+        if self.conductor is None:
+            return {"checked": False, "rows": [], "reason": "没有 conductor 句柄"}
+        if not str(self.my_task_id or ""):
+            return {"checked": False, "rows": [], "reason": "这一趟还没有台账号"}
+        look = getattr(self.conductor, "open_items_of", None)
+        if not callable(look):
+            return {"checked": False, "rows": [],
+                    "reason": "这个 conductor 没有 `open_items_of`"}
+        try:
+            rows = [dict(r) for r in look(str(self.my_task_id))]
+        except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+            return {"checked": False, "rows": [],
+                    "reason": f"{type(exc).__name__}: {exc}"}
+        return {"checked": True, "rows": rows, "reason": ""}
+
+    def _monitor_block(self, *, wakes: Mapping[str, Any], step: int,
+                       items: Sequence[Mapping[str, Any]] = (),
+                       rows: Sequence[Mapping[str, Any]] = (),
+                       rows_checked: bool = True) -> str:
         """监控回合那一段（树形读数 + 触发原因 + 出口限定）。不是监控回合 ⇒ 空串。
 
         两个入口：① 本文件在回合边界读到唤醒（`_take_wakes` 有消费）；② 调用方
         （`autonomy` 的轮边界）把这一趟标记成监控回合（`self.monitor_of` 非空）。
+
+        但"被唤醒"只是"这一回合有唤醒"这个读数，不是回合类型的判据
+        （2026-12-14 真机 `my-research-4`：M 的一条指导投递叫醒 G7，G7 那一回合被
+        开成监控回合，正在写的论文四件交付全被拒）。类型由
+        `workdemand.monitor_turn_verdict` 判：投给我的那一批里有一条要它干活
+        （`expects=work` / `kind=message` / `input_key=relay@`）⇒ 这是执行回合，
+        这一段不出现、出口也不收窄；只有纯通报（到点 / 轮查 / 保活 / 回执）才收窄。
+
+        FC-27：业主已批准（"修到产出论文"）；noai_gate 仍报 required_approvals=2，
+        本次只满足 1/2（业主 1 名）。
         """
-        triggered = bool(wakes.get("consumed")) or bool(str(self.monitor_of or ""))
-        if not triggered:
+        verdict = WD.monitor_turn_verdict(
+            wakes=wakes.get("consumed") or (), monitor_of=self.monitor_of,
+            rows=rows, items=items, step=step, rows_checked=rows_checked)
+        self._monitor_verdict = dict(verdict)
+        if not verdict.get("woke") or not verdict.get("monitor"):
             return ""
         wake_ids = [str(e.get("wake_id") or "") for e in (wakes.get("consumed") or ())]
         reasons = [str(e.get("reason") or "") for e in (wakes.get("consumed") or ())]
@@ -9388,10 +9437,12 @@ class AgentLoop:
         # 同一拍里既有子代理唤醒又有轮查时，那一拍仍是监控回合（子代理那一条要的就是
         # "被叫醒只看全树"），轮查的正文照旧在增量里，SOP 从下一拍起可执行。
         patrol_block = self._patrol_wake_block(wakes)
-        monitor = self._monitor_block(
-            wakes={"consumed": [e for e in consumed
-                                if isinstance(e, Mapping) and not CLK.is_patrol_timer(e)]},
-            step=step)
+        # 唤醒本身不是回合类型的判据（见 `workdemand` 的模块 docstring）：这一回合
+        # 是不是监控回合，要等下面读完信箱、知道"投给我的那一批里有没有要我干活的"
+        # 才判得出。轮查的唤醒不进监控档这一条不变（理由见上），这里只把它从判据的
+        # 输入里摘掉；`monitor` 的落点因此挪到信箱投递之后（只有 `parts` 读它）。
+        wake_list = [e for e in consumed
+                     if isinstance(e, Mapping) and not CLK.is_patrol_timer(e)]
         # ---- 子代理返场：与板项 / 留言同一条投递点
         #
         # 位置在这一处的理由：唤醒已经消费完（有唤醒就是监控回合，不再等孩子，
@@ -9452,6 +9503,29 @@ class AgentLoop:
         msg_ids = [x for x in got.get("msg_ids") or () if x]
         # 「最近被撤销」的键只进渲染集（这一格没有状态机可推进：被撤的行已经是 done）。
         revoked_ids = [x for x in got.get("revoked_ids") or () if x]
+        # ---- 回合类型（2026-12-14 真机 `my-research-4` 的硬缺陷）：判据在 `workdemand`。
+        #
+        # 位置必须在读完信箱之后：这一格要问的是"投给我的那一批里有没有一条要我干活"，
+        # 而那一批正是上面 `mailbox_digest` 刚读到的（外加板上刚投过、还没消的项 ——
+        # 叫醒 G7 的那条指导上一拍就投过、状态已是 `seen`，只读"新到的"会漏掉它）。
+        # 位置也只能在这里：`monitor` 只被下面的 `parts` 与 `_monitor_turn_step` 读。
+        woke = bool(wake_list) or bool(str(self.monitor_of or ""))
+        open_rows = self._open_item_rows() if woke else {
+            "checked": True, "rows": [], "reason": ""}
+        monitor = self._monitor_block(
+            wakes={"consumed": wake_list}, step=step,
+            items=got.get("items") or (),
+            rows=open_rows.get("rows") or (),
+            rows_checked=bool(open_rows.get("checked")))
+        if woke and not monitor:
+            verdict = self._monitor_verdict
+            run.notes.append(
+                f"第 {step} 步是被唤醒的，但落地的是要它干活的投递"
+                f"（{verdict.get('demand') or '判据没给证据'}）⇒ 本回合是执行回合，"
+                "出口不收窄（`monitor_turn_restricted` 不作用在这一步）"
+                + ("" if verdict.get("checked", True) else
+                   "；注意：板上未消项那一格没读成（checked=false），这一格判成"
+                   "执行回合凭的是这一拍新投的那一批"))
         parts = [x for x in (monitor, patrol_block, str(children.get("text") or ""),
                              str(got.get("text") or "")) if x]
         checked = bool(got.get("checked"))

@@ -811,7 +811,12 @@ def run_autonomous(role: str, task: str, *, store: Any, registry: Any,
             if not monitoring_of:
                 # 收件箱里那一条唤醒（S-G）也开的是"监控回合"：两类唤醒的区别只在触发源。
                 monitoring_of = "收件箱里有没投递的留言（S-G 的唤醒）"
-            notes.append(f"第 {index} 轮是监控回合：{monitoring_of}")
+            # 这一格只说"这一轮是被唤醒开起来的"（`run_role` 的 `monitoring_of`）。
+            # 回合类型（监控 / 执行）由 `workdemand.monitor_turn_verdict` 在循环里
+            # 按"投给我的那一批要不要我干活"判 —— 所以这里不写死"是监控回合"：
+            # 2026-12-14 真机 `my-research-4` 的缺陷正是这句口径把一次执行回合写成了
+            # 监控回合（runs/G-20261214-124525-001.json）。
+            notes.append(f"第 {index} 轮是被唤醒开起来的：" + monitoring_of)
         if index == 1:
             # 第一轮也要带上用户的最新回答（"先答后跑"与"跑到一半答了"是同一件事：
             # 问答频道是跨轮的，不该只在第 N>1 轮才被读到）
