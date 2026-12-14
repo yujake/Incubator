@@ -32,14 +32,13 @@
 
 | 键 | 缺省 | 含义 |
 |---|---|---|
-| 尝试次数 | 5 | 一张表最多试几次（含第一次） |
+| 尝试次数 | 5 | 预算关掉时的次数上限（含第一次）；`ATTEMPTS_AS_HARD_CAP=True` 时才是压过预算的硬上限 |
 | 单次上限 | 10.0 秒 | 每次 `acquire` 自己最多等多久（再被 `tx` 的 `timeout` 与剩余预算夹住） |
 | 退避基数 | 0.1 秒 | 第 k 次退避 = `基底 * 2**k`，夹在 `上限` 之内，再乘 0.5–1.5 的抖动 |
 | 退避上限 | 4.0 秒 | 单次退避的天花板 |
 | 总预算 | 90.0 秒 | 一张表累计等待的上界；超了就判死（不是"再多睡一觉"） |
 
-退避的等待走 `clock.await_io`（`kind="lock_retry"`）：框架内部的每一次等待都要进
-主时钟那本账（`out/clock/waits.json`），这里没有例外。
+退避走 `clock.await_io`（`kind="lock_retry"`）；框架内部的每一次等待都要进主时钟那本账（`out/clock/waits.json`），这里没有例外。
 """
 
 from __future__ import annotations
@@ -88,8 +87,10 @@ FLUSH_EVERY_S = 2.0
 
 # ---- 重试策略（模块常量：每次取锁现读，判据可 monkeypatch） ----
 
-#: 一张表最多试几次（含第一次）。
+#: 预算关掉/旧口径下最多试几次（含第一次）。
 RETRY_ATTEMPTS = 5
+#: True = 旧口径（attempts 到上限就判死，不看预算）；缺省 False = 总预算为主。
+ATTEMPTS_AS_HARD_CAP = False
 #: 单次 `acquire` 的等待上限（秒）。再被 `tx(timeout=...)` 与剩余预算夹住。
 ATTEMPT_CAP_S = 10.0
 #: 第一次退避的秒数（之后翻倍）。
@@ -237,6 +238,7 @@ def reset_switch() -> None:
 def policy() -> dict[str, Any]:
     """这一刻的重试策略（每次取锁现读模块常量，于是判据能改它们）。"""
     return {"attempts": max(1, int(RETRY_ATTEMPTS)),
+            "attempts_hard_cap": bool(ATTEMPTS_AS_HARD_CAP),
             "attempt_cap_s": max(0.0, float(ATTEMPT_CAP_S)),
             "backoff_base_s": max(0.0, float(BACKOFF_BASE_S)),
             "backoff_cap_s": max(0.0, float(BACKOFF_CAP_S)),
@@ -478,7 +480,8 @@ def acquire_lock(make_lock: Callable[[], Any], *, store: Any, table: str,
                               "total_waited_s": round(waited, 3),
                               "holders": _holders_locked(table), "stack": _stack()}
                     _park(record, slow=True)
-            gave_up = attempts >= pol["attempts"]
+            budget_primary = pol["budget_s"] > 0 and not pol["attempts_hard_cap"] and cap > 0
+            gave_up = attempts >= pol["attempts"] and not budget_primary
             delay = min(pol["backoff_cap_s"], pol["backoff_base_s"] * (2 ** (attempts - 1)))
             delay *= random.uniform(JITTER_LOW, JITTER_HIGH)
             over_budget = pol["budget_s"] > 0 and waited + delay > pol["budget_s"]

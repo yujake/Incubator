@@ -16,7 +16,7 @@
 |---|---|---|
 | ① | 短写者高频写 + 一个长读者 ⇒ 读者重试后成功 | 退避重试真的把"一次等锁"从判死降级成重试 |
 | ② | 埋点里读得到"谁持锁多久、谁等了多久" | 那个缺失的读数真的落在盘上（不是只在内存里） |
-| ③ | 把重试摘掉 ⇒ ① 必红 | ① 的绿来自重试那一步，不是"锁本来就抢得到" |
+| ③ | 把重试摘掉（次数改回硬上限 1）⇒ ① 必红 | ① 的绿来自重试那一步，不是"锁本来就抢得到" |
 
 判据里的耗时不用裸 `sleep` 造先后（规矩 R5）：写者"持锁一段时间"用
 `_busy_wait`（忙等到真的过线），读者"等过"由它自己的读数判。
@@ -199,11 +199,13 @@ def test_without_the_retry_the_same_scenario_dies(store: Store, trace_on,
                                                   monkeypatch) -> None:
     """③ 反真空：把重试摘掉（回到"一次 acquire 拿不到就判死"）⇒ ① 必红。
 
-    注入的是旧口径本身：`RETRY_ATTEMPTS = 1`（只试一次，不睡退避）。同一个场景、
-    同一个写者节奏 —— 读者必须抛 `StoreError`，而且那句错误串要写清
+    注入的是旧口径本身：`ATTEMPTS_AS_HARD_CAP = True` 加 `RETRY_ATTEMPTS = 1`
+    （次数是硬上限、只试一次、不睡退避）。同一个场景、同一个写者节奏 ——
+    读者必须抛 `StoreError`，而且那句错误串要写清
     "试了几次、共等多久、最后是谁在写"（真机那两条只有一句"可能有另一个智能体
     持有该锁"，读账的人照着它去查了一个不存在的对手）。
     """
+    monkeypatch.setattr(LT, "ATTEMPTS_AS_HARD_CAP", True, raising=True)
     monkeypatch.setattr(LT, "RETRY_ATTEMPTS", 1, raising=True)
     got = _writer_then_reader(store)
 

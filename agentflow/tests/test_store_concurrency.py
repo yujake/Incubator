@@ -203,8 +203,11 @@ def test_atomic_write_leaves_no_tmp_residue(store: Store) -> None:
     assert "concepts.json" not in _clean_data_files(), "并表之后老表文件不该再出现在盘上"
 
 
-def test_lock_timeout_raises_store_error(tmp_path: Path) -> None:
-    """另一个进程持锁时，极短 timeout 的事务必须抛 StoreError（而不是静默穿透）。"""
+def test_lock_timeout_raises_store_error(tmp_path: Path, monkeypatch) -> None:
+    """另一个进程持锁时，总预算用尽的事务必须抛 StoreError（而不是静默穿透）。"""
+    from agentflow import locktrace as LT
+
+    monkeypatch.setattr(LT, "BUDGET_S", 1.0, raising=True)
     root = tmp_path / "ws"
     st = Store(root)
     st.init()

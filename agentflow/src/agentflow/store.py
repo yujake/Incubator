@@ -1544,8 +1544,8 @@ class Store:
             for t in ordered:
                 # 取锁走 `locktrace`（`FC-27` 提案第 1、2 条）：那里做三件事 ——
                 # ① 量这一次等/持多久并落点；② 同线程重入立刻报（而不是等满上限）；
-                # ③ 一次拿不到就按退避重试，策略用尽才判死（错误串里带次数、总时长、
-                # 最后是谁在写）。下面这一段只负责"拿不到就翻成 `StoreError`"。
+                # ③ 拿不到就按退避重试，总预算用尽才判死（预算还有剩时尝试次数不先
+                # 判死；错误串里带次数、总时长、最后是谁在写）。下面只负责翻成 `StoreError`。
                 try:
                     lk, grant = LT.acquire_lock(
                         lambda t=t: FileLock(str(self.locks / f"{t}.lock")),
