@@ -62,7 +62,7 @@ docs/
 ├─ 用户与运维
 │  ├── INSTALL-AND-FIRST-RUN.md ..... 装到第一次 --dry-run（每条命令真跑过，输出是原文）
 │  ├── USER-GUIDE-CLI.md ............ CLI 手册：装 / init / 起一趟 / 看进度 / 插话答问叫停 / 续跑
-│  ├── USER-GUIDE-WEB.md ............ Web 手册：两档 / 十页 / 写端点 / CSRF / 状态码与修法
+│  ├── USER-GUIDE-WEB.md ............ Web 手册：两档 / 九页 / 写端点 / CSRF / 状态码与修法
 │  ├── USER-TEST.md ................. 人读验收剧本（付费真机：停在等答 → 答 → 接着跑 → 两道门）
 │  ├── CLI-CONTRACT.md .............. inspect 组 --json 的机器可读契约：外层四格 / data / 三态
 │  ├── LIMITS-AND-NON-GOALS.md ...... 已知限制 ＋ 不做清单 ＋ 可证伪条件

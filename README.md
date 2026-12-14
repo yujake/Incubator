@@ -453,7 +453,7 @@ passing `--root` pins it.
   `stats gates`, `closing`), interjection / answering / stopping, resuming, common errors and the
   tri-state readings. Every command in it was actually run.
 - **Web manual** — [`agentflow/docs/USER-GUIDE-WEB.md`](agentflow/docs/USER-GUIDE-WEB.md):
-  read-only vs `--allow-writes`, ports and the `--root` trap, the ten pages and what each shows,
+  read-only vs `--allow-writes`, ports and the `--root` trap, the nine pages and what each shows,
   the POST endpoints and CSRF, and the 403/400/409/404 `kind` values with fixes.
 - **`start` in one place** — what to do / where / how much / Lean on or off, including
   `--mode auto|research|role|topic|project|cold|warm`, `--lean on|off|auto`,

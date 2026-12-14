@@ -387,7 +387,7 @@ COMPONENTS: tuple[tuple[str, str, str, str, str, str], ...] = (
     (
         "读数与网页",
         "src/agentflow/readouts.py",
-        "把台账读成给人看的读数（CLI stats、status-report、网页十页）。",
+        "把台账读成给人看的读数（CLI stats、status-report、网页九页）。",
         "readouts.scan（一次读盘，四份读数共用）、errors 与 flow 与 cost 与 gates 四切面；"
         "webui 的 readers 与 writes（POST 端点，CSRF 与回环来源校验）。",
         "只读 data 与 out；写 out/report",

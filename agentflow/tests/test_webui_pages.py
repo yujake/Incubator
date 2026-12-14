@@ -38,8 +38,9 @@ from agentflow.webui import routes
 REPO = pathlib.Path(__file__).resolve().parents[1]
 UI_SRC = REPO / "ui" / "src"
 
-#: 十页的文件名 → 那一页那条（或那几条）端点（2026-10-12：业主的预算窗口与监控加了后三页；
-#: 2026-10-24：错误动作从首页那一栏独立成页，第十页是 `RoleErrorsPage`）。
+#: 页面组件（九个导航页 + `Run` 详情页，共 10 个）的文件名 → 那一页那条（或那几条）端点
+#: （2026-10-12：业主的预算窗口与监控加了后三页；2026-10-24：错误动作从首页那一栏独立成页，
+#: 独立组件是 `RoleErrorsPage`）。
 PAGES: dict[str, tuple[str, ...]] = {
     "Home": ("/api/state",),
     "RoleErrorsPage": ("/api/errors", "/api/errors/categories"),
@@ -803,7 +804,7 @@ _TRI_STATE_LIVES_ELSEWHERE = {"Help", "RoleErrorsPage"}
 
 
 def test_every_page_is_registered_and_every_page_source_exists() -> None:
-    """反真空：十页都在这一组里，源码都在盘上，而且每页都有三态落点。
+    """反真空：九个导航页与 Run 详情页（页面组件共 10 个）都在这一组里，源码都在盘上，而且每页都有三态落点。
 
     没有这一条，"页面改名/被删"会让上面几条以 skip 的形态静默变绿 —— 绿得毫无内容。
     2026-10-12：`Help` 页刻意不调端点（它是说明页），但"在盘上 + 不自己 fetch"
@@ -857,7 +858,7 @@ def _markdown_marker_problems(label: str, text: str) -> list[str]:
 
 
 def test_no_page_prints_markdown_markers_to_the_screen() -> None:
-    """十页与各组件的渲染正文里不许有 markdown 记号（`粗` 会被原样印出来）。
+    """各页面组件与各组件的渲染正文里不许有 markdown 记号（`粗` 会被原样印出来）。
 
     为什么单列一条：这一批实测漏过两处 —— Help 页的「验收」、预算页重设按钮的
     `impact`（`会把总额覆盖成 $…`）。两处都不是 JSX 能消化的语法，用户看到的是

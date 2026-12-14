@@ -161,7 +161,7 @@ def _page_sources(root: pathlib.Path = PAGES) -> dict[str, str]:
 
 # ====================================================================== 正控
 def test_every_cell_in_every_page_goes_through_a_getter() -> None:
-    """正控：全 10 个页面、每一个单元格都合规（R1 / R2 都 0 条）。"""
+    """正控：九个导航页加 Run 详情页（页面组件共 10 个）、每一个单元格都合规（R1 / R2 都 0 条）。"""
     sources = _page_sources()
     assert sources, "ui/src/pages 下一个 .tsx 都没读到 ⇒ 这条判据是空转"
     problems = audit_page_sources(sources)
@@ -175,7 +175,7 @@ def test_the_scan_is_not_vacuous() -> None:
     它会对空集合恒绿 —— 那正是"看起来还在挡着什么"的形态。
     """
     sources = _page_sources()
-    assert len(sources) >= 8, sorted(sources)          # 10 个页面（少两个就说明没扫全）
+    assert len(sources) >= 8, sorted(sources)          # 页面组件共 10 个（九个导航页 + Run 详情页；少两个就说明没扫全）
     counts = {name: len(cells(_strip_comments(text))) for name, text in sources.items()}
     assert sum(counts.values()) >= 100, counts          # 实测 140 个单元格
     with_cells = {name for name, n in counts.items() if n}

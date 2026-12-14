@@ -468,10 +468,10 @@ def test_the_panel_is_not_an_isolated_page() -> None:
     两条断言：
     - `main.tsx` 的客户端路由表没有因为这一批多出一条（多一条就要动 C4 契约表 ——
       而名册是运行态监控的一块，它应当在「在飞」页里）；
-    - `pages/` 下没有多出 `Roster.tsx` 这样的第十页（组件在 `components/` 里）。
+    - `pages/` 下没有多出 `Roster.tsx` 这样独立的一页（组件在 `components/` 里）。
     """
     main_text = (UI_SRC / "main.tsx").read_text(encoding="utf-8")
-    assert "/roster" not in main_text, "别把名册做成第十页（C4 表里没有这条路由）"
+    assert "/roster" not in main_text, "别把名册做成独立的一页（C4 表里没有这条路由）"
     assert not (UI_SRC / "pages" / "Roster.tsx").exists(), (
-        "名册不该是 pages/ 下的第十页：它是「在飞」页里的一块面板")
+        "名册不该是 pages/ 下的独立一页：它是「在飞」页里的一块面板")
     assert ROSTER_TSX.is_file(), "名册面板组件应当在 components/ 里"
