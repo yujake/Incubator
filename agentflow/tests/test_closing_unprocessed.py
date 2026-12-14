@@ -249,7 +249,7 @@ def test_the_third_queue_has_its_own_leg(tmp_path: pathlib.Path) -> None:
          "max": 0},
     ])
     # 2026-11-23（REAL-FIX-6 ①）：`out/review/` 是「退役布局」（2026-11-22 SCRIPTS-OLD-PATH：
-    # `closing.py:3477` 与 `cli.py:5219` 都已改指 `out/report/`），而本文件的报告来自
+    # `closing.py:3477` 与 `cli.py::build_parser` 都已改指 `out/report/`），而本文件的报告来自
     # `_write_report`（`tests/test_closing_gate.py:98`）—— 它写的正是 `out/report/REPORT.md`。
     # 旧 glob 因此在任何树上都取不到对象（`StopIteration`），红点落在夹具的路径上，
     # 不落在"LIT 那一行算不算得出 32"上。改指活落点；下面的断言一个字没动。
