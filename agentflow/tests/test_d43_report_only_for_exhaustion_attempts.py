@@ -205,7 +205,10 @@ def _assert_exhaustion_attempt_still_asks_for_the_blocks(tmp_path: pathlib.Path)
     assert out["evidence_kind"] == NP.SUPPORTED_ONLY_KIND == "cross_check", out
     row = _row(store, out)
     assert NP.report_problems(row), NP.report_problems(row)
-    assert NP.is_signed_exhaustion(row) is False
+    # 2026-12-14（业主裁定「穷举证明找不到签是缺陷」）：`is_signed_exhaustion` 已降为缺陷
+    # 信号（写侧不再写 `signed_by="V"`，它恒假）—— 这一档"不是证明行"改由结构判据回答。
+    assert NP.is_exhaustion_proof(row) is False
+    assert NP.signature_of(row).get("signed_by") == "", NP.signature_of(row)
     signature = NP.signature_of(row)
     assert any(ER.BLOCK_EXHAUSTION in str(p) or "enumeration" in str(p)
                for p in (signature.get("problems") or [])), signature.get("problems")
@@ -263,7 +266,15 @@ def test_3_a_complete_exhaustion_attempt_is_still_proof(tmp_path: pathlib.Path) 
     assert out["report_problems"] == [], out["report_problems"]
     assert out["evidence_kind"] == "proof", out
     row = _row(store, out)
-    assert NP.is_signed_exhaustion(row) is True, row
+    # 2026-12-14（业主裁定「穷举证明找不到签是缺陷」）：正控跟到结构判据
+    # `is_exhaustion_proof`（不读签名者）；写侧只写「该由 V 签、现在待审」，
+    # 所以 `signed_by` 必须是空串、签的两格点名 V 与 pending_review。
+    # 改回旧口径（`is_signed_exhaustion is True`）在今天恒假 —— 那一格不再是选择子。
+    assert NP.is_exhaustion_proof(row) is True, row
+    sig = NP.signature_of(row)
+    assert sig.get("signed_by") == "", sig
+    assert sig.get(NP.SIGNER_REQUIRED_KEY) == NP.PROOF_SIGNER, sig
+    assert sig.get(NP.REVIEW_STATE_KEY) == NP.REVIEW_PENDING, sig
     assert NP.report_problems(row) == [], NP.report_problems(row)
     assert ER.landing_problems(row) == [], ER.landing_problems(row)
     blocks, missing = ER.blocks_of(report_file.read_text(encoding="utf-8"))
