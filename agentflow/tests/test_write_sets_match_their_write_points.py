@@ -248,6 +248,20 @@ NOT_ROLE_CHANNELS: dict[str, str] = {
                                      "留痕）：修复命令不是任何角色的动作，不进角色写集；判据是 "
                                      "V 的台账判词（`numericproof.exhaustion_backing`），"
                                      "不是角色写权限",
+    # 2026-12-15：上面那条修复命令拆出的两份（只为压回体量软基线，口径未改）。
+    # 写点仍在 `store.tx('experiments', actor='repair')` 里逐行 upsert，
+    # 表名是字面量，所以它们会进 `files_with_write_points`，必须登记归属。
+    "exhaustionrestorerepair.py": "`repair --restore-defective-exhaustion` 的整笔回写"
+                                   "（按修复后的会审把被误降的穷举证明行恢复成 proof，只改 "
+                                   "`evidence_kind` 与行上留痕）：修复命令不是任何角色的动作，"
+                                   "不进角色写集；它是 `defectiveexhaustionrepair.py` 拆出的"
+                                   "同一条维护路，调用者身份取 `actor='repair'`，"
+                                   "写权限面仍由 `store.direct_write_refusal` 守",
+    "exhaustionrelinkrepair.py": "`repair --relink-exhaustion-report` 的整笔回写"
+                                  "（E 改报告后把行上的报告绑定重落成盘上当前那一份，只改 "
+                                  "`observations.exhaustion_report` 与留痕）：修复命令不是任何"
+                                  "角色的动作，不进角色写集；同族维护路，`actor='repair'`，"
+                                  "不补签、不降档，写权限面仍由 `store.direct_write_refusal` 守",
 }
 
 #: 实际写、但登记为不进写集的 (角色, 表) -> 理由。
