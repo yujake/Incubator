@@ -125,22 +125,16 @@ export function Live() {
               <b>未收口（进程在但这一趟已无活动）{cell(l.unclosed_inactive)} 条</b>；
               <b>已不在跑 {cell(l.unclosed_stale)} 条</b>；
               <b>判不了 {cell(l.unclosed_unknown)} 条</b>
-              （判据是登记里那个宿主 pid 还活不活：pid 活着只说明宿主还在 —— 这一趟有没有
-              活动看心跳那一格；心跳超过租约的是「未收口」，它不是"已退出"，也不是名册上
-              那枚「疑似停滞」（那一枚说的是当前 bind 的那一趟还挂在 running 行上，属于
-              活循环；「未收口」只是记账债）；登记着、全都不在了才叫"已退出"；拿不到登记
-              退回"这场会话的顶趟收没收到 end"，连这份会话都读不成的是「判不了」——
-              不许把它折成"不是死的"）。这四档由读数层分开给
-              （`unclosed_running` / `unclosed_inactive` / `unclosed_stale` /
-              `unclosed_unknown`），下面那张表把四档都列出来 —— 已不在跑的行格内写
-              「已不在跑」（悬停里是"宿主进程已退出/被叫停，不是活着"），判不了的行写「判不了」。
+              （判据是登记里那个宿主 pid 还活不活：pid 活着看心跳，超过租约的是「未收口」；
+              登记着且全都不在了才是「已不在跑」；拿不到登记才退回「这场会话的顶趟收没收到 end」；
+              连会话都读不成的是「判不了」—— 不许把它折成"不是死的"。四档由读数层分开给，
+              下面那张表逐行标出）。
             </div>
             {/* 2026-12-10（业主报的假读数）：租约只作"多久没动静"的辅助读数。
                 改前没有任何一行说这件事，于是"心跳静默了多久"被读成"进程已退出"。 */}
             <div class="readings">
-              心跳那一列只是「多久没动静」（<span class="mono">out/steps/&lt;task_id&gt;.jsonl</span>{" "}
-              的 mtime 距今多久），租约 <b>{cell(l.lease_sec)}</b> 秒；它<b>不是</b>「进程已退出」的判据
-              —— 进程在不在只看宿主 pid。{l.loop_note}
+              心跳只回答「多久没动静」（<span class="mono">out/steps/&lt;task_id&gt;.jsonl</span>{" "}
+              的 mtime 距今多久），租约 <b>{cell(l.lease_sec)}</b> 秒；进程在不在只看宿主 pid。{l.loop_note}
             </div>
             {l.unclosed_loops_tri === "computed" ? null : (
               <div class="tri-reason">未收尾循环：{l.unclosed_loops_tri} —— {l.unclosed_loops_why}</div>
@@ -152,7 +146,7 @@ export function Live() {
             )}
             <div class="readings">
               停机开关问的是「有没有活进程」：<b>{cell(l.answer)}</b>（有 / 没有 / 没查成）。
-              循环记录的多寡不改变这一格 —— 没有活进程时，再多的未收尾记录也不该读成「有」。
+              循环记录再多也不改变这一格。
             </div>
             <Table
               rows={loopRows}
