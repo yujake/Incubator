@@ -3439,7 +3439,7 @@ def _speak_to_conductor(spec: RunSpec, args, *, launch=None):
 
     def _in_process(argv: list[str]) -> SU.Launch:
         sid = str(getattr(args, "sid", "") or "") or "当天"
-        state = SU.conductor_state(root)
+        state = SU._conductor_state(root)
         for one in (state.get("stale") or ()):
             if not isinstance(one, dict):
                 continue

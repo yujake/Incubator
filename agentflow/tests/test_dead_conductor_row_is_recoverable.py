@@ -13,7 +13,7 @@
   收件箱。
 
 根因在 `startup.conductor_running`：它只看 `tasks.status == running`，不看
-`runs/*.pid` 里那个登记进程还在不在。修法：`conductor_state` 在 "status=running"
+`runs/*.pid` 里那个登记进程还在不在。修法：`_conductor_state` 在 "status=running"
 之后补一层进程面探活（`stopctl.alive`，与 `live_loop_reading` 同源）。
 
 ## 这一份钉四件事
@@ -107,7 +107,7 @@ def test_a_dead_pid_running_row_is_recovered_by_start_and_resume(
     dead = _dead_pid()
     stopctl.register_pid(ws, "M", SID, pid=dead, task_id=TID)
 
-    state = SU.conductor_state(ws)
+    state = SU._conductor_state(ws)
     assert state["checked"] is True, state
     assert state["owner"] == "", state
     assert state["running"] == [TID], state
@@ -142,7 +142,7 @@ def test_a_live_pid_running_row_still_blocks_resume_and_takes_interjection(
     _seed_running_m(ws)
     stopctl.register_pid(ws, "M", SID, pid=os.getpid(), task_id=TID)
 
-    state = SU.conductor_state(ws)
+    state = SU._conductor_state(ws)
     assert state["owner"] == TID, state
     assert state["stale"] == [], state
 
@@ -172,7 +172,7 @@ def test_without_the_pid_liveness_check_the_dead_row_blocks_resume_again(
     # 把"pid 存活"判据摘掉：死 pid 被判成活 ⇒ 死行又成了"主控正在跑"。
     monkeypatch.setattr(stopctl, "alive", lambda pid: True)
 
-    state = SU.conductor_state(ws)
+    state = SU._conductor_state(ws)
     assert state["owner"] == TID, ("摘掉进程面探活之后死行又算在跑", state)
     assert state["stale"] == [], state
 

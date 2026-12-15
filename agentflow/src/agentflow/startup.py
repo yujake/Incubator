@@ -314,7 +314,7 @@ class Speech:
     start_code: int = 0
 
 
-def conductor_state(root: Path) -> dict[str, object]:
+def _conductor_state(root: Path) -> dict[str, object]:
     """主控 M 那一行是不是真有人跑：`tasks.status` × `runs/*.pid` 的进程存活。
 
     为什么不能只看 `tasks.status`：进程被 kill 后不会写 `agent_run_end`，行会永远
@@ -390,13 +390,13 @@ def conductor_state(root: Path) -> dict[str, object]:
 def conductor_running(root: Path) -> str:
     """台账里正在跑的主控台账号（空串 = 没在跑 / 读不成 / 行是死行）。
 
-    判据在 :func:`conductor_state`：`role == M` 且 `status == running` 的行，还要
+    判据在 :func:`_conductor_state`：`role == M` 且 `status == running` 的行，还要
     对它登记的进程做 pid 存活判定 —— 死进程留下的 running 行不算"正在跑"。一处判
     "有没有收件箱"、这里判"要不要另起一趟"；两处都读同一张表，但"在跑"要进程面背书。
     读不成按"没在跑"处理，由调用方如实说。
     """
     try:
-        return str(conductor_state(Path(root)).get("owner") or "")
+        return str(_conductor_state(Path(root)).get("owner") or "")
     except Exception:  # noqa: BLE001 - 读不成 = 不知道，按"没在跑"交给下一层
         return ""
 
@@ -459,7 +459,7 @@ def speak(root: Path, body: str, *, sid: str = "", subject: str = "用户指令"
     owner = "" if dry_run else conductor_running(root)
     stale_note = ""
     if not dry_run and not owner:
-        state = conductor_state(root)
+        state = _conductor_state(root)
         stale = [one for one in (state.get("stale") or ()) if isinstance(one, dict)]
         if stale:
             named = "、".join(
