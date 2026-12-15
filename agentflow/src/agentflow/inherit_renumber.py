@@ -49,7 +49,7 @@ from typing import Any, Callable, Iterable, Mapping
 from . import manuscriptfamily as MF
 from . import manuscriptids as MIDS
 from . import schema as S
-from .inherit_closure import INHERIT_TABLES, _as_rel, _proof_sort_key
+from .inherit_closure import INHERIT_TABLES, _as_rel
 
 #: 引用前缀 → 它指向哪张表（`schema.CITATION_PREFIXES` 的唯一声明面，这里只做反转）。
 PREFIX_OF_TABLE: dict[str, str] = {table: prefix
@@ -477,26 +477,30 @@ def _derive_manuscript_id(row: Mapping[str, Any]) -> tuple[str, str]:
     为什么不能反过来（先映射 `manuscript_id` 再写）：真机 `stmt:000039` 的
     `manuscript_id=000013` 与它自己的 `manuscripts={1:…000002, 2:…000009}` 先天不一致
     （另一行 `stmt:000050` 的稿确实是 000013）；按裸号映射会把 000013→000009，于是
-    `stmt:000039` 与 `stmt:000050` 撞在同一个裸号上。以路径为真相 ⇒ 取证明号最大
-    的那一份（现行版本），并把这个"顺手修对"的事实写进读数，不静默改。
+    `stmt:000039` 与 `stmt:000050` 撞在同一个裸号上。以路径为真相 ⇒ 现行稿按行上的
+    `proof_no` 取（没有 `proof_no` 的旧行才退回最大证明号，唯一实现：
+    `statementrowcells.current_manuscript`），并把这个"顺手修对"的事实写进读数，
+    不静默改。
     """
-    mss = row.get("manuscripts")
-    if not isinstance(mss, Mapping) or not mss:
+    from . import statementrowcells as SRC   # 惰性：现行稿选择的唯一实现
+
+    picked = SRC.current_manuscript(row)
+    rel = _as_rel(picked.get("path"))
+    if not rel:
         return "", ""
-    key = sorted(mss, key=_proof_sort_key)[-1]
-    reading = MF.classify_manuscript(_as_rel(mss.get(key)))
+    reading = MF.classify_manuscript(rel)
     if reading.get("tier") == MF.TIER_FAMILY:
         return str(reading.get("manuscript_id") or ""), str(reading.get("family") or "")
     return "", ""
 
 
 def _old_primary_id(row: Mapping[str, Any]) -> str:
-    """这一行的 `manuscripts` 里证明号最大那一份的旧裸稿号（认不出 ⇒ 空串）。"""
-    mss = row.get("manuscripts")
-    if not isinstance(mss, Mapping) or not mss:
-        return ""
-    key = sorted(mss, key=_proof_sort_key)[-1]
-    return _id_of_rel(_as_rel(mss.get(key)))
+    """这一行的现行稿（按 `proof_no`；没有 `proof_no` 的旧行退回最大证明号）的旧裸稿号。"""
+    from . import statementrowcells as SRC   # 惰性：现行稿选择的唯一实现
+
+    picked = SRC.current_manuscript(row)
+    rel = _as_rel(picked.get("path"))
+    return _id_of_rel(rel) if rel else ""
 
 
 def _iter_cells(node: Any, parts: list[str],

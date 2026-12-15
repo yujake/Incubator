@@ -158,17 +158,18 @@ def _as_stmt_id(value: Any) -> str:
 
 
 def latest_manuscript(row: Mapping[str, Any]) -> tuple[str, str]:
-    """这一行的「现行」手稿：`(证明号, 路径)`（`manuscripts` 里证明号最大的那一份）。
+    """这一行的「现行」手稿：`(证明号, 路径)`（按行上的 `proof_no` 取）。
 
-    为什么取最大证明号：`manuscripts` 的键是证明号（`1` 起），后写的那一版是现行版；
-    `sign_reading` 问的是"这一版正文签没签"，拿旧版去问会把"改稿后没签"读成"签过"。
+    现行稿不是"证明号最大的那一份"：台账行上的 `proof_no` 才是指向现行稿的那根指针；
+    行上没有 `proof_no` 的旧行才退回最大证明号（唯一实现：
+    `statementrowcells.current_manuscript`）。`sign_reading` 问的是"这一版正文签没签"，
+    拿另一份号去问会把"改稿后没签"读成"签过"、或反过来。
     没有 `manuscripts` ⇒ `("", "")`（不猜 `manuscript_id`：那一格没有族、也没有版本）。
     """
-    mss = row.get("manuscripts")
-    if not isinstance(mss, Mapping) or not mss:
-        return "", ""
-    key = sorted(mss, key=IC._proof_sort_key)[-1]
-    return str(key), str(mss.get(key) or "")
+    from . import statementrowcells as SRC   # 惰性：现行稿选择的唯一实现
+
+    picked = SRC.current_manuscript(row)
+    return str(picked.get("proof_no") or ""), str(picked.get("path") or "")
 
 
 def _placeholder_reading(row: Mapping[str, Any]) -> dict[str, str]:

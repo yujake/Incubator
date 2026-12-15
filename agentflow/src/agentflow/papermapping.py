@@ -4774,39 +4774,97 @@ def appendix_row_keys(block: str) -> list[tuple[str, str]]:
     return out
 
 
-def _ledger_proof_files(project_root: str | Path | None) -> dict[str, str]:
-    """`stmt:<号>` → 证明稿完整相对路径（台账 `statements.manuscripts` 的现值）。
+def _ledger_proof_file_readings(project_root: str | Path | None
+                                ) -> dict[str, dict[str, Any]]:
+    """`stmt:<号>` → 现行证明稿的读数（路径 + 正文 sha 对拍；纯读、三态）。
 
-    只读、三态：根没给 / 台账读不成 ⇒ 空字典（附录那一列退回 `MAPPING.json` 的 `file`，
-    不编造路径）。同一命题有多份稿时取"证明号最大的那一份"（与 `fill_evidence_cells`
-    取现行稿同向：台账把现行稿记在最新证明号上）。
+    现行稿的权威是台账行上的 `proof_no`（不是"证明号最大的那一份"）：
+    `fill_evidence_cells` 按 `row.proof_no` 取 `statements.manuscripts[证明号]`，
+    `statementrowcells` 与读侧的 `proof_no` 也走同一根指针。行上没有 `proof_no`
+    的旧行才退回最大证明号（`statementrowcells.current_manuscript` 的唯一实现）。
+
+    取到稿后按 V 签同一把尺算它的 `## 证明` 正文 sha，与行上的 `proof_sha256` 对拍：
+    - `same`：两个指针同版；
+    - `split`：正文 sha 不同 ⇒ 仍按 `proof_no` 指的那一份，不改拿最大号或"看起来
+      像"的另一份顶替（现有判法见 `two_pointer_reading`：这是红，不是选哪一份的问题）；
+    - `unreadable` / `absent` / `no_proof_sha`：没查成，不折成同版也不折成不同版；
+    - `no_manuscript`：`proof_no` 指空（或旧行没有可用稿），路径为空。
+
+    返回的每条读数带 `checked` / `proof_no` / `proof_no_source` / `path` /
+    `proof_sha256` / `manuscript_body_sha` / `sha_ok` / `state` / `why`。
+    根没给 / 台账读不成 ⇒ 空字典（不是"每个命题都读过了"）。
     """
+    out: dict[str, dict[str, Any]] = {}
     if project_root is None:
-        return {}
+        return out
     rows, _why = _statement_ledger_rows(project_root)
     if not rows:
-        return {}
-    out: dict[str, str] = {}
+        return out
+    from . import statementrowcells as SRC   # 惰性：现行稿选择的唯一实现
+
     for row in rows:
         sid = str(row.get("stmt_id") or "").strip()
-        paths = row.get("manuscripts")
-        if not sid or not isinstance(paths, Mapping):
+        if not sid:
             continue
-        best = ""
-        best_no = -1
-        for no, path in paths.items():
-            rel = str(path or "").strip().replace("\\", "/")
-            if not rel:
-                continue
-            try:
-                num = int(str(no))
-            except (TypeError, ValueError):
-                num = 0
-            if num > best_no:
-                best_no, best = num, rel
-        if best:
-            out[sid] = best
+        picked = SRC.current_manuscript(row)
+        path = str(picked.get("path") or "")
+        stored = str(row.get("proof_sha256") or "").strip().lower()
+        reading: dict[str, Any] = {
+            "checked": bool(picked.get("checked")),
+            "proof_no": str(picked.get("proof_no") or ""),
+            "proof_no_source": str(picked.get("source") or ""),
+            "path": path,
+            "proof_sha256": stored,
+            "manuscript_body_sha": "",
+            "sha_ok": None,
+            "state": "",
+            "why": str(picked.get("why") or ""),
+        }
+        if not path:
+            reading["state"] = "no_manuscript" if picked.get("checked") else "unreadable"
+            out[sid] = reading
+            continue
+        got = _read_proof_body_section(project_root, path)
+        state = str(got.get("state") or "unreadable")
+        if not got.get("checked"):
+            reading["state"] = "unreadable"
+            reading["why"] += (f"；稿 `{path}` 的 `## 证明` 读不出来"
+                               f"（{got.get('why') or '读不到'}）")
+            out[sid] = reading
+            continue
+        if state != "present":
+            reading["state"] = "absent"
+            reading["why"] += f"；稿 `{path}` 里读不到 `## 证明` 那一节"
+            out[sid] = reading
+            continue
+        body_sha = str(V._sign_sha(got.get("text") or "") or "").strip().lower()
+        reading["manuscript_body_sha"] = body_sha
+        if not stored:
+            reading["state"] = "no_proof_sha"
+            reading["why"] += "；行上没有 `proof_sha256`，正文 sha 无从对拍"
+        elif body_sha == stored:
+            reading["sha_ok"] = True
+            reading["state"] = "same"
+        else:
+            reading["sha_ok"] = False
+            reading["state"] = "split"
+            reading["why"] += (f"；稿的正文 sha {body_sha[:12]}… 与 `proof_sha256` "
+                               f"{stored[:12]}… 不同 ⇒ 两个指针不同版，仍按 `proof_no` "
+                               "指的那一份，不拿别的号顶替")
+        out[sid] = reading
     return out
+
+
+def _ledger_proof_files(project_root: str | Path | None) -> dict[str, str]:
+    """`stmt:<号>` → 现行证明稿完整相对路径（台账 `statements.manuscripts[proof_no]`）。
+
+    只读、三态：根没给 / 台账读不成 ⇒ 空字典（附录那一列退回 `MAPPING.json` 的 `file`，
+    不编造路径）。现行稿按行上的 `proof_no` 取；行上没有 `proof_no` 的旧行才退回
+    证明号最大的那一份。sha 对拍与逐条读数由 :func:`_ledger_proof_file_readings` 给。
+    """
+    return {sid: str(one.get("path") or "")
+            for sid, one in _ledger_proof_file_readings(project_root).items()
+            if str(one.get("path") or "")}
 
 
 def _appendix_file_cell(row: Row, proof_files: Mapping[str, str]) -> str:
@@ -4815,8 +4873,15 @@ def _appendix_file_cell(row: Row, proof_files: Mapping[str, str]) -> str:
     业主 2026-12-03：「表的最后一列为什么没指向稿文件」—— 模型的 `file` 与台账事实
     是两件事；证明稿路径由台账给（与 `reviewed` 同一把尺），模型手写的值不采用。
     实验行（`exp:`）没有证明稿，照原样印 `file`（那是 `experiments.code_path`）。
+
+    定义行（`NO_MANUSCRIPT_KINDS`）按同一条口径没有证明稿：台账那一行即使留着旧的
+    `manuscripts` 记录，也不把那份稿印成这一行的 File —— 定义与 `MAPPING.json`
+    的 `file` 一样，空就是空。这与 `evidence_cells_for_row` 只给承重行填证明索引
+    的那道界线同向。
     """
     ledger_id = str(row.ledger_id or "")
+    if not manuscript_required(row):
+        return str(row.file or "")
     if ledger_id.startswith("stmt:"):
         sid = ledger_id[len("stmt:"):].strip()
         rel = proof_files.get(sid) or ""

@@ -77,6 +77,63 @@ def _proof_no(row: Mapping[str, Any]) -> int:
     return got if got >= 1 else 1
 
 
+def current_manuscript(row: Any) -> dict[str, Any]:
+    """这一行的现行证明稿：优先按行上的 `proof_no` 取，不按最大证明号取。
+
+    这是对应表附录、继承筛选、继承重编号共用的那一处选择：`manuscripts` 的键是
+    证明号，哪一份是现行稿由 `proof_no` 这根指针说。证明号最大只说明最后写进去的
+    那一份是几号，不说明它是否现行。
+
+    返回 `{checked, proof_no, path, source, why}`（纯读）：
+    - `proof_no` 读得出且 `manuscripts` 有该号 ⇒ `source="proof_no"`，给那一份；
+    - 行上没有 `proof_no`（缺键 / 空串 / `None`）⇒ 退回证明号最大的那一份
+      （`source="max_no"`，老盘的退回口径，不是第二个"现行"定义）；
+    - `proof_no` 给了却读不成正整数，或 `manuscripts` 里没有那一号 ⇒ `path=""`，
+      不拿别的号顶替（指针坏了要让人看见，静默换一份比读空更坏）。
+    - `checked=False` 只在命题行读不出来 / `manuscripts` 那一格坏了时出现。
+    """
+    out: dict[str, Any] = {"checked": False, "proof_no": "", "path": "",
+                           "source": "", "why": ""}
+    if not isinstance(row, Mapping):
+        out["why"] = "命题行读不出来（不是映射）⇒ 现行稿读不出"
+        return out
+    records, problems = MP._per_path_records(row)
+    if problems:
+        out["why"] = "；".join(problems[:3])
+        return out
+    out["checked"] = True
+    if not records:
+        out["why"] = "这一行没有 manuscripts 记录（不是「现行稿在某一号」）"
+        return out
+    raw = row.get("proof_no")
+    missing = raw is None or str(raw).strip() == ""
+    if not missing:
+        try:
+            no = int(str(raw).strip())
+        except (TypeError, ValueError):
+            no = 0
+        out["proof_no"] = str(no) if no >= 1 else ""
+        if no < 1:
+            out["why"] = (f"`proof_no` 读不成正整数（收到 {raw!r}）⇒ 不拿别的号顶替，"
+                          "也不退回最大证明号")
+            return out
+        out["source"] = "proof_no"
+        one = records.get(no)
+        if one is None:
+            out["why"] = (f"`manuscripts` 里没有证明号 {no} 的那一份 ⇒ 不拿别的号顶替"
+                          f"（现有证明号：{sorted(records)}）")
+            return out
+        out.update(path=str(one.get("path") or ""),
+                   why=f"按行上的 `proof_no={no}` 取 `{one.get('path')}`")
+        return out
+    no = max(records)
+    one = records[no]
+    out.update(proof_no=str(no), path=str(one.get("path") or ""), source="max_no",
+               why=(f"行上没有 `proof_no` ⇒ 退回证明号最大的 {no}"
+                    f"（`{one.get('path')}`，老盘的退回口径）"))
+    return out
+
+
 def _proofs_entry(row: Mapping[str, Any], proof_no: int) -> dict[str, Any] | None:
     """`proofs` 里证明号 = `proof_no` 的那一版（没有 ⇒ `None`，不猜"最后一条"）。"""
     entries = row.get(PROOFS_KEY)
