@@ -314,23 +314,91 @@ class Speech:
     start_code: int = 0
 
 
-def conductor_running(root: Path) -> str:
-    """台账里正在跑的主控台账号（空串 = 没在跑 / 读不成）。
+def conductor_state(root: Path) -> dict[str, object]:
+    """主控 M 那一行是不是真有人跑：`tasks.status` × `runs/*.pid` 的进程存活。
 
-    与 :func:`agent_loop._deliver_interjection_to_inbox` 读的是同一张 `tasks` 表、
-    同一个判据（`role == M` 且 `status == running`）：一处判"有没有收件箱"，
-    这里判"要不要另起一趟"，两处必须同源。读不成按"没在跑"处理，由调用方如实说。
+    为什么不能只看 `tasks.status`：进程被 kill 后不会写 `agent_run_end`，行会永远
+    停在 `running`（2026-12-15 真机：pid 7384 在 17:41:07 的落盘之后消失，M/G 两行
+    仍是 running；`start --resume` 被这一格判成"主控正在跑"而拒，`start` 又把话投
+    进一个没有进程来读的收件箱 ⇒ 工作区卡死）。进程面判据与
+    :func:`stopctl.live_loop_reading` 同源：读 `<工作区>/runs/*.pid`（role=M），用
+    `stopctl.alive(pid)` 探活；Windows 上那是 `OpenProcess` + `WaitForSingleObject`，
+    不是会误杀的 `os.kill(pid, 0)`。
+
+    三态（不猜）：
+    - 台账里没有 `role=M` 且 `status=running` 的行 ⇒ `owner=""`（没人在跑）；
+    - 有 M 进程登记、且一个都不活着 ⇒ `owner=""` + `stale` 逐行点名（死行，可恢复：
+      `start`/`--resume` 不走"投进收件箱"那一支，改起一趟）；
+    - 有活着/无法证明已死的登记 ⇒ `owner=任务号`（按改前口径当成在跑，不抢跑）。
+
+    `checked=False` 只表示台账读不成（`reason` 给原话）；此时 `owner=""`，不抢跑。
     """
+    out: dict[str, object] = {"checked": False, "owner": "", "running": [],
+                              "stale": [], "reason": ""}
     try:
         rows = Store(root).rows("tasks")
+    except Exception as exc:  # noqa: BLE001 - 读不成 = 不知道，按"没在跑"交给下一层
+        out["reason"] = f"tasks 读不成（{type(exc).__name__}: {exc}）"
+        return out
+    out["checked"] = True
+    running = [dict(r) for r in rows
+               if (str(r.get("role") or "") == S.CONDUCTOR_ROLE
+                   and str(r.get("status") or "") == "running")]
+    out["running"] = [str(r.get("task_id") or "") for r in running]
+    if not running:
+        return out
+    ids = [str(r.get("task_id") or "") for r in running]
+    try:
+        from . import stopctl as SC
+
+        regs = [dict(e) for e in SC._registered_pids(root)
+                if str(e.get("role") or "") == S.CONDUCTOR_ROLE]
+    except Exception as exc:  # noqa: BLE001 —— 登记读不成 = 说不清，按在跑（不抢跑）
+        out["owner"] = ids[-1]
+        out["reason"] = (f"进程登记读不成（{type(exc).__name__}: {exc}）⇒ "
+                         "不据此判死行（按在跑处理，不抢跑）")
+        return out
+    alive = [e for e in regs
+             if SC.alive(int(e.get("pid") or 0))]
+    if alive:
+        alive_tids = {str(e.get("task_id") or "") for e in alive if str(e.get("task_id") or "")}
+        owner = next((tid for tid in reversed(ids) if tid in alive_tids), "")
+        out["owner"] = owner or ids[-1]
+        return out
+    if not regs:
+        # 没有进程登记可判（老工作区 / 判据夹具）：不改改前的口径。
+        out["owner"] = ids[-1]
+        return out
+    # 登记过 M 进程、但一个都不在了 ⇒ 还 running 的 M 行是死行，不算有人在跑。
+    for row in running:
+        tid = str(row.get("task_id") or "")
+        mine = [e for e in regs
+                if str(e.get("task_id") or "") == tid] or regs
+        out["stale"].append({
+            "task_id": tid,
+            "pids": [int(e.get("pid") or 0) for e in mine],
+            "sids": sorted({str(e.get("sid") or "") for e in mine}),
+            "why": ("台账行还 running，但 runs/*.pid 里登记的进程已不在"
+                    "（停掉/退出没写 run_end）⇒ 不往死收件箱投话"),
+        })
+    out["reason"] = ("主控行还 running，但持有它的进程已不在："
+                     + "、".join(str(one.get("task_id") or "")
+                                 for one in out["stale"] if isinstance(one, dict)))
+    return out
+
+
+def conductor_running(root: Path) -> str:
+    """台账里正在跑的主控台账号（空串 = 没在跑 / 读不成 / 行是死行）。
+
+    判据在 :func:`conductor_state`：`role == M` 且 `status == running` 的行，还要
+    对它登记的进程做 pid 存活判定 —— 死进程留下的 running 行不算"正在跑"。一处判
+    "有没有收件箱"、这里判"要不要另起一趟"；两处都读同一张表，但"在跑"要进程面背书。
+    读不成按"没在跑"处理，由调用方如实说。
+    """
+    try:
+        return str(conductor_state(Path(root)).get("owner") or "")
     except Exception:  # noqa: BLE001 - 读不成 = 不知道，按"没在跑"交给下一层
         return ""
-    owner = ""
-    for row in rows:
-        if (str(row.get("role") or "") == S.CONDUCTOR_ROLE
-                and str(row.get("status") or "") == "running"):
-            owner = str(row.get("task_id") or "")
-    return owner
 
 
 def run_argv(root: Path, task: str, *, sid: str = "",
@@ -389,6 +457,17 @@ def speak(root: Path, body: str, *, sid: str = "", subject: str = "用户指令"
         if prep.code != 0:
             return Speech("refused", 2, prep.message, origin=origin)
     owner = "" if dry_run else conductor_running(root)
+    stale_note = ""
+    if not dry_run and not owner:
+        state = conductor_state(root)
+        stale = [one for one in (state.get("stale") or ()) if isinstance(one, dict)]
+        if stale:
+            named = "、".join(
+                f"{one.get('task_id') or '（没有任务号）'}"
+                f"（pid {'/'.join(str(p) for p in (one.get('pids') or ())) or '没记'}）"
+                for one in stale)
+            stale_note = (f"主控行 {named} 还挂着 running，但它登记的进程已不在"
+                          "（runs/*.pid 探活）⇒ 按死行恢复：不走投递，改起一趟")
     if owner and resume:
         return Speech("refused", 2, (
             f"主控正在跑（{owner}）：--resume 是给闲着的那一段会话用的 —— "
@@ -411,6 +490,9 @@ def speak(root: Path, body: str, *, sid: str = "", subject: str = "用户指令"
                       "没查成：这条入口没有给「起一趟」的实现（内部错）",
                       origin=origin, argv=argv)
     got = launch(list(argv))
-    return Speech("started", 0, got.detail or "主控没在跑 ⇒ 已用这句话起一趟",
+    message = got.detail or "主控没在跑 ⇒ 已用这句话起一趟"
+    if stale_note:
+        message = stale_note + "；" + message
+    return Speech("started", 0, message,
                   origin=origin, argv=argv, pid=got.pid, log=got.log,
                   start_code=int(got.code))

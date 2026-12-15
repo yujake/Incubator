@@ -3439,6 +3439,15 @@ def _speak_to_conductor(spec: RunSpec, args, *, launch=None):
 
     def _in_process(argv: list[str]) -> SU.Launch:
         sid = str(getattr(args, "sid", "") or "") or "当天"
+        state = SU.conductor_state(root)
+        for one in (state.get("stale") or ()):
+            if not isinstance(one, dict):
+                continue
+            pids = "/".join(str(p) for p in (one.get("pids") or ())) or "没记"
+            print(tty.paint(
+                f"[start] 主控行 {one.get('task_id') or '（没有任务号）'} 还挂着 running，"
+                f"但登记的进程（pid {pids}）已不在（runs/*.pid 探活）⇒ "
+                "按死行恢复，改起一趟（不往死收件箱投话）", "yellow"), file=stream)
         print(tty.paint(
             f"[start] 主控没在跑 ⇒ 用这句话起一趟（{S.CONDUCTOR_ROLE} · sid={sid}）",
             "grey"), file=stream)
