@@ -2776,7 +2776,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION: str = "p378"
+_FROZEN_PROMPT_VERSION: str = "p379"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3096,6 +3096,13 @@ _FROZEN_PROMPT_VERSION: str = "p378"
 #:   换了值；其余八格逐字未动（只差版本行）。逐格旧值 → 新值：
 #:   B 5a1d9422… → dc6ca09a… / E 270873cd… → c25c1bcd… / F b6790e19… → 9b660bcb…。
 #:   十一格是 `python scripts/recompute_prompt_digests.py --write` 的现算值，不是手抄。
+#: p378 → p379（2026-12-15，一次抬格：只换 G 那一格）。
+#:   业主裁定「G 可自选环境，但必须交代依据」：`specs/g.py` 的 `WRITING_SCOPE` 把
+#:   「台账 kind 绑定环境」改成按行文逻辑自选（theorem / lemma / proposition /
+#:   corollary 四档），并补「每个承重环境交代依据」与「不许把在册定理类命题改印成
+#:   Example / Definition」的警告；关档替身 `WRITING_SCOPE_NO_LEAN` 同步。其余十格
+#:   逐字未动（只差版本行）。逐格旧值 → 新值：G 2e3c446c… → 5427290c…。
+#:   十一格是 `python scripts/recompute_prompt_digests.py --write` 的现算值，不是手抄。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "A": "ad3ec96a0532b76a3c4c0d4797bd4bd6d4807605eef9deec5b10b99fcab0977b",
     "B": "dc6ca09a56dd1b61b57169c30af7442692195a292d9e246ea6f7a0d879572cbf",
@@ -3103,7 +3110,7 @@ _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "D": "b928ed8461b3c86eda345e806c001fc218d63128165884e981624d73369b3f7e",
     "E": "c25c1bcd41471d39945e0f110a2f7eaa5a878cdff866a078b14666326b85c98e",
     "F": "9b660bcbf7e26b74082086625ca70f5f2600e71a4f9ebba4e2ef87c8e0f55e94",
-    "G": "2e3c446cfe8552b021f92dff8af8e79a6611ac2c0abff888318937fade34c0ae",
+    "G": "5427290c09baf8724383be8870e81c218e48a44895d7b82a194185c34783dd25",
     "H": "014d68883835df744d6c7fb75614e6a736551a4219db7c9c1a8bccedc821f690",
     "V": "cc5a38ac87325b52777577b73523a93a0e2fdad51c547ce3549e85807f3971a5",
     "L": "8c2b39056eaa6b6f6ee3d407774809a4e99760606d79a9976e9f921627cfddf6",
