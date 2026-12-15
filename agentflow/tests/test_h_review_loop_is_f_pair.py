@@ -77,6 +77,40 @@ def test_1_an_unreviewed_paper_is_a_blocker_not_a_pass(tmp_path):
     assert any(f.code == "review_verdict_unreviewed" for f in rep.blockers), rep.blockers
 
 
+def test_2_a_current_review_passes_and_editing_the_body_invalidates_it(tmp_path):
+    """② 成对：H 判词钉住现行正文 ⇒ pass；正文改一个字节 ⇒ 旧判词失效（回到未审/待复审）。"""
+    st = _store(tmp_path, verdict="成立", pin=True)
+    rv = CL.review_verdict_reading(st)
+    assert rv["gate"]["state"] == "pass", rv["gate"]
+    assert rv["delivered"][0]["review_state"] == "current", rv["delivered"]
+
+    p = st.root / "out" / "package" / "main.tex"
+    p.write_bytes(p.read_bytes() + b"\n% G edited the paper body\n")
+    rv2 = CL.review_verdict_reading(st)
+    assert rv2["gate"]["state"] == "fail", rv2["gate"]
+    assert rv2["gate"]["code"] == "review_verdict_unreviewed", rv2["gate"]
+    assert rv2["delivered"][0]["review_state"] == "stale", rv2["delivered"]
+    assert rv2["delivered"][0]["reviewed_paper_sha256"] != \
+        rv2["delivered"][0]["current_paper_sha256"]
+
+
+def test_2b_h_review_writes_the_reviewed_paper_sha(tmp_path):
+    """H 的审校入口把被审论文正文 sha 落到持久字段（改正文才能让旧判词失效）。"""
+    from agentflow.tools import review_tools as RV
+
+    st = _store(tmp_path, verdict="")
+    out = RV.review_document(st, "0001", dependencies=[], actor="agent-H")
+    assert out.get("checked") is True, out
+    row = next(dict(r) for r in st.rows("documents") if r["doc_id"] == "0001")
+    current = str((HR.current_paper(st.root) or {}).get("sha256") or "")
+    assert row.get("reviewed_paper_sha256") == current, row.get("reviewed_paper_sha256")
+    assert row.get("reviewed_paper_path") == "out/package/main.tex", row.get("reviewed_paper_path")
+    ledger = HR.read_rounds(st.root)
+    assert ledger["checked"] is True, ledger
+    assert any(int(r.get("round") or 0) == int(out.get("round") or 0)
+               and r.get("paper_sha256") == current for r in ledger["rows"]), ledger
+
+
 def test_3_an_open_finding_still_fails(tmp_path):
     """③ 负控：有 open finding ⇒ 仍 fail（原行为，不被新分支改坏）。"""
     st = _store(tmp_path, verdict="有毛病", pin=True)
@@ -99,6 +133,39 @@ def test_4_reverting_empty_to_pass_turns_criterion_1_green(tmp_path, monkeypatch
     rv = CL.review_verdict_reading(st)
     assert rv["gate"]["state"] == "pass", rv["gate"]
     assert not rv["unreviewed"], rv["unreviewed"]
+
+
+def test_5_h_defect_opens_obligation_and_clean_review_closes_it(tmp_path):
+    """⑤ H 判「有毛病」⇒ 开 `h-resubmit@`；G 复送（同一 doc 新版）且 H 判「成立」⇒ 自动收口。"""
+    from agentflow.tools.conductor_tools import conductor_for, reset_cache
+
+    reset_cache()
+    st = _store(tmp_path, verdict="", pin=False)
+    conductor_for(st)
+    sha1 = str((HR.current_paper(st.root) or {}).get("sha256") or "")
+    opened = OBL.record_h_verdict(st, doc_id="0001", verdict="有毛病",
+                                  paper_sha256=sha1, round_no=1, open_findings=1)
+    assert opened.get("state") == "opened", opened
+    item_id = str(opened.get("item_id") or "")
+    board = [dict(r) for r in st.rows("tasks")]
+    item = next(r for r in board if str(r.get("task_id")) == item_id)
+    assert str(item.get("input_key")) == f"h-resubmit@0001@{sha1}", item
+
+    # G 改了正文但还没送 H：旧义务仍开着（只改稿不关）
+    p = st.root / "out" / "package" / "main.tex"
+    p.write_bytes(p.read_bytes() + b"\n% G revised body\n")
+    sha2 = str((HR.current_paper(st.root) or {}).get("sha256") or "")
+    assert sha2 != sha1
+    still = next(dict(r) for r in st.rows("tasks") if str(r.get("task_id")) == item_id)
+    assert str(still.get("item_state")) != "done", still
+
+    # H 对现行版判「成立」⇒ 义务凭证据自动收口（completed，不是 acked）
+    closed = OBL.record_h_verdict(st, doc_id="0001", verdict="成立",
+                                  paper_sha256=sha2, round_no=2)
+    assert item_id in [str(x) for x in (closed.get("closed") or [])], closed
+    done = next(dict(r) for r in st.rows("tasks") if str(r.get("task_id")) == item_id)
+    assert str(done.get("item_state")) == "done", done
+    assert str(done.get("item_close")) == "completed", done
 
 
 def test_6_g_final_is_refused_until_h_reviews_the_current_paper(tmp_path):

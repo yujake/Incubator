@@ -9240,6 +9240,68 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
     return out
 
 
+def h_review_obligations_reading(store: Any) -> dict[str, Any]:
+    """H 复审义务（`h-resubmit@<doc>@<论文sha>`）现在什么状态（**只读**，同型于
+    `v_sign_obligations_reading`：开着的义务不是「读数」，是 fail ⇒ blocker）。
+
+    三态：`tasks` 读不出来 ⇒ `unknown`；开着 ⇒ `fail`；全收口 ⇒ `pass`。
+    这里只读板项，不对账（补开 / 收口由 `obligations.reconcile_h_resubmits` 做）。
+
+    FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+    """
+    out: dict[str, Any] = {"checked": False, "reason": "", "open_owed": [],
+                           "settled": [], "total": 0, "gate": {}}
+    if store is None:
+        out["reason"] = "没有 store ⇒ H 复审义务读不出来（不是「没有欠账」）"
+        out["gate"] = {"state": "unknown", "blocker": False, "why": out["reason"]}
+        return out
+    from . import obligations as _OBL
+
+    try:
+        tasks = [dict(r) for r in store.rows("tasks")]
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"`tasks` 读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        out["gate"] = {"state": "unknown", "blocker": False, "why": out["reason"]}
+        return out
+    out["checked"] = True
+    prefix = str(_OBL.H_RESUBMIT_PREFIX)
+    for row in tasks:
+        key = str(row.get("input_key") or "")
+        if not key.startswith(prefix) or not str(row.get("kind") or ""):
+            continue
+        out["total"] += 1
+        rest = key[len(prefix):]
+        doc_id, _sep, sha = rest.partition("@")
+        state = str(row.get("item_state") or "")
+        close = str(row.get("item_close") or "")
+        entry = {"task_id": str(row.get("task_id") or ""), "key": key,
+                 "doc_id": doc_id, "paper_sha256": sha, "item_state": state,
+                 "item_close": close,
+                 "role": str(row.get("role") or ""),
+                 "instance": str(row.get("instance") or ""),
+                 "why": ""}
+        if state == "done":
+            out["settled"].append(entry)
+            continue
+        entry["why"] = ("H 判了这份论文「有毛病」，而 G 还没有把改好的论文送回 H 复审到"
+                        "干净的「成立」（或该义务还没被证据收口）")
+        out["open_owed"].append(entry)
+    if out["open_owed"]:
+        out["gate"] = {
+            "state": "fail", "blocker": True,
+            "why": (f"{len(out['open_owed'])} 条 H 复审义务还开着（"
+                    + "、".join(f"{e['task_id']}→doc:{e['doc_id']}"
+                               for e in out["open_owed"][:8])
+                    + "）：H 判了「有毛病」而论文还没被复审到现行版的干净「成立」⇒ "
+                      "改完必须送回 H 复审，未复审不算交付"),
+        }
+        return out
+    out["gate"] = {"state": "pass", "blocker": False,
+                   "why": (f"H 复审义务 {out['total']} 条：开着的 0 条"
+                           + (f"，已收口 {len(out['settled'])} 条" if out["settled"] else ""))}
+    return out
+
+
 def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: str,
                                     item_id: str, key: str, label: str, sha: str,
                                     state: str, close: str, owed: bool,
@@ -14524,6 +14586,20 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
             + ("…" if len(_vo_risks) > 6 else "")
             + " ⇒ 这些是『签了而没收录 / 签在废止之后』的欠账：要么让 B 收进去，"
               "要么写明为什么确实不收录（`expired` 只在『签之前就已废止』时合法）"))
+    # ---- H 复审义务那一格（2026-12-15，业主裁定「G↔H 同型于 F↔V」）-------------
+    rep.readings["h_review_obligations"] = _run_reading(
+        rep, "h_review_obligations", h_review_obligations_reading, store)
+    _hro = rep.readings["h_review_obligations"]
+    _hro_gate = dict(_hro.get("gate") or {})
+    if str(_hro_gate.get("state")) == "fail":
+        rep.findings.append(Finding(
+            "h_review_obligations", "h_review_obligations_owed", "blocker",
+            str(_hro_gate.get("why") or "H 判了「有毛病」，论文还没被复审收口")))
+    elif str(_hro_gate.get("state")) == "unknown":
+        rep.findings.append(Finding(
+            "h_review_obligations", "h_review_obligations_unreadable", "warning",
+            f"H 复审义务那一格没查成（{_hro_gate.get('why') or '没给原因'}）⇒ "
+            "不许读成「没有欠账」"))
     # ---- R5：内容级验收接进结论（业主 2026-12-01） -------------------------------
     #
     # 改前 `review_acceptance` 只被装进 `conductor.closing` 的返回值：`passed=false`
@@ -14951,7 +15027,8 @@ def _cell_why(rep: ClosingReport, name: str) -> str:
 #: 会追溯性改写"收工门几格"。这一格与 `mapping` 同形（读数 + Finding），差别只在
 #: "没查成"也要进结论 —— 所以单列这一张登记表，判据仍然只有一处。
 GATE_READINGS: tuple[str, ...] = ("dependency_face", "review_verdict",
-                                  "v_sign_obligations", "review_acceptance")
+                                  "v_sign_obligations", "review_acceptance",
+                                  "h_review_obligations")
 
 
 def gate_unknown_readings(rep: ClosingReport) -> list[dict[str, Any]]:

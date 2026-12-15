@@ -7395,6 +7395,9 @@ def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") 
     doc_id = str(data.get("doc_id") or "")
     expected_hash = str(data.get("revision_hash") or "")
     from . import claimanatomy as CA
+    from . import hreviews as _HR
+
+    _paper_now = _HR.current_paper(getattr(loop.store, "root", "") or "")
     try:
         with loop.store.tx("documents", actor=f"agent-{loop.role}",
                            note=f"H review.report verdict doc:{doc_id}") as tx:
@@ -7418,6 +7421,9 @@ def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") 
             row["review_verdict"] = axis
             row["reviewed_at"] = S.now_iso()
             row["reviewed_by"] = f"agent-{loop.role}"
+            if _paper_now.get("checked"):
+                row["reviewed_paper_sha256"] = str(_paper_now.get("sha256") or "")
+                row["reviewed_paper_path"] = str(_paper_now.get("path") or "")
             _review_code, _review_task = _reviewer_codes(loop)
             if _review_code:
                 row["reviewer_instance_code"] = _review_code
@@ -7432,6 +7438,21 @@ def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") 
     except Exception as exc:  # noqa: BLE001 —— 回写失败只落读数，不许带走收工
         return (f"H 的审校裁决没回写成（{type(exc).__name__}: {exc}）"
                 "⇒ 这一轮判词仍只在报告与 final 里")
+    try:
+        _HR.record_round(
+            getattr(loop.store, "root", "") or "", doc_id=doc_id,
+            round_no=int(data.get("round") or 1), verdict=axis,
+            paper_sha256=str(_paper_now.get("sha256") or ""),
+            paper_path=str(_paper_now.get("path") or ""), source="review_report",
+            actor=f"agent-{loop.role}")
+        from . import obligations as _OBL
+
+        _OBL.record_h_verdict(
+            loop.store, doc_id=doc_id, verdict=axis,
+            paper_sha256=str(_paper_now.get("sha256") or ""),
+            round_no=int(data.get("round") or 1))
+    except Exception:  # noqa: BLE001 —— 逐轮台账失败不带走判词回写
+        pass
     return (f"H 的审校裁决已回写 documents doc:{doc_id}："
             f"review_verdict={axis}（报告 verdict={verdict}）")
 
@@ -7477,6 +7498,9 @@ def _stamp_open_finding_axis(loop) -> str:
         return ""
     notes: list[str] = []
     try:
+        from . import hreviews as _HR
+
+        _paper_now = _HR.current_paper(getattr(loop.store, "root", "") or "")
         with loop.store.tx("documents", actor=f"agent-{loop.role}",
                            note="H open findings verdict") as tx:
             for did in sorted(latest):
@@ -7488,6 +7512,9 @@ def _stamp_open_finding_axis(loop) -> str:
                 row["review_verdict"] = "有毛病"
                 row["reviewed_at"] = str(latest[did])
                 row["reviewed_by"] = f"agent-{loop.role}"
+                if _paper_now.get("checked"):
+                    row["reviewed_paper_sha256"] = str(_paper_now.get("sha256") or "")
+                    row["reviewed_paper_path"] = str(_paper_now.get("path") or "")
                 _review_code, _review_task = _reviewer_codes(loop)
                 if _review_code:
                     row["reviewer_instance_code"] = _review_code
@@ -7499,6 +7526,23 @@ def _stamp_open_finding_axis(loop) -> str:
                     row.pop("reviewer_task_id", None)
                 tx.upsert("documents", row,
                           note=f"H open findings verdict doc:{did}")
+                try:
+                    _HR.record_round(
+                        getattr(loop.store, "root", "") or "", doc_id=did,
+                        round_no=int(row.get("review_rounds") or 0),
+                        verdict="有毛病",
+                        paper_sha256=str(_paper_now.get("sha256") or ""),
+                        paper_path=str(_paper_now.get("path") or ""),
+                        source="open_findings", actor=f"agent-{loop.role}")
+                    from . import obligations as _OBL
+
+                    _OBL.record_h_verdict(
+                        loop.store, doc_id=did, verdict="有毛病",
+                        paper_sha256=str(_paper_now.get("sha256") or ""),
+                        round_no=int(row.get("review_rounds") or 0),
+                        open_findings=int(counts[did]))
+                except Exception:  # noqa: BLE001 —— 台账失败不带走回写
+                    pass
                 notes.append(f"{did}（{counts[did]} 条 open finding，"
                              f"最新 {latest[did]}）")
     except Exception as exc:  # noqa: BLE001 —— 同上

@@ -677,6 +677,242 @@ def close_resubmits_for(store: Any, *, statement_id: str, why: str) -> dict[str,
     return out
 
 
+#: 2026-12-15（业主裁定「G↔H 同型于 F↔V」）：H 判「有毛病」⇒ 开「改完送 H 复审」义务。
+#: 键 `h-resubmit@<doc_id>@<被审论文正文 sha256>`（同 V 的 `v-resubmit@<命题>@<proof_sha>`：
+#: 不带收件人后缀、幂等；改稿换 sha 就是新的一版、旧义务只由「同一 doc 的干净成立裁决」收口）。
+H_RESUBMIT_PREFIX = "h-resubmit@"
+
+
+def h_resubmit_key(doc_id: str, paper_sha: str) -> str:
+    return f"{H_RESUBMIT_PREFIX}{str(doc_id or '').strip()}@{str(paper_sha or '').strip().lower()}"
+
+
+def h_resubmit_sha_of(key: str) -> str:
+    raw = str(key or "")
+    if not raw.startswith(H_RESUBMIT_PREFIX):
+        return ""
+    _doc, sep, sha = raw[len(H_RESUBMIT_PREFIX):].partition("@")
+    return sha if sep else ""
+
+
+def _h_resubmit_items(conductor: Any, doc_id: str) -> list[dict[str, Any]]:
+    if conductor is None:
+        return []
+    want = f"{H_RESUBMIT_PREFIX}{str(doc_id or '')}@"
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001 —— 读不成不是「没有义务」
+        return []
+    return [r for r in rows
+            if str(r.get("input_key") or "").startswith(want)
+            and str(r.get("item_state") or "") != "done"]
+
+
+def _h_resubmit_item_by_key(conductor: Any, key: str) -> dict[str, Any]:
+    if conductor is None or not str(key or ""):
+        return {}
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001
+        return {}
+    return next((r for r in rows if str(r.get("input_key") or "") == str(key)), {})
+
+
+def _h_doc_row(store: Any, doc_id: str) -> dict[str, Any]:
+    try:
+        return next((dict(r) for r in store.rows("documents")
+                     if str(r.get("doc_id") or "") == str(doc_id)), {})
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def ensure_h_resubmit(*, store: Any, doc_id: str, paper_sha: str,
+                      detail: Mapping[str, Any] | None = None, at: str = "") -> dict[str, Any]:
+    """开一条「论文改完送 H 复审」义务板项（幂等；收件人是这份论文的产出实例 G）。
+
+    返回 `{checked,state,key,item_id,reason,problems}`；`state` 取
+    `opened` / `existing` / `closed` / `skipped` / `error`。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "", "key": "", "item_id": "",
+                           "owner": "", "owner_instance": "", "reason": "",
+                           "problems": []}
+    doc = str(doc_id or "").strip()
+    sha = str(paper_sha or "").strip().lower()
+    if not doc or not sha:
+        out.update(state="skipped", checked=True,
+                   reason="没有 doc_id / 被审论文正文 sha ⇒ 做不出幂等键（不猜）")
+        return out
+    out["key"] = key = h_resubmit_key(doc, sha)
+    conductor = _conductor(store)
+    if conductor is None:
+        out.update(state="skipped",
+                   reason="这一趟没有已装配的主控 ⇒ 板项开不了（不是「已经改完送审」）")
+        return out
+    row = _h_doc_row(store, doc)
+    inst = str(row.get("owner_instance_code") or row.get("owner_instance") or "")
+    task = str(row.get("owner_task") or "")
+    live = _task_row(store, task)
+    if not task or str(live.get("status") or "") in ("done", "retired"):
+        task = ""
+    out["owner"] = task
+    out["owner_instance"] = inst
+    have = _h_resubmit_item_by_key(conductor, key)
+    if have:
+        state = str(have.get("item_state") or "")
+        out.update(checked=True, item_id=str(have.get("task_id") or ""),
+                   state=("closed" if state == "done" else "existing"),
+                   reason=f"同键的板项已存在（item_state={state}）⇒ 不重开")
+        return out
+    d = dict(detail or {})
+    body = (
+        f"H 判这份论文「有毛病」：doc:{doc}（被审论文正文 sha={sha[:16]}…）\n"
+        f"- 为什么：{d.get('why') or 'H 的这一轮审校裁决是「有毛病」'}\n"
+        f"- 下一步：G 按 findings 改 `out/package/main.tex`（或走 G.revise），改完**自己派** "
+        f"`H.review` / `H.verify_fixes` 复审这一版；未复审不许交 final。\n"
+        f"- 收口：同一 doc 的当前版出现 H 的干净「成立」裁决 ⇒ 框架自动收口"
+        f"（ack 不关它，只改稿不送审也不关它）。\n"
+        f"- 读数：round={d.get('round', '')}，open_findings="
+        f"{d.get('open_findings', '')}，审于 {d.get('at') or at or '（没记时刻）'}\n"
+    )
+    try:
+        item_id = conductor.open_item(
+            kind="notice", role="G", expects="work", action="notice",
+            summary=f"H 判「有毛病」：论文 doc:{doc} 待改后送审（sha {sha[:12]}）",
+            called_by="H", parent_task_id=(task or None), depth=1,
+            input_key=key, recipient_instance=inst)
+        conductor.set_item_detail(item_id, body)
+    except Exception as exc:  # noqa: BLE001
+        out.update(checked=False, state="error",
+                   reason=f"板项没开成（{type(exc).__name__}: {exc}）")
+        out["problems"].append(out["reason"])
+        return out
+    out.update(checked=True, state="opened", item_id=item_id,
+               reason=(f"新开 H 复审义务 {item_id}"
+                       + (f"（收件实例 {inst}）" if inst else "（按角色地址交给 G）")))
+    return out
+
+
+def settle_h_resubmitted(*, store: Any, doc_id: str, verdict: str = "成立",
+                         paper_sha: str = "", why: str = "") -> dict[str, Any]:
+    """同一 doc 当前版出现 H 的干净「成立」裁决 ⇒ 收口它名下开着的 H 复审义务。
+
+    不是 ack：只有 H 对现行论文正文的「成立」裁决能调到这里；只改稿（sha 变）不关。
+    """
+    out: dict[str, Any] = {"checked": False, "closed": [], "skipped": [],
+                           "problems": [], "reason": ""}
+    if str(verdict or "") != "成立":
+        out.update(checked=True, reason="这一裁决不是「成立」⇒ 没有 H 复审义务要收口")
+        return out
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "这一趟没有已装配的主控 ⇒ 板项收不了口（不是「没有要收口的」）"
+        return out
+    out["checked"] = True
+    for item in _h_resubmit_items(conductor, str(doc_id or "")):
+        tid = str(item.get("task_id") or "")
+        _state, problem = conductor.close_item_by_evidence(
+            tid, close="completed",
+            why=(f"H 对同一论文当前版判「成立」"
+                 + (f"（正文 sha={str(paper_sha or '')[:12]}…）" if paper_sha else "")
+                 + (f"：{why}" if why else "")))
+        if problem:
+            out["problems"].append(f"{tid}：{problem}")
+            continue
+        out["closed"].append(tid)
+    out["reason"] = (f"收口 {len(out['closed'])} 条 H 复审义务"
+                     + (f"；{len(out['problems'])} 条没收成" if out["problems"] else ""))
+    return out
+
+
+def reconcile_h_resubmits(*, store: Any, root: str | Path = "") -> dict[str, Any]:
+    """收工前对 H 复审义务的一次对账（只维护义务，不投回执）。
+
+    - 干净的「成立」且钉住现行论文正文 ⇒ 收口；
+    - 当前裁决是「有毛病」而板上没有对应义务 ⇒ 补开（漏开的不能靠下一次想起来）。
+    """
+    out: dict[str, Any] = {"checked": False, "closed": [], "opened": [],
+                           "left": [], "problems": [], "reason": ""}
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "没有 conductor ⇒ H 复审义务读不出来（不是「没有欠账」）"
+        return out
+    from . import hreviews as _HR
+
+    try:
+        board = [dict(r) for r in conductor._board_rows()]
+        docs = [dict(r) for r in store.rows("documents")]
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"板项 / 稿件读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
+        return out
+    out["checked"] = True
+    by_doc = {str(d.get("doc_id") or ""): d for d in docs}
+    # ① 先收口（干净成立），② 再补开（有毛病），次序与 v-resubmit 的对账相同。
+    for item in board:
+        key = str(item.get("input_key") or "")
+        if not key.startswith(H_RESUBMIT_PREFIX) or str(item.get("item_state") or "") == "done":
+            continue
+        doc_id = key[len(H_RESUBMIT_PREFIX):].partition("@")[0]
+        row = by_doc.get(doc_id, {})
+        standing = _HR.review_standing(store, row) if row else {"state": "", "reason": ""}
+        if str(standing.get("state") or "") == "current" \
+                and str(standing.get("verdict") or "") == "成立":
+            tid = str(item.get("task_id") or "")
+            _s, problem = conductor.close_item_by_evidence(
+                tid, close="completed",
+                why=f"对账：现行论文正文已被 H 判「成立」（{standing.get('reason') or ''}）")
+            if problem:
+                out["problems"].append(f"{tid}：{problem}")
+            else:
+                out["closed"].append(tid)
+    for d in docs:
+        row = d
+        standing = _HR.review_standing(store, row)
+        if str(standing.get("state") or "") not in ("current", "stale"):
+            continue
+        if str(standing.get("verdict") or "") != "有毛病":
+            continue
+        sha = str(row.get("reviewed_paper_sha256") or standing.get("current_paper_sha256")
+                  or "")
+        if not sha:
+            out["left"].append({"doc_id": str(row.get("doc_id") or ""),
+                                "why": "判词没有钉住的论文正文 sha ⇒ 开不了幂等键"})
+            continue
+        got = ensure_h_resubmit(
+            store=store, doc_id=str(row.get("doc_id") or ""), paper_sha=sha,
+            detail={"why": "对账：当前 H 裁决是「有毛病」而板上没有对应义务",
+                    "round": row.get("review_rounds"), "at": row.get("reviewed_at")})
+        out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        if got.get("state") == "opened":
+            out["opened"].append(str(got.get("item_id") or ""))
+        elif got.get("state") not in ("existing", "closed"):
+            out["left"].append({"doc_id": str(row.get("doc_id") or ""),
+                                "why": str(got.get("reason") or "没开成")})
+    out["reason"] = (f"H 复审义务：收口 {len(out['closed'])} 条、补开 {len(out['opened'])} 条"
+                     + (f"；{len(out['left'])} 条没开成" if out["left"] else "")
+                     + (f"；{len(out['problems'])} 条没收成" if out["problems"] else ""))
+    return out
+
+
+def record_h_verdict(store: Any, *, doc_id: str, verdict: str, paper_sha256: str,
+                     round_no: int = 0, open_findings: int = 0, at: str = "") -> dict[str, Any]:
+    """H 的一轮裁决落下 ⇒ 维护 H 复审义务（有毛病开 / 成立收口）。"""
+    if store is None:
+        return {"checked": False, "reason": "没有 store ⇒ H 复审义务没处落"}
+    got: dict[str, Any]
+    if str(verdict or "") == "有毛病":
+        got = ensure_h_resubmit(
+            store=store, doc_id=str(doc_id), paper_sha=str(paper_sha256),
+            detail={"why": "H 的这一轮审校裁决是「有毛病」", "round": int(round_no or 0),
+                    "open_findings": int(open_findings or 0), "at": at})
+    elif str(verdict or "") == "成立":
+        got = settle_h_resubmitted(store=store, doc_id=str(doc_id), verdict="成立",
+                                   paper_sha=str(paper_sha256))
+    else:
+        return {"checked": True, "state": "skipped",
+                "reason": "这一轮没有写出两态裁决 ⇒ 不动 H 复审义务"}
+    return got
+
+
 def resubmit_digest(root: str | Path, store: Any = None) -> dict[str, Any]:
     """重送义务的读数：开着的 / 认不出负责人的 / 逐条明细（收工与判据共用）。"""
     out: dict[str, Any] = {"checked": False, "open": 0, "unowned": 0, "rows": [],
@@ -4358,7 +4594,7 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
     """
     out: dict[str, Any] = {"checked": False, "caller": caller, "receipts": 0,
                            "opened": [], "left": [], "resubmit": [],
-                           "resubmit_reconcile": {}, "registration": {},
+                           "resubmit_reconcile": {}, "h_resubmit": {}, "registration": {},
                            "registration_reconcile": {}, "d_handoff": {},
                            "d_handoff_settle": {}, "d_handoff_reading": {},
                            "tier": {}, "fix": {}, "exhaustion_review": {},
@@ -4435,6 +4671,13 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
         out["resubmit_reconcile"] = {"checked": False, "closed": [], "expired": [],
                                      "left": [], "problems": [],
                                      "reason": f"对账没跑成（{type(exc).__name__}: {exc}）"}
+    # ②b 2026-12-15：H 复审义务（`h-resubmit@`）与盘上 H 判词对账（同型于 ②）。
+    try:
+        out["h_resubmit"] = reconcile_h_resubmits(store=store, root=root)
+    except Exception as exc:  # noqa: BLE001
+        out["h_resubmit"] = {"checked": False, "closed": [], "opened": [],
+                             "left": [], "problems": [],
+                             "reason": f"对账没跑成（{type(exc).__name__}: {exc}）"}
     try:
         out["registration"] = sweep_registrations(store=store, root=root)
     except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
@@ -4505,6 +4748,7 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
     out["reason"] = (f"打回 {out['receipts']} 条；补开重送项 {len(out['opened'])} 条、"
                      f"认不出送审者 {len(out['left'])} 条；"
                      f"{str(out['resubmit_reconcile'].get('reason') or '')}；"
+                     f"{str(out['h_resubmit'].get('reason') or '')}；"
                      f"{str(out['registration'].get('reason') or '')}；"
                      f"{str(out['registration_reconcile'].get('reason') or '')}；"
                      f"{str(out['d_handoff'].get('reason') or '')}；"

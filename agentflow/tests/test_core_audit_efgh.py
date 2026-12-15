@@ -770,7 +770,8 @@ def test_agent_h_review_changes_only_status_and_never_the_claims(tmp_path):
         # 三字段（`review_verdict`/`reviewed_at`/`reviewed_by`）—— 仍然不许碰 claims
         # 与任何知识表（上面两条已分别断言），这只是"多记了谁在何时判了什么"。
         assert changed <= {"status", "review_rounds",
-                           "review_verdict", "reviewed_at", "reviewed_by"}, (
+                           "review_verdict", "reviewed_at", "reviewed_by",
+                           "reviewed_paper_sha256", "reviewed_paper_path"}, (
             f"H 改动了不该动的字段：{sorted(changed)}")
 
 

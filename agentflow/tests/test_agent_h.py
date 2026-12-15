@@ -531,7 +531,9 @@ def test_review_does_not_touch_knowledge_tables_and_only_changes_status(h: Agent
     # 这仍然是"只改这一行、不碰知识表、不碰 claims"，只是多记了"谁在什么时候判了什么"。
     # 2026-11-11（甲）：一次复审同时推进 `review_rounds`（轮次账跟着复审走）——
     # 变化点因此多这一格；knowledge 表逐字节未动这条判据一个字没放宽。
-    _AXIS = ["review_verdict", "reviewed_at", "reviewed_by"]
+    _AXIS = ["review_verdict", "reviewed_at", "reviewed_by",
+             # 2026-12-15：判词钉住被审论文正文本体的 sha / 路径（G↔H 同型于 F↔V）
+             "reviewed_paper_sha256", "reviewed_paper_path"]
     assert changed == [("0000", sorted(_AXIS + ["status", "review_rounds"]))], (
         f"变化点不止 status＋审核轴＋轮次：{changed}")
     assert docs_after["rows"][0]["claims"] == docs_before["rows"][0]["claims"], "H 不许改 claims"

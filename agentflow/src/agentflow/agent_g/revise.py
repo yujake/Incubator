@@ -189,6 +189,9 @@ class _Revise:
             doc["review_verdict"] = ""
             doc["reviewed_at"] = ""
             doc["reviewed_by"] = ""
+            # 2026-12-15：被审论文正文的钉版也随旧判词一起清掉（改完要送 H 重审现行正文）。
+            doc["reviewed_paper_sha256"] = ""
+            doc["reviewed_paper_path"] = ""
             row = S.row_from_dict("documents", doc)
             row.validate()
             payload = row.to_dict()

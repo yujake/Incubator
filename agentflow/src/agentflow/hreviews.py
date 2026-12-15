@@ -18,10 +18,81 @@ H 审的是 `out/package/main.tex`（退 `main.pdf` 的文本层），而 `docum
 """
 from __future__ import annotations
 
+import json
+import time
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from . import schema as S
+
+#: H 的逐轮审校台账（文件正本，与 V 的 `verifications/<号>.jsonl` 同形）。
+#: 每审一轮落一行：`doc_id` / `round` / `verdict` / 被审论文正文的 sha 与路径 / 来源。
+#: 放在 `out/report/` 下、只写 jsonl —— `review_files` 数的 `*.md` 不会把它算进报告数。
+H_LEDGER_REL = "out/report/h-review-ledger.jsonl"
+
+
+def ledger_path(root: Any) -> Path:
+    return Path(str(root)) / H_LEDGER_REL
+
+
+def record_round(root: Any, *, doc_id: str, round_no: int, verdict: str,
+                 paper_sha256: str, paper_path: str = "", source: str = "",
+                 at: str = "", actor: str = "agent-H",
+                 findings: Sequence[str] | None = None) -> dict[str, Any]:
+    """追加一轮 H 审校台账（落盘一行；不碰任何数据表）。
+
+    为什么要逐轮：`documents.review_verdict` 只有一个最新值，clean 轮留不下行，
+    「第几轮、以哪一轮为准、那一版论文的 sha 是什么」就答不出来。这一行就是 H 的
+    `verifications/<号>.jsonl` 同型台账。
+    """
+    row = {
+        "schema": "h-review-round/1",
+        "doc_id": str(doc_id or ""),
+        "round": int(round_no or 0),
+        "verdict": str(verdict or ""),
+        "paper_sha256": str(paper_sha256 or "").strip().lower(),
+        "paper_path": str(paper_path or ""),
+        "source": str(source or ""),
+        "actor": str(actor or "agent-H"),
+        "at": str(at or time.strftime("%Y-%m-%dT%H:%M:%S%z")),
+        "findings": [str(x) for x in (findings or []) if str(x)],
+    }
+    p = ledger_path(root)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        return {"checked": False, "path": H_LEDGER_REL, "row": row,
+                "reason": f"H 审校台账没写进去（{type(exc).__name__}: {exc}）"}
+    return {"checked": True, "path": H_LEDGER_REL, "row": row, "reason": ""}
+
+
+def read_rounds(root: Any) -> dict[str, Any]:
+    """读 H 的逐轮台账（三态：读不成 `checked=False`，不是「没有轮次」）。"""
+    p = ledger_path(root)
+    out: dict[str, Any] = {"checked": True, "rows": [], "bad_lines": [], "path": H_LEDGER_REL}
+    if not p.is_file():
+        return out
+    try:
+        lines = p.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        out.update(checked=False, reason=f"台账读不出来（{type(exc).__name__}: {exc}）")
+        return out
+    for i, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            got = json.loads(line)
+        except (ValueError, TypeError):
+            out["bad_lines"].append({"line": i, "why": "不是 JSON"})
+            continue
+        if isinstance(got, dict):
+            out["rows"].append(got)
+        else:
+            out["bad_lines"].append({"line": i, "why": "不是对象"})
+    return out
+
 
 def current_paper(root: Any) -> dict[str, Any]:
     """盘上现行论文正文的读数（tex 优先、pdf 退路；与 H 读的是同一份文件）。

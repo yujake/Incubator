@@ -2750,6 +2750,13 @@ class Document:
     #: 裁决写下时的时间与主（谁审的）。空串 = 没审过。
     reviewed_at: str = ""
     reviewed_by: str = ""
+    #: 2026-12-15（G↔H 同型于 F↔V）：H 这一裁决钉住的**被审论文正文**（`out/package/main.tex`
+    #: 退 pdf 的文本层）的字节 sha256 与路径。`content_sha256` 只覆盖 kind/title/sections/
+    #: claims/open_problems，不含 main.tex 的字节 ⇒ 没有这两格，G 改了正文而没改 documents
+    #: 行时旧判词不会失效。空串 = 老行 / 没钉正文 sha（按旧口径读，并显式标 unpinned）。
+    # FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+    reviewed_paper_sha256: str = ""
+    reviewed_paper_path: str = ""
     created_at: str = ""
     updated_at: str = ""
     #: 内容第几版（G 每次改内容 +1）。新建稿件是 1。
@@ -2785,6 +2792,13 @@ class Document:
                 "之后不再收「看不出来」—— 没查成走 checked=False + 理由，不落裁决）")
         if self.revision < 0:
             raise ValueError(f"revision 不能为负，收到 {self.revision!r}")
+        if self.reviewed_paper_sha256:
+            _rp = self.reviewed_paper_sha256.strip().lower()
+            if len(_rp) != 64 or any(ch not in "0123456789abcdef" for ch in _rp):
+                raise ValueError(
+                    "reviewed_paper_sha256 必须是 64 位小写十六进制（收到 "
+                    f"{self.reviewed_paper_sha256!r}）；它是被审论文正文的字节 sha256，"
+                    "不该手写")
         if self.content_sha256:
             h = self.content_sha256.strip().lower()
             if len(h) != 64 or any(ch not in "0123456789abcdef" for ch in h):

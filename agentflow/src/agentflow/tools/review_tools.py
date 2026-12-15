@@ -1154,6 +1154,9 @@ def _set_doc_status(
     review_verdict: str = "",
     review_checked: bool = False,
     review_reason: str = "",
+    review_paper_sha: str = "",
+    review_paper_path: str = "",
+    # FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
     pin: Callable[[dict], None] | None = None,
     abandon_reason: str = "",
     clear_abandon: bool = False,
@@ -1266,6 +1269,11 @@ def _set_doc_status(
                 row["review_verdict"] = str(review_verdict)
                 row["reviewed_at"] = _dt.now().astimezone().isoformat(timespec="seconds")
                 row["reviewed_by"] = str(actor or "agent-H")
+                # 2026-12-15：裁决钉住被审论文正文本体的 sha（`content_sha256` 不含
+                # main.tex 的字节 ⇒ 没有这两格，改正文不会让旧判词失效）。
+                if str(review_paper_sha or "").strip():
+                    row["reviewed_paper_sha256"] = str(review_paper_sha).strip().lower()
+                    row["reviewed_paper_path"] = str(review_paper_path or "")
             # ---- 事实标记：放弃 / 重新审 ⇒ 清标记（标记不是 schema 字段，不迁移）
             if clear_abandon:
                 row.pop(_DS.ABANDONED_AT, None)
@@ -2295,10 +2303,31 @@ def review_document(
         store, doc_id, target_status, actor=actor,
         review_verdict=_axis_verdict, review_checked=_axis_checked,
         review_reason=_axis_reason,
+        review_paper_sha=str(paper_view.get("sha256") or ""),
+        review_paper_path=str(paper_view.get("path") or ""),
         pin=_pin if target_status == "accepted" else None,
         clear_abandon=True,
     )
 
+    # 2026-12-15：逐轮 H 审校台账（文件正本；每一轮留一行，clean 轮也留）。
+    try:
+        from .. import hreviews as _HRV
+
+        _HRV.record_round(
+            getattr(store, "root", "") or "", doc_id=doc_id, round_no=round_no,
+            verdict=_axis_verdict, paper_sha256=str(paper_view.get("sha256") or ""),
+            paper_path=str(paper_view.get("path") or ""), source="review",
+            actor=str(actor or "agent-H"),
+            findings=[str(f.get("finding_id") or "") for f in new_findings])
+        if _axis_checked:
+            from .. import obligations as _OBL
+
+            _OBL.record_h_verdict(
+                store, doc_id=doc_id, verdict=_axis_verdict,
+                paper_sha256=str(paper_view.get("sha256") or ""),
+                round_no=round_no, open_findings=len(open_findings_reading.get("finding_ids") or []))
+    except Exception:  # noqa: BLE001 —— 台账失败不带走这一轮判词（判词已落 documents）
+        pass
     reason_bits = [
         # 被审的是什么，先于"查出什么"：这一格就是"这一轮 H 看的是哪一份正文"的可追溯读数
         # （业主 2026-10-24：「只对论文负责」）。`sha256` 取盘上那份文件的字节摘要，
@@ -2789,10 +2818,32 @@ def verify_fixes(
         store, doc_id, target_status, actor=actor,
         review_verdict=_axis_verdict, review_checked=_axis_checked,
         review_reason=_axis_reason,
+        review_paper_sha=str(_paper.get("sha256") or ""),
+        review_paper_path=str(_paper.get("path") or ""),
         abandon_reason=(f"H 显式收尾（close_as={close_as}）⇒ 放弃自动修订、交人复核"
                         if close_as else ""),
     )
 
+    # 2026-12-15：复审也落入逐轮 H 审校台账（与 `review_document` 同一份文件正本）。
+    try:
+        from .. import hreviews as _HRV
+
+        _HRV.record_round(
+            getattr(store, "root", "") or "", doc_id=doc_id, round_no=round_no,
+            verdict=_axis_verdict, paper_sha256=str(_paper.get("sha256") or ""),
+            paper_path=str(_paper.get("path") or ""), source="verify_fixes",
+            actor=str(actor or "agent-H"),
+            findings=[str(f.get("finding_id") or "") for f in still_open
+                      if f.get("finding_id")])
+        if _axis_checked:
+            from .. import obligations as _OBL
+
+            _OBL.record_h_verdict(
+                store, doc_id=doc_id, verdict=_axis_verdict,
+                paper_sha256=str(_paper.get("sha256") or ""),
+                round_no=round_no, open_findings=len(still_open))
+    except Exception:  # noqa: BLE001
+        pass
     unresolved = [f for f in blocking]
     reason_bits = [
         f"第 {round_no} 轮复审："

@@ -6796,10 +6796,13 @@ class Conductor:
         FC-27：业主已批准（"所有待派项派修"）；noai_gate 仍报 required_approvals=2，
         本次只满足 1/2（业主 1 名）。
         """
+        # FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
         from . import obligations as _OBL   # 惰性：conductor 是底层，模块顶层不引它
 
+        # 2026-12-15（业主裁定「G↔H 同型于 F↔V」）：`h-resubmit@` 的收口条件也是盘上
+        # 事实（同一 doc 的当前版 H 干净「成立」），不是 G 自己一句"改完了"。
         return (str(_OBL.REGISTER_PREFIX), str(_OBL.RESUBMIT_PREFIX),
-                str(_OBL.TIER_PREFIX))
+                str(_OBL.TIER_PREFIX), str(_OBL.H_RESUBMIT_PREFIX))
 
     @staticmethod
     def item_move(cur: str, state: str) -> str:
