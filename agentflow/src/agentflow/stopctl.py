@@ -2053,13 +2053,22 @@ def _lease_since(text: str) -> float | None:
 
 
 def _lease_problem(root: str | Path, task_id: str, started_at: str,
-                   lease_sec: float) -> str:
-    """这一行走不走租约（返回空串 = 还活着；非空 = 为什么判它卡住）。"""
+                   lease_sec: float, *, live_process: bool = True) -> str:
+    """这一行走不走租约（返回空串 = 还在推进；非空 = 为什么判它卡住）。
+
+    `live_process` 是"这一行有没有活着的进程登记能对上"（`row["pid"]` 非 0 才是；
+    默认 True 保住既有调用方）。没有登记 / 登记已清 / 登记已死的会话面残留也走
+    同一把租约：它要是真在跑，就还在写 `out/steps/<台账号>.jsonl`；写不出来
+    且在租约内也没有 start 宽限 ⇒ 判 stale，而不是凭一行没有 `agent_run_end`
+    的会话记录永久占着循环锁。
+    """
     age = loop_heartbeat_age(root, task_id)
+    who = ("它登记的进程还活着" if live_process
+           else "这一行没有活着的进程登记能对上（没有登记 / 登记已清 / 登记已死）")
     if age is not None:
         if age <= float(lease_sec):
             return ""
-        return (f"它登记的进程还活着，但步心跳已经 {age:.1f} 秒没动"
+        return (f"{who}，但步心跳已经 {age:.1f} 秒没动"
                 f"（租约 {float(lease_sec):.1f} 秒；`out/steps/{task_id}.jsonl` 的 mtime）"
                 "⇒ 按卡住的活循环处置：这一趟不再占着循环锁")
     # 还没有步落痕：用会话里那条 start 的时刻兜底（起跑那一瞬的宽限）。
@@ -2069,7 +2078,7 @@ def _lease_problem(root: str | Path, task_id: str, started_at: str,
     age0 = max(0.0, time.time() - launched)
     if age0 <= float(lease_sec):
         return ""
-    return (f"它登记的进程还活着，但启动后 {age0:.1f} 秒没有一点步落痕"
+    return (f"{who}，但启动后 {age0:.1f} 秒没有一点步落痕"
             f"（租约 {float(lease_sec):.1f} 秒；会话 start 于 {started_at}）"
             "⇒ 按卡住的活循环处置：这一趟不再占着循环锁")
 
@@ -2088,6 +2097,12 @@ def live_loop_reading(root: str | Path, *, role: str = "",
        `agent_run_end`（按 `(role, task_id)` 配平，老会话退回按角色配平）；
        带 `resume_refused` 的 start 不算起点（它一步都没跑）；
     2. 进程面：`runs/*.pid` 里登记着、且 `alive()` 为真的进程（比会话面强的证据）。
+
+    没有进程登记（`runs/*.pid` 被清空 / 某角色没登记）时，只有会话面那种
+    "start 后没有 end"的行不单独算 live：同一把租约（:func:`_lease_problem`）
+    要求它还在 `out/steps/<台账号>.jsonl` 上留步落痕，或者 start 还在租约宽限内；
+    两者都没有 ⇒ 进 `stale`。否则一个被强杀/停掉、pid 文件已被清走的会话残留
+    会永久挡住下一趟（2026-12-16 真机实测：`loop_already_running` 拒 `--resume`）。
 
     与 :func:`running_loops` 的差别只有一处、是刻意的：它读一个会话（`sid`），
     因为"同一个 task"的粒度就是这一次会话 —— 同一角色换一个会话是另一趟，不是并发。
@@ -2218,10 +2233,11 @@ def live_loop_reading(root: str | Path, *, role: str = "",
     lease = loop_lease_sec() if lease_sec is None else float(lease_sec)
     kept_live: list[dict[str, Any]] = []
     for row in live:
-        problem = ""
-        if row.get("pid"):
-            problem = _lease_problem(root, str(row.get("task_id") or ""),
-                                     str(row.get("since") or ""), lease)
+        # 有 pid 的行沿用"活进程 + 租约"；无 pid 的会话残留也走同一把租约 ——
+        # 没有登记/登记已清的形态（`registered == 0`）正是真机被永久挡住的那一支。
+        problem = _lease_problem(root, str(row.get("task_id") or ""),
+                                 str(row.get("since") or ""), lease,
+                                 live_process=bool(row.get("pid")))
         if problem:
             stale.append({**row, "why": problem})
             continue
