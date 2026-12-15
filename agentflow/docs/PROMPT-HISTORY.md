@@ -5141,3 +5141,44 @@ FC-27 业主批准 1/2）的收口：那一笔把 `manuscripts.adopt_claim` 注�
 未变（15 格）。
 
 本笔 = p379
+
+#: p379 → p380（2026-12-15，不是 M 派 H，而是 G 派 H）
+
+业主逐字裁定：「注意，不是 M 派 H，而是 G 派 H，就像 M 不会亲自派 V 审产出侧稿一样」。
+G↔H 同型审稿环里把派 H 的位置放错的那一处教法，按这条裁定改口。
+
+- `specs/m.py`（模型面，FC-27 auth-audit，业主已批准 1/2）：
+  - 「全部研究落定、可以写论文时」那一条：删掉「也**不要**派 H 审论文」，改成
+    「（论文由 G 自己送 H）」；「题面没说……**不要**派 G」的审计锚点逐字保留。
+  - 「要 H 审校就把活写清」那一条：从「你在 `conductor.summon` 的 `task` 里写明审哪份稿」
+    改成「由 G 在自己那趟里派 H（不要你派）；你只需在派 G 的任务里写清要送 H 审、
+    审哪份稿」；M31-01 的三个锚点（要 H 审校就把活写清 / `doc_id` 与正文落点 /
+    不要填 `action`）逐字保留。
+  - 「改完之后要再复核」那一条：把「改完稿就派 `H.verify_fixes`」改成「改完稿由产出方
+    自己派 `H.verify_fixes`」。
+  - 「派 G 的成文任务要写清四件」里的 ④**送 H 审** 保留 —— 它教的正是「G 送 H」。
+- `agent_prompts.py` 的共用论文段（M / G / H 三格都读）：把「M 派 H 审正文时要
+  把落点写进派活」改成「论文这侧由 G 在自己那趟里派 H（M 不亲自派 H 审论文）」。
+- 接线只读核对（不改）：`_h_review_wait_gate_reading` 只对 G 生效且挂在 G 的 final
+  收工门上；`h-resubmit@` 义务的收件角色是 G；`h-review@` notice 优先投给召唤 H 的
+  父（即 G）。M 的权限面仍含 H，但教法不再把它教成论文审稿的派活人。
+- 判据 `tests/test_g_dispatches_h_not_m.py`（成对 7 条）：① G 派 H → H.review →
+  `reviewed_paper_sha256` 钉住（真跑）；② M 渲染面 / 源文件不再教 M 亲自派 H；
+  ③ 把三处旧教法改回去 ⇒ ② 红；另有接线格（H 审校门只挂 G、`h-resubmit@` 义务
+  与 `h-review@` 通知的收件角色是 G）。
+- 连带机械动作：`PROMPT_VERSION` p379 → p380（`_FROZEN_PROMPT_VERSION` 同抬）；
+  `scripts/recompute_prompt_digests.py --write`（G / H / M 三格换值，其余八格只差版本行）；
+  `agent_surface_snapshot.json` 按现值重冻（`tool_surface_snapshot.json` 0 行差异）；
+  `tests/fixtures/f_prompt_literals.json` 按官方 `--write` 重冻（`version_bumped`）；
+  `docs/ROLE-GUIDE.md` 由 `tools/write_system_docs.py` 重生成；`_VOLATILE_FACT_SETS`
+  追加 p380 一格（键集 15 格未变）。`docs/PROMPT-HISTORY.md` 追加本节。
+- 另一路 `a3fe8d30`（死进程 running 行恢复）同时落了 `cli.py` / `startup.py`；
+  本笔不碰它们，也不碰 `agent_loop.py`。
+- 已知待办：`tests/fixtures/prompt_cache_warm.json` 仍是 p379（warm 要真调上游，
+  本次未获批准、未重落）⇒ `tests/test_prompt_cache_warm.py` 两条 stale 红留给下一笔。
+- 边界：不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p380

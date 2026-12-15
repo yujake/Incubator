@@ -2090,7 +2090,13 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p379（2026-12-15）：G 的环境教法（自选环境 + 每个承重环境交代依据）落在 "
              "specs/g.py 的 policy 文本；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / "
-             "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"}
+             "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p380", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p380（2026-12-15）：业主裁定「不是 M 派 H，而是 G 派 H（同型于 F↔V）」—— "
+             "M 的论文审稿教法改成「派 G 的成文任务写清送 H 审，H 由 G 自己派」；"
+             "共用论文段的「M 派 H 审正文」改成 G 派 H。facts 落点一格未动 ⇒ facts 键集仍 "
+             "15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

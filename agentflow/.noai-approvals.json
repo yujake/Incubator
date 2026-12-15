@@ -1,6 +1,6 @@
 {
   "ledger_version": 1,
-  "generated_at": "2026-12-14T22:35:27+08:00",
+  "generated_at": "2026-12-15T19:02:36+08:00",
   "entries": [
     {
       "path": ".noai-approvals.json",
@@ -518,10 +518,10 @@
       "path": "src/agentflow/specs/m.py",
       "glob": "src/agentflow/specs/m.py",
       "category": "auth-audit",
-      "sha256": "01e3675f6d93b1f5c1ea3ee9c164afa37edbf88cfd3575611ea2a80e77daf5b1",
+      "sha256": "fa97f128c122d31f433ba0068308df62bcb5b8af7c99ffcb8de7e73257374fe8",
       "authored": "ai-agent",
       "authored_basis": "attested",
-      "change_note": "FC-27：业主已批准（\"这些都做\"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。只改注释/docstring 的旧落点名→现规范名（out/package、manuscripts/<角色>）；历史真机读数保留并标（旧布局）；未改动作/权限/写集/边/提示词文本；reviewers 留空（不伪造人审）。",
+      "change_note": "FC-27：业主已批准（\"不是 M 派 H，而是 G 派 H\"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。只改 M 的论文审稿教法三处（specs/m.py 的 274/407/625 附近）与三行同文内联批注；未改动作/权限/写集/边，reviewers 留空（不伪造人审）。",
       "changed_this_session": true,
       "reviewers": [],
       "audits": [],

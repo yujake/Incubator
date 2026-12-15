@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p379"
+PROMPT_VERSION = "p380"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1128,8 +1128,8 @@ PAPER_PACK = """\
   H 用 `fs.read` 读回执本身（`ok` / `tex_sha256` / `pages`），并在报告里写明
   "这是 G 的读数"还是"我自己核了哪几样"。
 - **H 审论文：审什么、在哪，靠派活告诉它**（业主 2026-10-13：「H 要能对论文进行只读审核，
-  至于论文在哪可在派活时告诉它」）：M 派 H 审正文时要把落点写进派活（`out/package/main.tex`
-  与 `main.pdf`），H 用 `fs.read` 只读读它、一个字都不改；审校报告由 `review_report` 落到
+  至于论文在哪可在派活时告诉它」）：**论文这侧由 G 在自己那趟里派 H（M 不亲自派 H 审论文）**，派 H 时把落点写进派活（`out/package/main.tex` 与 `main.pdf`），
+  H 用 `fs.read` 只读读它、一个字都不改；审校报告由 `review_report` 落到
   **框架定的** `out/report/<doc_id>-review.md`（H 不挑路径），**验收表**里 `kind=review_files`
   那一行数的就是它（验收表没声明这一行 ⇒ 这一档没有读数）。**成文阶段所有角色都可能有任务**：正文里的瑕疵要回去补（补证据 D/F、
   核引文 A/B、重算关系读数 C、逐行审阅 V）—— 别把「写论文」读成只有 G/H 的事。
