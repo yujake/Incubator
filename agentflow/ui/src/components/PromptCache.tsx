@@ -339,7 +339,7 @@ function TierBlock(props: {
           action={`真预热 ${t.label}`}
           impact={
             `这一下会真的向上游发请求、花真钱：这一档 ${present} 个目标各发一次` +
-            `（另有命中样本两次）；上一趟花了 ${formatUsd(t.spent_usd)}，本趟上限 0.100000 USD。` +
+            `（另有命中样本两次）；上一趟花了 ${formatUsd(t.spent_usd)}，本趟上限 ${formatUsd(0.1)}。` +
             "页面会跟到跑完，跑完自动刷新读数。"
           }
           disabled={disabled || props.busy || blocked}

@@ -56,9 +56,18 @@ export function formatStamp(value: string | null | undefined): string {
  *
  * 金额的写法只留这一处：散在各页里，同一个读数就会在「预算」页与「一趟详情」
  * 各写各的。页面要"只有字符串"的场合（`impact` 提示、表格里的一格）也走它。
+ *
+ * 精度只有一条口径（2026-12-15 业主「大额少位、小额保留 6 位」）：
+ * - `|值| >= 1 USD`：2 位小数（到「分」）—— 预算 / 累计花销这类大数不再拖 6 位尾零；
+ * - `|值| < 1 USD`：6 位小数（到「微元」）—— 单次调用这类小数仍能分出 0.000001。
+ * 阈值只看绝对值（负数同一条规则）；判据 `test_webui_money_precision.py` 钉住这几档。
  */
 export function formatUsd(value: number | null | undefined): string {
-  return value === null || value === undefined ? "unknown" : `${value.toFixed(6)} USD`;
+  if (value === null || value === undefined) {
+    return "unknown";
+  }
+  const digits = Math.abs(value) >= 1 ? 2 : 6;
+  return `${value.toFixed(digits)} USD`;
 }
 
 /**
