@@ -136,3 +136,15 @@ The run produced the paper in this workspace from the inherited ledger:
   hidden.
 - The exhaustive-search experiments that were inherited are exactly the ones carrying a verifier
   signature; the rest stayed in the source workspace.
+
+## Re-derive the gate
+
+```bash
+python -m agentflow --root D:\Incubator\demo\my-research-6 closing \
+  --project-dir D:\Incubator\demo\my-research-6 --sid 2026-12-15 --cap-usd 20 \
+  --goal "成文交付" --goal-met --no-index
+```
+
+`--project-dir` must be absolute (a relative one is resolved against `--root`). The two goal flags
+are the conductor's own judgement (`m_says_done`); without them the gate correctly reads `unknown`.
+The recorded closing run at 2026-12-16 03:31 is in `out/report/STATUS-20261216-0331.md`.
