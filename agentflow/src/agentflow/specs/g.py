@@ -307,10 +307,14 @@ def _build(d: BuilderDeps) -> Any:
 #: 为什么单独拎成常量：它必须点名 L（开档时"形式化找谁"要指得到，`tests/test_lean_switch_points_at_l.py`
 #: 的判据 ① 逐句核这一条），而关档时 L 不是这一档的角色 —— 那时用
 #: `WRITING_SCOPE_NO_LEAN` 整段换掉（零痕迹判据见 `tests/test_l_is_isolated_when_lean_is_off.py`）。
+# FC-27：业主已批准（"G 可自选环境，但必须交代依据"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
 WRITING_SCOPE = (
     "**正文的定理/引理/命题结构以 B 台账登记的命题为准**（业主 2026-10-24：「G 的写作只参照 B 侧收录的证明，"
-    "如果参照 L 侧的形式化会切割太细」）：`statements` 里 kind 是定理类的那几条 = 正文里那几个定理类环境，"
-    "**一条命题对一个环境**，证明就用那一行的 `proof_text`；台账里没有登记的命题，正文里不许凭空多出一个定理类环境。"
+    "如果参照 L 侧的形式化会切割太细」）：`statements` 里每条定理类命题占一个定理类环境，"
+    "**一条命题对一个环境**，证明就用那一行的 `proof_text`；**环境档位由你按行文逻辑自选**（业主 2026-12-15："
+    "「G 在撰写论文时可根据行文逻辑自行决定选择引理、定理、命题、推论、例子等环境」）—— "
+    "在 `theorem` / `lemma` / `proposition` / `corollary` 四档里选与行文最合的那一档，对应表那一行的 `kind` "
+    "跟着正文环境写、`ledger_kind` 保留台账那一档作来源记录；台账里没有登记的命题，正文里不许凭空多出一个定理类环境。"
     "**L 的形式化产物只作「这一条命题的形式化已验证」的凭据**，不是正文目录的来源：它内部的 lemma / step 分解"
     "**不进正文**、不拆成多个 theorem / lemma / proposition 环境。**形式化细节不进正文**：不搬 Lean 的 lemma / step "
     "标题、不写 tactic、不贴检查器输出，**附录与脚注也不进**；正文最多一句结论性表述（「这一条已由检查器验证」），"
@@ -328,16 +332,26 @@ WRITING_SCOPE = (
     # `tests/test_verbatim_expectations_match_the_product_side.py` 按「整行逐字」核
     # `- ` + 本常量（业主 2026-10-24 原话那条豁免）：接在同一行里，那一整行就不再逐字相等。
     # 段落顺序沿用本文件既有的：… → 定理类环境 → 形式化细节 → `claim` 宏 → example 段 → lemma 段。
-    "\n**台账 `kind=lemma` 的那几条要真的印成 Lemma**：正文用 `\\begin{lemma}\\label{...}`、导言区要有 "
-    "`\\newtheorem{lemma}{Lemma}`，对应表那一行 `kind` 写 `lemma` —— 它是引理、不是「低一档的定理」，"
-    "**不许为了少声明一个环境就把它排成 Theorem**（读者看到的定理链会因此平掉一层；对应表的 kind 列也就不再是"
-    "台账那一行的种类）。"
+    # 2026-12-15：环境档位从“台账 kind 绑定”放开为“按行文逻辑自选”（业主 2026-12-15 裁定）；
+    # 同时补逐环境的来源义务与“不许降档逃承重”的警告。
+    # 判据：tests/test_env_basis_follows_its_source.py 与 tests/test_paper_mapping_table.py。
+    "\n**环境由你按行文逻辑选，但每个承重环境都要交代依据**：`corollary` / `proposition` / `lemma` 必须在陈述"
+    "或它的证明里 `\\ref{…}` 到一个**更早**的环境（或同一环境的某一款），或者明写「首次给出」"
+    "（英文论文写 `first given here` / `first stated here`）；推论尤其要指得出它由哪条定理/引理推得，指不出就把它"
+    "改写成 Proposition / Theorem（或改成真正首次给出的自足命题），或把来源环境排到它前面。**自己的 `stmt:` 号不算来源**"
+    "（正文本来就不写内部台账号，只进附录 A 与对应表）。`theorem` 若由更早的条目推出也照此引，确实首次给出的照写"
+    "「首次给出」。**不许把在册定理类命题改印成 Example / Definition** 来躲开承重检查：`is_load_bearing_row` / "
+    "`statement_envs` 不再认它，它自己的稿与签检查也跟着掉 —— 环境自由只在 theorem / lemma / proposition / corollary "
+    "四档（以及台账 `kind=example` 的真例子用 Example）里，不是给命题降档的开关。"
 )
 
 #: 关掉 Lean 时上面那一段的替身：同一条口径，一个字都不提 L / Lean（那一档没有这一岗）。
 WRITING_SCOPE_NO_LEAN = (
-    "**正文的定理/引理/命题结构以 B 台账登记的命题为准**：`statements` 里 kind 是定理类的那几条 = 正文里那几个"
-    "定理类环境，**一条命题对一个环境**，证明就用那一行的 `proof_text`；台账里没有登记的命题，正文里不许凭空多出一个"
+    "**正文的定理/引理/命题结构以 B 台账登记的命题为准**：`statements` 里每条定理类命题占一个定理类环境，"
+    "**一条命题对一个环境**，证明就用那一行的 `proof_text`；**环境档位由你按行文逻辑自选**（业主 2026-12-15："
+    "「G 在撰写论文时可根据行文逻辑自行决定选择引理、定理、命题、推论、例子等环境」）—— "
+    "在 `theorem` / `lemma` / `proposition` / `corollary` 四档里选与行文最合的那一档，对应表那一行的 `kind` "
+    "跟着正文环境写、`ledger_kind` 保留台账那一档作来源记录；台账里没有登记的命题，正文里不许凭空多出一个"
     "定理类环境。**形式化产物只作「这一条命题已由检查器验证」的凭据**，不是正文目录的来源：它内部的 lemma / step "
     "分解**不进正文**、不拆成多个定理类环境。**形式化细节不进正文**：不搬 lemma / step 标题、不写 tactic、不贴检查器"
     "输出，**附录与脚注也不进**；正文最多一句结论性表述（「这一条已由检查器验证」），并**指向对应表里那一行** —— "
@@ -347,11 +361,15 @@ WRITING_SCOPE_NO_LEAN = (
     "**玩具例子（台账 `kind=example`）用 `Example` 环境**（业主 2026-11-07）：`\\newtheorem{example}{Example}` + "
     "`\\begin{example}`，对应表那一行 `kind` 写 `example` —— **不许把它排成 Lemma / Theorem 混进定理链**；它是给人看的"
     "标签，落稿 / V 审 / 等级与普通命题一致，所以证明照那一行的 `proof_text` 排、不许因为「只是例子」省掉。"
-    # 关档替身同一条段落纪律（2026-12-01，收口清理 A）：lemma 段另起一行，理由见 `WRITING_SCOPE` 那一处。
-    "\n**台账 `kind=lemma` 的那几条要真的印成 Lemma**：正文用 `\\begin{lemma}\\label{...}`、导言区要有 "
-    "`\\newtheorem{lemma}{Lemma}`，对应表那一行 `kind` 写 `lemma` —— 它是引理、不是「低一档的定理」，"
-    "**不许为了少声明一个环境就把它排成 Theorem**（读者看到的定理链会因此平掉一层；对应表的 kind 列也就不再是"
-    "台账那一行的种类）。"
+    # 关档替身同一条段落纪律（2026-12-01，收口清理 A）：来源义务段另起一行，理由见 `WRITING_SCOPE` 那一处。
+    "\n**环境由你按行文逻辑选，但每个承重环境都要交代依据**：`corollary` / `proposition` / `lemma` 必须在陈述"
+    "或它的证明里 `\\ref{…}` 到一个**更早**的环境（或同一环境的某一款），或者明写「首次给出」"
+    "（英文论文写 `first given here` / `first stated here`）；推论尤其要指得出它由哪条定理/引理推得，指不出就把它"
+    "改写成 Proposition / Theorem（或改成真正首次给出的自足命题），或把来源环境排到它前面。**自己的 `stmt:` 号不算来源**"
+    "（正文本来就不写内部台账号，只进附录 A 与对应表）。`theorem` 若由更早的条目推出也照此引，确实首次给出的照写"
+    "「首次给出」。**不许把在册定理类命题改印成 Example / Definition** 来躲开承重检查：`is_load_bearing_row` / "
+    "`statement_envs` 不再认它，它自己的稿与签检查也跟着掉 —— 环境自由只在 theorem / lemma / proposition / corollary "
+    "四档（以及台账 `kind=example` 的真例子用 Example）里，不是给命题降档的开关。"
 )
 
 #: 关掉 Lean 时，上面那一段整段换成另一份（这一档做不出形式化）。
@@ -427,7 +445,7 @@ SPEC = AgentSpec(
             "号只从台账读（`stmt:` / `lit:` / `exp:`），不自己拼；② 强度与证据相称 —— "
             "`documents.claims` 里 `evidence_kind=proof` 不写「机器验证」，`cross_check` 自动带免责声明，"
             "`proof_review` 写明「逐行审阅、未经机器检查」；③ 结构照台账 —— 定理类环境只来自 "
-            "`statements` 里定理类的行；"
+            "`statements` 里定理类的行（每一条命题一个环境；环境档位由你按行文逻辑自选，但要交代依据，见下文）；"
             "④ 自检再落库 —— `doc.build_document` 会跑成文门 + 逐条 `doc.scan_claim` + 引用核对，"
             "被拒就按点名的那条改，别换说法重交；⑤ 登记 —— `documents.doc_id` / `content_sha256` "
             "落库后读回，对应表用 `doc.write_mapping` 按 `(stmt_id, path_group)` 出行。",
