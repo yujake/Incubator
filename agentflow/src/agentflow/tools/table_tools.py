@@ -2269,7 +2269,7 @@ def _route_to_secretary(ctx: TableContext, *, entry: str, table: str, op: str,
             # 建议那一句（业主 2026-11-02：「其它拒都最好要回复一句原因，一句建议」+
             # 「建议侧务必保证真实可达，不是误导」）：
             #   - `table.list` 是真工具（`table_tools.py:1512` 的 `@tool("table.list"`），
-            #     行里带 `stmt_id`（`schema.py:3459` 的 `id_field`）；
+            #     行里带 `stmt_id`（`schema.py::TABLES` 的 `id_field`）；
             #   - `own.register_statement` 是 B 的真动作（`specs/b.py:94` / `:229`），
             #     号由秘书在事务里发 —— 通用写口本来就写不出"不存在的行"。
             # 判据：`tests/test_table_update_refusals_say_what_next.py` 照这句真的走一步。
