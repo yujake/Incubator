@@ -441,14 +441,13 @@ export function Machine() {
     <>
       <Card
         title="本机"
-        subtitle={`整面 tri=${m.tri}`}
         tone={isUnreadable(m.tri) ? "problem" : "plain"}
         right={<TriState tri={m.tri} label="本机面" reason={m.reason} />}
       >
         <div class="readings">
           一处定义：工具链在哪、用哪个模型 —— 都来自机器级设置文件（
           <span class="mono">{settings.path === "" ? "unknown（落点没读到）" : settings.path}</span>
-          ，在盘上 <span class="mono">{String(settings.exists)}</span>）。
+          ，在盘上 <span class="mono">{settings.exists ? "是" : "否"}</span>）。
         </div>
       </Card>
 
@@ -465,9 +464,9 @@ export function Machine() {
         </div>
         <div class="readings">
           钉死{" "}
-          <span class="mono">{String(serving.pinned)}</span> · 钉在{" "}
+          <span class="mono">{serving.pinned ? "是" : "否"}</span> · 钉在{" "}
           <span class="mono">{serving.pinned_by}</span> · 页面里有切换入口{" "}
-          <span class="mono">{String(serving.switch_in_page)}</span>
+          <span class="mono">{serving.switch_in_page ? "有" : "没有"}</span>
         </div>
         <div class="readings">{serving.switch_how}</div>
       </Card>
@@ -609,14 +608,14 @@ export function Machine() {
               : ""}
         </div>
         <div class="readings">
- 这一页永远不显示 key 的值：后端 ModelSpec.redacted() 给的就是 *
+ 这一页永远不显示 key 的值：后端 ModelSpec.redacted() 给的就是 ***
           （裁定 E1：key 只写不读）。这里是同一句话的机器读数。
         </div>
       </Card>
 
       <Card
-        title={`设置${SETTING_SECTIONS.length}段`}
-        subtitle={`落点在盘上：${String(settings.exists)}`}
+        title={`设置 ${SETTING_SECTIONS.length} 段`}
+        subtitle={`落点在盘上：${settings.exists ? "是" : "否"}`}
         right={<TriState tri={m.settings_tri} label="设置" reason={m.settings_reason} />}
       >
         {isUnreadable(m.settings_tri) ? (
@@ -660,7 +659,7 @@ export function Machine() {
           写的是机器级设置文件（上面那一格里的路径）。每一格的初值就是当前生效值
           （effective：环境变量 &gt; 设置文件 &gt; 内置默认），格子后面那行小字写清
           它此刻来自哪一档、能不能改。空格子只表示"这一格没有任何来源" —— 留空 = 用
-          它自己的默认。api_key 只写不读：已配置时显示三个星号（小字写「已配置（掩码）」），
+          它自己的默认。api_key 只写不读：已配置时显示三个星号（小字写「已配置（***）」），
           输入新值即覆盖；提交掩码或留空 = 这一格不改（不会把掩码写成真 key）。
           只有你改过的格子会被提交；提交空串 = 清掉盘上那一格、回到默认 / 继承。
           写入回执里会点名"这次真正写了哪几格"。lean_enabled 那一格是业主的

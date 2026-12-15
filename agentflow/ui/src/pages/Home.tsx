@@ -542,7 +542,7 @@ export function Home() {
             >
               {sessions.map((s) => (
                 <option value={s.sid} key={s.sid}>
-                  {s.sid}（{s.events} 条事件（会话） · {s.last_ts}）
+                  {s.sid} · 事件条数（会话） {s.events} · {s.last_ts}
                 </option>
               ))}
               <option value="__new__">新的一段（起一趟）</option>

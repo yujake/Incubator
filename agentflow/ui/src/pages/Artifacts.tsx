@@ -489,7 +489,7 @@ export function Artifacts() {
     <>
       <Card
         title="产物"
-        subtitle={`${CARD_COUNT} 张卡 · 整面 tri=${art.tri}`}
+        subtitle={`${CARD_COUNT} 张卡`}
         tone={isUnreadable(art.tri) ? "problem" : "plain"}
         right={<TriState tri={art.tri} label="产物面" reason={art.reason} />}
       >

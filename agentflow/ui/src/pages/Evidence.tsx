@@ -767,7 +767,7 @@ export function Evidence() {
     <>
       <Card
         title="证据链"
-        subtitle={`十一栏 · 已回 ${loaded} / ${COLUMN_KEYS.length} 栏 · 整面 tri=${headerTri}`}
+        subtitle={`十一栏 · 已回 ${loaded} / ${COLUMN_KEYS.length} 栏`}
         tone={failed > 0 ? "problem" : "plain"}
         right={
           <span class="tri" data-refreshing={refreshing ? "1" : "0"}>
