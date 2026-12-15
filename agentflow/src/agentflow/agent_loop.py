@@ -7395,7 +7395,6 @@ def _write_report_axis(loop, data: Mapping[str, Any], *, run_started: str = "") 
     doc_id = str(data.get("doc_id") or "")
     expected_hash = str(data.get("revision_hash") or "")
     from . import claimanatomy as CA
-
     try:
         with loop.store.tx("documents", actor=f"agent-{loop.role}",
                            note=f"H review.report verdict doc:{doc_id}") as tx:
@@ -12327,6 +12326,102 @@ class AgentLoop:
                 + (f"；{len(out['kept'])} 个没销（留给 M 按拒信处置）" if out["kept"] else ""))
         return out
 
+    def _h_review_wait_gate_reading(self) -> dict[str, Any]:
+        """G 的收工门：它这支交付的论文行必须有当前版 H 审校记录。
+
+        口径（2026-12-15 业主裁定「G↔H 同型于 F↔V」）与 `_v_wait_gate_reading` 同形：
+        只量自己名下（`owner_task` / 实例码）的交付 paper 行；没有当前版 H 审校记录
+        （`review_verdict` 空，或判词钉的 `reviewed_paper_sha256` 已不是盘上现行
+        `out/package/main.tex` 的 sha）⇒ 受控拒 `h_review_required`，拒信点名 doc_id 与
+        「送 H 审」。H 对当前版给判词（哪怕判「有毛病」）后放行 —— 「有毛病 + open
+        findings」由收工门 `review_verdict_reading` 拦，不在这里重复判。
+
+        三态：没有 paper 行 ⇒ `applicable=False`；读不成 ⇒ `checked=False,
+        complete=False`（不知道的时候不许读成「审过了」）。
+
+        FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+        """
+        out: dict[str, Any] = {
+            "applicable": False, "checked": True, "complete": True,
+            "role": str(self.role), "papers": [], "problems": [],
+            "why": "", "reason": "", "code": "", "how_to_fix": "",
+        }
+        if str(self.role) != "G":
+            out["reason"] = "不是 G ⇒ 论文送 H 审这一格没有对象"
+            return out
+        store = getattr(self, "store", None)
+        root = str(getattr(store, "root", "") or self.workspace_root or "")
+        if store is None or not root:
+            out.update(applicable=True, checked=False, complete=False,
+                       code="h_review_required",
+                       why="还没收工：论文送 H 审这一格读不成（没有 store / 工作区根）"
+                           " ⇒ 按『没查成』挡",
+                       how_to_fix="先确认工作区根与台账可读，再把论文送 H 审")
+            return out
+        try:
+            docs = [dict(r) for r in store.rows("documents")]
+        except Exception as exc:  # noqa: BLE001 —— 读不成按「没查成」挡
+            out.update(applicable=True, checked=False, complete=False,
+                       code="h_review_required",
+                       why=f"还没收工：`documents` 读不出来（{type(exc).__name__}: {exc}）⇒ "
+                           "不知道这一支的论文有没有 H 审校记录",
+                       how_to_fix="先让台账可读（`documents`），再送 H 审")
+            return out
+        from . import closing as _CL
+        from . import hreviews as _HR
+
+        delivered, _superseded = _CL._delivered_documents(docs)
+        papers = [r for r in delivered if str(r.get("kind") or "") == "paper"]
+        if not papers:
+            out["reason"] = "这一支没有交付的 `kind=paper` 行 ⇒ 送 H 审这一格没有对象"
+            return out
+        my_task = str(getattr(self, "my_task_id", "") or "")
+        my_code, _task_code = _reviewer_codes(self)
+        my_instance = str(getattr(self, "instance", "") or "")
+        mine = [
+            r for r in papers
+            if ((my_task and str(r.get("owner_task") or "") == my_task)
+                or (my_code and str(r.get("owner_instance_code") or "") == my_code)
+                or (my_instance and str(r.get("owner_instance") or "") == my_instance))
+        ]
+        if not mine:
+            # 老盘没有归属格：无法按实例裁剪 ⇒ 量全部 paper 行（fail-closed 方向）。
+            if any(str(r.get("owner_task") or "")
+                   or str(r.get("owner_instance_code") or "")
+                   or str(r.get("owner_instance") or "") for r in papers):
+                out["reason"] = ("这一支名下没有交付的 paper 行（只量 owner_task / 实例码 "
+                                 "对得上的那几行；别的 G 的稿不是我的欠账）")
+                return out
+            mine = papers
+        out["applicable"] = True
+        for row in mine:
+            did = str(row.get("doc_id") or "")
+            standing = _HR.review_standing(store, row)
+            state = str(standing.get("state") or "")
+            out["papers"].append({
+                "doc_id": did,
+                "state": state,
+                "review_verdict": str(standing.get("raw") or ""),
+                "reviewed_paper_sha256": str(standing.get("reviewed_paper_sha256") or "")[:12],
+                "current_paper_sha256": str(standing.get("current_paper_sha256") or "")[:12],
+                "why": str(standing.get("reason") or ""),
+            })
+            if state != "current":
+                out["problems"].append(
+                    f"{did}（{state}：{standing.get('reason') or '没有当前版 H 审校记录'}）")
+        if out["problems"]:
+            out.update(
+                complete=False, code="h_review_required",
+                why=("还没收工：这一支交付的论文还没有当前版 H 审校记录 —— "
+                     + "；".join(out["problems"][:6])
+                     + "。G 交 final 前，自己这支的论文必须处于「H 已审当前版」的状态，"
+                       "否则就是「改完未复审 / 从未送审」的交付"),
+                how_to_fix=("用 `summon` 派 `H.review`（或 `H.verify_fixes`）审 "
+                            "`out/package/main.tex`，在 `task` 里写清 doc_id 与正文落点；"
+                            "让 H 的判词钉住盘上现行正文（`documents.reviewed_paper_sha256`）"
+                            "后再发 final。改过 `main.tex` 就要重新送审一次"))
+        return out
+
     def _final_gate_reading(self, run: "AgentLoop.LoopRun | None" = None
                             ) -> dict[str, Any]:
         """收工前的结构完整性闸：M 名下整棵树是不是已经全部销号（三态）。
@@ -12441,6 +12536,23 @@ class AgentLoop:
                     if run is not None:
                         run.notes.append(str(reading.get("why") or ""))
                     return reading
+        # ---- G 的论文送 H 审门（2026-12-15 业主裁定「G↔H 同型于 F↔V」）--------
+        #
+        # 位置与「按签拦收工」同一处：非 G 一律 `applicable=False` 返回；放在
+        # "是不是主控"之前，否则非 M 的 G 永远走不到。判的是「自己名下交付的 paper 行
+        # 有没有当前版 H 审校记录」—— 未审 / 改后未复审 ⇒ final 受控拒。
+        if str(self.role) == "G":
+            h_gate = self._h_review_wait_gate_reading()
+            reading["h_review"] = dict(h_gate)
+            if h_gate.get("applicable") and not h_gate.get("complete"):
+                if run is not None:
+                    run.notes.append(str(h_gate.get("why") or ""))
+                reading.update(applicable=True, checked=bool(h_gate.get("checked")),
+                               complete=False, code=str(h_gate.get("code") or ""),
+                               why=str(h_gate.get("why") or ""),
+                               how_to_fix=str(h_gate.get("how_to_fix") or ""),
+                               reason=str(h_gate.get("reason") or ""))
+                return reading
         # ---- B 的欠优化门（OPT-ALIGN，2026-11-29 业主裁定「不能收工」）------------
         #
         # 位置在"是不是主控"那一条之前，与上面按签拦收工同一处：非 M 一律

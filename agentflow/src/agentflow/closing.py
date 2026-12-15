@@ -3274,6 +3274,7 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
         #    `documents` 复制过来的，`doc-signatures/` 没跟过来），`verify_all` 的
         #    `accepted_without_signature` 管那半边。这一档只在 ② 上放自动判据。
         from . import signatures as SIG
+        from . import hreviews as _HR
         from .tools import review_tools as _RV   # 惰性：避免 `tools` ↔ `closing` 的 import 期耦合
 
         docs = [dict(r) for r in store.rows("documents")]
@@ -3300,15 +3301,53 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
                 continue
             open_by_doc.setdefault(str(f.get("doc_id") or ""), []).append(f)
 
+        # 交付的 paper 行即使 draft / 0 轮 / 无 finding 也要进分母：从没审过的稿不是
+        # 「没有可判对象」，是「没有现行版 H 审校记录」。
+        delivered_rows, _superseded = _delivered_documents(docs)
+        delivered_papers = {
+            str(d.get("doc_id") or "") for d in delivered_rows
+            if str(d.get("kind") or "") == "paper"}
+        standings = {str(d.get("doc_id") or ""): _HR.review_standing(store, d)
+                     for d in docs}
         claimed = [d for d in docs
                    if str(d.get("status") or "") in claimed_statuses
                    or int(d.get("review_rounds") or 0) >= 1
-                   or str(d.get("doc_id") or "") in open_by_doc]
-        pinned = [d for d in claimed if SIG.signed_revision(d, recs) is not None]
+                   or str(d.get("doc_id") or "") in open_by_doc
+                   or str(d.get("doc_id") or "") in delivered_papers]
+
+        def _paper_current(d: Mapping[str, Any]) -> bool:
+            st = standings.get(str(d.get("doc_id") or ""), {})
+            return (str(d.get("kind") or "") == "paper"
+                    and str(st.get("state") or "") == "current")
+
+        pinned = [d for d in claimed
+                  if SIG.signed_revision(d, recs) is not None or _paper_current(d)]
         stale = [d for d in claimed
-                 if SIG.signed_revision(d, recs) is None and _records_of(str(d.get("doc_id") or ""))]
+                 if not (SIG.signed_revision(d, recs) is not None or _paper_current(d))
+                 and (_records_of(str(d.get("doc_id") or ""))
+                      or str(standings.get(str(d.get("doc_id") or ""), {}).get("state") or "")
+                      == "stale")]
         never = [d for d in claimed
-                 if not _records_of(str(d.get("doc_id") or ""))]
+                 if not _records_of(str(d.get("doc_id") or ""))
+                 and str(standings.get(str(d.get("doc_id") or ""), {}).get("state") or "")
+                 not in ("stale",)]
+        paper_review_unreviewed = [
+            {"doc_id": str(d.get("doc_id") or ""),
+             "state": str(standings.get(str(d.get("doc_id") or ""), {}).get("state") or ""),
+             "why": str(standings.get(str(d.get("doc_id") or ""), {}).get("reason") or ""),
+             "review_rounds": int(d.get("review_rounds") or 0),
+             "status": str(d.get("status") or ""),
+             "reviewed_paper_sha256": str(
+                 standings.get(str(d.get("doc_id") or ""), {}).get("reviewed_paper_sha256")
+                 or "")[:12],
+             "current_paper_sha256": str(
+                 standings.get(str(d.get("doc_id") or ""), {}).get("current_paper_sha256")
+                 or "")[:12]}
+            for d in docs
+            if str(d.get("doc_id") or "") in delivered_papers
+            and str(standings.get(str(d.get("doc_id") or ""), {}).get("state") or "")
+            in ("unreviewed", "stale")
+        ]
         # 有 open findings、而现行版「没有」任何审校记录钉住 ⇒ 这一版没人复审过。
         open_unreviewed = [
             {"doc_id": did, "status": str(next(
@@ -3352,6 +3391,12 @@ def _leg_reading(store: Any, kind: str, project_root: Path) -> tuple[int, dict[s
                  "review_rounds": d.get("review_rounds")}
                 for d in stale[:8]],
             "no_signature_record": [str(d.get("doc_id") or "") for d in never[:8]],
+            # 交付的 paper 行里还没有当前版 H 审校记录的（未审 / 改后未复审）。
+            "paper_review_unreviewed": paper_review_unreviewed[:8],
+            "paper_review_unreviewed_docs": [p["doc_id"] for p in paper_review_unreviewed[:8]],
+            "paper_review_current": [
+                str(d.get("doc_id") or "") for d in claimed if _paper_current(d)
+            ][:8],
             # 读数：哪几条 open、谁该处理（逐条，不隐藏）。
             "open_findings_total": sum(len(v) for v in open_by_doc.values()),
             "open_findings_unreviewed": open_unreviewed,
@@ -6465,6 +6510,19 @@ def _check_acceptance(rep: ClosingReport, store: Any, project_dir: str) -> None:
                   "那一版）⇒ 交付里会带着没审过的断言。派 `H.verify_fixes` / `H.review` 复核"
                   "现行版。注意：写一行 `na` 关不掉这一条（它读的是签名链与现行版哈希，"
                   "与验收表怎么写无关）")
+        # ---- 交付的 paper 行从没审过 / 判词已不钉现行正文 ⇒ 必须点名。
+        paper_unreviewed = list((cur_detail or {}).get("paper_review_unreviewed") or [])
+        if paper_unreviewed:
+            unmet.append(
+                "交付的 paper 行没有当前版 H 审校记录："
+                + "；".join(
+                    f"{p.get('doc_id')}（{p.get('state')}，status={p.get('status')}，"
+                    f"review_rounds={p.get('review_rounds')}，判词钉 "
+                    f"{p.get('reviewed_paper_sha256') or '（无）'}…，现行正文 "
+                    f"{p.get('current_paper_sha256') or '（读不到）'}…；{p.get('why')}）"
+                    for p in paper_unreviewed)
+                + " —— 未审 / 改后未复审不是 pass。派 `H.review` 审 `out/package/main.tex`，"
+                  "判词钉住现行正文后再交付（写一行 `na` 关不掉这一条）")
         # ---- 有 open findings 而这一版没有复审记录 ⇒ 必须点名。
         #
         # 这一支与上面那一支（`stale_signoffs`）分开：上面问的是「签名钉没钉在这一版上」，
@@ -8757,15 +8815,21 @@ def review_verdict_reading(store: Any) -> dict[str, Any]:
     - `unknown`：`documents` / `review_findings` 读不出来；或交付行的判词是历史值
       「看不出来」（`schema.read_review_verdict` 把它读成"没查成"）—— 没查成不是通过。
 
-    三态不许折平：`review_verdict` 是空串（还没人审过）不算 `unknown` 也不算 fail ——
-    它是"没有可判的裁决"这个事实，照实写进读数；只有"有裁决而读不懂"才是 unknown。
+    三态不许折平，但「未审」不再读成通过：交付的 `kind=paper` 行 `review_verdict` 空
+    且没有当前版 H 审校记录 ⇒ `unreviewed` ⇒ 这一格 fail/blocker（2026-12-15 业主
+    裁定「G↔H 同型于 F↔V」：论文没被 H 审过就交付，是欠账，不是「没有裁决」）。同样，
+    H 判词钉的论文正文 sha 与盘上现行 `main.tex` 不一致 ⇒ `stale`（G 改正文却没重送
+    复审）⇒ 同样 fail。只有「有裁决而读不懂」才是 unknown。
+
+    FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
 
     旧行（被新行取代的那几行）的 open findings 不拦门，进 `superseded_open` 逐条点名
     （2026-11-28 ode-cdc：旧行 5 条 open、新行 accepted，拦旧行等于把已取代的那一版当交付）。
     """
     out: dict[str, Any] = {"checked": False, "reason": "", "documents": 0,
                            "delivered": [], "superseded_open": [], "orphan_open": [],
-                           "open_findings": [], "gate": {}}
+                           "open_findings": [], "unreviewed": [], "gate": {}}
+    from . import hreviews as _HR
     if store is None:
         out["reason"] = "没有 store ⇒ 稿件行读不出来（不是「没有审校意见」）"
         out["gate"] = {"state": "unknown", "blocker": False,
@@ -8795,10 +8859,12 @@ def review_verdict_reading(store: Any) -> dict[str, Any]:
     delivered, superseded = _delivered_documents(documents)
     bad: list[dict[str, Any]] = []
     unreadable: list[dict[str, Any]] = []
+    unreviewed: list[dict[str, Any]] = []
     for row in delivered:
         did = str(row.get("doc_id") or "")
         axis = S.read_review_verdict(row)
         opens = open_by_doc.get(did, [])
+        standing = _HR.review_standing(store, row)
         entry = {
             "doc_id": did,
             "kind": str(row.get("kind") or ""),
@@ -8810,6 +8876,10 @@ def review_verdict_reading(store: Any) -> dict[str, Any]:
             "reviewed_at": str(row.get("reviewed_at") or ""),
             "reviewed_by": str(row.get("reviewed_by") or ""),
             "content_sha256": str(row.get("content_sha256") or "")[:12],
+            "reviewed_paper_sha256": str(standing.get("reviewed_paper_sha256") or "")[:12],
+            "current_paper_sha256": str(standing.get("current_paper_sha256") or "")[:12],
+            "review_state": str(standing.get("state") or ""),
+            "review_unpinned": bool(standing.get("unpinned")),
             "open_findings": len(opens),
             "open_levels": sorted({str(f.get("level") or "") for f in opens}),
             "open_ids": [str(f.get("finding_id") or "") for f in opens],
@@ -8820,6 +8890,12 @@ def review_verdict_reading(store: Any) -> dict[str, Any]:
         elif not axis.get("checked") and str(axis.get("raw") or ""):
             # 有裁决而读不懂（历史值「看不出来」/ 词表外的值）⇒ 没查成
             unreadable.append(entry)
+        elif entry["kind"] == "paper" and entry["review_state"] in ("unreviewed", "stale"):
+            # 交付的论文行没人审 / 判词已不钉现行正文 ⇒ 未审 = 欠账（不是 pass）
+            entry["why"] = (f"未审或已过版：{standing.get('reason') or ''}"
+                            if entry["review_state"] == "stale" else
+                            ("交付的 paper 行还没有 H 审校记录 —— 未审 = 欠账，不是 pass"))
+            unreviewed.append(entry)
         out["delivered"].append(entry)
     for row in superseded:
         did = str(row.get("doc_id") or "")
@@ -8865,25 +8941,43 @@ def review_verdict_reading(store: Any) -> dict[str, Any]:
                 "line": f.get("line"),
                 "message": str(f.get("message") or ""),
             })
-    if bad:
-        named = "；".join(
-            f"{e['doc_id']}（{e['status']}，判词「{e['review_verdict'] or '无'}」，"
-            f"第 {e['review_rounds']} 轮，审于 {e['reviewed_at'] or '无'}，"
-            f"open {e['open_findings']} 条"
-            + (f"，级别 {e['open_levels']}" if e["open_levels"] else "") + "）"
-            for e in bad[:6])
-        finds = "；".join(
-            f"{f['finding_id']}（{f['level'] or '?'}/{f['kind'] or '?'}："
-            f"{f['target'] or '没写位置'}{(':' + str(f['line'])) if f['line'] else ''}）"
-            for f in out["open_findings"][:8])
+    out["unreviewed"] = unreviewed
+    if bad or unreviewed:
+        parts: list[str] = []
+        if bad:
+            named = "；".join(
+                f"{e['doc_id']}（{e['status']}，判词「{e['review_verdict'] or '无'}」，"
+                f"第 {e['review_rounds']} 轮，审于 {e['reviewed_at'] or '无'}，"
+                f"open {e['open_findings']} 条"
+                + (f"，级别 {e['open_levels']}" if e["open_levels"] else "") + "）"
+                for e in bad[:6])
+            finds = "；".join(
+                f"{f['finding_id']}（{f['level'] or '?'}/{f['kind'] or '?'}："
+                f"{f['target'] or '没写位置'}{(':' + str(f['line'])) if f['line'] else ''}）"
+                for f in out["open_findings"][:8])
+            parts.append(
+                "交出去的那几行稿件带着未解决的审校意见：" + named
+                + (("。open findings：" + finds) if finds else "")
+                + " ⇒ 这不是「论文已验收」，是「审校者点名的毛病还在」。"
+                "改法：按最后那一轮 findings 逐条修正文（改完重编），再让 H 重审到"
+                "「成立」且 findings 全部 closed —— 修不动就如实降档并改措辞，"
+                "不许带着 open findings 交付")
+        if unreviewed:
+            un_named = "；".join(
+                f"{e['doc_id']}（{e['status']}，判词「{e['review_verdict'] or '未审'}」，"
+                f"{e['review_state']}：{e['why'] or '没有当前版 H 审校记录'}）"
+                for e in unreviewed[:6])
+            parts.append(
+                "交付的 paper 行没有当前版 H 审校记录：" + un_named
+                + " ⇒ 未审 / 改后未复审不是「没有可判的裁决」，是欠账。"
+                "改法：派 `H.review` 审 `out/package/main.tex`，让 H 的判词钉住现行正文"
+                "（`documents.reviewed_paper_sha256` = 现行 `main.tex` 的 sha256）后再交付")
         out["gate"] = {
             "state": "fail", "blocker": True,
-            "why": ("交出去的那几行稿件带着未解决的审校意见：" + named
-                    + (("。open findings：" + finds) if finds else "")
-                    + " ⇒ 这不是「论文已验收」，是「审校者点名的毛病还在」。"
-                    "改法：按最后那一轮 findings 逐条修正文（改完重编），再让 H 重审到"
-                    "「成立」且 findings 全部 closed —— 修不动就如实降档并改措辞，"
-                    "不许带着 open findings 交付"),
+            "code": ("review_verdict_unreviewed" if unreviewed and not bad
+                     else ("review_verdict_open_findings" if out["open_findings"]
+                           else "review_verdict_not_accepted")),
+            "why": "；".join(parts),
         }
         return out
     if unreadable:
@@ -14374,10 +14468,13 @@ CLI（`agentflow closing`）与 API（`readouts.gates_readout` / `conductor.clos
         # "审校者说它还有毛病，而它就要被交出去"。处置方向不同（前者逐条修，后者要重审），
         # 所以不合并成一个码。
         _rv_opens = list(_rv.get("open_findings") or [])
+        _rv_unreviewed = list(_rv.get("unreviewed") or [])
         rep.findings.append(Finding(
             "review_verdict",
-            ("review_verdict_open_findings" if _rv_opens
-             else "review_verdict_not_accepted"),
+            (str(_rv_gate.get("code") or "")
+             or ("review_verdict_open_findings" if _rv_opens
+                 else ("review_verdict_unreviewed" if _rv_unreviewed
+                       else "review_verdict_not_accepted"))),
             "blocker",
             str(_rv_gate.get("why") or "交付行带着未解决的审校意见")))
     elif str(_rv_gate.get("state")) == "unknown":

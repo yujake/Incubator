@@ -157,12 +157,19 @@ def test_b_all_closed_or_no_finding_is_not_blocked(tmp_path):
 
 
 def test_b2_a_paper_never_reviewed_is_not_a_finding(tmp_path):
-    """b 的第二端：判词是空串（还没人审过）不是 fail、也不是 unknown —— 它是"没有裁决"。"""
+    """b 的第二端（2026-12-15 业主裁定「G↔H 同型于 F↔V」）：空判词不是 pass。
+
+    改前把「还没人审过」读成"没有可判的裁决"⇒ pass；现在未审 = 欠账 ⇒ fail/blocker。
+    """
     st = _ws(tmp_path, verdict="", rounds=0)
     rep = _run(st)
     rv = rep.readings["review_verdict"]
-    assert rv["gate"]["state"] == "pass", rv["gate"]
+    assert rv["gate"]["state"] == "fail", rv["gate"]
+    assert rv["gate"]["blocker"] is True, rv["gate"]
+    assert rv["gate"]["code"] == "review_verdict_unreviewed", rv["gate"]
     assert rv["delivered"][0]["review_verdict"] == "", rv["delivered"]
+    assert "review_verdict_unreviewed" in _my_blockers(rep), rep.blockers
+    assert rep.verdict["can_close"] is False, rep.verdict
 
 
 # ============================================================ c / d

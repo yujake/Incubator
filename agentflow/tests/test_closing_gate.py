@@ -176,6 +176,12 @@ def _paper_with_claim(store: Store, *, evidence_kind: str = "proof",
         claim["disclaimer"] = "数值交叉验证，不构成证明"
     row = S.Document(doc_id=doc_id, kind="paper", title="未发表的论文", status="in_review",
                      claims=[claim], created_at=TS)
+    # 2026-12-15：「G↔H 同型于 F↔V」之后，交付的 paper 行没有当前版 H 审校记录
+    # 会拦收工门。这一组判据测的是八格 / 验收读数，不是"未审"本身 —— 夹具把这一份
+    # 标成 H 已审当前版（`reviewed_paper_sha256` 钉盘上那份 `main.tex`）。
+    row.review_verdict = "成立"
+    row.reviewed_at = TS
+    row.reviewed_by = "agent-H"
     row.validate()
     with store.tx("documents", actor="test") as tx:
         tx.upsert("documents", row.to_dict())
@@ -2550,6 +2556,10 @@ def _revise_after_signoff(st: Store) -> dict:
         row["review_rounds"] = 1
         row["revision"] = int(row.get("revision") or 1) + 1
         row["content_sha256"] = SIG.content_sha256_of(row)
+        # 2026-12-15：G.revise 改稿会清掉旧 H 判词（`agent_g/revise.py` 同一口径）
+        row["review_verdict"] = ""
+        row["reviewed_at"] = ""
+        row["reviewed_by"] = ""
         tx.upsert("documents", row)
     return row
 
@@ -2600,15 +2610,21 @@ def test_a_revision_after_the_signoff_turns_the_gate_red(tmp_path: pathlib.Path)
     assert "现行版本没有被审校记录钉住的稿件" in detail, detail
     assert "改完之后没再复核" in detail, detail
     assert "H.verify_fixes" in detail, detail
-    # 那一行 `reviewed_documents` 自己是满的（status=revised）—— 红的是新这一档
+    # `G.revise` 会清掉旧判词 ⇒ `reviewed_documents` 也不再把旧版算成「审过」；
+    # 这里同时钉住「新这一档（reviewed_current_rows）单独红」的那一条。
     row = rep.readings["acceptance"]["rows"][0]
-    assert row["id"] == "P1" and row["ok"] is True, row
+    assert row["id"] == "P1" and row["ok"] is False, row
 
-    # 复核之后（签名钉到现行版上）门放行
+    # 复核之后（H 重新给出裁决 + 签名钉到现行版上）门放行
     from agentflow import signatures as SIG
 
     with st.tx("documents", actor="test") as tx:
         row = dict(tx.rows("documents")[0])
+        row["review_verdict"] = "成立"
+        row["reviewed_at"] = TS
+        row["reviewed_by"] = "agent-H"
+        row["content_sha256"] = SIG.content_sha256_of(row)
+        tx.upsert("documents", row)
     _sign_doc(st, row, verdict="accepted_with_warnings")
     rep2 = _gate(st, report)
     assert rep2.status["acceptance"] == "pass", rep2.to_dict()
