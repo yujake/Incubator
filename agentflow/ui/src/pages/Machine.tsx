@@ -261,6 +261,11 @@ function triBool(value: unknown): string {
   return typeof value === "boolean" ? String(value) : "unknown";
 }
 
+/** 三态布尔在页面上的中文说法（`null` / `undefined` ⇒ 没查成，不折成否）。 */
+function triWord(value: unknown): string {
+  return value === true ? "是" : value === false ? "否" : "没查成";
+}
+
 /** 把"键值对"渲染成一张两列的表（设置三段与嵌套读数都用它）。
  *
  * `raw` 是原值：设置三段那一张要按"盘上写没写"读（空串 = 没写），不能在这里先被
@@ -416,6 +421,12 @@ export function Machine() {
   };
   // 开关的读数（三态）：`null` = 这一格没读成，不许折成"关"。
   const leanOn: boolean | null = typeof m.lean_enabled === "boolean" ? m.lean_enabled : null;
+  // 探测读数的中文说法（原始 `checked=…` 只进副标题的悬停，不在标题里印技术码）。
+  const proverCheckedWord = provers.checked === true
+    ? "已查过"
+    : provers.checked === false
+      ? "没查成"
+      : "读不到";
   // 「填了几格」这一格要问三处：impact 那一句、按钮的 `disabled`、note 那一句。
   // 改前每处各 `Object.values(...)` 一遍（连临时数组一起新建三遍）；这里算一次、三处共用。
   // `every((v) => v === "")` 与「填了值的格数为 0」是同一件事，所以按钮点不动的时机不变。
@@ -473,7 +484,8 @@ export function Machine() {
 
       <Card
         title="证明检查器"
-        subtitle={`checked=${field(provers, "checked")}`}
+        subtitle={`探测状态：${proverCheckedWord}`}
+        subtitleTitle={`checked=${field(provers, "checked")}`}
         tone={provers.checked === false ? "problem" : "plain"}
       >
         <div class="readings">
@@ -491,15 +503,15 @@ export function Machine() {
             { key: "v", title: "值", render: (r) => <span class="mono">{r.v}</span> },
           ]}
         />
-        <div class="readings">
- checked=false ⇒ 上面那些是"探测没跑完"：整面记 unreadable，
-          不是"一个检查器都没找到"。
+        <div class="readings" title={`checked=${field(provers, "checked")}`}>
+          探测没跑完（没查成）⇒ 上面那些不是「一个检查器都没找到」，整面记「未读出」。
         </div>
       </Card>
 
       <Card
         title="Lean / Mathlib"
-        subtitle={`lean_ready=${triBool(m.lean_ready)} · can_do_formal=${triBool(m.can_do_formal)}`}
+        subtitle={`Lean 就绪：${triWord(m.lean_ready)} · 可形式化：${triWord(m.can_do_formal)}`}
+        subtitleTitle={`lean_ready=${triBool(m.lean_ready)} · can_do_formal=${triBool(m.can_do_formal)}`}
       >
         {/* 开关那一行（R90）：业主「lean 开关网页上没法真的开关」。
             只有 `lean_ready`（这台机器装没装 Lean）与 `can_do_formal`（装了能不能用）

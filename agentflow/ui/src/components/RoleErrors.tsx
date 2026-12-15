@@ -348,8 +348,8 @@ function ClassTable(props: {
   };
   if (rows.length === 0 && folded.length === 0 && preview.length === 0) {
     return (
-      <div class="empty">
-        四个桶里一条都没有，而且每一类都是读出来的 0（state=checked）——
+      <div class="empty" title={`原始读数：state=${view.state}`}>
+        四个桶里一条都没有，而且每一类读出来的都是 0（三态：已读到）——
         这不是"没查成"，是"查过了、真的没有"。
       </div>
     );
@@ -430,7 +430,8 @@ function ClassTable(props: {
           <div class="section-title">现算预演（以此刻盘面看，现在收工会被什么拦）</div>
           <div class="tri-reason">
             {" "}
-            这一段不是"动作发生了 N 次"：后端给这些类目打了 <span class="mono">computed=true</span>，
+            这一段不是"动作发生了 N 次"：后端给这些类目打了
+            <span class="mono" title="原始读数：computed=true">「现算」标记</span>，
             它们是 <span class="mono">closing.check_closing</span> 每次读数现算一次的结果，
             条数 = 此刻盘面上的 blocker 数。它与上面的发生次数单位不同，所以刻意
             不并进同一张表（"这一趟 / 更早"那一列对它们没有意义，也就不画）。
@@ -759,8 +760,12 @@ export function RoleErrors() {
       </div>
       <div class="readings">
         三态：
-        <Badge kind="badge-pass" text={`checked=${String(view.checked)}`} />
-        <span class="mono"> state={view.state}</span>
+        <Badge
+          kind="badge-pass"
+          text="已读到"
+          title={`原始读数：checked=${String(view.checked)} · state=${view.state}`}
+        />
+        <span class="tri-reason">（悬停看原始读数）</span>
         <span class="tri-reason">
           {" "}
           · 事件流 {events.events ?? 0} 条（{events.bad_lines ?? 0} 行读不明白） / 会话记录{" "}
@@ -803,9 +808,9 @@ export function RoleErrors() {
 
       <div class="section-title">按角色（谁出错了）</div>
       {rows.length === 0 ? (
-        <div class="empty">
+        <div class="empty" title={`原始读数：checked=${String(view.checked)} · state=${view.state}`}>
           {foldedRows.length === 0
-            ? "全 0：这个工作区里没有任何角色留下错误动作（已读出，checked=true）。它不是\"没查到\"—— 这一栏在没查到时显示的是另一个样子。"
+            ? "全 0：这个工作区里没有任何角色留下错误动作（三态：已读到）。它不是\"没查到\"—— 这一栏在没查到时显示的是另一个样子。"
             : "真错误 0 条（读出来的 0，不是没查成）；这个工作区只剩试错 / 过程读数，点上面的「展开看」。"}
         </div>
       ) : (
