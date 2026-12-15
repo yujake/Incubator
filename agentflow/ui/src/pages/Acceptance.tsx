@@ -244,24 +244,26 @@ export function Acceptance() {
             <div class="readings">
               {acceptanceSummary(accFace.data.unchecked, accFace.data.failed)}
             </div>
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>判据</th>
-                  <th>结论</th>
-                  <th>读数</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(accFace.data.criteria).sort().map(([key, value]) => (
-                  <tr key={key}>
-                    <td class="mono">{key}</td>
-                    <td>{reviewBadge(value)}</td>
-                    <td>{blank(plain(accFace.data?.details[key] ?? ""))}</td>
+            <div class="table-scroll">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>判据</th>
+                    <th>结论</th>
+                    <th>读数</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {Object.entries(accFace.data.criteria).sort().map(([key, value]) => (
+                    <tr key={key}>
+                      <td class="mono">{key}</td>
+                      <td>{reviewBadge(value)}</td>
+                      <td>{blank(plain(accFace.data?.details[key] ?? ""))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div class="readings">
               口径：`failed` 是真不过，`unchecked` 是没查成 —— 这两种不许折平；这一面与
               下面 C 块的 `content` 同源，两处出口不许对"几条真不过"说两句话。
@@ -372,63 +374,67 @@ export function Acceptance() {
             )}
 
             <div class="caption">review 六态（分母 = 有 proof_text 的命题）</div>
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>状态</th>
-                  <th>条数</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(proofs.review_states).sort().map(([state, count]) => (
-                  <tr key={state}>
-                    <td>{stateBadge(state)}</td>
-                    <td class="mono">{count}</td>
+            <div class="table-scroll">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>状态</th>
+                    <th>条数</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {Object.entries(proofs.review_states).sort().map(([state, count]) => (
+                    <tr key={state}>
+                      <td>{stateBadge(state)}</td>
+                      <td class="mono">{count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div class="caption">逐条命题（{proofs.rows.length} 行；每行带原文出处）</div>
             {proofs.rows.length === 0 ? (
               <span class="empty">一条带证明的命题都没读到（查过了，里面是 0 行）。</span>
             ) : (
-              <table class="grid">
-                <thead>
-                  <tr>
-                    <th>命题</th>
-                    <th>状态</th>
-                    <th>证明（streak/need）</th>
-                    <th>缺陷步</th>
-                    <th>原文</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {proofs.rows.map((row) => {
-                    // 「缺陷步」这一格要两件事：有没有、有哪些。改前每行 flatMap 两次
-                    // （先判 length、再 join），这里一次算好 —— 那一格的值一个都不变。
-                    const defectSteps = row.proofs.flatMap((p) => p.defect_steps);
-                    return (
-                      <tr key={row.stmt_id}>
-                        <td class="mono">{row.stmt_id} {row.label}</td>
-                        <td>{stateBadge(row.state)}</td>
-                        <td class="mono">
-                          {row.proofs.length === 0 ? "—" : row.proofs.map((p) => (
-                            <span key={p.proof_no}>
-                              #{p.proof_no} {p.streak}/{p.need}
-                              {p.streak_ok ? "（够了）" : ""}
-                              {" "}
-                              <SourceLink source={p.source} label="签行" />
-                            </span>
-                          ))}
-                        </td>
-                        <td class="mono">{defectSteps.length === 0 ? "—" : defectSteps.join("、")}</td>
-                        <td><SourceLink source={row.source} label="台账行" /></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div class="table-scroll">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>命题</th>
+                      <th>状态</th>
+                      <th>证明（streak/need）</th>
+                      <th>缺陷步</th>
+                      <th>原文</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {proofs.rows.map((row) => {
+                      // 「缺陷步」这一格要两件事：有没有、有哪些。改前每行 flatMap 两次
+                      // （先判 length、再 join），这里一次算好 —— 那一格的值一个都不变。
+                      const defectSteps = row.proofs.flatMap((p) => p.defect_steps);
+                      return (
+                        <tr key={row.stmt_id}>
+                          <td class="mono">{row.stmt_id} {row.label}</td>
+                          <td>{stateBadge(row.state)}</td>
+                          <td class="mono">
+                            {row.proofs.length === 0 ? "—" : row.proofs.map((p) => (
+                              <span key={p.proof_no}>
+                                #{p.proof_no} {p.streak}/{p.need}
+                                {p.streak_ok ? "（够了）" : ""}
+                                {" "}
+                                <SourceLink source={p.source} label="签行" />
+                              </span>
+                            ))}
+                          </td>
+                          <td class="mono">{defectSteps.length === 0 ? "—" : defectSteps.join("、")}</td>
+                          <td><SourceLink source={row.source} label="台账行" /></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}
           </>
         )}
@@ -476,24 +482,26 @@ export function Acceptance() {
             </div>
 
             <div class="caption">七类扫描（`review.scan` 的同一份实现）</div>
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>类</th>
-                  <th>三态</th>
-                  <th>命中</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(structure.checks).map(([kind, check]) => (
-                  <tr key={kind}>
-                    <td class="mono">{kind}</td>
-                    <td>{check.checked ? <Badge kind="badge-pass" text="查了" /> : <Badge kind="badge-unknown" text="没查成" />}</td>
-                    <td class="mono">{check.findings}</td>
+            <div class="table-scroll">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>类</th>
+                    <th>三态</th>
+                    <th>命中</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {Object.entries(structure.checks).map(([kind, check]) => (
+                    <tr key={kind}>
+                      <td class="mono">{kind}</td>
+                      <td>{check.checked ? <Badge kind="badge-pass" text="查了" /> : <Badge kind="badge-unknown" text="没查成" />}</td>
+                      <td class="mono">{check.findings}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div class="readings">
               字符六类：
               {["cjk", "control", "zero_width", "replacement", "bidi", "nbsp"].map((name) => (
@@ -505,28 +513,30 @@ export function Acceptance() {
             {structure.findings.length === 0 ? (
               <span class="empty">没有命中（查过了，里面是 0 条）。</span>
             ) : (
-              <table class="grid">
-                <thead>
-                  <tr>
-                    <th>类</th>
-                    <th>级别</th>
-                    <th>位置</th>
-                    <th>为什么</th>
-                    <th>原文</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {structure.findings.map((f, i) => (
-                    <tr key={`${f.file}:${f.line}:${i}`}>
-                      <td class="mono">{f.kind}</td>
-                      <td class="mono">{f.severity}</td>
-                      <td class="mono">{f.file}:{f.line} {f.ref}</td>
-                      <td>{plain(f.why)}</td>
-                      <td><SourceLink source={f.source} /></td>
+              <div class="table-scroll">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>类</th>
+                      <th>级别</th>
+                      <th>位置</th>
+                      <th>为什么</th>
+                      <th>原文</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {structure.findings.map((f, i) => (
+                      <tr key={`${f.file}:${f.line}:${i}`}>
+                        <td class="mono">{f.kind}</td>
+                        <td class="mono">{f.severity}</td>
+                        <td class="mono">{f.file}:{f.line} {f.ref}</td>
+                        <td>{plain(f.why)}</td>
+                        <td><SourceLink source={f.source} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </>
         )}
@@ -593,37 +603,39 @@ export function Acceptance() {
               </div>
             )}
 
-            <table class="grid">
-              <thead>
-                <tr>
-                  <th>格</th>
-                  <th>四态</th>
-                  <th>warning</th>
-                  <th>原话</th>
-                  <th>原文</th>
-                </tr>
-              </thead>
-              <tbody>
-                {gates.cells.map((cell) => {
-                  const warnings = gates.warnings[cell.name] ?? [];
-                  return (
-                    <tr key={cell.name}>
-                      <td class="mono">{cell.name}</td>
-                      <td>{gateBadge(cell.status)}</td>
-                      {/* READFIX-B：`pass` + warning 那一档（artifact_ledger 的 changed）
-                          不许被绿 badge 盖住 —— warning 单列一栏、逐条摆出原话。 */}
-                      <td>
-                        {warnings.length === 0
-                          ? "—"
-                          : <Badge kind="badge-unknown" text={`warning ${warnings.length}`} />}
-                      </td>
-                      <td>{blank(plain(cell.detail))}</td>
-                      <td><SourceLink source={cell.source} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div class="table-scroll">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th>格</th>
+                    <th>四态</th>
+                    <th>warning</th>
+                    <th>原话</th>
+                    <th>原文</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gates.cells.map((cell) => {
+                    const warnings = gates.warnings[cell.name] ?? [];
+                    return (
+                      <tr key={cell.name}>
+                        <td class="mono">{cell.name}</td>
+                        <td>{gateBadge(cell.status)}</td>
+                        {/* READFIX-B：`pass` + warning 那一档（artifact_ledger 的 changed）
+                            不许被绿 badge 盖住 —— warning 单列一栏、逐条摆出原话。 */}
+                        <td>
+                          {warnings.length === 0
+                            ? "—"
+                            : <Badge kind="badge-unknown" text={`warning ${warnings.length}`} />}
+                        </td>
+                        <td>{blank(plain(cell.detail))}</td>
+                        <td><SourceLink source={cell.source} /></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
             {gates.cells.filter((one) => (gates.warnings[one.name] ?? []).length > 0).map((one) => (
               <div class="tri-reason" key={`warn-${one.name}`}>
                 <span class="mono">{one.name}</span> = {one.status}，但有 warning：
@@ -703,28 +715,30 @@ export function Acceptance() {
             {gates.blockers.length === 0 ? null : (
               <>
                 <div class="caption">blocker（{gates.blockers.length} 条；不进八格，却拦 machine_pass）</div>
-                <table class="grid">
-                  <thead>
-                    <tr>
-                      <th>格</th>
-                      <th>码</th>
-                      <th>级别</th>
-                      <th>原话</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {gates.blockers.map((b, i) => (
-                      <tr key={`${b.check}:${b.code}:${i}`}>
-                        <td class="mono">{b.check}</td>
-                        <td class="mono">{b.code}</td>
-                        <td class="mono">{b.level}</td>
-                        {/* blocker 的原话里带着「处置」那半句（怎么解掉它）—— 那是
-                            要动手的人最需要的一句，所以这里不裁（只有几条）。 */}
-                        <td>{blank(plain(b.detail))}</td>
+                <div class="table-scroll">
+                  <table class="grid">
+                    <thead>
+                      <tr>
+                        <th>格</th>
+                        <th>码</th>
+                        <th>级别</th>
+                        <th>原话</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {gates.blockers.map((b, i) => (
+                        <tr key={`${b.check}:${b.code}:${i}`}>
+                          <td class="mono">{b.check}</td>
+                          <td class="mono">{b.code}</td>
+                          <td class="mono">{b.level}</td>
+                          {/* blocker 的原话里带着「处置」那半句（怎么解掉它）—— 那是
+                              要动手的人最需要的一句，所以这里不裁（只有几条）。 */}
+                          <td>{blank(plain(b.detail))}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </>
             )}
             {/* V 签义务（2026-12-02 读数审计）：blocker 只说「5 条还开着」，不点
@@ -751,24 +765,26 @@ export function Acceptance() {
                 {closing.sign_obligations.rows.length === 0 ? (
                   <span class="empty">没有还开着的收录 / 重送义务（查过了，这一档是 0 条）。</span>
                 ) : (
-                  <table class="grid">
-                    <thead>
-                      <tr>
-                        <th>任务</th>
-                        <th>命题</th>
-                        <th>为什么还开着</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {closing.sign_obligations.rows.map((one) => (
-                        <tr key={one.task_id}>
-                          <td class="mono">{one.task_id}</td>
-                          <td class="mono">{one.label}</td>
-                          <td>{blank(one.why)}</td>
+                  <div class="table-scroll">
+                    <table class="grid">
+                      <thead>
+                        <tr>
+                          <th>任务</th>
+                          <th>命题</th>
+                          <th>为什么还开着</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {closing.sign_obligations.rows.map((one) => (
+                          <tr key={one.task_id}>
+                            <td class="mono">{one.task_id}</td>
+                            <td class="mono">{one.label}</td>
+                            <td>{blank(one.why)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
                 <div class="tri-reason" title={closing.sign_obligations.note}>
                   四档不折平（处置各不同）；计数为 null = 没查成，不是 0。
@@ -851,28 +867,30 @@ export function Acceptance() {
                 {content.unchecked.length} 条没查成
               </summary>
               <div class="readings">{content.note}</div>
-              <table class="grid">
-                <thead>
-                  <tr>
-                    <th>判据</th>
-                    <th>结论</th>
-                    <th>读数</th>
-                    <th>原文</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(content.criteria).sort().map(([key, value]) => (
-                    <tr key={key}>
-                      <td class="mono">{key}<br />{content.titles[key] ?? ""}</td>
-                      <td>{reviewBadge(value)}</td>
-                      <td>{blank(plain(content.details[key] ?? ""))}</td>
-                      <td>
-                        <SourceLink source={content.sources[key] ?? { path: "", line: 0, match: "", label: "" }} />
-                      </td>
+              <div class="table-scroll">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>判据</th>
+                      <th>结论</th>
+                      <th>读数</th>
+                      <th>原文</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {Object.entries(content.criteria).sort().map(([key, value]) => (
+                      <tr key={key}>
+                        <td class="mono">{key}<br />{content.titles[key] ?? ""}</td>
+                        <td>{reviewBadge(value)}</td>
+                        <td>{blank(plain(content.details[key] ?? ""))}</td>
+                        <td>
+                          <SourceLink source={content.sources[key] ?? { path: "", line: 0, match: "", label: "" }} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div class="readings">
                 真不过：<span class="mono">{content.failed.join("、") || "无"}</span>；
                 没查成：<span class="mono">{content.unchecked.join("、") || "无"}</span>
