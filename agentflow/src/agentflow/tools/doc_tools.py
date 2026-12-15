@@ -3066,6 +3066,12 @@ def _doc_list_documents(_not_wired, store, status=None, kind=None):
             "{'doc_id','kind','title','markdown_path','claims','sections','open_problems',"
             "'status','review_rounds','created_at','updated_at','created_by',"
             "'content_sha256','revision','review_verdict','reviewed_at','reviewed_by',"
+            # 2026-12-15（G↔H 同型于 F↔V）：`documents` 行新增两格钉住 H 审的是哪一版
+            # 论文正文（`reviewed_paper_sha256` 是 `out/package/main.tex` 的字节 sha，
+            # `reviewed_paper_path` 是它的相对路径）。`build_document` 返回落库行的
+            # 全字段 ⇒ 不声明模型就不知道这两格存在。
+            "'reviewed_paper_sha256','reviewed_paper_path',"
+            # FC-27：业主已批准（"续跑验证完美收工"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
             # 2026-11-19（K11 行级归属）：`documents` 是两张有归属的表之一，落库行自带
             # 这两格（`rowscope.stamp` 按调用者身份现盖）—— 声明漏了它们，模型就不知道
             # 这两格存在，也就没法据它判"这一行是谁的"。
