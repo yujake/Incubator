@@ -1,0 +1,19 @@
+# midband-f3-n-le-12
+# 脚本 code/exp/midband.py  sha256=6e3dc3d03d8de42e7ebe685cf41efe7f7aba5705c80a259b0217c63a28bdf55a
+# exit_code=1  runtime=0.204s
+# claim: 设 n ∈ {6,8,10,12}、k 为整数且 ⌊n/2⌋+1 ≤ k ≤ ⌈2n/3⌉−1，G 为 n 顶点、连通、无桥、k-正则简单图；则存在 G 的边定向，使每个顶点都落在长度不超过 3 的有向圈上（即该 (n,k) 上 f(n,k)=3）。
+----- stdout -----
+PROGRESS: {"n": 6, "k_band": [], "feasible": []}
+PROGRESS: {"n": 9, "k_band": [5], "feasible": []}
+PROGRESS: {"n": 7, "k": 4, "graphs": 2, "supports": 2, "refutes": 0, "undecided": 0, "verify_fail": 0, "brute_checked": 2, "brute_agree": 2, "counterexamples": [], "seconds": 0.001, "generation": "exhaustive: complement of all 2-regular graphs (one rep per cycle type)"}
+PROGRESS: {"n": 8, "k": 5, "graphs": 3, "supports": 3, "refutes": 0, "undecided": 0, "verify_fail": 0, "brute_checked": 3, "brute_agree": 3, "counterexamples": [], "seconds": 0.002, "generation": "exhaustive: complement of all 2-regular graphs (one rep per cycle type)"}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-2\code\exp\midband.py", line 546, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-2\code\exp\midband.py", line 437, in main
+    cubics = d_regular_graphs_via_two_factor(n, 3)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-2\code\exp\midband.py", line 320, in d_regular_graphs_via_two_factor
+    raise ValueError("only cubic targets via 2-factor")
+ValueError: only cubic targets via 2-factor

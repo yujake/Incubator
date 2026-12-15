@@ -1,0 +1,17 @@
+# p3-triangle-cover-nle7
+# 脚本 code/exp/exp-000120.py  sha256=9cc06beb8a251c210a0c9ad8dc1dbaad0a44ad4e2e96aa156c3f383b9bedd059
+# exit_code=1  runtime=0.484s
+# claim: 设 G 是连通简单图，|V(G)| ≤ 7，且 G 的每个顶点都落在某个三角形中；则存在 G 的一个边定向，使每个顶点都落在某个有向三角形上（即 p(G)=3）。
+----- stdout -----
+PROGRESS: {"n": 3, "graph_space_all_labeled": 8, "num_edges_slots": 3, "method": "brute_force_all_graphs_then_edge_minimal_covered", "covered_graphs_total": 1, "complete": true, "candidates_tested": 1, "p3_true": 1, "p3_false": 0, "unknown": 0, "not_covered_dropped": 0, "sec": 0.0}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-3\code\exp\exp-000120.py", line 337, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-3\code\exp\exp-000120.py", line 256, in main
+    masks, covered_total = brute_minimal_covered(n, edges, tris, T)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-3\code\exp\exp-000120.py", line 229, in brute_minimal_covered
+    assert bool(cov.any()) == bool(minimal.any()), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: edge-minimal covered set empty/garbled at n=4 (cov=7, min=0)

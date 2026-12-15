@@ -1,0 +1,48 @@
+# struct-indeg-leq1-n9
+# 脚本 code/exp/indeg_search_v2.py  sha256=ae52558fcefd2553
+# exit_code=1  runtime=66.781s
+# claim: For every k-regular simple graph G on n ≤ 9 vertices with nk even and k > n/2, under the source's normalized construction (Vertex order 0<...<n-1; lambda({x<y<z})=(z,-x) lexicographic; T_v = lambda-lex minimal triangle through v, with every tie choice enumerated; edge roles AB/AC/BC; S-edge = shared edge with compatible roles, O-edge = shared edge with one AC side, directed AC-side -> AB/BC-side; S-class = connected component of the S-edge graph; in-degree = number of O-edges whose head triangle lies in the class), every S-class of the quotient constraint graph H* has in-degree ≤ 1.
+----- stdout -----
+SELFTEST: K4 -> ncomp=1, max_indeg=0 OK
+PROGRESS: {"n": 12, "k": 11, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 9, "k": 8, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 8, "k": 7, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 7, "k": 6, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 6, "k": 5, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 5, "k": 4, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 4, "k": 3, "d": 0, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 1, "no_triangle": 1, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 12, "k": 10, "d": 1, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 10395, "no_triangle": 10395, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.1, "partial_at": 0}
+PROGRESS: {"n": 8, "k": 6, "d": 1, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 105, "no_triangle": 105, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 6, "k": 4, "d": 1, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 15, "no_triangle": 15, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+PROGRESS: {"n": 11, "k": 8, "d": 2, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 3026655, "no_triangle": 3026655, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 59.5, "partial_at": 0}
+PROGRESS: {"n": 10, "k": 7, "d": 2, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 286884, "no_triangle": 286884, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 5.7, "partial_at": 0}
+PROGRESS: {"n": 9, "k": 6, "d": 2, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 30016, "no_triangle": 29736, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 3, "done": true, "seconds": 0.5, "partial_at": 0}
+PROGRESS: {"n": 8, "k": 5, "d": 2, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 3507, "no_triangle": 3507, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.1, "partial_at": 0}
+PROGRESS: {"n": 7, "k": 4, "d": 2, "mode": "ALL labeled d-regular complements (no relabelling reduction)", "labeled": 465, "no_triangle": 465, "tie_graphs": 0, "tie_over_cap": 0, "max_indeg": 0, "max_ab": 0, "max_bc": 0, "unsat_graphs": 0, "indeg2_graphs": 0, "internal_o_graphs": 0, "ncomp_max": 0, "done": true, "seconds": 0.0, "partial_at": 0}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 508, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 452, in main
+    st, ex = run_cell(n, k, TIME_LIMIT)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 409, in run_cell
+    ori, nodes, cap = has_orientation(n, adj, a['tri'])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 351, in has_orientation
+    res = solve([-1] * ne)
+          ^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 344, in solve
+    r = solve(a2)
+        ^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 344, in solve
+    r = solve(a2)
+        ^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 344, in solve
+    r = solve(a2)
+        ^^^^^^^^^
+  [Previous line repeated 992 more times]
+  File "D:\Incubator\projects\my-research-1\code\exp\indeg_search_v2.py", line 305, in solve
+    for v in range(n):
+             ^^^^^^^^
+RecursionError: maximum recursion depth exceeded in comparison

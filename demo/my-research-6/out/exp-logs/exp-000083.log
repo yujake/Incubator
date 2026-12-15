@@ -1,0 +1,142 @@
+# midband-oriented-triangle-cover
+# 脚本 code/exp/midband_orient.py  sha256=5559e8e72c435a32
+# exit_code=0  runtime=1.391s
+# claim: 对 n/2 < k < 2n/3 的中间密度带，每个连通 k-正则简单图都存在边定向，使每个顶点落在长度 ≤3 的有向圈上（n=13..20 的可行格子上按固定种子随机抽样，每张图做精确判定）
+----- stdout -----
+SELFTEST k4_orientable: pass
+SELFTEST c5_no_triangle_counterexample: pass
+SELFTEST k5_orientable: pass
+CELLS: [[13, 8], [14, 8], [14, 9], [15, 8], [16, 9], [16, 10], [17, 10], [18, 10], [18, 11], [19, 10], [19, 12], [20, 11], [20, 12], [20, 13]]
+CELLS_COUNT: 14
+CONFIG: {"master_seed": "midexp-20261209", "node_budget": 300000, "quick_steps": 1500, "switch_factor": 12, "time_budget_sec": 540.0}
+GRAPH n=13 k=8 g=0 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=1 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=2 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=3 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=4 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=5 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=6 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=7 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=8 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=9 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=10 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=13 k=8 g=11 m=52 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=13,k=8", "status": "all_orientable", "tested": 12, "orientable": 12, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}
+GRAPH n=14 k=8 g=0 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=1 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=2 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=3 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=4 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=5 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=6 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=7 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=8 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=8 g=9 m=56 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=14,k=8", "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.06}
+GRAPH n=14 k=9 g=0 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=1 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=2 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=3 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=4 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=5 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=6 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=7 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=8 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=14 k=9 g=9 m=63 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=14,k=9", "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.09}
+GRAPH n=15 k=8 g=0 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=1 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=2 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=3 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=4 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=5 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=6 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=7 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=8 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=9 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=10 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=15 k=8 g=11 m=60 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=15,k=8", "status": "all_orientable", "tested": 12, "orientable": 12, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.06}
+GRAPH n=16 k=9 g=0 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=1 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=2 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=3 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=4 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=5 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=6 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=7 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=8 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=9 g=9 m=72 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=16,k=9", "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}
+GRAPH n=16 k=10 g=0 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=1 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=2 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=3 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=4 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=5 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=6 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=7 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=8 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=16 k=10 g=9 m=80 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=16,k=10", "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.11}
+GRAPH n=17 k=10 g=0 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=1 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=2 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=3 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=4 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=5 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=6 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=17 k=10 g=7 m=85 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=17,k=10", "status": "all_orientable", "tested": 8, "orientable": 8, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}
+GRAPH n=18 k=10 g=0 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=1 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=2 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=3 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=4 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=5 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=6 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=10 g=7 m=90 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=18,k=10", "status": "all_orientable", "tested": 8, "orientable": 8, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.08}
+GRAPH n=18 k=11 g=0 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=1 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=2 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=3 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=4 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=5 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=6 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=18 k=11 g=7 m=99 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=18,k=11", "status": "all_orientable", "tested": 8, "orientable": 8, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.09}
+GRAPH n=19 k=10 g=0 m=95 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=10 g=1 m=95 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=10 g=2 m=95 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=10 g=3 m=95 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=10 g=4 m=95 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=10 g=5 m=95 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=19,k=10", "status": "all_orientable", "tested": 6, "orientable": 6, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.04}
+GRAPH n=19 k=12 g=0 m=114 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=12 g=1 m=114 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=12 g=2 m=114 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=12 g=3 m=114 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=12 g=4 m=114 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=19 k=12 g=5 m=114 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=19,k=12", "status": "all_orientable", "tested": 6, "orientable": 6, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.09}
+GRAPH n=20 k=11 g=0 m=110 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=11 g=1 m=110 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=11 g=2 m=110 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=11 g=3 m=110 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=11 g=4 m=110 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=20,k=11", "status": "all_orientable", "tested": 5, "orientable": 5, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.05}
+GRAPH n=20 k=12 g=0 m=120 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=12 g=1 m=120 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=12 g=2 m=120 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=12 g=3 m=120 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=12 g=4 m=120 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=20,k=12", "status": "all_orientable", "tested": 5, "orientable": 5, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}
+GRAPH n=20 k=13 g=0 m=130 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=13 g=1 m=130 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=13 g=2 m=130 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=13 g=3 m=130 bridges=0 status=orientable via=local_repair+verify nodes=-
+GRAPH n=20 k=13 g=4 m=130 bridges=0 status=orientable via=local_repair+verify nodes=-
+PROGRESS: {"cell": "n=20,k=13", "status": "all_orientable", "tested": 5, "orientable": 5, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.11}
+REPRO_RESULT: {"result": "supports", "bound": {"n_range": [13, 20], "cells_total": 14, "cells_list": [[13, 8], [14, 8], [14, 9], [15, 8], [16, 9], [16, 10], [17, 10], [18, 10], [18, 11], [19, 10], [19, 12], [20, 11], [20, 12], [20, 13]], "graphs_per_cell": {"n=13,k=8": 12, "n=14,k=8": 10, "n=14,k=9": 10, "n=15,k=8": 12, "n=16,k=9": 10, "n=16,k=10": 10, "n=17,k=10": 8, "n=18,k=10": 8, "n=18,k=11": 8, "n=19,k=10": 6, "n=19,k=12": 6, "n=20,k=11": 5, "n=20,k=12": 5, "n=20,k=13": 5}, "graphs_tested_total": 115, "master_seed": "midexp-20261209", "per_graph_seed_rule": "seed = '<master_seed>|n=<n>|k=<k>|g=<graph index>'，random.Random(str) 确定性", "node_budget_per_graph": 300000, "sampling_not_exhaustive": true, "note": "图空间是抽样（每格固定种子的随机 k-正则图），不是对图空间的穷举；每个给定图上的定向判定是精确的（完整 DPLL）。"}, "strategy": "random k-regular (circulant + 2-switch) + connectivity filter + local-repair solver + complete DPLL", "scaling": {"n=13,k=8": {"tested": 12, "elapsed_sec": 0.07}, "n=14,k=8": {"tested": 10, "elapsed_sec": 0.06}, "n=14,k=9": {"tested": 10, "elapsed_sec": 0.09}, "n=15,k=8": {"tested": 12, "elapsed_sec": 0.06}, "n=16,k=9": {"tested": 10, "elapsed_sec": 0.07}, "n=16,k=10": {"tested": 10, "elapsed_sec": 0.11}, "n=17,k=10": {"tested": 8, "elapsed_sec": 0.07}, "n=18,k=10": {"tested": 8, "elapsed_sec": 0.08}, "n=18,k=11": {"tested": 8, "elapsed_sec": 0.09}, "n=19,k=10": {"tested": 6, "elapsed_sec": 0.04}, "n=19,k=12": {"tested": 6, "elapsed_sec": 0.09}, "n=20,k=11": {"tested": 5, "elapsed_sec": 0.05}, "n=20,k=12": {"tested": 5, "elapsed_sec": 0.07}, "n=20,k=13": {"tested": 5, "elapsed_sec": 0.11}}, "cells_summary": [{"n": 13, "k": 8, "status": "all_orientable", "tested": 12, "orientable": 12, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}, {"n": 14, "k": 8, "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.06}, {"n": 14, "k": 9, "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.09}, {"n": 15, "k": 8, "status": "all_orientable", "tested": 12, "orientable": 12, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.06}, {"n": 16, "k": 9, "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}, {"n": 16, "k": 10, "status": "all_orientable", "tested": 10, "orientable": 10, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.11}, {"n": 17, "k": 10, "status": "all_orientable", "tested": 8, "orientable": 8, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}, {"n": 18, "k": 10, "status": "all_orientable", "tested": 8, "orientable": 8, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.08}, {"n": 18, "k": 11, "status": "all_orientable", "tested": 8, "orientable": 8, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.09}, {"n": 19, "k": 10, "status": "all_orientable", "tested": 6, "orientable": 6, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.04}, {"n": 19, "k": 12, "status": "all_orientable", "tested": 6, "orientable": 6, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.09}, {"n": 20, "k": 11, "status": "all_orientable", "tested": 5, "orientable": 5, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.05}, {"n": 20, "k": 12, "status": "all_orientable", "tested": 5, "orientable": 5, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.07}, {"n": 20, "k": 13, "status": "all_orientable", "tested": 5, "orientable": 5, "undecided": 0, "disconnected_skipped": 0, "bridge_graphs": 0, "elapsed_sec": 0.11}], "totals": {"tested": 115, "orientable": 115, "undecided": 0, "bridge_graphs": 0, "disconnected_skipped": 0, "gen_failed": 0, "cells_all_orientable": 14, "cells_not_run": 0, "cells_incomplete": 0}, "counterexample": null, "elapsed_sec": 1.1}
+----- stderr -----

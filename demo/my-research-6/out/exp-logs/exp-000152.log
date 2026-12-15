@@ -1,0 +1,9 @@
+# p3-regular-dense-n14-hi
+# 脚本 code/exp/entry_p1_n14_hi.py  sha256=7d58db0f03cf67938ddbbb33229baa3b2374c9fd6f8d944998aecf0d97b6fa0a
+# exit_code=None  runtime=3000.75s（超时）
+# claim: 设 n = 14，k ∈ {10,11,12,13}，G 是 14 顶点、连通、无桥的 k-正则简单图（nk 为偶数，n/2 = 7 &lt; k ≤ 13）；则存在 G 的定向使每个顶点都落在某个有向三角形上（等价于 p(G)=3）。
+----- stdout -----
+PROGRESS: {"mismatch": {}, "stage": "selftest", "values": {"1regular_n6": 1, "2regular_n6": 2, "3regular_n6": 2, "3regular_n8": 6, "4regular_n7": 2, "C5_p3": false, "K33_p3": false, "K4_p3": true, "octahedron_p3": true, "petersen_p3": false, "triangular_prism_p3": true}}
+----- stderr -----
+
+[超时] 超过 timeout=3000s，进程已被杀掉

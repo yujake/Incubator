@@ -1,0 +1,44 @@
+# midband-orient-n12
+# 脚本 code/exp/midband2.py  sha256=1b74ba17c762ede78cfb80b078a3da17f3cc531020c21f0d933dd3d23c1f7b04
+# exit_code=None  runtime=900.812s（超时）
+# claim: 设 G 是 n 个顶点（n≤12）的简单图，连通、无桥、k-正则，且 k 满足【n 偶时 k≥n/2+1，n 奇时 k≥(n+3)/2】并 k≤n−1；则 E(G) 存在一个定向，使每个顶点都落在某个长度 3 的有向圈上。
+----- stdout -----
+[gen] n=4 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 4, "k": 3, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.0}
+[gen] n=5 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 5, "k": 4, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.002}
+[gen] n=6 d=1 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 6, "k": 4, "d": 1, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.0}
+[gen] n=6 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 6, "k": 5, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.006}
+PROGRESS: {"n": 7, "k": 5, "d": 1, "exists": false, "k_regular_total": 0, "connected": 0, "bridgeless": 0, "orientable": 0, "non_orientable": 0, "sec": 0.0, "note": "n*k 奇数 ⇒ 不存在 k-正则图"}
+[gen] n=7 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 7, "k": 6, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.019}
+[gen] n=8 d=2 -> 3 个 d-正则图（连通 1），0.0s
+PROGRESS: {"n": 8, "k": 5, "d": 2, "exists": true, "k_regular_total": 3, "connected": 3, "bridgeless": 3, "orientable": 3, "non_orientable": 0, "sec": 0.022}
+[gen] n=8 d=1 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 8, "k": 6, "d": 1, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.0}
+[gen] n=8 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 8, "k": 7, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.058}
+[gen] n=9 d=2 -> 4 个 d-正则图（连通 1），0.1s
+PROGRESS: {"n": 9, "k": 6, "d": 2, "exists": true, "k_regular_total": 4, "connected": 4, "bridgeless": 4, "orientable": 4, "non_orientable": 0, "sec": 0.129}
+PROGRESS: {"n": 9, "k": 7, "d": 1, "exists": false, "k_regular_total": 0, "connected": 0, "bridgeless": 0, "orientable": 0, "non_orientable": 0, "sec": 0.0, "note": "n*k 奇数 ⇒ 不存在 k-正则图"}
+[gen] n=9 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 9, "k": 8, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.153}
+[gen] n=10 d=3 -> 21 个 d-正则图（连通 19），20.7s
+PROGRESS: {"n": 10, "k": 6, "d": 3, "exists": true, "k_regular_total": 21, "connected": 21, "bridgeless": 21, "orientable": 21, "non_orientable": 0, "sec": 21.011}
+[gen] n=10 d=2 -> 5 个 d-正则图（连通 1），0.7s
+PROGRESS: {"n": 10, "k": 7, "d": 2, "exists": true, "k_regular_total": 5, "connected": 5, "bridgeless": 5, "orientable": 5, "non_orientable": 0, "sec": 0.931}
+[gen] n=10 d=1 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 10, "k": 8, "d": 1, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.241}
+[gen] n=10 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 10, "k": 9, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 0.525}
+PROGRESS: {"n": 11, "k": 7, "d": 3, "exists": false, "k_regular_total": 0, "connected": 0, "bridgeless": 0, "orientable": 0, "non_orientable": 0, "sec": 0.0, "note": "n*k 奇数 ⇒ 不存在 k-正则图"}
+[gen] n=11 d=2 -> 6 个 d-正则图（连通 1），3.3s
+PROGRESS: {"n": 11, "k": 8, "d": 2, "exists": true, "k_regular_total": 6, "connected": 6, "bridgeless": 6, "orientable": 6, "non_orientable": 0, "sec": 4.382}
+PROGRESS: {"n": 11, "k": 9, "d": 1, "exists": false, "k_regular_total": 0, "connected": 0, "bridgeless": 0, "orientable": 0, "non_orientable": 0, "sec": 0.0, "note": "n*k 奇数 ⇒ 不存在 k-正则图"}
+[gen] n=11 d=0 -> 1 个 d-正则图（连通 0），0.0s
+PROGRESS: {"n": 11, "k": 10, "d": 0, "exists": true, "k_regular_total": 1, "connected": 1, "bridgeless": 1, "orientable": 1, "non_orientable": 0, "sec": 1.224}
+----- stderr -----
+
+[超时] 超过 timeout=900s，进程已被杀掉

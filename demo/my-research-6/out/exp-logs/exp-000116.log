@@ -1,0 +1,18 @@
+# midband-n06-k04-p3
+# 脚本 code/exp/case_n06k04.py  sha256=0194ba9b30d2a10d995b3bb8d3d01c49c5622cf8be7525677f316d0cbd4c8bfe
+# exit_code=0  runtime=1.547s
+# claim: 设 (n,k)=(6,4)；则每个 6 个顶点的连通、无桥、4-正则简单图 G 都满足 p(G)=3。
+----- stdout -----
+PROGRESS: {"stage": "env", "env": {"python": "3.11.4", "platform": "Windows-10-10.0.26300-SP0", "networkx": "3.1", "numpy": "2.4.6", "pysat": "1.9.dev7", "pynauty": "MISSING:ModuleNotFoundError", "pycosat": "MISSING:ModuleNotFoundError", "sympy": "1.12", "which_geng": null, "which_genreg": null, "which_nauty-geng": null}, "elapsed_sec": 0.893}
+PROGRESS: {"stage": "gen_comp_d1", "level": 1, "states": 1, "iso_checks": 0, "elapsed_sec": 0.0}
+PROGRESS: {"stage": "gen_comp_d1", "level": 2, "states": 2, "iso_checks": 1, "elapsed_sec": 0.001}
+PROGRESS: {"stage": "gen_comp_d1", "level": 3, "states": 2, "iso_checks": 1, "elapsed_sec": 0.001}
+PROGRESS: {"stage": "gen_comp_d1", "level": 4, "states": 1, "iso_checks": 2, "elapsed_sec": 0.002}
+PROGRESS: {"stage": "gen_comp_d1", "level": 5, "states": 1, "iso_checks": 2, "elapsed_sec": 0.002}
+PROGRESS: {"stage": "gen_comp_d1", "level": 6, "states": 1, "iso_checks": 2, "elapsed_sec": 0.002}
+PROGRESS: {"stage": "gen_done", "complement_degree": 1, "classes_H": 1, "sec": 0.002}
+PROGRESS: {"stage": "brute_check", "detail": {"labeled_graphs": 3, "iso_classes": 1, "agree_with_generator": true, "sec": 0.0}}
+PROGRESS: {"stage": "complement", "kept": 1, "filtered": {"not_k_regular": 0, "disconnected": 0, "with_bridge": 0}, "edges_per_graph": 12, "sec": 0.001}
+PROGRESS: {"stage": "decide_done", "sat": 1, "unsat": 0, "undetermined": 0, "backtrack_nodes_total": 4, "elapsed_sec": 0.055}
+REPRO_RESULT: {"n": 6, "k": 4, "result": "supports", "graphs": 1, "iso_classes_complement": 1, "sat": 1, "unsat": 0, "undetermined": 0, "bound": {"n": 6, "k": 4, "graphs": 1, "exhaustive": true, "orientation_search": "每图完备回溯（未覆盖顶点 × 含它的三角形 × 2 个循环定向）；总节点 4", "complement_degree": 1, "classes_of_complement_graphs": 1}, "strategy": "complement-enumeration (vertex-by-vertex, exact-VF2 iso dedup) + exact backtracking (MRV on uncovered vertices)", "scaling": {"gen_sec": 0.002, "decide_sec": 0.055, "level_states": [1, 1, 2, 2, 1, 1, 1], "per_case_total_sec": 0.951}, "witness_path": "out\\experiments\\wit-n06k04\\witness-n06-k04.txt", "summary_path": "out\\experiments\\wit-n06k04\\summary-n06-k04.json", "witness_check_failures": 0, "env": {"python": "3.11.4", "platform": "Windows-10-10.0.26300-SP0", "networkx": "3.1", "numpy": "2.4.6", "pysat": "1.9.dev7", "pynauty": "MISSING:ModuleNotFoundError", "pycosat": "MISSING:ModuleNotFoundError", "sympy": "1.12", "which_geng": null, "which_genreg": null, "which_nauty-geng": null}}
+----- stderr -----

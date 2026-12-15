@@ -1,0 +1,421 @@
+===== page 1 =====
+arXiv:1503.08191v3  [math.CO]  21 Jul 2015
+Fractional triangle decompositions in graphs with
+large minimum degree
+François Drossa
+aENS de Lyon, LIRMM
+161 rue Ada, 34095 Montpellier Cedex 5, France
+francois.dross@ens-lyon.fr
+Abstract
+A triangle decomposition of a graph is a partition of its edges into triangles.
+A fractional triangle decomposition of a graph is an assignment of a non-negative
+weight to each of its triangles such that the sum of the weights of the triangles
+containing any given edge is one. We prove that for all ǫ > 0, every large enough
+graph graph on n vertices with minimum degree at least (0.9 + ǫ)n has a fractional
+triangle decomposition. This improves a result of Garaschuk that the same result
+holds for graphs with minimum degree at least 0.956n. Together with a recent result
+of Barber, Kühn, Lo and Osthus, this implies that for all ǫ > 0, every large enough
+triangle divisible graph on n vertices with minimum degree at least (0.9+ǫ)n admits
+a triangle decomposition.
+1
+Introduction
+Decomposition and packing problems are central and classical problems in combinatorics,
+in particular, in design theory. Kirkman’s theorem [6] from the middle of 19th century
+gives a necessary and suﬃcient condition on the existence of a Steiner triple system with
+a certain number of elements. In the language of graph theory, Kirkman’s result asserts
+that every complete graph with an odd number of vertices and a number of edges divisible
+by three can be decomposed into triangles. Barber, Kühn, Lo and Osthus [1] showed that
+the same conclusion is true for large graphs satisfying necessary divisibility conditions
+if their minimum degree is not too far from the number of their vertices. In this short
+paper, we study the fractional variant of the problem and we use it to improve the bound
+obtained by Barber et al.
+Let us ﬁx the terminology we are going to use. A graph is a pair of sets (V, E) such
+that elements of E are unordered pairs of elements of V . The elements of V are called
+vertices and the elements of E are called edges. We denote by uv (or vu) the edge with
+vertices u and v. We denote by |G| the number of vertices of G. Two vertices contained in
+the same edge are said to be adjacent or to be neighbours. Two edges that share a vertex
+are said to be adjacent. The degree of a vertex v is equal to the number of neighbours of
+v. Let gcd (G) denote the greatest common divisor of the degrees of the vertices of G.
+Two graphs G1 = (V1, E1) and G2 = (V2, E2) are isomorphic if there exists a bijection
+b from V1 to V2 such that uv is an edge of G1 if and only if b (u) b (v) is an edge of G2
+1
+===== page 2 =====
+for every two vertices u and v of G1. The complete graph Kk is the graph with k vertices
+all mutually adjacent. The graph K3 is also called a triangle. A graph G1 = (V1, E1) is
+a subgraph of G2 = (V2, E2) if V1 ⊆V2 and E1 ⊆E2. The subgraphs of G2 isomorphic to
+G1 will be referred to as copies of G1.
+Let H be a graph.
+An H-decomposition of a graph G is a set of subgraphs of G
+isomorphic to H that are edge disjoint such that each edge of G is contained in one of
+them. A graph is H-decomposable if it admits an H-decomposition. A K3-decomposition
+is also called a triangle decomposition and a graph is triangle decomposable if it is K3-
+decomposable.
+A graph G is H-divisible if gcd (G) is a multiple of gcd (H), and the
+number of edges of G is a multiple of the number of edges of H. It is easy to see that
+every H-decomposable graph is H-divisible, but the converse is not true. Kirkman [6]
+proved that every K3-divisible complete graph is K3-decomposable. The fact that for all
+H, every H-divisible complete graph is H-decomposable remained an open problem for
+over one hundred years before it was solved by Wilson [8].
+The ﬁrst generalisation to graphs that are near complete is due to Gustavsson [4].
+He proved that for every graph H, there exist n0(H) and ǫ(H) such that every H-
+divisible graph with n ≥n0(H) vertices and minimum degree at least (1 −ǫ(H))n is
+H-decomposable. This has been generalised to hypergraphs in a recent result of Keevash
+[5]. The best that is known to date for a general graph H is due to Barber et al. [1],
+who proved that for all ǫ > 0, every suﬃciently large H-divisible graph on n vertices with
+minimum degree at least
+
+1 −
+1
+16|H|2(|H|−1)2 + ǫ
+
+n is H-decomposable. For some particular
+classes of graphs, the exact asymptotic minimum degree threshold is known [1][9].
+A fractional H-decomposition of a graph G is an assignment of non-negative weights
+to the copies of H in G such that for an edge e, the sum of the weights of the copies of H
+that contain e is equal to one. A graph is fractionally H-decomposable if it admits a frac-
+tional H-decomposition. A graph can be fractionally H-decomposable without being H-
+divisible. A fractional K3-decomposition is also called a fractional triangle decomposition
+and a graph is fractionally triangle decomposable if it is fractionally K3-decomposable.
+For all r ≥2, Yuster [10] proved that every graph on n vertices with minimum de-
+gree at least
+
+1 −
+1
+9r10
+
+n is fractionally Kr-decomposable, and Dukes [2] proved that the
+same result holds for suﬃciently large graphs on n vertices with minimum degree at least
+
+1 −
+1
+16r2(r−1)2
+
+n.
+In this paper we will focus on triangle decompositions of graphs with large minimum
+degree. The following conjecture is due to Nash-Williams [7]:
+Conjecture 1 (Nash-Williams [7]). Let G be a K3-divisible graph with n vertices and
+minimum degree at least 3
+4n. If n is large enough, then G is K3-decomposable.
+The best result towards a proof of Conjecture 1 is due to Barber et al. [1].
+Theorem 2 (Barber et al. [1]). There exists an n0 such that every K3-divisible graph G
+on n ≥n0 vertices with minimum degree at least 0.956n is K3-decomposable.
+The proof of Theorem 2 relies on a result on fractional K3-decomposability, which we
+now state. The following appears as a conjecture in [3].
+Conjecture 3 (Garaschuk [3]). Let G be a graph with n vertices and minimum degree at
+least 3
+4n. If n is large enough, then G is fractionally K3-decomposable.
+The best known result towards proving Conjecture 1 was established by Garaschuk
+[3].
+2
+===== page 3 =====
+Theorem 4 (Garaschuk [3]). Let G be a graph with n vertices and minimum degree at
+least 0.956n. The graph G admits a fractional triangle decomposition.
+In this paper we use a diﬀerent method to prove the following.
+Theorem 5. Let ǫ > 0. There exists an n0 such that every graph with n ≥n0 vertices
+and minimum degree at least ( 9
+10 + ǫ)n admits a fractional triangle decomposition.
+In [1], a particular case of Theorem 11.1 and Lemma 12.3 imply the following.
+Theorem 6 (Barber et al. [1]). Suppose there exist n0 and δ such that every graph on
+n ≥n0 vertices with minimum degree at least δn is fractionally K3-decomposable. For all
+ǫ > 0, there exist n1 such that every K3-divisible graph on n ≥n1 vertices with minimum
+degree at least
+
+max
+
+δ, 3
+4
+
++ ǫ
+
+n vertices is K3-decomposable.
+Together with Theorem 6, our result improves Theorem 2.
+Theorem 7. Let ǫ > 0. There exists an n0 such that every K3-divisible graph on n ≥n0
+vertices with minimum degree at least ( 9
+10 + ǫ)n is K3-decomposable.
+2
+Proof of Theorem 5
+Let δ <
+1
+10 and ﬁx a graph G with n vertices and minimum degree at least (1 −δ) n.
+Suppose the graph G has at least one triangle with three vertices of degree at least
+(1 −δ) n + 2. Let G′ be the graph G where the edges of one such triangle are removed.
+Observe that G′ has minimum degree at least (1 −δ) n and that if G′ has a fractional
+triangle decomposition, then G has one too. Up to doing this operation several times, we
+can assume that G has no triangle with three vertices of degree at least (1 −δ) n + 2. Let
+m be the number of edges of G.
+Initially, we give the same weight w∆to every triangle such that the sum of the weights
+of the triangles is equal to 3m. We will modify the weights of the triangles to obtain a
+fractional triangle decomposition. We will do so in a way that the total sum of the weights
+is preserved.
+We deﬁne the weight of an edge e to be the sum of the weights of the triangles that
+contain e. Given H a copy of K4 in G, and two non-adjacent edges e1 and e2 in H, let
+us call (H, {e1, e2}) a rooted K4 of G. We will use the following procedure to modify the
+weights of the edges of a rooted K4 of G:
+Let (H, {e1, e2}) be a rooted K4 of G. By removing a weight w from the two triangles
+of H that contain e1 and adding the same weight w to each of the other two triangles (i.e.
+those that contain e2), we transfer a weight of 2w from e1 to e2. The weights of all the
+other edges of the graph remain unchanged (see Figure 1).
+To prevent the weight of any triangle from becoming negative, we have to restrict
+how much weight we can transfer using the procedure above. If for some w we use the
+procedure to transmit a weight of 2w from an edge to another one, then any triangle’s
+weight is lowered by at most w for triangles that are in the K4, and does not change
+for other triangles. Moreover, since every triangle contains a vertex with degree at most
+(δ + 1)n, any triangle is in at most (1 −δ)n copies of K4, and thus in at most (1 −δ)n
+oriented copies of K4 (since for each K4 there are three possible choices for the pair of
+edges). Since each triangle has an initial weight of w∆, if it sends weights of at most
+2w∆
+3(1−δ)n
+through each rooted K4 that it is contained in, its ﬁnal weight will be non-negative.
+3
+===== page 4 =====
+−
+−
++ −
++
+−
++ +
++
+−
++
+−
+Figure 1: By removing some weight w from two triangles and adding w to the two other
+triangles, we remove 2w from the dashed edge and add 2w to the thick edge.
+We express redistributing the weights as a ﬂow problem in an auxiliary graph, which
+is denoted by bG. The vertices of bG are the edges of G. Two vertices in bG are adjacent if
+they form a pair in a rooted K4 and the edge between them is set to have the capacity
+c =
+2w∆
+3(1−δ)n. Let Ec be the set of these edges. Moreover bG has two additional vertices,
+which we will call the supersource and the supersink. Let Te be the number of triangles
+of G that contains an edge e. If Tew∆> 1, then the vertex of bG corresponding to e is
+joined to the supersource and the capacity of the corresponding edge of bG is Tew∆−1.
+Likewise, if Tew∆< 1, then the vertex of bG corresponding to e is joined to the supersink
+and the capacity of the corresponding edge is 1−Tew∆. The vertices of G adjacent to the
+supersource are referred to as sources and those adjacent to the supersink as sinks. Let
+M =
+X
+e source
+(Tew∆−1) =
+X
+e sink
+(1 −Tew∆) .
+We will show that bG has a ﬂow of value M from the supersource to the supersink.
+If bG does not have a ﬂow of value M, then it has a vertex cut (A0, B0) such that the
+supersource is contained in A0, the supersink in B0 and the sum of the capacities of the
+edges from A0 to B0 is less than M. Let A be the edges of G corresponding to the vertices
+of A0 and B the edges corresponding to the vertices of B0. Note that |A| = |A0| −1 and
+|B| = |B0| −1. Finally, let k = |A|, and observe that |B| = m −k.
+Let TA and TB be the average Te for e in A and in B respectively. Let e = uv be
+an edge of G. Let We be the set of the vertices w such that uvw is a triangle. By the
+deﬁnition of Te, |We| = Te. Each vertex of We is non-adjacent to at most δn vertices of G,
+and thus is non-adjacent to at most δn vertices of We. So each vertex of We is adjacent
+to at least Te −δn vertices of We. Therefore e is in at least Te(Te−δn)
+2
+distinct copies of K4,
+and consequently e is in at least Te(Te−δn)
+2
+rooted K4.
+Let e be a vertex of A. It is adjacent to at least Te(Te−δn)
+2
+−k vertices of B. Therefore
+the cut contains at least
+X
+e∈A
+ Te (Te −δn)
+2
+−k
+!
+edges of Ec. Similarly, it contains at least
+X
+e∈B
+ Te (Te −δn)
+2
+−(m −k)
+!
+edges of Ec. Moreover, for each source e that is in B and each sink e that is in A, the
+cut contains the edge between e and the supersource or the supersink. Recall that the
+4
+===== page 5 =====
+capacities of the edges of E1 is c =
+2w∆
+3(1−δ)n. Therefore the sum of the capacities of the
+edges of bG is at least
+X
+e∈A
+ Te (Te −δn)
+2
+−k
+!
+c +
+X
+e source∈B
+(Tew∆−1) +
+X
+e sink∈A
+(1 −Tew∆) .
+At the same time, it is also at least
+X
+e∈B
+ Te (Te −δn)
+2
+−(m −k)
+!
+c +
+X
+e source∈B
+(Tew∆−1) +
+X
+e sink∈A
+(1 −Tew∆) .
+Since the sum of the capacities of the edges in the considered cut is less than M, we get
+that
+X
+e∈A
+ Te (Te −δn)
+2
+−k
+!
+c +
+X
+e source∈B
+(Tew∆−1) +
+X
+e sink∈A
+(1 −Tew∆) < M
+(1)
+and
+X
+e∈B
+ Te (Te −δn)
+2
+−(m −k)
+!
+c +
+X
+e source∈B
+(Tew∆−1) +
+X
+e sink∈A
+(1 −Tew∆) < M.
+(2)
+The inequalities (1) and (2) can be rewritten using that
+M =
+X
+e source
+(Tew∆−1)
+and
+M =
+X
+e sink
+(1 −Tew∆)
+respectively as follows.
+X
+e∈A
+(Te (Te −δn) −2k) c −2
+X
+e∈A
+(Tew∆−1) < 0
+(3)
+X
+e∈B
+(Te (Te −δn) −2(m −k)) c −2
+X
+e∈B
+(1 −Tew∆) < 0
+(4)
+Since the summand is a convex function of Te, we obtain the following.
+(TA(TA −δn) −2k)c −2(TAw∆−1) < 0
+(5)
+(TB(TB −δn) −2(m −k))c −2(1 −TBw∆) < 0
+(6)
+The inequality (5) implies that
+TA(TA −δn) + 2
+c(1 −TAw∆) < 2k.
+(7)
+The inequality (6) implies that
+2k < 2m −TB(TB −δn) + 2
+c(1 −TBw∆).
+(8)
+5
+===== page 6 =====
+We now combine the inequalities (7) and (8) and we substitute c =
+2w∆
+3(1−δ)n to get the
+following
+TA(TA −δn) −(3n(1 −δ)TA) < 2m −TB(TB −δn) −(3n(1 −δ)TB)
+(9)
+Let e be an edge of G. Each end-vertex of e is non-adjacent to at most δn vertices
+of G. Hence, the edge e is contained in at least n −2δn triangles. Since e cannot be
+contained in more than n triangles, we get that n−2δn ≤Te ≤n. Consequently, we have
+n −2δn ≤TA, TB ≤n.
+A standard analytic argument shows that the left hand side of (9) is minimized when
+TA = n and the right hand side is maximized when TB = n −2δn. Consequently, it must
+hold that
+n(n −δn) −3(1 −δ)n2 < 2m −(n −2δn)(n −3δn) −(3n(1 −δ)(n −2δn))
+(10)
+Note that we proved that in G, there is no triangle with three vertices of degree at
+least (1 −δ)n + 2.
+Since G has minimum degree at least (1 −δ)n, this implies that
+there are at most 2δn vertices of degree at least (1 −δ)n + 2. Therefore we have 2m ≤
+(2δn)n + ((1 −2δ)n)((1 −δ)n + 1)
+We get that 1 −11δ + 10δ2 < 1−2δ
+n . Since δ <
+1
+10, if n is large enough this leads to a
+contradiction. Since there exists a ﬂow of value M in bG, the weights of the triangles can
+be redistributed in a way that the triangles form a fractional decomposition of G. This
+ﬁnishes the proof of Theorem 5.
+3
+Conclusion
+In this paper we proved that for all ǫ > 0, there exists a constant n0 such that every
+graph on n ≥n0 vertices with minimum degree at least
+
+9
+10 + ǫ
+
+n is fractionally triangle
+decomposable. This implies that for all ǫ > 0, there exists a constant n0 such that every
+triangle divisible graph on n ≥n0 vertices with minimum degree at least
+
+9
+10 + ǫ
+
+n is
+triangle decomposable.
+4
+Acknowledgements
+This work was done during the author’s visit to the group of Dan Král’ at the University
+of Warwick; the visit was partially supported from the European Research Council un-
+der the European Union’s Seventh Framework Programme (FP7/2007-2013)/ERC grant
+agreement no. 259385. I am deeply grateful to Tereza Klimošová for her helpful com-
+ments, to Dan Král’ for his careful reading and many suggestions, and to Ben Barber and
+Richard Montgomery for pointing out a signiﬁcant improvement.
+References
+[1] B. Barber, D. Kühn, A. Lo, and D. Osthus. Edge-decompositions of graphs with
+high minimum degree. arXiv preprint arXiv:1410.5750, 2014.
+[2] P. Dukes.
+Rational decomposition of dense hypergraphs and some related eigen-
+value estimates. Linear Algebra and its Applications, 436(9):3736–3746, 2012. (see
+arXiv:1108.1576 for an erratum).
+6
+===== page 7 =====
+[3] K. Garaschuk.
+Linear methods for rational triangle decompositions.
+PhD thesis,
+University of Victoria, 2014.
+[4] T. Gustavsson.
+Decompositions of large graphs and digraphs with high minimum
+degree. PhD thesis, University of Stockholm, 1991.
+[5] P. Keevash. The existence of designs. arXiv preprint arXiv:1401.3665, 2014.
+[6] T.P. Kirkman. On a problem in combinatorics. Cambridge Dublin Mathematical
+Journal, 2:191–204, 1847.
+[7] C.S.J. Nash-Williams. An unsolved problem concerning decomposition of graphs into
+triangles. Combinatorial Theory and its Applications III, pages 1179–1183, 1970.
+[8] R.M. Wilson.
+Decomposition of complete graphs into subgraphs isomorphic to a
+given graph. Congressus Numerantium XV, pages 647–659, 1975.
+[9] R. Yuster. The decomposition threshold for bipartite graphs with minimum degree
+one. Random Structures & Algorithms, 21(2):121–134, 2002.
+[10] R. Yuster. Asymptotically optimal kk-packings of dense graphs via fractional kk-
+decompositions. Journal of Combinatorial Theory, Series B, 95(1):1–11, 2005.
+7

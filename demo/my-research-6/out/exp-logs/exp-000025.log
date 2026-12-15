@@ -1,0 +1,253 @@
+# hstar-indeg2-two-bc-witness
+# 脚本 code/exp/e_indeg_constraints.py  sha256=e9acdb113c793e99
+# exit_code=0  runtime=2.109s
+# claim: sec_5.tex 的 lem:indeg_bound 两见证者段落所用的聚合整数约束组（m≥1, ell≥2, b+m≤D−4, b≤ell+|Y|−1, b+m≥|Y|+4, t=b+m−|Y|−4≥1, 2t≤D−ell−2|Y|−7, t≤D−|Y|−8, t≤ell−4, pool≥0, r≥0, 位置约束）在 D≥7 的每个整数格点上都无整数解（即该聚合组本身给出矛盾）
+----- stdout -----
+PROGRESS: {"variant": "P_paper", "D": 7, "state": "UNSAT", "scanned": 287}
+PROGRESS: {"variant": "P_paper", "D": 8, "state": "UNSAT", "scanned": 625}
+PROGRESS: {"variant": "P_paper", "D": 9, "state": "UNSAT", "scanned": 1185}
+PROGRESS: {"variant": "P_paper", "D": 10, "state": "UNSAT", "scanned": 2044}
+PROGRESS: {"variant": "P_paper", "D": 11, "state": "UNSAT", "scanned": 3290}
+PROGRESS: {"variant": "P_paper", "D": 12, "state": "UNSAT", "scanned": 5022}
+PROGRESS: {"variant": "P_paper", "D": 13, "state": "UNSAT", "scanned": 7350}
+PROGRESS: {"variant": "P_paper", "D": 14, "state": "SAT", "scanned": 85}
+PROGRESS: {"variant": "P_paper", "D": 15, "state": "SAT", "scanned": 94}
+PROGRESS: {"variant": "P_paper", "D": 16, "state": "SAT", "scanned": 103}
+PROGRESS: {"variant": "P_paper", "D": 17, "state": "SAT", "scanned": 112}
+PROGRESS: {"variant": "P_paper", "D": 18, "state": "SAT", "scanned": 121}
+PROGRESS: {"variant": "P_paper", "D": 19, "state": "SAT", "scanned": 130}
+PROGRESS: {"variant": "P_paper", "D": 20, "state": "SAT", "scanned": 139}
+PROGRESS: {"variant": "P_paper", "D": 21, "state": "SAT", "scanned": 148}
+PROGRESS: {"variant": "P_paper", "D": 22, "state": "SAT", "scanned": 157}
+PROGRESS: {"variant": "P_paper", "D": 23, "state": "SAT", "scanned": 166}
+PROGRESS: {"variant": "P_paper", "D": 24, "state": "SAT", "scanned": 175}
+PROGRESS: {"variant": "P_paper", "D": 25, "state": "SAT", "scanned": 184}
+PROGRESS: {"variant": "P_paper", "D": 26, "state": "SAT", "scanned": 193}
+PROGRESS: {"variant": "P_paper", "D": 27, "state": "SAT", "scanned": 202}
+PROGRESS: {"variant": "P_paper", "D": 28, "state": "SAT", "scanned": 211}
+PROGRESS: {"variant": "P_paper", "D": 29, "state": "SAT", "scanned": 220}
+PROGRESS: {"variant": "P_paper", "D": 30, "state": "SAT", "scanned": 229}
+PROGRESS: {"variant": "P_paper", "D": 31, "state": "SAT", "scanned": 238}
+PROGRESS: {"variant": "P_paper", "D": 32, "state": "SAT", "scanned": 247}
+PROGRESS: {"variant": "P_paper", "D": 33, "state": "SAT", "scanned": 256}
+PROGRESS: {"variant": "P_paper", "D": 34, "state": "SAT", "scanned": 265}
+PROGRESS: {"variant": "P_paper", "D": 35, "state": "SAT", "scanned": 274}
+PROGRESS: {"variant": "P_paper", "D": 36, "state": "SAT", "scanned": 283}
+PROGRESS: {"variant": "P_paper", "D": 37, "state": "SAT", "scanned": 292}
+PROGRESS: {"variant": "P_paper", "D": 38, "state": "SAT", "scanned": 301}
+PROGRESS: {"variant": "P_paper", "D": 39, "state": "SAT", "scanned": 310}
+PROGRESS: {"variant": "P_paper", "D": 40, "state": "SAT", "scanned": 319}
+PROGRESS: {"variant": "P_paper", "D": 41, "state": "SAT", "scanned": 328}
+PROGRESS: {"variant": "P_paper", "D": 42, "state": "SAT", "scanned": 337}
+PROGRESS: {"variant": "P_paper", "D": 43, "state": "SAT", "scanned": 346}
+PROGRESS: {"variant": "P_paper", "D": 44, "state": "SAT", "scanned": 355}
+PROGRESS: {"variant": "P_paper", "D": 45, "state": "SAT", "scanned": 364}
+PROGRESS: {"variant": "P_t0", "D": 7, "state": "UNSAT", "scanned": 287}
+PROGRESS: {"variant": "P_t0", "D": 8, "state": "UNSAT", "scanned": 625}
+PROGRESS: {"variant": "P_t0", "D": 9, "state": "UNSAT", "scanned": 1185}
+PROGRESS: {"variant": "P_t0", "D": 10, "state": "UNSAT", "scanned": 2044}
+PROGRESS: {"variant": "P_t0", "D": 11, "state": "SAT", "scanned": 35}
+PROGRESS: {"variant": "P_t0", "D": 12, "state": "SAT", "scanned": 40}
+PROGRESS: {"variant": "P_t0", "D": 13, "state": "SAT", "scanned": 45}
+PROGRESS: {"variant": "P_t0", "D": 14, "state": "SAT", "scanned": 50}
+PROGRESS: {"variant": "P_t0", "D": 15, "state": "SAT", "scanned": 55}
+PROGRESS: {"variant": "P_t0", "D": 16, "state": "SAT", "scanned": 60}
+PROGRESS: {"variant": "P_t0", "D": 17, "state": "SAT", "scanned": 65}
+PROGRESS: {"variant": "P_t0", "D": 18, "state": "SAT", "scanned": 70}
+PROGRESS: {"variant": "P_t0", "D": 19, "state": "SAT", "scanned": 75}
+PROGRESS: {"variant": "P_t0", "D": 20, "state": "SAT", "scanned": 80}
+PROGRESS: {"variant": "P_t0", "D": 21, "state": "SAT", "scanned": 85}
+PROGRESS: {"variant": "P_t0", "D": 22, "state": "SAT", "scanned": 90}
+PROGRESS: {"variant": "P_t0", "D": 23, "state": "SAT", "scanned": 95}
+PROGRESS: {"variant": "P_t0", "D": 24, "state": "SAT", "scanned": 100}
+PROGRESS: {"variant": "P_t0", "D": 25, "state": "SAT", "scanned": 105}
+PROGRESS: {"variant": "P_t0", "D": 26, "state": "SAT", "scanned": 110}
+PROGRESS: {"variant": "P_t0", "D": 27, "state": "SAT", "scanned": 115}
+PROGRESS: {"variant": "P_t0", "D": 28, "state": "SAT", "scanned": 120}
+PROGRESS: {"variant": "P_t0", "D": 29, "state": "SAT", "scanned": 125}
+PROGRESS: {"variant": "P_t0", "D": 30, "state": "SAT", "scanned": 130}
+PROGRESS: {"variant": "P_t0", "D": 31, "state": "SAT", "scanned": 135}
+PROGRESS: {"variant": "P_t0", "D": 32, "state": "SAT", "scanned": 140}
+PROGRESS: {"variant": "P_t0", "D": 33, "state": "SAT", "scanned": 145}
+PROGRESS: {"variant": "P_t0", "D": 34, "state": "SAT", "scanned": 150}
+PROGRESS: {"variant": "P_t0", "D": 35, "state": "SAT", "scanned": 155}
+PROGRESS: {"variant": "P_t0", "D": 36, "state": "SAT", "scanned": 160}
+PROGRESS: {"variant": "P_t0", "D": 37, "state": "SAT", "scanned": 165}
+PROGRESS: {"variant": "P_t0", "D": 38, "state": "SAT", "scanned": 170}
+PROGRESS: {"variant": "P_t0", "D": 39, "state": "SAT", "scanned": 175}
+PROGRESS: {"variant": "P_t0", "D": 40, "state": "SAT", "scanned": 180}
+PROGRESS: {"variant": "P_t0", "D": 41, "state": "SAT", "scanned": 185}
+PROGRESS: {"variant": "P_t0", "D": 42, "state": "SAT", "scanned": 190}
+PROGRESS: {"variant": "P_t0", "D": 43, "state": "SAT", "scanned": 195}
+PROGRESS: {"variant": "P_t0", "D": 44, "state": "SAT", "scanned": 200}
+PROGRESS: {"variant": "P_t0", "D": 45, "state": "SAT", "scanned": 205}
+PROGRESS: {"variant": "P_Y3", "D": 7, "state": "UNSAT", "scanned": 287}
+PROGRESS: {"variant": "P_Y3", "D": 8, "state": "UNSAT", "scanned": 625}
+PROGRESS: {"variant": "P_Y3", "D": 9, "state": "UNSAT", "scanned": 1185}
+PROGRESS: {"variant": "P_Y3", "D": 10, "state": "UNSAT", "scanned": 2044}
+PROGRESS: {"variant": "P_Y3", "D": 11, "state": "UNSAT", "scanned": 3290}
+PROGRESS: {"variant": "P_Y3", "D": 12, "state": "UNSAT", "scanned": 5022}
+PROGRESS: {"variant": "P_Y3", "D": 13, "state": "UNSAT", "scanned": 7350}
+PROGRESS: {"variant": "P_Y3", "D": 14, "state": "SAT", "scanned": 84}
+PROGRESS: {"variant": "P_Y3", "D": 15, "state": "SAT", "scanned": 93}
+PROGRESS: {"variant": "P_Y3", "D": 16, "state": "SAT", "scanned": 102}
+PROGRESS: {"variant": "P_Y3", "D": 17, "state": "SAT", "scanned": 111}
+PROGRESS: {"variant": "P_Y3", "D": 18, "state": "SAT", "scanned": 120}
+PROGRESS: {"variant": "P_Y3", "D": 19, "state": "SAT", "scanned": 129}
+PROGRESS: {"variant": "P_Y3", "D": 20, "state": "SAT", "scanned": 138}
+PROGRESS: {"variant": "P_Y3", "D": 21, "state": "SAT", "scanned": 147}
+PROGRESS: {"variant": "P_Y3", "D": 22, "state": "SAT", "scanned": 156}
+PROGRESS: {"variant": "P_Y3", "D": 23, "state": "SAT", "scanned": 165}
+PROGRESS: {"variant": "P_Y3", "D": 24, "state": "SAT", "scanned": 174}
+PROGRESS: {"variant": "P_Y3", "D": 25, "state": "SAT", "scanned": 183}
+PROGRESS: {"variant": "P_Y3", "D": 26, "state": "SAT", "scanned": 192}
+PROGRESS: {"variant": "P_Y3", "D": 27, "state": "SAT", "scanned": 201}
+PROGRESS: {"variant": "P_Y3", "D": 28, "state": "SAT", "scanned": 210}
+PROGRESS: {"variant": "P_Y3", "D": 29, "state": "SAT", "scanned": 219}
+PROGRESS: {"variant": "P_Y3", "D": 30, "state": "SAT", "scanned": 228}
+PROGRESS: {"variant": "P_Y3", "D": 31, "state": "SAT", "scanned": 237}
+PROGRESS: {"variant": "P_Y3", "D": 32, "state": "SAT", "scanned": 246}
+PROGRESS: {"variant": "P_Y3", "D": 33, "state": "SAT", "scanned": 255}
+PROGRESS: {"variant": "P_Y3", "D": 34, "state": "SAT", "scanned": 264}
+PROGRESS: {"variant": "P_Y3", "D": 35, "state": "SAT", "scanned": 273}
+PROGRESS: {"variant": "P_Y3", "D": 36, "state": "SAT", "scanned": 282}
+PROGRESS: {"variant": "P_Y3", "D": 37, "state": "SAT", "scanned": 291}
+PROGRESS: {"variant": "P_Y3", "D": 38, "state": "SAT", "scanned": 300}
+PROGRESS: {"variant": "P_Y3", "D": 39, "state": "SAT", "scanned": 309}
+PROGRESS: {"variant": "P_Y3", "D": 40, "state": "SAT", "scanned": 318}
+PROGRESS: {"variant": "P_Y3", "D": 41, "state": "SAT", "scanned": 327}
+PROGRESS: {"variant": "P_Y3", "D": 42, "state": "SAT", "scanned": 336}
+PROGRESS: {"variant": "P_Y3", "D": 43, "state": "SAT", "scanned": 345}
+PROGRESS: {"variant": "P_Y3", "D": 44, "state": "SAT", "scanned": 354}
+PROGRESS: {"variant": "P_Y3", "D": 45, "state": "SAT", "scanned": 363}
+PROGRESS: {"variant": "P_Y3t0", "D": 7, "state": "UNSAT", "scanned": 287}
+PROGRESS: {"variant": "P_Y3t0", "D": 8, "state": "UNSAT", "scanned": 625}
+PROGRESS: {"variant": "P_Y3t0", "D": 9, "state": "UNSAT", "scanned": 1185}
+PROGRESS: {"variant": "P_Y3t0", "D": 10, "state": "UNSAT", "scanned": 2044}
+PROGRESS: {"variant": "P_Y3t0", "D": 11, "state": "SAT", "scanned": 34}
+PROGRESS: {"variant": "P_Y3t0", "D": 12, "state": "SAT", "scanned": 39}
+PROGRESS: {"variant": "P_Y3t0", "D": 13, "state": "SAT", "scanned": 44}
+PROGRESS: {"variant": "P_Y3t0", "D": 14, "state": "SAT", "scanned": 49}
+PROGRESS: {"variant": "P_Y3t0", "D": 15, "state": "SAT", "scanned": 54}
+PROGRESS: {"variant": "P_Y3t0", "D": 16, "state": "SAT", "scanned": 59}
+PROGRESS: {"variant": "P_Y3t0", "D": 17, "state": "SAT", "scanned": 64}
+PROGRESS: {"variant": "P_Y3t0", "D": 18, "state": "SAT", "scanned": 69}
+PROGRESS: {"variant": "P_Y3t0", "D": 19, "state": "SAT", "scanned": 74}
+PROGRESS: {"variant": "P_Y3t0", "D": 20, "state": "SAT", "scanned": 79}
+PROGRESS: {"variant": "P_Y3t0", "D": 21, "state": "SAT", "scanned": 84}
+PROGRESS: {"variant": "P_Y3t0", "D": 22, "state": "SAT", "scanned": 89}
+PROGRESS: {"variant": "P_Y3t0", "D": 23, "state": "SAT", "scanned": 94}
+PROGRESS: {"variant": "P_Y3t0", "D": 24, "state": "SAT", "scanned": 99}
+PROGRESS: {"variant": "P_Y3t0", "D": 25, "state": "SAT", "scanned": 104}
+PROGRESS: {"variant": "P_Y3t0", "D": 26, "state": "SAT", "scanned": 109}
+PROGRESS: {"variant": "P_Y3t0", "D": 27, "state": "SAT", "scanned": 114}
+PROGRESS: {"variant": "P_Y3t0", "D": 28, "state": "SAT", "scanned": 119}
+PROGRESS: {"variant": "P_Y3t0", "D": 29, "state": "SAT", "scanned": 124}
+PROGRESS: {"variant": "P_Y3t0", "D": 30, "state": "SAT", "scanned": 129}
+PROGRESS: {"variant": "P_Y3t0", "D": 31, "state": "SAT", "scanned": 134}
+PROGRESS: {"variant": "P_Y3t0", "D": 32, "state": "SAT", "scanned": 139}
+PROGRESS: {"variant": "P_Y3t0", "D": 33, "state": "SAT", "scanned": 144}
+PROGRESS: {"variant": "P_Y3t0", "D": 34, "state": "SAT", "scanned": 149}
+PROGRESS: {"variant": "P_Y3t0", "D": 35, "state": "SAT", "scanned": 154}
+PROGRESS: {"variant": "P_Y3t0", "D": 36, "state": "SAT", "scanned": 159}
+PROGRESS: {"variant": "P_Y3t0", "D": 37, "state": "SAT", "scanned": 164}
+PROGRESS: {"variant": "P_Y3t0", "D": 38, "state": "SAT", "scanned": 169}
+PROGRESS: {"variant": "P_Y3t0", "D": 39, "state": "SAT", "scanned": 174}
+PROGRESS: {"variant": "P_Y3t0", "D": 40, "state": "SAT", "scanned": 179}
+PROGRESS: {"variant": "P_Y3t0", "D": 41, "state": "SAT", "scanned": 184}
+PROGRESS: {"variant": "P_Y3t0", "D": 42, "state": "SAT", "scanned": 189}
+PROGRESS: {"variant": "P_Y3t0", "D": 43, "state": "SAT", "scanned": 194}
+PROGRESS: {"variant": "P_Y3t0", "D": 44, "state": "SAT", "scanned": 199}
+PROGRESS: {"variant": "P_Y3t0", "D": 45, "state": "SAT", "scanned": 204}
+PROGRESS: {"variant": "P_Y3t0e", "D": 7, "state": "UNSAT", "scanned": 287}
+PROGRESS: {"variant": "P_Y3t0e", "D": 8, "state": "UNSAT", "scanned": 625}
+PROGRESS: {"variant": "P_Y3t0e", "D": 9, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 10, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 11, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 12, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 13, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 14, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 15, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 16, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 17, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 18, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 19, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 20, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 21, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 22, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 23, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 24, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 25, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 26, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 27, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 28, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 29, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 30, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 31, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 32, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 33, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 34, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 35, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 36, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 37, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 38, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 39, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 40, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 41, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 42, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 43, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 44, "state": "SAT", "scanned": 3}
+PROGRESS: {"variant": "P_Y3t0e", "D": 45, "state": "SAT", "scanned": 3}
+=== ① 主见证：原文逐字约束组在 D=14 上有整数解 ===
+  {"D": 14, "n": 29, "k": 15, "r": 4, "b": 0, "m": 5, "p": 0, "q": 5, "ell": 5, "absY": 0, "pool": 3, "t": 1, "astar": 5, "bstar": 18, "cstar": 19, "y1": 19, "y2": 27, "d1": 29, "d2": 29, "L_ge_cstar": [19, 25, 26, 28, 29], "L_size_ok": true, "y1_ok": true, "d_in_L": true}
+  该点上逐条约束的余量：
+    m>=1: m=5        ell>=2: ell=5
+    b+m<=D-4: 5 <= 10
+    b<=ell+Y-1: 0 <= 4
+    b+m>=Y+4: 5 >= 4
+    t>=1: t=1
+    2t<=D-ell-2Y-7: 2 <= 2
+    t<=D-Y-8: 1 <= 6
+    t<=ell-4: 1 <= 1
+    pool>=0: 3
+    r>=0: 4
+    pos: b*=18 >= a*+q+1=11 ; n-b*=11 >= ell+Y+2=7
+    slack_bstar = (4*14-5-18) - (2m+2b) = 23
+  说明：这是对『该聚合约束组在 D>=7 上恒不可满足』这一断言的反例；
+        它不构成本文的定理（两条 BC-型入边不可能）的反例 —— 真实图实现未建立。
+=== ② y_1 >= b^*+1 的变量形式重推 ===
+  第 115 行: (D-y1+m+b+3)+(D-y2+m+b+4) <= 2(n-y1)
+  第 117 行: 2D+2m+2b+7 <= 2n-y1+y2
+  用 y2<=n、y1>=b^*+1（变量形式，不再写死 D+5）:
+    2D+2m+2b+7 <= 3n-b^*-1  =>  2m+2b <= 4D-5-b^*   [n=2D+1]
+  写死 b^*=D+4（第 118/126/163 行的边界情形）即原文第 121 行的 2m+2b <= 3D-9。
+  两式的差 = (4D-5-b^*)-(3D-9) = D+4-b^*：b^*=D+4 时差 0；b^*>D+4 时更紧。
+
+  变体、矛盾仍成立的最大 D、首次可行的 D：
+    P_paper   max_infeasible_D=13  first_feasible_D=14   (原文逐字（第 118/140/176/181/182 行）)
+    P_t0      max_infeasible_D=10  first_feasible_D=11   (只改 t>=1 -> t>=0)
+    P_Y3      max_infeasible_D=13  first_feasible_D=14   (只改 b+m>=|Y|+4 -> +3)
+    P_Y3t0    max_infeasible_D=10  first_feasible_D=11   (两处都改（S=3, t>=0）)
+    P_Y3t0e   max_infeasible_D=8  first_feasible_D=9   (三处都改（再加 t<=ell+m-4 取代 t<=ell-4）)
+  b^* 那一格的约束力（P_paper 的见证点）：见下表 slack_bstar = (4D-5-b^*) - (2m+2b),
+  若 slack_bstar 恒 >0，则把 y1>=D+5 换成 y1>=b^*+1 不改变闭合区间。
+=== ③ U=(b*,n] 上方空间计数的独立重算 ===
+[A] pool 的基数：def:core_params 写 |pool| = D-b-ell-2；证明第 126 行写 |U_pool| = D-b-m-ell-1。
+    我按 deg(b*) 重推：N(b*) = {a*} ⊔ B(b) ⊔ M(m) ⊔ L_{>=c*}(ell) ⊔ {y_BC}(1) ⊔ pool,
+    而 deg(b*) = D+1  =>  pool = D-1-b-m-ell。故第 126 行对、def:core_params 少算 m+1。
+[B] U 空间：|U| = n-b* = (2D+1)-(D+4) = D-3。
+    U 内互不相交的集合：L_{>=c*}(ell)、{y_1,y_2}(2)、Y(|Y|)、pool(D-1-b-m-ell)。
+    但按 pool 的定义（只排除一个 y_BC），第二条见证者 y_2 本身就在 pool 里
+    （y_2 是 b* 的上方邻居、不与 a* 邻、不是 y_BC）=> 计数要减 1：
+    ell+2+Y+(D-1-b-m-ell)-1 = D-b-m+Y <= D-3  =>  b+m >= |Y|+3，不是原文第 140 行的 |Y|+4。
+    （若把 pool 定义改成排除全部见证者，|pool| 再少 1，得到的还是 b+m >= |Y|+3。）
+[C] 第 181 行写 t=b+m-|Y|-4 >= 1：由 b+m >= |Y|+4 只能得 t >= 0，t>=1 是算术滑落。
+[D] 第 163–168 行的『每个 y_i 至少需 m+b-2 条边来自 U、故额外上邻 m+b-3』：
+    重推 up(y_i) >= (D+1) - (y_i-m-b-2) = D-y_i+m+b+3（第 108 行同款，正确），
+    只在 y_i = b*+1 = D+5 时才等于 m+b-3。一般 y_i 要给区间 (b*, y_i) 的邻居留量 w_i，
+    额外上邻只到 m+b-3-(y_i-b*-1)+w_i。原文对 y_2>b*+1 直接用 m+b-3：这一格 §5 从未约束
+    |N(y_2) ∩ (b*,y_2)|，故【约束组本身缺一个量】，第三条三态档成立。
+[E] 第 182 行 t <= ell-4：由 b <= ell+|Y|-1 只能得 t <= ell+m-1-S（S 为空间常数），
+    要写成 ell-4 需要 m=1，而原文上游 m 是自由参数。
+REPRO_RESULT: {"result": "refutes", "counterexample": {"claim_refuted": "sec_5.tex 第 65–206 行的两见证者聚合约束组对每个整数 D>=7 都无整数解", "D": 14, "n": 29, "k": 15, "r": 4, "b": 0, "m": 5, "p": 0, "ell": 5, "absY": 0, "pool": 3, "astar": 5, "bstar": 18, "cstar": 19, "y1": 19, "y2": 27, "d1": 29, "d2": 29, "violated_constraints": [], "graph_realization": "未建立（缺约束：R/B/pool/Y 内部与其它顶点的邻接、S-类扩张结构、k-正则的全局配平）"}, "bound": {"D_min": 7, "D_max_scanned": 45, "lift": "(D,ell)->(D+1,ell+1) 保持全部约束成立，故 D>=46 由归纳覆盖"}, "strategy": "brute force over the integer lattice (b,m,ell,Y) per D with p=0 WLOG + monotone lifting lemma", "scaling": {"lattice_points_scanned_P_paper": 26987, "per_D": [{"D": 7, "scanned": 287, "state": "UNSAT"}, {"D": 8, "scanned": 625, "state": "UNSAT"}, {"D": 9, "scanned": 1185, "state": "UNSAT"}, {"D": 10, "scanned": 2044, "state": "UNSAT"}, {"D": 11, "scanned": 3290, "state": "UNSAT"}, {"D": 12, "scanned": 5022, "state": "UNSAT"}, {"D": 13, "scanned": 7350, "state": "UNSAT"}, {"D": 14, "scanned": 85, "state": "SAT"}, {"D": 15, "scanned": 94, "state": "SAT"}, {"D": 16, "scanned": 103, "state": "SAT"}, {"D": 17, "scanned": 112, "state": "SAT"}, {"D": 18, "scanned": 121, "state": "SAT"}, {"D": 19, "scanned": 130, "state": "SAT"}, {"D": 20, "scanned": 139, "state": "SAT"}, {"D": 21, "scanned": 148, "state": "SAT"}, {"D": 22, "scanned": 157, "state": "SAT"}, {"D": 23, "scanned": 166, "state": "SAT"}, {"D": 24, "scanned": 175, "state": "SAT"}, {"D": 25, "scanned": 184, "state": "SAT"}, {"D": 26, "scanned": 193, "state": "SAT"}, {"D": 27, "scanned": 202, "state": "SAT"}, {"D": 28, "scanned": 211, "state": "SAT"}, {"D": 29, "scanned": 220, "state": "SAT"}, {"D": 30, "scanned": 229, "state": "SAT"}, {"D": 31, "scanned": 238, "state": "SAT"}, {"D": 32, "scanned": 247, "state": "SAT"}, {"D": 33, "scanned": 256, "state": "SAT"}, {"D": 34, "scanned": 265, "state": "SAT"}, {"D": 35, "scanned": 274, "state": "SAT"}, {"D": 36, "scanned": 283, "state": "SAT"}, {"D": 37, "scanned": 292, "state": "SAT"}, {"D": 38, "scanned": 301, "state": "SAT"}, {"D": 39, "scanned": 310, "state": "SAT"}, {"D": 40, "scanned": 319, "state": "SAT"}, {"D": 41, "scanned": 328, "state": "SAT"}, {"D": 42, "scanned": 337, "state": "SAT"}, {"D": 43, "scanned": 346, "state": "SAT"}, {"D": 44, "scanned": 355, "state": "SAT"}, {"D": 45, "scanned": 364, "state": "SAT"}]}, "variants_max_infeasible_D": {"P_paper": 13, "P_t0": 10, "P_Y3": 13, "P_Y3t0": 10, "P_Y3t0e": 8}}
+----- stderr -----

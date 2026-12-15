@@ -1,0 +1,16 @@
+# T-truth-table-n4-10
+# 脚本 code/exp/tt_run2_n10.py  sha256=9d7e699de052828a
+# exit_code=1  runtime=0.266s
+# claim: T(n,k) 真值表（n=4..10 的全部可行 (n,k)，nk 偶且 1≤k≤n-1）：每个 (n,k) 报三态 —— EMPTY（不存在连通无桥的 k-正则 n 顶点图）/ ALL_TRUE（全部图满足 T：存在边定向使每个顶点落在有向三角形上）/ COUNTEREXAMPLE（给出显式反例边表，并核验 n 顶点、k-正则、连通、无桥，且对定向空间做完整搜索证明不存在合格定向）
+----- stdout -----
+SELFCHECK: {"graphs": 17, "mismatch": 0, "examples": [], "per_nk": [{"n": 3, "k": 0, "classes": 1}, {"n": 3, "k": 2, "classes": 1}, {"n": 4, "k": 0, "classes": 1}, {"n": 4, "k": 1, "classes": 1}, {"n": 4, "k": 2, "classes": 1}, {"n": 4, "k": 3, "classes": 1}, {"n": 5, "k": 0, "classes": 1}, {"n": 5, "k": 2, "classes": 1}, {"n": 5, "k": 4, "classes": 1}, {"n": 6, "k": 0, "classes": 1}, {"n": 6, "k": 1, "classes": 1}, {"n": 6, "k": 2, "classes": 2}, {"n": 6, "k": 3, "classes": 2}, {"n": 6, "k": 4, "classes": 1}, {"n": 6, "k": 5, "classes": 1}]}
+PROGRESS: {"n": 4, "k": 1, "verdict": "EMPTY", "expected": "EMPTY", "secs": 0.0}
+PROGRESS: {"n": 4, "k": 2, "verdict": "COUNTEREXAMPLE", "expected": "COUNTEREXAMPLE", "secs": 0.0}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\tt_run2_n10.py", line 11, in <module>
+    tt_run2.main()
+  File "D:\Incubator\projects\my-research-1\code\exp\tt_run2.py", line 212, in main
+    nmax = max(nmax, info.get("nodes", 0))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'dict' and 'int'

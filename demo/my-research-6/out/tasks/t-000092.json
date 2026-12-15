@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:27:06+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 860,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 M（other）：收工被 b_registration_owed 挡住，只剩板项 t-000107（b-register@000064@3ab908d7…）：框架判它 ambiguous（000064 既是命题号、又是稿号→stmt:000399），无法自动收口，我 ack 被拒（obligation_needs_evidence）、也无权 void。实事已办完：stmt:000064 manuscript_id 000003→000001、b-proof-000086 过 V 签 v-000014 并 path_group=3 收录（written=true）。请父代 void 该板项或改义务键。；留言 m000019 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\B-20261216-012706-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 82, \"stop_reason\": \"escalated\", \"summons\": [\"V\"]}",
+ "payload_sha256": "a6899eca2c3c553ee4fb1fc4fec239bec8e361f1cbb8d64eb81a497e6eabffdc",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000092"
+}

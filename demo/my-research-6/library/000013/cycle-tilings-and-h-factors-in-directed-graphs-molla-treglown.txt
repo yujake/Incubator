@@ -1,0 +1,1582 @@
+===== page 1 =====
+CYCLE TILINGS AND H-FACTORS IN DIRECTED GRAPHS
+THEODORE MOLLA AND ANDREW TREGLOWN
+Abstract. We prove several results concerning cycle tilings and H-factors in digraphs. We provide
+a minimum semi-degree condition for forcing a digraph to contain a given spanning collection of
+vertex-disjoint orientations of cycles. Our result is asymptotically best possible for odd cycles and
+can be viewed as a digraph analogue of the El-Zahar conjecture. In addition, we asymptotically
+determine the minimum degree threshold for forcing an H-factor in a digraph for a range of digraphs
+H, including the cases when H is a tree or anti-directed cycle. Furthermore, an asymptotically exact
+Ore-type result for forcing a transitive tournament factor in a digraph is proven. Several related
+open problems are also highlighted.
+1. Introduction
+1.1. Minimum degree conditions forcing H-factors. The focus of this paper is on cycle tilings
+and H-factors in digraphs. Unless stated otherwise, the digraphs we consider do not have loops
+and we allow for at most one edge in each direction between any pair of vertices. For a digraph
+G we write V (G) for its vertex set and E(G) for its edge set, and define |G| := |V (G)|. Given
+x, y ∈V (G), we write xy for the edge directed from x to y in G. Given two (di)graphs H and G,
+an H-tiling in G is a collection of vertex-disjoint copies of H in G. An H-factor in G is an H-tiling
+that covers all the vertices of G. We write Tr to denote the transitive tournament on r vertices.
+The following celebrated result of Hajnal and Szemer´edi [15] determines the minimum degree
+threshold for forcing a Kr-factor in a graph.
+Theorem 1.1. [15] Let n ∈N be divisible by r ∈N.
+If G is an n-vertex graph with δ(G) ≥
+(1 −1/r)n, then G contains a Kr-factor. Moreover, the bound on δ(G) is tight.
+In the setting of digraphs, there is more than one natural version of minimum degree.
+The
+minimum (total) degree δ(G) of a digraph G is the minimum number of edges incident to a vertex
+in G. The minimum semi-degree δ0(G) of a digraph G is the minimum of all the in- and outdegrees of
+the vertices in G. In [28], the second author determined the minimum semi-degree δ0(G) threshold
+for forcing an H-factor in a digraph G for any fixed tournament H (for sufficiently large digraphs
+G). Moreover, the analogous threshold for the minimum degree δ(G) version of the problem was
+established through results from [5, 6, 31]. For example, in [5] it was proven that given any n ∈N
+divisible by r, every n-vertex digraph G with δ(G) ≥2(1 −1/r)n −1 contains a Tr-factor. Viewing
+a graph as a digraph where every edge is a ‘double edge’, one immediately sees that this result
+implies Theorem 1.1.
+Building on a number of earlier results, K¨uhn and Osthus [20] determined, up to an additive
+constant, the minimum degree threshold for forcing an H-factor in a graph G, for any fixed graph
+H. Our first new result provides a digraph analogue of the K¨uhn–Osthus theorem for a certain type
+of H-factor. Given digraphs H and F, a homomorphism from H into F is a mapping ϕ : V (H) →
+TM: Department of Mathematics and Statistics, University of South Florida, Tampa, FL. Research supported by
+NSF grant DMS-2154313. Email: molla@usf.edu.
+AT: School of Mathematics, University of Birmingham, United Kingdom. Research supported by EPSRC grant
+UKRI1117. Email: a.c.treglown@bham.ac.uk.
+1
+arXiv:2602.13737v1  [math.CO]  14 Feb 2026
+===== page 2 =====
+V (F) such that ϕ(x)ϕ(y) ∈E(F) for every xy ∈E(G). A directed path P is a path v1 . . . vk where
+vivi+1 ∈E(P) for all i ∈[k −1].
+Theorem 1.2. Let H be a digraph that has a homomorphism into a directed path. Given any
+η > 0, there exists n0 = n0(η, H) ∈N such that the following holds for all n ≥n0 divisible by |H|.
+If G is an n-vertex digraph with
+δ(G) ≥(1 + η)n,
+then G contains an H-factor.
+For many choices of H, the minimum degree condition in Theorem 1.2 is asymptotically best
+possible. For example, suppose H is a connected digraph. Let G be the n-vertex digraph that is
+the disjoint union of two complete digraphs G1 and G2 chosen such that the sizes of G1 and G2 are
+as equal as possible under the constraint that |H| does not divide |G1| and |G2|. Then δ(G) ≥n−4
+and G does not contain an H-factor.
+A digraph C is an orientation of a cycle (or simply a cycle) if its underlying graph is a cycle; in
+particular, there are no double edges in C. A directed cycle Ck on k vertices is a cycle v1 . . . vkv1
+where vivi+1, vkv1 ∈E(Ck) for each i ∈[k−1]. We say that a cycle C is balanced if, when traversing
+C, the number of forward edges equals the number of backward edges; thus, if C is balanced it must
+have even order. Well-studied balanced cycles include anti-directed cycles. It is straightforward to
+see that balanced cycles have homomorphisms into directed paths, and so we obtain the following
+corollary.
+Corollary 1.3. Let C be a balanced cycle. Given any η > 0, there exists n0 = n0(η, C) ∈N such
+that the following holds for all n ≥n0 divisible by |C|. If G is an n-vertex digraph with
+δ(G) ≥(1 + η)n,
+then G contains a C-factor.
+It would be interesting to determine the minimum degree threshold for forcing a C-factor in a
+digraph for other orientations of a cycle C. For directed cycles this threshold is known. Indeed,
+Wang [31] showed that if n ∈N is divisible by 3, then every n-vertex digraph G with δ(G) ≥
+(3n −3)/2 contains a C3-factor. Zhang and Wang [34] then showed the same condition on δ(G)
+forces a C4-factor (provided 4 divides n).1
+Finally, Czygrinow, Kierstead and Molla (see [24,
+Corollary 1.5.7]) proved that for any k ≥3, there exists n0 ∈N such that the following holds:
+if G is a digraph on n ≥n0 vertices, n is divisible by k and δ(G) ≥(3n −3)/2, then G can be
+partitioned into tiles of order k such that each tile contains every orientation of a cycle on k vertices;
+in particular, G contains a C-factor for any orientation of a cycle C on k vertices.2 Moreover, there
+are examples that show that one cannot lower the bound on δ(G) here in the case when C = Ck;
+see, e.g., [24, Example 1.3.4].
+On the other hand, for orientations of a cycle C that are not directed, a result of Lo implies that
+the minimum degree threshold for forcing a C-factor in an n-vertex digraph ‘tends to (1 + o(1))n’
+as |C| grows; see [21, Corollary 3.3] for the precise statement.
+There has been much recent interest in minimum semi-degree conditions for forcing a fixed or
+spanning tree in digraphs; see, e.g., [23, 25, 26, 27]. Note that Theorem 1.2 has implications to tree
+factors since any tree has a homomorphism into a sufficient long directed path.
+Corollary 1.4. Let T be a tree. Given any η > 0, there exists n0 = n0(η, T) ∈N such that the
+following holds for all n ≥n0 divisible by |T|. If G is an n-vertex digraph with
+δ(G) ≥(1 + η)n,
+1In fact, their result is more refined and shows there is a unique extremal example.
+2See [32] for a related result.
+2
+===== page 3 =====
+then G contains a T-factor.
+1.2. Cycle tilings and an analogue of the El-Zahar conjecture. Since δ(G) ≥2δ0(G) for
+every digraph G, Theorem 1.2 yields the asymptotically sharp minimum semi-degree condition for
+forcing an H-factor in a digraph, for any connected digraph H that has a homomorphism into a
+directed path.3
+The next theorem asymptotically determines the minimum semi-degree threshold for forcing a
+C-factor for any orientation of an odd cycle C.
+Theorem 1.5. Given k ∈N and η > 0, there exists n0 = n0(k, η) ∈N such that the following
+holds for all n ≥n0 divisible by 2k + 1. Let C be an orientation of a cycle on 2k + 1 vertices. If G
+is an n-vertex digraph with
+δ0(G) ≥(k + 1)n
+2k + 1 + ηn,
+then G contains a C-factor.
+Given any orientation of a cycle C of length 2k + 1 and n ∈N divisible by 2k + 1, let G be
+the complete 3-partite digraph with vertex classes of sizes
+n
+2k+1 −1,
+kn
+2k+1 + 1 and
+kn
+2k+1. Then G
+does not contain a C-factor and δ0(G) = (k+1)n
+2k+1 −1. Thus, the minimum semi-degree condition in
+Theorem 1.5 is asymptotically sharp.
+Note that the underlying graph of G is an extremal example for the K¨uhn–Osthus theorem [20]
+in the case of C2k+1-factors – so Theorem 1.5 aligns with the corresponding behaviour exhibited in
+the graph setting. Exact versions of Theorem 1.5 are known in the case when C = T3 or C3; indeed,
+in these cases it is known that if G is a sufficiently large n-vertex digraph with δ0(G) ≥2n/3, then
+G contains a C-factor; see [5, 7, 28].4
+Rather than proving Theorem 1.5 directly, we will prove a significant generalisation that relates
+to a classical problem in the graph setting. The well-known El-Zahar conjecture [10] provides a
+minimum degree condition for covering a graph with vertex-disjoint cycles.
+Conjecture 1.6. [10] Suppose that G is an n-vertex graph and n1, . . . , nr ≥3 are integers such
+that Pr
+i=1 ni = n. If
+δ(G) ≥
+r
+X
+i=1
+⌈ni/2⌉,
+then G contains r vertex-disjoint cycles whose lengths are n1, . . . , nr.
+In 1998 the El-Zahar conjecture was proven by Abbasi [1] for sufficiently large graphs. Note that
+in the case when the number of odd nis is t ≥2, the minimum degree condition in Conjecture 1.6
+can be seen to be best possible by considering the complete 3-partite graph with vertex classes of
+sizes t −1, (n −t + 2)/2 and (n −t)/2.
+Our next result gives an El-Zahar-type result in the directed setting.
+Theorem 1.7. For any η > 0, there exists n0 = n0(η) ∈N such that the following holds. Let
+ℓ1, . . . , ℓt ≥3 be integers such that n := ℓ1 + · · · + ℓt ≥n0, and let D1, . . . , Dt be orientations of
+cycles of lengths ℓ1, . . . , ℓt, respectively. If G is an n-vertex digraph with
+δ0(G) ≥n + t
+2
++ ηn,
+then G contains vertex-disjoint copies of D1, . . . , Dt.
+3The case when H is an anti-directed cycle was already established in [9, Observation 1.1].
+4In fact, the condition that n is sufficiently large is not needed for C = T3.
+3
+===== page 4 =====
+Notice that Theorem 1.5 is a special case of Theorem 1.7. If each cycle Di has odd length, then the
+minimum semi-degree condition in Theorem 1.7 agrees with the degree condition in Conjecture 1.6
+up to the ηn term. Therefore by considering the digraph analogue of the extremal example for
+Conjecture 1.6, one sees that Theorem 1.7 is asymptotically best possible for odd cycles. It would
+be extremely interesting to establish a full digraph analogue of the El-Zahar conjecture that is
+sharp for all choices of the cycles Di.
+1.3. Ore-type results for transitive tournament factors. Given a graph G and x ∈V (G),
+we write dG(x) for the degree of x in G. Given a digraph G and x ∈V (G), we write d+
+G(x) and
+d−
+G(x) for the out-degree and in-degree of x in G, respectively.
+A result of Kierstead and Kostochka [16] on equitable colourings yields the following Ore-type
+version of Theorem 1.1.
+Theorem 1.8. [16] Let n ∈N be divisible by r ∈N. If G is an n-vertex graph so that
+dG(x) + dG(y) ≥2(1 −1/r)n −1
+for all non-adjacent x̸ = y ∈V (G), then G contains a Kr-factor.
+Note that Theorem 1.8 immediately implies Theorem 1.1 and the Ore-type condition cannot be
+lowered. The r = 3 case of Theorem 1.8 was established earlier by Enomoto [11] and Wang [30].
+Ore-type results have also been studied for digraphs.
+For example, a well-known result of
+Woodall [33] from 1972 states the following: if G is a digraph on n ≥3 vertices so that d+
+G(x) +
+d−
+G(y) ≥n for every x̸ = y ∈V (G) with xy̸ ∈E(G), then G contains a directed Hamilton cycle.
+The next result similarly provides an Ore-type condition for forcing a T3-factor in a digraph.
+Theorem 1.9. Let n ∈N be divisible by 3. Suppose that G is an n-vertex digraph so that for every
+x̸ = y ∈V (G) with xy /∈E(G) we have
+d+
+G(x) + d−
+G(y) ≥4n/3 −1.
+(1)
+Then G contains a T3-factor.
+Note that the Ore-type condition in Theorem 1.9 cannot be lowered. For example, consider the
+digraph G consisting of vertex classes V1, V2 together with a vertex w such that: |V1| = 2n/3−1 and
+|V2| = n/3; there are all possible (double) edges (i) in V1, (ii) between V1 and V2 and (iii) between
+w and V2. Then for any x̸ = y ∈V (G) such that xy /∈E(G) we have d+
+G(x) + d−
+G(y) ≥4n/3 −2.
+However, G does not contain a T3-factor since w does not lie in a copy of T3.
+Our next result asymptotically generalises Theorem 1.9 to Tr-factors for all r ≥2.
+Theorem 1.10. Let r ≥2 be an integer and let η > 0. There exists n0 = n0(r, η) ∈N such that
+the following holds for all n ≥n0 divisible by r. Suppose that G is an n-vertex digraph so that for
+any x̸ = y ∈V (G) such that xy /∈E(G) we have that
+d+
+G(x) + d−
+G(y) ≥2(1 −1/r + η)n.
+(2)
+Then G contains a Tr-factor.
+Note that one cannot replace the ηn term in Theorem 1.10 with a −2. Indeed, consider the
+complete r-partite digraph G with r −2 vertex classes of size n/r, one vertex class of size n/r −1
+and one vertex class of size n/r + 1. Then G does not contain a Tr-factor and d+
+G(x) + d−
+G(y) ≥
+2(1 −1/r)n −2 for all x, y ∈V (G).
+4
+===== page 5 =====
+Notation. Given a digraph G and x ∈V (G), we write N+
+G (x) and N−
+G (x) for the out-neighbourhood
+and in-neighbourhood of x in G, respectively. For disjoint sets A, B ⊆V (G), we write eG(A, B)
+for the number of edges in G with startpoint in A and endpoint in B. Given a set X ⊆V (G),
+we write G[X] for the subdigraph of G induced by X and let G \ X := G[V (G) \ X].
+Given
+x1, . . . , xt ∈V (G), we set G[x1, . . . , xt] := G[{x1, . . . , xt}]. Given a set X ⊆V (G) and v ∈V (G),
+we define d+
+G(v, X) := |N+
+G (v) ∩X| and d−
+G(v, X) := |N−
+G (v) ∩X|.
+If G is a digraph with loops and z ∈V (G) we take the convention that d+
+G(z) (resp. d−
+G(z)) is
+the number of out-neighbours (resp. in-neighbours) of z in G excluding z itself.
+Let H be a collection of digraphs and G be a digraph. We say that G contains an H-factor if G
+contains a collection of vertex-disjoint copies of elements from H that together cover all the vertices
+of G.
+The constants in the hierarchies used to state our results are chosen from right to left. For
+example, if we claim that a result holds whenever 0 < a ≪b ≪c ≤1, then there are non-
+decreasing functions f : (0, 1] →(0, 1] and g : (0, 1] →(0, 1] such that the result holds for all
+0 < a, b, c ≤1 with b ≤f(c) and a ≤g(b). Note that a ≪b implies that we may assume in the
+proof that, e.g., a < b or a < b2.
+Organisation of the paper. The paper is organised as follows. In Section 2 we introduce some
+useful results, including the diregularity lemma [3] and an absorbing result of Lo and Mark-
+str¨om [22]. We then prove Theorem 1.2 in Section 3. We prove Theorem 1.7 in Section 4. In
+Section 5 we prove Theorem 1.9 before proving Theorem 1.10 in Section 6. Finally, we raise some
+open problems in Section 7.
+2. Useful results
+2.1. The diregularity lemma. Let G be a digraph and A, B ⊆V (G) be disjoint. The density
+of (A, B) is defined by dG(A, B) :=
+eG(A,B)
+|A||B| ; so dG(A, B) is not necessarily equal to dG(B, A).
+Given ε > 0 we say that (A, B) is ε-regular (in G) if for all subsets A′ ⊆A and B′ ⊆B with |A′| >
+ε|A| and |B′| > ε|B| we have
+|dG(A, B) −dG(A′, B′)| < ε .
+We will make use of the following well-known property.
+Proposition 2.1. Suppose that 0 < ε < ξ ≤1/2. Let (A, B) be ε-regular with density d. If A′ ⊆
+A and B′ ⊆B with |A′| ≥ξ|A| and |B′| ≥ξ|B| then (A′, B′) is ε/ξ-regular with density at
+least d −ε.
+□
+We now state the degree form of the diregularity lemma.
+Lemma 2.2 (Diregularity lemma [3]). Given any ε ∈(0, 1) and ℓ0 ∈N, there exist L = L(ε, ℓ0) ∈N
+and n0 = n0(ε, ℓ0) ∈N such that the following holds for all n ≥n0. Let G be an n-vertex digraph
+and let d ∈[0, 1].
+Then, there is a partition {V0, V1, . . . , Vℓ} of V (G) with ℓ0 < ℓ< L and a
+spanning subdigraph G′ of G such that
+(a) |V0| ≤εn;
+(b) |Vi| = |V1| for every i ∈[ℓ];
+(c) for every v ∈V (G), d+
+G′(v) > d+
+G(v) −(d + ε)n and d−
+G′(v) > d−
+G(v) −(d + ε)n;
+(d) e(G′[Vi]) = 0 for every i ∈[ℓ];
+(e) for every distinct i, j ∈[ℓ], the pair (Vi, Vj) is ε-regular in G′ with density either 0 or at
+least d.
+5
+===== page 6 =====
+We call V1, . . . , Vℓclusters and V0 the exceptional set, and refer to G′ as the pure digraph. The
+reduced digraph R of G with parameters ε, d and ℓ0 is the digraph defined by
+V (R) := {V1, . . . , Vt}
+and
+E(R) := {ViVj : dG′(Vi, Vj) ≥d}.
+The special reduced digraph R∗of G with parameters ε, d and ℓ0 is the digraph obtained from the
+reduced digraph R of G by adding a loop at every Vi ∈V (R) such that G[Vi] is a complete digraph.
+The notion of the special reduced digraph will be crucial for our proof of Theorem 1.10.
+The following well-known result states that the reduced digraph of G essentially ‘inherits’ any
+lower bound on the minimum degree of G.
+Proposition 2.3. Let 0 < ε ≤d/2 and let G be an n-vertex digraph such that δ(G) ≥αn for
+some α > 0. Suppose we have applied Lemma 2.2 to G to obtain the reduced digraph R of G with
+parameters ε, d and ℓ0. Then δ(R) ≥(α −4d)|R| .
+□
+Given a digraph R and t ∈N, we let R(t) denote the t-blow-up of R. More precisely, V (R(t)) :=
+{vj : v ∈V (R) and j ∈[t]} and E(R(t)) := {vawb : vw ∈E(R) and a, b ∈[t]}.
+The following result is a special case of the counting lemma (often called the key lemma) from [19].
+Lemma 2.4. [19] Suppose that 0 < ε < d, that m, t ∈N and that R = v1 . . . vk is a directed path.
+Construct a digraph G by replacing every vertex vi ∈V (R) by a set Vi of m vertices, and replacing
+each edge vivi+1 of R with an ε-regular pair (Vi, Vi+1) of density at least d. For each vi ∈V (R)
+let Ui denote the set of t vertices in R(t) corresponding to vi. Let H be a subdigraph of R(t) on
+h vertices and maximum degree ∆∈N. Set δ := d −ε and ε0 := δ∆/(2 + ∆). If ε ≤ε0 and
+t −1 ≤ε0m then there are at least (ε0m)h copies of H in G so that if x ∈V (H) lies in Ui, then x
+is embedded into Vi in G.
+The following result will be applied in the proof of Theorem 1.10 to convert a large Tr-tiling in a
+special reduced digraph into a large Tr-tiling in the original digraph G. It is (for example) a special
+case of Corollary 2.3 in [4].
+Lemma 2.5. Let ε, d > 0 and m, r ∈N such that 0 < 1/m ≪ε ≪d ≪1/r. Let H be a digraph
+obtained from Tr by replacing every vertex of Tr with m vertices and replacing each edge of Tr with
+an ε2-regular pair of density at least d. Then H contains a Tr-tiling covering all but at most εmr
+vertices.
+2.2. The absorbing lemma. Let H be a digraph. Given a digraph G, a set S ⊆V (G) is called
+an H-absorbing set for Q ⊆V (G), if both G[S] and G[S ∪Q] contain H-factors.
+The proof of Theorem 1.2 makes use of the following absorbing lemma of Lo and Markstr¨om [22].
+Lemma 2.6. [22] Let h, t ∈N and let γ > 0. Suppose that H is an h-vertex digraph. Then there
+exists an n0 ∈N such that the following holds. Suppose that G is a digraph on n ≥n0 vertices
+so that, for any x, y ∈V (G), there are at least γnth−1 (th −1)-sets X ⊆V (G) such that both
+G[X ∪{x}] and G[X ∪{y}] contain H-factors. Then V (G) contains a set M so that
+• |M| ≤(γ/2)hn/4;
+• M is an H-absorbing set for any W ⊆V (G) \ M such that |W| ∈hN and |W| ≤
+(γ/2)2hhn/32.
+2.3. Probabilistic estimates. We will need the following form of the well-known Chernoff-Hoeffding
+inequality.
+Lemma 2.7. Let X be a nonnegative random variable with binomial or hypergeometric distribution
+and expected value µ. Then, for t ≥0
+(3)
+P[X ≤µ −t] ≤e−t2/2µ.
+6
+===== page 7 =====
+3. Proof of Theorem 1.2
+Let P(t1, . . . , tk) denote the blow-up of the directed path v1 . . . vk where vi is replaced by a
+set of ti vertices for each i ∈[k]. If H is a digraph with a homomorphism into a directed path,
+then H is a spanning subdigraph of P(t1, . . . , tk) for some choice of k, t1, . . . , tk ∈N. Thus, to
+prove Theorem 1.2 it suffices to prove it in the case when H = P(t1, . . . , tk). We first prove an
+approximate version of Theorem 1.2 in this case.
+Theorem 3.1. Let k ≥2 and t1, . . . , tk ∈N. Set H := P(t1, . . . , tk). Given any η > 0, there exists
+n0 = n0(η, H) ∈N such that the following holds for all n ≥n0. If G is an n-vertex digraph with
+δ(G) ≥(1 + η)n,
+then G contains an H-tiling covering all but at most ηn vertices.
+Proof. Define constants ε, d > 0 and n0, ℓ0, L ∈N so that
+1
+n0
+≪1
+L ≪1
+ℓ0
+≪ε ≪d ≪η, 1
+|H|.
+(4)
+Let G be a digraph on n ≥n0 vertices as in the statement of the theorem. Apply Lemma 2.2 with
+parameters ε, d, ℓ0 to obtain the reduced digraph R of G with ℓ0 < |R| < L, and the pure digraph
+G′. Let m denote the size of the clusters of G and set ℓ:= |R|.
+Proposition 2.3 and (4) imply that δ(R) ≥(1+η/2)|R|. Therefore, Ghouila-Houri’s theorem [13]
+implies that R contains a directed Hamilton path.
+Initially, suppose R in fact contains a directed Hamilton cycle V1 . . . VℓV1; so the clusters of G
+are V1, . . . , Vℓ. Set Vℓ+1 := V1.
+Lemma 2.4 implies that G[V1 ∪· · · ∪Vk] contains a copy of H with precisely ti vertices in Vi
+for each i ∈[k]. Similarly, Lemma 2.4 implies that G[V2 ∪· · · ∪Vk+1] contains a copy of H with
+precisely ti vertices in Vi+1 for each i ∈[k]. Repeating this process (shifting the clusters we find
+the copy of H in each time), one can find a collection C1 of ℓvertex-disjoint copies of H in G that
+cover precisely the same number of vertices (i.e., |H|) in each of the clusters Vi (for i ∈[ℓ]).
+Remove the vertices of C1 from the clusters V1, . . . , Vℓ.
+Then Proposition 2.1 implies that
+(Vi, Vi+1) is still an ε/2-regular pair in G′ with density at least d −ε. We may now again re-
+peatedly apply Lemma 2.4 to find a collection C2 of ℓvertex-disjoint copies of H in G that cover
+precisely the same number of vertices in each of the clusters Vi (for i ∈[ℓ]).
+In fact, notice that we can repeat this process until we have covered all but at most ηm/3 vertices
+from each of the clusters Vi of G with vertex-disjoint copies of H. Indeed, given any i ∈[ℓ] and
+V ′
+i ⊆Vi and V ′
+i+1 ⊆Vi+1 such that |V ′
+i |, |V ′
+i+1| ≥ηm/3, Proposition 2.1 implies that (V ′
+i , V ′
+i+1) is a
+(3ε/η)-regular pair in G′ with density at least d −ε. Since 3ε/η ≤√ε, this allows one to still apply
+Lemma 2.4 where needed (where now √ε plays the role of ε and d −ε plays the role of d).
+In summary, this process ensures we can obtain an H-tiling H in G that does not cover at most
+ηm/3 vertices from each cluster Vi. As H also does not cover any vertex from V0, H is an H-tiling
+in G covering all but at most
+|V0| + ℓ· ηm
+3
+≤εn + ηn
+3
+(4)
+≤ηn
+2
+vertices of G, as desired.
+Now suppose V1 . . . Vℓis just a directed Hamilton path in R rather than a directed Hamilton
+cycle. Then we can follow precisely the same procedure as above, except that at each step where
+we require a copy H′ of H in G that uses both vertices from V1 and Vℓ, we cannot find such an H′.
+In the above procedure we only covered at most
+|V1| + · · · + |Vk−1| + |Vℓ−k+2| + · · · + |Vℓ| = (2k −2)m ≤(2k −2)n/ℓ
+(4)
+≤εn
+7
+===== page 8 =====
+vertices using such copies H′ of H. By ignoring such copies of H in the H-tiling H, this tells us
+that we can still find an H-tiling in G covering all but at most ηn/2 + εn ≤ηn vertices of G, as
+desired.
+□
+Remark 3.2. The reader may wonder why we did not prove Theorem 3.1 via a single application of
+the blow-up lemma [18]. Note though, in general one cannot apply the blow-up lemma to spanning
+structures of the reduced digraph (such as directed Hamilton cycles or paths). More formally, in an
+application of the blow-up lemma, one requires that the number of clusters T considered satisfies
+ε ≪1/T, but in our case T = ℓand 1/ℓ≪ε.
+Next we apply Lemma 2.6 to provide an absorbing lemma for Theorem 1.2.
+Lemma 3.3. Let k ≥2 and t1, . . . , tk ∈N. Set H := P(t1, . . . , tk) and h := |H|. Given any η > 0,
+there exist ξ = ξ(η, H) > 0 and n0 = n0(η, H) ∈N such that the following holds for all n ≥n0. If
+G is an n-vertex digraph with
+δ(G) ≥(1 + η)n,
+then V (G) contains a set M so that
+• |M| ≤ξn;
+• M is an H-absorbing set for any W ⊆V (G) \ M such that |W| ∈hN and |W| ≤ξ2hn/2.
+Proof. Define constants ε, d > 0 and n0, ℓ0, L ∈N so that
+1
+n0
+≪1
+L ≪1
+ℓ0
+≪ε ≪d ≪η, 1
+h.
+(5)
+Let G be a digraph on n ≥n0 vertices as in the statement of the lemma.
+Consider any x, y ∈V (G). As δ(G) ≥(1+η)n, |N+
+G (x)∩N+
+G (y)| ≥ηn or |N−
+G (x)∩N−
+G (y)| ≥ηn.
+We may assume that the former holds since the latter case follows analogously.
+Apply Lemma 2.2 with parameters ε, d, ℓ0 to obtain the reduced digraph R of G with ℓ0 < |R| <
+L, and the pure digraph G′. Let m denote the size of the clusters of G.
+Note that there exists some cluster V2 such that V ′
+2 := V2 ∩N+
+G (x)∩N+
+G (y) satisfies |V ′
+2| ≥ηm/2.
+Moreover, Proposition 2.3 and (5) imply that δ(R) ≥(1 + η/2)|R|. Thus, there is a directed path
+V1V2 . . . Vk in R on k vertices whose second vertex is V2.
+For each i ∈[k] \ {2}, define V ′
+i to be a subset of Vi of size precisely |V ′
+2|. Note that (Vi, Vi+1) is
+an ε-regular pair in G′ with density at least d for each i ∈[k −1]. As |V ′
+2| ≥ηm/2, Proposition 2.1
+and (5) therefore imply that (V ′
+i , V ′
+i+1) is a √ε-regular pair in G′ with density at least d/2 for each
+i ∈[k −1].
+Set ε0 := (d/2 −√ε)∆/(2 + ∆) where ∆is the maximum degree of H′ := P(t1 −1, t2, . . . , tk).
+By Lemma 2.4 there are at least (ε0ηm/2)h−1 copies of H′ in G[V ′
+1 ∪· · · ∪V ′
+k].
+Moreover, as
+V ′
+2 ⊆N+
+G (x) ∩N+
+G (y), each such copy of H′ together with x forms a copy Hx of H in G, and each
+such copy of H′ together with y forms a copy Hy of H in G.
+Note that
+(ε0ηm/2)h−1 (5)
+≥(ε0ηn/(4L))h−1.
+Set γ := (ε0η/(4L))h−1 and ξ := (γ/2)h/4. We have shown that given any x, y ∈V (G), there are
+at least γnh−1 sets X ⊆V (G) of size h −1 such that both G[X ∪{x}] and G[X ∪{y}] contain
+spanning copies of H. Lemma 2.6 now implies V (G) contains a set M so that
+• |M| ≤ξn;
+• M is an H-absorbing set for any W ⊆V (G) \ M such that |W| ∈hN and |W| ≤ξ2hn/2.
+□
+With Theorem 3.1 and Lemma 3.3 at hand, it is now straightforward to prove Theorem 1.2.
+8
+===== page 9 =====
+Proof of Theorem 1.2. Let H be as in the statement of the theorem and set h := |H|. Recall that
+it suffices to prove the case when H = P(t1, . . . , tk) for some k ≥2 and t1, . . . , tk ∈N. Define
+constants η1, ξ > 0 and n0 ∈N so that
+1
+n0
+≪η1 ≪ξ ≪η, 1
+h.
+(6)
+Let G be a digraph on n ≥n0 vertices as in the statement of the theorem. By Lemma 3.3, V (G)
+contains a set M so that
+• |M| ≤ξn;
+• M is an H-absorbing set for any W ⊆V (G) \ M such that |W| ∈hN and |W| ≤ξ2hn/2.
+Set G′ := G \ M. By (6), δ(G′) ≥(1 + η1)|G′|. Thus, G′ contains an H-tiling H1 covering all
+but at most η1|G′| ≤ξ2hn/2 of its vertices. Moreover, the choice of M ensures that there is an
+H-tiling H2 covering precisely those vertices in G that are not in H1. Thus, H1 ∪H2 is our desired
+H-factor in G.
+□
+4. Proof of the EL-Zahar-type result
+4.1. Auxiliary results for the proof of Theorem 1.7. In this subsection we provide a few
+results that are needed for the proof of Theorem 1.7. The first result provides a minimum semi-
+degree condition for forcing every orientation of a Hamilton cycle. Note that an asymptotic version
+of this result (see [14]) is also sufficient for our purposes.
+Theorem 4.1. [8] There exists n4.1 ∈N such that when n ≥n4.1, the following holds for every
+n-vertex digraph G. If δ0(G) > n/2, then G contains every orientation of a Hamilton cycle.
+The following lemma is the main tool in our proof of Theorem 1.7. The iterative approach is
+very similar to an argument in [12].
+Lemma 4.2. For every L ∈N and η, γ > 0, there exists n4.2 := n4.2(L, η, γ) ∈N such that for
+every integer n ≥n4.2 the following holds. Let ℓ1, . . . , ℓt ≥3 be integers of size at most L such that
+(7)
+ℓ1 + · · · + ℓt ≤(1 −γ)n
+and let D1, . . . , Dt be orientations of cycles of lengths ℓ1, . . . , ℓt, respectively. If G is an n-vertex
+digraph with
+δ0(G) ≥n + t
+2
++ ηn,
+then G contains vertex-disjoint copies of D1, . . . , Dt.
+Furthermore, if we let G′ be the digraph
+formed by deleting the vertices of these cycles from G, then we have
+δ0(G′) ≥
+1
+2 + η
+3
+
+|G′|.
+Proof. For every ℓ∈[L], let pℓbe the number of cycles in D1, . . . , Dt of length ℓ. Define σ := η/3
+and let β, γ > 0 and R ∈N be such that
+(8)
+0 < 1
+n ≪β ≪1
+R ≪γ, σ, 1
+L.
+Let G be an n-vertex digraph as in the statement of the lemma. Then (8) implies that P
+ℓ∈[L] Rℓ<
+σn, so we can greedily construct a collection of vertex-disjoint cycles in G consisting of R cycles
+of every length ℓ∈[L] for which pℓ> 0. So, for notational convenience, we can assume that pℓis
+divisible by R for every ℓ∈[L] and
+(9)
+δ0(G) ≥n + t
+2
++ 2σn.
+9
+===== page 10 =====
+For every ℓ∈[L], let qℓ:= pℓ/R and let q := (q1, . . . , qL). Define
+|q| :=
+L
+X
+i=1
+qi,
+and note that |q| = t/R. We call a collection of vertex-disjoint cycles in G a q-cycle tiling if it
+consists of exactly qℓcycles of length ℓfor every ℓ∈[L]. We will construct the desired cycles in R
+rounds. In each round r ∈[R], we will find a q-cycle tiling that is vertex-disjoint from the q-cycle
+tilings constructed in the r −1 previous rounds.
+We can assume that
+(10)
+|q| ≥βn,
+as otherwise Pt
+i=1 ℓi ≤Lt = LR|q|
+(8)
+< σn, and we can greedily find the desired vertex-disjoint
+cycles.
+Let m :=
+j
+n
+R+1
+k
+and note that
+(11)
+m ≥n −R
+R + 1 = n
+R −
+n
+R(R + 1) −
+R
+R + 1,
+so
+(12)
+m
+(7),(11)
+≥
+Pt
+i=1 ℓi
+R
++ γn
+R −
+n
+R(R + 1) −
+R
+R + 1
+(8)
+≥
+Pt
+i=1 ℓi
+R
+=
+X
+ℓ∈[L]
+ℓ· qℓ.
+Uniformly at random select a partition of V (G) into R + 1 parts W1, . . . , WR+1 so that
+|W1| = |W2| = · · · = |WR| = m
+and
+|WR+1| = n −Rm ≥m.
+For every r ∈[R + 1], we have
+|Wr| · t
+n
+≥mt
+n
+(11)
+≥
+t
+R −
+t
+R(R + 1) −
+tR
+n(R + 1) ≥|q| −
+n
+R(R + 1) −
+R
+R + 1
+(8)
+≥|q| −0.1σ|Wr|,
+so by the Chernoff and union bounds the following holds with high probability for every v ∈V (G):
+(13)
+d±
+G(v, Wr)
+(9)
+≥|Wr|
+n
+n + t
+2
++ 2σn
+
+−0.1σ|Wr| ≥|Wr| + |q|
+2
++ σ|Wr|.
+The proof of the lemma follows easily once the following claim is established.
+Claim 4.3. For r ∈[R + 1], let U ⊆V (G) \ Wr where |U| ≥m. Suppose that for every v ∈V (G)
+we have d±
+G(v, U) ≥(1/2 + σ)|U|. Then G[U ∪Wr] contains every orientation of a q-cycle tiling.
+Furthermore, if U′ is the set of vertices in U ∪Wr that are not covered by the q-cycle tiling, then
+for every v ∈V (G) we have d±
+G(v, U′) ≥(1/2 + σ) |U′|.
+Proof of the claim.
+Recall that |U| ≥m
+(12)
+≥P
+ℓ∈[L] ℓqℓ. Uniformly at random select a partition
+{U0, U1} of U such that |U1| = P
+ℓ∈[L](ℓ−1)qℓ. Note that
+|U1|, |U0| ≥|q|
+(10)
+≥βn,
+so the Chernoff and union bounds imply that, with high probability, for every v ∈V (G) and
+i ∈{0, 1},
+(14)
+d±
+G(v, Ui) >
+1
+2 + σ
+
+|Ui| −βσn
+(10)
+≥
+1
+2 + σ
+
+|Ui| −σ|q|.
+10
+===== page 11 =====
+Recall that |U1| = P
+ℓ∈[L](ℓ−1)qℓ≥2|q|.
+So (14) implies that δ0(G[U1]) ≥(1/2 + σ/2)|U1|.
+Theorem 4.1 then implies that G[U1] contains a vertex-disjoint collection of paths P such that for
+every ℓ∈[L] the collection P contains exactly qℓpaths on ℓ−1 vertices where the paths are of any
+desired orientation. Note that the paths in P completely cover the vertices in U1.
+For every P ∈P, and every ⋄, ◦∈{−, +}, when we let u, v be the endpoints of P we have
+|N⋄
+G(u, Wr) ∩N◦
+G(v, Wr)|
+(13)
+≥2
+|Wr| + |q|
+2
++ σ|Wr|
+
+−|Wr| = |q| + 2σ|Wr|.
+Therefore, because |P| = P
+ℓ∈[L] qℓ= |q|, we can greedily extend each of the |q| paths in P into
+vertex-disjoint cycles of the desired orientations using one additional vertex in Wr. Let C be the
+resulting q-cycle tiling and let U′ := (U ∪Wr) \ V (C).
+Recall that, by construction, we have
+|Wr ∩U′| = |Wr| −|q| and U ∩U′ = U0. Therefore, for every v ∈V (H) and ⋄∈{−, +}
+d⋄
+G(v, U′) = d⋄
+G(v, U0) + d⋄
+G(v, Wr ∩U′)
+(14)
+≥
+1
+2 + σ
+
+|U0| −σ|q| + d⋄
+G(v, Wr) −|q|
+(13)
+≥
+1
+2 + σ
+
+|U0| −σ|q| +
+|Wr| + |q|
+2
++ σ|Wr|
+
+−|q|
+= |U0|
+2
++ |Wr| −|q|
+2
++ σ|U0| −σ|q| + σ|Wr|
+=
+1
+2 + σ
+
+|U′|.
+■
+Recall that (13) implies that for every v ∈V (G) we have d±
+G(v, W1) ≥(1/2 + σ)|W1|. Therefore,
+we can apply Claim 4.3 with W1 playing the role of U and r = 2 to construct a q-tiling C1 in the
+digraph induced by W1 ∪W2. Let U′ ⊆W1 ∪W2 be the set of vertices not covered by this q-tiling.
+Note that
+|U′| ≥2m −|V (C1)| = 2m −
+X
+ℓ∈[L]
+ℓqℓ
+(12)
+≥m,
+and recall that Claim 4.3 implies that for every v ∈V (G), we have d±
+G(v, U′) ≥(1/2 + σ)|U′|.
+Therefore, we can apply Claim 4.3 again with U′ now playing the role of U and r = 3 to construct
+a second q-tiling C2 in U′ ∪W3 ⊆W1 ∪W2 ∪W3. We can proceed in this manner to construct R
+vertex-disjoint q-cycle tilings. These R vertex-disjoint q-cycle tilings form the desired vertex-disjoint
+copies of D1, . . . , Dt in G.
+□
+We will use the following straightforward application of the Chernoff bound.
+Lemma 4.4. For every σ > 0 there exists n4.4 := n4.4(σ) ∈N such that for every n ≥n4.4 the
+following holds for every n-vertex digraph G and every integer m such that σn ≤m ≤(1 −σ)n.
+There exists a partition {U1, U2} of V (G) such that |U1| = m and |U2| = n −m where, for j ∈[2],
+we have
+δ0(G[Uj]) ≥δ0(G)
+n
+|Uj| −|Uj|2/3.
+Proof. We select {U1, U2} uniformly at random from all partitions of V (G) with |U1| = m and
+|U2| = n −m.
+Then, for every v ∈V (G), j ∈{1, 2} and ⋄∈{−, +}, the random variable
+|N⋄
+G(v) ∩Uj| has hypergeometric distribution with expected value µ := (d⋄
+G(v)/n) · |Uj|. Since
+11
+===== page 12 =====
+µ ≤|Uj| and |Uj| ≥σn, by Lemma 2.7 we have
+P
+h|N⋄
+G(v) ∩Uj| < µ −|Uj|2/3ii (3)
+≤e−|Uj|4/3/2µ ≤e−|Uj|1/3/2 ≤e−(σn)1/3/2.
+Since 4n·e−(σn)1/3/2 < 1, the union bound implies that there exists an outcome where |N⋄
+G(v)∩Uj| ≥
+µ −|Uj|2/3 for each of the n · 2 · 2 such random variables.
+□
+The following argument is essentially identical to the proof of Proposition 5.1 in [2] except that
+we use Theorem 4.1 instead of Dirac’s theorem. We reproduce it here for completeness.
+Lemma 4.5. For every η > 0, there exists L := L4.5(η) ∈N such that the following holds.
+Let ℓ1, . . . , ℓt be a sequence of integers that are each at least L, let n := ℓ1 + · · · + ℓt, and let
+D1, . . . , Dt be orientations of cycles of lengths ℓ1, . . . , ℓt, respectively. If G is an n-vertex digraph
+with δ0(G) ≥(1/2 + η)n, then G contains vertex-disjoint copies of D1, . . . , Dt.
+Proof. Let σ := min{η/2, 1/3}. We assume that
+(15)
+1
+L ≪σ.
+In particular, we assume that L ≥n4.1 and L ≥n4.4(σ). Therefore, Lemma 4.4 implies that for
+every U ⊆V (G) with |U| ≥L and for every integer m such that σ|U| ≤m ≤(1 −σ)|U|, there
+exists a partition {U1, U2} of U such that |U1| = m, |U2| = |U| −m, and for j ∈[2]
+(16)
+δ0(G[Uj]) ≥δ0(G[U])
+|U|
+|Uj| −|Uj|2/3 =
+δ0(G[U])
+|U|
+−
+1
+|Uj|1/3
+
+|Uj|.
+The lemma follows from the following claim (with I := [t], U := V (G), and k := 0).
+Claim 4.6. Let I ⊆[t] be non-empty and let U ⊆V (G) such that P
+i∈I ℓi = |U|. If there exists a
+non-negative integer k such that
+(17)
+δ0(G[U]) ≥
+ 
+1
+2 + 2σ −
+k−1
+X
+i=0
+(1 −σ)i
+|U|
+1/3!
+|U|,
+then there exists a collection {Ci}i∈I of vertex-disjoint cycles in G[U] where Ci is a copy of Di for
+each i ∈I.
+Proof of the claim.
+We will prove the claim by induction on |I|. Since I is nonempty we have
+|U| ≥L, so
+k−1
+X
+i=0
+(1 −σ)i
+|U|
+1/3
+≤
+1
+L1/3
+∞
+X
+i=0
+
+(1 −σ)1/3i
+=
+1
+L1/3
+
+1 −(1 −σ)1/3
+(15)
+≤σ,
+which implies
+(18)
+δ0(G[U])
+(17)
+≥(1/2 + σ)|U|.
+For convenience, we can assume I = {1, . . . , |I|} and ℓ1 ≥ℓ2 ≥· · · ≥ℓ|I|. If ℓ1 > (1 −σ)|U|, then
+ℓ2 + . . . + ℓ|I| = |U| −ℓ1 < σ|U|, and we can greedily construct a (empty when |I| = 1) collection
+of vertex-disjoint copies C2, . . . , C|I| of D2, . . . , D|I|, respectively. We can then use Theorem 4.1 to
+find a spanning copy C1 of D1 in G[U \ S|I|
+i=2 V (Ci)]. Note that this proves the base case (|I| = 1)
+of the induction. So assume ℓ|I| ≤ℓ|I|−1 ≤· · · ≤ℓ1 ≤(1 −σ)|U|. Then, because σ ≤1/3, there
+exists a partition {I1, I2} of I such that for j ∈[2] we have
+σ|U| ≤
+X
+i∈Ij
+ℓi ≤(1 −σ)|U|.
+12
+===== page 13 =====
+With (16) this implies that there exists a partition {U1, U2} of U such that for j ∈[2]
+(19)
+σ|U| ≤|Uj| =
+X
+i∈Ij
+ℓi ≤(1 −σ)|U|
+and
+δ0(G[Uj])
+(16),(17)
+≥
+ 
+1
+2 + 2σ −
+k−1
+X
+i=0
+(1 −σ)i
+|U|
+1/3
+−
+1
+|Uj|1/3
+!
+|Uj|
+(19)
+≥
+
+1
+2 + 2σ −
+k−1
+X
+i=0
+ 
+(1 −σ)i
+|Uj|
+1−σ
+!1/3
+−
+1
+|Uj|1/3
+
+|Uj|
+=
+ 
+1
+2 + 2σ −
+k
+X
+i=0
+(1 −σ)i
+|Uj|
+1/3!
+|Uj|.
+The claim then follows by the induction hypothesis applied to both G[U1] and G[U2].
+■
+□
+4.2. An absorbing lemma for Theorem 1.7. The following absorbing lemma follows quickly
+from Lemma 2.6.
+Lemma 4.7. Let C be an orientation of a cycle on ℓ≥3 vertices. Given any η > 0, there exists
+ξ4.7 := ξ4.7(η, ℓ) > 0 such that, for every 0 < ξ ≤ξ4.7, there exists n4.7 = n4.7(ξ, η, ℓ) ∈N such that
+the following holds for all n ≥n4.7 and every n-vertex digraph G. If either ℓ= 3 and
+δ0(G) ≥
+2
+3 + η
+
+n,
+or ℓ̸ = 3 and
+δ0(G) ≥
+1
+2 + η
+
+n,
+then V (G) contains a set M so that
+• |M| ≤ξn;
+• M is a C-absorbing set for any W ⊆V (G) \ M such that |W| ∈ℓN and |W| ≤ℓ· ξ2n/2.
+Proof. Define γ, ξ > 0 so that γ ≪η, 1/ℓand ξ := (γ/2)ℓ/4. Let n ∈N be sufficiently large.
+Let x, y ∈V (G). Let X be the collection of (ℓ−1)-sets X ⊆V (G) such that both G[X ∪{x}]
+and G[X ∪{y}] contain a copy of C.
+We will show that
+ℓ! · |X| ≥(ηn)ℓ−1 ≥ℓ! · γnℓ−1.
+By Lemma 2.6 (with h := ℓand t := 1) this will prove the lemma because
+(γ/2)ℓn/4 = ξn
+and
+(γ/2)2ℓℓn/32 = ℓ· ξ2n/2.
+First suppose ℓ= 3; so δ0(G) ≥
+ 2
+3 + η
+
+n. For every ⋄∈{−, +}, we have |N⋄
+G(x) ∩N⋄
+G(y)| ≥
+(1/3 + 2η)n > ηn. Furthermore, for every z ∈N⋄
+G(x) ∩N⋄
+G(y) and ◦, • ∈{+, −}, we have |N◦
+G(x) ∩
+N◦
+G(y) ∩N•
+G(z)| > ηn. This implies that 2|X| ≥(ηn)2, which completes the proof in this case.
+Now assume ℓ≥4. Using the fact that δ0(G) ≥
+ 1
+2 + η
+
+n, we will show that we can construct
+at least (ηn)ℓ−1 paths v1, . . . , vℓ−1 in G so that {v1, . . . , vℓ−1} ∈X. This will then imply that
+ℓ! · |X| ≥(ηn)ℓ−1, which will complete the proof.
+For every ⋄∈{−, +}, we have |N⋄
+G(x) ∩N⋄
+G(y)| ≥2ηn, so we start the construction by picking
+v1 and then vℓ−1 distinct from v1 in at least (ηn)2 ways. We can iteratively select v2, . . . , vℓ−3
+in at least (ηn)ℓ−4 ways.
+(When ℓ= 4, this sequence of vertices is empty.)
+Finally, because
+13
+===== page 14 =====
+|N⋄
+G(vℓ−3)∩N◦
+G(vℓ−1)| ≥2ηn, for every ⋄, ◦∈{−, +}, we can complete the construction by selecting
+vℓ−2 in one of at least ηn ways. As this gives us (ηn)2 · (ηn)ℓ−4 · ηn = (ηn)ℓ−1 ways of constructing
+such a path, the proof is complete.
+□
+4.3. Proof of Theorem 1.7. Let L ∈N and γ, ξ > 0 be such that
+(20)
+0 < 1
+n ≪γ ≪ξ ≪1
+L ≪η.
+Let G be an n-vertex digraph as in the statement of the theorem.
+We will call a collection of vertex-disjoint cycles a cycle tiling and we will say two cycle tilings,
+C and C′, are isomorphic if there exist a bijection f : C →C′ such that C is isomorphic to f(C) for
+every C ∈C. Let C be a cycle tiling consisting of vertex-disjoint copies of D1, . . . , Dt. Let Csm be
+the collection of (small) cycles in C with length at most L and let Clg := C \ Csm be the remaining
+(large) cycles in C.
+Case 1:
+P
+C∈Clg |C| ≥γn. In this case, we have
+X
+C∈Csm
+|C| ≤n −
+X
+C∈Clg
+|C| ≤(1 −γ)n,
+and, by (20), we can assume n ≥N4.2(L, η, γ). Therefore, we can apply Lemma 4.2 to construct a
+cycle tiling isomorphic to Csm. By Lemma 4.2, if we let G′ be the digraph formed by removing the
+vertices of such a cycle tiling from G, we have δ0(G′) ≥(1/2 + η/3)|G′|. By (20) we can assume
+that L ≥L4.5(η/3), so Lemma 4.5 implies that there exist a cycle tiling in G′ that is isomorphic to
+Clg. Together, this ensures our desired copies of D1, . . . , Dt in G.
+Case 2:
+P
+C∈Clg |C| < γn.
+Let Ctri be the orientations of a triangle that appear in Csm.
+If
+|Ctri| ≥n/3 −ηn, then let C∗be the orientation of a triangle that occurs most frequently among
+the cycles in Ctri. Otherwise, let C∗be the orientation of a cycle that occurs most frequently among
+the cycles in Csm \ Ctri. Let ℓ∗be the length of C∗.
+Note that we clearly have δ0(G) ≥(1/2 + η)n and if C∗is an orientation of triangle, then we
+have
+δ0(G) ≥n + |Ctri|
+2
++ ηn ≥n + n/3 −ηn
+2
++ ηn =
+2
+3 + η/2
+
+n.
+Since ℓ∗≤L, (20) implies that we can assume ξ ≤ξ4.7(η/2, ℓ∗) and n ≥n4.7(ξ, η/2, ℓ∗), so, in all
+cases, Lemma 4.7 implies that there exists M ⊆V (G) such that
+(21)
+|M| ≤ξn
+and
+(22)
+M is a C∗-absorbing set for every W ⊆V (G) \ M with |W| ∈ℓ∗N and |W| ≤ℓ∗· ξ2n/2.
+If C∗is an orientation of a triangle, then C∗appears at least (1/3 −η)n/2 ≥ξn times in Ctri.
+Otherwise, C∗occurs at least
+P
+C∈Csm\Ctri |C|
+L2 · 2L
+=
+n −3|Ctri| −P
+C∈Clg |C|
+L2 · 2L
+> 3ηn −γn
+L2 · 2L
+(20)
+≥ξn
+times in Csm. Therefore, in all cases, we can form C′
+sm by removing exactly
+|M|
+ℓ∗+
+
+ξ2n/2
+ (20),(21)
+<
+ξn
+cycles that are isomorphic to C∗from Csm. (Recall that (22) implies that |M| is a divisible by ℓ∗.)
+14
+===== page 15 =====
+By (21) and as we are in Case 2, we can greedily find a collection of disjoint cycles in G\M that
+is isomorphic to Clg. Form G′ be removing the vertices of these cycles from G \ M. The definitions
+imply that
+(23)
+
+X
+C∈C′sm
+|C|
+
++ ℓ∗
+ξ2n/2
+
+=
+ X
+C∈Csm
+|C|
+!
+−|M| = |G′|.
+In particular,
+(1 −γ)|G′|
+(20)
+≥|G′| −ℓ∗
+ξ2n/2
+ (23)
+=
+X
+C∈C′sm
+|C|.
+As we are in Case 2, we also have
+(24)
+δ0(G′) ≥n + t
+2
++ ηn −|M| −
+X
+C∈Clg
+|C|
+(20),(21)
+≥
+n + t
+2
++ η
+4n.
+By (20) we can assume |G′| ≥n4.2(L, η/4, γ), so Lemma 4.2 implies that there exists a collection
+of disjoint cycles in G′ that is isomorphic to C′
+sm. Let W be the set of vertices in G′ that are not
+covered by this collection. Then,
+|W| = |G′| −
+X
+C∈C′sm
+|C|
+(23)
+= ℓ∗
+ξ2n/2
+
+.
+Therefore, (22) implies that there is a C∗-factor in G[M ∪W]. That is, we have found a collection
+of exactly (|M| + |W|)/ℓ∗= |M|/ℓ∗+
+
+ξ2n/2
+
+additional vertex-disjoint cycles isomorphic to C∗.
+The union of this with the collection of previously constructed cycles is isomorphic to C.
+□
+5. Proof of Theorem 1.9
+The proof adapts that of Theorem 4.1 from [28]. Let G be as in the statement of the theorem.
+Let G′ denote the graph on V (G) where xy ∈E(G′) precisely when xy ∈E(G) or yx ∈E(G). So
+dG′(x)+dG′(y) ≥4n/3−1 for all non-adjacent x̸ = y ∈V (G′) by (1). Theorem 1.8 therefore implies
+that G′ contains a K3-factor and so G contains a {T3, C3}-factor. Let M denote the {T3, C3}-factor
+in G that contains the most copies of T3.
+Suppose for a contradiction that M is not a T3-factor. Then there is a copy C of C3 in M. Let
+V (C) = {x, y, z} where xy, yz, zx ∈E(C).
+Note that yx, zy, xz /∈E(G) since otherwise there is a copy of T3 in G on {x, y, z}, a contradiction
+to the choice of M. By (1) this implies that d+
+G(y)+d−
+G(x), d+
+G(z)+d−
+G(y), d+
+G(x)+d−
+G(z) ≥4n/3−1.
+This implies that d+
+G(x) + d+
+G(y) + d+
+G(z) ≥2n −1 or d−
+G(x) + d−
+G(y) + d−
+G(z) ≥2n −1; without loss
+of generality, assume the former holds.
+As yx, zy, xz /∈E(G), G[x, y, z] contains precisely three edges. In particular, there are at least
+d+
+G(x) + d+
+G(y) + d+
+G(z) −3 ≥2n −4 > 6(|M| −1) edges in G with startpoint in V (C) and endpoint
+in V (G) \ V (C). This implies that there is an element T ∈M \ {C} that receives at least 7 edges
+from V (C) in G.
+Hence, there is a vertex, say x, in V (C) that sends out 3 edges to T. Furthermore, y and z have a
+common outneighbour in G that lies in V (T). Together, this implies that G[V (C)∪V (T)] contains
+two vertex-disjoint copies of T3. This yields a {T3, C3}-factor in G containing more copies of T3
+than M, a contradiction. Thus, the assumption that M is not a T3-factor is false, as desired.
+□
+Remark 5.1. Notice that we can replace (1) in Theorem 1.9 with any of the following conditions:
+(i) d+
+G(x) + d+
+G(y) ≥4n/3 −1; (ii) d−
+G(x) + d−
+G(y) ≥4n/3 −1; (iii) d−
+G(x) + d+
+G(y) ≥4n/3 −1.
+Indeed, in each case the proof proceeds analogously.
+15
+===== page 16 =====
+6. Proof of Theorem 1.10
+6.1. Finding an almost spanning Tr-tiling. Given a digraph G and z ∈V (G), the dominant
+degree d∗
+G(z) of z is defined as d∗
+G(z) := max{d+
+G(z), d−
+G(z)}. Given a set X ⊆V (G), we define
+d∗
+G(z, X) := max{|N+
+G (z) ∩X|, |N−
+G (z) ∩X|}.
+The following theorem will ensure a digraph G as in Theorem 1.10 contains a Tr-tiling covering
+most of the vertices of G.
+Theorem 6.1. Let r ≥2 be an integer and let γ > 0. There exists n0 = n0(r, γ) ∈N such that the
+following holds for all n ≥n0. Suppose that G is an n-vertex digraph so that for any x̸ = y ∈V (G)
+at least one of the following conditions holds:
+(i) xy, yx ∈E(G);
+(ii) d∗
+G(z) ≥(1 −1/r + γ)n for some z ∈{x, y}.
+Then G contains a Tr-tiling covering all but at most γn vertices of V (G).
+Notice that a digraph G as in Theorem 1.10 satisfies the hypothesis of Theorem 6.1 with η
+playing the role of γ. In fact, the hypothesis of Theorem 6.1 is significantly more relaxed than
+that of Theorem 1.10. On the other hand, one cannot strengthen the conclusion of Theorem 6.1 to
+ensure a Tr-factor. For example, consider the disjoint union G of two complete digraphs A, B, so
+that |A| and |B| are not divisible by r. Then G does not contain a Tr-factor even though one can
+choose the sizes of A and B so that (i) and (ii) from Theorem 6.1 hold.
+We will need the following simple facts.
+Fact 6.2. Let n, r ∈N such that n ≥r ≥2. Let G be an n-vertex digraph so that for each z ∈V (G)
+d∗
+G(z) > (1 −1/(r −1))n.
+Then G contains a copy of Tr.
+□
+Fact 6.3. Let n, r ∈N such that n ≥r2 and r ≥2. Let G be an n-vertex digraph so that for any
+x̸ = y ∈V (G) such that xy /∈E(G) we have that
+d+
+G(x) + d−
+G(y) > 2(1 −1/r)n.
+(25)
+Then for every z ∈V (G), z lies in a copy of Tr in G.
+Proof. Given any z ∈V (G) notice that d+
+G(z) > (1−2/r)n. If N+
+G (z) induces a complete subdigraph
+of G then we obtain our desired copy of Tr. Otherwise, there is some z1 ∈N+
+G (z) with d∗
+G(z1) >
+(1 −1/r)n; without loss of generality assume that d+
+G(z1) = d∗
+G(z1). If r = 2 then {z, z1} induces
+our desired copy of Tr in G. If r > 2 then |N+
+G (z) ∩N+
+G (z1)| > (1 −3/r)n ≥0. If N+
+G (z) ∩N+
+G (z1)
+induces a complete subdigraph of G then we obtain our desired copy of Tr. Otherwise, there is
+some z2 ∈N+
+G (z) ∩N+
+G (z1) with d∗
+G(z2) > (1 −1/r)n. By repeating this process we obtain our
+desired copy of Tr containing z.
+□
+Remark 6.4. Notice that we can replace (25) in Fact 6.3 with any of the following conditions: (i)
+d+
+G(x) + d+
+G(y) > 2(1 −1/r)n; (ii) d−
+G(x) + d−
+G(y) > 2(1 −1/r)n; (iii) d−
+G(x) + d+
+G(y) > 2(1 −1/r)n.
+Fact 6.5. Suppose that r, t ∈N such that r divides t. Then both Tr(t) and Tr+1(t) contain Tr-
+factors.
+□
+To prove Theorem 6.1 we will build up the Tr-tiling using a variant of an approach that was first
+used in [17]. The next lemma is a key tool used for this; its proof is similar in flavour to that of
+Lemma 6.4 from [29].
+Lemma 6.6. Let r ≥2 be an integer and let γ > 0. There exists n0 = n0(r, γ) ∈N such that the
+following holds for all n ≥n0. Suppose that G is an n-vertex digraph possibly with loops and such
+that for any x̸ = y ∈V (G) at least one of the following conditions holds:
+16
+===== page 17 =====
+(i) xy, yx ∈E(G);
+(ii) d∗
+G(z) ≥(1 −1/r + γ)n for some z ∈{x, y}.
+Further, suppose the largest Tr-tiling in G covers n′ ≤(1 −γ)n vertices of V (G). Then G contains
+a {Tr, Tr+1}-tiling that covers at least n′ + γ2n/3 vertices of V (G).
+Proof. We first show that n′ ≥γn/3. Let K be the largest complete digraph in G. By conditions
+(i) and (ii), every set X ⊆V (G) of size at least |K| + 1 contains a vertex z ∈X so that d∗
+G(z) ≥
+(1−1/r+γ)n. If |K| ≥γn/2 then certainly G contains a Tr-tiling covering at least |K|−r+1 ≥γn/3
+vertices. Otherwise, there is a set Y ⊆V (G) where |Y | ≤|K| < γn/2 so that d∗
+G(z) ≥(1−1/r+γ)n
+for every z ∈V (G) \ Y ; in particular, d∗
+G\Y (z) ≥(1 −1/r + γ/2)n for every z ∈V (G) \ Y . In this
+case we can repeatedly apply Fact 6.2 to obtain a Tr-tiling in G \ Y ⊆G covering at least γn/2
+vertices. In either case, this shows that n′ ≥γn/3.
+Let M be the largest Tr-tiling in G and suppose that n′ ≤(1 −γ)n. Note that G1 := G \ V (M)
+does not contain a copy of Tr by the maximality of M. Thus, (i) and (ii) imply that all but at
+most r −1 vertices z ∈V (G1) satisfy d∗
+G(z) ≥(1 −1/r + γ)n.
+We claim that there are at least γ2n vertices z ∈V (G1) that satisfy d∗
+G1(z) < (1 −1/r + γ)|G1|.
+Suppose for a contradiction that this is not the case.
+Then by deleting at most γ2n ≤γ|G1|
+vertices from G1 we obtain an induced subdigraph G2 of G1 so that d∗
+G2(z) > (1 −1/r)|G2| for
+every z ∈V (G2); so Fact 6.2 implies that G2 ⊆G1 contains a copy of Tr, a contradiction.
+The last two paragraphs imply that there are at least γ2n −(r −1) ≥γ2n/3 vertices z ∈V (G1)
+such that d∗
+G(z, V (M)) ≥(1−1/r +γ)n−(1−1/r +γ)|G1| = (1−1/r +γ)|V (M)|. This condition
+implies that for each such z, there are at least γ|V (M)| = γn′ ≥γ2n/3 copies T of Tr in M such
+that (a) z sends out all possible edges to T or (b) z receives all possible edges from T; in particular,
+z forms a copy of Tr+1 with each such T.
+One can now greedily assign at least γ2n/3 such vertices z to distinct copies of Tr in M to obtain
+a {Tr, Tr+1}-tiling that covers at least n′ + γ2n/3 vertices, as desired.
+□
+We will now combine Lemma 6.6 with the diregularity lemma to prove Theorem 6.1. The main
+novelty in our proof is that we need to consider the special reduced digraph R∗of G, rather than
+the reduced digraph R. For this, we will need to extend the notion of a t-blow-up of a digraph
+to digraphs with loops. Indeed, given a digraph R∗with loops, the digraph (with loops) R∗(t)
+is defined as follows: V (R∗(t)) := {vj : v ∈V (R∗) and j ∈[t]} and E(R∗(t)) := {vawb : vw ∈
+E(R∗) and a, b ∈[t]}. Thus, if there is a loop at v ∈V (R∗), then for every a, b ∈[t], R∗(t) contains
+the edge vavb and in particular, there is a loop at va in R∗(t).
+Proof of Theorem 6.1. Define additional constants ε, d and n0, ℓ0 ∈N so that
+0 < 1
+n0
+≪1
+ℓ0
+≪ε ≪d ≪γ, 1
+r.
+(26)
+Note that it suffices to prove the theorem under the assumption that γ < 1/4. Set s := ⌈12/γ2⌉.
+Apply Lemma 2.2 with parameters ε, d and ℓ0 to G to obtain clusters V1, . . . , Vk, an exceptional
+set V0 and a pure digraph G′. Set m := |V1| = · · · = |Vk|. Let R and R∗respectively denote the
+reduced digraph and special reduced digraph of G with parameters ε, d and ℓ0.
+Note that we may assume that for any distinct i, j ∈[k], if (Vi, Vj) is of density 1 in G then it is
+of density 1 in G′.
+For any distinct i, j ∈[k], suppose that ViVj /∈E(R) or VjVi /∈E(R). Then by the remark
+in the last paragraph, there exist some x ∈Vi and y ∈Vj such that xy /∈E(G) or yx /∈E(G).
+Thus, for some z ∈{x, y}, d∗
+G(z) ≥(1 −1/r + γ)n by (ii) and so d∗
+G′(z) ≥(1 −1/r + 3γ/4)n by
+(26) and Lemma 2.2(c). Without loss of generality, assume that z = x. Note that d∗
+G′(x, V1 ∪
+17
+===== page 18 =====
+· · · ∪Vk) ≥(1 −1/r + γ/2)n by Lemma 2.2(a). This together with Lemma 2.2(e) implies that
+d∗
+R(Vi) ≥(1 −1/r + γ/2)n/m ≥(1 −1/r + γ/2)k.
+In summary, for any distinct i, j ∈[k] at least one of the following conditions holds:
+(i′) ViVj, VjVi ∈E(R);
+(ii′) d∗
+R(Vi) ≥(1 −1/r + γ/2)k or d∗
+R(Vj) ≥(1 −1/r + γ/2)k.
+Furthermore, note that if there is no loop at some Vi ∈V (R∗) in R∗, then there exists a z ∈Vi
+so that d∗
+G(z) ≥(1 −1/r + γ)n. Arguing as before, we conclude that
+(iii′) d∗
+R∗(Vi) ≥(1 −1/r + γ/2)k for every Vi ∈V (R∗) that does not have a loop in R∗.
+Let t ∈N. Crucially, (i′)–(iii′) ensure that for any distinct X, Y ∈V (R∗(t)),
+(i′′) XY, Y X ∈E(R∗(t)), or
+(ii′′) d∗
+R∗(t)(Z) ≥(1 −1/r + γ/2)kt = (1 −1/r + γ/2)|R∗(t)| for some Z ∈{X, Y }.
+Claim 6.7. R∗
+s := R∗(rs) contains a Tr-tiling covering at least (1−γ/2)krs = (1−γ/2)|R∗
+s| vertices.
+Proof of the claim.
+If R∗contains a Tr-tiling covering at least (1 −γ/2)k vertices then Fact 6.5
+implies that Claim 6.7 holds.
+Thus, suppose that the largest Tr-tiling in R∗covers precisely
+d ≤(1 −γ/2)k vertices. Then by (i′) and (ii′) we may apply Lemma 6.6 to R∗to conclude that
+R∗contains a {Tr, Tr+1}-tiling that covers at least d + γ2k/12 vertices. Thus, by Fact 6.5, R∗(r)
+contains a Tr-tiling covering at least (d + γ2k/12)r vertices. (So at least a γ2/12-proportion of the
+vertices in R∗(r) are covered.)
+If R∗(r) contains a Tr-tiling covering at least (1 −γ/2)kr vertices then again Fact 6.5 implies
+that the claim holds. So suppose that the largest Tr-tiling in R∗(r) covers precisely d′ ≤(1−γ/2)kr
+vertices. Recall that d′ ≥(d + γ2k/12)r. Then by (i′′) and (ii′′) we may apply Lemma 6.6 to R∗(r)
+to conclude that R∗(r) contains a {Tr, Tr+1}-tiling that covers at least d′ + γ2kr/12 ≥(d + γ2k/6)r
+vertices. Thus, by Fact 6.5, R∗(r2) contains a Tr-tiling covering at least (d+γ2k/6)r2 vertices. (So
+at least a γ2/6-proportion of the vertices in R∗(r2) are covered.) Repeating this argument at most
+s times we see that the claim holds.
+■
+We now use Claim 6.7 to prove the theorem.
+For each i ∈[k], partition Vi into classes
+V 0
+i , Vi,1, . . . , Vi,rs where m′ := |Vi,j| = ⌊m/rs⌋≥m/(2rs) for all j ∈[rs]. Since mk ≥(1 −ε)n by
+Lemma 2.2(a),
+m′|R∗
+s| =
+
+m/rs
+krs ≥mk −krs ≥(1 −2ε)n.
+(27)
+Proposition 2.1 implies that, for any distinct i1, i2 ∈[k], if (Vi1, Vi2)G′ is ε-regular with density
+at least d then (Vi1,j1, Vi2,j2)G′ is 2εrs-regular with density at least d −ε ≥d/2 for all j1, j2 ∈[rs].
+Moreover, for any i ∈[k] and any distinct j1, j2 ∈[rs], if there is a loop at Vi in V (R∗), then there
+are all possible edges between Vi,j1 and Vi,j2 in G (and so certainly (Vi,j1, Vi,j2)G is 2εrs-regular
+with density at least d/2).
+We can therefore label the vertex set of R∗
+s so that V (R∗
+s) = {Vi,j : i ∈[k], j ∈[rs]} where
+Vi1,j1Vi2,j2 ∈E(R∗
+s) implies that either (a) (Vi1,j1, Vi2,j2)G′ is 2εrs-regular with density at least d/2
+or (b) there are all possible edges between Vi1,j1 and Vi2,j2 in G.
+By Claim 6.7, R∗
+s has a Tr-tiling M that contains at least (1 −γ/2)|R∗
+s| vertices. Consider any
+copy T of Tr in M and let V (T) = {Vi1,j1, Vi2,j2, . . . , Vir,jr}. Set V := Vi1,j1 ∪Vi2,j2 ∪· · · ∪Vir,jr.
+Note that 0 < 1/m′ ≪2εrs ≪d/2 ≪γ, 1/r. Lemma 2.5 implies that G[V ] contains a Tr-tiling
+covering all but at most
+√
+2εrsm′r ≤γ2m′r vertices. By considering each copy of Tr in M we
+conclude that G contains a Tr-tiling covering at least
+(1 −γ2)m′r × (1 −γ/2)|R∗
+s|/r
+(27)
+≥(1 −γ2)(1 −γ/2)(1 −2ε)n
+(26)
+≥(1 −γ)n
+vertices, as desired.
+□
+18
+===== page 19 =====
+6.2. Proof of Theorem 1.10. We now have all the tools required to prove Theorem 1.10.
+Proof of Theorem 1.10. Define additional constants γ, γ1, γ2, η1 > 0 and n0 ∈N such that
+1
+n0
+≪γ2 ≪γ1 ≪γ ≪η1 ≪η, 1
+r.
+(28)
+Note that it suffices to prove the theorem under the additional assumption that η ≪1/r.
+Let G be a digraph on n ≥n0 vertices as in the statement of the theorem. For any x̸ = y ∈V (G),
+(2) implies that at least one of the following conditions holds:
+(i) xy, yx ∈E(G);
+(ii) d∗
+G(z) ≥(1 −1/r + η)n for some z ∈{x, y}.
+Partition V (G) into S, L where S consists precisely of those z ∈V (G) such that d∗
+G(z) < (1−1/r +
+η)n. Notice (i) and (ii) imply that G[S] is a complete digraph. In particular, |S| < (1−1/r+η)n+1
+and so certainly |L| ≥2η1n. Our argument now splits into two cases.
+Case 1: |S| ≥η1n. Our first aim is to apply Lemma 2.6 to obtain a Tr-absorbing set.
+Claim 6.8. Given any distinct x, y ∈V (G) so that either x, y ∈S or x, y ∈L, there are at least
+γnr−1 (r −1)-sets X ⊆V (G) such that G[X ∪{x}] and G[X ∪{y}] contain spanning copies of Tr.
+Proof of the claim.
+Given any distinct x, y ∈S, since G[S] is complete, every (r −1)-set X ⊆
+S \ {x, y} is such that G[X ∪{x}] and G[X ∪{y}] contain spanning copies of Tr. There are at least
+(η1n/2)r−1/(r −1)!
+(28)
+≥γnr−1 such choices for X.
+Next consider any distinct x, y ∈L. Then d∗
+G(x), d∗
+G(y) ≥(1 −1/r + η)n. Without loss of
+generality, suppose that d+
+G(x) = d∗
+G(x) and d−
+G(y) = d∗
+G(y); the other cases are analogous. Then
+|N+
+G (x) ∩N−
+G (y)| ≥(1 −2/r + 2η)n. If |N+
+G (x) ∩N−
+G (y) ∩S| ≥η1n, then as in the last paragraph
+we conclude that there are at least γnr−1 (r −1)-sets X ⊆S such that G[X ∪{x}] and G[X ∪{y}]
+contain spanning copies of Tr. So assume that |N+
+G (x)∩N−
+G (y)∩S| < η1n and so |L′| ≥(1−2/r+η)n
+where L′ := N+
+G (x) ∩N−
+G (y) ∩L. As d∗
+G(z) ≥(1 −1/r + η)n for all z ∈L′, it is now straightforward
+to greedily construct at least γnr−1 (r −1)-sets X ⊆L′ such that G[X] contains a spanning copy
+of Tr−1; in particular, for each such X, both G[X ∪{x}] and G[X ∪{y}] contain spanning copies
+of Tr.
+■
+Claim 6.9. Given any x ∈S, there are at least η1n vertices y ∈L such that the following holds:
+there are at least γnr−1 (r −1)-sets X ⊆V (G) such that G[X ∪{x}] and G[X ∪{y}] contain
+spanning copies of Tr.
+Proof of the claim.
+Notice that since x ∈S, xy /∈E(G) for at least η1n vertices y ∈L. Thus, by (2)
+we have that d+
+G(x)+d−
+G(y) ≥2(1−1/r+η)n. This implies that |N+
+G (x)∩N−
+G (y)| ≥(1−2/r+2η)n.
+If |N+
+G (x) ∩N−
+G (y) ∩S| ≥η1n, then arguing as in the proof of Claim 6.8 we conclude that there are
+at least γnr−1 (r−1)-sets X ⊆S such that G[X∪{x}] and G[X∪{y}] contain spanning copies of Tr.
+Otherwise, |N+
+G (x)∩N−
+G (y)∩S| < η1n and so |L′| ≥(1−2/r+η)n where L′ := N+
+G (x)∩N−
+G (y)∩L.
+Again arguing as in the proof of Claim 6.8, we conclude that there are at least γnr−1 (r −1)-sets
+X ⊆L′ such that G[X ∪{x}] and G[X ∪{y}] contain spanning copies of Tr.
+■
+The previous two claims allow us to prove the following.
+Claim 6.10. Given any distinct x, y ∈V (G), there are at least γ1n2r−1 (2r −1)-sets X1 ⊆V (G)
+such that G[X1 ∪{x}] and G[X1 ∪{y}] contain Tr-factors.
+Proof of the claim.
+Consider any x, y ∈V (G). First, suppose that either x, y ∈S or x, y ∈L.
+Claim 6.8 implies that there are at least γnr−1 (r −1)-sets X ⊆V (G) such that G[X ∪{x}] and
+G[X ∪{y}] contain spanning copies of Tr. Fix any such X. Select any r-set X′ ⊆S \ (X ∪{x, y});
+19
+===== page 20 =====
+there are at least (η1n/2)r/r! choices for X′. Set X1 := X ∪X′. As G[X′] is a complete digraph,
+G[X1 ∪{x}] and G[X1 ∪{y}] contain Tr-factors. In total, there are at least
+γnr−1 × (η1n/2)r
+r!
+×
+1
+(2r −1)!
+(28)
+≥γ1n2r−1
+choices for X1, as required.
+Finally, consider the case when x ∈S and y ∈L. By Claim 6.9 there are at least η1n−1 vertices
+z ∈L \ {y} so that the following holds: there are at least γnr−1 −nr−2 ≥γnr−1/2 (r −1)-sets
+X ⊆V (G) \ {y} such that G[X ∪{x}] and G[X ∪{z}] contain spanning copies of Tr. Fix any
+such choice of z and X. By Claim 6.8 there are at least γnr−1 −rnr−2 ≥γnr−1/2 (r −1)-sets
+X′ ⊆V (G) \ (X ∪{x}) such that G[X′ ∪{y}] and G[X′ ∪{z}] contain spanning copies of Tr. Set
+X1 := {z} ∪X ∪X′. By construction of X1, we have that G[X1 ∪{x}] and G[X1 ∪{y}] contain
+Tr-factors. In total, there are at least
+(η1n −1) × γnr−1
+2
+× γnr−1
+2
+×
+1
+(2r −1)!
+(28)
+≥γ1n2r−1
+choices for X1.
+■
+Claim 6.10 ensures that we can apply Lemma 2.6 with Tr, r, 2, γ1 playing the roles of H, h, t, γ.
+Thus, V (G) contains a set M so that
+• |M| ≤(γ1/2)rn/4;
+• M is a Tr-absorbing set for any W ⊆V (G)\M such that |W| ∈rN and |W| ≤(γ1/2)2rrn/32.
+Set G1 := G\M. Then (i) and (ii) imply that for any x̸ = y ∈V (G1) at least one of the following
+conditions holds:
+• xy, yx ∈E(G1);
+• d∗
+G1(z) ≥(1 −1/r + γ2)|G1| for some z ∈{x, y}.
+Theorem 6.1 therefore implies that G1 contains a Tr-tiling H1 covering all but at most γ2|G1|
+(28)
+≤
+(γ1/2)2rrn/32 vertices in G1. Moreover, the choice of M ensures that there is a Tr-tiling H2 covering
+precisely the vertices in G that are not in H1. Thus, H := H1 ∪H2 is our desired Tr-factor in G.
+Case 2: |S| < η1n. In this case, by repeatedly applying Fact 6.3 we greedily construct a Tr-tiling
+S in G of size at most η1n that covers all of S.
+Let G0 := G \ V (S). Note that as V (G0) ⊆L we have that d∗
+G0(z) ≥(1 −1/r + η/2)n for every
+z ∈V (G0). This condition allows us to conclude that, for every distinct x, y ∈V (G0), there are at
+least γ|G0|r−1 (r −1)-sets X ⊆V (G0) such that G0[X ∪{x}] and G0[X ∪{y}] contain spanning
+copies of Tr. We can now apply Lemma 2.6 and argue analogously to the last two paragraphs of
+Case 1 to conclude that G0 contains a Tr-factor H. Thus, S ∪H is our desired Tr-factor in G.
+□
+Remark 6.11. Notice that we can replace (2) in Theorem 1.10 with any of the following conditions:
+(i) d+
+G(x) + d+
+G(y) ≥2(1 −1/r + η)n; (ii) d−
+G(x) + d−
+G(y) ≥2(1 −1/r + η)n; (iii) d−
+G(x) + d+
+G(y) ≥
+2(1 −1/r + η)n. Indeed, in each case the proof proceeds analogously.
+7. Open problems
+In Theorem 1.5 we asymptotically determined the minimum semi-degree threshold for forcing a
+C-factor in a digraph for every orientation of an odd cycle C. The corresponding problem for even
+cycles seems more challenging; as a starting point, it would be interesting to resolve the following
+conjecture.
+20
+===== page 21 =====
+Conjecture 7.1. Given any η > 0, there exists n0 = n0(η) ∈N such that the following holds for
+all n ≥n0 divisible by 4. If G is an n-vertex digraph with
+δ0(G) ≥(1/2 + η)n,
+then G contains a C4-factor.
+The example given after the statement of Theorem 1.2 again shows that if Conjecture 7.1 is true,
+then the bound on δ0(G) is asymptotically best possible. A resolution of Conjecture 7.1 could also
+provide insight into the question for even cycle factors more generally.
+Question 7.2. Is the following statement true? Let C be an orientation of an even cycle. Given
+any η > 0, there exists n0 = n0(η, C) ∈N such that the following holds for all n ≥n0 divisible by
+|C|. If G is an n-vertex digraph with
+δ0(G) ≥(1/2 + η)n,
+then G contains a C-factor.
+Remark 7.3. Note that Lemma 4.7 implies that to resolve Conjecture 7.1 and Question 7.2, it
+suffices to resolve the ‘almost perfect’ C-tiling versions of them.
+Finally, in Theorem 1.10 we asymptotically determined the Ore-type threshold for forcing a Tr-
+factor. It would be interesting to prove a sharp version of this result as well as to establish other
+Ore-type conditions for forcing H-factors in digraphs.
+Acknowledgments
+The authors are grateful to Andrzej Czygrinow, Louis DeBiasio, Allan Lo and Reshma Ramadurai
+for useful discussions.
+Data availability statement. There are no additional data beyond that contained within the
+main manuscript.
+Open access statement. This research was funded in part by the EPSRC grant UKRI1117. For
+the purpose of open access, a CC BY public copyright licence is applied to any Author Accepted
+Manuscript arising from this submission.
+References
+[1] S. Abbasi, The solution of the El-Zahar problem, Ph.D. Thesis, Rutgers University, 1998.
+[2] N. Alon and E. Fischer, 2-factors in dense graphs, Discr. Math. 152 (1996), 13–23.
+[3] N. Alon and A. Shapira, Testing subgraphs in directed graphs, J. Comput. System Sci. 69 (2004), 353–382.
+[4] N. Alon and R. Yuster, Almost H-factors in dense graphs, Graphs Combin. 8 (1992), 95–102.
+[5] A. Czygrinow, L. DeBiasio, H.A. Kierstead and T. Molla, An extension of the Hajnal–Szemer´edi theorem to
+directed graphs, Combin. Probab. Comput. 24 (2015), 754–773.
+[6] A. Czygrinow, L. DeBiasio, T. Molla and A. Treglown, Tiling directed graphs with tournaments, Forum Math.
+Sigma 6 (2018), e2.
+[7] A. Czygrinow, H.A. Kierstead and T. Molla, On directed versions of the Corr´adi–Hajnal Corollary, Euro. J.
+Combin. 42 (2014), 1–14.
+[8] L. DeBiasio, D. K¨uhn, T. Molla, D. Osthus and A. Taylor, Arbitrary orientations of Hamilton cycles in digraphs,
+SIAM J. Discr. Math. 29 (2015), 1553–1584.
+[9] L. DeBiasio and T. Molla, Semi-degree threshold for anti-directed Hamiltonian cycles, Electron. J. Combin. 22
+(2015), P4.34.
+[10] M.H. El-Zahar, On circuits in graphs, Discr. Math. 50 (1984), 227–230.
+[11] H. Enomoto, On the existence of disjoint cycles in a graph, Combinatorica 18 (1998), 487–492.
+[12] B. Ergemlidze and T. Molla, Transversal Ck-factors in subgraphs of the balanced blow-up of Ck, Combin. Probab.
+Comput. 31 (2022), 1031–1047.
+[13] A. Ghouila-Houri, Une condition suffisante d’existence d’un circuit hamiltonien, C.R. Acad. Sci. Paris 251
+(1960), 495–497.
+21
+===== page 22 =====
+[14] R. H¨aggkvist and A. Thomason, Oriented Hamilton cycles in digraphs, J. Graph Theory 19 (1995), 471–479.
+[15] A. Hajnal and E. Szemer´edi, Proof of a conjecture of P. Erd˝os, Combinatorial Theory and its Applications vol.
+II 4 (1970), 601–623.
+[16] H.A. Kierstead and A.V. Kostochka, An Ore-type Theorem on Equitable Coloring, J. Combin. Theory Ser. B 98
+(2008), 226–234.
+[17] J. Koml´os, Tiling Tur´an theorems, Combinatorica 20 (2000), 203–218.
+[18] J. Koml´os, G.N. S´ark¨ozy and E. Szemer´edi, Blow-up lemma, Combinatorica 17 (1997), 109–123.
+[19] J. Koml´os and M. Simonovits, Szemer´edi’s Regularity Lemma and its applications in graph theory, Combina-
+torics: Paul Erd˝os is eighty vol. II (1996), 295–352.
+[20] D. K¨uhn and D. Osthus, The minimum degree threshold for perfect graph packings, Combinatorica 29 (2009),
+65–107.
+[21] A. Lo, From finding a spanning subgraph H to an H-factor, arXiv:2509.18832.
+[22] A. Lo and K. Markstr¨om, F-factors in hypergraphs via absorption, Graphs Combin. 31 (2015), 679–712.
+[23] A. Kathapurkar and R. Montgomery, Spanning trees in dense directed graphs, J. Combin. Theory Ser. B 156
+(2022), 223–249.
+[24] T. Molla, On tiling directed graphs with cycles and tournaments, PhD thesis, Arizona State University, 2013.
+[25] R. Mycroft and T. Naia, Trees and tree-like structures in dense digraphs, arXiv:2012.09201.
+[26] M. Stein, Oriented trees and paths in digraphs, Surveys in Combinatorics, London Mathematical Society Lecture
+Note Series, Cambridge University Press, 2024.
+[27] M. Stein and C. Z´arate-Guer´en, Antidirected subgraphs of oriented graphs, Combin. Probab. Comput. 33 (2024),
+446–466.
+[28] A. Treglown, On directed versions of the Hajnal–Szemer´edi theorem, Combin. Probab. Comput. 24 (2015),
+873–928.
+[29] A. Treglown, A degree sequence Hajnal–Szemer´edi theorem, J. Combin. Theory Ser. B 118 (2016), 13–43.
+[30] H. Wang, On the maximum number of disjoint cycles in a graph, Discr. Math. 205 (1999), 183–190.
+[31] H. Wang, Independent directed triangles in a directed graph, Graphs Combin. 16 (2000), 453–462.
+[32] H. Wang, Disjoint directed cycles in directed graphs, Discr. Math. 343 (2020), 111927.
+[33] D.R. Woodall, Sufficient conditions for circuits in graphs, Proc. London Math. Soc. 24 (1972), 739–755.
+[34] D. Zhang and H. Wang, Disjoint directed quadrilaterals in a directed graph, J. Graph Theory 50 (2005), 91–104.
+22

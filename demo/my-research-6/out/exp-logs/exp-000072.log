@@ -1,0 +1,15 @@
+# T-supp-n13-14-d4-and-high-k
+# 脚本 code/exp/exp-nt13-fast.py  sha256=19a6722dd3bd0d07
+# exit_code=4  runtime=1811.062s
+# claim: 设整数 n、k 满足 (n,k) ∈ {(13,8), (14,9), (14,11), (14,13)}；则每个含 n 个顶点、连通、无桥的 k-正则简单图 G 都存在边定向，使 G 的每个顶点都落在一个长度 3 的有向圈上。
+----- stdout -----
+PROGRESS: {"gen": "self10,3", "layer": 2, "kept": 1050, "t": 0.2}
+PROGRESS: {"gen": "self10,3", "layer": 4, "kept": 201008, "t": 22.9}
+PROGRESS: {"selfcheck": "10,3", "classes": null, "expected": 21}
+PROGRESS: {"gen": "self11,4", "layer": 2, "kept": 4461, "t": 653.6}
+PROGRESS: {"gen": "self11,4", "layer": 4, "kept": 5210137, "t": 1755.1}
+PROGRESS: {"selfcheck": "11,4", "classes": null, "expected": 266}
+PROGRESS: {"gen": "self12,4", "layer": 2, "kept": 9615, "t": 1763.0}
+PROGRESS: {"selfcheck": "12,4", "classes": null, "expected": 1547}
+REPRO_RESULT: {"result": "inconclusive", "bound": {"claim_cells": [[13, 8]], "extra_cells": [[14, 9]], "class_cap": 400000, "per_cell_cap_sec": {"13,8": 1200.0, "14,9": 600.0}}, "strategy": "fast layerwise d-regular class generation (bitmask + 1-WL int-color bucket key + exact bitmask colored-iso dedup) with known-count self-check first", "scaling": {"gen_sec": 1810.51}, "selfcheck": {"10,3": {"classes": null, "expected": 21, "why": "time_cap_at_layer_5_kept_707911"}, "11,4": {"classes": null, "expected": 266, "why": "time_cap_at_layer_4_kept_5210137"}, "12,4": {"classes": null, "expected": 1547, "why": "class_cap_at_layer_3_val_739571"}}, "why": "generator self-check failed => refuse to draw any cell conclusion"}
+----- stderr -----

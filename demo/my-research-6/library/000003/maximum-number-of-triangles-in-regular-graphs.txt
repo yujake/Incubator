@@ -1,0 +1,1576 @@
+===== page 1 =====
+The maximum number of triangles in regular graphs
+Ya-Hong Chena,
+Shi-Cai Gongb,
+Changhong Luc,
+Zhuojie Tuc,
+Long-Tu Yuanc
+aDepartment of Mathematics, Lishui University, Lishui, 323000, PR China.
+bSchool of Science, Zhejiang University of Science and Technology, Hangzhou, 310023, PR China.
+cSchool of Mathematical Sciences, Key Laboratory of MEA (Ministry of Education),
+Shanghai Key Laboratory of PMMP, and Nantong Institute for Applied Mathematics and Artificial Intelligence,
+East China Normal University, Shanghai, 200241, China.
+Abstract
+We determine the maximum number of triangles in n-vertex k-regular graphs and characterize all extremal
+graphs for all admissible orders when k is odd and for an explicit range of orders when k is even. For even k,
+we also give explicit lower and upper bounds for the remaining orders. As a consequence, we obtain a lower
+bound on the number of independent sets of size three in k-regular graphs and characterize all equality cases.
+Our exact results confirm the conjecture of Petingi and Rodr´ıguez and the triangle case of a conjecture of
+Cambie, de Joannis de Verclos and Kang for all odd k and the specified orders when k is even. Moreover, for
+every even k ≥18, we construct counterexamples to both conjectures and obtain a recursive characterization
+of all extremal graphs of order at least Ck, where C is an absolute constant.
+Keywords: Regular graphs, triangles, extremal counting, extremal graphs
+1
+Introduction
+Maximizing the number of copies of a fixed graph in a graph on n vertices with maximum degree at most k
+is a special case of the generalized Tur´an problems studied by Alon and Shikhelman [4]. Indeed, the degree
+constraint is equivalent to forbidding the star K1,k+1 as a subgraph. Clique counting under a maximum degree
+constraint has received particular attention. Denote by Kt the complete graph on t vertices. Gan, Loh and
+Sudakov [13] conjectured that, for each fixed t ≥3, disjoint unions of complete graphs maximize the number of
+copies of Kt under a maximum degree constraint, and reduced the conjecture to the triangle case. Cutler and
+Radcliffe [10] verified the conjecture for maximum degree at most 6, and Chase [8] settled the triangle case of
+the conjecture. Specifically, if n = q(k + 1) + r for integers q, r with q ≥0 and 0 ≤r < k + 1, then every graph
+on n vertices with maximum degree at most k has at most q
+k+1
+3
+
++
+r
+3
+
+triangles, and this bound is attained by
+q disjoint copies of Kk+1, together with Kr when r > 0. Note that this extremal graph is not k-regular when
+0 < r < k + 1. This leads to the corresponding extremal counting problem for k-regular graphs, in which every
+vertex has degree exactly k. Extremal counting problems for other types of subgraphs in regular graphs have
+also been studied [11, 15, 20, 24] and here we focus on the maximum number of triangles in regular graphs of
+prescribed order and degree.
+The additional requirement that the graph be k-regular can strictly reduce the maximum number of triangles.
+For example, for every positive even k, results of Cambie, de Joannis de Verclos and Kang [6] imply that
+requiring every vertex to have degree k reduces the maximum number of triangles on 2k + 1 vertices by exactly
+k2/4 compared with allowing maximum degree at most k. A special case of their [6] conjecture states that,
+when n = q(k + 1) + r with 0 < r < k + 1, every k-regular graph on n vertices with the maximum number of
+triangles has at least q −1 components isomorphic to Kk+1. In this paper, we call this special case the CDK
+Conjecture. The intuition behind this conjecture is also reflected in an earlier result of van der Hoorn, Lippner
+and Mossel [17], who showed that, for fixed k ≥3 and fixed 0 < c < 1, almost all labelled k-regular graphs on n
+vertices with at least cn
+k
+2
+
+/3 triangles have all but o(n) of their triangles in components isomorphic to Kk+1.
+In this paper, we determine the maximum number of triangles and characterize all extremal graphs for every
+odd k and for certain orders when k is even, as stated in Theorem 1.1. To state this result, we first introduce
+E-mail addresses:
+yhchen0611@163.com (Ya-Hong Chen); scgong@zafu.edu.cn (Shi-Cai Gong); chlu@math.ecnu.edu.cn
+(Changhong Lu); tu−zhuojie@163.com (Zhuojie Tu); ltyuan@math.ecnu.edu.cn (Long-Tu Yuan).
+1
+arXiv:2610.39461v1  [math.CO]  29 Oct 2026
+===== page 2 =====
+some notation. Let τ(G) be the number of copies of K3 in a graph G. For integers n > k ≥0 with nk even,
+define τk(n) as the maximum of τ(G) over all k-regular graphs G on n vertices. A k-regular graph G on n
+vertices is called extremal if τ(G) = τk(n). We write H for the complement of H and G ∪H for the disjoint
+union of G and H. In particular, mH denotes the disjoint union of m copies of H.
+In the following theorems and corollaries, we consider k-regular graphs on n vertices, where k ≥1, n ≥k + 1
+and nk is even. Write n = q(k + 1) + r, where q ≥1 and 0 ≤r < k + 1. Let
+f(n, k) = nk(k −1) −r(k + 1 −r)(k + 1 + r)
+6
+.
+Theorem 1.1. If k is odd, or r is odd, or 3r ≤2(k + 1), then τk(n) = f(n, k). Moreover, the extremal graphs
+are exactly the following.
+(i). For r = 0, the graph qKk+1.
+(ii). For r > 0, the graphs (q −1)Kk+1 ∪H, where H is any triangle-free r-regular graph on k +1+r vertices.
+For the remaining orders, we also give the following explicit lower and upper bounds.
+Theorem 1.2. If k and r are even and 3r > 2(k + 1), then
+f(n, k) −r(2r −k −2)
+4
+≤τk(n) ≤f(n, k) −1.
+For even k ≥18, the orders 3k and 2k −1 both have the even remainder r = k −2 modulo k + 1, with
+3r > 2(k + 1), and hence lie outside the range of Theorem 1.1. The following theorem shows that, at order 3k,
+no extremal graph contains a component isomorphic to Kk+1.
+Theorem 1.3. For every even integer k ≥18,
+τk(3k) ≥f(3k, k) −3k
+2 + 1
+and
+τk(2k −1) ≤f(2k −1, k) −3k
+2 .
+In particular, τk(3k) > τk(2k −1) +
+k+1
+3
+
+.
+Nevertheless, for every even k ≥18 and all sufficiently large n, the following theorem gives a recurrence for
+the maximum number of triangles in k-regular graphs and a corresponding recursive characterization of the
+extremal graphs.
+Theorem 1.4. For every even integer k ≥18 and every integer n ≥Ck, we have
+τk(n + k + 1) = τk(n) +
+k + 1
+3
+
+,
+where C is an absolute constant. Moreover, the extremal k-regular graphs on n + k + 1 vertices are precisely
+those obtained by adjoining a disjoint Kk+1 to an extremal k-regular graph on n vertices.
+Theorems 1.1 and 1.3 yield the following corollary concerning the CDK Conjecture.
+Corollary 1.5. The CDK Conjecture holds whenever k is odd, or r is odd, or 3r ≤2(k + 1). However, for
+every even k ≥18 and every integer m ≥0, there is a counterexample of order 3k + m(k + 1).
+Proof. The first assertion follows from Theorem 1.1. For the second, suppose that an extremal graph on
+n = 3k + m(k + 1) = (m + 2)(k + 1) + (k −2) vertices contains m + 1 components isomorphic to Kk+1, and
+let H be the graph obtained by deleting these m + 1 components. Since |V (H)| = 2k −1, Theorem 1.3 shows
+that replacing H and one of these components with an extremal graph on 3k vertices increases the number of
+triangles, a contradiction.
+Furthermore, for fixed order and degree, triangle maximization in regular graphs is equivalent to minimizing
+the number of induced paths on three vertices. Denote by Pn the path on n vertices. Let ν(G) be the number of
+induced copies of P3 in a graph G, and for integers n > k ≥0 with nk even, define νk(n) as the minimum of
+ν(G) over all k-regular graphs G on n vertices. To see this equivalence, let G be a k-regular graph on n vertices.
+When we count pairs of neighbors of each vertex, each induced copy of P3 is counted once at its middle vertex,
+while each triangle is counted once at each of its three vertices. Thus
+ν(G) + 3τ(G) = n
+k
+2
+
+,
+(1.1)
+2
+===== page 3 =====
+and hence
+νk(n) = n
+k
+2
+
+−3τk(n).
+(1.2)
+Petingi and Rodr´ıguez [22] conjectured that, for every admissible n and every integer m ≥0, νk(n + m(k + 1)) =
+νk(n), and, more strongly, that every extremal graph on n + m(k + 1) vertices is the disjoint union of an extremal
+graph on n vertices and m copies of Kk+1. The conjecture is immediate for k = 1, since every 1-regular graph is
+a disjoint union of copies of K2. Petingi and Rodr´ıguez [22] verified the conjecture for k = 2, 3, and Gong, Yang,
+Wang and Chen [14] settled the cases k = 4, 5.
+The identity (1.2), together with Corollary 1.5 and Theorems 1.3 and 1.4, yields the following consequence
+for the conjecture of Petingi and Rodr´ıguez [22].
+Corollary 1.6. The conjecture of Petingi and Rodr´ıguez [22] holds whenever k is odd, or r is odd, or 3r ≤2(k+1).
+Furthermore, for every even k ≥18, the conjecture fails in general, but holds for all n ≥Ck, where C is an
+absolute constant.
+Remark 1.7. For every even k ≥18 and every integer m ≥0, Corollary 1.5 rules out reducing an extremal
+graph of order 3k + m(k + 1) to order 2k −1 by deleting m + 1 copies of Kk+1. The eventual recurrence in
+Corollary 1.6 applies to orders n + m(k + 1) with starting order n ≥Ck.
+From another perspective, triangle maximization in regular graphs is also equivalent to minimizing the
+number of independent sets of size three. Denote by i3(G) the number of sets of three vertices that are pairwise
+nonadjacent in G. For a k-regular graph G on n vertices, Alexander and Mink [2] give the identity
+i3(G) + τ(G) =
+n
+3
+
+−nk(n −1 −k)
+2
+.
+(1.3)
+Independent set counting has been extensively studied [1, 3, 12, 18, 23, 25]. In particular, a result of Cutler
+and Radcliffe [9] implies that, when k + 1 divides n, disjoint unions of copies of Kk+1 minimize the number of
+independent sets of size three among k-regular graphs on n vertices. The relation τ(G) = i3(G) also connects
+triangle maximization in k-regular graphs to triangle minimization in regular graphs of degree n−1−k. Building
+on work of Lo [19], He, Hou, Ma and Xie [16] determined the minimum number of triangles in d-regular graphs
+on sufficiently large odd n vertices when d is even and 2n/5 < d < n/2. Using (1.3) and Theorems 1.1 and 1.2,
+we obtain the following lower bound on the number of independent sets of size three in k-regular graphs.
+Corollary 1.8. Every k-regular graph G on n vertices satisfies
+i3(G) ≥
+n
+3
+
+−nk(n −1 −k)
+2
+−f(n, k),
+with equality if and only if G has one of the forms in Theorem 1.1.
+This paper is organized as follows. Section 2 contains some preliminaries. In Section 3, we prove Theorem 1.1
+by adapting Chase’s closed neighborhood counting argument [8]. In Section 4, we prove Theorem 1.2 using
+an existence condition for triangle-free regular graphs and an explicit construction. In Section 5, we prove
+Theorem 1.3 using an explicit construction and a lower bound on triangle counts in complements of regular
+graphs. Finally, in Section 6, we prove Theorem 1.4.
+2
+Preliminaries
+We use standard graph-theoretic notation [5] and all graphs considered are finite and simple. For a positive integer
+m, write [m] = {1, . . . , m}. Let e(G) = |E(G)|. For disjoint sets S, T ⊆V (G), let eG(S, T) denote the number
+of edges with one endpoint in S and the other in T. For v ∈V (G), let NG(v) and NG[v] = NG(v) ∪{v} denote
+its open neighborhood and closed neighborhood, respectively. The degree of v is denoted by dG(v) = |NG(v)|. For
+S ⊆V (G), let G[S] be the induced subgraph on S and G −S = G[V (G) \ S]. A vertex u is a nonneighbor of
+a vertex v if u̸ = v and u is not adjacent to v. An unordered pair of distinct nonadjacent vertices is called a
+nonedge. In the proofs we will repeatedly use the handshaking lemma, which gives P
+v∈V (G) dG(v) = 2e(G).
+To simplify notation, we introduce the following two quantities. For a graph G on n vertices, let
+Ψ(G) = n + 6e(G) + 6τ(G).
+3
+===== page 4 =====
+Note that the quantity Ψ(G) can be interpreted as the number of ordered triples (x, y, z) of vertices in G, with
+repetitions allowed, such that any two distinct vertices among x, y, z are adjacent. Triples with one, two or three
+distinct vertices contribute n, 6e(G) or 6τ(G), respectively.
+For integers k ≥1 and n ≥0, write n = q(k + 1) + r with integers q ≥0 and 0 ≤r < k + 1, and define
+gk+1(n) = q(k + 1)3 + r3.
+Note that Ψ is additive over disjoint unions and satisfies Ψ(Ks) = s3 for every integer s ≥0. Thus gk+1(n) =
+Ψ(qKk+1 ∪Kr).
+If G0 is k-regular on k + 1 + r vertices, its complement is r-regular. Using i3(G0) + τ(G0) =
+k+1+r
+3
+
+−kr(k +
+1 + r)/2 from (1.3), together with i3(G0) = τ(G0) and 2e(G0) = k(k + 1 + r), we obtain from the definition of Ψ
+Ψ(G0) = (k + 1)3 + r3 −6τ(G0).
+(2.1)
+For a k-regular graph G on n vertices, the handshaking lemma gives e(G) = nk/2. Hence
+Ψ(G) = n(3k + 1) + 6τ(G).
+(2.2)
+Caro and Tuza [7] proved that, for every odd integer n ≥1, the maximum number of edges in a triangle-free
+regular graph on n vertices is n⌊n/5⌋. Together with Petersen’s 2-factorization theorem [21], which states
+that every regular graph of positive even degree admits a decomposition into edge-disjoint spanning 2-regular
+subgraphs, this yields the following lemma.
+Lemma 2.1. Let n ≥1 be odd and d ≥0 be even. A triangle-free d-regular graph on n vertices exists if and
+only if 5d ≤2n.
+Proof. The case d = 0 is immediate, so assume d > 0. By the result of Caro and Tuza [7], any triangle-free
+d-regular graph on n vertices satisfies nd/2 ≤n⌊n/5⌋, and hence 5d ≤2n. Conversely, assume that 5d ≤2n.
+Since d is even, we have d/2 ≤⌊n/5⌋. The result of Caro and Tuza [7] also guarantees that the maximum edge
+count n⌊n/5⌋is attained by a triangle-free regular graph on n vertices, which is necessarily 2⌊n/5⌋-regular by
+the handshaking lemma. By Petersen’s theorem [21], we can decompose this graph into 2-factors and take the
+union of any d/2 of them to obtain the required triangle-free d-regular graph.
+We will also use the following construction.
+Construction 2.2. Let s, t be integers with 1 ≤t ≤s. Take two disjoint vertex sets {x0, . . . , xs−1} and
+{y0, . . . , ys−1}, and join xi to yi+j for 0 ≤i < s and 0 ≤j < t, with subscripts taken modulo s. The resulting
+graph is simple, t-regular and bipartite, and the edges xiyi for 0 ≤i < s form a perfect matching.
+3
+Proof of Theorem 1.1
+For a graph G, let ∆(G) denote its maximum degree and c1,3(G) the number of induced copies of K1,3 in G.
+In Lemma 3.1, we adapt Chase’s quadruple counting argument [8], using closed neighborhoods and allowing
+repeated vertices, to establish a counting identity for Ψ that will be used to derive a sharp upper bound under a
+maximum degree constraint and characterize the equality cases.
+Lemma 3.1. Let G be a graph. Then
+X
+v∈V (G)
+Ψ(G) −Ψ(G −NG[v])
+
+=
+X
+v∈V (G)
+(dG(v) + 1)3 −6c1,3(G).
+Proof. Let S consist of ordered quadruples (v, x, y, z) ∈V (G)4 with x, y, z ∈NG[v]. Let T consist of ordered
+quadruples (v, x, y, z) ∈V (G)4 such that any two distinct vertices among x, y, z are adjacent and at least one of
+x, y, z belongs to NG[v]. Repeated vertices are allowed in both S and T . Using the counting interpretation of Ψ,
+we obtain
+|S| =
+X
+v∈V (G)
+(dG(v) + 1)3,
+|T | =
+X
+v∈V (G)
+Ψ(G) −Ψ(G −NG[v])
+
+.
+Fix U ⊆V (G) with 1 ≤|U| ≤4, and count quadruples satisfying {v, x, y, z} = U. The nonzero counts are listed
+in Table 1.
+4
+===== page 5 =====
+Table 1: Counts of ordered quadruples on a fixed vertex set U.
+G[U]
+K1
+K2
+P3
+K3
+K1,3
+paw
+diamond
+K4
+S
+1
+14
+12
+36
+6
+6
+12
+24
+T
+1
+14
+12
+36
+0
+6
+12
+24
+Note. A paw is a triangle with a pendant vertex, and a diamond is K4 with one edge deleted. All other isomorphism
+types contribute zero to both counts.
+For K1, K2 and K3, every ordered quadruple using all vertices belongs to both families, giving 1, 24 −2 = 14
+and 34 −3 · 24 + 3 = 36, respectively. For P3, a quadruple in S must have v as the middle vertex and both
+endpoints among x, y, z, giving 33 −2 · 23 + 1 = 12 choices. In T , v must be an endpoint, and (x, y, z) must use
+each of the other two vertices at least once, giving 2(23 −2) = 12 choices.
+When |U| = 4, all vertices are distinct. In S, v is adjacent to the other three vertices. In T , x, y, z form a
+triangle and at least one is adjacent to v. For K1,3, the paw, the diamond and K4, there are respectively 1, 1, 2, 4
+choices of v in S and 0, 1, 2, 4 in T , followed by 3! = 6 orders of x, y, z. Clearly, disconnected graphs, P4 and
+the cycle on four vertices contribute zero to both families. Hence U contributes 6 to |S| −|T | exactly when it
+induces a copy of K1,3, and zero otherwise. This proves Lemma 3.1.
+We now use Lemma 3.1 to bound Ψ(G) and characterize the cases of equality.
+Lemma 3.2. Let n = q(k + 1) + r for integers k, q, r with k ≥1, q ≥0 and 0 ≤r < k + 1. Every graph G on n
+vertices with ∆(G) ≤k satisfies
+Ψ(G) ≤gk+1(n).
+Equality holds if and only if one of the following holds:
+(i). G ∼= qKk+1 ∪Kr.
+(ii). G ∼= (q−1)Kk+1 ∪G0, where q, r ≥1 and G0 is a k-regular graph on k+1+r vertices whose complement
+is triangle-free.
+Proof. For fixed k, we first prove the inequality Ψ(G) ≤gk+1(n) by induction on n. The null graph gives the
+base case. For n > 0, Lemma 3.1 gives a vertex v ∈V (G) such that
+Ψ(G) −Ψ(G −NG[v]) ≤(dG(v) + 1)3.
+(3.1)
+For every vertex v of G, since 1 ≤dG(v) + 1 ≤min{k + 1, n}, the definition of gk+1 gives the following identity
+gk+1(n) −gk+1
+n −dG(v) −1
+
+−(dG(v) + 1)3 =
+(
+3r(dG(v) + 1)(r −dG(v) −1),
+dG(v) < r,
+3(k + 1 + r)(dG(v) + 1 −r)(k −dG(v)),
+r ≤dG(v) ≤k.
+Note that the right-hand side of this identity is nonnegative, with equality if and only if dG(v) = r −1 or
+dG(v) = k. Since G −NG[v] has n −dG(v) −1 < n vertices and maximum degree at most k, the induction
+hypothesis, together with (3.1) and the preceding identity, yields
+Ψ(G) ≤Ψ(G −NG[v]) + (dG(v) + 1)3 ≤gk+1
+n −dG(v) −1
+
++ (dG(v) + 1)3 ≤gk+1(n).
+This proves the inequality in Lemma 3.2.
+We now prove that equality holds if and only if G has one of the forms stated in Lemma 3.2. Assume that
+Ψ(G) = gk+1(n). The null graph has the form described in Lemma 3.2(i), so we may assume n > 0. Applying
+the inequality in Lemma 3.2 to G −NG[v] and using the nonnegativity of the difference computed above, we
+obtain, for every vertex v ∈V (G),
+Ψ(G) −Ψ(G −NG[v]) ≥gk+1(n) −gk+1
+n −(dG(v) + 1)
+
+≥(dG(v) + 1)3.
+(3.2)
+By Lemma 3.1, it holds that
+X
+v∈V (G)
+Ψ(G) −Ψ(G −NG[v]) −(dG(v) + 1)3
+= −6c1,3(G).
+5
+===== page 6 =====
+By (3.2), every summand on the left is nonnegative, whereas the right-hand side is nonpositive. Thus c1,3(G) = 0
+and Ψ(G) −Ψ(G −NG[v]) −(dG(v) + 1)3 = 0. Hence equality holds throughout the inequality chain (3.2) for
+every v ∈V (G), yielding
+Ψ(G −NG[v]) = gk+1
+n −(dG(v) + 1)
+
+, and
+(3.3)
+gk+1(n) −gk+1
+n −(dG(v) + 1)
+
+= (dG(v) + 1)3.
+(3.4)
+Equation (3.4) and the equality condition for the nonnegative difference above show that every vertex of G has
+degree k if r = 0, and degree either r −1 or k if r > 0.
+Case 1. r = 0.
+In this case, G is k-regular and Ψ(G) = gk+1(n) = n(k + 1)2, so the identity Ψ(G) = n(3k + 1) + 6τ(G)
+in (2.2) gives 3τ(G) = nk(k −1)/2. Clearly, each vertex of G belongs to at most k(k −1)/2 triangles. Since the
+sum of these vertex counts is 3τ(G) = nk(k −1)/2, every vertex attains this bound. Hence G[NG[v]] ∼= Kk+1 for
+every v ∈V (G). Since G is k-regular, each such complete graph is a component of G, and therefore G ∼= qKk+1.
+Case 2. r > 0 and G has a vertex of degree less than k.
+We first choose v ∈V (G) with dG(v) = r −1. Recall that n = q(k + 1) + r. By (3.3), G −NG[v] attains
+equality at order n −r = q(k + 1). For q ≥1, Case 1 gives G −NG[v] ∼= qKk+1, which also holds trivially when
+q = 0. The condition ∆(G) ≤k implies that no edge joins these complete components to NG[v]. The r vertices
+of NG[v] therefore have degree at most r −1 < k, so each has degree exactly r −1. Thus G[NG[v]] ∼= Kr, giving
+the form described in Lemma 3.2(i).
+Case 3. r > 0 and G is k-regular.
+In this case, we have q ≥1. Since r > 0 and G is k-regular, G is not a disjoint union of complete graphs. Hence
+G contains an induced path vwu with vu /∈E(G). In G−NG[v], the vertex u has lost its neighbor w and therefore
+has degree less than k. Equation (3.3) shows that G−NG[v] attains equality at order n−(k+1) = (q−1)(k+1)+r.
+Applying Case 2 with q replaced by q −1 gives G −NG[v] ∼= (q −1)Kk+1 ∪Kr. The q −1 copies of Kk+1 are
+also components of G. Deleting them leaves a k-regular graph G0 on k + 1 + r vertices. By additivity of Ψ over
+disjoint unions, Ψ(G0) = Ψ(G) −(q −1)(k + 1)3 = (k + 1)3 + r3. The identity Ψ(G0) = (k + 1)3 + r3 −6τ(G0)
+in (2.1) now gives τ(G0) = 0, yielding the form described in Lemma 3.2(ii).
+Conversely, the form described in Lemma 3.2(i) gives equality since Ψ(Kt) = t3 and Ψ is additive. For the
+form described in Lemma 3.2(ii), equation (2.1) gives Ψ(G0) = (k + 1)3 + r3, so additivity again yields equality.
+This completes the proof.
+Proof of Theorem 1.1. Write n = q(k + 1) + r as in Theorem 1.1. For every k-regular graph G on n vertices,
+the identity Ψ(G) = n(3k + 1) + 6τ(G) in (2.2) and Lemma 3.2 give
+τ(G) = Ψ(G) −n(3k + 1)
+6
+≤gk+1(n) −n(3k + 1)
+6
+= f(n, k).
+(3.5)
+If r = 0, the graph qKk+1 attains this bound. Henceforth assume r > 0.
+If either k or r is odd, then k + 1 + r is even since nk is even. Let h = (k + 1 + r)/2. Since 1 ≤r < h,
+taking s := h and t := r in Construction 2.2 gives an r-regular bipartite graph H on k + 1 + r vertices, which is
+triangle-free. Note that H is k-regular on k + 1 + r vertices. By the equality statement of Lemma 3.2, the graph
+(q −1)Kk+1 ∪H attains equality in (3.5). Now assume that k and r are even and 3r ≤2(k + 1). Then k + 1 +r is
+odd and 5r ≤2(k + 1 + r). By Lemma 2.1, there is a triangle-free r-regular graph H on k + 1 + r vertices. Again,
+the graph (q −1)Kk+1 ∪H attains equality in (3.5). Thus τk(n) = f(n, k), proving the formula in Theorem 1.1.
+According to equation (3.5), a k-regular graph G on n vertices is extremal if and only if it attains equality in
+Lemma 3.2. If r > 0, the first form in that lemma is not k-regular, and the second form is exactly (q−1)Kk+1∪H,
+where H is any triangle-free r-regular graph on k + 1 + r vertices. If r = 0, the equality characterization gives
+qKk+1. This completes the proof.
+4
+Proof of Theorem 1.2
+Proof of Theorem 1.2. Assume that k and r are even and 3r > 2(k + 1). We first prove the upper bound.
+Let G be any k-regular graph on n vertices. The identity Ψ(G) = n(3k + 1) + 6τ(G) in (2.2), together with
+Lemma 3.2, gives τ(G) ≤f(n, k). Suppose that τ(G) = f(n, k). Since r > 0, the graph qKk+1 ∪Kr is not
+6
+===== page 7 =====
+k-regular. Hence the equality statement of Lemma 3.2 gives G ∼= (q −1)Kk+1 ∪H, where H is a triangle-free
+r-regular graph on k + 1 + r vertices. Since k + 1 + r is odd, Lemma 2.1 gives 5r ≤2(k + 1 + r), and hence
+3r ≤2(k + 1), a contradiction. Thus τ(G) < f(n, k). Moreover, f(n, k) = q
+k+1
+3
+
++
+r
+3
+
+−r(k + 1 −r)/2 is an
+integer since r is even. Hence τk(n) ≤f(n, k) −1, proving the upper bound.
+For the lower bound, we construct an r-regular graph H on k+1+r vertices with exactly r(2r−k−2)/4 triangles
+(see Figure 1). Let A1, B1, A2, B2 be disjoint independent sets with |A1| = |B1| = r/2 and |A2| = |B2| = k/2.
+Join every vertex of A1 to every vertex of B2, and every vertex of A2 to every vertex of B1. Since 3r > 2(k + 1)
+and r ≤k imply 1 ≤r −k/2 −1 ≤r/2 ≤k/2, taking s := r/2 and t := r −k/2 −1 in Construction 2.2 gives an
+(r −k/2 −1)-regular bipartite graph between A1 and B1. Taking s := k/2 and t := r/2 in the same construction
+gives an (r/2)-regular bipartite graph between A2 and B2. Finally, add a vertex z adjacent to every vertex of
+A1 ∪B1. Denote the resulting graph by H.
+z
+...
+...
+...
+...
+A1
+B1
+A2
+B2
+(r −k/2 −1)-regular
+(r/2)-regular
+Figure 1: An illustration of H.
+Note that every vertex of A1 ∪B1 has degree k/2 + (r −k/2 −1) + 1 = r, every vertex of A2 ∪B2 has degree
+r/2 + r/2 = r, and z has degree r. Thus H is r-regular on k + 1 + r vertices. Since H −z is bipartite with parts
+A1 ∪A2 and B1 ∪B2, every triangle of H contains z. Therefore, τ(H) = (r/2)(r −k/2 −1) = r(2r −k −2)/4.
+Let G = (q −1)Kk+1 ∪H. Since H is k-regular on k + 1 + r vertices, G is k-regular on n vertices. Using
+Ψ(H) = (k + 1)3 + r3 −6τ(H) from (2.1) and the additivity of Ψ over disjoint unions, we obtain Ψ(G) =
+(q −1)(k + 1)3 + Ψ(H) = q(k + 1)3 + r3 −6τ(H). The identity Ψ(G) = n(3k + 1) + 6τ(G) in (2.2) then gives
+τ(G) = f(n, k) −τ(H) = f(n, k) −r(2r −k −2)
+4
+.
+Since τk(n) ≥τ(G), the lower bound follows.
+5
+Proof of Theorem 1.3
+We prove the two bounds in Theorem 1.3 separately. Construction 5.1 gives the lower bound at order 3k, while
+Lemma 5.2, applied to the complement, gives the upper bound at order 2k −1.
+Construction 5.1 (Gk). Let k ≥2 be even. Take three disjoint copies of Kk with vertex sets V1, V2, V3.
+Partition each Vi into two sets Vij, indexed by j ∈{1, 2, 3} \ {i}, each of size k/2. For each 1 ≤i < j ≤3, add a
+perfect matching between Vij and Vji.
+Each vertex z ∈Vi has k −1 neighbors in Vi and exactly one neighbor outside Vi, so Gk is k-regular. Note
+that the added edges form a matching on V (Gk), and no triangle can contain any of them. Thus every triangle
+lies in one of the three copies of Kk, giving τ(Gk) = 3
+k
+3
+
+.
+Lemma 5.2. Let d ≥16 be even. Every d-regular graph G on 2d + 3 vertices satisfies τ(G) ≥3d/2 + 3.
+Proof. Suppose that there exists such a graph G with τ(G) ≤3d/2 + 2. Note that each triangle contributes three
+to P
+z∈V (G) e(G[NG(z)]). By the supposition, the average of e(G[NG(z)]) over all vertices z ∈V (G) satisfies
+1
+2d + 3
+X
+z∈V (G)
+e(G[NG(z)]) = 3τ(G)
+2d + 3 ≤3(3d/2 + 2)
+2d + 3
+< 3.
+Since these edge counts are integers, there is a vertex u ∈V (G) with ℓ:= e(G[NG(u)]) ≤2. Let A = NG(u),
+B = V (G) \ NG[u] and H = G[B]; see Figure 2.
+7
+===== page 8 =====
+u
+· · ·
+A = NG(u)
+B = V (G) \ NG[u]
+H = G[B]
+Figure 2: An illustration of the partition V (G) = {u} ∪A ∪B.
+Note that |A| = d, |B| = d + 2 and e(G[A]) = ℓ. Every v ∈A has d −1 −dG[A](v) neighbors and hence
+3 + dG[A](v) nonneighbors in B. Every w ∈B has d −dH(w) neighbors and hence dH(w) nonneighbors in A.
+Counting nonedges with one endpoint in each of A and B gives
+X
+w∈B
+dH(w) =
+X
+v∈A
+(3 + dG[A](v)) = 3d + 2ℓ.
+Thus the handshaking lemma yields
+e(H) = 3d
+2 + ℓ.
+(5.1)
+For a real number α, let [α]+ = max {α, 0}, and let
+β =
+X
+ww′∈E(H)
+[d −dH(w) −dH(w′)]+ .
+For every edge ww′ ∈E(H), its endpoints have at least [d −dH(w) −dH(w′)]+ common neighbors in A. Thus
+β is a lower bound for the number of triangles with one vertex in A and two in B.
+Since ℓ≤2, there is no triangle entirely in A. Hence each triangle of G contains u, meets both A and B, or
+lies entirely in B. Therefore,
+τ(G) = ℓ+
+X
+ww′∈E(H)
+|NG(w) ∩NG(w′) ∩A| +
+X
+vv′∈E(G[A])
+|NG(v) ∩NG(v′) ∩B| + τ(H)
+≥ℓ+ β +
+X
+vv′∈E(G[A])
+
+(d + 2) −(3 + dG[A](v)) −(3 + dG[A](v′))
+
++ τ(H)
+= ℓ+ β +
+X
+vv′∈E(G[A])
+d −4 −dG[A](v) −dG[A](v′)
+
++ τ(H).
+Considering the possible values of ℓand the corresponding structures of G[A], we obtain
+τ(G) ≥τ(H) + β +
+
+
+
+
+
+
+
+
+
+
+
+0,
+ℓ= 0,
+d −5,
+ℓ= 1,
+2d −10,
+ℓ= 2 and ∆(G[A]) = 1,
+2d −12,
+ℓ= 2 and ∆(G[A]) = 2.
+(5.2)
+We next derive a lower bound for τ(H) + β. Let w0 be a vertex of maximum degree in H. We claim that
+d/2 ≤dH(w0) ≤d. Clearly, dH(w0) ≤dG(w0) ≤d. If dH(w0) ≤d/2 −1, every summand in the definition of β
+is at least 2, so (5.2) and (5.1) imply τ(G) ≥β ≥2e(H) = 3d + 2ℓ> 3d/2 + 2, contrary to the supposition. This
+proves the claim.
+Let H0 = H −{w0}. Since NH(w0) ⊆V (H0), the handshaking lemma gives
+X
+z∈NH(w0)
+dH0(z) ≤
+X
+z∈V (H0)
+dH0(z) = 2e(H0).
+(5.3)
+Using e(H) = 3d/2 + ℓfrom (5.1), we obtain e(H0) = e(H) −dH(w0) = 3d/2 + ℓ−dH(w0). Note that every edge
+of H0[NH(w0)] forms a triangle with w0. Also, P
+z∈NH(w0) dH0(z) counts each edge of H0 with both endpoints in
+NH(w0) twice and each edge with exactly one endpoint there once. Thus P
+z∈NH(w0) dH0(z) −e(H0[NH(w0)]) ≤
+e(H0). Consequently,
+X
+z∈NH(w0)
+dH0(z) ≤e(H0) + e(H0[NH(w0)]) ≤e(H0) + τ(H).
+(5.4)
+8
+===== page 9 =====
+Using the handshaking lemma and the fact that any two distinct edges of a simple graph have at most one
+common endpoint, we obtain
+X
+z∈V (H0)
+dH0(z)2 = 2
+X
+z∈V (H0)
+dH0(z)
+2
+
++ 2e(H0) ≤2
+e(H0)
+2
+
++ 2e(H0) = e(H0)2 + e(H0).
+(5.5)
+For z ∈NH(w0), we have dH(z) = dH0(z) + 1. For z ∈V (H0) \ NH(w0), we have dH(z) = dH0(z). Since each
+vertex z ∈V (H0) is an endpoint of exactly dH0(z) edges of H0, we obtain
+X
+ww′∈E(H0)
+(dH(w) + dH(w′)) =
+X
+z∈V (H0)
+dH(z)dH0(z) =
+X
+z∈V (H0)
+dH0(z)2 +
+X
+z∈NH(w0)
+dH0(z).
+(5.6)
+Split the sum for β according to whether an edge is incident with w0 or lies in H0. Since dH(z) = dH0(z) + 1
+for z ∈NH(w0), we have
+X
+z∈NH(w0)
+dH(z) =
+X
+z∈NH(w0)
+dH0(z) + 1
+
+=
+X
+z∈NH(w0)
+dH0(z) + dH(w0).
+Using Pm
+i=1 [ai]+ ≥[Pm
+i=1 ai]+ for real a1, . . . , am, together with (5.3), (5.5) and (5.6), we obtain
+β =
+X
+z∈NH(w0)
+[d −dH(w0) −dH(z)]+ +
+X
+ww′∈E(H0)
+[d −dH(w) −dH(w′)]+
+≥
+
+dH(w0)(d −dH(w0)) −
+X
+z∈NH(w0)
+dH(z)
+
+
++
++
+
+de(H0) −
+X
+ww′∈E(H0)
+(dH(w) + dH(w′))
+
+
++
+=
+
+dH(w0)(d −dH(w0) −1) −
+X
+z∈NH(w0)
+dH0(z)
+
+
++
++
+
+de(H0) −
+X
+z∈V (H0)
+dH0(z)2 −
+X
+z∈NH(w0)
+dH0(z)
+
+
++
+≥
+
+dH(w0)(d −dH(w0) −1) −
+X
+z∈NH(w0)
+dH0(z)
+
+
++
++
+
+de(H0) −e(H0)2 −3e(H0)
+
++ .
+(5.7)
+We combine τ(H) ≥
+hP
+z∈NH(w0) dH0(z) −e(H0)
+i
++, which follows from (5.4), with the lower bound in (5.7).
+Using [a]+ + [b]+ ≥[a + b]+ for real a, b and e(H0) = 3d/2 + ℓ−dH(w0), as obtained from (5.1), we then obtain
+τ(H) + β ≥
+
+
+X
+z∈NH(w0)
+dH0(z) −e(H0)
+
+
++
++
+
+dH(w0)(d −dH(w0) −1) −
+X
+z∈NH(w0)
+dH0(z)
+
+
++
++
+
+de(H0) −e(H0)2 −3e(H0)
+
++
+≥[dH(w0)(d −dH(w0) −1) −e(H0)]+ +
+
+de(H0) −e(H0)2 −3e(H0)
+
++
+=
+
+dH(w0)(d −dH(w0)) −3d
+2 −ℓ
+
++
++
+3d
+2 + ℓ−dH(w0)
+ 
+dH(w0) −d
+2 −ℓ−3
+
++
+.
+(5.8)
+Claim 5.3. τ(H) + β ≥d2/4 −3d/2 −ℓ2 −7ℓ−9.
+Proof. Suppose for a contradiction that τ(H) + β < d2/4 −3d/2 −ℓ2 −7ℓ−9. By (5.8), we have
+τ(H) + β ≥
+
+dH(w0)(d −dH(w0)) −3d
+2 −ℓ
+
++
+≥dH(w0)(d −dH(w0)) −3d
+2 −ℓ.
+Combining this with the supposition, we obtain
+d
+2 + ℓ+ 3 −dH(w0)
+ 
+dH(w0) −d
+2 + ℓ+ 3
+
+< 0.
+(5.9)
+9
+===== page 10 =====
+Since dH(w0) ≥d/2, dH(w0) −d/2 + ℓ+ 3 > 0, and hence, by (5.9), dH(w0) > d/2 + ℓ+ 3. Estimating the
+second positive-part term in (5.8) in the same way and combining both estimates with the supposition, we obtain
+0 > τ(H) + β −
+d2
+4 −3d
+2 −ℓ2 −7ℓ−9
+
+≥
+
+dH(w0) −d
+2 −ℓ−3
+
+(2d −2dH(w0) −3).
+Since dH(w0) −d/2 −ℓ−3 > 0, it holds that dH(w0) > d −3/2. Since dH(w0) is an integer with dH(w0) ≤d, it
+follows that dH(w0) ∈{d −1, d}. For these two values, the product (3d/2 + ℓ−dH(w0)) (dH(w0) −d/2 −ℓ−3)
+in (5.8) takes the respective values
+d
+2 + ℓ+ 1
+ d
+2 −ℓ−4
+
+= d2
+4 −3d
+2 −ℓ2 −5ℓ−4
+and
+d
+2 + ℓ
+ d
+2 −ℓ−3
+
+= d2
+4 −3d
+2 −ℓ2 −3ℓ.
+These values exceed the claimed lower bound by 2ℓ+ 5 and 4ℓ+ 9, respectively, contradicting the supposition
+and proving the claim.
+Combining Claim 5.3 with (5.2), using 2d −12 for both configurations with ℓ= 2, gives
+τ(G) −
+3d
+2 + 3
+
+≥
+
+
+
+
+
+
+
+d2
+4 −3d −12,
+ℓ= 0,
+d2
+4 −2d −25,
+ℓ= 1,
+d2
+4 −d −42,
+ℓ= 2.
+At d = 16, these expressions are 4, 7, 6, respectively, and each is increasing for d ≥16. This contradicts the
+initial supposition and proves Lemma 5.2.
+Proof of Theorem 1.3. Construction 5.1 gives a k-regular graph Gk on 3k vertices with τ(Gk) = 3
+k
+3
+
+=
+f(3k, k) −3k/2 + 1, proving the first bound. Let G0 be any k-regular graph on 2k −1 vertices. Then G0 is
+(k −2)-regular on 2(k −2) + 3 vertices. Applying Lemma 5.2 to G0 with d = k −2, we obtain τ(G0) ≥3k/2.
+Using i3(G0) + τ(G0) =
+2k−1
+3
+
+−(2k −1)k(k −2)/2 from (1.3), together with i3(G0) = τ(G0), we obtain
+τ(G0) =
+2k −1
+3
+
+−(2k −1)k(k −2)
+2
+−τ(G0) ≤
+2k −1
+3
+
+−(2k −1)k(k −2)
+2
+−3k
+2 = f(2k −1, k) −3k
+2 .
+This proves the second bound. Since f(3k, k) −f(2k −1, k) =
+k+1
+3
+
+, the two bounds give τk(3k) ≥τk(2k −1) +
+k+1
+3
+
++ 1, proving the strict inequality in the theorem.
+6
+Proof of Theorem 1.4
+Throughout this section, let G be an extremal k-regular graph on n = q(k + 1) + r vertices, where k ≥18 is even
+and 0 ≤r ≤k. It suffices to prove that there is an absolute constant C such that n < Ck whenever G has no
+Kk+1 component.
+We first establish comparison bounds for ν(G) and Ψ(G) in Lemma 6.1, and then show in Lemma 6.2 that at
+most one set of k + 1 vertices induces a graph with few nonedges.
+Lemma 6.1. If q ≥2, r is even and r > 2(k + 1)/3, then
+ν(G) ≤2(k + 1)2(k + 1 −r)
+and
+Ψ(G) ≥gk+1(n) −9(k + 1)(k + 1 −r)
+if r < k.
+Proof. The lower bound in Theorem 1.2 and the identity ν(G) = n
+k
+2
+
+−3τ(G) from (1.1) give
+ν(G) ≤r(k + 1 −r)(k + 1 + r)
+2
++ 3r(2r −k −2)
+4
+≤(k + 1)2(k + 1 −r) + 3
+4(k + 1)2 ≤2(k + 1)2(k + 1 −r).
+For the second assertion, let r < k. We first construct a k-regular graph H on 2k + r + 2 vertices as follows.
+Take three disjoint cliques, one of order k and two of order (k + r + 2)/2. Using Construction 2.2, join the latter
+two cliques by a ((k −r)/2)-regular bipartite graph containing a perfect matching. Choose k/2 edges of this
+perfect matching, delete them, and add a perfect matching between their k endpoints and the vertices of the
+first clique. Note that, before deletion, the endpoints of each selected matching edge have (k −r)/2 −1 common
+10
+===== page 11 =====
+neighbors in each of the latter two cliques, giving k −r −2 triangles per selected edge, with no triangle counted
+twice. Moreover, no triangle in H contains an edge of the newly added matching. Therefore
+τ(H) =
+k
+3
+
++ 2
+(k + r + 2)/2
+3
+
++ (k + r + 2)
+(k −r)/2
+2
+
+−k(k −r −2)
+2
+= 2
+k
+3
+
++
+r + 2
+3
+
+.
+Comparing G with (q −2)Kk+1 ∪H and using Ψ(Kk+1) = (k + 1)3 together with the identity Ψ(H) =
+(2k + r + 2)(3k + 1) + 6τ(H) from (2.2), we obtain
+Ψ(G) ≥Ψ
+(q −2)Kk+1 ∪H
+
+= (q −2)Ψ(Kk+1) + Ψ(H) ≥gk+1(n) −9(k + 1)(k + 1 −r).
+Lemma 6.2. Fix an absolute constant η ∈(0, 1/16). If n > 8(k + 1) and G has no Kk+1 component, then at
+most one set of k + 1 vertices induces a graph with at most ηk nonedges. Consequently, ν(G) > ηk(n −k −1).
+Proof. Suppose that there exist two distinct sets V1, V2 of order k + 1 satisfy e(Hi) ≤ηk, where Hi = G[Vi] for
+i ∈[2]. Since G has no Kk+1 component, e(Hi) > 0. Since G is k-regular and |Vi| = k + 1, we have
+|NG(x) \ Vi| = dHi(x)
+for every x ∈Vi.
+(6.1)
+We first claim that V1 and V2 are disjoint. Otherwise V1 ∩V2̸ = ∅. Since V1 and V2 are distinct, we have
+1 ≤|V1 ∩V2| ≤k. Since G is k-regular, for every x ∈V1 ∩V2 the number of nonedges incident with x in
+G[V1 ∪V2] satisfies
+(V1 ∪V2) \ NG[x]
+ ≥|V1 ∪V2| −(k + 1) = k + 1 −|V1 ∩V2|. Summing over x ∈V1 ∩V2,
+we obtain e(H1) + e(H2) ≥P
+x∈V1∩V2
+(V1 ∪V2) \ NG[x]
+ ≥|V1 ∩V2|(k + 1 −|V1 ∩V2|) ≥k, contradicting
+e(H1) + e(H2) ≤2ηk < k.
+Next we claim that no edge joins V1 and V2. Otherwise, choose v1v2 ∈E(G) with vi ∈Vi for i ∈[2], and
+choose ui ∈Vi \ {vi} with viui /∈E(G). For each i ∈[2], if z ∈Vi \ {vi, ui} is not a common neighbor of vi and
+ui in G, then viz /∈E(G) or uiz /∈E(G). Different vertices z yield distinct nonedges of G[Vi] other than viui, so
+at most e(Hi) −1 of the k −1 vertices in Vi \ {vi, ui} are not common neighbors of vi and ui. Hence, adding
+viui creates at least (k −1) −(e(Hi) −1) = k −e(Hi) triangles inside Vi.
+If u1u2 ∈E(G), then we replace v1v2, u1u2 by v1u1, v2u2. Otherwise, since viui is a nonedge of G[Vi], (6.1)
+gives |NG(ui) \ Vi| = dHi(ui) ≥1 for each i ∈[2], so we can choose wi ∈NG(ui) \ Vi. Since G is k-regular
+and each of V1, V2, NG[w1], NG[w2] has k + 1 vertices, at most 4k(k + 1) edges of G have an endpoint in
+V1 ∪V2 ∪NG[w1] ∪NG[w2]. As e(G) = nk/2 > 4k(k + 1), we can choose xy ∈E(G) with both endpoints outside
+this union and replace v1v2, u1w1, u2w2, xy by v1u1, v2u2, w1x, w2y. Note that both replacements give simple
+k-regular graphs, even when w1 = w2, and delete no edge of G[V1] or G[V2].
+By (6.1) and our contradiction assumption e(Hi) ≤ηk, eG(Vi, V (G) \ Vi) = 2e(Hi) ≤2ηk for each i ∈[2].
+Since distinct triangles containing a fixed edge with one endpoint in Vi and the other in V (G) \ Vi have
+distinct second edges between Vi and V (G) \ Vi, the fixed edge lies in at most 2ηk triangles.
+The first
+replacement therefore loses at most 4ηk triangles. Since xy lies in at most k −1 triangles, the second replacement
+loses at most 6ηk + (k −1) triangles. Thus the loss is at most 6ηk + (k −1) in either case, while adding
+v1u1, v2u2 creates at least (k −e(H1)) + (k −e(H2)) ≥2(1 −η)k triangles. Hence the net increase is at least
+2(1 −η)k −6ηk −(k −1) = (1 −8η)k + 1 > 0, contradicting the extremality of G.
+We now construct a graph G′ on V (G). Let R = V (G) \ (V1 ∪V2). Since the edges of H1, H2 have at most
+2(e(H1)+e(H2)) ≤4ηk < k +1 distinct endpoints, we can choose W ⊆V1 ∪V2 of order k +1 containing all these
+endpoints. By (6.1), every vertex of V1 ∪V2 with a neighbor in R lies in W. Let G′ be the graph obtained from
+G by making (V1 ∪V2) \ W induce Kk+1, taking E(H1) ∪E(H2) as the nonedges in W, and deleting all edges
+between W and (V1 ∪V2) \ W, while leaving all edges with at least one endpoint in R unchanged. Equation (6.1)
+shows that G′ is k-regular.
+For any graph H, inclusion–exclusion gives
+τ(H) =
+|V (H)|
+3
+
+−(|V (H)| −2)e(H) +
+X
+x∈V (H)
+dH(x)
+2
+
+−τ(H).
+(6.2)
+Applying this identity to H1, H2, and G′[W] gives τ(G′[W]) = τ(G[V1]) + τ(G[V2]) −
+k+1
+3
+
+. Adding the
+k+1
+3
+
+triangles in G′[(V1 ∪V2) \ W] then gives τ
+G′[V1 ∪V2]
+
+= τ
+G[V1 ∪V2]
+
+. Note that every triangle of G meeting
+R has all its vertices outside R in W. Since every edge of G[W] is present in G′[W] and every edge of G with at
+least one endpoint in R is retained in G′, every triangle of G meeting R is also a triangle of G′. Extremality
+therefore gives τ(G′) = τ(G), so G′ is also extremal.
+11
+===== page 12 =====
+We claim that no vertex of R has neighbors in both V1 and V2 in G. Otherwise, choose a vertex v ∈R
+adjacent in G to both x1 ∈V1 and x2 ∈V2. By (6.1), we have x1, x2 ∈W. The edge x1x2 added in G′ then
+creates a triangle vx1x2 that is absent from G, contradicting τ(G′) = τ(G).
+We now construct a k-regular graph G′′ on V (G). For each i ∈[2], choose zi ∈Vi with dHi(zi) > 0. Let
+G′′ be the graph obtained from G′ by replacing z1x with z2x for every x ∈NH2(z2) and z2y with z1y for every
+y ∈NG′(z2) ∩R. Since |NG′(z2) ∩R| = dH2(z2) by (6.1), these replacements preserve every vertex degree. Note
+that all added edges are absent from G′, so G′′ is a simple k-regular graph.
+The clique on (V1 ∪V2) \ W is unchanged when constructing G′′ from G′. For distinct u, v ∈W \ {z1, z2},
+the number of triangles among z1uv, z2uv is the same in G′ and G′′, except when one of u, v lies in NH1(z1) and
+the other in NH2(z2), in which case it increases from zero to one. Triangles inside W containing both z1, z2 or
+neither are unchanged. Hence τ(G′′[W]) −τ(G′[W]) = dH1(z1)dH2(z2).
+Since no vertex of R has neighbors in both V1 and V2 in G, triangles of G′ containing z1 and meeting R are
+retained in G′′, while those containing z2 and meeting R become triangles of G′′ upon replacing z2 by z1. The
+latter triangles are distinct and were absent from G′, since z1, z2 have no common neighbor in R in G′. All
+other triangles of G′ meeting R are unchanged. Thus the number of triangles meeting R does not decrease, and
+τ(G′′) −τ(G′) ≥dH1(z1)dH2(z2) > 0. This contradicts the extremality of G′ and proves the first assertion of
+Lemma 6.2.
+It holds that for at most k + 1 vertices v ∈V (G), the subgraph of G induced by v and its neighbors has at
+most ηk nonedges. Every other vertex is the center of more than ηk induced copies of P3. Summing over their
+centers yields ν(G) > ηk(n −k −1), as deirsed.
+Proof of Theorem 1.4. Fix η ∈(0, 1/16) as in Lemma 6.2. Choose an integer M > 1 + 9/η, and then fix
+0 < ε < min{1/100, 1/(20M)}. All these constants are independent of k, n, r.
+Assume that G has no Kk+1 component. Since q < 2M gives n < 2M(k + 1) = O(k), we may assume
+q ≥2M, so n > 8(k + 1). By Theorem 1.1, we may also assume that r > 2(k + 1)/3 is even. If k + 1 −r ≤ε−1,
+Lemmas 6.1 and 6.2 give n = O(k). Thus we may assume k + 1 −r > ε−1, so r < k, and Lemma 6.1 gives
+ν(G) ≤2(k + 1)2(k + 1 −r),
+Ψ(G) ≥gk+1(n) −9(k + 1)(k + 1 −r).
+(6.3)
+Choose a maximal family {Ui} of pairwise disjoint subsets of V (G) satisfying
+k + 1 −ε(k + 1 −r) ≤|Ui| ≤k
+and
+∆(G[Ui]) ≤ε(k + 1),
+and, for each member Ui of this family, let
+Bi = {v ∈V (G) : |NG(v) ∩Ui| > 2k/3}.
+Observation 6.3. For each i, the following hold. (i) Ui ⊆Bi; (ii) Bi ∩Bj = ∅for every j̸ = i; (iii) |Bi|−|Ui| <
+2ε(k + 1); (iv) |Bi| < (1 + 2ε)(k + 1); (v) dG[Bi](x) ≤3ε(k + 1) for every x ∈Ui; (vi) |NG(x) \ Bi| < k/3 for
+every x ∈Bi \ Ui.
+Proof. For x ∈Ui, |NG(x) \ Ui| ≤k + 1 −|Ui| + ε(k + 1) ≤ε(2k + 2 −r) < k/3, proving (i).
+Since
+Ui ∩Uj = ∅for i̸ = j, any x ∈Bi ∩Bj would satisfy k = dG(x) ≥|NG(x) ∩Ui| + |NG(x) ∩Uj| > 4k/3, a
+contradiction. This proves (ii). Each vertex of Bi \ Ui has more than 2k/3 neighbors in Ui, while each vertex
+of Ui has at most ε(2k + 2 −r) neighbors outside Ui. Counting edges between Ui and Bi \ Ui therefore gives
+(2k/3)(|Bi| −|Ui|) ≤eG(Ui, Bi \ Ui) ≤|Ui|ε(2k + 2 −r) < (4k/3)ε(k + 1), where the last inequality uses |Ui| ≤k
+and r > 2(k + 1)/3. This proves (iii). Now (iv) follows from (iii) and |Ui| ≤k. For x ∈Ui, at most ε(k + 1)
+vertices in Ui \ {x} and at most |Bi| −|Ui| vertices in Bi \ Ui are nonadjacent to x in G. Hence (iii) gives
+dG[Bi](x) ≤ε(k + 1) + |Bi| −|Ui| < 3ε(k + 1), proving (v). Finally, (vi) follows immediately from (i) and the
+definition of Bi.
+For each i and x ∈Bi, let di(x) = |NG(x) \ Bi|. Since G is k-regular, we have
+di(x) = k + 1 −|Bi| + dG[Bi](x).
+(6.4)
+We first establish the counting inequality in Claim 6.4 for use in the proofs of Claims 6.5 and 6.6.
+Claim 6.4. For any m selected sets Bi, write them as B1, . . . , Bm and relabel the corresponding Ui, di accordingly.
+Let R = V (G) \ Sm
+i=1 Bi. Then a lower bound for Ψ(G[R]) + m(k + 1)3 −Ψ(G) is
+m
+X
+i=1
+(k + 1 −|Bi|)3 + 3
+m
+X
+i=1
+X
+x∈Bi
+di(x)
+|Bi| −2dG[Bi](x)
+
+−3
+m
+X
+i=1
+X
+v∈R
+|NG(v) ∩Bi|2.
+12
+===== page 13 =====
+Proof. Applying the complement identity (6.2) to G[Bi] gives
+τ(G[Bi]) =
+|Bi|
+3
+
+−(|Bi| −2)e(G[Bi]) +
+X
+x∈Bi
+dG[Bi](x)
+2
+
+−τ(G[Bi]).
+Using the preceding identity together with the definition of Ψ and the handshaking lemma, we obtain
+Ψ(G[Bi]) = |Bi| + 6e(G[Bi]) + 6τ(G[Bi])
+= |Bi| + 6
+|Bi|
+2
+
+−6e(G[Bi]) + 6
+|Bi|
+3
+
+−6(|Bi| −2)e(G[Bi]) + 6
+X
+x∈Bi
+dG[Bi](x)
+2
+
+−6τ(G[Bi])
+= |Bi|3 −3(|Bi| −1)
+X
+x∈Bi
+dG[Bi](x) + 3
+X
+x∈Bi
+dG[Bi](x)
+dG[Bi](x) −1
+
+−6τ(G[Bi])
+= |Bi|3 −3
+X
+x∈Bi
+dG[Bi](x)
+|Bi| −dG[Bi](x)
+
+−6τ(G[Bi]).
+By Observation 6.3(ii), Bi ∩Bj = ∅for distinct i, j ∈[m]. Recall that Ψ(G) counts ordered triples of vertices,
+with repetitions allowed, in which any two distinct vertices are adjacent. Every such triple not contained in one
+of B1, . . . , Bm, R contains a vertex x ∈Bi with the other two vertices outside Bi, or a vertex v ∈R with the
+other two vertices in the same Bi. Choosing the other two vertices in order and allowing x or v to occur first,
+second, or third gives at most 3di(x)2 triples for each x ∈Bi in the first case and 3|NG(v) ∩Bi|2 triples for each
+v ∈R in the second. Hence
+Ψ(G) ≤Ψ(G[R]) +
+m
+X
+i=1
+Ψ(G[Bi]) + 3
+m
+X
+i=1
+X
+x∈Bi
+di(x)2 + 3
+m
+X
+i=1
+X
+v∈R
+|NG(v) ∩Bi|2.
+For each i, substituting (6.4) into the expression for Ψ(G[Bi]) above and simplifying gives
+(k + 1)3 −Ψ(G[Bi]) −3
+X
+x∈Bi
+di(x)2 = (k + 1 −|Bi|)3 + 3
+X
+x∈Bi
+di(x)
+|Bi| −2dG[Bi](x)
+
++ 6τ(G[Bi]).
+Summing over i, using the preceding bound on Ψ(G), and discarding the nonnegative terms 6τ(G[Bi]) proves
+the claim.
+Claim 6.5. At most two sets Bi have size greater than k + 1.
+Proof. Suppose that, after relabeling the indices, B1, B2, B3 all have size greater than k + 1. Let R = V (G) \
+S3
+i=1 Bi and s = P3
+i=1(|Bi| −k −1). Clearly, s ≥3.
+For each i ∈[3], Observation 6.3(i) gives Ui ⊆Bi, and Observation 6.3(iii) gives |Bi|−|Ui| < 2ε(k+1) < k/24.
+Thus, for v ∈R, the definition of Bi gives |NG(v) ∩Ui| ≤2k/3 and |NG(v) ∩(Bi \ Ui)| < k/24. Using these
+neighbor bounds we obtain, for v ∈R,
+|NG(v) ∩Bi|2 = |NG(v) ∩Ui|2 + 2|NG(v) ∩Ui| |NG(v) ∩(Bi \ Ui)| + |NG(v) ∩(Bi \ Ui)|2
+≤3k
+4 |NG(v) ∩Ui| + k
+4|NG(v) ∩(Bi \ Ui)|.
+For x ∈Ui, Observation 6.3(v) gives dG[Bi](x) ≤3ε(k + 1), so |Bi| −2dG[Bi](x) > 3k/4. For x ∈Bi \ Ui,
+Observation 6.3(vi) gives di(x) < k/3. Together with |Bi| < (1+2ε)(k+1) from Observation 6.3(iv), identity (6.4)
+gives |Bi| −2dG[Bi](x) = 2(k + 1) −|Bi| −2di(x) > k/4. Summing the preceding square bound over v ∈R,
+counting edges, and using R ⊆V (G) \ Bi and these coefficient bounds, we obtain
+X
+v∈R
+|NG(v) ∩Bi|2 ≤3k
+4 eG(Ui, R) + k
+4eG(Bi \ Ui, R)
+≤3k
+4
+X
+x∈Ui
+di(x) + k
+4
+X
+x∈Bi\Ui
+di(x)
+≤
+X
+x∈Bi
+di(x)
+|Bi| −2dG[Bi](x)
+
+.
+Using this inequality in Claim 6.4 with m = 3, and using P3
+i=1(|Bi| −k −1)3 ≤s3, we obtain
+Ψ(G) ≤Ψ(G[R]) + 3(k + 1)3 +
+3
+X
+i=1
+(|Bi| −k −1)3 ≤Ψ(G[R]) + 3(k + 1)3 + s3.
+13
+===== page 14 =====
+By Observation 6.3(ii), Bi ∩Bj = ∅for i̸ = j, so |R| = (q −3)(k + 1) + (r −s). Observation 6.3(iv) gives
+|Bi| < (1 + 2ε)(k + 1) for each i ∈[3]. Since ε < 1/100, we have s < 6ε(k + 1) < (k + 1)/10, which together with
+r > 2(k + 1)/3 gives (k + 1)/2 < r −s < k + 1. Since q ≥2M > 3 and G is k-regular, we have q −3 ≥0 and
+∆(G[R]) ≤k. Thus Lemma 3.2 applies to G[R] and gives Ψ(G[R]) ≤(q −3)(k + 1)3 + (r −s)3. Substituting
+this into the preceding bound on Ψ(G) yields
+Ψ(G) ≤q(k + 1)3 + (r −s)3 + s3 = gk+1(n) −3sr(r −s).
+Since r > 2(k+1)/3, r−s > (k+1)/2, and s ≥3, we have 3sr(r−s) > s(k+1)2 ≥3(k+1)2 > 9(k+1)(k+1−r),
+contradicting (6.3). Thus at most two sets Bi have size greater than k + 1.
+Claim 6.6. Fewer than M sets Bi have size at most k + 1.
+Proof. Suppose that B1, . . . , BM all have size at most k + 1, after relabeling.
+Let R = V (G) \ SM
+i=1 Bi,
+t = PM
+i=1(k + 1 −|Bi|),
+D =
+M
+X
+i=1
+X
+x∈Ui
+dG[Bi](x),
+and
+Q =
+M
+X
+i=1
+X
+v∈R
+|NG(v) ∩Ui|2.
+By Observation 6.3(i), Ui ⊆Bi, so k+1−|Bi| ≤k+1−|Ui| ≤ε(k+1−r) and hence t ≤Mε(k+1−r) < (k+1−r)/4.
+We establish lower and upper bounds for Ψ(G[R]) + 3Q.
+Lower bound. Since Ui ⊆Bi and |NG(v) ∩(Bi \ Ui)| ≤|Bi| −|Ui|, for v ∈R
+X
+v∈R
+|NG(v) ∩Bi|2 −|NG(v) ∩Ui|2
+= 2
+X
+v∈R
+|NG(v) ∩Ui| |NG(v) ∩(Bi \ Ui)| +
+X
+v∈R
+|NG(v) ∩(Bi \ Ui)|2
+≤2(|Bi| −|Ui|)
+X
+v∈R
+|NG(v) ∩Ui| + (|Bi| −|Ui|)
+X
+v∈R
+|NG(v) ∩(Bi \ Ui)|
+= 2(|Bi| −|Ui|)
+X
+x∈Ui
+|NG(x) ∩R| + (|Bi| −|Ui|)
+X
+x∈Bi\Ui
+|NG(x) ∩R|
+≤2(|Bi| −|Ui|)
+X
+x∈Ui
+di(x) + (|Bi| −|Ui|)
+X
+x∈Bi\Ui
+di(x).
+(6.5)
+Next, |Ui| ≥k + 1 −ε(k + 1 −r) gives |Ui|2 ≥(k + 1)2 −2ε(k + 1)(k + 1 −r). Since k + 1 −|Bi| ≥0, we have
+3(k + 1 −|Bi|)|Ui|2 ≥
+3(k + 1)2 −6ε(k + 1)(k + 1 −r)
+
+(k + 1 −|Bi|).
+(6.6)
+For x ∈Ui, the inclusion Ui ⊆Bi and the defining conditions on Ui give di(x) ≤k + 1 −|Ui| + ε(k + 1). Since
+|Bi| ≤k + 1, we have 2|Ui| −|Bi| −2di(x) ≥4|Ui| −3(k + 1) −2ε(k + 1) ≥5(k + 1)/6. For x ∈Bi \ Ui,
+Observation 6.3(vi) gives di(x) < k/3, so |Ui| −2di(x) > |Ui| −2k/3 ≥(k + 1)/6. Combining these bounds with
+the handshaking lemma, we obtain
+3
+X
+x∈Ui
+dG[Bi](x)(2|Ui| −|Bi| −2di(x)) + 3
+X
+x∈Bi\Ui
+dG[Bi](x)(|Ui| −2di(x))
+≥2(k + 1)
+X
+x∈Ui
+dG[Bi](x) + (k + 1)e(G[Bi])
+≥2k
+X
+x∈Ui
+dG[Bi](x) + (k + 1)e(G[Bi]).
+(6.7)
+Finally, apply Claim 6.4 with m = M and add 3Q to both sides. Since the square-sum difference has
+coefficient −3, the upper bound in (6.5) gives a lower bound for Ψ(G[R]) + 3Q + M(k + 1)3 −Ψ(G). More
+explicitly, this lower bound is the sum over i of the following expressions, which we rewrite by grouping the
+14
+===== page 15 =====
+terms over Ui and Bi \ Ui and using (6.4).
+(k + 1 −|Bi|)3 + 3
+X
+x∈Bi
+di(x)
+|Bi| −2dG[Bi](x)
+
+−6(|Bi| −|Ui|)
+X
+x∈Ui
+di(x) −3(|Bi| −|Ui|)
+X
+x∈Bi\Ui
+di(x)
+= (k + 1 −|Bi|)3 + 3
+X
+x∈Ui
+di(x)
+2|Ui| −|Bi| −2dG[Bi](x)
+
++ 3
+X
+x∈Bi\Ui
+di(x)
+|Ui| −2dG[Bi](x)
+
+= (k + 1 −|Bi|)3 + 3
+X
+x∈Ui
+(k + 1 −|Bi|)(2|Ui| −|Bi|) + 3
+X
+x∈Bi\Ui
+(k + 1 −|Bi|)|Ui|
++ 3
+X
+x∈Ui
+dG[Bi](x)(2|Ui| −|Bi| −2di(x)) + 3
+X
+x∈Bi\Ui
+dG[Bi](x)(|Ui| −2di(x))
+= (k + 1 −|Bi|)3 + 3(k + 1 −|Bi|)|Ui|2
++ 3
+X
+x∈Ui
+dG[Bi](x)(2|Ui| −|Bi| −2di(x)) + 3
+X
+x∈Bi\Ui
+dG[Bi](x)(|Ui| −2di(x)).
+Summing the last expression above over i ∈[M], using (6.6) and (6.7), and discarding the nonnegative terms
+(k + 1 −|Bi|)3, we obtain
+Ψ(G[R]) + 3Q + M(k + 1)3 −Ψ(G) ≥(3(k + 1)2 −6ε(k + 1)(k + 1 −r))t + 2kD + (k + 1)
+M
+X
+i=1
+e(G[Bi]). (6.8)
+Upper bound. We first estimate Q. Counting edges from the pairwise disjoint sets Ui to R ⊆V (G) \ Bi and
+using (6.4), the bounds |Ui| ≤k from the choice of Ui and |Bi| ≤k + 1 from our supposition, and the definitions
+of D, t, we obtain
+eG
+
+R,
+M
+[
+i=1
+Ui
+
+=
+M
+X
+i=1
+X
+x∈Ui
+|NG(x) ∩R| ≤
+M
+X
+i=1
+X
+x∈Ui
+di(x) =
+M
+X
+i=1
+|Ui|(k + 1 −|Bi|) + D ≤kt + D.
+(6.9)
+For v ∈R and i ∈[M], the definition of Bi and the fact that G is k-regular give |NG(v)∩Ui| ≤min{2k/3, k −
+dG[R](v)}. Since the sets Ui are pairwise disjoint, it follows that
+Q =
+M
+X
+i=1
+X
+v∈R
+|NG(v) ∩Ui|2 ≤
+X
+v∈R
+min{2k/3, k −dG[R](v)}
+NG(v) ∩
+M
+[
+i=1
+Ui
+ .
+(6.10)
+By Observation 6.3(ii), the sets Bi are pairwise disjoint, so |R| = (q −M)(k + 1) + r + t ≥t. Choose t
+vertices of smallest degree in G[R], and let W and W ′ consist of those with degree at most r −1 and at least r,
+respectively. Then |W| + |W ′| = t.
+Since G is k-regular,
+NG(v) ∩SM
+i=1 Ui
+ ≤k for every v ∈R, and (6.9) bounds the sum of these counts over
+v ∈R by kt + D. The t largest values of min{2k/3, k −dG[R](v)} occur on W ∪W ′, and all values are at most
+2k/3. Applying these bounds to (6.10) gives
+Q ≤k
+X
+v∈W ∪W ′
+min{2k/3, k −dG[R](v)} + 2k
+3 D.
+For v ∈W ′, the inequality dG[R](v) ≥r gives min{2k/3, k −dG[R](v)} ≤k −r < k + 1 −r. Splitting the sum
+over W ∪W ′ therefore yields
+Q ≤k
+X
+v∈W
+min{2k/3, k −dG[R](v)} + k(k + 1 −r)|W ′| + 2k
+3 D.
+(6.11)
+Next, deleting v ∈W from G[R] removes v, its dG[R](v) incident edges, and at most
+dG[R](v)
+2
+
+triangles
+containing v. By the definition of Ψ, each deleted vertex contributes 1 and each deleted edge or triangle 6.
+Summing over v ∈W counts every deleted edge and triangle at least once, giving
+Ψ(G[R]) −Ψ(G[R \ W]) ≤
+X
+v∈W
+
+1 + 6dG[R](v) + 6
+dG[R](v)
+2
+
+=
+X
+v∈W
+1 + 3dG[R](v)(dG[R](v) + 1)
+
+.
+(6.12)
+15
+===== page 16 =====
+We add the upper bound (6.12) on the loss of Ψ from deleting W to three times the sum over v ∈W in (6.11).
+Since dG[R](v) ≤r −1, we have dG[R](v)(dG[R](v) + 1) ≤r dG[R](v). It holds that
+1 + 3dG[R](v)(dG[R](v) + 1) + 3k min{2k/3, k −dG[R](v)}
+≤1 + 3r dG[R](v) + 3r min{2k/3, k −dG[R](v)} + 3(k −r) min{2k/3, k −dG[R](v)}
+≤1 + 3r dG[R](v) + 3r(k −dG[R](v)) + 2k(k −r)
+< 3(k + 1)2 −(k + 1)(k + 1 −r).
+(6.13)
+Combining (6.12) with three times (6.11) and applying (6.13) for each v ∈W, we obtain
+Ψ(G[R]) + 3Q ≤Ψ(G[R \ W]) +
+3(k + 1)2 −(k + 1)(k + 1 −r)
+
+|W| + 3k(k + 1 −r)|W ′| + 2kD.
+(6.14)
+We next bound Ψ(G[R \ W]) + 3k(k + 1 −r)|W ′|. The graph G[R \ W] has (q −M)(k + 1) + r + |W ′| vertices
+and maximum degree at most k, with q −M ≥0 and 0 ≤r + |W ′| ≤r + t < k + 1, so Lemma 3.2 gives
+Ψ(G[R \ W]) ≤(q −M)(k + 1)3 + (r + |W ′|)3. Since 0 ≤|W ′| ≤t < (k + 1 −r)/4 < r, we have 3r|W ′| + |W ′|2 ≤
+4r|W ′| ≤r(k+1−r). Expanding the cube therefore gives Ψ(G[R\W]) ≤(q −M)(k+1)3 +r3 +r(2r+k+1)|W ′|.
+For the second term, 2(k +1)/3 < r ≤k gives 3k < 2(k +1+r), so 3k(k +1−r)|W ′| ≤2(k +1+r)(k +1−r)|W ′|.
+Adding these two bounds we obtain
+Ψ(G[R \ W]) + 3k(k + 1 −r)|W ′| ≤(q −M)(k + 1)3 + r3 +
+3(k + 1)2 −(k + 1)(k + 1 −r)
+
+|W ′|.
+(6.15)
+Substituting (6.15) into (6.14) and using |W| + |W ′| = t gives
+Ψ(G[R]) + 3Q ≤(q −M)(k + 1)3 + r3 +
+3(k + 1)2 −(k + 1)(k + 1 −r)
+
+t + 2kD.
+(6.16)
+Finally, substituting (6.16) into (6.8) cancels 2kD. Dividing by k + 1 and using (6.3), we obtain
+(1 −6ε)(k + 1 −r)
+M
+X
+i=1
+(k + 1 −|Bi|) +
+M
+X
+i=1
+e(G[Bi]) ≤gk+1(n) −Ψ(G)
+k + 1
+≤9(k + 1 −r).
+However, if |Bi| ≤k, the inequalities k +1−|Bi| ≥1 and 1−6ε > η imply that (1−6ε)(k +1−r)(k +1−|Bi|) >
+η(k+1−r). If |Bi| = k+1, then k+1−|Bi| = 0, and since the sets Bi are pairwise disjoint by Observation 6.3(ii),
+Lemma 6.2 gives the nonedge bound e(G[Bi]) > ηk > η(k + 1 −r) for all but at most one such index. Since at
+least M −1 indices contribute more than η(k + 1 −r), all terms are nonnegative, and M > 1 + 9/η, the left-hand
+side exceeds (M −1)η(k + 1 −r) > 9(k + 1 −r), a contradiction.
+Claim 6.7. Let R = V (G)\S
+i Bi, where the union is over all sets Bi. Then e(G[NG[v]]) > ε2(k+1)(k+1−r)/2
+for every v ∈R. Consequently, |R| ≤4ε−2(k + 1).
+Proof. For each v ∈V (G), let Fv = G[NG[v]]. Fix v ∈R, and let X = {x ∈NG[v] : dFv(x) ≤ε(k + 1)}. We first
+show that X is disjoint from every Ui. Suppose that x ∈X ∩Ui. By Observation 6.3(i), Ui ⊆Bi, so v /∈Ui and
+x ∈NG(v). Since G is k-regular, dFv(x) = |NG(x) \ NG[v]|. Splitting Ui \ NG(v) according to adjacency to x in
+G gives
+|Ui \ NG(v)| ≤dG[Ui](x) + |NG(x) \ NG[v]| ≤ε(k + 1) + dFv(x).
+Using the preceding estimate and the defining conditions on Ui and X, we obtain
+|NG(v) ∩Ui| = |Ui| −|Ui \ NG(v)| ≥|Ui| −ε(k + 1) −dFv(x) ≥k + 1 −ε(k + 1 −r) −2ε(k + 1) > 2k/3,
+contradicting v /∈Bi.
+Since X is disjoint from every Ui, ∆(G[X]) ≤ε(k + 1), and ε(k + 1 −r) > 1, the maximality of the family
+{Ui} gives |X| < k + 1 −ε(k + 1 −r). Otherwise, a subset of X of size min{|X|, k} could be added to the family.
+Every vertex of NG[v] \ X has degree greater than ε(k + 1) in Fv. Since |NG[v]| = k + 1, the handshaking
+lemma and the bound |X| < k + 1 −ε(k + 1 −r) give
+2e(Fv) ≥
+X
+x∈NG[v]\X
+dFv(x) > ε(k + 1)|NG[v] \ X| = ε(k + 1)(k + 1 −|X|) > ε2(k + 1)(k + 1 −r).
+(6.17)
+For each v ∈V (G), the edges of Fv correspond to the induced copies of P3 centered at v, so
+X
+v∈R
+e(Fv) ≤
+X
+v∈V (G)
+e(Fv) = ν(G).
+Combining this with (6.17) and (6.3) gives (1/2)|R|ε2(k + 1)(k + 1 −r) ≤ν(G) ≤2(k + 1)2(k + 1 −r), and
+hence |R| ≤4ε−2(k + 1).
+16
+===== page 17 =====
+Claims 6.5 and 6.6 show that fewer than 2M sets Bi occur. Observation 6.3(iv) gives |Bi| < (1 + 2ε)(k + 1)
+for each i. Together with Claim 6.7, these bounds yield
+n < 2M(1 + 2ε)(k + 1) + 4ε−2(k + 1) = O(k).
+If q < 2M, then n < 2M(k + 1) = O(k). For q ≥2M, Theorem 1.1 forces a Kk+1 component if r is odd or
+r ≤2(k + 1)/3. In the remaining range, Lemmas 6.1 and 6.2 give n = O(k) when k + 1 −r ≤ε−1. Together
+with the bound above, these reductions show that, for some absolute C, every extremal k-regular graph on at
+least Ck vertices contains a Kk+1 component. This completes the proof of the assertion stated at the start of
+this section.
+Note that for n ≥Ck, deleting a Kk+1 component from an extremal k-regular graph on n + k + 1 vertices
+leaves an extremal graph on n vertices. The recurrence and the characterization of extremal graphs follow.
+Declaration of AI assistance
+During the preparation of this work, the authors used OpenAI Codex to assist with the development of some
+mathematical proofs. The authors reviewed the AI-assisted material and take full responsibility for the correctness
+of the proofs and the content of the article.
+References
+[1] J. Alexander, J. Cutler and T. Mink, Independent sets in graphs with given minimum degree, Electron. J.
+Combin. 19 (2012), no. 3, Paper No. P37.
+[2] J. Alexander and T. Mink, A new method for enumerating independent sets of a fixed size in general graphs,
+J. Graph Theory 81 (2016), no. 1, 57–72.
+[3] N. Alon, Independent sets in regular graphs and sum-free subsets of finite groups, Israel J. Math. 73 (1991),
+247–256.
+[4] N. Alon and C. Shikhelman, Many T copies in H-free graphs, J. Combin. Theory Ser. B 121 (2016),
+146–172.
+[5] J. A. Bondy and U. S. R. Murty, Graph Theory, Graduate Texts in Mathematics, vol. 244, Springer, London,
+2008.
+[6] S. Cambie, R. de Joannis de Verclos and R. J. Kang, Regular Tur´an numbers and some Gan–Loh–Sudakov-
+type problems, J. Graph Theory 102 (2023), no. 1, 67–85.
+[7] Y. Caro and Z. Tuza, Regular Tur´an numbers, Australas. J. Combin. 78 (2020), no. 1, 133–144.
+[8] Z. Chase, The maximum number of triangles in a graph of given maximum degree, Adv. Comb. (2020),
+Paper No. 10, 5 pp.
+[9] J. Cutler and A. J. Radcliffe, The maximum number of complete subgraphs in a graph with given maximum
+degree, J. Combin. Theory Ser. B 104 (2014), 60–71.
+[10] J. Cutler and A. J. Radcliffe, The maximum number of complete subgraphs of fixed size in a graph with
+given maximum degree, J. Graph Theory 84 (2017), no. 2, 134–145.
+[11] E. Davies, M. Jenssen, W. Perkins and B. Roberts, Independent sets, matchings, and occupancy fractions,
+J. Lond. Math. Soc. (2) 96 (2017), 47–66.
+[12] J. Engbers and D. Galvin, Counting independent sets of a fixed size in graphs with a given minimum degree,
+J. Graph Theory 76 (2014), no. 2, 149–168.
+[13] W. Gan, P.-S. Loh and B. Sudakov, Maximizing the number of independent sets of a fixed size, Combin.
+Probab. Comput. 24 (2015), 521–527.
+[14] S.-C. Gong, N. Yang, J.-J. Wang and Y.-H. Chen, On a conjecture of regular graphs having the minimum
+number of induced paths of length two, Discrete Math. 349 (2026), no. 4, Paper No. 114936.
+17
+===== page 18 =====
+[15] V. Harangi, On the density of triangles and squares in regular finite and unimodular random graphs,
+Combinatorica 33 (2013), no. 5, 531–548.
+[16] J. He, X. Hou, J. Ma and T. Xie, Counting triangles in regular graphs, J. Graph Theory 107 (2024), no. 4,
+759–777.
+[17] P. van der Hoorn, G. Lippner and E. Mossel, Regular graphs with many triangles are structured, Electron.
+J. Combin. 29 (2022), no. 1, Paper No. P1.7.
+[18] J. Kahn, An entropy approach to the hard-core model on bipartite graphs, Combin. Probab. Comput. 10
+(2001), 219–237.
+[19] A. S. L. Lo, Triangles in regular graphs with density below one half, Combin. Probab. Comput. 18 (2009),
+no. 3, 435–440.
+[20] B. D. McKay, Spanning trees in regular graphs, European J. Combin. 4 (1983), no. 2, 149–160.
+[21] J. Petersen, Die Theorie der regul¨aren graphs, Acta Math. 15 (1891), 193–220.
+[22] L. Petingi and J. Rodr´ıguez, A new technique for the characterization of graphs with a maximum number
+of spanning trees, Discrete Math. 244 (2002), 351–373.
+[23] A. Sah, M. Sawhney, D. Stoner and Y. Zhao, The number of independent sets in an irregular graph, J.
+Combin. Theory Ser. B 138 (2019), 172–195.
+[24] A. Schrijver, Counting 1-factors in regular bipartite graphs, J. Combin. Theory Ser. B 72 (1998), 122–135.
+[25] Y. Zhao, The number of independent sets in a regular graph, Combin. Probab. Comput. 19 (2010), 315–320.
+18

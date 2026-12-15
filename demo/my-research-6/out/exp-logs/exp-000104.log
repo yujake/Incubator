@@ -1,0 +1,12 @@
+# midband-f3-n-le-10
+# 脚本 code/exp/midband3.py  sha256=9d21001156f6544f03a9a95c410ae463b0a9b243f685d66956cff07d15785bc2
+# exit_code=None  runtime=1800.703s（超时）
+# claim: 设 n ∈ {6,8,10}、k 为整数且 ⌊n/2⌋+1 ≤ k ≤ ⌈2n/3⌉−1，G 为 n 顶点、连通、无桥、k-正则简单图；则存在 G 的边定向，使每个顶点都落在长度 3 的有向圈上（即该 (n,k) 上 f(n,k)=3）。
+----- stdout -----
+PROGRESS: {"n": 6, "band": [], "feasible": [], "note": "中间带无整数 k"}
+PROGRESS: {"n": 9, "band": [5], "feasible": [], "note": "中间带 k 的 n*k 为奇数 => k-正则图不存在"}
+PROGRESS: {"n": 7, "k": 4, "graphs": 2, "supports": 2, "refutes": 0, "undecided": 0, "brute_checked": 2, "brute_agree": 2, "seconds": 0.0}
+PROGRESS: {"n": 8, "k": 5, "graphs": 3, "supports": 3, "refutes": 0, "undecided": 0, "brute_checked": 0, "brute_agree": 0, "seconds": 0.0}
+----- stderr -----
+
+[超时] 超过 timeout=1800s，进程已被杀掉

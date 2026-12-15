@@ -1,0 +1,125 @@
+# tool-probe-gen-timing-v2
+# 脚本 code/exp/exp-000012.py  sha256=bfa09277d46d1f5c
+# exit_code=None  runtime=2400.719s（超时）
+# claim: 工具探路（非数学命题）：把同构去重的分桶键换成「逐点个性化 WL 多重集」（桶内仍用精确同构判定）之后，自写生成器在本趟实际用到的每个 (n,d) 上给出的 d-正则简单图同构类数仍与文献值逐格一致，并且 (n,d)=(12,4) 的生成时间降到可接受量级
+----- stdout -----
+PROGRESS: {"n": 4, "d": 0, "k": 3, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"n": 5, "d": 0, "k": 4, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 5, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 3, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"n": 6, "d": 1, "k": 4, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": 1, "level_sizes": [1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 6, "d": 0, "k": 5, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 15, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 5, "kept": 2, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 5, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 6, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 3, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 3, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 3, "kept": 2, "max_bucket": 1}
+PROGRESS: {"n": 7, "d": 2, "k": 4, "expected": 2, "generated": 2, "match": true, "sec": 0.016, "max_bucket": 1, "level_sizes": [1, 1, 2, 3, 3, 3, 3, 2], "error": null}
+PROGRESS: {"n": 7, "d": 0, "k": 6, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 21, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 6, "kept": 2, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 6, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 11, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 8, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 4, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 4, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 7, "cand": 4, "kept": 3, "max_bucket": 1}
+PROGRESS: {"n": 8, "d": 2, "k": 5, "expected": 3, "generated": 3, "match": true, "sec": 0.016, "max_bucket": 1, "level_sizes": [1, 1, 2, 3, 4, 4, 4, 4, 3], "error": null}
+PROGRESS: {"gen_level": 0, "cand": 7, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 5, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 3, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 7, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"n": 8, "d": 1, "k": 6, "expected": 1, "generated": 1, "match": true, "sec": 0.004, "max_bucket": 1, "level_sizes": [1, 1, 1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 8, "d": 0, "k": 7, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 28, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 7, "kept": 2, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 7, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 16, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 15, "kept": 6, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 11, "kept": 6, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 6, "kept": 6, "max_bucket": 1}
+PROGRESS: {"gen_level": 7, "cand": 6, "kept": 6, "max_bucket": 1}
+PROGRESS: {"gen_level": 8, "cand": 6, "kept": 4, "max_bucket": 1}
+PROGRESS: {"n": 9, "d": 2, "k": 6, "expected": 4, "generated": 4, "match": true, "sec": 0.021, "max_bucket": 1, "level_sizes": [1, 1, 2, 3, 4, 6, 6, 6, 6, 4], "error": null}
+PROGRESS: {"n": 9, "d": 0, "k": 8, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 84, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 28, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 35, "kept": 8, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 79, "kept": 16, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 89, "kept": 35, "max_bucket": 4}
+PROGRESS: {"gen_level": 5, "cand": 124, "kept": 55, "max_bucket": 7}
+PROGRESS: {"gen_level": 6, "cand": 70, "kept": 52, "max_bucket": 18}
+PROGRESS: {"gen_level": 7, "cand": 52, "kept": 45, "max_bucket": 18}
+PROGRESS: {"gen_level": 8, "cand": 45, "kept": 43, "max_bucket": 18}
+PROGRESS: {"gen_level": 9, "cand": 43, "kept": 21, "max_bucket": 18}
+PROGRESS: {"n": 10, "d": 3, "k": 6, "expected": 21, "generated": 21, "match": true, "sec": 0.227, "max_bucket": 18, "level_sizes": [1, 1, 3, 8, 16, 35, 55, 52, 45, 43, 21], "error": null}
+PROGRESS: {"gen_level": 0, "cand": 36, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 8, "kept": 2, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 8, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 22, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 21, "kept": 6, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 20, "kept": 9, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 17, "kept": 8, "max_bucket": 1}
+PROGRESS: {"gen_level": 7, "cand": 8, "kept": 8, "max_bucket": 1}
+PROGRESS: {"gen_level": 8, "cand": 8, "kept": 8, "max_bucket": 1}
+PROGRESS: {"gen_level": 9, "cand": 8, "kept": 5, "max_bucket": 1}
+PROGRESS: {"n": 10, "d": 2, "k": 7, "expected": 5, "generated": 5, "match": true, "sec": 0.056, "max_bucket": 1, "level_sizes": [1, 1, 2, 3, 4, 6, 9, 8, 8, 8, 5], "error": null}
+PROGRESS: {"gen_level": 0, "cand": 9, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 7, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 5, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 3, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 7, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 8, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 9, "cand": 1, "kept": 1, "max_bucket": 1}
+PROGRESS: {"n": 10, "d": 1, "k": 8, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": 1, "level_sizes": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 10, "d": 0, "k": 9, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 210, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 84, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 140, "kept": 17, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 385, "kept": 81, "max_bucket": 3}
+PROGRESS: {"gen_level": 4, "cand": 1210, "kept": 240, "max_bucket": 18}
+PROGRESS: {"gen_level": 5, "cand": 1482, "kept": 866, "max_bucket": 302}
+PROGRESS: {"gen_level": 6, "cand": 2433, "kept": 1622, "max_bucket": 880}
+PROGRESS: {"gen_level": 7, "cand": 1857, "kept": 1446, "max_bucket": 915}
+PROGRESS: {"gen_level": 8, "cand": 1446, "kept": 1168, "max_bucket": 915}
+PROGRESS: {"gen_level": 9, "cand": 1168, "kept": 992, "max_bucket": 915}
+PROGRESS: {"gen_level": 10, "cand": 992, "kept": 266, "max_bucket": 915}
+PROGRESS: {"n": 11, "d": 4, "k": 6, "expected": 266, "generated": 266, "match": true, "sec": 108.255, "max_bucket": 915, "level_sizes": [1, 1, 4, 17, 81, 240, 866, 1622, 1446, 1168, 992, 266], "error": null}
+PROGRESS: {"gen_level": 0, "cand": 45, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 9, "kept": 2, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 9, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 29, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 4, "cand": 28, "kept": 6, "max_bucket": 1}
+PROGRESS: {"gen_level": 5, "cand": 27, "kept": 9, "max_bucket": 1}
+PROGRESS: {"gen_level": 6, "cand": 31, "kept": 12, "max_bucket": 1}
+PROGRESS: {"gen_level": 7, "cand": 22, "kept": 11, "max_bucket": 1}
+PROGRESS: {"gen_level": 8, "cand": 11, "kept": 11, "max_bucket": 1}
+PROGRESS: {"gen_level": 9, "cand": 11, "kept": 11, "max_bucket": 1}
+PROGRESS: {"gen_level": 10, "cand": 11, "kept": 6, "max_bucket": 1}
+PROGRESS: {"n": 11, "d": 2, "k": 8, "expected": 6, "generated": 6, "match": true, "sec": 0.116, "max_bucket": 1, "level_sizes": [1, 1, 2, 3, 4, 6, 9, 12, 11, 11, 11, 6], "error": null}
+PROGRESS: {"n": 11, "d": 0, "k": 10, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 330, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 120, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 192, "kept": 17, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 556, "kept": 87, "max_bucket": 2}
+PROGRESS: {"gen_level": 4, "cand": 2086, "kept": 296, "max_bucket": 8}
+PROGRESS: {"gen_level": 5, "cand": 2885, "kept": 1443, "max_bucket": 298}
+PROGRESS: {"gen_level": 6, "cand": 10171, "kept": 5683, "max_bucket": 2643}
+PROGRESS: {"gen_level": 7, "cand": 14876, "kept": 10700, "max_bucket": 7107}
+PROGRESS: {"gen_level": 8, "cand": 12537, "kept": 9153, "max_bucket": 7107}
+----- stderr -----
+
+[超时] 超过 timeout=2400s，进程已被杀掉

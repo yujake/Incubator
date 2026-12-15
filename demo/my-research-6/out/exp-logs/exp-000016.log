@@ -1,0 +1,13 @@
+# T-truth-table-tail-n11-12
+# 脚本 code/exp/tt_finish.py  sha256=98db338e2be9e5dd
+# exit_code=0  runtime=2254.782s
+# claim: 设 G 为 n 顶点（n=11 或 n=12）、k-正则、连通、无桥的简单图，则对每个可行 (n,k)（n=11 时 k=6；n=12 时 k∈{7,8,9,10,11}），所有这样的 G 都存在边定向使每个顶点落在长度 3 的有向圈上。
+----- stdout -----
+PROGRESS: {"n": 11, "k": 6, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes_total": 266, "connected_bridgeless": 266, "secs": 803.9}
+PROGRESS: {"n": 12, "k": 7, "verdict": "UNKNOWN", "expected": "ALL_TRUE", "secs": 1391.1}
+PROGRESS: {"n": 12, "k": 8, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes_total": 94, "connected_bridgeless": 94, "secs": 57.6}
+PROGRESS: {"n": 12, "k": 9, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes_total": 9, "connected_bridgeless": 9, "secs": 1.4}
+PROGRESS: {"n": 12, "k": 10, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes_total": 1, "connected_bridgeless": 1, "secs": 0.2}
+PROGRESS: {"n": 12, "k": 11, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes_total": 1, "connected_bridgeless": 1, "secs": 0.3}
+REPRO_RESULT: {"result": "inconclusive", "bound": "n=11 k=6; n=12 k=7..11（补齐 n=4..12 真值表的剩余行）", "strategy": "exhaustive enumeration of k-regular iso classes (complement when k>n/2) + vertex-in-no-triangle refutation or Tseitin+complete DPLL", "scaling": {"rows": [{"n": 11, "k": 6, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes": 266, "cb": 266, "secs": 803.9, "candidates": 14165}, {"n": 12, "k": 7, "verdict": "UNKNOWN", "expected": "ALL_TRUE", "classes": null, "cb": null, "secs": 1391.1, "candidates": 40130}, {"n": 12, "k": 8, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes": 94, "cb": 94, "secs": 57.6, "candidates": 3956}, {"n": 12, "k": 9, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes": 9, "cb": 9, "secs": 1.4, "candidates": 351}, {"n": 12, "k": 10, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes": 1, "cb": 1, "secs": 0.2, "candidates": 42}, {"n": 12, "k": 11, "verdict": "ALL_TRUE", "expected": "ALL_TRUE", "classes": 1, "cb": 1, "secs": 0.3, "candidates": 1}], "unknown": 1, "refuted": 0, "total_secs": 2254.5}, "checked_all_rows": false}
+----- stderr -----

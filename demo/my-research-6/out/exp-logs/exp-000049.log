@@ -1,0 +1,20 @@
+# d1-dense-triangle-factor
+# 脚本 code/exp/e_d1_tri_factor_v3.py  sha256=51f252267acb3e00
+# exit_code=1  runtime=15.718s
+# claim: D1（稠密区路线前提 1，精确穷举，范围＝本行枚举的格子）：设 n ∈ {6,9,12} 且 3 | n，k 取遍满足 2n/3 ≤ k ≤ n−1 且 nk 为偶的全部取值，即 (6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)，并附 n=15 的 k∈{12,14} 两格；则上述每一格中，每一个连通的 n 顶点 k-正则简单图 G 都含有完美三角形因子（n/3 个两两顶点不相交、覆盖 V(G) 的三角形）。适用范围：n=15 的 k=10 一格未枚举（其补图是 15 顶点 4-正则图，同构类数远超本次预算），记 too_large，不在本命题范围内。
+----- stdout -----
+PROGRESS: {"note": "the log names the program by its real path and self-sha256", "program_file": "D:\\Incubator\\projects\\my-research-1\\code\\exp\\e_d1_tri_factor_v3.py", "program_sha256": "51f252267acb3e0026baa77d966d9f86d7be2dedd4322fbd5d24d7286ead62e3"}
+PROGRESS: {"component_size_multisets": {"4": 1}, "connected": 1, "cubic_census": 4, "iso_classes": 1, "labelings": 1}
+PROGRESS: {"component_size_multisets": {"6": 2}, "connected": 2, "cubic_census": 6, "iso_classes": 2, "labelings": 3}
+PROGRESS: {"component_size_multisets": {"4+4": 1, "8": 5}, "connected": 5, "cubic_census": 8, "iso_classes": 6, "labelings": 25}
+PROGRESS: {"component_size_multisets": {"10": 19, "6+4": 2}, "connected": 19, "cubic_census": 10, "iso_classes": 21, "labelings": 256}
+PROGRESS: {"component_size_multisets": {"12": 85, "4+4+4": 1, "6+6": 3, "8+4": 5}, "connected": 85, "cubic_census": 12, "iso_classes": 94, "labelings": 3057}
+PROGRESS: {"cubic12_split": {"connected": 85, "disconnected_counted": {"4+4+4": 1, "6+6": 3, "8+4": 5}, "disconnected_predicted": {"4+4+4": 1, "4+8": 5, "6+6": 3}, "total": 94}}
+SCRIPT_ERROR: {"msg": "cubic n=12: disconnected classes {(6, 6): 3, (8, 4): 5, (4, 4, 4): 1} != prediction {(4, 4, 4): 1, (4, 8): 5, (6, 6): 3}", "type": "AssertionError"}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\e_d1_tri_factor_v3.py", line 612, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-1\code\exp\e_d1_tri_factor_v3.py", line 484, in main
+    raise AssertionError("cubic n=12: disconnected classes %r != prediction %r" % (got, pred))
+AssertionError: cubic n=12: disconnected classes {(6, 6): 3, (8, 4): 5, (4, 4, 4): 1} != prediction {(4, 4, 4): 1, (4, 8): 5, (6, 6): 3}

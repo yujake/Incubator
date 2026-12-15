@@ -1,0 +1,416 @@
+===== page 1 =====
+Orientations making k-cycles cyclic
+Zita Helle
+Department of Computer Science and Information Theory
+Budapest University of Technology and Economics
+zita.helle@gmail.com
+G´abor Simonyi1
+MTA Alfr´ed R´enyi Institute of Mathematics,
+simonyi.gabor@renyi.mta.hu
+1Research partially supported by the Hungarian Foundation for Scientiﬁc Research Grant
+(OTKA) Nos. K104343 and K105840.
+arXiv:1502.06888v1  [math.CO]  24 Feb 2015
+===== page 2 =====
+Abstract
+We show that the minimum number of orientations of the edges of the n-vertex com-
+plete graph having the property that every triangle is made cyclic in at least one of them
+is ⌈log2(n −1)⌉. More generally, we also determine the minimum number of orientations
+of Kn such that at least one of them orients some speciﬁc k-cycles cyclically on every k-
+element subset of the vertex set. The questions answered by these results were motivated
+by an analogous problem of Vera T. S´os concerning triangles and 3-edge-colorings.
+Some variants of the problem are also considered.
+===== page 3 =====
+1
+Introduction
+How many diﬀerent sequences of a given length over the alphabet {0, 1, 2} can be given so,
+that for any three (pairwise distinct) sequences there is a position where all of them are
+diﬀerent, that is exactly one of them is 0, one is 1, and one is 2? Such a set of sequences
+we call triﬀerent, see [8]. Equivalently, what is the minimum length t such that there exist
+M distinct ternary sequences forming a triﬀerent set of sequences? This is a notoriously
+hard problem investigated as a special case of the perfect hashing problem as deﬁned in
+[4, 9].
+What happens if we want only some speciﬁed triples of our sequences being triﬀerent?
+Vera T. S´os asked such a question in 1991: How many diﬀerent 3-colorings of the edges
+of the complete graph Kn should be given if for each triangle there is at least one of
+these colorings that makes it completely 3-colored. In [8] an explicit construction is given
+proving that this minimum number is at most ⌈log2 n⌉−1. The best lower bound we
+know is ⌈log3(n−1)⌉given by a simple local consideration: the ternary sequences deﬁned
+by 3-colorings of the n −1 edges connected to any ﬁxed vertex should all be diﬀerent.
+There seems to be no reason to believe that such a simple lower bound obtained by a
+local argument would be sharp.
+In this note we consider an analogous problem involving orientations in place of col-
+orings. The question here is the minimum number of orientations of the edges of the
+complete graph Kn such that each triangle becomes cyclically oriented in at least one
+of them. A simple lower bound can be given here, too, by just looking at orientations
+locally: If the condition is satisﬁed then any pair of the n −1 edges attached to a ﬁxed
+vertex should be oriented in opposite directions (when viewing them from the common
+vertex) in at least one of our orientations. This gives the lower bound ⌈log2(n −1)⌉.
+Somewhat surprisingly, in this case, this simple lower bound is sharp. In fact, even
+the more general statement of Theorem 1 below is true.
+Deﬁnition 1 Let n ≥k ≥3 and Kn be the complete graph on vertex set [n] =
+{0, 1, . . . , n −1}. A family of orientations of the edges of Kn is called increasingly k-
+cycling if for any k-subset u1 < u2 < . . . < uk of the vertex set, there exists an orientation
+in our family that makes the cycle u1u2 . . . uku1 cyclically oriented.
+A family of orientations is called weakly k-cycling if for any k-subset w1, ..., wk of [n]
+there is an orientation making some k-cycle consisting of the vertices w1, ..., wk (in an
+arbitrary order) cyclically oriented.
+The minimum number of orientations in a weakly or increasingly k-cycling family for Kn
+is denoted by w(n, k) and t(n, k), respectively.
+Theorem 1
+w(n, k) = t(n, k) =
+
+log2
+n −1
+k −2
+
+.
+(1)
+1
+===== page 4 =====
+Note that the following corollary immediately follows by setting k = 3. (It was proven as
+a predecessor of the general theorem by the ﬁrst author in [5].) Note also that t(n, 3) =
+w(n, 3) is trivial, because all cyclic triangles are “increasingly cyclic”. We denote this
+common value by t(n).
+Corollary 1 ([5])
+t(n) = ⌈log2(n −1)⌉.
+The next section is devoted to the proof of the above theorem, while in Section 3 we
+discuss some variants of the problem.
+All logarithms are meant to be of base 2.
+2
+Proof of Theorem 1
+2.1
+Lower bound
+First we prove the easy fact that the right hand side of (1) is a lower bound for w(n, k)
+which obviously bounds t(n, k) from below.
+Assume we have t′ := w(n, k) orientations that satisfy the requirements. Fix a vertex u
+and consider the n −1 edges adjacent to u. Deﬁne a binary sequence of length t′ for each
+of these edges as follows. Let the ith bit of the sequence belonging to edge uv be 0 if the
+edge is oriented from u to v in the ith orientation. If it is oriented from v to u then the
+corresponding bit is 1.
+We claim that at most k −2 edges adjacent to u can get the same t′-length binary
+sequence this way. Indeed, if there were k −1 edges connecting u to v1, . . . , vk−1 and all
+oriented towards u or all oriented away from u then we could not have a cyclic k-cycle on
+vertices u, v1, . . . , vk−1. This is because that would need a pair of edges uvi and uvj such
+that one is oriented towards u and the other away from u. Thus we have at least
+ n−1
+k−2
+
+diﬀerent binary sequences, so the length of these should be at least
+
+log n−1
+k−2
+
+.
+2.2
+Upper bound
+To prove that the right hand side of (1) is also an upper bound we give a construction.
+We may assume that n = 2r(k −2) + 1 for some positive integer r. (Otherwise we simply
+make the construction for the ﬁrst such integer above n and then delete the superﬂuous
+points.)
+Consider the vertices of Kn put around a cycle in the cyclic order 0, 1, . . . n −1, 0. For
+a, b ∈{0, 1, . . . , n −1}, a̸ = b let d(a, b) denote b −a −1 if b > a and n −2 −(a −b −1) =
+n + b −a −1 = n −2 −d(b, a) if a > b. Thus d(a, b) is the number of vertices put on the
+cycle strictly between a and b when moving from a to b in the clockwise direction. For
+2
+===== page 5 =====
+each ordered pair (i, j) of vertices we deﬁne the value f(i, j) :=
+j
+d(a,b)
+k−2
+k
+. (Note that we
+write f(i, j) in place of f((i, j)).) For each pair of vertices i̸ = j consider the binary form
+of f(i, j). Since d(a, b) ≤n−2 < 2r(k−2) the number of binary digits of f(i, j) is at most
+r. If it is less, than put as many 0’s in front of this binary form as are missing for making
+it an r-digit binary sequence. We denote by fs(i, j) the sth bit in this extended binary
+form of f(i, j). We attach an orientation to each bit, this gives r = log n−1
+k−2 orientations.
+We orient the edge {i, j} from i to j in the ℓth orientation if fℓ(i, j) = 0. This deﬁnition is
+meaningful since d(i, j)+d(j, i) = n−2 = 2r(k −2)−1 implying f(i, j)+f(j, i) = 2r −1,
+thus fℓ(i, j) + fℓ(j, i) = 1 for all ℓ, that is fℓ(i, j) = 0 holds if and only if fℓ(j, i) = 1.
+Figure 1: The construction for n = 5, k = 3
+We have to prove now that this construction works. Let u1 < u2 < . . . < uk be k distinct
+vertices. The k-cycle they form is well oriented in our ℓth orientation if fℓ(ui, ui+1) = 0
+for all 1 ≤i ≤k, where the index k + 1 is meant to be 1.
+To show that such an
+ℓ∈{1, . . . , r} exists ﬁrst note that d(u1, u2) + d(u2, u3) + . . . d(uk−1, uk) + d(uk, u1) =
+n −k = 2r(k −2) −(k −1). Thus we have P
+1≤i≤k f(ui, ui+1) ≤
+P
+1≤i≤k d(ui,ui+1)
+k−2
+< 2r −1.
+If there was no ℓfor which all fℓ(ui, ui+1) = 0, then we would have at least one 1-digit
+at every position making
+P
+1≤i<≤k d(ui,ui+1)
+k−2
+≥Pr−1
+h=0 2h = 2r −1 contradicting the previous
+formula. This contradiction proves the statement.
+□
+3
+===== page 6 =====
+3
+Variants and open problems
+There are several ways to generalize or modify the problems treated above.
+Here we
+mention two of them and give some preliminary results.
+3.1
+Orienting simplices
+The following notions often come up in introductory texts on algebraic topology, in partic-
+ular when introducing simplicial homology cf. e.g. [6]. (We mention this only to motivate
+the following deﬁnitions, no knowledge of algebraic topology is needed for what follows.)
+Deﬁnition 2 An ordering of the vertices v1, . . . , vr of an (r −1)-dimensional simplex
+(a simplex with r vertices) determines an orientation of the simplex.
+Two orderings
+determine the same orientation if an even permutation of the vertices transforms one to
+the other. In particular, there are two possible orientations of a simplex, one belonging to
+odd, the other to even permutations of the indices of vertices. The orientation deﬁned by
+the permutation vσ(1) . . . vσ(r) is denoted by < vσ(1) . . . vσ(r) >. The opposite orientation is
+denoted by (−1) < vσ(1) . . . vσ(r) >.
+Example: Let K be a 3-dimensional simplex with vertices v1, . . . , v4.
+The orderings
+v2v4v1v3 and v3v2v1v4 belong to the same orientation (both 2413 and 3214 are odd
+permutations), while v4v3v2v1 determines the opposite orientation. So < v4v3v2v1 >=
+(−1) < v3v2v1v4 >
+As usual, the (d −1)-dimensional faces of a d-dimensional simplex are called its facets.
+Deﬁnition 3 An orientation < v1 . . . vr > of the simplex with vertices v1 . . . vr induces
+the orientation (−1)i < v1 . . . vi−1vi+1 . . . vr > on its facet v1 . . . vi−1vi+1 . . . vr. Two facets
+v1 . . . vi−1vi+1 . . . vr and v1 . . . vj−1vj+1 . . . vr are oriented consistently if their orientations
+can be induced by the same orientation of the original simplex. In other words, orienta-
+tions < v1 . . . vi−1vi+1 . . . vr > and < v1 . . . vj−1vj+1 . . . vr > are consistent if they induce
+opposite orientations on their common face v1 . . . vi−1vi+1 . . . vj−1vj+1 . . . vr.
+Example:
+Let K be a 3-dimensional simplex with vertices v1, . . . , v4.
+The orienta-
+tions < v1v2v4 > and < v2v3v4 > are consistent, because the ﬁrst induces orientation
+(−1) < v2v4 > while the second induces (−1)2 < v2v4 >=< v2v4 > on the face v2v4 of K.
+Note that the above two orientations can be the induced orientations of the orientation
+(−1) < v1v2v3v4 >.
+Now the question generalizing the one answered by Corollary 1 is the following: What
+is the minimum number of orientations of the (r −2)-dimensional facets of the (r −1)-
+dimensional simplices deﬁned by r-element subsets of [n] if we want that for every such
+4
+===== page 7 =====
+simplex there is at least one orientation where all its facets are oriented consistently with
+each other?
+We will use the notation tr(n) for the number answering the above question. Note that
+the function t(n) of Corollary 1 is just t3(n).
+Example: For r = 3 we want to orient the 1-dimensional (i.e. 2-element) faces and for
+each 2-dimensional face (i.e. triangle) there is an orientation where all its facets (the
+edges) are oriented consistently. The latter means that at each vertex of the triangle one
+of the two edges “comes in” and the other “goes out”, i.e. the corresponding triangle is
+cyclically oriented. Corollary 1 gives the solution for this case.
+For r = 4 we can think about the cyclic orientations of triangles. A 4-set (3-dimesional
+simplex) is “satisﬁed” if the 4 triangles it contains get cyclical orientations so that for all
+6 pairs formed by these triangles, the common edge of the pair is traversed in the opposite
+direction by the given cyclic orientations of these neighboring triangles.
+We cannot answer the previous question completely for r > 3 but give some estimates.
+Let us call an orientation of all (r −1)-subsets of [n] a round. (That is, it is a function
+f :
+ [n]
+r−1
+
+→{+, −}.) Our problem is to determine the minimum number of rounds where
+for each r-set there is a round where all its (r −1)-subsets are oriented consistently.
+Proposition 1
+⌈log(n −r + 2)⌉≤tr(n) ≤
+
+log
+2r−1
+2r−1 −1
+−1
+log n + o(log n).
+Proof. The lower bound is a straightforward generalization of the lower bound in Corol-
+lary 1. Fix an (r−2)-element subset of [n], we may assume it is L := {1, . . . , r−2}. For an
+orientation of each (r −1)-element subset containing L we attach a + or −sign according
+to whether it induces the orientation < 1, 2, . . . , r −2 > or (−1) < 1, 2, . . . , r −2 > on L.
+Since for any two (r −1)-subsets of [n] containing L we must have a round where one of
+them gets a + while the other a −sign, we must have at least log(n −r + 2) rounds.
+The upper bound is obtained by a simple application of the Lov´asz Local Lemma (cf.
+[3, 2]). We will orient the (r −1)-subsets of [n] randomly in t rounds. Let Ai be the event
+that the (r −1)-element subsets of the ith r-subset of [n] are not oriented consistently
+in any of the t rounds. Each (r −1)-subset has two orientations, so for a ﬁxed r-subset
+there are 2r possible sets of orientations of its (r −1)-element subsets out of which 2
+satisﬁes our consistency requirement.
+So the probability that the requirement is not
+satisﬁed for a ﬁxed r-subset in a given round is 2r−1−1
+2r−1 . For t independent rounds we get
+p := P(Ai) =
+
+2r−1−1
+2r−1
+t
+. We want to avoid the events A1, . . . , A(n
+r). A pair of events Aj
+and As are mutually independent unless the jth and sth r-subset of [n] have a common
+(r−1)-subset. So in the dependency graph (formed by the events Ai as vertices two being
+adjacent if they are not mutually independent) the degree of every vertex is d := r(n−r).
+5
+===== page 8 =====
+The Local Lemma says (its original form is enough for our purposes) that if 4pd ≤1 then
+all the bad events can be avoided simultanously. So we need 4
+
+2r−1−1
+2r−1
+t
+r(n −r) ≤1.
+This is satisﬁed if t ≥log(4r(n −r))
+
+log
+2r−1
+2r−1−1
+−1
+=
+
+log
+2r−1
+2r−1−1
+−1
+log n + o(log n).
+Thus tr(n) is bounded from above by the smallest t satisfying the previous inequality and
+this proves the claimed upper bound.
+□
+Note that Proposition 1 gives t4(n) ≤5.20 log n, while for t3(n) = ⌈log(n −1)⌉it gives
+2.41 log n as an upper bound.
+Remark 1. We note that the lower bound in Proposition 1, though tight for r = 3 cannot
+be tight in general. It is already not so for r = 4 and n = 5. It is not hard to check that
+we cannot make more than two of the ﬁve 4-vertex simplices have their facets oriented
+consistently in one round. Thus at least 3 rounds are needed, while the lower bound is 2.
+♦
+3.2
+Orienting every k-cycle
+In Section 2 we considered only some special k-cycles of complete graphs, namely those
+that we called increasing. This property was crucial when proving the upper bound in
+Theorem 1. Here we look at the problem, where all k-cycles are considered.
+Fix a k ≥3.
+Now our question is the following.
+What is the minimum number of
+orientations of the edges of Kn needed if we want all the k-cycles being oriented cyclically
+in at least one of these orientations?
+We do not know the exact answer to this question for k > 3. Below we show that this
+problem is related to the problem of k-independent set systems, cf. [1, 7], and obtain
+some bounds by applying existing results on the latter.
+Deﬁnition 4 A family F of subsets of a t-element set is called k-independent if for every
+k members A1, . . . , Ak of F, membership of an element in any collection of these k subsets
+has no implication to membership in any of the others. In other words, choosing Bi to be
+either Ai or its complement, for no such choice is the intersection ∩k
+i=1Bi empty.
+Kleitman and Spencer [7] investigated k-independent set systems. Denoting by f(t, k)
+the maximum number of sets in a k-independent family of subsets of a t-element set, they
+proved that f(t, k) is exponential in t, and in particular, the following upper and lower
+bounds hold.
+Theorem 2 (Kleitman, Spencer [7]) For ﬁxed k ≥3 and t suﬃciently large we have
+2d1t2−kk−1 ≤f(t, k) ≤2d2t2−k,
+where d1 and d2 are absolute constants.
+6
+===== page 9 =====
+If we denote by T(m, k) the minimum size of a set for which an m-element k-
+independent family of its subsets exists, then the above result of Kleitman and Spencer
+immediately implies
+c12k log m ≤T(m, k) ≤c2k2k log m,
+(2)
+where c1 and c2 are absolute constants (that can be chosen to be the reciprocal of d2 and
+d1, respectively).
+Let W(n, k) denote the minimum size of a family of orientations of the edges of Kn
+satisfying that for every odered k-element subset (i1, i2, . . . , ik) of the vertex set there is
+an orientation in our family which orients the cycle i1 . . . iki1 cyclically (in one or the
+other direction).
+Theorem 3 For k ≥3 ﬁxed and n suﬃciently large
+s12k/2 log n ≤W(n, k) ≤s2k2k log n,
+where s1 and s2 are absolute constants.
+Proof.
+Let us ﬁx an orientation of the edges of Kn that we will call the reference
+orientation and denote it by R. An arbitrary orientation of Kn can be encoded by an
+n
+2
+
+-
+length sequence of 0’s and 1’s: we attach a 0 or a 1 to every edge depending on whether it is
+oriented the same way as in R or in the opposite direction. Consider a maximum matching
+of size ⌊n/2⌋. Taking an arbitrary orientation of ⌊k/2⌋of its edges, it can be extended to
+a cyclically oriented cycle of length k. Since this cycle (or its reverse) must be present at
+some orientation we give, the following must be true. Every possible ⌊k/2⌋-length 0 −1
+sequence x = (x1, . . . , x⌊k/2⌋) or its complementary sequence x = (1 −x1, . . . , 1 −x⌊k/2⌋))
+must appear in at least one of our 0 −1 sequences describing our orientations, as the
+subsequence belonging to the ⌊k/2⌋edges we looked at. This should hold for every choice
+of ⌊k/2⌋edges from our ⌊n/2⌋matching edges. Now double the length of each of these
+sequences by concatenating its own complement to each of them. (By the complement of
+a 0 −1 sequence we mean the sequence obtained by changing the 0’s in it to 1’s and the
+1’s in it to 0’s.) Considering the sequences obtained this way as characteristic vectors of a
+set, the size of which is two times the number of orientations we had, they must deﬁne an
+⌊n/2⌋-element set of ⌊k/2⌋-independent subsets. This implies c12k/2 log(n/2) ≤W(n, k)
+by (2), and thus the lower bound in the statement.
+For the upper bound consider a k-independent family of
+n
+2
+
+subsets of a T(
+n
+2
+
+, k)-size
+basic set. The characteristic vectors of these sets deﬁne T(
+n
+2
+
+, k) orientations of the edges
+of our Kn according to the encoding of orientations described above. The k-independence
+of our subsets implies that all possible orientations of any k edges will appear in one of
+these orientations of the Kn. This holds in particular to the edges of any k-cycle, so in one
+of the orientations it will be cyclically oriented. Thus T(
+n
+2
+
+, k) orientations are suﬃcient,
+7
+===== page 10 =====
+i.e., W(n, k) ≤T(
+n
+2
+
+, k). Plugging in the upper bound of (2) we obtain the upper bound
+in the statement. This completes the proof.
+□
+Remark 2. We note that our problem is also related to (i, j)-separating systems inves-
+tigated in [4]. For given positive integers i and j a family of bipartitions of a set X
+forms an (i, j)-separating system if for every two disjoint subsets A and B of X with
+|A| = i, |B| = j the family contains a bipartition for which A is completely in one, and
+B is completely in the other partition class. Fredman and Koml´os [4] gave bounds on
+the minimum number of bipartitions in an (i, j)-separating system of an m-element set.
+Their results can also be used to prove the lower bound in Theorem 3 and a somewhat
+weaker upper bound on W(n, k).
+♦
+4
+Acknowledgements
+We are grateful to Benny Sudakov for his inspiring interest. We also thank G´abor Tardos
+for his useful remarks, and in particular for his help in simplifying the presentation of the
+proof of Theorem 1. A useful conversation with Kati Friedl is also gratefully acknowledged.
+References
+[1] Noga Alon, Explicit construction of exponential sized families of k-independent sets,
+Discrete Math., 58 (1986), 191–193.
+[2] Noga Alon, Joel H. Spencer, The probabilistic method, Wiley-Interscience Series in
+Discrete Mathematics and Optimization. John Wiley & Sons, Inc., Hoboken, NJ,
+2000.
+[3] Paul Erd˝os, L´aszl´o Lov´asz, Problems and results on 3-chromatic hypergraphs and
+some related questions, in: Inﬁnite and ﬁnite sets (Colloq., Keszthely, 1973; dedicated
+to P. Erd˝os on his 60th birthday), Vol. II, pp. 609627. Colloq. Math. Soc. J´anos
+Bolyai, Vol. 10, North-Holland, Amsterdam, 1975.
+[4] Michael L. Fredman, J´anos Koml´os, On the size of separating systems and families of
+perfect hash functions, SIAM J. Algebraic Discrete Methods, 5 (1984), no. 1, 61–68.
+[5] Zita Helle, Anti-Ramsey theorems, MSc. thesis (in Hungarian), Budapest University
+of Technology and Economics, 2007.
+[6] Peter J. Hilton, Shaun Wylie, Homology Theory. An Introduction to Algebraic Topol-
+ogy, Cambridge University Press, London, New York, 1960.
+[7] Daniel J. Kleitman, Joel Spencer, Families of k-independent sets, Discrete Math., 6
+(1973), 255–262.
+8
+===== page 11 =====
+[8] J´anos K¨orner, G´abor Simonyi, Triﬀerence, Studia Sci. Math. Hungar. 30 (1995), 95–
+103, also in: Combinatorics and its Applications to the Regularity and Irregularity
+of Structures, Walter A. Deuber and Vera T. S´os eds., Akad´emiai Kiad´o, Budapest,
+1995.
+[9] J´anos K¨orner, Fredman-Koml´os bounds and information theory, SIAM J. Algebraic
+Discrete Methods, 7 (1986), no. 4, 560–570.
+9

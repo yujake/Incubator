@@ -1,0 +1,120 @@
+{
+  "artifact_path": "manuscripts/F/f-proof-000002.md",
+  "artifact_sha": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+  "at": "2026-12-08T23:01:47+08:00",
+  "count": 3,
+  "count_unit": "manuscript+proof_sha256",
+  "counted_by": "sign_counting",
+  "crossed_calls": 1,
+  "decided_by": "secretary_judge",
+  "envelope": {
+    "at": "2026-12-08T23:01:47+08:00",
+    "issued_by": "source-workspace:my-research-3",
+    "kind": "v-sign-issued",
+    "to": "secretary:F"
+  },
+  "ledger": "verifications/pending/31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae.jsonl#u-000070",
+  "legacy": false,
+  "manuscript_write": {
+    "artifact": {
+      "bytes": 9265,
+      "checked": true,
+      "path": "manuscripts/F/f-proof-000002.md",
+      "producer": "agent-F-F-dense-proof",
+      "registered": true,
+      "sha256": "5b8f2fa629dda535e9f33fedc7adf186cdf7106482425cc470b68e0c627e396f",
+      "why": "签块落盘后重登记：sha256=dbea1f36e70a… bytes=9265"
+    },
+    "body_mismatch": false,
+    "body_sha256": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+    "code": "",
+    "idempotent": false,
+    "line": 4,
+    "missing": false,
+    "path": "manuscripts/F/f-proof-000002.md",
+    "reading": {
+      "at": "2026-12-08T23:01:47+08:00",
+      "found": true,
+      "identity_state": "resolved",
+      "identity_why": "签块的手稿号 000002 与这一份稿相同",
+      "ledger": "verifications/pending/31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae.jsonl#u-000070",
+      "manuscript_id": "000002",
+      "manuscript_key": "000002",
+      "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae；时间=2026-12-08T23:01:47+08:00；签名者=secretary:F；台账=verifications/pending/31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae.jsonl#u-000070；手稿号=000002",
+      "need": 3,
+      "problem": "",
+      "proof_sha256": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+      "signed": true,
+      "signer": "secretary:F",
+      "statement_id": "",
+      "streak": 3,
+      "verdict": "成立"
+    },
+    "signed_sha256": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+    "state": "written",
+    "why": "签块写进 `manuscripts/F/f-proof-000002.md` 第 4 行（连续 3/3）",
+    "written": true
+  },
+  "need": 3,
+  "objections": [],
+  "passes": [
+    {
+      "at": "2026-12-08T22:56:40+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/F/f-proof-000002.md",
+      "object_sha256": "f73a42689151464945831e3dd66dfad0cf3058a78abd09b9af7d097fbecaa2bd",
+      "proof_sha256": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+      "review_call": "441a136d2d5f",
+      "review_pass": 1,
+      "round": 1,
+      "verdict": "成立",
+      "verification_id": "u-000068"
+    },
+    {
+      "at": "2026-12-08T22:59:12+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/F/f-proof-000002.md",
+      "object_sha256": "f73a42689151464945831e3dd66dfad0cf3058a78abd09b9af7d097fbecaa2bd",
+      "proof_sha256": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+      "review_call": "441a136d2d5f",
+      "review_pass": 2,
+      "round": 2,
+      "verdict": "成立",
+      "verification_id": "u-000069"
+    },
+    {
+      "at": "2026-12-08T23:01:47+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/F/f-proof-000002.md",
+      "object_sha256": "f73a42689151464945831e3dd66dfad0cf3058a78abd09b9af7d097fbecaa2bd",
+      "proof_sha256": "31ecb524a6c96de276816ee3ba391ba80092fda801d420ce5fcc4aae79d9c3ae",
+      "review_call": "441a136d2d5f",
+      "review_pass": 3,
+      "round": 3,
+      "verdict": "成立",
+      "verification_id": "u-000070"
+    }
+  ],
+  "schema": "vsign/1",
+  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+  "streak": 3,
+  "verdict": "成立",
+  "written_by": "secretary:F",
+  "inherit_origin": {
+    "workspace": "D:\\Incubator\\projects\\my-research-3",
+    "workspace_name": "my-research-3",
+    "at": "2026-12-12T21:44:53+08:00",
+    "at_state": "recorded",
+    "signer": {
+      "issued_by": "agent-V-V-dense-proof-2",
+      "signed_at": "2026-12-08T23:01:47+08:00"
+    },
+    "relayed": [
+      {
+        "workspace": "D:\\Incubator\\projects\\my-research-4",
+        "at": "2026-12-15T23:23:52+08:00"
+      }
+    ]
+  }
+}

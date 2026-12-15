@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:18:21+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2212,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟的活已完成：manuscripts/F/f-proof-000010.md 的「有稿无签」已查明并消除。签约卡点：它原先的 V 签 u-000186（判词成立，streak 2/2，正文 sha 01f0cafa…）在 2026-12-13T06:13:15+08:00 被后到的 late_fault#v-000003 撤回（fault_kind=math、defect_step=9），因此 manuscripts.submission_reading 当时给出 signed=null / state=unsubmitted，签状态 unknown。处置：① 派 F（t-000068），要它读 fault、修第 9 步缺陷，并只交稿路径重送 V（proof_manuscript=manuscripts/F/f-proof-000010.md，不传 statement_id、不传 proof_no）。F 交回：新 V 签 u-000261（v-000007），verdict=成立、findings 为空、defect_step=null，签于 2026-12-16T01:01:14+08:00，门槛 2/2，现稿正文 sha=30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9，签文件 out/vsigns/30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9.json。② 复核 manuscripts.submission_reading：signed=true、state=submitted、via=sign_issued、sign_sha=8f30a520…，problems 为空。③ 派 B（t-000091），只递稿路径指针做收录。B 交回：proof_manuscript=manuscripts/F/f-proof-000010.md 收录到已在册的同一条命题 stmt:000169（命题指纹 96332cb3… 一致，new_row=false，未新建行），proof_no=1、proof_sha256=30e6df91…、grade=pre_theorem、canonical_written=true，旧正文（01f0cafa…、49069d21…）按序进 proof_history。卡点：无（干净「成立」已拿到；失败路径未触发）。未做/留给下一趟：本回合是监控回合，未改 manuscripts/D/RESEARCH.md，也未另渲携带单；目录行若需补，下一趟按四格 evidence_kind=proof / evidence_path=manuscripts/F/f-proof-000010.md / evidence_sha256=30e6df91… / v_signature={verdict:成立, sha256:dfb1dc5a0b8807d0154a212dd5957772f44498a69a259f5552938250e33006ce} 落一行。另外，两条时钟通知板项 t-000101、t-000102 已读，未回执。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\D-20261216-011821-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 15, \"stop_reason\": \"final\", \"summons\": [\"F\", \"B\"]}",
+ "payload_sha256": "2232b8143a9f7687ce42f3e50078dc27319b7a67177e8edfdaee7ce381089d17",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000066"
+}

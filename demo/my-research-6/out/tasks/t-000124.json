@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:53:14+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5374,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审第 5 轮（doc 000000，现行 main.tex sha256=0b644936157b0a8a61ea32cd727dfc0a788a1dbbd1109fa8b54e52c462461790，481 行；MAPPING.json sha256=1b2f9dbb…；mapping-appendix.tex sha256=4a5ed82d…；proof-manuscripts.tex sha256=eb641f75…）。判词：rejected（稿件状态 in_review，轮次 5）。\\n\\n一、000005（cor:lower 的 V sign-off 渲成 (unread)）—— **已闭合**。盘上自核：mapping-appendix.tex 第 22 行现渲 `stmt:000064#p3`、Proof=3、V sign-off=`signed (verdict: holds)`、File=b-proof-000086.md；MAPPING.json cor:lower 行 proof_no=3、evidence_path=manuscripts/B/b-proof-000086.md、evidence_sha256=3ab908d7…、evidence_file_sha256=7fb05b19…、v_signature={成立, 3ab908d7…}；statements 000064 proof_no=3、manuscript_id=000086、proof_sha256=3ab908d7…；manuscripts/B/b-proof-000086.md 头部「V 签：已签=true；判词=成立；正文sha=3ab908d7…；台账=verifications/000064.jsonl#v-000014」、文件 sha256=7fb05b19…（与 evidence_file_sha256 一致）。proof-manuscripts.tex 第 13 行同渲 `stmt:000064#p3` / b-proof-000086.md。四源一致。\\n\\n二、000000（附录 File 列 vs MAPPING.json evidence_path 不一致）—— **未闭合**，cor:lower 那一行已修好（附录=b-proof-000086.md=evidence_path），但另两处仍在，已按同一缺陷落两条新 error finding（000006、000007）：\\n  · **000006 / 残留① thm:main**：mapping-appendix.tex 第 30 行 File 单元格渲 `manuscripts/B/b-proof-000061.md`（statements 000368 的 manuscripts 里 proof_no 最大=5 那一份，稿头「正文sha=c18569a2…」），而 MAPPING.json 同行 proof_no=1、evidence_path=`manuscripts/B/b-proof-000060.md`、evidence_sha256=5cdd09a9…、v_signature 成立 sha=5cdd09a9…；b-proof-000060.md 头部「V 签 成立；正文sha=5cdd09a9…；台账 verifications/000368.jsonl#v-000007」、文件 sha256=9582ed8c…=evidence_file_sha256。**同一篇论文的两个附录自己就打架**：proof-manuscripts.tex 第 17 行对 thm:main 渲的正是 b-proof-000060.md，而 mapping-appendix 第 30 行渲 b-proof-000061.md；且该行 Proof 列写 1（proof_no=1 → manuscripts[1]=b-proof-000060.md），File 列却指 proof 5 的稿 —— 行内自相矛盾。裁决：这是 error，不是可放行的口味差；G 那份「11 行 problems=[]」的 write_mapping 读数与盘上渲染件当前对不上（mapping-appendix sha 4a5ed82d… 是 01:40:40 渲的，仍带这一个不一致），请重核渲染口径后重渲、再重编。\\n  · **000007 / 残留② def:oriented、def:cyt**：mapping-appendix.tex 第 14 行 def:oriented、第 16 行 def:cyt 的",
+ "payload_sha256": "f0f49c27b718f46f4135004c5dd2b372fa049c65bc12f9fb51a879fedd6ed6de",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000124"
+}

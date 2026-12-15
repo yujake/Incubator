@@ -1,0 +1,19 @@
+# mid-tri-cover-pb-pc
+# 脚本 code/exp/e_mid_inter.py  sha256=9c060b23c67f79d4
+# exit_code=0  runtime=1.906s
+# claim: 中间区 ⌊n/2⌋<k<2n/3（n≤12，nk 偶）上每个连通 n 点 k-正则图：若存在边定向使每顶点落在长度≤3 的有向圈上（P-c 真），则存在覆盖全部顶点且『共享边图』为森林的三角形族（P-b 真）—— 即 P-b 是 P-c 的充分判据。
+----- stdout -----
+PROGRESS {"nmax": 12, "pairs": [[7, 4], [8, 5], [10, 6], [11, 6], [12, 7]], "phase": "start", "t": 0.0}
+SANITY {"P_a": false, "P_b": true, "P_c": true, "graph": "K_4", "k": 3, "known": {"P_a": false, "P_b": true, "P_c": true}, "n": 4, "pc_info": "csp(nodes=5)"}
+PROGRESS {"P_a": 0, "P_b": 0, "P_c": 0, "Pa_false_Pc_true": 0, "Pb_false_Pc_true": 0, "connected": 0, "pair": [7, 4], "sec": 0.0, "unknown": 0}
+SAMPLES {"Pa_false_Pc_true": [], "Pb_false_Pc_true": [], "pair": [7, 4]}
+PROGRESS {"P_a": 0, "P_b": 0, "P_c": 0, "Pa_false_Pc_true": 0, "Pb_false_Pc_true": 0, "connected": 0, "pair": [8, 5], "sec": 0.0, "unknown": 0}
+SAMPLES {"Pa_false_Pc_true": [], "Pb_false_Pc_true": [], "pair": [8, 5]}
+PROGRESS {"P_a": 0, "P_b": 0, "P_c": 0, "Pa_false_Pc_true": 0, "Pb_false_Pc_true": 0, "connected": 0, "pair": [10, 6], "sec": 0.0, "unknown": 0}
+SAMPLES {"Pa_false_Pc_true": [], "Pb_false_Pc_true": [], "pair": [10, 6]}
+PROGRESS {"P_a": 0, "P_b": 0, "P_c": 0, "Pa_false_Pc_true": 0, "Pb_false_Pc_true": 0, "connected": 0, "pair": [11, 6], "sec": 0.0, "unknown": 0}
+SAMPLES {"Pa_false_Pc_true": [], "Pb_false_Pc_true": [], "pair": [11, 6]}
+PROGRESS {"P_a": 0, "P_b": 0, "P_c": 0, "Pa_false_Pc_true": 0, "Pb_false_Pc_true": 0, "connected": 0, "pair": [12, 7], "sec": 0.0, "unknown": 0}
+SAMPLES {"Pa_false_Pc_true": [], "Pb_false_Pc_true": [], "pair": [12, 7]}
+REPRO_RESULT {"bound": {"graphs_connected_total": 0, "incomplete_pairs": [], "n_max": 12, "n_max_exhaustive": 12, "pairs": [[7, 4], [8, 5], [10, 6], [11, 6], [12, 7]]}, "claim": "中间区 floor(n/2)<k<2n/3 上每个连通 n 点 k-正则图：P-c（每顶点落在有向三角形上）=> P-b（存在覆盖全顶点且共享边图为森林的三角形族）", "k4_sanity": {"P_a": false, "P_b": true, "P_c": true, "confirmed": true}, "result": "inconclusive", "scaling": {"10,6": {"connected": 0, "sec": 0.0}, "11,6": {"connected": 0, "sec": 0.0}, "12,7": {"connected": 0, "sec": 0.0}, "7,4": {"connected": 0, "sec": 0.0}, "8,5": {"connected": 0, "sec": 0.0}}, "soundness_violations_Pb_true_Pc_false": [], "strategy": "iso-rejection: 逐层生成补图(度 11 以内) d-正则图，着色谱桶 + 精确彩色同构；P-a/P-b 精确回溯；P-c 见证 CSP（不满足时用 pysat/2^m 暴力互核）", "table": [{"P_a_false_P_c_true": 0, "P_a_true": 0, "P_b_false_P_c_true": 0, "P_b_true": 0, "P_c_true": 0, "connected": 0, "count_ok": true, "d_complement": 2, "gen_stats_last": {"level": 6, "states": 0}, "graphs_iso_total": 0, "k": 4, "n": 7, "ref_count": null, "sec": 0.0, "unknown_pc": 0}, {"P_a_false_P_c_true": 0, "P_a_true": 0, "P_b_false_P_c_true": 0, "P_b_true": 0, "P_c_true": 0, "connected": 0, "count_ok": false, "d_complement": 2, "gen_stats_last": {"level": 7, "states": 0}, "graphs_iso_total": 0, "k": 5, "n": 8, "ref_count": 5, "sec": 0.0, "unknown_pc": 0}, {"P_a_false_P_c_true": 0, "P_a_true": 0, "P_b_false_P_c_true": 0, "P_b_true": 0, "P_c_true": 0, "connected": 0, "count_ok": false, "d_complement": 3, "gen_stats_last": {"level": 9, "states": 0}, "graphs_iso_total": 0, "k": 6, "n": 10, "ref_count": 21, "sec": 0.0, "unknown_pc": 0}, {"P_a_false_P_c_true": 0, "P_a_true": 0, "P_b_false_P_c_true": 0, "P_b_true": 0, "P_c_true": 0, "connected": 0, "count_ok": true, "d_complement": 4, "gen_stats_last": {"level": 10, "states": 0}, "graphs_iso_total": 0, "k": 6, "n": 11, "ref_count": null, "sec": 0.0, "unknown_pc": 0}, {"P_a_false_P_c_true": 0, "P_a_true": 0, "P_b_false_P_c_true": 0, "P_b_true": 0, "P_c_true": 0, "connected": 0, "count_ok": false, "d_complement": 4, "gen_stats_last": {"level": 11, "states": 0}, "graphs_iso_total": 0, "k": 7, "n": 12, "ref_count": 1547, "sec": 0.0, "unknown_pc": 0}], "tightness_Pa_false_Pc_true_count": 0, "tightness_Pb_false_Pc_true_count": 0}
+----- stderr -----

@@ -1,0 +1,13 @@
+{
+  "project": "my-research-6",
+  "deliverable": "paper",
+  "note": "本表只列收工门按台账现算的档位（got/state 由收工门算，不写在这里）；论文包 = out/package/main.tex + main.pdf + COMPILE-RECEIPT.json + MAPPING.json + documents(kind=paper)。D6 原写 quote_verified_rows（逐字引文回验）—— 本次论文全部为自产证明（origin=own_result，quote_verified 为 null），该档天生为 0，改记带引文断言条数（document_claim_rows）。",
+  "checks": [
+    {"id": "D1", "name": "论文手稿行在册（documents kind=paper）", "kind": "document_rows", "min": 1, "note": "G 落 documents 行（kind=paper），指到 out/package/main.tex 与 main.pdf"},
+    {"id": "D2", "name": "手稿每一节都有正文（不是骨架）", "kind": "document_body_rows", "min": 1, "note": "sections 每条 body 非空"},
+    {"id": "D3", "name": "论文对应表 MAPPING.json 落盘且三格齐", "kind": "paper_mapping_rows", "min": 1, "note": "G 调 doc.write_mapping 落 json/md/正文附录"},
+    {"id": "D4", "name": "H 的审校钉住现行版稿件", "kind": "reviewed_current_rows", "min": 1, "note": "G 自己派 H；判词钉 main.tex 字节 sha，改稿要复送"},
+    {"id": "D5", "name": "H 审校报告落盘（out/report/<doc_id>-review.md）", "kind": "review_files", "min": 1, "note": "H 的 review_report 落点"},
+    {"id": "D6", "name": "正文带台账引文的断言条数", "kind": "document_claim_rows", "min": 1, "note": "documents 000000 的 10 条 claims 各带 stmt: 引用（本稿为自产证明，无逐字引文档）"}
+  ]
+}

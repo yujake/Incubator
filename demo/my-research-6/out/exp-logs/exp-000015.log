@@ -1,0 +1,14 @@
+# tool-probe-canon-gen-timing
+# 脚本 code/exp/probe3.py  sha256=985ddfc989500f9c
+# exit_code=None  runtime=501.0s（超时）
+# claim: 工具探路（非数学命题）：以规范形 canon_key 作完整同构不变量去重后，自写 d-正则图生成器在 (9,4)、(10,4)、(11,4) 上的耗时与逐层规模，可据此外推 (12,4) 的 1547 个同构类是否可在可接受时间内生成
+----- stdout -----
+PROGRESS: {'gen_level': 0, 'cand': 70, 'kept': 70, 'max_bucket': 1}
+PROGRESS: {'gen_level': 1, 'cand': 2450, 'kept': 2450, 'max_bucket': 1}
+PROGRESS: {'gen_level': 2, 'cand': 42750, 'kept': 42750, 'max_bucket': 1}
+PROGRESS: {'gen_level': 3, 'cand': 326280, 'kept': 326280, 'max_bucket': 1}
+PROGRESS: {'gen_level': 4, 'cand': 805760, 'kept': 805760, 'max_bucket': 1}
+PROGRESS: {'gen_level': 5, 'cand': 1024380, 'kept': 1024380, 'max_bucket': 1}
+----- stderr -----
+
+[超时] 超过 timeout=500s，进程已被杀掉

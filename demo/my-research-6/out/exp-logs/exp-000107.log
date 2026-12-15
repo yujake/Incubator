@@ -1,0 +1,8 @@
+# midband-f3-n12-k7-guarded-v2
+# 脚本 code/exp/midband6.py  sha256=75d913059e604db3bb3cdd2afec4a30ccdfdde37ae7b20b7f22f8f57622aacf7
+# exit_code=0  runtime=150.281s
+# claim: 设 G 为 12 顶点、连通、无桥、7-正则简单图（边数 42）；则存在 G 的边定向，使每个顶点都落在长度 3 的有向圈上。
+----- stdout -----
+PROGRESS: {"stage": "sample", "distinct_graphs": 0, "tries": 4525040, "dropped": {"dropped_degree": 0, "dropped_disconnected": 0, "dropped_bridge": 0}}
+REPRO_RESULT: {"result": "inconclusive", "bound": {"n": 12, "k": 7, "n_range_covered": "n=12, k=7（中间带 n/2<k<ceil(2n/3) 在 n=12 的唯一可行 k）", "graphs_decided": 0, "mode": "sampled (NOT exhaustive): configuration model 随机 7-正则 + 逐张结构校验（deg=7/连通/无桥）+ WL 去重", "sampling_is_not_proof": true, "v5_generator_defect": "exp:000106 的 2-switch 采样把边弄丢（图只有 17~27 条边，非 42 条 7-正则），其 refutes 不作数"}, "strategy": "生成: configuration model（每张判定前校验 deg=7/连通/无桥，不过即丢弃并计数）；判定: (ii) 覆盖三角形族 + 循环定向奇偶一致性（加权字典传播）的完备回溯，解后用完整定向逐顶点复核有向 3-圈；(i) 三角形关联边集上 2^m 定向穷举作交叉校验", "scaling": {"n": 12, "k": 7, "graphs": 0, "sec_total": 0.0, "sec_per_graph_max": 0.0, "triangles": null}, "data": {"counts": {"supports": 0, "refutes": 0, "undecided": 0}, "generation": {"tries": 4525040, "generated": 0, "distinct_graphs": 0, "dropped_degree": 0, "dropped_disconnected": 0, "dropped_bridge": 0}, "cross_check": {"brute_checked": 0, "brute_disagree": 0, "csp_node_max": 0}, "counterexamples": [], "wall_sec": 150.0}}
+----- stderr -----

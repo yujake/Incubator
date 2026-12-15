@@ -1,0 +1,7 @@
+# T-supp-n13-14-d4-and-high-k
+# 脚本 code/exp/exp-nt14-supp.py  sha256=be592ffc8aca4036
+# exit_code=2  runtime=0.844s
+# claim: 设整数 n、k 满足 (n,k) ∈ {(13,8), (14,9), (14,11), (14,13)}；则每个含 n 个顶点、连通、无桥的 k-正则简单图 G 都存在边定向，使 G 的每个顶点都落在一个长度 3 的有向圈上。
+----- stdout -----
+FATAL: {"trace": "Traceback (most recent call last):\n  File \"D:\\Incubator\\projects\\my-research-1\\code\\exp\\exp-nt14-supp.py\", line 35, in main\n    m = load_mod()\n        ^^^^^^^^^^\n  File \"D:\\Incubator\\projects\\my-research-1\\code\\exp\\exp-nt14-supp.py\", line 29, in load_mod\n    spec.loader.exec_module(m)\n  File \"<frozen importlib._bootstrap_external>\", line 936, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 1073, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 1130, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Incubator\\\\projects\\\\my-research-1\\\\code/exp/exp-nt14.py'\n"}
+----- stderr -----

@@ -1,0 +1,8 @@
+# midband-n12-k07
+# 脚本 code/exp/midband_self_n12_k07.py  sha256=ffa491a3b57be8e6bb8146849e5881da566d88a1d12f03b62cf74fb7d9f5aaf0
+# exit_code=None  runtime=600.796s（超时）
+# claim: 设 n=12、k=7（nk=84 为偶数，n/2=6<k≤⌈2n/3⌉=8）。则每个 12 个顶点的连通、无桥、7-正则简单图 G 都存在边定向使每个顶点落在某条长度恰为 3 的有向圈上（即 p(G)=3）。
+----- stdout -----
+----- stderr -----
+
+[超时] 超过 timeout=600s，进程已被杀掉

@@ -1,0 +1,39 @@
+# lower-bound-construction-check
+# 脚本 code/exp/check_lower_bound.py  sha256=9576c85555bc4d82
+# exit_code=0  runtime=0.234s
+# claim: 对区间 n∈[4,42] 内所有满足 2≤k≤n/2 且 nk 为偶数的 (n,k)，D 的构造（n 偶数的 B(m,k)=x_i y_j 当 (j−i) mod m ∈ {0..k−1}；n 奇数的「B(m,k) 删对角边 x_i y_i (i<k) + 补 Y-Y 匹配 y_{2t}y_{2t+1} + 新顶点 v 连 x_0..x_{k−1}」）都给出简单、k-正则、连通、无桥的图，且指定顶点 v 的邻域是独立集、v 不含于任何三角形；本检验同时覆盖 k=2、k=m（偶数 n 的 K_{m,m}；奇数 n 的全删对角边情形）与 m=2 的环绕情形。
+----- stdout -----
+n= 4 k=2 |V|=4 |E|=4 OK
+n= 5 k=2 |V|=5 |E|=5 OK
+n= 6 k=2 |V|=6 |E|=6 OK
+n= 6 k=3 |V|=6 |E|=9 OK
+n= 7 k=2 |V|=7 |E|=7 OK
+n= 8 k=2 |V|=8 |E|=8 OK
+n= 8 k=3 |V|=8 |E|=12 OK
+n= 8 k=4 |V|=8 |E|=16 OK
+n= 9 k=2 |V|=9 |E|=9 OK
+n= 9 k=4 |V|=9 |E|=18 OK
+n=10 k=2 |V|=10 |E|=10 OK
+n=10 k=3 |V|=10 |E|=15 OK
+n=10 k=4 |V|=10 |E|=20 OK
+n=10 k=5 |V|=10 |E|=25 OK
+n=11 k=2 |V|=11 |E|=11 OK
+n=11 k=4 |V|=11 |E|=22 OK
+n=12 k=2 |V|=12 |E|=12 OK
+n=12 k=3 |V|=12 |E|=18 OK
+n=12 k=4 |V|=12 |E|=24 OK
+n=12 k=5 |V|=12 |E|=30 OK
+n=12 k=6 |V|=12 |E|=36 OK
+n=13 k=2 |V|=13 |E|=13 OK
+n=13 k=4 |V|=13 |E|=26 OK
+n=13 k=6 |V|=13 |E|=39 OK
+n=14 k=2 |V|=14 |E|=14 OK
+n=14 k=3 |V|=14 |E|=21 OK
+n=14 k=4 |V|=14 |E|=28 OK
+n=14 k=5 |V|=14 |E|=35 OK
+n=14 k=6 |V|=14 |E|=42 OK
+n=14 k=7 |V|=14 |E|=49 OK
+----
+checked 30 (n,k) pairs
+ALL OK: simple, k-regular, connected, bridgeless, N(v) independent
+----- stderr -----

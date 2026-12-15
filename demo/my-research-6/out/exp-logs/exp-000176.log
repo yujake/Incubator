@@ -1,0 +1,76 @@
+# ledger-audit-exhaustion-self-endorsement
+# 脚本 code/exp/audit_exhaustion_signatures.py  sha256=d15dd0beb0d81470f8eb50256013edea8749b52e0072b3e396d6ed94d9726779
+# exit_code=0  runtime=0.438s
+# claim: 在 data/experiments.json 里 method=exhaustive_search 且 evidence_kind=proof 的活行中，其穷举报告 out/experiments/<实验号>/exhaustion.md 的字节 sha256 出现在 verifications/ 下任一 jsonl 行的 64 位十六进制值里的行数为 0（即这些行声称的 V 签在盘上找不到覆盖那一份报告的签）。
+----- stdout -----
+PROGRESS: {"verif_files": 75, "verif_lines": 235, "distinct_sha_in_verifications": 315, "bad_lines": 0}
+SUMMARY: {"distinct_sha_in_verifications": 315, "rows_total": 176, "scope_claim_mentions_exhaustive": 3, "scope_e_signature_signed_by_V": 176, "scope_evidence_kind_proof_any_method": 67, "scope_exhaustive_and_proof": 67, "signed": 14, "unjudgeable_no_report": 0, "unsigned_active": 28, "unsigned_but_voided": 25, "verif_files_scanned": 75}
+SIGNED 000124 status=active esig=V sign={"sha256": "5630e24561f01621c7b015508458d4367692a7ffd59d70c44c4850f3dd062710", "sign": {"file": "verifications\\pending\\4fb75599d406441122f7f69a343cc95a94215ef381cd6c987b1ed2ab81cca811.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000124\\exhaustion.md"}
+SIGNED 000125 status=active esig=V sign={"sha256": "c6f35cd23049a96d9201f4898c80b0f8bf45edc2748c98bcd5172bb06c9f403f", "sign": {"file": "verifications\\000166.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000125\\exhaustion.md"}
+SIGNED 000140 status=active esig=V sign={"sha256": "62183362b89d957aa0801e8e100f395f88421b6e31212b41c621278941038645", "sign": {"file": "verifications\\000170.jsonl", "line": 10, "how": "line"}, "report": "out\\experiments\\000140\\exhaustion.md"}
+SIGNED 000154 status=active esig=V sign={"sha256": "6e0c5fbb1feafab738714bb3904f2500a83b56047de67f7e2181fa6cb6f05f1d", "sign": {"file": "verifications\\pending\\2c192bad564b9d10ff12c0a689ec12802c32a72c0164e9f7ab151641370008be.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000154\\exhaustion.md"}
+SIGNED 000156 status=active esig=V sign={"sha256": "a3214b26e305fcb1e95a58f2416beb2200c40bf04c3562eeef3c89b5ebdb84bb", "sign": {"file": "verifications\\pending\\e94e1f7a027dc480582c94c37dea88a1c7ca1aaa8831f654e7a5a5ed49e894f4.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000156\\exhaustion.md"}
+SIGNED 000164 status=voided esig=V sign={"sha256": "8ba7b89ea4b9eea7f5b4ea1303e7033ada91ea5e342f9749ed51d377d0fb9b46", "sign": {"file": "verifications\\pending\\882f3bc6764301fb99a57a71571a22ac54a37fa33a5e6696fa52891f4b7b8275.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000164\\exhaustion.md"}
+SIGNED 000165 status=voided esig=V sign={"sha256": "35c500c60bb93a4c1ed88eb052bfc2e8392da9ad72479b3806706bc5d202e254", "sign": {"file": "verifications\\pending\\293acea8ba52d32ce8522a9b162fb80c07106c77d8ce89e61afd7c0851e2f39a.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000165\\exhaustion.md"}
+SIGNED 000166 status=voided esig=V sign={"sha256": "dd4eea5dfde0e6bc7e1ce425831fc4addbc7bf7cb51277184764a6e01f41596b", "sign": {"file": "verifications\\pending\\b0545949b37233f9ec9951fedce109ed3e9ee2523bf3996035e0dbdf24985f4e.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000166\\exhaustion.md"}
+SIGNED 000167 status=voided esig=V sign={"sha256": "e9ff02beeea5d13b9dcf2eae8fdb754be449527c00f1b07983da26856e2afbaf", "sign": {"file": "verifications\\pending\\657105fb6c091dee83bb3fab42f9d10c4200170345853595480bd7418011b313.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000167\\exhaustion.md"}
+SIGNED 000169 status=voided esig=V sign={"sha256": "75e42ee02311bae55f7833e63a77ee09dd41915f44458ad80cd967f82c2b3413", "sign": {"file": "verifications\\pending\\1265b68060d34e3fcc263a57294b90ec16bf9c9553d948527018d765f1c1ef7e.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000169\\exhaustion.md"}
+SIGNED 000170 status=voided esig=V sign={"sha256": "38de94dde3af7b668659cc51be0d929274c9a7e6c1de1068b880c1226c9a137a", "sign": {"file": "verifications\\pending\\a5626d6dd505edca4faaf12863ba2cd5728fb66497ffe0fbae5d329c30246670.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000170\\exhaustion.md"}
+SIGNED 000171 status=voided esig=V sign={"sha256": "390d5a002b95a6ff3397f7c28d12435c6d0205a96659663569b931fd3199d931", "sign": {"file": "verifications\\pending\\83677630f644b246870a9c0546cb395a9c5bd034a2831c2ef16813976f23a738.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000171\\exhaustion.md"}
+SIGNED 000172 status=voided esig=V sign={"sha256": "f7ff551d3fdea229ca2a697b0430580fd62d06d284b65f3ea976aaed756eb357", "sign": {"file": "verifications\\pending\\55956afa1b9263a647b58524935781b7886cb3cf0f0f9ed526c76c907206e623.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000172\\exhaustion.md"}
+SIGNED 000173 status=voided esig=V sign={"sha256": "ff627c7c72c5967147b23b57f66caa994c148dbdde3e50587c588768780699bd", "sign": {"file": "verifications\\pending\\93c675847fb7c98d0cec6326654ff507f5967b54827a10b16d14fc06228d42af.jsonl", "line": 1, "how": "line"}, "report": "out\\experiments\\000173\\exhaustion.md"}
+UNSIGNED 000027 status=active esig=V sign=null
+UNSIGNED 000032 status=active esig=V sign=null
+UNSIGNED 000038 status=active esig=V sign=null
+UNSIGNED 000042 status=active esig=V sign=null
+UNSIGNED 000053 status=active esig=V sign=null
+UNSIGNED 000058 status=active esig=V sign=null
+UNSIGNED 000068 status=active esig=V sign=null
+UNSIGNED 000070 status=active esig=V sign=null
+UNSIGNED 000073 status=active esig=V sign=null
+UNSIGNED 000076 status=active esig=V sign=null
+UNSIGNED 000082 status=active esig=V sign=null
+UNSIGNED 000098 status=active esig=V sign=null
+UNSIGNED 000110 status=active esig=V sign=null
+UNSIGNED 000113 status=active esig=V sign=null
+UNSIGNED 000116 status=active esig=V sign=null
+UNSIGNED 000118 status=active esig=V sign=null
+UNSIGNED 000122 status=active esig=V sign=null
+UNSIGNED 000126 status=active esig=V sign=null
+UNSIGNED 000132 status=active esig=V sign=null
+UNSIGNED 000133 status=active esig=V sign=null
+UNSIGNED 000142 status=active esig=V sign=null
+UNSIGNED 000144 status=active esig=V sign=null
+UNSIGNED 000145 status=active esig=V sign=null
+UNSIGNED 000148 status=active esig=V sign=null
+UNSIGNED 000151 status=active esig=V sign=null
+UNSIGNED 000157 status=active esig=V sign=null
+UNSIGNED 000158 status=active esig=V sign=null
+UNSIGNED 000159 status=active esig=V sign=null
+VOIDED_NOSIG 000020 status=voided esig=V sign=null
+VOIDED_NOSIG 000022 status=voided esig=V sign=null
+VOIDED_NOSIG 000024 status=voided esig=V sign=null
+VOIDED_NOSIG 000026 status=voided esig=V sign=null
+VOIDED_NOSIG 000031 status=voided esig=V sign=null
+VOIDED_NOSIG 000035 status=voided esig=V sign=null
+VOIDED_NOSIG 000039 status=voided esig=V sign=null
+VOIDED_NOSIG 000040 status=voided esig=V sign=null
+VOIDED_NOSIG 000041 status=voided esig=V sign=null
+VOIDED_NOSIG 000043 status=voided esig=V sign=null
+VOIDED_NOSIG 000046 status=voided esig=V sign=null
+VOIDED_NOSIG 000056 status=voided esig=V sign=null
+VOIDED_NOSIG 000064 status=voided esig=V sign=null
+VOIDED_NOSIG 000067 status=voided esig=V sign=null
+VOIDED_NOSIG 000071 status=voided esig=V sign=null
+VOIDED_NOSIG 000074 status=voided esig=V sign=null
+VOIDED_NOSIG 000117 status=voided esig=V sign=null
+VOIDED_NOSIG 000119 status=voided esig=V sign=null
+VOIDED_NOSIG 000120 status=voided esig=V sign=null
+VOIDED_NOSIG 000131 status=voided esig=V sign=null
+VOIDED_NOSIG 000137 status=voided esig=V sign=null
+VOIDED_NOSIG 000139 status=voided esig=V sign=null
+VOIDED_NOSIG 000141 status=voided esig=V sign=null
+VOIDED_NOSIG 000147 status=voided esig=V sign=null
+VOIDED_NOSIG 000168 status=voided esig=V sign=null
+REPRO_RESULT: {"result": "refutes", "bound": "rows=67 (scope exhaustive_search+proof)", "strategy": "ledger audit: sha256(exhaustion.md) vs all shas appearing under verifications/", "scaling": "1 pass over experiments.json (176 rows) + 75 verif files", "counterexample": {"experiment_id": "000027", "report_sha256": "94ca9c3eb732af84a6143cd2cf3d520f139220f8fd32eac309d24eb879a374aa", "gap": "verifications/ 下没有一行带这个 sha 的签"}}
+----- stderr -----

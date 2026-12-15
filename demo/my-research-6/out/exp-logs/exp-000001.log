@@ -1,0 +1,20 @@
+# d-lowerbound-construction-graph-props
+# 脚本 code/exp/d_lowerbound_check.py  sha256=795d21ba347b910d
+# exit_code=1  runtime=0.219s
+# claim: D 的下界构造（情形 A：n=2m 偶、2≤k≤m，取 B(m,k)；(情形 B：n=2m+1 奇、n≥5、k 偶、2≤k≤m，B(m,k) 删 (x_i,y_i) i=0..k-1、加 (y_2t,y_2t+1) t=0..k/2-1、加顶点 v 连 x_0..x_{k-1}）对全部可行参数对 (n,k)（n∈[4,60]，2≤k≤n//2，nk 为偶）都满足：C1 简单、C2 每个顶点度数=k、C3 连通、C4 无桥、C5 情形 A 存在顶点且情形 B 取 v 其邻域为独立集（即该顶点不含于任何三角形），且 |V|=n、|E|=nk/2。
+----- stdout -----
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\d_lowerbound_check.py", line 280, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\d_lowerbound_check.py", line 204, in main
+    rec = check_graph(verts, edges, n, k, mode)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\d_lowerbound_check.py", line 118, in check_graph
+    c3 = bfs_connected(adj, vset)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\d_lowerbound_check.py", line 65, in bfs_connected
+    start = verts[0]
+            ~~~~~^^^
+TypeError: 'set' object is not subscriptable

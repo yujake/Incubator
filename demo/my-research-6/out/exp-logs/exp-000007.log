@@ -1,0 +1,8 @@
+# T-truth-table-n4-12
+# 脚本 code/exp/tt_full.py  sha256=9334955326768741
+# exit_code=None  runtime=2400.688s（超时）
+# claim: T(n,k) 真值表（n=4..12 各可行 (n,k)，nk 偶、1≤k≤n-1）：每个 (n,k) 报三态 —— EMPTY（无连通无桥 k-正则 n 顶点图）/ ALL_TRUE（全部满足 T：存在边定向使每顶点落在有向三角形上）/ COUNTEREXAMPLE（给显式边表并核验 n 顶点、k-正则、连通、无桥，且对定向空间完整搜索证明无合格定向）
+----- stdout -----
+----- stderr -----
+
+[超时] 超过 timeout=2400s，进程已被杀掉

@@ -1,0 +1,20 @@
+# lemma-b-midband-b123-n16
+# 脚本 code/exp/e_b123_run.py  sha256=9778d51cb8932b2c
+# exit_code=0  runtime=0.531s
+# claim: 在 n<=16、n/2<k<ceil(2n/3)、nk 偶、k>=3 的 11 个 (n,k) 格上，对脚本构造的有限图族（每格：循环图 circulant、独立集-配对 IB 图、6 张固定种子随机 k-正则图，按 WL-1 去重、只保留连通且无桥的图），至少存在一张图 G 与三角形族 T、自由边系统 F 满足 Lemma B (B1)(B2)(B3)（见证经独立核验，并按 Lemma B 第2/3/5步从 (T,F) 显式重建定向、逐顶点核长度-3 有向圈覆盖）；含两条负控（破坏 B2 的两种改法、破坏 B3(a) 的共用非自由边改法必须被 check 拒）与 G15 (n=15,k=8) 复核（判 UNSAT 即说明搜索有 bug）。
+----- stdout -----
+PROGRESS: {"stage": "cells", "cells": [[7, 4], [8, 5], [10, 6], [11, 6], [12, 7], [13, 8], [14, 8], [14, 9], [15, 8], [16, 9], [16, 10]]}
+PROGRESS: {"n": 7, "k": 4, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 8, "k": 5, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 10, "k": 6, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 11, "k": 6, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 12, "k": 7, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 13, "k": 8, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 14, "k": 8, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 14, "k": 9, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 15, "k": 8, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 16, "k": 9, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}
+PROGRESS: {"n": 16, "k": 10, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.001}
+PROGRESS: {"n": 15, "k": 8, "ntri": 28, "sat": true, "checker": [false, "B3a"], "orient_ok": true, "witness": {"tris": [[0, 7, 8], [1, 7, 8], [2, 7, 8], [3, 7, 8], [4, 7, 8], [5, 7, 8], [6, 7, 8], [0, 9, 10], [0, 11, 12], [0, 13, 14]], "F": [[0, 7], [0, 9], [0, 11], [0, 13], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]]}}
+REPRO_RESULT: {"result": "inconclusive", "bound": "n<=16, n/2<k<ceil(2n/3), nk even, k>=3 -> 11 cells", "strategy": "explicit graph families (circulant / independent-set-paired IB / seeded random k-regular, WL-1 dedup) + per-graph complete DFS over covering triangle families with free-edge choices", "cells_total": 11, "cells_sat": 0, "g15_sat": true, "controls": {}, "sec": 0.213, "cells_detail": [{"n": 7, "k": 4, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 8, "k": 5, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 10, "k": 6, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 11, "k": 6, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 12, "k": 7, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 13, "k": 8, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 14, "k": 8, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 14, "k": 9, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 15, "k": 8, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 16, "k": 9, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.0}, {"n": 16, "k": 10, "graphs": 1, "sat": null, "sat_graph": null, "checker_fail": ["B3a", true], "sec": 0.001}], "g15": {"n": 15, "k": 8, "ntri": 28, "sat": true, "checker": [false, "B3a"], "orient_ok": true, "witness": {"tris": [[0, 7, 8], [1, 7, 8], [2, 7, 8], [3, 7, 8], [4, 7, 8], [5, 7, 8], [6, 7, 8], [0, 9, 10], [0, 11, 12], [0, 13, 14]], "F": [[0, 7], [0, 9], [0, 11], [0, 13], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]]}}}
+----- stderr -----

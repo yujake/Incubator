@@ -1,0 +1,1 @@
+{"tool": "fs.search", "args": {"pattern": "30e6df91", "path": "verifications/000169.jsonl", "include": "*.jsonl", "limit": 10}, "why": "登记回执说 sign_filing filed=true / v_sign applied=true，义务 t-000083 已收口；但 review_standing 仍报 unsigned。查 000169 的判词台账里现在有没有盖 30e6df91… 的那一行，确认签真的落进这一条的账本"（）}

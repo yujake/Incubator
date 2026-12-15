@@ -1,0 +1,19 @@
+# midband-n07-k04-p3
+# 脚本 code/exp/gen7x4.py  sha256=7b75a7e67b934731ac8104170fdf519f4c4b7bf57c44ea261772d20b99857bf3
+# exit_code=0  runtime=0.797s
+# claim: 设 (n,k)=(7,4)；则每个 7 个顶点的连通、无桥、4-正则简单图 G 都满足 p(G)=3。
+----- stdout -----
+PROGRESS: {"stage": "env", "python": "3.11.4", "networkx": "3.1", "N": 7, "K": 4, "D": 2, "band": [3.5, 4, 5], "band_ok": true, "edges_per_graph": 14, "orient_space": 16384}
+PROGRESS: {"stage": "gen", "level": 1, "states": 1, "iso_checks": 14}
+PROGRESS: {"stage": "gen", "level": 2, "states": 2, "iso_checks": 17}
+PROGRESS: {"stage": "gen", "level": 3, "states": 3, "iso_checks": 19}
+PROGRESS: {"stage": "gen", "level": 4, "states": 4, "iso_checks": 24}
+PROGRESS: {"stage": "gen", "level": 5, "states": 3, "iso_checks": 27}
+PROGRESS: {"stage": "gen", "level": 6, "states": 3, "iso_checks": 30}
+PROGRESS: {"stage": "gen", "level": 7, "states": 2, "iso_checks": 32}
+PROGRESS: {"stage": "gen_done", "complement_classes": 2, "level_states": [1, 1, 2, 3, 4, 3, 3, 2], "iso_checks": 32}
+PROGRESS: {"stage": "brute_check", "detail": {"labeled_graphs": 465, "iso_classes": 2, "agree_with_generator": true}}
+PROGRESS: {"stage": "complement", "kept": 2, "filtered": {"not_k_regular": 0, "disconnected": 0, "with_bridge": 0}, "edges_per_graph": 14}
+PROGRESS: {"stage": "decide_done", "graphs": 2, "sat": 2, "unsat": 0, "undetermined": 0, "backtrack_nodes_total": 10}
+REPRO_RESULT: {"n": 7, "k": 4, "result": "supports", "why": "", "graphs": 2, "iso_classes_complement": 2, "sat": 2, "unsat": 0, "undetermined": 0, "bound": {"n": 7, "k": 4, "graphs": 2, "exhaustive": true, "complement_degree": 2, "edges_per_graph": 14, "orient_space_per_graph": 16384, "classes_of_complement_graphs": 2, "labeled_graphs": 465, "backtrack_nodes_total": 10}, "strategy": "complement-enumeration (vertex-by-vertex, colored key + exact VF2 dedup) + exact backtracking", "scaling": {"level_states": [1, 1, 2, 3, 4, 3, 3, 2], "iso_checks": 32, "total_sec": 0.158}, "filtered": {"not_k_regular": 0, "disconnected": 0, "with_bridge": 0}, "brute_check": {"labeled_graphs": 465, "iso_classes": 2, "agree_with_generator": true}, "pysat_cross_check": [{"graph_id": 0, "pysat": {"ok": false, "clauses": 55, "vars": 20}, "ours": "sat", "agree": false}, {"graph_id": 1, "pysat": {"ok": false, "clauses": 63, "vars": 21}, "ours": "sat", "agree": false}], "witness_path": "out\\experiments\\wit-n07k04\\witness-n07-k04.txt"}
+----- stderr -----

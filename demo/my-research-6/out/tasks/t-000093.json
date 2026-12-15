@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:16:59+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2711,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/B/b-proof-000031.md 的现行正文（正文 sha=30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9，第 2 条路径 / proof_no=2）重走一次 V 走查，结论：成立（findings 中没有需要修改的项）。\\n\\n走查记录（沿六条角度逐条过）：\\n① 前提：第 1 步把图类、k-正则、2k>n、𝓕 两两顶点不交、循环定向与 S/R/m 记号逐条写明，并明说连通性与无桥性未用到；未被多用的条件。\\n② 计算：第 6 步 |N(v)∩S| = k − |N(v)∩R| ≥ k − |R| = k − (n−3m)；第 7 步 k−(n−3m) ≥ m+1 ⟺ k+2m ≥ n+1 逐项核对无误；第 3 步覆盖集 (S∖{c})∪{v} 基数不变正确。\\n③ 逻辑：第 2–4 步给 (i)，第 5 步鸽笼（若每个三元组至多含 1 个 N(v)∩S 顶点则 |N(v)∩S|≤m）正确，第 8 步极大性 ⇒ G[R] 无三角形正确，第 9 步由 stmt:000165 (i) 得公共邻点 w 且无自环保证 u,v,w 互异，第 10 步生长正确；量词与情形划分无缺口，无循环依赖。\\n④ 强度：结论与命题 000169 逐款对应，(i) 的「旧方向一个都不翻转」由 D∖D' 那两条弧不再出现于 D' 而空真成立，未强于原文。\\n⑤ 台账一致：命题正文、证明正文与 statements 000169 行字面一致（proof_sha256=30e6df91…）。\\n⑥ 依赖面：依赖段列 stmt:000002/000006/000059/000135（concept 类，consistent）与 stmt:000165（pre_theorem，够格可引，consistent / weaker —— 第 9 步只用其第 (i) 款相邻顶点结论，未用第 (ii) 款，属弱形式，非缺陷）。无「易证/显然/trivial」缝，无引到不干净命题。\\n\\nverify_proof 结果：verdict=成立，verification_id=v-000007，台账 verifications/000169.jsonl#v-000007；两转均为 clean（streak 2/2，terminal=signed，decision=签发，issued=true，landed=true），statement_scope_gate 无阻断。稿头签块已按现行正文 sha 落位：已签=true；判词=成立；连续=2/2；正文sha=30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9；时间=2026-12-16T01:16:46+08:00；台账=verifications/000169.jsonl#v-000007；手稿号=000031（稿文件 sha 因签块重写变为 32e6c401bf1329b141a4e57d33c3641f7d0919245baa17ec55e6aeea1c25cd63，正文 sha 未变）。body_changed_after_sign 的旧版签块（49069d21…／v-000005）已被覆盖，可以复检收工门。\\n\\n交办方备注：本趟只需审这一份，无需其它回执动作。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\V-20261216-011659-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "48703e4fbc84a63bc6dc00e4bf12039479a00b4494bf256d1a5f78d921c626e1",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000093"
+}

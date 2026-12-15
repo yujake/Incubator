@@ -1,0 +1,15 @@
+# reglib6-calibration
+# 脚本 code/exp/e_calib6.py  sha256=6de54ed34049b5a3
+# exit_code=None  runtime=900.859s（超时）
+# claim: reglib6 的 d-正则简单图同构类枚举器（WL 分桶 + VF2 精确同构去重）在 (n,d)=(9,4)/(10,4)/(11,4)/(12,4) 上给出的同构类数分别等于文献值 16 / 59 / 266 / 1547（含不连通图）；本脚本只做标定，不对 T(n,k) 真值表下任何结论
+----- stdout -----
+PROGRESS: {"loaded_lib_from": "D:\\Incubator\\projects\\my-research-1\\code\\exp\\reglib6.py"}
+PROGRESS: {"calib": "9,4", "level": 0, "states": 70, "elapsed": 0.0}
+PROGRESS: {"calib": "9,4", "level": 1, "states": 714, "elapsed": 0.53}
+PROGRESS: {"calib": "9,4", "level": 2, "states": 10014, "elapsed": 1.63}
+PROGRESS: {"calib": "9,4", "level": 3, "states": 53231, "elapsed": 27.69}
+PROGRESS: {"calib": "9,4", "level": 4, "states": 111120, "elapsed": 278.14}
+PROGRESS: {"calib": "9,4", "level": 5, "states": 112842, "elapsed": 709.35}
+----- stderr -----
+
+[超时] 超过 timeout=900s，进程已被杀掉

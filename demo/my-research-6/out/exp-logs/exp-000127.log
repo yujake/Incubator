@@ -1,0 +1,9 @@
+# p3-regular-dense-n12-k7
+# 脚本 code/exp/entry_p1_n12_k7.py  sha256=2087fba2e5f04cabb8b46496d547e8a790f229139d8a8432ceae31ef49fc92ac
+# exit_code=0  runtime=2575.531s
+# claim: 设 n = 12，k = 7，G 是 12 顶点、连通、无桥的 7-正则简单图（nk = 84 偶，n/2 = 6 < 7 ≤ 11）；则存在 G 的定向使每个顶点都落在某个有向三角形上（等价于 p(G)=3）。
+----- stdout -----
+PROGRESS: {"mismatch": {}, "stage": "selftest", "values": {"1regular_n6": 1, "2regular_n6": 2, "3regular_n6": 2, "3regular_n8": 6, "4regular_n7": 2, "C5_p3": false, "K33_p3": false, "K4_p3": true, "octahedron_p3": true, "petersen_p3": false, "triangular_prism_p3": true}}
+PROGRESS: {"complement_degree": 4, "complement_graphs_upto_iso": 1547, "hypothesis_graphs": 1547, "k": 7, "max_search_nodes": 11, "n": 12, "p3_fail": 0, "p3_ok": 1547, "p3_unknown": 0, "sec": 2575.2}
+REPRO_RESULT: {"bound": {"coverage": "exhaustive over isomorphism classes of k-regular graphs on n vertices (complete generation of the (n-1-k)-regular complement) filtered to connected AND bridgeless", "generator_notes": [], "hypothesis_graphs_tested": 1547, "k_rule": "k in (n/2, n-1], nk even", "n_completed": [12], "n_list_requested": [12], "per_nk": [{"complement_graphs_upto_iso": 1547, "hypothesis_graphs": 1547, "k": 7, "n": 12, "p3_fail": 0, "p3_ok": 1547, "p3_unknown": 0, "sec": 2575.2}]}, "counterexample": null, "counterexamples_total": 0, "elapsed_sec": 2575.32, "p3_ok_total": 1547, "part": 1, "result": "supports", "scaling": {"12_k7": 2575.2}, "selftest": {"1regular_n6": 1, "2regular_n6": 2, "3regular_n6": 2, "3regular_n8": 6, "4regular_n7": 2, "C5_p3": false, "K33_p3": false, "K4_p3": true, "octahedron_p3": true, "petersen_p3": false, "triangular_prism_p3": true}, "stopped": null, "strategy": "orderly generation of complements + 1-WL bucketing + exact iso dedupe; p3 decision = triangle-covering DFS with edge-direction consistency (never 2^|E| brute force over orientations)", "unknown_examples": [], "unknown_total": 0}
+----- stderr -----

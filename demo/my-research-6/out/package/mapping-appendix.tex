@@ -1,0 +1,40 @@
+% ==== MAPPING-APPENDIX BEGIN (rendered from out/package/MAPPING.json; do not edit by hand) ====
+\section*{Appendix: Output Mapping}
+
+This table is rendered from \texttt{MAPPING.json} by \texttt{agentflow.papermapping.render\_appendix}, so there is no second copy to keep by hand. The \texttt{File} column is a path relative to the paper package and therefore names the same file on another machine; for a theorem proved by an exhaustive numerical experiment, \texttt{File} is the path of that program relative to the repository root. The \texttt{Proof} column is the number of the proof inside that ledger row: when one statement carries several proofs, this column tells the reader which of them the row speaks about. The \texttt{V sign-off} column is one of four: ``signed (verdict: ...)'' (the per-proof signature table says this very proof is signed), ``not passed'' (the review ledger exists, but this proof has no signature), ``unreviewed'' (the review ledger does not exist at all: never sent), or ``(unread)'' (the cell could not be read: no statement row, a broken ledger file). ``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell never means that its row is checked: an empty cell is an absence of a reading, not a verification. This paragraph itself is written by the renderer in the language of the paper: do not hand-copy it and do not mix languages.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{0.13\textwidth}p{0.19\textwidth}p{0.13\textwidth}p{0.15\textwidth}p{0.06\textwidth}p{0.24\textwidth}@{}}
+\hline
+Env & Label & Ledger row & V sign-off & Proof & File \\
+\hline
+% MAPPING-ROW definition|1|def:oriented|stmt:000002|1||||||||||||concept|unreviewed
+{\raggedright definit\-ion 1\par} & {\raggedright \texttt{def:\allowbreak{}oriente\-d}\par} & {\raggedright \texttt{stmt:\allowbreak{}000002}\par} & {\raggedright unrevie\-wed\par} & 1 & {\raggedright \texttt{}\par} \\
+% MAPPING-ROW definition|2|def:cyt|stmt:000006|1||||||||||||concept|unreviewed
+{\raggedright definit\-ion 2\par} & {\raggedright \texttt{def:\allowbreak{}cyt}\par} & {\raggedright \texttt{stmt:\allowbreak{}000006}\par} & {\raggedright unrevie\-wed\par} & 1 & {\raggedright \texttt{}\par} \\
+% MAPPING-ROW definition|3|def:kreg|stmt:000059|1||||||||||||concept|unreviewed
+{\raggedright definit\-ion 3\par} & {\raggedright \texttt{def:\allowbreak{}kreg}\par} & {\raggedright \texttt{stmt:\allowbreak{}000059}\par} & {\raggedright unrevie\-wed\par} & 1 & {\raggedright \texttt{}\par} \\
+% MAPPING-ROW definition|4|def:params|stmt:000401|1||||||||||||concept|unreviewed
+{\raggedright definit\-ion 4\par} & {\raggedright \texttt{def:\allowbreak{}params}\par} & {\raggedright \texttt{stmt:\allowbreak{}000401}\par} & {\raggedright unrevie\-wed\par} & 1 & {\raggedright \texttt{}\par} \\
+% MAPPING-ROW proposition|1|cor:lower|stmt:000064#p3|3|main.tex|||||||||||corollary|signed (verdict: holds)
+{\raggedright proposi\-tion 1\par} & {\raggedright \texttt{cor:\allowbreak{}lower}\par} & {\raggedright \texttt{stmt:\allowbreak{}000064\#p3}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 3 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}B/\allowbreak{}b-proof-000086.\allowbreak{}md}\par} \\
+% MAPPING-ROW lemma|1|lem:nbhd|stmt:000165|1|main.tex|||||||||||lemma|signed (verdict: holds)
+{\raggedright lemma 1\par} & {\raggedright \texttt{lem:\allowbreak{}nbhd}\par} & {\raggedright \texttt{stmt:\allowbreak{}000165}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 1 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}F/\allowbreak{}f-proof-000008.\allowbreak{}md}\par} \\
+% MAPPING-ROW lemma|2|lem:cover|stmt:000171|1|main.tex|||||||||||lemma|signed (verdict: holds)
+{\raggedright lemma 2\par} & {\raggedright \texttt{lem:\allowbreak{}cover}\par} & {\raggedright \texttt{stmt:\allowbreak{}000171}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 1 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}B/\allowbreak{}b-proof-000033.\allowbreak{}md}\par} \\
+% MAPPING-ROW theorem|1|thm:2kgtn|stmt:000204|1|main.tex|||||||||||theorem|signed (verdict: holds)
+{\raggedright theorem\- 1\par} & {\raggedright \texttt{thm:\allowbreak{}2kgtn}\par} & {\raggedright \texttt{stmt:\allowbreak{}000204}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 1 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}B/\allowbreak{}b-proof-000039.\allowbreak{}md}\par} \\
+% MAPPING-ROW theorem|2|thm:main|stmt:000368|1|main.tex|||||||||||theorem|signed (verdict: holds)
+{\raggedright theorem\- 2\par} & {\raggedright \texttt{thm:\allowbreak{}main}\par} & {\raggedright \texttt{stmt:\allowbreak{}000368}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 1 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}B/\allowbreak{}b-proof-000060.\allowbreak{}md}\par} \\
+% MAPPING-ROW theorem|3|thm:even|stmt:000399|1|main.tex|||||||||||theorem|signed (verdict: holds)
+{\raggedright theorem\- 3\par} & {\raggedright \texttt{thm:\allowbreak{}even}\par} & {\raggedright \texttt{stmt:\allowbreak{}000399}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 1 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}B/\allowbreak{}b-proof-000064.\allowbreak{}md}\par} \\
+% MAPPING-ROW theorem|4|thm:odd|stmt:000400|1|main.tex|||||||||||theorem|signed (verdict: holds)
+{\raggedright theorem\- 4\par} & {\raggedright \texttt{thm:\allowbreak{}odd}\par} & {\raggedright \texttt{stmt:\allowbreak{}000400}\par} & {\raggedright signed (verdict\-:\allowbreak{} holds)\par} & 1 & {\raggedright \texttt{manuscr\-ipts/\allowbreak{}B/\allowbreak{}b-proof-000065.\allowbreak{}md}\par} \\
+\hline
+\end{tabular}
+\endgroup
+
+% ==== MAPPING-APPENDIX END ====
+

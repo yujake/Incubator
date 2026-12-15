@@ -1,0 +1,7 @@
+# tool-probe-igraph-canon
+# 脚本 code/exp/probe_igraph.py  sha256=fbb04f6169563a82
+# exit_code=0  runtime=3.781s
+# claim: 工具探路（非数学命题）：本机可通过 pip 安装 igraph 并用它的 BLISS 规范标号作为同构去重键（同构样例同键、非同构样例异键、着色情形同样成立），且 12 顶点 4-正则图上一次规范标号足够快
+----- stdout -----
+REPRO_RESULT:{"result": "inconclusive", "bound": "tooling probe only (no mathematical claim)", "strategy": "pip install igraph -> BLISS canonical labeling tests (iso / non-iso / colored) + timing", "scaling": {}, "detail": {"pip": {"igraph": {"rc": 1, "sec": 1.7, "tail": "ERROR: Could not find a version that satisfies the requirement igraph (from versions: none)\nERROR: No matching distribution found for igraph\n"}, "python-igraph": {"rc": 1, "sec": 1.2, "tail": "ERROR: Could not find a version that satisfies the requirement python-igraph (from versions: none)\nERROR: No matching distribution found for python-igraph\n"}}, "imports": {"before": {"ok": false, "version": "ERR:ModuleNotFoundError"}, "after": {"ok": false, "version": "ERR:ModuleNotFoundError"}, "networkx": {"ok": true, "version": "3.1"}}, "tests": {}, "timing": {}}}
+----- stderr -----

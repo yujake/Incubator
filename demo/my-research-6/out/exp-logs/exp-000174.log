@@ -1,0 +1,7 @@
+# critical-k-bridgeless-circulant
+# 脚本 code/exp/check_critical_k.py  sha256=816773e1f1f3b6ebd425dd3be90863e503187eb2479b3d161c3c235baee67169
+# exit_code=0  runtime=3.891s
+# claim: 设 n ∈ [3,400] 且 k₀(n) = min{k > n/2 : nk 为偶数}；若 k₀ 为偶数取循环图 Γ_n({±1,…,±k₀/2})，若 k₀ 为奇数（此时 n≡0 mod 4）取 Γ_n({±1,…,±(k₀−1)/2}∪{n/2})；则该简单图每个顶点度数恰为 k₀、连通、且每条边都落在某个圈上（零桥）。
+----- stdout -----
+REPRO_RESULT {"n_checked": 398, "n_range": [3, 400], "failures": [], "claim_holds": true, "sample": [{"n": 3, "k0": 2, "parity": "even", "abs_S": 2, "edges": 3, "connected": true, "bridges": 0}, {"n": 4, "k0": 3, "parity": "odd", "abs_S": 3, "edges": 6, "connected": true, "bridges": 0}, {"n": 5, "k0": 4, "parity": "even", "abs_S": 4, "edges": 10, "connected": true, "bridges": 0}, {"n": 6, "k0": 4, "parity": "even", "abs_S": 4, "edges": 12, "connected": true, "bridges": 0}, {"n": 7, "k0": 4, "parity": "even", "abs_S": 4, "edges": 14, "connected": true, "bridges": 0}, {"n": 8, "k0": 5, "parity": "odd", "abs_S": 5, "edges": 20, "connected": true, "bridges": 0}, {"n": 11, "k0": 6, "parity": "even", "abs_S": 6, "edges": 33, "connected": true, "bridges": 0}, {"n": 12, "k0": 7, "parity": "odd", "abs_S": 7, "edges": 42, "connected": true, "bridges": 0}, {"n": 400, "k0": 201, "parity": "odd", "abs_S": 201, "edges": 40200, "connected": true, "bridges": 0}]}
+----- stderr -----

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:48:30+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2522,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"B（t-000123）回执：mappings 涉及的 11 行统计与指针逐条核完。① stmt:000368 现 manuscript_id=000060（上一趟 t-000092 已改），核对相符：manuscripts/B/b-proof-000060.md 头部正文 sha=5cdd09a91d44e3f8… = statements.proof_sha256，且与 MAPPING.json evidence_path=manuscripts/B/b-proof-000060.md 一致；本趟未改。② stmt:000064 现 manuscript_id=000086，相符：b-proof-000086.md 正文 sha=3ab908d75f1db303… = proof_sha256（另 optimized=true），MAPPING evidence_path=manuscripts/B/b-proof-000086.md 一致；本趟未改。③ stmt:000006（def:cyt）：manuscript_id=«000052» 与 MAPPING.json 该行 file=\\\"\\\" 仍不符；核实：它 kind=concept、proof_text=\\\"\\\"、无 proof_sha256（无从比正文 sha），manuscripts 映射 {1: b-proof-000052.md, 2: b-proof-000072.md}，两份稿件同 sha=b3019982…（占位稿「待写：良定性证明」，无正文 sha 行）。但要清空 manuscript_id 走不通：table.update 对 statements 受控拒 statement_patch_key_not_allowed（只允许 status / kind / quote_reason），own.register_statement 参数面也没有 manuscript_id —— 本岗没有 statements 指针写口，盘上一个字节未改。④ 另一条重要更正：附录 File 列并非按 manuscript_id 渲染（010/011 行 premise 不成立）——stmt:000002 manuscript_id=\\\"\\\" 而 appendix File=b-proof-000068.md；stmt:000006 manuscript_id=000052 而 appendix=b-proof-000072.md；stmt:000368 manuscript_id=000060 而 appendix=b-proof-000061.md；三处均等于 statements.manuscripts 映射的末项 ⇒ 清空 manuscript_id 也不会让附录变，要闭合 H finding 000000 须 G 用现行 MAPPING.json（sha 1b2f9dbb…，01:40:40）重渲 mapping-appendix.tex。⑤ 顺带核出：stmt:000204 的 MAPPING evidence_sha256=1e704d9e… 与 manuscripts/B/b-proof-000039.md 头部正文 sha=d8082496…（现行 proof_no=4，与 000039.md 同一文件，文件 sha 0d34aac8… 与 evidence_file_sha256 相符）不一致；其 manuscript_id=000039 指针本身与 evidence_path 一致。其余 7 行（000002/000059/000401 空↔空；000165→000008/F-proof-000008.md sha c09d6aeb…；000171→000033 sha 25efa806…；000399→000064 sha 47696b4b…；000400→000065 sha 589ff02c…）逐条一致。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\B-20261216-014830-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 49, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "5708e1d799ddb4ea2677eb2901a022cd96163716c0c04a8e91e22314bf5bd90e",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000123"
+}

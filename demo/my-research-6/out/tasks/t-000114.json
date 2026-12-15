@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:36:08+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1871,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审第 3 轮（doc_id=000000；现行 out/package/main.tex sha256=0b644936157b0a8a61ea32cd727dfc0a788a1dbbd1109fa8b54e52c462461790，481 行，fs.stat 自核；COMPILE-RECEIPT.json：tex_sha256 同、pages=9、exit_codes=[0,0]、pdf_fresh=true、pdf_sha256=9f968a2f…）。裁决：不判「成立」——rejected，documents.status=in_review（open error 2 条：000000、000005）。① 000001（overclaim）已修：main.tex 第 59–61 行改为「Orientations in which prescribed cycles become cyclic have been studied in \\\\cite{orientk}, and counting results for triangles in regular graphs can be found in \\\\cite{counttri}.」，fs.search(\\\"precisely the tool\\\") 0 命中，review.scan(cites) 0 条（cite_keys=3=bibitem_keys=3）。② 000002（scope_drift）已修：\\\\appendix 在第 451 行；project ledger / internal identifiers / ledger 在第 451 行之前 0 命中（全部落在 452/459/473/476 与 463–468，均在附录内），\\\\appendix 之前 stmt:/exp:/lit:/rel:/eval:/doc: 计数 0。③ 000000（inconsistent_number）仍未闭合：mapping-appendix.tex 与 MAPPING.json 在 4 行上不一致（def:oriented、def:cyt、cor:lower、thm:main），cor:lower 的附录 V sign-off 还渲成「signed (verdict: (unread))」；按派活要求已落 000005（error·inconsistent_number）记本轮现行读数。另：我误把已修的两条重登成 000003/000004（重复登记，不是新缺陷），G10 因这三条新记录缺逐字引文/行号/最小修法而 fail。审校报告落点：out/report/000000-review.md（round 4，revision_hash=17b84d0c4ea3ba84，pass=9 fail=1(G10) unknown=1(G9) n/a=4）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\H-20261216-013608-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 41, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "7aa0e6d2050aa8797bf94d2c3892311d3a32010de528988783b05ffe69a1886a",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000114"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "conjecture_id": "000000",
+      "statement": "设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），且 k > n/2。设 𝓕 是 G 的一族三角形，其中任意两个不同三角形不共享顶点（即 V(T)∩V(T')=∅ 对 T≠T' 成立）；每个 T∈𝓕 配给一个循环定向（T 的三条边各取一个方向、构成一个有向 3-圈），D 记这些有向边之集，S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|。则下列六款成立（R=∅ 时 (i)(ii)(iii)(v) 为空真）：(i)【滑移吸收】对任意 v∈R 与任意 T={a,b,c}∈𝓕，若 va,vb∈E(G)，则 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形，且存在 𝓕' 的循环定向，其弧集 D' 满足：D∖D' 中每条无向边若在 D' 中有方向，则与它在 D 中的原方向相同（旧方向一个都不翻转），边 ab 保留其在 D 中的原方向，新增方向只落在 va 与 vb 两条边上；𝓕' 的覆盖集等于 (S∖{c})∪{v}，故 |S| 不变；(ii)【鸽笼判据】对任意 v∈R，若 |N(v)∩S| ≥ m+1，则存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)，即 (i) 的假设被满足；(iii)【计数充分条件】对任意 v∈R，|N(v)∩S| ≥ k−n+3m；因此当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，(ii) 适用；(iv)【闭合特征】若 𝓕 极大（即不存在顶点集与 S 不交的三角形），则 G[R] 不含三角形，且 G 的每个三角形至少含 S 的一个顶点；(v)【支撑事实】若 𝓕 极大、2k>n 且 R≠∅，则每个 v∈R 满足 N(v)∩S≠∅；(vi)【生长】若 T 是 G 的三角形且 V(T)∩S=∅，则 𝓕∪{T} 仍是一族两两不共享顶点的三角形，任取 T 的一个循环定向并入 D 既不翻转 D 中任何已有方向也不产生冲突，覆盖集变为 S∪V(T)（|S| 增加 3）。",
+      "negation_statement": "",
+      "form": "universal",
+      "testable": {},
+      "origin": "f-manuscript:manuscripts/F/f-proof-000010.md",
+      "status": "needs_evidence",
+      "experiment_ids": [],
+      "proof_experiment_id": "",
+      "counterexample_experiment_id": "",
+      "refusal_ref": "",
+      "promoted_to": {},
+      "known_lit_id": "",
+      "withdraw_reason": "",
+      "notes": "F 的稿命题（manuscripts/F/f-proof-000010.md）开稿时自动记账：这一条还没有可检验形式（缺 testable）—— 等 E 的实验或 B 的收录。\n[landed] stmt:000169（B 已收录进命题台账；猜想行状态不变 —— 2026-11-13 裁定 ①）",
+      "created_at": "2026-12-16T00:45:14+08:00",
+      "updated_at": "2026-12-16T01:07:44+08:00",
+      "created_by": "agent-F-F-resign-000010",
+      "updated_by": "agent-B",
+      "registered_stmt_id": "000169",
+      "duplicate": true,
+      "duplicate_of": "000000"
+    }
+  ]
+}

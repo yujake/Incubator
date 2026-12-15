@@ -1,0 +1,39 @@
+# hstar-indeg2-two-bc-witness
+# 脚本 code/exp/e_abbc_grid_v5.py  sha256=bf8c355e885ae539
+# exit_code=1  runtime=6.032s
+# claim: 对每个整数 D ∈ [7,30]（n=2D+1，k=D+1，q=m+p，a*=D+2，b*=a*+q+1，c*=b*+1，y_BC=b*+2，d_BC=b*+3），存在非负整数五元组 (b,m,p,ell,|Y|) 且 m≥1、ell≥2，同时满足 C1 m≥1；C2 ell≥2；C3 b+m≤D−3；C4 b≤ell+|Y|−1；C5 pool=D−1−b−m−ell≥0；C6 r=D−m−p−ell−|Y|≥0；C7 a*≥r+b+1；C8 ell+1+|Y|+pool≤n−b*；C9 n−b*≥ell+1 —— 即这九条计数约束在 D∈[7,30] 的每个格点上都可满足，故计数层本身不足以排除 AB-型与 BC-型入边共存。
+----- stdout -----
+PROGRESS: {"D": 7, "scanned": 202, "feasible": 1, "state": "SAT"}
+PROGRESS: {"D": 8, "scanned": 432, "feasible": 4, "state": "SAT"}
+PROGRESS: {"D": 9, "scanned": 826, "feasible": 12, "state": "SAT"}
+PROGRESS: {"D": 10, "scanned": 1456, "feasible": 28, "state": "SAT"}
+PROGRESS: {"D": 11, "scanned": 2412, "feasible": 58, "state": "SAT"}
+PROGRESS: {"D": 12, "scanned": 3804, "feasible": 108, "state": "SAT"}
+PROGRESS: {"D": 13, "scanned": 5764, "feasible": 188, "state": "SAT"}
+PROGRESS: {"D": 14, "scanned": 8448, "feasible": 308, "state": "SAT"}
+PROGRESS: {"D": 15, "scanned": 12038, "feasible": 483, "state": "SAT"}
+PROGRESS: {"D": 16, "scanned": 16744, "feasible": 728, "state": "SAT"}
+PROGRESS: {"D": 17, "scanned": 22806, "feasible": 1064, "state": "SAT"}
+PROGRESS: {"D": 18, "scanned": 30496, "feasible": 1512, "state": "SAT"}
+PROGRESS: {"D": 19, "scanned": 40120, "feasible": 2100, "state": "SAT"}
+PROGRESS: {"D": 20, "scanned": 52020, "feasible": 2856, "state": "SAT"}
+PROGRESS: {"D": 21, "scanned": 66576, "feasible": 3816, "state": "SAT"}
+PROGRESS: {"D": 22, "scanned": 84208, "feasible": 5016, "state": "SAT"}
+PROGRESS: {"D": 23, "scanned": 105378, "feasible": 6501, "state": "SAT"}
+PROGRESS: {"D": 24, "scanned": 130592, "feasible": 8316, "state": "SAT"}
+PROGRESS: {"D": 25, "scanned": 160402, "feasible": 10516, "state": "SAT"}
+PROGRESS: {"D": 26, "scanned": 195408, "feasible": 13156, "state": "SAT"}
+PROGRESS: {"D": 27, "scanned": 236260, "feasible": 16302, "state": "SAT"}
+PROGRESS: {"D": 28, "scanned": 283660, "feasible": 20020, "state": "SAT"}
+PROGRESS: {"D": 29, "scanned": 338364, "feasible": 24388, "state": "SAT"}
+PROGRESS: {"D": 30, "scanned": 401184, "feasible": 29484, "state": "SAT"}
+PROGRESS: {"phase": "tail_family", "D_hi": 4000, "failures": [], "fail_count": 0}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\e_abbc_grid_v5.py", line 302, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\e_abbc_grid_v5.py", line 240, in main
+    tup = "(n=%d,k=%d,r=%d,b=%d,m=%d,p=%d,ell=%d,|Y|=%d,|pool|=%d,a*=%d,b*=%d,c*=%d,y_BC=%d,d_BC=%d)" % (
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: not all arguments converted during string formatting

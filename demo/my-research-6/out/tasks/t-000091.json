@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T01:18:01+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2286,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按 F 的证明稿 manuscripts/F/f-proof-000010.md（现行正文 sha=30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9，V 签 u-000261/v-000007 判「成立」）完成后，证明已经收进台账：落在已在册的同一条命题 stmt:000169（命题指纹 96332cb3… 一致，未新建行）。\\n\\n① 收录：own.register_statement(proof_manuscript=manuscripts/F/f-proof-000010.md) 回执 new_row=false、stmt_id=000169、canonical_written=true、proof_sha256=30e6df91…、proof_no=1、grade=pre_theorem；旧正文（01f0cafa 与 49069d21）按序进 proof_history。义务项 t-000083 由框架自动收口（completed）。\\n\\n② 收工门拦过一次：登记那一笔把 manuscripts/B/b-proof-000031.md 的正文换成了同一 sha 30e6df91，而稿头签块仍是旧版（49069d21／v-000005），门判 body_changed_after_sign。处置：派 V 对 manuscripts/B/b-proof-000031.md 现行正文重走一次走查 → 结论「成立」（v-000007，签于 2026-12-16T01:16:46，台账 verifications/000169.jsonl#v-000007），再用 own.ingest_manuscript(mode=apply, target_stmt_id=000169, path_group=2, cells=[\\\"proof_text\\\"]) 把这份已签正文收进第 2 条路径；回执 ok=true、reviewed=true、grade=pre_theorem、非平凡性档位 T1（path_group=2，recorded）、b_submission written=true（b-proof-000031 记已提交 via=ingested_to_ledger）、义务 t-000094 已自动收口。现行读数：stmt:000169 kind=lemma、status=active、grade=pre_theorem、proof_sha256=30e6df91…、optimized=true。\\n\\n③ 两处如实记下（不是通过）：pending 台账里的 u-000260/u-000261 仍留在 verifications/pending/30e6df91….jsonl（未被认领进 verifications/000169.jsonl，path_group_stamp 因已有路径号 1 未覆盖）；新签 v-000007 已落在 verifications/000169.jsonl。另：own.ingest_manuscript(mode=apply, conflict=append) 第一次被受控拒 proof_text_needs_a_manuscript_sign（pending 签未被 ingest 认到），改走 register_statement 按稿路径认签才成。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\B-20261216-011801-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 36, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "b205518b353e2faebe439ef98f99a3e551345ae7b483d7fb33f2eb2a97d3b1c4",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000091"
+}

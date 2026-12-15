@@ -1,0 +1,15 @@
+# mid-tri-cover-pb-pc
+# 脚本 code/exp/exp-000054.py  sha256=354a3b332870c6c9
+# exit_code=0  runtime=13.594s
+# claim: 中间区 ⌊n/2⌋<k<2n/3（n ≤ 12，nk 偶）上每个连通 n 点 k-正则图：若存在边定向使每顶点落在长度≤3 的有向圈上（P-c 真），则存在覆盖全部顶点且『共享边图』为森林的三角形族（P-b 真）——即 P-b 判据是 P-c 的充分条件。
+----- stdout -----
+PROGRESS {"nmax": 12, "pairs": [[8, 5], [10, 6], [12, 7]], "phase": "start", "t": 0.0}
+SANITY {"P_a": false, "P_b": true, "P_c": true, "confirmed": true, "graph": "K_4", "k": 3, "known_expected": {"P_a": false, "P_b": true, "P_c": true}, "n": 4, "pc_info": "witness_csp(nodes=5)"}
+PROGRESS {"P_a": 3, "P_b": 3, "P_c": 3, "Pc_true_Pa_false": 0, "Pc_true_Pb_false": 0, "connected": 3, "count_ok": true, "pair": [8, 5], "sec": 0.0, "unsound": 0}
+SAMPLES {"Pc_true_Pa_false": [], "Pc_true_Pb_false": [], "pair": [8, 5]}
+PROGRESS {"P_a": 21, "P_b": 21, "P_c": 21, "Pc_true_Pa_false": 0, "Pc_true_Pb_false": 0, "connected": 21, "count_ok": true, "pair": [10, 6], "sec": 0.08, "unsound": 0}
+SAMPLES {"Pc_true_Pa_false": [], "Pc_true_Pb_false": [], "pair": [10, 6]}
+PROGRESS {"P_a": 1547, "P_b": 1547, "P_c": 1547, "Pc_true_Pa_false": 0, "Pc_true_Pb_false": 0, "connected": 1547, "count_ok": true, "pair": [12, 7], "sec": 12.94, "unsound": 0}
+SAMPLES {"Pc_true_Pa_false": [], "Pc_true_Pb_false": [], "pair": [12, 7]}
+REPRO_RESULT: {"bound": {"bad_ref_counts": [], "connected_graphs_total": 1571, "incomplete_pairs": [], "n_max": 12, "pairs": [[8, 5], [10, 6], [12, 7]]}, "claim": "中间区 floor(n/2)<k<2n/3（n<=12，nk 偶）每个连通 n 点 k-正则图：若每顶点落在某个有向三角形上（P-c 真）则存在覆盖全部顶点、共享边图为森林的三角形族（P-b 真）", "k4_sanity": {"P_a": false, "P_b": true, "P_c": true, "confirmed": true}, "result": "supports", "scaling": {"10,6": {"connected": 21, "sec": 0.08}, "12,7": {"connected": 1547, "sec": 12.94}, "8,5": {"connected": 3, "sec": 0.0}}, "strategy": "iso-rejection（补图 d-正则逐层生成 + 谱桶 + 桶内精确彩色同构）；P-a/P-b 精确回溯 + 剪枝；P-c 见证 CSP 精确回溯", "table": [{"P_a_true": 3, "P_b_true": 3, "P_c_true": 3, "P_c_true_P_a_false": 0, "P_c_true_P_b_false": 0, "connected": 3, "count_ok": true, "d_complement": 2, "iso_total_incl_disconnected": 3, "k": 5, "n": 8, "ref_count": 3, "sec": 0.0, "unsound_P_a_or_b_true_P_c_false": 0}, {"P_a_true": 21, "P_b_true": 21, "P_c_true": 21, "P_c_true_P_a_false": 0, "P_c_true_P_b_false": 0, "connected": 21, "count_ok": true, "d_complement": 3, "iso_total_incl_disconnected": 21, "k": 6, "n": 10, "ref_count": 21, "sec": 0.08, "unsound_P_a_or_b_true_P_c_false": 0}, {"P_a_true": 1547, "P_b_true": 1547, "P_c_true": 1547, "P_c_true_P_a_false": 0, "P_c_true_P_b_false": 0, "connected": 1547, "count_ok": true, "d_complement": 4, "iso_total_incl_disconnected": 1547, "k": 7, "n": 12, "ref_count": 1547, "sec": 12.94, "unsound_P_a_or_b_true_P_c_false": 0}], "tight_Pc_true_Pa_false_count": 0, "tight_Pc_true_Pb_false_count": 0, "unsound_count": 0, "unsound_violations": []}
+----- stderr -----

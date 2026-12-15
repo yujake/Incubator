@@ -1,0 +1,927 @@
+{
+  "action_refusals": {
+    "by_reason": {},
+    "recent": [],
+    "total": 0
+  },
+  "attack_rounds": {
+    "no_product_count": 1,
+    "no_product_rounds": [
+      "000000#1(outcome=no_change)"
+    ],
+    "products": {
+      "proof": 3
+    },
+    "rounds": 4,
+    "strategies": {}
+  },
+  "faculty": {
+    "claim_strength": {
+      "checked": true,
+      "criterion_source": "claimanatomy.overclaim",
+      "findings": [],
+      "missing_evidence": [],
+      "overclaimed": [],
+      "problem_count": 0,
+      "total": 10,
+      "verdict": "within_evidence"
+    },
+    "conjecture_hygiene": {
+      "by_kind": {},
+      "checked": true,
+      "conjectures": 1,
+      "findings": [],
+      "problem_count": 0
+    }
+  },
+  "five_bit": {
+    "grades": {
+      "not_applicable": 376,
+      "pre_theorem": 25,
+      "theorem": 1
+    },
+    "problems": 0
+  },
+  "generated_at": "2026-12-16T03:19:31+08:00",
+  "in_flight": {
+    "active_child_count": 0,
+    "calibers": {
+      "action_refusals": "动作被拒的行：tasks 里 outcome=refused 的那些（按 refusal_reason 分档）。口径：三个『被拒』各是一个量 —— 这里是动作被拒；收工被拒的 final_refused 事件在 clock.patrol_anomalies 的 final_refusals；名册写口拒过的号是 registration_refusals（上一条）。三者不许互相代替",
+      "active_child_count": "上述名册项里『非静默』的数量（业主 2026-10-26 后一句：活跃子代理数 = 非静默子代理数）：非静默 = 在飞 + 待机，三态判定只有 conductor.agent_state 一处；unknown（判不了）既不算活跃也不算静默，它进 states['unknown'] 并让 complete=false。所以『自己收口了但在等活跃的下级』仍算活跃（它在待机），而『名册还挂着、活干完了且没有下级』是静默、不算活跃",
+      "children_unretired": "名册里未销号的名册项（out/roster/<父>.jsonl 折叠后 retired 为假的那几项；口径只有 secretary.Secretary.child_counts 一处）",
+      "pending_questions": "全工作区的待答（`userio.workspace_pending_view`，与「在飞」页同一来源；不是只读默认会话）",
+      "registration_refusals": "名册写口拒过的号（out/roster/refusals/<父>.jsonl 的全部行；口径只有 secretary.registration_refusals 一处）。checked=false 是『这一份流水读不出来』，不是『没人被拒』——两件事折平会把一次有记录的拒绝读成没有发生过",
+      "running_tasks": "tasks 里『活着的代理行』+『还没收工的顶趟行 action=run』（含顶趟行、不含板项行 message/notice/report/delegation；判据只有 secretary.row_axis / secretary.is_live_agent 一处，2026-10-26 Q27）",
+      "top_level_runs": "tasks 里 action==run 的行 = 用户发起的顶趟（不是召唤；召唤看 conductor.stats() 的 started_total）"
+    },
+    "child_counts": {
+      "active_child_count": 0,
+      "bad_roster_lines": [],
+      "by_owner": {
+        "t-000001": {
+          "active_child_count": 0,
+          "children_unretired": 1,
+          "flying": 0,
+          "silent": 1,
+          "standby": 0,
+          "unknown": 0
+        },
+        "t-000092": {
+          "active_child_count": 0,
+          "children_unretired": 1,
+          "flying": 0,
+          "silent": 1,
+          "standby": 0,
+          "unknown": 0
+        },
+        "t-000098": {
+          "active_child_count": 0,
+          "children_unretired": 1,
+          "flying": 0,
+          "silent": 1,
+          "standby": 0,
+          "unknown": 0
+        },
+        "t-000142": {
+          "active_child_count": 0,
+          "children_unretired": 1,
+          "flying": 0,
+          "silent": 1,
+          "standby": 0,
+          "unknown": 0
+        },
+        "t-000151": {
+          "active_child_count": 0,
+          "children_unretired": 1,
+          "flying": 0,
+          "silent": 1,
+          "standby": 0,
+          "unknown": 0
+        }
+      },
+      "checked": true,
+      "children_unretired": 5,
+      "complete": true,
+      "labels": {
+        "active_child_count": "活跃子代理数",
+        "children_unretired": "子代理数"
+      },
+      "note": "子代理数=5，活跃子代理数=0（在飞 0 · 待机 0 · 静默 5）",
+      "owner": "",
+      "reason": "",
+      "state_labels": {
+        "flying": "在飞",
+        "silent": "静默",
+        "standby": "待机",
+        "unknown": "未读到"
+      },
+      "states": {
+        "active": 0,
+        "flying": 0,
+        "silent": 5,
+        "standby": 0,
+        "total": 5,
+        "unknown": 0
+      },
+      "unjudged": [],
+      "waiting_only": []
+    },
+    "children_unretired": 5,
+    "last_stop_history": [
+      {
+        "at": "2026-12-16T02:45:47+08:00",
+        "by": "user",
+        "consumed_at": "2026-12-16T02:45:47+08:00",
+        "consumed_by_sid": "2026-12-15",
+        "deleted": false,
+        "deletion_state": "kept",
+        "deletion_why": "这一笔没有请求撤开关（成员只记一笔，开关留给同一棵树上的别人）",
+        "force": true,
+        "level": "force_stop",
+        "path": "D:\\Incubator\\projects\\my-research-6\\.agentflow-stop",
+        "programs": {
+          "already_exited": 0,
+          "checked": true,
+          "count": 0,
+          "failed": 0,
+          "force": true,
+          "grace_sec": 5.0,
+          "killed": 0,
+          "left": [],
+          "no_pid": 0,
+          "notice": "停机（强停）：这一次名下没有在跑的程序",
+          "programs": [],
+          "reason": "",
+          "running": 0,
+          "scope": [],
+          "skipped": 0,
+          "still_running": 0,
+          "wait_sec": 5.0,
+          "waited_sec": 0.0
+        },
+        "reason": "restart for appendix-fix",
+        "remove_requested": false,
+        "removed": false,
+        "sid": "2026-12-15"
+      }
+    ],
+    "live_pids": [
+      {
+        "pid": 18284,
+        "role": "M"
+      }
+    ],
+    "registration_refusals": {
+      "bad": [],
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "owner": "",
+      "path": "D:\\Incubator\\projects\\my-research-6\\out\\roster\\refusals"
+    },
+    "running_loops": [
+      {
+        "evidence": "会话面",
+        "role": "M",
+        "sid": "2026-12-15",
+        "since": "2026-12-16T02:59:58+08:00",
+        "task_id": "t-000001"
+      },
+      {
+        "evidence": "会话面",
+        "role": "G",
+        "sid": "2026-12-15",
+        "since": "2026-12-16T02:43:50+08:00",
+        "task_id": "t-000142"
+      },
+      {
+        "evidence": "会话面",
+        "role": "H",
+        "sid": "2026-12-15",
+        "since": "2026-12-16T02:45:36+08:00",
+        "task_id": "t-000143"
+      }
+    ],
+    "running_loops_answer": "有",
+    "running_task_ids": [
+      "t-000001"
+    ],
+    "running_tasks": 1,
+    "stop_switch": false,
+    "top_level_runs": 1,
+    "unreadable_sessions": []
+  },
+  "interjections": {
+    "recent": [],
+    "seen_events": 0,
+    "sent": 0
+  },
+  "manuscripts": {
+    "bad_lines": [],
+    "derived": 6,
+    "model_authored": 3,
+    "recent": [
+      {
+        "at": "2026-12-16T01:53:12+08:00",
+        "id": "000015",
+        "sender": "H",
+        "source": "未注明",
+        "summary": "复审 doc 000000 第 5 轮：000005 已闭合，000000 未闭合（thm:main 与 def:oriented/def:cyt 两处 Fil",
+        "to": "G"
+      },
+      {
+        "at": "2026-12-16T02:14:30+08:00",
+        "id": "000016",
+        "sender": "M",
+        "source": "框架派生",
+        "summary": "派活：B（派活：派活：把 statements 侧指针与 V 签对齐，闭合 H 第 5 轮 error findings 000005/000006（见 dat",
+        "to": "B"
+      },
+      {
+        "at": "2026-12-16T02:22:17+08:00",
+        "id": "000017",
+        "sender": "H",
+        "source": "未注明",
+        "summary": "H 复审第 6 轮 doc:000000：判 rejected（5 条 open error 未闭），000005 未闭合、000006/000007 仍 op",
+        "to": "G"
+      },
+      {
+        "at": "2026-12-16T02:24:21+08:00",
+        "id": "000018",
+        "sender": "G",
+        "source": "未注明",
+        "summary": "G1 回执：§3 七处 stmt: 指认已加、PDF 已重编，H 第 6 轮判 rejected（5 条 open error 全在 statements 侧）",
+        "to": "M"
+      },
+      {
+        "at": "2026-12-16T02:25:07+08:00",
+        "id": "000019",
+        "sender": "G",
+        "source": "未注明",
+        "summary": "G1 收工回报：§3 七处 stmt: 指认已加、PDF 重编、H 第 6 轮判 rejected；剩余 5 条 open error 全在 statement",
+        "to": "M"
+      },
+      {
+        "at": "2026-12-16T02:40:58+08:00",
+        "id": "000020",
+        "sender": "B",
+        "source": "未注明",
+        "summary": "B（t-000131）回执：① 000368 的附录 File 仍指 b-proof-000061.md（无指针写口，只有 G 侧能改）② 000064 已对齐",
+        "to": "M"
+      },
+      {
+        "at": "2026-12-16T03:07:20+08:00",
+        "id": "000021",
+        "sender": "M",
+        "source": "模型填的 notify",
+        "summary": "派 G 收尾轮：doc.write_mapping 重渲对应表（清 mapping_paper_mismatch）+ doc.paper_compile + 自",
+        "to": "G"
+      },
+      {
+        "at": "2026-12-16T03:13:28+08:00",
+        "id": "000022",
+        "sender": "H",
+        "source": "未注明",
+        "summary": "doc:000000 复审：12 条 fixed + 1 条 wontfix（000008/M 裁决），open=0，稿件 accepted 并签在现行正文 s",
+        "to": "G"
+      }
+    ],
+    "rows": 23
+  },
+  "next_steps": [
+    "有 1 条任务还在飞 ⇒ 现在别改口径，等它们收工（这份报告本身不打断它们）",
+    "有 54 个动作声明了却一次都没被召唤过（例如 A.ingest_local、A.run、A.run_once、A.search_literature）⇒ 该不该派归秘书/主控判断（`44 S-02` 只做读数，不进闸门）；要动它们就派活，别让它们在声明表里挂着",
+    "有 1 轮攻坚**没有产物**（['000000#1(outcome=no_change)']）⇒ §3.16 要求每轮交一件（reduction/proof/counterexample_request/dead_end），先把形态补齐"
+  ],
+  "pending_questions": 0,
+  "pending_questions_sids": [],
+  "quote_evidence": {
+    "checked": true,
+    "checked_from": "statements+relations",
+    "clean": true,
+    "clean_rows": 378,
+    "dirty": [],
+    "reason": "查过了：378 行自称通过，全都带区间",
+    "scanned": 780,
+    "verified_rows": 378
+  },
+  "report_landing": {
+    "caliber": "按 store.rows(\"tasks\") 数（tasks 台账的落盘行，可能只是缓存/最近一次落盘）；权威读数是 sessions/*.jsonl 的 events 重放 —— 两个口径的数不许互相比",
+    "calls": 0,
+    "checked": true,
+    "kind_writable": true,
+    "landed": 0,
+    "landed_rows": 0,
+    "landing_tables": [
+      "documents"
+    ],
+    "note": "D 的 `write_report` 现在有落点：`documents` 里 `kind=research` 的那一行（写侧 `agent_d.write_report` → `doc_tools.record_research_report`，行与那份 markdown 同一笔事务）。这一格数的是台账里的行，不是盘上的文件 ——`report_files` 数文件、这一格数行，两者对不上本身就是一条读数。",
+    "paths": [],
+    "reason": "",
+    "task_ids": []
+  },
+  "since": "",
+  "statement_body": {
+    "checked": true,
+    "checked_from": "statements",
+    "gaps": [],
+    "reason": "查过了：每一行的真身与短版都在",
+    "scanned": 402
+  },
+  "tables": {
+    "attack_plans": {
+      "count": 2,
+      "recent": [
+        {
+          "at": "2026-12-16T00:44:16+08:00",
+          "hint": "attacking（history 4 条）",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T01:02:28+08:00",
+          "hint": "open（history 0 条）",
+          "id": "000001"
+        }
+      ]
+    },
+    "conjectures": {
+      "count": 1,
+      "recent": [
+        {
+          "at": "2026-12-16T00:45:14+08:00",
+          "hint": "needs_evidence：设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻",
+          "id": "000000"
+        }
+      ]
+    },
+    "documents": {
+      "count": 1,
+      "recent": [
+        {
+          "at": "2026-12-16T00:18:25+08:00",
+          "hint": "paper Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3（accepted）",
+          "id": "000000"
+        }
+      ]
+    },
+    "experiments": {
+      "count": 119,
+      "recent": [
+        {
+          "at": "2026-12-12T15:21:29+08:00",
+          "hint": "exhaustive_search/heuristic inconclusive",
+          "id": "000111"
+        },
+        {
+          "at": "2026-12-12T15:34:36+08:00",
+          "hint": "exhaustive_search/heuristic inconclusive",
+          "id": "000112"
+        },
+        {
+          "at": "2026-12-13T02:09:14+08:00",
+          "hint": "exhaustive_search/cross_check refutes",
+          "id": "000113"
+        },
+        {
+          "at": "2026-12-13T02:12:27+08:00",
+          "hint": "exhaustive_search/cross_check inconclusive",
+          "id": "000114"
+        },
+        {
+          "at": "2026-12-13T03:28:32+08:00",
+          "hint": "numeric/heuristic inconclusive",
+          "id": "000115"
+        },
+        {
+          "at": "2026-12-13T03:30:46+08:00",
+          "hint": "numeric/cross_check supports",
+          "id": "000116"
+        },
+        {
+          "at": "2026-12-14T14:12:35+08:00",
+          "hint": "numeric/cross_check refutes",
+          "id": "000117"
+        },
+        {
+          "at": "2026-12-14T22:19:32+08:00",
+          "hint": "numeric/cross_check supports",
+          "id": "000118"
+        }
+      ]
+    },
+    "literature": {
+      "count": 21,
+      "recent": [
+        {
+          "at": "2026-12-10T19:47:16+08:00",
+          "hint": "",
+          "id": "000013"
+        },
+        {
+          "at": "2026-12-10T19:50:46+08:00",
+          "hint": "",
+          "id": "000014"
+        },
+        {
+          "at": "2026-12-10T19:52:30+08:00",
+          "hint": "",
+          "id": "000015"
+        },
+        {
+          "at": "2026-12-10T19:52:30+08:00",
+          "hint": "",
+          "id": "000016"
+        },
+        {
+          "at": "2026-12-10T19:52:30+08:00",
+          "hint": "",
+          "id": "000017"
+        },
+        {
+          "at": "2026-12-10T19:52:31+08:00",
+          "hint": "",
+          "id": "000018"
+        },
+        {
+          "at": "2026-12-12T11:11:17+08:00",
+          "hint": "",
+          "id": "000019"
+        },
+        {
+          "at": "2026-12-12T16:41:16+08:00",
+          "hint": "",
+          "id": "000020"
+        }
+      ]
+    },
+    "review_findings": {
+      "count": 18,
+      "recent": [
+        {
+          "at": "2026-12-16T03:10:10+08:00",
+          "hint": "error/inconsistent_number fixed",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:10:33+08:00",
+          "hint": "warning/scope_drift fixed",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:10:40+08:00",
+          "hint": "warning/overclaim fixed",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:10:49+08:00",
+          "hint": "error/inconsistent_number fixed",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:11:02+08:00",
+          "hint": "error/inconsistent_number fixed",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:11:03+08:00",
+          "hint": "error/inconsistent_number fixed",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:11:04+08:00",
+          "hint": "warning/scope_drift wontfix",
+          "id": "000000"
+        },
+        {
+          "at": "2026-12-16T03:11:05+08:00",
+          "hint": "error/inconsistent_number fixed",
+          "id": "000000"
+        }
+      ]
+    },
+    "search_requests": {
+      "count": 0,
+      "recent": []
+    },
+    "statements": {
+      "count": 402,
+      "recent": [
+        {
+          "at": "2026-12-13T05:37:05+08:00",
+          "hint": "external_lit active",
+          "id": "000394"
+        },
+        {
+          "at": "2026-12-13T05:37:05+08:00",
+          "hint": "external_lit active",
+          "id": "000395"
+        },
+        {
+          "at": "2026-12-13T05:37:05+08:00",
+          "hint": "external_lit active",
+          "id": "000396"
+        },
+        {
+          "at": "2026-12-13T05:37:05+08:00",
+          "hint": "external_lit active",
+          "id": "000397"
+        },
+        {
+          "at": "2026-12-13T05:37:05+08:00",
+          "hint": "external_lit active",
+          "id": "000398"
+        },
+        {
+          "at": "2026-12-14T10:49:48+08:00",
+          "hint": "own_result active",
+          "id": "000399"
+        },
+        {
+          "at": "2026-12-14T10:58:20+08:00",
+          "hint": "own_result active",
+          "id": "000400"
+        },
+        {
+          "at": "2026-12-14T21:20:23+08:00",
+          "hint": "own_result active",
+          "id": "000401"
+        }
+      ]
+    },
+    "tasks": {
+      "count": 161,
+      "recent": [
+        {
+          "at": "",
+          "hint": "G.notice 板项 done/acked",
+          "id": "t-000154"
+        },
+        {
+          "at": "",
+          "hint": "G.notice 板项 done/acked",
+          "id": "t-000155"
+        },
+        {
+          "at": "",
+          "hint": "G.notice 板项 done/acked",
+          "id": "t-000156"
+        },
+        {
+          "at": "",
+          "hint": "G.message 板项 done/acked",
+          "id": "t-000157"
+        },
+        {
+          "at": "",
+          "hint": "G.notice 板项 done/acked",
+          "id": "t-000158"
+        },
+        {
+          "at": "",
+          "hint": "M.notice 板项 done/acked",
+          "id": "t-000159"
+        },
+        {
+          "at": "",
+          "hint": "M.notice 板项 done/acked",
+          "id": "t-000160"
+        },
+        {
+          "at": "",
+          "hint": "M.notice 板项 done/acked",
+          "id": "t-000161"
+        }
+      ]
+    }
+  },
+  "uncalled_actions": {
+    "caliber": "两处现算：① store.rows(\"tasks\") 里 action 非空的行（老台账；今天 M 的派活恒写 action=\"\"）；② sessions/*.jsonl 里 agent_step 的实际工具调用（own.<动作> / 同名工具）。权威读数是 sessions/*.jsonl 的 events 重放 —— 两个口径的数不许互相比",
+    "called": {
+      "sessions": 14,
+      "tasks": 0
+    },
+    "called_total": 14,
+    "checked": true,
+    "count": 54,
+    "declared_total": 68,
+    "note": "这条读数只回答\"声明了但没被真的调过\"：为什么没人派、该不该派，归秘书判断（`J-37`）；本读数不构成任何门的通过条件。",
+    "reason": "",
+    "refused": [],
+    "sessions": {
+      "bad_lines": 0,
+      "checked": true,
+      "files": 1,
+      "reason": "",
+      "records": 2721,
+      "steps": 931,
+      "unreadable_files": []
+    },
+    "tasks_rows": 161,
+    "uncalled": [
+      {
+        "action": "ingest_local",
+        "role": "A"
+      },
+      {
+        "action": "run",
+        "role": "A"
+      },
+      {
+        "action": "run_once",
+        "role": "A"
+      },
+      {
+        "action": "search_literature",
+        "role": "A"
+      },
+      {
+        "action": "shelf_search",
+        "role": "A"
+      },
+      {
+        "action": "walk_citations",
+        "role": "A"
+      },
+      {
+        "action": "decide_structural_duplicate",
+        "role": "B"
+      },
+      {
+        "action": "land_manuscript",
+        "role": "B"
+      },
+      {
+        "action": "refute_by_sign",
+        "role": "B"
+      },
+      {
+        "action": "reprocess_once",
+        "role": "B"
+      },
+      {
+        "action": "resolve_structural_duplicate",
+        "role": "B"
+      },
+      {
+        "action": "run",
+        "role": "B"
+      },
+      {
+        "action": "run_once",
+        "role": "B"
+      },
+      {
+        "action": "run_reprocess",
+        "role": "B"
+      },
+      {
+        "action": "cold",
+        "role": "C"
+      },
+      {
+        "action": "contradictions",
+        "role": "C"
+      },
+      {
+        "action": "gaps",
+        "role": "C"
+      },
+      {
+        "action": "handle",
+        "role": "C"
+      },
+      {
+        "action": "hottest",
+        "role": "C"
+      },
+      {
+        "action": "neighbors",
+        "role": "C"
+      },
+      {
+        "action": "paths",
+        "role": "C"
+      },
+      {
+        "action": "relations_between",
+        "role": "C"
+      },
+      {
+        "action": "structural_duplicates",
+        "role": "C"
+      },
+      {
+        "action": "adjudicate",
+        "role": "D"
+      },
+      {
+        "action": "assess",
+        "role": "D"
+      },
+      {
+        "action": "consider",
+        "role": "D"
+      },
+      {
+        "action": "ingest",
+        "role": "D"
+      },
+      {
+        "action": "ingest_detailed",
+        "role": "D"
+      },
+      {
+        "action": "poll",
+        "role": "D"
+      },
+      {
+        "action": "probe_c",
+        "role": "D"
+      },
+      {
+        "action": "propose_question",
+        "role": "D"
+      },
+      {
+        "action": "research",
+        "role": "D"
+      },
+      {
+        "action": "run_round",
+        "role": "D"
+      },
+      {
+        "action": "submit_gaps",
+        "role": "D"
+      },
+      {
+        "action": "trace_l3",
+        "role": "D"
+      },
+      {
+        "action": "trace_question",
+        "role": "D"
+      },
+      {
+        "action": "write_report",
+        "role": "D"
+      },
+      {
+        "action": "evidence_for",
+        "role": "E"
+      },
+      {
+        "action": "list_experiments",
+        "role": "E"
+      },
+      {
+        "action": "run_experiment",
+        "role": "E"
+      },
+      {
+        "action": "run_script_experiment",
+        "role": "E"
+      },
+      {
+        "action": "abandon_plan",
+        "role": "F"
+      },
+      {
+        "action": "status",
+        "role": "F"
+      },
+      {
+        "action": "compose_claim",
+        "role": "G"
+      },
+      {
+        "action": "refresh_markdown",
+        "role": "G"
+      },
+      {
+        "action": "register_dependency",
+        "role": "G"
+      },
+      {
+        "action": "render",
+        "role": "G"
+      },
+      {
+        "action": "judge_quote_semantics",
+        "role": "H"
+      },
+      {
+        "action": "review",
+        "role": "H"
+      },
+      {
+        "action": "review_report",
+        "role": "H"
+      },
+      {
+        "action": "check_formal",
+        "role": "L"
+      },
+      {
+        "action": "formalize",
+        "role": "L"
+      },
+      {
+        "action": "record",
+        "role": "L"
+      },
+      {
+        "action": "read_proof",
+        "role": "V"
+      }
+    ]
+  },
+  "wellformed": {
+    "by_kind": {
+      "acceptance": 0,
+      "artifacts": 0,
+      "layout": 0,
+      "lit_candidates": 0,
+      "literature": 0,
+      "manuscripts": 0,
+      "paper_package": 0,
+      "proof_reports": 0,
+      "relations": 0,
+      "roster_retired": 0,
+      "sessions": 0,
+      "statements": 0,
+      "tasks": 0,
+      "usage_ledger": 0,
+      "vsigns": 0,
+      "workspace_layout": 139
+    },
+    "by_severity": {
+      "error": 138,
+      "info": 0,
+      "legacy": 0,
+      "warning": 1
+    },
+    "checked": true,
+    "examples": [
+      {
+        "code": "naming_unknown_data_file",
+        "detail": "`data/selfheal` 不是一张表也不是已登记的账本 ⇒ `data/` 只装 `schema.TABLES` 里的表与 events.jsonl, counters.json, lit_availability.jsonl, lit_reads.jsonl, lit_readbacks.jsonl, lit_url_origins.jsonl, research_request_ledger.json, inherit-ledger.json, usage_pending.jsonl；别的账要落各自子系统（`out/...` / `runs/` / `verifications/`）",
+        "kind": "workspace_layout",
+        "severity": "error",
+        "where": "data/selfheal"
+      },
+      {
+        "code": "naming_c_too_deep",
+        "detail": "`data/selfheal/2026-12-15T232424_0800` 比允许的层级多（`data` 下只许 1 层）⇒ 自由发挥不许新建目录层级；要放多份就摊在同一层，用名字区分",
+        "kind": "workspace_layout",
+        "severity": "error",
+        "where": "data/selfheal/2026-12-15T232424_0800"
+      },
+      {
+        "code": "naming_c_too_deep",
+        "detail": "`data/selfheal/2026-12-16T025952_0800` 比允许的层级多（`data` 下只许 1 层）⇒ 自由发挥不许新建目录层级；要放多份就摊在同一层，用名字区分",
+        "kind": "workspace_layout",
+        "severity": "error",
+        "where": "data/selfheal/2026-12-16T025952_0800"
+      },
+      {
+        "code": "naming_c_bad_pattern",
+        "detail": "`manuscripts/C/c-analysis-000000.md` 不像一份手稿（`<族>-proof-<号>.md`）⇒ `manuscripts/<角色>/` 下只收手稿形文件名",
+        "kind": "workspace_layout",
+        "severity": "error",
+        "where": "manuscripts/C/c-analysis-000000.md"
+      },
+      {
+        "code": "naming_c_bad_pattern",
+        "detail": "`manuscripts/C/c-analysis-000001.md` 不像一份手稿（`<族>-proof-<号>.md`）⇒ `manuscripts/<角色>/` 下只收手稿形文件名",
+        "kind": "workspace_layout",
+        "severity": "error",
+        "where": "manuscripts/C/c-analysis-000001.md"
+      }
+    ],
+    "exit_code": 1,
+    "findings": 139,
+    "kinds": {
+      "acceptance": "ok",
+      "artifacts": "ok",
+      "layout": "ok",
+      "lit_candidates": "ok",
+      "literature": "ok",
+      "manuscripts": "ok",
+      "paper_package": "ok",
+      "proof_reports": "ok",
+      "relations": "ok",
+      "roster_retired": "ok",
+      "sessions": "ok",
+      "statements": "ok",
+      "tasks": "ok",
+      "usage_ledger": "ok",
+      "vsigns": "ok",
+      "workspace_layout": "malformed"
+    },
+    "reason": "",
+    "state": "malformed",
+    "unchecked": []
+  },
+  "workspace": "D:\\Incubator\\projects\\my-research-6"
+}

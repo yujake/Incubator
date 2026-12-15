@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T03:13:53+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3253,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收尾轮回执（G，t-000151）：mapping 与 review_verdict 两个 blocker 的两件活都做完了，正文一字未改（main.tex sha 仍是 47b6691…）。\\n\\n① doc.write_mapping：第一次调用返回 fail（meta.state=fail，11 条 mapping_citation_loc_missing：3 条 external_lit 定义缺 citation_loc、8 条自产命题缺 citation_loc_reason）—— 三份文件已写出但没有通过；读现行 main.tex 第 80–124 行核进行号后，把 11 行的 citation_loc / citation_loc_reason 逐行补上并重调，返回 state=pass、rows=11、problems=[]、written=true（「11 行与正文 11 个环境逐一对上，附录逐字一致，ledger_id 与 proof_no 都能在台账里解析到，file 都在包里」）。mapping 已一致（mapping_paper_mismatch 已清）：写前/读回的旧附录是另一套行集（def:oriented→b-proof-000068.md、def:cyt→b-proof-000072.md、thm:main→b-proof-000087.md），重渲后 fs.search 核见 out/package/mapping-appendix.tex:30 的 thm:main 行 File=manuscripts/B/b-proof-000060.md，与 MAPPING.json 的 evidence_path 同一份。order 轴仍 checked=false（台账里没有带 payload.order 的 proof_chain 报告）—— 如实记成没查成，不是顺序没问题。\\n\\n② 重编：doc.paper_compile ok，pages=9，pdf_bytes=242998，exit_codes [0,0]，pdf_fresh=true，compiled_at 2026-12-16T03:05:28+08:00；fs.read COMPILE-RECEIPT.json 得 tex_sha256=47b669115f93b0f9f58bd5a73fe23e4d4494db70ada11812ae5d50de3ac4dd70，与盘上 out/package/main.tex 的 sha256 逐字一致（正文未改，所以仍是派活时给的那个 sha）。编译读出一处残留读数：out/package/proof-manuscripts.tex:4 起 1 处 overfull（最宽 43.56pt）—— 是附录渲染件里的表，我没有改这份文件（渲染器的事），原样记在这里。\\n\\n③ 复送 H：H1 已退役，新派 H1（名册名 H1，t-000152），把 M 的裁决逐条转告它（§3 七处 \\\\texttt{stmt:…} 保留；000002/000003/000004 请复核置 fixed；000008 与 §3 指认同源）。H1 判词：中间第 7/8 轮判有毛病，第 9/10 轮判成立；review.verify_fixes(round_no=8) resolved=13、still_open=[]；review.review_document → verdict=accepted，documents.status=accepted，签名钉在现行正文 sha256=47b66911…（at 2026-12-16T03:12:49）。open findings = 0（review.list_findings(status=open) count=0；12 条 fixed + 1 条 wontfix=000008 按 M 裁决）。H 的复审手稿是 000022（H→G，t-000152）。\\n\\n④ B2（t-000131）读数：doc.mapping_cells(project=., statement_id=000368, proof_no=1) 现读 file=main.tex、evidence_path=manuscripts/B/b-proof-000060.md、v_signature 成立（sha 5cdd09a9…）；重渲后附录 File 列取的是 000060，不是 000087 —— 旧附录的 000087 是陈旧渲染，未手改。\\n\\n未做/做不了：正文未改、未重编第二次（无需）；附录 overfull 未处理（",
+ "payload_sha256": "45ee5fbd9ab21a44680ad2def6eb6d6660e1445aefd25438722ac47f4f1f6edc",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000151"
+}

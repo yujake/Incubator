@@ -1,0 +1,48 @@
+# tool-selfcheck-gen-deciders
+# 脚本 code/exp/exp-000004.py  sha256=1b69106bd175fbb0
+# exit_code=None  runtime=1800.734s（超时）
+# claim: 工具自校核（非数学命题，重跑版）：修正可行剪枝 bug 后，自写 orderly 生成器给出的 d-正则简单图（同构去重）个数与文献已知值逐格一致，且见证 CSP / SAT(Glucose3) / 2^|E| 暴力三路判定在 n<=11 的全部连通无桥 k-正则图上结论一致，见证补全后逐顶点复核通过
+----- stdout -----
+PROGRESS: {"n": 4, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 4, "k": 3, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 1, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.074}
+PROGRESS: {"n": 5, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 5, "k": 4, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 1, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 6, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 6, "k": 5, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 1, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 6, "d": 1, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.002, "level_sizes": [1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 6, "k": 4, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 1, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 7, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 7, "k": 6, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.003}
+PROGRESS: {"n": 7, "d": 2, "expected_unlabeled": 2, "generated": 2, "match": true, "gen_sec": 0.003, "level_sizes": [1, 1, 2, 3, 3, 3, 3, 2], "error": null}
+PROGRESS: {"n": 7, "k": 4, "generated": 2, "connected": 2, "bridgeless": 2, "sat_true": 2, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 2, "brute_conflicts": 0, "witness_verified": 2, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 8, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 8, "k": 7, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 8, "d": 1, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": [1, 1, 1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 8, "k": 6, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 8, "d": 2, "expected_unlabeled": 3, "generated": 3, "match": true, "gen_sec": 0.009, "level_sizes": [1, 1, 2, 3, 4, 4, 4, 4, 3], "error": null}
+PROGRESS: {"n": 8, "k": 5, "generated": 3, "connected": 3, "bridgeless": 3, "sat_true": 3, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 3, "witness_fail": 0, "sec": 0.004}
+PROGRESS: {"n": 9, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 9, "k": 8, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.002}
+PROGRESS: {"n": 9, "d": 2, "expected_unlabeled": 4, "generated": 4, "match": true, "gen_sec": 0.01, "level_sizes": [1, 1, 2, 3, 4, 6, 6, 6, 6, 4], "error": null}
+PROGRESS: {"n": 9, "k": 6, "generated": 4, "connected": 4, "bridgeless": 4, "sat_true": 4, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 4, "witness_fail": 0, "sec": 0.005}
+PROGRESS: {"n": 10, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 10, "k": 9, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.001}
+PROGRESS: {"n": 10, "d": 1, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 10, "k": 8, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.0}
+PROGRESS: {"n": 10, "d": 2, "expected_unlabeled": 5, "generated": 5, "match": true, "gen_sec": 0.025, "level_sizes": [1, 1, 2, 3, 4, 6, 9, 8, 8, 8, 5], "error": null}
+PROGRESS: {"n": 10, "k": 7, "generated": 5, "connected": 5, "bridgeless": 5, "sat_true": 5, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 5, "witness_fail": 0, "sec": 0.018}
+PROGRESS: {"n": 10, "d": 3, "expected_unlabeled": 21, "generated": 21, "match": true, "gen_sec": 0.222, "level_sizes": [1, 1, 3, 8, 16, 35, 55, 52, 45, 43, 21], "error": null}
+PROGRESS: {"n": 10, "k": 6, "generated": 21, "connected": 21, "bridgeless": 21, "sat_true": 21, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 21, "witness_fail": 0, "sec": 0.046}
+PROGRESS: {"n": 11, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 11, "k": 10, "generated": 1, "connected": 1, "bridgeless": 1, "sat_true": 1, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 1, "witness_fail": 0, "sec": 0.007}
+PROGRESS: {"n": 11, "d": 2, "expected_unlabeled": 6, "generated": 6, "match": true, "gen_sec": 0.019, "level_sizes": [1, 1, 2, 3, 4, 6, 9, 12, 11, 11, 11, 6], "error": null}
+PROGRESS: {"n": 11, "k": 8, "generated": 6, "connected": 6, "bridgeless": 6, "sat_true": 6, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 6, "witness_fail": 0, "sec": 0.026}
+PROGRESS: {"n": 11, "d": 4, "expected_unlabeled": 266, "generated": 266, "match": true, "gen_sec": 141.424, "level_sizes": [1, 1, 4, 17, 81, 240, 866, 1622, 1446, 1168, 992, 266], "error": null}
+PROGRESS: {"n": 11, "k": 6, "generated": 266, "connected": 266, "bridgeless": 266, "sat_true": 266, "sat_false": 0, "sat_missing": 0, "csp_vs_sat_conflicts": 0, "brute_checked": 0, "brute_conflicts": 0, "witness_verified": 266, "witness_fail": 0, "sec": 0.625}
+PROGRESS: {"n": 12, "d": 0, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.0, "level_sizes": null, "error": null}
+PROGRESS: {"n": 12, "d": 1, "expected_unlabeled": 1, "generated": 1, "match": true, "gen_sec": 0.005, "level_sizes": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "error": null}
+PROGRESS: {"n": 12, "d": 2, "expected_unlabeled": 9, "generated": 9, "match": true, "gen_sec": 0.168, "level_sizes": [1, 1, 2, 3, 4, 6, 9, 12, 17, 15, 15, 15, 9], "error": null}
+PROGRESS: {"n": 12, "d": 3, "expected_unlabeled": 94, "generated": 94, "match": true, "gen_sec": 13.477, "level_sizes": [1, 1, 3, 8, 16, 38, 88, 216, 371, 386, 312, 277, 94], "error": null}
+----- stderr -----
+
+[超时] 超过 timeout=1800s，进程已被杀掉

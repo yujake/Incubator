@@ -1,0 +1,18 @@
+# midband-n12-k07-p3
+# 脚本 code/exp/drv_n12k07.py  sha256=ac0b0acf267471286b5abd090624b67d81fd1ac3b965266ed234b17aa2df3567
+# exit_code=None  runtime=6152.547s
+# claim: 设 G 是 12 个顶点的连通、无桥、7-正则简单图；则 G 的边可定向使每个顶点都落在某个有向三角形（长度 3 的有向圈）上 —— 即 b-proof-000001 第 1 步意义下 p(G)=3。
+----- stdout -----
+PROGRESS: {"stage": "env", "python": "3.11.4", "networkx": "3.1", "N": 12, "K": 7, "D": 4, "edges_per_graph": 42, "orient_space_per_graph_upper": 4398046511104, "band": {"n_over_2": 6.0, "ceil_2n_over_3": 8, "k": 7, "nk_even": true, "k_le_n_minus_1": true, "in_band": true}}
+PROGRESS: {"stage": "gen", "level": 1, "states": 1, "iso_checks": 329, "elapsed_sec": 0.1}
+PROGRESS: {"stage": "gen", "level": 2, "states": 4, "iso_checks": 445, "elapsed_sec": 0.1}
+PROGRESS: {"stage": "gen", "level": 3, "states": 17, "iso_checks": 620, "elapsed_sec": 0.2}
+PROGRESS: {"stage": "gen", "level": 4, "states": 87, "iso_checks": 1120, "elapsed_sec": 0.4}
+PROGRESS: {"stage": "gen", "level": 5, "states": 297, "iso_checks": 3390, "elapsed_sec": 1.6}
+PROGRESS: {"stage": "gen", "level": 6, "states": 1447, "iso_checks": 11896, "elapsed_sec": 7.3}
+PROGRESS: {"stage": "gen", "level": 7, "states": 6378, "iso_checks": 115509, "elapsed_sec": 91.6}
+PROGRESS: {"stage": "gen", "level": 8, "states": 14333, "iso_checks": 1237748, "elapsed_sec": 1191.2}
+PROGRESS: {"stage": "gen", "level": 9, "states": 13113, "iso_checks": 5542294, "elapsed_sec": 6027.6}
+----- stderr -----
+
+[用户叫停] 停机开关已落盘 ⇒ 这条子进程被终止（这不是超时，也不是跑失败）

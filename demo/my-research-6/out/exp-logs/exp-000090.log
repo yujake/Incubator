@@ -1,0 +1,27 @@
+# d1-dense-triangle-factor-numeric
+# 脚本 code/exp/exp-000071.py  sha256=a7a38068ff8130df
+# exit_code=0  runtime=0.328s
+# claim: 设 6 ≤ n ≤ 15 且 3 | n，k 取遍满足 ⌈2n/3⌉ ≤ k ≤ n−1、nk 为偶且补图度 d = n−1−k ≤ 2 的全部取值（格子由程序按这些不等式逐格现算）。则对每一格 (n,k) 中的每一个连通 n 顶点 k-正则简单图 G，G 都含有完美三角形因子（n/3 个两两顶点不相交、覆盖 V(G) 的三角形）。范围边界：admissible 但 d > 2 的两格（d=3 与 d=4 各一格）不在本命题范围内，其中 d=4 那一格在本轮预算下 too_large、未枚举。
+----- stdout -----
+PROGRESS: {"cell": [6, 4], "classes": 1, "connected": 1, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=6 k=4 d=1 status=ALL_TRUE classes=1 connected=1 disconnected=0 witnesses=1 secs=0.0
+PROGRESS: {"cell": [6, 5], "classes": 1, "connected": 1, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=6 k=5 d=0 status=ALL_TRUE classes=1 connected=1 disconnected=0 witnesses=1 secs=0.0
+PROGRESS: {"cell": [9, 6], "classes": 4, "connected": 4, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=9 k=6 d=2 status=ALL_TRUE classes=4 connected=4 disconnected=0 witnesses=4 secs=0.0
+PROGRESS: {"cell": [9, 8], "classes": 1, "connected": 1, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=9 k=8 d=0 status=ALL_TRUE classes=1 connected=1 disconnected=0 witnesses=1 secs=0.0
+PROGRESS: {"cell": [12, 8], "d": 3, "status": "outside_scope_d_gt_2"}
+PROGRESS: {"cell": [12, 9], "classes": 9, "connected": 9, "disconnected": 0, "seconds": 0.002, "status": "ALL_TRUE"}
+CELL n=12 k=9 d=2 status=ALL_TRUE classes=9 connected=9 disconnected=0 witnesses=9 secs=0.002
+PROGRESS: {"cell": [12, 10], "classes": 1, "connected": 1, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=12 k=10 d=1 status=ALL_TRUE classes=1 connected=1 disconnected=0 witnesses=1 secs=0.0
+PROGRESS: {"cell": [12, 11], "classes": 1, "connected": 1, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=12 k=11 d=0 status=ALL_TRUE classes=1 connected=1 disconnected=0 witnesses=1 secs=0.0
+PROGRESS: {"cell": [15, 10], "d": 4, "status": "outside_scope_d_gt_2"}
+PROGRESS: {"cell": [15, 12], "classes": 17, "connected": 17, "disconnected": 0, "seconds": 0.0047, "status": "ALL_TRUE"}
+CELL n=15 k=12 d=2 status=ALL_TRUE classes=17 connected=17 disconnected=0 witnesses=17 secs=0.0047
+PROGRESS: {"cell": [15, 14], "classes": 1, "connected": 1, "disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE"}
+CELL n=15 k=14 d=0 status=ALL_TRUE classes=1 connected=1 disconnected=0 witnesses=1 secs=0.0
+REPRO_RESULT: {"bound": "n in {6,9,12,15} with 3 | n; k with ceil(2n/3) <= k <= n-1, n*k even, complement degree d = n-1-k <= 2; every cell listed in `cells` with status != outside_scope_d_gt_2 is enumerated completely", "cells": [{"d": 1, "how": "d=1: G = K_n minus a perfect matching (1 class)", "k": 4, "n": 6, "num_classes": 1, "num_connected": 1, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 1}, {"d": 0, "how": "d=0: G = K_n (1 class)", "k": 5, "n": 6, "num_classes": 1, "num_connected": 1, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 1}, {"d": 2, "how": "d=2: one class per partition of n into parts >= 3 (4 classes)", "k": 6, "n": 9, "num_classes": 4, "num_connected": 4, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 4}, {"d": 0, "how": "d=0: G = K_n (1 class)", "k": 8, "n": 9, "num_classes": 1, "num_connected": 1, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 1}, {"d": 3, "k": 8, "n": 12, "note": "admissible for k but its complement degree exceeds 2: not enumerated here, so it is outside this claim's scope", "status": "outside_scope_d_gt_2"}, {"d": 2, "how": "d=2: one class per partition of n into parts >= 3 (9 classes)", "k": 9, "n": 12, "num_classes": 9, "num_connected": 9, "num_disconnected": 0, "seconds": 0.002, "status": "ALL_TRUE", "witnesses_verified": 9}, {"d": 1, "how": "d=1: G = K_n minus a perfect matching (1 class)", "k": 10, "n": 12, "num_classes": 1, "num_connected": 1, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 1}, {"d": 0, "how": "d=0: G = K_n (1 class)", "k": 11, "n": 12, "num_classes": 1, "num_connected": 1, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 1}, {"d": 4, "k": 10, "n": 15, "note": "admissible for k but its complement degree exceeds 2: not enumerated here, so it is outside this claim's scope", "status": "outside_scope_d_gt_2"}, {"d": 2, "how": "d=2: one class per partition of n into parts >= 3 (17 classes)", "k": 12, "n": 15, "num_classes": 17, "num_connected": 17, "num_disconnected": 0, "seconds": 0.0047, "status": "ALL_TRUE", "witnesses_verified": 17}, {"d": 0, "how": "d=0: G = K_n (1 class)", "k": 14, "n": 15, "num_classes": 1, "num_connected": 1, "num_disconnected": 0, "seconds": 0.0, "status": "ALL_TRUE", "witnesses_verified": 1}], "result": "supports", "scaling": {"cells_covered": 9, "per_cell_seconds": {"12/10": 0.0, "12/11": 0.0, "12/9": 0.002, "15/12": 0.0047, "15/14": 0.0, "6/4": 0.0, "6/5": 0.0, "9/6": 0.0, "9/8": 0.0}}, "strategy": "analytic complement enumeration (d=0: empty complement; d=1: perfect matching; d=2: complement is a disjoint union of cycles of length >= 3, classes = partitions of n into parts >= 3) + complete backtracking exact cover with least-uncovered-vertex branching + independent re-check of every returned witness", "total_seconds": 0.0091}
+----- stderr -----

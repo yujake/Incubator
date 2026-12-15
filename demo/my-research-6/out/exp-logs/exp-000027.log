@@ -1,0 +1,141 @@
+# hstar-underlying-acyclic-n8
+# 脚本 code/exp/hstar_enum.py  sha256=9b3e745f7eb5dedf
+# exit_code=0  runtime=123.828s
+# claim: 设 G 为 n≤8 顶点 k-正则连通无桥简单图（k>n/2、k≤n−1、n 奇时 k 偶）。对每个顶点 v 取含 v 的 λ(T)=(z,−x) 字典序极小三角形 T_v（x<y<z 为排序三元组），得三角形族 T；共享边按角色相容规则得 S-边（同标号）/O-边（反标号）；收缩 S-边连通分量得商图 H*，O-边为 H* 的有向边（AC 侧→AB/BC 侧）。则 H* 的底图不含无向圈（即底图为森林、从而是二分图）。
+----- stdout -----
+PROGRESS: {"n": 4, "k": 3, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.001}
+PROGRESS: {"n": 5, "k": 4, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}
+PROGRESS: {"n": 6, "k": 4, "labeled": 15, "unique": 1, "eligible": 1, "sec": 0.001}
+PROGRESS: {"n": 6, "k": 5, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}
+PROGRESS: {"n": 7, "k": 4, "labeled": 465, "unique": 2, "eligible": 2, "sec": 0.126}
+PROGRESS: {"n": 7, "k": 6, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}
+PROGRESS: {"n": 8, "k": 5, "labeled": 3507, "unique": 3, "eligible": 3, "sec": 2.491}
+PROGRESS: {"n": 8, "k": 6, "labeled": 105, "unique": 1, "eligible": 1, "sec": 0.011}
+PROGRESS: {"n": 8, "k": 7, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}
+PROGRESS: {"n": 9, "k": 6, "labeled": 30016, "unique": 4, "eligible": 4, "sec": 120.817}
+PROGRESS: {"n": 9, "k": 8, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}
+=== SUMMARY ===
+{
+ "result": "supports",
+ "claim_mode": "undirected_cycle",
+ "bound": "n=4..9 的全部可行 (n,k)（k>n/2, k<=n-1, n 奇则 k 偶）；n=10 未覆盖",
+ "strategy": "degree-constrained lexicographic backtracking（标号完全枚举，不重不漏）+ WL 颜色细化预筛 + 精确回溯同构去重；每张去重后的图逐张构造 H* 并做圈/二分/入度判定",
+ "search_space": "n<=9 的可行 (n,k) 全部：标号图总数见 scaling.per_case.labeled 之和，去重后见 unique 之和",
+ "scaling": {
+  "per_case": [
+   {
+    "n": 4,
+    "k": 3,
+    "labeled": 1,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.001
+   },
+   {
+    "n": 5,
+    "k": 4,
+    "labeled": 1,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.0
+   },
+   {
+    "n": 6,
+    "k": 4,
+    "labeled": 15,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.001
+   },
+   {
+    "n": 6,
+    "k": 5,
+    "labeled": 1,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.0
+   },
+   {
+    "n": 7,
+    "k": 4,
+    "labeled": 465,
+    "unique": 2,
+    "eligible": 2,
+    "sec": 0.126
+   },
+   {
+    "n": 7,
+    "k": 6,
+    "labeled": 1,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.0
+   },
+   {
+    "n": 8,
+    "k": 5,
+    "labeled": 3507,
+    "unique": 3,
+    "eligible": 3,
+    "sec": 2.491
+   },
+   {
+    "n": 8,
+    "k": 6,
+    "labeled": 105,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.011
+   },
+   {
+    "n": 8,
+    "k": 7,
+    "labeled": 1,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.0
+   },
+   {
+    "n": 9,
+    "k": 6,
+    "labeled": 30016,
+    "unique": 4,
+    "eligible": 4,
+    "sec": 120.817
+   },
+   {
+    "n": 9,
+    "k": 8,
+    "labeled": 1,
+    "unique": 1,
+    "eligible": 1,
+    "sec": 0.0
+   }
+  ],
+  "total_labeled": 34114,
+  "total_unique": 17,
+  "total_eligible": 17,
+  "total_sec": 123.448
+ },
+ "readings": {
+  "unique_graphs_with_undirected_cycle_in_hstar": 0,
+  "unique_graphs_with_odd_cycle_in_hstar": 0,
+  "max_indeg_histogram": {
+   "0": 9,
+   "1": 3,
+   "3": 4,
+   "6": 1
+  },
+  "lambda_monotonicity_violations": 0,
+  "selfloops_in_hstar": 0,
+  "tie_break_sensitive_graphs": [],
+  "filtered": {
+   "disconnected": 0,
+   "with_bridge": 0,
+   "no_triangle": 0
+  }
+ },
+ "cycle_hit_summary": []
+}
+REPRO_RESULT: {"result": "supports", "claim_mode": "undirected_cycle", "bound": "n=4..9 的全部可行 (n,k)（k>n/2, k<=n-1, n 奇则 k 偶）；n=10 未覆盖", "strategy": "degree-constrained lexicographic backtracking（标号完全枚举，不重不漏）+ WL 颜色细化预筛 + 精确回溯同构去重；每张去重后的图逐张构造 H* 并做圈/二分/入度判定", "search_space": "n<=9 的可行 (n,k) 全部：标号图总数见 scaling.per_case.labeled 之和，去重后见 unique 之和", "scaling": {"per_case": [{"n": 4, "k": 3, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.001}, {"n": 5, "k": 4, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}, {"n": 6, "k": 4, "labeled": 15, "unique": 1, "eligible": 1, "sec": 0.001}, {"n": 6, "k": 5, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}, {"n": 7, "k": 4, "labeled": 465, "unique": 2, "eligible": 2, "sec": 0.126}, {"n": 7, "k": 6, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}, {"n": 8, "k": 5, "labeled": 3507, "unique": 3, "eligible": 3, "sec": 2.491}, {"n": 8, "k": 6, "labeled": 105, "unique": 1, "eligible": 1, "sec": 0.011}, {"n": 8, "k": 7, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}, {"n": 9, "k": 6, "labeled": 30016, "unique": 4, "eligible": 4, "sec": 120.817}, {"n": 9, "k": 8, "labeled": 1, "unique": 1, "eligible": 1, "sec": 0.0}], "total_labeled": 34114, "total_unique": 17, "total_eligible": 17, "total_sec": 123.448}, "readings": {"unique_graphs_with_undirected_cycle_in_hstar": 0, "unique_graphs_with_odd_cycle_in_hstar": 0, "max_indeg_histogram": {"0": 9, "1": 3, "3": 4, "6": 1}, "lambda_monotonicity_violations": 0, "selfloops_in_hstar": 0, "tie_break_sensitive_graphs": [], "filtered": {"disconnected": 0, "with_bridge": 0, "no_triangle": 0}}, "cycle_hit_summary": []}
+----- stderr -----

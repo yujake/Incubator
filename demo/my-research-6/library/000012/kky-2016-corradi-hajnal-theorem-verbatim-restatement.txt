@@ -1,0 +1,1291 @@
+===== page 1 =====
+arXiv:1601.03791v1  [math.CO]  15 Jan 2016
+ON THE CORR´ADI-HAJNAL THEOREM AND A QUESTION OF
+DIRAC
+H.A. KIERSTEAD, A.V. KOSTOCHKA, AND E.C. YEAGER
+Abstract. In 1963, Corr´adi and Hajnal proved that for all k ≥1 and n ≥3k, every
+graph G on n vertices with minimum degree δ(G) ≥2k contains k disjoint cycles. The
+bound δ(G) ≥2k is sharp. Here we characterize those graphs with δ(G) ≥2k −1 that
+contain k disjoint cycles. This answers the simple-graph case of Dirac’s 1963 question on
+the characterization of (2k −1)-connected graphs with no k disjoint cycles.
+Enomoto and Wang reﬁned the Corr´adi-Hajnal Theorem, proving the following Ore-type
+version: For all k ≥1 and n ≥3k, every graph G on n vertices contains k disjoint cycles,
+provided that d(x) + d(y) ≥4k −1 for all distinct nonadjacent vertices x, y. We reﬁne this
+further for k ≥3 and n ≥3k+1: If G is a graph on n vertices such that d(x)+d(y) ≥4k−3
+for all distinct nonadjacent vertices x, y, then G has k vertex-disjoint cycles if and only if
+the independence number α(G) ≤n −2k and G is not one of two small exceptions in the
+case k = 3. We also show how the case k = 2 follows from Lov´asz’ characterization of
+multigraphs with no two disjoint cycles.
+Mathematics Subject Classiﬁcation: 05C15, 05C35.
+Keywords: Disjoint cycles, Ore-degree, graph packing, equitable coloring, minimum degree.
+1. Introduction
+For a graph G = (V, E), let |G| = |V |, ∥G∥= |E|, δ(G) be the minimum degree of G, and
+α(G) be the independence number of G. Let G denote the complement of G and for disjoint
+graphs G and H, let G ∨H denote G ∪H together with all edges from V (G) to V (H). The
+degree of a vertex v in a graph H is dH(v); when H is clear, we write d(v).
+In 1963, Corr´adi and Hajnal proved a conjecture of Erd˝os by showing the following:
+Theorem 1.1 ([6]). Let k ∈Z+. Every graph G with (i) |G| ≥3k and (ii) δ(G) ≥2k
+contains k disjoint cycles.
+Clearly, hypothesis (i) in the theorem is sharp. Hypothesis (ii) also is sharp. Indeed, if a
+graph G has k disjoint cycles, then α(G) ≤|G| −2k, since every cycle contains at least two
+vertices of G −I for any independent set I. Thus H := Kk+1 ∨K2k−1 satisﬁes (i) and has
+The ﬁrst two authors thank Institut Mittag-Leﬄer (Djursholm, Sweden) for the hospitality and creative
+environment.
+Department of Mathematics and Statistics, Arizona State University, Tempe, AZ 85287, USA. E-mail
+address: kierstead@asu.edu. Research of this author is supported in part by NSA grant H98230-12-1-0212.
+Department of Mathematics, University of Illinois, Urbana, IL, 61801, USA and Institute of Mathematics,
+Novosibirsk, Russia. E-mail address: kostochk@math.uiuc.edu. Research of this author is supported in part
+by NSF grants DMS-0965587 and DMS-1266016 and by grant 12-01-00448 of the Russian Foundation for
+Basic Research.
+Corresponding author. Department of Mathematics, University of Illinois, Urbana, IL, 61801, USA. E-
+mail address: yeager2@illinois.edu. Phone: +1 (304) 276-9647. Research of this author is supported in part
+by NSF grant DMS-1266016.
+1
+===== page 2 =====
+δ(H) = 2k −1, but does not have k disjoint cycles, because α(H) = k + 1 > |H| −2k. There
+are several works reﬁning Theorem 1.1. Dirac and Erd˝os [8] showed that if a graph G has
+many more vertices of degree at least 2k than vertices of degree at most 2k −2, then G has
+k disjoint cycles. Dirac [7] asked:
+Question 1.2. Which (2k −1)-connected graphs do not have k disjoint cycles?
+He also resolved his question for k = 2 by describing all 3-connected multigraphs on at
+least 4 vertices in which every two cycles intersect. It turns out that the only simple 3-
+connected graphs with this property are wheels. Lov´asz [22] fully described all multigraphs
+in which every two cycles intersect.
+The following result in this paper yields a full answer to Dirac’s question for simple graphs.
+Theorem 1.3. Let k ≥2. Every graph G with (i) |G| ≥3k and (ii) δ(G) ≥2k −1 contains
+k disjoint cycles if and only if
+(H3) α(G) ≤|G| −2k, and
+(H4) if k is odd and |G| = 3k, then G̸ = 2Kk ∨Kk and if k = 2 then G is not a wheel.
+Since for every independent set I in a graph G and every v ∈I, N(v) ⊆V (G) −I, if
+δ(G) ≥2k −1 and |I| ≥|G| −2k + 1, then |I| = |G| −2k + 1 and N(v) = V (G) −I for
+every v ∈I. It follows that every graph G satisfying (ii) and not satisfying (H3) contains
+K2k−1,|G|−2k+1 and is contained in K|G| −E(K|G|−2k+1). The conditions of Theorem 1.3 can
+be tested in polynomial time.
+Most likely, Dirac intended his question to refer to multigraphs; indeed, his result for
+k = 2 is for multigraphs.
+But the case of simple graphs is the most important in the
+question. In [19] we heavily use the results of this paper to obtain a characterization of
+(2k −1)-connected multigraphs that contain k disjoint cycles, answering Question 1.2 in full.
+Studying Hamiltonian properties of graphs, Ore introduced the minimum Ore-degree σ2: If
+G is a complete graph, then σ2(G) = ∞, otherwise σ2(G) := min{d(x) + d(y) : xy̸ ∈E(G)}.
+Enomoto [9] and Wang [24] generalized the Corr´adi-Hajnal Theorem in terms of σ2:
+Theorem 1.4 ([9],[24]). Let k ∈Z+. Every graph G with (i) |G| ≥3k and
+(E2) σ2(G) ≥4k −1
+contains k disjoint cycles.
+Again H := Kk+1 ∨K2k−1 shows that hypothesis (E2) of Theorem 1.4 is sharp. What
+happens if we relax (E2) to (H2): σ2(G) ≥4k −3, but again add hypothesis (H3)? Here are
+two interesting examples.
+Example 1.5. Let k = 3 and Y1 be the graph obtained by twice subdividing one of the edges
+wz of K8, i.e., replacing wz by the path wxyz. Then |Y1| = 10 = 3k+1, σ2(Y1) = 9 = 4k−3,
+and α(Y1) = 2 ≤|Y1| −2k. However, Y1 does not contain k = 3 disjoint cycles, since each
+cycle would need to contain three vertices of the original K8 (see Figure 1.1(a)).
+Example 1.6. Let k = 3. Let Q be obtained from K4,4 by replacing a vertex v and its
+incident edges vw, vx, vy, vz by new vertices u, u′ and edges uu′, uw, ux, u′y, u′z; so d(u) =
+3 = d(u′) and contracting uu′ in Q yields K4,4. Now set Y2 := K1 ∨Q. Then |Y2| = 10 =
+3k + 1, σ2(Y2) = 9 = 4k −3, and α(Y2) = 4 ≤|Y2| −2k. However, Y2 does not contain
+k = 3 disjoint cycles, since each 3-cycle contains the only vertex of K1 (see Figure 1.1(b)).
+2
+===== page 3 =====
+(a) Y1
+u
+v
+(b) Y2
+Figure 1.1
+Our main result is:
+Theorem 1.7. Let k ∈Z+ with k ≥3. Every graph G with
+(H1) |G| ≥3k + 1,
+(H2) σ2(G) ≥4k −3, and
+(H3) α(G) ≤|G| −2k
+contains k disjoint cycles, unless k = 3 and G ∈{Y1, Y2}. Furthermore, for ﬁxed k there is
+a polynomial time algorithm that either produces k disjoint cycles or demonstrates that one
+of the hypotheses fails.
+Theorem 1.7 is proved in Section 2. In Section 3 we discuss the case k = 2. In Section 4
+we discuss connections to equitable colorings and derive Theorem 1.3 from Theorem 1.7 and
+known results.
+Now we show examples demonstrating the sharpness of hypothesis (H2) that σ(G) ≥4k−3,
+then discuss some unsolved problems, and then review our notation.
+Example 1.8. Let k ≥3, Q = K3 and Gk := K2k−2 ∨(K2k−3 + Q). Then |Gk| = 4k −2 ≥
+3k + 1, δ(Gk) = 2k −2 and α(Gk) = |Gk| −2k. If Gk contained k disjoint cycles, then at
+least 4k −|Gk| = 2 would be 3-cycles; this is impossible, since any 3-cycle in Gk contains
+an edge of Q. This construction can be extended. Let k = r + t, where k + 3 ≤2r ≤2k,
+Q′ = K2t, and put H = Gr ∨Q′.
+Then |H| = 4r −2 + 2t = 2k + 2r −2 ≥3k + 1,
+δ(H) = 2r −2 + 2t = 2k −2 and α(H) = 2r −2 = |H| −2k. If H contained k disjoint cycles,
+then at least 4k −|H| = 2t + 2 would be 3-cycles; this is impossible, since any 3-cycle in H
+contains an edge of Q or a vertex of Q′.
+There are several special examples for small k. The constructions of Y1 and Y2 can be
+extended to k = 4 at the cost of lowering σ2 to 4k−4. Below is another small family of special
+examples. The blow-up of G by H is denoted by G[H]; that is, V (G[H]) = V (G) × V (H)
+and (x, y)(x′, y′) ∈E(G[H]) if and only if xx′ ∈E(G), or x = x′ and yy′ ∈E(H).
+Example 1.9. For k = 4, G := C5[K3] satisﬁes |G| = 15 ≥3k + 1, δ(G) = 2k −2 and
+α(G) = 6 < |G| −2k. Since girth(G) = 4, we see that G has at most |G|
+4 < k disjoint cycles.
+This example can be extended to k = 5, 6 as follows. Let I = K2k−8 and H = G ∨I. Then
+|G| = 2k + 7 ≥3k + 1, δ = 2k −2 and α(G) = 6 < |G| −2k = 7. If H has k disjoint cycles
+then each of the at least k −(2k −8) = 8 −k cycles that do not meet I use 4 vertices of G,
+and the other cycles use at least 2 vertices of G. Then 15 = |G| ≥2k + 2(8 −k) = 16, a
+contradiction.
+3
+===== page 4 =====
+Unsolved problems. 1. For every ﬁxed k, we know only a ﬁnite number of extremal
+examples. It would be very interesting to describe all graphs G with σ2(G) = 4k −4 that do
+not have k disjoint cycles, but this most likely would need new techniques and approaches.
+2. Recently, there were several results in the spirit of the Corr´adi-Hajnal Theorem giving
+degree conditions on a graph G suﬃcient for the existence in G of k disjoint copies of such
+subgraphs as chorded cycles [1, 4] and Θ-graphs [5]. It could be that our techniques can help
+in similar problems.
+3. One also may try to sharpen the above-mentioned theorem of Dirac and Erd˝os [8].
+Notation. A bud is a vertex with degree 0 or 1. A vertex is high if it has degree at least
+2k −1, and low otherwise. For vertex subsets A, B of a graph G = (V, E), let
+∥A, B∥:=
+X
+u∈A
+|{uv ∈E(G) : v ∈B}|.
+Note A and B need not be disjoint. For example, ∥V, V ∥= 2∥G∥= 2|E|. We will abuse
+this notation to a certain extent. If A is a subgraph of G, we write ∥A, B∥for ∥V (A), B∥,
+and if A is a set of disjoint subgraphs, we write ∥A, B∥for
+S
+H∈A V (H), B
+. Similarly, for
+u ∈V (G), we write ∥u, B∥for ∥{u}, B∥. Formally, an edge e = uv is the set {u, v}; we often
+write ∥e, A∥for ∥{u, v}, A∥.
+If T is a tree or a directed cycle and u, v ∈V (T) we write uTv for the unique subpath
+of T with endpoints u and v. We also extend this: if w /∈T, but has exactly one neighbor
+u ∈T, we write wTv for w(T + w + wu)v. Finally, if w has exactly two neighbors u, v ∈T,
+we may write wTw for the cycle wuTvw.
+2. Proof of Theorem 1.7
+Suppose G = (V, E) is an edge-maximal counterexample to Theorem 1.7. That is, for some
+k ≥3, (H1)–(H3) hold, and G does not contain k disjoint cycles, but adding any edge
+e ∈E(G) to G results in a graph with k disjoint cycles. The edge e will be in precisely one
+of these cycles, so G contains k −1 disjoint cycles, and at least three additional vertices.
+Choose a set C of disjoint cycles in G so that:
+(O1) |C| is maximized;
+(O2) subject to (O1), P
+C∈C |C| is minimized;
+(O3) subject to (O1) and (O2), the length of a longest path P in R := G−S C is maximized;
+(O4) subject to (O1), (O2), and (O3), ∥R∥is maximized.
+Call such a C an optimal set. We prove in Subsection 2.1 that R is a path, and in Subsection
+2.2 that |R| = 3. We develop the structure of C in Subsection 2.3. Finally, in Subsection 2.4,
+these results are used to prove Theorem 1.7.
+Our arguments will have the following form. We will make a series of claims about our
+optimal set C, and then show that if any part of a claim fails, then we could have improved
+C by replacing a sequence C1, . . . , Ct ∈C of at most three cycles by another sequence of
+cycles C′
+1, . . . , C′
+t′. Naturally, this modiﬁcation may also change R or P. We will express the
+contradiction by writing “C′
+1, . . . , C′
+t, R′, P ′ beats C1, . . . , Ct, R, P,” and may drop R′ and R
+or P ′ and P if they are not involved in the optimality criteria.
+This proof implies a polynomial time algorithm. We start by adding enough extra edges—
+at most 3k—to obtain from G a graph with a set C of k disjoint cycles. Then we remove the
+4
+===== page 5 =====
+extra edges in C one at a time. After removing an extra edge, we calculate a new collection
+C′. This is accomplished by checking the series of claims, each in polynomial time. If a
+claim fails, we calculate a better collection (again in polynomial time) and restart the check,
+or discover an independent set of size greater than |G| −2k. As there can be at most n4
+improvements, corresponding to adjusting the four parameters (O1)–(O4), this process ends
+in polynomial time.
+We now make some simple observations. Recall that |C| = k −1 and R is acyclic. By
+(O2) and our initial remarks, |R| ≥3. Let a1 and a2 be the endpoints of P. (Possibly, R is
+an independent set, and a1 = a2.)
+Claim 2.1. For all w ∈V (R) and C ∈C, if ∥w, C∥≥2 then 3 ≤|C| ≤6 −∥w, C∥. In
+particular, (a) ∥w, C∥≤3, (b) if ∥w, C∥= 3 then |C| = 3, and (c) if |C| = 4 then the two
+neighbors of w in C are nonadjacent.
+Proof. Let −→
+C be a cyclic orientation of C. For distinct u, v ∈N(w) ∩C, the cycles wu−→
+C vw
+and wu←−
+C vw have length at least |C| by (O2). Thus 2 ∥C∥≤∥wu−→
+C vw∥+ ∥wu←−
+C vw∥=
+∥C∥+ 4, so |C| ≤4. Similarly, if ∥w, C∥≥3 then 3∥C∥≤∥C∥+ 6, and so |C| = 3.
+□
+The next claim is a simple corollary of condition (O2).
+Claim 2.2. If xy ∈E(R) and C ∈C with |C| ≥4 then N(x) ∩N(y) ∩C = ∅.
+2.1. R is a path. Suppose R is not a path. Let L be the set of buds in R; then |L| ≥3.
+Claim 2.3. For all C ∈C, distinct x, y, z ∈V (C), i ∈[2], and u ∈V (R −P):
+(a) {ux, uy, aiz} ⊈E;
+(b) ∥{u, ai}, C∥≤4;
+(c) {aix, aiy, a3−iz, zu} ⊈E ;
+(d) if ∥{a1, a2}, C∥≥5 then ∥u, C∥= 0;
+(e) ∥{u, ai}, R∥≥1; in particular ∥ai, R∥= 1 and |P| ≥2;
+(f) 4 −∥u, R∥≤∥{u, ai}, C∥and ∥{u, ai}, D∥= 4 for at least |C| −∥u, R∥cycles D ∈C.
+Proof. (a) Else ux(C −z)yu, Paiz beats C, P by (O3) (see Figure 2.1(a)).
+(b) Else |C| = 3 by Claim 2.1. Then there are distinct p, q, r ∈V (C) with up, uq, air ∈E,
+contradicting (a).
+(c) Else aix(C −z)yai, (P −ai)a3−izu beats C, P by (O3) (see Figure 2.1(b)).
+(d) Suppose ∥{a1, a2}, C∥≥5 and p ∈N(u) ∩C. By Claim 2.1, |C| = 3. Pick j ∈[2] with
+paj ∈E, preferring ∥aj, C∥= 2. Then V (C) −p ⊆N(a3−j), contradicting (c).
+(e) Since ai is an end of the maximal path P, we get N(ai) ∩R ⊆P; so aiu /∈E. By (b)
+(2.1)
+4(k −1) ≥∥{u, ai}, V ∖R∥≥4k −3 −∥{u, ai}, R∥.
+Thus ∥{u, ai}, R∥≥1. Hence G[R] has an edge, |P| ≥2, and ∥ai, P∥= ∥ai, R∥= 1.
+(f) By (2.1) and (e),∥{u, ai}, V ∖R∥≥4|C| −∥u, R∥. Using (b), this implies the second
+assertion, and ∥{u, ai}, C∥+ 4(|C| −1) ≥4|C| −∥u, R∥implies the ﬁrst assertion.
+□
+Claim 2.4. |P| ≥3. In particular, a1a2̸ ∈E(G).
+Proof. Suppose |P| ≤2. Then ∥u, R∥≤1. As |L| ≥3, there is a bud c ∈L ∖{a1, a2}. By
+Claim 2.3(f), there exists C = z1 . . . ztz1 ∈C such that ∥{c, a1}, C∥= 4 and ∥{c, a2}, C∥≥3.
+5
+===== page 6 =====
+y
+x
+z
+ai
+u
+(a)
+y
+z
+x
+ai
+a3−i
+u
+(b)
+Figure 2.1. Claim 2.3
+If ∥c, C∥= 3 then the edge between a1 and C contradicts Claim 2.3(a). If ∥c, C∥= 1 then
+∥{a1, a2}, C∥= 5, contradicting Claim 2.3(d). Therefore, we assume ∥c, C∥= 2 = ∥a1, C∥
+and ∥a2, C∥≥1. By Claim 2.3(a), N(a1)∪N(a2) = N(c), so there exists zi ∈N(a1)∩N(a2)
+and zj ∈N(c) −zi. Then a1a2zia1, czjzj±1 beats C, P by (O3).
+□
+Claim 2.5. Let c ∈L −a1 −a2, C ∈C, and i ∈[2].
+(a) ∥a1, C∥= 3 if and only if ∥c, C∥= 0, and if and only if ∥a2, C∥= 3.
+(b) There is at most one cycle D ∈C with ∥ai, D∥= 3.
+(c) For every C ∈C, ∥ai, C∥≥1 and ∥c, C∥≤2.
+(d) If ∥{ai, c}, C∥= 4 then ∥ai, C∥= 2 = ∥c, C∥.
+Proof. (a) If ∥c, C∥= 0 then by Claims 2.1 and 2.3(f), ∥ai, C∥= 3. If ∥ai, C∥≥3 then by
+Claim 2.3(b), ∥c, C∥≤1. By Claim 2.3(f), ∥a3−i, C∥≥2, and by Claim 2.3(d), ∥c, C∥= 0.
+(b) As c ∈L, ∥c, R∥≤1. Thus Claim 2.3(f) implies ∥c, D∥= 0 for at most one cycle
+D ∈C.
+(c) Suppose ∥c, C∥= 3. By Claim 2.3(a), ∥{a1, a2}, C∥= 0. By Claims 2.4 and 2.3(d):
+4k −3 ≤∥{a1, a2}, R ∪C ∪(V −R −C)∥≤2 + 0 + 4(k −2) = 4k −6,
+a contradiction. Thus ∥c, C∥≤2. Thus by Claim 2.3(f), ∥ai, C∥≥1.
+(d) Now (d) follows from (a) and (c).
+□
+Claim 2.6. R has no isolated vertices.
+Proof. Suppose c ∈L is isolated.
+Fix C ∈C.
+By Claim 2.3(f), ∥{c, a1}, C∥= 4.
+By
+Claim 2.5(d), ∥a1, C∥= 2 = ∥c, C∥; so d(c) = 2(k −1). By Claim 2.3(a), N(a1) ∩C =
+N(c) ∩C. Let w ∈V (C) ∖N(c). Then d(w) ≥4k −3 −d(c) = 2k −1 = 2|C| + 1. Therefore,
+either ∥w, R∥≥1 or |N(w) ∩D| = 3 for some D ∈C. In the ﬁrst case, c(C −w)c beats
+C by (O4). In the second case, by Claim 2.5(c) there exists some x ∈N(a1) ∩D. Then
+c(C −w)c, w(D −x)w beats C, D by (O3).
+□
+Claim 2.7. L is an independent set.
+Proof. Suppose c1c2 ∈E(L). By Claim 2.4, c1, c2 /∈P. By Claim 2.3(f) and using k ≥3,
+there is C ∈C with ∥{a1, c1}, C∥= 4 and ∥{a1, c2}, C∥, ∥{a2, c1}, C∥≥3. By Claim 2.5(d),
+∥a1, C∥= 2 = ∥c1, C∥; so ∥a2, C∥, ∥c2, C∥≥1. By Claim 2.3(a), N(a1) ∩C, N(a2) ∩C ⊆
+N(c1) ∩C. Then there are distinct x, y ∈N(c1) ∩C with xa1, xa2, ya1 ∈E. If xc2 ∈E then
+c1c2xc1, ya1Pa2 beats C, P by (O3). Else a1Pa2xa1, c1(C −x)c2c1 beats C, P by (O1).
+□
+6
+===== page 7 =====
+Claim 2.8. If |L| ≥3 then for some D ∈C, ∥l, C∥= 2 for every C ∈C −D and every l ∈L.
+Proof. Suppose some D1, D2 ∈C and l1, l2 ∈L satisfy D1̸ = D2 and ∥l1, D1∦ = 2̸ = ∥l2, D2∥.
+CASE 1: lj /∈{a1, a2} for some j ∈[2].
+Say j = 1.
+For i ∈[2]: ∥{ai, l1}, D1∦ = 4
+by Claim 2.5(d); ∥{ai, l1}, D2∥= 4 by Claim 2.3(f); ∥ai, D2∥= 2 by Claim 2.5(d). Then
+l2 /∈{a1, a2}. By Claim 2.7, l1l2̸ ∈E(G). Claim 2.5(c) yields the contradiction:
+4k −3 ≤∥{l1, l2}, R ∪D1 ∪D2 ∪(V −R −D1 −D2)∥≤2 + 3 + 3 + 4(k −3) = 4k −4.
+CASE 2: {l1, l2} ⊆{a1, a2}. Let c ∈L−l1−l2. As above, ∥{l1, c}, D1∦ = 4, and so ∥c, D2∥=
+2 = ∥l1, D2∥. This implies l1̸ = l2. By Claim 2.5(a,c), ∥l2, D2∥= 1. Thus ∥{l2, c}, D1∥= 4;
+so ∥c, D1∥= 2, and ∥l1, D1∥= 1. With Claim 2.4, this yields the contradiction:
+4k −3 ≤∥{l1, l2}, R ∪D1 ∪D2 ∪(V −R −D1 −D2)∥≤2 + 3 + 3 + 4(k −3) = 4k −4.
+□
+Claim 2.9. R is a subdivided star (possibly a path).
+Proof. Suppose not. Then we claim R has distinct leaves c1, d1, c2, d2 ∈L such that c1Rd1
+and c2Rd2 are disjoint paths. Indeed, if R is disconnected then each component has two
+distinct leaves by Claim 2.6. Else R is a tree. As R is not a subdivided star, it has distinct
+vertices s1 and s2 with degree at least three. Deleting the edges and interior vertices of s1Rs2
+yields disjoint trees containing all leaves of R. Let Ti be the tree containing si, and pick
+ci, di ∈Ti.
+By Claim 2.8, using k ≥3, there is a cycle C ∈C such that ∥l, C∥= 2 for all l ∈L. By
+Claim 2.3(a), N(a1) ∩C = N(l) ∩C = N(a2) ∩C =: {w1, w3} for l ∈L −a1 −a2. Then
+replacing C in C with w1c1Rd1w1 and w3c2Rd2w3 yields k disjoint cycles.
+□
+Claim 2.10. R is a path or a star.
+r
+p
+a2
+d
+a1
+(a)
+r
+p
+a2
+d
+a1
+w
+(b)
+r
+p
+l1
+l2
+a1
+w
+(c)
+r
+p
+l1
+l2
+a1
+w
+(d)
+Figure 2.2. Claim 2.10
+Proof. By Claim 2.9, R is a subdivided star. If R is neither a path nor a star then there are
+vertices r, p, d with ∥r, R∥≥3, ∥p, R∥= 2, d ∈L −a1 −a2 and (say) pa1 ∈E. Then a2Rd is
+disjoint from pa1 (see Figure 2.2(a)). By Claim 2.5(c), d(d) ≤1 + 2(k −1) = 2k −1. Then:
+(2.2)
+∥p, V −R∥≥4k −3 −∥p, R∥−d(d) ≥4k −5 −(2k −1) = 2k −4 ≥2.
+In each of the following cases, R ∪C has two disjoint cycles, contradicting (O1).
+CASE 1: ∥p, C∥= 3 for some C ∈C.
+Then |C| = 3.
+By Claim 2.5(a), if ∥d, C∥=
+0 then ∥a1, C∥= 3 = ∥a2, C∥.
+Then for w ∈C, wa1pw and a2(C −w)a2 are disjoint
+cycles (see Figure 2.2(b)). Else by Claim 2.5(c), ∥d, C∥, ∥a2, C∥∈{1, 2}. By Claim 2.3(f),
+7
+===== page 8 =====
+∥{d, a2}, C∥≥3, so there are l1, l2 ∈{a2, d} with ∥l1, C∥≥1 and ∥l2, C∥= 2; say w ∈
+N(l1) ∩C. If l2w ∈E then wl1Rl2w and p(C −w)p are disjoint cycles (see Figure 2.2(c));
+else l1wpRl1 and l2(C −w)l2 are disjoint cycles (see Figure 2.2(d)).
+CASE 2: There are distinct C1, C2 ∈C with ∥p, C1∥, ∥p, C2∥≥1. By Claim 2.8, for some
+i ∈[2] and all c ∈L, ∥c, Ci∥= 2. Let w ∈N(p) ∩Ci. If wa1 ∈E then D := wpa1w is a
+cycle and G[(Ci −w) ∪a2Rd] contains cycle disjoint from D. Else, if w ∈N(a2) ∪N(d), say
+w ∈N(c), then a1(Ci −w)a1 and cwpRc are disjoint cycles. Else, by Claim 2.1 there exist
+vertices u ∈N(a2) ∩N(d) ∩Ci and v ∈N(a1) ∩Ci −u. Then ua2Rdu and a1v(Ci −u)wpa1
+are disjoint cycles.
+CASE 3: Otherwise. Then using (2.2), ∥p, V −R∥= 2 = ∥p, C∥for some C ∈C. In this
+case, k = 3 and d(p) = 4. By (H2), d(a2), d(d) ≥5. Say C = {C, D}. By Claim 2.3(b),
+∥{a2, d}, D∥≤4. Thus,
+∥{a2, d}, C∥= ∥{a2, d}, (V −R −D)∥≥10 −2 −4 = 4.
+By Claim 2.5(c, d), ∥a2, C∥= ∥d, C∥= 2 and ∥a1, C∥≥1. Say w ∈N(a1) ∩C. If wp ∈E
+then dRa2(C −w)d contains a cycle disjoint from wa1pw. Else, by Claim 2.3(a) there exists
+x ∈N(a2) ∩N(d) ∩C. If x̸ = w then xa2Rdx and wa1p(C −x)w are disjoint cycles. Else
+x = w, and xa2Rdx and p(C −w)p are disjoint cycles.
+□
+Lemma 2.11. R is a path.
+Proof. Suppose R is not a path. Then it is a star with root r and at least three leaves, any of
+which can play the role of ai or a leaf in L−a1−a2. Thus Claim 2.5(c) implies ∥l, C∥∈{1, 2}
+for all l ∈L and C ∈C. By Claim 2.8 there is D ∈C such that for all l ∈L and C ∈C −D,
+∥l, C∥= 2. By Claim 2.3(f) there is l ∈L such that for all c ∈L−l, ∥c, D∥= 2. Fix distinct
+leaves l′, l′′ ∈L −l.
+Let Z = N(l′) −R and A = V ∖(Z ∪{r}). By the ﬁrst paragraph, every C ∈C satisﬁes
+|Z ∩C| = 2, so |A| = |G| −2k + 1. For a contradiction, we show that A is independent.
+Note A ∩R = L, so by Claim 2.7, A ∩R is independent. By Claim 2.3(a),
+(2.3)
+for all c ∈L and for all C ∈C, N(c) ∩C ⊆Z.
+Therefore, ∥L, A∥= 0. By Claim 2.1(c), for all C ∈C, C ∩A is independent. Suppose, for
+a contradiction, A is not independent. Then there exist distinct C1, C2 ∈C, v1 ∈A ∩C1,
+and v2 ∈A ∩C2 with v1v2 ∈E. Subject to this choose C2 with ∥v1, C2∥maximum. Let
+Z ∩C1 = {x1, x2} and Z ∩C2 = {y1, y2}.
+CASE 1: ∥v1, C2∥≥2.
+Choose i ∈[2] so that ∥v1, C2 −yi∥≥2.
+Then deﬁne C∗
+1 :=
+v1(C2 −yi)v1, C∗
+2 := l′x1(C1 −v1)x2l′, and P ∗:= yil′′rl (see Figure 2.3(a)). By (2.3), P ∗is
+a path and C∗
+2 is a cycle. Then C∗
+1, C∗
+2, P ∗beats C1, C2, P by (O3).
+CASE 2: ∥v1, C2∥≤1. Then for all C ∈C, ∥v1, C∥≤2 and ∥v1, C2∥= 1; so ∥v1, C∥=
+∥v1, C2 ∪(C −C2)∥≤1 + 2(k −2) = 2k −3. By (2.3) ∥v1, L∥= 0 and d(l) ≤2k −1. By
+(H2), ∥v1, r∥= ∥v1, R∥= (4k −3) −∥v1, C∥−d(l) ≤(4k −3) −(2k −3) −(2k −1) = 1,
+and v1r ∈E. Let C∗
+1 := l′x1(C1 −v1)x2l′, C∗
+2 := l′′y1(C2 −v2)y2l′′, and P ∗:= v2v1rl (see
+Figure 2.3(b)). Then C∗
+1, C∗
+2, P ∗beats C1, C2, P by (O3).
+□
+2.2. |R| = 3. By Lemma 2.11, R is a path, and by Claim 2.4, |R| ≥3. Next we prove
+|R| = 3. First, we prove a claim that will also be useful in later sections.
+8
+===== page 9 =====
+v1
+x1
+x2
+v2
+yi
+l′
+r
+l′′
+l
+(a)
+v1
+x1
+x2
+v2
+y1
+y2
+l′
+r
+l′′
+l
+(b)
+Figure 2.3. Claim 2.10
+Claim 2.12. Let C be a cycle, P = v1v2 . . . vs be a path in R, and 1 < i < s. At most one of
+the following two statements holds.
+(1) (a) ∥x, v1Pvi−1∥≥1 for all x ∈C or (b) ∥x, v1Pvi−1∥≥2 for two x ∈C;
+(2) (c) ∥y, viPvs∥≥2 for some y ∈C or (d) N(vi) ∩C̸ = ∅and ∥vi+1Pvs, C∥≥2.
+Proof. Suppose (1) and (2) hold. If (c) holds then the disjoint graphs G[viPvs + y] and
+G[v1Pvi−1 ∪C −y] contain cycles. Else (d) holds, but (c) fails; say z ∈N(vi) ∩C and
+z /∈N(vi+1Pvs). If (a) holds then G[v1Pvi + z] and G[vi+1Pvs ∪C −z] contain cycles. If (b)
+holds then G[v1Pvi−1 +w] and G[viPvs ∪C −w] contain cycles, where ∥w, v1Pvi−1∥≥2.
+□
+Suppose, for a contradiction, |R| ≥4. Say R = a1a′
+1a′′
+1 . . . a′′
+2a′
+2a2. It is possible that
+a′′
+1 ∈{a′′
+2, a′
+2}, etc. Set ei := aia′
+i = {ai, a′
+i} and F := e1 ∪e2.
+Claim 2.13. If C ∈C, h ∈[2] and ∥eh, C∥≥∥e3−h, C∥then ∥C, F∥≤7; if ∥C, F∥= 7 then
+|C| = 3, ∥ah, C∥= 2, ∥a′
+h, C∥= 3, ∥a′′
+hRa3−h, C∥= 2, and N(ah) ∩C = N(e3−h) ∩C.
+Proof. We will repeatedly use Claim 2.12 to obtain a contradiction to (O1) by showing that
+G[C ∪R] contains two disjoint cycles. Suppose ∥C, F∥≥7 and say h = 1. Then ∥e1, C∥≥4.
+There is x ∈e1 with ∥x, C∥≥2. Thus |C| ≤4 by Claim 2.1, and if |C| = 4 then no vertex
+in C has two adjacent neighbors in F. Then (1) holds with v1 = a1 and vi = a′
+2, even when
+|C| = 4.
+If ∥e1, C∥= 4, as is the case when |C| = 4, then ∥e2, C∥≥3. If |C| = 4 there is a cycle
+D := yza′
+2a2y for some y, z ∈C. As (a) holds, G[a1Ra′′
+2 ∪C −y −z] contains another disjoint
+cycle. Thus, |C| = 3. As (c) must fail with vi = a′
+2, (a) and (c) hold for vi = a′
+1 and v1 = a2,
+a contradiction. Then ∥e1, C∥≥5. If ∥a1, C∥= 3 then (a) and (c) hold with v1 = a1 and
+vi = a′
+1. Now ∥a1, C∥= 2, ∥a′
+1, C∥= 3 and ∥a′′
+1Ra2, C∥≥2. If there is b ∈P −e1 and
+c ∈N(b)∩V (C)∖N(a1) then G[a′
+1Ra2+c] and G[a1(C −c)a1] both contain cycles. For every
+b ∈R −e1, N(b) ∩C ⊆N(a1). Then if ∥a′′
+1Ra2, C∥≥3, (c) holds for v1 = a1 and v1 = a′′
+1,
+contradicting that (1) holds. Now ∥a′′
+1Ra2, C∥= ∥e1, C∥= 2 and N(a1) = N(e2).
+□
+Lemma 2.14. |R| = 3 and m := max{|C| : C ∈C} = 4.
+Proof. Let t = |{C ∈C : ∥F, C∥≤6}| and r = |{C ∈C : |C| ≥5}|. It suﬃces to show r = 0
+and |R| = 3: then m ≤4, and |V (C)| = |G| −|R| ≥3(k −1) + 1 implies some C ∈C has
+9
+===== page 10 =====
+length 4. Choose R so that:
+(P1) R has as few low vertices as possible, and subject to this,
+(P2) R has a low end if possible.
+Let C ∈C. By Claim 2.13, ∥F, C∥≤7. By Claim 2.1, if |C| ≥5 then ∥a, C∥≤1 for all
+a ∈F; so ∥F, C∥≤4. Thus r ≤t. Hence
+(2.4)
+2(4k −3) ≤∥F, (V ∖R) ∪R∥≤7(k −1) −t −2r + 6 ≤7k −t −2r −1.
+Therefore, 5 −k ≥t + 2r ≥3r ≥0. Since k ≥3, this yields 3r ≤t + 2r ≤2, so r = 0 and
+t ≤2, with t = 2 only if k = 3.
+CASE 1: k −t ≥3. That is, there exist distinct cycles C1, C2 ∈C with ∥F, Ci∥≥7. In
+this case, t ≤1: if k = 3 then C = {C1, C2} and t = 0; if k > 3 then t < 2. For both
+i ∈[2], Claim 2.13 yields ∥F, Ci∥= 7, |Ci| = 3, and there is xi ∈V (Ci) with ∥xi, R∥= 1 and
+∥y, R∥= 3 for both y ∈V (Ci −xi). Moreover, there is a unique index j = β(i) ∈[2] with
+a′
+j, Ci
+ = 3. For j ∈[2], put Ij := {i ∈[2] : β(i) = j}; that is, Ij = {i ∈[2] : ∥a′
+j, Ci∥= 3}.
+Then V (Ci)−xi = N(aβ(i))∩Ci = N(e3−β(i))∩Ci. As xiaβ(i) /∈E, one of xi, aβ(i) is high. As
+we can switch xi and aβ(i) (by replacing Ci with aβ(i)(Ci −xi)aβ(i) and R with R−aβ(i) +xi),
+we may assume aβ(i) is high.
+Suppose Ij̸ = ∅for both j ∈[2]; say ∥a′
+1, C1∥= ∥a′
+2, C2∥= 3. Then for all B ∈C and
+j ∈[2], aj is high, and either ∥aj, B∥≤2 or ∥F, B∥≤6. Since t ≤1, we get
+2k −1 ≤d(aj) = ∥aj, B ∪F∥+ ∥aj, C −B∥≤∥aj, B∥+ 1 + 2(k −2) + t ≤2k −2 + ∥aj, B∥.
+Thus N(aj)∩B̸ = ∅for all B ∈C. Let yj ∈N(a3−j)∩Cj. Then using Claim 2.13, yj ∈N(aj),
+and a′
+1(C1 −y1)a′
+1, a′
+2(C2 −y2)a′
+2, a1y1a2y2a1 beats C1, C2 by (O1).
+Otherwise, say I1 = ∅. If B ∈C with ∥F, B∥≤6 then ∥e1, B∥+ 2∥a2, B∥≤∥F, B∥+
+∥a2, B∥≤9. Thus, using Claim 2.13,
+2(4k −3) ≤d(a1) + d(a′
+1) + 2d(a2) = 5 + ∥e1, C∥+ 2∥a2, C∥≤5 + 6(k −1 −t) + 9t
+⇒2k ≤5 + 3t.
+Since k −t ≥3 (by the case), we see 3(k −t) + (5 + 3t) ≥3(3) + 2k and so k ≥4. Since
+t ≤1, in fact k = 4 and t = 1, and equality holds throughout: say B is the unique cycle in C
+with ∥F, B∥≤6. Then ∥a2, B∥= ∥e1, B∥= 3. Using Claim 2.13, d(a1) + d(a′
+1) = ∥e1, R∥+
+∥e1, C−B∥+∥e1, B∥= 3+4+3 = 10, and d(a1), d(a2) ≥(4k−3)−d(a2) = 13−(1+4+3) = 5,
+so d(a1) = d(a2) = 5. Note a1 and a2 share no neighbors: they share none in R because R
+is a path, they share none in C −B by Claim 2.13, and they share no neighbor b ∈B lest
+a1a′
+1ba1 and a2(B −b)a2 beat B by (O1). Thus every vertex in V −e1 is high.
+Since ∥e1, B∥= 3, ﬁrst suppose ∥a1, B∥≥2, say B −b ⊆N(a1). Then a1(B −b)a1,
+a′
+1a′
+2a1b beat B, R by (P1) (see Figure 2.4(a)). Now suppose ∥a′
+1, B∥≥2, this time with
+B −b ⊆N(a′
+1). Since d(a1) = 5 and ∥a1, R ∪B∥≤2, there exists c ∈C ∈C −B with
+a1c ∈E(G). Now c ∈N(a2) by Claim 2.13, so a′
+1(B −b)a′
+1, a′
+2(C −c)a′
+2, and a1ca2b beat
+B, C, and R by (P1) (see Figure 2.4(b)).
+CASE 2: k −t ≤2.
+That is, ∥F, C∥≤6 for all but at most one C ∈C.
+Then,
+since 5 −k ≥t, we get k = 3 and ∥F, V ∥≤19.
+Say C = {C, D}, so ∥F, C ∪D∥≥
+2(4k −3) −∥F, R∥= 2(4 · 3 −3) −6 = 12. By Claim 2.13, ∥F, C∥, ∥F, D∥≤7. Then
+∥F, C∥, ∥F, D∥≥5. If |R| ≥5, then for the (at most two) low vertices in R, we can choose
+distinct vertices in R not adjacent to them. Then ∥R, V −R∥≥5|R| −2 −∥R, R∥= 3|R|.
+Thus we may assume ∥R, C∥≥⌈3|R|/2⌉≥|R| + 3 ≥8. Let w′ ∈C be such that q =
+10
+===== page 11 =====
+a1
+a′
+1
+a′
+2
+a2
+b
+(a)
+a1
+a′
+1
+a′
+2
+a2
+b
+c
+(b)
+Figure 2.4. Lemma 2.14, Case 1
+∥w′, R∥= max{∥w, R∥: w ∈C}. Let N(w′) ∩R = {vi1, . . . , viq} with i1 < . . . < iq.
+Suppose q ≥4. If ∥v1Rvi2, C −w′∥≥2 or ∥vi2+1Rvs, C −w′∥≥2, then G[C ∪R] has two
+disjoint cycles. Otherwise, ∥R, C −w′∥≤2, contradicting ∥R, C∥≥|R| + 3. Similarly,
+if q = 3, then ∥v1Rvi2−1, C −w′∥≤1 and ∥vi2+1Rvs, C −w′∥≤1 yielding ∥vi2, C∥=
+∥R, C∥−∥(R −vi2), C −w′∥−∥R −vi2, w′∥≥(|R| + 3) −2 −(3 −1) ≥4, a contradiction to
+Claim 2.1(a). Therefore, q ≤2, and hence |R| + 3 ≤∥R, C∥≤2|C|. It follows that |R| = 5,
+|C| = 4 and ∥w, R∥= 2 for each w ∈C. This in turn yields that G[C ∪R] has no triangles
+and ∥vi, C∥≤2 for each i ∈[5]. By Claim 2.13, ∥F, C∥≤6, so ∥v3, C∥= 2. Thus we may
+assume that for some w ∈C, N(w) ∩R = {v1, v3}. Then ∥e2, C∥= ∥e2, C −w∥≤1, lest
+there exist a cycle disjoint from wv1v2v3w in G[C ∪R]. Therefore, ∥e1, C∥≥8 −1 −2 = 5,
+a contradiction to Claim 2.1(b). This yields |R| ≤4.
+Claim 2.15. Either a1 or a2 is low.
+Proof. Suppose a1 and a2 are high. Then since ∥R, V ∥≤19, we may assume a′
+1 is low.
+Suppose there is c ∈C with ca2 ∈E and ∥a1, C −c∥≥2. If a′
+1c ∈E, then R ∪C contains
+two disjoint cycles; so a′
+1c /∈E and hence c is high. Thus either a1(C −c)a1 is shorter than C
+or the pair a1(C −c)a1, ca2a′
+2a′
+1 beats C, R by (P2). Thus if ca2 ∈E then ∥a1, C −c∥≤1.
+As a2 is high, ∥a2, C∥≥1 and hence ∥a1, C∥= ∥a1, C ∖N(a2)∥+∥a1, N(a2)∥≤2. Similarly,
+∥a1, D∥≤2. Since a1 is high, we see ∥a1, C∥= ∥a1, D∥= 2, and d(a1) = 5. Hence
+(2.5)
+N(a2) ∩C ⊆N(a1) ∩C
+and
+N(a2) ∩D ⊆N(a1) ∩D.
+As a2 is high, d(a2) = 5 and in (2.5) equalities hold. Also d(a′
+1) = 4 ≤d(a′
+2).
+If there are c ∈C and i ∈[2] with cai, ca′
+i ∈E then by (O2), |C| = 3. Also ca′
+iaic,
+a′
+3−ia3−i(C −c) beats C, R by either (P1) or (P2). (Recall N(a1) ∩C = N(a2) ∩C and
+neighbors of a2 in C are high.) Then N(ai)∩N(a′
+i) = ∅. Thus the set N(a1)−R = N(a2)−R
+contains no low vertices. Also, if ∥a′
+1, C∥≥1 then |C| = 3: else C has the form c1c2c3c4c1,
+where a1c1, a1c3 ∈E, and so a1a′
+1c1c2a1, c3c4a2a′
+2 beats C, R by either (P1) or (P2). Thus
+|C| = 3 and a′
+1c ∈E for some c ∈V (C) −N(a1).
+If ∥a′
+2, C∥≥1, we have disjoint
+cycles ca′
+1a′
+2c, a1(C −c)a1 and D. Then ∥a′
+1, C∥= 0, so d(a′
+1) ≤2 + |D ∖N(a1)| ≤4.
+Now a′
+1 and a′
+2 are symmetric, and we have proved that ∥a′
+1, C∥+ ∥a′
+2, C∥≤1. Similarly,
+∥a′
+1, D∥+ ∥a′
+2, D∥≤1, a contradiction to d(a′
+1), d(a′
+2) ≥4.
+□
+By Claim 2.15, we can choose notation so that a1 is low.
+11
+===== page 12 =====
+Claim 2.16. If a′
+1 is low then each v ∈V ∖e1 is high.
+Proof. Suppose v ∈V −e1 is low. Since a1 is low, all vertices in R −e1 are high, so v ∈C
+for some C ∈C. Then C′ := ve1v is a cycle and so by (O2), |C| = 3. Since a2 is high,
+∥a2, C∥≥1. As v is low, va2 /∈E. Since a′
+1 is low, it is adjacent to the low vertex v, and
+∥a′
+1, C −v∥≤1. Then C′, a′
+2a2(C −v) beats C, R by (P1).
+□
+Claim 2.17. If |C| = 3 and ∥e1, C∥, ∥e2, C∥≥3, then either
+(a) ∥c, e1∥= 1 = ∥c, e2∥for all c ∈V (C) or
+(b) a′
+1 is high and there is c ∈V (C) with ∥c, R∥= 4 and C −c has a low vertex.
+Proof. If (a) fails then ∥c, ei∥= 2 for some i ∈[2] and c ∈C. If ∥e3−i, C −c∥≥2 then there
+is a cycle C′ ⊆C ∪e3−i −c, and R ∪C contains disjoint cycles ceic and C′. Else,
+∥c, R∥= ∥c, ei∥+ (∥C, e3−i∥−∥C −c, e3−i∥) ≥2 + (3 −1) = 4 = |R|.
+If C −c has no low vertices then ce1c, e2(C −c) beats C, R by (P1). Then C −c contains a
+low vertex c′. If a′
+1 is low then c′a′
+1a1c′ and ca2a′
+2c are disjoint cycles. Thus, (b) holds.
+□
+CASE 2.1: |D| = 4. By (O2), G[R ∪D] does not contain a 3-cycle. Then 5 ≤d(a2) ≤
+3 + ∥a2, C∥≤6. Thus d(a1), d(a′
+1) ≥3.
+Suppose ∥e1, D∥≥3. Pick v ∈N(a1) ∩D with minimum degree, and v′ ∈N(a′
+1) ∩D.
+Since N(a1)∩D and N(a′
+1)∩D are nonempty, disjoint and independent, we see vv′ ∈E. Say
+D = vv′ww′v. As D = K2,2 and low vertices are adjacent, D′ := a1a′
+1v′va1 is a 4-cycle and
+v is the only possible low vertex in D. Note a1w /∈E: else a1ww′va1, v′a′
+1a′
+2a2 beats D, R
+by (P1). As ∥e1, D∥≥3, a′
+1w′ ∈E. Also note ∥e2, ww′∥= 0: else G[a2, a′
+2, w, w′] contains a
+4-path R′, and D′, R′ beats D, R by (P1). Similarly, replacing D′ by D′′ := a1a′
+1w′va1 yields
+∥e2, v′∥= 0. Then ∥e1 ∪e2, D∥≤3 + 1 = 4, a contradiction. Thus
+(2.6)
+∥e1, D∥≤2
+and so
+∥R, D∥≤6.
+Suppose d(a′
+1) = 3. Then ∥a′
+1, D∥≤1. Then there is uv ∈E(D) with ∥a′
+1, uv∥= 0. Thus
+d(u), d(v), d(a2) ≥6, and ∥a2, C∥= 3. Now |C| = 3, |G| = 11, and there is w ∈N(u)∩N(v).
+If w ∈C put C′ = a2(C−w)a2; else C′ = C. In both cases, |C′| = |C| and |wuvw| = 3 < |D|,
+so C′, wuvw beats C, D by (O2). Thus d(a′
+1) ≥4. If d(a1) = 3 then d(a2), d(a′
+2) ≥9−3 = 6,
+and ∥a2, C∥≥3. By (2.6),
+∥R, C∥≥3 + 4 + 6 + 6 −∥R, R∥−∥R, D∥≥19 −6 −6 = 7,
+contradicting Claim 2.13. Then d(a1) = 4 ≤d(a′
+1) and by (2.6), ∥e1, C∥≥3. Thus (2.6)
+fails for C in place of D; so |C| = 3. As ∥a2, C∥≥2 and ∥a′
+2, C∥≥1, Claim 2.17 implies
+either (a) or (b) of Claim 2.17 holds. If (a) holds then (a) and (d) of Claim 2.12 both hold,
+and so G[C ∪R] has two disjoint cycles. Else, Claim 2.17 gives a′
+1 is high and there is c ∈C
+with ∥c, R∥= 4. As a′
+1 is high, ∥R, C∥≥7. Now ∥c, R∥= 4 contradicts Lemma 2.13.
+CASE 2.2: |C| = |D| = 3 and ∥R, V ∥= 18. Then d(a1) + d(a′
+2) = 9 = d(a′
+1) + d(a2), a1
+and a′
+1 are low, and by Claim 2.16 all other vertices are high. Moreover, d(a′
+1) ≤d(a1), since
+18 = ∥R, V ∥= d(a′
+1) −d(a1) + 2d(a1) + d(a′
+2) + d(a2) ≥d(a′
+1) −d(a1) + 9 + 9.
+Suppose d(a′
+1) = 2. Then d(v) ≥7 for all v ∈V −a1a′
+1a′
+2. In particular, C ∪D ⊆N(a2).
+If d(a1) = 2 then d(a′
+2) ≥7, and G = Y1. Else ∥a1, C ∪D∥≥2. If there is c ∈C with
+V (C) −c ⊆N(a1), then a1(C −c)a1, a′
+1a′
+2a2c beats C, R by (P1). Else d(a1) = 3, d(a′
+2) = 6,
+and there are c ∈C and d ∈D with c, d ∈N(a1). If ca′
+2 ∈E then C ∪R contains disjoint
+12
+===== page 13 =====
+cycles a1ca′
+2a′
+1a1 and a2(C −c)a2, so assume not. Similarly, assume da′
+2 /∈E. Since d(d) ≥7
+and a′
+1, a′
+2̸ ∈N(d), we see cd ∈E(G). Then there are three disjoint cycles a′
+2(C −c)a′
+2,
+a2(D −d)a2, and a1cda1. Thus d(a′
+1) ≥3.
+Suppose d(a′
+1) = 3. Say a′
+1v ∈E for some v ∈D. As d(a2) ≥6, ∥a2, D∥≥2. Then
+e2 + D −v contains a 4-path R′. Thus a1v /∈E: else ve1v, R′ beats D, R by (P1). Also
+∥a1, D −v∥≤1: else a1(D −v)a1, va′
+1a′
+2a2 beats D, R by (P1). Then ∥a1, D∥≤1.
+Suppose ∥a1, C∥≥2. Pick c ∈C with C −c ⊆N(a1). Then
+(2.7)
+a2c /∈E :
+else a1(C −c)a1, a′
+1a′
+2a2c beats C, R by (P1). Then ∥a2, C∥= 2 and ∥a2, D∥= 3. Also
+a1c /∈E: else picking a diﬀerent c violates (2.7). As a′
+1c /∈E, ∥c, D∥= 3 and a′
+2c ∈E(G).
+Then a1(C −c)a1, a2(D −v)a2 and cva′
+1a′
+2c are disjoint cycles. Otherwise, ∥a1, C∥≤1 and
+d(a1) ≤3. Then d(a1) = 3 since d(a1) ≥d(a′
+1).
+Now d(a′
+2) = 6. Say D = vbb′v and a1b ∈E. As b′a′
+1 /∈E, d(b′) ≥9 −3 = 6. Since
+∥e2, V ∥= 12, we see that a2 and a′
+2 have three common neighbors. If one is b′ then D′ :=
+a1a′
+1vba1, b′e2b′, and C are disjoint cycles; else ∥b′, C∥= 3 and there is c′ ∈C with ∥c′, e2∥=
+2. Then D′, c′e2c′ and b′(C −c′)b′ are disjoint cycles. Thus, d(a′
+1) = 4.
+Since a1 is low and d(a1) ≥d(a′
+1), we see d(a1) = d(a′
+1) = 4 and ∥{a1, a′
+1}, C ∪D∥= 5,
+so we may assume ∥e1, C∥≥3. If ∥e2, C∥≥3, then because a′
+1 is low, Claim 2.17(a) holds.
+Now, V (C) ⊆N(e1) and there is x ∈e1 = xy with ∥x, C∥≥2. First suppose ∥x, C∥= 3.
+As x is low, x = a1. Pick c ∈N(a2) ∩C, which exists because ∥a2, C ∪D∥≥4. Then
+a1(C −c)a1, a′
+1a′
+2a2c beats C, R by (P1). Now suppose ∥x, C∥= 2. Let c ∈C ∖N(x). Then
+x(C −c)x, yce2 beats C, R by (P1).
+CASE 2.3: |C| = |D| = 3 and ∥R, V ∥= 19. Say ∥C, R∥= 7 and ∥D, R∥= 6.
+CASE 2.3.1: a′
+1 is low. Then ∥a′
+1, C ∪D∥≤4−∥a′
+1, R∥= 2, so by Claim 2.13, ∥e2, C∥= 5
+with ∥a2, C∥= 2. Then 5 ≤d(a2) ≤6.
+If d(a2) = 5 then d(a1) = d(a′
+1) = 4 and d(a′
+2) = 6. Then ∥a2, D∥= 2 and ∥a′
+2, D∥= 1.
+Say D = b1b2b3b1, where a2b2, a2b3 ∈E.
+As a′
+1 is low, (a) of Claim 2.17 holds.
+Then
+∥b1, a1a′
+1a′
+2∥= 2, and there is a cycle D′ ⊆G[b1a1a′
+1a′
+2]. Then a2(D −b1)a2 and D′ are
+disjoint.
+If d(a2) = 6 then ∥a2, D∥= 3. Let c1 ∈C−N(a2). By Claim 2.13, ∥c1, R∥= 1, so c1 is high,
+and ∥c1, D∥≥2. If ∥a′
+2, D∥≥1, then (a) and (d) hold in Claim 2.12 for v1 = a2 and vi = a′
+2,
+so G[D ∪c1a′
+2a2] has two disjoint cycles, and c2e1c3c2 contains a third. Therefore, assume
+∥a′
+2, D∥= 0, and so d(a′
+2) = 5. Thus d(a1) = d(a′
+1) = 4. Again, ∥e1, D∥= 3 = ∥a2, D∥. Now
+there are x ∈e1 and b ∈V (D) with D −b ⊆N(x). As a′
+1 is low and has two neighbors in
+R, if ∥x, D∥= 3 then x = a1. Anyway, using Claim 2.17, G[R + b −x] contains a 4-path R′,
+and x(D −b)x, R′ beats D, R by (P1).
+CASE 2.3.2: a′
+1 is high. Since 19 = ∥R, V ∥≥d(a1) + d(a′
+1) + 2(9 −d(a1)) ≥23 −d(a1),
+we get d(a1) = 4 and d(a′
+1) = d(a′
+2) = d(a2) = 5. Choose notation so that C = c1c2c3c1,
+D = b1b2b3b1, and ∥c1, R∥= 1. By Claim 2.13, there is i ∈[2] with ∥ai, C∥= 2, ∥a′
+i, C∥= 3,
+and aic1 /∈E. If i = 1 then every low vertex is in N(a1) −a′
+1 ⊆D ∪C′, where C′ = a1c2c3a1.
+Then C′, c1a′
+1a′
+2a2 beats C, R by (P1). Thus let i = 2. Now ∥a2, C∥= 2 = ∥a2, D∥.
+Say a2b2, a2b3 ∈E. Also ∥a′
+2, D∥= 0 and ∥e1, D∥= 4. Then ∥bj, e1∥= 2 for some j ∈[3].
+If j = 1 then b1e1b1 and a2b2b3a2 are disjoint cycles. Else, say j = 2. By inspection, all low
+vertices are contained in {a1, b1, b3}. If b1 and b3 are high then b2e1b2, b1b3e2 beats D, R by
+(P1). Else there is a 3-cycle D′ ⊆G[D + a1] that contains every low vertex of G. Pick D′
+13
+===== page 14 =====
+with b1 ∈D′ if possible. If b2 /∈D′ then D′ and b2a′
+1a′
+2a2b2 are disjoint cycles. If b3 /∈D′
+then D′, b3a2a′
+2a′
+1 beats D, R by (P1). Else b1 /∈D′, a1b1 /∈E, and b1 is high. If b1a′
+1 ∈E
+then D′, b1a′
+1a′
+2a2 beats D, R by (P1). Else, ∥b1, C∥= 3. Then D′, b1c1c2b1, and c3e2c3 are
+disjoint cycles.
+□
+2.3. Key Lemma. Now |R| = 3; say R = a1a′a2. By Lemma 2.14 the maximum length of
+a cycle in C is 4. Fix C = w1 . . . w4w1 ∈C.
+Lemma 2.18. If D ∈C with ∥R, D∥≥7 then |D| = 3, ∥R, D∥= 7 and G[R ∪D] =
+K6 −E(K3).
+Proof. Since ∥R, D∥≥7, there exists a ∈R with ∥a, D∥≥3. By Claim 2.1, |D| = 3.
+If ∥ai, D∥= 3 for any i ∈[2], then (a) and (c) in Claim 2.12 hold, violating (O1). Then
+∥a1, D∥= ∥a2, D∥= 2 and ∥a′, D∥= 3. If G[R∪D]̸ = K6−K3 then N(a1)∩D̸ = N(a2)∩D.
+Then there is w ∈N(a1) ∩D with ∥a2, D −w∥= 2. Then wa1a′w and a2(D −w)a2 are
+disjoint cycles.
+□
+Lemma 2.19. Let D ∈C with D = z1 . . . ztz1. If ∥C, D∥≥8 then ∥C, D∥= 8 and
+W := G[C ∪D] ∈{K4,4, K1 ∨K3,3, K3 ∨(K1 + K3)}.
+Proof. First suppose |D| = 4. Suppose
+(2.8)
+W contains two disjoint cycles T and C′ with |T| = 3.
+Then C′ := C −C −D+T +C′ is an optimal choice of k−1 disjoint cycles, since C is optimal.
+By Lemma 2.14, |C′| ≤4. Thus C′ beats C by (O2).
+CASE 1: ∆(W) = 6. By symmetry, assume dW(w4) = 6. Then ∥{zi, zi+1}, C −w4∥≥2 for
+some i ∈{1, 3}. Then (2.8) holds with T = w4z4−iz5−iw4.
+CASE 2: ∆(W) = 5. Say z1, z2, z3 ∈N(w1). Then ∥{zi, z4}, C −w1∥≥2 for some i ∈{1, 3}.
+Then (2.8) holds with T = w1z4−iz2w1.
+CASE 3: ∆(W) = 4. Then W is regular. If W has a triangle then (2.8) holds. Else, say
+w1z1, w1z3 ∈E. Then z1, z3̸ ∈N(w2)∪N(w4), so z2, z4 ∈N(w2)∪N(w4), and z1, z3 ∈N(w3).
+Now, suppose |D| = 3.
+CASE 1: dW(zh) = 6 for some h ∈[3]. Say h = 3. If wi, wi+1 ∈N(zj) for some i ∈[4] and
+j ∈[2], then z3wi+2wi+3z3, zjwiwi+1zj beats C, D by (O2). Else for all j ∈[2], ∥zj, C∥= 2,
+and the neighbors of zj in C are nonadjacent. If wi ∈N(z1) ∩N(z2) ∩C, then z3wi+1wi+2z3,
+z1z2wiz1 are preferable to C, D by (O2). Wence W = K1 ∨K3,3.
+CASE 2: dW(zh) ≤5 for every h ∈[3]. Say d(z1) = 5 = d(z2), d(z3) = 4, and w1, w2, w3 ∈
+N(z1). If N(z1)∩C̸ = N(z2)∩C then W −z3 contains two disjoint cycles, preferable to C, D
+by (O2); if wi ∈N(z3) for some i ∈{1, 3} then W −w4 contains two disjoint cycles. Then
+N(z3) = {w2, w4}, and so W = K3 ∨(K1 + K3), where V (K1) = {w4}, w2z1z2w2 = K3, and
+V (K3) = {w1, w3, z3}.
+□
+Claim 2.20. For D ∈C, if ∥{w1, w3}, D∥≥5 then ∥C, D∥≤6.
+If also |D| = 3 then
+∥{w2, w4}, D∥= 0.
+Proof. Assume not. Let D = z1 . . . ztz1. Then ∥{w1, w3}, D∥≥5 and ∥C, D∥≥7. Say
+∥w1, D∥≥∥w3, D∥, {z1, z2, z3} ⊆N(w1), and zl ∈N(w3).
+14
+===== page 15 =====
+Suppose ∥w1, D∥= 4. Then |D| = 4. If ∥zh, C∥≥3 for some h ∈[4] then there is a cycle
+B ⊆G[w2, w3, w4, zh]; so B, w1zh+1zh+2w1 beats C, D by (O2). Else there are j ∈{l−1, l+1}
+and i ∈{2, 3, 4} with ziwj ∈E. Then zlzj[wiw3]zl, w1(D −zl −zj)w1 beats C, D by (O2),
+where [wiw3] = w3 if i = 3.
+Else, ∥w1, D∥= 3. By assumption, there is i ∈{2, 4} with ∥wi, D∥≥1. If |D| = 3,
+applying Claim 2.12 with P := w1wiw3 and cycle D yields two disjoint cycles in (D ∪C) −
+w6−i, contradicting (O2). Therefore, suppose |D| = 4. Because w1z1z2w1 and w1z2z3w1 are
+triangles, there do not exist cycles in G[{wi, w3, z3, z4}] or G[{wi, w3, z1, z4}] by (O2). Then
+∥{wi, w3}, {z3, z4}∥, ∥{wi, w3}, {z1, z4}∥≤1. Since ∥{wi, w3}, D∥≥3, one has a neighbor
+in z2. If both are adjacent to z2, then wiw3z2wi, w1z1z4z3w1 beat C, D by (O2). Then
+∥{wi, w3}, z2∥= 1 = ∥{wi, w3}, z1∥= ∥{wi, w3}, z3∥. Let zm be the neighbor of wi. Then
+wiw1zmwi, w3(D −zm)w3 beat C, D by (O2).
+Suppose |D| = 3 and ∥{w1, w3}, D∥≥5. If ∥{w2, w4}, D∥≥1, then C ∪D contains two
+triangles, and these are preferable to C, D by (O2).
+□
+For v ∈N(C), set type(v) = i ∈[2] if N(v) ∩C ⊆{wi, wi+2}. Call v light if ∥v, C∥= 1;
+else v is heavy. For D = z1 . . . ztz1 ∈C, put H := H(D) := G[R ∪D].
+Claim 2.21. If ∥{a1, a2}, D∥≥5 then there exists i ∈[2] such that
+(a) ∥C, H∥≤12 and ∥{wi, wi+2}, H∥≤4;
+(b) ∥C, H∥= 12;
+(c) N(wi)∩H = N(wi+2)∩H = {a1, a2} and N(w3−i)∩H = N(w5−i)∩H = V (D)∪{a′}.
+Proof. By Claim 2.1, |D| = 3. Choose notation so that ∥a1, D∥= 3 and z2, z3 ∈N(a2).
+(a) Using that {w1, w3} and {w2, w4} are independent and Lemma 2.19:
+(2.9)
+∥C, H∥= ∥C, V −(V −H)∥≥2(4k −3) −8(k −2) = 10.
+Let v ∈V (H). As K4 ⊆H, H −v contains a 3-cycle. If C + v contains another 3-cycle
+then these 3-cycles beat C, D by (O2). Thus, type(v) is deﬁned for all v ∈N(C) ∩H, and
+∥C, H∥≤12. If only ﬁve vertices of H have neighbors in C then there is i ∈[2] such that at
+most two vertices in H have type i. Then ∥{wi, wi+2}, H∥≤4. Else every vertex in H has
+a neighbor in C. By (2.9), H has at least four heavy vertices.
+Let H′ be the spanning subgraph of H with xy ∈E(H′) iﬀxy ∈E(H) and H −{x, y}
+contains a 3-cycle. If xy ∈E(H′) then N(x) ∩N(y) ∩C = ∅by (O2). Now, if x and y have
+the same type, then they are both light. By inspection, H′ ⊇z1a1a′a2z2 + a2z3.
+Let type(a2) = i. If a2 is heavy then its neighbors a′, z2, z3 have type 3−i. Either z1, a1 are
+both light or they have diﬀerent types. Anyway, ∥{wi, wi+2}, H∥≤4. Else a2 is light. Then
+because there are at least four heavy vertices in H, at least one of z1, a1 is heavy and so they
+have diﬀerent types. Also any type-i vertex in a′, z2, z3 is light, but at most one vertex of
+a, z2, z3 is light because there are at most two light vertices in H. Then ∥{wi, wi+2}, H∥≤4.
+(b) By (a), there is i with ∥{wi, wi+2}, H∥≤4; thus
+∥{wi, wi+2}, V −H∥≥(4k −3) −4 = 4(k −2) + 1.
+Now ∥{wi, wi+2}, D′∥≥5 for some D′ ∈C −C −D. By (a), Claim 2.20, and Lemma 2.19,
+12 ≥∥C, H∥= ∥C, V −D′ −(V −H −D′)∥≥2(4k −3) −6 −8(k −3) = 12.
+(c) By (b), ∥C, H∥= 12, so each vertex in H is heavy. Thus type(v) is the unique proper
+2-coloring of H′, and (c) follows.
+□
+15
+===== page 16 =====
+Lemma 2.22. There exists C∗∈C such that 3 ≤∥{a1, a2}, C∗∥≤4 and ∥{a1, a2}, D∥= 4
+for all D ∈C −C∗. If ∥{a1, a2}, C∗∥= 3 then one of a1, a2 is low.
+Proof. Suppose ∥{a1, a2}, D∥≥5 for some D ∈C; set H := H(D). Using Claim 2.21, choose
+notation so that ∥{w1, w3}, H∥≤4. Now
+∥{w1, w3}, V −H∥≥4k −3 −4 = 4(k −2) + 1.
+Thus there is a cycle B ∈C −D with ∥{w1, w3}, B∥≥5; say ∥{w1, B}∥= 3. By Claim 2.20,
+∥C, B∥≤6. Note by Claim 2.21, if |B| = 4 then for an edge z1z2 ∈N(w1), w1z1z2w1 and
+w2w3a2a′w2 beat B, C by (O2). Then |B| = 3. Using Claim 2.21(b) and Lemma 2.19,
+2(4k −3) ≤∥C, V ∥= ∥C, H ∪B ∪(V −H −B)∥≤12 + 6 + 8(k −3) = 2(4k −3).
+Thus, ∥C, D′∥= 8 for all D′ ∈C−C−D. By Lemma 2.19, ∥{w1, w3}, D′∥= ∥{w2, w4}, D′∥=
+4. By Claim 2.21(c) and Claim 2.20,
+4k −3 ≤∥{w2, w4}, H ∪B ∪(V −H −B)∥≤8 + 1 + 4(k −3) = 4k −3,
+and so ∥{w2, w4}, B∥= 1. Say ∥w2, B∥= 1. Since |B| = 3, by Claim 2.12, G[B ∪C −w4]
+has two disjoint cycles that are preferable to C, B by (O2).
+This contradiction implies
+∥{a1, a2}, D∥≤4 for all D ∈C. Since ∥{a1, a2}, V ∥≥4k −3 and ∥{a1, a2}, R∥= 2, we get
+∥{a1, a2}, D∥≥3, and equality holds for at most one D ∈C, and only if one of a1 and a2 is
+low.
+□
+2.4. Completion of the proof of Theorem 1.7. For an optimal C, let Ci := {D ∈C :
+|D| = i} and ti := |Ci|. For C ∈C4, let QC := QC(C) := G[R(C) ∪C]. A 3-path R′ is
+D-useful if R′ = R(C′) for an optimal set C′ with D ⊆C′; we write D-useful for {D}-useful.
+Lemma 2.23. Let C be an optimal set and C ∈C4. Then Q = QC ∈{K3,4, K3,4 −e}.
+Proof. Since C is optimal, Q does not contain a 3-cycle. Then for all v ∈V (C), N(v) ∩R is
+independent and ∥a1, C∥, ∥a2, C∥≤2. By Lemma 2.22, ∥{a1, a2}, C∥≥3. Say a1w1, a1w3 ∈
+E and ∥a2, C∥≥1. Then type(a1) and type(a2) are deﬁned.
+Claim 2.24. type(a1) = type(a2).
+Proof. Suppose not. Then ∥wi, R∥≤1 for all i ∈[4]. Say a2w2 ∈E. If wiaj ∈E and
+∥a3−j, C∥= 2, let Ri = wiaja′ and Ci = a3−j(C −wi)a3−j (see Figure 2.5). Then Ri is
+(C −C + Ci)-useful. Let λ(X) be the number of low vertices in X ⊆V . As Q does not
+contain a 3-cycle, λ(R) + λ(C) ≤2. We claim:
+(2.10)
+∀D ∈C −C, ∥a′, D∥≤2.
+Fix D ∈C −C, and suppose ∥a′, D∥≥3. By Claim 2.1, |D| = 3. Since
+∥C, D∥
+=
+∥C, C∥−∥C, C −D∥
+≥
+4(2k −1) −λ(C) −∥C, R∥−8(k −2)
+=
+12 −∥C, R∥−λ(C) ≥6 + λ(R),
+(2.11)
+we get that ∥wi, D∥≥2 for some i ∈[4].
+If Ri is deﬁned, Ri is {Ci, D}-useful.
+By
+Lemma 2.22, ∥{wi, a′}, D∥≤4. As ∥wi, D∥≥2, ∥a′, D∥≤2, proving (2.10). Then Ri
+is not deﬁned, so a2 is low with N(a2) ∩C = {w2} and ∥w2, D∥≤1. Then by (2.11),
+∥C −w2, D∥≥6. Note G[a′ +D] = K4, so for any z ∈D, D −z +a′ is a triangle, so by (O2)
+the neighbors of z in C are independent. Then ∥C −w2, D∥= 6 with N(z) ∩C = {w1, w3}
+16
+===== page 17 =====
+for every z ∈D. Then ∥w2, D∥= 1, say zw2 ∈E(G), and now w2w3zw2, w1(D −z)w1 beat
+C, D by (O2).
+w1
+w2
+w3
+w4
+a1
+a2
+R1
+C1
+Figure 2.5. Claim 2.24
+If ∥a′, C∥≥1 then a′w4 ∈E and N(a2) ∩C = {w2}. Now R2 is C2-useful, type(a′)̸ =
+type(w2) with respect to C2, and the middle vertex a2 of R2 has no neighbors in C2. Thus
+we may assume ∥a′, C∥= 0. Then a′ is low:
+(2.12)
+d(a′) = ∥a′, C ∪R∥+ ∥a′, C −C∥≤0 + 2 + 2(k −2) = 2k −2.
+Thus all vertices of C are high. Using Lemma 2.19, this yields:
+(2.13)
+4 ≥∥C, R∥= ∥C, V −(V −R)∥≥4(2k −1) −8(k −1) = 4.
+As this calculation is tight, d(w) = 2k −1 for every w ∈C. Thus d(a′) ≥2k −2, so (2.12)
+is tight. Hence ∥a′, D∥= 2 for all D ∈C −C.
+Pick D = z1 . . . ztz1 ∈C −C with ∥{a1, a2}, D∥maximum.
+By Lemma 2.22, 3 ≤
+∥{a1, a2}, D∥≤4. Say ∥ai, D∥≥2. By (2.13), ∥C, D∥= 8. By Lemma 2.19,
+W := G[C ∪D] ∈{K4,4, K3 ∨(K3 + K1), K1 ∨K3,3}.
+CASE 1: W = K4,4. Then ∥D, R∥≥5 > |D| = 4, so ∥z, R∥≥2 for some z ∈V (D). Let
+w ∈N(z) ∩C. Either w and z have a comon neighbor in {a1, a2} or z has two consecutive
+neighbors in R. Regardless, G[R + w + z] contains a 3-cycle D′ and G[W −w −z] contains
+a 4-cycle C′. Thus C′, D′ beats C, D by (O2).
+CASE 2: W = K3 ∨(K3 + K1).
+As ∥{a′, ai}, D∥≥4 > |D|, there is z ∈V (D) with
+D′ := za′aiz ⊆G. Also W −z contains a 3-cycle C′, so C′, D′ beats C, D by (O2).
+CASE 3: W = K1 ∨K3,3. Some v ∈V (D) satisﬁes ∥v, W∥= 6. There is no w ∈W −v such
+that w has two adjacent neighbors in R: else a and v would be contained in disjoint 3-cycles,
+contradicting the choice of C, D. Then ∥w, R∥≤1 for all w ∈W −v, because type(a1)̸ =
+type(a2). Similarly, no z ∈D −v has two adjacent neighbors in R. Thus
+2 + 3 ≤∥a′, D∥+ ∥{a1, a2}, D∥= ∥R, D∥= ∥R, D −v∥+ ∥R, v∥≤2 + 3,
+so ∥{a1, a2}, D∥= 3, R ⊆N(v), and N(ai) ∩K3,3 is independent. By Lemma 2.22 and the
+maximality of ∥{a1, a2}, D∥= 3, k = 3. Thus G = Y2, a contradiction.
+□
+Returning to the proof of Lemma 2.23, we have type(a1) = type(a2). Using Lemma 2.22,
+choose notation so that a1w1, a1w3, a2w1 ∈E. Then Q has bipartition {X, Y } with X :=
+{a′, w1, w3} and Y := {a1, a2, w2, w4}. The only possible nonedges between X and Y are
+a′w2, a′w4 and a2w3. Let C′ := w1Rw1. Then R′ := w2w3w4 is C′-useful. By Lemma 2.22,
+17
+===== page 18 =====
+∥{w2, w4}, C′∥≥3. Already w2, w4 ∈N(w1); so because Q has no C3, (say) a′w2 ∈E. Now,
+let C′′ := a1a′w2w3a1. Then R′′ := a2w1w4 is C′′-useful; so ∥{a2, w4}, C′′∥≥3. Again, Q
+contains no C3, so a′w4 or a2w3 is an edge of G. Thus Q ∈{K3,4, K3,4 −e}.
+□
+Proof of Theorem 1.7. Using Lemma 2.23, one of two cases holds:
+(C1) For some optimal set C and C′ ∈C4, QC′ = K3,4 −x0y0;
+(C2) for all optimal sets C and C ∈C4, G[R ∪C] = K3,4.
+Fix an optimal set C and C′ ∈C4, where R = y0x′y with d(y0) ≤d(y), such that in (C1),
+QC′ = K3,4 −x0y0. By Lemmas 2.22 and 2.23, for all C ∈C4, 1 ≤∥y0, C∥≤∥y, C∥≤2 and
+∥y0, C∥= 1 only in Case (C1) when C = C′. Put H := R∪S C4, S = S(C) := N(y)∩H, and
+T = T(C) := V (H)∖S. As ∥y, R∥= 1 and ∥y, C∥= 2 for each C ∈C4, |S| = 1+2t4 = |T|−1.
+Claim 2.25. H is a bipartite graph with parts S and T. In case (C1), H = K2t4+1,2t4+2−x0y0;
+else H = K2t4+1,2t4+2.
+Proof. By Lemma 2.23, ∥x′, S∥= ∥y, T∥= ∥y0, T∥= 0.
+By Lemmas 2.22 and 2.23, ∥y0, S∥= |S| −1 in (C1) and ∥y0, S∥= |S| otherwise. We
+claim that for every t ∈T −y0, ∥t, S∥= |S|. This clearly holds for y, so take t ∈H −{y, y0}.
+Then t ∈C for some C ∈C4. Let R∗:= tx′y0 and C∗:= y(C −t)y. (Note R∗is a path and
+C∗is a cycle by Lemma 2.23 and the choice of y0.) Since R∗is C∗-useful, by Lemmas 2.22
+and 2.23, and by choice of y0, ∥t, S∥= ∥y, S∥= |S|. Then in (C1), H ⊇K2t4+1,2t4+2−x0y0
+and x0y0̸ ∈E(H); else H ⊇K2t4+1,2t4+2.
+Now we easily see that if any edge exists inside S or T, then C3 + (t4 −1)C4 ⊆H, and
+these cycles beat C4 by (O2).
+□
+By Claim 2.25 all pairs of vertices of T are the ends of a C3-useful path. Now we use
+Lemma 2.22 to show that they have essentially the same degree to each cycle in C3.
+Claim 2.26. If v ∈T and D ∈C3 then 1 ≤∥v, D∥≤2; if ∥v, D∥= 1 then v is low and for
+all C ∈C3 −D, ∥v, C∥= 2.
+Proof. By Claim 2.25, H + x0y0 is a complete bipartite graph.
+Let y1, y2 ∈T −v and
+u ∈S −x0. Then R′ = y1uv, R′′ = y2uv, and R′′′ = y1uy2 are C3-useful. By Lemma 2.22,
+3 ≤∥{v, y1}, D∥, ∥{v, y2}, D∥, ∥{y1, y2}, D∥≤4.
+Say ∥y1, D∥≤2 ≤∥y2, D∥. Thus
+1 ≤∥{v, y1}, D∥−∥y1, D∥= ∥v, D∥= ∥{v, y2}, D∥−∥y2, D∥≤2.
+Suppose ∥v, D∥= 1. By Claim 2.25 and Lemma 2.22, for any v′ ∈T −v,
+4k −3 ≤∥{v, v′}, H ∪(C3 −D) ∪D∥≤2(2t4 + 1) + 4(t3 −1) + 3 = 4k −3.
+Thus for all C ∈C3 −D0, ∥{v, v′}, C∥= 4, and so ∥v, C∥= 2. Hence v is low.
+□
+Next we show that all vertices in T have essentially the same neighborhood in each C ∈C3.
+Claim 2.27. Let z ∈D ∈C3 and v, w ∈T with w high.
+(1) If zv ∈E and zw /∈E then T −w ⊆N(z).
+(2) N(v) ∩D ⊆N(w) ∩D.
+18
+===== page 19 =====
+Proof. (1) Since w is high, Claim 2.26 implies ∥w, D∥= 2. Since zw /∈E, we see D′ :=
+w(D −z)w is a 3-cycle. Let u ∈S −x0. Then zvu = R(C′) for some optimal set C′ with
+C3 −D + D′ ⊆C′. By Claim 2.25, T(C′) = S + z and S(C′) = T −w. If (C2) holds,
+then T −w = S(C′) ⊆N(z), as desired. Suppose (C1) holds, so there are x0 ∈S and
+y0 ∈T with x0y0 /∈E. By Claims 2.25 and 2.26, d(y0) ≤(|S| −1) + 2t3 = 2k −2, so y0
+is low. Since w is high, we see y0 ∈T −w. But now apply Claims 2.25 and 2.26 to T(C′):
+d(x0) ≤|S(C′)| −1 + 2t3 = 2k −2, and x0 is low. As x0y0 /∈E, this is a contradiction. Now
+T −w = S(C′) ⊆N(z).
+(2) Suppose there exists z ∈N(v) ∩D ∖N(w). By (1), T −w ⊆N(z). Let w′ ∈T −w
+be high. By Claim 2.26, ∥w′, D∥= 2. Now there exists z′ ∈N(w) ∩D ∖N(w′) and z̸ = z′.
+By (1), T −w′ ⊆N(z′). As |T| ≥4 and at least three of its vertices are high, there exists
+a high w′′ ∈T −w −w′. Since w′′z, w′′z′ ∈E, there exists z′′ ∈N(w) ∩D ∖N(w′′) with
+{z, z′, z′′} = V (D). By (1), T −w′′ ⊆N(z′′). Since |T| ≥4, there exists x ∈T ∖{w, w′, w′′}.
+Now ∥x, D∥= 3, contradicting Claim 2.26.
+□
+Let y1, y2 ∈T −y0 and let x ∈S with x = x0 if x0y0̸ ∈E. By Claim 2.25, y1xy2 is a path,
+and G −{y1, y2, x} contains an optimal set C′. Recall y0 was chosen in T with minimum
+degree, so y1 and y2 are high and by Claim 2.26 ∥yi, D∥= 2 for each i ∈[2] and each D ∈C3.
+Let N = N(y1)∩S C3 and M = S C3∖N (see Figure 2.6). By Claim 2.25, T is independent.
+By Claim 2.27, for every y ∈T, N(y) ∩S C3 ⊆N, so E(M, T) = ∅. Since y2̸ = y0, also
+N(y2) ∩S C3 = N.
+y1 y2
+T
+x
+S
+N
+M
+Figure 2.6
+Claim 2.28. M is independent.
+Proof. First, we show
+(2.14)
+∥z, S∥> t4 for all z ∈M.
+If not then there exists z ∈D ∈C3 with ∥z, S∥≤t4. Since ∥M, T∥= ∥T, T∥= 0,
+∥{y1, z}, C3∥≥4k −3 −∥{z, y1}, S∥≥4(t4 + t3 + 1) −3 −(2t4 + 1 + t4) = t4 + 4t3 > 4t3.
+Then there is D′ = z′z′
+1z′
+2z′ ∈C3 with ∥{z, y1}, D′∥≥5 and z′ ∈M. As ∥y1, D∥= 2,
+∥z, D′∥= 3.
+Since D∗:= zz′z′
+2z is a cycle, xy2z′
+1 is D∗-useful.
+As ∥z′
+1, D∗∥= 3, this
+contradicts Claim 2.26, proving (2.14).
+Suppose zz′ ∈E(M); say z ∈D ∈C3 and z′ ∈D′ ∈C3.
+By (2.14), there is u ∈
+N(z) ∩N(z′) ∩S. Then zz′uz, y1(D −z)y1 and y2(D′ −z′)y2 are disjoint cycles, contrary to
+(O1).
+□
+19
+===== page 20 =====
+By Claims 2.25 and 2.28, M and T are independent; as remarked above E(M, T) = ∅.
+Then M ∪T is independent. This contradicts (H3), since
+|G| −2k + 1 = 3t3 + 4t4 + 3 −2(t3 + t4 + 1) + 1 = t3 + 2t4 + 2 = |M ∪T| ≤α(G).
+The proof of Theorem 1.7 is now complete.
+□
+3. The case k = 2
+Lov´asz [22] observed that any (simple or multi-) graph can be transformed into a multi-
+graph with minimum degree at least 3, without aﬀecting the maximum number of disjoint
+cycles in the graph, by using a sequence of operations of the following three types: (i)
+deleting a bud; (ii) suppressing a vertex v of degree 2 that has two neighbors x and y, i.e.,
+deleting v and adding a new (possibly parallel) edge between x and y; and (iii) increasing
+the multiplicity of a loop or edge with multiplicity 2. Here loops and two parallel edges are
+considered cycles, so forests have neither. Also Ks and Ks,t denote simple graphs. Let W ∗
+s
+denote a wheel on s vertices whose spokes, but not outer cycle edges, may be multiple. The
+following theorem characterizes those multigraphs that do not have two disjoint cycles.
+Theorem 3.1 (Lov´asz [22]). Let G be a multigraph with δ(G) ≥3 and no two disjoint cycles.
+Then G is one of the following: (1) K5, (2) W ∗
+s , (3) K3,|G|−3 together with a multigraph on
+the vertices of the (ﬁrst) 3-class, and (4) a forest F and a vertex x with possibly some loops
+at x and some edges linking x to F.
+Let G be the class of simple graphs G with |G| ≥6 and σ2(G) ≥5 that do not have two
+disjoint cycles. Fix G ∈G. A vertex in G is low if its degree is at most 2. The low vertices
+form a clique Q of size at most 2—if |Q| = 3, then Q is a component-cycle, and G −Q
+has another cycle. By Lov´asz’s observation, G can be reduced to a graph H of type (1–4).
+Reversing this reduction, G can be obtained from H by adding buds and subdividing edges.
+Let Q′ := V (G)∖V (H). It follows that Q ⊆Q′. If Q′̸ = Q, then Q consists of a single leaf in
+G with a neighbor of degree 3, so G is obtained from H by subdividing an edge and adding
+a leaf to the degree-2 vertex. If Q′ = Q, then Q is a component of G, or G = H + Q + e
+for some edge e ∈E(H, Q), or at least one vertex of Q subdivides an edge e ∈E(H). In
+the last case, when |Q| = 2, e is subdivided twice by Q. As G is simple, H has at most one
+multiple edge, and its multiplicity is at most 2.
+In case (4), because δ(H) ≥3, either F has at least two buds, each linked to x by multiple
+edges, or F has one bud linked to x by an edge of multiplicity at least 3. This case cannot
+arise from G. Also, δ(H) = 3, unless H = K5, in which case δ(H) = 4. Then Q is not an
+isolated vertex, lest deleting Q leave H with δ(H) ≥5 > 4; and if Q has a vertex of degree 1
+then H = K5. Else all vertices of Q have degree 2, and Q consists of the subdivision vertices
+of one edge of H. We have the following lemma.
+Lemma 3.2. Let G be a graph with |G| ≥6 and σ2(G) ≥5 that does not have two disjoint
+cycles. Then G is one of the following (see Figure 3.1):
+(a) K5 + K2;
+(b) K5 with a pendant edge, possibly subdivided;
+(c) K5 with one edge subdivided and then a leaf added adjacent to the degree-2 vertex;
+(d) a graph H of type (1–3) with no multiple edge, and possibly one edge subdivided once
+or twice, and if |H| = 6 −i with i ≥1 then some edge is subdivided at least i times;
+20
+===== page 21 =====
+(e) a graph H of type (2) or (3) with one edge of multiplicity two, and one of its parallel
+parts is subdivided once or twice—twice if |H| = 4.
+(a)
+(b)
+(c)
+(d)
+(e)
+Figure 3.1. Theorem 3.2
+4. Connections to Equitable Coloring
+A proper vertex coloring of a graph G is equitable if any two color classes diﬀer in size by
+at most one. In 1970 Hajnal and Szemer´edi proved:
+Theorem 4.1 ([10]). Every graph G with ∆(G) + 1 ≤k has an equitable k-coloring.
+For a shorter proof of Theorem 4.1, see [18]; for an O(k|G|2)-time algorithm see [17].
+Motivated by Brooks’ Theorem, it is natural to ask which graphs G with ∆(G) = k have
+equitable k-colorings. Certainly such graphs are k-colorable. Also, if k is odd then Kk,k has
+no equitable k-coloring. Chen, Lih, and Wu [3] conjectured (in a diﬀerent form) that these
+are the only obstructions to an equitable version of Brooks’ Theorem:
+Conjecture 4.2 ([3]). If G is a graph with χ(G), ∆(G) ≤k and no equitable k-coloring then
+k is odd and Kk,k ⊆G.
+In [3], Chen, Lih, and Wu proved Conjecture 4.2 holds for k = 3. By a simple trick, it
+suﬃces to prove the conjecture for graphs G with |G| = ks. Combining the results of the
+two papers [14] and [15], we have:
+Theorem 4.3. Suppose G is a graph with |G| = ks. If χ(G), ∆(G) ≤k and G has no
+equitable k-coloring, then k is odd and Kk,k ⊆G or both k ≥5 [14] and s ≥5 [15].
+21
+===== page 22 =====
+A graph G is k-equitable if |G| = ks, χ(G) ≤k and every proper k-coloring of G has s
+vertices in each color class. The following strengthening of Conjecture 4.2, if true, provides
+a characterization of graphs G with χ(G), ∆(G) ≤k that have an equitable k-coloring.
+Conjecture 4.4 ([13]). Every graph G with χ(G), ∆(G) ≤k has no equitable k-coloring if
+and only if k is odd and G = H + Kk,k for some k-equitable graph H.
+The next theorem collects results from [13]. Together with Theorem 4.3 it yields Corol-
+lary 4.6.
+Theorem 4.5 ([13]). Conjecture 4.2 is equivalent to Conjecture 4.4. Indeed, for any k0 and
+n0, Conjecture 4.2 holds for k ≤k0 and |G| ≤n0 if and only if Conjecture 4.4 holds for
+k ≤k0 and |G| ≤n0.
+Corollary 4.6. A graph G with |G| = 3k and χ(G), ∆(G) ≤k has no equitable k-coloring
+if and only if k is odd and G = Kk,k + Kk.
+We are now ready to complete our answer to Dirac’s question for simple graphs.
+Proof of Theorem 1.3. Assume k ≥2 and δ(G) ≥2k −1. It is apparent that if any of (i),
+(H3), or (H4) in Theorem 1.3 fail, then G does not have k disjoint cycles. Now suppose G
+satisﬁes (i), (H3), and (H4). If k = 2 then |G| ≥6 and δ(G) ≥3. Thus G has no subdivided
+edge, and only (d) of Lemma 3.2 is possible. By (i), G̸ = K5; by (H4), G is not a wheel; and
+by (H3), G is not type (3) of Theorem 3.1. Then G has 2 disjoint cycles. Finally, suppose
+k ≥3. Since G satisﬁes (ii), we see G /∈{Y1, Y2} and G satisﬁes (H2). If |G| ≥3k + 1,
+then G has k disjoint cycles by Theorem 1.7. Otherwise, |G| = 3k and G has k disjoint
+cycles if and only if its vertices can be partitioned into disjoint K3’s. This is equivalent to
+G having an equitable k-coloring. By (ii), ∆(G) ≤k, and by (H3), ω(G) ≤k. Then by
+Brooks’ Theorem, χ(G) ≤k. By (H4) and Corollary 4.6, G has an equitable k-coloring.
+□
+Next we turn to Ore-type results on equitable coloring. To complement Theorem 1.7, we
+need a theorem that characterizes when a graph G with |G| = 3k that satisﬁes (H2) and
+(H3) has k disjoint cycles, or equivalently, when its complement G has an equitable coloring.
+The complementary version of σ2(G) is the maximum Ore-degree θ(H) := maxxy∈E(H)(d(x)+
+d(y)). Then θ(G) = 2|G|−σ2(G)−2, and if |G| = 3k and σ2(G) ≥4k−3 then θ(G) ≤2k+1.
+Also, if G satisﬁes (H3) then ω(G) ≤k. This would correspond to an Ore-Brooks-type
+theorem on equitable coloring.
+Several papers, including [11, 12, 21], address equitable colorings of graphs G with θ(G)
+bounded from above. For instance, the following is a natural Ore-type version of Theorem 4.1.
+Theorem 4.7 ([11]). Every graph G with θ(G) ≤2k −1 has an equitable k-coloring.
+Even for proper (not necessarily equitable) coloring, an Ore-Brooks-type theorem requires
+forbidding some extra subgraphs when θ is 3 or 4. It was observed in [12] that for k = 3, 4
+there are graphs for which θ(G) ≤2k + 1 and ω(G) ≤k, but χ(G) ≥k + 1. The following
+theorem was proved for k ≥6 in [12] and then for k ≥5 in [21].
+Theorem 4.8. Let k ≥5. If ω(G) ≤k and θ(G) ≤2k + 1, then χ(G) ≤k.
+In the subsequent paper [16] we prove an analog of Theorem 1.7 for 3k-vertex graphs.
+Acknowledgment. We thank the referees for the helpful comments.
+22
+===== page 23 =====
+References
+[1] A. Bialostocki, D. Finkel, and A. Gy´arf´as, Disjoint chorded cycles in graphs, Discrete Math. 308 (2008),
+5886–5890.
+[2] J. Blazewicz, K. Ecker, E. Pesch, G. Schmidt, J. Weglarz, Scheduling computer and manufacturing
+processes. 2nd ed., Berlin: Springer. 485 p. (2001).
+[3] B.-L. Chen, K.-W. Lih, and P.-L. Wu, Equitable coloring and the maximum degree, Europ. J. Combi-
+natorics, 15 (1994) 443–447.
+[4] S. Chiba, S. Fujita, Y. Gao, and G. Li, On a sharp degree sum condition for disjoint chorded cycles in
+graphs, Graphs Combin. 26 (2010) 173–186.
+[5] S. Chiba, S. Fujita, K. Kawarabayashi, and T. Sakuma, Minimum degree conditions for vertex-disjoint
+even cycles in large graphs, Advances in Applied Math 54 (2014) 105–120.
+[6] K. Corr´adi and A. Hajnal, On the maximal number of independent circuits in a graph. Acta Math.
+Acad. Sci. Hungar. 14 (1963) 423–439.
+[7] G. Dirac, Some results concerning the structure of graphs, Canad. Math. Bull. 6 (1963) 183–210.
+[8] G. Dirac and P. Erd˝os, On the maximal number of independent circuits in a graph, Acta Math. Acad.
+Sci. Hungar. 14 (1963) 79–94.
+[9] H. Enomoto, On the existence of disjoint cycles in a graph. Combinatorica 18(4) (1998) 487-492.
+[10] A. Hajnal and E. Szemer´edi, Proof of a conjecture of P. Erd˝os, in “Combinatorial Theory and its
+Application” ( P. Erd˝os, A. R´enyi, and V. T. S´os, Eds.), pp. 601-623, North-Holland, London, 1970.
+[11] H. A. Kierstead and A. V. Kostochka, An Ore-type theorem on equitable coloring, J. Combinatorial
+Theory Series B, 98 (2008) 226-234.
+[12] H. A. Kierstead and A. V. Kostochka, Ore-type versions of Brooks’ theorem, J. Combinatorial Theory
+Series B, 99 (2009) 298–305.
+[13] H. A. Kierstead and A. V. Kostochka, Equitable versus nearly equitable coloring and the Chen-Lih-Wu
+Conjecture, Combinatorica, 30 (2010) 201–216.
+[14] H. A. Kierstead and A. V. Kostochka, Every 4-colorable graph with maximum degree 4 has an equitable
+4-coloring, J. Graph Theory 71 (2012) 31–48.
+[15] H. A. Kierstead and A. V. Kostochka, A reﬁnement of a result of Corr´adi and Hajnal, J. Graph Theory,
+to appear.
+[16] H. A. Kierstead, A. V. Kostochka, T. Molla and E. C. Yeager, Sharpening an Ore-type version of the
+Corr´adi-Hajnal bound, submitted.
+[17] H. A. Kierstead, A. V. Kostochka, M. Mydlarz and E. Szemer´edi, A fast algorithm for equitable coloring,
+Combinatorica, 30 (2010) 217–224.
+[18] H. A. Kierstead, A. V. Kostochka and Gexin Yu, Extremal graph packing problems: Ore-type versus
+Dirac-type, in Surveys in Combinatorics 2009 (eds. S. Huczynska, J. Mitchell and C. Roney-Dougal),
+London Mathematical Society Lecture Note Series 365, Cambridge University Press, Cambridge (2009)
+113–136.
+[19] H. A. Kierstead, A. V. Kostochka and E. C. Yeager, The (2k −1)-connected multigraphs with at most
+k −1 disjoint cycles, to appear in Combinatorica.
+[20] A. V. Kostochka and K. Nakprasit, On equitable ∆-coloring of graphs with low average degree, Theor.
+Comp. Sci., 349 (2005) 82–91.
+[21] A. V. Kostochka, L. Rabern, and M. Stiebitz, Graphs with chromatic number close to maximum degree,
+Discrete Math., 312 (2012), 1273–1281.
+[22] L. Lov´asz, On graphs not containing independent circuits, (Hungarian. English summary) Mat. Lapok
+16 (1965), 289–299.
+[23] B. F. Smith, P. E. Bjorstad, and W. D. Gropp, Domain decomposition. Parallel multilevel methods for
+elliptic partial diﬀerential equations, Cambridge: Cambridge University Press, 224 p. (1996).
+[24] H. Wang, On the maximum number of disjoint cycles in a graph. Discrete Mathematics 205 (1999)
+183-190.
+23

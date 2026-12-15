@@ -1,0 +1,8 @@
+# reglib4-calibration
+# 脚本 code/exp/e_thin_probe.py  sha256=e4742a63c1a20ebe
+# exit_code=3  runtime=0.578s
+# claim: reglib4 的 d-正则简单图同构类枚举器在 (n,d)=(10,3)/(11,4)/(12,4) 上给出的同构类数分别等于 21 / 266 / 1547（含不连通图），并在 (13,4) 上给出可测的分层规模与耗时；本脚本是标定探针，不下任何关于 T(n,k) 真值表的结论
+----- stdout -----
+PROGRESS: {"env": {"geng": null, "genreg": null, "nauty-geng": null, "geng-L3": null, "igraph": "MISSING:ModuleNotFoundError(\"No module named 'igraph'\")", "pysat": "1.9.dev7"}}
+REPRO_RESULT: {"result": "inconclusive", "bound": {"cells": []}, "strategy": "probe only", "scaling": {}, "reason": "python-igraph missing; enumerator cannot run"}
+----- stderr -----

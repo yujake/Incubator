@@ -1,0 +1,29 @@
+# midband-n11-k06-p3
+# 脚本 code/exp/mbdrv.py  sha256=f13459fc84cb7ba35a8f68e7410068749eb154a47a916796fadb0b6ed4efac64
+# exit_code=1  runtime=0.578s
+# claim: 设 G 是 11 个顶点的连通、无桥、6-正则简单图；则 G 的边可定向使每个顶点都落在某个有向三角形（长度 3 的有向圈）上 —— 即 b-proof-000001 第 1 步意义下 p(G)=3。
+----- stdout -----
+PROGRESS: {"stage": "env", "N": 11, "K": 6, "D": 4, "band": [5.5, 6, 8], "nk_even": true, "edges_per_graph": 33, "orient_space_2pow_edges": 8589934592, "elapsed_sec": 0.0}
+PROGRESS: {"stage": "gen", "level": 1, "states": 210, "iso_checks": 0, "elapsed_sec": 0.016}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-3\code\exp\mbdrv.py", line 509, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-3\code\exp\mbdrv.py", line 376, in main
+    if nx.is_isomorphic(rep, G, node_match=norm_node):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ysc20\AppData\Local\Programs\Python\Python311\Lib\site-packages\networkx\algorithms\isomorphism\isomorph.py", line 240, in is_isomorphic
+    return gm.is_isomorphic()
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ysc20\AppData\Local\Programs\Python\Python311\Lib\site-packages\networkx\algorithms\isomorphism\isomorphvf2.py", line 284, in is_isomorphic
+    x = next(self.isomorphisms_iter())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ysc20\AppData\Local\Programs\Python\Python311\Lib\site-packages\networkx\algorithms\isomorphism\isomorphvf2.py", line 294, in isomorphisms_iter
+    yield from self.match()
+  File "C:\Users\ysc20\AppData\Local\Programs\Python\Python311\Lib\site-packages\networkx\algorithms\isomorphism\isomorphvf2.py", line 313, in match
+    if self.semantic_feasibility(G1_node, G2_node):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ysc20\AppData\Local\Programs\Python\Python311\Lib\site-packages\networkx\algorithms\isomorphism\vf2userfunc.py", line 43, in _semantic_feasibility
+    nm = self.node_match(self.G1.nodes[G1_node], self.G2.nodes[G2_node])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: norm_node() takes 1 positional argument but 2 were given

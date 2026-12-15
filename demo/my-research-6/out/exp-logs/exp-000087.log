@@ -1,0 +1,10 @@
+# thin-boundary-cells-13-8-14-9
+# 脚本 code/exp/e_thin_final.py  sha256=67b425d1e141ab3b
+# exit_code=3  runtime=23.968s
+# claim: 对 (n,k)=(13,8) 与 (14,9) 两格：每个 n 顶点、连通、无桥的 k-正则简单图都存在边定向，使每个顶点落在一个长度 3 的有向圈上（本次为标定+成本试跑，两格须由完整枚举逐格解析出确定结论才算数）
+----- stdout -----
+PROGRESS: {"loaded_lib_from": "D:\\Incubator\\projects\\my-research-1\\code\\exp\\reglib5.py"}
+PROGRESS: {"selfcheck": {"n": 9, "d": 4, "got": 16, "expected": 16, "ok": true, "status": "ok", "elapsed": 2.07}}
+PROGRESS: {"selfcheck": {"n": 10, "d": 4, "got": 60, "expected": 59, "ok": false, "status": "ok", "elapsed": 21.58}}
+REPRO_RESULT: {"result": "inconclusive", "bound": {"selfcheck": [{"n": 9, "d": 4, "got": 16, "expected": 16, "ok": true, "status": "ok", "elapsed": 2.07}, {"n": 10, "d": 4, "got": 60, "expected": 59, "ok": false, "status": "ok", "elapsed": 21.58}], "cells": [[13, 8], [14, 9]]}, "strategy": "self-contained IR-canonical d-regular class enumeration + per-graph complete decision", "scaling": {"selfcheck": [{"n": 9, "d": 4, "got": 16, "expected": 16, "ok": true, "status": "ok", "elapsed": 2.07}, {"n": 10, "d": 4, "got": 60, "expected": 59, "ok": false, "status": "ok", "elapsed": 21.58}]}, "reason": "枚举器自检未通过（同构类计数与文献值不符）=> 不得据此下任何结论"}
+----- stderr -----

@@ -1,0 +1,13 @@
+# T-mid-band-n13-20-k-between-half-and-2third
+# 脚本 code/exp/e_mid_band_v3.py  sha256=9a7f786f8e470863
+# exit_code=1  runtime=0.343s
+# claim: 对 n=13..20、n/2<k<2n/3、k≤n-1、nk 偶 的每个可行 (n,k)，抽样到的每张 k-正则简单连通图都存在一个定向，使每个顶点落在长度≤3 的有向圈上
+----- stdout -----
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\e_mid_band_v3.py", line 316, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-1\code\exp\e_mid_band_v3.py", line 284, in main
+    tot[x] += stat[x]
+    ~~~^^^
+KeyError: 'sampled'

@@ -1,0 +1,12 @@
+# p3-triangle-cover-nle7
+# 脚本 code/exp/exp-000120.py  sha256=8e60638c5e5aa188c3e331246d268250321768c062c4b2e8df5919e833d7e926
+# exit_code=None  runtime=1.375s
+# claim: 设 G 是连通简单图，|V(G)| ≤ 7，且 G 的每个顶点都落在某个三角形中；则存在 G 的一个边定向，使每个顶点都落在某个有向三角形上（即 p(G)=3）。
+----- stdout -----
+PROGRESS: {"n": 3, "graph_space_all_labeled": 8, "num_edges_slots": 3, "method": "brute_force_all_graphs_then_edge_minimal_covered", "covered_graphs_total": 1, "complete": true, "candidates_tested": 1, "p3_true": 1, "p3_false": 0, "unknown": 0, "not_covered_dropped": 0, "sec": 0.0}
+PROGRESS: {"n": 4, "graph_space_all_labeled": 64, "num_edges_slots": 6, "method": "brute_force_all_graphs_then_edge_minimal_covered", "covered_graphs_total": 7, "complete": true, "candidates_tested": 6, "p3_true": 6, "p3_false": 0, "unknown": 0, "not_covered_dropped": 0, "sec": 0.0}
+PROGRESS: {"n": 5, "graph_space_all_labeled": 1024, "num_edges_slots": 10, "method": "brute_force_all_graphs_then_edge_minimal_covered", "covered_graphs_total": 141, "complete": true, "candidates_tested": 25, "p3_true": 25, "p3_false": 0, "unknown": 0, "not_covered_dropped": 0, "sec": 0.0}
+PROGRESS: {"n": 6, "graph_space_all_labeled": 32768, "num_edges_slots": 15, "method": "brute_force_all_graphs_then_edge_minimal_covered", "covered_graphs_total": 6283, "complete": true, "candidates_tested": 325, "p3_true": 325, "p3_false": 0, "unknown": 0, "not_covered_dropped": 0, "sec": 0.03}
+----- stderr -----
+
+[用户叫停] 停机开关已落盘 ⇒ 这条子进程被终止（这不是超时，也不是跑失败）

@@ -1,0 +1,4 @@
+{"at": "2026-12-16T00:42:05+08:00", "kind": "alloc", "name": "F-resign-000010", "owner": "t-000066", "seq": 1, "slot": "S01"}
+{"at": "2026-12-16T01:03:30+08:00", "kind": "alloc", "name": "B-register-000010", "owner": "t-000066", "seq": 2, "slot": "S02"}
+{"at": "2026-12-16T02:05:03+08:00", "kind": "release", "name": "F-resign-000010", "owner": "t-000066", "seq": 3, "slot": "S01"}
+{"at": "2026-12-16T02:05:04+08:00", "kind": "release", "name": "B-register-000010", "owner": "t-000066", "seq": 4, "slot": "S02"}

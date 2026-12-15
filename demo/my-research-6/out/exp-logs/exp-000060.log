@@ -1,0 +1,21 @@
+# d2-absorption-dense-regular-n13
+# 脚本 code/exp/e_d2_absorption_v3.py  sha256=3b1a29cecb9744c0
+# exit_code=1  runtime=3.312s
+# claim: 设 n ≤ 13 且 n mod 3 ∈ {1,2}，k 取遍满足 ⌈2n/3⌉ ≤ k ≤ n−1 且 nk 为偶的全部取值。则对每一格 (n,k) 中的每一个连通 n 顶点 k-正则简单图 G，同时成立：(A) 存在 G 的一个定向，使得 G 的每个顶点都落在某个有向三角形上；(B) 存在顶点集 S ⊆ V(G)，当 n ≡ 1 (mod 3) 时 |S| = 1、当 n ≡ 2 (mod 3) 时 |S| = 2，使得 G − S 含有一个完美三角形因子 T，且 T 中存在一个三角形，它含有 S 中某个顶点在 G 中的至少两个邻居。
+----- stdout -----
+PROGRESS: {"cells": [[4, 3], [5, 4], [7, 6], [8, 6], [8, 7], [10, 7], [10, 8], [10, 9], [11, 8], [11, 10], [13, 10], [13, 12]], "dropped_parity": [[7, 5], [11, 9], [13, 9], [13, 11]], "note": "cells computed from n<=13, n%3 in {1,2}, ceil(2n/3)<=k<=n-1, n*k even"}
+PROGRESS: {"mismatches": 0, "n": 4, "selfcheck": "orientation decider vs brute force"}
+PROGRESS: {"mismatches": 0, "n": 5, "selfcheck": "orientation decider vs brute force"}
+PROGRESS: {"mismatches": 0, "pairs": 675, "selfcheck": "exact cover vs subset DP"}
+SCRIPT_ERROR: {"msg": "edge 2-3 unoriented", "type": "AssertionError"}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\e_d2_absorption_v3.py", line 515, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-1\code\exp\e_d2_absorption_v3.py", line 458, in main
+    badv = verify_orientation(n, g, w)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\e_d2_absorption_v3.py", line 261, in verify_orientation
+    assert d is not None, "edge %d-%d unoriented" % (u, v)
+           ^^^^^^^^^^^^^
+AssertionError: edge 2-3 unoriented

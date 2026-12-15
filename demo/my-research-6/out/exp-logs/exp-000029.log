@@ -1,0 +1,8 @@
+# T-truth-table-tail-n11-12
+# 脚本 code/exp/exp-e-n1112.py  sha256=6b921eba64ea069b
+# exit_code=None  runtime=902.359s（超时）
+# claim: 对 n=11 与 n=12、k>n/2 且 k<=n-1 且 n*k 为偶数 的每个 (n,k)，每个 n 顶点、k-正则、连通、无桥的简单图 G 都存在一种边定向，使每个顶点都落在某个有向三角形上（即存在含 v 的三角形 {v,u,w} 其三条边按某个循环方向定向）
+----- stdout -----
+----- stderr -----
+
+[超时] 超过 timeout=900s，进程已被杀掉

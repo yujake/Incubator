@@ -1,0 +1,36 @@
+# env-probe-orient-triage
+# 脚本 code/exp/probe_env.py  sha256=409e3477074c5031
+# exit_code=0  runtime=2.922s
+# claim: 环境探测（非数学命题）：本机 python 环境是否自带 nauty geng / networkx / pysat / pycosat，用于决定后续图生成与精确判定该走哪条实现路线
+----- stdout -----
+{
+ "python": "3.11.4 (tags/v3.11.4:d2340ef, Jun  7 2023, 05:45:37) [MSC v.1934 64 bit (AMD64)]",
+ "platform": "Windows-10-10.0.26300-SP0",
+ "cwd": "D:\\Incubator\\projects\\my-research-1",
+ "which": {
+  "geng": null,
+  "nauty-geng": null,
+  "genreg": null,
+  "plantri": null,
+  "dreadnaut": null,
+  "multig": null,
+  "labelg": null,
+  "shortg": null,
+  "python3": "C:\\Users\\ysc20\\AppData\\Local\\Microsoft\\WindowsApps\\python3.EXE",
+  "python": "C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\python.EXE",
+  "pip": "C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\pip.EXE",
+  "pip3": "C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\pip3.EXE"
+ },
+ "geng_test": null,
+ "modules": {
+  "networkx": true,
+  "pysat": true,
+  "pycosat": false,
+  "igraph": false,
+  "sympy": true,
+  "numpy": true,
+  "pynauty": false
+ }
+}
+REPRO_RESULT: {"result": "inconclusive", "bound": "environment probe only (no mathematical claim)", "strategy": "inspect interpreters / external graph generators / SAT libraries", "scaling": "n/a", "geng_available": false, "geng_lines_for_2reg_on_7": null, "modules": {"networkx": true, "pysat": true, "pycosat": false, "igraph": false, "sympy": true, "numpy": true, "pynauty": false}}
+----- stderr -----

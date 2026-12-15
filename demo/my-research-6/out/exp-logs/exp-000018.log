@@ -1,0 +1,18 @@
+# T-truth-table-final
+# 脚本 code/exp/tt_final.py  sha256=2b95c7f199667471
+# exit_code=1  runtime=0.281s
+# claim: 设 G 为 n 顶点（4≤n≤12）、k-正则（1≤k≤n-1，nk 偶）、连通、无桥的简单图，则对每个可行 (n,k)（n=4..10 的全部，n=11 的 k∈{2,4,6,8,10}，n=12 的 k∈{1..6,8,9,10,11}），或不存在这样的 G，或所有这样的 G 都存在边定向使每个顶点落在长度 3 的有向圈上，或存在一个显式反例（边表、k-正则性、连通性、无桥性经核验，且对其定向空间做完整搜索证明无合格定向）。
+----- stdout -----
+PROGRESS: {"n": 4, "k": 1, "verdict": "EMPTY", "expected": "EMPTY", "secs": 0.0, "classes_total": 1, "connected_bridgeless": 0}
+PROGRESS: {"n": 4, "k": 2, "verdict": "COUNTEREXAMPLE", "expected": "COUNTEREXAMPLE", "secs": 0.0, "classes_total": 1, "connected_bridgeless": 1}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\tt_final.py", line 212, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-1\code\exp\tt_final.py", line 178, in main
+    row = judge_row(n, k, b)
+          ^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\tt_final.py", line 148, in judge_row
+    nmax = max(nmax, info.get("nodes", 0) if isinstance(info, dict) else 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'dict' and 'int'

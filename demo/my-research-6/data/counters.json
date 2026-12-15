@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "counters": {
+    "manuscript": 18,
+    "bmanuscript": 88,
+    "emanuscript": 46,
+    "enummanuscript": 73,
+    "dep": 87,
+    "experiment": 119,
+    "lit": 21,
+    "relation": 378,
+    "stmt": 402,
+    "usage": 840,
+    "cmanuscript": 5,
+    "report": 5,
+    "doc": 1,
+    "finding": 18,
+    "plan": 2,
+    "conjecture": 1
+  }
+}

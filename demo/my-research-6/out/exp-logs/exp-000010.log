@@ -1,0 +1,42 @@
+# tool-probe-gen-timing
+# 脚本 code/exp/gen_probe.py  sha256=cd04d0e69135e0d1
+# exit_code=None  runtime=1500.828s（超时）
+# claim: 工具探路（非数学命题）：自写 level-wise 去重生成器（WL 细化到稳定）在 (n,d)=(11,4) 与 (12,4) 上给出的 d-正则简单图同构类数与文献值 266、1547 一致，并记录逐层 kept 数与最大 WL 桶规模与耗时
+----- stdout -----
+PROGRESS: {"gen_level": 0, "cand": 165, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 45, "kept": 3, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 54, "kept": 8, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 137, "kept": 16, "max_bucket": 2}
+PROGRESS: {"gen_level": 4, "cand": 172, "kept": 38, "max_bucket": 4}
+PROGRESS: {"gen_level": 5, "cand": 350, "kept": 88, "max_bucket": 5}
+PROGRESS: {"gen_level": 6, "cand": 492, "kept": 216, "max_bucket": 32}
+PROGRESS: {"gen_level": 7, "cand": 686, "kept": 371, "max_bucket": 111}
+PROGRESS: {"gen_level": 8, "cand": 484, "kept": 386, "max_bucket": 186}
+PROGRESS: {"gen_level": 9, "cand": 386, "kept": 312, "max_bucket": 186}
+PROGRESS: {"gen_level": 10, "cand": 312, "kept": 277, "max_bucket": 186}
+PROGRESS: {"gen_level": 11, "cand": 277, "kept": 94, "max_bucket": 186}
+PROGRESS: {"n": 12, "d": 3, "generated": 94, "expected": 94, "match": true, "sec": 14.325, "max_bucket": 186, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 210, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 84, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 140, "kept": 17, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 385, "kept": 81, "max_bucket": 4}
+PROGRESS: {"gen_level": 4, "cand": 1210, "kept": 240, "max_bucket": 18}
+PROGRESS: {"gen_level": 5, "cand": 1482, "kept": 866, "max_bucket": 302}
+PROGRESS: {"gen_level": 6, "cand": 2433, "kept": 1622, "max_bucket": 880}
+PROGRESS: {"gen_level": 7, "cand": 1857, "kept": 1446, "max_bucket": 912}
+PROGRESS: {"gen_level": 8, "cand": 1446, "kept": 1168, "max_bucket": 912}
+PROGRESS: {"gen_level": 9, "cand": 1168, "kept": 992, "max_bucket": 912}
+PROGRESS: {"gen_level": 10, "cand": 992, "kept": 266, "max_bucket": 912}
+PROGRESS: {"n": 11, "d": 4, "generated": 266, "expected": 266, "match": true, "sec": 189.367, "max_bucket": 912, "error": null}
+PROGRESS: {"gen_level": 0, "cand": 330, "kept": 1, "max_bucket": 1}
+PROGRESS: {"gen_level": 1, "cand": 120, "kept": 4, "max_bucket": 1}
+PROGRESS: {"gen_level": 2, "cand": 192, "kept": 17, "max_bucket": 1}
+PROGRESS: {"gen_level": 3, "cand": 556, "kept": 87, "max_bucket": 3}
+PROGRESS: {"gen_level": 4, "cand": 2086, "kept": 296, "max_bucket": 13}
+PROGRESS: {"gen_level": 5, "cand": 2885, "kept": 1443, "max_bucket": 297}
+PROGRESS: {"gen_level": 6, "cand": 10171, "kept": 5683, "max_bucket": 2643}
+PROGRESS: {"gen_level": 7, "cand": 14876, "kept": 10700, "max_bucket": 7034}
+PROGRESS: {"gen_level": 8, "cand": 12537, "kept": 9153, "max_bucket": 7034}
+----- stderr -----
+
+[超时] 超过 timeout=1500s，进程已被杀掉

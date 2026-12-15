@@ -1,0 +1,2049 @@
+===== page 1 =====
+Andr´asfai–Erd˝os–S´os theorem for the generalized triangle
+Xizhi Liu∗1, Sijie Ren†2, and Jian Wang‡2
+1Mathematics Institute and DIMAP, University of Warwick, Coventry, CV4 7AL,
+UK
+2Department of Mathematics, Taiyuan University of Technology, Taiyuan, 030024,
+China
+November 1, 2024
+Abstract
+The celebrated Andr´asfai–Erd˝os–S´os Theorem from 1974 shows that every n-
+vertex triangle-free graph with minimum degree greater than 2n/5 must be bipar-
+tite. Its extensions to 3-uniform hypergraphs without the generalized triangle F5 =
+{abc, abd, cde} have been explored in several previous works such as [LMR23, HLZ24],
+demonstrating the existence of ε > 0 such that for large n, every n-vertex F5-free
+3-graph with minimum degree greater than (1/9 −ε)n2 must be 3-partite.
+We determine the optimal value for ε by showing that for n ≥5000, every n-vertex
+F5-free 3-graph with minimum degree greater than 4n2/45 must be 3-partite, thus
+establishing the first tight Andr´asfai–Erd˝os–S´os type theorem for hypergraphs. As a
+corollary, for all positive n, every n-vertex cancellative 3-graph with minimum degree
+greater than 4n2/45 must be 3-partite. This result is also optimal and considerably
+strengthens prior work, such as that by Bollob´as [Bol74] and Keevash–Mubayi [KM04].
+Keywords: Andr´asfai–Erd˝os–S´os theorem, generalized triangle, cancellative hyper-
+graph, degree-stability
+1
+Introduction
+Given an integer r ≥2, an r-uniform hypergraph (henceforth r-graph) H is a collection
+of r-subsets of some finite set V . We identify a hypergraph H with its edge set and use
+V (H) to denote its vertex set. The size of V (H) is denoted by v(H). The degree dH(v)
+of a vertex v in H is the number of edges containing v. We use δ(H), ∆(H), and d(H) to
+denote the minimum, maximum, and average degree of H, respectively.
+Given a family F of r-graphs, we say an r-graph H is F-free if it does not contain any
+member of F as a subgraph. The Tur´an number ex(n, F) of F is the maximum number
+of edges in an F-free r-graph on n vertices.
+The Tur´an density of F is defined as
+π(F) := limn→∞ex(n, F)/
+n
+r
+
+. We call F nondegenerate if π(F) > 0.
+∗Research supported by ERC Advanced Grant 101020255. Email: xizhi.liu.ac@gmail.com
+†Email: rensijie1@126.com
+‡Research supported by National Natural Science Foundation of China No. 12471316.
+Email: wangjian01@tyut.edu.cn
+1
+arXiv:2410.20832v4  [math.CO]  31 Oct 2024
+===== page 2 =====
+Determining π(F) (and ex(n, F)) is a central topic in Extremal Combinatorics. Extend-
+ing Tur´an’s foundational theorem [Tur41] on ex(n, Kℓ+1), the classical Erd˝os–Stone The-
+orem [ES46] (see also [ES66]) completely determined the value of π(F) for graph families.
+However, determining π(F) for r-graphs with r ≥3 is notoriously difficult, with only a few
+exact results known. One classical open problem in the field is Tur´an’s famous tetrahedron
+conjecture from the 1940s, which seeks to determine the Tur´an density of the complete
+3-graphs on 4 vertices K3
+4. For an overview of results up to 2011, we refer the reader to
+the excellent survey by Keevash [Kee11].
+To gain a better understanding of Tur´an problems and also provide an important tool
+for solving them, Simonovits [Sim68] initiated the study of the structure of near-extremal
+constructions by showing that every Kℓ+1-free graph whose average degree is close to
+extremal must be structurally close to being r-partite. Later, in a seminal work [AES74],
+Andr´asfai–Erd˝os–S´os showed that for ℓ≥2, every Kℓ+1-free graph G on n vertices with
+minimum degree greater than 3ℓ−4
+3ℓ−1n must be ℓ-partite. Moreover, the bound 3ℓ−4
+3ℓ−1n is
+tight. It worth noting that the Andr´asfai–Erd˝os–S´os Theorem implies both the Tur´an
+Theorem and Simonovits’ stability theorem (see remarks in [LMR23, Section 1.1]).
+Extensions of the Andr´asfai–Erd˝os–S´os Theorem to hypergraphs appear to be more chal-
+lenging, as hypergraph extremal constructions can exhibit much richer structures (see
+e.g. [Pik14, LP22, BCL22]). The first result of this type for hypergraphs appears to be the
+work F¨uredi–Simonovits [FS05] (see also [KS05]), who extended the celebrated result of De
+Caen–F¨uredi [DCF00] by proving that for large n, if an n-vertex 3-graph does not contain
+the Fano plane and has minimum degree greater than (3/8 −ε)n2 for some small constant
+ε > 0, then it must be bipartite. Similar results for other hypergraphs were obtained later
+in works such as [FPS06]. Very recently, general criteria for a hypergraph family F to
+exhibit Andr´asfai–Erd˝os–S´os-type stability were established in [LMR23, HLZ24, CL24].
+However, as far as we are aware, no tight Andr´asfai–Erd˝os–S´os-type results had been
+obtained for hypergraphs prior to our work.
+We consider the extension of the Andr´asfai–Erd˝os–S´os Theorem to hypergraph triangles.
+In the 1960s, as a way of extending Tur´an’s theorem on triangles (also known as the
+Mantel Theorem [Man07]) to hypergraphs, Katona proposed the problem of determining
+the maximum number of edges in an n-vertex 3-graph that avoids three edges A, B, C such
+that the symmetric difference of A and B is contained in C (also known as cancellative
+3-graphs). Note that this is equivalent to determining the value of ex(n, {K3−
+4 , F5}), where
+K3−
+4
+is the 4-vertex 3-graph with edge set {abc, abd, acd} and F5 is the 5-vertex 3-graph
+with edge set {abc, abd, cde}. Bollob´as [Bol74] solved this problem by proving that the
+extremal construction for ex(n, {K3−
+4 , F5}) is balanced complete 3-partite 3-graph on n
+vertices T3(n, 3). Later, Frankl–F¨uredi [FF83] strengthened Bollob´as’s theorem by showing
+that for n ≥3000, ex(n, F5) = |T3(n, 3)|, thereby establishing the first tight bound for the
+Tur´an number of a single hypergraph. Their result was further refined in subsequent works
+such as [KM04, Gol].
+In [KM04], Keevash–Mubayi proved that for large n, every n-vertex F5-free 3-graphs
+with average degree at least (1/9 −o(1))n2 is structurally close to being 3-partite, thus
+establishing the first Simonovits-type stability theorem for hypergraphs. Their result was
+later improved in [Liu21]. The Andr´asfai–Erd˝os–S´os-type theorem for F5 was establish
+recently in [LMR23, HLZ24]: There exists a constant ε > 0 such that for large n, every
+n-vertex F5-free 3-graphs with minimum degree greater than (1/9 −ε)n2 is 3-partite.
+Unfortunately, the general method used in [LMR23, HLZ24] is unlikely to yield an optimal
+value for ε, and hence, no explicit value for ε was provided in these works.
+2
+===== page 3 =====
+Using a very different approach, we determine the optimal value for ε in the following the-
+orem, and thus establishing the first tight Andr´asfai–Erd˝os–S´os theorem for hypergraphs.
+Theorem 1.1. For n ≥5000, every n-vertex F5-free 3-graph with δ(H) > 4n2
+45 is 3-partite.
+Using a standard blowup argument, the constraint n ≥5000 can be eliminated for
+{K3−
+4 , F5}-free 3-graphs.
+Theorem 1.2. Every n-vertex {K3−
+4 , F5}-free 3-graph with δ(H) > 4n2
+45 is 3-partite.
+Remark. The bound 4n2
+45 is tight in both Theorems 1.1 and 1.2, as shown by the following
+construction.
+Figure 1: The 3-uniform 5-wheel W 3
+5 .
+Let the 3-uniform 5-wheel W 3
+5 be the 3-graph on 6 vertices with edge set
+{uv1v2, uv2v3, uv3v4, uv4v5, uv5v1}.
+Given a tuple (x, y1, . . . , y5) of integers, the blowup W 3
+5 [x, y1, . . . , y5] of W 3
+5 is obtained by
+replacing u with a set of size x, replacing vi with a set of size yi for i ∈[5], and replacing
+each edge with the corresponding complete 3-partite 3-graph. It is easy to see that every
+blowup of W 3
+5 is {K3−
+4 , F5}-free and
+δ(W 3
+5 [x, y1, . . . , y5]) = min
+
+
+
+X
+i∈[5]
+yiyi+1, x(y1 + y3), . . . , x(y5 + y2)
+
+
+,
+where the indices are taken modulo 5.
+Let n be an integer satisfying n ≡0 (mod 15), (x, y1, . . . , y5) :=
+ n
+3 , 2n
+15 , . . . , 2n
+15
+
+, and
+G := W 3
+5 [x, y1, . . . , y5]. Simple calculations show that G has exactly n vertices and δ(G) =
+4n2/45. Since G is not 3-partite, the bound δ(H) > 4n2
+45 in both Theorems 1.1 and 1.2
+cannot be improved in general.
+The rest of the paper is organized as follows:
+In the next section, we present some
+definitions and preliminary results. In Section 3, we present the proofs for Theorems 1.1
+and 1.2. The proofs for two key propositions for the proof of Theorem 1.1 are presented
+in Sections 4 and 6, respectively. Section 7 includes some remarks and open problems.
+3
+===== page 4 =====
+2
+Preliminaries
+2.1
+Graphs
+Given a graph G and a vertex set S ⊆V (G), we use G[S] to denote the induced subgraph
+of G on S. For a vertex v ∈V (G), the neighborhood of v in G is defined as
+NG(v) := {u ∈V (G): {u, v} ∈G} .
+For convenience, we set NG(v, S) := NG(v)∩S. We say that S is independent if G[S] has
+no edges. The independence number α(G) is the maximum size of an independent set
+in G. Given two disjoint sets S1, S2 ⊆V (G), the induced bipartite subgraph G[S1, S2]
+consists of all edges in G that have nonempty intersection with both S1 and S2.
+We say a graph G is a blowup of another graph H if G can be obtained from H by
+replacing each vertex with a set of vertices and each edge with the corresponding complete
+bipartite graph. We say a map ψ: V (G) →V (H) is a homomorphism from G to H if
+ψ(e) ∈H for all e ∈G. If such a homomorphism exists, we say G is H-colorable. Note
+that G is H-colorable iff G is a subgraph of some blowup of H.
+The join G
+1
+H of two vertex-disjoint graphs G and H is the graph on V (G) ∪V (H) with
+edge set
+G ∪H ∪{{u, v}: u ∈V (G) and v ∈V (H)} .
+We say a graph G is maximal F-free if it is F-free but adding any new edge into G
+would create a copy of F.
+Theorem 2.1 ([Lyl14]). Suppose that G is a maximal K4-free graph on n vertices with
+δ(G) > 4n/7. Then either α(G) > 4δ(G) −2n or G is the join of an independent set and
+a maximal triangle-free graph.
+Figure 2: The graphs Γ1, Γ2, Γ3, Γ4, Γ5.
+For every integer d ≥1, let Γd denote the graph on [3d−1] with the edge set (see Figure 2)
+{{i, i + 1}, {i, i + 4}, . . . , {i, i + 3⌈d/2⌉−2} (mod 3d −1): i ∈[3d −1]} .
+It is easy to verify that Γd is d-regular and Γi ⊆Γd for every i ≤d.
+Theorem 2.2 ([Jin93]). Let d ∈[1, 9] be an integer. Suppose that G is a triangle-free
+graph on n vertices with δ(G) > d+1
+3d+2n. Then G is Γd-colorable.
+Theorem 2.3 ([Moo68]). Let t ≥1 and n ≥49t+21
+2
+be integers. Suppose that G is an
+n-vertex graph without t + 1 pairwise vertex-disjoint copies of K4. Then
+|G| ≤
+t
+2
+
++ t(n −t) + (n −t)2
+3
+≤n2
+3 + tn
+3 .
+4
+===== page 5 =====
+Given two graphs F and G, we use N(F, G) to denote the number of copies of F in G.
+Theorem 2.4 ([MM62]). Let γ ∈[1/3, 1/2) be a real number.
+Suppose that G is an
+n-vertex graph with at least γn2 edges. Then
+N(K4, G) ≥γ(4γ −1)(3γ −1)
+6
+n4.
+2.2
+Hypergraphs
+Given a 3-graph H, the shadow ∂H of H is defined as
+∂H :=
+
+e ∈
+V (H)
+2
+
+: there exists E ∈H with e ⊆E
+
+.
+For every v ∈V (H), the link of v in H is
+LH(v) :=
+
+e ∈
+V (H)
+2
+
+: e ∪{v} ∈H
+
+.
+For convenience, given a vertex set W ⊆V (H), we let LH(v, W) := LH(v) ∩
+W
+2
+
+.
+For a pair of vertices {u, v} ⊆V (H), the neighborhood of {u, v} in H is
+NH(uv) := {w ∈V (H): {u, v, w} ∈H} .
+A vertex set I ⊆V (H) is independent in H if every edge in H contains at most one
+vertex in I. The independence number α(H) is the maximum size of an independent
+set in H. Note that under this definition, a set I ⊆V (H) is independent in H iff it is
+independent in ∂H. Thus, α(H) = α(∂H).
+Fact 2.5. Suppose that H is a {K3−
+4 , F5}-free 3-graph and {u, v} ∈∂H. Then
+(i) LH(v) is triangle-free for every v ∈V (H),
+(ii) NH(uv) is independent in H for every {u, v} ∈∂H, and
+(iii) LH(u) ∩LH(v) = ∅for every {u, v} ∈∂H.
+Fact 2.6. Suppose that H is an F5-free 3-graph and {v1, v2, v3} ∈H is an edge. Then for
+every vertex set W ⊆V (H) \ {v1, v2, v3},
+(i) LH(v1, W), LH(v2, W), and LH(v3, W) are pairwise edge-disjoint, and
+(ii) if there exist three edges {e1, e2, e3} ⊆LH(v1, W)∪LH(v2, W)∪LH(v3, W) that form
+a triangle, then either {e1, e2, e3} ⊆LH(vi, W) for some i ∈[3], or |{e1, e2, e3} ∩
+LH(vi, W)| = 1 for every i ∈[3].
+3
+Proofs of Theorems 1.1 and 1.2
+In this section, we present the proofs of Theorems 1.1 and 1.2, assuming the validity of
+the following two key propositions, whose proofs are postponed to Sections 4 and 6.
+The first proposition, which is an extension of the feasible region theorems for F5-free
+3-graphs in [LM21], shows that for large n, forbidding F5 in a 3-graph with high minimum
+degree is equivalent to forbid K4 in its shadow.
+5
+===== page 6 =====
+Proposition 3.1. Let ε ∈(0, 1/180] be a real number and n ≥1/(7ε2) > 4628 be an
+integer. Suppose that H is an n-vertex F5-free 3-graph with δ(H) > (1/12 + ε)n2. Then
+∂H is K4-free.
+Remark. The bound δ(H) > (1/12 + ε)n2 in Proposition 3.1 is asymptotically tight, as
+shown by the construction presented in Section 7.
+The second proposition establishes a weak version of Theorem 1.1, which, instead of for-
+bidding F5 in the 3-graph H, forbids K4 in its shadow. Note that since K4 ⊆∂F5, every
+3-graph without a copy of K4 in its shadow must be F5-free.
+Proposition 3.2. Suppose that H is an n-vertex 3-graph with δ(H) > 4n2/45 and ∂H is
+K4-free. Then H is 3-partite.
+Remark. The bound δ(H) > 4n2/45 in Proposition 3.2 is also optimal, as shown by the
+same construction presented in in Section 1.
+Theorem 1.1 follows immediately from Propositions 3.1 and 3.2.
+Proof of Theorem 1.1. Let ε := 1/180. Let n ≥5000 > 1/(7ε2). Let H be an n-vertex
+F5-free 3-graph with δ(H) > 4n2/45 = (1/12 + ε)n2. Applying Proposition 3.1 to H, we
+see that ∂H is K4-free. Therefore, it follows from Proposition 3.2 that H is 3-partite.
+Theorem 1.2 follows from Theorem 1.1 via a standard blowup argument.
+Proof of Theorem 1.2. Suppose to the contrary that Theorem 1.2 fails for some positive
+integer n. That is, there exists an n-vertex {K3−
+4 , F5}-free 3-graph with δ(H) > 4n2
+45 that is
+not 3-partite. Let m be a sufficiently large integer such that N := mn ≥5000. Let H[m]
+denote the 3-graph obtained from H by replacing each vertex with a set of m vertices
+and replacing each edge with the corresponding complete 3-partite 3-graph. Note that
+v(H) = N ≥5000 and
+δ(H[m]) = δ(H) · m2 > 4n2
+45 · m2 = 4N2
+45 .
+Additionally, it is easy to see that H[m] is still {K3−
+4 , F5}-free (see e.g. [LMR23, p.51]),
+and in particular, F5-free, but not 3-partite.
+However, this contradicts Theorem 1.1.
+Therefore, Theorem 1.2 holds for every positive integer n.
+4
+Proof of Proposition 3.1
+In this section, we prove Proposition 3.1.
+Proof of Proposition 3.1. Fix a real number ε ∈(0, 1/180]. Let n ≥1/(7ε2) > 4628 be an
+integer. Let H be an n-vertex F5-free 3-graph with δ(H) > (1/12 + ε)n2. Let V := V (H)
+and G := ∂H. For every set S ⊆V that induces a clique in G, we associate two vertex
+sets BS, WS ⊆V and a subgraph GS ⊆G[WS] with it as follows: First, for each pair
+{u, v} ⊆S, fix an edge Euv ∈H containing {u, v}. Then let
+BS :=
+[
+{u,v}⊆S
+Euv,
+WS := V \ BS,
+and
+GS :=
+[
+v∈S
+LH(v, WS).
+6
+===== page 7 =====
+Observe that if S ⊆V induces a clique in G, then it follows from Fact 2.6 (i) that
+LH(u, WS) ∩LH(v, WS) = ∅for all distinct vertices u, v ∈S. Therefore, the graph GS
+satisfies
+|GS| =
+X
+v∈S
+|LH(v, WS)| ≥|S| (δ(H) −|BS|n) ≥|S|
+ 1
+12 + ε
+
+n2 −
+|S| + 1
+2
+
+n
+
+.
+(1)
+Claim 4.1. The graph G is K7-free.
+Proof of Claim 4.1. Suppose to the contrary that there exists a 7-set S = {v1, . . . , v7} ⊆V
+that induces a copy of K7 in G. Then it follows from (1) that
+|GS| ≥7 ·
+ 1
+12 + ε
+
+n2 −28n
+
+≥7n2
+12 −196n = n2
+2 + n2
+12 −196n >
+|WS|
+2
+
+,
+a contradiction. Here, we used the assumption that n > 4628. Therefore, G is K7-free.
+Let k ≤6 denote the number of vertices in the largest clique in G. Assume that the set
+T = {u1, . . . , uk} ⊆V induces a copy of Kk in G.
+Claim 4.2. We have k ≤4. In other words, G is K5-free.
+Proof of Claim 4.2. Since G is Kk+1-free, it follows from Tur´an Theorem [Tur41] that
+|GT | ≤|G| ≤k −1
+2k n2.
+(2)
+On the other hand, it follows from (1) that
+|GT | ≥k
+ 1
+12 + ε
+
+n2 −
+k + 1
+2
+
+n
+
+= k
+12n2 + kεn2 −k
+k + 1
+2
+
+n.
+(3)
+Suppose that k ∈{5, 6}. Then simple calculations show that for n > 4628, we have
+k2 −6k + 6
+12k
+n2 −k
+k + 1
+2
+
+n > 0.
+Therefore, it follows from (3) that
+|GT | ≥k
+12n2 + kεn2 −k
+k + 1
+2
+
+n
+= k −1
+2k n2 + k2 −6k + 6
+12k
+n2 + kεn2 −k
+k + 1
+2
+
+n > k −1
+2k n2,
+contradicting (2).
+By Claim 4.2, we may assume that k = 4. In this case, since n ≥1/(7ε2), (3) implies that
+|GT | ≥n2
+3 + 4εn2 −40n ≥n2
+3 + 2εn2.
+(4)
+It follows from Theorem 2.4 that the number of K4 in G satisfies
+N(K4, GT ) ≥1
+6 ·
+1
+3 + 2ε
+ 
+4
+1
+3 + 2ε
+
+−1
+ 
+3
+1
+3 + 2ε
+
+−1
+
+n4 > εn4
+9 .
+(5)
+7
+===== page 8 =====
+Let t := ⌈1
+2ε⌉. Since n ≥1/(7ε2), it follows from (4) that
+|G| ≥|GT | ≥n2
+3 + 2εn2 ≥n2
+3 + tn
+3 .
+By Theorem 2.3, there exist t pairwise vertex-disjoint copies of K4 in G.
+Let S1, . . . , St ⊆V be t pairwise disjoint 4-sets, with each Si inducing a copy of K4 in G.
+Recall from (5) that each GSi contains at least εn4
+9 copies of K4. Since t· εn4
+9 ≥1
+2ε· εn4
+9 >
+n
+4
+
+,
+by the Pigeonhole Principle, there exist distinct Si and Sj such that GSi ∩GSj contains a
+copy of K4. By symmetry, we may assume that (i, j) = (1, 2).
+Let U ⊆V be a 4-set that induces a copy of K4 in GS1 ∩GS2.
+It follows from the
+definition that S1, S2, U are pairwise disjoint. Since |G[U]| = |K4| = 6, by the Pigeonhole
+Principle, there exists a vertex v ∈S1 such that |LH(v) ∩G[U]| ≥2. Fix two distinct
+edges {u1, u2}, {w1, w2} ∈LH(v) ∩G[U].
+Suppose that {u1, u2} ∩{w1, w2}̸ = ∅.
+By
+symmetry, we may assume that u1 = w1. Let ˆv ∈S2 be a vertex such that {u2, w2} ∈
+LH(ˆv) ∩GS2. Observe that edges {v, u1, u2}, {v, u1, w2}, {u2, w2, ˆv} form a copy of F5 in
+H, a contradiction. Therefore, {u1, u2} ∩{w1, w2} = ∅. However, this implies that the set
+U ∪{v} induces a copy of K5 in G, contradicting Claim 4.2. This means that k ≤3, thus
+completing the proof of Proposition 3.1.
+5
+Preparations for the proof of Proposition 3.2
+In this section, we establish the following three key lemmas that are crucial for the proof
+of Proposition 3.2.
+The following lemma shows that, to prove Proposition 3.2, it suffices to find a large in-
+duced 3-partite subgraph. This lemma is motivated by the concept of vertex-extendability
+introduced in [LMR23], which has since found further applications in several Andr´asfai–
+Erd˝os–S´os-type problems (see e.g. [HLZ24, CL24, CIL+24]).
+Lemma 5.1. Let α, β, δ, γ > 0 be real numbers satisfying
+
+
+
+
+
+
+
+β
+>
+1
+2,
+δ
+>
+max
+n
+β(1−β)
+3
++ γα,
+(1−γ)2
+12
++ γα,
+1
+12
+o
+,
+and
+δ
+>
+1
+2 · max
+n
+(2−2β)2
+4
++ (2β −1)γ,
+β2
+4 + (1 −β)γ
+o
+.
+(6)
+Let H be an n-vertex {K3−
+4 , F5}-free 3-graph. Suppose that H satisfies α(H) ≤αn, δ(H) >
+δn2, and contains three pairwise disjoint independent sets U1, U2, U3 ⊆V (H) satisfying
+(i) |Ui| + |Uj| > βn for every {i, j} ∈
+[3]
+2
+
+, and
+(ii) |U1| + |U2| + |U3| > (1 −γ)n.
+Then H is 3-partite.
+In the next two lemmas, we establish the infeasibility of certain satisfiability problems.
+For every integer d ≥1, let ∆d denote the interior of the standard d-dimensional
+simplex, i.e.
+∆d :=
+n
+(x1, . . . , xd+1) ∈Rd+1 : x1 + · · · + xd+1 = 1 and xi > 0 for i ∈[d + 1]
+o
+.
+8
+===== page 9 =====
+Lemma 5.2. There is no point (x, y1, . . . , y5) ∈∆5 satisfying the following constraints:
+X
+i∈[5]
+yiyi+1 > 4
+45,
+and
+x(yi−1 + yi+1) > 4
+45
+for
+i ∈[5].
+Recall that the graph Γd was defined in Section 2.
+Lemma 5.3. Let d ∈[2, 12] be an integer. There is no point (y1, . . . , y3d−1) ∈R3d−1 with
+mini∈[3d−1] yi > 0 that satisfies the following constraints:
+X
+ij∈Γd
+yiyj > 4
+45,
+X
+j∈NΓd(i)
+yj > 6
+17
+X
+i∈[3d−1]
+yi
+for
+i ∈[3d −1],
+and
+X
+i∈[3d−1]
+yi < 3 −16
+3
+√
+5.
+5.1
+Proof of Lemma 5.1
+We will use the following simple lemma in the proof of Lemma 5.1. Recall that LH(v, S)
+was defined in Section 2.
+Lemma 5.4. Suppose that H is a {K3−
+4 , F5}-free 3-graph and S ⊆V (H) is a vertex set.
+Then for every v ∈V (H),
+|LH(v, S)| ≥|LH(v)| −α(H) · |V (H) \ S|.
+Proof of Lemma 5.4. Let V := V (H), T := V \ S, and G := LH(v). By Fact 2.5 (ii), for
+every u ∈V \ {v}, the set NG(u) = NH(uv) is independent (or empty) in H and thus has
+size at most α(H). Therefore,
+|LH(v, S)| = |G[S]| ≥|G| −
+X
+u∈T
+dG(u) ≥|LH(v)| −|T| · α(H),
+proving Lemma 5.4.
+Let us now present the proof of Lemma 5.1.
+Proof of Lemma 5.1. Let α, β, δ, γ > 0 be real numbers satisfying (6). Let H and U1, U2, U3
+be as assumed in the lemma. Let G := ∂H, V := V (H), U := U1 ∪U2 ∪U3, and T := V \U.
+From Assumption (ii), we have |T| < γn, and from Assumption (i), we have
+(2β −1)n < |Ui| < (1 −β)n
+for every
+i ∈[3].
+(7)
+Let ξ < γ be the real number such that |T| = ξn.
+Since α, β, δ, γ are fixed, we may assume that U1, U2, U3 are all maximal subject to the
+assumptions in the lemma. We are done if T = ∅, so we may assume that there exists a
+vertex v ∈T. For each {i, j} ∈
+[3]
+2
+
+and k ∈[3], let
+Li,j := {e ∈LH(v): |e ∩Ui| = |e ∩Uj| = 1}
+and
+Nk := NG(v) ∩Uk.
+9
+===== page 10 =====
+Since U1, U2, U3 are all independent, the induced subgraph G[U1 ∪U2 ∪U3] is 3-partite,
+and in particular, LH(v, U) = L1,2 ∪L1,3 ∪L2,3.
+Claim 5.5. At most one member of {L1,2, L1,3, L2,3} is nonempty.
+Proof of Claim 5.5. Suppose to the contrary that at least two members of {L1,2, L1,3, L2,3}
+are nonempty. By symmetry, we may assume that L1,2̸ = ∅and L2,3̸ = ∅.
+Recall from Lemma 5.4 that for every u ∈U,
+LH(u, U) ≥LH(u) −|T| · α(H) ≥δ(H) −ξn · αn ≥(δ −αξ)n2.
+(8)
+Case 1: L1,3 = ∅.
+Fix an edge u1u2 ∈L1,2 and an edge ˆu2u3 ∈L2,3. Assume that (u1, u2, ˆu2, u3) ∈U1 ×U2 ×
+U2×U3 (it is possible that u2 = ˆu2). Since vu1, vu3 ∈∂H, it follows from Fact 2.5 (iii) that
+LH(u1) ∩LH(v) = LH(u3) ∩LH(v) = ∅. Additionally, since U1, U2, U3 are independent,
+LH(u1, U) ∩LH(u3, U) = ∅as well. So, by (8), we obtain
+|LH(u1, U) ∪LH(u3, U) ∪LH(v, U)| > 3(δ −αξ)n2 ≥3(δ −αγ)n2.
+Since L1,3 = ∅, we have |LH(u1, U)∪LH(u3, U)∪LH(v, U)| ≤|U1||U2|+|U2||U3|. Therefore,
+it follows from the assumption |U2| < (1 −β)n < n/2 and the inequality above that
+3(δ −αγ)n2 < |U1||U2| + |U2||U3|
+≤|U2| (n −|U2|) < (1 −β)n · (n −(1 −β)n) = β(1 −β)n2.
+This means that δ < β(1−β)
+3
++ αγ, contradicting (6).
+Case 2: L1,3̸ = ∅.
+Fix edges u1u2 ∈L1,2, ˆu2u3 ∈L2,3, and ˆu1ˆu3 ∈L1,3. Assume that {ui, ˆui} ∈Ui for i ∈[3].
+Similar to Case 1, the graphs LH(v, U), LH(u1, U), LH(u2, U), LH(u3, U) are pairwise
+edge-disjoint. It follows from (8) that
+|U1||U2| + |U2||U3| + |U3||U1| ≥|LH(v, U) ∪LH(u1, U) ∪· · · ∪LH(u3, U)| ≥4(δ −αξ)n2.
+Combining this with the inequality
+|U1||U2| + |U2||U3| + |U3||U1| ≤(n −|T|)2
+3
+= (1 −ξ)2n2
+3
+,
+we obtain
+(1 −ξ)2
+3
+−4(δ −αξ) ≥0.
+We claim that this is impossible. Indeed, let f(x) := (1−x)2
+3
+−4(δ −αx). Since f(x) is a
+quadratic function with a positive coefficient for x2, we have
+max
+x∈[0,γ] f(x) = max {f(0), f(γ)} = max
+1
+3 −4δ, (1 −γ)2
+3
+−4(δ −αγ)
+
+.
+It follows from (6) that 1
+3−4δ < 1
+3−4· 1
+12 = 0 and (1−γ)2
+3
+−4(δ−αγ) = 4
+
+(1−γ)2
+12
++ αγ −δ
+
+<
+0. Therefore, (1−ξ)2
+3
+−4(δ −αξ) = f(ξ) ≤maxx∈[0,γ] f(x) < 0, as desired. This completes
+the proof of Claim 5.5.
+10
+===== page 11 =====
+By Claim 5.5 and symmetry, we may assume that L1,2 = L1,3 = ∅. Next, we show that
+N1 = ∅.
+Claim 5.6. We have N1 = ∅.
+Proof of Claim 5.6. Suppose to the contrary that there exists a vertex u ∈N1. Let w ∈
+V (H) be a vertex such that {u, v, w} is an edge in H. It follows from the assumption
+L1,2 = L1,3 = ∅that w ∈T.
+Let L := LH(u) ∪LH(v). It follows from Fact 2.5 (iii) that LH(u) ∩LH(v) = ∅, and hence,
+|L| = |LH(u)| + |LH(v)| ≥2δ.
+(9)
+On the other hand, it follows from Fact 2.5 (i) and Fact 2.6 (ii) that L is triangle-free.
+Hence, by Mantel’s theorem, the induced subgraph of L on T ∪U2 ∪U3 satisfies
+|L[T ∪U2 ∪U3]| ≤|T ∪U2 ∪U3|2
+4
+= (n −|U1|)2
+4
+.
+Additionally, since L1,2 ∪L1,3 = ∅and u ∈U1, there are no edges in L crossing U1 and
+U2 ∪U3. Therefore,
+|L| ≤|L[T ∪U2 ∪U3]| + |U1||T| < (n −|U1|)2
+4
++ |U1| · γn.
+Since the right-hand side of the inequality above is quadratic in |U1| with a positive
+coefficient for |U1|2, it follows from (7) that
+|L| ≤max
+(2 −2β)2n2
+4
++ (2β −1)γn2, β2n2
+4
++ (1 −β)γn2
+
+.
+This, together with (9), contradicts (6).
+It follows from Claim 5.6 that the new sets U1∪{v} is independent in H. Clearly, the three
+sets U1 ∪{v}, U2, U3 also satisfy assumptions of Lemma 5.1, contradicting the maximality
+of U1. This completes the proof of Lemma 5.1.
+5.2
+Proof of Lemma 5.2
+Given a graph G, let G denote its complement. Recall that the adjacency matrix AG
+of G is the v(G) × v(G) symmetry matrix with
+AG(i, j) =
+(
+1,
+if
+ij ∈G,
+0,
+otherwise.
+For every integer m, let Wm and Jm denote the m × m circulant matrix and the all-ones
+matrix, where
+Wm :=
+
+
+
+
+
+
+
+
+
+
+
+
+
+1
+1
+0
+0
+· · ·
+0
+0
+1
+1
+1
+1
+0
+· · ·
+0
+0
+0
+0
+1
+1
+1
+· · ·
+0
+0
+0
+0
+0
+1
+1
+· · ·
+0
+0
+0
+...
+...
+...
+...
+...
+...
+...
+...
+0
+0
+0
+0
+· · ·
+1
+1
+0
+0
+0
+0
+0
+· · ·
+1
+1
+1
+1
+0
+0
+0
+· · ·
+0
+1
+1
+
+
+
+
+
+
+
+
+
+
+
+
+
+and
+Jm :=
+
+
+
+
+
+
+
+
+
+
+
+
+
+1
+1
+1
+1
+· · ·
+1
+1
+1
+1
+1
+1
+1
+· · ·
+1
+1
+1
+1
+1
+1
+1
+· · ·
+1
+1
+1
+1
+1
+1
+1
+· · ·
+1
+1
+1
+...
+...
+...
+...
+...
+...
+...
+...
+1
+1
+1
+1
+· · ·
+1
+1
+1
+1
+1
+1
+1
+· · ·
+1
+1
+1
+1
+1
+1
+1
+· · ·
+1
+1
+1
+
+
+
+
+
+
+
+
+
+
+
+
+
+.
+11
+===== page 12 =====
+We need the following lemma, which determines the inverse of the adjacency matrix of
+the graph Γd (recall its definition from Section 2).
+Lemma 5.7. Let d ≥1 be an integer and let Ad denote the adjacency matrix of the graph
+Γd. It holds that
+A−1
+d
+= W3d−1 −1
+dJ3d−1.
+Proof of Lemma 5.7. Fix d ≥1. For convenience, let W := W3d−1 and J := J3d−1. Since
+the graph Γd is d-regular, we have AdJ = dJ. It follows that
+Ad
+
+W −1
+dJ
+
+= AdW −1
+dAdJ = AdW −J.
+Let M := AdW. Observe that the (i, j)-entry of M satisfies
+M(i, j) =
+X
+k∈NΓd(i)
+W(k, j) = |NΓd(i) ∩{j −1, j, j + 1}|,
+(10)
+where i and j are taken modulo 3d −1.
+It follows from the definition of Γd that
+NΓd(i) =
+
+i −3
+d
+2
+
++ 2, . . . , i −7, i −4, i −1, i + 1, i + 4, i + 7, . . . , i + 3
+d
+2
+
+−2
+
+.
+So, by (10), we obtain
+M(i, j) =
+(
+2,
+if
+i = j,
+1,
+if
+i̸ = j.
+It follows that M −J = I, meaning that Ad
+W −1
+dJ
+
+= I, which completes the proof of
+Lemma 5.7.
+Lemma 5.8. Let m ≥d ≥1 be integers. Let F be a d-regular graph on m vertices.
+Suppose that z = (z1, z2, . . . , zm) ∈Rm is a vector satisfying z1 + z2 + · · · + zm = z and
+mini∈[m] zi ≥z0 for some constants z ≥z0 ≥0. Then
+1
+2zT AF z ≥dzz0 −1
+2dmz2
+0.
+Proof of Lemma 5.8. Let z0, z1, . . . , zm, z ≥0 be real numbers as assumed in the lemma.
+For each i ∈[m], let yi := P
+j∈NF (i) zj. Since F is d-regular and mini∈[m] zi ≥z0, we have
+yi ≥dz0
+and
+X
+i∈[m]
+yi =
+X
+i∈[m]
+X
+j∈NF (i)
+zj =
+X
+j∈[m]
+dzj = dz.
+It follows that
+zT AF z =
+X
+{i,j}∈([m]
+2 )
+(AF (i, j) · zi · zj + AF (j, i) · zj · zi)
+= 2
+X
+{i,j}∈F
+zizj =
+X
+i∈[m]
+
+zi ·
+X
+j∈NF (i)
+zj
+
+
+=
+X
+i∈[m]
+ziyi =
+X
+i∈[m]
+(zi −z0)yi +
+X
+i∈[m]
+z0yi
+≥
+X
+i∈[m]
+(zi −z0)dz0 +
+X
+i∈[m]
+z0yi = z · dz0 −m · z0dz0 + z0 · dz = 2dzz0 −dmz2
+0,
+12
+===== page 13 =====
+as desired.
+We are now ready to present the proof of Lemma 5.2.
+Proof of Lemma 5.2. In this proof, all indices are taken modulo 5. Suppose to the contrary
+that there exists (x, y1, . . . , y5) ∈∆5 such that
+X
+i∈[5]
+yiyi+1 > 4
+45,
+and
+(11)
+x(yi−1 + yi+1) > 4
+45
+for
+i ∈[5].
+(12)
+Since x + P
+i∈[5] yi = 1, it follows from (12) that
+x(1 −x) = x
+X
+i∈[5]
+yi = 1
+2
+X
+i∈[5]
+x(yi−1 + yi+1) > 1
+2 · 5 · 4
+45 = 2
+9.
+(13)
+Solving this inequality, we obtain
+1/3 < x < 2/3.
+(14)
+Let zi := yi−1 + yi+1 for i ∈[5]. Let
+y =
+
+
+
+
+
+
+y1
+y2
+y3
+y4
+y5
+
+
+
+
+
+
+,
+z =
+
+
+
+
+
+
+z1
+z2
+z3
+z4
+z5
+
+
+
+
+
+
+,
+and
+B =
+
+
+
+
+
+
+1
+1/2
+1
+1
+1/2
+1/2
+1
+1/2
+1
+1
+1
+1/2
+1
+1/2
+1
+1
+1
+1/2
+1
+1/2
+1/2
+1
+1
+1/2
+1
+
+
+
+
+
+
+.
+Let A2 denote the adjacency matrix of Γ2, noting from the definition that z = A2y and
+thus, y = A−1
+2 z. Let Q denote the graph on [5] with edge set {13, 24, 35, 41, 52}. Some
+straightforward calculations show that
+A−1
+2
+T BA−1
+2
+= 1
+2AQ. Combining these with (11),
+we obtain
+4
+45 <
+X
+i∈[5]
+yiyi+1 =
+
+X
+i∈[5]
+yi
+
+
+2
+−yT By = (1 −x)2 −zT A−1
+2
+T BA−1
+2 z
+= (1 −x)2 −1
+2zT AQz
+= (1 −x)2 −
+X
+i∈[5]
+zizi+1.
+(15)
+Recall from (12) that for each i ∈[5], xzi >
+4
+45 and thus, zi >
+4
+45x. Applying Lemma 5.8
+to Q with m := 5, d := 2, z := P
+i∈[5] zi = 2 P
+i∈[5] yi = 2(1 −x), and z0 :=
+4
+45x, we obtain
+X
+i∈[5]
+zizi+2 = 1
+2zT AQz
+≥2 · 2(1 −x) ·
+4
+45x −1
+2 · 2 · 5 ·
+ 4
+45x
+2
+= 16(−9x2 + 9x −1)
+405x2
+.
+Combining this with (15), we obtain
+(1 −x)2 −16(−9x2 + 9x −1)
+405x2
+> 4
+45,
+13
+===== page 14 =====
+which is equivalent to
+(1 −3x)(135x3 −225x2 + 96x −16) < 0.
+Straightforward calculations show that 135x3 −225x2 + 96x −16 < 0 for x ∈[0, 1]. So
+the inequality above implies that 1 −3x > 0, which contradicts (14). This completes the
+proof of Lemma 5.2.
+5.3
+Proof of Lemma 5.3
+We will use the following lemma in the proof of Lemma 5.3.
+Lemma 5.9. Let d ≥2 be an integer and Ad denote the adjacency matrix of Γd. Then
+A−1
+d
+T
+1
+2Ad −
+d
+2
+
+J3d−1
+
+A−1
+d
+= W3d−1 −J3d−1
+2
+.
+Proof of Lemma 5.9. Let m := 3d −1 and M :=
+A−1
+d
+T 
+1
+2Ad −
+d
+2
+
+Jm
+
+A−1
+d .
+Using
+Lemma 5.7 and the fact that Ad is symmetric, we obtain
+M = 1
+2A−1
+d
+−
+d
+2
+
+A−1
+d JmA−1
+d
+= 1
+2
+
+Wm −1
+dJm
+
+−
+d
+2
+ 
+Wm −1
+dJm
+
+Jm
+
+Wm −1
+dJm
+
+.
+Since WmJm = JmWm = 3Jm and JmJm = mJm, the equation above continues as
+M = 1
+2
+
+Wm −1
+dJm
+
+−
+d
+2
+ 
+WmJmWm −1
+dWmJmJm −1
+dJmJmWm + 1
+d2 J3
+m
+
+= 1
+2
+
+Wm −1
+dJm
+
+−
+d
+2
+ 
+9Jm −1
+d · 3mJm −1
+d · 3mJm + 1
+d2 m2Jm
+
+= 1
+2 (Wm −Jm) ,
+as desired.
+Next, we present the proof of Lemma 5.3.
+Proof of Lemma 5.3. Fix an integer d ∈[2, 12]. Suppose to the contrary that there exists
+(y1, . . . , y3d−1) ∈R3d−1 with mini∈[3d−1] yi > 0 that satisfies
+X
+ij∈Γd
+yiyj > 4
+45,
+(16)
+X
+j∈NΓd(i)
+yj > 6
+17
+X
+i∈[3d−1]
+yi
+for
+i ∈[3d −1],
+and
+(17)
+X
+i∈[3d−1]
+yi < 3 −16
+3
+√
+5.
+(18)
+14
+===== page 15 =====
+Let m := 3d −1 and y := P
+i∈[m] yi, noting from (18) that y < 3 −
+16
+3
+√
+5. For each i ∈[m],
+let zi := P
+j∈NΓd(i) yi. Since Γd is d-regular, we have
+z :=
+X
+i∈[m]
+zi = d
+X
+i∈[m]
+yi = dy.
+Let y := (y1, . . . , ym)T and z := (z1, . . . , zm)T . Let Ad denote the adjacency matrix of Γd,
+noting from the definition that z = Ady and thus, y = A−1
+d z. Combining this with (16)
+and Lemma 5.9, we obtain
+4
+45 <
+X
+ij∈Γd
+yiyj = 1
+2yT Ady = yT
+1
+2Ad −
+d
+2
+
+Jm +
+d
+2
+
+Jm
+
+y
+=
+d
+2
+
+yT Jmy + yT
+1
+2Ad −
+d
+2
+
+Jm
+
+y
+=
+d
+2
+ 
+X
+i∈[m]
+yi
+
+
+2
++ zT A−1
+d
+T
+1
+2Ad −
+d
+2
+
+Jm
+
+A−1
+d z
+=
+d
+2
+
+y2 −1
+2zT (Jm −Wm) z.
+(19)
+Next, we consider the lower bound for 1
+2zT (Jm −Wm) z. Let Cm denote the cycle on [m]
+with edge set {{1, 2}, {2, 3}, . . . , {m −1, m}, {m, 1}}. Observe that Jm −Wm is identical
+to the adjacency matrix of the complement of Cm, i.e.
+Jm −Wm = ACm.
+Applying
+Lemma 5.8 to Cm with z0 := 6y
+17 (due to (17)) and z = dy, we obtain
+1
+2zT (Jm −Wm) z ≥(m −3) · dy · 6y
+17 −1
+2 · (m −3) · m ·
+6y
+17
+2
+= 6(m −3)(17d −3m)
+289
+y2 = 6(3d −4)(8d + 3)
+289
+y2.
+Combining this with (19), we obtain
+4
+45 <
+d
+2
+
+y2 −6(3d −4)(8d + 3)
+289
+y2
+= d2 −13d + 144
+578
+y2 < d2 −13d + 144
+578
+
+3 −16
+3
+√
+5
+2
+,
+where the last inequality follows from (18). However, straightforward calculations show
+that this inequality cannot hold for d ∈[2, 12]. This completes the proof of Lemma 5.3.
+6
+Proof of Proposition 3.2
+In this section, we prove Proposition 3.2. Observe that if a 3-graph H satisfies K4̸ ⊆∂H,
+then it is {K3−
+4 , F5}-free. Thus, all results concerning {K3−
+4 , F5}-free 3-graphs can be
+applied in this proof.
+Proof of Proposition 3.2. Fix n ≥1. Let H be an n-vertex 3-graph satisfying δ(H) >
+4n2/45 and K4̸ ⊆∂H. Our goal is to show that H, and equivalently ∂H, is 3-partite.
+Note that we may assume that H is maximal in the sense that
+15
+===== page 16 =====
+(i) every triangle in ∂H is an edge of H, and
+(ii) adding any new edge to H would violate the K4-freeness of ∂H.
+Let V := V (H) and let G be a maximal K4-free graph on V such that ∂H ⊆G. Suppose
+to the contrary that H is not 3-partite. Then G is not 3-partite as well.
+Claim 6.1. We have δ(G) ≥δ(∂H) >
+4
+3
+√
+5n.
+Proof of Claim 6.1. Take a vertex v ∈V (H) such that d∂H(v) = δ(∂H). After removing
+isolated vertices, we can view the vertex set of the graph LH(v) as N∂H(v). Since LH(v)
+is triangle-free (by Fact 2.5 (i)), it follows from Mantel’s theorem that
+δ(H) ≤|LH(v)| ≤|N∂H(v)|2
+4
+.
+It follows that δ(∂H) = |N∂H(v)| ≥2
+p
+δ(H) >
+4
+3
+√
+5n.
+Since δ(G) >
+4
+3
+√
+5n > 4
+7n, it follows from Theorem 2.1 that either G is the join of an
+independent set and a maximal triangle-free graph or
+α(G) > 4δ(G) −2n >
+ 16
+3
+√
+5 −2
+
+n.
+Case 1.
+The graph G is the join graph of an independent set I and a maximal triangle-
+free graph, and α(G) ≤
+
+16
+3
+√
+5 −2
+
+n.
+Let U := V \ I. Since G is not 3-partite, G[U] cannot not be bipartite. Let x ∈[0, 1] be
+the real number such that |I| = xn, noting that x ≤
+16
+3
+√
+5 −2. Since G is maximal K4-free
+and G[U] is triangle-free, we have x > 0. Since I is independent and G[U] is triangle-free,
+every edge e ∈H satisfies |e ∩I| = 1 and |e ∩U| = 2. Hence, for every v ∈U, we have
+LH(v) ≤|I| · |NG(v, U)| = |I| · dG[U](v) = xn · dG[U](v).
+(20)
+Claim 6.2. The induced subgraph G[U] is a blowup of C5.
+Proof of Claim 6.2. Since G[U] is non-bipartite and maximal triangle-free, it suffices to
+show that G[U] is C5-colorable. By Theorem 2.2, this is reduced to show that δ(G[U]) >
+3
+8|U|. Suppose to the contrary that there exists a vertex v ∈U with dG[U](v) ≤3
+8|U|.
+Then it follows from (20) and the assumption x ≤
+16
+3
+√
+5 −2 < 1
+2 that
+4
+45n2 < LH(u) ≤xn · dG[U](v) ≤3
+8x(1 −x)n2 ≤
+
+2
+√
+5 −263
+60
+
+n2 < 4
+45n2,
+a contradiction.
+Fix a homomorphism ψ from G[U] to C5. Let Di := ψ−1(i) and yi := |Di|/n for i ∈[5].
+It follows from Claim 6.2 that for each i ∈[5], yi > 0, and the induced subgraph of G
+on Di ∪Di+1 is complete bipartite with parts Di and Di+1. Here, the indices are taken
+modulo 5.
+16
+===== page 17 =====
+Since G is the join of I and G[U] and G[U] is a blowup of C5, it follows from the maximality
+of H that ∂H = G and H is the blowup W 3
+5 [xn, y1n, . . . , y5n] of the 3-uniform 5-wheel, as
+defined in Section 1. Fix a vertex v ∈I and fix ui ∈Di for every i ∈[5]. It follows from
+the assumption on δ(H) that
+4
+45 < |LH(v)|
+n2
+= 1
+n2
+X
+i∈[5]
+|Di||Di+1| =
+X
+i∈[5]
+yiyi+1,
+and
+4
+45 < |LH(ui)|
+n2
+= 1
+n2 |I| (|Di−1| + |Di+1|) = x(yi−1 + yi+1)
+for
+i ∈[5].
+However, according to Lemma 5.2, these inequalities are impossible.
+Case 2. α(G) >
+
+16
+3
+√
+5 −2
+
+n.
+Let I be an independent set of maximum size in G. Let x := |I|/n = α(G)/n, noting
+that x >
+16
+3
+√
+5 −2. Fix a vertex v ∈I and let U := NG(v) ⊆V \ I. Let y := |U|/n. Let
+T := V \ (I ∪U), noting that |T| = (1 −x −y)n. Since G is K4-free, the induced subgraph
+G[U] is triangle-free. Additionally, it follows from Claim 6.1 that
+y = |U|
+n = dG(v)
+n
+≥δ(G)
+n
+>
+4
+3
+√
+5.
+(21)
+Claim 6.3. We have δ(G[U]) > 6
+17|U|. Thus, by Theorem 2.2, G[U] is Γ5-colorable.
+Proof of Claim 6.3. Fix a vertex u ∈U with dG[U](u) = δ(G[U]). By Lemma 5.4, we have
+|LH(u, U ∪I)| ≥|LH(u)| −α(H) · |V \ (U ∪I)| > 4
+45n2 −x(1 −x −y)n2.
+(22)
+Since I is an independent set and G[U] is triangle-free, every member of LH(u, U ∪I) must
+contain one vertex from I and one vertex from NG(u, U) ⊆U. It follows that
+|LH(u, S ∪I)| ≤|I||NG(u, U)| = xn · |NG(u, U)|.
+Combining this with (22), we obtain
+δ(G[U])
+|U|
+= |NG(u, U)|
+|U|
+≥|LH(u, S ∪I)|
+|U||I|
+> 4n2/45 −x(1 −x −y)n2
+xn · yn
+=
+4
+45xy −1 −x
+y
++ 1 = 1 −1
+y
+
+1 −x −
+4
+45x
+
+.
+Straightforward calculations show that 1 −x −
+4
+45x is decreasing on
+h
+16
+3
+√
+5 −2, 1
+i
+. Thus
+1 −1
+y
+
+1 −x −
+4
+45x
+
+> 1 −
+1
+4/3
+√
+5
+
+1 −16
+3
+√
+5 + 2 −
+4
+45 · 16/3
+√
+5
+
+= 33(12 −5
+√
+5)
+76
+.
+Therefore,
+δ(G[U])
+|U|
+> 33(12 −5
+√
+5)
+76
+> 6
+17,
+as desired.
+Claim 6.4. The induced subgraph G[U] is bipartite.
+17
+===== page 18 =====
+Proof of Claim 6.4. It follows from Claim 6.3 that there exists a surjective homomorphism
+ψ from G[U] to Γd for some d ∈[5]. We are done if d = 1, so we may assume that d ∈[2, 5].
+Let Di = ψ−1(i) and yi := |Di|/n for i ∈[3d −1]. Since ψ: U →[3d −1] is surjective, we
+have yi > 0 for every i ∈[3d −1]. First, since x = α(G)/n ≥
+16
+3
+√
+5 −2, we have
+X
+i∈[3d−1]
+yi ≤1 −x ≤3 −16
+3
+√
+5.
+Next, for each i ∈[3d −1], fix a vertex ui ∈Di. It follows from Claim 6.3 that
+X
+j∈NΓd(i)
+yj ≥dG[U](ui)
+n
+> 6
+17 · |U|
+n = 6
+17
+X
+i∈[3d−1]
+yi
+for every
+i ∈[3d −1].
+Finally, since LH(v) ⊆G[U], it follows from δ(H) > 4
+45n2 that
+X
+ij∈Γd
+yiyj ≥|G[U]|
+n2
+≥|LH(v)|
+n2
+≥δ(H)
+n2
+> 4
+45.
+However, by Lemma 5.3, these inequalities are impossible. Therefore, G[U] is bipartite.
+By Claim 6.4, G[U] is bipartite. Let U1 and U2 denote the two parts of G[U], noting that
+both U1 and U2 are independent in G. Thus H contains three pairwise disjoint independent
+sets I, U1, U2. Let (α, β, δ, γ) :=
+
+1 −
+4
+3
+√
+5,
+4
+3
+√
+5, 4
+45, 3 −
+20
+3
+√
+5
+
+. It is straightforward to verify
+that this choice of (α, β, δ, γ) satisfies (6).
+First, note that, by (21),
+α(H) = |I| ≤n −|U| < n −
+4
+3
+√
+5n = αn
+and
+δ(H) > 4
+45n2 = δn2.
+In addition, since max {|I|, |U1|, |U2|} ≤α(H), it follows from (21) that
+min {|I| + |U1|, |I| + |U2|, |U1| + |U2|} ≥|I| + |U1| + |U2| −α(G) >
+4
+3
+√
+5n = βn.
+Finally, by (21),
+|I| + |U1| + |U2| = α(G) + |U| >
+ 16
+3
+√
+5 −2
+
+n +
+4
+3
+√
+5n =
+ 20
+3
+√
+5 −2
+
+n = (1 −γ)n.
+So it follows from Lemma 5.1 that H is 3-partite. This completes the proof of Proposi-
+tion 3.2.
+7
+Concluding remarks
+Compared to the rich history of research on the structure of dense triangle-free graphs [And62,
+AES74, ES73, H¨ag82, Jin93, CJK97, Tho02, Bra03, BT, Luc06, ABG+13, LPR21, LPR22],
+our results (Theorems 1.1 and 1.2) on generalized triangles represent only the beginning
+of a broader investigation into the structures of dense F5-free 3-graphs. There are many
+natural questions one could ask in this direction, such as extensions of parallel results on
+triangle-free graphs to F5-free 3-graphs. We hope our results could inspire further research
+18
+===== page 19 =====
+in this area. It is worth mentioning that some bounds for the chromatic threshold prob-
+lem of F5-free 3-graphs have been established by Balogh–Butterfield–Hu–Lenz–Mubayi
+in [BBH+16, Theorem 2.7].
+One could also consider extending Theorem 1.1 to other hypergraphs. A partial list of
+hypergraphs with Andr´asfai–Erd˝os–S´os-type stability is provided in [HLZ24]. A natural
+direction is to extend Theorem 1.1 to 4-graphs, and we refer the reader to [Sid87, Pik08]
+for results on its Tur´an number. An interesting observation by Pikhurko [Pik08] is that the
+corresponding Andr´asfai–Erd˝os–S´os theorem does not hold for 5-uniform and 6-uniform
+generalized triangles (see [FF89, NY17] for results on their Tur´an numbers). For r ≥7,
+even determining their Tur´an densities remains an open question.
+Recall that a key ingredient in the proof of Theorem 1.1 is establishing an Andr´asfai–
+Erd˝os–S´os theorem for 3-graphs whose shadow does not contain K4 (Proposition 3.2). A
+natural extension of this proposition is to replace K4 with Kℓ+1 for ℓ≥4 and to consider
+general r.
+Let r > i ≥1 be integers, the i-th shadow of an r-graph H is
+∂iH :=
+
+e ∈
+V (H)
+r −i
+
+: there exists E ∈H with e ⊆E
+
+.
+For every i-set S ⊆V (H), the degree of S in H is the number of edges containing S. Let
+the minimum positive i-degree of H be defined as
+δ+
+i (H) := min {dH(S): S ∈∂r−iH} .
+Problem 7.1. Let ℓ≥r > i ≥1 be integers. Determine the minimum real number δℓ,r,i
+such that every n-vertex r-graph H satisfying δ+
+i (H) > δℓ,r,inr−i and Kℓ+1̸ ⊆∂r−2H is
+ℓ-partite.
+Hou–Li–Yang–Zeng–Zhang considered the case (r, i) = (3, 2) with the assumption that H
+is maximal in [HLY+22]. A straightforward application (see Claim 6.1) of the Andr´asfai–
+Erd˝os–S´os Theorem and a theorem of Mubayi [Mub06] yields the following result for i = 1,
+which is likely not to be tight.
+Proposition 7.2. Let n ≥ℓ≥r ≥4 be integers. Suppose that H is an n-vertex r-graph
+satisfying δ(H) >
+ℓ−1
+r−1
+ 
+3ℓ−4
+3ℓ2−4ℓ+1
+r−1
+nr−1 and Kℓ+1̸ ⊆∂H. Then H is ℓ-partite.
+As noted after Proposition 3.1, the constant 1/12 in Proposition 3.1 is optimal.
+The
+construction of the witness is as follows:
+Let H be an n-vertex 3-graph where the vertex set V (H) is partitioned into 7 subsets
+X, Y1, Y2, Y3, Z1, Z2, Z3 with |X| = 10,
+|Y1| = |Y2| = |Y3| = n −10
+√
+12 ,
+and
+|Z1| = |Z2| = |Z3| =
+1
+3 −
+1
+√
+12
+
+(n −10).
+Assume that X = {1, 2, 3, 4} ∪{xij : 1 ≤i < j ≤4}. We add triples of the form {i, j, xij}
+for 1 ≤i < j ≤4 to H (i.e. H[X] is the expansion of K4). Next, we partition the edge set
+of complete 3-partite graph K[Y1 ∪Z1, Y2 ∪Z2, Y3 ∪Z3] into 4 parts:
+• E1 := {(y2, y3): y2 ∈Y2, y3 ∈Y3},
+• E2 := {(y1, y3): y1 ∈Y1, y3 ∈Y3},
+19
+===== page 20 =====
+• E3 := {(y1, y2): y1 ∈Y1, y2 ∈Y2},
+• E4 := K[Y1 ∪Z1, Y2 ∪Z2, Y3 ∪Z3] \ (E1 ∪E2 ∪E3).
+Now we define the edge set of H by setting
+• LH(v) = E1 for every v ∈Y1 ∪Z1 ∪{1, x23, x24, x34};
+• LH(v) = E2 for every v ∈Y2 ∪Z2 ∪{2, x13, x14};
+• LH(v) = E3 for every v ∈Y3 ∪Z3 ∪{3, x12};
+• LH(4) = E4.
+It is straightforward to show that H is F5-free (although it is not K3−
+4 -free), and that
+δ(H) ≥(n−10)2
+12
+. Thus the bound in Proposition 3.1 is asymptotically tight.
+Using a blowup argument analogous to the proof of Theorem 1.2, we can establish the
+following result. However, it is unclear whether the constant 1/12 is tight in this case.
+Proposition 7.3. Let n ≥1 be an integer. The shadow of every n-vertex {K3−
+4 , F5}-free
+3-graph with minimum degree greater than n2/12 is K4-free.
+Acknowledgement
+X.L. is very grateful to Levente Bodn´ar for providing a computer-assisted Flag Algebra
+proof for an earlier version of Proposition 3.1. X.L. also extends sincere thanks to Sijie
+Ren and Jian Wang for their warm hospitality during the visit to Taiyuan University of
+Technology.
+References
+[ABG+13] Peter Allen, Julia B¨ottcher, Simon Griffiths, Yoshiharu Kohayakawa, and
+Robert Morris. The chromatic thresholds of graphs. Adv. Math., 235:261–
+295, 2013. 18
+[AES74]
+B. Andr´asfai, P. Erd˝os, and V. T. S´os. On the connection between chromatic
+number, maximal clique and minimal degree of a graph. Discrete Math., 8:205–
+218, 1974. 2, 18
+[And62]
+B. Andr´asfai.
+¨Uber ein Extremalproblem der Graphentheorie.
+Acta Math.
+Acad. Sci. Hungar., 13:443–455, 1962. 18
+[BBH+16] J´ozsef Balogh, Jane Butterfield, Ping Hu, John Lenz, and Dhruv Mubayi. On
+the chromatic thresholds of hypergraphs. Combin. Probab. Comput., 25(2):172–
+212, 2016. 19
+[BCL22]
+J´ozsef Balogh, Felix Christian Clemen, and Haoran Luo. Non-degenerate hy-
+pergraphs with exponentially many extremal constructions.
+arXiv preprint
+arXiv:2208.00652, 2022. 2
+20
+===== page 21 =====
+[Bol74]
+B´ela Bollob´as. Three-graphs without two triples whose symmetric difference
+is contained in a third. Discrete Math., 8:21–24, 1974. 1, 2
+[Bra03]
+Stephan Brandt.
+On the structure of graphs with bounded clique number.
+Combinatorica, 23(4):693–696, 2003. 18
+[BT]
+Stephan Brandt and St´ephan Thomass´e. Dense triangle-free graphs are four-
+colorable: A solution to the Erd˝os-Simonovits problem. Manuscript. 18
+[CIL+24]
+Wanfang
+Chen,
+Daniel
+Iˇlkoviˇc,
+Jared
+Le´on,
+Xizhi
+Liu,
+and
+Oleg
+Pikhurko. Nondegenerate Tur´an problems under (t, p)-norms. arXiv preprint
+arXiv:2406.15934, 2024. 8
+[CJK97]
+C. C. Chen, G. P. Jin, and K. M. Koh. Triangle-free graphs with large degree.
+Combin. Probab. Comput., 6(4):381–396, 1997. 18
+[CL24]
+Wanfang Chen and Xizhi Liu. Strong stability from vertex-extendability and
+applications in generalized Tur´an problems. arXiv preprint arXiv:2406.05748,
+2024. 2, 8
+[DCF00]
+Dominique De Caen and Zolt´an F¨uredi. The maximum size of 3-uniform hyper-
+graphs not containing a Fano plane. J. Combin. Theory Ser. B, 78(2):274–276,
+2000. 2
+[ES46]
+P. Erd¨os and A. H. Stone. On the structure of linear graphs. Bull. Amer.
+Math. Soc., 52:1087–1091, 1946. 2
+[ES66]
+P. Erd˝os and M. Simonovits. A limit theorem in graph theory. Studia Sci.
+Math. Hungar., 1:51–57, 1966. 2
+[ES73]
+P. Erd˝os and M. Simonovits. On a valence problem in extremal graph theory.
+Discrete Math., 5:323–334, 1973. 18
+[FF83]
+Peter Frankl and Zolt´an F¨uredi. A new generalization of the Erd˝os-Ko-Rado
+theorem. Combinatorica, 3(3-4):341–349, 1983. 2
+[FF89]
+P. Frankl and Z. F¨uredi. Extremal problems whose solutions are the blowups
+of the small Witt-designs. J. Combin. Theory Ser. A, 52(1):129–147, 1989. 19
+[FPS06]
+Zolt´an F¨uredi, Oleg Pikhurko, and Mikl´os Simonovits. 4-books of three pages.
+J. Combin. Theory Ser. A, 113(5):882–891, 2006. 2
+[FS05]
+Zolt´an F¨uredi and Mikl´os Simonovits. Triple systems not containing a Fano
+configuration. Combin. Probab. Comput., 14(4):467–484, 2005. 2
+[Gol]
+John Goldwasser. On the Tur´an number of {123, 124, 345}. Manuscript. 2
+[H¨ag82]
+Roland H¨aggkvist. Odd cycles of specified length in nonbipartite graphs. In
+Graph theory (Cambridge, 1981), volume 62 of North-Holland Math. Stud.,
+pages 89–99. North-Holland, Amsterdam-New York, 1982. 18
+[HLY+22] Jianfeng Hou, Heng Li, Caihong Yang, Qinghou Zeng, and Yixiao Zhang.
+Two stability theorems for Kr
+ℓ+1-saturated hypergraphs.
+arXiv preprint
+arXiv:2211.02838, 2022. 19
+[HLZ24]
+Jianfeng Hou, Xizhi Liu, and Hongbin Zhao. A criterion for Andr´asfai–Erd˝os–
+S´os type theorems and applications. arXiv preprint arXiv:2401.17219, 2024.
+1, 2, 8, 19
+21
+===== page 22 =====
+[Jin93]
+Guo Ping Jin. Triangle-free graphs with high minimal degrees. Combin. Probab.
+Comput., 2(4):479–490, 1993. 4, 18
+[Kee11]
+Peter Keevash. Hypergraph Tur´an problems. In Surveys in combinatorics 2011,
+volume 392 of London Math. Soc. Lecture Note Ser., pages 83–139. Cambridge
+Univ. Press, Cambridge, 2011. 2
+[KM04]
+Peter Keevash and Dhruv Mubayi. Stability theorems for cancellative hyper-
+graphs. J. Combin. Theory Ser. B, 92(1):163–175, 2004. 1, 2
+[KS05]
+Peter Keevash and Benny Sudakov. The Tur´an number of the Fano plane.
+Combinatorica, 25(5):561–574, 2005. 2
+[Liu21]
+Xizhi Liu. New short proofs to some stability theorems. European J. Combin.,
+96:Paper No. 103350, 8, 2021. 2
+[LM21]
+Xizhi Liu and Dhruv Mubayi. The feasible region of hypergraphs. J. Combin.
+Theory Ser. B, 148:23–59, 2021. 5
+[LMR23]
+Xizhi Liu, Dhruv Mubayi, and Christian Reiher. A unified approach to hyper-
+graph stability. J. Combin. Theory Ser. B, 158:36–62, 2023. 1, 2, 6, 8
+[LP22]
+Xizhi Liu and Oleg Pikhurko. Finite hypergraph families with rich extremal
+Tur´an constructions via mixing patterns. arXiv preprint arXiv:2212.08636,
+2022. 2
+[ LPR21]
+Tomasz Luczak, Joanna Polcyn, and Christian Reiher. Andr´asfai and Vega
+graphs in Ramsey-Tur´an theory. J. Graph Theory, 98(1):57–80, 2021. 18
+[ LPR22]
+Tomasz Luczak, Joanna Polcyn, and Christian Reiher. On the Ramsey-Tur´an
+density of triangles. Combinatorica, 42(1):115–136, 2022. 18
+[ Luc06]
+Tomasz Luczak. On the structure of triangle-free graphs of large minimum
+degree. Combinatorica, 26(4):489–493, 2006. 18
+[Lyl14]
+Jeremy Lyle. A note on independent sets in graphs with large minimum degree
+and small cliques. Electron. J. Combin., 21(2):Paper 2.38, 17, 2014. 4
+[Man07]
+Willem Mantel. Vraagstuk xxviii. Wiskundige Opgaven met de Oplossingen,
+10(2):60–1, 1907. 2
+[MM62]
+J. W. Moon and L. Moser. On a problem of Tur´an. Magyar Tud. Akad. Mat.
+Kutat´o Int. K¨ozl., 7:283–286, 1962. 5
+[Moo68]
+J. W. Moon. On independent complete subgraphs in a graph. Canadian J.
+Math., 20:95–102, 1968. 4
+[Mub06]
+Dhruv Mubayi.
+A hypergraph extension of Tur´an’s theorem.
+J. Combin.
+Theory Ser. B, 96(1):122–134, 2006. 19
+[NY17]
+S. Norin and L. Yepremyan. Tur´an number of generalized triangles. J. Combin.
+Theory Ser. A, 146:312–343, 2017. 19
+[Pik08]
+Oleg Pikhurko. An exact Tur´an result for the generalized triangle. Combina-
+torica, 28(2):187–208, 2008. 19
+[Pik14]
+Oleg Pikhurko. On possible Tur´an densities. Israel J. Math., 201(1):415–454,
+2014. 2
+22
+===== page 23 =====
+[Sid87]
+A. F. Sidorenko. On the maximal number of edges in a homogeneous hyper-
+graph that does not contain prohibited subgraphs. Mat. Zametki, 41(3):433–
+455, 459, 1987. 19
+[Sim68]
+M. Simonovits.
+A method for solving extremal problems in graph theory,
+stability problems. In Theory of Graphs (Proc. Colloq., Tihany, 1966), pages
+279–319. Academic Press, New York-London, 1968. 2
+[Tho02]
+Carsten Thomassen. On the chromatic number of triangle-free graphs of large
+minimum degree. Combinatorica, 22(4):591–596, 2002. 18
+[Tur41]
+Paul Tur´an. On an extermal problem in graph theory. Mat. Fiz. Lapok, 48:436–
+452, 1941. 2, 7
+23

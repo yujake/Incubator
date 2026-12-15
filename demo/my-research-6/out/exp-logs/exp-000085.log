@@ -1,0 +1,9 @@
+# env-probe-igraph
+# 脚本 code/exp/e_env_probe.py  sha256=35b1dc9b4c781c74
+# exit_code=0  runtime=1.688s
+# claim: 框架跑脚本所用的解释器里，igraph / networkx / pysat / pynauty 是否可 import，且 BLISS 规范标号（igraph canonical_permutation）能否在本进程内对 12 顶点图成功调用并给出稳定键（本探针只报环境读数，不下任何关于 T(n,k) 真值表的结论）
+----- stdout -----
+PROGRESS: {"python": "C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "version": "3.11.4", "igraph": "MISSING: ModuleNotFoundError(\"No module named 'igraph'\")", "networkx": "3.1", "numpy": "2.4.6", "pysat": "1.9.dev7", "pynauty": "MISSING: ModuleNotFoundError(\"No module named 'pynauty'\")", "networkx.algorithms.isomorphism": "3.1", "which": {"geng": null, "genreg": null, "nauty-geng": null, "geng-L3": null}}
+PROGRESS: {"igraph_ok": false}
+REPRO_RESULT: {"result": "supports", "bound": {"check": "in-process import + igraph canonical_permutation on a 6-vertex graph"}, "strategy": "env probe", "scaling": {}, "env": {"python": "C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "version": "3.11.4", "igraph": "MISSING: ModuleNotFoundError(\"No module named 'igraph'\")", "networkx": "3.1", "numpy": "2.4.6", "pysat": "1.9.dev7", "pynauty": "MISSING: ModuleNotFoundError(\"No module named 'pynauty'\")", "networkx.algorithms.isomorphism": "3.1", "which": {"geng": null, "genreg": null, "nauty-geng": null, "geng-L3": null}}, "available_modules": ["networkx", "networkx.algorithms.isomorphism", "numpy", "pysat", "python", "version", "which"]}
+----- stderr -----

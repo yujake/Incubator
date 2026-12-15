@@ -1,0 +1,2404 @@
+===== page 1 =====
+arXiv:math/0603665v2  [math.CO]  1 Feb 2008
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH
+PACKINGS
+DANIELA K¨UHN AND DERYK OSTHUS
+Abstract. Let H be any graph. We determine up to an additive constant the mini-
+mum degree of a graph G which ensures that G has a perfect H-packing (also called
+an H-factor). More precisely, let δ(H, n) denote the smallest integer k such that ev-
+ery graph G whose order n is divisible by |H| and with δ(G) ≥k contains a perfect
+H-packing. We show that
+δ(H, n) =
+„
+1 −
+1
+χ∗(H)
+«
+n + O(1).
+The value of χ∗(H) depends on the relative sizes of the colour classes in the optimal
+colourings of H and satisﬁes χ(H) −1 < χ∗(H) ≤χ(H).
+1. Introduction
+1.1. Background. Given two graphs H and G, an H-packing in G is a collection of
+vertex-disjoint copies of H in G. H-packings are natural generalizations of graph match-
+ings (which correspond to the case when H consists of a single edge). An H-packing in G
+is called perfect if it covers all vertices of G. In this case, we also say that G contains an
+H-factor or a perfect H-matching. If H has a component which contains at least 3 vertices
+then the question whether G has a perfect H-packing is diﬃcult from both a structural
+and algorithmic point of view: Tutte’s theorem characterizes those graphs which have a
+perfect H-packing if H is an edge but for other graphs H no such characterization exists.
+Moreover, Hell and Kirkpatrick [11] showed that the decision problem whether a graph G
+has a perfect H-packing is NP-complete if and only if H has a component which contains
+at least 3 vertices. They were motivated by questions arising in timetabling (see [10]).
+This leads to the search for simple suﬃcient conditions which ensure the existence of
+a perfect H-packing. A fundamental result of this kind is the theorem of Hajnal and
+Szemer´edi [9] which states that every graph G whose order n is divisible by r and whose
+minimum degree is at least (1−1/r)n contains a perfect Kr-packing. The minimum degree
+condition is easily seen to be best possible. (The case when r = 3 was proved earlier by
+Corr´adi and Hajnal [7].) The following result is a generalization of this to arbitrary graphs
+H.
+Theorem 1. [Koml´os, S´ark¨ozy and Szemer´edi [17]] For every graph H there exists
+a constant C = C(H) such that every graph G whose order n is divisible by |H| and whose
+minimum degree is at least (1 −1/χ(H))n + C contains a perfect H-packing.
+This conﬁrmed a conjecture of Alon and Yuster [3], who had obtained the above result
+with an additional error term of εn in the minimum degree condition. As observed in [3],
+there are graphs H for which the above constant C cannot be omitted completely. Thus
+one might think that this settles the question of which minimum degree guarantees a
+perfect H-packing.
+However, there are graphs H for which the bound on the minimum degree can be
+improved signiﬁcantly: Kawarabayashi [13] conjectured that if H = K−
+ℓ(i.e. a complete
+1
+===== page 2 =====
+2
+DANIELA K¨UHN AND DERYK OSTHUS
+graph with one edge removed) and ℓ≥4 then one can replace the chromatic number with
+the critical chromatic number in Theorem 1 and take C = 0. He [13] proved the case
+ℓ= 4 and together with Cooley, we proved the general case for all graphs whose order n is
+suﬃciently large [6]. Here the critical chromatic number χcr(H) of a graph H is deﬁned
+as (χ(H) −1)|H|/(|H| −σ(H)), where σ(H) denotes the minimum size of the smallest
+colour class in a colouring of H with χ(H) colours. Note that χcr(H) always satisﬁes
+χ(H) −1 < χcr(H) ≤χ(H) and equals χ(H) if and only if for every colouring of H with
+χ(H) colours all the colour classes have equal size.
+The critical chromatic number was introduced by Koml´os [15]. He (and independently
+Alon and Fischer [2]) observed that for any graph H it gives a lower bound on the
+minimum degree that guarantees a perfect H-packing.
+Proposition 2. For every graph H and every integer n that is divisible by |H| there exists
+a graph G of order n and minimum degree ⌈(1 −1/χcr(H))n⌉−1 which does not contain
+a perfect H-packing.
+Koml´os also showed that the critical chromatic number is the parameter which governs
+the existence of almost perfect packings in graphs of large minimum degree.
+Theorem 3. [Koml´os [15]] For every graph H and every γ > 0 there exists an integer
+n1 = n1(γ, H) such that every graph G of order n ≥n1 and minimum degree at least
+(1 −1/χcr(H))n contains an H-packing which covers all but at most γn vertices of G.
+Conﬁrming a conjecture of Koml´os [15], Shokoufandeh and Zhao [21] proved that the
+number of uncovered vertices can be reduced to a constant depending only on H.
+1.2. Main result. Our main result is that for any graph H, either its critical chromatic
+number or its chromatic number is the relevant parameter which governs the existence
+of perfect packings in graphs of large minimum degree. The exact classiﬁcation depends
+on a parameter which we call the highest common factor of H and which is deﬁned as
+follows.
+We say that a colouring of H is optimal if it uses exactly χ(H) =: ℓcolours. Given
+an optimal colouring c, let x1 ≤x2 ≤· · · ≤xℓdenote the sizes of the colour classes of c.
+Put D(c) := {xi+1 −xi | i = 1, . . . , ℓ−1}. Let D(H) denote the union of all the sets D(c)
+taken over all optimal colouring c. We denote by hcfχ(H) the highest common factor of
+all integers in D(H). (If D(H) = {0} we set hcfχ(H) := ∞.) We write hcfc(H) for the
+highest common factor of all the orders of components of H. If χ(H)̸ = 2 we say that
+hcf(H) = 1 if hcfχ(H) = 1. If χ(H) = 2 then we say that hcf(H) = 1 if both hcfc(H) = 1
+and hcfχ(H) ≤2. The following table gives some examples:
+H
+χ(H)
+χcr(H)
+hcfχ(H)
+hcfc(H)
+hcf(H)
+C2k+1 (k ≥2)
+3
+2 + 1/k
+1
+−
+1
+C2k
+2
+2
+∞
+2k̸
+= 1
+K1,2 ∪C6
+2
+9/5
+1
+3̸
+= 1
+K1,4 ∪C4
+2
+3/2
+3
+1̸
+= 1
+K1,2 ∪K1,4
+2
+4/3
+2
+1
+1
+Note that if all the optimal colourings of H have the property that all colour classes have
+equal size, then D(H) = {0} and so hcf(H)̸ = 1 in this case. So if χcr(H) = χ(H), then
+hcf(H)̸ = 1. Moreover, it is easy to see that there are graphs H with hcfχ(H) = 1 but
+such that for all optimal colourings c of H the highest common factor of all integers in
+D(c) is strictly bigger than one (for example, take H to be the graph obtained from K1,4,6
+===== page 3 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+3
+by adding a new vertex and joining it to all the vertices in the vertex class of size 4). Thus
+for such graphs H we do need to consider all optimal colourings of H.
+As indicated above, our main result is that in Theorem 1 one can replace the chromatic
+number by the critical chromatic number if hcf(H) = 1.
+Theorem 4. Suppose that H is a graph with hcf(H) = 1. Then there exists a constant
+C = C(H) such that every graph G whose order n is divisible by |H| and whose minimum
+degree is at least (1 −1/χcr(H))n + C contains a perfect H-packing.
+Note that Proposition 2 shows the result is best possible up to the value of the con-
+stant C. A simple modiﬁcation of the examples in [2, 15] shows that there are graphs H for
+which the constant C cannot be omitted entirely. Moreover, it turns out that Theorem 1
+is already best possible up to the value of the constant C if hcf(H)̸ = 1 (see Propositions 6
+and 7 for the details). In [19] we sketched a simpler argument that yields a weaker result
+than Theorem 4: there H had to be either connected or non-bipartite and we needed an
+additional error term of εn in the minimum degree condition.
+If we combine Theorems 1 and 4 together with Propositions 2, 6 and 7 we obtain the
+statement indicated in the abstract. Let
+χ∗(H) :=
+(
+χcr(H)
+if hcf(H) = 1;
+χ(H)
+otherwise.
+Also let δ(H, n) denote the smallest integer k such that every graph G whose order n is
+divisible by |H| and with δ(G) ≥k contains a perfect H-packing.
+Theorem 5. For every graph H there exists a constant C = C(H) such that
+
+1 −
+1
+χ∗(H)
+
+n −1 ≤δ(H, n) ≤
+
+1 −
+1
+χ∗(H)
+
+n + C.
+(The −1 on the left hand side can be omitted if hcf(H) = 1 or if χ(H) ≥3.) Thus for
+perfect packings in graphs of large minimum degree, the parameter χ∗(H) is the relevant
+parameter, whereas for almost perfect packings it is χcr(H). Note that while the deﬁnition
+of the parameter χ∗is somewhat complicated, the form of Theorem 5 is exactly analogous
+to that of the Erd˝os-Stone theorem (see e.g. [8, Thm 7.1.2] or [4, Ch. IV, Thm. 20]), which
+implies that
+(1)
+ex(H, n) =
+
+1 −
+1
+χ(H) −1 + o(1)
+
+n,
+where ex(H, n) denotes the smallest number k such that every graph G of order n and
+average degree > k contains a copy of H.
+1.3. Open problems. Our constant C appearing in Theorems 4 and 5 is rather large
+since it is related to the number of partition classes (clusters) obtained by the Regularity
+lemma. It would be interesting to know whether one can take e.g. C = |H|. Another open
+problem is to characterize all those graphs H for which δ(H, n) = ⌈(1−1/χ∗(H))n⌉. This
+is known to be the case e.g. for complete graphs [9] and, if n is large, for cycles [1] and
+for the case when H = K−
+ℓ[6]. Further observations on this problem can be found in [6]
+and [5].
+===== page 4 =====
+4
+DANIELA K¨UHN AND DERYK OSTHUS
+1.4. Algorithmic aspects. Kann [12] showed that the optimization problem of ﬁnding
+a maximum H-packing is APX-complete if H is connected and |H| ≥3 (i.e. it is not
+possible to approximate the optimum solution within an arbitrary factor unless P=NP).
+For such H and any γ > 0, we gave a polynomial time algorithm in [19] which ﬁnds a
+perfect H-packing if δ(G) ≥(1 −1/χ∗(H) + γ)n. Also note that Theorem 4 immediately
+implies that the decision problem whether a graph G has a perfect H-packing is trivially
+solvable in polynomial time in this case. On the other hand, in [19] we showed that for
+many graphs H, the problem becomes NP-complete when the input graphs are all those
+graphs G with minimum degree at least (1 −1/χ∗(H) −γ)|G|, where γ > 0 is arbitrary.
+We were able to show this if H is complete or H is a complete ℓ-partite graph where
+all colour classes contain at least two vertices. It would certainly be interesting to know
+whether this extends to all graphs H which have a component with at least three vertices.
+1.5. Organization of the paper. In the next section we introduce some basic deﬁnitions
+and then describe the extremal examples which show that our main result is best possible.
+In Section 3 we then state the Regularity lemma of Szemer´edi and the Blow-up lemma of
+Koml´os, S´ark¨ozy and Szemer´edi. In Section 4 we give a rough outline of the structure of
+the proof and state some of the main lemmas. In Section 5 we consider the case where
+G is not similar to an extremal graph. In Section 6 we investigate perfect H-packings in
+complete ℓ-partite graphs (these results are needed when we apply the Blow-up lemma in
+Sections 5 and 7). In Section 7 we consider the case where G is similar to an extremal
+graph.
+Finally, we combine the results of the previous sections in Section 8 to prove
+Theorem 4. Our proof of Theorem 4 uses ideas from [17].
+2. Notation and extremal examples
+Throughout this paper we omit ﬂoors and ceilings whenever this does not aﬀect the
+argument. We write e(G) for the number of edges of a graph G, |G| for its order, δ(G) for
+its minimum degree, ∆(G) for its maximum degree, χ(G) for its chromatic number and
+χcr(G) for its critical chromatic number as deﬁned in Section 1. We denote the degree of
+a vertex x ∈G by dG(x) and its neighbourhood by NG(x). Given a set A ⊆V (G), we
+write e(A) for the number of edges in A and deﬁne the density of A by d(A) := e(A)/
+|A|
+2
+
+.
+Given disjoint A, B ⊆V (G), an A–B edge is an edge of G with one endvertex in A
+and the other in B; the number of these edges is denoted by eG(A, B) or e(A, B) if this
+is unambiguous. We write (A, B)G for the bipartite subgraph of G whose vertex classes
+are A and B and whose edges are all A–B edges in G. More generally, we write (A, B)
+for a bipartite graph with vertex classes A and B.
+The following two propositions together show that if hcf(H)̸ = 1 then Theorem 1 is
+best possible up the the value of the constant C. Thus in this case the chromatic number
+of H is the relevant parameter which governs the existence of perfect matchings in graphs
+of large minimum degree. The ﬁrst proposition deals with the case when χ(H) ≥3 as
+well as the case when χ(H) = 2 and hcfχ(H) ≥3.
+Proposition 6. Let H be a graph with 2 ≤χ(H) =: ℓand let k ∈N.
+Let G1 be
+the complete ℓ-partite graph of order k|H| whose vertex classes U1, . . . , Uℓsatisfy |U1| =
+⌊k|H|/ℓ⌋+ 1, |U2| = ⌈k|H|/ℓ⌉−1 and ⌊k|H|/ℓ⌋≤|Ui| ≤⌈k|H|/ℓ⌉for all i ≥3. (So
+δ(G1) = ⌈(1 −1/χ(H))|G1|⌉−1.) If ℓ≥3 and hcfχ(H)̸ = 1 or if ℓ= 2 and hcfχ(H) ≥3
+then G1 does not contain a perfect H-packing.
+Proof. Suppose ﬁrst that ℓ≥3 and that hcfχ(H) is ﬁnite. In this case there are vertex
+classes Ui1 and Ui2 such that |Ui1| −|Ui2| = 1 (note that these are not necessarily U1
+===== page 5 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+5
+and U2). Consider any H-packing in G1 consisting of H1, . . . , Hr say. By induction one
+can show that |Ui1 \ (H1 ∪· · · ∪Hr)| −|Ui2 \ (H1 ∪· · · ∪Hr)| ≡1 mod hcfχ(H). But as
+hcfχ(H)̸ = 1 this implies that at least one of Ui1 \ (H1 ∪· · ·∪Hr) and Ui2 \ (H1 ∪· · ·∪Hr)
+has to be non-empty. Thus the H-packing H1, . . . , Hr cannot be perfect. If ℓ≥3 but
+hcfχ(H) = ∞then the colour classes of H have the same size and thus G1 also works.
+The case when ℓ= 2 is similar except that we have to work with U1 and U2 and can
+only assume that |U1| −|U2| ∈{1, 2}.
+□
+In the next proposition we consider the case when χ(H) = 2 and hcfc(H)̸ = 1. We
+omit its proof as it is similar to the proof of Proposition 6.
+Proposition 7. Let H be a bipartite graph with hcfc(H)̸ = 1 and let k ∈N. If hcfc(H) = 2
+and k|H| is not divisible by 4 let G2 be the disjoint union of two cliques of order k|H|/2.
+Otherwise let G2 be the disjoint union of two cliques of orders ⌊k|H|/2⌋+1 and ⌈k|H|/2⌉−
+1. (So δ(G2) ≥(1 −1/χ(H))|G1| −2.) G2 does not contain a perfect H-packing.
+□
+The following corollary gives a characterization of those graphs with hcf(H) = 1. It
+follows immediately from Propositions 6 and 7 as well as Lemmas 15–17 in Section 6. We
+will not need it in the proof of Theorem 4 but state it as the characterization may be of
+independent interest.
+Corollary 8. Let H be a graph with 2 ≤χ(H) =: ℓ. Let k′ ≫|H| be an integer and let
+G1 and G2 be the graphs deﬁned in Propositions 6 and 7 for k := ℓk′. If χ(H) ≥3 then
+G1 contains a perfect H-packing if and only if hcf(H) = 1. Similarly, if χ(H) = 2 then
+both G1 and G2 contain a perfect H-packing if and only if hcf(H) = 1.
+□
+3. The Regularity lemma and the Blow-up lemma
+The purpose of this section is to collect all the information we need about the Regularity
+lemma and the Blow-up lemma. See [18] and [14] for surveys about these. Let us start
+with some more notation. The density of a bipartite graph G = (A, B) is deﬁned to be
+dG(A, B) := eG(A, B)
+|A||B| .
+We also write d(A, B) if this is unambiguous. Given ε > 0, we say that G is ε-regular if for
+all sets X ⊆A and Y ⊆B with |X| ≥ε|A| and |Y | ≥ε|B| we have |d(A, B)−d(X, Y )| < ε.
+Given d ∈[0, 1], we say that G is (ε, d)-superregular if all sets X ⊆A and Y ⊆B with
+|X| ≥ε|A| and |Y | ≥ε|B| satisfy d(X, Y ) > d and, furthermore, if dG(a) > d|B| for all
+a ∈A and dG(b) > d|A| for all b ∈B.
+We will use the following degree form of Szemer´edi’s Regularity lemma which can be
+easily derived from the classical version. Proofs of the latter are for example included
+in [4] and [8].
+Lemma 9 (Regularity lemma). For all ε > 0 and all integers k0 there is an N = N(ε, k0)
+such that for every number d ∈[0, 1] and for every graph G on at least N vertices there
+exist a partition of V (G) into V0, V1, . . . , Vk and a spanning subgraph G′ of G such that
+the following holds:
+• k0 ≤k ≤N,
+• |V0| ≤ε|G|,
+• |V1| = · · · = |Vk| =: L,
+• dG′(x) > dG(x) −(d + ε)|G| for all vertices x ∈G,
+• for all i ≥1 the graph G′[Vi] is empty,
+===== page 6 =====
+6
+DANIELA K¨UHN AND DERYK OSTHUS
+• for all 1 ≤i < j ≤k the graph (Vi, Vj)G′ is ε-regular and has density either 0 or
+> d.
+The sets Vi (i ≥1) are called clusters, V0 is called the exceptional set. Given clusters
+and G′ as in Lemma 9, the reduced graph R is the graph whose vertices are V1, . . . , Vk
+and in which Vi is joined to Vj whenever (Vi, Vj)G′ is ε-regular and has density > d. Thus
+ViVj is an edge of R if and only if G′ has an edge between Vi and Vj.
+Given a set A ⊆V (R), we call the set of all those vertices of G which are contained
+in clusters belonging to A the blow-up of A. Similarly, if R′ is a subgraph of R, then the
+blow-up of R′ is the subgraph of G′ induced by the blow-up of V (R′).
+We will also use the Blow-up lemma of Koml´os, S´ark¨ozy and Szemer´edi [16]. It implies
+that dense regular pairs behave like complete bipartite graphs with respect to containing
+bounded degree graphs as subgraphs.
+Lemma 10 (Blow-up lemma). Given a graph F on {1, . . ., f} and positive numbers
+d, ∆, there is a positive number ε0 = ε0(d, ∆, f) such that the following holds.
+Given
+L1, . . . , Lf ∈N and ε ≤ε0, let F ∗be the graph obtained from F by replacing each vertex
+i ∈F with a set Vi of Li new vertices and joining all vertices in Vi to all vertices in Vj
+whenever ij is an edge of F. Let G be a spanning subgraph of F ∗such that for every
+edge ij ∈F the graph (Vi, Vj)G is (ε, d)-superregular. Then G contains a copy of every
+subgraph H of F ∗with ∆(H) ≤∆.
+4. Preliminaries and overview of the proof
+Let H be a graph of chromatic number ℓ≥2. Put
+(2)
+z1 := (ℓ−1)σ(H),
+z := |H| −σ(H),
+ξ := z1
+z = (ℓ−1)σ(H)
+|H| −σ(H) .
+(Recall that σ(H) is the smallest colour class in any ℓ-colouring of H.) Note that ξ < 1 if
+χcr(H) < χ(H) and so in particular if hcf(H) = 1. Let B∗denote the complete ℓ-partite
+graph with one vertex class of size z1 and ℓ−1 vertex classes of size z. Note that B∗has
+a perfect H-packing consisting of ℓ−1 copies of H. Moreover, it is easy to check that
+(3)
+χcr(H) = χcr(B∗) = ℓ−1 + ξ.
+Call B∗the bottlegraph assigned to H. We now give an overview of the proof of Theorem 4.
+In Section 5.1 we ﬁrst apply the Regularity lemma to G in order to obtain a set V0 of
+exceptional vertices and a reduced graph R. It will turn out that the minimum degree of
+R is almost (1 −1/χcr(B∗))|R|. So R has an almost perfect B∗-packing B′ by Theorem 3.
+Let B1, . . . , Bk′ denote the copies of B∗in B′. Our aim in Sections 5.2 and 5.3 is to show
+that one can take out a small number of suitably chosen copies of B∗from G to achieve
+that the following conditions hold:
+(α) Each vertex in V0 lies in one of these copies of B∗taken out from G. Moreover,
+each vertex that does not belong to a blow-up of some Bt ∈B′ also lies in one of
+these copies of B∗.
+(β) The (modiﬁed) blow-up of each Bt ∈B′ has a perfect H-packing.
+Note that if we say that we take out a copy of B∗(or H) from G then we mean that
+we delete all its vertices from G and thus also from the clusters they belong to. So in
+particular the (modiﬁed) blow-up of Bt no longer contains these vertices.
+For all t ≤k′ and all j ≤ℓlet Xj(t) denote the (modiﬁed) blow-up of the jth vertex
+class of Bt ∈B′ (where the ℓth vertex class of Bt is the small one). It will turn out
+that (β) holds if the Xj(t) satisfy the conditions in the following deﬁnition. (The graph
+===== page 7 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+7
+G′ ⊆G obtained from the Regularity lemma will play the role of G∗in Deﬁnition 11. So
+it will be easy to satisfy condition (a) of Deﬁnition 11.)
+Deﬁnition 11. Suppose that G is a graph whose order n is divisible by |B∗|. Let k ≥1
+be an integer and let ε ≪d ≪β ≪1 be positive constants.
+We say that G has a
+blown-up B∗-cover for parameters ε, d, β, k if there exists a spanning subgraph G∗of G
+and a partition X1(1), . . . , Xℓ(1), . . . , X1(k), . . . , Xℓ(k) of the vertex set of G such that
+the following holds:
+(a) All the bipartite subgraphs (Xj(t), Xj′(t))G∗of G∗between Xj(t) and Xj′(t) are
+(ε, d)-superregular whenever j̸ = j′.
+(b) |X1(t) ∪· · · ∪Xℓ(t)| is divisible by |B∗| for all t ≤k.
+(c) (1 −β1/10)|Xℓ(t)| ≤ξ|Xj(t)| ≤(1 −β)|Xℓ(t)| for all j < ℓand all t ≤k and
+| |Xj(t)| −|Xj′(t)| | ≤d|X1(t) ∪· · · ∪Xℓ(t)| for all 1 ≤j < j′ < ℓand all t ≤k.
+For all t ≤k, we call the ℓ-partite subgraph of G∗whose vertex classes are the sets
+X1(t), . . . , Xℓ(t) the t’th element of the blown-up B∗-cover. The complete ℓ-partite graph
+corresponding to the t’th element is the one whose vertex classes have sizes |X1(t)|, . . . , |Xℓ(t)|.
+Note that condition (c) implies that for all j < ℓthe ratio of |Xj(t)| to the total size of
+the tth element is a little smaller than z/|B∗| (recall that z is the size of the large vertex
+classes of B∗).
+The following lemma implies that the complete ℓ-partite graph corresponding to some
+element of a blown-up B∗-cover contains a perfect H-packing. Combined with the Blow-
+up lemma, this will imply that each element of the blown-up B∗-cover has a perfect
+H-packing. (Thus (β) will be satisﬁed if the Xj(t) are as in Deﬁnition 11.)
+Lemma 12. Let H be a graph with ℓ:= χ(H) ≥2 and hcf(H) = 1. Let ξ be as deﬁned
+in (2).
+Let 0 < d ≪β ≪ξ, 1 −ξ, 1/|H| be positive constants. Suppose that F is a
+complete ℓ-partite graph with vertex classes U1, . . . , Uℓsuch that |F| ≫|H| is divisible by
+|H|, (1 −β1/10)|Uℓ| ≤ξ|Ui| ≤(1 −β)|Uℓ| for all i < ℓand such that | |Ui| −|Uj| | ≤d|F|
+whenever 1 ≤i < j < ℓ. Then F contains a perfect H-packing.
+Lemma 12 will be proved at the end of Section 6, where we will deduce it from Lem-
+mas 18 and 19, which are also proved in that section. Lemma 12 is one of the points
+where the condition that hcf(H) = 1 is necessary.
+The following lemma shows that we can ﬁnd a blown-up B∗-cover as long as G satisﬁes
+certain properties. Roughly speaking these properties (i) and (ii) say that G is not too
+close to being one of the extremal graphs having minimum degree almost (1−1/χcr(H))n
+but not containing a perfect H-packing. We will refer to this as the non-extremal case.
+Lemma 13. Let H be a graph of chromatic number ℓ≥2 such that χcr(H) < ℓ. Let B∗
+denote the bottlegraph assigned to H and let z and ξ be as deﬁned in (2). Let
+ε′ ≪d′ ≪θ ≪τ ≪ξ, 1 −ξ, 1/|B∗|
+be positive constants. There exist integers n0 and k1 = k1(ε′, θ, B∗) such that the following
+holds.
+Suppose that G is a graph whose order n ≥n0 is divisible by |B∗| and whose
+minimum degree satisﬁes δ(G) ≥(1 −
+1
+χcr(H) −θ)n. Furthermore, suppose that G satisﬁes
+the following further properties:
+(i) G does not contain a vertex set A of size zn/|B∗| such that d(A) ≤τ.
+(ii) Additionally, if ℓ= 2 then G does not contain a vertex set A such that d(A, V (G)\
+A) ≤τ.
+===== page 8 =====
+8
+DANIELA K¨UHN AND DERYK OSTHUS
+Then there exists a family B∗of at most θ1/3n disjoint copies of B∗in G such that the
+graph G −S B∗(which is obtained from G by taking out all the copies of B∗in B∗) has
+a blown-up B∗-cover with parameters 2ε′, d′/2, 2θ, k1.
+Lemma 13 will be proved in Section 5. Lemmas 12 and 13 together with the Blow-up
+lemma imply that in the non-extremal case we can satisfy conditions (α) and (β), i.e. we
+have a perfect H-packing in this case. This is formalized in the following corollary.
+Corollary 14. Let H be a graph of chromatic number ℓ≥2 such that hcf(H) = 1.
+Let B∗denote the bottlegraph assigned to H and let z and ξ be as deﬁned in (2). Let
+θ ≪τ ≪ξ, 1 −ξ, 1/|B∗| be positive constants. There exists an integer n0 such that the
+following holds. Suppose that G is a graph whose order n ≥n0 is divisible by |B∗| and
+whose minimum degree satisﬁes δ(G) ≥(1 −
+1
+χcr(H) −θ)n. Furthermore, suppose that G
+satisﬁes the following further properties:
+(i) G does not contain a vertex set A of size zn/|B∗| such that d(A) ≤τ.
+(ii) Additionally, if ℓ= 2 then G does not contain a vertex set A such that d(A, G −
+A) ≤τ.
+Then G has a perfect H-packing.
+Proof of Corollary 14.
+Fix positive constants ε′, d′ such that
+ε′ ≪d′ ≪θ ≪τ ≪ξ, 1 −ξ, 1/|B∗|.
+An application of Lemma 13 shows that by taking out a small number of disjoint copies
+of B∗from G we obtain a subgraph which has a blown-up B∗-cover with parameters
+2ε′, d′/2, 2θ, k1. Conditions (b) and (c) in Deﬁnition 11 imply that the complete ℓ-partite
+graphs corresponding to the k1 elements of this blown-up B∗-cover satisfy the assumptions
+of Lemma 12 with d := d′/2 and where 2θ plays the role of β. Thus each of these complete
+ℓ-partite graphs contains a perfect H-packing. Condition (a) in Deﬁnition 11 ensures that
+we can now apply the Blow-up lemma (Lemma 10) to each of the k1 elements in the
+blown-up B∗-cover to obtain a perfect H-packing of this element. All these H-packings
+together with the copies of B∗taken out earlier in order to obtain the blown-up B∗-cover
+yield a perfect H-packing of G.
+□
+The extremal cases (i.e. where G satisﬁes either (i) or (ii)) will be dealt with in Section 7.
+These cases also rely on Lemma 13. For example if G satisﬁes (i) but G −A does not
+satisfy (i) or (ii), then very roughly the strategy is to apply Lemma 13 to ﬁnd a perfect
+B∗
+1-packing of G −A, where B∗
+1 is obtained from B∗by removing one of the large colour
+classes. The minimum degree of G will ensure that the bipartite subgraph spanned by A
+and V (G) −A is almost complete. This will be used to extend the B∗
+1-packing of G −A
+to a perfect B∗-packing of G. The reason we considered sets A of size zn/|B∗| in (i) is
+that this is precisely the number of vertices needed to extend each copy of B∗
+1 to a copy
+of B∗. (Recall that z was the size of the large vertex classes of B∗.)
+However, for this strategy to work, we ﬁrst need to modify the set A slighly. We will
+also take out some carefully chosen copies of H from G. One matter which complicates the
+argument is that B∗
+1 does not necessarily satisfy hcf(B∗
+1) = 1. This means that we cannot
+ﬁnd perfect B∗
+1-packing of G −A by a direct application of Lemma 13, as the blown-up
+B∗
+1-cover produced by that lemma does not necessarily yield a perfect B∗
+1-packing of G−A.
+To overcome this diﬃculty, we will work directly with the blown-up B∗
+1-cover. So the use
+of Lemma 13 in Section 7 is the reason why we do not assume hcf(H) = 1 in Lemma 13.
+It is also the reason why we allow for an error term θn in the minimum degree condition
+on G.
+===== page 9 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+9
+5. The non-extremal case: proof of Lemma 13
+The purpose of this section is to prove Lemma 13.
+5.1. Applying the Regularity lemma and choosing a packing of the reduced
+graph. We will ﬁx further constants satisfying the following hierarchy
+(4)
+0 < ε ≪ε′ ≪d′ ≪d ≪θ ≪τ ≪ξ, 1 −ξ, 1/|B∗|.
+Moreover, we choose an integer k0 such that
+(5)
+k0 ≥n1(θ, B∗),
+where n1 is as deﬁned in Theorem 3. We put
+(6)
+k1 := ⌊N(ε, k0)/|B∗|⌋,
+where N(ε, k0) is as deﬁned in the Regularity lemma (Lemma 9). In what follows, we
+assume that the order n of our given graph G is suﬃciently large for our estimates to
+hold. We now apply the Regularity lemma with parameters ε, d and k0 to G to obtain
+clusters, an exceptional set V0, a spanning subgraph G′ ⊆G and a reduced graph R. (4)
+together with the well-known fact that the minimum degree of G is almost inherited by
+its reduced graph (see e.g. [20, Prop. 9] for an explicit proof) implies that
+δ(R) ≥
+
+1 −
+1
+χcr(H) −2θ
+
+|R|
+(3)
+=
+
+1 −
+1
+ℓ−1 + ξ −2θ
+
+|R|.
+(7)
+Since |R| ≥k0 ≥n1(θ, B∗) by (5), we may apply Theorem 3 to R to ﬁnd a B∗-packing B′
+which covers all but at most
+√
+θ|R| vertices of R. (More precisely, we apply Theorem 3
+to a graph R′ which is obtained from R by adding at most θ3/4|R| new vertices and
+connecting them to all other vertices. By (3) and (7), we have δ(R′) ≥(1−1/χcr(B∗))|R′|,
+as required in Theorem 3. Removing the new vertices results in a B∗-packing of R which
+has the desired size.) We delete all the clusters not contained in some copy of B∗in B′
+from R and add all the vertices lying in these clusters to the exceptional set V0. Thus
+|V0| ≤εn +
+√
+θn ≤2
+√
+θn. From now on, we denote by R the subgraph of the reduced
+graph induced by all the remaining clusters. Thus B′ now is a perfect B∗-packing of R
+and we still have that
+δ(R) ≥
+
+1 −
+1
+ℓ−1 + ξ −2
+√
+θ
+
+|R|.
+(8)
+It is easy to check that for all B ∈B′ we can replace each cluster Va in B by a subcluster
+of size L′ := (1 −ε|B∗|)L such that for each edge VaVb of B the bipartite subgraph of
+G′ between the chosen subclusters of Va and Vb is (2ε, d/2)-superregular (see e.g. [20,
+Prop. 8]). Add all the vertices of G which do not lie in one of the chosen subclusters to
+the exceptional set V0. Then
+|V0| ≤3
+√
+θn.
+By adjusting L′ if necessary and adding a bounded number of further vertices to V0 we
+may assume that L′ is divisible by z1z. (Recall that z1 and z were deﬁned in (2).) From
+now on, we refer to the chosen subclusters as the clusters of R.
+Next we partition each of these clusters Va into a red part V red
+a
+and a blue part V blue
+a
+such that |V red
+a
+| = θ2|Va| and such that | |NG(x)∩V red
+a
+|−θ2|NG(x)∩Va| | ≤εL′ for every
+vertex x ∈G. (Consider a random partition to see that there are V red
+a
+and V blue
+a
+with
+these properties.) Together all these partitions of the clusters of R yield a partition of the
+vertices of G −V0 into red and blue vertices. We will use these partitions to ensure that
+even after some modiﬁcations which we have to carry out during the proof, the edges of
+===== page 10 =====
+10
+DANIELA K¨UHN AND DERYK OSTHUS
+the B ∈B′ will still correspond to superregular subgraphs of G′. More precisely, during
+the proof we will take out certain copies of B∗from G, but each copy will avoid all the
+red vertices. All the vertices contained in these copies of B∗will be removed from the
+clusters they belong to. However, if we look at the (modiﬁed) bipartite subgraph of G′
+which corresponds to some edge VaVb of B ∈B′, then this subgraph of G′ will still be
+(ε′, d′)-superregular since it still contains all vertices in V red
+a
+and V red
+b
+.
+The blown-up B∗-cover required in Lemma 13 will be otained from the cover corre-
+sponding to B′ by taking out a small number of copies of B∗from G. This will be done
+in two steps. Firstly, we will take out copies of B∗to ensure that for every B ∈B′ the
+size of the blow-up of each of its ℓ−1 large vertex classes is signiﬁcantly smaller than
+(z/|B∗|)times the size of the blow-up of the entire B. This will ensure that the cover
+corresponding to B′ satisﬁes condition (c) in the deﬁnition of blown-up B∗-cover (Deﬁni-
+tion 11). Moreover, each exceptional vertex will be contained in one of the copies taken
+out. So after this step we also have incorporated all the exceptional vertices. All the
+copies of B∗deleted in this process will avoid the red vertices of G. In the second step
+we will then take out a bounded number of further copies of B∗in order to achieve that
+the blow-up of each B ∈B′ is divisible by |B∗| (as required in condition (b) in Deﬁni-
+tion 11). As mentioned in the previous paragraph, the blown-up B∗-cover thus obtained
+from B′ will also satisfy condition (a) in Deﬁnition 11 since in this last step we remove
+only a bounded number of further vertices from the clusters, which does not aﬀect the
+superregularity signiﬁcantly. Finally, since the blown-up B∗cover obtained in this way
+has |B′| ≤k1 elements, we may have to split some of the blown up copies of B∗to obtain
+a blown-up B∗cover with exactly k1 elements.
+5.2. Adjusting the sizes of the vertex classes in the blow-ups of the B ∈B′.
+Let B1, . . . , Bk′ denote the copies of B∗in B′. As described at the end of the previous
+section, our next aim is to take out a small number of copies of B∗from G to achieve
+that, for all t ≤k′, the blow-up of each large vertex class of Bt is signiﬁcantly smaller
+than (z/|B∗|)times the size of the blow-up of Bt itself. It turns out that this becomes
+simpler if we ﬁrst split the blow-up of each Bt into z1z ‘smaller blow-ups’. Then we take
+out copies of B∗from G in order to modify the sizes of these smaller blow-ups. This will
+imply that sizes of the blown-up vertex classes of the original Bt’s are as desired. We will
+not remove red vertices in this process.
+Thus consider any Bt. We will think of the ℓth vertex class of Bt as the one having
+size z1. For all j < ℓ, split each of the z clusters belonging to the jth vertex class of Bt into
+z1 subclusters of equal size. Let Z′
+j((t −1)z1z + 1), . . . , Z′
+j(tz1z) denote the subclusters
+thus obtained. Similarly, split each cluster belonging to the ℓth vertex class of Bt into z
+subclusters of equal size. Let Zℓ((t −1)z1z + 1), . . . , Zℓ(tz1z) denote the subclusters thus
+obtained. Put
+k′′ := z1zk′.
+Given i ≤k′′, we think of the ℓ-partite subgraph of G′ with vertex classes Z′
+1(i), . . . , Z′
+ℓ−1(i), Zℓ(i)
+as a blown-up copy of B∗. (Indeed, note that ξ|Z′
+j(i)| = |Zℓ(i)| for all j < ℓ.) We may
+assume that about θ2|Z′
+j(i)| vertices in |Z′
+j(i)| are red and that for every vertex x ∈G
+about a θ2-fraction of its neighbours in each Z′
+j(i) are red and that the analogue holds
+for Zℓ(i). (Indeed, consider random partitions again to show that this can be guaranteed.)
+In order to achieve that the size of each large vertex class is signiﬁcantly smaller than
+the size of the entire blown-up copy, we will remove a θ-fraction of vertices from each of
+Z′
+1(i), . . . , Z′
+ℓ−1(i). We will add all these vertices to V0. The aim then is to incorporate
+===== page 11 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+11
+all the vertices in V0 by taking out copies of B∗from G. Of course, this has to be done in
+such a way that we don’t destroy the properties of the vertex classes again. So put
+L′′ := (1 −θ)L′/z1.
+For all i ≤k′′ and all j < ℓremove θL′/z1 blue vertices from Z′
+j(i) and add all these
+vertices to V0. Denote the subset of Z′
+j(i) thus obtained by Zj(i). So
+(9)
+|Zℓ(i)| = L′/z = ξL′′/(1 −θ),
+|Zj(i)| = L′′ = (1 −θ)|Zℓ(i)|/ξ
+whenever j < ℓ. Also, we now have that
+(10)
+|V0| ≤4
+√
+θn.
+Note that for all i ≤k′′ and all 0 ≤j < j′ ≤ℓthe graph (Zj(i), Zj′(i))G′ is ε′-regular and
+has density at least d′. Denote by Zred
+j
+(i) the set of red vertices in Zj(i).
+Let us now prove the following claim. Roughly speaking, it states that by taking out
+a small number of copies of B∗from G we can incorporate all the vertices in V0 and that
+this can be done without destroying the properties of the vertex classes of the blown-up
+copies of B∗.
+Claim. We can take out at most 3|V0| ≤12
+√
+θn disjoint copies of B∗from G which
+cover all the vertices in V0 and have the property that the leftover sets Yj(i) ⊆Zj(i) thus
+obtained satisfy
+(a) Zred
+j
+(i) ⊆Yj(i),
+(b) L′′ −|Y1(i)| ≤θ1/7L′′,
+(c) |Y1(i)| = · · · = |Yℓ−1(i)| ≤(1 −θ)|Yℓ(i)|/ξ.
+To prove this claim, we show that for every vertex x ∈V0 in turn we can take out either
+one, two or three disjoint copies of B∗which satisfy the following three properties.
+Firstly, x lies in one of the copies. Secondly, these copies avoid all the red vertices.
+Thirdly, when removing these copies from G then, for every i ≤k′′, we either
+delete no vertex at all in Z1(i) ∪· · · ∪Zℓ(i) or else we delete precisely z vertices
+in each of Z1(i), . . . , Zℓ−1(i) and delete either z1 or z1 −1 vertices in Zℓ(i).
+(∗)
+Together with (9) this implies that after each step the subsets obtained from the Zj(i)
+will satisfy conditions (a) and (c). We will discuss later how (b) can be satisﬁed too.
+Thus consider the ﬁrst vertex x ∈V0. To ﬁnd the copies of B∗satisfying (∗) we will
+distinguish several cases. Suppose ﬁrst that there exists an index i = i(x) such that x
+has at least θL′′ neighbours in Zj(i) for all j < ℓ.1 Take out a copy of B∗from G which
+contains x, which meets each of Z1(i), . . . , Zℓ−1(i) in z vertices and Zℓ(i) in z1 −1 vertices
+and which avoids the red vertices of G. (The existence of such copies of B∗in G easily
+follows from a ‘greedy’ argument based on the ε′-regularity of the bipartite subgraphs
+(Zj(i), Zj′(i))G′ of G′, see e.g. Lemma 7.5.2 in [8] or Theorem 2.1 in [18]. We will often
+use this and similar facts below. We can avoid the red vertices since |Zred
+j
+(i)| ≪θL′′ and
+so most of the neighbours of x in Zj(i) will be blue.)
+Next suppose that we cannot ﬁnd an index i as above. By relabelling if necessary, we
+may assume that x has at most θL′′ neighbours in Z1(i) for all i ≤k′′. Let I denote the set
+1In later steps we will ask whether a vertex x′ ∈V0 has at least θL′′ neighbours in the current set
+Zj(i) for all j < ℓ.
+===== page 12 =====
+12
+DANIELA K¨UHN AND DERYK OSTHUS
+of all those indices i for which x has at least θL′′ neighbours in Zj(i) for all j = 2, . . . , ℓ.
+To obtain a lower bound on the size of I, we now consider dG′(x). This shows that
+(k′′ −|I|)L′′(ℓ−2 + 2θ) + |I|L′′(ℓ−2 + ξ/(1 −θ) + θ)
+(9)
+≥dG′(x) −|V0|
+(10)
+≥(1 −1/χcr(H) −θ1/3)n.
+The term θ1/3n in the second line is a bound on |V0| (with room to spare – this will be
+useful later on). The above equation implies that
+(11)
+|I| ≥(1 −θ1/4)k′′.
+Now suppose that there are two indices i1, i2 ∈I such that the density dG′(Z1(i1), Zj(i2))
+is nonzero for all j = 1, . . . , ℓ−1. (Note that the last condition in Lemma 9 implies that
+then each of the bipartite subgraphs (Z1(i1), Zj(i2))G′ of G′ is ε′-regular and has density
+at least d′.) In this case we take out two disjoint copies of B∗. The ﬁrst contains x and
+has z vertices in each of Z2(i1), . . . , Zℓ−1(i1), z −1 vertices in Z1(i1) and z1 vertices in
+Zℓ(i1). Such a copy of B∗exists since i1 ∈I. The second copy will have one vertex in
+Z1(i1), z vertices in each of Z1(i2), . . . , Zℓ−1(i2) and z1 −1 vertices in Zℓ(i2). Again, these
+copies of B∗are chosen such that they avoid the red vertices of G. So we may assume
+that there are no indices i1, i2 as above.
+Suppose next that there are indices i3, i4 ∈I and j∗= j∗(i3, i4) with 2 ≤j∗≤ℓ−1 and
+such that dG′(Zj∗(i3), Zj(i4)) > 0 for all j = 2, . . . , ℓand dG′(Zj(i3), Z1(i4)) > 0 for all
+j∗̸ = j ≤ℓ. In this case we take out 2 disjoint copies of B∗again. The ﬁrst one contains x,
+has z vertices in Zj∗(i3) and in each of Z2(i4), . . . , Zℓ−1(i4) and z1 −1 vertices in Zℓ(i4).
+The second copy will have z1 vertices in Zℓ(i3) and z vertices in Z1(i4) as well as z vertices
+in each Zj(i3) with j∗̸ = j < ℓ. Again, all these copies of B∗are chosen such that they
+avoid all the red vertices. So we may assume that there are no such indices i3, i4, j∗.
+Suppose next that there are indices i5, i6, i7 ∈I and j⋄= j⋄(i5, i6, i7) with 2 ≤j⋄≤ℓ−
+1 and such that dG′(Zj⋄(i5), Zj(i7)) > 0 for all j = 1, . . . , ℓ−1 and dG′(Zj(i5), Z1(i6)) > 0
+for all j⋄̸ = j ≤ℓ.
+In this case we take out 3 disjoint copies of B∗.
+The ﬁrst copy
+contains x, has z −1 vertices in Z1(i6), z vertices in each of Z2(i6), . . . , Zℓ−1(i6) and z1
+vertices in Zℓ(i6). The second copy has one vertex in Z1(i6), z −1 vertices in Zj⋄(i5), z
+vertices in each Zj(i5) with j⋄̸ = j < ℓand z1 vertices in Zℓ(i5). The third copy has one
+vertex in Zj⋄(i5), z vertices in each of Z1(i7), . . . , Zℓ−1(i7) and z1 −1 vertices in Zℓ(i7).
+Again, all these copies of B∗are chosen such that they avoid all the red vertices. So we
+may assume that there are no such indices i5, i6, i7, j⋄.
+We will show that together with our previous three assumptions this leads to a contra-
+diction to our assumption on the minimum degree of G. For this, ﬁrst note that there are
+at least τ|I|2/4 ordered pairs of indices i, i′ ∈I for which dG′(Z1(i), Z1(i′)) > 0. Indeed,
+otherwise the union U of all the Z1(i) with i ∈I would have density at most τ/2 in G′
+and thus density at most 3τ/4 in G. But zn/|B∗|−θ1/10n ≤|U| ≤zn/|B∗| by (11). Thus
+by adding at most θ1/10n ≪τ|U| vertices to U if necessary we would obtain a set A that
+contradicts condition (i) of Lemma 13.
+Given i′ ∈I, we call an index i ∈I useful for i′ if dG′(Z1(i), Z1(i′)) > 0. Let I′ ⊆I be
+the set of all those indices i′ ∈I for which at least τ|I|/8 other indices i ∈I are useful.
+Thus
+(12)
+|I′| ≥τ|I|/8.
+===== page 13 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+13
+Note that for every pair i, i′ ∈I there exists an index j′ = j′(i, i′) with 1 ≤j′ < ℓand
+such that dG′(Zj′(i), Z1(i′)) = 0. (Otherwise we could take i′, i for i1, i2.) So in the graph
+G′ every vertex in Z1(i′) has at most (ℓ−2+ξ/(1−θ))L′′ neighbours in Z1(i)∪· · ·∪Zℓ(i).
+Clearly, 2 ≤j′ < ℓif i is useful for i′.
+Given i′ ∈I, call another index i ∈I typical for i′ if dG′(Zj(i), Z1(i′)) > 0 for all j ≤ℓ
+with j̸ = j′. Thus if i is not typical for i′ then in the graph G′ every vertex in Z1(i′)
+has at most (ℓ−2)L′′ neighbours in Z1(i) ∪· · · ∪Zℓ(i). Given i′ ∈I′, we will now show
+that at least half of the ≥τ|I|/8 indices i which are useful for i′ are also typical. Indeed,
+suppose not. Consider any vertex v ∈Z1(i′) and look at its degree in G′. We have that
+dG′(v) ≤|I|L′′(1 −τ/16)(ℓ−2 + ξ/(1 −θ)) + τ
+16|I|L′′(ℓ−2) + θ1/5n
+(11)
+≤(ℓ−2 + ξ)k′′L′′ −τξ|I|L′′/16 + 2θ1/5n ≤δ(G) −τ2n < δ(G′),
+a contradiction. (Indeed, to see the ﬁrst inequality use that the error bound θ1/5n on the
+right hand side is a bound on the number of all those neighbours of v which lie in V0 or in
+sets Zj(i) with i /∈I (c.f. (10) and (11)). Again, we have room to spare here. To check the
+third inequality use that (9) implies n−|V0| = (ℓ−1+ξ/(1−θ))L′′k′′ ≥(ℓ−1+ξ)L′′k′′. For
+the last inequality use that the Regularity lemma (Lemma 9) implies δ(G′) ≥δ(G)−2dn.)
+This shows that for every i′ ∈I′ at least τ|I|/16 indices i ∈I are both useful and typical
+for i′.
+Consider all the triples i, i′, j′ such that i ∈I, i′ ∈I′ and such that i is both useful
+and typical for i′ and where j′ = j′(i, i′) is as deﬁned after (12). It is easy to see that
+the number of such triples is at least τ|I||I′|/16. Thus there must be one pair i, j′ which
+occurs for at least τ|I′|/(16ℓ) indices i′ ∈I′. Let I′′ denote the set of all these indices i′.
+So crudely
+(13)
+|I′′|
+(12)
+≥τ 3|I|
+(11)
+≥τ4k′′.
+Note that for each i′ ∈I′′ there exists a j′′ such that 2 ≤j′′ ≤ℓand dG′(Zj′(i), Zj′′(i′)) =
+0. (Otherwise we could take i, i′, j′ for i3, i4, j∗since i is both useful and typical for i′.) So
+in the graph G′ every vertex in Zj′(i) has at most (ℓ−2)L′′ neighbours in Z1(i′)∪· · ·∪Zℓ(i′).
+Furthermore, for each i′′ ∈I \ (I′′ ∪{i}) there exists a j′′′ such that 1 ≤j′′′ < ℓ
+and dG′(Zj′(i), Zj′′′(i′′)) = 0. (Otherwise we could take i, i′, i′′, j′ for i5, i6, i7, j⋄.) Thus
+for each i′′ ∈I \ (I′′ ∪{i}) we can still say that in G′ a vertex v ∈Zj′(i) has at most
+(ℓ−2 + ξ/(1 −θ))L′′ neighbours in Z1(i′′) ∪· · · ∪Zℓ(i′′). Note that v sends at most θ1/5n
+edges to V0 and to sets Zi∗with i∗/∈I by (10) and (11). Together the above observations
+show that
+dG′(v) ≤(|I| −|I′′|)(ℓ−2 + ξ/(1 −θ))L′′ + |I′′|(ℓ−2)L′′ + θ1/5n
+≤k′′(ℓ−2 + ξ)L′′ −ξ|I′′|L′′/(1 −θ) + 2θ1/5n
+(13)
+≤δ(G) −τ5n < δ(G′),
+a contradiction.
+Thus we have shown that we can incorporate the ﬁrst exceptional vertex x by removing
+at most three copies of B∗which are as in (∗). Recall that this ensures that the subsets
+thus obtained from the Zj(i) satisfy conditions (a) and (c). Next we proceed similarly
+with all other vertices in V0. However, in order to ensure that in the end condition (b) is
+satisﬁed too, we need to be careful that we do not remove to many vertices from a single
+set Zj(i). So if the size of some set Zj(i) becomes critical after we dealt with some vertex
+in V0, then we exclude all the sets Z1(i), . . . , Zℓ(i) from consideration when dealing with
+===== page 14 =====
+14
+DANIELA K¨UHN AND DERYK OSTHUS
+the remaining vertices in V0. The deﬁnition of the critical threshold in (b) implies that
+we exclude at most
+z|V0|/(θ1/7L′′)
+(10)
+≤4z
+√
+θn/(θ1/7L′′) ≪θ1/3k′′
+indices i in this way. It is easy to check that this will not aﬀect any of the above calculations
+signiﬁcantly. This completes the proof of the claim.
+Recall that the sets Zj(i) were obtained by splitting the clusters belonging to the copies
+B1, . . . , Bk′ of B∗in B′. By taking out the copies of B∗chosen in the above process we
+modiﬁed these clusters. For all t ≤k′ and all j ≤ℓlet Xj(t) denote the union of all the
+modiﬁed clusters belonging to the jth vertex class of Bt. Thus Xj(t) = Yj((t −1)z1z +
+1) ∪· · · ∪Yj(tz1z). Moreover, (9) and (a)–(c) imply that
+(a′) all the bipartite graphs (Xj(t), Xj′(t))G′ are (ε′, d′)-superregular whenever j̸ = j′,
+(b′) (1 −θ1/8)zL′ ≤|Xj(t)| ≤(1 −θ)zL′ for all j < ℓand (1 −θ1/8)z1L′ ≤|Xℓ(t)| ≤
+z1L′,
+(c′) |X1(t)| = · · · = |Xℓ−1(t)| ≤(1 −θ)|Xℓ(t)|/ξ.
+5.3. Making the blow-ups of the B ∈B′ divisible by |B∗|. Given a subgraph S ⊆R,
+we denote by VG(S) ⊆V (G) the blow-up of V (S). Thus VG(S) is the union of all the
+clusters which are vertices of S. In particular, VG(Bi) = X1(i) ∪· · · ∪Xℓ(i). If |VG(Bi)|
+was divisible by |B∗| for each Bi ∈B′, then B′ would correspond to a blown-up B∗cover
+as required in the lemma. As already described at the end of Section 5.1, we will achieve
+this by taking out a bounded number of further copies of B∗from G. For this, we deﬁne
+an auxiliary graph F whose vertices are the elements of B′ and in which Bi, Bj ∈B′ are
+adjacent if the reduced graph R contains a copy of Kℓwith one vertex in Bi and ℓ−1
+vertices in Bj or vice versa.
+To motivate the deﬁnition of F, let us ﬁrst consider the case when F is connected. If
+Bi, Bj ∈B′ are adjacent in F then G contains a copy of B∗with one vertex in VG(Bi) and
+all the other vertices in VG(Bj) or vice versa. In fact, we can even ﬁnd |B∗| −1 disjoint
+such copies of B∗in G. Taking out a suitable number of such copies (at most |B∗| −1),
+we can achieve that the size of the subset of VG(Bi) obtained in this way is divisible by
+|B∗|. Thus we can ‘shift the remainders mod |B∗|’ along a spanning tree of F to achieve
+that |VG(B)| is divisible by |B∗| for each B ∈B∗. (To see this, use that P
+B∈B′ |VG(B)|
+is divisible by |B∗| since |G| is divisible by |B∗|.)
+Let us next show that in the case when ℓ= 2 the graph F is always connected. If
+ℓ= 2, then Bi, Bj ∈B′ are joined in F if and only R contains an edge between Bi and Bj.
+Now suppose that F is not connected and let C be any component of F. Let A ⊆V (G)
+denote the union of all those clusters which belong to some Bi ∈C. Then in the current
+subgraph of G′ there are no edges emanating from A. As we have taken out at most
+3|B∗||V0| ≤12|B∗|
+√
+θn vertices in Section 5.2 this implies that dG′(A, V (G′) \ A) ≤θ1/3.
+Since dG(x) ≤dG′(x) + 2dn for any x ∈G we have dG(A, V (G) \ A) ≤θ1/3 + 4d ≪τ, a
+contradiction to condition (ii) of Lemma 13.
+Thus in what follows we may assume that ℓ≥3 and that F is not connected. Let
+C denote the set of all components of F.
+Given a component C of F, we denote by
+VR(C) ⊆V (R) the set of all those clusters which belong to some B ∈B′ with B ∈C. Let
+VG(C) ⊆V (G) denote the union of all clusters in VR(C). We ﬁrst show that we can take
+out a bounded number of copies of B∗from G in order to make |VG(C)| divisible by |B∗|
+for each C ∈C. After that, we can ‘shift the remainders mod |B∗|’ within each component
+===== page 15 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+15
+C ∈C along a spanning tree as indicated above to make |VG(B)| divisible by |B∗| for each
+B ∈B′. For our argument, we will need the following claim.
+Claim 1. Let C1, C2 ∈C be distinct and let a ∈VR(C2). Then
+|NR(a) ∩VR(C1)| < ℓ−2
+ℓ−1|VR(C1)|.
+Suppose not. Then there is some B ∈B′ such that B ∈C1 and such that
+|NR(a) ∩B| ≥ℓ−2
+ℓ−1|B| >
+ℓ−2
+ℓ−1 + ξ |B| = (ℓ−2)z.
+This implies that a has a neighbour in at least ℓ−1 vertex classes of B. Thus R contains a
+copy of Kℓwhich consists of a together with ℓ−1 of its neighbours in B. But by deﬁnition
+of the auxiliary graph F, this means that B is adjacent in F to the copy Bi ∈B′ that
+contains a, i.e. B and Bi lie in the same component of F, a contradiction. This completes
+the proof of Claim 1.
+Claim 2. There exist a component C′ ∈C, a copy K of Kℓin R and a vertex a0 ∈
+V (R) \ (V (K) ∪VR(C′)) such that K meets VR(C′) in exactly one vertex and such that
+a0 is joined to all the remaining vertices in K.
+As δ(R) > 1/2, there exists an edge a1a2 ∈R which joins the vertex sets corresponding
+to two diﬀerent components of F, i.e. there are distinct C1, C2 ∈C such that a1 ∈VR(C1)
+and a2 ∈VR(C2). Note that (8) implies that
+(14)
+δ(R) > ℓ−2
+ℓ−1|R|.
+Thus the number of common neighbours of a1 and a2 in R is greater than ℓ−3
+ℓ−1|R|. To
+prove the claim, we will now distinguish two cases.
+Case 1.
+More than
+ℓ−3
+ℓ−1|V (R) \ VR(C1)| common neighbours of a1 and a2 lie out-
+side VR(C1).
+Let a3 be a common neighbour of a1 and a2 outside VR(C1). Claim 1 and (14) together
+imply that the number of common neighbours of a1, a2 and a3 outside VR(C1) is more
+than
+ℓ−4
+ℓ−1|V (R) \ VR(C1)|.
+Choose such a common neighbour a4. Continuing in this way, we can obtain distinct
+vertices a2, . . . , aℓoutside VR(C1) which together with a1 form a copy K of Kℓin R.
+As before, Claim 1 and (14) together imply that the number of common neighbours of
+a2, . . . , aℓoutside VR(C1) is nonzero. Let a0 be such a common neighbour. Then Claim 2
+holds with C′ := C1, K and a0. Thus we may now consider
+Case 2. More than ℓ−3
+ℓ−1|VR(C1)| common neighbours of a1 and a2 lie in VR(C1).
+In this case we proceed similarly as in Case 1. However, this time we choose a0, a3, . . . , aℓ
+inside VR(C1). Indeed, this can be done since Claim 1 and (14) together imply that each
+vertex in VR(C1) has more than ℓ−2
+ℓ−1|VR(C1)| neighbours in VR(C1). Then Claim 2 holds
+with C′ := C2.
+Claim 3. We can make |VG(B)| divisible by |B∗| for all B ∈B′ by taking out at most
+|B′||B∗| disjoint copies of B∗from G.
+We ﬁrst take out some copies of B∗from G to achieve that |VG(C)| is divisible by |B∗|
+for each C ∈C. To do this we proceed as follows. We apply Claim 2 to ﬁnd a component
+===== page 16 =====
+16
+DANIELA K¨UHN AND DERYK OSTHUS
+C1 ∈C, a copy K of Kℓin R and a vertex a0 ∈V (R)\(V (K)∪VR(C1)) such that K meets
+VR(C1) in exactly one vertex, a1 say, and such that a0 is joined to all vertices in K −a1.
+Thus G contains a copy B′ of B∗which has exactly one vertex x ∈VG(C1) and whose
+other vertices lie in clusters belonging to V (K −a1) ∪{a0}. (Indeed, we can choose the
+vertices of B′ lying in the same vertex class as x in the cluster a0 and the vertices lying
+in other vertex classes in the clusters belonging to K −a1.) In fact, G contains |B∗| −1
+(say) disjoint such copies of B∗. Now suppose that |VG(C1)| ≡j mod |B∗|. Then we
+take out j disjoint such copies of B∗from G to achieve that |VG(C1)| is divisible by |B∗|.
+Next we consider the graphs F1 := F −V (C1) and R1 := R −VR(C1) instead of F and
+R. Claim 1 and (14) together imply that δ(R1) > ℓ−2
+ℓ−1|R1|. Now suppose that |C| ≥3.
+Then similarly as in the proof of Claim 2 one can ﬁnd a component C2 ∈C \ {C1}, a
+copy K′ of Kℓin R1 and a vertex a′
+0 ∈V (R1) \ (V (K′) ∪VR(C2)) such that K′ meets
+VR(C2) in exactly one vertex, a2 say, and such that a′
+0 is joined to all vertices in K −a2.
+As before, we take out at most |B∗| −1 copies of B∗from G to achieve that |VG(C2)|
+is divisible by |B∗|.
+As |G| was divisible by |B∗|, we can continue in this fashion to
+achieve that |VG(C)| is divisible by |B∗| for all components C ∈C. In this process, we
+have to take out at most (|C| −1)(|B∗| −1) copies of B∗from G. Now we consider each
+component C ∈C separately. By proceeding as in the connected case for each C and
+taking out at most (|C| −1)(|B∗| −1) further copies of B∗from G in each case, we can
+make |VG(B)| divisible by |B∗| for each B ∈B′. Hence, in total, we have taken out at
+most (|C| −1)(|B∗| −1) + (|B′| −|C|)(|B∗| −1) ≤|B′||B∗| copies of B∗from G.
+B′ now corresponds to a blown-up B∗-cover as desired in the lemma, except that it
+has k′ ≤k1 elements. (Recall that k1 was deﬁned in (6).) But by considering random
+partitions, it is easy to see that one can split these elements to obtain a blown-up B∗-cover
+as required. The B∗-packing B∗in Lemma 13 consists of all the copies of B∗taken out
+during the proof. Thus |B∗| ≤3|V0| + |B′||B∗| ≤12
+√
+θn + |B′||B∗| ≤θ1/3n, as desired.
+6. Packings in complete ℓ-partite graphs
+In this section, we prove several results which together imply Lemma 12. However,
+almost all of the results of this section are also used directly in Section 7.
+Clearly, a complete ℓ-partite graph has a perfect H-packing if all its vertex classes
+have equal size which is divisible by |H|. Together the following two lemmas show that
+if hcf(H) = 1 then we still have a perfect H-packing if the sizes of the vertex classes are
+permitted to deviate slightly. (By Proposition 6 this is false if χ(H) ≥3 and hcf(H)̸ = 1 or
+if χ(H) = 2 and hcfχ(H) > 2.) In Lemma 15 we ﬁrst consider the case when hcfχ(H) = 1.
+In Lemma 16 we then deal with the remaining case (i.e. when H is bipartite, hcf(H) = 1
+but hcfχ(H) = 2).
+Lemma 15. Suppose that H is a graph of chromatic number ℓ≥2 such that hcfχ(H) = 1.
+Let B∗be the bottlegraph assigned to H. Let D′ ≫|H| be an integer divisible by |H|. Let
+a be an integer such that |a| ≤|B∗|. Given 1 ≤i1 < i2 ≤ℓ, let G be a complete ℓ-partite
+graph with vertex classes U1, . . . , Uℓsuch that |Ui1| = D′ +a, |Ui2| = D′ −a and |Ur| = D′
+for all r̸ = i1, i2. Then G contains a perfect H-packing.
+Proof. Let q denote the number of optimal colourings of H. First note that by taking out
+at most qℓ! disjoint copies of H from G we may assume that D′ is divisible by q(ℓ−1)!|H|.
+Consider the complete ℓ-partite graph G′ whose vertex classes U ′
+1, . . . , U ′
+ℓall have size D′.
+Thus |G| = |G′|. We will think of G and G′ as two graphs on the same vertex set whose
+vertex classes are roughly identical. Recall that G′ has a perfect H-packing.
+===== page 17 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+17
+Our aim is to choose a suitable such H-packing H′ in G′ and to show that it can
+be modiﬁed into a perfect H-packing of G. To choose H′, we will consider all optimal
+colourings of H. Let c1, . . . , cq be all these colourings. Let xj
+1 ≤xj
+2 ≤· · · ≤xj
+ℓdenote the
+sizes of the colour classes of cj. Put
+k :=
+D′
+q(ℓ−1)!|H|.
+Let Sℓdenote the set of all permutations of {1, . . ., ℓ}. Given j ≤q, let H′
+j be an H-
+packing in G′ which, for all s ∈Sℓ, contains precisely k copies of H which in the colouring
+cj have their s(i)th colour class in U ′
+i (for all i = 1, . . . , ℓ). Thus H′
+j consists of ℓ!k copies
+of H and covers precisely k(ℓ−1)!|H| vertices in each vertex class U ′
+i of G′. Moreover,
+we choose all the H′
+j to be disjoint from each other. Thus the union H′ of H′
+1, . . . , H′
+q is
+a perfect H-packing in G′.
+We will now show that H′ can be modiﬁed into a perfect H-packing of G. Roughly,
+the reason why this can be done is the following. Clearly, we may assume that a > 0. So
+H′ has less than |Ui1| vertices in its i1th vertex class and more than |Ui2| vertices in its
+i2th vertex class. We will modify H′ slightly by interchanging some vertex classes in some
+copies of H in H′. As hcfχ(H) = 1 this can be done in such a way that the H-packing
+obtained from H′ covers one vertex more in its i1th vertex class than H′ and one vertex
+less in its i2th vertex class. Continuing in this fashion we obtain an H-packing which
+covers the correct number of vertices in each vertex class.
+For all j ≤q and r < ℓput dj
+r := xj
+r+1 −xj
+r. Since hcfχ(H) = 1, we can ﬁnd bj
+r ∈Z
+such that
+1 =
+q
+X
+j=1
+ℓ−1
+X
+r=1
+bj
+rdj
+r.
+(Here we take bj
+r := 0 if dj
+r = 0.) In order to modify the H-packing H′ we proceed as
+follows. For all j ≤q and r < ℓwe consider bj
+r. If bj
+r ≥0 we choose bj
+r of the copies
+of H in H′
+j ⊆H′ which in the colouring cj have their rth vertex class in U ′
+i1 and their
+(r+1)th vertex class in U ′
+i2. We change each of these copies of H such that they now have
+their rth vertex class in U ′
+i2 and its (r + 1)th vertex class in U ′
+i1. All the other vertices
+remain unchanged. Note the number of vertices in the i1th vertex class covered by this
+new H-packing increases by bj
+rdj
+r whereas the number of covered vertices in the i2th vertex
+class decreases by bj
+rdj
+r.
+If bj
+r < 0 we choose |bj
+r| of the copies of H in H′
+j which in the colouring cj have their
+rth vertex class in U ′
+i2 and their (r + 1)th vertex class in U ′
+i1. This time, we change each
+of these copies of H such that they now have their rth vertex class in U ′
+i1 and its (r +1)th
+vertex class in U ′
+i2. Note that all these copies of H will automatically be distinct for
+diﬀerent pairs j, r.
+Let H∗denote the modiﬁed H-packing obtained by proceeding as described above a
+times (where all the copies of H which we change are chosen to be distinct). We have
+to check that H∗is a perfect H-packing of G. For all i ≤ℓlet ni denote the number of
+vertices in the ith vertex class covered by H∗. Thus ni = D′ whenever i̸ = i1, i2. We have
+to check that ni1 = D′ + a and ni2 = D′ −a. But
+ni1 = D′ + a
+q
+X
+j=1
+ℓ−1
+X
+r=1
+bj
+rdj
+r = D′ + a
+===== page 18 =====
+18
+DANIELA K¨UHN AND DERYK OSTHUS
+and
+ni2 = D′ −a
+q
+X
+j=1
+ℓ−1
+X
+r=1
+bj
+rdj
+r = D′ −a,
+as required.
+□
+Lemma 16. Suppose that H is a bipartite graph such that hcfc(H) = 1 and hcfχ(H) = 2.
+Let B∗be the bottlegraph assigned to H. Let D′ ≫|H| be an integer divisible by |H|.
+Let a be an integer such that |a| ≤|B∗|. Let G be a complete bipartite graph with vertex
+classes U1 and U2 such that |U1| = D′ + a and |U2| = D′ −a. Then G contains a perfect
+H-packing.
+Proof. Clearly, we may assume that a > 0. Our ﬁrst aim is to take out a small number
+of disjoint copies of H from G to obtain sets U ′
+i ⊆Ui with |U ′
+1| = |U ′
+2|. To do this, we will
+use the fact that hcfχ(H) = 2. So let c1, . . . , cq be all the optimal colourings of H. Let
+xj
+1 ≤xj
+2 denote the sizes of the colour classes of cj. Since hcfχ(H) = 2, we can ﬁnd bj ∈Z
+such that 2 = Pq
+j=1 bj(xj
+2 −xj
+1). (Here we take bj := 0 if xj
+2 = xj
+1.) For each j = 1, . . . , q
+in turn we take out a|bj| copies of H from G. If bj ≥0 each of these a|bj| copies will meet
+U1 in xj
+2 vertices and U2 in xj
+1 vertices. If bj < 0 then each of these copies will have xj
+1
+vertices in U1 and xj
+2 vertices in U2. We choose all these copies of H to be disjoint. It is
+easy to check that the subsets U ′
+1 and U ′
+2 obtained from U1 and U2 in this way have the
+same size, u′ say. Note that |H| divides 2u′ since |H| divides |U1|+|U2|. Also observe that
+if |H| even divides u′, then G[U ′
+1 ∪U ′
+2] (and thus also G itself) has a perfect H-packing.
+So we may assume that |H| does not divide u′ but that it does divide 2u′. Hence |H| is
+even and u′ = |H|k/2 where k is an odd integer.
+We will now use the fact that hcfc(H) = 1 to show that we can take out further copies
+of H from G to achieve that the subsets U ′′
+1 and U ′′
+2 obtained in this way have the same
+size and that this size is divisible by |H|. As hcfc(H) = 1 there exists a component C
+of H such that |C| is odd. Using the fact that |H| is even and thus |H −C| is odd it is
+easy to see that there exists a 2-colouring of H whose colour classes both have odd size
+and another 2-colouring whose colour classes both have even size. We may assume that
+c1 and c2 are such colourings, i.e. that both x1
+1 and x1
+2 are odd and both x2
+1 and x2
+2 are
+even. Let k1 := |H|/2−x2
+1 and k2 := |H|/2−x1
+1. Take out k1 copies of H with x1
+1 vertices
+in U ′
+1 and x1
+2 vertices in U ′
+2. Then take out k2 copies of H with x2
+2 vertices in U ′
+1 and x2
+1
+vertices in U ′
+2. Let U ′′
+1 and U ′′
+2 denote the subsets obtained from U ′
+1 and U ′
+2 in this way.
+It is easy to check that
+|U ′′
+1 | = |U ′′
+2 | = u′ −|H|
+2 (|H| −x1
+1 −x2
+1) = |H|
+2 (k −|H| + x1
+1 + x2
+1).
+But k −|H| + x1
+1 + x2
+1 is even and so |U ′′
+1 | is divisible by |H|, as desired.
+□
+The next lemma is an analogue of Lemma 16 for perfect H-packings in graphs which
+are the disjoint union of two cliques. It will be needed in the proof of Lemma 23.
+Lemma 17. Suppose that H is a bipartite graph such that hcfc(H) = 1. Let B∗be the
+bottlegraph assigned to H. Let D′ ≫|H| be an integer divisible by |H|. Let a be an integer
+such that |a| ≤|B∗|. Let G be the disjoint union of two cliques of order D′ + a and D′ −a
+respectively. Then G contains a perfect H-packing.
+===== page 19 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+19
+Proof. Clearly, we may assume that a > 0. Let G1 be the clique of order D′ + a and
+let G2 be the clique of order D′ −a. Our aim is to take out disjoint copies of H from G
+in order to obtain subcliques G′
+i ⊆Gi such that |G′
+i| is divisible by |H| for both i = 1, 2.
+(Then each G′
+i (and thus also G itself) has a perfect H-packing.)
+Let C1 ≤· · · ≤Cs denote the components of H. Since hcfc(H) = 1, we can ﬁnd bj ∈Z
+such that 1 = Ps
+j=1 bj|Cj|. For each j = 1, . . . , s in turn we take out a|bj| copies of H
+from G. If bj ≥0 each of these a|bj| copies will meet G1 in Cj and G2 in H −Cj. If
+bj < 0 then each of these copies will meet G1 in H −Cj and G2 in Cj. We choose all
+these copies of H to be disjoint. Let G′
+1 and G′
+2 denote the subcliques obtained from G1
+and G2 in this way. Then
+|G′
+1| = D′ + a −a
+X
+j: bj≥0
+bj|Cj| + a
+X
+j: bj<0
+bj(|H| −|Cj|) = D′ + a
+X
+j: bj<0
+bj|H|.
+Thus |H| divides |G′
+1|. Similarly one can show that |H| divides |G′
+2|.
+□
+The following lemma states that if G is a complete ℓ-partite graph which is very close
+to being bottle-shaped then G contains a perfect H-packing as long as the ratio of the
+smallest to the largest vertex class a bit larger than in the bottlegraph B∗of H. (The
+terms involving D′ in (i) and (ii) ensure that the latter condition holds.)
+Lemma 18. Suppose that H is a graph of chromatic number ℓ≥2 such that hcf(H) = 1.
+Let B∗be the bottlegraph assigned to H. Let z and z1 be as deﬁned in (2). Let D′ ≫|H|
+be an integer divisible by |B∗|. Let G be a complete ℓ-partite graph with vertex classes
+U1, . . . , Uℓwhose order n ≫D′ is divisible by |B∗|. Let ui := |Ui| for all i. Suppose that
+(i) | (ui −D′) −z(n −ℓD′)/|B∗| | ≤|B∗| for all i < ℓand
+(ii) | (uℓ−D′) −z1(n −ℓD′)/|B∗| | ≤|B∗|.
+Then one can take out ℓD′/|H| disjoint copies of H from G to obtain a subgraph G∗⊆G
+such that, writing n∗:= |G∗| = n −ℓD′ and u∗
+i := |Ui ∩V (G∗)|, we have u∗
+i = zn∗/|B∗|
+for all i < ℓand u∗
+ℓ= z1n∗/|B∗|. So in particular, G∗contains a perfect B∗-packing and
+thus G contains a perfect H-packing.
+Proof. Let us ﬁrst consider the case when hcfχ(H) = 1. Put ai := (ui −D′) −z(n −
+ℓD′)/|B∗| for all i < ℓand aℓ:= (uℓ−D′) −z1(n −ℓD′)/|B∗|. Thus Pℓ
+i=1 ai = 0 and
+|ai| ≤|B∗| for all i ≤ℓ. Consider the complete ℓ-partite graph G′ whose ith vertex class
+has size D′+ai. By repeated applications of Lemma 15 one can show that this graph has a
+perfect H-packing H. View G′ as a subgraph of G such that the ith vertex class of G′ lies
+in Ui. Then the subgraph G∗obtained from G by removing all the copies of H in H (and
+thus deleting precisely the vertices in V (G′) ⊆V (G)) is as required in the lemma. In the
+remaining case when hcfχ(H)̸ = 1 (and thus χ(H) = 2, hcfc(H) = 1 and hcfχ(H) = 2)
+we proceed similarly except that we now apply Lemma 16 instead of Lemma 15.
+□
+The next lemma shows that we can achieve the conditions in the setup of Lemma 18
+when larger deviations from the bottle-shape are allowed.
+Lemma 19. Let H, B∗, z, z1, G, Ui, ui and D′ be deﬁned as in the previous lemma,
+except that we now no longer assume that hcf(H) = 1 and that G satisﬁes (i) and (ii) and
+we only require D′ ≥0 to be any integer divisible by |B∗|. Suppose that χcr(H) < ℓand
+ai := z(n −ℓD′)/|B∗| −(ui −D′) ≥0 where ai ≤n/(ℓ3|B∗|2) for all i < ℓ. Then one can
+take out at most ℓ2 Pℓ−1
+i=1 ai disjoint copies of B∗from G to obtain a subgraph G∗⊆G
+===== page 20 =====
+20
+DANIELA K¨UHN AND DERYK OSTHUS
+such that, writing n∗:= |G∗| and u∗
+i := |Ui ∩V (G∗)|, conditions (i) and (ii) of Lemma 18
+hold with n replaced by n∗and with ui replaced by u∗
+i .
+Proof. First note that we only need to consider the case when D′ = 0. Indeed, to reduce
+the general case, suppose that Lemma 19 holds if D′ = 0. Now instead of G we consider
+the graph G′ obtained from G by removing D′ vertices from each vertex class. Apply
+Lemma 19 to G′ to obtain a graph G∗⊆G′. Let U ∗
+1 , . . . , U ∗
+ℓdenote the vertex classes
+of G∗. Then the vertex classes obtained from the U ∗
+i by adding the D′ vertices span a
+subgraph of G as desired in the lemma. We may also assume that u1 ≤· · · ≤uℓ−1. Let
+k := n/|B∗| and let ξ be as deﬁned in (2). Note that
+(15)
+ui = kz −ai for i < ℓ
+and
+uℓ= ξzk +
+ℓ−1
+X
+i=1
+ai.
+We now take out disjoint copies of B∗from G in order to achieve that the subsets of
+U1, . . . , Uℓ−1 thus obtained have almost the same size.
+More precisely, we proceed as
+follows. For every i = 1, . . . , ℓ−2 let ri := ⌊(uℓ−1 −ui)/(z −z1)⌋. Put
+r :=
+ℓ−2
+X
+i=1
+ri ≤(ℓ−2)(kz −aℓ−1) −Pℓ−2
+i=1(kz −ai)
+z −z1
+=
+Pℓ−2
+i=1 ai −(ℓ−2)aℓ−1
+z −z1
+.
+For every i = 1, . . . , ℓ−2 in turn remove ri copies of B∗from G, each having z1 vertices
+in Ui and z vertices in every other set Uj. Then the subsets U ′
+i obtained from the Ui in
+this way satisfy 0 ≤|U ′
+ℓ−1| −|U ′
+i| < z −z1 for all i = 1, . . . , ℓ−2 and
+|U ′
+ℓ| −ξ|U ′
+ℓ−1| = uℓ−ξuℓ−1 −r(z −z1)
+(15)
+≥(ℓ−1 + ξ)aℓ−1 ≥0.
+Next we will take out further copies of B∗from G in order to achieve that the size of the
+ℓth vertex class is about ξ-times as large as the size of any other vertex class. In each
+step we remove ℓ−1 copies of B∗, for every i = 1, . . . , ℓ−1 one copy having z1 vertices
+in the ith vertex class and z vertices in each other class. A straightforward calculation
+shows that after
+
+|U ′
+ℓ| −ξ|U ′
+ℓ−1|
+(ℓ−1)z −(ℓ−2)z1 −ξz1
+
+steps the subsets U ∗
+i obtained from the U ′
+i in this way span a subgraph as required in the
+lemma.
+□
+Proof of Lemma 12.
+Let D′ be an integer as in Lemma 18. Consider the graph F given
+in Lemma 12. By taking out at most ℓ−2 disjoint copies of H from F if necessary, we
+may assume that |F| is divisible by |B∗|. It is easy to check that F satisﬁes the conditions
+in Lemma 19 if |F| ≫D′. Thus Lemmas 19 and 18 together imply Lemma 12.
+□
+7. Proof of the extremal cases
+In most of the extremal cases, we know that G contains several large almost independent
+sets A1, . . . , Aq where 1 ≤q < ℓ. In the preliminary Lemma 21 we show that we can modify
+the Ai slightly to obtain sets A∗
+1, . . . , A∗
+q which together with V (G) \ Sq
+i=1 A∗
+i induce an
+almost complete (q + 1)-partite graph.
+In the proof of Lemma 21 below we need the following observation.
+===== page 21 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+21
+Lemma 20. Let i be a positive integer and let G be a graph of order n whose average
+degree satisﬁes d := d(G) ≥2i. Then G contains at least
+dn
+4(i + 1)∆(G)
+disjoint i-stars.
+Proof. Let k := ⌈dn/(4(i + 1)∆(G))⌉. We take out the disjoint i-stars greedily. So in
+each step we delete i + 1 vertices and thus at most (i + 1)∆(G) edges. So after < k steps
+the remaining subgraph G′ of G has at least e(G) −k(i + 1)∆(G) ≥dn/4 edges and thus
+d(G′) ≥d/2 ≥i. So G′ contains an i-star. This shows that the number of disjoint i-stars
+we can ﬁnd greedily is at least k.
+□
+Lemma 21. Suppose that H is a graph of chromatic number ℓ≥2 such that χcr(H) < ℓ.
+Let B∗denote the bottlegraph assigned to H. Let ξ, z and z1 be as deﬁned in (2) and let
+0 < τ ≪ξ, 1 −ξ, 1/|B∗|. Let |B∗| ≪D′ ≪C be integers such that D′ is divisible by
+|B∗|. Let G be a graph whose order n ≫C, 1/τ is divisible by |B∗| and whose minimum
+degree satisﬁes δ(G) ≥(1 −
+1
+χcr(H))n + C. Furthermore, suppose that for some 1 ≤q < ℓ
+there are disjoint sets A1, . . . , Aq ⊆V (G) which satisfy |Ai| = (n−2ℓD′)z/|B∗|+2D′ and
+d(Ai) ≤τ. Let Aq+1 := V (G) \ Sq
+i=1 Ai. Then there are sets A∗
+1, . . . , A∗
+q+1 which satisfy
+the following properties:
+(i) Let A∗denote the union of A∗
+1, . . . , A∗
+q+1 and put n∗:= |A∗|. Then G −A∗has a
+perfect H-packing. Moreover n −n∗≤τ 3/5n.
+(ii) |A∗
+i | = (n∗−ℓD′)z/|B∗| + D′ and d(A∗
+i ) ≤τ 2/5 for all i ≤q.
+(iii) For all i, j ≤q + 1 with j̸ = i each vertex in A∗
+i has at least (1 −τ 1/5)|A∗
+j|
+neighbours in A∗
+j.
+Proof.
+First note that the minimum degree condition on G and (3) imply that the
+neighbourhood of each vertex x ∈G can avoid almost |A1| = · · · = |Aq| vertices of G but
+no more. Given an index i ≤q + 1, we call a vertex x ∈Ai i-bad if x has at least τ1/3|Ai|
+neighbours in Ai. Since d(Ai) ≤τ for each i ≤q, for such i’s the number of i-bad vertices
+is at most τ 2/3|Ai|. Call a vertex x ∈Ai i-useless if x has at most (1−τ1/4)|Aj| neighbours
+in Aj for some j̸ = i. Thus if i ≤q every i-useless vertex is also i-bad. In particular,
+for each i ≤q there are at most τ2/3|Ai| vertices which are i-useless. To estimate the
+number uq+1 of (q+1)-useless vertices we count the number e(Aq+1, V (G)\Aq+1) of edges
+emanating from Aq+1. We have
+q|A1|δ(G) −2
+q
+X
+i=1
+e(Ai) −2
+q
+2
+
+|A1|2 ≤e(Aq+1, V (G) \ Aq+1)
+≤uq+1[(q −1)|A1| + (1 −τ 1/4)|A1|] + (|Aq+1| −uq+1)q|A1|
+which implies that the number uq+1 of (q + 1)-useless vertices is at most τ 2/3|Aq+1|. So
+in total, at most τ 2/3n vertices of G are i-useless for some i ≤q + 1.
+Given j̸ = i, we call a vertex x ∈Ai j-exceptional if x has at most τ 1/3|Aj| neighbours
+in Aj. Thus every such x is both i-useless and i-bad. It will be important later that
+the number of vertices which are i-useless for some i is much smaller than the number
+of neighbours in Aj of a non-j-exceptional vertex. By interchanging i-bad vertices with
+i-exceptional vertices if necessary, we may assume that for each i for which there exist
+i-exceptional vertices, we don’t have i-bad vertices. Note that after we have interchanged
+===== page 22 =====
+22
+DANIELA K¨UHN AND DERYK OSTHUS
+vertices every non-j-exceptional vertex still has at least τ 1/3|Aj|/2 neighbours in Aj.
+Similarly, every non-i-bad vertex still has at most 2τ 1/3|Ai| neighbours in Ai and every
+non-i-useless vertex still has at least (1 −2τ 1/4)|Aj| neighbours in Aj for every j̸ = i.
+For each index i ≤q in turn we now proceed as follows in order to take care of the
+i-exceptional vertices. Let Si ⊆V (G) \ Ai denote the set of i-exceptional vertices and
+assume that si := |Si| > 0. We will choose a set Si of si disjoint z-stars in G[Ai] and
+interchange the star centres with the i-exceptional vertices. To show the existence of such
+stars, note that ∆(Ai) ≤2τ 1/3|Ai| since by our assumption no vertex in Ai is i-bad.
+Moreover, we can bound the number of edges in G[Ai] by
+e(Ai) ≥δ(G)|Ai| −|G −(Ai ∪Si)||Ai| −e(Ai, Si)
+2
+≥1
+2|Ai|
+
+1 −
+1
+ℓ−1 + ξ
+
+n −
+
+n −
+n
+ℓ−1 + ξ −si
+
+−2siτ 1/3 + C
+2
+
+≥1
+2|Ai| (C/2 + si/2) .
+We only have C/2 instead of C in the second line since we have to compensate for the
+fact that the size of the Ai’s is not exactly n/(ℓ−1 + ξ). Thus G[Ai] has average degree
+at least C/2 + si/2 ≥2z. Lemma 20 now implies that G[Ai] contains at least
+(C/2 + si/2)|Ai|
+8(z + 1)τ1/3|Ai| ≥si
+disjoint z-stars, as required. We still denote the modiﬁed sets by Ai and let S := Sq
+i=1 Si.
+We now choose a set B of |S| disjoint copies of B∗in G, each containing precisely one
+of the stars in S. Moreover, each such copy will have precisely z vertices in every Ai with
+i ≤q. To see that such copies exist, we will ﬁrst show that G[Aq+1] contains many disjoint
+copies of B∗
+1, where B∗
+1 denotes the subgraph of B∗obtained by removing q of the large
+vertex classes. For this, let nq+1 := |Aq+1|. Then
+δ(G[Aq+1])
+nq+1
+≥δ(G) −|A1 ∪· · · ∪Aq|
+n
+·
+n
+nq+1
+≥
+
+1 −
+1
+ℓ−1 + ξ −
+q
+ℓ−1 + ξ
+
+ℓ−1 + ξ
+ℓ−q −1 + ξ
+= 1 −
+1
+ℓ−q −1 + ξ
+= 1 −
+1
+χcr(B∗
+1).
+(16)
+(The fact that C ≫D′ enables us to ignore the terms involving the constant D′ when
+estimating n/nq+1.) Since τ 1/5 ≪χcr(B∗
+1) −(χ(B∗
+1) −1), by repeated applications of
+the Erd˝os-Stone theorem (see (1)) we can ﬁnd τ1/5nq+1 disjoint copies of B∗
+1 in G[Aq+1].
+Since at most τ 2/3nq+1 vertices in Aq+1 are (q + 1)-useless, we may assume that all of
+these copies of B∗
+1 avoid the (q + 1)-useless vertices. Moreover, all the stars S ∈S are
+disjoint and it is easy to see that none of the vertices of such a star S can be i-useless
+where Ai is the set which originally contained S. The latter implies that each vertex of S
+is joined to at least (1 −2τ 1/4)|Aj| vertices in Aj for every j̸ = i. Thus in particular,
+each vertex of S is joined to all vertices in almost all of the copies of B∗
+1 selected above.
+Altogether, the above shows that we can greedily choose the set B of |S| disjoint copies of
+B∗as follows: for each copy, ﬁrst choose a star S ∈S, then choose a copy of B∗
+1 selected
+===== page 23 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+23
+above all of whose vertices are joined to all vertices in S. If the centre of S was moved
+into Aq+1, we interchange it with some vertex in the copy of B∗
+1. Finally we choose the
+remaining vertices of B∗. Let A′
+i be the subset of Ai which contains all those vertices that
+do not lie in a copy of B∗in B. Note that
+(17)
+|Ai \ A′
+i| ≤|B∗||S| ≤|B∗|τ 2/3n.
+After this process we have removed all the i-exceptional vertices for all i ≤q.
+The next step is to deal with the useless vertices (and thus also with the (q + 1)-
+exceptional vertices). For each such vertex x we will move x into another vertex class
+or/and we will remove a copy of B∗which contains x. (We do the former if x lies in the
+set U deﬁned below.) Let U denote the set of all vertices in A′
+1∪· · ·∪A′
+q which had at most
+(1 −τ 1/4)|Aq+1| neighbours in Aq+1. So in particular, each u ∈U is i-useless where i ≤q
+is the index such that u ∈A′
+i. Thus |U| ≤τ2/3n. (Moreover, if q = ℓ−1 then U contains
+all the (q + 1)-exceptional vertices. If q < ℓ−1 then there are no (q + 1)-exceptional
+vertices.) Note that each u ∈U ∩A′
+i must still have at least τ 1/3|A′
+i| neighbours in its
+own class A′
+i. Moreover, as in (16) one can show that each u ∈U satisﬁes
+(18)
+|N(u) ∩A′
+q+1| ≥δ(G) −|A1 ∪· · · ∪Aq| −|Aq+1 \ A′
+q+1|
+(17)
+≥
+
+1 −
+1
+χcr(B∗
+1) −τ 3/5
+
+|A′
+q+1|.
+Let A′′
+1, . . . , A′′
+q+1 denote the sets obtained from the A′
+i by moving all the vertices in U
+to A′
+q+1. Then (16) and (18) together with the fact that τ 1/5 ≪χcr(B∗
+1) −(χ(B∗
+1) −1)
+imply that
+(19)
+δ(G[A′′
+q+1]) ≥
+
+1 −
+1
+χcr(B∗
+1) −τ1/2
+
+|A′′
+q+1| ≥
+
+1 −
+1
+ℓ−q −1 + τ1/5
+
+|A′′
+q+1|.
+(If q = ℓ−1 then we will only use the ﬁrst inequality in (19).) Consider the graph K
+obtained from the complete (q + 1)-partite graph with vertex classes A′′
+1, . . . , A′′
+q+1 by
+making A′′
+q+1 into a clique. Let K′′ denote the subgraph of K obtained by deleting D′
+vertices from each of the ﬁrst q classes and (ℓ−q)D′ vertices from A′′
+q+1. An application of
+Lemmas 19 and 18 shows that by taking out at most ℓ3|U|+D′ ≤2ℓ3τ 2/3n disjoint copies
+of H from K′′ one can obtain a subgraph K′′′ whose vertex classes A′′′
+1 , . . . , A′′′
+q+1 satisfy
+|A′′′
+i | = z|K′′′|/|B∗| for all i ≤q. Moreover, each of these copies of H meets A′′
+q+1 in an
+(ℓ−q)-partite graph. Together with (19) and the Erd˝os-Stone theorem this shows that
+for each of these copies of H in K′′ we can take out a copy of H from G which intersects
+the q + 1 vertex classes in exactly the same way and avoids all the useless vertices. We
+add all these copies of H in G to the set B. Adding the ℓD′ vertices set aside (when going
+from K to K′′) to the vertex classes again we thus obtain vertex sets A⋄
+1, . . . , A⋄
+q+1 such
+that |A⋄
+i | = (n⋄−ℓD′)z/|B∗| + D′ for all i ≤q, where n⋄:= |A⋄
+1 ∪· · · ∪A⋄
+q+1|.
+By the bound in (17) and the previous paragraph we have removed at most 3ℓ3|B∗|τ 2/3n ≪
+τ 1/3n vertices so far. Thus for all i ≤q + 1 every vertex in A⋄
+i still has at least τ 1/3|A⋄
+j|/3
+neighbours in each other A⋄
+j with j ≤q (since it is non-j-exceptional). Moreover, since
+we have moved the vertices in U, for all i ≤q every vertex in A⋄
+i still has at least
+(1 −3τ 1/4)|A⋄
+q+1| neighbours in A⋄
+q+1. Also, d(A⋄
+i ) ≤τ 2/5/2 for all i ≤q (note that ex-
+changing i-exceptional vertices with i-bad vertices does not aﬀect the density too much).
+For all i ≤q in turn, we now add further copies of B∗to B in order to cover all those
+i-useless vertices which still lie in A⋄
+i . Let U ′ denote the set of all these vertices. Again,
+each such copy of B∗will meet every A⋄
+i with i ≤q in precisely z vertices. It is easy to see
+===== page 24 =====
+24
+DANIELA K¨UHN AND DERYK OSTHUS
+that these copies of B∗can be found greedily. This follows similarly as before since |U ′|
+is much smaller than the number of neighbours in any A⋄
+j of such a (non-j-exceptional)
+vertex u ∈U ′ and since each u ∈U ′ is joined to almost all vertices in A⋄
+q+1. More pre-
+cisely, given u ∈U ′ ∩A⋄
+k, let i ≤q with i̸ = k be such that |N(u) ∩A⋄
+i | is minimal. Note
+that this implies that |N(u) ∩A⋄
+j| ≥|A⋄
+j|/3 for all j ≤q with j̸ = i, k. We choose the
+copy of B∗containing u by ﬁrst picking z neighbours of u in A⋄
+i which are not i-useless
+(this can be done since u has at least τ 1/3|A⋄
+i |/3 neighbours in A⋄
+i ). Then we pick a copy
+of B∗
+1 in A⋄
+q+1 which is joined to all the z + 1 vertices chosen before and which also avoids
+all the useless vertices. Finally, we pick the remaining vertices.
+Call a vertex u ∈A⋄
+q+1 worthless if u has at most (1 −3τ 1/4)|A⋄
+i | neighbours in A⋄
+i for
+some i ≤q. Thus every worthless vertex is either (q+1)-useless or lies in U. In particular,
+at most τ 2/3n vertices are worthless. For each worthless vertex u we will remove a copy
+of B∗containing u. Since u has at least τ 1/3|A⋄
+i |/3 neighbours in A⋄
+i for each i ≤q, it is
+easy to see that this can be done if q = ℓ−1. So suppose that q < ℓ−1.
+We now consider all the worthless vertices u in turn. Again, we let i ≤q be such that
+|N(u) ∩A⋄
+i | is minimal. Thus |N(u) ∩A⋄
+j| ≥|A⋄
+j|/3 for all j ≤q with j̸ = i. Choose a
+set Tu of z neighbours of u in A⋄
+i . Let Nu denote the set of all those common neighbours
+of the vertices from Tu in the set A⋄
+q+1 which are not worthless. Thus
+(20)
+|Nu| ≥(1 −τ 1/5)|A⋄
+q+1|.
+We will show that there are many disjoint copies of B∗
+1 in G[Nu] such that all but one
+vertex class in each of these copies lie in the neighbourhood of u. We will call such a copy
+of B∗
+1 good for u.
+Let t := ⌈3/ξ⌉. Let K∗denote the complete (ℓ−q)-partite graph with ℓ−q −1 vertex
+classes of size zt and one vertex class of size z1t. Note that χcr(K∗) = χcr(B∗
+1). Thus
+Theorem 3 together with (20) and the ﬁrst inequality in (19) imply that G[Nu] contains a
+K∗-packing which covers all but at most τ 1/6|Nu| vertices. On the other hand, similarly
+as in (18) we have
+|N(u) ∩Nu|
+(20)
+≥
+
+1 −
+1
+χcr(B∗
+1) −τ 1/6
+
+|Nu|
+(3)
+=
+(ℓ−q −2 + ξ)zt
+(ℓ−q −1 + ξ)zt −τ 1/6
+
+|Nu|
+≥
+(ℓ−q −2)zt + 2z
+|K∗|
++ τ 1/7
+
+|Nu|,
+where the last inequality holds since ξzt ≥2z + 2|K∗|τ1/7. Thus there are many copies
+of K∗in the K∗-packing such that u is joined to at least z vertices in all but at most one
+class. Each such copy of K∗gives a copy of B∗
+1 which is good for u. Take such a copy
+of B∗
+1, exchange u with an appropriate vertex, extend the new copy of B∗
+1 to a copy of B∗
+(which will meet A⋄
+i precisely in Tu) and remove it. Since there is room to spare in the
+calculations above, we can do this for every worthless vertex u in turn.
+Let A∗
+i denote the subset of all those vertices in A⋄
+i which are not covered by some copy
+of B∗or H in B. Then the sets A∗
+1, . . . , A∗
+q+1 are as required in the lemma.
+□
+We ﬁrst deal with the case where G looks very much like the complete ℓ-partite graph
+whose vertex class sizes are a multiple of those of the bottlegraph B∗of H.
+Lemma 22. Suppose that H is a graph of chromatic number ℓ≥2 such that hcf(H) = 1.
+Let B∗denote the bottlegraph assigned to H. Let ξ, z and z1 be as deﬁned in (2) and
+let 0 < τ ≪ξ, 1 −ξ, 1/|B∗|. Let |B∗| ≪D ≪C be integers such that D is divisible by
+===== page 25 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+25
+2|B∗|. Let G be a graph whose order n ≫C, 1/τ is divisible by |B∗| and which satisﬁes
+the following two properties:
+(i) δ(G) ≥(1 −
+1
+χcr(H))n + C.
+(ii) The vertex set of G can be partitioned into A1, . . . , Aℓsuch that, for all i < ℓ, we
+have |Ai| = (n −ℓD)z/|B∗| + D and d(Ai) ≤τ.
+Then G has a perfect H-packing.
+Proof. Our aim is to ﬁnd a subgraph of G for which it is clear that we can apply the
+Blow-up lemma to ﬁnd a perfect H-packing. We ﬁrst apply Lemma 21 with q := ℓ−1 and
+D′ := D/2 to obtain sets A∗
+1, . . . , A∗
+ℓ. Let G∗denote the subgraph of G induced by the
+union of all these A∗
+i . So G −G∗has a perfect H-packing. It is easy to see (and follows
+from Lemma 18 applied with D′ = D/2) that the complete ℓ-partite graph with vertex
+classes A∗
+1, . . . , A∗
+ℓhas a perfect H-packing. Since in G∗each vertex in A∗
+i has at least
+(1 −τ 1/5)|A∗
+j| neighbours in each other A∗
+j the bipartite subgraph of G∗between every
+pair A∗
+i , A∗
+j of sets is (2τ 1/5, 1/2)-superregular. Hence the Blow-up lemma implies that
+G∗has a perfect H-packing. Together with all the copies of H chosen so far this yields a
+perfect H-packing in G.
+□
+Another family of graphs having large minimum degree but not containing a perfect H-
+packing can be obtained from a complete ℓ-partite graph whose vertex classes are multiples
+of those of the bottlegraph B∗as follows: remove all edges between the smallest vertex
+class (Aℓsay) and one of the others (Aℓ−1 say), remove one vertex x from Aℓ, delete all
+the edges between x and A1 and add x to A1, add all edges within the remainder of Aℓ
+and add a suﬃcient number of edges within Aℓ−1. The next lemma deals with the case
+where G is similar to this family of graphs, although slightly more dense.
+Lemma 23. Suppose that H is a graph of chromatic number ℓ≥2 such that hcf(H) = 1.
+Let B∗denote the bottlegraph assigned to H. Let ξ, z and z1 be as deﬁned in (2) and let
+0 < τ ≪ξ, 1−ξ, 1/|B∗|. Then there exists an integer s0 = s0(τ, H) such that the following
+holds. Let |B∗| ≪D ≪C be integers such that D is divisible by s0. Let G be a graph
+whose order n ≫C, 1/τ is divisible by |B∗| and which satisﬁes the following properties:
+(i) δ(G) ≥(1 −
+1
+χcr(H))n + C.
+(ii) There are disjoint vertex sets A1, . . . , Aℓ−2 in G such that |Ai| = (n−ℓD)z/|B∗|+
+D and d(Ai) ≤τ for all i ≤ℓ−2.
+(iii) The graph G1 := G−Sℓ−2
+i=1 Ai contains a vertex set A such that d(A, V (G1)\A) ≤
+τ.
+Then G has a perfect H-packing.
+Proof. Put
+p := ⌊4/ξ⌋.
+Fix further constants ε′, d′, θ, τ2, . . . , τp such that
+0 < ε′ ≪d′ ≪θ ≪τ ≪τ2 ≪τ3 ≪· · · ≪τp ≪ξ, 1 −ξ, 1/|B∗|.
+Let B∗
+1 be the complete bipartite graph with vertex classes of size z1 and z (in other words,
+it is the subgraph of B∗induced by its two smallest vertex classes). Let k1(ε′, θ, B∗
+1) be
+as deﬁned in Lemma 13. Put
+s0 := 4k1(p!)|B∗
+1||B∗|.
+Let q := ℓ−2 and Aq+1 := V (G1). If ℓ≥3 we ﬁrst apply Lemma 21 with D′ = D/2
+to obtain sets A∗
+1, . . . , A∗
+q+1. Let G∗denote the subgraph of G induced by all the A∗
+i and
+===== page 26 =====
+26
+DANIELA K¨UHN AND DERYK OSTHUS
+put n∗:= |G∗|. Thus G∗was obtained from G by taking out a small number of disjoint
+copies of H and n −n∗≤τ3/5n. We have to show that G∗has a perfect H-packing. Put
+G∗
+1 := G[A∗
+q+1] and n∗
+1 := |G∗
+1|. Note that n∗
+1 is divisible by |B∗
+1|. (In the case when ℓ= 2
+we put G∗= G∗
+1 = G.) Also, it will be crucial later on that
+(21)
+δ(G∗
+1)
+n∗
+1
+≥1 −
+1
+χcr(B∗
+1) −τ1/2 =
+ξ
+1 + ξ −τ1/2.
+This can be proved in the same way as (16), the only diﬀerence is that we have to account
+for the fact that V (G) and V (G∗) are not quite the same. (But since n −n∗≤τ 3/5n, we
+can compensate for this by including the error term τ 1/2 in the above.)
+Ideally, we would like to choose a perfect B∗
+1-packing in G∗
+1 using Lemma 13. If ℓ≥3
+we would like to extend each copy of B∗
+1 to a copy of B∗by adding suitable vertices in
+A∗
+1 ∪· · · ∪A∗
+q. Inequality (21) implies that G∗
+1 has suﬃciently large minimum degree for
+this. However, we cannot apply Lemma 13 directly to G∗
+1 since the condition (ii) is not
+satisﬁed. So we will consider the ‘almost components’ of G∗
+1 instead.
+Note that if C′ ⊆V (G∗
+1) is such that d(C′, V (G∗
+1)\C′) ≤τp then |C′| ≥δ(G∗
+1)−τpn∗
+1 ≥
+ξn∗
+1/3. Let r ≤p be maximal such that there is a partition C1, . . . , Cr of V (G∗
+1) with
+d(Cj, V (G∗
+1) \ Cj) ≤τr for all j ≤r. We have just seen that r ≤3/ξ < p and
+(22)
+
+ξ
+1 + ξ −τ1/2
+r
+
+n∗
+1 ≤|Cj| ≤
+
+1
+1 + ξ + τ1/2
+r
+
+n∗
+1.
+Moreover, r ≥2 since d(A ∩V (G∗
+1), V (G∗
+1) \ A) ≤τ2.
+Recall that the aim is to choose a perfect B∗
+1-packing in G∗
+1[Cj] (for all j ≤r) and
+to extend each copy of B∗
+1 to a copy of B∗by adding suitable vertices in A∗
+1 ∪· · · ∪A∗
+q.
+Our choice of r ensures that no G∗
+1[Cj] is close to an extremal graph and thus to ﬁnd a
+perfect B∗
+1-packing we can argue similarly as in the non-extremal case (c.f. Lemma 13 and
+Corollary 14).
+More precisely, we proceed as follows. The ﬁrst step is to tidy up the sets Cj to ensure
+that every vertex in Cj has only few neighbours in G∗
+1 −Cj. (The latter implies that the
+minimum degree of each graph G∗
+1[Cj] is about δ(G∗
+1).) Given a set C′ ⊆V (G∗
+1), put
+C
+′ := V (G∗
+1) \ C′. We say that a vertex x ∈Cj is j-useless if it has less than ξ|Cj|/3
+neighbours in Cj. By (21) each j-useless vertex x has at least ξ|Cj|/3 neighbours in Cj.
+Since we assumed that d(Cj, Cj) ≤τr, this implies that the number of j-useless vertices
+is at most τ 3/4
+r
+|Cj|. For all j ≤r we remove every j-useless vertex x ∈Cj and add x
+to some Ci which contains at least ξ|Ci|/3 neighbours of x. We denote by C′
+j the sets
+thus obtained from the Cj. So every vertex in C′
+j has at least ξ|C′
+j|/4 neighbours in C′
+j.
+Moreover, d(C′
+j, C′
+j) ≤τ 2/3
+r
+.
+We say that a vertex x ∈C′
+j j-bad if x has at least τ1/6
+r
+|C′
+j| neighbours in C′
+j. Thus
+there exist at most τ 1/2
+r
+|C′
+j| such vertices. For each such vertex x in turn we take out a
+copy of B∗
+1 = Kz,z1 from G∗
+1[C′
+j] which contains x. All these copies of B∗
+1 can be found
+greedily since each vertex in C′
+j has at least ξ|C′
+j|/4 neighbours in C′
+j (and thus we can
+apply for instance the Erd˝os-Stone theorem). We denote by B′
+j the set of all copies of B∗
+1
+chosen for the j-bad vertices. Let C′′
+j be the subset obtained from C′
+j in this way. Put
+n′′ := |C′′
+1 ∪· · · ∪C′′
+r |.
+Our next aim is to take out a bounded number of copies of H to ensure that for each
+j ≤r the size of the subset thus obtained from C′′
+j is divisible by |B∗
+1|. Let D′ := D/(4r).
+===== page 27 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+27
+Choose integers tj > 0 and aj such that |C′′
+j | = |B∗
+1|tj + aj + 4D′ where Pr
+i=1 aj = 0 and
+|aj| < |B∗
+1|. Note that this implies |B∗
+1| P tj = n′′ −D.
+We now need to distinguish the cases when ℓ≥3 and ℓ= 2. Let us ﬁrst consider the
+case when ℓ≥3. Let G′ be the graph obtained from the complete (ℓ−2)-partite graph
+with vertex classes of size D/4 by adding r complete bipartite graphs KD′+aj,D′ (with
+1 ≤j ≤r) and joining all the vertices of these bipartite graphs to all the vertices of the
+complete (ℓ−2)-partite graph. So |G′| = ℓD/4. An r-fold application of Lemma 15 shows
+that G′ contains a perfect H-packing H′. This in turn implies that we can greedily take
+out |H′| = ℓD/(4|H|) disjoint copies of H from G to achieve that the subsets A⋄
+i and C⋄
+j
+thus obtained from the sets A∗
+i and C′′
+j have the following sizes (where n⋄= n∗−ℓD/4
+denotes the remaining number of vertices in the graph):
+(23)
+|A⋄
+i | = |A∗
+i | −D/4
+and thus
+|A⋄
+i | = z(n⋄−ℓD/4)/|B∗| + D/4
+and
+(24)
+|C⋄
+j | = |C′′
+j | −2D′ −aj = |B∗
+1|tj + D/(2r).
+Note that every vertex in C⋄
+j still has at most 2τ 1/6
+r
+|C⋄
+j | neighbours in C⋄
+j . Thus
+(25)
+δ(G∗
+1[C⋄
+j ])
+(21)
+≥
+
+ξ
+1 + ξ −τ 1/2
+
+n∗
+1 −2τ 1/6
+r
+n∗
+1
+(22)
+≥(ξ −τ 1/7
+r
+)|C⋄
+j |
+(3)
+>
+
+1 −
+1
+χcr(B∗
+1)
+
+|C⋄
+j |
+and
+(26)
+d(C⋄
+j , C
+⋄
+j) ≤τ 1/7
+r
+.
+The arguments in the case when ℓ= 2 are similar except that now we consider the
+graph G′ consisting of r complete subgraphs of sizes 2D′ + aj (where j = 1, . . . , r). An
+(r −1)-fold application of Lemma 17 shows that G′ has a perfect H-packing. So we can
+proceed similarly as before to obtain sets C⋄
+j which satisfy (24)–(26).
+In order to show that G∗
+1[C⋄
+j ] has a perfect B∗
+1-packing we wish to apply Lemma 13
+with τr+1/2 playing the role of τ to ﬁnd a blown-up B∗
+1-cover. (We will then use the fact
+that hcf(H) = 1 and Lemmas 18 and 19 to ﬁnd a suitable perfect B∗
+1-packing of G∗
+1[C⋄
+j ]
+which is extendable to a perfect H-packing of the whole graph.) Inequality (25) shows
+that G∗
+1[C⋄
+j ] satisﬁes the requirement on the minimum degree in Lemma 13. We will now
+check that G∗
+1[C⋄
+j ] also satisﬁes the conditions (i) and (ii) there. So suppose that G∗
+1[C⋄
+j ]
+does not satisfy (ii) and let C′ ⊆C⋄
+j be such that d(C′, C⋄
+j \ C′) ≤τr+1/2. Using that
+|Ci \ C⋄
+i | ≪τr+1|Ci| for all i ≤r it is easy to see that the r + 1 sets C′ ∩Cj, Cj \ C′,
+Ci (i̸ = j) would then contradict the choice of r. Thus G∗
+1[C⋄
+j ] satisﬁes (ii). Suppose
+next that G∗
+1[C⋄
+j ] does not satisfy (i). Let C′ ⊆C⋄
+j be such that |C′| = z|C⋄
+j |/|B∗
+1| and
+d(C′) ≤τr+1/2. Let x ∈C′ by any vertex which has at most τr+1|C′| neighbours in C′.
+Then
+dG∗
+1[C⋄
+j ](x) ≤τr+1|C′| + |C⋄
+j \ C′| ≤
+
+τr+1 + 1 −
+z
+|B∗
+1|
+
+|C⋄
+j |
+(25)
+< δ(G∗
+1[C⋄
+j ]),
+a contradiction. (In the ﬁnal inequality, we also used the fact that 1−z/|B∗
+1| = ξ/(1+ξ).)
+Thus we can apply Lemma 13 to G∗
+1[C⋄
+j ] to obtain a B∗
+1-packing B∗
+j in G∗
+1[C⋄
+j ] such that the
+graph G⋄
+j := G∗
+1[C⋄
+j ]−S B∗
+j (which is obtained by removing all those vertices which lie in a
+copy of B∗
+1 in B∗
+j ) has a blown-up B∗
+1-cover with parameters 2ε′, d′/2, 2θ, k := k1(ε′, θ, B∗
+1).
+Note that this blown-up B∗
+1-cover does not necessarily yield a perfect B∗
+1-packing of G⋄
+j
+as we need not have hcf(B∗
+1) = 1. This will cause diﬃculties later on.
+===== page 28 =====
+28
+DANIELA K¨UHN AND DERYK OSTHUS
+Recall that, when removing the j-bad vertices from C′
+j, we have already set aside a B∗
+1-
+packing B′
+j. For each B ∈B∗
+j ∪B′
+j we now greedily choose z vertices in each of A⋄
+1, . . . , A⋄
+q
+such that all these vertices form a copy of B∗together with B. We remove these copies
+of B∗and still denote the subsets of the A⋄
+i obtained in this way by A⋄
+i . Also, we still
+denote the remaining number of vertices in G by n⋄. Then it is easy to see that the second
+equation in (23) still holds for all i.
+Consider the blown-up B∗
+1-cover of G⋄
+j.
+Let {Xj
+i (t) | 1 ≤t ≤k, i = 1, 2} be a
+partition of V (G⋄
+j) as in the deﬁnition of a blown-up B∗
+1-cover (Deﬁnition 11). For all
+j ≤r and all t ≤k we would like to apply the Blow-up lemma in order to ﬁnd a B∗
+1-
+packing which covers precisely the vertices in Xj
+1(t) ∪Xj
+2(t). To be able to do this, we
+need that the complete bipartite graph with vertex classes Xj
+1(t) and Xj
+2(t) contains a
+perfect B∗
+1-packing. Clearly, the latter is the case if |Xj
+1(t)| = z|Xj
+1(t) ∪Xj
+2(t)|/|B∗
+1| and
+|Xj
+2(t)| = z1|Xj
+1(t) ∪Xj
+2(t)|/|B∗
+1|. We will now show that this can be achieved by taking
+out a small number of further copies of H from G. (Note that this would be much simpler
+to achieve if we could assume that hcf(B∗
+1) = 1.)
+Put D′′ := D/(4rk) and xj(t) := (|Xj
+1(t) ∪Xj
+2(t)| −2D′′)/|B∗
+1|. If ℓ≥3 consider a
+random partition of A⋄
+i into kr sets A⋄j
+i (t) (j ≤r, t ≤k) such that |A⋄j
+i (t)| = zxj(t)+D′′.
+(It is straightforward to check that these numbers sum up to exactly |A⋄
+i |.) Consider
+the complete ℓ-partite graph Gj(t) with vertex classes A⋄j
+1 (t), . . . , A⋄j
+ℓ−2(t), Xj
+1(t), Xj
+2(t).
+As is easily seen, the sizes of these classes satisfy the conditions of Lemma 19 with D′′
+playing the role of D′ in that lemma. Thus we can apply Lemma 19 and then Lemma 18
+to obtain a subgraph ˜Gj(t) of Gj(t) which is obtained by removing a few copies of H
+as described there. So this gives us a collection ˜Hj(t) of at most θ1/20|Gj(t)| disjoint
+copies of H in Gj(t) such that the subsets ˜Aj
+1(t), . . . , ˜Aj
+ℓ−2(t), ˜
+Xj
+1(t), ˜Xj
+2(t) obtained from
+A⋄j
+1 (t), . . . , A⋄j
+ℓ−2(t), Xj
+1(t), Xj
+2(t) by deleting all those vertices which lie in some copy of
+H in ˜Hj(t) satisfy
+| ˜Aj
+i(t)| = z˜nj/|B∗| = | ˜Xj
+1(t)|
+for all i ≤ℓ−2 and
+| ˜Xj
+2(t)| = ξz˜nj/|B∗|,
+where ˜nj := | ˜Gj(t)|. (We get the bound of θ1/20|Gj(t)| copies by observing that we can
+apply Lemma 19 with aℓ−1 ≤θ1/15|Gj(t)| from Deﬁnition 11 and ai = 0 for i ≤ℓ−2.)
+For each copy H′ ∈˜Hj(t) of H in turn we greedily remove a copy of H in G⋄
+j ⊆G
+which intersects the sets A⋄j
+1 (t), . . . , A⋄j
+ℓ−2(t), Xj
+1(t), Xj
+2(t) in the same way as H′. (Note
+that we are able to do this as Lemma 21(iii) and the fact we considered a random partition
+of the A⋄
+i imply that all vertices in G⋄
+j are adjacent to almost all vertices in each A⋄j
+i (t).
+Similarly, all vertices in A⋄j
+i (t) are adjacent to almost all vertices in each other A⋄j
+i′ (t).
+Moreover, the pair (Xj
+1(t), Xj
+2(t)) is (2ε′, d′/2)-superregular. This enables us to construct
+the required number of copies of H in G⋄
+j if we begin the construction of each copy
+with the vertices that lie in Xj
+1(t) ∪Xj
+2(t).
+Since θ ≫d′ we have to be careful that
+we do not destroy the superregularity of the leftover subsets of the sets Xj
+i (t) in this
+process. We can get around this diﬃculty by considering a random red-blue partition
+of the vertices as described in Section 5.1 again and removing only copies of H whose
+vertices are all blue.) We think of ˜Aj
+1(t), . . . , ˜Aj
+ℓ−2(t), ˜
+Xj
+1(t), ˜Xj
+2(t) as the subsets obtained
+from A⋄j
+1 (t), . . . , A⋄j
+ℓ−2(t), Xj
+1(i), Xj
+2(t) in this way. We can now apply the Blow-up lemma
+to ﬁnd a B∗
+1-packing which covers precisely the vertices in ˜Xj
+1(t) ∪˜Xj
+2(t). The union of
+===== page 29 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+29
+all these B∗
+1-packings over all t ≤k and all j ≤r forms a B∗
+1-packing B1 which covers
+precisely the leftover vertices of the graphs G⋄
+j with j ≤r. If ℓ= 2 then B1 together with
+all the copies of B∗
+1 = B∗and H chosen earlier yields a perfect H-packing of G.
+If ℓ≥3 then our aim is to extend B1 to a B∗-packing by adding all the remaining
+vertices in the sets A⋄
+i . So for all i ≤ℓ−2 let A′
+i be the subset of A⋄
+i which is left over
+after removing the copies of H in the union (over all j and t) of the sets ˜Hj(t) described
+above. In order to extend B1 to a B∗-packing which also covers the vertices in the sets
+A′
+i, we consider the following (ℓ−1)-partite auxiliary graph J. The vertex classes of J
+are A′
+1, . . . , A′
+ℓ−2, B1. The subgraph of J induced by A′
+1, . . . , A′
+ℓ−2 is nothing else than
+the (ℓ−2)-partite subgraph of G induced by these sets. J contains an edge between
+x ∈A′
+j and B∗
+1 ∈B1 if x is joined (in G) to all vertices of B∗
+1. Using Lemma 21(iii) and
+the fact that we deleted only comparatively few vertices so far, it is easy to check that
+in each of the
+ℓ−1
+2
+
+bipartite subgraphs forming J, every vertex is adjacent to all but a
+τr+1-fraction of the vertices in the other class (with room to spare). Thus the bipartite
+subgraphs are all (2τr+1, 1/2)-superregular. Let B∗
+2 be the complete (ℓ−1)-partite graph
+with ℓ−2 vertex classes of size z and one vertex class of size 1. The Blow-up lemma
+implies that J has a perfect B∗
+2-packing. This corresponds to a B∗-packing (and thus also
+an H-packing) in G. Together with all the copies of H chosen earlier this yields a perfect
+H-packing in G.
+□
+The ﬁnal lemma in this section deals with the remaining ‘extremal’ possibilities: so G
+contains at least one large almost independent set A but does not satisfy the conditions
+of either of the two previous lemmas.
+Lemma 24. Suppose that H is a graph of chromatic number ℓ≥3 such that hcf(H) = 1.
+Let B∗denote the bottlegraph assigned to H. Let ξ, z and z1 be as deﬁned in (2) and let
+0 < τ ≪τ ′ ≪ξ, 1 −ξ, 1/|B∗|. Then there exists an integer s1 = s1(τ, τ ′, H) such that the
+following holds. Let |B∗| ≪D ≪C and 1 ≤q ≤ℓ−2 be integers such that D is divisible
+by s1. Let G be a graph whose order n ≫C, 1/τ is divisible by |B∗| and which satisﬁes
+the following properties:
+(i) δ(G) ≥(1 −
+1
+χcr(H))n + C.
+(ii) There are disjoint vertex sets A1, . . . , Aq in G such that |Ai| = (n−ℓD)z/|B∗|+D
+and d(Ai) ≤τ for all i ≤q.
+(iii) G does not contain disjoint vertex sets A′
+1, . . . , A′
+q+1 such that |A′
+i| = (n−ℓD)z/|B∗|+
+D and d(A′
+i) ≤τ′ for all i ≤q + 1.
+(iv) If q = ℓ−2, then the graph G1 := G −Sℓ−2
+i=1 Ai contains no vertex set A so that
+d(A, V (G1) \ A) ≤τ ′.
+Then G has a perfect H-packing.
+Proof. Let θ := τ 1/2. Fix further constants ε′, d′ such that
+0 < ε′ ≪d′ ≪τ ≪τ ′ ≪ξ, 1 −ξ, 1/|B∗|.
+Let B∗
+1 denote the complete (ℓ−q)-partite graph with ℓ−q −1 vertex classes of size z
+and one vertex class of size z1. Let k1(ε′, θ, B∗
+1) be as deﬁned in Lemma 13. Put
+s1 := 2k1|B∗
+1||B∗|.
+Let Aq+1 := V (G)\ Sq
+i=1 Ai. As in the proof of Lemma 23, we ﬁrst apply Lemma 21 with
+D′ = D/2 to obtain sets A∗
+1, . . . , A∗
+q+1. Let G∗denote the subgraph of G induced by all
+the A∗
+i and put n∗:= |G∗|. Thus G∗was obtained from G by taking out a small number
+===== page 30 =====
+30
+DANIELA K¨UHN AND DERYK OSTHUS
+of disjoint copies of H and n−n∗≤τ 3/5n. Put G∗
+1 := G[A∗
+q+1] and n∗
+1 := |G∗
+1|. Note that
+n∗
+1 is divisible by |B∗
+1|. Moreover, as in (16) or (21) one can show that
+(27)
+δ(G∗
+1) ≥
+
+1 −
+1
+χcr(B∗
+1) −τ 1/2
+
+n∗
+1.
+Similarly as in Lemma 23, to ﬁnd a perfect H-packing in G∗our aim is to choose a
+perfect B∗
+1-packing in G∗
+1 and extend each copy of B∗
+1 to a copy of B∗by adding suitable
+vertices in A∗
+1 ∪· · · ∪A∗
+q. Again, we wish to apply Lemma 13 with τ ′/2 playing the role
+of τ to G∗
+1 in order to do this. Thus we have to check that G∗
+1 satisﬁes the conditions
+of Lemma 13. Inequality (27) implies that G∗
+1 satisﬁes the condition on the minimum
+degree. Suppose that G∗
+1 does not satisfy condition (i) of Lemma 13. So there exists a
+set A′ ⊆V (G∗
+1) such that |A′| = zn∗
+1/|B∗
+1| and d(A′) ≤τ ′/2. It is easy to check that
+(1 −τ 1/2)|A1| ≤|A′| ≤(1 + τ 1/2)|A1|. Thus by changing a small number of vertices we
+obtain a set A′′ ⊆V (G)\(A1∪· · ·∪Aq) such that d(A′′) ≤2τ 1/2+τ ′/2 ≤τ ′. But then the
+sets A1, . . . , Aq, A′′ contradict condition (iii) in Lemma 24. So G∗
+1 satisﬁes condition (i)
+of Lemma 13. Next suppose that q = ℓ−2 and G∗
+1 does not satisfy condition (ii) of
+Lemma 13. So G∗
+1 contains a set A with d(A, V (G∗
+1) \ A) ≤τ ′/2. Since V (G1) and V (G∗
+1)
+are almost the same, this in turn implies that the graph G1 deﬁned in (iv) contains a set
+A with d(A, V (G1) \ A) ≤2τ ′/3, a contradiction to the assumption in (iv). Thus we may
+assume that G∗
+1 also satisﬁes condition (ii) of Lemma 13. So we can apply Lemma 13
+to G∗
+1. This shows that we can take out a small number of copies of B∗
+1 to obtain a
+subgraph of G∗
+1 which has a blown-up B∗
+1-cover. We can then proceed similarly as in the
+ﬁnal part of the proof of Lemma 23.
+□
+8. Proof of Theorem 4
+We will now combine the results of Sections 5 and 7 to prove Theorem 4. Fix constants
+0 < ε′ ≪d′ ≪θ ≪τ1 ≪· · · ≪τℓ−1 ≪ξ, 1 −ξ, 1/|B∗|.
+Let D ≫|B∗| be an integer satisfying the conditions in Lemmas 22–24. Let C ≫D, 1/τ.
+By taking out at most ℓ−2 disjoint copies of H from G if necessary, we may assume
+that the order n of our given graph G is divisible by |B∗|. (The existence of such copies
+follows from the Erd˝os-Stone-theorem.) We are done if G satisﬁes conditions (i) and (ii)
+of Corollary 14 with τ1 playing the role of τ.
+So suppose ﬁrst that G violates (i). Thus there is some set A ⊆V (G) of size zn/|B∗|
+such that d(A) ≤τ1.
+Choose q ≤ℓ−1 maximal such that there are disjoint sets
+A′
+1, . . . , A′
+q ⊆V (G) with |A′
+i| = zn/|B∗| and d(A′
+i) ≤τq for all i ≤q.
+So q ≥1 by
+our assumption. By removing a constant number of vertices from each A′
+i we obtain sub-
+sets Ai with |Ai| = z(n −ℓD)/|B∗| + D and d(Ai) ≤2τq. If q = ℓ−1 then Lemma 22
+shows that G has a perfect H-packing. Thus we may assume that q ≤ℓ−2. But then we
+can apply either Lemma 23 with τq+1 playing the role of τ or Lemma 24 with 2τq playing
+the role of τ and τq+1 playing the role of τ ′.
+If G satisﬁes condition (i) in Corollary 14 but violates (ii) then we are done by Lemma 23
+applied with τ := τ1. This completes the proof of Theorem 4.
+□
+9. Acknowledgement
+We would like to thank Oliver Cooley for his comments on an earlier version of this
+manuscript.
+===== page 31 =====
+THE MINIMUM DEGREE THRESHOLD FOR PERFECT GRAPH PACKINGS
+31
+References
+[1] S. Abbasi, The solution of the El-Zahar problem, Ph.D. Thesis, Rutgers University 1998.
+[2] N. Alon and E. Fischer, Reﬁning the graph density condition for the existence of almost K-factors,
+Ars Combinatorica 52 (1999), 296–308.
+[3] N. Alon and R. Yuster, H-factors in dense graphs, J. Combin. Theory B 66 (1996), 269–282.
+[4] B. Bollob´as, Modern Graph Theory, Graduate Texts in Mathematics 184, Springer-Verlag 1998.
+[5] O. Cooley, Embedding problems for graphs and hypergraphs, M.Phil. Thesis, Birmingham University
+2006.
+[6] O. Cooley, D. K¨uhn and D. Osthus, Perfect packings with complete graphs minus an edge, Eu-
+rop. J. Combin. 28 (2007), 2143-2155.
+[7] K. Corr´adi and A. Hajnal, On the maximal number of independent circuits in a graph, Acta
+Math. Acad. Sci. Hungar. 14 (1963), 423–439.
+[8] R. Diestel, Graph Theory (3rd edition), Graduate Texts in Mathematics 173, Springer-Verlag 2005.
+[9] A. Hajnal and E. Szemer´edi, Proof of a conjecture of Erd˝os, Combinatorial Theory and its Applica-
+tions (Vol. 2) (P. Erd˝os, A. R´enyi and V. T. S´os eds.), Colloq. Math. Soc. J. Bolyai 4, North-Holland,
+Amsterdam (1970), 601–623.
+[10] P. Hell and D.G. Kirkpatrick, Scheduling, matching and colouring, Colloquia Math. Soc. Bolyai 25
+(1978), 273–279.
+[11] P. Hell and D.G. Kirkpatrick, On the complexity of general graph factor problems, SIAM J. Com-
+puting 12 (1983), 601–609.
+[12] V. Kann, Maximum bounded H-matching is MAX SNP-complete, Information Processing Letters 49
+(1994), 309–318.
+[13] K. Kawarabayashi, K−
+4 -factors in a graph, J. Graph Theory 39 (2002), 111–128.
+[14] J. Koml´os, The Blow-up lemma, Comb. Probab. Comput. 8 (1999), 161–176.
+[15] J. Koml´os, Tiling Tur´an theorems, Combinatorica 20 (2000), 203–218.
+[16] J. Koml´os, G. N. S´ark¨ozy and E. Szemer´edi, Blow-up lemma, Combinatorica 17 (1997), 109–123.
+[17] J. Koml´os, G. N. S´ark¨ozy and E. Szemer´edi, Proof of the Alon-Yuster conjecture, Discrete Math. 235
+(2001), 255–269.
+[18] J. Koml´os and M. Simonovits, Szemer´edi’s Regularity Lemma and its applications in graph theory,
+Bolyai Society Mathematical Studies 2, Combinatorics, Paul Erd˝os is Eighty (Vol. 2) (D. Mikl´os,
+V. T. S´os and T. Sz˝onyi eds.), Budapest (1996), 295–352.
+[19] D. K¨uhn and D. Osthus, Critical chromatic number and complexity of perfect packings in graphs,
+Proceedings of the 17th ACM-SIAM Symposium on Discrete Algorithms (SODA 2006), 851–859.
+[20] D. K¨uhn, D. Osthus and A. Taraz, Large planar subgraphs in dense graphs, J. Combin. Theory B,
+95 (2005), 263-282.
+[21] A. Shokoufandeh and Y. Zhao, Proof of a conjecture of Koml´os, Random Struct. Alg. 23 (2003)
+180–205.
+Daniela K¨uhn & Deryk Osthus
+School of Mathematics
+Birmingham University
+Edgbaston
+Birmingham B15 2TT
+UK
+E-mail addresses: {kuehn,osthus}@maths.bham.ac.uk

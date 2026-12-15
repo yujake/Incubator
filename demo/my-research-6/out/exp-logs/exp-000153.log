@@ -1,0 +1,23 @@
+# midband-n11-k06-p3
+# 脚本 code/exp/drv_n11k06.py  sha256=78b8af031c01923b27d186ecef454d9aa8fa37a143f7f4c90fbceadfdc8048bc
+# exit_code=0  runtime=1736.39s
+# claim: 设 G 是 11 个顶点的连通、无桥、6-正则简单图；则 G 的边可定向使每个顶点都落在某个有向三角形（长度 3 的有向圈）上 —— 即 b-proof-000001 第 1 步意义下 p(G)=3。
+----- stdout -----
+PROGRESS: {"stage": "env", "python": "3.11.4", "networkx": "3.1", "N": 11, "K": 6, "D": 4, "edges_per_graph": 33, "orient_space_2pow_edges": 8589934592, "band": {"n_over_2": 5.5, "ceil_2n_over_3": 8, "k": 6, "nk_even": true, "k_le_n_minus_1": true, "in_band": true}}
+PROGRESS: {"stage": "gen", "level": 1, "states": 1, "iso_checks": 209}
+PROGRESS: {"stage": "gen", "level": 2, "states": 4, "iso_checks": 289}
+PROGRESS: {"stage": "gen", "level": 3, "states": 17, "iso_checks": 412}
+PROGRESS: {"stage": "gen", "level": 4, "states": 81, "iso_checks": 741}
+PROGRESS: {"stage": "gen", "level": 5, "states": 246, "iso_checks": 2002}
+PROGRESS: {"stage": "gen", "level": 6, "states": 934, "iso_checks": 6285}
+PROGRESS: {"stage": "gen", "level": 7, "states": 1972, "iso_checks": 34010}
+PROGRESS: {"stage": "gen", "level": 8, "states": 2044, "iso_checks": 154558}
+PROGRESS: {"stage": "gen", "level": 9, "states": 1168, "iso_checks": 349094}
+PROGRESS: {"stage": "gen", "level": 10, "states": 992, "iso_checks": 914187}
+PROGRESS: {"stage": "gen", "level": 11, "states": 266, "iso_checks": 1044585}
+PROGRESS: {"stage": "gen_done", "classes_complement": 266, "level_states": [1, 1, 4, 17, 81, 246, 934, 1972, 2044, 1168, 992, 266], "iso_checks": 1044585}
+PROGRESS: {"stage": "complement", "from_complement_classes": 266, "kept_connected_bridgeless": 266, "filtered": {"not_k_regular": 0, "disconnected": 0, "with_bridge": 0}}
+PROGRESS: {"stage": "decide", "done": 200, "total": 266, "sat": 199, "unsat": 1}
+PROGRESS: {"stage": "decide_done", "graphs": 266, "sat": 265, "unsat": 1, "undetermined": 0, "backtrack_nodes_total": 1681, "witness_check_failures": 0}
+REPRO_RESULT: {"n": 11, "k": 6, "result": "refutes", "why": "", "graphs": 266, "iso_classes_complement": 266, "sat": 265, "unsat": 1, "undetermined": 0, "level_states": [1, 1, 4, 17, 81, 246, 934, 1972, 2044, 1168, 992, 266], "bound": {"n": 11, "k": 6, "graphs": 266, "exhaustive": true, "complement_degree": 4, "classes_of_complement_graphs": 266, "edges_per_graph": 33, "orient_space_per_graph_upper": 8589934592, "backtrack_nodes_total": 1681, "band": {"n_over_2": 5.5, "ceil_2n_over_3": 8, "k": 6, "nk_even": true, "k_le_n_minus_1": true, "in_band": true}}, "strategy": "complement-enumeration (vertex-by-vertex) + exact VF2 iso dedup + exact backtracking on uncovered vertices", "scaling": {"level_states": [1, 1, 4, 17, 81, 246, 934, 1972, 2044, 1168, 992, 266], "iso_checks": 1044585, "total_sec": 1735.612}, "filtered": {"not_k_regular": 0, "disconnected": 0, "with_bridge": 0}, "counterexample": {"n": 11, "k": 6, "graph_index": 0, "edges": [[0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9], [3, 10], [4, 5], [4, 6], [4, 7], [4, 8], [4, 9], [4, 10], [5, 10], [6, 9], [7, 8]], "triangles": 15, "search_nodes": 79}}
+----- stderr -----

@@ -1,0 +1,11 @@
+# midband-f3-n12-k7-guarded-v3
+# 脚本 code/exp/midband7.py  sha256=4c38dfc3fdb9e35232a8507f9a93faea75f0f907e544ab81753615529d01ac83
+# exit_code=0  runtime=15.687s
+# claim: 设 G 为 12 顶点、连通、无桥、7-正则简单图（边数 42）；则存在 G 的边定向，使每个顶点都落在长度 3 的有向圈上。
+----- stdout -----
+PROGRESS: {"stage": "sanity", "agreements": 274, "pos": 110, "neg": 164, "disagreements": 0}
+PROGRESS: {"stage": "base", "n": 12, "k": 7, "edges": 42, "struct_fail": null, "triangles": 48}
+PROGRESS: {"stage": "sample", "n": 12, "k": 7, "distinct_graphs": 200, "tries": 202, "dropped": {"struct": 0, "switch_fail": 0}}
+PROGRESS: {"stage": "decide", "n": 12, "k": 7, "graphs": 200, "supports": 200, "refutes": 0, "undecided": 0, "brute_checked": 0, "brute_agree": 0}
+REPRO_RESULT: {"result": "supports", "bound": {"n": 12, "k": 7, "band": "n/2<k<ceil(2n/3) 在 n=12 的唯一可行整数 k（floor(12/2)+1=7=ceil(24/3)-1）", "graphs_sampled_distinct": 200, "sampling_is_not_exhaustive": true, "struct_verified_before_decide": "每张图判定前逐点校验 deg=7 / |E|=42 / 连通 / 无桥 / 简单", "previously_covered_by_exp000105": {"exhaustive_nk": [[7, 4], [8, 5], [10, 6]], "n=6": "中间带为空", "n=9": "k=5 但 n*k 奇数 ⇒ 无 5-正则图"}}, "strategy": "抽样: circulant C12(±1,±2,±3,6) 起点 + 严格保边数的 2-switch 随机游走 + 结构校验过滤 + 按边集去重；判定: 覆盖三角形族 + 循环定向奇偶约束（带权并查集）完备 DFS，与三角形相关边上 2^m 定向穷举互校；两路在 K4/C5/K3,3/Petersen 与 400 张随机小图上双向比对（含否的一侧）", "scaling": {"graphs": 200, "tries": 202, "seconds_total": 15.416, "sec_per_graph_mean": 0.001378, "sec_per_graph_max": 0.016768}, "data": {"sanity": {"agreements": 274, "disagreements": [], "cases": [{"name": "K4", "n": 4, "triangles": 4, "csp": true, "brute": true}, {"name": "C5", "n": 5, "triangles": 0, "csp": false, "brute": false}, {"name": "K33", "n": 6, "triangles": 0, "csp": false, "brute": false}, {"name": "Petersen", "n": 10, "triangles": 0, "csp": false, "brute": false}], "pos": 110, "neg": 164}, "n12": {"n": 12, "k": 7, "graphs": 200, "supports": 200, "refutes": 0, "undecided": 0, "tries": 202, "dropped": {"struct": 0, "switch_fail": 0}, "brute_checked": 0, "brute_agree": 0, "counterexamples": []}, "notes": []}}
+----- stderr -----

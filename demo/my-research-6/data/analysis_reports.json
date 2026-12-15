@@ -1,0 +1,3116 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "report_id": "000000",
+      "kind": "proof_chain",
+      "request": "stmt:000369",
+      "params": {
+        "max_depth": 6,
+        "k": 1
+      },
+      "summary": "filtered common neighborhood graph：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000369",
+        "matched_by": "stmt_id",
+        "groups": [],
+        "best_group": null,
+        "groups_total": 0,
+        "best_proof_no": null,
+        "proof_nos": [],
+        "closed": true,
+        "roots": [
+          "000369"
+        ],
+        "bad_used_by": [],
+        "path_shapes": [
+          {
+            "path_id": "target-is-root",
+            "proof_no": 0,
+            "path_group": 0,
+            "hops": 0,
+            "steps": 0,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [],
+            "walked_nodes": [
+              "stmt:000369"
+            ],
+            "walked_edges": [],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": "",
+        "node": {
+          "stmt_id": "000369",
+          "kind": "concept",
+          "label": "filtered common neighborhood graph"
+        }
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000000.md",
+      "created_at": "2026-12-15T23:27:37+08:00",
+      "created_by": "agent-C"
+    },
+    {
+      "report_id": "000001",
+      "kind": "proof_chain",
+      "request": "stmt:000205",
+      "params": {
+        "max_depth": 6,
+        "k": 1
+      },
+      "summary": "triangle decomposition：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000205",
+        "matched_by": "stmt_id",
+        "groups": [],
+        "best_group": null,
+        "groups_total": 0,
+        "best_proof_no": null,
+        "proof_nos": [],
+        "closed": true,
+        "roots": [
+          "000205"
+        ],
+        "bad_used_by": [],
+        "path_shapes": [
+          {
+            "path_id": "target-is-root",
+            "proof_no": 0,
+            "path_group": 0,
+            "hops": 0,
+            "steps": 0,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [],
+            "walked_nodes": [
+              "stmt:000205"
+            ],
+            "walked_edges": [],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": "",
+        "node": {
+          "stmt_id": "000205",
+          "kind": "concept",
+          "label": "triangle decomposition"
+        }
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000001.md",
+      "created_at": "2026-12-15T23:27:37+08:00",
+      "created_by": "agent-C"
+    },
+    {
+      "report_id": "000002",
+      "kind": "proof_chain",
+      "request": "stmt:000368",
+      "params": {
+        "max_depth": 6,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "连通无桥 k-正则图的短有向圈参数定理：1 组可选路径，最短是第 1 组（4 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000368",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000368",
+          "kind": "theorem",
+          "label": "连通无桥 k-正则图的短有向圈参数定理"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000070",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000071",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000072",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000204",
+                "via_dep_id": "000073",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000049",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000050",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000051",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000052",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000171",
+                "via_dep_id": "000053",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000045",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000046",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000047",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000048",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000054",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000055",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000056",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000057",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000171",
+                "via_dep_id": "000058",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000045",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000046",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000047",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000048",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000035",
+                "via_dep_id": "000059",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000060",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000061",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000062",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000063",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000171",
+                "via_dep_id": "000064",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000045",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000046",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000047",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000048",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000035",
+                "via_dep_id": "000065",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000064",
+                "via_dep_id": "000074",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000006",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000007",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000008",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000063",
+                "via_dep_id": "000009",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000013",
+                "via_dep_id": "000000",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000001",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000002",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000061",
+                "via_dep_id": "000034",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000019",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000020",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000026",
+                "via_dep_id": "000021",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000027",
+                "via_dep_id": "000022",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000061",
+                "via_dep_id": "000033",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000061",
+                "via_dep_id": "",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "",
+                "status": "cycle",
+                "why": "依赖里出现环"
+              },
+              {
+                "node": "stmt:000049",
+                "via_dep_id": "000035",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000013",
+                "via_dep_id": "000010",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000016",
+                "path_group": 2,
+                "proof_no": 2,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000017",
+                "path_group": 2,
+                "proof_no": 2,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000018",
+                "path_group": 2,
+                "proof_no": 2,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 4,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [
+              {
+                "node": "stmt:000061",
+                "proof_no": 1,
+                "path_group": 1,
+                "status": "cycle",
+                "why": "依赖里出现环",
+                "blocking": false
+              }
+            ],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000006",
+              "stmt:000013",
+              "stmt:000026",
+              "stmt:000027",
+              "stmt:000035",
+              "stmt:000049",
+              "stmt:000059",
+              "stmt:000061",
+              "stmt:000063",
+              "stmt:000064",
+              "stmt:000165",
+              "stmt:000171",
+              "stmt:000204"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          }
+        ],
+        "groups_total": 1,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000368"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "authors": "",
+              "cited_by": [
+                "000002",
+                "000006",
+                "000013",
+                "000026",
+                "000027"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000013"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000001",
+              "title": "Orientations Making k-Cycles Cyclic",
+              "year": 2016,
+              "authors": "",
+              "cited_by": [
+                "000049"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000049"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "Counting triangles in regular graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000059"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000059",
+              "kind": "concept",
+              "label": "k-regular graphs",
+              "cited_by": [
+                "000368",
+                "000204",
+                "000165"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000368",
+                "000204",
+                "000171",
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000006",
+              "kind": "concept",
+              "label": "cyclic triangle",
+              "cited_by": [
+                "000368",
+                "000204",
+                "000171",
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000006"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000013",
+              "kind": "concept",
+              "label": "perfect matching",
+              "cited_by": [
+                "000064",
+                "000063"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000013"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000013"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000049",
+              "kind": "concept",
+              "label": "family F of subsets of a t-element set",
+              "cited_by": [
+                "000063"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000049"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000026",
+              "kind": "concept",
+              "label": "disjoint subsets",
+              "cited_by": [
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000026"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000027",
+              "kind": "concept",
+              "label": "triangle factor",
+              "cited_by": [
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000027"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000368",
+              "kind": "theorem",
+              "label": "连通无桥 k-正则图的短有向圈参数定理",
+              "cited_by": [],
+              "via": [
+                [
+                  "000368"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000204",
+              "kind": "theorem",
+              "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+              "cited_by": [
+                "000368"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000204"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000064",
+              "kind": "corollary",
+              "label": "关于 f(n,k)=3 时 k>n/2、奇偶性及 g(n) 下界的命题",
+              "cited_by": [
+                "000368"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000165",
+              "kind": "lemma",
+              "label": "k-正则图在 2k>n 时的邻点交集与三角形存在性",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000204",
+                  "000165"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000165"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000171",
+              "kind": "lemma",
+              "label": "设 G 是 n 个顶点的连通简单图，k 为正整数，G 是 k-正则的（每个顶点的度数恰为 k），且 2k n",
+              "cited_by": [
+                "000204"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000204",
+                  "000171"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000063",
+              "kind": "theorem",
+              "label": "设 n ≥ 4 为整数，k 为整数且满足 2 ≤ k ≤ n/2 与 nk 为偶数",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000061",
+              "kind": "theorem",
+              "label": "T(n,k) 真值表冒烟：枚举器与判定器逐图一致（n=4..6）",
+              "cited_by": [
+                "000063"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000368"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "authors": "",
+              "cited_by": [
+                "000002",
+                "000006",
+                "000013",
+                "000026",
+                "000027"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000013"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000001",
+              "title": "Orientations Making k-Cycles Cyclic",
+              "year": 2016,
+              "authors": "",
+              "cited_by": [
+                "000049"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000049"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "Counting triangles in regular graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000059"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000059",
+              "kind": "concept",
+              "label": "k-regular graphs",
+              "cited_by": [
+                "000368",
+                "000204",
+                "000165"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000368",
+                "000204",
+                "000171",
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000002"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000006",
+              "kind": "concept",
+              "label": "cyclic triangle",
+              "cited_by": [
+                "000368",
+                "000204",
+                "000171",
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000006"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000006"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000013",
+              "kind": "concept",
+              "label": "perfect matching",
+              "cited_by": [
+                "000064",
+                "000063"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000013"
+                ],
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000013"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000049",
+              "kind": "concept",
+              "label": "family F of subsets of a t-element set",
+              "cited_by": [
+                "000063"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000049"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000026",
+              "kind": "concept",
+              "label": "disjoint subsets",
+              "cited_by": [
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000026"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000027",
+              "kind": "concept",
+              "label": "triangle factor",
+              "cited_by": [
+                "000061"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061",
+                  "000027"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000368",
+              "kind": "theorem",
+              "label": "连通无桥 k-正则图的短有向圈参数定理",
+              "cited_by": [],
+              "via": [
+                [
+                  "000368"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000204",
+              "kind": "theorem",
+              "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+              "cited_by": [
+                "000368"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000204"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000064",
+              "kind": "corollary",
+              "label": "关于 f(n,k)=3 时 k>n/2、奇偶性及 g(n) 下界的命题",
+              "cited_by": [
+                "000368"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000165",
+              "kind": "lemma",
+              "label": "k-正则图在 2k>n 时的邻点交集与三角形存在性",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000204",
+                  "000165"
+                ],
+                [
+                  "000368",
+                  "000204",
+                  "000171",
+                  "000165"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000171",
+              "kind": "lemma",
+              "label": "设 G 是 n 个顶点的连通简单图，k 为正整数，G 是 k-正则的（每个顶点的度数恰为 k），且 2k n",
+              "cited_by": [
+                "000204"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000204",
+                  "000171"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000063",
+              "kind": "theorem",
+              "label": "设 n ≥ 4 为整数，k 为整数且满足 2 ≤ k ≤ n/2 与 nk 为偶数",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000061",
+              "kind": "theorem",
+              "label": "T(n,k) 真值表冒烟：枚举器与判定器逐图一致（n=4..6）",
+              "cited_by": [
+                "000063"
+              ],
+              "via": [
+                [
+                  "000368",
+                  "000064",
+                  "000063",
+                  "000061"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 14,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 19,
+            "steps": 7,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [
+              "stmt:000013",
+              "stmt:000026",
+              "stmt:000027",
+              "stmt:000035",
+              "stmt:000049",
+              "stmt:000061",
+              "stmt:000063"
+            ],
+            "off_path_ratio": 0.5,
+            "support_edges": [
+              {
+                "dep_id": "000070",
+                "from": "stmt:000368",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000071",
+                "from": "stmt:000368",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000072",
+                "from": "stmt:000368",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000073",
+                "from": "stmt:000368",
+                "to": "stmt:000204"
+              },
+              {
+                "dep_id": "000049",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000050",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000051",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000052",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000053",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000074",
+                "from": "stmt:000368",
+                "to": "stmt:000064"
+              },
+              {
+                "dep_id": "000016",
+                "from": "stmt:000064",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000017",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000018",
+                "from": "stmt:000064",
+                "to": "stmt:000006"
+              }
+            ],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000059",
+              "stmt:000002",
+              "stmt:000006",
+              "stmt:000204",
+              "stmt:000165",
+              "stmt:000171",
+              "stmt:000064"
+            ],
+            "walked_nodes": [
+              "stmt:000368",
+              "stmt:000059",
+              "stmt:000002",
+              "stmt:000006",
+              "stmt:000204",
+              "stmt:000165",
+              "stmt:000171",
+              "stmt:000064"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000070",
+                "from": "stmt:000368",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000071",
+                "from": "stmt:000368",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000072",
+                "from": "stmt:000368",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000073",
+                "from": "stmt:000368",
+                "to": "stmt:000204"
+              },
+              {
+                "dep_id": "000049",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000050",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000051",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000052",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000053",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000074",
+                "from": "stmt:000368",
+                "to": "stmt:000064"
+              },
+              {
+                "dep_id": "000016",
+                "from": "stmt:000064",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000017",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000018",
+                "from": "stmt:000064",
+                "to": "stmt:000006"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000002.md",
+      "created_at": "2026-12-15T23:29:10+08:00",
+      "created_by": "agent-C"
+    },
+    {
+      "report_id": "000003",
+      "kind": "proof_chain",
+      "request": "stmt:000204",
+      "params": {
+        "max_depth": 6,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正：3 组可选路径，最短是第 1 条证明的第 1 组（3 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000204",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000204",
+          "kind": "theorem",
+          "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000049",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000050",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000051",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000052",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000171",
+                "via_dep_id": "000053",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000045",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000046",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000047",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000048",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 3,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000006",
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000171"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          },
+          {
+            "group": 3,
+            "proof_no": 3,
+            "hops": [
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000054",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000055",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000056",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000057",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000171",
+                "via_dep_id": "000058",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000045",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000046",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000047",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000048",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000035",
+                "via_dep_id": "000059",
+                "path_group": 3,
+                "proof_no": 3,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 3,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000006",
+              "stmt:000035",
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000171"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          },
+          {
+            "group": 4,
+            "proof_no": 4,
+            "hops": [
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000060",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000061",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000062",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000063",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000171",
+                "via_dep_id": "000064",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000045",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000006",
+                "via_dep_id": "000046",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000047",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000165",
+                "via_dep_id": "000048",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000059",
+                "via_dep_id": "000036",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000035",
+                "via_dep_id": "000065",
+                "path_group": 4,
+                "proof_no": 4,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 3,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000006",
+              "stmt:000035",
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000171"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          }
+        ],
+        "groups_total": 3,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000204"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "authors": "",
+              "cited_by": [
+                "000006",
+                "000002"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000006"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "Counting triangles in regular graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000059"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000059",
+              "kind": "concept",
+              "label": "k-regular graphs",
+              "cited_by": [
+                "000204",
+                "000165"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000006",
+              "kind": "concept",
+              "label": "cyclic triangle",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000006"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000002"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000204",
+              "kind": "theorem",
+              "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+              "cited_by": [],
+              "via": [
+                [
+                  "000204"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000165",
+              "kind": "lemma",
+              "label": "k-正则图在 2k>n 时的邻点交集与三角形存在性",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000165"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000165"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000171",
+              "kind": "lemma",
+              "label": "设 G 是 n 个顶点的连通简单图，k 为正整数，G 是 k-正则的（每个顶点的度数恰为 k），且 2k n",
+              "cited_by": [
+                "000204"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000171"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000204"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "authors": "",
+              "cited_by": [
+                "000006",
+                "000002"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000006"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "Counting triangles in regular graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000059"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000059",
+              "kind": "concept",
+              "label": "k-regular graphs",
+              "cited_by": [
+                "000204",
+                "000165"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000165",
+                  "000059"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000165",
+                  "000059"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000006",
+              "kind": "concept",
+              "label": "cyclic triangle",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000006"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000006"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000002"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000002"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000204",
+              "kind": "theorem",
+              "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+              "cited_by": [],
+              "via": [
+                [
+                  "000204"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000165",
+              "kind": "lemma",
+              "label": "k-正则图在 2k>n 时的邻点交集与三角形存在性",
+              "cited_by": [
+                "000204",
+                "000171"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000165"
+                ],
+                [
+                  "000204",
+                  "000171",
+                  "000165"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000171",
+              "kind": "lemma",
+              "label": "设 G 是 n 个顶点的连通简单图，k 为正整数，G 是 k-正则的（每个顶点的度数恰为 k），且 2k n",
+              "cited_by": [
+                "000204"
+              ],
+              "via": [
+                [
+                  "000204",
+                  "000171"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1,
+          3,
+          4
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 6,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 11,
+            "steps": 5,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000049",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000050",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000051",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000052",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000053",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              }
+            ],
+            "alternatives": 2,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000006",
+              "stmt:000002",
+              "stmt:000171"
+            ],
+            "walked_nodes": [
+              "stmt:000204",
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000006",
+              "stmt:000002",
+              "stmt:000171"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000049",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000050",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000051",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000052",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000053",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          },
+          {
+            "path_id": "p3g3",
+            "proof_no": 3,
+            "path_group": 3,
+            "hops": 12,
+            "steps": 6,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000054",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000055",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000056",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000057",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000058",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000059",
+                "from": "stmt:000204",
+                "to": "stmt:000035"
+              }
+            ],
+            "alternatives": 2,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000006",
+              "stmt:000002",
+              "stmt:000171",
+              "stmt:000035"
+            ],
+            "walked_nodes": [
+              "stmt:000204",
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000006",
+              "stmt:000002",
+              "stmt:000171",
+              "stmt:000035"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000054",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000055",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000056",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000057",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000058",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000059",
+                "from": "stmt:000204",
+                "to": "stmt:000035"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          },
+          {
+            "path_id": "p4g4",
+            "proof_no": 4,
+            "path_group": 4,
+            "hops": 12,
+            "steps": 6,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000060",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000061",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000062",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000063",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000064",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000065",
+                "from": "stmt:000204",
+                "to": "stmt:000035"
+              }
+            ],
+            "alternatives": 2,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000006",
+              "stmt:000002",
+              "stmt:000171",
+              "stmt:000035"
+            ],
+            "walked_nodes": [
+              "stmt:000204",
+              "stmt:000059",
+              "stmt:000165",
+              "stmt:000006",
+              "stmt:000002",
+              "stmt:000171",
+              "stmt:000035"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000060",
+                "from": "stmt:000204",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000061",
+                "from": "stmt:000204",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000062",
+                "from": "stmt:000204",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000063",
+                "from": "stmt:000204",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000064",
+                "from": "stmt:000204",
+                "to": "stmt:000171"
+              },
+              {
+                "dep_id": "000045",
+                "from": "stmt:000171",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000046",
+                "from": "stmt:000171",
+                "to": "stmt:000006"
+              },
+              {
+                "dep_id": "000047",
+                "from": "stmt:000171",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000048",
+                "from": "stmt:000171",
+                "to": "stmt:000165"
+              },
+              {
+                "dep_id": "000036",
+                "from": "stmt:000165",
+                "to": "stmt:000059"
+              },
+              {
+                "dep_id": "000065",
+                "from": "stmt:000204",
+                "to": "stmt:000035"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000003.md",
+      "created_at": "2026-12-15T23:30:21+08:00",
+      "created_by": "agent-C"
+    },
+    {
+      "report_id": "000004",
+      "kind": "proof_chain",
+      "request": "核一遍论文的证明依赖链：读 data/dependencies.json 与 data/statements.json（402 行，25 条 pre_theorem），用 proof_chain 读链，核 L1…Ln → 主定理（stmt:000369 Theorem 3.5 与 stmt:000205 Theorem 3.4）的依赖链——断在哪、哪条承重、有无循环。回执：链的条数、断点、承重项。",
+      "params": {
+        "max_depth": 6,
+        "k": 1,
+        "targets_actual": [
+          "stmt:000368",
+          "stmt:000204"
+        ],
+        "targets_given": [
+          "stmt:000369",
+          "stmt:000205"
+        ]
+      },
+      "summary": "实算主定理只有三条链：stmt:000368（=论文 Theorem 3.5）1 组 4 跳 closed、stmt:000204（=Theorem 3.4）3 组 3 跳 closed，87 条依赖边 status 全 closed、dangling=0；唯一断点是 dep:000033 自环（000061→000061）；承重为 000002/000006（各 19 边）与 000059（15 边）加引理 000165（5）/000171（3）——而派活给的 000369/000205 在台账里是 concept 行（非定理）",
+      "payload": {
+        "mapping_check": {
+          "given_000369": {
+            "kind": "concept",
+            "label": "filtered common neighborhood graph",
+            "source_lit_id": "000020"
+          },
+          "given_000205": {
+            "kind": "concept",
+            "label": "triangle decomposition",
+            "source_lit_id": "000007"
+          },
+          "given_000172": {
+            "kind": "concept",
+            "label": "balanced triangle"
+          },
+          "actual_theorem_3_5": "000368",
+          "actual_theorem_3_4": "000204",
+          "deps_mentioning_given": 0
+        },
+        "chains": {
+          "stmt:000368": {
+            "groups_total": 1,
+            "shortest_hops": 4,
+            "closed": true,
+            "cycle_nodes": [
+              "stmt:000061"
+            ],
+            "direct_deps": [
+              "000070",
+              "000071",
+              "000072",
+              "000073",
+              "000074"
+            ]
+          },
+          "stmt:000204": {
+            "groups_total": 3,
+            "shortest_hops": 3,
+            "closed": true,
+            "cycle": false,
+            "direct_deps": [
+              "000049",
+              "000050",
+              "000051",
+              "000052",
+              "000053",
+              "000054",
+              "000055",
+              "000056",
+              "000057",
+              "000058",
+              "000059",
+              "000060",
+              "000061",
+              "000062",
+              "000063",
+              "000064",
+              "000065"
+            ]
+          }
+        },
+        "breaks": {
+          "dangling_count": 0,
+          "total_edges": 87,
+          "self_loop_dep_id": "000033",
+          "self_loop_used_by": "stmt:000061",
+          "self_loop_source_stmt_id": "000061",
+          "self_loop_kind": "theorem",
+          "self_loop_status": "closed"
+        },
+        "load_bearing_edge_counts": {
+          "000002": 19,
+          "000006": 19,
+          "000059": 15,
+          "000165": 5,
+          "000171": 3,
+          "000204": 3,
+          "000064": 2,
+          "000063": 2
+        },
+        "count_provenance": "table.count(dependencies, filter={source_stmt_id: X})；边计数含 path_group 1/3/4 重复计",
+        "unsigned_risk": [
+          "000165（在承重脊上，5 条边，M 派活点名无 V 签）"
+        ]
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000004.md",
+      "created_at": "2026-12-15T23:31:09+08:00",
+      "created_by": "agent-C"
+    }
+  ]
+}

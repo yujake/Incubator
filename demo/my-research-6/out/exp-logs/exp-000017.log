@@ -1,0 +1,66 @@
+# tool-probe-spectral-gen-timing
+# 脚本 code/exp/gen_probe4.py  sha256=7e1d2a2a4611693d
+# exit_code=0  runtime=9.937s
+# claim: 工具探路（非数学命题）：以「着色邻接矩阵的谱」作分桶键、桶内用精确彩色同构判定去重后，自写 d-正则简单图生成器在 (n,d) = (9,4),(10,4),(11,4),(12,4) 上给出的同构类数与文献值 16/59/266/1547 逐格一致，且 (12,4) 的生成时间落到可接受量级
+----- stdout -----
+PROGRESS: {"n": 9, "d": 4, "gen_level": 0, "kept": 1, "buckets": 1}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 1, "kept": 4, "buckets": 4}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 2, "kept": 14, "buckets": 14}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 3, "kept": 46, "buckets": 46}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 4, "kept": 48, "buckets": 48}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 5, "kept": 44, "buckets": 44}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 6, "kept": 37, "buckets": 37}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 7, "kept": 34, "buckets": 34}
+PROGRESS: {"n": 9, "d": 4, "gen_level": 8, "kept": 16, "buckets": 16}
+PROGRESS: {"n": 9, "d": 4, "expected": 16, "generated": 16, "match": true, "sec": 0.04, "level_sizes": [1, 1, 4, 14, 46, 48, 44, 37, 34, 16]}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 0, "kept": 1, "buckets": 1}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 1, "kept": 4, "buckets": 4}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 2, "kept": 16, "buckets": 16}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 3, "kept": 68, "buckets": 68}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 4, "kept": 147, "buckets": 147}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 5, "kept": 276, "buckets": 276}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 6, "kept": 235, "buckets": 234}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 7, "kept": 199, "buckets": 195}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 8, "kept": 170, "buckets": 149}
+PROGRESS: {"n": 10, "d": 4, "gen_level": 9, "kept": 60, "buckets": 58}
+PROGRESS: {"n": 10, "d": 4, "expected": 59, "generated": 60, "match": false, "sec": 0.18, "level_sizes": [1, 1, 4, 16, 68, 147, 276, 235, 199, 170, 60]}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 0, "kept": 1, "buckets": 1}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 1, "kept": 4, "buckets": 4}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 2, "kept": 17, "buckets": 17}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 3, "kept": 81, "buckets": 81}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 4, "kept": 240, "buckets": 240}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 5, "kept": 866, "buckets": 865}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 6, "kept": 1622, "buckets": 1618}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 7, "kept": 1446, "buckets": 1440}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 8, "kept": 1168, "buckets": 1153}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 9, "kept": 992, "buckets": 939}
+PROGRESS: {"n": 11, "d": 4, "gen_level": 10, "kept": 266, "buckets": 252}
+PROGRESS: {"n": 11, "d": 4, "expected": 266, "generated": 266, "match": true, "sec": 1.04, "level_sizes": [1, 1, 4, 17, 81, 240, 866, 1622, 1446, 1168, 992, 266]}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 0, "kept": 1, "buckets": 1}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 1, "kept": 3, "buckets": 3}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 2, "kept": 8, "buckets": 8}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 3, "kept": 16, "buckets": 16}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 4, "kept": 38, "buckets": 38}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 5, "kept": 88, "buckets": 88}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 6, "kept": 216, "buckets": 216}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 7, "kept": 371, "buckets": 371}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 8, "kept": 386, "buckets": 386}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 9, "kept": 312, "buckets": 312}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 10, "kept": 277, "buckets": 272}
+PROGRESS: {"n": 12, "d": 3, "gen_level": 11, "kept": 94, "buckets": 94}
+PROGRESS: {"n": 12, "d": 3, "expected": 94, "generated": 94, "match": true, "sec": 0.31, "level_sizes": [1, 1, 3, 8, 16, 38, 88, 216, 371, 386, 312, 277, 94]}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 0, "kept": 1, "buckets": 1}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 1, "kept": 4, "buckets": 4}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 2, "kept": 17, "buckets": 17}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 3, "kept": 87, "buckets": 87}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 4, "kept": 296, "buckets": 296}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 5, "kept": 1443, "buckets": 1442}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 6, "kept": 5683, "buckets": 5674}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 7, "kept": 10700, "buckets": 10667}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 8, "kept": 9153, "buckets": 9100}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 9, "kept": 8260, "buckets": 8116}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 10, "kept": 6903, "buckets": 6457}
+PROGRESS: {"n": 12, "d": 4, "gen_level": 11, "kept": 1547, "buckets": 1410}
+PROGRESS: {"n": 12, "d": 4, "expected": 1547, "generated": 1547, "match": true, "sec": 7.86, "level_sizes": [1, 1, 4, 17, 87, 296, 1443, 5683, 10700, 9153, 8260, 6903, 1547]}
+REPRO_RESULT: {"result": "inconclusive", "bound": "tool probe only (no mathematical claim): d-regular unlabeled counts", "strategy": "level-wise generation of d-regular graphs, bucket key = spectrum of colored adjacency matrix, exact colored isomorphism inside bucket", "scaling": {"9,4": 0.04, "10,4": 0.18, "11,4": 1.04, "12,3": 0.31, "12,4": 7.86}, "all_counts_match": false, "detail": [{"n": 9, "d": 4, "expected": 16, "generated": 16, "match": true, "sec": 0.04, "level_sizes": [1, 1, 4, 14, 46, 48, 44, 37, 34, 16]}, {"n": 10, "d": 4, "expected": 59, "generated": 60, "match": false, "sec": 0.18, "level_sizes": [1, 1, 4, 16, 68, 147, 276, 235, 199, 170, 60]}, {"n": 11, "d": 4, "expected": 266, "generated": 266, "match": true, "sec": 1.04, "level_sizes": [1, 1, 4, 17, 81, 240, 866, 1622, 1446, 1168, 992, 266]}, {"n": 12, "d": 3, "expected": 94, "generated": 94, "match": true, "sec": 0.31, "level_sizes": [1, 1, 3, 8, 16, 38, 88, 216, 371, 386, 312, 277, 94]}, {"n": 12, "d": 4, "expected": 1547, "generated": 1547, "match": true, "sec": 7.86, "level_sizes": [1, 1, 4, 17, 87, 296, 1443, 5683, 10700, 9153, 8260, 6903, 1547]}], "total_sec": 9.43}
+----- stderr -----

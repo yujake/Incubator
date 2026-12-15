@@ -1,0 +1,41 @@
+# hstar-underlying-acyclic-n3-9
+# 脚本 code/exp/hstar_enum_v2.py  sha256=fd9b9e655d014702
+# exit_code=1  runtime=1.687s
+# claim: 设 G 为 n 顶点 k-正则连通无桥简单图，n ∈ {3,…,9}，k>n/2、k≤n−1、n 奇时 k 偶（故 n=3 时取 k=2，即 K3）。对每个顶点 v 取含 v 的 λ(T)=(z,−x) 字典序极小三角形 T_v（T={x,y,z}，x<y<z；平局取中间元 y 最小者，另以 y 最大者复算做敏感性核对），得三角形族 T；共享一条边的两三角形按角色相容规则得 S-边（同标号）或 O-边（反标号）；收缩 S-边连通分量得商图 H*，O-边为 H* 的有向边（AC 侧→AB/BC 侧）。则 H* 的底图不含无向圈（即底图为森林、从而是二分图）。
+----- stdout -----
+PROGRESS: {"n": 3, "k": 2, "labeled": 1, "analyzed": 1, "with_undirected_cycle": 0, "with_odd_cycle": 0, "max_indeg_multi_max": 0, "sec": 0.0}
+PROGRESS: {"n": 4, "k": 3, "labeled": 1, "analyzed": 1, "with_undirected_cycle": 0, "with_odd_cycle": 0, "max_indeg_multi_max": 0, "sec": 0.0}
+PROGRESS: {"n": 5, "k": 4, "labeled": 1, "analyzed": 1, "with_undirected_cycle": 0, "with_odd_cycle": 0, "max_indeg_multi_max": 0, "sec": 0.0}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 451, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 363, in main
+    enumerate_regular(n, k, handle)
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 79, in enumerate_regular
+    rec(0)
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 72, in rec
+    rec(i + 1)
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 72, in rec
+    rec(i + 1)
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 72, in rec
+    rec(i + 1)
+  [Previous line repeated 3 more times]
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 40, in rec
+    handle(tuple(nbr))
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 333, in handle
+    res = analyze(n, nbr, tie="min_y")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 253, in analyze
+    cycle_path = find_cycle()
+                 ^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 249, in find_cycle
+    if not visited[s] and dfs(s):
+                          ^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 239, in dfs
+    if dfs(w):
+       ^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\hstar_enum_v2.py", line 241, in dfs
+    elif in_stack.get(w, False):
+         ^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'

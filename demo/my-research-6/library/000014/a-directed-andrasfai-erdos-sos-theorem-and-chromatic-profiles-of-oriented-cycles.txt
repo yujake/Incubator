@@ -1,0 +1,986 @@
+===== page 1 =====
+A directed Andr´asfai-Erd˝os-S´os theorem and chromatic profiles of
+oriented cycles
+Yisai Xue∗
+September 10, 2025
+Abstract
+The chromatic profile of a digraph H, denoted by δ`
+χ pH, kq, is the infimum d such that any H-free
+digraph D on n vertices with minimum out-degree δ`pDq ě dn must be k-colorable. We determine
+the exact chromatic profile for several fundamental classes of digraphs. Our main result is a directed
+analogue of the Andr´asfai-Erd˝os-S´os theorem, stating that δ`
+χ pTr, r ´ 1q “ 3r´7
+3r´4, where Tr is the
+transitive tournament on r vertices. We then determine the chromatic profile for directed odd cycles,
+showing that δ`
+χ pÝÑ
+C 2ℓ`1, 2q “ 1{2 for all ℓě 1. Finally, we resolve the profile for the three remaining
+orientations of the pentagon, establishing that δ`
+χ pC1
+5, 2q “ δ`
+χ pC2
+5, 2q “ δ`
+χ pC3
+5 , 2q “ 1{3.
+1
+Introduction
+The celebrated Andr´asfai-Erd˝os-S´os theorem [4] states that for r ě 3, any n-vertex Kr-free graph G
+with minimum degree δpGq ą 3r´7
+3r´4n is pr ´ 1q-colorable. This bound is sharp (see Fig. 2.2). The general
+problem of determining the minimum degree threshold that guarantees a certain chromatic number in
+H-free graphs is known as the chromatic profile problem. Formally, the chromatic profile of a graph H
+is defined as
+δχpH, kq :“ inftd : δpGq ě d|G| and H Ę G ñ χpGq ď ku.
+The case of triangle-free graphs has been extensively studied. It is known from the work of Andr´asfai,
+Erd˝os and S´os [4], Brandt and Thomass´e [8], H¨aggkvist [13] and Jin [17] that
+δχpK3, 2q “ 2
+5,
+δχpK3, 3q “ 10
+29
+and
+δχpK3, kq “ 1
+3
+for every k ě 4.
+Goddard and Lyle [12], and independently Nikiforov [24] extended these results by showing that
+δχpKr, rq “ 19r´47
+19r´28 and δχpKr, r ` 1q “ 2r´5
+2r´3. For odd cycles, H¨aggkvist [13] showed that δχpC2ℓ`1, 2q “
+2
+2ℓ`3 for 1 ď ℓď 4. More recently, Yuan and Peng [27] established that δχpC2ℓ`1, 2q “ 1
+6 for ℓě 5. The
+problem for an arbitrary graph H was also posed by Erd˝os and Simonovits [10], who described it as “too
+complicated” in its full generality. For more related results, see [1, 5, 6, 14, 15, 16, 19, 22, 23, 21, 26].
+The chromatic profile problem connects extremal and coloring theory by asking how a “local” density
+condition (minimum degree), rather than a “global” one, constrains the chromatic number of an H-free
+graph.
+This framework, exemplified by the Andr´asfai-Erd˝os-S´os theorem, studies the stability of
+chromatic properties in graphs that are dense but not necessarily extremal.
+The extension to digraphs introduces two primary challenges: the proliferation of forbidden structures
+due to their various orientations, and the structural asymmetries that demand new proof techniques.
+∗School of Mathematics and Statistics, Ningbo University, Ningbo, China. Supported by the National Nature Science
+Foundation of China (No. 12501486). Email: xueyisai@nbu.edu.cn
+1
+arXiv:2509.07760v1  [math.CO]  9 Sep 2025
+===== page 2 =====
+All digraphs considered in this paper are finite, may contain anti-parallel arcs (i.e., directed 2-cycles),
+but have no loops or parallel arcs. The chromatic profile of a digraph H is defined as:
+δ`
+χ pH, kq :“ inftd : δ`pDq ě d|D| and H Ę D ñ χpDq ď ku.
+(1)
+Here, δ`pDq denotes the minimum out-degree of the digraph D. Our first result generalizes the Andr´asfai-
+Erd˝os-S´os theorem to the directed setting by determining the profile of the transitive tournament Tr on
+r vertices.
+Theorem 1.1. δ`
+χ pTr, r ´ 1q “ 3r´7
+3r´4.
+Notably, by replacing each edge in an undirected graph with a pair of anti-parallel arcs, one
+can recover the Andr´asfai-Erd˝os-S´os theorem as a direct corollary of Theorem 1.1. Moreover, as an
+application, we obtain the following stability theorem.
+Theorem 1.2. Let r ě 3, t ě 1 be integers and ε ą 0. Let D be a Trrts-free digraph on n vertices with
+minimum out-degree δ`pDq ě p3r´7
+3r´4 ` εqn. If n is sufficiently large, then one can delete opn2q arcs to
+make D an pr ´ 1q-partite digraph.
+Our second result determines the 2-coloring profile for directed odd cycles.
+Theorem 1.3. For every ℓě 1, we have δ`
+χ pÝÑ
+C 2ℓ`1, 2q “ 1
+2.
+ÝÑ
+C 5
+C1
+5
+C2
+5
+C3
+5
+Figure 1.1: Orientations of C5
+Finally, we investigate the chromatic profile for orientations of the pentagon C5. There are four
+non-isomorphic orientations of the pentagon, depicted in Fig. 1.1. While Theorem 1.3 addresses the
+profile for ÝÑ
+C 5, our final result resolves the 2-coloring profiles for the three remaining cases.
+Theorem 1.4. δ`
+χ pC1
+5, 2q “ δ`
+χ pC2
+5, 2q “ δ`
+χ pC3
+5 , 2q “ 1
+3.
+The remainder of this paper is organized as follows. In Section 2, we prove our main result, a directed
+analogue of the Andr´asfai-Erd˝os-S´os theorem, which determines the chromatic profile for transitive
+tournaments. Section 3 is devoted to directed odd cycles, where we establish their 2-coloring profile.
+In Section 4, we complete the picture for pentagon orientations by resolving the 2-coloring profiles for
+the remaining three cases. We then present an application of our main theorem in Section 5, proving
+a stability theorem. Finally, in Section 6, we conclude with a discussion of related concepts and pose
+several open questions for future research.
+Notations.
+We write u Ñ v or pu, vq to denote an arc from u to v, and say that u dominates v.
+For a vertex v in a digraph D, its in-neighbourhood N´
+Dpvq is the set tu P V pDq : u Ñ vu, and its
+out-neighbourhood N`
+Dpvq is the set tu P V pDq : v Ñ uu. The in-degree d´
+Dpvq and out-degree d`
+Dpvq are
+the sizes of these sets, respectively. A vertex of in-degree zero is called a source; one of out-degree zero
+a sink. We omit the subscript D when the context is clear. For v P V pDq and S Ď V pDq, let d`pv, Sq
+denote the number of arcs from v to S. Similarly, let d`pS, vq denote the number of arcs from S to v.
+2
+===== page 3 =====
+For two graphs G and H, the join G _ H is formed by taking disjoint copies of G and H, and
+adding all edges between V pGq and V pHq. The s-blowup of a graph G, denoted by Grss, is obtained by
+replacing each vertex v P V pGq with an independent set Iv of size s, and adding all edges between Iu
+and Iv whenever uv P EpGq. For S Ď V pDq, DrSs denotes the subgraph induced by S. The underlying
+graph GpDq of a digraph D is the simple graph on V pDq where tu, vu is an edge if and only if pu, vq or
+pv, uq is an arc in D. For a graph G, we let ÐÑ
+G denote its double orientation, where each edge uv is
+replaced by the pair of arcs pu, vq and pv, uq.
+The odd girth goddpDq of a digraph D is the length of a shortest odd cycle in its underlying graph
+GpDq. The independence number αpDq is the size of a largest independent set in GpDq. A tournament
+is an orientation of a complete graph; it is transitive if the arc relation is transitive, i.e., ppa Ñ bq and
+pb Ñ cqq ñ pa Ñ cq. A homomorphism from a digraph D to a digraph H is a mapping ϕ : V pDq Ñ V pHq
+such that if pu, vq is an arc in D, then pϕpuq, ϕpvqq is an arc in H, denoted by D hom
+ÝÝÑ H. We use rks to
+denote the set t1, . . . , ku. For clarity, we omit floor and ceiling signs when they are not essential to the
+argument.
+2
+A Directed Analogue of the Andr´asfai-Erd˝os-S´os Theorem
+We begin by recalling two elementary properties of transitive tournaments that follow directly from the
+definition.
+Property 2.1. Let Tr be a transitive tournament on r vertices.
+(i) Every vertex-induced subgraph of Tr is a transitive tournament;
+(ii) Adding a new vertex v and arcs such that v dominates all vertices in V pTrq, or is dominated by
+all of them, results in a transitive tournament on r ` 1 vertices.
+To prove Theorem 1.1, we first handle the special case where the underlying graph is complete
+multipartite.
+Lemma 2.2. Let D be an n-vertex digraph whose underlying graph GpDq is complete s-partite with
+s ě r. If δ`pDq ą 3r´7
+3r´4n, then D contains a copy of Tr.
+Proof. We proceed by induction on r. For the base case r “ 3, the condition s ě 3 implies that GpDq
+contains a triangle. Let its vertices be v1, v2, v3. As δ`pDq ą 2
+5n, the pigeonhole principle implies that
+some pair tvi, vju has a common out-neighbor w. Then subgraph induced by tvi, vj, wu contains a T3,
+since vi Ñ vj, vi Ñ w, and vj Ñ w.
+Now, assume the lemma holds for all r1 ă r. Let the color classes of D be A1, . . . , As. Suppose to
+the contrary that D is Tr-free. The minimum out-degree condition implies that αpDq “ maxiPrss |Ai| ă
+n ´ 3r´7
+3r´4n “
+3
+3r´4n. We first establish a key property of out-neighborhoods in D.
+Claim 2.3. For every v P V pDq, the subgraph Dv :“ DrN`pvqs is pr ´ 2q-colorable.
+Proof. Clearly, Dv is Tr´1-free; otherwise, since v dominates all vertices in N`pvq, the set V pTr´1qYtvu
+induces a copy of Tr by Property 2.1 (ii). Furthermore, we have |Dv| “ d`pvq ą 3r´7
+3r´4n and
+δ`pDvq ą 3r ´ 7
+3r ´ 4n ´ pn ´ |Dv|q ą 3pr ´ 1q ´ 7
+3pr ´ 1q ´ 4|Dv|.
+Since Dv is Tr´1-free and complete multipartite, by the induction hypothesis, we have χpDvq ď r´2.
+■
+3
+===== page 4 =====
+Moreover, we must have χpDvq “ r ´ 2. Otherwise, αpDvq ě |Dv|
+r´3 ą p3r´7q{pr´3q
+3r´4
+n ą
+3n
+3r´4, contra-
+dicting αpDvq ď αpDq ă
+3n
+3r´4. Let B1, . . . , Br´2 be the color classes of Dv. Note that Bi is a subset of
+some Aj. Then |Bi| ă
+3
+3r´4n, and for each i P rr ´ 2s, we have
+|Bi| “ d`pvq ´
+ÿ
+j‰i
+|Bj| ą 3r ´ 7
+3r ´ 4n ´ pr ´ 3q
+3n
+3r ´ 4 “
+2n
+3r ´ 4.
+This implies a crucial fact: if a vertex u has a positive in-degree (i.e., is dominated by some vertex v),
+then u belongs to a color class Bi in the coloring of Dv. Since Bi is a subset of some partition class Aj
+of D and |Bi| ą
+2n
+3r´4, it follows that |Aj| ą
+2n
+3r´4.
+Now, let S “ V pDqzV pDvq. Then |S| “ n ´ d`pvq ă
+3n
+3r´4. Since D is s-partite with s ě r
+and N`pvq can be covered by r ´ 2 of these color classes, at least two of the color classes of D
+must be entirely contained in S. By the pigeonhole principle, at least one such set, say Ai, has size
+|Ai| ď |S|
+2 ă 1.5n
+3r´4 ă
+2n
+3r´4, which implies that every vertex in Ai is a source (i.e., with zero in-degree).
+As D is complete s-partite, any source vertex must dominate all vertices outside its own color class.
+Thus, for every v P Ai, we have N`pvq “ V pDqzAi. Moreover, χpD ´ Aiq “ χpDvq ď r ´ 2 by Claim 2.3,
+which implies that s “ χpDq ď χpD ´ Aiq ` 1 ď r ´ 1, contradicting s ě r. Hence D contains Tr.
+Lemma 2.4 (Principle of Inclusion-Exclusion). Let A1, . . . , Ap be finite sets. Then
+|A1 X ¨ ¨ ¨ X Ap| ě
+pÿ
+i“1
+|Ai| ´ pp ´ 1q
+ˇˇˇˇˇ
+pď
+i“1
+Ai
+ˇˇˇˇˇ .
+The next lemma provides a simpler, yet weaker, sufficient condition for finding a Tr.
+Lemma 2.5. If an n-vertex digraph D has δ`pDq ě r´2
+r´1n ` 1, then D contains a copy of Tr.
+Proof. We proceed by induction on r. The base case r “ 2 is trivial. For the inductive step, assume
+r ě 3 and the lemma holds for all integers less than r. Since ř
+xPV pDq d`pxq “ ř
+xPV pDq d´pxq, by the
+pigeonhole principle, there is a vertex u with d´puq ě r´2
+r´1n ` 1. The minimum out-degree condition
+also implies d`puq ě r´2
+r´1n ` 1. Let S “ N`puq X N´puq. Then
+|S| ě d´puq ` d`puq ´ n ě r ´ 3
+r ´ 1n ` 2.
+Consider the induced subgraph DrSs. We have
+δ`pDrSsq ě δ`pDq ´ pn ´ |S|q ě r ´ 4
+r ´ 3|S| ` 1.
+By the induction hypothesis, DrSs contains Tr´2, denoted by Q. By Lemma 2.4, we have
+ˇˇˇˇˇˇ
+č
+vPtuuYV pQq
+N`pvq
+ˇˇˇˇˇˇ
+ě pr ´ 1q
+ˆr ´ 2
+r ´ 1n ` 1
+˙
+´ pr ´ 2qn ą 0.
+Therefore, u and V pQq have a common out-neighbor v. Note that u dominates tvu Y V pQq, and v is
+dominated by u and V pQq, u, v and Q form a copy of Tr by Property 2.1 (ii).
+Brandt [7] gave a simple proof of the Andr´asfai–Erd˝os–S´os theorem using 5-wheel-like graphs. We
+extend this concept to digraphs.
+Definition 2.6 (5-wheel-like digraph ÝÑ
+W r,t; see Figure 2.1). A 5-wheel-like digraph ÝÑ
+W r,t consists of
+vertices v, w1, w2, and transitive tournaments Q1, Q2 such that:
+4
+===== page 5 =====
+1. Q1 and Q2 are transitive tournaments on r ´ 2 vertices with |V pQ1q X V pQ2q| “ t;
+2. For each i P r2s, both V pQiq Y tvu and V pQiq Y twiu induce transitive tournaments on r ´ 1
+vertices;
+3. vw1, vw2 R EpGpÝÑ
+W r,tqq and w1w2 P EpGpÝÑ
+W r,tqq.
+Q1
+Q2
+v
+w1
+w2
+Figure 2.1: The 5-wheel-like digraph ÝÑ
+W r,t.
+We are now ready to prove Theorem 2.7. We use a saturation argument, dividing the proof into two
+cases based on whether the underlying graph of the saturated digraph is complete multipartite.
+Theorem 2.7. Let D be a Tr-free digraph on n vertices. If δ`pDq ą 3r ´ 7
+3r ´ 4n, then D is pr´1q-colorable.
+Proof. Consider the saturated digraph ˆD of D, which is obtained by adding arcs until any further
+addition creates Tr. Then δ`p ˆDq ě δ`pDq ą 3r ´ 7
+3r ´ 4n. If Gp ˆDq is complete multipartite, by Lemma 2.2,
+ˆD is pr ´ 1q-colorable, so is D.
+Now suppose Gp ˆDq is not complete multipartite. This implies the existence of a 5-wheel-like digraph.
+Claim 2.8. ˆD contains a 5-wheel-like digraph ÝÑ
+W r,t.
+Proof. Since Gp ˆDq is not complete multipartite, there exist vertices v, w1, w2 such that vw1, vw2 R
+EpGp ˆDqq and w1w2 P EpGp ˆDqq. As ˆD is saturated, for each i P r2s, there exists a transitive tournament
+Qi of size r ´ 2 such that Qi with v, wi, and the arc pv, wiq form Tr. By Property 2.1(i), Qi Y tvu and
+Qi Y twiu form Tr´1, yielding ÝÑ
+W r,t, where t “ |V pQ1q X V pQ2q|.
+■
+Choose a copy W of ÝÑ
+W r,t in ˆD with maximum t. Let Q1 and Q2 be the copies of Tr´2 in ÝÑ
+W r,t. First,
+we provide an upper bound on t.
+Claim 2.9. t ď r ´ 3.
+Proof. Suppose to the contrary that t “ r ´2. Then V pQ1q “ V pQ2q. Let U “ V pQ1qYtw1, w2u. Since
+wi Y V pQiq induces a copy of Tr´1, every vertex is dominated by at most r ´ 1 vertices in U. Let Y be
+the set of vertices dominated by exactly r ´ 1 vertices in U, and Z “ V p ˆDqzY . Then every vertex in Z
+is dominated by at most r ´ 2 vertices in U. Obviously, ˆDrY s is Tr´2-free. By Lemma 2.5, there exists
+y P Y with d`
+ˆDrY spyq ď r´4
+r´3|Y |. Then
+δ`p ˆDq ď d`pyq ď r ´ 4
+r ´ 3|Y | ` |Z|,
+5
+===== page 6 =====
+which implies
+pr ´ 3qδ`p ˆDq ď pr ´ 4qpn ´ |Z|q ` pr ´ 3q|Z| “ pr ´ 4qn ` |Z|.
+(2)
+Also,
+rδ`p ˆDq ď
+ÿ
+vPU
+d`pvq ď pr ´ 2q|Z| ` pr ´ 1q|Y | “ pr ´ 1qn ´ |Z|.
+(3)
+Combining (2) and (3) yields δ`p ˆDq ď 2r´5
+2r´3n ă 3r´7
+3r´4n, a contradiction.
+■
+Note that wi Y V pQiq induces a copy of Tr´1. We have d`pW, uq ď |W| ´ 1 for every u P V p ˆDq.
+Define X “ Ş
+vPV pQ1qXV pQ2q N`pvq. Then by Lemma 2.4, we have
+|X| ě tδ`p ˆDq ´ pt ´ 1qn.
+(4)
+Moreover, for each x P X, there exists yi P ptwiu Y V pQiqqzV pQ3´iq that does not dominate x.
+Hence, d`pW, xq ď |W| ´ 2. We will further bound the number of vertices in W that dominate x.
+Claim 2.10. For every x P X, we have d`pW, xq ď |W| ´ 3.
+Proof. If v does not dominate x, then d`pW, xq ď |W| ´ 3. We now assume v Ñ x. Then there
+exist y1 P V pQ1qzV pQ2q and y2 P V pQ2qzV pQ1q that do not dominate x; otherwise, ˆD contains Tr by
+Property 2.1 (ii). Let Q1
+i “ Q1 ´ yi ` x for i P r2s. Then Q1
+1 and Q1
+2 are transitive tournaments on r ´ 2
+vertices and |V pQ1
+1q X V pQ1
+2q| “ t ` 1. Note that v, w1, w2, Q1
+1, Q1
+2 form a copy of ÝÑ
+W r,t`1, contradicting
+the maximality of t. Thus d`pW, xq ď |W| ´ 3 for every x P X.
+■
+By Claim 2.10, we have
+|W|δ`p ˆDq ď
+ÿ
+wPW
+d`pwq ď p|W| ´ 3q|X| ` p|W| ´ 1qpn ´ |X|q.
+(5)
+Note that |W| “ 2r ´t´1. Combining (4) and (5) yields δ`p ˆDq ď 2r`t´4
+2r`t´1n ď 3r´7
+3r´4n, a contradiction.
+Hence, D is pr ´ 1q-colorable.
+Construction 1. Let G3
+n “ C5r n
+5 s and Gr
+n “ C5r
+n
+3r´4s _ Kr´3r 3n
+3r´4s.
+n
+5
+n
+5
+n
+5
+n
+5
+n
+5
+(a) r “ 3
+Kr´3r 3n
+3r´4s
+n
+3r´4
+n
+3r´4
+n
+3r´4
+n
+3r´4
+n
+3r´4
+(b) r ě 4
+Figure 2.2: Lower bound for Andr´asfai-Erd˝os-S´os theorem.
+Proof of Theorem 1.1. For the lower bound, consider the digraph ÐÑ
+Gr
+n formed by the double orien-
+tation of Gr
+n. Then ÐÑ
+Gr
+n is Tr-free with χpÐÑ
+Gr
+nq “ r and δ`pÐÑ
+Gr
+nq “ 3r´7
+3r´4n. This construction shows that
+δ`
+χ pTr, r ´ 1q ě 3r´7
+3r´4. The upper bound, δ`
+χ pTr, r ´ 1q ď 3r´7
+3r´4, is precisely the statement of Theorem 2.7.
+Combining these two bounds yields the desired equality.
+6
+===== page 7 =====
+3
+Chromatic Profile of Directed Odd Cycles
+We begin by constructing families of digraphs that provide lower bounds for the chromatic profiles.
+Construction 2 (See Fig. 4.1 (a)). Let Kt n´1
+2 u,r n´1
+2 s be the balanced complete bipartite graph on n ´ 1
+vertices and ÐÑ
+K be its double orientation. We define the digraph An by taking the vertex set V pÐÑ
+K q Y tvu
+for some new vertex v, and adding all arcs from v to V pÐÑ
+K q.
+Proposition 3.1. The digraph An is ÝÑ
+C 2ℓ`1-free for any ℓě 1 and satisfies χpAnq “ 3 and δ`pAnq “ tn
+2 u.
+Lemma 3.2. Let ℓě 3 be an integer, and let D be a digraph on n vertices. If δ`pDq ě pn ` ℓ´ 2q{2,
+then D contains ÝÑ
+Cℓ.
+Proof. Suppose that D is a digraph with δ`pDq ě pn ` ℓ´ 2q{2. Since ř
+xPV pDq d`pxq “ ř
+xPV pDq d´pxq,
+by the pigeonhole principle, there is a vertex u with d´puq ě pn ` ℓ´ 2q{2. Hence, |N`puq X N´puq| ě
+|N`puq| ` |N´puq| ´ n ą 0, which implies N`puq X N´puq ‰ ∅. Let v1 P N`puq X N´puq. Consider the
+subgraph induced by N´puq. Note that each vertex in N´puq has at least pn`ℓ´2q{2´pn´pn`ℓ´2q{2q “
+ℓ´ 2 out-neighbors within N´puq. By iteratively selecting out-neighbors within N´puq, we construct a
+directed path v1, v2, . . . , vℓ´1 in N´puq. Since arcs pu, v1q and pvℓ´1, uq exist, we find a directed cycle of
+length ℓ.
+Proof of Theorem 1.3. Proposition 3.1 shows that δ`
+χ pÝÑ
+C 2ℓ`1, 2q ě 1{2 and Lemma 3.2 implies that
+δ`
+χ pÝÑ
+C 2ℓ`1, 2q ď 1{2. Thus δ`
+χ pÝÑ
+C 2ℓ`1, 2q “ 1{2.
+4
+Chromatic Profile of Other Pentagon Orientations
+In contrast to the directed cycle, the three remaining pentagon orientations require a more intricate
+analysis. We begin by providing the constructions that establish the lower bounds for their profiles.
+v
+(a) An
+X
+Y
+Z
+u
+v
+(b) Bn
+(c) ÝÑ
+C3rn1, n2, n3s
+Figure 4.1: Illustrations of the constructions An, Bn, and ÝÑ
+C3rn1, n2, n3s.
+Construction 3 (For C1
+5, see Fig. 4.1 (b)). Define Bn as the digraph with:
+• V pBnq “ tu, vu Y X Y Y Y Z with |X| “ rn´2
+3 s, |Y | “ tn´2
+3 u, and |Z| “ n ´ 2 ´ |X| ´ |Y |;
+• ApBnq “ tpu, vqu Y tpw, xq : w P tu, vu, x P Xu Y tpx, yq : x P X, y P Y u Y tpy, zq : y P Y, z P
+Zu Y tpz, yq : z P Z, y P Y u.
+Proposition 4.1. The digraph Bn is C1
+5-free and satisfies χpBnq “ 3 and δ`pBnq “ t n´2
+3 u.
+Proof. Clearly, δ`pBnq “ t n´2
+3 u. To show that Bn is C1
+5-free, we observe that any 5-cycle in the underlying
+graph GpBnq must contain the edge uv. Such a cycle must be of the form u ´ v ´ x1 ´ y ´ x2 ´ u for
+some x1, x2 P X and y P Y . However, inspecting the arc directions in Bn, no such cycle corresponds to
+an orientation isomorphic to C1
+5.
+7
+===== page 8 =====
+Construction 4 (For C2
+5 and C3
+5 , see Fig. 4.1 (c)). Let ÝÑ
+C3rn1, n2, n3s be the blow-up of ÝÑ
+C3, where the
+vertex parts have sizes n1 “ rn{3s, n2 “ tn{3u, and n3 “ n ´ n1 ´ n2.
+Proposition 4.2. The digraph ÝÑ
+C3rn1, n2, n3s is tC2
+5, C3
+5 u-free with chromatic three and minimum
+out-degree tn{3u.
+Proof. Let D “ ÝÑ
+C3rn1, n2, n3s. Clearly, χpDq “ 3 and δ`pDq “ tn{3u. Since every oriented C5 in
+D admits a homomorphism to ÝÑ
+C3, whereas neither C2
+5 or C3
+5 admits a homomorphism to ÝÑ
+C3, D is
+tC2
+5, C3
+5 u-free.
+The proof of the upper bound requires several auxiliary results.
+Lemma 4.3. Let k ě 2 be an integer and ÝÑ
+P an oriented path on k vertices. Then there exists an
+integer t ď k such that ÝÑ
+P
+hom
+ÝÝÑ ÝÑ
+Pt.
+Proof. We argue by induction on k. The case k “ 2 is trivial. For the inductive step, assume the
+statement holds for paths with fewer than k vertices, where k ě 3. Let ÝÑ
+P have vertex sequence
+v1, v2, . . . , vk, and let ÝÑ
+P 1 denote the subpath from v1 to vk´1. By the inductive hypothesis, there exist
+t1 ď k´1 and a homomorphism ϕ1 : ÝÑ
+P 1 hom
+ÝÝÑ ÝÑ
+Pt1 with image vertices u1, u2, . . . , ut1 in order. Set t “ t1`1,
+and extend ÝÑ
+Pt1 to ÝÑ
+Pt “ pu1, . . . , ut1, ut1`1q and ÝÑ
+P 1
+t “ pu0, u1, . . . , ut1q. Note ÝÑ
+Pt – ÝÑ
+P 1
+t.
+To extend ϕ1 to ϕ on vk, consider the last arc between vk´1 and vk:
+ϕpviq “
+$
+’
+&
+’
+%
+ϕ1pviq,
+1 ď i ď k ´ 1,
+up`1,
+i “ k, ϕ1pvk´1q “ up, and vk´1 Ñ vk,
+up´1,
+i “ k, ϕ1pvk´1q “ up, and vk Ñ vk´1.
+The orientation of the last arc is preserved by mapping vk to the predecessor/successor of up accordingly.
+Hence ϕ : V pÝÑ
+Pkq Ñ V pÝÑ
+Ptq is a homomorphism with t ď k.
+Lemma 4.4 (Gao, Liu, Wu and Xue, [11]). Let t P N and ε P p0, 1q. Then there exist α “ αpε, tq and
+m “ mpε, tq such that for any V1, V2, ¨ ¨ ¨ , Vm Ď rns each with size at least εn, there exist 1 ď i1 ă i2 ă
+¨ ¨ ¨ ă it ď m with | Şt
+j“1 Vij| ě αn.
+Let D be a digraph with minimum out-degree of linear size n. Lemma 4.4 implies that among any
+m vertices of D, there are k vertices that share a common out-neighborhood of linear size n. Iterating
+the above proposition yields the following corollary.
+Corollary 4.5. Let D be a digraph on n vertices with δ`pDq ě εn. For any k and ε ą 0, there exists
+an α1 :“ α1pε, kq such that, there exist disjoint vertex sets X1, . . . , Xk Ď V pDq such that |Xi| ě α1n for
+all i P rks and
+Xi`1 Ď
+č
+vPXi
+N`pvq,
+@ i P rk ´ 1s.
+Lemma 4.6. Let 0 ă ε ď 1{2 and k ą 1 be an integer. Suppose D is a digraph on n vertices with
+δ`pDq ě p1{2 ` εqn, where n is sufficiently large. Then D contains every orientation of Ck.
+Proof. By Lemma 3.2, D contains a directed k-cycle. Suppose C is an oriented k-cycle that is not
+isomorphic to ÝÑ
+Ck. It is a known property that any oriented cycle that is not a directed cycle must
+contain a sink. We can thus choose v to be such a sink vertex. Then P “ C ´ v is an oriented path of
+length k ´ 1. We first show that there is an oriented path P 1 in D with start vertex u and end vertex w
+that is isomorphic to P. By Lemma 4.3, it suffices to show that there exists a k blow-up of ÝÑ
+Pt, where
+8
+===== page 9 =====
+ÝÑ
+P 1
+hom
+ÝÝÑ ÝÑ
+Pt. By Corollary 4.5, there exists an α1 :“ α1ptq such that, there exist disjoint vertex sets
+X1, . . . , Xt Ď V pDq such that |Xi| ě α1n ą k for all i P rts and
+Xi`1 Ď
+č
+vPXi
+N`pvq,
+@ i P rt ´ 1s.
+We can now embed the path P 1 into D by choosing its vertices greedily. Since the sets Xi are large and
+fully connected to the next set in the sequence, we can always pick a vertex for the path that satisfies
+the required adjacencies and has not been picked before. Since δ`pDq ě p1{2 ` εqn, there is a vertex
+v1 P pN`puq X N`pwqqzV pP 1q. Then P 1 and v1 form a copy of C.
+The core of our argument is the following lemma, which guarantees the existence of all three pentagon
+orientations in any sufficiently dense digraph that contains a triangle.
+Lemma 4.7. Let ε ą 0 and D be a digraph with δ`pDq ě p1{3 ` εq|D| and goddpDq “ 3. Then D
+contains C1
+5, C2
+5 and C3
+5 .
+Proof. Suppose D is an n-vertex digraph with δ`pDq ě p1{3 ` εqn and goddpDq “ 3. We prove the
+existence of each orientation in turn.
+(i) Existence of C2
+5.
+Let tu, v, wu be the vertices of a triangle in GpDq. A standard averaging argument on the out-
+neighborhoods of these three vertices shows that at least one pair, say tu, vu, must have at least εn
+common out-neighbors. Assume without loss of generality that u Ñ v. Select any three distinct vertices
+x1, x2, x3 P N`puq X N`pvq. Again by averaging, two of these, say x1 and x3, share at least εn common
+out-neighbors. Choose y P N`px1q X N`px3qztu, vu, then the vertices tu, v, x1, x3, yu form a copy of C2
+5,
+with directed paths u Ñ v Ñ x1 Ñ y and u Ñ x3 Ñ y (see Fig. 4.2).
+u
+v
+v
+u
+x3
+x1
+x2
+x3
+x1
+y
+Figure 4.2: Find C2
+5 starting from an arbitrary triangle.
+(ii) Existence of C1
+5.
+From part (i), we know D contains a C2
+5. Let its vertices be tv1, . . . , v5u with arcs forming paths
+v1 Ñ v2 Ñ v3 Ñ v4 and v1 Ñ v5 Ñ v4. If |N`pv1q X N`pv4q| ě 3, a C1
+5 is easily found. Thus we have
+|N`pv1q X N`pv4q| ď 2. Define disjoint sets
+X “ N`pv4qzN`pv1q,
+Y “ N`pv1qzN`pv4q,
+Z “ V pDqzpX Y Y q.
+We have |X|, |Y | ě p1{3 ` εqn ´ 2 ą n{3 and |Z| ď p1{3 ´ 2εqn ` 2 ă p1{3 ´ εqn.
+If δ`pDrXsq ě 4, then there is a directed path x1 Ñ x2 Ñ x3 Ñ x4 within X. This yields C1
+5
+composed of directed paths v4 Ñ x1 Ñ x2 Ñ x3 Ñ x4 and v4 Ñ x4. Otherwise, there exists x P X with
+d`px, Xq ă 4. The minimum out-degree implies:
+d`px, Y q ě δ`pDq ´ d`px, Xq ´ |Z| ą p1{3 ` εqn ´ 4 ´ p1{3 ´ εqn ´ 2 ą 0.
+Select y P N`pxq X Y . Then the vertices tv1, v5, v4, x, yu form a copy of C1
+5, with directed paths
+v1 Ñ v5 Ñ v4 Ñ x Ñ y and v1 Ñ y (see Fig. 4.3).
+9
+===== page 10 =====
+X
+Y
+x
+y
+v1
+v4
+v5
+v3
+v2
+Figure 4.3: Find C1
+5 starting from a C2
+5.
+(iii) Existence of C3
+5 .
+We proceed by contradiction, assuming D is C3
+5 -free. First, there must exist an arc pu1, u2q with
+|N`pu1q X N`pu2q| ď 2.
+Otherwise, the two endpoints of every arc have at least three common
+out-neighbors, implying a copy of C3
+5 (see Fig. 4.4).
+Figure 4.4: Find C3
+5 .
+Define:
+U1 “ N`pu1qzN`ru2s,
+U2 “ N`pu2qzN`ru1s,
+U3 “ V pDqzpU1 Y U2 Y tu1, u2uq,
+where N`ruis “ N`puiq Y tuiu. Then |U1|, |U2| ě p1{3 ` εqn ´ 3 and |U3| ă p1{3 ´ 2εqn.
+Claim 4.8. For any w P V pDqztu1, u2u, exactly one of N`pwqXU1 and N`pwqXU2 is empty. Moreover,
+if N`pwq X Ui is non-empty, then |N`pwq X Ui| ą 3εn.
+Proof. If both intersections were non-empty, there would exist x P N`pwq X U1 and y P N`pwq X U2.
+Then u1 Ñ u2 Ñ y Ð w Ñ x Ð u1 would form a C3
+5 , a contradiction. Thus at most one intersection is
+non-empty. If |N`pwq X Ui| ą 0, then |N`pwq X U3´i| “ 0, and
+|N`pwq X Ui| ě δ`pDq ´ |U3| ą p1{3 ` εqn ´ p1{3 ´ 2εqn “ 3εn.
+■
+Claim 4.9. For any edge ww1 in GrD ´ tu1, u2us, if |N`pwq X Ui| “ 0 for some i P r2s, then
+|N`pw1q X U3´i| “ 0.
+Proof. Suppose |N`pwq X Ui| “ 0. By Claim 4.8, |N`pwq X U3´i| ą 3εn. If |N`pw1q X U3´i| ą 0, then
+choose distinct vertices x, y such that x P N`pwq X U3´i and y P N`pw1q X U3´i. This yields a copy
+of C3
+5 with w Ñ x, u3´i Ñ x, u3´i Ñ y, w1 Ñ y and w1 Ñ w (or w Ñ w1), a contradiction. Thus
+|N`pw1q X U3´i| “ 0.
+■
+Claim 4.10. For each i P r2s, if wui is an edge in GpDq, then |N`pwq X Ui| “ 0.
+Proof. By symmetry, we only need to prove the case where i “ 1. Let wu1 be an edge in GpDq and
+suppose to the contrary that |N`pwq X U1| ą 0. If there exists w1 ‰ w with |N`pw1q X U1| ą 0,
+then by Claim 4.8, |N`pwq X U2| “ |N`pw1q X U2| “ 0.
+Hence, we have |N`pwq X N`pw1q| ě
+2p1{3 ` εqn ´ pn ´ |U2|q ą 2εn ą 2, allowing the selection of distinct vertices x P N`pwq X N`pw1q
+and y P N`pw1q X U1. This yields a copy of C3
+5 with w Ñ x, w1 Ñ x, w1 Ñ y, u1 Ñ y and u1 Ñ w (or
+w Ñ u1), a contradiction. Thus N`pw1q X U1 “ H for all w1 P V pDqztu1, u2, wu.
+10
+===== page 11 =====
+Consider the subgraph D1 “ D ´ tu1, wu ´ U1. We have:
+|D1| “ n ´ |U1| ´ 2 ď p2{3 ´ εqn ` 1.
+The minimum out-degree in D1 satisfies:
+δ`pD1q ě δ`pDq ´ 2 ą p1{3 ` ε{2qn ą p1{2 ` εq|D1|.
+By Lemma 4.6, D1 contains C3
+5 , so does D, a contradiction.
+■
+We claim that the underlying graph GpD ´ tu1, u2uq is bipartite. Suppose, for contradiction, it
+contains an odd cycle C : v1v2 . . . v2ℓ`1v1. By Claim 4.8, for each vj, exactly one of N`pvjq X U1 or
+N`pvjq X U2 is empty. Assume without loss of generality that |N`pv1q X U1| “ 0. Applying Claims
+4.9 iteratively along C: |N`pv1q X U1| “ 0 ñ |N`pv2q X U2| “ 0 ñ ¨ ¨ ¨ ñ |N`pv2ℓ`1q X U1| “ 0.
+Applying Claim 4.9 again to v1v2ℓ`1 and the condition |N`pv1q X U1| “ 0 forces |N`pv2ℓ`1q X U2| “ 0.
+This contradicts Claim 4.8 that exactly one of N`pv2ℓ`1q X U1 and N`pv2ℓ`1q X U2 is empty. Thus,
+GpD ´ tu1, u2uq is bipartite.
+Since goddpDq “ 3, there must be a triangle involving at least one of u1 or u2. The possible triangles
+are:
+1. u1u2w for some w P V pDqztu1, u2u.
+2. uiww1 for some i P r2s and w, w1 P V pDqztu1, u2u.
+Consider the triangle u1u2w. By Claim 4.10, since wu1 and wu2 are edges, we have |N`pwqXU1| “ 0
+and |N`pwq X U2| “ 0. This contradicts Claim 4.8.
+Consider the triangle uiww1. By Claim 4.10, we have |N`pwq X Ui| “ |N`pw1q X Ui| “ 0. Since
+ww1 is an edge, Claim 4.9 applied with |N`pwq X Ui| “ 0 implies |N`pw1q X U3´i| “ 0.
+Thus
+|N`pw1q X U1| “ |N`pw1q X U2| “ 0, contradicts Claim 4.8.
+All cases yield a contradiction. Therefore, D must contain C3
+5 .
+We are now ready to prove the upper bound of Theorem 1.4.
+Theorem 4.11. Let ε ą 0 and H P tC1
+5, C2
+5, C3
+5 u. If D is an H-free digraph with δ`pDq ą p1{3 ` εq|D|,
+then D is bipartite.
+Proof. Let |D| “ n. We assume for contradiction that D is not bipartite, meaning its underlying graph
+GpDq contains an odd cycle. The proof is divided into three cases based on the odd girth of D.
+Case 1. goddpDq “ 3.
+It follows directly from Lemma 4.7 that this case is impossible.
+Case 2. goddpDq “ 5.
+In this case, the underlying graph GpDq contains a 5-cycle but no triangles. Our strategy is to show
+that we can take any oriented 5-cycle and iteratively modify it by replacing vertices with their common
+out-neighbors, eventually “morphing” it into one of the forbidden pentagon orientations.
+Claim 4.12. Let C be an oriented 5-cycle in D. For any three consecutive vertices u, v, w on C, there
+is a vertex v1 R V pCq such that u Ñ v1 and w Ñ v1.
+Proof. Let u, v, w be three consecutive vertices on C. Since goddpDq “ 5, there are no triangles in GpDq.
+Consequently, we have N`puq X N`pvq “ ∅and N`pvq X N`pwq “ ∅. Thus |N`puq X N`pwq| ě
+d`puq ` d`pwq ´ pn ´ d`pvqq ě 3εn ą |C|. That is, there is a vertex v1 R V pCq such that u Ñ v1 and
+w Ñ v1.
+■
+11
+===== page 12 =====
+Let C be an oriented 5-cycle in D with vertex set S “ tv1, v2, v3, v4, v5u. By iteratively applying
+Claim 4.12, we obtain vertices:
+• v1
+5 R S with v1 Ñ v1
+5 and v4 Ñ v1
+5;
+• v1
+4 R S1 with v3 Ñ v1
+4 and v1
+5 Ñ v1
+4, where S1 “ Sztv5u Y tv1
+5u;
+• v1
+3 R S2 with v2 Ñ v1
+3 and v1
+4 Ñ v1
+3, where S2 “ S1ztv4u Y tv1
+4u;
+• v1
+2 R S3 with v1 Ñ v1
+2 and v1
+3 Ñ v1
+2, where S3 “ S2ztv3u Y tv1
+3u;
+The subgraph induced by the resulting vertex set at each step contains an oriented 5-cycle. Then the
+subgraph induced by tv1, v1
+2, v1
+3, v1
+4, v1
+5u contains a C1
+5.
+Figure 4.5: Find C1
+5 starting from an arbitrary 5-cycle.
+By iteratively applying Claim 4.12, we can also find C2
+5 and C3
+5 in D. The argument is analogous to
+the one used to obtain C1
+5, so we omit the details and illustrate the construction in Fig. 4.6, where the
+third digraph contains C3
+5 , and the fourth digraph contains C2
+5.
+Figure 4.6: Find C2
+5 and C3
+5 starting from an arbitrary 5-cycle.
+Case 3. goddpDq ě 7.
+Let C be a minimum odd cycle in GpDq. Then C is an induced cycle and |C| ě 7. Moreover,
+d`pV pCq, vq ď 2 for every v P V pDq; otherwise, there exists an odd cycle of length smaller than |C|. By
+double counting the arcs from V pCq to V pDqzV pCq, we have
+ÿ
+uPV pCq
+pd`puq ´ 2q ď
+ÿ
+uPV pCq
+d`pu, V pDqzV pCqq “
+ÿ
+vPV pDqzV pCq
+d`pV pCq, vq ď 2pn ´ |C|q.
+By the pigeonhole principle, there is a vertex u P V pCq such that d`puq ´ 2 ď 2pn´|C|q
+|C|
+. This implies
+that d`puq ď 2n
+|C| ď 2n
+7 ă n
+3 , a contradiction.
+Since all possible cases for the odd girth lead to a contradiction, D must be bipartite.
+Proof of Theorem 1.4. The lower bound δ`
+χ pH, 2q ě 1{3 for each H P tC1
+5, C2
+5, C3
+5 u is given by
+Proposition 4.1 and Proposition 4.2. The upper bound δ`
+χ pH, 2q ď 1{3 follows from Theorem 4.11. This
+completes the proof.
+12
+===== page 13 =====
+5
+An application of the directed version Andr´asfai-Erd˝os-S´os theorem
+In this section, we provide an application of the directed version Andr´asfai-Erd˝os-S´os theorem.
+First we introduce the famous regularity lemma. Let D be a digraph and G “ GpDq be its underlying
+graph. Let pA, Bq be a pair of subsets of vertices of G. Let epA, Bq denote the number of edges with
+one endpoint in A and the other in B. The density of the pair pA, Bq is defined as dpA, Bq “ epA,Bq
+|A||B| , in
+the undirected case. For any ε ą 0, the pair pA, Bq is said to be ε-regular if |dpA, Bq ´ dpX, Y q| ă ε
+for every X Ď A and Y Ď B with |X| ě ε|A| and |Y | ě ε|B|. Moreover, given 0 ă d ă 1, we say that
+pA, Bq is pε, dq-regular if it is ε-regular and has density at least d. A partition V0 Y V1 Y ¨ ¨ ¨ Y Vk of
+V pGq is called an ε-regular partition if |V0| ď εn, |V1| “ ¨ ¨ ¨ “ |Vk|, and all but at most εk2 of the pairs
+pVi, Vjq, where 1 ď i, j ď k, are ε-regular. The vertex sets V1, . . . , Vk are called clusters. Given clusters
+V1, . . . , Vk and a digraph D, the pε, dq-reduced digraph R is a digraph on the vertex set rks. There is an
+arc from i to j if and only if the pair pVi, Vjq is pε, dq-regular.
+The Diregularity lemma is a version of the Regularity lemma for digraphs due to Alon and Shapira
+[2]. We will use the following minimum degree form of the diregularity lemma.
+Lemma 5.1 (Degree form of the Diregularity Lemma, see [25] and [18]). Let 0 ă 2ε ă d ă δ ă 1, and
+let k0 P N. There exists a constant k1 “ k1pk0, ε, δ, dq such that the following holds. Every digraph D on
+n ą k1 vertices, with minimum out-degree δ`pDq ě δn, has an pε, dq-reduced digraph R on k vertices,
+with k0 ď k ď k1 and δ`pRq ě pδ ´ d ´ 3εqk.
+Proof of Theorem 1.2. Fix 1 " γ " d " ε ą 0. Applying minimum degree form regularity lemma
+(Lemma 5.1) to D, we obtain a partition V pDq “ V0 YV1 Y¨ ¨ ¨YVk of D, together with an pε, dq-reduced
+graph R on the vertex set V pRq “ rks, such that δ`pRq ě p3r´7
+3r´4 ` γ
+2qk.
+Since the original digraph D is Trrts-free, a standard result known as the Embedding Lemma
+implies that for a sufficiently small ε, the reduced digraph R must be Tr-free. By Theorem 2.7, R is
+pr ´ 1q-colorable.
+Suppose that I is an independent set in R and VI “ YiPIVi. The arcs of DrVIs can be categorized
+into the following three types:
+• arcs with both endpoints in Vi for some i P I. There are at most 2k
+`n{k
+2
+˘
+such arcs;
+• arcs between distinct clusters Vi and Vj, for some distinct i, j P I for which pVi, Vjq is not ε-regular.
+There are at most 2εk2 n2
+k2 such arcs;
+• arcs between distinct clusters Vi and Vj, for some distinct i, j P I for which pVi, Vjq is ε-regular
+but dpVi, Vjq ă d. There are at most 2d
+`k
+2
+˘ n2
+k2 such arcs.
+Summing up the arcs from these three types yields |ApDrVIsq| ď p4ε ` dqn2. Since V pRq can be
+divided into r ´ 1 independent sets, this implies that to make D pr ´ 1q-partite it suffices to delete at
+most pr ´ 1qp4ε ` dqn2 “ opn2q arcs.
+Remark.
+The Trrts-free condition in Theorem 1.2 cannot be replaced by forbidding an arbitrary
+digraph that also has chromatic number r. Consider the following construction for r “ 3, which
+is a modification of Fig. 4.1 (a). Let D be a digraph with a vertex partition A Y B Y C, where
+|A| “ p1{5 ´ 2εqn and |B| “ |C| “ p2{5 ` εqn. The arc set consists of all arcs from A to B Y C, and all
+arcs between B and C (i.e., from B to C and from C to B). This digraph is ÝÑ
+C3-free with minimum
+out-degree δ`pDq “ p2{5 ` εqn, which meets the theorem’s threshold. However, the digraph is not close
+to being bipartite, as one must delete at least Θpn2q arcs to make it so.
+13
+===== page 14 =====
+6
+Concluding Remarks
+In contrast to the chromatic profile defined in (1), which requires the chromatic number to be bounded
+by a specific integer k, a related notion is the chromatic threshold. The directed chromatic threshold of
+a digraph H is defined as:
+δ`
+χ pHq :“ inftd : D C “ CpH, dq such that if D is a digraph on n vertices,
+with δ`pDq ě dn and H Ę D, then χpDq ď Cu.
+It is instructive to compare our results on the 2-coloring profile δ`
+χ pH, 2q with the known chromatic
+thresholds for the four pentagon orientations discussed. Ding et al. [9] established that δ`
+χ pÝÑ
+C5q “ 1{2
+and δ`
+χ pC1
+5q “ 1{4. In contrast, Koerts, Moore, and Spirkl [20] showed that the threshold is zero for the
+other two cases: δ`
+χ pC2
+5q “ δ`
+χ pC3
+5 q “ 0. Notably, the values and even the relative ordering of these two
+parameters can differ significantly. For instance, we proved δ`
+χ pC1
+5, 2q “ δ`
+χ pC2
+5, 2q “ 1{3, whereas their
+chromatic thresholds are 1{4 and 0, respectively. This complex relationship motivates further study,
+and we pose the following open questions:
+Question 1. Let H1 and H2 be two orientations of a graph H. Does the relation δ`
+χ pH1q ą δ`
+χ pH2q
+imply that δ`
+χ pH1, kq ě δ`
+χ pH2, kq for every integer k ě 2?
+It is observed that Construction 3 and Construction 4 provide a lower bound of 1/3 for certain
+oriented odd cycles.
+Question 2. Determine the chromatic profile for every orientation of an arbitrary odd cycle C2ℓ`1.
+We note that our constructions for the lower bounds contain vertices with zero in-degree. It is
+therefore a natural problem to study the chromatic profile where the minimum out-degree is replaced
+by the minimum semi-degree, a setting in which our constructions are no longer extremal.
+Finally, Alon and Sudakov [3] proved that if G is a Krrts-free graph of order n with minimum degree
+δpGq ě p3r´7
+3r´4 ` εqn, then one can delete at most Opn2´1{p4pr´1q2{3tqq edges to make G pr ´ 1q-colorable.
+This invites the question of whether a similar quantitative improvement can be made to our stability
+result.
+Question 3. Let n be sufficiently large and D be a Trrts-free digraph on n vertices with minimum
+out-degree δ`pDq ě p3r´7
+3r´4 ` εqn. Does there exist a constant α :“ αpr, tq ą 0, such that one can delete
+Opn2´αq arcs to make D an pr ´ 1q-partite digraph?
+Acknowledgments
+The author thanks Zilong Yan for fruitful and enlightening discussions in the early stages of this project
+and is grateful to Yuefang Sun for carefully reading the manuscript and Hong Liu for valuable writing
+suggestions.
+References
+[1] P. Allen, J. B¨ottcher, S. Griffiths, Y. Kohayakawa, and R. Morris. The chromatic thresholds of
+graphs. Advances in Mathematics, 235:261–295, 2013.
+[2] N. Alon and A. Shapira. Testing subgraphs in directed graphs. In Proceedings of the thirty-fifth
+annual ACM symposium on Theory of computing, pages 700–709, 2003.
+14
+===== page 15 =====
+[3] N. Alon and B. Sudakov. H-free graphs of large minimum degree. The Electronic Journal of
+Combinatorics, page R19, 2006.
+[4] B. Andr´asfai, P. Erd˝os, and V. T. S´os. On the connection between chromatic number, maximal
+clique and minimal degree of a graph. Discrete Mathematics, 8(3):205–218, 1974.
+[5] J. B¨ottcher, N. Frankl, D. M. Cecchelli, O. Parczyk, and J. Skokan. Graphs with large minimum
+degree and no small odd cycles are 3-colourable. arXiv preprint arXiv:2302.01875, 2023.
+[6] R. Bourneuf, P. Charbit, and S. Thomass´e. A dense neighborhood lemma: Applications of partial
+concept classes to domination and chromatic number. arXiv preprint arXiv:2504.02992, 2025.
+[7] S. Brandt. On the structure of graphs with bounded clique number. Combinatorica, 23(4):693–696,
+2003.
+[8] S. Brandt and S. Thomass´e.
+Dense triangle-free graphs are four colorable:
+a solution
+to the Erd˝os-Simonovits problem, Available from Thomass´e’s webpage at http://perso.ens-
+lyon.fr/stephan.thomasse/liste/vega11.pdf, 2005.
+[9] L. Ding, X. Huang, S. Jiang, H. Liu, Y. Sun, and Y. Xue. Directed chromatic thresholds. In
+preparation, 2025+.
+[10] P. Erd˝os and M. Simonovits. On a valence problem in extremal graph theory. Discrete Mathematics,
+5(4):323–334, 1973.
+[11] J. Gao, H. Liu, Z. Wu, and Y. Xue. Multicolor chromatic thresholds. In preparation, 2025+.
+[12] W. Goddard and J. Lyle. Dense graphs with small clique number. Journal of Graph Theory,
+66(4):319–331, 2011.
+[13] R. H¨aggkvist. Odd cycles of specified length in non-bipartite graphs. In North-Holland Mathematics
+Studies, volume 62, pages 89–99. Elsevier, 1982.
+[14] X. Huang, H. Liu, M. Rong, and Z. Xu. Interpolating chromatic and homomorphism thresholds.
+arXiv preprint arXiv:2502.09576, 2025.
+[15] F. Illingworth. The chromatic profile of locally bipartite graphs. Journal of Combinatorial Theory,
+Series B, 156:343–388, 2022.
+[16] F. Illingworth. The chromatic profile of locally colourable graphs. Combinatorics, Probability and
+Computing, 31(6):976–1009, 2022.
+[17] G. Jin. Triangle-free four-chromatic graphs. Discrete Mathematics, 145(1-3):151–170, 1995.
+[18] P. Keevash, D. K¨uhn, and D. Osthus. An exact minimum degree condition for Hamilton cycles in
+oriented graphs. Journal of the London Mathematical Society, 79(1):144–166, 2009.
+[19] J. Kim, H. Liu, C. Shangguan, G. Wang, Z. Wu, and Y. Xue. Stability with minuscule structure
+for chromatic thresholds. arXiv preprint arXiv:2506.14748, 2025.
+[20] H. Koerts, B. Moore, and S. Spirkl. Orientations of cycles in digraphs of high chromatic number
+and high minimum out-degree. arXiv preprint arXiv:2503.20045, 2025.
+[21] H. Liu, C. Shangguan, J. Skokan, and Z. Xu. Beyond chromatic threshold via pp, qq-theorem, and
+blow-up phenomenon. 40th International Symposium on Computational Geometry (SoCG 2024),
+page 71:1–71:15, 2024.
+15
+===== page 16 =====
+[22] X. Liu, S. Ren, and J. Wang. Andr´asfai-Erd˝os-S´os theorem for the generalized triangle. arXiv
+preprint arXiv:2410.20832, 2024.
+[23] X. Liu, S. Ren, and J. Wang. Positive codegree Andr´asfai-Erd˝os-S´os theorem for the generalized
+triangle. arXiv preprint arXiv:2411.07090, 2024.
+[24] V. Nikiforov.
+Chromatic number and mimimum degree of Kr-free graphs.
+arXiv preprint
+arXiv:1001.2070, 2010.
+[25] A. Taylor. The regularity method for graphs and digraphs. arXiv preprint arXiv:1406.6531, 2014.
+[26] Z. Yan, Y. Peng, and X. Yuan. Chromatic profiles of odd cycles. arXiv preprint arXiv:2409.03407,
+2024.
+[27] X. Yuan and Y. Peng. Minimum degree stability of C2k`1-free graphs. Journal of Graph Theory,
+106(2):307–321, 2024.
+16

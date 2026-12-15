@@ -1,0 +1,16 @@
+# tool-probe-gen-timing-v2
+# 脚本 code/exp/gen_probe2.py  sha256=bfa09277d46d1f5c
+# exit_code=1  runtime=0.235s
+# claim: 工具探路（非数学命题）：把同构去重的分桶键换成「逐点个性化 WL 多重集」（桶内仍用精确同构判定）之后，自写生成器在本趟实际用到的每个 (n,d) 上给出的 d-正则简单图同构类数仍与文献值逐格一致，并且 (n,d)=(12,4) 的生成时间降到可接受量级
+----- stdout -----
+PROGRESS: {"n": 4, "d": 0, "k": 3, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+PROGRESS: {"n": 5, "d": 0, "k": 4, "expected": 1, "generated": 1, "match": true, "sec": 0.0, "max_bucket": null, "level_sizes": null, "error": null}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\gen_probe2.py", line 45, in <module>
+    gs = EO.gen_regular_graphs(n, d, trace=trace)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\my-research-1\code\exp\exhaust_orient.py", line 264, in gen_regular_graphs
+    key = _pwl_key(n, edges, col)
+          ^^^^^^^^
+NameError: name '_pwl_key' is not defined. Did you mean: '_wl_key'?

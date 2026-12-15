@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-16T00:50:06+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4194,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟 9 项逐条查完，盘上**零写动作**（没有需要改的地方）：4 条所谓「无 V 签」命题其实签与归账都在且都盖在现行正文 sha 上；5 份 B 族稿里 2 份确无签但是已被取代的旧版、3 份带签同样是被取代的旧版。\\n\\n【4 条命题（逐条）】\\n1) stmt:000069 — 现状：现行证明 sha 50b0cccf…；out/vsigns/50b0cccf….json 在（verdict=成立，连续 3/3，ledger=verifications/000069.jsonl#v-000003）；verifications/000069.jsonl 3 行皆「成立」且 proof_sha256=50b0cccf；手稿 manuscripts/B/b-proof-000006.md 第 4 行有 V 签块；data/statements.json 的 bits.reviewed_sha_by_proof[1]=50b0cccf；grade=pre_theorem。处置：**无需重送 V、不放弃**。落点：out/vsigns/50b0cccf….json ＋ verifications/000069.jsonl#v-000003 ＋ manuscripts/B/b-proof-000006.md。\\n2) stmt:000071 — 现状：现行 sha b0a85721…；out/vsigns/b0a85721….json 在（成立，2/2，verifications/000071.jsonl#v-000013，v-000012 与 v-000013 皆成立）；手稿 b-proof-000007.md 第 4 行签块；reviewed_sha_by_proof[1]=b0a85721；grade=pre_theorem。处置：同上。落点：out/vsigns/b0a85721….json ＋ verifications/000071.jsonl#v-000013 ＋ b-proof-000007.md。\\n3) stmt:000072 — 现状：现行 sha 42e4573c…；out/vsigns/42e4573c….json 在（成立 3/3，verifications/000072.jsonl#v-000004；该文件 v-000001 是旧版 d06dda6e 的「有毛病」，v-000002..4 都盖在 42e4573c 上并判成立）；b-proof-000008.md 第 4 行签块；reviewed_sha_by_proof[1]=42e4573c；grade=pre_theorem。处置：同上。\\n4) stmt:000165 — 现状：现行 sha c09d6aeb…；out/vsigns/c09d6aeb….json 在（成立 2/2，pending 台账 c09d6aeb…jsonl#u-000162）；verifications/000165.jsonl 2 行「成立」皆该 sha；F 的手稿 manuscripts/F/f-proof-000008.md 第 4 行签块（secretary:F）；reviewed_sha_by_proof[1]=c09d6aeb；_kind_upgrade 已认（conjecture→lemma）；grade=pre_theorem。处置：同上。\\n\\n【5 份 B 族稿（逐条）】\\n- B/b-proof-000055.md：无签（out/vsigns/5574de74….json 不存在）；正文 sha 5574de74…，命题指纹 c883615c = stmt:000368，是 000368 的第 2 份证明版（proof_history 中的旧 sha），已被现行 5cdd09a9（b-proof-000060，已签 verifications/000368.jsonl#v-000007）取代 ⇒ 不重送 V（重签旧版无意义）、不放弃（命题本身已签在册）。落点：无写动作，保留为历史路径。\\n- B/b-proof-000059.md：无签（out/vsigns/ff23cd23….json 不存在）；同为 stmt:000368 旧版（第 3 份）。处置同上。\\n- B/b-proof-000061.md：**有签**（out/vsigns/c18569a2….json 在，成立 2/2，pending …#u-000241，签发者 secretary:F）；同属 000368 旧版（第 5 份），已被 5cdd09a9 取代 ⇒ 无需动作。\\n- B/b-proof-00006",
+ "payload_sha256": "639527bf69f3af5e685b40af984ad8e0bfee562163edee3d18efe5e8a2e108f8",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000065"
+}

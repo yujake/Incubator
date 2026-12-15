@@ -1,0 +1,12 @@
+# T-supp-n13-8-n14-11
+# 脚本 code/exp/exp-nt13b.py  sha256=7b2159ace1dbcc2e
+# exit_code=None  runtime=3601.547s（超时）
+# claim: 设整数 n、k 满足 (n,k) ∈ {(13,8), (14,11)}；则每个含 n 个顶点、连通、无桥的 k-正则简单图 G 都存在边定向，使 G 的每个顶点都落在一个长度 3 的有向圈上。
+----- stdout -----
+PROGRESS: {"loaded_v1_from": "D:\\Incubator\\projects\\my-research-1\\code\\exp\\exp-000028.py"}
+PROGRESS: {"n": 10, "k": 6, "d": 3, "status": "ALL_TRUE", "d_regular_classes": 21, "connected_bridgeless": 21, "solvable": 21, "unsolvable": 0, "brute_checked": 0, "elapsed": 0.186}
+PROGRESS: {"selfcheck": {"cell": [10, 6], "classes": 21, "expected": 21, "ok": true}}
+PROGRESS: {"n": 14, "k": 11, "d": 2, "status": "ALL_TRUE", "d_regular_classes": 13, "connected_bridgeless": 13, "solvable": 13, "unsolvable": 0, "brute_checked": 0, "elapsed": 0.284}
+----- stderr -----
+
+[超时] 超过 timeout=3600s，进程已被杀掉

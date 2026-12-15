@@ -1,0 +1,12 @@
+# midband-orient-n12
+# 脚本 code/exp/band_orient.py  sha256=035e056f04cdf10ec060502afad754abd4c248ab84de20e201f20822771bc14f
+# exit_code=1  runtime=0.187s
+# claim: 设 G 是 n 个顶点（n≤12）的简单图，连通、无桥、k-正则，且 k 满足【n 偶时 k≥n/2+1，n 奇时 k≥(n+3)/2】并 k≤n−1；则 E(G) 存在一个定向，使每个顶点都落在某个长度 3 的有向圈上。
+----- stdout -----
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-2\code\exp\band_orient.py", line 823, in <module>
+    main()
+  File "D:\Incubator\projects\my-research-2\code\exp\band_orient.py", line 710, in main
+    raise RuntimeError("证书自检失败 n=%d k=%d: %s" % (n, k, note))
+RuntimeError: 证书自检失败 n=4 k=3: 共享边方向冲突 (0, 1)

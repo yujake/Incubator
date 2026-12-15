@@ -1,0 +1,1092 @@
+===== page 1 =====
+Combinatorica (2023) 43:129–147
+https://doi.org/10.1007/s00493-023-00010-1
+ORIGINAL PAPER
+Minimum Degree Stability of H-Free Graphs
+Freddie Illingworth1
+Received: 16 April 2021 / Revised: 10 March 2022 / Accepted: 27 April 2022 /
+Published online: 12 May 2023
+© The Author(s) 2023
+Abstract
+Given an (r + 1)-chromatic graph H, the fundamental edge stability result of Erd˝os
+and Simonovits says that all n-vertex H-free graphs have at most (1 −1/r + o(1))
+n
+2
+
+edges, and any H-free graph with that many edges can be made r-partite by deleting
+o(n2) edges. Here we consider a natural variant of this—the minimum degree stability
+of H-free graphs. In particular, what is the least c such that any n-vertex H-free
+graph with minimum degree greater than cn can be made r-partite by deleting o(n2)
+edges? We determine this least value for all 3-chromatic H and for very many non-3-
+colourable H (all those in which one is commonly interested) as well as bounding it
+for the remainder. This extends the Andrásfai-Erd˝os-Sós theorem and work of Alon
+and Sudakov.
+Keywords Extremal graph theory · Stability · Chromatic proﬁles · Chromatic
+thresholds · Colouring
+Mathematics Subject Classiﬁcation 05C15 · 05C35
+1 Introduction
+A central theme in extremal graph theory is the structure of graphs which do not
+contain some ﬁxed subgraph H. Some of the oldest questions in the area are what
+is the greatest number of edges such a graph can have, what is the structure of these
+extremal graphs and how stable is this structure. The classical result is that of Erd˝os
+and Simonovits.
+Research was carried out while at DPMMS, University of Cambridge, Cambridge, UK. Research
+supported by an EPSRC grant.
+B Freddie Illingworth
+illingworth@maths.ox.ac.uk
+1
+Mathematical Institute, University of Oxford, Oxford, UK
+123
+===== page 2 =====
+130
+Combinatorica (2023) 43:129–147
+Theorem 1 (Erd˝os and Simonovits [9, 10, 20]) Fix a graph H with chromatic number
+r + 1. If G is an H-free graph with n vertices, then e(G) ⩽(1 −1/r + o(1))
+n
+2
+
+.
+Furthermore, if G has (1 −1/r + o(1))
+n
+2
+
+edges, then G can be obtained from the
+r-partite Turán graph, Tr(n), by deleting and adding o(n2) edges.
+In particular, all H-free graphs with close to the extremal number of edges are close
+to (χ(H) −1)-partite. In place of the number of edges, it is natural to consider the
+structure of H-free graphs with large minimum degree and whether they are close to
+(χ(H) −1)-partite. In 1974, Andrásfai, Erd˝os, and Sós [4] did this for H being an
+(r + 1)-clique. Their seminal result was the following.
+Theorem 2 (Andrásfai, Erd˝os, and Sós [4]) Let r ⩾2 and G be a Kr+1-free graph
+with n vertices and minimum degree greater than
+
+1 −
+1
+r −1/3
+
+n.
+Then G is r-colourable. Furthermore, 1 −1/(r −1/3) is tight.
+Note that the Kr+1-free graph with greatest minimum degree (and most edges), the
+Turán graph, Tr(n), has minimum degree (1−1/r)n so the theorem gives information
+about graphs whose minimum degrees are (n) away from that of the extremal graph
+– we are far from the regime of Theorem 1.
+We now consider Theorem 2 from the perspective of minimum degree stability.
+The graph consisting of a 5-cycle joined to a complete (r −2)-partite graph with
+three vertices in each part shows that 1 −1/(r −1/3) is tight. Furthermore, n-vertex
+balanced blow-ups (deﬁned in Sect.1.3) of this graph are Kr+1-free, have minimum
+degree ⌊(1 −1/(r −1/3))n⌋, and require the deletion of (n2) edges to be made
+r-partite. This suggests the most basic problem for the minimum degree stability of
+H-free graphs: given an (r + 1)-chromatic graph H, determine
+δH = inf{c: if |G| = n, δ(G) ⩾cn and G is H-free,
+then G can be made r-partite by deleting o(n2) edges}.
+This is the analogue of the edge stability question answered by Theorem 1. The
+reason for allowing the omission of o(n2) edges is the same for both questions: there
+are many H for which the H-free graph with most edges or greatest minimum degree
+is not r-partite (but of course is very close to r-partite – it is close to the Turán graph).
+This is explored further in Sect.1.1.
+It follows from our previous discussion that
+δKr+1 = 1 −
+1
+r −1/3.
+123
+===== page 3 =====
+Combinatorica (2023) 43:129–147
+131
+As pointed out by Alon and Sudakov [3], a standard application of Szemerédi’s regu-
+larity lemma [21] shows that
+δKr+1(t) = 1 −
+1
+r −1/3,
+where Kr+1(t) is the complete (r + 1)-partite graph with t vertices in each part (so is
+a Turán graph). In fact, Alon and Sudakov showed that one can do better than deleting
+o(n2) edges.
+Theorem 3 (Alon and Sudakov [3]) Let r ⩾2 and t ⩾1 be integers, let ε > 0, and set
+ρ = 1/(4r2/3t). The following holds for all sufﬁciently large n. If G is a Kr+1(t)-free
+graph on n vertices and with minimum degree at least (1 −1/(r −1/3) + ε)n, then
+one can delete Or,t,ε(n2−ρ) edges to make G r-colourable.
+Subsequently, Allen [1] found a more direct proof (with no use of the regularity
+lemma) that yields optimal (to within a constant factor) estimates. Given the central
+role played by Kr+1(t) in edge stability, it might be tempting to believe that this should
+determine δH for general non-bipartite H. Of course, if H is a graph with chromatic
+number χ(H) = r + 1 ⩾3, then H is a subgraph of Kr+1(t) for some t and so any
+H-free graph is Kr+1(t)-free. Thus,
+δH ⩽δKr+1(t) = 1 −
+1
+r −1/3.
+(1)
+However, the inequality may be strict. In the case of edge stability, the Turán graph
+Tr(n) has (1 −1/r)
+n
+2
+
+edges and does not contain H, as H has chromatic number
+r + 1. Here, however, it is blow-ups of Kr−2 + C5 (mentioned above) which show
+that δKr+1(t) ⩾1 −1/(r −1/3). These are Kr+1-free, but need not be H-free—for a
+simple example, consider r = 2 and H an odd cycle. This observation highlights the
+following important notion. For two graphs H and F we say there is a homomorphism
+H →F, writing H →F for short, if H is a subgraph of a blow-up of F—this is
+discussed more comprehensively in Sect.1.3. Minimum degree stability is nuanced:
+δH is determined not just by the chromatic number of H but also by its ﬁner structural
+properties. For 3-chromatic graphs, the situation is fairly straightforward.
+Theorem 4 (δH for 3-chromatic H) Let H be a 3-chromatic graph. There is a smallest
+positive integer g for which there is no homomorphism H →C2g+1. Then
+δH =
+2
+2g + 1.
+Thus, for 3-chromatic H, δH is determined by the ﬁrst odd cycle to which there
+is not a homomorphism from H. Next we turn to graphs which are not 3-colourable.
+We will determine δH for very many H (indeed, all those in which one is commonly
+interested) and bound it for the remainder.
+123
+===== page 4 =====
+132
+Combinatorica (2023) 43:129–147
+Theorem 5 (δH for H not 3-colourable) There is a sequence of eleven graphs
+(Fg)1⩽g⩽11 (described explicitly in Sect.1.2) and constants (cg)1⩽g⩽11 such that
+the following holds. Let r ⩾3 be an integer. If H is an (r + 1)-chromatic graph and
+g is minimal such that there is no homomorphism H →Kr−3 + Fg, then
+δH = 1 −
+1
+r −1 + cg
+.
+If there is a homomorphism from H to each of the eleven Kr−3 + Fg, then there is a
+least g for which there is no homomorphism H →Kr−2 + C2g+1: δH satisﬁes the
+bounds
+1 −
+1
+r −1 < 1 −
+1
+r −1 + 2/(2g −1) ⩽δH ⩽1 −
+1
+r −1 + 1/7.
+Again, there is a sequence of graphs such that δH is determined by the ﬁrst one to
+which there is no homomorphism from H. We will deﬁne the Fg and cg explicitly in
+Sect.1.2—we mention for now that the Fg are all 4-chromatic graphs on few vertices.
+The only (r + 1)-chromatic graphs whose δH value is not determined by Theorem
+5 are those which have a homomorphism to each of the eleven Kr−3 + Fg. Such a
+graph would be rare.
+1.1 Wider Context: Chromatic Profiles
+We give a second view of δH, placing it within a whole spectrum of structural constants
+relating to H-free graphs. The chromatic proﬁle of a graph H is the sequence of values
+for k = 1, 2, . . . of
+δχ(H, k) = inf{c: if δ(G) ⩾c|G| and G is H-free, then G is k-colourable}.
+The question of determining this was ﬁrst asked by Erd˝os and Simonovits [11] in 1973.
+Note that the Andrásfai-Erd˝os-Sós theorem says that δχ(Kr+1,r) = 1 −1/(r −1/3).
+The chromatic proﬁle of triangles has been studied extensively [4, 5, 7, 13, 15, 18, 22]
+and was ﬁnally settled by Brandt and Thomassé [6]. These results were extended to
+general cliques [12, 19].
+Much less is known about the chromatic proﬁle of non-complete graphs with Erd˝os
+and Simonovits describing the behaviour as “too complicated”. In part this is because
+the exact structure and chromatic number of the n-vertex H-free graphs with highest
+minimum degree or most edges is unknown. Moreover, degenerate examples abound.
+Consider H = K3(2) and let G be the complete bipartite Turán graph T2(n) with a
+graph F inserted into one of the parts. Now if F does not contain a 4-cycle, then G
+is H-free. Furthermore, χ(G) ⩾χ(F) and δ(G) ⩾⌊n/2⌋. Thus, taking F to have
+girth at least ﬁve and arbitrarily large chromatic number shows that δχ(H, k) ⩾1/2
+for all k. But, of course, all H-free graphs have at most (1/2 + o(1))
+n
+2
+
+edges and so
+minimum degree at most (1/2+o(1))n. In particular, 1/2 = δχ(H, k) for all k. This is
+unsatisfying, failing to capture the macroscopic behaviour of H-free graphs with large
+123
+===== page 5 =====
+Combinatorica (2023) 43:129–147
+133
+minimum degree. All these graphs are close to (within o(n2) edge of) being bipartite
+and their high chromatic number is rather artiﬁcial. For these reasons, another natural
+notion of the structure of H-free graphs with large minimum degree is the approximate
+chromatic proﬁle. This is
+δ∗
+χ(H, k) = inf{c: if |G| = n, δ(G) ⩾cn and G is H-free,
+then G can be made k-colourable by deleting o(n2) edges}.
+Note in passing that δχ(H, k) ⩾δ∗
+χ(H, k), although equality need not occur. Indeed,
+we have just seen that the chromatic proﬁle of H = K3(2) is the constant 1/2 sequence,
+while Theorem 6 below shows that H’s approximate chromatic proﬁle is the same as
+the chromatic proﬁle of triangle-free graphs.
+If H is (r +1)-chromatic, then the r-partite Turán graph Tr(n) is H-free and cannot
+be made (r −1)-colourable without deleting (n2) edges. Also, any n-vertex H-free
+graph has at most (1 −1/r + o(1))
+n
+2
+
+edges and so has minimum degree at most
+(1 −1/r + o(1))n. Thus, for all k ⩽r −1 we have δ∗
+χ(H, k) = 1 −1/r. In particular,
+the ﬁrst interesting threshold in the approximate chromatic proﬁle of H is
+δ∗
+χ(H, χ(H) −1)
+which is exactly δH.
+For a family of graphs F, one can make the more general deﬁnition
+δ∗
+χ(F, k) = inf{c: if |G| = n, δ(G) ⩾cn and G ∈F,
+then G can be made k-colourable by deleting o(n2) edges}.
+This again satisﬁes the inequality δχ(F, k) ⩾δ∗
+χ(F, k). There is a natural class of
+families where equality occurs. We say F is closed under taking blow-ups if any
+blow-up of any member of F is also in F. Examples of such families include Kt-free
+graphs and t-colourable graphs.
+Theorem 6 Let F be a family of graphs that is closed under taking blow-ups. For any
+positive integer k,
+δ∗
+χ(F, k) = δχ(F, k).
+For non-complete H, the family of H-free graphs is not closed under taking blow-
+ups. However, there is a natural family of graphs, which is closed under taking blow-
+ups, and whose chromatic proﬁle is the same as the approximate chromatic proﬁle of
+H. Deﬁne H-hom to be the family of H-homomorphism-free graphs, that is, those
+graphs to which there is no homomorphism from H. Then
+δχ(H-hom, k) = inf{c: if δ(G) ⩾c|G| and there is no homomorphism H →G,
+then G is k-colourable},
+is the chromatic proﬁle of this family. In Sect.5, we will show that this is identical to
+the approximate chromatic proﬁle of H and so δH = δχ(H-hom, χ(H) −1).
+123
+===== page 6 =====
+134
+Combinatorica (2023) 43:129–147
+Table 1 Fg and cg
+g
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+Fg
+W5
+W7
+C7
+W9
+H+
+2
+W11
+H2
+W13
+T0
+W15
+H++
+1
+cg
+2
+3
+2
+5
+1
+3
+2
+7
+1
+4
+2
+9
+1
+5
+2
+11
+1
+6
+2
+13
+1
+7
+Fig. 1 Fg
+Theorem 7 For any graph H and any positive integer k,
+δ∗
+χ(H, k) = δχ(H-hom, k).
+1.2 The Graphs in Theorem 5 and Some Motivation
+Various graphs appear as Fg in the statement of Theorem 5. Here we deﬁne them
+explicitly and provide some motivation for their presence. The Fg and cg are given in
+Table 1 and the Fg are shown in Fig.1.
+The graph Wk (called a k-wheel) is a single vertex joined to a k-cycle. The graph
+C7 is the complement (and also the square) of a 7-cycle. The graph H2 is obtained
+from C7 by deleting an edge (while maintaining 4-chromaticness) and H+
+2 is obtained
+from H2 by adding a vertex of degree three. The graph H++
+1
+can be obtained from H2
+by deleting an edge and adding two degree three vertices. Finally, T0 is a 7-cycle (the
+outer cycle) together with two vertices each joined to six of the seven vertices in the
+outer cycle (with the ‘seventh’ vertices two apart) as well as a vertex of degree three.
+The sequence Fg is slightly unusual. Firstly, the graphs do not increase in size.
+Secondly, it is not always true that there is a homomorphism Fg+1 →Fg and so it is,
+for example, possible for a graph to have a homomorphism to both F3 and F5 but not
+to F4.
+We now motivate why it is these graphs that are the Fg. The intuitive explanation for
+Theorem 4 is that the main obstacle for being close to (that is, within o(n2) edges of)
+bipartite is containing some blow-up (deﬁned in Sect.1.3) of an odd cycle. That odd
+cycle must be consistent with being H-free (in particular, the blow-up of the odd cycle
+123
+===== page 7 =====
+Combinatorica (2023) 43:129–147
+135
+must be H-free) and hence it is the ﬁrst odd cycle to which there is no homomorphism
+from H that determines δH.
+Now consider the r = 3 version of Theorem 5: we are interested in which graphs’
+blowups are the main obstacles for being close to tripartite. Given the importance
+of odd cycles for being far from bipartite it seems natural that odd wheels would be
+obstacles here and indeed six of the Fg are odd wheels. The other ﬁve Fg do not
+contain any odd wheels and so all their neighbourhoods are bipartite – they are locally
+bipartite graphs. These observations suggest we should pay attention to 4-chromatic
+locally bipartite graphs as these may be obstacles for being close to tripartite. More
+generally, call a graph a-locally bipartite if the common neighbourhood of every a-
+clique is bipartite (so that 1-locally bipartite graphs are exactly locally bipartite). The
+following result, which appeared in [14], provides a-locally bipartite graphs which
+are obstacles for being (a + 2)-colourable. This will be used as part of our proof of
+Theorem 5.
+Theorem 8 (a-locally bipartite graphs) Let G be an a-locally bipartite graph.
+• If δ(G) > (1 −1/(a + 4/3)) · |G|, then G is (a + 2)-colourable.
+• If δ(G) > (1−1/(a +5/4))·|G|, then G is either (a +2)-colourable or contains
+Ka−1 + C7.
+• If δ(G) > (1−1/(a +6/5))·|G|, then G is either (a +2)-colourable or contains
+Ka−1 + C7 or Ka−1 + H+
+2 .
+• If δ(G) > (1−1/(a +7/6))·|G|, then G is either (a +2)-colourable or contains
+Ka−1 + H2.
+• If δ(G) > (1−1/(a +8/7))·|G|, then G is either (a +2)-colourable or contains
+Ka−1 + H2 or Ka−1 + T0.
+One might ask whether there are other sequences F′
+g and c′
+g for which Theorem 5
+holds. The fact that δH is a ﬁxed number has two corollaries. Firstly, it must be the
+case that c′
+g = cg for 1 ⩽g ⩽11. Secondly, any graph with a homomorphism to each
+of F1, F2, . . . , Fg must also have a homomorphism to each of F1, F2, . . . , Fg−1, F′
+g
+and vice versa. It seems likely that the Fg are the minimal graphs satisfying this and
+so form the “canonical” sequence, but proving this is not straightforward.
+1.3 Notation
+Given a graph G, a blow-up of G, is a graph obtained by replacing each vertex v of
+G by a non-empty independent set Iv and each edge uv by a complete bipartite graph
+between classes Iu and Iv. We say we have blown-up a vertex v by n if |Iv| = n. It is
+often helpful to think of this as weighting vertex v by n.
+A blow-up is balanced if the independent sets (Iv)v∈G are as equal in size as
+possible. We use G(t) to denote the graph obtained by blowing-up each vertex of G
+by t, i.e. G(t) is the balanced blow-up of G on t|G| vertices. For example, the balanced
+blow-up of the r-clique, Kr, on n vertices is exactly the Turán graph, Tr(n). We note in
+passing that a graph has the same chromatic and clique number as any of its blow-ups.
+Furthermore, if H is a blow-up of G, then G is a-locally bipartite if and only if H is.
+123
+===== page 8 =====
+136
+Combinatorica (2023) 43:129–147
+Given two graphs G and H, the join of G and H, denoted by G + H, is the graph
+obtained by taking disjoint copies of G and H and joining each vertex of the copy
+of G to each vertex of the copy of H. Note that the chromatic and clique numbers of
+G + H are the sum of the chromatic and clique numbers of G and H.
+There is a homomorphism from a graph G to a graph H, written G →H, if there
+is a map ϕ : V (G) →V (H) such that for any edge uv of G, ϕ(u)ϕ(v) is an edge of
+H. There is a homomorphism G →H if and only if G is a subgraph of some blow-up
+of H. In particular, if G →H, then χ(G) ⩽χ(H) and moreover if H is a-locally
+bipartite, then G is also.
+1.4 Tools
+We will make great use of Szemerédi’s regularity lemma [21] together with some
+associated machinery which we describe here. Let (X, Y) be a pair of vertex subsets
+of graph G. We use d(X, Y) = e(X, Y)|X|−1|Y|−1 to denote the density between X
+and Y. The pair (X, Y) is ε-regular if
+|d(U, V ) −d(X, Y)| ⩽ε
+for all U ⊂X, V ⊂Y with |U| ⩾ε|X| and |V | ⩾ε|Y|. A partition P = V0 ∪V1 ∪
+· · · ∪Vk of V (G) is an ε-regular partition if:
+• V1, V2, …, Vk all have equal size and |V0| ⩽ε|G|,
+• For all but at most ε
+k
+2
+
+pairs i j (i < j), the pair (Vi, Vj) is ε-regular.
+Szemerédi’s celebrated result is that, for every positive integer ℓand ε > 0, there
+is some L = L(ℓ, ε) such that every graph with at least ℓvertices has an ε-regular
+partition into at least ℓbut at most L parts. We will need a version of Szemerédi’s
+regularity lemma which works well with minimum degrees.
+Fix ε > 0 and some λ ⩾0. Suppose we have a graph G with some ε-regular
+partition P = V0 ∪V1 ∪· · · ∪Vk. These induce what is called a reduced graph
+R(P, ε, λ): this has vertex set {1, 2, . . . , k} with vertex i joined to vertex j exactly
+if the pair (Vi, Vj) is ε-regular and d(Vi, Vj) ⩾λ. Note when λ = 0 this graph will
+have at least (1 −ε)
+k
+2
+
+edges by the deﬁnition of an ε-regular partition. We will make
+use of the following version of the regularity lemma which is an immediate corollary
+of Theorem 1.10 in Komlós and Simonovits’s survey of the subject [16].
+Lemma 9 (Szemerédi’s regularity lemma, minimum degree form) Let ε > 0, λ, δ ∈
+[0, 1] and ℓbe a positive integer. There is a positive integer L such that the following
+holds for all n ⩾ℓ. If G is graph on n vertices with δ(G) ⩾δn, then G has some
+ε-regular partition P = V0 ∪V1 ∪· · · ∪Vk with k between ℓand L such that the
+corresponding reduced graph R(P, ε, λ) has minimum degree at least (δ −ε −λ)k.
+The point of the reduced graph is that if it contains some structure, then we can ﬁnd
+a large structure in G, by using a building lemma (for example, see Theorem 2.1 in
+[16]).
+123
+===== page 9 =====
+Combinatorica (2023) 43:129–147
+137
+Lemma 10 (graph-building lemma) Let H be a graph (on vertex set {1, 2, . . . , |H|}),
+t a positive integer and λ ∈(0, 1). For all sufﬁciently small ε > 0 the following holds.
+Suppose V1, …, V|H| are sufﬁciently large pairwise disjoint vertex sets with (Vi, Vj)
+ε-regular of density at least λ for each i j ∈E(H). Then we can ﬁnd a copy of H(t)
+with each blown-up vertex in the corresponding Vi.
+These two lemmas work well together: given a large graph G with minimum degree
+δ|G|, Lemma 9 shows that G has a corresponding reduced graph R of bounded size
+and with minimum degree almost δ|R|. If G is H(t)-free, then, by Lemma 10, R is
+H-free. This may give some structural information about R (e.g. it is r-colourable)
+which we will then pull back to G.
+Finally, odd cycles will play an important role in determining δH, so we note the
+following fact about homomorphisms to odd cycles.
+Lemma 11 Let g be a positive integer. If there is a homomorphism G →C2 g+1, then
+G contains no odd cycles of length less than 2 g + 1.
+Proof Let ϕ be a homomorphism from G to C2g+1. Let C be an odd cycle of G. The
+restriction of ϕ to C gives a homomorphism from C to ϕ(C), so χ(ϕ(C)) ⩾χ(C) = 3.
+Thus, ϕ(C) is the whole of C2 g+1, so |C| ⩾|ϕ(C)| = 2 g + 1.
+⊓⊔
+2 ıH for 3-Chromatic H: Proof of Theorem4
+Let H be a graph with chromatic number three, so there is a homomorphism
+H →K3 ∼= C3. Furthermore, H is not bipartite, so contains at least one odd cycle.
+This, coupled with Lemma 11, means that there is a homomorphism from H to only
+ﬁnitely many odd cycles. Let g be the smallest positive integer for which there is no
+homomorphism H →C2 g+1. A balanced blow-up of C2g+1 on n vertices is H-free
+and has minimum degree at least 2⌊n/(2g + 1)⌋. We claim that to make this balanced
+blow-up bipartite requires the deletion of at least ⌊n/(2 g + 1)⌋2 = (n2) edges.
+Indeed, let the sizes of the (2 g + 1) parts in the blow-up be ⌈n/(2 g + 1)⌉= x1 ⩾
+x2 ⩾· · · ⩾x2 g+1 = ⌊n/(2 g + 1)⌋. Then the number of copies of C2g+1 in the blow-
+up is x1x2 · · · x2g+1 and each edge lies in at most x1x2 · · · x2 g−1 copies of C2g+1, so to
+make the blow-up bipartite requires the deletion of at least x2 gx2 g+1 ⩾⌊n/(2 g+1)⌋2
+edges. In particular,
+δH ⩾
+2
+2g + 1.
+We claim that in fact there is equality. Before proving this, we need the following result
+for odd cycles, which was noted by Andrásfai, Erd˝os and Sós [4]. For completeness
+we give a proof.
+Lemma 12 Let g ⩾2 be a positive integer. Suppose G is a non-bipartite graph with
+δ(G) >
+2
+2g + 1 · |G|.
+Then G contains an odd cycle of length less than 2g + 1.
+123
+===== page 10 =====
+138
+Combinatorica (2023) 43:129–147
+Proof Let C be the shortest odd cycle in G. By minimality, C is induced and no vertex
+is adjacent to three vertices in C. Thus,
+|C| · δ(G) ⩽e(C, G) ⩽2|G|,
+and so |C| ⩽2|G|/δ(G) < 2 g + 1.
+⊓⊔
+We are now ready to prove Theorem 4 which determines δH for 3-chromatic H.
+Theorem 4 (δH for 3-chromatic H) Let H be a 3-chromatic graph. There is a smallest
+positive integer g for which there is no homomorphism H →C2g+1. Then
+δH =
+2
+2g + 1.
+Proof The graph H is not bipartite so contains an odd cycle. In particular, if g is such
+that 2g + 1 is greater than the length of the shortest odd cycle of H, then, by Lemma
+11, there is no homomorphism H →C2g+1. Take a minimal such g.
+By the opening remarks of this section, a balanced blow-up of C2 g+1 on n vertices
+is H-free, has minimum degree at least 2⌊n/(2g + 1)⌋and requires at least (n2)
+edges to be deleted to be made bipartite so δH ⩾2/(2 g + 1).
+We are left to show that, for all η > 0, any n-vertex H-free graph with minimum
+degree at least
+
+2
+2g + 1 + η
+
+n,
+can be made bipartite by deleting at most ηn2 edges when n is sufﬁciently large.
+Firstly, note that there is a homomorphism from H to each of C3, C5, …, C2 g−1, so
+there exists some positive integer t such that H is a subgraph of all of C3(t), C5(t),
+…, C2g−1(t).
+Fix n and ℓlarge (chosen later), let λ = η/2 and ε > 0 be sufﬁciently small. Let
+G be a n-vertex graph with minimum degree at least (2/(2g + 1) + η)n. By Lemma
+9, G has some ε-regular partition P = V0 ∪V1 ∪· · · ∪Vk with k between ℓand L
+(a constant not depending on G or n) such that the reduced graph R = R(P, ε, λ)
+has minimum degree greater than 2k/(2g + 1). By Lemma 12, R is either bipartite or
+contains one of C3, C5, …, C2g−1.
+Applying Lemma 10, provided ε was chosen small enough (in terms of λ) and n
+is large enough, either R is bipartite or G contains one of C3(t), C5(t), …, C2g−1(t).
+The latter contradicts G being H-free and so R is bipartite.
+Now, consider deleting from G all edges within each Vi, the edges incident to V0
+and all edges between Vi and Vj when i j /∈E(R). The resulting graph is a blow-up
+of R, so is bipartite. This process deletes at most
+k · (n/k)2 + εn · n + ε
+k
+2
+
+(n/k)2 + λn2
+⩽n2(λ + 2ε + 1/k)
+⩽n2(η/2 + 2ε + 1/ℓ) ⩽ηn2
+123
+===== page 11 =====
+Combinatorica (2023) 43:129–147
+139
+edges, provided that ℓis large enough and ε is small enough.
+⊓⊔
+Remark 13 By Lemma11, the odd girth of G is at least 2 g −1 (where g is as in the
+theorem statement). However, we may not have equality. For example, the Petersen
+graph has odd girth 5 but has no homomorphism to C5, so δPetersen is 2/5 and not 2/7.
+3 Properties of ıH
+We take a moment to crystallise the key ingredients of the proof of Theorem 4 (and, in
+particular, what role the odd cycles played). Fix r ⩾2 and suppose we have a sequence
+of graphs Kr+1 = L0, L1, L2, . . . , Lm and a sequence of constants k1, k2, . . . , km
+where m may be inﬁnity (if both sequences are inﬁnite). The relevant properties this
+pair of sequences might satisfy are:
+1. None of L1, L2, L3, … is r-colourable,
+2. No (r + 1)-chromatic graph has a homomorphism to each of L1, L2, …,
+3. For each g, if G is an n-vertex graph with minimum degree greater than kgn, then
+G is either r-colourable or contains at least one of L0, L1, …, Lg−1,
+4. For each g and any c < kg there is some blow-up L′
+g of Lg satisfying δ(L′
+g) ⩾
+c · |L′
+g|.
+Theorem 4 corresponds to the sequences Lg = C2g+3 and kg = 2/(2g +3) satisfying
+all the properties for r = 2. As odd cycles are regular, we are able to take L′
+g = Lg
+in this case. However, the Lg we use later will often be non-regular and furthermore
+they may have no blow-ups with δ(L′
+g) = kg · |L′
+g|, but still satisfy Property 4. One
+could weaken Property 3 to minimum degree greater than (kg + o(1))n (which is all
+we use in our analysis below) but for our purposes this is unnecessary.
+Let H be an (r +1)-chromatic graph. Suppose there is no homomorphism H →Lg
+and Properties 1 and 4 hold. Then, for any c < kg, let G be a balanced blow-up of
+L′
+g on n vertices: H ↛Lg, so G is H-free. Furthermore, G has minimum degree at
+least δ(L′
+g)⌊n/|L′
+g|⌋⩾(c −o(1))n. By Property 1, L′
+g is not r-colourable and hence
+to make G r-colourable requires the deletion of enough edges so that no copy of L′
+g
+remains – we will show this requires the deletion of (n2) edges. Let the sizes of the
+|L′
+g| parts of G be ⌈n/|L′
+g|⌉⩾x1 ⩾x2 ⩾· · · ⩾x|L′g| ⩾⌊n/|L′
+g|⌋. Now, G contains
+at least x1x2 · · · x|L′g| copies of L′
+g in which each vertex is in the corresponding part,
+and each edge of G is in at most x1x2 · · · x|L′g|−2 such copies. Hence to remove all
+copies of L′
+g requires the deletion of at least x|L′g|−1 · x|L′g| ⩾⌊n/|L′
+g|⌋2 = (n2)
+edges. Thus δH ⩾c and so δH ⩾kg.
+Suppose there is a homomorphism from H to each of L1, L2, …, Lg−1 and Property
+3 holds (note that H →L0 also). Then the same regularity argument as in the proof
+of Theorem 4 shows that δH ⩽kg. We now sketch this argument. Let η > 0 and take
+a large graph G with minimum degree at least (kg + η)|G|. We can use Lemma 9 to
+get a corresponding reduced graph R with minimum degree greater than (kg + η′)|R|
+(some η′ ∈(0, η)), which, by Property 3, is either r-colourable or contains one of L0,
+L1, …, Lg−1. In the latter case, we use Lemma 10 to get a copy of H in G and in
+123
+===== page 12 =====
+140
+Combinatorica (2023) 43:129–147
+the former case we may delete at most η|G|2 edges from G to leave an r-colourable
+graph.
+The upshot of all this is that if Properties 1, 3 and 4 hold, then either δH ⩽km (if
+H →L1, L2, …, Lm) or δH = kg where g is minimal with H ↛Lg. Of course, if
+Property 2 also holds, then we can determine δH for any (r + 1)-chromatic H. Even
+without Property 2, any sequence does determine δH for many H and gives an upper
+bound for the rest. Thus, we are particularly interested in pairs of sequences satisfying
+Properties 1, 3 and 4.
+We illustrate these remarks by next proving a weak version of Theorem 5. Note
+that, when r = 2, δH could be arbitrarily close to zero (corresponding to kg →0 as
+g →∞). However, this is not the case for larger r.
+Theorem 14 If H is a graph with chromatic number r + 1 ⩾3, then there is a least
+g for which there is no homomorphism H →Kr−2 + C2 g+1 and furthermore
+1 −
+1
+r −1 < 1 −
+1
+r −1 + 2/(2g −1) ⩽δH ⩽1 −
+1
+r −1/3.
+Proof The right-hand inequality is just inequality (1). For the middle inequality deﬁne
+the following sequence of graphs: Lg = Kr−2 + C2 g+3 (so L0 = Kr+1) and let
+kg = 1 −
+1
+r −1 + 2/(2g + 1).
+From the preceding discussion it sufﬁces to show that these sequences satisfy Proper-
+ties 1, 2 and 4 (but not necessarily 3). Indeed, if these properties hold, then there is a
+minimal g such that H ↛Lg−1 and so
+δH ⩾kg−1 = 1 −
+1
+r −1 + 2/(2g −1) > 1 −
+1
+r −1.
+Property 1 is immediate: each Lg has chromatic number χ(Kr−2) + χ(C2g+3) =
+r −2 + 3 = r + 1.
+Suppose H is some (r + 1)-chromatic graph which has a homomorphism to each
+of the Lg and let these homomorphisms be ϕg : H →Lg = Kr−2 + C2g+3. Now
+ϕ−1
+g (Kr−2) is (r −2)-colourable, so Xg = ϕ−1
+g (C2 g+3) is not bipartite (as H is not
+r-colourable). In particular, for each g, H[Xg] is not bipartite but H[Xg] →C2g+3.
+Thus, by Lemma 11, H[Xg] contains an odd cycle of length at least 2g +3. Therefore,
+H contains odd cycles of arbitrary length, which is absurd. Hence, we have Property 2.
+Finally, for Property 4, let L′
+g = Kr−2(2 g + 1) + C2 g+3, which is a blow-up of
+Lg. The graph L′
+g has (2 g + 1)(r −2) + 2 g + 3 = (2 g + 1)(r −1) + 2 vertices and
+is [(2 g + 1)(r −2) + 2]-regular. In particular,
+kg · |L′
+g| =
+
+1 −
+2g + 1
+(r −1)(2g + 1) + 2
+
+· [(2g + 1)(r −1) + 2] = δ(L′
+g).
+⊓⊔
+123
+===== page 13 =====
+Combinatorica (2023) 43:129–147
+141
+4 ıH for General H: Proof of Theorem 5
+We are now ready to prove Theorem 5, which we restate here with the explicit Fg and
+cg for convenience.
+Theorem 15 Deﬁne the sequence of graphs Fg and constants cg (1 ⩽g ⩽11) as
+follows.
+g
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+Fg
+W5
+W7
+C7
+W9
+H+
+2
+W11
+H2
+W13
+T0
+W15
+H++
+1
+cg
+2
+3
+2
+5
+1
+3
+2
+7
+1
+4
+2
+9
+1
+5
+2
+11
+1
+6
+2
+13
+1
+7
+Let r ⩾3 be an integer. If H is an (r + 1)-chromatic graph and g is minimal such
+that there is no homomorphism H →Kr−3 + Fg, then
+δH = 1 −
+1
+r −1 + cg
+.
+If there is a homomorphism from H to each of the eleven Kr−3 + Fg, then there is a
+least g for which there is no homomorphism H →Kr−2 + C2g+1: δH satisﬁes the
+bounds
+1 −
+1
+r −1 < 1 −
+1
+r −1 + 2/(2g −1) ⩽δH ⩽1 −
+1
+r −1 + 1/7.
+Proof The lower bound
+1 −
+1
+r −1 + 2/(2g −1) ⩽δH
+in the ﬁnal part of this theorem follows from Theorem 14. The discussion following
+Properties 1 to 4 shows that what remains is to check that the sequences
+Lg = Kr−3 + Fg,
+kg = 1 −
+1
+r −1 + cg
+,
+g = 1, 2, . . . , 11
+satisfy Properties 1, 3 and 4. Property 1 is immediate: for each g, χ(Lg) = r −3 +
+χ(Fg) = r + 1.
+We now consider Property 4. When Fg = W2k+1, cg = 2/(2k −1). For Lg =
+Kr−3 + W2k+1 = Kr−2 + C2k+1, we take L′
+g = Kr−2(2k −1) + C2k+1. This is a
+regular blow-up of Lg and, as was shown in the proof of Theorem 14, satisﬁes
+
+1 −
+1
+r −1 + cg
+
+· |L′
+g| = δ(L′
+g),
+123
+===== page 14 =====
+142
+Combinatorica (2023) 43:129–147
+which is exactly kg · |L′
+g| = δ(L′
+g). When Fg = C7 (i.e. g = 3), cg = 1/3. We take
+L′
+g = Kr−3(3) + C7 which is a regular blow-up of Lg. This satisﬁes
+δ(L′
+g)|L′
+g|−1 = 3r −5
+3r −2 = 1 −
+1
+r −1 + 1/3 = kg.
+ThisestablishesProperty4exceptfor g = 5, 7, 9, 11.Figure2showstheweightings
+(which induce blow-ups) of Fg we would like to use (they maximise the minimum
+degree relative to the order). However, some care will be needed owing to the zero
+weights. Consider the case g = 5. Figure2a shows a 9-vertex weighted graph with
+minimum degree 5, however, owing to the zero weights, this is not strictly a blow-up
+of F5 = H+
+2 . But for any k < 5/9 there is a genuine blow-up, H+′
+2 , of H+
+2 with
+δ(H+′
+2 ) ⩾k · |H+′
+2 |.
+Let c < k5: c = 1 −1/(r −1 + β) for some β < c5 = 1/4 and so k =
+1 −1/(2 + β) < 5/9. Let H+′
+2
+be a blow-up of H+
+2 satisfying δ(H+′
+2 ) ⩾k · |H+′
+2 |.
+Let L′
+5 = Kr−3(|H+′
+2 | −δ(H+′
+2 )) + H+′
+2
+which is a blow-up of L5. Then
+δ(L′
+5)|L′
+5|−1 = (r −3)|H+′
+2 | −(r −4)δ(H+′
+2 )
+(r −2)|H+′
+2 | −(r −3)δ(H+′
+2 )
+= 1 −
+|H+′
+2 | −δ(H+′
+2 )
+(r −2)|H+′
+2 | −(r −3)δ(H+′
+2 )
+= 1 −
+1
+r −3 + 1/(1 −δ(H+′
+2 )|H+′
+2 |−1)
+⩾1 −
+1
+r −3 + 1/(1 −k)
+= 1 −
+1
+r −3 + 2 + β = c,
+which establishes Property 4 for g = 5. Similar calculations hold for g = 7, 9, 11
+(for g = 7, there are even no troublesome zero weights). Indeed, for c < kg: c =
+1−1/(r−1+β) for some β < cg and so k = 1−1/(2+β) is less than 6/11 (for g = 7),
+less than 7/13 (for g = 9) and less than 8/15 (for g = 11). Figure2 shows that there
+is a blow-up F′
+g of Fg with δ(F′
+g) ⩾k · |F′
+g|. Then L′
+g = Kr−3(|F′
+g| −δ(F′
+g)) + F′
+g
+is a blow-up of Lg, which satisﬁes δ(L′
+g)|L′
+g|−1 ⩾c. Thus the sequences satisfy
+Property 4.
+We are left to show that the sequences satisfy Property 3. We will make use of the
+results about a-locally bipartite graphs given in Theorem 8. Let G be a graph with
+minimum degree greater than kg · |G|.
+First suppose that G is not (r −2)-locally bipartite. Then there is an (r −2)-clique K
+in G whose common neighbourhood is not bipartite. Let GK be the induced subgraph
+of G whose vertex set is the common neighbourhood of the vertices in K. Let the
+vertices of K be x1, x2, . . . , xr−2. Note that for each v ∈V (G),
+1(v ∈GK ) ⩾1(vx1 ∈E(G)) + · · · + 1(vxr−2 ∈E(G)) −(r −3)
+123
+===== page 15 =====
+Combinatorica (2023) 43:129–147
+143
+(a)
+(b)
+(c)
+(d)
+Fig. 2 Weighting of some of the F′g
+and so summing over all the vertices gives
+|GK | ⩾(r −2)δ(G) −(r −3)|G| >
+
+(r −2)kg −(r −3)
+
+· |G|.
+Note that δ(GK ) ⩾δ(G) −(|G| −|GK |) = |GK | −(|G| −δ(G)) so
+δ(GK )
+|GK | ⩾1 −|G| −δ(G)
+|G|
+· |G|
+|GK | > 1 −
+
+1 −δ(G)
+|G|
+
+·
+1
+(r −2)kg −(r −3)
+> 1 −
+1 −kg
+(r −2)kg −(r −3) = 1 −
+1
+1 + cg
+.
+For g = 1: GK is not bipartite and δ(GK ) > 2/5 · |GK | so, by Lemma 12, GK
+contains a triangle and so G contains a Kr−2 + K3 = L0. Similarly for g = 2, G
+contains a copy of L0 or L1 and for g = 3, G contains one of L0, L1 and L2. More
+generally, for g even, G contains Lℓfor some ℓ∈{0, 1, 2, 4, 6, . . . , g −2} and for g
+odd, G contains Lℓfor some ℓ∈{0, 1, 2, 4, 6, . . . , g −1}.
+Now suppose that G is (r −2)-locally bipartite. For g = 1, 2, 3:
+δ(G)|G|−1 > 1 −
+1
+r −1 + c3
+= 1 −
+1
+r −2 + 4/3,
+so, by Theorem 8, G is r-colourable. For g = 4, 5:
+δ(G)|G|−1 > 1 −
+1
+r −1 + c5
+= 1 −
+1
+r −2 + 5/4,
+so, by Theorem 8, G is r-colourable or contains Kr−3 + C7 = L3. For g = 6, 7:
+δ(G)|G|−1 > 1 −
+1
+r −1 + c7
+= 1 −
+1
+r −2 + 6/5,
+123
+===== page 16 =====
+144
+Combinatorica (2023) 43:129–147
+so, by Theorem 8, G is r-colourable or contains Kr−3 +C7 = L3 or contains Kr−3 +
+H+
+2 = L5. For g = 8, 9:
+δ(G)|G|−1 > 1 −
+1
+r −1 + c9
+= 1 −
+1
+r −2 + 7/6,
+so, by Theorem 8, G is r-colourable or contains Kr−3 + H2 = L7. Finally, for
+g = 10, 11:
+δ(G)|G|−1 > 1 −
+1
+r −1 + c11
+= 1 −
+1
+r −2 + 8/7,
+so, by Theorem 8, G is r-colourable or contains Kr−3 + H2 = L7 or contains Kr−3 +
+T0 = L9. Hence, the sequences do indeed satisfy Property 3, as required.
+⊓⊔
+5 Approximate Chromatic Proﬁle and Homomorphism-Free Graphs
+In Sect.1.1 we introduced two chromatic proﬁles related to δH. The ﬁrst was the
+approximate chromatic proﬁle which for a family F is,
+δ∗
+χ(F, k) = inf{c: if |G| = n, δ(G) ⩾cn, G ∈F,
+then G can be made k-colourable by deleting at most o(n2) edges},
+and the second was the chromatic proﬁle of the family of H-homomorphism-free
+graphs,
+δχ(H-hom, k) = inf{c: if δ(G) ⩾c|G| and H ↛G, then G is k-colourable},
+We ﬁrst prove Theorem 6, showing that families which are closed under blow-ups
+have nicely behaved chromatic proﬁles.
+Theorem 6 Let F be a family of graphs that is closed under taking blow-ups. For any
+positive integer k,
+δ∗
+χ(F, k) = δχ(F, k).
+Proof Plainly the deﬁnitions of the approximate and normal chromatic proﬁles give
+δχ(F, k) ⩾δ∗
+χ(F, k),
+as being k-colourable implies being within o(n2) edges of k-colourable.
+Let c < δχ(F, k). By deﬁnition, there must be a graph G ∈F which is not k-
+colourable and has minimum degree at least c|G|. Let G′ be the balanced blow-up
+of G on n vertices: as F is closed under taking blow-ups, G′ ∈F. Furthermore, G′
+has minimum degree at least c|G|⌊n/|G|⌋= (c −o(1))n. Finally, just as in Sect.3,
+it is easy to check by counting copies of G that to make G′ k-colourable requires the
+deletion of (n2) edges. In particular, δ∗
+χ(F, k) ⩾c, as required.
+⊓⊔
+123
+===== page 17 =====
+Combinatorica (2023) 43:129–147
+145
+Finally,
+we
+prove
+Theorem
+7
+showing
+that
+the
+chromatic
+proﬁle
+of
+H-homomorphism-free graphs and the approximate chromatic proﬁle of H-free
+graphs are one and the same.
+Theorem 7 For any graph H and any positive integer k,
+δ∗
+χ(H, k) = δχ(H-hom, k).
+Proof We ﬁrst show that δ∗
+χ(H, k) ⩾δχ(H-hom, k). Any graph to which there is no
+homomorphism from H must be H-free, so δ∗
+χ(H, k) ⩾δ∗
+χ(H-hom, k). But H-hom
+is closed under taking blow-ups so, by Theorem 6, δ∗
+χ(H-hom, k) = δχ(H-hom, k),
+as required.
+We now show that δ∗
+χ(H, k) ⩽δχ(H-hom, k). Let γ > 0, c = δχ(H-hom, k)+2γ
+and let G be an n-vertex H-free graph with δ(G) ⩾cn. Let
+H = {H′ : H →H′, |H′| ⩽|H|},
+and note that this is ﬁnite and that there is a homomorphism from H to a graph if and
+only if that graph contains some H′ ∈H. There is some t ⩽|H| such that H ⊂H′(t)
+for every H′ ∈H.
+Fix H′ ∈H. The graph G is H-free so does not contain H′(t). By Erd˝os’s result
+on the extremal function for complete ℓ-uniform ℓ-partite hypergraphs [8], G must
+contain o(n|H′|) copies of H′ (see for example [2, Lemma 6.2]). By the graph removal
+lemma (see for example [16, Theorem 2.9]), G can be made H′-free by deleting o(n2)
+edges. As H is ﬁnite, there is a spanning subgraph G′ of G with e(G)−e(G′) = o(n2)
+which contains no H′ ∈H.
+Take G′ and sequentially delete vertices of degree less than (c −γ )n until no more
+remain. Provided n is large enough, so that (e(G) −e(G′))/n2 is sufﬁciently small,
+this process will terminate with the deletion of at most o(n) vertices. Let the resulting
+graph be G′′. Then G′′ satisﬁes δ(G′′) ⩾(c −γ )|G′′| and G′′ contains no H′ ∈H. In
+particular, there is no homomorphism H →G′′. But c −γ > δχ(H-hom, k) so G′′ is
+k-colourable. Furthermore, G′′ was obtained from G by the deletion of o(n2) edges.
+Thus δ∗
+χ(H, k) ⩽c, as required.
+⊓⊔
+6 Concluding Remarks
+WhileTheorem5determinesδH formost H,manyminimumdegreestabilityquestions
+remain. Firstly, how do those δH not determined by the theorem behave? Is 1−1/(r−1)
+the only accumulation point of {δH : χ(H) = r +1} (as it is for r = 2) or is there more
+exotic behaviour? To extend Theorem 5 one would need to extend Theorem 8 below
+1 −1/(a + 8/7) and so we would need to further our knowledge of the structure of
+locally bipartite and more generally locally colourable graphs – for more information
+see [14]. All the graphs appearing in Theorem 5 are either an (r −2)-clique joined to
+an odd cycle or an (r −3)-clique joined to a 4-chromatic locally bipartite graphs. Are
+these the only graphs that appear? The motivation in Sect.1.2 suggests that this is the
+123
+===== page 18 =====
+146
+Combinatorica (2023) 43:129–147
+case for r = 3: the major obstacles to being close to tripartite are containing either a
+blow-up of an odd wheel or the blow-up of some 4-chromatic locally bipartite graph.
+However, for greater r other graphs could appear. For example, containing a blow-up
+of some 5-chromatic locally tripartite graph could be an obstacle for being close to
+4-partite.
+In Sect.1.1 we placed δH as the ﬁrst non-trivial threshold within the approximate
+chromatic proﬁle. It would be interesting to determine the next threshold, that is, to
+understand the behaviour of δ∗
+χ(H, χ(H)). For triangles and cliques, this has already
+been done [6, 12, 19].
+Another natural direction is to consider the number of edges that need deleting
+to make an n-vertex H-free graph, G, with minimum degree at least (δH + ε)n r-
+partite. Are o(n2) edges really required, or, as is often the case, can one get away with
+O(n2−ρ) for some ρ = ρ(H) > 0? This has precedent. Erd˝os and Simonovits [9, 10,
+20] showed that the H-free graph with most edges can be made r-partite by deleting
+O(n2−ρ) edges. Also Alon and Sudakov’s result, Theorem 3, gives an afﬁrmative
+answer for H = Kr+1(t). The heuristic here is that if more than n2−ρ edges are
+required, then, by the theorem of K˝ovári, Sós, and Turán [17], G is an r-partite graph
+with some large Kt,t appearing inside one of the parts. Joining these together ought to
+give some blow-up of an Fg and so a copy of H. In both the cases of Erd˝os-Simonovits
+and Alon-Sudakov, the minimum degree of G was large and so G was well connected.
+For our present situation the following would be the most basic question. Although
+an afﬁrmative answer seems plausible (and I have a proof for g = 3) the smaller
+minimum degree casts doubt for large g.
+Question 16 For positive integers g and t is there some ρ > 0 such that every n-vertex
+graph with minimum degree at least (2/(2 g + 1) + ε)n either contains C2g−1(t) or
+can be made bipartite by deleting O(n2−ρ) edges?
+Acknowledgements It is a pleasure to thank Andrew Thomason for many helpful discussions. I am grateful
+to the anonymous referees for their careful reading and excellent suggestions for improving the presentation.
+OpenAccess ThisarticleislicensedunderaCreativeCommonsAttribution4.0InternationalLicense,which
+permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give
+appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence,
+and indicate if changes were made. The images or other third party material in this article are included
+in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If
+material is not included in the article’s Creative Commons licence and your intended use is not permitted
+by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the
+copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+References
+1. Allen, P.: Dense H-free graphs are almost (χ(H) −1) partite. Electron. J. Comb. 17(1.21) (2010)
+2. Allen, P., Böttcher, J., Grifﬁths, S., Kohayakawa, Y., Morris, R.: Chromatic thresholds in dense random
+graphs. Random Struct. Algorithms 51(2), 185–214 (2017)
+3. Alon, N., Sudakov, B.: H-free graphs of large minimum degree. Electron. J. Combin. 13(1.19) (2006)
+4. Andrásfai, B., Erd˝os, P., Sós, V.T.: On the connection between chromatic number, maximal clique and
+minimal degree of a graph. Discret. Math. 8(3), 205–218 (1974)
+123
+===== page 19 =====
+Combinatorica (2023) 43:129–147
+147
+5. Brandt, S.: On the structure of dense triangle-free graphs. Combin. Probab. Comput. 8(3), 237–245
+(1999)
+6. Brandt, S., Thomassé, S.: Dense Triangle-Free Graphs are Four-Colorable: A Solution to the Erd˝os-
+Simonovits Problem (2005). Available at http://perso.ens-lyon.fr/stephan.thomasse/
+7. Chen, C.C., Jin, G.P., Koh, K.M.: Triangle-free graphs with large degree. Combin. Probab. Comput.
+6(4), 381–396 (1997)
+8. Erd˝os, P.: On extremal problems of graphs and generalized graphs. Israel J. Math. 2(3), 183–190 (1964)
+9. Erd˝os, Some recent results on extremal problems in graph theory. In: Theory of Graphs (International
+Symposium, Rome, 1966), pp. 117–123. Gordon and Breach, New York (1967)
+10. Erd˝os, P.: On some new inequalities concerning extremal properties of graphs. In: Theory of Graph
+(Proceedings of Colloquium, Tihany, 1966), pp. 77–81. Academic Press, New York (1968)
+11. Erd˝os, P., Simonovits, M.: On a valence problem in extremal graph theory. Discret. Math. 5(4), 323–334
+(1973)
+12. Goddard, W., Lyle, J.: Dense graphs with small clique number. J. Gr. Theory 66(4), 319–331 (2010)
+13. Häggkvist, R.: Odd cycles of speciﬁed length in non-bipartite graphs. Ann. Discret. Math. 13, 89–99
+(1982)
+14. Illingworth, F.: The chromatic proﬁle of locally colourable graphs. Combin. Probab. Comput. 31,
+976–1009 (2022)
+15. Jin, G.P.: Triangle-free four-chromatic graphs. Discret. Math. 145(1), 151–170 (1995)
+16. Komlós, J., Simonovits, M.: Szemerédi’s regularity lemma and its applications in graph theory. In:
+Combinatorics. Paul Erd˝os is Eighty, Volume 2, number 2 in Bolyai Society Mathematical Studies, pp.
+295–352. János Bolyai Mathematical Society, Budapest (1996)
+17. K˝ovári, T., Sós, V., Turán, P.: On a problem of K. Zarankiewicz. Colloq. Math. 3(1), 50–57 (1954)
+18. Łuczak, T.: On the structure of triangle-free graphs of large minimum degree. Combinatorica 26(4),
+489–493 (2006)
+19. Nikiforov, V.: Chromatic number and mimimum degree of Kr-free graphs, arXiv:1001.2070 (2010)
+20. Simonovits, M.: A method for solving extremal problems in graph theory, stability problems. In: Theory
+of Graphs, pp. 279–319. Academic Press, New York (1968)
+21. Szemerédi,E.:Regularpartitionsofgraphs.In:Problèmescombinatoiresetthéoriedesgraphes,number
+260 in Colloquium International CNRS, pp. 399–401. CNRS, Paris (1978)
+22. Thomassen, C.: On the chromatic number of triangle-free graphs of large minimum degree. Combina-
+torica 22(4), 591–596 (2002)
+Publisher’s Note Springer Nature remains neutral with regard to jurisdictional claims in published maps
+and institutional afﬁliations.
+123

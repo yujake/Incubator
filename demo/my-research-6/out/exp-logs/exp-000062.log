@@ -1,0 +1,15 @@
+# g15k8-triangle-packing
+# 脚本 code/exp/g15_tri_packing.py  sha256=33e298aaff5d509b
+# exit_code=1  runtime=0.281s
+# claim: 图 G（n=15、8-正则：I={i1..i7} 为 7 元独立集，B={x1,y1,x2,y2,x3,y3,x4,y4}，边 = I×B 全部 56 条 ∪ 4 条配对边 {x_j,y_j}）：G 恰有 28 个三角形；G 的最大两两顶点不相交三角形族大小为 4（覆盖 12 个顶点）；不存在覆盖 13 个或更多顶点的两两顶点不相交三角形族。
+----- stdout -----
+PROGRESS: {"stage": "graph_built", "n": 15, "m": 60, "deg_set": [8]}
+PROGRESS: {"stage": "triangles_enumerated", "triangles": 28, "per_pair_j": [7, 7, 7, 7], "every_triangle_is_i_xj_yj": true}
+PROGRESS: {"stage": "max_packing_found", "max_packing": 4, "max_covered": 12, "witness": [["i1", "x1", "y1"], ["i2", "x2", "y2"], ["i3", "x3", "y3"], ["i4", "x4", "y4"]]}
+PROGRESS: {"stage": "packing_counted", "n_maximum_packings": 840, "dfs_nodes_maximise": 61, "dfs_nodes_count": 1415}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\my-research-1\code\exp\g15_tri_packing.py", line 211, in <module>
+    assert not any(3 * 5 <= 3 * BEST and False)  # no-op, kept for readability
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'bool' object is not iterable

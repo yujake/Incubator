@@ -1,0 +1,29 @@
+# thin-boundary-cells-13-8-14-9
+# 脚本 code/exp/e_thin_final7.py  sha256=729398a7a15dd57f
+# exit_code=3  runtime=26.687s
+# claim: 对 (n,k)=(13,8) 与 (14,9) 两格，每个 n 顶点、连通、无桥的 k-正则简单图都存在一种边定向，使每个顶点都落在一个长度 3 的有向圈（有向三角形）上
+----- stdout -----
+PROGRESS: {"loaded_lib_from": "D:\\Incubator\\projects\\my-research-1\\code\\exp\\reglib7.py", "python": "3.11.4"}
+PROGRESS: {"calib": "9,4", "level": 0, "states": 1, "elapsed": 1.82}
+PROGRESS: {"calib": "9,4", "level": 1, "states": 4, "elapsed": 1.87}
+PROGRESS: {"calib": "9,4", "level": 2, "states": 13, "elapsed": 1.91}
+PROGRESS: {"calib": "9,4", "level": 3, "states": 37, "elapsed": 1.96}
+PROGRESS: {"calib": "9,4", "level": 4, "states": 38, "elapsed": 2.01}
+PROGRESS: {"calib": "9,4", "level": 5, "states": 42, "elapsed": 2.03}
+PROGRESS: {"calib": "9,4", "level": 6, "states": 39, "elapsed": 2.05}
+PROGRESS: {"calib": "9,4", "level": 7, "states": 16, "elapsed": 2.13}
+PROGRESS: {"calib": "9,4", "level": 8, "states": 16, "elapsed": 2.16}
+PROGRESS: {"selfcheck": {"n": 9, "d": 4, "status": "ok", "classes": 16, "elapsed": 2.16, "levels": [1, 4, 13, 37, 38, 42, 39, 16, 16], "expected": 16, "ok": true}}
+PROGRESS: {"calib": "10,4", "level": 0, "states": 1, "elapsed": 18.13}
+PROGRESS: {"calib": "10,4", "level": 1, "states": 4, "elapsed": 18.38}
+PROGRESS: {"calib": "10,4", "level": 2, "states": 16, "elapsed": 18.51}
+PROGRESS: {"calib": "10,4", "level": 3, "states": 66, "elapsed": 18.7}
+PROGRESS: {"calib": "10,4", "level": 4, "states": 120, "elapsed": 18.99}
+PROGRESS: {"calib": "10,4", "level": 5, "states": 229, "elapsed": 19.11}
+PROGRESS: {"calib": "10,4", "level": 6, "states": 242, "elapsed": 19.2}
+PROGRESS: {"calib": "10,4", "level": 7, "states": 181, "elapsed": 19.4}
+PROGRESS: {"calib": "10,4", "level": 8, "states": 60, "elapsed": 21.71}
+PROGRESS: {"calib": "10,4", "level": 9, "states": 60, "elapsed": 23.68}
+PROGRESS: {"selfcheck": {"n": 10, "d": 4, "status": "ok", "classes": 60, "elapsed": 23.68, "levels": [1, 4, 16, 66, 120, 229, 242, 181, 60, 60], "expected": 59, "ok": false}}
+REPRO_RESULT: {"result": "inconclusive", "bound": {"cells": [[13, 8], [14, 9]], "selfcheck_failed": [[10, 4]]}, "strategy": "reglib7 enumerate d-regular classes + complement + complete decision (NOT run: calibration failed)", "scaling": {"calibration": [{"n": 9, "d": 4, "classes": 16, "elapsed": 2.16, "status": "ok"}, {"n": 10, "d": 4, "classes": 60, "elapsed": 23.68, "status": "ok"}]}, "calibration": [{"n": 9, "d": 4, "status": "ok", "classes": 16, "elapsed": 2.16, "levels": [1, 4, 13, 37, 38, 42, 39, 16, 16], "expected": 16, "ok": true}, {"n": 10, "d": 4, "status": "ok", "classes": 60, "elapsed": 23.68, "levels": [1, 4, 16, 66, 120, 229, 242, 181, 60, 60], "expected": 59, "ok": false}], "per_cell": {}}
+----- stderr -----

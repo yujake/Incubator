@@ -1,0 +1,2 @@
+- [2026-12-16 03:09:18] 第31步：探测 review 族无 resolve 写口（review.resolve_finding 被拒，候选里出现 ledger.resolve）。下一步先探 ledger.resolve 一次；若也被拒/非我面，则按既有惯例用 record_finding(round=7) 落显式复核判词，并写 review.report（round_no=7、observed_hash=17b84d0c4ea3ba84）。
+- [2026-12-16 03:09:21] 第32步：探 ledger.resolve 参数表（上一步未知工具候选列出它）。
