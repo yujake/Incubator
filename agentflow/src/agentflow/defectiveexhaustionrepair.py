@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -75,9 +76,13 @@ _PLAN_RETIRED = "retired"
 _PLAN_REFUSED = "refused"
 #: 恢复那一笔（`--restore-defective-exhaustion`）的处置档。
 _PLAN_RESTORE = "restore"
+#: 已经是 proof、但复审判定还没有落到 V 台账行的那一档（2026-12-15 补）。
+_PLAN_LAND = "land"
 _PLAN_KEEP = "keep"
 _RESTORE_COMMAND = "repair --restore-defective-exhaustion"
 _DOWNGRADE_COMMAND = "repair --downgrade-defective-exhaustion"
+#: 重审跑的是哪一份判据（写进 V 台账行的 provenance）。
+_REVIEW_CRITERION = "exhaustionreport.review"
 
 #: 行上留痕的键（只加在 `observations` 里，不改 schema）。
 _TRAIL_KEY = "evidence_downgrade"
@@ -147,9 +152,17 @@ def _refusal_why(got: Mapping[str, Any]) -> str:
 
 def _plan(rows: Sequence[Mapping[str, Any]], *, root: Any,
           statements: Sequence[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """逐行算处置（只读；判定在本模块的最上面那张表里）。"""
+    """逐行算处置（只读；判定在本模块的最上面那张表里）。
+
+    2026-12-15：降档前也先跑一次修复后的机械会审（不再只问旧台账）。重审判「成立」
+    的假阳性不再降档，改成把这次判定落成 V 台账行（`_PLAN_LAND`）；仍判「有毛病」的
+    照旧降档，同样把这次重审判词落成一条带 provenance 的 V 台账行。
+    """
+    from . import exhaustionreport as _ER
+
     out: dict[str, list[dict[str, Any]]] = {
-        _PLAN_DOWNGRADE: [], _PLAN_ALREADY: [], _PLAN_RETIRED: [], _PLAN_REFUSED: []}
+        _PLAN_DOWNGRADE: [], _PLAN_LAND: [], _PLAN_ALREADY: [],
+        _PLAN_RETIRED: [], _PLAN_REFUSED: []}
     for row in rows:
         if not _is_exhaustion_family(row):
             continue
@@ -160,6 +173,21 @@ def _plan(rows: Sequence[Mapping[str, Any]], *, root: Any,
                 "id": eid, "status": _PLAN_ALREADY, "from": kind, "to": "",
                 "why": (f"`evidence_kind` 已经是 {kind!r}（不是 proof）"
                         "⇒ 不在降档面（幂等）")})
+            continue
+        facts = _ER.report_facts(row)
+        landed = _landed_by_this_command(
+            Path(str(root)), report_sha=_text(facts.get("sha256")),
+            command=_DOWNGRADE_COMMAND, verdict="成立")
+        if not landed.get("checked"):
+            out[_PLAN_REFUSED].append({
+                "id": eid, "status": _PLAN_REFUSED, "code": "ledger_unreadable",
+                "why": ("判不了这份报告有没有被本命令判过成立："
+                        + _text(landed.get("why")))})
+            continue
+        if landed.get("found"):
+            out[_PLAN_ALREADY].append({
+                "id": eid, "status": _PLAN_ALREADY, "from": kind, "to": "",
+                "why": "本命令已经在这份报告上把重审判成「成立」并落了 V 台账行（幂等）"})
             continue
         got = _NP.exhaustion_backing(row, root=root, statements=statements)
         state = _text(got.get("state"))
@@ -180,9 +208,40 @@ def _plan(rows: Sequence[Mapping[str, Any]], *, root: Any,
                 "why": "这一行已作废（不再是证据）⇒ 不降档；判词仍记在这里供追溯"})
             continue
         if _verdict_allows_downgrade(got):
+            info = _manuscript_body_for_review(Path(str(root)), row)
+            if not info.get("ok"):
+                out[_PLAN_REFUSED].append({
+                    **base, "status": _PLAN_REFUSED,
+                    "code": "review_manuscript_unreadable",
+                    "why": ("旧台账说「有毛病」，但修复后的会审读不到签稿："
+                            + _text(info.get("why")))})
+                continue
+            reviewed = _ER.review(workspace_root=root,
+                                  statement={"proof_text": info["body"]},
+                                  experiments=rows, experiment_row=row)
+            if not reviewed.get("checked"):
+                out[_PLAN_REFUSED].append({
+                    **base, "status": _PLAN_REFUSED,
+                    "code": "review_material_mismatch",
+                    "why": ("修复后的会审没查成/材料不一致："
+                            + _text(reviewed.get("why")))})
+                continue
+            one = {**base, "proof_manuscript_path": _text(info.get("path")),
+                   "proof_sha256": _text(info.get("proof_sha256")),
+                   "review_verdict": _text(reviewed.get("verdict")),
+                   "review_step": (reviewed.get("defect_step")
+                                   if isinstance(reviewed.get("defect_step"), int) else None),
+                   "review_why": _text(reviewed.get("why"))}
+            if _text(reviewed.get("verdict")) == _ER.VERDICT_OK:
+                out[_PLAN_LAND].append({
+                    **one, "status": _PLAN_LAND, "from": "proof", "to": "proof",
+                    "why": "修复后的会审改判「成立」（不再降档）⇒ 把这次判定落成 V 台账行"})
+                continue
             out[_PLAN_DOWNGRADE].append({
-                **base, "status": _PLAN_DOWNGRADE, "from": "proof",
-                "to": _DOWNGRADE_TO})
+                **one, "status": _PLAN_DOWNGRADE, "from": "proof",
+                "to": _DOWNGRADE_TO,
+                "why": ("修复后的会审仍判「有毛病」⇒ 按新判词降档，"
+                        "并把这次重审判词落成 V 台账行")})
             continue
         out[_PLAN_REFUSED].append({
             **base, "status": _PLAN_REFUSED, "code": "no_v_defect_verdict",
@@ -267,9 +326,9 @@ def repair_defective_exhaustion(root: str | Path, store: Any, *,
     out: dict[str, Any] = {
         "checked": False, "applied": False, "root": str(workspace),
         "scanned": 0, "measured": 0, "changes": 0,
-        "downgrade": [], "already": [], "retired": [], "refused": [],
+        "downgrade": [], "land": [], "already": [], "retired": [], "refused": [],
         "snapshot": "", "snapshot_sha256": "", "ledger": "",
-        "written": [], "unmoved": [], "unexpected": [],
+        "written": [], "landed": [], "unmoved": [], "unexpected": [],
         "problems": [], "why": "",
     }
     try:
@@ -289,13 +348,15 @@ def repair_defective_exhaustion(root: str | Path, store: Any, *,
         out["why"] = f"读 V 判词时出错（{type(exc).__name__}: {exc}）⇒ 没查成"
         return out
     out.update(checked=True, downgrade=plan[_PLAN_DOWNGRADE],
-               already=plan[_PLAN_ALREADY], retired=plan[_PLAN_RETIRED],
-               refused=plan[_PLAN_REFUSED])
+               land=plan[_PLAN_LAND], already=plan[_PLAN_ALREADY],
+               retired=plan[_PLAN_RETIRED], refused=plan[_PLAN_REFUSED])
     out["measured"] = sum(len(plan[key]) for key in
-                          (_PLAN_DOWNGRADE, _PLAN_ALREADY, _PLAN_RETIRED, _PLAN_REFUSED))
-    out["changes"] = len(plan[_PLAN_DOWNGRADE])
+                          (_PLAN_DOWNGRADE, _PLAN_LAND, _PLAN_ALREADY,
+                           _PLAN_RETIRED, _PLAN_REFUSED))
+    out["changes"] = len(plan[_PLAN_DOWNGRADE]) + len(plan[_PLAN_LAND])
     changes = {one["id"]: one for one in plan[_PLAN_DOWNGRADE]}
-    if not (apply and changes):
+    all_changes = {**changes, **{one["id"]: one for one in plan[_PLAN_LAND]}}
+    if not (apply and all_changes):
         return out
 
     at = S.now_iso()
@@ -315,6 +376,55 @@ def repair_defective_exhaustion(root: str | Path, store: Any, *,
         return {**out, "problems": [f"快照没落成 ⇒ 这一趟不写盘（{exc}）"]}
     out["snapshot"], out["snapshot_sha256"] = snapshot, before_sha
 
+    # 2026-12-15：降档 / 改判的判词先落成 V 台账行（provenance 带命令 / 重跑的判据 /
+    # 原判词行；仍判有毛病的那一档也有这一行）。写不成就不改行。
+    from . import exhaustionreport as _ER
+    from . import verifications as _VR
+
+    current = {_text(r.get("experiment_id")): dict(r) for r in rows}
+    for bucket, expect in ((out["downgrade"], _ER.VERDICT_BAD),
+                           (out["land"], _ER.VERDICT_OK)):
+        for one in bucket:
+            eid = _text(one["id"])
+            row = current.get(eid)
+            if not row:
+                return {**out, "applied": False,
+                        "problems": [f"写 V 台账行时找不到 exp:{eid}（这一趟不写盘）"]}
+            info = _manuscript_body_for_review(workspace, row)
+            if not info.get("ok"):
+                return {**out, "applied": False,
+                        "problems": [f"exp:{eid} 的签稿读不出来（{info.get('why')}）"
+                                     " ⇒ 重审判定没落成 V 台账行，这一趟不写盘"]}
+            reviewed = _ER.review(workspace_root=workspace,
+                                  statement={"proof_text": info["body"]},
+                                  experiments=rows, experiment_row=row)
+            if (not reviewed.get("checked")
+                    or _text(reviewed.get("verdict")) != expect):
+                return {**out, "applied": False,
+                        "problems": [f"exp:{eid} 的重审这期间变了（现在 "
+                                     f"{reviewed.get('verdict')!r} / "
+                                     f"{reviewed.get('why')!r}；计划是 {expect!r}）"
+                                     " ⇒ 这一趟不写盘"]}
+            landed = _land_review_verdict(
+                workspace, row=row, info=info, reviewed=reviewed,
+                command=_DOWNGRADE_COMMAND, at=at)
+            if not landed.get("ok"):
+                return {**out, "applied": False,
+                        "problems": [f"exp:{eid} 的 V 台账行没落成：{landed.get('why')}"
+                                     " ⇒ 这一趟不写盘"]}
+            new_row = dict(landed.get("row") or {})
+            if landed.get("landed"):
+                out["landed"].append(eid)
+            key = _VR.pending_ledger_key(new_row, str(workspace)) if new_row else ""
+            anchor = (f"{_VR.VERIFICATIONS_DIR}/{_VR.PENDING_DIR_NAME}/{key}.jsonl#"
+                      f"{new_row.get('verification_id') or ''}") if key else ""
+            if anchor:
+                one["verification"] = anchor
+            if expect == _ER.VERDICT_BAD:
+                one["verdict"] = _text(reviewed.get("verdict"))
+                if isinstance(reviewed.get("defect_step"), int):
+                    one["defect_step"] = reviewed.get("defect_step")
+
     moved: list[str] = []
     try:
         with store.tx("experiments", actor="repair",
@@ -332,9 +442,10 @@ def repair_defective_exhaustion(root: str | Path, store: Any, *,
                         f"{row.get('evidence_kind')!r}（计划里是 'proof'）⇒ 这一趟不写盘")
                 got = _NP.exhaustion_backing(row, root=workspace, statements=statements)
                 if (not _verdict_allows_downgrade(got)
-                        or _text(got.get("ledger")) != _text(one.get("verification"))):
+                        or _text(got.get("report_sha256"))
+                        != _text(one.get("report_sha256"))):
                     raise ValueError(
-                        f"exp:{eid} 的 V 判词在这期间变了（计划时 "
+                        f"exp:{eid} 的 V 判词/对象在这期间变了（计划时 "
                         f"{one.get('verification')!r}，现在 {got.get('ledger')!r}）"
                         "⇒ 这一趟不写盘")
                 updated = _downgraded_row(row, one, at)
@@ -352,7 +463,7 @@ def repair_defective_exhaustion(root: str | Path, store: Any, *,
     unmoved = [eid for eid, one in changes.items()
                if eid not in after or not _trail_matches(after.get(eid) or {}, one)]
     unexpected = [eid for eid in sorted(set(before) | set(after))
-                  if eid not in changes and before.get(eid) != after.get(eid)]
+                  if eid not in all_changes and before.get(eid) != after.get(eid)]
     out["applied"] = True
     out["written"] = [eid for eid in moved if eid not in unmoved]
     out["unmoved"] = unmoved
@@ -376,6 +487,13 @@ def repair_defective_exhaustion(root: str | Path, store: Any, *,
                 "verification": _text(one.get("verification")),
                 "report_sha256": _text(one.get("report_sha256")),
             } for one in out["downgrade"]],
+            "land": [{
+                "id": _text(one["id"]),
+                "review_verdict": _text(one.get("review_verdict")),
+                "report_sha256": _text(one.get("report_sha256")),
+                "verification": _text(one.get("verification")),
+            } for one in out["land"]],
+            "landed": list(out["landed"]),
             "refused": [{"id": _text(one["id"]), "state": _text(one.get("state")),
                          "why": _text(one.get("why"))}
                         for one in out["refused"]],
@@ -409,6 +527,10 @@ def repair_defective_exhaustion_lines(out: Mapping[str, Any]) -> list[str]:
             f" / owner_instance_code={one.get('owner_instance_code') or '（空）'}")
         if one.get("why"):
             lines.append(f"      V 的原话：{one['why']}")
+    for one in out.get("land") or []:
+        lines.append(
+            f"  - exp:{one['id']}  修复后会审改判 {one.get('review_verdict')!r}"
+            f" ⇒ 不降档，落 V 台账行 {one.get('verification')}")
     for one in out.get("refused") or []:
         lines.append(f"  ! exp:{one['id']} 受控拒（{one.get('code')}）：{one.get('why')}")
     for one in out.get("retired") or []:
@@ -468,302 +590,144 @@ def _manuscript_body_for_review(root: Path,
     return out
 
 
-def _restore_plan(rows: Sequence[Mapping[str, Any]], root: Path) -> dict[str, list[dict[str, Any]]]:
-    """逐行算恢复处置：按修复后的会审结果，假阳性回 proof，真问题留降档。"""
-    from . import exhaustionreport as _ER
-    plan: dict[str, list[dict[str, Any]]] = {
-        _PLAN_RESTORE: [], _PLAN_KEEP: [], _PLAN_ALREADY: [],
-        _PLAN_RETIRED: [], _PLAN_REFUSED: []}
+def _landed_by_this_command(root: Path, *, report_sha: str,
+                            command: str = _RESTORE_COMMAND,
+                            verdict: str = "成立") -> dict[str, Any]:
+    """V 台账里有没有本命令为这份报告落的这一档判词行（provenance 可追溯）。"""
+    from . import verifications as _VR
+
+    out: dict[str, Any] = {"checked": False, "found": False, "row": {}, "why": ""}
+    want_verdict = _text(verdict)
+    want = str(report_sha or "").strip().lower()
+    if not want:
+        out["why"] = "没有报告 sha ⇒ 认不出是哪一份报告"
+        return out
+    try:
+        rows, problems = _VR.pending_rows(root)
+    except Exception as exc:  # noqa: BLE001 —— 读不成是「没查成」
+        out["why"] = f"pending 台账读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    if problems:
+        out["why"] = f"pending 台账有坏行（{'；'.join(str(p) for p in problems[:2])}）"
+        return out
+    out["checked"] = True
     for row in rows:
-        if not _is_exhaustion_family(row):
+        prov = row.get("provenance")
+        if not isinstance(prov, Mapping):
             continue
-        trail = _downgrade_trail(row)
-        if not trail or _text(trail.get("command")) != _DOWNGRADE_COMMAND:
+        if str(prov.get("command") or "") != str(command or ""):
             continue
-        if _text(trail.get("judged_by")) != "V":
+        if str(row.get("verdict") or "") != want_verdict:
             continue
-        eid = _text(row.get("experiment_id"))
-        kind = _text(row.get("evidence_kind"))
-        base = {
-            "id": eid, "from": kind, "owner_task": _text(row.get("owner_task")),
-            "owner_instance_code": _text(row.get("owner_instance_code")),
-            "verification": _text(trail.get("verification")),
-            "prior_verdict": _text(trail.get("verdict")),
-            "prior_defect_step": trail.get("defect_step"),
-            "report_path": _text(trail.get("report_path")),
-            "report_sha256": _text(trail.get("report_sha256")),
-        }
-        if S.experiment_is_voided(row):
-            plan[_PLAN_RETIRED].append({
-                **base, "status": _PLAN_RETIRED,
-                "why": "这一行已作废（不再是证据）⇒ 不恢复；判词仍记在这里供追溯"})
+        if str(row.get("object_sha256") or "").strip().lower() != want:
             continue
-        if kind == "proof":
-            restored = trail.get("restored")
-            plan[_PLAN_ALREADY].append({
-                **base, "status": _PLAN_ALREADY,
-                "why": ("这一行已经复审恢复成 proof"
-                        if isinstance(restored, Mapping) else
-                        "这一行已经是 proof（不在降档面）")})
+        if str(prov.get("report_sha256") or "").strip().lower() != want:
             continue
-        if kind != _DOWNGRADE_TO:
-            plan[_PLAN_REFUSED].append({
-                **base, "status": _PLAN_REFUSED, "code": "not_a_downgraded_row",
-                "why": (f"evidence_kind 是 {kind!r}（不是降档后的 {_DOWNGRADE_TO!r}）"
-                        "⇒ 不在恢复面")})
-            continue
-        info = _manuscript_body_for_review(root, row)
-        if not info.get("ok"):
-            plan[_PLAN_KEEP].append({
-                **base, "status": _PLAN_KEEP, "code": "manuscript_mismatch",
-                "proof_manuscript_path": _text(info.get("path")),
-                "why": _text(info.get("why"))})
-            continue
-        reviewed = _ER.review(workspace_root=root, statement={"proof_text": info["body"]},
-                              experiments=rows, experiment_row=row)
-        verdict = _text(reviewed.get("verdict"))
-        checked = bool(reviewed.get("checked"))
-        step = reviewed.get("defect_step")
-        one = {
-            **base, "proof_manuscript_path": _text(info.get("path")),
-            "proof_sha256": _text(info.get("proof_sha256")),
-            "review_checked": checked, "review_verdict": verdict,
-            "review_step": step if isinstance(step, int) else None,
-            "review_why": _text(reviewed.get("why")),
-            "checks": [(str(c.get("name") or ""), c.get("ok"))
-                       for c in (reviewed.get("checks") or [])],
-        }
-        if not checked:
-            plan[_PLAN_KEEP].append({
-                **one, "status": _PLAN_KEEP, "code": "review_material_mismatch",
-                "why": ("修复后的会审也判没查成/材料不一致：" + _text(reviewed.get("why")))})
-            continue
-        if verdict == _ER.VERDICT_OK:
-            plan[_PLAN_RESTORE].append({
-                **one, "status": _PLAN_RESTORE, "to": "proof",
-                "why": ("修复后的机械会审：成立（旧判词来自 V 机械会审的假阳性）")})
-            continue
-        first = (reviewed.get("findings") or [{}])[0]
-        plan[_PLAN_KEEP].append({
-            **one, "status": _PLAN_KEEP, "code": "review_still_defective",
-            "why": (f"修复后的会审仍判「有毛病」（第 {step} 项："
-                    f"{_text(first.get('detail')) if isinstance(first, Mapping) else ''}）"
-                    "⇒ 真问题，保持降档")})
-    return plan
+        out.update(found=True, row=dict(row),
+                   why=(f"本命令已为报告 sha {want[:12]}… 落过一行 V 成立判词"
+                        f"（{row.get('verification_id') or '没编号'}）"))
+        return out
+    out["why"] = f"本命令还没有为报告 sha {want[:12]}… 落过 V 成立判词"
+    return out
 
 
-def _restored_row(row: Mapping[str, Any], one: Mapping[str, Any],
-                  at: str) -> dict[str, Any]:
-    """恢复一行：只改 evidence_kind 与降档留痕里的 restored 子格。"""
-    new = dict(row)
-    obs = dict(row.get("observations") or {})
-    trail = dict(obs.get(_TRAIL_KEY) or {})
-    trail["restored"] = {
+def _mechanical_judgment(reviewed: Mapping[str, Any], *,
+                         command: str) -> dict[str, Any]:
+    """机械会审的读数 ⇒ V 台账行的 secretary_judge（与 V 穷举支同一形态）。"""
+    from . import exhaustionreport as _ER
+
+    word = _text(reviewed.get("verdict"))
+    axis = ("clean" if word == _ER.VERDICT_OK
+            else ("fault" if word == _ER.VERDICT_BAD else ""))
+    return {"checked": bool(axis), "axis": axis, "decision": word,
+            "reason": _text(reviewed.get("why") or reviewed.get("reason")),
+            "basis": [f"exhaustion_report={word}", f"command={command}"],
+            "source": "exhaustion_report",
+            "defect_step": reviewed.get("defect_step")}
+
+
+def _land_review_verdict(root: Path, *, row: Mapping[str, Any],
+                         info: Mapping[str, Any], reviewed: Mapping[str, Any],
+                         command: str, at: str) -> dict[str, Any]:
+    """把一次「成立」的重审判定写成一条可追溯的 V 台账行（幂等）。"""
+    from . import exhaustionreport as _ER
+    from . import reviewplan as _RP
+    from . import verifications as _VR
+
+    out: dict[str, Any] = {"landed": False, "ok": False, "row": {}, "why": ""}
+    facts = _ER.report_facts(row)
+    report_path = _text(facts.get("path")).replace("\\", "/")
+    report_sha = _text(facts.get("sha256")).strip().lower()
+    if not report_path or not report_sha:
+        out["why"] = "行上没有 ②③ 报告指针 ⇒ 没有可签的对象，不写 V 台账行"
+        return out
+    verdict = _ER.verdict_of(reviewed)
+    word = _text(verdict.get("verdict"))
+    if word not in (_ER.VERDICT_OK, _ER.VERDICT_BAD):
+        out["why"] = f"这次重审不是两态结论（读到 {word!r}）⇒ 不写 V 台账行"
+        return out
+    existing = _landed_by_this_command(
+        root, report_sha=report_sha, command=command, verdict=word)
+    if not existing.get("checked"):
+        out["why"] = _text(existing.get("why")) or "pending 台账读不出来"
+        return out
+    if existing.get("found"):
+        out.update(ok=True, row=dict(existing.get("row") or {}),
+                   why=_text(existing.get("why")))
+        return out
+    trail = _downgrade_trail(row)
+    provenance = {
         "by": "framework",
-        "command": _RESTORE_COMMAND,
+        "command": command,
+        "criterion": _REVIEW_CRITERION,
+        "experiment_id": _text(row.get("experiment_id")),
+        "report_path": report_path,
+        "report_sha256": report_sha,
+        "proof_manuscript_path": _text(info.get("path")),
+        "proof_sha256": _text(info.get("proof_sha256")),
+        "prior_verdict": _text(trail.get("verdict")),
+        "prior_verification": _text(trail.get("verification")),
+        "review_verdict": _text(reviewed.get("verdict")),
         "at": at,
-        "from": _text(row.get("evidence_kind")),
-        "to": _text(one.get("to")),
-        "review_verdict": _text(one.get("review_verdict")),
-        "review_step": one.get("review_step"),
-        "review_why": _text(one.get("review_why")),
-        "verification": _text(one.get("verification")),
-        "proof_manuscript_path": _text(one.get("proof_manuscript_path")),
-        "proof_sha256": _text(one.get("proof_sha256")),
-        "why": _text(one.get("why")),
     }
-    obs[_TRAIL_KEY] = trail
-    new["evidence_kind"] = _text(one.get("to"))
-    new["observations"] = obs
-    return new
+    try:
+        new = _VR.record_pending_sign(
+            str(root), proof_text=_text(info.get("body")),
+            verdict=verdict, verifier="V",
+            object_sha256=report_sha, object_path=report_path,
+            manuscript=_text(info.get("path")),
+            producer_path=_text(info.get("path")),
+            secretary_judge=_mechanical_judgment(reviewed, command=command),
+            review_call=uuid.uuid4().hex[:12], review_pass=1,
+            review_scope="single_round",
+            review_plan=_RP.plan(_RP.KIND_EXHAUSTION),
+            at=at, provenance=provenance)
+    except Exception as exc:  # noqa: BLE001 —— 写不进去要说出口，不冒充「已落账」
+        out["why"] = (f"V 台账行没写成（{type(exc).__name__}: {exc}）⇒ "
+                      "这次重审判定仍在盘上没有落账")
+        return out
+    out.update(landed=True, ok=True, row=dict(new),
+               why=(f"已把重审判定写成 V 台账行 "
+                    f"{new.get('verification_id') or '（没编号）'}（provenance 带命令/判据/原判词行）"))
+    return out
 
-
-def _restored_trail_matches(row: Mapping[str, Any], one: Mapping[str, Any]) -> bool:
-    if _text(row.get("evidence_kind")) != _text(one.get("to")):
-        return False
-    restored = _downgrade_trail(row).get("restored")
-    if not isinstance(restored, Mapping):
-        return False
-    return (str(restored.get("command") or "") == _RESTORE_COMMAND
-            and str(restored.get("review_verdict") or "")
-            == _text(one.get("review_verdict"))
-            and str(restored.get("verification") or "")
-            == _text(one.get("verification")))
+# ---------------------------------------------------------------- 拆出模块的重导出
+#
+# restore / relink 两段实现 2026-12-15 拆到独立模块（体量软基线不抬）；调用方仍从
+# 本模块取这些名字，行为逐字不变。
 
 
 def repair_restore_defective_exhaustion(root: str | Path, store: Any, *,
                                         apply: bool = False) -> dict[str, Any]:
-    """`repair --restore-defective-exhaustion` 的实现体（缺省 dry-run）。
+    """`repair --restore-defective-exhaustion` 的实现体（缺省 dry-run）。"""
+    from . import exhaustionrestorerepair as _R
 
-    只碰带 `repair --downgrade-defective-exhaustion` 降档留痕的行；对每一行用修复后的
-    `exhaustionreport.review` 重读它签的那一份 `## 证明`（并核行上记录的 proof_sha）：
-    - 会审判「成立」的假阳性 ⇒ `evidence_kind` 恢复成 proof，留痕标"已复审恢复"；
-    - 仍判「有毛病」（如真程序不在盘）⇒ 保持降档，逐条写理由；
-    - 行/盘材料不一致、签稿读不到 ⇒ 也保持降档，不拿旧判词定生死。
-    写盘：先快照 `data/experiments.json`，一个事务改完，写后逐行回读并追账。
-    """
-    workspace = Path(str(root or "")).expanduser().resolve()
-    out: dict[str, Any] = {
-        "checked": False, "applied": False, "root": str(workspace),
-        "scanned": 0, "measured": 0, "changes": 0,
-        "restore": [], "keep": [], "already": [], "retired": [], "refused": [],
-        "snapshot": "", "snapshot_sha256": "", "ledger": "",
-        "written": [], "unmoved": [], "unexpected": [],
-        "problems": [], "why": "",
-    }
-    try:
-        rows = [dict(r) for r in store.rows("experiments")]
-    except Exception as exc:  # noqa: BLE001 —— 读不出来要说出口
-        out["why"] = f"`experiments` 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
-        return out
-    out["scanned"] = len(rows)
-    try:
-        plan = _restore_plan(rows, workspace)
-    except Exception as exc:  # noqa: BLE001 —— 会审异常不许折成"没有可恢复的"
-        out["why"] = f"重跑修复后会审时出错（{type(exc).__name__}: {exc}）⇒ 没查成"
-        return out
-    out.update(checked=True, restore=plan[_PLAN_RESTORE], keep=plan[_PLAN_KEEP],
-               already=plan[_PLAN_ALREADY], retired=plan[_PLAN_RETIRED],
-               refused=plan[_PLAN_REFUSED])
-    out["measured"] = sum(len(plan[key]) for key in (
-        _PLAN_RESTORE, _PLAN_KEEP, _PLAN_ALREADY, _PLAN_RETIRED, _PLAN_REFUSED))
-    out["changes"] = len(plan[_PLAN_RESTORE])
-    changes = {one["id"]: one for one in plan[_PLAN_RESTORE]}
-    if not (apply and changes):
-        return out
-
-    at = S.now_iso()
-    would: list[dict[str, Any]] = []
-    for row in rows:
-        one = changes.get(_text(row.get("experiment_id")))
-        would.append(_restored_row(row, one, at) if one is not None else dict(row))
-    try:
-        S.validate_table("experiments",
-                         {"schema_version": S.SCHEMA_VERSION, "rows": would})
-    except ValueError as exc:
-        return {**out, "checked": False,
-                "why": f"恢复后仍有行过不了整表校验 ⇒ 这一趟一个字节都没写：{exc}"}
-    try:
-        snapshot, before_sha = _snapshot(workspace, _RESTORE_SNAPSHOT_DIR)
-    except (OSError, ValueError) as exc:
-        return {**out, "problems": [f"快照没落成 ⇒ 这一趟不写盘（{exc}）"]}
-    out["snapshot"], out["snapshot_sha256"] = snapshot, before_sha
-
-    moved: list[str] = []
-    try:
-        with store.tx("experiments", actor="repair",
-                      note="repair.restore-defective-exhaustion") as tx:
-            live = {_text(r.get("experiment_id")): dict(r) for r in tx.rows("experiments")}
-            all_rows = [dict(r) for r in tx.rows("experiments")]
-            for one in out["restore"]:
-                eid = _text(one["id"])
-                row = live.get(eid)
-                if not row:
-                    raise ValueError(f"事务里找不到 exp:{eid}（这一趟不写盘）")
-                if _text(row.get("evidence_kind")) != _DOWNGRADE_TO:
-                    raise ValueError(
-                        f"exp:{eid} 的 evidence_kind 在这期间变成了 "
-                        f"{row.get('evidence_kind')!r}（计划里是 {_DOWNGRADE_TO!r}）"
-                        "⇒ 这一趟不写盘")
-                trail = _downgrade_trail(row)
-                if _text(trail.get("command")) != _DOWNGRADE_COMMAND:
-                    raise ValueError(f"exp:{eid} 的降档留痕在这期间变了 ⇒ 这一趟不写盘")
-                info = _manuscript_body_for_review(workspace, row)
-                if not info.get("ok"):
-                    raise ValueError(f"exp:{eid} 的签稿在这期间变了（{info.get('why')}）"
-                                     "⇒ 这一趟不写盘")
-                from . import exhaustionreport as _ER
-                reviewed = _ER.review(workspace_root=workspace,
-                                      statement={"proof_text": info["body"]},
-                                      experiments=all_rows, experiment_row=row)
-                if not reviewed.get("checked") or reviewed.get("verdict") != _ER.VERDICT_OK:
-                    raise ValueError(
-                        f"exp:{eid} 的修复后会审在这期间变了（现在 "
-                        f"{reviewed.get('verdict')!r} / {reviewed.get('why')!r}）"
-                        "⇒ 这一趟不写盘")
-                updated = _restored_row(row, one, at)
-                S.row_from_dict("experiments", updated).validate()
-                tx.upsert("experiments", updated,
-                          note=f"repair.restore-defective-exhaustion:{eid}")
-                moved.append(eid)
-    except Exception as exc:  # noqa: BLE001 —— 写失败要说出口，快照还在
-        return {**out, "applied": False,
-                "problems": [f"写盘失败（{type(exc).__name__}: {exc}）；"
-                             f"快照在 {snapshot}"]}
-
-    before = {_text(r.get("experiment_id")): dict(r) for r in rows}
-    after = {_text(r.get("experiment_id")): dict(r)
-             for r in store.rows("experiments")}
-    unmoved = [eid for eid, one in changes.items()
-               if eid not in after or not _restored_trail_matches(after.get(eid) or {}, one)]
-    unexpected = [eid for eid in sorted(set(before) | set(after))
-                  if eid not in changes and before.get(eid) != after.get(eid)]
-    out["applied"] = True
-    out["written"] = [eid for eid in moved if eid not in unmoved]
-    out["unmoved"] = unmoved
-    out["unexpected"] = unexpected
-    if unmoved:
-        out["problems"].append(
-            f"这些行写完回读还不是 proof / 留痕不齐：{unmoved}（快照在 {snapshot}）")
-    if unexpected:
-        out["problems"].append(
-            f"这些不在计划里的行被改动了：{unexpected}（快照在 {snapshot}）")
-    if not unmoved and not unexpected:
-        out["ledger"] = _append_ledger(workspace, {
-            "at": S.now_iso(), "command": _RESTORE_COMMAND,
-            "snapshot": snapshot, "snapshot_sha256": before_sha,
-            "after_sha256": _sha256_file(workspace / "data" / "experiments.json"),
-            "restored": [{
-                "id": _text(one["id"]), "from": _text(one.get("from")),
-                "to": _text(one.get("to")), "prior_verdict": _text(one.get("prior_verdict")),
-                "prior_defect_step": one.get("prior_defect_step"),
-                "verification": _text(one.get("verification")),
-                "review_verdict": _text(one.get("review_verdict")),
-                "proof_sha256": _text(one.get("proof_sha256")),
-            } for one in out["restore"]],
-            "keep": [{"id": _text(one["id"]), "code": _text(one.get("code")),
-                      "why": _text(one.get("why"))} for one in out["keep"]],
-            "already": [_text(one["id"]) for one in out["already"]],
-            "retired": [_text(one["id"]) for one in out["retired"]],
-            "refused": [{"id": _text(one["id"]), "why": _text(one.get("why"))}
-                        for one in out["refused"]],
-        }, _RESTORE_LEDGER_REL)
-    return out
+    return _R.repair_restore_defective_exhaustion(root, store, apply=apply)
 
 
 def repair_restore_defective_exhaustion_lines(out: Mapping[str, Any]) -> list[str]:
     """`repair --restore-defective-exhaustion` 的人读读数。"""
-    if not out.get("checked"):
-        lines = ["[restore-defective-exhaustion] 没查成（一个字节都没写）："]
-        lines += [f"  - {one}" for one in (out.get("problems") or [])]
-        if out.get("why"):
-            lines.append(f"  - {out['why']}")
-        return lines
-    head = ("[restore-defective-exhaustion] 已写盘" if out.get("applied")
-            else "[restore-defective-exhaustion] 试运行（没有写盘）")
-    lines = [f"{head}：扫 experiments {out.get('scanned', 0)} 行（带降档留痕 "
-             f"{out.get('measured', 0)} 行）；按修复后的会审恢复 proof "
-             f"{out.get('changes', 0)} 行（保持降档 {len(out.get('keep') or [])} / "
-             f"已恢复 {len(out.get('already') or [])} / 已作废 "
-             f"{len(out.get('retired') or [])} / 受控拒 {len(out.get('refused') or [])}）"]
-    for one in out.get("restore") or []:
-        lines.append(
-            f"  - exp:{one['id']}  evidence_kind {one.get('from')!r} → "
-            f"{one.get('to')!r}  修复后会审 {one.get('review_verdict')!r}"
-            f"（旧判词 {one.get('prior_verdict')!r} 第 {one.get('prior_defect_step')} 项）"
-            f"  判词 {one.get('verification')}")
-    for one in out.get("keep") or []:
-        lines.append(f"  ! exp:{one['id']} 保持降档（{one.get('code')}）：{one.get('why')}")
-    for one in out.get("refused") or []:
-        lines.append(f"  ! exp:{one['id']} 受控拒（{one.get('code')}）：{one.get('why')}")
-    for one in out.get("retired") or []:
-        lines.append(f"  = exp:{one['id']} 已作废，不在恢复面")
-    for one in out.get("already") or []:
-        lines.append(f"  = exp:{one['id']} {one.get('why')}")
-    if out.get("snapshot"):
-        lines.append(f"  写入前快照：{out['snapshot']}")
-    if out.get("ledger"):
-        lines.append(f"  恢复账：{out['ledger']}（已追加一行）")
-    for one in out.get("problems") or []:
-        lines.append(f"  ! {one}")
-    return lines
+    from . import exhaustionrestorerepair as _R
+
+    return _R.repair_restore_defective_exhaustion_lines(out)
+

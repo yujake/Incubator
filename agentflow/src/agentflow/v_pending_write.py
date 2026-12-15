@@ -196,7 +196,8 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
                         review_call: Any = "", review_pass: Any = None,
                         review_scope: str = "",
                         review_plan: Mapping[str, Any] | None = None,
-                        at: Any = "") -> dict[str, Any]:
+                        at: Any = "",
+                        provenance: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """把"命题还没在册时"的一次审校落进 pending 台账，返回那一行。
 
     为什么要这一格（D-34，r34b 的真机现场）：V 审完判「成立」，而 `statements` 是 0 行 ——
@@ -363,6 +364,11 @@ def record_pending_sign(root: str | Path, *, proof_text: str, verdict: Mapping[s
             elif not str(review_scope or "").strip():
                 _plan = reviewplan.plan(reviewplan.KIND_PROOF)
         row.update(reviewplan.row_fields(_plan))
+        #: 2026-12-15：这一行如果不是由 V 的 verify_proof 现场判的，而是由维护命令
+        #: 按同一份判据重审判定后落的，就带 provenance 说清（哪条命令、重跑哪份判据、
+        #: 原判词行）。不给这一格的行一个字都不多写（老调用点逐字不变）。
+        if isinstance(provenance, Mapping) and provenance:
+            row["provenance"] = dict(provenance)
         _append_verification(path, row)
         return row
 
