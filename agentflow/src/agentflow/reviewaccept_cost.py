@@ -27,6 +27,22 @@ def _session_spend_usd(session_root: Any, sid: str | None) -> tuple[float | None
     「一次调用都没往账本里记过」：会话事件里有花销、账本是零 —— 于是这一格
     报"没超上限"，而真花销可能是上限的几倍。钱一直都在会话事件的
     `llm_call.usd` 里，所以判据必须两头都看：账本说多少、这一趟实际花了多少。
+
+    ## 同一 idem_key 的重复调用不计（2026-12-16，真机读数）
+
+    写侧给每条 `llm_call` 都带了 `ledger`（`llmseam._land` 落，见
+    `llmseam._charge_ledger`）：真正新落账的调用 `reason="charged"`；同一
+    `idem_key` 早已记过、本次没有新落账的调用 `reason="duplicate"`
+    （`tokenmeter.charge_once` 判重那一支）。两者都带着这次调用的 `usd`，
+    所以「把全部 llm_call 的 usd 加起来」会把重复调用当成新花销：真机 836 条
+    里 819 条 charged 合计 2.407238 与账本逐位相等，17 条 duplicate 合计
+    0.100953 是同一笔的重复，全加就得 2.508191，凭空多出 0.100953。
+    因此这里按 `ledger.idem_key` 去重（同一键只算第一次），并直接跳过
+    `ledger.reason == "duplicate"` 的条目（它的钱已经记在账本既有行上）。
+
+    注意：这不是「只算 charged」。`ledger.reason` 为 `no_meter` /
+    `charge_lost` / `charge_pending` 的调用是 `charged=False` 的真没新落账，
+    它们的 `usd` 仍要计进会话花销 —— 否则"漏记"会被这一格放行。
     """
     if session_root is None or sid is None:
         return None, 0, 0
@@ -36,10 +52,19 @@ def _session_spend_usd(session_root: Any, sid: str | None) -> tuple[float | None
     total = 0.0
     unknown = 0
     calls = 0
+    seen_keys: set[str] = set()
     for e in events:
         if str(e.get("kind") or "") != "llm_call":
             continue
         calls += 1
+        ledger = e.get("ledger")
+        ledger = ledger if isinstance(ledger, dict) else {}
+        idem_key = str(ledger.get("idem_key") or "").strip()
+        if str(ledger.get("reason") or "") == "duplicate" or (
+                idem_key and idem_key in seen_keys):
+            continue
+        if idem_key:
+            seen_keys.add(idem_key)
         usd = e.get("usd")
         if usd is None:
             unknown += 1
@@ -99,6 +124,9 @@ def _c_cost(acc: ReviewAcceptance, store: Any, cap_usd: float | None, *,
                             "cap_why": str(cap_reading.get("why") or ""),
                             "cap_given": cap_usd,
                             "session_usd": seen, "session_calls": calls,
+                            "session_dedup": "按 ledger.idem_key 去重；"
+                                             "ledger.reason=duplicate（同键已记过、"
+                                             "本次没有新落账）不计入 session_usd",
                             "unpriced_calls": unpriced,
                             "blind_spot": "账本行永远是 float（`usd_total`）⇒ "
                                           "「这次调用算不出花销」在账本上看不见"
@@ -128,7 +156,8 @@ def _c_cost(acc: ReviewAcceptance, store: Any, cap_usd: float | None, *,
         acc.criteria["within_cost_cap"] = "fail"
         acc.details["within_cost_cap"] = (
             f"账本没跟上这一趟：账本合计 {total:.6f} < 会话事件里的花销 {float(seen):.6f}"
-            f"（{calls} 次调用）⇒ 有调用没记账。处置是修记账那条路"
+            f"（{calls} 次调用；同一 idem_key 的 duplicate 不含在内）"
+            "⇒ 有调用没记账。处置是修记账那条路"
             "（`llmseam.LlmSeam.meter` / 调用点的 meter 接线），不是改成本上限")
     else:
         acc.criteria["within_cost_cap"] = "pass"

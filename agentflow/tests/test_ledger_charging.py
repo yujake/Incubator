@@ -23,6 +23,7 @@ from typing import Any
 
 from agentflow import closing as CL          # noqa: F401  (与 reviewaccept 同一套三态口径)
 from agentflow import reviewaccept as RX
+from agentflow import reviewaccept_cost as RC
 from agentflow import schema as S
 from agentflow import sessions as SS
 from agentflow import store as Store_
@@ -74,6 +75,21 @@ def _events(ws: pathlib.Path, sid: str = WS) -> list[dict]:
 
 def _calls(ws: pathlib.Path, sid: str = WS) -> list[dict]:
     return [e for e in _events(ws, sid) if e.get("kind") == "llm_call"]
+
+
+def _append_duplicate(ws: pathlib.Path, src: dict) -> None:
+    """按写侧的形状追加一条 `ledger.reason=duplicate` 的 llm_call（同 idem_key）。"""
+    led = src["ledger"]
+    SS.append(ws, {
+        "kind": "llm_call",
+        "role": src.get("role", "M"),
+        "task_id": src.get("task_id", ""),
+        "usd": src.get("usd"),
+        "tokens_in": src.get("tokens_in", 0),
+        "tokens_out": src.get("tokens_out", 0),
+        "ledger": {"charged": False, "usage_id": led["usage_id"],
+                   "reason": "duplicate", "idem_key": led["idem_key"]},
+    }, sid=WS)
 
 
 # ============================================================ 写入侧：落真账
@@ -226,6 +242,100 @@ def test_a_real_seam_run_reconciles_ledger_and_session(tmp_path: pathlib.Path):
     acc = RX.check_review(st, project_dir="", report_path="", cost_cap_usd=1.0,
                           session_root=ws, sid=WS)
     assert acc.criteria["within_cost_cap"] == "pass", acc.to_dict()
+
+
+def test_duplicate_llm_calls_are_not_new_spend(tmp_path: pathlib.Path):
+    """正控：同幂等键的重复调用（`reason=duplicate`）不许被当成新的花销。
+
+    真机形状：会话里 charged 819 条合计 2.407238 与账本逐位相等；17 条
+    duplicate 合计 0.100953 是同一笔的重复（同一个 `idem_key` 已经记过）。
+    按旧口径全加会把 0.100953 算成新花销，于是「账本没跟上」误报。
+    """
+    st, ws = _ws(tmp_path)
+    seam = _seam(st, ws, meter=TokenMeter(st))
+    seam.ask("one")
+    seam.ask("two")
+    charged = _calls(ws)
+    assert len(charged) == 2, charged
+    assert all(e["ledger"]["reason"] == "charged" for e in charged), charged
+    ledger_usd = round(TokenMeter(st).spent()["usd"], 6)
+    for e in charged:
+        _append_duplicate(ws, e)
+
+    all_usd = round(sum(float(e["usd"] or 0.0) for e in _calls(ws)), 6)
+    assert all_usd > ledger_usd, (all_usd, ledger_usd)   # 夹具要能把旧口径打红
+
+    spent, unknown, calls = RC._session_spend_usd(ws, WS)
+    assert unknown == 0 and calls == 4, (spent, unknown, calls)
+    assert spent == ledger_usd, (spent, ledger_usd)
+
+    acc = RX.check_review(st, project_dir="", report_path="", cost_cap_usd=1.0,
+                          session_root=ws, sid=WS)
+    assert acc.criteria["within_cost_cap"] == "pass", acc.to_dict()
+    assert acc.readings["cost"]["session_usd"] == ledger_usd, acc.readings["cost"]
+    assert "duplicate" in acc.readings["cost"]["session_dedup"], acc.readings["cost"]
+
+
+def test_a_charged_false_call_that_never_landed_still_fails(tmp_path: pathlib.Path):
+    """负控：真没新落账的调用（`charged=False`、fresh `idem_key`）仍把这一格判红。
+
+    与 duplicate 的区别：`charge_lost` 的钱没有记在任何账本行上。若把口径写成
+    「只算 charged」，这一条就会被放行 —— 那正是"漏记"要被抓住的方向。
+    """
+    st, ws = _ws(tmp_path)
+    seam = _seam(st, ws, meter=TokenMeter(st))
+    seam.ask("one")
+    ledger_usd = round(TokenMeter(st).spent()["usd"], 6)
+    SS.append(ws, {
+        "kind": "llm_call", "role": "M", "task_id": "",
+        "usd": 0.5, "tokens_in": 1000, "tokens_out": 100,
+        "ledger": {"charged": False, "usage_id": "", "reason": "charge_lost",
+                   "idem_key": "idem-lost-0001",
+                   "note": "这一笔只剩这条事件，必须人工补账"},
+    }, sid=WS)
+    spent, unknown, calls = RC._session_spend_usd(ws, WS)
+    assert unknown == 0 and calls == 2, (spent, unknown, calls)
+    assert spent == round(ledger_usd + 0.5, 6), (spent, ledger_usd)
+
+    acc = RX.check_review(st, project_dir="", report_path="", cost_cap_usd=10.0,
+                          session_root=ws, sid=WS)
+    assert acc.criteria["within_cost_cap"] == "fail", acc.to_dict()
+    assert "没跟上" in acc.details["within_cost_cap"], acc.details
+
+
+def test_anti_vacuum_summing_all_calls_would_fail_the_same_session(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    """反真空：把会话口径改回「全加」（旧实现）⇒ 同一份会话必须红。"""
+    st, ws = _ws(tmp_path)
+    seam = _seam(st, ws, meter=TokenMeter(st))
+    seam.ask("one")
+    _append_duplicate(ws, _calls(ws)[0])
+
+    acc = RX.check_review(st, project_dir="", report_path="", cost_cap_usd=1.0,
+                          session_root=ws, sid=WS)
+    assert acc.criteria["within_cost_cap"] == "pass", acc.to_dict()
+
+    def _old_session_spend_usd(session_root: Any, sid: str | None) -> tuple:
+        events, _ = SS.read_session(session_root, sid=sid)
+        total = 0.0
+        unknown = 0
+        calls = 0
+        for e in events:
+            if str(e.get("kind") or "") != "llm_call":
+                continue
+            calls += 1
+            usd = e.get("usd")
+            if usd is None:
+                unknown += 1
+            else:
+                total += float(usd or 0.0)
+        return round(total, 6), unknown, calls
+
+    monkeypatch.setattr(RC, "_session_spend_usd", _old_session_spend_usd)
+    old = RX.check_review(st, project_dir="", report_path="", cost_cap_usd=1.0,
+                          session_root=ws, sid=WS)
+    assert old.criteria["within_cost_cap"] == "fail", old.to_dict()
+    assert "没跟上" in old.details["within_cost_cap"], old.details
 
 
 # ============================================================ 接线（产品路径）
