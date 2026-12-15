@@ -658,6 +658,8 @@ def test_the_multi_proof_line_is_connected_end_to_end(tmp_path: pathlib.Path) ->
         # （同一份来源被两条指针指到不同落点）。这一条只更新 L8 的完整集合 ——
         # 集合相等仍是"少一条、多一条都红"，不是放宽。
         "mapping_two_pointer_split",
+        # 2026-12-15 ENVBASIS：每个 corollary / proposition / lemma 要交代依据。
+        "mapping_env_basis_missing",
     }
     assert set(MJ.BLOCKING_KINDS) == _L8_KINDS, _broken(
         "L8", "客观档不是那 25 个 kind（少一条或多一条都红）",

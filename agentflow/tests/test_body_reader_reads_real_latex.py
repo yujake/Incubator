@@ -199,7 +199,7 @@ def test_a_theorem_inside_iffalse_is_not_a_body_environment(tmp_path: pathlib.Pa
         "\\end{theorem}\n"
         "\\fi\n"
         "\\begin{lemma}\\label{lem:after}\n"
-        "条件块之后的那一条照样要读。\n"
+        "条件块之后的那一条照样要读。This lemma is first given here.\n"
         "\\end{lemma}\n"
     )
     root = _workspace(tmp_path, tex, rows=[_row("thm:main", 1, 0),
@@ -295,7 +295,7 @@ def test_nested_environments_are_both_read_and_input_cycles_do_not_hang(
         "\\begin{theorem}\\label{thm:outer}\n"
         "外层。\n"
         "\\begin{lemma}\\label{lem:inner}\n"
-        "内层。\n"
+        "内层。This lemma is first given here.\n"
         "\\end{lemma}\n"
         "\\end{theorem}\n"
     )

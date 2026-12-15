@@ -681,6 +681,8 @@ PRODUCED_IN_OTHER_FILE: dict[str, str] = {
     "mapping_order_missing_node": "tests/test_gmap_order_follows_the_path.py",
     # 2026-12-09（TWO-POINTERS）：一行上的两个版本指针必须同版（069 / 120 的根因）。
     "mapping_two_pointer_split": "tests/test_two_pointers_must_be_same_version.py",
+    # 2026-12-15（ENVBASIS）：每个 corollary / proposition / lemma 要交代依据。
+    "mapping_env_basis_missing": "tests/test_env_basis_follows_its_source.py",
 }
 
 
@@ -690,7 +692,7 @@ def test_every_problem_kind_is_reachable() -> None:
     assert set(PM.ALL_PROBLEM_KINDS) == (
         set(PM.MAPPING_KINDS) | set(PM.CITATION_KINDS) | set(PM.MD_KINDS)
         | set(PM.PAPER_KINDS) | set(PM.LEAN_KINDS) | set(PM.NUMERIC_KINDS)
-        | set(PM.EVIDENCE_KINDS) | set(PM.ORDER_KINDS)
+        | set(PM.EVIDENCE_KINDS) | set(PM.ORDER_KINDS) | set(PM.BASIS_KINDS)
     )
     # Lean 那两格的四条（业主 2026-10-22 追加）也在这张总表里：它们拦门，所以与
     # `LEAN_WARN_KINDS`（只进读数的那一档）必须是两回事。

@@ -840,6 +840,20 @@ ORDER_KINDS: tuple[str, ...] = (
     ORDER_NOT_TOPOLOGICAL, ORDER_OFF_PATH, ORDER_MISSING_NODE,
 )
 
+#: 环境来源那一组（2026-12-15，业主裁定「G 可自选环境，但必须交代依据」）。
+#:
+#: 目标环境三档：`corollary` / `proposition` / `lemma`。它们必须在陈述或紧随的
+#: 第一个 `proof` 里 `\\ref{…}` 到一个严格更早的环境（或同一环境的某一款），
+#: 或者明写「首次给出」；否则 ⇒ `mapping_env_basis_missing`。
+#:
+#: 为什么这三档而不是四档：业主裁定给出了自选环境的方向，而取证报告的口径是先把
+#: 「推论不知据什么推」这一形态钉住（corollary / proposition / lemma 三档；
+#: `theorem` 多数是论文的终点结果，当前不硬判，交给同一段教法的正向义务）。
+#: 目标可以增到四档，但口径的放宽/收紧要在一处改：只改这个常量。
+ENV_BASIS_KINDS: tuple[str, ...] = ("corollary", "proposition", "lemma")
+ENV_BASIS_MISSING = "mapping_env_basis_missing"
+BASIS_KINDS: tuple[str, ...] = (ENV_BASIS_MISSING,)
+
 #: `MAPPING.json` 顶层的那个声明格：G 用的是 C 的哪一条路径（C 报告 `payload.order` 的原样）。
 #:
 #: 为什么把它写进表里而不是只留在工具层：读侧（H / 收工门 / 复核者）只有那份 json，
@@ -852,7 +866,7 @@ PATH_ORDER_FIELD = "path_order"
 #: 只收拦门的那几组：`LEAN_WARN_KINDS` 不进这里（它在 `warnings` 里，不改 `state`）。
 ALL_PROBLEM_KINDS: tuple[str, ...] = (
     MAPPING_KINDS + CITATION_KINDS + MD_KINDS + PAPER_KINDS + LEAN_KINDS + NUMERIC_KINDS
-    + EVIDENCE_KINDS + ORDER_KINDS
+    + EVIDENCE_KINDS + ORDER_KINDS + BASIS_KINDS
 )
 
 #: 三态取值。
@@ -875,6 +889,22 @@ _ENV_OPEN_RE = re.compile(
 
 #: 环境里的标签（取第一个）。
 _LABEL_RE = re.compile(r"\\label\{([^{}]*)\}")
+
+#: 正文里的交叉引用（环境来源判据用；`\cref` 可带多个 key，按逗号拆）。
+#: 只认带花括号的引用形态：`\ref{a}` / `\cref{a,b}` / `\autoref{a}` 等同族。
+_ENV_REF_RE = re.compile(
+    r"\\(?:ref|cref|Cref|autoref|nameref|vref|pageref)\*?\s*\{([^{}]*)\}"
+)
+
+#: 「首次给出」的窄词表（与「证明里写 first」区分开：必须带 here / 首次语义）。
+#: 只认明确指向本稿首次给出/证明的短语，不匹配单独的 `first`。
+_ENV_FIRST_GIVEN_RE = re.compile(
+    r"first\s+(?:given|stated|proved|proven|presented|introduced)\s+here"
+    r"|(?:stated|proved|proven|presented|introduced)\s+here\s+for\s+the\s+first\s+time"
+    r"|first\s+(?:given|stated|proved|proven|presented|introduced)\s+in\s+this\s+paper"
+    r"|首次(?:给出|证明|提出|陈述)",
+    re.IGNORECASE,
+)
 
 #: `\\input{...}` / `\\include{...}`（附录与分节写法的正文都靠它接进来）。
 _INPUT_RE = re.compile(r"\\(?:input|include)\s*\{\s*([^{}]+?)\s*\}")
@@ -1935,6 +1965,150 @@ def _segment_of(text: str, env: BodyEnv) -> str:
     closed = _PROOF_CLOSE_RE.search(tail, opened.end())
     end = closed.end() if closed is not None else opened.end()
     return body + "\n" + tail[opened.start():end]
+
+
+def env_basis_reading(project_root: str | Path, *,
+                      tex: str | None = None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """环境来源那一轴（2026-12-15）：每个 `corollary` / `proposition` / `lemma` 要交代依据。
+
+    口径（业主 2026-12-15：「G 在撰写论文时可根据行文逻辑自行决定选择引理、定理、
+    命题、推论、例子等环境」，但「每个承重环境必须交代依据」）：
+
+    - 只看环境本体 + 紧随其后的第一个 `proof`（复用 :func:`_segment_of`）；
+    - 合格来源 = `\\ref{…}`（含 `\\cref` / `\\autoref` 同族）到一个严格更早的
+      环境，或到同一环境（当前目标自身）的某一款子 label，或明写「首次给出」；
+    - 自己的环境 label 不算来源（`\\ref{自己的 label}` 不接受）；
+    - `corollary` 不接受由 `definition` 充当母定理；`lemma` / `proposition` 接受更早的
+      `definition`（用定义作为唯一依据是合法的）；
+    - 定理类之外的 `example` / `experiment` 不作为母定理。
+
+    返回 `(reading, problems)`。`reading = {checked, targets, problematic, why}`
+    写进 `mapping_reading["env_basis"]`；`problematic` 是缺依据的 label 清单
+    （没 label 的写成 `kind@文件:行`），免得没扫到环境被读成“全部都有来源”。
+    没查成（正文不在 / 读不出 / `\\input` 读不进来）⇒ `checked=False`，不是 pass。
+    """
+    package = package_dir(project_root)
+    out: dict[str, Any] = {"checked": False, "targets": 0,
+                           "problematic": [], "why": ""}
+    if tex is None:
+        main_path = package / PC.TEX_NAME
+        if not main_path.is_file():
+            out["why"] = ("正文 main.tex 不在论文包里 ⇒ 环境来源没查成"
+                          "（不是「每个承重环境都有依据」）")
+            return out, []
+        try:
+            main_text = main_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            out["why"] = (f"正文 main.tex 读不出来（{type(exc).__name__}: {exc}）⇒ "
+                          "环境来源没查成（不是「每个承重环境都有依据」）")
+            return out, []
+        segments, _files, input_problems = _collect_tex_segments(
+            package, main_path, main_text)
+    else:
+        main_text = str(tex)
+        if not main_text.strip():
+            out["why"] = "正文为空 ⇒ 环境来源没查成（不是「每个承重环境都有依据」）"
+            return out, []
+        segments = [(PC.TEX_NAME, strip_tex_comments(main_text), 0)]
+        input_problems = []
+    if input_problems:
+        out["why"] = ("正文有读不进来的 \\input（"
+                      + "；".join(str(p.get("detail") or p.get("kind"))
+                                 for p in input_problems[:3])
+                      + f"，共 {len(input_problems)} 条）⇒ 环境来源没查成"
+                      "（不是「每个承重环境都有依据」）")
+        return out, []
+
+    records: list[tuple[BodyEnv, str]] = []
+    counts: dict[str, int] = {}
+    for rel, segment, line_offset in segments:
+        for env in _scan_envs(segment, counts, where_file=rel, line_offset=line_offset):
+            records.append((env, segment))
+
+    # 环境 label ⇒ (环境位次, kind)。`\ref` 只能指向严格更早的位次。
+    env_labels: dict[str, tuple[int, str]] = {}
+    for order, (env, _segment) in enumerate(records):
+        if env.label and env.label not in env_labels:
+            env_labels[env.label] = (order, str(env.kind).lower())
+
+    # 子 label：不在任何环境主 label 里的 `\label`（同一环境内的某一款）。
+    # 一只 label 若出现在两个环境里就算歧义，不当子 label 认（宁可红，不猜）。
+    sub_owners: dict[str, set[int]] = {}
+    for order, (env, segment) in enumerate(records):
+        body = segment[int(env.start):int(env.end)]
+        for raw in _LABEL_RE.findall(body):
+            label = raw.strip()
+            if not label or label == env.label or label in env_labels:
+                continue
+            sub_owners.setdefault(label, set()).add(order)
+    sub_unique = {label: next(iter(owners)) for label, owners in sub_owners.items()
+                  if len(owners) == 1}
+
+    targets = 0
+    problematic: list[str] = []
+    problems: list[dict[str, Any]] = []
+    for order, (env, segment) in enumerate(records):
+        kind = str(env.kind).lower()
+        if kind not in ENV_BASIS_KINDS:
+            continue
+        targets += 1
+        chunk = _segment_of(segment, env)
+        keys: list[str] = []
+        for m in _ENV_REF_RE.finditer(chunk):
+            for key in str(m.group(1)).split(","):
+                key = key.strip()
+                if key:
+                    keys.append(key)
+        anchor_kinds = (STATEMENT_ENV_KINDS if kind == "corollary"
+                        else STATEMENT_ENV_KINDS + ("definition",))
+        ok = False
+        for key in keys:
+            if key == env.label:
+                # 自己的环境 label 不算来源。
+                continue
+            owner = env_labels.get(key)
+            if owner is not None:
+                at, owner_kind = owner
+                if at < order and owner_kind in anchor_kinds:
+                    ok = True
+                    break
+                continue
+            if sub_unique.get(key) == order:
+                # 同一环境的某款（子 label）；自己的主 label 在上面已排除。
+                ok = True
+                break
+            # 别的环境里的子 label：按它所属环境的先后与种类判。
+            sub_at = sub_unique.get(key)
+            if sub_at is not None and sub_at < order:
+                owner_kind = str(records[sub_at][0].kind).lower()
+                if owner_kind in anchor_kinds:
+                    ok = True
+                    break
+        if not ok:
+            flat = re.sub(r"\s+", " ", chunk)
+            if _ENV_FIRST_GIVEN_RE.search(flat):
+                ok = True
+        if ok:
+            continue
+        label = env.label or f"{env.kind}@{_env_where(env)}"
+        problematic.append(label)
+        shown = env.label or "(no label)"
+        problems.append(_problem(
+            ENV_BASIS_MISSING,
+            f"{env.kind.capitalize()} {shown} 没有来源：陈述或紧随的证明里既没有 "
+            "\\ref 到更早的环境（或同一环境的某一款），也没有「首次给出」声明；"
+            "请补来源，或把它改写成 Proposition / Theorem，或把来源环境排到它前面。",
+            label=env.label, where=_env_where(env)))
+    out.update(checked=True, targets=targets, problematic=problematic,
+               why=(f"正文 {targets} 个 "
+                    + " / ".join(ENV_BASIS_KINDS)
+                    + " 环境的来源已查"
+                    if targets else
+                    f"正文没有 {' / '.join(ENV_BASIS_KINDS)} 环境（已查，无对象）"))
+    if problematic:
+        out["why"] += "；缺依据：" + "、".join(problematic[:8]) + (
+            " 等" if len(problematic) > 8 else "")
+    return out, problems
 
 
 def theorem_segments(project_root: str | Path, *,
@@ -8461,6 +8635,10 @@ def mapping_reading(project_root: str | Path, *,
                            "numbering": {"checked": False, "numbered": 0, "missing": []},
                            "why": ""},
                   "problems": [], "why": ""},
+        #: 环境来源那一轴（2026-12-15）：每个 corollary / proposition / lemma 要交代依据。
+        #: `checked=False` 是「没查成」，不是「都有来源」。
+        "env_basis": {"checked": False, "targets": 0, "problematic": [],
+                      "why": ""},
         "problems": [],
         "warnings": [],
         "reason": "",
@@ -8691,6 +8869,12 @@ def mapping_reading(project_root: str | Path, *,
         rows, env_index, known, workspace, payload=payload)
     problems += order_problems
 
+    # 环境来源那一轴（2026-12-15）：只对 corollary / proposition / lemma 三档要依据；
+    # 与顺序轴分开 —— 顺序问的是「排得对不对」，这里问的是「有没有交代依据」。
+    reading["env_basis"], env_basis_problems = env_basis_reading(
+        project, tex=tex if tex is not None else None)
+    problems += env_basis_problems
+
     reading["problems"] = problems
     if problems:
         reading["state"] = "fail"
@@ -8747,6 +8931,13 @@ def mapping_reading(project_root: str | Path, *,
         reading["reason"] += (
             "；顺序轴**没查成**（checked=False，不是「顺序没问题」）："
             + (order.get("why") or "缺材料"))
+    basis = reading["env_basis"]
+    if basis.get("checked"):
+        reading["reason"] += "；环境来源（已判）：" + str(basis.get("why") or "")
+    else:
+        reading["reason"] += (
+            "；环境来源**没查成**（checked=False，不是「都有依据」）："
+            + (basis.get("why") or "缺材料"))
     cells = reading["ledger_cells"]
     if cells.get("missing"):
         reading["reason"] += (

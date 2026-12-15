@@ -68,6 +68,14 @@ EVIDENCE_OBJECTIVE_KINDS: tuple[str, ...] = PM.EVIDENCE_KINDS
 #: 判据的真身是 `papermapping.ORDER_KINDS`，这里只是别名。
 ORDER_OBJECTIVE_KINDS: tuple[str, ...] = PM.ORDER_KINDS
 
+#: 客观档的第九组：环境来源（2026-12-15，ENVBASIS）。
+#:
+#: 「这一条 corollary / proposition / lemma 有没有在陈述或证明里 `\\ref` 到更早的
+#: 环境、或明写首次给出」是可复算的正文结构事实（读 `main.tex` 的环境与 label），
+#: 所以照 `level_of` 的既有写法归到拦门那一档 —— 判据的真身是
+#: `papermapping.BASIS_KINDS`，这里只是别名。
+ENV_BASIS_OBJECTIVE_KINDS: tuple[str, ...] = PM.BASIS_KINDS
+
 #: 只进读数、不拦门的那一档：Lean 开关开着而盘上一个 Lean 产物都没有。
 #:
 #: 它说的不是"表与正文对不上"，而是"这一趟的形式化一个文件都没落"——
@@ -81,6 +89,7 @@ BLOCKING_KINDS: tuple[str, ...] = (
     MAPPING_OBJECTIVE_KINDS + CITATION_OBJECTIVE_KINDS + MD_OBJECTIVE_KINDS
     + PAPER_OBJECTIVE_KINDS + LEAN_OBJECTIVE_KINDS + NUMERIC_OBJECTIVE_KINDS
     + EVIDENCE_OBJECTIVE_KINDS + ORDER_OBJECTIVE_KINDS
+    + ENV_BASIS_OBJECTIVE_KINDS
 )
 
 #: 主观档：读稿人的判断。只点名、不拦门（业主口径："主观类维持只点名不拦"）。
