@@ -314,6 +314,13 @@ table.grid th {
   max-width: 460px;
 }
 
+/* 编号 / 时刻这类不可拆的短读数：给下限宽度并不折行（`t-000001` 不许断成两行）。 */
+.table-scroll table.grid th.col-nowrap,
+.table-scroll table.grid td.col-nowrap {
+  min-width: 88px;
+  white-space: nowrap;
+}
+
 /* 允许换行的长正文格（交接的摘要 / 正文、验收行的备注、任务的说明）。 */
 .table-scroll table.grid th.col-wrap,
 .table-scroll table.grid td.col-wrap {

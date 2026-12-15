@@ -492,7 +492,7 @@ export function Run(props: RunProps) {
                 { key: "role", title: "角色" },
                 // 162 ④：绝对编号（`agent_run_start.task_id`）。`task_id_source` 是 `missing`
                 // 时这一格就是空串 ⇒ 表里由 `cell()` 渲染成 `unknown`（不是"没有编号所以是 0"）。
-                { key: "task_id", title: "编号" },
+                { key: "task_id", title: "编号", className: "col-nowrap" },
                 {
                   // 任务正文很长：单行省略 + 悬停全文，否则一行会被撑到几千像素宽。
                   key: "task",
