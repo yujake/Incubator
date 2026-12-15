@@ -72,6 +72,12 @@ def _paper(store: Store, citations: list[str], *, kind: str = "cross_check",
         claim["disclaimer"] = "数值交叉验证，不构成证明"
     doc = S.Document(doc_id=doc_id, kind="paper", title="t", status="in_review",
                      claims=[claim], created_at=TS)
+    # 2026-12-15：「G↔H 同型于 F↔V」之后，交付的 paper 行没有当前版 H 审校记录
+    # 会拦 `review_verdict` 与 `acceptance`。这一组测的是 G8 台账覆盖，不是「未审」
+    # 本身 ⇒ 夹具给这一行一个 H 的判词（没有 `main.tex` ⇒ 老行的未钉版读数，不是假 sha）。
+    doc.review_verdict = "成立"
+    doc.reviewed_at = TS
+    doc.reviewed_by = "agent-H"
     doc.validate()
     with store.tx("documents", actor="test") as tx:
         tx.upsert("documents", doc.to_dict())

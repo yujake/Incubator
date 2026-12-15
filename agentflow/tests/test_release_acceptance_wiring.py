@@ -110,6 +110,35 @@ def _good_and_sid(tmp_path):
     return st, report, SS.session_id()
 
 
+def _mark_paper_h_reviewed(st, *, doc_id: str = "0001", verdict: str = "成立") -> str:
+    """把交付的 paper 行标成「H 已审当前版」：判词 + 钉住现行 `main.tex` 的字节 sha。
+
+    2026-12-15（业主裁定「G↔H 同型于 F↔V」）：交付的 paper 行 `review_verdict` 空且
+    没有当前版 H 审校记录 ⇒ `review_verdict_unreviewed` blocker。这一组夹具代表「可以
+    交」的那一趟，所以按新口径把 H 审校记录补齐 —— 判词是真的两态之一，sha 取的是
+    盘上现行正文（`hreviews.current_paper` 与生产读侧同一个尺），不是手写一个假 sha。
+
+    `doc_id` 逐份指定：夹具里同一份论文有两行时，只有交付的那一行（新的那行）需要它。
+    """
+    from agentflow import hreviews as _HR
+    from agentflow import schema as _S
+
+    paper = _HR.current_paper(st.root)
+    assert paper.get("checked"), f"夹具前提：现行论文正文必须在盘上（{paper}）"
+    sha = str(paper.get("sha256") or "").strip().lower()
+    assert len(sha) == 64, paper
+    with st.tx("documents", actor="test", note="H reviewed the current paper (fixture)") as tx:
+        row = tx.find("documents", doc_id=str(doc_id))
+        assert row is not None, f"夹具前提：交付的 paper 行 doc:{doc_id} 存在"
+        row["review_verdict"] = str(verdict)
+        row["reviewed_at"] = _S.now_iso()
+        row["reviewed_by"] = "agent-H"
+        row["reviewed_paper_sha256"] = sha
+        row["reviewed_paper_path"] = str(paper.get("path") or "")
+        tx.upsert("documents", row)
+    return sha
+
+
 def _good_clean(tmp_path):
     """`_good` 再加一格：把论文对应表补上并重编（M 的判据不写）。
 
@@ -136,6 +165,10 @@ def _good_clean(tmp_path):
         citation_loc_reason="我方自产实验，没有外部引文")])
     with _FX.use_engine(_FX.fake_engine(st.root / "_engine3")):
         _PC.compile_paper(st.root)
+    # 2026-12-15：「G↔H 同型于 F↔V」之后，交付的 paper 行没有当前版 H 审校记录
+    # 会被 `review_verdict` 那一格拦门。这一组要测的是接线 / 收工门 / 索引，不是
+    # 「未审」本身 ⇒ 夹具按新口径把 H 审校记录补全（判词 + 现行正文 sha）。
+    _mark_paper_h_reviewed(st, doc_id="0001")
     return st, report
 
 

@@ -59,11 +59,18 @@ def _claim(claim_id: str, cites: list[str], *, kind: str = "heuristic") -> dict:
 
 def _add_doc(st: Store, doc_id: str, *, status: str = "draft",
              title: str = "一篇论文", claims: list[dict] | None = None,
-             created_at: str = TS, sha: str = "") -> None:
+             created_at: str = TS, sha: str = "", reviewed: bool = False) -> None:
     row = {"doc_id": doc_id, "kind": "paper", "title": title, "status": status,
            "created_at": created_at, "claims": claims or [_claim("c1", ["lit:0001"])]}
     if sha:
         row["content_sha256"] = sha
+    if reviewed:
+        # 2026-12-15：「G↔H 同型于 F↔V」之后，交付的 paper 行没有当前版 H 审校记录
+        # 会拦收工门（`review_verdict` 与 `acceptance`）。这一份夹具里没有 `main.tex`，
+        # 所以按老行形态给判词（`hreviews.review_standing` 读成 current/unpinned）。
+        row["review_verdict"] = "成立"
+        row["reviewed_at"] = TS
+        row["reviewed_by"] = "agent-H"
     with st.tx("documents", actor="test") as tx:
         tx.upsert("documents", row)
 
@@ -218,7 +225,7 @@ def _targets_workspace(tmp_path: pathlib.Path, *, targets: list[dict] | None,
     _add_doc(st, "0001", claims=[
         _claim("c1", ["stmt:0001"], kind="proof_review"),   # T1
         _claim("c2", ["lit:0004"], kind="heuristic"),       # T2 只有文献重述
-    ])
+    ], reviewed=True)
     row = {"id": "L3", "name": "造（我方命题走到逐行审阅档）",
            "kind": "reviewed_proof_rows", "min": min_n}
     if targets is not None:

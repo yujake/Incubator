@@ -656,14 +656,27 @@ def test_6_stubbing_the_index_resolution_makes_the_negatives_red(
 
     两个负控（② 的对象不在盘上 / ③ 的签与对象不符）在真判据下都是拒；桩一打，
     它们必须当场被放行 —— 否则那两条红就不是"索引解析"在管。
+
+    2026-12-15（穷举背书口径）：E 报告那一档在索引之后还有一道"V 的会审签名"闸
+    （`exhaustion_backing_problems`，与收工门同一份判据），它也要读盘上那份报告。
+    对象不在盘上 ⇒ 桩把索引那一闸放开之后，下一道闸照样拒，而且拒因应当从
+    「顺索引取对象没成」换成「缺 V 的会审签名」—— 反真空要量的是"红是不是索引那一闸
+    管的"，所以这里逐条钉住拒因被桩换掉，而不是要求整笔放行（与 6b 同形）。
     """
     # ② 的负控
     gone, gone_env, _ = _e_case(tmp_path / "gone")
     (pathlib.Path(gone.root) / gone_env["report_rel"]).unlink()
-    assert _file(gone, column=gone_env["column"]).get("ok") is False
+    before = _file(gone, column=gone_env["column"])
+    assert before.get("ok") is False
+    assert "顺索引取对象没成" in str(before.get("error") or ""), before
     _stub_resolve(monkeypatch)
-    assert _file(gone, column=gone_env["column"]).get("ok") is True, (
-        "把索引解析打桩成恒成功之后仍然被拒 ⇒ ② 的红不是它管的")
+    after = _file(gone, column=gone_env["column"])
+    assert after.get("ok") is False, after
+    after_error = str(after.get("error") or "")
+    assert "顺索引取对象没成" not in after_error, (
+        "把索引解析打桩成恒成功之后拒因仍是索引那一闸 ⇒ ② 的红不是它管的", after)
+    assert "缺 V 的会审签名" in after_error, (
+        "桩把索引那一闸放开之后应当落到下一道 V 会审签名闸", after)
 
 
 @pytest.mark.usefixtures("signed_v_handoffs")
