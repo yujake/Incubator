@@ -23,19 +23,24 @@ denominator).
 There is nothing special to install or launch: it is the normal command, with **the workspace root set
 to the case directory inside `demo/`** (not to `demo/` itself).
 
+Run these from the **repository root** (the folder that contains `demo/` and `agentflow/`);
+every path below is relative, so the case can be moved or renamed without editing a command.
+
 ```bash
 # pick a free port and print the URL as one JSON line
-python -m agentflow --root D:\Incubator\demo\my-research-6 web --port 0 --json --allow-writes
+python -m agentflow --root ./demo/my-research-6 web --port 0 --json --allow-writes
 
 # same case, let the tool choose and open the browser
-python -m agentflow --root D:\Incubator\demo\my-research-6 web --open
+python -m agentflow --root ./demo/my-research-6 web --open
+
+# from inside the demo folder itself (no path needed)
+cd demo/my-research-6
+python -m agentflow --root . web --port 0 --json --allow-writes
 ```
 
-On Linux/macOS the only difference is the path:
-
-```bash
-python -m agentflow --root ./demo/my-research-6 web --port 0 --json --allow-writes
-```
+On Linux/macOS the same commands work (`./demo/my-research-6`). The workspace itself stores only
+relative paths, so moving or renaming the folder does not change any of its readings — see
+"Re-derive the gate" below.
 
 Notes:
 
@@ -140,11 +145,21 @@ The run produced the paper in this workspace from the inherited ledger:
 ## Re-derive the gate
 
 ```bash
-python -m agentflow --root D:\Incubator\demo\my-research-6 closing \
-  --project-dir D:\Incubator\demo\my-research-6 --sid 2026-12-15 --cap-usd 20 \
+# from the repository root (all relative paths)
+python -m agentflow --root ./demo/my-research-6 closing \
+  --project-dir . --sid 2026-12-15 --cap-usd 20 \
   --goal "成文交付" --goal-met --no-index
 ```
 
-`--project-dir` must be absolute (a relative one is resolved against `--root`). The two goal flags
-are the conductor's own judgement (`m_says_done`); without them the gate correctly reads `unknown`.
-The recorded closing run at 2026-12-16 03:31 is in `out/report/STATUS-20261216-0331.md`.
+`--project-dir` is resolved against `--root`, so `.` means "the same workspace".
+The two goal flags are the conductor's own judgement (`m_says_done`); without them the gate
+correctly reads `unknown`. The recorded closing run at 2026-12-16 03:31 is in
+`out/report/STATUS-20261216-0331.md`.
+
+**Relocatable.** Every path used to locate files inside the workspace is relative to the workspace
+root (`data/*.json`, `out/package/*`, `manuscripts/*`, `verifications/*`, …). The only absolute
+strings that remain are historical records — `sessions/`, `runs/`, `out/steps/`, task texts, the
+`inherit_origin` / source-workspace provenance fields, clock bookkeeping and compile logs — and
+nothing reads them back to find a file. Checked by renaming the whole folder to a different path and
+re-running `closing` (pass, exit 0), `verify`, `stats`, `repair --selfheal --dry-run` and `doctor`:
+same readings as in place.

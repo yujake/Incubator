@@ -644,8 +644,8 @@ what it produces. The following are stated rather than hidden:
   findings fixed and re-submitted), and the delivered version is the reviewed version.
   [`demo/PAPER-WALKTHROUGH.pptx`](demo/PAPER-WALKTHROUGH.pptx) explains the paper in Chinese with
   pictures and small examples. Re-derive the gate with
-  `python -m agentflow --root demo/my-research-6 closing --project-dir D:\Incubator\demo\my-research-6 --sid 2026-12-15 --cap-usd 20 --goal "成文交付" --goal-met`
-  (give `--project-dir` as an absolute path: a relative one is resolved against `--root`; the two
+  `python -m agentflow --root demo/my-research-6 closing --project-dir . --sid 2026-12-15 --cap-usd 20 --goal "成文交付" --goal-met`
+  (`--project-dir` is resolved against `--root`, so `.` is the workspace itself; the two
   goal flags are the conductor's own judgement `m_says_done`, without which the gate reads unknown);
   the export carries `data/`, `sessions/`, `verifications/` and `out/` so every number above is
   recomputable from the directory itself. **Caveats that do not go away:** Lean was off, so no
