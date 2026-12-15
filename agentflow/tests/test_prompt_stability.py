@@ -2081,6 +2081,11 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "渲染进 B/E/F 三格的提示词（A/C/D/G/H/V/L/M 八格只差版本行）；它只动了"
              "工具面与注册表，facts 落点一格未动 ⇒ facts 键集仍 15 格、count / "
              "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p378", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p378（2026-12-15）：G↔H 同型于 F↔V —— M 的写论文 brief 明写「送 H 审」"
+             "与验收表必须声明 reviewed_current_rows / review_files；facts 落点一格未动 ⇒ "
+             "facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

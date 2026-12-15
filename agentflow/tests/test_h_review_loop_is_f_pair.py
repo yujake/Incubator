@@ -192,3 +192,40 @@ def test_6_g_final_is_refused_until_h_reviews_the_current_paper(tmp_path):
         tx.upsert("documents", row)
     gate2 = AL.AgentLoop._h_review_wait_gate_reading(loop)
     assert gate2["complete"] is True, gate2
+
+
+def test_7_the_h_verdict_is_delivered_to_g_as_a_notice(tmp_path):
+    """P2：H 的判词自动送达 G（板项 notice，同型于 V 的 v-review 送达），与 h-resubmit 义务分开。"""
+    from agentflow.tools.conductor_tools import conductor_for, reset_cache
+
+    reset_cache()
+    st = _store(tmp_path, verdict="", pin=False)
+    conductor_for(st)
+    sha = str((HR.current_paper(st.root) or {}).get("sha256") or "")
+    got = OBL.record_h_verdict(st, doc_id="0001", verdict="有毛病",
+                               paper_sha256=sha, round_no=1, open_findings=1)
+    delivery = dict(got.get("delivery") or {})
+    assert delivery.get("state") == "dispatched", delivery
+    notice_id = str(delivery.get("item_id") or "")
+    row = next(dict(r) for r in st.rows("tasks") if str(r.get("task_id")) == notice_id)
+    assert str(row.get("input_key") or "").startswith("h-review@0001@"), row
+    assert str(row.get("expects") or "") == "ack", row
+    assert "有毛病" in str(row.get("detail") or ""), row
+
+
+def test_8_the_m_brief_names_the_h_review_loop_and_the_two_acceptance_rows():
+    """P2 / 流程层：M 的写论文 brief 明写「送 H 审」，验收表声明 reviewed_current_rows / review_files。"""
+    from agentflow import agent_prompts as AP
+
+    policy = "\n".join(str(x) for x in (AP.ROLE_BRIEFS["M"].policy or ()))
+    assert "送 H 审" in policy, policy
+    assert "reviewed_current_rows" in policy and "review_files" in policy, policy
+
+
+def test_9_reviewed_current_rows_counts_an_unreviewed_paper_in_the_denominator(tmp_path):
+    """P0 的另一半：draft / 0 轮 / 无 finding 的交付 paper 也进分母并点名未审。"""
+    st = _store(tmp_path, verdict="")
+    got, detail = CL._leg_reading(st, "reviewed_current_rows", st.root)
+    assert got == 0, detail
+    assert "0001" in detail["claimed_ids"], detail
+    assert [x["doc_id"] for x in detail["paper_review_unreviewed"]] == ["0001"], detail

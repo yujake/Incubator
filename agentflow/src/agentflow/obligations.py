@@ -910,6 +910,18 @@ def record_h_verdict(store: Any, *, doc_id: str, verdict: str, paper_sha256: str
     else:
         return {"checked": True, "state": "skipped",
                 "reason": "这一轮没有写出两态裁决 ⇒ 不动 H 复审义务"}
+    # 2026-12-15：判词自动送达 G（同型于 V 的 `vreviews.deliver_review`）——义务与通知
+    # 分开：义务靠证据收口，通知只是把这一轮判词与 findings 交到 G 名下。
+    try:
+        from . import hreviews as _HR
+
+        got["delivery"] = _HR.deliver_verdict(
+            store, doc_id=str(doc_id), verdict=str(verdict),
+            paper_sha256=str(paper_sha256), round_no=int(round_no or 0),
+            findings=[])
+    except Exception as exc:  # noqa: BLE001 —— 通知失败不许抹掉义务的读数
+        got["delivery"] = {"checked": False, "state": "error",
+                           "reason": f"判词送达没跑成（{type(exc).__name__}: {exc}）"}
     return got
 
 

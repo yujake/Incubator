@@ -68,6 +68,97 @@ def record_round(root: Any, *, doc_id: str, round_no: int, verdict: str,
     return {"checked": True, "path": H_LEDGER_REL, "row": row, "reason": ""}
 
 
+#: H 判词自动送达的板项键前缀（与 h-resubmit 义务分开：这一条是通知，不是义务）。
+H_REVIEW_NOTICE_PREFIX = "h-review@"
+
+
+def deliver_verdict(store: Any, *, doc_id: str, verdict: str, paper_sha256: str,
+                    paper_path: str = "", round_no: int = 0,
+                    report_path: str = "", findings: Sequence[str] | None = None,
+                    actor: str = "agent-H") -> dict[str, Any]:
+    """把 H 这一轮的判词作为 notice 交给被审论文的产出实例 G（同型于 V 的 V 稿送达）。
+
+    收件人优先取召唤这一趟 H 的父（正常就是 G）；读不到父时按这份 `documents` 行的
+    产出实例地址交付。幂等键带轮次：同一轮只投一次，下一轮（重审）照投。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "not_delivered", "item_id": "",
+                           "key": "", "role": "", "parent_task_id": "", "reason": "",
+                           "existing": False, "detail_path": ""}
+    verdict = str(verdict or "")
+    if verdict not in ("成立", "有毛病"):
+        out["reason"] = "这一轮没有写出两态裁决 ⇒ 不投判词"
+        return out
+    doc_id = str(doc_id or "")
+    if not doc_id:
+        out["reason"] = "没有 doc_id ⇒ 不投判词"
+        return out
+    try:
+        from .tools.conductor_tools import cached_conductor
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"主控读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    conductor = cached_conductor(store)
+    if conductor is None:
+        out["checked"] = False
+        out["reason"] = "这一趟没有已装配的主控 ⇒ 板项开不了（不是「已送到」）"
+        return out
+    from . import conductor as _CND
+
+    parent_id, parent_role = _CND.current_parent()
+    row = {}
+    try:
+        row = next((dict(r) for r in store.rows("documents")
+                    if str(r.get("doc_id") or "") == doc_id), {})
+    except Exception:  # noqa: BLE001 —— 读不到归属仍可按父地址投
+        row = {}
+    inst = str(row.get("owner_instance_code") or row.get("owner_instance") or "")
+    owner_task = str(row.get("owner_task") or "")
+    parent_id = str(parent_id or "")
+    role = str(parent_role or ("G" if (parent_id or owner_task or inst) else ""))
+    if not parent_id and role == "G":
+        parent_id = owner_task
+    out.update(role=role, parent_task_id=parent_id)
+    key = (f"{H_REVIEW_NOTICE_PREFIX}{doc_id}@{str(paper_sha256 or '')[:64]}"
+           f"@r{int(round_no or 0)}@{verdict}")
+    out["key"] = key
+    try:
+        board = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001 —— 读不成不去重，宁可多一条也不静默丢
+        board = []
+    have = next((r for r in board if str(r.get("input_key") or "") == key), None)
+    if have is not None:
+        out.update(checked=True, state="dispatched", existing=True,
+                   item_id=str(have.get("task_id") or ""),
+                   reason=f"这一轮判词已在板上（{have.get('task_id') or '没读到编号'}）")
+        return out
+    detail = (
+        f"H 的审校判词：`doc:{doc_id}` → **{verdict}**（第 {int(round_no or 0)} 轮）\n"
+        f"- 被审论文正文：`{paper_path or 'out/package/main.tex'}`"
+        f"（sha256={str(paper_sha256 or '')[:16]}…）\n"
+        f"- findings：{'、'.join(str(x) for x in (findings or []) if str(x)) or '（这一轮没有条目号）'}\n"
+        + (f"- 审校报告：`{report_path}`\n" if report_path else "")
+        + ("- 下一步：G 按 findings 改 `out/package/main.tex`，改完自己派 `H.review` / "
+           "`H.verify_fixes` 复审现行版；未复审不许交 final。\n"
+           if verdict == "有毛病" else
+           "- 下一步：H 已审过这一版；G 可以按收工门读数发 final"
+           "（有 open findings 时由收工门另拦）。\n")
+    )
+    try:
+        item_id = conductor.open_item(
+            kind="notice", role=role or "G", expects="ack", action="notice",
+            summary=f"H 的审校判词（{verdict}）：doc:{doc_id} 第 {int(round_no or 0)} 轮",
+            called_by=str(actor or "agent-H"), parent_task_id=(parent_id or None),
+            depth=1, input_key=key, recipient_instance=inst)
+        _got, _problem = conductor.set_item_detail(item_id, detail)
+    except Exception as exc:  # noqa: BLE001
+        out.update(checked=False, state="error",
+                   reason=f"板项没开成（{type(exc).__name__}: {exc}）")
+        return out
+    out.update(checked=True, state="dispatched", item_id=str(item_id),
+               detail_path=detail, reason=f"已投给 doc:{doc_id} 的产出实例 / 父代理")
+    return out
+
+
 def read_rounds(root: Any) -> dict[str, Any]:
     """读 H 的逐轮台账（三态：读不成 `checked=False`，不是「没有轮次」）。"""
     p = ledger_path(root)

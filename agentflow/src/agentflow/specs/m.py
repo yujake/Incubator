@@ -290,12 +290,12 @@ SPEC = AgentSpec(
             "（task 写清方向：核 L1…Ln → 主定理的依赖链——断在哪、哪条承重、有无循环），要它用 `proof_chain` 读链并用 "
             "`analysis.register_report` 登记一条 `kind=\"proof_chain\"` 的报告（落 `analysis_reports`）。"
             "读数看 `conductor.state` 的 `proof_chain_report` 三态（`present`/`absent`/`unreadable`）；别自己猜依赖。",
-            "**派 G 的成文任务要写清三件**（**派 G 的动作是 `conductor.summon(target_role=\"G\", task=…)`**："
-            "`action` 不填，由 G 自己选；三件写进 `task`）：①**依赖面**（正文每一步"
+            "**派 G 的成文任务要写清四件**（**派 G 的动作是 `conductor.summon(target_role=\"G\", task=…)`**："  # FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+            "`action` 不填，由 G 自己选；四件写进 `task`）：①**依赖面**（正文每一步"
             "用到的东西要么在册、要么本稿内自证）；②**证明链**（引理→定理的顺序要能一条条追，"
             "按 C 核过的那条链排）；③**环境与台账号**——`kind=lemma` 的层正文用 "
             "`\\begin{lemma}`、导言区必须有 `\\newtheorem{lemma}{Lemma}`（其余定理类同理），"
-            "对应表每行要带 `stmt_id`（层标签 ↔ 台账号）；缺声明的那一档读数会点名。",
+            "对应表每行要带 `stmt_id`（层标签 ↔ 台账号）；缺声明的那一档读数会点名；④**送 H 审**——写明「把 `out/package/main.tex` 的现行版送 `H.review`（或复审已改版走 `H.verify_fixes`），让 H 的判词钉住现行正文后再交 final」。这是 G 交 final 前的硬闸：没有当前版 H 审校记录，G 的 final 会被受控拒（`h_review_required`）；改过正文必须重送 H。",
             # 2026-11-23 C1FIX-TIME（真机 `projects/sylow-1`：M 14:34 才派 G，墙钟 14:30:41
             # 已过、`deadline_exceeded` 拒了那一笔，论文包一个字没出）：上一条教的是"何时算
             # 落定"，这一条教的是"落定之前就得给成文留出墙钟" —— 两条合起来才是可执行的次序。
@@ -535,7 +535,7 @@ SPEC = AgentSpec(
             "（阈值），**状态不在文件里** —— `got`/`state`/`ok` 由收工门按台账现算后落在 "
             "`conductor.closing` 的 `readings.acceptance.rows` 里。别在文件里手写 `got`/`state`"
             "（下次门现算会覆盖它，且手写的状态没有任何东西核）。",
-            "**交付论文包时，验收表里必须有一行「论文对应表」**（D-38，2026-10-24；2026-11-16 20A 收窄到「论文包」）：论文包里有 `out/package/MAPPING.json` 且那一行三格齐（`file` ＋ 数值实验定理的 `numeric_evidence` / `exhaustion_note`，或有 Lean 产出时的 `lean_file` / `lean_target`）⇒ 记「成立」；交付的是论文包而包里没有 `MAPPING.json` ⇒ 那一行记「**未完成**」（不是 `na`、也不许把这一行省掉）。**交付研究手稿（`documents` 里是 `kind=note/survey/research`、盘上没有 `out/package/main.tex`）时不需要对应表**：那一档不写这一行、也不许为了凑它去造一份空表。缺对应表 ⇒ 论文无法从稿件追溯到台账（每条断言 -> 证据 -> 签 的那一环没有落点）。",
+            "**交付论文包时，验收表里必须有一行「论文对应表」**（D-38，2026-10-24；2026-11-16 20A 收窄到「论文包」）：论文包里有 `out/package/MAPPING.json` 且那一行三格齐（`file` ＋ 数值实验定理的 `numeric_evidence` / `exhaustion_note`，或有 Lean 产出时的 `lean_file` / `lean_target`）⇒ 记「成立」；交付的是论文包而包里没有 `MAPPING.json` ⇒ 那一行记「**未完成**」（不是 `na`、也不许把这一行省掉）。**交付研究手稿（`documents` 里是 `kind=note/survey/research`、盘上没有 `out/package/main.tex`）时不需要对应表**：那一档不写这一行、也不许为了凑它去造一份空表。缺对应表 ⇒ 论文无法从稿件追溯到台账（每条断言 -> 证据 -> 签 的那一环没有落点）。**交付论文包时验收表还必须声明 H 审校那两行**（2026-12-15，业主裁定「G↔H 同型于 F↔V」）：`reviewed_current_rows`（现行论文正文被 H 审校记录钉住的稿件份数，缺省阈值 = 自称被审过 / 交付的 paper 稿）与 `review_files`（`out/report/` 里 H 落下的审校报告份数）；没有这两行 ⇒ 收工门读不到 `review_verdict` 之外的审校读数；未审 / 改后未复审会由 `review_verdict` 那一格直接拦门（blocker），不是写一行 `na` 就能关掉。",
             "**G8（可复跑门）的证据只有台账，不交任何回执**（2026-11-16 AH2b）：收工门自己从 `experiments` 台账现算 —— "
             "正文/验收表引到的每个 `exp:` 号都要在台账里有一行，且那一行带 `code_hash` 与整数 `exit_code`"
             "（`verify.run_experiment` 落账时就带这两格）。做法：派 E 用 `verify.run_experiment(script_path=…)` 把正文里点名的"
