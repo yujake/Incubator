@@ -67,6 +67,17 @@ export function Budget() {
   }
 
   const b = face.data;
+  // 读数的来源词（`budget.reading` 的 source 三档）转成界面上的说法；
+  // 未设置寄存器时 `total_usd` 是 null —— 那是「无上限」这个已知事实，
+  // 不是「没读到」：subtitle 与总预算那一格都要按这一档说，不能印成 unknown。
+  const sourceWord = (source: string): string => {
+    if (source === "register") return "预算寄存器";
+    if (source === "fallback") return "调用方给出的上限";
+    if (source === "unlimited") return "无上限";
+    return source === "" ? "unknown" : source;
+  };
+  const unlimited = b.source === "unlimited";
+  const yesNo = (value: boolean): string => (value ? "是" : "否");
   const added = b.added as unknown as EntryRow[];
   const byRole = buckets(b.by_role as unknown as Record<string, unknown>);
   const byScope = buckets(b.by_scope as unknown as Record<string, unknown>);
@@ -107,19 +118,20 @@ export function Budget() {
     <>
       <Card
         title="预算"
-        subtitle={`来源 ${b.source}`}
+        subtitle={`来源：${sourceWord(b.source)}`}
         tone={isUnreadable(b.tri) ? "problem" : "plain"}
         right={<TriState tri={b.tri} label="预算面" reason={b.reason} />}
       >
         <div class="readings">
-          总预算 <span class="mono">{formatUsd(b.total_usd)}</span> · 已花{" "}
+          总预算{" "}
+          <span class="mono">{unlimited ? "无上限" : formatUsd(b.total_usd)}</span> · 已花{" "}
           <Money usd={b.spent_usd} unknownCalls={b.spent_unknown_usd_calls ?? 0} />
           {b.spent_tri !== "computed" ? (
             <span class="tri-reason">{b.spent_reason}</span>
           ) : null}
         </div>
         <div class="readings">
-          剩余 <span class="mono">{formatUsd(b.remaining_usd)}</span> ·{" "}
+          剩余 <span class="mono">{unlimited ? "—（无上限）" : formatUsd(b.remaining_usd)}</span> ·{" "}
           {b.exceeded ? (
             <Badge kind="badge-unknown" text="已越上限" />
           ) : (
@@ -192,7 +204,7 @@ export function Budget() {
         </div>
         <div class="readings">
           寄存器 <span class="mono">{b.path}</span>（在盘上{" "}
-          <span class="mono">{String(b.exists)}</span>）· 历史{" "}
+          <span class="mono">{yesNo(b.exists)}</span>）· 历史{" "}
           <span class="mono">{String(b.added_count)}</span> 条 · 账本{" "}
           <span class="mono">{cell(b.entries)}</span> 笔 /{" "}
           <span class="mono">{cell(b.tokens)}</span> tokens

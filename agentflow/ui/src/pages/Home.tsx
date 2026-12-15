@@ -307,6 +307,9 @@ export function Home() {
     topRun !== undefined && topRun.task !== ""
       ? topRun.task
       : (allLines.find((l) => l.kind === "agent_run_start" && l.who === "user")?.text ?? "");
+  // 预算寄存器没设时 total/remaining 是 null，但 source="unlimited" 说的是一个
+  // 已知事实（无上限），不是「没读到」—— 别把它印成 unknown。
+  const budgetUnlimited = budgetFace.data !== null && budgetFace.data.source === "unlimited";
   const newSession = target === "__new__";
   const mode =
     pending.length > 0 ? "answer"
@@ -476,7 +479,11 @@ export function Home() {
         <div class="readings">
           预算 总额度{" "}
           <span class="mono">
-            {budgetFace.data === null ? "（还没读到）" : formatUsd(budgetFace.data.total_usd)}
+            {budgetFace.data === null
+              ? "（还没读到）"
+              : budgetUnlimited
+                ? "无上限"
+                : formatUsd(budgetFace.data.total_usd)}
           </span>{" "}
           · 已花{" "}
           <span class="mono">
@@ -486,7 +493,9 @@ export function Home() {
           <span class="mono">
             {budgetFace.data === null
               ? "（还没读到）"
-              : formatUsd(budgetFace.data.remaining_usd)}
+              : budgetUnlimited
+                ? "—（无上限）"
+                : formatUsd(budgetFace.data.remaining_usd)}
           </span>{" "}
           <a class="mono" href="/budget">
             去预算窗口追加

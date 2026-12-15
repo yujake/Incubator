@@ -272,7 +272,14 @@ export function Live() {
                   { key: "by", title: "谁按的" },
                   { key: "reason", title: "理由码" },
                   { key: "at", title: "什么时候", render: (r) => <span class="mono">{cell(r.at)}</span> },
-                  { key: "force", title: "force" },
+                  {
+                    key: "force",
+                    title: "强制（force）",
+                    render: (r) =>
+                      typeof r.force === "boolean"
+                        ? (r.force ? "是" : "否")
+                        : cell(r.force),
+                  },
                 ]}
               />
             ) : (
@@ -295,7 +302,14 @@ export function Live() {
               empty="还没有中断记录。"
               columns={[
                 { key: "at", title: "什么时候", render: (r) => <span class="mono">{cell(r.at)}</span> },
-                { key: "task_id", title: "台账号", render: (r) => <span class="mono">{cell(r.task_id)}</span> },
+                // 中断审计（`stopctl.interrupt_history`）的目标编号键名是
+                // `target_task_id`，不是 `task_id`：改前这里读 `r.task_id` 恒空，
+                // 于是每一行都印 unknown（真机 live 页实测）。
+                {
+                  key: "target_task_id",
+                  title: "目标台账号",
+                  render: (r) => <span class="mono">{cell(r.target_task_id)}</span>,
+                },
                 { key: "by", title: "谁" },
               ]}
             />
