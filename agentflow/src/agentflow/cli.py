@@ -689,6 +689,27 @@ def _print_inherit_reading(got: dict, *, dry_run: bool) -> None:
             print(tty.paint(
                 f"    - stmt:{one.get('stmt_id')} unknown（没查成，不是「没有」）："
                 f"{str(one.get('why') or '')[:80]}", "grey"))
+        # 实验行筛选（2026-12-15：proof 档只继承 exhaustion_backing.state==signed；
+        # cross_check / heuristic 照旧；voided 不再作为证据）。
+        exp = triage.get("experiments") or {}
+        if exp:
+            exp_rejected = exp.get("rejected") or []
+            print(f"  实验台账筛选：扫 {exp.get('scanned', 0)}，"
+                  f"继承 {len(exp.get('kept') or [])}，拒绝 {len(exp_rejected)}"
+                  f"（{json.dumps(exp.get('by_reason') or {}, ensure_ascii=False, default=str)}）")
+            for one in exp_rejected[:12]:
+                print(f"    - exp:{one.get('experiment_id')} {one.get('reason')}："
+                      f"{str(one.get('detail') or '')[:80]}")
+            if len(exp_rejected) > 12:
+                print(f"    … 另有 {len(exp_rejected) - 12} 条"
+                      "（见 --json 的 triage.experiments.rejected）")
+            dangling = exp.get("dangling_exp_refs") or []
+            if dangling:
+                kept_refs = [one for one in dangling if one.get("action") == "kept"]
+                print(f"  悬空 exp: 引用（被丢实验号，不静默）：{len(dangling)} 条；"
+                      f"其中签绑定/保守保留 {len(kept_refs)} 条 = "
+                      + "、".join(f"{one.get('table')}[{one.get('id')}].{one.get('field')}"
+                                  for one in kept_refs[:6]))
     # 「按设计不继承的表」逐表读数（`temp/forensic-inherit/REPORT.md:402` 的欠账）：
     # 三态 absent / present / unreadable 不许折成同一句「跳了 0 行」。
     uninherited = got.get("uninherited") or readings.get("uninherited") or {}
@@ -1202,6 +1223,7 @@ def _repair_dispatch(args) -> int:
         "owners": bool(getattr(args, "fix_experiment_owner_codes", False)),
         "downgrade": bool(getattr(args, "downgrade_defective_exhaustion", False)),
         "restore": bool(getattr(args, "restore_defective_exhaustion", False)),
+        "relink": bool(getattr(args, "relink_exhaustion_report", False)),
         "voidexp": bool(getattr(args, "void_experiments", False)),
         "backfill": bool(getattr(args, "backfill_voided_by_task", False)),
         "dup": bool(getattr(args, "mark_duplicate", False)),
@@ -1219,6 +1241,7 @@ def _repair_dispatch(args) -> int:
         "owners": "`--fix-experiment-owner-codes`",
         "downgrade": "`--downgrade-defective-exhaustion`",
         "restore": "`--restore-defective-exhaustion`",
+        "relink": "`--relink-exhaustion-report`",
         "voidexp": "`--void-experiments`",
         "backfill": "`--backfill-voided-by-task`",
         "dup": "`--mark-duplicate`",
@@ -1274,6 +1297,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_downgrade_defective_exhaustion(args)
     if families["restore"]:
         return cmd_repair_restore_defective_exhaustion(args)
+    if families["relink"]:
+        return cmd_repair_relink_exhaustion_report(args)
     if families["voidexp"]:
         return cmd_repair_void_experiments(args)
     if families["backfill"]:
@@ -1676,6 +1701,36 @@ def cmd_repair_restore_defective_exhaustion(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in DER.repair_restore_defective_exhaustion_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_relink_exhaustion_report(args) -> int:
+    """`repair --relink-exhaustion-report [--apply] [--json]`：E 改报告后的重落正路。
+
+    2026-12-15：E 改过 `out/experiments/<号>/exhaustion.md` 后，旧行没有
+    `owner_instance_code`，E 自己的 `table.update` / `void_experiment` 仍按既有归属判据
+    受控拒（`row_owner_unknown`）；`exhaustion_backing` 又严格比行上记录 sha 与盘上
+    sha ⇒ 改报告把该行的签对象弄成 stale。这一步是维护命令：只碰 E 穷举族、且记在册
+    报告 sha 上有 V「有毛病」判词、盘上报告已换版的行，把行上的
+    `observations.exhaustion_report` 重落成盘上当前那一份并留痕。不补签、不降档。
+    缺省 dry-run；`--apply` 先快照再改，写后逐行回读并记账。
+    """
+    from . import defectiveexhaustionrepair as DER
+
+    root = _root_of(args)
+    st = make_store(root)
+    apply = bool(getattr(args, "apply", False))
+    out = DER.repair_relink_exhaustion_report(root, st, apply=apply)
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (
+            (out.get("problems") or out.get("unmoved") or out.get("unexpected"))
+            or (not apply and out.get("changes"))):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in DER.repair_relink_exhaustion_report_lines(out):
         print(line)
     return code
 
@@ -7127,6 +7182,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把被 --downgrade-defective-exhaustion 降过、且修复后的机械会审"
                          "判「成立」的行恢复成 proof（留痕标『已复审恢复』；仍判有毛病/"
                          "材料不一致的保持降档；写入前快照；缺省 dry-run）")
+    # 2026-12-15：E 改旧报告后，旧行没有 owner_instance_code，E 的 table.update 按
+    # 既有归属判据被拒。这条维护命令只重落「E 穷举族 + 记在册 sha 上有 V 负判」的行。
+    sp.add_argument("--relink-exhaustion-report", action="store_true",
+                    help="把 E 穷举报告行上记的 observations.exhaustion_report 重落成"
+                         "盘上当前那一份（只碰记在册报告 sha 上有 V「有毛病」判词的行；"
+                         "不补签、不降档；写入前快照；缺省 dry-run）")
     # 2026-12-12（`temp/inherit4probe/REPORT.md` §4 ①②）：继承进来的工作区里两组
     # 「撤销没落库」与「撤销留痕缺一格」的存量。前者按源会话里的原话补落，
     # 后者只补 voided_by_task 一格（唯一命中才写）。
@@ -7177,6 +7238,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "--fix-inherited-signers / --fix-experiment-owner-codes / "
                          "--downgrade-defective-exhaustion / "
                          "--restore-defective-exhaustion / "
+                         "--relink-exhaustion-report / "
                          "--void-experiments / --backfill-voided-by-task / "
                          "--mark-duplicate / --fix-dangling-question-ref / "
                          "--fix-pending-carrier / --selfheal 之一连用："

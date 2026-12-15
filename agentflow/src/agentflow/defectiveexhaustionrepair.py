@@ -63,6 +63,14 @@ _REPAIR_SNAPSHOT_DIR = "data/repairs/defective-exhaustion"
 #: 恢复那一笔的快照与账（与降档账分开，复算时才知道每一笔是谁写的）。
 _RESTORE_SNAPSHOT_DIR = "data/repairs/restore-defective-exhaustion"
 _RESTORE_LEDGER_REL = "data/repair-restore-defective-exhaustion.jsonl"
+#: 报告重落那一笔（2026-12-15）：旧行没有 owner_instance_code、E 的 table.update 按
+#: 既有归属判据被拒 ⇒ 这条维护命令给「E 那一支 + 有 V 负判」的行把报告 sha/bytes
+#: 重落成盘上当前那一份（写前快照、留痕、受控拒）。
+_RELINK_SNAPSHOT_DIR = "data/repairs/relink-exhaustion-report"
+_RELINK_LEDGER_REL = "data/repair-relink-exhaustion-report.jsonl"
+_RELINK_COMMAND = "repair --relink-exhaustion-report"
+#: 重落的处置档。
+_PLAN_RELINK = "relink"
 
 #: V 的否定判词（`schema.REVIEW_VERDICTS` 里与「成立」并列的那一档）。
 _DEFECT_VERDICT = "有毛病"
@@ -731,3 +739,17 @@ def repair_restore_defective_exhaustion_lines(out: Mapping[str, Any]) -> list[st
 
     return _R.repair_restore_defective_exhaustion_lines(out)
 
+
+def repair_relink_exhaustion_report(root: str | Path, store: Any, *,
+                                    apply: bool = False) -> dict[str, Any]:
+    """`repair --relink-exhaustion-report` 的实现体（缺省 dry-run）。"""
+    from . import exhaustionrelinkrepair as _R
+
+    return _R.repair_relink_exhaustion_report(root, store, apply=apply)
+
+
+def repair_relink_exhaustion_report_lines(out: Mapping[str, Any]) -> list[str]:
+    """`repair --relink-exhaustion-report` 的人读读数。"""
+    from . import exhaustionrelinkrepair as _R
+
+    return _R.repair_relink_exhaustion_report_lines(out)
