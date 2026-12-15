@@ -53,7 +53,10 @@ B 登记时指它、G 在正文里引它、V 审它，四处说的是同一份�
 """
 from __future__ import annotations
 
+import ast
 import hashlib
+import importlib.util
+import json
 import os
 import re
 import sys
@@ -1657,10 +1660,19 @@ CHECK_BOUNDARY = "边界是否覆盖"
 CHECK_EXHAUSTIVE = "结论是穷尽而不是抽样"
 CHECK_SLOT = "形式化那一格填的是不是对的东西"
 
-#: 代码里"做了剪枝/对称性处理"的记号（判"报告有没有解释它"）。
+#: 代码里"做了剪枝/对称性处理"的强记号（报告的中文词表另见 SYMMETRY_REPORT_WORDS）。
 SYMMETRY_MARKERS: tuple[str, ...] = (
     "symmetr", "isomorph", "canonical", "automorphism", "orbit", "quotient",
-    "prune", "dedup", "seen", "visited", "iso_",
+    "prune", "dedup", "iso_",
+)
+#: 弱记号：只有真的用来跳过分支才算剪枝；图遍历里的访问集不是剪枝
+#: （2026-12-14 真机读数：`seen` 只是 `is_connected` 的 BFS 访问位）。
+_WEAK_SYMMETRY_MARKERS: tuple[str, ...] = ("seen", "visited")
+#: 报告 ③ 里解释对称性/剪枝时常见的中文说法（按语义等价，不做字面英文匹配）。
+SYMMETRY_REPORT_WORDS: tuple[str, ...] = (
+    "同构", "对称", "轨道", "自同构", "商图", "规范形", "标准形", "置换",
+    "等价类", "剪枝", "去重", "不重", "不丢解", "不丢", "不漏", "不遗漏",
+    "记忆化", "已访问", "访问集", "代表元", "代表性",
 )
 #: 代码里"抽样"的记号（穷举证明要说明它不是抽样；命中就必须在报告里解释）。
 SAMPLING_MARKERS: tuple[str, ...] = (
@@ -1672,25 +1684,103 @@ EXHAUSTIVE_WORDS: tuple[str, ...] = (
 )
 #: 数字记号（搜索空间与边界判定用）。
 _NUM_RE = re.compile(r"[0-9]+")
-#: `a^b` 形态（报告里常见的指数写法）。
-_POW_RE = re.compile(r"([0-9]+)\s*[\^＊*]{1,2}\s*([0-9]+)")
+#: `a^b` / `a**b` / `a<<b` 形态（报告里常见的指数写法）。
+_POW_RE = re.compile(r"([0-9]+)\s*(?:\*\*|\^|[＊*]|<<)\s*([0-9]+)")
+#: 推导量的线索（报告自己说明了这个数是算出来的，不是写死的边界）。
+_DERIVED_CUES: tuple[str, ...] = (
+    "合计", "总计", "总数", "总和", "之和", "逐格", "相加", "累加", "求和",
+    "计数", "类数", "逐级", "现算", "现数", "由程序", "由脚本", "程序打印",
+    "脚本打印", "打印", "实测", "复核", "对账", "公式", "轨道", "轨道长",
+    "同构类", "类大小", "factorial", "置换", "sum(", "len(", "counting", "counter",
+)
+#: `search_bound` 里"整体/逐格"的聚合类字段（它们的数是推出来的，不是边界）。
+_DERIVED_KEY_RE = re.compile(
+    r"(?i)(total|count|cells|classes|class|labeled|space|size|clause|variable|"
+    r"tripl|triangle|object|graph|scale|derivation|formula|note|exclude)")
+#: 只在显式边界字段上找"边界数字"（`search_space` 的其余数字不当边界）。
+_BOUND_KEY_RE = re.compile(
+    r"(?i)^(?:n|k|n_range|k_band|bound|bounds|boundary|n_min|n_max|k_min|k_max|"
+    r"min|max|lower|upper|limit|limits|endpoint|endpoints|range|"
+    r".*(?:bound|range|_min$|_max$|limit|endpoint))$")
+#: 不是搜索空间数字的上下文（耗时 / 行号 / 版本号）。
+_INCIDENTAL_RE = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*(?:s|ms|秒|分钟|小时|min)\b|超时|限时|耗时|用时|runtime|"
+    r"\bline\s*\d+|\d+\s*行|第\s*\d+\s*行)")
+
+
+def _clause_split(text: Any) -> list[str]:
+    """把一段报告正文按句读切开（推导线索只看同一小句，不拿整篇沾光）。"""
+    return [part for part in re.split(r"[\n。；;]", str(text or "")) if part.strip()]
+
+
+def _power_pairs(text: Any) -> list[tuple[str, str]]:
+    return [(m.group(1), m.group(2)) for m in _POW_RE.finditer(str(text or ""))]
+
+
+def _repro_raw_lines(tree: Any) -> list[int]:
+    """树里含 `REPRO_RESULT` 的字符串常量行号（docstring 不算）。"""
+    docstrings: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.ClassDef)):
+            body = getattr(node, "body", None) or []
+            if (body and isinstance(body[0], ast.Expr)
+                    and isinstance(body[0].value, ast.Constant)
+                    and isinstance(body[0].value.value, str)):
+                docstrings.add(id(body[0].value))
+    hits: list[int] = []
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                and "REPRO_RESULT" in node.value and id(node) not in docstrings):
+            hits.append(int(node.lineno))
+    return hits
+
+
+def _repro_output_line(text: str) -> int | None:
+    """兜底：找不到可解析的 AST 时，只认同行带输出调用的那一行（取最后一个）。"""
+    hit: int | None = None
+    for idx, line in enumerate(str(text or "").splitlines()):
+        if "REPRO_RESULT" not in line or line.lstrip().startswith("#"):
+            continue
+        if re.search(r"\b(?:print|write|jline|stdout|stderr)\b\s*\(", line):
+            hit = idx
+    return hit
 
 
 def _computation_part(code: str) -> str:
-    """脚本的"计算段"：`REPRO_RESULT` 那一行之前的部分。
+    """脚本的"计算段"：最后一次真正的报数行之前的部分；docstring/注释里的字样不切。
 
     为什么要切掉报告那一行：搜索空间的数字总要被脚本打印出来，所以它必然出现在
     `REPRO_RESULT` 的载荷里 —— 拿整份源码去搜"这个数在不在代码里"，等于让脚本
     自己声明的那份读数给自己作证（真机读数：一份把 `2^40` 写进载荷的脚本，
     代码段里只有 2 的 36 次方，而整份源码里当然有 2^40）。
-    切在第一次出现 `REPRO_RESULT` 的地方：计算在前、报数在后，这是那份协议本身的顺序。
-    找不到这个记号（脚本不按协议打印）⇒ 原样返回整份源码。
+
+    改前用 `text.find` 取第一次出现：docstring 里写一句"最后一行 REPRO_RESULT"
+    就把整个计算段截掉了（2026-12-14 真机 21 条 step3 假阳）；脚本里还有早退
+    分支先打印一条 inconclusive 的 REPRO_RESULT，取第一次会把主计算段也切掉。
+    现在按 AST 找非 docstring 的字符串常量、取最后一个（协议约定的收尾报数）；
+    找不到可解析的 AST 时才退回"带输出调用的最后一行"。
     """
     text = str(code or "")
-    idx = text.find("REPRO_RESULT")
-    if idx > 0:
-        return text[:idx]
-    return text
+    lines = text.splitlines(keepends=True)
+    cut: int | None = None
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        tree = None
+    if tree is not None:
+        hits = _repro_raw_lines(tree)
+        if hits:
+            cut = max(hits) - 1
+    if cut is None:
+        line_no = _repro_output_line(text)
+        if line_no is not None:
+            cut = line_no
+    if cut is None:
+        return text
+    if cut <= 0:
+        return ""
+    return "".join(lines[:cut])
 
 
 def _numbers(text: Any, *, min_digits: int = 3) -> list[str]:
@@ -1702,55 +1792,498 @@ def _numbers(text: Any, *, min_digits: int = 3) -> list[str]:
     return out
 
 
-def _flat_numbers(value: Any, *, depth: int = 3) -> list[str]:
-    """一格自由读数里出现的数字（递归有限层；字符串里的数字也算）。"""
-    out: list[str] = []
+def _flat_numbers_with_keys(value: Any, *, depth: int = 3,
+                            min_digits: int = 3) -> list[tuple[str, str]]:
+    """一格自由读数里的（数字, 字段路径）对（递归有限层；字符串里的数字也算）。"""
+    out: list[tuple[str, str]] = []
 
-    def walk(node: Any, level: int) -> None:
+    def walk(node: Any, level: int, path: list[str]) -> None:
         if level > depth:
             return
         if isinstance(node, Mapping):
-            for item in node.values():
-                walk(item, level + 1)
+            for key, item in node.items():
+                walk(item, level + 1, path + [str(key)])
             return
         if isinstance(node, (list, tuple)):
             for item in node[:40]:
-                walk(item, level + 1)
+                walk(item, level + 1, path)
             return
         if isinstance(node, bool) or node is None:
             return
+        where = ".".join(path)
         if isinstance(node, (int, float)):
-            out.append(str(int(node)) if float(node).is_integer() else str(node))
+            token = str(int(node)) if float(node).is_integer() else str(node)
+            if len(token) >= min_digits and (token, where) not in out:
+                out.append((token, where))
             return
-        for token in _numbers(node):
-            out.append(token)
+        for token in _numbers(node, min_digits=min_digits):
+            if (token, where) not in out:
+                out.append((token, where))
 
-    walk(value, 0)
+    walk(value, 0, [])
     return out
 
 
+def _flat_numbers(value: Any, *, depth: int = 3) -> list[str]:
+    """一格自由读数里出现的数字（递归有限层；字符串里的数字也算）。"""
+    return [token for token, _where in
+            _flat_numbers_with_keys(value, depth=depth)]
+
+
 def _pow_in(text: Any) -> set[tuple[str, str]]:
-    return {(m.group(1), m.group(2)) for m in _POW_RE.finditer(str(text or ""))}
+    return set(_power_pairs(text))
 
 
-def _number_in_code(token: str, code: str, code_pows: set[tuple[str, str]]) -> bool:
-    """这个数字在代码里有没有着落（字面出现，或由 a^b / 2 的 k 次方这类写法算得出来）。"""
+def _eval_const(node: Any, env: Mapping[str, Any]) -> Any:
+    """只做数字常量的安全求值（不执行任何代码）；算不出来就回 None。"""
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, bool):
+            return None
+        if isinstance(node.value, (int, float)):
+            return node.value
+        return None
+    if isinstance(node, ast.Name):
+        return env.get(node.id)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        got = _eval_const(node.operand, env)
+        if got is None:
+            return None
+        try:
+            return +got if isinstance(node.op, ast.UAdd) else -got
+        except TypeError:
+            return None
+    if not isinstance(node, ast.BinOp):
+        return None
+    left = _eval_const(node.left, env)
+    right = _eval_const(node.right, env)
+    if left is None or right is None:
+        return None
+    try:
+        if isinstance(node.op, ast.Add):
+            value = left + right
+        elif isinstance(node.op, ast.Sub):
+            value = left - right
+        elif isinstance(node.op, ast.Mult):
+            value = left * right
+        elif isinstance(node.op, ast.Pow):
+            if not isinstance(right, (int, float)) or right > 200:
+                return None
+            value = left ** right
+        elif isinstance(node.op, ast.FloorDiv):
+            value = left // right
+        elif isinstance(node.op, ast.Div):
+            value = left / right
+        elif isinstance(node.op, ast.Mod):
+            value = left % right
+        elif isinstance(node.op, ast.LShift):
+            if not isinstance(right, int) or right < 0 or right > 200:
+                return None
+            value = left << right
+        elif isinstance(node.op, ast.RShift):
+            if not isinstance(right, int) or not (0 <= right <= 200):
+                return None
+            value = left >> right
+        else:
+            return None
+    except (ArithmeticError, ValueError, TypeError, OverflowError):
+        return None
+    if isinstance(value, int) and value.bit_length() > 4096:
+        return None
+    return value
+
+
+def _const_env(code: str) -> dict[str, Any]:
+    """模块里能安全求值的赋值（N_MIN, N_MAX = 3, 12 / total = 1 << 12 这类）。"""
+    try:
+        tree = ast.parse(str(code or ""))
+    except (SyntaxError, ValueError):
+        return {}
+    env: dict[str, Any] = {}
+    for _round in range(4):
+        changed = False
+        for node in ast.walk(tree):
+            targets: list[Any] = []
+            value: Any = None
+            if isinstance(node, ast.Assign):
+                targets, value = list(node.targets), node.value
+            elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                targets, value = [node.target], node.value
+            else:
+                continue
+            for target in targets:
+                pairs: list[tuple[Any, Any]] = []
+                if isinstance(target, ast.Name):
+                    pairs = [(target, value)]
+                elif (isinstance(target, (ast.Tuple, ast.List))
+                      and isinstance(value, (ast.Tuple, ast.List))
+                      and len(target.elts) == len(value.elts)):
+                    pairs = list(zip(target.elts, value.elts))
+                for name, expr in pairs:
+                    if not isinstance(name, ast.Name):
+                        continue
+                    got = _eval_const(expr, env)
+                    if got is not None and env.get(name.id) != got:
+                        env[name.id] = got
+                        changed = True
+        if not changed:
+            break
+    return env
+
+
+def _number_text(value: Any) -> str:
+    if isinstance(value, float):
+        return str(int(value)) if value.is_integer() else str(value)
+    return str(value)
+
+
+def _number_facts(code: str) -> dict[str, Any]:
+    """代码里的常量与算术结构（给数字口径用；只读 AST，不运行代码）。"""
+    text = str(code or "")
+    env = _const_env(text)
+    constants = {_number_text(v) for v in env.values()
+                 if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    evaluated: set[str] = set(constants)
+    literal_powers: set[str] = set()
+    symbolic_power = False
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        tree = None
+    if tree is not None:
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.BinOp, ast.UnaryOp, ast.Constant)):
+                continue
+            got = _eval_const(node, env)
+            if got is not None and not isinstance(got, bool):
+                evaluated.add(_number_text(got))
+            if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Pow, ast.LShift)):
+                left = _eval_const(node.left, env)
+                right = _eval_const(node.right, env)
+                if left is None or right is None:
+                    symbolic_power = True
+                else:
+                    try:
+                        val = left ** right if isinstance(node.op, ast.Pow) else left << right
+                    except (ArithmeticError, OverflowError, TypeError):
+                        symbolic_power = True
+                    else:
+                        if isinstance(val, int):
+                            literal_powers.add(str(val))
+    has_aggregate = bool(re.search(
+        r"\b(?:sum|len)\s*\(|\+=|\.append\s*\(|\bfor\b|\bwhile\b", text))
+    return {"env": env, "consts": constants, "evaluated": evaluated,
+            "literal_powers": literal_powers, "symbolic_power": symbolic_power,
+            "has_aggregate": has_aggregate}
+
+
+def _number_in_code(token: str, code: str, code_pows: set[tuple[str, str]],
+                    facts: Mapping[str, Any] | None = None) -> bool:
+    """这个数字在代码里有没有着落（字面 / 常量表达式 / 1<<12 / 4*28+15）。"""
     if token in code:
         return True
     for base, exp in code_pows:
         try:
             if str(int(base) ** int(exp)) == token:
                 return True
-        except ValueError:
+        except (ValueError, OverflowError):
             continue
-    # 代码里写 2 的 36 次方这种（python 的指数写法）
     for m in re.finditer(r"([0-9]+)\s*\*\*\s*([0-9]+)", code):
         try:
             if str(int(m.group(1)) ** int(m.group(2))) == token:
                 return True
-        except ValueError:
+        except (ValueError, OverflowError):
             continue
+    info = facts if facts is not None else _number_facts(code)
+    return bool(token in info["consts"] or token in info["evaluated"]
+                or token in info["literal_powers"])
+
+
+def _incidental_token(token: str, text: str) -> bool:
+    """这一次出现是不是耗时/行号一类的旁文（不是搜索空间数字）。"""
+    pattern = re.compile(r"(?<![0-9])" + re.escape(token) + r"(?![0-9])")
+    found = False
+    for clause in _clause_split(text):
+        for match in pattern.finditer(clause):
+            found = True
+            window = clause[max(0, match.start() - 20):match.end() + 20]
+            if not _INCIDENTAL_RE.search(window):
+                return False
+    return found
+
+
+def _expr_operands(left: str) -> tuple[str, list[str]] | None:
+    """从一个 `= 结果` 左边那段里取出可算的算术式（数字/运算符，中文单位当噪音）。"""
+    text = (str(left or "").replace("×", "*").replace("÷", "/")
+            .replace("−", "-").replace("＝", "="))
+    raw = re.findall(r"[0-9]+|[+\-*/()^]", text)
+    kept: list[str] = []
+    for idx, token in enumerate(raw):
+        if token.isdigit():
+            kept.append(token)
+            continue
+        prev = kept[-1] if kept else ""
+        nxt = raw[idx + 1] if idx + 1 < len(raw) else ""
+        if (prev.isdigit() or prev == ")") and (nxt.isdigit() or nxt == "("):
+            kept.append("**" if token == "^" else token)
+    expr = "".join(kept)
+    if not any(op in expr for op in "+-*/"):
+        return None
+    try:
+        tree = ast.parse(expr, mode="eval")
+    except (SyntaxError, ValueError):
+        return None
+    value = _eval_const(tree.body, {})
+    if value is None or isinstance(value, bool):
+        return None
+    return _number_text(value), re.findall(r"[0-9]+", expr)
+
+
+def _arith_operands(clause: str, token: str) -> list[str] | None:
+    """这一小句里有 `... = token` 的算术推导时，回它的数字操作数。"""
+    pattern = re.compile(r"=\s*" + re.escape(token) + r"(?![0-9])")
+    for match in pattern.finditer(str(clause or "")):
+        left = re.split(r"[，,。；;\n]", str(clause)[:match.start()])[-1]
+        got = _expr_operands(left)
+        if got is not None and got[0] == token:
+            return got[1]
+    return None
+
+
+def _derived_key(path: str) -> bool:
+    return bool(_DERIVED_KEY_RE.search(str(path or "")))
+
+
+def _token_derivation(token: str, texts: Sequence[str],
+                      space_items: Sequence[tuple[str, str]]) -> dict[str, Any]:
+    """这个数字在报告/读数里被写成什么推导量（幂 / 算术式 / 聚合 / 逐格）。"""
+    kinds: set[str] = set()
+    operands: set[str] = set()
+    for text in texts:
+        for clause in _clause_split(text):
+            if token not in clause:
+                continue
+            if _incidental_token(token, clause):
+                continue
+            for base, exp in _power_pairs(clause):
+                try:
+                    if str(int(base) ** int(exp)) == token:
+                        kinds.add("power")
+                except (ValueError, OverflowError):
+                    continue
+            ops = _arith_operands(clause, token)
+            if ops is not None:
+                kinds.add("arith")
+                operands.update(ops)
+            if any(cue in clause for cue in _DERIVED_CUES):
+                kinds.add("aggregate")
+    for tok, where in space_items:
+        if tok == token and _derived_key(where):
+            kinds.add("aggregate")
+    return {"kinds": kinds, "operands": operands}
+
+
+def _derived_supported(token: str, deriv: Mapping[str, Any],
+                       facts: Mapping[str, Any], build: str) -> bool:
+    """推导量有没有代码侧的支撑；没有就不是"边界数字缺失"，而是真的对不上。"""
+    kinds = deriv.get("kinds") or set()
+    if "power" in kinds:
+        return bool(facts["symbolic_power"] or token in facts["consts"]
+                    or token in facts["literal_powers"])
+    if "arith" in kinds:
+        ops = deriv.get("operands") or set()
+        return bool(ops) and all(_number_in_code(op, build, set(), facts)
+                                 for op in ops)
+    if "aggregate" in kinds:
+        return bool(facts["has_aggregate"])
     return False
+
+
+def _code_symmetry_markers(code: str) -> list[str]:
+    """代码里真的做了剪枝/对称性处理的记号（弱记号要真的用来跳过分支）。"""
+    text = str(code or "")
+    lower = text.lower()
+    hits = [marker for marker in SYMMETRY_MARKERS if marker in lower]
+    for word in _WEAK_SYMMETRY_MARKERS:
+        word_re = re.escape(word)
+        if re.search(r"if\s+[^\n]*\b" + word_re + r"\b[^\n]*:(?:[^\n]*\b(?:continue|break)\b|"
+                     r"\s*\n\s*(?:continue|break)\b)", text, flags=re.IGNORECASE):
+            hits.append(word)
+    return list(dict.fromkeys(hits))
+
+
+def _symmetry_report_words(text: Any) -> list[str]:
+    """报告 ③ 里解释对称性/剪枝的词（中文词表 + 原来的英文记号）。"""
+    raw = str(text or "")
+    lower = raw.lower()
+    hits = [word for word in SYMMETRY_REPORT_WORDS if word in raw]
+    hits += [marker for marker in SYMMETRY_MARKERS + _WEAK_SYMMETRY_MARKERS
+             if marker in lower]
+    return list(dict.fromkeys(hits))
+
+
+def _bound_path(path: Sequence[str]) -> bool:
+    return bool(path) and bool(_BOUND_KEY_RE.search(str(path[-1])))
+
+
+def _boundary_numbers(value: Any, *, depth: int = 3, min_digits: int = 3) -> list[str]:
+    """只在显式边界字段上取数字（`search_space` 的其余数字不是边界）。"""
+    out: list[str] = []
+
+    def walk(node: Any, level: int, path: list[str]) -> None:
+        if level > depth:
+            return
+        if isinstance(node, Mapping):
+            for key, item in node.items():
+                walk(item, level + 1, path + [str(key)])
+            return
+        if isinstance(node, (list, tuple)):
+            for item in node[:40]:
+                walk(item, level + 1, path)
+            return
+        if isinstance(node, bool) or node is None or not _bound_path(path):
+            return
+        if isinstance(node, (int, float)):
+            token = _number_text(node)
+            if len(token) >= min_digits and token not in out:
+                out.append(token)
+            return
+        for token in _numbers(node, min_digits=min_digits):
+            if token not in out:
+                out.append(token)
+
+    walk(value, 0, [])
+    return out
+
+
+def _add_local_dependency(root: Any, path: Any, seen: set[str],
+                          texts: list[tuple[str, str]],
+                          queue: list[tuple[str, str]]) -> None:
+    try:
+        resolved = Path(path).resolve()
+        resolved.relative_to(Path(root))
+    except (OSError, ValueError):
+        return
+    key = str(resolved)
+    if key in seen:
+        return
+    seen.add(key)
+    try:
+        content = resolved.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    rel = resolved.relative_to(Path(root)).as_posix()
+    texts.append((rel, content))
+    queue.append((rel, content))
+
+
+def _resolve_local_module(root: Path, from_rel: str, module: str) -> Path | None:
+    leaf = module.replace(".", "/")
+    base = (root / str(from_rel or "").replace("\\", "/")).parent
+    current = base
+    while True:
+        for cand in (current / (leaf + ".py"), current / leaf / "__init__.py"):
+            if cand.is_file():
+                return cand
+        if current == root or current.parent == current:
+            break
+        current = current.parent
+    code_dir = root / "code"
+    if code_dir.is_dir():
+        try:
+            for cand in sorted(code_dir.rglob(leaf + ".py")):
+                if cand.is_file():
+                    return cand
+        except OSError:
+            return None
+    return None
+
+
+def _resolve_py_ref(root: Path, from_rel: str, ref: str) -> Path | None:
+    raw = str(ref or "").replace("\\", "/").strip()
+    if not raw:
+        return None
+    base = (root / str(from_rel or "").replace("\\", "/")).parent
+    candidates = [root / raw, base / raw, base / Path(raw).name,
+                  root / "code" / "exp" / Path(raw).name]
+    if Path(raw).is_absolute():
+        candidates.insert(0, Path(raw))
+    for cand in candidates:
+        try:
+            if cand.is_file():
+                return cand
+        except OSError:
+            continue
+    return None
+
+
+def _inside_try(node: Any, parents: Mapping[int, Any]) -> bool:
+    """这个节点是不是在 try 里（可选依赖 import 失败不算材料缺失）。"""
+    current = parents.get(id(node))
+    while current is not None:
+        if isinstance(current, ast.Try):
+            return True
+        current = parents.get(id(current))
+    return False
+
+
+def _dependency_scan(root: Any, script: str,
+                     code: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """读程序本身，并跟到工作区内的本地依赖；返回（文件正文, 缺的本地模块）。"""
+    main = str(script or "")
+    body = str(code or "")
+    if root is None or not main.strip():
+        return [(main, body)], []
+    try:
+        ws_root = Path(str(root)).expanduser().resolve()
+        main_path = (ws_root / main.replace("\\", "/")).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return [(main, body)], []
+    texts: list[tuple[str, str]] = [(main, body)]
+    queue: list[tuple[str, str]] = [(main, body)]
+    seen = {str(main_path)}
+    missing: list[str] = []
+    while queue and len(texts) < 24:
+        rel, text = queue.pop(0)
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
+            continue
+        parents: dict[int, Any] = {}
+        for parent in ast.walk(tree):
+            for child in ast.iter_child_nodes(parent):
+                parents[id(child)] = parent
+        for node in ast.walk(tree):
+            names: list[str] = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                names = [node.module]
+            if not names or _inside_try(node, parents):
+                continue
+            for name in names:
+                top = str(name or "").split(".")[0]
+                if not top or top == "__future__" or top in sys.stdlib_module_names:
+                    continue
+                found = _resolve_local_module(ws_root, rel, top)
+                if found is None:
+                    try:
+                        installed = importlib.util.find_spec(top) is not None
+                    except (ImportError, ValueError, ModuleNotFoundError):
+                        installed = False
+                    if not installed and top not in missing:
+                        missing.append(top)
+                    continue
+                _add_local_dependency(ws_root, found, seen, texts, queue)
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Constant) and isinstance(node.value, str)):
+                continue
+            ref = str(node.value).strip()
+            if not ref.endswith(".py") or len(ref) > 200:
+                continue
+            found = _resolve_py_ref(ws_root, rel, ref)
+            if found is not None:
+                _add_local_dependency(ws_root, found, seen, texts, queue)
+    return texts, missing
 
 
 def _finding(level: str, check: str, detail: str, step: int) -> dict[str, Any]:
@@ -1843,8 +2376,10 @@ def review(*, workspace_root: str | Path | None, statement: Mapping[str, Any],
         "signed_by": SIGNER_ROLE,
         "proof_authors": [AUTHOR_ROLE],
         "program": "",
+        "program_files": [],
         "report_path": "",
         "report_sha256": "",
+        "report_recorded_sha256": "",
         "report_bytes": 0,
         "search_space": {},
         "problems": [],
@@ -1890,11 +2425,21 @@ def review(*, workspace_root: str | Path | None, statement: Mapping[str, Any],
     if row is not None:
         facts = report_facts(row)
         out["report_path"] = str(facts.get("path") or "")
-        out["report_sha256"] = str(facts.get("sha256") or "")
-        try:
-            out["report_bytes"] = int(facts.get("bytes") or 0)
-        except (TypeError, ValueError):
-            out["report_bytes"] = 0
+        out["report_recorded_sha256"] = str(facts.get("sha256") or "")
+        # 会审读的是盘上那一份；`report_sha256` 记的是真的读到的字节 sha
+        # （V 落台账的 `object_sha256` 取这一格，必须与盘上一致）。
+        disk_report = read_report(root, out["report_path"]) if out["report_path"] else None
+        if disk_report is not None and disk_report.get("sha256"):
+            out["report_sha256"] = str(disk_report.get("sha256") or "")
+            try:
+                out["report_bytes"] = int(disk_report.get("bytes") or 0)
+            except (TypeError, ValueError):
+                out["report_bytes"] = 0
+        else:
+            try:
+                out["report_bytes"] = int(facts.get("bytes") or 0)
+            except (TypeError, ValueError):
+                out["report_bytes"] = 0
         space = row.get("search_bound") or _as_mapping(
             _as_mapping(row.get("observations")).get("bound")).get("search_bound")
         if space:
@@ -1902,6 +2447,8 @@ def review(*, workspace_root: str | Path | None, statement: Mapping[str, Any],
 
     # ---- 检查 1：程序地址
     code = ""
+    program_texts: list[tuple[str, str]] = []
+    missing_mods: list[str] = []
     step = 1
     if not script:
         out["missing"].append("程序（experiments.code_path 的相对路径）")
@@ -1924,15 +2471,34 @@ def review(*, workspace_root: str | Path | None, statement: Mapping[str, Any],
                                      f"证明栏指的 {script!r} 不在盘上：材料指着一份不存在的东西", step))
         else:
             try:
-                code = target.read_text(encoding="utf-8", errors="replace")
+                code_text = target.read_text(encoding="utf-8", errors="replace")
             except OSError as exc:
                 checks.append({"name": CHECK_PROGRAM, "ok": False,
                                "detail": f"程序读不出来：{type(exc).__name__}: {exc}"})
                 findings.append(_finding("error", CHECK_PROGRAM,
                                          f"程序 {script!r} 读不出来（{type(exc).__name__}: {exc}）", step))
             else:
-                checks.append({"name": CHECK_PROGRAM, "ok": True,
-                               "detail": f"程序 {script}（{len(code)} 字符）在盘上、可读"})
+                # 程序是一份证据，不是一行包装脚本：跟到工作区内的本地依赖
+                # （`from reglib import ...` / `exec(compile(... exp-000036.py))`）。
+                # 跟不到 ⇒ 材料缺失（不是"剪枝/对称性没解释"）；这一步仍给
+                # `有毛病` 的判词（check 1 失败），让"真程序不在盘"留在台账里。
+                program_texts, missing_mods = _dependency_scan(root, script, code_text)
+                code = "\n".join(text for _rel, text in program_texts)
+                out["program_files"] = [rel for rel, _text in program_texts]
+                if missing_mods:
+                    checks.append({
+                        "name": CHECK_PROGRAM, "ok": False,
+                        "detail": f"程序 {script} 引用的本地模块 {missing_mods} 在目录树里找不到"})
+                    findings.append(_finding(
+                        "error", CHECK_PROGRAM,
+                        f"程序 {script!r} 引用的本地模块 {missing_mods} 在目录树里找不到 —— "
+                        "真程序没有落盘，V 无从核它做了什么（材料缺失，不是剪枝/对称性对不上）",
+                        step))
+                else:
+                    checks.append({
+                        "name": CHECK_PROGRAM, "ok": True,
+                        "detail": f"程序 {script}（{len(code)} 字符，含本地依赖 "
+                                  f"{max(0, len(program_texts) - 1)} 份）在盘上、可读"})
 
     # ---- 检查 2：报告落盘
     step = 2
@@ -1978,34 +2544,60 @@ def review(*, workspace_root: str | Path | None, statement: Mapping[str, Any],
     # ---- 检查 3：搜索空间与代码一致
     step = 3
     if code and report_text:
-        space_nums = _flat_numbers(out["search_space"])
-        enum_numbers = _numbers(parsed.get("enumeration") or "")
-        # 只拿"计算段"（`REPRO_RESULT` 之前）去核：报数那一行里出现的数字不算数
-        build = _computation_part(code)
+        report_enum = section_text(report_text, BLOCK_EXHAUSTION)
+        enum_text = (parsed.get("enumeration") or "") + "\n" + report_enum
+        space_items = _flat_numbers_with_keys(out["search_space"])
+        required = list(dict.fromkeys(
+            [token for token, _where in space_items]
+            + _numbers(parsed.get("enumeration") or "")
+            + _numbers(report_enum)))
+        # 只拿"计算段"（真正的 `REPRO_RESULT` 报数行之前）去核：报数那一行里
+        # 出现的数字不算数；docstring 里出现这几个字不算截断点。
+        parts = [_computation_part(text) for _rel, text in program_texts] or [
+            _computation_part(code)]
+        build = "\n".join(parts)
+        facts = _number_facts(build)
         code_pows = _pow_in(build)
+        space_blob = json.dumps(out["search_space"], ensure_ascii=False, default=str)
+        contexts = [parsed.get("enumeration") or "", report_enum, space_blob]
+        context_text = "\n".join(contexts)
         bad: list[str] = []
-        for token in dict.fromkeys(space_nums + enum_numbers):
-            if not _number_in_code(token, build, code_pows):
-                bad.append(token)
+        for token in required:
+            if _incidental_token(token, context_text):
+                continue
+            if _number_in_code(token, build, code_pows, facts):
+                continue
+            deriv = _token_derivation(token, contexts, space_items)
+            if _derived_supported(token, deriv, facts, build):
+                continue
+            bad.append(token)
         if bad:
             checks.append({"name": CHECK_SPACE, "ok": False,
                            "detail": f"这些数在代码里没有着落：{bad[:8]}"})
             findings.append(_finding(
                 "error", CHECK_SPACE,
-                f"报告/读数里的数字 {bad[:8]} 在程序 {script} 里找不到对应的循环或参数 ——"
-                "搜索空间是报出来的，不是这段代码算出来的", step))
+                f"报告/读数里的数字 {bad[:8]} 在程序 {script} 里找不到对应的循环、参数或可复算的"
+                "推导式 —— 搜索空间是报出来的，不是这段代码算出来的", step))
         else:
             checks.append({"name": CHECK_SPACE, "ok": True,
-                           "detail": "报告里的搜索空间数字都能在代码里找到着落"})
+                           "detail": "报告里的搜索空间数字都能在代码里找到着落（推导量按可复算口径核）"})
 
     # ---- 检查 4：对称性/剪枝的理由
     step = 4
-    if code and report_text:
+    if code and report_text and missing_mods:
+        checks.append({"name": CHECK_SYMMETRY, "ok": None,
+                       "detail": (f"程序依赖 {missing_mods} 不在盘 ⇒ 第 4 项没查成"
+                                  "（不拿包装脚本去判真程序有没有做剪枝）")})
+    elif code and report_text:
         # 只读 ③ 的正文（整份报告里带着落点路径，路径里的 "exhaustion.md" 会把判据骗过去）
         enum_text = (parsed.get("enumeration") or "") + "\n" + section_text(
             report_text, BLOCK_EXHAUSTION)
-        code_markers = [m for m in SYMMETRY_MARKERS if m in code.lower()]
-        report_markers = [m for m in SYMMETRY_MARKERS if m in enum_text.lower()]
+        code_markers = _code_symmetry_markers(code)
+        report_markers = _symmetry_report_words(enum_text)
+        # 反方向只按原英文记号判：中文里"没有用剪枝"这种说明会被字面词骗成"声称用了剪枝"。
+        english_claims = [marker for marker in
+                          SYMMETRY_MARKERS + _WEAK_SYMMETRY_MARKERS
+                          if marker in enum_text.lower()]
         if code_markers and not report_markers:
             checks.append({"name": CHECK_SYMMETRY, "ok": False,
                            "detail": f"代码做了剪枝/对称性处理（{code_markers}），报告没有解释它"})
@@ -2013,22 +2605,23 @@ def review(*, workspace_root: str | Path | None, statement: Mapping[str, Any],
                 "error", CHECK_SYMMETRY,
                 f"代码里有 {code_markers} 这类剪枝/对称性构造，而 ③ 里一个字都没解释它们为什么"
                 "不丢解 —— 剪枝不可靠就等于没有穷尽（漏掉的那部分恰好没被检查）", step))
-        elif report_markers and not code_markers:
+        elif english_claims and not code_markers:
             checks.append({"name": CHECK_SYMMETRY, "ok": False,
-                           "detail": f"报告说用了剪枝/对称性（{report_markers}），代码里没有这类构造"})
+                           "detail": f"报告说用了剪枝/对称性（{english_claims}），代码里没有这类构造"})
             findings.append(_finding(
                 "error", CHECK_SYMMETRY,
-                f"③ 声称用了 {report_markers} 这类剪枝/对称性，而程序里没有对应构造 ——"
+                f"③ 声称用了 {english_claims} 这类剪枝/对称性，而程序里没有对应构造 ——"
                 "报告与代码说的不是同一件事", step))
         else:
             checks.append({"name": CHECK_SYMMETRY, "ok": True,
-                           "detail": (f"代码与报告都提到剪枝/对称性（{code_markers}）"
-                                      if code_markers else "代码与报告都没有声称做过剪枝/对称性")})
+                           "detail": (f"代码与报告都提到剪枝/对称性（代码 {code_markers} / "
+                                      f"报告 {report_markers}）"
+                                      if code_markers else "代码没有剪枝/对称性构造（BFS 访问集不算剪枝）")})
 
     # ---- 检查 5：边界覆盖
     step = 5
     if code and report_text:
-        boundary_nums = _flat_numbers(out["search_space"])
+        boundary_nums = _boundary_numbers(out["search_space"])
         enum_text = (parsed.get("enumeration") or "") + "\n" + section_text(
             report_text, BLOCK_EXHAUSTION)
         absent = [t for t in boundary_nums if t not in enum_text and t not in code]

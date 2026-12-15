@@ -85,14 +85,21 @@ print("REPRO_RESULT: " + json.dumps({
 }))
 '''
 
-#: 同一个穷举，但程序里做了剪枝（`visited`）而 ③ 一个字没解释 ⇒ 真 V 判「有毛病」第 4 步。
+#: 同一个穷举，但程序里真的做了剪枝（`visited` 用来 `continue` 跳过已算过的分支）
+#: 而 ③ 一个字没解释 ⇒ 真 V 判「有毛病」第 4 步。
 #: 这就是 `projects/paper-rewrite-78/exp:000058` 的形态（那一签的 `defect_step=4`）。
+#: 2026-12-15：改前的夹具只有 `visited = set()`（赋值了但没用），那不是剪枝，
+#: 是 BFS 访问集同型的摆设；改成真正用来跳过分支的 `if ... in visited: continue`。
 DEFECTIVE_PROBE = '''
 import json
 N = 9
 SPACE = 2 ** 36
 TOTAL = 68719476736
 visited = set()
+for x in range(10):
+    if x in visited:
+        continue
+    visited.add(x)
 print("REPRO_RESULT: " + json.dumps({
     "result": "supports", "evidence_kind": "cross_check",
     "observations": {
