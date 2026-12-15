@@ -44,8 +44,10 @@ body {
   color: var(--dsw-alias-label-primary);
 }
 
+/* 2026-12-15（界面盘点）：960px 在 1280 视口上只用了四分之三，宽表（产物 / 一趟）
+   被压成一列几个字。正文列放到 1120px，仍留出两侧留白；宽表另由 .table-scroll 兜底。 */
 .wrap {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: var(--sp-5) 20px 96px;
 }
@@ -272,6 +274,55 @@ table.grid th {
   white-space: nowrap;
 }
 
+/* 通用宽表容器（2026-12-15）：产物页的交接 / 验收行 / 文献库 / 任务台账与一趟详情的时间线
+   都在 960px 里被压成一列一个字。与 .artifacts-scroll / .evidence-scroll 同一口径：
+   容器横向滚，表头不折行，表格按内容铺开（width: max-content）而不是硬塞进 100%。 */
+.table-scroll {
+  overflow-x: auto;
+  margin: var(--sp-2) 0;
+}
+
+.table-scroll table.grid {
+  min-width: 100%;
+}
+
+.table-scroll table.grid th {
+  white-space: nowrap;
+}
+
+.table-scroll table.grid th,
+.table-scroll table.grid td {
+  vertical-align: top;
+}
+
+/* 各表的下限宽度：列数不同，下限也不同（不许把 16 列的时间线压进同一档）。 */
+.table-scroll.table-scroll--run table.grid {
+  min-width: 1500px;
+}
+
+.table-scroll.table-scroll--artifacts table.grid {
+  min-width: 1120px;
+}
+
+.table-scroll.table-scroll--tasks table.grid {
+  min-width: 1280px;
+}
+
+/* 正文列：单行省略号 + 悬停全文（CellText 的落点）；其余列按内容不折行。 */
+.table-scroll table.grid td.col-text {
+  min-width: 220px;
+  max-width: 460px;
+}
+
+/* 允许换行的长正文格（交接的摘要 / 正文、验收行的备注、任务的说明）。 */
+.table-scroll table.grid th.col-wrap,
+.table-scroll table.grid td.col-wrap {
+  min-width: 260px;
+  max-width: 460px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .empty {
   color: var(--dsw-alias-label-tertiary);
   font-size: var(--fs-2);
@@ -344,6 +395,13 @@ select.input {
   color: var(--dsw-alias-label-primary);
   font-family: inherit;
   font-size: var(--fs-3);
+  min-width: 220px;
+}
+
+/* 首页「说一句」那个框：行里只有它一个输入框，应该吃掉剩余宽度 ——
+   改前它固定 220px，占位符被截成「接着说（会把这句话交给主控，让它」，右侧大片空白。 */
+.row > .input {
+  flex: 1 1 320px;
   min-width: 220px;
 }
 

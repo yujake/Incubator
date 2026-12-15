@@ -365,69 +365,71 @@ function libraryBody(view: LibraryView | null, problem: string): ComponentChildr
   }
   return (
     <>
-      <PagedTable
-        rows={data.works}
-        empty="没有入库文献。"
-        rowKey={(w) => w.lit_id}
-        detail={(w) => (
-          <div class="detail-lines" data-detail-for={w.lit_id}>
-            <div class="detail-line" data-detail-line="去重键（排障用）">
-              <span class="detail-label">去重键（排障用）</span>
-              <span class="mono detail-value">
-                {w.dedup_key === "" ? "—（这一行没有去重键）" : w.dedup_key}
-              </span>
-              {w.dedup_key === "" ? null : <CopyButton text={w.dedup_key} label="去重键" />}
+      <div class="table-scroll table-scroll--artifacts">
+        <PagedTable
+          rows={data.works}
+          empty="没有入库文献。"
+          rowKey={(w) => w.lit_id}
+          detail={(w) => (
+            <div class="detail-lines" data-detail-for={w.lit_id}>
+              <div class="detail-line" data-detail-line="去重键（排障用）">
+                <span class="detail-label">去重键（排障用）</span>
+                <span class="mono detail-value">
+                  {w.dedup_key === "" ? "—（这一行没有去重键）" : w.dedup_key}
+                </span>
+                {w.dedup_key === "" ? null : <CopyButton text={w.dedup_key} label="去重键" />}
+              </div>
             </div>
-          </div>
-        )}
-        columns={[
-          { key: "lit_id", title: "编号" },
-          { key: "title", title: "题名", render: (w) => clip(w.title) },
-          {
-            key: "authors",
-            title: "作者",
-            render: (w) => (w.authors.length === 0 ? "unknown" : w.authors.join("、")),
-          },
-          {
-            key: "doi",
-            title: "DOI",
-            render: (w) => {
-              // 去重键是机器键：默认不上屏（它在点开这一行的明细里），DOI 没有就直说。
-              const doi = w.doi !== "" ? w.doi : "—（没有 DOI）";
-              return w.pages === "" ? doi : `${doi} · pp. ${w.pages}`;
+          )}
+          columns={[
+            { key: "lit_id", title: "编号" },
+            { key: "title", title: "题名", render: (w) => clip(w.title) },
+            {
+              key: "authors",
+              title: "作者",
+              render: (w) => (w.authors.length === 0 ? "unknown" : w.authors.join("、")),
             },
-          },
-          { key: "matched", title: "命中校验", render: (w) => cell(w.matched) },
-          {
-            key: "claimed_by",
-            title: "认领者",
-            render: (w) => (w.claimed_by === "" ? "未认领" : w.claimed_by),
-          },
-          {
-            key: "mine_attempts",
-            title: "挖掘尝试",
-            // 两处都走取值器：`String(w.mine_attempts)` 与模板里的
-            // `${w.mine_attempts}` 都是同一件事 —— 这一格没有时印字面量 `undefined`。
-            render: (w) =>
-              w.last_mine_error === ""
-                ? cell(w.mine_attempts)
-                : `${cell(w.mine_attempts)} · 上次：${clip(w.last_mine_error)}`,
-          },
-          {
-            key: "download_state",
-            title: "下载落地",
-            render: (w) => (
-              <span>
-                {downloadBadge(w)}
-                {w.download_reason === "" ? null : (
-                  <div class="readings">{w.download_reason}</div>
-                )}
-              </span>
-            ),
-          },
-          { key: "uses", title: "被谁用过", render: (w) => useText(w, data.uses_tri) },
-        ]}
-      />
+            {
+              key: "doi",
+              title: "DOI",
+              render: (w) => {
+                // 去重键是机器键：默认不上屏（它在点开这一行的明细里），DOI 没有就直说。
+                const doi = w.doi !== "" ? w.doi : "—（没有 DOI）";
+                return w.pages === "" ? doi : `${doi} · pp. ${w.pages}`;
+              },
+            },
+            { key: "matched", title: "命中校验", render: (w) => cell(w.matched) },
+            {
+              key: "claimed_by",
+              title: "认领者",
+              render: (w) => (w.claimed_by === "" ? "未认领" : w.claimed_by),
+            },
+            {
+              key: "mine_attempts",
+              title: "挖掘尝试",
+              // 两处都走取值器：`String(w.mine_attempts)` 与模板里的
+              // `${w.mine_attempts}` 都是同一件事 —— 这一格没有时印字面量 `undefined`。
+              render: (w) =>
+                w.last_mine_error === ""
+                  ? cell(w.mine_attempts)
+                  : `${cell(w.mine_attempts)} · 上次：${clip(w.last_mine_error)}`,
+            },
+            {
+              key: "download_state",
+              title: "下载落地",
+              render: (w) => (
+                <span>
+                  {downloadBadge(w)}
+                  {w.download_reason === "" ? null : (
+                    <div class="readings">{w.download_reason}</div>
+                  )}
+                </span>
+              ),
+            },
+            { key: "uses", title: "被谁用过", render: (w) => useText(w, data.uses_tri) },
+          ]}
+        />
+      </div>
       {data.uses_tri === "computed" ? null : (
         <div class="readings">「被谁用过」那一栏没查成：{data.uses_reason}</div>
       )}
@@ -724,30 +726,42 @@ export function Artifacts() {
         ) : art.handoffs_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={art.handoffs}
-            empty="交接台账 0 条（读到了，里面是空的）。"
-            columns={[
-              { key: "id", title: "编号" },
-              // 这两列印读侧算好的 `sender_label` / `to_label`
-              // （`M（t-000001）` / `A（t-000002）`；旧行是 `（旧账无号）`），
-              // 不直接印 `sender` / `to` 那种只有角色名的裸值 ——
-              // 角色名与编号各占一格，页面只负责显示，不自己拼编号。
-              { key: "sender", title: "发", render: (r) => plain(r.sender_label) },
-              { key: "to", title: "收", render: (r) => plain(r.to_label) },
-              { key: "summary", title: "摘要", render: (r) => plain(r.summary) },
-              { key: "refs", title: "引用" },
-              { key: "sid", title: "会话", render: (r) => cell(r.sid) },
-              { key: "task_id", title: "任务", render: (r) => cell(r.task_id) },
-              { key: "format", title: "格式" },
-              {
-                key: "bytes",
-                title: "字节",
-                render: (r) => cell(r.bytes),
-              },
-              { key: "body", title: "正文（截断）", render: (r) => plain(clip(r.body)) },
-            ]}
-          />
+          <div class="table-scroll table-scroll--artifacts">
+            <PagedTable
+              rows={art.handoffs}
+              empty="交接台账 0 条（读到了，里面是空的）。"
+              columns={[
+                { key: "id", title: "编号" },
+                // 这两列印读侧算好的 `sender_label` / `to_label`
+                // （`M（t-000001）` / `A（t-000002）`；旧行是 `（旧账无号）`），
+                // 不直接印 `sender` / `to` 那种只有角色名的裸值 ——
+                // 角色名与编号各占一格，页面只负责显示，不自己拼编号。
+                { key: "sender", title: "发", render: (r) => plain(r.sender_label) },
+                { key: "to", title: "收", render: (r) => plain(r.to_label) },
+                {
+                  key: "summary",
+                  title: "摘要",
+                  className: "col-wrap",
+                  render: (r) => plain(r.summary),
+                },
+                { key: "refs", title: "引用" },
+                { key: "sid", title: "会话", render: (r) => cell(r.sid) },
+                { key: "task_id", title: "任务", render: (r) => cell(r.task_id) },
+                { key: "format", title: "格式" },
+                {
+                  key: "bytes",
+                  title: "字节",
+                  render: (r) => cell(r.bytes),
+                },
+                {
+                  key: "body",
+                  title: "正文（截断）",
+                  className: "col-wrap",
+                  render: (r) => plain(clip(r.body)),
+                },
+              ]}
+            />
+          </div>
         )}
       </Card>
 
@@ -783,26 +797,28 @@ export function Artifacts() {
               （deprecated，同值；数的是 <span class="mono">manuscripts/handoffs.jsonl</span>
               的行数，不是论文手稿份数）。
             </div>
-            <PagedTable
-              rows={art.checks}
-              empty="验收表还没写（合法初态：这一趟还没声明机器可判行）。"
-              columns={[
-                { key: "id", title: "编号" },
-                { key: "name", title: "名字" },
-                { key: "kind", title: "判据类型", render: (r) => kindText(r) },
-                {
-                  key: "min",
-                  title: "下限",
-                  render: (r) => bound(r, "min"),
-                },
-                {
-                  key: "max",
-                  title: "上限",
-                  render: (r) => bound(r, "max"),
-                },
-                { key: "note", title: "备注" },
-              ]}
-            />
+            <div class="table-scroll table-scroll--artifacts">
+              <PagedTable
+                rows={art.checks}
+                empty="验收表还没写（合法初态：这一趟还没声明机器可判行）。"
+                columns={[
+                  { key: "id", title: "编号" },
+                  { key: "name", title: "名字" },
+                  { key: "kind", title: "判据类型", render: (r) => kindText(r) },
+                  {
+                    key: "min",
+                    title: "下限",
+                    render: (r) => bound(r, "min"),
+                  },
+                  {
+                    key: "max",
+                    title: "上限",
+                    render: (r) => bound(r, "max"),
+                  },
+                  { key: "note", title: "备注", className: "col-wrap" },
+                ]}
+              />
+            </div>
           </>
         )}
       </Card>
@@ -964,44 +980,51 @@ export function Artifacts() {
         ) : art.tasks_tri === "not_applicable" ? (
           <span class="empty">还没有这张表（这一栏一次都没落过盘） —— 不是"读到了、里面是 0 行"。</span>
         ) : (
-          <PagedTable
-            rows={art.tasks}
-            empty="tasks 台账为空。"
-            columns={[
-              { key: "task_id", title: "任务号" },
-              { key: "role", title: "角色" },
-              // 实例身份（`identity.py` 的规范实例标签，落点是 `tasks.instance`）：
-              // 两个 F 一起干活时只有这一列分得开谁是谁；空串 = 这一行没有实例身份
-              // （直调 / 老行），页面写「—」，不拿角色名冒充实例。
-              {
-                key: "instance",
-                title: "实例",
-                render: (r) => (
-                  <span class="mono">
-                    {r.instance === "" ? "—（没有实例身份）" : r.instance}
-                  </span>
-                ),
-              },
-              { key: "action", title: "动作" },
-              { key: "called_by", title: "谁调的" },
-              // `seen_step`：这一行第一次被看到时主控在第几步（台账里没有"步"这一列，
-              // 只有这一格读数；读不到 ⇒ —，不是 0）。
-              { key: "seen_step", title: "看到它的步", render: (r) => blank(r.seen_step) },
-              // 状态列读后端现算的 `status_reading`（D12 ②）：板项行
-              // （`kind` 非空）的 `status` 在台账里恒为 `pending`（那是"这一行是板项"
-              // 的类型标记），真正的收口在 `item_state`/`item_close`。直接印 `status`
-              // 会把 71 条 `item_state=done` 的 notice 全显示成 pending。
-              // 投影与 `.md` 状态报告是同一个函数（`statusreport.tasks_row_reading`）。
-              { key: "status", title: "状态", render: (r) => cell(r.status_reading) },
-              { key: "outcome", title: "结局", render: (r) => cell(r.outcome) },
-              {
-                key: "usd",
-                title: "花销",
-                render: (r) => formatUsd(r.usd),
-              },
-              { key: "detail", title: "说明", render: (r) => clip(r.detail) },
-            ]}
-          />
+          <div class="table-scroll table-scroll--tasks">
+            <PagedTable
+              rows={art.tasks}
+              empty="tasks 台账为空。"
+              columns={[
+                { key: "task_id", title: "任务号" },
+                { key: "role", title: "角色" },
+                // 实例身份（`identity.py` 的规范实例标签，落点是 `tasks.instance`）：
+                // 两个 F 一起干活时只有这一列分得开谁是谁；空串 = 这一行没有实例身份
+                // （直调 / 老行），页面写「—」，不拿角色名冒充实例。
+                {
+                  key: "instance",
+                  title: "实例",
+                  render: (r) => (
+                    <span class="mono">
+                      {r.instance === "" ? "—（没有实例身份）" : r.instance}
+                    </span>
+                  ),
+                },
+                { key: "action", title: "动作" },
+                { key: "called_by", title: "谁调的" },
+                // `seen_step`：这一行第一次被看到时主控在第几步（台账里没有"步"这一列，
+                // 只有这一格读数；读不到 ⇒ —，不是 0）。
+                { key: "seen_step", title: "看到它的步", render: (r) => blank(r.seen_step) },
+                // 状态列读后端现算的 `status_reading`（D12 ②）：板项行
+                // （`kind` 非空）的 `status` 在台账里恒为 `pending`（那是"这一行是板项"
+                // 的类型标记），真正的收口在 `item_state`/`item_close`。直接印 `status`
+                // 会把 71 条 `item_state=done` 的 notice 全显示成 pending。
+                // 投影与 `.md` 状态报告是同一个函数（`statusreport.tasks_row_reading`）。
+                { key: "status", title: "状态", render: (r) => cell(r.status_reading) },
+                { key: "outcome", title: "结局", render: (r) => cell(r.outcome) },
+                {
+                  key: "usd",
+                  title: "花销",
+                  render: (r) => formatUsd(r.usd),
+                },
+                {
+                  key: "detail",
+                  title: "说明",
+                  className: "col-wrap",
+                  render: (r) => clip(r.detail),
+                },
+              ]}
+            />
+          </div>
         )}
         {isUnreadable(art.tasks_tri) ? null : (
           <div class="readings">

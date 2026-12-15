@@ -37,6 +37,7 @@
 import { api, whyOf } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
+import { CellText } from "../components/CellText";
 import { StopButtons } from "../components/Stop";
 import { Money, formatCount, formatStamp, formatText, formatUsd } from "../components/Money";
 import { Table } from "../components/Table";
@@ -229,7 +230,7 @@ function EventTimeline(props: { sid: string }) {
         <TriState tri="unreadable" label="续取" reason={problem} />
       )}
       {more ? (
-        <button type="button" disabled={busy} onClick={loadMore}>
+        <button class="btn" type="button" disabled={busy} onClick={loadMore}>
           {busy ? "正在续取……" : `继续加载（从第 ${cursor ?? 0} 条起）`}
         </button>
       ) : (
@@ -480,43 +481,51 @@ export function Run(props: RunProps) {
             这一段会话里一趟都没有（读到了，里面是 0 趟 —— 不是「没查成」）。
           </span>
         ) : (
-          <Table
-            rows={runs}
-            empty="这一段会话里一趟都没有。"
-            columns={[
-              { key: "start_index", title: "起始下标" },
-              { key: "role", title: "角色" },
-              // 162 ④：绝对编号（`agent_run_start.task_id`）。`task_id_source` 是 `missing`
-              // 时这一格就是空串 ⇒ 表里由 `cell()` 渲染成 `unknown`（不是"没有编号所以是 0"）。
-              { key: "task_id", title: "编号" },
-              { key: "task", title: "任务" },
-              { key: "steps", title: "步数" },
-              { key: "llm_calls", title: "模型调用" },
-              {
-                key: "usd",
-                title: "花销（事件求和）",
-                render: (r) => <Money usd={r.usd} unknownCalls={r.unknown_usd} />,
-              },
-              {
-                // 162 ②：收工行自己报的账（`agent_run_end.spend`）。`null` ⇒ `unknown`
-                // —— 那不是"花得少"，是"这一趟没有收工行"（三态，不折成 $0.000000）。
-                key: "spend_usd",
-                title: "花销（收工行自报）",
-                render: (r) => <span class="mono">{formatUsd(r.spend_usd)}</span>,
-              },
-              // 162 ②：自报账里"算不出价钱"的那几次。单独一列，因为它是 `number | null` ——
-              // 硬塞进 Money 的 `unknownCalls` 会把 `null` 折成 0（"没报"读成"零次"）。
-              { key: "spend_unknown_usd_calls", title: "算不出价钱（自报）" },
-              { key: "last_shape", title: "最后一步形态", render: (r) => formatText(r.last_shape) },
-              { key: "stop_reason", title: "停止理由", render: (r) => formatText(r.stop_reason) },
-              { key: "waiting_on", title: "在等哪个问题" },
-              // 162 ③：一格是"占了几行下标"（跨度，含别人的），一格是"归到这一趟的"。
-              { key: "events_span", title: "趟内事件（跨度）" },
-              { key: "events_owned", title: "趟内事件（自己的）" },
-              { key: "start_ts", title: "起" },
-              { key: "end_ts", title: "止", render: (r) => formatText(r.end_ts) },
-            ]}
-          />
+          <div class="table-scroll table-scroll--run">
+            <Table
+              rows={runs}
+              empty="这一段会话里一趟都没有。"
+              columns={[
+                { key: "start_index", title: "起始下标" },
+                { key: "role", title: "角色" },
+                // 162 ④：绝对编号（`agent_run_start.task_id`）。`task_id_source` 是 `missing`
+                // 时这一格就是空串 ⇒ 表里由 `cell()` 渲染成 `unknown`（不是"没有编号所以是 0"）。
+                { key: "task_id", title: "编号" },
+                {
+                  // 任务正文很长：单行省略 + 悬停全文，否则一行会被撑到几千像素宽。
+                  key: "task",
+                  title: "任务",
+                  className: "col-text",
+                  render: (r) => <CellText value={r.task} />,
+                },
+                { key: "steps", title: "步数" },
+                { key: "llm_calls", title: "模型调用" },
+                {
+                  key: "usd",
+                  title: "花销（事件求和）",
+                  render: (r) => <Money usd={r.usd} unknownCalls={r.unknown_usd} />,
+                },
+                {
+                  // 162 ②：收工行自己报的账（`agent_run_end.spend`）。`null` ⇒ `unknown`
+                  // —— 那不是"花得少"，是"这一趟没有收工行"（三态，不折成 $0.000000）。
+                  key: "spend_usd",
+                  title: "花销（收工行自报）",
+                  render: (r) => <span class="mono">{formatUsd(r.spend_usd)}</span>,
+                },
+                // 162 ②：自报账里"算不出价钱"的那几次。单独一列，因为它是 `number | null` ——
+                // 硬塞进 Money 的 `unknownCalls` 会把 `null` 折成 0（"没报"读成"零次"）。
+                { key: "spend_unknown_usd_calls", title: "算不出价钱（自报）" },
+                { key: "last_shape", title: "最后一步形态", render: (r) => formatText(r.last_shape) },
+                { key: "stop_reason", title: "停止理由", render: (r) => formatText(r.stop_reason) },
+                { key: "waiting_on", title: "在等哪个问题" },
+                // 162 ③：一格是"占了几行下标"（跨度，含别人的），一格是"归到这一趟的"。
+                { key: "events_span", title: "趟内事件（跨度）" },
+                { key: "events_owned", title: "趟内事件（自己的）" },
+                { key: "start_ts", title: "起" },
+                { key: "end_ts", title: "止", render: (r) => formatText(r.end_ts) },
+              ]}
+            />
+          </div>
         )}
       </Card>
 
