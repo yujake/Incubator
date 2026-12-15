@@ -4447,7 +4447,15 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # `vsigns.sign_reading`（另一层的签读口），闭包半刻意不背这个依赖。
     "inherit_filter.py": "经验继承（筛选口径，唯一实现）：`statement_triage`（状态 → 猜想 → "
                          "假 V 签占位 → 真 V 签）与 `filter_tables`（statements / dependencies / "
-                         "relations / analysis_reports / documents 的连带裁剪）—— 拒因逐条进台账",
+                         "relations / analysis_reports / documents 的连带裁剪）—— 拒因逐条进台账；"
+                         "实验行筛选从 `inherit_experiment_filter` 接入",
+    # 2026-12-15（业主「只继承好的东西」）：实验行的签筛与悬空引用读数。为什么是顶层模块：
+    # 它替 `inherit_filter` 分担 experiments 那一半，保证体量 800 行软基线不抬；拒因 /
+    # V 凭据随行 / `dangling_exp_refs` 全在这一处，入口与被判据直接调的是同一份实现。
+    "inherit_experiment_filter.py": "经验继承（实验行筛选）：`experiment_triage`（proof 只认 "
+                                     "`exhaustion_backing.state == signed`；formal 按 "
+                                     "`verifier_output` 非空；cross_check / heuristic 照旧）与"
+                                     "悬空 `exp:` 引用裁剪；V 凭据显式随行读数",
     "inherit_assets.py": "经验继承（资产清点读数）：`manuscript_assets` 的 by_family "
                          "on_disk / cited / signed / uncited（三态：读不到给 null，不折成 0）—— "
                          "纯读，不进收工门",
