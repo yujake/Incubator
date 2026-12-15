@@ -670,6 +670,10 @@ def _build_closure(root: Path, tables: Mapping[str, list[dict]]) -> dict[str, An
                 _add(files, child.relative_to(root).as_posix(),
                      f"experiments[{eid}] 的 ②③ 报告")
 
+    # ---- 伴随件 e：留存 proof 实验行的 V 凭据显式随行（不靠命题引到）
+    from . import inherit_experiment_filter as _EF
+    exp_credentials = _EF._add_experiment_credentials(root, tables, files)
+
     # ---- 盘上其余文件：逐条跳过并带 reason（三态：未被引 / 表重建 / 运行时）
     on_disk = _walk_files(root)
     skipped: list[dict[str, str]] = []
@@ -746,6 +750,7 @@ def _build_closure(root: Path, tables: Mapping[str, list[dict]]) -> dict[str, An
         # 「按设计不继承的表」逐表行数（三态）。它是这一趟继承读数的一部分，
         # 与文件闭包同一时刻现算 —— 不另读一遍表、也不另立一套口径。
         "uninherited": uninherited_table_reading(root),
+        "experiment_credentials": exp_credentials,  # 留存 proof 行的 V 凭据显式随行读数
     }
     return {"checked": True, "problems": [], "root": str(root), "tables": tables,
             "files": {rel: _REASON_JOIN.join(sorted(whys)) for rel, whys in sorted(files.items())},

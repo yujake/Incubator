@@ -108,6 +108,7 @@ def source(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
         bad = _run(st, "code/bad.py", _probe(DEFECTIVE_PROBE, "bad"), "bad")
         uns = _run(st, "code/uns.py", _probe(EXHAUSTIVE_PROBE, "uns"), "uns")
         cross = _run(st, "code/cross.py", _probe(EXHAUSTIVE_PROBE, "cross"), "cross")
+        unref = _run(st, "code/unref.py", _probe(EXHAUSTIVE_PROBE, "unref"), "unref")
         voided = _run(st, "code/voided.py", _probe(EXHAUSTIVE_PROBE, "voided"), "voided")
         with st.tx("experiments", actor="test") as tx:
             tx.upsert("experiments", dict(cross, evidence_kind="cross_check"))
@@ -119,6 +120,7 @@ def source(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
                                          voided_code_to=str(voided.get("code_hash") or "0" * 64)))
 
         ok_col, bad_col = NP.proof_column(ok), NP.proof_column(bad)
+        unref_col = NP.proof_column(unref)
         # ① signed：登记命题 + V 真会审「成立」，报告签住；再给命题签满
         e_ok = _e_manuscript(st, ok, ok_col)
         sid_ok, _rel_ok = _reg(st, ok_col, "夹具-ok：对任意正整数 n，R(3,4)=9。",
@@ -133,7 +135,11 @@ def source(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
                                 "夹具-bad 命题", manuscript_rel=e_bad)
         got_bad = _v(st).verify_proof(sid_bad, proof_text=bad_col, proof_manuscript=e_bad)
         assert got_bad.get("verdict") == "有毛病" and got_bad.get("defect_step") == 4, got_bad
-        # ③ unsigned：不派 V；④ cross_check；⑤ 作废的 cross_check
+        # ③ unsigned：不派 V；④ cross_check；⑤ 无引用 signed：V 未在册签落 pending
+        got_unref = _v(st).verify_proof(
+            "", proof_text=unref_col,
+            proof_manuscript=_e_manuscript(st, unref, unref_col))
+        assert got_unref.get("checked") is True, got_unref
         # ⑥ 一条 V 签命题：proof_text 引到被丢的 bad 实验，quote_reason/label 也引
         ref_col = ok_col + f"\n\n（沿用 exp:{bad['experiment_id']} 的读数）"
         sid_ref, rel_ref = _reg(
@@ -145,7 +151,7 @@ def source(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     return {"root": pathlib.Path(st.root), "ok": str(ok["experiment_id"]),
             "bad": str(bad["experiment_id"]), "uns": str(uns["experiment_id"]),
             "cross": str(cross["experiment_id"]),
-            "voided": str(voided["experiment_id"]),
+            "unref": str(unref["experiment_id"]), "voided": str(voided["experiment_id"]),
             "sid_ref": sid_ref}
 
 
@@ -171,14 +177,14 @@ def _positive_invariants(got: dict, source: dict, target: pathlib.Path) -> None:
     stmt_map = (got.get("plan") or {}).get("by_table", {}).get("statements") or {}
     store = Store(target)
     exps, stmts = store.rows("experiments"), store.rows("statements")
-    assert all(source[k] in exp_map for k in ("ok", "cross", "voided")), exp_map
-    want = {exp_map[source[k]] for k in ("ok", "cross", "voided")}
+    assert all(source[k] in exp_map for k in ("ok", "cross", "unref", "voided")), exp_map
+    want = {exp_map[source[k]] for k in ("ok", "cross", "unref", "voided")}
     assert {r["experiment_id"] for r in exps} == want, (
         "目标实验行应只有 signed proof + cross_check（含作废的 cross_check）")
     for key in ("bad", "uns"):
         assert source[key] not in exp_map, f"{key} 被继承了：{exp_map.get(source[key])}"
 
-    for key in ("ok",):
+    for key in ("ok", "unref"):
         row = next(r for r in exps if r["experiment_id"] == exp_map[source[key]])
         got_b = NP.exhaustion_backing(row, root=target, statements=stmts)
         assert got_b["state"] == NP.EXHAUSTION_BACKING_SIGNED, (key, got_b)
@@ -187,10 +193,10 @@ def _positive_invariants(got: dict, source: dict, target: pathlib.Path) -> None:
 
     reading = NP.suspect_self_signed(exps, root=target, statements=stmts)
     assert reading["total"] == 0, reading["suspects"]
-    assert reading["states"]["signed"] == 1, reading["states"]
+    assert reading["states"]["signed"] == 2, reading["states"]
     for field in ("owed_to_v", "owed_to_producer", "repair_cell", "retired"):
         assert int(reading["account"].get(field) or 0) == 0, reading["account"]
-    assert reading["account"]["measured"] == 1, reading["account"]
+    assert reading["account"]["measured"] == 2, reading["account"]
 
     rep = CL.check_closing(Store(target), checks=("load_bearing",),
                            project_dir="", report_path="")
@@ -198,11 +204,11 @@ def _positive_invariants(got: dict, source: dict, target: pathlib.Path) -> None:
     assert "suspect_self_signed" not in {f.code for f in rep.findings}
 
     tri = (got.get("triage") or {}).get("experiments") or {}
-    assert tri.get("scanned") == 5, tri
-    assert len(tri.get("kept") or []) == 3, tri
+    assert tri.get("scanned") == 6, tri
+    assert len(tri.get("kept") or []) == 4, tri
     assert len(tri.get("rejected") or []) == 2, tri
     by = tri.get("by_reason") or {}
-    assert by.get("inherit_proof_signed") == 1, by
+    assert by.get("inherit_proof_signed") == 2, by
     assert by.get("inherit_non_proof") == 2, by
     assert by.get("reject_proof_defective") == 1, by
     assert by.get("reject_proof_unsigned") == 1, by
@@ -406,7 +412,7 @@ def test_anti_vacuum_stub_always_unsigned_drops_signed(
     monkeypatch.setattr(NP, "exhaustion_backing", _fake)
     got, target = _inherit(source, tmp_path, "always-unsigned")
     exp_map = (got.get("plan") or {}).get("by_table", {}).get("experiments") or {}
-    assert source["ok"] not in exp_map
+    assert source["ok"] not in exp_map and source["unref"] not in exp_map
     with pytest.raises(AssertionError):
         _positive_invariants(got, source, target)
 
@@ -433,4 +439,4 @@ def test_anti_vacuum_changing_report_bytes_makes_it_stale(
     tri2 = F.experiment_triage(dest, st.rows("experiments"),
                                statements=st.rows("statements"))
     assert source["ok"] in tri2["kept"]
-    assert tri2["states"]["signed"] == 1, tri2["states"]
+    assert tri2["states"]["signed"] == 2, tri2["states"]
