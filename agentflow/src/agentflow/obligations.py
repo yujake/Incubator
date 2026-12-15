@@ -3884,13 +3884,43 @@ def legacy_key_of(label: str, verification_id: str) -> str:
     return f"{_prefix()}{label}@{verification_id}"
 
 
+def _exhaustion_report_parts(row: Mapping[str, Any]) -> tuple[str, str]:
+    """E 穷举报告的 `(实验号, 报告 sha)`：只认 `out/experiments/<号>/exhaustion.md` 形态。
+
+    E 的穷举报告不是命题（未在册时没有命题号），它的稳定身份是"哪条实验 + 哪一份
+    报告字节"。认不出形态就返回空串（不猜一个号）。
+    """
+    path = str(row.get("object_path") or "").strip().replace("\\", "/")
+    parts = path.split("/")
+    if (len(parts) != 4 or parts[0] != "out" or parts[1] != "experiments"
+            or parts[3] != "exhaustion.md" or not parts[2]):
+        return "", ""
+    sha = str(row.get("object_sha256") or "").strip().lower()
+    if not sha:
+        return "", ""
+    return parts[2], sha
+
+
+def _exhaustion_report_label_of_row(row: Mapping[str, Any]) -> str:
+    """E 穷举报告行的标签：`exp:<实验号>@<报告 sha>`（认不出 ⇒ 空串）。"""
+    eid, sha = _exhaustion_report_parts(row)
+    return f"exp:{eid}@{sha}" if eid else ""
+
+
 def _label_of(row: Mapping[str, Any]) -> tuple[str, str]:
-    """台账行 ⇒ `(label, verification_id)`；`label = <stmt>#p<proof_no>`。"""
+    """台账行 ⇒ `(label, verification_id)`；`label = <stmt>#p<proof_no>`。
+
+    未在册的 E 穷举报告没有命题号（`statement_id=""`），它的标签用实验号 + 报告 sha
+    （由对象的路径与 sha 判，不猜）。除此之外没有命题号的行仍返回空串。
+    """
     sid = str(row.get("stmt_id") or row.get("statement_id") or "")
     no = row.get("proof_no")
     vid = str(row.get("verification_id") or "")
-    if not sid or not vid:
+    if not vid:
         return "", ""
+    if not sid:
+        e_label = _exhaustion_report_label_of_row(row)
+        return (e_label, vid) if e_label else ("", "")
     try:
         no_int = int(no) if no is not None else 1
     except (TypeError, ValueError):
