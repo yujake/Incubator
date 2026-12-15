@@ -34,7 +34,7 @@
  * 对账钉住（10 个），要给它读数得新增一条只读端点 —— 那一栏照旧渲染
  * `not_applicable` 并写明，不许自己编一个数。
  */
-import { api, whyOf } from "../api";
+import { api, runPath, whyOf } from "../api";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { CellText } from "../components/CellText";
@@ -318,7 +318,7 @@ export function Run(props: RunProps) {
       >
         <div class="readings">
           趟数 <span class="mono">{runs.length}</span> · 原始读数（JSON，直接打后端端点）：
-          <a class="mono" href={`/api/run/${encodeURIComponent(props.sid)}`}>
+          <a class="mono" href={runPath(props.sid)}>
             /api/run/{props.sid}
           </a>
         </div>
