@@ -4165,6 +4165,10 @@ def record_verdict(store: Any, row: Mapping[str, Any], *, at: str = "",
     if not label or not vid:
         out["reason"] = "这一行没有 label / 编号 ⇒ 做不出幂等键（不猜）"
         return out
+    # E 的穷举报告走自己的义务族：签对象是报告字节，未在册时没有命题号，且收件人
+    # 是 E（与 F 的 `v-resubmit@` 同型）。认不出的行仍走原来的重送 / 修复两族。
+    if _exhaustion_report_parts(row)[0]:
+        return _record_exhaustion_verdict(store, row, at=at)
     root = _root_of(store)
     from . import vsigns as VSP
 
@@ -4640,6 +4644,7 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                            "registration_reconcile": {}, "d_handoff": {},
                            "d_handoff_settle": {}, "d_handoff_reading": {},
                            "tier": {}, "fix": {}, "exhaustion_review": {},
+                           "exhaustion_resubmit": {},
                            "problems": [], "reason": ""}
     if store is None:
         out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有漏开的义务」）"
@@ -4782,6 +4787,8 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
     #    （键 `v-review@<实验号>@<报告 sha>`）。先收口再补开：清掉的不许被重开。
     try:
         out["exhaustion_review"] = sweep_exhaustion_reviews(store=store, root=root)
+        out["exhaustion_resubmit"] = dict(
+            (out["exhaustion_review"] or {}).get("resubmit") or {})
     except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
         out["exhaustion_review"] = {
             "checked": False, "scanned": 0, "opened": [], "existing": [],
@@ -5712,6 +5719,549 @@ def _known_defect_signs(root: str | Path) -> list[dict[str, Any]]:
         return []
 
 
+# ------------------------------------------------------------------ E 穷举负判 ⇒ 改稿复送（2026-12-15）
+
+#: 「V 判 E 的穷举报告有毛病 ⇒ E 改稿后重送」这一族义务的幂等键。
+#:
+#: 键 `e-resubmit@<实验号>@<报告 sha256>`：不带收件人后缀。为什么另立一族（与
+#: `v-resubmit@` 分开）：E 的签对象是报告字节，未在册时没有命题号；键用命题号就
+#: 会在未在册那一档直接做不出来。收口条件与重送项同型：同一条实验的当前报告出现
+#: V 的干净「成立」签，或实验被明确作废。
+EXHAUSTION_RESUBMIT_PREFIX = "e-resubmit@"
+
+#: 这一族义务的收件角色：E 自己改自己那份报告（与 F 的 v-resubmit 收件人同型）。
+EXHAUSTION_RESUBMIT_ROLE = "E"
+
+
+def exhaustion_resubmit_key(experiment_id: Any, report_sha: Any) -> str:
+    """幂等键：`e-resubmit@<实验号>@<报告 sha256>`（同一份报告只欠一次改稿）。"""
+    return (f"{EXHAUSTION_RESUBMIT_PREFIX}{str(experiment_id or '').strip()}"
+            f"@{str(report_sha or '').strip().lower()}")
+
+
+def is_exhaustion_resubmit_key(key: Any) -> bool:
+    """这一条键是不是 E 穷举负判的改稿复送族（读侧只认这一处谓词）。"""
+    return str(key or "").startswith(EXHAUSTION_RESUBMIT_PREFIX)
+
+
+def exhaustion_resubmit_parts(key: Any) -> tuple[str, str]:
+    """从键里取回 `(实验号, 报告 sha)`；认不出 ⇒ `("", "")`（不猜）。"""
+    raw = str(key or "")
+    if not raw.startswith(EXHAUSTION_RESUBMIT_PREFIX):
+        return "", ""
+    parts = raw[len(EXHAUSTION_RESUBMIT_PREFIX):].split("@")
+    return (parts[0] if parts else ""), (parts[1] if len(parts) > 1 else "")
+
+
+def _exhaustion_resubmit_items(conductor: Any, experiment_id: str) -> list[dict[str, Any]]:
+    """这条实验名下未收口的改稿复送义务（读不成 ⇒ 空列表，由调用方说清）。"""
+    if conductor is None:
+        return []  # 未接板 ⇒ 调用方按「没接上」记，不折成「没有义务」
+    want = f"{EXHAUSTION_RESUBMIT_PREFIX}{str(experiment_id or '')}@"
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001 —— 读不成不是「没有义务」
+        return []
+    return [r for r in rows
+            if str(r.get("input_key") or "").startswith(want)
+            and str(r.get("item_state") or "") != "done"]
+
+
+def _exhaustion_resubmit_item_by_key(conductor: Any, key: str) -> dict[str, Any]:
+    """板上有没有这一条（精确键）。"""
+    if conductor is None or not str(key or ""):
+        return {}
+    try:
+        rows = [dict(r) for r in conductor._board_rows()]
+    except Exception:  # noqa: BLE001
+        return {}
+    for row in rows:
+        if str(row.get("input_key") or "") == str(key):
+            return row
+    return {}
+
+
+def _exhaustion_experiment_row(store: Any, experiment_id: str) -> dict[str, Any]:
+    """实验台账里 `experiment_id` 那一行（读不成 / 不在 ⇒ 空字典，不猜）。"""
+    if store is None or not str(experiment_id or ""):
+        return {}
+    try:
+        for row in store.rows("experiments"):
+            if str(row.get("experiment_id") or "") == str(experiment_id):
+                return dict(row)
+    except Exception:  # noqa: BLE001
+        return {}
+    return {}
+
+
+def _exhaustion_report_identity(*, store: Any, row: Mapping[str, Any]) -> dict[str, Any]:
+    """这一条 V 台账行审的是不是 E 的穷举报告（三态，认不出不猜）。
+
+    判据只用两条盘上事实：对象的路径是 `out/experiments/<号>/exhaustion.md`，且
+    `experiments` 里那一条实验行记的就是这个路径。不要求行上的报告 sha 等于当前
+    记录 sha：E 改过报告、行还没重落时，负判仍然是针对"现在这份报告的某个版本"，
+    义务照样要开出来（键用判词那一行的对象 sha）。
+    """
+    from . import exhaustionreport as _ER
+
+    out: dict[str, Any] = {"checked": False, "is_report": False, "experiment_id": "",
+                           "report_sha256": "", "report_path": "", "why": ""}
+    eid, sha = _exhaustion_report_parts(row)
+    if not eid:
+        out["why"] = "这一行不是 E 穷举报告对象（object_path 不是 out/experiments/<号>/exhaustion.md）"
+        return out
+    out["is_report"] = True
+    if store is None:
+        out["why"] = "没有 store ⇒ 认不出这一行属于哪条实验"
+        return out
+    exp = _exhaustion_experiment_row(store, eid)
+    if not exp:
+        out["why"] = f"实验台账里没有 exp:{eid} 这一行"
+        return out
+    facts = _ER.report_facts(exp)
+    rec_path = str(facts.get("path") or "").strip().replace("\\", "/")
+    path = str(row.get("object_path") or "").strip().replace("\\", "/")
+    if not rec_path or rec_path != path:
+        out["why"] = f"exp:{eid} 记的报告路径是 {rec_path!r}，这一行的对象路径是 {path!r}"
+        return out
+    out.update(checked=True, experiment_id=eid, report_sha256=sha, report_path=path)
+    return out
+
+
+def _exhaustion_report_cleared(*, store: Any, root: str | Path,
+                               experiment_id: str) -> dict[str, Any]:
+    """这条实验的当前报告是否已经有干净的「成立」签（或实验已作废）。
+
+    判据唯一：`numericproof.exhaustion_backing`（与收工门 / B 的入库闸同一把尺）。
+    它读行上记录的报告 sha 与盘上当前报告，再按 `object_sha256` 认最近一签 —— 所以
+    "E 改了报告但行没重落"那一档会落 `stale`，不会把旧签当新签。
+    """
+    from . import numericproof as _NP
+
+    out: dict[str, Any] = {"checked": False, "cleared": False, "voided": False,
+                           "backing_state": "", "why": ""}
+    exp = _exhaustion_experiment_row(store, experiment_id)
+    if not exp:
+        out["why"] = f"实验台账里没有 exp:{experiment_id} 这一行"
+        return out
+    if _S.experiment_is_voided(exp):
+        out.update(checked=True, cleared=True, voided=True,
+                   why=f"exp:{experiment_id} 已作废 ⇒ 这一份报告不再是证据，改稿义务结束")
+        return out
+    stmt_rows, problem = _statement_rows_for_backing(store)
+    if stmt_rows is None:
+        out["why"] = problem
+        return out
+    got = _NP.exhaustion_backing(exp, root=root, statements=stmt_rows)
+    state = str(got.get("state") or "")
+    out["backing_state"] = state
+    if not got.get("checked"):
+        out["why"] = str(got.get("why") or "V 台账读不出来")
+        return out
+    out["checked"] = True
+    if state == _NP.EXHAUSTION_BACKING_SIGNED and got.get("backed"):
+        out.update(cleared=True, why=str(got.get("why") or "当前报告已有干净的成立签"))
+    else:
+        out["why"] = str(got.get("why") or "当前报告还没有干净的「成立」签")
+    return out
+
+
+def _exhaustion_resubmit_body(*, experiment_id: str, report_path: str,
+                              report_sha: str, detail: Mapping[str, Any],
+                              at: str) -> tuple[str, str]:
+    """这条义务的摘要与正文（四样：哪一步、哪份报告、证据指针、怎么收口）。"""
+    from .agent_loop import BOARD_DETAIL_CHARS
+
+    step = detail.get("defect_step")
+    step_text = f"第 {step} 步" if step else "步号没读到"
+    sha = str(report_sha or "")
+    manuscript = str(detail.get("manuscript") or "")
+    summary = (f"E 穷举报告被判「有毛病」：exp:{experiment_id} 待改后重送 "
+               f"（报告 sha {sha[:12]}…）")
+    body = (
+        f"这是一条必须改稿重送的义务，不是通知：exp:{experiment_id} 的穷举报告 "
+        f"`{report_path}`（字节 sha256={sha}）被 V 判 {step_text}有毛病"
+        f"（判词 {detail.get('verification_id') or '（没读到编号）'}"
+        f" @ {detail.get('at') or at or '时刻没读到'}）。\n"
+        f"被审的载体：报告 `{report_path}`"
+        + (f"；签稿 `{manuscript}`" if manuscript else "") + "。\n"
+        f"证据指针：{detail.get('ledger') or '（台账锚点没读到）'}"
+        + (f"；第一条 findings：{str(detail.get('first_finding') or '')[:120]}"
+           if str(detail.get("first_finding") or "") else "") + "。\n"
+        "要做的：按 findings 改报告（以及手稿里有该改的），把行上 "
+        "`observations.exhaustion_report` 的 sha/bytes 与盘上当前报告对齐（存量行走 "
+        "`agentflow repair --relink-exhaustion-report --apply`；旧行没有实例码时 "
+        "`table.update` 仍按既有归属判据受控拒，这一步由维护命令按快照/留痕执行），"
+        "再 `verify.verify_proof` 带当前 `proof_manuscript` 重送 V。\n"
+        "收口条件只有一条：同一条实验的当前报告出现 V 的干净「成立」签 —— 届时框架"
+        "自动收口（completed），不靠 ack；只改报告不重送、或退回一句「知道了」都不关它。"
+    )
+    return summary, body[:int(BOARD_DETAIL_CHARS)]
+
+
+def _exhaustion_recipient(store: Any, exp_row: Mapping[str, Any],
+                          recipient: str = "") -> dict[str, Any]:
+    """这条义务交给哪个 E 实例：实验行的 `owner_instance` 优先，其次送审者那趟。"""
+    out: dict[str, Any] = {"instance": "", "owner": "", "owner_known": False,
+                           "why": ""}
+    inst = str(exp_row.get("owner_instance") or "").strip()
+    if inst:
+        live = _live_task_of(store, "E", inst)
+        out.update(instance=inst, owner=str(live.get("task_id") or ""),
+                   owner_known=True,
+                   why=(f"exp:{exp_row.get('experiment_id')} 的 owner_instance 是 {inst}"
+                        + (f"，此刻在飞 {live.get('task_id')}" if live else
+                           "，此刻没有在飞的台账号 ⇒ 义务按实例地址等它下一次起跑")))
+        return out
+    caller = str(recipient or "").strip()
+    if caller:
+        task = _task_row(store, caller)
+        role = str(task.get("role") or "")
+        label = _row_instance(store, "E", caller) if role in ("", "E") else ""
+        running = bool(task) and _task_running(store, caller)
+        out.update(instance=label, owner=caller if running else "",
+                   owner_known=bool(task or label),
+                   why=(f"实验行没有实例地址；送审者 {caller}"
+                        + (f"（实例 {label}）" if label else "")
+                        + (" 此刻在飞" if running else " 已不在飞，按角色地址等 E")))
+        return out
+    out["why"] = ("实验行没有 owner_instance、这一趟也没有送审者上下文 ⇒ "
+                  "读不到收件实例；不拿「谁醒着」当收件人")
+    return out
+
+
+def ensure_exhaustion_resubmit(*, store: Any, root: str | Path, experiment_id: Any,
+                               report_sha: Any, verification_id: str = "",
+                               detail: Mapping[str, Any] | None = None,
+                               recipient: str = "", at: str = "") -> dict[str, Any]:
+    """给一条 V 判「有毛病」的 E 穷举报告开一条给 E 的改稿复送义务（幂等）。
+
+    返回 `{"checked","state","key","item_id","owner","owner_instance","owner_known",
+    "role","reason","problems"}`；`state` 取 `opened` / `existing` / `closed` /
+    `cleared` / `skipped` / `unowned` / `error`（与 `ensure_resubmit` 同一套词）。
+    """
+    out: dict[str, Any] = {"checked": False, "state": "", "key": "", "item_id": "",
+                           "owner": "", "owner_instance": "", "owner_known": False,
+                           "role": EXHAUSTION_RESUBMIT_ROLE, "reason": "",
+                           "problems": []}
+    eid = str(experiment_id or "").strip()
+    sha = str(report_sha or "").strip().lower()
+    if not eid or not sha:
+        out.update(state="skipped",
+                   reason="这一行没有实验号 / 报告 sha ⇒ 做不出幂等键（不猜）")
+        return out
+    key = exhaustion_resubmit_key(eid, sha)
+    out["key"] = key
+    exp = _exhaustion_experiment_row(store, eid)
+    if not exp:
+        out.update(state="skipped", reason=f"实验台账里没有 exp:{eid} 这一行（不猜）")
+        return out
+    cleared = _exhaustion_report_cleared(store=store, root=root, experiment_id=eid)
+    if not cleared.get("checked"):
+        out.update(state="skipped",
+                   reason=(f"判不了这条义务清没清（{cleared.get('why')}）；"
+                           "不拿「读不出来」当「还没清」去开一条待办"))
+        out["problems"].append(str(cleared.get("why") or "台账读不成"))
+        return out
+    conductor = _conductor(store)
+    if cleared.get("cleared"):
+        row = _exhaustion_resubmit_item_by_key(conductor, key)
+        if row and conductor is not None:
+            _state, why = conductor.close_item_by_evidence(
+                str(row.get("task_id") or ""), close="completed",
+                why=f"义务已清：{cleared.get('why')}")
+            if why:
+                out["problems"].append(why)
+        out.update(checked=True, state="cleared",
+                   item_id=str((row or {}).get("task_id") or ""),
+                   reason=str(cleared.get("why") or "义务已清"))
+        return out
+    row = _exhaustion_resubmit_item_by_key(conductor, key)
+    if row:
+        state = str(row.get("item_state") or "")
+        out.update(checked=True, item_id=str(row.get("task_id") or ""),
+                   owner=str(row.get("parent_task_id") or ""),
+                   owner_instance=str(row.get("instance") or ""),
+                   owner_known=bool(row.get("instance") or row.get("parent_task_id")),
+                   state=("closed" if state == "done" else "existing"),
+                   reason=(f"同键的板项已存在（{row.get('task_id')}，"
+                           f"item_state={state}）⇒ 不重开"))
+        return out
+    if conductor is None:
+        out.update(state="skipped",
+                   reason="这一趟没有 conductor ⇒ 板项开不了（不拿意图当交付）")
+        return out
+    who = _exhaustion_recipient(store, exp, recipient=recipient)
+    out["owner"] = str(who.get("owner") or "")
+    out["owner_instance"] = str(who.get("instance") or "")
+    out["owner_known"] = bool(who.get("owner_known"))
+    if not out["owner"] and not out["owner_instance"] and not str(recipient or ""):
+        out.update(state="unowned", owner="unknown",
+                   reason=(str(who.get("why") or "读不到收件实例")
+                           + " ⇒ 不猜负责人、不开项"))
+        return out
+    d = dict(detail or {})
+    d.setdefault("verification_id", str(verification_id or ""))
+    d.setdefault("at", str(at or ""))
+    d.setdefault("manuscript", str(exp.get("manuscript") or ""))
+    summary, body = _exhaustion_resubmit_body(
+        experiment_id=eid,
+        report_path=str(d.get("report_path") or _report_path_of(exp)),
+        report_sha=sha, detail=d, at=str(at or ""))
+    parent = str(out["owner"] or "")
+    item_depth = max(1, int(_task_row(store, parent).get("depth") or 1)) + 1 if parent else 1
+    try:
+        item_id = conductor.open_item(
+            kind="notice", role=EXHAUSTION_RESUBMIT_ROLE, expects="work", action="notice",
+            summary=summary, called_by="V", parent_task_id=(parent or None),
+            depth=item_depth, input_key=key,
+            recipient_instance=str(out["owner_instance"] or ""))
+        conductor.set_item_detail(item_id, body)
+    except Exception as exc:  # noqa: BLE001 —— 一条开不成不许带走这一签
+        out.update(state="error",
+                   reason=f"板项没开成（{type(exc).__name__}: {exc}）")
+        out["problems"].append(out["reason"])
+        return out
+    out.update(checked=True, state="opened", item_id=item_id,
+               reason=(f"新开 E 改稿复送义务 {item_id}"
+                       + (f"（收件实例 {out['owner_instance']}"
+                          + (f"，在飞台账号 {out['owner']}" if out["owner"] else "，此刻不在飞")
+                          + "）" if out["owner_instance"]
+                          else "（按角色地址交给 E）")))
+    return out
+
+
+def _report_path_of(exp_row: Mapping[str, Any]) -> str:
+    """实验行上记的穷举报告路径（读不到 ⇒ 空串）。"""
+    from . import exhaustionreport as _ER
+
+    try:
+        return str(_ER.report_facts(exp_row).get("path") or "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def settle_exhaustion_resubmitted(*, store: Any, root: str | Path,
+                                  row: Mapping[str, Any]) -> dict[str, Any]:
+    """一条干净的「成立」签落下后：把这条实验名下开着的改稿复送项按证据收口。"""
+    from . import verifications as VR
+    from . import vsigns as VSP
+
+    out: dict[str, Any] = {"checked": False, "closed": [], "skipped": [],
+                           "problems": [], "reason": ""}
+    if VR.read_verdict(row) != "成立" or VSP.verdict_axis(row):
+        out.update(checked=True,
+                   reason="这一签不是干净的「成立」⇒ 没有改稿复送义务要收口")
+        return out
+    ident = _exhaustion_report_identity(store=store, row=row)
+    if not ident.get("checked"):
+        out.update(checked=True,
+                   reason=str(ident.get("why") or "这一行不是 E 穷举报告的签"))
+        return out
+    eid = str(ident.get("experiment_id") or "")
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "这一趟没有 conductor ⇒ 板项收不了口（不是「没有要收口的」）"
+        return out
+    cleared = _exhaustion_report_cleared(store=store, root=root, experiment_id=eid)
+    if not cleared.get("checked"):
+        out.update(checked=False,
+                   reason=(f"判不了这条义务清没清（{cleared.get('why')}）"))
+        return out
+    out["checked"] = True
+    if not cleared.get("cleared"):
+        out["reason"] = "当前报告还没有被干净的「成立」签盖住 ⇒ 义务仍开着"
+        return out
+    for item in _exhaustion_resubmit_items(conductor, eid):
+        task_id = str(item.get("task_id") or "")
+        _state, why = conductor.close_item_by_evidence(
+            task_id, close="completed",
+            why=(f"同一条实验的当前报告出现了干净的「成立」签："
+                 f"{row.get('verification_id') or '（没读到编号）'}"))
+        if why:
+            out["problems"].append(f"{task_id}：{why}")
+            continue
+        out["closed"].append(task_id)
+    out["reason"] = (f"收口 {len(out['closed'])} 条 E 改稿复送义务"
+                     + (f"；{len(out['problems'])} 条没收成" if out["problems"] else ""))
+    return out
+
+
+def _exhaustion_verdict_detail(root: str | Path, row: Mapping[str, Any],
+                               ident: Mapping[str, Any], vid: str) -> dict[str, Any]:
+    """从这一条判词行拼出开义务要的明细（不在别处抄第二份）。"""
+    findings = row.get("findings")
+    first = ""
+    if isinstance(findings, list) and findings:
+        one = findings[0]
+        first = str((dict(one) if isinstance(one, Mapping) else {}).get("detail") or "")
+    sid = str(row.get("stmt_id") or row.get("statement_id") or "")
+    return {"verification_id": str(vid or ""),
+            "experiment_id": str(ident.get("experiment_id") or ""),
+            "report_path": str(ident.get("report_path") or ""),
+            "report_sha256": str(ident.get("report_sha256") or ""),
+            "proof_sha256": str(row.get("proof_sha256") or ""),
+            "manuscript": str(row.get("manuscript") or ""),
+            "defect_step": row.get("defect_step"),
+            "at": str(row.get("at") or ""),
+            "findings": len(findings) if isinstance(findings, list) else 0,
+            "first_finding": first,
+            "ledger": _ledger_ref(root, sid, row)}
+
+
+def _record_exhaustion_verdict(store: Any, row: Mapping[str, Any], *, at: str = "") -> dict[str, Any]:
+    """E 穷举报告的一条判词 ⇒ 改稿复送义务（正判收口 / 负判开项 / 其余不动）。"""
+    from . import verifications as VR
+    from . import vsigns as VSP
+
+    out: dict[str, Any] = {"checked": False, "state": "", "reason": "",
+                           "resubmit": {}, "problems": []}
+    ident = _exhaustion_report_identity(store=store, row=row)
+    if not ident.get("is_report"):
+        out["reason"] = str(ident.get("why") or "这一行不是 E 穷举报告")
+        return out
+    if not ident.get("checked"):
+        out.update(state="skipped",
+                   reason=str(ident.get("why") or "这一行不属于任何一条穷举实验"))
+        return out
+    root = _root_of(store)
+    vid = str(row.get("verification_id") or "")
+    if VR.read_verdict(row) == "成立" and not VSP.verdict_axis(row):
+        got = settle_exhaustion_resubmitted(store=store, root=root, row=row)
+        out.update(checked=bool(got.get("checked")),
+                   state=("settled" if got.get("closed") else "skipped"),
+                   reason=str(got.get("reason") or ""), resubmit=got)
+        out["problems"].extend(str(x) for x in (got.get("problems") or []))
+        return out
+    if not VSP.verdict_axis(row):
+        out.update(checked=True, state="skipped",
+                   reason="这一行不是两态判词（既不是干净的成立也不是有毛病）⇒ 不动义务")
+        return out
+    eid = str(ident.get("experiment_id") or "")
+    sha = str(ident.get("report_sha256") or "")
+    detail = _exhaustion_verdict_detail(root, row, ident, vid)
+    who = _recipient_now(store)
+    got = ensure_exhaustion_resubmit(
+        store=store, root=root, experiment_id=eid, report_sha=sha,
+        verification_id=vid, detail=detail,
+        recipient=str(who.get("recipient") or ""), at=str(at or row.get("at") or ""))
+    out.update(checked=bool(got.get("checked")), state=str(got.get("state") or ""),
+               reason=str(got.get("reason") or ""), resubmit=got)
+    out["problems"].extend(str(x) for x in (got.get("problems") or []))
+    return out
+
+
+def sweep_exhaustion_resubmits(*, store: Any, root: str | Path = "",
+                               limit: int = 200) -> dict[str, Any]:
+    """收工前扫一遍：开着的 E 改稿复送义务按盘上事实收口，负判漏开的补开。"""
+    from . import numericproof as _NP
+
+    out: dict[str, Any] = {"checked": False, "scanned": 0, "opened": [], "existing": [],
+                           "closed": [], "expired": [], "left": [], "skipped": [],
+                           "problems": [], "reason": ""}
+    if store is None:
+        out["reason"] = "没有 store ⇒ 这一格没查成（不是「没有改稿复送义务」）"
+        return out
+    root_text = _root_of(store, root)
+    conductor = _conductor(store)
+    if conductor is None:
+        out["reason"] = "没有 conductor ⇒ 板项读不出来（不是「没有改稿复送义务」）"
+        return out
+    try:
+        rows = [dict(r) for r in store.rows("experiments")]
+        board = [dict(r) for r in conductor._board_rows()]
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = f"读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"
+        return out
+    stmt_rows, stmt_problem = _statement_rows_for_backing(store)
+    if stmt_rows is None:
+        out["reason"] = stmt_problem + "；这一格没查成"
+        return out
+    out["checked"] = True
+    by_id = {str(r.get("experiment_id") or ""): r for r in rows}
+    for item in board:
+        key = str(item.get("input_key") or "")
+        if not is_exhaustion_resubmit_key(key):
+            continue
+        if str(item.get("item_state") or "") == "done":
+            continue
+        eid, _sha = exhaustion_resubmit_parts(key)
+        row = by_id.get(eid)
+        if row is None:
+            out["left"].append({"key": key, "why": f"实验台账里没有 exp:{eid}（义务留着，不猜）"})
+            continue
+        if _S.experiment_is_voided(row):
+            _s, why = conductor.close_item_by_evidence(
+                str(item.get("task_id") or ""), close="expired",
+                why=f"实验 exp:{eid} 已作废 ⇒ 这份报告不再是证据，改稿义务随之结束")
+            out["closed"].append({"key": key, "task_id": item.get("task_id"),
+                                  "why": why or "已作废"})
+            out["expired"].append(str(item.get("task_id") or ""))
+            continue
+        cleared = _exhaustion_report_cleared(store=store, root=root_text,
+                                            experiment_id=eid)
+        if not cleared.get("checked"):
+            out["left"].append({"key": key,
+                                "why": str(cleared.get("why") or "台账读不成")})
+            continue
+        if cleared.get("cleared"):
+            _s, why = conductor.close_item_by_evidence(
+                str(item.get("task_id") or ""), close="completed",
+                why=f"义务已清：{cleared.get('why')}")
+            out["closed"].append({"key": key, "task_id": item.get("task_id"),
+                                  "why": why or "已签"})
+            continue
+        out["left"].append({"key": key,
+                            "why": str(cleared.get("why") or "还没有干净的成立签")})
+    for row in rows:
+        if not _NP.is_exhaustion_proof(row):
+            continue
+        if _S.experiment_is_voided(row):
+            continue
+        out["scanned"] += 1
+        eid = str(row.get("experiment_id") or "")
+        got = _NP.exhaustion_backing(row, root=root_text, statements=stmt_rows)
+        if (str(got.get("state") or "") != _NP.EXHAUSTION_BACKING_DEFECTIVE
+                or str(got.get("verdict") or "") != "有毛病"):
+            continue
+        sha = str(got.get("report_sha256") or "")
+        detail = {
+            "verification_id": "",
+            "experiment_id": eid,
+            "report_path": str(got.get("report_path") or ""),
+            "report_sha256": sha,
+            "defect_step": got.get("defect_step"),
+            "at": "",
+            "ledger": str(got.get("ledger") or ""),
+            "first_finding": str(got.get("why") or "")[:160],
+            "manuscript": str((row.get("observations") or {}).get("proof_manuscript", {})
+                              .get("path") or "") if isinstance(row.get("observations"), Mapping)
+            else "",
+        }
+        one = ensure_exhaustion_resubmit(
+            store=store, root=root_text, experiment_id=eid, report_sha=sha,
+            verification_id="", detail=detail)
+        out["problems"].extend(str(x) for x in (one.get("problems") or []))
+        state = str(one.get("state") or "")
+        entry = {"experiment_id": eid, "key": one.get("key"),
+                 "item_id": one.get("item_id"), "why": one.get("reason")}
+        if state == "opened":
+            out["opened"].append(entry)
+        elif state in ("existing", "closed"):
+            out["existing"].append(entry)
+        elif state == "cleared":
+            out["closed"].append(entry)
+        else:
+            out["skipped"].append(entry)
+        if len(out["opened"]) >= max(1, int(limit)):
+            out["limit_reached"] = True
+            break
+    out["reason"] = (f"扫到 {out['scanned']} 条活着的穷举证明行：新开 "
+                     f"{len(out['opened'])} 条、已在板上 {len(out['existing'])} 条、"
+                     f"收口 {len(out['closed'])} 条、跳过 {len(out['skipped'])} 条")
+    return out
+
+
 # ------------------------------------------------------------------ 穷举报告欠 V 一次会审（2026-12-14）
 
 
@@ -6001,6 +6551,13 @@ def sweep_exhaustion_reviews(*, store: Any, root: str | Path = "",
         out["problems"].extend(str(x) for x in (out["settle"].get("problems") or []))
     except Exception as exc:  # noqa: BLE001 —— 收口没跑成不许带走补开
         out["settle"] = {"checked": False, "reason": f"{type(exc).__name__}: {exc}"}
+    # E 穷举负判的改稿复送义务与这份报告的会审义务同一刻对账（先收口，再给负判补开）。
+    try:
+        out["resubmit"] = sweep_exhaustion_resubmits(store=store, root=root)
+        out["problems"].extend(str(x) for x in (out["resubmit"].get("problems") or []))
+    except Exception as exc:  # noqa: BLE001
+        out["resubmit"] = {"checked": False,
+                           "reason": f"{type(exc).__name__}: {exc}"}
     for row in rows:
         if not _NP.is_exhaustion_proof(row):
             continue

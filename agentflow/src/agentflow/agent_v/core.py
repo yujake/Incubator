@@ -5244,6 +5244,13 @@ class AgentV:
                     "passes": passes, "manuscript": rel,
                     "secretary_judge": (dict(judged[-1].get("judgment") or {})
                                         if judged else {})}
+        # 2026-12-15：未在册穷举这一支的判词也要落成义务。与在册散文分支同一处口径
+        # （`_record_obligations`）：负判 ⇒ 开给 E 的改稿复送义务，正判 ⇒ 收口。
+        # 判据打桩的仍是 `_record_obligations`：摘掉它必须让义务判据变红。
+        obligation = self._record_obligations(pending) if pending else {}
+        if obligation.get("state"):
+            self._emit(f"verify_proof(未在册·穷举)：义务 {obligation.get('state')}"
+                       f"（{obligation.get('reason') or '没有读数'}）")
         # 2026-12-09（probe-resubmit）：穷举这一支的负判同样要撤掉同 sha 的签。
         if stopped == "rejected" and pending:
             self._withdraw_sign_after_fault(sha=sha, row=pending)
@@ -5810,6 +5817,12 @@ class AgentV:
             })
             self._emit(f"verify_proof({sid})：{out['reason']} —— 台账里没有这一签")
             return out
+        # 2026-12-15：在册穷举这一支的判词也要落成义务（与未在册穷举 / 散文分支同一处
+        # 口径 `_record_obligations`）：负判 ⇒ 开给 E 的改稿复送义务，正判 ⇒ 收口。
+        obligation = self._record_obligations(row)
+        if obligation.get("state"):
+            self._emit(f"verify_proof({sid})：穷举义务 {obligation.get('state')}"
+                       f"（{obligation.get('reason') or '没有读数'}）")
         # ---- 2026-11-08：穷举这一路也不翻命题位 --------------------------------
         #
         # 与散文那条路同一把尺：签只落在稿上（侧文件 + 九格块），命题行的第 3 位与

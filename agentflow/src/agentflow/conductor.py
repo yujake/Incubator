@@ -6801,8 +6801,12 @@ class Conductor:
 
         # 2026-12-15（业主裁定「G↔H 同型于 F↔V」）：`h-resubmit@` 的收口条件也是盘上
         # 事实（同一 doc 的当前版 H 干净「成立」），不是 G 自己一句"改完了"。
+        # FC-27：业主已批准（"为什么就 E 侧穷举证明有状况…查 E 侧逻辑"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
+        # 2026-12-15：`e-resubmit@` 的收口条件同样是盘上事实（同一条实验的当前报告出现
+        # V 的干净「成立」签），不是 E 自己一句"改完了"。
         return (str(_OBL.REGISTER_PREFIX), str(_OBL.RESUBMIT_PREFIX),
-                str(_OBL.TIER_PREFIX), str(_OBL.H_RESUBMIT_PREFIX))
+                str(_OBL.TIER_PREFIX), str(_OBL.H_RESUBMIT_PREFIX),
+                str(_OBL.EXHAUSTION_RESUBMIT_PREFIX))
 
     @staticmethod
     def item_move(cur: str, state: str) -> str:
