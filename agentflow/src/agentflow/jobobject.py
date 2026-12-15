@@ -265,14 +265,28 @@ def descendants_of(pid: int, *, max_depth: int = 8) -> list[int]:
 def assign_tree(job: Job, pid: int) -> dict[str, Any]:
     """把根 + 它现有的全部后代都放进作业（新生的子进程自动继承）。
 
+    顺序是「先放根、再枚举后代」：根一落进作业，此后它新生的子进程就继承作业；
+    更早生出来、没继承到的，再由随后的枚举逐个补放。反过来（先枚举、后放根）
+    会在「枚举完成 → 放根完成」之间漏掉一个孩子：它既不在快照里，也没继承到
+    作业，`close(job)` 之后就成了孤儿（探针：把根的 assign 拖慢 0.5 s 可复现）。
+
     返回 `{"assigned": [...], "failed": [...]}` —— 逐个的成败都要留痕：
     "有几个没放进去"正是"这次强杀可能漏进程"的读数。
     """
-    targets = [int(pid)] + descendants_of(pid)
+    root = int(pid)
     assigned: list[int] = []
     failed: list[int] = []
-    for t in targets:
-        (assigned if assign(job, t) else failed).append(t)
+    (assigned if assign(job, root) else failed).append(root)
+    # 根已经在作业里；枚举到的后代若已在作业里（根落进去之后生的），不必再放。
+    for t in descendants_of(root):
+        if t == root or t in (assigned_pids(job).get("pids") or []):
+            continue
+        if assign(job, t):
+            assigned.append(t)
+        elif t in (assigned_pids(job).get("pids") or []):
+            assigned.append(t)
+        else:
+            failed.append(t)
     return {"assigned": assigned, "failed": failed}
 
 
