@@ -52,7 +52,7 @@ TOOL = REPO / "tools" / "verify_role_specs.py"
 SLOTS = 14
 
 #: 机器写法与"人刚手改过"的写法（判据认得的那句形态不能变，变的只是值）。
-_MACHINE = "**现读于 2026-12-14（p377，"
+_MACHINE = "**现读于 2026-12-15（p379，"
 #: 改前写死的那一对（反真空要造出"写回旧值"这个形态；它不随真实文档的观测日漂）。
 _HARDCODED = "**现读于 2026-10-26（p210，"
 _HAND = "**现读于 2026-11-28（p343，"
@@ -262,7 +262,7 @@ def test_the_report_says_whether_the_observation_line_moved(face, tmp_path):
         "改了 14 处之后，剩下的观测槽应当全是'没动'（附录里那两段历史留痕）")
     assert sum(c["lines"] for c in moved["stamp_changes"]) == SLOTS
     assert {c["old"] for c in moved["stamp_changes"]} == {
-        "2026-12-14（p377", "2026-11-28（p343", "2026-12-14"}
+        "2026-12-15（p379", "2026-11-28（p343", "2026-12-15"}
     assert all(c["new"].startswith(_FAKE_DATE) for c in moved["stamp_changes"]), \
         f"读数里的新值不是传进去的那一对：{moved['stamp_changes']}"
     assert {c["file"] for c in moved["stamp_changes"]} == {"docs/ROLE-SPECS-APPENDIX.md"}

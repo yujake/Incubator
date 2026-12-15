@@ -1570,7 +1570,7 @@
 
 > 2026-12-15 业主裁定「G↔H 同型于 F↔V」：H 审的是论文正文本体，而 `documents.content_sha256`
 > 不含正文字节 ⇒ 「H 审过哪一版」另有一把尺（论文正文 sha256）。逐轮审校台账落
-> `out/report/h-review-ledger.jsonl`，H 的判词由框架作为 `h-review@` notice 自动送达 G（与
+> 工作区 `out/report/` 下的 H 逐轮审校台账（文件名以 h-review-ledger 开头），H 的判词由框架作为 `h-review@` notice 自动送达 G（与
 > `h-resubmit@` 义务分开）；`closing` 读现行版三态按这一份。行数现算（与 §3 同形）。
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |

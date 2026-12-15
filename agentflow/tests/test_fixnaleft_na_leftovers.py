@@ -42,7 +42,7 @@ HISTORY = TESTS / "test_readouts_gates_na_is_not_unknown.py"
 OLD_EXPECTATIONS = (
     ("test_lean_switch.py", 18),
     ("test_rehearsal_a_literature_flow.py", 375),
-    ("test_release_acceptance_wiring.py", 127),
+    ("test_release_acceptance_wiring.py", 156),
     ("test_review_acceptance.py", 142),
 )
 
