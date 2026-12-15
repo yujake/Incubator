@@ -135,11 +135,16 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 7df0fb78…）；tool 快照复跑报 same、现 sha bd7bde5c…（那一笔已重冻、本表仍停在
 #: caf96033…）⇒ 这一格补钉；② `prompt_cache_warm.json` 两档按 p377 真跑（关档
 #: $0.046282 / 开档 $0.047058，合计 $0.093340，两趟都没触 0.10 上限；旧值 7ef21c8f…）。
+#: 2026-12-15（p380 / p381 补充钉）：`1179e5e2` 重冻 agent golden、F 字面量与 warm 两档，
+#: 但没改本表 ⇒ 本笔按现值补钉两格 —— ① `prompt_cache_warm.json` 两档末行版本 p381
+#: （旧值 078319cb…）；② `agent_surface_snapshot.json` 的 11 条提示词只差版本行
+#: p379 → p381（旧值 b3172449…）。tool 快照复跑报 same（bedceeb0… 未变）。
+#: 不重新重冻：官方 `refreeze_goldens.py` 两份 golden 都报 `[same]`，产物已在 p381。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "078319cb4c5dcc95e42c55eecc7465ca8f5a0103874153feac689930ec0dd2f8",
+        "56bcd80b40e35f97eaf8ebd576a23753ea3491dd45a8d542357b09e67404915e",
     "tests/golden/agent_surface_snapshot.json":
-        "b3172449c0b1e401ba7a21c356f90e128a56cbd2597ca7a92358fc75e950e56d",
+        "84fe55bbfd81429fe1c5f2e15108a35c837972546acc75634c063444fe3a14cd",
     "tests/golden/tool_surface_snapshot.json":
         "bedceeb052e9aba915100158bbcae139bd874ec5308f392283272164eb9e8f4e",
 }
