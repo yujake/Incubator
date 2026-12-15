@@ -1201,6 +1201,7 @@ def _repair_dispatch(args) -> int:
         "grades": bool(getattr(args, "backfill_grades", False)),
         "owners": bool(getattr(args, "fix_experiment_owner_codes", False)),
         "downgrade": bool(getattr(args, "downgrade_defective_exhaustion", False)),
+        "restore": bool(getattr(args, "restore_defective_exhaustion", False)),
         "voidexp": bool(getattr(args, "void_experiments", False)),
         "backfill": bool(getattr(args, "backfill_voided_by_task", False)),
         "dup": bool(getattr(args, "mark_duplicate", False)),
@@ -1217,6 +1218,7 @@ def _repair_dispatch(args) -> int:
         "grades": "`--backfill-grades`",
         "owners": "`--fix-experiment-owner-codes`",
         "downgrade": "`--downgrade-defective-exhaustion`",
+        "restore": "`--restore-defective-exhaustion`",
         "voidexp": "`--void-experiments`",
         "backfill": "`--backfill-voided-by-task`",
         "dup": "`--mark-duplicate`",
@@ -1270,6 +1272,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_experiment_owner_codes(args)
     if families["downgrade"]:
         return cmd_repair_downgrade_defective_exhaustion(args)
+    if families["restore"]:
+        return cmd_repair_restore_defective_exhaustion(args)
     if families["voidexp"]:
         return cmd_repair_void_experiments(args)
     if families["backfill"]:
@@ -1295,6 +1299,7 @@ def _repair_dispatch(args) -> int:
               "`--fix-claimed-ledger` / `--fix-tier-not-applicable` / "
               "`--fix-inherited-signers` / `--fix-experiment-owner-codes` / "
               "`--downgrade-defective-exhaustion` / "
+              "`--restore-defective-exhaustion` / "
               "`--void-experiments` / `--backfill-voided-by-task` / "
               "`--mark-duplicate` / `--fix-dangling-question-ref` / "
               "`--fix-pending-carrier` / `--selfheal` 之一连用；"
@@ -1641,6 +1646,36 @@ def cmd_repair_downgrade_defective_exhaustion(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in DER.repair_defective_exhaustion_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_restore_defective_exhaustion(args) -> int:
+    """`repair --restore-defective-exhaustion [--apply] [--json]`：按修复后的会审恢复。
+
+    2026-12-15：`--downgrade-defective-exhaustion` 在 2026-12-14 按旧机械会审的判词
+    降了 28 行；旧会审有截断 / 英文 marker 对中文报告 / 推导量当字面量 / 只读包装
+    脚本这几类假阳。本步只碰带那笔降档留痕的行，用修复后的 `exhaustionreport.review`
+    重读它签的那一份 `## 证明`：会审成立 ⇒ 恢复成 proof（留痕标"已复审恢复"）；
+    仍判「有毛病」或材料不一致 ⇒ 保持降档并逐条写理由。缺省 dry-run，先快照再写。
+    退出码：0 = 查成了、没有待恢复的行；1 = 查成了、有待恢复的行（dry-run）或有
+    回读问题；2 = 没查成。
+    """
+    from . import defectiveexhaustionrepair as DER
+
+    root = _root_of(args)
+    st = make_store(root)
+    apply = bool(getattr(args, "apply", False))
+    out = DER.repair_restore_defective_exhaustion(root, st, apply=apply)
+    code = 0 if out.get("checked") else 2
+    if out.get("checked") and (
+            (out.get("problems") or out.get("unmoved") or out.get("unexpected"))
+            or (not apply and out.get("changes"))):
+        code = 1
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in DER.repair_restore_defective_exhaustion_lines(out):
         print(line)
     return code
 
@@ -7077,6 +7112,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把 V 判「有毛病」且仍活着的穷举证明行的 evidence_kind 如实降成 "
                          "cross_check（只改这一格 + 行上留痕；V 签成立 / 没审过 / 已作废的"
                          "不动；写入前快照；缺省 dry-run）")
+    # 2026-12-15：旧机械会审的四类假阳把 28 行误降成 cross_check。只按修复后的
+    # 机械会审重读带降档留痕的行：成立的回 proof，真问题/材料不一致保持降档。
+    sp.add_argument("--restore-defective-exhaustion", action="store_true",
+                    help="把被 --downgrade-defective-exhaustion 降过、且修复后的机械会审"
+                         "判「成立」的行恢复成 proof（留痕标『已复审恢复』；仍判有毛病/"
+                         "材料不一致的保持降档；写入前快照；缺省 dry-run）")
     # 2026-12-12（`temp/inherit4probe/REPORT.md` §4 ①②）：继承进来的工作区里两组
     # 「撤销没落库」与「撤销留痕缺一格」的存量。前者按源会话里的原话补落，
     # 后者只补 voided_by_task 一格（唯一命中才写）。
@@ -7126,6 +7167,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "--fix-claimed-ledger / --fix-tier-not-applicable / "
                          "--fix-inherited-signers / --fix-experiment-owner-codes / "
                          "--downgrade-defective-exhaustion / "
+                         "--restore-defective-exhaustion / "
                          "--void-experiments / --backfill-voided-by-task / "
                          "--mark-duplicate / --fix-dangling-question-ref / "
                          "--fix-pending-carrier / --selfheal 之一连用："

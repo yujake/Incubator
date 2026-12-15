@@ -221,6 +221,29 @@ def test_b_no_v_defect_verdict_is_refused_and_writes_nothing(
     _assert_no_verdict_is_not_downgraded(tmp_path)
 
 
+# ---------------------------------------------------------------- ⑤ 盘上材料不一致
+def test_e_row_sha_that_differs_from_disk_is_refused_not_downgraded(
+        tmp_path: pathlib.Path) -> None:
+    """⑤ 负控：报告在盘上被改、行上还是旧 sha ⇒ 受控拒（stale），不许按旧判词降档。"""
+    st, row = _defective_old_row(tmp_path)
+    eid = str(row["experiment_id"])
+    root = pathlib.Path(st.root)
+    facts = (row.get("observations") or {})["exhaustion_report"]
+    with open(root / str(facts["path"]), "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n<!-- 行上没有重落 -->\n")
+    before = _data_sha(root)
+    out = DER.repair_defective_exhaustion(root, st, apply=False)
+    assert out.get("checked") is True and out.get("changes") == 0, out
+    refused = {str(one.get("id")): one for one in (out.get("refused") or [])}
+    assert set(refused) == {eid}, out.get("refused")
+    assert refused[eid].get("state") == "stale", refused[eid]
+    assert "不一致" in str(refused[eid].get("why") or ""), refused[eid]
+    applied = DER.repair_defective_exhaustion(root, st, apply=True)
+    assert applied.get("checked") is True and applied.get("applied") is False, applied
+    assert _data_sha(root) == before
+    assert _row_of(st, eid).get("evidence_kind") == "proof"
+
+
 # ---------------------------------------------------------------- ④ 反真空
 def test_d_anti_vacuum_dropping_the_verdict_gate_makes_b_red(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
