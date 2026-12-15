@@ -629,23 +629,29 @@ eight, in this order:
 machine, and the local suite is judge-style — it asserts what the framework refuses, not only
 what it produces. The following are stated rather than hidden:
 
-- **The real-machine acceptance target has been reached twice (readings, 2026-11-25).**
-  Both runs finished with **8/8 closing-gate cells, `can_close=true`, exit 0**, and both are
-  exported file by file under [`demo/`](demo/README.md):
+- **The real-machine acceptance target has been reached (readings, 2026-12-16).**
+  The current run finished with the closing gate passing: **8 cells — 6 pass + 2 `na`,
+  `can_close=true`, exit 0**, and is exported file by file under [`demo/`](demo/README.md):
 
   | run | closing gate | spend / wall clock | paper | ledger |
   |---|---|---|---|---|
-  | `demo/sylow-4` | 8/8 · can_close · exit 0 | $1.93 of $3 · 114 min | `out/package/main.pdf`, 7 pages | 4 statements · 4 literature |
-  | `demo/lp-ball-22` | 8/8 · can_close · exit 0 | $7.17 of $10 · 10 h 0 min | `out/package/main.pdf`, 10 pages · `MAPPING.json` 4 rows | 144 statements · 24 experiments · 107 relations · 25 literature |
+  | `demo/my-research-6` | 6 pass + 2 na · can_close · exit 0 | $2.41 of $20 · 4 h 07 min | `out/package/main.pdf` · `MAPPING.json` 11 rows | 402 statements · 119 experiments · 378 relations · 87 dependencies |
 
-  Re-derive the gate with
-  `python -m agentflow --root demo/<run> closing --project-dir demo/<run> --report demo/<run>/out/report/REPORT.md --sid <sid> --cap-usd <cap>`;
+  The paper is *Short Directed Cycles in Orientations of Regular Graphs: the Threshold for
+  p(G)=3* (a graph-theory result: `f(n,k)=3` iff `k>n/2`, and `g(n)` in closed form). It is the
+  first run that went through the **G↔H paper-review loop**: the authoring role G sent the paper
+  to the reviewer H by itself, H's verdict was pinned to the byte sha of `main.tex` (10 rounds,
+  findings fixed and re-submitted), and the delivered version is the reviewed version.
+  [`demo/PAPER-WALKTHROUGH.pptx`](demo/PAPER-WALKTHROUGH.pptx) explains the paper in Chinese with
+  pictures and small examples. Re-derive the gate with
+  `python -m agentflow --root demo/my-research-6 closing --project-dir demo/my-research-6 --sid 2026-12-15 --cap-usd 20`;
   the export carries `data/`, `sessions/`, `verifications/` and `out/` so every number above is
   recomputable from the directory itself. **Caveats that do not go away:** Lean was off, so no
-  proof is machine-checked (the top tier is a V line-by-line signature); the lp-ball piecewise-max
-  claim is numerically supported (a stated strong conjecture) except the four signed theorems; and
-  ten statements remain unsigned with one manuscript unrepaired — recorded in the export, and not
-  a blocker of the gate.
+  proof is machine-checked (the top tier is a proof read line by line by the reviewer role); the
+  closing gate's `load_bearing` cell is `na` (no theorem-grade claim) and `literature_pending` is
+  `na` too — neither counts in the gate's denominator. The workspace was inherited from
+  `my-research-4` and carried over only the exhaustive-proof experiment rows whose verifier
+  backing is real.
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
   `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion

@@ -82,7 +82,7 @@ python scripts/lint_rules.py
 
 - **上游（本仓库内）**：仓库根的 [`../AGENTS.md`](../AGENTS.md)（agent 的工作方式规矩 R1–R9）；
   旧离线演示的模块与夹具已退场（2026-11-22 DEMORETIRE，见下"边界"一节），`../demo/` 现是两次
-  真机验收的逐文件导出（`sylow-4` / `lp-ball-22`，见 [`../demo/README.md`](../demo/README.md)）；
+  真机验收的逐文件导出（`my-research-6`，见 [`../demo/README.md`](../demo/README.md)）；
   要看产物长什么样也可回一个真机工作区的 `out/` / `manuscripts/` / `work/`（`projects/` 本地、不入库；`reports/` 已于 2026-11-22 退役）。
 - **下游（运行时）**：每个工作区 `<ws>/` 自己是一套：`data/` 台账、`manuscripts/` 正文、`work/` 草稿与交接账本（`work/handoffs.jsonl`）、`out/` 产物、`sessions/` 会话。
   产品代码**不写工作区以外的地方**。
@@ -102,6 +102,6 @@ python scripts/lint_rules.py
   （自检素材）全部删除；`agentflow demo` 仍能解析，但只做受控退场（exit 2 + 说明）。
   离线检索（`--provider fixture`）保留，候选清单改由调用方放在
   `<工作区>/fixtures/candidates.json`。仓库根的 `demo/` 目录现在装的是两次真机验收的
-  逐文件导出（`sylow-4` / `lp-ball-22`），不是旧的离线演示。
+  逐文件导出（`my-research-6`），不是旧的离线演示。
 - **`src/agentflow/specs/` 与 `src/agentflow/webui/` 是禁改区族**（FC-27 的 auth-audit 一组）：
   改它们要 2 名 reviewer，见 `AGENTS.md`。

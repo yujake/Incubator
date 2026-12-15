@@ -159,7 +159,7 @@ B 类的名字是「框架认领它的凭证」：名字不对，这份产物就
 
 ---
 
-## 5. 真机读数（2026-11-25，本规范落地时）
+## 5. 真机读数（2026-11-25，本规范落地时；当时的两份 demo 已被本次 my-research-6 取代）
 
 `python scripts/check_wellformed.py --root <工作区> --kind workspace_layout` 的原样读数：
 
