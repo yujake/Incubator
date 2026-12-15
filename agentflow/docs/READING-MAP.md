@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **513 个 `.py`、407,418 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,914 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **513 个 `.py`、407,425 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,914 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1565,6 +1565,17 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `defectiveexhaustionrepair.py` | 769 | `repair --downgrade-defective-exhaustion` / `--restore-defective-exhaustion` 的实现体（都缺省 dry-run）：降档按 `numericproof.exhaustion_backing` 逐条问 V 的台账（只把 V 判「有毛病」且仍活着的穷举证明行降成 `cross_check`，每行 `observations.evidence_downgrade` 留痕）；恢复只碰带降档留痕的行，用修复后的 `exhaustionreport.review` 重读它签的那份 `## 证明`（成立的回 proof 并标「已复审恢复」，仍判有毛病/材料不一致的保持降档）；两份各自写前快照、写后逐行回读、账追加一行 | 第 1 层 · 数据面（工作区级修复动作，不是模型的动作；与 `voidexperimentsrepair.py` / `signcarrierrepair.py` 同族） |
+
+### §1.22 2026-12-15 新落的模块：H 的论文审校台账与判词送达
+
+> 2026-12-15 业主裁定「G↔H 同型于 F↔V」：H 审的是论文正文本体，而 `documents.content_sha256`
+> 不含正文字节 ⇒ 「H 审过哪一版」另有一把尺（论文正文 sha256）。逐轮审校台账落
+> `out/report/h-review-ledger.jsonl`，H 的判词由框架作为 `h-review@` notice 自动送达 G（与
+> `h-resubmit@` 义务分开）；`closing` 读现行版三态按这一份。行数现算（与 §3 同形）。
+
+| 模块 | 行数 | 一句话职责 | 它在哪一层 |
+|---|---:|---|---|
+| `hreviews.py` | 297 | H 的论文审校台账与判词送达：`record_round` / `read_rounds`（逐轮一行，三态 `checked` 不折平）、`current_paper`（tex 优先 / pdf 退路的现行正文 sha256）、`review_standing`（判词钉的是不是现行版：`unreviewed` / `current` / `stale` / `unknown`，老行显式标 `unpinned`）、`deliver_verdict`（判词作为 `h-review@` notice 交 G，幂等键带轮次） | 第 4 层 · 角色面（`review_tools._set_doc_status` / `obligations.record_h_verdict` / `closing` / `agent_loop` 共用；判据 `tests/test_h_review_loop_is_f_pair.py`） |
 
 ---
 

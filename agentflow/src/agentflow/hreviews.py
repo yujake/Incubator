@@ -61,7 +61,7 @@ def record_round(root: Any, *, doc_id: str, round_no: int, verdict: str,
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "a", encoding="utf-8", newline="\n") as fh:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            fh.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
     except OSError as exc:
         return {"checked": False, "path": H_LEDGER_REL, "row": row,
                 "reason": f"H 审校台账没写进去（{type(exc).__name__}: {exc}）"}

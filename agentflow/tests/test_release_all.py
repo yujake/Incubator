@@ -4656,6 +4656,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     "workdemand.py": ("回合类型判据：按「这条投递要不要它干活」（expects=work / kind=message / "
                       "input_key=relay@）判执行回合还是监控回合，另给新鲜度窗口与三态；判据 "
                       "test_wake_demands_work_is_an_execution_turn"),
+    # 2026-12-15（业主裁定「G↔H 同型于 F↔V」）：H 的论文审校台账与判词送达。
+    # 为什么必须是顶层模块而不是 `tools/` 下的一件工具：`review_tools` 的审校落库要写逐轮台账、
+    # `obligations.record_h_verdict` 要把判词作为 notice 自动送达 G、`closing` 要读「判词钉的是不是
+    # 现行论文正文」那把尺 —— 三处互不相干的路径共用同一份 sha/三态读数，放进角色包或工具包会让
+    # 另外两条路 import 一个角色/工具模块；判据 `tests/test_h_review_loop_is_f_pair.py` 也直接调它。
+    "hreviews.py": ("H 的论文审校：逐轮台账（record_round / read_rounds，落 out/report/h-review-ledger.jsonl）、"
+                    "现行论文正文 sha 的三态（current_paper）与判词钉住的是否现行版（review_standing）、"
+                    "判词自动送达 G（deliver_verdict，h-review@ notice）"),
 }
 
 
