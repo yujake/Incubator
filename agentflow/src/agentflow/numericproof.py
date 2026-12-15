@@ -2066,7 +2066,7 @@ def exhaustion_backing(experiment: Mapping[str, Any] | None, *, root: Any,
         "checked": False, "state": EXHAUSTION_BACKING_UNCHECKED, "backed": False,
         "experiment_id": str(row.get("experiment_id") or ""),
         "statement_id": str(statement_id or "").strip(),
-        "report_path": "", "report_sha256": "",
+        "report_path": "", "report_sha256": "", "recorded_report_sha256": "",
         "verdict": "", "defect_step": None, "ledger": "",
         "why": "", "problems": [],
     }
@@ -2090,15 +2090,46 @@ def exhaustion_backing(experiment: Mapping[str, Any] | None, *, root: Any,
         out["problems"] = [_refusal_unchecked(out["why"])]
         return out
     facts = _ER.report_facts(row)
-    want_sha = str(facts.get("sha256") or "").strip().lower()
+    recorded_sha = str(facts.get("sha256") or "").strip().lower()
     want_path = norm_rel(facts.get("path"))
-    out.update(report_path=want_path, report_sha256=want_sha)
+    want_sha = recorded_sha
+    out.update(report_path=want_path, report_sha256=want_sha,
+               recorded_report_sha256=recorded_sha)
     if not want_sha or not want_path:
         out.update(checked=True, state=EXHAUSTION_BACKING_UNSIGNED,
                    why=("②③ 没有落盘读数（`observations.exhaustion_report` 里没有 path/sha256）"
                         "⇒ V 没有可签的对象，这一行不算被签过（不是「V 审过、没毛病」）"))
         out["problems"] = [_refusal(out["why"])]
         return out
+    # 背书匹配的对象是盘上现在这一份：行上记的 sha 是落行时的历史事实。
+    # 行上与盘上不一致 ⇒ 先判材料不一致（state=stale），不拿旧 sha 去问旧判词定生死。
+    disk = _ER.read_report(root, want_path)
+    disk_sha = str(disk.get("sha256") or "").strip().lower()
+    material_why = ""
+    if not disk.get("ok") or not disk_sha:
+        material_why = ("盘上的 E 报告读不成立（" + "；".join(
+            str(item) for item in (disk.get("problems") or [])) +
+            "）⇒ 材料不一致，先补报告/重落行，不拿旧判词定生死")
+    elif disk_sha != recorded_sha:
+        material_why = (f"行上记录的报告 sha {recorded_sha[:12]}… 与盘上当前 "
+                    f"{disk_sha[:12]}… 不一致 ⇒ 报告改过但行没有重落（材料不一致），"
+                    "不拿旧判词定生死")
+    else:
+        try:
+            recorded_bytes = int(facts.get("bytes") or 0)
+        except (TypeError, ValueError):
+            recorded_bytes = 0
+        if recorded_bytes and recorded_bytes != int(disk.get("bytes") or 0):
+            material_why = (f"行上记录的报告字节数 {recorded_bytes} 与盘上当前 "
+                        f"{int(disk.get('bytes') or 0)} 不一致 ⇒ 报告改过但行没有重落"
+                        "（材料不一致），不拿旧判词定生死")
+    if disk_sha:
+        out["report_sha256"] = disk_sha
+    if material_why:
+        out.update(checked=True, state=EXHAUSTION_BACKING_STALE, why=material_why)
+        out["problems"] = [_refusal(material_why)]
+        return out
+    want_sha = disk_sha
     column = proof_column(row)
     sid = str(statement_id or "").strip() or statement_id_for_column(statements, column)
     out["statement_id"] = sid
