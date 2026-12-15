@@ -518,7 +518,7 @@ const AUTH_LAYERS: readonly string[] = [
   "设置写面（只有改设置才要）",
 ];
 
-/** 一句正文。行宽由 `.help-body` 的 72ch 限住，段间距统一。 */
+/** 一句正文。行宽由 `.help-p` 的 72ch 限住，段间距统一。 */
 function P(props: { children: ComponentChildren }) {
   return <p class="help-p">{props.children}</p>;
 }

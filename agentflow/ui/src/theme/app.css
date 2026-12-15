@@ -1172,7 +1172,8 @@ table.grid tr.grid-detail-row td.grid-detail {
  *
  * 三条约束来自现场：正文一段到底、行宽顶满 1200+ px；命令与散文同字号同底色；
  * 表格第一列被折成两行。这里把它们各钉成一条规则：
- * - `.help-body` 限宽 72ch；`.help-p` 段间距统一；
+ * - `.help-p` 散文限宽 72ch；`.help-p` 段间距统一（2026-12-15：1120 版式下
+ *   代码块 / 表格 / 术语表改用主列全宽，散文仍保持阅读限宽）；
  * - 命令一律 `.help-code` 里的 `<pre><code>`（等宽、背景、边框），复制按钮在头上；
  * - 静态表放 `.help-table-scroll`：窄屏横滚、表头 nowrap、列宽按内容。
  * 颜色一律走令牌（`test_app_css_uses_only_tokens` 会拦裸色值）。
@@ -1291,11 +1292,14 @@ table.grid tr.grid-detail-row td.grid-detail {
   color: var(--dsw-alias-label-secondary);
 }
 
+/* 2026-12-15：正文卡在 1120 版式下把主列全宽留给代码块 / 表格 / 术语表；
+   散文（`.help-p`）仍守 72ch 的阅读限宽，不跟着拉成一行到底。 */
 .help-body {
-  max-width: 72ch;
+  max-width: none;
 }
 
 .help-p {
+  max-width: 72ch;
   margin: 0 0 var(--sp-3);
   font-size: var(--fs-2);
   line-height: 1.75;
