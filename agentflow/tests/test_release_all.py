@@ -4657,6 +4657,15 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                                      "其余逐条进 refused / retired / already。为什么是顶层模块："
                                      "工作区级数据修复，不是任何角色的动作；判据要能在不装配"
                                      "工具面的情况下直接调它",
+    # 2026-12-15（真机 `my-research-4`：E 侧穷举负判没有复送义务、改报告破坏行绑定）：
+    # 两个工作区级数据修复动作的顶层实现体，与上面的 defectiveexhaustionrepair 同族。
+    "exhaustionrestorerepair.py": "`repair --restore-defective-exhaustion` 的实现体"
+                                  "（repair_restore_defective_exhaustion）：按修复后的 V 会审"
+                                  "把被误降档的穷举证明行恢复成 proof，并把重审判定落成 V 台账行",
+    "exhaustionrelinkrepair.py": "`repair --relink-exhaustion-report` 的实现体"
+                                  "（repair_relink_exhaustion_report）：E 改了报告之后"
+                                  "把行上记的报告 sha 重落到盘上当前版（只碰 E 穷举族、有 V 负判、"
+                                  "盘上已换版的行；写前快照、写后回读）",
     # 2026-12-14（真机 `my-research-4`：「被唤醒」不再等于「监控回合」）：回合类型的唯一判据。
     # 为什么必须是顶层模块而不是 `tools/` 下的一件工具：它不是模型的动作，是循环在开一个
     # 回合之前问的那一句判据（`agent_loop._monitor_block` 与 `_open_item_rows` 读它），

@@ -1577,6 +1577,8 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `hreviews.py` | 297 | H 的论文审校台账与判词送达：`record_round` / `read_rounds`（逐轮一行，三态 `checked` 不折平）、`current_paper`（tex 优先 / pdf 退路的现行正文 sha256）、`review_standing`（判词钉的是不是现行版：`unreviewed` / `current` / `stale` / `unknown`，老行显式标 `unpinned`）、`deliver_verdict`（判词作为 `h-review@` notice 交 G，幂等键带轮次） | 第 4 层 · 角色面（`review_tools._set_doc_status` / `obligations.record_h_verdict` / `closing` / `agent_loop` 共用；判据 `tests/test_h_review_loop_is_f_pair.py`） |
+| `exhaustionrestorerepair.py` | 440 | `repair --restore-defective-exhaustion` 的实现体（`repair_restore_defective_exhaustion`）：按修复后的 V 会审把被误降成 cross_check 的穷举证明行恢复成 proof，并把重审判定落成一条可追溯的 V 台账行 | 第 4 层 · 系统面（`repair` 的 `--restore-defective-exhaustion` / `--relink-exhaustion-report`；与 `defectiveexhaustionrepair.py` 同族；判据 `tests/test_e_exhaustion_repair_lands_verdict.py` / `tests/test_e_exhaustion_report_relink.py`） |
+| `exhaustionrelinkrepair.py` | 328 | `repair --relink-exhaustion-report` 的实现体（`repair_relink_exhaustion_report`）：E 改了报告之后，把行上记的报告 sha 重落到盘上当前版（只碰 E 穷举族、有 V 负判、盘上已换版的行） | 第 4 层 · 系统面（`repair` 的 `--restore-defective-exhaustion` / `--relink-exhaustion-report`；与 `defectiveexhaustionrepair.py` 同族；判据 `tests/test_e_exhaustion_repair_lands_verdict.py` / `tests/test_e_exhaustion_report_relink.py`） |
 
 ---
 
