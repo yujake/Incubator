@@ -5095,3 +5095,49 @@ FC-27 业主批准 1/2）的收口：那一笔把 `manuscripts.adopt_claim` 注�
 未变（15 格）。
 
 本笔 = p377
+
+#: p377 → p378（2026-12-15，G↔H 审稿环同型于 F↔V）
+
+这一笔（`ecab2fdf`）落 H 判词自动送达 G 与 M 的送 H 审 brief / 验收表两行。
+
+- H 的审稿环：新增 `hreviews.py`（H 的逐轮审校台账 `out/report/h-review-ledger.jsonl`、
+  现行论文正文 sha 三态、判词作为 `h-review@` notice 自动送达 G）；`obligations.record_h_verdict`
+  接 `deliver_verdict`，与 `h-resubmit@` 义务分开。
+- M 的声明正文（`specs/m.py`，模型面）：写论文 brief 明写「送 H 审」；交付论文包时验收表
+  还须声明 H 审校两行 `reviewed_current_rows` / `review_files`。这一笔只改 M 的这两条 policy，
+  `PROMPT_VERSION` p377 → p378；十一格摘要里只有 M 换值（`recompute_prompt_digests.py --write`
+  现算，不手抄）。
+- 边界：不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p378
+
+#: p378 → p379（2026-12-15，G 可自选环境但须交代依据）
+
+这一笔（`64718ea0` / `84d642fe` / `e01d7ea0` 并线收口）把业主 2026-12-15 的环境裁定
+落进 G 的教法，并把 p379 的冻结面补齐。
+
+- G 的声明正文（`specs/g.py`）：`WRITING_SCOPE` / `WRITING_SCOPE_NO_LEAN` 把「台账 kind
+  绑定环境」改成按行文逻辑在 theorem / lemma / proposition / corollary 四档自选，并要求
+  每个承重环境交代依据（更早环境的 `\ref` 或「首次给出」），同时禁止把在册定理类命题
+  改印成 Example / Definition 降档逃承重。为守住 p333 的 11,808 字节线，把 G 的 policy
+  里那条指针压缩 19 字（不抬线、27 条义务锚点一条不删）。
+- M 的 policy 字数债：p378 往 M 的写论文 brief 加送 H 审与验收表两行后越过
+  `test_wcdebt` 的 26,885 字线 ⇒ 不改线、不删义务，只压缩同义长句与冗余说明
+  （`M_policy` 27,293 → 26,876），78 条锚点与两张规则表逐条仍在。
+- 连带机械动作：`PROMPT_VERSION` p378 → p379（`_FROZEN_PROMPT_VERSION` 同抬）；
+  `_FROZEN_PROMPT_DIGESTS` 按 `recompute_prompt_digests.py --write` 重算（G / M 两格
+  按现值，不手抄）；`tests/fixtures/f_prompt_literals.json` 与
+  `tests/golden/agent_surface_snapshot.json` 官方 `--write` 重冻（tool golden 随本批另一路
+  的 declaration 修复一并按现值）；`tests/fixtures/prompt_cache_warm.json` 按
+  `scripts/warm_prompt_cache.py` 两档真跑（先关后开）重落：正式读数只收默认
+  `--cap-usd 0.10` 的两趟（关档 0.006979 / 开档 0.007573；首趟冷前缀停在半趟与临时抬
+  cap 的趟不进正式读数），两档均 p379、各 12 目标（L 在关档受控缺席）。
+- 边界：不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p379

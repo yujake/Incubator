@@ -117,19 +117,24 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: `reason=version_bumped`）；那一笔此前已重冻两份 golden 与契约基线、却没重钉本表 ⇒
 #: 本笔把四格按现值重钉（agent / tool golden、契约基线、f_prompt_literals；
 #: 其余四份未动）。重钉之后语义不变：这八份冻结产物在这一刻是这一版。
+#: 2026-12-15 p378 / p379（G↔H 审稿环 `ecab2fdf` + G 的环境教法 `64718ea0`，并线收口）：
+#: 按官方 `--write` 重冻 agent golden、tool golden（随另一路的 declaration 修复）与
+#: `f_prompt_literals.json`（仍 3640 条，只换 prompt_version / model_surface）；
+#: 本表按现值重钉这三格（其余五份未动）。warm 两档按 p379 真跑，`_VERSION_ARTIFACTS`
+#: 的 prompt_cache_warm 一格按现值重钉；重钉之后这八份仍是收口那一刻的这一版。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797166066504383400,
-            "69ce1788c0b3ba986ceca027f301abf6c876a56eda4bf721c8ad4b2f453b1d7e"),
+            1797318377304214700,
+            "b3172449c0b1e401ba7a21c356f90e128a56cbd2597ca7a92358fc75e950e56d"),
     "tests/golden/tool_surface_snapshot.json": (
-            1797157843662177000,
-            "bd7bde5c92625aa416a544cf060d3ae1f9c55bffd652e5dcc312a8c98456df49"),
+            1797318385894806800,
+            "bedceeb052e9aba915100158bbcae139bd874ec5308f392283272164eb9e8f4e"),
     "tests/fixtures/tool_declaration_baseline.json": (
         1797157810919839900,
         "06184af8ccf56e48cd6a16574ac307fd280f6d376d31783c53ad0d5fa2ae239b"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797166083094871300,
-        "d741947273f7adc056c959f0352450d36e8f308c5e0be5d63af317e3501954fb"),
+        1797318420225096000,
+        "65f3b10bcd8cf6ec8f0195af387bd815553ef1571743d92704e45855cacdd85d"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
@@ -332,7 +337,10 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 2026-12-14：`1a5ac08e` 新落的 `workdemand.py` 里那个公开布尔面
     # `is_work_demand_item` 生产侧零读者（生产读口是证据串与三态读数，这一格只有判据读）
     # ⇒ 按判据失败信息补 1 行，242 → 243。只改数字 pin，判据与核对面一格未动。
-    assert len(rows) == 243, len(rows)
+    # 2026-12-15（G↔H 审稿环 `ecab2fdf`）：新模块 `hreviews.py` 的 `read_rounds`
+    # （生产侧零读者、测试在读）与 `obligations.h_resubmit_sha_of`（全仓零提及）
+    # ⇒ 按判据失败信息各补 1 行（243 → 245）。只改数字 pin，判据与核对面一格未动。
+    assert len(rows) == 245, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

@@ -137,11 +137,11 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: $0.046282 / 开档 $0.047058，合计 $0.093340，两趟都没触 0.10 上限；旧值 7ef21c8f…）。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "d72f96f3f43c72e4bb3eae7cb2c0faa585239cd87fa4597e7bfe37abb3d6fcc9",
+        "078319cb4c5dcc95e42c55eecc7465ca8f5a0103874153feac689930ec0dd2f8",
     "tests/golden/agent_surface_snapshot.json":
-        "69ce1788c0b3ba986ceca027f301abf6c876a56eda4bf721c8ad4b2f453b1d7e",
+        "b3172449c0b1e401ba7a21c356f90e128a56cbd2597ca7a92358fc75e950e56d",
     "tests/golden/tool_surface_snapshot.json":
-        "bd7bde5c92625aa416a544cf060d3ae1f9c55bffd652e5dcc312a8c98456df49",
+        "bedceeb052e9aba915100158bbcae139bd874ec5308f392283272164eb9e8f4e",
 }
 
 

@@ -445,7 +445,7 @@ SPEC = AgentSpec(
             "号只从台账读（`stmt:` / `lit:` / `exp:`），不自己拼；② 强度与证据相称 —— "
             "`documents.claims` 里 `evidence_kind=proof` 不写「机器验证」，`cross_check` 自动带免责声明，"
             "`proof_review` 写明「逐行审阅、未经机器检查」；③ 结构照台账 —— 定理类环境只来自 "
-            "`statements` 里定理类的行（每一条命题一个环境；环境档位由你按行文逻辑自选，但要交代依据，见下文）；"
+            "`statements` 里定理类的行（环境可自选，须交代依据，见下文）；"
             "④ 自检再落库 —— `doc.build_document` 会跑成文门 + 逐条 `doc.scan_claim` + 引用核对，"
             "被拒就按点名的那条改，别换说法重交；⑤ 登记 —— `documents.doc_id` / `content_sha256` "
             "落库后读回，对应表用 `doc.write_mapping` 按 `(stmt_id, path_group)` 出行。",

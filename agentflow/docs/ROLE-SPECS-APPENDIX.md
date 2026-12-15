@@ -36,9 +36,9 @@
 
 ---
 
-## R0.1 [附录·实测] 130 个工具的公共事实（机械读数，现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`））
+## R0.1 [附录·实测] 130 个工具的公共事实（机械读数，现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`））
 
-**handler 的形态**（现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`））：`functools.partial` **124** / `lambda` **6** / 具名闭包 **0**（共 130）。
+**handler 的形态**（现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`））：`functools.partial` **124** / `lambda` **6** / 具名闭包 **0**（共 130）。
 
 ```powershell
 python -c "import collections,functools,tempfile,pathlib;from agentflow.store import Store;from agentflow.tools import ROLES,build_registry;d=pathlib.Path(tempfile.mkdtemp());st=Store(d);st.init();r=build_registry(store=st,workspace_root=d,roles=tuple(ROLES)).registry;c=collections.Counter('partial' if isinstance(s.handler,functools.partial) else ('lambda' if getattr(s.handler,'__name__','')=='<lambda>' else ('closure' if getattr(s.handler,'__closure__',None) else 'function')) for s in r._specs.values());print(dict(c))"
@@ -128,7 +128,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## A.4 [附录·实测] 工具面明细（54 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role A`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role A`
 
 | 维度 | 读数 |
 |---|---|
@@ -149,7 +149,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## B.4 [附录·实测] 工具面明细（40 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role B`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role B`
 
 | 维度 | 读数 |
 |---|---|
@@ -170,7 +170,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## C.4 [附录·实测] 工具面明细（42 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role C`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role C`
 
 | 维度 | 读数 |
 |---|---|
@@ -193,7 +193,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## D.4 [附录·实测] 工具面明细（58 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role D`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role D`
 
 | 维度 | 读数 |
 |---|---|
@@ -214,7 +214,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## E.4 [附录·实测] 工具面明细（42 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role E`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role E`
 
 | 维度 | 读数 |
 |---|---|
@@ -235,7 +235,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## F.4 [附录·实测] 工具面明细（49 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role F`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role F`
 
 | 维度 | 读数 |
 |---|---|
@@ -256,7 +256,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## G.4 [附录·实测] 工具面明细（56 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role G`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role G`
 
 | 维度 | 读数 |
 |---|---|
@@ -277,7 +277,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## H.4 [附录·实测] 工具面明细（46 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role H`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role H`
 
 | 维度 | 读数 |
 |---|---|
@@ -298,7 +298,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## V.4 [附录·实测] 工具面明细（30 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role V`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role V`
 
 | 维度 | 读数 |
 |---|---|
@@ -319,7 +319,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## L.4 [附录·实测] 工具面明细（32 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role L`
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`python -m agentflow.cli tools --role L`
 
 | 维度 | 读数 |
 |---|---|
@@ -338,7 +338,7 @@ python -c "import collections,functools,tempfile,pathlib;from agentflow.store im
 
 ## M.4 [附录·实测] 工具面明细（41 件）
 
-**现读于 2026-12-14（p377，`AGENTFLOW_LEAN_ENABLED=1`）**：`build_registry(...).for_role("M")`（`cli tools --role` 的 choices 里没有 M）
+**现读于 2026-12-15（p379，`AGENTFLOW_LEAN_ENABLED=1`）**：`build_registry(...).for_role("M")`（`cli tools --role` 的 choices 里没有 M）
 
 | 维度 | 读数 |
 |---|---|
@@ -1151,7 +1151,7 @@ $env:PYTHONPATH='src'; $env:PYTHONIOENCODING='utf-8'; $env:PYTHONUTF8='1'
 
 | # | 命令 | 当次实测输出（摘要） | 退出码 |
 |---:|---|---|---:|
-| 1 | `python -m agentflow.cli tools` | `工具总数：130（已装模块 18…）`；`各角色工具数：{'A': 54, 'B': 40, 'C': 42, 'D': 58, 'E': 42, 'F': 49, 'G': 56, 'H': 46, 'V': 30, 'L': 32, 'M': 41}`；`只读角色写工具泄漏：{'C': ['analysis.edit_report', 'analysis.register_report', 'clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'fs.edit', 'fs.write'], 'H': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'review.record_finding', 'review.report', 'review.review_document', 'review.verify_fixes'], 'V': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'verify.verify_proof']}（!! 有泄漏）`（现读于 2026-12-14；Lean 关着时是 `工具总数：127`） | 0 |
+| 1 | `python -m agentflow.cli tools` | `工具总数：130（已装模块 18…）`；`各角色工具数：{'A': 54, 'B': 40, 'C': 42, 'D': 58, 'E': 42, 'F': 49, 'G': 56, 'H': 46, 'V': 30, 'L': 32, 'M': 41}`；`只读角色写工具泄漏：{'C': ['analysis.edit_report', 'analysis.register_report', 'clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'fs.edit', 'fs.write'], 'H': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'review.record_finding', 'review.report', 'review.review_document', 'review.verify_fixes'], 'V': ['clock.alarm_start', 'clock.periodic_start', 'clock.periodic_stop', 'clock.timer_cancel', 'clock.timer_purpose', 'clock.timer_start', 'clock.wait_any', 'conductor.ack', 'conductor.escalate', 'conductor.post_task', 'verify.verify_proof']}（!! 有泄漏）`（现读于 2026-12-15；Lean 关着时是 `工具总数：127`） | 0 |
 | 2 | `python -m agentflow.cli tools --role E` | 正常输出 E 的工具清单（**不再是 `invalid choice`**） | 0 |
 | 3 | `python -m pytest --collect-only -q` | `5433/5461 tests collected (28 deselected) in 8.28s` | 0 |
 | 4 | `python -m agentflow.agent_a` | `[agent_a 自检] 24/24 项通过` | 0 |
