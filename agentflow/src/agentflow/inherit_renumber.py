@@ -91,6 +91,7 @@ BARE_ID_CELLS: dict[str, tuple[tuple[str, str], ...]] = {
     "experiments": (
         # `for_question_id` 指 `research_questions`（不继承 ⇒ 没有映射，原样留）
         ("observations.numeric_manuscript.experiment_id", "experiments"),
+        ("observations.exhaustion_report.experiment_id", "experiments"),
     ),
     "dependencies": (
         ("source_lit_id", "literature"),

@@ -80,15 +80,38 @@
 5 条行内引用被拒）、`analysis_reports` 1/3、`documents` 2/2（摘 1 条 citation、删 1 条
 claim）、`statements` 23/29。
 
+## 实验行（`experiments`）：同一把尺的另一半（2026-12-15）
+
+业主「继承时不是只继承好的东西吗？半吊子的为什么继承？」把同一口径补到证据主张上：
+非 formal 的 `evidence_kind=proof` 只认 `numericproof.exhaustion_backing(...).state
+== "signed"`，formal proof 按 `verifier_output` 非空，`cross_check` / `heuristic`
+照旧；`voided` 不单独裁量（理由与读数落进 `triage.experiments.voided`）。实现与
+悬空引用裁剪在 :mod:`agentflow.inherit_experiment_filter`，本模块再导出并把
+`experiment_triage` 接入 `filter_tables` / `registrable_closure`。
+
 本模块只读源、不改源；不写盘、不发号。
 """
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from . import schema as S
 from . import inherit_closure as IC
+from .inherit_experiment_filter import (EXPERIMENT_REASONS, KEPT_NON_PROOF,
+                                          KEPT_PROOF_FORMAL, KEPT_PROOF_SIGNED,
+                                          REJECT_EXPERIMENT_UNKNOWN_ROUTE,
+                                          REJECT_PROOF_DEFECTIVE,
+                                          REJECT_PROOF_NO_VERIFIER_OUTPUT,
+                                          REJECT_PROOF_STALE, REJECT_PROOF_UNCHECKED,
+                                          REJECT_PROOF_UNKNOWN_ROUTE,
+                                          REJECT_PROOF_UNSIGNED, _EXP_TOKEN_RE,
+                                          _EXP_TRIM_FIELDS, _clean_at_path,
+                                          _clean_exp_tokens,
+                                          _iter_exp_ref_fields,
+                                          _trim_dangling_experiment_refs,
+                                          experiment_triage)
 
 #: 进了目标台账的三档（读数按它们数 `kept`）。
 KEPT_SIGNED = "inherit_real_v_sign"
@@ -121,7 +144,6 @@ REASONS: tuple[str, ...] = (
 
 #: 非命题行（产品词表；不在本模块另立一份）。
 NON_PROPOSITION_KINDS: tuple[str, ...] = tuple(S.STATEMENT_NON_PROPOSITION_KINDS)
-
 
 def _id_field() -> str:
     return str(S.TABLES["statements"]["id_field"])
@@ -397,14 +419,28 @@ def _deep_stmt_refs(obj: Any) -> set[str]:
 
 
 def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *,
-                  root: str | Path) -> dict[str, Any]:
-    """按筛选结果裁七张表（并逐条记"丢了什么、为什么"）。"""
+                  root: str | Path,
+                  experiments_triage: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """按筛选结果裁表（命题与实验两层；并逐条记"丢了什么、为什么"）。"""
     kept = {str(x) for x in (triage.get("kept") or [])}
+    if experiments_triage is None:
+        experiments_triage = experiment_triage(
+            root, tables.get("experiments") or [],
+            statements=tables.get("statements") or [])
+    exp_tri = dict(experiments_triage)
+    exp_kept = {str(x) for x in (exp_tri.get("kept") or [])}
     out: dict[str, list[dict]] = {table: list(rows or [])
                                   for table, rows in tables.items()}
     field = _id_field()
     out["statements"] = [dict(row) for row in (tables.get("statements") or [])
                          if str(row.get(field) or "") in kept]
+    out["experiments"] = [dict(row) for row in (tables.get("experiments") or [])
+                          if str(row.get("experiment_id") or "") in exp_kept]
+    # 引用面：裁掉非签绑定字段里的 exp: 悬空引用，保留签绑定字段并逐条记读数。
+    for table in ("statements", "experiments"):
+        out[table] = [copy.deepcopy(row) for row in out[table]]
+    dangling = _trim_dangling_experiment_refs(out, exp_kept)
+    exp_tri["dangling_exp_refs"] = dangling
     # ---- `derived_from[]`（裸号，`_CITATION_RE` 不认它）
     derived_rows: list[dict[str, Any]] = []
     for row in out["statements"]:
@@ -536,6 +572,15 @@ def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *
                        "kept": len(out["statements"]),
                        "rejected": len(triage.get("rejected") or []),
                        "by_reason": dict(triage.get("by_reason") or {})},
+        "experiments": {"scanned": int(exp_tri.get("scanned") or 0),
+                        "kept": len(out["experiments"]),
+                        "rejected": len(exp_tri.get("rejected") or []),
+                        "by_reason": dict(exp_tri.get("by_reason") or {}),
+                        "states": dict(exp_tri.get("states") or {}),
+                        "formal": int(exp_tri.get("formal") or 0),
+                        "voided": dict(exp_tri.get("voided") or {}),
+                        "unknown": [dict(x) for x in (exp_tri.get("unknown") or [])],
+                        "dangling_exp_refs": list(dangling)},
         "dependencies": {"scanned": len(tables.get("dependencies") or []),
                          "kept": len(deps_kept), "dropped": deps_dropped,
                          "unparsed_used_by": deps_unparsed},
@@ -551,19 +596,37 @@ def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *
                       "residual_refs": residual},
         "derived_from": {"rows": derived_rows},
     }
-    return {"tables": out, "readings": readings}
+    return {"tables": out, "readings": readings, "experiments_triage": exp_tri}
 
 
 def triage_summary(triage: Mapping[str, Any]) -> dict[str, Any]:
     """落进继承台账/CLI 的那一小份（够回答"跳过了哪几条、为什么"）。"""
-    return {"scanned": int(triage.get("scanned") or 0),
-            "kept": list(triage.get("kept") or []),
-            "rejected": [dict(one) for one in (triage.get("rejected") or [])],
-            "by_reason": dict(triage.get("by_reason") or {}),
-            "unknown": [dict(one) for one in (triage.get("unknown") or [])],
-            "signed_other_copy": [dict(one) for one in
-                                  (triage.get("signed_other_copy") or [])],
-            "invariant": dict(triage.get("invariant") or {})}
+    out: dict[str, Any] = {
+        "scanned": int(triage.get("scanned") or 0),
+        "kept": list(triage.get("kept") or []),
+        "rejected": [dict(one) for one in (triage.get("rejected") or [])],
+        "by_reason": dict(triage.get("by_reason") or {}),
+        "unknown": [dict(one) for one in (triage.get("unknown") or [])],
+        "signed_other_copy": [dict(one) for one in
+                              (triage.get("signed_other_copy") or [])],
+        "invariant": dict(triage.get("invariant") or {}),
+    }
+    exp = triage.get("experiments")
+    if isinstance(exp, Mapping):
+        out["experiments"] = {
+            "scanned": int(exp.get("scanned") or 0),
+            "kept": list(exp.get("kept") or []),
+            "rejected": [dict(one) for one in (exp.get("rejected") or [])],
+            "by_reason": dict(exp.get("by_reason") or {}),
+            "unknown": [dict(one) for one in (exp.get("unknown") or [])],
+            "states": dict(exp.get("states") or {}),
+            "formal": int(exp.get("formal") or 0),
+            "voided": dict(exp.get("voided") or {}),
+            "dangling_exp_refs": [dict(one) for one in
+                                  (exp.get("dangling_exp_refs") or [])],
+            "invariant": dict(exp.get("invariant") or {}),
+        }
+    return out
 
 
 def registrable_closure(source_root: str | Path, *, triage: Mapping[str, Any] | None = None,
@@ -580,16 +643,27 @@ def registrable_closure(source_root: str | Path, *, triage: Mapping[str, Any] | 
     tri = (dict(triage) if triage is not None else
            statement_triage(root, raw["tables"].get("statements") or [],
                             sign_reader=sign_reader))
-    if not tri.get("checked"):
-        return {"checked": False, "problems": list(tri.get("problems") or []),
+    etri: Mapping[str, Any] = (dict(tri.get("experiments"))
+                               if isinstance(tri.get("experiments"), Mapping)
+                               else experiment_triage(
+                                   root, raw["tables"].get("experiments") or [],
+                                   statements=raw["tables"].get("statements") or []))
+    if (not tri.get("checked") or not etri.get("checked")):
+        problems = list(tri.get("problems") or []) + list(etri.get("problems") or [])
+        return {"checked": False, "problems": problems,
                 "root": str(root), "tables": raw.get("tables") or {}, "files": {},
-                "skipped": [], "readings": {"statement_triage": tri},
-                "counters": {}, "triage": tri}
-    filtered = filter_tables(raw["tables"], tri, root=root)
+                "skipped": [], "readings": {"statement_triage": tri,
+                                            "experiment_triage": etri},
+                "counters": {}, "triage": {"statements": tri, "experiments": etri}}
+    filtered = filter_tables(raw["tables"], tri, root=root,
+                             experiments_triage=etri)
     closure = IC._build_closure(root, filtered["tables"])
-    closure["triage"] = tri
+    combined = dict(tri)
+    combined["experiments"] = filtered.get("experiments_triage") or etri
+    closure["triage"] = combined
     closure["filtered"] = filtered["readings"]
     closure["readings"]["statement_triage"] = tri
+    closure["readings"]["experiment_triage"] = combined["experiments"]
     closure["readings"]["filtered_out"] = filtered["readings"]
     closure["readings"]["source_raw"] = {
         "copied": int((raw.get("readings") or {}).get("copied") or 0),

@@ -431,6 +431,20 @@ def _drop_uninherited_ledgers(files: dict[str, str],
     return dropped
 
 
+def _experiment_report_paths(files: Mapping[str, Any],
+                             by_table: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
+    """②③ 报告按实验号命名：实验重编号时整目录跟着改（行上 path 走同一份 rel_map）。"""
+    out: dict[str, str] = {}
+    for old_eid, new_eid in (by_table.get("experiments") or {}).items():
+        if old_eid == new_eid:
+            continue
+        prefix = f"out/experiments/{old_eid}/"
+        for rel in files:
+            if rel.startswith(prefix):
+                out[rel] = f"out/experiments/{new_eid}/" + rel[len(prefix):]
+    return out
+
+
 def _rewritten_per_row(rel: str) -> bool:
     """这一份文件的字节由"逐行重写"那一段给（不是原样复制）⇒ 不在这里原样搬。"""
     if rel.startswith("verifications/pending/") and rel.endswith(".jsonl"):
@@ -535,6 +549,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
         extra = dict(filing_paths(tables, by_table))
         # 复核台账按命题号命名 ⇒ 文件名也跟着号走（行里的裸号见 `_rewrite_statement_ids`）
         extra.update(ledger_paths(tables, by_table))
+        # ②③ 报告目录随实验重编号改（行上的 path 走同一份 rel_map）。
+        extra.update(_experiment_report_paths(files, by_table))
         rel_map = rel_map_of(files, ms_maps=ms_maps,
                              lit_maps=by_table.get("literature") or {},
                              extra=extra)
