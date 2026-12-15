@@ -2096,7 +2096,13 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "note": "抬版本 p380（2026-12-15）：业主裁定「不是 M 派 H，而是 G 派 H（同型于 F↔V）」—— "
              "M 的论文审稿教法改成「派 G 的成文任务写清送 H 审，H 由 G 自己派」；"
              "共用论文段的「M 派 H 审正文」改成 G 派 H。facts 落点一格未动 ⇒ facts 键集仍 "
-             "15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"}
+             "15 格、count / keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p381", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p381（2026-12-15）：H 自己的审稿声明（specs/h.py:146）把论文审稿的派活人"
+             "从「主控派你审论文」改成「论文这侧由 G 派你审（M 不亲自派 H）」，与 p380 的"
+             "M / 共用段口径对齐；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / "
+             "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

@@ -5182,3 +5182,37 @@ G↔H 同型审稿环里把派 H 的位置放错的那一处教法，按这条�
 未变（15 格）。
 
 本笔 = p380
+
+#: p380 → p381（2026-12-15，H 自己的审稿声明也由 G 派）
+
+p380 把论文审稿的派活人改成 G 之后，H 自己的声明还留着「主控派你审论文时……」
+（模型面，H 自己读到）。本笔把这最后一处同口径收掉。
+
+- `specs/h.py:146`（模型面，FC-27 auth-audit，业主已批准 1/2）：边界段
+  「审什么、在哪，由派活告诉你」那一句从「主控派你审论文时会把正文的落点写进派活」
+  改成「论文这侧由 **G** 派你审（M 不亲自派 H）—— 派活会把正文的落点写清」；
+  落点（`out/package/main.tex` 与 `main.pdf`）、`review_report` 的框架落点、
+  `review_files` / `reviewed_current_rows` 的口径逐字保留；行尾加同文 FC-27 批注。
+  未改 `ACTIONS` / 边 / 写集 / `build`，H 仍是只读、出边仍只有 A / E。
+- 同批先落的 lint 修正（`66637582`）：`startup.py` 的主控行探活 helper 改名
+  `_conductor_state`（与工具 `conductor_state` 同名 ⇒ R003 两条），不白名单；
+  调用方 `cli.py` 与判据 `test_dead_conductor_row_is_recoverable.py` 同步改名。
+- 连带机械动作：`PROMPT_VERSION` p380 → p381（`_FROZEN_PROMPT_VERSION` 同抬）；
+  `scripts/recompute_prompt_digests.py --write`（只有 H 一格换值，其余十格只差
+  版本行）；`tests/golden/agent_surface_snapshot.json` 按现值重冻；
+  `tests/fixtures/f_prompt_literals.json` 按官方 `--write` 重冻（`version_bumped`）；
+  `docs/ROLE-GUIDE.md` 由 `tools/write_system_docs.py` 重生成；
+  `_VOLATILE_FACT_SETS` 追加 p381 一格（键集 15 格未变）。`docs/PROMPT-HISTORY.md`
+  追加本节。`.noai-approvals.json` 的 `specs/h.py` 已按新 sha 登记（`reviewers=[]`）。
+- `tests/fixtures/prompt_cache_warm.json` 按 p381 两档真跑重落（cap 0.10；
+  key 从 `temp/FC1-clean/agentflow/settings.json` 取出只在命令行环境变量注入，
+  不改盘上 settings；先关后开）：
+  - Lean 关：`spent_usd=0.045966`，`verdict=warmed`，11 个目标落地、L 按设计缺席；
+  - Lean 开：`spent_usd=0.047707`，`verdict=warmed`，12 个目标落地（样本 M,C,L）。
+  两档合计 0.093673 美元；p380 留下的 warm stale 两条已转绿。
+- 边界：不动 `projects/`。
+
+## 键集
+未变（15 格）。
+
+本笔 = p381
