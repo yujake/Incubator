@@ -310,6 +310,41 @@ def test_a_very_large_append_still_yields_one_frame(tmp_path: pathlib.Path) -> N
     assert watch.poll() == [], "大追加之后 offset 没推过去"
 
 
+def test_a_single_event_larger_than_the_watch_window_still_yields_state(
+        tmp_path: pathlib.Path) -> None:
+    """单条事件本身超过窗口时也不许静默（大事件 / 大 payload 真机上存在）。
+
+    改前：`_drain` 只把窗口起点挪到 `size - max_bytes`，返回一句"读到了什么"；
+    若窗口起点恰好落在一条超长 JSONL 行的中间，`_jsonl_records` 把它当坏行跳过，
+    `poll()` 又没读到任何 kind ⇒ 一帧都不发。模块 docstring 的承诺是"超了也要
+    发一条 state（不假装读全了）"。
+    """
+    root = _workspace(tmp_path)
+    sid = "s-big-one"
+    session = root / "sessions" / f"{sid}.jsonl"
+    session.parent.mkdir(parents=True, exist_ok=True)
+    session.write_text("", encoding="utf-8")
+    watch = sse.ExternalWatch(root, max_bytes=1024)
+    watch.baseline()
+
+    # 正控：窗口内的普通事件仍然按原样出一条 state（不是把每条都当截断）。
+    _p, why = SS.append(root, {"kind": "step", "role": "M", "step": 1}, sid=sid)
+    assert why == "", why
+    small = watch.poll()
+    assert len(small) == 1, small
+    assert small[0].startswith(b"event: state\n"), small[0][:80]
+
+    # 这一次追加的是一条本身大于窗口的单行事件；窗口起点必然落在它的中间。
+    big = {"kind": "agent_step", "role": "M", "text": "x" * 4096}
+    with open(session, "a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(big, ensure_ascii=False) + "\n")
+    frames = watch.poll()
+    assert len(frames) == 1, (
+        f"一条大于窗口的单行事件之后应当补一条 state，拿到 {len(frames)} 帧")
+    assert frames[0].startswith(b"event: state\n"), frames[0][:80]
+    assert watch.poll() == [], "大单事件之后 offset 没推过去"
+
+
 # ====================================================================== e 外部叫停
 def test_an_external_stop_switch_reaches_the_open_stream(tmp_path: pathlib.Path) -> None:
     """e：另一个进程落停机开关 ⇒ ≤2 s 内出现 `stop` 帧（以及一条 `state`）。

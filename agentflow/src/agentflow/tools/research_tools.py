@@ -82,10 +82,11 @@ def _read_ledger(store: Any) -> dict:
 def _write_ledger(store: Any, doc: dict) -> None:
     """原子写台账（临时文件 → ``os.replace``），与 ``Store._atomic_write`` 同法。"""
     import os
+    import threading
 
     p = _ledger_path(store)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp = p.with_name(f"{p.name}.{os.getpid()}-{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8", newline="\n")
     os.replace(tmp, p)
 

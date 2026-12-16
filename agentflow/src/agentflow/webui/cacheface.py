@@ -98,6 +98,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -227,7 +228,7 @@ def _write_record(root: Path, payload: Mapping[str, Any]) -> tuple[bool, str]:
     path = _record_path(root)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".tmp")
+        tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
         tmp.write_text(json.dumps(dict(payload), ensure_ascii=False, indent=2,
                                   default=json_default) + "\n",
                        encoding="utf-8", newline="\n")

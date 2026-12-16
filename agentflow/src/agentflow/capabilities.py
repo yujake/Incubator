@@ -2100,8 +2100,6 @@ TOOL_WRITE_SETS: dict[str, frozenset[str]] = {
     # 2026-11-27（MSOWN-2）：C 的 `fs.write` / `fs.edit` 是工具级只读例外，但它们是文件写口
     # —— 一张数据表都不写（写的是工作区里的稿：`fs_tools.fs_write` / `fs_edit` 走
     # `target.write_text` 与原子替换，`store.tx` 一次都没出现）。空集是据实读数。
-    "analysis.edit_report": frozenset({"analysis_reports"}),
-    #   ↑ `analysis_tools._analysis_edit_report_tool`：改自己那份报告的行（tx.upsert）+ 追加留痕
     "fs.write": frozenset(),
     "fs.edit": frozenset(),
     "verify.verify_proof": frozenset(),

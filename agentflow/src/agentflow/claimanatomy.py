@@ -699,10 +699,6 @@ CLAIM_FAMILIES: dict[int, dict[str, str]] = {
         "rule": "`frozen` ⇒ 必须有 `freeze_reason`；`is_negative` ⇒ 必须有 `negation_kind`；"
                 "`status=\"作废\"` ⇒ 必须有 `errata_ids` 或 `freeze_reason`",
         "example": '{"status": "作废", "errata_ids": ["e-0007"]} 或 {"frozen": true, "freeze_reason": "结论保留、不再投入"}'},
-    5: {"name": "cross_check 的免责声明",
-        "rule": "`evidence_kind=\"cross_check\"` 的断言必须自带那句「数值交叉验证，不构成证明」"
-                "（写在独立的 `disclaimer` 一栏里）",
-        "example": '{"evidence_kind": "cross_check", "disclaimer": "数值交叉验证，不构成证明"}'},
     5: {"name": "免责声明",
         "rule": "`evidence_kind=\"cross_check\"` 要自带「数值交叉验证，不构成证明」；"
                 "`proof_review` 要自带「逐行审阅过的证明，未经机器检查」（都写在独立的一栏里）",

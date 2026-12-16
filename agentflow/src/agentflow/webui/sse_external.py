@@ -146,8 +146,8 @@ class ExternalWatch:
         self._tails = {}
         return len(self._sigs)
 
-    def _drain(self, path: str, size: int) -> str:
-        """读 `path` 从 offset 到 `size` 那一段；返回解出来的文本（可能为空）。
+    def _drain(self, path: str, size: int) -> tuple[str, bool]:
+        """读 `path` 从 offset 到 `size` 那一段；返回 `(解出来的文本, 是否被窗口截断)`。
 
         三种"接不上"的情形各自处置：
 
@@ -161,26 +161,28 @@ class ExternalWatch:
         if size < start:
             start = 0
             self._tails.pop(path, None)
+        truncated = False
         if size - start > self.max_bytes:
+            truncated = True
             start = size - self.max_bytes
             self._tails.pop(path, None)
         head = self._tails.pop(path, "")
         self._offsets[path] = size
         if size <= start:
             self._tails[path] = head
-            return ""
+            return "", truncated
         try:
             with open(path, "rb") as handle:
                 handle.seek(start)
                 blob = handle.read(size - start)
         except OSError:
-            return ""
+            return "", truncated
         text = head + blob.decode("utf-8", "replace")
         if not text.endswith("\n"):
             cut = text.rfind("\n")
             text, tail = (text[:cut + 1], text[cut + 1:]) if cut >= 0 else ("", text)
             self._tails[path] = tail
-        return text
+        return text, truncated
 
     def poll(self) -> list[bytes]:
         """这一拍的读数 ⇒ 要写进流里的帧（按发生顺序；没有变化就是空表）。
@@ -225,7 +227,13 @@ class ExternalWatch:
                 state_needed = True
                 continue
             sid = Path(path).stem
-            for event in _jsonl_records(self._drain(path, sig[0])):
+            text, truncated = self._drain(path, sig[0])
+            if truncated:
+                # 新增字节超过单次窗口时，窗口开头的一行可能被截断而解析不出来。
+                # 模块 docstring 的承诺是"发一条 state（不假装读全了）" —— 必须
+                # 在这里显式置位，不能只靠读到的事件顺手触发（2026-12-16）。
+                state_needed = True
+            for event in _jsonl_records(text):
                 kind = str(event.get("kind") or "")
                 if kind == U.ASK_KIND:
                     questions.append(_sse.format_event(

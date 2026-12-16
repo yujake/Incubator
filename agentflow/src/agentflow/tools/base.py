@@ -38,6 +38,7 @@ from __future__ import annotations
 import difflib
 import inspect
 import json
+import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Sequence
 
@@ -886,6 +887,14 @@ def _param_problems(schema: Mapping[str, Any], params: Any, *, path: str = "",
     elif t == "integer":
         if isinstance(params, bool) or not isinstance(params, int):
             return [f"{path or 'value'} 必须是 integer，收到 {_type_name(params)}"]
+    elif t == "number":
+        # JSON 的 number 不包括 boolean；Python 里 bool 却是 int 的子类。
+        # 另外 JSON 解析器（以及替身网关）可能给出 NaN / Infinity：它们能过
+        # minimum/maximum 的浮点比较（NaN 与任何数比较都为 False），必须显式拒。
+        if isinstance(params, bool) or not isinstance(params, (int, float)):
+            return [f"{path or 'value'} 必须是 number，收到 {_type_name(params)}"]
+        if isinstance(params, float) and not math.isfinite(params):
+            return [f"{path or 'value'} 必须是有限数字，收到 {params!r}"]
     else:
         expected = _TYPES.get(t)
         if expected and not isinstance(params, expected):

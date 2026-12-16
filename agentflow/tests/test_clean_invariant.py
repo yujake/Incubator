@@ -1239,3 +1239,58 @@ def test_the_repo_root_has_no_untracked_directory() -> None:
     assert dirs == sorted(UNTRACKED_DIRS_ALLOWED), (
         f"git 顶层有未跟踪目录：{dirs}（允许清单：{sorted(UNTRACKED_DIRS_ALLOWED)}）\n"
         "  一次性的审计/探针目录：删掉；长期有用的脚本：移到 `scripts/` 并写清用途。")
+
+
+# ====================================================================== 第 N 条：字典字面量重复常量键
+def _duplicate_constant_keys(tree: ast.AST) -> list[tuple[int, str]]:
+    """返回 `[(行号, 键的 repr)]`：同一字典字面量里重复出现的常量键。
+
+    Python 对重复键是"后者静默覆盖前者"：被覆盖的那一份没有运行时读数、没有异常，
+    只有读源码的人能发现。2026-12-16 的静态审计在 `claimanatomy.CLAIM_FAMILIES`、
+    `capabilities.TOOL_WRITE_SETS`、`manuscriptintake._ALLOWED_BY_FAMILY`、
+    `agent_f/core.py` 同一返回字典里各找到一处（均已删）。
+    """
+    found: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Dict):
+            continue
+        seen: dict[object, int] = {}
+        for key_node in node.keys:
+            if key_node is None:
+                continue                      # `**unpack`
+            if isinstance(key_node, ast.Constant):
+                key: object = key_node.value
+            elif (isinstance(key_node, ast.UnaryOp)
+                  and isinstance(key_node.op, (ast.USub, ast.UAdd))
+                  and isinstance(key_node.operand, ast.Constant)
+                  and isinstance(key_node.operand.value, (int, float, complex))):
+                key = (-key_node.operand.value if isinstance(key_node.op, ast.USub)
+                       else key_node.operand.value)
+            else:
+                continue
+            if key in seen:
+                found.append((key_node.lineno, repr(key)))
+            else:
+                seen[key] = key_node.lineno
+    return found
+
+
+def test_duplicate_constant_keys_in_src_are_rejected():
+    """反真空：扫描器必须能在样本上抓到重复键（否则整条判据是橡皮图章）。"""
+    sample = ast.parse('x = {"a": 1, "a": 2, 1: 0, 1.0: 0, **other}\n')
+    got = _duplicate_constant_keys(sample)
+    assert [key for _line, key in got] == ["'a'", "1.0"], got
+    assert not _duplicate_constant_keys(ast.parse('x = {"a": 1, "b": 2}\n'))
+
+
+def test_src_has_no_duplicate_dict_literal_keys():
+    """正控：当前 `src/agentflow` 里没有重复的字典常量键。"""
+    bad: list[str] = []
+    scanned = 0
+    for path in sorted(SRC.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        scanned += 1
+        for line, key in _duplicate_constant_keys(tree):
+            bad.append(f"{path.relative_to(SRC)}:{line}: 重复键 {key}")
+    assert scanned > 100, f"只扫到 {scanned} 个 py 文件 —— 判据没有对象"
+    assert not bad, "字典字面量里有重复常量键（后者会静默覆盖前者）：\n" + "\n".join(bad)

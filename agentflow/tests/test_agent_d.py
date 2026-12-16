@@ -16,6 +16,8 @@ D 的核心是管理"问题 → 证据 → 缺口 → 新证据"的循环（DESI
 from __future__ import annotations
 
 import json
+import os
+import threading
 
 import pytest
 
@@ -761,3 +763,54 @@ def test_install_d_tools_prefers_the_external_trace_tools(tmp_path):
 
     fallback = install_d_tools(st, trace_tools=None)
     assert "trace.relation" in fallback
+
+
+def test_research_ledger_temp_names_are_unique_per_writer(
+        tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`research_tools._write_ledger` 的临时名不能是固定 `.tmp`。
+
+    与 `store._atomic_write` 同一条先例：固定临时名会让并发的两个写者互抢
+    （Windows 上 `WinError 32`）。这里用两个线程各写一次，量的是实际交给
+    `os.replace` 的临时名互不相同（改前都是同一个 `.tmp`）。
+    """
+    st = Store(tmp_path / "ws")
+    st.init()
+    seen: list[str] = []
+    errors: list[str] = []
+    lock = threading.Lock()
+    barrier = threading.Barrier(2)
+    real_replace = os.replace
+
+    def spy(src, dst):
+        with lock:
+            seen.append(str(src))
+        return None
+
+    monkeypatch.setattr(os, "replace", spy)
+
+    def writer(n: int) -> None:
+        try:
+            barrier.wait(timeout=10)
+            RT._write_ledger(st, {
+                "schema_version": S.SCHEMA_VERSION,
+                "rows": [{"question_id": f"q{n}", "origin": "", "requests": []}],
+            })
+        except Exception as exc:  # noqa: BLE001 - 记下来交给断言
+            errors.append(f"{type(exc).__name__}: {exc}")
+
+    threads = [threading.Thread(target=writer, args=(n,)) for n in (1, 2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10)
+        assert not t.is_alive(), "写台账的线程卡住"
+    assert not errors, errors
+    assert len(seen) == 2, seen
+    assert len(set(seen)) == 2, (
+        f"两个写者用了同一个临时名（并发下会互抢）：{seen}")
+    # 正控：恢复真 replace，单线程落一次盘，目标仍是合法 JSON。
+    monkeypatch.setattr(os, "replace", real_replace)
+    RT._write_ledger(st, {"schema_version": S.SCHEMA_VERSION,
+                          "rows": [{"question_id": "q9", "origin": "", "requests": []}]})
+    got = json.loads(RT._ledger_path(st).read_text(encoding="utf-8"))
+    assert isinstance(got.get("rows"), list), got

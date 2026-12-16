@@ -75,6 +75,52 @@ def test_validate_params_bool_is_not_integer():
         validate_params({"type": "boolean"}, 1)
 
 
+def test_validate_params_number_rejects_boolean_and_nonfinite():
+    """`number` 也不收 bool，也不收 NaN / Infinity。
+
+    改前 only `integer` 分支显式拒 bool；`number` 走通用 `_TYPES`，Python 的
+    True/False 是 int 子类，NaN 又能通过 minimum/maximum（比较恒 False）。
+    真机后果：`clock.timer_start(after_sec=True)` 会过门并建一个 1 秒计时器；
+    `after_sec=nan` 会过门后在 handler 里以 `unexpected` 崩溃。
+    """
+    for bad in (True, False, float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(ParamError, match="必须是"):
+            validate_params({"type": "number"}, bad)
+    validate_params({"type": "number"}, 1)
+    validate_params({"type": "number"}, 1.5)
+    with pytest.raises(ParamError, match="有限"):
+        validate_params({"type": "number", "minimum": 0.001}, float("nan"))
+
+
+def test_number_param_gate_blocks_bool_and_nan_before_the_handler():
+    """参数门必须在 handler 之前拒 bool / NaN（正控：合法 number 仍调到 handler）。"""
+    calls: list[object] = []
+
+    def spy(x: float) -> ToolResult:
+        calls.append(x)
+        return ok(x)
+
+    reg = ToolRegistry(name="t")
+    reg.bound_role = "A"
+    reg.register(ToolSpec(
+        name="demo.number",
+        summary="回显 number",
+        params={"type": "object",
+                "properties": {"x": {"type": "number", "minimum": 0.001}},
+                "required": ["x"], "additionalProperties": False},
+        handler=spy,
+        returns="回显 x",
+        roles=("A",),
+    ))
+    for bad in (True, False, float("nan")):
+        res = reg.call("demo.number", x=bad)
+        assert res.ok is False, (bad, res)
+        assert res.meta.get("kind") == "param_error", (bad, res.meta)
+    assert calls == [], f"参数门放行了非法值并调到 handler：{calls!r}"
+    assert reg.call("demo.number", x=1.5).data == 1.5
+    assert calls == [1.5]
+
+
 def test_validate_params_enum_rejects_value_outside_vocabulary():
     """enum 是受控词表：表外的值必须被拒绝，否则状态/类型码会悄悄写歪。"""
     schema = {"type": "string", "enum": ["active", "suspect", "rejected"]}

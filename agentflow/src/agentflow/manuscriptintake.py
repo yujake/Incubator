@@ -105,7 +105,6 @@ _ALLOWED_BY_FAMILY: Mapping[str, tuple[str, ...]] = {
     "a-report": (),
     "c-analysis": (),
     "d-research": (),
-    "d-research": (),
     "legacy": (),
 }
 _DERIVED_BY_FAMILY: Mapping[str, tuple[str, ...]] = {

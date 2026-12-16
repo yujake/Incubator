@@ -456,6 +456,42 @@ def test_the_budget_endpoint_refuses_without_writes_or_confirmation(
     assert [r["http"] for r in budget_rows] == [400, 400, 400, 400], budget_rows
 
 
+def test_the_budget_endpoint_refuses_nonfinite_and_keeps_the_audit_row(
+        tmp_path: pathlib.Path) -> None:
+    """nan / inf 是坏输入，既不能落成 500，也不能从审计里消失。
+
+    改前 `float("nan")` / `float("inf")` 能过 `value` 转换，`action=set` 进
+    `budget.write_initial` 后抛 ValueError ⇒ server 折成 500 handler_crashed，
+    而且这一笔没经过 `_finish`、审计台账里什么都没有。这里同时钉住：
+    - add / set 两种 action 的 nan、inf、-inf 都受控 400；
+    - 这些被拒尝试各留一行审计（写面开着时）；
+    - 正控：紧接着的合法 set 仍然 200、预算寄存器真的读得到 2.0。
+    """
+    from agentflow import budget as B
+
+    root = _mk(tmp_path)
+    with _server(root) as base:
+        for action in ("set", "add"):
+            for usd in ("nan", "inf", "-inf"):
+                code, body, _ct = _post(
+                    base, "/api/budget",
+                    {"action": action, "usd": usd, "confirm": "1"})
+                got = _json_of(body)
+                assert code == 400, (action, usd, code, got)
+                assert got.get("ok") is False, (action, usd, got)
+                assert got.get("kind") == "bad_request", (action, usd, got)
+        code, body, _ct = _post(
+            base, "/api/budget",
+            {"action": "set", "usd": "2", "confirm": "1"})
+        assert code == 200 and _json_of(body).get("ok") is True, (code, body)
+    snap = B.reading(root, spent_usd=0.0)
+    assert snap["total_usd"] == 2.0, snap
+    rows = audit.read_actions(root)
+    budget_rows = [r for r in rows if r.get("endpoint") == "/api/budget"]
+    assert len(budget_rows) == 7, budget_rows
+    assert [r["http"] for r in budget_rows] == [400] * 6 + [200], budget_rows
+
+
 # ====================================================================== /answer
 def test_answer_keeps_its_old_status_codes_and_now_leaves_an_audit_row(
         tmp_path: pathlib.Path) -> None:

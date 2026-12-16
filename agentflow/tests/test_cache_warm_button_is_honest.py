@@ -432,3 +432,58 @@ def test_f_b_the_three_states_are_not_vacuous(
     assert "恒 done" in str(warm.get("reason")), warm
     # 这就是 d 会红的那一形态：d 的第一条断言（刚起必须是 running）在这里不成立
     assert warm.get("state") != "running"
+
+
+# ====================================================================== 固定 .tmp 的并发撞名
+def test_the_warm_record_temp_name_is_unique_per_writer(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`runs/web-cache-warm.json` 的临时名不能是固定 `.tmp`。
+
+    `store.py` 已经因为 Windows 并发写者互抢固定临时名（WinError 32）改成
+    `pid-tid`；`cacheface._write_record` 仍用固定名，两个 HTTP 写请求（/api/cache/warm）
+    会撞同一个临时文件。这里用两个线程各写一次，量的是"实际交给 os.replace 的
+    临时名互不相同"（改前两处都是同一个 `web-cache-warm.json.tmp` ⇒ 红）。
+    """
+    from agentflow.webui import cacheface
+
+    root = _ws(tmp_path)
+    seen: list[str] = []
+    errors: list[str] = []
+    lock = threading.Lock()
+    barrier = threading.Barrier(2)
+    real_replace = cacheface.os.replace
+
+    def spy(src: Any, dst: Any) -> Any:
+        with lock:
+            seen.append(str(src))
+        return None
+
+    monkeypatch.setattr(cacheface.os, "replace", spy)
+
+    def writer(n: int) -> None:
+        try:
+            barrier.wait(timeout=10)
+            written, problem = cacheface._write_record(
+                root, {"schema": 1, "kind": "cache_warm", "n": n})
+            if not written:
+                errors.append(problem or f"未写成（n={n}）")
+        except Exception as exc:  # noqa: BLE001 - 记下来交给断言
+            errors.append(f"{type(exc).__name__}: {exc}")
+
+    threads = [threading.Thread(target=writer, args=(n,)) for n in (1, 2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10)
+        assert not t.is_alive(), "写记录的线程卡住"
+    assert not errors, errors
+    assert len(seen) == 2, seen
+    assert len(set(seen)) == 2, (
+        f"两个写者用了同一个临时名（并发下会互抢、Windows 上可能 WinError 32）：{seen}")
+    # 正控：临时名修好后真落一次盘，目标仍是合法 JSON。
+    monkeypatch.setattr(cacheface.os, "replace", real_replace)
+    written, problem = cacheface._write_record(
+        root, {"schema": 1, "kind": "cache_warm", "n": 9})
+    assert written, problem
+    final = json.loads((root / "runs" / cacheface.WARM_JOB_FILE).read_text(encoding="utf-8"))
+    assert final.get("n") == 9, final

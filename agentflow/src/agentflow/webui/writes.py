@@ -69,6 +69,7 @@
 
 from __future__ import annotations
 
+import math
 import secrets
 import sys
 import urllib.parse
@@ -791,6 +792,8 @@ def handle_budget(handler: Any, params: Mapping[str, str],
         amount = float(raw_usd)
     except (TypeError, ValueError):
         return done(400, f"拒绝：usd 读不成数字（收到 {raw_usd!r}）", False)
+    if not math.isfinite(amount):
+        return done(400, f"拒绝：usd 必须是有限数字（收到 {raw_usd!r}）", False)
     got = (B.add_usd(root, amount, by=by, note=note) if action == "add"
            else B.write_initial(root, amount, by=by, note=note))
     ok = bool(got.get("ok"))
