@@ -43,7 +43,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 #: 停机开关的文件名（在工作区根下）。
 STOP_FILE_NAME = ".agentflow-stop"
@@ -1373,7 +1373,8 @@ def _kill_via_job(pid: int) -> dict[str, Any]:
 
 
 def kill_registered(root: str | Path, *, role: str = "",
-                    exclude_pid: int | None = None, prefer_job: bool = True) -> dict[str, Any]:
+                    exclude_pid: int | None = None, prefer_job: bool = True,
+                    task_ids: Iterable[str] | None = None) -> dict[str, Any]:
     """把登记在盘上、还活着的进程「连子孙一起」杀掉，并清掉登记文件。
 
     `exclude_pid`：M 在「自己这一趟里」调强制停止时要把自己排除掉 ——
@@ -1386,9 +1387,24 @@ def kill_registered(root: str | Path, *, role: str = "",
     `taskkill /T /F` 会被拒（`Access denied`），而"把进程放进作业对象再关句柄"
     由 OS 收掉整棵传递树 —— 不依赖那条命令能不能成功。作业对象这条路不通时照旧
     退回 `taskkill`（并在结果里记 `via`），所以这条退路只增不减。
+
+    `task_ids` 是子树强停的作用面：给了就只杀登记体 `task_id` 落在集合里的；
+    没有 `task_id` 的旧登记（无主）不杀、列入 `out_of_scope`。缺省 `None` =
+    全工作区，老行为逐字不变。
     """
-    victims = [v for v in live_pids(root, role=role)
-               if exclude_pid is None or int(v["pid"]) != int(exclude_pid)]
+    scope = None if task_ids is None else {str(t) for t in task_ids if str(t)}
+    victims: list[dict[str, Any]] = []
+    out_of_scope: list[dict[str, Any]] = []
+    for v in live_pids(root, role=role):
+        if scope is not None and str(v.get("task_id") or "") not in scope:
+            out_of_scope.append({"pid": int(v.get("pid") or 0),
+                                 "role": str(v.get("role") or ""),
+                                 "sid": str(v.get("sid") or ""),
+                                 "task_id": str(v.get("task_id") or "")})
+            continue
+        if exclude_pid is not None and int(v["pid"]) == int(exclude_pid):
+            continue
+        victims.append(v)
     results = []
     kept: list[int] = []
     for v in victims:
@@ -1426,7 +1442,9 @@ def kill_registered(root: str | Path, *, role: str = "",
     return {"requested": [int(v["pid"]) for v in victims], "results": results,
             "killed": sum(1 for r in results if r["killed"]),
             "kept": kept, "failed": failed,
-            "excluded": int(exclude_pid) if exclude_pid is not None else None}
+            "excluded": int(exclude_pid) if exclude_pid is not None else None,
+            "out_of_scope": out_of_scope,
+            "out_of_scope_count": len(out_of_scope)}
 
 
 # ---------------------------------------------------------------- 停机与程序（G4）
@@ -1612,7 +1630,9 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
     ## 作用面（与开关同宽）
 
     - `task_ids=None`：全工作区（整棵树）—— 包括账上没有归属的那些（恰恰是"野"的那一批）；
-    - `task_ids={...}`：只动落在这一支台账号里的（子树开关）。
+    - `task_ids={...}`：只动落在这一支台账号里的（子树开关）。无主程序（没有台账号、
+      因此不属于任何一支）不杀，但逐项报在 `programs` / `notice` 里，并给出
+      "要清野走全工作区停机"的出口；空集 = 空子树（不杀任何）。
 
     ## 三态
 
@@ -1635,9 +1655,12 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
     grace = max(0.0, float(grace_sec))
     wait = max(0.0, float(wait_sec))
     me = int(os.getpid()) if exclude_pid is None else int(exclude_pid)
+    scoped = task_ids is not None
+    scope_set = {str(t) for t in task_ids if str(t)} if scoped else None
     out: dict[str, Any] = {
         "checked": False, "force": want_force, "grace_sec": round(grace, 3),
         "wait_sec": round(wait, 3), "scope": sorted(task_ids) if task_ids else [],
+        "scoped": scoped, "out_of_scope": 0,
         "programs": [], "count": 0, "running": 0, "killed": 0, "still_running": 0,
         "already_exited": 0, "no_pid": 0, "failed": 0, "skipped": 0,
         "waited_sec": 0.0, "left": [], "notice": "", "reason": "",
@@ -1650,8 +1673,9 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
         return out
     out["checked"] = True
     rows: list[dict[str, Any]] = []
+    skipped_unowned: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for bucket in ("running", "unowned"):
+    for bucket in (("running",) if scoped else ("running", "unowned")):
         for raw in (read.get(bucket) or ()):
             if not isinstance(raw, Mapping):
                 continue
@@ -1661,7 +1685,18 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
                 continue
             seen.add(key)
             rows.append(row)
+    if scoped:
+        for raw in (read.get("unowned") or ()):
+            if not isinstance(raw, Mapping):
+                continue
+            row = dict(raw)
+            key = str(row.get("timer_id") or "") or f"pid:{row.get('pid')}"
+            if key in seen:
+                continue
+            seen.add(key)
+            skipped_unowned.append(row)
     out["running"] = len(rows)
+    out["out_of_scope"] = len(skipped_unowned)
     entries: list[dict[str, Any]] = []
     # 幂等那一档（同一趟里投第二次 force）：账上早已按 killed 收口、进程也早就不在的那些
     # 逐条报 `already_exited` —— "查过了、不是又杀成一次"。只挑 `outcome="killed"` 那一族，
@@ -1673,6 +1708,8 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
         if str(row.get("state") or "") == "pending" or bool(row.get("alive")):
             continue
         if str(row.get("outcome") or "") != "killed":
+            continue
+        if scope_set is not None and str(row.get("owner") or row.get("task_id") or "") not in scope_set:
             continue
         key = str(row.get("timer_id") or "")
         if key in seen:
@@ -1687,6 +1724,16 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
             "knife": {},
         })
     out["already_exited"] = len(entries)
+    for row in skipped_unowned:
+        entries.append({
+            "timer_id": str(row.get("timer_id") or ""),
+            "program": str(row.get("program") or ""),
+            "pid": row.get("pid"), "state": str(row.get("state") or ""),
+            "task_id": str(row.get("task_id") or ""), "status": "out_of_scope",
+            "note": ("无主程序（没有台账号）⇒ 不属于这一支作用面；这一停不动它"
+                     "（要清野请走全工作区停机）"),
+            "knife": {},
+        })
     victims: list[dict[str, Any]] = []
     for row in rows:
         tid = str(row.get("timer_id") or "")
@@ -1723,8 +1770,13 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
         out["programs"] = entries
         out["already_exited"] = sum(1 for e in entries if e["status"] == "already_exited")
         out["no_pid"] = sum(1 for e in entries if e["status"] == "no_pid")
+        out["out_of_scope"] = sum(1 for e in entries if e["status"] == "out_of_scope")
+        skipped_note = _out_of_scope_note(entries)
         out["notice"] = (f"停机（{'强停' if want_force else '优雅停'}）："
-                         "这一次名下没有在跑的程序")
+                         + ("这一支名下没有在跑的有主程序" if skipped_note
+                            else "这一次名下没有在跑的程序"))
+        if skipped_note:
+            out["notice"] += "；" + skipped_note
         done = [e for e in entries
                 if e["status"] == "already_exited" and str(e.get("state") or "") != "pending"]
         if done:
@@ -1807,6 +1859,7 @@ def stop_programs(root: str | Path, *, force: bool, grace_sec: float = STOP_PROG
     out["already_exited"] = tally.get("already_exited", 0)
     out["no_pid"] = tally.get("no_pid", 0)
     out["failed"] = tally.get("failed", 0)
+    out["out_of_scope"] = tally.get("out_of_scope", 0)
     out["left"] = left
     out["notice"] = _program_stop_notice(out)
     return out
@@ -1833,6 +1886,17 @@ def _finish_killed(root: str | Path, timer_id: str, *,
             wake = {"checked": False, "watching": 0, "woken": 0,
                     "reason": f"叫醒等它的人时出错（{type(exc).__name__}: {exc}）"}
     return closed, how, wake
+
+
+def _out_of_scope_note(entries: "list[Mapping[str, Any]]") -> str:
+    """子树停机里"无主、不在本支作用面、未动"的那一句（没有就空串）。"""
+    skipped = [e for e in entries
+               if isinstance(e, Mapping) and str(e.get("status") or "") == "out_of_scope"]
+    if not skipped:
+        return ""
+    return (f"另有 {len(skipped)} 个无主程序不在这一支作用面内，未动："
+            + "、".join(_program_name(e) for e in skipped)
+            + "（要清野请走全工作区停机）")
 
 
 def _program_stop_notice(out: Mapping[str, Any]) -> str:
@@ -1864,6 +1928,9 @@ def _program_stop_notice(out: Mapping[str, Any]) -> str:
     if failed:
         bits.append(f"强停没能收掉 {len(failed)} 个："
                     + "、".join(_program_name(e) for e in failed) + "（读数里给了原话）")
+    skipped_note = _out_of_scope_note(entries)
+    if skipped_note:
+        bits.append(skipped_note)
     if not bits:
         return f"停机（{lead}）：这一次名下没有在跑的程序"
     return f"停机（{lead}）：" + "；".join(bits)

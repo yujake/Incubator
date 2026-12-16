@@ -146,7 +146,7 @@ _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/golden/agent_surface_snapshot.json":
         "046f5418100c7bcd861a9d521ee535da6b6bfb58832c00eb2069a24dd4c39c95",
     "tests/golden/tool_surface_snapshot.json":
-        "022b60afda1d9e64bdc316c246c245ff5f64e9a1d3e7e91070f22870ef90eb27",
+        "2f720145ad84eb36fac96229b535d08e512eca547374e525a0d88eaa42d5586e",
 }
 
 

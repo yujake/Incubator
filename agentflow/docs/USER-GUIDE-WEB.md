@@ -859,8 +859,9 @@ POST /api/ack   task_id=t-000180 & close=acked & confirm=1 & X-CSRF-Token: <32 �
                              "tri": "computed"}}}
 ```
 
-字段只有三个：`task_id`（哪一条）· `close`（`acked` / `completed` / `expired`，
-缺省 `acked`；闭集是 `schema.ITEM_CLOSES`）· `confirm=1`（硬要求）。
+字段只有三个：`task_id`（哪一条）· `close`（`acked` / `completed`，
+缺省 `acked`）· `confirm=1`（硬要求）。**`ack` 不收 `expired`**：作废/放弃不是收件人自报的收口，
+请走 `/api/void`（`item_close=expired` 只由作废那一档落，带留痕）。
 **判据全在板项状态机里**（`conductor.close_item` → `ITEM_MOVES` + 空口 ack 闸）：
 只有已经 `seen` 过的项能被推成 `done`；同一项再 ack 一次是**幂等 200**（回执与上一次同形）。
 
@@ -887,7 +888,7 @@ POST /api/ack  task_id=t-000180 & close=acked                # 缺 confirm（盘
 POST /api/ack  close=acked & confirm=1                       # 空 task_id
  -> 400 "拒绝：task_id 不能为空 —— 要说清收口哪一条"
 POST /api/ack  task_id=t-000180 & close=whatever & confirm=1 # close 不在闭集
- -> 400 "拒绝：close 只认 ('acked', 'completed', 'expired')（收到 'whatever'）"
+ -> 400 "拒绝：close 只认 acked / completed（收到 'whatever'）；expired 不是收口那一档，作废请走 /api/void"
 ```
 
 > **`block` 项回 409 不是 bug，是迁移图在守门。** 它们在状态机里没有出边，
@@ -1443,7 +1444,7 @@ POST /api/void 没有这个号    -> 409「没有这一项（不是'已经作废
 |---|---|---|---|
 | F1 | `POST /api/ack` 缺 `confirm` | 400 | `kind=confirm_required` |
 | F2 | `POST /api/ack` 空 `task_id` | 400 | `kind=bad_request`「task_id 不能为空」 |
-| F3 | `POST /api/ack` `close=whatever` | 400 | 「close 只认 ('acked', 'completed', 'expired')（收到 'whatever'）」 |
+| F3 | `POST /api/ack` `close=whatever` | 400 | 「close 只认 acked / completed（收到 'whatever'）；expired 不是收口那一档」 |
 | F4 | `POST /api/ack` `task_id=t-000055`（block 项） | **409** | 「已经到过 'block'（不许倒退或重复迁移）」· `extra.item_state=block` |
 | F5 | `POST /api/ack` `task_id=t-000180`（seen 项） | **200** | `id=t-000180` · `extra.item_state=done` · `item_close=acked` · `seen_by=t-000001` |
 | F6 | 同一项再 ack 一次 | **200** | 幂等：回执与 F5 同形（同一行） |

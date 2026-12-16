@@ -747,17 +747,29 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
                    "wrote": False, "ledger": "",
                    "why": (f"停前结算没走成（{type(exc).__name__}: {exc}）⇒ "
                            "这一停的产出没入账，如实报；不要读成「没有产出」")}
+    # 子树停的作用面：这一支（含根）的实例号集合；判不了就退到根自己那一条
+    # （与 `AgentLoop._stop_programs_for_stop` 的兜底同一口径：宁可漏，不越界）。
+    _scope_ids: set[str] | None = None
+    if root_task_id:
+        try:
+            _order = c.subtree_postorder(root_task_id) or {}
+            _ids = {str(x) for x in (_order.get("order") or ()) if str(x)}
+            _scope_ids = _ids or {str(root_task_id)}
+        except Exception:  # noqa: BLE001 —— 判不了那一支就只动根自己
+            _scope_ids = {str(root_task_id)}
     disposed = c.dispose(scope_task_id=root_task_id)
     killed = {}
     if force:
         # 「直接杀掉」那一半：按登记把子进程连子孙一起杀，「排除自己」
         # （杀掉自己的进程树会让这次工具调用永远回不去）。
-        killed = stopctl.kill_registered(root, exclude_pid=os.getpid())
+        killed = stopctl.kill_registered(root, exclude_pid=os.getpid(),
+                                         task_ids=_scope_ids)
         # G4（业主 2026-10-26「停机开关也要能杀程序（优雅停是提醒，强停是强杀）」）：
         # 强停对程序那一半也得有人做。那一份读数挂在下面已声明的 `killed_children` 里
         # （顶层键集合一个字都没动 —— 工具面的 `returns=` 冻结在快照里，多一个顶层键
         # 就是改工具面，而这一单不许碰 `tests/golden/*`）。
-        killed["programs"] = stopctl.stop_programs(root, force=True, why=str(code))
+        killed["programs"] = stopctl.stop_programs(root, force=True, why=str(code),
+                                                   task_ids=_scope_ids)
     brief = _write_resume_brief(c)
     # 业主 2026-10-13：「优雅停止就是主控用这个操作…」+「接收到停的时候，剩余任务委托状态
     # 自动变成 block」—— 这一条是 M 的优雅停止操作，所以「整趟」还没终态的任务与委托
@@ -765,10 +777,8 @@ def conductor_stop(_conductor, reason: str = "user", drain_sec: float = 30.0,
     try:
         if root_task_id:
             # 子树停（fmc R1）：只翻那一支，不把 M 自己的行也翻成 block。
-            _order = c.subtree_postorder(root_task_id) or {}
-            _ids = {str(x) for x in (_order.get("order") or ()) if str(x)}
             blocked_remaining = stopctl.block_remaining_tasks(
-                c.store, why=code, task_ids=(_ids or {str(root_task_id)}))
+                c.store, why=code, task_ids=(_scope_ids or {str(root_task_id)}))
         else:
             blocked_remaining = stopctl.block_remaining_tasks(
                 c.store, why=code, all_runs=True)
@@ -3235,7 +3245,7 @@ def conductor_void_items(_conductor: Any, item_ids: list, why: str) -> ToolResul
                       "description": "要确认的板项编号（`tasks` 里的 task_id，可一次给多条）"},
          "note": {"type": "string", "maxLength": 300,
                   "description": "一句为什么（逐字落进那一条事件，可空）"},
-         "close": {"type": "string", "enum": list(S.ITEM_CLOSES),
+         "close": {"type": "string", "enum": ["acked", "completed"],
                    "description": ("收口方式：acked（知道了，expects=ack 的项）/ "
                                    "completed（做完了，expects=work 的项，如 "
                                    "`conductor.post_task` 落的那一条）。缺省 acked")},

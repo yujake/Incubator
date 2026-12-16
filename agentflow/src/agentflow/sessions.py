@@ -38,9 +38,9 @@ from filelock import FileLock
 from .jsonlfile import read_jsonl, read_jsonl_state
 #: 会话号的写法与落点单独一个模块（`sessionnames`）：本模块只往那边取，
 #: 再把名字 re-export 给既有调用方（`sessions.session_id()` / `sessions.ENV_SESSION`）。
-from .sessionnames import (ENV_SESSION, SESSIONS_DIR_NAME, is_legacy_sid,
-                           legacy_session_files, session_id, session_path,
-                           sessions_dir)
+from .sessionnames import (ENV_SESSION, SESSIONS_DIR_NAME, checked_session_path,
+                           is_legacy_sid, legacy_session_files, session_id,
+                           session_path, sessions_dir)
 
 #: 趟次索引的落点目录名（工作区根下）。
 #:
@@ -160,7 +160,9 @@ def append(root: Any, event: Mapping[str, Any], *, sid: str | None = None) -> tu
     没有装监听器时（缺省）这条路径与加上它之前逐字节相同：多出来的只有一个
     `is not None` 判断。
     """
-    path = session_path(root, sid)
+    path, problem = checked_session_path(root, sid)
+    if problem:
+        return None, problem
     row = dict(event)
     # K1/SH-24：事件带「哪一个实例」（显式优先；读不到挂点 ⇒ 不写这个键，不写空串）。
     if "instance" not in row:
@@ -195,7 +197,8 @@ def read_session(root: Any, sid: str | None = None) -> tuple[list[dict], list[st
     三处（这里、`artifacts`、`signatures`）各写一份同形的循环会漂移 ——
     表现是"同一份坏文件，`verify` 说它坏、`session show` 说它好"，而没有东西会报错。
     """
-    return read_jsonl(session_path(root, sid))
+    path, problem = checked_session_path(root, sid)
+    return ([], [problem]) if problem else read_jsonl(path)
 
 
 def _iter_sessions(root: Any,

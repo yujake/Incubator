@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **516 个 `.py`、409,905 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,914 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **517 个 `.py`、410,693 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,914 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1283,7 +1283,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `eguard.py` | 161 | 实验脚本的数据目录守卫（B2f 路）：`sys.addaudithook` 拦写 `data/` 的 `open` 与 `os.rename`/`os.replace`/`os.remove`/`os.unlink`；读放行、解析失败放行、`install` 幂等 | 第 6 层 · 编排与接线面（由 `_experiment_guard/sitecustomize.py` 在实验子进程装；理由见 `docs/GUARDS.md` §4） |
-| `sessionnames.py` | 70 | 会话号的写法与落点（`sessions/` 目录、`<sid>.jsonl` 文件名）：写侧只认 ISO 一种写法（`session_id` / `session_path`），旧紧凑名只**点名**不读（`is_legacy_sid` / `legacy_session_files`）—— "旧布局"是读数，不折成"盘上没有这个文件" | 第 1 层 · 数据面（B2b-2 从 `sessions.py` 拆出：读侧只往它要「号长什么样、文件在哪」，事件 / 索引 / 锁仍归 `sessions.py`） |
+| `sessionnames.py` | 108 | 会话号的写法与落点（`sessions/` 目录、`<sid>.jsonl` 文件名）：写侧只认 ISO 一种写法（`session_id` / `session_path`），旧紧凑名只**点名**不读（`is_legacy_sid` / `legacy_session_files`）—— "旧布局"是读数，不折成"盘上没有这个文件" | 第 1 层 · 数据面（B2b-2 从 `sessions.py` 拆出：读侧只往它要「号长什么样、文件在哪」，事件 / 索引 / 锁仍归 `sessions.py`） |
 
 ### §1.4 2026-11-22 拆出 / 新建的四个模块（新模块在这里有位置）
 

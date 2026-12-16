@@ -856,7 +856,8 @@ export async function postInterject(body: {
 /**
  * 收口一条板项（`POST /api/ack`，2026-11-21 WEBFIX2 F7）。
  *
- * 参数只有两个：`task_id`（哪一条）与 `close`（`acked` / `completed` / `expired`）。
+ * 参数只有两个：`task_id`（哪一条）与 `close`（`acked` / `completed`）。
+ * `expired` 不是 ack 的收口档（作废走 `/api/void`）。
  * `confirm: "1"` 由后端当硬要求（缺它 400，盘上零改动）。
  *
  * 能不能收口**不在这里判**：状态机在 `conductor.close_item`（迁移图 + 空口 ack 闸）。
@@ -865,7 +866,7 @@ export async function postInterject(body: {
  */
 export async function postAck(body: {
   taskId: string;
-  close?: "acked" | "completed" | "expired";
+  close?: "acked" | "completed";
 }): Promise<WriteResult> {
   return await postJSON<WriteResult>(ENDPOINTS.ack, {
     task_id: body.taskId,

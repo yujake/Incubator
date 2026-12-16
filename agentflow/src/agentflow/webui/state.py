@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .. import sessions as SS
+from ..sessionnames import sid_ok as _sid_ok
 from ..cli import DEFAULT_REPORT_REL as _DEFAULT_REPORT_REL
 
 __all__ = ["snapshot", "answer_text_of", "option_view", "project_reading",
@@ -50,8 +51,6 @@ CLIP = 400
 #: "还没写"。真身只认 `cli` 那一份（`agentflow closing` 的缺省读的是同一个常量）；
 #: 页面不另算一份缺省，迁移就只需要改一处。
 REPORT_REL = tuple(Path(_DEFAULT_REPORT_REL).parts)
-#: 会话号允许的字符集（它会被拼进文件名，必须挡目录穿越）。
-_SID_OK = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")
 
 #: 项目卡与项目标记的文件名。两件都只由 `projects.create_project` /
 #: `adopt_project` 写，读侧不许另造第三种「这是不是一个项目」的判据。
@@ -269,11 +268,6 @@ def option_view(raw: Any) -> dict[str, Any]:
     from .. import userio as U
 
     return U.option_view(raw)
-
-
-def _sid_ok(sid: str) -> bool:
-    """会话号是不是一个安全的文件名主干（挡 `../` 这类穿越）。"""
-    return bool(sid) and all(ch in _SID_OK for ch in sid) and ".." not in sid
 
 
 # ====================================================================== 未收尾的循环

@@ -307,3 +307,27 @@ def test_the_clear_endpoint_sits_behind_the_same_gate(tmp_path: pathlib.Path) ->
         code, body = _post(base, "/api/stop/clear", {})
         assert code == 400 and "confirm" in body["reason"], (code, body)
         assert SC.read_stop(root) is not None, "被拒的那几笔把开关撤了"
+
+
+# ====================================================================== F7 · 决策 9
+def test_the_ack_endpoint_refuses_self_expire_and_points_to_void(
+        tmp_path: pathlib.Path) -> None:
+    """`/api/ack` 只认 acked/completed：expired 回 400、零写入；作废正路 `/api/void` 仍在。"""
+    root = _workspace(tmp_path)
+    item = _board_item(root)
+    before = _row(root, item)
+    with _server(root) as base:
+        code, body = _post(base, "/api/ack",
+                           {"task_id": item, "close": "expired", "confirm": "1"})
+        assert code == 400, (code, body)
+        assert "expired" in body["reason"] and "/api/void" in body["reason"], body
+    assert _row(root, item) == before, "被拒的 expired 改了行"
+
+    # 正路：作废走 /api/void（带 why 与六格留痕）。
+    with _server(root) as base:
+        code, body = _post(base, "/api/void",
+                           {"task_id": item, "why": "不再需要：判据", "confirm": "1"})
+        assert code == 200 and body["ok"] is True, (code, body)
+    after = _row(root, item)
+    assert after["item_state"] == "done" and after["item_close"] == "expired", after
+    assert any(str(x).startswith("void-trace|") for x in (after.get("inputs") or [])), after

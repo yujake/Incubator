@@ -118,7 +118,7 @@
 | `verifications/<命题号>.jsonl` | `v_vocab.py:19` | `verifications/000034.jsonl` |
 | `verifications/pending/<载体 sha>.jsonl` | `vsigns.py:2284` | `verifications/pending/0cf2e9d6….jsonl` |
 | `verifications/reviews/v-review-<6位>.md` | `vreviews.py:76-95` | `verifications/reviews/v-review-000001.md` |
-| `sessions/<会话号>.jsonl` | `sessionnames.py:53` | `sessions/2026-11-25.jsonl` |
+| `sessions/<会话号>.jsonl` | `sessionnames.py::sessions_dir` | `sessions/2026-11-25.jsonl` |
 | `data/archive/lit_candidates/archive-r-<请求号>.jsonl` | `litstage.py::ARCHIVE_DIR` | `data/archive/lit_candidates/archive-r-000001.jsonl` |
 | `library/<6位号>/<名>` | `locallib.py`（内部名归 `literature.py`） | `library/000001/daac9fe7d2e3-….pdf` |
 

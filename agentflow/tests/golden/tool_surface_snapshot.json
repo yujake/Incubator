@@ -1091,8 +1091,7 @@
       "description": "收口方式：acked（知道了，expects=ack 的项）/ completed（做完了，expects=work 的项，如 `conductor.post_task` 落的那一条）。缺省 acked",
       "enum": [
        "acked",
-       "completed",
-       "expired"
+       "completed"
       ],
       "type": "string"
      },

@@ -886,3 +886,59 @@ def test_scheduler_uses_capability_write_sets():
     finally:
         C.WRITE_SETS["H"] = original
     assert len(P.waves_of(calls, limit=4)) == 1
+
+
+# ---------------------------------------------------------------- begin 失败不白等
+class _SpyEvent:
+    """替代 `CallTicket.begin_done`：记录 `set` 与 `wait(timeout)`，且不阻塞判据。"""
+
+    def __init__(self) -> None:
+        self.set_called = False
+        self.waits: list[float | None] = []
+
+    def set(self) -> None:
+        self.set_called = True
+
+    def is_set(self) -> bool:
+        return self.set_called
+
+    def wait(self, timeout: float | None = None) -> bool:
+        self.waits.append(timeout)
+        return self.set_called
+
+
+def test_a_begin_failure_sets_begin_done_and_dispatch_does_not_wait_600s(
+        tmp_path, monkeypatch):
+    """`_settle_failure` 必须置 `begin_done`：前半一抛就等满 600 秒是缺陷。
+
+    用 `_SpyEvent` 代替真 Event，既能断言"置位了"，又让反真空（摘掉 set）不会真的
+    把判据挂 10 分钟；`_dispatch` 仍然走真实的等待那一行。
+    """
+    store = _mk_store(tmp_path)
+    pol = P.Policy(max_concurrency=4, max_direct_children=5, max_tasks_per_run=100,
+                   wall_clock_sec=60)
+    c = _conductor(store, policy=pol, registry={})
+
+    def boom(*_a, **_kw):
+        raise RuntimeError("判据：前半炸了")
+
+    monkeypatch.setattr(c, "summon_begin", boom)
+    call = SC.TaskCall("C", "hottest", {"top_n": 1})
+    h = SC.WaveHandle([call], conductor=c, policy=pol, token=c.token,
+                      probe=SC.ConcurrencyProbe())
+    spy = _SpyEvent()
+    h._tickets[0].begin_done = spy
+    h.waves = [[0]]
+    h._dispatch(0)
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline and not spy.set_called:
+        time.sleep(0.005)
+    assert spy.set_called is True, "前半失败后 begin_done 没被置位 ⇒ 派活方白等 600 秒"
+    assert spy.waits == [600.0], spy.waits
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline and h._tickets[0].handle is None:
+        time.sleep(0.005)
+    ticket = h._tickets[0]
+    assert ticket.handle is not None, "失败票的 handle 没挂上"
+    result = ticket.handle.result()
+    assert result.status == "failed" and result.outcome == "failed", result

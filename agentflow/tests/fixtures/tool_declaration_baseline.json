@@ -6251,21 +6251,6 @@
    "date_amended": "2026-11-24"
   },
   {
-   "tools": [
-    "conductor.ack"
-   ],
-   "key": "params",
-   "reason": "`close` 的枚举多了第三档 `expired`：作废 ≠ acked ≠ completed。它由 D-08 那次真机事故逼出来 —— 子代理静默后，它名下「只许本人 ack」的到点通知永远没人 ack，而销号闸与收工闸要求板项清空与整棵树销号，四个环节互锁导致 final_refused、final 为空。",
-   "date": "2026-10-28",
-   "edits": [
-    {
-     "op": "append_item",
-     "path": "params/properties/close/enum",
-     "item": "expired"
-    }
-   ]
-  },
-  {
    "key": "returns",
    "tools": [
     "search.shelf"

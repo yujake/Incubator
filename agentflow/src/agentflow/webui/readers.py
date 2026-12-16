@@ -84,6 +84,7 @@ from .. import identity as _ID      # 实例级绝对编码的出处只有那一
 from .. import manuscripts as _MS
 from .. import readscope
 from .. import sessions as SS
+from ..sessionnames import sid_problem
 from .. import statementledger as SL   # 命题台账的查口（全表→索引，只读、零模型）
 # 板项行"状态"那一格的投影（D12 ②）：与状态报告是同一个函数，不许在网页这一侧
 # 再写一份（两份 = 同一行在报告与页面上有两种状态）。按模块取属性而不是
@@ -727,6 +728,15 @@ def run_view(root: str | Path, sid: str) -> dict[str, Any]:
 
     root_p = Path(str(root))
     problems: list[str] = []
+    bad_sid = sid_problem(sid) if sid else ""
+    if bad_sid:
+        return {"tri": TRI_UNREADABLE,
+                "reason": f"{bad_sid}；拒绝读 sessions/ 之外",
+                "sid": sid, "runs": [], "report": {"status": "missing", "text": ""},
+                "checkpoint": None, "checkpoint_reason": "", "path": "",
+                "checkpoint_role": "", "checkpoint_spend_usd": None,
+                "same_run_spend_usd": None, "same_run_unknown_usd": 0,
+                "same_run_start_index": None, "unattributed_usd": None}
     path = SS.session_path(root_p, sid)
     if not path.is_file():
         return {"tri": TRI_UNREADABLE,
@@ -872,6 +882,12 @@ def run_events(root: str | Path, sid: str, *, since_index: int = 0,
     `since_index` 钳进 `[0, total]`（越过末尾回一页空的，那不是错误）。
     """
     root_p = Path(str(root))
+    bad_sid = sid_problem(sid) if sid else ""
+    if bad_sid:
+        return {"tri": TRI_UNREADABLE,
+                "reason": f"{bad_sid}；拒绝读 sessions/ 之外",
+                "sid": sid, "total": None, "from_index": None, "to_index": None,
+                "truncated": False, "events": []}
     path = SS.session_path(root_p, sid)
     if not path.is_file():
         return {"tri": TRI_UNREADABLE,
@@ -1127,6 +1143,9 @@ def _digest_groups(root_p: Path, sid: str) -> tuple[
     """
     problems: list[str] = []
     groups: list[tuple[list[dict], list[dict], list[dict]]] = []
+    bad_sid = sid_problem(sid) if sid else ""
+    if bad_sid:
+        return [], [], (TRI_UNREADABLE, f"{bad_sid}；拒绝读 sessions/ 之外")
     if sid:
         path = SS.session_path(root_p, sid)
         if not path.is_file():
@@ -8960,6 +8979,11 @@ def chat_face(root: str | Path, sid: str = "", *,
                  "events": int(s.get("events") or 0),
                  "bad_lines": int(s.get("bad_lines") or 0)}
                 for s in SS.list_sessions(root_p)]
+    bad_sid = sid_problem(sid) if sid else ""
+    if bad_sid:
+        return {"tri": TRI_UNREADABLE, "sid": str(sid), "lines": [], "total": 0,
+                "shown": 0, "clipped": False, "sessions": sessions,
+                "reason": f"{bad_sid}；拒绝读 sessions/ 之外"}
     # 这一次请求里每一段会话最多读一遍：下面是"挑哪一段"（要判它有没有起过一趟）与
     # "把它映射成对话线"两步，两步问的是同一份盘（同一个 `read_session` 入口）。
     scanned: dict[str, tuple[list[dict], list[str]]] = {}

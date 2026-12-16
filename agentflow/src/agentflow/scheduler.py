@@ -642,6 +642,9 @@ class WaveHandle:
         handle = self.conductor.start_summon(
             start, on_settle=lambda _h, _i=i: self._on_settle(_i))
         self._tickets[i].handle = handle
+        # 前半失败也要放行 `_dispatch` 的 `begin_done.wait`：这一项已经落成
+        # "失败"的票，派活方不该再为它白等 600 秒（同一波 N 个失败是 N×600 秒）。
+        self._tickets[i].begin_done.set()
 
     def _fail_remaining(self, exc: BaseException) -> None:
         """协调线程炸了：还没派出去的那些如实标成 failed（不许静默消失）。"""

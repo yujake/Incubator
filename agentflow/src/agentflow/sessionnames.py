@@ -32,6 +32,24 @@ ENV_SESSION = "AGENTFLOW_SESSION"
 #: 旧的紧凑日期写法（`20261030`）：只用于"报旧布局"，不用于读。
 _LEGACY_SID = re.compile(r"^\d{8}$")
 
+#: 会话号允许的字符集（它会被拼进文件名，必须挡目录穿越）；唯一判据在 `sid_ok`。
+_SID_OK = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")
+
+
+def sid_ok(sid: Any) -> bool:
+    """会话号是不是一个安全的文件名主干（唯一实现；挡 `../` 与路径分隔符）。"""
+    text = str(sid or "")
+    return bool(text) and all(ch in _SID_OK for ch in text) and ".." not in text
+
+
+def sid_problem(sid: Any) -> str:
+    """不安全会话号的受控拒绝理由；空串 = 安全。"""
+    text = str(sid or "")
+    if sid_ok(text):
+        return ""
+    return (f"sid 不是安全的会话号（{text!r}）—— "
+            "只许字母、数字与 - _ .，且不许含 ..")
+
 
 def sessions_dir(root: Any) -> pathlib.Path:
     """`<项目根>/sessions/`（只算路径，不建目录）。"""
@@ -50,8 +68,28 @@ def session_id() -> str:
     return datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
 
 
+def resolved_sid(sid: str | None = None) -> str:
+    """实际会用于拼 `<sid>.jsonl` 的会话号（显式优先；否则 env/当天）。"""
+    return str(sid) if sid else session_id()
+
+
 def session_path(root: Any, sid: str | None = None) -> pathlib.Path:
-    return sessions_dir(root) / f"{sid or session_id()}.jsonl"
+    """会话文件路径（纯路径构造；读写前的安全校验在 `checked_session_path`）。"""
+    return sessions_dir(root) / f"{resolved_sid(sid)}.jsonl"
+
+
+def checked_session_path(root: Any, sid: str | None = None
+                         ) -> tuple[pathlib.Path | None, str]:
+    """读写入口的中央兜底：校验「实际使用的 sid」；不安全返回 `(None, 理由)`，不碰盘。
+
+    显式 sid 为空时按 `env/当天` 解析后再校验 —— `AGENTFLOW_SESSION` 也是
+    同一口径的入口，不能只挡 HTTP 那几处。
+    """
+    actual = resolved_sid(sid)
+    problem = sid_problem(actual)
+    if problem:
+        return None, f"{problem}；拒绝读写 sessions/ 之外"
+    return session_path(root, actual), ""
 
 
 def is_legacy_sid(sid: Any) -> bool:

@@ -83,6 +83,7 @@ from .. import settings as SET
 from .. import startup as SU
 from .. import stopctl as SC
 from .. import userio as U
+from ..sessionnames import sid_problem as _sid_problem
 from ..store import Store, StoreError
 from . import audit
 from . import settingsraw as SRAW
@@ -927,6 +928,8 @@ def handle_start_run(handler: Any, params: Mapping[str, str],
                           "「接着哪一段会话跑」，缺了无从选窗口"), False)
     if not _flag(form, "confirm"):
         return done(400, "拒绝：起一趟会真的花预算，必须带 confirm=1 一次显式确认", False)
+    if sid and not _sid_ok(sid):
+        return done(400, f"拒绝：{_sid_problem(sid)}", False)
     # 用户对 M 说话只有一条通道（业主 2026-11-25：「用户发话起真机，以及用户插话，
     # 这两件事都是用户对 M 说话，实现上不该有区别」）。判断本体在 `startup.speak`
     # 一处：CLI 的 `start --task` 与这条端点调的是同一个函数；本函数只保留表单校验、
@@ -979,8 +982,7 @@ def _interject_sid_problem(sid: str) -> str:
                 "日期那一段：M 在自己的 --sid 段里读不到，而且那段空会话会把页面的"
                 "「当前会话」顶掉")
     if not _sid_ok(sid):
-        return (f"sid 不是安全的会话号（{sid!r}）—— "
-                "只许字母、数字与 - _ .，且不许含 ..")
+        return _sid_problem(sid)
     return ""
 
 
@@ -1111,8 +1113,8 @@ def handle_ack(handler: Any, params: Mapping[str, str],
     只看"返回值非空"会把一次零写入读成"收口了"。所以这里取 `tasks` 里那一行的
     `item_state` / `item_close` —— 与页面看到的是同一份事实。
 
-    请求字段：`task_id` · `close`（`acked` / `completed` / `expired`，缺省 `acked`；
-    闭集是 `schema.ITEM_CLOSES`）· `confirm=1`。
+    请求字段：`task_id` · `close`（只认 `acked` / `completed`，缺省 `acked`；
+    作废/放弃走 `/api/void`，它带 `why` 与六格留痕）· `confirm=1`。
     三态：没开写面 / CSRF 不对 / 跨站来源 ⇒ 403；缺 `confirm` / 参数不合法 ⇒ 400
     （盘上一个字节不动）；状态机拒绝 ⇒ 409 并逐字给出它那句话；写抛异常 ⇒ 500。
     """
@@ -1131,8 +1133,13 @@ def handle_ack(handler: Any, params: Mapping[str, str],
                           "（它会让一条还在板上的事项从待办里消失）"), False)
     if not task_id:
         return done(400, "拒绝：task_id 不能为空 —— 要说清收口哪一条", False)
-    if close not in S.ITEM_CLOSES:
-        return done(400, f"拒绝：close 只认 {S.ITEM_CLOSES}（收到 {close!r}）", False)
+    if close not in ("acked", "completed"):
+        if close == "expired":
+            return done(400, ("拒绝：close='expired' 不是收口那一档 —— 作废/放弃请走 "
+                              "POST /api/void（带 why，落六格留痕）；/api/ack 只认 "
+                              "acked 或 completed"), False)
+        return done(400, "拒绝：close 只认 acked / completed（收到 "
+                         f"{close!r}）", False)
     try:
         store = Store(root)
         store.init()

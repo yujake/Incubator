@@ -7085,7 +7085,11 @@ class Conductor:
 
         已经在 `done` 的项再推一次 `done` 是幂等命中（`_set_item` 的 `changed=False`）：
         于是"渲染那一拍就收口、随后 ack 再推一次"这条正常次序不再被当成倒退（Q24）。
+        `expired` 不是收口方式：作废走 `void_items`，作废留痕只在那里写。
         """
+        if close not in ("acked", "completed"):
+            return "", (f"close 只认 acked / completed（收到 {close!r}）；"
+                        "expired 走 void_items / close_item_by_evidence")
         state, why, _changed = self._set_item(task_id, state="done", close=close,
                                               by_task_id=by_task_id)
         return state, why
@@ -7149,6 +7153,13 @@ class Conductor:
         "你替收件人 ack"—— 所以它排在收件人判据之前，回 `already_settled_by_void`
         与"谁作废的、为什么"，一个字节都不写。`item_close="expired"` 而留痕不齐
         ⇒ 受控拒绝 `state_error`（读不到，不许折成"已了结"）。
+
+        ## `close` 只有两档可报（2026-12-16）
+
+        收件人能报的收口只有 `acked`（看到了）/ `completed`（做完了）；`expired` 是
+        作废那一档，只能由有权限的父/M/人走 `void_items`（或框架凭证据
+        `close_item_by_evidence`）写，并带六格留痕 —— 收件人自报会在盘上留下
+        "done/expired 无留痕"的死边（`ack_obligation_state` 判 unknown、边销不掉）。
 
         ## 为什么 `queued` 的项也能 ack（这一条是 D-68 的关键取舍）
         ack 是收件人的动作，不是投递器的：真机那 3 条 `queued` 是旧代码没投出去的项，
@@ -7294,10 +7305,10 @@ class Conductor:
 
     def _ack_pre_checks(self, out: dict[str, Any], tid: str, row: Mapping[str, Any],
                         me: str, close: str) -> bool:
-        """ack 的三道逐条前置判据：已了结 / 不是你的 / close 与 expects 不配对。
+        """ack 的逐条前置判据：已了结 / 不是你的 / 不能自报 expired / close 与 expects 不配对。
 
         返回 True ⇒ 这一条已被拒（理由已逐条写进 `out`），调用方 continue；
-        False ⇒ 三条都过，照旧往下走状态机。从 `ack_items` 整段抽出（只为把那个
+        False ⇒ 都过，照旧往下走状态机。从 `ack_items` 整段抽出（只为把那个
         函数压回 200 行以内）：判定顺序、留痕与早退与抽出前逐条相同。
         """
         # ---- 这一条已经了结（ack 了 / 有留痕地作废了）⇒ ack 是幂等空操作 ----------
@@ -7341,6 +7352,18 @@ class Conductor:
                                f"{('/实例 ' + addressed) if addressed else ''}，不是你 ⇒ "
                                "只有收件人自己能确认（替别人 ack 会让'它还没看'消失）")})
                 return True
+        # 收件人只能 acked / completed；expired 是作废那一档，只有 void_items
+        # （父/M/人；work 项带三档证据）或框架 close_item_by_evidence 能写。
+        # 放在"已了结/收件人"之后：已作废项的幂等读法与历史死行的 state_error
+        # 诊断原样保留，只拒绝本来会落盘的自报 expired。
+        if close == "expired":
+            out["refused"].append({
+                "item_id": tid, "code": "bad_close",
+                "reason": (f"{tid}：close='expired' 不是收件人能报的收口 —— 作废只有"
+                           "有权限的父/M/人经 `conductor.void_items` 或框架凭证据收口"
+                           "才写（带六格留痕）；收件人只能 acked / completed，"
+                           "办不完请向父/M 说明。这一条一个字都没动")})
+            return True
         # 2026-10-29：收口方式与 expects 的配对必须在动盘之前校验。
         # 改前 `close="acked"` 给一条 `expects="work"` 的项：seen 那笔已经落盘，
         # 到 `_set_item(done)` 才被 `S.Task.validate()` 抛出来 ⇒ 工具回 unknown
@@ -7348,7 +7371,7 @@ class Conductor:
         # 半笔事务 + 读数说不知道。所以先判、再写；判不过就逐条拒，一个字节不动。
         expects_of = str(row.get("expects") or "")
         if (close == "acked" and expects_of != "ack") or \
-                (close == "worked" and expects_of != "work"):
+                (close == "completed" and expects_of != "work"):
             out["refused"].append({
                 "item_id": tid, "code": "bad_close",
                 "reason": (f"{tid} 的 expects={expects_of or '（空）'} 与 close={close!r} "
