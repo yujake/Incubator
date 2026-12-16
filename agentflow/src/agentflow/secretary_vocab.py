@@ -319,6 +319,7 @@ _JUDGE_UNDECIDED: dict[str, str] = {
     "v_reply_defect": JUDGE_UNCHECKED,
     "statement_aesthetic": JUDGE_UNCHECKED, "proof_kind": JUDGE_UNCHECKED,
     "dispatch_fit": JUDGE_UNCHECKED,
+    "proposition_identity": JUDGE_UNCHECKED,
 }
 
 

@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p387"
+PROMPT_VERSION = "p388"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1142,13 +1142,13 @@ PAPER_PACK = """\
 （待入库文献表：全表还有 `pending` ⇒ `fail`；当前委托提交之后没清表 —— 行上没有 `cleared_at` ⇒ `fail`；表读不到 ⇒
 `unknown`，**不是**"没有待裁"）；逐格判据以 `conductor.closing` 的当次读数为准，下面只写**论文交付**那五条 —— 其余三格
 它会在读数里逐格点名，这里不重抄，同样以它的当次读数为准。**`paper` 不在门里**（2026-11-14 业主裁定：是否出 paper 由 M 自己判断时机）：
-它是 `readings["paper"]` 那一格读数，不是判据 —— 但"正文与 PDF 对得上"仍要自己核、如实写进交付说明。
+它是 `readings["delivery"]["bodies"]["paper"]` 那一格读数，不是判据 —— 但"正文与 PDF 对得上"仍要自己核、如实写进交付说明。
 **blocker 有两类，读法不同**：① **格外 blocker（不落在任何一格上，八格全绿也照样拦）**：`mapping_not_written` ——
 有命题、交付的是**论文包**（盘上有 `out/package/main.tex` / `main.pdf`，或 `documents` 里有 `kind=paper` 的行）而
 论文包里没有对应表（`closing` 读数 `mapping_written` 那一格）；交付**研究手稿**（`documents` 里是 `kind=note/survey/research` 之一）
 **不需要**对应表 —— 那一档 `applicable=false`、不欠表，也不许为了凑它去写一份空表。② **格上 blocker（把那一格判成 `fail`）**：
-`acceptance_unmet` 落在 `acceptance` 那一格；`paper_pdf_is_stale` 不再是格上 blocker —— 它是 `readings["paper"]` 的读数
-（`verdict` 记 `drifted`，改完正文没重编），由 M 判断要不要在收工时补编。
+`acceptance_unmet` 落在 `acceptance` 那一格；`paper_pdf_is_stale` 不再是格上 blocker —— 它是 `readings["delivery"]["bodies"]["paper"]` 的读数
+（`receipt_matches_tex` 记 `False`，改完正文没重编），由 M 判断要不要在收工时补编。
 **`statements_unsigned` 不是 blocker，是读数**（2026-11-16 裁定 3 + 追加裁定 B）：它落在
 `readings["statements_unsigned"]`，逐份列出「有稿无签」清单（`unsigned_manuscripts`：族 / 号 / sha / `class` / 为什么没签），
 `machine_pass` 不因它变假、**不挡收工**；台账读不出来 ⇒ `checked=false` + warning（不是「0 条」）。
@@ -1156,12 +1156,12 @@ PAPER_PACK = """\
 再按四档给 `defect_ref` / `difficulty` + `salvaged` / `experiment_id` / `space`；理由不齐 ⇒ 写盘前受控拒，见 D / F 的政策与两份手册）
 —— 但那是**义务**，不是门的开关；别把清单读成「门没开」。
 只要 `closing` 的读数里 `blockers` 非空，就不算交付。
-1. **正文与 PDF 对得上**（`readings["paper"]` 那一格，判据只有一条）：编译回执里的
+1. **正文与 PDF 对得上**（`readings["delivery"]["bodies"]["paper"]` 那一格，判据只有一条）：编译回执里的
    `tex_sha256` 等于盘上这一份 `out/package/main.tex` 的摘要 —— 那才叫"这份 PDF 是从盘上
-   这份正文编的"。四种读数各有各的名字，不许折平：盘上根本没有 `out/package/main.tex`
-   ⇒ 记 `not_applicable`（没写正文，不是"写坏了"）；有正文而回执不是它的 ⇒
-   读数里 `verdict="drifted"`（`paper_pdf_is_stale`：PDF 是旧正文编的）；回执读不到或摘要算不出 ⇒ `unknown`
-   （没查成，**不是**通过）。
+   这份正文编的"。读数用 `receipt_matches_tex` 三态记，不许折平：`True`=对得上；`False`=有正文而回执不是它的；
+   `None`=没查成（回执读不到或摘要算不出，**不是**通过）。盘上根本没有 `out/package/main.tex` ⇒
+   那一格 `checked=False`（没写正文，不是"写坏了"）；有正文而回执不是它的 ⇒
+   读数里 `receipt_matches_tex=False`（`paper_pdf_is_stale`：PDF 是旧正文编的）。
    G 在交付说明里写回执的 `tex_sha256` 与 `pages`；M 跑 `conductor.closing` 自己核这一格
    （别拿 G 的一句话当读数）；H 独立看时用 `fs.read` 读回执与正文，写明是哪一种读数。
 2. `main.pdf` 由**本次**正文编出，页数 >= 1（看回执里的 `pages` —— 不要看编译器退出码：
@@ -1173,7 +1173,7 @@ PAPER_PACK = """\
 
 六、收工前的最后一条：**改了正文就要重编**
 - 只要这一轮动过 `out/package/main.tex`，盘上那份 `main.pdf` 就已经是旧的了 —— 收工读数
-  会报 `paper_pdf_is_stale`（"这份 PDF 是从旧正文编的"），第 1 条也就不成立。
+  会在 `readings["delivery"]["bodies"]["paper"]["receipt_matches_tex"]` 记 `False`（`paper_pdf_is_stale`："这份 PDF 是从旧正文编的"），第 1 条也就不成立。
 - 收工之前必须再调一次 `doc.paper_compile`，让回执对上盘上这一份正文（这一步**只有 G
   跑得动**，见上面「四」）；做不到就如实写"正文改了、PDF 没跟上"，不许把这件事留在一份
   写着"已完成"的交付说明里。
@@ -1825,7 +1825,10 @@ def faculties_text(role: str, registry: Any) -> str:
     """
     specs = _specs_for(role, registry)
     reads = sorted(s.name for s in specs if str(getattr(s, "side_effect", "read")) == "read")
-    writes = sorted(s.name for s in specs if str(getattr(s, "side_effect", "read")) != "read")
+    writes = sorted(s.name for s in specs
+                    if str(getattr(s, "side_effect", "read")) in ("write_local", "write_own"))
+    inert = sorted(s.name for s in specs
+                   if str(getattr(s, "side_effect", "read")) not in ("read", "write_local", "write_own"))
     acts = [a.action for a in C.actions_for(role)]
     shown_acts, own_only_hidden = _face_actions(role, acts, registry)
     # 被摘掉的那几条必须有一句说明：静默删掉会让"我这一趟为什么没有 revise"变成一个
@@ -1847,8 +1850,10 @@ def faculties_text(role: str, registry: Any) -> str:
         # 实测：M 有 22 件写工具，limit=12 只印前 12 件，`conductor.summon` 不在那一行里，
         # 模型据此以为派不了活（`test_the_conductor_hand_is_minor_not_a_forbidden_line` 因此红过）。
         # 代价：每角色这一行多 200 到 400 字；换来的是写面看得全。
-        "手": (f"可改 {len(writes)} 件：{_names(writes, limit=None)}" if writes
-               else "数据面上没有写工具"),
+        "手": ((f"可改 {len(writes)} 件：{_names(writes, limit=None)}" if writes
+                else "数据面上没有写工具")
+               + (f"；纯计算/自查 {len(inert)} 件（不改盘）：{_names(inert, limit=None)}"
+                  if inert else "")),
         "能讨论": (("message（私聊）+ 回执（结论 / 指到第几步）；结论要落盘")
                    if not C.ALLOWED_EDGES.get(str(role), ())
                    else "message（私聊）+ 唤起伙伴；结论要落盘"),
@@ -3603,6 +3608,7 @@ def role_prompt_registry(role: str, *, registry: Any = None,
                         #: （段名集合未变：没有哪一段正文引用 `{{v_rejections}}`），
                         #: 原值念在开场那条 user 消息里（`_opening_transcript`）。
                         v_rejections: str = "",
+                        selfheal: str = "",
                         ) -> PromptRegistry:
     """按角色装配一份提示词注册表（段 + 变量），供 `render` 或审计使用。
 
@@ -3668,7 +3674,7 @@ def role_prompt_registry(role: str, *, registry: Any = None,
                        budget_left=budget_left, inbox=inbox, notebook=notebook,
                        user_replies=user_replies, workspace_root=workspace_root,
                        availability=availability, parent_limits=parent_limits,
-                       v_rejections=v_rejections),
+                       v_rejections=v_rejections, selfheal=selfheal),
         "prompt_version": PROMPT_VERSION,
     }
     for key, value in (extra_facts or {}).items():

@@ -102,7 +102,7 @@ class _WriteReport:
         每个问题一节：``问题 → 为什么值得研究（引用 C 的证据）→ 现有证据（L1/L2 的逐字引用 + 代号链）→ 缺口与已提交的查询 → 初步分析 →结论与置信度 → 后续建议``。
         报告末尾额外给一节审计信息（每条判据的中间值、用了真身还是降级替身、工具错误），因为"结论可复核"是本系统的核心诉求 —— 一份说不出自己依据的报告，读者只能选择全信或全不信。
         ## `out_path` 相对谁解析（`draft/37` §118：T2 第 1 趟的真机读数）
-        缺省落点是 `<工作区>/<reports_subdir>/<qid>-research.md`（`reports_subdir`来自配置，缺省 `manuscripts/D`；传进来的「相对」
+        缺省落点是 `<工作区>/<reports_subdir>/d-research-<号>.md`（号由 D 自己的号源发；`reports_subdir` 缺省 `manuscripts/D`；旧名 `<qid>-research.md` 只读兼容；传进来的「相对」
         `out_path` 一律按「工作区根」解析 —— 原先是 `Path(out_path)` 直接写，于是按进程当前目录解析：
         ```text
         T2 第 1 趟：主控传 out_path="out\\review\\D-analysis.md"（工作区内的合法落点）

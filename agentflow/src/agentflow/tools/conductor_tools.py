@@ -1782,7 +1782,7 @@ def conductor_acceptance(store, project_dir: str = "", rel_path: str = "",
              "`delivered`（投递，含 `delivered_at`）与 `read`（已读三态）两格，"
              "外加 `bodies`（交付本体：`final` / `documents` 行 / `main.tex`+`main.pdf`），"
              "**报告文件不再是交付物**（2026-11-30：`final` 是第一类载体）；"
-             "`paper` 不是门的一格：它落在 `readings.paper`（verdict 四档），由 M 判断该不该出论文；"
+             "`paper` 不是门的一格：它落在 `readings.delivery.bodies.paper`（`receipt_matches_tex` 三态：True/False/None；顶层没有 `readings.paper`），由 M 判断该不该出论文；"
              "acceptance 那一格的 readings 里逐行给出：判据号、名称、受控档位、阈值、"
              "台账现算值、是否满足（不满足的那几行同时进 findings）；"
              "**读不懂的行**各自带 `state=\"unreadable\"` + `reason`（空 id / id 重复 / 词表外的 kind / "

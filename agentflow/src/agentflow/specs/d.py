@@ -137,7 +137,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
         "D", "write_report",
         "把研究结果渲染成 markdown 报告；相对路径按工作区根解析，跳到工作区外一律拒，"
-        "`out_path` 缺省 manuscripts/D/<qid>-research.md",
+        "`out_path` 缺省 manuscripts/D/d-research-<号>.md",
         _obj({"out_path": _S}),
         "写出文件的路径（绝对）", side_effect="write_local", handler_name="write_report",
     ),
@@ -242,7 +242,7 @@ SPEC = AgentSpec(
             "`documents`（**只限你自己那一行** `kind=research`，经框架的写口落，见下一条），"
             "与 `WRITE_SETS['D']` 逐表一致（`conjectures` 不在里面：猜想的立案与落行归产出侧）。"
             "**报告落点是盘上文件 + `documents` 一行**：`manuscripts/D/RESEARCH.md` 与 "
-            "`manuscripts/D/<qid>-research.md` —— `write_report` 把正文写成那份文件，"
+            "`manuscripts/D/d-research-<号>.md` —— `write_report` 把正文写成那份文件，"
             "并在**同一笔事务**里让 `documents` 多一行 `kind=research`（`markdown_path` 指那份文件，"
             "盘上字节 sha 由同一笔的产物登记记下；写口是研究稿的落库写口；"
             "同一份稿重写只推进 `revision`，不是多一行）—— 那一行**不是** `analysis_reports`"
@@ -319,10 +319,10 @@ SPEC = AgentSpec(
             "不因为改一版就另开稿号。"
             "**命题形态的判据在 B 的秘书，不在你这里**：命题台账对你只读（同上面那条），别越权替它判，"
             "也别把「让 F 重落一版还是走改写重签」当裁决接下来。",
-            # F 可以**直接派 A / 直接派 B**（两条边都通，B 没有到 F 的边），所以这一条是
+            # F 可以**直接派 A**（`F → A` 是直接边），但没有 `F → B`（入库由 D 携带给 B）；所以这一条是
             # 降格句 —— 只在报到 D 这里、或 B 把入库结果回给 D 时才由 D 落实；不写成
             # 「F 报给你、你再派 A」的唯一路径。
-            "**F 可能直接派 A（或直接派 B 入库）** —— `F → A` / `F → B` 都是直接边，不必先经过你；"
+            "**F 可能直接派 A** —— `F → A` 是直接边，不必先经过你；F 没有到 B 的边（F 的稿按交稿向上走 D、由你携带给 B）；"
             "**若这件事报到你这里、或 B 把入库结果回给你，你要把它落实**：派 A 查文献（用循环的 `summon` 形状）⇒ "
             "让 B 入库（`summon` 派 B 的登记）⇒ **回告 F「库已更新」**，并把你新入库的号点名给它。"
             "**不要只说「我知道了」**，也不要把这件事又推回 M —— 研究侧的主导在你。"
@@ -360,7 +360,7 @@ SPEC = AgentSpec(
             "再用 `fs.edit` 定点改或 `fs.write(overwrite=true)` 整份更新；**它是收录者/引用者** —— 把 F 的证明手稿"
             "（`manuscripts/F/f-proof-<号>.md`）、E 的实验成果收进来并带上引用，证明正文本身不在这里写）；"
             "② `research.write_note`（按研究问题**追加**一条笔记 —— 追加而非覆盖，"
-            "七节里的内容逐条写进去）；③ `D.write_report` 渲染的 `manuscripts/D/<qid>-research.md`（一份问题一份的工作稿，"
+            "七节里的内容逐条写进去）；③ `D.write_report` 渲染的 `manuscripts/D/d-research-<号>.md`（一份问题一份的工作稿，"
             "**携带单由它生成** —— 交 B 时 F 的证明稿随这张单一起走；手写 `*-research.md` 会被"
             "`reserved_framework_artifact` 拒，改走 `write_report`）。**`manuscripts/D/RESEARCH.md` 里不许出现"
             "你自己新写的 `## 证明` 节**：那一节只许是引用/转载 F 的稿（点名盘上的 `manuscripts/F/f-proof-<号>.md` "
@@ -520,7 +520,7 @@ SPEC = AgentSpec(
         # 若以后解冻提示词，可以把那一行一并写进来（写集现在容得下它）。
         # 判据见 `tests/test_the_brief_names_only_writable_tables.py`。
         deliverable=("交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）"
-                     "+ 收方 B（入库）；形态：`manuscripts/D/RESEARCH.md` + `manuscripts/D/<qid>-research.md` 工作稿"
+                     "+ 收方 B（入库）；形态：`manuscripts/D/RESEARCH.md` + `manuscripts/D/d-research-<号>.md` 工作稿"
                      "+ `research_questions` / `search_requests` 行（报告本体落成盘上文件；"
                      "台账那一行 `kind=research` 由 `write_report` 同一笔事务落 —— 见 `policy`，"
                      "**不是本角色手写的表**）；"
@@ -609,7 +609,7 @@ SPEC = AgentSpec(
                      # **`statements` 不在里面**（也不许补）：命题台账由 B 写、D 只读；
                      # D 交稿只递指针（块甲），B 是唯一写入口。
                      # D 的**报告落点**是盘上文件 + `documents` 的一行（`kind=research`）：
-                     # `manuscripts/D/RESEARCH.md` 与 `manuscripts/D/<qid>-research.md`（`write_report` 同一笔
+                     # `manuscripts/D/RESEARCH.md` 与 `manuscripts/D/d-research-<号>.md`（`write_report` 同一笔
                      # 事务经 `doc_tools.record_research_report` 落那一行 —— 实现在 `doc_tools`，
                      # 那是 `documents` 的写通道）。这一行现在就在写集里（2026-11-22 `G-REVISE-CLOSE`）：
                      # 并发轴（`policy.estimate_write_conflict` / `waves_of`）只读 `WRITE_SETS`，

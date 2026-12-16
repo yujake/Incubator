@@ -6,7 +6,7 @@
 | # | 真身 | 改前 PAPER_PACK 写的是 |
 |---|---|---|
 | 1 | `closing.MAPPING_NOT_WRITTEN_CODE = "mapping_not_written"`（`closing.py`） | `MAPPING_NOT_WRITTEN`（大写常量名当读数名） |
-| 2 | `_check_paper`：回执不匹配 ⇒ `readings["paper"]["verdict"]="drifted"` + `status["paper"]="fail"` + `paper_pdf_is_stale` | 「回执不是它的 ⇒ `failed`」 |
+| 2 | 回执不匹配 ⇒ `readings["delivery"]["bodies"]["paper"]["receipt_matches_tex"]=False` + `paper_pdf_is_stale`（2026-12-16 对齐：`paper` 已退役，顶层无 `readings["paper"]`） | 「回执不是它的 ⇒ `failed`」 |
 | 3 | `mapping_not_written` 不落在任何一格上；`acceptance_unmet` 落 `acceptance` 格、`paper_pdf_is_stale` 只是 `readings.paper` 的读数（`paper` 已退出收工判定）；`statements_unsigned` 是读数（2026-11-16 裁定 3 + 追加裁定 B），不是 blocker | 「同类 blocker 还有 ……」把两类混成一类；`paper_pdf_is_stale` 落 `paper` 格；`statements_unsigned` 被列成格外 blocker |
 
 判据：a 三处逐字一致；b 反真空逐处回灌旧句 ⇒ 红；c 只动这三处（由提交 diff 证明，本文件只钉 a/b）。
@@ -45,8 +45,8 @@ REQUIRED: tuple[str, ...] = (
     "格上 blocker",
     "`acceptance_unmet` 落在 `acceptance` 那一格",
     "`paper_pdf_is_stale` 不再是格上 blocker",
-    "`readings[\"paper\"]`",
-    'verdict="drifted"',
+    "`readings[\"delivery\"][\"bodies\"][\"paper\"]`",
+    "`receipt_matches_tex`",
     "`statements_unsigned` 不是 blocker，是读数",
 )
 
@@ -57,6 +57,8 @@ STALE: tuple[str, ...] = (
     "回执不是它的 ⇒ `failed`",
     "`paper_pdf_is_stale` 落在 `paper` 那一格",
     "收工门七格",
+    "`readings[\"paper\"]`",
+    'verdict="drifted"',
 )
 
 

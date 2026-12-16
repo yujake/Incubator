@@ -2776,7 +2776,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION: str = "p387"
+_FROZEN_PROMPT_VERSION: str = "p388"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3106,17 +3106,17 @@ _FROZEN_PROMPT_VERSION: str = "p387"
 #:   逐字未动（只差版本行）。两格按 `scripts/recompute_prompt_digests.py --write`
 #:   的现算值重算，不是手抄。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
-    "A": "ad3ec96a0532b76a3c4c0d4797bd4bd6d4807605eef9deec5b10b99fcab0977b",
-    "B": "9066a3ebbb5406a838b6dc112701450a6b3dd798d6dc39c650dfd1ed305ff690",
-    "C": "6fdc94a49eb62a4577ae49c224c7e7c1d2262c828ebff4f2cfff2ad2030b5875",
-    "D": "b928ed8461b3c86eda345e806c001fc218d63128165884e981624d73369b3f7e",
-    "E": "c25c1bcd41471d39945e0f110a2f7eaa5a878cdff866a078b14666326b85c98e",
-    "F": "9b660bcbf7e26b74082086625ca70f5f2600e71a4f9ebba4e2ef87c8e0f55e94",
-    "G": "444c296eee542db6c5ee9dc2f4e2f87306eeb59316b6e6cb502606b531963b08",
-    "H": "b12617a30ffe3f98180335815977cc3b2340d324793fdfaad21108bb689c58b0",
-    "V": "cc5a38ac87325b52777577b73523a93a0e2fdad51c547ce3549e85807f3971a5",
-    "L": "7e2091b13189fdf78cc8b6cd3f4c13ae2ad609fa2fd176ebbb6838f673753150",
-    "M": "79c300f05f2d13bb99bcd029b1779fea99a2ab72281dc120c590a401711cd5eb",
+    "A": "dfa587f3e50f94fe5da0017f340c639afeff6ca84638c196ba4ff5236a84f6a8",
+    "B": "5a1a5535dd066caf8b3518dc4c23c9cdb4a08c974cea1f28b7cea29dc9052fa0",
+    "C": "b8d29d8761cce6add24a4b979b9f62a6216417d3a865e2c09e7b0c4b30f14f3f",
+    "D": "43703fcb635017f3a828a1d23f40426281a004ae75857d62a53d01eef48e652b",
+    "E": "feb6d29d1008adbf609956fe369c30037b3ff383d3920d2a74f28dfe9280db79",
+    "F": "25472df97bd3610209d3728ff455182fd63d3e0b2fc3e44ce3bf0fe24f5c6244",
+    "G": "9aad91ace9fa0def0fa1ddd95172483c9231175792e1707bda381ca5b86ef4b9",
+    "H": "d110a183ec8c8b7b3da53a166ea75be38a0d20a0de4886c1a8704de1e286139a",
+    "V": "2310f263d1595e79c13f2a168595fd08c17b8936de1e4781bf946825d9d47b92",
+    "L": "fc33f0f393ee582f8f05d6bc2d03dcd072eafa7eb3d1ef3c7b61eccfd48bf037",
+    "M": "0b16e8c92199ac601a00d664ad6cd3a21a0c2cedae5a31635b1f556feedf20cf",
 }
 
 

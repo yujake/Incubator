@@ -4376,7 +4376,7 @@ def _lit_admit(ctx, slots=None, items=None, request_id=None, batch=None, new_con
         "missing_availability/availability_not_admissible/report_violations)"
     ),
     scenario="一批判完就整体提交入库并出报告；剩下的 pending 进下一批。",
-    example="提交本批：回 admitted[]/pending_total 与报告 work/A/lit-<r>.md（reports/ 已退役）。",
+    example="提交本批：回 admitted[]/pending_total 与报告 manuscripts/A/a-report-<号>.md（reports/ 已退役）。",
     example_code='lit.admit_all(request_id="r-NNNNNN", slots=["000001", "000002"])',
     tags=("lit", "admit", "report"),
 )

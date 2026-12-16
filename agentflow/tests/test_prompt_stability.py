@@ -2137,6 +2137,12 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p387（2026-12-16）：Lean 的逐步对照表从 `code/formal/` 搬到 `out/formal-logs/`"
              "（业主：「Lean的log同E侧一样放在out里而非和代码混放」）—— specs/l.py 的两处路径文案改；"
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p388", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p388（2026-12-16）：提示词交叉对齐一批 —— A 报告落点/相对路径改真身前缀、"
+             "D 默认落点与 F→B/V 入边教法、paper 读数改指 readings[delivery][bodies][paper]、"
+             "工具面「可改」只收 write_local/write_own、READ_USAGE 段头、V 的 bad_manuscript_name 两支；"
              "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 

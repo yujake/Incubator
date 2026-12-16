@@ -38,7 +38,7 @@ SECTION_NAME = "READ_USAGE"
 #: 段首：三段的框架一次说清（读侧共用的「落到哪 / 被什么拒」就在这里）。
 #: 「越界回 param_error」不在这里重复：带路径的那两件（`verify.code_hash` /
 #: `review.scan_text_integrity`）在各自行里已有路径口径，其余读件收的是号 / 表名。
-HEAD = "读数入口（何时用；只读不落库、读不到≠没有；同组一主入口）："
+HEAD = "读数/自查/写口入口（何时用；同组一主入口；每件落到哪、被什么拒看该行）："
 
 #: 每件「什么时候用」（A/B/C/E/L/M/V 用；预算宽松）。
 WHEN: dict[str, str] = {
@@ -112,7 +112,7 @@ TERSE_ROLES: tuple[str, ...] = ("D", "F", "G", "H")
 INLINE: dict[str, str] = {
     "analysis.register_report": "唯一登记口：只登记你自己产出的那一行与它那份稿",
     "analysis.edit_report": "改你登记过的那一份（落 .rN 修订件）；不是你的 / 没给理由受控拒",
-    "doc.compose_claim": "唯一写口；无引用当场被拒（参数表先拦 param_error），否定未分类等 validation_error",
+    "doc.compose_claim": "构造口（不落盘）；无引用当场被拒（参数表先拦 param_error），否定未分类等 validation_error",
     "formal.check_formal": "不通过≠没查成；statement_id 要指 B 已登记的那条",
     "lit.stage_withdraw": "落 rejected + 理由码，序号不变；只是缺 relevance 别撤",
     "lit.overlap_check": "不联网只查本地库；DOI 同即重复，题名近要 new_content",
@@ -194,7 +194,7 @@ OTHER_NOTE: dict[str, str] = {}
 
 #: D/F/G/H 的写口 / 执行件拒绝语义也压短（长版见 :data:`INLINE`）。
 TERSE_INLINE: dict[str, str] = {
-    "doc.compose_claim": "唯一写口，无引用即拒",
+    "doc.compose_claim": "构造口（不落盘），无引用即拒",
     "analysis.register_report": "只登记自己产出的那一行",
     "analysis.edit_report": "改你登记过的那一份",
     "formal.check_formal": "不通过≠没查成",

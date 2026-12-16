@@ -22,9 +22,9 @@
   三态（待裁 / 通过 / 拒）不变：`qualified` 是"通过"在注册之前的那一格，
   `judged_state` 把它读成"判过（判定是入库）"，所以提交闸不会把它当待裁。
 - 提交（`admit_all`）分两个渲染时刻：先落 无号快照
-  `work/A/lit-<rid>.submitted.md`（"交报告"那一刻的原件，入库组不带号），
+  `manuscripts/A/a-report-<号>.submitted.md`（"交报告"那一刻的原件，入库组不带号），
   再批量注册、把 `lit_id` 回填到同一行，最后重渲染 带号定稿
-  `work/A/lit-<rid>.md`。回填不是字符串替换：`report_markdown` 是纯函数，
+  `manuscripts/A/a-report-<号>.md`。回填不是字符串替换：`report_markdown` 是纯函数，
   注册之后再渲染一次即可（见 `write_report`）。
 - 清表 = 给本委托的每一行打 `cleared_at` + `clear_reason`（不物理删：
   审计要留），同时把整份行落归档 `data/archive/lit_candidates/archive-<rid>.jsonl`
@@ -149,15 +149,15 @@ OVERLAP_HIGH_JACCARD: float = 0.60
 #:   title_jaccard —— 按标题词集 Jaccard 算出来的重叠度（0..1，见 `title_jaccard`）
 OVERLAP_KINDS: tuple[str, ...] = ("doi_exact", "title_jaccard")
 
-#: 委托报告的落点（相对工作区根）：`work/A/lit-<request_id>.md`。
+#: 委托报告的旧落点（历史叙述）：`work/A/lit-<request_id>.md`；真身是 `manuscripts/A/a-report-<号>.md`。
 #:
 #: 为什么是文件而不是只放在工具返回值里（这是交付物）：
 #: 下一次委托的 D/H 要用它 —— 而"D/H 读一个工具调用的返回值"这件事在结构上做不到
 #: （它们是另外的角色、另外的循环）。写在 `work/A/` 下之后，任何带 `fs.read` 的角色
 #: 都读得到，它也就成了台账之外唯一一份"这次检索进了哪几篇、挡了哪几篇与为什么"的证据。
-REPORT_DIR: str = "work/A"
+REPORT_DIR: str = "work/A"  # 旧落点（历史叙述/兼容用；2026-11-27 起报告落 manuscripts/A/a-report-<号>.md）
 
-#: 「交报告」那一刻的无号快照：`work/A/lit-<request_id>.submitted.md`。
+#: 「交报告」那一刻的无号快照：`manuscripts/A/a-report-<号>.submitted.md`。
 #:
 #: 为什么要有两份而不是一份 + 字符串替换：`report_markdown` 是纯函数（行进去、文本出来），
 #: 所以"回填"= 注册之后再渲染一次。快照留档给出"回填前后同事实、只差号"这条判据的对照物
@@ -1928,7 +1928,7 @@ def _terminal(store: Store, slot: str, *, code: str, note: str,
     不行 —— 那一行的号已经发出去，改它等于抹掉"这一篇进过库"。
 
     报告过期（Q1 第 ⑨ 条）：判完一条就把已经存在的那份报告重渲染一次
-    （`work/A/lit-<rid>.md` 存在才写）。不这么做，报告会静默停在"待裁 15 条"，
+    （`manuscripts/A/a-report-<号>.md` 存在才写）。不这么做，报告会静默停在"待裁 15 条"，
     而那些行早就判完了（真机 `lit-r-000008.md` 就是这个形态）。
     """
     with store.tx("lit_candidates", actor=actor, note=tx_note) as tx:
@@ -3398,7 +3398,7 @@ def admit_all(
        `admission_plan(on_over_cap="truncate", from_qualified=True)`：
        DOI 重复 / 高重叠无 `new_content` / 不可读 的逐条拒收；
        超配额的落 `rejected(over_cap)`；
-    2. 交报告：渲染这一批的无号快照 `work/A/lit-<rid>.submitted.md`（入库组不带号）。
+    2. 交报告：渲染这一批的无号快照 `manuscripts/A/a-report-<号>.submitted.md`（入库组不带号）。
        已存在就不覆盖（重跑幂等：注册前崩掉时那份原件不该被"注册后的行"洗掉）；
     3. 过 `report_violations(snapshot, phase="submitted")` —— 报告判据是提交动作的
        一部分；
@@ -3406,7 +3406,7 @@ def admit_all(
        拿回 `{slot: lit_id}`；再在同一个事务里 `apply_settlement` 把
        `qualified → admitted` 与 `lit_id` 回填到同一行（映射就在行上，
        不需要单独映射表）；原件按同一份映射搬进号目录（`relocate_settled_originals`）；
-    5. 重渲染带号定稿 `work/A/lit-<rid>.md`：只收"已提交过的行"（这一批 + 更早已清的
+    5. 重渲染带号定稿 `manuscripts/A/a-report-<号>.md`：只收"已提交过的行"（这一批 + 更早已清的
        批次），未判的 pending 不进定稿 —— 定稿不允许有待裁块（那是交付物，不是进度）；
     6. 清这一批：归档 `data/archive/lit_candidates/archive-<rid>.jsonl`（整份委托，含未判行）+
        只给这一批的行打 `cleared_at` / `clear_reason`（不物理删，审计要留）。
@@ -3424,7 +3424,7 @@ def admit_all(
         raise LitStageError(
             f"委托 {rid} 已经定稿并清表（归档在 "
             f"{ARCHIVE_REL}/archive-{rid}.jsonl）⇒ 受控拒 `already_settled`："
-            f"重看读 {REPORT_DIR}/lit-{rid}.md 与那份归档；要重新判请开一次新委托",
+            f"重看读 manuscripts/A/a-report-<号>.md（报告头写委托号 {rid}）与那份归档；要重新判请开一次新委托",
             kind="already_settled", detail={"request_id": rid})
     rows = [fold_legacy(r) for r in _rows(store)
             if str(r.get("request_id") or "") == rid]
@@ -3672,7 +3672,7 @@ def _write_report_snapshot(store: Store, request_id: str,
                                phase="submitted", writer=writer,
                                writer_instance=_instance)
         _write_report_text(store, path, text)
-    return {"path": path.as_posix(), "rel_path": f"{REPORT_DIR}/{path.name}",
+    return {"path": path.as_posix(), "rel_path": path.relative_to(Path(store.root)).as_posix(),
             "chars": len(text), "text": text, "request_id": rid}
 
 
@@ -3841,11 +3841,11 @@ def report_markdown(request_id: str, rows: Sequence[Mapping[str, Any]],
 
     ## 两个渲染时刻（业主 Q1 口径）
 
-    - `phase="submitted"`：交报告那一刻的原件（`work/A/lit-<rid>.submitted.md`）。
+    - `phase="submitted"`：交报告那一刻的原件（`manuscripts/A/a-report-<号>.submitted.md`）。
       `## 已入库` 一块列的是"有入库资格"的那些条，一个号都没有（`lit_id` 是
       提交之后才由系统批量发出来的）。这一份是"回填"的对照物：注册之后重渲染的
       定稿与它应当同事实、只差号；
-    - `phase="final"`：定稿（`work/A/lit-<rid>.md`）。`## 已入库` 每条带
+    - `phase="final"`：定稿（`manuscripts/A/a-report-<号>.md`）。`## 已入库` 每条带
       `` `lit:NNNNNN` ``（回填后的正式号），`## 未入库` 每条只留文献信息与理由；
     - `phase="draft"`：进度（`lit.admit` / `reject` 之后的中间态）。`## 已入库`
       列已注册的行（通常 0 条），`## 待注册` 列判收未注册的那些（无号）。
@@ -4000,7 +4000,7 @@ def _report_writer_of(store: Store, request_id: str) -> str:
 
 def write_report(store: Store, request_id: str, *, rows: Sequence[Mapping[str, Any]] | None = None,
                  generated_at: str = "", phase: str = "draft") -> dict:
-    """把委托报告写到 `work/A/lit-<request_id>.md`（`phase="submitted"` 写无号原件）。
+    """把委托报告写到 `manuscripts/A/a-report-<号>.md`（`phase="submitted"` 写无号原件）。
 
     两个渲染时刻（业主 Q1）：`submitted` 落 `lit-<rid>.submitted.md`（交报告的原件），
     `final` 落 `lit-<rid>.md`（注册回填之后的定稿），`draft` 也落正式路径但报告头逐字
@@ -4056,7 +4056,7 @@ def write_report(store: Store, request_id: str, *, rows: Sequence[Mapping[str, A
             record[state] += 1
     return {
         "path": path.as_posix(),
-        "rel_path": f"{REPORT_DIR}/{path.name}",
+        "rel_path": path.relative_to(Path(store.root)).as_posix(),
         "chars": len(text),
         "admitted": admitted,
         "not_admitted": record["rejected"],

@@ -5329,3 +5329,30 @@ script_path 原地覆写」压成「改版用 script_path 覆写」（96 字）�
 未变（15 格）。
 
 本笔 = p387
+
+#: p387 → p388（2026-12-16，提示词交叉对齐批次：路径/落点、边教法、论文读数、工具面分类与段头）
+
+只读多路审计（8 路）当场取证的一批「提示词/手册/声明与产品真身不一致」，逐处对齐：
+
+- A 的报告真身是 `manuscripts/A/a-report-<号>.md`：litstage 的 `rel_path`（write_report / 快照）
+  改成实际文件（旧 `work/A/<name>` 指向不存在的文件）、拒信/示例/手册/提示词同批改；
+- D 的研究稿缺省落点 `manuscripts/D/d-research-<号>.md`（specs/d、D 手册、write_report docstring 同对齐）；
+- 边教法：F 手册与 specs/f 不再教 `F → B` 直接边（交稿向上走 D 携带给 B），D policy 的
+  「F 直接派 B」与 D 手册的「V 只能由 F 派」改成 V 入边 B/E/F；
+- 论文读数：M/G/H 的 PAPER_PACK、M 手册、conductor.closing 工具说明把已退役的
+  `readings.paper`（verdict 四档）改指 `readings.delivery.bodies.paper`（`receipt_matches_tex` 三态）；
+- 工具面：`faculties` 的「可改」只收 `write_local`/`write_own`（纯计算/自查另起一句），
+  `READ_USAGE` 段头不再承诺只读件；V 的坏稿名补上 `bad_manuscript_name` 一支；
+- 小修：`secretary_vocab._JUDGE_UNDECIDED` 补 `proposition_identity`；`role_prompt_registry`
+  接 `selfheal`（`prompt_facts` 的全部键可直接喂 `system_prompt`，渲染不变）；
+- PROMPT_VERSION p387 → p388；摘要重算；frozen literals / agent golden 重冻；契约基线记
+  `conductor.closing.returns` 说明修改（amendment）；warm 两档按 p388 重落；
+  ROLE-GUIDE/ROLE-SPECS/SYSTEM-INTRO/READING-MAP 同批；FROZEN_PINS / _VERSION_ARTIFACTS 重钉；
+  _VOLATILE_FACT_SETS 追加 p388 一格；
+- 判据：tests/test_prompt_cross_alignment_batch1.py、test_a_report_rel_path_points_to_the_real_file.py、
+  test_secretary_undecided_covers_every_verdict_kind.py、test_prompt_facts_api_accepts_selfheal.py。
+
+## 键集
+未变（15 格）。
+
+本笔 = p388

@@ -208,7 +208,7 @@ python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;sp=sp
 
 - **吃**：`research_questions`（`qid`/`row`）、B 的入库结果、C 的分析报告、E/F 的实验与攻坚结果。
 - **吐**：`manuscripts/D/RESEARCH.md`（跨趟交付：成果概述 / 定义与已知 / 已确定的结论 / 尝试与失败 /
-  例子与反例 / 未解问题 / 下一步）、`manuscripts/D/<qid>-research.md`、`research_questions.status`、
+  例子与反例 / 未解问题 / 下一步）、`manuscripts/D/d-research-<号>.md`、`research_questions.status`、
   `search_requests`（缺口转检索）、猜想的九个状态。
 - **硬约束**：只用证据包里出现过的关系 id 与引文；置信度只能等于或低于确定性口径；证据不足时的
   正确结论是低置信度＋缺口清单；`needs_evidence` 必须同时写非空 `waiting_request_ids`。
@@ -524,7 +524,7 @@ S3 站得住的 fault 没开修复义务（补开）、S4 `verdict=成立` 而 `
 | 7 | `artifact_ledger` | `ARTIFACTS.jsonl` 与盘上一致 | `missing`/`unreadable` ⇒ `fail`；只 `changed` ⇒ `pass` + warning；台账整份不在 ⇒ `na` |
 | 8 | `literature_pending` | 待入库候选表 `lit_candidates` 全表无 `pending`，且当前委托清过表（每行有 `cleared_at`） | 有 `pending` / 没清表 ⇒ `fail` + blocker；表读不到 ⇒ `unknown` |
 
-> **`paper` 不是一格**：它照旧算、落 `readings["paper"]`，但不进 `status`、不进 `machine_pass`
+> **`paper` 不是一格**：它照旧算、落 `readings["delivery"]["bodies"]["paper"]`，但不进 `status`、不进 `machine_pass`
 > （业主 2026-11-14 裁定；`src/agentflow/closing.py` 的模块 docstring）。
 
 #### 读数键：改名与删除窗口（2026-11-22，B3）

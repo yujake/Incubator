@@ -12649,7 +12649,7 @@ def _delivery_bodies(store: Any, project_dir: str,
 
     - `documents` 一行（正式文档 / 清单 / 综述的交付本体）；
     - `out/package/main.tex` + `main.pdf`（论文的交付本体）；编译回执对不对得上是
-      读数 `receipt_matches_tex`，**不是**这一格的门 —— 它是 `readings["paper"]` 那一格；
+      读数 `receipt_matches_tex`，**不是**这一格的门 —— 它是 `readings["delivery"]["bodies"]["paper"]` 那一格；
     - 调用方给的那份**可选**工作报告（`report_path`）：给了、在盘上，就算一件本体。
       它不是必须的（2026-11-30 起那份"每趟都要交"的报告已作废；`--report`
       仍然收，是为了"我手里有一份想一起算进去的说明"这一档，以及老工作区的习惯）。

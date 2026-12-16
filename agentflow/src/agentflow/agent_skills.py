@@ -476,21 +476,21 @@ def _m_skills() -> tuple[Skill, ...]:
    读到 `unknown` 不许写成"应该没事"，也不许拿自己的判断把它盖成通过；`fail` 也不是
    "我说没做完"，它是上面五样里至少一样没成立 —— 逐格读出是哪一格，再决定补哪一步。
 
-## 出不出 paper 由你判断时机，它不是门（`readings["paper"]`）
+## 出不出 paper 由你判断时机，它不是门（`readings["delivery"]["bodies"]["paper"]`）
 
 2026-11-14 业主裁定：「是否出 paper 退出收工判定，由 M 自行判断是否到这个时机」。
 于是收工门那八格里**没有**论文那一格：要不要走到"写论文"这一步、什么时候走，由你判断。
-它仍然算，落在这趟收工读数的 `readings["paper"]` 里 —— 判断依据就是那一格的 `verdict`：
+它仍然算，落在这趟收工读数的 `readings["delivery"]["bodies"]["paper"]` 里 —— 判断依据就是那一格的 `receipt_matches_tex`：
 
-- `consistent`：盘上有正文，编译回执里的 `tex_sha256` 与它逐字对得上（这份 PDF 是它编的）；
-- `drifted`：正文改过而 PDF 没跟上 ⇒ 要出论文就让 G 再编一次（那是 G 的活）；
+- `True`：盘上有正文，编译回执里的 `tex_sha256` 与它逐字对得上（这份 PDF 是它编的）；
+- `False`：正文改过而 PDF 没跟上 ⇒ 要出论文就让 G 再编一次（那是 G 的活）；
   不出就如实写"正文改了、PDF 没跟上"，别把它写成已完成；
-- `unknown`：没查成（没给项目根 / 回执读不出来）—— **不是通过，也不是"没有 PDF"**；
-- `not_applicable`：盘上没有 `out/package/main.tex`（这一趟不出论文，合法）。
+- `None`：没查成（没给项目根 / 回执读不出来）—— **不是通过，也不是"没有 PDF"**；
+- `checked=False`：盘上没有 `out/package/main.tex`（这一趟不出论文，合法）。
 
 这一格不进 `machine_pass`、也不产生 blocker：门不再替你决定"必须有论文"。
 但"读数是读数"那条纪律照旧 —— 盘上有论文、而 PDF 是旧正文编的，不许写成已完成
-（那一档就是 `drifted`）。
+（那一档就是 `receipt_matches_tex=False`）。
 
 ## 卡在哪一档
 
@@ -2130,8 +2130,8 @@ def _f_skills() -> tuple[Skill, ...]:
 
 ## 中间态必须留得下（这一条最容易被省）
 
-每一步的产出要能**被别人复核**：把一个中间结论写成命题（交 **B** 登记，
-`F → B` 是直接边）或写成盘上的文件（`fs.write`），而不是只在话里说"我证到了这一步"。
+每一步的产出要能**被别人复核**：把一个中间结论写成命题（交 **B** 登记：把证明稿向上交给 D 携带给 B，
+`F → B` 那条边已被裁去）或写成盘上的文件（`fs.write`），而不是只在话里说"我证到了这一步"。
 理由：复核的人（**V**）是**冷启动**的 —— 它只看证明本身，不看你的心路。
 
 ## 一条路不通时：先记下试过哪几条，再换
@@ -2447,7 +2447,7 @@ sha**，换一份正文就是另一条义务），`expects=work` —— 业主 2
         Skill(
             slug="推进-中间成果一处一条",
             title="阶段性中间成果：一处一条，别只在话里说",
-            summary="work/F/attack-<plan_id>.md 一条引理一行；够格的中间结论交 B 登记",
+            summary="work/F/attack-<plan_id>.md 一条引理一行；够格的中间结论落成证明稿向上交（经 D 携带给 B）",
             when="推进一步、证出一条引理、或撞见卡点的时候（每一轮都读它）",
             actions=("F.step", "F.create_plan", "V.verify_proof"),
             tools=("fs.read", "fs.write", "attack.status", "attack.pick_next_subgoal"),
@@ -2892,8 +2892,8 @@ the l_p ball` / `Brunn concavity sections centrally symmetric body` /
 1. 逐条判：`lit.admit`（每条带 `availability`；`relevance` 在 `lit.stage_add` 时已落候选行，
    items 里不再收它）或 `lit.stage_reject`（拒）；
    **还有待裁的条目时整批提交会被拒**，所以先把每一条判完；
-2. **提交**：`lit.admit_all` —— 先落**无号快照** `work/A/lit-<请求号>.submitted.md`（号还没发，报告里也没有号），
-   再批量注册、把 `lit_id` 回填到同一行，最后重渲染**带号定稿** `work/A/lit-<请求号>.md`；
+2. **提交**：`lit.admit_all` —— 先落**无号快照** `manuscripts/A/a-report-<号>.submitted.md`（号还没发，报告里也没有号），
+   再批量注册、把 `lit_id` 回填到同一行，最后重渲染**带号定稿** `manuscripts/A/a-report-<号>.md`；
    回填不是字符串替换，是同一份纯函数渲染两次 —— 所以"回填前后的报告除号之外逐字相同"这一点由框架保证；
 3. **清表**：提交顺带给本委托每一行打 `cleared_at` + `clear_reason`（不物理删）。
    表没清完 ⇒ 收工门第八格 `literature_pending` 报 `fail`（待入库表还有 `pending`、或当前委托没清表都会拦），
@@ -3338,7 +3338,7 @@ D 自己不检索：`submit_gaps` 之后由 **A** 领跑（A 过 I7 准入闸门
         Skill(
             slug="一轮-有界地串起消化到研究",
             title="一轮怎么跑：有界地串，卡在哪一步说哪一步",
-            summary="run_round 有界；攻坚经 D→F，复核只能经 F→V，D 没有到 V 的边",
+            summary="run_round 有界；攻坚经 D→F，复核经 F 请 V（V 的入边是 B/E/F），D 没有到 V 的边",
             when="证据已经就绪、要把 ingest → … → research 串起来跑一轮的时候",
             actions=("D.run_round", "D.probe_c", "F.step"),
             tools=("attack.pick_next_subgoal", "attack.status", "table.get"),
@@ -3370,7 +3370,7 @@ D 自己不检索：`submit_gaps` 之后由 **A** 领跑（A 过 I7 准入闸门
   它是 `analysis_reports` 那行的形状（C→D 那条路就是这么传的）。
   真机实测：这里传字符串吃了一个 `invalid_params`，白跑一步。
 - **复核**：逐行走查是 **V** 的活，而 **D 没有到 V 的边** ——
-  V 只能由 **F** 派（`F → V`）。所以"要 V 核一遍"这句话的落法是
+  V 的入边是 B / E / F 三条（`B → V`、`E → V`、`F → V`；你 D 没有到 V 的边）。所以"要 V 核一遍"这句话的落法是
   **把这件事写进给 F 的派活**，不是自己去派 V（派了会被 `forbidden_edge` 拒）。
 
 ## 三步循环：想法 → 派 F → 读回 → 新想法（业主 2026-11-04 裁定）
@@ -3514,7 +3514,7 @@ D 的收获（数值实验结果、理论攻坚成果）→ 立新猜想 → 再
 看现在这一版，再用 `fs.edit` 定点改或 `fs.write(overwrite=true)` 整份更新；它是**收录者/引用者**，
 把 F 的证明手稿（`manuscripts/F/f-proof-<号>.md`）与 E 的实验成果收进来、带上引用）；② `research.write_note`
 （按研究问题**追加**一条笔记 —— 追加而非覆盖，七节逐条写进去）；③ `D.write_report` 渲染的
-`manuscripts/D/<qid>-research.md`（一份问题一份的工作稿，结构由框架渲染；**携带单也在同一处生成** ——
+`manuscripts/D/d-research-<号>.md`（一份问题一份的工作稿，结构由框架渲染；**携带单也在同一处生成** ——
 交 B 时 F 的证明稿随这张单一起走）。
 
 **证明的落稿与拿签不属于你**（业主 2026-11-04）：`manuscripts/D/RESEARCH.md` 里出现你自己新写的
@@ -3549,7 +3549,7 @@ D 的收获（数值实验结果、理论攻坚成果）→ 立新猜想 → 再
 
 ## 与台账的分工
 
-工作稿（`manuscripts/D/<qid>-research.md`）是**这一趟这一份问题的报告**；跨趟的记忆在
+工作稿（`manuscripts/D/d-research-<号>.md`）是**这一趟这一份问题的报告**；跨趟的记忆在
 **台账行**里（`research_questions` / **待登记命题**（`conjectures`） / `experiments` / `statements` /
 `documents` 里你自己那一行 `kind=research`）——
 下一趟的人先读台账，再按需读那一份工作稿。别指望 30 份工作稿替记忆干活。
