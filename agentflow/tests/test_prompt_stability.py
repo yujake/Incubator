@@ -2102,7 +2102,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "note": "抬版本 p381（2026-12-15）：H 自己的审稿声明（specs/h.py:146）把论文审稿的派活人"
              "从「主控派你审论文」改成「论文这侧由 G 派你审（M 不亲自派 H）」，与 p380 的"
              "M / 共用段口径对齐；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / "
-             "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"}
+             "keys_sha256 与上一格同值（PS.volatile_facts_digest() 现算，不手抄）"},
+    {"version": "p382", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p382（2026-12-16）：B 的手册新增一条「同步-形式化验过之后翻第4位」——"
+             "形式化验过之后要再登记一次那条命题（正文与证明都不带），第 4 位（formal）才会从 "
+             "experiments 同步进 statements（真机 projects/my-research-6 的 stmt:000165 位停在 "
+             "pending 的缺口）；关档替身整段换掉；facts 落点一格未动 ⇒ facts 键集仍 15 格、"
+             "count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

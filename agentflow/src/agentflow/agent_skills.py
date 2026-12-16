@@ -71,6 +71,54 @@ SKILLS_DIR = "skills"
 #
 # 替身只去掉「L 这个人 / 这条通道」的指向，语义保留：要不要做由用户指定、指定之后由 B
 # 逐条安排、回执由 B 带回；关档时这一档不可用 ⇒ 记「未核到」。
+
+#: ⑫ B（形式化第 4 位）：L 验过之后要再登记一次那条命题 —— 第 4 位才从 experiments
+#: 同步进 statements。开档正文与关档替身独立成常量：本表在技能表之前定义，引用同一份
+#: 字面量；手抄两份会漂，漂了的表现是关档那一档还写着 L 这个角色名。
+_B_FORMAL_SYNC_BODY = """# 形式化验过之后：把第 4 位翻过来
+
+形式化那一岗只写 `experiments` 一行（`method="formal"`）；它的登记动作**不动 `statements`**
+（那一岗的写集只有 `experiments` 一格）。第 4 位（`formal`，逐条证明的 `{证明号: 状态}`）
+只在**登记那条命题**时从「绑到这条命题的 `method="formal"` 实验行」读出来，写进
+`statements` 的 `bits.formal` 与 `bits.evidence.formal_by_proof`。
+
+## 所以：形式化回 `verified` 之后，你再登记一次那条命题
+
+- 调 `B.register_statement(statement_id=<命题号>)`，**正文（`statement_full` /
+  `proof_text`）与证明清单（`proofs` / `entries`）一样都不带** —— 这一笔不建新行、
+  不动 canonical、不换 `kind`；它只做「把第 4 位从 `experiments` 同步进来」这一件事
+  （回执里 `formal_synced=true` 就是同步了）。
+- 验得成不成立以那条 `experiments` 行的 `verified` 与 V 的复命为准；没 `verified`
+  就别期待翻位（那一格会按 `unknown` / `failed` 如实落）。
+- V 说「不需要重新登记」指的是**不要为了改正文/补假设去重开提案或另立一行** ——
+  那说的是命题修订；「再登记一次让第 4 位同步」是另一件事，两句都要照做，别拿一句挡另一句。
+
+## 不做的样子（真机 2026-12-16，stmt:000165）
+
+形式化那一岗在 Lean 4.7 上验过（`exp:500000`，`verified`，无 `sorry`、无新增 `axiom`）、
+V 复命成立，但 B 收工太早 —— `statements.000165.bits.formal` 停在 `pending`、
+`evidence_kind` 仍是 `cross_check`、等级停在 `pre_theorem`。`verify` 里那句
+「命题自称 proof，但台账里没有与它对应的 formal 实验」从此不会再点这条命题
+（`experiments` 已有它那一行），但**台账上的第 4 位并没有翻** —— 两个读数说的是两件事，
+别把"警告没了"当成"位翻了"。
+
+## 验收（翻过来了怎么读）
+
+- `statements` 那条的 `bits.formal` 那一格：`{"1": "verified"}`（或那条证明号对应的那一格）；
+- `bits.evidence.formal_by_proof` 里带 `checker` / `experiment_id` / `proof_sha256`；
+- 第 2 位（有证明）与第 3 位（V 签）本来就在 ⇒ 等级现算到 `theorem`；
+- 接着才能让 G 把 `lean_file` / `lean_target` 补进 `out/package/MAPPING.json` 并重编论文。
+"""
+
+#: ⑫ 的关档替身：不许留下独立的 `L` 与那 7 个命中词（判据
+#: `tests/test_skill_books_have_no_l_in_lean_off.py` 的两把刀都扫它）。
+_B_FORMAL_SYNC_BODY_NO_LEAN = """# 第 4 位（formal）这一档：本会话关着
+
+本会话形式化那一档关着 ⇒ 「绑到这条命题的 `method="formal"` 实验行」不会有；
+`bits.formal` 记「未核到」（`na`），没有可同步的位，也不需要再登记一次去翻它。
+要不要形式化由**用户**指定，指定之后由 **B** 逐条安排，回执由 B 带回。
+"""
+
 NO_LEAN_SKILL_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     # ① F：那一节的头三句（形式化由 L 承担 / 派 L 的入口 / 直接起一条）
     ('形式化**只能由用户指定**（指定之后由 B 逐条安排）。形式化由 **L** 承担：你**不**自己写 Lean 源码，也不把检查器的裁决当成你签的字。\n'
@@ -122,6 +170,8 @@ NO_LEAN_SKILL_REPLACEMENTS: tuple[tuple[str, str], ...] = (
      '（`verifications/*.jsonl`）。',
      '都不算独立。落点：形式化那一档（本会话关着 ⇒ 记「未核到」；'
      '要不要做由**用户**指定、由 **B** 逐条安排）/ `V.verify_proof`（`verifications/*.jsonl`）。'),
+    # ⑫ B（形式化第 4 位）：L 验过之后再登记一次 —— 关档替身整段换掉
+    (_B_FORMAL_SYNC_BODY, _B_FORMAL_SYNC_BODY_NO_LEAN),
 )
 
 #: 只作用于提示词的关档改写（`index_block` 用；`materialize` 不用）。
@@ -1410,6 +1460,22 @@ E 的反例让 F 写成理论论证）；② 送 V 拿**证伪形态 V 签**（`
    **整体重算**（派生而非增量）。所以你看执行结果时，`rejected_relation_ids` 那一格
    **不是错误**，是"并完之后自然重合的那些行被如实标记了"。
 """,
+        ),
+        Skill(
+            # 真机 2026-12-16（projects/my-research-6，stmt:000165 的形式化实验）：
+            # L 的 formal.record 落了一行 exp:500000（method="formal"，verified），
+            # V 复命成立，但 statements.000165 的 bits.formal 一直停在 pending、
+            # 等级停在 pre_theorem —— 因为第 4 位只在 B 的 register_statement 里从
+            # experiments 同步（`_bits_with_formal`），而 B 的通道/手册都没写
+            # "验过之后要再登记一次"。这一份手册补的正是这一步。
+            # 正文与关档替身取同一个常量（见 `NO_LEAN_SKILL_REPLACEMENTS` ⑫）。
+            slug="同步-形式化验过之后翻第4位",
+            title="形式化验过之后：再登记一次那条命题，第 4 位（formal）才会从 experiments 同步进来",
+            summary="形式化验过 ≠ 台账里有第 4 位：再登记一次（正文与证明都不带）才翻成 verified",
+            when="拿到形式化回执的 verified（或 V 对形式化那一行复命成立）之后、准备收工或交付之前",
+            actions=("B.register_statement",),
+            tools=("table.get",),
+            body=_B_FORMAL_SYNC_BODY,
         ),
     )
 
@@ -4872,6 +4938,3 @@ def _role_tool_surface(problems: list[str]) -> dict[str, set[str]]:
     except Exception as exc:  # noqa: BLE001
         problems.append(f"读不到按角色的工具面（这一格没查成）：{type(exc).__name__}: {exc}")
         return {}
-
-
-
