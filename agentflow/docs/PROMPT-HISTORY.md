@@ -5409,3 +5409,30 @@ tests/test_wcdebt_word_caps_and_obligations.py 的 D13 义务锚点随 D policy 
 未变（15 格）。
 
 本笔 = p390
+
+#: p390 → p391（2026-12-17，C/G 教法收口：C 不再点名自己没有的 conductor.state、G policy 压回体量线）
+
+b2-full11（HEAD 16b9a53c）247 条里与提示词文本有关的三类红，按「修文本不修判据」收口：
+
+- C 的 policy 与手册在讲 suggestions 时点名了 `conductor.state` —— 那不是 C 的工具面上的工具
+  （`test_policy_never_names_a_tool_the_role_lacks` / `test_agent_skills` / `test_m_prompt_has_no_stale_design`
+  等 6 条红会抓）：改成「M 的主控读数也会看见/会把 suggestions 读出来」，语义不变；
+- G 的 policy 为新增 suggestions 守卫加了一条独立元组项 ⇒ 元组 27→28 条且 11845 字节>11808
+  （p333 体量线）：把守卫句并入「参考文献与数值证据都从证明链读数取」那一条，并压缩旧句
+  （去掉「（业主 2026-10-24，D-47）」「可在 `/ . _ -` 处断行」几处冗词），final 11801≤11808、
+  元组仍 27 条；
+- 行为修复（同批）：B 的 pending 认签只认「pending 里真有签」（`_v_signature_for` 不再拿
+  proof_review_gap 把没落手稿块的台账行当 signed）；`_e_signed_exhaustion` 除报告背书外，
+  也认真 V 的 pending 签（verdict=成立且 row_signable）；`_e_signed_exhaustion` 取 statements
+  改走 `statementledger.rows_of`；`inheritbaseline.py` 的 `json.dumps` 补 `default=str`；
+  `agent_f/core.py` / `inherit_land.py` 注释里的悬空私有名改指真名；`tests/conftest` 之外，
+  B 写路 / D38 的 K6 夹具也落载体稿（旧夹具只给路径不落文件，K6 fail-closed 后暴露）。
+
+PROMPT_VERSION p390 → p391；摘要重算（C / G 两格换值）；frozen literals / agent golden /
+tool golden 重冻；warm 两档按 p391 重落；ROLE-GUIDE 重生成；FROZEN_PINS / _VERSION_ARTIFACTS 重钉；
+VOLATILE_FACT_SETS 追加 p391（键集仍 15 格、sha 同值）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p391

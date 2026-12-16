@@ -142,9 +142,9 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 不重新重冻：官方 `refreeze_goldens.py` 两份 golden 都报 `[same]`，产物已在 p381。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "d68f363b0da0128adeb08d463bb85b916666e11d7de171d910be8e2acfb88c2b",
+        "5c43c1691c6038cb40daf0e79cbb9de4e9a036a1bbf0ab060061e2ffcfb4b744",
     "tests/golden/agent_surface_snapshot.json":
-        "4673c3367d7cffeb12f8ce023574719c84c4edccd864fcbb26069bd139402e73",
+        "c7e69635c7d19b6cc4b85af033452a40d2b31a14bc25b8a3b20fdcd08055e131",
     "tests/golden/tool_surface_snapshot.json":
         "6bc38f2d73a6707b5bd4e21ed96773b0b9a7ba8cc9a91dfdb1c03e40d5230482",
 }

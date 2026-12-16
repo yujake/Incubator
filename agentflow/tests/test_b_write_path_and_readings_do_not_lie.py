@@ -143,6 +143,15 @@ def _rewrite(store: Store, **patch) -> dict:
     """改盘上那一行（模拟"签完之后正文又改了"）。"""
     row = _row(store)
     row.update(patch)
+    # 2026-12-17（K6 夹具随动）：载体稿也要跟着改成新正文（无签块）——
+    # 否则「稿+签」新链会拿旧稿的签给这一行翻案，R10 会数成 1。
+    carrier = pathlib.Path(store.root) / "manuscripts/F/f-proof-000000.md"
+    if carrier.is_file():
+        carrier.write_text(
+            "# 证明手稿（夹具）\n\n## 命题\n\n" + STATEMENT
+            + "\n\n## 证明\n\n" + str(row.get("proof_text") or "")
+            + "\n\n## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+            encoding="utf-8")
     with store.tx("statements", actor="test") as tx:
         tx.upsert("statements", row)
     return _row(store)
@@ -155,10 +164,20 @@ def _sign(store: Store, *, text: str = P1,
     业主 2026-10-29 的口径下，1 次「成立」只是台账上的一票，不翻第 3 位 ——
     要凑够次数用 `_sign_votes`。
     """
+    # 2026-12-17（K6 fail-closed 夹具随动）：签记的载体稿必须在盘上且正文同版；
+    # 旧夹具只给路径不落文件（K6 之前缺稿被折成「没改过」）。
+    rel = "manuscripts/F/f-proof-000000.md"
+    carrier = pathlib.Path(store.root) / rel
+    carrier.parent.mkdir(parents=True, exist_ok=True)
+    carrier.write_text(
+        "# 证明手稿（夹具）\n\n## 命题\n\n" + STATEMENT
+        + "\n\n## 证明\n\n" + text
+        + "\n\n## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+        encoding="utf-8")
     return VR.record_verification(
         store.root, statement_id=SID, proof_text=text,
         verdict=dict(verdict or _OK), verifier="agent-V", store=store,
-        proof_no=1, manuscript="manuscripts/F/f-proof-000000.md", secretary_judge=_judge_for(dict(verdict or _OK)))
+        proof_no=1, manuscript=rel, secretary_judge=_judge_for(dict(verdict or _OK)))
 
 
 def _sign_votes(store: Store, count: int, *, text: str = P1) -> list[dict]:

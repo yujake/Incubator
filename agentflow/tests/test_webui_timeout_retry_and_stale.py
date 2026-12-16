@@ -42,7 +42,10 @@ def _api_problems(text: str) -> list[str]:
             problems.append(f"api.ts 没有 `{name}`（请求不会超时 / 不会重试）")
     if "fetchOnce" not in code:
         problems.append("api.ts 没有 fetchOnce（超时与重试没有共同落点）")
-    if not re.search(r"for \([^)]*attempt[^)]*RETRY_LIMIT", code):
+    # 2026-12-17：`getJSON` 收可选的 `retryLimit`（`opts.retryLimit ?? RETRY_LIMIT`），
+    # 循环变量叫 `retryLimit` 而不是直接把 `RETRY_LIMIT` 写在 for 头里 —— 判据按实际形状认。
+    if ("opts.retryLimit ?? RETRY_LIMIT" not in code
+            or not re.search(r"for \([^)]*attempt[^)]*retryLimit", code)):
         problems.append("getJSON 没有按 RETRY_LIMIT 的重试循环（只发一次）")
     # 写路径不许重试：postForm 里出现 RETRY / fetchOnce 之外的循环都算红。
     at = code.find("async function postForm")
@@ -88,8 +91,8 @@ def test_the_read_path_has_a_timeout_and_bounded_retries() -> None:
     source = API_TS.read_text(encoding="utf-8")
     assert _api_problems(source) == [], _api_problems(source)
     # 负控一：把重试循环退回"只发一次"。
-    doctored = source.replace("for (let attempt = 0; attempt <= RETRY_LIMIT; attempt += 1)",
-                              "for (let attempt = 0; attempt <= 0; attempt += 1)")
+    doctored = source.replace("const retryLimit = opts.retryLimit ?? RETRY_LIMIT;",
+                              "const retryLimit = 0;")
     assert doctored != source, "负控没改到源码"
     assert any("RETRY_LIMIT" in p for p in _api_problems(doctored)), _api_problems(doctored)
 

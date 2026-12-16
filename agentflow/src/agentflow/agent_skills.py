@@ -3268,7 +3268,7 @@ C 的可召唤边是空的：你不能给别人派活。你能做的是把判断
 **为什么这样更直或更可行（带读数）**。**非必要不填**；填了就必须给原因。
 
 要提建议就写成**结构化的一条**，放进报告 payload 的 `suggestions`（D 会读报告 payload、M 的
-`conductor.state` 也会看见，由他们判断要不要立项；不用从散文里抠）：`kind`（`detour` 绕远 / `too_hard` 太难）、`proposed_statement`、
+主控读数也会看见，由他们判断要不要立项；不用从散文里抠）：`kind`（`detour` 绕远 / `too_hard` 太难）、`proposed_statement`、
 `replaces`（替掉或拆开路径上哪一段：引节点号 + 一句话说清那一段）、`readings`
 （绕行长度 / 依赖条数 / 非平凡度档位 / 缺了哪一步）、`why`。**没有读数的建议不算建议**；
 `suggestions` 为空是正常的 —— 自足证明可能本来就够自然。

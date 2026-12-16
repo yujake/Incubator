@@ -85,9 +85,20 @@ def test_third_party_problems_requires_a_signable_ledger_row(tmp_path, monkeypat
     _write_ledger(st.root, sid, [_ledger_row(sid, judge=CLEAN)])
     assert NP.third_party_problems(PROOF, root=str(st.root), statement_id=sid) == []
 
-    # 反真空：把 row_signable 打成恒真 ⇒ 无秘书轴的行又会被放行。
+    # 反真空：把门面读出来的那一签改写成「signable 恒真」⇒ 无秘书轴的行又会被放行。
+    # 为什么打 `latest_third_party_sign` 的 `signable` 而不是 `VR.row_signable`：
+    # `row_signable` 在十几个 v_* 模块里是裸名直读（门面打桩到不了那里，
+    # `test_v_facade_patch_reaches_every_read_point` 会红）；这一条测的是
+    # `third_party_problems` 对 `signable` 那一格的反应。
+    _orig_latest = NP.latest_third_party_sign
+
+    def _all_signable(*args, **kwargs):
+        reading = dict(_orig_latest(*args, **kwargs))
+        reading["signable"] = True
+        return reading
+
     _write_ledger(st.root, sid, [_ledger_row(sid)])
-    monkeypatch.setattr(VR, "row_signable", lambda row: True)
+    monkeypatch.setattr(NP, "latest_third_party_sign", _all_signable)
     assert NP.third_party_problems(PROOF, root=str(st.root), statement_id=sid) == []
 
 

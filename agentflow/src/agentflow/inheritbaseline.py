@@ -380,7 +380,7 @@ def _simulate(root: Path, events: list[dict[str, Any]],
         if replayed.get("skipped"):
             problems.append(f"预演重放跳过了 {replayed.get('skipped')} 行："
                             + json.dumps(replayed.get("skipped_by_reason") or {},
-                                         ensure_ascii=False))
+                                         ensure_ascii=False, default=str))
         for table in INHERIT_TABLES:
             got = set(_rows_by_id(scratch_store, table))
             want = set(snapshot_ids.get(table) or set())

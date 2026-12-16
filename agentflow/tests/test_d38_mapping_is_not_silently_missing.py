@@ -240,6 +240,15 @@ def _sign_statements_with_credentials(root: pathlib.Path) -> int:
         # 给一份与号一致的载体路径（夹具不落那份 .md 文件；认签只比路径与 sha）。
         mid = str(row.get("manuscript_id") or sid)
         rel = f"manuscripts/B/b-proof-{mid}.md"
+        # 2026-12-17（K6 fail-closed 夹具随动）：签记的载体稿必须真的在盘上且正文同版
+        # （`_file_the_sign` 的 `sign_statement` 也要过 K6；旧夹具只给路径不落文件）。
+        _carrier = pathlib.Path(root) / rel
+        _carrier.parent.mkdir(parents=True, exist_ok=True)
+        _carrier.write_text(
+            "# B 的证明手稿（夹具）\n\n## 命题\n\n" + str(row.get("statement_full") or "")
+            + "\n\n## 证明\n\n" + str(row.get("proof_text") or "")
+            + "\n\n## 依赖\n\n| 引用 | 命题号 | 用在哪一步 |\n|---|---|---|\n",
+            encoding="utf-8")
         # 2026-12-09（业主口径「不准纯文本登记，必须要稿」）：认签的主键是
         # （稿路径, 正文 sha）—— 只给签文件的 `artifact_path`、台账行仍没有稿，
         # 收工读数就认不到这一签（d38 ④ 因此多一条 statements_unsigned）。

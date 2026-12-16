@@ -2156,7 +2156,13 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "「工作区读数（每步现读，不是记忆）」块现读，E 的程序目录同块）；C 报告 payload.suggestions "
              "只读进 proof_chain_report_reading / conductor.state（M/D 判断立项，不自动建题）；"
              "C gaps(submit_requests) 开关只走 CLI --submit-requests 显式透传。facts 落点一格未动 ⇒ "
-             "facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+             "facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p391", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p391（2026-12-17，C/G 教法收口）：C 手册与 policy 不再点名自己没有的 "
+             "conductor.state（改写为「主控读数」）；G policy 的 suggestions 守卫并入原条（27 条不变）"
+             "并压回 p333 体量线（11801≤11808）。facts 落点一格未动 ⇒ facts 键集仍 15 格、"
+             "count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

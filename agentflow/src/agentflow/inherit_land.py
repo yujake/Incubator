@@ -513,7 +513,7 @@ def _finish_landing(work: Path, *, staged: Mapping[str, bytes],
 
     为什么放到提交前（核心体检 #2）：旧顺序是"表事务先提交 → 再搬文件/写台账"，任一步
     失败都留下"表已改、文件没到、台账没写"且重试被 `target_not_empty` 拒的半状态。现在这些
-    动作与表事务在同一个失败域里：它们失败 ⇒ 事务体抛错、不提交、`_rollback_landing` 把
+    动作与表事务在同一个失败域里：它们失败 ⇒ 事务体抛错、不提交、`write_plan` 的失败回滚把
     已动的字节恢复；表与事件日志都没有这一笔。提交之后只剩"写表/写 counters"这一件事。
     """
     claims = work / CLAIMS_REL
@@ -630,7 +630,7 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                 copied_source=copied_source, closure=closure)
             # ---- 事务之外会失败的那些旁支全部挪到提交前：搬文件、档位台账、签索引、
             # ARTIFACTS 清空、继承台账写入（`ledger_write` 回调）。它们失败时没有事件
-            # 落进日志，`_rollback_landing` 把表/文件/旁支恢复到本趟开始前。
+            # 落进日志，`write_plan` 的失败回滚把表/文件/旁支恢复到本趟开始前。
             moved, tier_written, issued, ledger_result = _finish_landing(
                 work, staged=staged, tier_rows=tier_rows,
                 ledger_view=ledger_view, ledger_write=ledger_write)

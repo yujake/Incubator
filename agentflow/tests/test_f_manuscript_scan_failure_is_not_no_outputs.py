@@ -2,7 +2,7 @@
 """F 的「已登记、未签稿」扫描没查成，不许折成「没有这种成果」（role-fghv #5）。
 
 `agent_f.pending.scan_registered` 有 `checked=False` 档（目录列不出 / 产物台账读不出）。
-`_manuscript_outputs` 改前 `except Exception: return []` 且不看 `scan["checked"]`：扫描
+   `_manuscript_outputs_reading` 改前 `except Exception: return []` 且不看 `scan["checked"]`：扫描
 失败时这份已登记稿从交差读数里消失 ⇒ `delivery_summary` 的 `checked` 仍为 True，
 `_finish_gate` 可能把「说不出完工」读成「可以关计划」。
 """

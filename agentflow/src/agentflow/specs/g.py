@@ -578,10 +578,10 @@ SPEC = AgentSpec(
             # 上面几条只写到「写什么」与「抬头用哪种语言」，没写「长串进正文能不能断」——
             # 于是正文把 `out/experiments/…`、`code/…`、64 位 sha256 整串排进 typewriter，
             # 日志里出现多条 Overfull。判据：tests/test_d47_long_paths_break_in_the_body.py。
-            "**正文里出现长路径、长哈希时必须可断行**（业主 2026-10-24，D-47）：`out/experiments/000001/…`、"
+            "**正文里出现长路径、长哈希时必须可断行**：`out/experiments/000001/…`、"
             "`code/…`、64 位 sha256 这类长串在 typewriter 字体里**不可断行**，整串排进正文就会把一行撑出页宽。"
             "正文里**不许**出现整串不可断的 typewriter：要么在 `\\texttt{…}` 里于 `/ . _ -` 之后插 `\\allowbreak{}`，"
-            "要么用 `\\path{…}`（`url` 宏包，可在 `/ . _ -` 处断行），要么把长串移到脚注或附录、正文只留一句指过去。"
+            "要么用 `\\path{…}`（`url` 宏包可断行），要么移到脚注或附录、正文只留一句指过去。"
             "**相邻几串连排时断点要落在每一串内部**：串与串之间断不出一行放得下的断法；移进脚注或附录的那一串"
             "自己也要能断（附录的行一样会撑出页宽）。编完读 `doc.paper_compile` 的日志：正文段（`\\appendix` 之前）"
             "`Overfull \\hbox` 超过 20pt 的条数必须是 0。",
@@ -605,8 +605,8 @@ SPEC = AgentSpec(
             "`dependency_provenance`（`experiments` / `definitions` / `propositions`，同带 "
             "`cited_by` / `via`）—— 只把 `cited_by` 非空的写进 `\\bibitem`，按 `via` 在正文放 `\\cite`；"
             "数值证据还要在 mapping 行填 `numeric_evidence`。不要从 `literature` 表里挑。`checked=false` ⇒ "
-            "没查成，先让 C 重出；`rows=[]` ⇒ 结果章节确实不引文献，正文只留背景引用并写明原因。",
-            "C 报告的 `suggestions` 是未登记提议，不许写进正文/引用。",
+            "没查成，先让 C 重出；`rows=[]` ⇒ 结果章节确实不引文献，正文只留背景引用并写明原因。"
+            "C 报告的 `suggestions` 未登记，不进正文/引用。",
             '引我们自己的命题要用 `stmt:<命题号>`（台账那一行的 `stmt_id`）：论文正文写「由 Theorem 3.2 得」，号与文的对应由 `doc.write_mapping` 落；'
             '断言里引 `stmt:XXXX` 指不到行就是悬空引用。',
             # 「同一份证据不能当第二份用」已由判据接手：

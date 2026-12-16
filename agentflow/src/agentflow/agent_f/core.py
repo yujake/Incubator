@@ -3690,7 +3690,7 @@ class _Core:
 
     def _manuscript_outputs_reading(self, plan: Mapping[str, Any], *,
                                     current: Mapping[str, Any] | None = None) -> dict[str, Any]:
-        """`_manuscript_outputs` 的三态版：`{checked, outputs, why}`。
+        """稿产出读数的三态版：`{checked, outputs, why}`。
 
         2026-12-16（role-fghv #5）：`scan_registered` 有 `checked=False` 档（目录列不出 /
         产物台账读不出），而「没查成」不许折成「没有这种成果」。读不成时 `checked=False`
@@ -3783,7 +3783,7 @@ class _Core:
         同一号在 history 里已有旧读数时，以 `current` 这一份为准（它是最新的签）。
 
         「成果」不只认 `statement_id`：history 里没有命题号、但稿已登记的那一份由
-        :meth:`_manuscript_outputs` 补进来（INV7：B 的收录在 V 签之后）。
+        :meth:`_manuscript_outputs_reading` 补进来（INV7：B 的收录在 V 签之后）。
         """
         from . import delivery as _DL
 
@@ -5604,4 +5604,3 @@ def selftest() -> int:
     print("=" * 72)
     print(f"SELF-CHECK {'DONE' if failures == 0 else 'FAILED'}（agent_f）：失败 {failures} 项")
     return failures
-
