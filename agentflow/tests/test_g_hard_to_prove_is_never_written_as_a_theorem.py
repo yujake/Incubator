@@ -119,7 +119,7 @@ def _store(tmp_path: pathlib.Path) -> Store:
 
 
 def _agent(st: Store) -> AgentG:
-    return AgentG(st, config={"docs_subdir": "documents"})
+    return AgentG(st)
 
 
 def _main_claim(g: AgentG) -> dict:

@@ -21,9 +21,10 @@ D 有自己的 `write_report`）；③ 不碰知识表 —— 调用链上唯一
 from __future__ import annotations
 
 import json
+import re
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping, Sequence
 
 from .. import schema as S
 from .base import ToolRegistry, fail, ok, tool
@@ -232,20 +233,102 @@ def _read_body(root: Any, markdown_path: Any) -> str | None:
         return None
 
 
+#: 修订文件名的尾链（`(?:\.r\d+)+$`）：旧实现把 `.r<rev>` 追加在上一次修订名后，
+#: 会叠成 `.r1.r2…r21.r21`；新命名以剥掉这条链后的原始基名为基。
+_REVISION_CHAIN_RX = re.compile(r"(?:\.r\d+)+$")
+
+
 def _revision_path(current_rel: str, rev: int) -> str:
-    """第 `rev` 次修订的正文落点：**现有那一份旁边**（同目录、同名 + `.r<N>`）。
+    """第 `rev` 次修订的正文落点：**最初那一份旁边**（同目录、基名 + `.r<rev>`）。
 
     `work/C/000011-proof_chain.md` ⇒ `work/C/000011-proof_chain.r1.md`；
     若报告正文住在别的落点（例如按稿号落的 `manuscripts/<角色>/<稿号>.md`），
     修订件也跟着落在那一族里 —— 不写死目录，免得修订件与正文分家。
+
+    基名 = 去掉尾部 `.r<数字>` 链后的名字：旧盘的 `.r1.r2…r21.r21.md` 下一次改稿
+    自动收敛成 `<基名>.r<rev>.md`，旧文件不动、不需要另存基名键。若当前这一份的
+    原名恰好已经等于目标（基名本身以 `.r<rev>` 结尾的极旧/手写路径），退回在完整
+    stem 后追加，**绝不覆盖当前正文**。
     """
     rel = str(current_rel or "").replace("\\", "/")
     head, _, name = rel.rpartition("/")
     stem, dot, suffix = name.rpartition(".")
     if not dot:
         stem, suffix = name, ""
-    new_name = f"{stem}.r{int(rev)}{('.' + suffix) if suffix else ''}"
-    return f"{head}/{new_name}" if head else new_name
+    base = _REVISION_CHAIN_RX.sub("", stem) if dot else stem
+    ext = f".{suffix}" if suffix else ""
+    new_rel = f"{head}/{base}.r{int(rev)}{ext}" if head else f"{base}.r{int(rev)}{ext}"
+    if new_rel == rel:
+        # 基名本身以 `.r<rev>` 结尾：现有文件就是原稿，不能覆盖它。
+        new_rel = f"{head}/{stem}.r{int(rev)}{ext}" if head else f"{stem}.r{int(rev)}{ext}"
+    return new_rel
+
+
+def _current_revision(row: Any, history: Sequence[Mapping[str, Any]]) -> int:
+    """当前这条报告已经改到第几次（下一次修订号 = 它 + 1）。
+
+    口径（DECISIONS 7）：`max(_report_amendments_dropped + len(history),
+    留痕里最大的 revision)`。
+
+    - [`dropped`] 是截断时丢掉的条数（`MAX_AMENDMENTS` 有界读数）；
+    - 两者之和 = 「总共做过几次修订」；截断后 `len(history)` 恒为上限，只有它会把
+      修订号困在 20/21 上重号；
+    - 「最大 revision」是对旧盘/脏行的兜底：本缺陷曾在第 22 次留下重复的 21，旧行
+      的留痕不重写，下一个号必须仍然往上走、不能回到 21。
+    """
+    dropped = int(row.get("_report_amendments_dropped") or 0)
+    highest = 0
+    for entry in history:
+        try:
+            highest = max(highest, int(entry.get("revision") or 0))
+        except (TypeError, ValueError):
+            continue
+    return max(dropped + len(history), highest)
+
+
+def _collect_edit_patch(*, request: Any, params: Any, summary: Any, payload: Any,
+                        markdown: Any) -> tuple[dict[str, Any], str, str]:
+    """把调用方给的待改格收成 `(wanted, refused, reason)`；`refused=""` 表示收下了。
+
+    逐格校验与原 `edit_report` 分支同序：`params`/`payload` 必须是对象；
+    `summary`/`markdown`/`request` 必须是字符串；一个非 None 的格都没有 ⇒
+    `empty_patch`。返回拒绝时调用方原样写进 `out` 并早退，行为与拆前一致。
+    """
+    wanted: dict[str, Any] = {}
+    for key, value in (("request", request), ("params", params), ("summary", summary),
+                       ("payload", payload), ("markdown", markdown)):
+        if value is None:
+            continue
+        if key in ("params", "payload") and not isinstance(value, dict):
+            return {}, "bad_patch", (
+                f"`{key}` 必须是对象，收到 {type(value).__name__} ⇒ 整笔不写")
+        if key in ("summary", "markdown", "request") and not isinstance(value, str):
+            return {}, "bad_patch", (
+                f"`{key}` 必须是字符串，收到 {type(value).__name__} ⇒ 整笔不写")
+        wanted[key] = value
+    if not wanted:
+        return {}, "empty_patch", (
+            f"一个要改的格都没给（可改 {list(EDITABLE_FIELDS)}）⇒ 这一笔没有内容可改。"
+            "`kind` 不可改：它是 D 分派解析逻辑的键，换 kind 等于换一份报告。")
+    return wanted, "", ""
+
+
+def _record_revision_artifact(store: Any, rel_md: str, *, actor: Any,
+                              row_out: Mapping[str, Any], rev: int) -> Any:
+    """给修订副本补产物归属登记；返回 problem（空/None = 登记成功）。
+
+    归属登记失败不折成「没改成」—— 报告确实改了；调用方只把这条读数带回去。
+    """
+    try:
+        from .. import artifacts as A
+        _entry, problem = A.record_or_problem(
+            store.root, path=rel_md, producer=_owner_key(actor).upper() or "C",
+            kind=f"analysis-report-{str(row_out.get('kind') or 'report')}",
+            role="C", store=store, **_owner_identity(store, actor),
+            note=f"C 修订自己的分析报告（第 {rev} 次）")
+    except Exception as exc:  # noqa: BLE001 — 归属登记失败单独报
+        problem = f"{type(exc).__name__}: {exc}"
+    return problem
 
 
 def edit_report(
@@ -296,24 +379,10 @@ def edit_report(
             "没给 `reason` ⇒ 不改（业主 2026-11-27：必须带理由 —— 哪一条读数与它矛盾、"
             "改前是什么、改后是什么）。空理由不是一种理由。"))
         return out
-    wanted: dict[str, Any] = {}
-    for key, value in (("request", request), ("params", params), ("summary", summary),
-                       ("payload", payload), ("markdown", markdown)):
-        if value is None:
-            continue
-        if key in ("params", "payload") and not isinstance(value, dict):
-            out.update(refused="bad_patch", reason=(
-                f"`{key}` 必须是对象，收到 {type(value).__name__} ⇒ 整笔不写"))
-            return out
-        if key in ("summary", "markdown", "request") and not isinstance(value, str):
-            out.update(refused="bad_patch", reason=(
-                f"`{key}` 必须是字符串，收到 {type(value).__name__} ⇒ 整笔不写"))
-            return out
-        wanted[key] = value
-    if not wanted:
-        out.update(refused="empty_patch", reason=(
-            f"一个要改的格都没给（可改 {list(EDITABLE_FIELDS)}）⇒ 这一笔没有内容可改。"
-            "`kind` 不可改：它是 D 分派解析逻辑的键，换 kind 等于换一份报告。"))
+    wanted, refused, refused_reason = _collect_edit_patch(
+        request=request, params=params, summary=summary, payload=payload, markdown=markdown)
+    if refused:
+        out.update(refused=refused, reason=refused_reason)
         return out
 
     from ..agent_c._support import _atomic_write_text
@@ -339,6 +408,7 @@ def edit_report(
             out["markdown_path"] = str(row.get("markdown_path") or "")
             history = [dict(h) for h in (row.get(AMENDMENTS_KEY) or [])
                        if isinstance(h, dict)]
+            current_rev = _current_revision(row, history)
             # 「改前是什么」必须真的读得到 —— 而且**无条件**读：正文不在行上（行只有
             # `markdown_path`），所以"这一份报告还在不在"只能由盘上那一份回答。
             # 读不到就**受控拒**（业主三态：读不到 ≠ 改好了）。为什么不只在改正文时读：
@@ -359,12 +429,12 @@ def edit_report(
             if "markdown" in changed:
                 out["before"]["markdown"] = body_before
             if not changed:
-                out.update(checked=True, edited=False, revision=len(history),
+                out.update(checked=True, edited=False, revision=current_rev,
                            amendments=len(history), reason=(
                                "这一笔要改的格已经是这些值 ⇒ 一个字节都没写"
                                "（幂等：不是失败，也不是改成了）"))
                 return out
-            rev = len(history) + 1
+            rev = current_rev + 1
             merged = dict(row)
             merged.update(changed)
             if "markdown" in changed:
@@ -379,10 +449,10 @@ def edit_report(
                         f"报告 {rid} 这一行没有 `markdown_path` ⇒ 改前正文读不到，"
                         "改完也说不清「改前是什么」⇒ 整笔不写"))
                     return out
-                # 修改后的正文落在**现有那一份旁边**（同目录、同名 + `.r<N>`），而不是写死
-                # `work/C/`：报告的落点会随"稿号/落点"口径变化（例如改成 `manuscripts/<角色>/`
-                # 那一族），写死目录等于给修订件造一个与正文分家的落点 —— 下一次读
-                # `markdown_path` 的人会看到两个地方各有一份，而不知道哪一份是正文。
+                # 修改后的正文落在**最初那一份旁边**（同目录、基名 + `.r<rev>`；基名先剥掉
+                # 尾部 `.r<数字>` 链），而不是写死 `work/C/`：报告的落点会随"稿号/落点"口径
+                # 变化（例如 `manuscripts/<角色>/` 那一族），写死目录等于给修订件造一个与
+                # 正文分家的落点；旧文件与旧留痕指针都保留，不迁移。
                 rel_md = _revision_path(prev_rel, rev)
                 _atomic_write_text(Path(store.root) / rel_md, text)
                 merged["markdown_path"] = rel_md
@@ -434,15 +504,8 @@ def edit_report(
     # 产物归属：正文另存了一份新文件 ⇒ 补登记（与 `persist` 同一条口径）。
     # 登记失败**不折成"没改成"** —— 报告确实改了；把这条读数如实带回去。
     if rel_md:
-        try:
-            from .. import artifacts as A
-            _entry, _problem = A.record_or_problem(
-                store.root, path=rel_md, producer=_owner_key(actor).upper() or "C",
-                kind=f"analysis-report-{str(row_out.get('kind') or 'report')}",
-                role="C", store=store, **_owner_identity(store, actor),
-                note=f"C 修订自己的分析报告（第 {rev} 次）")
-        except Exception as exc:  # noqa: BLE001 — 归属登记失败单独报
-            _problem = f"{type(exc).__name__}: {exc}"
+        _problem = _record_revision_artifact(
+            store, rel_md, actor=actor, row_out=row_out, rev=rev)
         if _problem:
             out["artifact_problem"] = (
                 f"{_problem} ⇒ 修订正文 {rel_md} 没有产物归属登记"

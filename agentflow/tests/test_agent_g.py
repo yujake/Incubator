@@ -153,7 +153,7 @@ def g_store(store: Store) -> Store:
 
 @pytest.fixture
 def g(g_store: Store) -> AgentG:
-    return AgentG(g_store, config={"docs_subdir": "documents"})
+    return AgentG(g_store)
 
 
 def _clean_claims(g: AgentG) -> list[dict]:

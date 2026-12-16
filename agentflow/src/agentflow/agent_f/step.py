@@ -5,6 +5,7 @@ import copy
 
 from ._support import (AT, Any, Mapping, NO_PROGRESS_NOTE, PlanError, S, _budget_left,
                        _history_round, _step_outcome)
+from . import awaiting as _AW
 from . import unconverged as _UNC
 from .. import lifecycle as L
 from .. import refusalfault as RF
@@ -316,13 +317,19 @@ class _Step:
 
         # ---- [2] 选子目标（复用 attack_tools.pick_next_subgoal）
         #
-        # 先摘掉 `in_flight` 的子目标：它们这一轮已经"交出去等回填"了
-        # （A/B 的请求在别人手里，C/D/F 的推理本框架还没接）。
-        # 不过滤的话，`pick_next_subgoal` 会一轮又一轮地选中同一个子目标，
-        # 于是 history 被同一条事实灌满，而真正待办的子目标永远轮不到。
-        # 过滤只影响"这一轮选谁"，不改子目标的状态：它们在表里仍然是 blocked，
-        # 卡点仍然对人可见（`blocked_reason` 非空）。
-        pickable = [s for s in subgoals if not s.get("in_flight")]
+        # `in_flight` 的子目标默认不选（这一轮已经"交出去等回填"了）；但请求已经
+        # 终结/读不成的那一档要放行（见下 DECISIONS 4），否则 A/B 的回报永远没人消费。
+        # 等待中的仍摘掉：不过滤的话 `pick_next_subgoal` 会一轮又一轮选同一个子目标，
+        # history 被同一条事实灌满；过滤只影响"这一轮选谁"，不改子目标状态。
+        # DECISIONS 4：`in_flight` 不再等于「永久不选」。等待模板命中且请求终结的
+        # 子目标是「回报已落地、待消费」；读不成的则放行让下一次再查（`_deploy_*`
+        # 永远不重发）。这里只读一次两张请求表；没有等待者时不读盘。
+        awaiting_tables = (
+            _AW.read_requests(self.store)
+            if _AW.any_waiter(subgoals) else _AW.empty_tables()
+        )
+        pickable = [s for s in subgoals
+                    if not s.get("in_flight") or _AW.resumable(s, awaiting_tables)]
         picked = AT.pick_next_subgoal(pickable)
         if not picked["picked"]:
             # 无可推进的子目标：这在两种情况下发生 —— 全 closed（候选"成功收口"）、
@@ -339,6 +346,10 @@ class _Step:
             # 但它的 history 行仍要排在停止那一行之后（见 `_history_round`）。
             rounds_after = rounds if over_budget else new_round
             room = len(history) + 1 <= hist_cap
+            unknown_notes = _AW.unknown_wait_notes(subgoals, awaiting_tables)
+            no_pick_detail = f"没有可推进的子目标：{picked['reason']}"
+            if unknown_notes:
+                no_pick_detail = no_pick_detail + "；" + "；".join(unknown_notes)
             if room:
                 history.append(
                     {
@@ -346,7 +357,7 @@ class _Step:
                         "sid": None,
                         "action": "stop",
                         "outcome": "no_change",
-                        "detail": f"没有可推进的子目标：{picked['reason']}",
+                        "detail": no_pick_detail,
                         "evidence": [],
                         "at": self._stamp(),
                     }
@@ -359,6 +370,8 @@ class _Step:
             row["best_partial"] = self._compose_best_partial(subgoals, rounds_after)
             self._write_plan(row, base=base_row, note="f.step:no_pickable")
             reason = picked["reason"]
+            if unknown_notes:
+                reason = (str(reason).rstrip() + "；" + "；".join(unknown_notes))
             if not gate.get("finished"):
                 reason = (str(reason).rstrip()
                           + "；" + str(gate.get("why") or "稿还没完工")
@@ -423,8 +436,10 @@ class _Step:
             sg["negation_kind"] = deploy["negation_kind"]
         if deploy.get("status"):
             sg["status"] = deploy["status"]
-        if deploy.get("blocked_reason"):
-            sg["blocked_reason"] = deploy["blocked_reason"]
+        # 键存在即写（含空串）：恢复后 deploy 返回的 `blocked_reason=""` 要能清掉
+        # 旧的「等 A/B…」；只按真值写会让陈话卡点永远留在子目标上。
+        if "blocked_reason" in deploy:
+            sg["blocked_reason"] = str(deploy["blocked_reason"] or "")
         if deploy.get("script_path"):
             # S-10(a)：脚本落点写回子目标。为什么必须在这里写：`step` 在分派前把
             # `subgoals` 拷成了本地列表，分派后要用这份本地副本整体写回 ——

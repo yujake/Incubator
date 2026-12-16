@@ -183,7 +183,7 @@ def test_revise_returns_the_same_reading(tmp_path: Path) -> None:
     from agentflow.agent_g import AgentG
 
     store = _seed_library(tmp_path)
-    g = AgentG(store, config={"docs_subdir": "documents"})
+    g = AgentG(store)
     doc_id = g.build_document("note", "初稿", claims=[_claim(["exp:0000"])])["doc_id"]
 
     out = g.revise(doc_id, new_claims=[_claim(["exp:0000"])])
@@ -206,7 +206,7 @@ def test_negative_the_g_role_path_must_carry_the_reading_too(tmp_path: Path) -> 
     from agentflow.agent_g import AgentG
 
     store = _seed_library(tmp_path)
-    g = AgentG(store, config={"docs_subdir": "documents"})
+    g = AgentG(store)
 
     out = g.build_document("note", "初稿", claims=[_claim(["exp:0000"])])
 
@@ -408,4 +408,3 @@ def test_eval_citations_are_counted_and_the_eval_table_is_a_measured_availabilit
     cov_blind = DT.citation_coverage(_blind, [_claim(["eval:0000"])])
     assert cov_blind["counts"]["eval"] == 1, cov_blind["counts"]
     assert cov_blind["available"]["eval_results"] == -1, cov_blind["available"]
-

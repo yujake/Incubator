@@ -70,7 +70,8 @@ SELFCHECK_REASONS: dict[str, str] = {
 #: 为什么要单独一组：`record` 的这几条拒绝都不是"检查器说了什么"，而是"这次登记
 #: 不成立" —— 命题不在台账里、命题没有正文、产物不是工作区里的 `.lean`、
 #: 调用方口述的读数与刚才现跑出来的那一份对不上、要证明的那条路径不在册 / 没给 /
-#: 产物名与号对不上 / `path_source` 不在受控三值里。把它们折进 `unknown` 会让
+#: 产物名与号对不上 / `path_source` 不在受控三值里 / 调用方的 `status` 不在三态词表里。
+#: 把它们折进 `unknown` 会让
 #: "登记被拒"与"没查成"变成同一句话（三态纪律在这里的落点：拒绝是第三态位）。
 RECORD_REASONS: tuple[str, ...] = (
     "statement_not_found",
@@ -81,9 +82,12 @@ RECORD_REASONS: tuple[str, ...] = (
     "proof_path_unspecified",
     "proof_path_artifact_mismatch",
     "bad_path_source",
+    # 调用方口述的结论不在 `THREE_STATES` 里（拼错/自造词）：不是"没查成"的结论，
+    # 而是"这次登记不成立" ⇒ 受控拒绝（不静默归 unknown）。
+    "bad_status",
 )
 
-#: L 的受控理由表 = E 的那张表 + 自检三档 + `record` 四条（追加，不改 E 的取值）。
+#: L 的受控理由表 = E 的那张表 + 自检三档 + `record` 那一组（当前九个，追加，不改 E 的取值）。
 #:
 #: 为什么用"追加"而不是"复制一份再改"：复制一份之后，E 那边新增一个状态时
 #: 这里不会跟着变，而"两份词表不一致"没有任何地方会报（FC-03）。

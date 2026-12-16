@@ -91,7 +91,7 @@ def test_a_dangling_statement_citation_is_refused_by_design(tmp_path: pathlib.Pa
 def _agent_g(st: Store):
     from agentflow.agent_g import AgentG
 
-    return AgentG(st, config={"docs_subdir": "documents"})
+    return AgentG(st)
 
 
 def _revise_claims() -> list[dict]:

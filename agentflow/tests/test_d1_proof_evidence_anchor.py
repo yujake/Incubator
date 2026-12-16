@@ -78,7 +78,7 @@ def ws(tmp_path: Path) -> Store:
 
 @pytest.fixture
 def g(ws: Store) -> AgentG:
-    return AgentG(ws, config={"docs_subdir": "documents"})
+    return AgentG(ws)
 
 
 def _proof_claim(g: AgentG, **kw):

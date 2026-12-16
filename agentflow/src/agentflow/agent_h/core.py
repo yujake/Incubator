@@ -371,7 +371,7 @@ def _selftest() -> int:
     try:
         from ..agent_g import AgentG
 
-        AgentG(st, config={"docs_subdir": "manuscripts/G"}).revise(
+        AgentG(st).revise(
             "0002",
             new_claims=[dict(c) for c in clean["claims"]],
             note="自检：由 G（稿件的所有者）按审校意见改稿",

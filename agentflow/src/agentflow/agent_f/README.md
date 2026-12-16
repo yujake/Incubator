@@ -16,6 +16,7 @@
 | `core.py` | `AgentF` 骨架（装 mixin） |
 | `create_plan.py` | 动作 `create_plan`：立项（预算四键不齐即拒，不写库） |
 | `step.py` | 动作 `step`：推进一轮（唯一会改计划的方法）；`product` 可直接交写好的证明/归约 |
+| `awaiting.py` | 请求是否终结的唯一判据（`in_flight` 子目标恢复 / 不重发 / `stale_blocked` 共用） |
 | `status.py` | 动作 `status`：只读看一条计划的当前状态 |
 | `list_plans.py` | 动作 `list_plans`：只读列举计划 |
 | `abandon_plan.py` | 动作 `abandon_plan`：明确放弃（理由三档：数学错误 / 难以逾越 / 不再需要） |

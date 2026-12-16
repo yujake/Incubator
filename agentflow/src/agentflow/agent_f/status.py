@@ -1,7 +1,8 @@
 """角色 F 的动作 `status`。"""
 from __future__ import annotations
 
-from ._support import S, _budget_left, re
+from ._support import _budget_left
+from . import awaiting as _AW
 
 class _Status:
     def status(self, plan_id: str) -> dict:
@@ -37,10 +38,12 @@ class _Status:
         budget = dict(row.get("budget") or {})
         rounds = int(row.get("rounds") or 0)
         tail_n = int(self.cfg.get("history_tail", 5))
-        # ---- `R-53`（`draft/28` §158）：查出陈话卡点。F 的推进是拉取式的：子目标在 A 的回答落地后
-        # 要再派一次 `F.step` 才推进 ⇒ M 一停手，子目标永久停在 `in_flight`，而 `blocked_reason` 还写着
+        # ---- `R-53`（`draft/28` §158）：查出陈话卡点。F 的推进是拉取式的：子目标在 A/B 的回答落地后
+        # 要再派一次 `F.step` 才消费回报（DECISIONS 4 起下一轮 step 会真的恢复它，不再永久停在
+        # `in_flight`）；而 `blocked_reason` 在回报落地后、下一次 step 之前仍写着
         # "等 A 完成检索请求 r-0019"（实测那两个请求早已 `done/ok`，§154 的 A5）。这里在只读视图里对当前
-        # 状态重算一次：请求已终结 ⇒ 把这句"等"标成已过期并逐条列进 `stale_blocked`（不改写盘上那一行）。
+        # 状态重算一次：请求已终结 ⇒ 把这句"等"标成已过期并逐条列进 `stale_blocked`（不改写盘上那一行），
+        # 它是「回报已落地、待下一次 step 消费」的排队读数；读不成的则标「没查成」而不是「已过期」。
         # ---- `R-61`（`draft/28` §163）：陈话还得分新旧 —— 只读地从 `history` 反推。`stale_blocked` 原来
         # 只答"是不是陈话"、不答"陈了多久"，而拉取式推进下"停了多久"恰恰是唯一能用来排队的量。前置查证
         # （`temp/_r61_recon.py`）：`history` 条目里记了 `sid` ⇒ 不必加 `last_pushed_at`（schema 变更属禁改
@@ -58,18 +61,24 @@ class _Status:
             prev = last_touch.get(sid)
             if prev is None or (at, rnd) >= (str(prev.get("at") or ""), int(prev.get("round") or 0)):
                 last_touch[sid] = {"at": at, "round": rnd}
-        req_state = {str(x.get("request_id")): str(x.get("outcome") or "")
-                     for x in self.store.rows("search_requests")}
+        # DECISIONS 4：等待读数收在 `awaiting.py`（A 的检索 + B 的重抽取都读；
+        # 等待模板只认 `blocked_reason` 开头那两句，不从任意散文里抓 r-/p-）。
+        awaiting_tables = (
+            _AW.read_requests(self.store)
+            if any(_AW.has_wait(s) for s in subgoals) else _AW.empty_tables()
+        )
         stale_blocked: list[dict] = []
         for s in subgoals:
             reason = str(s.get("blocked_reason") or "")
-            ids = sorted(set(re.findall(rf"\br-{S.ID_OR_LEGACY_PATTERN}\b", reason)))
-            if not ids:
+            reading = _AW.wait_reading(s, awaiting_tables)
+            if not reading["request_id"]:
                 continue
+            ids = [reading["request_id"]]
             # 判据是"已终结"，不是"成功了"：`search_failed` / `gave_up` 同样意味着
             # "等 A 完成"这句话已经过期（A 完成了，只是失败）—— 那更该露出来。
-            # 取值域直接读 `S.SEARCH_OUTCOMES`，不另抄一份（抄一份就会与 schema 漂移）。
-            ended = [i for i in ids if req_state.get(i, "") in S.SEARCH_OUTCOMES]
+            # 取值域直接读 schema 词表，不另抄一份（抄一份就会与 schema 漂移）；
+            # B 的 p- 族同样按 `REPROCESS_STATUSES` 判终态（见 awaiting.py）。
+            ended = ids if reading["state"] == "ended" else []
             if ended and len(ended) == len(ids):
                 s["blocked_stale"] = True
                 touch = last_touch.get(str(s.get("sid") or ""))
@@ -91,6 +100,11 @@ class _Status:
                 stale_blocked.append({"sid": s.get("sid"), "requests": ended,
                                       "last_touched_at": touch_at,
                                       "last_touched_round": touch_round})
+            elif reading["state"] == "unknown":
+                # 读不成 ≠ 已终结：不标「已过期」，但必须让人看得见「这次没查成」。
+                s["blocked_reason"] = (
+                    f"{reason}（**回报没查成**：{reading['why']} ⇒ "
+                    "不当作已结束、也不重发；下一次 step 再查一次）")
         return {
             "checked": True,
             "plan_id": row.get("plan_id"),

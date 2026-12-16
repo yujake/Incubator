@@ -27,6 +27,10 @@ exhaustive_search，L 写 formal。本模块写的是 formal 那一类机器核�
 这一格唯一能加在 schema 上面的东西。那四格也不能删 —— 它们是调用契约要求的读数，
 本动作的做法是"收下来、对账、写进去的是现跑的那一份"。
 
+`status` 另外有一道入口校验：它只能是 `THREE_STATES`（verified/failed/unknown）
+或空 / 不传（由现跑检查器决定）。词表外（拼错 / 自造词）走受控拒绝 `bad_status`，
+不静默归成 `unknown` —— `unknown` 是"没查成"的结论，不是非法值的垃圾桶。
+
 `checker` 那一格记下来 + 比版本号：它进 `observations.checker_claimed`，与现跑的真名
 + 版本并排；写了版本号而对不上 ⇒ 拒收（那是"另一台机器"的读数），只写泛称（`lean`）
 不拒。留着而不是删掉，是因为那一格是调用契约要求的，删掉等于把契约改窄；而留下来
@@ -71,6 +75,7 @@ from .. import proofregistry as _PR
 from ._support import (
     RECORD_REASONS,
     STATEMENT_CLAIM_KEY_PREFIX,
+    THREE_STATES,
     ExperimentError,
     one_line,
     sha256_of_bytes,
@@ -153,6 +158,13 @@ class _Record:
         """
         sid = str(statement_id or "").strip()
         rel = str(code_path or "").strip()
+        # ---- 0. 调用方的 `status` 只能是三态或"没声称"（DECISIONS 6） -----------
+        # 在动任何东西（读命题 / 解析 .lean / 起检查器）之前先收口：词表外不是
+        # "没查成"的结论，而是这次登记不成立 ⇒ 受控拒 `bad_status`，一个字节都不写。
+        bad_status = _status_refusal(status)
+        if bad_status:
+            return self._record_refuse(
+                "bad_status", bad_status, statement_id=sid, path=rel)
         wanted_source = str(path_source or "").strip()
         if wanted_source and wanted_source not in PATH_SOURCES:
             # 走同一个受控拒绝口（`refused=True` + `refusal_reason` 是派发层认的那两格，
@@ -481,6 +493,22 @@ class _Record:
         return _record_shape(recorded=False, reason=reason, detail=one,
                              problems=[one] if one else [],
                              refused=True, refusal_reason="invalid_params", **fields)
+
+
+def _status_refusal(status: Any) -> str:
+    """`status` 只许 `None`/空串（由现跑检查器决定）或逐字属于 `THREE_STATES`。
+
+    合法 ⇒ 空串；词表外 ⇒ 受控拒绝的那句话（调用方拿它作 `detail`）。
+    不 strip、不猜近义词：`" verified "` 与 `"verifyed"` 一样不合法 ——
+    静默规整会把"调用方写错"藏成"我们替他改对了"。
+    """
+    claimed = "" if status in (None, "") else str(status)
+    if claimed and claimed not in THREE_STATES:
+        return (
+            f"status={status!r} 不在受控三态里（只收 {list(THREE_STATES)}；"
+            "空 / 不传 = 由现跑检查器决定）⇒ 这一行不登记："
+            "台账里的 formal 行只收三态结论，拼错的读数不能被静默归成 unknown")
+    return ""
 
 
 def _checker_label(data: Mapping[str, Any]) -> str:

@@ -19,6 +19,7 @@ from .manuscript import (
     proposition_text,
 )
 from . import signedprecheck as _SP
+from . import awaiting as _AW
 from .step import _Step
 from .status import _Status
 from .list_plans import _ListPlans
@@ -1445,8 +1446,9 @@ class _Core:
         """
         index: dict[str, dict[str, dict[str, Any]]] = {}
         unreadable: list[str] = []
-        columns = {t: c for _, t, c, _ in self._EVIDENCE_SOURCES}
-        for table in sorted(columns.keys() | set(self._EVIDENCE_BARE_ORDER)):
+        columns = {t: c for _, t, c, _ in _AW.evidence_sources(self._EVIDENCE_SOURCES)}
+        for table in sorted(columns.keys()
+                            | set(_AW.evidence_bare_order(self._EVIDENCE_BARE_ORDER))):
             column = columns.get(table, "")
             if not column:
                 continue
@@ -1508,7 +1510,7 @@ class _Core:
         subgoals = {str(s.get("sid") or ""): s for s in (plan.get("subgoals") or [])}
         index, unreadable = self._evidence_rows()
         #: 前缀 ⇒ 那一条来源声明：逐 id 现扫 `_EVIDENCE_SOURCES` 与现建前缀集合都可以省掉。
-        sources = {s[0]: s for s in self._EVIDENCE_SOURCES}
+        sources = {s[0]: s for s in _AW.evidence_sources(self._EVIDENCE_SOURCES)}
         out: list[str] = []
         citable: list[str] = []
         left = _EVIDENCE_BLOCK_CHARS
@@ -1539,10 +1541,11 @@ class _Core:
                 body = (f"text={sg_row.get('text')}；owner={sg_row.get('owner')}；"
                         f"status={sg_row.get('status')}；testable={sg_row.get('testable') or '（无）'}")
             else:
-                for table in self._EVIDENCE_BARE_ORDER:
+                for table in _AW.evidence_bare_order(self._EVIDENCE_BARE_ORDER):
                     row = (index.get(table) or {}).get(key.split("#", 1)[0].strip())
                     if row is not None:
-                        _, _, _column, fields = next(s for s in self._EVIDENCE_SOURCES
+                        _, _, _column, fields = next(s for s in _AW.evidence_sources(
+                                                     self._EVIDENCE_SOURCES)
                                                      if s[1] == table)
                         label = table
                         body = self._evidence_body(table, row, fields)
@@ -1893,7 +1896,7 @@ class _Core:
         if not pairs:
             return []
         known: set[str] = set()
-        for table, column, prefix in self._CITE_ID_SOURCES:
+        for table, column, prefix in _AW.cite_sources(self._CITE_ID_SOURCES):
             for row in self.store.rows(table):
                 rid = str(row.get(column) or row.get("id") or "").strip()
                 if rid:
@@ -3996,7 +3999,10 @@ class _Core:
                 taken.append(new_sid)
                 new_goals.append({"sid": new_sid, "text": str(item.get("goal") or ""),
                                   "owner": owner, "testable": str(item.get("testable") or ""),
-                                  "status": "todo"})
+                                  "status": "todo",
+                                  # B 的归约子目标要继承父目标的 relation_ids/reason，
+                                  # 否则 `_deploy_b` 会以「没有给 relation_ids」永久 no-op。
+                                  **_AW.reduction_extra(sg, owner)})
             detail = (f"归约（{product.get('strategy') or '（未声明）'}）："
                       f"{product.get('why_strategy') or '（未声明）'}；"
                       f"新子目标 {[g['sid'] for g in new_goals]}（每条都带可检验形式）")
@@ -5042,6 +5048,12 @@ class _Core:
         }
     def _deploy_a(self, sg: Mapping[str, Any], *, plan: Mapping[str, Any]) -> dict:
         """A 的子目标：过 I7 闸门后提交一条 `search_requests`（同一事务）。"""
+        # 幂等/恢复（DECISIONS 4）：已有请求号 ⇒ 先看它终结没有，绝不重发；
+        # 这一支全部落在 `awaiting.py`（其中 ended 分支转 `_reason_self` 消费回报）。
+        # 新增的文字/字段都住在 awaiting.py，core.py 的字面量快照一字未动。
+        handled = _AW.existing_request_round(self, sg, plan=plan, kind=_AW.SEARCH)
+        if handled is not None:
+            return handled
         sid = str(sg.get("sid") or "")
         text = str(sg.get("text") or "")
         topic = str(sg.get("topic") or text).strip()
@@ -5125,6 +5137,11 @@ class _Core:
         }
     def _deploy_b(self, sg: Mapping[str, Any], *, plan: Mapping[str, Any]) -> dict:
         """B 的子目标：过 I4 闸门后提交一条 `reprocess_requests`。"""
+        # 同 `_deploy_a`：已有 `p-` 请求 ⇒ 先判其状态（pending/unknown 只回不重发，
+        # ended 转 `_reason_self` 消费回报）；没有既有请求才走下面的 I4 闸门与提交。
+        handled = _AW.existing_request_round(self, sg, plan=plan, kind=_AW.REPROCESS)
+        if handled is not None:
+            return handled
         sid = str(sg.get("sid") or "")
         text = str(sg.get("text") or "")
         rids = sorted({str(x) for x in (sg.get("relation_ids") or []) if x})
@@ -5557,7 +5574,4 @@ def selftest() -> int:
     print("=" * 72)
     print(f"SELF-CHECK {'DONE' if failures == 0 else 'FAILED'}（agent_f）：失败 {failures} 项")
     return failures
-
-
-
 

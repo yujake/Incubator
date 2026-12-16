@@ -17,7 +17,8 @@ class _BuildDocument:
     ) -> dict:
         """写一行 `documents` 并把 markdown 渲染到工作区内（转发 `doc.build_document`）。
 
-        `out_path=None` 时用 `<workspace_root>/<docs_subdir>/<doc_id>.md`。
+        `out_path=None` 时用工具层 `doc.build_document` 的缺省落点
+        （`<workspace_root>/manuscripts/G/<doc_id>.md`）；这个落点不可配置。
         给了 `out_path` 就必须落在工作区内：越界一律 `ValueError`，
         不许"写到外面再警告" —— 允许一次越界就等于承认沙箱边界可以被绕开。
 

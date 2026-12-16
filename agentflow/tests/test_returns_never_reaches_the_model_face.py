@@ -186,7 +186,7 @@ def test_e_formal_record_returns_is_not_in_the_model_face():
 # ============================================================ e D17 口径
 
 def test_f_record_refusal_codes_are_values_not_returns_keys():
-    """D17：`RECORD_REASONS` 的八个拒信码是 `reason` 的取值，不是 `returns` 的键。"""
+    """D17：`RECORD_REASONS` 的九个拒信码是 `reason` 的取值，不是 `returns` 的键。"""
     spec = build_registry().registry.get("formal.record")
     assert "'refused'" in spec.returns and "'refusal_reason'" in spec.returns
     for code in RECORD_REASONS:

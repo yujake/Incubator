@@ -121,7 +121,7 @@ def test_g_a_settled_finding_is_not_superseded(store: Store) -> None:
     # G 用真写口把它标成 fixed：新规要求 target=claim-1 真的被同号改到（内容有变化）
     fixed = _claim()
     fixed["text"] = "谱落在闭区间内。"
-    AgentG(store, config={"docs_subdir": "documents"}).revise(
+    AgentG(store).revise(
         DOC, fixed_findings=[old["finding_id"]], new_claims=[fixed], note="已按意见改")
     assert _rows(store)[old["finding_id"]]["status"] == "fixed"
 

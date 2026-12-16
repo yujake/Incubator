@@ -84,7 +84,7 @@ def _finding(store: Store, finding_id: str) -> dict:
 def test_a_one_revision_then_one_review_makes_two_rounds(store: Store) -> None:
     """G 改一次（它只把轮次托到 1）+ H 复审一次 ⇒ 轮次 = 2。"""
     _seed(store)
-    g = AgentG(store, config={"docs_subdir": "documents"})
+    g = AgentG(store)
     g.revise(DOC, note="按 H 的意见改")
     assert _rounds(store) == 1, "改一次之后的读数（真机上这里恒为 2；现在它是 1）"
 
@@ -108,7 +108,7 @@ def test_a_one_revision_then_one_review_makes_two_rounds(store: Store) -> None:
 def test_b_two_reviews_with_a_revision_each_make_three_rounds(store: Store) -> None:
     """第二次改稿不再推进轮次；第二次复审把它推到 3，且这一轮的判词 round=3。"""
     _seed(store)
-    g = AgentG(store, config={"docs_subdir": "documents"})
+    g = AgentG(store)
     g.revise(DOC, note="第 1 次改")
     first = RV.review_document(store, DOC, dependencies=[])
     assert first["round"] == 2 and _rounds(store) == 2
@@ -163,7 +163,7 @@ def test_d_removing_the_plus_one_turns_a_red(store: Store, monkeypatch) -> None:
     若将来有人把 `_advance_review_round` 改成"什么都不做"，这里会看到 1 而不是 2。
     """
     _seed(store)
-    g = AgentG(store, config={"docs_subdir": "documents"})
+    g = AgentG(store)
     g.revise(DOC, note="按 H 的意见改")
 
     def _no_advance(store, doc_id, *, explicit=None, actor="agent-H"):

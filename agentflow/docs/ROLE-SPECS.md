@@ -1706,10 +1706,10 @@ C 的产出有两类，状态语义完全不同。
 |---|---|---|
 | L-1 | **忠实形式化**：把 B 的 `statement_full` + `proof_text` 逐句搬进 Lean；每一步在源码里要有一个落点（独占一行的 `-- step <k>`），补的假设用 `-- assume <文本>` 标出，逐步对照写进 `out/formal-logs/<名字>.steps.jsonl`；漏一步或有 `sorry` ⇒ 结论只能是 `unknown` | `agent_l/formalize.py`；`specs/l.py` 的 `formalize` 摘要逐字；`coverage` 的 `steps_total` / `steps_mapped` / `unmapped` / `sorry_lines` |
 | L-2 | **真跑检查器**：把源码交给桥接层（唯一实现 `verify.check_formal`）真跑一次，按检查器原话与真实退出码下判；模型的话不许代替检查器 | `agent_l/_support.FORMAL_REASON_BY_TOOL_REASON`；`verifier_output` / `exit_code` |
-| L-3 | **三态结论，`unknown` 必带原因**：`unknown` 不许折进另外两档 | `agent_l/_support.THREE_STATES == ("verified","failed","unknown")`；受控理由表 `FORMAL_REASONS_L`（28 个取值） |
+| L-3 | **三态结论，`unknown` 必带原因**：`unknown` 不许折进另外两档 | `agent_l/_support.THREE_STATES == ("verified","failed","unknown")`；受控理由表 `FORMAL_REASONS_L`（30 个取值） |
 | L-4 | **落盘 + 指纹 + 路径守卫**：写 `code/formal/<声明名>.lean`，给 `sha256`；任何越出工作区的路径先拒（`path_outside_workspace`） | `agent_l/core.py` 的 `_resolve`；`FORMAL_DIR`；`DECLARATION_NAME_RX`（声明名同时是文件名，`../` 在写盘之前被拒） |
 | L-5 | **自检闸**：任何 Lean 调用之前先过 `leantoolchain` 的五步（解析 / 版本 / 正样例 / 反控 / Mathlib 与图论）；不是 `usable` 时这一趟的全部形式化结论记 `unknown`、不写盘、不起检查器、不连撞同一条错误 | `agent_l/core.py::_lean_selfcheck`；三档理由码 `lean_selfcheck_off` / `lean_selfcheck_unusable` / `lean_selfcheck_unknown`（`SELFCHECK_REASONS`） |
-| L-6 | **登记一行实验**（`record`）：按 `statement_id` 读台账正文，再对 `code_path` 的 `.lean` **现跑一次**，把现跑得到的 status / verified / checker / `output_sha256` 写进那一行；调用方给的读数只用于对账 | `agent_l/record.py`；拒绝码 8 个（`RECORD_REASONS`） |
+| L-6 | **登记一行实验**（`record`）：按 `statement_id` 读台账正文，再对 `code_path` 的 `.lean` **现跑一次**，把现跑得到的 status / verified / checker / `output_sha256` 写进那一行；调用方给的读数只用于对账 | `agent_l/record.py`；拒绝码 9 个（`RECORD_REASONS`） |
 | L-7 | **第 4 位的逐路径凭据**：落 `proof_no` / `proof_sha256` / `path_id` / `path_source`，读侧现算 `{证明号: 状态}` | `evidencebits.formal_by_proof` / `FORMAL_PATH_STATES`；§L.7 的"二维口径"那一段 |
 | L-8 | **协作面（只有两条）**：只被 `B` 派；只派 `C` 梳理证明链；形式化失败或对不上时按受控形态汇报给 B（`report` 那一格为 `reported` 才算 B 真的收到了） | `specs/l.py::SPEC.edges == ('C',)`；`agent_l/report.py` + `proofreport.py` |
 
@@ -1786,7 +1786,7 @@ C 的产出有两类，状态语义完全不同。
 | `检查器 → failed` | `compile_error` / `uses_sorry` / `extra_axioms` / `decl_mismatch` | ✅（**查了没通过**，是结论不是故障） |
 | `检查器 → unknown` | `timeout` / `no_backend` / `tool_crashed` / `import_unavailable` / `source_unreadable` | ✅（**没查成**，必带原因） |
 | 三态任一 → record 落行 | 现跑一次对账，与调用方读数一致（`verified` / `failed` 都能落行；`unknown` 没有一次真的检查可登记） | ✅（`experiments` 一行，`method="formal"`） |
-| `record → 拒绝` | 读数对不上 / 号不在册 / 多路径未给号 / 产物名与号不符 / `path_source` 非法 | ❌ **一行都不写**（8 个拒绝码见 §L.7） |
+| `record → 拒绝` | 读数对不上 / 号不在册 / 多路径未给号 / 产物名与号不符 / `path_source` 非法 | ❌ **一行都不写**（9 个拒绝码见 §L.7） |
 | `failed / unknown → 汇报 B` | `formalize` 判出那几档时自己投递（`report.reported` 才是 B 真的收到了） | ✅（B 改证明后重过 V 的签；缺陷严重时 B 通知 D） |
 | `verified → 派 C` | 需要把证明摆成依赖链时 | ✅（唯一出边；C 只读，不落库） |
 
@@ -1812,7 +1812,7 @@ C 的产出有两类，状态语义完全不同。
 | `failed` | 检查器**说了**不通过 | `compile_error` / `uses_sorry` / `extra_axioms` / `decl_mismatch` | ✅（源码在盘上，原话带回） | ✅（那一行会记 `status="failed"`） |
 | `unknown` | **检查器没说话**：开关关着 / 自检不过 / 没有检查器 / 超时 / 缺库 | `lean_selfcheck_off` / `lean_selfcheck_unusable` / `lean_selfcheck_unknown` / `no_backend` / `timeout` / `tool_crashed` / `import_unavailable` / `source_unreadable` | 自检闸挡下的**不写盘** | ❌（没有一次真的检查可登记） |
 
-**第四档：受控拒绝（`record` 的 8 个码）** —— 拒绝不是三态之一，它是"这次登记不成立"：
+**第四档：受控拒绝（`record` 的 9 个码）** —— 拒绝不是三态之一，它是"这次登记不成立"：
 
 | 理由码 | 触发 |
 |---|---|

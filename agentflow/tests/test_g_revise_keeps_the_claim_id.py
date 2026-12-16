@@ -52,7 +52,7 @@ def _workspace(store: Store, *, n: int = 11) -> tuple[AgentG, str, dict]:
     write_paper(store, "\\documentclass{article}\n\\begin{document}\n探针正文。\n\\end{document}\n")
     add_literature(store, "0000", title="探针文献", processed=True)
     seed_writing_material(store)
-    g = AgentG(store, config={"docs_subdir": "documents"})
+    g = AgentG(store)
     doc = g.build_document(
         "note", "G 的 revise 探针稿",
         claims=[_claim(f"断言 {i}。") for i in range(1, n + 1)],
