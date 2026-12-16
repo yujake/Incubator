@@ -82,21 +82,24 @@ _B_FORMAL_SYNC_BODY = """# 形式化验过之后：把第 4 位翻过来
 只在**登记那条命题**时从「绑到这条命题的 `method="formal"` 实验行」读出来，写进
 `statements` 的 `bits.formal` 与 `bits.evidence.formal_by_proof`。
 
-## 所以：形式化回 `verified` 之后，你再登记一次那条命题
+## 所以：形式化回 `verified` 之后，把那条命题原样再登记一次
 
-- 调 `B.register_statement(statement_id=<命题号>)`，**正文（`statement_full` /
-  `proof_text`）与证明清单（`proofs` / `entries`）一样都不带** —— 这一笔不建新行、
-  不动 canonical、不换 `kind`；它只做「把第 4 位从 `experiments` 同步进来」这一件事
-  （回执里 `formal_synced=true` 就是同步了）。
+- 调 `B.register_statement`，把那一行现在盘上的内容**原样照抄再交一次**：
+  `statement_full` / `proof_text`（有多份证明就带同一份 `proofs` 清单）/ `label` / `kind` /
+  `origin`，外加登记时用过的出处格（`doc_id` / `line_range` 或 `source_lit_id` /
+  `page_range`、`quote_*`）。（`table.get` 读回来照着填。同一份内容再交是**幂等**的：
+  它命中 already 路径，不建新行、不覆写正文；回执里 `formal_synced=true` 就是第 4 位同步了。）
+- **不要**只给一个 `statement_id` —— `register_statement` 的参数表里没有这一格
+  （真机 2026-12-16 试过，被参数门当场拒）。
 - 验得成不成立以那条 `experiments` 行的 `verified` 与 V 的复命为准；没 `verified`
   就别期待翻位（那一格会按 `unknown` / `failed` 如实落）。
 - V 说「不需要重新登记」指的是**不要为了改正文/补假设去重开提案或另立一行** ——
-  那说的是命题修订；「再登记一次让第 4 位同步」是另一件事，两句都要照做，别拿一句挡另一句。
+  那说的是命题修订；「原样再登记一次让第 4 位同步」是另一件事，两句都要照做，别拿一句挡另一句。
 
 ## 不做的样子（真机 2026-12-16，stmt:000165）
 
 形式化那一岗在 Lean 4.7 上验过（`exp:500000`，`verified`，无 `sorry`、无新增 `axiom`）、
-V 复命成立，但 B 收工太早 —— `statements.000165.bits.formal` 停在 `pending`、
+V 复命成立，但 B 收工太早没再登记 —— `statements.000165.bits.formal` 停在 `pending`、
 `evidence_kind` 仍是 `cross_check`、等级停在 `pre_theorem`。`verify` 里那句
 「命题自称 proof，但台账里没有与它对应的 formal 实验」从此不会再点这条命题
 （`experiments` 已有它那一行），但**台账上的第 4 位并没有翻** —— 两个读数说的是两件事，
@@ -1470,8 +1473,8 @@ E 的反例让 F 写成理论论证）；② 送 V 拿**证伪形态 V 签**（`
             # "验过之后要再登记一次"。这一份手册补的正是这一步。
             # 正文与关档替身取同一个常量（见 `NO_LEAN_SKILL_REPLACEMENTS` ⑫）。
             slug="同步-形式化验过之后翻第4位",
-            title="形式化验过之后：再登记一次那条命题，第 4 位（formal）才会从 experiments 同步进来",
-            summary="形式化验过 ≠ 台账里有第 4 位：再登记一次（正文与证明都不带）才翻成 verified",
+            title="形式化验过之后：把那条命题原样再登记一次，第 4 位（formal）才会从 experiments 同步进来",
+            summary="形式化验过 ≠ 台账里有第 4 位：把在册那行原样再登记一次（同一份内容再交是幂等的）才翻成 verified",
             when="拿到形式化回执的 verified（或 V 对形式化那一行复命成立）之后、准备收工或交付之前",
             actions=("B.register_statement",),
             tools=("table.get",),

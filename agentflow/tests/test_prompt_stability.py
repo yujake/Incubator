@@ -2109,6 +2109,13 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "形式化验过之后要再登记一次那条命题（正文与证明都不带），第 4 位（formal）才会从 "
              "experiments 同步进 statements（真机 projects/my-research-6 的 stmt:000165 位停在 "
              "pending 的缺口）；关档替身整段换掉；facts 落点一格未动 ⇒ facts 键集仍 15 格、"
+             "count / keys_sha256 与上一格同值"},
+    {"version": "p383", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p383（2026-12-16）：修正 p382 那一条教法 —— 再登记是「把在册那一行的内容"
+             "原样再交一次」（同一份内容再交是幂等的、命中 already 路径，回执 formal_synced=true），"
+             "不是「什么参数都不带、只给 statement_id」（register_statement 的参数表没有那一格，"
+             "真机 2026-12-16 被参数门当场拒）；facts 落点一格未动 ⇒ facts 键集仍 15 格、"
              "count / keys_sha256 与上一格同值"}
 )
 
