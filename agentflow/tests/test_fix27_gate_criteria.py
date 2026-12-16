@@ -135,17 +135,17 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 契约基线未动 ⇒ 本表重钉 agent golden 与 f_prompt_literals 两格（其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797410109643188800,
-            "eac931716672861b908b0ee63ff96a64fa6f62da01ec68372c2071b553592995"),
+            1797414410967664400,
+            "046f5418100c7bcd861a9d521ee535da6b6bfb58832c00eb2069a24dd4c39c95"),
     "tests/golden/tool_surface_snapshot.json": (
-            1797398188029458900,
-            "bce597fc2c2b71172b354204b85ad67832557f27b45b37c90e34133287e34515"),
+            1797414429436149800,
+            "022b60afda1d9e64bdc316c246c245ff5f64e9a1d3e7e91070f22870ef90eb27"),
     "tests/fixtures/tool_declaration_baseline.json": (
         1797410894091352800,
         "507a31d3fc3defa91db3b4636384049bd355e0b68de2fd6fca83219d0248504b"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797410116858810400,
-        "08848e0d6766fd1f1066ce952e00aab8d59fe1ed400dbe6925e2fb54c376b280"),
+        1797414419845787600,
+        "d57de9a6d5b8948877a058584934037e5e56e791cf8a7dd5e1eafdc53e4382c5"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

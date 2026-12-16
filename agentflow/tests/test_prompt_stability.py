@@ -2143,6 +2143,12 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "note": "抬版本 p388（2026-12-16）：提示词交叉对齐一批 —— A 报告落点/相对路径改真身前缀、"
              "D 默认落点与 F→B/V 入边教法、paper 读数改指 readings[delivery][bodies][paper]、"
              "工具面「可改」只收 write_local/write_own、READ_USAGE 段头、V 的 bad_manuscript_name 两支；"
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p389", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p389（2026-12-16，p388 连带红收口）：READ_USAGE 段头压回 400 字预算（D 角色 407→≤400，"
+             "语义不变：读数/自查/写口入口、同组一主入口、落点/拒因见行内）；tool golden 随 p388 的 "
+             "conductor.closing.returns / lit.admit_all.example 说明重冻；D13 义务锚点随 D policy 新句更新；"
              "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 

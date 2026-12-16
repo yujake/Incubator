@@ -38,7 +38,7 @@ SECTION_NAME = "READ_USAGE"
 #: 段首：三段的框架一次说清（读侧共用的「落到哪 / 被什么拒」就在这里）。
 #: 「越界回 param_error」不在这里重复：带路径的那两件（`verify.code_hash` /
 #: `review.scan_text_integrity`）在各自行里已有路径口径，其余读件收的是号 / 表名。
-HEAD = "读数/自查/写口入口（何时用；同组一主入口；每件落到哪、被什么拒看该行）："
+HEAD = "读数/自查/写口入口（同组一主入口；落点/拒因见行内）："
 
 #: 每件「什么时候用」（A/B/C/E/L/M/V 用；预算宽松）。
 WHEN: dict[str, str] = {

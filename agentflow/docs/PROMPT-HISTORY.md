@@ -5356,3 +5356,19 @@ script_path 原地覆写」压成「改版用 script_path 覆写」（96 字）�
 未变（15 格）。
 
 本笔 = p388
+
+#: p388 → p389（2026-12-16，p388 连带红收口：READ_USAGE 段头压回 400 字预算）
+
+p388 把 READ_USAGE 段头改成「读数/自查/写口入口（何时用；同组一主入口；每件落到哪、被什么拒看该行）：」
+⇒ D 角色的用法段 407 字超出 400 字预算（业主预算）；p389 压回「读数/自查/写口入口（同组一主入口；落点/拒因见行内）：」，
+语义不变。同一批收口：tool golden 随 conductor.closing.returns 与 lit.admit_all.example 两处说明重冻；
+tests/test_wcdebt_word_caps_and_obligations.py 的 D13 义务锚点随 D policy 新句更新（F 可能直接派 A**）。
+
+- read_usage.py：段头收字；
+- PROMPT_VERSION p388 → p389；摘要重算；frozen literals / agent golden / tool golden 重冻；
+  warm 两档按 p389 重落；ROLE-GUIDE 重生成；FROZEN_PINS / _VERSION_ARTIFACTS 重钉；VOLATILE_FACT_SETS 追加 p389。
+
+## 键集
+未变（15 格）。
+
+本笔 = p389
