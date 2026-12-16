@@ -507,6 +507,28 @@ def _warm_refusal(path: Path, land: Landing) -> str:
     )
 
 
+def _project_name_problem(name: Any) -> str:
+    """项目名必须是单段路径名（空串 = 合格）。"""
+    text = str(name or "")
+    if not text.strip():
+        return "项目名不能为空"
+    if text != text.strip():
+        return "项目名不能以空白开头或结尾"
+    if "/" in text or "\\" in text:
+        return "项目名里不能有路径分隔符 / 或 \\"
+    if text in (".", ".."):
+        return "项目名不能是 . 或 .."
+    if ":" in text:
+        return "项目名不能含冒号（Windows 盘符 / 数据流）"
+    try:
+        path = Path(text)
+    except (OSError, ValueError) as exc:
+        return f"项目名读不出来（{type(exc).__name__}: {exc}）"
+    if path.is_absolute() or path.name != text:
+        return "项目名必须是单段路径名"
+    return ""
+
+
 def resolve(root: Path | str, name: str | None = None, *,
             start: str = "auto") -> ProjectRef:
     """解析这次要跑的项目名与落点。`start` 取 `auto` / `cold` / `warm`。
@@ -524,6 +546,12 @@ def resolve(root: Path | str, name: str | None = None, *,
     chosen = name or next_name(base)
     if start not in ("auto", "cold", "warm"):
         raise ValueError(f"--start 只能是 auto/cold/warm，收到 {start!r}")
+    name_problem = _project_name_problem(chosen)
+    if name_problem:
+        raise ProjectNotAWorkspace(
+            f"项目名 {chosen!r} 不能作为落点：{name_problem}。"
+            "项目名必须是单段名称（不带 / 或 \\、不是 . 或 ..、不是绝对路径）；"
+            "换一个名字，或把 --projects-dir 指到别的目录。")
     path = base / chosen
 
     if start == "cold":

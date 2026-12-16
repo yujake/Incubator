@@ -32,6 +32,8 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -40,7 +42,10 @@ from . import programpaths as _PP
 from . import schema as _S
 from .inherit_closure import INHERIT_TABLES
 from .inherit_renumber import rewrite_obj
-from .store import Store
+from .store import Store, replace_file_with_retry
+
+
+_UNSET = object()
 
 
 def _rel(value: Any) -> str:
@@ -192,6 +197,34 @@ def _same_bytes(a: Path, b: Path) -> bool:
         return False
 
 
+def _read_snapshot(path: Path) -> bytes | None:
+    """迁移前读一份文件的原始字节；不在盘上 ⇒ None（回滚时按"删掉新造的"处理）。"""
+    if not path.is_file():
+        return None
+    return path.read_bytes()
+
+
+def _restore_snapshot(path: Path, snapshot: bytes | None) -> None:
+    """把一份文件恢复到迁移前的字节（None ⇒ 迁移前不存在，删掉新造的）。"""
+    if snapshot is None:
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.rollback-{os.getpid()}-{threading.get_ident()}.tmp")
+    try:
+        tmp.write_bytes(snapshot)
+        replace_file_with_retry(tmp, path, where="programmigrate.rollback")
+    finally:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+
+
 def _rewrite_artifact_paths(root: Path, rel_map: Mapping[str, str]) -> dict[str, Any]:
     """产物台账里那些指旧名的行，改成指新名（sha / bytes / 其余格一个都不动）。
 
@@ -250,8 +283,12 @@ def _jsonl_rows(lines: list[str]) -> list[dict[str, Any]]:
 def migrate(root: str | Path, *, apply: bool = False) -> dict[str, Any]:
     """按 :func:`plan` 的读数搬名字（`apply=False` ⇒ 一个字节都不写）。
 
-    两个阶段，各自可回退：① 搬文件（`os.replace`，同盘原子）；② 一笔事务改七张表。
-    第二阶段抛错时按 `undo` 把文件搬回去 —— "表格改了而文件没改"是最坏的一半状态。
+    落盘顺序把可回退的副作用放前面、七张表事务放最后：① 搬文件（`os.replace`，
+    同盘原子；同字节的旧副本只登记、全部成功后才删除）→ ② `formal` 号源（先快照
+    `counters.json`）→ ③ 产物台账（先快照 `ARTIFACTS.jsonl`）→ ④ 七张表事务。
+    任何一步异常都恢复到迁移前：搬过的文件搬回、号源与产物台账回到快照字节；
+    表事务是最后一步，所以它失败时不会留下"表指新名、盘上只有旧名"的半状态。
+    文件落点已存在且内容不同 ⇒ 拒绝整笔迁移并回滚（不再带着冲突继续改写表行）。
     """
     root_p = Path(str(root))
     got = plan(root_p)
@@ -265,6 +302,10 @@ def migrate(root: str | Path, *, apply: bool = False) -> dict[str, Any]:
 
     undo: list[dict[str, str]] = []
     problems: list[str] = []
+    counters_path = root_p / "data" / "counters.json"
+    artifacts_path = root_p / _ART.LEDGER_NAME
+    counters_snapshot: bytes | None | object = _UNSET
+    artifacts_snapshot: bytes | None | object = _UNSET
     try:
         # ---- ① 搬文件
         for old, new in sorted(rel_map.items()):
@@ -273,30 +314,26 @@ def migrate(root: str | Path, *, apply: bool = False) -> dict[str, Any]:
                 continue
             if dst.exists():
                 if _same_bytes(src, dst):
-                    src.unlink()            # 同一份字节已经在规范名上 ⇒ 删掉旧名
+                    # 同一份字节已经在规范名上 ⇒ 旧名先留着，等整笔迁移成功再删；
+                    # 中途失败时旧名还在，回滚不需要"从新名恢复旧副本"。
                     undo.append({"from": new, "to": old, "action": "deleted_dup"})
                     continue
                 problems.append(f"{new} 已存在且内容不同 ⇒ 不覆盖（{old} 留在原处）")
-                continue
+                raise RuntimeError(f"文件落点冲突：{new} 已存在且与 {old} 内容不同")
             dst.parent.mkdir(parents=True, exist_ok=True)
             src.replace(dst)
             undo.append({"from": new, "to": old, "action": "moved"})
-        # ---- ② 七张表（一笔事务；只写真的变了的行）
-        store = Store(root_p)
-        tables = [t for t, rows in (got.get("rows") or {}).items() if rows]
-        with store.tx(*tables, actor="repair", note="fix-program-names") as tx:
-            for table in tables:
-                for row in got["rows"][table]:
-                    tx.upsert(table, row, note="fix-program-names")
-        # ---- ③ `formal` 号源：抬到"搬进来的最大号 + 1"
+        # ---- ② `formal` 号源：抬到"搬进来的最大号 + 1"（改动前先快照）
+        counters_snapshot = _read_snapshot(counters_path)
         _PP.raise_formal_counter(root_p, [one["new"] for one in got.get("programs") or []])
-        # ---- ④ 产物台账：改路径，不是"再补一笔"
+        # ---- ③ 产物台账：改路径，不是"再补一笔"（改动前先快照）
         #
         # 这里踩过一次（真机 ode-cdc-p346）：只 append 新路径会让旧行 `out/exp-logs/000000.log`
         # 留在台账上，而盘上那份已经改名 ⇒ `closing` 的 `artifact_ledger` 当场多一条
         # blocker（"3 条登记过的产物盘上没了"）。产物台账是"路径 × sha"的登记面，改名
         # 之后同一条登记必须指新路径（sha 不变 —— 改的是名字，不是字节）。
         # 台账里没有这一条时才补一笔（旧工作区没登记过日志）。
+        artifacts_snapshot = _read_snapshot(artifacts_path)
         rewritten = _rewrite_artifact_paths(root_p, rel_map)
         for one in got.get("logs") or []:
             old_rel, new_rel = str(one["old"]), str(one["new"])
@@ -313,8 +350,26 @@ def migrate(root: str | Path, *, apply: bool = False) -> dict[str, Any]:
                     problems.append(f"{new_rel} 的产物归属没补成（{problem}）")
             except Exception as exc:  # noqa: BLE001 —— 归属补不成不影响改名成立
                 problems.append(f"{new_rel} 的产物归属没补成（{type(exc).__name__}）")
+        # ---- ④ 七张表（最后一步；一笔事务，只写真的变了的行）
+        store = Store(root_p)
+        tables = [t for t, rows in (got.get("rows") or {}).items() if rows]
+        with store.tx(*tables, actor="repair", note="fix-program-names") as tx:
+            for table in tables:
+                for row in got["rows"][table]:
+                    tx.upsert(table, row, note="fix-program-names")
+        # ---- ⑤ 全部成功后才删除与规范名同字节的旧副本
+        for one in undo:
+            if one["action"] != "deleted_dup":
+                continue
+            old = root_p / one["to"]
+            try:
+                if old.is_file():
+                    old.unlink()
+            except OSError as exc:
+                problems.append(f"旧副本删不掉：{one['to']}（{type(exc).__name__}: {exc}）")
         got["artifact_rows_rewritten"] = rewritten["count"]
-    except Exception as exc:  # noqa: BLE001 —— 半个状态比不改更坏：按 undo 搬回去
+    except Exception as exc:  # noqa: BLE001 —— 半个状态比不改更坏：恢复到迁移前
+        rollback_problems: list[str] = []
         for one in reversed(undo):
             if one["action"] != "moved":
                 continue
@@ -323,11 +378,22 @@ def migrate(root: str | Path, *, apply: bool = False) -> dict[str, Any]:
                 if src.is_file() and not dst.exists():
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     src.replace(dst)
-            except OSError:
+            except OSError as rollback_exc:
+                rollback_problems.append(
+                    f"文件 {one['to']} 没搬回：{type(rollback_exc).__name__}: {rollback_exc}")
+        for path, snapshot in ((artifacts_path, artifacts_snapshot), (counters_path, counters_snapshot)):
+            if snapshot is _UNSET:
                 continue
+            try:
+                _restore_snapshot(path, snapshot)  # type: ignore[arg-type]
+            except OSError as rollback_exc:
+                rollback_problems.append(
+                    f"{path.name} 没恢复：{type(rollback_exc).__name__}: {rollback_exc}")
         got["checked"] = False
         got["problems"] = list(got.get("problems") or []) + [
-            f"迁移中途失败（{type(exc).__name__}: {exc}）⇒ 已按 undo 把文件搬回原处"]
+            f"迁移中途失败（{type(exc).__name__}: {exc}）⇒ "
+            + ("已恢复到迁移前" if not rollback_problems else
+               "回滚有残留：" + "；".join(rollback_problems))]
         return got
     got["problems"] = list(got.get("problems") or []) + problems
     got["undo"] = undo
