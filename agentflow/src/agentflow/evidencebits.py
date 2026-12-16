@@ -2597,6 +2597,22 @@ def bit_evidence_gaps(row: Mapping[str, Any], *,
                 continue
             got = str(hit.get("method") or "")
             if got and got != method:
+                # 2026-12-16（真机 projects/my-research-6 的 stmt:000166，verify 只报 1 条
+                # `bits_evidence_method_mismatch`）：穷举通道是这一位的规定凭据 ——
+                # 业主 2026-11-05「穷举证书相当于 Lean 形式化」；`v_sign_flip` 在 V 签下
+                # 穷举证明时把第 1 位落 verified，并把它指到那条 `method="exhaustive_search"`
+                # 的实验（`_grade_recomputed.channel="exhaustion"`）。按 `method=="numeric"`
+                # 一刀切会把这唯一合法的穷举定理报成"拿另一类证据冒充" ⇒ 照旧报假 warning。
+                # 豁免只认判据本体 `numericproof.proof_channel`（证明栏与台账逐字对得上才算
+                # 穷举通道）；判不了就照旧报，不折成"没问题"。
+                if bit == "numeric" and got == "exhaustive_search":
+                    try:
+                        from . import numericproof as _NPc
+
+                        if _NPc.proof_channel(row, list(by_exp.values())) == _NPc.PROOF_CHANNEL_NUMERIC:
+                            continue
+                    except Exception:  # noqa: BLE001 —— 判不了就照旧报
+                        pass
                 gaps.append({
                     "bit": bit, "level": "warning", "code": "bits_evidence_method_mismatch",
                     "reason": (f"第 {'1' if bit == 'numeric' else '4'} 位为 verified，凭据指的实验 "

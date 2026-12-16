@@ -2618,9 +2618,19 @@ def audit_task_ledger(
                                          f"artifacts 指向不存在的行：{a!r}"))
                 continue
             rel = ref if kind == "file" else str(a)
+            if kind == "mss":
+                # 2026-12-16：手稿描述符也认 —— 两种写法都是产品自己往 `tasks.artifacts` 里
+                # 落的文本：F 的提交（`mss:<稿号>#path=…`，见 manuscriptsubmission）与 B 的
+                # 优化副本（`mss:<号>#kind=polish#source=…#path=…#at=…`，见
+                # agent_b/open_polish_copy，closing 的 open_polish_read 也按这个形状读）。
+                # 它们带 `#path=<工作区相对路径>` 那一格 ⇒ 按那一格核文件在不在。真机
+                # my-research-6（2026-12-16）28 条 `unknown_artifact_kind` 全是
+                # "文件真在、只是既不是表名也不是裸路径"⇒ 原来是假 warning。
+                frag = next((c for c in str(ref).split("#") if c.startswith("path=")), "")
+                rel = frag[len("path="):].strip().replace("\\", "/") if frag else ""
             candidate = root / rel
             try:
-                inside = candidate.resolve().is_relative_to(root.resolve())
+                inside = bool(rel) and candidate.resolve().is_relative_to(root.resolve())
             except (OSError, ValueError):
                 inside = False
             if inside and candidate.is_file():
