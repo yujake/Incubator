@@ -304,6 +304,13 @@ def conductor_summon(_conductor, target_role: str, task: str, params: dict | Non
     # （`Conductor.summon(role, action, params)` 是 `pipeline`/`scheduler`/`deliver`
     # 也在用的内部接口，它保留动作那一格），「不是留给模型填的位置」。
     params = {**dict(params or {}), "task": str(task)}
+    # 不给 `input_key` 时派生一个确定性键（与形状路径 `agent_loop._summon_key` 同一口径）。
+    # 改前留空 ⇒ 这条"成功的召唤"在收工门的内容级验收里被点名
+    # （`hops_have_readable_prompts`：这些成功的召唤没有 input_key ⇒ 说不清派下去的是什么），
+    # 整趟 final_refused。真机 2026-12-16 projects/my-research-6 的 t-000199：M 调
+    # conductor.summon 只给了 target_role + task。
+    if not str(input_key or "").strip():
+        input_key = _derived_input_key(str(task), params)
     res = _conductor().summon(target_role, "", params or {}, by=S.CONDUCTOR_ROLE,
                               input_key=input_key,
                               # 父必须是"发起这一趟的绝对编号"（与 `conductor.summon_many`
@@ -383,12 +390,25 @@ def summon_many_payload(targets: list, why: str = "") -> dict[str, Any]:
             "role": target_role, "task": work,
             "params": dict(item.get("params") or {}),
             "instance": instance,
-            "input_key": str(item.get("input_key") or ""),
+            "input_key": (str(item.get("input_key") or "")
+                          or _derived_input_key(work, item.get("params"))),
             # 名册登记要用的那一格（2026-10-21）：工具的 schema 里没有 `brief` ——
             # 那是形状面 `summon_many` 的；这里容忍它存在，给了就用，没给由秘书代写。
             "brief": str(item.get("brief") or ""),
         })
     return {"targets": out, "why": str(why or "")}
+
+
+def _derived_input_key(task: str, params: Mapping[str, Any] | None = None) -> str:
+    """`input_key` 留空时的确定性派生（与形状路径 `agent_loop._summon_key` 同一口径）。
+
+    `action` 是空串（模型面 `conductor.summon` 没有 action 位置）；`params` 带上
+    `task`，与工具传给 `Conductor.summon` 的那一份同形 —— 同一件活再派一次得到
+    同一个键，正是循环检测要抓的形状。
+    """
+    from ..agent_loop import _summon_key
+
+    return _summon_key("", {**dict(params or {}), "task": str(task)})
 
 
 # TOOLFACE-CLEAN（业主 2026-11-22：实现只留在代码注释里）
