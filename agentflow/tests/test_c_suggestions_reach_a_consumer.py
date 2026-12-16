@@ -169,14 +169,14 @@ def test_ingest_does_not_create_questions_from_suggestions_but_reads_them(
 
 _C_REQUIRED = (
     "D 读报告 payload",
-    "M 的 `conductor.state`",
+    "主控读数",
     "submit_requests=true",
     "你被自由派活时工具面上没有 `gaps`",
 )
 _C_BANNED = ("让这次派你的人开", "G / D 能直接拿去立项")
 _D_REQUIRED = ("payload 里的 `suggestions`", "D.propose_question", "submit_gaps",
                "gaps(submit_requests)")
-_G_REQUIRED = ("未登记提议", "不许", "写进正文")
+_G_REQUIRED = ("未登记", "不进正文")
 _M_REQUIRED = ("`suggestions` 非空", "报告号交 D", "suggestions_checked=false",
                "gaps(submit_requests=true)", "模型派活开不了")
 
@@ -216,7 +216,7 @@ def test_prompts_say_the_truth_about_suggestions_and_turn_red_when_old_claims_re
     assert _c_problems(text["C"].replace("D 读报告 payload", "D 看着办")), "删 C 新句仍绿"
     assert _c_problems(text["C"] + " G / D 能直接拿去立项。"), "回灌 G/D 承诺仍绿"
     assert _d_problems(text["D"].replace("payload 里的 `suggestions`", "另说")), "删 D 读法仍绿"
-    assert _g_problems(text["G"].replace("未登记提议", "建议")), "删 G 守卫仍绿"
+    assert _g_problems(text["G"].replace("未登记", "建议")), "删 G 守卫仍绿"
     assert _m_problems(text["M"].replace("报告号交 D", "放着")), "删 M 交 D 仍绿"
     assert _m_problems(text["M"] + " C 的缺口、D 的关系缺口都会用 submit_search_request。"), \
         "回灌 M 的 C.gaps 自动生产者仍绿"

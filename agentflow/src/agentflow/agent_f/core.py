@@ -3663,31 +3663,6 @@ class _Core:
                 "statement": row,
                 "why": str(got.get("why") or "")}
 
-    def _manuscript_outputs(self, plan: Mapping[str, Any], *,
-                            current: Mapping[str, Any] | None = None) -> list[dict]:
-        """计划里「已登记、还没有 statements 行」的 F 稿 ⇒ 一份份成果（INV7）。
-
-        ## 为什么必须在这里补这一刀
-
-        `delivery.outputs_of` 只认 history 行的 `statement_id`；而 B 的收录在 V 签
-        之后（真机 10:02:18 的稿到 10:13 仍没有 statements 行）⇒ 一份「已登记、
-        等签」的稿在交差读数里根本不存在，于是 `total=0` / `still_unsubmitted=[]`
-        / `state=researched_no_output`，挂机判据读到"无事可做"。
-
-        口径：「已登记稿本身就是一份成果」（它是稿号 + 正文 sha 的落点，不是
-        没做成的草稿）。它有没有签只决定 `claim`（`proof` / `proof_unsigned` /
-        `draft`），不决定"有没有产出"。
-
-        ## 只认计划自己的稿
-
-        来源是本计划 history 里那些「没有 statement_id」、但带 `manuscript_path` /
-        `manuscript_id` 的行，外加这一轮 `current` 里刚登记的那一份。盘上别处的稿
-        不混进这个计划的读数；扫盘那一步（`pending.scan_registered`）只用来确认
-        "这一份是登记条目"（草稿没有登记元信息 ⇒ 不在这里冒充成果），不是拿它去
-        发现新稿。
-        """
-        return list(self._manuscript_outputs_reading(plan, current=current).get("outputs") or [])
-
     def _manuscript_outputs_reading(self, plan: Mapping[str, Any], *,
                                     current: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """稿产出读数的三态版：`{checked, outputs, why}`。
