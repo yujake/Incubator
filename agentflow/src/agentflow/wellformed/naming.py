@@ -567,8 +567,18 @@ def _judge_data(rest: list[str], is_dir: bool = False) -> Verdict:
         if len(rest) == 3 and rest[1] == "lit_candidates" \
                 and re.fullmatch(r"archive-r-\d{4,6}\.jsonl", rest[2]):
             return Verdict()
+        if rest[1] == "reset":
+            tail = "/".join(rest[2:])
+            stamp = r"\d{8}-\d{6}-\d+(?:-\d+)?"
+            if (is_dir and re.fullmatch(rf"(?:{stamp}(?:/tables)?)?", tail)) or (
+                    not is_dir and re.fullmatch(
+                        rf"{stamp}/(?:events\.jsonl|counters\.json|inherit-ledger\.json"
+                        rf"|rotation\.json|tables/(?:{'|'.join(sorted(S.TABLES))})\.json)", tail)):
+                return Verdict()
+            return _unknown_in("data/archive/reset", tail or "reset",
+                               "`<时间戳>-<pid>/{events,counters,inherit-ledger,rotation}` 或 `tables/<表名>.json`")
         return _unknown_in("data/archive", "/".join(rest[1:]) or first,
-                           "`lit_candidates/archive-<请求号>.jsonl`")
+                           "`lit_candidates/archive-<请求号>.jsonl` 或 `reset/<时间戳>-<pid>/...`")
     if len(rest) != 1:
         return _too_deep("data", f"data/{'/'.join(rest)}", 1)
     if first in DATA_LEDGERS:

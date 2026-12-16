@@ -4440,6 +4440,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                            "重编号链被连改两次）—— 被 V 签绑定的正文保持原字节并留读数",
     "inherit_land.py": "经验继承（落盘半）：一笔事务写七张表 + 两阶段搬文件 + "
                        "签凭据与签索引路径同步 —— 不猜名字、不产生编号，只按算好的映射写",
+    # 2026-12-16（决策 11/12）：继承基线锚点落盘辅助 + 失败回滚 + 旧工作区一次性补录。
+    # 为什么必须是顶层模块而不是塞进 `inherit_land.py`：那一份已贴 800 行软基线；这里既被
+    # `inherit_land.write_plan`（提交前辅助 / 回滚 / 锚点主键集）调用，也被 `cli repair`
+    # （旧工作区补录）直接调用 —— 放进落盘半会让 repair 反向 import 落盘实现。判据
+    # `test_inherit_baseline_replays` / `test_inherit_landing_is_atomic`。
+    "inheritbaseline.py": ("继承基线（决策 11）：`inherit_baseline` 锚点落盘辅助（主键集 / 提交前"
+                           "旁支 / 失败回滚 / 已提交判定）+ 旧继承工作区的一次性基线补录"
+                           "（`repair --backfill-inherit-baseline`，与重放共用预演）"),
     # 2026-12-02（多源追加 + 只继承有真 V 签的）：筛选口径的唯一实现。为什么必须是
     # 顶层模块：它要能在"读完源表、算文件闭包之前"插一刀（同一段 `_build_closure`
     # 两个起点），并且 `inherit` 入口与被判据直接调的 `statement_triage` 共用这一份；
@@ -4919,4 +4927,3 @@ def test_the_packaging_action_count_criterion_is_not_vacuous():
 
     nothing = packaging_action_count_problems({}, "")
     assert len([p for p in nothing if "失去对象" in p]) == 2, nothing
-

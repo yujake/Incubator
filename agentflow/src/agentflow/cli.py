@@ -621,6 +621,10 @@ def cmd_init(args) -> int:
         if code != 0:
             return code
         print(f"[init] 已初始化（--force 覆盖已有表）：{st.data}")
+        archive = str(getattr(st, "last_reset_archive", "") or "")
+        if archive:
+            print(f"[init] 旧纪元已封存（旧事件 / 旧继承台账 / 旧 counters / 旧表快照）："
+                  f"{st.root / archive}")
         return 0
     confirm, problem = _collision_confirmer(args)
     if problem:
@@ -1219,6 +1223,7 @@ def _repair_dispatch(args) -> int:
         "claimed": bool(getattr(args, "fix_claimed_ledger", False)),
         "tierna": bool(getattr(args, "fix_tier_not_applicable", False)),
         "signers": bool(getattr(args, "fix_inherited_signers", False)),
+        "baseline": bool(getattr(args, "backfill_inherit_baseline", False)),
         "grades": bool(getattr(args, "backfill_grades", False)),
         "owners": bool(getattr(args, "fix_experiment_owner_codes", False)),
         "downgrade": bool(getattr(args, "downgrade_defective_exhaustion", False)),
@@ -1237,6 +1242,7 @@ def _repair_dispatch(args) -> int:
         "hist": "`--fix-proof-history`", "claimed": "`--fix-claimed-ledger`",
         "tierna": "`--fix-tier-not-applicable`",
         "signers": "`--fix-inherited-signers`",
+        "baseline": "`--backfill-inherit-baseline`",
         "grades": "`--backfill-grades`",
         "owners": "`--fix-experiment-owner-codes`",
         "downgrade": "`--downgrade-defective-exhaustion`",
@@ -1291,6 +1297,8 @@ def _repair_dispatch(args) -> int:
         return cmd_repair_tier_not_applicable(args)
     if families["signers"]:
         return cmd_repair_inherited_signers(args)
+    if families["baseline"]:
+        return cmd_repair_inherit_baseline(args)
     if families["owners"]:
         return cmd_repair_experiment_owner_codes(args)
     if families["downgrade"]:
@@ -1323,6 +1331,7 @@ def _repair_dispatch(args) -> int:
               "`--fix-program-names` / `--fix-void-sha` / `--fix-proof-history` / "
               "`--fix-claimed-ledger` / `--fix-tier-not-applicable` / "
               "`--fix-inherited-signers` / `--fix-experiment-owner-codes` / "
+              "`--backfill-inherit-baseline` / "
               "`--downgrade-defective-exhaustion` / "
               "`--restore-defective-exhaustion` / "
               "`--void-experiments` / `--backfill-voided-by-task` / "
@@ -1867,6 +1876,32 @@ def cmd_repair_inherited_signers(args) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         return code
     for line in IS.repair_lines(out):
+        print(line)
+    return code
+
+
+def cmd_repair_inherit_baseline(args) -> int:
+    """`repair --backfill-inherit-baseline [--apply] [--json]`：给旧继承工作区补基线锚点。
+
+    2026-12-16（决策 11）：旧版继承在落盘后把 `events.jsonl` 截空 ⇒ 继承行只活在快照里；
+    `rebuild` 现在对"有 inherit-ledger、无锚点、快照不能由日志复现"的工作区受控拒（快照不动）。
+    这一族是那条修复正路：把当前快照的 5 张继承表行、重放里多出来的键的删除事件、以及一条
+    `inherit_baseline` 锚点组成一个提交批次追加进日志（不改表 / counters / 台账）。
+    判定、预演、追写都在 :func:`inheritbaseline.backfill_inherit_baseline`：缺省干跑；
+    `--apply` 前先在临时副本上把"旧日志 + 这批事件"完整重放一遍，预演不过就不写。
+
+    读写：干跑只读 `data/` 与临时副本；`--apply` 只向 `data/events.jsonl` 追加一个完整批次。
+    退出码：0 = 查成了（dry_run / applied / not_needed）；2 = 没查成 / 预演未通过 / 用法错。
+    """
+    from . import inheritbaseline as IB
+
+    root = _root_of(args)
+    out = IB.backfill_inherit_baseline(root, apply=bool(getattr(args, "apply", False)))
+    code = 0 if out.get("checked") else 2
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return code
+    for line in IB.backfill_lines(out):
         print(line)
     return code
 
@@ -7163,6 +7198,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="把已继承的签者格（verifier / reviewer_instance_code / "
                          "envelope.issued_by）改写成 `source-workspace:<源名>`，"
                          "原签者与源路径进 inherit_origin（写入前快照；缺省 dry-run）")
+    # 2026-12-16（决策 11）：旧继承落盘后把 events 截空 ⇒ 继承行只在快照里，rebuild 会
+    # 受控拒。这一族把当前快照 + 重放差 + 锚点作为一个完整批次补进日志（不改表）。
+    sp.add_argument("--backfill-inherit-baseline", action="store_true",
+                    help="给旧继承工作区补 `inherit_baseline` 锚点：把当前快照的 5 张继承表行、"
+                         "重放多余的删除事件与锚点作为一批追进 events.jsonl（不改表/counters；"
+                         "先预演、缺省 dry-run、--apply 才写）")
     # 2026-12-12（`temp/void-ownership/REPORT.md`）：行级归属的判据键是
     # `owner_instance_code`（名册项出生号），而盘上有行把它写成了台账号
     # （首趟行上两值同形；继承行带的是源工作区的任务号）。只修台账推得出出生号的行。
@@ -7236,6 +7277,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "--fix-program-names / --fix-void-sha / --fix-proof-history / "
                          "--fix-claimed-ledger / --fix-tier-not-applicable / "
                          "--fix-inherited-signers / --fix-experiment-owner-codes / "
+                         "--backfill-inherit-baseline / "
                          "--downgrade-defective-exhaustion / "
                          "--restore-defective-exhaustion / "
                          "--relink-exhaustion-report / "

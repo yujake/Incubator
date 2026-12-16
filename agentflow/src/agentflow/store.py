@@ -29,6 +29,7 @@
 from __future__ import annotations
 
 import itertools
+import hashlib
 import json
 import os
 import shutil
@@ -308,7 +309,149 @@ def make_lease(seconds: int) -> str:
 #:   - `corrupt`：`read_events` 给坏行放的占位（半行 JSON 等）。
 #: 不在这个集合里、又不是 `upsert`/`delete` 的 `op` ⇒ 进 `rebuild()` 的 `unknown_ops`
 #: （必须被看见：静默忽略一个不认识的 op，等于"日志里有读不懂的东西"没有任何读数）。
-_KNOWN_NON_REPLAY_OPS: frozenset[str] = frozenset({"commit", "info", "corrupt"})
+#:
+#: `inherit_baseline`（决策 11）不是"只记日志"：`rebuild` 重放到它时要校验 5 张继承表的
+#: 主键集与 counters、并把 counters 以它为准（手稿族 / `formal` 号段不在事件里）。
+#: 它单独成一个 `op` 而不是借用 `info` —— `info` 的语义是"不改状态"，锚点会改重放结果，
+#: 借用它等于把"只记日志"与"参与校验"折成同一个词。
+INHERIT_BASELINE_OP = "inherit_baseline"
+_KNOWN_NON_REPLAY_OPS: frozenset[str] = frozenset(
+    {"commit", "info", "corrupt", INHERIT_BASELINE_OP})
+
+#: 继承台账的文件名（相对 `data/`；真身是 `inherit.LEDGER_REL`）。
+#: 重置日志时一并封存并删除它 —— 旧台账留着会让同源再继承被当成"已经继承过"。
+INHERIT_LEDGER_NAME = "inherit-ledger.json"
+
+#: `init(force=True)` 的旧纪元归档落点（相对工作区根；决策 12）。
+#: 一次清空 = 一个 `<时间戳>-<pid>` 子目录：旧事件、旧继承台账、旧 counters、
+#: 旧表快照与 `rotation.json` 全在里面，所以"清空"可复算、可回滚，不是无声销毁。
+RESET_ARCHIVE_REL = "data/archive/reset"
+
+
+def _clean_counters(raw: Any) -> dict[str, int]:
+    """把一份 counters 字典收成 `{键: 非负整数}`（坏值按 0，与 `_counter_int` 同口径）。"""
+    out: dict[str, int] = {}
+    if isinstance(raw, Mapping):
+        for k, v in raw.items():
+            out[str(k)] = max(0, _counter_int(v, 0))
+    return out
+
+
+def _verify_inherit_baseline(event: Mapping[str, Any], *, state: Mapping[str, Mapping[str, Any]],
+                              counters: Mapping[str, int]) -> tuple[dict[str, int], dict[str, Any]]:
+    """把一条 `inherit_baseline` 锚点验到重放状态上；返回 `(锚点 counters, 读数)`。
+
+    校验三件事（决策 11 的不变量）：
+    1. `schema_version` 必须是当前版 —— 锚点的键集是按当时的表结构记的，拿新结构去比
+       会静默错配；旧锚点必须显式迁移（`F-7` 同一条 fail-closed 方向）。
+    2. 锚点声明的每张表，**此刻重放出的主键集必须与声明逐键相等**（缺/多都要点名）。
+       继承行若在日志里丢了一条、或日志被截断，这里就会拒 —— 而不是拿残缺结果覆盖快照。
+    3. 此刻从事件折叠出的 counters 不得大于锚点声明、锚点也不得漏掉折叠出的键；
+       一致之后 counters **以锚点为准**（手稿族 / `formal` 等号段只存在于锚点里）。
+
+    抛 `StoreError` 时本函数不写任何东西；调用点（`_rebuild_locked`）的写盘循环在重放之后。
+    """
+    seq = event.get("seq")
+    version = event.get("schema_version")
+    if version != S.SCHEMA_VERSION:
+        raise StoreError(
+            f"events.jsonl 的 inherit_baseline 锚点（seq={seq}）schema_version={version!r} "
+            f"与当前 {S.SCHEMA_VERSION!r} 不符 ⇒ **拒绝重建**：锚点的主键集是按当时的表结构"
+            "记的，拿新结构校验会静默错配。处置：先做显式迁移（把旧锚点折/重算成当前版）"
+            "再 rebuild；不许把这一条读成'没有版本问题'。"
+        )
+    declared_raw = event.get("tables")
+    if not isinstance(declared_raw, Mapping) or not declared_raw:
+        raise StoreError(
+            f"events.jsonl 的 inherit_baseline 锚点（seq={seq}）没有可用的 tables 声明 ⇒ "
+            "**拒绝重建**：锚点必须声明它校验的是哪几张表的哪些主键；"
+            "缺声明却放行等于让一条「看起来像锚点」的日志绕过校验。"
+        )
+    declared: dict[str, set[str]] = {}
+    for table, ids in declared_raw.items():
+        name = str(table)
+        if name not in S.TABLES:
+            raise StoreError(
+                f"inherit_baseline 锚点（seq={seq}）声明了不认识的表 {name!r} ⇒ **拒绝重建**："
+                "锚点的表名只许来自当前 `schema.TABLES`（按旧版表名写的锚点要先迁移）。"
+            )
+        if not isinstance(ids, (list, tuple)) or any(not isinstance(x, str) for x in ids):
+            raise StoreError(
+                f"inherit_baseline 锚点（seq={seq}）的 `tables[{name}]` 不是字符串主键列表 ⇒ "
+                "**拒绝重建**（形状坏了不猜它想声明什么）。"
+            )
+        if len(set(ids)) != len(ids):
+            raise StoreError(
+                f"inherit_baseline 锚点（seq={seq}）的 `tables[{name}]` 有重复主键 ⇒ "
+                "**拒绝重建**（重复的声明让「集合相等」失去分辨力）。"
+            )
+        declared[name] = set(ids)
+    rows_raw = event.get("rows")
+    if rows_raw is not None:
+        if not isinstance(rows_raw, Mapping):
+            raise StoreError(f"inherit_baseline 锚点（seq={seq}）的 `rows` 不是对象 ⇒ 拒绝重建")
+        for table, count in rows_raw.items():
+            want = declared.get(str(table))
+            if want is None or not isinstance(count, int) or isinstance(count, bool) \
+                    or count != len(want):
+                raise StoreError(
+                    f"inherit_baseline 锚点（seq={seq}）的 `rows[{table}]={count!r}` 与 "
+                    f"`tables` 声明不符 ⇒ 拒绝重建（锚点自己前后矛盾，不猜哪一半是真的）。"
+                )
+    problems: list[str] = []
+    for table, want in sorted(declared.items()):
+        have = set(state.get(table) or ())
+        missing = sorted(want - have)
+        extra = sorted(have - want)
+        if missing or extra:
+            parts = []
+            if missing:
+                parts.append(f"缺 {len(missing)} 个（例如 {missing[:8]}）")
+            if extra:
+                parts.append(f"多 {len(extra)} 个（例如 {extra[:8]}）")
+            problems.append(f"`{table}`：" + "；".join(parts))
+    if problems:
+        raise StoreError(
+            f"inherit_baseline 锚点校验失败（seq={seq}，source={event.get('source')!r}）："
+            f"重放到锚点处，{'；'.join(problems[:5])}"
+            f"{' …' if len(problems) > 5 else ''}。⇒ **拒绝重建**：快照一个字节都没动"
+            "（`backup=True` 的旧快照在 `data/.backup-*`）。"
+            "这通常意味着继承那一批事件缺了/被改了、或日志被截断 —— 处置："
+            "① 从 `data/.backup-*` 或来源工作区重新继承到新工作区；"
+            "② 先核对 `events.jsonl` 的缺行/坏行（`corrupt_events` / `batches_incomplete`）再试。"
+        )
+    anchor_raw = event.get("counters")
+    if not isinstance(anchor_raw, Mapping):
+        raise StoreError(
+            f"events.jsonl 的 inherit_baseline 锚点（seq={seq}）缺 `counters` 字典 ⇒ **拒绝重建**："
+            "手稿族 / `formal` 等号段只能从锚点恢复，缺了它重建会把号段归零。"
+        )
+    anchor_counters: dict[str, int] = {}
+    for key, value in anchor_raw.items():
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise StoreError(
+                f"inherit_baseline 锚点（seq={seq}）的 `counters[{key}]={value!r}` 不是非负整数 ⇒ "
+                "**拒绝重建**（坏形状不折成 0：折平会把'锚点坏了'读成'号段是 0'）。"
+            )
+        anchor_counters[str(key)] = value
+    conflicts: list[str] = []
+    for key, value in sorted(counters.items()):
+        declared_value = anchor_counters.get(str(key))
+        if declared_value is None or declared_value < int(value):
+            conflicts.append(f"`{key}`：重放折出 {value}，锚点写 {declared_value!r}")
+    if conflicts:
+        raise StoreError(
+            f"inherit_baseline 锚点（seq={seq}，source={event.get('source')!r}）与重放事件矛盾："
+            f"{'；'.join(conflicts[:8])}{' …' if len(conflicts) > 8 else ''} ⇒ **拒绝重建**："
+            "锚点与日志至少有一方坏了，不猜谁对；快照一个字节都没动。"
+        )
+    reading = {
+        "seq": seq,
+        "batch": event.get("batch"),
+        "source": str(event.get("source") or ""),
+        "tables": {table: len(ids) for table, ids in sorted(declared.items())},
+    }
+    return anchor_counters, reading
 
 #: 工作区根目录上属于本框架的条目（`R-32` 的守卫只看"有没有不属于我们的东西"）。
 #:
@@ -685,6 +828,10 @@ class Tx:
         #: 本事务自己造成的，不能算别人写过。方向痕迹（`disk_higher` / `disk_lower`）
         #: 也以它为基准 —— 以缓存值为基准会让每一次普通取号都变成"盘上更低"。
         self._alloc_base: dict[str, int] = {}
+        #: 本事务是否要在批末写一条 `inherit_baseline` 锚点（决策 11）。
+        #: 载荷在事务体内由 `declare_baseline` 填；counters 在提交块拿到 merged 之后再填，
+        #: 这样锚点与行事件在同一批里、用同一份最终 counters，不存在「行落了、锚点没落」。
+        self._baseline: dict[str, Any] | None = None
 
     # ---- 读
     def rows(self, table: str) -> list[dict]:
@@ -989,6 +1136,51 @@ class Tx:
         """只记日志、不改状态。"""
         self._events.append({"op": "info", "message": message, "actor": self.actor, **extra})
 
+    # ---- 继承基线锚点（决策 11）
+    def declare_baseline(self, *, source: str, tables: Mapping[str, Iterable[Any]],
+                         ledger: str = "", note: str = "") -> None:
+        """声明"本事务的批末要写一条 `inherit_baseline` 锚点"。
+
+        锚点声明的是**事务结束时的完整基线**：`tables` 传 5 张继承表各自的最终主键全集
+        （调用方用 `tx.rows(table)` 现取，而不是从旧快照抄），`counters` 由提交块用
+        `_merge_counters_for_commit` 的最终值填（含手稿族 / `formal` 等不在事件里的号段）。
+        行、counters、锚点同在一个 `commit` 批次里：崩在追加中途时整批不算（与行事件同一条
+        批次完整性判据），不存在"行已提交、锚点未提交"的窗口。
+
+        为什么不在 `upsert` 时自动记：锚点的语义是"继承落盘的基线"，不是每一次事务都有的
+        东西；而且它要声明整表主键全集，只有落盘半知道那 5 张表此刻的完整状态。
+        """
+        if self._baseline is not None:
+            raise StoreError("本事务已经声明过 inherit_baseline 锚点（一批只许一条基线）")
+        clean: dict[str, list[str]] = {}
+        for table, ids in (tables or {}).items():
+            name = str(table)
+            if name not in S.TABLES:
+                raise StoreError(f"declare_baseline 收到不认识的表 {name!r}")
+            seen = [str(x) for x in (ids or ())]
+            clean[name] = sorted(set(seen))
+        if not clean:
+            raise StoreError("declare_baseline 至少要声明一张表的主键集（空声明无法校验）")
+        self._baseline = {"source": str(source or ""), "ledger": str(ledger or ""),
+                          "tables": clean, "note": str(note or "")}
+
+    def _baseline_event(self, counters: Mapping[str, Any]) -> dict[str, Any]:
+        """按已声明的载荷 + 提交块算出的最终 counters 拼一条锚点事件（放本批最后一条）。"""
+        if self._baseline is None:
+            raise StoreError("没有声明基线却要生成锚点事件")
+        tables = {t: list(ids) for t, ids in self._baseline["tables"].items()}
+        return {
+            "op": INHERIT_BASELINE_OP,
+            "schema_version": S.SCHEMA_VERSION,
+            "source": self._baseline["source"],
+            "ledger": self._baseline["ledger"],
+            "tables": tables,
+            "rows": {t: len(ids) for t, ids in tables.items()},
+            "counters": _clean_counters(counters),
+            "actor": self.actor,
+            "note": self._baseline["note"] or self.note,
+        }
+
 
 class Store:
     """一个 data 目录 + 一个 library 目录。"""
@@ -999,6 +1191,11 @@ class Store:
         self.library = self.root / "library"
         self.locks = self.data / ".locks"
         self.events_path = self.data / "events.jsonl"
+        #: 最近一次 `init(force=True)` 的旧纪元归档目录（没有 ⇒ 空串）。
+        #: 只作读数：CLI 用它打印"旧日志/旧台账封存到哪了"；`init()` 的返回值仍是 `None`。
+        self.last_reset_archive: str = ""
+        #: 最近一次重置的 `rotation.json` 内容（没有 ⇒ `None`）。
+        self.last_reset_reading: dict[str, Any] | None = None
         self._dirty_counters: dict | None = None
         #: 进程内的批次序号（`F-1` 的提交标记用）—— 让同一毫秒内的两批也不撞号。
         self._batch_seq = itertools.count(1)
@@ -1048,6 +1245,187 @@ class Store:
         self.locks.mkdir(parents=True, exist_ok=True)
         return FileLock(str(self.locks / "_writer.lock"), timeout=timeout)
 
+    # ---- 重置归档（决策 12：init(force=True) 的旧纪元封存）
+    def _new_reset_archive_dir(self) -> Path:
+        """为一次重置新建独占的归档目录：`data/archive/reset/<时间戳>-<pid>[-N]`。
+
+        名字里带 pid 与碰撞后缀（与 `_new_backup_dir` 同一口径）：绝不复用旧目录 ——
+        复用等于把上一次清空留下的归档覆盖掉，而那一份可能正是唯一的旧纪元副本。
+        """
+        base = self.root / RESET_ARCHIVE_REL
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        candidate = base / f"{stamp}-{os.getpid()}"
+        suffix = 1
+        while True:
+            try:
+                candidate.mkdir(parents=True, exist_ok=False)
+                return candidate
+            except FileExistsError:
+                suffix += 1
+                candidate = base / f"{stamp}-{os.getpid()}-{suffix}"
+
+    @staticmethod
+    def _reset_prior_state_reading(events_path: Path, data: Path) -> dict[str, Any]:
+        """清空前要先看一眼"有没有旧纪元"：有事件 / 有行 / 有 counters / 有继承台账。
+
+        全是空的工作区（`init()` 刚建完就再来一次 `init(force=True)`，大量测试夹具就是这样）
+        不产生归档目录 —— 否则每次空清空都会在 `data/archive/reset/` 下多一个什么都没装的
+        目录，判据与读侧都会多出一批"看起来清过什么"的假读数。
+        """
+        tables: dict[str, int | None] = {}
+        unreadable: list[str] = []
+        for table, spec in S.TABLES.items():
+            path = data / spec["file"]
+            if not path.is_file():
+                tables[table] = 0
+                continue
+            try:
+                doc = json.loads(_read_text_share_retry(path))
+                rows = doc.get("rows") if isinstance(doc, dict) else None
+                if not isinstance(rows, list):
+                    raise ValueError("没有 rows 数组")
+                tables[table] = len(rows)
+            except (OSError, ValueError, json.JSONDecodeError):
+                tables[table] = None
+                unreadable.append(table)
+        counters: dict[str, int] = {}
+        cp = data / "counters.json"
+        if cp.is_file():
+            try:
+                doc = json.loads(_read_text_share_retry(cp))
+                if isinstance(doc, dict):
+                    counters = _clean_counters(doc.get("counters") or {})
+            except (OSError, ValueError, json.JSONDecodeError):
+                unreadable.append("counters")
+        events_bytes = events_path.stat().st_size if events_path.is_file() else 0
+        ledger = (data / INHERIT_LEDGER_NAME).is_file()
+        has_rows = any((n is None) or (n > 0) for n in tables.values())
+        has_state = bool(events_bytes or has_rows or counters or ledger)
+        return {"has_state": has_state, "events_bytes": events_bytes,
+                "tables": tables, "counters": counters, "unreadable": unreadable,
+                "inherit_ledger": ledger}
+
+    @staticmethod
+    def _fsync_file(path: Path) -> None:
+        """尽力把一份归档文件刷到盘（打不开/只读句柄失败不掩盖归档本身的结果）。"""
+        try:
+            with open(path, "r+b") as handle:
+                handle.flush()
+                os.fsync(handle.fileno())
+        except OSError:
+            # 归档文件 fsync 尽力而为：刷不动不掩盖归档本身的结果（回读校验另做）。
+            pass
+
+    def _archive_reset_state_locked(self) -> dict[str, Any]:
+        """把旧纪元封存进 `data/archive/reset/<ts>-<pid>/`；返回读数（不截断日志）。"""
+        prior = self._reset_prior_state_reading(self.events_path, self.data)
+        if not prior["has_state"]:
+            return {"archived": False, "archive_dir": "", "rotation": None}
+        archive_dir: Path | None = None
+        try:
+            archive_dir = self._new_reset_archive_dir()
+            rel_dir = archive_dir.relative_to(self.root).as_posix()
+            copied: dict[str, Path] = {}
+            if self.events_path.is_file():
+                copied["events"] = archive_dir / "events.jsonl"
+                shutil.copy2(self.events_path, copied["events"])
+            if prior["counters"] or (self.data / "counters.json").is_file():
+                copied["counters"] = archive_dir / "counters.json"
+                shutil.copy2(self.data / "counters.json", copied["counters"])
+            ledger = self.data / INHERIT_LEDGER_NAME
+            if ledger.is_file():
+                copied["ledger"] = archive_dir / INHERIT_LEDGER_NAME
+                shutil.copy2(ledger, copied["ledger"])
+            tables_dir = archive_dir / "tables"
+            for table, spec in S.TABLES.items():
+                src = self.data / spec["file"]
+                if not src.is_file():
+                    continue
+                tables_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, tables_dir / spec["file"])
+            for path in copied.values():
+                self._fsync_file(path)
+            events_bytes = 0
+            events_sha = ""
+            last_seq = 0
+            if "events" in copied:
+                raw = copied["events"].read_bytes()
+                events_bytes = len(raw)
+                events_sha = hashlib.sha256(raw).hexdigest()
+                # 回读校验：归档的那一份必须与仍在盘上的当前日志逐字节相同
+                live = self.events_path.read_bytes() if self.events_path.is_file() else b""
+                if hashlib.sha256(live).hexdigest() != events_sha:
+                    raise StoreError("归档后回读的 events.jsonl 与当前日志不一致")
+                for line in raw.decode("utf-8", errors="replace").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(obj, dict):
+                        last_seq = max(last_seq, _counter_int(obj.get("seq"), 0))
+            rotation: dict[str, Any] = {
+                "schema_version": S.SCHEMA_VERSION,
+                "at": _now(),
+                "reason": "init_force",
+                "archive_dir": rel_dir,
+                "events_bytes": events_bytes,
+                "events_sha256": events_sha,
+                "last_seq": last_seq,
+                "tables": dict(prior["tables"]),
+                "counters": dict(prior["counters"]),
+                "inherit_ledger": bool(prior["inherit_ledger"]),
+                "unreadable": list(prior["unreadable"]),
+            }
+            rotation_path = archive_dir / "rotation.json"
+            self._atomic_write(rotation_path, rotation)
+            self._fsync_file(rotation_path)
+            back = json.loads(rotation_path.read_text(encoding="utf-8"))
+            if not isinstance(back, dict) or back.get("events_sha256") != events_sha \
+                    or back.get("events_bytes") != events_bytes:
+                raise StoreError("rotation.json 回读与刚写入的内容不一致")
+        except Exception as exc:  # noqa: BLE001 - 归档没成就不许往下清任何东西
+            if archive_dir is not None:
+                shutil.rmtree(archive_dir, ignore_errors=True)
+            raise StoreError(
+                f"重置前归档旧纪元失败，**没有清空任何表/日志**：{type(exc).__name__}: {exc}。"
+                "处置：修好磁盘空间/权限后重试 `init(force=True)`；"
+                "在归档成功之前，旧日志与旧表都原样保留。"
+            ) from exc
+        return {"archived": True, "archive_dir": rel_dir, "rotation": rotation}
+
+    def _rotate_events_for_force_locked(self) -> None:
+        """`init(force=True)` 的日志旋转：先归档、再换 0 字节日志、删旧继承台账。
+
+        顺序是"先封存/截断日志，后清表"（事件先行，`F-1` 的同一条方向）：
+        - 归档/回读失败 ⇒ 抛 `StoreError`，日志与表都还没动；
+        - 日志已换空、但清表前崩了 ⇒ 表还是旧行、日志为空 ⇒ `rebuild` 把快照收敛到空
+          （安全方向，`snapshot_ahead` 如实报告），绝不会出现"表已清、旧日志还在"的复活。
+        旧 `inherit-ledger.json` 一并封存并删除：它留着会让同源再继承被 `known` 映射判成
+        "全部已继承过"，结果 `checked=True` 却 0 行落盘（见决策 12 的证据）。
+        """
+        reading = self._archive_reset_state_locked()
+        if not reading.get("archived"):
+            # 全新/全空的工作区：不动日志（`init` 末尾仍 touch 它，保持既有 mtime 语义）
+            self.last_reset_archive = ""
+            self.last_reset_reading = None
+            return
+        try:
+            self._atomic_write_bytes(self.events_path, b"")
+            ledger = self.data / INHERIT_LEDGER_NAME
+            if ledger.is_file():
+                ledger.unlink()
+        except Exception as exc:  # noqa: BLE001
+            raise StoreError(
+                f"旧纪元已封存到 `{reading['archive_dir']}`，但换空日志/删旧继承台账失败："
+                f"{type(exc).__name__}: {exc}。**表与 counters 还没有清**；"
+                "处置：修好权限/占用后重试 `init(force=True)`（会再封存一份，不覆盖旧归档）。"
+            ) from exc
+        self.last_reset_archive = str(reading["archive_dir"])
+        self.last_reset_reading = reading.get("rotation")
+
     def init(self, force: bool = False) -> None:
         """建立目录与空表。
 
@@ -1074,6 +1452,10 @@ class Store:
         `projects.projects_dir`，而 `tests/test_conductor_tools.py::test_ensure_project_refuses_foreign_directory`
         造的就是这个布局：先建 `projects/<名字>/`，再对根 `init()`，它在全量套件里当场变红）。这正是"守卫做宽
         ⇒ 一次数据毁灭事故换成一次功能报废"的实例，所以白名单按本框架自己在工作区根上会放什么来列。
+        `## 决策 12（2026-12-16）：`force=True` 是"封存旧纪元"，不是"截断丢弃"`：清任何表之前，先把旧
+        `events.jsonl`（连同旧继承台账 / counters / 表快照）封存到 `data/archive/reset/<ts>-<pid>/` 并写
+        `rotation.json`；随后才换 0 字节日志、删旧继承台账、清表与 counters。`rebuild` 的"空日志 = 空基线"
+        口径因此不变，审计历史也没有无声销毁（归档里有字节、sha256、last_seq 与清前行数）。
         """
         # `R-32`：先判态、后动手（与那次事故的顺序正好相反）。
         if self.root.exists() and not self.root.is_dir():
@@ -1103,6 +1485,12 @@ class Store:
         self.locks.mkdir(parents=True, exist_ok=True)
         try:
             with self._writer_lock(timeout=60.0):
+                # 决策 12：清空重建 = 先封存旧纪元（事件/继承台账/counters/表快照）
+                # 到 `data/archive/reset/<ts>-<pid>/`，再把日志换 0 字节、删旧继承台账，
+                # 最后才清表/清 counters。`rebuild` 因此不需要任何新分支：空日志就是空基线；
+                # 审计历史在归档目录里，不是"截断即销毁"。
+                if force:
+                    self._rotate_events_for_force_locked()
                 for table, spec in S.TABLES.items():
                     p = self.data / spec["file"]
                     if force or not p.exists():
@@ -1341,6 +1729,35 @@ class Store:
                     # 这个 `finally` 里抛出去会把"为什么这笔写失败"换成一个
                     # "临时文件删不掉"。留一个 `<表>.json.<pid>-<tid>.tmp` 的危害
                     # 远小于那个（而且它带 pid，一眼能看出是谁留下的）。
+                    pass
+
+    def _atomic_write_bytes(self, path: Path, data: bytes) -> None:
+        """把原始字节原子写到 `path`（临时文件 → fsync → 带预算的 `os.replace`）。
+
+        与 `_atomic_write` 同一套临时名 / 重试 / 读缓存作废口径，只差内容不是 JSON：
+        重置日志要把 `events.jsonl` 换成 0 字节、继承失败回滚要恢复旧表字节 ——
+        JSON 那条路写不出"0 字节"（空文档是 `"{}\n"` 或编不出来）。
+        """
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
+        try:
+            with open(tmp, "wb") as f:
+                f.write(data)
+                f.flush()
+                os.fsync(f.fileno())
+            try:
+                replace_file_with_retry(tmp, path, where="store._atomic_write_bytes")
+            except OSError as exc:
+                raise StoreError(
+                    f"原子替换失败（原始字节落盘）：{tmp} -> {path}；{exc}"
+                ) from exc
+            self._load_cache.clear()
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    # 临时文件清不掉不该掩盖真正的失败原因（同 `_atomic_write` 的 finally）。
                     pass
 
     @staticmethod
@@ -1689,6 +2106,16 @@ class Store:
                     to_write.append(
                         (self.data / "counters.json", self._merge_counters_for_commit(t))
                     )
+                # 继承基线锚点（决策 11）：必须排在本批**最后一条**（`commit` 之前），
+                # 且 counters 用上面那份 merged 值（手稿族 / `formal` 不在事件里，只有
+                # 锚点带得走它们）。锚点与行事件同批 ⇒ 批次完整性同时管住两者。
+                if t._baseline is not None:
+                    merged_doc = next(
+                        (doc for path, doc in to_write
+                         if path.name == "counters.json"), None)
+                    if merged_doc is None:
+                        merged_doc = self._load("counters") or {}
+                    t._events.append(t._baseline_event(merged_doc.get("counters") or {}))
                 if t._events:
                     self._append_events(t._events)
                 for path, doc in to_write:
@@ -1780,6 +2207,26 @@ class Store:
             os.fsync(f.fileno())
         self._seq = seq
 
+    def append_events_batch(self, events: list[dict[str, Any]]) -> dict[str, Any]:
+        """公开的"只追加一批事件"入口（只给基线补录 `repair` 用）：写者锁内一次 `_append_events`。
+
+        为什么需要它：基线补录要把"快照当前行 + 待删的日志多余键 + 一条 `inherit_baseline`
+        锚点"作为一个完整批次追进日志，但不改任何表/counters（快照本来就是真身）。直接把
+        `_append_events` 暴露给调用方会绕过它自己的锁约束（`c-6`：读尾巴 + 追加必须在写者锁内）；
+        这里把锁一并收进来，返回 `{appended, last_seq}`（`last_seq` 是 commit 标记那一行的序号）。
+        调用方负责先把"这批事件重放后是否真的等于快照"预演过 —— 本方法不做语义校验。
+        """
+        try:
+            with self._writer_lock(timeout=60.0):
+                self._append_events(events)
+                last_seq = self._seq
+        except Timeout as e:
+            raise StoreError(
+                "获取写者锁超时（append_events_batch）。可能有另一个进程正在写这个工作区；"
+                "若进程已死，锁文件是可安全删除的（filelock 用 OS 锁，不含内容）。"
+            ) from e
+        return {"appended": len(events), "last_seq": last_seq}
+
     def _next_seq(self) -> int:
         """取下一个事件序号 —— 来源是日志里已有的最大 seq，不是"数行数"（`c-6`）。
 
@@ -1864,6 +2311,18 @@ class Store:
         若只存在于快照、从未进过任何事件（例如有人手工往 `<表>.json` 里加了一个诊断字段），重建后它不在了。这
         不是缺陷，而是"从日志重建"的定义 —— 但它必须被写下来，否则"rebuild 什么都不丢"会被读成无条件的事实，
         而 `F-7` 那类"只改快照"的偏离会因此显得无害。
+        `## 决策 11（inherit_baseline 锚点）`：继承不再截断日志，并在同一提交批次末尾写一条
+        `op="inherit_baseline"` 锚点（5 张继承表主键集 + 最终 counters + 版本 + 来源）。重放到
+        锚点时逐表校验"此刻主键集 == 声明"、并核对 counters（重放折出的不得大于锚点、锚点
+        不得漏键），通过后 counters **以锚点为准**（手稿族 / `formal` 号段不在事件里，只能
+        从锚点恢复）；任何一项对不上 ⇒ `StoreError`、**不写任何快照**（拒绝落在写盘循环之前，
+        `backup=True` 的旧快照已在 `data/.backup-*`），而不是拿残缺日志覆盖快照。
+        返回值多两格：`baselines_applied` 与 `baselines`（逐条 seq/batch/source/各表行数）。
+        `## 决策 11（旧继承工作区的护栏）`：旧版继承落盘后截断了 events。这样的工作区
+        `data/inherit-ledger.json` 在、日志里没有锚点、且快照里有行/计数器重放不出来 ⇒ 拒绝
+        重建（快照不动），报文指向 `agentflow repair --backfill-inherit-baseline`（一次性把
+        基线补进日志）或从来源重新继承。没有 `inherit-ledger` 的工作区、以及空的重置工作区
+        不受影响；"手改快照"仍按 R3-3 只报不拒（它不是系统自己声明过的期望）。
         """
         try:
             with self._writer_lock(timeout=120.0):
@@ -2045,6 +2504,40 @@ class Store:
                 suffix += 1
                 candidate = self.data / f".backup-{stamp}-{suffix}"
 
+    def _legacy_inherit_guard_problems(self, *, snapshot_before: Mapping[str, set[str]],
+                                       state: Mapping[str, Mapping[str, Any]],
+                                       counters: Mapping[str, int]) -> list[str]:
+        """旧继承工作区（有 `inherit-ledger`、日志里没有锚点）的护栏读数（决策 11）。
+
+        只在新式锚点一个都没重放到时调用：若快照里有行/计数器是日志重放不出来的，
+        再 `rebuild` 就是拿残缺日志覆盖唯一副本 ⇒ 调用方据此受控拒。
+        空的重置工作区（表空、counter 空）不报问题；正常新继承有锚点，不走这里。
+        """
+        if not (self.data / INHERIT_LEDGER_NAME).is_file():
+            return []
+        from .inherit_closure import INHERIT_TABLES  # 惰性：store 不反向依赖继承模块的导入面
+
+        problems: list[str] = []
+        for table in INHERIT_TABLES:
+            have = set(state.get(table) or ())
+            ahead = sorted((snapshot_before.get(table) or set()) - have)
+            if ahead:
+                problems.append(f"`{table}` 有 {len(ahead)} 行只在快照里（例如 {ahead[:5]}）")
+        try:
+            current = (self._load("counters") or {}).get("counters") or {}
+        except StoreError as exc:
+            problems.append(f"counters.json 读不出来（{exc}）")
+            current = {}
+        behind: list[str] = []
+        for key, raw in current.items():
+            want = _counter_int(raw, 0)
+            got = int(counters.get(str(key), 0) or 0)
+            if want > got:
+                behind.append(f"`{key}`：快照 {want} / 日志折出 {got}")
+        if behind:
+            problems.append("计数器不能由日志重放出来：" + "；".join(sorted(behind)[:10]))
+        return problems
+
     def _rebuild_locked(self, *, backup: bool = True) -> dict:
         # 快照必须与日志比对，不能只看 `op=commit` 标记。
         #
@@ -2149,6 +2642,9 @@ class Store:
         #: `R-57`：重放里真的删掉了几行（与 `applied` 分开报 —— `applied` 的历史含义是
         #: "写下了几行"，把删除混进去会让既有读数变味）。
         deleted_replayed = 0
+        #: 决策 11：这次重放验过并套用了哪些 `inherit_baseline` 锚点（逐条读数）。
+        #: 非空 = 这份日志带着继承基线声明；空 + `inherit-ledger` 在 ⇒ 旧继承工作区。
+        baselines: list[dict[str, Any]] = []
         #: 认不出的 `op`（既不重放、也不在已知的非重放集合里）。它必须出现在返回值里：
         #: 静默忽略一个不认识的 op = "日志里有我读不懂的东西"这件事没有任何人看得见。
         unknown_ops: set[str] = set()
@@ -2231,6 +2727,13 @@ class Store:
                     deleted_replayed += 1
                 continue
             if op != "upsert":
+                if op == INHERIT_BASELINE_OP:
+                    # 决策 11：继承基线锚点不是"只记日志"，它是重放里的校验点 + counters 真源。
+                    # 校验在写盘循环之前就抛（`StoreError`）⇒ 快照一个字节都不动。
+                    counters, baseline_reading = _verify_inherit_baseline(
+                        e, state=state, counters=counters)
+                    baselines.append(baseline_reading)
+                    continue
                 if op not in _KNOWN_NON_REPLAY_OPS:
                     unknown_ops.add(str(op))
                 continue
@@ -2300,6 +2803,31 @@ class Store:
             merged.update(canonical)
             state[table][key] = merged
             applied += 1
+
+        # ---- 决策 11：旧继承工作区的护栏（没有锚点 + 快照不能由日志复现 ⇒ 拒重建）
+        #
+        # 为什么在这一刻判：重放已经算完（`state` / `counters` 是"日志能给出什么"的真身），
+        # 而任何快照写入还没发生。旧版继承在落盘后把 `events.jsonl` 截空；那些工作区
+        # `inherit-ledger.json` 在、日志里没有锚点 —— 此时若照常重建，快照里继承来的行与
+        # 手稿族计数器会被残缺日志覆盖，且这是它们唯一的副本。护栏只在"不可复现"时拒；
+        # 空的/可复现的工作区照常放行，正常新继承有锚点，不走这里。
+        if not baselines:
+            legacy_problems = self._legacy_inherit_guard_problems(
+                snapshot_before=snapshot_before, state=state, counters=counters)
+            if legacy_problems:
+                raise StoreError(
+                    f"这个工作区有 `data/{INHERIT_LEDGER_NAME}`（继承工作区），但 "
+                    "`events.jsonl` 里没有可用的 `inherit_baseline` 锚点，且当前快照不能由"
+                    f"日志重放出来：{'；'.join(legacy_problems[:6])}"
+                    f"{' …' if len(legacy_problems) > 6 else ''}。"
+                    "这是旧版继承（落盘后截断 events）留下的形态；此时重建会把上面这些"
+                    "行/计数器清掉 ⇒ **拒绝重建**：快照一个字节都没动"
+                    "（`backup=True` 的旧快照在 `data/.backup-*`）。处置："
+                    "① 先干跑 `agentflow repair --backfill-inherit-baseline` 看清单，"
+                    "再 `--apply` 把基线补进日志，之后 rebuild 可用；"
+                    "② 或从来源工作区重新继承到新工作区（来源录在 "
+                    "`data/inherit-ledger.json` 的 `sources` 里）。"
+                )
 
         # ---- S1r：把并走的表折进新家（`_MOVED_TABLES`）
         #
@@ -2430,6 +2958,11 @@ class Store:
             # 认不出的 `op`：不重放，但必须被看见（静默忽略一个不认识的 op
             # 等于"日志里有读不懂的东西"没有任何读数）。
             "unknown_ops": sorted(unknown_ops),
+            # 决策 11：验过并套用了的 `inherit_baseline` 锚点（逐条：seq/batch/source/各表行数）。
+            # 非空说明这次重放的 counters 里手稿族 / `formal` 来自锚点；`baselines_applied`
+            # 与它同长，是给只看计数的读侧留的一格。
+            "baselines_applied": len(baselines),
+            "baselines": baselines,
         }
 
     # ---------------------------------------------------------------- 路径工具

@@ -14,8 +14,9 @@ import pytest
 from agentflow import inherit as INH
 from agentflow import manuscriptfamily as MF
 from agentflow import manuscriptids as MIDS
+from agentflow import schema as S
 from agentflow import vsigns as VS
-from agentflow.store import Store
+from agentflow.store import INHERIT_BASELINE_OP, Store
 from agentflow.verify import verify_all
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -276,17 +277,31 @@ def test_code_and_lean_keep_their_paths_and_hashes(inherited, tmp_path):
     assert all(row.get("method") == "numeric" for row in experiments)
 
 
-def test_runtime_state_is_empty_and_counters_have_no_holes(inherited):
-    """i 运行时态：events 空、claims 不存在、ARTIFACTS 空、counters 逐号段 max+1。"""
+def test_runtime_state_keeps_replayable_events_and_counters_have_no_holes(inherited):
+    """i 运行时态（决策 11）：事件日志保留可重放批 + 一条锚点；claims 不存在、ARTIFACTS 空、counters 逐号段 max+1。"""
     target, got = inherited
-    assert (target / "data/events.jsonl").stat().st_size == 0
+    events = Store(target).read_events()
+    # 旧口径是"继承后 events.jsonl 0 字节"——那正是 rebuild 一跑就清空继承行的根因。
+    # 现在保留事务写下的 upsert/counters 批，并在同一批末尾带一条 inherit_baseline 锚点。
+    assert (target / "data/events.jsonl").stat().st_size > 0
+    anchors = [e for e in events if e.get("op") == INHERIT_BASELINE_OP]
+    assert len(anchors) == 1, [e.get("op") for e in events[-5:]]
+    anchor = anchors[0]
+    assert anchor.get("schema_version") == S.SCHEMA_VERSION, anchor.get("schema_version")
+    assert anchor.get("source") == str(SRC.resolve()), anchor.get("source")
+    assert set(anchor.get("tables") or {}) == set(INH.INHERIT_TABLES)
+    assert anchor["tables"]["statements"] == sorted(
+        row["stmt_id"] for row in _rows(Store(target), "statements"))
+    assert len(anchor["tables"]["statements"]) == 374
+    counters = json.loads((target / "data/counters.json").read_text(encoding="utf-8"))["counters"]
+    # 锚点 counters 就是落盘那一刻的完整 counters（手稿族 / formal 也在这里，事件里没有）
+    assert anchor.get("counters") == counters
+    assert anchor["counters"].get("manuscript", 0) > 0, anchor["counters"]
     assert not (target / "runs/manuscript-claims.json").exists()
     assert (target / "ARTIFACTS.jsonl").is_file()
     assert (target / "ARTIFACTS.jsonl").stat().st_size == 0
-    counters = json.loads((target / "data/counters.json").read_text(encoding="utf-8"))["counters"]
     store = Store(target)
     # 台账号：逐号段 max+1
-    from agentflow import schema as S
     for kind, field in S.ID_COUNTERS.items():
         table = next((t for t in INH.INHERIT_TABLES
                       if S.TABLES[t]["id_field"] == field), None)
@@ -321,7 +336,9 @@ def test_target_has_no_sessions_but_has_assets(inherited):
     sessions = target / "sessions"
     assert (not sessions.exists()) or not any(sessions.rglob("*"))
     stats = Store(target).stats()
-    assert stats["events"]["appended"] == 0
+    # 继承写入的事件现在是目标当前纪元的一部分（可重放），不再被截断成 0。
+    assert stats["events"]["appended"] == len(Store(target).read_events()) > 0
+    assert any(e.get("op") == INHERIT_BASELINE_OP for e in Store(target).read_events())
     assert stats["statements"]["count"] == 374
     assert stats["literature"]["count"] == 2
     assert stats["experiments"]["count"] == 3

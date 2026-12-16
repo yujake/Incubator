@@ -7,7 +7,6 @@
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import shutil
@@ -26,8 +25,12 @@ from .secretary_ledger import NONTRIVIALITY_LEDGER, SECRETARY_DIR
 from .inherit_closure import INHERIT_TABLES, _as_rel
 from .inherit_renumber import (PREFIX_OF_TABLE, allocate_tables, filing_paths,
                                ledger_paths, merge_nested, rel_map_of,
-                               renamed_readings, rewrite_manuscript_bytes, rewrite_obj,
-                               rewrite_row, _family_and_id)
+                               renamed_readings, rewrite_obj, rewrite_row)
+from .inheritbaseline import (ARTIFACTS_REL, CLAIMS_REL, baseline_table_keys,
+                              capture_landing_pre_state, committed_baseline_count,
+                              ledger_view_for, prepare_staged_files, rollback_landing,
+                              staged_collisions)
+from .store import StoreError
 
 
 # ---------------------------------------------------------------- 落盘
@@ -445,17 +448,6 @@ def _experiment_report_paths(files: Mapping[str, Any],
     return out
 
 
-def _rewritten_per_row(rel: str) -> bool:
-    """这一份文件的字节由"逐行重写"那一段给（不是原样复制）⇒ 不在这里原样搬。"""
-    if rel.startswith("verifications/pending/") and rel.endswith(".jsonl"):
-        return True
-    if rel.startswith("verifications/") and rel.endswith(".jsonl") \
-            and "/pending/" not in rel:
-        return True
-    return (rel.startswith("out/vsigns/") and rel.endswith(".json")
-            and not rel.endswith("issued.json"))
-
-
 def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any],
                             source: Path, copied_source: Mapping[str, str],
                             rel_map: Mapping[str, str],
@@ -513,150 +505,150 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
             staged[dest_rel] = _dump_json(got).encode("utf-8")
 
 
+def _finish_landing(work: Path, *, staged: Mapping[str, bytes],
+                    tier_rows: Sequence[Mapping[str, Any]],
+                    ledger_view: Mapping[str, Any],
+                    ledger_write: Any) -> tuple[int, int, dict[str, Any], dict[str, Any]]:
+    """在事务提交之前做完所有"会失败"的旁支落盘：文件、档位、签索引、台账、ARTIFACTS。
+
+    为什么放到提交前（核心体检 #2）：旧顺序是"表事务先提交 → 再搬文件/写台账"，任一步
+    失败都留下"表已改、文件没到、台账没写"且重试被 `target_not_empty` 拒的半状态。现在这些
+    动作与表事务在同一个失败域里：它们失败 ⇒ 事务体抛错、不提交、`_rollback_landing` 把
+    已动的字节恢复；表与事件日志都没有这一笔。提交之后只剩"写表/写 counters"这一件事。
+    """
+    claims = work / CLAIMS_REL
+    if claims.exists():
+        claims.unlink()
+    moved = _stage_and_move(work, staged)
+    tier_written = _append_tier_rows(work, tier_rows)
+    issued = _rebuild_sign_index(work)
+    (work / ARTIFACTS_REL).write_text("", encoding="utf-8", newline="\n")
+    ledger_result = ledger_write(ledger_view) if ledger_write is not None else {}
+    return moved, tier_written, issued, dict(ledger_result or {})
+
+
 def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                work: Path, source: Path, *, dry_run: bool,
                known: Mapping[str, Any], ms_maps: Mapping[str, Any],
                ms_alloc: Mapping[str, Any],
-               audits: list[dict[str, str]]) -> dict[str, Any]:
-    """领七类台账号 ⇒ 算映射 ⇒ 重写行与稿头 ⇒ 落盘（一笔事务 + 两阶段搬文件）。
+               audits: list[dict[str, str]],
+               ledger_write: Any = None,
+               ledger_rel: str = "data/inherit-ledger.json") -> dict[str, Any]:
+    """领七类台账号 ⇒ 算映射 ⇒ 重写行与稿头 ⇒ 一笔事务把「表 + 文件 + 旁支 + 锚点」一起落地。
 
-    手稿号已经在入口那一半领好（`ms_maps` 是"台账里已继承的 + 这一趟新领的"）；
-    这一半只领七张表的台账号，并把它自己写进 `data/counters.json`（`alloc_id` 的口径）。
-    `_ledger_view` 交回入口去写继承台账（那是工作区级的账，不是落盘动作）。
+    手稿号已在入口那一半领好；这一半领七张表的台账号并写 `data/counters.json`。
+    `ledger_write` 是入口传进来的"写继承台账"回调：它在提交前被调用，于是台账写失败
+    也落进同一个回滚域（核心体检 #2：不许"表已改、文件没到、台账没写"的半状态）。
+    决策 11：事务批末由 `tx.declare_baseline` 写 `inherit_baseline` 锚点；`events.jsonl`
+    不再截断 —— 行 / counters / 锚点同批提交。失败时（锚点未入日志）表、文件、旁支、
+    台账全部恢复回本趟开始前；锚点已入完整批次则视为已提交，不回滚（日志是事实来源）。
     """
     files = {rel: why for rel, why in (closure.get("files") or {}).items()
              if rel != SIGN_INDEX_REL}
     tables = closure.get("tables") or {}
     prior_files = dict(known.get("files") or {})
-    # 这一趟继承的时刻：签者格的 `inherit_origin.at` 用它（一次继承一个时刻，
-    # 不按文件各取一个 —— 同一趟搬进来的签必须是同一个时刻）。
+    # 这一趟继承的时刻：签者格的 `inherit_origin.at` 用它（一次继承一个时刻）。
     inherit_at = S.now_iso()
     signer_reading = {"source": SIGNS.source_label(source), "at": inherit_at,
                       "signs": 0, "rows": 0, "cells": 0,
                       "skipped_signs": 0, "skipped_ledgers": 0,
-                      #: 2026-12-13：逐份签问过"源盘上它是不是已判 fault"没有
-                      #: （`fault_scanned`），以及逐条「已知缺陷（待修）」/ 没查成的。
+                      #: 逐份签问过"源盘上它是不是已判 fault"没有，以及逐条「已知缺陷」。
                       "fault_scanned": 0, "sign_faulted": [], "fault_unreadable": []}
-    with store.tx(*INHERIT_TABLES, actor="inherit",
-                  note=f"inherit:{source.name}") as tx:
-        table_alloc = allocate_tables(tx, order, known=known)
-        by_table = merge_nested(known.get("tables") or {}, table_alloc)
-        id_maps = {prefix: by_table[table] for prefix, table in S.CITATION_PREFIXES.items()
-                   if table in by_table}
-        # 未继承命题的台账不落盘（第二道；闭包那一道只从留下的行算文件集）
-        dropped_ledgers = _drop_uninherited_ledgers(
-            files, by_table.get("statements") or {}, audits)
-        extra = dict(filing_paths(tables, by_table))
-        # 复核台账按命题号命名 ⇒ 文件名也跟着号走（行里的裸号见 `_rewrite_statement_ids`）
-        extra.update(ledger_paths(tables, by_table))
-        # ②③ 报告目录随实验重编号改（行上的 path 走同一份 rel_map）。
-        extra.update(_experiment_report_paths(files, by_table))
-        rel_map = rel_map_of(files, ms_maps=ms_maps,
-                             lit_maps=by_table.get("literature") or {},
-                             extra=extra)
-        copied_source = {rel: rel_map.get(rel, rel) for rel in files}
-        # ---- 文件字节先算好（稿头按新号定稿；行的 `manuscript_sha256` 要用落盘后的字节）
-        staged: dict[str, bytes] = {}
-        copied_sha: dict[str, str] = {}
-        copied_sizes: dict[str, int] = {}
-        for rel, dest_rel in copied_source.items():
-            source_path = source / rel
-            if not source_path.is_file():
-                continue
-            if rel in prior_files:
-                # 上一次继承已经搬过：不重搬（源字节里的稿头还是旧号），
-                # 但行的 `manuscript_sha256` 要的是目标盘上那一份的 sha。
-                existing = work / dest_rel
-                if existing.is_file():
-                    data = existing.read_bytes()
-                    copied_sha[dest_rel] = hashlib.sha256(data).hexdigest()
-                    copied_sizes[dest_rel] = len(data)
-                continue
-            if _rewritten_per_row(rel):
-                continue        # 逐行重写的那一段按 `dest_rel` 落盘
-            family, old_id = _family_and_id(rel)
-            if family and dest_rel.startswith("manuscripts/"):
-                new_id = str((ms_maps.get(family) or {}).get(old_id, old_id))
-                data = rewrite_manuscript_bytes(source_path.read_bytes(), old_id=old_id,
-                                                new_id=new_id, rel_map=rel_map,
-                                                id_maps=id_maps)
-            else:
-                data = source_path.read_bytes()
-            staged[dest_rel] = data
-            copied_sha[dest_rel] = hashlib.sha256(data).hexdigest()
-            copied_sizes[dest_rel] = len(data)
-        # ---- 七张表：只写"这一趟新引入的行"（已继承的行不重压）
-        ctx = {"rel_map": rel_map, "id_maps": id_maps, "by_table": by_table,
-               "ms_maps": ms_maps, "lit_maps": by_table.get("literature") or {},
-               "copied_sha": copied_sha}
-        written_tables: dict[str, int] = {}
-        new_rows: dict[str, list[dict]] = {}
-        for table in INHERIT_TABLES:
-            field = S.TABLES[table]["id_field"]
-            already = dict(known.get("tables", {}).get(table) or {})
-            fresh = [row for row in tables.get(table) or []
-                     if str(row.get(field) or "") not in already]
-            written_tables[table] = len(fresh)
-            for row in fresh:
-                landed_row = rewrite_row(table, row, ctx, audits)
-                new_rows.setdefault(table, []).append(landed_row)
-                tx.upsert(table, landed_row)
-        # ---- 档位台账：表之外的旁支（按号关联）⇒ 单独一类资产。行在这里算好
-        #      （要用重编号后的行与依赖），落盘在事务提交、文件搬完之后（见下方）。
-        tier_rows, tier_reading = _tier_rows_for_inherit(
-            source, work, tables, new_rows, by_table)
-        # ---- 签凭据 / 复核台账 / 签索引（pending 与侧文件按正文 sha 命名，不改名；
-        #      在册复核台账按命题号命名 ⇒ 落点用 `copied_source` 的 dest，不写回旧名）
-        _stage_sign_credentials(
-            files=files, prior=prior_files, source=source,
-            copied_source=copied_source, rel_map=rel_map, id_maps=id_maps,
-            copied_sha=copied_sha, copied_sizes=copied_sizes, audits=audits,
-            staged=staged, signer_reading=signer_reading, at=inherit_at)
-        # 签索引 `out/vsigns/issued.json` 「不在这一层落」：它是派生归档（`vsigns`
-        # 的 docstring：「归档是派生且自动的 ⇒ 它永远不该是任何判据的依据」），多源
-        # 追加时把两个来源的索引合并、或让后一个覆盖前一个，都是在手拼一份派生账。
-        # 搬完文件之后统一用产品唯一实现 `vsigns.rebuild_index` 从盘上的侧文件重建
-        # （见下方 `_rebuild_sign_index`）。
-        # ---- 追加继承的落点撞车：受控失败（抛出去 ⇒ 事务不提交、一个字节不写）
-        #
-        # 命题 / 依赖 / 稿号都会重新领号，所以正常不会撞；但「不带号的落点」
-        # （`code/exp/exp-*.py`、`manuscripts/D/RESEARCH.md`、`out/package/*`）在
-        # 多源追加时可能同名。静默 `os.replace` 会把"追加"做成"替换"，而台账里
-        # 仍然写着两套来源 —— 那正是业主口径（注册、不是搬表）要避免的形态。
-        collisions: list[dict[str, Any]] = []
-        for dest, data in staged.items():
-            existing = work / dest
-            if existing.is_file():
-                before = existing.read_bytes()
-                if before != data:
-                    collisions.append({"path": dest, "existing_bytes": len(before),
-                                       "incoming_bytes": len(data)})
-        if collisions:
-            raise InheritFileCollision(collisions)
-    # ---- 事务之外：清运行时态、搬文件
-    (work / "data" / "events.jsonl").write_text("", encoding="utf-8", newline="\n")
-    claims = work / "runs" / "manuscript-claims.json"
-    if claims.exists():
-        claims.unlink()
-    moved = _stage_and_move(work, staged)
-    # ---- 档位台账：跟着命题搬（行已按新号与目标依赖指纹算好，这里只追加）
-    tier_reading["written"] = _append_tier_rows(work, tier_rows)
-    # ---- 签索引：从目标盘上的「全部」侧文件重建（多源追加 = 两个来源的签都在）
-    issued = _rebuild_sign_index(work)
-    # ---- Lean 程序号源：抬到"搬进来的最大号 + 1"（`programpaths` 是号源的唯一实现）
-    #
-    # 不搬的话目标工作区的 `formal` 计数器从 0 起，而继承来的 `formal-000002.lean`
-    # 正躺在 `code/formal/` 里 —— 下一次 `formalize` 会靠占用检查一个个跳过（不撞号，
-    # 但号源与盘面不同步）。只抬不降、不发号、不烧号。
-    _PP.raise_formal_counter(work, list(staged))
-    (work / "ARTIFACTS.jsonl").write_text("", encoding="utf-8", newline="\n")
-    ledger_view = {"tables": by_table, "manuscripts": ms_maps,
-                   "files": {**prior_files,
-                             **{rel: dest for rel, dest in copied_source.items()}},
-                   # 「按设计不继承的表」逐表行数：与 triage 同一处落盘，继承之后
-                   # 仍能在 `data/inherit-ledger.json` 里查到"这 N 条被判不进闭包"。
-                   "uninherited_tables": dict((closure.get("readings") or {})
-                                              .get("uninherited") or {})}
+    pre = capture_landing_pre_state(work, ledger_rel=ledger_rel)
+    anchors_before = committed_baseline_count(store)
+    staged: dict[str, bytes] = {}
+    preexisting: set[str] = set()
+    try:
+        with store.tx(*INHERIT_TABLES, actor="inherit",
+                      note=f"inherit:{source.name}") as tx:
+            table_alloc = allocate_tables(tx, order, known=known)
+            by_table = merge_nested(known.get("tables") or {}, table_alloc)
+            id_maps = {prefix: by_table[table]
+                       for prefix, table in S.CITATION_PREFIXES.items()
+                       if table in by_table}
+            # 未继承命题的台账不落盘（第二道；闭包那一道只从留下的行算文件集）
+            dropped_ledgers = _drop_uninherited_ledgers(
+                files, by_table.get("statements") or {}, audits)
+            extra = dict(filing_paths(tables, by_table))
+            # 复核台账按命题号命名 ⇒ 文件名也跟着号走
+            extra.update(ledger_paths(tables, by_table))
+            # ②③ 报告目录随实验重编号改（行上的 path 走同一份 rel_map）。
+            extra.update(_experiment_report_paths(files, by_table))
+            rel_map = rel_map_of(files, ms_maps=ms_maps,
+                                 lit_maps=by_table.get("literature") or {},
+                                 extra=extra)
+            copied_source = {rel: rel_map.get(rel, rel) for rel in files}
+            # ---- 文件字节先算好（稿头按新号定稿；行的 `manuscript_sha256` 要用落盘后的字节）
+            staged, copied_sha, copied_sizes = prepare_staged_files(
+                copied_source=copied_source, prior_files=prior_files,
+                source=source, work=work, ms_maps=ms_maps,
+                rel_map=rel_map, id_maps=id_maps)
+            # ---- 七张表：只写"这一趟新引入的行"（已继承的行不重压）
+            ctx = {"rel_map": rel_map, "id_maps": id_maps, "by_table": by_table,
+                   "ms_maps": ms_maps, "lit_maps": by_table.get("literature") or {},
+                   "copied_sha": copied_sha}
+            written_tables: dict[str, int] = {}
+            new_rows: dict[str, list[dict]] = {}
+            for table in INHERIT_TABLES:
+                field = S.TABLES[table]["id_field"]
+                already = dict(known.get("tables", {}).get(table) or {})
+                fresh = [row for row in tables.get(table) or []
+                         if str(row.get(field) or "") not in already]
+                written_tables[table] = len(fresh)
+                for row in fresh:
+                    landed_row = rewrite_row(table, row, ctx, audits)
+                    new_rows.setdefault(table, []).append(landed_row)
+                    tx.upsert(table, landed_row)
+            # ---- 档位台账行先算好（要用重编号后的行与依赖）；写盘在 `_finish_landing`
+            tier_rows, tier_reading = _tier_rows_for_inherit(
+                source, work, tables, new_rows, by_table)
+            # ---- 签凭据 / 复核台账 / 签索引（pending 与侧文件按正文 sha 命名，不改名）
+            _stage_sign_credentials(
+                files=files, prior=prior_files, source=source,
+                copied_source=copied_source, rel_map=rel_map, id_maps=id_maps,
+                copied_sha=copied_sha, copied_sizes=copied_sizes, audits=audits,
+                staged=staged, signer_reading=signer_reading, at=inherit_at)
+            # 回滚只许删"本趟新建"的文件：先把落盘前就存在的落点记下来（撞车检查也靠它，
+            # 且必须记在抛 `InheritFileCollision` 之前 —— 否则回滚会把别人的既有文件删掉）。
+            preexisting = {rel for rel in staged if (work / rel).is_file()}
+            # ---- 追加继承的落点撞车：受控失败（抛出去 ⇒ 事务不提交、一个字节不写）
+            collisions = staged_collisions(work, staged)
+            if collisions:
+                raise InheritFileCollision(collisions)
+            # ---- 以下都在事务体内、提交之前：任一步失败 ⇒ 事务不提交 + 整笔回滚。
+            # 先抬 `formal`（只抬不降、不发号）：它写 counters.json，提交块合并 counters
+            # 时会把这份 merged 值交给锚点，所以 `formal` 号段不会在 rebuild 后归零。
+            _PP.raise_formal_counter(work, list(staged))
+            # 锚点：5 张继承表的最终主键全集（从 `tx.rows` 现取）+ 提交块算出的最终 counters。
+            # 只有真的落了新东西才写新锚点：同源第二次继承（0 新行 / 0 新文件）不再追一条
+            # 同内容锚点 —— 否则"幂等"在 events.jsonl 上不成立（既有判据钉着整份快照逐字节不变）。
+            if staged or any(written_tables.values()):
+                tx.declare_baseline(source=str(source), ledger=ledger_rel,
+                                    tables=baseline_table_keys(tx))
+            ledger_view = ledger_view_for(
+                by_table=by_table, ms_maps=ms_maps, prior_files=prior_files,
+                copied_source=copied_source, closure=closure)
+            # ---- 事务之外会失败的那些旁支全部挪到提交前：搬文件、档位台账、签索引、
+            # ARTIFACTS 清空、继承台账写入（`ledger_write` 回调）。它们失败时没有事件
+            # 落进日志，`_rollback_landing` 把表/文件/旁支恢复到本趟开始前。
+            moved, tier_written, issued, ledger_result = _finish_landing(
+                work, staged=staged, tier_rows=tier_rows,
+                ledger_view=ledger_view, ledger_write=ledger_write)
+            tier_reading["written"] = tier_written
+    except Exception:
+        # 锚点进了完整批次 = 这一笔已在日志里；此时回滚表会与日志分家，交给 rebuild 收敛。
+        try:
+            committed_now = committed_baseline_count(store)
+        except Exception:  # noqa: BLE001 - 判不了就按"已提交"保守处理，不回滚
+            committed_now = anchors_before + 1
+        if committed_now <= anchors_before:
+            problems = rollback_landing(store, work, pre, staged, preexisting)
+            if problems:
+                raise StoreError(
+                    "继承失败且回滚没有完全成功（表 / 文件 / 台账可能仍是半状态）："
+                    + "；".join(problems[:6]) + "。请人工核对，或从来源重新继承到新工作区。"
+                ) from None
+        raise
     plan = {
         "checked": True,
         "by_family": dict(ms_alloc),
@@ -712,7 +704,7 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                          "signers": dict(signer_reading),
                          "uninherited": uninherited,
                          "allocated": plan["readings"]["allocated"]},
-            "_ledger_view": ledger_view}
+            "ledger": ledger_result}
 
 
 def _issued_bytes(path: Path, rel_map: Mapping[str, str],

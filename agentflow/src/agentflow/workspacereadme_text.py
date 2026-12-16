@@ -102,10 +102,10 @@ SYSTEM_NOTES: dict[str, Entry] = {
         writer="store.set_counters / store.alloc_id / 事务提交",
     ),
     "data/events.jsonl": Entry(
-        what="store 事件流：每次提交的一批事件（只追加，不删行）",
-        overwritten="只追加；已有行不覆盖",
-        deletable="不建议删：store.rebuild 靠它重建表；删了等于丢掉事务历史",
-        writer="store._append_events（每次提交一批）",
+        what="store 事件流：每次提交的一批事件（只追加，不删行）；继承落盘在一批里追加 `inherit_baseline` 锚点（五表主键集 / 最终 counters / schema_version），`init --force` 旋转前旧日志封存到 `data/archive/reset/`",
+        overwritten="只追加；已有行不覆盖（`init --force` 是显式旋转：旧日志封存后换 0 字节）",
+        deletable="不建议删：store.rebuild 靠它重建表；删了等于丢掉事务历史；继承工作区缺锚点会让 rebuild fail-closed",
+        writer="store._append_events / inherit_land（锚点）/ store.init(force) 旋转",
     ),
 }
 
@@ -192,9 +192,9 @@ RUNTIME_ROWS: dict[str, tuple[RuntimeRow, ...]] = {
         RuntimeRow(
             shape="`data/events.jsonl`",
             format="JSONL：一行一个事件，键 `seq` / `ts` / `batch` / `op` / `table` / "
-                   "`row`（op 取 upsert / delete / commit / info / corrupt）",
-            writer="store._append_events（每次提交一批）",
-            lifecycle="只追加，不删行"),
+                   "`row`（op 取 upsert / delete / commit / info / corrupt / inherit_baseline）",
+            writer="store._append_events / inherit_land 锚点",
+            lifecycle="只追加，不删行；init --force 旋转：旧 events 先封存 data/archive/reset/<ts>-<pid>/ 再换 0 字节"),
     ),
     "runs": (
         RuntimeRow(

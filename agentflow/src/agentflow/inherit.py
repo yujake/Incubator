@@ -59,9 +59,8 @@ reading`）；命题 / 依赖 / 稿三类号一起漂（`inherit_renumber`）；
 
 - 整表复制：:data:`INHERIT_TABLES` 五张（statements / literature / relations /
   experiments / dependencies），逐行按新号重写路径格；
-- 清空重建：其余运行时表由目标工作区 `init` 出空表；`data/events.jsonl` 必须为空
-  （否则 `rebuild()` 会按旧事件把清掉的表复活）、`runs/manuscript-claims.json` 不存在、
-  `ARTIFACTS.jsonl` 为空；
+- 事件日志：upsert/counters 事件保留、同批末附 `inherit_baseline` 锚点，`rebuild` 到锚点校验、
+  不符即 fail-closed（决策 11）；`runs/manuscript-claims.json` 不存在、`ARTIFACTS.jsonl` 为空；
 - 重映射：主键、`statements.manuscripts` / `manuscript_id` / `quote_carrier` /
   `line_range.label` / `bits.evidence.numeric.*`、`experiments.manuscript` /
   `observations.numeric_manuscript.*`、`literature.path`、`dependencies` 的两侧号、
@@ -87,6 +86,7 @@ from . import schema as S
 from . import inherit_filter as FILTER
 from . import inherit_guard as GUARD
 from . import inherit_land as LAND
+from . import inheritbaseline as _IB
 from .inherit_assets import (_family_files, cited_manuscript_paths,  # noqa: F401
                              manuscript_assets, wellformed_preview)
 from .inherit_closure import (IGNORE_DIRS, INHERIT_TABLES, KNOWN_TOPS,  # noqa: F401
@@ -246,10 +246,8 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool) -> di
         return {"checked": False, "problems": [f"目标工作区没能初始化：{exc}"],
                 "closure": closure, "plan": order, "counters": {}, "ledger": {},
                 "written": {}, "readings": {}}
-    if force:
-        stale = work / LEDGER_REL
-        if stale.is_file():
-            stale.unlink()          # 覆盖式重建：旧台账与旧号一起作废
+    if force and (work / LEDGER_REL).is_file():
+        (work / LEDGER_REL).unlink()          # 覆盖式重建：旧台账与旧号一起作废
     ledger = _read_ledger(work)
     if not ledger.get("checked"):
         return {"checked": False, "problems": list(ledger.get("problems") or []),
@@ -257,15 +255,29 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool) -> di
                 "written": {}, "readings": {}}
     known = _view_of((ledger["doc"].get("sources") or {}).get(_source_key(source)) or {})
     audits: list[dict[str, str]] = []
+    # ---- 旧继承工作区的追加继承：有台账无锚点、快照里还有行 ⇒ 先补录基线再追加（决策 11）
+    baseline_problems = _IB.append_baseline_problems(store, ledger["doc"])
+    if baseline_problems:
+        return {"checked": False, "problems": baseline_problems, "closure": closure,
+                "plan": {}, "counters": {}, "ledger": {}, "written": {}, "readings": {},
+                "guard": guard}
 
     # ---- ① 手稿号：逐族逐份 `next_manuscript_id`（它自己推 counters，发完落盘）
     ms_alloc = allocate_manuscripts(order, root=work, known=known)
     ms_maps = _merge_nested(known.get("manuscripts") or {}, ms_alloc)
     # ---- ② 台账号 + 映射 + 行/稿头重写 + 落盘（在 `inherit_land` 里；与搬文件同一处）
+    triage = FILTER.triage_summary(closure.get("triage") or {})
+
+    def _write_landing_ledger(view: dict) -> dict:
+        # 提交前写继承台账（回调）：写失败时 `write_plan` 会把表/文件/台账一起回滚。
+        path = _write_ledger(work, source, {**view, "triage": triage})
+        return {"path": path, "source": _source_key(source),
+                "sources": sorted((_read_ledger(work).get("doc") or {}).get("sources", {}))}
     try:
         got = LAND.write_plan(closure, order, store, work, source, dry_run=dry_run,
                               known=known, ms_maps=ms_maps, ms_alloc=ms_alloc,
-                              audits=audits)
+                              audits=audits, ledger_write=_write_landing_ledger,
+                              ledger_rel=LEDGER_REL)
     except LAND.InheritFileCollision as exc:
         return {"checked": False,
                 "problems": [
@@ -279,22 +291,10 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool) -> di
                 "written": {}, "readings": {"collisions": exc.collisions}}
     if not got.get("checked"):
         return got
-    # ---- ③ 继承台账（目标自己的账；源工作区只读，标记不能往源里写）
-    ledger_view = got.pop("_ledger_view")
-    # 筛选读数也落进台账：继承之后"跳过了哪几条、为什么"仍能在目标盘上查到
-    # （业主 2026-12-02 要的读数是"看得见"，不是"打印过一次就算"）。
-    triage = FILTER.triage_summary(closure.get("triage") or {})
-    ledger_view["triage"] = triage
-    ledger_written = _write_ledger(work, source, ledger_view)
-    # `sources` 是「来源工作区」清单（不是这份视图的键）：多源追加之后要能看出
-    # 这个目标是哪几份源注册出来的。
-    recorded = sorted((_read_ledger(work).get("doc") or {}).get("sources", {}).keys())
-    got["ledger"] = {"path": ledger_written, "source": _source_key(source),
-                     "sources": recorded}
+    # ---- ③ 台账已在 `write_plan` 提交前写好（同一失败域）；筛选读数随台账落盘，这里整理读数。
+    got["ledger"] = dict(got.get("ledger") or {})
     got["triage"] = triage
     got.setdefault("readings", {})["triage"] = triage
     got.setdefault("readings", {})["dropped_rows"] = closure.get("filtered") or {}
     got["guard"] = guard
     return got
-
-

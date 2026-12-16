@@ -224,6 +224,8 @@ python -B -c "import sys;sys.path.insert(0,'agentflow/src');from agentflow impor
 | 读 | **读期 fail-closed**：不符 ⇒ `StoreError`，"不许按当前语义解释旧数据"；缺字段 = 与旧版同档（拒读），但不许崩成 `KeyError` | `src/agentflow/store.py::Store._atomic_write` |
 | 重建 | 事件里带版本且不符 ⇒ **拒重建**；没有版本号的历史事件照常重放并计数；`SCHEMA_VERSION-1` 的事件按折叠规则处理并计数 | `src/agentflow/store.py::Store._rebuild_locked` |
 
+补充（2026-12-16 决策 11/12）：继承落盘在同一批事件末尾写 `op=inherit_baseline` 锚点（五表主键集 / 最终 counters / schema_version / 来源），`rebuild` 到锚点逐项校验、不符即 fail-closed 且快照不动，counters 以锚点为准；旧继承工作区（无锚点）由 `repair --backfill-inherit-baseline` 一次性补录；`init --force` 先把旧 `events.jsonl`（连同继承台账 / counters / 表快照）封存到 `data/archive/reset/<ts>-<pid>/` 再清零重建，审计历史不无声销毁。实现：`src/agentflow/inheritbaseline.py`、`src/agentflow/store.py::Store._rebuild_locked` / `Store.init`。
+
 `SCHEMA_VERSION = 2` 的全部含义是"`concepts` 表并进了 `statements`"（`kind="concept"` 的行）
 —— `src/agentflow/schema.py::SCHEMA_VERSION`。
 并走的表没有从磁盘上"消失得无影无踪"：名字留在 `_MOVED_TABLES` 里，读到它会给一条带指路的
