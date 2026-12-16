@@ -18,6 +18,23 @@ from . import jsonlfile as JF
 from . import schema as S  # 编号形态的唯一来源（六位 / 旧四位读侧兼容）
 
 
+def _proof_freshness_problem(root: Any, manuscript: Any, sha: Any) -> dict[str, Any]:
+    """K6① 三态：{} = 读到且同版；改过/读不出都给受控拒（读不出不折成同版）。"""
+    rel, want = str(manuscript or "").strip().replace("\\", "/"), str(sha or "").strip()
+    if not rel or not want: return {}
+    try:
+        cur = verifications.text_sha(str(_DS.proof_body(
+            (Path(root) / rel).read_text(encoding="utf-8"))).strip("\n"))
+    except (OSError, UnicodeDecodeError) as exc:
+        return {"code": verifications.PROOF_CHANGED_SINCE_DISPATCH,
+                "why": (f"`{rel}` 读不出来（{type(exc).__name__}: {exc}）⇒ 不能证明仍是"
+                        "V 读到的那一版；不签发，确认稿回到盘上后重新送审")}
+    if cur == want.lower(): return {}
+    return {"code": verifications.PROOF_CHANGED_SINCE_DISPATCH,
+            "why": (f"`{rel}` 在 V 读到后改过（读到 {want[:12]}…，盘上 {cur[:12]}…）⇒ "
+                    "不签发：判词 / V 稿 / 台账行只挂读到的那一版；请重新送审")}
+
+
 def _reviewed_statement_row(found: Mapping[str, Any], verification_row: Mapping[str, Any],
                            *, proof_text: str, proof_no: int = 1,
                            streak: Any = None) -> dict[str, Any]:
@@ -658,17 +675,11 @@ def _vsigns_write_after_flip(store: Any, *, row: Mapping[str, Any], ledger: Path
     # 「判 c023、记 a1741」）。受控拒，一个字节都不签。
     _mc = str(manuscript or "").strip().replace("\\", "/")
     if _mc and str(sha or "").strip():
-        try:
-            _raw_now = (Path(root) / _mc).read_text(encoding="utf-8")
-            _cur_sha = _sign_sha(str(_DS.proof_body(_raw_now)).strip("\n"))
-        except (OSError, UnicodeDecodeError):
-            _cur_sha = ""
-        if _cur_sha and _cur_sha != str(sha or "").strip().lower():
-            _reason = (f"`{_mc}` 在 V 读到的那一版之后又改过"
-                       f"（读到 {str(sha)[:12]}…，盘上 {_cur_sha[:12]}…）⇒ "
-                       "不签发：判词 / V 稿 / 台账行只挂读到的那一版；"
-                       "请把这一份重新送审")
-            out.update(checked=True, code=verifications.PROOF_CHANGED_SINCE_DISPATCH,
+        _freshness = _proof_freshness_problem(root, _mc, sha)
+        if _freshness:
+            _reason = str(_freshness.get("why") or "")
+            out.update(checked=True, code=str(_freshness.get("code") or
+                                              verifications.PROOF_CHANGED_SINCE_DISPATCH),
                        reason=_reason)
             # R9FIX 追补：门槛够了而签没发 ⇒ 盘上要有这一条（真机 lp-ball-9
             # 08:30:09 的第 4 个 3/3 clean 组就是这样：签文件不在、失败记录也没有）。
@@ -676,7 +687,9 @@ def _vsigns_write_after_flip(store: Any, *, row: Mapping[str, Any], ledger: Path
                 _VS.note_missed_issue(
                     root, artifact_sha=sha, manuscript=_mc,
                     streak=holds.get("streak"), need=holds.get("need") or need,
-                    code=verifications.PROOF_CHANGED_SINCE_DISPATCH, reason=_reason)
+                    code=str(_freshness.get("code") or
+                             verifications.PROOF_CHANGED_SINCE_DISPATCH),
+                    reason=_reason)
             return out
     need = int(holds.get("need") or verifications.SIGN_STREAK_NEED)
     # ---- 收方秘书是谁：调用方给了就用；没给就按这一趟的父角色现读（权威来源）----

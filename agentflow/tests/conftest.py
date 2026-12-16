@@ -460,7 +460,9 @@ def sign_for_the_gate(root, *, statement_id: str, proof_text: str,
         except Exception:  # noqa: BLE001
             _own = False
     # 落盘集：调用方点名的（且属于这一行）那一份，或它没点名时"本函数自己会记"的默认那一份
-    _seed_rels = ([str(manuscript).replace("\\", "/")] if (manuscript and _own) else [])
+    _default_rel = f"manuscripts/F/f-proof-{statement_id}.md" if str(statement_id or "") else ""
+    _seed_rels = ([str(manuscript).replace("\\", "/")] if (manuscript and _own)
+                  else ([] if manuscript else ([_default_rel] if _default_rel else [])))
     for _rel in _seed_rels:
         _mp = Path(str(root)) / _rel
         try:

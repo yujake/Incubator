@@ -125,7 +125,7 @@ class EvidenceMixin:
     # 下面。判据只有一处（`evidencebits.kind_following_grade`，纯读），这里只改那一格 + 留依据。
         kind_read = EB.kind_following_grade(
             probe_row, root=self.store.root, requested=str(body.get("kind") or ""),
-            signed_via=signed_via)
+            signed_via=signed_via, allow_pending=False)
         kind_upgraded = False
         if str(kind_read.get("state") or "") == "upgraded":
             target = str(kind_read.get("kind") or "")

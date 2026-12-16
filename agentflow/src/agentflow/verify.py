@@ -137,7 +137,12 @@ def _band_contiguity(rows: list[dict], id_field: str, lo: int) -> tuple[bool, li
     """
     ids = sorted(int(str(r[id_field])) for r in rows
                  if str(r.get(id_field) or "").isdigit())
-    missing = [S.format_id(n) for n, got in zip(range(lo, lo + len(ids)), ids) if got != n]
+    if not ids:
+        return True, []
+    have = set(ids)
+    # 按值做集合差：按位 zip 会在前面已有一个空洞时，把后面的每个现有号
+    # 都顶成"缺号"（例如 0000,0002,0003 会被报成缺 0001、0002）。
+    missing = [S.format_id(n) for n in range(lo, ids[-1] + 1) if n not in have]
     return (not missing), missing
 
 
@@ -161,14 +166,15 @@ def _id_contiguity(rows: list[dict], id_field: str) -> tuple[bool, list[str], in
     if bad:
         # 有非法 ID ⇒ 这一条判据的结论是"坏"（不是"没查成"），并把它报出来。
         return False, bad, (max(int(i) for i in numeric) if numeric else -1)
-    missing: list[str] = []
-    for i in range(len(ids)):
-        # 按数值比，不按固定宽度比：宽度是 `schema.ID_DIGITS` 一处定义的
-        # 而盘上同时存在两种宽度的历史行 ——
-        # 按字面量比会把全部旧行报成"缺号"（那是假读数，不是缺号）。
-        if int(ids[i]) != i:
-            missing.append(S.format_id(i))
-    return (not missing), missing, int(ids[-1])
+    # 按数值比，不按固定宽度比：宽度是 `schema.ID_DIGITS` 一处定义的
+    # 而盘上同时存在两种宽度的历史行 ——
+    # 按字面量比会把全部旧行报成"缺号"（那是假读数，不是缺号）。
+    nums = sorted(int(i) for i in ids)
+    have = set(nums)
+    # 缺号列表同样是集合差：按位比较（第 i 位应当等于 i）在多空洞时会把
+    # 后续所有现有号都算成缺号（0000,0002,0003 会误报 0002 也缺）。
+    missing = [S.format_id(n) for n in range(0, nums[-1] + 1) if n not in have]
+    return (not missing), missing, nums[-1]
 
 
 def _check_1(rep, store):
@@ -826,21 +832,44 @@ def _check_dependency_use_points(rep: Any, store: Any, dependencies: list[dict],
         dep_use = DU.unreadable_reading(
             f"依赖使用点没查成（{type(exc).__name__}: {exc}）⇒ 悬空计数记 unknown（不是 0）")
     _use_counts = dep_use.get("counts") or {}
-    rep.checked["dependency_used_by_ok"] = _use_counts.get("ok")
-    rep.checked["dependency_used_by_dangling"] = _use_counts.get("dangling")
-    rep.checked["dependency_used_by_unknown"] = _use_counts.get("unknown")
-    rep.checked["dependency_used_by_unparsed"] = _use_counts.get("unparsed")
+    _source_counts = dep_use.get("source_counts") or {}
+
+    def _merged_count(bucket: str) -> int | None:
+        """`used_by` 与 `source_stmt_id` 两个使用点的合计（键名仍是旧四格，不新增键）。
+
+        两个面分别在 `dependency_use.used_by_reading` 里数（`counts` / `source_counts`）：
+        只写 `counts` 会让 source 悬空在审计汇总里读成 0（而 warning 又说有一条），
+        所以这里合并；`checked` 的键集不改，避免动冻结的 verify 快照。
+        """
+        vals = [c.get(bucket) for c in (_use_counts, _source_counts)
+                if c.get(bucket) is not None]
+        return sum(vals) if vals else None
+
+    for _bucket in ("ok", "dangling", "unknown", "unparsed"):
+        rep.checked[f"dependency_used_by_{_bucket}"] = _merged_count(_bucket)
     for one in dep_use.get("dangling") or []:
+        _is_source = bool(one.get("source"))
+        _field = "source_stmt_id" if _is_source else "used_by"
+        if _is_source:
+            _what = ("这条依赖的被依赖端（来源）指不到在册行（「靠什么站着」读不出来）。"
+                     "按 `schema.Dependency` 把 source_stmt_id 改成在册命题号，"
+                     "或换一个来源（`source_lit_id` / `source_experiment_id` / "
+                     "`source_doc_id`）。本读数只报不拦")
+        else:
+            _what = ("这条依赖挂在一个不存在的使用点上（「谁用它」读不出来）。"
+                     "按 `schema.Dependency` 的写法改成 `stmt:<号>[#pN]` / "
+                     "`doc:<号>[#claim]` / `experiment:<号>` / `relation:<号>` 之一。"
+                     "本读数只报不拦")
         rep.issues.append(Issue(
             "warning", "dependencies", one.get("dep_id"), "dangling_dependency_used_by",
-            f"`used_by={one.get('used_by')!r}` 指不到在册的行：{one.get('why')} ⇒ "
-            "这条依赖挂在一个不存在的使用点上（「谁用它」读不出来），"
-            "按 `schema.Dependency` 的写法改成 `stmt:<号>[#pN]` / `doc:<号>[#claim]` / "
-            "`experiment:<号>` / `relation:<号>` 之一。本读数只报不拦",
+            f"`{_field}={one.get('used_by')!r}` 指不到在册的行：{one.get('why')} ⇒ "
+            + _what,
         ))
     _unparsed = dep_use.get("unparsed") or []
     if _unparsed:
-        _shown = "、".join(f"{x.get('dep_id')}:{x.get('used_by')}" for x in _unparsed[:5])
+        _shown = "、".join(
+            f"{x.get('dep_id')}:{'source_stmt_id' if x.get('source') else 'used_by'}"
+            f"={x.get('used_by')}" for x in _unparsed[:5])
         rep.issues.append(Issue(
             "warning", "dependencies", None, "unparsed_dependency_used_by",
             f"有 {len(_unparsed)} 条 `used_by` / `source_stmt_id` 读不懂（{_shown}"
@@ -849,9 +878,10 @@ def _check_dependency_use_points(rep: Any, store: Any, dependencies: list[dict],
             "的 `unparsed`",
         ))
     for one in dep_use.get("unknown") or []:
+        _field = "source_stmt_id" if one.get("source") else "used_by"
         rep.issues.append(Issue(
             "warning", "dependencies", one.get("dep_id"), "unknown_dependency_used_by",
-            f"`used_by={one.get('used_by')!r}` 这一档没查成：{one.get('why')} ⇒ "
+            f"`{_field}={one.get('used_by')!r}` 这一档没查成：{one.get('why')} ⇒ "
             "不是「悬空」，也不是「在册」",
         ))
 
@@ -875,6 +905,10 @@ def _check_5(rep, lit_by_id, questions, store):
     documents = store.rows("documents")
     dependencies = store.rows("dependencies")
     findings = store.rows("review_findings")
+    # `source_stmt_id` 是 closed 依赖的第四种来源（schema.Dependency.validate
+    # 已把它列进"必须指向一个已入库的来源"）；写侧会核，存量/直写行由这里核。
+    stmt_ids = {str(r.get("stmt_id") or "") for r in store.rows("statements")
+                if isinstance(r, Mapping)}
 
     exp_by_id = {r["experiment_id"]: r for r in experiments}
     doc_by_id = {r["doc_id"]: r for r in documents}
@@ -977,12 +1011,17 @@ def _check_5(rep, lit_by_id, questions, store):
             lid, xeid = d.get("source_lit_id"), d.get("source_experiment_id")
             sdid = str(d.get("source_doc_id") or "")
             scid = str(d.get("source_claim_id") or "")
+            sstmt = str(d.get("source_stmt_id") or "")
             if lid and lid not in lit_by_id:
                 rep.issues.append(Issue("error", "dependencies", did, "dangling_dep",
                                         f"status='closed' 但 source_lit_id={lid} 不在文献表里 ⇒ 空头支票"))
             elif xeid and xeid not in exp_by_id:
                 rep.issues.append(Issue("error", "dependencies", did, "dangling_dep",
                                         f"status='closed' 但 source_experiment_id={xeid} 不在实验表里 ⇒ 空头支票"))
+            elif sstmt and sstmt not in stmt_ids:
+                # 内部来源：引用我们自己命题台账里的一条命题（与 lit/exp/doc 同权）
+                rep.issues.append(Issue("error", "dependencies", did, "dangling_dep",
+                                        f"status='closed' 但 source_stmt_id={sstmt} 不在 statements 表里 ⇒ 空头支票"))
             elif sdid and sdid not in doc_by_id:
                 # 内部来源：引用我们自己的一篇稿子
                 rep.issues.append(Issue("error", "dependencies", did, "dangling_dep",
@@ -2246,8 +2285,17 @@ def _check_13(rep, store) -> None:
         _hay = (str(_s.get("label") or "") + " " + str(_s.get("proof_text") or "")).lower()
         if any(k in _hay for k in _formal_keys):
             continue
-        if _NP.find_signed_exhaustion_for_column(experiments, _s.get("proof_text")) is not None:
-            continue
+        _exh = _NP.find_signed_exhaustion_for_column(experiments, _s.get("proof_text"))
+        if _exh is not None:
+            # 结构上对（E 写的穷举行）不等于 V 签过：2026-12-14 起 E 自报的
+            # `signed_by` 不再构成第三方签名，必须是 V 的台账里真有那一签。
+            try:
+                if bool(_NP.exhaustion_backing(
+                        _exh, root=store.root, statements=statements,
+                        statement_id=_sid).get("backed")):
+                    continue
+            except Exception:  # noqa: BLE001 —— 真签读不出来不认背书
+                pass
         rep.issues.append(Issue(
             "warning", "statements", _sid, "proof_stmt_without_formal_backing",
             f"命题自称 proof，但台账里没有与它对应的 formal 实验（已有键 {_formal_keys[:4]}），"

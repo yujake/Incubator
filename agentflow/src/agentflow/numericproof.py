@@ -1799,14 +1799,21 @@ def latest_third_party_sign(root: Any, *, proof_text: Any = "",
         else:
             try:
                 sign = None
+                # 命题台账是多证明共用的：不能拿「全表最后一行」当这一份的最近一签
+                # （`#p2` 后签 / 后判会把已签的 `#p1` 遮住）。取「盖住这一份的最后一行」；
+                # 一行都不盖住这一份时，才保留全表最后一行用作旧版诊断。
+                matched_sign = None
                 for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                     if not line.strip():
                         continue
                     row = json.loads(line)
                     if not isinstance(row, dict):
                         continue
-                    # 最近一签 = 最后一行；这里只留下"最近"这一份的读数（不做"任一成立即算"）。
+                    # 同一份正文被签过多次时仍以最后一次为准（不做"任一成立即算"）。
                     sign = (lineno, row)
+                    if _sign_row_pins(row, want=want, want_object=want_object,
+                                      want_path=want_path):
+                        matched_sign = (lineno, row)
             except Exception as exc:  # noqa: BLE001 —— 读不动/坏行 ⇒ 没查成
                 out["why"] = (f"台账 {sid}.jsonl 读不出来（{type(exc).__name__}: {exc}）⇒ "
                               "这一格没查成，不许当成签过、也不许当成没签过")
@@ -1816,13 +1823,14 @@ def latest_third_party_sign(root: Any, *, proof_text: Any = "",
                 statement_why = f"`{_VR.VERIFICATIONS_DIR}/{sid}.jsonl` 是空台账（一行都没有）"
             else:
                 lineno, last = sign
+                matched = matched_sign is not None
+                if matched:
+                    lineno, last = matched_sign
                 ledger = (f"{_VR.VERIFICATIONS_DIR}/{sid}.jsonl#"
                           f"{last.get('verification_id') or f'line{lineno}'}")
-                matched = _sign_row_pins(last, want=want, want_object=want_object,
-                                         want_path=want_path)
                 out.update(found=bool(matched),
                            row=dict(last) if matched else {},
-                           signable=bool(_VR.row_signable(last)),
+                           signable=bool(_VR.row_signable(last)) if matched else False,
                            verdict=str(last.get("verdict") or ""),
                            proof_sha256=str(last.get("proof_sha256") or ""),
                            ledger=ledger,
@@ -1831,8 +1839,8 @@ def latest_third_party_sign(root: Any, *, proof_text: Any = "",
                     out["why"] = (f"{out['ledger']} 是最近一签，verdict={out['verdict']!r}、"
                                   "指纹与这一份相符")
                     return out
-                # 认到了"这一条命题的最近一签"、但它盖的不是这一份（正文或对象对不上）⇒
-                # 这是"签的是旧版"那一档的证据，不折进"从没审过"。
+                # 这一条命题的台账里没有任何一行盖住这一份（正文或对象对不上）⇒
+                # 用全表最后一行作「签的是哪一版」的诊断，不折进"从没审过"。
                 out.update(stale=True, stale_row=dict(last), stale_ledger=ledger)
                 statement_why = (f"{ledger} 是最近一签（verdict={out['verdict']!r}），"
                                  "而它的指纹与这一份对不上 —— "
@@ -1943,6 +1951,19 @@ def third_party_problems(proof_text: Any, *, root: Any = None,
                 f"（{sig['ledger']}）⇒ 那一签没有签住它，这一条不许 proof。"
                 "改完证明栏要重新送审（新的一签盖住新的正文），"
                 f"在那之前这一条最多是 {SUPPORTED_ONLY_KIND}（{SUPPORTED_ONLY_LABEL}）"]
+    if not sig.get("signable"):
+        from . import verifications as _VR
+
+        row = dict(sig.get("row") or {})
+        try:
+            blockers = _VR._bit3_blockers(row)
+        except Exception as exc:  # noqa: BLE001 —— 判据坏了也不许当成签住了
+            blockers = f"签不住的逐项原因读不出来（{type(exc).__name__}: {exc}）"
+        return [f"缺 V 的会审签名：{sig.get('ledger') or '台账行'} 那一签签不住："
+                f"{blockers}。「成立」只是 V 的陈述，不是可复算的凭据。"
+                "改完证明栏让 V 重新会审（产物是 `verifications/<命题号>.jsonl` 的"
+                "一行，带秘书判定且没有再未解决的 error），再按这一份正文重登记；"
+                f"补不齐就最多是 {SUPPORTED_ONLY_KIND}（{SUPPORTED_ONLY_LABEL}）"]
     return []
 
 

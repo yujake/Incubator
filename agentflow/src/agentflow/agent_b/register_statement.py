@@ -1128,7 +1128,8 @@ def _bits_after_canonical_write(row: Mapping, fresh: Mapping | None) -> dict:
     ev["proof_source"] = str(fresh_ev.get("proof_source") or "")
     # 第 3 位：这一笔按现行正文认到的签（`bits_after_sign` 的产物）要跟着正文一起落，
     # 不是"换正文顺手把旧的签擦掉"，也不是"留着旧的那一套就算签过"。
-    for key in (_EB.REVIEWED_BY_PROOF_KEY, _EB.REVIEWED_SHA_BY_PROOF_KEY, "reviewed_by"):
+    for key in (_EB.REVIEWED_BY_PROOF_KEY, _EB.REVIEWED_SHA_BY_PROOF_KEY,
+                "reviewed_by", "reviewed_source"):
         if key in fresh_ev:
             ev[key] = fresh_ev[key]
     if bool(new.get("reviewed")):
@@ -3354,7 +3355,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             no = int(entry["proof_no"])
             text = str(entry["text"])
             if no in have:
-                if str(have[no]).strip() == text.strip():
+                # 与 canonical 分支（以及 `_unsigned_proof_gate`）同一个逐字口径：
+                # 只改首尾空白也是一次改稿，不能静默折成 already。
+                if str(have[no]) == text:
                     out["already"].append(no)
                     continue
                 if not replace_existing:
@@ -11253,27 +11256,50 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         # r34b 的真机现场：`statements` 0 行时 V 审完只能报 `statement_missing`，那一签
         # 没有落点。现在它落在 `verifications/pending/<sha>.jsonl`；命题后来登记上了，
         # 而"先签后登记"与"先登记后签"必须是同一件事 ⇒ 这一格按这一份正文的 sha
-        # 去 pending 里认领。认不到就还是没签（`out["why"]` 里已经写着为什么）。
-        try:
-            pending = VR.pending_sign(getattr(self.store, "root", None) or "",
-                                      proof_shas=(sha,))
-        except Exception as exc:  # noqa: BLE001 —— pending 读不动 ⇒ 没查成，不是"没有签"
-            out.update(checked=False,
-                       why=(f"`verifications/{VR.PENDING_DIR_NAME}/` 读不出来"
-                            f"（{type(exc).__name__}: {exc}）⇒ 第 3 位没查成"))
+        # 去 pending 里认领。判据只走 `proof_review_gap` 这一处（秘书轴 / 未解决
+        # error / 引用核实 / 认领后的连续票数都在它里面）；不许再拿 `verdict` 字面认签。
+        _pending_gap: dict = {}
+        for _row_now in same:
+            _sid_now = str(_row_now.get("stmt_id") or "")
+            _no_now = 0
+            for _n, _t in VR.proof_list(_row_now):
+                if _PR.proof_sha(str(_t or "")) == sha:
+                    _no_now = int(_n)
+                    break
+            if _no_now < 1:
+                _row_now, _no_now = dict(_row_now, proof_text=want), 1
+            try:
+                _gap = VR.proof_review_gap(root, _row_now, proof_no=_no_now)
+            except Exception as exc:  # noqa: BLE001 —— 没查成不是"没有签"
+                out.update(checked=False,
+                           why=(f"{_sid_now} 的 pending 认签没读成"
+                                f"（{type(exc).__name__}: {exc}）⇒ 第 3 位没查成"))
+                continue
+            if not bool(_gap.get("checked")):
+                out.update(checked=False,
+                           why=(f"{_sid_now} 的 pending 认签没查成"
+                                f"（{str(_gap.get('why') or '')[:200]}）⇒ 第 3 位没查成"))
+                continue
+            if _gap.get("ok"):
+                out.update(signed=True, stmt_id=_sid_now, state="signed",
+                           verification_id=str(_gap.get("verification_id") or ""),
+                           streak=int(_gap.get("streak") or 0),
+                           need=int(_gap.get("need") or 0),
+                           why=(f"{_gap.get('ledger') or '认签'} 的签经 proof_review_gap 判 "
+                                f"signed（state={_gap.get('state')}；"
+                                f"pending={bool(_gap.get('pending'))}）—— 按这一份正文的 sha "
+                                "认领到，于是「先签后登记」与「先登记后签」是同一件事"))
+                return out
+            if not _pending_gap:
+                _pending_gap = _gap
+        if _pending_gap:
+            out.update(state=str(_pending_gap.get("state") or out.get("state") or "unsigned"),
+                       stmt_id=str(_pending_gap.get("statement_id") or out.get("stmt_id") or ""),
+                       verification_id=str(_pending_gap.get("verification_id") or ""),
+                       streak=int(_pending_gap.get("streak") or 0),
+                       need=int(_pending_gap.get("need") or 0),
+                       why=str(_pending_gap.get("why") or out.get("why") or ""))
             return out
-        if pending.get("found") and str(pending.get("verdict") or "") == "成立":
-            out.update(signed=True,
-                       stmt_id=str(out.get("stmt_id") or ""),
-                       verification_id=str(pending.get("ledger") or "").split("#")[-1],
-                       why=(f"{pending.get('ledger')} 是命题还没在册时 V 审的那一签"
-                            f"（verdict={pending.get('verdict')!r}）—— 按这一份正文的 sha "
-                            "认领到，于是「先签后登记」与「先登记后签」是同一件事"))
-            return out
-        if pending.get("found"):
-            out["why"] = (f"命题还没在册时 V 审过这一份，但那一签的结论是 "
-                          f"{pending.get('verdict')!r}（不是「成立」）⇒ 这一条仍没有签住")
-            out["state"] = "rejected"
         return out
 
     def _e_signed_exhaustion(self, proof_text: Any) -> dict | None:
@@ -11284,14 +11310,28 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         证明库，证明栏写程序地址（相对于仓库）」。⇒ 这一类命题的第三方签名是 V 的那一签
         （材料是 E 写的那一份程序 + ②③），不是 V 的逐行走查（逐行走查对数值证据不适用，
         见 `numericproof.verifier_problems`）。
-        本方法只做一次查表，判据本体在 `numericproof.find_signed_exhaustion_for_column`。
+        本方法先做一次结构查表（`find_signed_exhaustion_for_column` 只筛「E 写的
+        穷举行」），再问真签读口 `numericproof.exhaustion_backing`：结构上对不等于
+        V 签过 —— 2026-12-14 之后 E 自报的 `signed_by` 已不再构成第三方签名。
         """
         rows: list = []
         try:
             rows = list(self.store.rows("experiments"))
         except Exception:  # noqa: BLE001 —— 读不到台账就是"没有这一签"（不许当成有）
             rows = []
-        return _NP.find_signed_exhaustion_for_column(rows, proof_text)
+        hit = _NP.find_signed_exhaustion_for_column(rows, proof_text)
+        if hit is None:
+            return None
+        try:
+            statements = list(self.store.rows("statements"))
+        except Exception:  # noqa: BLE001 —— 读不到语句行就只按 pending 认，不猜已签
+            statements = []
+        try:
+            backing = _NP.exhaustion_backing(
+                hit, root=getattr(self.store, "root", ""), statements=statements)
+        except Exception:  # noqa: BLE001 —— 真签读不出来不等于签过
+            return None
+        return hit if bool(backing.get("backed")) else None
 
     def _self_authored_gate(self, *, origin: str, kind: str, lit_id: str,
                             statement_full: str, proof_text: str,
@@ -11408,4 +11448,3 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 "checked": bool((got.get("reading") or {}).get("checked")),
                 "verification_id": str((got.get("reading") or {}).get("verification_id") or ""),
                 "why": str((got.get("reading") or {}).get("why") or "")}
-
