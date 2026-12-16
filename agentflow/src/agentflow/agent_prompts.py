@@ -2628,7 +2628,7 @@ def _toolchain_readings() -> tuple[Mapping[str, Any], Mapping[str, Any]] | None:
         except Exception:  # noqa: BLE001 —— 开关读不懂 ⇒ 按关处理（与 settings 的 fail-closed 同口径）
             enabled = False
         if enabled:
-            # 开关开着时，Mathlib 那一格用**自检第 ⑤ 步的实测读数**，不用盘面投影。
+            # 开关开着时，Mathlib 那一格用自检第 ⑤ 步的实测读数，不用盘面投影。
             # 不带 `reading` 的 `TC.mathlib_state()` 只读盘面 ⇒ 它回 "没查成"（`unknown`），
             # 而同一进程里 L 的 `formalize` / `check_formal` 会真的跑一次自检拿到 "usable"。
             # 真机 2026-12-16 projects/my-research-6（stmt:000165）：TOOLCHAIN_FACTS 写

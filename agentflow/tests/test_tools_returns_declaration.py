@@ -1890,7 +1890,7 @@ CONDITIONAL_KEYS: dict[str, frozenset[str]] = {
     # `if deploy.get("v_sign")` 那一支产出 —— 即「这一轮真的拿到 / 回读到 V 的签」。
     # 探针那一次调用走的是「计划里没有可推进的子目标」那一档（`attack.create_plan`
     # 的探针参数不给 `subgoals`），必然看不到它们；而把这三格从 `returns=` 里删掉
-    # 会让模型不知道这一格存在（`agent_skills.py:1915-1916` 正教它读这三格）。
+    # 会让模型不知道这一格存在（`agent_skills.py:2201-2202` 正教它读这三格）。
     # 取样路径见 `test_the_proof_path_returns_the_conditional_v_sign_keys`（把
     # `_deploy` 打桩成「这一轮拿到签」，其余走同一条 `out` 装配）。
     "attack.step": frozenset({"v_sign", "delivery_state", "delivery_label"}),

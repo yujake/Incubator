@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""开关开着时 TOOLCHAIN_FACTS / TOOLCHAIN_FORMAL 的 Mathlib 一格要用自检第 ⑤ 步的**实测读数**。
+"""开关开着时 TOOLCHAIN_FACTS / TOOLCHAIN_FORMAL 的 Mathlib 一格要用自检第 ⑤ 步的实测读数。
 
 ## 现场（2026-12-16 projects/my-research-6，stmt:000165 的出现化）
 
 `TC.mathlib_state()` 不带 `reading` 时只读盘面（纯读、不起进程）⇒ 它回 `unknown`
-（"第⑤步没给出结论"）。L 的提示词按这行读数办事：「Mathlib：**没查成** …… ⇒ 按不 import
+（"第⑤步没给出结论"）。L 的提示词按这行读数办事：「Mathlib：没查成 …… ⇒ 按不 import
 任何库的自足文件写」，于是它放弃了本机可用的 Mathlib（`doctor` 实测 usable、import 图论
 13.8s 过），写了 10,892 字节自足文件。可同一进程里 L 的 `check_formal` / `formalize` 自己
 会跑那五步自检、拿到 `usable` —— 两处读数打架，模型信了提示词那一行。

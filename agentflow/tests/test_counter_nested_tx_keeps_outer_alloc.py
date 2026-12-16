@@ -5,7 +5,7 @@
 
 `projects/my-research-6` 的 L `formal.record`：外层 `store.tx("experiments")` 里
 `alloc_id("experiment", segment="L")` 拿到 `500000`、缓存推进到 `500001`；同一线程上
-charge 写回起了一笔 `store.tx`，它取 `counters` 锁就因为**同线程重入**失败（locktrace
+charge 写回起了一笔 `store.tx`，它取 `counters` 锁就因为同线程重入失败（locktrace
 `event=reentrant`、`actor=tokenmeter:writeback`、`thread=agentflow-summon-t-000164`）。
 `Store.tx` 的 `finally` 无条件把 `self._dirty_counters = None`，于是外层提交时
 `_merge_counters_for_commit` 退回盘上的旧值（0）⇒ 合并结果 0（audit 事件
@@ -15,7 +15,7 @@ charge 写回起了一笔 `store.tx`，它取 `counters` 锁就因为**同线程
 ## 判据
 
 - 正控：外层事务 alloc 之后，一笔同线程重入的 `store.tx` 失败；外层照常提交 ⇒ 计数器
-  **必须前进到 已发号 + 1**（本文件的主断言）；
+  必须前进到 已发号 + 1（本文件的主断言）；
 - 反真空：把 `store.py` 的守卫改回"无条件清"（`finally` 里直接赋值）之后，同一条断言
   必须变红（调 `_naive_clear` 的副本做负控）；
 - 常态对照：事务体里 alloc 之后抛错（事务真的取过号）⇒ 计数器必须清掉
