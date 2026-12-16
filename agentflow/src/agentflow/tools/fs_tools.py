@@ -64,7 +64,7 @@ CONDUCTOR_FS_TOOLS: tuple[str, ...] = ("fs.list", "fs.read", "fs.search", "fs.st
 #: `tests/test_rehearsal_c11_formal.py` 写的设计意图（「L 的工具面没有 `table.*`
 #: （结构上碰不到命题行）」）—— 那一侧的口径一直是"L 的写只有两条正路"：
 #:
-#:   · `formal.formalize`：源码、逐步对照 `code/formal/<名>.steps.jsonl` 与 sha
+#:   · `formal.formalize`：源码、逐步对照 `out/formal-logs/<名>.steps.jsonl` 与 sha
 #:     **同一笔**落盘（手写/改 `.lean` 会让对照表与源码脱钩，而"忠实复述"正是
 #:     L 的判据）；
 #:   · `formal.record`：`experiments` 那一行（写集里唯一的一格）。

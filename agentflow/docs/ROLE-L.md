@@ -176,7 +176,7 @@ if str(role) not in STATEMENT_WRITER_ROLES:
 | `statement_id` / `statement_source` | 被形式化的是哪一条；不给编号时唯一合法来源是"claim 与台账正文逐字相同且唯一" | `src/agentflow/specs/l.py` 的模块 docstring「忠实复述是机器读数，不是一句自述」一节 |
 | `coverage` | `steps_total` / `steps_mapped` / `unmapped` / `sorry_lines`；漏一步或有 sorry ⇒ 只能 `unknown` | `src/agentflow/specs/l.py::ACTIONS` |
 | `checker_status` 与 `status` | **刻意分开两格**：前者是检查器原话，后者是叠加逐步对照后的综合结论（"机器核过了"≠"这一趟算数"） | `src/agentflow/specs/l.py` 的模块 docstring「忠实复述是机器读数，不是一句自述」一节 |
-| `faithfulness` / `steps_path` | 逐步对照落 `code/formal/<名字>.steps.jsonl` | `src/agentflow/specs/l.py::ACTIONS` |
+| `faithfulness` / `steps_path` | 逐步对照落 `out/formal-logs/<名字>.steps.jsonl`（2026-12-16 起；旧落点 `code/formal/` 仍读得懂） | `src/agentflow/specs/l.py::ACTIONS` |
 
 失败要分类（`src/agentflow/specs/l.py::SPEC.brief.policy`）：
 `compile_error` / `uses_sorry` / `extra_axioms` / `decl_mismatch` = **查了没通过**（`failed`）；

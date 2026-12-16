@@ -29,7 +29,7 @@ compile_error。所以 L 自己从源码里把 `namespace … end` 的限定算�
 `statementbody.body_of(row)` 非空、`proof_text` 非空、`claim` 与该行正文逐字相同），
 四条任一不成立 ⇒ 受控拒绝、一个字节都不写；没给时只认一种可证明的来源 —— `claim` 与
 某一行的正文逐字相同且唯一（`statement_source="claim_match"`）；两者都做不到时，
-表里一行命题都没有 ⇒ `no_ledger`，否则拒绝。`code/formal/<名字>.steps.jsonl` 是逐步
+表里一行命题都没有 ⇒ `no_ledger`，否则拒绝。`out/formal-logs/formal-<6位号>.steps.jsonl` 是逐步
 对照表，一行一步 `{"proof_step", "quote", "lean_lines", "how"}`：`quote` 是
 `proof_text` 第 k 步压掉连续空白之后的前 60 字（逐字截取，不转述、不摘要），
 `lean_lines` 是 `[起, 止]` 行号，`how` 见 `HOW_VALUES`。`coverage` 随返回值给出
@@ -303,7 +303,7 @@ class _Formalize:
                 name=stem, written=False)
 
         # ---- 忠实复述的第一道闸：先钉住"被形式化的是 B 的哪一条"，再写盘。
-        # 位置刻意在所有写操作之前：被拒时盘上不许出现新 .lean / 新 .steps.jsonl。
+        # 位置刻意在所有写操作之前：被拒时盘上不许出现新 .lean / 新 .steps.jsonl（逐步对照表落 `out/formal-logs/`）。
         picked = self._pick_statement(claim=claim, statement_id=statement_id,
                                       proof_no=proof_no)
         if not picked.get("ok"):
@@ -446,13 +446,14 @@ class _Formalize:
                   **{"path": rel, "program_id": program_id,
                      "sha256": sha256_of_bytes(payload), "bytes": len(payload)})
 
-        # ---- 逐步对照落盘（与 .lean 同目录、同号同后缀）
+        # ---- 逐步对照落盘（同号同后缀；2026-12-16 起落 `out/formal-logs/`，与 E 的日志同族）
         steps_rel = ""
         rows = list(reading.get("rows") or [])
         if rows:
             steps_rel = _PP.formal_steps_rel(program_id, path_no)
             try:
                 steps_target = self._resolve(steps_rel)
+                steps_target.parent.mkdir(parents=True, exist_ok=True)
                 steps_target.write_bytes(_jsonl_bytes(rows))
             except (ExperimentError, OSError) as exc:
                 return self._with_report(

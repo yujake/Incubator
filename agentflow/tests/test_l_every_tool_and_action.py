@@ -49,7 +49,7 @@ LABEL = "加零不改变自然数"
 STEPS = 12
 #: 盘上两个产物的名字（2026-11-30 起由 `formal` 号段决定：新工作区第一次是 000000）。
 LEAN_REL = "code/formal/formal-000000.lean"
-STEPS_REL = "code/formal/formal-000000.steps.jsonl"
+STEPS_REL = "out/formal-logs/formal-000000.steps.jsonl"
 DECL_SHORT = "add_zero_probe"
 DECL_FULL = "LProbe.add_zero_probe"
 

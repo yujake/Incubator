@@ -130,7 +130,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "忠实复述是可核的读数，不是一句自述：被形式化的那一条由 statement_id 钉住"
         "（不给编号时只认「claim 与台账正文逐字相同且唯一」这一种来源，转述过的 claim 认不出来），"
         "源码里每一步用独占一行的 `-- step <k>` 标出落点、补的假设用 `-- assume <文本>` 标出，"
-        "逐步对照写进 code/formal/formal-<6位号>.steps.jsonl；返回的 coverage 给出"
+        "逐步对照写进 out/formal-logs/formal-<6位号>.steps.jsonl；返回的 coverage 给出"
         "steps_total / steps_mapped / unmapped / sorry_lines。漏一步或有 sorry ⇒ 结论只能是 unknown。"
         "有一条定理好几份证明时，必须用 proof_no 指明验的是哪一份（第 4 位是二维的：每条证明"
         "一格；程序名走六位编号：`#p1` 落 code/formal/formal-<6位号>.lean，其余落 code/formal/formal-<6位号>__p<n>.lean）："
@@ -253,7 +253,7 @@ SPEC = AgentSpec(
             "你没有通用写口（`fs.write` / `fs.edit` / `fs.delete` / `fs.move` 与"
             "`table.create` / `table.update` / `table.delete` 都不在你面上，缺它们不是漏接线）："
             "盘上写东西只有 `formal.formalize` 一条路 —— 它把源码、逐步对照 "
-            "`code/formal/formal-<6位号>.steps.jsonl` 与 sha **同一笔**落盘（手写或改 `.lean` 会让对照表"
+            "`out/formal-logs/formal-<6位号>.steps.jsonl` 与 sha **同一笔**落盘（手写或改 `.lean` 会让对照表"
             "与源码脱钩，而「忠实复述」正是你被验的那一条）；台账里只有 `formal.record`"
             "落的那一行 `experiments`（写集只有这一格）。要改源码就再交一次 `formalize`，"
             "不要找别的写入口。",

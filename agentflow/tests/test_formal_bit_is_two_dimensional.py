@@ -478,7 +478,7 @@ def test_the_second_path_gets_its_own_file_name(tmp_path: pathlib.Path,
     assert (tmp_path / "ws" / path).is_file(), (
         "盘上没有 __p2 那一份", _formal_files(tmp_path))
     steps = str(got.get("steps_path") or "")
-    assert steps == "" or steps == path[: -len(".lean")] + ".steps.jsonl", steps
+    assert steps == "" or steps == "out/formal-logs/" + path.rsplit("/", 1)[-1][: -len(".lean")] + ".steps.jsonl", steps
 
 
 # ============================================================ ⑥ 忠实（sha / path_source）

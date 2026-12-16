@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **516 个 `.py`、409,846 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,914 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **516 个 `.py`、409,897 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,914 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1347,7 +1347,7 @@
 |---|---:|---|---|
 | `inherit.py` | 300 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_closure.py` | 788 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_closure.py` | 800 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_filter.py` | 674 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
@@ -1368,8 +1368,8 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `programpaths.py` | 522 | 程序文件命名的唯一实现：`exp_path` / `formal_path` / `steps_path` / `log_path` 拼 `code/exp/exp-<6位>.py`、`code/formal/formal-<6位>.lean`（带同号的 steps 对照文件与 `__p<n>` 后缀）、`out/exp-logs/exp-<6位>.log`；L 的 `formal` 号段在 `data/counters.json` 里发号（六位用尽受控抛错，不静默升位宽） | 第 1 层 · 数据面（`webui.readers` / `wellformed.naming` / `inherit` 三处读口共用这一份形状，不各拼一遍） |
-| `programmigrate.py` | 345 | 程序命名迁移（`repair --fix-program-names`，幂等、缺省干跑）：旧描述式名 → 六位号形状，搬程序与日志、按同一张映射改七张表的路径格；两个阶段都先记 `undo`，任一步抛错按它搬回去 | 第 1 层 · 数据面（工作区级迁移动作，不是模型的动作；改台账路径格复用 `inherit_renumber.rewrite_obj`，不另写一份） |
+| `programpaths.py` | 540 | 程序文件命名的唯一实现：`exp_path` / `formal_path` / `steps_path` / `log_path` 拼 `code/exp/exp-<6位>.py`、`code/formal/formal-<6位>.lean`（带同号的 steps 对照文件与 `__p<n>` 后缀）、`out/exp-logs/exp-<6位>.log`；L 的 `formal` 号段在 `data/counters.json` 里发号（六位用尽受控抛错，不静默升位宽） | 第 1 层 · 数据面（`webui.readers` / `wellformed.naming` / `inherit` 三处读口共用这一份形状，不各拼一遍） |
+| `programmigrate.py` | 364 | 程序命名迁移（`repair --fix-program-names`，幂等、缺省干跑）：旧描述式名 → 六位号形状，搬程序与日志、按同一张映射改七张表的路径格；两个阶段都先记 `undo`，任一步抛错按它搬回去 | 第 1 层 · 数据面（工作区级迁移动作，不是模型的动作；改台账路径格复用 `inherit_renumber.rewrite_obj`，不另写一份） |
 | `statementrowcells.py` | 538 | `statements` 行内两格的自洽判据与修复（`repair --fix-proof-text` / `--fix-manuscript-id`）：`proof_text` 的正文 sha 对 `proof_sha256`、`manuscript_id` 对 `proof_no` 指向的那份稿的号（号从路径取）；两把尺（正文 sha / 整文件字节 sha）并列进读数，缺省干跑、`--apply` 一行一笔事务、修完逐格回读 | 第 1 层 · 数据面（两把尺都来自数据面；`v_vocab.PROOFS_KEY` 只是键名常量，不引入角色依赖） |
 | `inherit_guard.py` | 511 | 经验继承的前置守卫（纯读）：`preflight` 三档 —— 空目标 / 非空但每一行都归到已登记来源（追加注册放行）/ 其余受控拒 `target_not_empty`；另逐表比 `schema_version`（不等 ⇒ `schema_version_mismatch`） | 第 1 层 · 数据面（要在 `inherit` 入口 import 它之前就能判；不写盘、不发号、不改一行） |
 

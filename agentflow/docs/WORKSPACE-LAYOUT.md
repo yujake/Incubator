@@ -59,6 +59,7 @@
 |---|---|---|
 | `out/clock/` | `clockbase.py:41-46` / `clockwaitany.py:67/300` | `state.json`、`wake.json`、`waits.json`、`wait_any.json`、`handoffs.json` |
 | `out/exp-logs/` | `agent_e/run_experiment.py:521` | `<实验号>.log`（B 类） |
+| `out/formal-logs/` | `programpaths.STEPS_DIR`（2026-12-16：Lean 的逐步对照表，与 E 的日志同族） | `formal-<6位号>.steps.jsonl`（B 类） |
 | `out/experiments/` | `exhaustionreport.py:72-115` | `<实验号>/exhaustion.md`（B 类） |
 | `out/invalid/` | `agent_loop.py:1112` | `<会话号>-<角色>-step<N>.txt`（B 类） |
 | `out/package/` | `papercompile.py:57-95` | `main.tex`、`main.pdf`、`mapping-appendix.tex`、`MAPPING.json`、`MAPPING.md`、`ACCEPTANCE-TARGETS.json`、`COMPILE-RECEIPT.json` + `compile-<时间戳>.log`、`main.<引擎后缀>` |
@@ -91,6 +92,7 @@
 | 模式 | 生成者 | 例 |
 |---|---|---|
 | `out/exp-logs/<4-6位>.log` | `agent_e/run_experiment.py:521` | `out/exp-logs/000000.log` |
+| `out/formal-logs/formal-<6位>.steps.jsonl` | `programpaths.formal_steps_rel` | `out/formal-logs/formal-000002.steps.jsonl` |
 | `out/experiments/<4-6位>/exhaustion.md` | `exhaustionreport.py:115` | — |
 | `out/invalid/<会话号>-<角色>-step<N>.txt` | `agent_loop.py:1112` | `out/invalid/2026-11-22n-B-step20.txt` |
 | `out/roster/<父>-{index,surfaces,retired}.jsonl` | `secretary_ledger.py::roster_path` | `out/roster/t-000001-retired.jsonl` |
@@ -129,7 +131,7 @@ B 类的名字是「框架认领它的凭证」：名字不对，这份产物就
 
 | 自由档 | 目录 | 模式（可执行） | 层级上限 | 允许的例 | 违规的例 |
 |---|---|---|---|---|---|
-| 实验脚本 | `code/` | `<名>.py` / `<名>.lean` / `<名>.steps.jsonl`，名字 `[A-Za-z0-9_][A-Za-z0-9_.-]*` | `code/<名>` 或 `code/<一层目录>/<名>`（**不许第三层**） | `code/exp/lpsec_validate.py`、`code/formal/000004.lean` | `code/a/b/c.py`、`code/exp/x.txt` |
+| 实验脚本 | `code/` | `<名>.py` / `<名>.lean`（逐步对照 `.steps.jsonl` 2026-12-16 起落 `out/formal-logs/`，旧落点仍读得懂），名字 `[A-Za-z0-9_][A-Za-z0-9_.-]*` | `code/<名>` 或 `code/<一层目录>/<名>`（**不许第三层**） | `code/exp/lpsec_validate.py`、`code/formal/000004.lean` | `code/a/b/c.py`、`code/exp/x.txt` |
 | 草稿本 | `notes/` | `<角色>[-<实例>].md`，实例标签 `[A-Za-z0-9._-]{1,40}` | 一层 | `notes/A.md`、`notes/A-A1.md`、`notes/B-B-digest1.md` | `notes/probe.md`（不以角色开头）、`notes/A/sub/x.md` |
 | 草稿区 | `work/<角色>/` | `<名>.md`，名字 `[A-Za-z0-9][A-Za-z0-9._-]{0,119}` | 一层 | `work/E/lp3-section-report.md`、`work/A/draft.md` | `work/A/sub/x.md`、`work/A/x.json` |
 | 面池里的槽位 | `out/surfaces/<父>/` | `S<两位>`（池发的号） | 槽位目录里随便（那是子代理自己的根） | `out/surfaces/t-000001/S01/` | `out/surfaces/t-000001/scratch/` |

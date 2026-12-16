@@ -11,7 +11,7 @@
 1. 数值实验程序：`experiments.code_path` 上的 `.py` ⇒ `code/exp/exp-<实验号>.py`
    （号 = 那一行的行号；两条行共用一份程序时都指同一份 —— 号绑"首次落库的那一行"）；
 2. Lean 程序：`experiments.code_path` 上的 `.lean` ⇒ `code/formal/formal-<新号>.lean`
-   （号由 `programpaths` 的 `formal` 号段发；同名的 `.steps.jsonl` 一起搬，`__p<n>` 后缀保留）；
+   （号由 `programpaths` 的 `formal` 号段发；同号逐步对照搬到 `out/formal-logs/`，`__p<n>` 后缀保留）；
 3. 实验日志：`artifact_paths` 上的 `out/exp-logs/<旧名>.log` ⇒ `out/exp-logs/exp-<实验号>.log`；
 4. 台账里的引用：七张表里所有路径格里出现的旧路径，一律按同一张映射逐条改
    （实现是 `inherit_renumber.rewrite_obj` —— 继承那一层"改路径格"的唯一实现，不另写一份）。
@@ -128,7 +128,26 @@ def plan(root: str | Path) -> dict[str, Any]:
         if rel.lower().endswith(".lean"):
             old_steps = rel[: -len(_PP.LEAN_SUFFIX)] + _PP.STEPS_SUFFIX
             if (root_p / old_steps).is_file():
-                rel_map[old_steps] = new_rel[: -len(_PP.LEAN_SUFFIX)] + _PP.STEPS_SUFFIX
+                _new_reading = _PP.program_reading(new_rel)
+                rel_map[old_steps] = _PP.formal_steps_rel(
+                    str(_new_reading.get("id") or ""), max(1, int(_new_reading.get("proof_no") or 1)))
+    # ---- ①b 逐步对照表：旧落点 `code/formal/*.steps.jsonl` ⇒ `out/formal-logs/`
+    # 2026-12-16 业主：「Lean的log同E侧一样放在out里而非和代码混放」。`.lean` 本身已经是
+    # 规范名时上面那一支不产生映射 ⇒ 这里单独扫盘：每份规范 `.lean` 的同号 steps 表若还在
+    # 旧落点，就搬成规范落点（只搬文件与台账引用；内容一个字不动）。
+    _formal_dir = root_p / _PP.FORMAL_DIR
+    if _formal_dir.is_dir():
+        for _path in sorted(_formal_dir.glob(f"*{_PP.STEPS_SUFFIX}")):
+            _old = _path.relative_to(root_p).as_posix()
+            if _old in rel_map:
+                continue
+            _reading = _PP.program_reading(_old)
+            _fid = str(_reading.get("id") or "")
+            if not _fid:
+                continue
+            _new_steps = _PP.formal_steps_rel(_fid, max(1, int(_reading.get("proof_no") or 1)))
+            if _new_steps and _new_steps != _old and not (root_p / _new_steps).exists():
+                rel_map[_old] = _new_steps
     # ---- ② 实验日志（`out/exp-logs/<旧名>.log` ⇒ `exp-<行号>.log`）---------------
     for row in sorted(tables.get("experiments") or [],
                       key=lambda r: str(r.get("experiment_id") or "")):

@@ -14,7 +14,7 @@
 | E 的数值实验程序 | `code/exp/exp-<6位>.py` | `experiments.experiment_id`（首次落这份程序的那一行） |
 | E 的实验日志 | `out/exp-logs/exp-<6位>.log` | 同一行的实验号（一次实验一份日志） |
 | L 的 Lean 程序 | `code/formal/formal-<6位>.lean` | `data/counters.json` 的 `formal` 号段（本模块发号） |
-| L 的逐步对照 | `code/formal/formal-<6位>.steps.jsonl` | 同上（与 `.lean` 同一个号） |
+| L 的逐步对照 | `out/formal-logs/formal-<6位>.steps.jsonl` | 同上（与 `.lean` 同一个号；与 E 的日志同一族：产物在 `out/` 下、不与源码混放） |
 | `#p2` 起的 Lean 程序 | `code/formal/formal-<6位>__p<n>.lean` | 同上（`__p<n>` 是 `formalize` 既有约定，见那一处） |
 
 ## 为什么 E 不新开号段、L 要新开
@@ -61,6 +61,9 @@ EXP_DIR = "code/exp"
 FORMAL_DIR = "code/formal"
 #: E 的实验日志落点（工作区相对）。
 LOG_DIR = "out/exp-logs"
+#: L 的逐步对照表落点（工作区相对）。2026-12-16 业主：「Lean的log同E侧一样放在out里
+#: 而非和代码混放」—— 与 E 的 `out/exp-logs/` 同族：产物在 `out/` 下、不与源码混放。
+STEPS_DIR = "out/formal-logs"
 
 #: 程序名的前缀：`exp-<号>.py` / `formal-<号>.lean`。两族前缀互不相同 —— 这正是
 #: "同一号段内两族同名不可能"的在结构上的那一半（另一半是同族同号只能有一份文件）。
@@ -131,11 +134,17 @@ def formal_program_rel(formal_id: Any, proof_no: int = 1) -> str:
 
 
 def formal_steps_rel(formal_id: Any, proof_no: int = 1) -> str:
-    """Lean 程序号 ⇒ 逐步对照表：`code/formal/formal-<6位>.steps.jsonl`（同号同后缀）。"""
-    rel = formal_program_rel(formal_id, proof_no)
-    if not rel:
+    """Lean 程序号 ⇒ 逐步对照表：`out/formal-logs/formal-<6位>.steps.jsonl`（同号同后缀）。
+
+    落点在 `out/` 下（与 E 的日志 `out/exp-logs/exp-<6位>.log` 同族）：日志性产物不与
+    源码混放。2026-12-16 业主：「Lean的log同E侧一样放在out里而非和代码混放」。旧版本的
+    `code/formal/*.steps.jsonl` 读侧仍认（`program_reading` 标 `legacy=True`）。
+    """
+    fid = _six(formal_id)
+    if not fid:
         return ""
-    return rel[: -len(LEAN_SUFFIX)] + STEPS_SUFFIX
+    suffix = "" if int(proof_no) <= 1 else f"__p{int(proof_no)}"
+    return f"{STEPS_DIR}/{FORMAL_PREFIX}{fid}{suffix}{STEPS_SUFFIX}"
 
 
 def _stem(rel: Any) -> str:
@@ -201,8 +210,12 @@ def program_reading(rel: Any) -> dict[str, Any]:
             return out
         if kind == "exp" and folder != EXP_DIR:
             out["legacy"] = True
-        if kind == "formal" and folder != FORMAL_DIR:
-            out["legacy"] = True
+        if kind == "formal":
+            # 2026-12-16：逐步对照表搬到 `out/formal-logs/`（与 E 的日志同族）；旧版落在
+            # `code/formal/` 的仍读得懂（`legacy=True`，迁移会搬过去）。
+            want_dir = STEPS_DIR if suffix == STEPS_SUFFIX else FORMAL_DIR
+            if folder != want_dir:
+                out["legacy"] = True
     eid = _six(number_text)
     if not eid:
         return out
@@ -212,6 +225,8 @@ def program_reading(rel: Any) -> dict[str, Any]:
         out["canonical"] = experiment_program_rel(eid)
     elif kind == "log":
         out["canonical"] = experiment_log_rel(eid)
+    elif suffix == STEPS_SUFFIX:
+        out["canonical"] = formal_steps_rel(eid, proof_no)
     else:
         out["canonical"] = formal_program_rel(eid, proof_no)
     if out["canonical"] and text != out["canonical"]:
@@ -370,14 +385,17 @@ def _formal_dir(root: Any) -> Path:
 
 
 def _occupied_formal(root: Any, formal_id: str) -> bool:
-    """这个号在 `code/formal/` 里被占了没有（`.lean` / `__p<n>.lean` / `.steps.jsonl` 都算）。"""
-    folder = _formal_dir(root)
-    if not folder.is_dir():
-        return False
-    for path in folder.iterdir():
-        got = program_reading(f"{FORMAL_DIR}/{path.name}")
-        if got["kind"] == "formal" and got["id"] == formal_id and not got["legacy"]:
-            return True
+    """这个号被占了没有：`code/formal/` 的 `.lean` / `__p<n>.lean` 与 `out/formal-logs/`
+    的 `.steps.jsonl`（+ 旧落点的 steps）都算。"""
+    base = Path(str(root))
+    for folder_name in (FORMAL_DIR, STEPS_DIR):
+        folder = base / folder_name
+        if not folder.is_dir():
+            continue
+        for path in folder.iterdir():
+            got = program_reading(f"{folder_name}/{path.name}")
+            if got["kind"] == "formal" and got["id"] == formal_id and not got["legacy"]:
+                return True
     return False
 
 

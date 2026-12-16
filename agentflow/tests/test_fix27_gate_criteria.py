@@ -129,10 +129,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 本表重钉 agent golden 与 f_prompt_literals 两格（其余六份未动），
 #: `_VERSION_ARTIFACTS` 重钉 agent golden 与 prompt_cache_warm 两格（tool golden 未动）。
 #: 不重新重冻：官方 `refreeze_goldens.py` 复跑两份 golden 都报 `[same]`，产物已在 p381。
+#: 2026-12-16 p387（Lean 逐步对照表落 `out/formal-logs/`：specs/l.py 两处路径文案 + 文档同批）：按官方
+#: `--write` 重冻 `agent_surface_snapshot.json`（11 格版本行）与 `f_prompt_literals.json`（3640 条，
+#: 只换 prompt_version / model_surface，reason=version_bumped）；tool golden 未动（工具声明没改）、
+#: 契约基线未动 ⇒ 本表重钉 agent golden 与 f_prompt_literals 两格（其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797398179863618200,
-            "6473671eb293342fadb4c1b10f83ab4071076e23ea5e8e2c57f8aad82de9f4b8"),
+            1797405017088957500,
+            "2d16d23326f6bb20320934d73380cfdb4ba736e3f9e33039001639b187ed26c6"),
     "tests/golden/tool_surface_snapshot.json": (
             1797398188029458900,
             "bce597fc2c2b71172b354204b85ad67832557f27b45b37c90e34133287e34515"),
@@ -140,8 +144,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1797397351690517100,
         "49ccc46b4aa9c32f02644629308953fc66d0d158206d1197d093e218aa009ed1"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797398173031868700,
-        "6885d3861b15cd3750a748931084d2316499cedf049ce8cd71d8f6a6cc179fb2"),
+        1797405024304239200,
+        "54e6b4f89a72cab5ef7446173167681e9b2ee409920b23fd4192998c17ea2c0f"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

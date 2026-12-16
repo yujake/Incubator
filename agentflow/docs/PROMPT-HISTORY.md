@@ -5308,3 +5308,24 @@ script_path 原地覆写」压成「改版用 script_path 覆写」（96 字）�
 未变（15 格）。
 
 本笔 = p386
+
+#: p386 → p387（2026-12-16，Lean 逐步对照表搬到 out/formal-logs/——与 E 的日志同族）
+
+业主：「Lean的log同E侧一样放在out里而非和代码混放」。L 的逐步对照表（`.steps.jsonl`）
+落点从 `code/formal/` 搬到 `out/formal-logs/`（`programpaths.STEPS_DIR` / `formal_steps_rel`）；
+旧落点读侧标 legacy 仍读得懂，程序迁移（`repair --fix-program-names`）把旧文件搬过去并同步
+台账引用；继承闭包带上被引 `.lean` 的同号 steps 伴随件（干跑实测：只带被引的 formal-000002，
+其 steps 之前判 uncited 被丢）。
+
+- specs/l.py：两处逐步对照落点文案改为 `out/formal-logs/formal-<6位号>.steps.jsonl`
+  （L 的动作摘要与 policy）；docs/ROLE-GUIDE.md 重生成；docs/ROLE-SPECS.md / ROLE-L.md /
+  WORKSPACE-LAYOUT.md 同批改；
+- PROMPT_VERSION p386 → p387；摘要重算；frozen literals / agent golden 按官方 --write 重冻
+  （tool golden 未动：工具声明没改）；warm 两档按 p387 真跑重落；VOLATILE_FACT_SETS 追加 p387 一格；
+- 判据：tests/test_lean_steps_log_lives_in_out_and_is_inherited.py（新落点 / 旧读 legacy /
+  迁移映射 / 继承只带被引 Lean 及其 steps）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p387

@@ -49,7 +49,7 @@ STMT_ID = "000001"
 LABEL = "加零不改变自然数"
 STEPS = 12
 LEAN_REL = "code/formal/formal-000000.lean"
-STEPS_REL = "code/formal/formal-000000.steps.jsonl"
+STEPS_REL = "out/formal-logs/formal-000000.steps.jsonl"
 DECL_SHORT = "add_zero_probe"
 DECL_FULL = "LProbe.add_zero_probe"
 #: 工具层那一份返回值里的关键格（动作层的返回体是它的超集，逐格要比）。

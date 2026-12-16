@@ -4,7 +4,7 @@
 ## 为什么有这一条
 
 `formal.record` 原来只把 `.lean` 写进 `code_path` / `artifact_paths`；`formalize`
-同一笔落的 `code/formal/formal-<6位号>.steps.jsonl`（逐步对照表）在盘上有、台账里
+同一笔落的 `out/formal-logs/formal-<6位号>.steps.jsonl`（逐步对照表）在盘上有、台账里
 没有指针，读侧只能凭命名约定去猜。本判据钉住"两件都登记"：
 
 | # | 判据 | 反真空 |

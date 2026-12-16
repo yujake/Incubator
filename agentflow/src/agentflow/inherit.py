@@ -51,7 +51,7 @@ reading`）；命题 / 依赖 / 稿三类号一起漂（`inherit_renumber`）；
 | 证明手稿 | `manuscripts/<角色>/<前缀><新号>.md`（族与目录的唯一真身：`manuscriptfamily.DIR_OF`） |
 | e-num 手稿 | `manuscripts/E/e-num-<号>.md`（旧落点：草稿区 `work/` 下的 `E/`；不做兼容读，继承时顺手搬） |
 | E 的数值脚本 | `code/exp/exp-<6位>.py`（业主 2026-11-30：程序名走六位编号；本模块按台账路径原样复制，不猜名字、不改名） |
-| L 的 Lean | `code/formal/formal-<6位>.lean`（+ 同名 `.steps.jsonl`；号源 `formal` 由 `inherit_land` 抬到"搬进来的最大号 + 1"） |
+| L 的 Lean | `code/formal/formal-<6位>.lean` + `out/formal-logs/formal-<6位>.steps.jsonl`（伴随件一起继承；号源 `formal` 由 `inherit_land` 抬到"搬进来的最大号 + 1"） |
 | 实验日志 | `out/exp-logs/exp-<6位>.log`（`experiments.artifact_paths`） |
 | 签凭据 | `verifications/pending/<正文sha>.jsonl` + `out/vsigns/<正文sha>.json` |
 

@@ -1696,7 +1696,7 @@ C 的产出有两类，状态语义完全不同。
 **L 的存在性由 Lean 开关决定**（`leanscope.LEAN_ONLY_ROLES == ("L",)`）：开关关着时它不在角色表里、`formal.*` 一件都不装配、按名取它的每一个入口给受控拒绝（`reason=lean_off`，配置读不懂时是 `lean_unreadable`）、提示词里一个字都不提它，`B→L` 与 `L→C` 都被判 `forbidden_edge`。
 **它不是"跑不动的 E"**：E 那条侧路已经不存在 —— `agent_e._support` 的受控拒绝码是 `formal_not_in_e`（`E_NO_FORMAL_REASON`；`formal_moved_to_l` 只是词表里的历史码，E 不再产出它），`AgentE` 上没有形式化方法。桥接层仍然只有一份（`agent_l._CheckFormalL` 继承 E 的 `_CheckFormal`，最终调到 `verify.check_formal` → `formalgw.check_lean`）；L 与 E 的差别只有两处 —— **前置自检闸**，以及"写盘 + 检查 + 三态"收成一个动作。
 
-**产物三样**：盘上的 `code/formal/<声明名>.lean`（带 sha256 与逐步对照 `*.steps.jsonl`）、检查器原话与真实退出码、`experiments` 的一行（`method="formal"`）。
+**产物三样**：盘上的 `code/formal/<声明名>.lean`（带 sha256）与逐步对照 `out/formal-logs/<声明名>.steps.jsonl`（与 E 的实验日志 `out/exp-logs/` 同族，2026-12-16 起；旧落点 `code/formal/` 仍读得懂）、检查器原话与真实退出码、`experiments` 的一行（`method="formal"`）。
 前两样不是表行，第三样是 —— 所以写集只有 `experiments` 一格。
 那一格的口径是「机器核验与实验台账」：E 写 `numeric` / `symbolic` / `exhaustive_search`，L 写 `formal`（Lean 核验）—— 形式化行落在这张表里不是把它当成数值实验。
 
@@ -1704,7 +1704,7 @@ C 的产出有两类，状态语义完全不同。
 
 | # | 职责 | 判据（实现位置） |
 |---|---|---|
-| L-1 | **忠实形式化**：把 B 的 `statement_full` + `proof_text` 逐句搬进 Lean；每一步在源码里要有一个落点（独占一行的 `-- step <k>`），补的假设用 `-- assume <文本>` 标出，逐步对照写进 `code/formal/<名字>.steps.jsonl`；漏一步或有 `sorry` ⇒ 结论只能是 `unknown` | `agent_l/formalize.py`；`specs/l.py` 的 `formalize` 摘要逐字；`coverage` 的 `steps_total` / `steps_mapped` / `unmapped` / `sorry_lines` |
+| L-1 | **忠实形式化**：把 B 的 `statement_full` + `proof_text` 逐句搬进 Lean；每一步在源码里要有一个落点（独占一行的 `-- step <k>`），补的假设用 `-- assume <文本>` 标出，逐步对照写进 `out/formal-logs/<名字>.steps.jsonl`；漏一步或有 `sorry` ⇒ 结论只能是 `unknown` | `agent_l/formalize.py`；`specs/l.py` 的 `formalize` 摘要逐字；`coverage` 的 `steps_total` / `steps_mapped` / `unmapped` / `sorry_lines` |
 | L-2 | **真跑检查器**：把源码交给桥接层（唯一实现 `verify.check_formal`）真跑一次，按检查器原话与真实退出码下判；模型的话不许代替检查器 | `agent_l/_support.FORMAL_REASON_BY_TOOL_REASON`；`verifier_output` / `exit_code` |
 | L-3 | **三态结论，`unknown` 必带原因**：`unknown` 不许折进另外两档 | `agent_l/_support.THREE_STATES == ("verified","failed","unknown")`；受控理由表 `FORMAL_REASONS_L`（28 个取值） |
 | L-4 | **落盘 + 指纹 + 路径守卫**：写 `code/formal/<声明名>.lean`，给 `sha256`；任何越出工作区的路径先拒（`path_outside_workspace`） | `agent_l/core.py` 的 `_resolve`；`FORMAL_DIR`；`DECLARATION_NAME_RX`（声明名同时是文件名，`../` 在写盘之前被拒） |
@@ -1870,7 +1870,7 @@ L 的形式化（第 4 位）**与** V 的逐行走查签字（`evidencebits.BIT
 - **「用户指定单条执行」是入口，不是边**：用户用 `run-agent L`（CLI）直接起一个 L，不经过 `ALLOWED_EDGES` —— 所以它**不进边表**，也**不许为它加边**（加边等于把形式化挂成流水线的一环）。这一句与 §0.5 的那一段是同一件事的两个落点。
 - **入参从哪来**：`statements` 行（`statement_full` + `proof_text`，按 `statement_id` 取；不给号时只认"`claim` 与台账正文逐字相同且唯一"这一种来源）+ `proof_no` + `path_source`（谁选的路径：B 指定 / 照 C 的建议 / L 自己决定）。
 - **产出被谁消费**：
-  - `code/formal/<声明名>.lean` + `*.steps.jsonl` → 人复核、`formal.record` 的 `code_path`；
+  - `code/formal/<声明名>.lean` + `out/formal-logs/<声明名>.steps.jsonl` → 人复核、`formal.record` 的 `code_path`；
   - `experiments` 那一行（`method="formal"`、`claim_key="stmt:<命题号>"`）→ `evidencebits` 的第 4 位（`formal_by_proof`）、
     `closing` 的收工门、`verify` 的不变式检查；
   - 汇报（`agent_l/report.py`）→ **B 的收件箱**；B 改证明后重过 V 的签，缺陷严重时 B 通知 D（`B→D`）。

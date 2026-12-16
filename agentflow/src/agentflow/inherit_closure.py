@@ -336,6 +336,15 @@ def _statement_paths(row: Mapping[str, Any]) -> Iterable[tuple[str, str]]:
                 form, rel, _anchor = _sign_pointer(reviewed.get("evidence"))
                 if form:
                     yield rel, f"statements[{sid}].bits.evidence.reviewed_by.evidence"
+            # 2026-12-16：逐步对照表（`out/formal-logs/<号>.steps.jsonl`）是 L 的产物，
+            # 台账格记在 bits.evidence 里（`formal` / `formal_by_proof`）⇒ 引它进闭包。
+            formal_steps = evidence.get("formal")
+            if isinstance(formal_steps, Mapping) and _is_rel_path(formal_steps.get("steps_path")):
+                yield str(formal_steps.get("steps_path")), f"statements[{sid}].bits.evidence.formal.steps_path"
+            for pno, entry in sorted((evidence.get("formal_by_proof") or {}).items()):
+                if isinstance(entry, Mapping) and _is_rel_path(entry.get("steps_path")):
+                    yield str(entry.get("steps_path")), \
+                        f"statements[{sid}].bits.evidence.formal_by_proof[{pno}].steps_path"
     for key in ("_kind_upgrade", "_grade_recomputed"):
         cell = row.get(key)
         if isinstance(cell, Mapping):
@@ -374,6 +383,9 @@ def _experiment_paths(row: Mapping[str, Any]) -> Iterable[tuple[str, str]]:
         if isinstance(toy, Mapping) and _is_rel_path(toy.get("script_path")):
             yield str(toy.get("script_path")), \
                 f"experiments[{eid}].observations.toy_example.script_path"
+    for box_name, box in (("params", row.get("params")), ("observations", observations)):
+        if isinstance(box, Mapping) and _is_rel_path(box.get("steps_path")):
+            yield str(box.get("steps_path")), f"experiments[{eid}].{box_name}.steps_path"
 
 
 def _literature_paths(row: Mapping[str, Any]) -> Iterable[tuple[str, str]]:

@@ -153,7 +153,7 @@ def _l_reading(**override: Any) -> dict:
         "statement_id": STMT_ID, "statement_source": "explicit",
         "coverage": {"steps_total": 12, "steps_mapped": 12, "unmapped": [],
                      "sorry_lines": [], "statement_id": STMT_ID},
-        "faithfulness": "complete", "steps_path": "code/formal/add_zero_probe.steps.jsonl",
+        "faithfulness": "complete", "steps_path": "out/formal-logs/formal-000000.steps.jsonl",
         "refused": False, "checker_status": "failed", "checker_reason": "compile_error",
         "b_library": {"stmt_id": STMT_ID, "label": LABEL, "proof_chars": 120,
                       "dependency_steps": 12, "found": True},

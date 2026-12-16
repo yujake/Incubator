@@ -14,14 +14,14 @@
 | E 的数值实验程序 | `code/exp/exp-<6位>.py` | `experiments.experiment_id`（首次落这份程序的那一行） |
 | E 的实验日志 | `out/exp-logs/exp-<6位>.log` | 同一行的实验号 |
 | L 的 Lean 程序 | `code/formal/formal-<6位>.lean` | `data/counters.json` 的 `formal` 号段 |
-| L 的逐步对照 | `code/formal/formal-<6位>.steps.jsonl` | 同上 |
+| L 的逐步对照 | `out/formal-logs/formal-<6位>.steps.jsonl` | 同上（2026-12-16 起落 `out/`：与 E 的日志同族） |
 
 ## 八条判据（每条都带反真空）
 
 | 条 | 判什么 | 反真空 |
 |---|---|---|
 | a | 新落的数值实验程序是 `code/exp/exp-<6位>.py`，且号 = 那一行 `experiment_id`（真跑一次 E） | 把 `experiment_program_rel` 换回"源路径" ⇒ a 红 |
-| b | 新落的 Lean 程序是 `code/formal/formal-<6位>.lean` + `.steps.jsonl`，号由 `formal` 计数器发（真跑一次 L 的 `formalize`） | 把 `formal_program_rel` 换回描述式 ⇒ b 红 |
+| b | 新落的 Lean 程序是 `code/formal/formal-<6位>.lean` + `out/formal-logs/formal-<6位>.steps.jsonl`，号由 `formal` 计数器发（真跑一次 L 的 `formalize`） | 把 `formal_program_rel` 换回描述式 ⇒ b 红 |
 | c | 路径拼装唯一：全仓现算"拼装点"只有 `programpaths` 一处 | 造一个在别处拼装的文件 ⇒ 扫描器必报 |
 | d | 命名冲突不可能：同号两族不同名；同族同号已占 ⇒ 受控拒绝 / 跳过；formal 号被占 ⇒ 跳号 | 把占用检查打桩成恒 False ⇒ d 的 b 条红 |
 | e | 迁移幂等：跑两次第二次 0 变化；旧名不再被任何台账格引用（现算） | 把 `rel_map` 打桩成空 ⇒ 第一次就 0 变化、旧名还在 ⇒ e 红 |
@@ -173,7 +173,7 @@ def test_b_a_lean_program_is_landed_as_formal_with_the_allocator_number(
     assert re.fullmatch(r"code/formal/formal-\d{6}\.lean", rel), rel
     assert (st.root / rel).is_file()
     steps_rel = str(got["steps_path"])
-    assert steps_rel == rel[: -len(".lean")] + ".steps.jsonl", steps_rel
+    assert steps_rel == "out/formal-logs/" + rel.rsplit("/", 1)[-1][: -len(".lean")] + ".steps.jsonl", steps_rel
     assert (st.root / steps_rel).is_file()
     # 号来自 `data/counters.json` 的 `formal` 那一格（与既有 counters 同形）
     counters = json.loads((st.root / "data" / "counters.json").read_text(encoding="utf-8"))

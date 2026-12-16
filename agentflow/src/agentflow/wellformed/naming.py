@@ -110,6 +110,7 @@ ROOT_FILES: tuple[str, ...] = (
 OUT_DIRS: tuple[str, ...] = (
     "clock",        # clockbase / clockwaitany
     "exp-logs",     # agent_e.run_experiment:521
+    "formal-logs",  # 2026-12-16：L 的逐步对照表（programpaths.STEPS_DIR）
     "experiments",  # exhaustionreport.REPORT_DIR
     "invalid",      # agent_loop:1112
     "package",      # papercompile.package_dir
@@ -550,7 +551,7 @@ def _judge_code(parts: list[str], is_dir: bool) -> Verdict:
         return Verdict()
     return _bad("naming_c_bad_pattern",
                 f"`code/{'/'.join(parts[1:])}` 的叶子名不合形态（`<名>.py` / `<名>.lean` / "
-                f"`<名>.steps.jsonl`，名字只用 `A-Za-z0-9_.-`）⇒ 自由发挥只到起名为止")
+                f"`<名>.lean`，名字只用 `A-Za-z0-9_.-`；逐步对照表 2026-12-16 起落 `out/formal-logs/`）⇒ 自由发挥只到起名为止")
 
 
 def _judge_data(rest: list[str], is_dir: bool = False) -> Verdict:
