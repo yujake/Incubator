@@ -861,10 +861,22 @@ class WebHandler(BaseHTTPRequestHandler):
         del params, query
         from .. import readouts as RD
         from . import readers as RD_FACES
+        from . import facecache
 
         # 2026-11-24：`unclassified_signal` 那条说明改成能照做的一句（只改 detail，
         # 不改计数 —— 口径与族表在 `errorstats`，这里另算一份就是两个出口两句话）。
-        self._json(200, RD_FACES.annotate_errors_readout(RD.errors_readout(self.root)))
+        # 2026-12-16（真机 web 超时）：errorstats 的 `_read_aux` 为了 closing_blocker 那一格
+        # 会现算收工门（`closing.check_closing`：大工作区 20–26 s，demo 实测 25.9 s），
+        # 而前端读请求超时是 15 s ⇒ 错误动作页整页「没查成」。读数本身是只读的、同一份盘
+        # 同一份读数：走 `/api/package` 同一层按盘失效缓存（facecache：整棵工作区
+        # mtime_ns/size + events 最后 seq，盘一动即作废，无 TTL），第二次起 <1 s；
+        # 冷调用的等待由前端 `ERRORS_READOUT_TIMEOUT_MS`（60 s）兜住。响应仍是
+        # `readouts.errors_readout` 的五键 —— `cache` 元数据刻意不塞进响应
+        # （`test_ui_shows_role_error_counts` 钉死五键逐字相等）。
+        face, _cache = facecache.cached_face(
+            "errors", self.root, {},
+            lambda: RD_FACES.annotate_errors_readout(RD.errors_readout(self.root)))
+        self._json(200, face)
 
     def handle_errors_categories(self, params: Mapping[str, str],
                                  query: Mapping[str, Sequence[str]]) -> None:
@@ -1781,5 +1793,4 @@ def run(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"verified": True, "url": url, "root": str(root)},
                          ensure_ascii=False, default=str), flush=True)
     return 0
-
 

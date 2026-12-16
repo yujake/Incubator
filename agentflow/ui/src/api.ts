@@ -394,6 +394,14 @@ export type ApiErrorKind = "timeout" | "network" | "http" | "bad-json";
 /** 一次读请求的超时（毫秒）。超时不是"没有数据"，页面据此写「没查成」。 */
 export const REQUEST_TIMEOUT_MS = 15000;
 
+/**
+ * 错误动作页的一次读请求超时（毫秒）。
+ * 这一页的 `/api/errors` 要现算收工门（`closing.check_closing`），大工作区实测 20–26 s
+ * （demo 25.9 s）；15 s 会让整页「没查成」。后端已按盘状态缓存（盘没动第二次起 <1 s），
+ * 这一档只兜冷调用。其余读请求仍用 15 s —— 不把一页的慢摊到所有端点。
+ */
+export const ERRORS_READOUT_TIMEOUT_MS = 60000;
+
 /** 读请求的总重试次数（首次之外再试几次）；退避 400ms、800ms。 */
 export const RETRY_LIMIT = 2;
 
@@ -491,19 +499,24 @@ async function readJSON<T>(resp: Response): Promise<T> {
 /**
  * 读一个 JSON 端点。失败抛 ApiError（不返回空对象）。
  *
- * 鲁棒 c：超时与断流不许变成无限转圈 —— 超时 15 秒、最多再重试 2 次
+ * 鲁棒 c：超时与断流不许变成无限转圈 —— 超时缺省 15 秒（可传 `timeoutMs`）、最多再重试 2 次
  * （网络 / 超时 / 5xx 才重试；4xx 与"正文不是 JSON"当场抛，重试也读不出来）。
  */
-export async function getJSON<T>(url: string): Promise<T> {
+export async function getJSON<T>(
+  url: string,
+  opts: { timeoutMs?: number; retryLimit?: number } = {},
+): Promise<T> {
+  const timeoutMs = opts.timeoutMs ?? REQUEST_TIMEOUT_MS;
+  const retryLimit = opts.retryLimit ?? RETRY_LIMIT;
   let last: unknown = null;
-  for (let attempt = 0; attempt <= RETRY_LIMIT; attempt += 1) {
+  for (let attempt = 0; attempt <= retryLimit; attempt += 1) {
     try {
-      const resp = await fetchOnce(url, { headers: { Accept: "application/json" } });
+      const resp = await fetchOnce(url, { headers: { Accept: "application/json" } }, timeoutMs);
       return await readJSON<T>(resp);
     } catch (exc) {
       last = exc;
       const err = exc instanceof ApiError ? exc : null;
-      if (err === null || !err.retryable || attempt === RETRY_LIMIT) {
+      if (err === null || !err.retryable || attempt === retryLimit) {
         throw exc;
       }
       await sleep(RETRY_BASE_MS * Math.pow(2, attempt));
@@ -765,7 +778,13 @@ export const api = {
    * `state === "checked"` 才谈得上"几个"；`state === "unknown"` 是"没读到"，
    * `reason` 说明为什么 —— 那一档不许画成 0 行（两张表会是同一个样子）。
    */
-  getErrors: (): Promise<RoleErrorsView> => getJSON<RoleErrorsView>(ENDPOINTS.errors),
+  // 冷调用要现算收工门（大工作区 20–26 s）⇒ 单独放宽超时；后端按盘缓存，热调用 <1 s。
+  // 重试只给 1 次：每次重试都会让后端再算一份（只读、安全），不该堆三次。
+  getErrors: (): Promise<RoleErrorsView> =>
+    getJSON<RoleErrorsView>(ENDPOINTS.errors, {
+      timeoutMs: ERRORS_READOUT_TIMEOUT_MS,
+      retryLimit: 1,
+    }),
   /**
    * 错误类目 → 那一句含义（`GET /api/errors/categories`，只读）。
    *
