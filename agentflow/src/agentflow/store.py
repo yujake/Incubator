@@ -236,6 +236,59 @@ def _parse_iso(ts: str | None) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
+def _counter_int(raw: Any, default: int) -> int:
+    """可被手改的计数器值 ⇒ int；坏值回落到 default。
+
+    与 `alloc_id` / `raise_counter_to` 共用同一口径：`counters.json` 是手可改的
+    JSON，坏值不许把一次正常事务打成裸 `ValueError`。
+    """
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return default
+
+
+def replace_file_with_retry(src: str | Path, dst: str | Path, *,
+                            budget_s: float = _REPLACE_BUDGET_S,
+                            where: str = "store.replace_file_with_retry") -> int:
+    """把 `src` 原子替换到 `dst`，按时间预算退避重试；返回尝试次数。
+
+    与 `Store._atomic_write` 的 `os.replace` 重试同一形态（时间预算、退避封顶），
+    供不走 `Store` 实例的号源写回复用：`manuscriptids._write_doc` /
+    `_write_claims`（`programpaths` 的 formal 号段经由前者）。读侧不加锁
+    （`R3-1`），Windows 上读者短暂持句柄即可让 `os.replace` 报 WinError 5/32。
+    预算耗尽时抛 `OSError`（带尝试次数与最后一次错误），由调用方收成自己的受控错。
+    """
+    src_p, dst_p = Path(src), Path(dst)
+    last: OSError | None = None
+    attempts = 0
+    delays: list[float] = []
+    delay = _REPLACE_BACKOFF_S
+    deadline = time.perf_counter() + budget_s
+    while True:
+        attempts += 1
+        try:
+            os.replace(src_p, dst_p)
+            return attempts
+        except OSError as exc:
+            last = exc
+            if time.perf_counter() + delay > deadline:
+                break
+            from . import clock as CLK
+
+            CLK.await_io(delay,
+                         "原子替换失败后的退避重试（目标文件被别的进程短暂占用）",
+                         kind="atomic_retry", where=where,
+                         waited_for=str(dst_p.name))
+            delays.append(delay)
+            delay = min(delay * 2, _REPLACE_BACKOFF_CAP_S)
+    raise OSError(
+        f"原子替换失败（{attempts} 次尝试、{budget_s:.1f} 秒预算内仍失败；"
+        f"目标 {dst_p.name}；退避 {len(delays)} 次共 {sum(delays):.3f} 秒）"
+        f"：{src_p} -> {dst_p}；最后一次错误：{type(last).__name__}: {last}"
+    ) from None
+
+
 def lease_expired(lease_until: str | None) -> bool:
     """租约是否已过期。空租约视为"无人持有"。"""
     dt = _parse_iso(lease_until)
@@ -808,11 +861,7 @@ class Tx:
         # counters 是可被手改的 JSON；`"lit": "abc"` 会让裸
         # `int()` 抛 ValueError，把一次取号变成 traceback。坏值当 0（并在下面照常报冲突）。
         # 分号段的类别从自己那一段的起点起算：`experiment:L` 没记过 ⇒ 起点是 500000。
-        _raw_next = counters.get(key, base)
-        try:
-            nxt = int(_raw_next)
-        except (TypeError, ValueError):
-            nxt = base
+        nxt = _counter_int(counters.get(key, base), base)
         if nxt < base:
             # 段外 / 旧值（例如手工把 `experiment:L` 写成 3）⇒ 从本段起点起。
             nxt = base
@@ -906,7 +955,7 @@ class Tx:
         counters = c.setdefault("counters", {})
         text = str(used_id or "")
         base = S.counter_bands(kind)[seg][0]
-        current = int(counters.get(key, base))
+        current = _counter_int(counters.get(key, base), base)
         if not text.isdigit():
             return current
         target = int(text) + 1
@@ -1983,6 +2032,19 @@ class Store:
                 out["kept"].append(p.name)
         return out
 
+    def _new_backup_dir(self) -> Path:
+        """为一次重建新建独占的备份目录（微秒级命名 + 碰撞后缀，绝不复用旧目录）。"""
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        candidate = self.data / f".backup-{stamp}"
+        suffix = 1
+        while True:
+            try:
+                candidate.mkdir(parents=True, exist_ok=False)
+                return candidate
+            except FileExistsError:
+                suffix += 1
+                candidate = self.data / f".backup-{stamp}-{suffix}"
+
     def _rebuild_locked(self, *, backup: bool = True) -> dict:
         # 快照必须与日志比对，不能只看 `op=commit` 标记。
         #
@@ -1995,8 +2057,7 @@ class Store:
         # 快照必须在被覆盖之前读：下面这一段会把每张表整个重写。
         snapshot_before = self._snapshot_keys()
         if backup:
-            bdir = self.data / f".backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
-            bdir.mkdir(parents=True, exist_ok=True)
+            bdir = self._new_backup_dir()
             for spec in S.TABLES.values():
                 src = self.data / spec["file"]
                 if src.exists():

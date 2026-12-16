@@ -50,6 +50,7 @@ from typing import Any, Mapping
 
 from . import manuscriptfamily as _MFAM
 from . import schema as _S
+from .store import replace_file_with_retry
 
 #: 族 ⇒ `data/counters.json` 里这一族的键（每族一条；F 那一格沿用既有的
 #: `manuscript`，改名会让老盘上的计数器失去意义）。
@@ -226,7 +227,7 @@ def _write_doc(root: Any, doc: dict) -> None:
             f.write(payload)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        replace_file_with_retry(tmp, path, where="manuscriptids._write_doc")
     except OSError as exc:  # noqa: BLE001 —— 写不进去要受控报出来，不是"号发完了"
         # 临时文件删不掉不影响主文件是否落盘：它只会在同目录留一个 .tmp，
         # 清理失败不该把"这一号没发出去"的受控异常换成另一个异常。
@@ -287,7 +288,7 @@ def _write_claims(root: Any, claims: dict[str, dict[str, Any]]) -> None:
             fh.write(payload)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(tmp, path)
+        replace_file_with_retry(tmp, path, where="manuscriptids._write_claims")
     except OSError as exc:  # noqa: BLE001 —— 写不进去要受控报出来，不是"没人占"
         try:
             tmp.unlink(missing_ok=True)

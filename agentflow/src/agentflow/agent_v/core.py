@@ -5873,16 +5873,21 @@ class AgentV:
         """列验证台账（可按命题过滤；`limit=None` = 全量，不是"零条"）。"""
         del kw
         lim = None if limit is None else max(0, int(limit))
+        # 2026-12-16：先取全量再按 limit 截。`VR.list_verifications` 在给了 limit 时
+        # 已经截断（v_rowread.py 的 `out[-limit:]`），若拿截断后的 rows 去算 total /
+        # truncated，`total` 会变成截断后的条数、`truncated` 恒假（因为 len(rows)<=lim）。
         rows, problems = VR.list_verifications(self.workspace_root,
                                                statement_id=str(statement_id or "").strip(),
-                                               limit=lim)
+                                               limit=None)
+        total = len(rows)
+        items = rows if lim is None else (rows[-lim:] if lim > 0 else [])
         return {
             "checked": True,
-            "total": len(rows),
-            "items": rows,
+            "total": total,
+            "items": items,
             "problems": list(problems),
-            "truncated": bool(lim is not None and len(rows) > lim),
-            "reason": f"共 {len(rows)} 行验证台账"
+            "truncated": bool(lim is not None and total > lim),
+            "reason": f"共 {total} 行验证台账"
                       + (f"，坏行 {len(problems)} 条（照实列出，不静默跳过）" if problems else ""),
         }
 
@@ -5905,16 +5910,48 @@ class AgentV:
                              f"收到 {statement_id!r}")
             return out
         text, source = "", "none"
-        # 2026-11-08（V 只对手稿负责）：被审的证明全文从手稿读（不再读 statements）。
-        # 按两族约定命名找：F 的原稿先、B 的改写稿后；都没有 ⇒ source="none"，
-        # 不退回台账（V 不读它）。
+        # 2026-11-08（V 只对手稿负责）：被审的证明全文从手稿读（不再读 statements 的
+        # 命题正文）。2026-12-16：稿号与命题号是两个号段，命题号 → 稿号只读
+        # `statements.manuscript_id` 这一格（`_statement_manuscript_reading`，与在册
+        # 重签认稿的那个读口同一份）；先按映射出的稿号找，再用同号旧口径兜底。
         from .. import depsection as _DS
 
         _tried: list[str] = []
         #: 2026-11-09（D4）：盘上那些稿里没有 `## 证明` 那一节（不是"没有这份稿"）。
         #: 读数必须分开写 —— 否则 `read_proof` 的 `source=none` 会把两者折成一句话。
         _no_section: list[str] = []
-        for rel in (_MFAM.relpath("f-proof", sid), _MFAM.relpath("b-proof", sid)):
+        _mapping_notes: list[str] = []
+        _mapped_mid = ""
+        _mapping = self._statement_manuscript_reading(sid)
+        if not _mapping.get("checked"):
+            _mapping_notes.append(
+                "命题行上的 manuscript_id 没查成（"
+                + str(_mapping.get("problem") or "没有理由")
+                + "）⇒ 退回按命题号拼手稿名")
+        else:
+            _mapped_mid = str(_mapping.get("manuscript_id") or "").strip()
+            if not _mapped_mid:
+                _mapping_notes.append(
+                    "读不出这一条的稿号（"
+                    + str(_mapping.get("problem") or "行上没有 manuscript_id")
+                    + "）⇒ 退回按命题号拼手稿名")
+        _candidates: list[str] = []
+        for _mid in ([_mapped_mid] if _mapped_mid else []) + [sid]:
+            _rels: list[str] = []
+            for _family in ("f-proof", "b-proof"):
+                try:
+                    _rel = _MFAM.relpath(_family, _mid)
+                except (TypeError, ValueError) as _exc:
+                    if _mid == _mapped_mid:
+                        _mapping_notes.append(
+                            f"命题行上记的稿号 {_mapped_mid!r} 拼不出手稿路径（{_exc}）")
+                    continue
+                if _rel:
+                    _rels.append(_rel)
+            for _rel in _rels:
+                if _rel not in _candidates:
+                    _candidates.append(_rel)
+        for rel in _candidates:
             _tried.append(rel)
             try:
                 raw = (Path(self.workspace_root) / rel).read_text(encoding="utf-8")
@@ -5928,13 +5965,14 @@ class AgentV:
             if str(reading.get("state") or "") == _DS.PROOF_ABSENT:
                 _no_section.append(rel)
         if source == "none":
-            read_problems = [f"盘上没有这一条命题的证明手稿（找过 {' / '.join(_tried)}）"]
+            read_problems = list(_mapping_notes) + [
+                f"盘上没有这一条命题的证明手稿（找过 {' / '.join(_tried)}）"]
             if _no_section:
                 read_problems.append(
                     "盘上这些稿里没有 `## 证明` 那一节 ⇒ 没有可读的证明正文"
                     "（不拿 `## 依赖` 或整份全文顶替）：" + " / ".join(_no_section))
         else:
-            read_problems = []
+            read_problems = list(_mapping_notes)
         rows, problems = VR.list_verifications(self.workspace_root, statement_id=sid, limit=None)
         last = rows[-1] if rows else None
         out.update({
@@ -5950,7 +5988,7 @@ class AgentV:
             "last_verification_id": (last or {}).get("verification_id"),
             "problems": read_problems + list(problems),
             "reason": ("从手稿读到了证明全文" if text else
-                       "盘上没有这个命题的证明手稿（没读到 ≠ 没有毛病；V 不读 statements）"),
+                       "盘上没有这个命题的证明手稿（没读到 ≠ 没有毛病）"),
         })
         return out
 

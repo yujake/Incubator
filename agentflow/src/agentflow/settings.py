@@ -101,6 +101,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -928,7 +929,7 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> str:
     谈得上原子），先写完再替换 ⇒ 崩在中间时盘上那份逐字节不变。
     """
     text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False, default=str) + "\n"
-    tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}")
+    tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}-{threading.get_ident()}")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp.write_text(text, encoding="utf-8", newline="\n")
@@ -942,6 +943,11 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> str:
             pass
         return f"{type(exc).__name__}: {exc}"
     return ""
+
+
+#: 设置文件的进程内读-改-写锁：webui 用 ThreadingHTTPServer，两个并发保存会使
+#: "读盘 → 合并 → 写盘"互相覆盖；锁把这一整段串行化（与临时名唯一性一起用）。
+_WRITE_LOCK = threading.Lock()
 
 
 def write_settings(values: Mapping[str, Any], path: str | Path | None = None, *,
@@ -978,37 +984,38 @@ def write_settings(values: Mapping[str, Any], path: str | Path | None = None, *,
     if why:
         return {"ok": False, "tri": "refused", "path": str(target), "values": _masked_all({}),
                 "permissions": {}, "reason": why}
-    try:
-        current = load_settings(target, env=env)
-    except (json.JSONDecodeError, ValueError) as exc:
-        # 盘上那份读不出来：不许覆盖它（那会把一个可修的文件变成不可修），
-        # 也不许崩 —— 如实记成 unknown 并把真正的那个错误原样带出去。
-        return {"ok": False, "tri": "unknown", "path": str(target), "values": {},
-                "permissions": {},
-                "reason": (f"盘上那份设置文件读不出来，本次什么都没写："
-                           f"{type(exc).__name__}: {exc}")}
-    merged: dict[str, Any] = dict(current)
-    for section, seg in clean.items():
-        if section == MODELS_SECTION:
-            # 槽级合并：只改点到的那些槽，别的槽一个字节不动
-            # （整段覆盖会把"没提过的角色"的配置一次抹掉）。
+    with _WRITE_LOCK:
+        try:
+            current = load_settings(target, env=env)
+        except (json.JSONDecodeError, ValueError) as exc:
+            # 盘上那份读不出来：不许覆盖它（那会把一个可修的文件变成不可修），
+            # 也不许崩 —— 如实记成 unknown 并把真正的那个错误原样带出去。
+            return {"ok": False, "tri": "unknown", "path": str(target), "values": {},
+                    "permissions": {},
+                    "reason": (f"盘上那份设置文件读不出来，本次什么都没写："
+                               f"{type(exc).__name__}: {exc}")}
+        merged: dict[str, Any] = dict(current)
+        for section, seg in clean.items():
+            if section == MODELS_SECTION:
+                # 槽级合并：只改点到的那些槽，别的槽一个字节不动
+                # （整段覆盖会把"没提过的角色"的配置一次抹掉）。
+                base = merged.get(section)
+                base = dict(base) if isinstance(base, Mapping) else {}
+                for slot, cell in seg.items():
+                    old = base.get(slot)
+                    base[slot] = {**(dict(old) if isinstance(old, Mapping) else {}), **cell}
+                merged[section] = base
+                continue
             base = merged.get(section)
             base = dict(base) if isinstance(base, Mapping) else {}
-            for slot, cell in seg.items():
-                old = base.get(slot)
-                base[slot] = {**(dict(old) if isinstance(old, Mapping) else {}), **cell}
+            base.update(seg)
             merged[section] = base
-            continue
-        base = merged.get(section)
-        base = dict(base) if isinstance(base, Mapping) else {}
-        base.update(seg)
-        merged[section] = base
-    problem = _atomic_write_json(target, merged)
-    if problem:
-        return {"ok": False, "tri": "unknown", "path": str(target), "values": {},
-                "permissions": {},
-                "reason": f"写设置文件失败（盘上那份没被动过）：{problem}"}
-    perms = _tighten(target)
+        problem = _atomic_write_json(target, merged)
+        if problem:
+            return {"ok": False, "tri": "unknown", "path": str(target), "values": {},
+                    "permissions": {},
+                    "reason": f"写设置文件失败（盘上那份没被动过）：{problem}"}
+        perms = _tighten(target)
     # 回显按盘上合并后的那一份算（而不是按调用方给的那一份）：这样"写进去的"
     # 与"回报的"是同一件事，漏掉一个键会当场看出来。
     masked = _masked_all(merged)
