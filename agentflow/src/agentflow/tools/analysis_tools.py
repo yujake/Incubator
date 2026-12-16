@@ -437,6 +437,7 @@ def edit_report(
             rev = current_rev + 1
             merged = dict(row)
             merged.update(changed)
+            new_markdown = ""
             if "markdown" in changed:
                 text = str(changed["markdown"] or "")
                 if not text.strip():
@@ -454,7 +455,7 @@ def edit_report(
                 # 变化（例如 `manuscripts/<角色>/` 那一族），写死目录等于给修订件造一个与
                 # 正文分家的落点；旧文件与旧留痕指针都保留，不迁移。
                 rel_md = _revision_path(prev_rel, rev)
-                _atomic_write_text(Path(store.root) / rel_md, text)
+                new_markdown = text
                 merged["markdown_path"] = rel_md
             entry = {
                 "at": S.now_iso(),
@@ -488,6 +489,10 @@ def edit_report(
                 return out
             extra_keys = {k: v for k, v in merged.items() if k not in canonical}
             row_out = {**extra_keys, **canonical}
+            # 先校验再写修订正文：校验拒绝（或下面的事务写失败回滚）时，
+            # 盘上不能留下一条没有任何 `analysis_reports` 行指到的修订文件。
+            if rel_md:
+                _atomic_write_text(Path(store.root) / rel_md, new_markdown)
             tx.upsert("analysis_reports", row_out, note="analysis:edit_report")
     except Exception as exc:  # noqa: BLE001 — 落盘失败必须回三态，不许半笔
         out.update(checked=False, edited=False, refused="write_failed", reason=(

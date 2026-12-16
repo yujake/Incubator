@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 from ._support import AnalysisReport, Any, D, DEFAULT_SCORE_WEIGHTS, DEFAULT_THRESHOLD_HIGH, DEFAULT_THRESHOLD_MEDIUM, Iterable, Mapping, RelationGraph, S, SERVICE_MAX_DEPTH, SUBMITTER, Sequence, Store, T, ToolRegistry, _cfg_float, _cfg_get, _cfg_int, check_conflict, interactions, json, re, tool
 from .hottest import _Hottest
 from .paths import _Paths
@@ -35,6 +37,8 @@ class _Core:
         #: 也可以只提供 `complete(prompt) -> str`，由本模块解析 JSON 结果。
         self.llm = llm
         self._graph: RelationGraph | None = None
+        #: 这一份 `_graph` 是从哪一版盘面读来的（三张表各自的 `(mtime_ns, size)`）。
+        self._graph_token: tuple | None = None
         self.weights: dict[str, float] = dict(DEFAULT_SCORE_WEIGHTS)
         override = self.cfg.get("score_weights")
         if isinstance(override, Mapping):
@@ -57,15 +61,46 @@ class _Core:
         self.threshold_medium = _cfg_float(
             self.cfg, "threshold_medium", DEFAULT_THRESHOLD_MEDIUM, aliases=("medium", "medium_threshold", "score_medium")
         )
-    def build_graph(self) -> RelationGraph:
-        """重建并缓存关系图索引（一次构建、多次查询）。"""
+    def _graph_source_token(self) -> tuple | None:
+        """建图所读三张表的盘面身份：`(mtime_ns, size)`；读不成 ⇒ `None`。
+
+        `AgentC` 按 `(role, instance, store 根)` 被 host 缓存、跨多次 summon 存活
+        （`host.py` 的单例）。B 在两次 C 召唤之间可能往这三张表写了新知识；只看
+        `self._graph is None` 会把旧图当当前图。这里用与 `Store._read_doc` 同一把
+        尺：盘上换了版本就重建。把三张表都算进去（图还读 `literature` 作旁证），
+        但刻意不算 `analysis_reports`/`events.jsonl` —— C 自己产出报告会写它们，
+        算进去会让每次分析都白重建。
+        """
+        data = getattr(self.store, "data", None)
+        if data is None:
+            return None
+        root = Path(data)
+        token: list[tuple[str, int | None, int | None]] = []
+        for table in ("statements", "relations", "literature"):
+            spec = S.TABLES.get(table) or {}
+            name = str(spec.get("file") or f"{table}.json")
+            try:
+                stat = (root / name).stat()
+            except OSError:
+                token.append((name, None, None))
+            else:
+                token.append((name, int(stat.st_mtime_ns), int(stat.st_size)))
+        return tuple(token)
+
+    def _rebuild_graph(self, token: tuple | None) -> RelationGraph:
+        self._graph_token = token
         self._graph = RelationGraph.from_store(self.store)
         return self._graph
+
+    def build_graph(self) -> RelationGraph:
+        """重建并缓存关系图索引（一次构建、多次查询）。"""
+        return self._rebuild_graph(self._graph_source_token())
     def _g(self) -> RelationGraph:
-        """取缓存的图；没有就建一次。四个分析器共享同一张图。"""
-        if self._graph is None:
-            return self.build_graph()
-        return self._graph
+        """取缓存的图；盘面三张表的身份变了就重建（跨 summon 不拿旧图）。"""
+        token = self._graph_source_token()
+        if self._graph is not None and token is not None and token == self._graph_token:
+            return self._graph
+        return self._rebuild_graph(token)
     def _hot_ids(self, top_n: int | None = None) -> list[str]:
         """热门概念集合（`hottest` 的口径），用于评分里的"绕开最常见节点"项。"""
         g = self._g()
@@ -1136,4 +1171,3 @@ class _Core:
 
 class AgentC(_Hottest, _Paths, _Cold, _Gaps, _Neighbors, _RelationsBetween, _Contradictions, _StructuralDuplicates, _ProofChain, _Handle, _Core):
     """关系分析智能体。构造时 `llm=None` 即完全确定性（默认，也是可测试的路径）。"""
-

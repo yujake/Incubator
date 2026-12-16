@@ -28,13 +28,14 @@ class _ProbeC:
             out.append(self._c_record("neighbors", params, self._c_call("neighbors", **params)))
 
         pairs: list[tuple[str, str]] = []
+        pair_limit = max(0, int(self.max_c_pair_queries))
         for i in range(len(cids)):
-            for j in range(i + 1, len(cids)):
-                pairs.append((cids[i], cids[j]))
-                if len(pairs) >= self.max_c_pair_queries:
-                    break
-            if len(pairs) >= self.max_c_pair_queries:
+            if len(pairs) >= pair_limit:
                 break
+            for j in range(i + 1, len(cids)):
+                if len(pairs) >= pair_limit:
+                    break
+                pairs.append((cids[i], cids[j]))
         for a, b in pairs:
             params = {"a": a, "b": b, "include_inactive": True}
             out.append(self._c_record("relations_between", params, self._c_call("relations_between", **params)))

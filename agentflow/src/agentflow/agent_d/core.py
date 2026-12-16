@@ -1150,15 +1150,8 @@ class _Core:
         rows = [r for r in self.store.rows("research_questions") if str(r.get("kind")) == "contradiction"]
         requests = self.store.rows("search_requests")
         out: list[dict] = []
+        adjudicated = 0
         for row in sorted(rows, key=lambda r: str(r.get("question_id"))):
-            if len(out) >= self.max_adjudications_per_round:
-                self.last_tool_errors.append(
-                    {
-                        "tool": "adjudicate",
-                        "error": f"本轮裁决数达到上限 {self.max_adjudications_per_round}，其余矛盾问题留到下一轮",
-                    }
-                )
-                break
             qid = str(row.get("question_id"))
             if str(row.get("status") or "") in ("answered", "dropped"):
                 continue
@@ -1178,6 +1171,16 @@ class _Core:
                     }
                 )
                 continue
+            # 上限数的是「真的裁决了几条」；等待中的 skipped 是读数，不占配额。
+            if adjudicated >= self.max_adjudications_per_round:
+                self.last_tool_errors.append(
+                    {
+                        "tool": "adjudicate",
+                        "error": f"本轮裁决数达到上限 {self.max_adjudications_per_round}，其余矛盾问题留到下一轮",
+                    }
+                )
+                break
+            adjudicated += 1
             try:
                 out.append(self.adjudicate(qid))
             except Exception as e:  # 单条矛盾的失败不能打断整轮
@@ -1750,5 +1753,4 @@ def _selftest() -> int:
     print("=" * 72)
     print("SELF-CHECK DONE（agent_d）")
     return 0
-
 

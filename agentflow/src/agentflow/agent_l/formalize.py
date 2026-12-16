@@ -1105,7 +1105,7 @@ def declaration_name_in(text: Any) -> str:
     退回短名，而短名的行为与加这个函数之前逐字相同）。
     """
     body = normalize_source(str(text or ""))
-    stack: list[str] = []
+    stack: list[list[str]] = []
     pos = 0
     while pos < len(body):
         line_end = body.find("\n", pos)
@@ -1114,11 +1114,13 @@ def declaration_name_in(text: Any) -> str:
         line = body[pos:line_end]
         ns = _NAMESPACE_RX.match(line)
         if ns:
-            stack.extend(part for part in ns.group(1).split(".") if part)
+            # 一条 `namespace A.B` 是一层（由一条 `end A.B` 关闭），不能按名字段压栈；
+            # 否则 `end A.B` 只弹掉 `B`，`A` 留在栈里，后面的声明会被拼成 `A.<名字>`。
+            stack.append([part for part in ns.group(1).split(".") if part])
             pos = line_end + 1
             continue
         if _SECTION_RX.match(line):
-            stack.append("")
+            stack.append([])
             pos = line_end + 1
             continue
         if _END_RX.match(line):
@@ -1128,7 +1130,7 @@ def declaration_name_in(text: Any) -> str:
             continue
         decl = _DECL_RX.match(line)
         if decl:
-            prefix = [part for part in stack if part]
+            prefix = [part for frame in stack for part in frame]
             return ".".join([*prefix, decl.group(1)])
         pos = line_end + 1
     return ""

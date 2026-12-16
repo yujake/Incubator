@@ -268,6 +268,10 @@ class _Core:
                     else:
                         _kill_child(proc)
                     out, err = proc.communicate()
+                    if job is not None:
+                        # 超时也是正常出口：句柄不关就会随每轮超时累积；
+                        # KILL_ON_JOB_CLOSE 也要等最后一个句柄关闭才生效。
+                        _JO.close(job)
                     prog.finish(outcome="timed_out",
                                 note=f"超过 timeout={timeout}s，进程被杀了")
                     return {

@@ -40,6 +40,16 @@ class _Run:
                 total.priority = r.priority
                 total.priority_rank = r.priority_rank
                 total.submitted_by = r.submitted_by
+            if r.request_id or r.processed:
+                # 这一趟问了谁 / 交了什么报告：与 request_id 同属"最后一个真正处理过
+                # 请求的轮次"的状态量；早退的 skipped/认领轮不覆盖它们。
+                total.providers_requested = list(r.providers_requested)
+                total.role_providers = list(r.role_providers)
+                total.sources = [dict(s) for s in r.sources]
+                total.report_path = r.report_path
+                total.report_admitted = r.report_admitted
+                total.report_not_admitted = r.report_not_admitted
+                total.report_error = r.report_error
             if r.claimed_delegations:
                 # 队列空时那一档"认领还有待裁行的委托"：它不产生检索活，下一轮
                 # 不该再走同样的路（会一直重复认领同一批委托）。所以也当成
@@ -60,6 +70,16 @@ class _Run:
             total.not_found_unregistrable += r.not_found_unregistrable
             total.download_unavailable += r.download_unavailable
             total.entry_refused.extend(dict(it) for it in r.entry_refused)
+            total.landing_refused += r.landing_refused
+            total.landing_reused += r.landing_reused
+            total.landing_refused_items.extend(dict(it) for it in r.landing_refused_items)
+            total.cost = {
+                "provider_calls": int(total.cost.get("provider_calls") or 0)
+                + int((r.cost or {}).get("provider_calls") or 0),
+                "elapsed_s": round(
+                    float(total.cost.get("elapsed_s") or 0.0)
+                    + float((r.cost or {}).get("elapsed_s") or 0.0), 3),
+            }
             total.outcome = r.outcome
             n += 1
         return total.to_dict()
