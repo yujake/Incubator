@@ -131,8 +131,8 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 不重新重冻：官方 `refreeze_goldens.py` 复跑两份 golden 都报 `[same]`，产物已在 p381。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797333718852084800,
-            "84fe55bbfd81429fe1c5f2e15108a35c837972546acc75634c063444fe3a14cd"),
+            1797388352211724900,
+            "af8de179458796455ddb72ea6d10f227bb2dda04837bf1f2bc9cb266186c41bb"),
     "tests/golden/tool_surface_snapshot.json": (
             1797318385894806800,
             "bedceeb052e9aba915100158bbcae139bd874ec5308f392283272164eb9e8f4e"),
@@ -140,8 +140,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1797323541673205800,
         "e18a60349134fa785747706dd241e6e1e531ddaa65e8f099f9cbbdf5676636a7"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797333738774731400,
-        "f2c5afcb8b6b77d2dc20cda7f277b5248927f0053f301fc38678fadd0630ffd3"),
+        1797388345747459400,
+        "c303b01c3c83f57ac7a28e190096c451323fc94bad9343f291df3e5099c7c870"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

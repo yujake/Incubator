@@ -18,7 +18,7 @@
 | c | 抽读件与原件同目录同 stem；`fs.read` 读原件时路由到它 | 删掉 `.txt` ⇒ 不再路由（拒二进制） |
 | d | 三态：规范 ok / 4 位 legacy / 扁平 legacy；legacy 不翻 malformed | 把 `LEGACY_SEVERITY` 改成 `error` ⇒ malformed |
 | e | 写侧只有一处落点：三个写者都跟同一个 `library_landing_name` 桩 | 任一写者自己拼名字 ⇒ 它不跟桩变 |
-| f | `demo/lp-ball-22`：`literature` 全 ok、每条有原件 + 同 stem `.txt` | 删一份 `.txt` ⇒ 读数点名它 |
+| f | `demo/my-research-6`：`literature` 全 ok、每条有原件 + 同 stem `.txt` | 删一份 `.txt` ⇒ 读数点名它 |
 """
 
 from __future__ import annotations
@@ -42,14 +42,15 @@ from agentflow.wellformed.driver import check_kind
 PDF_BYTES = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<< /Type /Catalog >>\n%%EOF\n\x00\x00"
 PDF_TEXT = "===== page 1 =====\n探针：这一份是抽出来的正文。\n"
 
-#: 真机 demo（重打包后的读数要能当场复核）。
-DEMO = pathlib.Path(__file__).resolve().parents[2] / "demo" / "lp-ball-22"
+#: 真机 demo（重打包后的读数要能当场复核）。2026-12-16：demo 换成本次真机
+#: my-research-6（f18ddcbc 删了 lp-ball-22 与 sylow-4）⇒ 这一条跟着换到新 demo。
+DEMO = pathlib.Path(__file__).resolve().parents[2] / "demo" / "my-research-6"
 
 
 def _demo_pdf() -> pathlib.Path:
     """demo 里最小的一份 PDF（收编/抽取探针）；重打包前后都能找到。"""
-    hits = sorted(DEMO.glob("library/**/929d246e1f5b-cube-slicing-in-r-n.pdf"))
-    assert hits, f"demo 里找不到 cube-slicing PDF：{DEMO}"
+    hits = sorted(DEMO.glob("library/**/*.pdf"), key=lambda p: (p.stat().st_size, str(p)))
+    assert hits, f"demo 里找不到 PDF：{DEMO}"
     return hits[0]
 
 ENTRY_RE = r"^\d{6}/[^/]+$"
@@ -274,7 +275,7 @@ def _missing_texts(root: pathlib.Path) -> list[str]:
 
 
 def test_f_the_demo_library_pairs_every_entry_with_its_text() -> None:
-    """f：`demo/lp-ball-22` 的 `literature` 全 `ok`，每条有原件 + 同 stem `.txt`。"""
+    """f：`demo/my-research-6` 的 `literature` 全 `ok`，每条有原件 + 同 stem `.txt`。"""
     assert DEMO.is_dir(), DEMO
     assert _missing_texts(DEMO) == [], _missing_texts(DEMO)
     got = check_kind("literature", DEMO)

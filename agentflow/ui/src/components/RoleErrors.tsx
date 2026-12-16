@@ -349,7 +349,7 @@ function ClassTable(props: {
   if (rows.length === 0 && folded.length === 0 && preview.length === 0) {
     return (
       <div class="empty" title={`原始读数：state=${view.state}`}>
-        四个桶里一条都没有，而且每一类读出来的都是 0（三态：已读到）——
+        桶里一条都没有，而且每一类读出来的都是 0（三态：已读到）——
         这不是"没查成"，是"查过了、真的没有"。
       </div>
     );

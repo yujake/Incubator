@@ -7,7 +7,7 @@
 
 - `specs/v.py:153`「签不签由你的秘书判定并落盘」（对）；
 - 旧 `verifications.py`（已拆包；V 的冷启动现在由 `v_prompt.py::_cold_start_proof_strength` 渲染）里那句「② 穷举 —— 凭据是 E 写的那份程序 + ②③，签字的人是你」（错，2026-11-01 P0-2 已退役）；
-- `agent_skills.py:1522`「你签的字落在 `verifications/<命题号>.jsonl` 那一行上」（错）；
+- `agent_skills.py`（V 的手册，已改）「你签的字落在 `verifications/<命题号>.jsonl` 那一行上」（错）；
 - 而 `tools/verify_tools.py:997` 的工具说明仍写「三态结论」（V 从 2026-11-01 起只产两态）。
 
 ## 现行设计（三处必须同一口径；2026-11-04 业主裁定 ① 之后的拆分）

@@ -3107,7 +3107,7 @@ _FROZEN_PROMPT_VERSION: str = "p383"
 #:   的现算值重算，不是手抄。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "A": "ad3ec96a0532b76a3c4c0d4797bd4bd6d4807605eef9deec5b10b99fcab0977b",
-    "B": "82999fb9d4043fba3eea057bf8e6454ae67bd52ba6908ee3db1e4fe59fb8fef1",
+    "B": "9066a3ebbb5406a838b6dc112701450a6b3dd798d6dc39c650dfd1ed305ff690",
     "C": "6fdc94a49eb62a4577ae49c224c7e7c1d2262c828ebff4f2cfff2ad2030b5875",
     "D": "b928ed8461b3c86eda345e806c001fc218d63128165884e981624d73369b3f7e",
     "E": "c25c1bcd41471d39945e0f110a2f7eaa5a878cdff866a078b14666326b85c98e",

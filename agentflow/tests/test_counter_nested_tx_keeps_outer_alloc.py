@@ -17,7 +17,7 @@ charge 写回起了一笔 `store.tx`，它取 `counters` 锁就因为同线程�
 - 正控：外层事务 alloc 之后，一笔同线程重入的 `store.tx` 失败；外层照常提交 ⇒ 计数器
   必须前进到 已发号 + 1（本文件的主断言）；
 - 反真空：把 `store.py` 的守卫改回"无条件清"（`finally` 里直接赋值）之后，同一条断言
-  必须变红（调 `_naive_clear` 的副本做负控）；
+  必须变红（调 `_naive_clear_probe` 的副本做负控）；
 - 常态对照：事务体里 alloc 之后抛错（事务真的取过号）⇒ 计数器必须清掉
   （`test_failed_tx_does_not_leak_id_allocation` 已经钉着这一格，这里只顺手再钉一次
   "取过号失败 ⇒ 清"）。

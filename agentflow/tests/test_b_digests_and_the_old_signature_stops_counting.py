@@ -195,7 +195,7 @@ def _b_body(slug: str) -> str:
 def test_a_the_b_manual_says_how_to_digest_with_both_examples():
     """a：B 的技能正文给出三条口径 ＋ 正例反例，并自己声明"不设机械闸"。
 
-    改前红：改前正文只把 `proof_text` 写成"逐字摘录"（`agent_skills.py:730-731`），
+    改前红：改前正文只把 `proof_text` 写成"逐字摘录"（`agent_skills.py` 里 B 的那份手册，改前），
     一条叫"消化"的口径都没有 —— 于是"照抄"是唯一被写出来的做法。
     """
     body = _b_body("登记-三件式与证据三态")

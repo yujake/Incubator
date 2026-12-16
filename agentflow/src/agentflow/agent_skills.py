@@ -77,7 +77,7 @@ SKILLS_DIR = "skills"
 #: 字面量；手抄两份会漂，漂了的表现是关档那一档还写着 L 这个角色名。
 _B_FORMAL_SYNC_BODY = """# 形式化验过之后：把第 4 位翻过来
 
-形式化那一岗只写 `experiments` 一行（`method="formal"`）；它的登记动作**不动 `statements`**
+L（形式化那一岗）只写 `experiments` 一行（`method="formal"`）；它的登记动作**不动 `statements`**
 （那一岗的写集只有 `experiments` 一格）。第 4 位（`formal`，逐条证明的 `{证明号: 状态}`）
 只在**登记那条命题**时从「绑到这条命题的 `method="formal"` 实验行」读出来，写进
 `statements` 的 `bits.formal` 与 `bits.evidence.formal_by_proof`。
@@ -98,7 +98,7 @@ _B_FORMAL_SYNC_BODY = """# 形式化验过之后：把第 4 位翻过来
 
 ## 不做的样子（真机 2026-12-16，stmt:000165）
 
-形式化那一岗在 Lean 4.7 上验过（`exp:500000`，`verified`，无 `sorry`、无新增 `axiom`）、
+L（形式化那一岗）在 Lean 4.7 上验过（`exp:500000`，`verified`，无 `sorry`、无新增 `axiom`）、
 V 复命成立，但 B 收工太早没再登记 —— `statements.000165.bits.formal` 停在 `pending`、
 `evidence_kind` 仍是 `cross_check`、等级停在 `pre_theorem`。`verify` 里那句
 「命题自称 proof，但台账里没有与它对应的 formal 实验」从此不会再点这条命题
@@ -110,8 +110,7 @@ V 复命成立，但 B 收工太早没再登记 —— `statements.000165.bits.f
 - `statements` 那条的 `bits.formal` 那一格：`{"1": "verified"}`（或那条证明号对应的那一格）；
 - `bits.evidence.formal_by_proof` 里带 `checker` / `experiment_id` / `proof_sha256`；
 - 第 2 位（有证明）与第 3 位（V 签）本来就在 ⇒ 等级现算到 `theorem`；
-- 接着才能让 G 把 `lean_file` / `lean_target` 补进 `out/package/MAPPING.json` 并重编论文。
-"""
+- 接着才能让 G 把 `lean_file` / `lean_target` 补进 `out/package/MAPPING.json` 并重编论文。"""
 
 #: ⑫ 的关档替身：不许留下独立的 `L` 与那 7 个命中词（判据
 #: `tests/test_skill_books_have_no_l_in_lean_off.py` 的两把刀都扫它）。

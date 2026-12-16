@@ -282,7 +282,7 @@
       "line": 116,
       "numeral": "四",
       "quantifier": "档",
-      "literal": "这四档由读数层分开给",
+      "literal": "四档由读数层分开给",
       "expect": {
         "kind": "py",
         "module": "agentflow.webui.readers",

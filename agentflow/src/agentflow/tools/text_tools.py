@@ -96,7 +96,7 @@ def _text_dir(ctx: "_Ctx", source: Path, lit_id: str, out_dir: str) -> Path:
     # 没有文献号（候选期 / 裸路径）⇒ 不许写进已登记书架 `library/`：
     # 2026-11-25 真机 `sunflower-digest-1` 的现场是 A 在登记之前抽了一份，
     # 落成 `library/<名>.txt` —— 而书架里出现没有 literature 行的文件本身就是结构异常
-    # （`agent_skills.py:2720` 逐字）。两条合法出路：
+    # （`agent_skills.py` 的 A 手册里那一句，逐字）。两条合法出路：
     #   ① 原件已经住在 `library/<号>/` 里 ⇒ 与它同目录（这一份就是那一条的抽读件）；
     #   ② 否则落候选期目录 `out/texts/`；登记那一刻由结算点把它按号归位 ——
     #      `litstage.admit_all` 调 `litstage.promote_candidate_read_texts` →

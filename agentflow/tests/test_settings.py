@@ -100,15 +100,10 @@ _RESIDUE_REGISTER: dict[str, int] = {
     "agentflow/tests/conftest.py": 1,
     # 真机导出的证据（业主 2026-11-24：「demo 就是文件夹，完整复制」）：
     # `out/clock/state.json` 是那一趟计时器的运行态快照，里面的本机路径是证据的一部分，
-    # 不是散落的配置。每加一个案例就多一行（先 sylow-4，l^p 收官后再加一行）——
-    # 逐条登记而不是把 `demo/**` 整树豁免，保证"新增一条必须有人签字"。
-    "demo/sylow-4/out/clock/state.json": 1,
-    # 第二份真机导出（lp-ball-22）：同样是"证据本身带着当时的本机路径"，逐条登记。
-    # 三条各有出处：计时器运行态快照 / A 的那一趟 run 记录（里面写着 library 的绝对路径）/
-    # 会话事件流（A 起跑那一行的 brief 带绝对路径）。它们不是配置散落，是那一次运行的读数。
-    "demo/lp-ball-22/out/clock/state.json": 1,
-    "demo/lp-ball-22/runs/A-20261124-193423-001.json": 1,
-    "demo/lp-ball-22/sessions/2026-11-22n.jsonl": 1,
+    # 不是散落的配置。逐条登记而不是把 `demo/**` 整树豁免，保证"新增一条必须有人签字"。
+    # 2026-12-16：demo 已换成本次真机 my-research-6（f18ddcbc 删了 sylow-4 与 lp-ball-22）
+    # ⇒ 登记表跟着换：旧两案 4 条减掉、新导出这一条钉上。
+    "demo/my-research-6/out/clock/state.json": 1,
 }
 
 

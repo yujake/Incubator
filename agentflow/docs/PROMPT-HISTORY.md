@@ -5216,3 +5216,40 @@ p380 把论文审稿的派活人改成 G 之后，H 自己的声明还留着「�
 未变（15 格）。
 
 本笔 = p381
+
+#: p381 → p382（2026-12-16，B 的手册补一条：形式化验过之后要再登记一次，第 4 位才同步）
+（本节 2026-12-16 补记：p382 那一笔提交时漏了更新本账）
+
+真机 projects/my-research-6（stmt:000165）：L 的形式化回执 verified、V 复命成立，但
+statements 的第 4 位（formal）仍是 pending。B 的手册没写这一步 —— 第 4 位只在 B 再登记
+那条命题时从 experiments 里 method="formal" 的实验行同步进来。
+
+- agent_skills.py：B 的手册新增一条 skill（「同步-形式化验过之后翻第4位」；正文常量
+  与关档替身进 NO_LEAN_SKILL_REPLACEMENTS ⑫）；
+- PROMPT_VERSION p381 → p382；scripts/recompute_prompt_digests.py --write；
+  tests/golden/agent_surface_snapshot.json 按现值重冻；tests/fixtures/f_prompt_literals.json
+  按官方 --write 重冻；_VOLATILE_FACT_SETS 追加 p382 一格（键集 15 格未变）；
+- 判据：tests/test_b_manual_teaches_the_formal_sync.py。
+- 边界：不动 projects/。
+
+## 键集
+未变（15 格）。
+
+本笔 = p382
+
+#: p382 → p383（2026-12-16，修正教法：再登记是原样照抄那一行的内容再交）
+
+真机 run-agent B（2026-12-16 08:37–08:43）：B 按 p382 手册调 register_statement 只给
+statement_id ⇒ 被参数门拒（参数表里没有这一格）。正规路是「同一份内容再交一次」：
+命中 already 路径（幂等、不建新行、不覆写正文），回执 formal_synced 才是第 4 位同步的
+那一笔（判据 tests/test_d37_kind_follows_grade.py 的 _resubmit）。
+
+- agent_skills.py：那条 skill 的正文/标题/摘要改成「原样照抄在册那一行再交一次」，明写
+  不要只给 statement_id；正文尾去掉多余换行，让 NO_LEAN_SKILL_REPLACEMENTS 的整段替换
+  在提示词渲染路径（正文经 strip）里也命中（关档不许留 L 的痕迹）；
+- PROMPT_VERSION p382 → p383；摘要重算；VOLATILE_FACT_SETS 追加 p383 一格。
+
+## 键集
+未变（15 格）。
+
+本笔 = p383

@@ -82,3 +82,6 @@ def test_lean_off_does_not_run_the_selfcheck(monkeypatch) -> None:
     facts = AP.toolchain_facts_text()
     assert calls["selfcheck"] == 0
     assert "已关闭" in facts and calls["mathlib"] >= 1
+    # R9 出：把 Lean 档与提示词层的读数显式放回套件基线（monkeypatch 的 undo 在夹具之后才跑）
+    from conftest import restore_lean_baseline
+    restore_lean_baseline(monkeypatch)
