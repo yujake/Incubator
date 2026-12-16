@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p383"
+PROMPT_VERSION = "p386"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -3034,7 +3034,10 @@ def toolchain_formal_text() -> str:
             "（含全部假设）与 `proof_text`（逐字），再**逐步**把 B 的每一步对上你打算写的声明或策略"
             "（对不上的那一步如实记成缺口，别用 sorry 堵住）；\n"
             "- 落点固定 `code/formal/formal-<6位号>.lean`：源码落盘、算 sha256、把同一个文件交给检查器真跑；"
-            "结论只有**三态**（`verified` / `failed` / `unknown`），凭据是检查器原话与真实退出码")
+            "结论只有**三态**（`verified` / `failed` / `unknown`），凭据是检查器原话与真实退出码；\n"
+            "- 改一版再验（L）：把上一版返回的 `path` 原样以 `script_path` 传回 `formal.formalize` —— "
+            "原地覆写同一份程序、沿用同一个号（与 E 的 `run_experiment(script_path=…)` 同口径）；"
+            "已绑了实验行的程序不许原地改（受控拒 `script_path_not_reusable`）")
     if got is None:
         return head + "\n" + _NO_TOOLCHAIN_FORMAL
     probe, mathlib = got

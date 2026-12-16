@@ -8878,6 +8878,24 @@
           "to": "{'experiment_id','status','void_reason_code','void_reason','void_reason_note','voided_code_to','voided_at','voided_by','voided_by_task','voided_by_instance_code','reason'}；失败时 data=None，meta.kind=void_refused 并给拒信。"
         }
       ]
+    },
+    {
+      "tools": [
+        "formal.formalize"
+      ],
+      "key": "params",
+      "reason": "2026-12-16（业主：「L侧应大部分与E侧同形」）：formal.formalize 加 script_path —— 改一版再验把上一版返回的 path 传回来原地覆写同一份 Lean 程序、沿用同一个号（已绑实验行的程序不许原地改）；只加这一格，其余参数、returns、side_effect、roles 与门的强度一格未动。",
+      "date": "2026-12-16",
+      "edits": [
+        {
+          "op": "add_key",
+          "path": "params/properties/script_path",
+          "value": {
+            "type": "string",
+            "description": "改一版再验时要复用的那份 Lean 程序（上一版返回的 `path`）。给了就原地覆写、沿用它的号；已绑了实验行的程序不许改；第一次不要给，让框架发号"
+          }
+        }
+      ]
     }
   ],
   "summary_lens_before": {

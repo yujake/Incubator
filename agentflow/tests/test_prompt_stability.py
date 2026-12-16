@@ -2116,7 +2116,23 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "原样再交一次」（同一份内容再交是幂等的、命中 already 路径，回执 formal_synced=true），"
              "不是「什么参数都不带、只给 statement_id」（register_statement 的参数表没有那一格，"
              "真机 2026-12-16 被参数门当场拒）；facts 落点一格未动 ⇒ facts 键集仍 15 格、"
-             "count / keys_sha256 与上一格同值"}
+             "count / keys_sha256 与上一格同值"},
+    {"version": "p384", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p384（2026-12-16）：业主「L侧应大部分与E侧同形」—— formal.formalize 加 "
+             "`script_path`（改一版再验时原地覆写同一份 Lean 程序、沿用同一个号；已绑实验行的"
+             "程序不许原地改）；L 的提示词与手册教这一步；规格/工具声明同批改；facts 落点"
+             "一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p385", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p385（2026-12-16）：p384 给 formal.formalize 的摘要追加了 script_path 教法，"
+             "超了工具面 100 字预算（167 字）；p385 把教法收回到参数 description、摘要回到 99 字；"
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p386", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p386（2026-12-16）：p385 摘要 101 字仍超工具面 100 字上限 1 字，压成 96 字"
+             "（改版用 script_path 覆写）；工具摘要在提示词渲染面里 ⇒ 按规矩抬版本重冻；"
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

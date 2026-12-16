@@ -2868,6 +2868,10 @@
       "minimum": 1,
       "type": "integer"
      },
+     "script_path": {
+      "description": "改一版再验时要复用的那份 Lean 程序（上一版返回的 `path`）。给了就原地覆写、沿用它的号；已绑了实验行的程序不许改；第一次不要给，让框架发号",
+      "type": "string"
+     },
      "source": {
       "description": "Lean 源码全文：至少一条具名 theorem / lemma",
       "type": "string"
@@ -2893,7 +2897,7 @@
    "sandbox_required": true,
    "scenario": "要把一条命题交给机器核时用它；本机没有可用检查器 ⇒ unknown 并给原因。",
    "side_effect": "write_local",
-   "summary": "把命题写成 Lean 源码落 `code/formal/formal-<6位号>.lean` 并真跑：三态 verified/failed/unknown，path/sha256/exit_code",
+   "summary": "把命题写成 Lean 源码落 `code/formal/formal-<6位号>.lean` 并真跑：三态 verified/failed/unknown；改版用 script_path 覆写",
    "tags": [
     "formal",
     "lean",

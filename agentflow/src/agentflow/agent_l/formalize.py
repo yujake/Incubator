@@ -222,6 +222,7 @@ class _Formalize:
         claim: str,
         *,
         source: str,
+        script_path: str = "",
         statement_id: str | None = None,
         proof_no: Any = None,
         path_source: str = "",
@@ -361,14 +362,61 @@ class _Formalize:
         # 先问一句"盘上已经有一份字节逐字相同的同后缀程序吗"：有就沿用它的号 ——
         # 重跑一次 `formalize`（台账上还没有行可绑定）不该烧掉一个新号、也不该在程序目录
         # 里放两份同内容的文件。没有才发新号（占用检查看 `code/formal/` 里的文件）。
-        reused_rel = _PP.reuse_formal_program(self.store.root, proof_no=path_no,
-                                              payload=payload)
-        if reused_rel:
-            rel = reused_rel
-            program_id = str(_PP.program_reading(reused_rel).get("id") or "")
+        # ---------------------------------------------------------------- 2026-12-16：
+        # 业主：「L侧应大部分与E侧同形」—— 真机 stmt:000165 的 L 三次 `formalize`（两次
+        # failed、一次 verified）留下 formal-000000/1/2 三份近同文件：改过一处源码字节就
+        # 与旧文件不再逐字相同 ⇒ 按内容识别不到，只能发新号。
+        # 与 E 的 `run_experiment(script_path=...)` 对齐：程序的身份挂在路径上 ——
+        # 改一版再验时把上一版返回的 `path` 以 `script_path` 传回来，原地覆写同一份程序、
+        # 沿用它的号（不再发新号）；已绑了实验行的程序不许原地改（那是改已登记的读数），
+        # 受控拒并告诉调用方该怎么办。不给 `script_path` 时行为与本条之前逐字一致。
+        _given_script = str(script_path or "").strip().replace("\\", "/")
+        if _given_script:
+            _at = _PP.program_reading(_given_script)
+            _want_no = 0 if int(path_no) <= 1 else int(path_no)
+            _why = ""
+            try:
+                _target = self._resolve(_given_script)
+            except ExperimentError as exc:
+                _why = str(exc)
+            else:
+                if str(_at.get("kind") or "") != "formal" or _at.get("legacy"):
+                    _why = ("`script_path` 不是规范形状的 Lean 程序路径（要 "
+                            "`code/formal/formal-<6位号>.lean`，`#p2` 起带 `__p<n>`）")
+                elif int(_at.get("proof_no") or 0) != _want_no:
+                    _why = (f"`script_path` 的 `__p<n>` 后缀与这一趟的 proof_no={path_no} 对不上")
+                elif not _target.is_file():
+                    _why = ("`script_path` 指的那份 Lean 程序还没落盘：第一次请不传这个参数、"
+                            "让框架发号；改一版再验时把上一版返回的 `path` 原样传回来")
+                else:
+                    _used = [str(r.get("experiment_id") or "")
+                             for r in self.store.rows("experiments")
+                             if str(r.get("code_path") or "").strip().replace("\\", "/")
+                             == _given_script]
+                    if _used:
+                        _why = ("这份程序已经绑了实验行（" + ", ".join(_used[:4])
+                                + "）：原地改它会改掉已登记的读数 —— 这一版另起一份新程序"
+                                "（不传 `script_path`，让框架发新号）")
+            if _why:
+                return self._with_report(
+                    self._formal_attach(
+                        self._refusal(claim, "script_path_not_reusable", _why),
+                        name=stem, written=False,
+                        extra={"statement_id": stmt_id, "statement_source": stmt_source,
+                               "coverage": coverage, "faithfulness": _verdict(coverage),
+                               "b_library": b_library, **path_extra}),
+                    coverage=coverage, b_library=b_library)
+            rel = _given_script
+            program_id = str(_at.get("id") or "")
         else:
-            program_id = _PP.next_formal_id(self.store.root)
-            rel = _PP.formal_program_rel(program_id, path_no)
+            reused_rel = _PP.reuse_formal_program(self.store.root, proof_no=path_no,
+                                                  payload=payload)
+            if reused_rel:
+                rel = reused_rel
+                program_id = str(_PP.program_reading(reused_rel).get("id") or "")
+            else:
+                program_id = _PP.next_formal_id(self.store.root)
+                rel = _PP.formal_program_rel(program_id, path_no)
         try:
             target = self._resolve(rel)
         except ExperimentError as exc:

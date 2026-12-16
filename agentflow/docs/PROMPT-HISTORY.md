@@ -5253,3 +5253,58 @@ statement_id ⇒ 被参数门拒（参数表里没有这一格）。正规路是
 未变（15 格）。
 
 本笔 = p383
+
+#: p383 → p384（2026-12-16，L 改一版再验用 script_path 复用同一份 Lean 程序）
+
+真机 projects/my-research-6（stmt:000165）：L 的 formal.formalize 三次（两次 failed、一次
+verified），每次只改一两行源码 ⇒ 留下 formal-000000/1/2 三份近同文件（程序号按内容逐字
+相同才复用，改了字节就发新号）。业主：「L侧应大部分与E侧同形」—— E 的
+run_experiment(script_path=…) 把程序身份挂在路径上（同一份可原地改、不改号）。
+
+- agent_l/formalize.py：formalize 收 `script_path`（可选）：给一份规范形状的既有 Lean
+  程序就原地覆写、沿用它的号（不再发号）；非规范形状 / 与 proof_no 后缀对不上 / 未落盘 /
+  已绑实验行的程序 ⇒ 受控拒 `script_path_not_reusable`（一个字节都不写）；
+- specs/l.py 与 tools/formal_tools.py：同一格同名同类型加进动作面与工具面（两层对账）；
+- agent_prompts.py（L 的写法段）与 agent_skills.py（L 的手册）：教「改一版再验把上一版
+  返回的 path 原样以 script_path 传回」；
+- PROMPT_VERSION p383 → p384；摘要重算；frozen literals / agent golden / tool golden 按官方
+  --write 重冻；ROLE-GUIDE 重生成；tests/fixtures/prompt_cache_warm.json 两档真跑重落；
+  _VOLATILE_FACT_SETS 追加 p384 一格（键集 15 格未变）；
+- 判据：tests/test_l_reuses_the_formal_script_path_on_retry.py。
+- 边界：不动 projects/。
+
+## 键集
+未变（15 格）。
+
+本笔 = p384
+
+#: p384 → p385（2026-12-16，formal.formalize 的摘要收进工具面 100 字预算）
+
+p384 把复用教法（script_path）也追加进了 `formal.formalize` 的摘要 ⇒ 工具面
+（`test_tool_face_three_segments`：能力 <100 字）超到 167 字。p385 把教法收回到参数
+`script_path` 的 description（摘要回到 99 字）；契约变更已逐格登记
+`tests/fixtures/tool_declaration_baseline.json` 的 `contract_amendments`。
+
+- tools/formal_tools.py：摘要改短（三态 + script_path 覆写），参数 description 留教法；
+- PROMPT_VERSION p384 → p385；摘要重算；frozen literals / agent golden / tool golden 按官方
+  --write 重冻；ROLE-GUIDE 重生成；warm 两档按 p385 真跑重落；VOLATILE_FACT_SETS 追加 p385 一格。
+
+## 键集
+未变（15 格）。
+
+本笔 = p385
+
+#: p385 → p386（2026-12-16，formal.formalize 摘要再收到 96 字——工具面预算 100）
+
+p385 的摘要 101 字仍超 `test_tool_face_three_segments` 的上限 1 字 ⇒ p386 把「改一版再验用
+script_path 原地覆写」压成「改版用 script_path 覆写」（96 字）；教法仍在参数 description 里。
+工具摘要进了提示词渲染面，所以按规矩抬版本重冻。
+
+- tools/formal_tools.py：摘要 96 字；
+- PROMPT_VERSION p385 → p386；摘要重算；frozen literals / agent golden / tool golden 重冻；
+  ROLE-GUIDE 重生成；warm 两档按 p386 真跑重落；VOLATILE_FACT_SETS 追加 p386 一格。
+
+## 键集
+未变（15 格）。
+
+本笔 = p386

@@ -70,7 +70,8 @@ def _formalize_tool(store: Any, root: Any, *, claim: str, source: str,
                     declaration_name: str | None = None,
                     statement_id: str | None = None,
                     proof_no: Any = None, path_source: str | None = None,
-                    imports: Any = None, timeout_sec: Any = None) -> Any:
+                    imports: Any = None, timeout_sec: Any = None,
+                    script_path: str | None = None) -> Any:
     """`formal.formalize` 的工具体：写盘 + 检查 + 三态（实现全在 AgentL）。"""
     if store is None:
         return _not_wired()
@@ -79,6 +80,7 @@ def _formalize_tool(store: Any, root: Any, *, claim: str, source: str,
         claim, source=source, declaration_name=declaration_name,
         statement_id=statement_id, proof_no=proof_no,
         path_source=str(path_source or ""), imports=imports, timeout_sec=timeout_sec,
+        script_path=str(script_path or ""),
     ))
 
 
@@ -123,7 +125,8 @@ def _record_tool(store: Any, root: Any, *, statement_id: str, code_path: str,
 @tool(
     "formal.formalize",
     (
-        "把命题写成 Lean 源码落 `code/formal/formal-<6位号>.lean` 并真跑：三态 verified/failed/unknown，path/sha256/exit_code"
+        "把命题写成 Lean 源码落 `code/formal/formal-<6位号>.lean` 并真跑：三态 verified/failed/unknown；"
+        "改版用 script_path 覆写"
     ),
     {
         "type": "object",
@@ -157,6 +160,12 @@ def _record_tool(store: Any, root: Any, *, statement_id: str, code_path: str,
             "imports": {"type": "array", "items": {"type": "string"},
                         "description": "这次检查要加载的库（不给就不注入任何库）"},
             "timeout_sec": {"type": "number"},
+            "script_path": {
+                "type": "string",
+                "description": ("改一版再验时要复用的那份 Lean 程序（上一版返回的 `path`）。"
+                                "给了就原地覆写、沿用它的号；已绑了实验行的程序不许改；"
+                                "第一次不要给，让框架发号"),
+            },
         },
         "required": ["claim", "source"],
         "additionalProperties": False,

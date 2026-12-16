@@ -136,7 +136,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
         "一格；程序名走六位编号：`#p1` 落 code/formal/formal-<6位号>.lean，其余落 code/formal/formal-<6位号>__p<n>.lean）："
         "号不在册 ⇒ proof_path_not_found；有好几份而不给号 ⇒ proof_path_unspecified（一个字节都不写）。"
         "path_source 记这个号是谁选的（B 指定 / 照 C 的建议 / L 自己决定），"
-        "空 = 没交代 —— 不许替调用方编一个来源",
+        "空 = 没交代 —— 不许替调用方编一个来源；"
+        "改一版再验时把上一版返回的 `path` 以 `script_path` 传回来：原地覆写同一份 Lean 程序、"
+        "沿用同一个号（与 E 的 `run_experiment(script_path=…)` 同一口径：程序的身份挂在路径上）；"
+        "已绑了实验行的程序不许原地改（受控拒 `script_path_not_reusable`）；第一次不给，让框架发号",
         # 参数与工具面 `formal.formalize` 同名的那些逐名相同（两层对账要求同名同类型）。
         # 刻意不叫 `name`：`ToolRegistry.call` 的第一个形参就叫 `name`，
         # 工具层再声明一个同名的会永远无法按名传入（`verify_tools.check_formal`
@@ -156,7 +159,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
               # 所以不登记进 `capabilities._KNOWN_ACTION_ONLY_PARAMS`。
               "proof_no": {**_I, "minimum": 1},
               "path_source": {"type": "string", "enum": ["B", "C", "L"]},
-              "imports": _ARR_S, "timeout_sec": _N}, ("claim", "source")),
+              "imports": _ARR_S, "timeout_sec": _N,
+              # 2026-12-16（业主：「L侧应大部分与E侧同形」）：复用已有 Lean 程序的那一格 ——
+              # 与 E 的 `run_experiment(script_path=…)` 同口径（程序身份挂在路径上）。
+              "script_path": _S}, ("claim", "source")),
         "dict（status / path / sha256 / claim / reason / detail / verifier_output / exit_code / problems "
         "/ statement_id / statement_source / coverage / faithfulness / steps_path / refused "
         "/ checker_status / checker_reason / proof_no / proof_sha256 / path_id / path_source）",
