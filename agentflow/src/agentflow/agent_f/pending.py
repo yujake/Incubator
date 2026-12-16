@@ -243,11 +243,18 @@ def manuscript_producer(root: Any, rel: Any, *, entry: Mapping[str, Any] | None 
 
         out.update(producer_actor=_ID.actor_for(out["producer_role"], ""),
                    instance_source="")
+    # 冲突判据比较「归一后的角色」：实例级 actor（`agent-F-F1`）经上面的
+    # split_actor 已归到 actor_role=F，不能再拿原始 actor 串去和稿族 F 比
+    # （2026-12-16，role-fghv #8：正常实例行曾被误报 producer_conflict=True）。
+    # 台账写了不认识的生产者（actor_role 空）时仍按原串比较，保持「自报不改写事实」。
+    _ledger_role = actor_role or ledger_producer
     if (ledger_producer and out["family_role"]
-            and ledger_producer != out["family_role"]):
+            and _ledger_role != out["family_role"]):
         out["producer_conflict"] = True
-        out["why"] += (f"台账登记的产出者是 {ledger_producer!r}，稿族是 "
-                       f"{out['family_role']} ⇒ 按稿族定产出者，这条不一致进读数")
+        _rule = ("按稿族定产出者" if out.get("producer_source") == "manuscript_family"
+                 else "按台账/稿族归一后的角色比较")
+        out["why"] += (f"台账登记的产出者是 {ledger_producer!r}（角色 {_ledger_role!r}），"
+                       f"稿族是 {out['family_role']} ⇒ {_rule}，这条不一致进读数")
     # ---- 「已登记」两路证据：稿头元信息 / 产物台账那一行 --------------------
     if bool(head.get("checked")):
         out.update(registered=True, registered_source="manuscript_head",

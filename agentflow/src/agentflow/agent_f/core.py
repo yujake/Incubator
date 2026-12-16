@@ -3686,6 +3686,17 @@ class _Core:
         "这一份是登记条目"（草稿没有登记元信息 ⇒ 不在这里冒充成果），不是拿它去
         发现新稿。
         """
+        return list(self._manuscript_outputs_reading(plan, current=current).get("outputs") or [])
+
+    def _manuscript_outputs_reading(self, plan: Mapping[str, Any], *,
+                                    current: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """`_manuscript_outputs` 的三态版：`{checked, outputs, why}`。
+
+        2026-12-16（role-fghv #5）：`scan_registered` 有 `checked=False` 档（目录列不出 /
+        产物台账读不出），而「没查成」不许折成「没有这种成果」。读不成时 `checked=False`
+        + `why`，由 `_delivery_reading` 把交差读数标成没查成，让 `_finish_gate` 走
+        `delivery.py::unfinished_manuscripts` 的「说不出完工 ⇒ 不许关计划」既有分支。
+        """
         from . import delivery as _DL
         from . import pending as _FP
 
@@ -3710,15 +3721,22 @@ class _Core:
                            "round": cur.get("round"), "subgoal": cur.get("subgoal"),
                            "reading": cur.get("reading")})
         if not wanted:
-            return []
+            return {"checked": True, "outputs": [], "why": ""}
         root = self.cfg.get("workspace_root") or getattr(self.store, "root", "") or "."
         try:
             # 只扫 F 自己那一族：`scan_registered` 的缺省面是三族（F / E / B），而这一支
             # 要回答的是"这一条计划写的稿登记了没有"—— 别的族的稿由各自的产出者自己
             # 负责（业主 2026-11-18「谁写稿，谁就对稿负责」）。
             scan = dict(_FP.scan_registered(root, family="f-proof"))
-        except Exception:  # noqa: BLE001 —— 扫不成 ⇒ 这一支没有读数（below 仍按旧口径跑）
-            return []
+        except Exception as exc:  # noqa: BLE001 —— 扫不成是「没查成」，不是「没有这种成果」
+            return {"checked": False, "outputs": [], "why": (
+                f"已登记稿扫描没查成（{type(exc).__name__}: {exc}）"
+                " ⇒ 这一支有没有已登记未签的稿没查出来（不是「没有」）")}
+        if not scan.get("checked"):
+            return {"checked": False, "outputs": [], "why": (
+                "已登记稿扫描没查成（"
+                + str(scan.get("why") or "没有理由")
+                + "）⇒ 这一支有没有已登记未签的稿没查出来（不是「没有」）")}
         by_path = {str(r.get("manuscript") or ""): r for r in (scan.get("rows") or [])}
         by_mid = {str(r.get("manuscript_id") or ""): r for r in (scan.get("rows") or [])}
         out: list[dict[str, Any]] = []
@@ -3754,7 +3772,7 @@ class _Core:
                 "why": str(got.get("why") or ""),
                 "next_action": dict(got.get("next_action") or {}),
             })
-        return out
+        return {"checked": True, "outputs": out, "why": ""}
 
     def _delivery_reading(self, plan: Mapping[str, Any], *, current: Mapping[str, Any] | None = None,
                           assessment: Any = None) -> dict:
@@ -3813,7 +3831,8 @@ class _Core:
             if manuscript:
                 represented.add(str(manuscript))
         # ---- INV7：已登记、还没有命题号的稿也是一份成果（同一份稿不许数两遍）。
-        for one in self._manuscript_outputs(plan, current=cur):
+        _manuscripts = self._manuscript_outputs_reading(plan, current=cur)
+        for one in _manuscripts.get("outputs") or []:
             if str(one.get("manuscript") or "") in represented:
                 continue
             outputs.append(one)
@@ -3823,10 +3842,22 @@ class _Core:
                 if h.get("self_assessment"):
                     assessment = h.get("self_assessment")
                     break
-        return _DL.delivery_summary(outputs=outputs, history=history,
+        summary = _DL.delivery_summary(outputs=outputs, history=history,
                            subgoals=[dict(s) for s in (row.get("subgoals") or [])],
                            rounds=int(row.get("rounds") or 0),
                            self_assessment=assessment)
+        if not _manuscripts.get("checked"):
+            # 三态：这一支没查成 ⇒ 整份交差读数不许冒充「查过了没有」。
+            # `_finish_gate` / `unfinished_manuscripts` 只认 `checked`（delivery.py）。
+            _why = str(_manuscripts.get("why") or "已登记稿那一支没查成")
+            summary["checked"] = False
+            summary["coverage_why"] = (
+                (str(summary.get("coverage_why") or "") + "；" + _why).strip("；"))
+            summary["why"] = (
+                (str(summary.get("why") or "") + "；" + _why).strip("；"))
+            summary["close_problems"] = list(summary.get("close_problems") or []) + [
+                f"⚠️ {_why}（这份交差读数不是「查过了没有」）"]
+        return summary
 
     def delivery_reading(self, plan: str | Mapping[str, Any]) -> dict:
         """一个计划的逐条交差读数（`plan` 可以是 `plan_id`，也可以是那一行）。
@@ -4190,7 +4221,6 @@ class _Core:
                     "delivery_state": str(_delivery_frozen.get("state") or ""),
                     "delivery_label": str(_refused_sign.get("label")
                                           or _delivery_frozen.get("label") or ""),
-                    "statement_id": _owner_stmt,
                     "signed_count": _delivery_frozen.get("signed_count"),
                     "pending_count": _delivery_frozen.get("pending_count"),
                     "unsigned_count": _delivery_frozen.get("unsigned_count"),

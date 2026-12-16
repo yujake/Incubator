@@ -2310,24 +2310,38 @@ def review_document(
     )
 
     # 2026-12-15：逐轮 H 审校台账（文件正本；每一轮留一行，clean 轮也留）。
+    # 2026-12-16（role-fghv #4）：写失败不带走判词，但读数必须如实报出来。
+    _ledger_problems: list[str] = []
     try:
         from .. import hreviews as _HRV
 
-        _HRV.record_round(
+        _ledger_reading = _HRV.record_round(
             getattr(store, "root", "") or "", doc_id=doc_id, round_no=round_no,
             verdict=_axis_verdict, paper_sha256=str(paper_view.get("sha256") or ""),
             paper_path=str(paper_view.get("path") or ""), source="review",
             actor=str(actor or "agent-H"),
             findings=[str(f.get("finding_id") or "") for f in new_findings])
-        if _axis_checked:
+        if not (_ledger_reading or {}).get("checked"):
+            _ledger_problems.append(
+                "⚠️ 逐轮审校台账没写成："
+                + str((_ledger_reading or {}).get("reason") or "没有理由")
+                + " ⇒ 这一轮在台账里没有行（判词仍以 documents 为准）")
+    except Exception as exc:  # noqa: BLE001 —— 台账失败不带走这一轮判词（判词已落 documents）
+        _ledger_problems.append(
+            f"⚠️ 逐轮审校台账没跑成（{type(exc).__name__}: {exc}）"
+            " ⇒ 这一轮在台账里没有行")
+    if _axis_checked:
+        try:
             from .. import obligations as _OBL
 
             _OBL.record_h_verdict(
                 store, doc_id=doc_id, verdict=_axis_verdict,
                 paper_sha256=str(paper_view.get("sha256") or ""),
                 round_no=round_no, open_findings=len(open_findings_reading.get("finding_ids") or []))
-    except Exception:  # noqa: BLE001 —— 台账失败不带走这一轮判词（判词已落 documents）
-        pass
+        except Exception as exc:  # noqa: BLE001 —— 义务失败不带走判词，但必须上报
+            _ledger_problems.append(
+                f"⚠️ h-resubmit 义务没落成（{type(exc).__name__}: {exc}）"
+                " ⇒ 这一轮没有开/收义务（判词仍以 documents 为准）")
     reason_bits = [
         # 被审的是什么，先于"查出什么"：这一格就是"这一轮 H 看的是哪一份正文"的可追溯读数
         # （业主 2026-10-24：「只对论文负责」）。`sha256` 取盘上那份文件的字节摘要，
@@ -2391,6 +2405,7 @@ def review_document(
             f"⚠️ 轮次账**未能写回** `documents.review_rounds`（{round_error}）—— "
             f"这一轮的判词仍按 round={round_no} 记，但盘上的轮次可能与它对不上"
         )
+    reason_bits.extend(_ledger_problems)
 
     return {
         "doc_id": doc_id,
@@ -2825,25 +2840,39 @@ def verify_fixes(
     )
 
     # 2026-12-15：复审也落入逐轮 H 审校台账（与 `review_document` 同一份文件正本）。
+    # 2026-12-16（role-fghv #4）：写失败不带走判词，但读数必须如实报出来。
+    _ledger_problems: list[str] = []
     try:
         from .. import hreviews as _HRV
 
-        _HRV.record_round(
+        _ledger_reading = _HRV.record_round(
             getattr(store, "root", "") or "", doc_id=doc_id, round_no=round_no,
             verdict=_axis_verdict, paper_sha256=str(_paper.get("sha256") or ""),
             paper_path=str(_paper.get("path") or ""), source="verify_fixes",
             actor=str(actor or "agent-H"),
             findings=[str(f.get("finding_id") or "") for f in still_open
                       if f.get("finding_id")])
-        if _axis_checked:
+        if not (_ledger_reading or {}).get("checked"):
+            _ledger_problems.append(
+                "⚠️ 逐轮审校台账没写成："
+                + str((_ledger_reading or {}).get("reason") or "没有理由")
+                + " ⇒ 这一轮在台账里没有行（判词仍以 documents 为准）")
+    except Exception as exc:  # noqa: BLE001 —— 台账失败不带走判词，但必须上报
+        _ledger_problems.append(
+            f"⚠️ 逐轮审校台账没跑成（{type(exc).__name__}: {exc}）"
+            " ⇒ 这一轮在台账里没有行")
+    if _axis_checked:
+        try:
             from .. import obligations as _OBL
 
             _OBL.record_h_verdict(
                 store, doc_id=doc_id, verdict=_axis_verdict,
                 paper_sha256=str(_paper.get("sha256") or ""),
                 round_no=round_no, open_findings=len(still_open))
-    except Exception:  # noqa: BLE001
-        pass
+        except Exception as exc:  # noqa: BLE001 —— 义务失败不带走判词，但必须上报
+            _ledger_problems.append(
+                f"⚠️ h-resubmit 义务没落成（{type(exc).__name__}: {exc}）"
+                " ⇒ 这一轮没有开/收义务（判词仍以 documents 为准）")
     unresolved = [f for f in blocking]
     reason_bits = [
         f"第 {round_no} 轮复审："
@@ -2903,6 +2932,7 @@ def verify_fixes(
             f"⚠️ 轮次账**未能写回** `documents.review_rounds`（{round_error}）—— "
             f"这一轮仍按 round={round_no} 判，但盘上的轮次可能与它对不上"
         )
+    reason_bits.extend(_ledger_problems)
 
     return {
         "doc_id": doc_id,

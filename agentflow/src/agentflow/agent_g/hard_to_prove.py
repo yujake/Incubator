@@ -366,7 +366,12 @@ def report_held_back(store: Any, settled: Mapping[str, Any], *, kind: str = "") 
     if not rows:
         return {"checked": True, "sent": False, "to": "", "msg_id": "",
                 "why": "这一趟没有承重条目需要上报"}
-    to_role, session_root, sid, why = _parent_inbox(store)
+    try:
+        to_role, session_root, sid, why = _parent_inbox(store)
+    except Exception as exc:  # noqa: BLE001 —— 2026-12-16：通知失败不许带走已提交的修订
+        return {"checked": False, "sent": False, "to": "", "msg_id": "",
+                "why": (f"召唤者读不出来（{type(exc).__name__}: {exc}）"
+                        " ⇒ 这条上报没发")}
     if not to_role:
         return {"checked": False, "sent": False, "to": "", "msg_id": "", "why": why}
     body = _report_body(rows, kind=kind)
@@ -375,10 +380,16 @@ def report_held_back(store: Any, settled: Mapping[str, Any], *, kind: str = "") 
     except Exception as exc:  # noqa: BLE001 —— 通道不可用要如实记，不许静默
         return {"checked": True, "sent": False, "to": to_role, "msg_id": "",
                 "why": f"消息通道不可用（{type(exc).__name__}: {exc}）⇒ 这一条没发出"}
-    msg_id, problem = send_message(
-        session_root, sender="G", to=to_role, subject=REPORT_SUBJECT, body=body,
-        sid=str(sid or "") or None, by_framework=True,
-    )
+    try:
+        msg_id, problem = send_message(
+            session_root, sender="G", to=to_role, subject=REPORT_SUBJECT, body=body,
+            sid=str(sid or "") or None, by_framework=True,
+        )
+    except Exception as exc:  # noqa: BLE001 —— 发送抛异常同样折成读数（sent=False + why）
+        return {"checked": True, "sent": False, "to": to_role, "msg_id": "",
+                "session_root": str(session_root), "sid": str(sid or ""),
+                "why": (f"消息通道发送失败（{type(exc).__name__}: {exc}）"
+                        " ⇒ 这一条没发出")}
     return {"checked": True, "sent": bool(msg_id) and not problem, "to": to_role,
             "msg_id": str(msg_id or ""), "session_root": str(session_root),
             "sid": str(sid or ""), "why": str(problem or "")}
