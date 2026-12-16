@@ -2619,8 +2619,30 @@ def _toolchain_readings() -> tuple[Mapping[str, Any], Mapping[str, Any]] | None:
 
     """
     from . import toolchain as TC
+    from . import leantoolchain as LT
     try:
-        return TC.probe_checkers(), TC.mathlib_state()
+        probe = TC.probe_checkers()
+        mathlib = None
+        try:
+            enabled, _src = _lean_switch()
+        except Exception:  # noqa: BLE001 —— 开关读不懂 ⇒ 按关处理（与 settings 的 fail-closed 同口径）
+            enabled = False
+        if enabled:
+            # 开关开着时，Mathlib 那一格用**自检第 ⑤ 步的实测读数**，不用盘面投影。
+            # 不带 `reading` 的 `TC.mathlib_state()` 只读盘面 ⇒ 它回 "没查成"（`unknown`），
+            # 而同一进程里 L 的 `formalize` / `check_formal` 会真的跑一次自检拿到 "usable"。
+            # 真机 2026-12-16 projects/my-research-6（stmt:000165）：TOOLCHAIN_FACTS 写
+            # 「Mathlib：没查成……按不 import 任何库的自足文件写」，L 于是放弃了本机可用
+            # 的 Mathlib（doctor 实测 usable，import 图论 13.8s 过），写了 10,892 字节自足
+            # 文件。`lean_selfcheck_reading` 按进程缓存（同一档只查一次），两段文案与 L
+            # 的动作看到的是同一份读数；两段文案仍共用这一批读数，不会各说各话。
+            reading = LT.lean_selfcheck_reading()
+            row = reading.get("mathlib") if isinstance(reading, Mapping) else None
+            if isinstance(row, Mapping) and row:
+                mathlib = TC.mathlib_state(reading=row)
+        if mathlib is None:
+            mathlib = TC.mathlib_state()
+        return probe, mathlib
     except Exception:  # noqa: BLE001 —— 读不到就如实说读不到，不编一个「没有」
         return None
 @lru_cache(maxsize=1)
