@@ -666,14 +666,6 @@
    "why": "生产侧零读者；现有引用类别：注释/docstring / 测试；测试侧 2 处提及"
   },
   {
-   "name": "THREE_STATES",
-   "rel": "agent_l/_support.py",
-   "kind": "Assign",
-   "categories": "import,prose,tests,docs",
-   "action": "wire_or_delete",
-   "why": "生产侧零读者；`__all__` 导出已摘（DELPUB2 4/N，2026-11-20）；现有引用类别：re-export / 注释/docstring / 测试 / 文档；名字保留，待接线或下一批删"
-  },
-  {
    "name": "UNCHECKED_TYPES",
    "rel": "webui/readers.py",
    "kind": "Assign",
