@@ -5431,8 +5431,26 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         #: 这一笔是不是只想"读稿登记依赖面"（正文/清单都没变，证据档也没要求变强）。
         _wants_stronger_evidence = (
             str(evidence_kind or "") != str((redelivery or {}).get("evidence_kind") or ""))
+        #: 第 4 位（formal）与 experiments 台账里的 `method="formal"` 实验行不同步时，
+        # 这一笔不许走「收方读稿登记：命题行不动」那支早退 —— 早退不到 `_attach_proofs`
+        # 的 `_bits_with_formal`，于是 L 验过的形式化永远进不了 `statements`。
+        # 真机 2026-12-16（projects/my-research-6，stmt:000165）：L 落 exp:500000（verified）、
+        # V 复命成立，B 原样再登记三次全落早退支路（回执 new_row=false、note「命题行不动」），
+        # `bits.formal` 一直 pending。交给下面的 duplicate 路，它会走到 `_attach_proofs`
+        # 把第 4 位同步进来。
+        _formal_sync_due = False
+        if (manuscript_text.strip() and not manuscript_foreign and not carries_write
+                and not _wants_stronger_evidence and not _green.get("ok")
+                and redelivery is not None):
+            try:
+                _exp_rows = [dict(r) for r in self.store.rows("experiments")]
+                _sync = _bits_with_formal((redelivery or {}).get("bits"), redelivery, _exp_rows)
+                _formal_sync_due = bool(_sync.get("changed"))
+            except Exception:  # noqa: BLE001 —— 读不到台账不等于"没有要同步的"；照旧早退，由审计点名
+                _formal_sync_due = False
         if (manuscript_text.strip() and not manuscript_foreign and not carries_write
                 and not _wants_stronger_evidence
+                and not _formal_sync_due
                 # 普通数值通道要写的是五元位第 1 位（numeric=verified）+ 档位，
                 # 这一支"命题行不动"的早退接不住它 ⇒ 交给下面的正常登记路。
                 and not _green.get("ok")):
@@ -11390,5 +11408,4 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 "checked": bool((got.get("reading") or {}).get("checked")),
                 "verification_id": str((got.get("reading") or {}).get("verification_id") or ""),
                 "why": str((got.get("reading") or {}).get("why") or "")}
-
 
