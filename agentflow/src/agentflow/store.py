@@ -1539,6 +1539,7 @@ class Store:
                                key=LOCK_ORDER.index))
         held: list[FileLock] = []
         grants: list[dict] = []
+        tx_obj: Tx | None = None
         try:
             self.locks.mkdir(parents=True, exist_ok=True)
             for t in ordered:
@@ -1557,6 +1558,7 @@ class Store:
                 grants.append(grant)
 
             t = Tx(self, ordered + tuple(retired), actor, note)
+            tx_obj = t
             yield t
 
             # ---- 提交：先全部校验，再在写者锁内落盘与追加事件。任一失败 => 什么都不写。
@@ -1664,11 +1666,23 @@ class Store:
             finally:
                 LT.release_lock(wlock, wgrant)
         finally:
-            #  无论成功还是失败都必须清空事务内的计数器缓存。
-            # 只在提交成功时清，会让失败事务把改过的计数留在内存里：下一次
+            #  只在**这一笔事务真的取过号**时才清空计数器缓存。
+            # 取过号的事务（无论提交成功还是事务体抛错）必须清掉，否则下一次
             # alloc_id 会基于一个磁盘上并不存在的值发号，轻则产生 ID 空洞，
             # 重则与另一个进程发出的号真撞号，而按主键 upsert 会静默覆盖。
-            self._dirty_counters = None
+            #
+            # 但没取过号的事务（取锁就失败：同线程重入、别的进程持锁超时）从未
+            # 碰过这份缓存；它们清空缓存会把**同一进程里另一个在飞事务**的推进
+            # 一并抹掉。真机现场（2026-12-16 projects/my-research-6，L 的
+            # formal.record）：外层事务 alloc 到 experiment:L=500000 之后，同一
+            # 线程上 charge 写回起了一笔 `store.tx`，它取 counters 锁就因重入
+            # 失败（locktrace 事件 reentrant / actor=tokenmeter:writeback），其
+            # finally 把外层那份缓存清成 None；外层提交时 `_merge_counters_for_commit`
+            # 退回盘上的旧值（0），合并结果 0（事件 counters_commit_merged
+            # disk/cache/merged=0、baseline=500000）⇒ 计数器没有前进，
+            # `verify` 报 `experiment:L counter_behind`。
+            if tx_obj is not None and getattr(tx_obj, "_alloc_kinds", None):
+                self._dirty_counters = None
             for lk, grant in reversed(list(zip(held, grants))):
                 # 放锁失败刻意不向上抛（`LT.release_lock` 自己吞掉并记一条）：
                 # 这段在 `finally` 里，抛出去会掩盖真正的失败原因（事务里那个异常
