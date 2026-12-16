@@ -419,7 +419,7 @@ LIVE-READINGS:END
     `python -c "import sys;sys.path.insert(0,'src');from agentflow.webui import sse;print(len(sse.EVENT_KINDS))"`，
     键 `webui_event_kinds`；
   - 静态产物在 **`src/agentflow/web/static/`**：外壳 `static/index.html`（1760 B）+
-    `static/assets/index.CBiL7sgm.js`（312195 B）+ `static/assets/index.BKOhxp9g.css`（36529 B）；
+    `static/assets/index.BLt_JKUB.js`（312278 B）+ `static/assets/index.BKOhxp9g.css`（36529 B）；
     （2026-12-11 20:5x 证据表重建：命题台账五个位折成一列「五位」（逐位 `data-bit-*` 与悬停
     全称保留）、派生等级与非平凡度并进一格、正文单行省略 + 悬停全文、窄屏横向滚；
     同一棵工作树上还带着 20:3x 设置窗口那次：初值改为当前生效值、每格加「来源 + 可否改」小字；

@@ -25,4 +25,8 @@ class _IngestDetailed:
             "decisions": list(info.get("decisions") or []),
             "contradictions": dict(info.get("contradictions") or {}),
             "weak_clues_noted": list(info.get("weak_clues_noted") or []),
+            # 只读：C 报告的 suggestions 是提议，不是候选（不建题；见 D 的 policy/手册）。
+            "suggestions": list(info.get("suggestions") or []),
+            "suggestions_checked": bool(info.get("suggestions_checked", True)),
+            "suggestions_note": str(info.get("suggestions_note") or ""),
         }

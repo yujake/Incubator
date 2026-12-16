@@ -1709,6 +1709,16 @@ def layer_stmt_reading(rows: Iterable[Row], *, tex: str = "") -> dict[str, Any]:
 #: 真能产出的名字，才谈得上"有 = 派过"（判据：`tests/test_lemma_entry_from_f.py` 的 e/g）。
 PROOF_CHAIN_REPORT_KINDS: tuple[str, ...] = ("proof_chain",)
 
+#: `conductor.state` 的 `proof_chain_report.suggestions` 最多列几条摘要（读数不是全文：
+#: 完整 `payload.suggestions` 仍回 `analysis_reports` 读；超出的在 `suggestions_note` 点名）。
+SUGGESTION_STATE_LIMIT = 20
+
+
+def _suggestion_text(value: Any, width: int) -> str:
+    """suggestions 摘要的单行截断（只做 M 的读数，不改报告原文）。"""
+    text = " ".join(str(value if value is not None else "").split())
+    return text if len(text) <= width else text[: width - 1] + "…"
+
 
 def proof_chain_report_reading(workspace_root: str | Path) -> dict[str, Any]:
     """`analysis_reports` 里有没有 C 的证明链报告（R8 的读数）。
@@ -1726,11 +1736,23 @@ def proof_chain_report_reading(workspace_root: str | Path) -> dict[str, Any]:
     - `state="unreadable"` + `checked=False`：`data/analysis_reports.json` 在盘上却
       读不成（"没查成"），不许折成 `absent`。
 
-    `why` 写清是哪一档，读的人不必去猜。返回 `{checked, state, reports,
-    proof_chain, report_ids, why}`。
+    `why` 写清是哪一档，读的人不必去猜。
+
+    2026-12-16（决策 2）：同一份读口也把 C 报告 `payload.suggestions` 的摘要读出来
+    （M 是派 C 的一方、又没有表工具；这是 suggestions 唯一的只读可见口）。它是只读
+    读数，不写表、不进 `D.ingest` 的 `_candidates_from`：`kind` 只有 `detour` /
+    `too_hard` 这类提议，不是结构化候选。三态：`suggestions_checked=False` 是
+    「payload 读不成（不是对象 / suggestions 不是列表）」；`suggestions=[]` 且 checked
+    才是「查过、没有建议」。完整读数仍回 `analysis_reports` 那行读。
+
+    返回 `{checked, state, reports, proof_chain, report_ids, why,
+    suggestions, suggestions_checked, suggestions_note}`；`suggestions` 每项是
+    `{report_id, kind, proposed_statement, replaces, why}`（长文本截断，不含 `readings`）。
     """
     out: dict[str, Any] = {"checked": True, "state": "absent", "reports": 0,
-                           "proof_chain": 0, "report_ids": [], "why": ""}
+                           "proof_chain": 0, "report_ids": [], "why": "",
+                           "suggestions": [], "suggestions_checked": True,
+                           "suggestions_note": ""}
     name = str((S.TABLES.get("analysis_reports") or {}).get("file") or "")
     path = Path(str(workspace_root or "")) / "data" / name if name else Path("")
     if not name or not path.is_file():
@@ -1741,6 +1763,9 @@ def proof_chain_report_reading(workspace_root: str | Path) -> dict[str, Any]:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         out.update(checked=False, state="unreadable",
+                   suggestions_checked=False,
+                   suggestions_note=("证明链报告读不成 ⇒ suggestions 没查成"
+                                     "（不是「没有建议」）"),
                    why=(f"`data/analysis_reports.json` 读不成"
                         f"（{type(exc).__name__}: {exc}）⇒ 有没有证明链报告「没查成」"
                         "（没查成不许折成「没有」）"))
@@ -1748,9 +1773,49 @@ def proof_chain_report_reading(workspace_root: str | Path) -> dict[str, Any]:
     rows = [r for r in (payload.get("rows") or []) if isinstance(r, Mapping)]
     chain = [r for r in rows
              if str(r.get("kind") or "").strip().lower() in PROOF_CHAIN_REPORT_KINDS]
+    suggestions: list[dict[str, Any]] = []
+    suggestions_checked = True
+    notes: list[str] = []
+    capped = False
+    for row in chain:
+        rid = str(row.get("report_id") or "")
+        row_payload = row.get("payload")
+        if row_payload is None:
+            continue
+        if not isinstance(row_payload, Mapping):
+            suggestions_checked = False
+            notes.append(f"`{rid}` 的 payload 不是对象 ⇒ suggestions 没读成")
+            continue
+        raw = row_payload.get("suggestions")
+        if raw is None:
+            continue
+        if not isinstance(raw, list):
+            suggestions_checked = False
+            notes.append(f"`{rid}` 的 payload.suggestions 不是列表 ⇒ 没读成")
+            continue
+        for one in raw:
+            if not isinstance(one, Mapping):
+                suggestions_checked = False
+                notes.append(f"`{rid}` 有一条 suggestion 不是对象 ⇒ 那一条没读成")
+                continue
+            if len(suggestions) >= SUGGESTION_STATE_LIMIT:
+                capped = True
+                continue
+            suggestions.append({
+                "report_id": rid,
+                "kind": _suggestion_text(one.get("kind"), 40),
+                "proposed_statement": _suggestion_text(one.get("proposed_statement"), 240),
+                "replaces": _suggestion_text(one.get("replaces"), 160),
+                "why": _suggestion_text(one.get("why"), 160),
+            })
+    if capped:
+        notes.append(f"建议超过 {SUGGESTION_STATE_LIMIT} 条，其余见报告原文")
     out.update(reports=len(rows), proof_chain=len(chain),
                report_ids=[str(r.get("report_id") or "") for r in chain[:8]],
-               state="present" if chain else "absent")
+               state="present" if chain else "absent",
+               suggestions=suggestions,
+               suggestions_checked=suggestions_checked,
+               suggestions_note="；".join(dict.fromkeys(notes)))
     out["why"] = (f"`analysis_reports` {len(rows)} 行里有 {len(chain)} 条证明链报告"
                   f"（{PROOF_CHAIN_REPORT_KINDS}）"
                   if chain else
@@ -9013,4 +9078,3 @@ def mapping_reading(project_root: str | Path, *,
             "；另有 " + str(len(cells["stale"])) + " 行的台账那两格与台账现在的读数不一致"
             "（表写完之后台账又动过，或者表被手改过）—— 重跑一次 `doc.write_mapping`")
     return reading
-

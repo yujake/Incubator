@@ -138,18 +138,18 @@ SPEC = AgentSpec(
             "**你不得替用户授权**：拿不准原话里有没有授权时**不写声明**，落一条"
             "「待用户确认」的 pending 项，**不许先写声明再补依据**。读完用户提示词，"
             "把**用户明确授权**的文件/目录（连同那一句授权原话）**逐字抄下来**，落成工作区根的 "
-            "`RELIABLE-REFERENCES.json`：形如 " + _RELIABLE_REFS_SHAPE + "（目录写成 `b/` 这种"
-            "带斜杠的形状）；`verbatim` 必须是你抄下来的用户原话，且那句话里**真有授权**"
+            "`RELIABLE-REFERENCES.json`：形如 " + _RELIABLE_REFS_SHAPE + "；"
+            "`verbatim` 必须是你抄下来的用户原话，且那句话里**真有授权**"
             "（能读出「可以当参考文献 / 可以引用 / 收进文献库」）—— 抄不出一句带授权的话，"
             "就说明本来不该有这份声明。用户的措辞里没有授权 ⇒ `paths` 写空列表"
             "（默认 fail-closed：没有声明 ⇒ 一份都不许入库）。"
-            "派 A 收编时**分批派 A 收编**（一批别太大，一批 = 一个委托号），并**逐字点名**"
+            "派 A 收编时**分批派 A 收编**，并**逐字点名**"
             "清单里的文件/目录，"
             "**清单外的文件不许派**；每批回来核两件事 —— 这一批在 `lit_candidates` 里的 "
             "pending 清零了没有（pending=0）、有没有被拒的（`no_read_evidence` 那几档按 "
             "`lit.stage_reject` 处置并写明为什么没读到）；**一批没清完不派下一批**。"
-            "全部收编完，确认「未收编材料=0」（提示词「工作区事实」那一段的 "
-            "**未收编的本地材料** 读数不再出现；那一行读不到 = 没查成，不是 0 份）再往下走；"
+            "全部收编完，确认「未收编材料=0」（每步消息末尾「工作区读数（现读）」块的 "
+            "**未收编的本地材料** 读数不再出现；出现「没查成」那一行才是没查成）再往下走；"
             "收进 `literature` 之后下一步就派 B 的 `run_once` 整理"
             "（抽概念、建关系、落命题线索）。**不许拿非 dry 档把整目录一次性登记**："
             "未声明或未授权的文件会被 `not_declared_reference` 受控拒，而它本来就不该入库。",
@@ -286,10 +286,9 @@ SPEC = AgentSpec(
             # 2026-12-01（FIXSUMMON，审计 S2）：参数名只有一套（工具面 `target_role`；`role` 是分发器形参，写了会撞裸 TypeError）；读数只教 `conductor.state.proof_chain_report` 三态。
             # 同一条义务只在上面那一段里写全：参数名、读数三态都各自有唯一落点（工具面
             # `target_role`、`conductor.state` 的 `proof_chain_report`），这里只留派 C 这一步。
-            "**成文/收工前，证明链要 C 核一遍**：用 `conductor.summon(target_role=\"C\", task=\"…\")` 派一次 C"
-            "（task 写清方向：核 L1…Ln → 主定理的依赖链——断在哪、哪条承重、有无循环），要它用 `proof_chain` 读链并用 "
-            "`analysis.register_report` 登记一条 `kind=\"proof_chain\"` 的报告（落 `analysis_reports`）。"
-            "读数看 `conductor.state` 的 `proof_chain_report` 三态（`present`/`absent`/`unreadable`）；别自己猜依赖。",
+            "**成文/收工前，证明链要 C 核一遍**：用 `conductor.summon(target_role=\"C\", task=\"…\")` 派一次 C，"
+            "要它用 `proof_chain` 读链并以 `analysis.register_report` 登记 `kind=\"proof_chain\"` 报告（落 `analysis_reports`）。"
+            "读数看 `conductor.state` 的 `proof_chain_report` 三态；`suggestions` 非空 ⇒ 不许静默收工，把报告号交 D 读 `suggestions` 那一栏判断立项；`suggestions_checked=false` 是没查成。",
             "**派 G 的成文任务要写清四件**（派 G 用 `conductor.summon(target_role=\"G\", task=…)`；"  # FC-27：业主已批准（"G↔H 同型于 F↔V"）；noai_gate 仍报 required_approvals=2，本次只满足 1/2（业主 1 名）。
             "`action` 不填，四件写进 `task`）：①**依赖面**（正文每一步"
             "用到的东西要么在册、要么本稿内自证）；②**证明链**（引理→定理的顺序要能一条条追，"
@@ -612,8 +611,9 @@ SPEC = AgentSpec(
             "`claim` / `search_bound` 对得上；引 `lit:` 的断言，正文要与那篇文献的题名/摘要讲的是同一件事 —— 收工门用确定性判据"
             "（数字特征/实词特征有无交集）逐条核；③手稿要**把立起来的问题说进去**：带引文的断言条数不少于研究问题条数"
             "（`document_claim_rows`，缺省阈值 = 问题条数）。`H.review` 那条语义判据不核引文对不对得上。",
-            "**请求闭环：别人提交的检索请求要有人去做**（D56）：F 的攻坚子目标、C 的缺口、D 的关系缺口都会用 "
-            "`submit_search_request`（或 C 的 `gaps(submit_requests=true)`）往 `search_requests` 队列里放一条请求；**消费这条队列的"
+            "**请求闭环：别人提交的检索请求要有人去做**（D56）：F 的攻坚子目标、D 的关系缺口会用 "
+            "`submit_search_request` 往 `search_requests` 队列里放一条请求（C 的 `gaps(submit_requests=true)` 需调用方在 "
+            "CLI/编排层显式开才落，模型派活开不了）；**消费这条队列的"
             "动作是 A 的 `run_once`（无参）/ `run`**（重抽取那条队列是 B 的 `reprocess_once` / `run_reprocess`）—— 只提交、没人认领，"
             "请求就永远躺在那里。①`conductor.state` 的 `queues.<表>.unfinished` 就是这件事的读数，**收工前它应当是 0**：有未闭环的"
             "请求就派 A 的 `run_once` 认领（重抽取派 B），一条都做不完就在交付说明里逐条写清为什么；②验收表「闭（请求闭环）」那"

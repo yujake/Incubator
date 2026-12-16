@@ -6057,23 +6057,6 @@
   },
   {
    "tools": [
-    "conductor.state"
-   ],
-   "key": "returns",
-   "reason": "本格自压缩基线以来两次演进，本条按「现值」重记一次（`edits` 的 `from` 仍是基线里那一版）：① 2026-10-26 G2 第 ③ 条（业主）加 `programs` —— 盘上的程序进程读数，收工与停车要看它，原来「起过什么程序、还活着没有」无处可查；② 2026-10-29（业主：`conductor.state` 此前零三态，是审计点名的漏点）加 `states` —— 三态合计 `checked` / `counts`（按 state 计数）/ `by_task`（逐号）/ `reason`，数据源 `activity_snapshot`，读不成 ⇒ `checked=False` + 理由（「没查成」不许折成「一条都没有」）。为什么合成一条而不是再加一条：`returns` 是字符串标量，`set_scalar` 的 `to` 必须等于现值 —— 正控 `test_the_recorded_amendments_are_the_only_thing_they_excuse` 会把 `edits` 从**现值**退回再比一次，留旧 `to` 的账就是「账与盘上的东西对不上」。③ 2026-10-31 38cdf305（153-U-09 的 registration 半）加 `registration_refusals` —— 名册写口拒过的号有了只读读数面（`{checked,count,items,bad,owner,path}`；`checked=false` 是「这一份流水读不出来」，不是「没人被拒」）。三次演进仍合成一条，理由同上：`returns` 是字符串标量，`to` 必须等于现值。 ④ 2026-11-28（M-ASSETS）：再补 `ledger_assets` —— 成文前的资产与缺口读数（纯读、三态；`gaps` 五个顶层键元素同形）；按现值重记，`to` 逐字等于现盘值。 2026-11-30 收口（p347 之后按现值重记）：本批收口把这一格的说明/枚举/新增键按现盘追平，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。 ⑤ 2026-12-01（CLOSE100-B）：再补 `proof_chain_report` —— `conductor.state` 的实跑返回里一直有这一格（`papermapping.proof_chain_report_reading` 的三态读数：present / absent / unreadable，`checked=false` 是「没查成」不是「没派」），而 `returns=` 声明里漏了它 ⇒ `tests/test_tools_returns_declaration.py` 实测键集比声明多这一键。补的是**声明面**：键集只增这一个真实存在的返回键，其余键与三态口径一字未动；`declarations` 不重冻，按「同一格只留一条账、`to` 逐字等于现盘值」重记。",
-   "date": "2026-12-01",
-   "edits": [
-    {
-     "op": "set_scalar",
-     "path": "returns",
-     "from": "{'root','tables','conjectures','tasks','queues'}",
-     "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets','proof_chain_report'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）；`proof_chain_report` 是证明链报告的读口：{checked,state,reports,proof_chain,report_ids,why}（`state` 三态 present / absent / unreadable；`checked=false` 是「没查成」，不是「没派」）"
-    }
-   ],
-   "date_amended": "2026-11-29"
-  },
-  {
-   "tools": [
     "conductor.status_report"
    ],
    "key": "returns",
@@ -8879,6 +8862,22 @@
       "type": "string",
       "description": "改一版再验时要复用的那份 Lean 程序（上一版返回的 `path`）。给了就原地覆写、沿用它的号；已绑了实验行的程序不许改；第一次不要给，让框架发号"
      }
+    }
+   ]
+  },
+  {
+   "tools": [
+    "conductor.state"
+   ],
+   "key": "returns",
+   "date": "2026-12-16",
+   "reason": "本格自压缩基线以来两次演进（本条按现值记一次，edits 的 from 仍是基线里那一版）：① 2026-10-26 G2 第③条（业主）加 programs 等，后续批补 states / registration_refusals / wall_clock / budget / ledger_assets / manuscript_assets / proof_chain_report；② 2026-12-16 决策 2（C suggestions 只读读面进 M）：proof_chain_report 嵌套新增 suggestions（[{report_id,kind,proposed_statement,replaces,why}]，最多 20 条，长文本截断）、suggestions_checked、suggestions_note（只读三态）—— 未登记提议、不是台账行；非空时 M 不得静默收工，把报告号交 D 判断立项。顶层键与其余 params/returns 文案零变化。",
+   "edits": [
+    {
+     "op": "set_scalar",
+     "path": "returns",
+     "from": "{'root','tables','conjectures','tasks','queues'}",
+     "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets','proof_chain_report'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）；`proof_chain_report` 是证明链报告的读口：{checked,state,reports,proof_chain,report_ids,why,suggestions,suggestions_checked,suggestions_note}（`state` 三态 present / absent / unreadable；`checked=false` 是「没查成」，不是「没派」；`suggestions` 是 C 报告 payload 的只读摘要 `[{report_id,kind,proposed_statement,replaces,why}]`（长文本截断）——**未登记的提议**、不是台账行：非空时 M 不得静默收工，把报告号交 D 读原文判断立项；`suggestions_checked=false` 是没查成，不是没有建议）"
     }
    ]
   }

@@ -2149,7 +2149,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "note": "抬版本 p389（2026-12-16，p388 连带红收口）：READ_USAGE 段头压回 400 字预算（D 角色 407→≤400，"
              "语义不变：读数/自查/写口入口、同组一主入口、落点/拒因见行内）；tool golden 随 p388 的 "
              "conductor.closing.returns / lit.admit_all.example 说明重冻；D13 义务锚点随 D policy 新句更新；"
-             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p390", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p390（2026-12-16，决策 1–3）：LOCAL_MATERIALS 动态段从 system 退役（每步 user 末尾"
+             "「工作区读数（每步现读，不是记忆）」块现读，E 的程序目录同块）；C 报告 payload.suggestions "
+             "只读进 proof_chain_report_reading / conductor.state（M/D 判断立项，不自动建题）；"
+             "C gaps(submit_requests) 开关只走 CLI --submit-requests 显式透传。facts 落点一格未动 ⇒ "
+             "facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

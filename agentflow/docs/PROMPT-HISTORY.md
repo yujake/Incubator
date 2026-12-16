@@ -5372,3 +5372,40 @@ tests/test_wcdebt_word_caps_and_obligations.py 的 D13 义务锚点随 D policy 
 未变（15 格）。
 
 本笔 = p389
+
+#: p389 → p390（2026-12-16，提示词交叉对齐：本地材料改每步 user 现读、C 报告 suggestions 只读读面、C gaps 开关显式 opt-in）
+
+按 DECISIONS 第 1–3 条与 temp/audit/decisions-prompt-c.md 的三笔交叉对齐：
+
+- 决策 1（LOCAL_MATERIALS）：原先进 system 的动态段（未收编本地材料 / E 程序目录）是开场那一眼，
+  之后登记了也一直挂着旧读数 ⇒ 从 `role_prompt_registry` 退役，改为 `agent_loop._prompt` 在
+  **每步 user 尾部**按真实 workspace_root+role 现读渲染「工作区读数（每步现读，不是记忆）」块
+  （`agent_prompts.workspace_reading_block` / `_pending_local_materials` 同一份三态口径）；
+  M policy 的指路与三态改真话；不新增 fact 键（STEP_VOLATILE_FACTS 仍 15、OPENING_FACT_KEYS 仍 14）；
+- 决策 2（C suggestions）：C 报告 payload 里的 `suggestions` 原先只有写没有读 ⇒
+  `papermapping.proof_chain_report_reading` 增只读三态 `suggestions / suggestions_checked /
+  suggestions_note`（每项 report_id/kind/proposed_statement/replaces/why，长文本截断），M 的
+  `conductor.state.proof_chain_report` 逐字带出；`D.ingest` / `ingest_detailed` 只做只读读数、
+  不进 `_candidates_from`（不自动建题）；M policy 非空不静默收工并把报告号交 D；D policy 读过
+  `propose_question` 或交 F、不采纳写理由；C 手册/注释去掉「G/D 直接立项」承诺改真话；G 加
+  「未登记提议不进正文/引用」守卫；
+- 决策 3（C gaps submit_requests）：默认仍 False（零写）；CLI `analyze --kind gaps` 新
+  `--submit-requests` 显式透传（其它 kind / --text 带该 flag ⇒ exit 2，不静默忽略）；C/M/D 提示词
+  改真话：C 拧不动、模型面开不了，缺口闭环走 D 自己的 `submit_gaps` / 由调用方显式开；
+- 规格/工具声明：`conductor.state` 顶层键不变，`proof_chain_report` 嵌套新增
+  `suggestions` / `suggestions_checked` / `suggestions_note`（唯一 declaration 变化）；
+  specs/{c,d,g,m}.py、agent_skills.py 同批对齐；M policy 26,867≤26,885、D prompt 83,230≤83,267、
+  G policy+skills 29,243≤29,245（体量基线不动）；
+- PROMPT_VERSION p389 → p390；摘要重算（C / D / G / M 四格换值，其余七格同值）；frozen literals /
+  agent golden / tool golden 重冻；契约基线补 `conductor.state.returns` 一条 amendment；
+  warm 两档按 p390 重落；ROLE-GUIDE 重生成；FROZEN_PINS / _VERSION_ARTIFACTS 重钉；
+  VOLATILE_FACT_SETS 追加 p390（键集仍 15 格、sha 同值）；
+- 判据：tests/test_local_materials_reach_the_step_prompt.py、test_c_suggestions_reach_a_consumer.py、
+  test_c_gaps_submit_requests_cli.py；改 test_workspace_local_materials_fact.py /
+  test_workspace_facts_cover_library_too.py / test_e_program_dir_is_in_the_prompt.py /
+  test_teach1_prompts_match_implementation.py（system→user 侧现读）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p390

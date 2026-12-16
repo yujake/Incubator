@@ -8290,6 +8290,12 @@ class AgentLoop:
         # 定义那一处、数不到这次调用 ⇒ 一个活着的符号会被读成悬空引用。先调用、
         # 再插值：行为逐字不变（同一个方法、同一个时点、同一段文本）。
         research_block = self._research_block()
+        # 工作区读数（未收编本地材料 + E 的程序目录）：每步用真实 workspace_root 现读。
+        # 它不进 system：盘上文件/台账每步会变，`_system_at_step` 会把变化判成漂移、
+        # 废掉前缀缓存；而 system 那一份 `{{workspace_root}}` 已被 `split_facts` 换成
+        # 指路语，`_pending_local_materials` 扫不到盘（改前 LOCAL_MATERIALS 段的根因）。
+        # 与 `_manuscript_block` / `_concept_block` 同族：空串不出块、不碰 system 前缀。
+        workspace_block = self._workspace_reading_block()
         # 「你名下还没送 V 的稿」那一段（产出者专用；与 `_pending_work` 第 4 条同一份读数）：
         # 也先落局部名再插值（理由同上：f-string 里的调用不会被真符号计数看见）。
         manuscript_block = self._manuscript_block()
@@ -8308,6 +8314,7 @@ class AgentLoop:
                 f"{_step_report_wording(self.max_steps)}）。{tail}\n"
                 f"剩余花销预算：{self._budget_text()}\n"
                 f"你的草稿本（最近几条，每一步现读）：\n{notebook}\n"
+                f"{workspace_block}"
                 f"{ask}"
                 f"{research_block}"
                 f"{manuscript_block}"
@@ -10514,6 +10521,30 @@ class AgentLoop:
                 "owner_instance": instance,
                 "owner_source": str(me.get("source") or ""),
                 "unattributed": [dict(x) for x in (got.get("unattributed") or [])]}
+
+    def _workspace_reading_block(self) -> str:
+        """提示词里那段「工作区读数」（未收编本地材料 + E 的 code/exp 程序目录）。
+
+        为什么落在每步 user 尾部而不是 system：`_pending_local_materials` 扫的是盘上
+        `source/library/reference` 与 `data/literature.json`（E 另看 `code/exp/`）——
+        A 收编一份、E 新落一份程序，读数就该在下一拍变；放进 system 会被
+        `_system_at_step` 判成漂移并破掉前缀缓存，而 system 里 `{{workspace_root}}` 又
+        被 `promptstability.split_facts` 换成了指路语（闭包拿到占位语就永远扫不到盘）。
+        开场快照也不行：收编后「未收编材料=0」不会消失、E 新程序看不见。
+
+        根用真实 `self.workspace_root`（与 `facts["workspace_root"]` 同源；没有就退回
+        store 根）。三态由 `AP.workspace_reading_block` 保留；这里只把"读数函数自己
+        抛错"也念成「没查成」，绝不静默折成「没有」。
+        """
+        root = str(self.workspace_root or getattr(self.store, "root", "") or "")
+        if not root:
+            return ""
+        try:
+            return AP.workspace_reading_block(root, str(self.role))
+        except Exception as exc:  # noqa: BLE001 —— 读数抛错按「没查成」念，不静默
+            return (f"{AP.WORKSPACE_READING_HEADER}\n"
+                    f"- **未收编的本地材料**：没查成 —— 读数函数抛错"
+                    f"（{type(exc).__name__}: {exc}）\n")
 
     def _manuscript_block(self) -> str:
         """提示词里那段「你名下已登记、还没送 V 的稿」（产出者专用；没有 ⇒ 空串）。

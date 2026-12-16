@@ -23,7 +23,7 @@ import json
 import pathlib
 import shutil
 
-from agentflow import agent_prompts as AP
+from agentflow import agent_loop as AL
 from agentflow.store import Store
 from agentflow.tools import build_registry
 
@@ -60,23 +60,24 @@ def _ws(tmp_path: pathlib.Path, *, n_files: int = 2) -> tuple[Store, pathlib.Pat
     return store, ws
 
 
+def _user_block(role: str, ws: pathlib.Path) -> str:
+    """这一步 user 提示词尾部的工作区读数块（2026-12-16 起从 system 移到这里）。
+
+    用真 `AgentLoop._workspace_reading_block()` —— 它就是 `_prompt` 拼进 user 消息的
+    那一份；根是货真价实的 `workspace_root`（system 里那份 `{{workspace_root}}` 已被
+    `split_facts` 换成指路语，扫不到盘）。
+    """
+    loop = AL.AgentLoop(role=role, session_root=ws,
+                        registry=build_registry(store=Store(ws), workspace_root=ws).registry,
+                        seam=None, workspace_root=str(ws), store=Store(ws))
+    return loop._workspace_reading_block()
+
+
 def _line(role: str, ws: pathlib.Path) -> str:
-    reg = build_registry(store=Store(ws), workspace_root=ws).registry
-    prompt = AP.system_prompt(role, registry=reg, workspace_root=str(ws))
-    # 只认「工作区事实」那一段里的本地材料 bullet：M 的 policy 里也有一句
-    # "未收编的本地材料"（它在说这一格怎么读），拿整份提示词找会误当读数。
-    lines = prompt.splitlines()
-    start = next((i for i, line in enumerate(lines) if line.startswith("工作区事实")), None)
-    if start is None:
-        return ""
-    for line in lines[start + 1:]:
-        if line.startswith("- "):
-            if "未收编的本地材料" in line:
-                return line.strip()
-            continue
-        if line.strip() == "":
-            continue
-        break
+    # 只在 user 侧那块里找「未收编的本地材料」bullet（system 已不再是它的落点）。
+    for line in _user_block(role, ws).splitlines():
+        if line.startswith("- ") and "未收编的本地材料" in line:
+            return line.strip()
     return ""
 
 
@@ -88,9 +89,7 @@ def test_unregistered_local_materials_are_visible_to_m(tmp_path: pathlib.Path) -
     assert "2 份" in line, line
     # 2026-11-21（FACTSFIX）：事实段必须写明判收链与"不许当已入库"；具体工具名只给 A
     # （非 A 的提示词不点名自己调不到的工具），A 那一档的细节由新判据文件钉住。
-    prompt = AP.system_prompt(
-        "M", registry=build_registry(store=Store(ws), workspace_root=ws).registry,
-        workspace_root=str(ws))
+    prompt = _user_block("M", ws)
     assert "判收链" in prompt and "不许当已入库" in prompt, \
         "本地材料那一段没写判收链 / 没写'不许当已入库'"
 

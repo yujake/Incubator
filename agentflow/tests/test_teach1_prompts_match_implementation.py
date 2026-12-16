@@ -409,6 +409,9 @@ class _PromptShell:
     def _research_block(self) -> str:
         return ""
 
+    def _workspace_reading_block(self) -> str:
+        return AL.AgentLoop._workspace_reading_block(self)
+
     def _manuscript_block(self) -> str:
         return AL.AgentLoop._manuscript_block(self)
 

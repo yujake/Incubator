@@ -1,7 +1,7 @@
 """角色 D 的动作 `ingest`（一动作一文件；判据 `tests/test_agent_split_is_one_action_one_file.py`）。"""
 from __future__ import annotations
 
-from ._support import Any, IX, Mapping, S, _as_report_dict
+from ._support import Any, IX, Mapping, S, _as_report_dict, suggestions_reading
 
 class _Ingest:
     def ingest(self, report: Any, *, c_contradictions: Mapping[str, Any] | None = None) -> list[str]:
@@ -59,7 +59,12 @@ class _Ingest:
             "equivalent_matched": [],
             "decisions": [],
             "contradictions": {},
+            # 只读：C 报告的 suggestions 是提议，不是候选；不建题（见 _support 里说明）。
+            "suggestions": [],
+            "suggestions_checked": True,
+            "suggestions_note": "",
         }
+        self.last_ingest.update(suggestions_reading(info))
         if info["kind"] not in self.enabled_kinds:
             self.last_ingest["skipped"].append(f"kind={info['kind']} 不在 enabled_kinds={self.enabled_kinds}")
             return []
@@ -82,7 +87,17 @@ class _Ingest:
             for c in candidates
         ]
         if not candidates:
-            self.last_ingest["skipped"].append("payload 里没有可识别的结构化发现（见 _candidates_from 的假设形状）")
+            if self.last_ingest.get("suggestions"):
+                self.last_ingest["skipped"].append(
+                    f"payload 里没有可自动建题的结构化候选；另有 "
+                    f"{len(self.last_ingest['suggestions'])} 条 payload.suggestions"
+                    "（提议，不是候选——要不要立项见 D 的 policy/手册）")
+            elif self.last_ingest.get("suggestions_note"):
+                self.last_ingest["skipped"].append(
+                    "payload 里没有可识别的结构化发现（见 _candidates_from 的假设形状）；"
+                    + str(self.last_ingest["suggestions_note"]))
+            else:
+                self.last_ingest["skipped"].append("payload 里没有可识别的结构化发现（见 _candidates_from 的假设形状）")
             # 没有候选问题不等于"弱线索可以丢"：它仍要落进台账/报告（但同样不追问）。
             if contra["weak_clues"]:
                 self.last_ingest["weak_clues_noted"] = self._note_weak_clues(contra["weak_clues"])

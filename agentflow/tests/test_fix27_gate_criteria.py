@@ -135,17 +135,17 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 契约基线未动 ⇒ 本表重钉 agent golden 与 f_prompt_literals 两格（其余六份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797414410967664400,
-            "046f5418100c7bcd861a9d521ee535da6b6bfb58832c00eb2069a24dd4c39c95"),
+            1797434792740886500,
+            "4673c3367d7cffeb12f8ce023574719c84c4edccd864fcbb26069bd139402e73"),
     "tests/golden/tool_surface_snapshot.json": (
-            1797420283932747100,
-            "2f720145ad84eb36fac96229b535d08e512eca547374e525a0d88eaa42d5586e"),
+            1797434777375207200,
+            "6bc38f2d73a6707b5bd4e21ed96773b0b9a7ba8cc9a91dfdb1c03e40d5230482"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1797421630490031900,
-        "8d34f937fd22a777941d4bfcfca710214c3d9802056a6028bedca640daa821d8"),
+        1797436243245723100,
+        "7f9a7f051110121d59f82f5d8dce1bfa3dc58048928f1eb54e4d1167e2e3cb0b"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797414419845787600,
-        "d57de9a6d5b8948877a058584934037e5e56e791cf8a7dd5e1eafdc53e4382c5"),
+        1797434808893141500,
+        "dbd94197a7965a41ad95400cf10edf11ff640f89f3165b33f6cb01b25e9a3079"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
@@ -351,7 +351,9 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 2026-12-15（G↔H 审稿环 `ecab2fdf`）：新模块 `hreviews.py` 的 `read_rounds`
     # （生产侧零读者、测试在读）与 `obligations.h_resubmit_sha_of`（全仓零提及）
     # ⇒ 按判据失败信息各补 1 行（243 → 245）。只改数字 pin，判据与核对面一格未动。
-    assert len(rows) == 245, len(rows)
+    # 2026-12-16（决策 6）：`THREE_STATES` 被 L 的 record 入口校验接成生产读者 ⇒ 从基线删行，245 → 244。
+    # 只改数字 pin，判据与核对面一格未动。
+    assert len(rows) == 244, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

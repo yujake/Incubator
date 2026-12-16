@@ -99,6 +99,45 @@ def _digest(text: Any, width: int = 200) -> str:
     """单行化 + 截断。报告里引用原文时用，保证 markdown 表格不被打散。"""
     s = " ".join(str(text or "").split())
     return s if len(s) <= width else s[: width - 1] + "…"
+
+
+def suggestions_reading(info: Mapping[str, Any]) -> dict[str, Any]:
+    """C 报告 `payload.suggestions` 的只读摘要（不是候选，不建研究问题）。
+
+    2026-12-16（决策 2）：C 的 `suggestions`（`detour` / `too_hard` + `proposed_statement`
+    / `replaces` / `readings` / `why`）是「台账上还没有的提议」，不是 `_candidates_from`
+    认的结构化候选（没有 concept/relation 代号，硬塞会撞 `_content_key`）。所以
+    `D.ingest` 仍不自动建题，只把这份读数放进 `last_ingest`（`ingest_detailed` 带出），
+    让 D 读过之后自行 `D.propose_question` / 把方向交给 F（见 D 的 policy/手册）。
+
+    三态：`suggestions_checked=False` 是 payload 读不成（不是列表 / 有非对象项）；
+    `suggestions=[]` 且 checked 才是「查过、没有建议」。`readings` 不进摘要（各报告形状
+    不同：串 / 列表 / 对象），要原文回 `analysis_reports` 那行读。
+    """
+    payload = info.get("payload") if isinstance(info.get("payload"), Mapping) else {}
+    raw = payload.get("suggestions")
+    out: dict[str, Any] = {"suggestions": [], "suggestions_checked": True,
+                           "suggestions_note": ""}
+    if raw is None:
+        return out
+    if not isinstance(raw, list):
+        out["suggestions_checked"] = False
+        out["suggestions_note"] = "payload.suggestions 不是列表 ⇒ 没读成（不是没有建议）"
+        return out
+    notes: list[str] = []
+    for one in raw:
+        if not isinstance(one, Mapping):
+            out["suggestions_checked"] = False
+            notes.append("有一条 suggestion 不是对象 ⇒ 那一条没读成")
+            continue
+        out["suggestions"].append({
+            "kind": _digest(one.get("kind"), 40),
+            "proposed_statement": _digest(one.get("proposed_statement"), 240),
+            "replaces": _digest(one.get("replaces"), 160),
+            "why": _digest(one.get("why"), 160),
+        })
+    out["suggestions_note"] = "；".join(dict.fromkeys(notes))
+    return out
 def question_keywords(question: str, extra: Iterable[str] = ()) -> list[str]:
     """从问题文本里抽出用于核实命中数的关键词。
 
@@ -913,4 +952,3 @@ def spend_reading(store: Any, task_id: str) -> dict:
         return {"checked": False, "attached": bool(str(task_id or "").strip()), "usd": None,
                 "entries": 0, "tokens": 0,
                 "reason": f"账本读不出来（{type(exc).__name__}: {exc}）⇒ 这一格没查成"}
-

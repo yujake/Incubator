@@ -29,6 +29,7 @@ from typing import Any
 
 import pytest
 
+from agentflow import agent_loop as AL
 from agentflow import agent_prompts as AP
 from agentflow import schema as S
 from agentflow.store import Store
@@ -64,33 +65,20 @@ def _register(ws: pathlib.Path, names: list[str]) -> None:
 
 
 def _prompt(role: str, ws: pathlib.Path) -> str:
-    """真渲染一份提示词（与生产同一个入口、同一份工作区事实）。"""
-    reg = build_registry(store=Store(ws), workspace_root=ws).registry
-    return AP.system_prompt(role, registry=reg, workspace_root=str(ws))
+    """这一步 user 提示词尾部的工作区读数块（2026-12-16 起从 system 移到这里）。"""
+    loop = AL.AgentLoop(role=role, session_root=ws,
+                        registry=build_registry(store=Store(ws), workspace_root=ws).registry,
+                        seam=None, workspace_root=str(ws), store=Store(ws))
+    return loop._workspace_reading_block()
 
 
 def _materials_block(prompt: str) -> str:
-    """从渲染产物里取出本地材料那两行（第一行读数、第二行判收链口径）。
-
-    只认「工作区事实」那一段里的 bullet：M 的 policy 里也有一句 "未收编的本地材料"
-    （它是在说这一格怎么读），拿整份提示词找会把它误当成本地材料读数。
-    """
-    lines = prompt.splitlines()
-    start = next((i for i, line in enumerate(lines) if line.startswith("工作区事实")), None)
-    if start is None:
-        return ""
+    """从 user 侧工作区读数块里取出本地材料那几行（读数 + 判收链口径）。"""
     out: list[str] = []
-    for line in lines[start + 1:]:
-        if line.startswith("- "):
-            if "未收编的本地材料" in line or "没查成" in line or "判收链" in line:
-                out.append(line.strip())
-            continue
-        if line.strip() == "":
-            # 工作区事实与本地材料是两个段（渲染时中间隔一个空行）。
-            if out:
-                break
-            continue
-        break
+    for line in prompt.splitlines():
+        if line.startswith("- ") and (
+                "未收编的本地材料" in line or "没查成" in line or "判收链" in line):
+            out.append(line.strip())
     return "\n".join(out)
 
 

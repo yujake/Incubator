@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p389"
+PROMPT_VERSION = "p390"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -3681,30 +3681,13 @@ def role_prompt_registry(role: str, *, registry: Any = None,
         facts[str(key)] = str(value)
     for name, value in facts.items():
         reg.variable(name, value)
-    #: 未收编的本地材料（业主 2026-10-16 的 T5 口径："直接建工作区、把 PDF 丢进去，
-    #: 看 M 一上来会不会注意到它们并让 A 收编"）。
-    #:
-    #: 为什么要有这一格：`WORKSPACE_FACTS` 此前只报"根目录 / 表清单 / 提示词版本"
-    #: ⇒ 提示词里根本没有这件事，M 只能碰运气想起来 `fs.list source/`。
-    #: 与 `toolchain_facts` 同一条既有裁定：事实必须进模型看得见的地方。
-    #:
-    #: 2026-11-21（FACTSFIX）：看 `source/` 与 `library/`。
-    #: 2026-11-22（SEEDFIX）：再加上 `reference/` —— 种子投放的输入区（`seedinject.SEED_SUBDIR`）；
-    #: 它不在已登记书架上，但仍然必须出现在可见面里，否则"未收编材料=0"会因为扫不到
-    #: 而假成立（那是把"没看"读成"没有"）。
-    #: 三态：读得到 `data/literature.json` 才报计数；台账不在盘上 ⇒ 返回空串（不说），
-    #: 不编一个 0；台账在盘上但读不出来、或目录列不出来 ⇒ 报"没查成"。
-    # 它是动态段（返回空串 = 这一段这次不存在）—— 不能用 `{{变量}}`：
-    # `promptkit._interpolate` 把"空值"当失败（"空值与缺失是两件事"），
-    # 而这里最常见的正是"没有未收编的材料"。
-    _ws_root = str(facts.get("workspace_root") or "")
-    reg.section(Section(
-        "LOCAL_MATERIALS", SECTION_ORDERS["WORKSPACE_FACTS"] + 10,
-        # 闭包捕获 `workspace_root`：它是全局变量，`Scope.facts` 这一路是空的
-        # （`system_prompt` 里是 `render(Scope(role=role))`）—— 我第一次就栽在这里，
-        # 段注册了却永远返回空串（"没有这一行"）。
-        lambda _scope, _root=_ws_root: _pending_local_materials(
-            _root, str(getattr(_scope, "role", "") or ""))))
+    #: 未收编的本地材料 / E 程序目录不再放进 system：它随盘上文件每步会变
+    #: （新收编一份、E 新落一份程序），而 system 是整趟/跨趟前缀（`_system_at_step`
+    #: 把任何变化判成漂移；`split_facts` 又把 `workspace_root` 换成指路语，闭包
+    #: 拿到占位语后永远扫不到盘）。真身移到 `agent_loop._prompt` 尾部的
+    #: `_workspace_reading_block()`（每步用真实 `workspace_root`+role 现读，与
+    #: `_manuscript_block` 同形）；本文件只保留 `workspace_reading_block()` 这一份
+    #: 文本渲染口（T5 口径：先看到材料 → 派 A 收编 → 下一拍读数消失）。
     reg.section(Section("AGENT_IDENTITY", SECTION_ORDERS["AGENT_IDENTITY"],
                         "你是 {{role}} 号角色，职责是：{{duty}}。\n"
                         "你在一套多智能体协同框架里工作：你只做自己职责内的事，"
@@ -4358,6 +4341,29 @@ def _pending_local_materials(root: str, role: str = "") -> str:
                  "提交），不许当已入库（`data/literature.json` 里没有行不等于判收过了）；"
                  "拿非 dry 档整目录登记会跳过判收、不算收编。")
     return head + chain + declared_note + programs_tail
+
+
+#: 每步 user 尾部的工作区读数块头（与 `agent_loop._prompt` 的落点同一处口径；
+#: M policy 按这个头指路）。
+WORKSPACE_READING_HEADER = "【工作区读数（每步现读，不是记忆）】"
+
+
+def workspace_reading_block(root: str, role: str = "") -> str:
+    """`_pending_local_materials` 的每步 user 尾部块（空串 = 这一拍没有可报的读数）。
+
+    为什么不是 system 段（见 `role_prompt_registry` 里退役 `LOCAL_MATERIALS` 的注释）：
+    这是每步会变的盘上事实；放 system 会让 `_system_at_step` 判漂移、废掉前缀缓存，
+    放开场快照又会在收编之后不消失、E 新落程序看不见。尾部现读与
+    `_manuscript_block` / `_concept_block` 同一族：空串不出块、不碰 system 前缀。
+
+    三态沿用 `_pending_local_materials`（坏台账 ⇒ "没查成"；台账不在盘上/没有这类目录
+    ⇒ 沉默，不编 "0 份"）；`agent_loop._workspace_reading_block` 负责把异常也念成
+    "没查成"，不静默折成"没有"。
+    """
+    text = str(_pending_local_materials(root, role) or "").strip()
+    if not text:
+        return ""
+    return f"{WORKSPACE_READING_HEADER}\n{text}\n"
 #: 只读判据：提示词里那几句口径必须与代码里的常量 / 词表对得上（对不上就返回一句人话）。
 #:
 #: 为什么要有它：这一段族的缺陷形态是"提示词写了一个代码里不成立的机制"，而两边的

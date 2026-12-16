@@ -606,6 +606,7 @@ SPEC = AgentSpec(
             "`cited_by` / `via`）—— 只把 `cited_by` 非空的写进 `\\bibitem`，按 `via` 在正文放 `\\cite`；"
             "数值证据还要在 mapping 行填 `numeric_evidence`。不要从 `literature` 表里挑。`checked=false` ⇒ "
             "没查成，先让 C 重出；`rows=[]` ⇒ 结果章节确实不引文献，正文只留背景引用并写明原因。",
+            "C 报告的 `suggestions` 是未登记提议，不许写进正文/引用。",
             '引我们自己的命题要用 `stmt:<命题号>`（台账那一行的 `stmt_id`）：论文正文写「由 Theorem 3.2 得」，号与文的对应由 `doc.write_mapping` 落；'
             '断言里引 `stmt:XXXX` 指不到行就是悬空引用。',
             # 「同一份证据不能当第二份用」已由判据接手：

@@ -59,7 +59,7 @@ def test_e_sees_the_newest_ten_programs_and_the_total(tmp_path: pathlib.Path) ->
     """正控：最新落下的那份必须在清单里，总数照写，超出 10 份要截断。"""
     _plant_programs(tmp_path)
 
-    text = AP._pending_local_materials(str(tmp_path), "E")
+    text = AP.workspace_reading_block(str(tmp_path), "E")
 
     assert "程序目录" in text, text
     assert "`code/exp/` 下共 20 份" in text, text
@@ -75,7 +75,7 @@ def test_anti_vacuum_without_the_listing_the_positive_control_goes_red(
     _plant_programs(tmp_path)
     monkeypatch.setattr(AP, "_experiment_programs", lambda *a, **k: "")
 
-    text = AP._pending_local_materials(str(tmp_path), "E")
+    text = AP.workspace_reading_block(str(tmp_path), "E")
 
     assert "程序目录" not in text, text
     assert "`exp-000020.py`" not in text, text
@@ -86,8 +86,8 @@ def test_the_listing_is_only_for_e(tmp_path: pathlib.Path) -> None:
     _plant_programs(tmp_path)
     _with_materials(tmp_path)
 
-    e_text = AP._pending_local_materials(str(tmp_path), "E")
-    m_text = AP._pending_local_materials(str(tmp_path), "M")
+    e_text = AP.workspace_reading_block(str(tmp_path), "E")
+    m_text = AP.workspace_reading_block(str(tmp_path), "M")
 
     assert "程序目录" in e_text, e_text
     assert "程序目录" not in m_text, m_text
@@ -99,7 +99,7 @@ def test_a_missing_program_dir_says_nothing(tmp_path: pathlib.Path) -> None:
     """三态①：目录不存在 ⇒ 不写这一条（不写「0 份」那种假读数）。"""
     _with_materials(tmp_path)
 
-    text = AP._pending_local_materials(str(tmp_path), "E")
+    text = AP.workspace_reading_block(str(tmp_path), "E")
 
     assert "未收编的本地材料" in text, text
     assert "程序目录" not in text, text
@@ -120,7 +120,7 @@ def test_an_unreadable_program_dir_says_it_was_not_checked(
 
     monkeypatch.setattr(pathlib.Path, "iterdir", _iterdir)
 
-    text = AP._pending_local_materials(str(tmp_path), "E")
+    text = AP.workspace_reading_block(str(tmp_path), "E")
 
     assert "程序目录" in text, text
     assert "没查成" in text, text
@@ -132,7 +132,7 @@ def test_an_empty_program_dir_says_nothing(tmp_path: pathlib.Path) -> None:
     _with_materials(tmp_path)
     (tmp_path / "code" / "exp").mkdir(parents=True)
 
-    text = AP._pending_local_materials(str(tmp_path), "E")
+    text = AP.workspace_reading_block(str(tmp_path), "E")
 
     assert "未收编的本地材料" in text, text
     assert "程序目录" not in text, text

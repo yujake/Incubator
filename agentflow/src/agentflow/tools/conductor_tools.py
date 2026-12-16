@@ -1286,9 +1286,13 @@ def _queue_backlog(store_: Any) -> dict[str, Any]:
             "`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}"
             "（读不到的族给 null，不折成 0；这一格不进收工门）；"
             "`proof_chain_report` 是证明链报告的读口："
-            "{checked,state,reports,proof_chain,report_ids,why}（`state` 三态 "
-            "present / absent / unreadable；`checked=false` 是「没查成」，"
-            "不是「没派」）",
+            "{checked,state,reports,proof_chain,report_ids,why,suggestions,"
+            "suggestions_checked,suggestions_note}（`state` 三态 present / absent / "
+            "unreadable；`checked=false` 是「没查成」，不是「没派」；`suggestions` 是 C 报告 "
+            "payload 的只读摘要 `[{report_id,kind,proposed_statement,"
+            "replaces,why}]`（长文本截断）——**未登记的提议**、不是台账行：非空时 M 不得"
+            "静默收工，把报告号交 D 读原文判断立项；`suggestions_checked=false` 是没查成，"
+            "不是没有建议）",
     scenario='开工或巡查前想要一屏全局读数时用它；细节去 ledger',
     example='冷启动前一屏全局：回各表计数 / 猜想 / 台账 / 程序四组读数',
     example_code='conductor.state()',
@@ -1452,6 +1456,8 @@ def conductor_state(_conductor, ) -> ToolResult:
     except Exception as exc:  # noqa: BLE001 —— 读不成 = 没查成，不折成「没有报告」
         proof_chain_report = {"checked": False, "state": "unreadable",
                               "reports": 0, "proof_chain": 0, "report_ids": [],
+                              "suggestions": [], "suggestions_checked": False,
+                              "suggestions_note": "证明链报告读数没取到 ⇒ suggestions 没查成",
                               "why": (f"证明链报告读数没取到（{type(exc).__name__}: {exc}）"
                                       "⇒ 没查成，不是「没派」")}
     # ---- 队列余量 + 最近一次自动认领（2026-12-11，审计 M-1 / A-2）---------------

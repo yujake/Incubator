@@ -2293,7 +2293,15 @@ def cmd_analyze(args) -> int:
 
     读写：只读 relations / statements / research_questions 与概念视图；分析结果由 `agent_c` 落 `analysis_reports`（本层不另写表）。
     实现方式一句话：`agent_c.handle` 分派到四个分析入口（hottest / cold / gaps / paths）。
+
+    唯一的条件写入口：`--kind gaps --submit-requests`（默认关）。它显式把候选缺口落成
+    `search_requests`（I3，三道闸在 `AgentC._submit_gap_requests`）；`--text` 走
+    `C.handle`，不接这个开关（默认仍只写报告）。
     """
+    if getattr(args, "submit_requests", False) and (args.text or args.kind != "gaps"):
+        print("[analyze] --submit-requests 只对 --kind gaps 生效"
+              "（--text 走 C.handle，开关保持默认关）", file=sys.stderr)
+        return 2
     root = _root_of(args)
     cfg = load_config(root, args.config)
     st, c = _build_agent_c(root, cfg)
@@ -2317,7 +2325,8 @@ def cmd_analyze(args) -> int:
     elif args.kind == "cold":
         rep = c.cold(top_n=args.top_n, request=args.request or "")
     elif args.kind == "gaps":
-        rep = c.gaps(limit=args.top_n, request=args.request or "")
+        rep = c.gaps(limit=args.top_n, request=args.request or "",
+                     submit_requests=bool(getattr(args, "submit_requests", False)))
     else:
         print(f"[analyze] 未知 kind={args.kind}", file=sys.stderr)
         return 2
@@ -7320,6 +7329,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--max-len", type=int, default=4, help="路径最大跳数")
     sp.add_argument("--request", default="", help="原始需求原文（登记在报告里便于审计）")
     sp.add_argument("--text", default=None, help="直接用自然语言需求，走 C.handle() 分派")
+    sp.add_argument("--submit-requests", action="store_true",
+                    help="仅 --kind gaps：显式把候选缺口落成检索请求（默认关；--text 不支持）")
     # B 格：`--json` 是这一轮新加的开关（此前没有），所以它给的是外层四格
     # （ok / state / data / problems，见 `_envelope_payload`）。`data.text` 是这条命令
     # 原本打印的那份报告原文 —— 本命令还没有结构化输出，这一格不假装有。
