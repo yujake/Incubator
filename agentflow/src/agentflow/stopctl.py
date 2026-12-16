@@ -222,7 +222,8 @@ def request_stop_detail(root: str | Path, *, reason: str = DEFAULT_REASON, by: s
     现在作用面是并列的：同一份负载里 `root_task_ids` 是清单、`scope_log` 是每一支的
     落盘留痕。同一支再请求 ⇒ 幂等（`existing`，不新增一条留痕）；不同的支 ⇒ 追加
     （`scoped`）。全工作区开关仍在场时不许被后来的请求窄化成某一支（作用面只许变宽，
-    不许变窄）：`force` 仍可以升级，别的什么都不改。
+    不许变窄）：`force` 仍可以升级；若升级请求同时点名了清单外的新支，同一笔
+    把新支追加进作用面（结局仍记 `upgraded`，不因这一追加改结局词表）。
     """
     path = stop_path(root, explicit)
     want = str(root_task_id or "")
@@ -233,9 +234,19 @@ def request_stop_detail(root: str | Path, *, reason: str = DEFAULT_REASON, by: s
             upgraded.update({"force": True, "escalated_at": _now_iso(),
                              "escalated_by": str(by or "user")})
             entries = _scope_log_entries(existing)
+            scopes = [str(e["root_task_id"]) for e in entries]
             for entry in entries:
                 if not want or entry["root_task_id"] == want:
                     entry["force"] = True
+            # 作用面只许变宽：force 升级这一笔若点名了清单外的新支，同笔把它并进来。
+            # 否则 `upgraded` 早退回会让第二支的作用面被静默吞掉（与 :244-257 同一口径）。
+            if want and scopes and want not in scopes:
+                entries.append({"root_task_id": want,
+                                "reason": str(reason or DEFAULT_REASON),
+                                "by": str(by or "user"), "force": True,
+                                "at": _now_iso()})
+                upgraded[SCOPES_KEY] = scopes + [want]
+                upgraded["root_task_id"] = scopes[0]
             if entries:
                 upgraded[SCOPE_LOG_KEY] = entries
             _write_stop_payload(path, upgraded)

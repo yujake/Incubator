@@ -1309,7 +1309,7 @@ def agent_state(*, row: Mapping[str, Any] | None,
     ⑦'已交差（交差账上有它那一行）      ⇒ 静默（交差即收工；它是第 ⑥ 步的反证，所以排在
                                         第 ⑦ 步之后、计时器那两步之前 —— 交过差又挂着钟
                                         的照样待机，它会醒过来）
-    ⑧ 挂了"等任意计时器返回"（意图在账上、且时钟上确实还有东西没回来）⇒ 待机
+    ⑧ 挂了"等任意计时器返回"（意图在账上）⇒ 待机
     ⑨ 挂在时钟上 / 时钟上有到点的等待 / 名下有在飞的直接子 ⇒ 待机
     ⑩ 其余                            ⇒ 静默
     ```
@@ -1334,11 +1334,10 @@ def agent_state(*, row: Mapping[str, Any] | None,
     钟不挂在任何名字下 —— 程序计时器常常 `task_id=""`、`to="self"`
     （`clock.start_program` 由框架自己调，调用点不传台账号）。只按名字归属判，
     "它挂在等任意计时器上"会读成"它已收工、静默"，而父侧据此就能把它销号（销号不可逆）。
-    所以：意图在账上 + 时钟上确实还有东西没回来 ⇒ 待机，理由串点名"等任意计时器返回"。
-
-    ## ⑩ 的第二个理由：要求过等、而没有可等的东西
-    要求过等而一条计时器都没有 ⇒ 它交差了。这一档判静默，但理由必须写清"它要求过等、
-    而一条计时器都没有" —— 否则"要求过等"与"从来没要求"在读数上是同一格。
+    所以：意图在账上 ⇒ 待机，理由串点名"等任意计时器返回"。2026-10-29 口径：
+    "意图还在而它起的表都回来了"仍是待机（它自己要求过等，是有目的的等待）；
+    静默只留给"只挂着兜底计时器"的那一档。时钟上还有几条没回来是读数
+    （`wait_any.pending` / `pending_total`），不是这一支待机判据的前提。
 
     ## 返回
     `{"state", "state_label", "reason", "task_id", "status", "self_busy", "parked",
@@ -1386,10 +1385,6 @@ def agent_state(*, row: Mapping[str, Any] | None,
     wa.setdefault("reason", str(clock.get("wait_any_reason") or ""))
     wait_any_checked = bool(wa.get("checked"))
     wait_any_requested = bool(wa.get("requested"))
-    # "时钟上还有东西没回来"的总数：含不属于任何台账号的那些（程序计时器）。
-    pending_total = clock.get("pending_total")
-    still_pending = (bool(rows) if pending_total is None
-                     else int(pending_total or 0) > 0)
     # 停滞那一格（`out/steps/<台账号>.jsonl` 轨迹：最后一行是最近一步，不是指针文件）：
     # 纯读数，输入是 `wait["stall"]`，
     # 这一层不读盘、不取时钟（与"纯函数"同一条纪律）。
@@ -1502,12 +1497,6 @@ def agent_state(*, row: Mapping[str, Any] | None,
                       f"{str(hand.get('handoff_id') or '有它那一行')}"
                       f"，{str(hand.get('at') or '时间没读到')}）⇒ 无事可做、无计时器 "
                       "⇒ 静默（业主 2026-10-27：父代理把它记为静默子代理）")
-    if wait_any_requested:
-        # 要求过等、而时钟上一条都没有 ⇒ 业主那句"这意味着它交差了"。
-        # 仍是静默，但理由必须点名这一档：不点名就与"从来没要求过等"折平了。
-        return settle(AGENT_STATE_SILENT,
-                      "它要求过等任意计时器返回，而时钟上一条计时器都没有 ⇒ "
-                      "无事可做、交差（静默）")
     return settle(AGENT_STATE_SILENT, "它已收工：没有任务、也没有任何计时器")
 
 

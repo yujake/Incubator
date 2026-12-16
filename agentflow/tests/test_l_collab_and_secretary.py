@@ -560,3 +560,40 @@ def test_the_solo_roster_step_is_not_vacuous(
     surfaces = ws / "out" / "surfaces"
     assert not surfaces.is_dir() or not list(surfaces.glob("*/*")), (
         "把 open_solo_entry 钉成空操作之后仍然有读写面目录 ⇒ 判据 5 读的不是那一步")
+
+
+def test_a_solo_entry_problem_reaches_notes_and_events(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """orchestration 审计 #7：`open_solo_entry` 返回 problem 时必须留痕。
+
+    fail-open 的承诺是"这一趟照跑，只在 notes 里留一句"；此前 `solo_problem`
+    算出来只赋值、从不进 `run.notes` 也不落 `agent_note` ⇒ 名册/读写面登记失败
+    被静默吞掉。反真空：不修时返回的 run.notes 与事件里都找不到这句。
+    """
+    from agentflow import secretary as SEC
+
+    _lean_on(monkeypatch)
+    ws = tmp_path / "ws"
+    ws.mkdir(parents=True, exist_ok=True)
+    problem = "夹具：单条执行的名册/读写面登记被拒"
+    monkeypatch.setattr(SEC.Secretary, "open_solo_entry",
+                        lambda self, **kw: {"name": "", "surface": "", "problem": problem})
+    from agentflow import agent_loop as AL
+    captured: dict[str, object] = {}
+    real_run_role = AL.run_role
+
+    def spy_run_role(*args, **kwargs):
+        run_obj = real_run_role(*args, **kwargs)
+        captured["run"] = run_obj
+        return run_obj
+
+    monkeypatch.setattr(AL, "run_role", spy_run_role)
+    run = _drive_run_agent(ws, {"L": [json.dumps({"final": "单条执行", "evidence": []},
+                                                ensure_ascii=False)]},
+                           "单条执行", "L", monkeypatch, max_steps=2)
+    assert run["rc"] == 0, (run["rc"], run["problems"])
+    notes = list(getattr(captured.get("run"), "notes", None) or [])
+    assert any(problem in str(n) for n in notes), ("notes 里没有 solo_problem：", notes)
+    event_notes = [str(e.get("note") or "") for e in run["events"]
+                   if str(e.get("kind") or "") == "agent_note"]
+    assert any(problem in n for n in event_notes), ("agent_note 事件里没有 solo_problem：", event_notes)

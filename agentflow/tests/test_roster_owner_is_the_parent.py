@@ -4,7 +4,7 @@
 | input_key consume:r-000001
 ```同一份台账里其它行都正常（`t-000002 D <- M t-000001`、`t-000003 C <- D t-000002`、`t-000004 D <- C t-000002` 那种"回信型"板项的父是收件人，也正常）。`t-000019` 是唯一一行 `parent_task_id=None` 的非顶层行 —— 它不在任何名册里（`projects/tree-check/out/roster/t-000001.jsonl` 只有 `D1`），也不占任何父的扇出。根因（文件:行）：`conductor.py:2453`（改前）：```python res = self.summon("A", "run_once", {}, by=by, input_key=key)``
 ``parent_task_id` 没传 ⇒ 走默认值 `None` ⇒ `_depth_of(None)` 给 `depth=1`。这条路是 `consume_pending_search_requests`（S-03
-队列认领），它由`finish_top_level_run`（`conductor.py::SummonHandle`）与 `run_plan`（`conductor.py:3694`）各调一次 ——两处都没把"我是哪一趟"传下来。
+队列认领），它由`finish_top_level_run`（`conductor.py::SummonHandle`）与 `run_plan`（`conductor.py::Conductor`）各调一次 ——两处都没把"我是哪一趟"传下来。
 于是框架自己发起的一次派活在台账上是树根形态的孤儿。第二条同类（批量那条）：`tools/conductor_tools.py:386-394` 的 `TaskCall` 也没带`parent_task_id` ⇒ 经
 `conductor.summon_many` 工具派出去的整批子代理都是孤儿。第三处（单个派活）：`agent_loop._do_summon` /
 `_do_summon_many` 原先写的是`parent_task_id=self.my_task_id or None` —— 号一空就把 `None` 落进台账。今天那两处改成"号空 ⇒

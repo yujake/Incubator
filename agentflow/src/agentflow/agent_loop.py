@@ -20613,6 +20613,14 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
             solo_problem = f"单条执行的名册没登记（{type(exc).__name__}: {exc}）"
         else:
             solo_problem = str(got.get("problem") or "")
+    if solo_problem:
+        # fail-open 不等于静默：事件在盘上（读数跟着这一趟走），run.notes 在收尾补。
+        try:
+            SS.append(root, {"kind": "agent_note", "role": role,
+                             "note": solo_problem}, sid=sid)
+        except Exception as exc:  # noqa: BLE001 - 留痕写不成本身不许带走这一趟
+            solo_problem = (f"{solo_problem}（事件也没写成："
+                            f"{type(exc).__name__}: {exc}）")
     # ---- 顶趟那一行必落终态（2026-11-02，83 的 113 分钟）
     #
     # 改前：收行那一段在 `loop.run()` 返回之后，而且是顺序语句 —— `run()` 一抛异常、
@@ -20823,6 +20831,8 @@ def run_role(role: str, task: str, *, store: Any, registry: Any,
 
     if top_problems and run is not None:
         run.notes.extend(top_problems)
+    if solo_problem and run is not None:
+        run.notes.append(solo_problem)
     # `R2b-⑲`：M 的状态读数 —— 秘书台账里的坏行要在这一趟的读数里看得见
     # （不是门：坏行只说明那几行读不出来，不改变任何判定；读不到与"没问题"必须分开）。
     try:
@@ -20911,4 +20921,3 @@ def _surface_root_decision(surface: str) -> tuple[str, bool]:
     except OSError:
         return "", True
     return text, False
-
