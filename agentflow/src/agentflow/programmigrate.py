@@ -209,7 +209,7 @@ def _restore_snapshot(path: Path, snapshot: bytes | None) -> None:
     if snapshot is None:
         try:
             path.unlink()
-        except FileNotFoundError:
+        except FileNotFoundError:  # 迁移前本来就没有这一份 ⇒ 没有可恢复的快照
             pass
         return
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -221,7 +221,7 @@ def _restore_snapshot(path: Path, snapshot: bytes | None) -> None:
         try:
             if tmp.exists():
                 tmp.unlink()
-        except OSError:
+        except OSError:  # 回滚清尾删不掉半成品可以忽略：目标已按快照恢复，残留 tmp 不改回滚结果
             pass
 
 
