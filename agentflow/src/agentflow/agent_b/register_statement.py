@@ -8341,7 +8341,17 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 except Exception:  # noqa: BLE001 —— 读不成只是不启用这道守卫，不猜
                     _cand_proof_sha = ""
                 _row_proof_sha = str(row.get("proof_sha256") or "").strip()
-                if _row_proof_sha and _cand_proof_sha and _cand_proof_sha != _row_proof_sha:
+                # 只在「把另一条路径已经收下的稿挪来顶这一号路径」时拒：候选路径已在
+                # `manuscripts` 的别号上（真机 000368：b-proof-000059 原在 p3，被拿来顶 p1）。
+                # 候选是一份新稿号时（同一命题的第二份证明：path_group 还未分配）不拦，
+                # 让正规收录把它记成第 N 份证明；否则 second-proof 登记会被错杀。
+                _per_paths = {str(v) for v in (_per_now or {}).values() if str(v)}
+                _candidate_belongs_elsewhere = bool(
+                    str(rel) in _per_paths
+                    and str((_per_now or {}).get(str(_no_now)) or "") != str(rel))
+                if (_row_proof_sha and _cand_proof_sha
+                        and _cand_proof_sha != _row_proof_sha
+                        and _candidate_belongs_elsewhere):
                     return {"write": False, "result": {
                         "written": False,
                         "refused": "manuscript_pointer_proof_sha_mismatch",

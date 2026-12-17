@@ -7,9 +7,11 @@ b-proof-000060（正文 sha 5cdd…）换到 b-proof-000055 → b-proof-000059�
 （全钉在 5cdd）⇒ H 连续追 000009/000010/000012/000018「签/稿/正文 sha 对不上」。
 
 本判据钉：`_record_landed_manuscript` 在「已有路径换载体」时，若这一行已有非空
-`proof_sha256` 且新稿的 `## 证明` 正文 sha 与它不同 ⇒ 受控拒
+`proof_sha256`、候选稿的 `## 证明` 正文 sha 与它不同、且候选路径本来已经记在
+`manuscripts` 的别号上（000059 原在 p3，被拿来顶 p1）⇒ 受控拒
 `manuscript_pointer_proof_sha_mismatch`，指针 / manuscript_id 一个字不改；
-同一份正文的另一份副本（sha 相同）仍可换载体（正控）。
+同一份正文的另一份副本（sha 相同）仍可换载体（正控）；新稿号的第二份证明
+（候选路径不在 manuscripts 里）不拦（反真空，钉 test_close_c a3 那条回归）。
 """
 from __future__ import annotations
 
@@ -55,7 +57,8 @@ def _setup(tmp_path):
     row = {
         "stmt_id": "000368", "kind": "theorem", "status": "active",
         "proof_no": 1, "proof_sha256": old_sha,
-        "manuscripts": {"1": "manuscripts/B/b-proof-000060.md"},
+        "manuscripts": {"1": "manuscripts/B/b-proof-000060.md",
+                        "3": "manuscripts/B/b-proof-000059.md"},
         "manuscript_id": "000060", "manuscript_family": "b-proof",
         "bits": {"proof": True, "reviewed": True,
                  "evidence": {"reviewed_by_proof": {"1": True},
@@ -87,3 +90,14 @@ def test_swapping_in_another_copy_of_the_same_proof_is_still_allowed(tmp_path):
     assert got.get("written") is True, got
     assert sec.row["manuscripts"]["1"] == "manuscripts/B/b-proof-000061.md"
     assert sec.row["proof_sha256"] == old_sha
+
+
+def test_a_brand_new_second_proof_path_is_not_blocked(tmp_path):
+    """反真空：候选是新稿号（尚未记在 manuscripts 上）⇒ 这是第二份证明，不许拒。"""
+    agent, sec, old_sha = _setup(tmp_path)
+    fresh = "manuscripts/B/b-proof-000070.md"
+    (tmp_path / "ws" / fresh).write_text(
+        _md("设 n ≥ 3。则 P(n) 成立。", "1. 第三种证明路径。\n2. 结论。"), encoding="utf-8")
+    got = agent._record_landed_manuscript("000368", fresh, path_group=0, proof_no=1)
+    assert got.get("written") is True, got
+    assert got.get("refused") != "manuscript_pointer_proof_sha_mismatch", got
