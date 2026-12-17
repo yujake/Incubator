@@ -642,8 +642,10 @@ what it produces. The following are stated rather than hidden:
 
   The paper is *Short Directed Cycles in Orientations of Regular Graphs: the Threshold for
   p(G)=3*. The main theorem (`thm:main`, Theorem 3.5) is restored from the **corrected** statement
-  `stmt:000402` (V 3/3 成立 on `manuscripts/F/f-proof-000018.md`, grade `pre_theorem`; proof written
-  out in 15 steps; MAPPING points to the B carrier `b-proof-000109.md`, proof sha `da9f0463…`). The
+  `stmt:000402` (grade `pre_theorem`, proof written out in 15 steps). It has two V-signed proof
+  paths: proof#1 `manuscripts/F/f-proof-000018.md` (proof sha `da9f0463…`, V 3/3 成立) and proof#2
+  the B carrier `manuscripts/B/b-proof-000109.md` (proof sha `a7bddb8f…`, V 3/3 成立); MAPPING's
+  `thm:main` row points to proof#2. The
   old statement `stmt:000368` was abandoned (`math_error`, `defect_ref` `v-000011`): its `(ii)` left
   `f(n,k)` undefined when `𝒢(n,k)=∅` — a definition-level gap, not a false theorem. The corrected
   statement adds the missing `𝒢(n,k)≠∅` hypothesis / `f=0 when empty` convention, and the theorem is
@@ -662,6 +664,12 @@ what it produces. The following are stated rather than hidden:
   sessions, not a single uninterrupted run; the spend/wall clock above covers all of them. Two
   bookkeeping repairs (one malformed timer row in `out/clock/state.json`, three stale notices acked
   after agents stopped) are disclosed in [`demo/README.md`](demo/README.md#data-repairs-disclosed).
+  Two further residuals are stated, not hidden: `documents.000000` is `accepted` at round 28, while
+  the later `out/report/000000-review.md` (round 29, 15:39) is `rejected` by the G10 format gate
+  (8 historical findings lack a `line` field; pass 11 / fail 1 / na 3); and MAPPING's historical
+  `thm:2kgtn` row carries an evidence-sha mismatch (its evidence sha `1e704d9e…` belongs to
+  `b-proof-000038`; the clean chain is `statements 000204 #p4 → d8082496…`). `000402` also has no
+  refreshed `proof_chain` report, and the old `000061` self-loop dependency remains.
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
   `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion

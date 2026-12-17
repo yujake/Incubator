@@ -11,10 +11,11 @@ web UI the operators used — before installing anything.
 |---|---|---|---|---|
 | [`my-research-6`](my-research-6/) | Short directed cycles in orientations of regular graphs: the threshold for `p(G)=3`; exact `g(n)` (main theorem proved from the corrected, V-signed statement `stmt:000402`) | `my-research-6/out/package/main.pdf` · 10 pages · `MAPPING.json` **10 rows** | **7 pass + 1 na** (`literature_pending`) · `can_close=true` · **exit 0** | **$7.62** of $20 · **15 h 39 min** total (initial run + 收口 + 完美化) |
 
-The papers's main theorem is **Theorem 3.5 (`thm:main`)** backed by `stmt:000402` (a Theorem, not a
-conjecture): a V 3/3 成立 signature on the corrected proof manuscript `manuscripts/F/f-proof-000018.md`
-(proof sha `da9f0463…`; B-carrier `b-proof-000109.md`), grade `pre_theorem`, proof written out in 15
-steps in the paper. The old statement `stmt:000368` was explicitly abandoned (`math_error`,
+The paper's main theorem is **Theorem 3.5 (`thm:main`)** backed by `stmt:000402` (a Theorem, not a
+conjecture), grade `pre_theorem`, proof written out in 15 steps in the paper. It has two V-signed
+proof paths: proof#1 `manuscripts/F/f-proof-000018.md` (proof sha `da9f0463…`, V 3/3 成立) and
+proof#2 the B carrier `manuscripts/B/b-proof-000109.md` (proof sha `a7bddb8f…`, V 3/3 成立); the
+MAPPING `thm:main` row points to proof#2. The old statement `stmt:000368` was explicitly abandoned (`math_error`,
 `defect_ref = verifications/000368.jsonl#v-000011`): its `(ii)` left `f(n,k)` undefined when
 `𝒢(n,k)=∅` — a definition-level gap, not a false theorem. The corrected statement adds the missing
 `𝒢(n,k)≠∅` hypothesis / `f=0 when empty` convention.
@@ -115,8 +116,15 @@ so the gate could read the workspace; both are backed up under `temp/`:
 - The perfect closure is the endpoint of one initial run **plus** 收口 and 完美化 sessions, not a
   single uninterrupted run; $7.62 / 15h39m covers all of them. The original run alone was $5.56 / 8h57m
   and exited 5.
-- The V-signed corrected manuscript `manuscripts/F/f-proof-000018.md` is the proof source; the B
-  carrier `b-proof-000109.md` is what MAPPING points to (proof sha `da9f0463…`, V 3/3 成立).
+- The V-signed corrected manuscripts are proof#1 `manuscripts/F/f-proof-000018.md` (proof sha
+  `da9f0463…`, V 3/3 成立) and proof#2 B carrier `manuscripts/B/b-proof-000109.md` (proof sha
+  `a7bddb8f…`, V 3/3 成立); MAPPING points to proof#2.
+- **Residual review/ledger facts (not hidden)**: `documents.000000` is `accepted` at round 28, but
+  the later `out/report/000000-review.md` (round 29, 15:39) is `rejected` by the G10 format gate
+  (8 historical findings have `line=null`; pass 11 / fail 1 / na 3). MAPPING's historical
+  `thm:2kgtn` row has an evidence-sha mismatch (`1e704d9e…` belongs to `b-proof-000038`; the clean
+  chain is `statements 000204 #p4 → d8082496…`). `000402` has no refreshed `proof_chain` report,
+  and the old `000061` self-loop dependency remains.
 
 ## Re-derive the gate
 
