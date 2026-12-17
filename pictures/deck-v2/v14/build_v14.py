@@ -95,16 +95,17 @@ def p14_problem(prs):
 def p15_C_idea(prs):
     s = blank(prs, WHITE)
     frame(s, "特点三｜证明思路", "成文思路：C 给 G 的证明链参考", 15, 27,
-          "C 的 proof_chain 报告先核对承重命题的证明链；G 按这条链组织成文，再进入主定理。")
+          "C 的 proof_chain 报告核对承重命题的证明链；G 照这条链组织成文——先引理、再定理、最后主定理。")
     img(s, "crop_light_C_chain.png", 0.85, 1.84, w=7.4)
     T(s, 0.85, 6.10, 7.4, 0.3, [P("manuscripts/C/c-analysis-000008.md：7 条承重命题的证明链（proof_chain；VS Code 浅色主题）。", size=14, color=MUTED)])
     x = 8.45
-    T(s, x, 1.86, 4.05, 0.36, [P("按证明链组织成文", size=17.5, color=BLUE, bold=True)])
-    T(s, x, 2.32, 4.05, 4.4, [
-        P("C 核了 7 条承重命题：6 条链走到根；000400 断在 000061 的自环（依赖登记缺陷）。", size=14.5, color=TEXT, line=1.34, after=8),
-        P("主定理 000368 的链：定义（000059/000002/000006）→ Lemma 3.2（000165，邻域交集）→ Lemma 3.3（000171，极大相容部分定向覆盖）→ Theorem 3.4（000204，2k>n ⇒ p(G)=3）→ Corollary 000064（下界与奇偶性）→ 主定理。", size=14.5, color=TEXT, line=1.34, after=8),
-        P("G 按这条链成文：先 Lemma 3.2/3.3，再 Theorem 3.4，最后主定理；每一步只引用前面已签的命题。", size=14.5, color=TEXT, line=1.34, after=8),
-        P("旧号 000368 对应改述后的 000402；下一页进入 Theorem 3.5。", size=14.5, color=NAVY, bold=True, line=1.34),
+    T(s, x, 1.86, 4.05, 0.36, [P("写作思路：先局部，再全局", size=17.5, color=BLUE, bold=True)])
+    T(s, x, 2.32, 4.05, 4.5, [
+        P("先局部：每条边都落在三角形里，相邻两点有足够多的共同邻点——这是数三角形、做覆盖的基础。", size=14.5, color=TEXT, line=1.34, after=7),
+        P("再全局：取两两相容的三角形族，用极大性做交换论证——若还有顶点没被覆盖，就能接进外面的三角形，矛盾；于是每个顶点都落在有向三角形里，p(G)=3。", size=14.5, color=TEXT, line=1.34, after=7),
+        P("下界：k≤n/2 时构造有独立邻域的 k-正则图，不含三角形，故 p(G)≥4——阈值卡在 k>n/2。", size=14.5, color=TEXT, line=1.34, after=7),
+        P("最后算 g(n)：偶数 n 得 n/2+1，奇数 n 得 2⌈(n+1)/4⌉，n=3 得 2。", size=14.5, color=TEXT, line=1.34, after=7),
+        P("成文顺序：局部计数 → 覆盖引理 → 上界 → 下界构造 → 主定理；每步只引用前面已签命题。", size=14.5, color=NAVY, bold=True, line=1.34),
     ])
     notes(s, """按第三轮批注：在进主定理之前，先附上 C 给 G 的成文思路（证明链）参考，并对照截图讲解证明思路。
 - 图：浅色 VS Code 的 manuscripts/C/c-analysis-000008.md（proof_chain 报告）：7 条承重命题的证明链表（000368/000064/000165/000171/000204/000399 走到根；000400 断在 000061 自环）。
