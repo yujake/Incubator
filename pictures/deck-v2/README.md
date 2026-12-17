@@ -1,3 +1,20 @@
+# v12 按批阅意见重做的 33 页（2026-12-17，最新交付）
+
+> 本文件以 v12 为准；v10/v11 保留在 git 历史（旧资产目录已从 HEAD 移除）。
+
+- **业主批注来源**：`C:\Users\ysc20\Desktop\agentflow_系统功能与核心优势_对比实证_加水印.pdf`（对前 9 页的 FreeText + Ink 批注）。逐条落实见下。
+- **删减**：封面底部“证据截图…temp/pptrework/evidence/”脚注；P02 底部“本次实际产出…”（红圈划掉）；P03“审稿在 22:07 结束，终稿 22:39 又被改过…”（红线）；P05 八格收工门（红框，批注“当前不能当亮点说，不要讲这个”）与“追加式事件流/16 张台账”技术性底注（“太技术性…删”）；P08“110 份=109 py+1 lean / 120 实验→110 code_path”统计（“这些数据没啥大用”）。
+- **句式**：全稿可见文本去掉“不是……而是……”（构建后扫描 0 处）；P04 直说“M 直接派 G/B/C/D/H…”。
+- **P04**：固定落点画成表格：out/package/（G，论文/PDF/MAPPING/编译回执）、out/vsigns/（V，签信封）、out/report/（H，审稿台账/findings/STATUS）、data/（各角色，statements/tasks/relations/literature…）、sessions/（M，逐事件日志；out/tasks/ 任务回执）。
+- **P05**：证据分级表（等级/含义/能怎么用：not_applicable、pre_theorem、theorem、cross_check、heuristic）；V 验证对象 F/B 证明 + E 实验，验推导、定义与条件、引用；H 审 G 论文，审结论与证明对齐/引用与正文台账一致/体例自洽/猜想不写成定理；不写 H 工作纪律，不讲收工门。
+- **P06–P09 工作区四页**（标题即“什么东西+谁管的”，左图只有文件列表内容，右侧简单说明）：P06 library/ — A（文献检索）；P07 manuscripts/ — 各角色写、B 收录；P08 code/ — E（实验）与 L（形式化）；P09 out/package/ — G（成文）。所有 Explorer 截图裁掉标题栏/路径栏/工具栏。
+- **P10 继承单开一页**：继承 my-research-6 的 402 statements、21 literature、378 relations、120 experiments、87 dependencies 与对应文件；不继承旧 tasks/documents/审稿/时钟运行态；图：浅色 VS Code 的 data/inherit-ledger.json 顶部。
+- **P11 独立审稿结论**：写清谁验谁/验什么、谁审谁/审什么，不堆历史；历史案例放 P13。
+- **P12 F 证明稿**：浅色 VS Code 打开 f-proof-000018.md 的“命题 + 证明”第 1–5 步；不截稿头参数（计划/产出者/登记时间/标签/版本）。
+- **浅色主题**：全部 VS Code 截图重拍为 Default Light Modern（F/B 稿、F 证明、documents、MAPPING、V 签、Lean、H 台账、G 稿、C/D 报告、E 程序/报告、literature/TXT、M 名册、inherit-ledger）。
+- **页码/结构（33 页）**：P01–P22 正文（P01 封面 · P02 一页看懂 · P03 问题诊断 · P04 角色与落点表 · P05 证据分级/V/H · P06–P09 工作区四页 · P10 继承 · P11 独立审稿结论 · P12 F 命题+证明 · P13 被拦到放行 documents accepted · P14 特点三结论 · P15 论文 Theorem 3.5+15 步 · P16 MAPPING 五步回查 + B 稿 · P17 特点四结论 · P18 sessions/out report · P19 边界 · P20 四优势闭环 · P21 诚实边界 · P22 Thank you）；P23–P26 附录 A1–A4（旧法证据）；P27–P33 附录 B1–B7（A 文献、E 实验、C/D、F/B、G/H、V/L、M 全角色产出）。
+- **格式审计**：33 页、447 text run、min 14.0pt、0 <14pt、0 出界、36 图；WPS 打开最终 PPTX 导出 PDF 2.75MB/33 页与 33 张 1600×900 PNG；`v12/review/all_pages_1..5` 为逐页总览，`v12c_check`/`v12d_1..2`/`v12b_*` 为修订页复核。构建脚本 `v12/build_v12.py`（依赖 `build_v10.py`、`deck_lib.py`），审计 `v12/audit_v12.py`，源截图 32 张在 `v12/screens/`。
+
 # v11 论述 + 数学 + 角色产出型 31 页（2026-12-17 最终交付）
 
 > 本文件以 v11 为准；v10 与更早版本保留在 git 历史（v10 的资产目录已从 HEAD 移除，避免重复占空间）。
