@@ -1,3 +1,12 @@
+# v10 截图型 21 页（2026-12-17 最终交付，按业主格式意见重做）
+
+> 最终交付以 v10 为准；v9 及更早记录保留为历史。
+
+- **格式要求落实**：① 所有文字 ≥14pt（python-pptx 自动审：286 个 text run，min=14.0pt，0 个 <14pt）；② 每页在 WPS 中打开并导出 1600×900 PNG、逐页审察：文字/图片重心均衡、字体样式统一（Microsoft YaHei，深蓝/亮蓝/灰三色系）、0 个元素出界（audit_final_v10.py：0 off-slide）；③ 以真实截图为主——Windows 文件资源管理器文件夹内容 10 张、VS Code 中具体文件内容 6 张（含路径/行号/搜索高亮）、main.pdf 页面 2 张；④ 平实介绍，删掉 KPI 卡片、柱状图、数据墙；⑤ 几乎不用矩形框分割（白底 + 细横线/细竖线 + 少量蓝色圆点，参照 `C:/Users/ysc20/Desktop/2/From_Finite_to_Infinite.pptx`）；⑥ 21 页，每特点 3 页（1 页结论 + 2 页证据）。
+- **页面地图**：P01 封面 · P02 一页看懂（4 痛点→4 做法）· P03–05 古法 AI4Math（用户反复下指令的循环 + 方法指引引文；S14 analysis/ 与 paper/ Explorer 截图；VS Code 打开 review/final_recheck.md 的 Markdown 预览：“3 致命/5 严重/6 中等/3 轻微”“引入了 3 个新的致命问题”）· P06–07 系统宏观（11 角色/权限边/落点；证据分级/V 签/H 审稿/八格门）· P08–10 特点一（根目录 Explorer；library/ 000000–000020 与 manuscripts/F/ f-proof-000000…000018；code/exp/ 与 out/package/ 含 main.pdf/main.tex/MAPPING.json）· P11–13 特点二（投影度量论 research_papers/；旧稿 pre.tex 第 432 行“Both have periodic rank 2”与第 439 行引理 rank m−1；自审 REVIEW.md “Yes, 2 on both sides”；data/documents.json accepted/28 轮/成立/reviewed sha f24375cc…）· P14–16 特点三（旧法断链对照；MAPPING.json 第 198–217 行 thm:main→stmt:000402#p2→manuscripts/B/b-proof-000109.md→a7bddb8f…；main.pdf p.6 的 Theorem 3.5 与 p.9 Appendix B）· P17–19 特点四（旧法方法指引“直到用户明确指出才全文替换”预览；sessions/ 6 份日志 + out/report/ 审稿台账与 STATUS；边界：raw 8h57m/3 次插话/exit5、5 趟 operator 收口、lp-ball 预算自动停）· P20 诚实边界（7 pass+1na 非 8/8；pre_theorem 非 Lean；G10 round29 rejected；thm:2kgtn mapping 残留等）· P21 Thank you。
+- **WPS 实测**：用 `KWPP.Application` 打开最终 PPTX，`SaveAs(...,32)` 导出 PDF（2.28 MB / 21 页），`Slides.Item(i).Export(...,'PNG',1600,900)` 导出 21 页；审察拼图在 `v10/review/`（3 张总览 + 4 张细节），全部 21 页在 `v10/wps_slides/`。截图源文件在 `v10/screens/`（18 张）；构建脚本 `v10/build_v10.py`；字体/边界审计 `v10/audit_final_v10.py`。
+- **事实口径**：与 v9 相同（000402 双证明路径：proof#1 F/f-proof-000018.md da9f…、proof#2 B/b-proof-000109.md a7bddb8f…；MAPPING thm:main 指 #p2；documents accepted/28 与 review.report round 29 G10 rejected 同时披露；thm:2kgtn 历史 mapping 错配；主定理 pre_theorem 非 Lean；投影度量论有内部 AI 审稿、无外部独立评审）。
+
 # v9 证据型 20 页：四特点 × 盘上证据（2026-12-17 最终交付）
 
 > 本文件上方的 v8 记录保留为历史；最终交付以 v9 为准。
