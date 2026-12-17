@@ -1,3 +1,12 @@
+# v9 证据型 20 页：四特点 × 盘上证据（2026-12-17 最终交付）
+
+> 本文件上方的 v8 记录保留为历史；最终交付以 v9 为准。
+
+- **结构**：P01 封面（汇报人于家祺 + 仓库 URL）· P02 一页看懂（古法四痛点↔四特点↔证据页索引）· P03–04 古法 AI4Math（工作流 + S14 六类痛点/投影度量论桥）· P05–06 系统宏观（流水线角色/边/落点；四道保险）· **P07–09 特点一 工作区干净（结论 + S14 analysis 26 文件/0 子目录 + 新工作区 1,204 文件地图与可核性）** · **P10–12 特点二 独立审稿（投影度量论内部 AI 审稿/假定理残留 + V v-000010→v-000011 拦下定义缺口 + 000402 写回/H 28 轮 accepted）** · **P13–15 特点三 逻辑链自包含（旧法断链 + 五步回查 thm:main→000402#p2→b-proof-000109→a7bddb8f→V 3/3 + 10 页 517 行/15 步/引用 3=3=3）** · **P16–18 特点四 全流程自动（旧法守盘 + raw 8h57m/159 步/1,810 calls/3 次插话 + operator 收口与真实预算自动停 lp-ball-5/7）** · P19 诚实边界（7 pass+1na 非 8/8、pre_theorem 非 Lean、非全自动收官、G10 round29 rejected、mapping 残留等）· P20 结语。
+- **证据入口**：`evidence/old_pains.md`（S14：80 文件/43 md/15 审稿/8h09m/45 页；修 10 新 3 致命；analysis 26/0；T_11 三口径）、`evidence/projection_case.md`（3,844 文件/11 卷+11 篇/11 份内部 AI 审稿/393 条/19 fatal；P4 假 rank 自审背书；P2/书卷第五卷 √N；7 份残留）、`evidence/workspace_clean.md`（1,204 文件/12 目录/259 手稿/110 代码/21 文献；15/15 counter、97/97 artifact sha）、`evidence/review_chain.md`（V v-000011、H 28 轮、documents accepted/28、MAPPING 10 行、引用 3=3=3；残留 thm:2kgtn 1e704d9e 属 b-proof-000038 等）、`evidence/autonomy.md`（raw 8h56m40s/1,810 calls/$5.554；3 次插话；5 趟 operator；lp-ball-5/7 72 字→$5 自动停；G10 round29 rejected）。
+- **事实口径更正**（已写入 v9 与 README）：MAPPING 的 thm:main 行是 `stmt:000402#p2 → manuscripts/B/b-proof-000109.md → evidence_sha a7bddb8f…`；`da9f…` 是 proof#1 `manuscripts/F/f-proof-000018.md` 的 V 签（同为 3/3）。rem:even/odd 不是 MAPPING 行。文档 accepted/28 与 15:39 review.report round 29 rejected（G10: 8 条历史 finding line=null）口径冲突；thm:2kgtn 行历史错配（1e704d9e 属 b-proof-000038；干净链用 000204 #p4 d8082496）；均已在 v9 P19 披露。
+- **构建**：`python -B build_v9.py --final`（20 页，0.76 MB）→ PDF 20 页（2.74 MB）；旧 v8 构建脚本（build_full.py/slides_tail.py 等）仍在同目录作历史。
+
 # deck-v2 — 《系统功能与核心优势》演示文稿（v8，17 页）
 
 2026-12-17 重写，对应仓库交付的 `agentflow_系统功能与核心优势_对比实证.pptx` / `.pdf`。
