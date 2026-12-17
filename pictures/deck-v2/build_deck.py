@@ -553,7 +553,7 @@ def s08(prs):
         ("%s" % fnum(FACTS.get("n_artifacts", 0)), "份产物登记", "ARTIFACTS.jsonl 对账"),
         ("%s" % fnum(FACTS.get("n_vsigns", 0)), "个 V 签信封", "out/vsigns/*.json"),
         ("%s" % fnum(FACTS.get("n_usage", 0)), "次模型调用", "缓存命中 %.0f%%" % (100 * float(FACTS.get("cache_hit_rate", 0)))),
-        ("$%.2f" % float(FACTS.get("usd", 0)), "/ $%.0f 预算" % float(FACTS.get("budget", 20)), "%s 墙钟 · p391" % wall_text(FACTS.get("wall_min", 0))),
+        ("$%.2f" % float(FACTS.get("usd", 0)), "/ $%.0f 预算" % float(FACTS.get("budget", 20)), "%s 墙钟 · p392" % wall_text(FACTS.get("wall_min", 0))),
     ]
     for i, (big, lab, sub) in enumerate(tiles):
         cx = gx + (i % 2) * (gw + gg)
@@ -628,7 +628,7 @@ def s09(prs):
         ("旧工作区 · 病态", "6 条 process_gone 失败（含 G / H）\nM 最后 final_refused\n同一引理 3 个 Lean 文件\n7 个无主稿 · 2 条不可修空签发", RUST2),
         ("继承清洗 · my-research-7", "%s 命题 · %s 实验\n仅 %d 个 Lean · %d 个任务 · 0 会话\n0 failed · 0 documents\n继承基线锚点落库" % (
             FACTS.get("n_statements", 402), FACTS.get("n_experiments", 120), len(FACTS.get("lean_files", [])), 0), "9FE0CE"),
-        ("修复后的系统重跑", "%s 任务 · %s done · 0 failed\n%s 墙钟 · $%.2f\nH %s 轮：主定理降为猜想\n论文 accepted · 收工门 %s（%s/8）\n唯一 blocker：签而无行\n审稿 成立" % (
+        ("修复后的系统重跑", "%s 任务 · %s done · 0 failed\n%s 墙钟 · $%.2f\nH %s 轮：主定理先降为猜想\n论文 accepted · 收工门 %s（%s/8）\n改述版 000402 入账（V 3/3 签）\n审稿 成立" % (
             FACTS.get("n_tasks", 0), FACTS.get("task_status", {}).get("done", 0),
             wall_text(FACTS.get("wall_min", 0)), float(FACTS.get("usd", 0)),
             FACTS.get("doc", {}).get("review_rounds", "?"),

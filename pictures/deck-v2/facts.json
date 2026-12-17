@@ -1,15 +1,15 @@
 {
- "n_statements": 402,
+ "n_statements": 403,
  "stmt_kinds": {
   "concept": 376,
-  "theorem": 17,
+  "theorem": 18,
   "corollary": 1,
   "lemma": 7,
   "example": 1
  },
  "stmt_grades": {
   "not_applicable": 376,
-  "pre_theorem": 24,
+  "pre_theorem": 25,
   "theorem": 2
  },
  "n_experiments": 120,
@@ -20,53 +20,54 @@
  },
  "n_literature": 21,
  "n_relations": 378,
- "n_dependencies": 89,
+ "n_dependencies": 94,
  "n_documents": 1,
  "task_status": {
-  "done": 110,
-  "pending": 185
+  "done": 112,
+  "pending": 194
  },
  "task_outcome": {
-  "no_result": 12,
+  "cancelled": 2,
   "voided": 53,
-  "ok": 45,
-  "None": 185
+  "ok": 46,
+  "None": 194,
+  "no_result": 11
  },
- "n_tasks": 295,
+ "n_tasks": 306,
  "finding_status": {
   "fixed": 20,
   "wontfix": 4,
   "superseded": 2
  },
  "n_findings": 26,
- "n_usage": 1886,
- "usd": 5.9631,
- "tokens_in": 226603175,
- "tokens_out": 6699520,
- "cache_hit": 219398784,
- "cache_miss": 7204391,
- "cache_hit_rate": 0.9682,
+ "n_usage": 1942,
+ "usd": 6.3181,
+ "tokens_in": 231448666,
+ "tokens_out": 6918058,
+ "cache_hit": 224027520,
+ "cache_miss": 7421146,
+ "cache_hit_rate": 0.9679,
  "budget": 20.0,
- "n_events": 13184,
+ "n_events": 13546,
  "event_ops": {
-  "upsert": 8955,
-  "commit": 4223,
+  "upsert": 9183,
+  "commit": 4357,
   "info": 5,
   "inherit_baseline": 1
  },
- "n_artifacts": 132,
- "n_vsigns": 54,
- "n_verif_files": 22,
- "n_manuscript_files": 258,
- "n_out_files": 492,
- "session_mb": 42.68,
- "n_runs": 61,
+ "n_artifacts": 138,
+ "n_vsigns": 55,
+ "n_verif_files": 23,
+ "n_manuscript_files": 259,
+ "n_out_files": 504,
+ "session_mb": 45.91,
+ "n_runs": 65,
  "lean_files": [
   "formal-000002.lean"
  ],
  "first_ts": "2026-12-17T00:01:52+08:00",
- "last_ts": "2026-12-17T09:25:23+08:00",
- "wall_min": 563,
+ "last_ts": "2026-12-17T10:33:30+08:00",
+ "wall_min": 631,
  "doc": {
   "doc_id": "000000",
   "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
@@ -641,10 +642,9 @@
    "fail": 0,
    "unknown": 0
   },
-  "verdict": "fail",
-  "exit": 1,
-  "blocker": "v_sign_obligations",
-  "note": "H 第 26 轮 accepted；八格 7 pass / 1 na / 0 fail / 0 unknown；唯一 blocker v_sign_obligations（f-proof-000018 有 V 成立签但无 statements 行能收）；M 已交 final，run-agent exit 5。"
+  "verdict": "pass",
+  "exit": 0,
+  "note": "H 第 26 轮对降级版 8 页论文判 accepted、documents accepted；收口补登改述版正确主定理 stmt:000402（pre_theorem，proof_sha da9f…，V 3/3 成立签，manuscripts['1']=manuscripts/F/f-proof-000018.md）后，v_sign_obligations「签而无行」清零；八格 7 pass + 1 na（literature_pending）、0 fail / 0 unknown，can_close=True，收工结论 pass（exit 0）。"
  },
- "status_report": "STATUS-20261217-0925.md"
+ "status_report": "STATUS-20261217-1033.md"
 }

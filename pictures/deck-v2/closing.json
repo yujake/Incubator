@@ -55,8 +55,7 @@
   "fail": 0,
   "unknown": 0
  },
- "verdict": "fail",
- "exit": 1,
- "blocker": "v_sign_obligations",
- "note": "H 第 26 轮 accepted；八格 7 pass / 1 na / 0 fail / 0 unknown；唯一 blocker v_sign_obligations（f-proof-000018 有 V 成立签但无 statements 行能收）；M 已交 final，run-agent exit 5。"
+ "verdict": "pass",
+ "exit": 0,
+ "note": "H 第 26 轮对降级版 8 页论文判 accepted、documents accepted；收口补登改述版正确主定理 stmt:000402（pre_theorem，proof_sha da9f…，V 3/3 成立签，manuscripts['1']=manuscripts/F/f-proof-000018.md）后，v_sign_obligations「签而无行」清零；八格 7 pass + 1 na（literature_pending）、0 fail / 0 unknown，can_close=True，收工结论 pass（exit 0）。"
 }

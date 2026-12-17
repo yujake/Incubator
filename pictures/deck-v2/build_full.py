@@ -553,7 +553,7 @@ def s08(prs):
         ("%s" % fnum(FACTS.get("n_artifacts", 0)), "份产物登记", "ARTIFACTS.jsonl 对账"),
         ("%s" % fnum(FACTS.get("n_vsigns", 0)), "个 V 签信封", "out/vsigns/*.json"),
         ("%s" % fnum(FACTS.get("n_usage", 0)), "次模型调用", "缓存命中 %.0f%%" % (100 * float(FACTS.get("cache_hit_rate", 0)))),
-        ("$%.2f" % float(FACTS.get("usd", 0)), "/ $%.0f 预算" % float(FACTS.get("budget", 20)), "%s 墙钟 · p391" % wall_text(FACTS.get("wall_min", 0))),
+        ("$%.2f" % float(FACTS.get("usd", 0)), "/ $%.0f 预算" % float(FACTS.get("budget", 20)), "%s 墙钟 · p392" % wall_text(FACTS.get("wall_min", 0))),
     ]
     for i, (big, lab, sub) in enumerate(tiles):
         cx = gx + (i % 2) * (gw + gg)
@@ -628,7 +628,7 @@ def s09(prs):
         ("旧工作区 · 病态", "6 条 process_gone 失败（含 G / H）\nM 最后 final_refused\n同一引理 3 个 Lean 文件\n7 个无主稿 · 2 条不可修空签发", RUST2),
         ("继承清洗 · my-research-7", "%s 命题 · %s 实验\n仅 %d 个 Lean · %d 个任务 · 0 会话\n0 failed · 0 documents\n继承基线锚点落库" % (
             FACTS.get("n_statements", 402), FACTS.get("n_experiments", 120), len(FACTS.get("lean_files", [])), 0), "9FE0CE"),
-        ("修复后的系统重跑", "%s 任务 · %s done · 0 failed\n%s 墙钟 · $%.2f\nH %s 轮：主定理降为猜想\n论文 accepted · 收工门 %s（%s/8）\n唯一 blocker：签而无行\n审稿 成立" % (
+        ("修复后的系统重跑", "%s 任务 · %s done · 0 failed\n%s 墙钟 · $%.2f\nH %s 轮：主定理先降为猜想\n论文 accepted · 收工门 %s（%s/8）\n改述版 000402 入账（V 3/3 签）\n审稿 成立" % (
             FACTS.get("n_tasks", 0), FACTS.get("task_status", {}).get("done", 0),
             wall_text(FACTS.get("wall_min", 0)), float(FACTS.get("usd", 0)),
             FACTS.get("doc", {}).get("review_rounds", "?"),
@@ -694,7 +694,10 @@ def s10(prs):
               "size": 8.8, "color": INK2, "line": 1.32, "after": 2},
              {"runs": [("—  ", {"color": EMERALD, "bold": True}),
                        ("只保留 Theorem 3.4 与 Proposition 3.1 两条有签结论。", {})],
-              "size": 8.8, "color": INK2, "line": 1.32}])
+              "size": 8.8, "color": INK2, "line": 1.32, "after": 2},
+             {"runs": [("—  ", {"color": EMERALD, "bold": True}),
+                       ("收口时改述版正确主定理已入账：stmt:000402（pre_theorem，V 3/3 签）。", {})],
+               "size": 8.8, "color": INK2, "line": 1.32}])
     rx = 7.46
     textbox(s, rx, 1.96, 5.15, 0.28,
             [{"text": "问题", "size": 9.4, "bold": True, "color": EMERALD, "spc": 0.5}])
@@ -735,7 +738,7 @@ def s10(prs):
                 [{"text": sub, "size": 8.1, "color": MUTED, "line": 1.25}])
         yy += 0.62
     textbox(s, rx, 6.42, 5.15, 0.28,
-            [{"text": "%d 页论文 · %d 条 mapping · Lemma 3.2 Lean 机核 · thm:2kgtn 由 V 签" % (
+            [{"text": "%d 页论文 · %d 条 mapping · Lemma 3.2 Lean 机核 · 改述版 000402 已入账（V 3/3 签）" % (
                 FACTS.get("pdf_pages", 8), FACTS.get("n_mapping", 10)),
               "size": 8.0, "color": MUTED2}])
     notes(s, """这一页是整份演示文稿最重要的“实证”，也是本次真实运行最有价值的发现。
@@ -813,8 +816,8 @@ def s11(prs):
                        ("旧流程把有缺口的论证写成「完全理论证明」；agentflow 在 %s 轮审校后把自己的主定理降成猜想" % doc.get("review_rounds", "?") + " —— 宁可少证，不把未证的说成已证。", {"color": MUTED})],
               "size": 8.6}])
     notes(s, """左列证据来自旧工作区 S13_extraction_20260729（同题历史论文与 review/unified_review.md）：标题称“完全理论证明”，摘要却承认唯一剩余配置未消除；审稿清单 F2/F3/F5 仍是待办。这是“文字自洽”的工作方式：读者无法知道哪一版被谁审过。
-右列是本次 my-research-7 的真实结局：V 在 thm:main 的修订证明中发现缺陷（v-000011）；H 连续 26 轮审校，拒绝放行，并揭出签/稿/正文 sha 的旧账不一致；最终论文把 thm:main/even/odd 撤为 Conjectures，只保留 Theorem 3.4 与 Proposition 3.1 两条有签结论；H 终判成立，documents.status=accepted，reviewed sha 与 main.tex 一致。
-这张对照里 agentflow 的优势不是“证明了更多”，而是“没有把未证的说成已证”。数值以收工后 facts.json 为准。""")
+右列是本次 my-research-7 的真实结局：V 在 thm:main 的修订证明中发现缺陷（v-000011）；H 连续 26 轮审校，拒绝放行，并揭出签/稿/正文 sha 的旧账不一致；最终论文把 thm:main/even/odd 撤为 Conjectures，只保留 Theorem 3.4 与 Proposition 3.1 两条有签结论；H 终判成立，documents.status=accepted，reviewed sha 与 main.tex 一致。收口阶段：F 的改述版正确稿（(ii) 补 𝒢(n,k)≠∅ 前提）获 V 3/3 成立签，登记为 stmt:000402（pre_theorem）；旧 v_sign「签而无行」清零，重读收工门 7 pass + 1 na（literature_pending）→ pass（exit 0）；论文仍为 H 已接受的保守降级版，demo 待 G 依据 000402 恢复定理后再替换。
+这张对照里 agentflow 的优势不是“证明了更多”，而是“没有把未证的说成已证”，并且收口后把正确的改述版也收进了台账。数值以收口后 facts.json 为准。""")
     return s
 
 
@@ -1089,8 +1092,8 @@ def s15(prs):
            "一个会自我审计、可回归、版本可冻结的系统，才配管别人的证明。",
            page=15)
     tiles = [
-        ("16,381", "条自动判据", "全量并行收口（8 路分片）；修复逐条带「正控 + 反真空」回归判据。"),
-        ("p391", "提示词版本", "11 角色摘要与 golden 快照冻结；改一个字 → 抬版本 / 重冻 / 暖场，漂移当场红。"),
+        ("16,390", "条自动判据", "全量并行收口（8 路分片）；修复逐条带「正控 + 反真空」回归判据。"),
+        ("p392", "提示词版本", "11 角色摘要与 golden 快照冻结；改一个字 → 抬版本 / 重冻 / 暖场，漂移当场红。"),
         ("7 类", "FC-27 禁改区", "认证、授权、迁移、CI、发布等人类专属区：机器清单 + 人工逐行审 + 双重批准。"),
         ("8 路", "只读审计 → 修复闭环", "逐条取证 → 根因可复算 → 修法可指针到根因 → 新判据 → 门 → 全量。"),
     ]
@@ -1128,8 +1131,8 @@ def s15(prs):
             [{"text": "为什么对用户重要：研究系统最怕“悄悄坏掉”。这些判据让系统的坏在提交前暴露，而不是在论文里暴露。",
               "size": 9.2, "color": INK2}])
     notes(s, """这一页讲工程底座，面向“为什么可以信这个系统会持续可靠”：
-- 16,381 条自动判据（full suite collect 数；8 路分片并行跑；本轮 b2 全量收口），每条修复配正控 + 反真空。
-- 提示词版本 p391：每个角色渲染摘要、golden snapshot、frozen literals、warm cache 两档都钉住；改文本必须抬版本 + 重冻，否则漂移门红。
+- 16,390 条自动判据（full suite collect 数；8 路分片并行跑；本轮 b2 全量收口），每条修复配正控 + 反真空。
+- 提示词版本 p392：每个角色渲染摘要、golden snapshot、frozen literals、warm cache 两档都钉住；改文本必须抬版本 + 重冻，否则漂移门红。
 - FC-27：7 类人类专属禁改区（认证/授权/迁移/CI 配置/发布/对外 API/数据破坏性操作等平移），`.noai-paths` 机器清单 + 人工逐行审 + noai_gate 双重批准（required_approvals=2）。
 - 8 路只读审计：本轮覆盖角色实现/提示词交叉对齐、编排、核心设施、工具/Web/文档等；每条都按 R1 先取证再修，修法指针到根因，补回归判据，过门再全量。
 底部标签是本轮修过的真实类型（并发写盘、孤儿任务回收、pending 认签、事件重建锚点、继承事务、提示词漂移、Web 超时、死名清理、退出码、夹具反真空）。""")

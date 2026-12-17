@@ -26,6 +26,7 @@ python temp/pptrework/build_full.py --final
 
 - 论文：H 第 26 轮终审「成立」；documents.status=accepted；reviewed sha `2fcdc7d7…`；8 页。
 - 论文结论：Theorem 3.4（stmt:000204）与 Proposition 3.1（stmt:000064）为已证（V 签）；原 thm:main / even / odd 撤为 Conjectures；3 个猜想在论文中明示未证。
-- 收工门：7 pass（contradictions / load_bearing / delivery / user_pending / substance / acceptance / artifact_ledger）+ 1 na（literature_pending）；`can_close=false`，唯一 blocker `v_sign_obligations`（f-proof-000018 有 V 成立签但无 statements 行能收）；M 已交 final，`run-agent` exit 5。
-- 因此 **未替换 demo/my-research-6**：重跑没有达到「正常收工」，按业主口径不强行替换；成品 deck 与 demo 仍分开。`projects/my-research-7` 作为本次实证原盘保留。
-- 收口期间另发现并修复 1 条产品缺陷：`obligations.resubmit_cleared` 不认「已明确放弃的命题」，导致弃题后 fix 义务永久 `blocked_pending_fix`；见提交「待修义务：已明确放弃的命题…」。
+- 收工门（收口前）：7 pass + 1 na，唯一 blocker `v_sign_obligations`（f-proof-000018 有 V 成立签但无 statements 行能收）；`run-agent` exit 5。
+- 收口修复后（最终读数）：① `obligations.resubmit_cleared` 认 abandoned（验收 6/8→7/8）；② B 落稿换载体校验 proof_sha（不再把 V 签对错）；③ 秘书「改述版碰上 abandoned 旧行另立一行」+ register 不再把 abandoned 当 redelivery；M 派 B 子代理把 F 的改述版正确稿登记为 **`stmt:000402`**（theorem/active，proof_sha `da9f…`，grade `pre_theorem`，reviewed 真，V 3/3 成立签）；重跑 closing：八格 **7 pass + 1 na（literature_pending）· 0 fail · 0 unknown → pass（exit 0）**，`can_close=True`、retire 干净；M 在收口趟被优雅叫停（`exit 4`）。
+- 论文仍为 H 已接受的保守降级版（8 页；thm:main/even/odd 为 Conjectures）；`stmt:000402` 已入台账但未写回论文/MAPPING，**demo 暂未替换**（待 G 依 000402 恢复定理）；demo 旧 my-research-6 论文（accepted 10 轮）经复核漏审了同一处定义缺口（f 在 𝒢=∅ 时未定义），不是实质数学错误。
+- 收口期间产品修复：提交 `e5669c85`（弃题清修复义务）、`1c6b18f4`（换载体 sha 守卫 + 改述版另立新行，含 6 条新判据）、`b12fbc01`（p392：G→D 数学归口、D 手册 B 证伪通道、M 三条处置路）；原盘 `projects/my-research-7` 保留。
