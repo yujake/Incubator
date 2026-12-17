@@ -385,7 +385,7 @@ def p01(prs):
     T(s, 0.84, 1.52, 11.9, 0.86, [P("把 Vibe Mathing", size=44, color=NAVY, bold=True, line=1.08)])
     T(s, 0.84, 2.36, 11.9, 0.86, [P("做成可审计的科研流程", size=44, color=NAVY, bold=True, line=1.08)])
     rect(s, 0.88, 3.55, 2.8, 0.045, fill=BLUE)
-    T(s, 0.86, 3.76, 11.9, 0.46, [P("四个核心优势  ·  真实数学产出与工作区证据", size=24, color=BLUE, bold=True)])
+    T(s, 0.86, 3.76, 11.9, 0.46, [P("从工作区、证据链，到一篇可回查的数学论文", size=24, color=BLUE, bold=True)])
     T(s, 0.86, 4.42, 11.8, 0.4, [P("从问题诊断、系统机制，到主定理的 15 步证明与回查链；古法对照见附录 A1–A7。", size=18, color=TEXT)])
     T(s, 0.86, 5.62, 7.6, 0.4, [P("汇报人：于家祺", size=20, color=NAVY, bold=True)])
     T(s, 0.86, 6.12, 9.6, 0.36, [P("项目仓库：https://github.com/yujake/Incubator", size=17, color=BLUE)])
