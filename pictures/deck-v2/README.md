@@ -1,3 +1,12 @@
+# v11 论述 + 数学 + 角色产出型 31 页（2026-12-17 最终交付）
+
+> 本文件以 v11 为准；v10 与更早版本保留在 git 历史（v10 的资产目录已从 HEAD 移除，避免重复占空间）。
+
+- **按业主第二轮意见的改动**：① 正文以完整论述为主：P02 一页看懂（四核心改进完整句）→ P03 问题诊断（纯文字）→ P04–P05 系统机制 → **P06–P08 特点一（结论页为完整段落 + 根目录/library/、manuscripts/F/ 与 code/exp/ 的可读截图）** → **P09–P11 特点二（完整论证 + F/B 证明稿 V 签截图 + 被拦到放行的 documents accepted 时间线）** → **P12–P14 特点三（完整论证 + main.pdf p.6 的 Theorem 3.5 与 15 步证明节选 + F 证明第 1 步 + MAPPING.json 回查）** → **P15–P17 特点四（完整论证 + sessions/out/report 截图 + 边界）** → P18 四个优势如何合成闭环 → P19 诚实边界 → P20 Thank you。② 古法 AI4Math 截图全部移到附录：P21–P24 A1 S14 analysis/paper、A2 final_recheck（3 致命/5 严重…引入 3 新致命）、A3 投影度量论 pre.tex 假 rank + REVIEW “Yes, 2 on both sides”、A4 旧法方法指引“直到用户明确指出才全文替换”。③ **P25–P31 附录 B1–B7 逐角色产出**：A 文献（library/000000 内 PDF+TXT、TXT 标题/作者/摘要、literature.json 000000 记录）、E 实验（exp-000002.py 检查 C1–C5 程序 + e-num-000002.md supports 报告）、C/D（c-analysis-000000 proof_chain + RESEARCH.md）、F/B（f-proof-000018 第 14–15 步与依赖表 + b-proof-000109 V 签稿）、G/H（manuscripts/G/000000.md + h-review-ledger round 27–28）、V/L（vsign a7bddb8f… verdict/streak + formal-000002.lean Lemma 3.2）、M（out/roster/t-000001-index.jsonl 派活 + 收口读数）。
+- **截图可读性**：所有截图均裁剪到关键内容（路径栏 + 关键文件行/正文行/搜索高亮/选中行），如 S14 analysis 仅取前 15 行、library 仅取前 10 个编号、F 手稿取 f-proof-000008–000018、package 取 main.*/MAPPING 选中处、投影旧稿取 428–441 行、MAPPING 取 198–217 行、documents 取 121–127 行、V 签取 verdict 块；并在 1600×900 WPS 渲染下逐页审察。
+- **格式**：白底、细线、少色，不用卡片/图表；正文 16–19pt、标题 25–30pt、截图说明 14pt；全稿 380 个 text run，最小 14.0pt，0 个 <14pt、0 出界（`v11/audit_v11.py`）。WPS 打开最终 PPTX，通过 `KWPP.Application` 导出 PDF（2.85MB / 31 页）与 31 张 PNG；总览审察图在 `v11/review/all_pages_1..4.png`。
+- **事实口径**：主定理 Theorem 3.5（thm:main ← stmt:000402，pre_theorem）15 步证明；F/f-proof-000018（V 3/3 da9f…）与 B/b-proof-000109（V 3/3 a7bddb8f…，MAPPING 指 #p2）；H 28 轮 accepted、documents accepted/28/reviewed sha f24375cc…；closing 7 pass+1na exit0；局限（7 pass+1na 非 8/8、pre_theorem 非 Lean、G10 round29 rejected、thm:2kgtn mapping 残留、非全自动收官等）见 P19；旧法截图均标出处，旧法用户纠正属文档自述。
+
 # v10 截图型 21 页（2026-12-17 最终交付，按业主格式意见重做）
 
 > 最终交付以 v10 为准；v9 及更早记录保留为历史。
