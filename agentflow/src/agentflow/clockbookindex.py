@@ -49,6 +49,7 @@ from .clockbase import (  # noqa: F401 — 这些名字由 clockbase 定义
     PERIODIC_STATES,
     TARGET_STATES,
     ClockError,
+    ClockStateError,
     Reading,
     _parse_iso,
 )
