@@ -407,3 +407,8 @@ g336/
 #     不忽略的后果：`tests/test_clean_invariant.py::test_the_repo_root_has_no_untracked_directory`
 #     会把仓根的 `tasks/` 判成"散在仓根的临时目录"（实测 2026-12-03 变红）。
 /tasks/
+
+# 11. 演示文稿的截图/构建资产 pictures/（业主 2026-12-17 裁定：pictures 不提交）
+#     根目录的最终 PPT/PDF 仍在版本库；pictures/ 的构建脚本、截图、审察图只留本地。
+#     移出索引后 test_settings 的残渣登记按 git ls-files 自动减掉其中 2 条（见 tests/test_settings.py）。
+/pictures/

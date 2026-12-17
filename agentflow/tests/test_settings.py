@@ -119,10 +119,8 @@ _RESIDUE_REGISTER: dict[str, int] = {
     "demo/my-research-6/sessions/2026-12-17-perfect.jsonl": 1,
     "demo/my-research-6/sessions/2026-12-17-perfect2.jsonl": 1,
     "demo/my-research-6/sessions/2026-12-17-perfect3.jsonl": 1,
-    # 2026-12-17：v8 deck 的 CLI 证据原样日志（pictures/cli_logs/ 为本次真机读数，
-    # 逐字包含当时打印的本机 settings 路径；属历史证据，改写即伪造读数）⇒ 两条钉上。
-    "pictures/cli_logs/03_project_run.txt": 1,
-    "pictures/cli_logs/08_doctor.txt": 1,
+    # 2026-12-17：业主裁定 pictures/ 不提交（根目录最终 PPT/PDF 仍在版本库）；pictures 移出索引后
+    # 这一面按 `git ls-files` 取不到它，原先钉着的 pictures/cli_logs/ 两条登记随之减掉（同上 temp/、tests/ 之例）。
 }
 
 
