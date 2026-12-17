@@ -1,3 +1,26 @@
+# v13 第二轮批阅重做版 33 页（2026-12-17，最新交付）
+
+> 本文件以 v13 为准；v10–v12 保留在 git 历史（旧资产目录已从 HEAD 移除）。v13 资产在 `v13/`。
+
+- **批注来源**：`C:\Users\ysc20\Desktop\agentflow_系统功能与核心优势_对比实证_加水印.pdf`（第二轮，33 页上的 FreeText）。逐条落实：
+- **删页（按批注“本页删/重复”）**：原 P11 独立审稿结论（与 P5 重复）、原 P13 从被拦到放行、原 P16 五步回查、原 P17 全流程自动、原 P18 sessions/out report、原 P19 边界、原 P21 诚实边界、原 P30 B4 F/B（与正文重复，B 稿截图不完全）、原 P33 B7 M（M 无需展示落点）。
+- **P03**：02 行补成 3 行（“审稿意见与正文也对不上号”），消除“这里空行不好看”。
+- **P04**：上半完全重写为简单树（业主给的树）：M → A / D / G；D → B / E / F；F → V；G → H；下半“各类文件的固定落点”表保留（落点/谁写/放什么）。
+- **P05**：证据等级按最弱→最强排序：not_applicable → heuristic → cross_check → pre_theorem → theorem；其余 V/H 职责不变。
+- **P07**：不再放 F 截图/蓝选；只讲各角色手稿分文件夹 + 稿号制度（角色前缀-稿类-6 位序号；系统发号跨角色不重号；例 f-proof-000018 / b-proof-000109 / c-analysis-000000 / e-num-000002）。
+- **P08**：Lean 截图裁掉右侧 30% 空白、放大 1.5 倍（1050×480 → 7.65in 宽）。
+- **P09**：文件资源管理器视图含 main.pdf、main.tex、MAPPING.json（内容区，无 chrome，蓝底已去）；下面放产出论文 main.pdf 首页上半（标题/作者/摘要）。
+- **P10 继承页重写**：继承什么 = 台账引用闭包（statements/literature/relations/experiments/dependencies 5 张表里被引用的行 + 指向的文献/手稿/程序/实验日志；未引稿与其他文件不继承）；只继承好的 = statements 只继承有真 V 签的（refuted/猜想/假签占位不继承），V 签正文保持原字节；怎么落 = 手稿按族重领号、台账同步、源缺表缺文件逐条点名；指令 `agentflow init 新工作区 --inherit-from 源工作区`（`--dry-run` 只算闭包不写盘）；图 = 源 my-research-6 与 新 my-research-7（继承后）两个文件资源管理器视图并排。读数为 402 statements、21 literature、378 relations、120 experiments、87 dependencies；旧 tasks/documents/审稿/时钟从零。
+- **P11 F 稿**：左 manuscripts/F/ 列表（19 份，无蓝色选中）；右一张浅色 VS Code 图 = 完整“命题”+“证明”开头（crop_light_F_combo），删掉右侧数据文字。
+- **P12 研究问题（新增）**：7 顶点 4-正则图（14 边）三角定向示意图（graph_7v4reg.png，蓝色 0→2→4→0）；定义 p(G)、p(G)=3 的含义、主问题与为何从小 m 开始。
+- **P13 论文数学**：main.pdf p.6 的 Theorem 3.5 + 15 步证明节选；删掉“论文附录 B（p.9）自动生成…”一句。
+- **P14–P15 回查截图链（新增两页）**：P14 = main.pdf p.6 定理末尾 (stmt:000402) + p.9 文末对照表（Theorem 3.5 → stmt:000402#p2 → manuscripts/B/b-proof-000109.md），不用文字描述；P15 = 打开 B 稿看命题+证明（一张图，浅色 VS Code）。
+- **P16–P19 系统产出论文 4 页（新增）**：P16 摘要/首页（main.pdf p.1）；P17 正文页 Definitions 2.1–2.4（p.2）；P18 几处证明（p.6 Theorem 3.5 证明节选 + p.4 Lemma 3.2 证明）；P19 附录页（p.9 Proof manuscripts/Output Mapping 说明 + p.10 Output Mapping 表）。
+- **P20 四优势闭环**（原 P20，重排为 20）；**P21 Thank you**（21/33）。
+- **古法页改名/改内容**：A1 = 古法工作区 1（S14 analysis/paper 文件现场）；A2 = 古法工作区 1（续）：审稿后又引入 3 个新致命问题（“废话”句改成事故说明）；A3 = 古法工作区 2：《投影度量论》的假 rank 与自审背书；A4 = 记录的事故现场（浅色宽截图 12.3–12.5，多截 3 倍）；A5–A7 = 古法工作区 3/4/5：S14 论文——摘要页与正文页 / 几处证明 / 附录页（p.1+p.2；p.4+p.5；p.33+p.44，S14 refactored 45 页）。
+- **角色附录（剩余）**：B1 A 文献（29）、B2 E 实验（30）、B3 C/D（31）、B4 G/H（32）、B5 V/L（33）。
+- **格式审计**：33 页、399 text run、min 14.0pt、0 <14pt、0 出界、45 图；WPS 打开最终 PPTX 导出 PDF 4.53MB/33 页与 33 张 1600×900 PNG；总览 `v13/review/all_pages_1..5`，修订页复核 `v13b_a..c` 等。构建 `v13/build_v13.py`，审计 `v13/audit_v13.py`，43 张源截图在 `v13/screens/`。
+
 # v12 按批阅意见重做的 33 页（2026-12-17，最新交付）
 
 > 本文件以 v12 为准；v10/v11 保留在 git 历史（旧资产目录已从 HEAD 移除）。
