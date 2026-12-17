@@ -23,62 +23,63 @@
  "n_dependencies": 94,
  "n_documents": 1,
  "task_status": {
-  "done": 112,
-  "pending": 194
+  "done": 120,
+  "pending": 219
  },
  "task_outcome": {
-  "cancelled": 2,
+  "cancelled": 6,
   "voided": 53,
-  "ok": 46,
-  "None": 194,
-  "no_result": 11
+  "ok": 49,
+  "None": 219,
+  "no_result": 11,
+  "cut_off_by_parent": 1
  },
- "n_tasks": 306,
+ "n_tasks": 339,
  "finding_status": {
-  "fixed": 20,
-  "wontfix": 4,
+  "fixed": 21,
+  "wontfix": 5,
   "superseded": 2
  },
- "n_findings": 26,
- "n_usage": 1942,
- "usd": 6.3181,
- "tokens_in": 231448666,
- "tokens_out": 6918058,
- "cache_hit": 224027520,
- "cache_miss": 7421146,
- "cache_hit_rate": 0.9679,
+ "n_findings": 28,
+ "n_usage": 2275,
+ "usd": 7.6156,
+ "tokens_in": 264946631,
+ "tokens_out": 7606938,
+ "cache_hit": 256259968,
+ "cache_miss": 8686663,
+ "cache_hit_rate": 0.9672,
  "budget": 20.0,
- "n_events": 13546,
+ "n_events": 15384,
  "event_ops": {
-  "upsert": 9183,
-  "commit": 4357,
-  "info": 5,
+  "upsert": 10319,
+  "commit": 5057,
+  "info": 7,
   "inherit_baseline": 1
  },
- "n_artifacts": 138,
+ "n_artifacts": 168,
  "n_vsigns": 55,
  "n_verif_files": 23,
  "n_manuscript_files": 259,
- "n_out_files": 504,
- "session_mb": 45.91,
- "n_runs": 65,
+ "n_out_files": 545,
+ "session_mb": 52.01,
+ "n_runs": 81,
  "lean_files": [
   "formal-000002.lean"
  ],
  "first_ts": "2026-12-17T00:01:52+08:00",
- "last_ts": "2026-12-17T10:33:30+08:00",
- "wall_min": 631,
+ "last_ts": "2026-12-17T15:40:56+08:00",
+ "wall_min": 939,
  "doc": {
   "doc_id": "000000",
   "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
   "status": "accepted",
-  "review_rounds": "26",
+  "review_rounds": "28",
   "review_verdict": "成立",
-  "reviewed_paper_sha256": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
+  "reviewed_paper_sha256": "f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e",
   "paper_path": "",
   "tex_path": ""
  },
- "h_rows": 39,
+ "h_rows": 43,
  "h_verdicts": [
   "",
   "有毛病",
@@ -118,6 +119,10 @@
   "有毛病",
   "有毛病",
   "成立",
+  "成立",
+  "",
+  "有毛病",
+  "有毛病",
   "成立"
  ],
  "h_rounds": [
@@ -159,16 +164,20 @@
   "23",
   "24",
   "25",
-  "26"
+  "26",
+  "27",
+  "27",
+  "28",
+  "28"
  ],
  "h_last": {
-  "round": "26",
+  "round": "28",
   "verdict": "成立",
-  "paper_sha256": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
-  "at": "2026-12-17T08:50:45+0800"
+  "paper_sha256": "f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e",
+  "at": "2026-12-17T15:32:41+0800"
  },
- "n_mapping": 9,
- "mapping_theorems": 4,
+ "n_mapping": 10,
+ "mapping_theorems": 5,
  "mapping_rows": [
   {
    "kind": "definition",
@@ -184,8 +193,8 @@
    "citation_loc": {
     "file": "main.tex",
     "line_range": [
-     100,
-     105
+     92,
+     97
     ]
    },
    "stmt_id": "000002"
@@ -204,8 +213,8 @@
    "citation_loc": {
     "file": "main.tex",
     "line_range": [
-     107,
-     112
+     99,
+     105
     ]
    },
    "stmt_id": "000006"
@@ -224,8 +233,8 @@
    "citation_loc": {
     "file": "main.tex",
     "line_range": [
-     115,
-     119
+     107,
+     111
     ]
    },
    "stmt_id": "000059"
@@ -241,7 +250,13 @@
    "reviewed": "未审",
    "optimized": "未记录",
    "proof_source": "",
-   "citation_loc_reason": "self-derived definition of this paper; printed in out/package/main.tex Section 2 (definition environment def:params) from ledger row stmt:000401",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     113,
+     127
+    ]
+   },
    "stmt_id": "000401"
   },
   {
@@ -255,7 +270,13 @@
    "reviewed": "已签（判决：成立）",
    "optimized": "未优化",
    "proof_source": "own",
-   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000064, current proof 3 (manuscripts/B/b-proof-000086.md) carrying the V signature",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     158,
+     165
+    ]
+   },
    "evidence_kind": "proof",
    "evidence_path": "manuscripts/B/b-proof-000086.md",
    "evidence_sha256": "3ab908d75f1db303a9a1aded2256a6672e87daa55d8099862211272e53b6e0a9",
@@ -279,7 +300,13 @@
    "proof_source": "own",
    "lean_file": "code/formal/formal-000002.lean",
    "lean_target": "lemma_3_2",
-   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000165 (formal channel: code/formal/formal-000002.lean, declaration lemma_3_2)",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     213,
+     222
+    ]
+   },
    "evidence_kind": "proof",
    "evidence_path": "manuscripts/F/f-proof-000008.md",
    "evidence_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
@@ -301,7 +328,13 @@
    "reviewed": "已签（判决：成立）",
    "optimized": "已优化",
    "proof_source": "own",
-   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000171 (manuscripts/B/b-proof-000033.md, V signature holds)",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     245,
+     255
+    ]
+   },
    "evidence_kind": "proof",
    "evidence_path": "manuscripts/B/b-proof-000033.md",
    "evidence_sha256": "25efa8069d05a931e6b3906089154d548baebfd5434ea03652b167060309e80a",
@@ -323,7 +356,13 @@
    "reviewed": "已签（判决：成立）",
    "optimized": "已优化",
    "proof_source": "own",
-   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000204 (manuscripts/B/b-proof-000039.md, V signature holds)",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     294,
+     298
+    ]
+   },
    "evidence_kind": "proof",
    "evidence_path": "manuscripts/B/b-proof-000039.md",
    "evidence_sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c",
@@ -333,6 +372,34 @@
     "sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c"
    },
    "stmt_id": "000204"
+  },
+  {
+   "kind": "theorem",
+   "label": "thm:main",
+   "env_no": 2,
+   "ledger_id": "stmt:000402#p2",
+   "proof_no": 2,
+   "file": "main.tex",
+   "ledger_kind": "theorem",
+   "reviewed": "已签（判决：成立）",
+   "optimized": "未优化",
+   "proof_source": "own",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     329,
+     344
+    ]
+   },
+   "evidence_kind": "proof",
+   "evidence_path": "manuscripts/B/b-proof-000109.md",
+   "evidence_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+   "evidence_file_sha256": "54067739e6101e49977d99ca1e259052300d148fa4521c8f934a0ceb98cbe696",
+   "v_signature": {
+    "verdict": "成立",
+    "sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132"
+   },
+   "stmt_id": "000402"
   },
   {
    "kind": "experiment",
@@ -366,7 +433,13 @@
   "reviewed": "已签（判决：成立）",
   "optimized": "已优化",
   "proof_source": "own",
-  "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000204 (manuscripts/B/b-proof-000039.md, V signature holds)",
+  "citation_loc": {
+   "file": "main.tex",
+   "line_range": [
+    294,
+    298
+   ]
+  },
   "evidence_kind": "proof",
   "evidence_path": "manuscripts/B/b-proof-000039.md",
   "evidence_sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c",
@@ -401,7 +474,13 @@
    "proof_source": "own",
    "lean_file": "code/formal/formal-000002.lean",
    "lean_target": "lemma_3_2",
-   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000165 (formal channel: code/formal/formal-000002.lean, declaration lemma_3_2)",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     213,
+     222
+    ]
+   },
    "evidence_kind": "proof",
    "evidence_path": "manuscripts/F/f-proof-000008.md",
    "evidence_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
@@ -549,7 +628,8 @@
   }
  },
  "paper_title": "Short Directed Cycles in Orientations of Regular Graphs:\\\\ the Threshold for $p(G)=3$",
- "paper_abstract": "For a finite simple graph $G$ let $p(G)$ be the least integer $m\\ge 1$ such that some orientation of $G$ places every vertex on a directed cycle of length at most $m$, and let $p(G)=+\\infty$ when no such orientation exists. We study the class $\\cG(n,k)$ of connected, bridgeless, $k$-regular simple graphs on $n$ vertices, the numbers $f(n,k)=\\max\\{p(G):G\\in\\cG(n,k)\\}$ (with $f(n,k)=0$ when $\\cG(n,k)=\\emptyset$) and $g(n)=\\min\\{k:\\cG(n,k)\\neq\\emptyset,\\ f(n,k)=3\\}$. We prove two partial results. First, every connected $k$-regular simple graph $G$ on $n$ vertices with $2k>n$ satisfies $p(G)=3$; this rests on a neighbourhood-intersection estimate and on a covering lemma for maximal families of pairwise compatible cyclic triangles. Second, if $\\cG(n,k)$ is non-empty and $f(n,k)=3$, then $k>n/2$, and $k$ is even when $n$ is odd; the argument uses explicit circulant graphs containing a vertex whose neighbourhood is independent. The two directions do not by themselves yield the exact values of $g(n)$: the assertions that would combine them, namely that $\\cG(n,k)\\neq\\emptyset$ whenever $2\\le k\\le n-1$ and $nk$ is even, that $f(n,k)=3$ if and only if $k>n/2$ and $\\cG(n,k)\\neq\\emptyset$, and that $g(n)=n/2+1$ for even $n\\ge 4$ and $g(n)=2\\lceil (n+1)/4\\rceil$ for odd $n\\ge 5$ (with $g(3)=2$), are stated here as conjectures and are not proved in this paper. We do not determine $f(n,k)$ for $k\\le n/2$, where our methods only give $p(G)\\ge 4$.",
+ "paper_abstract": "For a finite simple graph $G$ let $p(G)$ be the least integer $m\\ge 1$ such that some orientation of $G$ places every vertex on a directed cycle of length at most $m$, and let $p(G)=+\\infty$ when no such orientation exists. We study the class $\\cG(n,k)$ of connected, bridgeless, $k$-regular simple graphs on $n$ vertices, the numbers $f(n,k)=\\max\\{p(G):G\\in\\cG(n,k)\\}$ (with $f(n,k)=0$ when $\\cG(n,k)=\\emptyset$) and $g(n)=\\min\\{k:\\cG(n,k)\\neq\\emptyset,\\ f(n,k)=3\\}$. We prove that the threshold for $p(G)=3$ is exactly $k>n/2$. For every integer $n\\ge 3$ we show: (i) $\\cG(n,k)\\neq\\emptyset$ whenever $2\\le k\\le n-1$ and $nk$ is even; (ii) if $2\\le k\\le n-1$ and $\\cG(n,k)\\neq\\emptyset$, then $f(n,k)=3$ if and only if $k>n/2$; (iii) $g(n)$ is defined, $g(n)=\\min\\{k>n/2:\\cG(n,k)\\neq\\emptyset\\}$, and $g(n)=n/2+1$ for even $n\\ge 4$, $g(n)=2\\lceil (n+1)/4\\rceil$ for odd $n\\ge 5$, and $g(3)=2$. The proof combines a covering argument for cyclic triangles with an explicit circulant construction. The exact value of $f(n,k)$ for $k\\le n/2$ remains open; there our methods only give $p(G)\\ge 4$.",
+ "paper_open_quote": "ering argument for cyclic triangles with an explicit circulant construction. The exact value of $f(n,k)$ for $k\\le n/2$ remains open; there our methods only give $p(G)\\ge 4$. \\end{abstract} \\section{Introduction} Let $G$ be a finite simple graph. An \\emph{orientation} of $G$ is the directed graph obtained by assigning to every edge of $G$ exactly one of its two possible directions; it has no loops and at most one directed edge between",
  "mapping_excerpt": [
   {
    "kind": "proposition",
@@ -578,13 +658,20 @@
    "ledger_id": "stmt:000204",
    "proof_no": "1",
    "reviewed": "已签（判决：成立）"
+  },
+  {
+   "kind": "theorem",
+   "label": "thm:main",
+   "ledger_id": "stmt:000402#p2",
+   "proof_no": "2",
+   "reviewed": "已签（判决：成立）"
   }
  ],
  "theorem_graded": [
   "000165",
   "000166"
  ],
- "pdf_pages": 8,
+ "pdf_pages": 10,
  "closing": {
   "cells": [
    {
@@ -646,5 +733,5 @@
   "exit": 0,
   "note": "H 第 26 轮对降级版 8 页论文判 accepted、documents accepted；收口补登改述版正确主定理 stmt:000402（pre_theorem，proof_sha da9f…，V 3/3 成立签，manuscripts['1']=manuscripts/F/f-proof-000018.md）后，v_sign_obligations「签而无行」清零；八格 7 pass + 1 na（literature_pending）、0 fail / 0 unknown，can_close=True，收工结论 pass（exit 0）。"
  },
- "status_report": "STATUS-20261217-1033.md"
+ "status_report": "STATUS-20261217-1540.md"
 }

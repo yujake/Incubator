@@ -57,5 +57,5 @@
  },
  "verdict": "pass",
  "exit": 0,
- "note": "H 第 26 轮对降级版 8 页论文判 accepted、documents accepted；收口补登改述版正确主定理 stmt:000402（pre_theorem，proof_sha da9f…，V 3/3 成立签，manuscripts['1']=manuscripts/F/f-proof-000018.md）后，v_sign_obligations「签而无行」清零；八格 7 pass + 1 na（literature_pending）、0 fail / 0 unknown，can_close=True，收工结论 pass（exit 0）。"
+ "note": "H 第 28 轮对恢复主定理的 10 页论文判 accepted（documents accepted，reviewed sha f24375cc…=现行 main.tex）；thm:main ← stmt:000402（pre_theorem，proof sha da9f…，V 3/3 成立签，15 步证明；MAPPING 10 条）；旧 000368 abandoned（math_error，v-000011 定义缺口）。八格 7 pass + 1 na（literature_pending）、0 fail/0 unknown → pass（exit 0）；can_close=True、retire 干净、programs 已停。"
 }

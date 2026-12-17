@@ -11,8 +11,8 @@ def _short_hash(s, n=16):
 # ============================================================ 10 同题案例
 def s10(prs):
     s = blank(prs)
-    chrome(s, "09 · 同题案例", "同一道图论题：把「主定理」降成猜想，只交有签的部分",
-           "这是一道真实研究题。本次重跑里 V 在 thm:main 的修订证明中发现缺陷、H 连续 %s 轮审校不放行；最终论文把它降为猜想，只保留两条有签的结论。" % FACTS.get("doc", {}).get("review_rounds", 26),
+    chrome(s, "09 · 同题案例", "同一道题：先降级、再按 V 签的改述版把主定理证回来",
+           "V 发现 thm:main 定义缺口；H 26 轮只接受降级版；收口登记改述版 stmt:000402 后 G 重写论文，H 第 28 轮 accepted（10 页）。",
            page=10, title_size=23.0)
     picture(s, K4, 0.72, 1.96, w=6.42)
     textbox(s, 0.74, 4.40, 6.4, 0.3,
@@ -20,23 +20,23 @@ def s10(prs):
               "size": 8.6, "color": MUTED}])
     rrect(s, 0.72, 4.84, 6.42, 1.8, fill=MINT, r=0.1)
     textbox(s, 0.96, 4.96, 5.9, 0.28,
-            [{"text": "为什么最后只证了两条", "size": 9.4, "bold": True, "color": EMERALD}])
-    textbox(s, 0.96, 5.27, 6.02, 1.28,
+            [{"text": "这次收口改了什么", "size": 9.4, "bold": True, "color": EMERALD}])
+    textbox(s, 0.96, 5.27, 6.02, 1.3,
             [{"runs": [("—  ", {"color": EMERALD, "bold": True}),
-                       ("V 对 thm:main 的修订证明判「有毛病」（v-000011，defect_step=11）。", {})],
-              "size": 8.8, "color": INK2, "line": 1.32, "after": 2},
+                       ("V 对 thm:main 的修订证明判「有毛病」（v-000011，defect_step=11：定义缺口，不是推导错）。", {})],
+              "size": 8.5, "color": INK2, "line": 1.3, "after": 2},
              {"runs": [("—  ", {"color": EMERALD, "bold": True}),
-                       ("H 连续 %s 轮审校：签、稿、正文 sha 对不上就不放行。" % FACTS.get("doc", {}).get("review_rounds", 26), {})],
-              "size": 8.8, "color": INK2, "line": 1.32, "after": 2},
+                       ("H 连续 26 轮只接受降级版（主定理写成猜想、8 页、MAPPING 9 条）。", {})],
+              "size": 8.5, "color": INK2, "line": 1.3, "after": 2},
              {"runs": [("—  ", {"color": EMERALD, "bold": True}),
-                       ("论文把 thm:main / thm:even / thm:odd 撤为 Conjectures（无证明）。", {})],
-              "size": 8.8, "color": INK2, "line": 1.32, "after": 2},
+                       ("F 的改述版证明稿（(ii) 补 𝒢(n,k)≠∅）获 V 3/3 成立签；登记为 stmt:000402（pre_theorem）。", {})],
+              "size": 8.5, "color": INK2, "line": 1.3, "after": 2},
              {"runs": [("—  ", {"color": EMERALD, "bold": True}),
-                       ("只保留 Theorem 3.4 与 Proposition 3.1 两条有签结论。", {})],
-              "size": 8.8, "color": INK2, "line": 1.32, "after": 2},
+                       ("G 按 000402 重写论文：thm:main 恢复、证明 15 步、摘要/映射同步（10 页）。", {})],
+              "size": 8.5, "color": INK2, "line": 1.3, "after": 2},
              {"runs": [("—  ", {"color": EMERALD, "bold": True}),
-                       ("收口时改述版正确主定理已入账：stmt:000402（pre_theorem，V 3/3 签）。", {})],
-               "size": 8.8, "color": INK2, "line": 1.32}])
+                       ("H 第 27 轮 2 条体例 warning → G 改；第 28 轮 accepted；收工门 pass（7 pass + 1 na）。", {})],
+              "size": 8.5, "color": INK2, "line": 1.3}])
     rx = 7.46
     textbox(s, rx, 1.96, 5.15, 0.28,
             [{"text": "问题", "size": 9.4, "bold": True, "color": EMERALD, "spc": 0.5}])
@@ -46,10 +46,10 @@ def s10(prs):
     line(s, rx, 3.08, 12.6, 3.08, color=LINE, width=0.8)
     textbox(s, rx, 3.18, 5.15, 0.28,
             [{"text": "本次论文的结论分级（H 审后）", "size": 9.4, "bold": True, "color": EMERALD, "spc": 0.5}])
-    # proved
     textbox(s, rx, 3.52, 5.15, 0.26,
             [{"text": "已证（有真签）", "size": 9.0, "bold": True, "color": EMERALD}])
     proved = [
+        ("Theorem 3.5 · thm:main", "stmt:000402 · 15 步证明 · V 3/3 成立签 · pre_theorem"),
         ("Theorem 3.4 · stmt:000204", "连通无桥 k-正则图，2k > n ⇒ p(G)=3"),
         ("Proposition 3.1 · stmt:000064", "f(n,k)=3 ⇒ k > n/2；n 奇 ⇒ k 偶"),
     ]
@@ -61,39 +61,27 @@ def s10(prs):
         textbox(s, rx + 0.3, yy + 0.21, 4.85, 0.24,
                 [{"text": sub, "size": 8.2, "color": MUTED}])
         yy += 0.50
-    # conjectures
-    textbox(s, rx, yy + 0.06, 5.15, 0.26,
-            [{"text": "降为猜想（明确不声称已证）", "size": 9.0, "bold": True, "color": GOLD}])
-    yy += 0.36
-    conj = [
-        ("Conjecture 3.5", "f(n,k)=3 ⇔ k>n/2 且 G(n,k)≠∅；非空性：2≤k≤n−1、nk 偶 ⇒ G(n,k)≠∅"),
-        ("Conjecture 3.6 / 3.7", "g(n) 闭式：偶 n≥4 为 n/2+1；奇 n≥5 为 2⌈(n+1)/4⌉；g(3)=2"),
-    ]
-    for head, sub in conj:
-        oval(s, rx, yy + 0.05, 0.17, 0.17, fill=GOLD2)
-        textbox(s, rx + 0.3, yy - 0.04, 4.85, 0.27,
-                [{"text": head, "size": 9.4, "bold": True, "color": INK}])
-        textbox(s, rx + 0.3, yy + 0.21, 4.85, 0.44,
-                [{"text": sub, "size": 8.1, "color": MUTED, "line": 1.25}])
-        yy += 0.62
+    textbox(s, rx, yy + 0.04, 5.15, 0.7,
+            [{"text": "另：Lemma 3.2（stmt:000165）由 Lean 4.7 机核；rem:even / rem:odd 为 g(n) 奇偶闭式注记（stmt:000402）。旧 000368 已 abandoned（math_error）。",
+              "size": 7.9, "color": MUTED, "line": 1.3}])
     textbox(s, rx, 6.42, 5.15, 0.28,
-            [{"text": "%d 页论文 · %d 条 mapping · Lemma 3.2 Lean 机核 · 改述版 000402 已入账（V 3/3 签）" % (
-                FACTS.get("pdf_pages", 8), FACTS.get("n_mapping", 10)),
+            [{"text": "%d 页论文 · %d 条 mapping · thm:main ← stmt:000402（V 3/3 签） · Lemma 3.2 Lean 机核" % (
+                FACTS.get("pdf_pages", 10), FACTS.get("n_mapping", 10)),
               "size": 8.0, "color": MUTED2}])
     notes(s, """这一页是整份演示文稿最重要的“实证”，也是本次真实运行最有价值的发现。
-原任务是把台账里已签的承重结论写成论文。继承自 my-research-6 的主定理 stmt:000368（thm:main：f(n,k)=3 当且仅当 k>n/2 且图类非空，并给出 g(n) 闭式）在本次重跑中被 V 重新审阅：V 在修订证明中发现缺陷（v-000011，defect_step=11）；随后 H 在 22 轮审校中反复拒绝放行，还发现旧签/旧稿/新稿指针与正文 sha 对不上。M 最终裁定：不把有问题的证明印成 theorem —— 论文把 thm:main、thm:even、thm:odd 明确撤为 Conjectures（无证明），只保留两条证据链干净的结论：
-- Theorem 3.4（stmt:000204）：连通无桥 k-正则图在 2k>n 时 p(G)=3（V 签，pre_theorem，有 Lean 机核的 Lemma 3.2 支撑）；
-- Proposition 3.1（stmt:000064）：若图类非空且 f(n,k)=3，则 k>n/2 且 n 奇时 k 偶（下界方向）。
-这正是系统与“会写论文的模型”的区别：它不是必须证明一个大定理，而是不把未证的说成已证。旧流程的对照见下一页。""")
+原任务是把台账里已签的承重结论写成论文。继承自 my-research-6 的主定理 stmt:000368（thm:main：f(n,k)=3 当且仅当 k>n/2 且图类非空，并给出 g(n) 闭式）在本次重跑中被 V 重新审阅：V 在修订证明中发现缺陷（v-000011，defect_step=11：命题 (ii) 在 𝒢(n,k)=∅ 时 f 未定义，定义层缺口，不是推导错）；H 连续 26 轮审校拒绝放行，只接受降级版（thm:main/even/odd 撤为 Conjectures，8 页，MAPPING 9 条），并揭出签/稿/正文 sha 的旧账不一致。
+收口阶段：F 的改述版正确稿（(ii) 补 𝒢(n,k)≠∅）已有 V 3/3 成立签（manuscripts/F/f-proof-000018.md，proof sha da9f…）；修好产品写路后把它登记为 stmt:000402（theorem / active / pre_theorem / reviewed）；G 据 000402 重写论文：thm:main 恢复为 Theorem，15 步证明写全，摘要/引言/附录/MAPPING 同步（MAPPING 10 条，10 页），rem:even/rem:odd 用 Remark 环境；H 第 27 轮两条体例 warning，G 修环境/label/claims 后 H 第 28 轮 accepted（reviewed sha=f24375cc…=现行 main.tex）；收工门 7 pass + 1 na（literature_pending）→ pass（exit 0）。
+已证（有真签）：Theorem 3.5（thm:main ← stmt:000402，pre_theorem，15 步文本证明，V 3/3 签；Lemma 3.2 由 Lean 4.7 机核）；Theorem 3.4（stmt:000204）；Proposition 3.1（stmt:000064）。旧 000368 已 abandoned（math_error）。
+这正是系统与“会写论文的模型”的区别：它先拦住定义缺口、不把未证的说成已证；拿到 V 签的改述版正确稿后，又把正确定理写回论文并接受 H 复审。旧流程的对照见下一页。""")
     return s
 
 
 # ============================================================ 11 对照实证 ①
 def s11(prs):
     s = blank(prs)
-    chrome(s, "10 · 对照实证 ①", "同一道题：旧流程写成『完全理论证明』，agentflow 把主定理降成猜想",
+    chrome(s, "10 · 对照实证 ①", "同一道题：旧流程写成『完全理论证明』，agentflow 先降级、再按改述版证回来",
            "材料都是同题工作区的原始文本：旧 = 2026-07 历史工作区；新 = 本次 2026-12 重跑。不做修饰，只摆证据。",
-           page=11, title_size=22.5)
+           page=11, title_size=21.2)
     doc = FACTS.get("doc", {})
     hrows = FACTS.get("h_rows", 0)
     fs = FACTS.get("finding_status", {})
@@ -133,14 +121,13 @@ def s11(prs):
         {"text": "F5  「纯 max-扩张 S-类」无定义  →  需添加定义", "size": 8.8,
          "color": INK2, "line": 1.3},
     ], "来源：review/unified_review.md 最终一轮仍留待办；没有「哪一版、谁判、何时失效」的机器绑定。")
-    quote_card(rx, 2.42, rw, 1.86, "论文自陈｜两条部分结果 + 三条明示的猜想", EMERALD, "EEF5F1", [
-        {"text": "「We prove two partial results. … The two directions do not by themselves yield the exact values of g(n)…」",
+    quote_card(rx, 2.42, rw, 1.86, "论文自陈｜主定理已证（thm:main ← stmt:000402）+ 15 步证明", EMERALD, "EEF5F1", [
+        {"text": "「We prove that the threshold for p(G)=3 is exactly k>n/2. …」",
          "size": 8.9, "color": INK, "line": 1.36, "font": SERIF, "italic": True, "after": 3},
-        {"text": "原 thm:main / thm:even / thm:odd 已印为 Conjecture：「This is stated as a conjecture, not as a theorem.」",
-         "size": 8.9, "color": INK2, "line": 1.32},
-    ], "摘要 / 正文直接写只证了哪两条；documents：accepted · review_verdict=%s · reviewed sha=%s。" % (
-        doc.get("review_verdict", "成立"), sha14))
-    quote_card(rx, 4.4, rw, 1.98, "审稿闭环｜%s 轮不放行，逼出诚实降级" % doc.get("review_rounds", "?"), EMERALD, "EEF5F1", [
+        {"text": "thm:main 恢复为 Theorem（旧 000368 已 abandoned）；改述版 stmt:000402：pre_theorem、V 3/3 成立签（da9f…）；MAPPING 10 条。",
+         "size": 8.7, "color": INK2, "line": 1.32},
+    ], "摘要 / 正文只写有签结论：V 3/3 成立（pre_theorem）· H accepted · reviewed sha=%s。" % sha14)
+    quote_card(rx, 4.4, rw, 1.98, "审稿闭环｜%s 轮：先拒放行、再按改述版证回来 → 终审成立" % doc.get("review_rounds", "?"), EMERALD, "EEF5F1", [
         {"text": "h-review-ledger.jsonl · %d 行 · review_rounds=%s · 终判「%s」" % (
             hrows, doc.get("review_rounds", "?"), doc.get("review_verdict", "成立")),
          "size": 8.8, "color": INK2, "line": 1.3, "after": 2},
@@ -149,14 +136,14 @@ def s11(prs):
         {"text": "review_findings  %d 条 · fixed %s / open %s / wontfix %s" % (
             FACTS.get("n_findings", 0), fs.get("fixed", 0), fs.get("open", 0), fs.get("wontfix", 0)),
          "size": 8.6, "color": INK2, "line": 1.3, "font": MONO},
-    ], "V 判 thm:main 证明有毛病 → H 拒放行 → 论文降级 → 终审成立；改稿必须重钉现行 sha。")
+    ], "V 判 thm:main 有定义缺口 → H 26 轮仅接受降级版 → 收口登记 000402 → G 写回 → H 28 轮 accepted。")
     textbox(s, 0.72, 6.5, 11.9, 0.42,
             [{"runs": [("这一页的结论：", {"bold": True, "color": EMERALD}),
-                       ("旧流程把有缺口的论证写成「完全理论证明」；agentflow 在 %s 轮审校后把自己的主定理降成猜想" % doc.get("review_rounds", "?") + " —— 宁可少证，不把未证的说成已证。", {"color": MUTED})],
+                       ("旧流程把有缺口的论证写成「完全理论证明」；agentflow 先经 26 轮降级、再经 28 轮把 V 签的改述版正确定理证回来 —— 宁可先少证，也不把未证的说成已证。", {"color": MUTED})],
               "size": 8.6}])
     notes(s, """左列证据来自旧工作区 S13_extraction_20260729（同题历史论文与 review/unified_review.md）：标题称“完全理论证明”，摘要却承认唯一剩余配置未消除；审稿清单 F2/F3/F5 仍是待办。这是“文字自洽”的工作方式：读者无法知道哪一版被谁审过。
-右列是本次 my-research-7 的真实结局：V 在 thm:main 的修订证明中发现缺陷（v-000011）；H 连续 26 轮审校，拒绝放行，并揭出签/稿/正文 sha 的旧账不一致；最终论文把 thm:main/even/odd 撤为 Conjectures，只保留 Theorem 3.4 与 Proposition 3.1 两条有签结论；H 终判成立，documents.status=accepted，reviewed sha 与 main.tex 一致。收口阶段：F 的改述版正确稿（(ii) 补 𝒢(n,k)≠∅ 前提）获 V 3/3 成立签，登记为 stmt:000402（pre_theorem）；旧 v_sign「签而无行」清零，重读收工门 7 pass + 1 na（literature_pending）→ pass（exit 0）；论文仍为 H 已接受的保守降级版，demo 待 G 依据 000402 恢复定理后再替换。
-这张对照里 agentflow 的优势不是“证明了更多”，而是“没有把未证的说成已证”，并且收口后把正确的改述版也收进了台账。数值以收口后 facts.json 为准。""")
+右列是本次 my-research-7 的最终结局：V 在 thm:main 的修订证明中发现缺陷（v-000011：命题 (ii) 在 𝒢(n,k)=∅ 时 f 未定义，定义层缺口，不是推导错）；H 连续 26 轮审校后只接受降级版（8 页、thm:main 为猜想、MAPPING 9 条）。收口阶段把 F 的改述版正确稿（(ii) 补 𝒢(n,k)≠∅；V 3/3 成立签 da9f…）登记为 stmt:000402（pre_theorem），G 按 000402 重写论文（thm:main、15 步证明、摘要在内；MAPPING 10 条、10 页）；H 第 27 轮提两条体例 warning，G 改环境/label/claims 后第 28 轮 accepted（reviewed sha=f24375cc…=现行 main.tex）；收工门 7 pass + 1 na → pass（exit 0）。
+这张对照里 agentflow 的优势不是“证明了更多”，而是“没有把未证的说成已证”，并且在拿到 V 签的改述版正确稿后把它写回论文、接受 H 复审。数值以收口后 facts.json 为准。""")
     return s
 
 
@@ -170,14 +157,14 @@ def s12(prs):
     doc = FACTS.get("doc", {})
     rows = [
         ("结论 → 证明", "论文结论与草稿/证明靠人工对读；哪些引理支撑哪条定理，要读者自己拼。",
-         "MAPPING %s 条：Prop / Lemma / Theorem 逐条接回 stmt、手稿、sha 与 V 签；三条猜想在论文中单列，不混作已证。" % FACTS.get("n_mapping", 10)),
+         "MAPPING %s 条：Prop / Lemma / Theorem 逐条接回 stmt、手稿、sha 与 V 签；thm:main → stmt:000402，旧 000368 已 abandoned。" % FACTS.get("n_mapping", 10)),
         ("文献引用", "只有文末 4 条参考文献；正文引用与依据靠读者核对。",
          "文献 %s 条在台账；`\\cite` 与 `\\bibitem` 由证据读数生成，引文逐条可查。" % FACTS.get("n_literature", 21)),
         ("过程记录", "源码、PDF、aux/log 与多个版本稿混放；过程只留在文件时间与记忆里。",
          "16 表 + %s 行 events 可重放；ARTIFACTS %s 行与盘对账；sessions/runs 记每一步 prompt / 调用 / 花费。" % (
              fnum(FACTS.get("n_events", 0)), fnum(FACTS.get("n_artifacts", 0)))),
         ("审稿闭环", "review 清单独立成文，最终一轮仍留待办；意见不会随改稿自动失效。",
-         "每轮判词绑 main.tex sha；H %s 轮抓到主定理证明缺陷后拒放行，论文降级；终判「%s」钉现行版。" % (
+         "每轮判词绑 main.tex sha；H %s 轮：先抓主定理定义缺口拒放行，收口登记 000402 后 G 写回 15 步证明，终判「%s」钉现行版。" % (
              doc.get("review_rounds", "?"), doc.get("review_verdict", "成立"))),
         ("交付判定", "作者自述完成；没有可复算的交付读数。",
          "八格收工门现算：%s pass · %s na · %s fail · %s unknown → %s（exit %s）%s。" % (
@@ -220,7 +207,7 @@ def s12(prs):
     textbox(s, 7.0, ey + 0.12, 5.4, 0.26,
             [{"text": "新：MAPPING.json 结论行摘录（本次）", "size": 8.5, "bold": True, "color": EMERALD}])
     excerpt = FACTS.get("mapping_excerpt") or []
-    want = ["thm:2kgtn", "prop:lower", "lem:nbhd", "lem:cover"]
+    want = ["thm:main", "thm:2kgtn", "prop:lower", "lem:nbhd"]
     chosen = []
     for wl in want:
         for r in excerpt:
@@ -233,23 +220,23 @@ def s12(prs):
             (r.get("label", "")[:11]).ljust(11), r.get("ledger_id", "").replace("stmt:", "stmt:").ljust(11),
             r.get("proof_no", "1"), r.get("reviewed", "")))
     if not lines_:
-        lines_ = ["thm:2kgtn   stmt:000204 #p1  已签（成立）",
+        lines_ = ["thm:main    stmt:000402 #p2  已签（成立）",
+                  "thm:2kgtn   stmt:000204 #p1  已签（成立）",
                   "prop:lower  stmt:000064 #p3  已签（成立）",
-                  "lem:nbhd    stmt:000165 #p1  已签（成立）",
-                  "conj:main   stmt:000368 #p1  已签（成立）"]
+                  "lem:nbhd    stmt:000165 #p1  已签（成立）"]
     textbox(s, 7.0, ey + 0.42, 5.45, 0.78,
             [{"text": t, "size": 8.2, "color": INK2, "font": MONO, "line": 1.35} for t in lines_])
     textbox(s, 7.0, ey + 1.1, 5.45, 0.52,
-            [{"text": "论文把已证与猜想分开印；MAPPING 只映射已证结论与定义；每条已证结论都能沿 stmt → 稿 → sha → 签回查。",
+            [{"text": "MAPPING 只映射已证结论与定义；每条沿 stmt → 稿 → sha → 签回查。",
               "size": 8.2, "color": MUTED, "line": 1.3}])
     textbox(s, 0.72, 6.62, 11.9, 0.28,
             [{"text": "对照材料：旧工作区论文 / review 原文件；新工作区 MAPPING.json · ARTIFACTS.jsonl · events.jsonl · h-review-ledger.jsonl（本次收工读数）。",
               "size": 7.8, "color": MUTED2}])
     notes(s, """这一页把“对比实证”落到可核字段：
-- 结论→证明：旧流程需要读者手工拼；新流程 MAPPING.json 每行 label → ledger_id → proof_no → reviewed；已证与 Conjecture 分开；Theorem 3.4 与 Prop 3.1 有真签；三条猜想明确不声称已证。
+- 结论→证明：旧流程需要读者手工拼；新流程 MAPPING.json 每行 label → ledger_id → proof_no → reviewed；thm:main 恢复为定理并指 stmt:000402；Theorem 3.4 与 Prop 3.1 有真签；旧 000368 已 abandoned。
 - 文献引用：旧论文文末 4 条参考文献；新流程 21 条文献在台账，正文 `\\cite` 与 `\\bibitem` 由证据读数生成，逐条可查。
 - 过程记录：旧目录混放；新工作区 16 表 + events 可重放，ARTIFACTS 与盘对账，sessions/runs 每步记录。
-- 审稿闭环：每轮判词绑正文 sha；H 26 轮抓到主定理缺陷后拒放行，论文降级；终判成立钉现行版。
+- 审稿闭环：每轮判词绑正文 sha；H 先 26 轮仅接受降级版，收口登记 000402 后 G 写回 15 步证明；H 第 28 轮 accepted，终判成立钉现行版。
 - 交付判定：八格收工门现算；本次读数见 facts.closing。
 底部左：旧论文参考文献原文（只有 4 条）；右：本次 MAPPING 结论行摘录（取自 MAPPING.json）。""")
     return s
@@ -431,8 +418,8 @@ def s15(prs):
            "一个会自我审计、可回归、版本可冻结的系统，才配管别人的证明。",
            page=15)
     tiles = [
-        ("16,390", "条自动判据", "全量并行收口（8 路分片）；修复逐条带「正控 + 反真空」回归判据。"),
-        ("p392", "提示词版本", "11 角色摘要与 golden 快照冻结；改一个字 → 抬版本 / 重冻 / 暖场，漂移当场红。"),
+        ("16,393", "条自动判据", "全量并行收口（8 路分片）；修复逐条带「正控 + 反真空」回归判据。"),
+        ("p395", "提示词版本", "11 角色摘要与 golden 快照冻结；改一个字 → 抬版本 / 重冻 / 暖场，漂移当场红。"),
         ("7 类", "FC-27 禁改区", "认证、授权、迁移、CI、发布等人类专属区：机器清单 + 人工逐行审 + 双重批准。"),
         ("8 路", "只读审计 → 修复闭环", "逐条取证 → 根因可复算 → 修法可指针到根因 → 新判据 → 门 → 全量。"),
     ]
@@ -470,8 +457,8 @@ def s15(prs):
             [{"text": "为什么对用户重要：研究系统最怕“悄悄坏掉”。这些判据让系统的坏在提交前暴露，而不是在论文里暴露。",
               "size": 9.2, "color": INK2}])
     notes(s, """这一页讲工程底座，面向“为什么可以信这个系统会持续可靠”：
-- 16,390 条自动判据（full suite collect 数；8 路分片并行跑；本轮 b2 全量收口），每条修复配正控 + 反真空。
-- 提示词版本 p392：每个角色渲染摘要、golden snapshot、frozen literals、warm cache 两档都钉住；改文本必须抬版本 + 重冻，否则漂移门红。
+- 16,393 条自动判据（full suite collect 数；8 路分片并行跑；本轮 b2 全量收口），每条修复配正控 + 反真空。
+- 提示词版本 p395：每个角色渲染摘要、golden snapshot、frozen literals、warm cache 两档都钉住；改文本必须抬版本 + 重冻，否则漂移门红。
 - FC-27：7 类人类专属禁改区（认证/授权/迁移/CI 配置/发布/对外 API/数据破坏性操作等平移），`.noai-paths` 机器清单 + 人工逐行审 + noai_gate 双重批准（required_approvals=2）。
 - 8 路只读审计：本轮覆盖角色实现/提示词交叉对齐、编排、核心设施、工具/Web/文档等；每条都按 R1 先取证再修，修法指针到根因，补回归判据，过门再全量。
 底部标签是本轮修过的真实类型（并发写盘、孤儿任务回收、pending 认签、事件重建锚点、继承事务、提示词漂移、Web 超时、死名清理、退出码、夹具反真空）。""")

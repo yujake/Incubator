@@ -7,7 +7,7 @@
 - 交付物：根仓库 `agentflow_系统功能与核心优势_对比实证.pptx` / `.pdf`。
 - v8 以「对系统的理解」重写：11 角色权限边界、五元位→四级证据、V 签绑正文 sha、H 审稿闭环、八格五态收工门、16 表 + 追加式事件流、重放/继承/自愈、同题案例与新旧流程证据对照、Lean 4 与穷举证书两条 theorem 入口、本轮工程质量与诚实边界。
 - v8 是**原生可编辑**的演示文稿（标题、正文、表格、卡片、代码块均为 PowerPoint 文本/形状；仅封面底图 `deck-v2/cover_bg.jpg` 与 K4 图 `deck-v2/k4_deck.png` 为自绘位图），不再把内容画成整页图片。
-- v8 的素材、生成脚本与数据口径见 [`deck-v2/README.md`](deck-v2/README.md) 与 `deck-v2/`；本次实证数据来自 `projects/my-research-7`（00:01–08:58 重跑 + 收口核查至 10:33）。H 第 26 轮对降级后的 8 页论文判 accepted、主定理降为猜想；收口补登改述版正确主定理 `stmt:000402`（pre_theorem，V 3/3 成立签）后，`v_sign_obligations` 清零，**重读收工门 7 pass + 1 na（literature_pending）→ pass（exit 0）**。原 `run-agent` 在收口前 exit 5。论文仍为 H 已接受的保守降级版（000402 未写回论文/映射），**demo 暂未替换**，待 G 依据 000402 恢复定理后再替换。
+- v8 的素材、生成脚本与数据口径见 [`deck-v2/README.md`](deck-v2/README.md) 与 `deck-v2/`；本次实证数据来自 `projects/my-research-7` 完美工作区（00:01–08:58 初始重跑 + 收口 + 完美化至 15:44，$7.62 / 15h39m、339 任务）。**H 第 28 轮 accepted** 恢复主定理的 10 页论文（`thm:main ← stmt:000402`，pre_theorem，V 3/3 成立签，15 步证明；旧 000368 abandoned；MAPPING 10 条）；收工门 **7 pass + 1 na（literature_pending）→ pass（exit 0）**，`can_close=True`、retire 干净、programs 已停。**`demo/my-research-6` 已替换为该完美工作区**；证据强度与两处收盘簿记修正在 `demo/README.md` 披露。
 - v8 的「旧流程」对照只引用同题历史工作区（2026-07）的原始文本：论文标题/摘要、`review/unified_review.md` 待办清单、文末参考文献、目录快照（见 `10_…`–`13_…`、`19_…`、`20_…` 与 `_derived/v4/c2_old_title_vs_abstract.png` 等）；不再使用「古法」称呼。
 
 ## 历史记录（v7 及更早，2026-12-16/17 早先版本）
