@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T07:31:31+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3592,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审完结：现行 main.tex（sha256=b837a553ca73f768e3474521990344b9d49e50cc6aedd100ef1b67777731d216，28709 字节 / 442 行，fs.stat 与 COMPILE-RECEIPT.json 的 tex_sha256 逐字一致，pages=8、pdf_bytes=233691、exit_codes=[0,0]、pdf_fresh=true）判词 = accepted，documents 000000 status = accepted，签名已钉上（round=22，content_sha256=997f7e5f…，evidence_path=doc-signatures/000000-997f7e5fdcd4aa91-002.json）。\\n\\n三条 finding 的 status：\\n· 000019（「have not passed review」两处过程词）→ fixed。复核：fs.search(pattern=\\\"passed review|Project ledger|stmt:\\\") → 「passed review」0 命中；main.tex:85 现为「These three statements are stated here as Conjectures~\\\\ref{conj:main}, \\\\ref{conj:even} and~\\\\ref{conj:odd}; no proof of them is claimed here.」；conj:main 环境（335–342）现为「This is put forward as a conjecture only, and no proof is given here.」；三条仍为 \\\\begin{conjecture}，label 未变，等级未动。\\n· 000020（四处「(Project ledger entry: \\\\texttt{stmt:...}.)」）→ fixed。复核：「Project ledger」0 命中；stmt: 仅余 4 处，全在附录 A 的 422–425 行（\\\\appendix 在 404 行），正文（<404 行）内部编号 = 0。\\n· 000021（documents 行 sections 三格过时）→ wontfix（复核仍复现：table.get(documents 000000) 的 sections[0].body 仍写「It proves that f(n,k)=3 iff k>n/2…determines g(n) exactly」，sections[1] 仍列 Proposition cor:lower / Theorem thm:main/even/odd；而 main.tex:168 是 prop:lower、335/346/353 是三条 conjecture）。原因按 G 的回执如实记：该字段的同步在 G 的工具面上不可达（table.update → direct_write_refused；own.revise 的 schema 不收 sections；doc.build_document 只能另起新号），需交 M 另派或由框架侧处理 —— 这条 warning 不落在正文，不影响对现行 main.tex 字节的判词。\\n\\n机械读数（review.scan，现行 sha）：text_integrity 0（第一次因 paths 空返回 checked=false，补 paths=[\\\"out/package/main.tex\\\"] 后 checked=true、0 条）、cites 0、inputs 0、proofs 0、duplicates 0、ledger_match 0（mapping_rows=9、mapping_state=pass、statement_surplus=[]、statement_envs=4、proof_envs=4、ledger_propositions=25）、refs 1 条且唯一位于 out/package/proof-manuscripts.tex:2（app:refs，即已 wontfix 的 000002，不在 main.tex 内）。\\n\\n如实登记的两个缺口（不许读成没问题）：① 框架那一格的 dep_check 写「检查了 0 条依赖」（三次调用都没传 dependencies 参数）；我自己的读数是 table.count(dependencies, status=closed)=89 / ",
+ "payload_sha256": "25a0dc664737c9593f034aecafcb14d53dbc989d56f897875d42ffbebedbddc5",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000242"
+}

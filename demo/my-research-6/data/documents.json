@@ -8,163 +8,133 @@
       "markdown_path": "manuscripts/G/000000.md",
       "sections": [
         {
-          "heading": "1 Introduction",
-          "body": "For a finite simple graph G let p(G) be the least m such that some orientation of G places every vertex on a directed cycle of length at most m. We study the class G(n,k) of connected, bridgeless, k-regular simple graphs on n vertices, the numbers f(n,k)=max p(G) and g(n)=min{k : G(n,k) non-empty and f(n,k)=3}. Main results: f(n,k)=3 iff k>n/2 and G(n,k) non-empty; g(n) is determined exactly; G(n,k) is non-empty whenever 2<=k<=n-1 and nk even. All proofs have been read line by line by a reviewer; none has been machine-checked; no computer search enters any argument."
+          "heading": "Abstract and Introduction",
+          "body": "The paper studies the parameter p(G), the least m such that some orientation of G places every vertex on a directed cycle of length at most m, for connected bridgeless k-regular graphs. It proves that f(n,k)=3 iff k>n/2 and the class C(n,k) is non-empty, and determines g(n) exactly (n/2+1 for even n>=4, 2*ceil((n+1)/4) for odd n>=5, g(3)=2). The paper body is out/package/main.tex."
         },
         {
-          "heading": "2 Definitions and notation",
-          "body": "Oriented graph, cyclic triangle, k-regular/bridgeless graphs and the class G(n,k), and the parameters p, f, g are fixed in Definition 2.1-2.4."
+          "heading": "Main results",
+          "body": "Section 3 of out/package/main.tex: Proposition cor:lower (lower bounds), Lemma lem:nbhd (neighbourhood intersection), Lemma lem:cover (maximal compatible triangle families cover all vertices), Theorem thm:2kgtn (p(G)=3 when 2k>n), Theorem thm:main (the three-part theorem), Theorem thm:even and Theorem thm:odd (values of g). Every statement corresponds to one ledger entry, listed in Appendix A and in out/package/MAPPING.json."
         },
         {
-          "heading": "3 Main results",
-          "body": "Proposition 3.1 (lower bounds for g, first given here), Lemma 3.2 (neighbourhood intersections, first given here), Lemma 3.3 (maximal compatible triangle families cover all vertices), Theorem 3.4 (p(G)=3 when 2k>n), Theorem 3.5 (main theorem: the three assertions), Theorem 3.6 (even n: g(n)=n/2+1), Theorem 3.7 (odd n: g(n)=2(floor(n/4)+1)). Each theorem-like environment carries a proof broken into numbered steps."
-        },
-        {
-          "heading": "4 Discussion and open problems",
-          "body": "Boundaries of the argument and open questions: f(n,k) for k<=n/2 remains undetermined; a minimum-degree variant is not verified."
-        },
-        {
-          "heading": "Appendix A: Computational evidence and ledger references",
-          "body": "No computational evidence enters this paper. Ledger identifiers of the statements used are listed for traceability; the machine-readable mapping accompanies the paper."
+          "heading": "Discussion and open problems",
+          "body": "Boundaries: f(n,k) for k<=n/2 stays open (our methods give p(G)>=4 only); the minimum-degree variant is not verified. Evidence status: all proofs are human-written and read line by line; Lemma lem:nbhd additionally carries a machine-checked proof (Lean 4, record in MAPPING.json), no computer search enters any argument."
         }
       ],
       "claims": [
         {
-          "text": "Let n>=4 and k>=1 be integers. If the class G(n,k) of connected bridgeless k-regular simple graphs on n vertices is non-empty and f(n,k)=3, then k>n/2; moreover, if n is odd then such a k must be even. Consequently g(n) >= n/2+1 for even n, and g(n) >= min{k>n/2 : k even} for odd n>=5.",
+          "claim_id": "claim-1",
           "citations": [
             "stmt:000064"
           ],
-          "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
-          "claim_id": "claim-1",
+          "evidence_kind": "proof_review",
           "is_negative": false,
-          "negation_kind": null
+          "kind": "命题",
+          "negation_kind": null,
+          "section": "3",
+          "text": "Let n >= 4 and k >= 1 be integers. If C(n,k) is non-empty and f(n,k) = 3, then k > n/2, and k is even when n is odd. Consequently, whenever g(n) is defined, g(n) >= n/2 + 1 for even n, and g(n) >= min{k > n/2 : k even} for odd n >= 5."
         },
         {
-          "text": "Let G be a k-regular simple graph on n vertices with 2k>n. Then (i) any two adjacent vertices u,v satisfy |N(u)∩N(v)| >= 2k−n >= 1, so every edge lies in a triangle; (ii) any two non-adjacent vertices u,v satisfy |N(u)∩N(v)| >= 2k−n+2 >= 3.",
-          "citations": [
-            "stmt:000165"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
           "claim_id": "claim-2",
+          "citations": [
+            "stmt:000165",
+            "exp:500000"
+          ],
+          "evidence_kind": "proof",
           "is_negative": false,
-          "negation_kind": null
+          "kind": "引理",
+          "negation_kind": null,
+          "proof_location": "code/formal/formal-000002.lean",
+          "section": "3",
+          "text": "Let G be a simple k-regular graph on n vertices with 2k > n. (i) For any two adjacent vertices u, v of G one has |N(u) ∩ N(v)| >= 2k − n >= 1, so u and v have a common neighbour w and the edge uv lies in a triangle uvw. (ii) For any two non-adjacent vertices u, v one has N(u), N(v) ⊆ V(G) \\ {u,v} and |N(u) ∩ N(v)| >= 2k − n + 2 >= 3."
         },
         {
-          "text": "Let G be a connected k-regular simple graph on n vertices with 2k>n, and let (F,O) be a family of triangles with a compatible partial orientation turning every T in F into a cyclic triangle, maximal with these properties. Then S = union of V(T) over T in F equals V(G): no vertex lies outside the covered set.",
+          "claim_id": "claim-3",
           "citations": [
             "stmt:000171"
           ],
-          "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
-          "claim_id": "claim-3",
+          "evidence_kind": "proof_review",
           "is_negative": false,
-          "negation_kind": null
+          "kind": "引理",
+          "negation_kind": null,
+          "section": "3",
+          "text": "Let G be a connected simple graph on n vertices, k a positive integer, G k-regular with 2k > n. Let F be a family of triangles of G and O a compatible partial orientation turning every triangle of F into a cyclic triangle. If (F, O) is maximal with these properties, then S = ⋃_{T ∈ F} V(T) equals V(G)."
         },
         {
-          "text": "Let G be a connected, bridgeless, k-regular simple graph on n vertices with k a positive integer and 2k>n. Then p(G)=3.",
+          "claim_id": "claim-4",
           "citations": [
             "stmt:000204"
           ],
-          "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
-          "claim_id": "claim-4",
+          "evidence_kind": "proof_review",
           "is_negative": false,
-          "negation_kind": null
+          "kind": "定理",
+          "negation_kind": null,
+          "section": "3",
+          "text": "Let G be a connected, bridgeless, k-regular simple graph on n vertices with k a positive integer and 2k > n. Then p(G) = 3."
         },
         {
-          "text": "Let n>=3. (i) If 2<=k<=n−1 and nk is even then G(n,k) is non-empty. (ii) If 2<=k<=n−1 then f(n,k)=3 iff k>n/2 and G(n,k) is non-empty. (iii) g(n) is defined and equals min{k>n/2 : G(n,k) non-empty}; g(n)=n/2+1 for even n>=4, g(n)=2 ceil((n+1)/4) for odd n>=5, and g(3)=2.",
-          "citations": [
-            "stmt:000368"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
           "claim_id": "claim-5",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Let n>=4 be an even integer. Then g(n) is defined and g(n)=n/2+1.",
+          "text": "Let n >= 3 be an integer. For an integer k let C(n,k) be the class of all simple graphs on n vertices that are connected, bridgeless and k-regular; for a simple graph G let p(G) be the least positive integer m such that G admits an edge orientation in which every vertex lies on a directed cycle of length at most m, and p(G)=+infinity if no such m exists; put f(n,k)=max{p(G):G in C(n,k)} (when C(n,k) is non-empty) and g(n)=min{k>=1:C(n,k) is non-empty and f(n,k)=3}. Then the following three assertions hold simultaneously: (i) if the integer k satisfies 2<=k<=n-1 and nk is even, then C(n,k) is non-empty; (ii) if the integer k satisfies 2<=k<=n-1 and C(n,k) is non-empty, then f(n,k)=3 if and only if k>n/2; (iii) g(n) is defined, and g(n)=min{k>n/2:C(n,k) is non-empty}; moreover g(n)=n/2+1 when n is even and n>=4, g(n)=2*ceil((n+1)/4) when n>=5 is odd, and g(3)=2.",
           "citations": [
-            "stmt:000399"
+            "stmt:000402"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
+          "is_negative": false,
+          "negation_kind": null,
+          "kind": "定理",
+          "section": "3"
+        },
+        {
           "claim_id": "claim-6",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Let n>=5 be an odd integer. Then g(n) is defined and g(n)=2(floor(n/4)+1), the least even integer k with k>n/2.",
+          "text": "Let n >= 4 be an even integer. Then g(n) is defined and g(n)=n/2+1.",
           "citations": [
-            "stmt:000400"
+            "stmt:000402"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3",
+          "is_negative": false,
+          "negation_kind": null,
+          "kind": "注",
+          "section": "3"
+        },
+        {
           "claim_id": "claim-7",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Cyclic triangle factors in dense directed graphs are the object of the literature entry on cyclic triangle factors in regular tournaments.",
+          "text": "Let n >= 5 be an odd integer. Then g(n) is defined and g(n)=2*ceil((n+1)/4).",
           "citations": [
-            "lit:000000"
+            "stmt:000402"
           ],
-          "evidence_kind": "heuristic",
-          "section": "1",
-          "claim_id": "claim-8",
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
           "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Orientations in which prescribed cycles become cyclic have been studied in the literature.",
-          "citations": [
-            "lit:000001"
-          ],
-          "evidence_kind": "heuristic",
-          "section": "1",
-          "claim_id": "claim-9",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Counting results for triangles in regular graphs are the background input behind the neighbourhood-intersection estimate used in the upper bound.",
-          "citations": [
-            "lit:000002"
-          ],
-          "evidence_kind": "heuristic",
-          "section": "1",
-          "claim_id": "claim-10",
-          "is_negative": false,
-          "negation_kind": null
+          "negation_kind": null,
+          "kind": "注",
+          "section": "3"
         }
       ],
-      "open_problems": [],
+      "open_problems": [
+        "For which integers n and k with 2 <= k <= n/2 and nk even does there exist G in C(n,k) admitting an orientation in which every vertex lies on a directed cycle of length at most 4?",
+        "Does the threshold k > n/2 for p(G)=3 survive when k-regularity is replaced by a minimum-degree condition delta(G) > n/2?"
+      ],
       "status": "accepted",
-      "review_rounds": 10,
+      "review_rounds": 28,
       "review_verdict": "成立",
-      "reviewed_at": "2026-12-16T03:12:49+08:00",
+      "reviewed_at": "2026-12-17T15:32:40+08:00",
       "reviewed_by": "agent-H",
-      "reviewed_paper_sha256": "47b669115f93b0f9f58bd5a73fe23e4d4494db70ada11812ae5d50de3ac4dd70",
+      "reviewed_paper_sha256": "f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e",
       "reviewed_paper_path": "out/package/main.tex",
-      "created_at": "2026-12-16T00:18:25+08:00",
-      "updated_at": "2026-12-16T00:21:15+08:00",
-      "revision": 2,
-      "content_sha256": "e04493755aafe457ad985fddf97f134a8e3db1c65460a478b5c844fd4307f4a4",
+      "created_at": "2026-12-17T00:37:00+08:00",
+      "updated_at": "2026-12-17T15:18:50+08:00",
+      "revision": 6,
+      "content_sha256": "6228b4586409a358caf6ca228d3d3059f4da4f33667895336ccc4ea12ebd7830",
       "owner_task": "t-000054",
       "owner_instance": "G1",
       "owner_instance_code": "t-000054",
       "created_by": "agent-G-G1",
-      "reviewer_instance_code": "t-000061",
-      "reviewer_task_id": "t-000132"
+      "reviewer_instance_code": "t-000325",
+      "reviewer_task_id": "t-000325"
     }
   ]
 }

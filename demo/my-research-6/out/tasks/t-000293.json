@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T09:21:13+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4178,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"未能登记——两条正路都被框架受控拒，带回拒码与拒信原话（未硬降档、未虚报、未动 stmt:000368、未碰 out/package 与稿子本身）。\\n\\n【试过的四条路与拒码】\\n1) own.register_statement（proof_manuscript=manuscripts/F/f-proof-000018.md，kind=theorem，label=「改述版：正则图短有向圈参数定理」，statement_full 逐字取稿内 `## 命题`，origin=own_result，line_range={label: manuscripts/F/f-proof-000018.md}，quote_verified=null）→ 拒码 manuscript_owner_mismatch。原话：「这份稿的稿号是 000018，不是 stmt:000368 这一条的稿 —— 它不是这条命题自己的稿（按证明正文里的引用 / 携带单 / 兜底读盘找到的，或调用方点名递来的）。拿它给这一条登记正文 / 依赖面，等于把别条命题的稿与依赖记到这条头上 ⇒ 整笔不写（盘上一个字节都不落）。改法：交这一条命题自己的稿 —— `proof_manuscript=<这条命题的稿路径>`（工作区相对、按号命名 `manuscripts/<角色>/{f,e,b}-proof-<号>.md`）；如果递来的这份确实是另一条命题的稿，请用那一条的 `statement_id` 重送（或先让 B 把它收录进那一行）。」\\n2) own.ingest_manuscript(mode=\\\"register\\\"，manuscript=manuscripts/F/f-proof-000018.md，cells=[statement_full,proof_text,dependencies]，target_stmt_id 留空）→ 同一拒码 manuscript_owner_mismatch、同一段原话。\\n3) own.register_statement 只递稿指针（statement_full 留空，同参数）→ 同一拒码 manuscript_owner_mismatch。\\n4) own.register_statement 不递 proof_manuscript（kind=conjecture，origin=own_result，line_range={start:1,end:45}，statement_full 逐字取 `## 命题`）→ 拒码 same_statement_unjudged。原话：「秘书判 same 并点名 stmt:000368，而事务快照里读不到那一条（或它的状态已不可并）⇒ 受控拒：不在一条读不到的行上写证明，也不另建一行」\\n\\n【读到的支撑事实（只读）】\\n- V 签在册：verifications/pending/da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989.jsonl 三行 u-000266/u-000267/u-000268，verdict=成立，proof_sha256=da9f…，manuscript=manuscripts/F/f-proof-000018.md；out/vsigns/da9f….json streak=3 / verdict=成立 / 手稿号=000018（identity_state=resolved）。\\n- manuscripts.submission_reading：signed=true，state=submitted，via=sign_issued，signed_sha=da9f0463…，at 2026-12-17T02:34:42+08:00。\\n- statements 里 manuscript_id=\\\"000018\\\" 的行 = 0 条（table.list filter 实测）；确实没有任何行能收下这份稿。\\n- stmt:000368：status=abandoned，quote_reason 里 abandon_kind=math_error、defect_ref=verifications/000368.jsonl#v-000011，manuscript_id=000059、line_range.label=manuscripts/F/f-proof-000015.md —— 一字未动。\\n\\n【卡在哪 / 需要上一级裁定什么】\\n阻塞有两处、都不在我这一侧的写口能解：\\n(a) 这叠稿的 owner 被解析",
+ "payload_sha256": "33d12ac30aa1b4d968a933e16c579184fd8b4c8e8830434fc044a9b0c3a579c2",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000293"
+}

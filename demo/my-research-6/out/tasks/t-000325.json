@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T15:27:30+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3658,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 28 轮复审完成（doc_id=000000，被审版本 out/package/main.tex sha256=f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e，36039 字节 / 517 行，与 COMPILE-RECEIPT.json 的 tex_sha256 一致、pages=10、pdf_fresh=true）。本轮没有落任何新的 finding（open findings = 0）；正文内容层面无必须修的问题。但机械裁决出来的 verdict 是 rejected，唯一失败门是 G10（审校格式门）——它判的不是稿件，而是 review_findings 台账里 8 条历史行（000008 / 000010 / 000013 / 000014 / 000017 / 000018 / 000021 / 000027）缺 `line` 一格，G11 通过后该格判必填。那 8 条是本轮之前落盘的行，我（只读角色）改不了它们，也不能靠再落一条新发现消掉；要收尾得由有写权的一侧补 `line` 或按契约豁免。\\n\\n本轮读数（可核）：①② review.scan(kinds=[text_integrity,cites,inputs,refs,proofs,duplicates,ledger_match], project='.')：cites/inputs/proofs/duplicates 各 0 条；ledger_match 0 条，facts: proof_envs=7、statement_envs=5、ledger_propositions=26、ledger_theorem_kinds=26、mapping_rows=10、statement_surplus=[]、statement_without_proof=0、proof_without_statement=0；refs 1 条 error：out/package/proof-manuscripts.tex:2 的 \\\\label{app:refs} 写在 \\\\section 上——该文件是框架渲染产物（文件头 do not edit by hand），第 2 轮已裁 wontfix，main.tex 内 label_kind_mismatch=0。③ text_integrity 对 out/package/main.tex 单文件：cjk=0 / zero_width=0 / control=0 / bidi=0 / replacement=0 / nbsp=0，干净（扫整个 out/package 会命中框架渲染的 LIT.md / MAPPING.md 里的 CJK，那不是正文）。\\n\\nB① 自己数：main.tex 里 stmt:NNNNNN 共 13 处，其中 \\\\appendix 之前 7 处（第 164/221/254/297/343/414/425 行，形如 \\\\emph{(\\\\texttt{stmt:000402}).}），附录 A 内 6 处（497–503 行）；来源是上轮之前已裁的 wontfix（收工门 acceptance 要求正文结果章节引台账号），本轮不重复登记、也不当新 error。\\n\\nC⑤ 核过：附录 A 说 Lemma lem:nbhd 由 Lean 4 机器核验——statements 000165 grade=theorem，bits.evidence.formal_by_proof[1].verified=true（lean 4.7.0，code/formal/formal-000002.lean，declaration lemma_3_2），experiments 500000 method=formal、exit_code=0、tri_state=verified、code_hash=9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9；MAPPING.json 该行 lean_file/lean_target 与 formal 通道一致，其余 9 行无悬空。\\n\\nreview.report 已落 out/report/000000-review.md（round 28，revision_hash=4ed321e817969ab6，observed_hash 同值 ⇒ G11 版本冻结 pass；pass=11 / fail=1(G10) / unknown=0 / not_",
+ "payload_sha256": "c25775b439942856f590c0f34a93afe49cb719194d89427cbda04c6f7b814f91",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000325"
+}

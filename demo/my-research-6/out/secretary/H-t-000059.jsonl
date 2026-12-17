@@ -1,0 +1,1 @@
+{"at": "2026-12-17T00:46:20+08:00", "basis": ["draft/55 §4 归属与审计"], "decision": "已执笔", "duty": 1, "fail_open": false, "from": "secretary/H", "instance_code": "t-000059", "instance_why": "", "kind": "secretary_handoff", "mid": "000002", "reason": "替本体执笔一行交接手稿（sender 仍是被服务的角色）", "role": "H", "seq": 1, "target": {"to": "G"}, "task_id": "t-000059"}

@@ -1,0 +1,12 @@
+- [2026-12-17 01:11:51] 第 33 步状态：V#1（t-000077）对 manuscripts/B/b-proof-000055.md（stmt:000368 第 2 条路径，现行正文 sha 5574de74…）判「有毛病」，defect_step=7 —— 第 7/9/11/12/15 步与 ## 依赖 表把 stmt:000205（concept triangle decomposition）当成 2k>n ⇒ p(G)=3 那条命题引，真正的是 stmt:000204（pre_theorem）；另有第 10 步一处重复字句。处置：不签发，需改稿后重送 V。V#2（t-000078，b-proof-000059，stmt:000368 第 3 条路径）仍在飞，final 会被拒到它回齐。
+
+已核实（前面步）：statements_unsigned=4（000069/000071/000072/000165）四条其实都有覆盖现行 proof_sha256 的 V 签，读数陈旧：000069 verifications/000069.jsonl v-000001..3（sha 50b0cccf）、000071 verifications/000071.jsonl v-000012/13（sha b0a85721）、000072 verifications/000072.jsonl v-000004（sha 42e4573c）、000165 verifications/000165.jsonl v-000001/2（sha c09d6aeb，grade=theorem，formal_by_proof[1]=verified）—— 特别是 000165 有签，不得放弃。
+
+manuscript_unsigned=6：submission_reading 给出 000055 signed=false、000059 signed=false（真正缺签，已派 V）；000061（signed_sha c18569a2）、000062/000063（signed_sha 033b3976）、000087（signed_sha 5cdd09a9）signed=true 但 state=unsubmitted（tasks.artifacts 无 mss: 记号，未入论文）。
+
+下一步（离开监控回合后做）：① 按 V 的 defect 改 b-proof-000055 的引用（000205→000204）与第 10 步重复字句；② 重送 V；③ 对 000059 视 V#2 结论同理；④ 把 4 条实已签的命题依据逐条落进回执给 M。
+- [2026-12-17 09:13:32] 第15步状态（顶层 B，台账号 t-000282，深度 2）：本趟被驱动的 `own.register_statement` 被受控拒，拒码 `action_needs_a_summoned_child`（原文：顶层 B 的工具面上没有 register_statement…只注入给被召唤的子 B（能派它的上层：M、A、D、E）……请走 M 派活）。同族 `own.ingest_manuscript`、`own.open_polish_copy` 同样被拒（同码）。我的出边只有 C/D/H/L/V —— 派不到 B；`conductor.escalate` 回 `not_caller`（父那一行就是我自己）；`message` 给 M 回 `no_reader`（m000093）。`final` 两次被收工门 `b_optimization_pending` 挡下（23 条 B 稿 optimized_state=not_recorded 的旧债，修它们要的 own.open_polish_copy/run_once 也不在本趟工具面上）。
+
+已取全的取证（逐字，未改字句）：`manuscripts/F/f-proof-000018.md`（45 行 / 8812 字），`## 命题` = 改述版正则图短有向圈参数定理（n≥3 整数；𝒢(n,k)、p(G)、f(n,k)、g(n) 四条记号 +(i)(ii)(iii) 三条结论）；`## 证明` = 第 1–15 步；`## 依赖` 表五行（stmt:000059 / 000002 / 000006 / 000204 / 000063）。稿内 V 签：已签=true、判词=成立、连续 3/3、正文 sha da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989（台账 verifications/pending/da9f….jsonl，u-000266/267/268，verifier agent-V-V2）；fs.stat sha256 c963950261f278530c9698e7ec08b7befa20da49df4812e88455f930040b93be（文件字节） vs 稿内正文 sha da9f…（正文口径）。table_search("正则图短有向圈") 0 行 ⇒ 确无重复行。
+
+要落地这一笔：需一个有 own.* 面的**被召唤子 B**（M / A / D / E 派）执行 register_statement（kind=theorem、label=改述版：正则图短有向圈参数定理、origin=own_result、statement_full/ proof_text 取自该稿、proof_manuscript=该稿，不传 statement_id=000368；quote_verified=null 因自产命题无文献引文）。

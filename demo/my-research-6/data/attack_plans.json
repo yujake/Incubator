@@ -3,13 +3,13 @@
   "rows": [
     {
       "plan_id": "000000",
-      "problem": "manuscripts/F/f-proof-000010.md（F 稿号 000010，原正文 sha 01f0cafa70eb…）第 9 步把本命题（B 侧登记为 stmt:000169）第 (i) 款的滑移吸收误述为邻域交不等式并自我引用，且该不等式正文未给出推导；第 11 步沿用同一归因；另每步末尾「（依据：…）」块重复两遍。按 late_fault#v-000003（defect_step=9, fault_kind=math）的判词修稿，在同一稿号上重交并重送 V 审。",
-      "problem_key": "f-proof-000010-resign-step9",
+      "problem": "命题 000368（稿 manuscripts/B/b-proof-000059.md，正文 sha cc3e810b96e9…）被 V 判 v-000011：命题 (ii) 只要求 2≤k≤n−1，未保证 𝒢(n,k)≠∅，而 f(n,k) 只在 𝒢(n,k)≠∅ 时定义，故 (ii) 的等价式在某些 k 上无真值（defect_scope=statement）。需按指定措辞重落一份 f-proof 手稿并重送 V，拿覆盖新 sha 的干净「成立」。",
+      "problem_key": "stmt-000368-fix-ii-domain",
       "for_question_id": null,
       "status": "attacking",
-      "rounds": 4,
+      "rounds": 2,
       "budget": {
-        "max_rounds": 5,
+        "max_rounds": 6,
         "max_parallel_subgoals": 2,
         "max_persist_attempts": 3,
         "max_depth": 2
@@ -17,741 +17,21 @@
       "subgoals": [
         {
           "sid": "s1",
-          "text": "修正 manuscripts/F/f-proof-000010.md 第 9 步：删去对本命题 stmt:000169 第 (i) 款的自我引用，改引在册可引的 stmt:000165 第 (i) 款（相邻顶点对 |N(u)∩N(v)| ≥ 2k−n ≥ 1），并在正文补出该不等式的容斥推导；同步修正第 11 步的连带归因、清理重复的「依据」块；命题陈述不改；在同一稿号 000010 上重交。",
+          "text": "落新 f-proof 手稿：(ii) 改为「(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；」，第 11 步末句改为指定措辞，其余 (i)(iii) 与第 1–10、12–15 步逐字不动",
           "owner": "F",
           "status": "in_progress",
           "evidence_ids": [],
           "experiment_ids": [],
           "proof_experiment_ids": [],
-          "blocked_reason": "交进来的产物没过既有校验（1 条）：steps[11] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）",
-          "attempts": 3,
+          "blocked_reason": "",
+          "attempts": 2,
           "negation_kind": null,
-          "testable": "attack.step 返回 manuscript_path=manuscripts/F/f-proof-000010.md 且 V 对该现行正文给出「成立」签；依赖表不再出现 stmt:000169、出现 stmt:000165 且落在第 9 步。",
+          "testable": "attack.step(product=proof) 落出 manuscripts/F/f-proof-<新号>.md，三节齐（## 命题 / ## 证明 / ## 依赖），依赖面列出 stmt:000059、000002、000006、000063、000204",
           "in_flight": false
-        }
-      ],
-      "history": [
-        {
-          "round": 1,
-          "sid": "s1",
-          "action": "no_change",
-          "outcome": "no_change",
-          "detail": "子目标 s1 的这一轮**拒收**：你用 `attack.step(product=…)` 交进来的这一份没通过**既有的产物校验**（一条闸都没有放宽）。逐条如下：\n- steps[11] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）\n改这几处，再把同一份交一次（这一轮**没有落稿、没有登记**，也没有花推理的那一笔）",
-          "evidence": [],
-          "at": "2026-12-16T00:44:45+08:00",
-          "refusal": {
-            "kind": "handed_product_refused",
-            "problems": [
-              "steps[11] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）"
-            ],
-            "next_step": "按上面逐条改那几步 / 那几格，再把同一份 `product` 交一次（`attack.step(plan_id=…, product=…)`）",
-            "label": "F 稿 000010 按 late_fault#v-000003 修第 9 步：改引 stmt:000165 第 (i) 款、删自我引用"
-          },
-          "review_rounds": {
-            "checked": false,
-            "submissions": null,
-            "rounds": null,
-            "items": [],
-            "kinds": {},
-            "why": "计划台账里没有现行稿的路径/正文 sha ⇒ 读不出这是第几次送审"
-          }
         },
         {
-          "round": 2,
-          "sid": "s1",
-          "action": "proof",
-          "outcome": "progress",
-          "detail": "论证（（未声明））：11 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000010.md`（一稿一份，正文 sha 1d8e2341c7ec…）；在册 `stmt:000169`（档位 `heuristic`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、4889 字、依赖段 5 行、正文引用 5 条；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（1d8e2341c7ec…）没有任何台账行；同一份稿（`manuscripts/F/f-proof-000010.md`）另有签（01f0cafa70eb…，签于 2026-12-12T12:21:27+08:00）⇒ 签的是旧版，要重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000010.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000169（手稿 manuscripts/F/f-proof-000010.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 稿 000010 按 late_fault#v-000003 修第 9 步：改引 stmt:000165 第 (i) 款、删自我引用 stmt:000169）",
-          "evidence": [
-            "stmt:000169"
-          ],
-          "at": "2026-12-16T00:45:15+08:00",
-          "product_detail": {
-            "product": "proof",
-            "label": "F 稿 000010 按 late_fault#v-000003 修第 9 步：改引 stmt:000165 第 (i) 款、删自我引用 stmt:000169",
-            "manuscript_id": "000010",
-            "self_assessment": {
-              "comprehensive": "comprehensive",
-              "enough_output": "some_output",
-              "partial_output": "partial_output",
-              "next_move": "本轮先按 late_fault#v-000003 的 defect_step=9 交修正稿（第 9 步改引 stmt:000165 第 (i) 款、删 stmt:000169 自我引用，第 11 步归因同步改正、补上 cites，清掉重复「（依据：…）」块）；落稿拿到 manuscript_path 后立即派 V 审 manuscripts/F/f-proof-000010.md（只给 proof_manuscript，不传 statement_id / proof_no），等 V 的两态结论。",
-              "why": "第 9 步的缺陷是归属错位＋自我引用：正确出处是 stmt:000165 第 (i) 款（grade=pre_theorem、kind=lemma、status=active、V 签 u-000162 未被撤回），用它替换 stmt:000169 并让第 11 步不再引 stmt:000169，可同时消掉三条 error/warning 的根。"
-            },
-            "proposition": "设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），且 k > n/2。设 𝓕 是 G 的一族三角形，其中任意两个不同三角形不共享顶点（即 V(T)∩V(T')=∅ 对 T≠T' 成立）；每个 T∈𝓕 配给一个循环定向（T 的三条边各取一个方向、构成一个有向 3-圈），D 记这些有向边之集，S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|。则下列六款成立（R=∅ 时 (i)(ii)(iii)(v) 为空真）：(i)【滑移吸收】对任意 v∈R 与任意 T={a,b,c}∈𝓕，若 va,vb∈E(G)，则 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形，且存在 𝓕' 的循环定向，其弧集 D' 满足：D∖D' 中每条无向边若在 D' 中有方向，则与它在 D 中的原方向相同（旧方向一个都不翻转），边 ab 保留其在 D 中的原方向，新增方向只落在 va 与 vb 两条边上；𝓕' 的覆盖集等于 (S∖{c})∪{v}，故 |S| 不变；(ii)【鸽笼判据】对任意 v∈R，若 |N(v)∩S| ≥ m+1，则存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)，即 (i) 的假设被满足；(iii)【计数充分条件】对任意 v∈R，|N(v)∩S| ≥ k−n+3m；因此当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，(ii) 适用；(iv)【闭合特征】若 𝓕 极大（即不存在顶点集与 S 不交的三角形），则 G[R] 不含三角形，且 G 的每个三角形至少含 S 的一个顶点；(v)【支撑事实】若 𝓕 极大、2k>n 且 R≠∅，则每个 v∈R 满足 N(v)∩S≠∅；(vi)【生长】若 T 是 G 的三角形且 V(T)∩S=∅，则 𝓕∪{T} 仍是一族两两不共享顶点的三角形，任取 T 的一个循环定向并入 D 既不翻转 D 中任何已有方向也不产生冲突，覆盖集变为 S∪V(T)（|S| 增加 3）。",
-            "steps": [
-              {
-                "n": 1,
-                "text": "前提与记号：设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），2k>n（即 k>n/2）。𝓕 是 G 的一族三角形，任意两个不同的 T≠T' 满足 V(T)∩V(T')=∅；每个 T∈𝓕 配给一个循环定向，即 T 的三条边各取一个方向、构成一个有向 3-圈；D 是这些有向边之集。因为不同三角形无公共顶点，不同三角形的边互不相同，故 D 中每条无向边恰有一个方向；又 D 的每条边的两个端点都落在 S 内。记 S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|；因 𝓕 中三角形两两不交，|S|=3m 且 |R|=n−3m。另由 2k>n≥1 得 k≥1，故每个顶点都有邻点。（前提；连通性与无桥性在本引理的推导中不被用到，故结论对更弱的假设也成立）",
-                "cites": [
-                  "stmt:000002",
-                  "stmt:000006",
-                  "stmt:000059",
-                  "stmt:000135"
-                ],
-                "assumption": true,
-                "role": "推导步（被声明成前提）",
-                "problem": "第 1 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
-              },
-              {
-                "n": 2,
-                "text": "命题 (i) 的三角形部分：设 v∈R、T={a,b,c}∈𝓕，且 va,vb∈E(G)。因 T 是三角形，ab∈E(G) 且 a、b、c 互异；因 v∈R=V∖S 而 a,b,c∈V(T)⊆S，故 v∉{a,b,c}。于是 {v,a,b} 的三个顶点互异，其三条边 va、vb、ab 全在 E(G) 中，故 {v,a,b} 是 G 的三角形。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 3,
-                "text": "命题 (i) 的两两不交与覆盖集：对任意 T'∈𝓕∖{T}：由 v∉S 与 V(T')⊆S 得 v∉V(T')；由 a,b∈V(T) 与 V(T)∩V(T')=∅ 得 a,b∉V(T')；故 {v,a,b}∩V(T')=∅。𝓕∖{T} 内部仍两两不交，且 {v,a,b}≠T（因 v∉V(T)），故 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形。𝓕' 的覆盖集是 {v,a,b}∪∪_{T'∈𝓕∖{T}}V(T') = (S∖{a,b,c})∪{v,a,b} = (S∖{c})∪{v}；因 a、b、c 互异，该集合与 S 的基数相同，即滑移不改变覆盖集大小。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 4,
-                "text": "命题 (i) 的定向：T 的循环定向使边 ab 在 D 中恰有一个方向。若该方向为 a→b，则给新三角形 {v,a,b} 取方向 a→b、v→a、b→v；若为 b→a，则取 b→a、a→v、v→b。两种情形下 ab 的方向与 D 中的原方向逐字相同（被翻转的旧边数为零），D 中 T 的另两条弧被删除，新增方向只落在 va 与 vb 上。又 va、vb 不在 D 中（D 的每条边两端都在 S 内而 v∉S），故 D'=(D∖{T 的另两条弧})∪{va、vb 上的上述两个方向} 相容：每条无向边在 D' 中至多有一个方向，符合有向图的口径。",
-                "cites": [
-                  "stmt:000002",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 5,
-                "text": "命题 (ii) 的鸽笼判据：S 被 𝓕 划分成 m 个两两不交的三元组 V(T)（T∈𝓕）。若每个三元组至多含 N(v)∩S 的一个顶点，则 |N(v)∩S|≤m；故当 |N(v)∩S|≥m+1 时，必存在 T∈𝓕 使 V(T) 中至少有两个 v 的邻点，取互异的 a,b∈V(T)∩N(v)，则 va,vb∈E(G)（由 a,b∈N(v)）且 ab∈E(G)（由 T 是三角形），即 T={a,b,c} 与 v 满足 (i) 的全部假设。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 6,
-                "text": "命题 (iii) 的计数：设 v∈R。由 k-正则性得 |N(v)|=k，而 N(v) 分成 N(v)∩S 与 N(v)∩R 两部分，故 |N(v)∩S| = k − |N(v)∩R| ≥ k − |R| = k − (n−3m)。",
-                "cites": [
-                  "stmt:000059"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 7,
-                "text": "命题 (iii) 的充分条件：把上一步的下界与 m+1 比较，k−(n−3m) ≥ m+1 等价于 k+2m ≥ n+1。故当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，于是 (ii) 的假设满足，从而 v 在同一旧三角形 T 上有两个邻点 a,b，(i) 的滑移吸收可用。",
-                "cites": [
-                  "stmt:000059"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 8,
-                "text": "命题 (iv) 的闭合特征：设 𝓕 极大，即不存在顶点集与 S 不交的三角形。若 G[R] 含有三角形 {x,y,z}⊆R，则 V({x,y,z})∩S=∅，且其三条边 xy、yz、zx 都不在 D 中（D 的每条边两端都在 S 内），故 𝓕∪{{x,y,z}} 仍是 G 的一族两两不共享顶点的三角形（新三角形与每个 T∈𝓕 顶点不交、边也不与 D 冲突），与 𝓕 的极大性矛盾。故 G[R] 不含三角形，等价地 G 的每个三角形至少含 S 的一个顶点。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 9,
-                "text": "命题 (v) 的支撑事实：设 𝓕 极大、2k>n 且 R≠∅，取 v∈R；由第 1 步 k≥1 得 N(v)≠∅，取 u∈N(v)，即 u 与 v 相邻。因 G 是 n 个顶点的简单图、k-正则且 2k>n，stmt:000165 的假设全部满足，故由 stmt:000165 的第 (i) 款得 |N(u)∩N(v)| ≥ 2k−n ≥ 1，从而存在 w∈N(u)∩N(v)，即 w 同时与 u、v 都相邻（且因 G 无自环，w≠u、w≠v，又 u≠v，故 u、v、w 互异）。若 N(v)∩S=∅，则由 u∈N(v) 得 u∈R，由 w∈N(v) 得 w∈R，于是 {v,u,w}⊆R 且 u、v、w 两两相邻，即 G[R] 含三角形 {v,u,w}，与第 8 步的结论（𝓕 极大 ⇒ G[R] 不含三角形）矛盾。故 N(v)∩S≠∅。",
-                "cites": [
-                  "stmt:000165",
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 10,
-                "text": "命题 (vi) 的生长：设 T 是 G 的三角形且 V(T)∩S=∅。则对每个 T'∈𝓕 有 V(T)∩V(T')=∅，故 𝓕∪{T} 是一族两两不共享顶点的三角形；又 T 的三条边都不在 D 中（D 的每条边两端都在 S 内），故任取 T 的一个循环定向并入 D 既不翻转任何已有方向、也不产生同边两向的冲突，覆盖集由 S 变为 S∪V(T)，其大小比 |S| 多 3。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000002"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 11,
-                "text": "结论：第 2–4 步给出 (i)，第 5 步给出 (ii)，第 6–7 步给出 (iii)，第 8 步给出 (iv)，第 9 步给出 (v)，第 10 步给出 (vi)，故六款全部成立。吸收的两个可判定充分条件分别是：其一，存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)（这正是 (i) 的直接假设），此时滑移吸收可用、覆盖集大小不变；它的充分条件是 |N(v)∩S| ≥ m+1（第 5 步鸽笼判据），而第 6–7 步又给出更易核对的充分条件 k+2m ≥ n+1。其二，存在与 S 不交的 G 的三角形，此时生长可用（第 10 步）、覆盖集增大 3。反之，若同时满足 (b) 对每个 T∈𝓕，V(T) 至多含 N(v)∩S 的一个顶点，且 (c) 不存在与 S 不交的 G 的三角形，则本引理不提供 v 的吸收步骤，也不声称该情形下存在吸收，此分支留给闭合计数。(b) 已蕴含 |N(v)∩S| ≤ m（每个 T 至多贡献 1 个、共 m 个；这里用到 S 是 m 个两两不交三元组 V(T) 的并），即第 5 步的鸽笼充分条件失效；但反向不成立：|N(v)∩S| ≤ m 本身并不蕴含 (b)，此时仍可能某个 T∈𝓕 含 N(v)∩S 的两个顶点，(i) 的直接假设因此成立、滑移吸收照样可触发。(c) 与 (b) 互不蕴含。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              }
-            ],
-            "problems": [
-              "第 1 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
-            ],
-            "proposition_kind": "lemma"
-          },
-          "product": "proof",
-          "strategy": "",
-          "best_partial": [],
-          "statement_id": "000169",
-          "v_sign": {
-            "state": "waiting",
-            "label": "待签",
-            "delivered": false,
-            "channel": "",
-            "ledger": "",
-            "submitted": false,
-            "skipped": false,
-            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（1d8e2341c7ec…）没有任何台账行；同一份稿（`manuscripts/F/f-proof-000010.md`）另有签（01f0cafa70eb…，签于 2026-12-12T12:21:27+08:00）⇒ 签的是旧版，要重送 ⇒ 派 V 审这一份、拿到签才算交差"
-          },
-          "delivery": {
-            "checked": true,
-            "total": 1,
-            "signed_count": 0,
-            "pending_count": 1,
-            "unsigned_count": 0,
-            "proof_count": 0,
-            "abandoned_count": 0,
-            "unfinished_count": 1,
-            "coverage": "0/1",
-            "state": "outputs_unsigned",
-            "legal_stop": false,
-            "delivered": false
-          },
-          "delivered": false,
-          "self_assessment": {
-            "comprehensive": "comprehensive",
-            "enough_output": "some_output",
-            "partial_output": "partial_output",
-            "next_move": "本轮先按 late_fault#v-000003 的 defect_step=9 交修正稿（第 9 步改引 stmt:000165 第 (i) 款、删 stmt:000169 自我引用，第 11 步归因同步改正、补上 cites，清掉重复「（依据：…）」块）；落稿拿到 manuscript_path 后立即派 V 审 manuscripts/F/f-proof-000010.md（只给 proof_manuscript，不传 statement_id / proof_no），等 V 的两态结论。",
-            "why": "第 9 步的缺陷是归属错位＋自我引用：正确出处是 stmt:000165 第 (i) 款（grade=pre_theorem、kind=lemma、status=active、V 签 u-000162 未被撤回），用它替换 stmt:000169 并让第 11 步不再引 stmt:000169，可同时消掉三条 error/warning 的根。"
-          },
-          "report_path": "work/F/attack-000000.md",
-          "signed_precheck": {
-            "checked": false,
-            "state": "unknown",
-            "verdict": "allow",
-            "manuscript_id": "000010",
-            "manuscript_path": "manuscripts/F/f-proof-000010.md",
-            "body_sha": "1d8e2341c7ec9116fa448453806e21125bb093eceaab0109d6cf4aae63b267b5",
-            "signed_sha": "",
-            "sign_id": "",
-            "sign_at": "",
-            "submission_checked": true,
-            "submission_why": "签状态 unknown：`tasks.artifacts` 里没有 f-proof 稿号 000010 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
-            "why": "签状态 unknown（没查成）⇒ 放行：读不到 ≠ 已签。签状态 unknown：`tasks.artifacts` 里没有 f-proof 稿号 000010 的 `mss:` 记号 ⇒ 未提交（via 没有来源）"
-          },
-          "proof_mode": "rewritten",
-          "proof_registered": false,
-          "proof_rewritten": true,
-          "proof_sha256": "1d8e2341c7ec9116fa448453806e21125bb093eceaab0109d6cf4aae63b267b5",
-          "proof_label": "F 攻坚 000000 子目标 s1",
-          "proof_section_hashes": {
-            "## 命题": "96332cb32e2df666681b4df0b2a851c283f7642b7ac2aec5b0f390b244d4bffa",
-            "## 证明": "1d8e2341c7ec9116fa448453806e21125bb093eceaab0109d6cf4aae63b267b5",
-            "## 依赖": "6c415e378fddb082753e9160a22fbed759474045b3b3497ea0ab022f65774bf3"
-          },
-          "manuscript_migrated": false,
-          "manuscript_path": "manuscripts/F/f-proof-000010.md",
-          "manuscript_id": "000010",
-          "manuscript_id_source": "given",
-          "review_rounds": {
-            "checked": true,
-            "manuscript": "manuscripts/F/f-proof-000010.md",
-            "proof_sha256": "1d8e2341c7ec9116fa448453806e21125bb093eceaab0109d6cf4aae63b267b5",
-            "submissions": 0,
-            "rounds": 0,
-            "items": [],
-            "kinds": {},
-            "why": "同一份正文（`manuscripts/F/f-proof-000010.md` / 1d8e2341c7ec…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
-            "legacy_rows": 0
-          }
-        },
-        {
-          "round": 3,
-          "sid": "s1",
-          "action": "proof",
-          "outcome": "progress",
-          "detail": "论证（（未声明））：11 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000010.md`（一稿一份，正文 sha 1cf28bf00c1d…）；在册 `stmt:000169`（档位 `heuristic`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、4874 字、依赖段 5 行、正文引用 5 条；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（1cf28bf00c1d…）没有任何台账行；同一份稿（`manuscripts/F/f-proof-000010.md`）另有签（01f0cafa70eb…，签于 2026-12-12T12:21:27+08:00）⇒ 签的是旧版，要重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000010.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000169（手稿 manuscripts/F/f-proof-000010.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 稿 000010 修第 11 步：按 u-000258 删去「(c) 与 (b) 互不蕴含」无依据断言）",
-          "evidence": [
-            "stmt:000169"
-          ],
-          "at": "2026-12-16T00:55:09+08:00",
-          "product_detail": {
-            "product": "proof",
-            "label": "F 稿 000010 修第 11 步：按 u-000258 删去「(c) 与 (b) 互不蕴含」无依据断言",
-            "manuscript_id": "000010",
-            "self_assessment": {
-              "comprehensive": "comprehensive",
-              "enough_output": "some_output",
-              "partial_output": "partial_output",
-              "next_move": "第 11 步按 V（u-000258，defect_step=11、kind=无依据断言）的判词定点删去「(c) 与 (b) 互不蕴含。」这一句（其余文字逐字不动，命题与依赖面不动）；落稿拿到新正文 sha 后立即派 V 审 manuscripts/F/f-proof-000010.md（只给 proof_manuscript，不传 statement_id / proof_no），等 V 的两态判词。",
-              "why": "V 的 finding 只点名第 11 步末句「(c) 与 (b) 互不蕴含」无依据，并给出「补两个反例或删去该断言」两条路；删去该断言是最小改动、不引入新断言，其余曾被本 V 读过的文字一律不动，故改这一句。"
-            },
-            "proposition": "设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），且 k > n/2。设 𝓕 是 G 的一族三角形，其中任意两个不同三角形不共享顶点（即 V(T)∩V(T')=∅ 对 T≠T' 成立）；每个 T∈𝓕 配给一个循环定向（T 的三条边各取一个方向、构成一个有向 3-圈），D 记这些有向边之集，S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|。则下列六款成立（R=∅ 时 (i)(ii)(iii)(v) 为空真）：(i)【滑移吸收】对任意 v∈R 与任意 T={a,b,c}∈𝓕，若 va,vb∈E(G)，则 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形，且存在 𝓕' 的循环定向，其弧集 D' 满足：D∖D' 中每条无向边若在 D' 中有方向，则与它在 D 中的原方向相同（旧方向一个都不翻转），边 ab 保留其在 D 中的原方向，新增方向只落在 va 与 vb 两条边上；𝓕' 的覆盖集等于 (S∖{c})∪{v}，故 |S| 不变；(ii)【鸽笼判据】对任意 v∈R，若 |N(v)∩S| ≥ m+1，则存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)，即 (i) 的假设被满足；(iii)【计数充分条件】对任意 v∈R，|N(v)∩S| ≥ k−n+3m；因此当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，(ii) 适用；(iv)【闭合特征】若 𝓕 极大（即不存在顶点集与 S 不交的三角形），则 G[R] 不含三角形，且 G 的每个三角形至少含 S 的一个顶点；(v)【支撑事实】若 𝓕 极大、2k>n 且 R≠∅，则每个 v∈R 满足 N(v)∩S≠∅；(vi)【生长】若 T 是 G 的三角形且 V(T)∩S=∅，则 𝓕∪{T} 仍是一族两两不共享顶点的三角形，任取 T 的一个循环定向并入 D 既不翻转 D 中任何已有方向也不产生冲突，覆盖集变为 S∪V(T)（|S| 增加 3）。",
-            "steps": [
-              {
-                "n": 1,
-                "text": "前提与记号：设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），2k>n（即 k>n/2）。𝓕 是 G 的一族三角形，任意两个不同的 T≠T' 满足 V(T)∩V(T')=∅；每个 T∈𝓕 配给一个循环定向，即 T 的三条边各取一个方向、构成一个有向 3-圈；D 是这些有向边之集。因为不同三角形无公共顶点，不同三角形的边互不相同，故 D 中每条无向边恰有一个方向；又 D 的每条边的两个端点都落在 S 内。记 S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|；因 𝓕 中三角形两两不交，|S|=3m 且 |R|=n−3m。另由 2k>n≥1 得 k≥1，故每个顶点都有邻点。（前提；连通性与无桥性在本引理的推导中不被用到，故结论对更弱的假设也成立）",
-                "cites": [
-                  "stmt:000002",
-                  "stmt:000006",
-                  "stmt:000059",
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 2,
-                "text": "命题 (i) 的三角形部分：设 v∈R、T={a,b,c}∈𝓕，且 va,vb∈E(G)。因 T 是三角形，ab∈E(G) 且 a、b、c 互异；因 v∈R=V∖S 而 a,b,c∈V(T)⊆S，故 v∉{a,b,c}。于是 {v,a,b} 的三个顶点互异，其三条边 va、vb、ab 全在 E(G) 中，故 {v,a,b} 是 G 的三角形。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 3,
-                "text": "命题 (i) 的两两不交与覆盖集：对任意 T'∈𝓕∖{T}：由 v∉S 与 V(T')⊆S 得 v∉V(T')；由 a,b∈V(T) 与 V(T)∩V(T')=∅ 得 a,b∉V(T')；故 {v,a,b}∩V(T')=∅。𝓕∖{T} 内部仍两两不交，且 {v,a,b}≠T（因 v∉V(T)），故 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形。𝓕' 的覆盖集是 {v,a,b}∪∪_{T'∈𝓕∖{T}}V(T') = (S∖{a,b,c})∪{v,a,b} = (S∖{c})∪{v}；因 a、b、c 互异，该集合与 S 的基数相同，即滑移不改变覆盖集大小。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 4,
-                "text": "命题 (i) 的定向：T 的循环定向使边 ab 在 D 中恰有一个方向。若该方向为 a→b，则给新三角形 {v,a,b} 取方向 a→b、v→a、b→v；若为 b→a，则取 b→a、a→v、v→b。两种情形下 ab 的方向与 D 中的原方向逐字相同（被翻转的旧边数为零），D 中 T 的另两条弧被删除，新增方向只落在 va 与 vb 上。又 va、vb 不在 D 中（D 的每条边两端都在 S 内而 v∉S），故 D'=(D∖{T 的另两条弧})∪{va、vb 上的上述两个方向} 相容：每条无向边在 D' 中至多有一个方向，符合有向图的口径。",
-                "cites": [
-                  "stmt:000002",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 5,
-                "text": "命题 (ii) 的鸽笼判据：S 被 𝓕 划分成 m 个两两不交的三元组 V(T)（T∈𝓕）。若每个三元组至多含 N(v)∩S 的一个顶点，则 |N(v)∩S|≤m；故当 |N(v)∩S|≥m+1 时，必存在 T∈𝓕 使 V(T) 中至少有两个 v 的邻点，取互异的 a,b∈V(T)∩N(v)，则 va,vb∈E(G)（由 a,b∈N(v)）且 ab∈E(G)（由 T 是三角形），即 T={a,b,c} 与 v 满足 (i) 的全部假设。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 6,
-                "text": "命题 (iii) 的计数：设 v∈R。由 k-正则性得 |N(v)|=k，而 N(v) 分成 N(v)∩S 与 N(v)∩R 两部分，故 |N(v)∩S| = k − |N(v)∩R| ≥ k − |R| = k − (n−3m)。",
-                "cites": [
-                  "stmt:000059"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 7,
-                "text": "命题 (iii) 的充分条件：把上一步的下界与 m+1 比较，k−(n−3m) ≥ m+1 等价于 k+2m ≥ n+1。故当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，于是 (ii) 的假设满足，从而 v 在同一旧三角形 T 上有两个邻点 a,b，(i) 的滑移吸收可用。",
-                "cites": [
-                  "stmt:000059"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 8,
-                "text": "命题 (iv) 的闭合特征：设 𝓕 极大，即不存在顶点集与 S 不交的三角形。若 G[R] 含有三角形 {x,y,z}⊆R，则 V({x,y,z})∩S=∅，且其三条边 xy、yz、zx 都不在 D 中（D 的每条边两端都在 S 内），故 𝓕∪{{x,y,z}} 仍是 G 的一族两两不共享顶点的三角形（新三角形与每个 T∈𝓕 顶点不交、边也不与 D 冲突），与 𝓕 的极大性矛盾。故 G[R] 不含三角形，等价地 G 的每个三角形至少含 S 的一个顶点。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 9,
-                "text": "命题 (v) 的支撑事实：设 𝓕 极大、2k>n 且 R≠∅，取 v∈R；由第 1 步 k≥1 得 N(v)≠∅，取 u∈N(v)，即 u 与 v 相邻。因 G 是 n 个顶点的简单图、k-正则且 2k>n，stmt:000165 的假设全部满足，故由 stmt:000165 的第 (i) 款得 |N(u)∩N(v)| ≥ 2k−n ≥ 1，从而存在 w∈N(u)∩N(v)，即 w 同时与 u、v 都相邻（且因 G 无自环，w≠u、w≠v，又 u≠v，故 u、v、w 互异）。若 N(v)∩S=∅，则由 u∈N(v) 得 u∈R，由 w∈N(v) 得 w∈R，于是 {v,u,w}⊆R 且 u、v、w 两两相邻，即 G[R] 含三角形 {v,u,w}，与第 8 步的结论（𝓕 极大 ⇒ G[R] 不含三角形）矛盾。故 N(v)∩S≠∅。",
-                "cites": [
-                  "stmt:000165",
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 10,
-                "text": "命题 (vi) 的生长：设 T 是 G 的三角形且 V(T)∩S=∅。则对每个 T'∈𝓕 有 V(T)∩V(T')=∅，故 𝓕∪{T} 是一族两两不共享顶点的三角形；又 T 的三条边都不在 D 中（D 的每条边两端都在 S 内），故任取 T 的一个循环定向并入 D 既不翻转任何已有方向、也不产生同边两向的冲突，覆盖集由 S 变为 S∪V(T)，其大小比 |S| 多 3。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000002"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 11,
-                "text": "结论：第 2–4 步给出 (i)，第 5 步给出 (ii)，第 6–7 步给出 (iii)，第 8 步给出 (iv)，第 9 步给出 (v)，第 10 步给出 (vi)，故六款全部成立。吸收的两个可判定充分条件分别是：其一，存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)（这正是 (i) 的直接假设），此时滑移吸收可用、覆盖集大小不变；它的充分条件是 |N(v)∩S| ≥ m+1（第 5 步鸽笼判据），而第 6–7 步又给出更易核对的充分条件 k+2m ≥ n+1。其二，存在与 S 不交的 G 的三角形，此时生长可用（第 10 步）、覆盖集增大 3。反之，若同时满足 (b) 对每个 T∈𝓕，V(T) 至多含 N(v)∩S 的一个顶点，且 (c) 不存在与 S 不交的 G 的三角形，则本引理不提供 v 的吸收步骤，也不声称该情形下存在吸收，此分支留给闭合计数。(b) 已蕴含 |N(v)∩S| ≤ m（每个 T 至多贡献 1 个、共 m 个；这里用到 S 是 m 个两两不交三元组 V(T) 的并），即第 5 步的鸽笼充分条件失效。但反向不成立：|N(v)∩S| ≤ m 本身并不蕴含 (b)，此时仍可能某个 T∈𝓕 含 N(v)∩S 的两个顶点，(i) 的直接假设因此成立、滑移吸收照样可触发。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              }
-            ],
-            "problems": [],
-            "proposition_kind": "lemma"
-          },
-          "product": "proof",
-          "strategy": "",
-          "best_partial": [],
-          "statement_id": "000169",
-          "v_sign": {
-            "state": "waiting",
-            "label": "待签",
-            "delivered": false,
-            "channel": "",
-            "ledger": "",
-            "submitted": false,
-            "skipped": false,
-            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（1cf28bf00c1d…）没有任何台账行；同一份稿（`manuscripts/F/f-proof-000010.md`）另有签（01f0cafa70eb…，签于 2026-12-12T12:21:27+08:00）⇒ 签的是旧版，要重送 ⇒ 派 V 审这一份、拿到签才算交差"
-          },
-          "delivery": {
-            "checked": true,
-            "total": 1,
-            "signed_count": 0,
-            "pending_count": 1,
-            "unsigned_count": 0,
-            "proof_count": 0,
-            "abandoned_count": 0,
-            "unfinished_count": 1,
-            "coverage": "0/1",
-            "state": "outputs_unsigned",
-            "legal_stop": false,
-            "delivered": false
-          },
-          "delivered": false,
-          "self_assessment": {
-            "comprehensive": "comprehensive",
-            "enough_output": "some_output",
-            "partial_output": "partial_output",
-            "next_move": "第 11 步按 V（u-000258，defect_step=11、kind=无依据断言）的判词定点删去「(c) 与 (b) 互不蕴含。」这一句（其余文字逐字不动，命题与依赖面不动）；落稿拿到新正文 sha 后立即派 V 审 manuscripts/F/f-proof-000010.md（只给 proof_manuscript，不传 statement_id / proof_no），等 V 的两态判词。",
-            "why": "V 的 finding 只点名第 11 步末句「(c) 与 (b) 互不蕴含」无依据，并给出「补两个反例或删去该断言」两条路；删去该断言是最小改动、不引入新断言，其余曾被本 V 读过的文字一律不动，故改这一句。"
-          },
-          "report_path": "work/F/attack-000000.md",
-          "signed_precheck": {
-            "checked": true,
-            "state": "unsigned",
-            "verdict": "allow",
-            "manuscript_id": "000010",
-            "manuscript_path": "manuscripts/F/f-proof-000010.md",
-            "body_sha": "1cf28bf00c1dbed5f50d6af451fd89eb847938cb06e9528d4a453cb83c120d5e",
-            "signed_sha": "",
-            "sign_id": "",
-            "sign_at": "",
-            "submission_checked": true,
-            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000010 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
-            "why": "这一份正文没有签（signed=False）⇒ 放行"
-          },
-          "proof_mode": "rewritten",
-          "proof_registered": false,
-          "proof_rewritten": true,
-          "proof_sha256": "1cf28bf00c1dbed5f50d6af451fd89eb847938cb06e9528d4a453cb83c120d5e",
-          "proof_label": "F 攻坚 000000 子目标 s1",
-          "proof_section_hashes": {
-            "## 命题": "96332cb32e2df666681b4df0b2a851c283f7642b7ac2aec5b0f390b244d4bffa",
-            "## 证明": "1cf28bf00c1dbed5f50d6af451fd89eb847938cb06e9528d4a453cb83c120d5e",
-            "## 依赖": "6c415e378fddb082753e9160a22fbed759474045b3b3497ea0ab022f65774bf3"
-          },
-          "manuscript_migrated": false,
-          "manuscript_path": "manuscripts/F/f-proof-000010.md",
-          "manuscript_id": "000010",
-          "manuscript_id_source": "given",
-          "review_rounds": {
-            "checked": true,
-            "manuscript": "manuscripts/F/f-proof-000010.md",
-            "proof_sha256": "1cf28bf00c1dbed5f50d6af451fd89eb847938cb06e9528d4a453cb83c120d5e",
-            "submissions": 0,
-            "rounds": 0,
-            "items": [],
-            "kinds": {},
-            "why": "同一份正文（`manuscripts/F/f-proof-000010.md` / 1cf28bf00c1d…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
-            "legacy_rows": 0
-          }
-        },
-        {
-          "round": 4,
-          "sid": "s1",
-          "action": "proof",
-          "outcome": "progress",
-          "detail": "论证（（未声明））：11 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000010.md`（一稿一份，正文 sha 30e6df91c9d4…）；在册 `stmt:000169`（档位 `heuristic`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、4977 字、依赖段 5 行、正文引用 5 条；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（30e6df91c9d4…）没有任何台账行；同一份稿（`manuscripts/F/f-proof-000010.md`）另有签（01f0cafa70eb…，签于 2026-12-12T12:21:27+08:00）⇒ 签的是旧版，要重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000010.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000169（手稿 manuscripts/F/f-proof-000010.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 稿 000010 修第 5 步（u-000259 defect_step=5）：补设 v∈R，明确 (i) 的假设含 v∈R）",
-          "evidence": [
-            "stmt:000169"
-          ],
-          "at": "2026-12-16T00:58:40+08:00",
-          "product_detail": {
-            "product": "proof",
-            "label": "F 稿 000010 修第 5 步（u-000259 defect_step=5）：补设 v∈R，明确 (i) 的假设含 v∈R",
-            "manuscript_id": "000010",
-            "self_assessment": {
-              "comprehensive": "comprehensive",
-              "enough_output": "some_output",
-              "partial_output": "partial_output",
-              "next_move": "拿到新正文 sha 后立即派 V 审 manuscripts/F/f-proof-000010.md（只给 proof_manuscript，不传 statement_id / proof_no）；若 V 再判有毛病，按新 defect_step 就地点改再送。",
-              "why": "V（u-000259，defect_step=5）只点名第 5 步：断言 T 与 v 满足 (i) 全部假设却未设 v∈R。已在本步第 5 步开头补「设 v∈R」并在结尾明写 (i) 的假设含 v∈R、v∉{a,b}；第 7 步补「承第 6 步，设 v∈R」保持口径一致；其余文字逐字不动，命题与依赖面不动。"
-            },
-            "proposition": "设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），且 k > n/2。设 𝓕 是 G 的一族三角形，其中任意两个不同三角形不共享顶点（即 V(T)∩V(T')=∅ 对 T≠T' 成立）；每个 T∈𝓕 配给一个循环定向（T 的三条边各取一个方向、构成一个有向 3-圈），D 记这些有向边之集，S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|。则下列六款成立（R=∅ 时 (i)(ii)(iii)(v) 为空真）：(i)【滑移吸收】对任意 v∈R 与任意 T={a,b,c}∈𝓕，若 va,vb∈E(G)，则 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形，且存在 𝓕' 的循环定向，其弧集 D' 满足：D∖D' 中每条无向边若在 D' 中有方向，则与它在 D 中的原方向相同（旧方向一个都不翻转），边 ab 保留其在 D 中的原方向，新增方向只落在 va 与 vb 两条边上；𝓕' 的覆盖集等于 (S∖{c})∪{v}，故 |S| 不变；(ii)【鸽笼判据】对任意 v∈R，若 |N(v)∩S| ≥ m+1，则存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)，即 (i) 的假设被满足；(iii)【计数充分条件】对任意 v∈R，|N(v)∩S| ≥ k−n+3m；因此当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，(ii) 适用；(iv)【闭合特征】若 𝓕 极大（即不存在顶点集与 S 不交的三角形），则 G[R] 不含三角形，且 G 的每个三角形至少含 S 的一个顶点；(v)【支撑事实】若 𝓕 极大、2k>n 且 R≠∅，则每个 v∈R 满足 N(v)∩S≠∅；(vi)【生长】若 T 是 G 的三角形且 V(T)∩S=∅，则 𝓕∪{T} 仍是一族两两不共享顶点的三角形，任取 T 的一个循环定向并入 D 既不翻转 D 中任何已有方向也不产生冲突，覆盖集变为 S∪V(T)（|S| 增加 3）。",
-            "steps": [
-              {
-                "n": 1,
-                "text": "前提与记号：设 G 是 n 个顶点的连通、无桥、简单图，k 为正整数，G 是 k-正则的（每个顶点恰有 k 个邻点），2k>n（即 k>n/2）。𝓕 是 G 的一族三角形，任意两个不同的 T≠T' 满足 V(T)∩V(T')=∅；每个 T∈𝓕 配给一个循环定向，即 T 的三条边各取一个方向、构成一个有向 3-圈；D 是这些有向边之集。因为不同三角形无公共顶点，不同三角形的边互不相同，故 D 中每条无向边恰有一个方向；又 D 的每条边的两个端点都落在 S 内。记 S=∪_{T∈𝓕}V(T)，R=V(G)∖S，m=|𝓕|；因 𝓕 中三角形两两不交，|S|=3m 且 |R|=n−3m。另由 2k>n≥1 得 k≥1，故每个顶点都有邻点。（前提；连通性与无桥性在本引理的推导中不被用到，故结论对更弱的假设也成立）",
-                "cites": [
-                  "stmt:000002",
-                  "stmt:000006",
-                  "stmt:000059",
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 2,
-                "text": "命题 (i) 的三角形部分：设 v∈R、T={a,b,c}∈𝓕，且 va,vb∈E(G)。因 T 是三角形，ab∈E(G) 且 a、b、c 互异；因 v∈R=V∖S 而 a,b,c∈V(T)⊆S，故 v∉{a,b,c}。于是 {v,a,b} 的三个顶点互异，其三条边 va、vb、ab 全在 E(G) 中，故 {v,a,b} 是 G 的三角形。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 3,
-                "text": "命题 (i) 的两两不交与覆盖集：对任意 T'∈𝓕∖{T}：由 v∉S 与 V(T')⊆S 得 v∉V(T')；由 a,b∈V(T) 与 V(T)∩V(T')=∅ 得 a,b∉V(T')；故 {v,a,b}∩V(T')=∅。𝓕∖{T} 内部仍两两不交，且 {v,a,b}≠T（因 v∉V(T)），故 𝓕'=(𝓕∖{T})∪{{v,a,b}} 仍是 G 的一族两两不共享顶点的三角形。𝓕' 的覆盖集是 {v,a,b}∪∪_{T'∈𝓕∖{T}}V(T') = (S∖{a,b,c})∪{v,a,b} = (S∖{c})∪{v}；因 a、b、c 互异，该集合与 S 的基数相同，即滑移不改变覆盖集大小。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 4,
-                "text": "命题 (i) 的定向：T 的循环定向使边 ab 在 D 中恰有一个方向。若该方向为 a→b，则给新三角形 {v,a,b} 取方向 a→b、v→a、b→v；若为 b→a，则取 b→a、a→v、v→b。两种情形下 ab 的方向与 D 中的原方向逐字相同（被翻转的旧边数为零），D 中 T 的另两条弧被删除，新增方向只落在 va 与 vb 上。又 va、vb 不在 D 中（D 的每条边两端都在 S 内而 v∉S），故 D'=(D∖{T 的另两条弧})∪{va、vb 上的上述两个方向} 相容：每条无向边在 D' 中至多有一个方向，符合有向图的口径。",
-                "cites": [
-                  "stmt:000002",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 5,
-                "text": "命题 (ii) 的鸽笼判据：设 v∈R（这既是 (ii) 的量词范围，又是 (i) 的假设之一）。S 被 𝓕 划分成 m 个两两不交的三元组 V(T)（T∈𝓕）。若每个三元组至多含 N(v)∩S 的一个顶点，则 |N(v)∩S|≤m；故当 |N(v)∩S|≥m+1 时，必存在 T∈𝓕 使 V(T) 中至少有两个 v 的邻点，取互异的 a,b∈V(T)∩N(v)，则 va,vb∈E(G)（由 a,b∈N(v)）且 ab∈E(G)（由 T 是三角形）；又 v∈R=V(G)∖S 而 a,b∈V(T)⊆S，故 v∉{a,b}。于是 T={a,b,c} 与 v 满足 (i) 的全部假设（v∈R 且 va,vb∈E(G)）。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000006"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 6,
-                "text": "命题 (iii) 的计数：设 v∈R。由 k-正则性得 |N(v)|=k，而 N(v) 分成 N(v)∩S 与 N(v)∩R 两部分，故 |N(v)∩S| = k − |N(v)∩R| ≥ k − |R| = k − (n−3m)。",
-                "cites": [
-                  "stmt:000059"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 7,
-                "text": "命题 (iii) 的充分条件：承第 6 步，设 v∈R。把上一步的下界与 m+1 比较，k−(n−3m) ≥ m+1 等价于 k+2m ≥ n+1。故当 k+2m ≥ n+1 时 |N(v)∩S| ≥ m+1，于是 (ii) 的假设满足，从而 v 在同一旧三角形 T 上有两个邻点 a,b，(i) 的滑移吸收可用。",
-                "cites": [
-                  "stmt:000059"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 8,
-                "text": "命题 (iv) 的闭合特征：设 𝓕 极大，即不存在顶点集与 S 不交的三角形。若 G[R] 含有三角形 {x,y,z}⊆R，则 V({x,y,z})∩S=∅，且其三条边 xy、yz、zx 都不在 D 中（D 的每条边两端都在 S 内），故 𝓕∪{{x,y,z}} 仍是 G 的一族两两不共享顶点的三角形（新三角形与每个 T∈𝓕 顶点不交、边也不与 D 冲突），与 𝓕 的极大性矛盾。故 G[R] 不含三角形，等价地 G 的每个三角形至少含 S 的一个顶点。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 9,
-                "text": "命题 (v) 的支撑事实：设 𝓕 极大、2k>n 且 R≠∅，取 v∈R；由第 1 步 k≥1 得 N(v)≠∅，取 u∈N(v)，即 u 与 v 相邻。因 G 是 n 个顶点的简单图、k-正则且 2k>n，stmt:000165 的假设全部满足，故由 stmt:000165 的第 (i) 款得 |N(u)∩N(v)| ≥ 2k−n ≥ 1，从而存在 w∈N(u)∩N(v)，即 w 同时与 u、v 都相邻（且因 G 无自环，w≠u、w≠v，又 u≠v，故 u、v、w 互异）。若 N(v)∩S=∅，则由 u∈N(v) 得 u∈R，由 w∈N(v) 得 w∈R，于是 {v,u,w}⊆R 且 u、v、w 两两相邻，即 G[R] 含三角形 {v,u,w}，与第 8 步的结论（𝓕 极大 ⇒ G[R] 不含三角形）矛盾。故 N(v)∩S≠∅。",
-                "cites": [
-                  "stmt:000165",
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 10,
-                "text": "命题 (vi) 的生长：设 T 是 G 的三角形且 V(T)∩S=∅。则对每个 T'∈𝓕 有 V(T)∩V(T')=∅，故 𝓕∪{T} 是一族两两不共享顶点的三角形；又 T 的三条边都不在 D 中（D 的每条边两端都在 S 内），故任取 T 的一个循环定向并入 D 既不翻转任何已有方向、也不产生同边两向的冲突，覆盖集由 S 变为 S∪V(T)，其大小比 |S| 多 3。",
-                "cites": [
-                  "stmt:000135",
-                  "stmt:000002"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              },
-              {
-                "n": 11,
-                "text": "结论：第 2–4 步给出 (i)，第 5 步给出 (ii)，第 6–7 步给出 (iii)，第 8 步给出 (iv)，第 9 步给出 (v)，第 10 步给出 (vi)，故六款全部成立。吸收的两个可判定充分条件分别是：其一，存在 T∈𝓕 与互异的 a,b∈V(T) 使 va,vb∈E(G)（这正是 (i) 的直接假设），此时滑移吸收可用、覆盖集大小不变；它的充分条件是 |N(v)∩S| ≥ m+1（第 5 步鸽笼判据），而第 6–7 步又给出更易核对的充分条件 k+2m ≥ n+1。其二，存在与 S 不交的 G 的三角形，此时生长可用（第 10 步）、覆盖集增大 3。反之，若同时满足 (b) 对每个 T∈𝓕，V(T) 至多含 N(v)∩S 的一个顶点，且 (c) 不存在与 S 不交的 G 的三角形，则本引理不提供 v 的吸收步骤，也不声称该情形下存在吸收，此分支留给闭合计数。(b) 已蕴含 |N(v)∩S| ≤ m（每个 T 至多贡献 1 个、共 m 个；这里用到 S 是 m 个两两不交三元组 V(T) 的并），即第 5 步的鸽笼充分条件失效；但反向不成立：|N(v)∩S| ≤ m 本身并不蕴含 (b)，此时仍可能某个 T∈𝓕 含 N(v)∩S 的两个顶点，(i) 的直接假设因此成立、滑移吸收照样可触发。",
-                "cites": [
-                  "stmt:000135"
-                ],
-                "assumption": false,
-                "role": "推导步",
-                "problem": ""
-              }
-            ],
-            "problems": [],
-            "proposition_kind": "lemma"
-          },
-          "product": "proof",
-          "strategy": "",
-          "best_partial": [],
-          "statement_id": "000169",
-          "v_sign": {
-            "state": "waiting",
-            "label": "待签",
-            "delivered": false,
-            "channel": "",
-            "ledger": "",
-            "submitted": false,
-            "skipped": false,
-            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（30e6df91c9d4…）没有任何台账行；同一份稿（`manuscripts/F/f-proof-000010.md`）另有签（01f0cafa70eb…，签于 2026-12-12T12:21:27+08:00）⇒ 签的是旧版，要重送 ⇒ 派 V 审这一份、拿到签才算交差"
-          },
-          "delivery": {
-            "checked": true,
-            "total": 1,
-            "signed_count": 0,
-            "pending_count": 1,
-            "unsigned_count": 0,
-            "proof_count": 0,
-            "abandoned_count": 0,
-            "unfinished_count": 1,
-            "coverage": "0/1",
-            "state": "outputs_unsigned",
-            "legal_stop": false,
-            "delivered": false
-          },
-          "delivered": false,
-          "self_assessment": {
-            "comprehensive": "comprehensive",
-            "enough_output": "some_output",
-            "partial_output": "partial_output",
-            "next_move": "拿到新正文 sha 后立即派 V 审 manuscripts/F/f-proof-000010.md（只给 proof_manuscript，不传 statement_id / proof_no）；若 V 再判有毛病，按新 defect_step 就地点改再送。",
-            "why": "V（u-000259，defect_step=5）只点名第 5 步：断言 T 与 v 满足 (i) 全部假设却未设 v∈R。已在本步第 5 步开头补「设 v∈R」并在结尾明写 (i) 的假设含 v∈R、v∉{a,b}；第 7 步补「承第 6 步，设 v∈R」保持口径一致；其余文字逐字不动，命题与依赖面不动。"
-          },
-          "report_path": "work/F/attack-000000.md",
-          "signed_precheck": {
-            "checked": true,
-            "state": "unsigned",
-            "verdict": "allow",
-            "manuscript_id": "000010",
-            "manuscript_path": "manuscripts/F/f-proof-000010.md",
-            "body_sha": "30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9",
-            "signed_sha": "",
-            "sign_id": "",
-            "sign_at": "",
-            "submission_checked": true,
-            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000010 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
-            "why": "这一份正文没有签（signed=False）⇒ 放行"
-          },
-          "proof_mode": "rewritten",
-          "proof_registered": false,
-          "proof_rewritten": true,
-          "proof_sha256": "30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9",
-          "proof_label": "F 攻坚 000000 子目标 s1",
-          "proof_section_hashes": {
-            "## 命题": "96332cb32e2df666681b4df0b2a851c283f7642b7ac2aec5b0f390b244d4bffa",
-            "## 证明": "30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9",
-            "## 依赖": "6c415e378fddb082753e9160a22fbed759474045b3b3497ea0ab022f65774bf3"
-          },
-          "manuscript_migrated": false,
-          "manuscript_path": "manuscripts/F/f-proof-000010.md",
-          "manuscript_id": "000010",
-          "manuscript_id_source": "given",
-          "review_rounds": {
-            "checked": true,
-            "manuscript": "manuscripts/F/f-proof-000010.md",
-            "proof_sha256": "30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9",
-            "submissions": 0,
-            "rounds": 0,
-            "items": [],
-            "kinds": {},
-            "why": "同一份正文（`manuscripts/F/f-proof-000010.md` / 30e6df91c9d4…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
-            "legacy_rows": 0
-          }
-        }
-      ],
-      "depth": 0,
-      "parent_plan_id": null,
-      "best_partial": "已进行 4 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 修正 manuscripts/F/f-proof-000010.md 第 9 步：删去对本命题 stmt:000169 第 (i) 款的自我引用，改引在册可引的 stmt:000165 第 (i) 款（相邻顶点对 |N(u)∩N(v)| ≥ 2k−n ≥ 1），并在正文补出该不等式的容斥推导；同步修正第 11 步的连带归因、清理重复的「依据」块；命题陈述不改；在同一稿号 000010 上重交。；卡点：交进来的产物没过既有校验（1 条）：steps[11] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
-      "created_at": "2026-12-16T00:44:16+08:00",
-      "updated_at": "2026-12-16T00:58:40+08:00",
-      "created_by": "agent-F-F-resign-000010",
-      "report_path": "work/F/attack-000000.md",
-      "instance_code": "t-000068",
-      "created_by_task": "t-000068"
-    },
-    {
-      "plan_id": "000001",
-      "problem": "manuscripts/F/f-proof-000010.md（F 稿号 000010，命题类型 lemma，现正文 sha 30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9，已获 V 签 u-000261 判「成立」）：按 late_fault#v-000003（defect_step=9）与后续两轮 V 判词修稿并重送 V 审的登记计划。稿头记录的原始计划号是 000001（上一趟/另一工作区留下的指针，本工作区 attack_plans 台账里没有它）；本条把 000001 登记进台账以对齐稿头。",
-      "problem_key": "f-proof-000010-plan-000001-registration",
-      "for_question_id": null,
-      "status": "open",
-      "rounds": 0,
-      "budget": {
-        "max_rounds": 2,
-        "max_parallel_subgoals": 1,
-        "max_persist_attempts": 1,
-        "max_depth": 1
-      },
-      "subgoals": [
-        {
-          "sid": "s1",
-          "text": "登记稿头所指的原始计划号 000001，对齐 manuscripts/F/f-proof-000010.md 的稿头指针",
+          "sid": "s2",
+          "text": "把新稿送 V 审（只传 proof_manuscript，不传 statement_id），拿覆盖新稿 sha 的 verdict=成立",
           "owner": "F",
           "status": "todo",
           "evidence_ids": [],
@@ -760,19 +40,531 @@
           "blocked_reason": "",
           "attempts": 0,
           "negation_kind": null,
-          "testable": "attack_plans 里出现 plan_id=000001 且该计划指针指向 manuscripts/F/f-proof-000010.md；收工门不再报「计划 000001 不在 attack_plans 里」"
+          "testable": "verifications/000368.jsonl 新增一行的 verdict=成立 且其 proof_sha256 等于新稿 sha256"
         }
       ],
-      "history": [],
+      "history": [
+        {
+          "round": 1,
+          "sid": "s1",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：15 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000018.md`（一稿一份，正文 sha c62b984e951f…）；这一条还没有 statements 行 —— 等 B 在 V 签之后收录（既有认领路径）；登记那一刻手上的稿：`manuscript_source=param`、7815 字、依赖段 5 行、正文引用 5 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（c62b984e951f…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000018.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：mss:000018（手稿 manuscripts/F/f-proof-000018.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=连通无桥 k-正则图的短有向圈参数定理（(ii) 定义域修正版，对应 000368#p1 / v-000011））",
+          "evidence": [],
+          "at": "2026-12-17T02:21:53+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "连通无桥 k-正则图的短有向圈参数定理（(ii) 定义域修正版，对应 000368#p1 / v-000011）",
+            "self_assessment": {
+              "comprehensive": "comprehensive",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "拿到 manuscript_path 后立刻派 V 审这一份（只传 proof_manuscript，不传 statement_id），等覆盖新 sha 的 verdict=成立",
+              "why": "按 v-000011 的 findings 只改两处（## 命题 (ii) 与第 11 步末句），其余逐字照搬；新稿待 V 签，故自评 some_output"
+            },
+            "proposition": "设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000002",
+                  "stmt:000006"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 3,
+                "text": "构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 4,
+                "text": "基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 5,
+                "text": "无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "(i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。",
+                "cites": [
+                  "stmt:000204"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 8,
+                "text": "(ii) 的必要方向所需的下界：每个简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。",
+                "cites": [
+                  "stmt:000002"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 9,
+                "text": "充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对一切简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。",
+                "cites": [
+                  "stmt:000204",
+                  "stmt:000002"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 10,
+                "text": "(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，本稿的 n ≥ 3 缺 n = 3 这一格，故下面先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。",
+                "cites": [
+                  "stmt:000063",
+                  "stmt:000002",
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 11,
+                "text": "(ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。",
+                "cites": [
+                  "stmt:000063",
+                  "stmt:000204"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 12,
+                "text": "(iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000063",
+                  "stmt:000204"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 13,
+                "text": "(iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000063"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 14,
+                "text": "(iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000063"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 15,
+                "text": "(iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对一切简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。",
+                "cites": [
+                  "stmt:000204",
+                  "stmt:000002",
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（c62b984e951f…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "comprehensive",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "拿到 manuscript_path 后立刻派 V 审这一份（只传 proof_manuscript，不传 statement_id），等覆盖新 sha 的 verdict=成立",
+            "why": "按 v-000011 的 findings 只改两处（## 命题 (ii) 与第 11 步末句），其余逐字照搬；新稿待 V 签，故自评 some_output"
+          },
+          "report_path": "work/F/attack-000000.md",
+          "proof_mode": "registered",
+          "proof_registered": true,
+          "proof_rewritten": false,
+          "proof_sha256": "c62b984e951fe575892c2d1c4fe6de46e8770b25ca4a4897963d22ef37640a57",
+          "proof_label": "F 攻坚 000000 子目标 s1",
+          "proof_section_hashes": {
+            "## 命题": "1f2a4a3dfb3678c559d337148aadedbae856e2aa6b8a1900566ff182ff82c97b",
+            "## 证明": "c62b984e951fe575892c2d1c4fe6de46e8770b25ca4a4897963d22ef37640a57",
+            "## 依赖": "02b5d24332af97f8fbaa94149086c887b786cbac6dbcd3edec1014aa89c5c995"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000018.md",
+          "manuscript_id": "000018",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000018.md",
+            "proof_sha256": "c62b984e951fe575892c2d1c4fe6de46e8770b25ca4a4897963d22ef37640a57",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000018.md` / c62b984e951f…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        },
+        {
+          "round": 2,
+          "sid": "s1",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：15 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000018.md`（一稿一份，正文 sha da9f046377f6…）；这一条还没有 statements 行 —— 等 B 在 V 签之后收录（既有认领路径）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、8209 字、依赖段 5 行、正文引用 5 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（da9f046377f6…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000018.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：mss:000018（手稿 manuscripts/F/f-proof-000018.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=连通无桥 k-正则图的短有向圈参数定理（(ii) 定义域修正版；第 8 步补非空限定，对应 v-000011 + u-000265））",
+          "evidence": [],
+          "at": "2026-12-17T02:28:11+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "连通无桥 k-正则图的短有向圈参数定理（(ii) 定义域修正版；第 8 步补非空限定，对应 v-000011 + u-000265）",
+            "manuscript_id": "000018",
+            "self_assessment": {
+              "comprehensive": "comprehensive",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "拿到改写后的 manuscript_path 与正文 sha 后立刻派 V 审这一份（只传 proof_manuscript，不传 statement_id），等覆盖新 sha 的 verdict=成立",
+              "why": "V 判词 u-000265 指到第 8 步未排除空图：本次只把第 8 步的 H 限定为非空简单图，并把第 9、15 步对第 8 步的引用措辞等价同步（对每个非空简单图成立），其余逐字不动；命题正文一个字不改（未签重写只动 ## 证明）"
+            },
+            "proposition": "设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000002",
+                  "stmt:000006"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 3,
+                "text": "构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 4,
+                "text": "基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 5,
+                "text": "无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "(i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）",
+                "cites": [
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）",
+                "cites": [
+                  "stmt:000204"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 8,
+                "text": "(ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）",
+                "cites": [
+                  "stmt:000002"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 9,
+                "text": "充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对每个非空简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）",
+                "cites": [
+                  "stmt:000204",
+                  "stmt:000002"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 10,
+                "text": "(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，本稿的 n ≥ 3 缺 n = 3 这一格，故下面先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）",
+                "cites": [
+                  "stmt:000063",
+                  "stmt:000002",
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 11,
+                "text": "(ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）",
+                "cites": [
+                  "stmt:000063",
+                  "stmt:000204"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 12,
+                "text": "(iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000063",
+                  "stmt:000204"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 13,
+                "text": "(iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000063"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 14,
+                "text": "(iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）",
+                "cites": [
+                  "stmt:000059",
+                  "stmt:000063"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 15,
+                "text": "(iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）",
+                "cites": [
+                  "stmt:000204",
+                  "stmt:000002",
+                  "stmt:000059"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（da9f046377f6…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "comprehensive",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "拿到改写后的 manuscript_path 与正文 sha 后立刻派 V 审这一份（只传 proof_manuscript，不传 statement_id），等覆盖新 sha 的 verdict=成立",
+            "why": "V 判词 u-000265 指到第 8 步未排除空图：本次只把第 8 步的 H 限定为非空简单图，并把第 9、15 步对第 8 步的引用措辞等价同步（对每个非空简单图成立），其余逐字不动；命题正文一个字不改（未签重写只动 ## 证明）"
+          },
+          "report_path": "work/F/attack-000000.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000018",
+            "manuscript_path": "manuscripts/F/f-proof-000018.md",
+            "body_sha": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000018 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+          "proof_label": "F 攻坚 000000 子目标 s1",
+          "proof_section_hashes": {
+            "## 命题": "1f2a4a3dfb3678c559d337148aadedbae856e2aa6b8a1900566ff182ff82c97b",
+            "## 证明": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+            "## 依赖": "02b5d24332af97f8fbaa94149086c887b786cbac6dbcd3edec1014aa89c5c995"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000018.md",
+          "manuscript_id": "000018",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000018.md",
+            "proof_sha256": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000018.md` / da9f046377f6…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        }
+      ],
       "depth": 0,
       "parent_plan_id": null,
-      "best_partial": "",
-      "created_at": "2026-12-16T01:02:28+08:00",
-      "updated_at": "2026-12-16T01:02:28+08:00",
-      "created_by": "agent-F-F-resign-000010",
-      "report_path": null,
-      "instance_code": "t-000068",
-      "created_by_task": "t-000068"
+      "best_partial": "已进行 2 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 落新 f-proof 手稿：(ii) 改为「(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；」，第 11 步末句改为指定措辞，其余 (i)(iii) 与第 1–10、12–15 步逐字不动\n- s2（owner=F，status=todo）: 把新稿送 V 审（只传 proof_manuscript，不传 statement_id），拿覆盖新稿 sha 的 verdict=成立\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
+      "created_at": "2026-12-17T02:21:00+08:00",
+      "updated_at": "2026-12-17T02:28:11+08:00",
+      "created_by": "agent-F-F1",
+      "report_path": "work/F/attack-000000.md",
+      "instance_code": "t-000125",
+      "created_by_task": "t-000125"
     }
   ]
 }

@@ -1,0 +1,39 @@
+{
+  "doc_id": "000000",
+  "why": "对齐现行 out/package/main.tex (sha256 d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf) 的 claim-5/6/7：thm:main 三条并述 + thm:even / thm:odd 两条 Remark，不再是 conjecture。claim-1..4 与现行正文一致，不动。",
+  "new_claims": [
+    {
+      "claim_id": "claim-5",
+      "text": "Let n >= 3 be an integer. For an integer k let C(n,k) be the class of all simple graphs on n vertices that are connected, bridgeless and k-regular; for a simple graph G let p(G) be the least positive integer m such that G admits an edge orientation in which every vertex lies on a directed cycle of length at most m, and p(G)=+infinity if no such m exists; put f(n,k)=max{p(G):G in C(n,k)} (when C(n,k) is non-empty) and g(n)=min{k>=1:C(n,k) is non-empty and f(n,k)=3}. Then the following three assertions hold simultaneously: (i) if the integer k satisfies 2<=k<=n-1 and nk is even, then C(n,k) is non-empty; (ii) if the integer k satisfies 2<=k<=n-1 and C(n,k) is non-empty, then f(n,k)=3 if and only if k>n/2; (iii) g(n) is defined, and g(n)=min{k>n/2:C(n,k) is non-empty}; moreover g(n)=n/2+1 when n is even and n>=4, g(n)=2*ceil((n+1)/4) when n>=5 is odd, and g(3)=2.",
+      "citations": ["stmt:000402"],
+      "evidence_kind": "proof_review",
+      "disclaimer": "逐行审阅过的证明，未经机器检查",
+      "is_negative": false,
+      "negation_kind": null,
+      "kind": "定理",
+      "section": "3"
+    },
+    {
+      "claim_id": "claim-6",
+      "text": "Let n >= 4 be an even integer. Then g(n) is defined and g(n)=n/2+1.",
+      "citations": ["stmt:000402"],
+      "evidence_kind": "proof_review",
+      "disclaimer": "逐行审阅过的证明，未经机器检查",
+      "is_negative": false,
+      "negation_kind": null,
+      "kind": "注",
+      "section": "3"
+    },
+    {
+      "claim_id": "claim-7",
+      "text": "Let n >= 5 be an odd integer. Then g(n) is defined and g(n)=2*ceil((n+1)/4).",
+      "citations": ["stmt:000402"],
+      "evidence_kind": "proof_review",
+      "disclaimer": "逐行审阅过的证明，未经机器检查",
+      "is_negative": false,
+      "negation_kind": null,
+      "kind": "注",
+      "section": "3"
+    }
+  ]
+}

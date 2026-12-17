@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T04:25:01+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5582,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 回执（t-000169，续做成文收尾，H 第 8 轮已回）：未获「成立」，H 第 8 轮对现行 main.tex 判**有毛病**，000008 仍 open（部分修复），并新增 000009 同指该处。\\n\\n【本轮做了什么（都在 G 写面内）】\\n① 重跑 doc.write_mapping：首次漏传 citation_loc 被拒（state=fail，11 条 mapping_citation_loc_missing）→ 补齐三处 citation_loc（def:oriented 92–97 / def:cyt 99–105 / def:kreg 107–111）与其余 citation_loc_reason 后重发 → **state=pass**（rows=12，逐一对上正文 11 个环境）。MAPPING.json sha256=36254d9baab79a5b26aea2c3246965150701dcf506f679719cc36acc2bc198c6（与上一轮同值），mapping-appendix.tex sha256=63290d8fd938d6c9fa15db4c3e2b5c3fa810005df915b40a9a973e7ded3445eb（与上一轮逐字节相同）。\\n② 重跑 doc.proof_manuscripts_table → state=pass，7 行，body_changed=false；proof-manuscripts.tex 中 stmt:000368#p4 → manuscripts/B/b-proof-000060.md（sha 900f1dcf…），与 MAPPING.json 一致。\\n③ 正文：main.tex 附录 A 在 (unread) 那句之后补一句如实叙述（本轮唯一改动）——「For Theorem~\\\\ref{thm:main} the ledger entry carries several proofs; the corresponding row of the mapping table names a proof pointer for which no per-proof reading is on record.」依据 doc.mapping_cells(000368, proof_no=4) 的 evidence_status.canonical=unsigned（verifications/000368.jsonl 里没有 #4 这一份证明的签）。H 第 8 轮已核该句事实基础，判「属实」。\\n④ 改了 main.tex 即重编：doc.paper_compile → pages=10、pdf_bytes=245894、exit_codes=[0,0]、pdf_fresh=true，COMPILE-RECEIPT.json **tex_sha256 = 9ad78b70582395de545fb12ef19dccc8e5161823b3e65a6d7f168f90fb374de6 == 盘上 main.tex sha256**（33242 字节 / 507 行），pdf_sha256=08acef07f30e59e7b7939aedbd5c893c87dccfba4d5d6212451948f885fdec4b。读数里唯一告警是附录 proof-manuscripts.tex:4 起 1 处 overfull 43.56pt（渲染器出的文件、不可手改，且在 \\\\appendix 之后，不触正文段 ≤20pt 的硬线）。\\n⑤ 复送 H（H1 / t-000170）：对象写清 doc_id=000000、out/package/main.tex（sha 9ad78b70…）与 main.pdf（10 页 / 245894 字节），走 verify_fixes。\\n\\n【H 第 8 轮的判词（所钉 sha 与 doc 版本）】\\n- 被审主稿 sha256=9ad78b70582395de545fb12ef19dccc8e5161823b3e65a6d7f168f90fb374de6；H 报告 000000-review.md 记「被审版本 hash 512870afa0b3d8e6」（sha256(json(claims))[:16]）。\\n- 总体结论 **unverified / 有毛病**：15 道门 pass=10 / fail=0 / unknown=2（G11、G9）/ not_applicable=3。\\n- review_findings 000008",
+ "payload_sha256": "16b9ade238661b43daff7bedd743417176d117f09969d532033502abfa87fd26",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000169"
+}

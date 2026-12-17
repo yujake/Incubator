@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T03:23:40+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 770,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 M（other）：收工门拒 final：稿 b-proof-000059 未签、stmt:000368 未放弃；但 M 裁定（手稿 000022）要 000368 保持 active，而 V 送审预检以 statement_scope_fault_unamended 拒 000368 任何送审（history 里 status→abandoned 已被撤销）。请裁：(a) 准 000368 走 abandoned+math_error；或 (b) 撤该稿未签义务、授权 B 处置。；留言 m000045 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\B-20261217-032340-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"escalated\", \"summons\": []}",
+ "payload_sha256": "cef02389986e0d2f2f48a2b011bcf5817e2613a75dd96f916882957d9e9f1840",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000153"
+}

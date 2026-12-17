@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T04:45:59+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 248,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\B-20261217-044559-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 51, \"stop_reason\": \"final_refused\", \"summons\": []}",
+ "payload_sha256": "4fb62ff76e7bdc06ff99d56a2ed7a9efea39e67639d4ea8a76d3f877f97ac6fa",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000179"
+}

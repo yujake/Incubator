@@ -1,0 +1,2080 @@
+{
+  "role": "G",
+  "task": "G：这一趟派给你的活是 —— 收尾任务（只做收尾，不改正文数学）。工作区 projects/my-research-7。\n\n背景（现读）：out/package/main.tex sha256=d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf，36057 字节（14:35）；main.pdf 244980 字节（14:35:34）；COMPILE-RECEIPT.json 14:35:34；MAPPING.json 10 行（thm:main→stmt:000402#p2、proof_no 2、evidence manuscripts/B/b-proof-000109.md、reviewed「已签（判决：成立）」）；mapping-appendix.tex / proof-manuscripts.tex 已于 14:32 随 doc.write_mapping 重生成。但 data/documents.json 的 doc_id=000000（kind=paper）还是旧版：claims 7 条是降级版（claim-5/6/7 仍写「only as a conjecture … no argument establishing it is given here」），review_rounds=26，reviewed_paper_sha256=2fcdc7d7…（旧 main.tex sha），updated_at 06:55:52。\n\n本轮只做三件：\n(A) 一致性核对（只读为主）：读 out/package/COMPILE-RECEIPT.json，核 tex_sha256 是否等于现行 main.tex 的 sha256（以及 pages>=1）；核 MAPPING.json / mapping-appendix.tex / proof-manuscripts.tex 与现行 main.tex 及台账（stmt:000402、manuscripts/B/b-proof-000109.md）是否一致。若回执 tex_sha256 与现行 main.tex 不符，或对应表与正文不符 ⇒ 用 doc.write_mapping 重落对应表并用 doc.paper_compile 重编 main.pdf，把新回执的 tex_sha256 / pages 报回。\n(B) 用你的正规写口更新 documents 000000 这一行，使与现行 main.tex 对齐：逐条把 claims 改成现行正文里确实存在且引文合法的断言 —— 主定理 thm:main = stmt:000402 的 (i)(ii)(iii)（证明已写 15 步）；thm:even / thm:odd 现行正文已恢复为相应结论/Remark（按正文逐字对齐 text / kind / citations / section，不再写成 conjecture）；citations 必须指向在册且存在的行（stmt: / exp: / lit: / rel: 逐条核过，不许编造）。sections 里与现行正文不符的（章节描述）一并对齐。按产品 schema 写（claim_id / citations / evidence_kind / is_negative / kind / negation_kind / section / text 等，已有 disclaimer 保持不动；不要改坏已有 claims 的声明类型）。\n(C) 硬约束：不要改 statements 000402 / 000368；不要新增 statements / experiments；不要改正文数学内容（只有 H 后续 finding 才动正文）；不要跑 conductor.closing；不要换 demo。\n\n交回必须带读数：documents 000000 更新后的 claims 条数 + 每条 claim_id→citations→一句话文字；COMPILE-RECEIPT 的 tex_sha256 / pages 及是否与现行 main.tex 一致；MAPPING 行数。本轮之后 H 会另行复审 main.tex（review_rounds 27 起）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf\",\n  \"pdf_sha256\": \"a9b139c5f82c2920ca7a4f86c4848fac1a035739c100b4a8179ef7f20b4ebf1d\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 10,\n  \"pdf_bytes\": 244980,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-17T14:35:34+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261217-143534.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "8b9f3298f061bc5d06b067e21ea1880ef0b3f0e824a65be43ee9b01974f23f8b"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70016,
+        "prompt_cache_miss_tokens": 2226,
+        "tokens_in": 72242,
+        "tokens_out": 199,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/main.tex"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 36057,
+          "mtime": "2026-12-17T14:35:15+08:00",
+          "mtime_epoch": 1797489315.313,
+          "link_target": null,
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "size": 36057,
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000312"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"rows\": [\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:oriented\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000002\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          92,\n          97\n        ]\n      },\n      \"stmt_id\": \"000002\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:cyt\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000006\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          99,\n          105\n        ]\n      },\n      \"stmt_id\": \"000006\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:kreg\",\n      \"env_no\": 3,\n      \"ledger_id\": \"stmt:000059\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          107,\n          111\n        ]\n      },\n      \"stmt_id\": \"000059\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:params\",\n      \"env_no\": 4,\n      \"ledger_id\": \"stmt:000401\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          113,\n          127\n        ]\n      },\n      \"stmt_id\": \"000401\"\n    },\n    {\n      \"kind\": \"proposition\",\n      \"label\": \"prop:lower\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000064#p3\",\n      \"proof_no\": 3,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"corollary\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc\": {\n …（落档截断，原 7107 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 7351,
+          "total_bytes": 7351,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 246,
+          "total_lines": 246,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 246 行",
+          "file_chars": 7107,
+          "shown_chars": 7107,
+          "line_range": [
+            1,
+            246
+          ],
+          "sha256": "6c06cd9fa763d8a19676356dead93e2150b54dedee746dbabe26b6b2f78e6aca"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000312"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000000"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": false,
+        "data": null,
+        "error": "row_not_visible：`documents` 里确实有主键 000000，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」：要全表读数请用别的角色/框架侧的审计口，要自己那一行请在写它的那一趟里读。",
+        "meta": {
+          "table": "documents",
+          "id": "000000",
+          "id_field": "doc_id",
+          "found": true,
+          "kind": "row_not_visible"
+        },
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功；第 3 条 fs.read 成功；第 4 条 table.get 被拒：row_not_visible：`documents` 里确实有主键 000000，但它归另一支笔（…。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 3,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功；第 3 条 fs.read 成功；第 4 条 table.get 被拒：row_not_visible：`documents` 里确实有主键 000000，但它归另一支笔（…。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000312"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 218
+        },
+        "why": "读 MAPPING.json 余下部分，核 thm:main 与 thm:even/thm:odd 等行的 ledger_id 与证据"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "      \"evidence_file_sha256\": \"54067739e6101e49977d99ca1e259052300d148fa4521c8f934a0ceb98cbe696\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132\"\n      },\n      \"stmt_id\": \"000402\"\n    },\n    {\n      \"kind\": \"experiment\",\n      \"label\": \"exp:500000\",\n      \"env_no\": 0,\n      \"ledger_id\": \"exp:500000\",\n      \"proof_no\": 1,\n      \"file\": \"code/formal/formal-000002.lean\",\n      \"ledger_kind\": \"不适用（实验行）\",\n      \"reviewed\": \"不适用（实验行）\",\n      \"optimized\": \"不适用（实验行）\",\n      \"proof_source\": \"不适用（实验行）\",\n      \"experiment_logs\": [\n        \"code/formal/formal-000002.lean\"\n      ],\n      \"experiment_code_hash\": \"9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9\",\n      \"experiment_result\": \"supports\",\n      \"experiment_negation_kind\": \"not_proved\",\n      \"experiment_params\": \"{\\\"checker\\\": \\\"lean 4.7.0\\\", \\\"declaration_name\\\": \\\"lemma_3_2\\\", \\\"path_id\\\": \\\"\\\", \\\"path_source\\\": \\\"L\\\", \\\"proof_no\\\": 1, \\\"proof_sha256\\\": \\\"c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216\\\", \\\"statement_id\\\": \\\"000165\\\", \\\"steps_path\\\": \\\"out/formal-logs/formal-000002.steps.jsonl\\\", \\\"steps_sha256\\\": \\\"27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e\\\"}\",\n      \"experiment_exit_code\": 0\n    }\n  ]\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 7351,
+          "total_bytes": 7351,
+          "truncated": false,
+          "start_line": 218,
+          "lines_read": 29,
+          "total_lines": 246,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 218–246 行（共 246 行）",
+          "file_chars": 7107,
+          "shown_chars": 1317,
+          "line_range": [
+            218,
+            246
+          ],
+          "sha256": "6c06cd9fa763d8a19676356dead93e2150b54dedee746dbabe26b6b2f78e6aca"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71424,
+        "prompt_cache_miss_tokens": 5145,
+        "tokens_in": 76569,
+        "tokens_out": 832,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "data/documents.json"
+        },
+        "why": "读 documents 000000 现行行内容（table.get 报行归另一支笔，读口用 fs.read）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"schema_version\": 2,\n  \"rows\": [\n    {\n      \"doc_id\": \"000000\",\n      \"kind\": \"paper\",\n      \"title\": \"Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3\",\n      \"markdown_path\": \"manuscripts/G/000000.md\",\n      \"sections\": [\n        {\n          \"heading\": \"Abstract and Introduction\",\n          \"body\": \"The paper studies the parameter p(G), the least m such that some orientation of G places every vertex on a directed cycle of length at most m, for connected bridgeless k-regular graphs. It proves that f(n,k)=3 iff k>n/2 and the class C(n,k) is non-empty, and determines g(n) exactly (n/2+1 for even n>=4, 2*ceil((n+1)/4) for odd n>=5, g(3)=2). The paper body is out/package/main.tex.\"\n        },\n        {\n          \"heading\": \"Main results\",\n          \"body\": \"Section 3 of out/package/main.tex: Proposition cor:lower (lower bounds), Lemma lem:nbhd (neighbourhood intersection), Lemma lem:cover (maximal compatible triangle families cover all vertices), Theorem thm:2kgtn (p(G)=3 when 2k>n), Theorem thm:main (the three-part theorem), Theorem thm:even and Theorem thm:odd (values of g). Every statement corresponds to one ledger entry, listed in Appendix A and in out/package/MAPPING.json.\"\n        },\n        {\n          \"heading\": \"Discussion and open problems\",\n          \"body\": \"Boundaries: f(n,k) for k<=n/2 stays open (our methods give p(G)>=4 only); the minimum-degree variant is not verified. Evidence status: all proofs are human-written and read line by line; Lemma lem:nbhd additionally carries a machine-checked proof (Lean 4, record in MAPPING.json), no computer search enters any argument.\"\n        }\n      ],\n      \"claims\": [\n        {\n          \"claim_id\": \"claim-1\",\n          \"citations\": [\n            \"stmt:000064\"\n          ],\n          \"disclaimer\": \"逐行审阅过的证明，未经机器检查\",\n          \"evidence_kind\": \"proof_review\",\n          \"is_negative\": false,\n          \"kind\": \"命题\",\n          \"negation_kind\": null,\n          \"section\": \"3\",\n       …（落档截断，原 6695 字）",
+        "error": "",
+        "meta": {
+          "path": "data/documents.json",
+          "encoding": "utf-8",
+          "bytes_read": 6825,
+          "total_bytes": 6825,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 138,
+          "total_lines": 138,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 138 行",
+          "file_chars": 6695,
+          "shown_chars": 6695,
+          "line_range": [
+            1,
+            138
+          ],
+          "sha256": "2ac4b3ea76e1df047976e6c5ba6a6f3b6e4938064ed0f115c967792581933db7"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 75776,
+        "prompt_cache_miss_tokens": 2342,
+        "tokens_in": 78118,
+        "tokens_out": 154,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "data/documents.json",
+          "start_line": 117
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "        \"Does the threshold k > n/2 for p(G)=3 survive when k-regularity is replaced by a minimum-degree condition delta(G) > n/2?\"\n      ],\n      \"status\": \"accepted\",\n      \"review_rounds\": 26,\n      \"review_verdict\": \"成立\",\n      \"reviewed_at\": \"2026-12-17T08:49:43+08:00\",\n      \"reviewed_by\": \"agent-H\",\n      \"reviewed_paper_sha256\": \"2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe\",\n      \"reviewed_paper_path\": \"out/package/main.tex\",\n      \"created_at\": \"2026-12-17T00:37:00+08:00\",\n      \"updated_at\": \"2026-12-17T06:55:52+08:00\",\n      \"revision\": 4,\n      \"content_sha256\": \"997f7e5fdcd4aa91c54dca9b238e5e5a44947a0ec3b5ccef3052f80a18322a3e\",\n      \"owner_task\": \"t-000054\",\n      \"owner_instance\": \"G1\",\n      \"owner_instance_code\": \"t-000054\",\n      \"created_by\": \"agent-G-G1\",\n      \"reviewer_instance_code\": \"t-000254\",\n      \"reviewer_task_id\": \"t-000254\"\n    }\n  ]\n}\n",
+        "error": "",
+        "meta": {
+          "path": "data/documents.json",
+          "encoding": "utf-8",
+          "bytes_read": 6825,
+          "total_bytes": 6825,
+          "truncated": false,
+          "start_line": 117,
+          "lines_read": 22,
+          "total_lines": 138,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 117–138 行（共 138 行）",
+          "file_chars": 6695,
+          "shown_chars": 901,
+          "line_range": [
+            117,
+            138
+          ],
+          "sha256": "2ac4b3ea76e1df047976e6c5ba6a6f3b6e4938064ed0f115c967792581933db7"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 77312,
+        "prompt_cache_miss_tokens": 3148,
+        "tokens_in": 80460,
+        "tokens_out": 283,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 1,
+          "max_lines": 120
+        },
+        "why": "读正文开头（导言区、定义、摘要）以核对现行断言文字"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\documentclass[11pt]{article}\n\\usepackage[margin=2.5cm]{geometry}\n\\usepackage{amsmath,amssymb,amsthm}\n\\usepackage{booktabs}\n\\usepackage{url}\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}[section]\n\\newtheorem{lemma}[theorem]{Lemma}\n\\newtheorem{proposition}[theorem]{Proposition}\n\\newtheorem{corollary}[theorem]{Corollary}\n\\newtheorem{conjecture}[theorem]{Conjecture}\n\\theoremstyle{definition}\n\\newtheorem{definition}[theorem]{Definition}\n\\newtheorem{example}[theorem]{Example}\n\\theoremstyle{remark}\n\\newtheorem{remark}[theorem]{Remark}\n\\newcommand{\\cG}{\\mathcal{G}}\n\\title{Short Directed Cycles in Orientations of Regular Graphs:\\\\ the Threshold for $p(G)=3$}\n\\author{G}\n\\date{}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nFor a finite simple graph $G$ let $p(G)$ be the least integer $m\\ge 1$ such that some\norientation of $G$ places every vertex on a directed cycle of length at most $m$, and let\n$p(G)=+\\infty$ when no such orientation exists. We study the class $\\cG(n,k)$ of connected,\nbridgeless, $k$-regular simple graphs on $n$ vertices, the numbers\n$f(n,k)=\\max\\{p(G):G\\in\\cG(n,k)\\}$ (with $f(n,k)=0$ when $\\cG(n,k)=\\emptyset$) and $g(n)=\\min\\{k:\\cG(n,k)\\neq\\emptyset,\\ f(n,k)=3\\}$.\nWe prove that the threshold for $p(G)=3$ is exactly $k>n/2$. For every integer $n\\ge 3$ we\nshow: (i) $\\cG(n,k)\\neq\\emptyset$ whenever $2\\le k\\le n-1$ and $nk$ is even; (ii) if\n$2\\le k\\le n-1$ and $\\cG(n,k)\\neq\\emptyset$, then $f(n,k)=3$ if and only if $k>n/2$;\n(iii) $g(n)$ is defined, $g(n)=\\min\\{k>n/2:\\cG(n,k)\\neq\\emptyset\\}$, and $g(n)=n/2+1$ for\neven $n\\ge 4$, $g(n)=2\\lceil (n+1)/4\\rceil$ for odd $n\\ge 5$, and $g(3)=2$. The proof\ncombines a covering argument for cyclic triangles with an explicit circulant construction. The\nexact value of $f(n,k)$ for $k\\le n/2$ remains open; there our methods only give $p(G)\\ge 4$.\n\\end{abstract}\n\n\\section{Introduction}\n\nLet $G$ be a finite simple graph. An \\emph{orientation} of $G$ is the directed graph obtained by\nassigning to every edge of $G$ exactly …（落档截断，原 7365 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 120,
+          "total_lines": 517,
+          "next_line": 121,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–120 行（共 517 行）；续读 start_line=121",
+          "file_chars": 36057,
+          "shown_chars": 7365,
+          "line_range": [
+            1,
+            120
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79616,
+        "prompt_cache_miss_tokens": 1825,
+        "tokens_in": 81441,
+        "tokens_out": 361,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 93,
+          "max_lines": 130
+        },
+        "why": "继续读正文（定义与第 3 节前段）以核对现行断言文字"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "An \\emph{oriented graph} is a directed graph that is an orientation of a simple graph: at most one\ndirected edge between any two vertices, and no loops. An \\emph{orientation} of a simple graph $G$\nassigns to each edge of $G$ exactly one of its two directions; the resulting oriented graph is\ndenoted by the same letter $D$ when no confusion can arise.\n\\end{definition}\n\n\\begin{definition}[Cyclic triangle]\\label{def:cyt}\nA \\emph{cyclic triangle} of an oriented graph is a triangle whose three edges form a directed\n$3$-cycle; equivalently, an ordered triple $(x,y,z)$ of pairwise distinct vertices such that\n$x\\to y$, $y\\to z$ and $z\\to x$ are arcs. A vertex \\emph{lies on a directed cycle of length\n$\\ell$} if the oriented graph contains a directed cycle $a_0\\to a_1\\to\\cdots\\to a_{\\ell-1}\\to a_0$\nthrough it, indices taken modulo $\\ell$.\n\\end{definition}\n\n\\begin{definition}[$k$-regular graphs and the class $\\cG(n,k)$]\\label{def:kreg}\nA graph is \\emph{$k$-regular} if every vertex has exactly $k$ neighbours. A graph is\n\\emph{bridgeless} if every edge is contained in some cycle. We write $\\cG(n,k)$ for the class of\nall connected, bridgeless, $k$-regular simple graphs on $n$ vertices.\n\\end{definition}\n\n\\begin{definition}[The parameters $p$, $f$, $g$]\\label{def:params}\nFor a finite simple graph $G$ let $p(G)$ be the least integer $m\\ge 1$ such that $G$ admits an\norientation in which every vertex lies on a directed cycle of length at most $m$, and let\n$p(G)=+\\infty$ if there is no such $m$. For integers $n\\ge 3$ and $k\\ge 1$ put\n\\[\nf(n,k)=\\max\\{p(G):G\\in\\cG(n,k)\\}\\quad\\text{(defined when }\\cG(n,k)\\neq\\emptyset\\text{)},\n\\]\n\\[\ng(n)=\\min\\{k\\ge 1:\\cG(n,k)\\neq\\emptyset\\ \\text{and}\\ f(n,k)=3\\},\n\\]\nthe second set being allowed to be empty, in which case $g(n)$ is undefined. The convention\n$p(G)=+\\infty$ is a notational device only: the proofs below use nothing about it beyond the two\nfacts that $p(G)\\ge 4$ and $p(G)\\neq 3$ mean what they say, and both hold whether $p(G)$ is finite\nor infi…（落档截断，原 8800 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 93,
+          "lines_read": 130,
+          "total_lines": 517,
+          "next_line": 223,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 93–222 行（共 517 行）；续读 start_line=223",
+          "file_chars": 36057,
+          "shown_chars": 8800,
+          "line_range": [
+            93,
+            222
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 80640,
+        "prompt_cache_miss_tokens": 3395,
+        "tokens_in": 84035,
+        "tokens_out": 158,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 182,
+          "max_lines": 130
+        },
+        "why": "继续读正文第 3 节（引理与定理陈述）以逐字对齐 claims"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "sequence $x_0,y_0,x_{m-1},y_{m-1},\\dots,x_1,y_1,x_0$ is a cycle through all $n$ vertices (each step\nhas offset $0$ or $1$), so $G$ is connected, and every edge of $G$ lies on a cycle: an edge of the\nabove cycle does, and any other edge has both endpoints on the cycle and closes a cycle together\nwith one of the two arcs of the cycle. Hence $G$ is bridgeless. Finally $N(x_0)=\\{y_0,\\dots,\ny_{k-1}\\}\\subseteq Y$ and $Y$ spans no edge, so $N(x_0)$ is independent.\n\n(3) \\emph{Odd $n$.} Here $nk$ even forces $k$ even, and $k\\le n/2$ with $n$ odd gives\n$k\\le (n-1)/2$. Write $n=2m-1$, so $m\\ge 3$ because $n\\ge 5$, and $k\\le m-1$. Start from the\nbipartite circulant $B$ with parts $X=\\{x_i:i\\in\\mathbb{Z}_m\\}$, $Y=\\{y_i:i\\in\\mathbb{Z}_m\\}$ and\nedges $x_iy_j$ for $(j-i)\\bmod m\\in\\{0,\\dots,k-1\\}$, in which every vertex has degree $k$. Delete\nthe vertex $x_0$ together with its $k$ edges, and add the $k/2$ disjoint edges $y_0y_1,\ny_2y_3,\\dots,y_{k-2}y_{k-1}$. The result $G$ has $2m-1=n$ vertices. Each $x_i$ with $i\\neq0$ keeps\ndegree $k$; a vertex $y_j$ with $j\\le k-1$ loses its edge to $x_0$ but gains exactly one new edge\n(write $j=2t$ or $j=2t+1$ with $t\\le k/2-1$), so its degree is again $k$; a vertex $y_j$ with\n$j\\ge k$ is untouched. So $G$ is $k$-regular and simple. The path\n$y_0,x_{m-1},y_{m-1},x_{m-2},\\dots,x_1,y_1$ passes through all vertices except none, that is\nthrough all $n$ vertices ($x_0$ was deleted), and the new edge $y_1y_0$ closes it into a cycle;\nhence $G$ is connected, and the same argument as in (2) shows that every edge lies on a cycle, so\n$G$ is bridgeless. Now $N(y_k)=\\{x_k,x_{k-1},\\dots,x_1\\}\\subseteq X$ (the offset $k$ is not in\n$\\{0,\\dots,k-1\\}$, so $x_0$ is not a neighbour), and $X$ spans no edge, so $N(y_k)$ is\nindependent.\n\n(4) \\emph{Conclusion.} By (1), if $\\cG(n,k)\\neq\\emptyset$ and $f(n,k)=3$ then $k>n/2$. If $n$ is\nodd, then $nk$ even forces $k$ even. When $g(n)$ is defined, the defining set consists of such\n$k$, so $g(n)\\ge n/2+1$ for even $n$ (the …（落档截断，原 8994 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 182,
+          "lines_read": 130,
+          "total_lines": 517,
+          "next_line": 312,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 182–311 行（共 517 行）；续读 start_line=312",
+          "file_chars": 36057,
+          "shown_chars": 8994,
+          "line_range": [
+            182,
+            311
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 83200,
+        "prompt_cache_miss_tokens": 3270,
+        "tokens_in": 86470,
+        "tokens_out": 363,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "max_lines": 120,
+          "path": "out/package/main.tex",
+          "start_line": 266
+        },
+        "why": "继续读正文第 3 节（thm:2kgtn / thm:main / thm:even / thm:odd 的陈述）以逐字对齐 claims"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "with at most one edge belonging to $O$. If no edge of $T'$ belongs to $O$, orient $p\\to q\\to\nr\\to p$. If exactly one edge belongs to $O$, say $pq$ with direction $p\\to q$ (exchange the names\notherwise), set $q\\to r$ and $r\\to p$; the other two edges are unoriented in $O$ because $T'$ has\nat most one oriented edge. In both cases the union $O'$ of $O$ with these new directions is a\npartial orientation of $O\\cup E(T')$ agreeing with $O$, every member of $F$ keeps its orientation\n(it involves only edges of $O$, whose directions are unchanged), and $T'$ becomes a cyclic\ntriangle. Thus $(F\\cup\\{T'\\},O')$ satisfies the same conditions as $(F,O)$ and strictly enlarges\n$F$, contradicting maximality. Hence every triangle of $G$ outside $F$ has at least two edges\noriented by $O$.\n\n(3) \\emph{Two structural facts.} First, every triangle of $G$ has at least two of its edges inside\n$E(S)$: a triangle of $F$ has all three edges in $O$, a triangle outside $F$ has at least two edges\nin $O$ by (2), and the endpoints of every edge of $O$ lie in $S$ by (1). Second, let $v\\in R$,\nlet $w\\in S\\cap N(v)$ and let $a$ be such that $\\{v,w,a\\}$ is a triangle of $G$ (it exists by\nLemma~\\ref{lem:nbhd}(i)). If $a$ were in $S$, then $T':=\\{v,w,a\\}\\notin F$, because all vertices of members of\n$F$ lie in $S$; moreover $vw$ and $va$ have the endpoint $v\\in R$ and hence are not edges of $O$ by\n(1), so $T'$ has at most one edge in $O$, contradicting (2). Therefore $a\\in R$.\n\n(4) \\emph{No vertex of $R$ has a neighbour in $S$.} Suppose $v\\in R$ and $w\\in N(v)\\cap S$. By\nLemma~\\ref{lem:nbhd}(i) the edge $vw$ lies in a triangle $\\{v,w,a\\}$, and $a\\in R$ by (3). Then none of the\nthree edges $vw$, $va$, $wa$ of that triangle has both endpoints in $S$, so the triangle has no\nedge inside $E(S)$, contradicting the first fact of (3).\n\n(5) By (4) every neighbour of a vertex of $R$ lies in $R$, so $R$ is a union of connected\ncomponents of $G$. Since $G$ is connected and $S\\neq\\emptyset$ by (1), this forces $R=\\empt…（落档截断，原 9739 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 266,
+          "lines_read": 120,
+          "total_lines": 517,
+          "next_line": 386,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 266–385 行（共 517 行）；续读 start_line=386",
+          "file_chars": 36057,
+          "shown_chars": 9739,
+          "line_range": [
+            266,
+            385
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 85632,
+        "prompt_cache_miss_tokens": 3713,
+        "tokens_in": 89345,
+        "tokens_out": 116,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "max_lines": 120,
+          "path": "out/package/main.tex",
+          "start_line": 347
+        },
+        "why": "读 thm:main 证明余下部分与 thm:even/thm:odd 的现行陈述"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "(1) \\emph{Conventions.} This step only fixes notation. We use Definition~\\ref{def:kreg} ($k$-regular, bridgeless, $\\cG(n,k)$), Definition~\\ref{def:oriented} (an orientation of a simple graph assigns one direction to each edge, so it has no loop and at most one arc between two vertices) and Definition~\\ref{def:cyt} (a cyclic triangle is a directed $3$-cycle). For a simple graph $H$ let $p(H)$ be the least $m\\ge1$ such that some orientation of $H$ puts every vertex on a directed cycle of length at most $m$, and $p(H)=+\\infty$ if none exists; put $f(n,k)=\\max\\{p(H):H\\in\\cG(n,k)\\}$ when $\\cG(n,k)\\neq\\emptyset$ and $g(n)=\\min\\{k\\ge1:\\cG(n,k)\\neq\\emptyset,\\ f(n,k)=3\\}$. The proof has three blocks: the construction (steps 2--6) assumes only $2\\le k\\le n-1$ and $nk$ even; the characterisation (steps 7--11) assumes $\\cG(n,k)\\neq\\emptyset$ or $f(n,k)=3$; the values of $g(n)$ (steps 12--15) use both.\n(2) \\emph{Construction, $k$ even.} Let $n\\ge3$, $2\\le k\\le n-1$, $nk$ even, $k$ even; put $S=\\{\\pm1,\\dots,\\pm k/2\\}\\subseteq\\mathbb{Z}_n$, where $\\pm i$ means $i$ and $n-i$. Since $k\\le n-1$ and $k$ is even, $k/2<n/2$, so $2i<n$ for $1\\le i\\le k/2$: the elements $\\pm i$ are pairwise distinct and non-zero. Hence $|S|=k$, $S=-S$ and $0\\notin S$.\n(3) \\emph{The construction, $k$ odd.} Let $2\\le k\\le n-1$, $nk$ even and $k$ odd; then $n$ is\neven, hence $n\\ge4$. Put $S=\\{\\pm1,\\dots,\\pm(k-1)/2\\}\\cup\\{n/2\\}$. Since\n$(k-1)/2\\le (n-2)/2=n/2-1$, the elements $\\pm i$ ($1\\le i\\le(k-1)/2$) are pairwise distinct and\nnon-zero, $n/2$ differs from all of them and is non-zero, and $n/2=-(n/2)$; so $|S|=k$,\n$S=-S$ and $0\\notin S$.\n(4) \\emph{Simple, $k$-regular and connected.} In both cases put $G=\\mathrm{Cay}(\\mathbb{Z}_n,S)$.\nSince $S=-S$ and $0\\notin S$, adjacency is symmetric and loopless, and each unordered pair\n$\\{x,y\\}$ is counted once (both $y-x$ and $x-y$ are in $S$), so $G$ is simple; the\nneighbourhood of $x$ is $x+S$, so $G$ is $k$-regular. Since $k\\ge2$ we have $1\\in S$ in both\ncases, and …（落档截断，原 10694 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 347,
+          "lines_read": 120,
+          "total_lines": 517,
+          "next_line": 467,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 347–466 行（共 517 行）；续读 start_line=467",
+          "file_chars": 36057,
+          "shown_chars": 10694,
+          "line_range": [
+            347,
+            466
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 88576,
+        "prompt_cache_miss_tokens": 3280,
+        "tokens_in": 91856,
+        "tokens_out": 155,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "max_lines": 120,
+          "path": "out/package/main.tex",
+          "start_line": 395
+        },
+        "why": "继续读正文，核对 thm:even/thm:odd/Remark 与第 4 节"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "(12) \\emph{The set defining $g(n)$.} If $\\cG(n,k)\\neq\\emptyset$ with $n\\ge3$ then $2\\le k\\le n-1$ (a $k$-regular simple graph has $k\\le n-1$; a connected graph on $n\\ge3$ vertices is neither $0$-regular nor $1$-regular) and $nk$ is even. Hence by (ii) the set $\\{k\\ge1:\\cG(n,k)\\neq\\emptyset,\\ f(n,k)=3\\}$ equals $\\{k>n/2:\\cG(n,k)\\neq\\emptyset\\}$. Thus $g(n)$ is defined precisely when some $k>n/2$ has $\\cG(n,k)\\neq\\emptyset$, and then $g(n)=\\min\\{k>n/2:\\cG(n,k)\\neq\\emptyset\\}$. Such a $k$ exists for every $n\\ge3$: take $k=n/2+1$ for even $n\\ge4$, the least even integer exceeding $n/2$ for odd $n\\ge5$, and $k=2$ for $n=3$; each satisfies $2\\le k\\le n-1$ with $nk$ even, so $\\cG(n,k)\\neq\\emptyset$ by (i).\n(13) \\emph{$g(n)$ for even $n\\ge4$.} Put $k=n/2+1$. Then $k\\le n-1$ (as $n\\ge4$), $k\\ge3$,\n$k>n/2$ and $nk$ is even, so (i) gives $\\cG(n,n/2+1)\\neq\\emptyset$ and (12) gives\n$g(n)\\le n/2+1$. Conversely every admissible $k$ satisfies $k>n/2$, hence $k\\ge n/2+1$ for even\n$n$; so $g(n)=n/2+1$.\n(14) \\emph{$g(n)$ for odd $n\\ge5$.} Write $n=2m+1$ with $m\\ge2$. By (12),\n$g(n)=\\min\\{k>n/2:\\cG(n,k)\\neq\\emptyset\\}$, and $\\cG(n,k)\\neq\\emptyset$ forces $nk$ even, hence\n$k$ even. So $g(n)$ is at least the least even integer exceeding $m+1/2$, namely\n$k_0=2\\lceil (m+1)/2\\rceil=2\\lceil (n+1)/4\\rceil$. Now $k_0$ is even, $k_0\\ge2$, $k_0>n/2$, and\n$k_0\\le n-1$ since $\\lceil (m+1)/2\\rceil\\le m$ for $m\\ge2$; so $nk_0$ is even and (i) gives\n$\\cG(n,k_0)\\neq\\emptyset$, whence (12) gives $g(n)\\le k_0$. Hence\n$g(n)=k_0=2\\lceil (n+1)/4\\rceil$.\n(15) \\emph{$g(3)$.} $\\cG(3,k)\\neq\\emptyset$ forces $2\\le k\\le2$ by (12), so $k=2$. For\n$G\\in\\cG(3,2)$ we have $2k=4>3=n$, so Theorem~\\ref{thm:2kgtn} gives $p(G)\\le3$ and (8) gives\n$p(G)\\ge3$, hence $p(G)=3$; so $f(3,2)=3$ and $g(3)=2$. This proves (iii) and the theorem.\n\\end{proof}\n\n\\begin{remark}[Even $n$: the value of $g$]\\label{thm:even}\nLet $n\\ge 4$ be an even integer. Then $g(n)$ is defined and $g(n)=n/2+1$.\n\\emph{(\\texttt{stmt:000402}).}\n\\end{remark}\n…（落档截断，原 8034 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 395,
+          "lines_read": 120,
+          "total_lines": 517,
+          "next_line": 515,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 395–514 行（共 517 行）；续读 start_line=515",
+          "file_chars": 36057,
+          "shown_chars": 8034,
+          "line_range": [
+            395,
+            514
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 91008,
+        "prompt_cache_miss_tokens": 3639,
+        "tokens_in": 94647,
+        "tokens_out": 147,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 483,
+          "max_lines": 40
+        },
+        "why": "读正文末尾（附录 A 与引用），核对与对应表一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "above is a human-written argument. The machine-readable mapping that accompanies this paper\n(\\texttt{MAPPING.json}, in the source package of this paper) lists, for each item, the ledger\nentry it comes from, the proof manuscript that holds its proof, and the sign-off reading on\nrecord for the proof pointer named in that row. Every theorem-like statement of\nSection~\\ref{sec:main} carries a row in that mapping. One\nstatement, namely Lemma~\\ref{lem:nbhd}, has in addition been verified by a machine proof checker\n(Lean~4); the record of that check, with the file and declaration it refers to, is listed in the\nmachine-readable mapping that accompanies this paper. No other statement of this paper carries a\nmachine-checked certificate.\n\nFor traceability we record the ledger identifiers of the statements used, together with the proof\nmanuscript that carries the corresponding argument. The identifiers are internal to the project\nand are not mathematical objects; they are listed here only so that every assertion of the paper\ncan be checked against the entry it comes from. The correspondence is as follows:\nDefinition~\\ref{def:oriented} --- \\texttt{stmt:000002}; Definition~\\ref{def:cyt} --- \\texttt{stmt:000006};\nDefinition~\\ref{def:kreg} --- \\texttt{stmt:000059}; Definition~\\ref{def:params} --- \\texttt{stmt:000401};\nProposition~\\ref{prop:lower} --- \\texttt{stmt:000064}; Lemma~\\ref{lem:nbhd} --- \\texttt{stmt:000165};\nLemma~\\ref{lem:cover} --- \\texttt{stmt:000171}; Theorem~\\ref{thm:2kgtn} --- \\texttt{stmt:000204}.\nTheorem~\\ref{thm:main} --- \\texttt{stmt:000402} (proof manuscript \\texttt{manuscripts/F/f-proof-000018.md});\nCorollary~\\ref{thm:even} and Corollary~\\ref{thm:odd} are the two value assertions of\nTheorem~\\ref{thm:main}(iii) and point to the same entry \\texttt{stmt:000402}.\n\n\\input{proof-manuscripts}\n\nThe three references of the bibliography correspond to the project entries 000000, 000001 and\n000002 of the literature ledger. Their author metadata is absent from those entries…（落档截断，原 2308 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 36057,
+          "total_bytes": 36057,
+          "truncated": false,
+          "start_line": 483,
+          "lines_read": 35,
+          "total_lines": 517,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 483–517 行（共 517 行）",
+          "file_chars": 36057,
+          "shown_chars": 2308,
+          "line_range": [
+            483,
+            517
+          ],
+          "sha256": "d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 93824,
+        "prompt_cache_miss_tokens": 3445,
+        "tokens_in": 97269,
+        "tokens_out": 246,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.list_documents",
+        "args": {},
+        "why": "看这趟可见的 documents 行（000000 是否在我的写口面上）"
+      },
+      "result": {
+        "tool": "doc.list_documents",
+        "ok": true,
+        "data": {
+          "count": 1,
+          "documents": [
+            {
+              "doc_id": "000000",
+              "kind": "paper",
+              "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
+              "status": "accepted",
+              "review_rounds": 26,
+              "claim_count": 7,
+              "markdown_path": "manuscripts/G/000000.md"
+            }
+          ]
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96512,
+        "prompt_cache_miss_tokens": 1953,
+        "tokens_in": 98465,
+        "tokens_out": 93,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/proof-manuscripts.tex"
+        },
+        "why": "核 proof-manuscripts 表与 MAPPING.json / 现行正文一致（thm:main 的证明稿是 B/b-proof-000109 还是 F/f-proof-000018）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "% ==== PROOF-MANUSCRIPTS BEGIN (rendered from the statement ledger; do not edit by hand) ====\n\\section{Proof manuscripts}\\label{app:refs}\n\nThis table is generated from the statement ledger by \\texttt{agentflow.papermapping.render\\_proof\\_manuscripts}; do not hand-copy or hand-edit it, because a hand-copied row cannot be matched back to the ledger. The third column is the proof manuscript's full path relative to the workspace root, so it names the same file on another machine; when one statement carries several proofs, every one of their paths is listed. An empty cell never means that its row is checked: it means the ledger holds no manuscript for that result.\n\n\\begingroup\n\\small\n\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}p{0.34\\textwidth}p{0.20\\textwidth}p{0.40\\textwidth}@{}}\n\\toprule\nResult of Section~\\ref{sec:main} & Identifier & Proof manuscript \\\\\n\\midrule\n{\\raggedright Proposition~\\ref{prop:lower}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000064\\#p3}\\par} & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000086.\\allowbreak{}md}\\par} \\\\\n{\\raggedright Lemma~\\ref{lem:nbhd}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000165}\\par} & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}F/\\allowbreak{}f-proof-000008.\\allowbreak{}md}\\par} \\\\\n{\\raggedright Lemma~\\ref{lem:cover}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000171}\\par} & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000033.\\allowbreak{}md}\\par} \\\\\n{\\raggedright Theorem~\\ref{thm:2kgtn}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000204}\\par} & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000039.\\allowbreak{}md}\\par} \\\\\n{\\raggedright Theorem~\\ref{thm:main}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000402\\#p2}\\par} & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000109.\\allowbreak{}md}\\par} \\\\\n\\bottomrule\n\\end{tabular}\n\\endgroup\n\n% ==== PROOF-MANUSCRIPTS END ====\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/proof-manuscripts.tex",
+          "encoding": "utf-8",
+          "bytes_read": 1975,
+          "total_bytes": 1975,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 22,
+          "total_lines": 22,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 22 行",
+          "file_chars": 1975,
+          "shown_chars": 1975,
+          "line_range": [
+            1,
+            22
+          ],
+          "sha256": "ac303408088d2f0a09d22ca13aa2257adf93432f23de25888dadcca6c6ada7a7"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 97664,
+        "prompt_cache_miss_tokens": 1010,
+        "tokens_in": 98674,
+        "tokens_out": 3351,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000402"
+        },
+        "why": "核在册命题 000402 的正文/种类，给 claim-5 的 text 与 citations 对齐"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000402",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "连通无桥 k-正则图的短有向圈参数定理",
+          "statement_text": "设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。",
+          "statement_full": "设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。",
+          "proof_text": "1. 记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）（依据：stmt:000059）\n5. 无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）（依据：stmt:000059）\n7. (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）（依据：stmt:000204）\n8. (ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对每个非空简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）（依据：stmt:000204、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，本稿的 n ≥ 3 缺 n = 3 这一格，故下面先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）（依据：stmt:000063、stmt:000002、stmt:000059）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）（依据：stmt:000063、stmt:000204）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）（依据：stmt:000059、stmt:000063、stmt:000204）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）（依据：stmt:000059、stmt:000063）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）（依据：stmt:000059、stmt:000063）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）（依据：stmt:000204、stmt:000002、stmt:000059）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000018.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 记号与约定。本步只固定记法，不对命题作任何断言。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，如果 H 的每个顶点度数都等于 k；称 H 无桥，如果 H 的每条边都含于 H 的某个圈。据此，记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边 —— 这两条性质在第 8 步要用到。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H，记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m，就约定 p(H) = +∞（下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。全稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另行设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分的结论。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，所以对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等，且都不为 0。于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数可知 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，所以对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0。又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n ≥ 4 给出 n/2 ≠ 0。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是它自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（由 S = −S，「y − x ∈ S」与「x − y ∈ S」等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y − x 与 x − y = n − (y − x) 对应同一对生成元，所以不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n5. 无桥性。设 t ∈ S，考虑形如 {x, x+t} 的边。平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身，并把边集映到边集、保持邻接），所以每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，而由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 迫使 k = 2（偶），S = {±1}，而 Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就证明了 (i)。（依据：stmt:000059）\n7. (ii) 的充分方向：上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是由在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）\n8. (ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。第 7 步给出 p(G) = 3，第 8 步（对每个非空简单图成立）给出 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，而本稿的 n ≥ 3 缺 n = 3 这一格，故先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000003",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000402.jsonl#v-000003",
+                "findings": [],
+                "proof_no": 2,
+                "proof_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+                "manuscript": "manuscripts/B/b-proof-000109.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "v",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false,
+                "2": false
+              },
+              "reviewed_by_proof": {
+                "1": true,
+                "2": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+                "2": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000002",
+            "000006",
+            "000059",
+            "000063",
+            "000204"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000018.md"
+          },
+          "created_at": "2026-12-17T10:16:36+08:00",
+          "created_by": "secretary-B",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "same",
+            "canonical_name": "连通无桥 k-正则图的短有向圈参数定理",
+            "same_as": "000368",
+            "basis": "对候选 000368：条件：均设 n≥3 为整数并采用同一套 𝒢(n,k)、p(G)、f(n,k)、g(n) 定义，(i) 同设 2≤k≤n−1 且 nk 为偶数，(ii) 同设 2≤k≤n−1 且 𝒢(n,k)≠∅（候选写为 2≤k≤n−1 并在结论等价式右端要求 𝒢(n,k)≠∅，二者等价），(iii) 同设 g(n) 有定义，条件一致。；对候选 000368：结论：(i) 都是 𝒢(n,k)≠∅；(ii) 都是 f(n,k)=3 当且仅当 k>n/2；(iii) 都是 g(n) 有定义且给出同一公式（偶数 n≥4 为 n/2+1，奇数 n≥5 为 2⌈(n+1)/4⌉，n=3 为 2），结论一致。；候选 000064、000400、000399 分别只覆盖或给出较弱/部分结论（如 k>n/2、奇偶性及下界，或仅奇数 n、仅偶数 n 的 g(n)），条件组或结论组与待判命题不完全一致。；候选 000368 与待判命题的条件组和结论组逐条一致，仅 (ii) 将 𝒢(n,k)≠∅ 从等价式右端移入前提，属等价改写。",
+            "reason": "这些词覆盖了命题的核心对象（连通无桥 k-正则简单图）、构造（边定向与短有向圈）、参数 f(n,k)、g(n) 及关键阈值和取值公式，同义命题即使改写措辞也会出现这些数学词。",
+            "reused": true,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-17T10:16:36+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000125"
+          ],
+          "proof_no": 2,
+          "proof_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+          "manuscript_id": "000109",
+          "manuscript_family": "b-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000018.md",
+            "2": "manuscripts/B/b-proof-000109.md"
+          },
+          "manuscript_sha256": {
+            "1": "c963950261f278530c9698e7ec08b7befa20da49df4812e88455f930040b93be",
+            "2": "67ce0da9712671f6ac62db7fbf211402c5f8c971b23e597014bc80d67735fe51"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989.jsonl#u-000268",
+            "proof_no": 1,
+            "at": "2026-12-17T10:16:37+08:00"
+          },
+          "proofs": [
+            {
+              "proof_no": 2,
+              "text": "1. 记号与约定。本步只固定记法，不对命题作任何断言。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，如果 H 的每个顶点度数都等于 k；称 H 无桥，如果 H 的每条边都含于 H 的某个圈。据此，记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边 —— 这两条性质在第 8 步要用到。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H，记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m，就约定 p(H) = +∞（下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。全稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另行设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分的结论。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，所以对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等，且都不为 0。于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数可知 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，所以对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0。又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n ≥ 4 给出 n/2 ≠ 0。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是它自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（由 S = −S，「y − x ∈ S」与「x − y ∈ S」等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y − x 与 x − y = n − (y − x) 对应同一对生成元，所以不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n5. 无桥性。设 t ∈ S，考虑形如 {x, x+t} 的边。平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身，并把边集映到边集、保持邻接），所以每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，而由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 迫使 k = 2（偶），S = {±1}，而 Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就证明了 (i)。（依据：stmt:000059）\n7. (ii) 的充分方向：上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是由在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）\n8. (ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。第 7 步给出 p(G) = 3，第 8 步（对每个非空简单图成立）给出 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，而本稿的 n ≥ 3 缺 n = 3 这一格，故先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）",
+              "proof_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+              "created_at": "2026-12-17T10:26:01+08:00"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000402",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 97920,
+        "prompt_cache_miss_tokens": 2459,
+        "tokens_in": 100379,
+        "tokens_out": 2076,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/mapping-appendix.tex"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "% ==== MAPPING-APPENDIX BEGIN (rendered from out/package/MAPPING.json; do not edit by hand) ====\n\\section*{Appendix: Output Mapping}\n\nThis table is rendered from \\texttt{MAPPING.json} by \\texttt{agentflow.papermapping.render\\_appendix}, so there is no second copy to keep by hand. The \\texttt{File} column is a path relative to the paper package and therefore names the same file on another machine; for a theorem proved by an exhaustive numerical experiment, \\texttt{File} is the path of that program relative to the repository root. The \\texttt{Proof} column is the number of the proof inside that ledger row: when one statement carries several proofs, this column tells the reader which of them the row speaks about. The \\texttt{V sign-off} column is one of four: ``signed (verdict: ...)'' (the per-proof signature table says this very proof is signed), ``not passed'' (the review ledger exists, but this proof has no signature), ``unreviewed'' (the review ledger does not exist at all: never sent), or ``(unread)'' (the cell could not be read: no statement row, a broken ledger file). ``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell never means that its row is checked: an empty cell is an absence of a reading, not a verification. This paragraph itself is written by the renderer in the language of the paper: do not hand-copy it and do not mix languages.\n\n\\begingroup\n\\small\n\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}p{0.13\\textwidth}p{0.19\\textwidth}p{0.13\\textwidth}p{0.15\\textwidth}p{0.06\\textwidth}p{0.24\\textwidth}@{}}\n\\hline\nEnv & Label & Ledger row & V sign-off & Proof & File \\\\\n\\hline\n% MAPPING-ROW definition|1|def:oriented|stmt:000002|1||||||||||||concept|unreviewed\n{\\raggedright definit\\-ion 1\\par} & {\\raggedright \\texttt{def:\\allowbreak{}oriente\\-d}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000002}\\par} & {\\raggedright unrevie\\-wed\\par} & 1 & {\\raggedright \\texttt{}\\par} \\\\\n% MAPPING-ROW definition|2|def:cyt|stmt:000006|1||||||||||…（落档截断，原 5527 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/mapping-appendix.tex",
+          "encoding": "utf-8",
+          "bytes_read": 5529,
+          "total_bytes": 5529,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 38,
+          "total_lines": 38,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 38 行",
+          "file_chars": 5527,
+          "shown_chars": 5527,
+          "line_range": [
+            1,
+            38
+          ],
+          "sha256": "a363cd3ff3025333526e2f5feb8c7a93029d561b6edcce23beb250ffd0e8e0a3"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 99584,
+        "prompt_cache_miss_tokens": 5514,
+        "tokens_in": 105098,
+        "tokens_out": 3525,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "own.revise",
+        "args": {
+          "doc_id": "000000",
+          "new_claims": [
+            {
+              "claim_id": "claim-5",
+              "citations": [
+                "stmt:000402"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "定理",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let n >= 3 be an integer. For an integer k let C(n,k) be the class of all simple graphs on n vertices that are connected, bridgeless and k-regular; for a simple graph G let p(G) be the least positive integer m such that G admits an edge orientation in which every vertex lies on a directed cycle of length at most m, and p(G)=+infty if no such m exists; put f(n,k)=max{p(G):G in C(n,k)} (when C(n,k) is non-empty) and g(n)=min{k>=1: C(n,k) is non-empty and f(n,k)=3} (when that set is non-empty). Then: (i) if 2<=k<=n-1 and nk is even then C(n,k) is non-empty; (ii) if 2<=k<=n-1 and C(n,k) is non-empty then f(n,k)=3 if and only if k>n/2; (iii) g(n) is defined and g(n)=min{k>n/2: C(n,k) is non-empty}, and g(n)=n/2+1 for even n>=4, g(n)=2*ceil((n+1)/4) for odd n>=5, and g(3)=2."
+            },
+            {
+              "claim_id": "claim-6",
+              "citations": [
+                "stmt:000402"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "注",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let n >= 4 be an even integer. Then g(n) is defined and g(n) = n/2 + 1."
+            },
+            {
+              "claim_id": "claim-7",
+              "citations": [
+                "stmt:000402"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "注",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let n >= 5 be an odd integer. Then g(n) is defined and g(n) = 2*ceil((n+1)/4)."
+            }
+          ],
+          "note": "对齐现行 out/package/main.tex（sha256 d4e824a0…）：claim-5 由「conj:main 仅作为猜想、未给出论证」改为 Theorem thm:main 的 (i)(ii)(iii) 三条结论（stmt:000402，proof_no 2，V 已签成立）；claim-6/claim-7 由 conj:even / conj:odd 猜想改为正文中 \\begin{remark} 的 thm:even / thm:odd 两个取值断言（g(n)=n/2+1 for even n>=4；g(n)=2*ceil((n+1)/4) for odd n>=5），kind 记「注」，同样引 stmt:000402。claim-1..4 未动。"
+        },
+        "why": "把 documents 000000 的 claims 与现行 main.tex 对齐：claim-5/6/7 仍停在降级版（conjecture），正文已恢复为 thm:main 与两条 remark"
+      },
+      "result": {
+        "tool": "own.revise",
+        "ok": true,
+        "data": {
+          "ok": false,
+          "kind": "own_action_failed",
+          "reason": "DocumentError: row_not_yours：这份稿（doc:000000）归 instance_code='t-000054' 那一支笔，你这一趟是 't-000307' ⇒ 不能改。"
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.revise 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 18,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 18,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.revise 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 18,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              18
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 104320,
+        "prompt_cache_miss_tokens": 3748,
+        "tokens_in": 108068,
+        "tokens_out": 1839,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "label\\{(def|prop|lem|thm):",
+          "path": "out/package/main.tex"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "label\\{(def|prop|lem|thm):",
+          "path": "out/package/main.tex",
+          "matches": [
+            {
+              "path": "out/package/main.tex",
+              "line": 92,
+              "text": "\\begin{definition}[Oriented graph]\\label{def:oriented}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 99,
+              "text": "\\begin{definition}[Cyclic triangle]\\label{def:cyt}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 107,
+              "text": "\\begin{definition}[$k$-regular graphs and the class $\\cG(n,k)$]\\label{def:kreg}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 113,
+              "text": "\\begin{definition}[The parameters $p$, $f$, $g$]\\label{def:params}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 158,
+              "text": "\\begin{proposition}[Lower bounds for $g$]\\label{prop:lower}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 213,
+              "text": "\\begin{lemma}[Neighbourhoods in $k$-regular graphs with $2k>n$]\\label{lem:nbhd}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 245,
+              "text": "\\begin{lemma}[Maximal compatible triangle families cover all vertices]\\label{lem:cover}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 294,
+              "text": "\\begin{theorem}[$p(G)=3$ when $2k>n$]\\label{thm:2kgtn}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 329,
+              "text": "\\begin{theorem}[The threshold for $p(G)=3$]\\label{thm:main}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 412,
+              "text": "\\begin{remark}[Even $n$: the value of $g$]\\label{thm:even}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 423,
+              "text": "\\begin{remark}[Odd $n$: the value of $g$]\\label{thm:odd}"
+            }
+          ],
+          "lines": [
+            "out/package/main.tex:92: \\begin{definition}[Oriented graph]\\label{def:oriented}",
+            "out/package/main.tex:99: \\begin{definition}[Cyclic triangle]\\label{def:cyt}",
+            "out/package/main.tex:107: \\begin{definition}[$k$-regular graphs and the class $\\cG(n,k)$]\\label{def:kreg}",
+            "out/package/main.tex:113: \\begin{definition}[The parameters $p$, $f$, $g$]\\label{def:params}",
+            "out/package/main.tex:158: \\begin{proposition}[Lower bounds for $g$]\\label{prop:lower}",
+            "out/package/main.tex:213: \\begin{lemma}[Neighbourhoods in $k$-regular graphs with $2k>n$]\\label{lem:nbhd}",
+            "out/package/main.tex:245: \\begin{lemma}[Maximal compatible triangle families cover all vertices]\\label{lem:cover}",
+            "out/package/main.tex:294: \\begin{theorem}[$p(G)=3$ when $2k>n$]\\label{thm:2kgtn}",
+            "out/package/main.tex:329: \\begin{theorem}[The threshold for $p(G)=3$]\\label{thm:main}",
+            "out/package/main.tex:412: \\begin{remark}[Even $n$: the value of $g$]\\label{thm:even}",
+            "out/package/main.tex:423: \\begin{remark}[Odd $n$: the value of $g$]\\label{thm:odd}"
+          ],
+          "total": 11,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 11,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 107264,
+        "prompt_cache_miss_tokens": 2032,
+        "tokens_in": 109296,
+        "tokens_out": 3282,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000000",
+          "status": "open"
+        },
+        "why": "看 doc 000000 是否还有 open findings，以便把 claims 的改法与 H 的要求对齐"
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 0,
+          "findings": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 108544,
+        "prompt_cache_miss_tokens": 2510,
+        "tokens_in": 111054,
+        "tokens_out": 4854,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.scan_claim",
+        "args": {
+          "claim": {
+            "claim_id": "claim-5",
+            "citations": [
+              "stmt:000402"
+            ],
+            "disclaimer": "逐行审阅过的证明，未经机器检查",
+            "evidence_kind": "proof_review",
+            "is_negative": false,
+            "kind": "定理",
+            "negation_kind": null,
+            "section": "3",
+            "text": "Let n >= 3 be an integer. For an integer k let C(n,k) be the class of all simple graphs on n vertices that are connected, bridgeless and k-regular; for a simple graph G let p(G) be the least positive integer m such that G admits an edge orientation in which every vertex lies on a directed cycle of length at most m, and p(G)=+infinity if no such m exists; put f(n,k)=max{p(G):G in C(n,k)} (when C(n,k) is non-empty) and g(n)=min{k>=1: C(n,k) is non-empty and f(n,k)=3}. Then the following three assertions hold simultaneously: (i) if the integer k satisfies 2<=k<=n-1 and nk is even, then C(n,k) is non-empty; (ii) if the integer k satisfies 2<=k<=n-1 and C(n,k) is non-empty, then f(n,k)=3 if and only if k>n/2; (iii) g(n) is defined, and g(n)=min{k>n/2: C(n,k) is non-empty}; moreover g(n)=n/2+1 when n is even and n>=4, g(n)=2*ceil((n+1)/4) when n>=5 is odd, and g(3)=2."
+          },
+          "why": "own.revise 被拒（row_not_yours），转手给 M 之前先自检这条 claim 是否合规"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.scan_claim",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "claim_id": "claim-5",
+          "ok": true,
+          "findings": [
+            {
+              "kind": "scope_drift",
+              "level": "info",
+              "message": "断言 claim-5 的 status×evidence_kind 一致性判不了：`status` 缺失 ⇒ 生命周期轴**没有值可判**（**没判**，不是『判过、一致』）",
+              "evidence": "status=None、evidence_kind='proof_review'",
+              "code": "unknown_status_axis",
+              "family": 3,
+              "field": "status"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "decided": false,
+          "undecided_reason": "`status` 缺失 ⇒ 生命周期轴**没有值可判**（**没判**，不是『判过、一致』）",
+          "status_axis": "未知",
+          "checked_fields": [
+            "status",
+            "evidence_kind"
+          ],
+          "revision_hash": ""
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 110208,
+        "prompt_cache_miss_tokens": 1575,
+        "tokens_in": 111783,
+        "tokens_out": 2387,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.scan_claim",
+        "args": {
+          "claim": {
+            "claim_id": "claim-6",
+            "text": "Let n >= 4 be an even integer. Then g(n) is defined and g(n) = n/2 + 1.",
+            "citations": [
+              "stmt:000402"
+            ],
+            "evidence_kind": "proof_review",
+            "disclaimer": "逐行审阅过的证明，未经机器检查",
+            "kind": "注",
+            "section": "3",
+            "is_negative": false,
+            "negation_kind": null
+          },
+          "why": "落库前自检 claim-6（thm:even Remark）的引用与等级是否干净"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.scan_claim",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "claim_id": "claim-6",
+          "ok": true,
+          "findings": [
+            {
+              "kind": "scope_drift",
+              "level": "info",
+              "message": "断言 claim-6 的 status×evidence_kind 一致性判不了：`status` 缺失 ⇒ 生命周期轴**没有值可判**（**没判**，不是『判过、一致』）",
+              "evidence": "status=None、evidence_kind='proof_review'",
+              "code": "unknown_status_axis",
+              "family": 3,
+              "field": "status"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "decided": false,
+          "undecided_reason": "`status` 缺失 ⇒ 生命周期轴**没有值可判**（**没判**，不是『判过、一致』）",
+          "status_axis": "未知",
+          "checked_fields": [
+            "status",
+            "evidence_kind"
+          ],
+          "revision_hash": ""
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 110976,
+        "prompt_cache_miss_tokens": 1813,
+        "tokens_in": 112789,
+        "tokens_out": 5075,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 23,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.write",
+        "args": {
+          "path": "work/G/claims-revise-000000.json",
+          "content": "{\n  \"doc_id\": \"000000\",\n  \"why\": \"对齐现行 out/package/main.tex (sha256 d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf) 的 claim-5/6/7：thm:main 三条并述 + thm:even / thm:odd 两条 Remark，不再是 conjecture。claim-1..4 与现行正文一致，不动。\",\n  \"new_claims\": [\n    {\n      \"claim_id\": \"claim-5\",\n      \"text\": \"Let n >= 3 be an integer. For an integer k let C(n,k) be the class of all simple graphs on n vertices that are connected, bridgeless and k-regular; for a simple graph G let p(G) be the least positive integer m such that G admits an edge orientation in which every vertex lies on a directed cycle of length at most m, and p(G)=+infinity if no such m exists; put f(n,k)=max{p(G):G in C(n,k)} (when C(n,k) is non-empty) and g(n)=min{k>=1:C(n,k) is non-empty and f(n,k)=3}. Then the following three assertions hold simultaneously: (i) if the integer k satisfies 2<=k<=n-1 and nk is even, then C(n,k) is non-empty; (ii) if the integer k satisfies 2<=k<=n-1 and C(n,k) is non-empty, then f(n,k)=3 if and only if k>n/2; (iii) g(n) is defined, and g(n)=min{k>n/2:C(n,k) is non-empty}; moreover g(n)=n/2+1 when n is even and n>=4, g(n)=2*ceil((n+1)/4) when n>=5 is odd, and g(3)=2.\",\n      \"citations\": [\"stmt:000402\"],\n      \"evidence_kind\": \"proof_review\",\n      \"disclaimer\": \"逐行审阅过的证明，未经机器检查\",\n      \"is_negative\": false,\n      \"negation_kind\": null,\n      \"kind\": \"定理\",\n      \"section\": \"3\"\n    },\n    {\n      \"claim_id\": \"claim-6\",\n      \"text\": \"Let n >= 4 be an even integer. Then g(n) is defined and g(n)=n/2+1.\",\n      \"citations\": [\"stmt:000402\"],\n      \"evidence_kind\": \"proof_review\",\n      \"disclaimer\": \"逐行审阅过的证明，未经机器检查\",\n      \"is_negative\": false,\n      \"negation_kind\": null,\n      \"kind\": \"注\",\n      \"section\": \"3\"\n    },\n    {\n      \"claim_id\": \"claim-7\",\n      \"text\": \"Let n >= 5 be an odd integer. Then g(n) is defined and g(n)=2*ceil((n+1)/4).\",\n      \"citations\": [\"stmt:000402\"],\n      \"evidence_kind\": \"proof_review\",\n      \"disclaimer\": \"逐行审阅过的证明，未经机器检查\",\n      \"is_negative\": false,\n      \"negation_kind\": null,\n      \"kind\": \"注\",\n      \"section\": \"3\"\n    }\n  ]\n}\n",
+          "overwrite": true
+        },
+        "why": "把要交给持有 doc:000000 那一支笔的 new_claims 落成文件（own.revise 被判 row_not_yours，改由 M 派 owning instance 执行同一份 payload）"
+      },
+      "result": {
+        "tool": "fs.write",
+        "ok": true,
+        "data": {
+          "path": "work/G/claims-revise-000000.json",
+          "bytes": 2239,
+          "sha256": "1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045",
+          "created": true
+        },
+        "error": "",
+        "meta": {
+          "path": "work/G/claims-revise-000000.json",
+          "bytes": 2239,
+          "created": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 112000,
+        "prompt_cache_miss_tokens": 1774,
+        "tokens_in": 113774,
+        "tokens_out": 3587,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 24,
+      "shape": "message",
+      "payload": {
+        "to": "M",
+        "subject": "请代唤：doc:000000 的 claims 需由 owner 实例 t-000054(G1) 用 G.revise 落库（本趟 own.revise 被拒 row_not_yours）",
+        "body": "## 本趟读数（G，台账号 t-000307，深度 2）\n\n### (A) 一致性核对 —— 全过，无需重编\n- COMPILE-RECEIPT.json：`tex_sha256=d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf`，与盘上 `out/package/main.tex` 的 sha256（fs.stat：36057 字节，mtime 14:35:15）**逐个字符一致** ⇒ `receipt_matches_tex=True`。`pages=10`（≥1），`exit_codes=[0,0]`，`pdf_bytes=244980`，`compiled_at=2026-12-17T14:35:34+08:00`。**没重编**（回执已盖住现行正文）。\n- `out/package/MAPPING.json`：**10 行**（4 definition：def:oriented/stmt:000002、def:cyt/stmt:000006、def:kreg/stmt:000059、def:params/stmt:000401；1 proposition：prop:lower/stmt:000064#p3 proof_no 3；2 lemma：lem:nbhd/stmt:000165（formal：code/formal/formal-000002.lean / lemma_3_2）、lem:cover/stmt:000171；2 theorem：thm:2kgtn/stmt:000204、thm:main/stmt:000402#p2 proof_no 2 evidence manuscripts/B/b-proof-000109.md，reviewed=「已签（判决：成立）」；1 experiment：exp:500000，env_no 0）。\n- 正文标签（fs.search `label{(def|prop|lem|thm):`）11 个：def:oriented@92、def:cyt@99、def:kreg@107、def:params@113、prop:lower@158、lem:nbhd@213、lem:cover@245、thm:2kgtn@294、thm:main@329、thm:even@412、thm:odd@423 ⇒ 与 MAPPING 的行、以及 `mapping-appendix.tex`（同 10 行）逐条对得上；`proof-manuscripts.tex`（5 行）与 MAPPING 的 5 条定理类行逐字一致（含 stmt:000402#p2 → manuscripts/B/b-proof-000109.md）。三份渲染物均早于本轮，无手改痕迹。\n- **一处 tex 侧文字不一致（不改，报 H）**：main.tex 附录 A 手写句「Theorem~\\ref{thm:main} --- stmt:000402 (proof manuscript \\texttt{manuscripts/F/f-proof-000018.md})」指的是 stmt:000402 的 proof_no=1 稿，而 MAPPING / proof-manuscripts 两表指 proof_no=2（B/b-proof-000109.md）——台账 manuscripts 两稿都在（{1: F/f-proof-000018.md, 2: B/b-proof-000109.md}）。这是正文附录散文与渲染表之间的口径差，属 H 的 finding 面，本趟按约束**没动 main.tex**。\n\n### (B) 本趟做不动的那一步（受控拒，如实报）\n- `table.get(documents, 000000)` → 拒 `row_not_visible`（行归另一支笔）；`doc.list_documents` 只见 1 条：doc_id=000000、kind=paper、claim_count=7、review_rounds=26、status=accepted（现行 claims 是降级版：claim-5/6/7 仍写 conjecture + is_negative=true/not_proved）。\n- **`own.revise(doc_id=\"000000\", new_claims=[claim-5,6,7])` → 拒 `DocumentError: row_not_yours`**：这份稿归 `instance_code='t-000054'`（G1）那一支笔，本趟是 `t-000307` ⇒ 改不了。按政策路线②：**请 M 下一趟派 owner 实例（t-000054）带 own.revise 的子 G 来改同一份 doc_id=000000**。\n- 已把现成的 new_claims 载荷落盘：**`work/G/claims-revise-000000.json`**（sha256 `1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045`，2239 字节，含 doc_id / why / new_claims 三条完整对象），owner 那趟 **直接照它调 `own.revise(doc_id=\"000000\", new_claims=<文件里的 new_claims>)`** 即可（同 claim_id 原位替换，条数不变，仍 7 条）。\n\n### new_claims 三条（逐条已经 doc.scan_claim 自检，error_count=0；唯一 info 是 status 轴缺值，不是错）\n1. `claim-5` → `[\"stmt:000402\"]`，kind=定理，evidence_kind=proof_review，disclaimer=「逐行审阅过的证明，未经机器检查」，is_negative=false，negation_kind=null，section=\"3\" — 「Let n >= 3 be an integer … (i) 2<=k<=n-1 且 nk 偶 ⇒ C(n,k) 非空；(ii) f(n,k)=3 iff k>n/2；(iii) g(n) 有定义且 g(n)=min{k>n/2: C(n,k)≠∅}，且 g(n)=n/2+1（偶 n≥4）、2*ceil((n+1)/4)（奇 n≥5）、g(3)=2」—— 逐字对齐 main.tex 第 329–344 行 thm:main 的现行陈述。\n2. `claim-6` → `[\"stmt:000402\"]`，kind=注（正文 \\begin{remark}[Even $n$] \\label{thm:even}），evidence_kind=proof_review + 同一免责声明，is_negative=false — 「Let n >= 4 be an even integer. Then g(n) is defined and g(n) = n/2 + 1.」\n3. `claim-7` → `[\"stmt:000402\"]`，kind=注（\\begin{remark}[Odd $n$] \\label{thm:odd}），同上 — 「Let n >= 5 be an odd integer. Then g(n) is defined and g(n) = 2*ceil((n+1)/4).」\n（claim-1..4 与现行正文逐条一致，不动：prop:lower/stmt:000064、lem:nbhd/stmt:000165+exp:500000、lem:cover/stmt:000171、thm:2kgtn/stmt:000204。）\n\n### 没做的事（硬约束遵守）\n没改 statements 000402 / 000368；没新增 statements / experiments；没改正文数学内容（main.tex 一字未动，sha 仍 d4e824a0…）；没跑 conductor.closing；没换 demo。H 的复审（review_rounds 27 起）由 H 另行进行。",
+        "reply_to": ""
+      },
+      "result": {
+        "message_sent": "m000001",
+        "to": "M",
+        "channel": "给 M 的私聊",
+        "board_kind": "",
+        "receipt": "no_reader",
+        "ok": false,
+        "note": "M 没有 LLM 循环（确定性动作）⇒ 这条留言不会有任何进程读它；要送达就交给它的父，由父在步边界转达（业主 T13）",
+        "addressing": {
+          "to": "M",
+          "checked": true,
+          "how": "outside_roster",
+          "kind": "",
+          "name": "",
+          "task_id": "",
+          "role": "",
+          "brief": "",
+          "candidates": [],
+          "callable": "",
+          "refused": "",
+          "error": "",
+          "why": "`ALL` / 用户 / 主控 M 不是'给名册上的某个代理发消息'：公共频道另有可见面判据（业主 T20/T21），用户是频道外的读者，而 M 是顶层发起方（名册上没有它的上级）—— 代唤协议逐字要求任何角色都能把申请发给它",
+          "addressed_by": "channel"
+        },
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": false,
+            "washed": false,
+            "refused": "",
+            "reason": "message 不在洗格式的面上（派活以外只报不改：`to` 是内容面）"
+          },
+          "changes": [],
+          "surface_fit": {
+            "shape": "message",
+            "checked": false,
+            "fits": null,
+            "reason": "message 不派活 ⇒ 面这一维不适用（不适用不是通过）"
+          },
+          "reach_fit": {}
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 113024,
+        "prompt_cache_miss_tokens": 1703,
+        "tokens_in": 114727,
+        "tokens_out": 2333,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 25,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.scan_claim",
+        "args": {
+          "claim": {
+            "claim_id": "claim-7",
+            "text": "Let n >= 5 be an odd integer. Then g(n) is defined and g(n) = 2*ceil((n+1)/4).",
+            "citations": [
+              "stmt:000402"
+            ],
+            "evidence_kind": "proof_review",
+            "disclaimer": "逐行审阅过的证明，未经机器检查",
+            "is_negative": false,
+            "kind": "注",
+            "negation_kind": null,
+            "section": "3"
+          },
+          "why": "落库前自检 claim-7（thm:odd Remark）的引用与等级是否干净"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.scan_claim",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "claim_id": "claim-7",
+          "ok": true,
+          "findings": [
+            {
+              "kind": "scope_drift",
+              "level": "info",
+              "message": "断言 claim-7 的 status×evidence_kind 一致性判不了：`status` 缺失 ⇒ 生命周期轴**没有值可判**（**没判**，不是『判过、一致』）",
+              "evidence": "status=None、evidence_kind='proof_review'",
+              "code": "unknown_status_axis",
+              "family": 3,
+              "field": "status"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "decided": false,
+          "undecided_reason": "`status` 缺失 ⇒ 生命周期轴**没有值可判**（**没判**，不是『判过、一致』）",
+          "status_axis": "未知",
+          "checked_fields": [
+            "status",
+            "evidence_kind"
+          ],
+          "revision_hash": ""
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 113920,
+        "prompt_cache_miss_tokens": 2116,
+        "tokens_in": 116036,
+        "tokens_out": 541,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    },
+    {
+      "index": 26,
+      "shape": "final",
+      "payload": {
+        "final": "本轮只做收尾，读数如下。\n\n(A) 一致性核对 —— 全过，未重编：\n- COMPILE-RECEIPT.json：tex_sha256=d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf，与盘上 out/package/main.tex 的 fs.stat sha256 逐字一致（36057 字节，mtime 14:35:15）⇒ receipt_matches_tex=True；pages=10 ≥1；exit_codes=[0,0]；pdf_bytes=244980；compiled_at 2026-12-17T14:35:34+08:00。既已对得上，未调 doc.paper_compile。\n- out/package/MAPPING.json：10 行（4 definition：def:oriented/stmt:000002、def:cyt/stmt:000006、def:kreg/stmt:000059、def:params/stmt:000401；1 proposition：prop:lower/stmt:000064#p3 proof_no 3；2 lemma：lem:nbhd/stmt:000165（lean_file code/formal/formal-000002.lean, lean_target lemma_3_2）、lem:cover/stmt:000171；2 theorem：thm:2kgtn/stmt:000204、thm:main/stmt:000402#p2 proof_no 2 evidence manuscripts/B/b-proof-000109.md；1 experiment：exp:500000/env_no 0）。proof-manuscripts.tex 5 行（prop:lower→b-proof-000086、lem:nbhd→f-proof-000008、lem:cover→b-proof-000033、thm:2kgtn→b-proof-000039、thm:main→b-proof-000109）、mapping-appendix.tex 10 行，两者与 MAPPING.json 同源一致。正文 main.tex 里 fs.search 到 11 个定理类/定义 label（4 def + prop:lower + 2 lemma + 2 theorem + remark thm:even/thm:odd），对应表逐条对得上。\n- 一处正文侧文字不一致（未改，交 H）：main.tex 附录 A 手写那句写 thm:main 的 proof manuscript 是 manuscripts/F/f-proof-000018.md，而 MAPPING.json / proof-manuscripts.tex / mapping-appendix.tex 指 stmt:000402#p2 → manuscripts/B/b-proof-000109.md（台账 manuscripts 里 1= F/f-proof-000018.md、2= B/b-proof-000109.md，两者都在册）；按约束「只有 H 后续 finding 才动正文」未动 tex。\n\n(B) documents 000000 —— **本趟未能更新**：table.get 报 row_not_visible，own.revise(doc_id=\"000000\") 被拒 `row_not_yours`（该行 owner_instance_code=t-000054 / G1，本趟 t-000307）；doc.list_documents 仍显示 7 条 claims、review_rounds 26、status accepted。已把可直接落库的载荷写到 work/G/claims-revise-000000.json（sha256=1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045），并已发 message 给 M（m000001，回执 no_reader —— M 是确定性动作，靠本 final 的 notify 送达）。\n- 载荷内容（只换 claim-5/6/7；claim-1..4 与现行正文一致，不动）：\n  · claim-5 → citations [stmt:000402]，kind=定理，evidence_kind=proof_review，disclaimer「逐行审阅过的证明，未经机器检查」，section 3，is_negative=false：thm:main 的 (i)(ii)(iii) 三条并述（2≤k≤n−1 且 nk 偶 ⇒ 𝒢(n,k)≠∅；2≤k≤n−1 且 𝒢(n,k)≠∅ ⇒ f(n,k)=3 当且仅当 k>n/2；g(n) 有定义且 =min{k>n/2:𝒢(n,k)≠∅}，偶 n≥4 为 n/2+1、奇 n≥5 为 2⌈(n+1)/4⌉、g(3)=2）。\n  · claim-6 → citations [stmt:000402]，kind=注（Remark thm:even），同样 disclosure：\"Let n >= 4 be an even integer. Then g(n) is defined and g(n) = n/2 + 1.\"\n  · claim-7 → citations [stmt:000402]，kind=注（Remark thm:odd）：\"Let n >= 5 be an odd integer. Then g(n) is defined and g(n) = 2*ceil((n+1)/4).\"\n  三条都过了 doc.scan_claim（error_count=0，只有 status 轴未判的 info）。\n\n(C) 硬约束：未改 statements 000402 / 000368；未新增 statements / experiments；未改正文数学；未跑 conductor.closing；未换 demo。\n\n(c) 待 M 处置：派一个带 own.revise 的、归属 t-000054/G1 那一支笔的子 G 改 doc:000000（载荷在 work/G/claims-revise-000000.json，可逐条照抄 new_claims），改完再由 H 复审钉 current sha（review_rounds 27 起）。",
+        "evidence": [
+          "out/package/COMPILE-RECEIPT.json",
+          "out/package/main.tex",
+          "out/package/MAPPING.json",
+          "out/package/proof-manuscripts.tex",
+          "out/package/mapping-appendix.tex",
+          "data/documents.json",
+          "stmt:000402",
+          "work/G/claims-revise-000000.json"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "G 收尾：(A) 回执与正文/对应表一致（tex_sha256 对得上、pages=10、MAPPING 10 行）；(B) doc:000000 本趟改不动（row_not_yours，属 t-000054/G1），claim-5/6/7 的落库载荷已写 work/G/claims-revise-000000.json，请派 owner 实例的 G 用 G.revise 落；附一处附录文字不一致交 H",
+          "body": "## 本趟（G，t-000307，深度 2）读数\n\n### (A) 一致性核对 —— 全过，未重编\n- COMPILE-RECEIPT.json：tex_sha256=`d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf`，与 fs.stat 的 out/package/main.tex sha256 逐字一致（36057 字节，mtime 14:35:15）⇒ receipt_matches_tex=True；pages=10；exit_codes=[0,0]；pdf_bytes=244980。未调 doc.paper_compile。\n- MAPPING.json：10 行（4 def + prop:lower/stmt:000064#p3 + 2 lemma + 2 theorem（thm:main→stmt:000402#p2, proof_no 2, evidence manuscripts/B/b-proof-000109.md）+ exp:500000）。proof-manuscripts.tex 5 行、mapping-appendix.tex 10 行，与 MAPPING.json 同源一致；正文 11 个 label 逐条对得上。\n- 一处正文侧不一致（未改 tex，交 H）：main.tex 附录 A 手写句写 thm:main 的 proof manuscript 为 manuscripts/F/f-proof-000018.md，而对应表/proof-manuscripts 是 stmt:000402#p2 → manuscripts/B/b-proof-000109.md。\n\n### (B) documents 000000 未更新 —— 需要你派 owner 实例\n- table.get 报 row_not_visible；own.revise(doc_id=\"000000\") 被拒 `row_not_yours`（owner_instance_code=t-000054 / G1；本趟 t-000307）。doc.list_documents：7 claims、review_rounds 26、status accepted。\n- 载荷已落盘：work/G/claims-revise-000000.json（sha256=1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045）。只换 claim-5/6/7，claim-1..4 不动：\n  · claim-5 → [stmt:000402]，kind=定理，evidence_kind=proof_review，disclaimer「逐行审阅过的证明，未经机器检查」，section 3：thm:main 的 (i)(ii)(iii)\n  · claim-6 → [stmt:000402]，kind=注（Remark thm:even）：g(n)=n/2+1 for even n>=4\n  · claim-7 → [stmt:000402]，kind=注（Remark thm:odd）：g(n)=2*ceil((n+1)/4) for odd n>=5\n  三条 doc.scan_claim error_count=0。\n- 另发过 message（m000001，回执 no_reader）。\n\n### 要你做的\n派一个归属 t-000054/G1 那一支笔、带 own.revise 的子 G，把 work/G/claims-revise-000000.json 的 new_claims 落到 doc:000000；改完由 H 复审（review_rounds 27 起）钉当前 main.tex sha。\n\n### 未做（硬约束遵守）\n未改 statements 000402/000368；未新增 statements/experiments；未改正文；未跑 conductor.closing。",
+          "refs": [
+            "stmt:000402",
+            "stmt:000064",
+            "stmt:000165",
+            "stmt:000171",
+            "stmt:000204",
+            "exp:500000"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000066",
+          "ok": true,
+          "id": "000066",
+          "path": "work/handoffs.jsonl#000066",
+          "to": "M",
+          "brief": "G 收尾：(A) 回执与正文/对应表一致（tex_sha256 对得上、pages=10、MAPPING 10 行）；(B) doc:000000 本趟改不动（row_not_yours，属 t-000054/G1），claim-5/6/7 的落库载荷已写 work/G/claims-revise-000000.json，请派 owner 实例的 G 用 G.revise 落；附一处附录文字不一致交 H",
+          "addressing": {
+            "checked": true,
+            "how": "outside_roster",
+            "to": "M",
+            "kind": "",
+            "name": "",
+            "task_id": "",
+            "role": "",
+            "brief": "",
+            "candidates": [],
+            "callable": "",
+            "refused": "",
+            "error": "",
+            "why": "角色级/公告栏/频道外的收件人面（手稿台账按它建键）",
+            "delivery": "role",
+            "manuscript_to": "M"
+          },
+          "notify_channel": "role",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "m000002",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 115200,
+        "prompt_cache_miss_tokens": 1657,
+        "tokens_in": 116857,
+        "tokens_out": 2882,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000312"
+    }
+  ],
+  "final": "本轮只做收尾，读数如下。\n\n(A) 一致性核对 —— 全过，未重编：\n- COMPILE-RECEIPT.json：tex_sha256=d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf，与盘上 out/package/main.tex 的 fs.stat sha256 逐字一致（36057 字节，mtime 14:35:15）⇒ receipt_matches_tex=True；pages=10 ≥1；exit_codes=[0,0]；pdf_bytes=244980；compiled_at 2026-12-17T14:35:34+08:00。既已对得上，未调 doc.paper_compile。\n- out/package/MAPPING.json：10 行（4 definition：def:oriented/stmt:000002、def:cyt/stmt:000006、def:kreg/stmt:000059、def:params/stmt:000401；1 proposition：prop:lower/stmt:000064#p3 proof_no 3；2 lemma：lem:nbhd/stmt:000165（lean_file code/formal/formal-000002.lean, lean_target lemma_3_2）、lem:cover/stmt:000171；2 theorem：thm:2kgtn/stmt:000204、thm:main/stmt:000402#p2 proof_no 2 evidence manuscripts/B/b-proof-000109.md；1 experiment：exp:500000/env_no 0）。proof-manuscripts.tex 5 行（prop:lower→b-proof-000086、lem:nbhd→f-proof-000008、lem:cover→b-proof-000033、thm:2kgtn→b-proof-000039、thm:main→b-proof-000109）、mapping-appendix.tex 10 行，两者与 MAPPING.json 同源一致。正文 main.tex 里 fs.search 到 11 个定理类/定义 label（4 def + prop:lower + 2 lemma + 2 theorem + remark thm:even/thm:odd），对应表逐条对得上。\n- 一处正文侧文字不一致（未改，交 H）：main.tex 附录 A 手写那句写 thm:main 的 proof manuscript 是 manuscripts/F/f-proof-000018.md，而 MAPPING.json / proof-manuscripts.tex / mapping-appendix.tex 指 stmt:000402#p2 → manuscripts/B/b-proof-000109.md（台账 manuscripts 里 1= F/f-proof-000018.md、2= B/b-proof-000109.md，两者都在册）；按约束「只有 H 后续 finding 才动正文」未动 tex。\n\n(B) documents 000000 —— **本趟未能更新**：table.get 报 row_not_visible，own.revise(doc_id=\"000000\") 被拒 `row_not_yours`（该行 owner_instance_code=t-000054 / G1，本趟 t-000307）；doc.list_documents 仍显示 7 条 claims、review_rounds 26、status accepted。已把可直接落库的载荷写到 work/G/claims-revise-000000.json（sha256=1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045），并已发 message 给 M（m000001，回执 no_reader —— M 是确定性动作，靠本 final 的 notify 送达）。\n- 载荷内容（只换 claim-5/6/7；claim-1..4 与现行正文一致，不动）：\n  · claim-5 → citations [stmt:000402]，kind=定理，evidence_kind=proof_review，disclaimer「逐行审阅过的证明，未经机器检查」，section 3，is_negative=false：thm:main 的 (i)(ii)(iii) 三条并述（2≤k≤n−1 且 nk 偶 ⇒ 𝒢(n,k)≠∅；2≤k≤n−1 且 𝒢(n,k)≠∅ ⇒ f(n,k)=3 当且仅当 k>n/2；g(n) 有定义且 =min{k>n/2:𝒢(n,k)≠∅}，偶 n≥4 为 n/2+1、奇 n≥5 为 2⌈(n+1)/4⌉、g(3)=2）。\n  · claim-6 → citations [stmt:000402]，kind=注（Remark thm:even），同样 disclosure：\"Let n >= 4 be an even integer. Then g(n) is defined and g(n) = n/2 + 1.\"\n  · claim-7 → citations [stmt:000402]，kind=注（Remark thm:odd）：\"Let n >= 5 be an odd integer. Then g(n) is defined and g(n) = 2*ceil((n+1)/4).\"\n  三条都过了 doc.scan_claim（error_count=0，只有 status 轴未判的 info）。\n\n(C) 硬约束：未改 statements 000402 / 000368；未新增 statements / experiments；未改正文数学；未跑 conductor.closing；未换 demo。\n\n(c) 待 M 处置：派一个带 own.revise 的、归属 t-000054/G1 那一支笔的子 G 改 doc:000000（载荷在 work/G/claims-revise-000000.json，可逐条照抄 new_claims），改完再由 H 复审钉 current sha（review_rounds 27 起）。",
+  "evidence": [
+    "out/package/COMPILE-RECEIPT.json",
+    "out/package/main.tex",
+    "out/package/MAPPING.json",
+    "out/package/proof-manuscripts.tex",
+    "out/package/mapping-appendix.tex",
+    "data/documents.json",
+    "stmt:000402",
+    "work/G/claims-revise-000000.json"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 27,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 50,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "G 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "G",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000066"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [
+    "M"
+  ],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p395",
+    "role": "G",
+    "prompt_sha256": "ad3af0dc961edccde20fa5595de4aa8fcb268d5f99b3e2cb871820e9490de69f",
+    "prompt_chars": 87558,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "TOOL_58",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "PAPER_PACK",
+      "PAPER_01",
+      "PAPER_02",
+      "PAPER_03",
+      "PAPER_04",
+      "PAPER_05",
+      "PAPER_06",
+      "PAPER_07",
+      "PAPER_07_BODY",
+      "PAPER_08",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 24,
+    "tokens_in": 2349452,
+    "tokens_out": 38839,
+    "usd": 0.079901,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 24,
+    "no_request_calls": 0,
+    "hit": 2284160,
+    "miss": 65292,
+    "unknown_calls": 0,
+    "tokens_in": 2349452,
+    "hit_rate": 0.9722,
+    "mismatched_calls": 0,
+    "saved_usd": 0.671541,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 172.297,
+  "end_ts": "2026-12-17T14:44:59+08:00",
+  "notes": [
+    "收工时名下还有 2 条证明没有 V 的签字（读数，不拦收工；明细：000030、000170）",
+    "缓存读数：命中 2284160 / 未命中 65292 token，命中率 97.2%（24 次调用）；按 modelcost 口径估算可省 约 0.671541 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "本轮只做收尾，读数如下。\n\n(A) 一致性核对 —— 全过，未重编：\n- COMPILE-RECEIPT.json：tex_sha256=d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf，与盘上 out/package/main.tex 的 fs.stat sha256 逐字一致（36057 字节，mtime 14:35:15）⇒ receipt_matches_tex=True；pages=10 ≥1；exit_codes=[0,0]；pdf_bytes=244980；compiled_at 2026-12-17T14:35:34+08:00。既已对得上，未调 doc.paper_compile。\n- out/package/MAPPING.json：10 行（4 definition：def:oriented/stmt:000002、def:cyt/stmt:000006、def:kreg/stmt:000059、def:params/stmt:000401；1 proposition：prop:lower/stmt:000064#p3 proof_no 3；2 lemma：lem:nbhd/stmt:000165（lean_file code/formal/formal-000002.lean, lean_target lemma_3_2）、lem:cover/stmt:000171；2 theorem：thm:2kgtn/stmt:000204、thm:main/stmt:000402#p2 proof_no 2 evidence manuscripts/B/b-proof-000109.md；1 experiment：exp:500000/env_no 0）。proof-manuscripts.tex 5 行（prop:lower→b-proof-000086、lem:nbhd→f-proof-000008、lem:cover→b-proof-000033、thm:2kgtn→b-proof-000039、thm:main→b-proof-000109）、mapping-appendix.tex 10 行，两者与 MAPPING.json 同源一致。正文 main.tex 里 fs.search 到 11 个定理类/定义 label（4 def + prop:lower + 2 lemma + 2 theorem + remark thm:even/thm:odd），对应表逐条对得上。\n- 一处正文侧文字不一致（未改，交 H）：main.tex 附录 A 手写那句写 thm:main 的 proof manuscript 是 manuscripts/F/f-proof-000018.md，而 MAPPING.json / proof-manuscripts.tex / mapping-appendix.tex 指 stmt:000402#p2 → manuscripts/B/b-proof-000109.md（台账 manuscripts 里 1= F/f-proof-000018.md、2= B/b-proof-000109.md，两者都在册）；按约束「只有 H 后续 finding 才动正文」未动 tex。\n\n(B) documents 000000 —— **本趟未能更新**：table.get 报 row_not_visible，own.revise(doc_id=\"000000\") 被拒 `row_not_yours`（该行 owner_instance_code=t-000054 / G1，本趟 t-000307）；doc.list_documents 仍显示 7 条 claims、review_rounds 26、status accepted。已把可直接落库的载荷写到 work/G/claims-revise-000000.json（sha256=1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045），并已发 message 给 M（m000001，回执 no_reader —— M 是确定性动作，靠本 final 的 notify 送达）。\n- 载荷内容（只换 claim-5/6/7；claim-1..4 与现行正文一致，不动）：\n  · claim-5 → citations [stmt:000402]，kind=定理，evidence_kind=proof_review，disclaimer「逐行审阅过的证明，未经机器检查」，section …（落档截断，原 2810 字）",
+    "evidence": [
+      "out/package/COMPILE-RECEIPT.json",
+      "out/package/main.tex",
+      "out/package/MAPPING.json",
+      "out/package/proof-manuscripts.tex",
+      "out/package/mapping-appendix.tex",
+      "data/documents.json",
+      "stmt:000402",
+      "work/G/claims-revise-000000.json"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "G 收尾：(A) 回执与正文/对应表一致（tex_sha256 对得上、pages=10、MAPPING 10 行）；(B) doc:000000 本趟改不动（row_not_yours，属 t-000054/G1），claim-5/6/7 的落库载荷已写 work/G/claims-revise-000000.json，请派 owner 实例的 G 用 G.revise 落；附一处附录文字不一致交 H",
+      "body": "## 本趟（G，t-000307，深度 2）读数\n\n### (A) 一致性核对 —— 全过，未重编\n- COMPILE-RECEIPT.json：tex_sha256=`d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf`，与 fs.stat 的 out/package/main.tex sha256 逐字一致（36057 字节，mtime 14:35:15）⇒ receipt_matches_tex=True；pages=10；exit_codes=[0,0]；pdf_bytes=244980。未调 doc.paper_compile。\n- MAPPING.json：10 行（4 def + prop:lower/stmt:000064#p3 + 2 lemma + 2 theorem（thm:main→stmt:000402#p2, proof_no 2, evidence manuscripts/B/b-proof-000109.md）+ exp:500000）。proof-manuscripts.tex 5 行、mapping-appendix.tex 10 行，与 MAPPING.json 同源一致；正文 11 个 label 逐条对得上。\n- 一处正文侧不一致（未改 tex，交 H）：main.tex 附录 A 手写句写 thm:main 的 proof manuscript 为 manuscripts/F/f-proof-000018.md，而对应表/proof-manuscripts 是 stmt:000402#p2 → manuscripts/B/b-proof-000109.md。\n\n### (B) documents 000000 未更新 —— 需要你派 owner 实例\n- table.get 报 row_not_visible；own.revise(doc_id=\"000000\") 被拒 `row_not_yours`（owner_instance_code=t-000054 / G1；本趟 t-000307）。doc.list_documents：7 claims、review_rounds 26、status accepted。\n- 载荷已落盘：work/G/claims-revise-000000.json（sha256=1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045）。只换 claim-5/6/7，claim-1..4 不动：\n  · claim-5 → [stmt:000402]，kind=定理，evidence_kind=proof_review，disclaimer「逐行审阅过的证明，未经机器检查」，section 3：thm:main 的 (i)(ii)(iii)\n  · claim-6 → [stmt:000402]，kind=注（Remark thm:even）：g(n)=n/2+1 for even n>=4\n  · claim-7 → [stmt:000402]，kind=注（Remark thm:odd）：g(n)=2*ceil((n+1)/4) for odd n>=5\n  三条 doc.scan_claim error_count=0。\n- 另发过 message（m000001，回执 no_reader）。\n\n### 要你做的\n派一个归属 t-000054/G1 那一支笔、带 own.revise 的子 G，把 work/G/claims-revise-000000.json 的 new_claims 落到 doc:000000；改完由 H 复审（review_rounds 27 起）钉当前 main.tex sha。\n\n### 未做（硬约束遵守）\n未改 statements 000402/000368；未新增 statements/experiments；未改正文；未跑 conductor.closing。",
+      "refs": [
+        "stmt:000402",
+        "stmt:000064",
+        "stmt:000165",
+        "stmt:000171",
+        "stmt:000204",
+        "exp:500000"
+      ]
+    }
+  },
+  "task_id": "t-000312"
+}

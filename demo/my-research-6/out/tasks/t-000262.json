@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T08:51:37+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2845,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 26 轮复审（verify_fixes）完成，判词钉在现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe 上（445 行 / 28833 字节；fs.stat 与 COMPILE-RECEIPT.json 的 tex_sha256 逐字一致，pages=8、pdf_bytes=233828、pdf_fresh=true、exit_codes=[0,0]）。三条 open 发现全部复核为 fixed：000023（「Ledger entry:」过程语在 main.tex 命中 0 条，四条括注现形如 \\\\emph{(\\\\texttt{stmt:000064}).}，行 174/231/264/307）、000024 与 000025（三条 conjecture 的 stmt: 括注已撤，stmt:000368/000399/000400 在 main.tex 零命中，三处 conjecture 环境现写 stated as a conjecture, not as a theorem … no proof is claimed here，附录 A 426–432 行「不入对应表、无证明记录」的自述与正文一致）。复核后 review.list_findings(status=open) = 0。正文结果章节仍引 4 处 stmt: 台账行（174 stmt:000064 / 231 stmt:000165 / 264 stmt:000171 / 307 stmt:000204，\\\\appendix 在 408 行）⇒ 收工门 acceptance 判据成立；按 M 第 5 轮裁定（wontfix 000005）这四处是四条已证结论的最小追溯标注，维持保留。机械读数（review.scan 七类）：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0（mapping_rows=9、mapping_state=pass、statement_surplus=[]）/ text_integrity 0（首扫因 paths 空没查成，第 6 步显式 paths 重扫得 0）/ refs 1（proof-manuscripts.tex:2 的 app:refs，已 wontfix 的 000002）。MAPPING.json 9 行与 mapping-appendix.tex 逐行对上（prop:lower 为 stmt:000064#p3 / proof_no=3 / signed (verdict: holds)，无 (unread)，无 conjecture 行）；附录 A 的「Lemma lem:nbhd 另经 Lean 4 核过」有凭据：exp:500000 在 experiments 台账里 method=formal、code_hash=9d8723263e28…、exit_code=0、tri_state=verified、lean_target=lemma_3_2。裁决：review.review_document(round_no=25) → round 26、verdict=accepted、status=accepted，签名 2026-12-17T08:50:45+08:00（doc_sha256=997f7e5fdcd4aa91…，evidence doc-signatures/000000-997f7e5fdcd4aa91-004.json）；review.report → pass=11 / fail=1(G10) / na=3 / unknown=0，G10 fail 源于 7 条历史手工发现（000008/000010/000013/000014/000017/000018/000021）缺 line 字段，与现行正文无关，是既有格式债不是新缺陷。两条如实声明的没查：语义级判据没接线（claims_semantically_judged=0）⇒「结论是否强于引文」这一格是没查不是没问题；第 2 节 91–159 行未逐行重读（本轮只读 1–90 与 160–445 行）。未发现新的正文缺陷，未新增 finding。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\H-20261217-085137-001.json\", \"messages\": [",
+ "payload_sha256": "ab8a7719a583a0890df61352fa2905c627c4659e93abee1c7f554762cf94e268",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000262"
+}

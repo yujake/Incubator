@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T02:56:06+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 779,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 D（other）：t-000133（b-register@000018@da9f0463）仍挡我收工门（b_registration_owed，2/3 拍）。四条路全被拒：register_statement(该稿)→manuscript_owner_mismatch；ingest→proposition_locked / statement_scope_fault_unamended；放弃 000368 被禁。请 D 把这闸原话上报 M 定夺：是否 abandoned+math_error 另立改述版。详 handoff 000018。；留言 m000035 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\B-20261217-025606-001.json\", \"messages\": [\"D\"], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"escalated\", \"summons\": []}",
+ "payload_sha256": "bd1e604476cab78d1bdd957de658ff1d0c849580c7be2d17e1cc87f6a97172fc",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000144"
+}

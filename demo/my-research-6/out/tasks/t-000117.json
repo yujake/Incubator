@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T02:06:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3861,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复送审校（doc_id=000000，轮次 6）已落盘：对现行 main.tex 字节 sha d7224a44…（32195 字节，fs.stat 与 COMPILE-RECEIPT.json 的 tex_sha256 一致，pages=9、exit_codes [0,0]、pdf_fresh=true）复判。① finding 000005 按 M 裁定复核为 wontfix：现行 main.tex 自己数 13 处 (stmt|exp|lit|rel|eval|doc): 编号，\\\\appendix 之前仍是 7 处（行 158 stmt:000064、215 stmt:000165、247 stmt:000171、289 stmt:000204、326 stmt:000368、381 stmt:000399、399 stmt:000400），附录 A 476–481 另 6 处不计 —— 偏离计数为 7≠0 属实，但 M 裁定收工门 acceptance 格的 detail 逐字要求「论文在正文结果章节里引本轮台账（stmt: / exp: / rel:）」，这 7 处是满足该判据的最小追溯标注、保留不回退，故按「复核 wontfix」以同一去重键（doc_id+kind+message）再登记，state=wontfix（round 5）。② finding 000006 仍判 error（open）：我自读现行 out/package/mapping-appendix.tex（sha256 63290d8f…）第 29 行仍是 `% MAPPING-ROW theorem|2|thm:main|stmt:000368#p4|4|main.tex|||||||||||theorem|signed (verdict: (unread))`、表内 File 仍为 manuscripts/B/b-proof-000059.md、Proof=4；同一节散文 main.tex:455 仍写 all of them have been read line by line by a reviewer —— 表与自己的散文仍然对不上。③ 新落一条 error 级 finding 000007（整篇稿件层面，非自动扫描类）：main.tex:118 只把 f(n,k) 定义在 𝒢(n,k)≠∅，而 main.tex:324 的 Theorem thm:main (ii) 在 2≤k≤n−1 上写 f(n,k)=3 if and only if …（摘要在 main.tex:30 同样写法），这些 k 上记号未定义；其书证是 V 自己签署的 verifications/000368.jsonl 第 11 行 v-000011（at=2026-12-17T01:51:09，verdict=有毛病，defect_step=11，原文点出 n=5,k=3 一例）。④ 机械读数（review.scan，七类全跑、bad=[]）：正文本体 text_integrity 0 条（cjk=0/zero_width=0/control=0/bidi=0/nbsp=0/replacement=0）；cites 0；inputs 0；proofs 0（statement_envs=7、proof_envs=7）；duplicates 0；ledger_match 0（mapping_rows=12、mapping_state=pass、statement_surplus=[]、ledger_propositions=25、ledger_theorem_kinds=25）；refs 1 条 = out/package/proof-manuscripts.tex:2 的 app:refs（即既有的 finding 000002，wontfix）。out/package 目录级的 200 条 text_integrity error 命中全部落在台账渲染件 LIT.md / MAPPING.md（非正文），不读成正文缺陷。⑤ review_report 已重写 out/report/000000-review.md（round 6，observed_hash=512870afa0b3d8e6 与上一轮一致 ⇒ G11 版本冻结 pass；pass=12/fail=0/unknown=0/not_applicable=3；M 的裁定原文与复判读数写在 §0 第 1 条，own_errors 共 5 条）；随后 review.review_document(doc_id=000000, roun",
+ "payload_sha256": "7a97e12a03843c10b82a4d819b0275ed9114d6c1cf3596af6c4a48679aa373a8",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000117"
+}

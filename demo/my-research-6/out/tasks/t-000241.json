@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T07:31:53+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3633,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 回执（收口）：H 第 18 轮那 3 条 warning 已逐条处置，doc:000000 已判 accepted。\\n\\n【改了什么（只动措辞与括注，结论与等级一字未改：thm:main/even/odd 仍为 conjecture，thm:2kgtn / lem:nbhd / lem:cover / prop:lower 不动）】\\n- finding 000019（正文两处审稿过程元话语）：main.tex 第 85 行 triad 结论那一段 `The proof chains on which these three statements would rest have not passed review, so no proof of them is claimed here;` → `These three statements are stated here as Conjectures~\\\\ref{conj:main}, \\\\ref{conj:even} and~\\\\ref{conj:odd}; no proof of them is claimed here.`；conj:main 环境内 `: the argument we have for it has not passed review, and no proof is given here.` → `, and no proof is given here.`。\\n- finding 000020（正文四处台账号括注）：删去 prop:lower / lem:nbhd / lem:cover / thm:2kgtn 末的 4 个 `(Project ledger entry: \\\\texttt{stmt:…}.)` 括注；内部编号只留在附录 A（main.tex:422–425，本来就在那里）。改后 fs.search 复核正文段已无 `Project ledger|passed review|stmt:` 命中（只剩附录 A 那 4 行）。\\n- finding 000021（documents 行 sections 是方案 A 之前的读数）：本趟工具面上没有写口 —— table.update 受控拒 `direct_write_refused`（documents 不由通用写口直写）、own.revise 拒未声明参数 `sections`（schema 只收 doc_id/fixed_findings/new_claims/note）、doc.build_document 只会另起一个新 doc_id 而不是改 000000。已把这一点与实测拒因写进派 H 的 params，H1 复核后判 000021 = wontfix。\\n\\n【读数】\\n- main.tex sha256 = b837a553ca73f768e3474521990344b9d49e50cc6aedd100ef1b67777731d216（28709 字节 / 442 行，mtime 07:20:24；改前为 f4ca264a…，445 行 / 28998 字节）\\n- doc.paper_compile 重编后 COMPILE-RECEIPT.json：tex_sha256 = b837a553ca73f768e3474521990344b9d49e50cc6aedd100ef1b67777731d216（与盘上 main.tex 逐字相等）、pages=8、pdf_bytes=233691、pdf_sha256=7a236b324cb4ad84b9175e9b686c965f342921d8ad0b973e2b437854665b990f、exit_codes=[0,0]、pdf_fresh=true；编译日志仅 1 处 overfull 在 appendix 的 proof-manuscripts.tex:4（43.56pt，附录段，不在正文段）\\n- MAPPING：doc.write_mapping 原样重落（因正文删行导致定义行号 -1，citation_loc 改为 def:oriented [100,105] / def:cyt [107,112] / def:kreg [115,119]；def:params 走 citation_loc_reason），返回 state=pass、rows=9、problems=[]；随后 fs.stat 复核 main.tex 仍为 b837a553…（未被写入扰动）\\n- H 判词（H1，t-000242，round 22）：doc:00",
+ "payload_sha256": "32aab1a4dc1cc99d077ee4903c5761bd1155614a21c827cc8bf275761e6963a9",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000241"
+}

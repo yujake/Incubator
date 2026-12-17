@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T07:02:49+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4762,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"方案 A 已落地并复送 H 终审（第 18 轮）：三条定理撤下为猜想、正文/摘要/引言/第4节/附录A 同步改、对应表重落 pass、main.pdf 重编、doc:000000 复送 H；H 判词「有毛病」（in_review），000018 已复核 fixed，剩 3 条 warning 级 open 发现（2 条在 main.tex 的过程词/台账号括注、1 条在 documents.sections[0].body），需一个**正常回合**再改（本回合是监控回合，不许改盘）。\\n\\n【逐处改动与依据】\\n1. 摘要：删去「We prove that f(n,k)=3 iff …and determine g(n)」，改为只声明两条已证方向（thm:2kgtn 与 prop:lower），并把 f(n,k) 等价式与 g(n) 取值写成 conjectures and are not proved in this paper。依据：业主方案 A①（这三条依赖的证明链路未过审）。\\n2. 第 1 节贡献段：贡献改为「两条已证结果」+ 明确写明三条陈述为 Conjecture 且不给证明。\\n3. 第 1 节结构段：不再说 thm:main 组装三部分，改点名 Conjectures conj:main/conj:even/conj:odd。\\n4. 第 2 节 f(n,k) 空类约定那句：\\\\ref{thm:main} → \\\\ref{conj:main}。\\n5. 第 3 节：\\\\begin{theorem}…\\\\label{thm:main} 及其七步 \\\\begin{proof} 整块删去，换成 \\\\begin{conjecture}…\\\\label{conj:main}（无 proof），并写明该陈述所依赖的证明链路未过审、此处仅以猜想形式提出。\\n6. 第 3 节：thm:even / thm:odd 及各自证明整块删去，换成 conj:even / conj:odd（无 proof，注明只由 conj:main 与 prop:lower 合成、本稿不声称）。\\n7. 第 4 节讨论：首段改为「已证结果 = thm:2kgtn 与 prop:lower；阈值的等价与 g(n) 的取值为 Conjectures conj:main/conj:even/conj:odd，不声称」。\\n8. 附录 A：删去「For Theorem~\\\\ref{thm:main} the ledger entry carries several proofs…」改为三条猜想本稿无证明、无对应行；台账号对照里三条由 Theorem 改列 Conjecture，并**移除三条的 stmt: 号**（否则被 mapping_orphan 判为有号无行，且本稿未证明）。\\n9. 对应表：按保留下来的 8 个环境 + exp:500000 共 9 行重落（补 lean_file/lean_target 给 lem:nbhd、补齐 8 行 citation_loc / citation_loc_reason）⇒ **state=pass，problems=[]**。\\n10. proof-manuscripts 表重生成：4 行（prop:lower / lem:nbhd / lem:cover / thm:2kgtn），旧表里的 b-proof-000059/64/65 三行已消失；正文只留 \\\\input{proof-manuscripts}。\\n11. documents 000000 的 claims 修订：claim-1..4 原位换新（citations 不变：stmt:000064 / stmt:000165+exp:500000 / stmt:000171 / stmt:000204）；claim-5..7 改为 is_negative=true、negation_kind=not_proved 的 heuristic 注（不再引 stmt:000368/399/400，改引 stmt:000204、stmt:000064），因此 mapping_orphan 三条一并消解。\\n12. 保留的四条**逐条核过签与证据链（doc.mapping_cells，problems=[]）**：prop:lower（stmt:000064#p3，签 3ab908d7…，成立，b-proof-000086）、lem:nbhd（stmt:000165#p1，签 c09d6aeb…，成立，+更 Lean formal code/formal/formal-000002.lean",
+ "payload_sha256": "402118569aa3f609fa3bf1b6866062efe8209fc16374a61beddeb68971912d47",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000230"
+}

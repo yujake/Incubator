@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T06:00:15+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3508,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 收尾回执（本轮：按 M 裁定恢复附录 Output Mapping 节 + 修 000011，重编重落对应表，复送 H 两轮；现停在 H 第 13 轮判词上，按约定把原话带回不再来回改）。\\n\\n**盘上现状（现读，非记忆）**\\n- out/package/main.tex sha256 = 5984916f1991b108f67dac3c111704ddb9bb0bf92f15b69499e079f7c4e4784a，509 行 / 33378 字节，mtime 2026-12-17T05:52:15（步 28、33 两次 fs.stat 同值）。\\n- COMPILE-RECEIPT.json：tex_sha256 = 5984916f…（与盘上 main.tex 一致）、pages=10、pdf_bytes=246254、exit_codes=[0,0]、pdf_fresh=true、compiled_at 2026-12-17T05:52:27 ⇒ 000013「PDF 是旧正文编的」已闭合。\\n- MAPPING：doc.write_mapping 回 state=pass（12 行，正文 11 个环境逐一对上，problems=[]）；H 本轮 review.scan 亦读 mapping_rows=12 / mapping_state=pass。doc.proof_manuscripts_table 回 state=pass（7 行，problems=[]）。\\n- doc:000000 status = in_review（H 第 13 轮 verdict=rejected，G11 fail）。\\n\\n**本轮我做的**\\n1. 附录 A 末尾恢复 \\\\input{mapping-appendix}（正文现含「Appendix: Output Mapping」一节，表由 doc.write_mapping 渲染，与 MAPPING.json 同源）。\\n2. 改附录 A 散文修 000011（不改表、不动 statements/bits/V 签）。\\n3. doc.write_mapping 重落三份（state=pass）→ doc.proof_manuscripts_table（state=pass）→ doc.paper_compile 重编。\\n4. 派 H 复审两轮（t-000204 第 12 轮、t-000212 第 13 轮）；H12 已退役，名下子代理 0、板项 0。\\n\\n**H 判词（所钉 sha = 盘上现行 5984916f…）**\\n- 000011 ⇒ fixed（H 逐字核了现行 main.tex:474–484 的散文）。\\n- 000013 ⇒ closed（回执已对上现行 tex）。\\n- 仍 open 三条，原话见 M 收件箱（手稿 000039 / 000040）：\\n  · 000012（error）：恢复 \\\\input{mapping-appendix} 后，表里 thm:main 行 V sign-off 仍 `signed (verdict: (unread))`、File 写 manuscripts/B/b-proof-000059.md，而同节 proof-manuscripts 表与 MAPPING.json 都写 b-proof-000060.md；根因在 statements 000368 manuscript_id=000059 与 manuscripts[\\\"4\\\"]=b-proof-000060.md 不一致、V 签记在 proof_no=1 ⇒ **不在 G 的写面**（要 B/V 动）。\\n  · 000014（error）：审校期间正文被并发换版（我派活钉 6730a898，盘上已是 5984916f，+2 行），「判词所钉版本 = 派活给的版本」再次不成立。\\n  · 000015（warning）：附录 A 散文给 (unread) 另下定义，与渲染器 legend 的定义打架；H 指的可改一侧是 main.tex 散文。\\n\\n**卡在哪 / 要 M 定**\\n- 三次换版（13518bab → 6730a898 → 5984916f）都发生在审校中途，说明有另一个 G 实例在并发写同一份 main.tex ⇒ 只要并发不停，任何判词都会被下一次换版打回（000013/000014 同源）。请 M 串行化这一份稿的写手。\\n- 000012 的根因在 statements/bits/V 签（B/V 面），G 不能动；请经 D 派 B/V 修 manuscri",
+ "payload_sha256": "d30d676055ed30fa0f8bd3f747d839295ebc7058407b214d81beb74c2b94647f",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000203"
+}

@@ -1,165 +1,136 @@
 # demo — a real run, exported file by file
 
 One **real-machine run** produced by the `agentflow` system (product source: [`agentflow/`](../agentflow/README-PRODUCT.md)).
-
-The case directory is a complete export of one run: the paper (LaTeX + PDF), the compile receipt,
-the mapping table, the acceptance table, the closing report, the manuscripts, the ledger snapshots,
-the session/step traces, and the code behind every number.
+The case directory is a complete export of the workspace `projects/my-research-7` (the folder name
+`my-research-6` is kept for continuity with earlier links and commands).
 
 **Who reads it**: someone who wants to see what the system actually produces — and to open the same
 web UI the operators used — before installing anything.
 
 | dir | problem | paper | closing gate | spend / wall clock |
 |---|---|---|---|---|
-| [`my-research-6`](my-research-6/) | Short directed cycles in orientations of regular graphs: the threshold for `p(G)=3`; exact `g(n)` (the paper determines `g(n)` for all `n` and `f(n,k)` when `k>n/2`) | `my-research-6/out/package/main.tex` · `main.pdf` (242,998 B) | eight cells: 6 pass + 2 `na`; `can_close=true`, exit `0` | $2.41 USD of a $20 cap / 4 h 07 min |
+| [`my-research-6`](my-research-6/) | Short directed cycles in orientations of regular graphs: the threshold for `p(G)=3`; exact `g(n)` (main theorem proved from the corrected, V-signed statement `stmt:000402`) | `my-research-6/out/package/main.pdf` · 10 pages · `MAPPING.json` **10 rows** | **7 pass + 1 na** (`literature_pending`) · `can_close=true` · **exit 0** | **$7.62** of $20 · **15 h 39 min** total (initial run + 收口 + 完美化) |
 
-The run closed the way the gate is meant to close: no cell failed, `can_close=true`, an exit of `0`,
-and the conductor's final message delivered. `load_bearing` and `literature_pending` are `na`
-(there is no machine-checked claim and no pending literature — `na` is not counted in the gate's
-denominator).
+The papers's main theorem is **Theorem 3.5 (`thm:main`)** backed by `stmt:000402` (a Theorem, not a
+conjecture): a V 3/3 成立 signature on the corrected proof manuscript `manuscripts/F/f-proof-000018.md`
+(proof sha `da9f0463…`; B-carrier `b-proof-000109.md`), grade `pre_theorem`, proof written out in 15
+steps in the paper. The old statement `stmt:000368` was explicitly abandoned (`math_error`,
+`defect_ref = verifications/000368.jsonl#v-000011`): its `(ii)` left `f(n,k)` undefined when
+`𝒢(n,k)=∅` — a definition-level gap, not a false theorem. The corrected statement adds the missing
+`𝒢(n,k)≠∅` hypothesis / `f=0 when empty` convention.
+
+The run closed the way the gate is meant to close: no cell failed, no `unknown`, `can_close=true`,
+exit `0`, retirement clean, programs stopped, conductor says done. `literature_pending` is `na`
+(there are no pending literature candidates; `na` is not counted in the gate's denominator and is
+**not** a pass).
 
 ## Open the web UI for the demo
 
 There is nothing special to install or launch: it is the normal command, with **the workspace root set
-to the case directory inside `demo/`** (not to `demo/` itself).
-
-Run these from the **repository root** (the folder that contains `demo/` and `agentflow/`);
-every path below is relative, so the case can be moved or renamed without editing a command.
+to the case directory inside `demo/`** (not to `demo/` itself). Run these from the **repository root**:
 
 ```bash
-# pick a free port and print the URL as one JSON line
-python -m agentflow --root ./demo/my-research-6 web --port 0 --json --allow-writes
-
+# choose a free port and print the URL as one JSON line
+python -m agentflow --root ./demo/my-research-6 serve --port 0
 # same case, let the tool choose and open the browser
-python -m agentflow --root ./demo/my-research-6 web --open
-
-# from inside the demo folder itself (no path needed)
-cd demo/my-research-6
-python -m agentflow --root . web --port 0 --json --allow-writes
+python -m agentflow --root ./demo/my-research-6 serve
 ```
 
-On Linux/macOS the same commands work (`./demo/my-research-6`). The workspace itself stores only
-relative paths, so moving or renaming the folder does not change any of its readings — see
-"Re-derive the gate" below.
-
-Notes:
-
-- `--allow-writes` turns on the write surfaces (start a run, interject, answer, stop, edit settings).
-  Omit it for a read-only UI: every panel still renders.
-- `--port 0` asks the OS for a free port and prints the exact URL.
-- **Do not use `demo/` as the root** — the case is an independent workspace with its own `data/`,
-  `sessions/`, `out/`, …; `demo/` is only the container.
-- To read the artifacts you need no server at all: `out/package/main.pdf` is the paper,
-  `out/report/STATUS-20261216-0331.md` is the closing status report, and `out/package/MAPPING.json`
-  links every theorem in the paper to its ledger row, proof manuscript, body sha, and verifier
-  verdict.
-- `PAPER-WALKTHROUGH.pptx` (in this folder, not inside the workspace) is a slide deck that explains
-  the paper: what problem it solves, the main results, and — with pictures and small examples rather
-  than formulas — why the proof works.
+The case opens on the same pages the operators used. The flag `--root` is what pins it; without it
+the CLI reads the current directory.
 
 ## What is in the case
 
-```
-out/package/main.tex | main.pdf        the paper (theorems with proofs; Appendix A holds the mapping table)
-out/package/MAPPING.json               paper theorem ↔ ledger statement ↔ proof manuscript ↔ body sha ↔ V verdict
-out/package/mapping-appendix.tex       Appendix A, rendered from MAPPING.json (only one renderer)
-out/package/ACCEPTANCE-TARGETS.json    machine-checkable acceptance targets (one row per claim)
-out/package/COMPILE-RECEIPT.json       tex_sha256 of the source that produced the PDF (byte-exact)
-out/package/LIT.md                     the literature actually cited
-out/report/STATUS-20261216-0331.md     the closing status report (the eight gate cells, readings, counts)
-out/report/000000-review.md            the reviewer's report on the paper
-out/report/h-review-ledger.jsonl       the reviewer's round-by-round verdicts (sha-pinned)
-manuscripts/<role>/…                   proofs and research notes, numbered per role
-work/<role>/…                          drafts and experiment notes (e.g. e-num-000002.md)
-data/                                  ledger snapshots (statements, experiments, literature, tasks …) + events.jsonl
-sessions/ · runs/ · out/steps/         step-by-step traces (who did what, when, at what cost)
-verifications/ · out/vsigns/           per-statement verdicts and the signed envelopes
-code/                                  scripts that produced every number in the paper
-library/                               registered shelf: one directory per literature entry
-```
+| path | what it is |
+|---|---|
+| `out/package/main.tex` · `main.pdf` | the paper (thm:main + 15-step proof; Appendices A/B) — 10 pages |
+| `out/package/MAPPING.json` | paper theorem ↔ ledger statement ↔ proof manuscript ↔ body sha ↔ V verdict (10 rows: 5 theorem-like + 3 definitions + …) |
+| `out/package/mapping-appendix.tex` · `proof-manuscripts.tex` | rendered appendix tables (only one renderer; do not edit by hand) |
+| `out/package/COMPILE-RECEIPT.json` | `tex_sha256`, `pdf_sha256`, `pdf_fresh=true`, `pages=10`, `exit_codes=[0,0]` |
+| `out/report/STATUS-20261217-1524.md` | latest status report (readings at 15:24) |
+| `out/report/h-review-ledger.jsonl` | H's 28 review rounds (verdicts pinned to `main.tex` sha) |
+| `out/vsigns/` · `verifications/` | V signatures and verification ledgers (incl. `000402`'s 3/3 成立) |
+| `manuscripts/` | all proof manuscripts (F, B, E, G …) |
+| `data/` | ledger snapshots (`statements` 403, `experiments` 120, `literature` 21, `relations` 378, `dependencies` 94, `documents` 1, `review_findings` 28 …) + `events.jsonl` |
+| `sessions/` · `runs/` | step traces and per-run params/results |
+| `out/clock/` | timer/program bookkeeping (see "Data repairs" below) |
 
 ## How the paper was reviewed
 
-The reviewer role (H) reads `out/package/main.tex` itself. Each verdict is pinned to the **byte sha
-of the paper body**: if the authoring role (G) edits the paper afterwards, the verdict goes stale and
-the paper counts as unreviewed until a new review lands.
-
-- G dispatches H (the producing role sends its own paper to review), just as a proof manuscript is
-  sent to the verifier (V) by its author — the conductor does not do that on its behalf.
-- This run took **10 review rounds**. Each round recorded a verdict in
-  `out/report/h-review-ledger.jsonl`; the findings are in `data/review_findings.json`
-  (18 rows: 12 fixed, 5 superseded, 1 `wontfix`).
-- The closing acceptance of the paper is `documents.000000`: `status=accepted`, `review_rounds=10`,
-  `review_verdict=成立` (holds), and `reviewed_paper_sha256` equals the sha of the current
-  `main.tex` — the delivered version is the reviewed version.
-- G revised the paper between rounds (the sha changed), re-rendered the mapping appendix through its
-  one writer, and re-submitted to H after each change.
-
-## What is in the export (in full)
-
-The case is a **complete copy** of the run's workspace — nothing was cherry-picked:
-
-- `data/`, `sessions/`, `runs/`, `out/` (every subdirectory), `manuscripts/`, `work/`,
-  `verifications/`, `notes/`, `reference/`, plus the workspace-root files (`RELIABLE-REFERENCES.json`,
-  `ARTIFACTS.jsonl`, `AGENT-PROFILES.md`, `budget.json`, …).
-- `library/` and toolchain caches (`.miktex/`, `__pycache__/`, `.locks/`) are included as-is too, so the
-  directory can be opened and inspected without re-fetching anything. If this repository is ever made
-  public, revisit `library/` first: it holds third-party PDFs.
-- `demo/** -text` in the root `.gitattributes` keeps every byte as-is on checkout, so
-  `COMPILE-RECEIPT.json:tex_sha256` still matches `main.tex` after a clone.
-
-Verification: the export was checked file by file against the source workspace — same file count
-(911), same sizes, same byte total (97.7 MB) — and the same sha256 for the paper, the PDF, the mapping
-table, the compile receipt, the closing report, and the ledger snapshots.
+- H (reviewer) reviewed the paper against the byte sha of `out/package/main.tex`.
+  `documents.000000` is `status=accepted`, `review_rounds=28`, `review_verdict=成立`,
+  `reviewed_paper_sha256=f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e` (= current
+  `main.tex`).
+- H's round 27 did **not** accept the first corrected draft: it raised two *format* warnings
+  (the even/odd statements were in `remark` environments while labels/prose/sections called them
+  Theorem/Corollary). G fixed the environments, labels, prose and `documents` claims, recompiled; H's
+  round 28 accepted the current version (sha `f24375cc…`).
+- `data/review_findings.json`: 28 findings — 21 fixed, 5 wontfix (with reasons), 2 superseded; 0 open.
+- The old round-26 accepted version was a conservative downgrade (main theorem printed as a
+  conjecture; 8 pages, 9 mapping rows). After `stmt:000402` was registered (V 3/3 成立 on the
+  corrected proof) the paper was rewritten to restore the theorem; that is the version now delivered.
 
 ## Where this workspace came from
 
-`my-research-6` is a **fresh workspace inherited from `my-research-4`** (`init --inherit-from`): the
-inheritance copies the cited literature, statements and manuscripts, and — by the current rule — only
-those exhaustive-proof experiment rows whose backing by a verifier signature is real. Of 178
-experiment rows in the source, 119 were inherited; the 59 proof rows without a genuine verifier
-signature were left behind (34 had a "defective" verdict and 25 had never been reviewed). That is why
-this run starts with no unreviewed proof claims blocking it.
+`my-research-7` is a **fresh workspace inherited from `my-research-6`** (the earlier export): the
+inheritance copied the cited literature, statements and manuscripts (402 statements, 120 experiments,
+1 Lean file, 0 tasks, 0 documents at baseline) and left the old workspace's pathologies behind. The
+run started 2026-12-17 00:01 and ended its first pass at 08:58 with the H-accepted **downgraded**
+8-page paper and two closing blockers (`acceptance` blocked_pending_fix; `v_sign_obligations` 签而无行),
+`run-agent` exit 5.
 
-The run produced the paper in this workspace from the inherited ledger:
+Then there was a 收口 / 完美化 phase (operator fixes + focused M/G/H sessions, ending 15:44):
 
-- **402 statements** (376 concepts, 17 theorems, 7 lemmas, 1 corollary, 1 example), **119
-  experiments**, **378 relations**, **87 dependencies**;
-- **1 paper document** (`documents.000000`), 11 rows in the mapping table;
-- **$2.41** spent of a $20 budget, wall clock **2026-12-15 23:24 → 2026-12-16 03:31** (Asia/Shanghai).
+1. `obligations.resubmit_cleared` now recognises an explicitly abandoned statement, so the fix items
+   expired after abandonment are not re-opened as `closed_without_evidence` (acceptance passes).
+2. B's carrier-swap guard refuses to point a proof path at a manuscript already recorded under another
+   path when the proof-text sha differs (the old 000368/V-sign mismatch); a brand-new second-proof
+   path is still allowed.
+3. `secretary_merge` + `register_statement`: a *reformulated* statement judged "same" as an abandoned
+   row is a new row (owner rule: 改述后的命题是另一条命题，旧行先 abandoned/refuted、另立一行). This
+   registered `stmt:000402` (pre_theorem, V 3/3 成立) and cleared `v_sign_obligations`; closing read
+   pass at 10:33.
+4. G rewrote `main.tex` around `stmt:000402` (abstract, `thm:main`, 15-step proof, `rem:even`,
+   `rem:odd`, claims, MAPPING/appendix, PDF); H reviewed (rounds 27–28) and accepted the current
+   `sha f24375cc…`; closing re-read pass at 15:44.
+
+## Data repairs (disclosed)
+
+Two pieces of workspace bookkeeping were repaired by the operator **after all agents were stopped**,
+so the gate could read the workspace; both are backed up under `temp/`:
+
+- `out/clock/state.json`: one fired timer row `tm-000374` had `triggered_by="target_event,cap"`
+  (two triggers concatenated; the enum accepts one) → set to `target_event` (it says `woke_reason=event`,
+  `event_seq=5`). Backup: `temp/myres7_clock_state_before_repair.json`.
+- `data/tasks.json`: three stale `notice` rows (`t-000309`, `t-000333`, `t-000336`) left `seen/queued`
+  by the stopped 完美化 sessions → marked `done`/`acked`. Backup: `temp/myres7_tasks_before_ack.json`.
 
 ## Evidence strength (read this before quoting a paper)
 
-- No Lean toolchain was attached to this run, so nothing is machine-checked. The claims are at most
-  `proof_review` (a proof read line by line by the verifier role) or `cross_check` (numerical
-  cross-validation); the paper states its own levels.
-- Every one of the 3 corollary/proposition/lemma environments in the paper states what it follows
-  from (a `\ref` to an earlier environment, or "first given here"); the ledger/environment pair was
-  checked by the mapping gate (`mapping.env_basis`: 3 targets, 0 problematic).
-- The closing gate's `load_bearing` cell is `na` because the paper has **no theorem-grade claim**
-  (nothing was formalised and no claim was raised to the top evidence level); this is recorded, not
-  hidden.
-- The exhaustive-search experiments that were inherited are exactly the ones carrying a verifier
-  signature; the rest stayed in the source workspace.
+- The main theorem's proof is a **text proof**, reviewed and V-signed 3/3 (`pre_theorem`), not a
+  Lean-checked theorem. Lean 4.7 was used for **Lemma 3.2** (`stmt:000165`, formal experiment
+  `exp:500000`, `theorem` grade) and the exhaustive certificate `stmt:000166` is the same tier; the
+  main theorem itself is not machine-checked.
+- `literature_pending` is `na`; the gate is **7 pass + 1 na**, not 8/8.
+- The perfect closure is the endpoint of one initial run **plus** 收口 and 完美化 sessions, not a
+  single uninterrupted run; $7.62 / 15h39m covers all of them. The original run alone was $5.56 / 8h57m
+  and exited 5.
+- The V-signed corrected manuscript `manuscripts/F/f-proof-000018.md` is the proof source; the B
+  carrier `b-proof-000109.md` is what MAPPING points to (proof sha `da9f0463…`, V 3/3 成立).
 
 ## Re-derive the gate
 
 ```bash
 # from the repository root (all relative paths)
 python -m agentflow --root ./demo/my-research-6 closing \
-  --project-dir . --sid 2026-12-15 --cap-usd 20 \
+  --project-dir . --sid 2026-12-17 --cap-usd 20 \
   --goal "成文交付" --goal-met --no-index
 ```
 
-`--project-dir` is resolved against `--root`, so `.` means "the same workspace".
-The two goal flags are the conductor's own judgement (`m_says_done`); without them the gate
-correctly reads `unknown`. The recorded closing run at 2026-12-16 03:31 is in
-`out/report/STATUS-20261216-0331.md`.
+Expect `收工结论：pass（exit 0）`, `八格 7/8 pass`, `retire=干净`, `programs=已停`.
+`m_says_done` comes from `--goal-met`; without it the gate reads `unknown`. The exported directory
+carries `data/`, `sessions/`, `verifications/` and `out/`, so every number above is recomputable
+from the directory itself.
 
-**Relocatable.** Every path used to locate files inside the workspace is relative to the workspace
-root (`data/*.json`, `out/package/*`, `manuscripts/*`, `verifications/*`, …). The only absolute
-strings that remain are historical records — `sessions/`, `runs/`, `out/steps/`, task texts, the
-`inherit_origin` / source-workspace provenance fields, clock bookkeeping and compile logs — and
-nothing reads them back to find a file. Checked by renaming the whole folder to a different path and
-re-running `closing` (pass, exit 0), `verify`, `stats`, `repair --selfheal --dry-run` and `doctor`:
-same readings as in place.
+[`PAPER-WALKTHROUGH.pptx`](PAPER-WALKTHROUGH.pptx) explains the paper in Chinese with pictures and
+small examples (prepared for the earlier round-10 export; the mathematics is the same).

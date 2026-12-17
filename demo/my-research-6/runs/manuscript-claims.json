@@ -15,7 +15,7 @@
       "family": "",
       "target": "",
       "previous": {},
-      "at": "2026-12-15T23:27:37+08:00"
+      "at": "2026-12-17T00:05:11+08:00"
     },
     "manuscripts/C/c-analysis-000001.md": {
       "owner": "agent-C",
@@ -31,7 +31,7 @@
       "family": "",
       "target": "",
       "previous": {},
-      "at": "2026-12-15T23:27:37+08:00"
+      "at": "2026-12-17T00:08:18+08:00"
     },
     "manuscripts/C/c-analysis-000002.md": {
       "owner": "agent-C",
@@ -47,7 +47,7 @@
       "family": "",
       "target": "",
       "previous": {},
-      "at": "2026-12-15T23:29:10+08:00"
+      "at": "2026-12-17T00:08:29+08:00"
     },
     "manuscripts/C/c-analysis-000003.md": {
       "owner": "agent-C",
@@ -63,7 +63,7 @@
       "family": "",
       "target": "",
       "previous": {},
-      "at": "2026-12-15T23:30:21+08:00"
+      "at": "2026-12-17T00:08:50+08:00"
     },
     "manuscripts/C/c-analysis-000004.md": {
       "owner": "agent-C",
@@ -79,15 +79,79 @@
       "family": "",
       "target": "",
       "previous": {},
-      "at": "2026-12-15T23:31:09+08:00"
+      "at": "2026-12-17T00:08:54+08:00"
     },
-    "manuscripts/F/f-proof-000010.md": {
-      "owner": "agent-F-F-resign-000010",
-      "role": "F",
-      "task_id": "t-000068",
-      "instance_code": "t-000068",
-      "instance": "t-000068",
-      "roster_name": "F-resign-000010",
+    "manuscripts/C/c-analysis-000005.md": {
+      "owner": "agent-C",
+      "role": "C",
+      "task_id": "",
+      "instance_code": "",
+      "instance": "",
+      "roster_name": "",
+      "attributed": false,
+      "identity_conflict": "",
+      "purpose": "",
+      "sha256": "",
+      "family": "",
+      "target": "",
+      "previous": {},
+      "at": "2026-12-17T00:08:54+08:00"
+    },
+    "manuscripts/C/c-analysis-000006.md": {
+      "owner": "agent-C",
+      "role": "C",
+      "task_id": "",
+      "instance_code": "",
+      "instance": "",
+      "roster_name": "",
+      "attributed": false,
+      "identity_conflict": "",
+      "purpose": "",
+      "sha256": "",
+      "family": "",
+      "target": "",
+      "previous": {},
+      "at": "2026-12-17T00:08:54+08:00"
+    },
+    "manuscripts/C/c-analysis-000007.md": {
+      "owner": "agent-C",
+      "role": "C",
+      "task_id": "",
+      "instance_code": "",
+      "instance": "",
+      "roster_name": "",
+      "attributed": false,
+      "identity_conflict": "",
+      "purpose": "",
+      "sha256": "",
+      "family": "",
+      "target": "",
+      "previous": {},
+      "at": "2026-12-17T00:10:56+08:00"
+    },
+    "manuscripts/C/c-analysis-000008.md": {
+      "owner": "agent-C",
+      "role": "C",
+      "task_id": "",
+      "instance_code": "",
+      "instance": "",
+      "roster_name": "",
+      "attributed": false,
+      "identity_conflict": "",
+      "purpose": "",
+      "sha256": "",
+      "family": "",
+      "target": "",
+      "previous": {},
+      "at": "2026-12-17T00:11:42+08:00"
+    },
+    "manuscripts/B/b-proof-000055.md": {
+      "owner": "agent-B-B1",
+      "role": "B",
+      "task_id": "t-000085",
+      "instance_code": "t-000074",
+      "instance": "t-000074",
+      "roster_name": "B1",
       "attributed": true,
       "identity_conflict": "",
       "purpose": "",
@@ -95,141 +159,47 @@
       "family": "",
       "target": "",
       "previous": {},
-      "at": "2026-12-16T00:58:40+08:00"
+      "at": "2026-12-17T01:23:40+08:00"
     },
-    "intake:manuscripts/F/f-proof-000010.md": {
-      "owner": "agent-B-B-register-000010",
-      "role": "B",
-      "task_id": "t-000091",
-      "instance_code": "t-000091",
-      "instance": "t-000091",
-      "roster_name": "B-register-000010",
-      "attributed": true,
-      "identity_conflict": "",
-      "purpose": "intake",
-      "sha256": "25fd67666a37e46da3125d1f02f91269eec7d40ece07094ad0519e7e01ea6053",
-      "family": "f-proof",
-      "target": "",
-      "previous": {},
-      "at": "2026-12-16T01:07:29+08:00"
-    },
-    "manuscripts/B/b-proof-000031.md": {
+    "manuscripts/B/b-proof-000059.md": {
       "owner": "agent-B-B1",
       "role": "B",
-      "task_id": "t-000092",
-      "instance_code": "t-000065",
-      "instance": "t-000065",
+      "task_id": "t-000085",
+      "instance_code": "t-000074",
+      "instance": "t-000074",
       "roster_name": "B1",
       "attributed": true,
       "identity_conflict": "",
       "purpose": "",
-      "sha256": "32e6c401bf1329b141a4e57d33c3641f7d0919245baa17ec55e6aeea1c25cd63",
-      "family": "b-proof",
+      "sha256": "",
+      "family": "",
       "target": "",
-      "adopted_from": {
-        "owner": "agent-B-B-register-000010",
-        "role": "B",
-        "instance_code": "t-000091",
-        "task_id": "t-000091",
-        "at": "2026-12-16T01:07:29+08:00"
-      },
-      "adopt_state": "terminal",
-      "chain": [
-        {
-          "kind": "adopt",
-          "from": {
-            "owner": "agent-B-B-register-000010",
-            "role": "B",
-            "instance_code": "t-000091",
-            "task_id": "t-000091",
-            "at": "2026-12-16T01:07:29+08:00"
-          },
-          "to": {
-            "owner": "agent-B-B1",
-            "role": "B",
-            "instance_code": "t-000065",
-            "task_id": "t-000092",
-            "at": "2026-12-16T01:18:01+08:00"
-          },
-          "at": "2026-12-16T01:18:01+08:00",
-          "why": "B t-000091 收尾：写权占用转交同族活实例"
-        }
-      ],
-      "why": "B t-000091 收尾：写权占用转交同族活实例",
-      "evidence": "by=task_exit:B；task=t-000091；由 selfheal 转交：from_owner=agent-B-B-register-000010（实例出生号 t-000091，台账号 t-000091）",
-      "at": "2026-12-16T01:18:01+08:00",
-      "previous": {
-        "owner": "agent-B-B-register-000010",
-        "role": "B",
-        "task_id": "t-000091",
-        "instance_code": "t-000091",
-        "instance": "t-000091",
-        "roster_name": "B-register-000010",
-        "attributed": true,
-        "identity_conflict": "",
-        "purpose": "",
-        "sha256": "",
-        "family": "",
-        "target": "",
-        "previous": {},
-        "at": "2026-12-16T01:07:29+08:00"
-      }
+      "previous": {},
+      "at": "2026-12-17T01:39:34+08:00"
     },
-    "intake:manuscripts/B/b-proof-000001.md": {
-      "owner": "agent-B-B1",
-      "role": "B",
-      "task_id": "t-000092",
-      "instance_code": "t-000065",
-      "instance": "t-000065",
-      "roster_name": "B1",
+    "manuscripts/F/f-proof-000018.md": {
+      "owner": "agent-F-F1",
+      "role": "F",
+      "task_id": "t-000125",
+      "instance_code": "t-000125",
+      "instance": "t-000125",
+      "roster_name": "F1",
       "attributed": true,
       "identity_conflict": "",
-      "purpose": "intake",
-      "sha256": "67e47022e417af9c4daad49e9c570ba6de67331bac04d03a4ec34ed5b82aa77f",
-      "family": "b-proof",
-      "target": "000064",
+      "purpose": "",
+      "sha256": "",
+      "family": "",
+      "target": "",
       "previous": {},
-      "at": "2026-12-16T01:13:23+08:00"
-    },
-    "intake:manuscripts/B/b-proof-000031.md": {
-      "owner": "agent-B-B-register-000010",
-      "role": "B",
-      "task_id": "t-000091",
-      "instance_code": "t-000091",
-      "instance": "t-000091",
-      "roster_name": "B-register-000010",
-      "attributed": true,
-      "identity_conflict": "",
-      "purpose": "intake",
-      "sha256": "32e6c401bf1329b141a4e57d33c3641f7d0919245baa17ec55e6aeea1c25cd63",
-      "family": "b-proof",
-      "target": "000169",
-      "previous": {},
-      "at": "2026-12-16T01:17:38+08:00"
-    },
-    "intake:manuscripts/B/b-proof-000086.md": {
-      "owner": "agent-B-B1",
-      "role": "B",
-      "task_id": "t-000092",
-      "instance_code": "t-000065",
-      "instance": "t-000065",
-      "roster_name": "B1",
-      "attributed": true,
-      "identity_conflict": "",
-      "purpose": "intake",
-      "sha256": "7fb05b191cdcf3ab46df565550b1536f47fe7d2ae52d06f3524f4d0a8d432213",
-      "family": "b-proof",
-      "target": "000064",
-      "previous": {},
-      "at": "2026-12-16T01:23:54+08:00"
+      "at": "2026-12-17T02:28:11+08:00"
     },
     "intake:manuscripts/B/b-proof-000060.md": {
-      "owner": "agent-B-B2",
+      "owner": "agent-B-B1",
       "role": "B",
-      "task_id": "t-000131",
-      "instance_code": "t-000131",
-      "instance": "t-000131",
-      "roster_name": "B2",
+      "task_id": "t-000179",
+      "instance_code": "t-000074",
+      "instance": "t-000074",
+      "roster_name": "B1",
       "attributed": true,
       "identity_conflict": "",
       "purpose": "intake",
@@ -237,7 +207,59 @@
       "family": "b-proof",
       "target": "000368",
       "previous": {},
-      "at": "2026-12-16T02:33:55+08:00"
+      "at": "2026-12-17T04:36:23+08:00"
+    },
+    "intake:manuscripts/F/f-proof-000018.md": {
+      "owner": "agent-B-B5",
+      "role": "B",
+      "task_id": "t-000296",
+      "instance_code": "t-000296",
+      "instance": "t-000296",
+      "roster_name": "B5",
+      "attributed": true,
+      "identity_conflict": "",
+      "purpose": "intake",
+      "sha256": "c963950261f278530c9698e7ec08b7befa20da49df4812e88455f930040b93be",
+      "family": "f-proof",
+      "target": "",
+      "previous": {},
+      "at": "2026-12-17T10:15:57+08:00",
+      "released_at": "2026-12-17T10:25:51+08:00",
+      "released_by": "ingest_refusal",
+      "released_why": "这一份正文（sha a7bddb8f98a2…）一次都没有被 V 签过 ⇒ 不能进台账。正路：先把正文落成一份稿（`manuscripts/F/f-proof-*.md`）→ 派 V 用 `verify.verify_proof` 带 `proof_manuscript` 审那一份稿→ 签块落回稿 → 再入库。",
+      "released_task_id": "t-000296"
+    },
+    "manuscripts/B/b-proof-000109.md": {
+      "owner": "agent-B-B5",
+      "role": "B",
+      "task_id": "t-000296",
+      "instance_code": "t-000296",
+      "instance": "t-000296",
+      "roster_name": "B5",
+      "attributed": true,
+      "identity_conflict": "",
+      "purpose": "",
+      "sha256": "",
+      "family": "",
+      "target": "",
+      "previous": {},
+      "at": "2026-12-17T10:18:23+08:00"
+    },
+    "intake:manuscripts/B/b-proof-000109.md": {
+      "owner": "agent-B-B5",
+      "role": "B",
+      "task_id": "t-000296",
+      "instance_code": "t-000296",
+      "instance": "t-000296",
+      "roster_name": "B5",
+      "attributed": true,
+      "identity_conflict": "",
+      "purpose": "intake",
+      "sha256": "54067739e6101e49977d99ca1e259052300d148fa4521c8f934a0ceb98cbe696",
+      "family": "b-proof",
+      "target": "000402",
+      "previous": {},
+      "at": "2026-12-17T10:30:15+08:00"
     }
   }
 }

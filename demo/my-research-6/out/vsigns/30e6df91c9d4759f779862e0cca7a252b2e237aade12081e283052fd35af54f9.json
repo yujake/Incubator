@@ -10,7 +10,7 @@
   "decided_by": "secretary_judge",
   "envelope": {
     "at": "2026-12-16T01:16:46+08:00",
-    "issued_by": "agent-V-V1",
+    "issued_by": "source-workspace:my-research-6",
     "kind": "v-sign-issued",
     "to": "secretary:B"
   },
@@ -97,5 +97,15 @@
     }
   ],
   "verdict": "成立",
-  "written_by": "secretary:B"
+  "written_by": "secretary:B",
+  "inherit_origin": {
+    "workspace": "D:\\Incubator\\projects\\my-research-6",
+    "workspace_name": "my-research-6",
+    "at": "2026-12-17T00:00:59+08:00",
+    "at_state": "recorded",
+    "signer": {
+      "issued_by": "agent-V-V1",
+      "signed_at": "2026-12-16T01:16:46+08:00"
+    }
+  }
 }

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T05:01:57+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3917,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G｜第 9 轮成文收尾回执（t-000184）：重渲已按现行台账重跑完，H 复审判「不成立（revise_again）」，000009 仍 open —— 根因不在我的写面。\\n\\n① main.tex sha256 = 9ad78b70582395de545fb12ef19dccc8e5161823b3e65a6d7f168f90fb374de6（33242 字节 / 507 行，本轮未改一字）。\\n② COMPILE-RECEIPT.json：tex_sha256 同上（== 盘上 main.tex），pages=10，pdf_bytes=245894，exit_codes=[0,0]，pdf_fresh=true，compiled_at 2026-12-17T04:50:09，pdf_sha256=96058fe55ad92657410f837f44cdb35f89baa6f26ce7ed1d04c2e6bd40bec6b4（对应表附录重渲后按任务③重编了一次）。\\n③ MAPPING state = pass（doc.write_mapping 12 行、problems=[]；doc.proof_manuscripts_table 7 行、state=pass、body_changed=false）。\\n④ mapping-appendix.tex 的 thm:main 行仍读成 (unread)，重渲后字节未变（sha256 63290d8fd938d6c9fa15db4c3e2b5c3fa810005df915b40a9a973e7ded3445eb）：注释行逐字 `% MAPPING-ROW theorem|2|thm:main|stmt:000368#p4|4|main.tex|||||||||||theorem|signed (verdict: (unread))`；表格行 Proof=4、File=`manuscripts/B/b-proof-000059.md`。\\n⑤ 按任务①带回的「renderer 读到的字段 vs 台账那一格原话」：(a) doc.mapping_cells(stmt:000368, proof_no=4) 的 cells：evidence_path=manuscripts/B/b-proof-000060.md、evidence_sha256=5cdd09a9…、v_signature={verdict:成立, sha256:5cdd09a9…}；但同一返回的 evidence_status.canonical.state=\\\"unsigned\\\"，原话 why=「`verifications/000368.jsonl` 里没有 #4 这一份证明的签（别的证明签过也不算 —— 不许借光）」，manuscript 轴同判 unsigned、rel=manuscripts/B/b-proof-000060.md。(b) table.get statements 000368：manuscript_id=\\\"000059\\\"、manuscripts[\\\"4\\\"]=\\\"manuscripts/B/b-proof-000060.md\\\"、manuscript_sha256[\\\"4\\\"]=9582ed8c…、proof_no=1、proof_sha256=5cdd09a9…、bits.evidence.optimized_by_proof={\\\"1\\\":true,\\\"4\\\":false}。(c) verifications/000368.jsonl 11 行：`\\\"proof_no\\\":\\\\s*4\\\\b` 命中 0（H 第 9 轮亦复核），成立签 v-000007 落在 proof_no=1。(d) 附录 File 格取 manuscript_id ⇒ 000059，而 MAPPING.json evidence_path / proof-manuscripts.tex（thm:main | stmt:000368#p4 | manuscripts/B/b-proof-000060.md）取 manuscripts[\\\"4\\\"] ⇒ 000060 —— 两者由不同字段渲染，这是落差所在。B 回执（handoff 000031）称 #4 reviewed_by_proof=true；这一格 000368 的原话我这次没读到（data/statements.json 读到 2280–2304 行属另一条命题，值 {\\\"1\\\": true}），不代它作证。\\n⑥ H 判词（第 9 轮，t-000185 / handoff 0",
+ "payload_sha256": "f13eb37fc8c995b2e337c501195bb2ee94f58c6b8c0fe24ad04865ef5e12ebae",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000184"
+}

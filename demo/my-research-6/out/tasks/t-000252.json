@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T08:19:18+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2682,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本轮已把 7 条台账括注写回 out/package/main.tex Section 3 各环境末尾并重编，H 对现行 sha 终审判词为「不通过（in_review）」，回执如下。\\n\\n① main.tex 现行 sha256 = 3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（29024 字节 / 448 行）。\\n② COMPILE-RECEIPT：tex_sha256 = 3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（与盘上 main.tex 逐字相同）、pages=8、pdf_bytes=233948、exit_codes=[0,0]、pdf_fresh=true、compiled_at 2026-12-17T07:56:17+08:00。编译 problems 只有一条既有的 out/package/proof-manuscripts.tex:4 overfull 43.56pt（渲染文件，未手改）。\\n③ MAPPING state：本轮未重落对应表——MAPPING.json 9 行里没有一行引用 stmt:000368，且我的编辑落在第 174 行之后、定义行 citation_loc 行号（100–119）未移动，行集无变化；沿用上轮 state=pass，H 的 review.scan 也读得 mapping_rows=9 与正文逐行对得上、ledger_match 0 finding。\\n④ H 判词（H1 / t-000254，手稿 000052）：**不通过**，documents.status 置 in_review、review_rounds=23，所钉 sha = 3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（observed_hash 与 revision_hash=258ff5137bbe3d28 相同 ⇒ G11 pass；门表 rejected，失败门 G10），报告落 out/report/000000-review.md。剩余：1 条 error（三条 conjecture 括注指向 abandoned/kind=theorem 的台账行 stmt:000368/000399/000400）、1 条 warning（「Ledger entry」属过程语）、1 处 refs 重复项。\\n⑤ doc:000000 status = in_review。\\n\\n本轮改动只有 7 处 \\\\emph{(Ledger entry: \\\\texttt{stmt:…}.)} 括注（prop:lower→stmt:000064、lem:nbhd→stmt:000165、lem:cover→stmt:000171、thm:2kgtn→stmt:000204、conj:main→stmt:000368、conj:even→stmt:000399、conj:odd→stmt:000400），附录措辞、映射指针、结论与等级一字未动。H 报的那条 error 正落在这三条 conjecture 括注上：stmt:000368 现为 abandoned、stmt:000399/000400 台账 kind=theorem——三条括注是 M（手稿 000051）点名按现状写的，删掉又与「结果章节引本轮台账」的 acceptance 判据冲突，故按 M 指示「如实带回不要硬改」。本回合是监控回合（可用动作只有 summon/final/note），未再动稿；请 M 裁：保留现状括注（我在下趟改措辞修 warning），还是撤掉三条 conjecture 括注/换措辞。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\G-20261217-081918-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 41, \"stop_reason\": \"final\", \"summons\": [\"H\"]}",
+ "payload_sha256": "4258ab917591962ad90f8809a53681190e32c650a0f55e1baeb057644457ebc9",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000252"
+}

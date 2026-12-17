@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T05:32:28+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3648,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 10 轮复审 doc:000000 —— 判词：**不成立（revise_again）**，稿件状态 `in_review`。被审正文的 sha256 是 `69c6e3368d7e3122cd9f756aa702f2bcc3f7f5d0dcd3115fae4db0f72bf5348e`（505 行 / 33136 字节，与 COMPILE-RECEIPT.json 的 tex_sha256 逐字一致、pages=9、exit_codes=[0,0]、pdf_fresh=true）。\\n\\n本轮改动本身我已经核实（三项核对都通过）：① 附录 A 已无 `\\\\input{mapping-appendix}`，全篇 `fs.search(\\\"[Tt]able\\\")` 0 命中、`(unread)` 0 命中，只剩 main.tex:475 与 502 两处 `\\\\texttt{MAPPING.json}` 和 495 的 `\\\\input{proof-manuscripts}`；② `review.scan` 七类读数：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0（mapping_rows=12、statement_surplus=[]）、refs 1（唯一那条是 proof-manuscripts.tex:2 的 app:refs，即 wontfix 的 000002）、text_integrity 对 main.tex 单独扫为 0（那 200 条 CJK 全在 LIT.md / MAPPING.md，是框架渲染的中文，不在正文）；③ thm:main 的 (ii) 措辞一字未动（读 300–379 行原文）、statements 000368 status=active 未动、ACCEPTANCE-TARGETS.json 未动（sha 2ee2b338…，mtime 01:01:49）。\\n\\n上一轮两条 open error 我显式复核为 fixed（就正文而言）：**000009 fixed、000010 fixed**（附录 A 不再印对应表，冲突文本已不在正文；复核原文以「复核 fixed：…」落库）。\\n\\n但仍不能判通过 —— 本轮新落一条 open error 的 finding **000011**：附录 A 新散文（main.tex:474–478「(\\\\texttt{MAPPING.json}, in the source package of this paper) records, for each item, the verdict of the reading on record … that file names the proof pointer whose reading is on record」）说 MAPPING.json 为每一条记下在案读数的判词，而读者按这句话打开 MAPPING.json 的 thm:main 行看到的是两个互相打架的格：`reviewed` = \\\"已签（判决：未读到）\\\" 与 `v_signature` = {verdict: 成立, sha256: 5cdd09a9…}；同一行还写着 ledger_id=stmt:000368#p4 / evidence_path=manuscripts/B/b-proof-000060.md。台账侧我亲核：verifications/000368.jsonl 第 7 行（v-000007，06:45:40，manuscripts/B/b-proof-000060.md，proof_sha256 5cdd09a9…）verdict=成立 但**该行没有 proof_no 字段**，第 8–11 行是 proof_no=3 / b-proof-000059.md 的签（有毛病/有毛病/成立/有毛病）⇒ 渲染器按 proof_no 找不到 #4 那签，才写成「未读到」。根因不在 G 的写面内（B 也已报无写口），但正文散文现在把读者指向这个自相矛盾的文件并把说法写成确定的「the verdict of the reading on record」——这是「把不确定的话写成确定的话」，按 error 落 000011。\\n\\n另报一条读数（不落 finding，因为不知道口径）：`review.scan` 的 `facts.mapping_state` 本轮读成 **fail**（前几轮是 pass），但同一次读数里 ledger_match findings=0、mappi",
+ "payload_sha256": "0df5e0f8e7fb70b9ee0db6e06f9246209f3a0d6fd82d7268aa0221222e0b0303",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000193"
+}

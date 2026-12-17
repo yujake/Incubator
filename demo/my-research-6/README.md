@@ -35,7 +35,7 @@
 - `data`（目录） — 系统数据根目录：JSON 行表、事件流、号段寄存器与写者锁都住在这里。覆盖：初始化只补缺；已存在的表一个字节都不覆盖；删除：不能单独删某一张表当没事：整个 data/ 删掉等于清空台账，下次 init 会补空表但历史没了；写者：store.Store 与各动作的表写入（store.tx）。
 - `data/.locks`（目录） — 写者锁目录：表锁与写者锁的锁文件住在这里（点开头，不是表）。覆盖：锁文件由 filelock 就地更新；不是内容文件；删除：进程都退出时可以整个删（死锁文件是可安全删除的）；写者：store 的 _writer_lock / tx 的表锁。
 - `data/counters.json` — 号段寄存器：schema_version 与各表已经发到几号。覆盖：初始化只补缺；事务提交按 max(盘上值, 缓存值) 合并，不回退；删除：不建议删：删了等于丢掉号段水位，下一次发号可能重用历史号；写者：store.set_counters / store.alloc_id / 事务提交。
-- `data/events.jsonl` — store 事件流：每次提交的一批事件（只追加，不删行）。覆盖：只追加；已有行不覆盖；删除：不建议删：store.rebuild 靠它重建表；删了等于丢掉事务历史；写者：store._append_events（每次提交一批）。
+- `data/events.jsonl` — store 事件流：每次提交的一批事件（只追加，不删行）；继承落盘在一批里追加 `inherit_baseline` 锚点（五表主键集 / 最终 counters / schema_version），`init --force` 旋转前旧日志封存到 `data/archive/reset/`。覆盖：只追加；已有行不覆盖（`init --force` 是显式旋转：旧日志封存后换 0 字节）；删除：不建议删：store.rebuild 靠它重建表；删了等于丢掉事务历史；继承工作区缺锚点会让 rebuild fail-closed；写者：store._append_events / inherit_land（锚点）/ store.init(force) 旋转。
 - `data/search_requests.json` — 检索请求台账：一次检索请求一行。格式：JSON 行表（`{"schema_version": 2, "rows": [...]}`，一行一个对象）；表名 `search_requests`，行类型 `SearchRequest`，主键 `request_id`；关键键：`request_id`、`timestamp`、`topic`、`mode`、`content_description`、`done`、`submitted_by`、`claimed_by`。覆盖：初始化只补缺（已有不动），`init --force` 会清空重写；删除：整表可删（等于丢这张表的历史，下次初始化补一张空表）；写者：A 的检索编排与 M 的派活（store.tx）。
 - `data/literature.json` — 已登记文献：一篇文献一行，带出处与去重键。格式：JSON 行表（`{"schema_version": 2, "rows": [...]}`，一行一个对象）；表名 `literature`，行类型 `Literature`，主键 `lit_id`；关键键：`lit_id`、`title`、`type`、`summary`、`path`、`processed`、`source_request_ids`、`dedup_key`。覆盖：初始化只补缺（已有不动），`init --force` 会清空重写；删除：整表可删（等于丢这张表的历史，下次初始化补一张空表）；写者：A 的收录动作（locallib / 检索入库）。
 - `data/relations.json` — 概念之间的关系与逐字引文：一条关系一行。格式：JSON 行表（`{"schema_version": 2, "rows": [...]}`，一行一个对象）；表名 `relations`，行类型 `Relation`，主键 `relation_id`；关键键：`relation_id`、`concept_ids`、`description`、`lit_id`、`page_range`、`quote`、`quote_normalized`、`quote_verified`。覆盖：初始化只补缺（已有不动），`init --force` 会清空重写；删除：整表可删（等于丢这张表的历史，下次初始化补一张空表）；写者：B 的 run_once 与 D 的补充。
@@ -58,7 +58,7 @@
 | 文件形态 | 格式 | 谁写它 | 追加/覆盖 |
 |---|---|---|---|
 | 上列 16 份 `data/<表名>.json` 的 rows | 行表：`{"schema_version": 2, "rows": [...]}`，一行一个对象；每行的键见上列各表的那一条 | 各动作经 store.tx 写入；store.rebuild 可从 data/events.jsonl 重建 | 追加/更新单行，不整表重写；只有 init --force 才清空重写 |
-| `data/events.jsonl` | JSONL：一行一个事件，键 `seq` / `ts` / `batch` / `op` / `table` / `row`（op 取 upsert / delete / commit / info / corrupt） | store._append_events（每次提交一批） | 只追加，不删行 |
+| `data/events.jsonl` | JSONL：一行一个事件，键 `seq` / `ts` / `batch` / `op` / `table` / `row`（op 取 upsert / delete / commit / info / corrupt / inherit_baseline） | store._append_events / inherit_land 锚点 | 只追加，不删行；init --force 旋转：旧 events 先封存 data/archive/reset/<ts>-<pid>/ 再换 0 字节 |
 
 ## sessions/
 
@@ -190,7 +190,7 @@
 | `out/package/proof-manuscripts.tex` | TeX 证明手稿汇总表：逐条列出证明稿与签 | papermapping 的证明表渲染 | 由台账现算，手改会被覆盖 |
 | `out/package/ACCEPTANCE-TARGETS.json` | JSON 验收目标：每行 `id` / `kind` / `min` 或 `max` 或 `na` / `note`；收工门按它逐行现算 | G（机器可判的那一份由收工门读） | 定稿时重写；名字不许改 |
 | `out/package/ACCEPTANCE.md` | Markdown：验收目标的人读版 | G | 定稿时重写；名字不许改 |
-| `out/clock/` / `out/exp-logs/` / `out/experiments/` / `out/invalid/` / `out/package/` / `out/report/` / `out/roster/` / `out/secretary/` / `out/steps/` / `out/surfaces/` / `out/sysguard/` / `out/tasks/` / `out/texts/` / `out/vsigns/` | 各子系统的固定落点（每个子目录只装它自己那一族产物，文件格式由该子系统定） | 各子系统（clock / report / package / roster / secretary …） | 各写口按固定名字落；不要改名或搬目录 |
+| `out/clock/` / `out/exp-logs/` / `out/formal-logs/` / `out/experiments/` / `out/invalid/` / `out/package/` / `out/report/` / `out/roster/` / `out/secretary/` / `out/steps/` / `out/surfaces/` / `out/sysguard/` / `out/tasks/` / `out/texts/` / `out/vsigns/` | 各子系统的固定落点（每个子目录只装它自己那一族产物，文件格式由该子系统定） | 各子系统（clock / report / package / roster / secretary …） | 各写口按固定名字落；不要改名或搬目录 |
 
 ## reference/
 

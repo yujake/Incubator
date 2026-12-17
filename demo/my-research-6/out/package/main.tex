@@ -26,15 +26,14 @@ For a finite simple graph $G$ let $p(G)$ be the least integer $m\ge 1$ such that
 orientation of $G$ places every vertex on a directed cycle of length at most $m$, and let
 $p(G)=+\infty$ when no such orientation exists. We study the class $\cG(n,k)$ of connected,
 bridgeless, $k$-regular simple graphs on $n$ vertices, the numbers
-$f(n,k)=\max\{p(G):G\in\cG(n,k)\}$ and $g(n)=\min\{k:\cG(n,k)\neq\emptyset,\ f(n,k)=3\}$.
-We prove that $f(n,k)=3$ if and only if $k>n/2$ and $\cG(n,k)\neq\emptyset$, and we determine
-$g(n)$ exactly: $g(n)=n/2+1$ for even $n\ge 4$, $g(n)=2\lceil (n+1)/4\rceil$ for odd $n\ge 5$,
-and $g(3)=2$. We also show that $\cG(n,k)\neq\emptyset$ whenever $2\le k\le n-1$ and $nk$ is
-even. The upper bound on $p(G)$ rests on a maximal family of pairwise compatible cyclic
-triangles; the non-emptiness of $\cG(n,k)$ and the lower bounds rest on explicit circulant
-constructions. All proofs in this paper have been read line by line by a reviewer; none of them
-has been checked by a machine, and no computer search enters any argument. We do not
-determine $f(n,k)$ for $k\le n/2$, where our methods only give $p(G)\ge 4$.
+$f(n,k)=\max\{p(G):G\in\cG(n,k)\}$ (with $f(n,k)=0$ when $\cG(n,k)=\emptyset$) and $g(n)=\min\{k:\cG(n,k)\neq\emptyset,\ f(n,k)=3\}$.
+We prove that the threshold for $p(G)=3$ is exactly $k>n/2$. For every integer $n\ge 3$ we
+show: (i) $\cG(n,k)\neq\emptyset$ whenever $2\le k\le n-1$ and $nk$ is even; (ii) if
+$2\le k\le n-1$ and $\cG(n,k)\neq\emptyset$, then $f(n,k)=3$ if and only if $k>n/2$;
+(iii) $g(n)$ is defined, $g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$, and $g(n)=n/2+1$ for
+even $n\ge 4$, $g(n)=2\lceil (n+1)/4\rceil$ for odd $n\ge 5$, and $g(3)=2$. The proof
+combines a covering argument for cyclic triangles with an explicit circulant construction. The
+exact value of $f(n,k)$ for $k\le n/2$ remains open; there our methods only give $p(G)\ge 4$.
 \end{abstract}
 
 \section{Introduction}
@@ -60,29 +59,29 @@ are exactly the object of \cite{ctf}. Orientations in which prescribed cycles be
 been studied in \cite{orientk}, and counting results for triangles in regular graphs can be
 found in \cite{counttri}.
 
-The contribution of this paper is the following. We show that the class $\cG(n,k)$ of connected,
-bridgeless, $k$-regular simple graphs on $n$ vertices is non-empty as soon as the trivial
-necessary conditions $2\le k\le n-1$ and $nk$ even hold (Theorem~\ref{thm:main}(i)); that $f(n,k)=3$ if and
-only if $k>n/2$ and $\cG(n,k)\neq\emptyset$ (Theorem~\ref{thm:main}(ii)); and that consequently $g(n)$ is
-defined for every $n\ge 3$ and takes the values
-\[
-g(n)=\frac n2+1\quad (n\ \text{even},\ n\ge 4),\qquad
-g(n)=2\Big\lceil\frac{n+1}{4}\Big\rceil=2\Big(\Big\lfloor\frac n4\Big\rfloor+1\Big)\quad
-(n\ \text{odd},\ n\ge 5),\qquad g(3)=2
-\]
-(Theorem~\ref{thm:main}(iii) and Proposition~\ref{cor:lower}). The two inequalities behind these values are proved in
-different ways: $p(G)\le 3$ for $2k>n$ follows from a maximality argument on families of
-pairwise compatible cyclic triangles (Lemmas~\ref{lem:nbhd} and~\ref{lem:cover}, Theorem~\ref{thm:2kgtn}), while the matching lower
-bound and the non-emptiness of $\cG(n,k)$ come from explicit circulant constructions, in which a
-vertex is exhibited whose neighbourhood is independent and which therefore cannot lie on a
-directed triangle under any orientation (Proposition~\ref{cor:lower} and the proof of Theorem~\ref{thm:main}(i)).
+The main result of this paper is Theorem~\ref{thm:main}: for every integer $n\ge 3$,
+(i) $\cG(n,k)\neq\emptyset$ whenever $2\le k\le n-1$ and $nk$ is even; (ii) if $2\le k\le n-1$
+and $\cG(n,k)\neq\emptyset$, then $f(n,k)=3$ if and only if $k>n/2$; and (iii) $g(n)$ is
+defined, $g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$, with $g(n)=n/2+1$ for even $n\ge 4$,
+$g(n)=2\lceil (n+1)/4\rceil$ for odd $n\ge 5$ and $g(3)=2$. The two explicit cases of (iii) are
+recorded as Remarks~\ref{rem:even} and~\ref{rem:odd}. Three auxiliary results enter the
+proof: Theorem~\ref{thm:2kgtn} gives $p(G)=3$ for every connected $k$-regular simple graph $G$ on
+$n$ vertices with $2k>n$, through a neighbourhood-intersection estimate (Lemma~\ref{lem:nbhd}) and
+a covering lemma for maximal families of pairwise compatible cyclic triangles
+(Lemma~\ref{lem:cover}); Proposition~\ref{prop:lower} gives $f(n,k)=3\Rightarrow k>n/2$ together
+with the parity restriction on $k$ for odd $n$, through explicit circulant graphs with an
+independent neighbourhood; and the construction behind (i) is again an explicit family of
+circulant graphs.
 
 The paper is organised as follows. Section~2 fixes the definitions and the notation. Section~3
-contains the results: Proposition~\ref{cor:lower} gives the lower-bound direction and the parity restriction,
-Lemmas~\ref{lem:nbhd} and~\ref{lem:cover} supply the structural input for the upper bound, Theorem~\ref{thm:2kgtn} proves
-$p(G)=3$ under $2k>n$, and Theorem~\ref{thm:main} assembles the three parts. Section~4 records the boundary
-of what is proved and states the questions that remain open. Appendix~A lists, for reference, the correspondence between the statements used in this paper and
-their supporting records.
+contains the results, in the order in which they are used: Proposition~\ref{prop:lower} gives the
+lower-bound direction and the parity restriction, Lemmas~\ref{lem:nbhd} and~\ref{lem:cover}
+supply the structural input for the upper bound, Theorem~\ref{thm:2kgtn} proves $p(G)=3$ under
+$2k>n$, and Theorem~\ref{thm:main} proves the threshold and the value of $g(n)$, with
+Remarks~\ref{rem:even} and~\ref{rem:odd} recording the two explicit cases of $g$. Section~4
+records the boundary of what is proved and states the open problem that remains. Appendix~A
+lists, for reference, the correspondence between the statements used in this paper and their
+supporting records.
 
 \section{Definitions and notation}
 
@@ -127,6 +126,12 @@ facts that $p(G)\ge 4$ and $p(G)\neq 3$ mean what they say, and both hold whethe
 or infinite.
 \end{definition}
 
+We keep the convention of Definition~\ref{def:params} that $g(n)$ is undefined when the set
+$\{k\ge 1:\cG(n,k)\neq\emptyset\ \text{and}\ f(n,k)=3\}$ is empty, and that $f(n,k)$ is defined
+only when $\cG(n,k)\neq\emptyset$; every occurrence of $f(n,k)$ in a statement of this paper is
+guarded by that hypothesis. Theorem~\ref{thm:main}(iii) shows in particular that $g(n)$ is
+defined for every $n\ge 3$.
+
 We record one elementary observation that is used repeatedly and that explains why $p(G)=3$ is the
 first interesting value. If $D$ is an orientation of a simple graph $G$, then $D$ contains no
 directed $1$-cycle (that would be a loop) and no directed $2$-cycle (that would require two
@@ -134,19 +139,29 @@ opposite arcs on one pair of vertices, that is, one edge receiving both directio
 directed cycle of $D$ has length at least $3$, and consequently every finite value of $p(G)$ is at
 least $3$. We shall use this without further mention.
 
+One more piece of notation is needed for the constructions of Section~\ref{sec:main}. Let $\Gamma$
+be a finite abelian group written additively with identity $0$, and let $S\subseteq\Gamma$ satisfy
+$0\notin S$ and $S=-S$. The \emph{circulant graph} $\mathrm{Cay}(\Gamma,S)$ is the simple graph
+with vertex set $\Gamma$ in which two distinct vertices $x,y$ are adjacent exactly when
+$y-x\in S$; the set $S$ is called the \emph{connection set} of $\mathrm{Cay}(\Gamma,S)$. We use
+this notation only for the additive group $\mathbb{Z}_n=\mathbb{Z}/n\mathbb{Z}$ with $S$
+generating $\mathbb{Z}_n$. There the condition $S=-S$ makes adjacency symmetric, and if $|S|=k$
+then $\mathrm{Cay}(\mathbb{Z}_n,S)$ is $k$-regular, because translation by any element of
+$\mathbb{Z}_n$ is an automorphism of the graph.
+
 \section{Main results}\label{sec:main}
 
 We begin with the lower-bound direction, which also carries the parity restriction on $k$ and the
 two lower bounds for $g(n)$. It is stated in the slightly more general form in which both
 hypotheses $\cG(n,k)\neq\emptyset$ and $f(n,k)=3$ are kept separate.
 
-\begin{proposition}[Lower bounds for $g$]\label{cor:lower}
+\begin{proposition}[Lower bounds for $g$]\label{prop:lower}
 Let $n\ge 4$ be an integer and let $k\ge 1$ be an integer. If $\cG(n,k)\neq\emptyset$ and
 $f(n,k)=3$, then $k>n/2$; moreover, if $n$ is odd then such a $k$ must be even. In particular,
 whenever $g(n)$ is defined, $g(n)\ge n/2+1$ for even $n$, and
 $g(n)\ge\min\{k>n/2:k\ \text{even}\}$ for odd $n\ge 5$. This proposition is first given here:
 its proof is self-contained and uses no earlier result of this paper.
-(\texttt{stmt:000064})
+\emph{(\texttt{stmt:000064}).}
 \end{proposition}
 
 \begin{proof}
@@ -203,7 +218,7 @@ the edge $uv$ lies in a triangle $uvw$ of $G$;\\(ii) for any two non-adjacent ve
 $N(u)\subseteq V(G)\setminus\{u,v\}$ and $N(v)\subseteq V(G)\setminus\{u,v\}$, hence
 $|N(u)\cap N(v)|\ge 2k-n+2\ge 3$. This lemma is first given here: its proof is
 self-contained and uses no earlier result of this paper.
-(\texttt{stmt:000165})
+\emph{(\texttt{stmt:000165}).}
 \end{lemma}
 
 \begin{proof}
@@ -236,7 +251,7 @@ in $O$. Assume that $(F,O)$ is maximal with these properties: there is no $F'\su
 compatible partial orientation $O'$ satisfying the same conditions and agreeing with $O$ on the
 edges already oriented by $O$. Put $S=\bigcup_{T\in F}V(T)$ and $R=V(G)\setminus S$. Then
 $R=\emptyset$, that is, $S=V(G)$.
-(\texttt{stmt:000171})
+\emph{(\texttt{stmt:000171}).}
 \end{lemma}
 
 \begin{proof}
@@ -279,7 +294,7 @@ that is, $S=V(G)$.
 \begin{theorem}[$p(G)=3$ when $2k>n$]\label{thm:2kgtn}
 Let $G$ be a connected, bridgeless, $k$-regular simple graph on $n$ vertices with $k$ a positive
 integer and $2k>n$. Then $p(G)=3$.
-(\texttt{stmt:000204})
+\emph{(\texttt{stmt:000204}).}
 \end{theorem}
 
 \begin{proof}
@@ -311,123 +326,129 @@ $p(G)\ge 3$.
 Note that the hypothesis that $G$ is bridgeless is not used in the proof of Theorem~\ref{thm:2kgtn}: the
 argument proves the stronger statement for connected $k$-regular graphs with $2k>n$.
 
-\begin{theorem}[Short directed cycles in regular graphs]\label{thm:main}
-Let $n\ge 3$ be an integer. With $\cG(n,k)$, $p$, $f$ and $g$ as in Definition~\ref{def:params}, the following
-three assertions hold.\\(i) If $2\le k\le n-1$ and $nk$ is even, then $\cG(n,k)\neq\emptyset$.
-\\(ii) If $2\le k\le n-1$, then $f(n,k)=3$ if and only if $k>n/2$ and $\cG(n,k)\neq\emptyset$.
-\\(iii) $g(n)$ is defined and $g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$; moreover $g(n)=n/2+1$
-for even $n\ge 4$, $g(n)=2\lceil (n+1)/4\rceil$ for odd $n\ge 5$, and $g(3)=2$.
-(\texttt{stmt:000368})
+\begin{theorem}[The threshold for $p(G)=3$]\label{thm:main}
+Let $n\ge 3$ be an integer. For an integer $k$ let $\cG(n,k)$ be the class of all simple graphs
+on $n$ vertices that are connected, bridgeless (every edge lies on a cycle) and $k$-regular
+(every vertex has degree exactly $k$); for a simple graph $G$ let $p(G)$ be the least positive
+integer $m$ such that $G$ admits an edge orientation in which every vertex lies on a directed
+cycle of length at most $m$, and $p(G)=+\infty$ if no such $m$ exists; and put
+$f(n,k)=\max\{p(G):G\in\cG(n,k)\}$ (when $\cG(n,k)\neq\emptyset$) and
+$g(n)=\min\{k\ge 1:\cG(n,k)\neq\emptyset\ \text{and}\ f(n,k)=3\}$ (when that set is non-empty).
+Then the following three assertions hold simultaneously: (i) if the integer $k$ satisfies
+$2\le k\le n-1$ and $nk$ is even, then $\cG(n,k)\neq\emptyset$; (ii) if the integer $k$ satisfies
+$2\le k\le n-1$ and $\cG(n,k)\neq\emptyset$, then $f(n,k)=3$ if and only if $k>n/2$; (iii) $g(n)$
+is defined, and $g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$; moreover the values of $g(n)$ are:
+$g(n)=n/2+1$ when $n$ is even and $n\ge 4$, $g(n)=2\lceil (n+1)/4\rceil$ when $n\ge 5$ is odd,
+and $g(3)=2$.
+\emph{(\texttt{stmt:000402}).}
 \end{theorem}
 
 \begin{proof}
-(1) \emph{The circulant construction.} Let $2\le k\le n-1$ with $nk$ even and put $G=\mathrm{Cay}
-(\mathbb{Z}_n,S)$ where the connection set is $S=\{\pm 1,\dots,\pm k/2\}$ if $k$ is even and
-$S=\{\pm1,\dots,\pm (k-1)/2\}\cup\{n/2\}$ if $k$ is odd; in the odd case $nk$ even forces $n$
-even, and $k\le n-1$ gives $(k-1)/2<n/2$, while $n\ge 4$. In both cases the $k$ residues listed are
-pairwise distinct, $S=-S$ and $0\notin S$: for the even case use $k/2<n/2$, and for the odd case
-use $(k-1)/2\le n/2-1$ together with $n/2\not\equiv 0$. Hence the graph with vertex set
-$\mathbb{Z}_n$ in which $x$ and $y$ are adjacent exactly when $y-x\in S$ is simple and, by
-translation invariance, $k$-regular. It is connected because $1\in S$ in both cases, so that
-$0,1,\dots,n-1,0$ is a cycle through all vertices. It is bridgeless: the edge $\{x,x+t\}$ with
-$t\in S$ is the translate of $\{0,t\}$, and $\{0,t\}$ lies on the cycle $0,1,\dots,t,0$ when
-$t\notin\{1,-1,n/2\}$, on the $n$-cycle above when $t=\pm1$, and on the cycle
-$0,1,\dots,n/2,0$ when $t=n/2$. Therefore $G\in\cG(n,k)$, which proves (i); for $n=3$ the only
-admissible $k$ is $k=2$ and $\mathrm{Cay}(\mathbb{Z}_3,\{\pm1\})$ is the triangle.
-
-(2) \emph{The upper bound.} Suppose $2\le k\le n-1$, $k>n/2$ and $\cG(n,k)\neq\emptyset$, and let
-$G\in\cG(n,k)$. Then $2k>n$, so $p(G)=3$ by Theorem~\ref{thm:2kgtn}; as $G$ was arbitrary, every member of
-$\cG(n,k)$ satisfies $p(G)=3$ and therefore $f(n,k)=3$.
-
-(3) \emph{The lower bound.} Conversely assume $2\le k\le n-1$ and $f(n,k)=3$. Then
-$\cG(n,k)\neq\emptyset$, and $k>n/2$ by Proposition~\ref{cor:lower}, whose proof (2)--(3) exhibits, for every
-$k\le n/2$ compatible with the parity of $n$, a member of $\cG(n,k)$ with a vertex whose
-neighbourhood is independent and which therefore satisfies $p(G)\ge 4$. Together with (2) this
-gives (ii).
-
-(4) \emph{Identification of the defining set of $g$.} If $\cG(n,k)\neq\emptyset$ with $n\ge 3$, then
-$2\le k\le n-1$ and $nk$ is even: the degree of a vertex is at most $n-1$, a connected $k$-regular
-graph on at least three vertices is neither $0$-regular nor $1$-regular, and the degree sum $nk$ is
-twice the number of edges. Hence, by (ii), the set $\{k\ge1:\cG(n,k)\neq\emptyset,\ f(n,k)=3\}$
-coincides with $\{k>n/2:\cG(n,k)\neq\emptyset\}$, so $g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$
-as soon as that set is non-empty. It is non-empty for every $n\ge 3$ by (i): take $k=n/2+1$ for
-even $n\ge 4$, the least even integer exceeding $n/2$ for odd $n\ge 5$, and $k=2$ for $n=3$.
-
-(5) \emph{Even $n\ge 4$.} Take $k=n/2+1$. Then $k\ge 3$, $k\le n-1$ because $n\ge 4$, $k>n/2$ and
-$nk$ is even, so $\cG(n,n/2+1)\neq\emptyset$ by (i) and $g(n)\le n/2+1$ by (4). On the other hand
-(4) requires $k>n/2$, and every integer strictly exceeding $n/2$ is at least $n/2+1$; hence
-$g(n)\ge n/2+1$ and $g(n)=n/2+1$.
-
-(6) \emph{Odd $n\ge 5$.} Write $n=2m+1$ with $m\ge 2$. By (4) and Proposition~\ref{cor:lower}, $g(n)$ is the least
-integer $k>m+1/2$ that is even and satisfies $\cG(n,k)\neq\emptyset$. The least even integer
-exceeding $m+1/2$ is the least even integer not below $m+1$, namely $k_0=2\lceil (m+1)/2\rceil=
-2\lceil (n+1)/4\rceil$. It satisfies $2\le k_0\le n-1$, because $\lceil (m+1)/2\rceil\le m$ for
-$m\ge2$, and $nk_0$ is even since $k_0$ is even; hence $\cG(n,k_0)\neq\emptyset$ by (i) and
-$g(n)=k_0$. The identity $2\lceil (n+1)/4\rceil=2(\lfloor n/4\rfloor+1)$ for odd $n$ is immediate
-from $n=4s\pm1$.
-
-(7) \emph{$n=3$.} Here $\cG(3,k)\neq\emptyset$ forces $2\le k\le 2$, so $k=2$, and $\cG(3,2)$
-consists of the triangle, for which $2k=4>3$ and Theorem~\ref{thm:2kgtn} gives $p=3$; hence $f(3,2)=3$ and
-$g(3)=2$.
+(1) \emph{Conventions.} This step only fixes notation. We use Definition~\ref{def:kreg} ($k$-regular, bridgeless, $\cG(n,k)$), Definition~\ref{def:oriented} (an orientation of a simple graph assigns one direction to each edge, so it has no loop and at most one arc between two vertices) and Definition~\ref{def:cyt} (a cyclic triangle is a directed $3$-cycle). For a simple graph $H$ let $p(H)$ be the least $m\ge1$ such that some orientation of $H$ puts every vertex on a directed cycle of length at most $m$, and $p(H)=+\infty$ if none exists; put $f(n,k)=\max\{p(H):H\in\cG(n,k)\}$ when $\cG(n,k)\neq\emptyset$ and $g(n)=\min\{k\ge1:\cG(n,k)\neq\emptyset,\ f(n,k)=3\}$. The proof has three blocks: the construction (steps 2--6) assumes only $2\le k\le n-1$ and $nk$ even; the characterisation (steps 7--11) assumes $\cG(n,k)\neq\emptyset$ or $f(n,k)=3$; the values of $g(n)$ (steps 12--15) use both.
+(2) \emph{Construction, $k$ even.} Let $n\ge3$, $2\le k\le n-1$, $nk$ even, $k$ even; put $S=\{\pm1,\dots,\pm k/2\}\subseteq\mathbb{Z}_n$, where $\pm i$ means $i$ and $n-i$. Since $k\le n-1$ and $k$ is even, $k/2<n/2$, so $2i<n$ for $1\le i\le k/2$: the elements $\pm i$ are pairwise distinct and non-zero. Hence $|S|=k$, $S=-S$ and $0\notin S$.
+(3) \emph{The construction, $k$ odd.} Let $2\le k\le n-1$, $nk$ even and $k$ odd; then $n$ is
+even, hence $n\ge4$. Put $S=\{\pm1,\dots,\pm(k-1)/2\}\cup\{n/2\}$. Since
+$(k-1)/2\le (n-2)/2=n/2-1$, the elements $\pm i$ ($1\le i\le(k-1)/2$) are pairwise distinct and
+non-zero, $n/2$ differs from all of them and is non-zero, and $n/2=-(n/2)$; so $|S|=k$,
+$S=-S$ and $0\notin S$.
+(4) \emph{Simple, $k$-regular and connected.} In both cases put $G=\mathrm{Cay}(\mathbb{Z}_n,S)$.
+Since $S=-S$ and $0\notin S$, adjacency is symmetric and loopless, and each unordered pair
+$\{x,y\}$ is counted once (both $y-x$ and $x-y$ are in $S$), so $G$ is simple; the
+neighbourhood of $x$ is $x+S$, so $G$ is $k$-regular. Since $k\ge2$ we have $1\in S$ in both
+cases, and $0,1,\dots,n-1,0$ is a cycle through all vertices: $G$ is connected.
+(5) \emph{No bridges.} Translation $x\mapsto x+a$ is an automorphism of $G$, so every edge is the
+image of $\{0,t\}$ for some $t\in S$ and it suffices to put each of these into a cycle. If
+$t\notin\{1,-1,n/2\}$, take $t\in\{2,\dots,n-1\}$; then $0,1,\dots,t,0$ is a cycle of length
+$t+1\ge3$ (all steps are $1\in S$, the last one is $t\in S$). If $t=\pm1$, both $\{0,1\}$ and
+$\{0,-1\}$ lie on the $n$-cycle of (4). If $t=n/2$, then $0,1,\dots,n/2,0$ is a cycle of length
+$n/2+1\ge3$.
+(6) \emph{Proof of (i).} By (2)--(5), for every integer $k$ with $2\le k\le n-1$ and $nk$ even the
+graph $G=\mathrm{Cay}(\mathbb{Z}_n,S)$ is simple, connected, bridgeless and $k$-regular on $n$
+vertices, so $\cG(n,k)\neq\emptyset$. The case $n=3$ is included: then $2\le k\le2$ forces $k=2$,
+$S=\{\pm1\}$ and $G$ is the triangle. This is (i).
+(7) \emph{(ii), the easy direction.} Let $2\le k\le n-1$, $k>n/2$ and $\cG(n,k)\neq\emptyset$,
+and take $G\in\cG(n,k)$. Then $2k>n$ and $G$ is a connected, bridgeless, $k$-regular simple graph
+on $n$ vertices, so Theorem~\ref{thm:2kgtn} gives $p(G)=3$; in particular $p(G)\le3$.
+(8) \emph{A lower bound for every non-empty simple graph.} Let $H$ be a non-empty simple graph. If
+$H$ has an edge-free vertex, or has no edge at all, then no orientation puts that vertex on a
+directed cycle and $p(H)=+\infty$. Otherwise every vertex is incident with an edge, and an
+orientation $D$ of $H$ has no directed $1$-cycle (that would be a loop) and no directed $2$-cycle
+(that would need two opposite arcs on one pair of vertices, i.e.\ one edge oriented both ways).
+Hence every directed cycle of $D$ has length at least $3$, and if some orientation puts every
+vertex on a directed cycle of length at most $m$ then $m\ge3$. In all cases $p(H)\ge3$ or
+$p(H)=+\infty$.
+(9) \emph{(ii), the forward implication.} Let $2\le k\le n-1$, $k>n/2$ and
+$\cG(n,k)\neq\emptyset$, and let $G\in\cG(n,k)$ be arbitrary. By (7) $p(G)=3$, and by (8)
+$p(G)\ge3$, so $p(G)=3$; as $G$ was arbitrary, $f(n,k)=\max\{p(H):H\in\cG(n,k)\}=3$.
+(10) \emph{(ii), the converse.} Let $2\le k\le n-1$ with $f(n,k)=3$; then $\cG(n,k)\neq\emptyset$,
+since otherwise $f(n,k)$ is undefined. Suppose, for contradiction, that $k\le n/2$ and treat
+first $n\ge4$. From $\cG(n,k)\neq\emptyset$ the degree sum $nk$ is even, and $k\ge2$ because a
+connected $k$-regular graph on $n\ge4$ vertices is neither $0$-regular ($K_1$) nor $1$-regular
+($K_2$); so $2\le k\le n/2$. The construction in the proof of Proposition~\ref{prop:lower}
+(which covers these hypotheses) then yields $G\in\cG(n,k)$ and a vertex $v$ of $G$ whose
+neighbourhood $N(v)$ is an independent set. An orientation of a simple graph has no directed
+$1$-cycle and no directed $2$-cycle, as checked in (8); and a directed $3$-cycle through $v$
+would need two neighbours of $v$ joined by an edge, which $N(v)$ being independent forbids.
+Hence $v$ lies on no directed cycle of length at most $3$ in any orientation of $G$, so
+$p(G)\ge4$ and therefore $f(n,k)\ge4$, contradicting $f(n,k)=3$. Thus $k>n/2$.
+(11) \emph{(ii), conclusion.} Step (9) gives $f(n,k)=3$ whenever $2\le k\le n-1$, $k>n/2$ and $\cG(n,k)\neq\emptyset$; step (10) gives $k>n/2$ whenever $n\ge4$, $2\le k\le n-1$ and $f(n,k)=3$. For $n=3$ we have $2\le k\le n-1=2$, so $k=2>3/2=n/2$ and the assertion holds as well. This proves (ii).
+(12) \emph{The set defining $g(n)$.} If $\cG(n,k)\neq\emptyset$ with $n\ge3$ then $2\le k\le n-1$ (a $k$-regular simple graph has $k\le n-1$; a connected graph on $n\ge3$ vertices is neither $0$-regular nor $1$-regular) and $nk$ is even. Hence by (ii) the set $\{k\ge1:\cG(n,k)\neq\emptyset,\ f(n,k)=3\}$ equals $\{k>n/2:\cG(n,k)\neq\emptyset\}$. Thus $g(n)$ is defined precisely when some $k>n/2$ has $\cG(n,k)\neq\emptyset$, and then $g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$. Such a $k$ exists for every $n\ge3$: take $k=n/2+1$ for even $n\ge4$, the least even integer exceeding $n/2$ for odd $n\ge5$, and $k=2$ for $n=3$; each satisfies $2\le k\le n-1$ with $nk$ even, so $\cG(n,k)\neq\emptyset$ by (i).
+(13) \emph{$g(n)$ for even $n\ge4$.} Put $k=n/2+1$. Then $k\le n-1$ (as $n\ge4$), $k\ge3$,
+$k>n/2$ and $nk$ is even, so (i) gives $\cG(n,n/2+1)\neq\emptyset$ and (12) gives
+$g(n)\le n/2+1$. Conversely every admissible $k$ satisfies $k>n/2$, hence $k\ge n/2+1$ for even
+$n$; so $g(n)=n/2+1$.
+(14) \emph{$g(n)$ for odd $n\ge5$.} Write $n=2m+1$ with $m\ge2$. By (12),
+$g(n)=\min\{k>n/2:\cG(n,k)\neq\emptyset\}$, and $\cG(n,k)\neq\emptyset$ forces $nk$ even, hence
+$k$ even. So $g(n)$ is at least the least even integer exceeding $m+1/2$, namely
+$k_0=2\lceil (m+1)/2\rceil=2\lceil (n+1)/4\rceil$. Now $k_0$ is even, $k_0\ge2$, $k_0>n/2$, and
+$k_0\le n-1$ since $\lceil (m+1)/2\rceil\le m$ for $m\ge2$; so $nk_0$ is even and (i) gives
+$\cG(n,k_0)\neq\emptyset$, whence (12) gives $g(n)\le k_0$. Hence
+$g(n)=k_0=2\lceil (n+1)/4\rceil$.
+(15) \emph{$g(3)$.} $\cG(3,k)\neq\emptyset$ forces $2\le k\le2$ by (12), so $k=2$. For
+$G\in\cG(3,2)$ we have $2k=4>3=n$, so Theorem~\ref{thm:2kgtn} gives $p(G)\le3$ and (8) gives
+$p(G)\ge3$, hence $p(G)=3$; so $f(3,2)=3$ and $g(3)=2$. This proves (iii) and the theorem.
 \end{proof}
 
-\begin{theorem}[Even $n$: the value of $g$]\label{thm:even}
+\begin{remark}[Even $n$: the value of $g$]\label{rem:even}
 Let $n\ge 4$ be an even integer. Then $g(n)$ is defined and $g(n)=n/2+1$.
-(\texttt{stmt:000399})
-
-\end{theorem}
-
-\begin{proof}
-(1) \emph{The defining set is non-empty.} Take $k=n/2+1$. As $n\ge4$ we have $2\le k\le n-1$, and
-$nk$ is even because $n$ is even, so $\cG(n,k)\neq\emptyset$ by Theorem~\ref{thm:main}(i). Also $k>n/2$, so
-$f(n,k)=3$ by Theorem~\ref{thm:main}(ii); hence $k$ lies in $\{j\ge1:\cG(n,j)\neq\emptyset,\ f(n,j)=3\}$, that
-set is non-empty, $g(n)$ is therefore defined, and $g(n)\le n/2+1$.
-
-(2) \emph{The lower bound.} Let $j\ge1$ satisfy $\cG(n,j)\neq\emptyset$ and $f(n,j)=3$. By
-Proposition~\ref{cor:lower}, $j>n/2$, and since $j$ is an integer, $j\ge n/2+1$. Hence $g(n)\ge n/2+1$.
-
-(3) \emph{Conclusion.} By (1) and (2), $g(n)=n/2+1$.
-\end{proof}
-
-\begin{theorem}[Odd $n$: the value of $g$]\label{thm:odd}
-Let $n\ge 5$ be an odd integer. Then $g(n)$ is defined and $g(n)=2(\lfloor n/4\rfloor+1)$, the
-least even integer $k$ with $k>n/2$.
-(\texttt{stmt:000400})
-
-\end{theorem}
+\emph{(\texttt{stmt:000402}).}
+\end{remark}
 
 \begin{proof}
-(1) \emph{Admissible $k$ are even and exceed $n/2$.} Let $j\ge1$ satisfy $\cG(n,j)\neq\emptyset$ and
-$f(n,j)=3$. Then $j>n/2$ by Proposition~\ref{cor:lower}, and $nj$ is even; as $n$ is odd, $j$ is even. Hence
-$g(n)\ge k_0:=\min\{j>n/2:\ j\ \text{even}\}$ whenever $g(n)$ is defined.
-
-(2) \emph{The value of $k_0$.} Write $n=4s\pm1$. If $n=4s+1$ then $\lfloor n/4\rfloor+1=s+1$ and
-$\lceil(n+1)/4\rceil=s+1$; if $n=4s+3$ then $\lfloor n/4\rfloor+1=s+1=\lceil(n+1)/4\rceil$. So
-$2(\lfloor n/4\rfloor+1)=2\lceil(n+1)/4\rceil$. With $n=2m+1$, $m\ge2$, the integers exceeding
-$n/2=m+1/2$ are those $\ge m+1$; the least even one is $k_0=2\lceil(m+1)/2\rceil=2\lceil(n+1)/4\rceil$.
-
-(3) \emph{Existence at $k_0$.} Here $2\le k_0\le n-1$ because $k_0=2\lceil(n+1)/4\rceil\le 2m=n-1$
-for $m\ge2$, and $nk_0$ is even since $k_0$ is even. Hence $\cG(n,k_0)\neq\emptyset$ by
-Theorem~\ref{thm:main}(i), and $f(n,k_0)=3$ by Theorem~\ref{thm:main}(ii) because $k_0>n/2$. Thus $g(n)\le k_0$.
-
-(4) \emph{Conclusion.} By (1) and (3), $g(n)$ is defined and $g(n)=k_0=2(\lfloor n/4\rfloor+1)$.
+This is the first value assertion of Theorem~\ref{thm:main}(iii), proved above: the minimum
+there ranges over all $k>n/2$ with $\cG(n,k)\neq\emptyset$, and for even $n$ the least integer
+exceeding $n/2$ is $n/2+1$, which satisfies $2\le n/2+1\le n-1$ for $n\ge4$ and makes $nk$ even.
 \end{proof}
+
+\begin{remark}[Odd $n$: the value of $g$]\label{rem:odd}
+Let $n\ge 5$ be an odd integer. Then $g(n)$ is defined and $g(n)=2\lceil (n+1)/4\rceil$.
+\emph{(\texttt{stmt:000402}).}
+\end{remark}
+
+\begin{proof}
+This is the second value assertion of Theorem~\ref{thm:main}(iii), proved above: for odd $n\ge5$
+the least even integer $k$ with $k>n/2$ is $2\lceil (n+1)/4\rceil$, and the minimum defining
+$g(n)$ is attained at it.
+\end{proof}
+
+
 
 \section{Discussion and open problems}
 
-The results above settle the threshold for $p(G)=3$ inside the class of connected bridgeless
-$k$-regular graphs, and they give the exact value of $g(n)$. Several boundaries of the argument are
-worth recording. First, the upper bound is insensitive to bridgelessness: the proof of Theorem~\ref{thm:2kgtn}
-never uses it, so the conclusion $p(G)=3$ holds for every connected $k$-regular graph with
-$2k>n$. Second, the lower bound and the non-emptiness statement both come from explicit
-circulant graphs, and the parity restriction on $k$ for odd $n$ is a consequence of the degree sum
-being even rather than of any structural obstruction; the two circulant families, one bipartite
-and one obtained by deleting a vertex and adding a matching, realise the extremal behaviour in the
-regimes $k\le n/2$. Third, the value $g(3)=2$ is genuinely exceptional: on three vertices the only
-connected bridgeless regular graphs are the triangle itself.
+The main result proved above is Theorem~\ref{thm:main}, which settles the threshold
+$f(n,k)=3\iff k>n/2$ and the value of $g(n)$ for every $n\ge3$, with the two explicit cases of
+$g$ recorded as Remarks~\ref{rem:even} and~\ref{rem:odd}. Two auxiliary results enter its
+proof: Theorem~\ref{thm:2kgtn}, namely $p(G)=3$ for every connected $k$-regular simple graph on
+$n$ vertices with $2k>n$, and Proposition~\ref{prop:lower}, which supplies the implication
+$f(n,k)=3\Rightarrow k>n/2$ together with the parity restriction on $k$ for odd $n$. Several boundaries of what is proved are worth recording. First, the upper
+bound is insensitive to bridgelessness: the proof of Theorem~\ref{thm:2kgtn} never uses it, so the
+conclusion $p(G)=3$ holds for every connected $k$-regular graph with $2k>n$. Second, the
+lower-bound construction of Proposition~\ref{prop:lower} comes from explicit circulant graphs, and
+the parity restriction on $k$ for odd $n$ is a consequence of the degree sum being even rather
+than of any structural obstruction.
 
 What the paper does not do is determine $f(n,k)$ for $k\le n/2$. The construction of
-Proposition~\ref{cor:lower} shows only $f(n,k)\ge 4$ there, and we have no example forcing a larger value, nor a
+Proposition~\ref{prop:lower} shows only $f(n,k)\ge 4$ there, and we have no example forcing a larger value, nor a
 proof that $4$ is attained throughout that range. Equivalently, the following question is open:
 for which integers $n$ and $k$ with $2\le k\le n/2$ and $nk$ even does there exist
 $G\in\cG(n,k)$ admitting an orientation in which every vertex lies on a directed cycle of length at
@@ -458,10 +479,16 @@ Counting Triangles in Regular Graphs, 2024, DOI 10.1002/jgt.23156.
 \appendix
 \section{Computational evidence and ledger references}
 
-No computational evidence enters this paper: every proof above is a human-written argument, and no
-numerical experiment, exhaustive search or machine verifier was used at any point. In particular
-the statements of this paper do not carry a machine-checked certificate, and no claim of formal
-verification is made anywhere above.
+No numerical experiment and no exhaustive search enters any argument of this paper: every proof
+above is a human-written argument. The machine-readable mapping that accompanies this paper
+(\texttt{MAPPING.json}, in the source package of this paper) lists, for each item, the ledger
+entry it comes from, the proof manuscript that holds its proof, and the sign-off reading on
+record for the proof pointer named in that row. Every theorem-like statement of
+Section~\ref{sec:main} carries a row in that mapping. One
+statement, namely Lemma~\ref{lem:nbhd}, has in addition been verified by a machine proof checker
+(Lean~4); the record of that check, with the file and declaration it refers to, is listed in the
+machine-readable mapping that accompanies this paper. No other statement of this paper carries a
+machine-checked certificate.
 
 For traceability we record the ledger identifiers of the statements used, together with the proof
 manuscript that carries the corresponding argument. The identifiers are internal to the project
@@ -469,10 +496,11 @@ and are not mathematical objects; they are listed here only so that every assert
 can be checked against the entry it comes from. The correspondence is as follows:
 Definition~\ref{def:oriented} --- \texttt{stmt:000002}; Definition~\ref{def:cyt} --- \texttt{stmt:000006};
 Definition~\ref{def:kreg} --- \texttt{stmt:000059}; Definition~\ref{def:params} --- \texttt{stmt:000401};
-Proposition~\ref{cor:lower} --- \texttt{stmt:000064}; Lemma~\ref{lem:nbhd} --- \texttt{stmt:000165};
-Lemma~\ref{lem:cover} --- \texttt{stmt:000171}; Theorem~\ref{thm:2kgtn} --- \texttt{stmt:000204};
-Theorem~\ref{thm:main} --- \texttt{stmt:000368}; Theorem~\ref{thm:even} --- \texttt{stmt:000399};
-Theorem~\ref{thm:odd} --- \texttt{stmt:000400}.
+Proposition~\ref{prop:lower} --- \texttt{stmt:000064}; Lemma~\ref{lem:nbhd} --- \texttt{stmt:000165};
+Lemma~\ref{lem:cover} --- \texttt{stmt:000171}; Theorem~\ref{thm:2kgtn} --- \texttt{stmt:000204}.
+Theorem~\ref{thm:main} --- \texttt{stmt:000402} (proof manuscript \texttt{manuscripts/B/b-proof-000109.md});
+Remark~\ref{rem:even} and Remark~\ref{rem:odd} are the two value assertions of
+Theorem~\ref{thm:main}(iii) and point to the same entry \texttt{stmt:000402}.
 
 \input{proof-manuscripts}
 
@@ -481,8 +509,9 @@ The three references of the bibliography correspond to the project entries 00000
 bibliography gives title, year and DOI only.
 
 The correspondence between theorem-like environments and ledger entries is also recorded in the
-machine-readable mapping that accompanies this paper.
+machine-readable mapping that accompanies this paper (\texttt{MAPPING.json}, in the source
+package of this paper).
 
-\IfFileExists{mapping-appendix.tex}{\input{mapping-appendix}}{}
+\input{mapping-appendix}
 
 \end{document}

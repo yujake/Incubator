@@ -1,5 +1,42 @@
 {
   "schema": 1,
-  "next_seq": 44,
-  "events": []
+  "next_seq": 111,
+  "events": [
+    {
+      "wake_id": "wk-000109",
+      "task_id": "t-000001",
+      "role": "M",
+      "timer_id": "tm-000371",
+      "kind": "timer",
+      "reason": "你第 28 轮复审的判词已读：doc:000000 rejected，唯一失败门 G10（审校格式门）点名 8 条历史 review_findings 行（finding_id 000008/000010/000013/000014/000017/000018/000021/000027）的 line 为 null（各自带 line_unavailable_reason），其余 11 门 pass",
+      "purpose": "你第 28 轮复审的判词已读：doc:000000 rejected，唯一失败门 G10（审校格式门）点名 8 条历史 review_findings 行（finding_id 000008/000010/000013/000014/000017/000018/000021/000027）的 line 为 null（各自带 line_unavailable_reason），其余 11 门 pass",
+      "purpose_missing": false,
+      "message": "时间到：你第 28 轮复审的判词已读：doc:000000 rejected，唯一失败门 G10（审校格式门）点名 8 条历史 review_findings 行（finding_id 000008/000010/000013/000014/000017/000018/000021/000027）的 line 为 null（各自带 line_unavailable_reason），其余 11 门 pass｜等了 10 分钟 1 秒（起于 15:30:10，到于 15:40:11）。它交的是：cancelled：执行完成",
+      "waited_sec": 601.833591,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000331",
+      "due_at": "",
+      "fired_at": "2026-12-17T07:40:12.099214+00:00",
+      "mailbox_item_id": "t-000338",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000110",
+      "task_id": "t-000001",
+      "role": "M",
+      "timer_id": "tm-000374",
+      "kind": "timer",
+      "reason": "等 H1（t-000331）回来给 G10 收口路径（8 条历史 finding 缺 line）并重出复审判词",
+      "purpose": "等 H1（t-000331）回来给 G10 收口路径（8 条历史 finding 缺 line）并重出复审判词",
+      "purpose_missing": false,
+      "message": "时间到：等 H1（t-000331）回来给 G10 收口路径（8 条历史 finding 缺 line）并重出复审判词｜等了 6 分钟 7 秒（起于 15:34:04，到于 15:40:11）。它交的是：cancelled：执行完成",
+      "waited_sec": 368.154427,
+      "triggered_by": "target_event,cap",
+      "wait_for": "task:t-000331",
+      "due_at": "",
+      "fired_at": "2026-12-17T07:40:12.885487+00:00",
+      "mailbox_item_id": "t-000339",
+      "state": "pending"
+    }
+  ]
 }

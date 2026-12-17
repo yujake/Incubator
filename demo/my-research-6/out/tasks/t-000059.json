@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T00:46:22+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4849,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审校完毕：documents 000000（out/package/main.tex，sha256 b0c9979f8f2036ae89bf08ecdb536371c33eb4050b2bf22932df9808f76574b3，483 行；回执 tex_sha256 与之一致，pages=9，exit_codes=[0,0]）。裁决：**不通过（rejected → documents.status=in_review）** —— 1 条 error + 4 条 warning，全部落 review_findings（doc_id=000000，finding_id 000000–000004）；审校报告落 out/report/000000-review.md（G1–G15：pass=10 / fail=0 / unknown=2（G9、G11）/ n/a=3，报告裁决 unverified，own_errors=5 已登记）。\\n\\n【A 读数】review.scan(七类) 全跑成（bad[] 空）：proof_envs=7 / statement_envs=7 / statement_surplus=[] / mapping_rows=12 / ledger_propositions=25 / ledger_theorem_kinds=25；cites 0 条（3 cite 键 = 3 bibitem）、inputs 0 条、duplicates 0 条、text_integrity 0 条（cjk=0）、proofs 0 条（statement_without_proof=0、proof_without_statement=0）、ledger_match 0 条；**refs 2 条 error 级读数**（不进 finding 台账，是 review.scan 自己的凭据）：① main.tex:143 `\\\\label{cor:lower}` 在 proposition 环境里（前缀 cor 说它是 corollary）；② proof-manuscripts.tex:2 `\\\\label{app:refs}` 在 section 里。\\n\\n【B/C 自查】内部编号只在 \\\\appendix（451 行）之后的 465–470 行（11 个 stmt: 号）—— B① 通过；B④ 全文无 cross_check/heuristic/pre_theorem/形式化/验收 等历史列名；骨架顺序 Title→Abstract→1 Introduction→2 Definitions and notation→3 Main results→4 Discussion and open problems→References→Appendix A 合规；三件齐（Abstract、3 条 \\\\bibitem、附录 A「Computational evidence and ledger references」）；第 3 节 7 个环境对 7 条 statements 行（stmt:000064/000165/000171/000204/000368/000399/000400），陈述与正文语义一致（中文 vs 英文，非逐字）；承重环境依据：thm:2kgtn 靠 lem:cover + lem:nbhd，thm:main 靠 thm:2kgtn + cor:lower，thm:even/thm:odd 靠 thm:main + cor:lower；cor:lower 与 lem:nbhd 明写 first given here。\\n\\n【证据状态】exp:500000 = Lean 4.7.0 verified（code_hash 9d872326…、exit_code 0、declaration lemma_3_2、statement_id 000165、proof_sha256 c09d6aeb…），stmt:000165 等级 = theorem；其余 6 条 grade=pre_theorem 且有 V 签（verdict 成立）。附录 A「一条 Lean 验证 + 其余逐行审阅、无论文计算机搜索」与台账相符。\\n\\n【可操作修订点（逐条）】\\n- 000000（error，证据/overclaim，main.tex:455 vs mapping-appendix.tex:22）：附录 A 散文说「all of them have been read line by line by a reviewer」，但同一附录渲染表里 Propositio",
+ "payload_sha256": "33fb560fd2e284a2d7d5c9ae1ee35e8a5408d9e225ca20a3d12680361305b8bb",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000059"
+}

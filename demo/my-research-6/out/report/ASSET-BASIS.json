@@ -1,24 +1,24 @@
 {
   "sufficient": true,
-  "at": "2026-12-15",
-  "goal": "把台账里已签的承重结论写成论文正文，出完整论文包（out/package/main.tex + main.pdf + MAPPING.json + 验收表）",
-  "why": "台账 statements 402 行里 376 条 concept 之外有 25 条已落定有稿有签（V 逐行走查签住 23 条）；其中本文要写的承重链五件齐全：Corollary 3.1 (stmt:000064) / Lemma 3.3 (stmt:000172) / Theorem 3.4 (stmt:000205) / Theorem 3.5 (stmt:000369) / 定义三条 (stmt:000002, 000006, 000059)，另有两段程序性叙述 (stmt:000400, 000401)；盘上 out/package/main.tex 已有 493 行成稿骨架，路径清楚，够写成一篇完整论文。唯一缺口是 Lemma 3.2 (stmt:000165) 的 V 签：statements_unsigned 4 条之一（属 unreadable 类，out/vsigns 里有 sha 50b0cccf… 的信封但未归账），已另派 D 让 F 送 V 补签；若补不到签，正文必须按未签降档处理（不得从承重位置引用），不得把它印成已签定理。",
-  "scope": "写 §2 定义（stmt:000002/000006/000059），§3 主结果：Corollary 3.1 (stmt:000064)、Lemma 3.2 (stmt:000165，待签)、Lemma 3.3 (stmt:000172)、Theorem 3.4 (stmt:000205)、Theorem 3.5 (stmt:000369)，§4 边界与未决问题，附录列台账标识与 000400/000401 两段数值证据。不写 f(n,k) 在 k <= n/2 时的取值（未定，只写 p(G)>=4 的已知界）。",
+  "goal": "把台账里已签的承重结论写成论文正文，出完整论文包（out/package 的 tex + pdf，documents 行指到它们）",
+  "why": "台账里已落地 25 条有稿有签（V 签）的命题；statements 402 行里 grade=theorem 4 条、pre_theorem 26 条。论文正文要引用的承重环境在册且有签：stmt:000064（Proposition cor:lower）、stmt:000165（Lemma nbhd）、stmt:000171（Lemma cover）、stmt:000204（Theorem 2kgtn）、stmt:000368（Theorem main）、stmt:000399（Theorem even）、stmt:000400（Theorem odd），定义行 stmt:000002 / 000006 / 000059 / 000401。盘上已有 out/package/main.tex（488 行，sha 47b669115f93…），尚无 main.pdf / COMPILE-RECEIPT.json / MAPPING.json / ACCEPTANCE-TARGETS.json，documents 0 行 ⇒ 资产够写，派 G 成文并补齐论文包。",
+  "scope": "论文范围＝已签的 7 条承重环境加 4 条定义行所支撑的结论：C(n,k) 非空、f(n,k)=3 当且仅当 k>n/2 且 C(n,k) 非空、g(n) 的精确值（偶 n：n/2+1；奇 n：2(floor(n/4)+1)；g(3)=2）。在 k<=n/2 的 f(n,k) 未定，正文第四节如实列为 open。不写任何未签的穷举/数值证据作背书；穷举 proof 实验行没有 V 签的不算背书，要签或如实降档。",
   "writes": [
-    {"id": "stmt:000002", "role": "definition (Definition 2.1)"},
-    {"id": "stmt:000006", "role": "definition (Definition 2.2)"},
-    {"id": "stmt:000059", "role": "definition (Definition 2.3)"},
-    {"id": "stmt:000064", "role": "Corollary 3.1, signed pre_theorem (V verifications/000064.jsonl)"},
-    {"id": "stmt:000165", "role": "Lemma 3.2, currently unsigned — D->F->V re-sign in flight; if unsigned, must be downgraded in text"},
-    {"id": "stmt:000172", "role": "Lemma 3.3, signed pre_theorem (V verifications/000172.jsonl)"},
-    {"id": "stmt:000205", "role": "Theorem 3.4, signed pre_theorem (V verifications/000205.jsonl)"},
-    {"id": "stmt:000369", "role": "Theorem 3.5, signed pre_theorem (V verifications/000369.jsonl)"},
-    {"id": "stmt:000400", "role": "computational/ledger narrative"},
-    {"id": "stmt:000401", "role": "computational/ledger narrative"}
+    {"stmt": "000002", "role": "definition def:oriented"},
+    {"stmt": "000006", "role": "definition def:cyt"},
+    {"stmt": "000059", "role": "definition def:kreg"},
+    {"stmt": "000401", "role": "definition def:params"},
+    {"stmt": "000064", "role": "Proposition cor:lower"},
+    {"stmt": "000165", "role": "Lemma lem:nbhd"},
+    {"stmt": "000171", "role": "Lemma lem:cover"},
+    {"stmt": "000204", "role": "Theorem thm:2kgtn"},
+    {"stmt": "000368", "role": "Theorem thm:main"},
+    {"stmt": "000399", "role": "Theorem thm:even"},
+    {"stmt": "000400", "role": "Theorem thm:odd"}
   ],
-  "caveats": [
-    "每条承重环境要交代依据：\\ref 到更早的环境或明写『首次给出』；推论要指得出母定理。",
-    "穷举 proof 实验行没有 V 签的不算背书（要签或如实降档）。",
-    "G 写完正文须自己送 H 审（review 钉在现行 main.tex 的字节 sha 上），H 判『成立』后再 doc.paper_compile 落 main.pdf 与 MAPPING。"
+  "notes": [
+    "本文件由 M 写，是成文资产判断（sufficient/why/scope/writes）的唯一落点。",
+    "等级以台账现算为准；这里只给在册数与角色，不自己写等级读数。",
+    "正文里“无机器核验”一类措辞要与台账一致：stmt:000165 的 bits.evidence.formal_by_proof 有 L 的 verified（lean 4.7.0），请 G 逐条核过再定措辞。"
   ]
 }

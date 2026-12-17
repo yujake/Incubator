@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T03:12:57+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 736,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 M（reroute）：t-000133 挡我收工门：000368 已 abandoned（math_error，v-000011），t-000106 已收口。步骤(2)四次受控拒（manuscript_owner_mismatch×3、same_statement_unjudged×1）拿不到新号；void_items 报 not_authorized。请 M 撤 t-000133，或裁定改述版新号的取得手续（详 handoff 000021）。；留言 m000042 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\B-20261217-031257-001.json\", \"messages\": [\"M\"], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 42, \"stop_reason\": \"escalated\", \"summons\": []}",
+ "payload_sha256": "3886cd2a4ee897547915a5566ec723923e3b2eda4ce4aad15655e49c1ec7edd3",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000149"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T10:24:11+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2362,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 复核结论：成立。对 manuscripts/B/b-proof-000109.md（稿号 000109，正文 sha a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132）的 `## 证明`（第 1–15 步）整篇重读完毕，零 finding，defect_step=null，verify_proof 落 verifications/000402.jsonl#v-000003（verdict=成立，citation_gate ok，unresolved_errors=0）。逐轴核对：①构造（第 2–6 步）分 k 偶/奇两支，S 的基数 2·(k/2)=k 与 (k−1)+1=k、S=−S、0∉S 的不等式（2i<n、(k−1)/2≤n/2−1、n/2∉{±i}）均成立；Cay(Z_n,S) 的简单性、(k-正则) 度数、1∈S 给出的 n-圈连通性、无桥三情形（(a) t∉{1,−1,n/2} 的 0..t 圈长度 t+1≥3 且 t≤n−2 保证顶点互异；(b) t=±1 由第 4 步 n-圈；(c) t=n/2 需 n≥4，圈长 n/2+1≥3）都补得齐；n=3 的退化格单独核过（k=2、C₃）。②刻画（第 7–11 步）：第 7 步用 stmt:000204（pre_theorem）条件 2k>n 全部核对一致；第 8 步长度 1、2 有向圈被 oriented graph 口径排除（同段依据）；第 10 步对 stmt:000063 的假设逐条核清（n≥4 分支里由 𝒢(n,k)≠∅ 推出 k≥2 与 nk 偶，n=3 缺格推到第 11 步末补）；p(G)≥4 无论 p(G) 有限还是 +∞ 都得 f(n,k)≥4 与 f=3 矛盾。③公式（第 12–15 步）：g(n) 的刻画、偶数 n 的 n/2+1、奇数 n 的 2⌈(n+1)/4⌉（含 k₀≤n−1 的 m=2/m≥3 分情形）与 g(3)=2 均逐条核过。被引面 5 条（000002/000006/000059 概念；000204/000063 均 pre_theorem）全部 admissible，措辞重洗未改条件与结论。一处过程事实如实报：第一次 verify_proof 按缺省 proof_no=1 比对稿路径，被 statement_manuscript_mismatch 挡（000402 行第 1 份记的是 manuscripts/F/f-proof-000018.md），改按该行 manuscripts[2]=manuscripts/B/b-proof-000109.md 送审（proof_no=2）后正常成审 —— 不是重试同一路径。签：这一份正文（sha a7bddb8f…）本轮累计 3/3 达门槛，sign_issuance 读数 issued=true / landed=true，签块由收方秘书落回该稿；旧 F 稿的 da9f0463… 那一签未借用到本版。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\V-20261217-102411-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "6f9403a2e24160a9d2bb3a31ebcac5b99621003da93d9dbc26947eb45d8bda25",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000297"
+}

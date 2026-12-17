@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T14:44:59+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3954,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本轮只做收尾，读数如下。\\n\\n(A) 一致性核对 —— 全过，未重编：\\n- COMPILE-RECEIPT.json：tex_sha256=d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf，与盘上 out/package/main.tex 的 fs.stat sha256 逐字一致（36057 字节，mtime 14:35:15）⇒ receipt_matches_tex=True；pages=10 ≥1；exit_codes=[0,0]；pdf_bytes=244980；compiled_at 2026-12-17T14:35:34+08:00。既已对得上，未调 doc.paper_compile。\\n- out/package/MAPPING.json：10 行（4 definition：def:oriented/stmt:000002、def:cyt/stmt:000006、def:kreg/stmt:000059、def:params/stmt:000401；1 proposition：prop:lower/stmt:000064#p3 proof_no 3；2 lemma：lem:nbhd/stmt:000165（lean_file code/formal/formal-000002.lean, lean_target lemma_3_2）、lem:cover/stmt:000171；2 theorem：thm:2kgtn/stmt:000204、thm:main/stmt:000402#p2 proof_no 2 evidence manuscripts/B/b-proof-000109.md；1 experiment：exp:500000/env_no 0）。proof-manuscripts.tex 5 行（prop:lower→b-proof-000086、lem:nbhd→f-proof-000008、lem:cover→b-proof-000033、thm:2kgtn→b-proof-000039、thm:main→b-proof-000109）、mapping-appendix.tex 10 行，两者与 MAPPING.json 同源一致。正文 main.tex 里 fs.search 到 11 个定理类/定义 label（4 def + prop:lower + 2 lemma + 2 theorem + remark thm:even/thm:odd），对应表逐条对得上。\\n- 一处正文侧文字不一致（未改，交 H）：main.tex 附录 A 手写那句写 thm:main 的 proof manuscript 是 manuscripts/F/f-proof-000018.md，而 MAPPING.json / proof-manuscripts.tex / mapping-appendix.tex 指 stmt:000402#p2 → manuscripts/B/b-proof-000109.md（台账 manuscripts 里 1= F/f-proof-000018.md、2= B/b-proof-000109.md，两者都在册）；按约束「只有 H 后续 finding 才动正文」未动 tex。\\n\\n(B) documents 000000 —— **本趟未能更新**：table.get 报 row_not_visible，own.revise(doc_id=\\\"000000\\\") 被拒 `row_not_yours`（该行 owner_instance_code=t-000054 / G1，本趟 t-000307）；doc.list_documents 仍显示 7 条 claims、review_rounds 26、status accepted。已把可直接落库的载荷写到 work/G/claims-revise-000000.json（sha256=1ae395257a880fb17cece554543d99202bc3e6dd89529c379d589583522ea045），并已发 message 给 M（m000001，回执 no_reader —— M 是确定性动作，靠本 final 的 notify 送达）。\\n- 载荷内容（只换 claim-5/6/7；claim-1..4 与现行正文一致，不动）：\\n  · claim-5 → citations [stmt:000402]，kind=定理，evidence_kind=pr",
+ "payload_sha256": "a3e73f5184fe5a5d85131c3e3dd6b986dfa62d5610b77ea46ddd5667333cabbe",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000312"
+}

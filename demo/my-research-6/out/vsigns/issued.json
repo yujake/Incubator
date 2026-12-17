@@ -554,18 +554,6 @@
       "verdict": "成立"
     },
     {
-      "archived_at": "2026-12-13T22:45:46+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000031.md",
-      "artifact_sha": "49069d215e922fbcfa5599c2aa84522386144203e2b393a6ae47a2aa47edd64c",
-      "at": "2026-12-13T22:45:46+08:00",
-      "need": 2,
-      "statement_id": "000169",
-      "statement_id_from_ledger": true,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
       "archived_at": "2026-12-14T10:44:40+08:00",
       "archived_by": "agentflow.vsigns.archive",
       "artifact_path": "manuscripts/F/f-proof-000017.md",
@@ -636,7 +624,43 @@
       "statement_id_from_ledger": true,
       "streak": 2,
       "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-17T01:46:56+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000055.md",
+      "artifact_sha": "fa2e6e2b4573cce2d382afa2328ca7f91ce6235c3c501bff7a927553893af805",
+      "at": "2026-12-17T01:46:56+08:00",
+      "need": 3,
+      "statement_id": "",
+      "statement_id_from_ledger": false,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-17T02:34:42+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/F/f-proof-000018.md",
+      "artifact_sha": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+      "at": "2026-12-17T02:34:42+08:00",
+      "need": 3,
+      "statement_id": "",
+      "statement_id_from_ledger": false,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-17T10:23:58+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000109.md",
+      "artifact_sha": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+      "at": "2026-12-17T10:23:58+08:00",
+      "need": 3,
+      "statement_id": "000402",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
     }
   ],
-  "updated_at": "2026-12-16T01:23:41+08:00"
+  "updated_at": "2026-12-17T10:23:58+08:00"
 }

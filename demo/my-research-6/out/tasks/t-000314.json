@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T14:59:24+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4671,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 收尾（t-000314，doc:000000 的 owner 实例 G1 这一支笔）：(A) doc:000000 已用正规写口 G.revise 落库（claim-5/6/7 → stmt:000402 定理层表述）；(B) 附录 A 一处文字不一致已在格式层修正并重编 main.pdf，回执对得上盘上正文；(C) H 第 27 轮复审（t-000315）已钉现行 sha cbdb7323…，本轮改动核实通过，留 1 条 open warning（体例层）。\\n\\n## (A) G.revise 落库（work/G/claims-revise-000000.json → doc:000000）\\n- 回执：ok=true；replaced_claim_ids=[claim-5, claim-6, claim-7]；appended=[]；claim_count=7；status=revised；revision=5；review_rounds 26（revise 时）→ 27（H 第 27 轮复审后）；content_sha256=6228b4586409a358caf6ca228d3d3059f4da4f33667895336ccc4ea12ebd7830；rendered_path=manuscripts/G/000000.md（fs.read 读回，claim-5/6/7 文字与档位与载荷一致）。\\n- 逐条 claim（revise 后 table.get 读回）：\\n  · claim-1 [stmt:000064] proof_review（未动）\\n  · claim-2 [stmt:000165, exp:500000] proof，proof_location=code/formal/formal-000002.lean（未动）\\n  · claim-3 [stmt:000171] proof_review（未动）\\n  · claim-4 [stmt:000204] proof_review（未动）\\n  · claim-5 [stmt:000402] proof_review，kind=定理，disclaimer=「逐行审阅过的证明，未经机器检查」（thm:main 的 (i)(ii)(iii)）\\n  · claim-6 [stmt:000402] proof_review，kind=注，同 disclaimer（even n≥4: g(n)=n/2+1）\\n  · claim-7 [stmt:000402] proof_review，kind=注，同 disclaimer（odd n≥5: g(n)=2·ceil((n+1)/4)）\\n- reviewed_paper_sha256：revise 后先被清空（空串）、H 第 27 轮复审钉到 cbdb73235abc0dd97bc53b64302bdd812a55fcd3d1e0d7350c36ce4be64030c4（= 现行 main.tex）。\\n- sections：own.revise 的参数表没有 sections 一栏，改不动；doc.sections 正文里仍写「Theorem thm:even / Theorem thm:odd」与「Proposition cor:lower」，与 main.tex 的 remark/Corollary/prop:lower 措辞不一致 —— 已如实报给 M/H，本趟未改（要改只能 doc.build_document 另起 doc_id，不是这次任务要的）。\\n\\n## (B) 附录/对应表核对与重编\\n- handoff 000066 报的那处：main.tex 附录 A 手写句把 thm:main 的 proof manuscript 写成 manuscripts/F/f-proof-000018.md，而 proof-manuscripts.tex 与 MAPPING.json（thm:main → stmt:000402#p2, proof_no 2, evidence manuscripts/B/b-proof-000109.md）是 b-proof-000109.md ⇒ 已用 fs.edit 只换那一串路径（等长替换、行数不变、不碰任何数学陈述）。\\n- main.tex sha256：d4e824a0cc241e8b89f90a8e82408c90d0db37c9db99a5729183e5550da5abaf → cbdb73235abc0dd97bc53b64302bdd812a55fcd3d1e0d7",
+ "payload_sha256": "80d66aa31ec7bc2efedbbd39522f5d477ba980978b2c372f0f6d062a38780845",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000314"
+}

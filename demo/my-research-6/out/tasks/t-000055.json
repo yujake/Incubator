@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-15T23:31:20+08:00",
+ "at": "2026-12-17T00:12:04+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2558,
+ "payload_bytes": 2245,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"核完并登记：analysis_reports 里新增了 report_id=000004（kind='proof_chain'，markdown_path=manuscripts/C/c-analysis-000004.md，已用 table.get 按号读回确认这一行在）。回执三样：\\n\\n**① 链的条数**：真主定理（按 statements 的 statement_full 与 main.tex 正文逐字比对）是两处，不是派活给的两个号。stmt:000368（label「连通无桥 k-正则图的短有向圈参数定理」= 论文 Theorem 3.5）：proof_chain 读出 1 组路径、4 跳、closed=true；stmt:000204（2k>n ⇒ p(G)=3 = 论文 Theorem 3.4）：3 组路径（group 1/3/4）、每组 3 跳、全 reached=true、cycle=false。依赖表 87 条边（dep:000000–000086）status 全 closed，dangling=0。\\n\\n**② 断点**：唯一病态是 dep:000033 —— 自环，used_by=stmt:000061、source_stmt_id=stmt:000061（kind=theorem、path_group=1、status=closed、label 是「手稿依赖段（第 42 行）：记号与约定…」，读起来是台账笔误而非真依赖）。000368 的走查在 stmt:000061 把它读成 cycle。除它以外没有 dangling / 缺边 / 无依赖根的断口；除该自环外没有更长的环。\\n\\n**③ 承重项**（table.count，filter source_stmt_id=…；边计数含 path_group 1/3/4 的重复计）：stmt:000002 = 19 边、stmt:000006 = 19 边、stmt:000059 = 15 边（三条都是概念定义行）；引理脊：stmt:000165 = 5 边 → stmt:000171 = 3 边 → stmt:000204 = 3 边 → stmt:000368；stmt:000064 = 2 边、stmt:000063 = 2 边。\\n\\n**必须点出的两处台账-论文不一致**：(a) 派活给的 stmt:000369 与 stmt:000205 在 statements 里都是 kind=concept（分别是 filtered common neighborhood graph，lit:000020 p.27；triangle decomposition，lit:000007 p.1），dependencies.json 里 000369|000205 一条边都没有；proof_chain 对它们返回「target-is-root / closed」是概念天然无依赖的假闭合（report 000000/000001），已由 000004 更正口径。(b) out/package/main.tex 的附录表与 out/report/ASSET-BASIS.json 也把 Theorem 3.5/3.4 印成 stmt:000369/000205，需 G 改印为 000368/000204（另 000172 在台账里是 concept「balanced triangle」而 ASSET-BASIS 当作 Lemma 3.3）。另注意承重脊上的 stmt:000165 无 V 签（M 已另派 B 处置），正文不得当已签结论引。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\C-20261215-233120-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 42, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "441a0008c8eec03e6efd2cc937d1c76bd0dfb224bc9afc2c381bd44f3c53e691",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"7 条承重命题的 proof_chain 核查已完成并登记：汇总报告 analysis_reports#000008（manuscripts/C/c-analysis-000008.md），逐目标读数另有 000000–000007。读数要点：① 6 条链走到根（000368/000064/000165/000171/000204/000399），仅 stmt:000400 唯一候选路径（4 跳）closed=否，断在 stmt:000061 —— dep 000033 是 000061 的自环（source_stmt_id=000061 且 used_by=stmt:000061），其引文却是「记号与约定」段，与 000061 正文（T(n,k) 真值表冒烟）内容错配；同族错配还有 dep 000034（000061→000063，引文是 000063 自身构造段，与 000033 同标「第 42 行」）与 dep 000032（000061→000030）。② dependencies 全表 87 行 status 全为 closed（dangling / external_unavailable / refuted / disputed 各 0），7 个目标的每一条直接依赖都在册 ⇒ 缺口是登记缺陷（自环 + 引文错配），不是缺命题、不是缺依赖行。③ 传播面：000061 自环 → 000063（dep 000034）→ 000064 组 1（dep 000009，3 跳 closed=否）与 000400（dep 000086，唯一路径）⇒ 000400 被阻断；000368/000399 虽明细含 cycle 行但 closed=是，其承重脊 000368→000204→000171→000165→000059 不经 000061。④ 可疑读数两处：stmt:000064 第 2 条证明只靠 3 个定义 1 跳就到根（与第 1 条证明明写 000063 为「关键输入」冲突，怀疑依赖登记漏项）；stmt:000204 路径组号 1/3/4 缺 2（dependencies 无 #p2 行）。⑤ suggestions 已写进 payload（一条 detour：把 000063 的构造层单列成脚手架命题，带 replaces 与读数）。⑥ 注意：000007 是 max_depth=1 的次重读，其 closed=否 是深度用尽，核 stmt:000368 请用 000000。未核到（三态）：000368 的 path_shapes 明细与 5 条目标的 literature_citations/dependency_provenance（观测层截断）、全部节点的 nontriviality 档位、7 条命题的 proof_text 全文。本报告只做结构读数，不判命题成立与否。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\C-20261217-001204-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 43, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "ae611eee84b438c9ad0fada185a2cf34f19ee0f61c54015e8b8871c4a206a03b",
  "readings": {},
  "role": "C",
  "status": "done",

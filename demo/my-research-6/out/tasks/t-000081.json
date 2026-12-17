@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T01:42:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4581,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟（G1, t-000081）已按 M 的 ③ 号派活把 acceptance 的「结果章节须引本轮台账」补上并重编、重落对应表；但复送 H 后 H 对现行正文判「不判 accepted」（documents 000000 status 已转为 in_review，2 条 open error），其中一条是两道门之间的口径冲突，只能由 M 裁定。\\n\\n【已完成并拿到读数】\\n① 正文：out/package/main.tex 用 fs.edit 一次一处（共 7 处）在 Section 3 的承重环境末尾写回台账行括注：prop:lower→stmt:000064、lem:nbhd→stmt:000165、lem:cover→stmt:000171、thm:2kgtn→stmt:000204、thm:main→stmt:000368、thm:even→stmt:000399、thm:odd→stmt:000400；原有 \\\\ref 依据句与「first given here」交代一字未改，环境类别（theorem/lemma/proposition）未动。正文现 sha256=d7224a44d58fdfa34471eb3355c26e682cb2cd8ed39399442a0115b9028e8319（32195 字节 / 494 行）。\\n② 编译：doc.paper_compile 重编 → COMPILE-RECEIPT.json 的 tex_sha256=d7224a44d58fdfa34471eb3355c26e682cb2cd8ed39399442a0115b9028e8319（与盘上 main.tex 相等），pages=9，exit_codes=[0,0]，pdf_bytes=244329。\\n③ 对应表：doc.write_mapping 重落 out/package/MAPPING.json / MAPPING.md / mapping-appendix.tex，最终 state=pass（12 行，problems=[]）；随后 doc.proof_manuscripts_table state=pass（7 行，body_changed=false）。中间两次 fail 已修：补了 3 条定义的 citation_loc 与 7 条自产命题的 citation_loc_reason；并把 thm:main 由 stmt:000368#p1 改为 stmt:000368#p4（proof_no=4）以消 mapping_two_pointer_split（stmt:000368 的 manuscripts[1]=b-proof-000059.md 正文 sha 1357af16 与台账 proof_sha256=5cdd09a9 不同版，canonical 那签在 5cdd09a9；p4 指向 manuscripts/B/b-proof-000060.md 且签为「成立」）。\\n④ 板项：conductor.ack(t-000058, close=acked) → state=done（acknowledged 1 条，not_yours/refused 皆空）。\\n⑤ 硬口径③：核过——stmt:000165 的 V 签确实盖住 c09d6aeb43a7…（out/vsigns/c09d6aeb….json 在盘上，verifications/000165.jsonl#v-000002，grade=theorem；exp:500000 是 formal verified、declaration lemma_3_2），故 claim-2 的 evidence_kind=proof + citations [stmt:000165, exp:500000] + proof_location=code/formal/formal-000002.lean 站得住，无需降档；附录 A 现文「Lemma lem:nbhd has in addition been verified by a machine proof checker (Lean~4)… No other statement carries a machine-checked certificate」与 claim-2 措辞一致，未改。\\n⑥ rel:：查了 relations 表（378 行；搜 cyclic triangle / orientation 各 13、12 行命中）—— 命中的都是 lit:000000/000001 关于 tournaments / cyc",
+ "payload_sha256": "aab688427b754d309b841feb862531e781bf9a623ed2d308651f2cd8166a1fa2",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000081"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T01:13:50+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2965,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"逐条处置结果（statements_unsigned=4 · manuscript_unsigned=6）：\\n\\n【A. statements_unsigned=4 —— 4 条全部实已有签，读数陈旧，未放弃、不需重签】\\n- stmt:000069：verifications/000069.jsonl#v-000001/#v-000002/#v-000003，verdict=成立，proof_sha256=50b0cccf…（与 statements.000069.proof_sha256 相同），稿 manuscripts/B/b-proof-000006.md 签块 已签=true 判词=成立 连续 3/3，grade=pre_theorem。\\n- stmt:000071：verifications/000071.jsonl#v-000012/#v-000013，成立，proof_sha256=b0a85721…（同现行），稿 b-proof-000007.md 签块 2/2，grade=pre_theorem。\\n- stmt:000072：bits.evidence.reviewed_by → verifications/000072.jsonl#v-000004，成立，proof_sha256=42e4573c…（同现行），稿 b-proof-000008.md 有签块。\\n- stmt:000165（承重 Lemma lem:nbhd）：verifications/000165.jsonl#v-000001/#v-000002，成立，proof_sha256=c09d6aeb…（同现行），grade=theorem，bits.evidence.formal_by_proof[1]=verified（exps:500000，code/formal/formal-000002.lean，lean 4.7.0）；未放弃。\\n\\n【B. manuscript_unsigned=6 —— 4 份实已签，2 份真缺签且 V 判「有毛病」】\\n- 实已签（manuscripts.submission_reading signed=true、state=unsubmitted，即 tasks.artifacts 无 mss: 记号，未进论文）：b-proof-000061（signed_sha c18569a2…，2026-12-13T03:57:19，out/vsigns/c18569a2….json）、b-proof-000062 与 b-proof-000063（signed_sha 033b3976…，out/vsigns/033b3976….json，属 stmt:000068 路径 3/4）、b-proof-000087（signed_sha 5cdd09a9…，2026-12-13T06:45:40，out/vsigns/5cdd09a9….json，属 stmt:000368 路径 6）。\\n- 真缺签（signed=false，已派 V）：b-proof-000055（stmt:000368 路径 2，现行正文 sha 5574de74…，V#1 t-000077）→「有毛病，不签发」defect_step=7：第 7/9/11/12/15 步与 ## 依赖 表把 stmt:000205（实为 concept triangle decomposition）当成「2k>n ⇒ p(G)=3」那条命题引，应为 stmt:000204（pre_theorem）；另有第 10 步一处重复字句。b-proof-000059（stmt:000368 路径 3，sha ff23cd23…，V#2 t-000078）→「有毛病，不签发」defect_step=7，同一错引（verifications/000368.jsonl#v-000008，审阅报告 verifications/reviews/v-review-000001.md，交回手稿 000005/000006）。\\n\\n【C. 计数】新签成 0 份（两份 V 都判有毛病，签未落）；放弃 0 条；剩 2 份待改稿后重送 V（b-proof-000055、b-proof-000059）。改法：把 205 改成 204（第 7/9/11/12/15 步与依赖表），000055 再删第 10 步重复字句，然后重送 V；4 条 statements 与 4 份已签稿不改、不弃。另：收工读数「零引用概念 363/375」本趟未动（不在本次派活范围）。\", \"llm_run_path\": \"D:\\\\Inc",
+ "payload_sha256": "6e4371cc9f0ac4d927435df603e8b286786736f9662bbf9347fc2b312c921af5",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000074"
+}

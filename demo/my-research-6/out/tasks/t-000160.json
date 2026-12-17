@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T04:03:01+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2665,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟（t-000160）做成文收尾：按 H 轮次 6 的 000006 / 000007 改稿、重落对应表、重编、复送 H（第 7 轮 t-000161）。H 判 000007 fixed、000006 部分修复并把「表那半残余」另立 000008（open/error），裁决 revise_again、doc:000000 status=in_review —— 未判「成立」，不当作交付完成。本回合是监控回合（只许 summon/final/note），我不做工具动作，如实收工交回 M 以便再派一趟继续。\\n\\n读数（我自己核的）：① out/package/main.tex sha256=4ef8c71f1a60d6c28d0e04f94900054c2271005fd8f9aa8455e00bf46d70e2b9（505 行 / 33064 字节）；② COMPILE-RECEIPT.json tex_sha256 同值、pages=10、exit_codes=[0,0]、pdf_bytes=245785、pdf_fresh=true（重编后核）；③ doc.write_mapping state=pass（12 行、problems=[]）、doc.proof_manuscripts_table state=pass（7 行、missing=[]）；④ H 判词所钉 sha=4ef8c71f…（与盘上同值），doc:000000 status=in_review。\\n\\n改了什么：① 000007：在 def:params 环境之后新增约定段（main.tex:129–136）—— 𝒢(n,k)=∅ 时约定 f(n,k)=0，使 thm:main (ii) 在全范围 2≤k≤n−1 上有真值（非空时右端也假）；摘要（main.tex:30）同步该约定。**未改** thm:main (ii) 措辞、**未动** stmt:000368 status、**未动** out/package/ACCEPTANCE-TARGETS.json。② 000006 的散文半：附录 A 删去「all of them have been read line by line by a reviewer」，改为如实说明表中 (unread) 那条的含义（H 自己给的退一步修法）。\\n\\n没修掉的那半（000008，open/error）：out/package/mapping-appendix.tex 的 thm:main 行仍渲染 File=manuscripts/B/b-proof-000059.md、signed (verdict: (unread))。我重跑 doc.write_mapping（两次）与 doc.proof_manuscripts_table 都不改它 —— 渲染行取自台账：stmt:000368 的 manuscript_id=000059（b-proof-000059.md，现被 V v-000011 判「有毛病」），而表行指向 stmt:000368#p4、manuscripts[\\\"4\\\"]=manuscripts/B/b-proof-000060.md；doc.mapping_cells(000368, proof_no=4) 的 evidence_status 说 #4 这份 unsigned（sha 5cdd09a9 的「成立」签记在 proof_no=1 上）⇒ 渲染读成 (unread)。这需要台账侧（B）把签/证明号对齐，G 单靠重跑写口做不到。\\n\\n另：doc.paper_compile 报 1 处 overfull（proof-manuscripts.tex:4，43.56pt，附录内、渲染器生成件，非正文段、不许手改）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\G-20261217-040301-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 49, \"stop_reason\": \"final\", \"summons\": [\"H\"]}",
+ "payload_sha256": "ee4a4dc66e35f9c9698a6f7dbee65bc40b1ee0fe55e4e49b7a84165f9f5ea020",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000160"
+}

@@ -1,0 +1,33 @@
+{
+  "role": "M",
+  "sid": "2026-12-17-perfect",
+  "task": "目标：把 projects/my-research-7 从「保守降级版」收成「论文含正确主定理、H 复审 accepted、可干净收工」的完美工作区。只动论文 / MAPPING / 附录 / documents 审校台账；不要改 statements 000402/000368 或其它研究表、不要新开研究/实验、不要替换 demo、不要跑 closing（我来重读）。\n\n事实（已核对）：\n- stmt:000402：theorem / active / grade=pre_theorem / reviewed 真 / proof_sha256=da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989；manuscripts[\"1\"]=manuscripts/F/f-proof-000018.md（V 3/3 成立签，2026-12-17 02:34），[\"2\"]=manuscripts/B/b-proof-000109.md。它是旧主定理 000368 的改述版正确稿（(ii) 补 𝒢(n,k)≠∅ 前提）。旧 000368 已 abandoned（math_error，defect_ref v-000011：f 在 𝒢=∅ 时未定义）；不要复活它，用 000402。\n- 现行论文 out/package/main.tex（sha 2fcdc7d7…，8 页）是 H 第 26 轮已接受的保守降级版：thm:main/thm:even/thm:odd 仍为 Conjectures，摘要写 “We prove two partial results”，只证 Theorem 3.4（000204）与 Prop 3.1（000064）。MAPPING 现 9 条。\n\n要做的：\n1) 派 G 依据 000402 重写论文：把 000402 的命题原文（逐字取 statements 000402 的 statement_full / f-proof-000018 的 ## 命题 与 ## 证明）写回为正规定理（如 thm:main；若其含 g(n) 奇偶公式，则把 thm:even/thm:odd 也按 000402 恢复为定理/推论，按其实际内容准确写，不夸大）；摘要/引言/结果节同步从「两条部分结果 + 猜想」改成「主定理已证」（若 000402 未覆盖某个结论，不要声称它）；证明正文据 f-proof-000018；保留原有 Theorem 3.4 / Prop 3.1 / Lemma 3.2 / 实验附录等可用内容。同步 MAPPING / mapping-appendix / proof-manuscripts / 附录映射：thm:main→stmt:000402、稿 manuscripts/F/f-proof-000018.md、sha da9f0463…、V 签 成立，三源一致；重编 main.tex→main.pdf。若 doc.write_mapping 拒绝，读拒信调整到通过。\n2) 派 H 复审现行 main.tex（推进 review_rounds，新判词钉现行 sha）；有 findings 就让 G 逐条改（fixed 或受控 wontfix 并说理），再送 H，直到 documents.status=accepted、review_verdict=成立、reviewed_paper_sha256=现行 main.tex sha、无 open findings；论文/MAPPING/附录/台账逐项一致。\n3) 不要改 stmt:000402/000368、不要新增 statements/experiments、不要跑 closing、不要换 demo。若遇到真正的数学问题（不是格式/映射），按 p394 教法：G/D 判、必要时请 D；不要自己改定理。\n预算 $2、墙钟 20 分钟；到点如实 final：H 是否 accepted、documents 读数、MAPPING 行数、剩余问题。",
+  "fingerprint": "4e8ef1068702e9cf",
+  "step": 36,
+  "stop_reason": "final_refused",
+  "waiting_for": "",
+  "spend": {
+    "calls": 33,
+    "tokens_in": 3928874,
+    "tokens_out": 36004,
+    "usd": 0.095134,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 33,
+    "no_request_calls": 0,
+    "hit": 3763456,
+    "miss": 165418,
+    "unknown_calls": 0,
+    "tokens_in": 3928874,
+    "hit_rate": 0.9579,
+    "mismatched_calls": 0,
+    "saved_usd": 0.955891,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "started_at": "2026-12-17T13:22:45+08:00",
+  "end_ts": "2026-12-17T14:40:42+08:00",
+  "step_source": "run",
+  "at": "2026-12-17T14:40:51"
+}

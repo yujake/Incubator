@@ -1,18 +1,18 @@
 {
-  "tex_sha256": "47b669115f93b0f9f58bd5a73fe23e4d4494db70ada11812ae5d50de3ac4dd70",
-  "pdf_sha256": "81a087324d3d8be79a7c23a3af21fb617bfc34d193c74b899c4d1ab11e233e5c",
+  "tex_sha256": "f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e",
+  "pdf_sha256": "e4336c7868f9ec7d91fede0bd680ee4d6d25fd59607bc456244cf05b3ec66bcd",
   "engine": "pdflatex",
   "runs": 2,
   "exit_codes": [
     0,
     0
   ],
-  "pages": 9,
-  "pdf_bytes": 242998,
+  "pages": 10,
+  "pdf_bytes": 244965,
   "pdf_fresh": true,
-  "compiled_at": "2026-12-16T03:05:28+08:00",
+  "compiled_at": "2026-12-17T15:16:40+08:00",
   "written_by": "agentflow.papercompile（框架内置编译）",
   "stderr_tail": "",
-  "compile_log": "compile-20261216-030528.log",
+  "compile_log": "compile-20261217-151640.log",
   "compile_stderr_log": ""
 }

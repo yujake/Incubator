@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "saved_at": "2026-12-17T07:29:38.676298+00:00",
+  "rows": [
+    {
+      "kind": "summon_wait",
+      "where": "conductor.SummonHandle.wait",
+      "purpose": "等这一件活落定（SummonHandle.wait）",
+      "waited_for": "t-000325",
+      "calls": 251,
+      "asked_sec": 125.0,
+      "slept_sec": 127.392,
+      "first_at": "2026-12-17T07:25:23.713906+00:00",
+      "last_at": "2026-12-17T07:27:31.202685+00:00",
+      "skipped": 0
+    },
+    {
+      "kind": "summon_wait",
+      "where": "conductor.SummonHandle.wait",
+      "purpose": "等这一件活落定（SummonHandle.wait）",
+      "waited_for": "t-000330",
+      "calls": 28,
+      "asked_sec": 14.0,
+      "slept_sec": 14.375,
+      "first_at": "2026-12-17T07:29:24.559120+00:00",
+      "last_at": "2026-12-17T07:29:38.456623+00:00",
+      "skipped": 0
+    }
+  ],
+  "count": 2,
+  "calls": 279,
+  "asked_sec": 139.0,
+  "slept_sec": 141.767
+}

@@ -1,0 +1,1 @@
+{"at": "2026-12-17T08:47:31+08:00", "first": true, "kind": "bind", "name": "H-final-verify", "owner": "t-000259", "role": "H", "seq": 1, "task_id": "t-000263", "task_text": "对本稿 doc_id=000000 的现行 out/package/main.tex 做 verify_fixes（复审：钉住现行字节 sha，复核 round 22 的三条 open findings 是否已修好并给判词）。现行 main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（288"}

@@ -1,0 +1,1 @@
+{"at": "2026-12-17T07:27:27+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000241", "role": "H", "seq": 1, "task_id": "t-000242", "task_text": "对 doc_id=000000 的现行版本做复审（verify_fixes）：main.tex 已按第 18 轮 3 条 warning 改完并重编，请核到现行字节 sha 并给判词。 【现行落点】out/package/main.tex，sha256 = b837a553ca73f768e3474521990344b9d49e50cc6aedd100ef1b67777731d216（28709 "}

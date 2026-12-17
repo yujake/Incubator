@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T05:58:25+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5088,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 13 轮复审（工具记轮次 14–16）已做：verify_fixes(round_no=13) → review.review_document → review.report。判词钉在现行盘上字节 sha256=5984916f1991b108f67dac3c111704ddb9bb0bf92f15b69499e079f7c4e4784a（509 行 / 33378 字节，mtime 2026-12-17T05:52:15），COMPILE-RECEIPT.json（sha256 e1695adc…）tex_sha256 同此、pages=10、pdf_bytes=246254、exit_codes=[0,0]、pdf_fresh=true、compiled_at 05:52:27。收工：**rejected（G11 版本冻结 fail）**，documents.status=in_review。\\n\\n【先纠一处事实】派活文本说「main.tex 字节未动，sha=6730a898…/507 行/33173 字节，回执 tex_sha256=6730a898/pages=10/pdf_bytes=245804/compiled 05:52:07」——**与盘上现行不符**。我第 1 步 fs.stat 读到的就是 5984916f…/33378 字节/509 行/mtime 05:52:15，回执也是 5984916f/246254/05:52:27。也就是说本轮又发生了一次换版（6730a898→5984916f，+2 行、+205 字节），附录 A 散文也随之改了（新增 `Where that per-proof reading could not be matched to the pointer, the sign-off cell reports \\\\texttt{(unread)} …`，main.tex:477–479）。故我的判词不能钉 6730a898，只能钉 5984916f。\\n\\n(a) **000013 已 closed**：它的判据是「COMPILE-RECEIPT 的 tex_sha256 是否等于盘上 main.tex 的 sha」——现两者逐字相等（5984916f）、pdf_fresh=true、exit_codes=[0,0]、pages=10、compiled_at 05:52:27 晚于 main.tex mtime 05:52:15 ⇒ main.pdf 确由现行正文编出，该缺陷不成立。我已用 record_finding 以同一去重键显式复核（evidence 以「复核 fixed：」开头，round 15），000013 status=fixed。**但换版这件事本身又犯了**，另立 **000014（error, open）**：派活钉的 6730a898 与盘上 5984916f 不一致（G 对该版字节的陈述已过期）。\\n\\n(b) **000011 仍 fixed**：第 10 轮被指的过度声称句「records, for each item, the verdict of the reading on record…」在现行 main.tex 中 fs.search 0 命中；现行 474–484 行已换成只描述「ledger entry / proof manuscript / sign-off 读数」，第 12 轮的复核记录仍在（round=12, status=fixed, 手工复核）。\\n\\n(c) **000012 仍 open**：根因确不在 G 写面 —— 现行 out/package/mapping-appendix.tex（sha256 63290d8fd938d6c9fa15db4c3e2b5c3fa810005df915b40a9a973e7ded3445eb，42 行，未变）第 29 行 `% MAPPING-ROW theorem|2|thm:main|stmt:000368#p4|4|main.tex|…|signed (verdict: (unread))`、第 30 行 File=manuscripts/B/b-proof-000059.md；而 out/package/proof-manuscripts.tex:14 写 stmt:000368#p4 → manuscripts/B/b-proof-000060.md，MAPPING.json thm:main 行 evidence_path=b-proof-000060.md 且 v_signature={v",
+ "payload_sha256": "9ace5a8a23beda945c5a29eb65eaf17c21e4b2780ff75280389c224eb16938a9",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000212"
+}

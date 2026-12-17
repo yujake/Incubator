@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T04:02:40+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4111,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审完 doc:000000 现行正文（sha256=4ef8c71f1a60d6c28d0e04f94900054c2271005fd8f9aa8455e00bf46d70e2b9，505 行 / 33064 字节；COMPILE-RECEIPT.json 的 tex_sha256 同值、pages=10、exit_codes=[0,0]、pdf_bytes=245785、pdf_fresh=true —— 是我自己 fs.read 回执核的，不是转述）。裁决：revise_again，documents 000000 status=in_review（verify_fixes 第 7 轮：error 级未解决 1 条）。\\n\\n【000007 → fixed】复核结论：fixed。第 2 节 def:params 环境（main.tex:127 \\\\end{definition}）之后新增的散文段 main.tex:129–136 逐字给了约定「throughout the paper, for integers n≥3 and k≥1 we set f(n,k)=0 whenever 𝒢(n,k)=∅ … With this convention f(n,k) is defined for every pair (n,k) of integers with n≥3 and k≥1, so that statement (ii) of Theorem~\\\\ref{thm:main} below has a truth value on its whole range 2≤k≤n−1」，并在正文里点名 Theorem thm:main 的 (ii)；摘要 main.tex:30 已同步为 f(n,k)=max{p(G):G∈𝒢(n,k)} (with f(n,k)=0 when 𝒢(n,k)=∅)。thm:main (ii) 措辞未动、def:params 环境内文字未动、statements 000368 仍为旧措辞 —— 这与 M 的硬约束一致。约定写在定义环境之外但自称 throughout the paper 且逐字点名该定理，我认它成立（不认「必须写进 \\\\begin{definition} 才算数」这一档）。已在 round 7 以同一去重键 record_finding 记 fixed。\\n\\n【000006 → 部分 fixed，残余另立 000008（open，error）】散文那半确实修好了：附录 A 首段现为「every proof above is a human-written argument. The mapping table … an entry marked ``(unread)'' means that no reading could be matched to the current proof manuscript of that item, and for such an item no assertion of a completed line-by-line reading is made.」，原句「all of them have been read line by line by a reviewer」已不在正文，附录 A 散文与本页表不再自相矛盾。表那半没修：out/package/mapping-appendix.tex（sha256 63290d8f…，与上一轮同值）第 26 行仍是 `% MAPPING-ROW theorem|2|thm:main|stmt:000368#p4|4|main.tex|||||||||||theorem|signed (verdict: (unread))`，Proof=4、File=manuscripts/B/b-proof-000059.md；而同一份 MAPPING.json thm:main 行是 evidence_path=manuscripts/B/b-proof-000060.md、evidence_sha256=5cdd09a9…、v_signature={verdict:成立, sha256:5cdd09a9…}，statements 000368 的 manuscripts[\\\"4\\\"]=manuscripts/B/b-proof-000060.md、manuscript_sha256[\\\"4\\\"]=9582ed8c…。表里那一行的 File 与 V sign-off 两格仍与 MAPPING.json 逐字相左。根因（verificatio",
+ "payload_sha256": "f245b6f933a15ccbb2f3377aaff71d04efb93f089cc59e96a572218e499c396d",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000161"
+}

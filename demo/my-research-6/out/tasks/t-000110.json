@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T02:08:43+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2367,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"成文收尾本轮结果：M 裁定保留的 7 处 `stmt:` 括注未回退；已按现行台账重跑 proof_manuscripts_table（state=pass，7 行，body_changed=false）与 write_mapping（state=pass，12 行，problems=[]），main.tex 未改动，编译回执一致。但 H 轮次 6 复判仍未判「成立」：000005 已按 M 裁定记 wontfix，仍留 2 条 open error —— 000006（附录 thm:main 行 (unread)/File 指 b-proof-000059.md）与 000007（新增：thm:main (ii) 在 𝒢(n,k)=∅ 时 f(n,k) 未定义，与 V 的 v-000011 同一点）。两条的根子都在 B 侧台账簿记 / 命题表述，不在 main.tex：① 000006 的根因是 statements 000368 现行 proof_no=4、proof_sha256=5cdd09a9…，而 V 对 5cdd09a9 的签记在 proof_no=1；doc.mapping_cells(statement_id=000368, proof_no=4).evidence_status 原话 state=\\\"unsigned\\\"、why=\\\"`verifications/000368.jsonl` 里没有 #4 这一份证明的签\\\"；该行 manuscript_id=000059 使附录 File 栏渲染成 b-proof-000059.md。我试过把对应表那一行改指 #p1，被 doc.write_mapping 以 mapping_two_pointer_split 受控拒（正文 sha 5cdd09a9… vs manuscripts[1]=b-proof-000059.md 的 `## 证明` 正文 sha cc3e810b…，后者 rejected），随即回退为 #p4；② 000007 是 stmt:000368 命题 (ii) 的表述缺口（f(n,k) 只在 𝒢(n,k)≠∅ 时定义），B 已由 M 的 000014 派为修复项。verifications/000368.jsonl 自 2026-12-17T01:51:09 起未再追加（sha 05f7cc59…，11 行），即 B 的新签尚未落。读数：main.tex sha256=d7224a44d58fdfa34471eb3355c26e682cb2cd8ed39399442a0115b9028e8319（494 行 / 32195 字节）；COMPILE-RECEIPT.tex_sha256 同值、pages=9、exit_codes [0,0]、pdf_fresh=true；MAPPING state=pass（12 行、problems=[]）；H 轮次 6 判词：不判 accepted，钉 sha=d7224a44…；doc:000000 status=in_review；review_rounds=6。还等什么：等 B 把 stmt:000368 的命题 (ii) 补 𝒢(n,k)≠∅ 前提并重签、并把 per-proof 签与 manuscripts/proof_no 对齐（#p4 或重指 canonical），之后我再重落对应表、若正文需改则重编并复送 H。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\G-20261217-020843-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 43, \"stop_reason\": \"final\", \"summons\": [\"H\"]}",
+ "payload_sha256": "097515a04d8e17787416333935594e9d8c1add38e7851b8c450dff98027b435a",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000110"
+}

@@ -14,8 +14,8 @@
       "citation_loc": {
         "file": "main.tex",
         "line_range": [
-          93,
-          98
+          92,
+          97
         ]
       },
       "stmt_id": "000002"
@@ -34,8 +34,8 @@
       "citation_loc": {
         "file": "main.tex",
         "line_range": [
-          100,
-          106
+          99,
+          105
         ]
       },
       "stmt_id": "000006"
@@ -54,8 +54,8 @@
       "citation_loc": {
         "file": "main.tex",
         "line_range": [
-          108,
-          112
+          107,
+          111
         ]
       },
       "stmt_id": "000059"
@@ -71,12 +71,18 @@
       "reviewed": "未审",
       "optimized": "未记录",
       "proof_source": "",
-      "citation_loc_reason": "自有定义（ledger kind=concept，非外部文献引文；正文 Definition 2.4 逐字给出 p、f、g 的定义），无外部引文位置可指",
+      "citation_loc": {
+        "file": "main.tex",
+        "line_range": [
+          113,
+          127
+        ]
+      },
       "stmt_id": "000401"
     },
     {
       "kind": "proposition",
-      "label": "cor:lower",
+      "label": "prop:lower",
       "env_no": 1,
       "ledger_id": "stmt:000064#p3",
       "proof_no": 3,
@@ -85,7 +91,13 @@
       "reviewed": "已签（判决：成立）",
       "optimized": "未优化",
       "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的证明稿 manuscripts/B/b-proof-000086.md 第 3 条证明，经 V 逐行审阅，等级 pre_theorem）；该行 origin=own_result，无外部文献引文位置",
+      "citation_loc": {
+        "file": "main.tex",
+        "line_range": [
+          158,
+          165
+        ]
+      },
       "evidence_kind": "proof",
       "evidence_path": "manuscripts/B/b-proof-000086.md",
       "evidence_sha256": "3ab908d75f1db303a9a1aded2256a6672e87daa55d8099862211272e53b6e0a9",
@@ -107,7 +119,15 @@
       "reviewed": "已签（判决：成立）",
       "optimized": "已优化",
       "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的 proof 稿 manuscripts/F/f-proof-000008.md，verifications/000165.jsonl 有「成立」签），无外部引文位置",
+      "lean_file": "code/formal/formal-000002.lean",
+      "lean_target": "lemma_3_2",
+      "citation_loc": {
+        "file": "main.tex",
+        "line_range": [
+          213,
+          222
+        ]
+      },
       "evidence_kind": "proof",
       "evidence_path": "manuscripts/F/f-proof-000008.md",
       "evidence_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
@@ -129,7 +149,13 @@
       "reviewed": "已签（判决：成立）",
       "optimized": "已优化",
       "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置",
+      "citation_loc": {
+        "file": "main.tex",
+        "line_range": [
+          245,
+          255
+        ]
+      },
       "evidence_kind": "proof",
       "evidence_path": "manuscripts/B/b-proof-000033.md",
       "evidence_sha256": "25efa8069d05a931e6b3906089154d548baebfd5434ea03652b167060309e80a",
@@ -151,7 +177,13 @@
       "reviewed": "已签（判决：成立）",
       "optimized": "已优化",
       "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置",
+      "citation_loc": {
+        "file": "main.tex",
+        "line_range": [
+          294,
+          298
+        ]
+      },
       "evidence_kind": "proof",
       "evidence_path": "manuscripts/B/b-proof-000039.md",
       "evidence_sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c",
@@ -166,67 +198,49 @@
       "kind": "theorem",
       "label": "thm:main",
       "env_no": 2,
-      "ledger_id": "stmt:000368",
-      "proof_no": 1,
+      "ledger_id": "stmt:000402#p2",
+      "proof_no": 2,
       "file": "main.tex",
       "ledger_kind": "theorem",
       "reviewed": "已签（判决：成立）",
-      "optimized": "已优化",
+      "optimized": "未优化",
       "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置",
+      "citation_loc": {
+        "file": "main.tex",
+        "line_range": [
+          329,
+          344
+        ]
+      },
       "evidence_kind": "proof",
-      "evidence_path": "manuscripts/B/b-proof-000060.md",
-      "evidence_sha256": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637",
-      "evidence_file_sha256": "9582ed8cb56ba616b554e8e0f70a936cdab26decd66e26eef5a7454798a9f02d",
+      "evidence_path": "manuscripts/B/b-proof-000109.md",
+      "evidence_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+      "evidence_file_sha256": "54067739e6101e49977d99ca1e259052300d148fa4521c8f934a0ceb98cbe696",
       "v_signature": {
         "verdict": "成立",
-        "sha256": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637"
+        "sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132"
       },
-      "stmt_id": "000368"
+      "stmt_id": "000402"
     },
     {
-      "kind": "theorem",
-      "label": "thm:even",
-      "env_no": 3,
-      "ledger_id": "stmt:000399",
+      "kind": "experiment",
+      "label": "exp:500000",
+      "env_no": 0,
+      "ledger_id": "exp:500000",
       "proof_no": 1,
-      "file": "main.tex",
-      "ledger_kind": "theorem",
-      "reviewed": "已签（判决：成立）",
-      "optimized": "已优化",
-      "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置",
-      "evidence_kind": "proof",
-      "evidence_path": "manuscripts/B/b-proof-000064.md",
-      "evidence_sha256": "47696b4b93e12801f5993dc7260455a067668b9604464e86bc35136115fc58cf",
-      "evidence_file_sha256": "1e17fcc2e047692fe84fd4dd006a2950078ca290d103dd9c3d30fba5a1ea051b",
-      "v_signature": {
-        "verdict": "成立",
-        "sha256": "47696b4b93e12801f5993dc7260455a067668b9604464e86bc35136115fc58cf"
-      },
-      "stmt_id": "000399"
-    },
-    {
-      "kind": "theorem",
-      "label": "thm:odd",
-      "env_no": 4,
-      "ledger_id": "stmt:000400",
-      "proof_no": 1,
-      "file": "main.tex",
-      "ledger_kind": "theorem",
-      "reviewed": "已签（判决：成立）",
-      "optimized": "已优化",
-      "proof_source": "own",
-      "citation_loc_reason": "自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置",
-      "evidence_kind": "proof",
-      "evidence_path": "manuscripts/B/b-proof-000065.md",
-      "evidence_sha256": "589ff02cb062a9fa5b0b3b82998d0c34795b0fe94ae0b0f2b23018e7a0bb4a93",
-      "evidence_file_sha256": "400fa2c5ee9a6f170dc87faa9805d9ca541391d5f6d58fd3528abe5e82d8df97",
-      "v_signature": {
-        "verdict": "成立",
-        "sha256": "589ff02cb062a9fa5b0b3b82998d0c34795b0fe94ae0b0f2b23018e7a0bb4a93"
-      },
-      "stmt_id": "000400"
+      "file": "code/formal/formal-000002.lean",
+      "ledger_kind": "不适用（实验行）",
+      "reviewed": "不适用（实验行）",
+      "optimized": "不适用（实验行）",
+      "proof_source": "不适用（实验行）",
+      "experiment_logs": [
+        "code/formal/formal-000002.lean"
+      ],
+      "experiment_code_hash": "9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9",
+      "experiment_result": "supports",
+      "experiment_negation_kind": "not_proved",
+      "experiment_params": "{\"checker\": \"lean 4.7.0\", \"declaration_name\": \"lemma_3_2\", \"path_id\": \"\", \"path_source\": \"L\", \"proof_no\": 1, \"proof_sha256\": \"c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216\", \"statement_id\": \"000165\", \"steps_path\": \"out/formal-logs/formal-000002.steps.jsonl\", \"steps_sha256\": \"27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e\"}",
+      "experiment_exit_code": 0
     }
   ]
 }

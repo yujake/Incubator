@@ -18,8 +18,9 @@ attack steps, manuscript writing, review, proof verification and Lean formalizat
 claim lands on an append-only ledger with evidence, cost and an audit trail you can re-derive.
 
 **Current status (honest):** working and judge-backed, **not feature-frozen**, and **not
-production-ready**. The real-machine acceptance target ("8/8 closing-gate cells on a real run")
-**has been reached twice**, and both runs are exported under [`demo/`](demo/README.md) — see
+production-ready**. The real-machine acceptance target ("closing gate passes on a real run") **has
+been reached again** (2026-12-17: **7 pass + 1 `na`** — `literature_pending` — `can_close=true`,
+exit 0), and the current export lives under [`demo/`](demo/README.md) — see
 [Project status and limitations](#project-status-and-limitations) for the readings and the caveats
 that go with them.
 
@@ -629,31 +630,38 @@ eight, in this order:
 machine, and the local suite is judge-style — it asserts what the framework refuses, not only
 what it produces. The following are stated rather than hidden:
 
-- **The real-machine acceptance target has been reached (readings, 2026-12-16).**
-  The current run finished with the closing gate passing: **8 cells — 6 pass + 2 `na`,
-  `can_close=true`, exit 0**, and is exported file by file under [`demo/`](demo/README.md):
+- **The real-machine acceptance target has been reached (readings, 2026-12-17).**
+  The current run finished with the closing gate passing: **7 pass + 1 `na`**
+  (`literature_pending` — not counted; it is **not** a pass), **0 fail, 0 unknown**,
+  `can_close=true`, exit 0, retirement clean, programs stopped. It is exported file by file under
+  [`demo/`](demo/README.md):
 
   | run | closing gate | spend / wall clock | paper | ledger |
   |---|---|---|---|---|
-  | `demo/my-research-6` | 6 pass + 2 na · can_close · exit 0 | $2.41 of $20 · 4 h 07 min | `out/package/main.pdf` · `MAPPING.json` 11 rows | 402 statements · 119 experiments · 378 relations · 87 dependencies |
+  | `demo/my-research-6` (workspace `my-research-7`) | 7 pass + 1 na · can_close · exit 0 | $7.62 of $20 · 15 h 39 min total (initial run + 收口 + 完美化) | `out/package/main.pdf` · 10 pages · `MAPPING.json` 10 rows | 403 statements · 120 experiments · 378 relations · 94 dependencies |
 
   The paper is *Short Directed Cycles in Orientations of Regular Graphs: the Threshold for
-  p(G)=3* (a graph-theory result: `f(n,k)=3` iff `k>n/2`, and `g(n)` in closed form). It is the
-  first run that went through the **G↔H paper-review loop**: the authoring role G sent the paper
-  to the reviewer H by itself, H's verdict was pinned to the byte sha of `main.tex` (10 rounds,
-  findings fixed and re-submitted), and the delivered version is the reviewed version.
-  [`demo/PAPER-WALKTHROUGH.pptx`](demo/PAPER-WALKTHROUGH.pptx) explains the paper in Chinese with
-  pictures and small examples. Re-derive the gate with
-  `python -m agentflow --root demo/my-research-6 closing --project-dir . --sid 2026-12-15 --cap-usd 20 --goal "成文交付" --goal-met`
-  (`--project-dir` is resolved against `--root`, so `.` is the workspace itself; the two
-  goal flags are the conductor's own judgement `m_says_done`, without which the gate reads unknown);
-  the export carries `data/`, `sessions/`, `verifications/` and `out/` so every number above is
-  recomputable from the directory itself. **Caveats that do not go away:** Lean was off, so no
-  proof is machine-checked (the top tier is a proof read line by line by the reviewer role); the
-  closing gate's `load_bearing` cell is `na` (no theorem-grade claim) and `literature_pending` is
-  `na` too — neither counts in the gate's denominator. The workspace was inherited from
-  `my-research-4` and carried over only the exhaustive-proof experiment rows whose verifier
-  backing is real.
+  p(G)=3*. The main theorem (`thm:main`, Theorem 3.5) is restored from the **corrected** statement
+  `stmt:000402` (V 3/3 成立 on `manuscripts/F/f-proof-000018.md`, grade `pre_theorem`; proof written
+  out in 15 steps; MAPPING points to the B carrier `b-proof-000109.md`, proof sha `da9f0463…`). The
+  old statement `stmt:000368` was abandoned (`math_error`, `defect_ref` `v-000011`): its `(ii)` left
+  `f(n,k)` undefined when `𝒢(n,k)=∅` — a definition-level gap, not a false theorem. The corrected
+  statement adds the missing `𝒢(n,k)≠∅` hypothesis / `f=0 when empty` convention, and the theorem is
+  proved in full.
+  H's review loop ran **28 rounds** (findings: 21 fixed / 5 wontfix / 2 superseded; 0 open); the
+  accepted version is pinned to the byte sha of `main.tex`
+  (`f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e`). Re-derive the gate with
+  `python -m agentflow --root demo/my-research-6 closing --project-dir . --sid 2026-12-17 --cap-usd 20 --goal "成文交付" --goal-met --no-index`
+  (`--project-dir` is resolved against `--root`, so `.` is the workspace itself; the two goal flags
+  are the conductor's own judgement `m_says_done`). **Caveats that do not go away:** the gate is
+  **7 pass + 1 na**, not 8/8 — `literature_pending` has no candidates to judge; the main theorem's
+  proof is a **text proof** (`pre_theorem`, V 3/3), while Lean 4.7 (enabled for this run) machine-
+  checked only Lemma 3.2 (`stmt:000165`, formal experiment `exp:500000`); the exhaustive certificate
+  `stmt:000166` is the same tier as Lean. The perfect closure is the endpoint of one initial run
+  (00:01–08:58, H 26 accepted a conservative 8-page downgrade, `run-agent` exit 5) plus 收口/完美化
+  sessions, not a single uninterrupted run; the spend/wall clock above covers all of them. Two
+  bookkeeping repairs (one malformed timer row in `out/clock/state.json`, three stale notices acked
+  after agents stopped) are disclosed in [`demo/README.md`](demo/README.md#data-repairs-disclosed).
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
   `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion

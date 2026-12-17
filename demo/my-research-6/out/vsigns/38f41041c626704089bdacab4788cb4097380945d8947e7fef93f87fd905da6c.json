@@ -97,6 +97,12 @@
     "signer": {
       "issued_by": "agent-V-V1",
       "signed_at": "2026-12-13T03:56:09+08:00"
-    }
+    },
+    "relayed": [
+      {
+        "workspace": "D:\\Incubator\\projects\\my-research-6",
+        "at": "2026-12-17T00:00:59+08:00"
+      }
+    ]
   }
 }

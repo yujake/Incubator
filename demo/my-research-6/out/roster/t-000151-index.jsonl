@@ -1,2 +1,0 @@
-{"at": "2026-12-16T03:05:53+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000151", "role": "H", "seq": 1, "task_id": "t-000152", "task_text": "复审现行论文稿件 doc_id=000000（只读，不改任何文件）：对现行 out/package/main.tex 做 review / verify_fixes，逐条复核 review_findings 里 9 条 open findings，按你的复核手段能闭环的置 fixed/closed，仍判有毛病的留下 open 并把原话带回来。 【落点】正文 out/package/main.tex"}
-{"at": "2026-12-16T03:31:24+08:00", "kind": "retire", "name": "H1", "owner": "t-000151", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-000152", "task_ids": ["t-000152"]}

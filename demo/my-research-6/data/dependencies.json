@@ -1914,6 +1914,160 @@
       "path_group": 1,
       "source_stmt_id": "000063",
       "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000087",
+      "used_by": "stmt:000368#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 57 行）：(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k >…",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k >…",
+      "status_reason": "",
+      "created_at": "2026-12-17T01:23:40+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000205",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000088",
+      "used_by": "stmt:000368#p3",
+      "kind": "theorem",
+      "label": "手稿依赖段（第 58 行）：(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅（否则 f(n,k) 没有定义）。若 n …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅（否则 f(n,k) 没有定义）。若 n …",
+      "status_reason": "",
+      "created_at": "2026-12-17T01:39:34+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 3,
+      "source_stmt_id": "000063",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000089",
+      "used_by": "stmt:000402",
+      "kind": "definition",
+      "label": "手稿依赖段（第 41 行）：记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 …",
+      "status_reason": "",
+      "created_at": "2026-12-17T10:16:36+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000059",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000090",
+      "used_by": "stmt:000402",
+      "kind": "definition",
+      "label": "手稿依赖段（第 42 行）：记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 …",
+      "status_reason": "",
+      "created_at": "2026-12-17T10:16:36+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000002",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000091",
+      "used_by": "stmt:000402",
+      "kind": "definition",
+      "label": "手稿依赖段（第 43 行）：记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 …",
+      "status_reason": "",
+      "created_at": "2026-12-17T10:16:36+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000006",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000092",
+      "used_by": "stmt:000402",
+      "kind": "theorem",
+      "label": "手稿依赖段（第 44 行）：(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k >…",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k >…",
+      "status_reason": "",
+      "created_at": "2026-12-17T10:16:36+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000204",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000093",
+      "used_by": "stmt:000402",
+      "kind": "theorem",
+      "label": "手稿依赖段（第 45 行）：(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 …",
+      "status_reason": "",
+      "created_at": "2026-12-17T10:16:36+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000063",
+      "created_by": "secretary-B"
     }
   ]
 }

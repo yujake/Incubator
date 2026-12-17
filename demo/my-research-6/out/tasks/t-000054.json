@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-16T02:25:10+08:00",
+ "at": "2026-12-17T15:40:07+08:00",
  "detail": "执行完成",
- "outcome": "ok",
- "payload_bytes": 3076,
+ "outcome": "cancelled",
+ "payload_bytes": 869,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G1（t-000054）本轮收工回报：论文包已按 M 的 m000024 改到位并重编，但 H 第 6 轮仍判 rejected，剩余 5 条 open error 全在 statements 侧（B 的活），G 无写口。\\n\\n【盘上现读】\\n- out/package/main.tex：sha256=47b669115f93b0f9f58bd5a73fe23e4d4494db70ada11812ae5d50de3ac4dd70，488 行 / 31193 字节。按 m000024 在 §3 七个结果环境末各加一行最小化台账指认：(\\\\texttt{stmt:000064}) cor:lower、(\\\\texttt{stmt:000165}) lem:nbhd、(\\\\texttt{stmt:000171}) lem:cover、(\\\\texttt{stmt:000204}) thm:2kgtn、(\\\\texttt{stmt:000368}) thm:main、(\\\\texttt{stmt:000399}) thm:even、(\\\\texttt{stmt:000400}) thm:odd（7 处 fs.edit 各替换 1 次，成功）。\\n- 重编：doc.paper_compile ok，pages=9、exit_codes=[0,0]、pdf_fresh=true、pdf_bytes=243005；COMPILE-RECEIPT 的 tex_sha256 与盘上 main.tex 一致（compile-20261216-021856.log）。唯一告警：proof-manuscripts.tex:4 一处 overfull 43.56pt（附录渲染件的说明段，非正文段，且为渲染器产出不可手改）。\\n- 对应表：doc.write_mapping state=pass、rows=11、problems=[]；mapping-appendix.tex 中 cor:lower 已渲成 stmt:000064#p3 / proof 3 / signed (verdict: holds) / b-proof-000086.md，与 MAPPING.json evidence_path 一致；proof-manuscripts.tex 同指 stmt:000064#p3 → b-proof-000086.md。\\n- documents 000000：kind=paper、status=in_review、claims 非空（10 条）、review_rounds=6、review_verdict=有毛病、reviewed_paper_sha256=47b669115f93…（已钉现行版，不再 stale）。\\n\\n【卡点（G 侧已到边界）】\\nH 第 6 轮（t-000132）5 条 open error：000000、000005、000006、000007、000009 —— 全是「附录 File 列 vs MAPPING.json evidence_path」不一致，根因在 statements 侧：附录渲染器取 statements.manuscripts 里 proof_no 最大的那一份（stmt:000368 → b-proof-000061.md，而行内 proof_no=1 / V 签 v-000007 盖的是 b-proof-000060.md；stmt:000002 → b-proof-000068.md、stmt:000006 → b-proof-000072.md，而 MAPPING.json 那两行 evidence_path 为空）。G 没有 statements 写口（statements 只由 B 登记），不能手改渲染产物，也不能把 evidence_path 改指无签的 000061（H 明确禁止）。data/statements.json mtime 仍是 2026-12-16T01:24:11（未被 B 改过）。\\n另 H 新增 warning 000008：§3 那 7 处 stmt: 编号违反正文禁令 B①，是 M 的 m000024 要求的 —— 请 M 裁口径（保留并写进验收表例外，还是删回只留附录）。\\n\\n【请 M 做】① 催 B 按 handoff 000016 对齐 statements 指针（000368 的 proof_no/manuscripts、000002/000006 的口径），B 一改完 G 就重走 doc.write_mapping → doc.paper_compile → 复送 H 复审",
- "payload_sha256": "fc113687bf7341132a2c96a7a50c82e8da96ee8bd19ab24f449b1d5a3d570cf0",
+ "payload_preview": "{\"blocked_remaining\": {\"blocked\": [], \"blocked_items\": [], \"checked\": false, \"reason\": \"这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）\", \"why\": \"stop_file\"}, \"final\": \"G 这一趟：用户叫停（开关文件 .agentflow-stop；`by=user`、`reason=H 已 accepted（round 28），停止收口专趟，冻结完美工作区`）：第 0 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\\\Incubator\\\\projects\\\\my-research-7 runs`，要接着跑用 `agentflow --root D:\\\\Incubator\\\\projects\\\\my-research-7 run-agent --resume --task \\\"<接着做什么>\\\" --sid 2026-12-17-perfect3`\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\G-20261217-154007-001.json\", \"messages\": [], \"outcome\": \"cancelled\", \"status\": \"done\", \"steps\": 0, \"stop_reason\": \"stop_file\", \"summons\": []}",
+ "payload_sha256": "b68d4ed928b71be03e6d204ceefd2785a142d8b21d56a3cf221dd96684ab1df3",
  "readings": {},
  "role": "G",
  "status": "done",

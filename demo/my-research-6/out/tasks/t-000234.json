@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T07:02:26+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5775,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 18 轮终审（方案 A 改版后复送）：主文本身机械读数干净，但整份交付还不能判「通过」——documents 000000 现置 in_review，3 条 warning 级 open 发现留给 G。\\n\\n【所钉版本】out/package/main.tex sha256=f4ca264a1b1f1a3a5e7cf56500020d615edcc69318ac557593a7ddae602ff0fa（445 行 / 28998 字节，fs.read meta.sha256 与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相等，exit_codes=[0,0]、pages=8、pdf_fresh=true）；审校报告 out/report/000000-review.md（轮次 18，revision_hash=258ff5137bbe3d28，G1–G15：pass=11 / fail=0 / unknown=2〔G9、G11〕/ n/a=2）。\\n\\n【finding 000018 复核 ⇒ fixed，已离场】verify_fixes(round=18) 先把 000018 留 open（手工判词只能靠 H 显式复核），我按同一键复核：fs.search(pattern=\\\"thm:main|stmt:000368|thm:even|thm:odd|stmt:000399|stmt:000400|conj:*\\\", path=out/package, include=*.tex) → total=9，9 条全是 conj:main/conj:even/conj:odd 的 \\\\ref 或 \\\\label（main.tex:86/91/142/338/350/354/357/362/371）；thm:main 与 stmt:000368/000399/000400 在三份 .tex（main.tex、mapping-appendix.tex、proof-manuscripts.tex）里 0 命中；MAPPING.json 现 9 行（4 definition + prop:lower + lem:nbhd + lem:cover + thm:2kgtn + exp:500000），proof-manuscripts.tex 4 行（stmt:000064#p3 / 000165 / 000171 / 000204）；review.scan(ledger_match) → mapping_rows=9、mapping_state=pass、statement_surplus=[]。两指针分裂那一格已随撤表消失 ⇒ record_finding 以「复核 fixed」把 000018 收口（duplicate_skipped=1，matched_by=finding_id_in_message）。\\n\\n【review.scan 七类读数（一次拿全）】checked=true、bad=[]；proof_envs=4 / statement_envs=4 / ledger_propositions=25 / ledger_theorem_kinds=25 / mapping_rows=9 / statement_surplus=[]；statement_without_proof=0、proof_unclosed=0、proof_without_statement=0；cites 0（cite_keys=3=bibitem_keys=3，uncited=0）、inputs 0、duplicates 0、ledger_match 0；refs 1 条 = proof-manuscripts.tex:2 的 \\\\label{app:refs}（旧发现 000002，已 wontfix）；text_integrity 单扫 main.tex → 0 条（cjk/control/zero_width/bidi/replacement/nbsp 全 0）；扫整个 out/package 的 200 条 CJK 全在框架渲染的 LIT.md / MAPPING.md，不在正文。\\n\\n【清单逐条】A① 通过（四环境各带一个 proof、分 (1)(2)(3)… 步）。A② 三件齐（Abstract、3 个 \\\\bibitem、Appendix A「Computational evidence and ledger references」）。B① 正文内部编号 4 ≠ 0：main.tex:175 stmt:000064、232 stm",
+ "payload_sha256": "4d8a6c2c8a4e50c06472ee91bce3653db56765dd2fb0949bb80e836b42d92fb5",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000234"
+}

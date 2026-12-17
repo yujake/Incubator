@@ -1,2 +1,0 @@
-{"at": "2026-12-16T01:29:35+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000098", "role": "H", "seq": 1, "task_id": "t-000114", "task_text": "复审 G 修订后的现行 out/package/main.tex（sha256 0b644936157b0a8a61ea32cd727dfc0a788a1dbbd1109fa8b54e52c462461790，481 行；documents doc_id=000000）。上一轮 H 对 sha 03b33bc7… 判「不通过/有毛病」，三条 finding 在 data/review_findin"}
-{"at": "2026-12-16T03:31:24+08:00", "kind": "retire", "name": "H1", "owner": "t-000098", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-000114", "task_ids": ["t-000114"]}

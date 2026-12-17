@@ -1,0 +1,1049 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 manuscripts/B/b-proof-000055.md 做证明级验证（verify_proof）：statement_id=000368，proof_manuscript=manuscripts/B/b-proof-000055.md。这是 stmt:000368「连通无桥 k-正则图的短有向圈参数定理」的第 2 条证明路径（现行正文 sha 5574de74…，稿上头 03:38:55 落稿），目前 verifications/000368.jsonl 里没有盖住这一份正文的签。请逐条查硬禁令与同段依据，给两态结论（成立 / 有毛病 + defect_step）。干净就给签（签落 verifications/000368.jsonl、proof_sha256 与这份正文相符）；有毛病就点名步号与缺陷。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000055.md",
+          "max_lines": 400
+        },
+        "why": "读被审稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：存在性引理：设 n ≥ 3、2 ≤ k ≤ n−1、nk 为偶数，则循环图 Cay(Z_n,S)（k 偶取 S={±1…\n\n- 计划：000001 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：b-proof\n- 产出者：agent-B-B2\n- 正文sha：5574de74422ebcb17bbeaa044c526b4032a9751f5324895404f0b8f4fb88e412\n- 命题指纹：c883615c48c94fddd6e9556d3a7c8ec2a2b11ad7dc127e9415efb6c85011c03b\n- 命题类型：theorem\n- 登记时间：2026-12-13T03:38:55+08:00\n- 标签：连通无桥 k-正则图的短有向圈参数定理\n- 版本：2026-12-13T04:21:19+08:00@5574de74422ebcb17bbeaa044c526b4032a9751f5324895404f0b8f4fb88e412\n\n## 命题\n\n设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1，则 f(n,k) = 3 当且仅当 k > n/2 且 𝒢(n,k) ≠ ∅；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。\n\n## 证明\n\n1. 记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3 与 p(H) ≥ 3 三件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：…（落档截断，原 7457 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000055.md",
+          "encoding": "utf-8",
+          "bytes_read": 13636,
+          "total_bytes": 13636,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 58,
+          "total_lines": 58,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–58 行（共 58 行）",
+          "file_chars": 7457,
+          "shown_chars": 7457,
+          "line_range": [
+            1,
+            58
+          ],
+          "sha256": "c789dc4edf6fc2b4ab7f0fbfef7bb7144a1fc02c27b7839d2ef2e05599d6a5ce"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 3968,
+        "prompt_cache_miss_tokens": 35111,
+        "tokens_in": 39079,
+        "tokens_out": 84,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000077"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000055.md",
+          "start_line": 44,
+          "max_lines": 30
+        },
+        "why": "读稿的剩余部分（第 12 步之后）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000064、stmt:000059）\n\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000064、stmt:000059）\n\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000205 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对一切简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000205、stmt:000002、stmt:000059）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若… | stmt:000059 | 第 1、2、3、4、5、6、12、13、14、15 步 |\n| 记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若… | stmt:000002 | 第 1、8、9、15 步 |\n| 记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若… | stmt:000006 | 第 1 步 |\n| (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k >… | stmt:000205 | 第 7、9、11、12、15 步 |\n| (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅（否则 f(n,k) 没有定义）。若 n … | stmt:000064 | 第 10、11、12、13、14 步 |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000055.md",
+          "encoding": "utf-8",
+          "bytes_read": 13636,
+          "total_bytes": 13636,
+          "truncated": false,
+          "start_line": 44,
+          "lines_read": 15,
+          "total_lines": 58,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 44–58 行（共 58 行）",
+          "file_chars": 7457,
+          "shown_chars": 1776,
+          "line_range": [
+            44,
+            58
+          ],
+          "sha256": "c789dc4edf6fc2b4ab7f0fbfef7bb7144a1fc02c27b7839d2ef2e05599d6a5ce"
+        },
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 5168,
+        "tokens_in": 43440,
+        "tokens_out": 200,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000077"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000055.md"
+        },
+        "why": "读这一份稿引到的命题面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000055.md",
+          "surface": [
+            {
+              "stmt_id": "000059",
+              "label": "k-regular graphs",
+              "statement_text": "graphs on n vertices in which every vertex has degree k",
+              "grade": "not_applicable",
+              "dep_quote": "记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若…"
+            },
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "statement_text": "A directed graph that is an orientation of a simple graph: at most one directed edge between each pair of vertices and no loops.；A graph with oriented edges; the paper considers an oriented graph G on n vertices.；a graph G = (V, E) on n vertices with oriented edges, used as the ambient graph in the lemmas.；A graph G = (V, E) on n vertices with oriented edges, as used in the lemmas.；A graph G = (V, E) whose edges are oriented; the paper assumes its minimum semidegree is sufficiently high.",
+              "grade": "not_applicable",
+              "dep_quote": "记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若…"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "cyclic triangle",
+              "statement_text": "The three-vertex tournament whose edges form a consistently oriented directed cycle; denoted C3.；A directed triangle xyz in G; equivalently, an edge xyz of H(G).；an ordered triple (x, y, z) such that G[{x, y, z}] is a cyclic triangle; cyc(A, A, A) counts such cyclic triangles in A.；A directed triangle whose edges form a cycle; the text counts such triangles via cyc(...).；A triangle in an oriented graph whose three edges form a directed cycle.；A count of cyclic triangles with all vertices in A; required to be o(n³) or ≤ αn³.",
+              "grade": "not_applicable",
+              "dep_quote": "记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若…"
+            },
+            {
+              "stmt_id": "000205",
+              "label": "triangle decomposition",
+              "statement_text": "A partition of the edges of a graph into edge-disjoint triangles.",
+              "grade": "not_applicable",
+              "dep_quote": "(ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k >…"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "关于 f(n,k)=3 时 k>n/2、奇偶性及 g(n) 下界的命题",
+              "statement_text": "设 n ≥ 4 为整数。对整数 k ≥ 1 记 𝒢(n,k) 为全体 n 个顶点的连通、无桥、k-正则简单图之类；对简单图 G 令 p(G) 为使 G 存在某个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上的最小整数 m，f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。若整数 k 满足 𝒢(n,k) ≠ ∅ 与 f(n,k) = 3，则 k > n/2，且当 n 为奇数时这样的 k 必为偶数。特别地当 g(n) 有定义时：若 n 为偶数则 g(n) ≥ n/2 + 1；若 n ≥ 5 为奇数则 g(n) ≥ min{k > n/2 : k 为偶数}。",
+              "grade": "pre_theorem",
+              "dep_quote": "(ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅（否则 f(n,k) 没有定义）。若 n …"
+            }
+          ],
+          "surface_n": 5,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 2,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              1,
+              2
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000077"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000205"
+        },
+        "why": "核对第 7/9/15 步引用的 stmt:000205 是不是「2k>n 时 p(G)=3」那一条及其等级"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "_statement_amend_history": [
+            {
+              "at": "2026-12-14T01:39:53+08:00",
+              "by": "secretary-B",
+              "task_id": "t-000400",
+              "changes": {
+                "quote_reason": {
+                  "from": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000007",
+                  "to": "stmt:000205（kind=concept、origin=external_lit、quote_span 为空）⇒ 无逐字引文可核，quote_verified 保持 null（未核到）：本行是术语定义行、未摘原文段 ⇒ 逐字回验缺比对对象，不伪造 true。"
+                }
+              }
+            }
+          ],
+          "stmt_id": "000205",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "triangle decomposition",
+          "statement_text": "A partition of the edges of a graph into edge-disjoint triangles.",
+          "statement_full": "A partition of the edges of a graph into edge-disjoint triangles.",
+          "proof_text": "",
+          "source_lit_id": "000007",
+          "page_range": {
+            "start": 1,
+            "end": 1,
+            "label": "p. 1"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "stmt:000205（kind=concept、origin=external_lit、quote_span 为空）⇒ 无逐字引文可核，quote_verified 保持 null（未核到）：本行是术语定义行、未摘原文段 ⇒ 逐字回验缺比对对象，不伪造 true。",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "K3-decomposition"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-12T16:46:54+08:00",
+          "created_by": "secretary-B",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000205",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42624,
+        "prompt_cache_miss_tokens": 3868,
+        "tokens_in": 46492,
+        "tokens_out": 2651,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000077"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "p(G) = 3",
+          "limit": 20,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "grade"
+          ]
+        },
+        "why": "找一找台账里有没有「2k>n 时 p(G)=3」这一条命题"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定；limit: integer（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000077"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "p(G) = 3",
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "查台账里有没有「2k>n 时 p(G)=3」这一条命题（第 7 步引作 stmt:000205 的那一条）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "p(G) = 3",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000166",
+              "label": "10 顶点连通无桥 6-正则图的 p(G)=3 定向定理",
+              "statement_full": "设 n=10、k=6（nk=60 为偶数，n/2<k≤⌈2n/3⌉=7）。则每个 10 个顶点的连通、无桥、6-正则简单图 G 都存在边定向使每个顶点落在某条长度恰为 3 的有向圈上（即 p(G)=3）。"
+            },
+            {
+              "stmt_id": "000168",
+              "label": "7 顶点连通无桥 4-正则图的 p(G)=3",
+              "statement_full": "设 (n,k)=(7,4)；则每个 7 个顶点的连通、无桥、4-正则简单图 G 都满足 p(G)=3。"
+            },
+            {
+              "stmt_id": "000170",
+              "label": "12 顶点连通无桥 8-正则图的 3-圈定向定理",
+              "statement_full": "设 n=12、k=8（nk=96 为偶数，n/2=6<k≤⌈2n/3⌉=8）。则每个 12 个顶点的连通、无桥、8-正则简单图 G 都存在边定向使每个顶点落在某条长度恰为 3 的有向圈上（即 p(G)=3）。"
+            },
+            {
+              "stmt_id": "000202",
+              "label": "特定 (n,k) 连通无桥 k-正则图的 p(G)=3 定向存在性",
+              "statement_full": "设 G 是 n 顶点、连通、无桥、k-正则简单图，且 (n,k) ∈ {(6,4),(8,5),(8,6)}；则存在 G 的边定向使每个顶点都落在某条长度恰为 3 的有向圈上（即 p(G)=3）。"
+            },
+            {
+              "stmt_id": "000203",
+              "label": "10顶点7-正则简单图的有向3-圈覆盖定理",
+              "statement_full": "设 n=10、k=7（nk=70 为偶数，n/2=5<k≤⌈2n/3⌉=7）。则每个 10 个顶点的连通、无桥、7-正则简单图 G 都存在边定向使每个顶点落在某条长度恰为 3 的有向圈上（即 p(G)=3）。"
+            },
+            {
+              "stmt_id": "000204",
+              "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+              "statement_full": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正整数，且 2k > n；记 p(G) 为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），使 G 的每个顶点都落在某个长度不超过 p 的有向圈上。则 p(G) = 3。"
+            }
+          ],
+          "total": 6,
+          "returned": 6
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 6,
+          "returned": 6,
+          "matched_fields": {
+            "000166": [
+              "label",
+              "statement_full"
+            ],
+            "000168": [
+              "label",
+              "statement_full"
+            ],
+            "000170": [
+              "statement_full"
+            ],
+            "000202": [
+              "label",
+              "statement_full"
+            ],
+            "000203": [
+              "statement_full"
+            ],
+            "000204": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45696,
+        "prompt_cache_miss_tokens": 3085,
+        "tokens_in": 48781,
+        "tokens_out": 1339,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000077"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000204"
+        },
+        "why": "核对第 7/9/15 步真正引用的「连通无桥 k-正则且 2k>n ⇒ p(G)=3」命题的号与等级（疑似应为 000204 而非 000205）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000204",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+          "statement_text": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正整数，且 2k > n；记 p(G) 为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），使 G 的每个顶点都落在某个长度不超过 p 的有向圈上。则 p(G) = 3。",
+          "statement_full": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正整数，且 2k > n；记 p(G) 为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），使 G 的每个顶点都落在某个长度不超过 p 的有向圈上。则 p(G) = 3。",
+          "proof_text": "1. 前提与记号。先把本命题的全部假设逐条列出：G 是 n 个顶点的连通简单图（无自环，任意两顶点间至多一条边）；G 是 k-正则的，即每个顶点恰有 k 个邻点（stmt:000059 的 k-regular 口径），记 N(x) 为 x 的邻点集；k 为正整数；2k > n。此外 G 无桥，但下文每一步都不用到无桥性（第 3 步引的 L1 与第 7 步引的 L3 都不要求它），因此本证明实际上证得了去掉无桥性之后的更强结论。最后，p(G) 按本命题中的定义取为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），令 G 的每个顶点都落在某个长度不超过 p 的有向圈上。（依据：stmt:000059）\n\n2. G 至少有 2 个顶点，且至少有一条边。若 n = 1，则 k-正则且无自环迫使 k = 0，与 2k > n（即 0 > 1）矛盾，故 n ≥ 2。又由 2k > n ≥ 0 得 k ≥ 1，于是每个顶点至少有一个邻点；取顶点 v 与 u ∈ N(v)，则 uv ∈ E(G)，即 E(G) 非空。（依据：stmt:000059）\n\n3. G 含三角形。按 L1 的第 (i) 款（2k > n 时对任意相邻 u, v 有 |N(u)∩N(v)| ≥ 2k − n ≥ 1，即每条边都含于某个三角形），对第 2 步的边 uv 存在顶点 w 与 u、v 都相邻；于是 {u, v, w} 的三个顶点两两相邻，即它是 G 的三角形（stmt:000006 的 cyclic triangle 口径）。记 T₀ := {u, v, w}。（依据：stmt:000169、stmt:000006）\n\n4. 合格偶对与包含极大元的存在。称偶对 (F, O) 合格，若满足三条：(a) F 是 G 的一族三角形（本稿不要求 F 中三角形两两不共享顶点）；(b) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，即 G 的每条无向边在 O 中至多有一个方向（stmt:000002 的 oriented graph 口径）；(c) 每个 T ∈ F 依 O 成为有向 3-圈（stmt:000006 的口径）。把合格偶对全体记为 Σ。取第 3 步的 T₀，把它的三条边按循环定向 u→v→w→u，得到 ({T₀}, O₀) ∈ Σ，故 Σ 非空；另一方面，G 的三角形只有有限多个，而每个三角形族上的部分定向也只有有限多个，故 Σ 有限。于是 Σ 中按包含关系存在极大元 (F, O)：即不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) ∈ Σ 且 O′ 在 O 的已定向边上与 O 一致。以下固定这样一个 (F, O)。（依据：stmt:000002、stmt:000006）\n\n5. 极大性口径的说明（逐项穷举核对）。这里先把口径与上一版的差别讲清楚，并说明本版为什么不再触发该误读。上一版把 F 定义成两两不共享顶点的三角形族，那种口径下的极大性严格弱于第 4 步的极大性，因此 L3 不能按上一版的 (F, O) 引用。K4（n = 4、k = 3、2k = 6 > 4、连通、无桥）正是这个差别的实例：K4 中任意两个三角形都共享一条边（即共享 2 个顶点），故两两不共顶点的族至多含一个三角形；若取 F = {T₀}，则 S 只有 3 个顶点，第 4 个顶点留在 R 中。这个反例只在旧口径下成立，它反驳的是旧口径，而不是第 4 步的极大性。在第 4 步的口径下，取 K4 的顶点 1, 2, 3, 4，令 F = {T₁ = {1,2,3}, T₂ = {1,2,4}}，并把 O 定向为 1→2、2→3、3→1、2→4、4→1（公共边 12 在两个三角形中同为 1→2，故 O 相容；T₁、T₂ 各为有向 3-圈），则 S = {1,2,3,4} = V(K4)。极大性可以摊开成有限项检查：K4 恰有 4 个三角形 —— {1,2,3}、{1,2,4}、{1,3,4}、{2,3,4}，前两个已属于 F，故任何 F′ ⊋ F 必含 {1,3,4} 或 {2,3,4}（或两者都含）。逐项检验：(a) 对三角形 {1,3,4}，边 13、14 已被 O 定向为 3→1、4→1，第三边 34 尚未定向；一个三角形成为有向 3-圈只有两种循环方向，即 1→3→4→1（要求边 13 上取 1→3）或 1→4→3→1（要求边 13 上取 3→1 且边 14 上取 1→4），而任何相容的 O′ 必须在已定向的边 13、14 上与 O 一致，故这两种可能分别与 O 的 3→1、4→1 直接冲突，无一种可行。(b) 对三角形 {2,3,4} 同理：边 23、24 已被 O 定向为 2→3、2→4，第三边 34 未定向，两种循环方向 2→3→4→2（要求边 24 上取 4→2）或 2→4→3→2（要求边 23 上取 3→2）分别与 O 的 2→4、2→3 冲突，也无一种可行。因此任何含 {1,3,4} 或 {2,3,4} 的 (F′, O′) 都不合格，即 (F, O) 在第 4 步的意义下确实是极大元。这个核对只用到 K4 的 4 个三角形与 O 的 5 条已定向边这两份有限清单，可逐项复核。（依据：stmt:000184、stmt:000006）\n\n6. O 在 ⋃_{T∈F}E(T) 上的完备性。令 S := ⋃_{T∈F}V(T)，R := V(G) ∖ S。因为每个 T ∈ F 依 O 是有向 3-圈，T 的三条边在 O 中各恰有一个方向；若两个三角形共享一条边 e，则相容性（O 在每条无向边上至多一个方向）迫使这两个方向相同。于是 ⋃_{T∈F}E(T) 的每条边在 O 中恰有一个方向。注意第 4 步不要求 F 两两不共顶点，故这里不能靠「边集互不相交」，上面的论证改用相容性，结论不变。（依据：stmt:000002、stmt:000006）\n\n7. 引用 L3 得 S = V(G)。本步只引用、不重证；L3 即在册命题 stmt:000184，等级 pre_theorem。为此逐条核对 L3 的四条前提：(a) G 是 n 个顶点的连通简单图、k 为正整数、G 是 k-正则的、2k > n —— 见第 1、2 步；(b) F 是 G 的一族三角形 —— 见第 4 步（L3 的陈述不要求两两不共顶点，与本稿第 4 步的口径逐字一致）；(c) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，且每个 T ∈ F 依 O 为有向 3-圈 —— 见第 4、6 步；(d) (F, O) 按此性质包含极大（不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) 满足同样性质，且 O′ 在 O 的已定向边上与 O 一致）—— 第 4 步逐字采用了 L3 的极大性定义。四条前提齐备，故由 L3 得 R = ∅，即 S = ⋃_{T∈F}V(T) = V(G)。L3 的前提不含无桥性，本步也不需要它。（依据：stmt:000184、stmt:000002、stmt:000006）\n\n8. 把 O 延拓成 E(G) 上的定向。定义 D 为 E(G) 的每条无向边指定一个方向，规则如下：(a) 若 e ∈ ⋃_{T∈F}E(T)，令 D 在 e 上的方向就是 O 在 e 上的方向（由第 6 步，这样的方向恰有一个）；(b) 若 e ∈ E(G) ∖ ⋃_{T∈F}E(T)（下称剩余边），则在 e 的两个可能方向中任意选一个作为 D 在 e 上的方向。两类边互不相交且并起来是整个 E(G)，故 E(G) 的每条边在 D 中恰有一个方向；又同一对顶点间的无向边至多一条，故 D 中任两顶点间至多一条弧（stmt:000002 的 oriented graph 口径），即 D 是 G 的一个边定向，且 D 在 O 的已定向边上与 O 一致。剩余边的方向不需要满足任何额外相容条件：第 9、10 步只用到 T ∈ F 的边，而它们全部已在 O 中定好，剩余边取哪个方向都不影响任何一步的结论。（依据：stmt:000002、stmt:000006）\n\n9. 延拓之后每个 T ∈ F 仍是 D 的有向 3-圈。设 T ∈ F。由 E(T) ⊆ ⋃_{T′∈F}E(T′)，第 8 步的规则在 E(T) 的三条边上逐边沿用 O 的方向（情形 (a) 覆盖 E(T) 的全部三条边），故 T 的三条边在 D 中仍恰构成同一个有向 3-圈（stmt:000006 的口径）。（依据：stmt:000002、stmt:000006）\n\n10. 每个顶点落在某条有向三角形上。由第 7 步 S = V(G)，对任意 v ∈ V(G) 存在 T ∈ F 使 v ∈ V(T) ⊆ S；又由第 9 步，T 依 D 是有向 3-圈。于是 v 落在 D 的某个有向三角形（有向 3-圈）上。因此 D 是 G 的一个边定向，使 G 的每个顶点都落在某个有向三角形上；按 p(G) 的定义（长度上限取 3）得 p(G) ≤ 3。（依据：stmt:000184、stmt:000006）\n\n11. p(G) ≥ 3。设 D 是简单图 G 的任一边定向。D 中不存在有向 1-圈，因为有向 1-圈需要自环 u→u，而简单图无自环；D 中也不存在有向 2-圈，因为有向 2-圈需要同一对顶点 u, v 间同时有弧 u→v 与 v→u，那意味着同一条无向边在 D 中被赋了两个方向，与「定向：每条无向边恰取一个方向」矛盾。故无论怎样定向，都没有顶点能落在长度不超过 2 的有向圈上；于是不存在令每个顶点都落在长度不超过 2 的有向圈上的边定向，按 p(G) 的定义得 p(G) ≥ 3。（依据：stmt:000002、stmt:000006）\n\n12. 结论。由第 10 步 p(G) ≤ 3 与第 11 步 p(G) ≥ 3 得 p(G) = 3：即存在 G 的一个边定向（第 8 步构造的 D）使 G 的每个顶点都落在某个有向三角形上，且不存在使所有顶点都落在长度不超过 2 的有向圈上的边定向，故按 p(G) 的定义（最小正整数）有 p(G) = 3。（依据：stmt:000006、stmt:000184）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000012.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 假设与记号。先逐条列出本命题的全部假设：G 是 n 个顶点的连通简单图（无自环，任意两顶点之间至多一条边）；G 是 k-正则的，即每个顶点恰有 k 个邻点（stmt:000059 的 k-regular 口径），记 N(x) 为 x 的邻点集；k 是正整数；G 无桥；并且 2k > n。此外，p(G) 按本命题的定义取为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），令 G 的每个顶点都落在某个长度不超过 p 的有向圈上。以下各步只调用 k-正则性、2k > n 与 p(G) 的定义，从不使用无桥性；因此本证明实际上证得了去掉无桥性之后的更强结论。本稿不对删去其中任一其它假设之后命题是否成立作任何断言，那不属于本稿的证明对象。（依据：stmt:000059）\n\n2. 顶点数与边数。先证 G 至少有 2 个顶点且至少有一条边。若 n = 1，则 k-正则且无自环迫使 k = 0，这与 2k > n（即 0 > 1）矛盾，故 n ≥ 2。又由 2k > n ≥ 0 得 k ≥ 1，于是每个顶点至少有一个邻点；取顶点 v 与 u ∈ N(v)，则 uv ∈ E(G)，可见 E(G) 非空。（依据：stmt:000059）\n\n3. G 含三角形。按 L1 的第 (i) 款，当 2k > n 时任意相邻 u, v 满足 |N(u)∩N(v)| ≥ 2k − n ≥ 1，即每条边都含于某个三角形。于是对第 2 步得到的边 uv，存在顶点 w 同时与 u、v 相邻；三个顶点两两相邻，故 {u, v, w} 是 G 的一个三角形（stmt:000006 的 cyclic triangle 口径）。记 T₀ := {u, v, w}。（依据：stmt:000169、stmt:000006）\n\n4. 合格偶对与包含极大元。称偶对 (F, O) 合格，若满足三条：(a) F 是 G 的一族三角形，这里并不要求 F 中三角形两两不共享顶点；(b) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，即 G 的每条无向边在 O 中至多有一个方向（stmt:000002 的 oriented graph 口径）；(c) 每个 T ∈ F 依 O 成为有向 3-圈（stmt:000006 的口径）。把合格偶对的全体记为 Σ。取第 3 步的 T₀ 并把它的三条边按循环定向 u→v→w→u，便得到 ({T₀}, O₀) ∈ Σ，故 Σ 非空；另一方面，G 的三角形只有有限多个，而每个三角形族上的部分定向也只有有限多个，故 Σ 有限。于是 Σ 中存在按包含关系的极大元 (F, O)：即不存在 F′ ⊋ F 与相容部分定向 O′，使 (F′, O′) ∈ Σ 且 O′ 在 O 的已定向边上与 O 一致。以下固定这样一个 (F, O)。（依据：stmt:000002、stmt:000006）\n\n5. 极大性口径的说明。这里要强调，第 4 步的极大性不能用「两两不共顶点的三角形族」那种旧口径代替：旧口径下的极大性严格弱于第 4 步的极大性，因此 L3 不能按旧口径的 (F, O) 引用。K₄（n = 4、k = 3、2k = 6 > 4，连通且无桥）正是这一差别的实例：K₄ 中任意两个三角形都共享一条边，从而共享 2 个顶点，故两两不共顶点的族至多含一个三角形；取 F = {T₀} 时 S 只有 3 个顶点，第 4 个顶点留在 R 中。这个反例只在旧口径下成立，它反驳的是旧口径，而不是第 4 步的极大性。在第 4 步的口径下情况就不同了：取顶点 1, 2, 3, 4，令 F = {T₁ = {1,2,3}, T₂ = {1,2,4}}，并把 O 定向为 1→2、2→3、3→1、2→4、4→1。公共边 12 在两个三角形中同为 1→2，故 O 相容；而 T₁、T₂ 各自成为有向 3-圈，于是 S = {1,2,3,4} = V(K₄)。极大性可以逐项穷举核对：K₄ 恰有 4 个三角形 {1,2,3}、{1,2,4}、{1,3,4}、{2,3,4}，前两个已在 F 中，故任何 F′ ⊋ F 必含 {1,3,4} 或 {2,3,4}（或两者都含）。先看 {1,3,4}：它的边 13、14 已被 O 定向为 3→1、4→1，第三边 34 尚未定向；一个三角形成为有向 3-圈只有两种循环方向，即 1→3→4→1（要求边 13 上取 1→3）或 1→4→3→1（要求边 13 上取 3→1 且边 14 上取 1→4）；而任何相容的 O′ 必须在已定向的边 13、14 上与 O 一致，这两种可能与 O 的 3→1、4→1 分别冲突，故都不可行。再看 {2,3,4}：同理，边 23、24 已被定向为 2→3、2→4，第三边 34 未定向，两种循环方向 2→3→4→2（要求边 24 上取 4→2）或 2→4→3→2（要求边 23 上取 3→2）分别与 O 的 2→4、2→3 冲突，也都不可行。因此任何含 {1,3,4} 或 {2,3,4} 的 (F′, O′) 都不合格，即 (F, O) 在第 4 步的意义下确实是极大元。这段核对只用到 K₄ 的 4 个三角形与 O 的 5 条已定向边这两份有限清单，可逐项复核。（依据：stmt:000184、stmt:000006）\n\n6. S、R 与 O 在并起来的边集上的完备性。令 S := ⋃_{T∈F}V(T)、R := V(G) ∖ S。由于每个 T ∈ F 依 O 是有向 3-圈，T 的三条边在 O 中各恰有一个方向；又若两个三角形共享一条边 e，相容性（每条无向边至多一个方向）迫使这两个方向相同。于是 ⋃_{T∈F}E(T) 的每条边在 O 中恰有一个方向。注意第 4 步并不要求 F 两两不共顶点，所以这里不能靠「边集互不相交」来论证；上面的推理改用相容性，结论不变。（依据：stmt:000002、stmt:000006）\n\n7. 引用 L3 得 S = V(G)。本步只引用、不重证；L3 即在册命题 stmt:000184，等级 pre_theorem。逐条核对 L3 的四条前提：(a) G 是 n 个顶点的连通简单图、k 为正整数、G 是 k-正则的且 2k > n，这些在第 1、2 步已经成立；(b) F 是 G 的一族三角形，见第 4 步（L3 的陈述并不要求两两不共顶点，与本稿第 4 步的口径逐字一致）；(c) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，且每个 T ∈ F 依 O 为有向 3-圈，见第 4、6 步；(d) (F, O) 按此性质包含极大，见第 4 步（本稿逐字采用了 L3 的极大性定义）。四条前提齐备，故由 L3 得 R = ∅，即 S = ⋃_{T∈F}V(T) = V(G)。（依据：stmt:000184、stmt:000002、stmt:000006）\n\n8. 把 O 延拓成 E(G) 上的定向。定义 D 为 E(G) 上的每条无向边指定一个方向，规则分两类：若 e ∈ ⋃_{T∈F}E(T)，令 D 在 e 上的方向就是 O 在 e 上的方向（第 6 步已说明这样的方向恰有一个）；若 e ∈ E(G) ∖ ⋃_{T∈F}E(T)（下称剩余边），则在 e 的两个可能方向中任意选一个作为 D 在 e 上的方向。这两类边互不相交且并起来是整个 E(G)，故 E(G) 的每条边在 D 中恰有一个方向；又同一对顶点之间的无向边至多一条，故 D 中任两顶点之间至多一条弧（stmt:000002 的 oriented graph 口径），即 D 是 G 的一个边定向，且 D 在 O 的已定向边上与 O 一致。剩余边的方向不需要满足任何额外条件：第 9、10 步只用 T ∈ F 的边，而这些边全部已在 O 中定好，剩余边取哪个方向都不影响任何一步的结论。（依据：stmt:000002、stmt:000006）\n\n9. 延拓之后每个 T ∈ F 仍是 D 的有向 3-圈。设 T ∈ F。由 E(T) ⊆ ⋃_{T′∈F}E(T′) 可知，第 8 步的规则在 E(T) 的三条边上逐边沿用 O 的方向（情形 (a) 覆盖 E(T) 的全部三条边），于是 T 的三条边在 D 中仍然恰构成同一个有向 3-圈（stmt:000006 的口径）。（依据：stmt:000002、stmt:000006）\n\n10. 每个顶点落在某条有向三角形上。由第 7 步 S = V(G)，对任意 v ∈ V(G) 都存在 T ∈ F 使 v ∈ V(T) ⊆ S；再由第 9 步，这个 T 依 D 是有向 3-圈。于是 v 落在 D 的某个有向三角形上。因此 D 是 G 的一个边定向，使 G 的每个顶点都落在某个有向三角形上；按 p(G) 的定义（长度上限取 3）得 p(G) ≤ 3。（依据：stmt:000184、stmt:000006）\n\n11. 反向不等式。先看 p(G) ≥ 3。设 D 是简单图 G 的任一边定向。D 中不存在有向 1-圈，因为有向 1-圈需要自环 u→u，而简单图无自环；D 中也不存在有向 2-圈，因为有向 2-圈需要同一对顶点 u, v 之间同时有弧 u→v 与 v→u，那意味着同一条无向边在 D 中被赋了两个方向，与「每条无向边恰取一个方向」矛盾。因此无论怎样定向，都没有顶点能落在长度不超过 2 的有向圈上；于是不存在使每个顶点都落在长度不超过 2 的有向圈上的边定向，按 p(G) 的定义得 p(G) ≥ 3。（依据：stmt:000002、stmt:000006）\n\n12. 结论。由第 10 步 p(G) ≤ 3 与第 11 步 p(G) ≥ 3 得 p(G) = 3：第 8 步构造的 D 使 G 的每个顶点都落在某个有向三角形上，而不存在使所有顶点都落在长度不超过 2 的有向圈上的边定向，故按 p(G) 的定义（最小正整数）p(G) = 3。（依据：stmt:000006、stmt:000184）\n\n13. 参数窗口两端与奇偶档的边界核对。本节只对前提「k 是正整数、G 是 k-正则的、2k > n」的参数窗口作边界检查，不改动第 1–12 步的任何一步。先看下端：由 k 为正整数与 2k > n 得 k ≥ ⌊n/2⌋ + 1；在窗口下端，n 为偶数时 2k − n = 2，n 为奇数时 2k − n = 1，故 L1 所给的界 2k − n ≥ 1 在整个窗口上成立，且当 n 为奇数、k = (n+1)/2 时取等号；第 3 步用到的只是「≥ 1」，紧界不影响该步。再看上端：由 stmt:000059 的 k-regular 口径，每个顶点至多与其余 n − 1 个顶点相邻，故 k ≤ n − 1；当 k = n − 1 时 G 是 n 个顶点的完全图 K_n（stmt:000035 的口径），此时 2k > n 化为 2n − 2 > n，即 n > 2，故 n ≥ 3；这时对任意相邻 u, v 有 |N(u)∩N(v)| = n − 2 = 2k − n，第 3 步的界仍成立，而第 5 步已对 n = 4、k = 3 的 K₄ 把极大性逐项核对过，故窗口上端 k = n − 1 被第 1–12 步的同一套论证覆盖。最后看奇偶档：对 k-正则图逐顶点计度数得 nk = 2|E(G)|（stmt:000059 的 k-regular 口径），故 nk 必为偶数；于是 n 为奇数时 k 必为偶数，而 n 为偶数时 k 的奇偶不受限制。这一条只说明窗口内哪些 (n, k) 组合可以实现，本稿的推导并不调用它；因此窗口内每一个可实现的 (n, k) 组合都由第 1–12 步的同一套论证给出 p(G) = 3。（依据：stmt:000059、stmt:000035、stmt:000169、stmt:000184）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000006",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000204.jsonl#v-000006",
+                "findings": [],
+                "proof_no": 4,
+                "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+                "manuscript": "manuscripts/B/b-proof-000039.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "v",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": true,
+                "3": false,
+                "4": false
+              },
+              "reviewed_by_proof": {
+                "1": true,
+                "3": true,
+                "4": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c",
+                "3": "d7a9a8bf6df575b470f1adfc84a3576cfa46333e043a4f9f455cc80e648301e1",
+                "4": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000002",
+            "000006",
+            "000059",
+            "000165",
+            "000171"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000012.md"
+          },
+          "created_at": "2026-12-12T14:12:31+08:00",
+          "created_by": "secretary-B",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "F 攻坚 000000 子目标 s3",
+            "same_as": "",
+            "basis": "条件：候选 000072 为 n≥4 的简单 k-正则图且 n/2<k≤n−1；本条为连通、无桥的简单 k-正则图、k 为正整数且 2k>n，条件组不同（候选未显式给连通/无桥，本条未显式给 n≥4）。；结论：候选是每个顶点位于某个无向三角形；本条是存在边定向使每个顶点落在长度不超过 3 的有向圈上，即 p(G)=3，结论不同。；按『条件强弱不同/结论不同』判 different，不能因主题相近判 same。；条件组与结论组均不一致：候选是 n≥4、n/2<k≤n−1 的 k-正则图推出每个顶点在三角形中，本条是连通无桥 k-正则且 2k>n 推出 p(G)=3。",
+            "reason": "条件组与结论组均不一致：候选是 n≥4、n/2<k≤n−1 的 k-正则图推出每个顶点在三角形中，本条是连通无桥 k-正则且 2k>n 推出 p(G)=3。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-12T14:12:31+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000010"
+          ],
+          "proof_no": 4,
+          "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+          "manuscript_id": "000039",
+          "manuscript_family": "b-proof",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000039.md",
+            "2": "manuscripts/B/b-proof-000038.md",
+            "3": "manuscripts/F/f-proof-000013.md",
+            "4": "manuscripts/B/b-proof-000039.md"
+          },
+          "manuscript_sha256": {
+            "1": "0d34aac849c3d61fb575b4d6ea0d2fabd32c128aa2397afae9bc045bcb088052",
+            "2": "af4f0db452ae63374a7fbd8f3dae1ba6987dacdac14c8cf8165d9817810e1cef",
+            "3": "e407b8e5e354c5f522147981a8e572aac99e02add713a96f543ef07c23453ea8",
+            "4": "0d34aac849c3d61fb575b4d6ea0d2fabd32c128aa2397afae9bc045bcb088052"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/eeb384ea898fa7e8578713f56bd548c5be052c89770fcfc80d40640b783e8f92.jsonl#u-000221",
+            "proof_no": 1,
+            "at": "2026-12-12T14:12:33+08:00"
+          },
+          "proof_history": [
+            {
+              "text": "1. 前提（本命题的全部假设，逐条列出）：G 是 n 个顶点的连通简单图（无自环、任意两顶点间至多一条边）；G 是 k-正则的，即每个顶点恰有 k 个邻点（stmt:000059 的 k-regular 口径），记 N(x) 为 x 的邻点集；k 为正整数；G 无桥；2k > n；p(G) 按本命题中的定义：最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），令 G 的每个顶点都落在某个长度不超过 p 的有向圈上。无桥性在下面的推导中不被用到（L1 与 L3 均不要求它），故结论在去掉无桥性的更弱假设下同样成立。（依据：stmt:000059）（依据：stmt:000059）\n2. G 至少有 2 个顶点且至少有一条边：若 n = 1，则 k-正则且无自环迫使 k = 0，与 2k > n（即 0 > 1）矛盾，故 n ≥ 2；取顶点 v 与 u ∈ N(v)（第 1 步：每个顶点恰有 k 个邻点，且由 2k > n ≥ 0 得 k ≥ 1），则 uv ∈ E(G)，即 E(G) 非空。（依据：stmt:000059）（依据：stmt:000059）\n3. G 含三角形：由 L1 的第 (i) 款（2k > n 时对任意相邻 u, v 有 |N(u)∩N(v)| ≥ 2k − n ≥ 1，即每条边都含于某个三角形），对第 2 步的边 uv 存在顶点 w 与 u、v 都相邻，于是 {u, v, w} 的三个顶点两两相邻，即 {u, v, w} 是 G 的三角形（stmt:000006 的 cyclic triangle 口径）。记 T₀ := {u, v, w}。（依据：stmt:000169、stmt:000006）（依据：stmt:000169、stmt:000006）\n4. 合格偶对与包含极大元的存在：称偶对 (F, O) 合格，若 (a) F 是 G 的一族三角形，本稿不要求 F 中三角形两两不共享顶点；(b) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，即 G 的每条无向边在 O 中至多有一个方向（stmt:000002 的 oriented graph 口径）；(c) 每个 T ∈ F 依 O 成为有向 3-圈（stmt:000006 的口径）。把合格偶对全体记为 Σ。取第 3 步的 T₀ 并把它的三条边按循环定向 u→v→w→u，得 ({T₀}, O₀) ∈ Σ，故 Σ 非空；G 的三角形只有有限多个、每个三角形族上的部分定向也只有有限多个，故 Σ 有限，于是存在按包含关系的极大元 (F, O)：即不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) ∈ Σ 且 O′ 在 O 的已定向边上与 O 一致。以下固定这样的 (F, O)。（依据：stmt:000002、stmt:000006）（依据：stmt:000002、stmt:000006）\n5. 极大性口径的说明（改为逐项穷举核对，回应上一版第 6 步被指出的缺陷，并说明为什么本版不再触发该误读）：上一版把 F 定义成两两不共享顶点的三角形族，那种口径下的极大性严格弱于第 4 步的极大性，因此 L3 不能按上一版的 (F, O) 引用。K4（n = 4、k = 3、2k = 6 > 4、连通、无桥）就是这个差别的实例：K4 中任意两个三角形都共享一条边（即共享 2 个顶点），故两两不共顶点的族至多含一个三角形，取 F = {T₀} 时 S 只有 3 个顶点、第 4 个顶点留在 R 中 —— 该反例只在旧口径下成立，它反驳的是旧口径，而不是第 4 步的极大性。在第 4 步的口径下，K4 取顶点 1, 2, 3, 4、F = {T₁ = {1,2,3}, T₂ = {1,2,4}}、O 定向 1→2、2→3、3→1、2→4、4→1（公共边 12 在两个三角形中同为 1→2，故 O 相容；T₁、T₂ 各为有向 3-圈），则 S = {1,2,3,4} = V(K4)。极大性可逐项穷举核对（这一步把「不存在更大的合格对」摊开成有限项检查）：K4 恰有 4 个三角形 —— {1,2,3}、{1,2,4}、{1,3,4}、{2,3,4}，前两个已属于 F，故任何 F′ ⊋ F 必含 {1,3,4} 或 {2,3,4}（或两者都含）。逐项检验：(a) 三角形 {1,3,4} 的三条边中 13、14 已被 O 定向为 3→1、4→1，第三边 34 在 O 中未定向；一个三角形成为有向 3-圈只有两种循环方向，即 1→3→4→1（要求边 13 上取 1→3）或 1→4→3→1（要求边 13 上取 3→1 且边 14 上取 1→4），而任何相容 O′ 必须在已定向的边 13、14 上与 O 一致，故这两种可能分别与 O 的 3→1、4→1 直接冲突，无一种可行；(b) 三角形 {2,3,4} 同理：边 23、24 已被 O 定向为 2→3、2→4，第三边 34 未定向，两种循环方向 2→3→4→2（要求边 24 上取 4→2）或 2→4→3→2（要求边 23 上取 3→2）分别与 O 的 2→4、2→3 冲突，也无一种可行。因此任何含 {1,3,4} 或 {2,3,4} 的 (F′, O′) 都不合格，即 (F, O) 在第 4 步的意义下确实是极大元（且此核对只用了 K4 的 4 个三角形与 O 的 5 条已定向边这两份有限清单，可逐项复核）。（依据：stmt:000184、stmt:000006）（依据：stmt:000184、stmt:000006）\n6. S、R 与 O 在 ⋃_{T∈F}E(T) 上的完备性：S := ⋃_{T∈F}V(T)，R := V(G) ∖ S。因每个 T ∈ F 依 O 是有向 3-圈，T 的三条边在 O 中各恰有一个方向；若两个三角形共享一条边 e，则相容性（O 在每条无向边上至多一个方向）迫使这两个方向相同；于是 ⋃_{T∈F}E(T) 的每条边在 O 中恰有一个方向。（第 4 步不要求 F 两两不共顶点，故这里不能靠「边集互不相交」；上面的论证改用相容性，结论不变。）（依据：stmt:000002、stmt:000006）（依据：stmt:000002、stmt:000006）\n7. 引用 L3 得 S = V(G)（本步只引用、不重证；L3 = 在册命题 stmt:000184，等级 pre_theorem）：逐条核对 L3 的四条前提 —— (a) G 是 n 个顶点的连通简单图、k 为正整数、G 是 k-正则的、2k > n：第 1、2 步；(b) F 是 G 的一族三角形：第 4 步（L3 的陈述不要求两两不共顶点，与本稿第 4 步的口径逐字一致）；(c) O 是 ⋃_{T∈F}E(T) 上的相容部分定向且每个 T ∈ F 依 O 为有向 3-圈：第 4、6 步；(d) (F, O) 按此性质包含极大（不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) 满足同样性质且 O′ 在 O 的已定向边上与 O 一致）：第 4 步逐字采用了 L3 的极大性定义。四条前提齐备，故由 L3 得 R = ∅，即 S = ⋃_{T∈F}V(T) = V(G)。（L3 的前提不含无桥性，本步不需要它。）（依据：stmt:000184、stmt:000002、stmt:000006）（依据：stmt:000184、stmt:000002、stmt:000006）\n8. 把 O 延拓成 E(G) 上的定向（剩余边的定法，显式写出）：定义 D 为 E(G) 上每条无向边指定一个方向，规则为 (a) 若 e ∈ ⋃_{T∈F}E(T)，令 D 在 e 上的方向就是 O 在 e 上的方向（第 6 步：这样的方向恰有一个）；(b) 若 e ∈ E(G) ∖ ⋃_{T∈F}E(T)（下称剩余边），则在 e 的两个可能方向中任意选一个作为 D 在 e 上的方向。两类边互不相交且并起来是整个 E(G)，故 E(G) 的每条边在 D 中恰有一个方向；又同一对顶点间的无向边至多一条，故 D 中任两顶点间至多一条弧（stmt:000002 的 oriented graph 口径），即 D 是 G 的一个边定向，且 D 在 O 的已定向边上与 O 一致。剩余边的方向不需要满足任何额外相容条件：第 9、10 步只用到 T ∈ F 的边，而它们全部已在 O 中定好，剩余边取哪个方向都不影响任何一步的结论。（依据：stmt:000002、stmt:000006）（依据：stmt:000002、stmt:000006）\n9. 延拓后每个 T ∈ F 仍是 D 的有向 3-圈：设 T ∈ F。由 E(T) ⊆ ⋃_{T′∈F}E(T′)，第 8 步的规则在 E(T) 的三条边上逐边沿用 O 的方向（情形 (a) 覆盖 E(T) 的全部三条边），故 T 的三条边在 D 中仍恰构成同一个有向 3-圈（stmt:000006 的口径）。（依据：stmt:000002、stmt:000006）（依据：stmt:000002、stmt:000006）\n10. 每个顶点落在某条有向三角形上：由第 7 步 S = V(G)，对任意 v ∈ V(G) 存在 T ∈ F 使 v ∈ V(T) ⊆ S；由第 9 步，T 依 D 是有向 3-圈。于是 v 落在 D 的某个有向三角形（有向 3-圈）上。因此 D 是 G 的一个边定向，使 G 的每个顶点都落在某个有向三角形上；按 p(G) 的定义（长度上限取 3）得 p(G) ≤ 3。（依据：stmt:000184、stmt:000006）（依据：stmt:000184、stmt:000006）\n11. p(G) ≥ 3：设 D 是简单图 G 的任一边定向。D 中不存在有向 1-圈（有向 1-圈需要自环 u→u，而简单图无自环）；D 中也不存在有向 2-圈（有向 2-圈需要同一对顶点 u, v 间同时有弧 u→v 与 v→u，那意味着同一条无向边在 D 中被赋了两个方向，与「定向：每条无向边恰取一个方向」矛盾）。故无论怎样定向，都没有顶点能落在长度不超过 2 的有向圈上，于是不存在令每个顶点都落在长度不超过 2 的有向圈上的边定向，按 p(G) 的定义得 p(G) ≥ 3。（依据：stmt:000002、stmt:000006）（依据：stmt:000002、stmt:000006）\n12. 结论：由第 10 步 p(G) ≤ 3 与第 11 步 p(G) ≥ 3 得 p(G) = 3，即存在 G 的一个边定向（第 8 步构造的 D）使 G 的每个顶点都落在某个有向三角形上，且不存在使所有顶点都落在长度不超过 2 的有向圈上的边定向，故按 p(G) 的定义（最小正整数）p(G) = 3。（依据：stmt:000006、stmt:000184）（依据：stmt:000006、stmt:000184）",
+              "sha": "eeb384ea898fa7e8578713f56bd548c5be052c89770fcfc80d40640b783e8f92",
+              "at": "2026-12-12T14:22:49+08:00",
+              "replaced_by": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c"
+            }
+          ],
+          "proofs": [
+            {
+              "proof_no": 3,
+              "text": "1. 前提（本命题的全部假设，逐条列出）：(a) G 是 n 个顶点的连通简单图（无自环、任意两顶点间至多一条边）；(b) G 是 k-正则的，即每个顶点恰有 k 个邻点（stmt:000059 的 k-regular 口径），记 N(x) 为 x 的邻点集；(c) k 为正整数；(d) G 无桥；(e) 2k > n；(f) p(G) 按本命题中的定义：最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），令 G 的每个顶点都落在某个长度不超过 p 的有向圈上。本稿以下各步只调用 (a)(b)(c)(e) 与 (f)，每一步的依据栏逐条可核；本稿不对去掉其中任一假设之后命题是否成立作任何断言（这类断言不属于本稿的证明对象）。（依据：stmt:000059）\n2. G 至少有 2 个顶点且至少有一条边：若 n = 1，则 k-正则且无自环迫使 k = 0，与 2k > n（即 0 > 1）矛盾，故 n ≥ 2；取顶点 v 与 u ∈ N(v)（由第 1 步的 k-正则性与 2k > n ≥ 0 得 k ≥ 1，故 N(v) 非空），则 uv ∈ E(G)，即 E(G) 非空。（依据：stmt:000059）\n3. G 含三角形：由 L1 的第 (i) 款（2k > n 时对任意相邻 u, v 有 |N(u)∩N(v)| ≥ 2k − n ≥ 1，即每条边都含于某个三角形），对第 2 步的边 uv 存在顶点 w 与 u、v 都相邻，于是 {u, v, w} 的三个顶点两两相邻，即 {u, v, w} 是 G 的三角形（stmt:000006 的 cyclic triangle 口径）。记 T₀ := {u, v, w}。（依据：stmt:000169、stmt:000006）\n4. 合格偶对与包含极大元的存在：称偶对 (F, O) 合格，若 (a) F 是 G 的一族三角形，本稿不要求 F 中三角形两两不共享顶点；(b) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，即 G 的每条无向边在 O 中至多有一个方向（stmt:000002 的 oriented graph 口径）；(c) 每个 T ∈ F 依 O 成为有向 3-圈（stmt:000006 的口径）。把合格偶对全体记为 Σ。取第 3 步的 T₀ 并把它的三条边按循环定向 u→v→w→u，得 ({T₀}, O₀) ∈ Σ，故 Σ 非空；G 的三角形只有有限多个、每个三角形族上的部分定向也只有有限多个，故 Σ 有限，于是存在按包含关系的极大元 (F, O)：即不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) ∈ Σ 且 O′ 在 O 的已定向边上与 O 一致。以下固定这样的 (F, O)。（依据：stmt:000002、stmt:000006）\n5. 极大性口径的说明（把「不存在更大的合格对」摊开成有限项核对，并说明为什么本稿的 (F, O) 与 L3 的极大性口径逐字一致）：上一版曾把 F 定义成两两不共享顶点的三角形族，那种口径下的极大性严格弱于第 4 步的极大性，因此 L3 不能按旧口径的 (F, O) 引用。K4（n = 4、k = 3、2k = 6 > 4、连通、无桥）就是这个差别的实例：K4 中任意两个三角形都共享一条边（即共享 2 个顶点），故两两不共顶点的族至多含一个三角形，取 F = {T₀} 时 S 只有 3 个顶点、第 4 个顶点留在 R 中 —— 该反例只在旧口径下成立，它反驳的是旧口径，而不是第 4 步的极大性。在第 4 步的口径下，K4 取顶点 1, 2, 3, 4、F = {T₁ = {1,2,3}, T₂ = {1,2,4}}、O 定向 1→2、2→3、3→1、2→4、4→1（公共边 12 在两个三角形中同为 1→2，故 O 相容；T₁、T₂ 各为有向 3-圈），则 S = {1,2,3,4} = V(K4)。极大性可逐项穷举核对：K4 恰有 4 个三角形 —— {1,2,3}、{1,2,4}、{1,3,4}、{2,3,4}，前两个已属于 F，故任何 F′ ⊋ F 必含 {1,3,4} 或 {2,3,4}（或两者都含）。逐项检验：(a) 三角形 {1,3,4} 的三条边中 13、14 已被 O 定向为 3→1、4→1，第三边 34 在 O 中未定向；一个三角形成为有向 3-圈只有两种循环方向，即 1→3→4→1（要求边 13 上取 1→3）或 1→4→3→1（要求边 13 上取 3→1 且边 14 上取 1→4），而任何相容 O′ 必须在已定向的边 13、14 上与 O 一致，故这两种可能分别与 O 的 3→1、4→1 直接冲突，无一种可行；(b) 三角形 {2,3,4} 同理：边 23、24 已被 O 定向为 2→3、2→4，第三边 34 未定向，两种循环方向 2→3→4→2（要求边 24 上取 4→2）或 2→4→3→2（要求边 23 上取 3→2）分别与 O 的 2→4、2→3 冲突，也无一种可行。因此任何含 {1,3,4} 或 {2,3,4} 的 (F′, O′) 都不合格，即 (F, O) 在第 4 步的意义下确实是极大元；此核对只用了 K4 的 4 个三角形与 O 的 5 条已定向边这两份有限清单，可逐项复核。（依据：stmt:000184、stmt:000006）\n6. S、R 与 O 在 ⋃_{T∈F}E(T) 上的完备性：S := ⋃_{T∈F}V(T)，R := V(G) ∖ S。因每个 T ∈ F 依 O 是有向 3-圈，T 的三条边在 O 中各恰有一个方向；若两个三角形共享一条边 e，则相容性（O 在每条无向边上至多一个方向）迫使这两个方向相同；于是 ⋃_{T∈F}E(T) 的每条边在 O 中恰有一个方向。第 4 步不要求 F 两两不共顶点，故这里不能靠「边集互不相交」，上面的论证改用相容性，结论不变。（依据：stmt:000002、stmt:000006）\n7. 引用 L3 得 S = V(G)（本步只引用、不重证；L3 = 在册命题 stmt:000184，等级 pre_theorem）：逐条核对 L3 的四条前提 —— (a) G 是 n 个顶点的连通简单图、k 为正整数、G 是 k-正则的、2k > n：第 1、2 步；(b) F 是 G 的一族三角形：第 4 步（L3 的陈述不要求两两不共顶点，与本稿第 4 步的口径逐字一致）；(c) O 是 ⋃_{T∈F}E(T) 上的相容部分定向且每个 T ∈ F 依 O 为有向 3-圈：第 4、6 步；(d) (F, O) 按此性质包含极大（不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) 满足同样性质且 O′ 在 O 的已定向边上与 O 一致）：第 4 步逐字采用了 L3 的极大性定义。四条前提齐备，故由 L3 得 R = ∅，即 S = ⋃_{T∈F}V(T) = V(G)。（依据：stmt:000184、stmt:000002、stmt:000006）\n8. 把 O 延拓成 E(G) 上的定向（剩余边的定法，显式写出）：定义 D 为 E(G) 上每条无向边指定一个方向，规则为 (a) 若 e ∈ ⋃_{T∈F}E(T)，令 D 在 e 上的方向就是 O 在 e 上的方向（第 6 步：这样的方向恰有一个）；(b) 若 e ∈ E(G) ∖ ⋃_{T∈F}E(T)（下称剩余边），则在 e 的两个可能方向中任意选一个作为 D 在 e 上的方向。两类边互不相交且并起来是整个 E(G)，故 E(G) 的每条边在 D 中恰有一个方向；又同一对顶点间的无向边至多一条，故 D 中任两顶点间至多一条弧（stmt:000002 的 oriented graph 口径），即 D 是 G 的一个边定向，且 D 在 O 的已定向边上与 O 一致。剩余边的方向不需要满足任何额外相容条件：第 9、10 步只用到 T ∈ F 的边，而它们全部已在 O 中定好，剩余边取哪个方向都不影响任何一步的结论。（依据：stmt:000002、stmt:000006）\n9. 延拓后每个 T ∈ F 仍是 D 的有向 3-圈：设 T ∈ F。由 E(T) ⊆ ⋃_{T′∈F}E(T′)，第 8 步的规则在 E(T) 的三条边上逐边沿用 O 的方向（情形 (a) 覆盖 E(T) 的全部三条边），故 T 的三条边在 D 中仍恰构成同一个有向 3-圈（stmt:000006 的口径）。（依据：stmt:000002、stmt:000006）\n10. 每个顶点落在某条有向三角形上：由第 7 步 S = V(G)，对任意 v ∈ V(G) 存在 T ∈ F 使 v ∈ V(T) ⊆ S；由第 9 步，T 依 D 是有向 3-圈。于是 v 落在 D 的某个有向三角形（有向 3-圈）上。因此 D 是 G 的一个边定向，使 G 的每个顶点都落在某个有向三角形上；按 p(G) 的定义（长度上限取 3）得 p(G) ≤ 3。（依据：stmt:000184、stmt:000006）\n11. p(G) ≥ 3：设 D 是简单图 G 的任一边定向。D 中不存在有向 1-圈（有向 1-圈需要自环 u→u，而简单图无自环）；D 中也不存在有向 2-圈（有向 2-圈需要同一对顶点 u, v 间同时有弧 u→v 与 v→u，那意味着同一条无向边在 D 中被赋了两个方向，与「定向：每条无向边恰取一个方向」矛盾）。故无论怎样定向，都没有顶点能落在长度不超过 2 的有向圈上，于是不存在令每个顶点都落在长度不超过 2 的有向圈上的边定向，按 p(G) 的定义得 p(G) ≥ 3。（依据：stmt:000002、stmt:000006）\n12. 结论：由第 10 步 p(G) ≤ 3 与第 11 步 p(G) ≥ 3 得 p(G) = 3，即存在 G 的一个边定向（第 8 步构造的 D）使 G 的每个顶点都落在某个有向三角形上，且不存在使所有顶点都落在长度不超过 2 的有向圈上的边定向，故按 p(G) 的定义（最小正整数）p(G) = 3。（依据：stmt:000006、stmt:000184）\n13. 参数窗口两端与奇偶档的边界核对（本节只对前提 (b)(c)(e) 的参数窗口作边界检查，不改动第 1–12 步的任何一步）：(i) 下端：由 k 为正整数与 2k > n 得 k ≥ ⌊n/2⌋ + 1；在窗口下端，n 为偶数时 2k − n = 2，n 为奇数时 2k − n = 1，故 L1 所给的界 2k − n ≥ 1 在整个窗口上成立，且当 n 为奇数、k = (n+1)/2 时等号成立 —— 第 3 步用到的只是「≥ 1」，紧界不影响该步。(ii) 上端：由 stmt:000059 的 k-regular 口径，每个顶点至多与其余 n − 1 个顶点相邻，故 k ≤ n − 1；当 k = n − 1 时 G 是 n 个顶点的完全图 K_n（stmt:000035 的口径），此时 2k > n 化为 2n − 2 > n，即 n > 2，故 n ≥ 3；此时对任意相邻 u, v 有 |N(u)∩N(v)| = n − 2 = 2k − n，第 3 步的界仍成立，而第 5 步已对 n = 4、k = 3 的 K_4 把极大性逐项核对过，故窗口上端 k = n − 1 被第 1–12 步的同一套论证覆盖。(iii) 奇偶档：对 k-正则图逐顶点计度数得 nk = 2|E(G)|（stmt:000059 的 k-regular 口径），故 nk 必为偶数；于是 n 为奇数时 k 必为偶数、n 为偶数时 k 的奇偶不受限制。这一条只说明窗口内哪些 (n, k) 组合可实现，本稿的推导不调用它；因此窗口内每一个可实现的 (n, k) 组合都由第 1–12 步的同一套论证给出 p(G) = 3。（依据：stmt:000059、stmt:000035、stmt:000169、stmt:000184）",
+              "proof_sha256": "d7a9a8bf6df575b470f1adfc84a3576cfa46333e043a4f9f455cc80e648301e1",
+              "created_at": "2026-12-12T14:26:12+08:00"
+            },
+            {
+              "proof_no": 4,
+              "text": "1. 假设与记号。先逐条列出本命题的全部假设：G 是 n 个顶点的连通简单图（无自环，任意两顶点之间至多一条边）；G 是 k-正则的，即每个顶点恰有 k 个邻点（stmt:000059 的 k-regular 口径），记 N(x) 为 x 的邻点集；k 是正整数；G 无桥；并且 2k > n。此外，p(G) 按本命题的定义取为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），令 G 的每个顶点都落在某个长度不超过 p 的有向圈上。以下各步只调用 k-正则性、2k > n 与 p(G) 的定义，从不使用无桥性；因此本证明实际上证得了去掉无桥性之后的更强结论。本稿不对删去其中任一其它假设之后命题是否成立作任何断言，那不属于本稿的证明对象。（依据：stmt:000059）\n\n2. 顶点数与边数。先证 G 至少有 2 个顶点且至少有一条边。若 n = 1，则 k-正则且无自环迫使 k = 0，这与 2k > n（即 0 > 1）矛盾，故 n ≥ 2。又由 2k > n ≥ 0 得 k ≥ 1，于是每个顶点至少有一个邻点；取顶点 v 与 u ∈ N(v)，则 uv ∈ E(G)，可见 E(G) 非空。（依据：stmt:000059）\n\n3. G 含三角形。按 L1 的第 (i) 款，当 2k > n 时任意相邻 u, v 满足 |N(u)∩N(v)| ≥ 2k − n ≥ 1，即每条边都含于某个三角形。于是对第 2 步得到的边 uv，存在顶点 w 同时与 u、v 相邻；三个顶点两两相邻，故 {u, v, w} 是 G 的一个三角形（stmt:000006 的 cyclic triangle 口径）。记 T₀ := {u, v, w}。（依据：stmt:000169、stmt:000006）\n\n4. 合格偶对与包含极大元。称偶对 (F, O) 合格，若满足三条：(a) F 是 G 的一族三角形，这里并不要求 F 中三角形两两不共享顶点；(b) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，即 G 的每条无向边在 O 中至多有一个方向（stmt:000002 的 oriented graph 口径）；(c) 每个 T ∈ F 依 O 成为有向 3-圈（stmt:000006 的口径）。把合格偶对的全体记为 Σ。取第 3 步的 T₀ 并把它的三条边按循环定向 u→v→w→u，便得到 ({T₀}, O₀) ∈ Σ，故 Σ 非空；另一方面，G 的三角形只有有限多个，而每个三角形族上的部分定向也只有有限多个，故 Σ 有限。于是 Σ 中存在按包含关系的极大元 (F, O)：即不存在 F′ ⊋ F 与相容部分定向 O′，使 (F′, O′) ∈ Σ 且 O′ 在 O 的已定向边上与 O 一致。以下固定这样一个 (F, O)。（依据：stmt:000002、stmt:000006）\n\n5. 极大性口径的说明。这里要强调，第 4 步的极大性不能用「两两不共顶点的三角形族」那种旧口径代替：旧口径下的极大性严格弱于第 4 步的极大性，因此 L3 不能按旧口径的 (F, O) 引用。K₄（n = 4、k = 3、2k = 6 > 4，连通且无桥）正是这一差别的实例：K₄ 中任意两个三角形都共享一条边，从而共享 2 个顶点，故两两不共顶点的族至多含一个三角形；取 F = {T₀} 时 S 只有 3 个顶点，第 4 个顶点留在 R 中。这个反例只在旧口径下成立，它反驳的是旧口径，而不是第 4 步的极大性。在第 4 步的口径下情况就不同了：取顶点 1, 2, 3, 4，令 F = {T₁ = {1,2,3}, T₂ = {1,2,4}}，并把 O 定向为 1→2、2→3、3→1、2→4、4→1。公共边 12 在两个三角形中同为 1→2，故 O 相容；而 T₁、T₂ 各自成为有向 3-圈，于是 S = {1,2,3,4} = V(K₄)。极大性可以逐项穷举核对：K₄ 恰有 4 个三角形 {1,2,3}、{1,2,4}、{1,3,4}、{2,3,4}，前两个已在 F 中，故任何 F′ ⊋ F 必含 {1,3,4} 或 {2,3,4}（或两者都含）。先看 {1,3,4}：它的边 13、14 已被 O 定向为 3→1、4→1，第三边 34 尚未定向；一个三角形成为有向 3-圈只有两种循环方向，即 1→3→4→1（要求边 13 上取 1→3）或 1→4→3→1（要求边 13 上取 3→1 且边 14 上取 1→4）；而任何相容的 O′ 必须在已定向的边 13、14 上与 O 一致，这两种可能与 O 的 3→1、4→1 分别冲突，故都不可行。再看 {2,3,4}：同理，边 23、24 已被定向为 2→3、2→4，第三边 34 未定向，两种循环方向 2→3→4→2（要求边 24 上取 4→2）或 2→4→3→2（要求边 23 上取 3→2）分别与 O 的 2→4、2→3 冲突，也都不可行。因此任何含 {1,3,4} 或 {2,3,4} 的 (F′, O′) 都不合格，即 (F, O) 在第 4 步的意义下确实是极大元。这段核对只用到 K₄ 的 4 个三角形与 O 的 5 条已定向边这两份有限清单，可逐项复核。（依据：stmt:000184、stmt:000006）\n\n6. S、R 与 O 在并起来的边集上的完备性。令 S := ⋃_{T∈F}V(T)、R := V(G) ∖ S。由于每个 T ∈ F 依 O 是有向 3-圈，T 的三条边在 O 中各恰有一个方向；又若两个三角形共享一条边 e，相容性（每条无向边至多一个方向）迫使这两个方向相同。于是 ⋃_{T∈F}E(T) 的每条边在 O 中恰有一个方向。注意第 4 步并不要求 F 两两不共顶点，所以这里不能靠「边集互不相交」来论证；上面的推理改用相容性，结论不变。（依据：stmt:000002、stmt:000006）\n\n7. 引用 L3 得 S = V(G)。本步只引用、不重证；L3 即在册命题 stmt:000184，等级 pre_theorem。逐条核对 L3 的四条前提：(a) G 是 n 个顶点的连通简单图、k 为正整数、G 是 k-正则的且 2k > n，这些在第 1、2 步已经成立；(b) F 是 G 的一族三角形，见第 4 步（L3 的陈述并不要求两两不共顶点，与本稿第 4 步的口径逐字一致）；(c) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，且每个 T ∈ F 依 O 为有向 3-圈，见第 4、6 步；(d) (F, O) 按此性质包含极大，见第 4 步（本稿逐字采用了 L3 的极大性定义）。四条前提齐备，故由 L3 得 R = ∅，即 S = ⋃_{T∈F}V(T) = V(G)。（依据：stmt:000184、stmt:000002、stmt:000006）\n\n8. 把 O 延拓成 E(G) 上的定向。定义 D 为 E(G) 上的每条无向边指定一个方向，规则分两类：若 e ∈ ⋃_{T∈F}E(T)，令 D 在 e 上的方向就是 O 在 e 上的方向（第 6 步已说明这样的方向恰有一个）；若 e ∈ E(G) ∖ ⋃_{T∈F}E(T)（下称剩余边），则在 e 的两个可能方向中任意选一个作为 D 在 e 上的方向。这两类边互不相交且并起来是整个 E(G)，故 E(G) 的每条边在 D 中恰有一个方向；又同一对顶点之间的无向边至多一条，故 D 中任两顶点之间至多一条弧（stmt:000002 的 oriented graph 口径），即 D 是 G 的一个边定向，且 D 在 O 的已定向边上与 O 一致。剩余边的方向不需要满足任何额外条件：第 9、10 步只用 T ∈ F 的边，而这些边全部已在 O 中定好，剩余边取哪个方向都不影响任何一步的结论。（依据：stmt:000002、stmt:000006）\n\n9. 延拓之后每个 T ∈ F 仍是 D 的有向 3-圈。设 T ∈ F。由 E(T) ⊆ ⋃_{T′∈F}E(T′) 可知，第 8 步的规则在 E(T) 的三条边上逐边沿用 O 的方向（情形 (a) 覆盖 E(T) 的全部三条边），于是 T 的三条边在 D 中仍然恰构成同一个有向 3-圈（stmt:000006 的口径）。（依据：stmt:000002、stmt:000006）\n\n10. 每个顶点落在某条有向三角形上。由第 7 步 S = V(G)，对任意 v ∈ V(G) 都存在 T ∈ F 使 v ∈ V(T) ⊆ S；再由第 9 步，这个 T 依 D 是有向 3-圈。于是 v 落在 D 的某个有向三角形上。因此 D 是 G 的一个边定向，使 G 的每个顶点都落在某个有向三角形上；按 p(G) 的定义（长度上限取 3）得 p(G) ≤ 3。（依据：stmt:000184、stmt:000006）\n\n11. 反向不等式。先看 p(G) ≥ 3。设 D 是简单图 G 的任一边定向。D 中不存在有向 1-圈，因为有向 1-圈需要自环 u→u，而简单图无自环；D 中也不存在有向 2-圈，因为有向 2-圈需要同一对顶点 u, v 之间同时有弧 u→v 与 v→u，那意味着同一条无向边在 D 中被赋了两个方向，与「每条无向边恰取一个方向」矛盾。因此无论怎样定向，都没有顶点能落在长度不超过 2 的有向圈上；于是不存在使每个顶点都落在长度不超过 2 的有向圈上的边定向，按 p(G) 的定义得 p(G) ≥ 3。（依据：stmt:000002、stmt:000006）\n\n12. 结论。由第 10 步 p(G) ≤ 3 与第 11 步 p(G) ≥ 3 得 p(G) = 3：第 8 步构造的 D 使 G 的每个顶点都落在某个有向三角形上，而不存在使所有顶点都落在长度不超过 2 的有向圈上的边定向，故按 p(G) 的定义（最小正整数）p(G) = 3。（依据：stmt:000006、stmt:000184）\n\n13. 参数窗口两端与奇偶档的边界核对。本节只对前提「k 是正整数、G 是 k-正则的、2k > n」的参数窗口作边界检查，不改动第 1–12 步的任何一步。先看下端：由 k 为正整数与 2k > n 得 k ≥ ⌊n/2⌋ + 1；在窗口下端，n 为偶数时 2k − n = 2，n 为奇数时 2k − n = 1，故 L1 所给的界 2k − n ≥ 1 在整个窗口上成立，且当 n 为奇数、k = (n+1)/2 时取等号；第 3 步用到的只是「≥ 1」，紧界不影响该步。再看上端：由 stmt:000059 的 k-regular 口径，每个顶点至多与其余 n − 1 个顶点相邻，故 k ≤ n − 1；当 k = n − 1 时 G 是 n 个顶点的完全图 K_n（stmt:000035 的口径），此时 2k > n 化为 2n − 2 > n，即 n > 2，故 n ≥ 3；这时对任意相邻 u, v 有 |N(u)∩N(v)| = n − 2 = 2k − n，第 3 步的界仍成立，而第 5 步已对 n = 4、k = 3 的 K₄ 把极大性逐项核对过，故窗口上端 k = n − 1 被第 1–12 步的同一套论证覆盖。最后看奇偶档：对 k-正则图逐顶点计度数得 nk = 2|E(G)|（stmt:000059 的 k-regular 口径），故 nk 必为偶数；于是 n 为奇数时 k 必为偶数，而 n 为偶数时 k 的奇偶不受限制。这一条只说明窗口内哪些 (n, k) 组合可以实现，本稿的推导并不调用它；因此窗口内每一个可实现的 (n, k) 组合都由第 1–12 步的同一套论证给出 p(G) = 3。（依据：stmt:000059、stmt:000035、stmt:000169、stmt:000184）",
+              "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+              "created_at": "2026-12-12T14:41:21+08:00"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000204",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48000,
+        "prompt_cache_miss_tokens": 2338,
+        "tokens_in": 50338,
+        "tokens_out": 1087,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000077"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "两态结论：**有毛病**（defect_step = 7），不签发。\n\n## 缺陷（必须改）\n\n**F1（承重步；引文视角 = `inadmissible` + `unrelated`）— 第 7 步（并连带第 9、11、12、15 步与 `## 依赖` 表）**\n原文逐字（第 7 步）：「于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3」。\n核对台账 `statements` 第 000205 行（table.get 实数）：`kind=concept`、`origin=external_lit`、`label=\"triangle decomposition\"`、`statement_full=\"A partition of the edges of a graph into edge-disjoint triangles.\"`、`grade=not_applicable`（`bits.origin=external_lit`，`quote_verified=null`）。它是一条**术语概念行**（三角形分解），与第 7 步所用命题「连通无桥 k-正则简单图且 2k>n ⇒ p(G)=3」**不是同一条**；等级 `not_applicable` 低于 `pre_theorem`，也不够格被当命题前提引（引文视角直接判 `inadmissible`）。\n真正的命题是 **stmt:000204**（`kind=theorem`，`grade=pre_theorem`，`statement_full`「设 G 是 n 个顶点的连通、无桥、k-正则简单图…且 2k > n；…则 p(G) = 3。」，与第 7 步的用法逐条对得上）。\n同一条错引在稿中出现在：第 7 步、第 9 步（依据）、第 11 步（依据栏）、第 12 步、第 15 步（「上界这一侧的 stmt:000205 的条件全部满足」），以及 `## 依赖` 表最后两行（`stmt:000205 | 第 7、9、11、12、15 步`）。\n**最小补法**：把上述各处（含依赖表）的 `stmt:000205` 改为 `stmt:000204`，依赖表那一行的「引用（F 的原话）」按新条目重取；改完重送，其余步骤我已核过、不必重写。\n\n**F2（措辞，level=info）— 第 10 步**\n原文：「若 n ≥ 4，若 n ≥ 4，按在册命题 stmt:000064（…）」。同一子句重复了一次，删去重复的「若 n ≥ 4，」即可（不影响推理：stmt:000064 的反前件要求 n ≥ 4，n = 3 已另分支处理，且该行 `grade=pre_theorem` 够格）。\n\n## 其余逐关核对记录（均未发现要改的）\n- **第 1 步（记号）**：所引 stmt:000059（k-regular graphs）、stmt:000002（oriented graph）、stmt:000006（cyclic triangle）都是 `kind=concept` 概念行，作定义引用无误（概念行没有命题等级这回事，不适用 `inadmissible`）。\n- **第 2–3 步（参数集 S）**：k 偶时 k ≤ n−1 ⇒ k/2 < n/2 ⇒ 2i < n，S 恰 k 个元、S=−S、0∉S；k 奇时 nk 偶 ⇒ n 偶且 n ≥ 4，n/2 不在 {±1,…,±(k−1)/2}（因 (k−1)/2 ≤ n/2−1），|S|=k、S=−S、0∉S。逐条核过，成立。\n- **第 4–5 步（简单、k-正则、连通、无桥）**：S=−S、0∉S 给对称性与无自环；生成元成对计数给无重边；平移给 k-正则；1 ∈ S 给 n-圈（n ≥ 3）⇒ 连通；三类 t（t∉{1,−1,n/2}、t∈{1,−1}、t=n/2）分别给长度 t+1 ≥ 3、n-圈、n/2+1 ≥ 3 的圈，穷尽且每步差都在 S 里。成立。\n- **第 6 步（(i)）**：由 2–5；n=3 退化情形单独点出（k=2、S={±1}）。成立。\n- **第 8 步（p(H) ≥ 3 或 +∞）**：孤立点/无边两个退化情形先处理，其后用简单图无自环、定向不加反向边排掉长度 1、2 的有向圈，量词与结论一致。成立。\n- **第 9、11 步（(ii) 的两个方向合成）**：只有 F1 标注的引用号问题；其量词与「f(n,k)=3 ⇒ 𝒢(n,k)≠∅」的推出无误。\n- **第 12 步（(iii) 刻画）**：𝒢(n,k)≠∅ ⇒ 2 ≤ k ≤ n−1 且 nk 偶的论证（k-正则 ≤ n−1；连通排除 0-/1-正则，n ≥ 3）完整；两类集合相等的等价性成立；三种存在性取值都过检（n 偶 n ≥ 4 取 n/2+1；n 奇 n ≥ 5 取最小偶 > n/2；n=3 取 2）。成立。\n- **第 13 步（n 偶）**：n/2+1 ≤ n−1 ⟺ n ≥ 4；下界由整数性 k ≥ n/2+1。成立。\n- **第 14 步（n 奇 n ≥ 5）**：n=2m+1（m ≥ 2），最小偶 > n/2 为 2⌈(n+1)/4⌉（n=5→4、7→4、9→6 逐个验算一致）；k₀ ≤ n−1 的两段（m=2 与 m ≥ 3）都核过。成立。\n- **第 15 步（n=3）**：2k=4 > 3 = n，上界用 stmt:000204（现被错写成 000205，见 F1）、下界用第 8 步，得 f(3,2)=3、g(3)=2。除 F1 外成立。\n- **依赖面**：5 条被引行里除 `stmt:000205` 外，`stmt:000064`（pre_theorem）、三条概念行均与正文一致；`verify.cited_surface` 的 `not_in_ledger`/`problems` 皆空。\n\n**未核到的**：无（未逐行核到末步的情形不存在）。\n**结论**：有毛病，defect_step=7（F1），defect_scope=proof（缺陷在证明引用面，不在命题 000368 本身）。改完 F1、F2 后重送即可；在此之前不签发。",
+        "evidence": [
+          "manuscripts/B/b-proof-000055.md",
+          "stmt:000368",
+          "stmt:000205",
+          "stmt:000204",
+          "stmt:000064",
+          "stmt:000059",
+          "stmt:000002",
+          "stmt:000006"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 对 manuscripts/B/b-proof-000055.md（stmt:000368 第 2 条路径）的结论：有毛病，defect_step=7 —— 第 7/9/11/12/15 步与依赖表把 stmt:000205 当成「2k>n ⇒ p(G)=3」那条命题引，但 000205 是 concept「triangle decomposition」(grade not_applicable)，真正的命题是 stmt:000204 (pre_theorem)；另有第 10 步一处重复字句。不签发，改完重送。",
+          "body": "## 结论：有毛病（defect_step = 7），不签发\n\n被审：`manuscripts/B/b-proof-000055.md`（stmt:000368 的第 2 条路径，正文 sha 5574de74…）。\n\n### 硬缺陷（承重步）\n- **第 7 步**引 stmt:000205 作「G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3」。\n- 台账实数：`statements/000205` = `kind=concept` / `origin=external_lit` / `label=\"triangle decomposition\"` / `statement_full=\"A partition of the edges of a graph into edge-disjoint triangles.\"` / `grade=not_applicable`。\n- 真实命题是 **stmt:000204**（`kind=theorem`、`grade=pre_theorem`，陈述逐条对得上）。\n- 同一条错引出现在第 7、9、11（依据栏）、12、15 步，以及 `## 依赖` 表 `stmt:000205 | 第 7、9、11、12、15 步` 那一行。\n- 最小补法：上述各处（含依赖表与那一行的原话）改引 `stmt:000204`，重送即可。\n\n### 次要（info）\n- 第 10 步：「若 n ≥ 4，若 n ≥ 4，」重复一次，删去重复子句。\n\n### 其余各步\n第 1–6、8、12–15 步（除引用号）逐条核过，构造、覆盖、量词、奇偶与边界情形（n=3、n=4、n=5…）均无缺陷；`verify.cited_surface` 的 `not_in_ledger` 与 `problems` 皆空。\n\n改完这两处重送（同一稿改后正文 sha 会变），我这边即可再判。",
+          "refs": [
+            "stmt:000368",
+            "stmt:000204",
+            "stmt:000205",
+            "stmt:000064"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000005",
+          "ok": true,
+          "id": "000005",
+          "path": "work/handoffs.jsonl#000005",
+          "to": "B",
+          "brief": "V 对 manuscripts/B/b-proof-000055.md（stmt:000368 第 2 条路径）的结论：有毛病，defect_step=7 —— 第 7/9/11/12/15 步与依赖表把 stmt:000205 当成「2k>n ⇒ p(G)=3」那条命题引，但 000205 是 concept「triangle decomposition」(grade not_applicable)，真正的命题是 stmt:000204 (pre_theorem)；另有第 10 步一处重复字句。不签发，改完重送。",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B1",
+            "task_id": "t-000074",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B1（t-000074）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000079",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49536,
+        "prompt_cache_miss_tokens": 5461,
+        "tokens_in": 54997,
+        "tokens_out": 5208,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000077"
+    }
+  ],
+  "final": "两态结论：**有毛病**（defect_step = 7），不签发。\n\n## 缺陷（必须改）\n\n**F1（承重步；引文视角 = `inadmissible` + `unrelated`）— 第 7 步（并连带第 9、11、12、15 步与 `## 依赖` 表）**\n原文逐字（第 7 步）：「于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3」。\n核对台账 `statements` 第 000205 行（table.get 实数）：`kind=concept`、`origin=external_lit`、`label=\"triangle decomposition\"`、`statement_full=\"A partition of the edges of a graph into edge-disjoint triangles.\"`、`grade=not_applicable`（`bits.origin=external_lit`，`quote_verified=null`）。它是一条**术语概念行**（三角形分解），与第 7 步所用命题「连通无桥 k-正则简单图且 2k>n ⇒ p(G)=3」**不是同一条**；等级 `not_applicable` 低于 `pre_theorem`，也不够格被当命题前提引（引文视角直接判 `inadmissible`）。\n真正的命题是 **stmt:000204**（`kind=theorem`，`grade=pre_theorem`，`statement_full`「设 G 是 n 个顶点的连通、无桥、k-正则简单图…且 2k > n；…则 p(G) = 3。」，与第 7 步的用法逐条对得上）。\n同一条错引在稿中出现在：第 7 步、第 9 步（依据）、第 11 步（依据栏）、第 12 步、第 15 步（「上界这一侧的 stmt:000205 的条件全部满足」），以及 `## 依赖` 表最后两行（`stmt:000205 | 第 7、9、11、12、15 步`）。\n**最小补法**：把上述各处（含依赖表）的 `stmt:000205` 改为 `stmt:000204`，依赖表那一行的「引用（F 的原话）」按新条目重取；改完重送，其余步骤我已核过、不必重写。\n\n**F2（措辞，level=info）— 第 10 步**\n原文：「若 n ≥ 4，若 n ≥ 4，按在册命题 stmt:000064（…）」。同一子句重复了一次，删去重复的「若 n ≥ 4，」即可（不影响推理：stmt:000064 的反前件要求 n ≥ 4，n = 3 已另分支处理，且该行 `grade=pre_theorem` 够格）。\n\n## 其余逐关核对记录（均未发现要改的）\n- **第 1 步（记号）**：所引 stmt:000059（k-regular graphs）、stmt:000002（oriented graph）、stmt:000006（cyclic triangle）都是 `kind=concept` 概念行，作定义引用无误（概念行没有命题等级这回事，不适用 `inadmissible`）。\n- **第 2–3 步（参数集 S）**：k 偶时 k ≤ n−1 ⇒ k/2 < n/2 ⇒ 2i < n，S 恰 k 个元、S=−S、0∉S；k 奇时 nk 偶 ⇒ n 偶且 n ≥ 4，n/2 不在 {±1,…,±(k−1)/2}（因 (k−1)/2 ≤ n/2−1），|S|=k、S=−S、0∉S。逐条核过，成立。\n- **第 4–5 步（简单、k-正则、连通、无桥）**：S=−S、0∉S 给对称性与无自环；生成元成对计数给无重边；平移给 k-正则；1 ∈ S 给 n-圈（n ≥ 3）⇒ 连通；三类 t（t∉{1,−1,n/2}、t∈{1,−1}、t=n/2）分别给长度 t+1 ≥ 3、n-圈、n/2+1 ≥ 3 的圈，穷尽且每步差都在 S 里。成立。\n- **第 6 步（(i)）**：由 2–5；n=3 退化情形单独点出（k=2、S={±1}）。成立。\n- **第 8 步（p(H) ≥ 3 或 +∞）**：孤立点/无边两个退化情形先处理，其后用简单图无自环、定向不加反向边排掉长度 1、2 的有向圈，量词与结论一致。成立。\n- **第 9、11 步（(ii) 的两个方向合成）**：只有 F1 标注的引用号问题；其量词与「f(n,k)=3 ⇒ 𝒢(n,k)≠∅」的推出无误。\n- **第 12 步（(iii) 刻画）**：𝒢(n,k)≠∅ ⇒ 2 ≤ k ≤ n−1 且 nk 偶的论证（k-正则 ≤ n−1；连通排除 0-/1-正则，n ≥ 3）完整；两类集合相等的等价性成立；三种存在性取值都过检（n 偶 n ≥ 4 取 n/2+1；n 奇 n ≥ 5 取最小偶 > n/2；n=3 取 2）。成立。\n- **第 13 步（n 偶）**：n/2+1 ≤ n−1 ⟺ n ≥ 4；下界由整数性 k ≥ n/2+1。成立。\n- **第 14 步（n 奇 n ≥ 5）**：n=2m+1（m ≥ 2），最小偶 > n/2 为 2⌈(n+1)/4⌉（n=5→4、7→4、9→6 逐个验算一致）；k₀ ≤ n−1 的两段（m=2 与 m ≥ 3）都核过。成立。\n- **第 15 步（n=3）**：2k=4 > 3 = n，上界用 stmt:000204（现被错写成 000205，见 F1）、下界用第 8 步，得 f(3,2)=3、g(3)=2。除 F1 外成立。\n- **依赖面**：5 条被引行里除 `stmt:000205` 外，`stmt:000064`（pre_theorem）、三条概念行均与正文一致；`verify.cited_surface` 的 `not_in_ledger`/`problems` 皆空。\n\n**未核到的**：无（未逐行核到末步的情形不存在）。\n**结论**：有毛病，defect_step=7（F1），defect_scope=proof（缺陷在证明引用面，不在命题 000368 本身）。改完 F1、F2 后重送即可；在此之前不签发。",
+  "evidence": [
+    "manuscripts/B/b-proof-000055.md",
+    "stmt:000368",
+    "stmt:000205",
+    "stmt:000204",
+    "stmt:000064",
+    "stmt:000059",
+    "stmt:000002",
+    "stmt:000006"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 13,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000005"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p390",
+    "role": "V",
+    "prompt_sha256": "8a5d2991a9466ed113d23464cb364949e243813ec4ffa9ae546bf5680a40ab36",
+    "prompt_chars": 47395,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 283127,
+    "tokens_out": 10569,
+    "usd": 0.015281,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 228096,
+    "miss": 55031,
+    "unknown_calls": 0,
+    "tokens_in": 283127,
+    "hit_rate": 0.8056,
+    "mismatched_calls": 0,
+    "saved_usd": 0.033529,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 51.094,
+  "end_ts": "2026-12-17T01:11:30+08:00",
+  "notes": [
+    "收工时名下还有 2 条证明没有 V 的签字（读数，不拦收工；明细：000030、000170）",
+    "缓存读数：命中 228096 / 未命中 55031 token，命中率 80.6%（6 次调用）；按 modelcost 口径估算可省 约 0.033529 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "两态结论：**有毛病**（defect_step = 7），不签发。\n\n## 缺陷（必须改）\n\n**F1（承重步；引文视角 = `inadmissible` + `unrelated`）— 第 7 步（并连带第 9、11、12、15 步与 `## 依赖` 表）**\n原文逐字（第 7 步）：「于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3」。\n核对台账 `statements` 第 000205 行（table.get 实数）：`kind=concept`、`origin=external_lit`、`label=\"triangle decomposition\"`、`statement_full=\"A partition of the edges of a graph into edge-disjoint triangles.\"`、`grade=not_applicable`（`bits.origin=external_lit`，`quote_verified=null`）。它是一条**术语概念行**（三角形分解），与第 7 步所用命题「连通无桥 k-正则简单图且 2k>n ⇒ p(G)=3」**不是同一条**；等级 `not_applicable` 低于 `pre_theorem`，也不够格被当命题前提引（引文视角直接判 `inadmissible`）。\n真正的命题是 **stmt:000204**（`kind=theorem`，`grade=pre_theorem`，`statement_full`「设 G 是 n 个顶点的连通、无桥、k-正则简单图…且 2k > n；…则 p(G) = 3。」，与第 7 步的用法逐条对得上）。\n同一条错引在稿中出现在：第 7 步、第 9 步（依据）、第 11 步（依据栏）、第 12 步、第 15 步（「上界这一侧的 stmt:000205 的条件全部满足」），以及 `## 依赖` 表最后两行（`stmt:000205 | 第 7、9、11、12、15 步`）。\n**最小补法**：把上述各处（含依赖表）的 `stmt:000205` 改为 `stmt:000204`，依赖表那一行的「引用（F 的原话）」按新条目重取；改完重送，其余步骤我已核过、不必重写。\n\n**F2（措辞，level=info）— 第 10 步**\n原文：「若 n ≥ 4，若 n ≥ 4，按在册命题 stmt:000064（…）」。同一子句重复了一次，删去重复的「若 n ≥ 4，」即可（不影响推理：stmt:000064 的反前件要求 n ≥ 4，n = 3 已另分支处理，且该行 `grade=pre_theorem` 够格）。\n\n## 其余逐关核对记录（均未发现要改的）\n- **第 1 步（记号）**：所引 stmt:000059（k-regular graphs）、stmt:000002（oriented graph）、stmt:000006（cyclic triangle）都是 `kind=concept` 概念行，作定义引用无误（概念行没有命题等级这回事，不适用 `inadmissible`）。\n- **第 2–3 步（参数集 S）**：k 偶时 k ≤ n−1 ⇒ k/2 < n/2 ⇒ 2i < n，S 恰 k 个元、S=−S、0∉S；k 奇时 nk 偶 ⇒ n 偶且 n ≥ 4，n/2 不在 {±1,…,±(k−1)/2}（因 (k−1)/2 ≤ n/2−1），|S|=k、S=−S、0∉S。逐条核过，成立。\n- **第 4–5 步（简单、k-正则、连通、无桥）**：S=−S、0∉S 给对称性与无自环；生成元成对计数给无重边；平移给 k-正则；1 ∈ S 给 n-圈（n ≥ 3）⇒ 连通；三类 t（t∉{1,−1,n/2}、t∈{1,−1}、t=n/2）分别给长度 t+1 ≥ 3、n-圈、n/2+1 ≥ 3 的圈，穷尽且每步差都在 S 里。成立。\n- **第 6 步（(i)）**：由 2–5；n=3 退化情形单独点出（k=2、S={±1}）。成立。\n- **第 8 步（p(H) ≥ 3 或 +∞）**：孤立点/无边两个退化情形先处理，其后用简单图无自环、定向不加反向边排掉长度 1、2 的有向圈，量词与结论一致。成立。\n- **第 9、11 步（(ii) 的两个方向合成）**：只有 F1 标注的引用号问题；其量词与「f(n,k)=3 ⇒ 𝒢(n,k)≠∅」的推出无误。\n- **第 12 步（(iii) 刻画）**：𝒢(n,k)≠∅ ⇒ 2 ≤ k ≤ n−1 且 nk 偶的论证（k-正则 ≤ n−1；连通排除 0-/1-正则，n ≥ …（落档截断，原 2613 字）",
+    "evidence": [
+      "manuscripts/B/b-proof-000055.md",
+      "stmt:000368",
+      "stmt:000205",
+      "stmt:000204",
+      "stmt:000064",
+      "stmt:000059",
+      "stmt:000002",
+      "stmt:000006"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 对 manuscripts/B/b-proof-000055.md（stmt:000368 第 2 条路径）的结论：有毛病，defect_step=7 —— 第 7/9/11/12/15 步与依赖表把 stmt:000205 当成「2k>n ⇒ p(G)=3」那条命题引，但 000205 是 concept「triangle decomposition」(grade not_applicable)，真正的命题是 stmt:000204 (pre_theorem)；另有第 10 步一处重复字句。不签发，改完重送。",
+      "body": "## 结论：有毛病（defect_step = 7），不签发\n\n被审：`manuscripts/B/b-proof-000055.md`（stmt:000368 的第 2 条路径，正文 sha 5574de74…）。\n\n### 硬缺陷（承重步）\n- **第 7 步**引 stmt:000205 作「G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3」。\n- 台账实数：`statements/000205` = `kind=concept` / `origin=external_lit` / `label=\"triangle decomposition\"` / `statement_full=\"A partition of the edges of a graph into edge-disjoint triangles.\"` / `grade=not_applicable`。\n- 真实命题是 **stmt:000204**（`kind=theorem`、`grade=pre_theorem`，陈述逐条对得上）。\n- 同一条错引出现在第 7、9、11（依据栏）、12、15 步，以及 `## 依赖` 表 `stmt:000205 | 第 7、9、11、12、15 步` 那一行。\n- 最小补法：上述各处（含依赖表与那一行的原话）改引 `stmt:000204`，重送即可。\n\n### 次要（info）\n- 第 10 步：「若 n ≥ 4，若 n ≥ 4，」重复一次，删去重复子句。\n\n### 其余各步\n第 1–6、8、12–15 步（除引用号）逐条核过，构造、覆盖、量词、奇偶与边界情形（n=3、n=4、n=5…）均无缺陷；`verify.cited_surface` 的 `not_in_ledger` 与 `problems` 皆空。\n\n改完这两处重送（同一稿改后正文 sha 会变），我这边即可再判。",
+      "refs": [
+        "stmt:000368",
+        "stmt:000204",
+        "stmt:000205",
+        "stmt:000064"
+      ]
+    }
+  },
+  "task_id": "t-000077"
+}

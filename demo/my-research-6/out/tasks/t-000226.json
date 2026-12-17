@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T06:20:31+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4225,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 14 轮复审完成（工具 round 17）：doc:000000 判词 = 不通过，documents.status 落 in_review；判词钉在现行 out/package/main.tex sha256=12d80547b9613cbc55fc620e2b91186b0d7565ee92249a843fe754fc30826c38（fs.stat 与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相等，507 行 / 33206 字节，pages=10，exit_codes=[0,0]，compiled_at 2026-12-17T06:12:47）。\\n\\n【逐条三态】000012 fixed（mapping-appendix.tex:29-30 现为 `% MAPPING-ROW theorem|2|thm:main|stmt:000368#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)`、Proof=1、File=manuscripts/B/b-proof-000059.md；proof-manuscripts.tex:17 同为 stmt:000368#p1 → b-proof-000059.md；MAPPING.json thm:main 行同指，三处对齐，任何一行都无 (unread)）。000014 fixed（派活钉的 sha 与盘上现行、与回执 tex_sha256 三者逐字相等，本轮审校期间未再换版）。000015 / 000016 fixed（附录 A 那句给 (unread) 另下定义的散文已整句删去；fs.search 全 out/package/*.tex 只剩 mapping-appendix.tex:4 渲染器 legend 一处 (unread)，main.tex 内 0 命中；main.tex:478 现为「the row names the one that carries the argument printed here」）。000017 fixed（MAPPING.json thm:main 行 reviewed=已签（判决：成立），#p4 / b-proof-000060 在 MAPPING.json 内 0 命中）。\\n\\n【新发现 000018，error / open → 这是本轮不判通过的唯一原因】三处指针虽已同指 stmt:000368#p1（File=manuscripts/B/b-proof-000059.md）且表里该格印 `signed (verdict: holds)`，但那一签盖的是别的字节：verifications/000368.jsonl 第 6 行（v-000006，2026-12-13T06:43:16，verdict=成立，proof_sha256=5cdd09a9…）的 manuscript 字段是 manuscripts/B/b-proof-000060.md（object_sha256=32838b22…）；而盘上 b-proof-000059.md 文件 sha=494bbff5…（= MAPPING 的 evidence_file_sha256）、其证明正文 sha=cc3e810b…，V 对该正文的最新签在第 11 行（v-000011，2026-12-17T01:51:09，verdict=有毛病，defect_step=11，事由：命题 (ii) 在 𝒢(n,k)=∅ 时 f(n,k) 未定义）。statements 000368 现 status=active、proof_no=1、proof_sha256=5cdd09a9…、manuscripts[\\\"1\\\"]=b-proof-000059.md，与 v-000006 的 manuscript 字段对不上 ⇒ 这正是 G 披露的 doc.write_mapping state=fail / mapping_two_pointer_split，根因在 B/V 面不在 G 的写面内。可操作修订点：让 B 把 statements 000368 / MAPPING / mapping-appendix 三处的 proof 指针与那一份 V 判「成立」的字节对齐（或由 B 走 V 重签现行正文，命题 (ii) 先按 v-000011 改表述补 𝒢(n,k)=∅ 情形），再由 G 重出一遍表与附录。\\n\\n【机械读数（review.scan 七类，project=\\\".\\\"）】cites 0 / inputs 0 /",
+ "payload_sha256": "1e7903ca7f276b7ba6f9de23777c408f1be7160c8515e41d87fd95e8dff40254",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000226"
+}

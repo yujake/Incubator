@@ -1,0 +1,110 @@
+# agentflow.papercompile 单次编译日志（一次编译一份；不追加、不拼接）
+# engine: pdflatex
+# tex_sha256: d7224a44d58fdfa34471eb3355c26e682cb2cd8ed39399442a0115b9028e8319
+===== pdflatex pass 1 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/url\url.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def) (main.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd) [1{D:/Incubator/projects/my-researc
+h-7/.miktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}] [2]
+[3] [4] [5] [6] [7] (proof-manuscripts.tex
+Overfull \hbox (43.56395pt too wide) in paragraph at lines 4--5
+\OT1/cmr/m/n/10.95 This ta-ble is gen-er-ated from the state-ment ledger by \OT
+1/cmtt/m/n/10.95 agentflow.papermapping.render[]proof[]manuscripts\OT1/cmr/m/n/
+10.95 ;
+) (mapping-appendix.tex [8]) [9] (main.aux) )
+(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmitt10.pfb><C:/CTEX/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi1
+2.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/CTEX/MiKTeX/
+fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr17.pfb><C:
+/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/
+cmsy8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ
+ic/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (9 pages, 244329 bytes).
+Transcript written on main.log.
+===== pdflatex pass 2 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/url\url.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def) (main.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd) [1{D:/Incubator/projects/my-researc
+h-7/.miktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}] [2]
+[3] [4] [5] [6] [7] (proof-manuscripts.tex
+Overfull \hbox (43.56395pt too wide) in paragraph at lines 4--5
+\OT1/cmr/m/n/10.95 This ta-ble is gen-er-ated from the state-ment ledger by \OT
+1/cmtt/m/n/10.95 agentflow.papermapping.render[]proof[]manuscripts\OT1/cmr/m/n/
+10.95 ;
+) (mapping-appendix.tex [8]) [9] (main.aux) )
+(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmitt10.pfb><C:/CTEX/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi1
+2.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/CTEX/MiKTeX/
+fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr17.pfb><C:
+/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/
+cmsy8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ
+ic/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (9 pages, 244329 bytes).
+Transcript written on main.log.
+result: {"engine": "pdflatex", "exit_codes": [0, 0], "pages": 9, "pdf": "main.pdf", "pdf_bytes": 244329, "pdf_fresh": true, "reason": "由本次源码编出（pdflatex，9 页）", "runs": 2, "tri": "computed"}

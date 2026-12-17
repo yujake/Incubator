@@ -1,0 +1,1 @@
+{"at": "2026-12-17T04:50:46+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000184", "role": "H", "seq": 1, "task_id": "t-000185", "task_text": "第 9 轮复审 doc_id=000000：对现行 out/package/main.tex（sha256 9ad78b70582395de545fb12ef19dccc8e5161823b3e65a6d7f168f90fb374de6，33242 字节）+ out/package/main.pdf（刚重编，见 COMPILE-RECEIPT.json：tex_sha256 同此值、pages=1"}

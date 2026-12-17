@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-16T01:27:06+08:00",
+ "at": "2026-12-17T01:41:46+08:00",
  "detail": "执行完成",
- "outcome": "no_result",
- "payload_bytes": 860,
+ "outcome": "ok",
+ "payload_bytes": 3779,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 M（other）：收工被 b_registration_owed 挡住，只剩板项 t-000107（b-register@000064@3ab908d7…）：框架判它 ambiguous（000064 既是命题号、又是稿号→stmt:000399），无法自动收口，我 ack 被拒（obligation_needs_evidence）、也无权 void。实事已办完：stmt:000064 manuscript_id 000003→000001、b-proof-000086 过 V 签 v-000014 并 path_group=3 收录（written=true）。请父代 void 该板项或改义务键。；留言 m000019 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\B-20261216-012706-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 82, \"stop_reason\": \"escalated\", \"summons\": [\"V\"]}",
- "payload_sha256": "a6899eca2c3c553ee4fb1fc4fec239bec8e361f1cbb8d64eb81a497e6eabffdc",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审结论：不判 accepted —— 落在现行 main.tex（sha256 d7224a44d58fdfa34471eb3355c26e682cb2cd8ed39399442a0115b9028e8319，494 行 / 32195 字节，fs.stat 与 COMPILE-RECEIPT 的 tex_sha256 一致，pages=9）上的判词是「有 2 条 open error」，documents.status 已被 review.review_document(round_no=5) 置为 in_review；上一份 accepted 钉在旧 sha 26e1e40c… 上，已作废。\\n\\n派活要核的三件事，逐条给读数：\\n① 七处括注 vs 附录 A：一致、无悬空。fs.search(\\\"Project ledger entry\\\") 共 7 命中，行号 157/158(stmt:000064)、214/215(stmt:000165)、247(stmt:000171)、289(stmt:000204)、326(stmt:000368)、381(stmt:000399)、399(stmt:000400)；与 main.tex:476–481 附录 A 的 11 条对应、与 MAPPING.json 的 ledger_id 列逐条相同；table.count(statements, stmt_id=000064)=1。但同一读数说明另一件事：fs.search(\\\"(stmt|exp|lit|rel|eval|doc):[0-9]\\\") 在 \\\\appendix 之前共 13 命中，其中 7 处落在 Section 3 正文 —— 按审稿清单 B①（正文内部编号数 == 0，附录 A 不计），正文内部编号 = 7 ≠ 0 ⇒ 已落 error 级 finding 000005（轴 体例，target section:3，line 157）。\\n② 定理类环境与对应表一致性：review.scan 七类（text_integrity 补 paths 重扫后）proofs 0 命中（proof_envs=7 / statement_envs=7 / statement_without_proof=0 / statement_surplus=[]）、cites 0、inputs 0、duplicates 0、ledger_match 0（mapping_rows=12、mapping_state=pass）、refs 仅 1 条旧已知 wontfix（proof-manuscripts.tex:2 app:refs，finding 000002）。MAPPING.json 确为 state=pass、12 行、thm:main 行 ledger_id=stmt:000368#p4 / proof_no=4 / evidence_path=manuscripts/B/b-proof-000060.md / v_signature={成立, sha 5cdd09a9…}。**但渲染产物对不上**：out/package/mapping-appendix.tex（sha 63290d8f…，与 MAPPING.json 同一 mtime 01:34:22）把 thm:main 行印成 `signed (verdict: (unread))`、File 列 manuscripts/B/b-proof-000059.md —— 与 MAPPING.json 那一行矛盾，也与附录 A 散文「all of them have been read line by line by a reviewer」自相矛盾；签实际是有的（verifications/000368.jsonl 第 7 行 2026-12-13T06:45:40、sha 5cdd09a9；manuscripts.submission_reading(b-proof-000060.md)=signed, signed_sha 5cdd09a9）。已落 error 级 finding 000006（轴 证据，kind inconsistent_number）。MAPPING.json 自身的 reviewed 字段对 thm:main 也写的「已签（判决：未读到）」，说明 doc.write_mapping 落库时这一格读错了 proof 指针。\\n③ 判词钉现行 sha：已钉 d7224a44…；但因上述两条 error，裁决是 rejected（status=in_review），不是 accept",
+ "payload_sha256": "0430d49923cec8e54d8aff81d6580c064bf52dbbb21f1f6952b33a861f7f7642",
  "readings": {},
- "role": "B",
+ "role": "H",
  "status": "done",
  "task_id": "t-000092"
 }

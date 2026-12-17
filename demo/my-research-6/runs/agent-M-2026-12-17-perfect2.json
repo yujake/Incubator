@@ -1,0 +1,33 @@
+{
+  "role": "M",
+  "sid": "2026-12-17-perfect2",
+  "task": "收尾目标：把 projects/my-research-7 的论文收成「含正确主定理、H 复审 accepted」的完美工作区。**只做收尾，不要重写正文数学**；不要改 statements 000402/000368、不要新增 statements/experiments、不要跑 closing（我来重读）、不要换 demo。\n\n现状（上一趟 G 已做完大半，M 到点停在收尾前）：\n- out/package/main.tex（sha256 d4e824a0cc241e8b…，36057 字节）已按 stmt:000402 改写：主定理定理环境 thm:main（000402 (i)(ii)(iii) 原文）、证明已写（15 步）、thm:even/thm:odd 已恢复为相应结论（Remark 或定理环境按 G 已落）；摘要/引言/附录已同步；`MAINPROOF-TBC` 已清零。\n- out/package/MAPPING.json 10 行；thm:main→stmt:000402#p2 / proof_no 2 / evidence manuscripts/B/b-proof-000109.md / reviewed「已签（判决：成立）」；mapping-appendix / proof-manuscripts 已随 doc.write_mapping 重生成。\n- out/package/main.pdf 已重编（244,980 字节，14:35）。\n- **未完成**：documents 行还是旧的 —— claims 7 条（旧降级版）、review_rounds=26、reviewed_paper_sha256=2fcdc7d7…（旧 main.tex sha）、status accepted 是旧版的；H **没有**对现行 main.tex 复审。\n\n请做：\n1) 派 G 只做收尾：核对 main.tex / main.pdf / MAPPING / appendix 一致（PDF 是否现行 main.tex 所编；若不同步重编）；用 G 的正规写口更新 documents 的 claims/sections 以反映现行正文（在主定理/证明/摘要处更新相应 claim；不要改坏已有 claims 的声明类型/引文；按产品 schema 来），使 documents 与现行 main.tex 对齐。若 G 需要重编/落 claims，用 doc.build_document 或它自己的正规动作；不要动正文数学内容（除非 H finding）。\n2) 派 H 复审现行 main.tex（review_rounds 27 起）；H 提的 findings 交给 G 逐条改（fixed / 有据 wontfix），改完再送 H 复核；直到 documents.status=accepted、review_verdict=成立、reviewed_paper_sha256=现行 main.tex sha、无 open findings；论文/MAPPING/附录/台账一致。\n3) H 若指到真正的数学错误（不是格式/映射），按 p394：G 找 D，不要自己擅改定理；但先完成能做的格式/映射/claims 收尾。\n墙钟 30 分钟、最多 80 步；到点如实 final：H 是否 accepted、documents 读数、发现的未完成项。",
+  "fingerprint": "46a49b2647fa4132",
+  "step": 37,
+  "stop_reason": "final_refused",
+  "waiting_for": "",
+  "spend": {
+    "calls": 33,
+    "tokens_in": 3991904,
+    "tokens_out": 41611,
+    "usd": 0.119674,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 33,
+    "no_request_calls": 0,
+    "hit": 3836160,
+    "miss": 155744,
+    "unknown_calls": 0,
+    "tokens_in": 3991904,
+    "hit_rate": 0.961,
+    "mismatched_calls": 0,
+    "saved_usd": 1.12783,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "started_at": "2026-12-17T14:41:11+08:00",
+  "end_ts": "2026-12-17T15:24:36+08:00",
+  "step_source": "run",
+  "at": "2026-12-17T15:24:46"
+}

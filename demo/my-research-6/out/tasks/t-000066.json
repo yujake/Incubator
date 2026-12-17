@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-16T01:18:21+08:00",
+ "at": "2026-12-17T01:04:47+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2212,
+ "payload_bytes": 3471,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟的活已完成：manuscripts/F/f-proof-000010.md 的「有稿无签」已查明并消除。签约卡点：它原先的 V 签 u-000186（判词成立，streak 2/2，正文 sha 01f0cafa…）在 2026-12-13T06:13:15+08:00 被后到的 late_fault#v-000003 撤回（fault_kind=math、defect_step=9），因此 manuscripts.submission_reading 当时给出 signed=null / state=unsubmitted，签状态 unknown。处置：① 派 F（t-000068），要它读 fault、修第 9 步缺陷，并只交稿路径重送 V（proof_manuscript=manuscripts/F/f-proof-000010.md，不传 statement_id、不传 proof_no）。F 交回：新 V 签 u-000261（v-000007），verdict=成立、findings 为空、defect_step=null，签于 2026-12-16T01:01:14+08:00，门槛 2/2，现稿正文 sha=30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9，签文件 out/vsigns/30e6df91c9d4759f779862e0cca7a252b2e237aade12081e283052fd35af54f9.json。② 复核 manuscripts.submission_reading：signed=true、state=submitted、via=sign_issued、sign_sha=8f30a520…，problems 为空。③ 派 B（t-000091），只递稿路径指针做收录。B 交回：proof_manuscript=manuscripts/F/f-proof-000010.md 收录到已在册的同一条命题 stmt:000169（命题指纹 96332cb3… 一致，new_row=false，未新建行），proof_no=1、proof_sha256=30e6df91…、grade=pre_theorem、canonical_written=true，旧正文（01f0cafa…、49069d21…）按序进 proof_history。卡点：无（干净「成立」已拿到；失败路径未触发）。未做/留给下一趟：本回合是监控回合，未改 manuscripts/D/RESEARCH.md，也未另渲携带单；目录行若需补，下一趟按四格 evidence_kind=proof / evidence_path=manuscripts/F/f-proof-000010.md / evidence_sha256=30e6df91… / v_signature={verdict:成立, sha256:dfb1dc5a0b8807d0154a212dd5957772f44498a69a259f5552938250e33006ce} 落一行。另外，两条时钟通知板项 t-000101、t-000102 已读，未回执。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-6\\\\runs\\\\D-20261216-011821-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 15, \"stop_reason\": \"final\", \"summons\": [\"F\", \"B\"]}",
- "payload_sha256": "2232b8143a9f7687ce42f3e50078dc27319b7a67177e8edfdaee7ce381089d17",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"H 复审（第 4 轮）判词钉在现行 main.tex 的 sha256=26e1e40cad7307bc5e473bff381418dc290da2c3a28cabf661e24a6b4e268f34（492 行 / 31873 字节，fs.stat 实测；与 COMPILE-RECEIPT.json 的 tex_sha256 一致、pages=9、compiled 2026-12-17T01:01:14）：**成立 / accepted**（review.review_document 于 2026-12-17T01:04:27+08:00 签名，evidence_path=doc-signatures/000000-fa30d4b27feb51bb-001.json，error=0 / warning=0 / open findings=0）。第一轮 5 条逐条核：000000 fixed（MAPPING.json prop:lower 行现 ledger_id=stmt:000064#p3、proof_no=3、evidence_path=manuscripts/B/b-proof-000086.md、evidence_sha256=3ab908d7…、v_signature={成立,3ab908d7…}；mapping-appendix.tex 渲染为 `signed (verdict: holds)`，(unread) 消失；statements 000064 现行 proof_no=3、manuscripts[3]=b-proof-000086.md、proof_sha256=3ab908d7… 与 verifications/000064.jsonl 第 13–14 行（2026-12-16，verdict 成立）对齐）；000001 fixed（main.04tex:152 `\\\\begin{proposition}[Lower bounds for $g$]\\\\label{prop:lower}`，cor:lower 在 main.tex 内 0 命中、prop:lower 1 label + 9+ ref，refs 扫描 label_kind_mismatch 只剩 1 条且落在 000002）；000003 fixed（main.tex:138/140 新增 Cay(Γ,S) / connection set 记法段，散文、statement_envs=7 未新增定理类环境、statement_surplus=[]）；000004 fixed（摘要 22–37 行 0 命中 reviewer/machine/Lean/line by line，证据状态只在附录 A 464–468 说一次）；000002 **wontfix（已知遗留，非阻塞）**：proof-manuscripts.tex:2 的 \\\\label{app:refs} 仍写在 \\\\section 上（review.scan refs 仍报这 1 条），该文件头行自证是 agentflow.papermapping.render_proof_manuscripts 渲染产物、do not edit by hand，G 手改会被下次渲染覆盖并与台账脱钩；可行修法只在渲染器一侧（把 label 前缀与 section 对齐，或改用 \\\\appendices 让环境与 app 前缀一致），本轮记 wontfix 并写进报告，不当作已修。机械读数（review.scan, out/package）：cites 0、inputs 0、proofs 0（proof_envs=7、statement_envs=7、statement_without_proof=0）、duplicates 0、ledger_match 0（mapping_rows=12、mapping_state=pass、statement_surplus=[]）、refs 1（即上述 app:refs，唯一残留）；text_integrity counts 截在 200（可见项全为框架渲染的 out/package/LIT.md 的中文，非正文）—— main.tex 是否 0 CJK 我未单独复扫，记『未核到』，不写成通过。未核到的三格如实登记：① write_mapping 的『承重命题 10 条：4 条缺稿或签 / 6 条齐；稿与正文两态不一致 2 条』我未复算（只核了 MAPPING.json 12 行与 statements 000064 现行行）；② 顺序轴 checked=false（analysis",
+ "payload_sha256": "f9a12905ff6e65b3048720e103111f4269cb34ca3be2d7ce4599750d5dc7dd00",
  "readings": {},
- "role": "D",
+ "role": "H",
  "status": "done",
  "task_id": "t-000066"
 }

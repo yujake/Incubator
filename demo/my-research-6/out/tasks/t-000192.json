@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T05:32:55+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3526,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"M 的裁定已执行完毕，H 第 10 轮仍判不成立（按任务 ④ 收手，不再来回改）。\\n\\n【做了什么】① 撤掉附录 A 的渲染对应表：main.tex 删去 \\\\IfFileExists{mapping-appendix.tex}{\\\\input{mapping-appendix}}{}；② 附录 A 散文改写为指向本文附带的 machine-readable mapping（\\\\texttt{MAPPING.json}，out/package）：原「The mapping table at the end of this appendix records… an entry marked ``(unread)'' means…」与「the corresponding row of the mapping table names a proof pointer…」两句，改写为「The machine-readable mapping that accompanies this paper (\\\\texttt{MAPPING.json}, in the source package of this paper) records, for each item, the verdict of the reading on record together with the proof manuscript on which that verdict rests. For Theorem~\\\\ref{thm:main} the ledger entry carries several proofs, and that file names the proof pointer whose reading is on record.」；末尾那句同补 (\\\\texttt{MAPPING.json}…) 指路。其余定理类环境、\\\\ref 依据句、stmt: 括注一字未动；未动 statements 000368 的 status/措辞，未动 out/package/ACCEPTANCE-TARGETS.json；MAPPING.json / MAPPING.md / mapping-appendix.tex 三份文件仍在 out/package，未删。\\n\\n【一处必须回报的机制事实】重跑 doc.write_mapping（state=pass，12 行）会受控把 \\\\input{mapping-appendix} 补回 main.tex（sha 曾由 69c6e336… 变 b9a4dd00…，+25 字节）——我按 M 裁定又撤了一次才回到 69c6e336…。以后谁再重跑 doc.write_mapping，都会再把这张表挂回正文。\\n\\n【回执读数】main.tex sha256=69c6e3368d7e3122cd9f756aa702f2bcc3f7f5d0dcd3115fae4db0f72bf5348e（505 行 / 33136 字节）；COMPILE-RECEIPT.json tex_sha256 同此值、pages=9、pdf_bytes=241402、exit_codes=[0,0]、pdf_fresh=true、compiled_at 05:12:08（版数少 1 页 = 撤掉那张渲染表）；MAPPING state=pass（12 行 / 正文 11 个环境，appendix_state=present）；doc:000000 status=in_review。\\n\\n【H 第 10 轮判词（手稿 000036，钉 sha 69c6e3368d7e3122cd9f756aa702f2bcc3f7f5d0dcd3115fae4db0f72bf5348e）】原话：「**判词：不成立（revise_again）；documents.status = in_review**」；摘要原话：「第 10 轮复审 doc:000000：判词仍不成立（in_review），钉 sha 69c6e336…；000009/000010 复核 fixed，新落 open error 000011（MAPPING.json thm:main 行 reviewed=未读到 与正文新散文的说法打架）。」H 已核实本轮三点通过（附录 A 已无 \\\\input{mapping-appendix}/\\\\input 残留、散文与撤表一致、回执 sha 对上盘上 main.tex）。\\n\\n【未核到的】000036 的正文在观测层被截断（原 4377 字只念到前 836 字），而本回合是",
+ "payload_sha256": "19c7c4b98fe5ac1a27d12aeaebe2550cdee1e3f2191fd8e168695c57116dcc79",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000192"
+}

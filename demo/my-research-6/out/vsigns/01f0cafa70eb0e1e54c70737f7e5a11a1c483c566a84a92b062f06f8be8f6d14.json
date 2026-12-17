@@ -28,6 +28,10 @@
       {
         "workspace": "D:\\Incubator\\projects\\my-research-4",
         "at": "2026-12-15T23:23:52+08:00"
+      },
+      {
+        "workspace": "D:\\Incubator\\projects\\my-research-6",
+        "at": "2026-12-17T00:00:59+08:00"
       }
     ]
   },
@@ -35,12 +39,12 @@
   "legacy": false,
   "manuscript_write": {
     "artifact": {
-      "bytes": 10671,
+      "bytes": 10754,
       "checked": true,
       "path": "manuscripts/F/f-proof-000010.md",
       "producer": "agent-F-F-l2",
       "registered": true,
-      "sha256": "9453435879f03e74cdaaeaeb852a034a76f2609967d0e9ddc784a715111ddcc8",
+      "sha256": "25fd67666a37e46da3125d1f02f91269eec7d40ece07094ad0519e7e01ea6053",
       "why": "签块落盘后重登记：sha256=9453435879f0… bytes=10671"
     },
     "body_mismatch": false,

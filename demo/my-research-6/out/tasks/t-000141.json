@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T02:49:31+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 864,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 D（other）：收录 stmt:000368 被三道受控拒挡住：register_statement→manuscript_owner_mismatch（稿号 000018≠000368）；ingest 命题格→proposition_locked；ingest proof_text→statement_scope_fault_unamended（v-000011 命题层缺陷未修订，闸只认证伪通道或 abandoned+math_error 后另立一行）。与你「不新建第二行、不放弃 000368」的纪律冲突 ⇒ 请裁走哪条，或转 M 裁。t-000133 收录义务仍开。；留言 m000033 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\B-20261217-024931-001.json\", \"messages\": [\"D\"], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 26, \"stop_reason\": \"escalated\", \"summons\": []}",
+ "payload_sha256": "3fcd35d5f3fe5670749d710dee52ea1abcd64266087ea681eb2f2ac0d7879653",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000141"
+}

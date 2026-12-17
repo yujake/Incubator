@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T08:18:45+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4760,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"现行版（sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f，29024 字节 / 448 行）终审判词：**不通过（status=in_review）**，钉在这一版上（documents 000000 review_rounds=23、reviewed_paper_sha256 仍须 G 侧更新；review.report round 23 落 out/report/000000-review.md，revision_hash=258ff5137bbe3d28、observed_hash 相同 ⇒ G11 pass；总体门表 rejected，失败门 G10）。\\n\\n**依据读数（我读的，不是转述）**：fs.stat 的 sha256 与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相同（pages=8、pdf_bytes=233948、exit_codes=[0,0]、pdf_fresh=true）；review.scan 七类全部 checked（text_integrity 第一次 paths 为空没查成，第二次点名三份文件补上，0 命中）：cites 0、inputs 0、proofs 0、duplicates 0、ledger_match 0 条 finding（statement_envs=4 / proof_envs=4 / ledger_propositions=25 / ledger_theorem_kinds=25 / mapping_rows=9 / statement_surplus=[]）、refs 1 条（proof-manuscripts.tex:2 app:refs，已知 000002 wontfix）、text_integrity 0。\\n\\n**仍 open 的 findings（我这一轮新落的，逐条给位置与理由）**：\\n1) 000025（error，证据 / 体例；main.tex:348、356、365）—— 三条 conjecture 的括注把读者指向的台账行与论文自己的呈现相左：conj:main→stmt:000368 现行 status=abandoned（abandon_kind=math_error，2026-12-17T07:34 撤）；conj:even/conj:odd→stmt:000399/stmt:000400 现行 kind=theorem、status=active、grade=pre_theorem（V 签成立），而正文写「stated as a conjecture, no proof is claimed here」；附录 A（419「carry no row in that mapping」、433「no proof record attaches to them」）在论文内部也不给这三处指针可解析的落点。最小修法：删掉 348/356/365 三处括注（174/231/264/307 四处已证结论的保留，仍满足验收「结果章节引台账」）后重编；若坚持保留，须由 B 把三条猜想各落成现行可解析的 conjecture 行（000399/000400 撤到猜想档、000368 重新落行）并同步改附录 A 419/433。\\n2) 000024（warning）—— 与 000025 同一件事的初稿，是我第 48 步先按 warning 落、第 56 步才按 error 重落造成的重复；以 000025 为准。\\n3) 000023（warning，体例；main.tex:174 起 7 处）—— 括注写「\\\\emph{(Ledger entry: …)}」把台账过程语写进正文（审稿清单 B③ 过程词），是 round 19 修掉 000020 之后的回归（当时写的是「Project ledger entry:」）。最小修法：只留标识符、去掉过程语，或整体挪进附录 A。\\n4) 000005（error，status=wontfix，本轮已复登复核）—— \\\\appendix（main.tex:411）之前 7 处 stmt: 编号（174、231、264、307、348、356、365），计数 7≠0；沿用 M 第 5 轮裁定（收工门 acceptance 要求正文结果章节引台账）维持 wontfix，不要求删。\\n5) 000002（warning，wontfix）—— proof-manuscripts.tex:2 \\\\label{app:refs} 前",
+ "payload_sha256": "dad78c99ab7e16eba19ab3de6de34f34487be606c35f75208dbe047d66206d3a",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000254"
+}

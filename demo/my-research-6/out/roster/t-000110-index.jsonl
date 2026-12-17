@@ -1,0 +1,1 @@
+{"at": "2026-12-17T02:02:53+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000110", "role": "H", "seq": 1, "task_id": "t-000117", "task_text": "复送审校（doc_id=000000）：请对现行论文包复判，并把 M 的裁定写进 review_report。落点：out/package/main.tex（sha256 d7224a44d58fdfa34471eb3355c26e682cb2cd8ed39399442a0115b9028e8319，494 行 / 32195 字节，本轮未改动）+ out/package/main.pdf（COM"}

@@ -4,11 +4,15 @@
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000051.md",
-        "2": "manuscripts/B/b-proof-000066.md"
+        "2": "manuscripts/B/b-proof-000066.md",
+        "3": "manuscripts/B/b-proof-000088.md",
+        "4": "manuscripts/B/b-proof-000089.md"
       },
       "manuscript_sha256": {
         "1": "afb6ab55e41c917d83efa7231e50189f396488842aceb37cf861f3d5fab00bbc",
-        "2": "afb6ab55e41c917d83efa7231e50189f396488842aceb37cf861f3d5fab00bbc"
+        "2": "afb6ab55e41c917d83efa7231e50189f396488842aceb37cf861f3d5fab00bbc",
+        "3": "dc65475f8420c2cff322b771bd8028d0b9db81527081da118c06ff10bdbe97cd",
+        "4": "afb6ab55e41c917d83efa7231e50189f396488842aceb37cf861f3d5fab00bbc"
       },
       "_statement_amend_history": [
         {
@@ -71,7 +75,7 @@
       "line_range": "",
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
-      "manuscript_id": "000051",
+      "manuscript_id": "000088",
       "manuscript_family": "b-proof"
     },
     {
@@ -143,11 +147,15 @@
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
       "manuscripts": {
-        "1": "manuscripts/B/b-proof-000067.md"
+        "1": "manuscripts/B/b-proof-000067.md",
+        "2": "manuscripts/B/b-proof-000090.md"
       },
       "manuscript_sha256": {
-        "1": "7ddb2dddf14878d58ecbd4212cbd02f4bfac5f709ed4699aa709ca5ef7f386e0"
-      }
+        "1": "7ddb2dddf14878d58ecbd4212cbd02f4bfac5f709ed4699aa709ca5ef7f386e0",
+        "2": "7ddb2dddf14878d58ecbd4212cbd02f4bfac5f709ed4699aa709ca5ef7f386e0"
+      },
+      "manuscript_id": "000067",
+      "manuscript_family": "b-proof"
     },
     {
       "_statement_amend_history": [
@@ -231,26 +239,32 @@
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
       "manuscripts": {
-        "1": "manuscripts/B/b-proof-000068.md"
+        "1": "manuscripts/B/b-proof-000068.md",
+        "2": "manuscripts/B/b-proof-000091.md"
       },
       "manuscript_sha256": {
-        "1": "5618a255c8860401f66c75b7cfb185c529f6ae4f02b00183a11ef4f225f80827"
-      }
+        "1": "5618a255c8860401f66c75b7cfb185c529f6ae4f02b00183a11ef4f225f80827",
+        "2": "5618a255c8860401f66c75b7cfb185c529f6ae4f02b00183a11ef4f225f80827"
+      },
+      "manuscript_id": "000068",
+      "manuscript_family": "b-proof"
     },
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000009.md",
         "2": "manuscripts/B/b-proof-000019.md",
         "3": "manuscripts/B/b-proof-000040.md",
-        "4": "manuscripts/B/b-proof-000069.md"
+        "4": "manuscripts/B/b-proof-000069.md",
+        "5": "manuscripts/B/b-proof-000092.md"
       },
       "manuscript_sha256": {
         "1": "c0ef33ce699f43b6504f6446ff3155d4010521d3b220e6eeb2b973a21e34b982",
         "2": "c0ef33ce699f43b6504f6446ff3155d4010521d3b220e6eeb2b973a21e34b982",
         "3": "c0ef33ce699f43b6504f6446ff3155d4010521d3b220e6eeb2b973a21e34b982",
-        "4": "c0ef33ce699f43b6504f6446ff3155d4010521d3b220e6eeb2b973a21e34b982"
+        "4": "c0ef33ce699f43b6504f6446ff3155d4010521d3b220e6eeb2b973a21e34b982",
+        "5": "c0ef33ce699f43b6504f6446ff3155d4010521d3b220e6eeb2b973a21e34b982"
       },
-      "manuscript_id": "000040",
+      "manuscript_id": "000069",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -318,14 +332,16 @@
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000020.md",
         "2": "manuscripts/B/b-proof-000041.md",
-        "3": "manuscripts/B/b-proof-000070.md"
+        "3": "manuscripts/B/b-proof-000070.md",
+        "4": "manuscripts/B/b-proof-000093.md"
       },
       "manuscript_sha256": {
         "1": "c78daa524dc99cc72fdf3719008f13372d32e1cbcf3e9f9fb33e48fa5aac5db5",
         "2": "c78daa524dc99cc72fdf3719008f13372d32e1cbcf3e9f9fb33e48fa5aac5db5",
-        "3": "c78daa524dc99cc72fdf3719008f13372d32e1cbcf3e9f9fb33e48fa5aac5db5"
+        "3": "c78daa524dc99cc72fdf3719008f13372d32e1cbcf3e9f9fb33e48fa5aac5db5",
+        "4": "c78daa524dc99cc72fdf3719008f13372d32e1cbcf3e9f9fb33e48fa5aac5db5"
       },
-      "manuscript_id": "000041",
+      "manuscript_id": "000070",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -398,15 +414,17 @@
         "1": "manuscripts/B/b-proof-000010.md",
         "2": "manuscripts/B/b-proof-000021.md",
         "3": "manuscripts/B/b-proof-000042.md",
-        "4": "manuscripts/B/b-proof-000071.md"
+        "4": "manuscripts/B/b-proof-000071.md",
+        "5": "manuscripts/B/b-proof-000094.md"
       },
       "manuscript_sha256": {
         "1": "bd9fff4997cc6c70cd4c3821bab4826d565a19b916220004c9c35d8a079337c1",
         "2": "bd9fff4997cc6c70cd4c3821bab4826d565a19b916220004c9c35d8a079337c1",
         "3": "bd9fff4997cc6c70cd4c3821bab4826d565a19b916220004c9c35d8a079337c1",
-        "4": "bd9fff4997cc6c70cd4c3821bab4826d565a19b916220004c9c35d8a079337c1"
+        "4": "bd9fff4997cc6c70cd4c3821bab4826d565a19b916220004c9c35d8a079337c1",
+        "5": "bd9fff4997cc6c70cd4c3821bab4826d565a19b916220004c9c35d8a079337c1"
       },
-      "manuscript_id": "000042",
+      "manuscript_id": "000071",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -473,11 +491,13 @@
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000052.md",
-        "2": "manuscripts/B/b-proof-000072.md"
+        "2": "manuscripts/B/b-proof-000072.md",
+        "3": "manuscripts/B/b-proof-000095.md"
       },
       "manuscript_sha256": {
         "1": "b301998294f85e8782a33a31cb0f768ebe76231b78d3acb8f8f76cfa592e8640",
-        "2": "b301998294f85e8782a33a31cb0f768ebe76231b78d3acb8f8f76cfa592e8640"
+        "2": "b301998294f85e8782a33a31cb0f768ebe76231b78d3acb8f8f76cfa592e8640",
+        "3": "b301998294f85e8782a33a31cb0f768ebe76231b78d3acb8f8f76cfa592e8640"
       },
       "_statement_amend_history": [
         {
@@ -545,7 +565,7 @@
       "line_range": "",
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
-      "manuscript_id": "000052",
+      "manuscript_id": "000072",
       "manuscript_family": "b-proof"
     },
     {
@@ -553,15 +573,17 @@
         "1": "manuscripts/B/b-proof-000011.md",
         "2": "manuscripts/B/b-proof-000022.md",
         "3": "manuscripts/B/b-proof-000043.md",
-        "4": "manuscripts/B/b-proof-000073.md"
+        "4": "manuscripts/B/b-proof-000073.md",
+        "5": "manuscripts/B/b-proof-000096.md"
       },
       "manuscript_sha256": {
         "1": "34bcabbd5f20767793f9998a5a1952106b6992d302513db8fe49b1d0e8b353cc",
         "2": "34bcabbd5f20767793f9998a5a1952106b6992d302513db8fe49b1d0e8b353cc",
         "3": "34bcabbd5f20767793f9998a5a1952106b6992d302513db8fe49b1d0e8b353cc",
-        "4": "34bcabbd5f20767793f9998a5a1952106b6992d302513db8fe49b1d0e8b353cc"
+        "4": "34bcabbd5f20767793f9998a5a1952106b6992d302513db8fe49b1d0e8b353cc",
+        "5": "34bcabbd5f20767793f9998a5a1952106b6992d302513db8fe49b1d0e8b353cc"
       },
-      "manuscript_id": "000043",
+      "manuscript_id": "000073",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -630,15 +652,17 @@
         "1": "manuscripts/B/b-proof-000012.md",
         "2": "manuscripts/B/b-proof-000023.md",
         "3": "manuscripts/B/b-proof-000044.md",
-        "4": "manuscripts/B/b-proof-000074.md"
+        "4": "manuscripts/B/b-proof-000074.md",
+        "5": "manuscripts/B/b-proof-000097.md"
       },
       "manuscript_sha256": {
         "1": "c8c4d9822848c040c4438900775198be712b408e5c554edd3a7b5eb6bb712d72",
         "2": "c8c4d9822848c040c4438900775198be712b408e5c554edd3a7b5eb6bb712d72",
         "3": "c8c4d9822848c040c4438900775198be712b408e5c554edd3a7b5eb6bb712d72",
-        "4": "c8c4d9822848c040c4438900775198be712b408e5c554edd3a7b5eb6bb712d72"
+        "4": "c8c4d9822848c040c4438900775198be712b408e5c554edd3a7b5eb6bb712d72",
+        "5": "c8c4d9822848c040c4438900775198be712b408e5c554edd3a7b5eb6bb712d72"
       },
-      "manuscript_id": "000044",
+      "manuscript_id": "000074",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -705,11 +729,13 @@
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000053.md",
-        "2": "manuscripts/B/b-proof-000075.md"
+        "2": "manuscripts/B/b-proof-000075.md",
+        "3": "manuscripts/B/b-proof-000098.md"
       },
       "manuscript_sha256": {
         "1": "1d5304d55dba1d40d741cdb0fb41ba1c9e37e3511f179fdf9c28807bd4a5a4a4",
-        "2": "1d5304d55dba1d40d741cdb0fb41ba1c9e37e3511f179fdf9c28807bd4a5a4a4"
+        "2": "1d5304d55dba1d40d741cdb0fb41ba1c9e37e3511f179fdf9c28807bd4a5a4a4",
+        "3": "1d5304d55dba1d40d741cdb0fb41ba1c9e37e3511f179fdf9c28807bd4a5a4a4"
       },
       "_statement_amend_history": [
         {
@@ -772,7 +798,7 @@
       "line_range": "",
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
-      "manuscript_id": "000053",
+      "manuscript_id": "000075",
       "manuscript_family": "b-proof"
     },
     {
@@ -780,15 +806,17 @@
         "1": "manuscripts/B/b-proof-000013.md",
         "2": "manuscripts/B/b-proof-000024.md",
         "3": "manuscripts/B/b-proof-000045.md",
-        "4": "manuscripts/B/b-proof-000076.md"
+        "4": "manuscripts/B/b-proof-000076.md",
+        "5": "manuscripts/B/b-proof-000099.md"
       },
       "manuscript_sha256": {
         "1": "b4c6b8f7f83915bf55e7e8a24d96bb37d5286dc98b2a6c4aecd3203700b921eb",
         "2": "b4c6b8f7f83915bf55e7e8a24d96bb37d5286dc98b2a6c4aecd3203700b921eb",
         "3": "b4c6b8f7f83915bf55e7e8a24d96bb37d5286dc98b2a6c4aecd3203700b921eb",
-        "4": "b4c6b8f7f83915bf55e7e8a24d96bb37d5286dc98b2a6c4aecd3203700b921eb"
+        "4": "b4c6b8f7f83915bf55e7e8a24d96bb37d5286dc98b2a6c4aecd3203700b921eb",
+        "5": "b4c6b8f7f83915bf55e7e8a24d96bb37d5286dc98b2a6c4aecd3203700b921eb"
       },
-      "manuscript_id": "000045",
+      "manuscript_id": "000076",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -855,11 +883,13 @@
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000056.md",
-        "2": "manuscripts/B/b-proof-000077.md"
+        "2": "manuscripts/B/b-proof-000077.md",
+        "3": "manuscripts/B/b-proof-000100.md"
       },
       "manuscript_sha256": {
         "1": "22d62ecb31e77117b56fb75323e2804c6f7d7ba2c79591ca586a79ffebd27549",
-        "2": "22d62ecb31e77117b56fb75323e2804c6f7d7ba2c79591ca586a79ffebd27549"
+        "2": "22d62ecb31e77117b56fb75323e2804c6f7d7ba2c79591ca586a79ffebd27549",
+        "3": "22d62ecb31e77117b56fb75323e2804c6f7d7ba2c79591ca586a79ffebd27549"
       },
       "_statement_amend_history": [
         {
@@ -922,7 +952,7 @@
       "line_range": "",
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
-      "manuscript_id": "000056",
+      "manuscript_id": "000077",
       "manuscript_family": "b-proof"
     },
     {
@@ -930,15 +960,17 @@
         "1": "manuscripts/B/b-proof-000014.md",
         "2": "manuscripts/B/b-proof-000025.md",
         "3": "manuscripts/B/b-proof-000046.md",
-        "4": "manuscripts/B/b-proof-000078.md"
+        "4": "manuscripts/B/b-proof-000078.md",
+        "5": "manuscripts/B/b-proof-000101.md"
       },
       "manuscript_sha256": {
         "1": "8466eab7f89eab623f3f7cf886271e087ccbf61a476970abfe62db62dbabad9e",
         "2": "8466eab7f89eab623f3f7cf886271e087ccbf61a476970abfe62db62dbabad9e",
         "3": "8466eab7f89eab623f3f7cf886271e087ccbf61a476970abfe62db62dbabad9e",
-        "4": "8466eab7f89eab623f3f7cf886271e087ccbf61a476970abfe62db62dbabad9e"
+        "4": "8466eab7f89eab623f3f7cf886271e087ccbf61a476970abfe62db62dbabad9e",
+        "5": "8466eab7f89eab623f3f7cf886271e087ccbf61a476970abfe62db62dbabad9e"
       },
-      "manuscript_id": "000046",
+      "manuscript_id": "000078",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -1005,11 +1037,13 @@
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000057.md",
-        "2": "manuscripts/B/b-proof-000079.md"
+        "2": "manuscripts/B/b-proof-000079.md",
+        "3": "manuscripts/B/b-proof-000102.md"
       },
       "manuscript_sha256": {
         "1": "2b2d89702d7c2ee1f083c8c630c60e80ad29ccafad06e2784970e699051356f4",
-        "2": "2b2d89702d7c2ee1f083c8c630c60e80ad29ccafad06e2784970e699051356f4"
+        "2": "2b2d89702d7c2ee1f083c8c630c60e80ad29ccafad06e2784970e699051356f4",
+        "3": "2b2d89702d7c2ee1f083c8c630c60e80ad29ccafad06e2784970e699051356f4"
       },
       "_statement_amend_history": [
         {
@@ -1072,7 +1106,7 @@
       "line_range": "",
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
-      "manuscript_id": "000057",
+      "manuscript_id": "000079",
       "manuscript_family": "b-proof"
     },
     {
@@ -1080,15 +1114,17 @@
         "1": "manuscripts/B/b-proof-000015.md",
         "2": "manuscripts/B/b-proof-000026.md",
         "3": "manuscripts/B/b-proof-000047.md",
-        "4": "manuscripts/B/b-proof-000080.md"
+        "4": "manuscripts/B/b-proof-000080.md",
+        "5": "manuscripts/B/b-proof-000103.md"
       },
       "manuscript_sha256": {
         "1": "659cefbc5c50f044773f19cd77f1f50dfec6944f86af283b7010902ce9f2b064",
         "2": "659cefbc5c50f044773f19cd77f1f50dfec6944f86af283b7010902ce9f2b064",
         "3": "659cefbc5c50f044773f19cd77f1f50dfec6944f86af283b7010902ce9f2b064",
-        "4": "659cefbc5c50f044773f19cd77f1f50dfec6944f86af283b7010902ce9f2b064"
+        "4": "659cefbc5c50f044773f19cd77f1f50dfec6944f86af283b7010902ce9f2b064",
+        "5": "659cefbc5c50f044773f19cd77f1f50dfec6944f86af283b7010902ce9f2b064"
       },
-      "manuscript_id": "000047",
+      "manuscript_id": "000080",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -1157,11 +1193,13 @@
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000058.md",
-        "2": "manuscripts/B/b-proof-000081.md"
+        "2": "manuscripts/B/b-proof-000081.md",
+        "3": "manuscripts/B/b-proof-000104.md"
       },
       "manuscript_sha256": {
         "1": "89bcb8229fb8ea21a9557e74c4eb35ab6ccff20185ce0f836fb6140ccc27abc6",
-        "2": "89bcb8229fb8ea21a9557e74c4eb35ab6ccff20185ce0f836fb6140ccc27abc6"
+        "2": "89bcb8229fb8ea21a9557e74c4eb35ab6ccff20185ce0f836fb6140ccc27abc6",
+        "3": "89bcb8229fb8ea21a9557e74c4eb35ab6ccff20185ce0f836fb6140ccc27abc6"
       },
       "_statement_amend_history": [
         {
@@ -1224,7 +1262,7 @@
       "line_range": "",
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
-      "manuscript_id": "000058",
+      "manuscript_id": "000081",
       "manuscript_family": "b-proof"
     },
     {
@@ -1232,15 +1270,17 @@
         "1": "manuscripts/B/b-proof-000016.md",
         "2": "manuscripts/B/b-proof-000027.md",
         "3": "manuscripts/B/b-proof-000048.md",
-        "4": "manuscripts/B/b-proof-000082.md"
+        "4": "manuscripts/B/b-proof-000082.md",
+        "5": "manuscripts/B/b-proof-000105.md"
       },
       "manuscript_sha256": {
         "1": "fb2d0a07fc066d47aadb00bf30a743fa4aec140b54cc42de7217e54dd490dc0f",
         "2": "fb2d0a07fc066d47aadb00bf30a743fa4aec140b54cc42de7217e54dd490dc0f",
         "3": "fb2d0a07fc066d47aadb00bf30a743fa4aec140b54cc42de7217e54dd490dc0f",
-        "4": "fb2d0a07fc066d47aadb00bf30a743fa4aec140b54cc42de7217e54dd490dc0f"
+        "4": "fb2d0a07fc066d47aadb00bf30a743fa4aec140b54cc42de7217e54dd490dc0f",
+        "5": "fb2d0a07fc066d47aadb00bf30a743fa4aec140b54cc42de7217e54dd490dc0f"
       },
-      "manuscript_id": "000048",
+      "manuscript_id": "000082",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -1309,15 +1349,17 @@
         "1": "manuscripts/B/b-proof-000017.md",
         "2": "manuscripts/B/b-proof-000028.md",
         "3": "manuscripts/B/b-proof-000049.md",
-        "4": "manuscripts/B/b-proof-000083.md"
+        "4": "manuscripts/B/b-proof-000083.md",
+        "5": "manuscripts/B/b-proof-000106.md"
       },
       "manuscript_sha256": {
         "1": "ce17757c5289c7d7edd2872a1f56930f8bcbc3e73226cb58d18df9e9024dfc8e",
         "2": "ce17757c5289c7d7edd2872a1f56930f8bcbc3e73226cb58d18df9e9024dfc8e",
         "3": "ce17757c5289c7d7edd2872a1f56930f8bcbc3e73226cb58d18df9e9024dfc8e",
-        "4": "ce17757c5289c7d7edd2872a1f56930f8bcbc3e73226cb58d18df9e9024dfc8e"
+        "4": "ce17757c5289c7d7edd2872a1f56930f8bcbc3e73226cb58d18df9e9024dfc8e",
+        "5": "ce17757c5289c7d7edd2872a1f56930f8bcbc3e73226cb58d18df9e9024dfc8e"
       },
-      "manuscript_id": "000049",
+      "manuscript_id": "000083",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -1446,26 +1488,32 @@
       "created_at": "2026-12-08T19:00:05+08:00",
       "created_by": "secretary-B",
       "manuscripts": {
-        "1": "manuscripts/B/b-proof-000084.md"
+        "1": "manuscripts/B/b-proof-000084.md",
+        "2": "manuscripts/B/b-proof-000107.md"
       },
       "manuscript_sha256": {
-        "1": "6d1249336c53bfb8961b21cef7d41c7ec8c4090be72454e453d6718ba6933126"
-      }
+        "1": "6d1249336c53bfb8961b21cef7d41c7ec8c4090be72454e453d6718ba6933126",
+        "2": "6d1249336c53bfb8961b21cef7d41c7ec8c4090be72454e453d6718ba6933126"
+      },
+      "manuscript_id": "000084",
+      "manuscript_family": "b-proof"
     },
     {
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000018.md",
         "2": "manuscripts/B/b-proof-000029.md",
         "3": "manuscripts/B/b-proof-000050.md",
-        "4": "manuscripts/B/b-proof-000085.md"
+        "4": "manuscripts/B/b-proof-000085.md",
+        "5": "manuscripts/B/b-proof-000108.md"
       },
       "manuscript_sha256": {
         "1": "e819e721ab9a0105a94ec0cf7ae5ff4e476f085aac522fd95b57956515e0972e",
         "2": "e819e721ab9a0105a94ec0cf7ae5ff4e476f085aac522fd95b57956515e0972e",
         "3": "e819e721ab9a0105a94ec0cf7ae5ff4e476f085aac522fd95b57956515e0972e",
-        "4": "e819e721ab9a0105a94ec0cf7ae5ff4e476f085aac522fd95b57956515e0972e"
+        "4": "e819e721ab9a0105a94ec0cf7ae5ff4e476f085aac522fd95b57956515e0972e",
+        "5": "e819e721ab9a0105a94ec0cf7ae5ff4e476f085aac522fd95b57956515e0972e"
       },
-      "manuscript_id": "000050",
+      "manuscript_id": "000085",
       "manuscript_family": "b-proof",
       "_statement_amend_history": [
         {
@@ -4751,7 +4799,7 @@
       "manuscript_sha256": {
         "1": "67e47022e417af9c4daad49e9c570ba6de67331bac04d03a4ec34ed5b82aa77f",
         "2": "3f1fe7dd28547e82e746257236a533717870dfd5e09b3c8364868bfa24945b01",
-        "3": "5bca00b2440c6b54dc5fc752735b9382163b028155f90044384e6fd70db9ff82"
+        "3": "7fb05b191cdcf3ab46df565550b1536f47fe7d2ae52d06f3524f4d0a8d432213"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -4945,7 +4993,7 @@
       "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/E/e-proof-000007.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
       "quote_span": "",
       "quote_call_sha256": "",
-      "evidence_kind": "proof",
+      "evidence_kind": "cross_check",
       "bits": {
         "numeric": "pending",
         "proof": true,
@@ -5240,8 +5288,8 @@
       ],
       "proof_no": 2,
       "proof_sha256": "033b39762dc6569f0baecc3a735de169923307e749148646f2e7313f0146df11",
-      "manuscript_id": "000063",
-      "manuscript_family": "b-proof",
+      "manuscript_id": "000005",
+      "manuscript_family": "f-proof",
       "manuscripts": {
         "1": "manuscripts/B/b-proof-000005.md",
         "2": "manuscripts/F/f-proof-000005.md",
@@ -11680,7 +11728,9 @@
         "numeric": "pending",
         "proof": true,
         "reviewed": true,
-        "formal": "pending",
+        "formal": {
+          "1": "verified"
+        },
         "audited": false,
         "origin": "own_result",
         "evidence": {
@@ -11701,7 +11751,21 @@
             "manuscript_checked": true
           },
           "reviewed_source": "",
-          "formal": {},
+          "formal": {
+            "checker": "lean 4.7.0",
+            "experiment_id": "500000",
+            "proof_no": 1,
+            "proof_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
+            "path_id": "",
+            "path_source": "L",
+            "code_path": "code/formal/formal-000002.lean",
+            "code_hash": "9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9",
+            "steps_path": "out/formal-logs/formal-000002.steps.jsonl",
+            "steps_sha256": "27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e",
+            "tri_state": "verified",
+            "recorded_by": "agent-L",
+            "verified": true
+          },
           "formal_reason": "",
           "audited_by": {},
           "reviewed_by_proof": {
@@ -11712,10 +11776,27 @@
           },
           "optimized_by_proof": {
             "1": true
+          },
+          "formal_by_proof": {
+            "1": {
+              "checker": "lean 4.7.0",
+              "experiment_id": "500000",
+              "proof_no": 1,
+              "proof_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
+              "path_id": "",
+              "path_source": "L",
+              "code_path": "code/formal/formal-000002.lean",
+              "code_hash": "9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9",
+              "steps_path": "out/formal-logs/formal-000002.steps.jsonl",
+              "steps_sha256": "27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e",
+              "tri_state": "verified",
+              "recorded_by": "agent-L",
+              "verified": true
+            }
           }
         },
         "voided_by": {},
-        "grade": "pre_theorem",
+        "grade": "theorem",
         "audited_badge": false
       },
       "status": "active",
@@ -11740,8 +11821,8 @@
       "_kind_upgrade": {
         "from": "conjecture",
         "to": "lemma",
-        "basis": "out/vsigns/c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216.json#u-000162 · 台账 verifications/pending/c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216.jsonl#u-000162",
-        "grade": "pre_theorem",
+        "basis": "out/vsigns/c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216.json#v-000002 · 台账 verifications/000165.jsonl#v-000002；bits.evidence.formal_by_proof[1]=verified",
+        "grade": "theorem",
         "by": "secretary-B",
         "at": "2026-12-12T11:43:47+08:00"
       },
@@ -11750,14 +11831,14 @@
       "_grade_recomputed": {
         "checked": true,
         "from": "strong_conjecture",
-        "to": "pre_theorem",
+        "to": "theorem",
         "from_kind": "cross_check",
-        "to_kind": "proof_review",
+        "to_kind": "proof",
         "channel": "text",
-        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=cross_check 只是读数，判定面读 `pre_theorem`",
-        "basis": "verifications/pending/c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216.jsonl#u-000162",
+        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=cross_check 只是读数，判定面读 `theorem`",
+        "basis": "verifications/000165.jsonl#v-000002",
         "proof_no": 1,
-        "at": "2026-12-12T11:43:47+08:00"
+        "at": "2026-12-16T09:15:09+08:00"
       }
     },
     {
@@ -12234,7 +12315,7 @@
       },
       "manuscript_sha256": {
         "1": "25fd67666a37e46da3125d1f02f91269eec7d40ece07094ad0519e7e01ea6053",
-        "2": "bb99e9d971198ac3d3ea0d35c1c964f6aa150f3428b3b88c915da2e226161221"
+        "2": "32e6c401bf1329b141a4e57d33c3641f7d0919245baa17ec55e6aeea1c25cd63"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -12383,8 +12464,8 @@
       "created_by_role": "secretary-B",
       "proof_no": 1,
       "proof_sha256": "dd1b21f6e9066b5f15b6e4ff7aaee32ed5fbe0d55248ea4a448f7157c8416be6",
-      "manuscript_id": "000036",
-      "manuscript_family": "b-proof",
+      "manuscript_id": "000033",
+      "manuscript_family": "e-proof",
       "manuscripts": {
         "1": "manuscripts/E/e-proof-000033.md",
         "2": "manuscripts/B/b-proof-000032.md",
@@ -14572,8 +14653,8 @@
       "created_by_role": "secretary-B",
       "proof_no": 1,
       "proof_sha256": "2c192bad564b9d10ff12c0a689ec12802c32a72c0164e9f7ab151641370008be",
-      "manuscript_id": "000035",
-      "manuscript_family": "b-proof",
+      "manuscript_id": "000039",
+      "manuscript_family": "e-proof",
       "manuscripts": {
         "1": "manuscripts/E/e-proof-000039.md",
         "2": "manuscripts/B/b-proof-000035.md"
@@ -25248,6 +25329,117 @@
       ]
     },
     {
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "连通无桥 k-正则图的短有向圈参数定理",
+        "same_as": "",
+        "basis": "条件：本条条件为 n≥3 及连通、无桥、k-正则简单图类 𝒢(n,k) 与参数 p(G)、f(n,k)、g(n) 的定义；候选 000062 的条件是定向图最小半度 δ0(G)≥(1/2−c)n 且涉及 divisibility barrier，条件不同；结论：本条结论是 (i) 𝒢(n,k) 非空判据、(ii) f(n,k)=3 当且仅当 k>n/2 且 𝒢(n,k) 非空、(iii) g(n) 的定义与取值公式；候选 000062 的结论是存在 cyclic triangle factor，结论不同；候选 000072：条件为 n≥4 的简单 k-正则图且 n/2<k≤n−1，结论为每个顶点落在某个三角形里；与本条条件、结论均不同；候选 000167：条件为简单图中按定向极大的三角形族，结论为极大有向三角形族的顶点与边性质 (i)(ii)；与本条条件、结论均不同；本条与候选表三条的条件组和结论组均不一致，只是主题相关。",
+        "reason": "本条与候选表三条的条件组和结论组均不一致，只是主题相关。",
+        "reused": false,
+        "seam_source": "secretary（LlmSeam.for_secretary）",
+        "seam_attempted": true,
+        "at": "2026-12-13T03:59:21+08:00"
+      },
+      "created_by_role": "secretary-B",
+      "proof_authors": [
+        "F"
+      ],
+      "proof_author_codes": [
+        "t-000066"
+      ],
+      "proof_no": 1,
+      "proof_sha256": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637",
+      "manuscript_id": "000059",
+      "manuscript_family": "b-proof",
+      "manuscripts": {
+        "1": "manuscripts/B/b-proof-000059.md",
+        "2": "manuscripts/B/b-proof-000055.md",
+        "3": "manuscripts/B/b-proof-000059.md",
+        "4": "manuscripts/B/b-proof-000060.md",
+        "5": "manuscripts/B/b-proof-000061.md",
+        "6": "manuscripts/B/b-proof-000087.md"
+      },
+      "manuscript_sha256": {
+        "1": "9baf1b9fd91fe2387436b9e4177c03162dc554ced0eab932c9510be93b679095",
+        "2": "c789dc4edf6fc2b4ab7f0fbfef7bb7144a1fc02c27b7839d2ef2e05599d6a5ce",
+        "3": "d827a8cfbb42a76b8f93d2d1484a7d8453fce721a04a918e9bdbf7f6080478ac",
+        "4": "9582ed8cb56ba616b554e8e0f70a936cdab26decd66e26eef5a7454798a9f02d",
+        "5": "dc3f2665c8331560b0d5767f35acdcec60424517e259676ba54a6b24f6eb4d67",
+        "6": "32838b2271a7e9f4bbc70c68a127b0b6dcb0cf05d21c0b490db8df06334866d7"
+      },
+      "_grade_recomputed": {
+        "checked": true,
+        "from": "conjecture",
+        "to": "pre_theorem",
+        "from_kind": "heuristic",
+        "to_kind": "proof_review",
+        "channel": "text",
+        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+        "basis": "verifications/pending/c18569a2222378bb8b06f0610d379e027c3f147e69da3205c6ca1dc1be3d6653.jsonl#u-000241",
+        "proof_no": 1,
+        "at": "2026-12-13T03:59:22+08:00"
+      },
+      "proof_history": [
+        {
+          "text": "1. 记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3 与 p(H) ≥ 3 三件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n5. 无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。（c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）\n7. (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000205）\n8. (ii) 的必要方向所需的下界。设 H 是任一简单图，D 是 H 的任一定向。按在册概念 oriented graph 的口径（stmt:000002），D 无自环，且任意两顶点之间至多一条有向边。D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 有自环，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；即对每个简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞（当这样的定向不存在时）。（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对一切简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000205、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅（否则 f(n,k) 没有定义）。若 n ≥ 4，按在册命题 stmt:000064（n ≥ 4 时若 𝒢(n,k) ≠ ∅ 与 f(n,k) = 3 同时成立，则 k > n/2，且 n 为奇数时这样的 k 必为偶数）得 k > n/2。若 n = 3，则 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2。两种情形都得到 k > n/2。（依据：stmt:000064）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。两条合起来即：对满足 2 ≤ k ≤ n−1 的整数 k，f(n,k) = 3 当且仅当 k > n/2 且 𝒢(n,k) ≠ ∅。这就是 (ii)。（依据：stmt:000064、stmt:000205）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000064、stmt:000205、stmt:000059）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000064、stmt:000059）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000064、stmt:000059）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2；而 C₃ = Cay(Z₃, {±1}) ∈ 𝒢(3,2)（第 2、4、5 步的构造），且 2k = 4 > 3，于是第 8 步给出 p(C₃) ≥ 3、stmt:000205 给出 p(C₃) = 3，故 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000205、stmt:000002、stmt:000059）",
+          "sha": "c18569a2222378bb8b06f0610d379e027c3f147e69da3205c6ca1dc1be3d6653",
+          "at": "2026-12-13T06:46:41+08:00",
+          "replaced_by": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637"
+        }
+      ],
+      "proofs": [
+        {
+          "proof_no": 4,
+          "text": "1. 记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3 与 p(H) = +∞ 这四件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i ≠ n−i，且 i ≠ 0。再看两两不同：若 1 ≤ i < j ≤ k/2 且 i = n−j，则 i + j = n，但 i + j ≤ 2·(k/2) = k ≤ n−1，矛盾；i = j 与 n−i = n−j 都直接给出 i = j。于是 ±1, …, ±k/2 这 k 个剩余类两两不同，S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且由构造 S = −S、0 ∉ S。（依据：stmt:000059）\n\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。再看 {±1, …, ±(k−1)/2} 内部两两不同：若 1 ≤ i < j ≤ (k−1)/2 且 i = n−j，则 i + j = n，但 i + j ≤ k − 1 ≤ n − 2 < n，矛盾。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n\n5. 无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）\n\n7. (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000205）\n\n8. (ii) 的必要方向所需的下界：每个简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）\n\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对一切简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000205、stmt:000002）\n\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。要证 k > n/2，走反证：设 k ≤ n/2。由 𝒢(n,k) ≠ ∅ 得 2 ≤ k —— n ≥ 3 个顶点的连通 k-正则简单图既不能是 0-正则（0-正则连通图只有一个顶点），也不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2）；又 k-正则图各顶点度数之和为 nk，故 nk 为偶数。若 n = 3，则 k ≤ 3/2 与 k ≥ 2 矛盾，这一情形不会出现。以下设 n ≥ 4，按 n 的奇偶分两种情形，各造一个 n 个顶点的连通、无桥、k-正则简单图 G，并各取定一个顶点 v 使 N_G(v) 是独立集。\n\n情形 A（n 为偶数）。写 n = 2m（m ≥ 2）。取两个不交的集合 X = {x_i : i ∈ Z_m} 与 Y = {y_i : i ∈ Z_m}，令顶点集为 X ∪ Y，边集为 {x_i y_j : i, j ∈ Z_m 且 (j − i) mod m ∈ {0, 1, …, k−1}}。这个定义合法：由 k ≤ n/2 = m 知 {0, 1, …, k−1} 在 Z_m 中恰含 k 个元素。每条边都连接 X 与 Y 中的顶点，故无自环；每条边的两个端点唯一确定一对指标，故同一对顶点之间至多一条边：G 是简单图。对每个 x_i，满足 (j − i) mod m ∈ {0, …, k−1} 的 j 恰有 k 个（j ↦ (j − i) mod m 是 Z_m 的双射）；对每个 y_j 同理恰有 k 个 i 满足该条件；故每个顶点度数都是 k，按在册概念 k-regular graphs（stmt:000059）的口径 G 是 k-正则的。因 k ≥ 2，{0, …, k−1} 含 0 与 1，于是 x_0, y_0, x_{m−1}, y_{m−1}, x_{m−2}, y_{m−2}, …, x_1, y_1, x_0 依次相邻（各步的偏移为 0 或 1），这是含全部 2m = n 个顶点的圈。由此 G 连通；又 G 的每条边都含于某个圈：若这条边本身在这个圈上，它就是这个圈的一条边；否则它的两个端点都在这个圈上，这条边连同圈上连接这两点的那一段路就构成一个圈。故 G 无桥。取 v = x_0：N_G(x_0) = {y_0, y_1, …, y_{k−1}} ⊆ Y，而 Y 内没有 G 的边，故 N_G(x_0) 是独立集。\n\n情形 B（n 为奇数）。由 nk 为偶数与 n 奇得 k 为偶数；又 k ≤ n/2 与 n 奇给出 k ≤ (n−1)/2。写 n = 2m − 1（于是 n ≥ 5 给出 m ≥ 3），并注意这时 k ≤ m − 1。取 X = {x_i : i ∈ Z_m}、Y = {y_i : i ∈ Z_m}，先令 B 是顶点集 X ∪ Y 上的简单图，边集为 {x_i y_j : (j − i) mod m ∈ {0, 1, …, k−1}}（定义合法、每个顶点在 B 中度数都是 k，理由同情形 A）。从 B 中删去顶点 x_0 及与之相接的 k 条边，再添上 k/2 条新边 y_0y_1, y_2y_3, …, y_{k−2}y_{k−1}，所得图记为 G：它有 2m − 1 = n 个顶点。逐个核对度数：x_i（i ≠ 0）的度数仍是 k；y_j 当 j ≤ k−1 时在 B 中与 x_0 相邻（偏移 j ∈ {0, …, k−1}），删去 x_0 后降为 k − 1，但此时 j 可唯一写成 2t 或 2t+1（t ≤ k/2 − 1），故它恰是一条新边的端点，度数恢复为 k；y_j 当 j ≥ k 时在 B 中不与 x_0 相邻、也不入新边，度数仍是 k。故 G 是 k-正则的（stmt:000059 的口径）；G 是简单图（新边都在 Y 内，与 X–Y 边不重复）。再看顶点链：在 B 中 y_0, x_{m−1}, y_{m−1}, x_{m−2}, y_{m−2}, …, x_1, y_1 依次相邻（各步的偏移为 1 或 0，都在 {0, …, k−1} 内），它经过全部 y 与全部 x_i（i ≠ 0），共 2m − 1 = n 个顶点；再添上 y_1 与 y_0 之间的那条新边，就闭成一个含全部 n 个顶点的圈。由此 G 连通；又 G 的每条边都含于某个圈（理由与情形 A 相同：在圈上的边由该圈给出，不在圈上的边连同圈上连接其两端的那一段路给出一个圈）。故 G 无桥。取 v = y_k（k ≤ m − 1 保证这个顶点存在）：N_G(y_k) = {x_k, x_{k−1}, …, x_1} ⊆ X（注意 x_0 ∉ N_G(y_k)，因为偏移 k ∉ {0, …, k−1}），而 X 内没有 G 的边，故 N_G(y_k) 是独立集。\n\n收尾（两种情形共用）。按在册概念 oriented graph（stmt:000002）的口径，G 的定向不会产生长度 1 或 2 的有向圈（前者需要自环、后者需要同一对顶点之间有两条边，第 8 步已核过这理由）；而任何经过 v 的长度 3 的有向圈都要 v 的某两个邻点相邻，与 N_G(v) 是独立集矛盾。所以 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上；于是若 G 的某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 也必落在其中一条上，矛盾；故 p(G) ≥ 4。于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} ≥ 4，与 f(n,k) = 3 矛盾。因此 k > n/2。（依据：stmt:000059、stmt:000002）\n\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（其中 k ≥ 2 与 nk 为偶数由 𝒢(n,k) ≠ ∅ 得来，n = 3 一格已在第 10 步内处理；而 𝒢(n,k) ≠ ∅ 本身由 f(n,k) = 3 有定义所蕴含）。两条合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 的整数 k，f(n,k) = 3 当且仅当 k > n/2 且 𝒢(n,k) ≠ ∅。这就是 (ii)。（依据：stmt:000205、stmt:000002）\n\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000205）\n\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059）\n\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059）\n\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000205 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对一切简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000205、stmt:000002、stmt:000059）",
+          "proof_sha256": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637",
+          "created_at": "2026-12-16T02:29:34+08:00"
+        }
+      ],
+      "_statement_amend_history": [
+        {
+          "at": "2026-12-17T03:03:10+08:00",
+          "by": "secretary-B",
+          "task_id": "t-000149",
+          "changes": {
+            "status": {
+              "from": "active",
+              "to": "abandoned"
+            },
+            "quote_reason": {
+              "from": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000015.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+              "to": "abandoned@2026-12-17T03:03:10+08:00@{\"abandon_basis\":\"第 11 步按命题原文的 (ii) 使用 f(n,k)=3，而 (ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义，第 11 步的推理因此不成立。\",\"abandon_kind\":\"math_error\",\"defect_ref\":\"verifications/000368.jsonl#v-000011\"}"
+            }
+          }
+        },
+        {
+          "at": "2026-12-17T03:16:55+08:00",
+          "by": "secretary-B",
+          "task_id": "t-000153",
+          "changes": {
+            "status": {
+              "from": "abandoned",
+              "to": "active"
+            }
+          }
+        },
+        {
+          "at": "2026-12-17T07:34:00+08:00",
+          "by": "secretary-B",
+          "task_id": "t-000250",
+          "changes": {
+            "status": {
+              "from": "active",
+              "to": "abandoned"
+            },
+            "quote_reason": {
+              "from": "abandoned@2026-12-17T03:03:10+08:00@{\"abandon_basis\":\"第 11 步按命题原文的 (ii) 使用 f(n,k)=3，而 (ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义，第 11 步的推理因此不成立。\",\"abandon_kind\":\"math_error\",\"defect_ref\":\"verifications/000368.jsonl#v-000011\"}",
+              "to": "abandoned@2026-12-17T07:34:00+08:00@{\"abandon_basis\":\"第 11 步：(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义\",\"abandon_kind\":\"math_error\",\"defect_ref\":\"verifications/000368.jsonl#v-000011\"}"
+            }
+          }
+        }
+      ],
       "stmt_id": "000368",
       "origin": "own_result",
       "kind": "theorem",
@@ -25263,7 +25455,7 @@
       },
       "quote_verified": null,
       "quote_mode": "",
-      "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000015.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+      "quote_reason": "abandoned@2026-12-17T07:34:00+08:00@{\"abandon_basis\":\"第 11 步：(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义\",\"abandon_kind\":\"math_error\",\"defect_ref\":\"verifications/000368.jsonl#v-000011\"}",
       "quote_span": "",
       "quote_call_sha256": "",
       "evidence_kind": "heuristic",
@@ -25312,7 +25504,7 @@
         "grade": "pre_theorem",
         "audited_badge": false
       },
-      "status": "active",
+      "status": "abandoned",
       "derived_from": [
         "000002",
         "000006",
@@ -25328,75 +25520,7 @@
         "label": "manuscripts/F/f-proof-000015.md"
       },
       "created_at": "2026-12-13T03:59:21+08:00",
-      "created_by": "secretary-B",
-      "_proposition_adjudication": {
-        "checked": true,
-        "attempted": true,
-        "verdict": "different",
-        "canonical_name": "连通无桥 k-正则图的短有向圈参数定理",
-        "same_as": "",
-        "basis": "条件：本条条件为 n≥3 及连通、无桥、k-正则简单图类 𝒢(n,k) 与参数 p(G)、f(n,k)、g(n) 的定义；候选 000062 的条件是定向图最小半度 δ0(G)≥(1/2−c)n 且涉及 divisibility barrier，条件不同；结论：本条结论是 (i) 𝒢(n,k) 非空判据、(ii) f(n,k)=3 当且仅当 k>n/2 且 𝒢(n,k) 非空、(iii) g(n) 的定义与取值公式；候选 000062 的结论是存在 cyclic triangle factor，结论不同；候选 000072：条件为 n≥4 的简单 k-正则图且 n/2<k≤n−1，结论为每个顶点落在某个三角形里；与本条条件、结论均不同；候选 000167：条件为简单图中按定向极大的三角形族，结论为极大有向三角形族的顶点与边性质 (i)(ii)；与本条条件、结论均不同；本条与候选表三条的条件组和结论组均不一致，只是主题相关。",
-        "reason": "本条与候选表三条的条件组和结论组均不一致，只是主题相关。",
-        "reused": false,
-        "seam_source": "secretary（LlmSeam.for_secretary）",
-        "seam_attempted": true,
-        "at": "2026-12-13T03:59:21+08:00"
-      },
-      "created_by_role": "secretary-B",
-      "proof_authors": [
-        "F"
-      ],
-      "proof_author_codes": [
-        "t-000066"
-      ],
-      "proof_no": 1,
-      "proof_sha256": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637",
-      "manuscript_id": "000060",
-      "manuscript_family": "b-proof",
-      "manuscripts": {
-        "1": "manuscripts/B/b-proof-000060.md",
-        "2": "manuscripts/B/b-proof-000055.md",
-        "3": "manuscripts/B/b-proof-000059.md",
-        "4": "manuscripts/B/b-proof-000060.md",
-        "5": "manuscripts/B/b-proof-000061.md",
-        "6": "manuscripts/B/b-proof-000087.md"
-      },
-      "manuscript_sha256": {
-        "1": "9582ed8cb56ba616b554e8e0f70a936cdab26decd66e26eef5a7454798a9f02d",
-        "2": "c789dc4edf6fc2b4ab7f0fbfef7bb7144a1fc02c27b7839d2ef2e05599d6a5ce",
-        "3": "d827a8cfbb42a76b8f93d2d1484a7d8453fce721a04a918e9bdbf7f6080478ac",
-        "4": "9582ed8cb56ba616b554e8e0f70a936cdab26decd66e26eef5a7454798a9f02d",
-        "5": "dc3f2665c8331560b0d5767f35acdcec60424517e259676ba54a6b24f6eb4d67",
-        "6": "32838b2271a7e9f4bbc70c68a127b0b6dcb0cf05d21c0b490db8df06334866d7"
-      },
-      "_grade_recomputed": {
-        "checked": true,
-        "from": "conjecture",
-        "to": "pre_theorem",
-        "from_kind": "heuristic",
-        "to_kind": "proof_review",
-        "channel": "text",
-        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
-        "basis": "verifications/pending/c18569a2222378bb8b06f0610d379e027c3f147e69da3205c6ca1dc1be3d6653.jsonl#u-000241",
-        "proof_no": 1,
-        "at": "2026-12-13T03:59:22+08:00"
-      },
-      "proof_history": [
-        {
-          "text": "1. 记号与约定（本稿第一次引入，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3 与 p(H) ≥ 3 三件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n5. 无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。（c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）\n7. (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000205）\n8. (ii) 的必要方向所需的下界。设 H 是任一简单图，D 是 H 的任一定向。按在册概念 oriented graph 的口径（stmt:000002），D 无自环，且任意两顶点之间至多一条有向边。D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 有自环，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；即对每个简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞（当这样的定向不存在时）。（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对一切简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000205、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅（否则 f(n,k) 没有定义）。若 n ≥ 4，按在册命题 stmt:000064（n ≥ 4 时若 𝒢(n,k) ≠ ∅ 与 f(n,k) = 3 同时成立，则 k > n/2，且 n 为奇数时这样的 k 必为偶数）得 k > n/2。若 n = 3，则 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2。两种情形都得到 k > n/2。（依据：stmt:000064）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。两条合起来即：对满足 2 ≤ k ≤ n−1 的整数 k，f(n,k) = 3 当且仅当 k > n/2 且 𝒢(n,k) ≠ ∅。这就是 (ii)。（依据：stmt:000064、stmt:000205）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000064、stmt:000205、stmt:000059）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000064、stmt:000059）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000064、stmt:000059）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2；而 C₃ = Cay(Z₃, {±1}) ∈ 𝒢(3,2)（第 2、4、5 步的构造），且 2k = 4 > 3，于是第 8 步给出 p(C₃) ≥ 3、stmt:000205 给出 p(C₃) = 3，故 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000205、stmt:000002、stmt:000059）",
-          "sha": "c18569a2222378bb8b06f0610d379e027c3f147e69da3205c6ca1dc1be3d6653",
-          "at": "2026-12-13T06:46:41+08:00",
-          "replaced_by": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637"
-        }
-      ],
-      "proofs": [
-        {
-          "proof_no": 4,
-          "text": "1. 记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3 与 p(H) = +∞ 这四件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i ≠ n−i，且 i ≠ 0。再看两两不同：若 1 ≤ i < j ≤ k/2 且 i = n−j，则 i + j = n，但 i + j ≤ 2·(k/2) = k ≤ n−1，矛盾；i = j 与 n−i = n−j 都直接给出 i = j。于是 ±1, …, ±k/2 这 k 个剩余类两两不同，S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且由构造 S = −S、0 ∉ S。（依据：stmt:000059）\n\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。再看 {±1, …, ±(k−1)/2} 内部两两不同：若 1 ≤ i < j ≤ (k−1)/2 且 i = n−j，则 i + j = n，但 i + j ≤ k − 1 ≤ n − 2 < n，矛盾。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n\n5. 无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）\n\n7. (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000205（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000205）\n\n8. (ii) 的必要方向所需的下界：每个简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）\n\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对一切简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000205、stmt:000002）\n\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。要证 k > n/2，走反证：设 k ≤ n/2。由 𝒢(n,k) ≠ ∅ 得 2 ≤ k —— n ≥ 3 个顶点的连通 k-正则简单图既不能是 0-正则（0-正则连通图只有一个顶点），也不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2）；又 k-正则图各顶点度数之和为 nk，故 nk 为偶数。若 n = 3，则 k ≤ 3/2 与 k ≥ 2 矛盾，这一情形不会出现。以下设 n ≥ 4，按 n 的奇偶分两种情形，各造一个 n 个顶点的连通、无桥、k-正则简单图 G，并各取定一个顶点 v 使 N_G(v) 是独立集。\n\n情形 A（n 为偶数）。写 n = 2m（m ≥ 2）。取两个不交的集合 X = {x_i : i ∈ Z_m} 与 Y = {y_i : i ∈ Z_m}，令顶点集为 X ∪ Y，边集为 {x_i y_j : i, j ∈ Z_m 且 (j − i) mod m ∈ {0, 1, …, k−1}}。这个定义合法：由 k ≤ n/2 = m 知 {0, 1, …, k−1} 在 Z_m 中恰含 k 个元素。每条边都连接 X 与 Y 中的顶点，故无自环；每条边的两个端点唯一确定一对指标，故同一对顶点之间至多一条边：G 是简单图。对每个 x_i，满足 (j − i) mod m ∈ {0, …, k−1} 的 j 恰有 k 个（j ↦ (j − i) mod m 是 Z_m 的双射）；对每个 y_j 同理恰有 k 个 i 满足该条件；故每个顶点度数都是 k，按在册概念 k-regular graphs（stmt:000059）的口径 G 是 k-正则的。因 k ≥ 2，{0, …, k−1} 含 0 与 1，于是 x_0, y_0, x_{m−1}, y_{m−1}, x_{m−2}, y_{m−2}, …, x_1, y_1, x_0 依次相邻（各步的偏移为 0 或 1），这是含全部 2m = n 个顶点的圈。由此 G 连通；又 G 的每条边都含于某个圈：若这条边本身在这个圈上，它就是这个圈的一条边；否则它的两个端点都在这个圈上，这条边连同圈上连接这两点的那一段路就构成一个圈。故 G 无桥。取 v = x_0：N_G(x_0) = {y_0, y_1, …, y_{k−1}} ⊆ Y，而 Y 内没有 G 的边，故 N_G(x_0) 是独立集。\n\n情形 B（n 为奇数）。由 nk 为偶数与 n 奇得 k 为偶数；又 k ≤ n/2 与 n 奇给出 k ≤ (n−1)/2。写 n = 2m − 1（于是 n ≥ 5 给出 m ≥ 3），并注意这时 k ≤ m − 1。取 X = {x_i : i ∈ Z_m}、Y = {y_i : i ∈ Z_m}，先令 B 是顶点集 X ∪ Y 上的简单图，边集为 {x_i y_j : (j − i) mod m ∈ {0, 1, …, k−1}}（定义合法、每个顶点在 B 中度数都是 k，理由同情形 A）。从 B 中删去顶点 x_0 及与之相接的 k 条边，再添上 k/2 条新边 y_0y_1, y_2y_3, …, y_{k−2}y_{k−1}，所得图记为 G：它有 2m − 1 = n 个顶点。逐个核对度数：x_i（i ≠ 0）的度数仍是 k；y_j 当 j ≤ k−1 时在 B 中与 x_0 相邻（偏移 j ∈ {0, …, k−1}），删去 x_0 后降为 k − 1，但此时 j 可唯一写成 2t 或 2t+1（t ≤ k/2 − 1），故它恰是一条新边的端点，度数恢复为 k；y_j 当 j ≥ k 时在 B 中不与 x_0 相邻、也不入新边，度数仍是 k。故 G 是 k-正则的（stmt:000059 的口径）；G 是简单图（新边都在 Y 内，与 X–Y 边不重复）。再看顶点链：在 B 中 y_0, x_{m−1}, y_{m−1}, x_{m−2}, y_{m−2}, …, x_1, y_1 依次相邻（各步的偏移为 1 或 0，都在 {0, …, k−1} 内），它经过全部 y 与全部 x_i（i ≠ 0），共 2m − 1 = n 个顶点；再添上 y_1 与 y_0 之间的那条新边，就闭成一个含全部 n 个顶点的圈。由此 G 连通；又 G 的每条边都含于某个圈（理由与情形 A 相同：在圈上的边由该圈给出，不在圈上的边连同圈上连接其两端的那一段路给出一个圈）。故 G 无桥。取 v = y_k（k ≤ m − 1 保证这个顶点存在）：N_G(y_k) = {x_k, x_{k−1}, …, x_1} ⊆ X（注意 x_0 ∉ N_G(y_k)，因为偏移 k ∉ {0, …, k−1}），而 X 内没有 G 的边，故 N_G(y_k) 是独立集。\n\n收尾（两种情形共用）。按在册概念 oriented graph（stmt:000002）的口径，G 的定向不会产生长度 1 或 2 的有向圈（前者需要自环、后者需要同一对顶点之间有两条边，第 8 步已核过这理由）；而任何经过 v 的长度 3 的有向圈都要 v 的某两个邻点相邻，与 N_G(v) 是独立集矛盾。所以 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上；于是若 G 的某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 也必落在其中一条上，矛盾；故 p(G) ≥ 4。于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} ≥ 4，与 f(n,k) = 3 矛盾。因此 k > n/2。（依据：stmt:000059、stmt:000002）\n\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（其中 k ≥ 2 与 nk 为偶数由 𝒢(n,k) ≠ ∅ 得来，n = 3 一格已在第 10 步内处理；而 𝒢(n,k) ≠ ∅ 本身由 f(n,k) = 3 有定义所蕴含）。两条合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 的整数 k，f(n,k) = 3 当且仅当 k > n/2 且 𝒢(n,k) ≠ ∅。这就是 (ii)。（依据：stmt:000205、stmt:000002）\n\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000205）\n\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059）\n\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059）\n\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000205 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对一切简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000205、stmt:000002、stmt:000059）",
-          "proof_sha256": "5cdd09a91d44e3f879b47bea7853e3b38010416d1bd6521fe0ec2ced8a430637",
-          "created_at": "2026-12-16T02:29:34+08:00"
-        }
-      ]
+      "created_by": "secretary-B"
     },
     {
       "stmt_id": "000369",
@@ -27256,6 +27380,141 @@
       "created_by_role": "secretary-B",
       "proof_authors": [
         "G"
+      ]
+    },
+    {
+      "stmt_id": "000402",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "连通无桥 k-正则图的短有向圈参数定理",
+      "statement_text": "设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。",
+      "statement_full": "设 n ≥ 3 为整数。对整数 k 记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥（每条边都含于某个圈）、k-正则（每个顶点度数都等于 k）的简单图所成之类；对简单图 G 记 p(G) 为最小的正整数 m，使得 G 存在一个边定向、其中每个顶点都落在某条长度不超过 m 的有向圈上，若不存在这样的 m 则约定 p(G) = +∞；再令 f(n,k) = max{p(G) : G ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。则下述三条同时成立：(i) 若整数 k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，则 𝒢(n,k) ≠ ∅；(ii) 若整数 k 满足 2 ≤ k ≤ n−1 且 𝒢(n,k) ≠ ∅，则 f(n,k) = 3 当且仅当 k > n/2；(iii) g(n) 有定义，且 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；并且 g(n) 的取值为：n 为偶数且 n ≥ 4 时 g(n) = n/2 + 1，n ≥ 5 为奇数时 g(n) = 2⌈(n+1)/4⌉，n = 3 时 g(3) = 2。",
+      "proof_text": "1. 记号与约定（本稿第一次引入，这些只是记法，不是对命题的断言）。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，若 H 的每个顶点度数都等于 k；称 H 无桥，若 H 的每条边都含于 H 的某个圈。据此记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边（下文第 8 步用到这两条性质）。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H 记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m 就约定 p(H) = +∞（这是记法约定，下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅）、g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。本稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，故对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等且都不为 0；于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数得 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，故对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0；又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n/2 ≠ 0 因 n ≥ 4。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（要求 y − x ∈ S 或 x − y ∈ S，二者由 S = −S 等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y−x 与 x−y = n − (y−x) 对应同一对生成元，故不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）（依据：stmt:000059）\n5. 无桥。设 t ∈ S，考虑形如 {x, x+t} 的边。由平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身并把边集映到边集、保持邻接），每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 各中间步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 给出 k = 2（偶），S = {±1}，Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就是 (i)。（依据：stmt:000059）（依据：stmt:000059）\n7. (ii) 的充分方向，上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是按在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）（依据：stmt:000204）\n8. (ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，并取 G ∈ 𝒢(n,k)。由第 7 步得这个 G 满足 p(G) = 3；由第 8 步（对每个非空简单图成立）得 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）（依据：stmt:000204、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，本稿的 n ≥ 3 缺 n = 3 这一格，故下面先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）（依据：stmt:000063、stmt:000002、stmt:000059）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）（依据：stmt:000063、stmt:000204）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）（依据：stmt:000059、stmt:000063、stmt:000204）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）（依据：stmt:000059、stmt:000063）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）（依据：stmt:000059、stmt:000063）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）（依据：stmt:000204、stmt:000002、stmt:000059）",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000018.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "heuristic",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": true,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "1. 记号与约定。本步只固定记法，不对命题作任何断言。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，如果 H 的每个顶点度数都等于 k；称 H 无桥，如果 H 的每条边都含于 H 的某个圈。据此，记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边 —— 这两条性质在第 8 步要用到。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H，记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m，就约定 p(H) = +∞（下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。全稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另行设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分的结论。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，所以对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等，且都不为 0。于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数可知 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，所以对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0。又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n ≥ 4 给出 n/2 ≠ 0。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是它自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（由 S = −S，「y − x ∈ S」与「x − y ∈ S」等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y − x 与 x − y = n − (y − x) 对应同一对生成元，所以不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n5. 无桥性。设 t ∈ S，考虑形如 {x, x+t} 的边。平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身，并把边集映到边集、保持邻接），所以每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，而由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 迫使 k = 2（偶），S = {±1}，而 Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就证明了 (i)。（依据：stmt:000059）\n7. (ii) 的充分方向：上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是由在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）\n8. (ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。第 7 步给出 p(G) = 3，第 8 步（对每个非空简单图成立）给出 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，而本稿的 n ≥ 3 缺 n = 3 这一格，故先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）",
+          "proof_source": "own",
+          "reviewed_by": {
+            "verifier": "V",
+            "verification_id": "v-000003",
+            "round": null,
+            "verdict": "成立",
+            "evidence": "verifications/000402.jsonl#v-000003",
+            "findings": [],
+            "proof_no": 2,
+            "proof_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+            "manuscript": "manuscripts/B/b-proof-000109.md",
+            "manuscript_checked": true
+          },
+          "reviewed_source": "v",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": false,
+            "2": false
+          },
+          "reviewed_by_proof": {
+            "1": true,
+            "2": true
+          },
+          "reviewed_sha_by_proof": {
+            "1": "da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989",
+            "2": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132"
+          }
+        },
+        "voided_by": {},
+        "grade": "pre_theorem",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [
+        "000002",
+        "000006",
+        "000059",
+        "000063",
+        "000204"
+      ],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": null,
+        "end": null,
+        "label": "manuscripts/F/f-proof-000018.md"
+      },
+      "created_at": "2026-12-17T10:16:36+08:00",
+      "created_by": "secretary-B",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "same",
+        "canonical_name": "连通无桥 k-正则图的短有向圈参数定理",
+        "same_as": "000368",
+        "basis": "对候选 000368：条件：均设 n≥3 为整数并采用同一套 𝒢(n,k)、p(G)、f(n,k)、g(n) 定义，(i) 同设 2≤k≤n−1 且 nk 为偶数，(ii) 同设 2≤k≤n−1 且 𝒢(n,k)≠∅（候选写为 2≤k≤n−1 并在结论等价式右端要求 𝒢(n,k)≠∅，二者等价），(iii) 同设 g(n) 有定义，条件一致。；对候选 000368：结论：(i) 都是 𝒢(n,k)≠∅；(ii) 都是 f(n,k)=3 当且仅当 k>n/2；(iii) 都是 g(n) 有定义且给出同一公式（偶数 n≥4 为 n/2+1，奇数 n≥5 为 2⌈(n+1)/4⌉，n=3 为 2），结论一致。；候选 000064、000400、000399 分别只覆盖或给出较弱/部分结论（如 k>n/2、奇偶性及下界，或仅奇数 n、仅偶数 n 的 g(n)），条件组或结论组与待判命题不完全一致。；候选 000368 与待判命题的条件组和结论组逐条一致，仅 (ii) 将 𝒢(n,k)≠∅ 从等价式右端移入前提，属等价改写。",
+        "reason": "这些词覆盖了命题的核心对象（连通无桥 k-正则简单图）、构造（边定向与短有向圈）、参数 f(n,k)、g(n) 及关键阈值和取值公式，同义命题即使改写措辞也会出现这些数学词。",
+        "reused": true,
+        "seam_source": "secretary（LlmSeam.for_secretary）",
+        "seam_attempted": true,
+        "at": "2026-12-17T10:16:36+08:00"
+      },
+      "created_by_role": "secretary-B",
+      "proof_authors": [
+        "F"
+      ],
+      "proof_author_codes": [
+        "t-000125"
+      ],
+      "proof_no": 2,
+      "proof_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+      "manuscript_id": "000109",
+      "manuscript_family": "b-proof",
+      "manuscripts": {
+        "1": "manuscripts/F/f-proof-000018.md",
+        "2": "manuscripts/B/b-proof-000109.md"
+      },
+      "manuscript_sha256": {
+        "1": "c963950261f278530c9698e7ec08b7befa20da49df4812e88455f930040b93be",
+        "2": "67ce0da9712671f6ac62db7fbf211402c5f8c971b23e597014bc80d67735fe51"
+      },
+      "_grade_recomputed": {
+        "checked": true,
+        "from": "conjecture",
+        "to": "pre_theorem",
+        "from_kind": "heuristic",
+        "to_kind": "proof_review",
+        "channel": "text",
+        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+        "basis": "verifications/pending/da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989.jsonl#u-000268",
+        "proof_no": 1,
+        "at": "2026-12-17T10:16:37+08:00"
+      },
+      "proofs": [
+        {
+          "proof_no": 2,
+          "text": "1. 记号与约定。本步只固定记法，不对命题作任何断言。按在册概念 k-regular graphs（stmt:000059）的口径，称简单图 H 是 k-正则的，如果 H 的每个顶点度数都等于 k；称 H 无桥，如果 H 的每条边都含于 H 的某个圈。据此，记 𝒢(n,k) 为全体顶点集大小为 n、连通、无桥、k-正则的简单图所成之类。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边 —— 这两条性质在第 8 步要用到。按在册概念 cyclic triangle（stmt:000006）的口径，三个顶点上的有向 3-圈即循环三角形。对简单图 H，记 p(H) 为最小的正整数 m，使 H 存在一个定向、其中每个顶点都落在某条长度不超过 m 的有向圈上；若不存在这样的 m，就约定 p(H) = +∞（下文只用到 p(H) = 3、p(H) ≤ 3、p(H) ≥ 3、p(H) ≥ 4 与 p(H) = +∞ 这几件事）。再令 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)}（当 𝒢(n,k) ≠ ∅），g(n) = min{k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3}（当该集合非空）。全稿分三段推进：构造部分（第 2–6 步）只设 2 ≤ k ≤ n−1 与 nk 为偶数；刻画部分（第 7–11 步）另行设 𝒢(n,k) ≠ ∅ 或 f(n,k) = 3；公式部分（第 12–15 步）用前两部分的结论。每一步只用它自己该用的假设。（依据：stmt:000059、stmt:000002、stmt:000006）\n2. 构造的参数集（k 为偶数）。设整数 n ≥ 3、k 满足 2 ≤ k ≤ n−1 且 nk 为偶数，并设 k 为偶数。取 S = {±1, ±2, …, ±k/2} ⊆ Z_n（模 n 的剩余类，±i 指 i 与 n−i）。由 k ≤ n−1 与 k 偶得 k/2 ≤ (n−1)/2 < n/2，所以对 1 ≤ i ≤ k/2 有 2i < n，即 i 与 n−i 不相等，且都不为 0。于是 S 作为 Z_n 的子集恰有 2·(k/2) = k 个元素，且 S = −S、0 ∉ S。（依据：stmt:000059）\n3. 构造的参数集（k 为奇数）。条件同上，并设 k 为奇数。由 nk 为偶数可知 n 为偶数，于是 n ≥ 3 给出 n ≥ 4。取 S = {±1, …, ±(k−1)/2} ∪ {n/2}。由 k ≤ n−1 及 k、n 的奇偶性得 (k−1)/2 ≤ (n−2)/2 = n/2 − 1 < n/2，所以对 1 ≤ i ≤ (k−1)/2 有 i ≠ n−i、i ≠ 0。又 n/2 ∉ {±1, …, ±(k−1)/2}：若 n/2 = i 则 i = n/2 > (k−1)/2，若 n/2 = n−i 也同样得 i = n/2 > (k−1)/2，都与 i ≤ (k−1)/2 矛盾；而 n ≥ 4 给出 n/2 ≠ 0。于是 S 恰有 (k−1) + 1 = k 个元素，且 S = −S（n/2 的负元是它自身，因 n/2 + n/2 = n ≡ 0）、0 ∉ S。（依据：stmt:000059）\n4. 基本性质：简单、k-正则、连通。两种情形都令 G = Cay(Z_n, S)：顶点集为 Z_n，两个不同顶点 x, y 相邻当且仅当 y − x ∈ S（由 S = −S，「y − x ∈ S」与「x − y ∈ S」等价）。因 S = −S 且 0 ∉ S，相邻关系对称且无自环；又对给定的无序对 {x, y}，y − x 与 x − y = n − (y − x) 对应同一对生成元，所以不产生重边：G 是简单图。每个顶点 x 的邻点集恰为 x + S（平移是 Z_n 的双射），故 G 是 k-正则的，度数为 |S| = k。因 k ≥ 2，两种情形都有 1 ∈ S（k 偶时 k/2 ≥ 1；k 奇时 (k−1)/2 ≥ 1），于是 0, 1, 2, …, n−1, 0 是一条经过全部 n 个顶点、每一步差为 1 的圈，故 G 连通。（依据：stmt:000059）\n5. 无桥性。设 t ∈ S，考虑形如 {x, x+t} 的边。平移 x ↦ x+a 是 G 的自同构（它把顶点集双射到自身，并把边集映到边集、保持邻接），所以每条边都是某条 {0, t}（t ∈ S）在平移下的像；因此只需把每条 {0, t} 放进一个圈。(a) 若 t ∉ {1, −1, n/2}：把 t 取成 1 与 n−1 之间的代表元，则 0, 1, 2, …, t, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 t ∈ S，长度为 t + 1，而由 t ≥ 2 得长度 ≥ 3。(b) 若 t ∈ {1, −1}：第 4 步给出的 n-圈 0, 1, …, n−1, 0 同时含两条待核边的像 —— 边 {0, 1} 是它的第一条边（步长 1 ∈ S），边 {0, −1} = {0, n−1} 是它的最后一条边（{n−1, 0}，步长 1 ∈ S），且该圈长为 n ≥ 3；故 t = 1 与 t = −1 两个子情形下 {0, t} 都含于这个圈。(c) 若 t = n/2（这只在 k 为奇数、n 为偶数时出现）：0, 1, …, n/2, 0 是 G 的一个圈 —— 中间各步的差为 1 ∈ S，末边的差为 n/2 ∈ S，长度为 n/2 + 1 ≥ 3。综上，每条边都含于 G 的某个圈，故 G 无桥。（依据：stmt:000059）\n6. (i) 的结论。由第 2–5 步，对满足 2 ≤ k ≤ n−1 且 nk 为偶数的整数 k，G = Cay(Z_n, S) 是 n 个顶点、连通、无桥、k-正则的简单图，故 𝒢(n,k) ≠ ∅。n = 3 也在这一列：此时 2 ≤ k ≤ 2 迫使 k = 2（偶），S = {±1}，而 Cay(Z₃, {±1}) 就是三角形 C₃ ∈ 𝒢(3,2)。这就证明了 (i)。（依据：stmt:000059）\n7. (ii) 的充分方向：上界 p ≤ 3。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。则 2k > n，且 G 是 n 个顶点的连通、无桥、k-正则简单图，于是由在册命题 stmt:000204（G 连通无桥、k-正则简单图且 2k > n 时 p(G) = 3）得 p(G) = 3；特别地 p(G) ≤ 3。（依据：stmt:000204）\n8. (ii) 的必要方向所需的下界：每个非空简单图 H 都满足 p(H) ≥ 3 或 p(H) = +∞。设 H 是任一非空简单图，D 是 H 的任一定向。按在册概念 oriented graph（stmt:000002）的口径，简单图 H 的一个定向是给 H 的每条无向边恰指定一个方向所得的定向图：它无自环，且任意两顶点之间至多一条有向边。先处理退化情形：若 H 存在一个不与任何边相接的顶点 v，则任何定向都不会让 v 落在有向圈上，按约定 p(H) = +∞；若 H 根本没有边，则每个顶点都孤立，同样 p(H) = +∞。这两种情形下结论已经成立。以下设 H 没有孤立顶点。此时 D 中长度 1 的有向圈要求某顶点 u 有有向边 u → u，这需要 H 在 u 处有自环，而 H 是简单图，不可能；长度 2 的有向圈要求 u → v 与 v → u 同时出现，这需要 u 与 v 之间在 H 中有两条边，而定向给每条无向边只指定一个方向，也不可能。故 D 的每条有向圈长度都至少为 3。于是若 H 的某个定向使每个顶点都落在长度不超过 m 的有向圈上，则必有 m ≥ 3；连同上面两种退化情形，即得：对每个非空简单图 H 都有 p(H) ≥ 3，或 p(H) = +∞。（依据：stmt:000002）\n9. 充分方向的合成。设整数 k 满足 2 ≤ k ≤ n−1、k > n/2 且 𝒢(n,k) ≠ ∅，取 G ∈ 𝒢(n,k)。第 7 步给出 p(G) = 3，第 8 步（对每个非空简单图成立）给出 p(G) ≥ 3。由于 G ∈ 𝒢(n,k) 是任取的，𝒢(n,k) 中每个成员 G 都满足 p(G) = 3，于是 f(n,k) = max{p(H) : H ∈ 𝒢(n,k)} = 3。（依据：stmt:000204、stmt:000002）\n10. (ii) 的必要方向。设整数 k 满足 2 ≤ k ≤ n−1 且 f(n,k) = 3。此时 𝒢(n,k) ≠ ∅，否则 f(n,k) 没有定义。我们证明 k > n/2，走反证：设 k ≤ n/2。先把在册命题 stmt:000063 的假设逐条核清。该命题要求 n ≥ 4、2 ≤ k ≤ n/2 与 nk 为偶数，而本稿的 n ≥ 3 缺 n = 3 这一格，故先看 n ≥ 4，n = 3 的情形在第 11 步末尾单独处理。当 n ≥ 4 时：由 𝒢(n,k) ≠ ∅ 与 k-正则图各顶点度数之和为 nk 得 nk 为偶数；又 𝒢(n,k) ≠ ∅ 给出 2 ≤ k —— n ≥ 4 个顶点的连通 k-正则简单图不可能 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不可能 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；连同 2 ≤ k ≤ n−1 与 k ≤ n/2 即得 2 ≤ k ≤ n/2。于是 stmt:000063 给出一个 n 个顶点的简单图 G 与顶点 v ∈ V(G)，使得 G 是 k-正则的、连通的、无桥的，且 N_G(v) 是独立集，从而 v 不含于 G 的任何三角形中。按在册概念 oriented graph 的口径（stmt:000002），定向不产生长度 1 或 2 的有向圈（第 8 步已核过这理由：前者需要自环、后者需要两顶点间两条边）；而任何经过 v 的长度 3 的有向圈要求 v 的两个邻点相邻，这些邻点都在 N_G(v) 中，与 N_G(v) 是独立集矛盾。因此 v 在 G 的任意定向中都不落在任何长度不超过 3 的有向圈上，于是只要某个定向使每个顶点都落在长度不超过 3 的有向圈上，v 就会落在其中一条上，矛盾；故 p(G) ≥ 4。按 f(n,k) 的定义（𝒢(n,k) 中 p 的最大值）得 f(n,k) ≥ 4，与 f(n,k) = 3 矛盾。故 k > n/2。（依据：stmt:000063、stmt:000002、stmt:000059）\n11. (ii) 的合成。第 9 步给出：2 ≤ k ≤ n−1、k > n/2、𝒢(n,k) ≠ ∅ ⇒ f(n,k) = 3。第 10 步给出：n ≥ 4、2 ≤ k ≤ n−1、f(n,k) = 3 ⇒ k > n/2（而 𝒢(n,k) ≠ ∅ 由 f(n,k) = 3 有定义所蕴含）。剩下 n = 3 这一格：此时 2 ≤ k ≤ n−1 = 2 迫使 k = 2，而 2 > 3/2 = n/2，故结论照样成立。两种情形合起来即：对满足 2 ≤ k ≤ n−1、n ≥ 3 且 𝒢(n,k) ≠ ∅ 的整数 k，f(n,k) = 3 当且仅当 k > n/2。这就是 (ii)。（依据：stmt:000063、stmt:000204）\n12. (iii) 的刻画。先注意：对 n ≥ 3，𝒢(n,k) ≠ ∅ 迫使 2 ≤ k ≤ n−1 —— k-正则简单图每个顶点的度数不超过 n−1，故 k ≤ n−1；n ≥ 3 个顶点的连通图不能是 1-正则（1-正则图是若干条独立边之并，其中连通的只有 K₂，即 n = 2），也不能是 0-正则（0-正则连通图只有一个顶点），故 k ≥ 2；同时 k-正则图满足度数和 nk 为偶数。于是由 (ii)，集合 {k ≥ 1 : 𝒢(n,k) ≠ ∅ 且 f(n,k) = 3} 恰等于 {k > n/2 : 𝒢(n,k) ≠ ∅}（后者的成员自动满足 2 ≤ k ≤ n−1 与 nk 为偶数）。因此 g(n) 有定义当且仅当存在 k > n/2 使 𝒢(n,k) ≠ ∅，且那时 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}。最后，这样的 k 对每个 n ≥ 3 都存在：n 偶且 n ≥ 4 时取 k = n/2 + 1，n ≥ 5 为奇数时取大于 n/2 的最小偶整数，n = 3 时取 k = 2；这三种取法都满足 2 ≤ k ≤ n−1 且 nk 为偶数，故由 (i) 都有 𝒢(n,k) ≠ ∅。（依据：stmt:000059、stmt:000063、stmt:000204）\n13. (iii) 偶数 n ≥ 4。取 k = n/2 + 1。由 n ≥ 4 得 k ≤ n−1（k = n/2 + 1 ≤ n−1 等价于 n ≥ 4）且 k ≥ 3，又 k > n/2、nk 为偶数（n 为偶数）。故由 (i) 𝒢(n, n/2+1) ≠ ∅，再由第 12 步得 g(n) ≤ n/2 + 1。另一方面，第 12 步中 k 必须满足 k > n/2，而整数 k > n/2 蕴含 k ≥ n/2 + 1（n 偶时 n/2 是整数），故 g(n) ≥ n/2 + 1。于是 g(n) = n/2 + 1。（依据：stmt:000059、stmt:000063）\n14. (iii) 奇数 n ≥ 5。记 n = 2m + 1（m ≥ 2）。由第 12 步 g(n) = min{k > n/2 : 𝒢(n,k) ≠ ∅}；而 𝒢(n,k) ≠ ∅ 时 nk 为偶数，n 奇故 k 必为偶数。于是 g(n) 不小于「大于 m + 1/2 的最小偶整数」。大于 m + 1/2 的整数中最小者是 m + 1，故大于 m + 1/2 的最小偶整数是「不小于 m + 1 的最小偶整数」，即 2⌈(m+1)/2⌉ = 2⌈(n+1)/4⌉。记 k₀ = 2⌈(n+1)/4⌉：k₀ 为偶数、k₀ ≥ 2（m ≥ 2），且 k₀ ≤ n − 1 —— 因为 m ≥ 2 时 ⌈(m+1)/2⌉ ≤ m（m = 2 时 ⌈3/2⌉ = 2 ≤ 2；m ≥ 3 时 (m+1)/2 ≤ m），故 k₀ = 2⌈(m+1)/2⌉ ≤ 2m = n − 1。由 k₀ 偶得 nk₀ 为偶数，又 2 ≤ k₀ ≤ n−1，故由 (i) 𝒢(n,k₀) ≠ ∅；再由 k₀ > n/2 与第 12 步得 g(n) ≤ k₀。结合上一段的下界得 g(n) = k₀ = 2⌈(n+1)/4⌉。（依据：stmt:000059、stmt:000063）\n15. (iii) n = 3。此时 𝒢(3,k) ≠ ∅ 迫使 2 ≤ k ≤ 2（第 12 步），故 k = 2。任取 G ∈ 𝒢(3,2)：它是 3 个顶点的连通、无桥、2-正则简单图，故 2k = 4 > 3 = n，上界这一侧的 stmt:000204 的条件全部满足，于是 p(G) = 3，特别地 p(G) ≤ 3；另一方面第 8 步对每个非空简单图成立，给出 p(G) ≥ 3。由 G 的任意性得 𝒢(3,2) 中每个成员 G 都满足 p(G) = 3，即 f(3,2) = 3，所以 g(3) = 2。（依据：stmt:000204、stmt:000002、stmt:000059）",
+          "proof_sha256": "a7bddb8f98a24d74a839dd4d6fa7122a3faba439a2c749ff467caa35cf0d5132",
+          "created_at": "2026-12-17T10:26:01+08:00"
+        }
       ]
     }
   ]

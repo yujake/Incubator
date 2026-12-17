@@ -1,0 +1,2754 @@
+{
+  "role": "G",
+  "task": "G：这一趟**没有点动作、也没写清是什么活**（调用方要你按职责自己判断）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.read",
+        "args": {
+          "id": "000052"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "manuscripts.read",
+        "ok": true,
+        "data": {
+          "body": "# H → G｜现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n\n- 从：H\n- 到：G\n- 一句话：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 时间：2026-12-17T08:18:39+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000368、stmt:000399、stmt:000400、stmt:000064、stmt:000165、stmt:000171、stmt:000204、exp:500000\n- 台账：t-000254 / sid 2026-12-17\n\n## 现行版终审：doc_id=000000，sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（29024 字节 / 448 行）\n\n**判词：不通过** —— documents.status 已由机械读数置 `in_review`（review_rounds=23）。review.report round 23 已落 `out/report/000000-review.md`（revision_hash=258ff5137bbe3d28，observed_hash 与之相同 ⇒ G11 pass；门表 rejected，失败门 G10）。\n\n### 我核过的读数\n- sha 一致：fs.stat = 3e57e584… ，COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，pages=8、pdf_bytes=233948、exit_codes=[0,0]、pdf_fresh=true。\n- review.scan 七类全部 checked：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0 条 finding（statement_envs=4、proof_envs=4、ledger_propositions=25、ledger_theorem_kinds=25、mapping_rows=9、statement_surplus=[]）/ refs 1（proof-manuscripts.tex:2 app:refs，即 000002 wontfix）/ text_integrity 0（第一趟 paths 空没查成，补 paths 后 checked）。\n- MAPPING.json 9 行与正文环境逐行对得上，mapping-appendix.tex 渲染与 json 一致；lem:nbhd 的 lean_file/lean_target（lemma_3_2）在 code/formal/formal-000002.lean:157 搜到。附录 A 未改（419/433 三条猜想不入表）；正文无自审小节，章节顺序正确。\n\n### 仍 open 的 findings（请据此再改）\n1. **000025（error）main.tex:348、356、365** —— 三条 conjecture 的括注把读者指向的台账行与论文呈现相左：stmt:000368 现为 `abandoned`（abandon_kind=math_error，2026-12-17T07:34 撤）；stmt:000399/000400 现为 `kind=theorem`、`status=active`、`grade=pre_theorem`（V 签成立），而正文写「stated as a conjecture, no proof is claimed here」；附录 A 419/433 又说三条猜想不入对应表、不附证明记录 ⇒ 这三处指针在论文内部解析不到落点。**最小修法**：删掉 348/356/365 三处括注（174/231/264/307 四处已证结论的保留，仍满足验收「结果章节引台账」）并重编 main.pdf；若要保留，须让 B 把三条猜想各落成现行可解析的 conjecture 行（000399/000400 撤档、000368 重落行）并同步改附录 A 419/433。\n2. **000024（warning）** —— 与 000025 同一件事的初稿，是我先按 warning 落、再按 error 重落造成的重复，以 000025 为准。\n3. **000023（warning，main.tex:174 起 7 处）** —— `\\emph{(Ledger entry: …)}` 的「Ledger entry:」是台账过程语（审稿清单 B③），是 round 19 修掉 000020 的回归。最小修法：只留 `stmt:NNNNNN` 标识符、去掉过程语。\n4. **000005（error，wontfix，本轮复登）** —— \\appendix（411 行）之前 7 处内部编号（174/231/264/307/348/356/365），计数 7≠0；沿用 M 第 5 轮裁定（验收要求正文结果章节引台账）维持 wontfix，不要求删。\n5. **000002（warning，wontfix）** —— proof-manuscripts.tex:2 \\label{app:refs} 前缀不符（渲染产物不可手改）。\n\n### 没核到（不等于没问题）\n- review.scan(ledger_match) 的 facts 给 `mapping_state=\"fail\"`（mapping_rows=9、statement_surplus=[]、ledger_match 0 条 finding），**成因我没核到**（round 22 报告里没有该字段可对）。\n- review_document 的 dep_check 仍是「检查了 0 条依赖」（我未传 dependencies）；人工读数 table.count(dependencies,status=closed)=89、total=89 全 closed。\n- 语义级判据没接线（claims_semantically_judged=0）= 没查。\n- G10 判 fail（7 条发现缺六字段格式）—— 我没逐条诊断是哪几行；我新落的 000025 六字段（axis/line/verbatim_quote/suggestion/maths）齐。\n\n改完这三处（删 348/356/365 + 去掉「Ledger entry:」过程语）重编后再送我一轮，我按 verify_fixes 逐条收口。\n",
+          "bytes": 4433,
+          "created_at": "2026-12-17T08:18:39+08:00",
+          "format": "jsonl",
+          "id": "000052",
+          "note": "",
+          "path": "work/handoffs.jsonl#000052",
+          "refs": [
+            "stmt:000368",
+            "stmt:000399",
+            "stmt:000400",
+            "stmt:000064",
+            "stmt:000165",
+            "stmt:000171",
+            "stmt:000204",
+            "exp:500000"
+          ],
+          "sender": "H",
+          "sha256": "dd4b81afcae19d34580c9df98e39e57a6665b6c0ce0020f2c3453dc2f827af05",
+          "sid": "2026-12-17",
+          "summary": "现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项",
+          "task_id": "t-000254",
+          "to": "G",
+          "to_task_id": "t-000252",
+          "text": "# H → G｜现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n\n- 从：H\n- 到：G\n- 一句话：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 时间：2026-12-17T08:18:39+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000368、stmt:000399、stmt:000400、stmt:000064、stmt:000165、stmt:000171、stmt:000204、exp:500000\n- 台账：t-000254 / sid 2026-12-17\n\n## 现行版终审：doc_id=000000，sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（29024 字节 / 448 行）\n\n**判词：不通过** —— documents.status 已由机械读数置 `in_review`（review_rounds=23）。review.report round 23 已落 `out/report/000000-review.md`（revision_hash=258ff5137bbe3d28，observed_hash 与之相同 ⇒ G11 pass；门表 rejected，失败门 G10）。\n\n### 我核过的读数\n- sha 一致：fs.stat = 3e57e584… ，COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，pages=8、pdf_bytes=233948、exit_codes=[0,0]、pdf_fresh=true。\n- review.scan 七类全部 checked：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0 条 finding（statement_envs=4、proof_envs=4、ledger_propositions=25、ledger_theorem_kinds=25、mapping_rows=9、statement_surplus=[]）/ refs 1（proof-manuscripts.tex:2 app:refs，即 000002 wontfix）/ text_integrity 0（第一趟 paths 空没查成，补 paths 后 checked）。\n- MAPPING.json 9 行与正文环境逐行对得上，mapping-appendix.tex 渲染与 json 一致；lem:nbhd 的 lean_file/lean_target（lemma_3_2）在 code/formal/formal-000002.lean:157 搜到。附录 A 未改（419/433 三条猜想不入表）；正文无自审小节，章节顺序正确。\n\n### 仍 open 的 findings（请据此再改）\n1. **000025（error）main.tex:348、356、365** —— 三条 conjecture 的括注把读者指向的台账行与论文呈现相左：stmt:000368 现为 `abandoned`（abandon_kind=math_error，2026-12-17T07:34 撤）；stmt:000399/000400 现为 `kind=theorem`、`status=active`、`grade=pre_theorem`（V 签成立），而正文写「stated as a conjecture, no proof is claimed here」；附录 A 419/433 又说三条猜想不入对应表、不附证明记录 ⇒ 这三处指针在论文内部解析不到落点。**最小修法**：删掉 348/356/365 三处括注（174/231/264/307 四处已证结论的保留，仍满足验收「结果章节引台账」）并重编 main.pdf；若要保留，须让 B 把三条猜想各落成现行可解析的 conjecture 行（000399/000400 撤档、000368 重落行）并同步改附录 A 419/433。\n2. **000024（warning）** —— 与 000025 同一件事的初稿，是我先按 warning 落、再按 error 重落造成的重复，以 000025 为准。\n3. **000023（warning，main.tex:174 起 7 处）** —— `\\emph{(Ledger entry: …)}` 的「Ledger entry:」是台账过程语（审稿清单 B③），是 round 19 修掉 000020 的回归。最小修法：只留 `stmt:NNNNNN` 标识符、去掉过程语。\n4. **000005（error，wontfix，本轮复登）** —— \\appendix（411 行）之前 7 处内部编号（174/231/264/307/348/356/365），计数 7≠0；沿用 M 第 5 轮裁定（验收要求正文结果章节引台账）维持 wontfix，不要求删。\n5. **000002（warning，wontfix）** —— proof-manuscripts.tex:2 \\label{app:refs} 前缀不符（渲染产物不可手改）。\n\n### 没核到（不等于没问题）\n- review.scan(ledger_match) 的 facts 给 `mapping_state=\"fail\"`（mapping_rows=9、statement_surplus=[]、ledger_match 0 条 finding），**成因我没核到**（round 22 报告里没有该字段可对）。\n- review_document 的 dep_check 仍是「检查了 0 条依赖」（我未传 dependencies）；人工读数 table.count(dependencies,status=closed)=89、total=89 全 closed。\n- 语义级判据没接线（claims_semantically_judged=0）= 没查。\n- G10 判 fail（7 条发现缺六字段格式）—— 我没逐条诊断是哪几行；我新落的 000025 六字段（axis/line/verbatim_quote/suggestion/maths）齐。\n\n改完这三处（删 348/356/365 + 去掉「Ledger entry:」过程语）重编后再送我一轮，我按 verify_fixes 逐条收口。\n"
+        },
+        "error": "",
+        "meta": {
+          "body": "# H → G｜现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n\n- 从：H\n- 到：G\n- 一句话：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 时间：2026-12-17T08:18:39+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000368、stmt:000399、stmt:000400、stmt:000064、stmt:000165、stmt:000171、stmt:000204、exp:500000\n- 台账：t-000254 / sid 2026-12-17\n\n## 现行版终审：doc_id=000000，sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（29024 字节 / 448 行）\n\n**判词：不通过** —— documents.status 已由机械读数置 `in_review`（review_rounds=23）。review.report round 23 已落 `out/report/000000-review.md`（revision_hash=258ff5137bbe3d28，observed_hash 与之相同 ⇒ G11 pass；门表 rejected，失败门 G10）。\n\n### 我核过的读数\n- sha 一致：fs.stat = 3e57e584… ，COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，pages=8、pdf_bytes=233948、exit_codes=[0,0]、pdf_fresh=true。\n- review.scan 七类全部 checked：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0 条 finding（statement_envs=4、proof_envs=4、ledger_propositions=25、ledger_theorem_kinds=25、mapping_rows=9、statement_surplus=[]）/ refs 1（proof-manuscripts.tex:2 app:refs，即 000002 wontfix）/ text_integrity 0（第一趟 paths 空没查成，补 paths 后 checked）。\n- MAPPING.json 9 行与正文环境逐行对得上，mapping-appendix.tex 渲染与 json 一致；lem:nbhd 的 lean_file/lean_target（lemma_3_2）在 code/formal/formal-000002.lean:157 搜到。附录 A 未改（419/433 三条猜想不入表）；正文无自审小节，章节顺序正确。\n\n### 仍 open 的 findings（请据此再改）\n1. **000025（error）main.tex:348、356、365** —— 三条 conjecture 的括注把读者指向的台账行与论文呈现相左：stmt:000368 现为 `abandoned`（abandon_kind=math_error，2026-12-17T07:34 撤）；stmt:000399/000400 现为 `kind=theorem`、`status=active`、`grade=pre_theorem`（V 签成立），而正文写「stated as a conjecture, no proof is claimed here」；附录 A 419/433 又说三条猜想不入对应表、不附证明记录 ⇒ 这三处指针在论文内部解析不到落点。**最小修法**：删掉 348/356/365 三处括注（174/231/264/307 四处已证结论的保留，仍满足验收「结果章节引台账」）并重编 main.pdf；若要保留，须让 B 把三条猜想各落成现行可解析的 conjecture 行（000399/000400 撤档、000368 重落行）并同步改附录 A 419/433。\n2. **000024（warning）** —— 与 000025 同一件事的初稿，是我先按 warning 落、再按 error 重落造成的重复，以 000025 为准。\n3. **000023（warning，main.tex:174 起 7 处）** —— `\\emph{(Ledger entry: …)}` 的「Ledger entry:」是台账过程语（审稿清单 B③），是 round 19 修掉 000020 的回归。最小修法：只留 `stmt:NNNNNN` 标识符、去掉过程语。\n4. **000005（error，wontfix，本轮复登）** —— \\appendix（411 行）之前 7 处内部编号（174/231/264/307/348/356/365），计数 7≠0；沿用 M 第 5 轮裁定（验收要求正文结果章节引台账）维持 wontfix，不要求删。\n5. **000002（warning，wontfix）** —— proof-manuscripts.tex:2 \\label{app:refs} 前缀不符（渲染产物不可手改）。\n\n### 没核到（不等于没问题）\n- review.scan(ledger_match) 的 facts 给 `mapping_state=\"fail\"`（mapping_rows=9、statement_surplus=[]、ledger_match 0 条 finding），**成因我没核到**（round 22 报告里没有该字段可对）。\n- review_document 的 dep_check 仍是「检查了 0 条依赖」（我未传 dependencies）；人工读数 table.count(dependencies,status=closed)=89、total=89 全 closed。\n- 语义级判据没接线（claims_semantically_judged=0）= 没查。\n- G10 判 fail（7 条发现缺六字段格式）—— 我没逐条诊断是哪几行；我新落的 000025 六字段（axis/line/verbatim_quote/suggestion/maths）齐。\n\n改完这三处（删 348/356/365 + 去掉「Ledger entry:」过程语）重编后再送我一轮，我按 verify_fixes 逐条收口。\n",
+          "bytes": 4433,
+          "created_at": "2026-12-17T08:18:39+08:00",
+          "format": "jsonl",
+          "id": "000052",
+          "note": "",
+          "path": "work/handoffs.jsonl#000052",
+          "refs": [
+            "stmt:000368",
+            "stmt:000399",
+            "stmt:000400",
+            "stmt:000064",
+            "stmt:000165",
+            "stmt:000171",
+            "stmt:000204",
+            "exp:500000"
+          ],
+          "sender": "H",
+          "sha256": "dd4b81afcae19d34580c9df98e39e57a6665b6c0ce0020f2c3453dc2f827af05",
+          "sid": "2026-12-17",
+          "summary": "现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项",
+          "task_id": "t-000254",
+          "to": "G",
+          "to_task_id": "t-000252",
+          "text": "# H → G｜现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n\n- 从：H\n- 到：G\n- 一句话：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 时间：2026-12-17T08:18:39+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000368、stmt:000399、stmt:000400、stmt:000064、stmt:000165、stmt:000171、stmt:000204、exp:500000\n- 台账：t-000254 / sid 2026-12-17\n\n## 现行版终审：doc_id=000000，sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（29024 字节 / 448 行）\n\n**判词：不通过** —— documents.status 已由机械读数置 `in_review`（review_rounds=23）。review.report round 23 已落 `out/report/000000-review.md`（revision_hash=258ff5137bbe3d28，observed_hash 与之相同 ⇒ G11 pass；门表 rejected，失败门 G10）。\n\n### 我核过的读数\n- sha 一致：fs.stat = 3e57e584… ，COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，pages=8、pdf_bytes=233948、exit_codes=[0,0]、pdf_fresh=true。\n- review.scan 七类全部 checked：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0 条 finding（statement_envs=4、proof_envs=4、ledger_propositions=25、ledger_theorem_kinds=25、mapping_rows=9、statement_surplus=[]）/ refs 1（proof-manuscripts.tex:2 app:refs，即 000002 wontfix）/ text_integrity 0（第一趟 paths 空没查成，补 paths 后 checked）。\n- MAPPING.json 9 行与正文环境逐行对得上，mapping-appendix.tex 渲染与 json 一致；lem:nbhd 的 lean_file/lean_target（lemma_3_2）在 code/formal/formal-000002.lean:157 搜到。附录 A 未改（419/433 三条猜想不入表）；正文无自审小节，章节顺序正确。\n\n### 仍 open 的 findings（请据此再改）\n1. **000025（error）main.tex:348、356、365** —— 三条 conjecture 的括注把读者指向的台账行与论文呈现相左：stmt:000368 现为 `abandoned`（abandon_kind=math_error，2026-12-17T07:34 撤）；stmt:000399/000400 现为 `kind=theorem`、`status=active`、`grade=pre_theorem`（V 签成立），而正文写「stated as a conjecture, no proof is claimed here」；附录 A 419/433 又说三条猜想不入对应表、不附证明记录 ⇒ 这三处指针在论文内部解析不到落点。**最小修法**：删掉 348/356/365 三处括注（174/231/264/307 四处已证结论的保留，仍满足验收「结果章节引台账」）并重编 main.pdf；若要保留，须让 B 把三条猜想各落成现行可解析的 conjecture 行（000399/000400 撤档、000368 重落行）并同步改附录 A 419/433。\n2. **000024（warning）** —— 与 000025 同一件事的初稿，是我先按 warning 落、再按 error 重落造成的重复，以 000025 为准。\n3. **000023（warning，main.tex:174 起 7 处）** —— `\\emph{(Ledger entry: …)}` 的「Ledger entry:」是台账过程语（审稿清单 B③），是 round 19 修掉 000020 的回归。最小修法：只留 `stmt:NNNNNN` 标识符、去掉过程语。\n4. **000005（error，wontfix，本轮复登）** —— \\appendix（411 行）之前 7 处内部编号（174/231/264/307/348/356/365），计数 7≠0；沿用 M 第 5 轮裁定（验收要求正文结果章节引台账）维持 wontfix，不要求删。\n5. **000002（warning，wontfix）** —— proof-manuscripts.tex:2 \\label{app:refs} 前缀不符（渲染产物不可手改）。\n\n### 没核到（不等于没问题）\n- review.scan(ledger_match) 的 facts 给 `mapping_state=\"fail\"`（mapping_rows=9、statement_surplus=[]、ledger_match 0 条 finding），**成因我没核到**（round 22 报告里没有该字段可对）。\n- review_document 的 dep_check 仍是「检查了 0 条依赖」（我未传 dependencies）；人工读数 table.count(dependencies,status=closed)=89、total=89 全 closed。\n- 语义级判据没接线（claims_semantically_judged=0）= 没查。\n- G10 判 fail（7 条发现缺六字段格式）—— 我没逐条诊断是哪几行；我新落的 000025 六字段（axis/line/verbatim_quote/suggestion/maths）齐。\n\n改完这三处（删 348/356/365 + 去掉「Ledger entry:」过程语）重编后再送我一轮，我按 verify_fixes 逐条收口。\n"
+        },
+        "可退役": [
+          {
+            "task_id": "t-000059",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-000213",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70784,
+        "prompt_cache_miss_tokens": 2420,
+        "tokens_in": 73204,
+        "tokens_out": 478,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000000",
+          "status": "open"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 3,
+          "findings": [
+            {
+              "finding_id": "000023",
+              "doc_id": "000000",
+              "kind": "garbled",
+              "level": "warning",
+              "target": "section:3 (main.tex:174,231,264,307,348,356,365)",
+              "message": "本轮写回的 7 处括注把「Ledger entry:」这层台账过程语写进正文（审稿清单 B③ 过程词），与 round 18 的 000020 是同一类，只是换了个词：round 19 以 fixed 离场时「Project ledger」命中 0 条，本轮又以 7 条回来。",
+              "evidence": "fs.search(pattern=\"(exp|stmt|lit|rel|eval|doc):[0-9]{6}|Ledger [Ee]ntry\", path=\"out/package/main.tex\") → total=11：7 行是 Section 3 的括注 —— 174、231、264、307、348、356、365，逐字形如 \\emph{(Ledger entry: \\texttt{stmt:000064}.)}；余 4 行是附录 A 429–432 的 stmt: 清单（\\appendix 在 main.tex:411，附录按 B① 不计）。现行 main.tex sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（448 行 / 29024 字节，fs.stat 与 COMPILE-RECEIPT.json 的 tex_sha256 一致）。",
+              "status": "open",
+              "round": 22,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000024",
+              "doc_id": "000000",
+              "kind": "inconsistent_number",
+              "level": "warning",
+              "target": "section:3 (main.tex:348,356,365)",
+              "message": "本轮写回的三条 conjecture 括注指向的台账行与正文自述相左：conj:main 指 stmt:000368（status=abandoned、abandon_kind=math_error），conj:even/conj:odd 指 stmt:000399/000400（status=active、kind=theorem、grade=pre_theorem、带 V 签的已证行），而正文这两处逐字写「stated as a conjecture, not as a theorem … no proof is claimed here」，附录 A 又写三条猜想既不入对应表也不入证明记录。读者顺着指针读到的是一条已撤回、或写着「已证」的行，正文没有一句交代。",
+              "evidence": "main.tex:348 / 356 / 365 逐字为 \\emph{(Ledger entry: \\texttt{stmt:000368}.)}、\\texttt{stmt:000399}、\\texttt{stmt:000400}（fs.search 命中行号 174/231/264/307/348/356/365，\\appendix 在 main.tex:411）。table.get(statements, 000368) → status=abandoned，quote_reason 以 abandoned@2026-12-17T07:34:00 起头，abandon_basis『(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义』，kind=theorem。table.get(statements, 000399) 与 000400 → status=active、kind=theorem、grade=pre_theorem、proof_no=1（V 签 2026-12-14），statement_full 以定理口吻陈述。正文 main.tex:353-355、361-364 逐字写「This is stated as a conjecture, not as a theorem: the only derivation we have combines Conjecture~\\ref{conj:main} with Proposition~\\ref{prop:lower}, and no proof is claimed here.」；main.tex:418-419 写三条猜想「are not proved in this paper and therefore carry no row in that mapping」、:433 写「stated without proof in this paper, so no proof record attaches to them」。现行 main.tex sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（448 行 / 29024 字节，与 COMPILE-RECEIPT.json 的 tex_sha256 一致）。",
+              "status": "open",
+              "round": 22,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000025",
+              "doc_id": "000000",
+              "kind": "inconsistent_number",
+              "level": "error",
+              "target": "section:3 (main.tex:348,356,365)",
+              "message": "三条 conjecture 的括注指向的台账行与论文自己的说法自相矛盾：conj:main 括注 stmt:000368，该行现行 status=abandoned（abandon_kind=math_error，2026-12-17T07:34 撤回）；conj:even/conj:odd 括注 stmt:000399/stmt:000400，两行现行 kind=theorem、status=active、grade=pre_theorem（V 签成立）。而附录 A（main.tex:419、433）说三条猜想「are not proved in this paper and therefore carry no row in that mapping」「stated without proof … so no proof record attaches to them」。读者照正文括注去查，看到的是撤稿行与带签定理行。",
+              "evidence": "main.tex:348 \\emph{(Ledger entry: \\texttt{stmt:000368}.)}、356 \\texttt{stmt:000399}、365 \\texttt{stmt:000400}（fs.search 命中 174/231/264/307/348/356/365；\\appendix 在 main.tex:411）。table.get(statements,000368) → status=abandoned、kind=theorem、quote_reason 以 abandoned@2026-12-17T07:34:00 起头、abandon_basis「(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅ … 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义」。table.get(statements,000399)/(000400) → status=active、kind=theorem、grade=pre_theorem、proof_no=1（V 签 2026-12-14 成立）、statement_full 以「设 n ≥ 4 为偶数…则 g(n) 有定义」陈述式断言。附录 A：main.tex:419「are not proved in this paper and therefore carry no row in that mapping」、433「The three conjectures of Section~\\ref{sec:main} are stated without proof in this paper, so no proof record attaches to them」；MAPPING.json 9 行里无 conjecture 行。",
+              "status": "open",
+              "round": 22,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000054"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.list_documents",
+        "args": {},
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.list_documents",
+        "ok": true,
+        "data": {
+          "count": 1,
+          "documents": [
+            {
+              "doc_id": "000000",
+              "kind": "paper",
+              "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
+              "status": "in_review",
+              "review_rounds": 23,
+              "claim_count": 7,
+              "markdown_path": "manuscripts/G/000000.md"
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 manuscripts.read 成功：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条…；第 2 条 review.list_findings 成功：3；第 3 条 doc.list_documents 成功：1。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 manuscripts.read 成功：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条…；第 2 条 review.list_findings 成功：3；第 3 条 doc.list_documents 成功：1。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000054"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/report/000000-review.md",
+          "max_bytes": 40000
+        },
+        "why": "读 H 第 23 轮审校报告全文，看剩余 error/warning 的逐条证据"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# 审校报告：doc:000000\n\n- 审校者：`agent-H`；轮次：23\n- **被审版本 hash**：`258ff5137bbe3d28`（算法：`sha256(json(claims, sort_keys, ensure_ascii=False))[:16]`）\n- 总体结论：**`rejected`**（pass=11 / fail=1 / unknown=0 / not_applicable=3，共 15 道门）\n- 结论依据：pass=11 fail=1 unknown=0 not_applicable=3 missing=0；失败门=['G10']\n- 本轮自证数字：断言数=7、引用数=9、依赖数=0、发现数=26、pass 门数=11、fail 门数=1、unknown 门数=0、not_applicable 门数=3\n\n## 0. 我这一轮犯的错（缺失则退回）\n\n1. 第 48 步与第 56 步把同一件事落成了两条发现：000024（warning）与 000025（error）都指「三条 conjecture 括注指向的台账行不是 conjecture（000368 abandoned、000399/000400 kind=theorem）」。应当先定级再落一条 —— 以 000025 为准，000024 是它的初稿，台账上多出一条重复的 open warning 是我造成的。\n2. review.review_document(round_no=23) 我未传 dependencies 参数 ⇒ dep_check 读数仍是「检查了 0 条依赖」；我另用 table.count(table=\"dependencies\", filter={\"status\":\"closed\"})=89、table.list total=89 人工读到 89 条全 closed（0 dangling），那是人工读数，不是框架的 dep_check。\n3. review.review_document 返回 verdict=accepted 而 status=in_review（因有 3 条 open findings 含 1 条 error）—— 我按 open_findings.blocks_accept=true 与 status=in_review 记，没有把机械 verdict 读成通过。\n4. 第 43 步把 000005 以 wontfix 复登（duplicate_skipped=1，状态保持 wontfix）：我引用的「M 第 5 轮裁定」是从 review_findings 000005 的 resolution_note 转述里读到的，没有回读 M 那一轮的任务原文。\n5. mapping_state 的成因没查完：review.scan(kinds=[...ledger_match...]) 的 facts 给 mapping_state=\"fail\"（mapping_rows=9、statement_surplus=[]、ledger_match 0 条 finding），而 round 22 报告里没有这个字段可对；我在 round 22 报告里 fs.search 也没找到它，只能在报告里如实写「没核到成因」，没有写「不是问题」。\n\n## 1. G1–G15 逐门结论\n\n| 门 | 名称 | 轴 | 结论 | 发现数 | 判据 |\n|---|---|---|---|---:|---|\n| G1 | 自含性门 | 工程 | `pass` | 0 | 正文不得引用工作区外的路径；每个被引材料必须在工作区内存在 |\n| G2 | 引用解析门 | 证据 | `pass` | 0 | 每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析 |\n| G3 | 交叉引用门 | 体例 | `pass` | 0 | 每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指 |\n| G4 | 账本对账门 | 体例 | `pass` | 0 | 索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文 |\n| G5 | 禁词/手糊门 | 体例 | `not_applicable` | 0 | 中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外） |\n| G6 | 虚证门 | 证据 | `not_applicable` | 0 | 每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内 |\n| G7 | 台账完整门 | 证据 | `pass` | 0 | 每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』 |\n| G8…（落档截断，原 10361 字）",
+        "error": "",
+        "meta": {
+          "path": "out/report/000000-review.md",
+          "encoding": "utf-8",
+          "bytes_read": 18780,
+          "total_bytes": 18780,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 175,
+          "total_lines": 175,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 175 行",
+          "file_chars": 10361,
+          "shown_chars": 10361,
+          "line_range": [
+            1,
+            175
+          ],
+          "sha256": "e9c9ad4e8dc64b6b3e904024b0d4e0c14e8724de2b5bcad5d18849bfb77e1436"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 72448,
+        "prompt_cache_miss_tokens": 6688,
+        "tokens_in": 79136,
+        "tokens_out": 221,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/report/000000-review.md",
+          "start_line": 98,
+          "max_bytes": 40000
+        },
+        "why": "读 H 第 23 轮审校报告后半（G8–G15 与发现清单）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "- 判据状态：逐字照搬 §8.4（该行标注为『新增』，摘自 RP/00_STANDARD.md:149-150 门 B）\n- 结论理由：1 条数值断言都有台账行背书，且 `exit_code` 全绿（0）\n- **自证**：把 1 条数值断言与 120 行 experiments 台账按脚本求交集，再逐行核 `code_hash` 与退出码（需要命令的数值断言数=1、本轮实跑记录=120、缺命令=0、退出码非零=0）\n- 用到的证据：ctx.experiments、documents.claims[*].numeric_evidence.script\n\n### G9 计数一致门 —— `pass`\n\n- 轴：体例；判据：同一计数（定理数/反例数/脚本数/批次数）在所有文件中一致\n- 判据状态：适配：『所有文件』读成『同一份稿件在不同读取路径下的数字 + 调用方声明的计数』\n- 结论理由：1 个计数项一致\n- **自证**：从 7 条断言重算 断言数/反例数/脚本数/按 kind 计数，与调用方声明的 claim_counts 逐项比对（实际断言数=7、实际反例数=0、实际脚本数=0、对账的计数项=1、不一致项=0）\n- 用到的证据：documents.claims[*].kind、documents.claims[*].counterexamples、documents.claims[*].numeric_evidence、ctx.claim_counts\n\n### G10 审校格式门 —— `fail`\n\n- 轴：体例；判据：每条发现必须有：轴 + 严重度 + 行号 + ≤20 词逐字引文 + 最小修法 + maths: yes/no\n- 判据状态：适配（缺口已按裁决补齐）：`schema.ReviewFinding` 自 2026-09-27 起带 `axis` / `line` / `verbatim_quote` / `maths` 四个字段，'最小修法'那一格与 `suggestion` 对齐（`minimal_fix` 作为历史键名继续接受）—— `P-9` 候选 A，所有者裁定；生效日之前落盘的行按 `created_at` 豁免、缺键不计入结构缺口且**不许回填**；**字段齐全的发现按 §8.4 逐字判**（六字段 + ≤20 词逐字引文 + 轴/maths 取值域 + 行号形态）\n- 结论理由：7 条发现不合格式 ⇒ 打回；行号那一格按 G11 已通过（版本冻结）判必填\n- **自证**：逐条检查 26 条落在格式契约作用面内的发现的六个必需字段、引文词数上限（≤20 词）、轴与 maths 的取值域以及行号形态（发现数=26、契约作用面内=26、豁免(契约生效前的历史行)=0、不合格式=7、版本冻结(G11 通过)=是）\n- 用到的证据：ctx.findings、ctx.observed_hash\n\n| 严重度 | 目标 | 说明 | 证据 |\n|---|---|---|---|\n| warning | `000008` | 发现不合参考体例的格式（缺字段）—— 打回 | finding_id=000008 缺 ['行号(line)']；实际键=['axis', 'created_at', 'created_by', 'doc_id', 'evidence', 'finding_id',  |\n| warning | `000010` | 发现不合参考体例的格式（缺字段）—— 打回 | finding_id=000010 缺 ['行号(line)']；实际键=['axis', 'created_at', 'created_by', 'doc_id', 'evidence', 'finding_id',  |\n| warning | `000013` | 发现不合参考体例的格式（缺字段）—— 打回 | finding_id=000013 缺 ['行号(line)']；实际键=['axis', 'created_at', 'created_by', 'doc_id', 'evidence', 'finding_id',  |\n| warning | `000014` | 发现不合参考体例的格式（缺字段）—— 打回 | finding_id=000014 缺 ['行号(line)']；实际键=['axis', 'created_at', 'created_by', 'doc_id', 'evidence', 'finding_id',  |\n| warning | `000017` | 发现不合参考体例的格式（缺字段）—— 打回 | finding_id=000017 缺 ['行号(line)']；实际键=['…（落档截断，原 4532 字）",
+        "error": "",
+        "meta": {
+          "path": "out/report/000000-review.md",
+          "encoding": "utf-8",
+          "bytes_read": 18780,
+          "total_bytes": 18780,
+          "truncated": false,
+          "start_line": 98,
+          "lines_read": 78,
+          "total_lines": 175,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 98–175 行（共 175 行）",
+          "file_chars": 10361,
+          "shown_chars": 4532,
+          "line_range": [
+            98,
+            175
+          ],
+          "sha256": "e9c9ad4e8dc64b6b3e904024b0d4e0c14e8724de2b5bcad5d18849bfb77e1436"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78336,
+        "prompt_cache_miss_tokens": 4566,
+        "tokens_in": 82902,
+        "tokens_out": 148,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 160,
+          "max_lines": 120
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "$\\mathbb{Z}_n$ is an automorphism of the graph.\n\n\\section{Main results}\\label{sec:main}\n\nWe begin with the lower-bound direction, which also carries the parity restriction on $k$ and the\ntwo lower bounds for $g(n)$. It is stated in the slightly more general form in which both\nhypotheses $\\cG(n,k)\\neq\\emptyset$ and $f(n,k)=3$ are kept separate.\n\n\\begin{proposition}[Lower bounds for $g$]\\label{prop:lower}\nLet $n\\ge 4$ be an integer and let $k\\ge 1$ be an integer. If $\\cG(n,k)\\neq\\emptyset$ and\n$f(n,k)=3$, then $k>n/2$; moreover, if $n$ is odd then such a $k$ must be even. In particular,\nwhenever $g(n)$ is defined, $g(n)\\ge n/2+1$ for even $n$, and\n$g(n)\\ge\\min\\{k>n/2:k\\ \\text{even}\\}$ for odd $n\\ge 5$. This proposition is first given here:\nits proof is self-contained and uses no earlier result of this paper.\n\\emph{(Ledger entry: \\texttt{stmt:000064}.)}\n\\end{proposition}\n\n\\begin{proof}\n(1) \\emph{Reduction to an independent neighbourhood.} We show that $k\\le n/2$ is incompatible with\n$f(n,k)=3$. So assume $\\cG(n,k)\\neq\\emptyset$ and $k\\le n/2$. Since some $G\\in\\cG(n,k)$ is\nconnected on $n\\ge 4$ vertices and $k$-regular, we have $k\\ge 2$ (a connected $0$-regular graph has\none vertex, a connected $1$-regular graph is $K_2$), and $nk$ is even (the sum of the degrees is\n$nk$). We construct a member of $\\cG(n,k)$ with a vertex $v$ whose neighbourhood $N(v)$ is an\nindependent set. Any directed triangle through $v$ would need two neighbours of $v$ joined by an\nedge, so such a $v$ lies on no directed triangle in any orientation; hence any $G$ with this\nproperty satisfies $p(G)\\ge 4$.\n\n(2) \\emph{Even $n$.} Write $n=2m$ with $m\\ge 2$, take two disjoint copies $X=\\{x_i:i\\in\n\\mathbb{Z}_m\\}$ and $Y=\\{y_i:i\\in\\mathbb{Z}_m\\}$ of $\\mathbb{Z}_m$ as vertex set, and join $x_i$ to\n$y_j$ exactly when $(j-i)\\bmod m\\in\\{0,1,\\dots,k-1\\}$. Since $k\\le m$, the set\n$\\{0,\\dots,k-1\\}$ has $k$ elements modulo $m$; every edge joins $X$ to $Y$; each $x_i$ has exactly\n$k$ neighbours and so has each $y_…（落档截断，原 8205 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 29024,
+          "total_bytes": 29024,
+          "truncated": false,
+          "start_line": 160,
+          "lines_read": 120,
+          "total_lines": 448,
+          "next_line": 280,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 160–279 行（共 448 行）；续读 start_line=280",
+          "file_chars": 29024,
+          "shown_chars": 8205,
+          "line_range": [
+            160,
+            279
+          ],
+          "sha256": "3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 82048,
+        "prompt_cache_miss_tokens": 3735,
+        "tokens_in": 85783,
+        "tokens_out": 1448,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 300,
+          "max_lines": 150
+        },
+        "why": "读 Section 3 尾部（三条 conjecture 与括注）与附录 A、参考文献，确认要改的位置"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "components of $G$. Since $G$ is connected and $S\\neq\\emptyset$ by (1), this forces $R=\\emptyset$,\nthat is, $S=V(G)$.\n\\end{proof}\n\n\\begin{theorem}[$p(G)=3$ when $2k>n$]\\label{thm:2kgtn}\nLet $G$ be a connected, bridgeless, $k$-regular simple graph on $n$ vertices with $k$ a positive\ninteger and $2k>n$. Then $p(G)=3$.\n\\emph{(Ledger entry: \\texttt{stmt:000204}.)}\n\\end{theorem}\n\n\\begin{proof}\n(1) \\emph{Setting up a maximal pair.} Call a pair $(F,O)$ \\emph{admissible} if $F$ is a family of\ntriangles of $G$, if $O$ is a compatible partial orientation of $\\bigcup_{T\\in F}E(T)$ turning every\n$T\\in F$ into a cyclic triangle, and order admissible pairs by extension as in Lemma~\\ref{lem:cover}. An\nadmissible pair exists by Lemma~\\ref{lem:nbhd}(i) applied to any edge of $G$, and the set of admissible pairs\nis finite because $G$ has finitely many triangles and each triangle has finitely many orientations.\nHence there is a maximal one; fix it and let $S=\\bigcup_{T\\in F}V(T)$.\n\n(2) By Lemma~\\ref{lem:cover} we have $S=V(G)$. Extend $O$ to an orientation $D$ of the whole graph: on the\nedges covered by $O$ keep the direction given by $O$ (each such edge has exactly one, by\ncompatibility and by the fact that the triangles of $F$ are oriented), and orient every remaining\nedge arbitrarily. An edge of $G$ is thus oriented exactly once, and two vertices are never joined\nby two arcs because $G$ is simple; so $D$ is an orientation of $G$ agreeing with $O$ on the edges\nof $O$. Every $T\\in F$ keeps the orientation $O$ gave it, so every $T\\in F$ is a cyclic triangle of\n$D$.\n\n(3) Since $S=V(G)$, every vertex lies in some $T\\in F$ and hence on a cyclic triangle of $D$. So some\norientation of $G$ puts every vertex on a directed cycle of length $3$, which gives $p(G)\\le 3$.\n\n(4) Conversely, every orientation of a simple graph has no directed $1$-cycle and no directed\n$2$-cycle, so no orientation of $G$ puts a vertex on a directed cycle of length at most $2$; hence\n$p(G)\\ge 3$.\n\n(5) Combining (3) an…（落档截断，原 8935 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 29024,
+          "total_bytes": 29024,
+          "truncated": false,
+          "start_line": 300,
+          "lines_read": 149,
+          "total_lines": 448,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 300–448 行（共 448 行）",
+          "file_chars": 29024,
+          "shown_chars": 8935,
+          "line_range": [
+            300,
+            448
+          ],
+          "sha256": "3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 84992,
+        "prompt_cache_miss_tokens": 4046,
+        "tokens_in": 89038,
+        "tokens_out": 157,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 393,
+          "max_lines": 60
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "neighbourhood-intersection estimate of Lemma~\\ref{lem:nbhd}, whose content is the elementary double count\n$|N(u)\\cap N(v)|\\ge 2k-n$ for adjacent $u,v$. It is natural to ask whether the threshold $k>n/2$\nfor $p(G)=3$ survives when $k$-regularity is replaced by a minimum-degree condition; the double\ncount suggests that $\\delta(G)>n/2$ should suffice, but the maximality argument also uses that the\ngraph is regular when it passes from a vertex to its neighbourhood, and we have not verified the\nminimum-degree variant.\n\n\\begin{thebibliography}{9}\n\\bibitem{ctf}\nCyclic Triangle Factors in Regular Tournaments, 2019, DOI 10.37236/7759.\n\n\\bibitem{orientk}\nOrientations Making $k$-Cycles Cyclic, 2016, DOI 10.1007/s00373-016-1715-x.\n\n\\bibitem{counttri}\nCounting Triangles in Regular Graphs, 2024, DOI 10.1002/jgt.23156.\n\\end{thebibliography}\n\n\\appendix\n\\section{Computational evidence and ledger references}\n\nNo numerical experiment and no exhaustive search enters any argument of this paper: every proof\nabove is a human-written argument. The machine-readable mapping that accompanies this paper\n(\\texttt{MAPPING.json}, in the source package of this paper) lists, for each item, the ledger\nentry it comes from, the proof manuscript that holds its proof, and the sign-off reading on\nrecord for the proof pointer named in that row. The three conjectures of Section~\\ref{sec:main}\nare not proved in this paper and therefore carry no row in that mapping. One\nstatement, namely Lemma~\\ref{lem:nbhd}, has in addition been verified by a machine proof checker\n(Lean~4); the record of that check, with the file and declaration it refers to, is listed in the\nmachine-readable mapping that accompanies this paper. No other statement of this paper carries a\nmachine-checked certificate.\n\nFor traceability we record the ledger identifiers of the statements used, together with the proof\nmanuscript that carries the corresponding argument. The identifiers are internal to the project\nand are not mathematical objects;…（落档截断，原 3210 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 29024,
+          "total_bytes": 29024,
+          "truncated": false,
+          "start_line": 393,
+          "lines_read": 56,
+          "total_lines": 448,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 393–448 行（共 448 行）",
+          "file_chars": 29024,
+          "shown_chars": 3210,
+          "line_range": [
+            393,
+            448
+          ],
+          "sha256": "3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 88192,
+        "prompt_cache_miss_tokens": 3254,
+        "tokens_in": 91446,
+        "tokens_out": 107,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "kind": "conjecture"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade"
+          ],
+          "limit": 50
+        },
+        "why": "查台账里有没有 conjecture 类行可作三条猜想的正确指针"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [],
+          "total": 0,
+          "returned": 0,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 0,
+          "returned": 0,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 90624,
+        "prompt_cache_miss_tokens": 2093,
+        "tokens_in": 92717,
+        "tokens_out": 2800,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "确认上一轮编译回执的 tex_sha256/pages 与 project 口径，改完正文后要重编对账"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f\",\n  \"pdf_sha256\": \"92b228cc46932bde35a556b16bc76b84c7821b5ff498d7e78e7f0ea1a06f0c9b\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 8,\n  \"pdf_bytes\": 233948,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-17T07:56:17+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261217-075617.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 511,
+          "total_bytes": 511,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 495,
+          "shown_chars": 495,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "86db60aef7e15a257627fddd7dabb568ffd1050851ca24bddc40c0cc2ea7cd55"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 91904,
+        "prompt_cache_miss_tokens": 1625,
+        "tokens_in": 93529,
+        "tokens_out": 2162,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\\emph{(Ledger entry: \\texttt{stmt:000064}.)}",
+          "new_string": "\\emph{(\\texttt{stmt:000064}).}",
+          "sha256": "3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f",
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针（M 000051 要求 Section 3 引台账）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f",
+          "sha256_after": "451093be41365be2e4dbf6dbf2693a3c6a3ed38ab62fd8d1883a058f8b3d7aba",
+          "replacements": 1,
+          "bytes_before": 29024,
+          "bytes_after": 29010,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针（M 000051 要求 Section 3 引台账）"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针（M 000051 要求 Section 3 引台账）"
+        },
+        "新消息": [
+          {
+            "id": "m000086",
+            "from": "M",
+            "channel": "private",
+            "subject": "手稿 000054：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审",
+            "body": "[手稿 000054] 派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n全文：`manuscripts.read(id=\"000054\")`（盘上 work/handoffs.jsonl#000054）",
+            "source": {
+              "kind": "message",
+              "form": "notice",
+              "summary": "手稿 000054：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审"
+            }
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "id": "m000086",
+                "from": "M",
+                "channel": "private",
+                "subject": "手稿 000054：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审",
+                "body": "[手稿 000054] 派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n全文：`manuscripts.read(id=\"000054\")`（盘上 work/handoffs.jsonl#000054）",
+                "source": {
+                  "kind": "message",
+                  "form": "notice",
+                  "summary": "手稿 000054：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审"
+                }
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000050 M→B：派活：B（派活：业主收口·方案A 之后的台账收口。背景：业主已裁定把 thm:main（stmt:000368）及其推论从已证定理降为 conjecture，论文与 H 第 22 轮已落地（doc:000000 status=accepted，main.tex sha b837a553…）。但收工门 acceptance 仍 blocked_pending_fix（义务 t-000156 = fix-reopen@000368）、blocker 还有 v_sign_obligations（t-000133 = b-register@000018@da9f…）。请走政策第 ② 条明确处置：用通用表写口把 stmt:000368 的 status 标为 abandoned，abandon_kind=math_error，defect_ref=verifications/000368.jsonl#v-000011，abandon_basis 写清「第 11 步：(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义」。你上一趟（t-000149）这么做过并通过（当时 t-000105/t-000106 随之收口）；这次不要再把 000368 改回 active。做完核 t-000156 与 t-000133 是否随之收口/作废；若仍开着，写清卡在哪、拒信原话带回。不要动 out/package 下任何文件。）\n- 000051 M→G：派活：G（派活：收工门 acceptance_unmet 的判据：论文没有在「正文结果章节」里引本轮台账（stmt: / exp: / rel:），只出现在核查章节里。请把本轮承重结论的台账行括注写回 Section 3 结果章节的对应环境末尾（同你 t-000081 那一轮做过的格式）：Proposition prop:lower→stmt:000064、Lemma lem:nbhd→stmt:000165、Lemma lem:cover→stmt:000171、Theorem thm:2kgtn→stmt:000204；已降为 conjecture 的 thm:main/thm:even/thm:odd 按现状括注 stmt:000368/000399/000400。别动附录措辞、别换映射指针、别改结论与等级。改过 main.tex 就 doc.paper_compile 重编（COMPILE-RECEIPT 的 tex_sha256 须 == 盘上 main.tex 的 sha），必要时重落对应表；若对应表因 stmt:000368 状态变化而报错，如实带回不要硬改。改完复送 H（doc_id=000000，H.verify_fixes）对现行 sha 终审。回执给 main.tex sha256、tex_sha256/pages、MAPPING state、H 判词与所钉 sha、doc:000000 status。）\n- 000052 H→G：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 000053 G→M：G 回执：7 条台账括注已写回 main.tex Section 3 并重编（sha 3e57e584…，pages=8），MAPPING 沿用 pass；H 终审判词不通过（in_review，钉同 sha）：1 error（三条 conjecture 括注指向 abandoned/theorem 行）+1 warning（Ledger entry 过程语）——请 M 裁要不要撤/改这三条括注\n- 000054 M→G：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 92672,
+        "prompt_cache_miss_tokens": 2048,
+        "tokens_in": 94720,
+        "tokens_out": 5442,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.read",
+        "args": {
+          "id": "000054"
+        },
+        "why": "M 派活：撤掉三条 conjecture 括注，读全文拿准要求"
+      },
+      "result": {
+        "tool": "manuscripts.read",
+        "ok": true,
+        "data": {
+          "body": "# M → G｜派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n\n- 从：M\n- 到：G\n- 一句话：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n- 时间：2026-12-17T08:22:43+08:00\n- 引用（前序手稿 / 台账对象）：000053、000050\n- 台账：t-000001 / sid 2026-12-17\n- 附注：留痕来源：模型填的 notify\n\nH 终审对现行 main.tex（sha 3e57e584…）判不通过：1 error —— thm:main / thm:even / thm:odd 三条 conjecture 的括注指向 abandoned/theorem 行；1 warning。收工门同时报 mapping_orphan（论文引了 stmt:000368/000399 而表里无行）。\n\n请撤掉这三条 conjecture 的括注、保留四条已证结论（stmt:000064/000165/000171/000204）的括注，重跑 doc.write_mapping、doc.paper_compile 重编，再复送 H（doc_id=000000，H.verify_fixes）到现行 sha 判「成立」。\n",
+          "bytes": 994,
+          "created_at": "2026-12-17T08:22:43+08:00",
+          "format": "jsonl",
+          "id": "000054",
+          "note": "留痕来源：模型填的 notify",
+          "path": "work/handoffs.jsonl#000054",
+          "refs": [
+            "000053",
+            "000050"
+          ],
+          "sender": "M",
+          "sha256": "c99e38eebeb7fa7854defce117515deb5e430c4a6dbb61cdb3413decacd05481",
+          "sid": "2026-12-17",
+          "summary": "派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审",
+          "task_id": "t-000001",
+          "to": "G",
+          "text": "# M → G｜派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n\n- 从：M\n- 到：G\n- 一句话：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n- 时间：2026-12-17T08:22:43+08:00\n- 引用（前序手稿 / 台账对象）：000053、000050\n- 台账：t-000001 / sid 2026-12-17\n- 附注：留痕来源：模型填的 notify\n\nH 终审对现行 main.tex（sha 3e57e584…）判不通过：1 error —— thm:main / thm:even / thm:odd 三条 conjecture 的括注指向 abandoned/theorem 行；1 warning。收工门同时报 mapping_orphan（论文引了 stmt:000368/000399 而表里无行）。\n\n请撤掉这三条 conjecture 的括注、保留四条已证结论（stmt:000064/000165/000171/000204）的括注，重跑 doc.write_mapping、doc.paper_compile 重编，再复送 H（doc_id=000000，H.verify_fixes）到现行 sha 判「成立」。\n"
+        },
+        "error": "",
+        "meta": {
+          "body": "# M → G｜派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n\n- 从：M\n- 到：G\n- 一句话：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n- 时间：2026-12-17T08:22:43+08:00\n- 引用（前序手稿 / 台账对象）：000053、000050\n- 台账：t-000001 / sid 2026-12-17\n- 附注：留痕来源：模型填的 notify\n\nH 终审对现行 main.tex（sha 3e57e584…）判不通过：1 error —— thm:main / thm:even / thm:odd 三条 conjecture 的括注指向 abandoned/theorem 行；1 warning。收工门同时报 mapping_orphan（论文引了 stmt:000368/000399 而表里无行）。\n\n请撤掉这三条 conjecture 的括注、保留四条已证结论（stmt:000064/000165/000171/000204）的括注，重跑 doc.write_mapping、doc.paper_compile 重编，再复送 H（doc_id=000000，H.verify_fixes）到现行 sha 判「成立」。\n",
+          "bytes": 994,
+          "created_at": "2026-12-17T08:22:43+08:00",
+          "format": "jsonl",
+          "id": "000054",
+          "note": "留痕来源：模型填的 notify",
+          "path": "work/handoffs.jsonl#000054",
+          "refs": [
+            "000053",
+            "000050"
+          ],
+          "sender": "M",
+          "sha256": "c99e38eebeb7fa7854defce117515deb5e430c4a6dbb61cdb3413decacd05481",
+          "sid": "2026-12-17",
+          "summary": "派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审",
+          "task_id": "t-000001",
+          "to": "G",
+          "text": "# M → G｜派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n\n- 从：M\n- 到：G\n- 一句话：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n- 时间：2026-12-17T08:22:43+08:00\n- 引用（前序手稿 / 台账对象）：000053、000050\n- 台账：t-000001 / sid 2026-12-17\n- 附注：留痕来源：模型填的 notify\n\nH 终审对现行 main.tex（sha 3e57e584…）判不通过：1 error —— thm:main / thm:even / thm:odd 三条 conjecture 的括注指向 abandoned/theorem 行；1 warning。收工门同时报 mapping_orphan（论文引了 stmt:000368/000399 而表里无行）。\n\n请撤掉这三条 conjecture 的括注、保留四条已证结论（stmt:000064/000165/000171/000204）的括注，重跑 doc.write_mapping、doc.paper_compile 重编，再复送 H（doc_id=000000，H.verify_fixes）到现行 sha 判「成立」。\n"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 93952,
+        "prompt_cache_miss_tokens": 3392,
+        "tokens_in": 97344,
+        "tokens_out": 149,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\\emph{(Ledger entry: \\texttt{stmt:000165}.)}",
+          "new_string": "\\emph{(\\texttt{stmt:000165}).}",
+          "sha256": "451093be41365be2e4dbf6dbf2693a3c6a3ed38ab62fd8d1883a058f8b3d7aba",
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        },
+        "why": "同 000064 那处，去掉过程语"
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "451093be41365be2e4dbf6dbf2693a3c6a3ed38ab62fd8d1883a058f8b3d7aba",
+          "sha256_after": "106591af4a6a76a4a2e504f56ceef8d5ab4efbc03ec52891b300d95db2432c3f",
+          "replacements": 1,
+          "bytes_before": 29010,
+          "bytes_after": 28996,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96512,
+        "prompt_cache_miss_tokens": 2764,
+        "tokens_in": 99276,
+        "tokens_out": 491,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\\emph{(Ledger entry: \\texttt{stmt:000171}.)}",
+          "new_string": "\\emph{(\\texttt{stmt:000171}).}",
+          "sha256": "106591af4a6a76a4a2e504f56ceef8d5ab4efbc03ec52891b300d95db2432c3f",
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        },
+        "why": "同 000064/000165 两处，去掉过程语"
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "106591af4a6a76a4a2e504f56ceef8d5ab4efbc03ec52891b300d95db2432c3f",
+          "sha256_after": "e7655742d514c217dba9c199759d44d04be081fee337bcdfc84dc6671628d8ab",
+          "replacements": 1,
+          "bytes_before": 28996,
+          "bytes_after": 28982,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 98432,
+        "prompt_cache_miss_tokens": 1592,
+        "tokens_in": 100024,
+        "tokens_out": 256,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\\emph{(Ledger entry: \\texttt{stmt:000204}.)}",
+          "new_string": "\\emph{(\\texttt{stmt:000204}).}",
+          "sha256": "e7655742d514c217dba9c199759d44d04be081fee337bcdfc84dc6671628d8ab",
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        },
+        "why": "第四处（thm:2kgtn）去掉过程语，保留台账指针"
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "e7655742d514c217dba9c199759d44d04be081fee337bcdfc84dc6671628d8ab",
+          "sha256_after": "b9b04a3aad52ef557126734253dee46c1b8c5a1519d86f10598b5cd8ea24b456",
+          "replacements": 1,
+          "bytes_before": 28982,
+          "bytes_after": 28968,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 H finding 000023 去掉「Ledger entry:」过程语，保留台账指针"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 99200,
+        "prompt_cache_miss_tokens": 1258,
+        "tokens_in": 100458,
+        "tokens_out": 236,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\n\\emph{(Ledger entry: \\texttt{stmt:000368}.)}",
+          "new_string": "",
+          "sha256": "b9b04a3aad52ef557126734253dee46c1b8c5a1519d86f10598b5cd8ea24b456",
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:main 的台账括注（stmt:000368 已 abandoned）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "b9b04a3aad52ef557126734253dee46c1b8c5a1519d86f10598b5cd8ea24b456",
+          "sha256_after": "d0c937f40d0e70fe67f11c5db3d0927628ee68cf649d8c2d607343d036efef76",
+          "replacements": 1,
+          "bytes_before": 28968,
+          "bytes_after": 28923,
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:main 的台账括注（stmt:000368 已 abandoned）"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:main 的台账括注（stmt:000368 已 abandoned）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 99712,
+        "prompt_cache_miss_tokens": 1509,
+        "tokens_in": 101221,
+        "tokens_out": 675,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\n\\emph{(Ledger entry: \\texttt{stmt:000399}.)}",
+          "new_string": "",
+          "sha256": "d0c937f40d0e70fe67f11c5db3d0927628ee68cf649d8c2d607343d036efef76",
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:even 的台账括注（stmt:000399 是 kind=theorem 的已签行，与「stated as a conjecture」正文自述相左）"
+        },
+        "why": "撤掉第二条 conjecture 括注"
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "d0c937f40d0e70fe67f11c5db3d0927628ee68cf649d8c2d607343d036efef76",
+          "sha256_after": "bbbe0387c0e49b5900d33aaf4cf5439631432620eff70b71b1ec9c1facf114e1",
+          "replacements": 1,
+          "bytes_before": 28923,
+          "bytes_after": 28878,
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:even 的台账括注（stmt:000399 是 kind=theorem 的已签行，与「stated as a conjecture」正文自述相左）"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:even 的台账括注（stmt:000399 是 kind=theorem 的已签行，与「stated as a conjecture」正文自述相左）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 100096,
+        "prompt_cache_miss_tokens": 2027,
+        "tokens_in": 102123,
+        "tokens_out": 231,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/main.tex",
+          "old_string": "\n\\emph{(Ledger entry: \\texttt{stmt:000400}.)}",
+          "new_string": "",
+          "sha256": "bbbe0387c0e49b5900d33aaf4cf5439631432620eff70b71b1ec9c1facf114e1",
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:odd 的台账括注（stmt:000400 是 kind=theorem 的已签行，与「stated as a conjecture」正文自述相左）"
+        },
+        "why": "撤掉第三条 conjecture 括注（最后一条）"
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "sha256_before": "bbbe0387c0e49b5900d33aaf4cf5439631432620eff70b71b1ec9c1facf114e1",
+          "sha256_after": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
+          "replacements": 1,
+          "bytes_before": 28878,
+          "bytes_after": 28833,
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:odd 的台账括注（stmt:000400 是 kind=theorem 的已签行，与「stated as a conjecture」正文自述相左）"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "replacements": 1,
+          "note": "按 M 手稿 000054 + H finding 000025 撤掉 conj:odd 的台账括注（stmt:000400 是 kind=theorem 的已签行，与「stated as a conjecture」正文自述相左）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 100992,
+        "prompt_cache_miss_tokens": 1685,
+        "tokens_in": 102677,
+        "tokens_out": 284,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "Ledger entry|stmt:000368|stmt:000399|stmt:000400|stmt:000064|stmt:000165|stmt:000171|stmt:000204",
+          "path": "out/package/main.tex"
+        },
+        "why": "核对 7 处括注改后现状：无「Ledger entry:」过程语、三条 conjecture 括注已撤、四条已证括注在"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "Ledger entry|stmt:000368|stmt:000399|stmt:000400|stmt:000064|stmt:000165|stmt:000171|stmt:000204",
+          "path": "out/package/main.tex",
+          "matches": [
+            {
+              "path": "out/package/main.tex",
+              "line": 174,
+              "text": "\\emph{(\\texttt{stmt:000064}).}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 231,
+              "text": "\\emph{(\\texttt{stmt:000165}).}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 264,
+              "text": "\\emph{(\\texttt{stmt:000171}).}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 307,
+              "text": "\\emph{(\\texttt{stmt:000204}).}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 428,
+              "text": "Proposition~\\ref{prop:lower} --- \\texttt{stmt:000064}; Lemma~\\ref{lem:nbhd} --- \\texttt{stmt:000165};"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 429,
+              "text": "Lemma~\\ref{lem:cover} --- \\texttt{stmt:000171}; Theorem~\\ref{thm:2kgtn} --- \\texttt{stmt:000204}."
+            }
+          ],
+          "lines": [
+            "out/package/main.tex:174: \\emph{(\\texttt{stmt:000064}).}",
+            "out/package/main.tex:231: \\emph{(\\texttt{stmt:000165}).}",
+            "out/package/main.tex:264: \\emph{(\\texttt{stmt:000171}).}",
+            "out/package/main.tex:307: \\emph{(\\texttt{stmt:000204}).}",
+            "out/package/main.tex:428: Proposition~\\ref{prop:lower} --- \\texttt{stmt:000064}; Lemma~\\ref{lem:nbhd} --- \\texttt{stmt:000165};",
+            "out/package/main.tex:429: Lemma~\\ref{lem:cover} --- \\texttt{stmt:000171}; Theorem~\\ref{thm:2kgtn} --- \\texttt{stmt:000204}."
+          ],
+          "total": 6,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 6,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 101632,
+        "prompt_cache_miss_tokens": 1651,
+        "tokens_in": 103283,
+        "tokens_out": 702,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json"
+        },
+        "why": "看现行对应表的 9 行与 path_order，准备撤掉三条 conjecture 行后重落"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"rows\": [\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:oriented\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000002\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          100,\n          105\n        ]\n      },\n      \"stmt_id\": \"000002\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:cyt\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000006\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          107,\n          112\n        ]\n      },\n      \"stmt_id\": \"000006\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:kreg\",\n      \"env_no\": 3,\n      \"ledger_id\": \"stmt:000059\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc\": {\n        \"file\": \"main.tex\",\n        \"line_range\": [\n          115,\n          119\n        ]\n      },\n      \"stmt_id\": \"000059\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:params\",\n      \"env_no\": 4,\n      \"ledger_id\": \"stmt:000401\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"\",\n      \"citation_loc_reason\": \"self-derived definition of this paper; printed in out/package/main.tex Section 2 (definition environment def:params) from ledger row stmt:000401\",\n      \"stmt_id\": \"000401\"\n    },\n    {\n      \"kind\": \"proposition\",\n      \"label\": \"prop:lower\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000064#p3\",\n      \"proof_no\": 3,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"corollary\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\"…（落档截断，原 6742 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 6958,
+          "total_bytes": 6958,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 188,
+          "total_lines": 188,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 188 行",
+          "file_chars": 6742,
+          "shown_chars": 6742,
+          "line_range": [
+            1,
+            188
+          ],
+          "sha256": "cdb4d5895afd5163e29c09607978b90286848fb59c37d8d1c44c0e3799df3154"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 102144,
+        "prompt_cache_miss_tokens": 2492,
+        "tokens_in": 104636,
+        "tokens_out": 181,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 173
+        },
+        "why": "读 MAPPING.json 尾部（exp:500000 行与 path_order），为 doc.write_mapping 准备 rows"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "      \"file\": \"code/formal/formal-000002.lean\",\n      \"ledger_kind\": \"不适用（实验行）\",\n      \"reviewed\": \"不适用（实验行）\",\n      \"optimized\": \"不适用（实验行）\",\n      \"proof_source\": \"不适用（实验行）\",\n      \"experiment_logs\": [\n        \"code/formal/formal-000002.lean\"\n      ],\n      \"experiment_code_hash\": \"9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9\",\n      \"experiment_result\": \"supports\",\n      \"experiment_negation_kind\": \"not_proved\",\n      \"experiment_params\": \"{\\\"checker\\\": \\\"lean 4.7.0\\\", \\\"declaration_name\\\": \\\"lemma_3_2\\\", \\\"path_id\\\": \\\"\\\", \\\"path_source\\\": \\\"L\\\", \\\"proof_no\\\": 1, \\\"proof_sha256\\\": \\\"c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216\\\", \\\"statement_id\\\": \\\"000165\\\", \\\"steps_path\\\": \\\"out/formal-logs/formal-000002.steps.jsonl\\\", \\\"steps_sha256\\\": \\\"27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e\\\"}\",\n      \"experiment_exit_code\": 0\n    }\n  ]\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 6958,
+          "total_bytes": 6958,
+          "truncated": false,
+          "start_line": 173,
+          "lines_read": 16,
+          "total_lines": 188,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 173–188 行（共 188 行）",
+          "file_chars": 6742,
+          "shown_chars": 908,
+          "line_range": [
+            173,
+            188
+          ],
+          "sha256": "cdb4d5895afd5163e29c09607978b90286848fb59c37d8d1c44c0e3799df3154"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 103552,
+        "prompt_cache_miss_tokens": 3912,
+        "tokens_in": 107464,
+        "tokens_out": 1087,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000000"
+        },
+        "why": "看 doc:000000 的 claims 与 citations，判断 mapping_orphan（论文引 stmt:000368/000399 而表里无行）是否来自 claims 而非正文"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "doc_id": "000000",
+          "kind": "paper",
+          "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
+          "markdown_path": "manuscripts/G/000000.md",
+          "sections": [
+            {
+              "heading": "Abstract and Introduction",
+              "body": "The paper studies the parameter p(G), the least m such that some orientation of G places every vertex on a directed cycle of length at most m, for connected bridgeless k-regular graphs. It proves that f(n,k)=3 iff k>n/2 and the class C(n,k) is non-empty, and determines g(n) exactly (n/2+1 for even n>=4, 2*ceil((n+1)/4) for odd n>=5, g(3)=2). The paper body is out/package/main.tex."
+            },
+            {
+              "heading": "Main results",
+              "body": "Section 3 of out/package/main.tex: Proposition cor:lower (lower bounds), Lemma lem:nbhd (neighbourhood intersection), Lemma lem:cover (maximal compatible triangle families cover all vertices), Theorem thm:2kgtn (p(G)=3 when 2k>n), Theorem thm:main (the three-part theorem), Theorem thm:even and Theorem thm:odd (values of g). Every statement corresponds to one ledger entry, listed in Appendix A and in out/package/MAPPING.json."
+            },
+            {
+              "heading": "Discussion and open problems",
+              "body": "Boundaries: f(n,k) for k<=n/2 stays open (our methods give p(G)>=4 only); the minimum-degree variant is not verified. Evidence status: all proofs are human-written and read line by line; Lemma lem:nbhd additionally carries a machine-checked proof (Lean 4, record in MAPPING.json), no computer search enters any argument."
+            }
+          ],
+          "claims": [
+            {
+              "claim_id": "claim-1",
+              "citations": [
+                "stmt:000064"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "命题",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let n >= 4 and k >= 1 be integers. If C(n,k) is non-empty and f(n,k) = 3, then k > n/2, and k is even when n is odd. Consequently, whenever g(n) is defined, g(n) >= n/2 + 1 for even n, and g(n) >= min{k > n/2 : k even} for odd n >= 5."
+            },
+            {
+              "claim_id": "claim-2",
+              "citations": [
+                "stmt:000165",
+                "exp:500000"
+              ],
+              "evidence_kind": "proof",
+              "is_negative": false,
+              "kind": "引理",
+              "negation_kind": null,
+              "proof_location": "code/formal/formal-000002.lean",
+              "section": "3",
+              "text": "Let G be a simple k-regular graph on n vertices with 2k > n. (i) For any two adjacent vertices u, v of G one has |N(u) ∩ N(v)| >= 2k − n >= 1, so u and v have a common neighbour w and the edge uv lies in a triangle uvw. (ii) For any two non-adjacent vertices u, v one has N(u), N(v) ⊆ V(G) \\ {u,v} and |N(u) ∩ N(v)| >= 2k − n + 2 >= 3."
+            },
+            {
+              "claim_id": "claim-3",
+              "citations": [
+                "stmt:000171"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "引理",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let G be a connected simple graph on n vertices, k a positive integer, G k-regular with 2k > n. Let F be a family of triangles of G and O a compatible partial orientation turning every triangle of F into a cyclic triangle. If (F, O) is maximal with these properties, then S = ⋃_{T ∈ F} V(T) equals V(G)."
+            },
+            {
+              "claim_id": "claim-4",
+              "citations": [
+                "stmt:000204"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "定理",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let G be a connected, bridgeless, k-regular simple graph on n vertices with k a positive integer and 2k > n. Then p(G) = 3."
+            },
+            {
+              "claim_id": "claim-5",
+              "citations": [
+                "stmt:000204",
+                "stmt:000064"
+              ],
+              "evidence_kind": "heuristic",
+              "is_negative": true,
+              "kind": "注",
+              "negation_kind": "not_proved",
+              "section": "3",
+              "text": "The threshold assertion -- that f(n,k)=3 if and only if k>n/2 and C(n,k) is non-empty, and that C(n,k) is non-empty whenever 2<=k<=n-1 and nk is even -- is put forward in this paper only as a conjecture (conj:main); no argument establishing it is given here."
+            },
+            {
+              "claim_id": "claim-6",
+              "citations": [
+                "stmt:000064"
+              ],
+              "evidence_kind": "heuristic",
+              "is_negative": true,
+              "kind": "注",
+              "negation_kind": "not_proved",
+              "section": "3",
+              "text": "The assertion g(n) = n/2 + 1 for even n >= 4 is put forward in this paper only as a conjecture (conj:even); no argument establishing it is given here."
+            },
+            {
+              "claim_id": "claim-7",
+              "citations": [
+                "stmt:000064"
+              ],
+              "evidence_kind": "heuristic",
+              "is_negative": true,
+              "kind": "注",
+              "negation_kind": "not_proved",
+              "section": "3",
+              "text": "The assertion g(n) = 2(floor(n/4)+1) for odd n >= 5 is put forward in this paper only as a conjecture (conj:odd); no argument establishing it is given here."
+            }
+          ],
+          "open_problems": [
+            "For which integers n and k with 2 <= k <= n/2 and nk even does there exist G in C(n,k) admitting an orientation in which every vertex lies on a directed cycle of length at most 4?",
+            "Does the threshold k > n/2 for p(G)=3 survive when k-regularity is replaced by a minimum-degree condition delta(G) > n/2?"
+          ],
+          "status": "in_review",
+          "review_rounds": 23,
+          "review_verdict": "有毛病",
+          "reviewed_at": "2026-12-17T08:18:41+08:00",
+          "reviewed_by": "agent-H",
+          "reviewed_paper_sha256": "3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f",
+          "reviewed_paper_path": "out/package/main.tex",
+          "created_at": "2026-12-17T00:37:00+08:00",
+          "updated_at": "2026-12-17T06:55:52+08:00",
+          "revision": 4,
+          "content_sha256": "997f7e5fdcd4aa91c54dca9b238e5e5a44947a0ec3b5ccef3052f80a18322a3e",
+          "owner_task": "t-000054",
+          "owner_instance": "G1",
+          "owner_instance_code": "t-000054",
+          "created_by": "agent-G-G1",
+          "reviewer_instance_code": "t-000254",
+          "reviewer_task_id": "t-000254"
+        },
+        "error": "",
+        "meta": {
+          "table": "documents",
+          "id": "000000",
+          "id_field": "doc_id",
+          "found": true,
+          "row_scope": "own-instance（t-000054 这一支笔的行 + 角色级老行）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 106368,
+        "prompt_cache_miss_tokens": 2497,
+        "tokens_in": 108865,
+        "tokens_out": 1772,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.write_mapping",
+        "args": {
+          "project": "my-research-7",
+          "rows": [
+            {
+              "kind": "definition",
+              "label": "def:oriented",
+              "env_no": 1,
+              "ledger_id": "stmt:000002",
+              "proof_no": 1,
+              "citation_loc": {
+                "file": "main.tex",
+                "line_range": [
+                  100,
+                  105
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:cyt",
+              "env_no": 2,
+              "ledger_id": "stmt:000006",
+              "proof_no": 1,
+              "citation_loc": {
+                "file": "main.tex",
+                "line_range": [
+                  107,
+                  112
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:kreg",
+              "env_no": 3,
+              "ledger_id": "stmt:000059",
+              "proof_no": 1,
+              "citation_loc": {
+                "file": "main.tex",
+                "line_range": [
+                  115,
+                  119
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:params",
+              "env_no": 4,
+              "ledger_id": "stmt:000401",
+              "proof_no": 1,
+              "citation_loc_reason": "self-derived definition of this paper; printed in out/package/main.tex Section 2 (definition environment def:params) from ledger row stmt:000401"
+            },
+            {
+              "kind": "proposition",
+              "label": "prop:lower",
+              "env_no": 1,
+              "ledger_id": "stmt:000064#p3",
+              "proof_no": 3,
+              "file": "main.tex",
+              "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000064, current proof 3 (manuscripts/B/b-proof-000086.md) carrying the V signature"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:nbhd",
+              "env_no": 1,
+              "ledger_id": "stmt:000165",
+              "proof_no": 1,
+              "file": "main.tex",
+              "lean_file": "code/formal/formal-000002.lean",
+              "lean_target": "lemma_3_2",
+              "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000165 (formal channel: code/formal/formal-000002.lean, declaration lemma_3_2)"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:cover",
+              "env_no": 2,
+              "ledger_id": "stmt:000171",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000171 (manuscripts/B/b-proof-000033.md, V signature holds)"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:2kgtn",
+              "env_no": 1,
+              "ledger_id": "stmt:000204",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000204 (manuscripts/B/b-proof-000039.md, V signature holds)"
+            },
+            {
+              "kind": "experiment",
+              "label": "exp:500000",
+              "env_no": 0,
+              "ledger_id": "exp:500000",
+              "proof_no": 1,
+              "file": "code/formal/formal-000002.lean"
+            }
+          ],
+          "why": "按 M 手稿 000054：正文已撤三条 conjecture 括注、四条已证括注去掉过程语，重落对应表（9 行不变，无 conjecture 行）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.write_mapping",
+        "ok": true,
+        "data": {
+          "project": "D:\\Incubator\\projects\\my-research-7",
+          "json": "D:\\Incubator\\projects\\my-research-7\\out\\package\\MAPPING.json",
+          "md": "D:\\Incubator\\projects\\my-research-7\\out\\package\\MAPPING.md",
+          "appendix": "D:\\Incubator\\projects\\my-research-7\\out\\package\\mapping-appendix.tex",
+          "rows": 9,
+          "state": "pass",
+          "md_state": "present",
+          "appendix_state": "present",
+          "lean_state": "on",
+          "lean": {
+            "enabled": true,
+            "source": "env",
+            "state": "on",
+            "artifacts": [
+              "code/formal/formal-000002.lean"
+            ],
+            "artifact_count": 1,
+            "target_kinds": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary"
+            ],
+            "reason": "Lean 开关开着、盘上有 1 份 Lean 产物（['code/formal/formal-000002.lean']）—— 这是读数，不是「必须填」的理由：`lean_file` 是「机器核验凭据（Lean 程序 / 数值证明程序）」那一格，按每条命题的证明通道判（形式化通道 ⇒ 必填 `.lean` 与 `lean_target`；数值证明通道 ⇒ 必填证明栏第 ① 段那份程序；没有通道 ⇒ 允许为空）"
+          },
+          "warnings": [
+            "LIT.md（框架从 `literature` 现算）：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+            "ACCEPTANCE.md 数字按台账对齐：验收表不在盘上（`out/package/ACCEPTANCE.md`）⇒ 没有可改的表"
+          ],
+          "problems": [],
+          "reason": "9 行与正文 8 个环境逐一对上，附录逐字一致，`ledger_id` 与 `proof_no` 都能在台账里解析到，`file` 都在包里；正文 4 个定理类环境对着 25 条台账命题，一条命题对一个环境；Lean：Lean 开关开着、盘上有 1 份 Lean 产物（['code/formal/formal-000002.lean']）—— 这是读数，不是「必须填」的理由：`lean_file` 是「机器核验凭据（Lean 程序 / 数值证明程序）」那一格，按每条命题的证明通道判（形式化通道 ⇒ 必填 `.lean` 与 `lean_target`；数值证明通道 ⇒ 必填证明栏第 ① 段那份程序；没有通道 ⇒ 允许为空）；承重缺口读数：这篇论文的承重命题 7 条：4 条缺稿或签（3 条齐）；稿与正文两态不一致 2 条；覆盖读数（只读，不进收工门八格）：正文里印成定理而台账上没有对应行 0 条；台账里有而正文没印 20 条；台账有行而缺稿或缺签 0 条；顺序轴**没查成**（checked=False，不是「顺序没问题」）：台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**；环境来源（已判）：正文 3 个 corollary / proposition / lemma 环境的来源已查；LIT.md：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+          "order": {
+            "checked": false,
+            "dag": {
+              "checked": true,
+              "edges": 89,
+              "checked_edges": 26,
+              "unpositioned": [],
+              "why": ""
+            },
+            "path": {
+              "checked": false,
+              "source_report": "",
+              "declared": 0,
+              "reports": 0,
+              "nodes": 0,
+              "rows": 0,
+              "chapters": 0,
+              "numbering": {
+                "checked": false,
+                "numbered": 0,
+                "missing": []
+              },
+              "why": "台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**"
+            },
+            "problems": [],
+            "why": "台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**"
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 107776,
+        "prompt_cache_miss_tokens": 3609,
+        "tokens_in": 111385,
+        "tokens_out": 6097,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 23,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.paper_compile",
+        "args": {
+          "project": "my-research-7"
+        },
+        "why": "正文已改（sha 2fcdc7d7…），重编使 COMPILE-RECEIPT 的 tex_sha256 对上盘上 main.tex"
+      },
+      "result": {
+        "tool": "doc.paper_compile",
+        "ok": true,
+        "data": {
+          "tri": "computed",
+          "ok": true,
+          "reason": "由本次源码编出（pdflatex，8 页）",
+          "tex": "D:\\Incubator\\projects\\my-research-7\\out\\package\\main.tex",
+          "pdf": "D:\\Incubator\\projects\\my-research-7\\out\\package\\main.pdf",
+          "engine": "pdflatex",
+          "exit_codes": [
+            0,
+            0
+          ],
+          "runs": 2,
+          "pages": 8,
+          "pdf_bytes": 233828,
+          "receipt_path": "D:\\Incubator\\projects\\my-research-7\\out\\package\\COMPILE-RECEIPT.json",
+          "pdf_fresh": true,
+          "engine_stderr_tail": "",
+          "engine_stdout_tail": "X\\MiKTeX\\tex/latex/amsfonts\\umsb.fd) [1{D:/Incubator/projects/my-researc\r\nh-7/.miktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}] [2]\r\n[3] [4] [5] [6] (proof-manuscripts.tex\r\nOverfull \\hbox (43.56395pt too wide) in paragraph at lines 4--5\r\n\\OT1/cmr/m/n/10.95 This ta-ble is gen-er-ated from the state-ment ledger by \\OT\r\n1/cmtt/m/n/10.95 agentflow.papermapping.render[]proof[]manuscripts\\OT1/cmr/m/n/\r\n10.95 ;\r\n) [7] (mapping-appendix.tex) [8] (main.aux) )\r\n(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1\r\n/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c\r\nmbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi\r\nKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ\r\nic/amsfonts/cm/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.\r\npfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fo\r\nnts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfo\r\nnts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CT\r\nEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1\r\n/public/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cm\r\nti10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiK\r\nTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>\r\nOutput written on main.pdf (8 pages, 233828 bytes).\r\nTranscript written on main.log.",
+          "problems": [
+            "out/package/proof-manuscripts.tex:4 起共 1 处 overfull（行 4；最宽 43.56pt）—— 版心外溢：不可断行的长串 / 表格列宽 —— 渲染出来的文件（如 mapping-appendix.tex）要改渲染器，别手改"
+          ],
+          "compile_log": "D:\\Incubator\\projects\\my-research-7\\out\\package\\compile-20261217-084647.log",
+          "compile_stderr_log": "."
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 110336,
+        "prompt_cache_miss_tokens": 2921,
+        "tokens_in": 113257,
+        "tokens_out": 110,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 24,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "确认重编回执的 tex_sha256 等于盘上 main.tex 现行 sha（2fcdc7d7…）、pages=8，再复送 H"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe\",\n  \"pdf_sha256\": \"57fc3bd555995edc3bde927c59a768645918764946ac41cd2ddae530cb4f780b\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 8,\n  \"pdf_bytes\": 233828,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-17T08:46:47+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261217-084647.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 511,
+          "total_bytes": 511,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 495,
+          "shown_chars": 495,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "b085eda8024a164a3417767331ef5b17430e2f32ea2d2ef41d6999400a200439"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 112128,
+        "prompt_cache_miss_tokens": 2266,
+        "tokens_in": 114394,
+        "tokens_out": 398,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 25,
+      "shape": "summon",
+      "payload": {
+        "role": "H",
+        "action": "",
+        "params": {
+          "doc_id": "000000",
+          "paper_path": "out/package/main.tex",
+          "paper_sha256": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
+          "fixed_findings": [
+            "000023",
+            "000024",
+            "000025"
+          ],
+          "mapping_state": "pass",
+          "pages": 8
+        },
+        "why": "改完稿必须送回 H 复审钉现行 sha，未复审不许交差",
+        "brief": "复审 doc:000000 现行 sha 2fcdc7d7（三条 conjecture 括注已撤、过程语已去）",
+        "reuse": "H1",
+        "task": "对 doc:000000 现行版复审（verify_fixes）：现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（8 页；COMPILE-RECEIPT.json 的 tex_sha256 与盘上 sha 逐字一致）。本轮按 M 手稿 000054 与你在第 23 轮的 findings 改了正文三处：① 撤掉三条 conjecture 的台账括注（conj:main 原指 stmt:000368 已 abandoned；conj:even/conj:odd 原指 stmt:000399/000400，二行 kind=theorem active 带 V 签，与正文「stated as a conjecture, not as a theorem … no proof is claimed here」相左）；② 保留四条已证结论的台账括注但去掉「Ledger entry:」过程语，现形如 \\emph{(\\texttt{stmt:000064}).}（stmt:000064/000165/000171/000204）；③ doc.write_mapping 已重落（state=pass，9 行，正文 8 个环境逐一对上，附录逐字一致），doc.paper_compile 已重编。请核：finding 000023（过程语）、000024、000025 是否已修掉；正文结果章节是否仍引 stmt: 台账行（收工门 acceptance 判据）；是否还有新引入的问题；并把判词钉到现行 sha 上。"
+      },
+      "result": {
+        "summoned": "H",
+        "action": "",
+        "ok": true,
+        "task_id": "t-000262",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-000262"
+        ],
+        "running": [
+          "t-000262"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_problem": "t-000262：名册三份没写全 —— 名册正文 t-000054.jsonl 没写成（文件里没有这一趟的那一行）",
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 15
+          }
+        },
+        "可退役": [
+          {
+            "task_id": "t-000059",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-000213",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-000262",
+            "role": "H",
+            "branch": "active",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-000264] notice·要一件活 来自 H：H 判这份论文「有毛病」：doc:000000（被审论文正文 sha=2fcdc7d7e142ce17…）\n- 为什么：H 的这一轮审校裁决是「有毛病」\n- 下一步：G 按 findings 改 `out/package/main.tex`（或走 G.revise），改完**自己派** `H.review` / `H.verify_fixes` 复审这一版；未复审不许交 final。\n- 收口：同一 doc 的当前版出现 H 的干净「成立」裁决 ⇒ 框架自动收口（ack 不关它，只改稿不送审也不关它）。\n- 读数：round=24，open_findings=3，审于 （没记时刻）"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000264] notice·要一件活 来自 H：H 判这份论文「有毛病」：doc:000000（被审论文正文 sha=2fcdc7d7e142ce17…）\n- 为什么：H 的这一轮审校裁决是「有毛病」\n- 下一步：G 按 findings 改 `out/package/main.tex`（或走 G.revise），改完**自己派** `H.review` / `H.verify_fixes` 复审这一版；未复审不许交 final。\n- 收口：同一 doc 的当前版出现 H 的干净「成立」裁决 ⇒ 框架自动收口（ack 不关它，只改稿不送审也不关它）。\n- 读数：round=24，open_findings=3，审于 （没记时刻）"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000050 M→B：派活：B（派活：业主收口·方案A 之后的台账收口。背景：业主已裁定把 thm:main（stmt:000368）及其推论从已证定理降为 conjecture，论文与 H 第 22 轮已落地（doc:000000 status=accepted，main.tex sha b837a553…）。但收工门 acceptance 仍 blocked_pending_fix（义务 t-000156 = fix-reopen@000368）、blocker 还有 v_sign_obligations（t-000133 = b-register@000018@da9f…）。请走政策第 ② 条明确处置：用通用表写口把 stmt:000368 的 status 标为 abandoned，abandon_kind=math_error，defect_ref=verifications/000368.jsonl#v-000011，abandon_basis 写清「第 11 步：(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义」。你上一趟（t-000149）这么做过并通过（当时 t-000105/t-000106 随之收口）；这次不要再把 000368 改回 active。做完核 t-000156 与 t-000133 是否随之收口/作废；若仍开着，写清卡在哪、拒信原话带回。不要动 out/package 下任何文件。）\n- 000051 M→G：派活：G（派活：收工门 acceptance_unmet 的判据：论文没有在「正文结果章节」里引本轮台账（stmt: / exp: / rel:），只出现在核查章节里。请把本轮承重结论的台账行括注写回 Section 3 结果章节的对应环境末尾（同你 t-000081 那一轮做过的格式）：Proposition prop:lower→stmt:000064、Lemma lem:nbhd→stmt:000165、Lemma lem:cover→stmt:000171、Theorem thm:2kgtn→stmt:000204；已降为 conjecture 的 thm:main/thm:even/thm:odd 按现状括注 stmt:000368/000399/000400。别动附录措辞、别换映射指针、别改结论与等级。改过 main.tex 就 doc.paper_compile 重编（COMPILE-RECEIPT 的 tex_sha256 须 == 盘上 main.tex 的 sha），必要时重落对应表；若对应表因 stmt:000368 状态变化而报错，如实带回不要硬改。改完复送 H（doc_id=000000，H.verify_fixes）对现行 sha 终审。回执给 main.tex sha256、tex_sha256/pages、MAPPING state、H 判词与所钉 sha、doc:000000 status。）\n- 000052 H→G：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 000053 G→M：G 回执：7 条台账括注已写回 main.tex Section 3 并重编（sha 3e57e584…，pages=8），MAPPING 沿用 pass；H 终审判词不通过（in_review，钉同 sha）：1 error（三条 conjecture 括注指向 abandoned/theorem 行）+1 warning（Ledger entry 过程语）——请 M 裁要不要撤/改这三条括注\n- 000054 M→G：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 113280,
+        "prompt_cache_miss_tokens": 2035,
+        "tokens_in": 115315,
+        "tokens_out": 1084,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 26,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000000",
+          "status": "open"
+        },
+        "why": "看第 24 轮 / 新 sha 上还开着哪几条 finding（t-000264 说 open_findings=3），决定 H 回来后要不要再改"
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 3,
+          "findings": [
+            {
+              "finding_id": "000023",
+              "doc_id": "000000",
+              "kind": "garbled",
+              "level": "warning",
+              "target": "section:3 (main.tex:174,231,264,307,348,356,365)",
+              "message": "本轮写回的 7 处括注把「Ledger entry:」这层台账过程语写进正文（审稿清单 B③ 过程词），与 round 18 的 000020 是同一类，只是换了个词：round 19 以 fixed 离场时「Project ledger」命中 0 条，本轮又以 7 条回来。",
+              "evidence": "fs.search(pattern=\"(exp|stmt|lit|rel|eval|doc):[0-9]{6}|Ledger [Ee]ntry\", path=\"out/package/main.tex\") → total=11：7 行是 Section 3 的括注 —— 174、231、264、307、348、356、365，逐字形如 \\emph{(Ledger entry: \\texttt{stmt:000064}.)}；余 4 行是附录 A 429–432 的 stmt: 清单（\\appendix 在 main.tex:411，附录按 B① 不计）。现行 main.tex sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（448 行 / 29024 字节，fs.stat 与 COMPILE-RECEIPT.json 的 tex_sha256 一致）。",
+              "status": "open",
+              "round": 22,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000024",
+              "doc_id": "000000",
+              "kind": "inconsistent_number",
+              "level": "warning",
+              "target": "section:3 (main.tex:348,356,365)",
+              "message": "本轮写回的三条 conjecture 括注指向的台账行与正文自述相左：conj:main 指 stmt:000368（status=abandoned、abandon_kind=math_error），conj:even/conj:odd 指 stmt:000399/000400（status=active、kind=theorem、grade=pre_theorem、带 V 签的已证行），而正文这两处逐字写「stated as a conjecture, not as a theorem … no proof is claimed here」，附录 A 又写三条猜想既不入对应表也不入证明记录。读者顺着指针读到的是一条已撤回、或写着「已证」的行，正文没有一句交代。",
+              "evidence": "main.tex:348 / 356 / 365 逐字为 \\emph{(Ledger entry: \\texttt{stmt:000368}.)}、\\texttt{stmt:000399}、\\texttt{stmt:000400}（fs.search 命中行号 174/231/264/307/348/356/365，\\appendix 在 main.tex:411）。table.get(statements, 000368) → status=abandoned，quote_reason 以 abandoned@2026-12-17T07:34:00 起头，abandon_basis『(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅；命题只约定 𝒢(n,k)≠∅ 时 f(n,k)=max{…}，故 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义』，kind=theorem。table.get(statements, 000399) 与 000400 → status=active、kind=theorem、grade=pre_theorem、proof_no=1（V 签 2026-12-14），statement_full 以定理口吻陈述。正文 main.tex:353-355、361-364 逐字写「This is stated as a conjecture, not as a theorem: the only derivation we have combines Conjecture~\\ref{conj:main} with Proposition~\\ref{prop:lower}, and no proof is claimed here.」；main.tex:418-419 写三条猜想「are not proved in this paper and therefore carry no row in that mapping」、:433 写「stated without proof in this paper, so no proof record attaches to them」。现行 main.tex sha256=3e57e5849977e234d3a8be3bd2ba8ee939de22f8ce7a9fcdb77a86a4c7bcc32f（448 行 / 29024 字节，与 COMPILE-RECEIPT.json 的 tex_sha256 一致）。",
+              "status": "open",
+              "round": 22,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000025",
+              "doc_id": "000000",
+              "kind": "inconsistent_number",
+              "level": "error",
+              "target": "section:3 (main.tex:348,356,365)",
+              "message": "三条 conjecture 的括注指向的台账行与论文自己的说法自相矛盾：conj:main 括注 stmt:000368，该行现行 status=abandoned（abandon_kind=math_error，2026-12-17T07:34 撤回）；conj:even/conj:odd 括注 stmt:000399/stmt:000400，两行现行 kind=theorem、status=active、grade=pre_theorem（V 签成立）。而附录 A（main.tex:419、433）说三条猜想「are not proved in this paper and therefore carry no row in that mapping」「stated without proof … so no proof record attaches to them」。读者照正文括注去查，看到的是撤稿行与带签定理行。",
+              "evidence": "main.tex:348 \\emph{(Ledger entry: \\texttt{stmt:000368}.)}、356 \\texttt{stmt:000399}、365 \\texttt{stmt:000400}（fs.search 命中 174/231/264/307/348/356/365；\\appendix 在 main.tex:411）。table.get(statements,000368) → status=abandoned、kind=theorem、quote_reason 以 abandoned@2026-12-17T07:34:00 起头、abandon_basis「(ii) 的前提只要求 2≤k≤n−1、不保证 𝒢(n,k)≠∅ … 𝒢(n,k)=∅（例 n=5,k=3）时 f(n,k) 无定义」。table.get(statements,000399)/(000400) → status=active、kind=theorem、grade=pre_theorem、proof_no=1（V 签 2026-12-14 成立）、statement_full 以「设 n ≥ 4 为偶数…则 g(n) 有定义」陈述式断言。附录 A：main.tex:419「are not proved in this paper and therefore carry no row in that mapping」、433「The three conjectures of Section~\\ref{sec:main} are stated without proof in this paper, so no proof record attaches to them」；MAPPING.json 9 行里无 conjecture 行。",
+              "status": "open",
+              "round": 22,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            }
+          ]
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 114176,
+        "prompt_cache_miss_tokens": 4507,
+        "tokens_in": 118683,
+        "tokens_out": 457,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 27,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000000"
+        },
+        "why": "收工前核 doc:000000 的 status 与 reviewed_paper_sha256 是否已钉到现行 main.tex sha 2fcdc7d7…"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "doc_id": "000000",
+          "kind": "paper",
+          "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
+          "markdown_path": "manuscripts/G/000000.md",
+          "sections": [
+            {
+              "heading": "Abstract and Introduction",
+              "body": "The paper studies the parameter p(G), the least m such that some orientation of G places every vertex on a directed cycle of length at most m, for connected bridgeless k-regular graphs. It proves that f(n,k)=3 iff k>n/2 and the class C(n,k) is non-empty, and determines g(n) exactly (n/2+1 for even n>=4, 2*ceil((n+1)/4) for odd n>=5, g(3)=2). The paper body is out/package/main.tex."
+            },
+            {
+              "heading": "Main results",
+              "body": "Section 3 of out/package/main.tex: Proposition cor:lower (lower bounds), Lemma lem:nbhd (neighbourhood intersection), Lemma lem:cover (maximal compatible triangle families cover all vertices), Theorem thm:2kgtn (p(G)=3 when 2k>n), Theorem thm:main (the three-part theorem), Theorem thm:even and Theorem thm:odd (values of g). Every statement corresponds to one ledger entry, listed in Appendix A and in out/package/MAPPING.json."
+            },
+            {
+              "heading": "Discussion and open problems",
+              "body": "Boundaries: f(n,k) for k<=n/2 stays open (our methods give p(G)>=4 only); the minimum-degree variant is not verified. Evidence status: all proofs are human-written and read line by line; Lemma lem:nbhd additionally carries a machine-checked proof (Lean 4, record in MAPPING.json), no computer search enters any argument."
+            }
+          ],
+          "claims": [
+            {
+              "claim_id": "claim-1",
+              "citations": [
+                "stmt:000064"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "命题",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let n >= 4 and k >= 1 be integers. If C(n,k) is non-empty and f(n,k) = 3, then k > n/2, and k is even when n is odd. Consequently, whenever g(n) is defined, g(n) >= n/2 + 1 for even n, and g(n) >= min{k > n/2 : k even} for odd n >= 5."
+            },
+            {
+              "claim_id": "claim-2",
+              "citations": [
+                "stmt:000165",
+                "exp:500000"
+              ],
+              "evidence_kind": "proof",
+              "is_negative": false,
+              "kind": "引理",
+              "negation_kind": null,
+              "proof_location": "code/formal/formal-000002.lean",
+              "section": "3",
+              "text": "Let G be a simple k-regular graph on n vertices with 2k > n. (i) For any two adjacent vertices u, v of G one has |N(u) ∩ N(v)| >= 2k − n >= 1, so u and v have a common neighbour w and the edge uv lies in a triangle uvw. (ii) For any two non-adjacent vertices u, v one has N(u), N(v) ⊆ V(G) \\ {u,v} and |N(u) ∩ N(v)| >= 2k − n + 2 >= 3."
+            },
+            {
+              "claim_id": "claim-3",
+              "citations": [
+                "stmt:000171"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "引理",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let G be a connected simple graph on n vertices, k a positive integer, G k-regular with 2k > n. Let F be a family of triangles of G and O a compatible partial orientation turning every triangle of F into a cyclic triangle. If (F, O) is maximal with these properties, then S = ⋃_{T ∈ F} V(T) equals V(G)."
+            },
+            {
+              "claim_id": "claim-4",
+              "citations": [
+                "stmt:000204"
+              ],
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "evidence_kind": "proof_review",
+              "is_negative": false,
+              "kind": "定理",
+              "negation_kind": null,
+              "section": "3",
+              "text": "Let G be a connected, bridgeless, k-regular simple graph on n vertices with k a positive integer and 2k > n. Then p(G) = 3."
+            },
+            {
+              "claim_id": "claim-5",
+              "citations": [
+                "stmt:000204",
+                "stmt:000064"
+              ],
+              "evidence_kind": "heuristic",
+              "is_negative": true,
+              "kind": "注",
+              "negation_kind": "not_proved",
+              "section": "3",
+              "text": "The threshold assertion -- that f(n,k)=3 if and only if k>n/2 and C(n,k) is non-empty, and that C(n,k) is non-empty whenever 2<=k<=n-1 and nk is even -- is put forward in this paper only as a conjecture (conj:main); no argument establishing it is given here."
+            },
+            {
+              "claim_id": "claim-6",
+              "citations": [
+                "stmt:000064"
+              ],
+              "evidence_kind": "heuristic",
+              "is_negative": true,
+              "kind": "注",
+              "negation_kind": "not_proved",
+              "section": "3",
+              "text": "The assertion g(n) = n/2 + 1 for even n >= 4 is put forward in this paper only as a conjecture (conj:even); no argument establishing it is given here."
+            },
+            {
+              "claim_id": "claim-7",
+              "citations": [
+                "stmt:000064"
+              ],
+              "evidence_kind": "heuristic",
+              "is_negative": true,
+              "kind": "注",
+              "negation_kind": "not_proved",
+              "section": "3",
+              "text": "The assertion g(n) = 2(floor(n/4)+1) for odd n >= 5 is put forward in this paper only as a conjecture (conj:odd); no argument establishing it is given here."
+            }
+          ],
+          "open_problems": [
+            "For which integers n and k with 2 <= k <= n/2 and nk even does there exist G in C(n,k) admitting an orientation in which every vertex lies on a directed cycle of length at most 4?",
+            "Does the threshold k > n/2 for p(G)=3 survive when k-regularity is replaced by a minimum-degree condition delta(G) > n/2?"
+          ],
+          "status": "accepted",
+          "review_rounds": 26,
+          "review_verdict": "成立",
+          "reviewed_at": "2026-12-17T08:49:43+08:00",
+          "reviewed_by": "agent-H",
+          "reviewed_paper_sha256": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
+          "reviewed_paper_path": "out/package/main.tex",
+          "created_at": "2026-12-17T00:37:00+08:00",
+          "updated_at": "2026-12-17T06:55:52+08:00",
+          "revision": 4,
+          "content_sha256": "997f7e5fdcd4aa91c54dca9b238e5e5a44947a0ec3b5ccef3052f80a18322a3e",
+          "owner_task": "t-000054",
+          "owner_instance": "G1",
+          "owner_instance_code": "t-000054",
+          "created_by": "agent-G-G1",
+          "reviewer_instance_code": "t-000254",
+          "reviewer_task_id": "t-000254"
+        },
+        "error": "",
+        "meta": {
+          "table": "documents",
+          "id": "000000",
+          "id_field": "doc_id",
+          "found": true,
+          "row_scope": "own-instance（t-000054 这一支笔的行 + 角色级老行）"
+        },
+        "可退役": [
+          {
+            "task_id": "t-000059",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-000213",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-000262",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-000272] notice·要一个回执 来自 clock：时间到：对 doc:000000 现行版复审（verify_fixes）：现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（8 页；COMPILE-RECEIPT.json 的 tex_sha256 与盘上 sha 逐字一致）。本轮按 M 手稿 000054 与你在｜等了 4 分钟 44 秒（起于 08:46:59，到于 08:51:43）。它交的是：ok：执行完成"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000272] notice·要一个回执 来自 clock：时间到：对 doc:000000 现行版复审（verify_fixes）：现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（8 页；COMPILE-RECEIPT.json 的 tex_sha256 与盘上 sha 逐字一致）。本轮按 M 手稿 000054 与你在｜等了 4 分钟 44 秒（起于 08:46:59，到于 08:51:43）。它交的是：ok：执行完成"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000052 H→G：现行 sha 3e57e584… 终审：不通过（in_review），剩 1 条 error（三条 conjecture 括注指向 abandoned/theorem 台账行）+ 1 条 warning（Ledger entry 过程语）+ 重复项\n- 000053 G→M：G 回执：7 条台账括注已写回 main.tex Section 3 并重编（sha 3e57e584…，pages=8），MAPPING 沿用 pass；H 终审判词不通过（in_review，钉同 sha）：1 error（三条 conjecture 括注指向 abandoned/theorem 行）+1 warning（Ledger entry 过程语）——请 M 裁要不要撤/改这三条括注\n- 000054 M→G：派 G 撤掉三条 conjecture 的台账括注（保留四条已证结论的），重落对应表、重编并复送 H 终审\n- 000055 H→G：H 复审 round 22 三条 open findings 全部判 fixed，documents.status 推到 accepted（round 25，已签名）\n- 000056 H→G：H 第 26 轮复审：doc:000000 现行版（sha 2fcdc7d7…）三条 open 发现 000023/000024/000025 全部复核 fixed，open 归零，review_document 判 accepted 并已按该 sha 签名；正文仍保留 4 处 stmt: 括注（M 第 5 轮 wontfix 裁定），无新缺陷"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 117632,
+        "prompt_cache_miss_tokens": 5232,
+        "tokens_in": 122864,
+        "tokens_out": 210,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    },
+    {
+      "index": 29,
+      "shape": "final",
+      "payload": {
+        "final": "G 收口（t-000054）：按 M 手稿 000054 + H 第 23 轮 findings 修完 main.tex，重落对应表、重编，并复送 H —— H 第 26 轮判「成立」，doc:000000 status=accepted。\n\n① 正文改动（out/package/main.tex，现行 sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe，445 行 / 28833 字节）：\n- 撤掉三条 conjecture 括注：conj:main 的 stmt:000368（台账 status=abandoned / abandon_kind=math_error，2026-12-17T07:34 撤回）、conj:even 的 stmt:000399、conj:odd 的 stmt:000400（两行现行 kind=theorem、status=active、grade=pre_theorem、带 V 签）—— 与正文「stated as a conjecture, not as a theorem … no proof is claimed here」及附录 A「carry no row in that mapping」自述相左（H finding 000025 error / 000024 warning）。\n- 保留四条已证结论的台账括注并去掉「Ledger entry:」过程语（H finding 000023 warning）：现为 \\emph{(\\texttt{stmt:000064}).}（prop:lower, :174）、stmt:000165（lem:nbhd, :231）、stmt:000171（lem:cover, :264）、stmt:000204（thm:2kgtn, :307）；fs.search 确认「Ledger entry」命中 0 条，stmt:000368/000399/000400 在正文命中 0 条（剩 6 条 stmt: 命中 = 4 处正文括注 + 2 行附录 A 清单）。\n- 附录措辞、映射指针、结论与等级一律未动。\n\n② 对应表：doc.write_mapping 重落 → state=pass，rows=9（4 定义 + prop:lower/lem:nbhd/lem:cover/thm:2kgtn + exp:500000），无 conjecture 行（与正文自述一致）；附录「Proof manuscripts」表与 mapping-appendix 逐字一致；顺序轴 checked=false（台账里没有带 path 的 C proof_chain 报告，属没查成，不是通过）。\n\n③ 编译：doc.paper_compile → COMPILE-RECEIPT.json 的 tex_sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe，与盘上 main.tex 逐字一致；pages=8、pdf_bytes=233828、exit_codes=[0,0]、pdf_fresh=true。读数附注（非正文段）：proof-manuscripts.tex:4 起 1 处 overfull 43.56pt（在 \\appendix 之后，属渲染器侧，正文段 0 处超 20pt）。\n\n④ H 复审：H 第 26 轮（t-000262，手稿 000056）对现行 sha 2fcdc7d7… 判「成立」，三条 open 发现 000023/000024/000025 全部复核 fixed、open 归零，review 已按该 sha 签名；documents 000000 现 review_rounds=26、review_verdict=成立、status=accepted、reviewed_paper_sha256=2fcdc7d7…（与盘上一致）。正文保留的 4 处 stmt: 括注沿用 M 第 5 轮 wontfix 裁定（收工门要求结果章节引台账）。\n\n⑤ 未做/缺口（如实报）：mapping_orphan 那一条随三条 conjecture 括注撤除而不再触发；正文里那 4 个 stmt: 编号仍属内部编号在正文的豁免项（M 裁定）；C 路径顺序轴没查成（无 proof_chain 报告）。无遗留待办。",
+        "evidence": [
+          "doc:000000",
+          "stmt:000064",
+          "stmt:000165",
+          "stmt:000171",
+          "stmt:000204",
+          "exp:500000"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "G 回执：三条 conjecture 括注已撤、四条已证括注去过程语，MAPPING pass(9 行)、重编 8 页，H 第 26 轮判「成立」，doc:000000 accepted",
+          "body": "## G → M：按手稿 000054 收口完成\n\n**正文**：`out/package/main.tex` sha256=`2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe`（445 行 / 28833 字节）\n- 撤掉三条 conjecture 括注：stmt:000368（abandoned, math_error）/ stmt:000399 / stmt:000400（kind=theorem、active、pre_theorem）—— 按手稿 000054 + H finding 000025。\n- 保留四条已证结论括注并去掉「Ledger entry:」过程语（H finding 000023）：`\\emph{(\\texttt{stmt:000064}).}`(:174)、stmt:000165(:231)、stmt:000171(:264)、stmt:000204(:307)。\n- fs.search 复核：「Ledger entry」0 命中；stmt:000368/000399/000400 正文 0 命中；stnt: 命中 6 条 = 4 处正文括注 + 2 行附录 A 清单。\n- 附录措辞、映射指针、结论与等级未动。\n\n**对应表**：`doc.write_mapping` → state=**pass**，rows=9（4 定义 + prop:lower + lem:nbhd + lem:cover + thm:2kgtn + exp:500000）；顺序轴 checked=false（台账里无带 path 的 proof_chain 报告，没查成）。\n\n**编译回执**：tex_sha256=`2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe`（== 盘上 sha）、pages=8、pdf_bytes=233828、exit_codes=[0,0]、pdf_fresh=true；1 处 overfull 43.56pt 在 appendix 的 proof-manuscripts.tex:4（渲染器侧，正文段 0 处）。\n\n**H 判词**：第 26 轮（t-000262 / 手稿 000056）对现行 sha 判 **成立**，000023/000024/000025 全部 fixed、open 归零并已按该 sha 签名；`documents` 000000：status=**accepted**、review_rounds=26、reviewed_paper_sha256=2fcdc7d7…。\n\n**未决**：无。四条 stmt: 括注保留按你第 5 轮 wontfix 裁定执行。",
+          "refs": [
+            "000054",
+            "000052",
+            "000056",
+            "doc:000000"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'doc:000000' 立不住：引用 'doc:000000' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 121728,
+        "prompt_cache_miss_tokens": 4450,
+        "tokens_in": 126178,
+        "tokens_out": 2302,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000054"
+    }
+  ],
+  "final": "G 收口（t-000054）：按 M 手稿 000054 + H 第 23 轮 findings 修完 main.tex，重落对应表、重编，并复送 H —— H 第 26 轮判「成立」，doc:000000 status=accepted。\n\n① 正文改动（out/package/main.tex，现行 sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe，445 行 / 28833 字节）：\n- 撤掉三条 conjecture 括注：conj:main 的 stmt:000368（台账 status=abandoned / abandon_kind=math_error，2026-12-17T07:34 撤回）、conj:even 的 stmt:000399、conj:odd 的 stmt:000400（两行现行 kind=theorem、status=active、grade=pre_theorem、带 V 签）—— 与正文「stated as a conjecture, not as a theorem … no proof is claimed here」及附录 A「carry no row in that mapping」自述相左（H finding 000025 error / 000024 warning）。\n- 保留四条已证结论的台账括注并去掉「Ledger entry:」过程语（H finding 000023 warning）：现为 \\emph{(\\texttt{stmt:000064}).}（prop:lower, :174）、stmt:000165（lem:nbhd, :231）、stmt:000171（lem:cover, :264）、stmt:000204（thm:2kgtn, :307）；fs.search 确认「Ledger entry」命中 0 条，stmt:000368/000399/000400 在正文命中 0 条（剩 6 条 stmt: 命中 = 4 处正文括注 + 2 行附录 A 清单）。\n- 附录措辞、映射指针、结论与等级一律未动。\n\n② 对应表：doc.write_mapping 重落 → state=pass，rows=9（4 定义 + prop:lower/lem:nbhd/lem:cover/thm:2kgtn + exp:500000），无 conjecture 行（与正文自述一致）；附录「Proof manuscripts」表与 mapping-appendix 逐字一致；顺序轴 checked=false（台账里没有带 path 的 C proof_chain 报告，属没查成，不是通过）。\n\n③ 编译：doc.paper_compile → COMPILE-RECEIPT.json 的 tex_sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe，与盘上 main.tex 逐字一致；pages=8、pdf_bytes=233828、exit_codes=[0,0]、pdf_fresh=true。读数附注（非正文段）：proof-manuscripts.tex:4 起 1 处 overfull 43.56pt（在 \\appendix 之后，属渲染器侧，正文段 0 处超 20pt）。\n\n④ H 复审：H 第 26 轮（t-000262，手稿 000056）对现行 sha 2fcdc7d7… 判「成立」，三条 open 发现 000023/000024/000025 全部复核 fixed、open 归零，review 已按该 sha 签名；documents 000000 现 review_rounds=26、review_verdict=成立、status=accepted、reviewed_paper_sha256=2fcdc7d7…（与盘上一致）。正文保留的 4 处 stmt: 括注沿用 M 第 5 轮 wontfix 裁定（收工门要求结果章节引台账）。\n\n⑤ 未做/缺口（如实报）：mapping_orphan 那一条随三条 conjecture 括注撤除而不再触发；正文里那 4 个 stmt: 编号仍属内部编号在正文的豁免项（M 裁定）；C 路径顺序轴没查成（无 proof_chain 报告）。无遗留待办。",
+  "evidence": [
+    "doc:000000",
+    "stmt:000064",
+    "stmt:000165",
+    "stmt:000171",
+    "stmt:000204",
+    "exp:500000"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 29,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000256",
+    "t-000258",
+    "t-000264",
+    "t-000268",
+    "t-000271",
+    "t-000272"
+  ],
+  "mailbox_msgs": [
+    "m000084",
+    "m000086",
+    "m000088"
+  ],
+  "mailbox_delivered": 9,
+  "monitor_turns": 1,
+  "wakes": 2,
+  "wake_ids": [
+    "wk-000086",
+    "wk-000089"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000086",
+      "task_id": "t-000054",
+      "role": "G",
+      "timer_id": "tm-000205",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 10083.076026,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000054",
+      "due_at": "",
+      "fired_at": "2026-12-17T00:48:43.963780+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000089",
+      "task_id": "t-000054",
+      "role": "G",
+      "timer_id": "tm-000260",
+      "kind": "timer",
+      "reason": "对 doc:000000 现行版复审（verify_fixes）：现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（8 页；COMPILE-RECEIPT.json 的 tex_sha256 与盘上 sha 逐字一致）。本轮按 M 手稿 000054 与你在",
+      "purpose": "对 doc:000000 现行版复审（verify_fixes）：现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（8 页；COMPILE-RECEIPT.json 的 tex_sha256 与盘上 sha 逐字一致）。本轮按 M 手稿 000054 与你在",
+      "purpose_missing": false,
+      "message": "时间到：对 doc:000000 现行版复审（verify_fixes）：现行 out/package/main.tex sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe（8 页；COMPILE-RECEIPT.json 的 tex_sha256 与盘上 sha 逐字一致）。本轮按 M 手稿 000054 与你在｜等了 4 分钟 44 秒（起于 08:46:59，到于 08:51:43）。它交的是：ok：执行完成",
+      "waited_sec": 284.956555,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000262",
+      "due_at": "",
+      "fired_at": "2026-12-17T00:51:44.441409+00:00",
+      "mailbox_item_id": "t-000272",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 56,
+  "clock_fired": 6,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "G 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "G",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    },
+    "own_children": [
+      "t-000262"
+    ],
+    "return_given": [
+      "t-000262"
+    ],
+    "reentry_turns": 2,
+    "reentry_reasons": [
+      "派活之后还没给过模型回合：这一批 1 项还在跑（t-000262），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+      "上一拍是等谁的唤醒（t-000262 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）"
+    ],
+    "woke_turns": 1,
+    "skip_calls": 1,
+    "woke_reasons": [
+      "event"
+    ]
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [
+    "H"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-000262",
+      "role": "H",
+      "step": 25,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-000262"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 1,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 1,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-000262",
+        "role": "H",
+        "step": 25,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-000262"
+        ],
+        "disposition": "consumed",
+        "evidence": {
+          "step": 29,
+          "shape": "final",
+          "effect": "收工结论里的具体产物指涉",
+          "refs": [
+            "t-000262"
+          ]
+        }
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p390",
+    "role": "G",
+    "prompt_sha256": "bc6aca6000a5dbbf7edd43efbd0d2a6aafddf2c415fe661b263fe9512f9a1813",
+    "prompt_chars": 87603,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "TOOL_58",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "PAPER_PACK",
+      "PAPER_01",
+      "PAPER_02",
+      "PAPER_03",
+      "PAPER_04",
+      "PAPER_05",
+      "PAPER_06",
+      "PAPER_07",
+      "PAPER_07_BODY",
+      "PAPER_08",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 27,
+    "tokens_in": 2731922,
+    "tokens_out": 29685,
+    "usd": 0.037808,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 27,
+    "no_request_calls": 0,
+    "hit": 2651648,
+    "miss": 80274,
+    "unknown_calls": 0,
+    "tokens_in": 2731922,
+    "hit_rate": 0.9706,
+    "mismatched_calls": 0,
+    "saved_usd": 0.389793,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 1997.687,
+  "end_ts": "2026-12-17T08:52:01+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000252：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "第 26 步返场：子代理回来 0 条，还在跑 1 条（这一拍为了返场没等子：返场判据给过之后才等）",
+    "第 26 步是被唤醒的，但落地的是要它干活的投递（t-000264：expects=work）⇒ 本回合是执行回合，出口不收窄（`monitor_turn_restricted` 不作用在这一步）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "第 27 步返场：子代理回来 1 条，还在跑 0 条（等待 165.3s，原因 settled）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "返场（Q22）：上一拍是等谁的唤醒（t-000262 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）",
+    "工作项 t-000256 没标成 seen：t-000256 已经到过 'done'（不许倒退或重复迁移）",
+    "收工没有可用 notify 表（notify.refs 里的 'doc:000000' 立不住：引用 'doc:000000' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "收工时名下还有 2 条证明没有 V 的签字（读数，不拦收工；明细：000030、000170）",
+    "缓存读数：命中 2651648 / 未命中 80274 token，命中率 97.1%（27 次调用）；按 modelcost 口径估算可省 约 0.389793 美元",
+    "子产出处理读数：summons_total=1，consumed=1，waived=0，unknown=0，unconsumed=0",
+    "终态回报已落板：t-000273（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "G 收口（t-000054）：按 M 手稿 000054 + H 第 23 轮 findings 修完 main.tex，重落对应表、重编，并复送 H —— H 第 26 轮判「成立」，doc:000000 status=accepted。\n\n① 正文改动（out/package/main.tex，现行 sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe，445 行 / 28833 字节）：\n- 撤掉三条 conjecture 括注：conj:main 的 stmt:000368（台账 status=abandoned / abandon_kind=math_error，2026-12-17T07:34 撤回）、conj:even 的 stmt:000399、conj:odd 的 stmt:000400（两行现行 kind=theorem、status=active、grade=pre_theorem、带 V 签）—— 与正文「stated as a conjecture, not as a theorem … no proof is claimed here」及附录 A「carry no row in that mapping」自述相左（H finding 000025 error / 000024 warning）。\n- 保留四条已证结论的台账括注并去掉「Ledger entry:」过程语（H finding 000023 warning）：现为 \\emph{(\\texttt{stmt:000064}).}（prop:lower, :174）、stmt:000165（lem:nbhd, :231）、stmt:000171（lem:cover, :264）、stmt:000204（thm:2kgtn, :307）；fs.search 确认「Ledger entry」命中 0 条，stmt:000368/000399/000400 在正文命中 0 条（剩 6 条 stmt: 命中 = 4 处正文括注 + 2 行附录 A 清单）。\n- 附录措辞、映射指针、结论与等级一律未动。\n\n② 对应表：doc.write_mapping 重落 → state=pass，rows=9（4 定义 + prop:lower/lem:nbhd/lem:cover/thm:2kgtn + exp:500000），无 conjecture 行（与正文自述一致）；附录「Proof manuscripts」表与 mapping-appendix 逐字一致；顺序轴 checked=false（台账里没有带 path 的 C proof_chain 报告，属没查成，不是通过）。\n\n③ 编译：doc.paper_compile → COMPILE-RECEIPT.json 的 tex_sha256=2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe，与盘上 main.tex 逐字一致；pages=8、pdf_bytes=233828、exit_codes=[0,0]、pdf_fresh=true。读数附注（非正文段）：proof-manuscripts.tex:4 起 1 处 overfull 43.56pt（在 \\appendix 之后，属渲染器侧，正文段 0 处超 20pt）。\n\n④ H 复审：H 第 26 轮（t-000262，手稿 000056）对现行 sha 2fcdc7d7… 判「成立」，三条 open 发现 000023/000024/000025 全部复核 fixed、open 归零，review 已按该 sha 签名；documents 000000 现 review_rounds=26、review_verdict=成立、status=accepted、reviewed_paper_sha256=2fcdc7d7…（与盘上一致）。正文保留的 4 处 stmt: 括注沿用 M 第 5 轮 wontfix 裁定（收工门要求结果章节引台账）。\n\n⑤ 未做/缺口（如实报）：mapping_orphan 那一条随三条 conjecture 括注撤除而不再触发；正文里那 4 个 stmt: 编号仍属内部编号在正文的豁免项（M 裁定）；C 路径顺序轴没查成（无 proof_chain 报告）。无遗留待办。",
+    "evidence": [
+      "doc:000000",
+      "stmt:000064",
+      "stmt:000165",
+      "stmt:000171",
+      "stmt:000204",
+      "exp:500000"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "G 回执：三条 conjecture 括注已撤、四条已证括注去过程语，MAPPING pass(9 行)、重编 8 页，H 第 26 轮判「成立」，doc:000000 accepted",
+      "body": "## G → M：按手稿 000054 收口完成\n\n**正文**：`out/package/main.tex` sha256=`2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe`（445 行 / 28833 字节）\n- 撤掉三条 conjecture 括注：stmt:000368（abandoned, math_error）/ stmt:000399 / stmt:000400（kind=theorem、active、pre_theorem）—— 按手稿 000054 + H finding 000025。\n- 保留四条已证结论括注并去掉「Ledger entry:」过程语（H finding 000023）：`\\emph{(\\texttt{stmt:000064}).}`(:174)、stmt:000165(:231)、stmt:000171(:264)、stmt:000204(:307)。\n- fs.search 复核：「Ledger entry」0 命中；stmt:000368/000399/000400 正文 0 命中；stnt: 命中 6 条 = 4 处正文括注 + 2 行附录 A 清单。\n- 附录措辞、映射指针、结论与等级未动。\n\n**对应表**：`doc.write_mapping` → state=**pass**，rows=9（4 定义 + prop:lower + lem:nbhd + lem:cover + thm:2kgtn + exp:500000）；顺序轴 checked=false（台账里无带 path 的 proof_chain 报告，没查成）。\n\n**编译回执**：tex_sha256=`2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe`（== 盘上 sha）、pages=8、pdf_bytes=233828、exit_codes=[0,0]、pdf_fresh=true；1 处 overfull 43.56pt 在 appendix 的 proof-manuscripts.tex:4（渲染器侧，正文段 0 处）。\n\n**H 判词**：第 26 轮（t-000262 / 手稿 000056）对现行 sha 判 **成立**，000023/000024/000025 全部 fixed、open 归零并已按该 sha 签名；`documents` 000000：status=**accepted**、review_rounds=26、reviewed_paper_sha256=2fcdc7d7…。\n\n**未决**：无。四条 stmt: 括注保留按你第 5 轮 wontfix 裁定执行。",
+      "refs": [
+        "000054",
+        "000052",
+        "000056",
+        "doc:000000"
+      ]
+    }
+  },
+  "task_id": "t-000054"
+}

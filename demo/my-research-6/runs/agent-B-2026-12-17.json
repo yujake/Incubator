@@ -1,0 +1,33 @@
+{
+  "role": "B",
+  "sid": "2026-12-17",
+  "task": "收口遗留义务（只做这一件）：把 `manuscripts/F/f-proof-000018.md` 这份**已签**的改述版证明稿，登记成一条**新命题**。\n\n背景：它是 stmt:000368 原主定理的改述版（(ii) 补了 𝒢(n,k)≠∅ 前提），稿内已有 V 成立签（3/3，正文 sha da9f…）。但它还没有任何 statements 行能收下它（稿号 000018 对应的是 concept 行 partition，承载不了证明正文）；收工门因此有「签而无行」blocker (t-000133)。\n\n本趟你被驱动的动作是 `own.register_statement`（工具面里应该有它）。请：\n1. 用 fs.read 读 `manuscripts/F/f-proof-000018.md`，逐字取 `## 命题` 那一段作为 statement_full、`## 证明` 那一段作为 proof_text（不要改写字句；去掉标题行即可；若工具要求别的字段，按它的 schema 给）。\n2. 调 `own.register_statement(kind=\"theorem\", label=\"改述版：正则图短有向圈参数定理\", origin=\"own_result\", statement_full=…, proof_text=…, proof_manuscript=\"manuscripts/F/f-proof-000018.md\")`（以实际 schema 为准；不要传 statement_id=000368）。\n3. 目标：新 stmt 行的 proof 收下这份稿，reviewed 认到 da9f… 的 V 签，grade 按现算（应到 pre_theorem）。不要改 stmt:000368、论文、MAPPING 或别的表；不要派子代理、不要跑 closing。\n4. 回执带回：新 stmt_id、kind/label、proof_no、proof_sha256、reviewed/grade、用过的工具与结果。若被受控拒，原样带回拒码与拒信，不要绕过、不要手写表。",
+  "fingerprint": "2207db028753622d",
+  "step": 17,
+  "stop_reason": "final_refused",
+  "waiting_for": "",
+  "spend": {
+    "calls": 17,
+    "tokens_in": 1388470,
+    "tokens_out": 53102,
+    "usd": 0.090585,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 17,
+    "no_request_calls": 0,
+    "hit": 1325440,
+    "miss": 63030,
+    "unknown_calls": 0,
+    "tokens_in": 1388470,
+    "hit_rate": 0.9546,
+    "mismatched_calls": 0,
+    "saved_usd": 0.38968,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "started_at": "2026-12-17T09:09:30+08:00",
+  "end_ts": "2026-12-17T09:14:20+08:00",
+  "step_source": "run",
+  "at": "2026-12-17T09:14:20"
+}

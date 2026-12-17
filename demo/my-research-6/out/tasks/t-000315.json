@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T14:58:58+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2718,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 27 轮复审完成（doc:000000 现行版）：被审正文 out/package/main.tex sha256=cbdb73235abc0dd97bc53b64302bdd812a55fcd3d1e0d7350c36ce4be64030c4（517 行 / 36057 字节），与 COMPILE-RECEIPT.json 的 tex_sha256 一致（pages=10、pdf_fresh=true、exit_codes=[0,0]）。G 本轮改动已逐条核实：claims 5/6/7 → stmt:000402（kind 定理/注/注、evidence_kind=proof_review、带 disclaimer「逐行审阅过的证明，未经机器检查」；claim-1..4 未动）；stmt:000402 grade=pre_theorem、proof_no=2 → manuscripts/B/b-proof-000109.md（盘上 sha 54067739… 与 MAPPING evidence_file_sha256 一致）、proof_sha256 a7bddb8f…、verifications/000402.jsonl v-000001..3 判「成立」；MAPPING.json thm:main 行（stmt:000402#p2）、proof-manuscripts.tex、附录 A 散文 main.tex:501 三处逐字一致。review.scan：proof_envs=7 / statement_envs=5 / mapping_rows=10 / statement_surplus=[] / mapping_state=pass；cites/inputs/proofs/duplicates/text_integrity（显式 paths 重扫，首趟无 paths 报 checked=false 已记入 own_errors）全 0；refs 5 条 = 4 条 main.tex（thm:even:412、thm:odd:423、502 两条 corollary~ref）+ 1 条已 wontfix 的 proof-manuscripts.tex:2 app:refs。落两条 warning：(000026, open) remark 环境 + thm: label + 散文 4 处称 Corollary/Corollaries + documents.sections 写「Theorem thm:even and Theorem thm:odd」，三处叫法不一 —— 判为体例层（format），不必点名 M，G 一次可改（散文 Corollary→Remark、label thm:even/thm:odd→rem:… 并同步 4 处引用、sections 文字改 Remark），改后须重编；(000027, wontfix) 正文（附录 479 行前）stmt: 括注现 7 处（164/221/254/297/343/414/425），其中 343/414/425 为本轮新增的 stmt:000402 括注 —— 沿用 M 第 5 轮 wontfix 裁定并显式复核，超出覆盖的 3 处请 M 裁。裁决：review_document round 27 → verdict accepted 但 open_findings.blocks_accept=true（000026 仍 open，warning）⇒ documents.status=in_review、无签名（未在未收口前判「通过」）；review.report round 27 → pass 10 / fail 0 / unknown 2（G11 未给 observed_hash：上一轮 revision_hash 钉 2fcdc7d7…，本轮因 G.revise 换成 cbdb7323…，两版不同不是审校期被改；G9）/ na 3，revision_hash 4ed321e817969ab6，报告落 out/report/000000-review.md。语义级判据没接线（claims_semantically_judged=0）—— 那一格是没查，不是没问题。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\H-20261217-145858-001.json\", \"messages\": [\"M\"], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 39",
+ "payload_sha256": "c3f18e839bceb4bafa6558c09b49d81a1c5f14c86834354ac8055120c960a652",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000315"
+}

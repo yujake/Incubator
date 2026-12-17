@@ -1,0 +1,33 @@
+{
+  "role": "M",
+  "sid": "2026-12-17-fix",
+  "task": "只做这一件收口遗留义务，不要做别的、不要改论文 / MAPPING / stmt:000368 / 研究计划：\n\n`manuscripts/F/f-proof-000018.md` 是 stmt:000368 原主定理的改述版证明稿（(ii) 补了 𝒢(n,k)≠∅ 前提），稿内已有 V 成立签（3/3，正文 sha da9f046377…，out/vsigns/da9f….json），但还没有任何 statements 行能收下它（同号 000018 是 concept 行 partition，不能承载证明正文）。收工门 blocker「签而无行」(t-000133→000018) 就卡在这里。\n\n请：**只派一个 B 子代理（空动作派活，让它的工具面带 own.register_statement）**，把这份稿登记成一条**新命题**（kind=theorem；label 用「改述版：正则图短有向圈参数定理」；statement_full / proof_text 逐字取稿内 `## 命题` / `## 证明`；proof_manuscript 指 manuscripts/F/f-proof-000018.md；不要传 statement_id=000368）。目标：新 stmt 行 proof 收下该稿、reviewed 认到 da9f… 的 V 签、grade 现算（应到 pre_theorem）。\n\nB 回执后，你核对新 stmt_id 与 reviewed/grade 写进 final 即可；不要跑 closing、不要改 000368、不要重写论文、不要新开研究方向。若 B 被受控拒，原样带回拒码与拒信。",
+  "fingerprint": "0a3ec769d45a3c37",
+  "step": 21,
+  "stop_reason": "final_refused",
+  "waiting_for": "",
+  "spend": {
+    "calls": 20,
+    "tokens_in": 2286565,
+    "tokens_out": 16803,
+    "usd": 0.071507,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 20,
+    "no_request_calls": 0,
+    "hit": 2158592,
+    "miss": 127973,
+    "unknown_calls": 0,
+    "tokens_in": 2286565,
+    "hit_rate": 0.944,
+    "mismatched_calls": 0,
+    "saved_usd": 0.634627,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "started_at": "2026-12-17T09:14:35+08:00",
+  "end_ts": "2026-12-17T09:25:14+08:00",
+  "step_source": "run",
+  "at": "2026-12-17T09:25:23"
+}

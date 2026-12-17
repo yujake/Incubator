@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T15:40:02+08:00",
+ "detail": "执行完成",
+ "outcome": "cancelled",
+ "payload_bytes": 871,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {\"blocked\": [], \"blocked_items\": [], \"checked\": false, \"reason\": \"这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）\", \"why\": \"stop_file\"}, \"final\": \"H 这一趟：用户叫停（开关文件 .agentflow-stop；`by=user`、`reason=H 已 accepted（round 28），停止收口专趟，冻结完美工作区`）：第 27 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\\\Incubator\\\\projects\\\\my-research-7 runs`，要接着跑用 `agentflow --root D:\\\\Incubator\\\\projects\\\\my-research-7 run-agent --resume --task \\\"<接着做什么>\\\" --sid 2026-12-17-perfect3`\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\H-20261217-154002-001.json\", \"messages\": [], \"outcome\": \"cancelled\", \"status\": \"done\", \"steps\": 29, \"stop_reason\": \"stop_file\", \"summons\": []}",
+ "payload_sha256": "72268d862640bc49004f19d45d5fa01268a618a74bb319e498dc39c7f88dee05",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000331"
+}

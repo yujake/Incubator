@@ -16,16 +16,15 @@
 
 | # | kind | label | env_no | ledger_id | ledger_kind | reviewed | optimized | proof_source | proof_no | file | lean_file | lean_target | citation_loc | citation_loc_reason | page_or_section | numeric_evidence | exhaustion_note | experiment_logs | experiment_code_hash | experiment_result | experiment_negation_kind | experiment_params | experiment_exit_code |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | definition | def:oriented | 1 | stmt:000002 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （未开 Lean） | （未开 Lean） | main.tex · line_range 93-98 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 2 | definition | def:cyt | 2 | stmt:000006 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （未开 Lean） | （未开 Lean） | main.tex · line_range 100-106 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 3 | definition | def:kreg | 3 | stmt:000059 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （未开 Lean） | （未开 Lean） | main.tex · line_range 108-112 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 4 | definition | def:params | 4 | stmt:000401 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （未开 Lean） | （未开 Lean） |  | 自有定义（ledger kind=concept，非外部文献引文；正文 Definition 2.4 逐字给出 p、f、g 的定义），无外部引文位置可指 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 5 | proposition | cor:lower | 1 | stmt:000064#p3 | corollary | 已签（判决：成立） | 未优化 | 我方证明 | 3 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的证明稿 manuscripts/B/b-proof-000086.md 第 3 条证明，经 V 逐行审阅，等级 pre_theorem）；该行 origin=own_result，无外部文献引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 6 | lemma | lem:nbhd | 1 | stmt:000165 | lemma | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的 proof 稿 manuscripts/F/f-proof-000008.md，verifications/000165.jsonl 有「成立」签），无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 7 | lemma | lem:cover | 2 | stmt:000171 | lemma | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 8 | theorem | thm:2kgtn | 1 | stmt:000204 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 9 | theorem | thm:main | 2 | stmt:000368 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 10 | theorem | thm:even | 3 | stmt:000399 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 11 | theorem | thm:odd | 4 | stmt:000400 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （未开 Lean） | （未开 Lean） |  | 自产命题（F 的 proof 稿，经 V 逐行审阅，等级 pre_theorem），无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 1 | definition | def:oriented | 1 | stmt:000002 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | main.tex · line_range 92-97 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 2 | definition | def:cyt | 2 | stmt:000006 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | main.tex · line_range 99-105 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 3 | definition | def:kreg | 3 | stmt:000059 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | main.tex · line_range 107-111 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 4 | definition | def:params | 4 | stmt:000401 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | main.tex · line_range 113-127 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 5 | proposition | prop:lower | 1 | stmt:000064#p3 | corollary | 已签（判决：成立） | 未优化 | 我方证明 | 3 | main.tex | （没填） | （没填） | main.tex · line_range 158-165 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 6 | lemma | lem:nbhd | 1 | stmt:000165 | lemma | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | code/formal/formal-000002.lean | lemma_3_2 | main.tex · line_range 213-222 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 7 | lemma | lem:cover | 2 | stmt:000171 | lemma | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | main.tex · line_range 245-255 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 8 | theorem | thm:2kgtn | 1 | stmt:000204 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | main.tex · line_range 294-298 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 9 | theorem | thm:main | 2 | stmt:000402#p2 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 2 | main.tex | （没填） | （没填） | main.tex · line_range 329-344 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 10 | experiment | exp:500000 | — | exp:500000 | 不适用（实验行） | 不适用（实验行） | 不适用（实验行） | 不适用（实验行） | 1 | code/formal/formal-000002.lean | （没填） | （没填） |  |  |  | （非数值证明） | （非数值证明） | code/formal/formal-000002.lean | 9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9 | supports | not_proved | {"checker": "lean 4.7.0", "declaration_name": "lemma_3_2", "path_id": "", "path_source": "L", "proof_no": 1, "proof_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216", "statement_id": "000165", "steps_path": "out/formal-logs/formal-000002.steps.jsonl", "steps_sha256": "27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e"} | 0 |
 
-合计 11 行：theorem 4、lemma 2、proposition 1、definition 4。
+合计 10 行：theorem 2、lemma 2、proposition 1、experiment 1、definition 4。

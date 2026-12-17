@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-17T05:59:42+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3377,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 13 轮复审（现行 main.tex sha256=5984916f…，509 行 / 33378 字节；COMPILE-RECEIPT tex_sha256 同值、pages=10、exit_codes=[0,0]、compiled_at 05:52:27，回执与正文一致）：判词 **不通过（revise_again / 稿件状态 in_review）**。\\n\\n① 000011 判 **fixed（仅散文这一半）**：第 10 轮点名的那句「MAPPING.json records, for each item, the verdict of the reading on record」已从正文消失（fs.search `verdict of the reading` 0 命中）；现行 main.tex:475-479 改写成 sign-off cell 口径并以 (unread) 兜底，不再对 thm:main 那一行作「已读到判决」的断言。但该行 MAPPING.json 自身 reviewed=「已签（判决：未读到）」与 v_signature={verdict:成立, sha256:5cdd09a9…} 相左那截残差一字未动，本轮另立 000017（open, error）。\\n\\n② 000013 判 **fixed**：第 12 轮审校期间换版 + 回执滞后（13518bab → 6730a898，回执仍 13518bab）已消失，现行 sha 与回执同值 5984916f…。\\n\\n③ **000012 仍 open（不改判）**：out/package/mapping-appendix.tex sha 63290d8f… 未变，第 29 行仍是 `% MAPPING-ROW theorem|2|thm:main|stmt:000368#p4|4|main.tex|||||||||||theorem|signed (verdict: (unread))`，第 30 行 File 仍写 manuscripts/B/b-proof-000059.md，而同节 proof-manuscripts.tex:17 与 MAPPING.json 都写 manuscripts/B/b-proof-000060.md；verifications/000368.jsonl 11 行里 `\\\"proof_no\\\":\\\\s*4\\\\b` 0 命中。\\n\\n④ 本轮改动②新引入两条 open error：**000016** —— 同一附录里 (unread) 有两个互不相容的定义（main.tex:477-479 散文：「逐份读数对不上指针」；mapping-appendix.tex:3 legend：「该格读不出来：无 statement 行 / 台账文件坏」）；**000017** —— MAPPING.json thm:main 行 judged 两格自相矛盾（reviewed「已签（判决：未读到）」vs v_signature 成立 sha 5cdd09a9…，同行 evidence_path 写 b-proof-000060.md，而渲染表按 proof_no=4 找签找不到）。\\n\\n⑤ 机械读数（review.scan，project=\\\".\\\"）：cites 0 / inputs 0 / proofs 0 / duplicates 0 / ledger_match 0（mapping_rows=12、mapping_state=pass、statement_surplus=[]、proof_envs=7、statement_envs=7、ledger_propositions=25）；refs 1 条 = proof-manuscripts.tex:2 app:refs（即 wontfix 000002）；text_integrity 首扫因 paths 空 checked=false（没查成），已用显式 paths 补扫：checked=true、0 条（cjk/zero_width/control/bidi/replacement/nbsp 全 0）。\\n\\n⑥ 可操作的修订点（给 G）：a) 重跑 doc.write_mapping 前先把 statements 000368 的 manuscript_id / manuscripts[\\\"4\\\"] 与 V 的签对齐（或把该行 pointer 改成 V 实际签过的那一份）—— 否则 (unread) 与 059 那一格改不动；b) main.tex:477-479 的 (unread)",
+ "payload_sha256": "6bd0df8da61177ee4857831d1dd59c62d3c9b6219cf7b19e74bf5493350ca6f2",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000213"
+}

@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-16T02:22:19+08:00",
+ "at": "2026-12-17T02:35:56+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 4023,
+ "payload_bytes": 3479,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审第 6 轮 doc:000000（被审 main.tex sha256=47b669115f93b0f9f58bd5a73fe23e4d4494db70ada11812ae5d50de3ac4dd70，488 行 / 31193 字节，已钉住）。判词：**rejected**（不通过；稿件状态 document.status=in_review）。依据：I5 条 open error findings 未收口（000000、000005、000006、000007、000009）+ 报告 G1–G15 pass=9 / fail=1(G10) / unknown=1(G9) / n/a=4；review.review_document(round_no=6) 的机械 verdict 字段为 accepted（本轮新落机械发现 error=0），但同一返回 status=in_review、open_findings.error=5 ⇒ 我只把它读成「本轮没新 error」，不读成通过。\\n\\n逐条结论：\\n(a) **000005 未闭合**：盘上三源现读，cor:lower 这一半已合（MAPPING.json evidence_path=manuscripts/B/b-proof-000086.md、proof_no=3、v_signature 成立 sha 3ab908d7…；mapping-appendix.tex 第 22 行 File=b-proof-000086.md、Proof=3、signed (verdict: holds)），但 def:oriented、def:cyt、thm:main 三行仍不一致 ⇒ 000005 仍 open，不判闭合。\\n(b) **000006 / 000007 均在盘上复现，仍 open**（已按现行 sha 落一条 round 6 记录 = finding 000009，error）：mapping-appendix.tex（sha256=4a5ed82d…，40 行）第 14 行 def:oriented→b-proof-000068.md（注释行 % MAPPING-ROW 的 file 字段为空）、第 16 行 def:cyt→b-proof-000072.md，而 MAPPING.json（sha256=1b2f9dbb…）这两行 file=\\\"\\\"、无 evidence_path；第 30 行 thm:main→b-proof-000061.md 且 Proof=1，而 json 同行为 evidence_path=manuscripts/B/b-proof-000060.md、proof_no=1、evidence_sha256=5cdd09a9…、v_signature 成立同一 sha（V 签 v-000007 盖的是 b-proof-000060.md）。处置意见（照 000006/000007 的建议 + 同意 G 的根因诊断）：**不许手改渲染件、不许把 evidence_path 改指 b-proof-000061.md**（那是无签手稿）；应由 M 派 B 对齐 statements 指针（proof_no / manuscript_id），再由 G 重走 doc.write_mapping 双写重渲、重编并回读 COMPILE-RECEIPT；G 已在回执里按 t-000130 点名请 M 派 B，H 侧不再派活（H 不许唤 G，也无 statements 写口）。\\n(c) §3 新增 7 处 stmt: 编号指认：已落 finding **000008**（scope_drift，warning，line=149）：现数 \\\\appendix（main.tex 第 458 行）之前 stmt:/exp:/lit:/rel:/eval:/doc: 共 7 处 —— 第 149(\\\\texttt{stmt:000064})、206(\\\\texttt{stmt:000165})、239(\\\\texttt{stmt:000171})、282(\\\\texttt{stmt:000204})、320(\\\\texttt{stmt:000368})、376(\\\\texttt{stmt:000399})、395(\\\\texttt{stmt:000400})；附录内 470–475 行 6 处不计 ⇒ 违反正文禁令 B①（上一轮计数=0）。判词已写明：这 7 处是 M 为满足收工门 acceptance 明确要求（m000024）加的，B① 与 acceptance 谁优先**由 M 裁*",
- "payload_sha256": "a9b51081cb755131c74df9d11e09326487ff92f351b6e71ce0acb603f30fa0d4",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"判词：成立（findings 为空，没有一处需要改）。被审：manuscripts/F/f-proof-000018.md（正文 sha da9f046377f69e147afba4613e5d1c41885cbe65cbed5d7123d0fb5376627989，未在册档）；verify_proof 已写入验证台账 u-000268（连续 3/3 成立，签块由收方秘书 secretary:F 写回该稿第 4 行）。我按六个角度逐条重读整篇：① 前提：第 2、3 步按 k 的奇偶分别构造，都只用 2≤k≤n−1 与 nk 为偶数（k 奇时由 nk 偶推出 n 偶且 n≥4）；第 7、9 步用 k>n/2 推出 2k>n；第 10 步先核清 stmt:000063 要求的 n≥4，n=3 单独放到第 11 步末句；第 12 步对 𝒢(n,k)≠∅ 迫使 2≤k≤n−1 与 nk 为偶数给出完整论证。没有偷用额外假设。② 计算：k 偶时 S={±1,…,±k/2} 的 2i≤k≤n−1<n 保证无重复、0 ∉ S、S=−S；k 奇时 (k−1)/2≤n/2−1 且 n/2∉{±i}，故 |S|=(k−1)+1=k；第 5 步三个子情形（t∉{1,−1,n/2} 时圈 0,1,…,t,0 长 t+1≥3；t=±1 时 n-圈长 n≥3；t=n/2 时圈长 n/2+1≥3，因 n≥4）逐一成立；第 14 步 2⌈(n+1)/4⌉=2⌈(m+1)/2⌉ 与 k₀≤2m=n−1 的上下界都对得上（n=5、7、9 对验一致）。③ 逻辑：第 8 步限非空简单图后，退化情形与“无孤立顶点”情形划分穷尽；无自环、无重边故有向圈长≥3，非空图取任一顶点即得 m≥3；第 10 步反证与第 11 步 n=3 例外互补；第 12 步集合等式、第 13、14、15 步上下界夹逼都接得上，没有循环依赖。④ 强度：主结论 (i)(ii)(iii) 与稿内 ## 命题 段逐字一致，没有加码；第 8 步全称断言已由“任一简单图”收紧为“任一非空简单图”。⑤ 台账一致：本稿为未在册档（只送 proof_manuscript，proof_manuscript 的 ## 命题 即被审命题），故无行可比；稿内 ## 命题 与第 11 步末句对 (ii) 的表述（前提含 𝒢(n,k)≠∅）一致。（附注，非 finding、不影响结论：台账现存 stmt:000368 的 statement_full 仍是旧表述“若整数 k 满足 2 ≤ k ≤ n−1，则 f(n,k) = 3 当且仅当 k > n/2 且 𝒢(n,k) ≠ ∅”，B 收录这一稿时宜按本稿 ## 命题 的修订版 (ii) 对齐。）⑥ 依赖面：正文点名并在 ## 依赖 段列全的只有 stmt:000059 / 000002 / 000006（在册概念，按口径使用）与 stmt:000204 / 000063（两者 grade 均为 pre_theorem，够格被引）；第 7、15 步对 000204 的条件（连通、无桥、k-正则简单图，k 正整数，2k>n）逐一满足，第 10 步对 000063 的用法（得 N_G(v) 独立、从而在任意定向下不落在长度≤3 的有向圈上）与其结论一致，没有 stronger / unrelated / inadmissible。前两轮缺陷已核实补上：v-000011 / 000368#p1 所指的命题层缺陷——(ii) 前提已补 𝒢(n,k)≠∅，第 11 步末句已同步改写；u-000265（v-review-000004）所指的第 8 步空图缺陷——第 8 步首句已限定“每个非空简单图 H”，空图不再落进退化论证，第 9、15 步引用措辞已同步为“对每个非空简单图成立”，并与第 7、15 步的 p(G)=3 合用（p(G)=3 已排除 +∞ 那一支）得 p(G)≥3，成立。六条角度逐条走过，没有一处需要改。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\my-research-7\\\\runs\\\\V-20261217-023556-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 9, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "da54633ac576b88b7a6c49cc9f35971d6b7d8c253db20cab0c361ae0538143b2",
  "readings": {},
- "role": "H",
+ "role": "V",
  "status": "done",
  "task_id": "t-000132"
 }

@@ -1,5 +1,15 @@
-2026-12-16 00:31:06,351+0800 INFO  miktex-pdftex - this process (20252) started by miktex-makefmt in directory C:\Users\ysc20\AppData\Local\Temp\mik79309 with command line: miktex-pdftex.exe --miktex-enable-installer --miktex-disable-maintenance --miktex-disable-diagnose --interaction=nonstopmode --initialize --halt-on-error --alias=pdflatex --job-name=pdflatex -tcx=cp227.tcx --enable-etex pdflatex.ini
-2026-12-16 00:31:06,351+0800 INFO  miktex-pdftex - running on Windows 10.0.26300
-2026-12-16 00:31:06,352+0800 INFO  miktex-pdftex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-16 00:31:06,355+0800 INFO  miktex-pdftex - allowing known shell commands
-2026-12-16 00:31:15,960+0800 INFO  miktex-pdftex - this process (20252) finishes with exit code 0
+2026-12-17 00:38:12,473+0800 INFO  miktex-pdftex - this process (29024) started by miktex-makefmt in directory C:\Users\ysc20\AppData\Local\Temp\mik8868 with command line: miktex-pdftex.exe --miktex-enable-installer --miktex-disable-maintenance --miktex-disable-diagnose --interaction=nonstopmode --initialize --halt-on-error --alias=pdflatex --job-name=pdflatex -tcx=cp227.tcx --enable-etex pdflatex.ini
+2026-12-17 00:38:12,473+0800 INFO  miktex-pdftex - running on Windows 10.0.26300
+2026-12-17 00:38:12,474+0800 INFO  miktex-pdftex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-17 00:38:12,479+0800 INFO  miktex-pdftex - allowing known shell commands
+2026-12-17 00:38:25,380+0800 INFO  miktex-pdftex - this process (29024) finishes with exit code 0
+2026-12-17 03:58:10,886+0800 INFO  miktex-pdftex - this process (20900) started by miktex-makefmt in directory C:\Users\ysc20\AppData\Local\Temp\mik39970 with command line: miktex-pdftex.exe --miktex-enable-installer --miktex-disable-maintenance --miktex-disable-diagnose --interaction=nonstopmode --initialize --halt-on-error --alias=pdflatex --job-name=pdflatex -tcx=cp227.tcx --enable-etex pdflatex.ini
+2026-12-17 03:58:10,886+0800 INFO  miktex-pdftex - running on Windows 10.0.26300
+2026-12-17 03:58:10,887+0800 INFO  miktex-pdftex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-17 03:58:10,890+0800 INFO  miktex-pdftex - allowing known shell commands
+2026-12-17 03:58:20,405+0800 INFO  miktex-pdftex - this process (20900) finishes with exit code 0
+2026-12-17 14:32:31,973+0800 INFO  miktex-pdftex - this process (18312) started by miktex-makefmt in directory C:\Users\ysc20\AppData\Local\Temp\mik66503 with command line: miktex-pdftex.exe --miktex-enable-installer --miktex-disable-maintenance --miktex-disable-diagnose --interaction=nonstopmode --initialize --halt-on-error --alias=pdflatex --job-name=pdflatex -tcx=cp227.tcx --enable-etex pdflatex.ini
+2026-12-17 14:32:31,973+0800 INFO  miktex-pdftex - running on Windows 10.0.26300
+2026-12-17 14:32:31,973+0800 INFO  miktex-pdftex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-17 14:32:31,977+0800 INFO  miktex-pdftex - allowing known shell commands
+2026-12-17 14:32:41,424+0800 INFO  miktex-pdftex - this process (18312) finishes with exit code 0

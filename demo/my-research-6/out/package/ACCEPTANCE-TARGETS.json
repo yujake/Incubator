@@ -1,13 +1,63 @@
 {
-  "project": "my-research-6",
-  "deliverable": "paper",
-  "note": "本表只列收工门按台账现算的档位（got/state 由收工门算，不写在这里）；论文包 = out/package/main.tex + main.pdf + COMPILE-RECEIPT.json + MAPPING.json + documents(kind=paper)。D6 原写 quote_verified_rows（逐字引文回验）—— 本次论文全部为自产证明（origin=own_result，quote_verified 为 null），该档天生为 0，改记带引文断言条数（document_claim_rows）。",
+  "project": "my-research-7",
+  "goal": "把台账里已签的承重结论写成论文正文，出完整论文包（out/package/main.tex + main.pdf + COMPILE-RECEIPT.json + MAPPING.json），documents 行指到它们",
+  "written_by": "M",
   "checks": [
-    {"id": "D1", "name": "论文手稿行在册（documents kind=paper）", "kind": "document_rows", "min": 1, "note": "G 落 documents 行（kind=paper），指到 out/package/main.tex 与 main.pdf"},
-    {"id": "D2", "name": "手稿每一节都有正文（不是骨架）", "kind": "document_body_rows", "min": 1, "note": "sections 每条 body 非空"},
-    {"id": "D3", "name": "论文对应表 MAPPING.json 落盘且三格齐", "kind": "paper_mapping_rows", "min": 1, "note": "G 调 doc.write_mapping 落 json/md/正文附录"},
-    {"id": "D4", "name": "H 的审校钉住现行版稿件", "kind": "reviewed_current_rows", "min": 1, "note": "G 自己派 H；判词钉 main.tex 字节 sha，改稿要复送"},
-    {"id": "D5", "name": "H 审校报告落盘（out/report/<doc_id>-review.md）", "kind": "review_files", "min": 1, "note": "H 的 review_report 落点"},
-    {"id": "D6", "name": "正文带台账引文的断言条数", "kind": "document_claim_rows", "min": 1, "note": "documents 000000 的 10 条 claims 各带 stmt: 引用（本稿为自产证明，无逐字引文档）"}
+    {
+      "id": "A1",
+      "name": "论文对应表：out/package/MAPPING.json 在包里且三格齐（file + 行数）",
+      "kind": "paper_mapping_rows",
+      "min": 1,
+      "note": "论文包交付的必需一项；对应表由 doc.write_mapping 从台账行渲染，不许手写"
+    },
+    {
+      "id": "A2",
+      "name": "H 审校判词钉在现行 main.tex 的字节 sha 上",
+      "kind": "reviewed_current_rows",
+      "min": 1,
+      "note": "H 的结论必须是「成立」且钉在现行版；改了正文就要复送 H"
+    },
+    {
+      "id": "A3",
+      "name": "H 审校报告落盘 out/report/000000-review.md",
+      "kind": "review_files",
+      "min": 1,
+      "note": "H 的 review_report 落点，验收表这一行数它"
+    },
+    {
+      "id": "A4",
+      "name": "交付本体：documents 里有一行指到论文包（kind=paper）",
+      "kind": "document_rows",
+      "min": 1,
+      "note": "doc:000000 kind=paper，claims 的 citations 引 stmt:/exp:"
+    },
+    {
+      "id": "A5",
+      "name": "承重结论在册（statements 行）",
+      "kind": "statement_rows",
+      "min": 1,
+      "note": "statements 402 行；论文正文承重环境 7 条 + 定义 4 条"
+    },
+    {
+      "id": "A6",
+      "name": "有 V 签的证明级命题（预备定理 / 定理）",
+      "kind": "reviewed_proof_rows",
+      "min": 1,
+      "note": "五位现算到 pre_theorem/theorem 的行；论文 7 条承重命题均带 V 签"
+    },
+    {
+      "id": "A7",
+      "name": "C 的证明链报告（analysis_reports）",
+      "kind": "c_analysis_runs",
+      "min": 1,
+      "note": "analysis_reports 9 行，含 kind=proof_chain 汇总 000008 与逐目标 000000–000007"
+    },
+    {
+      "id": "A8",
+      "name": "请求闭环：未闭环请求 0",
+      "kind": "unfinished_request_rows",
+      "max": 0,
+      "note": "search_requests 0 行、queues 未闭环 0"
+    }
   ]
 }
