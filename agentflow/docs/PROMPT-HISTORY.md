@@ -5482,3 +5482,17 @@ PROMPT_VERSION p393 → p394；摘要重算（仅版本行；十一格段值同 
 未变（15 格）。
 
 本笔 = p394
+
+
+#: p394 → p395（2026-12-17，恢复被误裁的 F 手册原文；修正版本账段头读法）
+
+b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
+- 8 条是 F 手册被 p392 的「压缩业主引语」误裁：`agent_skills.py` 第一处「换号时把理由给清：四档」在 F 手册（不是 D），脚本把该标题到下一 `###` 之间约 85 行整段替成一行 ⇒ F 的 plan 级 salvaged、两态退回、送审表、v-resubmit、未签闭环全会话丢失（test_b_e_f_text_contracts / test_f_reads_vs_two_states / test_the_unsigned_loop_is_taught / test_the_proof_body_travels_by_manuscript）。修法：只把 F 这一节从 p391 基线（1c6b18f4）逐字节恢复，D 手册保留 p393/394 的三条路短版与压实引语。
+- 2 条版本账读法分家：p393/p394 的段头（`#: p392 → p393（… p392 …）`、`#: p393 → p394（… p393）`）在括号里又提了旧版号 → 第二只眼睛读到最后一个 pNNN 是旧版；去掉段头里的旧版号（正文仍可提旧版），并将本次段头写成 `#: p394 → p395（…）`（不重复旧版号）。
+- 因 F 渲染面在 p394 冻结后被恢复，按规抬 p395；摘要重算（F 回到基线值，其余为版本行），frozen literals / agent golden 重冻，warm 两档按 p395 重落，ROLE-GUIDE 重生成，FROZEN_PINS / _VERSION_ARTIFACTS 重钉，VOLATILE_FACT_SETS 追加 p395（键集 15 格同 sha）。
+- 判据：b2-full15 的 9 条 nodeid + prompt/pin/doc 批（预期 306 条档）全绿后重跑全量。
+
+## 键集
+未变（15 格）。
+
+本笔 = p395
