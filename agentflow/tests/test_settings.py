@@ -104,6 +104,10 @@ _RESIDUE_REGISTER: dict[str, int] = {
     # 2026-12-16：demo 已换成本次真机 my-research-6（f18ddcbc 删了 sylow-4 与 lp-ball-22）
     # ⇒ 登记表跟着换：旧两案 4 条减掉、新导出这一条钉上。
     "demo/my-research-6/out/clock/state.json": 1,
+    # 2026-12-17：v8 deck 的 CLI 证据原样日志（pictures/cli_logs/ 为本次真机读数，
+    # 逐字包含当时打印的本机 settings 路径；属历史证据，改写即伪造读数）⇒ 两条钉上。
+    "pictures/cli_logs/03_project_run.txt": 1,
+    "pictures/cli_logs/08_doctor.txt": 1,
 }
 
 
