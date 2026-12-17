@@ -65,7 +65,7 @@ SOURCES = (
 )
 
 ANCHOR = "成稿是四步动作序列"
-#: 这两处曾是业主 2026-11-04 点名的落点（`specs/g.py:477` 与 `agent_skills.py:3070`）。
+#: 这两处曾是业主 2026-11-04 点名的落点（`specs/g.py` 与 `agent_skills.py::_c_skills`（历史落点））。
 #: 2026-11-28（FIXGHTEXT）起只剩权威这一处；手册那一处改成回指（见模块 docstring 末节）。
 EXPECTED = ("src/agentflow/specs/g.py",)
 

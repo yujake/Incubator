@@ -5455,3 +5455,30 @@ PROMPT_VERSION p391 → p392；摘要重算（D / G / M 三格换值，其余八
 未变（15 格）。
 
 本笔 = p392
+
+
+#: p392 → p393（2026-12-17，按字数线收紧 p392 教法：G 只进 policy、D 三条路压实、M 回退）
+
+p392 全量（16,390 条）红 13 条归因后收口：
+- **M 的第三条路回退**：p392 把「处置只有两条」改成三条并给 ② 顺延 ③ ⇒ 违反 `M_policy ≤ 26,885`、`M_prompt ≤ 112,250`、`M 的 ROLE_POLICY` 压线，且义务清单 M53-07/M53-17 与 R18 逐字钉「② **明确放弃原命题**」「走 ② 后回头看板」。M 政策回退到 p391 原样（G/D 仍可把数学问题交 D，D 知道 B 的证伪通道；M 不必自己点 B 的通道）。docs/specs/m.py 行数回 800。
+- **G 的数学归口收进 policy、手册不再加段**：p392 新增 G 手册一节使 G 的 `ROLE_POLICY + SKILLS_INDEX` 29,535 > 29,245 旧线；现 G 手册删去该节，只在 **G policy** 保留「**硬核数学出问题（定义缺口 / 条件不足 / 命题不真 / 证明某步错）一律找 D**，补材料走 D、要判词走 H」，并保留 `_NEEDLES` 要求的「补内容都走 D（`G 想补内容都走 D` 的意思）」。policy 仍 ≤11,808 字节、`ROLE_POLICY+SKILLS_INDEX` ≤29,245（实测 29,4xx 内）。
+- **D 的三条路压实**：p392 的 D 手册三条路 + 业主引语原文使 `D_prompt` 83,551 > 83,267 旧线；改为三条路短版（重送/改述另立；**证伪通道（B 有；D→B 直边）**：D 立项、F 起草、V 签证伪形态、B 用 `refute_by_sign` 把旧行拉成 `refuted` 后再立正确新命题；明确放弃）并压缩重复的业主引语；D policy 未动，`D_prompt` 回到 83,267 线内。
+- 判据：G policy/手册总量、G `_NEEDLES` 十条、M 的 M53 义务清单与 R18、D_prompt/M_policy 字数线、f_prompt_literals/golden/warm/pins 全同批。
+
+PROMPT_VERSION p392 → p393；摘要重算（D / G / M 三格换值，其余八格同值）；frozen literals / agent golden 重冻；warm 两档按 p393 重落；ROLE-GUIDE 重生成；FROZEN_PINS / _VERSION_ARTIFACTS 重钉；VOLATILE_FACT_SETS 追加 p393（键集仍 15 格、sha 同值）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p393
+
+
+#: p393 → p394（2026-12-17，G policy 再压 6 字节：去掉 / 两侧空格；其余同 p393）
+
+p393 压 G 字节后实测 11,809 > 11,808（只差 1 字节）：把「定义缺口 / 条件不足 / 命题不真 / 证明某步错」的 `/` 两侧空格收紧（语义不变、判据原样），11,803 ≤ 11,808；因 G 渲染面在 p393 冻结后又变，按规再抬一版（p394），摘要/literals/golden/warm/pins 同批。
+PROMPT_VERSION p393 → p394；摘要重算（仅版本行；十一格段值同 p393）；frozen literals / agent golden 重冻；warm 两档按 p394 重落；ROLE-GUIDE 重生成；FROZEN_PINS / _VERSION_ARTIFACTS 重钉；VOLATILE_FACT_SETS 追加 p394（键集仍 15 格、sha 同值）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p394

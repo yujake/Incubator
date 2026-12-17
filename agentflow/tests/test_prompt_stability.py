@@ -2167,7 +2167,16 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p392（2026-12-17，数学问题归口与证伪通道教法）：G 学会硬核数学出问题一律找 D；"
              "D 手册把「两条路」扩成三条并明写 B 有证伪通道（refute_by_sign），M 的三条处置路同步；"
-             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p393", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p393（2026-12-17，按字数线收紧 p392 教法）：G 数学归口只留在 policy（手册不加段）；"
+             "D 三条路/证伪通道压实；M 回退到 p391 原样（义务清单与 26,885 线）；facts 落点一格未动 ⇒ "
+             "facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p394", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p394（2026-12-17，G policy 再压 6 字节）：只收紧「定义缺口 / 条件不足 / …」的斜杠两侧空格，语义不变、"
+             "G policy 11,803≤11,808；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:
