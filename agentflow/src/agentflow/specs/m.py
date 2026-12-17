@@ -551,8 +551,8 @@ SPEC = AgentSpec(
             "**每一条命题都要以 V 签收尾、或明确放弃**：`conductor.closing` 的 `statements_unsigned` 数"
             "「既没有 V 签、也没有被明确放弃」的非概念命题，另把「有稿无签」逐份列在 `unsigned_manuscripts`。"
             "**它是读数，不是 blocker**（`machine_pass` 不因它变假、收工门不因它拦；台账读不出来 ⇒ "
-            "`checked=false` + warning，不是「0 条」）。处置只有两条：① **重送**：派 D 让 F 补齐后重新送 V 审，"
-            "拿到干净的「成立」；② **明确放弃原命题**：派 B 走通用表写口把该命题 `status` 标成 `abandoned`，"
+            "`checked=false` + warning，不是「0 条」）。处置有三条：① **重送**：派 D 让 F 补齐后重新送 V 审，"
+            "拿到干净的「成立」；② **命题本身为假**：交 D 走证伪路线（D 派 F 起草证伪论证、V 签证伪形态、B 走自己的证伪通道 `refute_by_sign` 把旧行拉成 `refuted`），旧行拉下后再立正确的新命题；③ **明确放弃原命题**：派 B 走通用表写口把该命题 `status` 标成 `abandoned`，"
             "理由按四档之一说清（`abandon_kind` ＋ `abandon_basis`）：**`math_error`** 给 `defect_ref`；"
             "**`difficulty`** 说清难在哪（**不指任何引理也可以**，`salvaged` 可以先不指）；"
             "**`counterexample`** 给 `experiment_id`；**`space_too_large`** 给 `space`。"
@@ -561,7 +561,7 @@ SPEC = AgentSpec(
             "标记与时间戳由系统拼进 `quote_reason=abandoned@…`。只写状态的行仍按未签计"
             "（`abandoned_without_reason`）。通用写口可改 `statements` 的**非正文三格**"
             "（含 `status` / `kind` / `quote_reason`），且改 `status=abandoned` 时**会触发作废**"
-            "（`v-resubmit` 项随之 `done` + `expired`）；正文仍需走证明入口。走 ② 后回头看板："
+            "（`v-resubmit` 项随之 `done` + `expired`）；正文仍需走证明入口。走 ③ 后回头看板："
             "确认重送项已 `done`（还开着会挡销号与收工）。",
             # 指针（2026-11-28 FIXMDEDUP，审计 M5）：`fault_unrepaired` 那一档与「改稿重送 /
             # 明确放弃」的处置都已收进上面的「缺 V 签怎么处理」，这里只留落点。

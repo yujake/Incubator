@@ -2162,7 +2162,12 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "note": "抬版本 p391（2026-12-17，C/G 教法收口）：C 手册与 policy 不再点名自己没有的 "
              "conductor.state（改写为「主控读数」）；G policy 的 suggestions 守卫并入原条（27 条不变）"
              "并压回 p333 体量线（11801≤11808）。facts 落点一格未动 ⇒ facts 键集仍 15 格、"
-             "count / keys_sha256 与上一格同值"}
+             "count / keys_sha256 与上一格同值"},
+    {"version": "p392", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p392（2026-12-17，数学问题归口与证伪通道教法）：G 学会硬核数学出问题一律找 D；"
+             "D 手册把「两条路」扩成三条并明写 B 有证伪通道（refute_by_sign），M 的三条处置路同步；"
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:
