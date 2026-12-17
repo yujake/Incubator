@@ -104,6 +104,21 @@ _RESIDUE_REGISTER: dict[str, int] = {
     # 2026-12-16：demo 已换成本次真机 my-research-6（f18ddcbc 删了 sylow-4 与 lp-ball-22）
     # ⇒ 登记表跟着换：旧两案 4 条减掉、新导出这一条钉上。
     "demo/my-research-6/out/clock/state.json": 1,
+    # 2026-12-17：demo 换成完美工作区（原 projects/my-research-7：H 28 轮 accepted、主定理按
+    # stmt:000402 写回、closing pass）。新导出的 runs/ 8 份与 sessions/ 4 份逐字带着当时这台
+    # 机器的 settings 路径（运行器原样记录），是历史读数，不改写；逐条钉上、不许再增。
+    "demo/my-research-6/runs/B-20261217-015818-001.json": 1,
+    "demo/my-research-6/runs/B-20261217-021214-001.json": 1,
+    "demo/my-research-6/runs/D-20261217-030202-001.json": 1,
+    "demo/my-research-6/runs/G-20261217-060010-001.json": 1,
+    "demo/my-research-6/runs/G-20261217-143614-001.json": 1,
+    "demo/my-research-6/runs/G-20261217-153852-001.json": 1,
+    "demo/my-research-6/runs/H-20261217-020610-001.json": 1,
+    "demo/my-research-6/runs/H-20261217-154002-001.json": 1,
+    "demo/my-research-6/sessions/2026-12-17.jsonl": 1,
+    "demo/my-research-6/sessions/2026-12-17-perfect.jsonl": 1,
+    "demo/my-research-6/sessions/2026-12-17-perfect2.jsonl": 1,
+    "demo/my-research-6/sessions/2026-12-17-perfect3.jsonl": 1,
     # 2026-12-17：v8 deck 的 CLI 证据原样日志（pictures/cli_logs/ 为本次真机读数，
     # 逐字包含当时打印的本机 settings 路径；属历史证据，改写即伪造读数）⇒ 两条钉上。
     "pictures/cli_logs/03_project_run.txt": 1,
