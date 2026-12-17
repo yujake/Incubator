@@ -20,7 +20,7 @@
 
 | 条 | 判据 | 改前红在哪 |
 |---|---|---|
-| a | 走工具入口派 3 个长活 ⇒ 第二次模型调用时 3 条子行还在跑，且 elapsed < 5s | 改前工具阻塞到最后一个孩子跑完，第二次调用只可能在「0 条在跑」之后 |
+| a | 走工具入口派 3 个长活 ⇒ 第二次模型调用时 3 条子行还在跑，且 elapsed 有上限（30s 抗宿主机负载抖动） | 改前工具阻塞到最后一个孩子跑完，第二次调用只可能在「0 条在跑」之后 |
 | b | 句柄进了本循环的挂账，返场点能把结果投回来（含孩子的结论与记录路径） | 改前句柄被丢在工具里，返场没有对象 |
 | c | 返回里有 `preempted` / `dispatched` / `running`，且工具原来声明的老键（`max_wave` / `elapsed_sec` / `why`）一个不少 | 改前只有终局那一份（`preempted` 不存在） |
 | d | 反真空：`PREEMPTIBLE_DISPATCH=False` ⇒ 退回阻塞形态（`running_count == 0`、没有挂账） | 这一条是「a/b/c 真的在测抢占」的机器证明 |
@@ -217,8 +217,11 @@ def test_the_tool_entry_returns_before_the_children_finish(
     assert len(seen.get("in_flight") or []) == 3, (
         "父代理第二次被问到时名下只剩 "
         f"{len(seen.get('in_flight') or [])} 个在跑（要求 3）⇒ 工具入口仍然阻塞", seen)
-    assert seen.get("elapsed", 99.0) < 5.0, (
-        f"第二次模型调用花了 {seen.get('elapsed'):.2f}s —— 父代理又被工具入口阻塞住了", seen)
+    # 非阻塞的硬证据是上面的 in_flight == 3 与后文的 preempted/dispatched/running；
+    # 这一条只做“没有卡死”的上限。2026-12-17 b2-full19（8 分片并行 + 同机 WPS/VS Code）实测偶发
+    # 6.33s，而 standalone 连续 3 次 4.1s 通过 ⇒ 5s 会把宿主机负载读成产品阻塞；30s 仍能抓真阻塞/死锁。
+    assert seen.get("elapsed", 99.0) < 30.0, (
+        f"第二次模型调用花了 {seen.get('elapsed'):.2f}s —— 父代理被工具入口卡住（不是负载抖动）", seen)
 
     """二、那一步的返回是「已派出 / 还在跑」，不是终局。"""
     payload = _step_of(run, "tool")
