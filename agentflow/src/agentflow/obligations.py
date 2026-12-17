@@ -235,6 +235,30 @@ def resubmit_cleared(*, root: str | Path, label: str, proof_sha: str) -> dict[st
         out["why"] = "；".join(problems[:2])
         return out
     out["checked"] = True
+    # 2026-12-17（my-research-7 收口实测）：命题已被明确放弃（abandoned + 可解析的放弃标记）
+    # ⇒ 这一份的修复/重送义务随之作废。`close_fixes_for` 的既有口径就是「放弃就是
+    # 不修了，并给了理由」；但这里的读侧此前只认「更晚的干净成立」，于是已放弃命题
+    # 的 fix 义务一旦被 expired 收口，就被当成「无证据收口」重开，收工门永久
+    # blocked_pending_fix。放弃本身是终态证据：与 `statement_terminal` 同一把尺。
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+
+        _sp = _Path(root) / "data" / "statements.json"
+        _srows = (_json.loads(_sp.read_text(encoding="utf-8")) or {}).get("rows") or []
+        _one = next((r for r in _srows if str(r.get("stmt_id") or "") == sid), None)
+    except Exception:
+        _one = None
+    if _one is not None and str(_one.get("status") or "") == "abandoned":
+        from . import statementabandon as _SA
+
+        _parsed = _SA.parse_abandon(_one.get("quote_reason"))
+        if _parsed.get("checked"):
+            out.update(
+                cleared=True,
+                why=(f"命题 {sid} 已被明确放弃（{_parsed.get('at')}：{_parsed.get('reason')}）"
+                     " ⇒ 这一份的修复/重送义务作废（放弃就是「不修了，并给了理由」）"))
+            return out
     sha = str(proof_sha or "")
     no = _proof_no_of_sha(rows, sha)
     out["proof_no"] = no
