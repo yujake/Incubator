@@ -66,6 +66,35 @@ from .secretary_wash import (  # noqa: F401 — 这些名字由 secretary_wash �
 )
 
 
+def _norm_statement_text(text: Any) -> str:
+    """改述比较用：只折叠空白（标点 / 条件词保留，改了前提/结论就算不同）。"""
+    import re as _re
+
+    return _re.sub(r"\s+", "", str(text or ""))
+
+
+def reformulated_after_abandoned(full: Any, row: Mapping[str, Any]) -> bool:
+    """旧行已终态作废、而本句与它不同（改述版）⇒ 另立一行，不并也不受控拒。
+
+    业主口径：改述后的命题是另一条命题，旧行先 refuted / abandoned、另立一行。
+    2026-12-17 my-research-7：旧主定理 000368 已 abandoned；改述版（(ii) 补
+    𝒢(n,k)≠∅ 前提）被秘书判 same 并点名 000368，旧口径按「不可并」fail-closed
+    拒成 same_statement_unjudged，连 V 已 3/3 签成立的正确稿都登不进。
+    """
+    if not isinstance(row, Mapping):
+        return False
+    if str(row.get("status") or "") not in ("abandoned", "refuted", "superseded"):
+        return False
+    try:
+        if not _is_proposition_kind(row.get("kind")):
+            return False
+    except Exception:  # noqa: BLE001
+        return False
+    old = _norm_statement_text(row.get("statement_full") or row.get("statement_text") or "")
+    new = _norm_statement_text(full)
+    return bool(old and new and old != new)
+
+
 class MergeMixin:
     """并进在册（同一命题 / 第 N 份证明）（从 secretary.py 搬出的混入类）。"""
 
@@ -196,6 +225,18 @@ class MergeMixin:
             # 不许被查口折成「没查到这一条」。
             found = SL.by_id(rows=tx.rows("statements"), stmt_id=target_id)
             row = dict(found.get("row") or {})
+            if reformulated_after_abandoned(full, row):
+                out["proposition_state"] = _PK.STATE_DIFFERENT
+                out["proposition_reason"] = (
+                    f"秘书判 same 并点名 stmt:{target_id or '（空）'}，而该行已 "
+                    f"{str(row.get('status') or '')}、且本句与它不同（改述版）⇒ 按业主口径"
+                    "「改述后的命题是另一条命题，另立一行」：不并、也不受控拒")
+                out["reformulated_from"] = str(row.get("stmt_id") or target_id)
+                try:
+                    out["adjudication"]["reformulated_from"] = out["reformulated_from"]
+                except Exception:  # noqa: BLE001
+                    pass
+                return None
             hit = ({"row": row, "stmt_id": str(row.get("stmt_id") or ""),
                     "verdict": {"state": _PK.STATE_SAME,
                                 "basis": MERGED_BY_ADJUDICATION,
@@ -351,7 +392,8 @@ class MergeMixin:
         # 并不产生第二份证明，也没有任何读数说"这是同一条"。
         hit = self._proposition_owner(tx, full, kind=kind, adj=adj, out=out)
         if (hit is None and adj.get("checked")
-                and str(adj.get("verdict") or "") == _PK.STATE_SAME):
+                and str(adj.get("verdict") or "") == _PK.STATE_SAME
+                and not out.get("reformulated_from")):
             # 判了 same、点名的号却在事务快照里读不到/不可并 ⇒ 这一笔判不成：
             # 受控拒（不新建、不合并），不拿"读不到那一条"冒充"不是同一条"。
             why = str(out.get("proposition_reason") or "") or (

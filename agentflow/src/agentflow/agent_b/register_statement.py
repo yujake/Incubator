@@ -4767,7 +4767,16 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     manuscript_path=param_manuscript_path)
             _found_row = dict(_same_search.get("_row") or {})
             if str(_same_search.get("found") or "") and _found_row:
-                redelivery = _found_row
+                # 2026-12-17：秘书判 same 点名的旧行已 abandoned，而本句与它不同（改述版）
+                # ⇒ 旧行作废后改述版另立一行（业主口径）；不把这一笔挂回旧行（否则
+                # `manuscript_owner_mismatch` 把一份已签的改述版正确稿拒死）。
+                try:
+                    from ..secretary_merge import reformulated_after_abandoned as _reform_after_abandon
+                    _reformulated = _reform_after_abandon(full, _found_row)
+                except Exception:  # noqa: BLE001 —— 读不成按旧口径（不改归属）
+                    _reformulated = False
+                if not _reformulated:
+                    redelivery = _found_row
             _same_adjudication = self._same_statement_adjudication(_same_search)
         stmt_id_now = str((redelivery or {}).get("stmt_id") or "")
         # ---- D1（2026-11-05）：命中之后要问"这份稿是不是本行的" ---------------------
@@ -8310,6 +8319,41 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                          #: 老盘上"号 / 族已经是这一份、路径还是上一份"的形态：这一笔
                          #: 顺带把那条路径的载体改过来（自愈，不新增路径）。
                          or str(_per_now.get(str(_no_now)) or "") != str(rel))):
+                # ---- 2026-12-17（my-research-7 真机回归）：换载体不得把 V 签对错 ----------
+                # 这一支是给「同一条证明路径换一份同正文的载体」用的；但实测 B 的
+                # `own.land_manuscript` 在 000368 上把 manuscripts[1] 从 b-proof-000060
+                #（proof sha 5cdd…）换到 b-proof-000055 → b-proof-000059（proof sha cc3e…），
+                # 却原样保留 row.proof_sha256=5cdd 与 reviewed_by_proof={1,4}/
+                # reviewed_sha=5cdd ⇒ 签/稿/正文 sha 三者对不上，H 连追 000009/10/12/18。
+                # 判据：若这一行已有一份非空 proof_sha256，而递来的稿的「证明」正文 sha
+                # 与它不同（不是同一份证明的另一份副本）⇒ 不换指针，拒这一笔；
+                # 新证明必须走正规收录（register_statement 的 proof_no 路径）或先把旧签/旧稿收口。
+                _cand_proof_sha = ""
+                try:
+                    import pathlib as _PL_PROOF
+
+                    from .. import proofregistry as _PR_PROOF
+
+                    _pfp = _PL_PROOF.Path(str(getattr(self.store, "root", "") or "")) / str(rel)
+                    if _pfp.is_file():
+                        _cand_proof_sha = str(_PR_PROOF.proof_sha(
+                            _pfp.read_text(encoding="utf-8", errors="ignore")) or "")
+                except Exception:  # noqa: BLE001 —— 读不成只是不启用这道守卫，不猜
+                    _cand_proof_sha = ""
+                _row_proof_sha = str(row.get("proof_sha256") or "").strip()
+                if _row_proof_sha and _cand_proof_sha and _cand_proof_sha != _row_proof_sha:
+                    return {"write": False, "result": {
+                        "written": False,
+                        "refused": "manuscript_pointer_proof_sha_mismatch",
+                        "why": ("这一号路径的载体换不得：这一行现行证明正文 sha 是 "
+                                f"{_row_proof_sha[:12]}…，递来的 `{rel}` 的证明正文 sha 是 "
+                                f"{_cand_proof_sha[:12]}… —— 不是同一份证明的另一份副本；"
+                                "换指针会让 proof_sha256 / reviewed_* / V 签对不上。"
+                                "新证明请走 register_statement（记为第 N 份证明），"
+                                "或先收口旧签/旧稿再换稿。"),
+                        "proof_sha256": _row_proof_sha,
+                        "candidate_proof_sha256": _cand_proof_sha,
+                        "manuscript_path": str(rel)}}
                 wrote = _MP_LAND.record_manuscript(
                     new, _no_now, str(rel), root=getattr(self.store, "root", ""))
                 new["manuscript_id"] = mid
