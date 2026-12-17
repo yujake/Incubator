@@ -525,20 +525,23 @@ def p13_inherit(prs):
 
 def p16_theorem(prs):
     s = blank(prs, WHITE)
-    frame(s, "特点三｜证据 ①", "论文里的数学：Theorem 3.5 与 15 步证明", 16, 27,
-          "第 6 页：主定理陈述与证明（节选）。")
+    frame(s, "特点三｜主定理", "论文里的数学：Theorem 3.5 主定理", 16, 27,
+          "第 6 页：Theorem 3.5 的陈述；右侧把定理本身翻成白话（不写证明步骤）。")
     img(s, "crop_p6_theorem.png", 0.85, 1.82, w=6.35)
-    T(s, 0.85, 6.78, 6.35, 0.3, [P("main.pdf p.6：Theorem 3.5 与证明（节选：陈述 + 第 1–8 步）", size=14, color=MUTED)])
+    T(s, 0.85, 6.78, 6.35, 0.3, [P("main.pdf p.6：Theorem 3.5 的陈述与证明开头（原文）。", size=14, color=MUTED)])
     x = 7.55
-    T(s, x, 1.82, 4.95, 0.38, [P("Theorem 3.5（thm:main ← stmt:000402）", size=17, color=BLUE, bold=True)])
-    T(s, x, 2.28, 4.95, 3.7, [
-        P("主定理：阈值 p(G)=3 恰为 k>n/2；并给出 g(n)=n/2+1（偶 n≥4）、2⌈(n+1)/4⌉（奇 n≥5）、g(3)=2。", size=16.5, color=TEXT, line=1.38, after=12),
-        P("证明 15 步分三段：构造（2–6）→ 上下界与刻画（7–11）→ g(n)（12–15）。", size=16.5, color=TEXT, line=1.38, after=12),
+    T(s, x, 1.82, 4.95, 0.38, [P("Theorem 3.5 说的是什么", size=17, color=BLUE, bold=True)])
+    T(s, x, 2.26, 4.95, 4.7, [
+        P("设 n≥3，k 为整数；G(n,k) 是 n 个顶点、连通、无桥、k-正则的简单图类。对简单图 G，p(G) 是使 G 有一个定向、每个顶点都落在长度 ≤m 的有向圈上的最小 m（不存在记 ∞）。", size=15, color=TEXT, line=1.34, after=5),
+        P("记 f(n,k)=max{p(G): G∈G(n,k)}（G(n,k)≠∅ 时），g(n)=min{k≥1 : G(n,k)≠∅ 且 f(n,k)=3}。", size=15, color=TEXT, line=1.34, after=5),
+        P("(i) 2≤k≤n−1 且 nk 为偶数 ⇒ G(n,k)≠∅。", size=15, color=TEXT, line=1.34, after=3),
+        P("(ii) 2≤k≤n−1 且 G(n,k)≠∅ 时，f(n,k)=3 ⇔ k>n/2。", size=15, color=TEXT, line=1.34, after=3),
+        P("(iii) g(n) 有定义，且 g(n)=min{k>n/2 : G(n,k)≠∅}：n 偶（n≥4）→ n/2+1；n 奇（n≥5）→ 2⌈(n+1)/4⌉；n=3 → 2。", size=15, color=TEXT, line=1.34, after=5),
+        P("一句话：阈值 p(G)=3 恰为 k>n/2；g(n) 取上面的闭式。", size=15.5, color=NAVY, bold=True, line=1.34),
     ])
-    notes(s, """特点三证据 1/2：论文里的数学（poppler 160dpi 渲染 main.pdf 后裁剪放大）。
-左：main.pdf 第 6 页，Theorem 3.5 的完整陈述 + Proof 第 1–8 步（节选；完整 15 步到第 7 页）。
-右：摘要式要点（阈值 k>n/2；g(n) 闭式）；并说明旧表述的定义缺口与改述版补上的条件；下：main.pdf 第 9 页 Appendix B Proof manuscripts，Theorem 3.5 → stmt:000402#p2 → manuscripts/B/b-proof-000109.md；上方还列 Prop 3.1→000064#p3、Lemma 3.2→000165、Lemma 3.3→000171、Theorem 3.4→000204#p4。
-论文 10 页 517 行；thm:main 15 步证明（main.tex 347–409）；COMPILE-RECEIPT tex_sha=f24375cc…=documents reviewed sha。""")
+    notes(s, """按最新批注：P16 右侧只简单翻译 Theorem 3.5 本身的意思，不描述证明步骤（删“证明 15 步分三段…”等）；标题改为“Theorem 3.5 主定理”，kicker“特点三｜主定理”。
+右栏：设定（n≥3、k、G(n,k)、p(G) 定义）→ f(n,k)、g(n) 定义 → (i)(ii)(iii) 三条断言与 g(n) 闭式 → 一句话总结“阈值 p(G)=3 ⇔ k>n/2；g(n) 取闭式”。
+左图仍为 main.pdf p.6 的 Theorem 3.5 陈述与证明开头（原文截图，caption 说明）。""")
     return s
 
 def p17_chain1(prs):
