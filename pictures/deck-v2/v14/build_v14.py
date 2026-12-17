@@ -133,13 +133,20 @@ def p19_abstract(prs):
 def p20_body(prs):
     s = blank(prs, WHITE)
     frame(s, "我们产出的论文 ②", "正文页：定义与记号（main.pdf p.2）", 20, 27,
-          "第 2 节 Definitions and notation：定向图、有向三角形、k-正则、p/f/g 参数。")
+          "第 2 节 Definitions and notation：左边是原文，右边把四条定义简单翻成白话。")
     img(s, "paper_s_body2.png", 0.85, 1.82, w=6.4)
     T(s, 0.85, 6.90, 6.4, 0.3, [P("main.pdf p.2：Definitions 2.1–2.4。", size=14, color=MUTED)])
-    notes(s, """按第三轮批注：删掉右侧“正文页里定义了什么”小块；截图放大并切掉红框那段（“We keep the convention of Definition 2.4…”），保留 Definitions 2.1–2.4 的完整正文。
-paper_s_body2 = mainpage-02 crop (90,520,1190,1380) → 1100×860，截面宽 6.4in。""")
+    x = 7.45
+    T(s, x, 1.82, 4.95, 0.36, [P("四条定义的白话翻译", size=17, color=BLUE, bold=True)])
+    T(s, x, 2.26, 4.95, 4.6, [
+        P("2.1 定向图：给简单图每条边选一个方向（不能双向，也没有环）；得到的有向图记 D。", size=14.5, color=TEXT, line=1.34, after=5),
+        P("2.2 三角 / 有向三角形：定向图中的三角形三条边组成有向 3-圈，即 x→y→z→x。顶点落在长度 ℓ 的有向圈上：圈是 v0→v1→…→vℓ−1→v0，顶点是其中某个 vi。", size=14.5, color=TEXT, line=1.34, after=5),
+        P("2.3 k-正则、无桥、G(n,k)：每个顶点恰有 k 个邻居 = k-正则；每条边都落在某个圈里 = 无桥；G(n,k) 是 n 顶点连通无桥 k-正则简单图的全体。", size=14.5, color=TEXT, line=1.34, after=5),
+        P("2.4 p、f、g：p(G) = 使 G 有定向、每个顶点落在长度 ≤m 的有向圈上的最小 m（无则 +∞）。f(n,k)=max p(G)（G(n,k)≠∅ 时）；g(n)=min{k≥1 : G(n,k)≠∅ 且 f(n,k)=3}。f 只在 G(n,k)≠∅ 时有定义；g(n) 对每个 n≥3 都有定义。", size=14.5, color=TEXT, line=1.34),
+    ])
+    notes(s, """按最新批注：第 20 页右侧也给出文字，对几条定义简单翻译（左图仍为 main.pdf p.2 原文，放大 6.4in；右栏为白话）：
+2.1 定向图（每条边选一个方向、无环无双箭头）；2.2 有向三角形/顶点落在有向圈上；2.3 k-正则、无桥、G(n,k)；2.4 p(G)、f(n,k)、g(n) 与定义域约定（f 只在 G(n,k)≠∅ 时有定义，g 对每个 n≥3 有定义）。""")
     return s
-
 
 def p21_proofs(prs):
     s = blank(prs, WHITE)
