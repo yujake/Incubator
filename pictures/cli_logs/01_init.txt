@@ -1,0 +1,3 @@
+[init] 已初始化：D:\Incubator\temp\ppt-userguide\ws\data
+[init] 补齐：新增 23 个系统文件/目录（.agentflow-workspace、data、data/.locks、data/analysis_reports.json、data/attack_plans.json、data/conjectures.json、data/counters.json、data/dependencies.json …）；已存在 0 个，一个字节都没覆盖
+[init] README：新生成 D:\Incubator\temp\ppt-userguide\ws\README.md（29587 字节；再初始化不会覆盖）

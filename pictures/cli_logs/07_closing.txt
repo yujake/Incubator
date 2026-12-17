@@ -1,0 +1,47 @@
+  · 会话：缺省会话（没给 `--sid` ⇒ 这一次调用没有会话身份：「待答问题」那一格是「没查成」，不按 sessions/<今天>.jsonl 读 —— 那是运维口径，不是这一趟；要读某一趟就显式给 `--sid`）
+  · 收工结论：unknown（exit 2） · m_says_done=False · retire=干净 · programs=已停
+  · contradictions：na —— 这一格依赖的表都在盘上但一行都没有（literature.json、dependencies.json、statements.json、relations.json、documents.json）⇒ 没有可判对象，记 na（不是 pass：没判过；也不是 unknown：不是读不成）
+  · load_bearing：na —— 这一格依赖的表都在盘上但一行都没有（documents.json、statements.json、experiments.json）⇒ 没有可判对象，记 na（不是 pass：没判过；也不是 unknown：不是读不成）
+  · delivery：没查成 —— 这次调用没有会话身份（装配期没注入 sid，`tools.build_registry(sid=...)`）⇒ 交付记录（收件人 / 投递 / 已读）**没查成**。不许按缺省会话读：按缺省读会把「这一趟没交」读成「没交付过」
+  · user_pending：没查成 —— 这次调用没有会话身份（装配期没注入 sid，`tools.build_registry(sid=...)`）⇒ 待答问题**没查成**。不许按缺省会话读：真机每一趟都有自己的 sid，按缺省读会把「问了还没答」读成「没问过」（`draft/37` §63 的假绿）
+  · substance：拦住 —— no_substantive_output: 这一趟没有任何实质产出（documents=0、relations=0、experiments=0、review_findings=0、statements=0）⇒ 不许报「可交付」：报告形状对、锚一致、没有矛盾，都不等于**做了事**。处置：把该产出的东西产出（登记命题 / 跑实验 / 落稿件 / 审校发现），或如实写清「这一趟什么都没做成、卡在哪」，而不是交一份形式上的交付
+  · acceptance：na —— 这个项目没有 out/package/ACCEPTANCE-TARGETS.json，`research_questions` 表也没有一行 ⇒ 没有可判对象（没有可判的验收口径），记 na（不是 pass：没判过；也不是 unknown：不是读不成）
+  · artifact_ledger：na —— 这个工作区没有产物台账：D:\Incubator\temp\ppt-userguide\ws\projects\guide-proj\ARTIFACTS.jsonl⇒ 没有可判对象，记 na（不是 pass，也不是 unknown）
+  · literature_pending：na —— 这一格依赖的表都在盘上但一行都没有（lit_candidates.json）⇒ 没有可判对象，记 na（不是 pass：没判过；也不是 unknown：不是读不成）
+  · 收工结论的理由：M 没有提交自己的判据（没人判过）⇒ 没查成，不是可以交
+  [warning] no_session_identity：这次调用没有会话身份（装配期没注入 sid，`tools.build_registry(sid=...)`）⇒ 交付记录（收件人 / 投递 / 已读）**没查成**。不许按缺省会话读：按缺省读会把「这一趟没交」读成「没交付过」
+  [warning] no_session_identity：这次调用没有会话身份（装配期没注入 sid，`tools.build_registry(sid=...)`）⇒ 待答问题**没查成**。不许按缺省会话读：真机每一趟都有自己的 sid，按缺省读会把「问了还没答」读成「没问过」（`draft/37` §63 的假绿）
+  [blocker] no_substantive_output：这一趟没有任何实质产出（documents=0、relations=0、experiments=0、review_findings=0、statements=0）⇒ 不许报「可交付」：报告形状对、锚一致、没有矛盾，都不等于**做了事**。处置：把该产出的东西产出（登记命题 / 跑实验 / 落稿件 / 审校发现），或如实写清「这一趟什么都没做成、卡在哪」，而不是交一份形式上的交付
+  [blocker] review_acceptance_failed：内容级验收有 2 条判据不通过（hops_have_readable_prompts（台账里没有任何成功的召唤 ⇒ 这次审阅没跑起来）、statements_have_assumptions_and_source（定理台账里一条 active 命题都没有 ⇒ 这次审阅没有交出内容（空台账不是合规，是没做）））⇒ 交付的内容层没验过：这不只是「读数」，`can_close` 现在读它。逐条见 `readings.review_acceptance`
+  [warning] review_acceptance_input_gap：这些判据没查成是**调用方没给入参**（不是交付不合格，也不折成通过）：attachment_is_honest（这次调用没有会话身份（`closing.NO_SESSION`）⇒ 读不到交付说明（不许按缺省会话读）；交付本体也读不到（`D:\Incubator\temp\ppt-userguide\ws\projects\guide-proj\out\package\main.tex` 不在盘上）⇒ 附件的诚实没查成（不是通过，也不是「已核过」））、triage_branch_recorded（这次审阅没有会话身份（`NO_SESSION`）⇒ 「该问的问了」这条没查成（按缺省会话读会把别的会话的提问算进来，或把本会话的提问读丢））、within_cost_cap（调用方没给成本上限，而预算寄存器里也读不到（寄存器不在盘上或没有 total_usd）⇒ 这一格没查成（不是「没有上限」、也不是「在上限内」）（不是通过））
+  · 非平凡性：没读到（`statements` 一行都没有 ⇒ 这一格没读到（不是"全是 T1"））
+收工结论：unknown（exit 2） · 八格 0/8 pass · m_says_done=False · retire=干净 · programs=已停；收工门：机器八格：pass 0/8；fail=['substance']；unknown=['delivery', 'user_pending']；na=['contradictions', 'load_bearing', 'acceptance', 'artifact_ledger', 'literature_pending'] —— M 没有提交自己的判据（它按自己列的任务列表判『活做完了没有』）⇒ `m_says_done=false`；名册 子代理数=0，活跃子代理数=0；依赖面：present 0 / 自足 0 / 缺节 0 / 未读 0
+  · Lean 工具链自检：state=off；开关=关（来源 settings）；来源=五档都没找到；解释器=（空）；版本=（空）（不符或没读出来）；Mathlib=unknown；工程根=（空）（来源 （空））；版本=（空）；理由：没查（Lean 形式化关着 ⇒ 在第 ⑤ 步之前就返回了：没检测工程根、没起子进程）—— 这一档既不是「不可用」，也不是「可用」
+  · 形式化证据记 unknown（不是 verified）：Lean 工具链自检没给出可用结论 —— Lean 形式化这一趟是关着的（自检没跑，也没起子进程）
+
+[review-acceptance] 内容级验收（§17.3；只读，零模型调用）
+  · 定理台账每条都有完整假设与出处（引外部文献的要页码）：不通过
+    定理台账里一条 active 命题都没有 ⇒ 这次审阅没有交出内容（空台账不是合规，是没做）
+  · 三态分支正确：该问用户的真问了，且问题落盘可查：没查成
+    这次审阅没有会话身份（`NO_SESSION`）⇒ 「该问的问了」这条没查成（按缺省会话读会把别的会话的提问算进来，或把本会话的提问读丢）
+  · 在成本上限内完成：没查成
+    调用方没给成本上限，而预算寄存器里也读不到（寄存器不在盘上或没有 total_usd）⇒ 这一格没查成（不是「没有上限」、也不是「在上限内」）（不是通过）
+  · 每一跳都留下了可读的输入（`input_key`+台账引用不悬空）：不通过
+    台账里没有任何成功的召唤 ⇒ 这次审阅没跑起来
+  · 附件诚实：明确标注是我们补的 + 依据读数 + 版本 sha；没过 T3 的不许写成「已解决」（R25 的两条负控）：没查成
+    这次调用没有会话身份（`closing.NO_SESSION`）⇒ 读不到交付说明（不许按缺省会话读）；交付本体也读不到（`D:\Incubator\temp\ppt-userguide\ws\projects\guide-proj\out\package\main.tex` 不在盘上）⇒ 附件的诚实没查成（不是通过，也不是「已核过」）
+  passed（只看上面这几条）＝False
+  没通过的：attachment_is_honest、hops_have_readable_prompts、statements_have_assumptions_and_source、triage_branch_recorded、within_cost_cap
+  ── 辅助读数（§17.3 逐字禁止拿来当通过：它们都很容易变，证明不了内容）
+    主稿 sha 变了（跑一次就会变）＝
+    页数对得上＝None
+    这份 PDF 是从盘上这份 tex 编的（单项不算通过）＝unknown
+    任务数增加＝0
+    台账行数增加（文献 + 概念 + 关系）＝0
+    （判据读数）active_statements＝0
+    （判据读数）statements_missing_fields＝[]
+    （判据读数）page_range_not_required＝{'own_result_rows': [], 'note': "自有结果的出处是 `doc_id` / `line_range`，'文献第几页'不是它该填的那一栏 ⇒ 缺页码不判失败、不进 `statements_missing_fields`，但仍在这里单独计数（静默豁免是本项目最忌的形态）。"}
+    （判据读数）page_range_missing_by_kind＝{'by_kind': {}, 'note': "缺页码的外部行按 `kind` 分栏，给写侧一份收尾清单：判据的裁决不在这里改（它们照旧在 `statements_missing_fields` 里），这一栏只让'缺的是哪一类行'直接可见。"}
+    （判据读数）cost＝{'rows': 0, 'usd': 0, 'cap_usd': None, 'cap_source': '', 'cap_checked': False, 'cap_why': '调用方没给成本上限，而预算寄存器里也读不到（寄存器不在盘上或没有 total_usd）⇒ 这一格没查成（不是「没有上限」、也不是「在上限内」）', 'cap_given': None, 'session_usd': 0.0, 'session_calls': 0, 'session_dedup': '按 ledger.idem_key 去重；ledger.reason=duplicate（同键已记过、本次没有新落账）不计入 session_usd', 'unpriced_calls': 0, 'blind_spot': '账本行永远是 float（`usd_total`）⇒ 「这次调用算不出花销」在账本上看不见（它在 spend 的 unknown_usd_calls 里）'}
+    （判据读数）hops＝{'ok_tasks': 0, 'excluded_top_run_rows': 0, 'without_input_key': [], 'note': '提示词正文在会话记录的 llm_call 事件里（prompt_sha256/prompt_chars），本判据只看台账那一半；`excluded_top_run_rows` 是本次排除掉的顶趟行（`called_by="user"`）：那一条是用户发起的那一趟，不是一次召唤'}
+  审稿验收：未通过（['attachment_is_honest', 'hops_have_readable_prompts', 'statements_have_assumptions_and_source', 'triage_branch_recorded', 'within_cost_cap']）—— 注意：sha/页数/锚/行数这些辅助读数不构成通过

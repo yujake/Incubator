@@ -1,0 +1,650 @@
+{
+ "n_statements": 402,
+ "stmt_kinds": {
+  "concept": 376,
+  "theorem": 17,
+  "corollary": 1,
+  "lemma": 7,
+  "example": 1
+ },
+ "stmt_grades": {
+  "not_applicable": 376,
+  "pre_theorem": 24,
+  "theorem": 2
+ },
+ "n_experiments": 120,
+ "exp_methods": {
+  "numeric": 73,
+  "exhaustive_search": 46,
+  "formal": 1
+ },
+ "n_literature": 21,
+ "n_relations": 378,
+ "n_dependencies": 89,
+ "n_documents": 1,
+ "task_status": {
+  "done": 110,
+  "pending": 185
+ },
+ "task_outcome": {
+  "no_result": 12,
+  "voided": 53,
+  "ok": 45,
+  "None": 185
+ },
+ "n_tasks": 295,
+ "finding_status": {
+  "fixed": 20,
+  "wontfix": 4,
+  "superseded": 2
+ },
+ "n_findings": 26,
+ "n_usage": 1886,
+ "usd": 5.9631,
+ "tokens_in": 226603175,
+ "tokens_out": 6699520,
+ "cache_hit": 219398784,
+ "cache_miss": 7204391,
+ "cache_hit_rate": 0.9682,
+ "budget": 20.0,
+ "n_events": 13184,
+ "event_ops": {
+  "upsert": 8955,
+  "commit": 4223,
+  "info": 5,
+  "inherit_baseline": 1
+ },
+ "n_artifacts": 132,
+ "n_vsigns": 54,
+ "n_verif_files": 22,
+ "n_manuscript_files": 258,
+ "n_out_files": 492,
+ "session_mb": 42.68,
+ "n_runs": 61,
+ "lean_files": [
+  "formal-000002.lean"
+ ],
+ "first_ts": "2026-12-17T00:01:52+08:00",
+ "last_ts": "2026-12-17T09:25:23+08:00",
+ "wall_min": 563,
+ "doc": {
+  "doc_id": "000000",
+  "title": "Short Directed Cycles in Orientations of Regular Graphs: the Threshold for p(G)=3",
+  "status": "accepted",
+  "review_rounds": "26",
+  "review_verdict": "成立",
+  "reviewed_paper_sha256": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
+  "paper_path": "",
+  "tex_path": ""
+ },
+ "h_rows": 39,
+ "h_verdicts": [
+  "",
+  "有毛病",
+  "有毛病",
+  "成立",
+  "成立",
+  "",
+  "有毛病",
+  "",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "",
+  "有毛病",
+  "有毛病",
+  "",
+  "有毛病",
+  "有毛病",
+  "有毛病",
+  "",
+  "有毛病",
+  "有毛病",
+  "",
+  "有毛病",
+  "有毛病",
+  "",
+  "有毛病",
+  "",
+  "成立",
+  "成立",
+  "",
+  "有毛病",
+  "有毛病",
+  "成立",
+  "成立"
+ ],
+ "h_rounds": [
+  "1",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "5",
+  "6",
+  "6",
+  "7",
+  "7",
+  "8",
+  "8",
+  "9",
+  "9",
+  "10",
+  "11",
+  "11",
+  "12",
+  "13",
+  "13",
+  "14",
+  "15",
+  "16",
+  "16",
+  "16",
+  "17",
+  "17",
+  "18",
+  "19",
+  "19",
+  "20",
+  "21",
+  "22",
+  "23",
+  "23",
+  "24",
+  "25",
+  "26"
+ ],
+ "h_last": {
+  "round": "26",
+  "verdict": "成立",
+  "paper_sha256": "2fcdc7d7e142ce17593d091706e0ec5065619b8f03c24de0b1eb980b751737fe",
+  "at": "2026-12-17T08:50:45+0800"
+ },
+ "n_mapping": 9,
+ "mapping_theorems": 4,
+ "mapping_rows": [
+  {
+   "kind": "definition",
+   "label": "def:oriented",
+   "env_no": 1,
+   "ledger_id": "stmt:000002",
+   "proof_no": 1,
+   "file": "",
+   "ledger_kind": "concept",
+   "reviewed": "未审",
+   "optimized": "未记录",
+   "proof_source": "",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     100,
+     105
+    ]
+   },
+   "stmt_id": "000002"
+  },
+  {
+   "kind": "definition",
+   "label": "def:cyt",
+   "env_no": 2,
+   "ledger_id": "stmt:000006",
+   "proof_no": 1,
+   "file": "",
+   "ledger_kind": "concept",
+   "reviewed": "未审",
+   "optimized": "未记录",
+   "proof_source": "",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     107,
+     112
+    ]
+   },
+   "stmt_id": "000006"
+  },
+  {
+   "kind": "definition",
+   "label": "def:kreg",
+   "env_no": 3,
+   "ledger_id": "stmt:000059",
+   "proof_no": 1,
+   "file": "",
+   "ledger_kind": "concept",
+   "reviewed": "未审",
+   "optimized": "未记录",
+   "proof_source": "",
+   "citation_loc": {
+    "file": "main.tex",
+    "line_range": [
+     115,
+     119
+    ]
+   },
+   "stmt_id": "000059"
+  },
+  {
+   "kind": "definition",
+   "label": "def:params",
+   "env_no": 4,
+   "ledger_id": "stmt:000401",
+   "proof_no": 1,
+   "file": "",
+   "ledger_kind": "concept",
+   "reviewed": "未审",
+   "optimized": "未记录",
+   "proof_source": "",
+   "citation_loc_reason": "self-derived definition of this paper; printed in out/package/main.tex Section 2 (definition environment def:params) from ledger row stmt:000401",
+   "stmt_id": "000401"
+  },
+  {
+   "kind": "proposition",
+   "label": "prop:lower",
+   "env_no": 1,
+   "ledger_id": "stmt:000064#p3",
+   "proof_no": 3,
+   "file": "main.tex",
+   "ledger_kind": "corollary",
+   "reviewed": "已签（判决：成立）",
+   "optimized": "未优化",
+   "proof_source": "own",
+   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000064, current proof 3 (manuscripts/B/b-proof-000086.md) carrying the V signature",
+   "evidence_kind": "proof",
+   "evidence_path": "manuscripts/B/b-proof-000086.md",
+   "evidence_sha256": "3ab908d75f1db303a9a1aded2256a6672e87daa55d8099862211272e53b6e0a9",
+   "evidence_file_sha256": "7fb05b191cdcf3ab46df565550b1536f47fe7d2ae52d06f3524f4d0a8d432213",
+   "v_signature": {
+    "verdict": "成立",
+    "sha256": "3ab908d75f1db303a9a1aded2256a6672e87daa55d8099862211272e53b6e0a9"
+   },
+   "stmt_id": "000064"
+  },
+  {
+   "kind": "lemma",
+   "label": "lem:nbhd",
+   "env_no": 1,
+   "ledger_id": "stmt:000165",
+   "proof_no": 1,
+   "file": "main.tex",
+   "ledger_kind": "lemma",
+   "reviewed": "已签（判决：成立）",
+   "optimized": "已优化",
+   "proof_source": "own",
+   "lean_file": "code/formal/formal-000002.lean",
+   "lean_target": "lemma_3_2",
+   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000165 (formal channel: code/formal/formal-000002.lean, declaration lemma_3_2)",
+   "evidence_kind": "proof",
+   "evidence_path": "manuscripts/F/f-proof-000008.md",
+   "evidence_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
+   "evidence_file_sha256": "2b8a4fac0a2b31694268d9ce375afd11edbd952639b4bcf79ca16578f8c7cc08",
+   "v_signature": {
+    "verdict": "成立",
+    "sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216"
+   },
+   "stmt_id": "000165"
+  },
+  {
+   "kind": "lemma",
+   "label": "lem:cover",
+   "env_no": 2,
+   "ledger_id": "stmt:000171",
+   "proof_no": 1,
+   "file": "main.tex",
+   "ledger_kind": "lemma",
+   "reviewed": "已签（判决：成立）",
+   "optimized": "已优化",
+   "proof_source": "own",
+   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000171 (manuscripts/B/b-proof-000033.md, V signature holds)",
+   "evidence_kind": "proof",
+   "evidence_path": "manuscripts/B/b-proof-000033.md",
+   "evidence_sha256": "25efa8069d05a931e6b3906089154d548baebfd5434ea03652b167060309e80a",
+   "evidence_file_sha256": "8f1871b6ee757d96895e4ac501f89e37bd5997dfe4172a80eb6098c55a4f591f",
+   "v_signature": {
+    "verdict": "成立",
+    "sha256": "25efa8069d05a931e6b3906089154d548baebfd5434ea03652b167060309e80a"
+   },
+   "stmt_id": "000171"
+  },
+  {
+   "kind": "theorem",
+   "label": "thm:2kgtn",
+   "env_no": 1,
+   "ledger_id": "stmt:000204",
+   "proof_no": 1,
+   "file": "main.tex",
+   "ledger_kind": "theorem",
+   "reviewed": "已签（判决：成立）",
+   "optimized": "已优化",
+   "proof_source": "own",
+   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000204 (manuscripts/B/b-proof-000039.md, V signature holds)",
+   "evidence_kind": "proof",
+   "evidence_path": "manuscripts/B/b-proof-000039.md",
+   "evidence_sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c",
+   "evidence_file_sha256": "0d34aac849c3d61fb575b4d6ea0d2fabd32c128aa2397afae9bc045bcb088052",
+   "v_signature": {
+    "verdict": "成立",
+    "sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c"
+   },
+   "stmt_id": "000204"
+  },
+  {
+   "kind": "experiment",
+   "label": "exp:500000",
+   "env_no": 0,
+   "ledger_id": "exp:500000",
+   "proof_no": 1,
+   "file": "code/formal/formal-000002.lean",
+   "ledger_kind": "不适用（实验行）",
+   "reviewed": "不适用（实验行）",
+   "optimized": "不适用（实验行）",
+   "proof_source": "不适用（实验行）",
+   "experiment_logs": [
+    "code/formal/formal-000002.lean"
+   ],
+   "experiment_code_hash": "9d8723263e282c8d2328cbba68c4b89c5fdf599b096b8ccc3e8690f15f272ad9",
+   "experiment_result": "supports",
+   "experiment_negation_kind": "not_proved",
+   "experiment_params": "{\"checker\": \"lean 4.7.0\", \"declaration_name\": \"lemma_3_2\", \"path_id\": \"\", \"path_source\": \"L\", \"proof_no\": 1, \"proof_sha256\": \"c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216\", \"statement_id\": \"000165\", \"steps_path\": \"out/formal-logs/formal-000002.steps.jsonl\", \"steps_sha256\": \"27900183ddf4350003cca88f81f0c24b0a7a5deed9caf173e35cf49076bf044e\"}",
+   "experiment_exit_code": 0
+  }
+ ],
+ "trace": {
+  "kind": "theorem",
+  "label": "thm:2kgtn",
+  "env_no": 1,
+  "ledger_id": "stmt:000204",
+  "proof_no": 1,
+  "file": "main.tex",
+  "ledger_kind": "theorem",
+  "reviewed": "已签（判决：成立）",
+  "optimized": "已优化",
+  "proof_source": "own",
+  "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000204 (manuscripts/B/b-proof-000039.md, V signature holds)",
+  "evidence_kind": "proof",
+  "evidence_path": "manuscripts/B/b-proof-000039.md",
+  "evidence_sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c",
+  "evidence_file_sha256": "0d34aac849c3d61fb575b4d6ea0d2fabd32c128aa2397afae9bc045bcb088052",
+  "v_signature": {
+   "verdict": "成立",
+   "sha256": "1e704d9e8ddd754b8613544215e7ad3c356c718487448aba8a0effc575b48a6c"
+  },
+  "stmt_id": "000204"
+ },
+ "formal": {
+  "stmt": "000165",
+  "kind": "lemma",
+  "grade": "theorem",
+  "formal": {
+   "1": "verified"
+  },
+  "manuscripts": {
+   "1": "manuscripts/F/f-proof-000008.md"
+  },
+  "proof_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
+  "mapping": {
+   "kind": "lemma",
+   "label": "lem:nbhd",
+   "env_no": 1,
+   "ledger_id": "stmt:000165",
+   "proof_no": 1,
+   "file": "main.tex",
+   "ledger_kind": "lemma",
+   "reviewed": "已签（判决：成立）",
+   "optimized": "已优化",
+   "proof_source": "own",
+   "lean_file": "code/formal/formal-000002.lean",
+   "lean_target": "lemma_3_2",
+   "citation_loc_reason": "self-derived statement of this paper; statement and proof are printed in out/package/main.tex Section 3 and the ledger row is stmt:000165 (formal channel: code/formal/formal-000002.lean, declaration lemma_3_2)",
+   "evidence_kind": "proof",
+   "evidence_path": "manuscripts/F/f-proof-000008.md",
+   "evidence_sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216",
+   "evidence_file_sha256": "2b8a4fac0a2b31694268d9ce375afd11edbd952639b4bcf79ca16578f8c7cc08",
+   "v_signature": {
+    "verdict": "成立",
+    "sha256": "c09d6aeb43a7f8306fe014284cd3b0810e08a75b551ed9324e74526f58378216"
+   },
+   "stmt_id": "000165"
+  }
+ },
+ "trace_stmt": {
+  "stmt_id": "000204",
+  "kind": "theorem",
+  "label": "设 G 是 n 个顶点的连通、无桥、k-正则简单图（无自环、任意两顶点间至多一条边，每个顶点恰有 k 个邻点），k 为正",
+  "status": "active",
+  "proof_text": "1. 前提与记号。先把本命题的全部假设逐条列出：G 是 n 个顶点的连通简单图（无自环，任意两顶点间至多一条边）；G 是 k-正则的，即每个顶点恰有 k 个邻点（stmt:000059 的 k-regular 口径），记 N(x) 为 x 的邻点集；k 为正整数；2k > n。此外 G 无桥，但下文每一步都不用到无桥性（第 3 步引的 L1 与第 7 步引的 L3 都不要求它），因此本证明实际上证得了去掉无桥性之后的更强结论。最后，p(G) 按本命题中的定义取为最小的正整数 p，使得存在 G 的一个边定向（每条无向边恰取一个方向），令 G 的每个顶点都落在某个长度不超过 p 的有向圈上。（依据：stmt:000059）\n\n2. G 至少有 2 个顶点，且至少有一条边。若 n = 1，则 k-正则且无自环迫使 k = 0，与 2k > n（即 0 > 1）矛盾，故 n ≥ 2。又由 2k > n ≥ 0 得 k ≥ 1，于是每个顶点至少有一个邻点；取顶点 v 与 u ∈ N(v)，则 uv ∈ E(G)，即 E(G) 非空。（依据：stmt:000059）\n\n3. G 含三角形。按 L1 的第 (i) 款（2k > n 时对任意相邻 u, v 有 |N(u)∩N(v)| ≥ 2k − n ≥ 1，即每条边都含于某个三角形），对第 2 步的边 uv 存在顶点 w 与 u、v 都相邻；于是 {u, v, w} 的三个顶点两两相邻，即它是 G 的三角形（stmt:000006 的 cyclic triangle 口径）。记 T₀ := {u, v, w}。（依据：stmt:000169、stmt:000006）\n\n4. 合格偶对与包含极大元的存在。称偶对 (F, O) 合格，若满足三条：(a) F 是 G 的一族三角形（本稿不要求 F 中三角形两两不共享顶点）；(b) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，即 G 的每条无向边在 O 中至多有一个方向（stmt:000002 的 oriented graph 口径）；(c) 每个 T ∈ F 依 O 成为有向 3-圈（stmt:000006 的口径）。把合格偶对全体记为 Σ。取第 3 步的 T₀，把它的三条边按循环定向 u→v→w→u，得到 ({T₀}, O₀) ∈ Σ，故 Σ 非空；另一方面，G 的三角形只有有限多个，而每个三角形族上的部分定向也只有有限多个，故 Σ 有限。于是 Σ 中按包含关系存在极大元 (F, O)：即不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) ∈ Σ 且 O′ 在 O 的已定向边上与 O 一致。以下固定这样一个 (F, O)。（依据：stmt:000002、stmt:000006）\n\n5. 极大性口径的说明（逐项穷举核对）。这里先把口径与上一版的差别讲清楚，并说明本版为什么不再触发该误读。上一版把 F 定义成两两不共享顶点的三角形族，那种口径下的极大性严格弱于第 4 步的极大性，因此 L3 不能按上一版的 (F, O) 引用。K4（n = 4、k = 3、2k = 6 > 4、连通、无桥）正是这个差别的实例：K4 中任意两个三角形都共享一条边（即共享 2 个顶点），故两两不共顶点的族至多含一个三角形；若取 F = {T₀}，则 S 只有 3 个顶点，第 4 个顶点留在 R 中。这个反例只在旧口径下成立，它反驳的是旧口径，而不是第 4 步的极大性。在第 4 步的口径下，取 K4 的顶点 1, 2, 3, 4，令 F = {T₁ = {1,2,3}, T₂ = {1,2,4}}，并把 O 定向为 1→2、2→3、3→1、2→4、4→1（公共边 12 在两个三角形中同为 1→2，故 O 相容；T₁、T₂ 各为有向 3-圈），则 S = {1,2,3,4} = V(K4)。极大性可以摊开成有限项检查：K4 恰有 4 个三角形 —— {1,2,3}、{1,2,4}、{1,3,4}、{2,3,4}，前两个已属于 F，故任何 F′ ⊋ F 必含 {1,3,4} 或 {2,3,4}（或两者都含）。逐项检验：(a) 对三角形 {1,3,4}，边 13、14 已被 O 定向为 3→1、4→1，第三边 34 尚未定向；一个三角形成为有向 3-圈只有两种循环方向，即 1→3→4→1（要求边 13 上取 1→3）或 1→4→3→1（要求边 13 上取 3→1 且边 14 上取 1→4），而任何相容的 O′ 必须在已定向的边 13、14 上与 O 一致，故这两种可能分别与 O 的 3→1、4→1 直接冲突，无一种可行。(b) 对三角形 {2,3,4} 同理：边 23、24 已被 O 定向为 2→3、2→4，第三边 34 未定向，两种循环方向 2→3→4→2（要求边 24 上取 4→2）或 2→4→3→2（要求边 23 上取 3→2）分别与 O 的 2→4、2→3 冲突，也无一种可行。因此任何含 {1,3,4} 或 {2,3,4} 的 (F′, O′) 都不合格，即 (F, O) 在第 4 步的意义下确实是极大元。这个核对只用到 K4 的 4 个三角形与 O 的 5 条已定向边这两份有限清单，可逐项复核。（依据：stmt:000184、stmt:000006）\n\n6. O 在 ⋃_{T∈F}E(T) 上的完备性。令 S := ⋃_{T∈F}V(T)，R := V(G) ∖ S。因为每个 T ∈ F 依 O 是有向 3-圈，T 的三条边在 O 中各恰有一个方向；若两个三角形共享一条边 e，则相容性（O 在每条无向边上至多一个方向）迫使这两个方向相同。于是 ⋃_{T∈F}E(T) 的每条边在 O 中恰有一个方向。注意第 4 步不要求 F 两两不共顶点，故这里不能靠「边集互不相交」，上面的论证改用相容性，结论不变。（依据：stmt:000002、stmt:000006）\n\n7. 引用 L3 得 S = V(G)。本步只引用、不重证；L3 即在册命题 stmt:000184，等级 pre_theorem。为此逐条核对 L3 的四条前提：(a) G 是 n 个顶点的连通简单图、k 为正整数、G 是 k-正则的、2k > n —— 见第 1、2 步；(b) F 是 G 的一族三角形 —— 见第 4 步（L3 的陈述不要求两两不共顶点，与本稿第 4 步的口径逐字一致）；(c) O 是 ⋃_{T∈F}E(T) 上的相容部分定向，且每个 T ∈ F 依 O 为有向 3-圈 —— 见第 4、6 步；(d) (F, O) 按此性质包含极大（不存在 F′ ⊋ F 与相容部分定向 O′ 使 (F′, O′) 满足同样性质，且 O′ 在 O 的已定向边上与 O 一致）—— 第 4 步逐字采用了 L3 的极大性定义。四条前提齐备，故由 L3 得 R = ∅，即 S = ⋃_{T∈F}V(T) = V(G)。L3 的前提不含无桥性，本步也不需要它。（依据：stmt:000184、stmt:000002、stmt:000006）\n\n8. 把 O 延拓成 E(G) 上的定向。定义 D 为 E(G) 的每条无向边指定一个方向，规则如下：(a) 若 e ∈ ⋃_{T∈F}E(T)，令 D 在 e 上的方向就是 O 在 e 上的方向（由第 6 步，这样的方向恰有一个）；(b) 若 e ∈ E(G) ∖ ⋃_{T∈F}E(T)（下称剩余边），则在 e 的两个可能方向中任意选一个作为 D 在 e 上的方向。两类边互不相交且并起来是整个 E(G)，故 E(G) 的每条边在 D 中恰有一个方向；又同一对顶点间的无向边至多一条，故 D 中任两顶点间至多一条弧（stmt:000002 的 oriented graph 口径），即 D 是 G 的一个边定向，且 D 在 O 的已定向边上与 O 一致。剩余边的方向不需要满足任何额外相容条件：第 9、10 步只用到 T ∈ F 的边，而它们全部已在 O 中定好，剩余边取哪个方向都不影响任何一步的结论。（依据：stmt:000002、stmt:000006）\n\n9. 延拓之后每个 T ∈ F 仍是 D 的有向 3-圈。设 T ∈ F。由 E(T) ⊆ ⋃_{T′∈F}E(T′)，第 8 步的规则在 E(T) 的三条边上逐边沿用 O 的方向（情形 (a) 覆盖 E(T) 的全部三条边），故 T 的三条边在 D 中仍恰构成同一个有向 3-圈（stmt:000006 的口径）。（依据：stmt:000002、stmt:000006）\n\n10. 每个顶点落在某条有向三角形上。由第 7 步 S = V(G)，对任意 v ∈ V(G) 存在 T ∈ F 使 v ∈ V(T) ⊆ S；又由第 9 步，T 依 D 是有向 3-圈。于是 v 落在 D 的某个有向三角形（有向 3-圈）上。因此 D 是 G 的一个边定向，使 G 的每个顶点都落在某个有向三角形上；按 p(G) 的定义（长度上限取 3）得 p(G) ≤ 3。（依据：stmt:000184、stmt:000006）\n\n11. p(G) ≥ 3。设 D 是简单图 G 的任一边定向。D 中不存在有向 1-圈，因为有向 1-圈需要自环 u→u，而简单图无自环；D 中也不存在有向 2-圈，因为有向 2-圈需要同一对顶点 u, v 间同时有弧 u→v 与 v→u，那意味着同一条无向边在 D 中被赋了两个方向，与「定向：每条无向边恰取一个方向」矛盾。故无论怎样定向，都没有顶点能落在长度不超过 2 的有向圈上；于是不存在令每个顶点都落在长度不超过 2 的有向圈上的边定向，按 p(G) 的定义得 p(G) ≥ 3。（依据：stmt:000002、stmt:000006）\n\n12. 结论。由第 10 步 p(G) ≤ 3 与第 11 步 p(G) ≥ 3 得 p(G) = 3：即存在 G 的一个边定向（第 8 步构造的 D）使 G 的每个顶点都落在某个有向三角形上，且不存在使所有顶点都落在长度不超过 2 的有向圈上的边定向，故按 p(G) 的定义（最小正整数）有 p(G) = 3。（依据：stmt:000006、stmt:000184）",
+  "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+  "manuscripts": {
+   "1": "manuscripts/B/b-proof-000039.md",
+   "2": "manuscripts/B/b-proof-000038.md",
+   "3": "manuscripts/F/f-proof-000013.md",
+   "4": "manuscripts/B/b-proof-000039.md"
+  },
+  "bits": {
+   "numeric": "pending",
+   "proof": true,
+   "reviewed": true,
+   "formal": "pending",
+   "audited": false,
+   "grade": "pre_theorem"
+  }
+ },
+ "trace_no": "1",
+ "trace_sign": {
+  "artifact_path": "manuscripts/B/b-proof-000039.md",
+  "artifact_sha": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+  "at": "2026-12-12T14:40:15+08:00",
+  "count": 2,
+  "count_unit": "manuscript+proof_sha256",
+  "counted_by": "sign_counting",
+  "crossed_calls": 2,
+  "decided_by": "secretary_judge",
+  "envelope": {
+   "at": "2026-12-12T14:40:15+08:00",
+   "issued_by": "source-workspace:my-research-3",
+   "kind": "v-sign-issued",
+   "to": "secretary:B"
+  },
+  "ledger": "verifications/000204.jsonl#v-000006",
+  "legacy": false,
+  "manuscript_write": {
+   "artifact": {
+    "bytes": 13175,
+    "checked": true,
+    "path": "manuscripts/B/b-proof-000039.md",
+    "producer": "agent-B-probe-b-path2",
+    "registered": true,
+    "sha256": "0d34aac849c3d61fb575b4d6ea0d2fabd32c128aa2397afae9bc045bcb088052",
+    "why": "签块落盘后重登记：sha256=1604ae71daf4… bytes=13175"
+   },
+   "body_mismatch": false,
+   "body_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+   "code": "",
+   "idempotent": false,
+   "line": 4,
+   "missing": false,
+   "path": "manuscripts/B/b-proof-000039.md",
+   "reading": {
+    "at": "2026-12-12T14:40:15+08:00",
+    "found": true,
+    "identity_state": "resolved",
+    "identity_why": "签块的手稿号 000039 与这一份稿相同",
+    "ledger": "verifications/000204.jsonl#v-000006",
+    "manuscript_id": "000039",
+    "manuscript_key": "000039",
+    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77；时间=2026-12-12T14:40:15+08:00；签名者=secretary:B；台账=verifications/000204.jsonl#v-000006；手稿号=000039",
+    "need": 2,
+    "problem": "",
+    "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+    "signed": true,
+    "signer": "secretary:B",
+    "statement_id": "",
+    "streak": 2,
+    "verdict": "成立"
+   },
+   "signed_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+   "state": "written",
+   "why": "签块写进 `manuscripts/B/b-proof-000039.md` 第 4 行（连续 2/2）",
+   "written": true
+  },
+  "need": 2,
+  "objections": [],
+  "passes": [
+   {
+    "at": "2026-12-12T14:37:57+08:00",
+    "axis": "clean",
+    "object_path": "manuscripts/B/b-proof-000039.md",
+    "object_sha256": "48d03708b5b0c81f904d64a062801213d889a8f9a554c5593ccce44e7fcac768",
+    "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+    "review_call": "f651a36820a5",
+    "review_pass": 1,
+    "round": 5,
+    "verdict": "成立",
+    "verification_id": "v-000005"
+   },
+   {
+    "at": "2026-12-12T14:40:15+08:00",
+    "axis": "clean",
+    "object_path": "manuscripts/B/b-proof-000039.md",
+    "object_sha256": "48d03708b5b0c81f904d64a062801213d889a8f9a554c5593ccce44e7fcac768",
+    "proof_sha256": "d8082496884ac8bcf21973416511f40ba3539733ce8a055e1b4b44a2351aae77",
+    "review_call": "f651a36820a5",
+    "review_pass": 2,
+    "round": 6,
+    "verdict": "成立",
+    "verification_id": "v-000006"
+   }
+  ],
+  "schema": "vsign/1",
+  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+  "streak": 2,
+  "verdict": "成立",
+  "written_by": "secretary:B",
+  "inherit_origin": {
+   "workspace": "D:\\Incubator\\projects\\my-research-3",
+   "workspace_name": "my-research-3",
+   "at": "2026-12-12T21:44:53+08:00",
+   "at_state": "recorded",
+   "signer": {
+    "issued_by": "agent-V-verify-b56",
+    "signed_at": "2026-12-12T14:40:15+08:00"
+   },
+   "relayed": [
+    {
+     "workspace": "D:\\Incubator\\projects\\my-research-4",
+     "at": "2026-12-15T23:23:52+08:00"
+    },
+    {
+     "workspace": "D:\\Incubator\\projects\\my-research-6",
+     "at": "2026-12-17T00:00:59+08:00"
+    }
+   ]
+  }
+ },
+ "paper_title": "Short Directed Cycles in Orientations of Regular Graphs:\\\\ the Threshold for $p(G)=3$",
+ "paper_abstract": "For a finite simple graph $G$ let $p(G)$ be the least integer $m\\ge 1$ such that some orientation of $G$ places every vertex on a directed cycle of length at most $m$, and let $p(G)=+\\infty$ when no such orientation exists. We study the class $\\cG(n,k)$ of connected, bridgeless, $k$-regular simple graphs on $n$ vertices, the numbers $f(n,k)=\\max\\{p(G):G\\in\\cG(n,k)\\}$ (with $f(n,k)=0$ when $\\cG(n,k)=\\emptyset$) and $g(n)=\\min\\{k:\\cG(n,k)\\neq\\emptyset,\\ f(n,k)=3\\}$. We prove two partial results. First, every connected $k$-regular simple graph $G$ on $n$ vertices with $2k>n$ satisfies $p(G)=3$; this rests on a neighbourhood-intersection estimate and on a covering lemma for maximal families of pairwise compatible cyclic triangles. Second, if $\\cG(n,k)$ is non-empty and $f(n,k)=3$, then $k>n/2$, and $k$ is even when $n$ is odd; the argument uses explicit circulant graphs containing a vertex whose neighbourhood is independent. The two directions do not by themselves yield the exact values of $g(n)$: the assertions that would combine them, namely that $\\cG(n,k)\\neq\\emptyset$ whenever $2\\le k\\le n-1$ and $nk$ is even, that $f(n,k)=3$ if and only if $k>n/2$ and $\\cG(n,k)\\neq\\emptyset$, and that $g(n)=n/2+1$ for even $n\\ge 4$ and $g(n)=2\\lceil (n+1)/4\\rceil$ for odd $n\\ge 5$ (with $g(3)=2$), are stated here as conjectures and are not proved in this paper. We do not determine $f(n,k)$ for $k\\le n/2$, where our methods only give $p(G)\\ge 4$.",
+ "mapping_excerpt": [
+  {
+   "kind": "proposition",
+   "label": "prop:lower",
+   "ledger_id": "stmt:000064#p3",
+   "proof_no": "3",
+   "reviewed": "已签（判决：成立）"
+  },
+  {
+   "kind": "lemma",
+   "label": "lem:nbhd",
+   "ledger_id": "stmt:000165",
+   "proof_no": "1",
+   "reviewed": "已签（判决：成立）"
+  },
+  {
+   "kind": "lemma",
+   "label": "lem:cover",
+   "ledger_id": "stmt:000171",
+   "proof_no": "1",
+   "reviewed": "已签（判决：成立）"
+  },
+  {
+   "kind": "theorem",
+   "label": "thm:2kgtn",
+   "ledger_id": "stmt:000204",
+   "proof_no": "1",
+   "reviewed": "已签（判决：成立）"
+  }
+ ],
+ "theorem_graded": [
+  "000165",
+  "000166"
+ ],
+ "pdf_pages": 8,
+ "closing": {
+  "cells": [
+   {
+    "key": "contradictions",
+    "zh": "矛盾回验",
+    "ask": "没有未裁决的矛盾",
+    "status": "pass"
+   },
+   {
+    "key": "load_bearing",
+    "zh": "承重结论",
+    "ask": "承重断言有背书或已降档",
+    "status": "pass"
+   },
+   {
+    "key": "delivery",
+    "zh": "交付",
+    "ask": "final / 论文包 / documents 在",
+    "status": "pass"
+   },
+   {
+    "key": "user_pending",
+    "zh": "用户待答",
+    "ask": "没有仍在等用户回答的问题",
+    "status": "pass"
+   },
+   {
+    "key": "substance",
+    "zh": "实质产出",
+    "ask": "至少一张产出表非空",
+    "status": "pass"
+   },
+   {
+    "key": "acceptance",
+    "zh": "验收",
+    "ask": "机器可判验收行逐行现算",
+    "status": "pass"
+   },
+   {
+    "key": "artifact_ledger",
+    "zh": "产物台账",
+    "ask": "ARTIFACTS 与盘上一致",
+    "status": "pass"
+   },
+   {
+    "key": "literature_pending",
+    "zh": "文献待办",
+    "ask": "待入库候选已清、委托已清表",
+    "status": "na"
+   }
+  ],
+  "counts": {
+   "pass": 7,
+   "na": 1,
+   "fail": 0,
+   "unknown": 0
+  },
+  "verdict": "fail",
+  "exit": 1,
+  "blocker": "v_sign_obligations",
+  "note": "H 第 26 轮 accepted；八格 7 pass / 1 na / 0 fail / 0 unknown；唯一 blocker v_sign_obligations（f-proof-000018 有 V 成立签但无 statements 行能收）；M 已交 final，run-agent exit 5。"
+ },
+ "status_report": "STATUS-20261217-0925.md"
+}

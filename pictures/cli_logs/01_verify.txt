@@ -1,0 +1,32 @@
+✗ failed  校验完成  错误 21 / 警告 10
+  · [error] tasks/t-000072 task_depth_discontinuous: depth=1 但父任务 t-000068 的 depth=3 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000079 task_depth_discontinuous: depth=1 但父任务 t-000068 的 depth=3 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000084 task_depth_discontinuous: depth=1 但父任务 t-000068 的 depth=3 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000087 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000087 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000095 task_depth_discontinuous: depth=1 但父任务 t-000091 的 depth=3 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000099 task_depth_discontinuous: depth=1 但父任务 t-000092 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000108 task_depth_discontinuous: depth=1 但父任务 t-000092 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000111 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000111 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000116 task_depth_discontinuous: depth=1 但父任务 t-000098 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000118 task_depth_discontinuous: depth=1 但父任务 t-000054 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000127 task_depth_discontinuous: depth=1 但父任务 t-000054 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000135 task_depth_discontinuous: depth=1 但父任务 t-000054 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000145 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000145 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000146 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000146 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000147 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000147 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000148 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000148 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000149 task_depth_discontinuous: depth=1 但父任务 t-000001 的 depth=1 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000149 task_still_running: 板项 seen/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [error] tasks/t-000153 task_depth_discontinuous: depth=1 但父任务 t-000151 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000154 task_depth_discontinuous: depth=1 但父任务 t-000151 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000155 task_depth_discontinuous: depth=1 但父任务 t-000151 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [error] tasks/t-000156 task_depth_discontinuous: depth=1 但父任务 t-000151 的 depth=2 ⇒ 子任务深度必须恰为父+1（FC-18 ③）
+  · [warning] tasks/t-000162 task_still_running: 板项 queued/未收口（started_at=）—— 没有任何在跑的 worker 对应它：代理行是一次没有 end 的 start，板项是一条没人领的未收口项。可能是崩溃/会话中断残留；本项目不自动续跑（重跑一个可能已经写了半张表的任务更危险），由人决定是弃掉还是重发
+  · [warning] statements/000066 proof_stmt_without_formal_backing: 命题自称 proof，但台账里没有与它对应的 formal 实验（已有键 []），也没有一条对应的穷举证明（证明栏应当是那份三段式：程序地址 + 程序设计 + 穷举论证）；要么补 run_experiment(method=formal) / 穷举证明，要么把 evidence_kind 降档
+  · [warning] statements/000062 active_stmt_quote_unverified: 命题 000062 是 active 的文献命题，但 quote_verified=False（stmt:000062 的命题是我们按原文派生的**条件形式**（把原文主定理作为假设 (H) 写进正文、结论换成 δ0≥n/2−1 且 n≥n0′ 的版本），不是原文的逐字陈述 ⇒ 逐字回验判 false，档位是「与原文不符（改写派生）」）⇒ 逐字回验是 B 那条路上唯一的自动幻觉防线；没做就要在报告里标明

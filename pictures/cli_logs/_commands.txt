@@ -1,0 +1,15 @@
+### USER-GUIDE-CLI §7 最小可复现流程（全新空工作区 D:\Incubator\temp\ppt-userguide\ws）
+$ python -m agentflow --root D:\Incubator\temp\ppt-userguide\ws init
+$ python -m agentflow --root D:\Incubator\temp\ppt-userguide\ws start --mode research --project demo-run --sid guide-s1 --budget-usd 1 --task 验证一条最小研究回路 --dry-run
+$ python -m agentflow project run --name guide-proj --projects-dir D:\Incubator\temp\ppt-userguide\ws\projects --start cold
+$ python -m agentflow project list --projects-dir D:\Incubator\temp\ppt-userguide\ws\projects
+$ python -m agentflow --root D:\Incubator\temp\ppt-userguide\ws status
+$ python -m agentflow --root D:\Incubator\temp\ppt-userguide\ws stats gates
+$ python -m agentflow --root D:\Incubator\temp\ppt-userguide\ws closing --project-dir D:\Incubator\temp\ppt-userguide\ws\projects\guide-proj
+$ python -m agentflow --root D:\Incubator\temp\ppt-userguide\ws doctor
+
+### demo/my-research-6 只读复跑（D:\Incubator）
+$ python -m agentflow --root D:\Incubator\demo\my-research-6 verify
+$ python -m agentflow --root D:\Incubator\demo\my-research-6 closing --project-dir . --sid 2026-12-15 --cap-usd 20 --goal 成文交付 --goal-met --no-index
+$ python -m agentflow --root D:\Incubator\demo\my-research-6 stats cost
+$ python -m agentflow --root D:\Incubator\demo\my-research-6 stats gates
