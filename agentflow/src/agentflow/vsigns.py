@@ -6239,6 +6239,11 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
         return out
     covering = [r for r in mine if str(r.get("proof_sha256") or "") == sha]
     out["evidence"]["covering"] = len(covering)
+    # 2026-12-18（L1）：凭据分支之前先把逐行读格填上。signed 的 3/3 签会提前走
+    # `_reading_with_credential`（下面 :6244 那一支），那条路原来只补了 last_call，于是
+    # `rows=3 / covering=3` 却 `last_row={}`、`verdict=""`（demo 000402 的 #p2 现场）。
+    # 没有凭据时 `_reading_from_rows` 会用 stop 行再填一遍（口径不变）。
+    _fill_evidence(out, covering=covering, mine=mine)
     # ---- 凭据（文件在不算签：必须复算）----
     cred = credential_reading(root, sha)
     if cred.get("found"):
@@ -6952,6 +6957,44 @@ def _reading_with_credential(out: dict[str, Any], cred: Mapping[str, Any], *,
     return out
 
 
+def _fill_evidence(out: dict[str, Any], *, covering: Sequence[Mapping[str, Any]],
+                   mine: Sequence[Mapping[str, Any]],
+                   stop: Mapping[str, Any] | None = None
+                   ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """把 `evidence` 的逐行读格从 `covering`（有 `stop` 用它）填好；唯一实现。
+
+    2026-12-18（L1）：`sign_reading` 有签文件时提前走 `_reading_with_credential`，
+    那条路原来只补 `last_call`，`last_row / axis / verdict / fault_*` 一直是空初值 ——
+    3/3 签发后 `rows=3、covering=3` 却显示 `verdict=""`。这里把填格抽成一处：
+    有凭据的分支在提前返回前也按 `covering[-1]` 填；无凭据分支照旧把 `stop` 行
+    （fault / 未签成那一行）传进来，`_reading_from_rows` 的语义一个字不变。
+    """
+    from . import verifications as _VR
+
+    latest_call = ""
+    for row in covering:
+        call = str(row.get("review_call") or "").strip()
+        if call:
+            latest_call = call
+    last_row = dict(stop["row"]) if stop and stop.get("row") else (
+        dict(covering[-1]) if covering else {})
+    reading = (stop["reading"] if stop and stop.get("reading")
+               else _VR.vote_reading(last_row) if last_row else {})
+    out["evidence"].update({
+        "last_row": last_row,
+        "axis": _VR.ledger_axis(last_row) if last_row else "",
+        "verdict": str(last_row.get("verdict") or ""),
+        "fault_kind": str(reading.get("kind") or ""),
+        "kind_source": str(reading.get("kind_source") or ""),
+        "fault_at": str(last_row.get("at") or ""),
+        "void_rows": _count_void(mine),
+        "last_call": latest_call,
+        "secretary_unjudged": bool(last_row) and not _VR.secretary_judged(last_row),
+        "secretary_fault": bool(last_row) and _VR.ledger_axis(last_row) == "fault",
+    })
+    return last_row, reading
+
+
 def _reading_from_rows(out: dict[str, Any], root: Any, *, sid: str, no: int,
                        sha: str, mine: Sequence[Mapping[str, Any]],
                        covering: Sequence[Mapping[str, Any]],
@@ -6997,21 +7040,7 @@ def _reading_from_rows(out: dict[str, Any], root: Any, *, sid: str, no: int,
         votes, stop = _count_votes_legacy(mine)
         out["votes_source"] = "legacy"
     out["votes"] = votes
-    last_row = dict(stop["row"]) if stop and stop.get("row") else (
-        dict(covering[-1]) if covering else {})
-    reading = (stop["reading"] if stop and stop.get("reading")
-               else _VR.vote_reading(last_row) if last_row else {})
-    out["evidence"].update({
-        "last_row": last_row,
-        "axis": _VR.ledger_axis(last_row) if last_row else "",
-        "verdict": str(last_row.get("verdict") or ""),
-        "fault_kind": str(reading.get("kind") or ""),
-        "kind_source": str(reading.get("kind_source") or ""),
-        "fault_at": str(last_row.get("at") or ""),
-        "void_rows": _count_void(mine),
-        "secretary_unjudged": bool(last_row) and not _VR.secretary_judged(last_row),
-        "secretary_fault": bool(last_row) and _VR.ledger_axis(last_row) == "fault",
-    })
+    last_row, reading = _fill_evidence(out, covering=covering, mine=mine, stop=stop)
     kind = str(reading.get("kind") or "")
     cause = str(reading.get("cause") or "")
     votes_need = out["need"]
