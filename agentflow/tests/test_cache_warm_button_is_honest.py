@@ -134,7 +134,7 @@ def _count_status(monkeypatch: pytest.MonkeyPatch,
     """把 `cacheface._status` 换成计数器（d 条靠它证明"结束那一次读数真的重取了"）。"""
     from agentflow.webui import cacheface
 
-    def _fake() -> dict[str, Any]:
+    def _fake(*_args: Any, **_kw: Any) -> dict[str, Any]:
         counts["status"] = counts.get("status", 0) + 1
         return {"schema": 1, "tiers": {}, "lean_now": False, "prompt_version": "p200",
                 "readings": "fixture"}

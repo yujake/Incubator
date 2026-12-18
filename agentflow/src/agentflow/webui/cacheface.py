@@ -14,10 +14,12 @@
 `active` 那一格（"这一趟会用哪一档"）不在这里算：它是 `cachectl.active_reading()` 的
 产出，与 `cache status` 印的那一行是同一个函数。它按三层来源定，每一层都自报
 （`active.source`）：这个工作区正在跑（或最近一趟）的运行记录（`run`）> 本进程开关
-（`process`）> 读不出来（`unknown`）。工作区不从这里传：`cachectl` 自己从进程命令行
-的 `--root`（起本服务的那个旗标）取 —— 于是网页进程读得到"正在跑的那一趟"的开关，
-而不是它自己的。这一格在多进程下不许说反：工作区只能从服务进程的命令行取，
-不能从页面请求里传。
+（`process`）> 读不出来（`unknown`）。工作区从服务进程已解析好的 `handler.root` 传：
+`GET /api/cache` 处理时把 `Path(handler.root)` 交给 `cachectl.status(root=...)` —— 这样
+即使网页进程没带 `--root`（例如在已初始化的工作区目录里直接 `agentflow serve web`，
+根由 `_nearest_workspace` 解析出来）、或它自己的 Lean 开关与正在跑的那一趟不同，也读得到
+"正在跑的那一趟"的开关，而不是拿本进程开关冒充。这一格在多进程下不许说反：工作区只能
+从服务进程已解析的根取，不能从页面请求里传。
 
 ## 写权限读数与试算放行（D-60 ① ②）
 
@@ -155,11 +157,11 @@ def _plan(**kw: Any) -> dict[str, Any]:
     return {"code": int(code), "doc": doc}
 
 
-def _status() -> dict[str, Any]:
-    """转发到 `cachectl.status()`（单独一层，判据可以打桩）。"""
+def _status(root: Path | str | None = None) -> dict[str, Any]:
+    """转发到 `cachectl.status(root=root)`（单独一层，判据可以打桩）。"""
     from .. import cachectl as C
 
-    return C.status()
+    return C.status(root=root)
 
 
 def sys_executable() -> str:
@@ -380,7 +382,11 @@ def handle_cache_status(handler: Any, params: Mapping[str, str],
     del params, query
     root = Path(handler.root)
     try:
-        doc = _status()
+        # 2026-12-18：把服务已解析的工作区根传下去；否则 `cachectl.workspace_root()`
+        # 只看 env / argv `--root`，`serve web` 从工作区目录起时两者都没有 ⇒ 读不到
+        # 正在跑的那一趟的 `runs/cache-active-*.json`，会把本进程开关（常常是 off）
+        # 当成那一趟的档位显示（「真机 Lean on、网页非 Lean」的根因）。
+        doc = _status(root=root)
     except Exception as exc:  # noqa: BLE001 - 失败不许折成 200
         handler._json(500, {"ok": False, "tri": "unreadable",
                            "reason": f"缓存状态没读出来：{type(exc).__name__}: {exc}"})

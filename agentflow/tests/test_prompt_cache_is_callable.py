@@ -447,7 +447,7 @@ def test_4b_the_status_endpoint_is_a_read_only_json_face(
 
     seen: list[str] = []
 
-    def _fake_status() -> dict[str, Any]:
+    def _fake_status(*_args: Any, **_kw: Any) -> dict[str, Any]:
         seen.append("called")
         return {"schema": 1, "tiers": {"off": {"tier": "off"}},
                 "reminder": {"active": False}}
