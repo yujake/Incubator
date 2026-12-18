@@ -5523,3 +5523,17 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p397
+
+#: p397 → p398（2026-12-18，B 概念/定义良定义证明四件教法 + 优化线收口记账）
+
+- `agent_skills.py` 新增 B 手册 `定义-良定义证明四件`（title `概念/定义：先写完整定义，再交良定义证明`）：四件 + 占位句不是论证 + land / edit / V / ingest / `path_group` 全流程；`ACTION_SKILL_POINTERS` 给 `B.register_statement`（第 3 本）、`B.land_manuscript`、`B.open_polish_copy`、`B.ingest_manuscript` 挂这本手册。
+- 提示词面收口（`test_agent_prompts` 抓红）：该手册把回执字段写成 `well_definedness.state == "signed"`，被 `test_the_prompt_never_names_a_tool_that_does_not_exist` 判成未知工具名（不在工具面、也不是已声明的字段路径）。改为「回执 `well_definedness` 的 `state` 为 `signed`」（语义不变）；B 摘要随之重算（仍是 p398）。
+- `agent_b/optimize_prompts.py`：well_defined prompt 补「实际落笔 / 拿签 / 收录工具链 + `path_group` + 占位句不是论证」。
+- `agent_b/open_polish_copy.py`：`open_optimization_drafts` 的 opened 记录补 `path_group`。
+- `agent_b/register_statement.py`：`_concept_evidence_replay` 在 signed 概念良定义证明收录时写 `optimized_by_proof[proof_no]=true`（修复概念永远欠优化 / 收工门清不掉的死循环）。
+- 新测试 `tests/test_concept_well_definedness_is_taught_and_clears.py`；按规抬 p398：摘要重算，仅 B 格内容漂移（其余角色只差版本行）；`f_prompt_literals.json` 重冻（3680 条，version_bumped，F 正文未动）；agent golden 重冻（tool golden 报 `[same]`，未动）；warm 两档按 p398 重落；`FROZEN_PINS` / `_VERSION_ARTIFACTS` 按现值重钉；`VOLATILE_FACT_SETS` 追加 p398（键集仍 15 格、同 sha）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p398

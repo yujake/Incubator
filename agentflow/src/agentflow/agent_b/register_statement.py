@@ -10404,7 +10404,20 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 "reason": (str(dict(sign_claim or {}).get("why") or "")
                            or "认签那一格没查成（没查成 ≠ 没签）⇒ 证据不降档")}}
         new = dict(row)
-        new["bits"] = dict(delivered or base)
+        new_bits = dict(delivered or base)
+        # 2026-12-18（概念良定义证明收口）：概念/定义没有"先有一份旧证明再洗"的前史 ——
+        # 一份 V 已签、已收录的良定义证明就是这一条概念完成的凭据；此处把它记成
+        # `optimized_by_proof[proof_no]=true`（保留行上已有的其它号），否则重算丢表、
+        # `statements_optimization_candidates` 永远把这一条列为欠优化，B 的收工门
+        # 也永远清不掉（概念没有原稿时尤其如此）。
+        if signed and str(body or "").strip():
+            _ev = dict(new_bits.get("evidence") or {})
+            _old_ev = dict((row.get("bits") or {}).get("evidence") or {})
+            if isinstance(_old_ev.get(_EB.OPTIMIZED_BY_PROOF_KEY), Mapping):
+                _ev[_EB.OPTIMIZED_BY_PROOF_KEY] = dict(_old_ev[_EB.OPTIMIZED_BY_PROOF_KEY])
+            new_bits["evidence"] = _ev
+            new_bits = _EB.with_optimized_flag(new_bits, int(proof_no), True)
+        new["bits"] = new_bits
         changed = sorted(k for k in (set(row) | set(new))
                          if row.get(k) != new.get(k))
         reading = {

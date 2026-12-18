@@ -332,7 +332,8 @@ class _OpenPolishCopy(_OpenPolishPath):
                    "source_kind": str(got.get("source_kind") or ""),
                    "matched_by": str(got.get("matched_by") or ""),
                    "cleared": int(got.get("cleared") or 0),
-                   "prompt_class": prompt_class, "why": str(got.get("why") or "")}
+                   "prompt_class": prompt_class, "why": str(got.get("why") or ""),
+                   "path_group": int(got.get("path_group") or 0)}
             if rec["ok"]:
                 rec["prompt"] = _optimization_prompt(prompt_class)
                 rec["prompt_status"] = str((rec.get("prompt") or {}).get("status") or "")

@@ -145,10 +145,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 段压缩）：按官方 `refreeze_goldens.py --write` 只重冻 agent golden（tool golden 报 `[same]`，未动），
 #: `f_prompt_literals.json` 按 `--write` 重冻（3680 条，version_bumped）；本表重钉 agent golden 与
 #: f_prompt_literals 两格（tool golden / tool_declaration_baseline 及其余四份未动）。
+#: 2026-12-18 p398（B 概念/定义良定义证明教法：新增 B 手册 + ACTION_SKILL_POINTERS 四条 + optimize/open_polish/register
+#: 同步）：按官方 `refreeze_goldens.py --write` 只重冻 agent golden（tool golden 报 `[same]`，未动），
+#: `f_prompt_literals.json` 按 `--write` 重冻（3680 条，version_bumped，F 正文未动）；本表重钉 agent golden 与
+#: f_prompt_literals 两格（tool golden / tool_declaration_baseline 及其余四份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797576190600716400,
-            "48679d7cdacf0e300164196967e852cf7aa70a658ae350a15270fe2578d362a2"),
+            1797585184618116400,
+            "9ac2c27da4603f57006aca632e12542974a49ae700f5892e90a403b98e7e5535"),
     "tests/golden/tool_surface_snapshot.json": (
             1797571576149128300,
             "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8"),
@@ -156,8 +160,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1797572653377435100,
         "0f0bfec12b83acc2a60558182b328f2a991183614d1bd2f79e6e2ea2e8a49797"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797576180623856600,
-        "ce32db003236e5c67d55ceac87d07d5f3da39637c88fc24a8770a0649b13de72"),
+        1797585614715748100,
+        "0af7c7075abb654c0708ba7d0c05316af245440a918590e569e708ff8ac0a67b"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

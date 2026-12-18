@@ -1480,6 +1480,37 @@ E 的反例让 F 写成理论论证）；② 送 V 拿**证伪形态 V 签**（`
             tools=("table.get",),
             body=_B_FORMAL_SYNC_BODY,
         ),
+        Skill(
+            slug="定义-良定义证明四件",
+            title="概念/定义：先写完整定义，再交良定义证明",
+            summary="概念行没有等级轴，但同样欠一份良定义的证明：存在 / 与选择无关 / 范围与类型 / 无循环；没有 V 签、只有占位句都不算完成",
+            when="自己定义一个新概念（origin=own_result, self_authored=True）、或优化轮给概念/定义开了空白 b 稿（prompt_class=well_defined）时；概念行要当依赖用之前也先看它",
+            actions=("B.register_statement", "B.land_manuscript", "B.open_polish_copy",
+                     "B.ingest_manuscript"),
+            tools=("fs.read", "fs.edit", "table.get", "table.list"),
+            body="""# 概念/定义：先写完整定义，再交良定义证明（B 的份内事）
+
+概念行（`kind="concept"` / `kind="definition"`）没有等级轴，但它同样欠一份**良定义证明**：
+只登记定义正文、把 `proof_text` 留空，不算完成。`stage_two` 里那种 `## 证明` 只有
+「待写：良定性证明（存在 / 与选择无关 / 范围与类型 / 无循环）」的空白 b 稿是占位，不是论证；
+把占位留在盘上、或只把定义抄一遍，都不算交了良定义证明。
+
+## 四件逐条写（缺哪一件就在稿里点名补哪一件，不设字数阈值）
+
+1. **存在**：定义里出现的对象 / 判定，对每个允许的参数都真的存在（构造出来，或引用在册存在性结论）；
+2. **与选择无关**：凡用代表元、选取、商构造、任意排序的地方，证明换一个代表元 / 换一种选取，得到同一个对象或同一个真值；
+3. **范围与类型**：每个符号的取值范围、类型与量词域写清，量词域非空；用到别的定义时点名是哪一条在册条目；
+4. **无循环**：定义不依赖被定义项本身，也不借用尚未定义的记号。
+
+## 从登记到拿签：一条链走完
+
+- **自产新概念**：`own.register_statement(kind="concept", origin="own_result", self_authored=True, ...)` 登记完整定义（`statement_full` 写清所有参数与量词）；文献概念从摘录里没有良定义证明是常态，同样要在优化轮补齐。
+- **把四件正文写进 b 稿**：`own.land_manuscript(statement_id=<概念号>, proof_text=<四件全文>)` 落到 `manuscripts/B/b-proof-<B稿号>.md`；或者系统已开了空白 b 稿（`stage_two.opened` / `own.open_polish_copy` 回的 `path`，`prompt_class=well_defined`，带 `path_group`）时，`fs.read` 后 `fs.edit` 把 `## 证明` 的占位句换成四件正文（也可用 `own.land_manuscript` 重写同一份稿）。**不要只把占位句留在盘上**。
+- **派 V 拿签**：`V.verify_proof(statement_id=<概念号>, proof_manuscript=<这份 b 稿>)`；没有 V 签的良定义证明只是草稿，不算完成。
+- **签回来收录**：`own.ingest_manuscript(mode="apply", target_stmt_id=<概念号>, cells=["proof_text"], path_group=<opened 给的 path_group，或 0/该证明路径号>)`；回执 `well_definedness` 的 `state` 为 `signed`、且 `proof_text` 与稿里一致，才算这一条概念完成。概念行没有等级轴，不要给它报 theorem / lemma。
+- 不要用 `table.update` 直接塞概念正文或改 `proof_text`；不要拿定理证明那套「把证明写清楚」顶替四件；不要只登记定义就交差。
+""",
+        ),
     )
 
 
@@ -4448,10 +4479,10 @@ def skills_for(role: str) -> tuple[Skill, ...]:
 #: （表不能写一个假绑定）。指针只写 title；正文本来就在 `SKILLS_INDEX`，不抄第二份。
 ACTION_SKILL_POINTERS: dict[str, tuple[str, ...]] = {
     "A.search_literature": ("检索-先本地再联网",),
-    "B.register_statement": ("登记-三件式与证据三态", "审美-太平凡的不收"),
-    "B.ingest_manuscript": ("优化-登记完一批就逐个洗",),
-    "B.land_manuscript": ("优化-登记完一批就逐个洗",),
-    "B.open_polish_copy": ("优化-登记完一批就逐个洗",),
+    "B.register_statement": ("登记-三件式与证据三态", "审美-太平凡的不收", "定义-良定义证明四件"),
+    "B.ingest_manuscript": ("优化-登记完一批就逐个洗", "定义-良定义证明四件"),
+    "B.land_manuscript": ("定义-良定义证明四件", "优化-登记完一批就逐个洗"),
+    "B.open_polish_copy": ("定义-良定义证明四件", "优化-登记完一批就逐个洗"),
     "C.gaps": ("结构-先定位再下钻",),
     "C.proof_chain": ("自然路径-循序渐进优先且绕弯不选",),
     "E.run_experiment": ("穷举证明-拿签与上报收养", "反例优先", "小例先行-先算最小情形"),

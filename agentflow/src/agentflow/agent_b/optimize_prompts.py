@@ -134,6 +134,7 @@ PROMPTS: dict[str, dict[str, Any]] = {
             "（不新增要证的结论、不写「这个定义有用 / 重要」）；不引入新的未定义记号；"
             "`## 依赖` 只许增补定义类依赖并说明用在哪一步，不许删。\n"
             "改完把新正文送去 V 拿签；V 退回就按退回的那一条补，不要整篇重写。\n"
+            "怎么落笔（概念/定义的空白 b 稿也照这条走）：先 `fs.read` 这份稿；用 `fs.edit` 把 `## 证明` 的占位句换成四件正文（或 `own.land_manuscript(statement_id=<概念号>, proof_text=<四件全文>)` 重写同一份 B 稿）；然后 `V.verify_proof(statement_id=<概念号>, proof_manuscript=<这份 b 稿>)` 拿签；签回来用 `own.ingest_manuscript(mode=\"apply\", target_stmt_id=<概念号>, cells=[\"proof_text\"], path_group=<opened 给的 path_group，或 0/该证明路径号>)` 收录。只登记定义不写证明、或没有 V 签，都不算完成。\n"
             + _DONE_COMMON),
     },
 }

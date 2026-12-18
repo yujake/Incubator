@@ -146,11 +146,15 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 2026-12-18 p397 收口（H 声明去工具名 / D 指针去两条 / E example 压缩）：warm 两档按 p397 真跑
 #: （off $0.068416 / on $0.072832，合计 $0.141248；末两行 version=p397）；agent golden 重冻
 #: （tool golden 报 `[same]`，未动）；三格按现值重钉。
+#: 2026-12-18 p398 收口（B 概念/定义良定义证明教法）：warm 两档按 p398 真跑
+#: （首次 off $0.065707 / on $0.070176；B 手册的 `well_definedness.state` 点号写法收口为
+#: 「`well_definedness` 的 `state`」后重暖 off $0.011990 / on $0.012675；两轮合计 $0.160548；
+#: 末两行 version=p398）；agent golden 重冻（tool golden 报 `[same]`，未动）；三格按现值重钉。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "51e0eddf5ebfe44efd90eba2565b0eab53718683e50aaf383008d207b7d2a3c5",
+        "046807e2d4814bb142551dfb45e3357a364367c67f09a229460b95723838d033",
     "tests/golden/agent_surface_snapshot.json":
-        "48679d7cdacf0e300164196967e852cf7aa70a658ae350a15270fe2578d362a2",
+        "9ac2c27da4603f57006aca632e12542974a49ae700f5892e90a403b98e7e5535",
     "tests/golden/tool_surface_snapshot.json":
         "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8",
 }

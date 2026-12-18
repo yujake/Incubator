@@ -2192,7 +2192,18 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "`doc.write_mapping` 字样（改为「由框架在写映射表时自动生成」）、D 的 ACTION_SKILL_POINTERS 去掉 "
              "D.propose_question / D.assess 两条（D prompt 超 82 字）、E 穷举手册 example 段压到 83 字"
              "（E prompt 59268→58894≤58895、手册 2070→1696≤1700）；facts 落点一格未动 ⇒ facts 键集仍 15 格、"
-             "count / keys_sha256 与上一格同值"}
+             "count / keys_sha256 与上一格同值"},
+    {"version": "p398", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p398（2026-12-18，B 概念/定义良定义证明教法）：`agent_skills.py` 新增 B 手册 "
+             "`定义-良定义证明四件`（四件 + 占位句不是论证 + land/edit/V/ingest/path_group 全流程），"
+             "`ACTION_SKILL_POINTERS` 给 B.register_statement（第 3 本）/B.land_manuscript/"
+             "B.open_polish_copy/B.ingest_manuscript 挂这本手册；`agent_b/optimize_prompts.py`、"
+             "`open_polish_copy.py`、`register_statement.py` 同步（概念良定义证明收录写 "
+             "`optimized_by_proof[proof_no]`）；同批 V 概念镜头（`v_prompt.py` / `agent_v/core.py`，运行期 user prompt，"
+             "不改 system prompt）、`agent_b/core.py` 实例绑定（`conductor.current_task_id()` / `identity.current_instance()`）；"
+             "B 手册 `well_definedness.state` 点号写法收口为 `well_definedness` 的 `state`（过提示词面判据，语义不变）。"
+             "仅 B 格摘要漂移；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

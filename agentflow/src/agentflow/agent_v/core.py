@@ -3073,9 +3073,22 @@ class AgentV:
         out["citations"] = citations
         facts = str(readonly_facts or "") or _manuscript_facts(
             manuscript_rel, manuscript_raw, _deps, block=_sign_block)
+        # 2026-12-18：概念/定义的良定义证明走专用审阅镜头（从台账只读 kind 作路由，
+        # 不读等级/状态；V 仍只对手稿负责）。其余 kind 的提示词逐字不变。
+        _review_kind = ""
+        try:
+            if self.store is not None and str(sid or ""):
+                for _row_k in self.store.rows("statements"):
+                    if str(_row_k.get("stmt_id") or "") == str(sid):
+                        _k = str(_row_k.get("kind") or "")
+                        _review_kind = _k if _k in ("concept", "definition") else ""
+                        break
+        except Exception:  # noqa: BLE001 —— 读不到 kind 只是少这一镜头，不挡审阅
+            _review_kind = ""
         prompt = VR.cold_start_prompt(statement_full or f"（命题 {sid} 的正文没读到）",
                                       text, readonly_facts=facts, citations=citations,
-                                      citations_problem=citations_problem)
+                                      citations_problem=citations_problem,
+                                      review_kind=_review_kind)
 
         # ---- 业主 2026-10-30 的两次裁定：一次调用里连着判，终局只有两种 ----
         #
