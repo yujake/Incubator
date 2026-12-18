@@ -142,7 +142,7 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 移出 declarations/added、记入 removed、清其 amendment；L4 `attack.step.params` 的 product 现值重记）
 #: ⇒ 该格也按现值重钉。本表按现值重钉这四格（其余四份未动）。
 #: 2026-12-18 p397（全量收口后 3 处提示词面修正：H 声明去 `doc.write_mapping` 字样、D 指针去两条、E example
-#: 段压缩）：按官方 `refreeze_goldens.py --write` 只重冻 **agent golden**（tool golden 报 `[same]`，未动），
+#: 段压缩）：按官方 `refreeze_goldens.py --write` 只重冻 agent golden（tool golden 报 `[same]`，未动），
 #: `f_prompt_literals.json` 按 `--write` 重冻（3680 条，version_bumped）；本表重钉 agent golden 与
 #: f_prompt_literals 两格（tool golden / tool_declaration_baseline 及其余四份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
