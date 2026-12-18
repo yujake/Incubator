@@ -320,9 +320,9 @@ class _Manuscript:
         text = _notes_text(counts, truncations)
         note = f"（{text}）" if text else ""
         if not eligible:
-            empty = ("（台账里现在没有一条站到 "
-                     f"{_DS.CITATION_MIN_LEVEL} 级及以上的在册命题 ⇒ 这一轮不许引 `stmt:`；"
-                     "要声明前提就把那一步写成 `assumption: true`")
+            empty = ("（台账里现在没有一条站到 " + f"{_DS.CITATION_MIN_LEVEL} 级及以上的在册命题 ⇒ 这一轮**没有可当命题依据的** `stmt:`；"
+                     "要声明前提就把那一步写成 `assumption: true`"
+                     + ("；已签概念可作定义类依赖写进 `cites`（不作命题依据）" if shown_concepts else "") + "）")
             return lines, ids, empty + (f"；{text}" if text else "") + "）"
         return lines, ids, note
 
