@@ -362,6 +362,28 @@ def _search_request_problems(requests: list[dict[str, Any]]) -> list[str]:
     return problems
 
 
+def _b_concept_debt_refused(reading: dict[str, Any]) -> bool:
+    """B 这一趟是不是因「自己抽出的概念还欠良定义证明」被 `b_optimization_pending` 拦下。
+
+    2026-12-18 起自产/抽取概念 `created_by` 落实例码，B 的欠优化门开始生效：
+    本彩排只让 B 调一次 `own.run_once` 就 final，它抽出 2 条概念 ⇒ 必须被拦；
+    这是新口径的正确行为（不再是 `outcome=ok`）。仅当事件里真出现这个受控码、
+    且 run_end 是 `final_refused` 并带「还欠优化」时才认，别的失败仍算红。
+    """
+    events = reading.get("events") or []
+    has_code = any(e.get("role") == "B"
+                   and "b_optimization_pending" in json.dumps(e, ensure_ascii=False)
+                   for e in events)
+    if not has_code:
+        return False
+    for e in events:
+        if e.get("kind") == "agent_run_end" and e.get("role") == "B":
+            notes = "\n".join(str(x) for x in (e.get("notes") or []))
+            return (str(e.get("stop_reason") or "") == "final_refused"
+                    and "还欠优化" in notes)
+    return False
+
+
 def _chain_problems(reading: dict[str, Any]) -> list[str]:
     """C1 的六条终态读数（空 = 通）。每条都读盘，不看回执里的 `ok`。"""
     problems: list[str] = []
@@ -415,8 +437,13 @@ def _chain_problems(reading: dict[str, Any]) -> list[str]:
         problems.append(f"tasks 里 A/B 两行不齐：{sorted(by_role)}")
     else:
         for role in ("A", "B"):
-            if str(by_role[role].get("outcome")) != "ok":
-                problems.append(f"{role} 的 outcome 不是 ok：{by_role[role].get('outcome')!r}")
+            if str(by_role[role].get("outcome")) == "ok":
+                continue
+            # 2026-12-18 起：B 抽出的概念归 B 实例；没写良定义证明之前它必须被
+            # `b_optimization_pending` 拦住收工（本彩排的剧本没有再写证明）。
+            if role == "B" and _b_concept_debt_refused(reading):
+                continue
+            problems.append(f"{role} 的 outcome 不是 ok：{by_role[role].get('outcome')!r}")
     return problems
 
 

@@ -169,7 +169,9 @@ def test_a_role_writing_statements_directly_is_taken_over_not_refused(tmp_path):
     rows = st.rows("statements")
     assert len(rows) == 1, rows
     assert rows[0]["stmt_id"] == stmt_id
-    assert rows[0]["created_by"] == "secretary-B", rows[0]["created_by"]
+    # 2026-12-18：调用挂在 t-000001 上 ⇒ 路由后的秘书按 D6/R2 写实例级出生号
+    # （`_writer_identity_cells` 没绑 task 时由 `identity.fill_statement_identity` 补）。
+    assert rows[0]["created_by"] == "t-000001", rows[0]["created_by"]
     notes = [str(e.get("note") or "") for e in st.read_events()
              if str(e.get("table")) == "statements"]
     assert notes and all(n.startswith("record_statement") for n in notes), notes
