@@ -318,6 +318,18 @@ APPENDIX_FILE_NAME = "mapping-appendix.tex"
 #: `main.tex` 里引用附录的那一行（`write_appendix` 负责插进去）。
 APPENDIX_INPUT = "\\input{mapping-appendix}"
 
+#: 论文末尾固定的 AI / agentflow 使用声明（框架生成，不是 G 手写；中英两个固定常量）。
+#: 写口是 `write_appendix`：它先把这份片段落到论文包，再把 `\input{ai-disclosure}`
+#: 补在 `\input{mapping-appendix}` 之后、`\end{document}` 之前（与 mapping 附录同一条补插函数）。
+AI_DISCLOSURE_FILE_NAME = "ai-disclosure.tex"
+AI_DISCLOSURE_INPUT = "\\input{ai-disclosure}"
+
+#: 声明片段的一对界标（判据靠它认出这是框架渲染的固定文本）。
+AI_DISCLOSURE_BEGIN = ("% ==== AI-DISCLOSURE BEGIN"
+                       " (fixed text; rendered by agentflow.papermapping.render_ai_disclosure;"
+                       " do not edit by hand) ====")
+AI_DISCLOSURE_END = "% ==== AI-DISCLOSURE END ===="
+
 #: 附录那一节的标题（业主点名：中文标题就用「附录：产出对应表」）。
 APPENDIX_TITLE = "附录：产出对应表"
 
@@ -700,7 +712,7 @@ LOAD_BEARING_UNSIGNED = "mapping_load_bearing_unsigned"
 #: `statements` 那一行有两个互不校验的版本指针：
 #:
 #: 1. `proof_text` / `proof_sha256`（V 的签跟着它走）；
-#: 2. `manuscripts[证明号]`（对应表、附录、「Proof manuscripts」表跟着它走）。
+#: 2. `manuscripts[证明号]`（对应表与附录的 `File` 格跟着它走）。
 #:
 #: 两者可以指不同版本的正文，而此前没有任何判据要求它们同版 —— 069 是
 #: text 指 F 版、path 指 B 版；120 是 text 指被驳回的 F 版、path 指只签了 1/3 的
@@ -911,6 +923,9 @@ _INPUT_RE = re.compile(r"\\(?:input|include)\s*\{\s*([^{}]+?)\s*\}")
 
 #: 正文里引用附录那一行（注释剥离之后精确匹配；`\\input {mapping-appendix.tex}` 也算）。
 _APPENDIX_INPUT_RE = re.compile(r"\\input\s*\{\s*mapping-appendix(?:\.tex)?\s*\}")
+
+#: 正文里引用 AI 声明那一行（与附录同一套「注释里的不算」口径）。
+_AI_DISCLOSURE_INPUT_RE = re.compile(r"\\input\s*\{\s*ai-disclosure(?:\.tex)?\s*\}")
 
 #: 台账代号必须是纯数字（宽度由 `schema.ID_DIGITS` 定，这里只判"是数字"）。
 _DIGITS_RE = re.compile(r"^[0-9]+$")
@@ -1323,6 +1338,11 @@ def mapping_paths(project_root: str | Path) -> tuple[Path, Path]:
 def appendix_path(project_root: str | Path) -> Path:
     """正文附录那一份（由 json 渲染）的绝对路径。"""
     return package_dir(project_root) / APPENDIX_FILE_NAME
+
+
+def ai_disclosure_path(project_root: str | Path) -> Path:
+    """论文末尾固定 AI / agentflow 使用声明片段的绝对路径。"""
+    return package_dir(project_root) / AI_DISCLOSURE_FILE_NAME
 
 
 def index_rows(project_root: str | Path) -> list[dict[str, Any]]:
@@ -1908,15 +1928,6 @@ def _collect_tex_segments(package: Path, main_path: Path, main_text: str
                 name = m.group(1).strip()
                 target = _input_target(path.parent, name)
                 if target is None:
-                    # 「Proof manuscripts」那张表由 `doc.proof_manuscripts_table` 生成：
-                    # G 允许先在正文写 `\input{proof-manuscripts}`、再调工具生成文件。
-                    # 第一次调用之前它当然不在盘上；而这张表里没有定理类环境 ⇒ 缺它
-                    # 不会让哪一条结果漏进表，所以这一支按空段处理，不报"有一段读不到"。
-                    # 不这样处理，`doc.write_mapping` 的读侧会先判 `mapping_unresolvable`，
-                    # 生成工具永远走不到（自锁）。
-                    if Path(str(name)).name in ("proof-manuscripts.tex", "proof-manuscripts"):
-                        pos = m.end()
-                        continue
                     problems.append(_problem(
                         "mapping_unresolvable",
                         f"正文 {rel} 里的 \\input{{{name}}} 指的文件读不到"
@@ -3001,7 +3012,7 @@ def two_pointer_reading(ledger_row: Mapping[str, Any] | None, proof_no: Any,
     两个指针（2026-12-09 TWO-POINTERS）：
 
     - `proof_text` / `proof_sha256`：V 的签跟着它走；
-    - `manuscripts[证明号]`：对应表、附录、「Proof manuscripts」表跟着它走。
+    - `manuscripts[证明号]`：对应表与附录的 `File` 格跟着它走。
 
     本函数把两边各读一遍，并用同一把尺（`proofregistry.proof_sha`，与 V 签同一把）
     比它们的正文 sha。三种合法结局与两种不合法的分开记：
@@ -4379,22 +4390,14 @@ _APPENDIX_TEXT: dict[str, Any] = {
     PAPER_LANGUAGE_EN: {
         "title": "Appendix: Output Mapping",
         "note": (
-            "This table is rendered from \\texttt{" + MAPPING_JSON_NAME + "} by "
-            "\\texttt{agentflow.papermapping.render\\_appendix}, so there is no second copy to keep "
-            "by hand. The \\texttt{File} column is a path relative to the paper package and therefore "
-            "names the same file on another machine; for a theorem proved by an exhaustive numerical "
-            "experiment, \\texttt{File} is the path of that program relative to the repository root. "
-            "The \\texttt{Proof} column is the number of the proof inside that ledger row: when one "
-            "statement carries several proofs, this column tells the reader which of them the row "
-            "speaks about. The \\texttt{V sign-off} column is one of four: "
-            "``signed (verdict: ...)'' (the per-proof signature table says this very proof is "
-            "signed), ``not passed'' (the review ledger exists, but this proof has no signature), "
-            "``unreviewed'' (the review ledger does not exist at all: never sent), or "
-            "``(unread)'' (the cell could not be read: no statement row, a broken ledger file). "
-            "``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell "
-            "never means that its row is checked: an empty cell is an absence of a reading, not a "
-            "verification. This paragraph itself is written by the renderer in the language of the "
-            "paper: do not hand-copy it and do not mix languages."
+            "This table is rendered from \\texttt{" + MAPPING_JSON_NAME + "}. The \\texttt{File} "
+            "column is the proof manuscript relative to the paper package (for an exhaustive "
+            "numerical experiment, the program relative to the repository root); \\texttt{Proof} is "
+            "the proof number within that ledger row. Under \\texttt{V sign-off}, ``signed (verdict: "
+            "...)'' names a signed proof, ``not passed'' a proof without a signature, "
+            "``unreviewed'' no review ledger, and ``(unread)'' a cell that could not be read; "
+            "``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell is "
+            "not a verification."
         ),
         "columns": (
             "Env", "Label", "Ledger row", "V sign-off", "Proof", "File",
@@ -4406,18 +4409,12 @@ _APPENDIX_TEXT: dict[str, Any] = {
     PAPER_LANGUAGE_ZH: {
         "title": APPENDIX_TITLE,
         "note": (
-            "本表由 \\texttt{" + MAPPING_JSON_NAME + "} 渲染（\\texttt{agentflow.papermapping.render\\_appendix}），"
-            "不许手抄第二份；这一段说明由渲染函数按论文语言生成，不许手抄、不许混语言。"
-            "\\texttt{File} 一列是论文包内的相对路径 —— 换一台机器也指向同一份文件；"
-            "数值实验定理那一行的 \\texttt{File} 是那份穷举程序的相对路径（相对仓库根）。"
-            "\\texttt{Proof} 一列是这一行在台账里的第几号证明：一条命题有多份证明时，靠它区分"
-            "这一行说的是哪一份。"
-            "\\texttt{V sign-off} 一格是四档：「已签（判决：…）」（逐份表说这一份签过）、「"
-            + REVIEWED_NOT_PASSED
-            + "」（审校台账在、而这一份没拿到签）、「" + REVIEWED_UNREVIEWED
-            + "」（审校台账不在：从没送审）、「" + LEDGER_CELL_UNREADABLE
-            + "」（这一格没查成：statements 行读不到 / 台账读不出）——"
-            "「" + LEDGER_CELL_UNREADABLE + "」绝不折成「" + REVIEWED_NOT_PASSED
+            "本表由 \\texttt{" + MAPPING_JSON_NAME + "} 渲染。\\texttt{File} 一列是论文包内的证明稿相对路径"
+            "（穷举数值实验定理则为相对仓库根的程序路径）；\\texttt{Proof} 是这一行在台账里的证明号。"
+            "\\texttt{V sign-off} 一格有四档：「已签（判决：…）」指签过的证明，「" + REVIEWED_NOT_PASSED
+            + "」指审校台账在、而这一份没拿到签，「" + REVIEWED_UNREVIEWED
+            + "」指从没送审（审校台账不在），「" + LEDGER_CELL_UNREADABLE
+            + "」指这一格没查成；「" + LEDGER_CELL_UNREADABLE + "」绝不折成「" + REVIEWED_NOT_PASSED
             + "」或「" + REVIEWED_UNREVIEWED + "」。"
             "空着是「这一格没有读数」，绝不等于这一行验过。"
         ),
@@ -4430,59 +4427,29 @@ _APPENDIX_TEXT: dict[str, Any] = {
     },
 }
 
-#: 「Proof manuscripts」那张附录表的文件名与正文引用行（图1）。
+#: 论文末尾固定 AI / agentflow 使用声明（英文 / 中文两个版本；只此一处常量，G 不手写）。
 #:
-#: 业主 2026-12-02：「G 手写的那张附录表格式上很清爽，建议按口径完善好后做成 G 一键调用的
-#: 工具」。表由台账生成（`render_proof_manuscripts`），正文只写 `\input{proof-manuscripts}`；
-#: 手抄的第三列只写证明号（真机 run-1 的现场：`000006`），而读者要的是完整相对路径。
-PROOF_MANUSCRIPTS_FILE_NAME = "proof-manuscripts.tex"
-PROOF_MANUSCRIPTS_INPUT = "\\input{proof-manuscripts}"
-
-#: 那张表的 `\label`（与 run-1 手写那一节同名：正文里已有的 `\ref{app:refs}` 不悬空）。
-PROOF_TABLE_LABEL = "app:refs"
-
-#: 这张表认的"结果"环境：与 `LEAN_TARGETED_KINDS` 同一条轴（定理 / 引理 / 命题 / 推论）。
-#: 定义、例子、实验不是"被证明的结果"，不占这张表的行。
-PROOF_TABLE_KINDS: tuple[str, ...] = LEAN_TARGETED_KINDS
-
-#: 「Proof manuscripts」表按语言写死的三段文字（两版的键集必须一致）。
-_PROOF_TABLE_TEXT: dict[str, Any] = {
+#: 两个必答点：① 本研究采用 `agentflow` 智能体系统；② 在 AI 辅助下完成。另写明
+#: 「人类研究者提供了研究指导」——这是合理表述，不算不实作者身份；对照 H 的判断档。
+#: 该段不是数学断言：不进 `documents.claims`、不进 `MAPPING` / proof 表。
+_AI_DISCLOSURE_TEXT: dict[str, dict[str, str]] = {
     PAPER_LANGUAGE_EN: {
-        "title": "Proof manuscripts",
-        "section": "\\section{Proof manuscripts}\\label{" + PROOF_TABLE_LABEL + "}",
-        "note": (
-            "This table is generated from the statement ledger by "
-            "\\texttt{agentflow.papermapping.render\\_proof\\_manuscripts}; do not hand-copy "
-            "or hand-edit it, because a hand-copied row cannot be matched back to the ledger. "
-            "The third column is the proof manuscript's full path relative to the workspace "
-            "root, so it names the same file on another machine; when one statement carries "
-            "several proofs, every one of their paths is listed. An empty cell never means "
-            "that its row is checked: it means the ledger holds no manuscript for that result."
+        "title": "\\section*{Acknowledgment: use of AI and the agentflow system}",
+        "body": (
+            "This research was carried out using the \\texttt{agentflow} multi-agent system and "
+            "with the assistance of AI. Human researchers provided research guidance."
         ),
-        "columns": (
-            "Result of Section~\\ref{sec:main}", "Identifier", "Proof manuscript",
-        ),
-        "missing": "(no manuscript in the ledger)",
-        "unlabelled": "(no label in the paper)",
     },
     PAPER_LANGUAGE_ZH: {
-        "title": "证明稿",
-        "section": "\\section{证明稿}\\label{" + PROOF_TABLE_LABEL + "}",
-        "note": (
-            "本表由陈述台账生成（\\texttt{agentflow.papermapping.render\\_proof\\_manuscripts}），"
-            "不许手抄、不许手改 —— 手抄的一行与台账对不上。"
-            "第三列是这份证明稿的完整相对路径（相对工作区根），换一台机器也指向同一份文件；"
-            "一条命题有多份证明时，逐份列出它们的路径。"
-            "空着是「台账里这一条没有证明稿」，绝不等于这一行验过。"
+        "title": "\\section*{致谢：AI 与 agentflow 智能体系统的使用}",
+        "body": (
+            "本研究采用 \\texttt{agentflow} 智能体系统，并在 AI 辅助下完成。"
+            "人类研究者提供了研究指导。"
         ),
-        "columns": (
-            "第~\\ref{sec:main}~节的结果", "标识", "证明稿",
-        ),
-        "missing": "（台账里没有证明稿）",
-        "unlabelled": "（正文里没有 label）",
     },
 }
 
+#: 附录表的六列定宽（`\\textwidth` 的比例；六列合计 0.90，剩下的留给列间距与 `\\tabcolsep`）。
 #: 附录表的六列定宽（`\\textwidth` 的比例；六列合计 0.90，剩下的留给列间距与 `\\tabcolsep`）。
 #:
 #: 业主 2026-10-24（D-46）：原先是四列 `l`（自然宽）加六列定宽，引文位置那一格是一整句
@@ -5015,6 +4982,34 @@ def render_appendix(rows: Iterable[Row], *, lean_enabled: bool | None = None,
     return "\n".join(lines)
 
 
+def render_ai_disclosure(*, language: str | None = None,
+                         project_root: str | Path | None = None) -> str:
+    """渲染论文末尾固定的 AI / agentflow 使用声明（片段；中英两个固定常量）。
+
+    语言取法与 `render_appendix` 同一条：不给 `language` 就读正文语言
+    （`paper_language(project_root)`；读不到按默认英文）。产物带一对界标，
+    不带 `\\label`、不是编号附录，也不含 `\\documentclass` —— 它是 `main.tex`
+    的 `\\input{ai-disclosure}` 片段（写口 `write_appendix`）。
+
+    这是框架固定生成的必备声明，不是 G 写的散文：措辞只此一处常量；
+    G 不许手写第二份、也不许在正文里写与它矛盾的作者身份表述。
+    """
+    lang = paper_language(project_root) if language is None else str(language)
+    if lang not in PAPER_LANGUAGES:
+        raise ValueError(f"language 只能是 {PAPER_LANGUAGES} 之一，收到的是 {lang!r}")
+    text = _AI_DISCLOSURE_TEXT[lang]
+    lines = [
+        AI_DISCLOSURE_BEGIN,
+        str(text["title"]),
+        "",
+        str(text["body"]),
+        "",
+        AI_DISCLOSURE_END,
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def _read_json_rows_checked(path: Path, what: str) -> tuple[list[Mapping[str, Any]] | None, str]:
     """一盘一份表的行，读不成时把"为什么没查成"说清楚（空清单不是"没有行"）。
 
@@ -5041,313 +5036,6 @@ def _statement_ledger_rows(workspace_root: str | Path) -> tuple[list[Mapping[str
     if not name:
         return None, "`schema.TABLES['statements']` 没有文件名 ⇒ 这一格没查成"
     return _read_json_rows_checked(Path(workspace_root) / "data" / name, "台账 statements")
-
-
-def proof_manuscripts_rows(project_root: str | Path, *,
-                           workspace_root: str | Path | None = None) -> dict[str, Any]:
-    """「Proof manuscripts」表的行：正文顺序的结果 → `stmt:<号>` → 证明稿完整相对路径。
-
-    数据链（不许别的走法）：
-
-    1. `<论文包>/main.tex` 里的定理类环境（`_body_envs_of_package`，跟 `\\input`），
-       只取 `PROOF_TABLE_KINDS` 那四类；
-    2. `<论文包>/MAPPING.json` 的 `label → ledger_id`（论文与台账之间唯一那张桥；
-       没有它就不知道正文里的 `\\ref{thm:x}` 是哪一条命题）；
-    3. `statements` 台账那一行的 `manuscripts`（`{证明号: 相对路径}`）——
-       路径是完整相对路径（相对工作区根，如 `manuscripts/F/f-proof-000006.md`），
-       不是只写证明号。
-
-    三态：`state="pass"` / `"incomplete"`（表能生成，但有行被点名，比如台账那一行
-    没有 `manuscripts`、稿不在盘上）/ `"unreadable"`（main.tex / MAPPING.json /
-    statements 读不到 —— 这时不生成表，因为空表会被读成"这篇论文没有结果"）。
-    问题逐条进 `problems`（每条带 `label` / `ledger_id` / `why`），不静默少一行：
-    缺稿的那一行照样出现在 `rows` 里，第三列印占位。
-    """
-    root = Path(project_root)
-    base = Path(workspace_root) if workspace_root is not None else root
-    package = package_dir(root)
-    main_path = package / PC.TEX_NAME
-    out: dict[str, Any] = {"state": "unreadable", "rows": [], "problems": [],
-                           "why": "", "main": str(main_path),
-                           "workspace_root": str(base), "files": []}
-    if not main_path.is_file():
-        out["why"] = f"论文正文 `{main_path}` 不在盘上 ⇒ 不知道正文里有哪些结果"
-        return out
-    try:
-        main_text = main_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:  # noqa: BLE001
-        out["why"] = f"论文正文 `{main_path}` 读不出来（{type(exc).__name__}: {exc}）"
-        return out
-    # 这张表自己的 `\input` 先摘掉再扫环境：G 允许一开始就只写
-    # `\input{proof-manuscripts}`，而那时文件还不存在（第一次调用正是来生成它的）。
-    # 不摘掉的话，`_body_envs_of_package` 会报"有一段读不到" ⇒ 工具永远拒绝生成，
-    # 形成一个自锁：没有表就不生成，不生成就没有表。表里本来也没有定理环境。
-    scan_text = _PROOF_TABLE_INPUT_RE.sub(" ", main_text)
-    envs, _statement_envs, files, body_problems = _body_envs_of_package(
-        package, main_path, scan_text)
-    out["files"] = list(files)
-    if body_problems:
-        out["why"] = ("正文有几段读不到（" + "；".join(
-            str(p.get("detail") or p.get("kind") or "") for p in body_problems[:3]
-        ) + "）⇒ 这张表会漏行，所以没有生成")
-        out["problems"] = list(body_problems)
-        return out
-    results = [env for env in envs if env.kind in PROOF_TABLE_KINDS]
-    mapping_rows, mapping_why = _read_json_rows_checked(
-        mapping_paths(root)[0], "论文对应表")
-    if mapping_rows is None:
-        out["why"] = mapping_why + "（先调 `doc.write_mapping` 落那张桥）"
-        return out
-    statement_rows, ledger_why = _statement_ledger_rows(base)
-    if statement_rows is None:
-        out["why"] = ledger_why
-        return out
-    by_stmt = {str(row.get("stmt_id") or "").strip(): row for row in statement_rows}
-    by_label: dict[str, list[Mapping[str, Any]]] = {}
-    for row in mapping_rows:
-        by_label.setdefault(str(row.get("label") or "").strip(), []).append(row)
-
-    rows: list[dict[str, Any]] = []
-    problems: list[dict[str, Any]] = []
-    for env in results:
-        label = str(env.label or "").strip()
-        matches = [row for row in by_label.get(label, [])
-                   if str(row.get("kind") or "").strip() == env.kind]
-        if not matches:
-            matches = list(by_label.get(label, []))
-        if not matches:
-            problems.append({"kind": "proof_table_row_missing", "label": label,
-                             "why": f"正文里 {env.kind} `{label}` 在 MAPPING.json 里没有一行 "
-                                    "⇒ 指不到台账（这一行没有静默丢掉，第三列留占位）"})
-            rows.append({"kind": env.kind, "label": label, "env_no": int(env.env_no),
-                         "ledger_id": "", "proof_no": 1, "manuscripts": []})
-            continue
-        matches.sort(key=lambda row: int(row.get("proof_no") or 1))
-        ledger_id = str(matches[0].get("ledger_id") or "").strip()
-        stmt_id = (ledger_id[len("stmt:"):].split("#", 1)[0]
-                   if ledger_id.startswith("stmt:") else "")
-        statement = by_stmt.get(stmt_id)
-        proof_nos = sorted({int(row.get("proof_no") or 1) for row in matches})
-        paths: list[str] = []
-        if statement is None:
-            problems.append({"kind": "proof_table_statement_missing", "label": label,
-                             "ledger_id": ledger_id,
-                             "why": f"{label} 指到 {ledger_id or '（空）'}，而 statements 台账里"
-                                    "没有这一行 ⇒ 证明稿取不到"})
-        else:
-            manuscripts = statement.get("manuscripts")
-            manuscripts = dict(manuscripts) if isinstance(manuscripts, Mapping) else {}
-            for no in proof_nos:
-                rel = str(manuscripts.get(str(no)) or "").strip().replace("\\", "/")
-                if not rel and len(manuscripts) == 1:
-                    # 这一行只登记了一条稿件、而表里的证明号对不上（旧表 / 多证明编号漂移）：
-                    # 取那唯一一条不算猜（两条以上就不许替它选）。
-                    rel = str(next(iter(manuscripts.values())) or "").strip().replace("\\", "/")
-                if not rel:
-                    problems.append({"kind": "proof_table_manuscript_missing",
-                                     "label": label, "ledger_id": ledger_id,
-                                     "proof_no": no,
-                                     "why": f"{label}（{ledger_id}）在台账里没有第 {no} 号证明稿的"
-                                            "路径 ⇒ 这一行第三列印占位，没有静默少一行"})
-                    continue
-                if not (base / rel).is_file():
-                    problems.append({"kind": "proof_table_file_missing",
-                                     "label": label, "ledger_id": ledger_id,
-                                     "proof_no": no, "manuscript": rel,
-                                     "why": f"{label}（{ledger_id}）的证明稿 `{rel}` 不在盘上"
-                                            "（相对工作区根）"})
-                paths.append(rel)
-        rows.append({"kind": env.kind, "label": label, "env_no": int(env.env_no),
-                     "ledger_id": ledger_id, "proof_no": proof_nos[0],
-                     "manuscripts": paths})
-    out["rows"] = rows
-    out["problems"] = problems
-    if not results:
-        out["state"] = "incomplete"
-        out["problems"] = problems + [{
-            "kind": "proof_table_empty",
-            "why": "正文里没有任何定理 / 引理 / 命题 / 推论环境 ⇒ 这张表没有行可生成"
-                   "（这不是「没有结果」的通过，正文侧要核）"}]
-    elif problems:
-        out["state"] = "incomplete"
-    else:
-        out["state"] = "pass"
-    out["why"] = (f"{len(rows)} 行（正文 {len(results)} 个结果环境），"
-                  f"逐行指到台账的 `manuscripts`；问题 {len(out['problems'])} 条"
-                  if out["state"] == "pass" else
-                  f"{len(rows)} 行，问题 {len(out['problems'])} 条（逐条见 problems）")
-    return out
-
-
-def render_proof_manuscripts(rows: Iterable[Mapping[str, Any]], *,
-                             language: str | None = None,
-                             project_root: str | Path | None = None) -> str:
-    """把 `proof_manuscripts_rows` 的行渲染成 `proof-manuscripts.tex`（三列，清爽版）。
-
-    列格式是三条 `p{}` 定宽（合计 0.94）：业主既要"保持现在清爽的三列"，也要
-    "列宽不越 `\\textwidth`"—— 第三列是完整相对路径，自然宽一定撑破页宽。
-    """
-    lang = paper_language(project_root) if language is None else str(language)
-    if lang not in PAPER_LANGUAGES:
-        raise ValueError(f"language 只能是 {PAPER_LANGUAGES} 之一，收到的是 {lang!r}")
-    text = _PROOF_TABLE_TEXT[lang]
-    spec = ("@{}" + "".join(f"p{{{width:.2f}\\textwidth}}"
-                            for width in PROOF_TABLE_COLUMN_WIDTHS) + "@{}")
-    lines = [
-        PROOF_TABLE_BEGIN,
-        str(text["section"]),
-        "",
-        str(text["note"]),
-        "",
-        "\\begingroup",
-        "\\small",
-        "\\setlength{\\tabcolsep}{2pt}",
-        "\\begin{tabular}{" + spec + "}",
-        "\\toprule",
-        " & ".join(str(c) for c in text["columns"]) + " \\\\",
-        "\\midrule",
-    ]
-    for row in rows:
-        kind = str(row.get("kind") or "")
-        label = str(row.get("label") or "").strip()
-        title = env_title_of(kind) or kind or "?"
-        if label:
-            result_cell = "{\\raggedright " + title + "~\\ref{" + label + "}\\par}"
-        else:
-            result_cell = _cell(str(text["unlabelled"]))
-        ledger_id = str(row.get("ledger_id") or "").strip()
-        id_cell = _cell(ledger_id, mono=True) if ledger_id else _cell("—")
-        paths = [str(p) for p in (row.get("manuscripts") or ()) if str(p)]
-        if paths:
-            manuscript_cell = "; ".join(_cell(path, mono=True) for path in paths)
-        else:
-            manuscript_cell = _cell(str(text["missing"]))
-        lines.append(" & ".join([result_cell, id_cell, manuscript_cell]) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\endgroup", "", PROOF_TABLE_END, ""]
-    return "\n".join(lines)
-
-
-#: 「Proof manuscripts」那张表的三列定宽（合计 0.94；三列的 `\tabcolsep` 只占 8pt）。
-PROOF_TABLE_COLUMN_WIDTHS: tuple[float, ...] = (0.34, 0.20, 0.40)
-
-#: 那张表的界标（判据靠它认出"这一份是渲染产物"；手抄的那一份没有它）。
-PROOF_TABLE_BEGIN = ("% ==== PROOF-MANUSCRIPTS BEGIN"
-                     " (rendered from the statement ledger; do not edit by hand) ====")
-PROOF_TABLE_END = "% ==== PROOF-MANUSCRIPTS END ===="
-
-#: 正文里那张手写表的节标题（两种语言都认；`\section*` 也收）。
-_PROOF_SECTION_RE = re.compile(
-    r"\\section\*?\s*\{\s*(?:Proof manuscripts|证明稿)\s*\}")
-_PROOF_TABLE_INPUT_RE = re.compile(
-    r"\\input\s*\{\s*proof-manuscripts(?:\.tex)?\s*\}")
-_PROOF_TABLE_TABULAR_RE = re.compile(r"\\begin\{tabular\}")
-
-
-def proof_manuscripts_input_patch(tex: Any) -> tuple[str, str]:
-    """把正文里手写的那张表换成 `\\input{proof-manuscripts}`；返回 `(新正文, 动作)`。
-
-    动作四档：`present`（正文里已有那一行，一个字节都不改）/ `replaced`（把节标题
-    连同那张 `tabular` 一起换成一行 `\\input`）/ `inserted`（没有手写表，在
-    `\\appendix` 之后或 `\\end{document}` 之前补一行）/ `no_anchor`（正文里既没有
-    `\\appendix` 也没有 `\\end{document}` —— 这一趟不碰正文，由调用方报出来）。
-
-    只认"Proof manuscripts / 证明稿"那一节：别的表（比如 `mapping-appendix`）不碰。
-    """
-    raw = str(tex or "")
-    if _PROOF_TABLE_INPUT_RE.search(strip_tex_comments(raw)):
-        return raw, "present"
-    match = _PROOF_SECTION_RE.search(raw)
-    if match is not None:
-        tab = raw.find("\\begin{tabular}", match.end())
-        if tab >= 0:
-            tab_end = raw.find("\\end{tabular}", tab)
-            if tab_end >= 0:
-                end = tab_end + len("\\end{tabular}")
-                center_end = raw.find("\\end{center}", end)
-                if center_end >= 0:
-                    between = raw[end:center_end]
-                    if "\\section" not in between and "\\input" not in between:
-                        end = center_end + len("\\end{center}")
-                return raw[:match.start()] + PROOF_MANUSCRIPTS_INPUT + raw[end:], "replaced"
-        return (raw[:match.start()] + PROOF_MANUSCRIPTS_INPUT + raw[match.end():],
-                "replaced")
-    # 没有节标题：认表头那一格（`Proof manuscript` / `证明稿`）。
-    for opening in _PROOF_TABLE_TABULAR_RE.finditer(raw):
-        window = raw[opening.end():opening.end() + 500]
-        if "Proof manuscript" not in window and "证明稿" not in window:
-            continue
-        tab_end = raw.find("\\end{tabular}", opening.end())
-        if tab_end < 0:
-            continue
-        end = tab_end + len("\\end{tabular}")
-        begin_center = raw.rfind("\\begin{center}", 0, opening.start())
-        center_end = raw.find("\\end{center}", end)
-        if begin_center >= 0 and center_end >= 0:
-            between = raw[opening.end():center_end]
-            if "\\section" not in between and "\\input" not in between:
-                return (raw[:begin_center] + PROOF_MANUSCRIPTS_INPUT
-                        + raw[center_end + len("\\end{center}"):]), "replaced"
-        return raw[:opening.start()] + PROOF_MANUSCRIPTS_INPUT + raw[end:], "replaced"
-    # 没有手写表：在 `\appendix` 之后补一行；没有 `\appendix` 就在文末之前补。
-    appendix = re.search(r"\\appendix\b[^\n]*\n?", raw)
-    if appendix is not None:
-        at = appendix.end()
-        if at and not raw[:at].endswith("\n"):
-            insert = "\n" + PROOF_MANUSCRIPTS_INPUT + "\n"
-        else:
-            insert = PROOF_MANUSCRIPTS_INPUT + "\n"
-        return raw[:at] + insert + raw[at:], "inserted"
-    if "\\end{document}" in raw:
-        at = raw.index("\\end{document}")
-        return raw[:at] + PROOF_MANUSCRIPTS_INPUT + "\n" + raw[at:], "inserted"
-    return raw, "no_anchor"
-
-
-def write_proof_manuscripts(project_root: str | Path, *,
-                            workspace_root: str | Path | None = None,
-                            language: str | None = None) -> dict[str, Any]:
-    """生成 `proof-manuscripts.tex` 并把正文里手写的那张表换成 `\\input`。
-
-    这是这张表唯一的写口：表从台账现读现渲染（`proof_manuscripts_rows`），
-    正文只留一行 `\\input{proof-manuscripts}`。`state="unreadable"` 时一个字节都不写
-    （空表会被读成"这篇论文没有结果"）；`state="incomplete"` 时照样写表（缺稿的那一行
-    印占位），由 `problems` 逐条点名。
-    """
-    root = Path(project_root)
-    built = proof_manuscripts_rows(root, workspace_root=workspace_root)
-    target = package_dir(root) / PROOF_MANUSCRIPTS_FILE_NAME
-    main_path = package_dir(root) / PC.TEX_NAME
-    out = dict(built)
-    out.update(file=str(target), written=False, body_action="unchanged",
-               body_changed=False)
-    if built.get("state") == "unreadable":
-        return out
-    payload = render_proof_manuscripts(built.get("rows") or (), language=language,
-                                       project_root=root)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(payload.encode("utf-8"))
-    out["written"] = True
-    try:
-        prior = main_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:  # noqa: BLE001
-        out["state"] = "incomplete" if out.get("state") == "pass" else out.get("state")
-        out["problems"] = list(out.get("problems") or []) + [{
-            "kind": "proof_table_body_unreadable",
-            "why": f"表已生成，但正文 `{main_path}` 读不出来（{type(exc).__name__}: {exc}）"
-                   "⇒ `\\input` 那一行没补上"}]
-        return out
-    patched, action = proof_manuscripts_input_patch(prior)
-    out["body_action"] = action
-    if action in ("replaced", "inserted") and patched != prior:
-        main_path.write_bytes(patched.encode("utf-8"))
-        out["body_changed"] = True
-    if action == "no_anchor":
-        out["state"] = "incomplete" if out.get("state") == "pass" else out.get("state")
-        out["problems"] = list(out.get("problems") or []) + [{
-            "kind": "proof_table_no_anchor",
-            "why": "表已生成，但正文里既没有 `\\appendix` 也没有 `\\end{document}` ⇒ "
-                   "`\\input{proof-manuscripts}` 没处放"}]
-    return out
 
 
 def render_mapping_markdown(rows: Iterable[Row], *, lean_enabled: bool | None = None) -> str:
@@ -5528,32 +5216,59 @@ def _appendix_input_present(tex: str) -> bool:
     return bool(_APPENDIX_INPUT_RE.search(strip_tex_comments(str(tex or ""))))
 
 
+def _ai_disclosure_input_present(tex: str) -> bool:
+    """正文里有没有一条真的会被排版的 `\\input{ai-disclosure}`（注释里不算）。"""
+    return bool(_AI_DISCLOSURE_INPUT_RE.search(strip_tex_comments(str(tex or ""))))
+
+
 def appendix_input_patch(tex: str) -> str | None:
-    """正文要补插 `\\input{mapping-appendix}` 时返回补插后的整份正文；不用插 ⇒ `None`。
+    """补插论文尾部两条固定 `\\input`：`mapping-appendix` 在前、`ai-disclosure` 在后。
 
     补插算法只有这一份：`write_appendix` 落盘用它，写口的闸（`doc_tools.paper_body_gate`
     的"框架补插"那一档）也用它 —— 后者要判"落盘那一份字节是不是『原文 + 框架自己那一行』"，
     自己另算一遍就成了第二个渲染口径（`temp/fixghv8edge/REPORT.md` ①）。
 
+    两条都在 ⇒ `None`；缺哪条补哪条（缺两条就按顺序一起补）。既有 `\\input{mapping-appendix}`
+    而缺声明 ⇒ 只补声明；既有声明而缺 appendix ⇒ 把 appendix 插在声明那一行之前
+    （声明永远排最末）。注释里的 `\\input` 不算数（与 mapping 同一套自愈口径）。
+
     两种边界与 `write_appendix` 原来那两行逐字相同：有 `\\end{document}` 就插在它前面；
     没有（半成品稿）就追加到末尾 —— 不猜它该在哪结束。
     """
     text = str(tex or "")
-    if _appendix_input_present(text):
+    has_map = _appendix_input_present(text)
+    has_ai = _ai_disclosure_input_present(text)
+    if has_map and has_ai:
         return None
+    if has_map:
+        # 只缺声明：放在 \end{document} 之前（文末紧跟 mapping-appendix）。
+        end = text.rfind("\\end{document}")
+        if end < 0:
+            return text.rstrip("\n") + "\n" + AI_DISCLOSURE_INPUT + "\n"
+        return text[:end] + AI_DISCLOSURE_INPUT + "\n" + text[end:]
+    if has_ai:
+        # 只缺 appendix 行：插在 ai-disclosure 那一行之前，保持「附录在前、声明在后」。
+        offset = 0
+        for line in text.splitlines(keepends=True):
+            if _AI_DISCLOSURE_INPUT_RE.search(strip_tex_comments(line)):
+                return text[:offset] + APPENDIX_INPUT + "\n" + text[offset:]
+            offset += len(line)
     end = text.rfind("\\end{document}")
+    block = APPENDIX_INPUT + "\n" + AI_DISCLOSURE_INPUT + "\n"
     if end < 0:
-        return text.rstrip("\n") + "\n" + APPENDIX_INPUT + "\n"
-    return text[:end] + APPENDIX_INPUT + "\n" + text[end:]
+        return text.rstrip("\n") + "\n" + block
+    return text[:end] + block + text[end:]
 
 
 def write_appendix(project_root: str | Path) -> Path:
-    """按盘上的 json 渲染附录，并保证 `main.tex` 里有那一行 `\\input`。
+    """按盘上的 json 渲染附录，并落固定 AI 声明、保证 `main.tex` 里两条 `\\input` 都在。
 
-    写的是两份东西：`<论文包>/mapping-appendix.tex`（附录正文）与 `main.tex` 里
-    那一行 `\\input{mapping-appendix}`（已存在就不重复插）。"存在"按
-    `_appendix_input_present` 判：被注释掉的那一行不算 —— 那时要补插真正的一行，
-    否则读侧永远读不到、写侧也永远不自愈。
+    写的是三份东西：`<论文包>/mapping-appendix.tex`（唯一对应表）、
+    `<论文包>/ai-disclosure.tex`（固定 AI / agentflow 使用声明）与 `main.tex` 里
+    那两行 `\\input`（已存在就不重复插）。"存在"按 `_appendix_input_present` /
+    `_ai_disclosure_input_present` 判：被注释掉的那一行不算 —— 那时要补插真正的一行，
+    否则读侧永远读不到、写侧也永远不自愈。声明排在 `\\input{mapping-appendix}` 之后、
+    `\\end{document}` 之前。
 
     `\\input{mapping-appendix.tex}`（带后缀）算同一行，不再插第二行：附录在 PDF 里
     印两遍是另一种静默错。正文变长 => 必须重编一次（`doc.paper_compile`），
@@ -5576,6 +5291,11 @@ def write_appendix(project_root: str | Path) -> Path:
             "附录必须是能被 `main.tex` `\\input` 的一段（写侧只产出片段，"
             "整篇独立文档这条路径已删除）")
     frag.write_bytes(body.encode("utf-8"))
+    # 固定 AI / agentflow 使用声明：与附录同一批落盘（G 不手写；写口与补插同一处）。
+    disclosure = render_ai_disclosure(project_root=root) + "\n"
+    if "\\documentclass" in disclosure:
+        raise ValueError("AI 声明渲染结果里有 `\\documentclass` ⇒ 它不是片段，拒绝落盘")
+    ai_disclosure_path(root).write_bytes(disclosure.encode("utf-8"))
     tex = package_dir(root) / PC.TEX_NAME
     if tex.is_file():
         text = tex.read_text(encoding="utf-8")

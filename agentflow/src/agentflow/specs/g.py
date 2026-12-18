@@ -471,8 +471,9 @@ SPEC = AgentSpec(
             "用 `\\cite`、本文贡献逐条指向后文定理号）→ **2 Definitions and notation**（全部定义记号都在这里，问题在这一节被精确"
             "形式化）→ **3 Main results**（定理／引理／命题＋逐步证明，**论文长度由这一节撑**）→ "
             "**4 Discussion and open problems**（边界、反例、开放问题；不写「下一步派谁」）→ **References**"
-            "（真 `\\bibitem`：作者／标题／期刊或 arXiv／年份，正文每个 `\\cite` 都要对得上）→ **Appendix A: Computational evidence** "
-            "→（可选）**Appendix B**；合格线只有一句：读者读完应知道「问题是什么、已知什么、你新增了什么、凭什么相信」，且**不依赖"
+            "（真 `\\bibitem`：作者／标题／期刊或 arXiv／年份，正文每个 `\\cite` 都要对得上）→ 唯一对应表"
+            "（`\\input{mapping-appendix}`）；"
+            "确有计算证据才另写 Appendix A；合格线只有一句：读者读完应知道「问题是什么、已知什么、你新增了什么、凭什么相信」，且**不依赖"
             "任何内部编号／台账／验收表**。**没有新增结论的稿子不许投**：要么不写，要么用 `build_document` 如实写成综述"
             "（`kind=\"survey\"`）并在摘要首句标明「本文是综述，不含新结论」。",
             # 软约束（业主 2026-11-26：「软的规范性问题，你需要做提示词约束（不钉死）」）：
@@ -542,15 +543,15 @@ SPEC = AgentSpec(
             "**H 判完把判词给你，它不召唤你**：改稿是你的事；你收到 findings 再改、改完再送回 H 复审"
             "（H 的出边只有 A / E，不指向你）。"
             + TOP_LEVEL_REVIEW_ROUTE,
-            "**正文里这六样一个都不许出现**：① 内部编号 `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 一个都不许（全进附录 A）；"
+            "**正文里这六样一个都不许出现**：① 内部编号 `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 一个都不许（唯一落点是 `mapping-appendix` 表）；"
             "② 自审小节「文献可核性」「Reproducibility」「ACCEPTANCE」「缺口与边界」；③ 过程词「台账」「本轮」「本项目」"
             "「验收表」「sha256」「我们派了 E 跑」「M 决定」；④ 内部术语 `cross_check` / `supported_not_proved` / "
             "`known_in_literature`（翻译成数学语言：「数值证据支持」「我们在 n ≤ 12 内验证过」「这是文献中的已知定理」）；"
             "⑤ 计算证据（数值实验节、参数扫描表、读数清单）—— 只许进附录 A；⑥ 凑长度（同一结论换三种说法、大段文献摘要、把台账"
             "字段当表格铺开）。",
-            "**附录 A 是内部编号与算过的东西的唯一落点**：算法、参数域、量的表、内部编号（六种前缀见上一条）与可复现入口"
-            "全在 `Appendix A: Computational evidence`；`Appendix B` 只放长证明的机械细节（穷举、坐标计算"
-            "这类），**不许把主证明搬走** —— 主证明留在第 3 节。",
+            "**计算证据只进 Appendix A（确有才写）**：算法、参数域、量的表与可复现入口全在 `Appendix A: Computational evidence`；"
+            "没有就不设这一节；内部编号与稿路径由 `mapping-appendix` 表给出，不手写第二份；"
+            "**不许把主证明搬走** —— 主证明留在第 3 节。",
             "**导言区是配方，语言是硬线**：导言区**推荐**按这套配方写 —— "
             "`\\documentclass[11pt]{ctexart}`、`amsmath,amssymb,amsthm`、`geometry`（`margin=2.5cm`）、`booktabs`，三个 "
             "`\\theoremstyle` 段与九个 `\\newtheorem`（`theorem` / `lemma` / `proposition` / `corollary` / `conjecture` / "
@@ -611,8 +612,9 @@ SPEC = AgentSpec(
             '断言里引 `stmt:XXXX` 指不到行就是悬空引用。',
             # 「同一份证据不能当第二份用」已由判据接手：
             # 判据：tests/test_g_evidence_obligations.py::test_the_same_experiment_cannot_support_two_claims
-            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行 `documents`（H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 附录三份并补 `\\input{mapping-appendix}`；md 与附录不许手写），再调 `doc.proof_manuscripts_table` 出附录「Proof manuscripts」表（正文只留 `\\input{proof-manuscripts}`，第三列完整相对路径，每行都要对上台账）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file），正文与表都不许有孤儿，多证明每条一行；`file` 有两种落点都对：理论定理写包内相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常 —— 按「必须在包里」核会误判），它的证明栏就是那份程序" + LEAN_FILE_ROW +
-             "**数值实验定理那一行还要索引四格**（D-34）—— 四格见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）—— 它们一起才是 B 取正文的索引，缺一件 `doc.write_mapping` 受控拒绝（`mapping_numeric_*`）；**「三格齐」不是「这一行写完」的全部**。顺序是死的：json → MD 与附录 → 编 PDF。**成稿要交代内部依赖**：本稿引的每条自家命题/概念先 `doc.register_dependency` 登记（`used_by=\"doc:<doc_id>\"`）；不引就写「本稿无内部依赖」。"),
+            ("**成稿是四步动作序列，少一步都不算完**（D-38）：⓪ 先调 `doc.build_document` 落一行 `documents`（H 审的对象；没有它 `doc.paper_compile` 受控拒绝 `paper_not_registered`）→ ① 正文用 `fs.write` 写到 `out/package/main.tex`（写口与落点见上一条「写作落点与写口一一对应」）→ ② 调 `doc.write_mapping` 落 `out/package/MAPPING.json`（渲染 json / MD / 唯一对应表 `mapping-appendix`，并补 `\\input{mapping-appendix}` 与 `\\input{ai-disclosure}`；md、附录与声明不许手写）→ ③ 逐行核「该有的格子齐」→ ④ 最后调 `doc.paper_compile` 编 `main.pdf`。没调过 `doc.write_mapping` 等于没成稿：收工门记 `mapping_not_written`（缺表 ⇒ 追不回台账）并拦。对应表是提纲：每条定理/引理/命题/推论/例子/实验一行（kind/label/env_no/ledger_id/proof_no/file），正文与表都不许有孤儿，多证明每条一行；`file` 有两种落点都对：理论定理写包内相对路径（证明栏第 ① 段那份文件）；数值实验定理写程序相对仓库根（不在包里正常）。" + LEAN_FILE_ROW +
+             "**数值实验定理那一行还要索引四格**（D-34）—— 四格见「对应表那几格先调 `doc.mapping_cells`」那一条；另加两格 `numeric_evidence`（E 的穷举读数，`exp:NNNNNN`）与 `exhaustion_note`（E 的 ②③ 落在 `out/experiments/<实验号>/exhaustion.md`）；**「三格齐」不是「这一行写完」的全部**。**成稿要交代内部依赖**：本稿引的每条自家命题/概念先 `doc.register_dependency` 登记（`used_by=\"doc:<doc_id>\"`）；不引就写「本稿无内部依赖」。"),
+            "**AI / agentflow 声明由框架自动生成，不要手写、不要与它矛盾**：`doc.write_mapping` 会落固定 `ai-disclosure.tex` 并补 `\\input{ai-disclosure}`；重写正文后再调一次即可。正文/附录不得说不实的作者身份（如说「证明是人类手写的」）；「人类研究者提供研究指导」允许。",
             # 「如果数据位置都知道，要给 G 开发辅助工具直接拿到」：这一条把「哪几格怎么拿」
             # 从"读台账自己拼"改成"先调工具"：工具只读、判据只有一处
             # （`papermapping.mapping_cells` → `numericproof.proof_channel` / `formal_slot`、

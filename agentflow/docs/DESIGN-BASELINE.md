@@ -200,10 +200,11 @@ M  （空）
 `refute_by_sign`（证伪通道）⇒ 67 → 68、B 10 → 11（2026-12-14 现读校正）。
 **注意**：`L` 的 3 个动作在 Lean 关着时**也在这张表里**（声明面不看开关）。
 
-**B19 — 工具面：Lean 开 130 件 / Lean 关 127 件**（少的三件是 `formal.formalize` /
-`formal.check_formal` / `formal.record`；2026-12-14 现读校正，2026-11-16 `conductor.broadcast`
-全面退场时是 126 / 123）。
-出处：`ROLE-SPECS.md` 的 §R0 / §L.4；本机现读 127（Lean 关）与 130（Lean 开）。
+**B19 — 工具面：Lean 开 129 件 / Lean 关 126 件**（少的三件是 `formal.formalize` /
+`formal.check_formal` / `formal.record`；2026-12-18 现读校正：L6 单表整合摘掉
+`doc.proof_manuscripts_table`，130 / 127 → 129 / 126；2026-12-14 时为 130 / 127，
+2026-11-16 `conductor.broadcast` 全面退场时是 126 / 123）。
+出处：`ROLE-SPECS.md` 的 §R0 / §L.4；本机现读 126（Lean 关）与 129（Lean 开）。
 
 **B20 — 两根受控轴**：
 `side_effect ∈ ("none","read","write_own","write_local")`（**旧的 `network` 已删**；`write_own` = 只写自己的产出，不进 `SIDE_EFFECTS_WRITE`）；

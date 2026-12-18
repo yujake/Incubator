@@ -76,4 +76,4 @@ def test_the_corrected_readings_still_match_the_disk() -> None:
     for key in checks:
         assert f"`{key}`" in b22, key
     assert "`paper` 不在格内" in b22
-    assert "130 件 / Lean 关 127 件" in text
+    assert "129 件 / Lean 关 126 件" in text

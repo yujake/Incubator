@@ -222,10 +222,10 @@ def _paper_rows() -> tuple[RuntimeRow, ...]:
             writer="papermapping.render_appendix",
             lifecycle="由 MAPPING.json 现算，手改会被覆盖"),
         RuntimeRow(
-            shape=f"`{PC.PACKAGE_REL[0]}/{PC.PACKAGE_REL[1]}/{PM.PROOF_MANUSCRIPTS_FILE_NAME}`",
-            format="TeX 证明手稿汇总表：逐条列出证明稿与签",
-            writer="papermapping 的证明表渲染",
-            lifecycle="由台账现算，手改会被覆盖"),
+            shape=f"`{PC.PACKAGE_REL[0]}/{PC.PACKAGE_REL[1]}/{PM.AI_DISCLOSURE_FILE_NAME}`",
+            format="TeX 固定声明：AI / agentflow 使用声明（论文末尾，`main.tex` 以 `\\input{ai-disclosure}` 引入）",
+            writer="papermapping.render_ai_disclosure",
+            lifecycle="固定文字，由 write_appendix 重写；手改会被覆盖"),
         RuntimeRow(
             shape=f"`{CL.ACCEPTANCE_TARGETS_NAME}`",
             format="JSON 验收目标：每行 `id` / `kind` / `min` 或 `max` 或 `na` / `note`；"
@@ -555,7 +555,7 @@ def check_references(text: str) -> list[str]:
     receipt = _receipt_keys()
     must = [PC.TEX_NAME, PC.PDF_NAME, PC.RECEIPT_NAME,
             PM.MAPPING_JSON_NAME, PM.MAPPING_MD_NAME, PM.APPENDIX_FILE_NAME,
-            PM.PROOF_MANUSCRIPTS_FILE_NAME,
+            PM.AI_DISCLOSURE_FILE_NAME,
             str(CL.ACCEPTANCE_TARGETS_NAME).rsplit("/", 1)[-1],
             str(CL.ACCEPTANCE_HUMAN_REL).rsplit("/", 1)[-1],
             *receipt]

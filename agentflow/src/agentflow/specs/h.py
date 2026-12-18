@@ -175,6 +175,17 @@ SPEC = AgentSpec(
             "「见附录表 N」这种以编号代替论证即不合格。④ 证不了的是不是明写成 `Conjecture` / `Open problem` "
             "并写明缺哪一步。⑤ 有没有「机器验证」「Lean 已验证」，而这一行的等级只有 `pre_theorem`。"
             "每条各落一条 finding（`review.record_finding`），`evidence` 写清数是几、在哪一行。",
+            "**作者身份与 AI 声明（判断档，不是词表；本条不属 A / B / C 三组，逐稿由你判）**："
+            "论文末尾的 AI 声明由框架在 `doc.write_mapping` 时自动生成 —— `out/package/ai-disclosure.tex`"
+            "（写明本研究采用 agentflow 智能体系统、由 AI 辅助完成），正文尾部是一行 `\\input{ai-disclosure}`。"
+            "用 `fs.read` 读那份声明（`read_paper_body` 只给 `main.tex`），核它真的在、真的说清这两件事、"
+            "与正文不矛盾；缺了、被改掉或对不上就落 finding。再通读正文与附录，**判断有没有把作者身份说得与事实不符**："
+            "把论文或证明说成「由人类撰写」「人类手写的证明」这类否定 AI 参与的话，按上下文判；"
+            "「由人类提供研究指导」「人类研究者给出方向」是合理表述，**不是**问题。"
+            "**不做禁用词表、不用关键词命中当判据**：不要用 `banned_words` / G5，也不要加扫描类；"
+            "判断写成 `review.record_finding`（沿用既有 `kind=overclaim`，`level`、逐字引文、行号、"
+            "`suggestion` 给最小改法），读不到或判不了就写「没查成」，不许折成通过。"
+            "这一段是框架固定生成的必备声明，不按 B③ 过程词 / B⑥ 凑长度判它，排在最末也不算 C① 换序。",
             "**机械读数先走一个入口（2026-11-01 起）**：异常字符、`\\cite` 对 `\\bibitem`、`\\input` 目标、"
             "`\\ref` 对 `\\label`、theorem 对 proof、重复声明、正文对台账 —— 七类都用 "
             "`review.scan(kinds=[…], project=…)` 一次拿全：`findings[]` 九键（`kind` / `severity` / `file` / "

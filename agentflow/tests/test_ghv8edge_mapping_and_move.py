@@ -124,7 +124,8 @@ def _sha(path: pathlib.Path) -> str:
 
 def _three_absent(root: pathlib.Path) -> None:
     """三份都没落 —— 拒的时候 `write_package` 一次都没被调到。"""
-    for name in (PM.MAPPING_JSON_NAME, PM.MAPPING_MD_NAME, PM.APPENDIX_FILE_NAME):
+    for name in (PM.MAPPING_JSON_NAME, PM.MAPPING_MD_NAME, PM.APPENDIX_FILE_NAME,
+                 PM.AI_DISCLOSURE_FILE_NAME):
         assert not (root / "out" / "package" / name).exists(), f"被拒了却落了 {name}"
 
 
@@ -141,10 +142,14 @@ def test_a_the_frameworks_own_appendix_input_is_not_refused(
     res = _call(reg, "G", "doc.write_mapping", project=".", rows=[DEF_ROW])
     assert res.ok is True, ("合法补插被自己的闸拦了", res.error, res.meta)
     text = body.read_text(encoding="utf-8")
+    assert text == PM.appendix_input_patch(DEF_BODY), (
+        "补插只该加框架那两条 \\input、不该动正文别的字节")
     assert text.count(APPENDIX_INPUT) == 1, text
-    assert text.replace(APPENDIX_INPUT + "\n", "", 1) == DEF_BODY, (
-        "补插只该加那一行、不该动正文别的字节")
+    assert text.count(PM.AI_DISCLOSURE_INPUT) == 1, text
+    assert text.index(APPENDIX_INPUT) < text.index(PM.AI_DISCLOSURE_INPUT), (
+        "声明要排在唯一对应表之后")
     assert (root / "out" / "package" / PM.MAPPING_JSON_NAME).is_file()
+    assert (root / "out" / "package" / PM.AI_DISCLOSURE_FILE_NAME).is_file()
 
     # 同一道闸、同一份字节，按「手写」问 ⇒ 反真空那一问必须拒（红是那一问给的）
     hand = DT.paper_body_gate(st.rows, root=root, tex=text,

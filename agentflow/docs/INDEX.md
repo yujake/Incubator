@@ -155,7 +155,7 @@
 | `agentflow/DESIGN-ROLES.md` | **2026-11-22 ARCHIVE2（业主指令）**：E/F/G/H 四角色设计 v1.0。角色表停在 A–H（退役当日 `schema.ROLES` = A–H + V、L），§2.1 的接口只是示意（`DEVELOPMENT-SPEC.md` §12 明写「读签名用 `inspect.signature`」）。现行角色规格见 `ROLE-SPECS.md`，五条被推翻的条款逐条见 `DESIGN-BASELINE.md` §4。→ `draft/archive-DESIGN-ROLES.md` |
 | `agentflow/DESIGN-CONDUCTOR.md` | **2026-11-22 ARCHIVE2（业主指令）**：主控编队设计 v1.0。§3 声称「七个字段与默认值逐一与 `policy.Policy` 相同」，而退役当日复跑：`max_concurrency=None`（文 4）、`max_tasks_per_run=5000`（文 200）、`wall_clock_sec=14400`（文 900）。边表与不变式已由 `DESIGN-BASELINE.md` B07/B08 承接。→ `draft/archive-DESIGN-CONDUCTOR.md` |
 | `agentflow/NOAI-REVIEW-REGISTER.md` | **2026-11-22 ARCHIVE2（业主指令）**：2026-09-24 那一轮 FC-27 人工复核登记表。核心前提「`agentflow` 不是 git 仓库 ⇒ `--git` 永远 `unknown(2)`」今天不成立（`.git` 在 `D:\Incubator`）；治理现行面是 `NOAI-GOVERNANCE.md` + `.noai-approvals.json` + `scripts/noai_gate.py`。→ `draft/archive-NOAI-REVIEW-REGISTER.md` |
-| `docs/PROPOSALS.md` | **2026-11-22 DOCS-CLEANUP（业主指令「内容过时就要归档」）**：424 KB 的提案/缺口登记册。它自己首行就写"本文是登记册：条目正文记录的是**登记当时**的状态，不是当前状态"，并在「⓪ 会漂的数」里自述"55 个工具 / 12 个模块"是历史快照（现盘 `python -m agentflow.cli tools` = **130** 件 / **18** 个已装模块，Lean 关时 127 件 / 17 个模块）。→ `draft/archive-docs/PROPOSALS.md`（正文一字未改；编号 `G-` / `P-` / `N-` 仍是测试 docstring 的引用命名空间，落点改为归档件） |
+| `docs/PROPOSALS.md` | **2026-11-22 DOCS-CLEANUP（业主指令「内容过时就要归档」）**：424 KB 的提案/缺口登记册。它自己首行就写"本文是登记册：条目正文记录的是**登记当时**的状态，不是当前状态"，并在「⓪ 会漂的数」里自述"55 个工具 / 12 个模块"是历史快照（现盘 `python -m agentflow.cli tools` = **129** 件 / **18** 个已装模块，Lean 关时 126 件 / 17 个模块）。→ `draft/archive-docs/PROPOSALS.md`（正文一字未改；编号 `G-` / `P-` / `N-` 仍是测试 docstring 的引用命名空间，落点改为归档件） |
 | `docs/DEVELOPMENT-APPENDIX.md` | **2026-11-22 DOCS-CLEANUP**：开发规范的历史面，自述"每一个数字都是当时读数，除明确写出复跑命令者外本轮一律未复跑"。现行面是 `DEVELOPMENT-SPEC.md`（规范）＋ `../DEVELOPMENT.md`（入口）。→ `draft/archive-docs/DEVELOPMENT-APPENDIX.md` |
 | `docs/USER-GUIDE.md` | **2026-11-22 DOCS-CLEANUP**：2026-10-23 的合并版用户手册。§5 的网页清单写"九页（导航八条）"（历史口径），而现盘 `ui/src/main.tsx` 的 `NAV` 是 **9 条**（含 `错误动作` `/errors`），`/run/:sid` 是详情路由、不算一页；CLI 侧由 `USER-GUIDE-CLI.md`（2026-11-21 逐条实跑）、网页侧由 `USER-GUIDE-WEB.md`（2026-11-22 逐请求实跑）承担，钱 / 退出码 / doctor 三节在 CLI 册 §5.4 / §6.1 / §3.5，Lean 两档在 `LEAN-MODES.md`。→ `draft/archive-docs/USER-GUIDE.md` |
 | `docs/FC27-SIGNING-GUIDE-2026-10-27.md` | **2026-11-22 DOCS-CLEANUP**：2026-10-27 第二批的签字操作单（一次性批次件）。§1 自述的"46 条唯一路径"已是旧读数（现盘 **68** 条唯一路径）。现行门语义见 `NOAI-GOVERNANCE.md` §5，硬约束见 `../AGENTS.md`。→ `draft/archive-docs/FC27-SIGNING-GUIDE-2026-10-27.md` |
@@ -175,7 +175,7 @@
 
 - `ROLE-SPECS.md` / `ROLE-SPECS-APPENDIX.md`：终端的工具面 / 动作条数 / 逐角色清单由
   `tests/test_role_specs_complete.py`、`tests/test_role_specs_appendix_is_live.py` 与
-  `tools/verify_role_specs.py` **逐格对拍现盘装配**（130 件 = Lean 开；关着 127）；
+  `tools/verify_role_specs.py` **逐格对拍现盘装配**（129 件 = Lean 开；关着 126）；
 - `USER-END-DSH-STYLE.md`：DSH 令牌的 MIT 出处与 `tests/test_webui.py` 钉的三条纪律；
 - `REPRO-eval-results-no-producer.md`：`tests/test_eval_results_has_no_producer.py` 读它的逐字文本；
 - `USER-TEST.md`：人读的验收剧本；`tests/test_release_all.py` 钉它那句"现在的门…八格"与
