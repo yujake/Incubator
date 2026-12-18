@@ -45,7 +45,9 @@ _DONE_COMMON = (
     "不同）；② V 的签盖在**新**正文的 sha 上（`vsigns.sign_reading` 的 "
     "`state == \"signed\"`，签到位才算）；③ 收录那一笔走优化线（`ingest_manuscript` 的 "
     "`path_group >= 1`）并把这一份记成 `optimized=true`（`evidencebits."
-    "optimized_signature`）。缺任何一件都不算优化好了 —— 没有签的「改好了」只是草稿。")
+    "optimized_signature`）。缺任何一件都不算优化好了 —— 没有签的「改好了」只是草稿。"
+    "命题依赖面应含必要概念：只从已签且正文确实用到的相关概念里选（写进对应步的 `cites` / `## 依赖`）；"
+    "没有相关的已签概念就不写，不拿未签或无关概念凑数。")
 
 PROMPTS: dict[str, dict[str, Any]] = {
     "theorem": {

@@ -442,7 +442,9 @@ class _IngestManuscript:
         reading = _DS.definition_supplement_reading(
             proof_text=body, statement_rows=stmt_rows, dependency_rows=deps_rows,
             target_id=str(target or ""), target_kind=str(row.get("kind") or ""),
-            manuscript_rows=len(one.get("value") or []))
+            manuscript_rows=len(one.get("value") or []),
+            submitted_ids=[str(r.get("stmt_id") or "") for r in (one.get("value") or [])
+                           if isinstance(r, Mapping) and str(r.get("stmt_id") or "").strip()])
         return dict(reading, body_input=source)
 
     def _ingest_new_proof_path(self, *, mode: str, row: Mapping, target: str,

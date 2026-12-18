@@ -30,6 +30,7 @@ import pathlib
 import conftest
 import pytest
 from _credential_fixture import issue_credential
+from agentflow import conceptrows as CR
 from agentflow import depsection as DS
 from agentflow import manuscriptform as MF
 from agentflow import secretary_handoff as SH
@@ -88,9 +89,18 @@ def _seed(st: Store, *, proof: str = PROOF_V1) -> None:
         st, stmt_id="000001", kind="theorem", label=LABEL,
         statement_full=STATEMENT, proof_text=proof, proof_no=1)
     for cid, label, definition in DEFS:
+        # 2026-12-18：必要概念只从「已签（有良定性 V 签）」里选；夹具给这些定义
+        # 一份已签的良定义证明位（`concept_bits` 只在 sign.state=signed 时翻 reviewed）。
+        well = f"良定义性证明（{label}）：存在 / 与选择无关 / 范围与类型 / 无循环。"
+        bits = CR.concept_bits(
+            origin="own_result", proof_text=well,
+            sign={"state": "signed", "proof_no": 1,
+                  "credential": {"verification_id": "v-000001",
+                                 "path": "verifications/pending/fake.jsonl#v-000001"}})
         conftest.seed_statement_row(
             st, stmt_id=cid, kind="concept", label=label,
-            statement_full=definition, status="active")
+            statement_full=definition, status="active",
+            proof_text=well, bits=bits)
 
 
 def _write_manuscript(root, proof: str, rows=()) -> str:
@@ -185,8 +195,10 @@ def test_b_a_concept_cited_in_the_proof_body_is_a_legal_dependency(tmp_path):
     got = _ingest(b, proof=body)
     assert got["ok"] is True, got
     face = _face(st)
+    # 2026-12-18：命题依赖面应当含必要概念，即使表里已有别的引用 —— 正文第 2 步用了
+    # 已签概念「凸体」（stmt:000002），B 应把它补进依赖面；已点名的 000000 保留。
     assert [(str(x["source_stmt_id"]), str(x["kind"])) for x in face] == [
-        ("000000", "definition")], face
+        ("000000", "definition"), ("000002", "definition")], face
 
 
 def test_b2_a_below_level_proposition_in_the_body_is_still_refused(tmp_path):
@@ -279,8 +291,15 @@ def test_j_a_single_character_or_generic_term_is_not_evidence(tmp_path):
         statement_full=STATEMENT, proof_text=PROOF_V1, proof_no=1)
     for sid, label, definition in (("000000", "群", "概念（群）：一种代数结构。"),
                                    ("000002", "定义", "概念（定义）：一个说明。")):
+        well = f"良定义性证明（{label}）：存在 / 与选择无关 / 范围与类型 / 无循环。"
+        bits = CR.concept_bits(
+            origin="own_result", proof_text=well,
+            sign={"state": "signed", "proof_no": 1,
+                  "credential": {"verification_id": "v-000001",
+                                 "path": "verifications/pending/fake.jsonl#v-000001"}})
         conftest.seed_statement_row(st, stmt_id=sid, kind="concept", label=label,
-                                    statement_full=definition, status="active")
+                                    statement_full=definition, status="active",
+                                    proof_text=well, bits=bits)
     body = "1. 这是群的一个例子，按定义即可。"
     got = DS.definition_supplement_reading(
         proof_text=body, statement_rows=_rows(st, "statements"),

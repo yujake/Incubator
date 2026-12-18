@@ -908,15 +908,18 @@ def definition_supplement_reading(
         *, proof_text: Any, statement_rows: Iterable[Mapping[str, Any]],
         dependency_rows: Iterable[Mapping[str, Any]] = (),
         target_id: str = "", target_kind: str = "",
-        manuscript_rows: int | None = None) -> dict[str, Any]:
+        manuscript_rows: int | None = None,
+        submitted_ids: Iterable[str] = ()) -> dict[str, Any]:
     """这一条命题该不该、能不能补「必要的定义类依赖」⇒ 可整笔复算的读数。
 
     ## 触发（两条，逐字可复算）
 
-    1. 这一份稿提交的依赖面为空：`## 依赖` 表 0 行（`manuscript_rows=0`；
-       不给这一格时退回读台账里指向 `stmt:<本号>` 的边数 —— 判据只有一处，
-       两种材料同一个问题："这一份提交的依赖面是空的吗"）；
-    2. 这一行自己不是定义：`dep_kind_of(target_kind) != "definition"`。
+    1. 这一行自己不是定义：`dep_kind_of(target_kind) != "definition"`；
+    2. 依赖面（`## 依赖` 表，或调用方传的 `submitted_ids`）里还缺「正文确实用到的
+       已签相关概念」—— 空表时按原来的补定义义务扫全部候选；非空表时也扫，只补
+       漏列的那些（已在表里的不重复）；必须同时满足：在册 ∧ active ∧ 已签
+       （`bits.reviewed`，有良定性的 V 签）∧ 正文确实用到（`stmt:` 或术语证据）。
+       未签概念不进补单；一条相关已签概念都没有 ⇒ 不写（实在没有就不写）。
 
     为什么触发看"这一份稿提交的表"而不是"台账里现在有几条边"：业主的原话是"第一版
     提交的依赖面为空"，而台账里的边是上一版的结果。拿台账当触发条件，换版时
@@ -969,10 +972,11 @@ def definition_supplement_reading(
     out["face_edges"] = len(face)
     submitted = (int(manuscript_rows) if manuscript_rows is not None else len(face))
     out["submitted_rows"] = submitted
-    if submitted > 0:
-        out["why"] = (f"这一份稿的 `## 依赖` 表有 {submitted} 行 ⇒ 依赖面这一格由稿"
-                      "说了算，不走「依赖面为空 ⇒ 补定义」那一条（它只给空的依赖面兜底）")
-        return out
+    # 已在这次提交表里的号不重复补（无 manuscript_rows 时退回台账里这一份的边）
+    already = {str(x).strip() for x in (submitted_ids or ()) if str(x).strip()}
+    if not already and submitted > 0:
+        already = {str(one.get("source_stmt_id") or "").strip() for one in face
+                   if str(one.get("source_stmt_id") or "").strip()}
     out["triggered"] = True
     body, source = _proof_body_for_terms(proof_text)
     out["body_source"] = source
@@ -983,12 +987,15 @@ def definition_supplement_reading(
     no_term = 0
     absent = 0
     unusable = 0
+    unsigned = 0
     for cid, row in index.items():
         if not cid or cid == sid:
             continue
         if dep_kind_of(str(row.get("kind") or "")) != "definition":
             continue
         scanned += 1
+        if cid in already:
+            continue
         why = ""
         status = str(row.get("status") or "").strip()
         if status != "active":
@@ -997,6 +1004,9 @@ def definition_supplement_reading(
         elif not str(row.get("statement_full") or "").strip():
             why = "`statement_full` 是空的（没有定义正文可依赖）"
             unusable += 1
+        elif not bool(EB.bits_from_row(dict(row)).get("reviewed")):
+            why = ("未签（良定义证明没有 V 签）⇒ 不进必要概念补单（只从已签概念里选相关的）")
+            unsigned += 1
         terms = _definition_terms(row) if not why else []
         if not why and not terms:
             why = ("拼不出可用术语（`label` / `defined_term(statement_full)` / `aliases` "
@@ -1036,9 +1046,18 @@ def definition_supplement_reading(
     out["rows"] = keep
     out["rejected"] = rejected
     if not keep:
+        if submitted > 0:
+            out["triggered"] = False
+            out["outcome"] = "not_triggered"
+            out["why"] = (f"依赖面已有 {submitted} 行；扫过 {scanned} 条定义类条目，"
+                          f"未发现正文用到却漏列的已签相关概念"
+                          f"（未签不进补单 {unsigned} 条 / 不可用 {unusable} 条 / "
+                          f"拼不出术语 {no_term} 条 / 正文没用到 {absent} 条）"
+                          "⇒ 不写：实在没有相关已签概念就不写，不拿未签或无关概念凑数")
+            return out
         out["outcome"] = "nothing_found"
         out["why"] = (f"扫过 {scanned} 条定义类条目，一条证据都没找到"
-                      f"（不可用 {unusable} 条 / 拼不出术语 {no_term} 条 / "
+                      f"（未签不进补单 {unsigned} 条 / 不可用 {unusable} 条 / 拼不出术语 {no_term} 条 / "
                       f"正文一次都没用到 {absent} 条）⇒ 不填："
                       "补定义要能说清「为什么是这几条」，说不出就不许瞎填")
         return out
