@@ -42,8 +42,8 @@ import re
 #: 判据：`tests/test_fixadp_a_chain_and_d_gate.py` 的 c/d 两格（逐处命中，三处同一个口径）。
 from .specs.a import LIT_CHAIN_READBACK_AND_EXTRACT
 
-__all__ = ["SKILLS_DIR", "Skill", "CATALOG", "skills_for", "index_block",
-           "materialize", "validate"]
+__all__ = ["SKILLS_DIR", "Skill", "CATALOG", "skills_for", "ACTION_SKILL_POINTERS",
+           "pointers_for_action", "index_block", "materialize", "validate"]
 
 # 2026-11-23（SHARED-SEG-CLEAN，业主 2026-11-22 口径）：手册正文随提示词进模型面，
 # 正文里的内部实现名一律改成能力话；真名只保留在注释里（那一份允许的落点）：
@@ -1322,7 +1322,8 @@ E 的反例让 F 写成理论论证）；② 送 V 拿**证伪形态 V 签**（`
             when="读 `own.run_once` 的回执时**逐拍检查** `stage_two.unwashed`：非空就**先读这一份再做**（快录交回那一刻它就是你的活，不必等 M 派）",
             actions=("B.open_polish_copy", "B.land_manuscript", "B.ingest_manuscript",
                      "V.verify_proof"),
-            tools=("manuscripts.read", "table.get", "table.list"),
+            tools=("manuscripts.read", "table.get", "table.list",
+                   "manuscripts.submission_reading"),
             body="""# 二阶段（逐个优化）
 
 **权威表述见 policy 的「二阶段（逐个优化）」那一条**：自驱入口（`own.run_once` 回执的 `stage_two.unwashed`）、做哪几份（逐份 `optimized` 的三态）、三步（开副本 → 重拿 V 签 → 精准替换）、回执口径与「不必等 M 派」都在那里；这一节只留指针，不再给第二套步骤。
@@ -1494,8 +1495,10 @@ def _h_skills() -> tuple[Skill, ...]:
             title="审校：每条发现都要指到那一行、并给出最小修法",
             summary="发现必须带轴/严重度/行号/逐字引文/最小修法 —— 光说「有问题」不算",
             when="做 review / review_report，或收到「这几处改了吗」的复核请求时",
-            actions=("H.review", "H.verify_fixes", "A.run_once"),
-            tools=("manuscripts.read", "table.list"),
+            actions=("H.review", "H.verify_fixes", "H.list_findings", "H.review_report",
+                     "H.judge_quote_semantics", "A.run_once"),
+            tools=("manuscripts.read", "table.list", "review.record_finding",
+                   "review.list_findings"),
             body="""# 审校
 
 ## 一条发现的最小形态
@@ -1572,6 +1575,15 @@ def _h_skills() -> tuple[Skill, ...]:
 `md_missing` / `md_drifted` / `mapping_not_in_paper` / `mapping_paper_mismatch` 之一。
 **逻辑颠倒、缺铺垫、术语没定义、承诺未回应、交叉引用错这一档是主观问题：点名到句，
 不拦门**——别把品味判成 error。
+
+## 文本美观度：H 自己读、自己判（不是机械门；与审稿清单 A/B/C 并列）
+
+读 `out/package/main.tex`、编译日志与回执（`main.pdf` 若你的读面打不开，就以日志里的 `Overfull` 与回执的页数为据，并如实写「没看到 PDF 画面」），按「一个不在场的读者读起来顺不顺」审一遍展示。下面四条**由你读完自行分析、自行判断**：不设字数/行数/句数阈值，不做机械扫描，不用禁用词表，也不新增门号。判断落 finding 时照旧带行号或逐字引文与最小修法；这是主观审稿意见，品味问题不判 error（除非它已让内容读不下去）。
+
+1. **过长模块能否分段**：一节或证明里若一段很长、内部语义已有明显可分的几块，就指出该分段的位置与理由；多长算长，由你读完再判。
+2. **重要长公式**：承重的定义、构造、等式、结论若长到行内挤成一团，就指出应改为整行展示（`\\[…\\]`/`equation`/`align`）；短记号留在行内没问题。
+3. **独立证明步骤**：每个独立证明步骤应另起一段；只有 `(1)(2)(3)` 编号而仍挤在同一段里的，点名到那一段（编号不等于分段）。
+4. **PDF 越界**：看文字/公式有没有越出版心或页边；只报你亲眼看到或读到的，不把「没看到」写成「没有」。
 """,
         ),
         Skill(
@@ -1960,7 +1972,8 @@ def _e_skills() -> tuple[Skill, ...]:
             summary=("E 的数值证明与 F 走同一条链：稿在 `manuscripts/E/e-proof-<实验号>.md`，"
                      "V 审过、签到位后由收方落签块，B 从稿上读到那一签才收录"),
             when="跑完一条穷举实验、要把它当「证明」交出去的时候（每一份证明都走一遍）",
-            actions=("E.run_experiment", "V.verify_proof"),
+            actions=("E.run_experiment", "E.evidence_for", "E.list_experiments",
+                     "E.run_script_experiment", "V.verify_proof"),
             tools=("fs.read", "table.get"),
             body="""# 穷举证明：协议在上，这里是这一趟的清单
 
@@ -1976,6 +1989,17 @@ def _e_skills() -> tuple[Skill, ...]:
 ## 这一份稿交出去之后（下游口径）
 
 B 收录时按地址读到这份稿、从稿上读到那一签，并把它记成「**还没洗过**」：**第二阶段**再逐个**优化**（改正文），优化后**重拿**一次 **V 签** 再替换（第 ⑥ 款最后一句）。你交出去的是「可优化的起点」，不是终版 —— 别把「签到了」读成「这条证明到此为止」。
+
+## 玩具例子（`kind="example"`）的边界：只认穷举证明（`e-proof`）
+
+如果这条穷举证明只是一条给人看的**玩具例子**（或构造出来的反例），在 `E.run_experiment` 里写
+`kind="example"`：它照样落稿、过同一道形态闸、送 V 签，等级仍按凭据现算；手稿头会落
+`- 命题类型：example`，B 收录时按它落台账 `statements` 的 `kind=example` 行，G 收进正文时用
+`Example` 环境（不是 Lemma / Theorem）。
+
+**只有穷举证明（`e-proof`：`exhaustive=true` 且 `design` / `enumeration` / `search_space`
+三件套齐）这一档才生效**；普通数值（`e-num`）通道一律落 `conjecture`，写 `kind="example"`
+也不会变 —— 别把 `kind` 当 `method` 的替代，更不要把普通数值强报成穷举。
 """,
         ),
         Skill(
@@ -2094,7 +2118,7 @@ def _f_skills() -> tuple[Skill, ...]:
             title="攻坚：一次一步，每一步留得下中间态",
             summary="先立项（预算不完整即拒）；step 是唯一会改计划的方法；一轮一步",
             when="被派一条要证的命题，或一条计划要往前推一轮的时候",
-            actions=("F.create_plan", "F.step", "F.status"),
+            actions=("F.create_plan", "F.step", "F.status", "F.list_plans"),
             tools=("attack.create_plan", "attack.pick_next_subgoal", "attack.check_budget"),
             body="""# 攻坚：一次一步
 
@@ -2509,6 +2533,11 @@ D 的手稿里「存在这样的例子」那一句**必须有落点**，而落�
     别只贴一段构造；一条只讲一个例子，别把三个例子塞进一条命题；
   - **证明**就是那个验证过程（把构造代进去、逐条核对它确实符合）；
   - 然后落成手稿条目，派 **D** 向上携带给 B 登记成 `statements` 一行（你不直接派 B）。
+  - **在 `attack.step(product=…)` 里写 `"proposition_kind": "example"`**（不是 `kind` ——
+    `kind` 是产物类别 proof / reduction，命题种类另开一格）：手稿头会落
+    `- 命题类型：example`，V 签后 B 收录时按它落台账 `statements` 的 `kind=example` 行，
+    G 收进正文时用 `Example` 环境。**不写就按 `conjecture` 落**，之后只会被抬成
+    theorem / lemma —— 台账里永远不会出现 `kind=example`；玩具例子、构造出来的反例都照这一档写。
 
 这样 D 引的就是**一行可复核的台账**，而不是你的一句叙述 —— 手稿里那句话因此能被下一个人
 拿原文比一比（这也正是"命题—证明格式"在这里的意义）。
@@ -3799,9 +3828,10 @@ def _g_skills() -> tuple[Skill, ...]:
             title="成稿：正文由你写，编译只负责编",
             summary="散文体正文写到 out/package/main.tex，再 paper_compile（写口见政策「写作落点与写口一一对应」）",
             when="任务说「整理成论文 / 交付论文 / 稿件」，或要一份可编译的正文时",
-            actions=("G.build_document", "G.register_dependency", "G.compose_claim"),
+            actions=("G.build_document", "G.register_dependency", "G.compose_claim",
+                     "G.write_mapping"),
             tools=("fs.write", "doc.paper_compile", "doc.write_mapping", "doc.scan_claim",
-                   "doc.mapping_cells"),
+                   "doc.mapping_cells", "fs.edit"),
             body="""# 成稿
 
 ## 业主 2026-10-13 裁定（逐条落地）
@@ -3911,18 +3941,9 @@ def _g_skills() -> tuple[Skill, ...]:
   —— 短而每条有据，好过长而靠散文撑；裁掉时留一句「为什么裁」。
 
 
-## 长路径 / 长哈希：正文里必须可断行（业主 2026-10-24，D-47）
+## 排版与展示：转写不是照抄，也要好读
 
-`out/experiments/000001/…`、`code/…`、64 位 sha256 这类长串在 typewriter 里**不可断行**，
-整串排进正文会把一行撑出页宽（真机实测：一串声明名连排 125.28pt，一个 64 位 sha256
-185.70pt）。正文里**不许**出现整串不可断的 typewriter：
-
-- 在 `\\texttt{…}` 里于 `/ . _ -` 之后插 `\\allowbreak{}`。连排的串尤其要这样：断点要落在
-  每一串内部 —— 只把 `\\texttt` 换成 `\\path{}` 时，那段连排仍剩一条 33.76pt；
-- 或把整串移到脚注或附录，正文只留一句指过去（移走的那一串自己仍要能断行 —— 附录的行
-  一样会撑出页宽）；
-- 判据看编译日志，不看感觉：`doc.paper_compile` 之后，正文段（`\\appendix` 之前）
-  `Overfull \\hbox` 超过 20pt 的条数必须是 0。
+证明的数学内容与步骤以 `proof_text` 为准，不改实质；**展示按论文阅读重排**：源稿逐个编号的步骤转进 `proof` 环境时，**每个独立步骤另起一段**（空行分段），不要把 (1)…(n) 连成一个跨页大段 —— 有编号不等于分段。一小节或一段内部凡有可辨认的语义转折、可独立成块的子论点，就分段；多长算过长由你按读者读得顺不顺判断，不设字数/句数阈值。重要且较长的定义、构造、等式与结论用整行展示（`\\[…\\]`/`equation`/`align`），行内 `$…$` 只留短记号与简单表达式。交稿前读 `doc.paper_compile` 的日志/`problems`：正文与附录都不得越出版心；长路径、长哈希整串在 typewriter 里不可断行、会把一行撑出页宽 —— 在 `\\texttt{…}` 的 `/ . _ -` 后插 `\\allowbreak{}`，或用 `\\path{…}`，或移进脚注/附录；正文段（`\\appendix` 前）`Overfull \\hbox` 超过 20pt 的条数必须是 0。附录里渲染器生成的表若溢出，在交付里点名。
 
 ## 数值实验定理：三块，作者是 E（业主 2026-10-23，E-1）
 
@@ -4053,7 +4074,7 @@ def _g_skills() -> tuple[Skill, ...]:
             summary="revise 逐条对应发现；refresh_markdown 只重画文件、不改数据行",
             when="H 提了发现、或库里数据变了要重画稿件 markdown 的时候",
             actions=("G.revise", "G.refresh_markdown", "G.build_document"),
-            tools=("review.list_findings", "doc.compose_claim", "fs.read"),
+            tools=("review.list_findings", "doc.compose_claim", "fs.read", "fs.edit"),
             body="""# 修订
 
 ## 逐条对应（判据）
@@ -4427,6 +4448,45 @@ def skills_for(role: str) -> tuple[Skill, ...]:
     return tuple(CATALOG.get(SHARED, ())) + tuple(CATALOG.get(str(role), ()))
 
 
+#: 常用动作 → 执行前先看的手册（slug 元组，按优先级；每条 ≤3 本）。
+#:
+#: 为什么是显式表，而不是每次按 `Skill.actions` 反查：`B.register_statement` 同时被 6 本
+#: 手册声明（含 3 本 shared）、`F.step` 被 5 本声明 —— 全挂上去既稀释重点、又白涨提示词。
+#: 这张表只登记“高频 + 最该先看”的动作；`validate()` 逐条核两件事：slug 在
+#: `skills_for(role)` 里、且这个 `role.action` 真写在那本手册的 `actions` 里
+#: （表不能写一个假绑定）。指针只写 title；正文本来就在 `SKILLS_INDEX`，不抄第二份。
+ACTION_SKILL_POINTERS: dict[str, tuple[str, ...]] = {
+    "A.search_literature": ("检索-先本地再联网",),
+    "B.register_statement": ("登记-三件式与证据三态", "审美-太平凡的不收"),
+    "B.ingest_manuscript": ("优化-登记完一批就逐个洗",),
+    "B.land_manuscript": ("优化-登记完一批就逐个洗",),
+    "B.open_polish_copy": ("优化-登记完一批就逐个洗",),
+    "C.gaps": ("结构-先定位再下钻",),
+    "C.proof_chain": ("自然路径-循序渐进优先且绕弯不选",),
+    "D.propose_question": ("立题-精确到能动手", "理解-先弄清内涵与外延"),
+    "D.assess": ("立题-精确到能动手", "理解-先弄清内涵与外延"),
+    "E.run_experiment": ("穷举证明-拿签与上报收养", "反例优先", "小例先行-先算最小情形"),
+    "F.create_plan": ("拆解-子目标要能独立核",),
+    "F.step": ("推进-中间成果一处一条", "交付-证明要能被别人复核"),
+    "G.build_document": ("成稿-正文自己写",),
+    "G.write_mapping": ("成稿-正文自己写",),
+    "G.revise": ("修订-按发现逐条改并留痕",),
+    "H.review": ("审校-每条发现都要能复核", "审校-机械读数先扫一遍"),
+    "V.verify_proof": ("复核-两态并指到那一步", "自足-核的是那一行字面"),
+}
+
+
+def pointers_for_action(role: str, action: str) -> tuple[Skill, ...]:
+    """执行 `<role>.<action>` 时应先看的手册（只按 `ACTION_SKILL_POINTERS` 取，保持表序）。
+
+    没有登记 ⇒ 返回空元组（不猜）。读取方是提示词渲染面（`agent_prompts.actions_lines` /
+    `_action_pointer_line`）：把 title 挂到动作行上；函数本身不碰 `index_block` 的正文。
+    """
+    key = f"{role}.{action}"
+    rows = {s.slug: s for s in skills_for(role)}
+    return tuple(rows[slug] for slug in ACTION_SKILL_POINTERS.get(key, ()) if slug in rows)
+
+
 def skill_path(role: str, slug: str) -> str:
     """导出用的相对路径（`materialize` 的落点；生产路径不读它）。"""
     return f"{SKILLS_DIR}/{role}/{slug}.md"
@@ -4536,6 +4596,46 @@ def _render(owner: str, s: Skill) -> str:
     return "\n".join(head) + "\n\n" + s.body.strip() + "\n"
 
 
+def _pointer_problems() -> list[str]:
+    """`ACTION_SKILL_POINTERS` 的逐条核对（表空也报 —— 空表不是“没问题”）。
+
+    核三件：键写成 `角色.动作` 且动作真存在；slug 在该角色可读的 skills 里；
+    那个动作真写在那本手册的 `actions` 里（防止动作→手册的指针指向一本没登记它的手册）。
+    """
+    problems: list[str] = []
+    if not ACTION_SKILL_POINTERS:
+        return ["ACTION_SKILL_POINTERS 是空表 —— 动作→手册的指针没有落脚点（这不是没问题）"]
+    try:
+        from . import capabilities as C
+    except Exception as exc:  # noqa: BLE001
+        return [f"读不到 capabilities（ACTION_SKILL_POINTERS 没查成，不是没问题）："
+                f"{type(exc).__name__}: {exc}"]
+    for key, slugs in ACTION_SKILL_POINTERS.items():
+        role, sep, action = str(key).partition(".")
+        if not sep or not role or not action:
+            problems.append(f"ACTION_SKILL_POINTERS：键 {key!r} 要写成「角色.动作」")
+            continue
+        if role == SHARED or role not in CATALOG:
+            problems.append(f"ACTION_SKILL_POINTERS：{key} 的角色 {role!r} 不在 CATALOG 里")
+            continue
+        if C.find_action(role, action) is None:
+            problems.append(f"ACTION_SKILL_POINTERS：{key} 不是本系统里存在的动作")
+        if not slugs:
+            problems.append(f"ACTION_SKILL_POINTERS：{key} 没有指到任何手册")
+            continue
+        rows = {s.slug: s for s in skills_for(role)}
+        for slug in slugs:
+            sk = rows.get(slug)
+            if sk is None:
+                problems.append(
+                    f"ACTION_SKILL_POINTERS：{key} 指到的手册 {slug!r} 不在 {role} 可读的 skills 里")
+            elif key not in sk.actions:
+                problems.append(
+                    f"ACTION_SKILL_POINTERS：{key} 指到 {slug!r}，但那一本手册的 actions "
+                    "没登记这个动作（指针指了一本不教这件事的手册）")
+    return problems
+
+
 def validate() -> list[str]:
     """逐条查"这条 skill 用到的动作/工具真的存在、且从拥有它的角色出发够得到"。
 
@@ -4556,6 +4656,7 @@ def validate() -> list[str]:
     problems.extend(_slug_problems())
     problems.extend(_body_action_problems())
     problems.extend(_path_problems())
+    problems.extend(_pointer_problems())
     for owner, rows in CATALOG.items():
         if _LEANSCOPE.is_hidden(owner):
             continue

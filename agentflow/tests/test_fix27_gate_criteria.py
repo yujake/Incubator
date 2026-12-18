@@ -133,19 +133,27 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: `--write` 重冻 `agent_surface_snapshot.json`（11 格版本行）与 `f_prompt_literals.json`（3640 条，
 #: 只换 prompt_version / model_surface，reason=version_bumped）；tool golden 未动（工具声明没改）、
 #: 契约基线未动 ⇒ 本表重钉 agent golden 与 f_prompt_literals 两格（其余六份未动）。
+#: 2026-12-18 p396（G 排版/H 美观/F+E example/动作指针 + L5/L6 policy 与单表整合）：
+#: 按官方 `refreeze_goldens.py --write` 重冻 agent golden 与 tool golden
+#: （tool golden 因 L6 摘 `doc.proof_manuscripts_table`：130→129、G 56→55、声明少一件），
+#: 并按 `test_the_f_prompt_literals_are_frozen.py --write` 重冻 `f_prompt_literals.json`
+#: （3680 条，只换 prompt_version p395→p396 / model_surface 等，reason=version_bumped）。
+#: 同时 `tool_declaration_baseline.json` 做了契约记账（L6 摘 `doc.proof_manuscripts_table`：n_tools 130→129、
+#: 移出 declarations/added、记入 removed、清其 amendment；L4 `attack.step.params` 的 product 现值重记）
+#: ⇒ 该格也按现值重钉。本表按现值重钉这四格（其余四份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797484056689386100,
-            "38c202f293ab35fa90b76da489722f2fa4aa19672fa6fd7e060fff82f44a8fd6"),
+            1797571568689705700,
+            "d53754b70d50cd69acaf71e07ad76a105a38e6b561078cc57997a864673714e2"),
     "tests/golden/tool_surface_snapshot.json": (
-            1797440478535554600,
-            "6bc38f2d73a6707b5bd4e21ed96773b0b9a7ba8cc9a91dfdb1c03e40d5230482"),
+            1797571576149128300,
+            "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1797436243245723100,
-        "7f9a7f051110121d59f82f5d8dce1bfa3dc58048928f1eb54e4d1167e2e3cb0b"),
+        1797572653377435100,
+        "0f0bfec12b83acc2a60558182b328f2a991183614d1bd2f79e6e2ea2e8a49797"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797484049512895900,
-        "3f7645601c7e88b5bf66e2b9d2e7e8a8697a443ce188daf9d81ed59e34795716"),
+        1797571514933684700,
+        "ea01fdee3c6716017bcffcb0d1c43a342a32228441b8fd1168977b7b3007315d"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

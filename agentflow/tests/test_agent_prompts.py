@@ -2776,7 +2776,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION: str = "p395"
+_FROZEN_PROMPT_VERSION: str = "p396"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3106,15 +3106,15 @@ _FROZEN_PROMPT_VERSION: str = "p395"
 #:   逐字未动（只差版本行）。两格按 `scripts/recompute_prompt_digests.py --write`
 #:   的现算值重算，不是手抄。
 _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
-    "A": "beb482e133060466e2ac098514c32347952413fe36a1dc3517af56c4b4539495",
-    "B": "8d5163d25618e077ac0828db59fd5318415f00c4d9723ff8dcdb73fb3770c0f2",
-    "C": "5865a26324dd91369faaf0b63ffcefe9e3758cc7524a130bfbd5819901b0ce75",
-    "D": "7e0776da3eff9fd046914d1505088d354db86f4ed0dd0db180bcc0201dddc032",
-    "E": "5042c9692969f9efca05084cc93770775d1355152335b49854b8745b71dcd42b",
-    "F": "ff5ad5032735f2b7a980d2088f8ec6576fe7c15de14ea7554155347aab5848fd",
-    "G": "9afc196aeaf1562ce2222e77af1e9142da63f7613306fce1e34b0e2ef808132f",
-    "H": "478a2ce729fd8a9eb2579fe5d2e7ffd92705e1e15d62185af86a779a355b1064",
-    "V": "2f145b8f78b278577398099503efe66e981092648db8b3e37fc26092111cba0a",
+    "A": "fe342e06fb43269c1b69c9a5135d43f44c17ad30d54727a062b352e06653a5c0",
+    "B": "57b9028386d87445126265840ef660b4d857c08e22379c8e66bf64146d9a5dd7",
+    "C": "507239ad49ace8facb39d3905c8372b67342e0a977e80e48de509261a98435b8",
+    "D": "d496e7479bfb2aede8b4251f284520f1e2f37fadd7c28d957c246a0f34bd053e",
+    "E": "feb3eb02bcdb13e1abb65fde7eaf705d5958a8fb074b629e8ed8bdb9b7a19f71",
+    "F": "5230b5a206c3093c3dd57cfb71305c2a340293608d8fd6544463a2b277e2fa1d",
+    "G": "c28b64945003668635b100eccd98e3c0b821e5424735242b55f070362829e36c",
+    "H": "89ec4b2c12ec7a7b5475a859f773f0f18495f02f0bc35d6cb87863dd8fcb4002",
+    "V": "d2b8329fa4110ab9ecacba195858029442df683e19e909bb1d0d745b4b1f5808",
     "L": "e600a8a4566b457c82480f693c273a8d139508a01a8b057119564c6b06c78b3a",
     "M": "f48c552c53310a2b47e235d044afda16a2563387e90410d38735cef47c92093a",
 }

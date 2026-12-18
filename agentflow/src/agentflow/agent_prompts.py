@@ -36,7 +36,7 @@ from . import toolface as _TF
 #: 同一条渲染链（位置仍是 `SECTION_ORDERS["A_SEARCH_STYLE"]`，渲染逐字节不变）。
 from .specs.a import SEARCH_STYLE as _A_SEARCH_STYLE
 from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDERS
-PROMPT_VERSION = "p395"
+PROMPT_VERSION = "p396"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1695,6 +1695,18 @@ def _action_param_phrase(role: str, spec: Any, tool: Any) -> str:
     return "，" + "；".join(bits)
 
 
+def _skill_pointer_text(role: str, action: str) -> str:
+    """动作→手册的指针（只写 title，不写路径/正文；全文本来就在 `SKILLS_INDEX`）。
+
+    没有登记 ⇒ 空串（不猜一本）。指针由 `agent_skills.ACTION_SKILL_POINTERS` 一处给出，
+    `validate()` 核它指到的书真的在教这个动作。
+    """
+    rows = agent_skills.pointers_for_action(str(role), str(action))
+    if not rows:
+        return ""
+    return "；手册：" + "".join(f"《{s.title}》" for s in rows)
+
+
 def _action_pointer_line(role: str, spec: Any, tool: Any) -> str:
     """动作面的一行：短名 + 指针句 + 产出（产出不在工具面，留在这里不算第二份）。
 
@@ -1704,8 +1716,9 @@ def _action_pointer_line(role: str, spec: Any, tool: Any) -> str:
     renamed = ACTION_TOOL_RENAMES.get((str(role), str(spec.action))) == str(tool.name)
     where = f"（工具面那件叫 `{tool.name}`，短名与它不同）" if renamed else ""
     ret = f"；产出：{spec.returns}" if spec.returns else ""
+    handbook = _skill_pointer_text(role, spec.action)
     return (f"- {spec.action}：{ACTION_POINTER_MARK}{where}"
-            f"{_action_param_phrase(role, spec, tool)}{ret}。")
+            f"{_action_param_phrase(role, spec, tool)}{ret}{handbook}。")
 
 
 #: 动作表的"副作用"那一栏怎么念给人看。
@@ -1745,7 +1758,7 @@ def actions_lines(role: str, registry: Any = None) -> list[str]:
         effect_text = _ACTION_SIDE_EFFECT_WORDS.get(
             str(spec.side_effect), str(spec.side_effect))
         out.append(f"- {spec.action}：{spec.summary}{_params_hint(spec, drop=seams)}；"
-                   f"副作用 {effect_text}{returns}")
+                   f"副作用 {effect_text}{returns}{_skill_pointer_text(role, spec.action)}")
     return out
 def _duty_of(role: str) -> str:
     brief = ROLE_BRIEFS.get(role)

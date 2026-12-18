@@ -5496,3 +5496,17 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p395
+
+#: p395 → p396（2026-12-18，G 排版/H 美观/F+E example/动作指针 + L5/L6 policy 与单表整合）
+
+- G 手册 `成稿-正文自己写`：旧「长路径 / 长哈希」节整节换成「排版与展示：转写不是照抄，也要好读」；证明稿转写按论文阅读重排（每个独立步骤空行分段、长而重要的公式整行展示、正文与附录都不得越出版心；D-47 的 `长路径`/`可断行`/`\\path{`/`\\allowbreak`/`整串`/`20pt` 六针脚逐条保留）。
+- H 手册 `审校-每条发现都要能复核`：末尾追加「文本美观度：H 自己读、自己判（不是机械门；与审稿清单 A/B/C 并列）」四条（过长模块能否分段、重要长公式、独立证明步骤、PDF 越界）；明确 H 自行分析、不设阈值、不做机械扫描、不用禁用词表、不新增门号。
+- F 手册 / E 手册 + `attackround.py`：补玩具例子（`kind="example"`）教学 —— 由 F 在动作里给 `proposition_kind="example"`、E 只认 `e-proof` 穷举通道；`PRODUCT_SPECS["proof"]` / `HANDED_PRODUCT_SCHEMA` 描述同步。
+- 动作指针：`agent_skills.ACTION_SKILL_POINTERS` / `pointers_for_action` + `agent_prompts` 动作行 `；手册：《…》`（只写 title，不写路径）；A/B/C/D/E/F/G/H/V 的渲染面因此换值（L/M 未变，只差版本行）。
+- L5/L6：`specs/g.py` 唯一对应表 + AI 声明预防；`specs/h.py` 作者身份与 AI 声明判断档（独立 policy bullet，非词表）；`papermapping.py` 摘第二渲染器、改短 `mapping-appendix` 说明、加固定 `ai-disclosure.tex`；`doc_tools.py` 摘 `doc.proof_manuscripts_table`（工具总数 130→129、G 56→55）；docs 重生成（ROLE-GUIDE 等）。
+- 按规抬 p396：摘要重算，A/B/C/D/E/F/G/H/V 九格漂移（L/M 只差版本行）；`f_prompt_literals.json` 重冻（3680 条）；agent golden 与 tool golden 重冻；`FROZEN_PINS` / `_VERSION_ARTIFACTS` 重钉；warm 两档按 p396 重落（如环境允许）；`VOLATILE_FACT_SETS` 追加 p396（键集仍 15 格、同 sha）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p396

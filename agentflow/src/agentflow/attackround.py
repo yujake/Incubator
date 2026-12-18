@@ -99,9 +99,10 @@ PRODUCT_SPECS: dict[str, str] = {
         "（V 会按这个读）："
         "**缝是正确的事实变成错误证明的地方**，不许用措辞跳过去。"
         "可选 `proposition_kind`：这一条命题的种类标签（theorem / lemma / proposition / "
-        "corollary / conjecture / example）—— 玩具例子写 `example`（业主 2026-11-07：它只是"
+        "corollary / conjecture / example）—— 玩具例子 / 反例构造写 `example`（业主 2026-11-07：它只是"
         "给人看的标签，处理与普通命题一致）。给了就落进手稿头的 `- 命题类型：`、等级仍按"
-        "凭据算；不给就照旧。**注意它不叫 `kind`**：`kind` 在这一份产物里是产物类别"
+        "凭据算；不给就按 `conjecture` 落（之后只会被抬成 theorem / lemma）。**注意它不叫 `kind`**："
+        "`kind` 在这一份产物里是产物类别"
         "（proof / reduction 那一格），一个键只有一种意思。"),
     "dead_end": (
         "这一轮走不下去。要给受控 `reason`（" + "、".join(DEAD_END_REASONS) + " 之一）、"
@@ -195,8 +196,9 @@ HANDED_PRODUCT_SCHEMA: dict[str, Any] = {
                 "enum": list(HANDED_PROPOSITION_KINDS),
                 "description": (
                     "`kind=proof` 的这一条命题的种类（可选）：下层的引理写 `lemma`、"
-                    "主定理写 `theorem`（其余还有 proposition / corollary / conjecture / "
-                    "example）。给了就落进手稿头的 `- 命题类型：`，B 收 V 签之后按它落 "
+                    "主定理写 `theorem`；**玩具例子 / 反例构造写 `example`**（照样落稿、过形态闸、"
+                    "送 V 签；G 收进正文时用 `Example` 环境），其余还有 proposition / corollary / "
+                    "conjecture。给了就落进手稿头的 `- 命题类型：`，B 收 V 签之后按它落 "
                     "`statements.kind`；**不给就按 `conjecture` 落**（证据齐了只会被抬成 "
                     "`theorem`）。它**不是** `kind`：`kind` 是产物类别（proof / reduction）。"),
             },

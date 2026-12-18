@@ -2180,6 +2180,11 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
     {"version": "p395", "count": 15,
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p395（2026-12-17）：恢复被 p392 压缩误裁的 F 手册原文（8 条 F 契约红）；修版本账段头不重复旧版号（2 条账读法红）；"
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p396", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p396（2026-12-18，G 排版/H 美观/F+E example/动作指针 + L5/L6 policy 与单表整合）："
+             "G 手册整节换「排版与展示」、H 手册加「文本美观度」四条、F/E 加 example 教学与动作指针；"
              "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
 )
 
