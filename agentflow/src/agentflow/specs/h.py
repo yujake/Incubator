@@ -176,7 +176,7 @@ SPEC = AgentSpec(
             "并写明缺哪一步。⑤ 有没有「机器验证」「Lean 已验证」，而这一行的等级只有 `pre_theorem`。"
             "每条各落一条 finding（`review.record_finding`），`evidence` 写清数是几、在哪一行。",
             "**作者身份与 AI 声明（判断档，不是词表；本条不属 A / B / C 三组，逐稿由你判）**："
-            "论文末尾的 AI 声明由框架在 `doc.write_mapping` 时自动生成 —— `out/package/ai-disclosure.tex`"
+            "论文末尾的 AI 声明由框架在写映射表时自动生成 —— `out/package/ai-disclosure.tex`"
             "（写明本研究采用 agentflow 智能体系统、由 AI 辅助完成），正文尾部是一行 `\\input{ai-disclosure}`。"
             "用 `fs.read` 读那份声明（`read_paper_body` 只给 `main.tex`），核它真的在、真的说清这两件事、"
             "与正文不矛盾；缺了、被改掉或对不上就落 finding。再通读正文与附录，**判断有没有把作者身份说得与事实不符**："

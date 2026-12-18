@@ -5510,3 +5510,16 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p396
+
+#: p396 → p397（2026-12-18，全量收口后 3 处提示词面修正：H 声明去工具名、D 指针收敛、E example 压缩）
+
+- `specs/h.py` 的 H 声明 bullet：去掉 H 没有的 `doc.write_mapping` 字样，改成「由框架在写映射表时自动生成」（模型面不再点名自己拿不到的工具）。
+- `agent_skills.ACTION_SKILL_POINTERS`：去掉 `D.propose_question` / `D.assess` 两条（D 的 prompt 超出 82 字上限）；D 的动作行回落到不挂手册指针的形态。对应测试 `test_skill_action_pointers_are_on_the_action.py` 的 `HOT_ACTIONS` 同步去掉 D 两项。
+- `agent_skills.py` 的 E 穷举手册：example 教学段压缩为 83 字（E prompt 59268→58894 ≤ 58895；手册 2070→1696 ≤ 1700）；example 教学的语义（只认 `e-proof` 穷举证明）保留。
+- 同步的判据调整（非提示词正文）：`test_the_chain_report_lands_with_a_body`（无身份夹具不写产出者）、`test_mapping_shows_ledger_kind_and_signature`（`ZH_TEX` 加一句中文使语言稳定为 zh）、`test_e_dedup`（删手册后只核 `###` 标题行，因指针行仍含 title）。
+- 按规抬 p397：摘要重算，仅 D/E/H 三格内容漂移（其余角色只差版本行）；`f_prompt_literals.json` 重冻（3680 条，version_bumped）；agent golden 重冻（tool golden 报 `[same]`，未动）；warm 两档按 p397 重落；`FROZEN_PINS` / `_VERSION_ARTIFACTS` 按现值重钉；`VOLATILE_FACT_SETS` 追加 p397（键集仍 15 格、同 sha）。
+
+## 键集
+未变（15 格）。
+
+本笔 = p397

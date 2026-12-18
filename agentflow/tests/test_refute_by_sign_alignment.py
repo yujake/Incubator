@@ -143,11 +143,14 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 2026-12-18 p396 收口：warm 两档按 p396 真跑（off $0.061534 / on $0.063962，合计 $0.125496；
 #: 末两行 version=p396）、agent golden 与 tool golden 按 `refreeze_goldens.py --write` 重冻；
 #: 三格按现值重钉。tool golden 的改动来自 L6 摘 `doc.proof_manuscripts_table`（130→129），不是本批误冻。
+#: 2026-12-18 p397 收口（H 声明去工具名 / D 指针去两条 / E example 压缩）：warm 两档按 p397 真跑
+#: （off $0.068416 / on $0.072832，合计 $0.141248；末两行 version=p397）；agent golden 重冻
+#: （tool golden 报 `[same]`，未动）；三格按现值重钉。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "f1ccca281bbc536714792b579a197406ff715b1431bfc333b1c0069c222fe137",
+        "51e0eddf5ebfe44efd90eba2565b0eab53718683e50aaf383008d207b7d2a3c5",
     "tests/golden/agent_surface_snapshot.json":
-        "d53754b70d50cd69acaf71e07ad76a105a38e6b561078cc57997a864673714e2",
+        "48679d7cdacf0e300164196967e852cf7aa70a658ae350a15270fe2578d362a2",
     "tests/golden/tool_surface_snapshot.json":
         "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8",
 }

@@ -98,7 +98,9 @@ def _assert_landed_and_readable(st: Store, rep) -> str:
     text = md_file.read_text(encoding="utf-8")
     # 2026-11-27（MSOWN）：盘上那份现在带稿头（产出者 / 报告号 / 稿号），正文原样跟在后面。
     assert rep.markdown in text, "盘上的正文与返回对象不是同一份"
-    assert "- 产出者：" in text and f"- 报告号：{rep.report_id}" in text, text[:300]
+    # 2026-12-18：本夹具没有 tasks/名册（无实例码）⇒ 稿头不写 `- 产出者：`（不回退角色名）；有身份码的 C 稿头由 test_msown / test_artifact_write_sites 判。
+    assert f"- 报告号：{rep.report_id}" in text, text[:300]
+    assert "- 产出者：agent-C" not in text, text[:300]
     assert text.strip(), "正文是空的 —— 这正是 persist() 要拒的那一种"
     assert "## 目标" in text and "## 结论" in text, text[:400]
     assert row["payload"]["target"] == rep.payload["target"], row["payload"]

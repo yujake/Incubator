@@ -1990,16 +1990,7 @@ def _e_skills() -> tuple[Skill, ...]:
 
 B 收录时按地址读到这份稿、从稿上读到那一签，并把它记成「**还没洗过**」：**第二阶段**再逐个**优化**（改正文），优化后**重拿**一次 **V 签** 再替换（第 ⑥ 款最后一句）。你交出去的是「可优化的起点」，不是终版 —— 别把「签到了」读成「这条证明到此为止」。
 
-## 玩具例子（`kind="example"`）的边界：只认穷举证明（`e-proof`）
-
-如果这条穷举证明只是一条给人看的**玩具例子**（或构造出来的反例），在 `E.run_experiment` 里写
-`kind="example"`：它照样落稿、过同一道形态闸、送 V 签，等级仍按凭据现算；手稿头会落
-`- 命题类型：example`，B 收录时按它落台账 `statements` 的 `kind=example` 行，G 收进正文时用
-`Example` 环境（不是 Lemma / Theorem）。
-
-**只有穷举证明（`e-proof`：`exhaustive=true` 且 `design` / `enumeration` / `search_space`
-三件套齐）这一档才生效**；普通数值（`e-num`）通道一律落 `conjecture`，写 `kind="example"`
-也不会变 —— 别把 `kind` 当 `method` 的替代，更不要把普通数值强报成穷举。
+玩具例子只认 `e-proof`：`e-proof`（三件套齐）写 `kind="example"`；`e-num` 仍落 `conjecture`，标了也不生效。
 """,
         ),
         Skill(
@@ -4463,8 +4454,6 @@ ACTION_SKILL_POINTERS: dict[str, tuple[str, ...]] = {
     "B.open_polish_copy": ("优化-登记完一批就逐个洗",),
     "C.gaps": ("结构-先定位再下钻",),
     "C.proof_chain": ("自然路径-循序渐进优先且绕弯不选",),
-    "D.propose_question": ("立题-精确到能动手", "理解-先弄清内涵与外延"),
-    "D.assess": ("立题-精确到能动手", "理解-先弄清内涵与外延"),
     "E.run_experiment": ("穷举证明-拿签与上报收养", "反例优先", "小例先行-先算最小情形"),
     "F.create_plan": ("拆解-子目标要能独立核",),
     "F.step": ("推进-中间成果一处一条", "交付-证明要能被别人复核"),

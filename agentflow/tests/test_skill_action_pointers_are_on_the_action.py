@@ -47,8 +47,6 @@ HOT_ACTIONS: tuple[str, ...] = (
     "B.open_polish_copy",
     "C.gaps",
     "C.proof_chain",
-    "D.propose_question",
-    "D.assess",
     "E.run_experiment",
     "F.create_plan",
     "F.step",

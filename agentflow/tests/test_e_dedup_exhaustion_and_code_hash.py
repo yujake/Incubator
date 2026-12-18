@@ -387,7 +387,9 @@ def test_f_deleting_the_manual_without_a_pointer_turns_d_red(prompts: dict[str, 
     text = str(prompts["text"])
     stripped = _strip_skill_block(text)
     assert stripped != text, "反真空没删到那一份手册"
-    assert _skill_title() not in stripped, "手册标题还在 ⇒ 没删干净"
+    # 动作行现在会挂 `；手册：《title》` 指针；删手册后标题仍可能出现在指针里，
+    # 所以这里核「手册那一节的标题行 `### <title>` 不在了」，不是全文不许出现 title。
+    assert f"### {_skill_title()}" not in stripped, "手册正文标题行还在 ⇒ 没删干净"
     missing = _rules_missing(stripped)
     assert missing, "整段删掉之后 d 仍然绿 ⇒ d 没在量手册那一份的规则"
     missing_ids = {rid for rid, _src, _needle in missing}

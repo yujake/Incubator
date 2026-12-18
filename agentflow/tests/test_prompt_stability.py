@@ -2185,7 +2185,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
      "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
      "note": "抬版本 p396（2026-12-18，G 排版/H 美观/F+E example/动作指针 + L5/L6 policy 与单表整合）："
              "G 手册整节换「排版与展示」、H 手册加「文本美观度」四条、F/E 加 example 教学与动作指针；"
-             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+             "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+    {"version": "p397", "count": 15,
+     "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+     "note": "抬版本 p397（2026-12-18，全量收口后 3 处提示词面修正）：H 声明 bullet 去掉 H 没有的 "
+             "`doc.write_mapping` 字样（改为「由框架在写映射表时自动生成」）、D 的 ACTION_SKILL_POINTERS 去掉 "
+             "D.propose_question / D.assess 两条（D prompt 超 82 字）、E 穷举手册 example 段压到 83 字"
+             "（E prompt 59268→58894≤58895、手册 2070→1696≤1700）；facts 落点一格未动 ⇒ facts 键集仍 15 格、"
+             "count / keys_sha256 与上一格同值"}
 )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

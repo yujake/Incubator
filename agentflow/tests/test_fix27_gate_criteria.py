@@ -141,10 +141,14 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 同时 `tool_declaration_baseline.json` 做了契约记账（L6 摘 `doc.proof_manuscripts_table`：n_tools 130→129、
 #: 移出 declarations/added、记入 removed、清其 amendment；L4 `attack.step.params` 的 product 现值重记）
 #: ⇒ 该格也按现值重钉。本表按现值重钉这四格（其余四份未动）。
+#: 2026-12-18 p397（全量收口后 3 处提示词面修正：H 声明去 `doc.write_mapping` 字样、D 指针去两条、E example
+#: 段压缩）：按官方 `refreeze_goldens.py --write` 只重冻 **agent golden**（tool golden 报 `[same]`，未动），
+#: `f_prompt_literals.json` 按 `--write` 重冻（3680 条，version_bumped）；本表重钉 agent golden 与
+#: f_prompt_literals 两格（tool golden / tool_declaration_baseline 及其余四份未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797571568689705700,
-            "d53754b70d50cd69acaf71e07ad76a105a38e6b561078cc57997a864673714e2"),
+            1797576190600716400,
+            "48679d7cdacf0e300164196967e852cf7aa70a658ae350a15270fe2578d362a2"),
     "tests/golden/tool_surface_snapshot.json": (
             1797571576149128300,
             "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8"),
@@ -152,8 +156,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
         1797572653377435100,
         "0f0bfec12b83acc2a60558182b328f2a991183614d1bd2f79e6e2ea2e8a49797"),
     "tests/fixtures/f_prompt_literals.json": (
-        1797571514933684700,
-        "ea01fdee3c6716017bcffcb0d1c43a342a32228441b8fd1168977b7b3007315d"),
+        1797576180623856600,
+        "ce32db003236e5c67d55ceac87d07d5f3da39637c88fc24a8770a0649b13de72"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
