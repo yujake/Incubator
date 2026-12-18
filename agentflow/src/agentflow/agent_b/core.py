@@ -200,49 +200,32 @@ class _Core:
         if not self.auto_secretary:
             return self.secretary
         # 2026-12-18：B 的 own.* 动作走 LocalBackend 的确定性实例（不是 LLM 循环里那只
-        # 已 bind_task 的 Secretary）。`LocalBackend.call` 已经把任务号与实例标签挂在
-        # ContextVar 上，但这一层改前派生秘书既没传 instance 也没 bind_task ⇒
-        # `_writer_identity_cells` 恒空、`created_by` 恒为角色级 `secretary-B`：
-        # 自产概念因此永远 attribution_unknown，B 的欠优化收工门不拦（实测真机
-        # 烟测 t-000003 的 B1 仍写 secretary-B）。这里按挂点把两格接上。
-        _tid, _inst = "", ""
+        # 已 bind_task 的 Secretary）。这里只把 ContextVar 里的实例标签接到 write_actor；
+        # 不 bind_task（那会把秘书台账改成分片，D→B 指针链读 `out/secretary/B.jsonl` 会空）。
+        # 任务号留给 secretary_concept 的 ambient 兜底读数，见那里的注释。
+        _inst = ""
         try:
-            from ..conductor import current_task_id as _cur_tid
             from ..identity import current_instance as _cur_inst
 
-            _tid = str(_cur_tid() or "")
             _inst = str(_cur_inst() or "")
         except Exception:  # noqa: BLE001 —— 读不到挂点就按原样（角色级）派生
-            _tid, _inst = "", ""
+            _inst = ""
         if self.secretary is not None:
-            self._bind_ambient_secretary(self.secretary, task_id=_tid)
             return self.secretary
         try:
             from ..secretary import for_role_wired
 
-            self.secretary = for_role_wired("B", root=self.store.root, store=self.store,
-                                            instance=_inst)
+            self.secretary = for_role_wired("B", root=self.store.root, store=self.store)
+            if _inst:
+                from ..identity import actor_for as _actor_for
+
+                self.secretary.instance = str(_inst)
+                self.secretary.write_actor = _actor_for("B", _inst)
         except Exception as exc:  # noqa: BLE001 —— 派生失败 ⇒ 写路径关闭，但不许静默
             self.secretary = None
             self.secretary_problem = (f"秘书派生失败（{type(exc).__name__}: {exc}）⇒ "
                                       "命题的写路径整体关闭")
-            return self.secretary
-        self._bind_ambient_secretary(self.secretary, task_id=_tid)
         return self.secretary
-
-    @staticmethod
-    def _bind_ambient_secretary(secretary: Any, *, task_id: str = "") -> None:
-        """把当前这一笔 Own 动作的任务号绑到 B 的秘书上（失败不带走写路径）。"""
-        tid = str(task_id or "")
-        if secretary is None or not tid:
-            return
-        try:
-            if str(getattr(secretary, "task_id", "") or "") != tid:
-                bind = getattr(secretary, "bind_task", None)
-                if callable(bind):
-                    bind(tid)
-        except Exception:  # noqa: BLE001 —— 绑不上只是少一格归属，不挡写
-            pass
 
     def _conflict_scope(self, tx) -> list[dict] | None:
         """把"图里已有的关系"交给 I6 闸门 —— 从当前事务里读，不新开事务。

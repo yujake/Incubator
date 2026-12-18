@@ -4,7 +4,7 @@
 ## 口径（2026-12-01 业主：「明确：概念是合法依赖」；2026-11-11 已签概念可读）
 
 F 读台账的命题门槛是 `pre_theorem`（`depsection.citable_pool`）。概念没有等级轴
-（`grade=not_applicable`），**不进可引池、不能当命题依据**；但这不是「F 读不到它」：
+（`grade=not_applicable`），不进可引池、不能当命题依据；但这不是「F 读不到它」：
 - `agent_f/manuscript.citable_statements()` 有一条已签概念分支：`reviewed=true` 的概念
   逐条列进 F 的提示词（号 + label + 正文），并明说「可读，可作定义类依赖写进 `cites`，
   不可当命题引」；未签的只报条数；

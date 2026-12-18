@@ -164,6 +164,19 @@ def _ingest_concept(st: Store) -> tuple[str, str]:
     return sid, rel
 
 
+def _register_concept_only(st: Store) -> tuple[str, str]:
+    """只登记概念（不写/不签良定义证明）：按 2026-12-18 新口径，它仍欠一份
+    良定义证明 ⇒ 候选面是 `well_defined` 的空白稿，等 B 在占位处写四件。"""
+    b = _b(st)
+    reg = b.register_statement(
+        kind="concept", label="红色互连集", origin="own_result", self_authored=True,
+        statement_full=DEF, statement_text=DEF,
+        line_range={"label": "self-defined: 彩排里自立的定义"},
+        quote_reason="自产概念：定义就在这一行上，没有引文面可核")
+    assert reg.get("ok") is True, reg
+    return str(reg.get("stmt_id") or ""), ""
+
+
 def _cand(st: Store, sid: str) -> dict:
     got = CL.statements_optimization_candidates(st)
     return next(dict(r) for r in (got.get("rows") or [])
@@ -400,35 +413,35 @@ def test_d_definition_class_gets_the_well_defined_tier_and_the_four_requirements
         tmp_path) -> None:
     """d：概念（定义类）在优化轮拿到 `well_defined` 档，且开出的副本就是它那份论证。"""
     st = _ws(tmp_path)
-    sid, source_rel = _ingest_concept(st)
+    sid, _rel = _register_concept_only(st)
     cand = _cand(st, sid)
     assert str(cand.get("kind")) == "concept", cand
     assert str(cand.get("prompt_class")) == "well_defined", cand
     assert (cand.get("draft") or {}).get("available") is True, cand
-    assert str((cand.get("draft") or {}).get("path")) == source_rel, cand
+    assert str((cand.get("draft") or {}).get("source")) == "blank", cand
+    assert str((cand.get("draft") or {}).get("path")) == "", cand
 
-    source_before = (pathlib.Path(st.root) / source_rel).read_bytes()
     stage = _beat(st)
     opened = list(stage.get("opened") or [])
     assert len(opened) == 1, stage
     rec = opened[0]
     assert str(rec.get("prompt_class")) == "well_defined", rec
-    assert str(rec.get("path")) == "manuscripts/B/b-proof-000001.md", rec
+    assert str(rec.get("path")) == "manuscripts/B/b-proof-000000.md", rec
     prompt = dict(rec.get("prompt") or {})
     problems = _well_defined_problems(prompt)
     assert problems == [], "；".join(problems)
-    # 开出的副本是那份良定义论证的复制版（源稿一个字节没动）
+    # 开出的空白 b 稿：命题原文取台账定义、证明是四件占位句（不是旧证明文本）
     copy_rel = str(rec.get("path") or "")
     copy_text = (pathlib.Path(st.root) / copy_rel).read_text(encoding="utf-8")
-    assert WELDEF.split("\n")[0] in copy_text, copy_text[:400]
-    assert (pathlib.Path(st.root) / source_rel).read_bytes() == source_before
+    assert DEF in copy_text, copy_text[:400]
+    assert "待写：良定性证明（存在 / 与选择无关 / 范围与类型 / 无循环）" in copy_text, copy_text[:400]
 
 
 def test_d_reverting_the_tier_to_draft_pending_turns_it_red(
         tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     """d 反真空：把该档退回 `draft_pending` ⇒ 优化轮拿到的就是空提示词、同一把尺子红。"""
     st = _ws(tmp_path)
-    _ingest_concept(st)
+    _register_concept_only(st)
     monkeypatch.setitem(OP.PROMPTS, "well_defined",
                         {**OP.PROMPTS["well_defined"],
                          "status": "draft_pending", "prompt": ""})
@@ -444,7 +457,7 @@ def test_d_reverting_the_tier_to_draft_pending_turns_it_red(
 def test_e_definition_and_theorem_take_different_tiers(tmp_path) -> None:
     """e：定义类走 `well_defined`，非定义类走 `theorem`；两档正文不是同一套。"""
     st = _ws(tmp_path)
-    concept_sid, _rel = _ingest_concept(st)
+    concept_sid, _rel = _register_concept_only(st)
     theorem_sid, _rel2 = _ingest_theorem(st)
     assert str(_cand(st, concept_sid).get("prompt_class")) == "well_defined"
     assert str(_cand(st, theorem_sid).get("prompt_class")) == "theorem"

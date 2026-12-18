@@ -512,6 +512,34 @@ def absolute_identity(store: Any = None, role: Any = "", *, task_id: Any = None,
     return out
 
 
+def fill_statement_identity(data: dict, secretary: Any) -> dict:
+    """给一行 statements 的 created_by_role / created_by 补上实例级出生号（2026-12-18）。
+
+    B 的 own.* 动作走 LocalBackend 的确定性 AgentB（秘书不 bind_task，以免台账改分片），
+    `_writer_identity_cells` 读不到台账号；这里现读同一笔调用挂着的任务号补 `created_by`。
+    读不到就保持空串（unknown，不拿角色名兜底）。只在缺 `created_by` 时补。
+    """
+    try:
+        cells = secretary._writer_identity_cells()
+        data["created_by_role"] = str(cells.get("role_actor") or "")
+    except Exception:  # noqa: BLE001
+        pass
+    if str(data.get("created_by") or ""):
+        return data
+    try:
+        from .conductor import current_task_id as _cur_tid
+
+        tid = str(_cur_tid() or "")
+        if tid:
+            got = absolute_identity(getattr(secretary, "store", None),
+                                    getattr(secretary, "role", ""), task_id=tid)
+            if str(got.get("code") or ""):
+                data["created_by"] = str(got.get("code") or "")
+    except Exception:  # noqa: BLE001 —— 读不到只是少一格归属，不挡这一笔
+        pass
+    return data
+
+
 def same_task(a: Any, b: Any) -> str:
     """两条绝对编码是不是同一个：`same` / `foreign` / `unknown`（只比编码本身）。
 

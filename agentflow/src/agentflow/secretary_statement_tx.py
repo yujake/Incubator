@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from . import schema as S
 from . import statementledger as SL
+from . import identity as _ID_tx
 from typing import Mapping
 
 from .secretary_concept import (  # noqa: F401 — 这些名字由 secretary_concept 定义
@@ -511,8 +512,7 @@ class StatementTxMixin:
             data = self._annotate_proposition(
                 row.to_dict(), adj, proof_no=(requested_no if requested_no >= 1 else 1),
                 route=route)
-            # D6 / R2：身份与角色级分开两格（见 `_statement_from` / `_writer_identity_cells`）。
-            data["created_by_role"] = str(self._writer_identity_cells().get("role_actor") or "")
+            data = _ID_tx.fill_statement_identity(data, self)
             # ---- C（2026-11-19 FIX186）：命题行同笔能指回它的稿 --------------------
             #
             # 改前 `manuscript_id` / `manuscripts` 只在"往在册那一行追加证明"

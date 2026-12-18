@@ -222,6 +222,23 @@ class ConceptMixin:
             # （`created_by` = 实例级绝对编码；`created_by_role` = 角色级 actor）。
             # 读不出编码 ⇒ 退回 actor（记录格），读侧仍判 unknown，不拿角色名兜底。
             cells = self._writer_identity_cells()
+            # 2026-12-18：own.* 动作走 LocalBackend 的确定性 AgentB，它的秘书没有
+            # bind_task（bind 会把台账改分片，D→B 指针链读 B.jsonl 会空）⇒ 这里用
+            # 同一笔调用挂着的任务号现查一次实例级出生号；读不到就退回 write_actor。
+            if not str(cells.get("instance_code") or ""):
+                try:
+                    from .conductor import current_task_id as _cur_tid
+                    from . import identity as _ID_amb
+
+                    _tid_amb = str(_cur_tid() or "")
+                    if _tid_amb:
+                        _got_amb = _ID_amb.absolute_identity(
+                            self.store, self.role, task_id=_tid_amb)
+                        if str(_got_amb.get("code") or ""):
+                            cells = dict(cells)
+                            cells["instance_code"] = str(_got_amb.get("code") or "")
+                except Exception:  # noqa: BLE001 —— 读不到只是少一格归属，不挡这一笔
+                    pass
             data = CR.concept_statement(stmt_id=sid, label=name, definition=full,
                                         aliases=alias_list, source_lit_id=lit,
                                         doc_id=doc_id,
