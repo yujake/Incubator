@@ -618,6 +618,9 @@ def register_or_rewrite(
     - `mode="rewritten"`：同一条命题的重写（`## 证明` 就地换；`proof_no` 恒 1，
       老盘 `-pN` 沿用 N —— 一个稿号一份文件一份证明）；
     - `ok=False` 时 `refused` 是受控码，盘上一个字节都不动（`written=False`）。
+    `author` 与 `- 产出者：`（2026-12-18 L2）：`author` 仍是写者 actor（claims.owner /
+    ARTIFACTS.producer 的展示记录格，语义不变）；稿头写实例级绝对编码（`_inst_code`；
+    无码不写这一行、不回退 actor 名）。
     """
     at_text = str(at or "") or _now()
     mid = str(manuscript_id or "").strip()
@@ -758,7 +761,7 @@ def register_or_rewrite(
     text = _head_for_new_version(
         text, proof_no=proof_no, new_sha=new_sha, new_fp=new_fp, label=label,
         kind=kind, mode=mode, entry=entry, at_text=at_text, versions_line=versions_line,
-        family=_MID_HEAD.family_of_rel(rel) or str(family or ""), author=_who)
+        family=_MID_HEAD.family_of_rel(rel) or str(family or ""), producer=_inst_code)
     # 2026-11-28（业主：「改稿后当然要刷新 sha」）：抬头那一行一律按这一份要落盘的正文现算，
     # 不是按入参 proof_text 算。两者在常规路径上相等；不等的那一次（洗稿 / 基稿替换 /
     # 小节归一之后字节变了）正是真机上抬头与正文对不上的来路。

@@ -498,11 +498,16 @@ def test_persist_writes_markdown_file_and_registers_report_row(demo):
     assert out["markdown_path"].startswith("manuscripts/C/c-analysis-"), out
 
     path = demo.root / out["markdown_path"]
-    # 2026-11-27（MSOWN）：稿头写归属（产出者 / 报告号 / 稿号），正文原样跟在后面 ——
+    # 2026-11-27（MSOWN）：稿头写归属（报告号 / 稿号），正文原样跟在后面 ——
     # 判据看「正文在不在 + 稿头齐不齐」，不再要求文件字节等于 markdown。
+    # 2026-12-18（L2）：`- 产出者：` 写实例级绝对编码；这个 fixture 没有任务 / 名册
+    # ⇒ 读不到码 ⇒ 不写那一行，绝不回退 `agent-C` 角色名。
     written = path.read_text(encoding="utf-8")
     assert path.exists() and rep.markdown in written
-    assert "- 产出者：" in written and f"- 报告号：{rid}" in written
+    assert f"- 报告号：{rid}" in written
+    head = written.split(rep.markdown, 1)[0]
+    assert "- 产出者：agent-C" not in head, head
+    assert "- 产出者：" not in head, head
     rows = demo.rows("analysis_reports")
     assert [r["report_id"] for r in rows] == [sealed, rid], (
         "第一条是分析器自己落的、第二条是这次显式 persist 落的")

@@ -98,7 +98,7 @@ def test_a_manuscript_without_a_registration_row_is_not_writable(tmp_path):
     rel = "manuscripts/C/c-analysis-000007.md"
     target = st.root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("\n- 产出者：agent-C-C1\n\n正文\n", encoding="utf-8")
+    target.write_text("\n- 产出者：t-000010\n\n正文\n", encoding="utf-8")
     reg = _registry(st, "agent-C-C1")
     reg.call("fs.read", {"path": rel}, role="C")
     got = reg.call("fs.write", {"path": rel, "content": "改", "overwrite": True}, role="C")

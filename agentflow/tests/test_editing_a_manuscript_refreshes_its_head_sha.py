@@ -35,7 +35,7 @@ def _head_sha(text: str) -> str:
 
 
 def _good_manuscript() -> str:
-    return ("# 手稿\n\n- 正文sha：{sha}\n- 产出者：agent-F-F1\n\n"
+    return ("# 手稿\n\n- 正文sha：{sha}\n- 产出者：t-000001\n\n"
             "## 命题\n" + PROPOSITION + "\n\n## 证明\n" + PROOF + "\n")
 
 
@@ -57,7 +57,7 @@ def test_a_text_without_a_proof_section_is_left_alone():
 
 
 def test_a_head_without_the_sha_line_is_not_given_one():
-    text = "# 手稿\n\n- 产出者：agent-F-F1\n\n## 命题\n" + PROPOSITION + "\n\n## 证明\n" + PROOF + "\n"
+    text = "# 手稿\n\n- 产出者：t-000001\n\n## 命题\n" + PROPOSITION + "\n\n## 证明\n" + PROOF + "\n"
     assert PR.refresh_head_sha(text) == text
 
 

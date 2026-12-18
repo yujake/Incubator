@@ -8203,6 +8203,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             author=str(_b_ident.get("actor") or getattr(self, "actor", "") or "agent-B"),
             task_id=str(_b_ident.get("task_id") or ""),
             instance=str(_b_ident.get("instance") or ""),
+            # 稿头 `- 产出者：` 的实例级绝对编码（与 F 的调用点同一形）；无码 ⇒ 空串，
+            # 由 `register_or_rewrite` 保证不拿 actor 名兜底。
+            instance_code=str(_b_ident.get("instance_code") or ""),
             store=self.store,
             identity=_b_ident)
         out = dict(got)

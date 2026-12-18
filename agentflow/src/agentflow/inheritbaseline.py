@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from . import schema as S
+from . import inherit_signers as SIGNS
 from .inherit_closure import INHERIT_TABLES
 from .inherit_renumber import _family_and_id, rewrite_manuscript_bytes
 from .secretary_ledger import NONTRIVIALITY_LEDGER, SECRETARY_DIR
@@ -92,9 +93,13 @@ def prepare_staged_files(*, copied_source: Mapping[str, str],
         family, old_id = _family_and_id(rel)
         if family and dest_rel.startswith("manuscripts/"):
             new_id = str((ms_maps.get(family) or {}).get(old_id, old_id))
+            # 2026-12-18 L2：继承件的 `- 产出者：` 写成源工作区名（与签者格同形：
+            # `source-workspace:<源工作区名>`），避免源工作区的绝对码 / 名册名与目标
+            # 工作区撞号。`copied_sha` 在下面按改写后字节现算 ⇒ 文件字节 sha 跟随。
             data = rewrite_manuscript_bytes(source_path.read_bytes(), old_id=old_id,
                                             new_id=new_id, rel_map=rel_map,
-                                            id_maps=id_maps)
+                                            id_maps=id_maps,
+                                            producer_label=SIGNS.source_label(source))
         else:
             data = source_path.read_bytes()
         staged[dest_rel] = data

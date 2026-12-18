@@ -227,6 +227,13 @@ class AnalysisReport:
             ) from exc
 
         who = actor or self.created_by or "agent-C"
+        # 稿头 `- 产出者：` 写实例级绝对编码（2026-12-18 L2；与 ARTIFACTS 的
+        # `instance_code` 同一读口）；`who` 仍留给 `created_by` / 事务 actor 等
+        # 展示与记录格（本轮不改 `created_by` 的语义）。无码 ⇒ 不写这一行，不回退角色名。
+        from .. import identity as _IDENT
+
+        _who_cells = _IDENT.resolve_identity(st, "C", actor=str(who or ""))
+        _producer_code = str(_who_cells.get("instance_code") or "").strip()
         out_dir = Path(reports_dir) if reports_dir else (Path(st.root) / "work" / "C")
         # 2026-11-27（MSOWN）：C 的分析报告稿改成落在 `manuscripts/C/`、用 C 自己的稿号
         # （族 `c-analysis`，号源 `cmanuscript`）—— 与 A 的汇报稿一样"一个角色一套稿号"。
@@ -249,8 +256,10 @@ class AnalysisReport:
             body = self.markdown
             if use_family_landing:
                 # 稿头：归属与台账身份都写清（`manuscriptown` 只读 `产出者` 这一行判写权）
+                _owner_line = (f"- 产出者：{_producer_code}\n"
+                               if _producer_code else "")
                 body = (f"# C 的分析报告（{self.kind}）\n\n"
-                        f"- 产出者：{who}\n- 报告号：{rid}\n- 报告种类：{self.kind}\n"
+                        f"{_owner_line}- 报告号：{rid}\n- 报告种类：{self.kind}\n"
                         f"- 稿号：{cid}（族 c-analysis）\n\n" + body)
             abs_path.parent.mkdir(parents=True, exist_ok=True)
             _atomic_write_text(abs_path, body)
@@ -278,12 +287,10 @@ class AnalysisReport:
         # 在，"这一条没有归属"由异常大声说出（不是被回滚盖住）。
         # `reports_dir` 指到工作区外时这里同样会失败 —— 那是"产物离开沙箱"，本该报。
         from .. import artifacts as A
-        from .. import identity as _IDENT
 
         _producer = str(who or "agent-C").strip()
         if _producer.startswith("agent-"):
             _producer = _producer[len("agent-"):]
-        _who_cells = _IDENT.resolve_identity(st, "C", actor=str(who or ""))
         _entry, _problem = A.record_or_problem(
             st.root, path=rel_name, producer=_producer or "C",
             kind=f"analysis-report-{self.kind}",
@@ -300,5 +307,4 @@ class AnalysisReport:
                 f"`agentflow artifacts record {rel_name} --producer {_producer or 'C'}`）")
         return {"report_id": rid, "markdown_path": rel_name, "abs_path": str(abs_path)}
 from ..specs.c import SPEC  # noqa: E402,F401
-
 

@@ -40,12 +40,16 @@ OWNER_MARK = "- 产出者："
 def head_for_new_version(text: Any, *, proof_no: int, new_sha: str, new_fp: str,
                          label: Any, kind: Any, mode: str, entry: Mapping[str, Any],
                          at_text: str, versions_line: str,
-                         family: Any = "", author: Any = "") -> str:
+                         family: Any = "", producer: Any = "") -> str:
     """把稿头元信息改成本笔这一版（`proofregistry._head_for_new_version` 的实现）。
 
     住在 `proofoutcomes` 只为控 `proofregistry` 的体量（它是 800 行线的顶格文件）；
     头部改写仍只用 `proofregistry` 的那两把尺（`_head_of` / `_rewrite_head`），
     不另写一份切节实现。
+
+    `producer` 是稿头 `- 产出者：` 的值：实例级绝对编码（`t-…`），不是 actor /
+    名册名（2026-12-18 L2）。空串 ⇒ 不改写/不插入这一行（`_rewrite_head` 只在值非空时
+    动这一格），绝不回退 actor 名。
     """
     from . import manuscriptform as _MF_PO
     from . import proofregistry as _PR_PO
@@ -53,7 +57,7 @@ def head_for_new_version(text: Any, *, proof_no: int, new_sha: str, new_fp: str,
     head_now = _PR_PO._head_of(text)
     head_new = _PR_PO._rewrite_head(head_now, {
         FAMILY_MARK: str(family or ""),
-        OWNER_MARK: str(author or ""),
+        OWNER_MARK: str(producer or ""),
         _PR_PO.SHA_MARK: new_sha, _PR_PO.FINGERPRINT_MARK: new_fp,
         _MF_PO.LABEL_MARK: str(label or ""),
         _PR_PO.KIND_MARK: (str(kind or "") if mode == _PR_PO.MODE_REGISTERED

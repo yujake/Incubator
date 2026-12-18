@@ -29,6 +29,33 @@ def _ws(tmp_path: pathlib.Path) -> Store:
     return st
 
 
+def _seed_identity(st: Store, role: str, name: str) -> str:
+    """给这一族造一个名册项并把调用挂在该 task 上；返回该实例的出生号（绝对编码）。"""
+    from agentflow import conductor as CON
+    from agentflow import identity as ID
+    from agentflow import schema as S
+    from agentflow import secretary as SEC
+
+    parent, child = "t-000001", "t-000010"
+    for task_id, task_role, par in ((parent, "D", None), (child, role, parent)):
+        with st.tx("tasks", actor="test") as tx:
+            tx.upsert("tasks", {
+                "task_id": task_id, "role": task_role, "action": "",
+                "called_by": "M" if par is None else "D",
+                "parent_task_id": par, "depth": 1 if par is None else 2,
+                "input_key": task_id, "status": "running", "outcome": None,
+                "started_at": S.now_iso(), "ended_at": None, "detail": "跑着",
+                "instance": ""})
+    sec = SEC.Secretary("D", root=st.root, store=st)
+    got = sec.roster_add(owner=parent, role=role, task_id=child, brief="x",
+                         want_name=name)
+    assert got.get("problem") == "", got
+    code = str(ID.absolute_identity(st, role, task_id=child,
+                                    instance=str(got.get("name") or ""))["instance_code"])
+    assert code, "夹具自己的出生号都读不到 ⇒ 这一组判据接错了"
+    return code
+
+
 def test_a_reports_are_generated_into_their_own_folder_with_their_own_numbers(tmp_path):
     """① A 的汇报稿是产出链自动渲染的：落 manuscripts/A/a-report-<号>.md，号来自 A 自己的号源。
 
@@ -55,15 +82,23 @@ def test_a_reports_are_generated_into_their_own_folder_with_their_own_numbers(tm
 
 def test_c_analysis_reports_land_in_the_c_folder_with_c_numbers(tmp_path):
     """② C 的分析稿落在 manuscripts/C/，稿号是 c-analysis 族的号，report_id 仍是台账身份。"""
+    from agentflow import conductor as CON
+
     st = _ws(tmp_path)
+    code = _seed_identity(st, "C", "C1")
     rep = AnalysisReport(kind="proof_chain", summary="一次分析", markdown="# 正文", payload={"x": 1})
-    info = rep.persist(st, actor="agent-C-C1")
+    with CON.calling_as("t-000010", "C", instance="C1"):
+        info = rep.persist(st, actor="agent-C-C1")
     assert info["markdown_path"] == "manuscripts/C/c-analysis-000000.md", info
     text = (st.root / info["markdown_path"]).read_text(encoding="utf-8")
-    assert "- 产出者：agent-C-C1" in text, text[:200]
+    # L2：稿头写实例级绝对编码（= 名册项出生号），不写 actor / 名册名。
+    assert f"- 产出者：{code}" in text, text[:200]
+    assert "- 产出者：agent-C-C1" not in text, text[:200]
     assert f"- 报告号：{info['report_id']}" in text, text[:200]
     rows = [dict(r) for r in st.rows("analysis_reports")]
     assert rows and rows[0]["markdown_path"] == info["markdown_path"]
+    # `created_by` 的语义本轮不动（仍是 actor 展示格）。
+    assert rows[0].get("created_by") == "agent-C-C1", rows[0]
 
 
 def test_an_instance_may_not_write_another_instances_manuscript(tmp_path):
@@ -72,11 +107,18 @@ def test_an_instance_may_not_write_another_instances_manuscript(tmp_path):
     rel = "manuscripts/A/a-report-000000.md"
     target = st.root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("# A1 的稿\n\n- 产出者：agent-A-A1\n\n正文\n", encoding="utf-8")
-    assert MO.write_refusal(st.root, rel, instance="agent-A-A1")["allowed"] is True
-    blocked = MO.write_refusal(st.root, rel, instance="agent-A-A2")
+    target.write_text("# A1 的稿\n\n- 产出者：t-000010\n\n正文\n", encoding="utf-8")
+    assert MO.write_refusal(st.root, rel, instance="t-000010")["allowed"] is True
+    blocked = MO.write_refusal(st.root, rel, instance="t-000011")
     assert blocked["allowed"] is False
     assert blocked["code"] == MO.CODE_OWNED_BY_OTHER, blocked
+    # 继承来的稿产出者是源工作区写法 ⇒ 任何当前实例的码都不是它 ⇒ 不可写。
+    origin_label = "manuscripts/A/a-report-000008.md"
+    (st.root / origin_label).write_text(
+        "# 继承稿\n\n- 产出者：source-workspace:ws-source\n\n正文\n", encoding="utf-8")
+    inherited = MO.write_refusal(st.root, origin_label, instance="t-000010")
+    assert inherited["allowed"] is False, inherited
+    assert inherited["code"] == MO.CODE_OWNED_BY_OTHER, inherited
 
 
 def test_an_unattributed_manuscript_is_refused_not_assumed_writable(tmp_path):
@@ -86,7 +128,7 @@ def test_an_unattributed_manuscript_is_refused_not_assumed_writable(tmp_path):
     target = st.root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("# 无产出者的旧稿\n", encoding="utf-8")
-    verdict = MO.write_refusal(st.root, rel, instance="agent-A-A1")
+    verdict = MO.write_refusal(st.root, rel, instance="t-000010")
     assert verdict["allowed"] is False
     assert verdict["code"] == MO.CODE_OWNER_UNKNOWN, verdict
 
@@ -131,15 +173,15 @@ def test_the_ownership_gate_is_what_blocks_a_second_instance(tmp_path, monkeypat
     rel = "manuscripts/A/a-report-000000.md"
     target = st.root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("# A1 的稿\n\n- 产出者：agent-A-A1\n\n正文\n", encoding="utf-8")
-    assert MO.write_refusal(st.root, rel, instance="agent-A-A2")["allowed"] is False
+    target.write_text("# A1 的稿\n\n- 产出者：t-000010\n\n正文\n", encoding="utf-8")
+    assert MO.write_refusal(st.root, rel, instance="t-000011")["allowed"] is False
 
     real = MO.write_refusal
     monkeypatch.setattr(MO, "write_refusal",
                         lambda root, p, *, instance: {"allowed": True, "code": "", "why": "桩",
                                                       "checked": True, "owner": "", "rel": p})
     try:
-        assert MO.write_refusal(st.root, rel, instance="agent-A-A2")["allowed"] is True
+        assert MO.write_refusal(st.root, rel, instance="t-000011")["allowed"] is True
     finally:
         monkeypatch.setattr(MO, "write_refusal", real)
-    assert MO.write_refusal(st.root, rel, instance="agent-A-A2")["allowed"] is False
+    assert MO.write_refusal(st.root, rel, instance="t-000011")["allowed"] is False

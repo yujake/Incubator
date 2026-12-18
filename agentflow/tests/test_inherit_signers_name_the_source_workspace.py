@@ -103,7 +103,7 @@ def _source_of(target: pathlib.Path, dest_rel: str) -> pathlib.Path:
 # ---------------------------------------------------------------- ① 正控
 
 def _signer_problems(target: pathlib.Path) -> list[str]:
-    """① 的检查函数：签者格是源工作区写法，且签绑定的正文 sha 逐字未变。"""
+    """① 的检查函数：签者格 / 产出方格是源工作区写法，且签绑定的正文 sha 逐字未变。"""
     problems: list[str] = []
     signs = _sign_rels(target)
     rows_files = _row_rels(target)
@@ -115,6 +115,11 @@ def _signer_problems(target: pathlib.Path) -> list[str]:
         env = doc.get("envelope") or {}
         if env.get("issued_by") != SOURCE_LABEL:
             problems.append(f"{rel} 的 envelope.issued_by 是 {env.get('issued_by')!r}")
+        artifact_producer = ((doc.get("manuscript_write") or {}).get("artifact")
+                             or {}).get("producer")
+        if artifact_producer != SOURCE_LABEL:
+            problems.append(
+                f"{rel} 的 manuscript_write.artifact.producer 是 {artifact_producer!r}")
         source_doc = json.loads(_source_of(target, rel).read_text(encoding="utf-8"))
         if doc.get("artifact_sha") != source_doc.get("artifact_sha"):
             problems.append(f"{rel} 的 artifact_sha 变了（签的正文 sha 不许动）")
@@ -132,8 +137,10 @@ def _signer_problems(target: pathlib.Path) -> list[str]:
             origin = IS.origin_of(row)
             if not origin:
                 # 既没有签者格、也没有 origin 的行不在这条判据的射程内（不是签者格）。
-                if row.get("verifier") or row.get("reviewer_instance_code"):
-                    problems.append(f"{rel} 的 {row.get('verification_id')} 有签者格却没有 origin")
+                if (row.get("verifier") or row.get("reviewer_instance_code")
+                        or row.get("producer_code")):
+                    problems.append(f"{rel} 的 {row.get('verification_id')} "
+                                    "有签者格 / 产出方格却没有 origin")
                 unsealed_rows += 1
                 continue
             if row.get("verifier") != SOURCE_LABEL:
@@ -143,6 +150,9 @@ def _signer_problems(target: pathlib.Path) -> list[str]:
                 problems.append(f"{rel} 的 {row.get('verification_id')} "
                                 f"reviewer_instance_code="
                                 f"{row.get('reviewer_instance_code')!r}")
+            if row.get("producer_code") != SOURCE_LABEL:
+                problems.append(f"{rel} 的 {row.get('verification_id')} producer_code="
+                                f"{row.get('producer_code')!r}")
             sealed_rows += 1
     if not sealed_signs or not sealed_rows:
         problems.append("继承来的签 / 复核行一份都没封 ⇒ 这条判据是真空的")
@@ -184,6 +194,9 @@ def test_b_original_signer_source_path_and_inherit_time_are_readable(inherited) 
         source_doc = json.loads(_source_of(target, rel).read_text(encoding="utf-8"))
         assert (origin.get("signer") or {}).get("issued_by") == \
             (source_doc.get("envelope") or {}).get("issued_by"), (rel, origin)
+        assert (origin.get("producer") or {}).get("producer") == \
+            ((source_doc.get("manuscript_write") or {}).get("artifact")
+             or {}).get("producer"), (rel, origin)
         sentence = IS.origin_reading(doc)
         assert SOURCE_NAME in sentence and source_resolved in sentence, sentence
         assert str((source_doc.get("envelope") or {}).get("issued_by")) in sentence, sentence
@@ -204,12 +217,21 @@ def test_b_original_signer_source_path_and_inherit_time_are_readable(inherited) 
             if source_row.get("reviewer_task_id"):
                 assert signer.get("reviewer_task_id") == \
                     str(source_row.get("reviewer_task_id")), (rel, index)
+            producer = origin.get("producer") or {}
+            if source_row.get("producer_code"):
+                assert producer.get("producer_code") == \
+                    str(source_row.get("producer_code")), (rel, index, producer)
+            if source_row.get("producer_name"):
+                assert producer.get("producer_name") == \
+                    str(source_row.get("producer_name")), (rel, index, producer)
     # 继承读数里也有一格（不需要读盘就能看到这一趟封了几份签 / 几行）。
     reading = got["readings"]["signers"]
     assert reading["source"] == SOURCE_LABEL, reading
     assert reading["signs"] == len(signs), reading
     assert reading["rows"] == sum(len(_rows(target / rel)) for rel in _row_rels(target)), reading
-    assert reading["cells"] == reading["rows"] * 2 + reading["signs"], reading
+    # 2026-12-18 L2：每行多封一格 `producer_code`，每份签多封一格
+    # `manuscript_write.artifact.producer` ⇒ 行 2 格 + 签 2 格 + 行 1 格产出方。
+    assert reading["cells"] == reading["rows"] * 3 + reading["signs"] * 2, reading
     # 网页「签名者」那一列：主显示源工作区，悬停带原签者与继承时刻。
     row = _rows(target / _row_rels(target)[0])[0]
     cell = SC.verification_identity_rows([row], None)[0]

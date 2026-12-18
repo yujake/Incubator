@@ -737,7 +737,10 @@ def test_a2_the_real_entries_land_the_same_manuscript(tmp_path: pathlib.Path) ->
     # 它们属于登记那一档（K6④ 的口径，判据自己的用例是 `test_k5_k6_k7_*` 的 d3）。
     entry = PR.parse_entry(b_text)
     assert entry.get("family") == "b-proof", entry
-    assert str(entry.get("producer") or "").startswith("agent-B"), entry
+    # 2026-12-18 L2：稿头 `- 产出者：` 写实例级绝对编码；这一夹具没有任务 / 名册
+    # ⇒ 读不到码 ⇒ 不写这一行、不回退 `agent-B` 名册名（`producer == ""`）。
+    assert entry.get("producer") == "", entry
+    assert "- 产出者：agent-B" not in b_text, b_text.split("\n")[:8]
     assert "- 命题号：" not in b_text, b_text.split("\n")[:8]
     assert "- 命题号：" not in f_unsigned, f_unsigned.split("\n")[:8]
     assert "- 证明号：" not in b_text, b_text.split("\n")[:8]

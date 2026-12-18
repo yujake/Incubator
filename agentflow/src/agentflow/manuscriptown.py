@@ -4,8 +4,13 @@
 业主口径（2026-11-27，逐字）：「一个角色实例只对自己产出的稿负责，对别的实例产出的稿无写权」。
 
 ## 归属记在哪
-稿头那一行 `- 产出者：agent-B-B1`（各族的写口本来就会写）。这里只读它，不新开归属表 ——
+稿头那一行 `- 产出者：`（各族的写口本来就会写）。这里只读它，不新开归属表 ——
 同一件事两处记，迟早漂。
+
+2026-12-18（L2）：新写稿的产出者是实例级绝对编码（`t-…`，名册项出生号；不是
+actor / 名册名）；继承件的产出者是 `source-workspace:<源工作区名>`（见
+`inherit_signers`）；旧盘仍可能是 `agent-B-B1` 这类名册名。`write_refusal` 的
+`instance` 请传实例级绝对编码（`identity.absolute_identity(...)["code"]`）。
 
 ## 三态（不折平）
 - 稿不在盘上 ⇒ `owner=""`、`checked=True`、`newly_created=True`：这是新建，归属由写它的实例登记；
@@ -50,7 +55,7 @@ _MS_IN_TEXT = re.compile(r"manuscripts/[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+\.md")
 
 
 def owner_of_text(text: str) -> str:
-    """稿头的产出者实例（`agent-B-B1` 这种）；没有 ⇒ 空串。"""
+    """稿头的产出者格（新写：`t-…`；继承：`source-workspace:<源>`；旧稿：`agent-…`）；没有 ⇒ 空串。"""
     for line in str(text or "").splitlines()[:30]:
         raw = line.strip().lstrip("-").strip()
         if raw.startswith(OWNER_PREFIX):
@@ -88,9 +93,12 @@ def write_refusal(root: Any, rel: str, *, instance: str) -> dict[str, Any]:
     """这一笔写入允不允许：`{allowed, code, why, owner, checked}`。
 
     - 新建（稿不在盘上）⇒ 允许；
-    - 归属 == 本实例 ⇒ 允许；
+    - 归属 == 本实例的实例级绝对编码（`instance`）⇒ 允许；
     - 归属是别的实例 ⇒ 拒（`manuscript_owned_by_other_instance`）；
     - 归属查不出（无 `产出者` / 读不出）⇒ 拒（`manuscript_owner_unknown`），不折成"允许"。
+
+    `instance` 是实例级绝对编码（`t-…`，不是 actor / 名册名）；继承件的
+    `source-workspace:<源>` 永不等于任何当前实例码 ⇒ 同样走「别的实例」那条受控拒。
     """
     got = owner_reading(root, rel)
     who = str(instance or "").strip()
@@ -362,4 +370,3 @@ def review_dispatch_reading(root: Any, *, caller: Any = "", target: Any = "V",
 def _is_superior(role: Any) -> bool:
     """调用方是不是 D / M（上级代派允许，但要留痕）。"""
     return str(role or "").strip() in SUPERIOR_ROLES
-

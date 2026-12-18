@@ -85,12 +85,21 @@ class _WriteReport:
         if not base.is_dir():
             return ""
         who = str(self.actor or "").strip()
+        # 2026-12-18 L2：新稿的 `- 产出者：` 写实例级绝对编码；有码按码认回。
+        # 无码（直调 / 夹具）时头部没有产出者行 ⇒ 按仍然写着的 `- 智能体：`actor`` 认回，
+        # 否则同一实例重跑会每次换号（a2 的"一个稿号一份文件"当场红）。
+        from .. import identity as _IDENT_FIND
+
+        _code = str(_IDENT_FIND.resolve_identity(
+            self.store, "D", actor=who).get("instance_code") or "").strip()
+        marker = (f"- 产出者：{_code}" if _code
+                  else (f"- 智能体：`{who}`" if who else ""))
         for path in sorted(base.glob("d-research-*.md")):
             try:
                 head = path.read_text(encoding="utf-8")[:600]
             except OSError:
                 continue
-            if who and f"- 产出者：{who}" not in head:
+            if marker and marker not in head:
                 continue
             shape = _MFAM.classify_manuscript(path.relative_to(Path(self.store.root)).as_posix())
             if shape.get("tier") == _MFAM.TIER_FAMILY:
@@ -116,6 +125,13 @@ class _WriteReport:
         rows = sorted(self.store.rows("research_questions"), key=lambda r: str(r.get("question_id")))
         analyses = getattr(self, "last_research", {}) or {}
         run_id = rows[-1]["question_id"] if rows else "0000"
+        # 2026-12-18 L2：稿头 `- 产出者：` 写实例级绝对编码（`resolve_identity` 的
+        # `instance_code`），不写 actor / 名册名；`self.actor` 仍在 `- 智能体：` 与
+        # ARTIFACTS 的展示格。无码 ⇒ 不写 `产出者` 行，不回退 actor 名。
+        from .. import identity as _IDENT_REPORT
+
+        _producer_code = str(_IDENT_REPORT.resolve_identity(
+            self.store, "D", actor=str(self.actor or "")).get("instance_code") or "").strip()
         from ..tools.doc_tools import resolve_out_path
 
         # 2026-11-27（业主：「D 用稿号」）：D 的研究稿也进"一个角色一套稿号" ——
@@ -143,7 +159,8 @@ class _WriteReport:
         lines.append(f"- 生成时间：{self._stamp()}")
         lines.append(f"- 智能体：`{self.actor}`；问题总数：{len(rows)}")
         # 稿头：归属与稿号（与 A/C 的报告同形；`manuscriptown` 只读 `产出者` 这一行）
-        lines.append(f"- 产出者：{self.actor}")
+        if _producer_code:
+            lines.append(f"- 产出者：{_producer_code}")
         if _num:
             lines.append(f"- 稿号：{_num}（族 d-research）")
         conf_desc = "，".join(
@@ -1811,5 +1828,3 @@ class _WriteReport:
                 f"- `exp:{one.get('experiment_id')}` 的稿 `{one.get('path')}` 这一趟没有代 B 登记："
                 f"{one.get('why') or '按携带单寻址'}")
         return lines
-
-

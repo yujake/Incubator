@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""经验继承里的签者格：把「谁签的」改写成「源工作区的谁签的」。
+"""经验继承里的签者格与产出方格：把「谁签的 / 谁产出的」改写成「源工作区的」。
 
 ## 业主裁定（2026-12-12，逐字）
 
@@ -20,6 +20,15 @@
 「这一签属于哪一份工作区」，而不是「哪一位演员」。演员标签与实例码不是判据，而是
 可追溯信息，全部留在 `inherit_origin` 这一格里（悬停 / 明细 / 读数都能读）。
 
+## 2026-12-18（L2）：产出者 / 产出码也走同一条口径
+
+稿头 `- 产出者：` 与 V 行的 `producer_code` 在最新设计下写的是实例级绝对编码
+（`t-…`）；继承件若原样保留源工作区的码会与目标工作区的 `t-…` 撞号（实测 66 行）。
+所以继承时：稿头 `- 产出者：`（`inherit_renumber.rewrite_manuscript_bytes`）、
+V 行的 `producer_code`（本模块 `ROW_PRODUCER_CELLS`）、签文件的
+`manuscript_write.artifact.producer` 一律写成 `source-workspace:<源工作区名>`；原值
+进 `inherit_origin.producer`。签绑定正文的 `artifact_sha` / `proof_sha` 与签者格不动。
+
 ## 哪些格算签者格（本仓逐格查过，2026-12-12）
 
 | 落点 | 格 | 算不算签者格 | 为什么 |
@@ -28,8 +37,9 @@
 | `verifications/pending/<sha>.jsonl` | `verifier` | 是 | 这一轮审校是谁做的；网页「签名者」那一列读的就是它 |
 | `verifications/pending/<sha>.jsonl` | `reviewer_instance_code` | 是 | 同一轮的实例级绝对编码；网页「签名者」那一列的主显示 |
 | `verifications/<命题号>.jsonl` | `verifier` / `reviewer_instance_code` | 是 | 同上（在册台账那一形） |
-| 签文件 | `manuscript_write.artifact.producer` | 否 | 这是稿的产出者（F/B/E），不是签者；正文由继承逐字搬来，改它等于改「谁写的正文」 |
+| 签文件 | `manuscript_write.artifact.producer` | 是（2026-12-18 L2） | 产出者展示格：继承件写成 `source-workspace:<源>`，原值进 `inherit_origin.producer`；`artifact.sha256/bytes` 由 `rewrite_sign` 按改写后字节更新，签绑定的 `artifact_sha` 不动 |
 | 签文件 | `written_by` / `manuscript_write.reading.signer` / 签块 `签名者=` | 否 | 这是收方秘书（落签人，`secretary:F|B|E`），是角色级稳定标签、不带实例码；签块那一行属于被继承的稿本身 |
+| `verifications/` 下各 `.jsonl` | `producer_code` | 是（2026-12-18 L2） | 产出方格（绝对编码）：继承件写成 `source-workspace:<源>`，原值进 `inherit_origin.producer`；`producer_name` 是展示名，原样保留 |
 | `statements` | `bits.evidence.reviewed_by.verifier` | 否 | 真机上只写角色级 `"V"` 或空串，没有演员标签可混淆 |
 
 「签绑定的正文 sha」一格都不动：`artifact_sha` / `proof_sha256` 是签的有效性凭据，
@@ -45,6 +55,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -58,6 +69,12 @@ ORIGIN_CELL = "inherit_origin"
 #: 台账行上的签者格（只这两格；`reviewer_task_id` 是记录格，只抄进 `inherit_origin`）。
 ROW_SIGNER_CELLS: tuple[str, ...] = ("verifier", "reviewer_instance_code")
 
+#: 台账行上的产出方格（2026-12-18 L2）：继承时也写成 `source-workspace:<源工作区名>`。
+#: 原值进 `inherit_origin.producer`；`producer_name` 是展示名，原样保留。
+#: 为什么：V 行的 `producer_code` 是绝对编码（2026-12-09 起）；继承件若原样保留
+#: 源工作区的码，会与目标工作区自己的 `t-…` 撞号（`01…` 那类撞号实测 66 行）。
+ROW_PRODUCER_CELLS: tuple[str, ...] = ("producer_code",)
+
 #: 签文件里的签者格（信封里的 `issued_by`）。
 SIGN_ISSUER_CELL = "issued_by"
 
@@ -67,6 +84,9 @@ LEDGER_REL = "data/inherit-ledger.json"
 #: `repair` 的快照与账（都在 `data/` 下，不碰表）。
 REPAIR_DIR = "data/repair-inherited-signers"
 REPAIR_LEDGER_REL = "data/repair-inherited-signers.jsonl"
+
+#: 稿头产出者那一行（中英文冒号，行首可有 `- `）；继承时改成 `source-workspace:<源>`。
+_PRODUCER_LINE_RE = re.compile(r"^(\s*-?\s*产出者[：:]\s*)(.*?)\s*$", re.M)
 
 
 # ---------------------------------------------------------------- 写法与辨认
@@ -95,6 +115,13 @@ def source_name_of(value: Any) -> str:
     if not text.startswith(SOURCE_LABEL_PREFIX):
         return ""
     return text[len(SOURCE_LABEL_PREFIX):].strip()
+
+
+def relabel_producer_text(text: str, label: str) -> str:
+    """把稿头已有的 `- 产出者：` 行值改成 `label`；没有这一行 / label 空 ⇒ 原样。"""
+    if not label:
+        return str(text)
+    return _PRODUCER_LINE_RE.sub(lambda m: f"{m.group(1)}{label}", str(text))
 
 
 def origin_of(doc: Any) -> dict[str, Any]:
@@ -129,6 +156,15 @@ def origin_reading(doc: Any) -> str:
         bits.append(f"原签时刻 {signer['signed_at']}")
     if bits:
         parts.append("；".join(bits))
+    producer = origin.get("producer")
+    producer = dict(producer) if isinstance(producer, Mapping) else {}
+    pbits: list[str] = []
+    if producer.get("producer_code"):
+        pbits.append(f"原产出码 {producer['producer_code']}")
+    if producer.get("producer_name"):
+        pbits.append(f"原产出名册名 {producer['producer_name']}")
+    if pbits:
+        parts.append("；".join(pbits))
     absent = origin.get("absent_signer_cells")
     if isinstance(absent, list) and absent:
         parts.append("源行原没有 " + " / ".join(str(one) for one in absent)
@@ -153,7 +189,8 @@ def origin_reading(doc: Any) -> str:
 # ---------------------------------------------------------------- 改写（继承落盘 / repair 共用）
 
 def _new_origin(*, source: Any, at: str, at_state: str, at_why: str,
-                signer: Mapping[str, Any]) -> dict[str, Any]:
+                signer: Mapping[str, Any],
+                producer: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """拼一份 `inherit_origin`（三态：`at_state` 由调用方给，不在这里猜）。"""
     out: dict[str, Any] = {
         "workspace": str(source or ""),
@@ -162,6 +199,10 @@ def _new_origin(*, source: Any, at: str, at_state: str, at_why: str,
         "at_state": str(at_state or ("recorded" if at else "not_recorded")),
         "signer": {str(k): str(v) for k, v in signer.items() if str(v or "").strip()},
     }
+    _producer = {str(k): str(v) for k, v in dict(producer or {}).items()
+                 if str(v or "").strip()}
+    if _producer:
+        out["producer"] = _producer
     why = str(at_why or "").strip()
     if why:
         out["at_why"] = why
@@ -186,30 +227,43 @@ def seal_row(row: Mapping[str, Any], *, source: Any, at: str = "",
              at_state: str = "", at_why: str = "",
              table: str = "verifications", ident: str = "",
              audits: list[dict[str, str]] | None = None) -> tuple[dict[str, Any], list[str]]:
-    """把一行台账的签者格改成源工作区写法，原值进 `inherit_origin`。
+    """把一行台账的签者格与产出方格改成源工作区写法，原值进 `inherit_origin`。
 
-    返回 `(新行, 改了哪几格)`；没有签者信息（两格都空）⇒ 原样返回、`[]`。
-    已经封过（值是 `source-workspace:`）⇒ 不改签者格；若这一趟来自另一份源，
+    返回 `(新行, 改了哪几格)`；没有签者信息、也没有产出方信息 ⇒ 原样返回、`[]`。
+    已经封过（值是 `source-workspace:`）⇒ 不改那一格；若这一趟来自另一份源，
     只在 `relayed` 里追加一段继承链（首签的源永远不被后来的源顶掉）。
 
-    两个格一起写：源行没有 `reviewer_instance_code`（2026-12-10 之前那版写侧不记）
-    时，也写成同一个源工作区写法 —— 业主口径是「签者一律写成源工作区」，而
-    「源行没有身份码」这件事进 `inherit_origin.absent_signer_cells`，不许丢。
+    - 签者两格（`verifier` / `reviewer_instance_code`）：源行没有
+      `reviewer_instance_code`（2026-12-10 之前那版写侧不记）时，也写成同一个源
+      工作区写法 —— 业主口径是「签者一律写成源工作区」，而「源行没有身份码」这件事
+      进 `inherit_origin.absent_signer_cells`，不许丢。
+    - 产出方一格（`producer_code`，2026-12-18 L2）：V 行里它是绝对编码；继承件
+      原样保留会与目标工作区的 `t-…` 撞号 ⇒ 同样写成源工作区写法，原值进
+      `inherit_origin.producer`（`producer_name` 是展示名，原样保留）。
+      `producer_code` 空、但 `producer_name` 非空的行也封成源工作区
+      （缺格进 `inherit_origin.absent_producer_cells`）。
     """
     got = dict(row or {})
-    values = {key: str(got.get(key) or "").strip() for key in ROW_SIGNER_CELLS}
-    if not any(values.values()):
+    signer_values = {key: str(got.get(key) or "").strip() for key in ROW_SIGNER_CELLS}
+    producer_values = {key: str(got.get(key) or "").strip() for key in ROW_PRODUCER_CELLS}
+    producer_name = str(got.get("producer_name") or "").strip()
+    has_producer = any(producer_values.values()) or bool(producer_name)
+    if not any(signer_values.values()) and not has_producer:
         return got, []
     # 已经封过的行只认第一次那个源（再继承不改首签的源，只追加 relayed 链）。
-    existing = next((text for text in values.values() if is_source_label(text)), "")
+    existing = next((text for values in (signer_values, producer_values)
+                     for text in values.values() if is_source_label(text)), "")
     label = existing or source_label(source)
     origin = origin_of(got)
     signer: dict[str, Any] = dict(origin.get("signer") or {}) if isinstance(
         origin.get("signer"), Mapping) else {}
+    producer: dict[str, Any] = dict(origin.get("producer") or {}) if isinstance(
+        origin.get("producer"), Mapping) else {}
     changed: list[str] = []
     absent: list[str] = []
+    absent_producer: list[str] = []
     for key in ROW_SIGNER_CELLS:
-        text = values[key]
+        text = signer_values[key]
         if text and not is_source_label(text):
             signer.setdefault(key, text)
         if text != label:
@@ -222,6 +276,23 @@ def seal_row(row: Mapping[str, Any], *, source: Any, at: str = "",
                                "from": text, "to": label,
                                "why": ("继承的 V 签：签者写成源工作区"
                                        "（原签者进 inherit_origin）")})
+    if has_producer:
+        for key in ROW_PRODUCER_CELLS:
+            text = producer_values[key]
+            if text and not is_source_label(text):
+                producer.setdefault(key, text)
+            if text != label:
+                if not text:
+                    absent_producer.append(key)
+                got[key] = label
+                changed.append(key)
+                if audits is not None:
+                    audits.append({"table": str(table), "id": str(ident), "field": key,
+                                   "from": text, "to": label,
+                                   "why": ("继承的产出方格写成源工作区"
+                                           "（原产出码进 inherit_origin.producer）")})
+        if producer_name:
+            producer.setdefault("producer_name", producer_name)
     if not changed:
         if origin and origin.get("workspace"):
             relayed = _relay(origin, source, at)
@@ -244,19 +315,35 @@ def seal_row(row: Mapping[str, Any], *, source: Any, at: str = "",
         for key, value in signer.items():
             merged.setdefault(key, value)
         kept["signer"] = merged
+        if producer:
+            kept_producer = dict(kept.get("producer") or {}) if isinstance(
+                kept.get("producer"), Mapping) else {}
+            for key, value in producer.items():
+                kept_producer.setdefault(key, value)
+            kept["producer"] = kept_producer
         if absent:
             kept["absent_signer_cells"] = absent
             kept["absent_why"] = (
                 "源行本来没有这一格（身份格是 2026-12-10 之后才加的）；"
                 "继承仍按业主口径写成源工作区，不把「没记」折成「没有签者」")
+        if absent_producer:
+            kept["absent_producer_cells"] = absent_producer
+            kept["absent_producer_why"] = (
+                "源行本来没有 producer_code（那一格还没记码）⇒ 继承仍按业主口径"
+                "写成源工作区，不把「没记」折成「没有产出方」")
         got[ORIGIN_CELL] = _relay(kept, source, at)
         return got, changed
     origin = _new_origin(source=source, at=at, at_state=at_state,
-                         at_why=at_why, signer=signer)
+                         at_why=at_why, signer=signer, producer=producer)
     if absent:
         origin["absent_signer_cells"] = absent
         origin["absent_why"] = ("源行本来没有这一格（身份格是 2026-12-10 之后才加的）；"
                                "继承仍按业主口径写成源工作区，不把「没记」折成「没有签者」")
+    if absent_producer:
+        origin["absent_producer_cells"] = absent_producer
+        origin["absent_producer_why"] = (
+            "源行本来没有 producer_code（那一格还没记码）⇒ 继承仍按业主口径"
+            "写成源工作区，不把「没记」折成「没有产出方」")
     got[ORIGIN_CELL] = origin
     return got, changed
 
@@ -265,42 +352,82 @@ def seal_sign(doc: Mapping[str, Any], *, source: Any, at: str = "",
               at_state: str = "", at_why: str = "",
               ident: str = "", audits: list[dict[str, str]] | None = None
               ) -> tuple[dict[str, Any], list[str]]:
-    """把签文件的 `envelope.issued_by` 改成源工作区写法（其余格一个都不动）。
+    """把签文件的 `envelope.issued_by` 与 `manuscript_write.artifact.producer`
+    改成源工作区写法（2026-12-18 L2）。
 
-    签的有效性靠 `artifact_sha` / `passes` / 台账锚点，不靠签者名；
-    `artifact_sha` / `manuscript_write` / `written_by` 都不在这里改。
+    签的有效性靠 `artifact_sha` / `passes` / 台账锚点，不靠签者名 / 产出者展示名；
+    `artifact_sha` / `body_sha256` / `signed_sha256` / `manuscript_write.artifact.sha256`
+    都不在这里改（`artifact.sha256` 由 `inherit_vsigns.rewrite_sign` 按改写后的字节
+    现算）。原值分别进 `inherit_origin.signer` / `inherit_origin.producer`。
     """
     got = dict(doc or {})
-    env = got.get("envelope")
-    if not isinstance(env, Mapping):
-        return got, []
-    env = dict(env)
     label = source_label(source)
-    issuer = str(env.get(SIGN_ISSUER_CELL) or "").strip()
     origin = origin_of(got)
-    if not issuer or is_source_label(issuer):
+    changed: list[str] = []
+    signer: dict[str, Any] = dict(origin.get("signer") or {}) if isinstance(
+        origin.get("signer"), Mapping) else {}
+    producer: dict[str, Any] = dict(origin.get("producer") or {}) if isinstance(
+        origin.get("producer"), Mapping) else {}
+    env = got.get("envelope")
+    if isinstance(env, Mapping):
+        env = dict(env)
+        issuer = str(env.get(SIGN_ISSUER_CELL) or "").strip()
+        if issuer and not is_source_label(issuer):
+            signer.setdefault(SIGN_ISSUER_CELL, issuer)
+            signed_at = str(got.get("at") or "").strip()
+            if signed_at:
+                signer.setdefault("signed_at", signed_at)
+            env[SIGN_ISSUER_CELL] = label
+            got["envelope"] = env
+            changed.append(f"envelope.{SIGN_ISSUER_CELL}")
+            if audits is not None:
+                audits.append({"table": "out/vsigns", "id": str(ident),
+                               "field": f"envelope.{SIGN_ISSUER_CELL}",
+                               "from": issuer, "to": label,
+                               "why": "继承的 V 签：签发者写成源工作区（原签发者进 inherit_origin）"})
+    write = got.get("manuscript_write")
+    if isinstance(write, Mapping):
+        write = dict(write)
+        artifact = write.get("artifact")
+        if isinstance(artifact, Mapping):
+            artifact = dict(artifact)
+            who = str(artifact.get("producer") or "").strip()
+            if who and not is_source_label(who):
+                producer.setdefault("producer", who)
+                artifact["producer"] = label
+                changed.append("manuscript_write.artifact.producer")
+                if audits is not None:
+                    audits.append({"table": "out/vsigns", "id": str(ident),
+                                   "field": "manuscript_write.artifact.producer",
+                                   "from": who, "to": label,
+                                   "why": "继承签的产出者写成源工作区（原产出者进 inherit_origin.producer）"})
+            write["artifact"] = artifact
+        got["manuscript_write"] = write
+    if not changed:
         if origin and origin.get("workspace"):
             relayed = _relay(origin, source, at)
             if relayed != origin:
                 got[ORIGIN_CELL] = relayed
                 return got, ["inherit_origin.relayed"]
         return got, []
-    signer: dict[str, Any] = dict(origin.get("signer") or {}) if isinstance(
-        origin.get("signer"), Mapping) else {}
-    signer.setdefault(SIGN_ISSUER_CELL, issuer)
-    signed_at = str(got.get("at") or "").strip()
-    if signed_at:
-        signer.setdefault("signed_at", signed_at)
-    env[SIGN_ISSUER_CELL] = label
-    got["envelope"] = env
+    if origin and origin.get("workspace"):
+        kept = dict(origin)
+        merged = dict(kept.get("signer") or {}) if isinstance(
+            kept.get("signer"), Mapping) else {}
+        for key, value in signer.items():
+            merged.setdefault(key, value)
+        kept["signer"] = merged
+        if producer:
+            kept_producer = dict(kept.get("producer") or {}) if isinstance(
+                kept.get("producer"), Mapping) else {}
+            for key, value in producer.items():
+                kept_producer.setdefault(key, value)
+            kept["producer"] = kept_producer
+        got[ORIGIN_CELL] = _relay(kept, source, at)
+        return got, changed
     got[ORIGIN_CELL] = _new_origin(source=source, at=at, at_state=at_state,
-                                  at_why=at_why, signer=signer)
-    if audits is not None:
-        audits.append({"table": "out/vsigns", "id": str(ident),
-                       "field": f"envelope.{SIGN_ISSUER_CELL}",
-                       "from": issuer, "to": label,
-                       "why": "继承的 V 签：签发者写成源工作区（原签发者进 inherit_origin）"})
-    return got, [f"envelope.{SIGN_ISSUER_CELL}"]
+                                  at_why=at_why, signer=signer, producer=producer)
+    return got, changed
 
 
 def seal_rows(rows: Iterable[Mapping[str, Any]], *, source: Any, at: str = "",

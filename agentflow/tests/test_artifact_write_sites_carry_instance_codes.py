@@ -48,6 +48,7 @@ from agentflow import artifacts as A
 from agentflow import conductor as CON
 from agentflow import identity as ID
 from agentflow import policy as P
+from agentflow import proofregistry as PR
 from agentflow import schema as S
 from agentflow import secretary as SEC
 from agentflow.agent_c._support import AnalysisReport
@@ -256,6 +257,70 @@ def test_a_each_instance_bearing_family_writes_its_birth_code(
     assert row["instance_code"] != row["roster_name"], row
     # `task_id` 是记录格：同一实例跨 summon 时它会变，但这里至少断言它没被当身份。
     assert row["task_id"] == CHILD, row
+
+
+# ---------------------------------------------------------------- a2：稿件头写实例码
+
+def test_a2_f_and_b_proof_headers_carry_the_instance_code(tmp_path):
+    """L2：F / B 证明稿稿头 `- 产出者：` = 实例级绝对编码（不是 actor / 名册名）。"""
+    for role in ("F", "B"):
+        st, root, code = _setup(tmp_path / role, role, f"{role}1")
+        got = PR.register_or_rewrite(
+            root, family=role, label="夹具", proposition=PROPOSITION,
+            proof_text=PROOF_TEXT, manuscript_id="000001",
+            author=f"agent-{role}-{role}1", task_id=CHILD, instance=f"{role}1",
+            instance_code=code, store=st)
+        assert got.get("ok") is True, got
+        rel = str(got.get("manuscript_path") or "")
+        text = (root / rel).read_text(encoding="utf-8")
+        assert f"- 产出者：{code}" in text, text[:500]
+        assert "- 产出者：agent-" not in text, text[:500]
+        # `author` 语义没变：ARTIFACTS.producer 仍是 actor 展示格，instance_code 是码。
+        row = _last(root, rel)
+        assert row["producer"] == f"agent-{role}-{role}1", row
+        assert row["instance_code"] == code, row
+
+
+def test_a3_analysis_and_research_headers_carry_the_instance_code(tmp_path):
+    """L2：C 分析稿 / D 研究稿的稿头 `- 产出者：` 也写实例级绝对编码。"""
+    root, rel, code = _run_analysis(tmp_path / "c", "gaps")
+    text = (root / rel).read_text(encoding="utf-8")
+    assert f"- 产出者：{code}" in text, text[:500]
+    assert "- 产出者：agent-" not in text, text[:500]
+    # `created_by` 的语义本轮不动（仍是 actor 展示格）。
+    from agentflow.store import Store
+
+    rows = [dict(r) for r in Store(root).rows("analysis_reports")]
+    assert rows and rows[0].get("created_by") == "agent-C-C1", rows[:1]
+
+    root2, rel2, code2 = _run_research_report(tmp_path / "d")
+    text2 = (root2 / rel2).read_text(encoding="utf-8")
+    head2 = text2.split("## 0.", 1)[0]
+    assert f"- 产出者：{code2}" in head2, head2[:500]
+    assert "- 产出者：agent-" not in head2, head2[:500]
+
+
+def test_a4_no_identity_code_means_no_producer_line_for_c_and_d(tmp_path):
+    """L2 反真空：拿不到实例码时稿头不写 `产出者`，绝不回退 `agent-C` / `agent-D`。"""
+    from agentflow.agent_c._support import AnalysisReport as _AR
+    from agentflow.agent_d import AgentD as _AD
+    from agentflow.store import Store
+
+    st_c = Store(tmp_path / "c" / "ws")
+    st_c.init()
+    info = _AR(kind="proof_chain", summary="s", payload={},
+               markdown="# 正文").persist(st_c, actor="agent-C-C1")
+    head_c = (st_c.root / info["markdown_path"]).read_text(
+        encoding="utf-8").split("# 正文", 1)[0]
+    assert "- 产出者：" not in head_c, head_c
+    assert "agent-C-C1" not in head_c, head_c
+
+    st_d = Store(tmp_path / "d" / "ws")
+    st_d.init()
+    written = pathlib.Path(_AD(st_d).write_report()).read_text(encoding="utf-8")
+    head_d = written.split("## 0.", 1)[0]
+    assert "- 产出者：" not in head_d, head_d[:500]
+    assert "- 产出者：agent-D" not in head_d, head_d[:500]
 
 
 # ---------------------------------------------------------------- b：框架级 = 设计如此

@@ -49,6 +49,7 @@ from typing import Any, Callable, Iterable, Mapping
 from . import manuscriptfamily as MF
 from . import manuscriptids as MIDS
 from . import schema as S
+from . import inherit_signers as SIGNS
 from .inherit_closure import INHERIT_TABLES, _as_rel
 
 #: 引用前缀 → 它指向哪张表（`schema.CITATION_PREFIXES` 的唯一声明面，这里只做反转）。
@@ -130,7 +131,6 @@ CITATION_RE = re.compile(r"(?<![\w#.-])([a-z][a-z0-9]*):(\d{4,6})(?![\w])")
 
 #: 稿头签块里那一格（裸稿号，不带前缀，所以 `CITATION_RE` 认不到它）。
 SIGN_CELL_RE = re.compile(r"(手稿号=)(\d{6})")
-
 
 # ---------------------------------------------------------------- 确定性顺序
 
@@ -744,13 +744,17 @@ def _rewrite_library_path(path: str, old_id: str, new_id: str) -> str:
 
 def rewrite_manuscript_bytes(raw: bytes, *, old_id: str, new_id: str,
                              rel_map: Mapping[str, str],
-                             id_maps: Mapping[str, Mapping[str, str]]) -> bytes:
+                             id_maps: Mapping[str, Mapping[str, str]],
+                             producer_label: str = "") -> bytes:
     """一份稿的字节：改稿头（`## 证明` 之前）与签块里的 `手稿号=`，正文一个字节不碰。
 
     为什么只动稿头：`正文sha` 是 `## 证明` 那一节的 sha（`depsection.proof_body`），
     改正文会让签对不上；而稿头里的 `手稿号` / `命题号=stmt:` / `实验号=exp:` 是身份格
     —— 不改 = 改名后 `identity_state=unmatched`（"签过了"读成"不是签"）。
     没有 `## 证明` 的稿（E 的数值实验稿）：只动签块那一行的 `手稿号=`，别的一律不碰。
+
+    `producer_label`（2026-12-18 L2）：非空时把稿头已有的 `- 产出者：` 行改成
+    `<producer_label>`（只改已有行、不补缺行；正文不碰 ⇒ `proof_sha` 不变）。
     """
     text = raw.decode("utf-8")
     lines = text.split("\n")
@@ -764,6 +768,8 @@ def rewrite_manuscript_bytes(raw: bytes, *, old_id: str, new_id: str,
         tail = "\n".join(lines[cut:])
         head = rewrite_text(head, rel_map, id_maps)
         head = SIGN_CELL_RE.sub(_cell, head)
+        if producer_label:
+            head = SIGNS.relabel_producer_text(head, producer_label)
         out = head + "\n" + tail
     else:
         # 没有 `## 证明` 的稿（E 的数值实验稿 / B 侧草稿）：`manuscript_proof_body`
@@ -773,6 +779,7 @@ def rewrite_manuscript_bytes(raw: bytes, *, old_id: str, new_id: str,
         for line in lines:
             if line.lstrip().startswith("- "):
                 line = SIGN_CELL_RE.sub(_cell, rewrite_text(line, rel_map, id_maps))
+                line = SIGNS.relabel_producer_text(line, producer_label)
             kept.append(line)
         out = "\n".join(kept)
     if out == text:

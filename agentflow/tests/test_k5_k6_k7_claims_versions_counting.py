@@ -215,6 +215,9 @@ def test_d3_the_manuscript_head_and_artifacts_carry_family_and_instance(tmp_path
     标签移到展示格 `roster_name`。写口 `register_or_rewrite` 收 `instance_code`
     （生产里 F/B 两处都显式递它，见 `agent_f/core.py` 与 `agent_b/register_statement.py`），
     所以这一条也按生产形态显式递码：顶层这一趟的出生号就是它自己的台账号。
+
+    2026-12-18（L2）：稿头 `- 产出者：` 也写这个实例级绝对编码（不是 actor 名）；
+    `author` 仍是 claims.owner / ARTIFACTS.producer 的 actor 展示格（语义不变）。
     """
     st = _ws(tmp_path)
     root = str(st.root)
@@ -225,13 +228,38 @@ def test_d3_the_manuscript_head_and_artifacts_carry_family_and_instance(tmp_path
     assert got.get("ok") is True, got
     text = (pathlib.Path(root) / str(got["manuscript_path"])).read_text(encoding="utf-8")
     assert "- 稿族：f-proof" in text, text[:500]
-    assert "- 产出者：agent-F-F1" in text, text[:500]
+    assert "- 产出者：t-000001" in text, text[:500]
+    assert "- 产出者：agent-F-F1" not in text, text[:500]
+    assert PR.parse_entry(text).get("producer") == "t-000001", text[:500]
     entry = json.loads(
         (pathlib.Path(root) / "ARTIFACTS.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert entry.get("family") == "f-proof", entry
     # `instance` = 实例级绝对编码（不是召唤标签）；标签只作展示读数。
     assert entry.get("instance") == "t-000001", entry
     assert entry.get("roster_name") == "F1", entry
+    assert entry.get("producer") == "agent-F-F1", entry
+
+
+def test_d4_no_instance_code_does_not_fall_back_to_the_actor_name(tmp_path):
+    """d4（L2 反真空）：没有实例码时稿头不写 `产出者`（绝不回退 actor / 名册名）。"""
+    st = _ws(tmp_path)
+    root = str(st.root)
+    got = PR.register_or_rewrite(
+        root, family="F", label="夹具", proposition=FULL, proof_text=BODY,
+        manuscript_id="000001", author="agent-F-F1", task_id="t-000001",
+        instance="F1")
+    assert got.get("ok") is True, got
+    text = (pathlib.Path(root) / str(got["manuscript_path"])).read_text(encoding="utf-8")
+    head = text.split("## 命题", 1)[0]
+    assert "- 产出者：" not in head, head
+    assert "agent-F-F1" not in head, head
+    # `author` 的语义没变：claims.owner 与 ARTIFACTS.producer 仍是 actor 展示格。
+    rel = str(got.get("manuscript_path") or "")
+    holder = json.loads(
+        (pathlib.Path(root) / MID.CLAIMS_REL).read_text(encoding="utf-8"))["claims"][rel]
+    assert holder.get("owner") == "agent-F-F1", holder
+    entry = json.loads(
+        (pathlib.Path(root) / "ARTIFACTS.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert entry.get("producer") == "agent-F-F1", entry
 
 
