@@ -112,6 +112,27 @@ def test_d_the_manuscript_dependency_section_gives_both_numbers_the_same_value()
         assert int(step["proof_no"]) == int(step["path_group"]), step
 
 
+def test_f_a_self_referencing_dependency_is_not_written_as_a_self_loop():
+    """f：source_stmt_id == 当前命题号 ⇒ 受控跳过（记 deps_unmappable），不落自环。
+
+    2026-12-20 orientation-2：concept 000004 与命题 000020 共用同一份证明正文，
+    对 000004 扫描时写出 used_by=stmt:000004 / source_stmt_id=000004 的自环，
+    使经过 000004 的所有 proof_chain 成环。非自引用的同批步骤照常落行。
+    """
+    tx = _Tx()
+    sec = object.__new__(SEC.Secretary)
+    sec.role = "B"                      # type: ignore[attr-defined]
+    out: dict[str, Any] = {"deps_unmappable": []}
+    n = sec._write_dep_steps(
+        tx,
+        [_step(source_stmt_id="000004"), _step(source_stmt_id="000001")],
+        stmt_id="000004", body={}, out=out)
+    deps = _deps(tx)
+    assert n == 1 and len(deps) == 1, (n, deps)
+    assert deps[0]["source_stmt_id"] == "000001", deps
+    assert out["deps_unmappable"] and out["deps_unmappable"][0]["ref"] == "stmt:000004", out
+
+
 def test_e_the_single_writer_still_sources_the_two_numbers_separately():
     """e：源码面 —— 唯一决定这两个号的地方两格仍取自两个表达式。
 
