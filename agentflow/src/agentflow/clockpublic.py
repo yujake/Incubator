@@ -57,6 +57,7 @@ __all__ = [
     "PURPOSE_SOURCES",
     "PATROL_DUE_HEAD",
     "PATROL_INTERVAL_SEC",
+    "patrol_interval_sec",
     "PATROL_REASON",
     "PATROL_ROLE",
     "ProgramSpan",

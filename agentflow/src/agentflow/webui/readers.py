@@ -5928,10 +5928,10 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
     from ..projects import DEFAULT_PROJECTS_DIR, ENV_PROJECTS_DIR
     from ..settings import (DEFAULT_MODEL_SLOT, ENV_LEAN_ENABLED, ENV_LOCK_TRACE,
                             LEAN_ENABLED_KEY, LOCK_KEYS, LOCK_SECTION, MODEL_KEYS,
-                            MODELS_SECTION, ROLE_SLOTS, SECRETARY_SECTION,
-                            SIGN_KEYS, SIGN_SECTION, TOOLCHAIN_KEYS, WORKSPACE_KEYS,
-                            env_or_setting, lean_enabled, lock_trace_enabled,
-                            sign_streak_need, sign_streak_reading)
+                               MODELS_SECTION, PATROL_KEYS, PATROL_SECTION, ROLE_SLOTS,
+                               SECRETARY_SECTION, SIGN_KEYS, SIGN_SECTION, TOOLCHAIN_KEYS,
+                               WORKSPACE_KEYS, env_or_setting, lean_enabled, lock_trace_enabled,
+                               patrol_interval_reading, sign_streak_need, sign_streak_reading)
     from ..toolchain import ENV_COQ_BIN, ENV_ISABELLE_BIN, ENV_LEAN_BIN
     from . import settingsraw as SRAW
 
@@ -6056,6 +6056,13 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
         sig_src[k] = str(sign_reading["source"])
     sig_eff["streak_need"] = str(sign_reading["value"])
     sig_env_src["streak_need"] = str(sign_reading["source_env"])
+    # ---- M 的定时轮查间隔（patrol.interval_min，20/30/50 分钟，缺省 20）：与发签门槛
+    # 同一条梯子（环境变量 > 设置文件 > 缺省），来源也逐格报。
+    patrol_reading = patrol_interval_reading()
+    patrol_eff: dict[str, str] = {"interval_min": str(patrol_reading["value"])}
+    patrol_src: dict[str, str] = {"interval_min": str(patrol_reading["source"])}
+    patrol_env_src: dict[str, str] = {
+        "interval_min": (str(patrol_reading["source_env"]) if patrol_reading["source"] == "env" else "")}
     # ---- 表锁埋点的开关（`lock.trace`）：与发签门槛同一条梯子、同一套三态来源。
     # 它回答的是"要不要记锁的取/放"—— 真机 my-research-3 那两条任务被判死时，
     # 缺的就是这条读数，所以这一格必须能在面板上被看见、也能看出是谁压着它。
@@ -6074,15 +6081,15 @@ def _settings_cells(raw: Mapping[str, Any], red: Mapping[str, Any],
         raw_lock = {k: "" for k in LOCK_KEYS}
     effective = {"toolchain": tool_eff, "model": model_eff, "workspace": work_eff,
                  MODELS_SECTION: models_eff, SECRETARY_SECTION: sec_eff,
-                 SIGN_SECTION: sig_eff, LOCK_SECTION: lock_eff}
+                 SIGN_SECTION: sig_eff, PATROL_SECTION: patrol_eff,
+                 LOCK_SECTION: lock_eff}
     source = {"toolchain": tool_src, "model": model_src, "workspace": work_src,
               MODELS_SECTION: models_src, SECRETARY_SECTION: sec_src,
-              SIGN_SECTION: sig_src, LOCK_SECTION: lock_src}
+              SIGN_SECTION: sig_src, PATROL_SECTION: patrol_src, LOCK_SECTION: lock_src}
     source_env = {"toolchain": tool_env_src, "model": model_env_src,
                   "workspace": work_env_src, MODELS_SECTION: models_env_src,
                   SECRETARY_SECTION: sec_env_src, SIGN_SECTION: sig_env_src,
-                  LOCK_SECTION: lock_env_src}
-    raw_cells[LOCK_SECTION] = raw_lock
+                  PATROL_SECTION: patrol_env_src, LOCK_SECTION: lock_env_src}
     return raw_cells, effective, source, source_env
 
 
@@ -6101,7 +6108,7 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
     """
     from ..modelgw import (ENV_BASE, ENV_EFFORT, ENV_KEY, ENV_NAME, ENV_TEMPERATURE,
                            ModelSpec, key_source, spec_for)
-    from ..settings import (MODELS_SECTION, SECRETARY_SECTION, SIGN_KEYS, SIGN_SECTION,
+    from ..settings import (MODELS_SECTION, PATROL_SECTION, SECRETARY_SECTION, SIGN_KEYS, SIGN_SECTION,
                             TOOLCHAIN_KEYS, WORKSPACE_KEYS, env_or_setting, load_settings,
                             model_settings, settings_path, sign_streak_need,
                             toolchain_settings, workspace_settings)
@@ -6243,6 +6250,9 @@ def _settings_reading() -> tuple[dict[str, Any], str, str]:
         # 发签门槛：盘上写了就报那个数，没写就报现算的缺省（与 `v_vocab` 同一份口径）。
         SIGN_SECTION: {"streak_need": str(effective_cells.get(SIGN_SECTION, {})
                                           .get("streak_need", ""))},
+           # M 的定时轮查间隔：与 `sign` 同形（盘上原样进 `raw`，生效值进这里）。
+           PATROL_SECTION: {"interval_min": str(effective_cells.get(PATROL_SECTION, {})
+                                                 .get("interval_min", ""))},
         # 表锁埋点的开关：与 `sign` 同形（盘上原样进 `raw`，生效值进这里）。
         "lock": {"trace": str(effective_cells.get("lock", {}).get("trace", ""))},
         # 按角色那一档与秘书那一档：`key_source` 报的是
@@ -10881,6 +10891,8 @@ _TS_TYPES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
       ("workspace", "Record<string, string>"),
       # 发签门槛（`settings.sign.streak_need`，取值 1/2/3；缺省 3）—— 面板与机器面同源。
       ("sign", "{ streak_need: string }"),
+         # M 的定时轮查间隔（`settings.patrol.interval_min`，取值 20/30/50 分钟；缺省 20）。
+         ("patrol", "{ interval_min: string }"),
       # 表锁埋点的开关（`settings.lock.trace`，缺省 true）—— 与 `sign` 同一条梯子
       # （环境变量 > 设置文件 > 缺省），`source` / `source_env` 逐格报来源。
       ("lock", "{ trace: string }"),

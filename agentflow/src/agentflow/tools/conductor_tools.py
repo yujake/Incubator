@@ -4665,6 +4665,50 @@ def _tree_nodes(codes: Any, children: Any, by_code: Any, live: Any,
     return [node(str(c)) for c in codes]
 
 
+def _pending_items_cell(cond: Any, code: str, row: Mapping[str, Any]) -> dict[str, Any]:
+    """这个子代理相关的未收口 pending 项（唯一读数 open_items_of + open_items_for 的并集）。
+
+    两个来源都是既有实现：
+      - open_items_of(code)：挂在它名下（父台账号/收件实例）的未消项；
+      - open_items_for(role, instance)：按收件地址投给这个角色/实例的未消项（例如
+        b-register@ 这类 parent_task_id 为空、按角色地址等的义务）。
+    同一条按 task_id 去重，via 记来自哪一格；读不成是 checked=False 不是空列表。
+    """
+    role = str(row.get("role") or "")
+    instance = str(row.get("instance") or "")
+    try:
+        owned = [dict(r) for r in cond.open_items_of(code)]
+        addressed = [dict(r) for r in cond.open_items_for(role, instance)]
+    except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"
+        return {"checked": False, "count": 0, "items": [],
+                "reason": f"pending 项读不成（{type(exc).__name__}: {exc}）"}
+    seen: set[str] = set()
+    items: list[dict[str, Any]] = []
+    for via, rows in (("owned", owned), ("addressed", addressed)):
+        for r in rows:
+            tid = str(r.get("task_id") or "")
+            if not tid or tid in seen:
+                continue
+            if str(r.get("item_state") or "") == "done":
+                continue
+            seen.add(tid)
+            items.append({
+                "id": tid, "kind": str(r.get("kind") or ""),
+                "expects": str(r.get("expects") or ""),
+                "subject": _clip(r.get("detail")),
+                "item_state": str(r.get("item_state") or ""),
+                "item_close": str(r.get("item_close") or ""),
+                "called_by": str(r.get("called_by") or ""),
+                "parent_task_id": r.get("parent_task_id") or None,
+                "role": str(r.get("role") or ""),
+                "instance": str(r.get("instance") or ""),
+                "via": via,
+            })
+    items.sort(key=lambda x: str(x.get("id") or ""))
+    return {"checked": True, "count": len(items), "items": items, "reason": ""}
+
+
+
 def _patrol_reading(cond: Any, *, here: str = "") -> dict[str, Any]:
     """一次拿全：活跃子代理（按名册深度优先）逐条的每一格。三件工具共用这一份实现。
 
@@ -4751,6 +4795,7 @@ def _patrol_reading(cond: Any, *, here: str = "") -> dict[str, Any]:
         cell = states.get(code) or {}
         state = str(cell.get("state") or AGENT_STATE_UNKNOWN)
         board = _board_cell(cond, code, by_task_id=str(here or ""))
+        pending = _pending_items_cell(cond, code, row)
         timers = _timers_cell(clock, code, timer_index, reading, timer_problem)
         guidance = _last_guidance(relay_rows, code)
         # ① 最近一次被拒 / ② 已落定、产出没被消费（两格读同一份 `records`）。
@@ -4790,6 +4835,8 @@ def _patrol_reading(cond: Any, *, here: str = "") -> dict[str, Any]:
             notes.append("疑似停滞：" + str(cell.get("stalled_reason") or ""))
         if not board.get("checked"):
             notes.append("板读不成 ⇒ 它名下还有没有没做完的项判不了")
+        if not pending.get("checked"):
+            notes.append("它相关的 pending 项读不成（" + str(pending.get("reason") or "没查成") + "）")
         if not rejection.get("checked"):
             notes.append("最近一次被拒判不了（" + str(rejection.get("reason") or "步骤读不成") + "）")
         if not unconsumed.get("checked"):
@@ -4808,6 +4855,7 @@ def _patrol_reading(cond: Any, *, here: str = "") -> dict[str, Any]:
             "status": str(row.get("status") or ""),
             "doing": _doing_cell(row, clock, rejection),
             "board": board,
+            "pending": pending,
             "timers": timers,
             "last_guidance": guidance,
             "unconsumed": unconsumed,

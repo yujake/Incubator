@@ -42,6 +42,8 @@ FLAT_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
     # 发签门槛（业主 2026-12-05）：与其余平段同一形状，面板直接可写。
     (SET.SIGN_SECTION, SET.SIGN_KEYS),
     # 表锁埋点的开关（2026-12-12）：面板要看得见这一格（读侧三态来源同 `sign`）。
+    # M 的定时轮查间隔（2026-12-19）：与 `sign` 同形（20/30/50 分钟，缺省 20）。
+    (SET.PATROL_SECTION, SET.PATROL_KEYS),
     (SET.LOCK_SECTION, SET.LOCK_KEYS),
 )
 

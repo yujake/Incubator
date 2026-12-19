@@ -500,12 +500,22 @@ PATROL_CLEAN_TEXT: str = "本轮无异常"
 #: 干预指引那一句的逐字开头。判据按它认出"这一拍给了 M 一条可执行的下一步"。
 PATROL_GUIDE_HEAD: str = "可发指导意见"
 
-#: 轮查的间隔（业主 2026-10-27 傍晚定死的那一句里的「20分钟计时」）。
-#:
-#: 为什么它是一个常量而不是一个参数：业主给的是一个数（20 分钟），这个数的意义是
-#: "M 多久必须看一次全树"。做成参数就会变成每个工作区各调一个值 ⇒ "轮查"在不同工作区
-#: 里成了不同强度的动作，而没有任何判据读得出这个差别。
+#: 轮查的缺省间隔（业主 2026-10-27 的 20 分钟；2026-12-19 起可经设置调 20/30/50 分钟）。
+#: 运行时真正挂钩用 :func:`patrol_interval_sec`（现读 `settings.patrol.interval_min` /
+#: `AGENTFLOW_PATROL_INTERVAL_MIN`）；本常量保留为缺省/兼容读数（1200 秒）。
 PATROL_INTERVAL_SEC: float = 1200.0
+
+
+def patrol_interval_sec(*, path: "str | Path | None" = None,
+                        env: Mapping[str, str] | None = None) -> float:
+    """M 的轮查间隔（秒）：现读 `settings.patrol.interval_min` 的三档（20/30/50 分钟）。"""
+    from . import settings as _SET
+
+    got = _SET.patrol_interval_reading(path, env=env)
+    if got.get("problem"):
+        raise ValueError(str(got.get("problem")))
+    mins = int(_SET.patrol_interval_min(path, env=env))
+    return float(PATROL_INTERVAL_SEC) if mins == 20 else float(mins * 60)
 
 #: 轮查计时器写在目的那一格（`reason`／`purpose`）里的受控常量：这是"这一条是轮查"的
 #: 唯一标记（判据 `is_patrol_timer` 只读这一格）。

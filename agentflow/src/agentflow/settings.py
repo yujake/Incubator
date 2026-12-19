@@ -238,6 +238,11 @@ SIGN_SECTION = "sign"
 SIGN_KEYS: tuple[str, ...] = ("streak_need",)
 #: `sign.streak_need` 的取值集合（与 :func:`sign_streak_need` 的校验同一份）。
 SIGN_STREAK_CHOICES: tuple[str, ...] = ("1", "2", "3")
+#: `patrol` 段：M 的定时轮查（轮询）间隔 —— 业主 2026-12-19：「设 3 档：20 分钟、30 分钟、50 分钟」。
+#: 与 `sign.streak_need` 同形：落盘写字符串，读侧归一成 int 分钟；缺省 20。
+PATROL_SECTION = "patrol"
+PATROL_KEYS: tuple[str, ...] = ("interval_min",)
+PATROL_INTERVAL_CHOICES: tuple[str, ...] = ("20", "30", "50")
 #: `reconnect` 段：连接类失败的有界退避（`agent_loop` 的 `judge_no_reply:<kind>` 那一档）。
 #:
 #: 为什么它是一段设置而不是业务代码里的三个数字：DSH 那三个数由启动引导下发
@@ -646,6 +651,63 @@ def sign_streak_need(path: str | Path | None = None, *,
     return int(got["value"])
 
 
+#: `patrol.interval_min` 的环境变量名（与 `SIGN_STREAK_ENV` 同一条梯子）。
+PATROL_INTERVAL_ENV = "AGENTFLOW_PATROL_INTERVAL_MIN"
+
+
+def patrol_interval_reading(path: str | Path | None = None, *,
+                            env: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """`patrol.interval_min` 的同一次读法，连来源一起交出去（三档 20/30/50，缺省 20）。
+
+    M 的定时轮查间隔：环境变量 ``AGENTFLOW_PATROL_INTERVAL_MIN`` 优先，其次设置文件
+    ``patrol.interval_min``；都没有 ⇒ 20。返回与 :func:`sign_streak_reading` 同形：
+    ``{"value": int, "raw": str, "source": "env"|"settings"|"default",
+       "source_env": str, "problem": str}``。非法值 ⇒ value=20、problem 非空。
+    """
+    raw: Any = None
+    source = "default"
+    env_map = env if env is not None else os.environ
+    if PATROL_INTERVAL_ENV in env_map:
+        raw = str(env_map.get(PATROL_INTERVAL_ENV) or "").strip()
+        if raw:
+            source = "env"
+        else:
+            raw = None
+    if raw is None or raw == "":
+        got = load_settings(path, env=env)
+        section = got.get(PATROL_SECTION) if isinstance(got, Mapping) else None
+        if isinstance(section, Mapping) and "interval_min" in section:
+            raw = section.get("interval_min")
+            if str(raw or "").strip():
+                source = "settings"
+    if raw is None or str(raw).strip() == "":
+        return {"value": 20, "raw": "", "source": "default", "source_env": "", "problem": ""}
+    problem = ""
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        value = 20
+        problem = (f"patrol.interval_min 必须是 20 / 30 / 50 之一"
+                   f"（收到 {raw!r}，来源={source}）")
+    else:
+        if value not in (20, 30, 50):
+            problem = (f"patrol.interval_min 必须是 20 / 30 / 50 之一"
+                       f"（收到 {value}，来源={source}）")
+            value = 20
+    return {"value": value, "raw": str(raw), "source": source,
+            "source_env": (PATROL_INTERVAL_ENV if source == "env" else ""),
+            "problem": problem}
+
+
+def patrol_interval_min(path: str | Path | None = None, *,
+                        env: Mapping[str, str] | None = None) -> int:
+    """M 的定时轮查间隔（分钟；业主 2026-12-19：可设 20 / 30 / 50，缺省 20）。"""
+    got = patrol_interval_reading(path, env=env)
+    if got["problem"]:
+        raise ValueError(got["problem"])
+    return int(got["value"])
+
+
 def reconnect_settings(path: str | Path | None = None, *,
                        env: Mapping[str, str] | None = None) -> dict[str, str]:
     """`reconnect` 段：`base_sec` / `max_sec` / `total_sec`（缺的补空串）。
@@ -816,6 +878,14 @@ def _clean_flat(section: str, slot: str, raw_seg: Any,
                 return {}, (f"{where}.{key} 只认 {list(SIGN_STREAK_CHOICES)}"
                             f"（收到 {raw_value!r}）—— 这一格是发不发签的门槛，"
                             "写错的数会让它隐形地放宽或收紧")
+            seg[key] = cell
+        elif section == PATROL_SECTION and key in PATROL_KEYS:
+            # M 的轮查间隔是闭的三档（20 / 30 / 50 分钟）；写别的数 ⇒ 当场拒。
+            cell = str(raw_value).strip()
+            if cell not in PATROL_INTERVAL_CHOICES:
+                return {}, (f"{where}.{key} 只认 {list(PATROL_INTERVAL_CHOICES)}"
+                            f"（收到 {raw_value!r}）—— M 的轮查间隔只有三档，"
+                            "写错的数会让轮查节奏默默变成另一档")
             seg[key] = cell
         elif key in BOOL_KEYS:
             # `lean_enabled` 是布尔键：真布尔与认得的字符串都收，

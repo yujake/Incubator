@@ -534,6 +534,7 @@ export interface SettingsReading {
   secretary: { api_key: string; base_url: string; name: string; vendor: string; reasoning_effort: string; temperature: string; key_source: string; configured: boolean; source: string; own_slot?: Record<string, string> };
   workspace: Record<string, string>;
   sign: { streak_need: string };
+  patrol: { interval_min: string };
   lock: { trace: string };
   raw: { toolchain: Record<string, string>; model: Record<string, string>; workspace: Record<string, string>; sign: Record<string, string>; lock: Record<string, string>; models: Record<string, Record<string, string>>; secretary: Record<string, string> };
   effective: { toolchain: Record<string, string>; model: Record<string, string>; workspace: Record<string, string>; sign: Record<string, string>; lock: Record<string, string>; models: Record<string, Record<string, string>>; secretary: Record<string, string> };

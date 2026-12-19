@@ -4033,9 +4033,33 @@ def _apply_no_lean_variant(text: str) -> str:
         for old, new in replacements:
             text = text.replace(old, new)
     return text
+def _apply_patrol_interval(text: str, role: str) -> str:
+    """M 的轮查间隔可调（20/30/50 分钟）：渲染时把 M 正文里写死的 20 分钟/1200 秒换成现读值。
+
+    `specs/m.py` 在 FC-27 禁改区（权限面），不能直接改字面量；这里是唯一的渲染收口
+    （`system_prompt` / `prompt_audit` 都经过），缺省 20 时逐字返回原文 ⇒ 默认提示词
+    与冻结摘要不变；设为 30/50 时两处巡查口径（策略段与轮查 SOP）一起改，避免"设置 30
+    分钟但教法还写 20 分钟"的两套口径。
+    """
+    if str(role or "") != "M":
+        return text
+    try:
+        from .settings import patrol_interval_reading
+        got = patrol_interval_reading()
+        mins = int(got.get("value") or 20)
+    except Exception:  # noqa: BLE001 —— 设置读不成不拖垮提示词渲染
+        return text
+    if mins == 20:
+        return text
+    sec = mins * 60
+    return (text.replace("every_sec=1200", f"every_sec={sec}")
+                .replace("20 分钟", f"{mins} 分钟"))
+
+
 def system_prompt(role: str, **kw: Any) -> str:
     """渲染某个角色这一次的 system prompt。"""
-    return _apply_no_lean_variant(role_prompt_registry(role, **kw).render(Scope(role=role)))
+    text = _apply_no_lean_variant(role_prompt_registry(role, **kw).render(Scope(role=role)))
+    return _apply_patrol_interval(text, role)
 def prompt_audit(role: str, **kw: Any) -> dict[str, Any]:
     """这次提示词的审计读数：版本、哈希、长度、段名、变量名。
 
@@ -4048,7 +4072,7 @@ def prompt_audit(role: str, **kw: Any) -> dict[str, Any]:
     """
     reg = role_prompt_registry(role, **kw)
     assembly = reg.assemble(Scope(role=role))
-    text = _apply_no_lean_variant(assembly.render())
+    text = _apply_patrol_interval(_apply_no_lean_variant(assembly.render()), role)
     return {
         "prompt_version": PROMPT_VERSION,
         "role": role,

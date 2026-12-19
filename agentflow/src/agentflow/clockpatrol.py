@@ -36,6 +36,7 @@ from .clockbase import (  # noqa: F401 — 这些名字由 clockbase 定义
     PATROL_CLEAN_TEXT,
     PATROL_GUIDE_HEAD,
     PATROL_INTERVAL_SEC,
+    patrol_interval_sec,
     PATROL_REASON,
     PATROL_ROLE,
     _iso,
@@ -314,7 +315,7 @@ def patrol_section(workspace: str | Path, *, task_id: str = "",
         return f"异常清单拼不出来（{type(exc).__name__}: {exc}）=> 这一拍没有清单可报"
 
 
-def patrol_sop_text(*, interval_sec: float | None = PATROL_INTERVAL_SEC) -> str:
+def patrol_sop_text(*, interval_sec: float | None = None) -> str:
     """轮查到点那一刻的正文：一套现在就要执行的规范动作（不是"时间到了"这种提醒句）。
 
     为什么正文必须是 SOP：业主给的那一句里说得最重的是最后半句 ——「到点后不是返回一句
@@ -334,13 +335,13 @@ def patrol_sop_text(*, interval_sec: float | None = PATROL_INTERVAL_SEC) -> str:
     两个 20 分钟的报醒错开半分钟，而"轮查"这件事按定义同一时刻只有一条在跑。
 
     `interval_sec` 只用于正文里念间隔，不改任何计时行为（间隔的真身是
-    `PATROL_INTERVAL_SEC`，挂表那一处读的就是它）。
+    `patrol_interval_sec()`（设置 `patrol.interval_min` 三档 20/30/50 分钟））。
 
     判据的"反真空"要能把它换成空串：`fire_due` 按名字调本函数（模块级），
     打桩之后到点那条正文里四步必须一句不剩 —— 于是"正文里真有 SOP"这件事是机器证明的，
     不是读代码读出来的。
     """
-    every = human_sec(interval_sec if interval_sec is not None else PATROL_INTERVAL_SEC)
+    every = human_sec(interval_sec if interval_sec is not None else patrol_interval_sec())
     return (
         f"【轮查】这是规范动作，不是提醒：按下面四步做完再干别的（每 {every}一次）。\n"
         "① 立刻调 conductor.patrol：一次拿全活跃子代理（在飞 / 待机）、名册绝对编码链、"
@@ -408,8 +409,14 @@ def start_patrol_timer(workspace: str | Path, *, task_id: str = "", role: str = 
     三态：时钟读不到时 `start_timer` 抛 `ClockUnreadable`，这里折成 `checked=False`
     （不是"已经有一条"）—— 挂点据此知道"这一拍不知道"，下一拍还会再问一次。
     """
+    try:
+        interval_sec = patrol_interval_sec()
+    except ValueError as exc:
+        return {"checked": False, "mounted": False, "skipped": "error",
+                "timer_id": "", "interval_sec": 0.0, "remaining_sec": None,
+                "reason": f"轮查间隔设置不合法：{exc}"}
     out: dict[str, Any] = {"checked": False, "mounted": False, "skipped": "",
-                           "timer_id": "", "interval_sec": float(PATROL_INTERVAL_SEC),
+                           "timer_id": "", "interval_sec": float(interval_sec),
                            "remaining_sec": None, "reason": ""}
     who = str(role or "").strip()
     if who != PATROL_ROLE:
@@ -431,7 +438,7 @@ def start_patrol_timer(workspace: str | Path, *, task_id: str = "", role: str = 
                            "⇒ 不再挂第二条"))
         return out
     try:
-        timer = start_timer(workspace, reason=PATROL_REASON, after_sec=PATROL_INTERVAL_SEC,
+        timer = start_timer(workspace, reason=PATROL_REASON, after_sec=interval_sec,
                             to=str(to or "self"), task_id=str(task_id or ""), role=who)
     except ClockUnreadable as exc:
         out.update(checked=False, skipped="unreadable", reason=str(exc))
@@ -443,5 +450,5 @@ def start_patrol_timer(workspace: str | Path, *, task_id: str = "", role: str = 
     out.update(checked=True, mounted=True, timer_id=str(timer.timer_id or ""),
                remaining_sec=timer.remaining_seconds(now()),
                reason=(f"挂上了下一条轮查计时器 {timer.timer_id}"
-                       f"（每 {human_sec(PATROL_INTERVAL_SEC)}一次）"))
+                       f"（每 {human_sec(interval_sec)}一次）"))
     return out

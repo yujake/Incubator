@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **521 个 `.py`、413,782 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,954 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **521 个 `.py`、413,956 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,954 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1193,10 +1193,10 @@
 | `clockcost.py` | 160 | 到点判定的成本读数：最近一拍花了多少、下一拍该在多少秒后醒 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockfire.py` | 791 | 到点那一整层：`_DUE_HANDLER` / `fire_due` / 投递 / 周期补拍 / 成本读数 / 假时钟 | 第 6 层 · 时钟零件（`clock.py` 拆出；2026-11-29 收口 I 把 `_rearm_deferred` 搬到 `clockrearm.py`，825 → 796） |
 | `clockmem.py` | 396 | 计时器 / 闹钟 / 周期巡查的申请面：起表、补目的、取消、读清单 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
-| `clockpatrol.py` | 447 | 巡查文案与异常清单：`patrol_*` 那一整层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
+| `clockpatrol.py` | 454 | 巡查文案与异常清单：`patrol_*` 那一整层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockprobe.py` | 148 | 「等谁」的探针与判定：把外部读口折成三态的那一层 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockprogram.py` | 463 | 程序计时器：起程序、挂 pid、收口、读程序账、`program_span` 上下文 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
-| `clockpublic.py` | 179 | 公开面清单：`clock.__all__` 的那 150 个名字 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
+| `clockpublic.py` | 180 | 公开面清单：`clock.__all__` 的那 150 个名字 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockstop.py` | 537 | 停程序那一层：探活、两刀（温和 / 强制）、收口、唤醒等它的人 | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clocktimer.py` | 797 | 计时器与簿记的环核：`Timer` / `TimerBook` / `book()` / `target_state()` | 第 6 层 · 时钟零件（`clock.py` 拆出） |
 | `clockwaitany.py` | 513 | `wait_any` 与交差账：等任意计时器返回的意图账 + 交接（handoff）的读写 | 第 6 层 · 时钟零件（`clock.py` 拆出） |

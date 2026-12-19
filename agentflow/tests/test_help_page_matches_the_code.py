@@ -981,6 +981,9 @@ NON_FIELD_NAMES: dict[str, str] = {
     "streak_need": (
         "设置文件里 `sign.streak_need` 那一格（发签门槛 1/2/3，缺省 3）；真身是"
         "`settings.sign_streak_reading`，页面讲来源三元时点名它，不是读模型的键"),
+    "interval_min": (
+        "设置文件里 `patrol.interval_min` 那一格（M 定时轮查间隔 20/30/50 分钟，缺省 20）；"
+        "真身是 `settings.patrol_interval_reading`，页面讲设置窗口时点名它，不是读模型的键"),
 }
 
 

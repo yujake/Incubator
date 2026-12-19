@@ -230,6 +230,9 @@ const IDENTITY_STATES: readonly string[] = [
 /** 发签门槛的取值（`settings.SIGN_STREAK_CHOICES`）与缺省。 */
 const SIGN_STREAK_CHOICES: readonly string[] = ["1", "2", "3"];
 const SIGN_STREAK_DEFAULT = 3;
+/** M 定时轮查间隔的取值（`settings.PATROL_INTERVAL_CHOICES`，分钟）与缺省。 */
+const PATROL_INTERVAL_CHOICES: readonly string[] = ["20", "30", "50"];
+const PATROL_INTERVAL_DEFAULT = "20";
 
 /** 证据面首屏摘要每栏给多少行（`readers.SUMMARY_ROWS`）。 */
 const SUMMARY_ROWS = 20;
@@ -683,6 +686,7 @@ export function Help() {
               ["义务族", <span class="mono">{OBLIGATION_FAMILIES.join(" / ")}</span>],
               ["错误面呈现", <span class="mono">{ERROR_BUCKETS.join(" / ")}</span>],
               ["发签门槛", <span class="mono">{SIGN_STREAK_CHOICES.join(" / ")}（默认 {SIGN_STREAK_DEFAULT}）</span>],
+              ["M 轮查间隔", <span class="mono">{PATROL_INTERVAL_CHOICES.join(" / ")} 分钟（默认 {PATROL_INTERVAL_DEFAULT}）</span>],
               ["身份列", <span class="mono">{IDENTITY_STATES.join(" / ")}</span>],
             ]}
           />
@@ -995,6 +999,10 @@ export function Help() {
             {" "}{SIGN_STREAK_CHOICES.join(" / ")}（默认 {SIGN_STREAK_DEFAULT}）：V 连判几轮才发签。
             来源分「环境变量 / 设置文件 / 默认」，显示在格后小字里。环境变量压着设置文件时，
             改设置文件不生效 —— 页面上会明说"现在压着它的是环境变量"。
+          </P>
+          <P>
+            M 的定时轮查间隔 <span class="mono">patrol.interval_min</span> 可设
+            {" "}{PATROL_INTERVAL_CHOICES.join(" / ")} 分钟（默认 {PATROL_INTERVAL_DEFAULT}）：M 多久跑一次 <span class="mono">conductor.patrol</span>。
           </P>
           <P>
             Lean 开关（省钱的那一档）：形式化验证需安装 Lean 与 Mathlib，是本机最贵的一段，故设开关。

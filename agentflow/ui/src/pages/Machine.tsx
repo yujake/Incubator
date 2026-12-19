@@ -62,6 +62,8 @@ const FIELDS: ReadonlyArray<{ key: string; hint: string }> = [
   { key: "workspace.projects_dir", hint: "默认项目目录（留空 = 工作区自己那一个）" },
   // 发签门槛（业主 2026-12-05）：V 那一签要几连判。取值集合是闭的，写别的数后端当场拒。
   { key: "sign.streak_need", hint: "1 / 2 / 3 —— V 连判几轮才发签（留空 = 3）" },
+  // M 的定时轮查间隔（2026-12-19）：三档闭集，写别的数后端当场拒。
+  { key: "patrol.interval_min", hint: "20 / 30 / 50 —— M 定时轮查间隔（分钟，留空 = 20）" },
   // 表锁埋点（2026-12-12）：记不记"谁在何时取/放哪张表的锁"。缺省 true。
   { key: "lock.trace", hint: "true / false —— 记不记表锁埋点（留空 = true；诊断档走环境变量 full）" },
 ];

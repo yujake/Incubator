@@ -242,6 +242,27 @@ F / B 的这条门槛不是写死的常量。`settings.py::sign_streak_need` 按
   那是另一件事：它们是判据的期望值，不是产品门槛。
 
 
+#### 3.3.2 M 的定时轮查间隔也可配：`patrol.interval_min`（20 / 30 / 50 分钟，缺省 20）
+
+业主 2026-12-19：「给 M 的定时轮询机制的间隔时间做成可调的参数，设 3 档：20 分钟、30 分钟、
+50 分钟」。`settings.py::patrol_interval_reading` 按同一条三档梯子读：环境变量
+`AGENTFLOW_PATROL_INTERVAL_MIN` > 设置文件的 `patrol.interval_min` > 缺省 20；
+只收 `20` / `30` / `50`，写别的值在读数里报 `problem`、`patrol_interval_min` 抛 `ValueError`。
+Web 机器面有 `patrol.interval_min` 一格（提示「20 / 30 / 50 —— M 定时轮查间隔（分钟，留空 = 20）」）。
+
+- **间隔真身在 `clockbase.patrol_interval_sec()`**：`clockpatrol.start_patrol_timer` 挂表、
+  `patrol_sop_text` 念间隔时现读；**改后新挂的表**按新值，已经挂上的旧表不追改
+  （`next_patrol` 仍按已挂那条的 `due_at`）。`PATROL_INTERVAL_SEC` 保留为缺省 1200 秒兼容读数。
+- **教法同步**：`specs/m.py` 在 FC-27 禁改区不动；`agent_prompts.py::_apply_patrol_interval`
+  在唯一渲染收口（`system_prompt` / `prompt_audit`）把 M 正文里写死的 20 分钟 / 1200 秒
+  换成现读值（缺省 20 时逐字返回原文，默认提示词摘要不变）。
+- **每个子的 pending 项**：`conductor.patrol`（与 `conductor.review_child` 共用的
+  `_patrol_reading`）每一项新增 `pending = {checked, count, items, reason}`，是既有读数
+  `Conductor.open_items_of(code)`（它名下）与 `Conductor.open_items_for(role, instance)`
+  （按角色/实例地址投给它）的并集，按 `task_id` 去重、`via` 记来源；读不成是
+  `checked=false` 不是空列表。判据：`tests/test_m_patrol_interval_and_pending.py`。
+
+
 ### 3.4 `decide_sign_issuance`：系统计数 + 轴 clean，不问模型
 
 `secretary_sign.decide_sign_issuance`（`secretary_sign.py::SignMixin.decide_sign_issuance`）的判定只有一层：
