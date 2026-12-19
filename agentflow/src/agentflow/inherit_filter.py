@@ -138,6 +138,7 @@ REJECT_SIGN_PLACEHOLDER = "reject_sign_placeholder"
 REJECT_NO_REAL_SIGN = "reject_no_real_v_sign"
 REJECT_SIGN_UNKNOWN = "reject_sign_unknown"
 REJECT_CONCEPT_UNREVIEWED = "reject_concept_unreviewed"
+REJECT_CONCEPT_PROOF_UNSIGNED = "reject_concept_proof_unsigned"
 
 #: 拒因的固定顺序（读数与判据按它排；新增只许往后加）。
 REASONS: tuple[str, ...] = (
@@ -154,6 +155,7 @@ REASONS: tuple[str, ...] = (
        KEPT_SIGNED_OTHER_COPY,
        KEPT_DEPENDENCY_CONCEPT,
        REJECT_CONCEPT_UNREVIEWED,
+       REJECT_CONCEPT_PROOF_UNSIGNED,
    )
 
 #: 非命题行（产品词表；不在本模块另立一份）。
@@ -338,12 +340,36 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
         # ③ 非命题行：审过的好概念跟着走；未签的等依赖面算完再决定（见模块 docstring）
         if kind in NON_PROPOSITION_KINDS:
             bits = row.get("bits") if isinstance(row.get("bits"), Mapping) else {}
-            if bool(bits.get("reviewed")):
+            reviewed = bool(bits.get("reviewed"))
+            proof_text = str(row.get("proof_text") or "")
+            good_proof = True
+            if reviewed and proof_text.strip():
+                # 2026-12-19（orientation 真机验收）：bits.reviewed 为真还不够 ——
+                # 概念行带 proof_text 时 verify 要求它是被 V 签过的良定义证明，且
+                # 签的载体稿要随行继承（只认有 manuscripts 指针且 sign_reading=signed）。
+                # 否则搬进目标就是 concept_row_carries_proof_text / unsigned 错。
+                from . import conceptrows as _CR
+                try:
+                    _proof_no, _path = latest_manuscript(row)
+                    wd = _CR.well_definedness_reading(
+                        root, row, manuscript_path=_path,
+                        proof_no=(_proof_no or None))
+                except Exception:  # noqa: BLE001 —— 读不成按未签处理（fail-closed）
+                    wd = {"state": "unsigned"}
+                good_proof = (bool(row.get("manuscripts"))
+                              and str(wd.get("state") or "") == "signed")
+            if reviewed and good_proof:
                 record.update(verdict="inherit", reason=KEPT_NON_PROPOSITION,
                               detail=f"kind={kind}（bits.reviewed=true：审过的好概念，按同一把审核尺继承）")
                 kept.append(sid)
                 kept_rows[sid] = row
                 by_reason[KEPT_NON_PROPOSITION] += 1
+            elif reviewed:
+                record.update(verdict="reject", reason=REJECT_CONCEPT_PROOF_UNSIGNED,
+                              detail=(f"kind={kind} 的 bits.reviewed 为真，但 proof_text 未获 "
+                                      "V 签（或缺 manuscripts 载体指针）⇒ 不是好概念，不继承"))
+                rejected.append(record)
+                by_reason[REJECT_CONCEPT_PROOF_UNSIGNED] += 1
             else:
                 pending_concepts[sid] = row
                 pending_records[sid] = record
@@ -506,6 +532,17 @@ def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *
     # 引用面：裁掉非签绑定字段里的 exp: 悬空引用，保留签绑定字段并逐条记读数。
     for table in ("statements", "experiments"):
         out[table] = [copy.deepcopy(row) for row in out[table]]
+    # 2026-12-19（orientation 真机验收）：research_questions 按设计不继承；实验行
+    # 的 for_question_id 若原样搬走就是 dangling_question_ref（error）。清掉这一格，
+    # 逐条记读数（它不是证明依据，问题归属由源工作区保留）。
+    question_refs_cleared: list[dict[str, str]] = []
+    for exp in out["experiments"]:
+        qid = str(exp.get("for_question_id") or "")
+        if qid:
+            exp["for_question_id"] = None
+            question_refs_cleared.append({
+                "experiment_id": str(exp.get("experiment_id") or ""),
+                "for_question_id": qid})
     dangling = _trim_dangling_experiment_refs(out, exp_kept)
     exp_tri["dangling_exp_refs"] = dangling
     # ---- `derived_from[]`（裸号，`_CITATION_RE` 不认它）
@@ -670,8 +707,9 @@ def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *
                       "claims_removed": claims_removed,
                       "dropped": docs_dropped,
                       "residual_refs": residual},
-        "derived_from": {"rows": derived_rows},
-    }
+           "derived_from": {"rows": derived_rows},
+           "question_refs_cleared": question_refs_cleared,
+       }
     return {"tables": out, "readings": readings, "experiments_triage": exp_tri}
 
 
