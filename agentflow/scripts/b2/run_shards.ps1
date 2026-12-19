@@ -36,8 +36,9 @@
         1 = 有红，但 N 路都跑成了（每路都有 junitxml，条数与计划一致）
         2 = 有任何一路没跑成 / 读数对不上
 
-.PARAMETER N
-    并行份数，只接受清单里存在的 4 或 6。
+   .PARAMETER N
+       并行份数，接受清单里存在的 4、6、8 或 12（缺省清单含 8 与 6 两组；
+       12 片需 make_shards.py 用 --shards 12 生成 primary 组）。
 
 .PARAMETER Plan
     分片清单路径；缺省是本目录的 `shards.json`。做端到端冒烟时可用
@@ -53,8 +54,8 @@
 .PARAMETER DryRun
     只打印每路参数（文件清单截前 3 个），不起进程。
 
-.EXAMPLE
-    pwsh -File agentflow/scripts/b2/run_shards.ps1 -N 4 -DryRun
+   .EXAMPLE
+       pwsh -File agentflow/scripts/b2/run_shards.ps1 -N 4 -DryRun
 
 .EXAMPLE
     pwsh -File agentflow/scripts/b2/b2.ps1 -DryRun     # 正常入口：先复制到 temp/b2 再起

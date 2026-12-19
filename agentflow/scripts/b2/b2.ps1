@@ -30,7 +30,9 @@
     「输入在动」被抓住（退出码 2），不会悄悄串味。
 
 .PARAMETER N
-    并行份数，8（主用，缺省）或 6（参考）。分片清单由 `make_shards.py` 现场生成，`plan_sha256` 记进 `pre.json`。
+   并行份数，4、6、8（缺省）或 12。12 片配合 `make_shards.py` 的加权 LPT 分片
+   （权重来自上一趟全量 junit，见 scripts/b2/build_shard_weights.py）；分片清单由
+   `make_shards.py` 现场生成，`plan_sha256` 记进 `pre.json`。
 
 .PARAMETER RunId
     `temp/b2/runs/<RunId>/` 的名字；缺省 `b2-<时间戳>`。
