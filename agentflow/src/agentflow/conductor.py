@@ -6880,6 +6880,15 @@ class Conductor:
                         row["instance"] = claimed
             if state == "done":
                 row["item_close"] = str(close)
+                # 2026-12-19 真机读数治本：读即收口（以及 ack/凭证据收口）必须把实例轴
+                # 也真正落终态。此前只改 item_state/item_close，status 恒为 pending ⇒
+                # 已 ack 的 169 条通知仍被 status 汇总读成「待办」。两根轴一起落：
+                # status=done + ended_at + outcome（close=expired 走 voided，其余 ok）。
+                row["status"] = "done"
+                if not row.get("ended_at"):
+                    row["ended_at"] = S.now_iso()
+                if not row.get("outcome"):
+                    row["outcome"] = "voided" if str(close) == "expired" else "ok"
             task = S.Task(**{k: v for k, v in row.items() if k in S.Task.__dataclass_fields__})
             task.validate()
             tx.upsert("tasks", task.to_dict(), note=note or f"item:{state}")

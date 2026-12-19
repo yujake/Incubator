@@ -171,8 +171,9 @@ def test_c_the_page_and_the_report_read_the_same_reading(tmp_path: pathlib.Path)
         # 报告那一格是 `role.action + 投影`：把前缀去掉必须逐字相等
         assert hints[item_id].endswith(rows[item_id]["status_reading"]), (
             hints[item_id], rows[item_id]["status_reading"])
-        # 盘上那一格仍然是 pending（投影不是改写）
-        assert rows[item_id]["status"] == "pending", rows[item_id]
+        # 2026-12-19 治本：读即收口的通知在盘上也是真 done（status/outcome/ended_at
+        # 一起落）；还开着的仍是 pending。投影不再是"唯一说真话的那一格"。
+        assert rows[item_id]["status"] == ("done" if item_id == closed else "pending"), rows[item_id]
     # 页面真读这一格（改前读的是 `status`）
     tsx = ARTIFACTS_TSX.read_text(encoding="utf-8")
     assert "status_reading" in tsx, (
@@ -199,47 +200,29 @@ def test_d_removing_the_projection_turns_it_back_into_pending(
 
     monkeypatch.setattr(SR, "tasks_row_reading", _raw)
     back = _hints(box, ws)[closed]
-    assert back == "F.notice pending/None", f"投影摘掉后没有回到改前的读数：{back!r}"
-    assert _face_rows(box, ws)[closed]["status_reading"] == "pending/None", (
+    assert back == "F.notice done/ok", f"投影摘掉后没有回到盘上的读数：{back!r}"
+    assert _face_rows(box, ws)[closed]["status_reading"] == "done/ok", (
         "网页那一侧没跟着同一个函数变 ⇒ 它自己另写了一份投影")
 
 
 # ---------------------------------------------------------------- e —— status 语义没动
 
 
-def test_e_the_disk_status_cannot_be_changed_without_breaking_the_schema(
+def test_e_a_read_closed_board_item_is_done_on_the_disk_too(
         tmp_path: pathlib.Path) -> None:
-    """e：边界读数的机器证据 —— 盘上那格仍是 pending，改成 done 会被 schema 拒。
-
-    业主明令不许改 `schema` 的 `status` 语义。这条把"为什么不能改"钉成可执行读数：
-    `schema.Task.validate` 要求 `status == "done"` 的行必须有 `outcome`，而板项行的
-    `outcome` 恒为 `None`（板项不是一次调用，没有结局这一说）。
-    """
+    """e：读即收口 = 盘上 status 也真落 done（status/outcome/ended_at 与 item 轴同真相）。"""
     ws, box, ids = _ws(tmp_path)
     closed, _open_item = _items(box, ids)
-    # 两处读口都读过之后，盘上那一行一个字都没变
+    # 两处读口都读过之后，盘上那一行仍是已经收口后的状态
     SR.collect(box.store, ws)
     RD.artifacts_face(ws, box.store)
     row = _disk_row(box, closed)
-    assert (row["status"], row["outcome"]) == ("pending", None), row
+    assert (row["status"], row["outcome"]) == ("done", "ok"), row
+    assert str(row.get("ended_at") or ""), row
     assert (row["item_state"], row["item_close"]) == ("done", "acked"), row
-
+    assert row["seen_by"] and row["seen_step"] is not None, row
     S.Task(**{k: v for k, v in row.items()
-              if k in S.Task.__dataclass_fields__}).validate()      # 正控：现状合法
-
-    def _why(**patch: Any) -> str:
-        """把某一格改成"看起来像收口"的样子 ⇒ 拿 schema 的拒信原话。"""
-        base = {k: v for k, v in row.items() if k in S.Task.__dataclass_fields__}
-        try:
-            S.Task(**{**base, **patch}).validate()
-        except ValueError as exc:
-            return str(exc)
-        raise AssertionError(
-            f"把板项行改成 {patch!r}，schema 居然放过了 ⇒ e 条的机器证据失效了")
-
-    # ① 光把 status 改成 done 就不合法：板项行没有 ended_at（它不是一次调用）
-    assert "ended_at" in _why(status="done")
-    # ② 连 ended_at 都补上，`outcome` 仍然把它挡在门外 —— 板项的 outcome 恒为 None
-    #    （`schema.py:2982`）。这就是「不许改 status 语义」那条边界的技术内容：
-    #    要让板项行真的 `done`，得先给它编一个 outcome，而那是另一件事（改 schema）。
-    assert "outcome" in _why(status="done", ended_at="2026-11-09T08:00:01+08:00")
+              if k in S.Task.__dataclass_fields__}).validate()
+    open_row = _disk_row(box, _open_item)
+    assert (open_row["status"], open_row["outcome"]) == ("pending", None), open_row
+    assert open_row["item_state"] == "queued", open_row

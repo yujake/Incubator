@@ -133,21 +133,26 @@ def test_evidence_backed_items_close_and_active_ones_stay_open(tmp_path) -> None
     for key in ("orphan_done", "breg_done"):
         row = _row(st, ids[key])
         assert (row["item_state"], row["item_close"]) == ("done", "completed")
+        assert (row["status"], row["outcome"]) == ("done", "ok"), row
     for key in ("verdict_dead", "fix_dead", "resubmit_dead"):
         row = _row(st, ids[key])
         assert (row["item_state"], row["item_close"]) == ("done", "expired")
+        assert (row["status"], row["outcome"]) == ("done", "voided"), row
     for key in ("orphan_left", "verdict_live", "breg_left", "breg_number_only",
                 "fix_live"):
         row = _row(st, ids[key])
         assert row["item_state"] != "done", key
         assert row["item_close"] == "", key
-    # 不把板项 status 改 done：raw 计数不降，规范计数下降（假积压的根因在口径）。
+        assert (row["status"], row["outcome"]) == ("pending", None), row
+    # 2026-12-19 治本：收口后 status 也落终态 ⇒ raw 与规范计数一致，不再有假积压。
     for tid in ids.values():
-        assert _row(st, tid)["status"] == "pending"
+        assert _row(st, tid)["status"] == ("pending" if tid in {
+            ids["orphan_left"], ids["verdict_live"], ids["breg_left"],
+            ids["breg_number_only"], ids["fix_live"]} else "done")
     reading = BR.pending_reading(st.rows("tasks"))
     assert reading["items"] == 5
-    assert reading["raw"] >= 10
-    assert reading["gap"] >= 5
+    assert reading["raw"] == 5
+    assert reading["gap"] == 0
 
 
 def test_dry_run_plans_without_writing_and_second_run_is_idempotent(tmp_path) -> None:
