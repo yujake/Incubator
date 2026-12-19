@@ -99,6 +99,14 @@ def ensure_read_hook(store: Any) -> None:
     store._writeback_hook = _hook
 
 
+def thread_holds_any() -> bool:
+    """本线程是否持着任意表锁（读侧 flush 的通用重入闸；只读 locktrace 的线程簿）。"""
+    from . import locktrace as LT
+
+    with LT._LOCK:
+        return bool(LT._HELD.get(threading.get_ident()))
+
+
 def defer_now(store: Any) -> bool:
     """这一笔账的回写要不要攒着（`False` = 立刻在记账那笔事务里写）。"""
     if not merge_enabled():
@@ -216,7 +224,7 @@ def flush_pending(store: Any) -> dict:
     """
     from . import locktrace as LT
 
-    if LT.thread_holds_any():
+    if thread_holds_any():
         with _PEND_LOCK:
             held_keys = sorted(_PEND.get(store) or {})
             _MERGE_STATS["skipped_held"] += 1

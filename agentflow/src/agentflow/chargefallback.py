@@ -335,9 +335,9 @@ def settle_pending(store: Any) -> dict:
         out["skipped"] = "本线程正在补齐（防重入）"
         return out
     try:
-        from . import locktrace as LT
+        from .chargebatch import thread_holds_any
 
-        if LT.thread_holds_any():
+        if thread_holds_any():
             out["skipped"] = "本线程持着 store 表锁 ⇒ 这次不补（在锁内再开一笔就是重入）"
             return out
     except Exception:  # noqa: BLE001 —— 锁读数是可选的；读不到不改变"要不要补"

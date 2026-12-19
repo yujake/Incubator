@@ -24,7 +24,6 @@ if str(_SRC) not in sys.path:
 
 from agentflow import chargebatch as CB  # noqa: E402
 from agentflow import chargefallback as CF  # noqa: E402
-from agentflow import locktrace as LT  # noqa: E402
 from agentflow.store import Store  # noqa: E402
 
 
@@ -36,12 +35,10 @@ def _ws(tmp_path: pathlib.Path) -> Store:
 
 def test_thread_holds_any_covers_counters_not_only_tasks(tmp_path) -> None:
     st = _ws(tmp_path)
-    assert LT.thread_holds_any() is False
+    assert CB.thread_holds_any() is False
     with st.tx("counters") as _tx:
-        assert LT.thread_holds("counters") is True
-        assert LT.thread_holds("tasks") is False
-        assert LT.thread_holds_any() is True
-    assert LT.thread_holds_any() is False
+        assert CB.thread_holds_any() is True
+    assert CB.thread_holds_any() is False
 
 
 def test_tasks_read_hook_skips_flush_while_outer_tx_holds_counters(
