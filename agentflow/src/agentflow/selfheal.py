@@ -9,6 +9,7 @@
 | S2 | 写权占用还挂在已经终态的任务/实例名下 | 转交同族活实例；没有才标无主 + 开义务 | `manuscripthandover.sweep_terminal_claims`（内部 `adopt_claim`） |
 | S3 | 盘上有站得住的 fault，却没有对应的修复义务 | 开 `fix-defect@` 义务并叫醒能改的人 | `obligations.ensure_fix_defect` |
 | S4 | `verdict=成立` 而 `manuscript` 空的 pending 签 | 按行上记着的载体回填（只补「记录载体 + 正文 sha 一致」那一档；候选唯一那一档自动钩子不替你挑） | `signcarrierrepair.repair_pending_carrier` |
+| S5 | 继承依赖面里的未签概念（`bits.reviewed` 不为真） | 开「补良定义证明」工作项给 M，派 D/F 补稿送 V 审签；每次启动都跑、幂等 | `conductor.open_item`（`selfheal:concept-proof@<stmt>`） |
 
 ## 三态纪律
 
@@ -106,8 +107,9 @@ CLASS_TITLES: tuple[tuple[str, str], ...] = (
     ("S1", "死父未消项"),
     ("S2", "收工转交 / 无主"),
     ("S3", "缺陷未开义务"),
-    ("S4", "空载体签"),
-)
+       ("S4", "空载体签"),
+       ("S5", "继承未签概念需补证"),
+   )
 
 
 def _text(value: Any) -> str:
@@ -493,8 +495,103 @@ def _sweep_carriers(root: Path, *, apply: bool,
     return out
 
 
+def _sweep_concept_proofs(store: Any, conductor: Any, root: Path, *, apply: bool,
+                          stamp: str) -> dict[str, Any]:
+    """S5：继承依赖面里的未签概念 ⇒ 开「补良定义证明」工作项给 M（幂等）。
+
+    继承筛选只保留两类概念：`bits.reviewed=true` 的好概念；以及被继承命题的
+    依赖面点到、但还没审的未签概念（不保留它依赖面就悬空）。后者不能当已审资产
+    用，必须每次启动时被自愈认出来、派回补证。扫描目标工作区所有 active 且
+    `bits.reviewed` 不为真的非命题行；每行一条 `selfheal:concept-proof@<stmt>`。
+    """
+    out: dict[str, Any] = {"checked": True, "rows": [], "snapshot": {}}
+    try:
+        statements = [dict(r) for r in store.rows("statements")]
+    except Exception as exc:  # noqa: BLE001
+        return {"checked": False, "rows": [], "snapshot": {},
+                "why": f"`statements` 读不出来 ⇒ S5 没查成（不是「没有未签概念」）：{exc}"}
+    tasks = _task_rows(store)
+    if tasks is None:
+        return {"checked": False, "rows": [], "snapshot": {},
+                "why": "`tasks` 读不出来 ⇒ S5 判不了工作项开没开 / 叫谁"}
+    nonprop = set(_S.STATEMENT_NON_PROPOSITION_KINDS)
+    need = [row for row in statements
+            if _text(row.get("kind")) in nonprop
+            and _text(row.get("status")) == "active"
+            and not bool((row.get("bits") or {}).get("reviewed"))]
+    if not need:
+        out["rows"].append({"status": NOTHING, "why": "没有未签的 active 概念"})
+        return out
+    top = _unique_top(tasks)
+    top_id = _text(top.get("task_id"))
+    if not top_id:
+        for row in need:
+            out["rows"].append({"status": UNREPAIRABLE, "stmt_id": _text(row.get("stmt_id")),
+                                "why": "没有唯一 M 顶趟 ⇒ 补证工作项不知道派给谁"})
+        return out
+    if apply:
+        try:
+            out["snapshot"] = _snapshot(root, ["data/statements.json", "data/tasks.json"],
+                                        f"{stamp}/s5")
+        except (OSError, ValueError) as exc:
+            return {"checked": False, "rows": [], "snapshot": {},
+                    "why": f"写前快照没落成 ⇒ S5 不写盘（{exc}）"}
+    existing = {_text(r.get("input_key")) for r in tasks
+                if _is_board(r) and _text(r.get("item_state")) != "done"}
+    opened: list[str] = []
+    for row in need:
+        sid = _text(row.get("stmt_id"))
+        label = _text(row.get("label"))
+        key = f"selfheal:concept-proof@{sid}"
+        if key in existing:
+            out["rows"].append({"status": NOTHING, "stmt_id": sid, "key": key,
+                                "why": "同键的补证工作项已在板上"})
+            continue
+        if not apply:
+            out["rows"].append({"status": HEALED, "stmt_id": sid, "key": key,
+                                "why": f"计划开补证工作项：stmt:{sid}（{label}）"})
+            continue
+        if conductor is None:
+            out["rows"].append({"status": UNREPAIRABLE, "stmt_id": sid, "key": key,
+                                "why": "这一趟没有 conductor ⇒ 工作项开不了"})
+            continue
+        try:
+            mid = conductor.open_item(
+                kind="notice", role=_text(top.get("role")) or "M", expects="work",
+                action="notice",
+                summary=f"继承依赖面未签概念需补证：stmt:{sid}（{label}）",
+                called_by="selfheal", parent_task_id=top_id,
+                depth=max(1, int(top.get("depth") or 1)) + 1, input_key=key)
+            body = (
+                f"概念 stmt:{sid}（{label}）是继承来的未签概念（bits.reviewed 不为真），"
+                "处在一个被继承命题的依赖面上 → 必须补良定义证明。请派 D/F 补稿并送 V "
+                "审签/审核（审过之后把这一行的 bits.reviewed 走正规写口置真）；"
+                "未清之前这条义务保持打开（每次启动自愈都会再检查，不重复开项）。")
+            _detail, problem = conductor.set_item_detail(mid, body)
+            if problem:
+                out["rows"].append({"status": UNREPAIRABLE, "stmt_id": sid, "key": key,
+                                    "item_id": mid, "why": problem})
+            else:
+                opened.append(key)
+                out["rows"].append({"status": HEALED, "stmt_id": sid, "key": key,
+                                    "item_id": mid,
+                                    "why": f"已开补证工作项 {mid}（M 派 D/F 补稿送 V）"})
+        except Exception as exc:  # noqa: BLE001
+            out["rows"].append({"status": UNREPAIRABLE, "stmt_id": sid, "key": key,
+                                "why": f"补证工作项没开成（{type(exc).__name__}: {exc}）"})
+    if opened:
+        after = _task_rows(store) or []
+        have = {_text(r.get("input_key")) for r in after if _is_board(r)}
+        bad = [key for key in opened if key not in have]
+        if bad:
+            out["checked"] = False
+            out["why"] = f"S5 写后回读找不到刚开的项：{bad}"
+    out["write_count"] = len(opened)
+    return out
+
+
 def _summary(name: str, rows: list[dict[str, Any]], *,
-             state: str = "") -> dict[str, Any]:
+                state: str = "") -> dict[str, Any]:
     """一类的读数：`counts` 逐态计数 + 类级三态（`state` 可由调用方钉住）。"""
     counts = {HEALED: 0, UNREPAIRABLE: 0, NOTHING: 0, ORPHANED: 0}
     for one in rows:
@@ -605,6 +702,17 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     # adoptable 与 S2 同一份读数：S4 的空载体若指向一份无主的稿，这一格是它的去路。
     classes[-1]["adoptable"] = list(_adopt.get("rows") or [])
     classes[-1]["adoptable_checked"] = bool(_adopt.get("checked"))
+    try:
+        s5 = _sweep_concept_proofs(store, conductor, workspace, apply=apply,
+                                   stamp=stamp_now)
+    except Exception as exc:  # noqa: BLE001
+        s5 = {"checked": False, "rows": [], "why": f"S5 抛了（{type(exc).__name__}: {exc}）"}
+    classes.append(_summary("S5", list(s5.get("rows") or [])))
+    classes[-1]["checked"] = bool(s5.get("checked"))
+    classes[-1]["why"] = _text(s5.get("why"))
+    classes[-1]["snapshot"] = s5.get("snapshot") or {}
+    classes[-1]["readback"] = []
+    classes[-1]["write_count"] = int(s5.get("write_count") or 0)
     for c in classes:
         if not c.get("checked"):
             c["state"] = UNREADABLE
