@@ -202,3 +202,30 @@ def test_f_sse_state_snapshot_is_shared_for_the_same_watch_signature(
     sse._snapshot_payload(root)
     assert len(calls) == 4, calls
     sse._SNAP_CACHE.clear()
+
+
+def test_g_sse_state_frame_bytes_are_serialized_once_per_watch_signature(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    from agentflow.webui import readers, sse
+
+    root = _root(tmp_path)
+    monkeypatch.setattr(readers, "state_face",
+                        lambda r, sid=None: {"snapshot": {"n": 1}})
+    serialized: list[int] = []
+    real_format = sse.format_event
+
+    def counted(**kw):
+        serialized.append(1)
+        return real_format(**kw)
+
+    monkeypatch.setattr(sse, "format_event", counted)
+    sse._SNAP_CACHE.clear()
+    sse._SNAP_FLIGHTS.clear()
+    sig = {"C:/w/sessions/a.jsonl": (10, 100)}
+    a = sse._state_frame(root, sig)
+    b = sse._state_frame(root, dict(sig))
+    assert a == b and a.startswith(b"event: state")
+    assert len(serialized) == 1, serialized
+    sse._state_frame(root, {"C:/w/sessions/a.jsonl": (11, 101)})
+    assert len(serialized) == 2, serialized
+    sse._SNAP_CACHE.clear()

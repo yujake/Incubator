@@ -528,6 +528,17 @@ def _snapshot_payload(root: Any, watch_sig: dict[str, tuple[int, int]] | None = 
     return _snapshot_cached(key, compute)
 
 
+def _state_frame(root: Any,
+                 watch_sig: dict[str, tuple[int, int]] | None = None) -> bytes:
+    """一条 `state` 帧的字节；同一 watch 签名下 6 条流共用一次 JSON 序列化。"""
+    if watch_sig is None:
+        return format_event(kind="state", data=_snapshot_payload(root))
+    key = ("frame", str(root), str(serving_sid() or ""),
+           tuple(sorted(watch_sig.items())))
+    return _snapshot_cached(key, lambda: format_event(
+        kind="state", data=_snapshot_payload(root, watch_sig)))
+
+
 def _question_payload(question: Any, sid: str) -> dict[str, Any]:
     """`question` 事件的 payload：C2 表那 8 栏（`index` 是待答面板的排序位，不发）。"""
     view = U.question_view(question, sid=sid)
