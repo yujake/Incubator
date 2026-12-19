@@ -216,7 +216,7 @@ def flush_pending(store: Any) -> dict:
     并把这一批放回去等下一次。`settle` 是这一次顺带补掉的"待补"读数
     （`chargefallback.settle_pending` 的返回；攒批与待补在同一个观察点上收口）。
 
-    重入闸：本线程正持着**任意**表锁时不刷（`locktrace.thread_holds_any`）——
+     重入闸：本线程正持着任意表锁时不刷（`locktrace.thread_holds_any`）——
     只查 `tasks` 会漏掉持着 `counters` / `experiments` / `conjectures` 的外层
     事务；E 的 `run_experiment` 正是持着这三张表时读 `tasks`，读 hook 把
     `flush_pending` / `settle_pending` 又叫回 charge，charge 再要 `counters`

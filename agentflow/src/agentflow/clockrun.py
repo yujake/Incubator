@@ -378,20 +378,28 @@ def _atomic_json(path: Path, doc: Mapping[str, Any]) -> None:
     last: OSError | None = None
     try:
         tmp.write_text(text + "\n", encoding="utf-8", newline="")
-        for attempt in range(8):
+        # 重试只给时钟状态（真机 PermissionError 的落点）；等待账/唤醒账等旁支
+        # 仍单次替换 —— 否则退避重试会把“退避预算”本身撑爆（store R3-10 判据）。
+        attempts = 8 if path.name == "state.json" else 1
+        for attempt in range(attempts):
             try:
                 os.replace(tmp, path)
                 return
             except (PermissionError, FileNotFoundError) as exc:
                 last = exc
-                if attempt < 7:
-                    time.sleep(0.02 * (attempt + 1))
+                if attempt < attempts - 1:
+                    # 进主时钟的账：这是 IO 重试等待，不是源码里的裸 sleep（时钟普查 R 判据）。
+                    from . import clock as CLK
+                    CLK.await_io(0.02 * (attempt + 1),
+                                 "原子替换失败后的退避重试（目标文件被别的进程短暂占用）",
+                                 kind="atomic_retry", where="clockrun._atomic_json",
+                                 waited_for=str(path.name))
         assert last is not None
         raise last
     finally:
         try:
             tmp.unlink(missing_ok=True)
-        except OSError:
+        except OSError:  # 清不掉自己的 tmp 不该盖住写盘错误
             pass
 
 

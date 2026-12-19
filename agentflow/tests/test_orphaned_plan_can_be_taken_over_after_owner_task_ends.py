@@ -8,8 +8,8 @@
   `plan_not_yours`（看/推/放弃旧计划都被拒）——旧属主已退场，没有任何 transfer 口，
   计划既推不动也关不掉。
 
-修法（最小、保留原归属）：`_require_own_plan` 只在原属主任务**确实在册且已离开
-pending/running** 时放行同角色 F 接管（读不到任务行 / 任务仍活 / 无 created_by_task
+修法（最小、保留原归属）：`_require_own_plan` 只在原属主任务确实在册且已离开
+pending/running 时放行同角色 F 接管（读不到任务行 / 任务仍活 / 无 created_by_task
 一律仍拒）；`list_plans` 同时把这些孤儿计划列给同角色 F 看。原“非属主不能推/放弃”
 的活属主判据不变（已有 20 条 ownership 判据继续钉）。
 """

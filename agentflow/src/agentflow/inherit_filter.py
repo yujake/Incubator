@@ -63,7 +63,7 @@
 
 - `bits.reviewed=true` 的概念（好概念）⇒ 继承，原因仍记 `inherit_non_proposition`；
 - 未签概念（`bits.reviewed` 不为真）默认拒，记 `reject_concept_unreviewed`；
-- 但若它是**被继承命题的依赖面**（`dependencies.source_stmt_id` 且
+- 但若它是被继承命题的依赖面（`dependencies.source_stmt_id` 且
   `used_by=stmt:<kept>`，或该命题 `derived_from[]` 里点到它）⇒ 必须继承，
   原因单列 `inherit_dependency_concept`，并记进 `needs_proof[]`；
   新工作区的启动自愈（S5）据此开补证义务、派 M 安排补良定义证明并送审。
