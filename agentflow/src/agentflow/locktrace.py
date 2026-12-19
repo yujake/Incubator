@@ -404,6 +404,19 @@ def thread_holds(table: str) -> bool:
         return table in _HELD.get(threading.get_ident(), {})
 
 
+def thread_holds_any() -> bool:
+    """当前线程是不是持着任意一张表的写锁。
+
+    读侧 hook（`tasks` 的攒批回写刷盘）必须在**任何**外层事务里闭嘴：只查
+    `tasks` 会漏掉持着 `counters` / `experiments` / `conjectures` 的事务，而
+    charge 的第二个事务又要拿 `counters` ⇒ 同线程重入 + 锁车队。真机
+    projects/orientation 2026-12-19：E 的 run_experiment 持 counters 等三张表
+    43 分钟，期间的 tasks 读 hook 反复进 charge 重试，把全进程拖死。
+    """
+    with _LOCK:
+        return bool(_HELD.get(threading.get_ident()))
+
+
 def acquire_lock(make_lock: Callable[[], Any], *, store: Any, table: str,
                  actor: str, note: str, timeout: float, where: str) -> tuple[Any, dict]:
     """按策略取一张表的锁；拿不到就抛 `LockAcquireFailed`。

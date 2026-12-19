@@ -325,8 +325,9 @@ def _settle_one(store: Any, entry: dict) -> dict:
 def settle_pending(store: Any) -> dict:
     """把待补条目补齐（下一次 flush 的观察点调它；不抛，失败如实回读数）。
 
-    重入闸：本线程已经持着 `tasks` / `usage_ledger` 的锁时不补（补齐要开事务，
-    在锁里再开一笔就是同线程重入 —— 那正是真机那 30 秒的来源之一）。
+    重入闸：本线程已经持着任意表锁时不补（补齐要开事务，在锁里再开一笔就是
+    同线程重入；只查 tasks/usage_ledger 会漏掉 E 的 experiments/conjectures/
+    counters 外层事务 ⇒ 读 hook 触发 charge 重入 —— 2026-12-19 真机）。
     返回 `{"settled", "still_open", "skipped", "errors"}`。
     """
     out = {"settled": 0, "still_open": 0, "skipped": "", "errors": []}
@@ -336,8 +337,8 @@ def settle_pending(store: Any) -> dict:
     try:
         from . import locktrace as LT
 
-        if LT.thread_holds("tasks") or LT.thread_holds("usage_ledger"):
-            out["skipped"] = "本线程持着表锁 ⇒ 这次不补（在锁内再开一笔就是重入）"
+        if LT.thread_holds_any():
+            out["skipped"] = "本线程持着 store 表锁 ⇒ 这次不补（在锁内再开一笔就是重入）"
             return out
     except Exception:  # noqa: BLE001 —— 锁读数是可选的；读不到不改变"要不要补"
         pass

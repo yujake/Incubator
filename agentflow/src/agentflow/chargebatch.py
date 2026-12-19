@@ -208,9 +208,22 @@ def flush_pending(store: Any) -> dict:
     并把这一批放回去等下一次。`settle` 是这一次顺带补掉的"待补"读数
     （`chargefallback.settle_pending` 的返回；攒批与待补在同一个观察点上收口）。
 
-    重入闸：本线程正持着 `tasks` 的锁时不刷（`locktrace.thread_holds`）——
-    在锁内再开一笔 `tx("tasks")` 就是同线程重入，那正是这次要修掉的那类死等。
+    重入闸：本线程正持着**任意**表锁时不刷（`locktrace.thread_holds_any`）——
+    只查 `tasks` 会漏掉持着 `counters` / `experiments` / `conjectures` 的外层
+    事务；E 的 `run_experiment` 正是持着这三张表时读 `tasks`，读 hook 把
+    `flush_pending` / `settle_pending` 又叫回 charge，charge 再要 `counters`
+    ⇒ 同线程重入与 43 分钟锁车队（2026-12-19 真机）。
     """
+    from . import locktrace as LT
+
+    if LT.thread_holds_any():
+        with _PEND_LOCK:
+            held_keys = sorted(_PEND.get(store) or {})
+            _MERGE_STATS["skipped_held"] += 1
+        return {"flushed": 0, "rows_written": 0, "task_ids": held_keys,
+                "per_task": {},
+                "reason": "本线程此刻持着 store 表锁 ⇒ 这次不刷（在锁内再开一笔就是重入）",
+                "settle": {}}
     # ---- 观察点先补"待补"（记账失败兜底）：攒批与待补是两件事，
     # 但它们在同一个观察点上收口（读 `tasks` 的人 / 结算 / 对账都会走到这里）。
     # `settle_pending` 自己不抛；它补齐之后 `_PEND` 里可能又多出几行，所以放在最前面。
@@ -223,8 +236,6 @@ def flush_pending(store: Any) -> dict:
     if not pend:
         return {"flushed": 0, "rows_written": 0, "task_ids": [], "per_task": {},
                 "reason": "", "settle": settled}
-    from . import locktrace as LT
-
     if LT.thread_holds("tasks"):
         with _PEND_LOCK:
             _PEND.setdefault(store, {}).update(pend)
