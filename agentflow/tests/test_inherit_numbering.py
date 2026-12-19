@@ -153,6 +153,7 @@ def _mini_source(root: pathlib.Path) -> pathlib.Path:
                     "quote_carrier": {"manuscript": rel, "manuscript_id": new},
                     "line_range": rel, "bits": {}})
         make_signed(root, row)         # 真签（2026-12-02 起只搬有真 V 签的命题）
+        row["bits"]["reviewed"] = True  # 这两条是"审过的好概念"（2026-12-19 概念同一把尺）
     doc["content_sha256"] = SIG.content_sha256_of(doc)
     _dump(root, "statements", [stmt_a, stmt_b])
     _dump(root, "documents", [doc])
@@ -161,7 +162,8 @@ def _mini_source(root: pathlib.Path) -> pathlib.Path:
 
 def _snap(root: pathlib.Path) -> dict[str, str]:
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(root.rglob("*")) if p.is_file()}
+            for p in sorted(root.rglob("*")) if p.is_file()
+            and p.relative_to(root).as_posix() != _LOCK_TRACE_REL}
 
 
 #: 目标工作区里唯一允许"同源第二趟之后字节变了"的那一份东西：表锁埋点流水。
@@ -261,6 +263,7 @@ def _extend_mini_source(root: pathlib.Path) -> None:
     rows = json.loads((root / "data" / "statements.json").read_text(encoding="utf-8"))["rows"]
     fresh = next(row for row in rows if str(row.get("stmt_id")) == "000800")
     make_signed(root, fresh)
+    fresh["bits"]["reviewed"] = True
     _dump(root, "statements", rows)
 
 
@@ -319,11 +322,16 @@ def test_a_empty_target_gets_the_allocators_first_n_per_family(first):
     for table in REN.ID_TABLES:
         ids = sorted(int(one) for one in _row_ids(target, table))
         assert ids == list(range(len(ids))), (table, ids[:5], len(ids))
-        assert got["counters"][S.TABLES[table]["id_kind"]] == len(ids), table
-    # 真机 ode-cdc-p346：385 条命题里进 374 条 = 366 条非命题（concept）
-    # + 8 条有真 V 签的命题；3 条猜想 / 6 条假签占位（proof_source=citation）/
-    # 2 条没有任何真签的定理不继承（业主 2026-12-02 的筛选口径）。
-    assert got["counters"]["stmt"] == 374 and got["counters"]["lit"] == 2
+        key = S.TABLES[table]["id_kind"]
+        if ids:
+            assert got["counters"].get(key) == len(ids), (table, got["counters"])
+        else:
+            # 2026-12-19 概念按审核尺筛过之后，纯未签概念撑起来的表可能整表为空；
+            # 空表不该凭空有一条计数器（与上面"空族"同一条）。
+            assert int(got["counters"].get(key) or 0) == 0, (table, got["counters"])
+    # 真机 ode-cdc-p346：概念按审核尺筛后只进好概念/依赖面概念；stmt 按实进条数核。
+    assert got["counters"]["stmt"] == len(_row_ids(target, "statements"))
+    assert got["counters"]["lit"] == 2
 
 
 def _row_paths(root: pathlib.Path) -> list[str]:

@@ -82,8 +82,10 @@ def make_signed_row(root: str | Path, *, stmt_id: str, ms_id: str,
     return row
 
 
-def make_concept_row(stmt_id: str, *, label: str = "", full: str = "") -> dict:
-    """造一条非命题行（`concept`）：按设计没有 V 签，状态可用就该被继承。"""
+def make_concept_row(stmt_id: str, *, label: str = "", full: str = "",
+                     reviewed: bool = True) -> dict:
+    """造一条非命题行（`concept`）：默认是审过的好概念（bits.reviewed=true），
+    与命题的真签同一把尺；`reviewed=False` 造未签概念（只应在依赖面里被继承）。"""
     return {
         "stmt_id": stmt_id, "origin": "own_result", "kind": "concept",
         "label": label or stmt_id, "statement_text": full or label,
@@ -92,8 +94,10 @@ def make_concept_row(stmt_id: str, *, label: str = "", full: str = "") -> dict:
         "manuscript_family": None, "manuscript_sha256": None,
         "quote_verified": None, "quote_reason": "夹具：概念行，按设计没有 V 签。",
         "created_at": "2026-01-01T00:00:00+08:00", "created_by": "agent-B-B1",
-        "bits": {},
-    }
+           "bits": ({"reviewed": True,
+                     "evidence": {"reviewed_by": {"evidence": "fixture:好概念"}}}
+                    if reviewed else {}),
+       }
 
 
 def make_signed(root: str | Path, row: dict, *, secretary: str = "secretary:B",

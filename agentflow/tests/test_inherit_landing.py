@@ -102,7 +102,8 @@ def test_statements_five_cells_point_at_new_numbers(inherited):
                     assert row["bits"]["evidence"]["numeric"]["entries"][index]["script"] \
                         == _mapped(plan, raw)
                     assert (target / _mapped(plan, raw)).is_file(), (sid, index)
-    assert kept == len(mapping) and kept == 374, (kept, len(mapping))
+    assert kept == len(mapping) and kept == len(got["closure"]["tables"]["statements"]), (
+        kept, len(mapping))
 
 
 def test_experiments_and_sign_files_point_at_new_numbers(inherited):
@@ -292,7 +293,7 @@ def test_runtime_state_keeps_replayable_events_and_counters_have_no_holes(inheri
     assert set(anchor.get("tables") or {}) == set(INH.INHERIT_TABLES)
     assert anchor["tables"]["statements"] == sorted(
         row["stmt_id"] for row in _rows(Store(target), "statements"))
-    assert len(anchor["tables"]["statements"]) == 374
+    assert len(anchor["tables"]["statements"]) == len(got["plan"]["by_table"]["statements"])
     counters = json.loads((target / "data/counters.json").read_text(encoding="utf-8"))["counters"]
     # 锚点 counters 就是落盘那一刻的完整 counters（手稿族 / formal 也在这里，事件里没有）
     assert anchor.get("counters") == counters
@@ -326,8 +327,9 @@ def test_runtime_state_keeps_replayable_events_and_counters_have_no_holes(inheri
         key = MIDS.FAMILY_COUNTERS[family]
         assert counters.get(key, 0) == (max(ids) + 1 if ids else 0), (family, counters)
         assert (key in counters) == bool(ids), (family, "空族不该凭空有一条计数器")
-    # 2026-12-02 筛选后的实数：385 条源命题里进 374 条（366 concept + 8 真签命题）
-    assert counters["stmt"] == 374 and counters["lit"] == 2 and counters["experiment"] == 3
+    # 2026-12-19 概念同一把尺：未签概念不进（除非在依赖面里）；stmt 计数按本趟实进条数核。
+    assert counters["stmt"] == len(got["plan"]["by_table"]["statements"]), counters
+    assert counters["lit"] == 2 and counters["experiment"] == 3
 
 
 def test_target_has_no_sessions_but_has_assets(inherited):
@@ -339,7 +341,7 @@ def test_target_has_no_sessions_but_has_assets(inherited):
     # 继承写入的事件现在是目标当前纪元的一部分（可重放），不再被截断成 0。
     assert stats["events"]["appended"] == len(Store(target).read_events()) > 0
     assert any(e.get("op") == INHERIT_BASELINE_OP for e in Store(target).read_events())
-    assert stats["statements"]["count"] == 374
+    assert stats["statements"]["count"] == len(got["plan"]["by_table"]["statements"])
     assert stats["literature"]["count"] == 2
     assert stats["experiments"]["count"] == 3
     assets = INH.manuscript_assets(target)
@@ -364,7 +366,7 @@ def test_e2e_verify_reports_no_dangling_after_the_statement_filter(inherited):
     report = verify_all(Store(target))
     errors = [issue for issue in report.issues if issue.level == "error"]
     assert errors == [], [(one.table, one.row_id, one.code, one.message) for one in errors]
-    assert report.checked["statements"] == 374
+    assert report.checked["statements"] == len(got["plan"]["by_table"]["statements"])
     assert report.checked["literature"] == 2
     assert report.checked["experiments"] == 3
     # 反真空：计数器的"落后 = error"一条都没有（否则上面会多出 counter_behind）

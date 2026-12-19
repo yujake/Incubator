@@ -45,7 +45,7 @@
 ⇒ 照样 `reject_no_real_v_sign`。也就是说放行的不是"有这个状态词"，而是"签盖的字节
 == 本行稿现在的字节"。
 
-## 非命题行（`concept` / `definition`）为什么跟着走
+## 非命题行（`concept` / `definition`）：按同一把审核尺，只在依赖面里保留未签概念
 
 业主那句管的是「命题」。产品自己的词表把 `concept` / `definition` 单列为
 `schema.STATEMENT_NON_PROPOSITION_KINDS`（非命题行：它要的是"良定义"，不是"把证明
@@ -56,8 +56,18 @@
   跟着漂，漂成 6 条不是漂、是塌；
 - 非命题行不冒充"成立的事实"：`evidencebits.derive_grade` 对它短路，收工门不算它承重。
 
-所以它们的判据是：「状态可用就继承」（`reject_status_*` 照样拦 refuted 的定义）。
-读数里单列 `inherit_non_proposition`，不混进"有真签"的那一档。
+2026-12-19（projects/orientation 真机取证）：旧口径「状态可用就继承」把
+63 条 active 概念全搬进新工作区，其中只有 5 条 `bits.reviewed=true`（审过的
+好概念），另 58 条未签（含 57 条不在任何被继承命题的依赖面里）—— 概念类
+审核被绕开了。新口径与命题同一把尺：
+
+- `bits.reviewed=true` 的概念（好概念）⇒ 继承，原因仍记 `inherit_non_proposition`；
+- 未签概念（`bits.reviewed` 不为真）默认拒，记 `reject_concept_unreviewed`；
+- 但若它是**被继承命题的依赖面**（`dependencies.source_stmt_id` 且
+  `used_by=stmt:<kept>`，或该命题 `derived_from[]` 里点到它）⇒ 必须继承，
+  原因单列 `inherit_dependency_concept`，并记进 `needs_proof[]`；
+  新工作区的启动自愈（S5）据此开补证义务、派 M 安排补良定义证明并送审。
+  不继承它会让依赖面悬空；无条件继承它又会把未审概念混进"好资产"。
 
 ## 三态（读不到 ≠ 没有）
 
@@ -118,14 +128,16 @@ KEPT_SIGNED = "inherit_real_v_sign"
 #: 真签，但签里记的稿路径是同一段正文的另一份副本（`signed_other_copy`）。
 KEPT_SIGNED_OTHER_COPY = "inherit_real_v_sign_other_copy"
 KEPT_NON_PROPOSITION = "inherit_non_proposition"
+KEPT_DEPENDENCY_CONCEPT = "inherit_dependency_concept"
 
-#: 没进目标台账的六档（业主点名的三档 + 状态兜底 + 无真签 + 三态）。
+#: 没进目标台账的拆档（业主点名的三档 + 状态兜底 + 无真签 + 三态 + 未审概念）。
 REJECT_STATUS_REFUTED = "reject_status_refuted"
 REJECT_STATUS_UNUSABLE = "reject_status_unusable"
 REJECT_KIND_CONJECTURE = "reject_kind_conjecture"
 REJECT_SIGN_PLACEHOLDER = "reject_sign_placeholder"
 REJECT_NO_REAL_SIGN = "reject_no_real_v_sign"
 REJECT_SIGN_UNKNOWN = "reject_sign_unknown"
+REJECT_CONCEPT_UNREVIEWED = "reject_concept_unreviewed"
 
 #: 拒因的固定顺序（读数与判据按它排；新增只许往后加）。
 REASONS: tuple[str, ...] = (
@@ -137,10 +149,12 @@ REASONS: tuple[str, ...] = (
     REJECT_SIGN_PLACEHOLDER,
     REJECT_NO_REAL_SIGN,
     REJECT_SIGN_UNKNOWN,
-    # 2026-12-12 新增。按"新增只许往后加"排在最后；它算 kept（`by_reason` 与
-    # `kept` 一起读），不是拒因 —— 排位不代表它是拒的那一档。
-    KEPT_SIGNED_OTHER_COPY,
-)
+       # 2026-12-12 新增。按"新增只许往后加"排在最后；它算 kept（`by_reason` 与
+       # `kept` 一起读），不是拒因 —— 排位不代表它是拒的那一档。
+       KEPT_SIGNED_OTHER_COPY,
+       KEPT_DEPENDENCY_CONCEPT,
+       REJECT_CONCEPT_UNREVIEWED,
+   )
 
 #: 非命题行（产品词表；不在本模块另立一份）。
 NON_PROPOSITION_KINDS: tuple[str, ...] = tuple(S.STATEMENT_NON_PROPOSITION_KINDS)
@@ -260,7 +274,8 @@ def _sign_state(root: Path, row: Mapping[str, Any], *, reader: Any) -> dict[str,
 
 
 def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]], *,
-                     sign_reader: Any = None) -> dict[str, Any]:
+                     sign_reader: Any = None,
+                     tables: Mapping[str, list[dict]] | None = None) -> dict[str, Any]:
     """逐条判定"这一行进不进目标"，带拒因与三态（纯读）。
 
     返回::
@@ -285,6 +300,9 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
     rejected: list[dict[str, Any]] = []
     unknown: list[dict[str, str]] = []
     other_copy_rows: list[dict[str, str]] = []
+    pending_concepts: dict[str, Mapping[str, Any]] = {}
+    pending_records: dict[str, dict[str, Any]] = {}
+    needs_proof: list[dict[str, Any]] = []
     by_reason: dict[str, int] = {code: 0 for code in REASONS}
     scanned = 0
     field = _id_field()
@@ -317,13 +335,18 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
         if kind == "conjecture":
             _reject(REJECT_KIND_CONJECTURE, "kind=conjecture（猜想不是已成立的结果）")
             continue
-        # ③ 非命题行：按设计没有 V 签，状态可用就跟走（见模块 docstring）
+        # ③ 非命题行：审过的好概念跟着走；未签的等依赖面算完再决定（见模块 docstring）
         if kind in NON_PROPOSITION_KINDS:
-            record.update(verdict="inherit", reason=KEPT_NON_PROPOSITION,
-                          detail=f"kind={kind}（非命题行：按设计没有 V 签，状态可用即继承）")
-            kept.append(sid)
-            kept_rows[sid] = row
-            by_reason[KEPT_NON_PROPOSITION] += 1
+            bits = row.get("bits") if isinstance(row.get("bits"), Mapping) else {}
+            if bool(bits.get("reviewed")):
+                record.update(verdict="inherit", reason=KEPT_NON_PROPOSITION,
+                              detail=f"kind={kind}（bits.reviewed=true：审过的好概念，按同一把审核尺继承）")
+                kept.append(sid)
+                kept_rows[sid] = row
+                by_reason[KEPT_NON_PROPOSITION] += 1
+            else:
+                pending_concepts[sid] = row
+                pending_records[sid] = record
             continue
         # ④ 假 V 签占位
         placeholder = _placeholder_reading(row)
@@ -375,6 +398,48 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
         kept.append(sid)
         kept_rows[sid] = row
         by_reason[KEPT_SIGNED] += 1
+    # 未签概念：只在"被继承命题的依赖面"里才保留，并点名为 needs_proof。
+    if pending_concepts:
+        needed: dict[str, str] = {}
+        kept_set = set(kept)
+        for dep in (tables or {}).get("dependencies") or []:
+            used = _as_stmt_id(dep.get("used_by"))
+            src = _as_stmt_id(dep.get("source_stmt_id"))
+            if used in kept_set and src in pending_concepts:
+                needed.setdefault(src, f"dependencies.dep_id={dep.get('dep_id')}"
+                                       f" used_by={dep.get('used_by')}")
+        for row in (tables or {}).get("statements") or []:
+            sid = str(row.get(_id_field()) or "")
+            if sid not in kept_set:
+                continue
+            for ref in row.get("derived_from") or []:
+                rid = _as_stmt_id(ref)
+                if rid in pending_concepts:
+                    needed.setdefault(rid, f"statements[{sid}].derived_from")
+        for sid, row in pending_concepts.items():
+            record = pending_records[sid]
+            if sid in needed:
+                record.update(
+                    verdict="inherit", reason=KEPT_DEPENDENCY_CONCEPT,
+                    detail=(f"kind={row.get('kind')}（未签概念，但被继承命题的依赖面"
+                            f"点到：{needed[sid]}）⇒ 必须继承；新工作区启动自愈会开补证义务"),
+                    needs_proof=True, needed_by=needed[sid])
+                kept.append(sid)
+                kept_rows[sid] = row
+                by_reason[KEPT_DEPENDENCY_CONCEPT] += 1
+                needs_proof.append({
+                    "stmt_id": sid, "label": str(row.get("label") or ""),
+                    "kind": str(row.get("kind") or ""), "via": needed[sid],
+                    "status": "needs_proof",
+                })
+            else:
+                record.update(
+                    verdict="reject", reason=REJECT_CONCEPT_UNREVIEWED,
+                    detail=(f"kind={row.get('kind')} 的 bits.reviewed 不为真（未签概念），"
+                            "且不在被继承命题的依赖面 ⇒ 不继承；先审成好概念再继承"))
+                rejected.append(record)
+                by_reason[REJECT_CONCEPT_UNREVIEWED] += 1
+
     invariant = {"kept": len(kept), "rejected": len(rejected), "scanned": scanned,
                  "ok": len(kept) + len(rejected) == scanned}
     if not invariant["ok"]:
@@ -384,7 +449,8 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
     return {"checked": not problems, "problems": problems, "scanned": scanned,
             "kept": kept, "kept_rows": kept_rows, "rejected": rejected,
             "by_reason": by_reason, "unknown": unknown,
-            "signed_other_copy": other_copy_rows, "invariant": invariant}
+            "signed_other_copy": other_copy_rows, "needs_proof": needs_proof,
+            "invariant": invariant}
 
 
 # ---------------------------------------------------------------- 行集连带改动
@@ -458,8 +524,17 @@ def filter_tables(tables: Mapping[str, list[dict]], triage: Mapping[str, Any], *
     for row in out.get("dependencies") or []:
         used = _as_stmt_id(row.get("used_by"))
         source = _as_stmt_id(row.get("source_stmt_id"))
+        raw_used = str(row.get("used_by") or "").strip()
         if not used:
             deps_unparsed.append(str(row.get("dep_id") or ""))
+        if raw_used and not used:
+            # 2026-12-19（orientation 取证）：9 条依赖的 used_by 是 `doc:000003/4/5`，
+            # 而 documents 表按设计不继承 ⇒ 搬过去就是 9 条指向不存在文档的悬空引用。
+            # 依赖是"给某个消费者用的"；消费者本身没进目标，这条边就不该进目标。
+            deps_dropped.append({"dep_id": str(row.get("dep_id") or ""),
+                                 "reason": "consumer_not_a_statement",
+                                 "used_by": raw_used})
+            continue
         if used and used not in kept:
             deps_dropped.append({"dep_id": str(row.get("dep_id") or ""),
                                  "reason": "consumer_not_inherited", "stmt_id": used})
@@ -608,9 +683,10 @@ def triage_summary(triage: Mapping[str, Any]) -> dict[str, Any]:
         "rejected": [dict(one) for one in (triage.get("rejected") or [])],
         "by_reason": dict(triage.get("by_reason") or {}),
         "unknown": [dict(one) for one in (triage.get("unknown") or [])],
-        "signed_other_copy": [dict(one) for one in
-                              (triage.get("signed_other_copy") or [])],
-        "invariant": dict(triage.get("invariant") or {}),
+           "signed_other_copy": [dict(one) for one in
+                                 (triage.get("signed_other_copy") or [])],
+           "needs_proof": [dict(one) for one in (triage.get("needs_proof") or [])],
+           "invariant": dict(triage.get("invariant") or {}),
     }
     exp = triage.get("experiments")
     if isinstance(exp, Mapping):
@@ -643,7 +719,7 @@ def registrable_closure(source_root: str | Path, *, triage: Mapping[str, Any] | 
         return raw
     tri = (dict(triage) if triage is not None else
            statement_triage(root, raw["tables"].get("statements") or [],
-                            sign_reader=sign_reader))
+                            sign_reader=sign_reader, tables=raw["tables"]))
     etri: Mapping[str, Any] = (dict(tri.get("experiments"))
                                if isinstance(tri.get("experiments"), Mapping)
                                else experiment_triage(

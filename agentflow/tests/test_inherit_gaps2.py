@@ -95,9 +95,11 @@ def _source(root: pathlib.Path, *, stmt_num: str = "000100",
                    "statement_full": "定义见 lit:000010。", "statement_text": "mini-a",
                    "label": "mini-a", "proof_text": "", "quote": "", "quote_span": "",
                    "quote_verified": None, "quote_reason": "mini 夹具 A", "derived_from": [],
-                   "manuscripts": {"1": "manuscripts/F/f-proof-000010.md"},
-                   "manuscript_id": "000010", "manuscript_family": "f-proof",
-                   "proof_no": 1, "manuscript_sha256": {}})
+                      "manuscripts": {"1": "manuscripts/F/f-proof-000010.md"},
+                      "manuscript_id": "000010", "manuscript_family": "f-proof",
+                      "proof_no": 1, "manuscript_sha256": {},
+                      "bits": {"reviewed": True,
+                               "evidence": {"reviewed_by": {"evidence": "fixture:好概念"}}}})
     stmt_b = _tpl("statements", "000001")
     stmt_b.update({"stmt_id": other_num, "origin": "own_result", "source_lit_id": None,
                    "statement_full": "一条还没有证明稿的概念（落稿判据用它）。",
@@ -106,7 +108,9 @@ def _source(root: pathlib.Path, *, stmt_num: str = "000100",
                    "quote_verified": None, "quote_reason": "mini 夹具 B", "derived_from": [],
                    "manuscripts": None, "manuscript_id": None,
                    "manuscript_family": None, "manuscript_sha256": None,
-                   "evidence_kind": "heuristic", "grade": None, "bits": {}})
+                      "evidence_kind": "heuristic", "grade": None,
+                      "bits": {"reviewed": True,
+                               "evidence": {"reviewed_by": {"evidence": "fixture:好概念"}}}})
     lit = _tpl("literature", "000000")
     lit.update({"lit_id": lit_id, "path": f"{lit_id}/paper.pdf",
                 "source_request_ids": [], "title": "Mini paper"})
@@ -452,4 +456,3 @@ def test_h_replaying_the_same_landing_does_not_report_written(
         assert again.get("already") is True, again
         assert (target / rel).read_bytes() == raw, "重放改了那份稿的字节"
     assert _counters(target)["bmanuscript"] == 1
-
