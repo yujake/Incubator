@@ -5072,8 +5072,9 @@ _guide_handler = conductor_guide
     {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     side_effect="read",
     roles=("M",),
-       returns=("{'checked','root','count','order','by_state','items','anomalies','clock','reason'}"
-                "；items 里每一项是 {code, chain, chain_text, name, role, state, state_label,"
+       returns=("{'checked','root','count','order','by_state','items','anomalies','clock','reason','own_pending'}"
+                "；own_pending 是 M 自己相关的未收口 pending 项 {checked,count,items,reason}（与 items[].pending 同形）；"
+                "items 里每一项是 {code, chain, chain_text, name, role, state, state_label,"
              " state_reason, status, doing, board, timers, last_guidance, unconsumed, notes}；"
              "doing 是 {task, action, step, step_at, stalled_sec, last_rejection, source}；"
              "last_rejection 是 {checked, found, count, streak, at, step, tool, kind, why,"
@@ -5129,9 +5130,9 @@ def conductor_patrol(_conductor: Any) -> ToolResult:
      "required": ["code"], "additionalProperties": False},
     side_effect="read",
     roles=("M",),
-       returns=("{'checked','ok','legal','code','item','tree','refused','reason','legal_codes',"
+       returns=("{'checked','ok','legal','code','item','tree','own_pending','refused','reason','legal_codes',"
                 "'legal_total','target_state','target_state_label'}；item 的形状与 "
-                "`conductor.patrol` 的 items 里那一项逐键相同（不合法时是空表）"),
+                "`conductor.patrol` 的 items 里那一项逐键相同（不合法时是空表）；own_pending 与 patrol 同名格相同"),
     scenario='要盯某一个子代理时用它；看全部用 patrol',
     example='细看 t-NNNNNN：回 item 与 tree；它不活跃时报 not_active',
     example_code='conductor.review_child(code="t-NNNNNN")',

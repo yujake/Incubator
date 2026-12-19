@@ -155,10 +155,10 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
             "13a4218077cf8786fc2cb84151693aa61b09e3aac51a55be7ef47de9e0dc4eb4"),
     "tests/golden/tool_surface_snapshot.json": (
             1797571576149128300,
-            "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8"),
+            "236a426581bf8a9293ab4724320376391ee58e09c2b970092d696ba2a8937a32"),
     "tests/fixtures/tool_declaration_baseline.json": (
         1797572653377435100,
-        "0f0bfec12b83acc2a60558182b328f2a991183614d1bd2f79e6e2ea2e8a49797"),
+        "ed177e0953328bbef67d78a1e3de121ea9c731d70d827fb5bde2e86c40557d4f"),
     "tests/fixtures/f_prompt_literals.json": (
         1797677219507646500,
         "ce54c25b42a84a81001abdfc2393702252a35a675cebf2b039e4b6800dbd0836"),

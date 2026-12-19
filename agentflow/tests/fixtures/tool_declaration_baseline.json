@@ -6242,14 +6242,14 @@
     "conductor.patrol"
    ],
    "key": "returns",
-   "reason": "153-U-05（一个数一个名，2026-10-31 7216089d）：`conductor.patrol` 的 `items[].board` 把 `open_count` 改名为 `child_open_count` —— 这个名字量的是这一个子代理名下、未完成的真板项件数（不含合成项，也不是全工作区）；全工作区真板项那个数叫 `board_open_count`，两个分母两个名。只改名，计数语义未动。 ｜ 2026-11-18（MPATROL1）：`doing` 增一格 `last_rejection`（最近一次失败/受控拒：at/step/tool/kind/why + streak），item 增一格 `unconsumed`（已落定、产出没被消费的子产出逐条：task_id/role/output/kind/settled_at/waited_sec）。两格都是既有步骤记录（`sessions` 的 `agent_step`）与 `agent_children.settled` 的读数，不新造台账；工具摘要一个字未动（returns 不进提示词，见 `tools/base.py` 的 `to_dict` 注）。",
+   "reason": "153-U-05（一个数一个名，2026-10-31 7216089d）：`conductor.patrol` 的 `items[].board` 把 `open_count` 改名为 `child_open_count` —— 这个名字量的是这一个子代理名下、未完成的真板项件数（不含合成项，也不是全工作区）；全工作区真板项那个数叫 `board_open_count`，两个分母两个名。只改名，计数语义未动。 ｜ 2026-11-18（MPATROL1）：`doing` 增一格 `last_rejection`（最近一次失败/受控拒：at/step/tool/kind/why + streak），item 增一格 `unconsumed`（已落定、产出没被消费的子产出逐条：task_id/role/output/kind/settled_at/waited_sec）。两格都是既有步骤记录（`sessions` 的 `agent_step`）与 `agent_children.settled` 的读数，不新造台账；工具摘要一个字未动（returns 不进提示词，见 `tools/base.py` 的 `to_dict` 注）。 ｜ 2026-12-20 orientation-3：顶层新增 `own_pending`（M 自己的未收口 pending 项，open_items_of ∪ open_items_for；只加一格，不删原键，模型才读得到自己的 pending）。",
    "date": "2026-11-18",
    "edits": [
     {
      "op": "set_scalar",
      "path": "returns",
      "from": "{'checked','root','count','order','by_state','items','anomalies','clock','reason'}；items 里每一项是 {code, chain, chain_text, name, role, state, state_label, state_reason, status, doing, board, timers, last_guidance, notes}；doing 是 {task, action, step, step_at, stalled_sec, source}；board 是 {checked, in_progress_id, in_progress_reason, open_count, items}；timers 是 {checked, count, rows, reason}，rows 每项 {timer_id, kind, purpose, purpose_missing, waiting_on_text, wait_for, waited_sec, due_in_sec, state, park_state, to}；last_guidance 是 {checked, relay_id, at, text, hops, delivered_to, item_id, reason}",
-     "to": "{'checked','root','count','order','by_state','items','anomalies','clock','reason'}；items 里每一项是 {code, chain, chain_text, name, role, state, state_label, state_reason, status, doing, board, timers, last_guidance, unconsumed, notes}；doing 是 {task, action, step, step_at, stalled_sec, last_rejection, source}；last_rejection 是 {checked, found, count, streak, at, step, tool, kind, why, reason}（最近一次失败/受控拒；`streak` = 末尾连着被拒几步）；board 是 {checked, in_progress_id, in_progress_reason, child_open_count, items}（`child_open_count` 量的是这一个子代理名下未完成的真板项件数）；timers 是 {checked, count, rows, reason}，rows 每项 {timer_id, kind, purpose, purpose_missing, waiting_on_text, wait_for, waited_sec, due_in_sec, state, park_state, to}；last_guidance 是 {checked, relay_id, at, text, hops, delivered_to, item_id, reason}；unconsumed 是 {checked, count, items, reason}，items 每项 {task_id, role, output, kind, settled_at, waited_sec}"
+     "to": "{'checked','root','count','order','by_state','items','anomalies','clock','reason','own_pending'}；own_pending 是 M 自己相关的未收口 pending 项 {checked,count,items,reason}（与 items[].pending 同形）；items 里每一项是 {code, chain, chain_text, name, role, state, state_label, state_reason, status, doing, board, timers, last_guidance, unconsumed, notes}；doing 是 {task, action, step, step_at, stalled_sec, last_rejection, source}；last_rejection 是 {checked, found, count, streak, at, step, tool, kind, why, reason}（最近一次失败/受控拒；`streak` = 末尾连着被拒几步）；board 是 {checked, in_progress_id, in_progress_reason, child_open_count, items}（`child_open_count` 量的是这一个子代理名下未完成的真板项件数）；timers 是 {checked, count, rows, reason}，rows 每项 {timer_id, kind, purpose, purpose_missing, waiting_on_text, wait_for, waited_sec, due_in_sec, state, park_state, to}；last_guidance 是 {checked, relay_id, at, text, hops, delivered_to, item_id, reason}；unconsumed 是 {checked, count, items, reason}，items 每项 {task_id, role, output, kind, settled_at, waited_sec}"
     }
    ]
   },
@@ -8817,6 +8817,21 @@
      "path": "returns",
      "from": "{'root','tables','conjectures','tasks','queues'}",
      "to": "{'root','tables','conjectures','tasks','queues','programs','states','registration_refusals','wall_clock','budget','ledger_assets','manuscript_assets','proof_chain_report'}；`ledger_assets` 是成文前的资产与缺口读数：{checked,why,note,statements,plan,basis,sign_index,gaps,counts,dispatches,why_sign} —— `statements.rows` 每条是{stmt_id,kind,grade,origin,label,manuscripts,manuscripts_missing,has_manuscript,has_sign,sign_state,sign_where,sign_why,in_plan}；`gaps` 每条是{code,stmt_id,want,item,detail}（不适用的格给如实空值，元素同形）；`checked=false` 是「有一处台账没查成」，逐条 `has_sign` 为 null（不是「没有签」）；`registration_refusals` 是{checked,count,items,bad,owner,path}：名册写口拒过的号（items 每条 {task_id,requested_name,refusal_code,problem,at}；checked=false 是「这一份流水读不出来」，不是「没人被拒」）；`wall_clock` 是{checked,limited,wall_clock_sec,elapsed_sec,remaining_sec,deadline_hit,reason}（limited=false 时 remaining_sec 为 null：不限 ≠ 已经用完）；`budget` 是{checked,spent_usd,usd_budget,remaining_usd,over_budget,reason}（没设上限 / 账读不成 ⇒ remaining_usd 为 null，不是 0）；`manuscript_assets` 是手稿清点：{checked,why,by_family,totals,problems}，`by_family` 每条是 {family,dir,on_disk,cited,signed,uncited,files}（读不到的族给 null，不折成 0；这一格不进收工门）；`proof_chain_report` 是证明链报告的读口：{checked,state,reports,proof_chain,report_ids,why,suggestions,suggestions_checked,suggestions_note}（`state` 三态 present / absent / unreadable；`checked=false` 是「没查成」，不是「没派」；`suggestions` 是 C 报告 payload 的只读摘要 `[{report_id,kind,proposed_statement,replaces,why}]`（长文本截断）——**未登记的提议**、不是台账行：非空时 M 不得静默收工，把报告号交 D 读原文判断立项；`suggestions_checked=false` 是没查成，不是没有建议）"
+    }
+   ]
+  },
+  {
+   "tools": [
+    "conductor.review_child"
+   ],
+   "key": "returns",
+   "reason": "2026-12-20 orientation-3：conductor.review_child 顶层新增 own_pending（与 conductor.patrol 同名格同形；只加一格，不删原键）",
+   "edits": [
+    {
+     "op": "set_scalar",
+     "path": "returns",
+     "from": "{'checked','ok','legal','code','item','tree','refused','reason','legal_codes','legal_total','target_state','target_state_label'}；item 的形状与 `conductor.patrol` 的 items 里那一项逐键相同（不合法时是空表）",
+     "to": "{'checked','ok','legal','code','item','tree','own_pending','refused','reason','legal_codes','legal_total','target_state','target_state_label'}；item 的形状与 `conductor.patrol` 的 items 里那一项逐键相同（不合法时是空表）；own_pending 与 patrol 同名格相同"
     }
    ]
   }
