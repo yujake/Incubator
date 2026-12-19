@@ -3310,16 +3310,25 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 写后回读、四类三态读数、幂等"这一层不属于任何单个写口；判据要能在不装配
     # 模型循环的情况下直接调 `sweep`，CLI 入口是 `repair --selfheal`（`start --selfheal`
     # 也是它的壳）。
-    "selfheal.py": "启动自愈清扫（`start` / `--resume` 缺省跑，`--no-selfheal` 可关）："
-                   "S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ "
+       "selfheal.py": "启动自愈清扫（`start` / `--resume` 缺省跑，`--no-selfheal` 可关）："
+                      "S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ "
                    "S2 终态占用转交同族活实例（`manuscripthandover.sweep_terminal_claims`，"
                    "内部走 `adopt_claim`；没有同族活实例才 orphaned + 开义务）/ "
                    "S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ "
                    "S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；"
                    "自动钩子只报告、记 report_only，一个字节都不写）；"
-                   "S1–S3 逐条 healed/unrepairable/nothing，写前快照、写后回读、"
-                   "`data/selfheal-ledger.jsonl` 记账，第二遍不重复写",
-    # F 手稿依赖段的唯一解析点：作者只写内容、登记由收方（B）读稿产生
+                      "S1–S3 逐条 healed/unrepairable/nothing，写前快照、写后回读、"
+                      "`data/selfheal-ledger.jsonl` 记账，第二遍不重复写",
+       # 2026-12-19（继承概念审核）：S5 继承依赖面未签概念的补证工作项，从 selfheal.py 拆出
+       # 以守源文件 800 行软基线；与 selfheal 共用三态读数与幂等键。
+       "selfheal_concept.py": "启动自愈 S5：继承依赖面里的未签概念（active 且 bits.reviewed 不为真）"
+                             "逐条开 `selfheal:concept-proof@<stmt>` 工作项给唯一 M 顶趟"
+                             "（kind=notice / expects=work，派 D/F 补良定义证明送 V）；每次启动都跑、幂等；"
+                             "只读 dry-run 不写盘",
+       # 2026-12-19（旧板项收口）：按盘上证据把已失效的旧板项/通知收口（不删 raw 行）。
+       "staleboard.py": "按盘上证据收口已失效的旧板项：orphan 稿已签、废弃命题的通知、已满足的收录义务；"
+                       "只认 detail 稿路径/命题号，不把 b-register 编号当命题；逐条给 reason/收口清单",
+       # F 手稿依赖段的唯一解析点：作者只写内容、登记由收方（B）读稿产生
     # （与 V 读 F 的手稿再签字同构）⇒ 解析若有两份，"台账上是第 2 条、
     # 读出来是第 1 条"这类错没有任何东西会报。
     "depsection.py": "F 手稿依赖段的唯一解析点 + 引用档位的唯一判据："
