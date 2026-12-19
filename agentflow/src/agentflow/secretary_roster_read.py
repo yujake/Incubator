@@ -82,7 +82,26 @@ class RosterReadMixin:
         from . import jsonlfile as JF
 
         rows, bad = JF.read_jsonl(roster_path(self.root, owner))
-        return _fold_roster(rows), bad
+        folded = _fold_roster(rows)
+        # 2026-12-19（真机 projects/orientation）：`reuse=<名>` 那一支按设计只往
+        # 对照表写 `bind`，名册正文不动；但 `_fold_roster` 只读名册正文 ⇒ 复用后
+        # 的当前台账号（t-000742）不在 roster_rows，`_callable_members` 只认它 ⇒
+        # M 给 D1 的绝对编号/名册名都被判 `not_in_roster`（可通话清单里却明明
+        # 列着 D1）。这里把对照表的「当前 task_id」覆盖进未退役项（只读合并，不改
+        # 名册文件；一项仍是一名）。`first_task_id` / 历史任务仍由 face 从 index 读。
+        try:
+            idx_rows, _idx_bad = JF.read_jsonl(roster_index_path(self.root, owner))
+            current = {str(x.get("name") or ""): str(x.get("task_id") or "")
+                       for x in _fold_index(idx_rows)}
+            for item in folded:
+                if item.get("retired"):
+                    continue
+                tid = current.get(str(item.get("name") or ""))
+                if tid:
+                    item["task_id"] = tid
+        except Exception:  # noqa: BLE001 —— 对照表读不成时退回名册正文，不把读失败变成空
+            pass
+        return folded, bad
 
     def roster_index(self, owner: str) -> tuple[list[dict[str, Any]], list[str]]:
         """对照表（电话簿）的折叠后状态：一项 = 名字 → `first_task_id` / `task_id`（当前）。"""
