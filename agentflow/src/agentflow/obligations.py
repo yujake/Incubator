@@ -4638,6 +4638,20 @@ def sweep_tier_judgements(*, store: Any, root: str | Path,
     return out
 
 
+def _reconcile_stale_board(*, store: Any, root: str | Path = "") -> dict[str, Any]:
+    """第 ⑧ 件事的薄包装：读不成也折成三态，不许把收工读数带走。"""
+    try:
+        from .staleboard import reconcile_resolved_board_items
+
+        return reconcile_resolved_board_items(store=store, root=str(root or ""))
+    except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
+        return {
+            "checked": False, "scanned": 0, "closed": [], "expired": [],
+            "planned": [], "left": 0, "problems": [], "by_rule": {},
+            "reason": f"旧板项对账没跑成（{type(exc).__name__}: {exc}）",
+        }
+
+
 def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.closing"
               ) -> dict[str, Any]:
     """收工前把各族义务与盘上的事实对一次账（只维护义务，不投任何回执）。
@@ -4818,6 +4832,9 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
             "checked": False, "scanned": 0, "opened": [], "existing": [],
             "cleared": [], "skipped": [], "problems": [],
             "reason": f"扫盘没跑成（{type(exc).__name__}: {exc}）"}
+    # ⑧ 已失效的旧板项对账（2026-12-19）：orphan 稿已签/已收录、命题已放弃/取代的
+    #    V 判词/旧轮次通知、已满足的 b-register 等，凭盘上事实收口。
+    out["stale_board"] = _reconcile_stale_board(store=store, root=root)
     out["reason"] = (f"打回 {out['receipts']} 条；补开重送项 {len(out['opened'])} 条、"
                      f"认不出送审者 {len(out['left'])} 条；"
                      f"{str(out['resubmit_reconcile'].get('reason') or '')}；"
