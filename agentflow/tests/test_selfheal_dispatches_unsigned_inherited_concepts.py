@@ -61,3 +61,28 @@ def test_s5_opens_one_dispatch_item_for_unsigned_concept_and_is_idempotent(tmp_p
     assert s5b["counts"]["healed"] == 0 and s5b["counts"]["nothing"] == 1, s5b
     assert len([r for r in st.rows("tasks") if str(r.get("input_key") or "") ==
                 "selfheal:concept-proof@000001"]) == 1
+
+
+def test_s5_also_flags_reviewed_concept_whose_proof_is_unsigned(tmp_path):
+    """bits.reviewed=true 但 proof_text 未获 V 签的继承概念也须补证（2026-12-20）。"""
+    reset_cache()
+    st = Store(tmp_path / "ws")
+    st.init()
+    with st.tx("tasks", actor="fixture") as tx:
+        tx.upsert("tasks", S.Task(
+            task_id="t-000001", role="M", action="run", called_by="user",
+            status="running", detail="顶层那一趟", started_at="2026-12-20T08:00:00+08:00",
+        ).to_dict())
+    with st.tx("statements", actor="fixture") as tx:
+        row = make_concept_row("000003", label="自报审过但证明未签", reviewed=True)
+        row["proof_text"] = "这段良定义证明没有 V 签，也没有 manuscript 载体。"
+        tx.upsert("statements", S.Statement(
+            **{k: v for k, v in row.items()
+               if k in S.Statement.__dataclass_fields__}).to_dict())
+    out = SH.sweep(st.root, store=st, conductor=conductor_for(st), apply=True)
+    s5 = _s5(out)
+    assert s5["counts"]["healed"] == 1, s5
+    items = [r for r in st.rows("tasks") if str(r.get("input_key") or "") ==
+             "selfheal:concept-proof@000003"]
+    assert len(items) == 1, items
+    assert "000003" in str(items[0].get("detail") or ""), items[0]

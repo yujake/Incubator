@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **521 个 `.py`、413,970 行**，**73 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,954 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **522 个 `.py`、414,124 行**，**73 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,970 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1207,7 +1207,8 @@
 | `secretary_axis.py` | 237 | 秘书的行轴与活口（唯一判据，U08 尾段） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_concept.py` | 663 | 秘书的概念行：一个概念一行（U24） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_decl.py` | 144 | 秘书的共享声明面：命题 / 档位 / 证明 / 概念几个轴共用的键与形状 | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
-| `secretary_deps.py` | 806 | 秘书的依赖面：不少一环（U23） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `secretary_deps.py` | 799 | 秘书的依赖面：不少一环（U23） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
+| `pendingheal.py` | 88 | 假 pending / 假 block 自愈：`item_state=done` 而 status 未 done 的板项行统一补终态（stopctl 与起跑共用） | 第 4 层 · 收口/板项零件 |
 | `secretary_evidence.py` | 799 | 秘书的证据升档与正文签闸（U22 证据侧） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_handoff.py` | 730 | 秘书的交接稿与稿通道（U11） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
 | `secretary_identity.py` | 683 | 秘书的命题同一性判定：判不了不许新建 / 合并（U21 前半） | 第 4 层 · 秘书零件（`secretary.py` 拆出） |
@@ -1348,7 +1349,7 @@
 | `inherit.py` | 300 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_closure.py` | 800 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_filter.py` | 799 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
+| `inherit_filter.py` | 808 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
 | `inherit_proofpaths.py` | 119 | 命题证明路径口径：`keep_signed_proof_paths` 只保留自己的已签路径与手稿（state=signed；现行 signed_other_copy 保留），剔除 unsigned/借签/读不成路径；剩余 proof_no 重编 1..N 并同步 proofs / proof_history / reviewed_by / _grade_recomputed | 第 1 层 · 数据面（2026-12-19 新建；判据 `tests/test_inherit_keeps_only_signed_proof_paths.py`） |
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
@@ -1530,7 +1531,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `selfheal.py` | 791 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
-| `selfheal_concept.py` | 105 | 启动自愈 S5：继承依赖面里的未签概念（active 且 bits.reviewed 不为真）逐条开 `selfheal:concept-proof@<stmt>` 工作项给唯一 M 顶趟（kind=notice / expects=work，派 D/F 补良定义证明送 V）；每次启动都跑、幂等；dry-run 只读 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；与 `selfheal.py` 共用三态读数；判据 `tests/test_selfheal_dispatches_unsigned_inherited_concepts.py`） |
+| `selfheal_concept.py` | 120 | 启动自愈 S5：继承依赖面里的未签概念（active 且 bits.reviewed 不为真）逐条开 `selfheal:concept-proof@<stmt>` 工作项给唯一 M 顶趟（kind=notice / expects=work，派 D/F 补良定义证明送 V）；每次启动都跑、幂等；dry-run 只读 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；与 `selfheal.py` 共用三态读数；判据 `tests/test_selfheal_dispatches_unsigned_inherited_concepts.py`） |
 | `staleboard.py` | 235 | 按盘上证据收口已失效的旧板项：orphan 稿已签、废弃命题的通知、已满足的收录义务；只认 detail 稿路径/命题号，不把 b-register 编号当命题；逐条给 reason/收口清单（不删 raw 行） | 第 1 层 · 数据面（`obligations.reconcile` 第 ⑧ 件调用；判据 `tests/test_stale_board_items_are_reconciled.py`） |
 
 ### §1.19 2026-12-13 责任链新落的两个模块（收工转交 / 活实例认领）
@@ -1668,6 +1669,5 @@
 1. **图里出现的每个文件名都真实存在**（相对 `agentflow/` 或仓库根解析得到）；
 2. **`src/agentflow` 的每个模块都被这张图提到过**（不许有"孤儿文件"）——
    新增一个模块却忘了在这张图上给它位置，判据会红。
-
 
 

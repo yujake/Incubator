@@ -318,6 +318,7 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
     other_copy_rows: list[dict[str, str]] = []
     pending_concepts: dict[str, Mapping[str, Any]] = {}
     pending_records: dict[str, dict[str, Any]] = {}
+    bad_reviewed: set[str] = set()
     needs_proof: list[dict[str, Any]] = []
     by_reason: dict[str, int] = {code: 0 for code in REASONS}
     scanned = 0
@@ -365,11 +366,12 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
                 kept_rows[sid] = row
                 by_reason[KEPT_NON_PROPOSITION] += 1
             elif reviewed:
-                record.update(verdict="reject", reason=REJECT_CONCEPT_PROOF_UNSIGNED,
-                              detail=(f"kind={kind} 的 bits.reviewed 为真，但 proof_text 未获 "
-                                      "V 签（或缺 manuscripts 载体指针）⇒ 不是好概念，不继承"))
-                rejected.append(record)
-                by_reason[REJECT_CONCEPT_PROOF_UNSIGNED] += 1
+                # 2026-12-20：bits.reviewed=true 但证明未获 V 签的概念同样不是好概念；
+                # 与未签概念同一把尺 —— 若在被继承命题的依赖面上必须继承并挂补证，
+                # 不在依赖面才拒（旧码在此直接拒，导致 000004 不继承、依赖面悬空）。
+                pending_concepts[sid] = row
+                pending_records[sid] = record
+                bad_reviewed.add(sid)
             else:
                 pending_concepts[sid] = row
                 pending_records[sid] = record
@@ -447,7 +449,7 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
             if sid in needed:
                 record.update(
                     verdict="inherit", reason=KEPT_DEPENDENCY_CONCEPT,
-                    detail=(f"kind={row.get('kind')}（未签概念，但被继承命题的依赖面"
+                    detail=(f"kind={row.get('kind')}（未签/仅自报审过的概念，但被继承命题的依赖面"
                             f"点到：{needed[sid]}）⇒ 必须继承；新工作区启动自愈会开补证义务"),
                     needs_proof=True, needed_by=needed[sid])
                 kept.append(sid)
@@ -459,12 +461,19 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
                     "status": "needs_proof",
                 })
             else:
+                code = (REJECT_CONCEPT_PROOF_UNSIGNED if sid in bad_reviewed
+                        else REJECT_CONCEPT_UNREVIEWED)
+                detail = (
+                    (f"kind={row.get('kind')} 的 bits.reviewed 为真，但 proof_text 未获 "
+                     "V 签（或缺 manuscripts 载体指针），且不在被继承命题的依赖面 ⇒ "
+                     "不是好概念，不继承")
+                    if sid in bad_reviewed else
+                    (f"kind={row.get('kind')} 的 bits.reviewed 不为真（未签概念），"
+                     "且不在被继承命题的依赖面 ⇒ 不继承；先审成好概念再继承"))
                 record.update(
-                    verdict="reject", reason=REJECT_CONCEPT_UNREVIEWED,
-                    detail=(f"kind={row.get('kind')} 的 bits.reviewed 不为真（未签概念），"
-                            "且不在被继承命题的依赖面 ⇒ 不继承；先审成好概念再继承"))
+                    verdict="reject", reason=code, detail=detail)
                 rejected.append(record)
-                by_reason[REJECT_CONCEPT_UNREVIEWED] += 1
+                by_reason[code] += 1
 
     invariant = {"kept": len(kept), "rejected": len(rejected), "scanned": scanned,
                  "ok": len(kept) + len(rejected) == scanned}

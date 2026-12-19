@@ -4723,6 +4723,7 @@ def _patrol_reading(cond: Any, *, here: str = "") -> dict[str, Any]:
         "checked": False, "root": "", "count": 0, "order": [],
         "by_state": state_counts([]), "items": [], "anomalies": [],
         "clock": {"checked": False, "count": 0, "reason": ""},
+        "own_pending": {"checked": False, "count": 0, "items": [], "reason": ""},
         "legal_codes": [], "legal_total": 0, "tree": [], "states": {}, "reason": "",
     }
     rows, problem = _read_agents(cond)
@@ -4738,6 +4739,12 @@ def _patrol_reading(cond: Any, *, here: str = "") -> dict[str, Any]:
     root = str(here or "")
     if root not in by_code:
         root = str(roots[0]) if roots else ""
+    # 2026-12-20（MPATROL2）：M 自己的 pending 也要在轮询里读得到。旧读数只遍历 live
+    # 子代理（items），M 的 10 条未消项（含 S5）在 patrol 里完全不可见；这里用与
+    # 每子 pending 同一个 `_pending_items_cell`，对 root 取 owned ∪ addressed。
+    out["own_pending"] = _pending_items_cell(
+        cond, root, by_code.get(root) or {}) if root else {
+            "checked": True, "count": 0, "items": [], "reason": ""}
     root_dir = str(getattr(getattr(cond, "store", None), "root", "") or ".")
     clock = clock_waiters(root_dir)
     out["clock"] = {"checked": bool(clock.get("checked")),
@@ -5065,8 +5072,10 @@ _guide_handler = conductor_guide
     {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     side_effect="read",
     roles=("M",),
-    returns=("{'checked','root','count','order','by_state','items','anomalies','clock','reason'}"
-             "；items 里每一项是 {code, chain, chain_text, name, role, state, state_label,"
+       returns=("{'checked','root','count','order','by_state','items','anomalies','clock','reason','own_pending'}"
+                "；own_pending 是 M 自己相关的未收口 pending 项 {checked,count,items,reason}（与子项 pending 同形，"
+                "items 每项含 id/kind/expects/subject/item_state/via/role/instance）；items 必填前提之外不改变原形状。"
+                "；items 里每一项是 {code, chain, chain_text, name, role, state, state_label,"
              " state_reason, status, doing, board, timers, last_guidance, unconsumed, notes}；"
              "doing 是 {task, action, step, step_at, stalled_sec, last_rejection, source}；"
              "last_rejection 是 {checked, found, count, streak, at, step, tool, kind, why,"
@@ -5101,11 +5110,12 @@ def conductor_patrol(_conductor: Any) -> ToolResult:
         "count": int(got.get("count") or 0),
         "order": list(got.get("order") or ()),
         "by_state": dict(got.get("by_state") or {}),
-        "items": [dict(i) for i in (got.get("items") or ())],
-        "anomalies": anomalies,
-        "clock": dict(got.get("clock") or {}),
-        "reason": str(got.get("reason") or ""),
-    })
+           "items": [dict(i) for i in (got.get("items") or ())],
+           "anomalies": anomalies,
+           "clock": dict(got.get("clock") or {}),
+           "own_pending": dict(got.get("own_pending") or {}),
+           "reason": str(got.get("reason") or ""),
+       })
 
 
 # TOOLFACE-CLEAN（业主 2026-11-22：实现只留在代码注释里）
@@ -5121,9 +5131,10 @@ def conductor_patrol(_conductor: Any) -> ToolResult:
      "required": ["code"], "additionalProperties": False},
     side_effect="read",
     roles=("M",),
-    returns=("{'checked','ok','legal','code','item','tree','refused','reason','legal_codes',"
-             "'legal_total','target_state','target_state_label'}；item 的形状与 "
-             "`conductor.patrol` 的 items 里那一项逐键相同（不合法时是空表）"),
+       returns=("{'checked','ok','legal','code','item','tree','own_pending','refused','reason','legal_codes',"
+                "'legal_total','target_state','target_state_label'}；item 的形状与 "
+                "`conductor.patrol` 的 items 里那一项逐键相同（不合法时是空表）；"
+                "own_pending 与 patrol 的同名格相同"),
     scenario='要盯某一个子代理时用它；看全部用 patrol',
     example='细看 t-NNNNNN：回 item 与 tree；它不活跃时报 not_active',
     example_code='conductor.review_child(code="t-NNNNNN")',
@@ -5153,10 +5164,11 @@ def conductor_review_child(_conductor: Any, *, code: str) -> ToolResult:
         "checked": bool(got.get("checked")),
         "ok": bool(legal),
         "legal": bool(legal),
-        "code": want,
-        "item": item,
-        "tree": [dict(n) for n in (got.get("tree") or ())],
-        "refused": refused,
+           "code": want,
+           "item": item,
+           "tree": [dict(n) for n in (got.get("tree") or ())],
+           "own_pending": dict(got.get("own_pending") or {}),
+           "refused": refused,
         "reason": reason,
         "legal_codes": list(got.get("legal_codes") or ())[:LEGAL_CODES_LIMIT],
         "legal_total": int(got.get("legal_total") or 0),

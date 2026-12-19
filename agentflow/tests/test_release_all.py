@@ -3992,6 +3992,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 2026-09-29 第二批新增的四个模块（`draft/28` §179）：把 LLM 接入规范化
     # （装配 / 提示词 / 模型缝 / 循环）。同样逐条登记并写一行理由。
     "promptkit.py": "提示词装配：有序段 + 变量 + complete + 作用域遮蔽，失败全部抛（学 DSH 的 `dsh-system-prompt`；`draft/28` §179、`draft/34`）",
+    "pendingheal.py": "假 pending / 假 block 自愈：`item_state=done` 而行级 status 还没 done 时由 pendingheal 统一补终态（outcome ok/voided、ended_at）；stopctl 与每次起跑共用这一口",
     "persona.py": "身份的两个具名槽位（`deployment:persona-prefix` / `-suffix`）与它们的唯一注册入口：部署那一份无条件注册、角色那一份靠同名遮蔽、`scope` 必填（学 DSH 的 `dsh-persona`；`draft/101` §3）",
     "instructions.py": "工作区指令通道：只从文件来（AGENTS.md 一类 + .local 叠加件）、项目根 = 第一个带 `.git` 的祖先、由宽到窄、按目录去重（raw/trim 两个 SHA-1）、maxBytes 降级（先丢更宽的再截最具体的，绝不总结）、追加式 + 转义框闭合标记（学 DSH 的 `dsh-agent-instructions`；`draft/101` §4）",
     "agent_prompts.py": "A–H 与主控的前置提示词：手写判断 + 现算事实（工具面 / 伙伴边 / 动作参数 / 失败词表；`draft/28` §178/§179）",

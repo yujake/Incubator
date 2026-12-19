@@ -3708,3 +3708,19 @@ def deps_missing_reading(*, proof_text: Any, deps_written: int,
     return base
 
 
+def self_dependency_unmappable(step: Mapping[str, Any],
+                               stmt_id: str) -> dict[str, Any] | None:
+    """自引用步骤的受控拒读数（`source_stmt_id == 当前命题号` ⇒ 不落环）。
+
+    2026-12-20 orientation-2：concept 000004 与命题 000020 共用同一份证明正文，
+    对 concept 自己扫描时写出 000004→000004 自环，使经过 000004 的 proof_chain 成环。
+    返回 `None` = 不是自引用；返回 dict = 写侧记进 `deps_unmappable` 的那一笔。
+    """
+    src_stmt = str(step.get("source_stmt_id") or "").strip()
+    if not src_stmt or src_stmt != str(stmt_id):
+        return None
+    return {"ref": f"stmt:{src_stmt}",
+            "path_group": int(step.get("path_group") or 1),
+            "why": (f"自引用：source_stmt_id={src_stmt} 就是当前命题 "
+                    f"{stmt_id} ⇒ 不写成自环依赖")}
+

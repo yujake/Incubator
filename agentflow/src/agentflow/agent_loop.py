@@ -2697,7 +2697,8 @@ def board_item_sort_key(row: Mapping[str, Any]) -> tuple[int, int, str, str]:
 
 
 def board_digest(conductor: Any, *, my_task_id: str,
-                 window: int | None = 8) -> tuple[str, list[str], list[str]]:
+                 window: int | None = 8, role: str = "",
+                 instance: str = "") -> tuple[str, list[str], list[str]]:
     """板摘要（挂在我名下的工作项进上下文）：`(文本, 这一轮渲染出来的项 id, 问题)`。
 
     口径与 `inbox_digest` 同源（`draft/83` §11 的 D75）：渲染集合 = 标记集合 —— 返回什么 id 就 `mark_item_seen` 什么；
@@ -2717,8 +2718,13 @@ def board_digest(conductor: Any, *, my_task_id: str,
     look = getattr(conductor, "open_items_of", None)
     if not callable(look):
         return "（读不到工作项板：这个 conductor 没有 `open_items_of`）", [], []
+    look_for = getattr(conductor, "open_items_for", None)
     try:
         rows = list(look(my_task_id))
+        if callable(look_for) and (role or instance):
+            extra = [dict(r) for r in look_for(role, instance)]
+            have = {str(r.get("task_id") or "") for r in rows}
+            rows.extend(r for r in extra if str(r.get("task_id") or "") not in have)
     except Exception as exc:  # noqa: BLE001 —— 读不成是"没查成"，不是"板上没事"
         why = f"{type(exc).__name__}: {exc}"
         return f"（工作项板没读成：{why}）", [], [f"工作项板没读成：{why}"]
@@ -11512,7 +11518,8 @@ class AgentLoop:
                                               parent_task_id=self.parent_task_id,
                                               parent_role=self.parent_role)
         board_text, board_ids, board_problems = board_digest(
-            self.conductor, my_task_id=self.my_task_id, window=None)
+            self.conductor, my_task_id=self.my_task_id, window=None,
+            role=self.role, instance=str(getattr(self, "instance", "") or ""))
         if not fresh and not board_ids:
             return []
         problem = mark_delivered(self.session_root, self.role, fresh, sid=self.sid)
@@ -13389,6 +13396,13 @@ class AgentLoop:
         """
         t0 = time.monotonic()
         self.my_task_id = my_task_id
+        # 2026-12-20：每次起跑前自动把「item_state=done 但 status 还是 pending/block」的
+        # 假未收口板项行收成 status=done（幂等；无行零写）。旧盘与新 stop 路径共用这一口。
+        try:
+            from . import pendingheal as _PH
+            _PH.heal_done_task_rows(getattr(self, "store", None))
+        except Exception:  # noqa: BLE001 —— 自愈失败不影响起跑；下一趟再试
+            pass
         # 这一趟是被谁唤起的（`run_role` 给非 M 顶层传空串；`LlmBackend.call` 传台账行的
         # `called_by`）。顶层 own 动作拒信用它把"被召唤的子代理"与"顶层那一趟"分开：
         # 老台账行可能没写 `parent_task_id`，只看父号会把它误判成顶层。
@@ -13479,7 +13493,9 @@ class AgentLoop:
                     v_text, v_problems = global_v_rejections_text(_v_root, self.store)
         # 板项（业主 A3=甲 "渲染即 seen"）：与我名下的未消项同一处现读；
         # `board_ids` 会在第一次成功的模型调用之后标成 `seen`（下面与投递标记同址）。
-        board, board_ids, board_problems = board_digest(self.conductor, my_task_id=my_task_id)
+        board, board_ids, board_problems = board_digest(
+            self.conductor, my_task_id=my_task_id, role=self.role,
+            instance=str(getattr(self, "instance", "") or ""))
         notebook = notebook_digest(self.session_root, self.role,
                                    instance=str(getattr(self, "instance", "") or ""))
         replies = AP.user_replies_digest(U.read_replies(self.session_root, role=self.role,

@@ -2370,6 +2370,9 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
     now = _now_iso()
     blocked: list[str] = []
     blocked_items: list[str] = []
+    from . import pendingheal as _PH
+    # 2026-12-20：先把已完成行自愈成 status=done，避免旧 stop 把 done 行误翻 block。
+    healed = _PH.heal_done_task_rows(store, actor="framework", note="stop:heal-done")
     try:
         rows = [dict(r) for r in store.rows("tasks")]
     except Exception as exc:  # noqa: BLE001 —— 读不到是"没查成"
@@ -2388,10 +2391,11 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
         targets = [r for r in rows
                    if str(r.get("task_id") or "") == str(task_id)
                    or str(r.get("parent_task_id") or "") == str(task_id)]
-    todo = [r for r in targets if str(r.get("status") or "") in ("pending", "running")]
+    todo = [r for r in targets if str(r.get("status") or "") in ("pending", "running") and str(r.get("item_state") or "") != "done"]
     if not todo:
         return {"checked": True, "blocked": [], "blocked_items": [], "why": why,
-                "reason": "这一趟名下没有未终态的任务或委托"}
+                "reason": "这一趟名下没有未终态的任务或委托",
+                   "healed_done": list(healed.get("ids") or [])}
     note = f"优雅停止（{why}）：这活停在这里、没做完 —— 由框架翻的 block"
     with store.tx("tasks", actor="framework") as tx:
         for r in todo:
@@ -2414,7 +2418,8 @@ def block_remaining_tasks(store: Any, *, task_id: str = "", why: str,
                    if k in S.Task.__dataclass_fields__}).to_dict())
             blocked.append(str(r.get("task_id") or ""))
     return {"checked": True, "blocked": blocked, "blocked_items": blocked_items, "why": why,
-            "reason": f"{len(blocked)} 条任务/委托翻了 block"}
+            "reason": f"{len(blocked)} 条任务/委托翻了 block",
+               "healed_done": list(healed.get("ids") or [])}
 
 
 def _runs_by_task(sid: str, events: Any) -> dict[str, list[dict[str, Any]]]:

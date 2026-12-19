@@ -329,19 +329,12 @@ class DepsMixin:
         可选的路径）。
         """
         count = 0
-        # 2026-12-20（orientation-2 真机取证）：concept 000004 与命题 000020 共用同一份
-        # K3-factor 证明正文；对 concept 自己的 proof_text 扫描时写出 used_by=stmt:000004 /
-        # source_stmt_id=000004 的自环，使经过 000004 的 proof_chain 成环。自引用不是依赖，
-        # 不落行；有读数口就记一笔 deps_unmappable（不静默丢）。
+        from . import depsection as _DS
         for step in steps:
-            src_stmt = str(step.get("source_stmt_id") or "").strip()
-            if src_stmt and src_stmt == str(stmt_id):
+            unmappable = _DS.self_dependency_unmappable(step, stmt_id)
+            if unmappable:
                 if out is not None:
-                    out.setdefault("deps_unmappable", []).append({
-                        "ref": f"stmt:{src_stmt}",
-                        "path_group": int(step.get("path_group") or 1),
-                        "why": (f"自引用：source_stmt_id={src_stmt} 就是当前命题 "
-                                f"{stmt_id} ⇒ 不写成自环依赖")})
+                    out.setdefault("deps_unmappable", []).append(unmappable)
                 continue
             dep_id = tx.alloc_id(S.TABLES["dependencies"]["id_kind"])
             # 两个数各管一件事，不许混：

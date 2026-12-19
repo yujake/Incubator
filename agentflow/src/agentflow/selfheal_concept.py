@@ -30,10 +30,24 @@ def sweep_concept_proofs(store: Any, conductor: Any, root: Path, *, apply: bool,
         return {"checked": False, "rows": [], "snapshot": {},
                 "why": "`tasks` 读不出来 ⇒ S5 判不了工作项开没开 / 叫谁"}
     nonprop = set(_S.STATEMENT_NON_PROPOSITION_KINDS)
+
+    def _needs_proof(row: dict[str, Any]) -> bool:
+        # 未签概念，或 bits.reviewed 自报为真但 proof_text 未获 V 签/缺载体（2026-12-20）：
+        # 两种都不是好概念；依赖面继承进来的都要补证。
+        if not bool((row.get("bits") or {}).get("reviewed")):
+            return True
+        if not str(row.get("proof_text") or "").strip():
+            return False
+        try:
+            from .inherit_filter import _concept_proof_signed
+            return not _concept_proof_signed(Path(root), row)
+        except Exception:  # noqa: BLE001 —— 读不成按需补证处置（fail-closed）
+            return True
+
     need = [row for row in statements
             if SH._text(row.get("kind")) in nonprop
             and SH._text(row.get("status")) == "active"
-            and not bool((row.get("bits") or {}).get("reviewed"))]
+            and _needs_proof(row)]
     if not need:
         out["rows"].append({"status": SH.NOTHING, "why": "没有未签的 active 概念"})
         return out
@@ -78,7 +92,8 @@ def sweep_concept_proofs(store: Any, conductor: Any, root: Path, *, apply: bool,
                 called_by="selfheal", parent_task_id=top_id,
                 depth=max(1, int(top.get("depth") or 1)) + 1, input_key=key)
             body = (
-                f"概念 stmt:{sid}（{label}）是继承来的未签概念（bits.reviewed 不为真），"
+                f"概念 stmt:{sid}（{label}）是继承来的待补证概念（bits.reviewed 不为真，"
+                "或 bits.reviewed 为真但 proof_text 未获 V 签/缺载体），"
                 "处在一个被继承命题的依赖面上 → 必须补良定义证明。请派 D/F 补稿并送 V "
                 "审签/审核（审过之后把这一行的 bits.reviewed 走正规写口置真）；"
                 "未清之前这条义务保持打开（每次启动自愈都会再检查，不重复开项）。")
