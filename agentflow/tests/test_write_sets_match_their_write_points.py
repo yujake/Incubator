@@ -219,6 +219,7 @@ NOT_ROLE_CHANNELS: dict[str, str] = {
                               "与秘书的角色判据守",
     "tokenmeter.py": "用量记账（tasks / usage_ledger），框架级，不是角色写点",
     "runflow.py": "运行流水账（tasks），框架级",
+    "pendingheal.py": "假 pending 自愈（item_state=done ⇒ status=done 的 tasks 回写）：每次起跑/停机自愈，框架级，不是角色写点",
     "stopctl.py": "停机时改 tasks 的剩余项，框架级",
     "projects.py": "项目抽取任务（tasks），框架级",
     "manuscriptclosing.py": "收工自动交差（tasks），框架级",

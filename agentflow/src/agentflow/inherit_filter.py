@@ -366,9 +366,6 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
                 kept_rows[sid] = row
                 by_reason[KEPT_NON_PROPOSITION] += 1
             elif reviewed:
-                # 2026-12-20：bits.reviewed=true 但证明未获 V 签的概念同样不是好概念；
-                # 与未签概念同一把尺 —— 若在被继承命题的依赖面上必须继承并挂补证，
-                # 不在依赖面才拒（旧码在此直接拒，导致 000004 不继承、依赖面悬空）。
                 pending_concepts[sid] = row
                 pending_records[sid] = record
                 bad_reviewed.add(sid)
@@ -463,13 +460,7 @@ def statement_triage(source_root: str | Path, rows: Iterable[Mapping[str, Any]],
             else:
                 code = (REJECT_CONCEPT_PROOF_UNSIGNED if sid in bad_reviewed
                         else REJECT_CONCEPT_UNREVIEWED)
-                detail = (
-                    (f"kind={row.get('kind')} 的 bits.reviewed 为真，但 proof_text 未获 "
-                     "V 签（或缺 manuscripts 载体指针），且不在被继承命题的依赖面 ⇒ "
-                     "不是好概念，不继承")
-                    if sid in bad_reviewed else
-                    (f"kind={row.get('kind')} 的 bits.reviewed 不为真（未签概念），"
-                     "且不在被继承命题的依赖面 ⇒ 不继承；先审成好概念再继承"))
+                detail = ((f"kind={row.get('kind')} 的 bits.reviewed 为真，但 proof_text 未获 V 签（或缺 manuscripts 载体指针），且不在被继承命题的依赖面 ⇒ 不是好概念，不继承") if sid in bad_reviewed else (f"kind={row.get('kind')} 的 bits.reviewed 不为真（未签概念），且不在被继承命题的依赖面 ⇒ 不继承；先审成好概念再继承"))
                 record.update(
                     verdict="reject", reason=code, detail=detail)
                 rejected.append(record)
