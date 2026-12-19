@@ -152,9 +152,9 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 末两行 version=p398）；agent golden 重冻（tool golden 报 `[same]`，未动）；三格按现值重钉。
 _VERSION_ARTIFACTS: dict[str, str] = {
     "tests/fixtures/prompt_cache_warm.json":
-        "046807e2d4814bb142551dfb45e3357a364367c67f09a229460b95723838d033",
+        "b82aa1b73961acdc4d1265ea59e075de51d9f9b8bad48d28712735d9d3bfd542",
     "tests/golden/agent_surface_snapshot.json":
-        "9ac2c27da4603f57006aca632e12542974a49ae700f5892e90a403b98e7e5535",
+        "13a4218077cf8786fc2cb84151693aa61b09e3aac51a55be7ef47de9e0dc4eb4",
     "tests/golden/tool_surface_snapshot.json":
         "0bd82d3c303fa881cc01aa08b407a301cd52aebca9f44995d83715a23167e4d8",
 }

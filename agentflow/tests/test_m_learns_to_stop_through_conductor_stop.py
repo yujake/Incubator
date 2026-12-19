@@ -23,19 +23,16 @@ from agentflow.tools import build_registry  # noqa: E402
 
 def test_m_skills_teach_user_stop_intent_goes_to_conductor_stop_first():
     skills = {s.slug: s for s in AS.skills_for("M")}
-    assert "叫停-用户说停先走优雅停通道" in skills, sorted(skills)
-    body = skills["叫停-用户说停先走优雅停通道"].body
-    assert "第一步调 `conductor.stop`" in body, body
-    assert "退出码 4" in body and "final_refused" in body, body
-    assert "不要先调 `conductor.closing`" in body, body
-    close = skills["收工-一份权威结论"]
-    assert "先排除“用户叫停”" in close.body, close.body[:400]
-    assert "conductor.stop" in close.body and "conductor.stop" in close.tools, close.tools
+    assert "叫停-优雅停" in skills, sorted(skills)
+    body = skills["叫停-优雅停"].body
+    assert "先调conductor.stop" in body, body
+    assert "stop_file→4" in body and "final_refused→5" in body, body
+    assert "不要closing/final" in body, body
     # 教法的落地：M 渲染后的 system prompt 里就在 skills 段（不是只藏在政策段）
     text = AP.system_prompt("M", registry=build_registry().registry)
-    assert "叫停-用户说停先走优雅停通道" in text
-    assert "第一步调 `conductor.stop`" in text
-    assert text.index("先排除“用户叫停”") < text.index("## 三样东西必须对齐成一份结论")
+    assert "叫停-优雅停" in text
+    assert "先调conductor.stop" in text
+    assert text.index("叫停-优雅停") < text.index("收工-一份权威结论")
 
 
 def test_mid_run_stop_exit_code_is_four_and_final_refused_is_five():

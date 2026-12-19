@@ -5537,3 +5537,26 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p398
+
+
+#: p398 → p399（2026-12-19，G 早派口径治本）
+
+- `agent_skills.py` 的 M 规划手册第四格与成文行：删「别等全部研究落定才第一次派 G / 墙钟不够就先派 G」，改为「研究没落定不派 G / 全部方向落定、都已签后一次成文 / 墙钟紧先收窄、停新方向、补签」。
+- 同步 `tests/test_c1fixtime_m_reserves_time_for_paper.py` 的 `_HANDBOOK_FRAGMENTS`；仅 M 手册正文变，facts 键集 15 格同 sha。
+- 按规抬 p399：M 摘要重算、agent golden 重冻、`VOLATILE_FACT_SETS` 追加 p399；`specs/m.py` 的 FC-27 墙钟例外未动。
+
+## 键集
+未变（15 格）。
+
+本笔 = p399
+
+#: p399 → p400（2026-12-19，M 侧叫停教法：用户说停先走 `conductor.stop`）
+
+- 真机取证：M 的 14 条 skills 里 `conductor.stop` 0 次、`优雅停` 只在“唤醒-逐条审批”里讲后果；`收工` 一条 6381 字。用户插话优雅停后 M 只调 `conductor.closing` / `conductor.void_items` 并三次 final 被拒（`final_refused`，exit 5），没有走 `conductor.stop`（缺省优雅停 → `stop_file` → exit 4）。
+- `agent_skills.py` M skills 新增 `叫停-优雅停`（when=用户说停/收工/够了）：用户说停 → 先调 `conductor.stop`（缺省优雅停；`stop_file→4`），不要 `closing`/`final`（`final_refused→5`）。只增加约 142 个非空白字符，M prompt 仍在字数债线内（≤112,250 / ≤112,280）。
+- 判据 `tests/test_m_learns_to_stop_through_conductor_stop.py`；`PROMPT_VERSION` p399→p400；M digest 重算、agent golden 重冻、`VOLATILE_FACT_SETS` 追加 p400；facts 键集 15 格同 sha。
+
+## 键集
+未变（15 格）。
+
+本笔 = p400
