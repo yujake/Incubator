@@ -2203,8 +2203,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
              "`optimized_by_proof[proof_no]`）；同批 V 概念镜头（`v_prompt.py` / `agent_v/core.py`，运行期 user prompt，"
              "不改 system prompt）、`agent_b/core.py` 实例绑定（`conductor.current_task_id()` / `identity.current_instance()`）；"
              "B 手册 `well_definedness.state` 点号写法收口为 `well_definedness` 的 `state`（过提示词面判据，语义不变）。"
-             "仅 B 格摘要漂移；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
-)
+                "仅 B 格摘要漂移；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+       {"version": "p399", "count": 15,
+        "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+        "note": "抬版本 p399（2026-12-19，G 早派口径治本）：M 的规划手册「第四格」与成文行把"
+                "「别等全部研究落定才第一次派 / 墙钟不够就先派 G」改成「研究没落定不派 G / "
+                "全部方向落定、都已签后一次成文 / 墙钟紧先收窄补签」；同批只动 agent_skills.py "
+                "的 M 手册正文，facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+   )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:
     """判据（事务三）：动 `STEP_VOLATILE_FACTS` 必须在 `PROMPT_VERSION` 上留痕迹。
