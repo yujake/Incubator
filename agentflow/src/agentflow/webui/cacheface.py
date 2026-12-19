@@ -391,15 +391,19 @@ def handle_cache_status(handler: Any, params: Mapping[str, str],
         handler._json(500, {"ok": False, "tri": "unreadable",
                            "reason": f"缓存状态没读出来：{type(exc).__name__}: {exc}"})
         return
-    allowed = _writes_allowed(handler)
-    if isinstance(doc, dict):
-        out: Any = dict(doc)
-        out["writes_allowed"] = allowed
-        out["writes_reason"] = _writes_reason(allowed)
-        out["warm"] = warm_job(root)
-    else:
-        out = doc
-    handler._json(200, out)
+    def build() -> dict[str, Any]:
+        allowed = _writes_allowed(handler)
+        if isinstance(doc, dict):
+            out: Any = dict(doc)
+            out["writes_allowed"] = allowed
+            out["writes_reason"] = _writes_reason(allowed)
+            out["warm"] = warm_job(root)
+            return out
+        return doc
+
+    from . import facecache
+    handler._json(200, facecache.browser_poll(
+        handler, ("cache", str(root)), build, ttl_s=10.0))
 
 
 def handle_cache_warm(handler: Any, params: Mapping[str, str],

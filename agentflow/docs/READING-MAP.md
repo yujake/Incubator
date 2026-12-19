@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **520 个 `.py`、413,364 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,954 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **520 个 `.py`、413,608 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,954 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1253,7 +1253,7 @@
 | `v_sign.py` | 639 | 签落位：台账与 statements 同一次写 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_sign_flip.py` | 800 | 签落位：翻位 / 降级 / 义务 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_standing.py` | 796 | 第 3 位读数：签的是哪一份 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
-| `v_streak.py` | 719 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
+| `v_streak.py` | 723 | 连续票与打回：同一份正文才算数 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_surface.py` | 169 | 被引面：一份证明手稿引到的命题（号 / 标签 / 一行正文 / 等级 / F 的原话），纯函数、不含任何证明全文 | 第 4 层 · V 的审查面（`tools/verify_tools.py` 的 `verify.cited_surface` 只做路径闸、读盘与读台账；审计 `temp/audit-ghv/REPORT.md` §2.3 的 ②） |
 | `v_unverified.py` | 476 | 未审命题：在册 / pending 两路 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
 | `v_vocab.py` | 475 | 词表与常量 | 第 4 层 · V 的台账零件（`verifications.py` 拆出） |
@@ -1348,7 +1348,7 @@
 | `inherit.py` | 300 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_closure.py` | 800 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_filter.py` | 750 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
+| `inherit_filter.py` | 788 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
 | `signcarrier.py` | 107 | V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态）|

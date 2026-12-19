@@ -310,9 +310,13 @@ def _standing_faults(
     返回值是浅拷贝，调用方排序 / 弹元素都不会改到缓存里的那一份。
     """
     from . import sign_counting as _SC
+    from . import readscope as _RS
 
     key = str(Path(str(root or ".")).resolve())
-    fingerprint = _ledger_fingerprint(root)
+    # 同一次读快照里只扫一遍 verifications/ 指纹（check_closing 一次会问 300+ 次）；
+    # 快照外行为不变，仍按当前指纹走进程内缓存。
+    fingerprint = _RS.remember(("v_streak.ledger_fingerprint", key),
+                               lambda: _ledger_fingerprint(root))
     with _SIGN_FAULT_LOCK:
         hit = _SIGN_FAULT_INDEX.get(key)
         if hit is not None and hit[0] == fingerprint:

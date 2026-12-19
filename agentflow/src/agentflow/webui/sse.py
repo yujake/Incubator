@@ -458,23 +458,74 @@ _ATTACHED: dict[str, Any] = {}
 _PREV: dict[str, Any] = {}
 
 
-def _snapshot_payload(root: Any) -> dict[str, Any]:
+_SNAP_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_SNAP_LOCK = threading.Lock()
+_SNAP_FLIGHTS: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def _snapshot_cached(key: tuple[Any, ...], compute: Any) -> dict[str, Any]:
+    """按 watch 签名共享一份 state 快照：6 条流看到同一批外部变化只算一次。"""
+    with _SNAP_LOCK:
+        hit = _SNAP_CACHE.get(key)
+        if hit is not None:
+            return hit
+        fl = _SNAP_FLIGHTS.get(key)
+        if fl is None:
+            fl = {"event": threading.Event(), "result": None, "error": None}
+            _SNAP_FLIGHTS[key] = fl
+            leader = True
+        else:
+            leader = False
+    if not leader:
+        fl["event"].wait()
+        if fl["error"] is not None:
+            raise fl["error"]
+        return fl["result"]
+    try:
+        from .. import readscope
+        with readscope.scope():
+            data = compute()
+        with _SNAP_LOCK:
+            _SNAP_CACHE[key] = data
+            while len(_SNAP_CACHE) > 8:
+                _SNAP_CACHE.pop(next(iter(_SNAP_CACHE)))
+        fl["result"] = data
+        return data
+    except BaseException as exc:
+        fl["error"] = exc
+        raise
+    finally:
+        with _SNAP_LOCK:
+            if _SNAP_FLIGHTS.get(key) is fl:
+                _SNAP_FLIGHTS.pop(key, None)
+        fl["event"].set()
+
+
+def _snapshot_payload(root: Any, watch_sig: dict[str, tuple[int, int]] | None = None,
+                      ) -> dict[str, Any]:
     """`state` 事件的 payload：`{snapshot: StateSnapshot}`（`draft/75 §1.2` 的 C2 表）。
 
     惰性 import `readers`：`routes.py` 导入期就 import 了 `readers`，而 `readers` 一旦
     哪天开始 import `sse`，模块级互相导入就会成环 —— 与 `routes.handler_for` 同一条
     理由（调用期导入既安全又便宜）。
 
-    已知代价（写在这里，不藏）：`append` 是热路径（一步一条事件），而这里每次都现算
-    一份全量快照（读遍会话文件 + 台账）。于是"开着网页端跑一趟"会比不打开时多花
-    O(趟内事件数 x 会话数) 次读盘。这里接受它，两条理由：`attach()` 只在网页端起服务
-    时被调用（没人看着就不付这份代价），且快照的语义必须与 `/api/state` 逐字同源。
-    要摊平它得引入节流/合并 —— 那是一个独立的选择（它会把"盘上新增 ⇒ 流里出现"
-    从"立刻"变成"最多晚 N 毫秒"），不在这一版。
+    2026-12-19 真机多页面：每条 SSE 流各自在外部事件上调这里，6 条流 = 6 份全量快照/
+    事件，单进程 web 的 CPU 被 6 倍放大（后台请求全被 GIL 排队到超时）。`ExternalWatch`
+    把自己的 `watch_sig`（sessions/stop/actions 的文件签名）传进来：同一批外部变化
+    六条流共用一份快照；盘一动签名就变，语义仍与 `/api/state` 逐字同源。没有签名
+    （测试/进程内直接调）时照旧逐次现算，不跨调用缓存。
     """
     from .readers import state_face  # noqa: PLC0415 - 见上面那句
 
-    return {"snapshot": state_face(root, sid=serving_sid()).get("snapshot")}
+    sid = serving_sid()
+
+    def compute() -> dict[str, Any]:
+        return {"snapshot": state_face(root, sid=sid).get("snapshot")}
+
+    if watch_sig is None:
+        return compute()
+    key = ("watch", str(root), str(sid or ""), tuple(sorted(watch_sig.items())))
+    return _snapshot_cached(key, compute)
 
 
 def _question_payload(question: Any, sid: str) -> dict[str, Any]:

@@ -72,12 +72,13 @@ key_sha = sha256(  schema ‖ face ‖ 归一化后的参数 ‖ 工作区路径
 就不是"数据几岁"）。`data` 本身在两条路上是同一份对象的同一次序列化，所以
 "命中与不命中逐字节相同"不是靠"小心保持一致"，而是结构上只有一条拼装路径。
 
-## 并发
-
-服务是 `ThreadingHTTPServer`：命中判定在锁内，现算在锁外。两个请求同时未命中时
-会各算一遍（后写的那份与先写的等价：同一份盘、同一批参数），换来的是"慢的那一次
-不阻塞其它请求"。缓存最多留 `_MAX_ENTRIES` 份，按最近使用淘汰 —— 页面上一页只有
-两个面、参数也就几组，正常用远到不了上限。
+   ## 并发
+  
+   服务是 `ThreadingHTTPServer`：命中判定在锁内，现算在锁外。同一 `(face, key)`
+   同时未命中时只让一个请求现算（single-flight），其余请求等它算完直接复用结果
+   —— 多页面同时打开时不再各算一遍重读（2026-12-19 真机：12 片全量 + 真机并发下
+   `/api/package` 单次 12–25 s，多页同时未命中会把各自等待推到 15 s 前端超时之上）。
+   不同 key 的现算仍互不阻塞；缓存最多留 `_MAX_ENTRIES` 份，按最近使用淘汰。
 
 ## 与读模型契约的边界
 
@@ -116,6 +117,21 @@ _ENTRIES: "OrderedDict[tuple[str, str], dict[str, Any]]" = OrderedDict()
 
 #: 命中判定/写入的锁。现算刻意不在锁内（慢的那一次不阻塞别的请求）。
 _LOCK = threading.Lock()
+
+
+class _Flight:
+    """同一个 `(face, key)` 的一次现算：领跑者算完把结果/异常交给等待者。"""
+
+    __slots__ = ("event", "result", "error")
+
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self.result: tuple[dict[str, Any], dict[str, Any]] | None = None
+        self.error: BaseException | None = None
+
+
+#: `(face, key_sha) -> 正在进行的现算`。命中判定/登记在 `_LOCK` 内；算在锁外。
+_INFLIGHT: "dict[tuple[str, str], _Flight]" = {}
 
 
 # ====================================================================== 小工具
@@ -270,28 +286,129 @@ def clear_cache() -> None:
 
 
 def cached_face(face: str, root: str | Path, params: Mapping[str, Any],
-                compute: Callable[[], dict[str, Any]]) -> tuple[dict[str, Any],
-                                                                dict[str, Any]]:
+             compute: Callable[[], dict[str, Any]]) -> tuple[dict[str, Any],
+                                                             dict[str, Any]]:
     """取一份读模型：命中就直接回，未命中就 `compute()` 现算并按盘状态存住。
 
     返回 `(读模型, cache 元数据)`；元数据三格见 :data:`CACHE_FIELDS`。
     `compute()` 抛异常时不写缓存、异常原样上抛（读端的 500/三态由调用方那层管）。
     """
     key_sha, _files, _seq = disk_key(face, root, params)
+    ident = (face, key_sha)
     with _LOCK:
-        entry = _ENTRIES.get((face, key_sha))
+        entry = _ENTRIES.get(ident)
         if entry is not None:
-            _ENTRIES.move_to_end((face, key_sha))
-    if entry is not None:
-        return entry["data"], {"hit": True, "key_sha": key_sha,
-                               "built_at": str(entry["built_at"])}
-    data = compute()
-    built_at = _now_iso()
-    # 坏读数按盘状态缓存住会把一次 IO 抖动变成"永远读不出来"；所以只缓存查成了的。
-    if isinstance(data, dict) and str(data.get("tri") or "") != "unreadable":
+            _ENTRIES.move_to_end(ident)
+            return entry["data"], {"hit": True, "key_sha": key_sha,
+                                   "built_at": str(entry["built_at"])}
+        flight = _INFLIGHT.get(ident)
+        if flight is None:
+            flight = _Flight()
+            _INFLIGHT[ident] = flight
+            leader = True
+        else:
+            leader = False
+    if not leader:
+        # 同一份盘的另一个请求正在算：等它，不重复读盘；领跑者抛了同样上抛。
+        flight.event.wait()
+        if flight.error is not None:
+            raise flight.error
+        assert flight.result is not None
+        data, meta = flight.result
+        return data, {**meta, "hit": True}
+    try:
+        # 一次读快照：check_closing 的 29 格读数会反复问同一批全工作区扫描
+        # （pending 台账 / 签病理 / fault 指纹）；快照只在本次现算内有效，
+        # 不跨请求缓存，盘变即下一请求重算。
+        from .. import readscope as _RS
+        with _RS.scope():
+            data = compute()
+        built_at = _now_iso()
+        # 坏读数按盘状态缓存住会把一次 IO 抖动变成"永远读不出来"；只缓存查成了的。
+        if isinstance(data, dict) and str(data.get("tri") or "") != "unreadable":
+            with _LOCK:
+                _ENTRIES[ident] = {"data": data, "built_at": built_at}
+                _ENTRIES.move_to_end(ident)
+                while len(_ENTRIES) > _MAX_ENTRIES:
+                    _ENTRIES.popitem(last=False)
+        meta = {"hit": False, "key_sha": key_sha, "built_at": built_at}
+        flight.result = (data, meta)
+        return data, meta
+    except BaseException as exc:
+        flight.error = exc
+        raise
+    finally:
         with _LOCK:
-            _ENTRIES[(face, key_sha)] = {"data": data, "built_at": built_at}
-            _ENTRIES.move_to_end((face, key_sha))
-            while len(_ENTRIES) > _MAX_ENTRIES:
-                _ENTRIES.popitem(last=False)
-    return data, {"hit": False, "key_sha": key_sha, "built_at": built_at}
+            if _INFLIGHT.get(ident) is flight:
+                _INFLIGHT.pop(ident, None)
+        flight.event.set()
+
+
+# ============================================================ 浏览器轮询合并
+#: 浏览器轮询（带 `Sec-Fetch-Mode` 的 fetch）的合并窗口。多页面同时开着时，
+#: 老页面会在每条 SSE 事件上重取 `/api/live`、`/api/chat`、`/api/budget`；
+#: 同一窗口里的重复 GET 只算一次，旧页面刷新前也不会把单进程 web 打满。
+#: 只对浏览器 fetch 生效：CLI/判据/Python 客户端不带这个头，保持逐次现算。
+_POLL_TTL_S = 5.0
+_POLLS: "OrderedDict[tuple[Any, ...], tuple[float, dict[str, Any]]]" = OrderedDict()
+_POLL_LOCK = threading.Lock()
+_POLL_FLIGHTS: "dict[tuple[Any, ...], _Flight]" = {}
+
+
+def browser_poll(handler: Any, key: tuple[Any, ...],
+                 compute: Callable[[], dict[str, Any]], *,
+                 ttl_s: float = _POLL_TTL_S) -> dict[str, Any]:
+    """浏览器 GET 的短窗合并：同 key 在 `ttl_s` 内复用上次结果；同一 key 的并发只算一次。"""
+    try:
+        headers = handler.headers
+        mode = str(headers.get("Sec-Fetch-Mode", "") or "")
+        ua = str(headers.get("User-Agent", "") or "")
+    except Exception:  # noqa: BLE001 —— 没头就是非浏览器，逐次现算
+        mode = ""
+        ua = ""
+    # 现代浏览器 fetch 带 Sec-Fetch-Mode；更老的页面/客户端可能只有 Mozilla UA。
+    # 两条任一命中即按浏览器轮询合并；Python/CLI 判据两者都没有，逐次现算。
+    if not mode and "Mozilla/" not in ua:
+        return compute()
+    now = time.monotonic()
+    with _POLL_LOCK:
+        hit = _POLLS.get(key)
+        if hit is not None and now - hit[0] <= ttl_s:
+            _POLLS.move_to_end(key)
+            return hit[1]
+        flight = _POLL_FLIGHTS.get(key)
+        if flight is None:
+            flight = _Flight()
+            _POLL_FLIGHTS[key] = flight
+            leader = True
+        else:
+            leader = False
+    if not leader:
+        flight.event.wait()
+        if flight.error is not None:
+            raise flight.error
+        assert flight.result is not None
+        return flight.result[0]
+    try:
+        data = compute()
+        with _POLL_LOCK:
+            _POLLS[key] = (time.monotonic(), data)
+            _POLLS.move_to_end(key)
+            while len(_POLLS) > 24:
+                _POLLS.popitem(last=False)
+        flight.result = (data, {})
+        return data
+    except BaseException as exc:
+        flight.error = exc
+        raise
+    finally:
+        with _POLL_LOCK:
+            if _POLL_FLIGHTS.get(key) is flight:
+                _POLL_FLIGHTS.pop(key, None)
+        flight.event.set()
+
+
+def clear_browser_polls() -> None:
+    """清空浏览器轮询合并缓存（判据用）。"""
+    with _POLL_LOCK:
+        _POLLS.clear()

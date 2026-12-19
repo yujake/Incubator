@@ -8374,13 +8374,23 @@ def handle_package(handler: Any, params: Mapping[str, str],
         cap = None
     project_dir, report_path = one("project_dir"), one("report_path")
     sid = one("sid") or None
-    face, cache = facecache.cached_face(
-        "package", handler.root,
-        {"project_dir": project_dir, "report_path": report_path,
-         "cap_usd": cap if cap is not None else "", "sid": sid or ""},
-        lambda: package_face(handler.root, project_dir=project_dir,
-                             report_path=report_path, cap_usd=cap, sid=sid))
-    _json_of(handler, {**face, "cache": cache})
+    root_key = str(Path(handler.root).resolve())
+
+    def build() -> dict[str, Any]:
+        face, cache = facecache.cached_face(
+            "package", handler.root,
+            {"project_dir": project_dir, "report_path": report_path,
+             "cap_usd": cap if cap is not None else "", "sid": sid or ""},
+            lambda: package_face(handler.root, project_dir=project_dir,
+                                 report_path=report_path, cap_usd=cap, sid=sid))
+        return {**face, "cache": cache}
+
+    # 浏览器轮询在 5 秒窗口内复用同一份论文包：package 冷算 2-3 秒，页面在每条
+    # SSE 事件上都要看它；不合并的话单进程 web 永远追不上（Python/CLI 不带
+    # Sec-Fetch-Mode，仍逐次现算，缓存失效口径不变）。
+    _json_of(handler, facecache.browser_poll(
+        handler, ("package", root_key, project_dir, report_path,
+                  cap if cap is not None else "", sid or ""), build, ttl_s=15.0))
 
 
 def handle_source(handler: Any, params: Mapping[str, str],
@@ -8440,14 +8450,20 @@ def handle_budget_view(handler: Any, params: Mapping[str, str],
     一份读数的 JSON 和 200，`--allow-writes` 那一道闸门一步都没走。
     """
     del params, query
-    _json_of(handler, budget_face(handler.root))
+    from . import facecache
+    root_key = str(Path(handler.root).resolve())
+    _json_of(handler, facecache.browser_poll(
+        handler, ("budget", root_key), lambda: budget_face(handler.root)))
 
 
 def handle_live(handler: Any, params: Mapping[str, str],
                 query: Mapping[str, Sequence[str]]) -> None:
     """`GET /api/live`：在飞的循环 / 活进程 / 停机开关与历史。"""
     del params, query
-    _json_of(handler, live_face(handler.root))
+    from . import facecache
+    root_key = str(Path(handler.root).resolve())
+    _json_of(handler, facecache.browser_poll(
+        handler, ("live", root_key), lambda: live_face(handler.root)))
 
 
 def handle_usage(handler: Any, params: Mapping[str, str],
@@ -9111,7 +9127,11 @@ def handle_chat(handler: Any, params: Mapping[str, str],
         lines_max = int(raw) if raw.strip() else CHAT_LINES_MAX
     except ValueError:
         lines_max = CHAT_LINES_MAX
-    _json_of(handler, chat_face(handler.root, sid, lines_max=lines_max))
+    from . import facecache
+    root_key = str(Path(handler.root).resolve())
+    _json_of(handler, facecache.browser_poll(
+        handler, ("chat", root_key, sid, lines_max),
+        lambda: chat_face(handler.root, sid, lines_max=lines_max)))
 
 
 # ====================================================================== 11 名册（roster）

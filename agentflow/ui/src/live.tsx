@@ -67,6 +67,11 @@ export function useVersion(): number {
   return useLive().version;
 }
 
+/** 当前页是否可见；没有 document（构建/测试环境）时按可见处理。 */
+function pageVisible(): boolean {
+  return typeof document === "undefined" || document.visibilityState !== "hidden";
+}
+
 /** 一页自己那一面的读数：`data` 为空且 `problem` 为空 = 还在读（不是"空工作区"）。 */
 export interface FaceState<T> {
   data: T | null;
@@ -80,33 +85,53 @@ export interface FaceState<T> {
  * 为什么把 `load` 放进 ref 而不是 effect 的依赖：页面每次渲染都会新建一个闭包，
  * 把它当依赖就等于每次渲染都重取一次（自激循环）。真正的触发条件只有两个 ——
  * 挂载，以及 `live.version` 变了（流里来了一条事件）。
+ *
+ * 隐藏的标签页不再跟着每条 SSE 事件重取读盘端点：多个页面同时开着时，后台页的
+ * 轮询会把单进程 web 的 CPU/GIL 打满，前台页的 /api/package 等重读面被排到
+ * 15 s 前端超时之上（2026-12-19 真机多页面超时）。可见页的连续事件做 120ms
+ * 尾沿合并；页面重新可见时用当前 version 重取一次。
  */
 export function useFace<T>(load: () => Promise<T>): FaceState<T> {
   const live = useLive();
   const [data, setData] = useState<T | null>(null);
   const [problem, setProblem] = useState<string>("");
   const [tick, setTick] = useState(0);
+  const [visible, setVisible] = useState<boolean>(() => pageVisible());
   const loadRef = useRef(load);
   loadRef.current = load;
   useEffect(() => {
+    if (typeof document === "undefined") {
+      return;
+    }
+    const onVisibility = (): void => setVisible(pageVisible());
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
     let alive = true;
-    loadRef
-      .current()
-      .then((got) => {
-        if (alive) {
-          setData(got);
-          setProblem("");
-        }
-      })
-      .catch((exc: unknown) => {
-        if (alive) {
-          setProblem(whyOf(exc));
-        }
-      });
+    const timer = window.setTimeout(() => {
+      loadRef
+        .current()
+        .then((got) => {
+          if (alive) {
+            setData(got);
+            setProblem("");
+          }
+        })
+        .catch((exc: unknown) => {
+          if (alive) {
+            setProblem(whyOf(exc));
+          }
+        });
+    }, 120);
     return () => {
       alive = false;
+      window.clearTimeout(timer);
     };
-  }, [live.version, tick]);
+  }, [live.version, tick, visible]);
   const reload = useCallback(() => {
     setTick((t) => t + 1);
   }, []);

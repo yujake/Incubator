@@ -840,10 +840,16 @@ class WebHandler(BaseHTTPRequestHandler):
         from . import readers as RD
 
         sid = str((query.get("sid") or [""])[0])
-        face, cache = facecache.cached_face(
-            "run-digest", self.root, {"sid": sid},
-            lambda: RD.run_digest(self.root, sid))
-        self._json(200, {**face, "cache": cache})
+        root_key = str(Path(self.root).resolve())
+
+        def build() -> dict:
+            face, cache = facecache.cached_face(
+                "run-digest", self.root, {"sid": sid},
+                lambda: RD.run_digest(self.root, sid))
+            return {**face, "cache": cache}
+
+        self._json(200, facecache.browser_poll(
+            self, ("run-digest", root_key, sid), build, ttl_s=10.0))
 
     def handle_errors(self, params: Mapping[str, str],
                       query: Mapping[str, Sequence[str]]) -> None:
@@ -873,10 +879,14 @@ class WebHandler(BaseHTTPRequestHandler):
         # 冷调用的等待由前端 `ERRORS_READOUT_TIMEOUT_MS`（60 s）兜住。响应仍是
         # `readouts.errors_readout` 的五键 —— `cache` 元数据刻意不塞进响应
         # （`test_ui_shows_role_error_counts` 钉死五键逐字相等）。
-        face, _cache = facecache.cached_face(
-            "errors", self.root, {},
-            lambda: RD_FACES.annotate_errors_readout(RD.errors_readout(self.root)))
-        self._json(200, face)
+        def build() -> dict:
+            face, _cache = facecache.cached_face(
+                "errors", self.root, {},
+                lambda: RD_FACES.annotate_errors_readout(RD.errors_readout(self.root)))
+            return face
+
+        self._json(200, facecache.browser_poll(
+            self, ("errors", str(Path(self.root).resolve())), build, ttl_s=10.0))
 
     def handle_errors_categories(self, params: Mapping[str, str],
                                  query: Mapping[str, Sequence[str]]) -> None:

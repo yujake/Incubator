@@ -252,5 +252,5 @@ class ExternalWatch:
                 data=_sse._stop_payload(self.root, SC.read_stop(self.root) or {})))  # noqa: SLF001
         if state_needed or stop_changed:
             frames.append(_sse.format_event(kind="state",
-                                            data=_sse._snapshot_payload(self.root)))  # noqa: SLF001
+                                            data=_sse._snapshot_payload(self.root, live)))  # noqa: SLF001
         return frames
