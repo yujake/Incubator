@@ -40,7 +40,8 @@ class _ListPlans:
         scope = self._plan_scope()
         all_total = len(rows)
         if scope.get("scoped"):
-            rows = [r for r in rows if not self._plan_owner_of(r)["foreign"]]
+            rows = [r for r in rows if not self._plan_owner_of(r)["foreign"]
+                    or self._plan_owner_task_ended(r)]
         if not include_terminal:
             # 「还活着」只有一份判据：`lifecycle` 的活跃集（完工 / 放弃都不在内）。
             rows = [r for r in rows if L.plan_is_active(r)]

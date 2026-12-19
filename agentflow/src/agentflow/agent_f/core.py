@@ -1129,7 +1129,9 @@ class _Core:
         """
         got = self._plan_owner_of(row)
         scope = self._plan_scope()
-        if scope["scoped"] and got["foreign"]:
+        orphaned = bool(scope["scoped"] and got["foreign"]
+                        and self._plan_owner_task_ended(row))
+        if scope["scoped"] and got["foreign"] and not orphaned:
             pid = str((dict(row) if isinstance(row, Mapping) else {}).get("plan_id") or "")
             raise PlanError(
                 f"拒绝{action}（{PLAN_NOT_YOURS}）：计划 {pid!r} 不属于你 —— "
@@ -1140,7 +1142,41 @@ class _Core:
                 "状态与属主的读数打架（K3）；请推进自己的计划，或把建议交回属主 / 父 D"
             )
         got["scope"] = scope
+        got["owner_task_ended"] = orphaned
+        if orphaned:
+            got["why"] = (str(got.get("why") or "")
+                          + f"；原属主任务 {got.get('owner_task')!r} 已终态 ⇒ "
+                            "按孤儿计划接管口径允许同角色 F 接手")
         return got
+
+    def _plan_owner_task_ended(self, row: Any) -> bool:
+        """计划的 created_by_task 是否已终态（2026-12-19：孤儿计划不能永远无人能收）。
+
+        真机 projects/orientation：15 条 attack_plans 的 created_by_task 全是 done
+        （t-000006/7/8/9/455/...），但 14 条仍 attacking；新 F 实例反复
+        `plan_not_yours`（8 次）——旧属主已退场，没有 transfer 口，计划推不动也放不下。
+        只有「任务行确实在册且已离活档」才放行（读不到 / 无行 / 仍 pending|running
+        ⇒ 仍按原归属拒绝，不把 unknown 当 orphaned）。
+        """
+        try:
+            owner_task = str((dict(row) if isinstance(row, Mapping) else {})
+                             .get("created_by_task") or "").strip()
+        except Exception:  # noqa: BLE001
+            return False
+        if not owner_task:
+            return False
+        try:
+            tasks = self.store.rows("tasks")
+        except Exception:  # noqa: BLE001 —— 读不成按 unknown，不猜
+            return False
+        owner = next((t for t in tasks if str(t.get("task_id") or "") == owner_task), None)
+        if owner is None:
+            return False
+        status = str(owner.get("status") or "")
+        if status in ("pending", "running"):
+            return False
+        return bool(str(owner.get("ended_at") or "").strip()
+                    or status in ("done", "failed", "blocked", "cancelled"))
 
     @property
     def e(self) -> Any:
