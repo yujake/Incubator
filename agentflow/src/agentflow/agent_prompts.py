@@ -39,7 +39,9 @@ from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDE
 # p398 -> p399（2026-12-19）：M 的规划手册把「别等全部研究落定才第一次派 G」
 # 改成「研究没落定不派 G / 全部方向落定再派 G」；同时修 2026-12-19 的 G 早派
 # 口径缺陷（run2 在 000168/000167 未签的 01:22 就派了 G，5 轮稿追不上后来的签）。
-PROMPT_VERSION = "p399"
+# p399 -> p400（2026-12-19）：M 侧教法补「用户说停先走 conductor.stop」——旧 skills 里
+# conductor.stop 出现 0 次，M 收到停意后只做 closing/final（final_refused，exit 5）。
+PROMPT_VERSION = "p400"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：

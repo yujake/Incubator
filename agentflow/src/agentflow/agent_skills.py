@@ -458,13 +458,36 @@ def _m_skills() -> tuple[Skill, ...]:
 """,
         ),
         Skill(
+            slug="叫停-用户说停先走优雅停通道",
+            title="用户说停/收工/先这样/够了/优雅停：先调 conductor.stop，不要直接 closing/final",
+            summary="用户表达停意 → conductor.stop（缺省优雅停，exit 4）；不是收工门/final；停后再报续跑简报",
+            when="用户说停、收工、先这样、别继续了、够了、优雅停，或任何表达停意的插话/消息",
+            tools=("conductor.stop", "conductor.status_report"),
+            body="""# 用户说停：走 conductor.stop 优雅停，不是收工
+
+## 先做哪一件
+- 用户表达停意（「停」「收工」「先这样」「别继续了」「够了」「优雅停」以及任何同义说法）⇒ **第一步调 `conductor.stop`**（缺省优雅停；不要传 `force=true`；不要先调 `conductor.closing`，也不要直接发 final）。
+- `conductor.stop` 是框架的一步：它会落停机开关 → 广播叫停 → 不再接受新召唤 → 有界等待收尾 → 给剩下的合成终态（不留僵尸）→ 落续跑简报。不要把它拆成自己一步步做，也不要手工写 `.agentflow-stop`。
+- 它走的是“中途停”通道：循环以 `stop_file` 结束，退出码 4；之后用 `--resume` 可以接着做。
+- `conductor.closing` / final 是“研究做完了”的收口门；用户叫停时**不是**收工门的事，别拿 final 去回应停意（会被 `final_refused` 拒，退出码 5）。
+- 只有“用户明确要立刻停、不许等”才用 `conductor.stop(force=True)`；`conductor.cancel` 只在“要停且不许等”时用。
+- 叫停后照常读 `conductor.status_report` 落续跑简报，把已落盘结论 / 未完成项 / 下一步交给用户；不要再开新方向、新子代理，也不要无限补活。
+
+## 反面
+用户说停后，只调 `conductor.closing`、`conductor.void_items` 并连发 final 被 `final_refused` 拒 ⇒ 进程 exit 5；没有 `conductor.stop` 调用，走的不是优雅停通道，退出码也不是 4。
+""",
+        ),
+        Skill(
             slug="收工-一份权威结论",
             title="收工前：任务列表、你的结论、收工门三样对齐成一份结论",
             summary="收工门是唯一结论（八格 ∧ 你的 goal_met ∧ 名册销干净 ∧ 程序停干净 ∧ 无 blocker）；unknown 不是通过，也不许拿自己的判断去盖它",
             when="准备收工、或收工门报红/报 unknown 的时候",
             actions=("G.build_document", "H.review"),
-            tools=("conductor.closing", "conductor.acceptance"),
+            tools=("conductor.closing", "conductor.acceptance", "conductor.stop"),
             body="""# 收工前
+
+## 先排除“用户叫停”
+如果用户表达的是停意（停 / 收工 / 先这样 / 够了 / 优雅停……）而不是研究已经达成：先按《叫停-用户说停先走优雅停通道》调 `conductor.stop`（缺省优雅停），不要用 `conductor.closing` / final 代替，也不要靠 void_items 硬清。只有研究真正达成才走本手册的收工门与 final。
 
 ## 三样东西必须对齐成一份结论
 
