@@ -362,12 +362,37 @@ def waiting_on_text(waiting_on: Any) -> str:
 
 
 def _atomic_json(path: Path, doc: Mapping[str, Any]) -> None:
-    """原子写一份 JSON（同目录 tmp + os.replace）。"""
+    """原子写一份 JSON（同目录 tmp + os.replace）。
+
+    2026-12-19 真机（projects/orientation 14:51:13）：`clock.timer_start` 写
+    `out/clock/state.json` 抛 `PermissionError: state.json.tmp -> state.json`。
+    旧写法用固定 `.tmp` 名、无锁、无重试：多个写者（M 的 timer_start 与时钟线程
+    的定时保存 / 另一进程 Web 读）同时落盘时，Windows 的 os.replace 会因目标
+    正被打开或 tmp 被另一个写者换走而瞬时拒绝。改成每笔写者一个唯一 tmp +
+    短暂重试；失败时清掉自己的 tmp，绝不让半截文件或残留 tmp 留下。
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = path.with_name(
+        f"{path.name}.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex[:8]}.tmp")
     text = json.dumps(dict(doc), ensure_ascii=False, indent=2, default=json_default)
-    tmp.write_text(text + "\n", encoding="utf-8", newline="")
-    os.replace(tmp, path)
+    last: OSError | None = None
+    try:
+        tmp.write_text(text + "\n", encoding="utf-8", newline="")
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                return
+            except (PermissionError, FileNotFoundError) as exc:
+                last = exc
+                if attempt < 7:
+                    time.sleep(0.02 * (attempt + 1))
+        assert last is not None
+        raise last
+    finally:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 #: 进程内"起了程序却没能在时钟上登记"的次数与理由。
