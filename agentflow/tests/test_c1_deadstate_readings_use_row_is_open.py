@@ -158,6 +158,14 @@ def test_c_reverting_to_status_turns_the_criterion_red(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """c（反真空）：把 `row_is_open` 打桩回"只读 status" ⇒ 58 条假积压回来，a 必红。"""
     box, ids = _sylow_shaped_workspace(tmp_path)
+    # 模拟旧工作区 legacy：把 57 条已收口板项的 status 改回 pending（item_state 仍 done）。
+    with box.store.tx("tasks", actor="test") as tx:
+        for r in box._tasks():
+            if str(r.get("kind") or "") and str(r.get("item_state") or "") == "done":
+                rr = dict(r)
+                rr.update({"status": "pending", "outcome": None, "ended_at": None})
+                tx.upsert("tasks", rr, note="test:legacy-status")
+    assert _still_running(box) == [ids["open_item"]]
     monkeypatch.setattr(C, "row_is_open", _status_only)
     got = _still_running(box)
     assert len(got) == N_CLOSED + N_OPEN, (
@@ -186,7 +194,15 @@ def test_d_poke_generation_counts_only_open_rows(
     gen = box.poke_generation()
     assert gen and in_flight(gen) == N_OPEN, (gen, in_flight(gen))
 
-    # 反真空：打桩回只读 status ⇒ 57 条已收口的又回来了。
+    # 反真空：模拟 legacy 行（status=pending、item_state=done）后打桩回只读 status ⇒
+    # 57 条已收口的又回来了；两轴判据在 legacy 上仍只数 1 条。
+    with box.store.tx("tasks", actor="test") as tx:
+        for r in box._tasks():
+            if str(r.get("kind") or "") and str(r.get("item_state") or "") == "done":
+                rr = dict(r)
+                rr.update({"status": "pending", "outcome": None, "ended_at": None})
+                tx.upsert("tasks", rr, note="test:legacy-status")
+    assert in_flight(box.poke_generation()) == N_OPEN
     monkeypatch.setattr(BR, "row_is_open", _status_only)
     old = box.poke_generation()
     assert in_flight(old) == N_CLOSED + N_OPEN, (old, in_flight(old))

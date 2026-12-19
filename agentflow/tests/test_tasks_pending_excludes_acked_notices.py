@@ -39,10 +39,10 @@ C-1 引用的「pending 58 是假积压」就是这一格。根因是两处不�
 
 | 格 | 用例 | 它钉的是什么 |
 |---|---|---|
-| a | `test_a_closed_notice_is_not_pending` | 2 条已收口的 notice 不计入 pending；`raw` 仍数它们；`gap` 说清差在哪 |
+| a | `test_a_closed_notice_is_not_pending` | 2 条已收口的 notice 不计入 pending；`raw` 也不再数它们；`gap` 0 |
 | b | `test_b_board_readings_separates_rows_from_open` | `board_rows`（含已收口）与 `open_rows`（真欠活）两个量各自一个名 |
-| c | `test_c_disk_status_is_untouched` | 盘上那格仍是 `pending`（类型标记没被改，schema 语义一个字节没动） |
-| d | `test_d_anti_vacuum_status_axis_turns_it_red` | 反真空：把 `row_is_open` 打桩成只读 `status` ⇒ a 必红 |
+| c | `test_c_disk_status_is_untouched` | 盘上那格也真落 `status=done` / `outcome=ok` / `ended_at` |
+| d | `test_d_anti_vacuum_status_axis_turns_it_red` | 反真空：改回 legacy 行仍由两轴挡住；打桩成只读 `status` ⇒ a 必红 |
 """
 from __future__ import annotations
 
@@ -121,9 +121,9 @@ def _assert_pending_is_lifecycle(box: Conductor) -> dict:
         f"pending 的 total 应当是 {N_OPEN}（真开着的那几条），实得 {pend['total']}：{pend}")
     assert pend["items"] == N_OPEN and pend["agents"] == 0, pend
     assert pend["by_kind"] == {"notice": N_OPEN}, pend
-    # 旧口径仍数已收口的那些（这是"假积压"的来源，留着当反真空读数）。
-    assert pend["raw"] == N_CLOSED + N_OPEN, pend
-    assert pend["gap"] == N_CLOSED, pend
+    # 2026-12-19 治本：盘上 status 也真落 done ⇒ raw 与 total 一致，不再有假积压。
+    assert pend["raw"] == N_OPEN, pend
+    assert pend["gap"] == 0, pend
     return pend
 
 
@@ -181,8 +181,13 @@ def test_c_disk_status_is_untouched(tmp_path: pathlib.Path) -> None:
     closed, _open_items = _notices(box, ids)
     for item in closed:
         row = _disk(box, item)
-        assert (row["status"], row["outcome"], row["ended_at"]) == ("pending", None, None), row
+        assert row["status"] == "done", row
+        assert row["outcome"] == "ok", row
+        assert str(row.get("ended_at") or ""), row
         assert (row["item_state"], row["item_close"]) == ("done", "acked"), row
+    for item in _open_items:
+        row = _disk(box, item)
+        assert (row["status"], row["outcome"], row["ended_at"]) == ("pending", None, None), row
 
 
 # ====================================================================== d 反真空
@@ -196,14 +201,24 @@ def test_d_anti_vacuum_status_axis_turns_it_red(
     真路径 —— 于是这一条证明 a 靠的是那一处判定，不是"数出来恰好等于 1"。
     """
     _ws_path, box, ids = _ws(tmp_path)
-    _notices(box, ids)
+    closed, _open_items = _notices(box, ids)
+    # 治本后真实收口 status 已 done；反真空用 legacy 行（status 未同步）：
+    # 两轴判据仍把它挡在 total 外，只有把 row_is_open 打桩成只看 status 才回到假积压。
+    legacy = dict(_disk(box, closed[0]))
+    legacy.update({"status": "pending", "outcome": None, "ended_at": None})
+    with box.store.tx("tasks", actor="test") as tx:
+        tx.upsert("tasks", legacy, note="test:legacy-status")
+    two_axis = dict(box.stats().get("pending") or {})
+    assert two_axis["total"] == N_OPEN, two_axis
+    assert two_axis["raw"] == N_OPEN + 1, two_axis
+    assert two_axis["gap"] == 1, two_axis
 
     def _status_only(row) -> bool:
         return str(row.get("status") or "") in LIVE_TASK_STATUSES
 
     monkeypatch.setattr(BR, "row_is_open", _status_only)
     pend = dict(box.stats().get("pending") or {})
-    assert pend["total"] == N_CLOSED + N_OPEN, (
+    assert pend["total"] == N_OPEN + 1, (
         "打桩之后 pending 仍不是旧口径的数 ⇒ 打桩没接上：", pend)
     with pytest.raises(AssertionError):
         _assert_pending_is_lifecycle(box)

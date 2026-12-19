@@ -116,8 +116,9 @@ def test_a_verify_all_reads_one_open_item_not_fifty_eight(tmp_path: pathlib.Path
     st, _box, ids = _sylow_shaped(tmp_path)
     rows = st.rows("tasks")
     pending = BR.pending_reading(rows)
-    # 反真空的锚：旧口径（status ∈ 活档）确实是 58 —— 判据要分辨的正是这两个数。
-    assert pending["raw"] == N_CLOSED + N_OPEN, pending
+    # 2026-12-19 治本：读即收口同拍落 status=done ⇒ raw 与 total 一致（都不再数 57 条已收口）。
+    assert pending["raw"] == N_OPEN, pending
+    assert pending["gap"] == 0, pending
     assert pending["total"] == N_OPEN, pending
 
     got = _verify_all_tasks(st, "task_still_running")
@@ -195,7 +196,18 @@ def _status_only(row) -> bool:
 def test_d_reverting_to_status_turns_a_and_b_red(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """d（反真空）：把 `row_is_open` 打桩回"只读 status" ⇒ a 回到 58 条、b 必报。"""
-    st, _box, ids = _sylow_shaped(tmp_path)
+    st, box, ids = _sylow_shaped(tmp_path)
+    # 模拟旧工作区 legacy：把 57 条已收口板项的 status 改回 pending（item_state 仍 done）。
+    with box.store.tx("tasks", actor="test") as tx:
+        for r in box._tasks():
+            if str(r.get("kind") or "") and str(r.get("item_state") or "") == "done":
+                rr = dict(r)
+                rr.update({"status": "pending", "outcome": None, "ended_at": None})
+                tx.upsert("tasks", rr, note="test:legacy-status")
+    legacy = BR.pending_reading(st.rows("tasks"))
+    assert legacy["raw"] == N_CLOSED + N_OPEN, legacy
+    assert legacy["total"] == N_OPEN, legacy
+    assert _verify_all_tasks(st, "task_still_running") == [ids["open_item"]]
     monkeypatch.setattr(C, "row_is_open", _status_only)
     got = _verify_all_tasks(st, "task_still_running")
     assert len(got) == N_CLOSED + N_OPEN, (

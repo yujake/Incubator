@@ -9,27 +9,20 @@
     ⇒ 「pending 58」里 57 条是早已收口的通知，真要有人处理的只有 1 条
     （B 的任务 t-000032 名下 27 条全是这一档）。
 
-## 为什么选「读数排除」而不是「收口时把 `status` 同步落定」
-
-两条路都治本，本路选的是一条、理由是另一条会撞业主的硬边界：
-
-- 板项行的 `status` 是类型标记（`conductor._item_row` 建行写死 `pending`，板的状态机
-  `_set_item` 只改 `item_state`）。把它在收口时改成 `done` 会让同一行看起来像"一次跑完的
-  召唤"：`schema.Task.validate` 要求 `status=done` 必须带 `outcome` / `ended_at` /
-  `detail`，而板项不是一次调用、没有结局这一说 —— 于是要么给它编一个 outcome（改
-  schema 语义），要么让它不合法。业主 D12 明令不许改 `status` 语义，判据
-  `tests/test_a_board_item_shows_its_item_state.py` 的 c/e 两格把这条边界钉成了机器读数
-  （盘上那一格仍是 `pending`、改成 `done` 会被 schema 拒）。
-- 所以判据放在读数面：问"还欠着活吗"时，板项按 `item_state`、代理行按 `status` ——
-  唯一实现是 `boardrows.row_is_open`（`pending_reading` 是它的汇总口径）。
+   ## 2026-12-19 治本：读即收口的东西真的收口
+   
+   业主最新口令：「这个读数要治本，读即收口的东西要真的读即收口」。收口时
+   `_set_item(done)` 现在同拍落 `status=done` + `outcome` + `ended_at`；`pending_reading`
+   的 `raw`（直接数 status）与规范 `total` 因此一致。仍保留两轴判据 `boardrows.row_is_open`
+   作为旧工作区/legacy 行的兜底（c 格把一行改回旧形态来反真空）。
 
 ## 三格
 
 | 格 | 用例 | 它要证明的事 |
 |---|---|---|
-| a | `test_a_an_acked_notice_leaves_the_pending_reading` | 收口之后：`pending_reading.total` 0、`raw` 仍 1、`gap` 1；`board_readings.open_rows` 0；`dispose.board_items_left` 0；盘上 `status` 仍是 `pending`（D12 边界不动） |
+   | a | `test_a_an_acked_notice_leaves_the_pending_reading` | 收口之后：`pending_reading.total` 0、`raw` 0、`gap` 0；`board_readings.open_rows` 0；`dispose.board_items_left` 0；盘上 `status=done` / `outcome=ok` / `ended_at` 有值 |
 | b | `test_b_an_open_notice_is_still_pending` | 负控：还开着的通知照旧算待办（这一批不许把读数改成恒 0） |
-| c | `test_c_removing_the_two_axis_predicate_brings_the_fake_backlog_back` | 反真空：把 `row_is_open` 打桩成"只看 status"（改前口径）⇒ 同一夹具的读数回到 58 式的假积压 |
+   | c | `test_c_removing_the_two_axis_predicate_brings_the_fake_backlog_back` | 反真空：把一行改回 legacy（status=pending 而 item_state=done）⇒ 两轴读数 total 0/raw 1；把 `row_is_open` 打桩成只看 status ⇒ 假积压回到 total 1 |
 
 判据本体只有 `_problems(...)`：a/b 必须为空，c 必须非空。
 """
@@ -94,7 +87,7 @@ def _readings(box: Conductor) -> dict[str, Any]:
 
 
 def _problems(*, readings: Mapping[str, Any], disk_row: Mapping[str, Any],
-              expect_closed: bool) -> list[str]:
+              expect_closed: bool, legacy_row: bool = False) -> list[str]:
     """判据本体（唯一一份）：这一条已收口的通知在 pending 读数里算不算待办。
 
     `expect_closed=True`：它已收口 ⇒ 读数必须排除它（a 格）；
@@ -107,11 +100,10 @@ def _problems(*, readings: Mapping[str, Any], disk_row: Mapping[str, Any],
     if expect_closed:
         if int(pend.get("total") or 0) != 0:
             bad.append(f"pending_reading.total={pend.get('total')} ⇒ 已收口的通知仍被算成待办")
-        if int(pend.get("raw") or 0) != 1:
-            bad.append(f"pending_reading.raw={pend.get('raw')} ⇒ 旧口径读数丢了"
-                       "（它是反真空那一半，必须还在）")
-        if int(pend.get("gap") or 0) != 1:
-            bad.append(f"pending_reading.gap={pend.get('gap')} ⇒ 两个口径没有分开")
+        if int(pend.get("raw") or 0) != 0:
+            bad.append(f"pending_reading.raw={pend.get('raw')} ⇒ 盘上 status 没真落 done")
+        if int(pend.get("gap") or 0) != 0:
+            bad.append(f"pending_reading.gap={pend.get('gap')} ⇒ 两根轴读数还不一致")
         if int(board.get("open_rows") or 0) != 0:
             bad.append(f"board_readings.open_rows={board.get('open_rows')} ⇒ 板上还有没消的")
         if int(board.get("board_rows") or 0) != 1:
@@ -124,10 +116,10 @@ def _problems(*, readings: Mapping[str, Any], disk_row: Mapping[str, Any],
                        "（读数塌成恒 0 与假积压是同一族的病）")
         if left != 1:
             bad.append(f"dispose.board_items_left={left} ⇒ 开着的通知没有被算成未消")
-    # D12 边界（两条都要在）：盘上那一格是类型标记，不由收口改写。
-    if str(disk_row.get("status") or "") != "pending":
-        bad.append(f"盘上 status={disk_row.get('status')!r} ⇒ 板项的 status 被同步落定了，"
-                   "那是另一条路（要改 schema 的 status 语义，业主 D12 明令不许）")
+    if not legacy_row:
+        want = "done" if expect_closed else "pending"
+        if str(disk_row.get("status") or "") != want:
+            bad.append(f"盘上 status={disk_row.get('status')!r} ⇒ 应为 {want!r}")
     return bad
 
 
@@ -144,6 +136,8 @@ def test_a_an_acked_notice_leaves_the_pending_reading(tmp_path: pathlib.Path) ->
     _finish_top(box, owner)
     row = _disk_row(st, item)
     assert (row["item_state"], row["item_close"]) == ("done", "acked"), row
+    assert (row["status"], row["outcome"]) == ("done", "ok"), row
+    assert str(row.get("ended_at") or ""), row
     readings = _readings(box)
     assert _problems(readings=readings, disk_row=row, expect_closed=True) == [], (
         json.dumps({"pending": readings["pending"], "board": readings["board"],
@@ -173,18 +167,25 @@ def test_b_an_open_notice_is_still_pending(tmp_path: pathlib.Path) -> None:
 
 def test_c_removing_the_two_axis_predicate_brings_the_fake_backlog_back(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """c（反真空）：把两轴判据打桩成改前的「只看 status」⇒ 假积压回来，判据必红。
-
-    打的是 `boardrows.row_is_open`：它是"还欠着活吗"的唯一实现，`pending_reading`、
-    `board_readings` 与 `dispose` 三处都只经它（打桩之后三处一起回到旧口径 —— 这也是
-    "同一处口径"的证据：若哪一处自己另写了一份判据，它不会跟着变）。
+    """c（反真空）：把一行改回 legacy（status=pending、item_state=done）⇒ 两轴读数不数它；
+    再把 `boardrows.row_is_open` 打桩成只看 status ⇒ 假积压回来，判据必红。
     """
     st, box = _ws(tmp_path)
     owner = _top_run(box)
     item = _notice(box, owner=owner, key="acked")
     assert box.mark_item_seen(item, by_task_id=owner, step=1)[0] == "done"
     _finish_top(box, owner)
+    # 模拟旧工作区 legacy 行：收口后 status 没同步（item_state 仍 done/acked）。
+    legacy = dict(_disk_row(st, item))
+    legacy.update({"status": "pending", "outcome": None, "ended_at": None})
+    with st.tx("tasks", actor="test") as tx:
+        tx.upsert("tasks", legacy, note="test:legacy-status")
     row = _disk_row(st, item)
+    two_axis = _readings(box)
+    assert int(two_axis["pending"].get("total") or 0) == 0, two_axis["pending"]
+    assert int(two_axis["pending"].get("raw") or 0) == 1, two_axis["pending"]
+    assert int(two_axis["pending"].get("gap") or 0) == 1, two_axis["pending"]
+    assert int(two_axis["dispose"].get("board_items_left") or 0) == 0, two_axis["dispose"]
 
     def _old_reading(r: Mapping[str, Any]) -> bool:
         """改前口径：只问 `status`（板项行的 status 恒 pending ⇒ 全被算成待办）。"""
@@ -195,6 +196,7 @@ def test_c_removing_the_two_axis_predicate_brings_the_fake_backlog_back(
     assert int(readings["pending"].get("total") or 0) == 1, readings["pending"]
     assert int(readings["pending"].get("gap") or 0) == 0, readings["pending"]
     assert int(readings["dispose"].get("board_items_left") or 0) == 1, readings["dispose"]
-    bad = _problems(readings=readings, disk_row=row, expect_closed=True)
+    bad = _problems(readings=readings, disk_row=row, expect_closed=True,
+        legacy_row=True)
     assert bad, ("把两轴判据摘掉之后判据仍然全绿（夹具没有分辨力）："
-                 + json.dumps(readings["pending"], ensure_ascii=False))
+              + json.dumps(readings["pending"], ensure_ascii=False))
