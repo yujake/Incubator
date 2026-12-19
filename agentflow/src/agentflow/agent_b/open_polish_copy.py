@@ -304,8 +304,23 @@ class _OpenPolishCopy(_OpenPolishPath):
         out["checked"] = True
         rows = list(cand.get("rows") or [])
         cap = int(self.OPTIMIZATION_ROUND_MAX if limit is None else limit or 0)
+        # 2026-12-19：轮预算只数「这一轮新开的」，不能先拿已开过的行占满名额。
+        # 真机 projects/orientation：候选按 stmt_id 排，前 20 个位置被 18 条已开
+        # 概念空白稿占住 ⇒ 每拍 open_optimization_drafts 都 opened=[]、skipped_open=20，
+        # 后面 40 条概念永远轮不到（blank_count 长期停在 15→40）。先把已开的
+        # 行拆出来只记账，再对「还没开」的行应用 cap。
+        already_open = [r for r in rows
+                        if (r.get("optimization_open") or {}).get("found")]
+        rows = [r for r in rows
+                if not (r.get("optimization_open") or {}).get("found")]
         if cap > 0:
             rows = rows[:cap]
+        for row in already_open:
+            sid = str(row.get("stmt_id") or "")
+            op = dict(row.get("optimization_open") or {})
+            out["skipped_open"].append({
+                "stmt_id": sid, "copies": list(op.get("copies") or []),
+                "why": "这一条已经开过优化稿（来源记录在 tasks.artifacts）⇒ 不重复开"})
         for row in rows:
             sid = str(row.get("stmt_id") or "")
             prompt_class = str(row.get("prompt_class") or "")

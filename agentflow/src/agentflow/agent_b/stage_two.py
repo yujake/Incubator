@@ -275,22 +275,15 @@ class _StageTwoSelfDrive:
         `blank_open`：已经开过 b 稿、prompt_class=well_defined、还没有已签良定义证明的
         概念/定义（含引文类概念）；`blank_todo`：还没开过 b 稿的空白概念稿。
         三者都空才给空串。
+
+        顺序（2026-12-19）：先把「已经开稿、只差写四件/签/收录」的概念良定义欠账
+        放前面，再放待开的空白概念稿，最后才是有正文的定理洗稿。真机
+        projects/orientation 的 15 条已开概念稿连续十几小时无人动：旧 next_action
+        把「还有 N 条没洗」的定理优化排第一，概念良定义只缀在末尾；B 每拍照第一句
+        做，概念变成永久第二优先。已开概念稿是纯欠账（稿已在盘上、只差正文/签），
+        必须排在优化洗稿之前；`blank_todo` 也一并前置并点名可批量开稿。
         """
-        todo = [one for one in unwashed if one.get("unoptimized_proofs")]
         parts: list[str] = []
-        if todo:
-            head = todo[0]
-            sid = str(head.get("stmt_id") or "")
-            nos = ",".join(str(n) for n in (head.get("unoptimized_proofs") or []))
-            parts.append(
-                f"这一批还有 {len(todo)} 条没洗（stmt_id: "
-                + "、".join(str(one.get("stmt_id") or "") for one in todo)
-                + f"）。从 stmt:{sid} 的 #p{nos} 起逐份做：在 `manuscripts/B/b-proof-*.md` 副本上"
-                "把证明正文洗清楚（`fs.edit`）→ 派 V（`V.verify_proof` 带 `statement_id` + "
-                "`proof_manuscript`）重拿签 → 签到位用 `own.register_statement` 交带稿的正文"
-                "（或 `own.ingest_manuscript(mode=\"apply\", path_group≥1)`）精准替换："
-                "旧正文进 `proof_history`、`optimized_by_proof[证明号]=true`。"
-                "不必等 M 派 —— 快录交回那一刻，二阶段就归你。")
         opened = list(blank_open or ())
         if opened:
             shown = opened[:6]
@@ -318,4 +311,18 @@ class _StageTwoSelfDrive:
                 f"另有 {len(todo_blank)} 条概念/定义还没开 b 稿：{names}{more}；"
                 "先用 `own.open_polish_copy(statement_id=…)` 开空白 b 稿（或 "
                 "`open_optimization_drafts(limit=0)` 开齐），再按四件写良定义证明并送 V。")
+        todo = [one for one in unwashed if one.get("unoptimized_proofs")]
+        if todo:
+            head = todo[0]
+            sid = str(head.get("stmt_id") or "")
+            nos = ",".join(str(n) for n in (head.get("unoptimized_proofs") or []))
+            parts.append(
+                f"这一批还有 {len(todo)} 条没洗（stmt_id: "
+                + "、".join(str(one.get("stmt_id") or "") for one in todo)
+                + f"）。从 stmt:{sid} 的 #p{nos} 起逐份做：在 `manuscripts/B/b-proof-*.md` 副本上"
+                "把证明正文洗清楚（`fs.edit`）→ 派 V（`V.verify_proof` 带 `statement_id` + "
+                "`proof_manuscript`）重拿签 → 签到位用 `own.register_statement` 交带稿的正文"
+                "（或 `own.ingest_manuscript(mode=\"apply\", path_group≥1)`）精准替换："
+                "旧正文进 `proof_history`、`optimized_by_proof[证明号]=true`。"
+                "不必等 M 派 —— 快录交回那一刻，二阶段就归你。")
         return " ".join(parts)
