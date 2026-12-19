@@ -4466,6 +4466,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                          "假 V 签占位 → 真 V 签）与 `filter_tables`（statements / dependencies / "
                          "relations / analysis_reports / documents 的连带裁剪）—— 拒因逐条进台账；"
                          "实验行筛选从 `inherit_experiment_filter` 接入",
+    # 2026-12-19（真机 000000 证明路径验收）：命题证明路径的签筛与重编号。为什么是顶层模块：
+    # `inherit_filter` 已回落到 800 行内、`statement_triage`/`filter_tables` 也都在 200 行内；
+    # 这一份是纯行级规则（只留 state=signed 的路径、剔除 unsigned/借签、重编 1..N），
+    # 由 filter_tables 调用，判据 test_inherit_keeps_only_signed_proof_paths。
+    "inherit_proofpaths.py": "经验继承（证明路径口径）：`keep_signed_proof_paths` —— 好命题只带"
+                            "自己的已签路径与手稿（state=signed；现行 proof_no 为 signed_other_copy"
+                            "时保留）；剔除 unsigned/借签/读不成路径；剩余 proof_no 重编 1..N 并"
+                            "同步 proofs / proof_history / reviewed_by / _grade_recomputed",
     # 2026-12-15（业主「只继承好的东西」）：实验行的签筛与悬空引用读数。为什么是顶层模块：
     # 它替 `inherit_filter` 分担 experiments 那一半，保证体量 800 行软基线不抬；拒因 /
     # V 凭据随行 / `dangling_exp_refs` 全在这一处，入口与被判据直接调的是同一份实现。

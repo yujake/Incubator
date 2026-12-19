@@ -434,6 +434,10 @@ GOVERNED_PRIMITIVE_WAITS: tuple[tuple[str, str], ...] = (
     # （`waited_for` 分得清是哪一处）；账上没有它们的话，它们就是缺口。
     ("agentflow/cancellation.py", "_drain_after_kill"),
     ("agentflow/agent_e/core.py", "_run_script"),
+    # 2026-12-19：Web 多页面超时修复引入的 singleflight 等待（等同一份盘的领跑者算完）。
+    # 三处都用 note_wait 记了实际等待耗时；阻塞原语是 Event.wait，不换成 sleep。
+    ("agentflow/webui/facecache.py", "_wait_leader"),
+    ("agentflow/webui/sse.py", "_snapshot_cached"),
 )
 
 #: 明确留在账外的"阻塞型"等待（等的是进程/事件本身，换成 sleep 会改变语义）。

@@ -285,6 +285,19 @@ def clear_cache() -> None:
         _ENTRIES.clear()
 
 
+def _wait_leader(flight: _Flight, *, where: str) -> None:
+    """等 single-flight 的领跑者：阻塞由事件完成，耗时记进主时钟账（普查可核）。"""
+    started = time.monotonic()
+    flight.event.wait()
+    try:
+        from .. import clockwaits as _CW
+        _CW.note_wait(time.monotonic() - started,
+                      "singleflight 等待领跑者算完同一份读模型",
+                      kind="singleflight", where=where)
+    except Exception:  # noqa: BLE001 —— 记账失败不改变等待结果
+        pass
+
+
 def cached_face(face: str, root: str | Path, params: Mapping[str, Any],
              compute: Callable[[], dict[str, Any]]) -> tuple[dict[str, Any],
                                                              dict[str, Any]]:
@@ -310,7 +323,7 @@ def cached_face(face: str, root: str | Path, params: Mapping[str, Any],
             leader = False
     if not leader:
         # 同一份盘的另一个请求正在算：等它，不重复读盘；领跑者抛了同样上抛。
-        flight.event.wait()
+        _wait_leader(flight, where="facecache.cached_face")
         if flight.error is not None:
             raise flight.error
         assert flight.result is not None
@@ -384,7 +397,7 @@ def browser_poll(handler: Any, key: tuple[Any, ...],
         else:
             leader = False
     if not leader:
-        flight.event.wait()
+        _wait_leader(flight, where="facecache.browser_poll")
         if flight.error is not None:
             raise flight.error
         assert flight.result is not None
@@ -408,7 +421,7 @@ def browser_poll(handler: Any, key: tuple[Any, ...],
         flight.event.set()
 
 
-def clear_browser_polls() -> None:
+def _clear_browser_polls() -> None:
     """清空浏览器轮询合并缓存（判据用）。"""
     with _POLL_LOCK:
         _POLLS.clear()

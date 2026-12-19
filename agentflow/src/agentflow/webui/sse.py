@@ -477,7 +477,15 @@ def _snapshot_cached(key: tuple[Any, ...], compute: Any) -> dict[str, Any]:
         else:
             leader = False
     if not leader:
+        _wait_started = time.monotonic()
         fl["event"].wait()
+        try:
+            from .. import clockwaits as _CW
+            _CW.note_wait(time.monotonic() - _wait_started,
+                          "singleflight 等待领跑者算完同一份 state 快照",
+                          kind="singleflight", where="sse._snapshot_cached")
+        except Exception:  # noqa: BLE001 —— 记账失败不改变等待结果
+            pass
         if fl["error"] is not None:
             raise fl["error"]
         return fl["result"]

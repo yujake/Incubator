@@ -148,7 +148,7 @@ class _BrowserHandler:
 
 
 def test_e_browser_polls_are_coalesced_within_the_window_only_for_browser_fetches() -> None:
-    facecache.clear_browser_polls()
+    facecache._clear_browser_polls()
     calls: list[int] = []
 
     def compute() -> dict:
@@ -173,7 +173,7 @@ def test_e_browser_polls_are_coalesced_within_the_window_only_for_browser_fetche
     facecache.browser_poll(old, ("live", "y"), compute, ttl_s=10.0)
     facecache.browser_poll(old, ("live", "y"), compute, ttl_s=10.0)
     assert len(calls) == 5, calls
-    facecache.clear_browser_polls()
+    facecache._clear_browser_polls()
 
 
 def test_f_sse_state_snapshot_is_shared_for_the_same_watch_signature(
