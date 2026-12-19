@@ -146,7 +146,10 @@ def test_b_every_header_signed_manuscript_has_its_side_file(inherited_p2):
         signed_headers += 1
         wanted.add(str(reading["proof_sha256"]))
         assert reading["proof_sha256"] in sides, (rel, reading["proof_sha256"])
-    assert signed_headers == 25, signed_headers
+    # 2026-12-19 证明路径过滤：只搬自己已签的路径；一份只靠别的副本签
+    # （signed_other_copy）的历史稿不进目标 ⇒ 稿头自称已签的份数 25 → 24。
+    # 侧文件仍按正文 sha 收（同一正文的签仍被已签路径用到），仍是 25。
+    assert signed_headers == 24, signed_headers
     # 反真空：删掉这些侧文件 ⇒ 同一份稿立刻报 error（不是这条判据的空话）
     scratch = target.parent / "no-sides"
     if scratch.exists():
@@ -188,16 +191,18 @@ def test_c_manuscript_assets_signed_counts_only_side_file_backed(inherited_p2, t
                                              manuscript_path=rel)
         if reading.get("signed"):
             header_signed += 1
-    assert header_signed == 25, "夹具前提：稿头自称 25 份已签"
+    assert header_signed == 24, "夹具前提：稿头自称 24 份已签"
 
     assets = INH.manuscript_assets(root)
     assert assets["checked"], assets["why"]
-    assert assets["totals"]["signed"] == 17, assets["totals"]
-    # 补回另外 8 份 ⇒ 读数 25（同一把尺：数侧文件，不数稿头）
+    # 2026-12-19 证明路径过滤后目标盘上 24 份稿；25 份侧文件里有 1 份只挂在
+    # 被剔除的借用签副本上（盘上没有对应稿）。先放前 17 份侧文件 ⇒ 16 份有稿可对；
+    # 补回其余侧文件 ⇒ 24（同一把尺：数侧文件且对得上盘上的稿，不数稿头）。
+    assert assets["totals"]["signed"] == 16, assets["totals"]
     for sha in sides:
         shutil.copy2(target / "out" / "vsigns" / f"{sha}.json",
                      root / "out" / "vsigns" / f"{sha}.json")
-    assert INH.manuscript_assets(root)["totals"]["signed"] == 25
+    assert INH.manuscript_assets(root)["totals"]["signed"] == 24
 
 
 # ============================================================ d RESEARCH.md 进闭包
