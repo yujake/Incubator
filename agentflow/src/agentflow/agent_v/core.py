@@ -2259,7 +2259,7 @@ class AgentV:
         ## 不接收 proof_no（2026-12-20 业主裁定：V 审稿完全不管它）
 
         V 审稿只认 `statement_id` + `proof_manuscript`（稿路径 / 正文 sha）与
-        `proof_text`（未在册档）；**没有 `proof_no` 参数，也不从它选正文、不产出它**。
+        `proof_text`（未在册档）；没有 `proof_no` 参数，也不从它选正文、不产出它。
         `proof_no` 只在台账里有用：需要落台账行时，本方法按稿路径从台账的
         `manuscripts` 槽反查这一份稿的证明号（`_ledger_proof_no_for_review`）；
         台账里还没有的新稿/未在册稿按无号处理（pending 行与签按正文 sha 认）。

@@ -335,7 +335,7 @@ def test_e_the_two_readers_share_one_ownership_rule(tmp_path: pathlib.Path) -> N
 
 def test_f_credentials_reading_does_not_expose_retired_vsign_proof_no(
         tmp_path: pathlib.Path) -> None:
-    """签凭据读数不吐 `proof_no`：它已退役，且**从不**是 vsign 的必填/认签字段。
+    """签凭据读数不吐 `proof_no`：它已退役，且从不是 vsign 的必填/认签字段。
 
     新签文件本来就不写 `proof_no`；老签文件可能带一个遗留值。无论有没有，
     `credentials_reading` 的行都不得把它包装成“签上的号”（否则读者会误以为

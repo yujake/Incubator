@@ -41,7 +41,9 @@ from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDE
 # 口径缺陷（run2 在 000168/000167 未签的 01:22 就派了 G，5 轮稿追不上后来的签）。
 # p399 -> p400（2026-12-19）：M 侧教法补「用户说停先走 conductor.stop」——旧 skills 里
 # conductor.stop 出现 0 次，M 收到停意后只做 closing/final（final_refused，exit 5）。
-PROMPT_VERSION = "p400"
+# p400 -> p401（2026-12-20）：V 审稿 proof_no 完全退场（工具面无该参数、签不写不读；
+# 提示词/手册同口径），重冻提示词摘要与 F 字面冻结面。
+PROMPT_VERSION = "p401"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1209,8 +1211,7 @@ PAPER_PACK = """\
      你的动作是**转达 / 追这一份的签**：M 走
      `M→D→F`（D 派 F / E 自己送审；B 可以直接派 V 去处理它自己那一族），G 转给 D，
      H 把「这一份还没签」写进 review 报告。产出方派 V 时用 `verify_proof`
-     （**`proof_manuscript` 给那一份稿 —— 在册也给**；V 审稿只认命题号 + 稿路径，
-     **没有 `proof_no` 参数**，proof_no 只在台账里有意义）逐行走查，结论落 `verifications/<命题号>.jsonl`（文件账本，不是表）——
+     （**`proof_manuscript` 给那一份稿 —— 在册也给**；只认命题号+稿路径，无 `proof_no` 参数，它只在台账）逐行走查，结论落 `verifications/<命题号>.jsonl`（文件账本，不是表）——
      这是本会话**唯一**的"审过"凭据（收工门与 H 的采信都改看它）；
   3. 审阅报告里逐条写清：哪几步站得住、哪几步是缺口、缺口缺的是哪一类依据。
   这一档下模型面上没有任何检查器入口（「形式化已关闭」时，形式化那一族只落在形式化那一岗的

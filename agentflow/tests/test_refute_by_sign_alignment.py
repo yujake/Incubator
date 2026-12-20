@@ -152,11 +152,11 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 末两行 version=p398）；agent golden 重冻（tool golden 报 `[same]`，未动）；三格按现值重钉。
 _VERSION_ARTIFACTS: dict[str, str] = {
     #: 2026-12-20：V 审稿 proof_no 完全退场（`verify.verify_proof` 删该参数、签不写它）
-    #: ⇒ V 提示词/工具声明改动后，按官方流程重冻 agent/tool golden 并重跑两档 prompt cache。
+    #: ⇒ V 提示词/工具声明改动后抬版 p400→p401，按官方流程重冻 agent/tool golden 与 F 字面冻结面，并重跑两档 prompt cache。
     "tests/fixtures/prompt_cache_warm.json":
-        "002c8e7ecae5b9b3a0e92c645f2f86b84ce49ff61f3135c6965150f27ab81b27",
+        "6fa223ddc45e037ddae6473ae44ef00b697d79e4fe864f27f98bea13713c8266",
     "tests/golden/agent_surface_snapshot.json":
-        "e8fe5d29b9ba8bed3f5ec032910fdb19201252ac7a4cac9f0fa6fe206b6caea5",
+        "e426ff1b1b731719eb278cd8bf5cfa084097e93602f5be1a9d58eab14465244c",
     "tests/golden/tool_surface_snapshot.json":
         "d5e9412418053623156463225f8e6d0d8c8670bd50749a2aa1972b11b5fe27aa",
 }

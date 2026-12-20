@@ -5988,7 +5988,7 @@ def credentials_reading(root: Any) -> dict[str, Any]:
       网页要报的"签数"是这一个，不是 `files`；
     - `unbacked`：文件在、复算不上的份数；
     - `rows`：逐份 `{artifact_sha, path, statement_id, tier, got, need, problem}`
-      （给人核对；`problem` 是复算不过的理由码）。**不吐 `proof_no`**：V 签的身份是
+      （给人核对；`problem` 是复算不过的理由码）。不吐 `proof_no`：V 签的身份是
       `artifact_sha` + `statement_id` + 稿路径，签侧 `proof_no` 已于 2026-11-11 退役，
       既不是必填字段、也不是认签/复算判据；本读数不把它包装成一个“签上的号”。
 
@@ -6119,7 +6119,7 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
 
     `checked`（False = 没查成）/ `state` / `body_state` / `votes` / `need` /
     `votes_source`（call | legacy | none）/ `sha` / `statement_id` / `proof_no` /
-    （**注意**：这里的 `proof_no` 是调用方“问的是哪一号证明”的回显，不是签文件上的
+    （注意：这里的 `proof_no` 是调用方“问的是哪一号证明”的回显，不是签文件上的
     字段——V 签侧 `proof_no` 已退役、不要求、也不参与认签；新签文件没有它）/
     `credential`（path / artifact_sha / at / verification_id / review_call /
     recomputable / problem / found / tier / got / anchor（used / checked / owned /

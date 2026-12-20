@@ -151,7 +151,7 @@ def credential_proof_no(statements: Mapping[str, Mapping[str, Any]], *,
     同路径重号时优先保留 ``old_proof_no``（若它仍是该路径的槽），其次现行
     ``proof_no``，否则取最小槽。找不到返回空串（调用方按"未继承/不动"处置）。
 
-    **vsign（out/vsigns）不在本函数范围内**：签的身份是 ``artifact_sha`` +
+    vsign（out/vsigns）不在本函数范围内：签的身份是 ``artifact_sha`` +
     ``statement_id`` + 稿路径，签侧 ``proof_no`` 已退役 —— 不要求、也不按它认签，
     因此绝不为签文件按稿路径反查一个“该有的号”。
     """
