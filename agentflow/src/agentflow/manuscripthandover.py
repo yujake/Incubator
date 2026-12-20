@@ -195,8 +195,10 @@ def _open_orphan_obligation(conductor: Any, *, store: Any, rel: str, family: str
         out.update(checked=True, item_id=existing, why="同键的无主义务已存在（不重开）")
         return out
     role = _producer_role(family) or "M"
-    top = _unique_live_top(store)
-    parent = str(top.get("task_id") or "") or None
+    # 2026-12-20（O7 t-000189）：无主稿通知按角色地址找同族实例，不再挂在顶趟 M 名下。
+    # 顶趟项在 _item_authority 里只许人处置（M 撤不了自己名下的项），通知会永远 pending；
+    # 挂空父：同族活实例读得到，M 也能按三档证据 void。它是"等同族接手"的待派通知。
+    parent = None
     try:
         out["item_id"] = str(conductor.open_item(
             kind="notice", role=role, expects="work", action="notice",
