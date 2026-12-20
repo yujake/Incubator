@@ -170,10 +170,10 @@ inheritance, the mapping/evidence-cell fixes, and the closing gate on a real run
 | `out/report/ASSET-BASIS.json` | entry asset basis used by the conductor |
 | `data/` | `statements` 28 (27 active + `000004` abandoned; 17 theorem, 4 lemma, 1 proposition, 2 conjecture, 4 concept), `experiments` 24, `literature` 16, `dependencies` 20, `relations` 0, `documents` 1, `review_findings` 5 (all fixed, **0 open**) |
 | `out/vsigns/` | 84 active signs, all recomputable (`credentials_reading` 84/84, unbacked 0) |
-| `out/evidence-disposition/withdrawn-inherited-vsigns/` | 5 inherited old sign+fault artifacts, already withdrawn, preserved byte-for-byte with `manifest.json` (not deleted) |
+| `out/evidence-disposition/withdrawn-inherited-vsigns/` | 5 inherited old signs that the O7 closing marked `withdrawn` (later root-cause work shows false-positive carrier pairing; see caveats), preserved byte-for-byte with `manifest.json` (not deleted) |
 | `verifications/` · `manuscripts/` | V review ledgers and proof manuscripts (F/B/E families) |
 | `sessions/` · `runs/` · `out/tasks/` | full event traces, per-run checkpoints, task outcomes |
-| `data/tasks.json` | 210 rows: 208 done; **2 residual rows** — `t-000008` (B, running row left by a closing-time sweep for non-inherited `000046`) and `t-000189` (F, pending handover notice for orphan `f-proof-000017`) |
+| `data/tasks.json` | 210 rows: 208 done; **2 historical residual rows** — `t-000008` (B, running row from closing's sweep; root fixed in `d201f58b`) and `t-000189` (F, pending handover notice for orphan `f-proof-000017`; root fixed in `26eeddd1`) |
 
 ### Gate and review
 
@@ -200,22 +200,41 @@ inheritance, the mapping/evidence-cell fixes, and the closing gate on a real run
 - **000005**: the old `t-000002` obligation (from V `v-000020`, 11:50) was auto-completed at 15:33:13 when
   V signed the canonical `p5` sha `6e16a84a` as 成立. A parallel F manuscript chain (`t-000076` → F
   `t-000188` → V `t-000198`) kept iterating on the superseded `f-proof-000017` until the operator
-  interjected at 17:03; it was stopped/cancelled at 17:05 and did not affect the paper.
-- **Withdrawn inherited signs**: O7 inherited all 79 historical signs from O3; closing marked 5 historical
-  sign+fault pairs as `withdrawn` (all `statement_id=None`, none is a current proof sha). They are
-  preserved in `out/evidence-disposition/withdrawn-inherited-vsigns/` with a manifest and removed from the
-  live `out/vsigns/` scan, so `sign_then_fault` blockers are 0 and 84/84 active signs recompute. This is
-  an explicit, non-silent risk-list disposition.
-- **Residual task rows**: `t-000008` (B running; closing's `obligations.sweep` found inherited signed
-  `b-proof-000046.md`, a statement that was not inherited, and spawned `b-register@000046` at 17:08:45;
-  the run ended before it could be voided) and `t-000189` (F pending; handover notice for the obsolete
-  F manuscript). Neither blocks closing; both are left visible rather than hand-edited away.
+  interjected at 17:03; it was stopped/cancelled at 17:05 and did not affect the paper. **Follow-up root
+  fix `3e5d90dc`**: when an obligation closes by evidence, pending wait timers tied to it (its `reason`
+  names the item, or `wait_for` targets its `seen_by` subtree) are cancelled and the `seen_by` F's current
+  round is interrupted (non-recursive; unrelated timers untouched).
+- **Withdrawn inherited signs (historical artifact; root corrected after the run)**: O7 inherited all 79
+  historical signs from O3; closing marked 5 of them `withdrawn` as `sign_then_fault` (`statement_id=None`,
+  none a current proof sha), then quarantined them in `out/evidence-disposition/withdrawn-inherited-vsigns/`
+  with a manifest, leaving `sign_then_fault` blockers 0 and 84/84 active signs recompute. **Later root-cause
+  work corrected the diagnosis**: those 5 were not genuine sign_then_fault — O3's sign was on
+  `b-proof-000037` and later fault `v-000035` was on a *different* manuscript `b-proof-000039` (same body
+  sha); O3's own pairing said `different`. O7 inheritance remapped the signed manuscript to
+  `b-proof-000028` and blanked the uninherited fault's manuscript pointer (`inherit_source_path` kept);
+  old `v_carrier.pairing` treated a blank pointer as `unknown` and paired by sha. Fix `9036cfe1` treats an
+  `inherit_reading=manuscript_not_inherited` fault (with source path) as a different carrier; future runs
+  do not withdraw these. The O7 export remains exactly as run (quarantine is explicit, not data repair).
+- **Residual task rows (historical artifact; roots fixed after the run)**: `t-000008` (B running) — root
+  corrected: `b-proof-000046.md` *is* inherited (stmt `000019`, slot 3, reviewed true, sha `9cbffeb9…`);
+  sweep's label `000046#p1` made `registration_gap` check slot 1 → false gap, and closing's
+  `reconcile` used `wake=True`, spawning a B after the retire roster was computed. Fixes `d201f58b`
+  (read the real manuscript slot; closing reconcile sweeps with `wake=False`) prevent this. `t-000189`
+  (F pending) — `_open_orphan_obligation` put the notice under top-run M, whom `_item_authority` forbids
+  from voiding top-owned items; fix `26eeddd1` makes it role-addressed (`parent=None`), so M can void
+  with the three-tier evidence. Both rows remain in this export, not hand-edited away.
 - **No data repairs were applied to O7's closing path** other than the explicit sign quarantine above.
   Earlier mapping failures were resolved by regenerating `doc.write_mapping` + appendix after B's last
   proof optimization (16:25) and recompiling; `md_drifted` was a probe-tier false alarm (the workspace
   must be read with Lean ON, as the run used Lean ON).
 - The old 000005 fix chain, tier obligations and handover notices are disclosed here instead of being
   silently erased; see the session trace and [root README](../README.md#project-status-and-limitations).
+- **Follow-up code fixes are not retroactive**: commits `9036cfe1` (carrier pairing), `d201f58b`
+  (proof-slot + closing wake), `3e5d90dc` (timer cancel + seen_by interrupt), `26eeddd1` (orphan
+  notice ownership) were made after the O7 export and are covered by regression tests. Remaining
+  operational gap, stated honestly: a V `fix-defect` notice with no live F instance still has no
+  automatic dispatch/wake (O7's t-000002 waited 11:50→15:28), and M `patrol` refusal in a monitored
+  turn was not changed. See the O7 final report's root-cause correction section.
 
 ### Re-derive the gate
 

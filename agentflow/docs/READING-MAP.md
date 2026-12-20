@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **522 个 `.py`、414,251 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,970 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **522 个 `.py`、414,438 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,970 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1354,7 +1354,7 @@
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
 | `signcarrier.py` | 107 | V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态）|
-| `inherit_land.py` | 793 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘；②③ 报告目录随实验重编号改路径 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_land.py` | 797 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘；②③ 报告目录随实验重编号改路径 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inheritbaseline.py` | 549 | 继承基线（决策 11/12）：`inherit_baseline` 锚点落盘辅助（五表主键集 / 提交前旁支 / 失败回滚 / 已提交判定）+ 旧继承工作区一次性补录（`repair --backfill-inherit-baseline`，与重放共用预演） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_renumber.py` | 800 | 族内压实重编号：先算 `{族: {旧号: 新号}}` 与 `rel_map`，文本 / 行的重写帮手（单趟替换，避免重编号链被连改两次）；`relations.concept_ids[]` 与组键 / 去重键同源重算 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `v_defect_faultkind.py` | 254 | 缺陷类别的读侧归类：`fault_kind_of` 与它要的形状谓词（从 `v_defect.py` 逐字搬出；宿主末尾按名字回引，公开面不变） | 第 4 层 · V 的台账零件（`v_defect.py` 733 行拆出） |
@@ -1519,7 +1519,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `v_carrier.py` | 106 | 载体配对的唯一判据：`norm_rel` / `sign_carrier` / `row_carrier` / `pairing`（三态 `same` / `different` / `unknown`；不知道不等于「不同」，fail-closed）——签钉的是文件，同一份正文不是同一份稿 | 第 4 层 · V 的台账零件（`v_streak.sign_then_fault_scar` / `v_gap_read.issued_sign_short_circuit` / `vsigns.withdraw_sign_for_fault` 三处共用；判据 `tests/test_the_carrier_decides_the_pathology_pair.py`） |
+| `v_carrier.py` | 125 | 载体配对的唯一判据：`norm_rel` / `sign_carrier` / `row_carrier` / `pairing`（三态 `same` / `different` / `unknown`；不知道不等于「不同」，fail-closed）——签钉的是文件，同一份正文不是同一份稿 | 第 4 层 · V 的台账零件（`v_streak.sign_then_fault_scar` / `v_gap_read.issued_sign_short_circuit` / `vsigns.withdraw_sign_for_fault` 三处共用；判据 `tests/test_the_carrier_decides_the_pathology_pair.py`） |
 | `inherit_vsigns.py` | 222 | 继承的签凭据：签文件的载体路径与字节 sha 重写、签者格盖章、以及源盘 fault 扫描（命中 ⇒ 目标签文件写 `known_defect`「待修」并保持撤签标记） | 第 1 层 · 数据面（`inherit_land` 的搬签半拆出；宿主留 `_rewrite_sign` 同名门面；判据 `tests/test_d_inherit_does_not_wash_a_faulted_sign.py`） |
 
 ### §1.18 2026-12-13 第三波治本新落的模块：启动自愈清扫
@@ -1546,7 +1546,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `manuscriptresponsibility.py` | 514 | 写权责任链的认领半：`adopt_claim`（合法 / 真实 / 同族 / 无活主四条在写口里判；记 `adopted_from` + `chain` + `runs/` 下的认领审计台账）/ `adoptable_readings`（S2/S4 的 `adoptable` 一格，只读）；与 `claim_for_write` 同一份占用登记、同一把锁 | 第 2 层 · 声明面（B/E/F 经 `manuscripts.adopt_claim` 用；判据 `tests/test_manuscript_responsibility_chain.py`） |
-| `manuscripthandover.py` | 535 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
+| `manuscripthandover.py` | 537 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
 
 ### §1.20 2026-12-14 新落的模块：回合类型判据
 

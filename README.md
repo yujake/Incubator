@@ -685,10 +685,14 @@ what it produces. The following are stated rather than hidden:
   on prompt version **p400**; the later V-review `proof_no` retirement / p401 refreeze (commits
   `c906ccd4` → `a437e41f`) is not retroactively applied to this exported workspace. The run was
   operator-guided (interjections), not fully autonomous; `000004` was abandoned; 5 inherited old
-  sign+fault artifacts (already withdrawn, none a current proof) are explicitly quarantined with a
-  manifest while 84/84 active signs recompute and `sign_then_fault` blockers are 0; two residual
-  task rows (`t-000008` running, `t-000189` pending) and the content-acceptance
-  `triage_branch_recorded` input gap are disclosed. Full details and the re-derive command (needs
+  signs that O7's closing withdrew as sign+fault are explicitly quarantined with a manifest while
+  84/84 active signs recompute and `sign_then_fault` blockers are 0 — later root-cause work (`9036cfe1`)
+  shows they were false-positive carrier pairing (uninherited fault pointer blanked; O3 itself said
+  different manuscripts); the two historical residual task rows (`t-000008` running, `t-000189` pending)
+  also had root fixes after the export (`d201f58b` proof-slot + closing `wake=False`; `26eeddd1`
+  role-addressed orphan notice), and `3e5d90dc` cancels stale timers / interrupts the old `seen_by`
+  F when an obligation closes by evidence. Those fixes are not retroactive to the exported O7 data;
+  the content-acceptance `triage_branch_recorded` input gap is disclosed. Full details and the re-derive command (needs
   `AGENTFLOW_LEAN_ENABLED=1`) are in [`demo/README.md`](demo/README.md#post-upgrade-demo-orientation-7-2026-12-20).
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
