@@ -230,6 +230,11 @@ def _put_two_proofs(st):
     rel2 = write_proof_manuscript(
         st.root, T3.SID, proof_2, statement_full=T3.FULL,
         manuscript_id="000008")
+    # 两份稿在台账里各占一个 manuscripts 槽（proof_no 只在台账里有意义；
+    # V 审稿按稿路径从台账反查槽号，不接收 proof_no 参数）。
+    row2 = {**row, "manuscripts": {"1": T3.REL, "2": rel2}}
+    with st.tx("statements", actor="test") as tx:
+        tx.upsert("statements", row2)
     return proof_2, rel2
 
 
@@ -263,7 +268,7 @@ def test_r4_another_proof_of_the_same_statement_is_still_reviewed(tmp_path):
     agent, review, sec_seam = _signed_agent(st)
 
     with T3._as_submitter():
-        first = agent.verify_proof(T3.SID, proof_no=1, proof_manuscript=T3.REL)
+        first = agent.verify_proof(T3.SID, proof_manuscript=T3.REL)
     assert first["review_write"].get("manuscript_signed") is True, first["review_write"]
     assert T3._stmt_row(st)["bits"]["reviewed"] is False, T3._stmt_row(st)["bits"]
     review.prompts.clear()
@@ -272,7 +277,7 @@ def test_r4_another_proof_of_the_same_statement_is_still_reviewed(tmp_path):
     # B 收录第二份稿 ⇒ 行上的稿号指向第二份（`proof_receipt` 那一格）。
     _point_row_at_manuscript(st, "000008")
     with T3._as_submitter():
-        second = agent.verify_proof(T3.SID, proof_no=2, proof_manuscript=rel2)
+        second = agent.verify_proof(T3.SID, proof_manuscript=rel2)
 
     assert second["reason"] != "already_signed", (
         "#p2 一次都没审过，这一趟却短接了 ⇒ 短接读的是命题级汇总位（借了 #p1 的光）")
@@ -289,7 +294,7 @@ def test_r4_another_proof_of_the_same_statement_is_still_reviewed(tmp_path):
     # 两份都签了之后，再问 #p2 才该短接。
     review.prompts.clear()
     with T3._as_submitter():
-        third = agent.verify_proof(T3.SID, proof_no=2, proof_manuscript=rel2)
+        third = agent.verify_proof(T3.SID, proof_manuscript=rel2)
     assert third["reason"] == "already_signed", third["reason"]
     assert third["review_passes"] == [], third["review_passes"]
     assert review.asked() == 0, review.asked()

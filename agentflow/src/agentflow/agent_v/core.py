@@ -161,7 +161,6 @@ V_VERIFY_PROOF_REASONS: tuple[str, ...] = (
     "already_signed",
     "bad_manuscript_name",
     "bad_manuscript_path",
-    "bad_proof_no",
     "bad_statement_id",
     "dependency_section_missing",
     "dependency_section_unreadable",
@@ -1172,7 +1171,7 @@ def fail_closed_sign_issuance(*, statement_id: str = "",
     ## 为什么要有它（2026-11-08，业主让核的那条）
 
     改前初值是 `{}`：`verify_proof` 的每一条早退路径（`bad_statement_id` /
-    `bad_proof_no` / 手稿闸 / 未在册那几条闸…）都直接 `return out`，于是返回值里
+    `bad_statement_id` / 手稿闸 / 未在册那几条闸…）都直接 `return out`，于是返回值里
     `sign_issuance` 是空字典 —— 而工具声明（`tools/verify_tools.py` 的 `returns=`）
     写着这一格的键无条件存在。按 `sign_issuance["checked"]` 读的调用方（V 自检就是
     这么读的：`clean["sign_issuance"]["checked"]`）当场 `KeyError`。
@@ -1210,7 +1209,7 @@ def fail_closed_manuscript_identity(*, statement_id: str = "",
 
     这一格是 2026-11-10 稿号口径新增的读数（「这一份稿是不是这一条命题的稿」），
     但它改前只在"载体在手"那一支里赋值 ⇒ 早退路径（`bad_statement_id` /
-    `bad_proof_no` / 手稿闸 / 未在册那几支 / 没给稿）的返回值里根本没有这一格。
+    `bad_statement_id` / 手稿闸 / 未在册那几支 / 没给稿）的返回值里根本没有这一格。
     于是工具声明（`tools/verify_tools.py` 的 `returns=`）只能二选一：要么不写它
     （模型不知道这一格存在 —— `test_verify_proof_declares_every_key_of_its_success_branch`
     与 `test_c_tool_entry_reports_keys_its_declaration_does_not_promise` 会红），
@@ -1909,7 +1908,7 @@ class AgentV:
     # ------------------------------------------------------------------ 三个动作
 
     def verify_proof(self, statement_id: str = "", proof_text: str = "",
-                     readonly_facts: str = "", proof_no: Any = 1,
+                     readonly_facts: str = "",
                      proof_manuscript: str = "",
                      force_recheck: bool = False,
                      defect_scope: str = "",
@@ -1928,6 +1927,9 @@ class AgentV:
         零转、零写（返回值与正常早退同一套键）。没有可锁的 sha（既无正文也无
         手稿）⇒ 跳过错峰，交给下面原有的入口守卫受控拒。
         """
+        if "proof_no" in kw:
+            # proof_no 已在 V 审稿完全退场（只在台账有用）：不接收、不静默忽略。
+            raise TypeError("verify_proof() got an unexpected keyword argument 'proof_no'")
         _sha = VR.submission_body_sha(
             self.workspace_root, proof_text=proof_text,
             manuscript_rel=proof_manuscript)
@@ -1967,7 +1969,7 @@ class AgentV:
         try:
             return self._verify_proof_locked(
                 statement_id=statement_id, proof_text=proof_text,
-                readonly_facts=readonly_facts, proof_no=proof_no,
+                readonly_facts=readonly_facts,
                 proof_manuscript=proof_manuscript,
                 force_recheck=force_recheck, defect_scope=defect_scope, **kw)
         finally:
@@ -2247,26 +2249,21 @@ class AgentV:
         }
 
     def _verify_proof_locked(self, statement_id: str = "", proof_text: str = "",
-                             readonly_facts: str = "", proof_no: Any = 1,
+                             readonly_facts: str = "",
                              proof_manuscript: str = "",
                              force_recheck: bool = False,
                              defect_scope: str = "",
                              **kw: Any) -> dict[str, Any]:
         """把一份证明整体重读一遍，落一行验证台账（`v-NNNN`）。
 
-        ## 证明号与正文必须绑在一起（2026-10-22 审计第 2 条）
+        ## 不接收 proof_no（2026-12-20 业主裁定：V 审稿完全不管它）
 
-        `proof_no` 说"审的是第几份"，送进提示词的正文必须是那一份的正文：
-        参数没给正文 ⇒ 取 `verifications.proof_text_of(该行, proof_no)`；参数给了正文 ⇒
-        它必须与盘上那一份是同一份（sha 相同），否则拒（`proof_text_mismatch`）——
-        记到 `#pN` 上会把 sha 与证明号错配。改前这里是 `if not text: text =
-        hit["proof_text"]`：说"审 #p2"却把 #p1 的正文送进提示词，而 sha 记在 #p2 头上，
-        于是"#p1 没被牵连"与"#p2 真的审过"两句话同时是假的。
-        不给证明号 ⇒ canonical（`#p1`）；给了但认不出（`0` / `'abc'` / `2.0`）⇒
-        `checked=False, reason="bad_proof_no"`（改前 `or 1` 静默折成 `#p1`：签错一份
-        证明，台账上照样写着 `verdict=成立`）；命题的证明清单里没有 `#pN` ⇒
-        `checked=False, reason="no_such_proof"`；那一份在、正文空 ⇒ `no_proof_text`。
-        以上四条都不落台账行。
+        V 审稿只认 `statement_id` + `proof_manuscript`（稿路径 / 正文 sha）与
+        `proof_text`（未在册档）；**没有 `proof_no` 参数，也不从它选正文、不产出它**。
+        `proof_no` 只在台账里有用：需要落台账行时，本方法按稿路径从台账的
+        `manuscripts` 槽反查这一份稿的证明号（`_ledger_proof_no_for_review`）；
+        台账里还没有的新稿/未在册稿按无号处理（pending 行与签按正文 sha 认）。
+        旧的 `bad_proof_no` / `no_such_proof` 拒因随参数一起退场。
 
         ## 台账那一行有没有落地（2026-10-22 审计第 1 条）
 
@@ -2284,7 +2281,7 @@ class AgentV:
         ## 一次调用里连判几次：只有两种终局（业主 2026-10-30 的两次裁定）
 
         "连续 3 次没问题"是 V 判完接着再判，不是 F 交三次。所以本方法自己问模型最多
-        :func:`review_pass_bound` 次（= 门槛现读，同一份正文、同一个 `proof_no`），每一转
+        :func:`review_pass_bound` 次（= 门槛现读，同一份稿的同一份正文 sha），每一转
         各落一行台账、各问一次秘书。终局只有两种：签上了（连续 `need` 转 clean ⇒ 秘书发签）
         或打回了（任一转判出 fault / 结论不是成立 ⇒ 那一转就是终局，立刻停）。
         "跑完而两头都没有"报内部不一致（`checked=False`），不当成一条终局。
@@ -2347,18 +2344,10 @@ class AgentV:
             out["detail"] = (f"命题号必须是 {S.ID_DIGITS} 位十进制（旧数据里的 4 位号仍可读），"
                              f"收到 {statement_id!r}")
             return out
-        # 证明号先判：没给（`None` 或缺省）⇒ canonical；给了但认不出 ⇒ 拒。
-        # 改前 `proof_no=0` 一路被 `or 1` 折成 #p1，"号给错了"没有任何读数。
-        try:
-            no = VR.proof_no_strict(proof_no)
-        except VR.VerificationError as exc:
-            out["reason"] = "bad_proof_no"
-            out["detail"] = f"{exc}；这一格没查成，台账里不留行"
-            self._emit(f"verify_proof({sid})：{exc} —— 没查，不落台账行")
-            return out
-        # `sign_issuance` 的初值在号判完之后补上命题号：早退路径（手稿闸 / 未在册那几条）
-        # 交回的 fail-closed 读数也要带对命题号，而不是空串。
-        # （2026-11-11：`proof_no` 在 V 签侧退役 —— 顶层与 sign_issuance 都不再写它。）
+        # V 没有 proof_no 参数：只按稿路径从台账反查（proof_no 只在台账里有意义）。
+        # 台账里还没有这一份稿（新稿/未在册）⇒ 1 仅作台账侧的缺省槽读数，不对外产出、
+        # 不写进签文件；旧 `bad_proof_no` / `no_such_proof` 拒因随参数退场。
+        no = self._ledger_proof_no_for_review(sid, proof_manuscript)
         out["sign_issuance"]["statement_id"] = sid
         # ---- 2026-11-28（业主裁定）：发签前先核「号那一行的稿 == 这一份稿文件」-------
         #
@@ -4083,6 +4072,30 @@ class AgentV:
         return ("这一转秘书没判成（checked=False）⇒ 不发签；这是框架失败（没查成），"
                 "既不是「有毛病」，也不是「没问题」："
                 f"{str(judgment.get('reason') or '没有给理由')[:200]}")
+
+    def _ledger_proof_no_for_review(self, sid: str, manuscript: str) -> int:
+        """V 不接收 proof_no；落台账时按稿路径从台账反查这一份稿的槽号（纯读）。
+
+        台账里还没有这一份稿（新稿 / 未在册）⇒ 返回 1（仅台账侧缺省槽；签文件不写
+        proof_no，pending 行/签按正文 sha 认）。proof_no 只在台账有用：它不从审稿
+        参数来，也不进 V 的签/顶层读数。
+        """
+        if not str(sid or "").strip() or self.store is None or not str(manuscript or "").strip():
+            return 1
+        try:
+            from .. import statementledger as _SL
+            from .. import vsigns as _VS
+
+            got = _SL.by_id(self.store, stmt_id=str(sid))
+            row = dict(got.get("row") or {}) if got.get("checked") and got.get("found") else {}
+            mss = row.get("manuscripts") if isinstance(row.get("manuscripts"), Mapping) else {}
+            want = _VS._norm_rel(manuscript)
+            for k, v in mss.items():
+                if _VS._norm_rel(v) == want:
+                    return int(k) if str(k).isdigit() else 1
+        except Exception:  # noqa: BLE001 —— 读不成按台账缺省槽处理；下游手稿闸仍会拦
+            return 1
+        return 1
 
     def _statement_manuscript_gate(self, *, sid: str, no: int,
                                    manuscript: str) -> dict[str, Any] | None:

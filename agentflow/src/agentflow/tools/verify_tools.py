@@ -1136,7 +1136,6 @@ _ROLES_V = ("V",)
                            "在册那一档正文一律以手稿为准"},
             # 业主 2026-10-22（多证明模型）：签的是"第几条证明"。缺省 1 = canonical（行上的 proof_text）。
             # 不加它，V 在"只派活不点名动作"的召唤下只能签 #p1，而 #p2 永远签不了 —— 且没有任何判据会报。
-            "proof_no": {"type": "integer", "minimum": 1, "description": "第几条证明（1 = canonical，缺省 1）"},
             # 2026-11-28（FIX3HOLES ②，FC-27 `prover-bridge`）：重送闸的撤回入口。
             # 现场：`v_defect.statement_scope_gate` 的出路 (ii) 说「V 后续判定的
             # `defect_scope` 写成 proof / style 即视为撤回」，而带 `statement_id` 的送审
@@ -1204,7 +1203,7 @@ _ROLES_V = ("V",)
     # `checked=False` 是"没查成"（没接线 / 结论不合法）而「不是」工具失败 ——
     # 与 verify.check_formal 的 no_backend 同一档。少给键会让下游把"没有读数"读成"是零"。
     # 2026-11-11：`proof_no` 从声明里退役（V 签侧已退役它：一个稿号 = 一份文件 = 一份
-    # 证明；顶层读数不再产出这一格）。参数面仍收它只为老盘读兼容，不再承诺成返回键。
+       # 2026-12-20：proof_no 参数已彻底删掉（V 审稿完全不管它；号只在台账）。
     returns=(
             "{'checked','kind','statement_id','verification_id','verdict','defect_step','findings',"
             "'unresolved_errors','proof_sha256','proof_chars','signed_bit3','reviewed_by','bits',"
@@ -1282,7 +1281,7 @@ _ROLES_V = ("V",)
     example_code="verify.verify_proof(statement_id=\"000042\", proof_manuscript=\"manuscripts/F/f-proof-000042.md\", proof_text=\"1. …\")",
 )
 def _verify_verify_proof(_need_store, _agent_v, statement_id="", proof_text=None,
-                        readonly_facts=None, proof_no=None, proof_manuscript=None,
+                        readonly_facts=None, proof_manuscript=None,
                         defect_scope=None):
     """verify.verify_proof 的工具体。
 
@@ -1301,7 +1300,6 @@ def _verify_verify_proof(_need_store, _agent_v, statement_id="", proof_text=None
     _need_store("verify.verify_proof")
                or ok(_agent_v().verify_proof(statement_id=statement_id or "",
                                              proof_text=proof_text or "",
-                                             proof_no=proof_no,
                                              readonly_facts=readonly_facts or "",
                                              proof_manuscript=proof_manuscript or "",
                                              defect_scope=defect_scope or ""))

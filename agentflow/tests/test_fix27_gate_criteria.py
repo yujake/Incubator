@@ -149,16 +149,21 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 同步）：按官方 `refreeze_goldens.py --write` 只重冻 agent golden（tool golden 报 `[same]`，未动），
 #: `f_prompt_literals.json` 按 `--write` 重冻（3680 条，version_bumped，F 正文未动）；本表重钉 agent golden 与
 #: f_prompt_literals 两格（tool golden / tool_declaration_baseline 及其余四份未动）。
+#: 2026-12-20 V 审稿 proof_no 完全退场：`verify.verify_proof` 参数面删 `proof_no`
+#: + V 提示词/手册同步（签文件也不写、继承不改写）；按官方 `refreeze_goldens.py --write`
+#: 重冻 agent/tool golden，prompt_cache_warm 两档重跑（关/开），并把 `verify.verify_proof`
+#: params/returns 的契约演进重记进 tool_declaration_baseline 的 contract_amendments；
+#: 本表按现值重钉 agent/tool golden 与 tool_declaration_baseline 三格（f_prompt_literals 未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797677205360728800,
-            "13a4218077cf8786fc2cb84151693aa61b09e3aac51a55be7ef47de9e0dc4eb4"),
+            1797753028890620600,
+            "e8fe5d29b9ba8bed3f5ec032910fdb19201252ac7a4cac9f0fa6fe206b6caea5"),
     "tests/golden/tool_surface_snapshot.json": (
-            1797571576149128300,
-            "236a426581bf8a9293ab4724320376391ee58e09c2b970092d696ba2a8937a32"),
+            1797753973142012100,
+            "d5e9412418053623156463225f8e6d0d8c8670bd50749a2aa1972b11b5fe27aa"),
     "tests/fixtures/tool_declaration_baseline.json": (
-        1797572653377435100,
-        "ed177e0953328bbef67d78a1e3de121ea9c731d70d827fb5bde2e86c40557d4f"),
+           1797754892095478200,
+           "45d2243fd0686b64c7520639422a81e1835a3c2bb3a582429310e17af727662d"),
     "tests/fixtures/f_prompt_literals.json": (
         1797677219507646500,
         "ce54c25b42a84a81001abdfc2393702252a35a675cebf2b039e4b6800dbd0836"),

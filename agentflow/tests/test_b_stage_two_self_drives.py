@@ -185,8 +185,7 @@ def test_b_a_signed_washed_body_replaces_and_marks_optimized(
     seam = _ReviewSeam([CLEAN_REPLY])
     v = AgentV(st, workspace_root=st.root, llm=seam, secretary=_v_secretary(st))
     with CND.calling_as("t-v-000001", "V", parent_task_id=TASK_ID, parent_role="B"):
-        signed = v.verify_proof(statement_id="000000", proof_manuscript=copy_rel,
-                                proof_no=group)
+        signed = v.verify_proof(statement_id="000000", proof_manuscript=copy_rel,)
     assert signed.get("checked") is True, signed
     assert seam.asked() == int(VR.SIGN_STREAK_NEED), seam.asked()
     signed_text = (pathlib.Path(st.root) / copy_rel).read_text(encoding="utf-8")

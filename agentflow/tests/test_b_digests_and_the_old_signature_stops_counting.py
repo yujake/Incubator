@@ -371,7 +371,8 @@ def test_b2_the_action_and_params_named_in_the_note_are_real(tmp_path):
     params = dict(spec.params or {})
     props = dict(params.get("properties") or {})
     assert "statement_id" in props, sorted(props)
-    assert "proof_no" in props, sorted(props)
+    # 2026-12-20：V 审稿完全不管 proof_no —— 参数面已彻底删掉（号只在台账）。
+    assert "proof_no" not in props, sorted(props)
     # 2026-11-02（业主：「V 签先放在 F 的手稿里让 B 录入」）：未在册那条入口。
     assert "proof_manuscript" in props, sorted(props)
     assert list(params.get("required") or []) == [], params.get("required")

@@ -79,7 +79,7 @@ V 的边界里那句「**发签的判定与写盘是两件事**」逐字写在�
 
 | 动作（`specs/v.py` 行） | 必填参数 | 关键约束 | 返回 | `side_effect` | 实现 |
 |---|---|---|---|---|---|
-| `verify_proof`（`specs/v.py::ACTIONS`） | **无根级必填**（`required=()`） | `statement_id`：4–6 位（下界 4 是旧数据宽度，上界 `schema.ID_DIGITS`=6）；`proof_no` ≥ 1（历史坐标，只读兼容）；`proof_manuscript` 在册档**条件必填**；`proof_text` 不是必填（正文从 statements 取）；缺哪个由实现按 `checked=False` 如实拒（`no_proof_text` / `statement_missing`） | 一行验证台账（含 `v-NNNN` / `verdict` / `findings` / `proof_sha256`） | `write_local` | `agent_v/core.py::AgentV.verify_proof` |
+| `verify_proof`（`specs/v.py::ACTIONS`） | **无根级必填**（`required=()`） | `statement_id`：4–6 位（下界 4 是旧数据宽度，上界 `schema.ID_DIGITS`=6）；**V 审稿没有 `proof_no` 参数（已完全退场：不接收、不传、不读；号只在台账）**；`proof_manuscript` 在册档**条件必填**（稿文件；只给 `proof_text` 会拒 `proof_text_needs_a_manuscript`）；`proof_text` 未在册档可内联；缺哪个由实现按 `checked=False` 如实拒（`no_proof_text` / `statement_missing`） | 一行验证台账（含 `v-NNNN` / `verdict` / `findings` / `proof_sha256`） | `write_local` | `agent_v/core.py::AgentV.verify_proof` |
 | `list_verifications`（`specs/v.py::ACTIONS`） | — | `statement_id` 过滤；`limit` ≥ 0（与工具层同界，负数无意义、工具层会拒） | dict（`items` / `problems`） | `read` | `verify.list_verifications` |
 | `read_proof`（`specs/v.py::ACTIONS`） | `statement_id` | 4–6 位（上界取自 `S.ID_DIGITS`，不是硬编码 4 —— 硬编码会在真机上以「长度最多 4」拒掉送审） | dict（`proof_text` / `sha256` / 最近一次结论） | `read` | `verify.read_proof` |
 

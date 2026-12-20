@@ -41,11 +41,10 @@ import pytest
 from agentflow import capabilities as C
 from agentflow import tools as T
 
-#: 审计点名的三处（改前的声明面）。键是 `(角色, 动作, property)`，值是"工具面有、动作面没有"的约束键。
+#: 审计点名的两处（改前的声明面；V.proof_no 已随 2026-12-20 完全退场）。键是 `(角色, 动作, property)`，值是"工具面有、动作面没有"的约束键。
 _AUDITED_DIVERGENCES: dict[tuple[str, str, str], set[str]] = {
     ("G", "write_mapping", "project"): {"minLength", "maxLength"},
     ("G", "write_mapping", "rows"): {"minItems", "items.required"},
-    ("V", "verify_proof", "proof_no"): {"minimum"},
 }
 
 
@@ -66,9 +65,9 @@ def _drop_constraints(spec: C.ActionSpec, prop: str, keys: tuple[str, ...]) -> C
 
 
 def _pre_fix_action_table() -> dict[str, tuple[C.ActionSpec, ...]]:
-    """审计时（基线 `0545860`）的动作表：三处约束都还没有。
+    """审计时（基线 `0545860`）的动作表：这些约束都还没有。
 
-    其余动作照今天的声明原样带上 —— 这样"报出来的就是那三处"才是一个有信息量的结论：
+    其余动作照今天的声明原样带上 —— 这样"报出来的就是那两处"才是一个有信息量的结论：
     如果判据把别的也报出来，说明这张合成表本身错了（或者判据在别的格上也有假红）。
     """
     table: dict[str, tuple[C.ActionSpec, ...]] = {}
@@ -78,8 +77,6 @@ def _pre_fix_action_table() -> dict[str, tuple[C.ActionSpec, ...]]:
             if (role, spec.action) == ("G", "write_mapping"):
                 spec = _drop_constraints(spec, "project", ("minLength", "maxLength"))
                 spec = _drop_constraints(spec, "rows", ("minItems", "items.required"))
-            elif (role, spec.action) == ("V", "verify_proof"):
-                spec = _drop_constraints(spec, "proof_no", ("minimum",))
             updated.append(spec)
         table[role] = tuple(updated)
     return table
@@ -102,7 +99,7 @@ def test_the_three_audited_divergences_are_caught_by_the_new_comparison() -> Non
 
     这条是整个文件的核心：`param_type_divergences()` 在审计当时返回 `[]`，
     而上面这三处是真实分歧。合成表 = 审计时的声明面，判据 = 修好之后的判据；
-    两者一碰，报出来的必须正好是 `_AUDITED_DIVERGENCES` 里那三对。
+    两者一碰，报出来的必须正好是 `_AUDITED_DIVERGENCES` 里那两对。
     """
     faces = C._tool_param_faces()
     divergences = C.param_type_divergences_for(_pre_fix_action_table(), faces)
@@ -211,19 +208,20 @@ def test_changing_the_tool_side_turns_the_criterion_red() -> None:
 
 
 def test_dropping_one_action_side_constraint_turns_the_criterion_red() -> None:
-    """反真空②：把动作面的 `proof_no.minimum` 删掉 ⇒ 判据必须红（且点名那一格）。
+    """反真空②：把动作面 `doc.write_mapping` 的 `rows.minItems` 删掉 ⇒ 判据必须红（且点名那一格）。
 
-    这是审计 D-3 的原始形态：动作面只写 `_I`、工具面有 `minimum=1`，而判据返回 `[]`。
+    这是审计 D-3 的原始形态（`V.verify_proof.proof_no` 那一格已随 V 审稿完全退场，
+    2026-12-20）；现存的同一形态在 `G.write_mapping.rows` 上。
     """
     table = dict(C.CAPABILITIES)
-    table["V"] = tuple(
-        _drop_constraints(spec, "proof_no", ("minimum",)) if spec.action == "verify_proof" else spec
-        for spec in C.CAPABILITIES["V"]
+    table["G"] = tuple(
+        _drop_constraints(spec, "rows", ("minItems",)) if spec.action == "write_mapping" else spec
+        for spec in C.CAPABILITIES["G"]
     )
     divergences = C.param_type_divergences_for(table, C._tool_param_faces())
-    hits = [d for d in divergences if d.where.startswith("V.verify_proof")]
-    assert hits, "把动作面的 `proof_no.minimum` 删掉之后判据仍然全绿 ⇒ 它是恒真的"
-    assert any("proof_no" in d.message and "minimum" in d.message for d in hits), hits
+    hits = [d for d in divergences if d.where.startswith("G.write_mapping")]
+    assert hits, "把动作面的 `rows.minItems` 删掉之后判据仍然全绿 ⇒ 它是恒真的"
+    assert any("rows" in d.message and "minItems" in d.message for d in hits), hits
 
 
 def test_the_derivation_reads_tool_source_not_a_handwritten_copy() -> None:

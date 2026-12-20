@@ -76,12 +76,11 @@ def test_a_bad_statement_id_still_has_the_full_issuance_shape(
 
 # ============================================================ b：坏证明号 / 载体闸早退
 
-def test_b_bad_proof_no_still_has_the_full_issuance_shape(
+def test_b_proof_no_keyword_is_gone_from_v_review(
         tmp_path: pathlib.Path) -> None:
-    got = _agent(tmp_path).verify_proof("000007", proof_text="1. 显然。", proof_no=0)
-    assert got.get("checked") is False, got
-    assert got.get("reason") == "bad_proof_no", got
-    _assert_fail_closed(got)
+    """proof_no 已从 V 审稿完全退场：连旧调用传它都按不认识的参数拒绝。"""
+    with pytest.raises(TypeError, match="proof_no"):
+        _agent(tmp_path).verify_proof("000007", proof_text="1. 显然。", proof_no=0)
 
 
 def test_c_missing_manuscript_still_has_the_full_issuance_shape(

@@ -537,14 +537,8 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
                 rel_map=rel_map, id_maps=id_maps, copied_sha=copied_sha,
                 copied_sizes=copied_sizes, audits=audits,
                 signer_reading=signer_reading, at=at)
-            if proof_rows:
-                pnew = credential_proof_no(
-                    proof_rows,
-                    manuscript=str(got.get("artifact_path") or ""),
-                    sha=str(got.get("artifact_sha") or ""),
-                    old_proof_no=str(got.get("proof_no") or ""))
-                if pnew:
-                    got["proof_no"] = int(pnew) if pnew.isdigit() else pnew
+            # 签的身份是 artifact_sha + statement_id + 稿路径；V 签侧 proof_no
+            # 已退役（不要求、也不参与认签），这里不改写签文件的 proof_no。
             staged[dest_rel] = _dump_json(got).encode("utf-8")
 
 

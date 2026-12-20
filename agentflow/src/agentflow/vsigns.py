@@ -463,7 +463,7 @@ def known_defects(root: Any) -> list[dict[str, Any]]:
             sid = str(_sid_from_ledger(doc.get("ledger")) or "")
         out.append({
             "sha": sha, "sid": sid,
-            "label": f"{sid}#p{int(marker.get('proof_no') or 1)}" if sid else "",
+            "label": sid,
             "verification_id": str(marker.get("verification_id") or ""),
             "ledger": str(marker.get("ledger") or ""),
             "at": str(marker.get("at") or ""),
@@ -3659,10 +3659,8 @@ def _sign_document(key: str, *, artifact_path: str, ledger: str, statement_id: s
         "written_by": who or WRITTEN_BY_DIRECT,
         "envelope": envelope,
     }
-    # 旧多证明写口（显式 `proof_no>1`）的兼容：旧读侧按号分组（`_recomputable` 的
-    # legacy 支 / `_any_credential`），这一支照写那一格；canonical（缺省 1）不写。
-    if int(proof_no or 1) != 1:
-        doc["proof_no"] = int(proof_no)
+    # V 签文件完全不写 proof_no：签的身份是 artifact_sha + statement_id + 稿路径；
+    # proof_no 只在台账里有意义（旧签里遗留的那一格不读、不据此认签）。
     return doc
 
 
@@ -3862,7 +3860,8 @@ def land(root: Any, *, artifact_sha: Any, by: str, manuscript_path: Any = "",
     # 锚只认干净的「成立」行（`clean_only=True`）：一条「有毛病」永远不是签的依据。
     # 锚不到（未在册 / 台账里还没有这一行 / 直调夹具）⇒ 逐字回到改前那一版（抄签文件）。
     _sid_for_anchor = str(statement_id or doc.get("statement_id") or "").strip()
-    _no_for_anchor = proof_no if proof_no is not None else doc.get("proof_no")
+    # 不读签文件 doc["proof_no"]：号只在台账；调用方给的是台账槽号。
+    _no_for_anchor = proof_no
     _anchor = ledger_anchor(root, statement_id=_sid_for_anchor,
                             proof_no=_no_for_anchor, artifact_sha=key,
                             clean_only=True) if _sid_for_anchor else {
@@ -3923,7 +3922,8 @@ def land(root: Any, *, artifact_sha: Any, by: str, manuscript_path: Any = "",
                              "`sign_statement` 的事务落）")
     else:
         sid = str(statement_id or doc.get("statement_id") or "")
-        no = proof_no if proof_no is not None else doc.get("proof_no")
+        # 不读签文件 proof_no；台账位按调用方/台账给号（没有就不猜号）。
+        no = proof_no
         got_bit = _land_ledger_bit(store, statement_id=sid, proof_no=no, sha=key,
                                    ledger=str(doc.get("ledger") or ""), by=who)
         out["ledger_bit"] = str(got_bit.get("state") or "not_attempted")
@@ -5907,8 +5907,10 @@ def _recomputable_legacy(out: dict[str, Any], *,
         out.update(code=f"anchor_row_missing:{vid or '（空）'}", why=(
             f"锚点点的是 `{vid or '（空）'}`，而那一本台账里没有这一行 ⇒ 复算不上"))
         return out
+    # 不读签文件里的 proof_no（V 签已完全退场该字段）；号只在台账里取：
+    # 锚点那一行自己的 proof_no（没有就按 1 的旧缺省槽）。
     try:
-        proof_no = int(sign.get("proof_no") or 1)
+        proof_no = int(_VR.proof_no_of(row) or 1)
     except (TypeError, ValueError):
         proof_no = 1
     mine = [r for r in rows if int(_VR.proof_no_of(r)) == proof_no]
@@ -5938,6 +5940,8 @@ def credential_reading(root: Any, artifact_sha: Any) -> dict[str, Any]:
     返回键：`checked` / `found` / `path` / `artifact_sha` / `sign` / `recomputable` /
     `tier` / `ledger_kind` / `need` / `got` / `code` / `problem` / `where` / `why`。
     `problem` 是复算不过的受控码（ok 时为空串），`why` 是人读的一句。
+    `sign` 是签文件原文；若旧签文件里带 `proof_no`，它只是退役前的遗留字段，
+    不参与认签/复算、也不是必填（新签不写它）——别把它当签的读数。
     """
     out: dict[str, Any] = {
         "checked": False, "found": False, "path": "", "artifact_sha": "",
@@ -5983,8 +5987,10 @@ def credentials_reading(root: Any) -> dict[str, Any]:
     - `recomputable`：其中复算通过（`credential_reading.recomputable`）的份数 ——
       网页要报的"签数"是这一个，不是 `files`；
     - `unbacked`：文件在、复算不上的份数；
-    - `rows`：逐份 `{artifact_sha, path, statement_id, proof_no, tier, got, need,
-      problem}`（给人核对；`problem` 是复算不过的理由码）。
+    - `rows`：逐份 `{artifact_sha, path, statement_id, tier, got, need, problem}`
+      （给人核对；`problem` 是复算不过的理由码）。**不吐 `proof_no`**：V 签的身份是
+      `artifact_sha` + `statement_id` + 稿路径，签侧 `proof_no` 已于 2026-11-11 退役，
+      既不是必填字段、也不是认签/复算判据；本读数不把它包装成一个“签上的号”。
 
     三态：目录不在 ⇒ `files=0, recomputable=0, checked=True`（这个工作区还没有签，
     是事实不是"没查成"）；目录在而有文件读不出来 ⇒ `checked=False`（不折成 0）。
@@ -6008,7 +6014,6 @@ def credentials_reading(root: Any) -> dict[str, Any]:
             "artifact_sha": str(cred.get("artifact_sha") or path.stem),
             "path": str(cred.get("path") or rel(path, root)),
             "statement_id": str((cred.get("sign") or {}).get("statement_id") or ""),
-            "proof_no": (cred.get("sign") or {}).get("proof_no"),
             "tier": str(cred.get("tier") or ""),
             "got": int(cred.get("got") or 0),
             "need": int(cred.get("need") or 0),
@@ -6114,6 +6119,8 @@ def sign_reading(root: Any, statement_id: str = "", proof_text: str = "",
 
     `checked`（False = 没查成）/ `state` / `body_state` / `votes` / `need` /
     `votes_source`（call | legacy | none）/ `sha` / `statement_id` / `proof_no` /
+    （**注意**：这里的 `proof_no` 是调用方“问的是哪一号证明”的回显，不是签文件上的
+    字段——V 签侧 `proof_no` 已退役、不要求、也不参与认签；新签文件没有它）/
     `credential`（path / artifact_sha / at / verification_id / review_call /
     recomputable / problem / found / tier / got / anchor（used / checked / owned /
     path / manuscript_id / why）/ body_backing（checked / state / row_found / row_kind /

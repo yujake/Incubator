@@ -142,7 +142,6 @@ def scan_sign_faults(*, source: Path, sign: Mapping[str, Any],
     out.update(faulted=True, marker={
         "state": "待修",
         "statement_id": sid,
-        "proof_no": int(sign.get("proof_no") or 1) if sign.get("proof_no") else 1,
         "verification_id": str(fault.get("verification_id") or ""),
         "ledger": str(fault.get("ledger") or ""),
         "at": str(fault.get("at") or ""),

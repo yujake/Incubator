@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **522 个 `.py`、414,255 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,970 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **522 个 `.py`、414,250 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,970 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1350,11 +1350,11 @@
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_closure.py` | 800 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_filter.py` | 799 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
-| `inherit_proofpaths.py` | 185 | 命题证明路径口径：`keep_signed_proof_paths` 只保留自己的已签路径与手稿（state=signed；现行 signed_other_copy 保留），剔除 unsigned/借签/读不成路径；剩余 proof_no 重编 1..N 并同步 proofs / proof_history / reviewed_by / _grade_recomputed | 第 1 层 · 数据面（2026-12-19 新建；判据 `tests/test_inherit_keeps_only_signed_proof_paths.py`） |
+| `inherit_proofpaths.py` | 179 | 命题证明路径口径：`keep_signed_proof_paths` 只保留自己的已签路径与手稿（state=signed；现行 signed_other_copy 保留），剔除 unsigned/借签/读不成路径；剩余 proof_no 重编 1..N 并同步 proofs / proof_history / reviewed_by / _grade_recomputed | 第 1 层 · 数据面（2026-12-19 新建；判据 `tests/test_inherit_keeps_only_signed_proof_paths.py`） |
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
 | `signcarrier.py` | 107 | V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态）|
-| `inherit_land.py` | 799 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘；②③ 报告目录随实验重编号改路径 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_land.py` | 793 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘；②③ 报告目录随实验重编号改路径 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inheritbaseline.py` | 549 | 继承基线（决策 11/12）：`inherit_baseline` 锚点落盘辅助（五表主键集 / 提交前旁支 / 失败回滚 / 已提交判定）+ 旧继承工作区一次性补录（`repair --backfill-inherit-baseline`，与重放共用预演） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_renumber.py` | 800 | 族内压实重编号：先算 `{族: {旧号: 新号}}` 与 `rel_map`，文本 / 行的重写帮手（单趟替换，避免重编号链被连改两次）；`relations.concept_ids[]` 与组键 / 去重键同源重算 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `v_defect_faultkind.py` | 254 | 缺陷类别的读侧归类：`fault_kind_of` 与它要的形状谓词（从 `v_defect.py` 逐字搬出；宿主末尾按名字回引，公开面不变） | 第 4 层 · V 的台账零件（`v_defect.py` 733 行拆出） |
@@ -1520,7 +1520,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `v_carrier.py` | 106 | 载体配对的唯一判据：`norm_rel` / `sign_carrier` / `row_carrier` / `pairing`（三态 `same` / `different` / `unknown`；不知道不等于「不同」，fail-closed）——签钉的是文件，同一份正文不是同一份稿 | 第 4 层 · V 的台账零件（`v_streak.sign_then_fault_scar` / `v_gap_read.issued_sign_short_circuit` / `vsigns.withdraw_sign_for_fault` 三处共用；判据 `tests/test_the_carrier_decides_the_pathology_pair.py`） |
-| `inherit_vsigns.py` | 223 | 继承的签凭据：签文件的载体路径与字节 sha 重写、签者格盖章、以及源盘 fault 扫描（命中 ⇒ 目标签文件写 `known_defect`「待修」并保持撤签标记） | 第 1 层 · 数据面（`inherit_land` 的搬签半拆出；宿主留 `_rewrite_sign` 同名门面；判据 `tests/test_d_inherit_does_not_wash_a_faulted_sign.py`） |
+| `inherit_vsigns.py` | 222 | 继承的签凭据：签文件的载体路径与字节 sha 重写、签者格盖章、以及源盘 fault 扫描（命中 ⇒ 目标签文件写 `known_defect`「待修」并保持撤签标记） | 第 1 层 · 数据面（`inherit_land` 的搬签半拆出；宿主留 `_rewrite_sign` 同名门面；判据 `tests/test_d_inherit_does_not_wash_a_faulted_sign.py`） |
 
 ### §1.18 2026-12-13 第三波治本新落的模块：启动自愈清扫
 

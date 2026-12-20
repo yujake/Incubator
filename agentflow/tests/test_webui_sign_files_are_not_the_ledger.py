@@ -49,7 +49,6 @@ _SIGN = {
     "schema": "v-sign-issued/1",
     "artifact_sha": "0" * 64,
     "statement_id": "000001",
-    "proof_no": 1,
     "at": "2026-11-19T00:00:00+08:00",
     "passes": [],
 }

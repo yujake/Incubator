@@ -150,11 +150,14 @@ def test_c_proof_keyed_evidence_maps_follow_the_same_remap(
 
 
 def test_d_credential_rows_follow_the_new_proof_no(tmp_path: pathlib.Path) -> None:
-    """复核台账 / 签文件里那一行也要改成目标行上的新 proof_no。
+    """复核台账（verifications）里那一行也要改成目标行上的新 proof_no。
 
-    继承重排 proof_no 后，``verifications/<sid>.jsonl`` 与 ``out/vsigns`` 旧实现
-    只改路径不改号：现行号的签读不到、被剔除稿的旧号还会冒充新号。这里直接钉
+    继承重排 proof_no 后，``verifications/<sid>.jsonl`` 旧实现只改路径不改号：
+    被剔除稿的旧号还会冒充新号。这里直接钉
     ``_rewrite_verification``：现行稿的旧 p7 → 新 p3；未继承稿清号（不占号）。
+
+    注意：``out/vsigns`` 不在此列——V 签不要求 ``proof_no``，签的身份是
+    ``artifact_sha`` + ``statement_id`` + 稿路径，绝不为签文件补/改号。
     """
     import json
 
@@ -184,6 +187,7 @@ def test_d_credential_rows_follow_the_new_proof_no(tmp_path: pathlib.Path) -> No
 
 
 def test_e_credential_proof_no_prefers_the_same_slot_and_never_guesses() -> None:
+    """``credential_proof_no`` 只服务复核台账：不按稿路径替签文件反查号。"""
     from agentflow.inherit_proofpaths import credential_proof_no
 
     rows = {"000020": {
@@ -203,9 +207,9 @@ def test_e_credential_proof_no_prefers_the_same_slot_and_never_guesses() -> None
     assert credential_proof_no(rows, statement_id="000020",
                                manuscript="manuscripts/B/b1.md",
                                old_proof_no="5") == "1"
-    # 签文件没有 statement_id，只有 artifact_path：按稿路径唯一反查目标命题行。
+    # 签文件（vsign）没有 statement_id 也不要求 proof_no：不按稿路径替它反查号。
     assert credential_proof_no(rows, manuscript="manuscripts/B/b3.md",
-                               old_proof_no="7") == "3"
+                               old_proof_no="7") == ""
     # 找不到就不猜。
     assert credential_proof_no(rows, statement_id="000020",
                                manuscript="manuscripts/B/nope.md") == ""

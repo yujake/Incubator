@@ -188,7 +188,7 @@ def _prepare_statement_scope_fault(st):
     agent, _review = G._agent(st, [T3.FAULT_REPLY],
                               [G._judge(SEC.V_REPLY_FAULT, scope="statement")])
     first = agent.verify_proof(statement_id=T3.SID, proof_text=T3.PROOF,
-                               proof_manuscript=T3.REL, proof_no=1)
+                               proof_manuscript=T3.REL)
     assert first["checked"] is True, first
     rows = T3._rows(st)
     assert len(rows) == 1 and rows[0]["secretary_judge"]["defect_scope"] == "statement", rows
@@ -204,7 +204,7 @@ def _resubmit(st, G, *, scope: str):
     agent, review = G._agent(st, [T3.CLEAN_REPLY] * 3,
                              [G._judge(SEC.V_REPLY_CLEAN)] * 3)
     got = agent.verify_proof(statement_id=T3.SID, proof_text=G.PROOF_B,
-                             proof_manuscript=T3.REL, proof_no=1,
+                             proof_manuscript=T3.REL,
                              defect_scope=scope)
     return got, review
 

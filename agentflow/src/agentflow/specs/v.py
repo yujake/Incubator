@@ -150,16 +150,6 @@ ACTIONS: tuple[ActionSpec, ...] = (
                 # 所以这里仍不是必填项；拒绝由实现（`_manuscript_gate`）出，
                 # 码 `proof_text_needs_a_manuscript`。
                 "proof_text": _S,
-                # 这一格是**历史坐标（只读兼容）**：签的身份是正文 sha + 稿路径
-                # （`proof_manuscript`），不是"第几条证明"；老盘按 `-pN` 寻址的那一档
-                # 仍可传它，新送审不必传。
-                # 下界 1 的真身在工具层（`verify.verify_proof` 的 `proof_no.minimum=1`，
-                # 它是 `validate_params` 真正读的那一份）；只写 `_I` ⇒ 派活面放行
-                # `proof_no=0`，而工具层必然拒收。判据：
-                # `capabilities.assert_capabilities()` 第 [9c] 条（`_PARAMS_DERIVED_FROM_TOOL`）。
-                "proof_no": {**_I, "minimum": 1,
-                             "description": "历史坐标（只读兼容）：老盘按 `-pN` 寻址时用；"
-                                            "新签的身份是正文 sha + 稿路径，不靠这个号"},
                 # 只读读数（命题现状 / 文献与实验台账摘要）由调用方取好传进来：
                 # 传字符串而不是传 store，是为了让"它能碰什么"在接口上就固定下来
                 # （I12 的结构形态，见 `verifications.cold_start_prompt`）。

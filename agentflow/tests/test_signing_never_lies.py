@@ -26,6 +26,8 @@
 """
 from __future__ import annotations
 
+
+import pytest
 import json
 import pathlib
 import sys
@@ -205,7 +207,19 @@ def _v_secretary(store: Store):
                          enable_model=True)
 
 
-def _v_rounds(store: Store, *, proof_no: Any = 1, proof_text: str = "",
+def _bind_manuscript_slot(store: Store, rel: str, slot: int) -> None:
+    """台账里给这一份稿记一个 manuscripts 槽（stock-row 直写夹具，同 _own_manuscript）。
+
+    V 审稿不接收 proof_no；台账槽号由 `manuscripts` 映射承载，V 只按稿路径反查。
+    """
+    path = store.data / "statements.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    hit = next(r for r in doc["rows"] if str(r.get("stmt_id")) == SID)
+    hit.setdefault("manuscripts", {})[str(slot)] = rel
+    path.write_bytes(json.dumps(doc, ensure_ascii=False).encode("utf-8"))
+
+
+def _v_rounds(store: Store, *, slot: int = 1, proof_text: str = "",
               times: int = 1) -> dict:
     """跑 `times`（缺省 1）次 `verify_proof`，返回最后一次的返回值。
 
@@ -216,18 +230,19 @@ def _v_rounds(store: Store, *, proof_no: Any = 1, proof_text: str = "",
     """
     agent = AgentV(store, workspace_root=store.root, llm=_Seam(),
                    secretary=_v_secretary(store))
-    no = int(proof_no or 1)
+    no = int(slot or 1)
     body = proof_text or (P2 if no == 2 else P1)
     # 2026-11-12：第 N 份证明是它自己那份稿（稿号与命题号解耦）；行上记同一个稿号。
     mid = MID2 if no != 1 else SID
     if no != 1:
         _own_manuscript(store, mid)
     rel = _new_form_manuscript(store, f"manuscripts/F/f-proof-{mid}.md", body)
+    _bind_manuscript_slot(store, rel, no)
     out: dict = {}
     with CND.calling_as("t-v-000001", "V", parent_task_id="t-f-000001",
                         parent_role="F"):
         for _i in range(max(1, int(times))):
-            kw = {"proof_no": proof_no, "proof_manuscript": rel}
+            kw = {"proof_manuscript": rel}
             if proof_text:
                 kw["proof_text"] = proof_text
             out = agent.verify_proof(SID, **kw)
@@ -278,7 +293,7 @@ def test_a_rolled_back_signature_is_never_reported_as_signed(tmp_path: pathlib.P
     assert _get(st)["evidence_kind"] == "proof_review"
     assert _ledger_bytes(st) == 0, "夹具前提：这一行一次都没签过"
 
-    out = _v_rounds(st, proof_no=2)
+    out = _v_rounds(st, slot=2)
     size = _ledger_bytes(st)
 
     # 不许出现"返回说签住、盘上 0 字节"（改前正是这个读数）。
@@ -379,8 +394,8 @@ def test_the_rolled_back_row_itself_reports_not_landed(tmp_path: pathlib.Path) -
 
 # ============================================================ ② 号与正文绑定
 
-def test_proof_no_binds_the_text_that_reaches_the_model(tmp_path: pathlib.Path) -> None:
-    """② `verify_proof(proof_no=2)` 不给正文 ⇒ 提示词与 sha 都来自 `#p2`，`#p1` 不被牵连。
+def test_manuscript_path_binds_the_text_that_reaches_the_model(tmp_path: pathlib.Path) -> None:
+    """② V 没有 proof_no：给哪一份稿，提示词与 sha 就来自那一份稿的正文。
 
     改前（`p1.py`）：送进提示词的是 `#p1` 的正文（`hit["proof_text"]`），却把
     `#p2` 记在台账行上 —— 于是一条"审过了 #p2"的假证据，加上 `#p1` 被读成
@@ -397,13 +412,14 @@ def test_proof_no_binds_the_text_that_reaches_the_model(tmp_path: pathlib.Path) 
     seam = _Seam()
     agent = AgentV(st, workspace_root=st.root, llm=seam, secretary=_v_secretary(st))
     rel2 = _new_form_manuscript(st, f"manuscripts/F/f-proof-{MID2}.md", P2)
+    _bind_manuscript_slot(st, rel2, 2)
     _ms2 = pathlib.Path(st.root) / rel2
     # 新形式的稿名与稿头：一个稿号一份文件，正文里没有「证明号」这一行。
     assert "-p2" not in _ms2.name and "证明号" not in _ms2.read_text(encoding="utf-8")
     with CND.calling_as("t-v-000001", "V", parent_task_id="t-f-000001",
                         parent_role="F"):
         for _i in range(VR.SIGN_STREAK_NEED):
-            out = agent.verify_proof(SID, proof_no=2, proof_manuscript=rel2)
+            out = agent.verify_proof(SID, proof_manuscript=rel2)
 
     assert seam.prompts, "没有问过模型 ⇒ 这条判据没有对象"
     assert seam.prompts[0], seam.prompts
@@ -431,18 +447,13 @@ def test_proof_no_binds_the_text_that_reaches_the_model(tmp_path: pathlib.Path) 
     assert _p2_sign["proof_sha256"] == VR.text_sha(P2), _p2_sign
 
 
-def test_a_proof_number_alone_cannot_carry_a_sign(tmp_path: pathlib.Path) -> None:
-    """② 的反面（2026-11-08 新契约）：号不是载体，稿才是。
-
-    - 只给 `proof_no=3`、不给稿 ⇒ 受控拒（`proof_text_needs_a_manuscript`），一行都不落；
-    - 给了一份稿（正文是 P2）、号写 3 ⇒ V 审 / 签的是这份稿的正文（提示词里是 P2），
-      台账回执里的号只是送审方给的标签；分配归 B 收录（`_proof_no_from_delivery`）。
-    """
+def test_proof_no_is_not_a_v_verify_proof_parameter(tmp_path: pathlib.Path) -> None:
+    """② 的反面（2026-12-20 完全退场）：V 审稿没有 proof_no 参数；稿路径才是载体。"""
     st = _ws(tmp_path)
     _put(st, proofs=[{"proof_no": 2, "proof_text": P2}], manuscript_id=MID2)
     seam = _Seam()
-    out = _v(st, seam).verify_proof(SID, proof_no=3)
-    assert out["checked"] is False and out["reason"] == "proof_text_needs_a_manuscript", out
+    with pytest.raises(TypeError, match="proof_no"):
+        _v(st, seam).verify_proof(SID, proof_no=3)
     assert seam.prompts == [], "没有稿却问了模型（号不能顶替正文）"
     assert _ledger_bytes(st) == 0, "没审却落了台账行"
 
@@ -451,7 +462,7 @@ def test_a_proof_number_alone_cannot_carry_a_sign(tmp_path: pathlib.Path) -> Non
                    secretary=_v_secretary(st))
     with CND.calling_as("t-v-000001", "V", parent_task_id="t-f-000001",
                         parent_role="F"):
-        got = agent.verify_proof(SID, proof_no=3, proof_manuscript=rel)
+        got = agent.verify_proof(SID, proof_manuscript=rel)
     assert got["checked"] is True, got
     assert got["proof_sha256"] == VR.text_sha(P2), got
     assert seam.prompts and P2_MARK in seam.prompts[-1], (
@@ -484,29 +495,24 @@ def test_text_without_proof_no_never_mismatches_the_recorded_number(
     else:
         # 拒绝那一支：说清是哪一格不符，且台账里没有这一签。
         assert out["reason"] == "proof_text_mismatch", out
-        assert "sha" in out["detail"] and "proof_no" in out["detail"], out["detail"]
+        assert "sha" in out["detail"] , out["detail"]
         assert _ledger_bytes(st) == 0, "拒了却落了台账行"
         assert out["signed_bit3"] is False, out
 
 
 # ============================================================ ④ 坏证明号
 
-def test_a_bad_proof_number_is_refused_not_folded_to_p1(tmp_path: pathlib.Path) -> None:
-    """④ `proof_no=0` / `'abc'` / `2.0` ⇒ 拒绝（不落台账、`checked=False`），理由点名。
-
-    改前（`p3.py`）：`as_proof_no(x) or 1` 把三个坏号都折成 `#p1`，于是"号给错了"
-    变成"签了 canonical"，而台账上写着 `verdict=成立`。
-    """
+def test_v_review_has_no_proof_no_parameter_while_ledger_still_validates_its_own(
+        tmp_path: pathlib.Path) -> None:
+    """④ V 审稿完全不管 proof_no（传它 ⇒ TypeError，零提示、零落行）；台账写口仍自守。"""
     for bad in (0, "abc", 2.0):
         st = _ws(tmp_path / f"bad_{str(bad).replace('.', '_')}")
         _put(st, proofs=[{"proof_no": 2, "proof_text": P2}])
         seam = _Seam()
-        out = _v(st, seam).verify_proof(SID, proof_text=P1, proof_no=bad)
-        assert out["checked"] is False, (bad, out)
-        assert out["signed_bit3"] is False, (bad, out)
-        assert "证明号认不出" in (str(out["reason"]) + str(out["detail"])), (bad, out)
-        assert seam.prompts == [], (bad, "号认不出却问了模型")
-        assert _ledger_bytes(st) == 0, (bad, "号认不出却落了台账行")
+        with pytest.raises(TypeError, match="proof_no"):
+            _v(st, seam).verify_proof(SID, proof_text=P1, proof_no=bad)
+        assert seam.prompts == [], (bad, "退场参数却问了模型")
+        assert _ledger_bytes(st) == 0, (bad, "退场参数却落了台账行")
 
     # 写入口那一侧同样是拒绝（不是折成 #p1）：`record_verification` 抛 VerificationError。
     st = _ws(tmp_path / "write_side")
@@ -602,7 +608,7 @@ def test_a_failed_append_says_so_and_never_claims_the_signature_happened(
         # V 那一侧：同一个失败必须读成 `checked=False`，不许报"签住了第 3 位"。
         agent = AgentV(st, workspace_root=st.root, llm=_Seam(),
                        secretary=_v_secretary(st))
-        out = agent.verify_proof(SID, proof_text=P1, proof_no=1, proof_manuscript=write_proof_manuscript(st.root, SID, P1, statement_full=FULL))
+        out = agent.verify_proof(SID, proof_text=P1, proof_manuscript=write_proof_manuscript(st.root, SID, P1, statement_full=FULL))
         assert out["checked"] is False, out
         assert out["signed_bit3"] is False, out
         assert "台账那一行" in out["reason"], out["reason"]

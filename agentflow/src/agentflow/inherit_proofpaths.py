@@ -142,26 +142,20 @@ def keep_signed_proof_paths(root: str | Path, row: Mapping[str, Any]) -> tuple[d
 def credential_proof_no(statements: Mapping[str, Mapping[str, Any]], *,
                         statement_id: str = "", manuscript: str = "",
                         sha: str = "", old_proof_no: str = "") -> str:
-    """给复核台账 / 签文件里的一行找目标行上的新 proof_no（纯读，不猜）。
+    """给复核台账（verifications/<sid>.jsonl / pending/*.jsonl）里的一行找目标行上的
+    新 proof_no（纯读，不猜）。
 
-    继承会按 ``keep_signed_proof_paths`` 重排命题的 proof_no，但复核台账
-    （``verifications/<sid>.jsonl`` / ``pending/*.jsonl``）与 ``out/vsigns`` 是
-    按正文 sha 命名的侧文件，旧实现只改了路径、没改 ``proof_no``。于是现行号的
-    V 签按号读不到，被剔除稿的旧号还会与新号相撞。
-
-    这里只按「同一命题行上的 manuscripts[新号] == 这份稿」找；同路径重号（同一
-    正文挂多个槽）时优先保留 ``old_proof_no`` 若它仍是该路径的槽，其次现行
+    继承会按 ``keep_signed_proof_paths`` 重排命题的 proof_no；复核台账里每行带
+    ``statement_id`` 与稿路径/sha，旧实现只改了路径、没改 ``proof_no``，被剔除稿的
+    旧号还会与新号相撞。这里按「同一命题行上的 manuscripts[新号] == 这份稿」找；
+    同路径重号时优先保留 ``old_proof_no``（若它仍是该路径的槽），其次现行
     ``proof_no``，否则取最小槽。找不到返回空串（调用方按"未继承/不动"处置）。
+
+    **vsign（out/vsigns）不在本函数范围内**：签的身份是 ``artifact_sha`` +
+    ``statement_id`` + 稿路径，签侧 ``proof_no`` 已退役 —— 不要求、也不按它认签，
+    因此绝不为签文件按稿路径反查一个“该有的号”。
     """
     row = statements.get(str(statement_id)) if isinstance(statements, Mapping) else None
-    if not isinstance(row, Mapping) and isinstance(statements, Mapping) and manuscript:
-        # 签文件（out/vsigns）没有 statement_id，只有 artifact_path：按稿路径在目标
-        # 命题行里唯一反查（多行同稿则不猜，留给调用方保持原值）。
-        matches = [r for r in statements.values()
-                   if isinstance(r, Mapping)
-                   and manuscript in (r.get("manuscripts") or {}).values()]
-        if len(matches) == 1:
-            row = matches[0]
     if not isinstance(row, Mapping):
         return ""
     mss = row.get("manuscripts") if isinstance(row.get("manuscripts"), Mapping) else {}

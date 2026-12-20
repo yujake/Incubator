@@ -265,7 +265,7 @@ def test_f_a_blocked_statement_is_refused_before_any_model_call(tmp_path):
     agent, _review = _gated_agent(
         st, [FAULT_REPLY], [_judge(SEC.V_REPLY_FAULT, scope="statement")])
     agent.verify_proof(statement_id=SID, proof_text=PROOF,
-                       proof_manuscript=REL, proof_no=1)
+                       proof_manuscript=REL)
     _pin_ledger_at(st)
     # 闸的拒信按收件人分叉（`v_defect.refusal_tail`）：派活预判传的收件人是发起方 F
     # （`v_defect_prior.dispatch_precheck` 的 `audience=str(caller or "B")`），所以这里

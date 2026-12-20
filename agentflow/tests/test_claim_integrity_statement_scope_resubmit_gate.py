@@ -130,7 +130,7 @@ def test_a_statement_scope_fault_blocks_resubmission_without_amend(
     agent, review = _agent(st, [FAULT_REPLY],
                            [_judge(SEC.V_REPLY_FAULT, scope="statement")])
     first = agent.verify_proof(statement_id=SID, proof_text=PROOF,
-                              proof_manuscript=REL, proof_no=1)
+                              proof_manuscript=REL)
     assert first["checked"] is True, first
     rows = _rows(st)
     assert len(rows) == 1, rows
@@ -142,7 +142,7 @@ def test_a_statement_scope_fault_blocks_resubmission_without_amend(
 
     _revise(st)
     second = agent.verify_proof(statement_id=SID, proof_text=PROOF_B,
-                               proof_manuscript=REL, proof_no=1)
+                               proof_manuscript=REL)
 
     assert second["checked"] is False, second
     assert _refused(second["reason"]), second["reason"]
@@ -163,7 +163,7 @@ def test_b_amend_then_resubmit_is_allowed(tmp_path: pathlib.Path) -> None:
     agent, review = _agent(st, [FAULT_REPLY],
                            [_judge(SEC.V_REPLY_FAULT, scope="statement")])
     agent.verify_proof(statement_id=SID, proof_text=PROOF,
-                       proof_manuscript=REL, proof_no=1)
+                       proof_manuscript=REL)
     _pin_ledger_at(st)
     sec = SEC.Secretary("B", root=str(st.root), store=st, seam=None, enable_model=False)
     got = sec.amend_statement_meta(SID, {"status": "superseded"}, role="B", task_id="t-1")
@@ -173,7 +173,7 @@ def test_b_amend_then_resubmit_is_allowed(tmp_path: pathlib.Path) -> None:
     _revise(st)
     agent2, review2 = _agent(st, [CLEAN_REPLY] * 3, [_judge(SEC.V_REPLY_CLEAN)] * 3)
     third = agent2.verify_proof(statement_id=SID, proof_text=PROOF_B,
-                                proof_manuscript=REL, proof_no=1)
+                                proof_manuscript=REL)
 
     assert third["reason"] != VR.REFUSED_STATEMENT_SCOPE, third
     assert review2.asked() >= 1
@@ -192,7 +192,7 @@ def test_b2_an_amend_that_does_not_touch_the_claim_does_not_unlock(
     agent, review = _agent(st, [FAULT_REPLY],
                            [_judge(SEC.V_REPLY_FAULT, scope="statement")])
     agent.verify_proof(statement_id=SID, proof_text=PROOF,
-                       proof_manuscript=REL, proof_no=1)
+                       proof_manuscript=REL)
     _pin_ledger_at(st)
     sec = SEC.Secretary("B", root=str(st.root), store=st, seam=None, enable_model=False)
     got = sec.amend_statement_meta(SID, {"kind": "lemma"}, role="B", task_id="t-1")
@@ -200,7 +200,7 @@ def test_b2_an_amend_that_does_not_touch_the_claim_does_not_unlock(
 
     _revise(st)
     second = agent.verify_proof(statement_id=SID, proof_text=PROOF_B,
-                                proof_manuscript=REL, proof_no=1)
+                                proof_manuscript=REL)
     assert second["checked"] is False, second
     assert _refused(second["reason"]), second["reason"]
     assert review.asked() == 1
@@ -214,7 +214,7 @@ def test_c_anti_vacuum_without_the_gate_a_goes_green(
     agent, review = _agent(st, [FAULT_REPLY],
                            [_judge(SEC.V_REPLY_FAULT, scope="statement")])
     agent.verify_proof(statement_id=SID, proof_text=PROOF,
-                       proof_manuscript=REL, proof_no=1)
+                       proof_manuscript=REL)
     _pin_ledger_at(st)
 
     monkeypatch.setattr(
@@ -224,7 +224,7 @@ def test_c_anti_vacuum_without_the_gate_a_goes_green(
     _revise(st)
     agent2, review2 = _agent(st, [CLEAN_REPLY] * 3, [_judge(SEC.V_REPLY_CLEAN)] * 3)
     got = agent2.verify_proof(statement_id=SID, proof_text=PROOF_B,
-                              proof_manuscript=REL, proof_no=1)
+                              proof_manuscript=REL)
 
     assert got["reason"] != VR.REFUSED_STATEMENT_SCOPE, got
     assert review2.asked() >= 1, "闸摘掉之后模型应该被问"
@@ -237,13 +237,13 @@ def test_d_proof_scope_does_not_block_a_revised_proof(tmp_path: pathlib.Path) ->
     agent, review = _agent(st, [FAULT_REPLY],
                            [_judge(SEC.V_REPLY_FAULT, scope="proof")])
     agent.verify_proof(statement_id=SID, proof_text=PROOF,
-                       proof_manuscript=REL, proof_no=1)
+                       proof_manuscript=REL)
     _pin_ledger_at(st)
 
     _revise(st)
     agent2, review2 = _agent(st, [CLEAN_REPLY] * 3, [_judge(SEC.V_REPLY_CLEAN)] * 3)
     got = agent2.verify_proof(statement_id=SID, proof_text=PROOF_B,
-                              proof_manuscript=REL, proof_no=1)
+                              proof_manuscript=REL)
 
     assert got["reason"] != VR.REFUSED_STATEMENT_SCOPE, got
     assert review2.asked() >= 1

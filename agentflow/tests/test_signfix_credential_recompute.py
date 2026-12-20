@@ -331,3 +331,26 @@ def test_e_the_two_readers_share_one_ownership_rule(tmp_path: pathlib.Path) -> N
     assert got2["backed"] == [] and got2["without_sign"] == [SID], got2
     assert VS._sign_names_statement("", SID) is True
     assert VS._sign_names_statement("000999", SID) is False
+
+
+def test_f_credentials_reading_does_not_expose_retired_vsign_proof_no(
+        tmp_path: pathlib.Path) -> None:
+    """签凭据读数不吐 `proof_no`：它已退役，且**从不**是 vsign 的必填/认签字段。
+
+    新签文件本来就不写 `proof_no`；老签文件可能带一个遗留值。无论有没有，
+    `credentials_reading` 的行都不得把它包装成“签上的号”（否则读者会误以为
+    签要求/带着这个读数）。
+    """
+    root = _workspace(tmp_path / "fresh", count=1)
+    agg = VS.credentials_reading(root)
+    assert agg["files"] == 1 and agg["recomputable"] == 1, agg
+    assert agg["rows"] and all("proof_no" not in r for r in agg["rows"]), agg["rows"]
+
+    # 老签文件带 legacy proof_no 也照样复算通过，但读数行仍不暴露它。
+    sign_path = root / SIGNS / f"{_sha()}.json"
+    doc = json.loads(sign_path.read_text(encoding="utf-8"))
+    doc["proof_no"] = 7
+    sign_path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    agg2 = VS.credentials_reading(root)
+    assert agg2["recomputable"] == 1, agg2
+    assert agg2["rows"] and all("proof_no" not in r for r in agg2["rows"]), agg2["rows"]

@@ -151,12 +151,14 @@ OTHER_REL = "manuscripts/B/b-proof-000002.md"
 #: 「`well_definedness` 的 `state`」后重暖 off $0.011990 / on $0.012675；两轮合计 $0.160548；
 #: 末两行 version=p398）；agent golden 重冻（tool golden 报 `[same]`，未动）；三格按现值重钉。
 _VERSION_ARTIFACTS: dict[str, str] = {
+    #: 2026-12-20：V 审稿 proof_no 完全退场（`verify.verify_proof` 删该参数、签不写它）
+    #: ⇒ V 提示词/工具声明改动后，按官方流程重冻 agent/tool golden 并重跑两档 prompt cache。
     "tests/fixtures/prompt_cache_warm.json":
-        "b82aa1b73961acdc4d1265ea59e075de51d9f9b8bad48d28712735d9d3bfd542",
+        "002c8e7ecae5b9b3a0e92c645f2f86b84ce49ff61f3135c6965150f27ab81b27",
     "tests/golden/agent_surface_snapshot.json":
-        "13a4218077cf8786fc2cb84151693aa61b09e3aac51a55be7ef47de9e0dc4eb4",
+        "e8fe5d29b9ba8bed3f5ec032910fdb19201252ac7a4cac9f0fa6fe206b6caea5",
     "tests/golden/tool_surface_snapshot.json":
-        "236a426581bf8a9293ab4724320376391ee58e09c2b970092d696ba2a8937a32",
+        "d5e9412418053623156463225f8e6d0d8c8670bd50749a2aa1972b11b5fe27aa",
 }
 
 

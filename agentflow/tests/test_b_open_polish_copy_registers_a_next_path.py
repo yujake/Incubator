@@ -96,11 +96,11 @@ def _scene(tmp_path: pathlib.Path) -> tuple[Store, AgentB, str]:
     return st, b, sid
 
 
-def _review(st: Store, sid: str, rel: str, *, tag: str, proof_no: int = 0) -> dict:
+def _review(st: Store, sid: str, rel: str, *, tag: str) -> dict:
+    """V 审稿不接收 proof_no；稿路径才是载体（台账槽号由 V 按 manuscripts 反查）。"""
     v = AgentV(st, workspace_root=st.root, llm=_CleanSeam(), secretary=_v_secretary(st))
-    kw = {"proof_no": int(proof_no)} if int(proof_no or 0) >= 1 else {}
     with _submitted_by_f(tag):
-        return v.verify_proof(sid, proof_manuscript=rel, **kw)
+        return v.verify_proof(sid, proof_manuscript=rel)
 
 
 def _sign_doc(st: Store, proof: str) -> dict:
@@ -136,7 +136,7 @@ def test_a_the_copy_is_registered_as_the_next_path_and_v_can_sign_it(
     assert (pathlib.Path(st.root) / REL1).read_bytes() == src_before
     assert PR.proof_sha((pathlib.Path(st.root) / cp).read_text(encoding="utf-8")) == body_sha
 
-    got = _review(st, sid, cp, tag="t-pp-a-000002", proof_no=2)
+    got = _review(st, sid, cp, tag="t-pp-a-000002")
     assert got.get("checked") is True, got
     assert str(got.get("kind") or "") != "statement_manuscript_mismatch", got
     assert str(got.get("reason") or "") != "already_signed", (
@@ -162,7 +162,7 @@ def test_b_b_ingests_the_named_path_and_the_canonical_pointer_switches(
     assert _review(st, sid, REL1, tag="t-pp-b-000001").get("checked") is True
     opened = b.open_polish_copy(statement_id=sid)
     cp = str(opened.get("path") or "")
-    assert _review(st, sid, cp, tag="t-pp-b-000002", proof_no=2).get("checked") is True
+    assert _review(st, sid, cp, tag="t-pp-b-000002").get("checked") is True
 
     got = b.ingest_manuscript(manuscript=cp, target_stmt_id=sid, mode="apply",
                               cells=["proof_text", "dependencies"], path_group=2)
@@ -204,7 +204,7 @@ def test_c_without_the_registration_the_copy_is_refused_as_a_mismatch(
     assert after == before, ("反真空前提崩了：桩没挡住登记", after)
     assert MP.path_reading(st, st.root, statement_id=sid).get("count") == 1
 
-    got = _review(st, sid, cp, tag="t-pp-c-000002", proof_no=2)
+    got = _review(st, sid, cp, tag="t-pp-c-000002")
     assert got.get("checked") is False, (
         "没登记新路径，副本却审过了 ⇒ 这条反真空量不到登记那一笔：", got)
     assert got.get("kind") == "statement_manuscript_mismatch", got
