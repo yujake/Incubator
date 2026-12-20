@@ -2810,8 +2810,13 @@ MAILBOX_EVENT: str = "agent_mailbox"
 MONITOR_TURN_SHAPES: frozenset[str] = frozenset({"tool", "summon", "summon_many",
                                                  "note", "final"})
 
-#: 监控回合里放行的工具名（`tool` 那一档只认这两件）。
-MONITOR_TURN_TOOLS: frozenset[str] = frozenset({"conductor.watch", "conductor.guide"})
+#: 监控回合里放行的工具名（`tool` 那一档）。除 watch / guide 外，还有轮查 SOP 的
+#: `conductor.patrol` / `conductor.patrol_verdict`（2026-12-20：O7 15:13 M 在监控回合
+#: 被拒，轮查 SOP 第①步走不通；这两件是主控自己的监控/指导动作，不是开新研究方向）。
+MONITOR_TURN_TOOLS: frozenset[str] = frozenset({
+    "conductor.watch", "conductor.guide",
+    "conductor.patrol", "conductor.patrol_verdict",
+})
 
 
 def monitor_actions_text(role: str) -> str:
@@ -2825,6 +2830,7 @@ def monitor_actions_text(role: str) -> str:
     """
     if str(role) == S.CONDUCTOR_ROLE:
         return ("`conductor.watch`（看全树）/ `conductor.guide`（给指导）/ "
+                "`conductor.patrol`（轮查全树）/ `conductor.patrol_verdict`（轮查结论）/ "
                 "补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）")
     return ("补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ "
             "`note`（只写自己的台账）")
@@ -9483,13 +9489,11 @@ class AgentLoop:
         # 监控回合那一格也从同一份上滤。`_take_wakes` 的 `consumed` 逐条都是 Mapping。
         consumed = wakes.get("consumed") or ()
         wake_ids = [str(e.get("wake_id") or "") for e in consumed]
-        # ---- 轮查那一拍不是监控回合：它的正文是 SOP，而 SOP 的
-        # 第 ③ 步是"结完这一轮才允许做别的（自由行动）"—— 监控回合的出口限定
-        # （`MONITOR_TURN_TOOLS` 只放 watch / guide / 补派 / 收口）会把第 ① 步
-        # `conductor.patrol` 与第 ② 步 `conductor.patrol_verdict` 一起拒掉，于是
-        # "到点立刻进自动审阅工具"在那条路上根本走不通。所以轮查的唤醒不进监控档；
-        # 它的正文由 `_patrol_wake_block` 原样投进这一拍的增量里（那一段就是
-        # `clock.due_message` 拼出来的东西，一个字都不重拼）。
+        # ---- 轮查那一拍不是监控回合：它的正文是 SOP，而 SOP 的第 ③ 步是
+        # "结完这一轮才允许做别的（自由行动）"。2026-12-20 起 `MONITOR_TURN_TOOLS`
+        # 也已放行 `conductor.patrol` / `conductor.patrol_verdict`（O7 15:13 真机
+        # 在监控回合被拒后修的）；轮查唤醒仍不进监控档，正文由 `_patrol_wake_block`
+        # 原样投进这一拍的增量（`clock.due_message`，一个字都不重拼）。
         # 同一拍里既有子代理唤醒又有轮查时，那一拍仍是监控回合（子代理那一条要的就是
         # "被叫醒只看全树"），轮查的正文照旧在增量里，SOP 从下一拍起可执行。
         patrol_block = self._patrol_wake_block(wakes)
@@ -9782,9 +9786,9 @@ class AgentLoop:
         各拼一份迟早会漂，而漂了没有判据会红。
 
         为什么它不并进监控回合那一段（`_monitor_block`）：监控回合的出口限定
-        （`MONITOR_TURN_TOOLS`）只放 watch / guide / 补派 / 收口，SOP 的第 ① 步
-        `conductor.patrol` 与第 ② 步 `conductor.patrol_verdict` 都会被它拒掉 ——
-        于是"到点立刻进自动审阅工具"在那条路上根本走不通（见 `_deliver_mailbox`）。
+        （`MONITOR_TURN_TOOLS`）2026-12-20 前只放 watch / guide / 补派 / 收口，SOP 的
+        第 ① 步 `conductor.patrol` 与第 ② 步 `conductor.patrol_verdict` 都会被它拒掉
+        （O7 15:13 真机）；现在两件已放行 —— 轮查唤醒仍不进监控档（见 `_deliver_mailbox`）。
         """
         rows = [e for e in (wakes.get("consumed") or ())
                 if isinstance(e, Mapping) and CLK.is_patrol_timer(e)]
