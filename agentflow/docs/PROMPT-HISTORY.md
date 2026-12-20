@@ -5560,3 +5560,16 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p400
+
+#: p400 → p401（2026-12-20，V 审稿 proof_no 完全退场 + R009 注释收口）
+
+- 业主裁定：V 审稿完全不管 proof_no，不应也不准有该参数；proof_no 只在台账有用。`verify.verify_proof` 工具声明/spec/wrapper/`AgentV.verify_proof` 删 `proof_no`（旧调用传它即 TypeError）；V 写台账时只按 `proof_manuscript` 从 `manuscripts` 槽反查台账号；签文件不写、`land` 不读、legacy 复盘只从台账锚点取号；`credentials_reading` 不再吐签侧 proof_no；继承不改写 vsign proof_no、fault marker 不抄它、`credential_proof_no` 只服务复核台账。
+- V prompt / 技能手册 / `docs/ROLE-V.md` 同口径；M 侧 V 派活句压短（只认命题号+稿路径，无 `proof_no`，它只在台账）。工具面 `verify.verify_proof` 参数声明删 `proof_no`，`tool_declaration_baseline` 的 params/returns 契约 amendments 按现值重记。
+- 按规抬 p401：摘要重算（各角色只差版本行 + V 段/M 段改动），`f_prompt_literals.json` 重冻（3705 条，version_bumped，F 正文未动），agent golden 重冻、tool golden 保持；warm 两档按 p401 重落；`FROZEN_PINS` / `_VERSION_ARTIFACTS` 同步。
+- 同笔 R009 收口：源码 docstring / 注释里 Markdown 粗体去掉（vsigns、agent_v core、inherit_proofpaths、测试）；M prompt 回到字数债线内。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p401
