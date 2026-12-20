@@ -1512,6 +1512,16 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
         return out
     rel = str(manuscript or "").strip().replace("\\", "/")
     sign_no = 0
+    if rel and proof_sha:
+        # 调用方给的稿路径必须真承载这一份被签正文。closing 的 `_manuscript_rel_of`
+        # 把在册路的 `label`（命题号）当稿号去拼 `F/f-proof-<label>.md`，而稿号与
+        # 命题号完全无关 —— 会给出一条同号但不是这一份正文的稿（真机 t-000507：
+        # 键 `b-register@000016@e463…` 实为命题 000016#p7 / B/b-proof-000414.md，
+        # 却被喂了 F/f-proof-000016.md）。拿错稿去认领会把"已入库"读成还没收录。
+        # 这里不信任不承载该正文的稿路径，回落到按正文 sha 认稿（唯一可靠的那一格）。
+        here = _manuscript_body_sha(root, rel).strip().lower()
+        if here and here != str(proof_sha).strip().lower():
+            rel = ""
     if rel:
         out["claim_source"] = "manuscript"
     else:
